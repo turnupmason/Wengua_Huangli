@@ -28,6 +28,15 @@ function lunar(l: string): { m: number; d: number } {
   const n = '一二三四五六七八九十'.indexOf(b.at(-1) ?? '') + 1;
   return { m, d: b === '二十' ? 20 : b === '三十' ? 30 : b.startsWith('廿') ? 20 + n : b.startsWith('十') ? 10 + n : n };
 }
+const CALM = ['照常过，', '平常事照做，', '和平常一样过，'];
+/** 睡前那条：不拿「忌」开头，先说照常过（N23g-3），换着说；said：前面那句已经说了照常，不再说一遍。 */
+export const nightAsk = (q: string, said = false): string => {
+  const calm = said ? '' : CALM[q.length % 3];
+  return q
+    .replace(/^今天(?:是|逢)(杨公忌|月忌|破日)，(什么都不宜)?/, (_m, n: string, no?: string) => `明天${calm}老黄历里叫${n}，${no ? '样样不挑' : ''}`)
+    .replace(/^今天是(.+?前一天)，为什么也要避？$/, `明天${calm}是$1，老黄历里叫什么？`)
+    .replace(/今天/g, '明天');
+};
 /** l「腊月初五」；jie 当天交的节气；next 第二天交的节气。同一个月的三天各问一样。q 只说今天，a 不带句号。 */
 export function whyAsk(l: string, jie = '', next = '', b = ''): WhyAsk | undefined {
   const { m, d } = lunar(l);
@@ -39,7 +48,7 @@ export function whyAsk(l: string, jie = '', next = '', b = ''): WhyAsk | undefin
   if ([5, 14, 23].includes(d) && m % 4 && JIAN[b]) return { q: `今天是${b}日，${JIAN[b][0]}`, a: `${JIAN[b][1]}。这是单看这一个字，当天到底行不行，看下面那件事的结论` };
   if ([5, 14, 23].includes(d)) return ([
     { q: '今天逢月忌，为什么偏偏是初五、十四、廿三？', a: '《协纪辨方书》引《齐东野语》：这三天正是河图中宫的五数，五是君位，老百姓不敢用，所以办大事避开' },
-    { q: '今天逢月忌，连理发、请客都不行吗？', a: '月忌管的是大事。《协纪辨方书》在月忌日照样留着理发、洗浴、看病、请客、拜神这几样；当天到底行不行，还要看别的说法' },
+    { q: '今天逢月忌，理发、请客也要避吗？', a: '月忌管的是大事。《协纪辨方书》在月忌日照样留着理发、洗浴、看病、请客、拜神这几样；当天到底行不行，还要看别的说法' },
     { q: '今天逢月忌，古人自己信不信？', a: '《星历考原》直说这是「俗忌」：初五到十四、十四到廿三，都隔九天，世人不敢用，就传成了忌日' },
   ])[[5, 14, 23].indexOf(d)];
   if (!JIE.test(jie)) return undefined;

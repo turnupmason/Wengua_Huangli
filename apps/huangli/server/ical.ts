@@ -4,9 +4,11 @@
  */
 import { festOf, tzFnOf, validDay } from './almanac';
 import { dayFacts } from './yuxiaji';
-import { leafAnswer } from './almanac';
+import { leafAnswer, oftenOf } from './almanac';
 import { digestOf, hoursOn, type LeafFor } from './digest';
-import { isJiDay } from '../src/domain/digest';
+import { isJiDay, mineDays, nice } from '../src/domain/digest';
+import { talkOf } from '../src/domain/talk';
+import { cutEarly } from '../src/domain/decisive';
 import { todayShare } from '../src/domain/todayShare';
 import { icsCalendar, type IcsDay } from '../src/domain/ics';
 import { toFanFor } from '../src/domain/fanti';
@@ -68,7 +70,8 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   if (ks.includes('jie')) for (const s of seasons(iso(t0), true, zao)) if (CN_ONLY.test(s.key) && !(ks.includes('nian') && NIAN.test(s.key))) out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}`, quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
   if (ks.includes('nian')) for (const s of seasons(iso(t0), true, zao)) if (NIAN.test(s.key)) { const at = s.date < iso(t0 + 400 * 864e5) ? seasonHour(s, hoursOn(s.date, tz).h || undefined) : ''; out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}${at && `${at}。`}${s.key === 'chuxi' ? home(s.date) : ''}`, ...(s.key === 'xiaonian2' ? { quiet: true as const } : {}), uid: `nian-${s.key}-${s.date.slice(0, 4)}` }); }
   if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: `${x.name}神诞`, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
-  if (ks.includes('day')) for (const x of digestOf(iso(t0), DIGEST_DAYS, tz, leafFor)) out.push({ title: x.t, date: x.d, hours: x.h, note: x.s, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, late: true /* 当天早上 8 点响（r04-31-2）；订阅时手机默认会去掉提醒，要响的自己留着 */, uid: `day-${x.d}` });
+  // 每天一句和首页、提醒同一处挑（domain/talk.ts）：没填生日的人打开首页看到哪句，订阅里就写哪句；尾牙、开市那几句订了「初二十六」的才放头一句
+  if (ks.includes('day')) for (const x of mineDays(digestOf(iso(t0), DIGEST_DAYS, tz, leafFor), (d, l) => (/^理发/.test(l) && cutEarly('titou', oftenOf(d, 1, [{ e: 'titou' }], tz).days[0].tiers[0]) ? '平' /* 只有清早能剪的，和首页一样不说 */ : undefined), { days: [], trade: ks.includes('ya') })) { const t = talkOf(x, undefined); out.push({ title: t.t, date: x.d, hours: t.mute ? undefined : x.h, note: `${t.say}${!nice(x.yi).length && x.ji.length && !t.mute && !/大事/.test(t.say) ? '大事另挑日子。' : ''}`, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, late: true /* 当天早上 8 点响（r04-31-2）；订阅时手机默认会去掉提醒，要响的自己留着 */, uid: `day-${x.d}` }); }
   const text = icsCalendar(oneADay(out), now, '问卦•黄历');
   return params.get('lang') === 'zh-Hant' ? toFanFor('')(text) : text;
 }

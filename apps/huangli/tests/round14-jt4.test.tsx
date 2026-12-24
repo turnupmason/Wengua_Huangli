@@ -185,7 +185,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       const r = await today('2027-01-05', { jia });
       const sum = T(r, '.leaf-sum') + fullSum(r);
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
-      if (!jia) expect(sum).toContain('理发是这天白天没有合适的时辰'); // D-0042（L01-5）：点「为什么」说原因
+      if (/理发/.test(sum)) expect(sum).toContain('理发是这天白天没有合适的时辰'); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
       expect(T(r, '.leaf-hours')).toContain('白天没有推荐的时辰（北京时间 22:10 才交小寒）'); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
       expect(T(r, '.today-hours .zl-sum')).toContain('亥时（22:10–23 点，夜里，交节以后）');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
@@ -378,7 +378,7 @@ describe('主会话补充（第七轮 x10）', () => {
     // 1.29.0（D-0025 第 15 点）：开业这天另逢《剋择讲义》的忌（开市周堂等），不在「仍可办」里
     // 1.31.0（D-0027 第 2 条）：这天纳采周堂值杀，订婚降一等不再「仍可办」，只剩三件，不说「等」
     // 1.32.0（D-0028 Q39）：这天是天贼日，出行降一等（次吉→平），不再在「仍可办」里，只剩搬家、签约
-    expect(T(r, '.leaf-sum')).toMatch(/大事多半不宜（逢月忌），不过搬家、签约还能办/); // 第十一轮 r01-9：首屏短句
+    expect(T(r, '.leaf-sum')).toMatch(/大事(多半不宜（逢月忌），不过|另挑（逢月忌），|里)签约、搬家还能办/); // 前面那句长的写短的 // 第十一轮 r01-9：首屏短句
     expect(fullSum(r)).toMatch(/签约[^。]*还能办/); // D-0042（L01-5）：点「为什么」说为什么还能办
     expect(fullSum(r)).not.toContain('大事别办');
     expect(T(r, '.leaf-ji-lead')).toContain('大事多半不宜'); // 第十轮 p31-7：忌栏第一句说大事，宜忌说明只说逢的是什么
@@ -401,7 +401,7 @@ describe('主会话补充（第七轮 x10）', () => {
     const rows = [...r.container.querySelectorAll('.today-hours .zl-sum > div')].map((d) => d.textContent ?? '');
     expect(rows.find((x) => x.startsWith('交节以后'))).toContain('亥时');
     expect(rows.find((x) => x.startsWith('交节前'))).toBeUndefined(); // 盘上说明里一句话说清（03-E）
-    expect(T(r, '.today-hours .zl-cap')).toContain('那以前的不算，不用看好坏；小字是按上个月排的，留着参考。'); // 十七轮 N18-G
+    expect(T(r, '.today-hours .zl-cap')).toContain('那以前的都不算；小字是按上个月排的，留着参考。'); // 十七轮 N18-G
     r.unmount();
   }, 30000);
   it('12/30 出行（x10）：归忌降的那一等只说一次', async () => {

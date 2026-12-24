@@ -38,7 +38,7 @@ describe('首页与提醒', () => {
     const { talkOf } = await import('../src/domain/talk');
     const x = { d: '2027-01-07', w: '周四', l: '冬月三十', yi: [], ji: [], p: { t: '适合整理', s: '收一收' }, h: '9–11', c: '子', g: '甲子', b: '建' } as never;
     const cell = (k: string, name: string, word: string, say: string) => ({ k, name, word, say });
-    const t = talkOf(x, [cell('ren', '和人', '顺', '约人见面正好'), cell('shi', '办事', '缓一缓', '先把手头的做完'), cell('cai', '花钱', '照常', '照常'), cell('men', '出门', '照常', '照常')] as never, [{ d: '2027-01-06', k: 'ren', key: '', s: [], say: 'x', t: 'x' }] as never, {} as never);
+    const t = talkOf(x, [cell('ren', '和人', '顺', '约人见面正好'), cell('shi', '办事', '缓一缓', '先把手头的做完'), cell('cai', '花钱', '照常', '照常'), cell('men', '出门', '照常', '照常')] as never, { plan: { k: 'shi', slow: true } });
     expect(t.say).toMatch(/^今天见面顺，办事缓一缓：先把手头的做完/);
   });
   it('合在一条里：当天要紧的事后面不挂节日倒数；下周怎么安排带上内容（N22f-9、N38f-3）', () => {
@@ -114,9 +114,9 @@ describe('页面', () => {
   it('半夜还醒着的，也说到清早哪几个钟头行（N10-3）；头七不挂在圣诞节后头（N26f-5）', async () => {
     at('2027-01-04', 1);
     const xs = (await see('#/today', { tag: '28-night', ls: ME })).txt;
-    expect(xs).toMatch(/夜里忙着的，\d+–\d+ ?点也行/);
+    expect(xs).toMatch(/(夜里 \d+–\d+ ?点大吉|这会儿.时大吉)；(天亮后|明天)挑 \d+–\d+/);
     at('2027-01-04', 9);
-    expect((await see('#/today', { tag: '28-day', ls: ME })).txt).not.toMatch(/夜里忙着的/);
+    expect((await see('#/today', { tag: '28-day', ls: ME })).txt).not.toMatch(/夜里 \d+–\d+ ?点大吉|这会儿.时大吉/);
   }, 60_000);
   it('装修完才搬的：那个月没有好日子，直接停在最近的好日子；自己翻回去的不动（N24f-5）', async () => {
     at('2026-12-30', 21);

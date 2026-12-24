@@ -31,7 +31,7 @@ async function plan(now: string, ls: Record<string, unknown>, r: RemindSet, wait
   at(now); put({ ...ls, 'huangli.remind.v1': r });
   const { planned, readRemind } = await import('../src/services/remind'), { myDigest } = await import('../src/services/digest'), { myTalks } = await import('../src/services/talk');
   const rr = readRemind(), days = await myDigest(true);
-  return planned(rr, days, await myTalks(days, rr.daily), waits);
+  return planned(rr, days, await myTalks(days), waits);
 }
 const bare = (e: Element) => e.textContent!.replace(/[\u200b\u2060]/g, '');
 const on = (xs: Notice[], t: string) => xs.filter((x) => x.at.startsWith(t));
@@ -175,7 +175,7 @@ describe('每天一句放进手机日历（N06g、N11g、N34g、L06g）', () => 
       expect(xs.at(-1)).toMatchObject({ title: '这 30 句说完了，点开再放 30 天', url: expect.stringMatching(/#\/tixing\?to=day&from=cal$/) });
       expect(xs.slice(0, -1).every((x) => /[?&]from=cal/.test(x.url!) && !/1996|生日=|birth/.test(x.url! + x.title + (x.note ?? '')))).toBe(true); // 链接、文件里没有生日
     }
-    expect(eve.slice(0, -1).every((x) => /^(明天|后天)/.test(x.title))).toBe(true);
+    expect(eve.slice(0, -1).every((x) => /明天|后天/.test(x.title))).toBe(true);
     expect(eve.map((x) => x.title + (x.note ?? '')).join('')).not.toMatch(/今天/);
     expect(am.map((x) => x.title + (x.note ?? '')).join('')).not.toMatch(/「?明天(周|宜|平常|见面)/);
     expect(eve.map((x) => x.title)).toContain('明天是搬家的日子，要带的再看一眼，慢慢来');

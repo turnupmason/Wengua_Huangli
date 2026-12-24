@@ -350,8 +350,8 @@ describe('过年和这一周，照这一家的情形说', () => {
     expect(own.join('')).not.toMatch(/红包|(?<!不)贴春联/);
     const { talkOf } = await import('../src/domain/talk');
     const d = { d: '2027-02-06', n: '春节', l: '正月初一', t: '', y: [], j: [] } as never;
-    expect(talkOf(d, undefined, [], { mourn: true }).say).toBe('大年初一：在家陪陪家里人，拜年照家里长辈说的办。');
-    expect(talkOf(d, undefined, []).say).toContain(nianOf({ n: '春节', l: '正月初一' } as never)[1]);
+    expect(talkOf(d, undefined, { mourn: true }).say).toBe('大年初一：在家陪陪家里人，拜年照家里长辈说的办。');
+    expect(talkOf(d, undefined).say).toContain(nianOf({ n: '春节', l: '正月初一' } as never)[1]);
   }, 60_000);
   it('过年安排里除夕给的是屠苏酒那条；做七的日子不列进「年前宜办事」（N34f-6、N26g-3）', async () => {
     const p = await page('#/guonian', '2027-01-18', HOME, { tag: '屠苏' });

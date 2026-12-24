@@ -43,7 +43,7 @@ describe('首句', () => {
   it('日子吉利、自己三件缓一缓：首句跟着说缓的那格，不说诸事顺（N08-2、D-0044）', async () => {
     jia({ birth: '2002-05-20' });
     const c = page('2026-12-24', '06:15');
-    await until(() => expect(T(c, '.leaf-sum')).toMatch(/^今天宜请客吃饭。只是平常办事缓一缓：/));
+    await until(() => expect(T(c, '.leaf-sum')).toMatch(/^今天宜请客吃饭。只是花钱缓一缓：/));
     expect(T(c, '.fm-four').match(/缓一缓/g)!.length).toBeGreaterThanOrEqual(3);
   }, 60_000);
   it('胎神在厨房那天，宜里不举修厨房（L05-A）', async () => {
@@ -62,8 +62,8 @@ describe('办完以后', () => {
     picked({ qiuyi: ['2027-01-18', '2027-01-19'] }, { 'qiuyi|2027-01-18': { n: '近视手术', t: '平' }, 'qiuyi|2027-01-19': { n: '复查', t: '平' } });
     const c = page('2027-01-21', '10:30');
     await until(() => expect(T(c, '.today-quick')).toMatch(/理发先养着/));
-    expect(afterCare('2027-01-21')).toBe('眼睛先别进水，几天能洗头问医院。'); // 首页不写是什么手术（10g）
-    expect(c.textContent!.match(/眼睛先别进水/g)).toHaveLength(1);
+    expect(afterCare('2027-01-21')).toBe('这阵子眼睛别进水，哪天能洗头问医院。'); // 首页不写是什么手术（N23g-1）
+    expect(c.textContent!.match(/这阵子眼睛别进水/g)).toHaveLength(1);
     expect(T(c, '.leaf')).not.toMatch(/近视手术/);
     expect(T(c, '.leaf-yiji > .is-yi')).toMatch(/^宜/);
     expect(T(c, '.leaf-yiji > .is-yi')).not.toMatch(/理发|洗头/);
@@ -71,7 +71,7 @@ describe('办完以后', () => {
     await until(() => expect(c.textContent!.match(/拜神的先备好|拜神、上香、吃斋的先备好/g)).toHaveLength(1)); // L04-B，只说一回
     await until(() => expect(T(c, '.fm-ahead')).toMatch(/往后几天/));
     expect(T(c, '.fm-ahead')).not.toMatch(/理发/);
-    fireEvent.click([...c.querySelectorAll('button')].find((b) => /约了复查/.test(b.textContent!))!);
+    fireEvent.click([...c.querySelectorAll('button')].find((b) => /约了下回/.test(b.textContent!))!);
     expect(c.onPick).toHaveBeenCalledWith('qiuyi', '');
   }, 60_000);
 });

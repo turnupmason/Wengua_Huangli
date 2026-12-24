@@ -247,7 +247,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   });
   it('1.36.0（创始人 2026-12-16）：祈福还愿按几部书合看定宜忌，合看是凶的不在宜栏，宜栏里不再有「合看：凶」', async () => {
     const r = await page('2026-12-19');
-    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/。(为什么 ›)?$|理发改天，/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/。 ?(为什么 ›)?$|理发改天，/), { timeout: 5000 });
     expect(txt(r, '.leaf-yiji .is-yi')).not.toContain('祈福还愿');
     expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：(凶|大凶)|《玉匣记》列宜/);
   });

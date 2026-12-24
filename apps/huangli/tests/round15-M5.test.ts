@@ -155,8 +155,8 @@ describe('常跑车说到做到', () => {
       const cars = plan().filter((x) => /今天出车/.test(x)); expect(cars.length).toBeGreaterThan(1);
       for (const x of cars) { expect(x).toMatch(/ 05:30 /); expect(x).toMatch(/你 6 点走/); expect(x).toMatch(/难得|日子好|合适|照常|不算好走|不宜出远门/); }
     }
-    const s = tripSays(['2026-12-24', '2026-12-26', '2026-12-28'], () => '凶');
-    expect(s['2026-12-24']).toMatch(/不宜出远门/); for (const d of ['2026-12-26', '2026-12-28']) expect(s[d]).toMatch(/不算好走/);
+    const s = tripSays(['2026-12-24', '2026-12-26', '2026-12-27'], () => '凶');
+    expect(s['2026-12-24']).toMatch(/不宜出远门/); for (const d of ['2026-12-26', '2026-12-27']) expect(s[d]).toMatch(/不算好走/);
   }, 120_000);
 });
 

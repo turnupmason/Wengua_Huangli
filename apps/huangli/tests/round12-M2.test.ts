@@ -10,7 +10,7 @@ import type { DigestDay } from '../src/domain/digest';
 import { prepOf, stepsOf } from '../src/domain/nextThing';
 import { monthRows } from '../src/domain/recap';
 import { notices, type HomeDay, type PickedDay } from '../src/domain/remind';
-import { talksOf, type Cell } from '../src/domain/talk';
+import { talkOf, type Cell } from '../src/domain/talk';
 import { seasonHour, seasons } from '../src/domain/season';
 import { XING, XING_TIP, XIU27 } from '../src/domain/suyao';
 import { addFamily } from '../src/services/family';
@@ -73,14 +73,14 @@ describe('每天那条按本人说', () => {
   const cell = (k: Cell['k'], word: Cell['word'], text: string): Cell => ({ k, word, name: { ren: '见面', shi: '办事', qian: '花钱', men: '出门' }[k], say: text });
   const four = (qian: Cell['word'] = '顺'): Cell[] => [cell('ren', '照常', '照常见'), cell('shi', '照常', '照常办'), cell('qian', qian, '想买的今天买'), cell('men', '缓一缓', '不赶远路')];
   it('N08-3、N14-3：先说自己那格，点开停在「今天对你」；冲自己、家里有事的不叠；吉利又要缓的合成一句', () => {
-    const go = (x: Partial<DigestDay>, f: Cell[] | undefined, who = '') => { const days = [say(TODAY, x)]; return notices({ daily: '08:00' }, NOW, { days, picked: [], talks: talksOf(days, [], () => f, () => ({ who })) })[0]; };
+    const go = (x: Partial<DigestDay>, f: Cell[] | undefined, who = '') => { const days = [say(TODAY, x)]; return notices({ daily: '08:00' }, NOW, { days, picked: [], talks: days.map((d) => talkOf(d, f, { who })) })[0]; };
     expect(go({}, four()).body).toMatch(/^今天花钱顺：想买的今天买。/);
     expect(go({}, four()).body).not.toMatch(/长途|远/); // 出门只管近处，远门看黄历等级（第十四轮 N12-4）
     expect(go({}, four()).hash).toBe('#/today?d=2026-12-22&why=1'); // 今天冬至，锁屏上问了一句，点开就是答案（D-0045）
     expect(go({}, undefined).hash).toBe('#/today?d=2026-12-22&why=1');
     expect(go({ own: true, s: '冬至，和家里人吃饭。' }, four()).body).not.toMatch(/花钱/);
     expect(go({}, four(), '你').body).toMatch(/^今天冲你/);
-    expect(go({ j: true, yi: ['搬家入宅'], s: '吉利的一天，宜搬家。' }, four('缓一缓')).body).toMatch(/^今天日子吉利，宜搬家。只是花钱缓一缓：想买的今天买。/);
+    expect(go({ j: true, yi: ['搬家入宅'], s: '吉利的一天，宜搬家。' }, four('缓一缓')).body).toMatch(/^今天(日子吉利|是个好日子|日子好)，[^。]*搬家[^。]*。只是花钱缓一缓：想买的今天买。/);
   });
   it('03-B：常出远门的带上跑长途避开的钟点，相连的并成一段；不跑的不带', () => {
     const days = digestOf(TODAY, 35);

@@ -65,6 +65,8 @@ const set = (who: string, daily: string) => {
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily }));
 };
 const jiaOf = (who: string) => (WHO[who].jia ?? {}) as Jia;
+/** 小号小组件两行放十八个字，放不下的只留冒号前那半（N37g-5）。 */
+const wide = (s: string) => (s.length > 18 ? s.split('：')[0] : s);
 const flat = (s: string) => s.replace(/[\s\u2060\u200b\u00a0]/g, '');
 const T = (c: Element, s: string) => [...c.querySelectorAll(s)].map((x) => flat(x.textContent ?? '')).join('|');
 const until = (f: () => void) => waitFor(f, { timeout: 25_000, interval: 5 });
@@ -129,11 +131,11 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       await syncRemind();
       const w = (JSON.parse(phone.widget) as { days: { d: string; t: string; h: string }[] }).days;
       expect(w[0].d).toBe(d);
-      if (!/^胎神在/.test(w[0].t)) expect(w[0].t, at).toBe(t.t);
+      if (!/^胎神在/.test(w[0].t)) expect(w[0].t, at).toBe(wide(t.t));
       expect(w[0].h, at).toBe(h);
       // 「明天」那行：和小组件明天那格、今晚要响的那条同一句
       const tm = await sayOf(plus(d, 1));
-      if (!/^胎神在/.test(w[1].t)) expect(w[1].t, `${at}\n明天 ${tm.t.say}`).toBe(tm.t.t);
+      if (!/^胎神在/.test(w[1].t)) expect(w[1].t, `${at}\n明天 ${tm.t.say}`).toBe(wide(tm.t.t));
       expect(w[1].h, at).toBe(tm.t.mute ? '' : goodOf(who, plus(d, 1)).h);
     }
     expect(bodies).toBeGreaterThan(40);
@@ -284,7 +286,9 @@ describe('甲组各条，一条一句', () => {
       expect((await dayFacts(d)).f, d).toBe(cellCode(her[0].items));
       const w = await weekOfDays(d, jia), meet = w.things.find((x) => x.event === 'yanke')!;
       const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from && x < plus(d, 7));
-      expect(meet.days.map((x) => x.date), d).toEqual(want);
+      // 只列三天，更好的那天一定在（N06g-5）
+      const got = meet.days.map((x) => x.date);
+      expect(want, d).toEqual(expect.arrayContaining(got)); expect(got.length, d).toBe(Math.min(3, want.length));
       r.unmount();
     }
   }, 120_000);

@@ -73,7 +73,7 @@ export function settle(pos: string, tier: TierAt): { yi: string; bu: string } {
 /** 和今日页首句同一句（LeadSay 挑，D-0042、D-0044），后面大事那半句也同一份。 */
 export function huangliSay(t: Pick<Talk, 'say'>, l: Leaf, when: string, night: EventId[] = [], home?: Home, h = 0): string {
   const yi = [...goodYi(l.yi, l.tiers), ...(l.ji.includes('诸事不宜') || laoJi(l.ji) ? bigOkLabels(l.tiers).filter((x) => !l.yi.includes(x)) : [])];
-  return `办事以黄历为准：${leadLine(t, l, yi, l.tiers, when, { night, home, h })}`;
+  return `办事以黄历为准：${leadLine(t, l, yi, l.tiers, when, { night, home, h, gone: (l as { gone?: EventId[] }).gone })}`;
 }
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，经里说宜学道、礼佛', 金刚峰日: '又逢「金刚峰日」，经里说宜做刚猛的事', 罗刹日: '又逢「罗刹日」，经里说少办大事，真要办的看选日子' };

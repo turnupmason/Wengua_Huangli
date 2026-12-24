@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { askLater, askToReview, readAsks, waitsResult, writeAsks, type Ask } from '../src/domain/asks';
 import { doneSay } from '../src/domain/after';
 import { careOf, dayOf, plus } from '../src/domain/familyDays';
+import { plainTip } from '../src/domain/dayTip';
 import type { DigestDay } from '../src/domain/digest';
 import { moonDays } from '../src/domain/lunarNext';
 import { prepOf } from '../src/domain/nextThing';
@@ -27,7 +28,7 @@ beforeEach(() => { localStorage.clear(); vi.stubGlobal('fetch', vi.fn(async () =
 const jia = (x: object) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...x }] }));
 const NOW = `${TODAY}T07:00`;
 /** 往后 n 天每天一句，默认每天同一句，专看重不重复。 */
-const says = (n: number, s = '收拾屋子。下个吉利的日子是1月8日（周五），宜搬家。'): DigestDay[] => Array.from({ length: n }, (_, i) => ({ d: plus(TODAY, i), w: '周二', l: '冬月十四', t: '适合收拾屋子', s, yi: [], ji: [], h: '9–11 点', c: '甲子', g: '庚午', p: { d: plus(TODAY, i), t: '适合收拾屋子', s: '收拾屋子' } }) as DigestDay);
+const says = (n: number, s = '收拾屋子。下个吉利的日子是1月8日（周五），宜搬家。'): DigestDay[] => Array.from({ length: n }, (_, i) => ({ d: plus(TODAY, i), w: '周二', l: '冬月十四', t: '适合收拾屋子', s, yi: [], ji: [], h: '9–11 点', c: '甲子', g: '庚午', p: plainTip(plus(TODAY, i), '建除满平定执破危成收开闭'[i % 12]) }) as DigestDay);
 const src = { picked: [], home: [] };
 
 describe('每天一句', () => {
@@ -57,7 +58,7 @@ describe('每天一句', () => {
   it('L05-2：家有孕妇的，头一句是胎神在哪', () => {
     const tai = taiOf({ pregnant: true, kids: [{ name: '', birth: '2027-03-10' }] });
     const [x] = notices({ daily: '08:00' }, NOW, { ...src, days: says(2), tai });
-    expect(x.body.startsWith(`今天${taishenTop(TODAY)}。`)).toBe(true);
+    expect(x.body.startsWith(`今天${taishenTop(TODAY).split('，')[0]}。`)).toBe(true); // 怎么避，二十一天说一遍
     expect(taishenTop(TODAY)).toMatch(/^胎神在/);
     expect(taiOf({})(TODAY)).toBe('');
     for (let i = 0; i < 60; i++) expect(taishenTop(plus(TODAY, i))).toMatch(/^胎神在[^。]+$/);
@@ -158,7 +159,7 @@ describe('小组件', () => {
     addPicked('libei', '2027-02-23');
     const w = JSON.parse(widgetJson([x], TODAY, [{ title: '爷爷的忌日', date: '2027-01-01' }], () => '胎神在厨房：别打孔、别搬重物'));
     expect(w.picks.map((p: { name: string }) => p.name)).toEqual(['爷爷的忌日', '立碑']);
-    expect(w.days[0].yi).toEqual(['收拾屋子']);
+    expect(w.days[0].yi).toEqual([x.p.s]);
     expect([w.days[0].t, w.days[0].ji[0]]).toEqual(['胎神在厨房', '动厨房（胎神）']);
     expect(JSON.parse(widgetJson([x], TODAY)).days[0].t).toBe(x.t);
   });

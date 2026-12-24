@@ -59,7 +59,7 @@ describe.each(Object.keys(PEOPLE).flatMap((who) => ['08:00', '21:00'].map((daily
       if (who === '坐月子' && x.d < '2027-01-31') expect(x.body.replace(/是小宝满月，恭喜[^。]*。/, '') /* 满月当天照说（r23f-6） */, at).not.toMatch(/上班|出门|买菜|走亲戚|满月/);
     }
     expect(led.filter((x) => x.lead![2] === '缓一缓').length).toBeLessThanOrEqual(xs.length / 3);
-    if (PEOPLE[who].jia) expect(led.length).toBeGreaterThan(who === '坐月子' ? 15 : 20); // 坐月子四格不写「顺」（r13-B6），打头的少几天
+    if (PEOPLE[who].jia) expect(led.length).toBeGreaterThan(who === '坐月子' ? 7 : 20); // 坐月子四格不写「顺」（r13-B6），又是一周一排、不看前几天说过什么（第二十九批），打头的天数少
     // 7 同一天，小组件、首句拿来打头的和提醒是同一格、同一件宜的事
     for (const w of wid) {
       const x = xs.find((y) => y.d === w.d);

@@ -10,6 +10,7 @@ import { homeTip, shopDay, type Home } from '../src/domain/homeSay';
 import { lunarToSolar } from '../src/domain/familyDays';
 import { nearBest, nearSay, yearEnd } from '../src/domain/nearBest';
 import { taishenOff } from '../src/domain/taishen';
+import { talkOf } from '../src/domain/talk';
 import { dayLead } from './lead-help';
 import { whyDay } from '../src/domain/whyDay';
 import { eventState, healing } from '../src/services/homeLine';
@@ -118,7 +119,7 @@ describe('一处一句', () => {
       const f = leafAnswer(plus('2026-12-22', i)), s = dayLead(f);
       if (s) expect(s, f.date).not.toMatch(/适合[^：；。]*(钓鱼|拍照|种花)/);
       const x = digestOf(f.date, 1)[0];
-      if (s && !x.yi.length) expect(s, f.date).toContain(x.t);
+      if (s && !x.yi.length) expect(s, f.date).toContain(talkOf(x, undefined).tip!.t);
       expect(whyDay(f, '今天', f.tiers)).not.toMatch(/另有说好/);
     }
   });
@@ -139,7 +140,7 @@ describe('一处一句', () => {
 describe('宿曜页和今日页同一句', () => {
   it('刚剪过、已定了哪天的，吉利的日子也不说宜理发', () => {
     const f = leafAnswer('2027-01-11');
-    expect(dayLead(f)).toMatch(/宜[^；。]*理发/);
+    expect(dayLead(f)).toMatch(/日子吉利，[^；。]*理发/);
     expect(dayLead(f, { home: { days: [], done: (l) => l === '理发' } })).not.toMatch(/理发/);
   });
 });

@@ -103,7 +103,7 @@ describe('最后六条', () => {
     expect(d).toBeTruthy();
     const eve = new Date(Date.parse(`${d}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
     const n = (await planned({ daily: '21:00' } as never, await myDigest())).find((x) => x.at.startsWith(eve) && x.at.slice(11) === '21:00');
-    expect(`${n?.title}${n?.body}`).toMatch(/约人见面|见朋友|约人吃饭|找人聊聊/);
+    expect(`${n?.title}${n?.body}`).toMatch(/约人见面|见朋友|约人吃饭|找人聊聊|见面顺/) /* 那句已拿见面打头的，不再说一遍 */;
   }, 60000);
   it('掉头发的梦：「头秃发落」归在老书的原话，不算「只沾到几个字」（r21-30-6）', async () => {
     const { mlFit } = await import('../src/domain/menglin');
