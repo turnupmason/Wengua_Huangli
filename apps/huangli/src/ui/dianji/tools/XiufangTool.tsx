@@ -209,7 +209,7 @@ export default function XiufangTool() {
         <Bad at={at('y')}><label>哪一年
           <input inputMode="numeric" value={form.y} onChange={(e) => { const y = e.target.value.replace(/\D/g, '').slice(0, 4); set({ y, m: y === String(now.y) ? String(now.m) : '' }); }} /* 第十轮 p17-4：改了年份，月份回到「只看全年」，不留着上一年的月份 */ />
         </label></Bad>
-        <label>哪个月（选填）
+        <label><span>{tidy('哪个月（选填）')}</span>
           <select value={form.m} onChange={(e) => set({ m: e.target.value })}>
             <option value="">不看月份，只看全年</option>
             {/* 第九轮 iOS 终版：选项只写「冬月（12月7日到1月4日）」，原来带年份和「老书叫」的长句在 Safari 下拉框里被截断；带年份的起止挪到下面一行 */}
@@ -233,7 +233,7 @@ export default function XiufangTool() {
           </p>
         )}
         <ShanPick optional at={at('shan')} value={form.shan} hint="填了会多看屋前、屋后的讲究。" onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <label>动工的地方在房子前半边还是后半边（选填）<Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。要看房子正中，在上面「要动工的方位」选中宫。</Hint>
+        <label><span>{tidy('动工的地方在房子前半边还是后半边（选填）')}</span><Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。要看房子正中，在上面「要动工的方位」选中宫。</Hint>
           <select value={form.where === '中' && form.fang && form.fang !== '中' ? '' : form.where} onChange={(e) => set({ where: e.target.value as Where, fang: e.target.value === '中' ? '中' : form.fang === '中' ? '' : form.fang })}>
             {/* 第九轮 T7（z14-A3）：上面已选了某一方（如东南一整方）时不给「屋中」，免得悄悄换成房子正中；要看正中在上面方位里选 */}
             {WHERE.filter(([v]) => v !== '中' || !form.fang || form.fang === '中').map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -302,7 +302,7 @@ export default function XiufangTool() {
                   tidy(["哪天动土，", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
                 ]}
               />
-              <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} lines={[...res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), ...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), `看的是${span ? `${start}到${end}` : `${res.y}年全年（从立春算起）`}`, ...(fix ? [fix.replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */]} />
+              <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} lines={((ps: string[], rest: string[]) => (ps.length + rest.length > 5 ? [ps.join('；'), ...rest] : [...ps, ...rest]) /* 最多五条（D-0047 第 53 条）：三段、屋前屋后、改到哪个月都有时，三段并成一条 */)(res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), [...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), `看的是${span ? `${start}到${end}` : `${res.y}年全年（从立春算起）`}`, ...(fix ? [fix.replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */])} />
               <AskFang ask="别的地方要动，在哪一边？" spot={spot} />
               <More title="整张方位图">
                 <PlanGrid

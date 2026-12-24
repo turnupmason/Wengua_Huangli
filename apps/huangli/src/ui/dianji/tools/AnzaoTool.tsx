@@ -103,7 +103,7 @@ export default function AnzaoTool() {
           </p>
         )}
         <ShanPick at={at('shan')} value={form.shan} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <Bad at={at('nv')}><label>女主人出生年份（选填）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('nv')}><label><span>{tidy('女主人出生年份（选填）')}</span><Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
         <Bad at={at('year')}><label>哪一年安灶<Hint>{ke && form.year === String(zaoYear(ke)) ? `日课单里安灶定在 ${cnY(ke)}，${ke.startsWith(form.year) ? '先按这一年看' : `还没到立春，按 ${form.year}年看`}。` : '老规矩立春（2 月 4 日前后）才换年：立春前装的，填上一年。'}</Hint><input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
@@ -158,7 +158,7 @@ export default function AnzaoTool() {
                   <>哪天安灶，<a className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</a>{z ? '；挑的时候避开上面说的日子。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />
-              <ShareBar key={`s${JSON.stringify(ran)}`} tool="安灶方位" path="anzao" big={`${ran.year}年安灶：灶口朝${kou}`} lines={[`大门朝${menXiang(res.shan).dir}，灶口朝${kou}管到${cnY(addDay(lichunDay(res.year + 1), -1))}`, sayGood ? `灶宜放在：${goodG.join('、')}` : `宜放的方位：${words(goodOnly)}`, ...(sayGood ? [`避开的方位：${avoidG.join('、')}`] : []), `避开的日子：${cnDays(avoid, nowParts().date).join('、')}`]} />
+              <ShareBar key={`s${JSON.stringify(ran)}`} tool="安灶方位" path="anzao" big={`${ran.year}年安灶：灶口朝${kou}`} lines={[`大门朝${menXiang(res.shan).dir}，灶口朝${kou}管到${cnY(addDay(lichunDay(res.year + 1), -1))}`, sayGood ? `灶宜放在：${goodG.join('、')}` : `宜放的方位：${words(goodOnly)}`, ...(sayGood ? [`避开的方位：${avoidG.join('、')}`] : []), ((ds) => `避开的日子：${ds.length > 3 ? `${ds.slice(0, 3).join('、')}等 ${avoid.length} 天` : ds.join('、')}`)(cnDays(avoid, nowParts().date)) /* 图上一条最多两行（D-0047 第 53 条）：日子多的只列头三段，说明一共几天，全的在页面上 */]} />
               <AskFang ask="灶（或打算放灶的地方）在哪一边？" spot={zaoSpot} />
               <More title="整张方位图">
                 <PlanGrid

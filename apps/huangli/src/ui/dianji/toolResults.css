@@ -68,6 +68,7 @@
 /* ===== 推算表单：一列、框一样高、选了以后不跳（2026-12-16） ===== */
 .app .dj-tool .pro-form { grid-template-columns: minmax(0, 1fr); }
 .app .dj-tool .pro-form label { align-content: start; }
+.dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
 .app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }
 @media print { .dj-more2 > summary::after { content: none; } }

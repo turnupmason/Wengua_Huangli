@@ -8,6 +8,7 @@ import { handleAlmanacRequest } from '../server/almanac';
 import { dayGz } from '../src/domain/ganzhi';
 import { lichunYear } from '../src/domain/lichun';
 import Tools from '../src/ui/dianji/Tools';
+import { drafts } from '../src/ui/dianji/toolKit';
 import { TOOLS } from '../src/ui/dianji/DianjiView';
 import { avoidFrom } from '../src/ui/dianji/tools/AnzaoTool';
 import { JING_DUAN, JING_SHEN, ZHENG_WX, jingFang } from '../src/domain/anzao';
@@ -174,7 +175,8 @@ describe('分享、复制的文字和页面同一句', () => {
     expect(x[0]).toBe('房子朝向配日子（问卦•黄历）');
     expect(head()).toContain(x[1].replace('2027年', '')); // 页面大字「1月15日：次吉，申时最好」：图上大字是同一个判断（次吉）
     expect(x[1]).toMatch(/：次吉$/);
-    expect(x).toContain('好时辰：申时（15–17 点，下午）；酉时（17–19 点，傍晚）也很好');
+    expect(x).toContain('好时辰：申时（15–17 点）；酉时（17–19 点）也很好'); // 图上一条最多两行（D-0047 第 53 条）：钟点留着，「下午」「傍晚」省掉
+    expect(result()).toContain('申时（15–17 点，下午）'); // 页面上照旧
     expect(x).toContain('这天冲妻子（属鼠），当天留意即可');
     for (const l of x.slice(2, -2)) if (/^这天/.test(l) && !/办「/.test(l)) expect(result()).toContain(l); // 提醒和页面一字不差
     clean(x);
@@ -187,8 +189,8 @@ describe('分享、复制的文字和页面同一句', () => {
     expect(x.slice(0, 3)).toEqual(['安灶方位（问卦•黄历）', '2026年安灶：灶口朝西', '大门朝南，灶口朝西管到2027年2月3日']);
     expect(head()).toContain(x[1]);
     const days = x.find((l) => l.startsWith('避开的日子：'))!;
-    expect(days).toContain('2027年1月3日、1月15日、1月19日到23日、1月25日');
-    expect(result()).toContain(days.slice(6)); // 页面那一行也是同一串
+    expect(days).toBe('避开的日子：2027年1月3日、1月15日、1月19日到23日等 11 天'); // 图上一条最多两行（D-0047 第 53 条）：只列头三段，说明一共几天
+    expect(result()).toContain('2027年1月3日、1月15日、1月19日到23日、1月25日、1月27日、2月8日、2月20日'); // 页面上是全的，头三段同一串
     expect(result()).toContain(x.find((l) => l.startsWith('灶宜放在：'))!.slice(5));
     clean(x);
   });
@@ -203,13 +205,31 @@ describe('分享、复制的文字和页面同一句', () => {
     expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => l.startsWith('改到'))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
     clean(x);
   });
+  it('分享的几句话最多五条（D-0047 第 53 条）：修房动土选了一整方、屋后，十二个月挨个看', async () => {
+    jia(TWO); // 屋后动工要看房子坐向
+    for (const m of ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']) {
+      copied = '';
+      render(<Tools id="xiufang" />);
+      fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2027' } });
+      fireEvent.change(screen.getByLabelText(/^哪个月（选填）/), { target: { value: m } });
+      fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
+      fireEvent.change(screen.getByLabelText(/^动工的地方在房子前半边还是后半边（选填）/), { target: { value: '后' } });
+      click('看方位');
+      const lines = (await copy()).slice(2, -2);
+      expect(lines.length, `${m || '全年'}：${lines.join('｜')}`).toBeLessThanOrEqual(5);
+      expect(lines.some((l) => l.startsWith('在屋后动：'))).toBe(true);
+      if (lines[0].includes('；')) expect(lines[0]).toMatch(/^北偏西：.+；正北：.+；北偏东：.+$/); // 三段、屋后、改到哪个月都有时三段并成一条（试过 4 种坐向 × 屋前屋后 × 8 方都没碰到，留作保底）
+      cleanup();
+    }
+    drafts.delete('xiufang'); // 表单没提交的字记在内存里，别带到后面的测试
+  }, 60000);
   it('大门与水路：别开门的方位和页面一样', async () => {
     jia(TWO);
     render(<Tools id="menshui" />);
     click('看方位');
     const x = await copy();
-    // 图上大字是结论（页面头一句的前半），不是题目；「大门朝南」放到下一行
-    expect(x.slice(0, 4)).toEqual(['大门与水路方位（问卦•黄历）', '东南、西南：别开门', '大门朝南', '门和排水口别朝：东南、西南']);
+    // 图上大字是结论（页面头一句的前半），不是题目；「大门朝南」放到下一条，和别朝哪边并成一条（填了兼向、来龙也不超过五条）
+    expect(x.slice(0, 3)).toEqual(['大门与水路方位（问卦•黄历）', '东南、西南：别开门', '大门朝南，门和排水口别朝东南、西南']);
     expect(head().startsWith(x[1])).toBe(true);
     clean(x);
   });
@@ -222,6 +242,8 @@ describe('分享、复制的文字和页面同一句', () => {
     expect(x[1]).toBe('最好等到：2028年3月5日'); // 图上在冒号后折行，日期、「动工」都不拆
     expect(head()).toContain(x[1].replace('到：', '')); // 大字是页面头一句里的那个判断
     expect(x[2]).toBe(head());
+    expect(x[3]).toBe('说的是起房（盖整栋、翻建），大门朝南'); // 图上一行放 21 个字：朝向最长的「大门朝东南偏东」也是一行，不再断成「大｜门朝南」
+    expect('说的是起房（盖整栋、翻建），大门朝东南偏东'.length).toBeLessThanOrEqual(21);
     expect(x.slice(4, 7)).toEqual(['2026年：整年不宜动工', '2027年：能动，但整年稍差', '2028年：没有整年的大忌']);
     for (const l of x.slice(4, 7)) expect(result()).toContain(l.slice(6)); // 年份行的同一句
     clean(x);
@@ -307,7 +329,7 @@ describe('修房动土方位、大门与水路', () => {
   it('名字字面吓人的（「这里有大祸」）主行不点名、不说「主官司是非」，原名在「这一方为什么这样说」里照录', () => {
     render(<Tools id="xiufang" />);
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2026' } });
-    fireEvent.change(screen.getByRole('combobox', { name: '哪个月（选填）' }), { target: { value: '11' } });
+    fireEvent.change(screen.getByLabelText(/^哪个月（选填）/), { target: { value: '11' } }); // 栏名过了 tidy()，测试环境算名字时会在小块之间多出空格，按栏里的字找
     fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
     click('看方位');
     const main = document.querySelector('.dj-result')!.cloneNode(true) as HTMLElement;
@@ -346,8 +368,8 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     xiufang: src('src/ui/dianji/tools/XiufangTool.tsx') + src('src/domain/xiufang.ts') + src('src/domain/xiufangData.ts'),
     donggong: src('src/ui/dianji/tools/DonggongTool.tsx') + src('server/donggong.ts'),
   };
-  /** 页面上的简称 → 页脚书名里找哪几个字。 */
-  const ALIAS: Record<string, string> = { 地理铅弹子: '铅弹子' };
+  /** 页面上的书名 → 页脚书名里找哪几个字。页脚这五部用全称（《钦定协纪辨方书》）还是简称（《协纪辨方书》《协纪》）都认。 */
+  const ALIAS: Record<string, string> = { 地理铅弹子: '铅弹子', 协纪辨方书: '协纪', 星历考原: '考原', 永吉通书: '永吉', 选择求真: '求真', 鳌头通书: '鳌头' };
   it.each(Object.keys(CODE))('%s', (id) => {
     const books = TOOLS.find((t) => t.id === id)!.books.join('');
     // 注释里的书名不算（那是写给改代码的人看的）
@@ -374,5 +396,24 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     click('看方位');
     expect(result()).toContain('《地理铅弹子》另一处说，黄泉之说不可全信。');
     expect(result()).not.toContain('地理正宗');
+  });
+});
+
+// 表单的 label 是一格一格往下排的（grid）：带括号的栏名要过 tidy()，折到行首的开括号才顶得到左边线（D-0046 第七节）；
+// tidy 出来的是几小块，得包成一块，不然每小块各占一行（320 宽「哪个月（选填）」「日期（公历）」）
+describe('五样表单：栏名里的括号不手写', () => {
+  const OPEN = /[（「《]/;
+  it.each([['zuoxiang', 3], ['menshui', 2], ['anzao', 1], ['xiufang', 2], ['donggong', 1]] as const)('%s', (id, least) => {
+    jia(TWO);
+    render(<Tools id={id} />);
+    let n = 0;
+    for (const lab of document.querySelectorAll('label')) {
+      const own = [...lab.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join('');
+      expect(OPEN.test(own), `${id}：「${own}」的括号是手写的，没过 tidy()`).toBe(false);
+      expect([...lab.children].filter((c) => /^(pq-|zw|alm-nw)/.test(c.className)).length, `${id}：「${lab.textContent!.slice(0, 12)}」tidy 出来的几块没包成一块`).toBe(0);
+      const name = lab.querySelector(':scope > span:first-child:not([class]), :scope > .tw');
+      if (name && OPEN.test(name.textContent!)) { n++; expect(name.querySelector('.pq-l, .alm-nw'), `${id}：「${name.textContent}」没过 tidy()`).not.toBeNull(); }
+    }
+    expect(n).toBeGreaterThanOrEqual(least);
   });
 });

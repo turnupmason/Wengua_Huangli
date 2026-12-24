@@ -106,10 +106,12 @@ const jianDir = (j: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12)
 /** 推算 C5：上面一段已说「逐月列了适合起房的干支日子」，每月只列日子，不再每行说「书上列了……这几天」。 */
 /** 书上在一串日子后面标「吉」「次」，两串中间写「外」（另外）：照录，只加标点分开（原来「乙丑吉、外、己未」读不出哪几天吉）；「三煞」「坐三煞凶」没带「犯」字的也是整月不列日子（原来显示成「五月：三煞。」）。 */
 /** 两个字都是干支字、合起来却不在六十甲子里：原表印「丑亥」（艮兼丑未二月）、「巳酉」（未山十月）、「己壬」「己申」（乾兼亥巳三月），都核过图。不当日子列，照实说（D-0047 第三轮 3）。 */
+/** 有把握是哪两个字混排的才写「疑为」（本书己、巳混排）；仍不列。要不要按校正后的字列成日子，留给创始人定（D-0047 第 49 条）。 */
+const YI: Record<string, string> = { 巳酉: '己酉' };
 const notGz = (c: string) => /^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2}$/.test(c) && !JIAZI.includes(c);
 export const yongjiSay = (v: string) => {
   if (/^无/.test(v)) return '没有好日子';
-  if (v === '（无）') return '原表这一格只印了凶的记号，没印字，不列日子'; // 戌山二月（核过图；同山安葬表这个月写「犯坐三煞凶」）
+  if (v === '（无）') return '原表这一格只印了凶的记号，没印字，不列日子；同山安葬表同月作「犯坐三煞凶」'; // 全表只有戌山二月这一格（核过图）；不替书补字，只加一句对照（D-0047 第 49 条）
   if (/犯|冲|煞/.test(v)) return `写「${v}」，不列日子`;
   const out: string[] = [], odd: string[] = [];
   for (const t of v.split(/\s+/)) {
@@ -118,7 +120,7 @@ export const yongjiSay = (v: string) => {
     else { odd.push(c); if (tag && out.length) out[out.length - 1] += `，${tag}`; } // 「辛酉 乙酉 丁酉 巳酉次吉」：「次吉」是前面那一串的，留给前一个
   }
   const days = out.join('、').replace(/([吉次之])、/g, '$1；').replace(/(^|[、；])外、/g, (_, p: string) => `${p && '；'}另外`);
-  return odd.length ? `${days}${days ? '；原表这一格还印了' : '原表这一格印作'}${odd.map((x) => `「${x}」`).join('')}，不成干支，不列` : days;
+  return odd.length ? `${days}${days ? '；原表这一格还印了' : '原表这一格印作'}${odd.map((x) => `「${x}」`).join('')}，不成干支${odd.length === 1 && YI[odd[0]] ? `，疑为「${YI[odd[0]]}」` : ''}，不列` : days;
 };
 
 export default function DonggongTool() {
@@ -195,13 +197,13 @@ export default function DonggongTool() {
         )}
         <ShanPick at={at('shan')} value={form.shan} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '', jian: '' })} />
         {/* 设计复审 g5：只有大门正朝东北、东南、西南、西北时才问兼向，别的朝向不摆灰框 */}
-        {jians && <label>门有没有偏一点（兼向，选填）<Hint>{JIAN_HINT}</Hint>
+        {jians && <label><span>{tidy('门有没有偏一点（兼向，选填）')}</span><Hint>{JIAN_HINT}</Hint>
           <select value={form.jian} onChange={(e) => set({ jian: e.target.value })}>
             <option value="">不兼，或不知道</option>
             {jians.map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, jianDir(j))}（坐{form.shan}兼{j[1]}）</option>)}
           </select>
         </label>}
-        <Bad at={at('birth')}><label>{tidy('当家人的生日（公历，选填）')}<Hint>{`${stays('home', '生日')}；查询时只发出生年的干支，和朝向、年份。`}</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
+        <Bad at={at('birth')}><label><span>{tidy('当家人的生日（公历，选填）')}</span><Hint>{`${stays('home', '生日')}；查询时只发出生年的干支，和朝向、年份。`}</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
         <Bad at={at('year')}><label>从哪一年看起<input type="number" inputMode="numeric" min={1902} max={2096} value={form.year} onChange={(e) => set({ year: e.target.value })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
@@ -239,7 +241,7 @@ export default function DonggongTool() {
           // 第十轮回归 N1：「起」读着像从那天以后都行；这一段只有一天就说一天，几天的写到哪天为止
           const eRun = e0 ? up.slice(up.indexOf(early!)).reduce<{ days: string[]; on: boolean }>((r, x) => (r.on && x.lv === '稍差' ? { days: [...r.days, ...(x.m.okDays ?? []).filter((d) => d >= cut)], on: true } : { ...r, on: false }), { days: [], on: true }).days : [];
           const eEnd = eRun[eRun.length - 1];
-          const head = !w0 ? `${live ? '接下来' : '这'}三年都不宜动工起房` : e0 && e0 < w0 ? `${eRun.length > 1 ? `${ymd(e0)}至${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}有 ${eRun.length} 天能动工起房（稍差）` : `动工起房最近只有${ymd(e0)}（稍差）`}；最好等${ymd(w0)}` : `${live ? '最近' : '最早'}能动工起房${shao ? '（稍差）' : ''}：${ymd(w0)}${win.length > 1 || nOk > 1 ? `至${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}${nOk <= 12 ? `，其中 ${nOk} 天合适` : ''}` : ''}`; // 2026-12-21 新用户试用：两个月里只有 4 天能用，大字却像天天都行
+          const head = !w0 ? `${live ? '接下来' : '这'}三年都不宜动工起房` : e0 && e0 < w0 ? `${eRun.length > 1 ? `${ymd(e0)}至${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}有 ${eRun.length} 天能动工起房（稍差）` : `最近只有${ymd(e0)}能动工起房（稍差）` /* 括号不紧跟在日期后面：结果页里日期是不拆的一块，括号前补的半格在窄屏会掉到下一行行首，括号就顶不到左边线 */}；最好等${ymd(w0)}` : `${live ? '最近' : '最早'}能动工起房${shao ? '（稍差）' : ''}：${ymd(w0)}${win.length > 1 || nOk > 1 ? `至${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}${nOk <= 12 ? `，其中 ${nOk} 天合适` : ''}` : ''}`; // 2026-12-21 新用户试用：两个月里只有 4 天能用，大字却像天天都行
           const where = `${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（${dir(a.shan)}）`;
           // 推算 A1、第九轮 T3（x12-B1、x14-B2）：年份行按下面逐月的标记说——没过去的月份全是「不宜」就不说「能动」
           // 每年一句：页面年份行和分享、复制的文字用同一句
@@ -274,7 +276,7 @@ export default function DonggongTool() {
                 ]}
               />
               {ran && <SaveBirth me={{ birth: ran.birth }} />}
-              {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等到：${ymd(w0)}` : `最近能动工${shao ? '（稍差）' : ''}：${ymd(w0)}` /* 图上大字只有两行，整句放不下会截成「…」，整句放在第一条；写成「……：日期」，图上在冒号后折行（原来「2027年4月20日能动／工（稍差）」拆在词中间） */} lines={[...(w0 ? [head] : []), `说的是起房（立柱上梁、盖起整栋、翻建），${dir(a.shan)}`, ...a.years.map((y) => `${y.from.slice(0, 4)}年：${yearSay(y)}`)]} />}
+              {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等到：${ymd(w0)}` : `最近能动工${shao ? '（稍差）' : ''}：${ymd(w0)}` /* 图上大字只有两行，整句放不下会截成「…」，整句放在第一条；写成「……：日期」，图上在冒号后折行（原来「2027年4月20日能动／工（稍差）」拆在词中间） */} lines={[...(w0 ? [head] : []), `说的是起房（盖整栋、翻建），${dir(a.shan)}` /* 图上一行 21 个字：原来带「立柱上梁」折成两行，断在「大｜门朝南」；朝向最长的「大门朝东南偏东」也正好一行 */, ...a.years.map((y) => `${y.from.slice(0, 4)}年：${yearSay(y)}`)]} />}
               <Todo
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」

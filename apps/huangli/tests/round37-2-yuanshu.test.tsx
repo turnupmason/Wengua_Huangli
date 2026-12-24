@@ -254,12 +254,12 @@ describe('哪年哪月动工：吉星凶星细目、《永吉通书》逐年逐�
     expect(n).toBeGreaterThan(7 * 60 * 12); // 平均每个月不止一颗星，表确实读进来了
   });
 
-  type Shan = { shan: string; years: Record<string, { grade: string | null; sha: string[] }>; shuzao: Record<string, Record<string, string>> };
+  type Shan = { shan: string; years: Record<string, { grade: string | null; sha: string[] }>; shuzao: Record<string, Record<string, string>>; anzang: Record<string, Record<string, string>> };
   it('逐月竖造日子：二十四山（连兼向）每一格，页面那句只加标点，不多字不少字', () => {
     // 不成干支的字（两个字都是干支字、不在六十甲子里）全表只有这三格四处，都核过图：不当日子列，照实说（D-0047 第三轮 3）
     const ODD: Record<string, string> = {
       艮兼丑未2: '丁丑、癸丑、丁未、辛未、癸未、辛亥；原表这一格还印了「丑亥」，不成干支，不列',
-      未10: '辛未、乙未、丁未，上吉；辛酉、乙酉、丁酉，次吉；原表这一格还印了「巳酉」，不成干支，不列',
+      未10: '辛未、乙未、丁未，上吉；辛酉、乙酉、丁酉，次吉；原表这一格还印了「巳酉」，不成干支，疑为「己酉」，不列', // 只这一格有把握是己、巳混排，写「疑为」（D-0047 第 49 条）
       乾兼亥巳3: '甲子、丙子、戊子、壬子、甲申、丙申、己巳、癸巳；原表这一格还印了「己壬」「己申」，不成干支，不列',
     };
     let n = 0, odd = 0, blank = 0;
@@ -269,7 +269,7 @@ describe('哪年哪月动工：吉星凶星细目、《永吉通书》逐年逐�
       const c = unmark(raw), t = yongjiSay(c), tag = `${s.shan}山${k} ${m}月「${raw}」→「${t}」`;
       if (/^无/.test(c)) expect(t, tag).toBe('没有好日子');
       else if (/犯|冲|煞/.test(c)) expect(t, tag).toBe(`写「${c}」，不列日子`);
-      else if (c === '（无）') { blank++; expect(t, tag).toBe('原表这一格只印了凶的记号，没印字，不列日子'); }
+      else if (c === '（无）') { blank++; expect(`${s.shan}${k}${m}`, tag).toBe('戌2'); expect(t, tag).toBe('原表这一格只印了凶的记号，没印字，不列日子；同山安葬表同月作「犯坐三煞凶」'); expect(s.anzang[k][m], tag).toBe('犯坐三煞凶'); }
       else if (ODD[`${s.shan}${k}${m}`]) { odd++; expect(t, tag).toBe(ODD[`${s.shan}${k}${m}`]); }
       else {
         for (const x of c.split(/\s+/)) { const y = x.replace(/(俱?上?吉|俱?次[吉之]?)$/, ''); expect(/^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2}$/.test(y) && !JIAZI.includes(y), `${tag}：${y} 不成干支，要记进 ODD`).toBe(false); }
@@ -327,7 +327,7 @@ describe('哪年哪月动工：吉星凶星细目、《永吉通书》逐年逐�
           if (!bad.length) expect(body.replace(/[、；，]|另/g, ''), tag).toBe(c.replace(/\s+/g, ''));
           else {
             const [days, tail] = body.split('；原表这一格还印了');
-            expect(tail, tag).toBe(`${bad.map((x) => `「${x}」`).join('')}，不成干支，不列`);
+            expect(tail, tag).toBe(`${bad.map((x) => `「${x}」`).join('')}，不成干支${bad.join() === '巳酉' ? '，疑为「己酉」' : ''}，不列`);
             for (const x of bad) expect(days, tag).not.toContain(x);
           }
         }
