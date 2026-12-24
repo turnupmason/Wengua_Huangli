@@ -17,7 +17,7 @@ import { isEve, nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } 
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, hitsZhi, homeNow, noLittle } from '../services/digest';
 import { swipe, tear } from './swipe';
-import { tidy, tidyUser, sqMarks, sqPiece, squeeze, withGo, Zw } from './tidy';
+import { tidy, tidyUser, sqMarks, sqPiece, squeeze, tuck, withGo, Zw } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -326,8 +326,12 @@ const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s
 // 「22:10 至 23:00 可用」整段不拆在超大字号、320 宽时正好占满一行，把后面的「›」挤到下一行（2026-12-14 自查）：可以在「至」后面换行
 const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.replace(/ 至 /g, ' 至\n').split('\n').flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{x}</span>]) : keepParen0(seg, k)));
 const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).flatMap((x) => cutAfter(x, '，；')).flatMap((x) => x.split(/(?=（)/)).filter(Boolean).map((p, i, a) => {
-  const h = p[0] === '（' && i > 0 && !/[，；、：。\s]$/.test(a[i - 1]), x = h ? <><span className="pq-l">（</span>{p.slice(1)}</> : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
-  return <Fragment key={`${k}-${i}`}>{h && <span className="zw zh" />}{p.length <= 12 ? <span className="alm-nw">{x}</span> : x}</Fragment>;
+  const lead = (j: number) => a[j]?.[0] === '（' && j > 0 && !/[，；、：。\s]$/.test(a[j - 1]);
+  const x = lead(i) ? <><span className="pq-l">（</span>{p.slice(1)}</> : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
+  const pad = lead(i + 1) && <span className="zw zh" />; // 补的半格跟在前一块里面：前一块不拆行又差不多占满一行时（320 宽超大字），半格单放会掉到下一行行首，括号就不顶边了
+  // 长的一块（「平常办事挑辰时、巳时、未时」13 个字）原样放，会折成「未｜时」：时辰名连后面的顿号各自不拆
+  const long = (s: string) => s.split(/([子丑寅卯辰巳午未申酉戌亥]{1,4}时[、，；]?)/).map((t, j) => (j % 2 ? <span key={j} className="alm-nw">{t}</span> : t));
+  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{x}{pad}</span> : tuck([...(typeof x === 'string' ? long(x) : [x]), pad])}</Fragment>;
 });
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
@@ -695,7 +699,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 做七没完、忌日当天和第二天：不问过得顺不顺、准不准（N26-5）
   const sad = !!home.sad?.(today) || !!home.sad?.(addDays(today, -1));
   const lineNear = line.some((x) => daysTo(x.date, today) <= 1);
-  const askBack = !sad && date === today && !asking && askDay !== today && <AskBack today={today} />;
+  const askBack = !CALENDAR_ONLY /* App 首版没有小六壬：存到账号、从文件拿回来的旧占问也不在今日页回访 */ && !sad && date === today && !asking && askDay !== today && <AskBack today={today} />;
   const oftenRow = <TopRow date={date} onPick={onPick} onMore={() => { setAskOpen(true); scrollToAsk(); }} ids={often} setIds={setOften} member={member} />;
   const big = useBigHours(date, member, yiTier, date === clock.day ? clock.h : undefined);
   // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐

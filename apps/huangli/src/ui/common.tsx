@@ -17,6 +17,7 @@ import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
+import { hasNativeBridge } from '../services/platform';
 import { openAccount } from './AccountFrame';
 import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyBest, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
@@ -653,7 +654,7 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
           </>
         );
       })()}
-      <p className="alm-lock-price">{tidy(priceLine(localRegion()))}</p>
+      <p className="alm-lock-price">{tidy(priceLine(hasNativeBridge() ? null /* App 里商店自己显示当地价，不写「约合」 */ : localRegion()))}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>
   );

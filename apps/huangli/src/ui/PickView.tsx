@@ -123,6 +123,8 @@ export interface PickRoute {
   cert?: boolean;
   /** 仅用于返回选日历史，不写进分享地址。 */
   restoreFocus?: boolean;
+  /** 返回、前进回到这一页：翻到哪儿由外壳照原样恢复，不再自动带到所选日（D-0047 第 75 条）。 */
+  back?: boolean;
   /** 只在快速月历交给正式月历时接续，不改变当前选日和历史。 */
   bootFocus?: string;
 }
@@ -1375,7 +1377,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const toTop = (sel: string) => requestAnimationFrame(() => { const c = document.querySelector<HTMLElement>(sel); c?.focus({ preventScroll: true }); c?.scrollIntoView?.({ block: 'start' }); });
   const toFixed = () => toTop('.pick-fixed');
   const [look] = useState(() => hashParam('look') === '1'); // 「3月4日也是次吉，看这天」：直接带到那天（p13d-1）
-  const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus && !initial.bootFocus ? initial.date : '');
+  const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus && !initial.bootFocus && !initial.back ? initial.date : '');
   // 月历和免费预告可能晚于当天的等级返回。等上方内容展开再定位，避免短屏上结论被推到底栏外。
   const panelsLoading = monthData.loading || teaser.loading;
   const onTop = useRef<string[]>([]); // 上面那张卡说的是哪几天

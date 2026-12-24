@@ -6,6 +6,7 @@
  */
 import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Part } from '../domain/keepList';
 import { ymd } from '../domain/almanacShared';
+import { CALENDAR_ONLY } from '../domain/flags';
 import { isGift } from './gifts';
 import { helpKind } from '../domain/qiuzhu';
 import type { Answer } from '../domain/after';
@@ -290,7 +291,8 @@ export function describe(vals: Iterable<[string, unknown]>): string[] {
   const sets = (by.get('jia') ?? []).filter((p) => p.length === 1).map(([x]) => x);
   return [
     sets.length && jiaLine(sets), open && `定好的日子 ${open} 个`, past && `办过的事 ${past} 件`, n('family') && `家里的日子 ${n('family')} 个`, n('remind') && '提醒怎么设的',
-    n('qiming') && `起名收藏：${by.get('qiming')!.map(([x]) => x).join('、')}`, n('asks') && `问过的事 ${n('asks')} 件`, n('dreams') && `我的梦 ${n('dreams')} 个`,
+    n('qiming') && `起名收藏：${by.get('qiming')!.map(([x]) => x).join('、')}`, // App 首版没有小六壬、解梦：网页版存的文件里带着的照样收、照样带走，只报个数，不说是哪两样
+    ...(CALENDAR_ONLY ? [n('asks') + n('dreams') > 0 && `其他记下的 ${n('asks') + n('dreams')} 样`] : [n('asks') && `问过的事 ${n('asks')} 件`, n('dreams') && `我的梦 ${n('dreams')} 个`]),
   ].filter((x): x is string => !!x);
 }
 

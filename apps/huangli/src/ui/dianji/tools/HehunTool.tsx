@@ -6,7 +6,7 @@ import { keptParts } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { HEHUN_WHOLE, canMarryFrom, hehun, lichunYear, type HehunResult, type HehunTables } from '../../../domain/hehun';
 import { fetchDianjiData } from '../../../services/knowledge';
-import { shareCard, copyWords } from '../toolShare';
+import { shareCard, copyWords, CARD_NOTE } from '../toolShare';
 import { MAX_MONTH, noHourDay, sujiDay, tierOf, type Couple, type Zhu } from '../../../domain/almanacShared';
 import { readTa } from '../../../services/ta';
 import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
@@ -353,7 +353,7 @@ export default function HehunTool() {
             lines: [...facts.filter((x) => !love || x.v !== '凶').map((x) => `${x.label}${x.v === '吉' || x.v === '凶' ? `（${ROW_SAY[x.v]}）` : ''}：${x.short.replace(/^两人的生日/, '')}`), !love && /相冲|相害|相刑/.test(item('属相合婚')?.short ?? '') && '生肖只看出生年，是合婚里最粗的一层', ...when(res)].filter((x): x is string => !!x),
           };
           /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
-          const copyOut = async () => setShared(await copyWords(['八字合婚（问卦•黄历）', out.big, out.sub, ...out.lines, ...(love || married ? [] : ['具体哪一天，以「选日子 › 婚嫁」为准']), '（传统合婚方法，仅作文化参考）', `${shareBase()}#/tuisuan/hehun`].join('\n')));
+          const copyOut = async () => setShared(await copyWords(['八字合婚（问卦•黄历）', out.big, out.sub, ...out.lines, ...(love || married ? [] : ['具体哪一天，以「选日子 › 婚嫁」为准']), `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/hehun`].join('\n')));
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算
             ran.md === ran.fd && `男方、女方填的出生日期一样（${Number(ran.md.slice(0, 4))}年${Number(ran.md.slice(5, 7))}月${Number(ran.md.slice(8, 10))}日），请看看是不是填错了；确实同一天生的，结果照常。`,

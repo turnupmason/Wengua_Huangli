@@ -1,5 +1,6 @@
 /** 「我的」页「这个月」（D-0040 第六节；D-0042：每个月都有内容，不只办成事的那个月有）：只数这台设备上记着的事，不打分、不排名。 */
 import type { Ask } from './asks';
+import { CALENDAR_ONLY } from './flags';
 import { mdOf } from './familyDays';
 import type { MyDream } from './myDreams';
 
@@ -29,8 +30,8 @@ export function monthRows(today: string, x: Month): [string, string][] {
     ['初一十五', ((ms) => `${ms[0] && !here(ms[0].date) ? '下个月 ' : ''}${ms.map((m) => `${mdOf(m.date)}${m.name}`).join('、')}`)(x.moons.filter((m) => m.date >= today).slice(0, 2))],
     ['吉利的日子', some(x.good.filter((d) => here(d) && d >= today).map(mdOf), 5)],
     [`冲${x.chong?.who}的`, some((x.chong?.days ?? []).filter((d) => here(d) && d >= today).map(mdOf), 5)],
-    ['问过的', asks.length ? `${asks.length} 件${marked.length ? `，标过的 ${marked.length} 次里准了 ${marked.filter((a) => a.hit).length} 次` : ''}` : ''],
-    ['解过的梦', dreams ? `${dreams} 个` : ''],
+    // App 首版没有小六壬、解梦，这两行连字一起不打进包
+    ...(CALENDAR_ONLY ? [] : [['问过的', asks.length ? `${asks.length} 件${marked.length ? `，标过的 ${marked.length} 次里准了 ${marked.filter((a) => a.hit).length} 次` : ''}` : ''], ['解过的梦', dreams ? `${dreams} 个` : '']] as [string, string][]),
   ];
   return rows.filter(([, v]) => v);
 }
