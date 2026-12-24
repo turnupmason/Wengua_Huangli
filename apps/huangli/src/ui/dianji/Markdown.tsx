@@ -293,7 +293,8 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
     const dates = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
-    const text = dates ? (days && n === 1 ? <span className="dj-day-grid">{dates}</span> : dates) : il(c);
+    // 不排成小格的也包一层（dj-gz-run）：能点的范围靠这一层分上下（dianjiPages.css「表格里的干支日」）
+    const text = dates ? <span className={days && n === 1 ? 'dj-day-grid' : 'dj-gz-run'}>{dates}</span> : il(c);
     return shortFirst && n === 0 ? <span className="dj-row-label">{tidy(text)}</span> : text;
   };
   return (

@@ -326,3 +326,17 @@ describe('第三轮：显示上的几处（D-0047 第 75–77 条）', () => {
     expect(top.textContent).toContain('第3条的话');
   });
 });
+describe('表格里的干支日：能点的范围撑大（press-audit 报的 4 处）', () => {
+  it('不排成小格的也包一层，撑出来的那一圈垫在所有日子的字下面', () => {
+    const src = '| 月 | 吉日 |\n|--|--|\n| 正月 | 甲子、癸巳 丙寅 |';
+    const { container } = render(<Markdown src={src} path="dianji/B018.md" links={{ resolve: () => null }} gz />);
+    const run = container.querySelector('td > span.dj-gz-run');
+    expect(run?.textContent).toBe('甲子、癸巳 丙寅');
+    expect(run?.querySelectorAll(':scope > a.dj-gzday')).toHaveLength(3);
+    // 那一圈在外面那层自己的叠放次序里垫底（z-index -1），后一个日子的字压在前一个的圈上面
+    expect(css).toMatch(/:is\(\.dj-gz-run, \.dj-day-grid\) \{ isolation: isolate; pointer-events: none; \}/);
+    expect(css).toMatch(/> a\.dj-gzday \{ position: relative; pointer-events: auto; \}/);
+    expect(css).toMatch(/\.dj-gz-run \{ display: block; \}/); // iPhone：行内的一层那一圈点不着
+    expect(css).toMatch(/> a\.dj-gzday::after \{ content: ''; position: absolute; inset: -10px; z-index: -1; \}/);
+  });
+});
