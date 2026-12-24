@@ -20,7 +20,7 @@ import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
 import { doneDates, dropHold, heldDates, lineItems, nextDays, setAnswer, useOpen, waiting, type LineItem } from '../services/homeLine';
-import { driveDay, driveRuns, useDrive } from '../services/drive';
+import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { renoNow } from '../services/reno';
@@ -200,17 +200,18 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
 function DoneCard({ today }: { today: string }) {
   useOpen(today);
   // 每周出车的那几天过了就算办完，合成一行；那几天里单独登记过的出远门是同一趟，不另列（N12-J）
-  const car = useDrive(), run = driveRuns(today, car);
-  const xs = doneDates(today).filter((x) => !(x.event === 'chuxing' && run.from && x.date >= run.from && driveDay(x.date, car)));
+  const car = useDrive(), run = driveRuns(today, car), wait = !!car.on && !!car.wd && !run.n; // 还没跑完头一趟：写明从哪天记起，不写「0 趟」也不空着
+  useEffect(() => { if (car.on && car.wd && !car.from) putDrive({ from: run.from ?? today }); }, [car, run.from, today]); // 没有起点的旧存档：补一次
+  const xs = doneDates(today).filter((x) => !(x.event === 'chuxing' && run.n > 0 /* 一趟都还没数进去的，单独登记的照旧单列 */ && run.from && x.date >= run.from && driveDay(x.date, car)));
   const [all, setAll] = useState(false);
   const [ask, setAsk] = useState('');
   const box = useRef<HTMLElement>(null);
   useEffect(() => { if (/[?&]done=1/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
-  if (!xs.length && !run.n) return null;
+  if (!xs.length && !run.n && !wait) return null;
   return (
     <section ref={box} className="remind-card">
       <h2>办过的事</h2>
-      <ul className="home-rows">{run.n > 0 && run.last && <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
+      <ul className="home-rows">{run.n > 0 && run.last ? <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li> : wait && <li><a href="#/tixing?to=drive"><b>出车</b><small>{tidy(`从 ${rowDate(run.from ?? today)}记起，跑完一趟记一趟`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
         <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
           <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidy(`${x.date.slice(0, 4) === today.slice(0, 4) ? '' : `${x.date.slice(0, 4)}年`}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
           <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button>
