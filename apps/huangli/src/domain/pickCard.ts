@@ -33,14 +33,14 @@ export const swapDay = (t: Teaser, o: CardOpts, first: TeaserDay | undefined, d:
   return xs.find((x) => o.office?.(x.date)) ?? xs[0] ?? first;
 };
 
-/** 点的这天后面、和 top 一样好的：先给「最好的一天」，再先周末（要对方上班的先上班日）；都在前面的给最好的一天；最好的就是今天，后面差一点的也行，不叫人换到今天。免费、会员同一份。 */
+/** 点的这天后面、和 top 一样好的：先给「最好的一天」，再给 top；top 在前面的（请客的不论）先周末，要对方上班的先上班日；都在前面的给最好的一天；最好的就是今天，后面差一点的也行，不叫人换到今天。免费、会员同一份。 */
 export const laterDay = (rows: CardRow[], top: { date: string; tier: string }, d: string, o: CardOpts): CardRow | undefined => {
   const same = rows.filter((c) => c.day.tier === top.tier), late = same.filter((c) => c.day.date > d), of = (xs: CardRow[]) => xs.find((c) => c.tags.some((t) => /^(本|\d+)月最好的一天$/.test(t)));
-  return of(late) ?? late.find((c) => (o.office ?? o.weekend)(c.day.date)) ?? late[0] ?? (top.date === o.today ? rows.find((c) => c.day.date !== o.today && good(c.day)) : undefined) ?? of(same);
+  return of(late) ?? (top.date > d && !o.guest ? late.find((c) => c.day.date === top.date) : late.find((c) => (o.office ?? o.weekend)(c.day.date))) ?? late[0] ?? (top.date === o.today ? rows.find((c) => c.day.date !== o.today && good(c.day)) : undefined) ?? of(same);
 };
 
 /** 头一行逢鬼月、中元的，「换到」给后面不逢的好日子；没有的照旧（会员那边同样让开）。 */
-export const offGhost = (rows: CardRow[]): CardRow[] => { const g = (c?: CardRow) => /鬼月|中元/.test(c?.day.sj ?? ''), ok = rows.filter((c) => good(c.day) && !g(c)); return g(rows[0]) && ok.length ? ok : rows; };
+export const offGhost = (rows: CardRow[]): CardRow[] => { const g = (c?: CardRow) => /鬼月|中元/.test(c?.day.sj ?? ''), ok = rows.filter((c) => good(c.day) && !g(c)).sort((a, b) => a.day.date.localeCompare(b.day.date)); return g(rows[0]) && ok.length ? ok : rows; };
 
 /** 全部能列的，按要紧的先后；页面头两行放在外面（和等待时一样高，月历不跳），其余收进「为什么」里。 */
 export function cardRows(t: Teaser, o: CardOpts): CardRow[] {

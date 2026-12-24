@@ -429,6 +429,8 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
     expect(laterDay(rows, top, '2027-02-10', off)?.day.date).toBe('2027-03-29');
     expect(laterDay(rows, top, '2027-02-03', o)?.day.date).toBe('2027-02-05');
     expect(laterDay(rows.slice(1, 2), top, '2027-02-10', o)).toBeUndefined();
+    expect(laterDay(rows.slice(2), rows[2].day, '2027-02-10', o)?.day.date).toBe('2027-03-29'); // 头一行就在后面：还是头一行，不跳到周末那行
+    expect(laterDay(rows.slice(2), rows[2].day, '2027-02-10', { today: '2026-12-24', weekend: wk, guest: true } as never)?.day.date).toBe('2027-03-06'); // 请客的先周末
     expect(laterDay([rows[0], row('2027-02-14', '次吉')], top, '2027-02-20', { today: '2027-02-05', weekend: wk } as never)?.day.date).toBe('2027-02-14'); // 最好的就是今天
     expect(laterDay([row('2027-02-02', '上吉', '2月最早的好日子'), row('2027-02-14', '上吉', '2月最好的一天')], { date: '2027-02-02', tier: '上吉' }, '2027-02-24', o)?.day.date).toBe('2027-02-14'); // 都在前面：给这个月最好的
     const ghost = { day: { date: '2027-08-06', tier: '上吉', sj: '农历七月（鬼月）' }, tags: ['8月最好的一天'] };
