@@ -46,12 +46,13 @@ describe('定日子', () => {
     expect(await face('#/pick?e=chuxing&m=2027-01', { ls })).toMatch(/回老家已定 2月5日（周五）。/);
     expect(await face('#/pick?e=chuxing&m=2027-02&d=2027-02-05', { ls })).toMatch(/2月5日（周五），回老家：已定这天/);
   });
+  // 领证是手续，提前十天、再提前三天各问一声；婚礼、搬家这类放两周问一回、往后每月一回（14g-A，测试在 round32-4）
   it('看过没定的能先放着，提前几天在今日页问一声；定了、不去了就不再问（r14-C）', () => {
     holdDay('jiaqu', '2027-02-14', '领证', '2026-12-29');
-    expect(heldDates('2026-12-29')).toMatchObject([{ at: '2027-02-07', hash: '#/pick?e=jiaqu&m=2027-02&d=2027-02-14&lz=1' }]);
-    expect(lineItems('2027-02-06').some((x) => x.ask === 'hold')).toBe(false);
-    expect(lineItems('2027-02-07').find((x) => x.ask === 'hold')?.name).toBe('你看过2月14日领证，定不定？');
-    expect(moreNotices({ picked: true }, '2026-12-29', []).filter((x) => /定不定/.test(x.title))).toMatchObject([{ at: '2027-02-07T10:00' }]);
+    expect(heldDates('2026-12-29')).toMatchObject([{ at: '2027-02-04', hash: '#/pick?e=jiaqu&m=2027-02&d=2027-02-14&lz=1' }]);
+    expect(lineItems('2027-02-03').some((x) => x.ask === 'hold')).toBe(false);
+    expect(lineItems('2027-02-04').find((x) => x.ask === 'hold')?.name).toBe('你看过2月14日领证，定不定？');
+    expect(moreNotices({ picked: true }, '2026-12-29', []).filter((x) => /定不定/.test(x.title))).toMatchObject([{ at: '2027-02-04T10:00' }, { at: '2027-02-11T10:00' }]);
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ jiaqu: ['2027-02-26'] })); // 定的是婚礼，领证照问
     expect(heldDates('2026-12-29')).toHaveLength(1);
     localStorage.setItem('huangli.picked.info.v1', JSON.stringify({ 'jiaqu|2027-02-26': { n: '领证' } }));

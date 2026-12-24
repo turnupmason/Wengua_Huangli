@@ -1,21 +1,25 @@
 /** 手头那件办完、定好以后，把下一件摆出来（D-0045）：下一趟、除夕打电话、在一起的日子。NextThing、TaLine 里用。 */
 import { useEffect, useState } from 'react';
-import { nowClock } from '../domain/almanacShared';
+import { nowClock, type EventId } from '../domain/almanacShared';
 import { aheadOf, eveHome } from '../domain/callHome';
 import { clockOf, inHours } from '../domain/drive';
 import { atHome } from '../domain/duo';
 import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { isEve } from '../domain/nearBest';
+import { isSecretWord } from '../domain/secret';
 import { shareBase } from '../domain/calendarShare';
 import { goAt, putDrive, readDrive, trips } from '../services/drive';
 import { addFamily, readFamily } from '../services/family';
-import { fixDay, putAsk, readAsk } from '../services/homeLine';
-import { lastTrip, nextTrips } from '../services/nextTrip';
+import { nextTemple } from '../services/goodDays';
+import { fixDay, openDates, putAsk, readAsk } from '../services/homeLine';
+import { isMate } from '../services/meet';
+import { backDays, lastTrip, nextTrips } from '../services/nextTrip';
 import { memoIcs } from '../services/nextAsk';
 import { comingDates, keepDates, readKept } from '../services/picked';
 import { hasNativeBridge } from '../services/platform';
 import { readRemind, turnOn } from '../services/remind';
+import { putTa, readTa } from '../services/ta';
 import { CalendarButton } from './AddToCalendar';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
@@ -24,6 +28,20 @@ import { tidy, tidyUser } from './tidy';
 import './next.css';
 
 const when = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
+const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
+/** 从庙里回来的（求子、祈福）：下回哪天合适，点一下就记（N23 要什么）；锁屏、首页照旧只写「你记下的事」。lead：还没点「去过了」，先道一声辛苦。 */
+export function TempleNext({ event, name, date, today, lead = false }: { event: EventId; name: string; date: string; today: string; lead?: boolean }) {
+  const [said, setSaid] = useState(''), next = openDates(today).find((x) => x.event === event && x.date > date);
+  const r = useRemote(next ? null : `temple:${event}|${date}`, () => nextTemple(event, date)).data;
+  if (said) return <p role="status">{tidy(said)}</p>;
+  if (next || !r) return lead ? <p>{tidy(`辛苦了，早点歇着。${next ? `下回${when(next.date)}，已经记着了。` : ''}`)}</p> : null;
+  return (
+    <div className="next-ask" role="group" aria-label="下回哪天合适">
+      <p>{tidy(`${lead ? '辛苦了。' : ''}下回合适：${r.say}。`)}</p>
+      <div className="home-acts"><button type="button" onClick={() => setSaid(fixDay(event, r.date, name) ? `记好了，${when(r.date)}。${isSecretWord(name, event) ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就记 ${mdOf(r.date)}`}</button></div>
+    </div>
+  );
+}
 /** 出过门的：下一趟哪天。头一趟的先收成一行，不是人人都常跑（r08 一年两趟）。 */
 export function TripNext({ date, today }: { date: string; today: string }) {
   const [open, setOpen] = useState(() => trips().length > 1), [said, setSaid] = useState('');
@@ -47,6 +65,20 @@ export function TripNext({ date, today }: { date: string; today: string }) {
       <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span className="go" aria-hidden="true"> ›</span></a></p>
       {readRemind().daily && !readDrive().far && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句会带上出远门好不好走。' : '没能存下来，请检查浏览器是否开了无痕模式。')}>每天那句也说出远门好不好走</button></p>}
     </div>
+  );
+}
+
+/** 定了哪天走、哪天开工的：回程挑中间哪天，不用一天天点（N02g-5）。选日子「出远门」、定好那天的卡上都用它。 */
+export function BackBy({ today, none = '' }: { today: string; /** 没定哪天得回来的，写这一句 */ none?: string }) {
+  const [said, setSaid] = useState(''), xs = comingDates(today);
+  const { data: r, loading } = useRemote(`back:${today}|${xs.map((x) => `${x.name}${x.date}`).join()}`, () => backDays(today));
+  if (said) return <div className="next-thing"><p role="status">{tidy(said)}</p></div>;
+  if (!r || readDrive().on) return none && !loading ? <p role="status">{tidy(none)}</p> : null;
+  return (
+    <div className="next-thing"><div className="next-ask" role="group" aria-label="回程哪天">
+      <p>{tidyUser(`${mdOf(r.on)}${r.by}，${r.days.length && r.days[0].tier !== '凶' ? `赶在前头回来：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}。` : `前头这几天都不算好${r.days.length ? `，${r.days.map((x) => when(x.date)).join('、')}轻一些` : ''}；票买好了的照常回。`}`)}</p>
+      {r.days.length > 0 && <div className="home-acts">{r.days.map((x) => <button key={x.date} type="button" onClick={() => setSaid(fixDay('chuxing', x.date, '返程') ? `记好了，${when(x.date)}回。首页会倒数。` : NO_SAVE)}>{`就定 ${mdOf(x.date)}回`}</button>)}</div>}
+    </div></div>
   );
 }
 
@@ -87,34 +119,43 @@ export function NianNext({ today }: { today: string }) {
 }
 
 const HUND = '在一起满 100 天';
+/** 满 100 天那天也记上，哪儿记的「在一起」都一样（N17g-1）；过了的给空。 */
+export function keepHund(from: string, today: string): string {
+  const d = plus(from, 99);
+  if (d <= today) return '';
+  dropHund([{ name: HUND, date: d, hash: `#/today?d=${d}` }]);
+  return d;
+}
+/** 「在一起」去掉了，满 100 天那天也不提了。 */
+export const dropHund = (more: { name: string; date: string; hash: string }[] = []) => keepDates('next', [...(readKept().next ?? []).filter((x) => x.name !== HUND), ...more]);
 const TOGETHER = 'together';
 /** 和 TA 在一起的日子（r04）：满百天、每年那天提前说。记过、说不用的不再问。 */
 /** once：首页上只问头一天，没理就收（r01d-3：还没在一起，回回问）；约会办完那张卡照问。 */
-const LOVER = /对象|男友|女友|男朋友|女朋友|宝贝|亲爱|未婚/, KIN = /[爸妈爹娘爷奶姥舅姨姑叔伯婶嫂哥弟姐妹]|外公|外婆|公公|婆婆|儿子|女儿|闺蜜|朋友|同事|同学|老板|领导|老师/;
+const KIN = /[爸妈爹娘爷奶姥舅姨姑叔伯婶嫂哥弟姐妹]|外公|外婆|公公|婆婆|儿子|女儿|闺蜜|朋友|同事|同学|老板|领导|老师/;
 export function Together({ name, today = nowClock().day, once }: { name: string; today?: string; once?: boolean }) {
-  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || (once && (readAsk()[TOGETHER] ?? today) !== today) || (KIN.test(name) && !LOVER.test(name)) || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
+  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || (once && (readAsk()[TOGETHER] ?? today) !== today) || (KIN.test(name) && !isMate(name)) || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
   // 老公、老婆问结婚是哪天（N23f-4）
   const home = atHome(name);
   // 叫得出是对象的直接问哪天在一起；光一个名字的先问是不是，同事、朋友不尴尬（N09f-4、N17f-5）
-  const [sure, setSure] = useState(() => home || LOVER.test(name));
+  const [sure, setSure] = useState(() => home || isMate(name));
   const [d, setD] = useState(''), [said, setSaid] = useState(''), hund = d && !home ? plus(d, 99) : '';
   useEffect(() => { if (st === 'ask' && !readAsk()[TOGETHER]) putAsk(TOGETHER, today); }, [st]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}{!hasNativeBridge() && <KeepNote />}</div>;
   if (st === 'off') return null;
   const save = () => {
     if (!addFamily([{ ...(home ? { kind: 'wed' as const, name: '' } : { kind: 'other' as const, name: '在一起' }), m: Number(d.slice(5, 7)), d: Number(d.slice(8)), from: d }])) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
-    if (hund > today) keepDates('next', [...(readKept().next ?? []).filter((x) => x.name !== HUND), { name: HUND, date: hund, hash: `#/today?d=${hund}` }]);
+    if (hund) keepHund(d, today);
     setSaid(`记下了。${hund > today ? `满 100 天是 ${when(hund)}，` : ''}每年这天快到了也说一声。`);
   };
   if (!sure) return (
     <div className="next-ask" role="group" aria-label={`${name}是你什么人`}>
       <p>{tidyUser(`${name}是你对象吗？`)}</p>
-      <div className="home-acts"><button type="button" onClick={() => { setSure(true); setSt('form'); }}>是</button><button type="button" onClick={() => { putAsk(TOGETHER, 'x'); setSt('off'); }}>不是</button></div>
+      <div className="home-acts"><button type="button" onClick={() => { const t = readTa(); if (t?.name === name) putTa({ ...t, mate: true }); /* 记住，没填日子的下回不再问是不是（N17g-11） */ setSure(true); setSt('form'); }}>是</button><button type="button" onClick={() => { putAsk(TOGETHER, 'x'); setSt('off'); }}>不是</button></div>
     </div>
   );
   return (
     <div className="next-quick">
-      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidyUser(home ? `和${name}哪天结的婚？记一下，周年提前告诉你` : `和${name}在一起了的，记一下哪天？满 100 天、周年提前告诉你`)}<span className="go" aria-hidden="true"> ›</span></button>
+      <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{tidyUser(home ? `和${name}哪天结的婚？记一下，周年提前告诉你` : `和${name}哪天在一起的？记一下，${/新郎|新娘|未婚/.test(name) ? '' : '满 100 天、'}周年提前告诉你`)}<span className="go" aria-hidden="true"> ›</span></button>
       {st === 'form' && <div className="home-form"><label><span>{home ? '哪天结的婚' : '哪天在一起的'}</span><DateBox type="date" max={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
         <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today} onClick={save}>记下</button></div></div>}
       <button type="button" className="is-quiet" onClick={() => { putAsk(TOGETHER, 'x'); setSt('off'); }}>不用了</button>

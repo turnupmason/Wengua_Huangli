@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { mdOf } from '../domain/familyDays';
+import { giftOf } from '../domain/after';
 import { addGift, byWho, dropGift, useGifts } from '../services/gifts';
+import { giftDue } from '../services/homeLine';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
 import { tidy, tidyUser } from './tidy';
@@ -12,7 +14,8 @@ const hashParam = (k: string) => new URLSearchParams(location.hash.split('?')[1]
 const WHAT = ['过年红包', '结婚', '满月、周岁', '订婚', '生日', '请客', '搬家', '开业', '白事'];
 export function GiftsView() {
   const today = nowClock().day, rows = byWho(useGifts());
-  const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === hashParam('w')) ?? WHAT[0]), [date, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today))(hashParam('d') ?? ''));
+  const [due] = useState(() => (hashParam('w') ? undefined : giftDue(today, 30))); // 刚办完酒席、一笔还没记的，从哪里进来都先选好那一回（N19g-1）
+  const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0]), [date, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today))(due?.date ?? hashParam('d') ?? ''));
   const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
   const name = who.trim(), num = n.trim() ? Number(n) : undefined;
   const save = () => {
@@ -24,6 +27,7 @@ export function GiftsView() {
   };
   const say = (x: (typeof rows)[number]) => [x.got && `收 ${x.got} 元`, x.gave && `送 ${x.gave} 元`, x.owe && '还没回'].filter(Boolean).join('，') || '送的是东西';
   const yr = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`);
+  const was = rows.find((x) => x.who === name)?.list[0][1]; // 名字打出来就看得到上回多少
   return (
     <div className="home-days guonian">
       <h1>人情账</h1>
@@ -32,6 +36,7 @@ export function GiftsView() {
         <div className="home-form">
           <div className="home-acts" role="group" aria-label="收的还是送的"><button type="button" aria-pressed={got} onClick={() => setGot(true)}>收到的</button><button type="button" aria-pressed={!got} onClick={() => setGot(false)}>送出的</button></div>
           <label><span>谁</span><input value={who} maxLength={12} placeholder="如：二姨、阿强" onChange={(e) => setWho(e.target.value)} /></label>
+          {was && <p>{tidyUser(`上回：${yr(was.date)}${mdOf(was.date)}，${was.what}，${was.in ? '收' : '送'}${was.n ? ` ${was.n} 元` : '了礼'}。`)}</p>}
           <label><span>多少元（送东西的不用填）</span><input value={n} inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
           <label><span>什么事</span><select value={what} onChange={(e) => setWhat(e.target.value)}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
           <label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>

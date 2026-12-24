@@ -81,6 +81,8 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     const m = memoOf(now);
     if (m) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
     if (isMemo(now)) return { t: now.name, s: `${is}${now.name}，上炷香，或者和家里人说说话` };
+    // 在自家请客的，他是主人，不叫他「去」（16g-G）
+    if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${now.name}`, s: `${day}${now.name}，${((n) => n.day === d && n.h >= 20)(nowClock()) ? '忙完早点歇' : '菜和碗筷再看一眼'}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${now.name}`, s: `${day}定好了${now.name}，别忘了去` };
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，好好说，慢慢来` };
     if (own(now)) return { t: HUSH, s: `${day}有件${HUSH}，放宽心，慢慢来` };

@@ -265,9 +265,8 @@ describe('丙 12：理发页打得开', () => {
 describe('丙 13：装修是开工，不是办完', () => {
   it('按钮、下一步', () => {
     expect([finWord('装修'), finWord('搬家')]).toEqual(['开工了', '办完了']);
-    const xs = stepsOf('reno', '2026-12-25', '2026-12-25', {});
-    expect(xs.map((x) => x.name)).toEqual(['安门', '安灶', '搬家', '安床']);
-    expect(xs.every((x) => /^#\/pick\?e=/.test(x.hash ?? ''))).toBe(true);
+    // 第二十九批起，装修的下一步是整条线（services/reno.ts，测试在 round32-4）；安床跟着搬家走
+    expect(stepsOf('reno', '2026-12-25', '2026-12-25', {})).toEqual([]);
   });
 });
 

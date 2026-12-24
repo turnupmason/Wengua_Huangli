@@ -167,7 +167,7 @@ describe('「我的」', () => {
     expect(text()).toMatch(/店面谈得成吗12月20日周日，掐到大安：安稳，事事顺/);
     fireEvent.click(btn('准'));
     expect(JSON.parse(localStorage.getItem('huangli.asks')!)[0].hit).toBe(true);
-    expect(text()).toMatch(/事事顺。准了/);
+    expect(text()).toMatch(/事事顺。你记的：准/); // N06-8
   });
 });
 
@@ -195,7 +195,7 @@ describe('家里的日子', () => {
     fireEvent.change(document.querySelector('.home-form input[type=date]')!, { target: { value: '1996-05-03' } });
     fireEvent.click(btn('记下'));
     expect(readFamily()).toMatchObject([{ name: '小周', m: 5, d: 3, solar: true }]);
-    expect(text()).toMatch(/小周的生日：5月3日（周一）/);
+    expect(text()).toMatch(/小周的生日.*记好了，5月3日（周一）。/);
   });
 });
 

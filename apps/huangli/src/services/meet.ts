@@ -10,18 +10,24 @@ import { readFamily } from './family';
 import { answerOf } from './homeLine';
 import { comingDates } from './picked';
 import { forMeDays } from './forMe';
-import { closeTa } from './ta';
+import { loadStore, meBirth, type Jia } from './jia';
+import { closeTa, readTa } from './ta';
 
 /** 出门在外的那几天（连去、回两天）不劝约人（r25d-1）。 */
 /** 订婚、婚礼、领证这天本来就和 TA 在一起；别人（闺蜜、妈妈）不算。 */
-const PAIR = /对象|男友|女友|男朋友|女朋友|新郎|新娘|老公|老婆|爱人|未婚|丈夫|妻子/;
+const PAIR = /对象|男友|女友|男朋友|女朋友|宝贝|亲爱|新郎|新娘|老公|老婆|爱人|未婚|丈夫|妻子/;
+/** 不用再问「是你对象吗」：叫法看得出、存的时候就是对象、「我家」里的另一半（N25g-3、N17g-11）。 */
+export function isMate(name: string): boolean {
+  const t = readTa(), s = loadStore(), j: Jia = s.sets[s.cur] ?? {};
+  return PAIR.test(name) || (t?.name === name && (!!t.mate || (!j.single && t.birth !== meBirth(j) && [j.birth, j.nvBirth].includes(t.birth))));
+}
 const ownBig = (d: string) => comingDates('').find((x) => x.date === d && !!x.event && ['dinghun', 'jiaqu', 'banjia', 'kaiye', 'kaoshi', 'zhuangxiu'].includes(x.event) && answerOf(x) !== 'moved');
 export const outOn = (d: string): boolean => { const own = comingDates(''), b = ownBig(d); if (b && !bigDay(d)) return true; /* 自己有大事那天不劝约人（N25f-4） */ return own.some((x) => x.event === 'chuxing' && x.date === d) || awayDays(own).some(([a, b]) => d >= a && d <= b); };
 /** 两人自己记的在一起、结婚、领证；写着谁的（「爸妈结婚周年」）不算。 */
 const ours = () => readFamily().filter((x) => (x.kind === 'other' ? /^(我们)?(在一起|恋爱)/.test(x.name) : (x.kind === 'wed' || x.kind === 'cert') && !x.name));
 /** 这天是在一起满 100 天、在一起或结婚的周年，给叫法；不是给空。 */
 export const bigDay = (d: string): string => comingDates('').find((x) => x.date === d && /在一起|周年|纪念/.test(x.name))?.name
-  ?? ((b) => (b && /^(dinghun|jiaqu)$/.test(b.event!) && PAIR.test(closeTa()?.name ?? '') ? b.name : undefined))(ownBig(d))
+  ?? ((b) => (b && /^(dinghun|jiaqu)$/.test(b.event!) && isMate(closeTa()?.name ?? '') ? b.name : undefined))(ownBig(d))
   ?? ours().flatMap((x) => occurrences(x, d)).find((o) => o.date === d && o.n)?.title ?? '';
 /** 那天从哪天算起，写在发给 TA 的图上（N17g-14）；说不上来的给空。 */
 export const bigSince = (d: string): string => (/在一起满 100 天/.test(bigDay(d)) ? plus(d, -99) : ours().find((x) => occurrences(x, d)[0]?.date === d)?.from ?? '');

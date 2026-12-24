@@ -305,7 +305,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
     }
     if (say.startsWith('两种说法')) say += `；${plain}`;
     // 这天有定好的事：跟着它说，不说缓
-    const go = fix ? fix[KINDS.indexOf(k)] : little === k && w <= 0 ? '约好的照去' : '';
+    const go = fix ? fix[KINDS.indexOf(k)] : little === k && w <= 0 ? (h.fix!.event === 'yanke' && !/^约|饭|聚/.test(h.fix!.name) ? '定好的照常请' : '约好的照去') : '';
     if (go) {
       if (w < 0) why += h.fix!.eve ? `；第二天${h.fix!.name}，先顾那件` : `；这天${h.fix!.name}是定好的，照常`;
       w = h.fix!.sang ? 0 : Math.max(w, 0);

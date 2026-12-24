@@ -15,21 +15,22 @@ import { zuoqi } from './zuoqi';
 /** when：隔多久；date：算得出的公历哪天；hash：去哪一页（没有 date 的是去挑）；e：要另挑的那件事；src：依据。 */
 export interface Step { name: string; when: string; date?: string; hash?: string; e?: EventId; note?: string; src?: string }
 const LAO = '老习俗';
-/** today 之前的月份挑不了，从今天那个月起。 */
-const go = (e: EventId, date: string, today: string) => ({ e, hash: `#/pick?e=${e}&m=${(date > today ? date : today).slice(0, 7)}` });
+/** 去挑：从 from 那天找起，也写进网址（af=），免得挑到前一件的前头去（N02f-1）；过了的从今天找。n：带着自己的叫法去。 */
+const go = (e: EventId, from: string, today: string, n = '') => ({ e, hash: `#/pick?e=${e}&m=${(from > today ? from : today).slice(0, 7)}${from > today ? `&af=${from}` : ''}${n && `&n=${encodeURIComponent(n)}`}` });
 /** date：定的那天；宝宝是生日或预产期。wedding：领证的人已定的婚礼；death：过世那天。 */
 const YING: Step = { name: '迎亲方位、婚床怎么摆', when: '婚礼前', hash: '#/tuisuan/yingqin', note: '接亲往哪边走、上下车朝哪边、床头靠哪面。' };
-export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?: string; death?: string; name?: string; /** 说了不办婚礼 */ noWed?: boolean; /** 「我家」里填了店铺 */ shop?: boolean } = {}): Step[] {
+export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?: string; death?: string; name?: string; /** 说了不办婚礼 */ noWed?: boolean; /** 「我家」里填了店铺 */ shop?: boolean; /** 已经搬进去、或定了哪天搬 */ moved?: boolean } = {}): Step[] {
   const year = (what: string): Step => ({ name: `${what}一周年`, when: '满一年', date: yearsOn(date, 1) });
   const huimen = (w?: string): Step => ({ name: '回门', when: '婚礼第三天', ...(w ? { date: plus(w, 2) } : {}), src: LAO, note: '婚礼当天算第一天；也有当天就回的，问问家里长辈。' });
-  const bed = (w: string): Step => ({ name: '安床', when: '婚礼前几天', ...go('anchuang', new Date(Date.parse(w) - 7 * 864e5).toISOString().slice(0, 10), today), src: LAO, note: '新床在婚礼前铺好。' });
+  // 婚床从哪天看起，选日子那页自己算（ahead.ts bedSpan）
+  const bed = (w: string): Step => ({ name: '安床', when: '婚礼前几天', e: 'anchuang', hash: `#/pick?e=anchuang&m=${[plus(w, -7), today].sort()[1].slice(0, 7)}`, src: LAO, note: '新床在婚礼前铺好。' });
   // 只领证的先给一周年，婚礼那几条排后面，说了不办就不列（r15-N1）
   if (chain === 'cert') return [year('领证'), ...(o.noWed ? [] : [
-    { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', date, today), note: '办酒席的日子和领证分开挑。' },
+    { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', plus(date, 1), today), note: '办酒席的日子和领证分开挑。' },
     ...(o.wedding ? [bed(o.wedding), huimen(o.wedding)] : [])])];
   if (chain === 'engage') return [
-    ...(/^(订婚|定亲|文定|提亲)/.test(o.name ?? '') ? [{ name: '过大礼', when: '订婚以后、婚礼以前', e: 'dinghun' as const, hash: `#/pick?e=dinghun&m=${(date > today ? date : today).slice(0, 7)}&n=${encodeURIComponent('过大礼')}`, note: '男方把聘礼送到女方家；也有和订婚同一天的，两家商量。' }] : []),
-    { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', date, today) }, bed(o.wedding ?? date)];
+    ...(/^(订婚|定亲|文定|提亲)/.test(o.name ?? '') ? [{ name: '过大礼', when: '订婚以后、婚礼以前', ...go('dinghun', date, today, '过大礼'), note: '男方把聘礼送到女方家；也有和订婚同一天的，两家商量。' }] : []),
+    { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', plus(date, 1), today) }, ...(o.wedding ? [bed(o.wedding)] : [] /* 婚礼没定，安床没有日子可挑 */)];
   // 婚礼用的床：接着看迎亲方位、床怎么摆，不给学生看的书桌（N04f-2）
   if (chain === 'bed') return o.wedding ? [YING, huimen(o.wedding)] : [{ name: '书桌摆哪边', when: '有空就能挪', hash: '#/tuisuan/wenchang', note: '不用动工，填出生年就看得到。' }];
   if (chain === 'wed') return [bed(date), YING, huimen(date), year('结婚')];
@@ -52,35 +53,28 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
   if (chain === 'move') return [
     { name: '安床', when: '搬进去当天或之后', ...go('anchuang', date, today), src: LAO },
     { name: '水电、物业', when: '搬进去一周左右', date: plus(date, 7), note: '水、电、燃气过户，宽带移机，物业登记车位和门禁。' },
-    { name: '请客暖房', when: '搬进去以后', ...go('yanke', plus(date, 1), today), src: LAO, note: '请亲友来新家坐坐、吃顿饭。' }, year('搬家')];
+    { name: '暖房', when: '搬进去以后', ...go('yanke', plus(date, 1), today, '暖房'), src: LAO, note: '请亲友来新家坐坐、吃顿饭。' }, year('搬家')];
   if (chain === 'open') return [
     { name: '初五迎财神、开市', when: '过完年', date: nextLunar(1, 5, plus(date, 1)).date, src: LAO },
     { name: '初八开工', when: '过完年', date: nextLunar(1, 8, plus(date, 1)).date, src: LAO, note: '年后开市多在初四到初八，各地不一，照习俗的日子办就好。' }, year('开业')];
   if (chain === 'car') return [
-    ...(/过户|上牌/.test(o.name ?? '') ? [] : [((neu) => ({ name: neu ? '上牌' : '过户、上牌', when: '提车以后，要上班日办', e: 'qiyue' as const, hash: `#/pick?e=qiyue&m=${[plus(date, 1), today].sort()[1].slice(0, 7)}&n=${encodeURIComponent(neu ? '上牌' : '过户')}`, note: neu ? '先问车管所要带什么。' : '二手车要两边一起去，先问车管所要带什么。' }))(/新/.test(o.name ?? '') /* 新车没有过户（N02f-2） */)]),
-    { name: '头一次出远门', when: '提车以后', e: 'chuxing' as const, hash: `#/pick?e=chuxing&m=${[plus(date, 1), today].sort()[1].slice(0, 7)}&n=${encodeURIComponent('头一次出远门')}` },
-    { name: '车险续保', when: '约一年', date: yearsOn(date, 1), note: '多是一年一续，以保单上的日子为准。' }];
+    ...(/过户|上牌/.test(o.name ?? '') ? [] : [((neu) => ({ name: neu ? '上牌' : '过户、上牌', when: '提车以后，要上班日办', ...go('qiyue', plus(date, 1), today, neu ? '上牌' : '过户'), note: neu ? '先问车管所要带什么。' : '二手车要两边一起去，先问车管所要带什么。' }))(/新/.test(o.name ?? '') /* 新车没有过户（N02f-2） */)]),
+    { name: '头一次出远门', when: '提车以后', ...go('chuxing', plus(date, 1), today, '头一次出远门') },
+    ...(/^上牌/.test(o.name ?? '') ? [] /* 提车那天已经替他排了一条 */ : [{ name: '车险续保', when: '约一年', date: yearsOn(date, 1), note: '多是一年一续，以保单上的日子为准。' }])];
   // 有店的，签完是装修、开业，不是搬家、买车（r20-30-5）
   if (chain === 'deal' && o.shop) return [
-    { name: '装修开工', when: '店面交到手以后', ...go('zhuangxiu', date, today) },
+    { name: '装修开工', when: '店面交到手以后', ...go('zhuangxiu', plus(date, 1), today) },
     { name: '开业', when: '装修好、执照办下来', ...go('kaiye', plus(date, 45), today) }];
   // 只说签合同的，不猜是买房还是买车（34d-3）
   if (chain === 'deal' && /合同|协议/.test(o.name ?? '') && !/房|车|租/.test(o.name ?? '')) return [];
+  // 说了是房是车的，或者搬家都定了、搬完了的，另一样不列（16g-E）
   if (chain === 'deal') return [
-    { name: '搬家', when: '买房、租房的', ...go('banjia', date, today) },
-    { name: '头一次出远门', when: '买车的', ...go('chuxing', date, today) }];
+    ...(/车/.test(o.name ?? '') ? [] : [{ name: '搬家', when: '买房、租房的', ...go('banjia', plus(date, 1), today) }]),
+    ...(o.moved || /房|租/.test(o.name ?? '') ? [] : [{ name: '头一次出远门', when: '买车的', ...go('chuxing', plus(date, 1), today, '头一次出远门') }])];
   if (chain === 'house') return [
-    { name: '装修开工', when: '收房以后', ...go('zhuangxiu', date, today) },
-    { name: '搬家', when: '装修好以后', ...go('banjia', date, today) }];
-  // 装修店面的：不安床、不搬家，接的是开业（r20c-6）
-  if (chain === 'reno' && (o.shop || /店|铺|办公|公司/.test(o.name ?? ''))) return [
-    { name: '安门', when: '门送到了', ...go('anmen', date, today) },
-    { name: '开业', when: '装修好、执照办下来', ...go('kaiye', plus(date, 45), today) }];
-  if (chain === 'reno') return [
-    { name: '安门', when: '门送到了', ...go('anmen', date, today) },
-    { name: '安灶', when: '橱柜、灶台装好', ...go('anzao', date, today) },
-    { name: '搬家', when: '全弄完、散过味', ...go('banjia', plus(date, 60), today), note: '先问师傅大概哪月能完工，再挑日子。' },
-    { name: '安床', when: '搬家当天或之后', ...go('anchuang', plus(date, 60), today) }];
+    { name: '装修开工', when: '收房以后', ...go('zhuangxiu', plus(date, 1), today) },
+    { name: '搬家', when: '装修好以后', ...go('banjia', plus(date, 1), today) }];
+  if (chain === 'reno') return []; // 那条线另排（services/reno.ts）
   if (chain === 'quit') return [
     { name: '社保、公积金接上', when: '走的那个月', note: '问清这边哪个月停、新单位哪个月接，中间别断。' },
     { name: '离职证明', when: '最后一天', note: '新单位入职要用，走之前拿到手。' }];
@@ -110,12 +104,15 @@ const PREP: [RegExp, Prep, EventId[]?][] = [
   [/面试/, { week: ['地点、联系人、要带的材料对一遍'], eve: ['衣服、简历备好', '路上多留半小时'] }],
   [/搬家|入宅|入伙/, { now: ['要定做的柜子、家具先量尺寸，问清多久能送到', '旧房的租约哪天到期、押金怎么退，先看一眼', '新房还差哪几样没弄完，列个单子'], far: ['约搬家公司，周末和月底要早约', '旧房退租、新房交钥匙的日子对好', '要换的家具、电器先下单，说好哪天送'], week: ['约好搬家公司，问清几点到、要不要预约电梯', '水、电、燃气过户，网络移机', '老习俗：米和水先送到新家'], eve: ['证件、钥匙、贵重东西单独一包，自己带', '第二天要用的装一箱：洗漱、充电器、换洗衣服'] }],
   [/安床/, { week: ['量一下床和门、窗、衣柜的距离，摆过去别挡路'], eve: ['把地方先腾出来，床底扫干净', '床单被套洗好晒好'] }, ['anchuang']],
-  [CAR, { week: ['合同写清：谁去办过户、哪天办好', '尾款怎么付、能转多少，先问银行'], eve: ['身份证、驾驶证、银行卡放一起', '保险哪天生效问清楚，没生效别开走', '看一遍车况：外观、里程、随车证件'] }],
+  // 新车没有过户，上牌要的是买车那几样单子（N02g-2、N02g-4）
+  [/[提买].{0,2}新.{0,2}车|^新车$/, { week: ['合同写清：上牌谁去办、哪天办好', '尾款怎么付、能转多少，先问银行'], eve: ['身份证、驾驶证、银行卡放一起', '保险哪天生效问清楚，没生效别开走', '看一遍新车：漆面、内饰、里程，发票和合格证点清'] }],
+  [/^上牌/, { week: ['问清要带什么、要不要预约、那天上不上班', '购置税先交、交强险先买好，少一样都上不了牌'], eve: ['身份证、购车发票、合格证、购置税和交强险的单子放一起'] }],
+  [CAR, { week: ['合同写清：过户、上牌谁去办，哪天办好', '尾款怎么付、能转多少，先问银行'], eve: ['身份证、驾驶证、银行卡放一起', '保险哪天生效问清楚，没生效别开走', '看一遍车况：外观、里程、随车证件'] }],
   [/订婚|定亲|文定/, { week: ['请谁来、几点到，两家对一遍', '戒指、信物取回来'], eve: ['衣服、鞋备好', '红包、喜糖分好装袋'] }],
-  [/过户|上牌/, { week: ['问清要带什么、要不要预约、那天上不上班'], eve: ['证件、车的登记证和行驶证放一起'] }],
+  [/过户/, { week: ['问清要带什么、要不要预约、那天上不上班'], eve: ['证件、车的登记证和行驶证放一起'] }],
   [/过大礼|下聘|聘礼|彩礼|纳采/, { week: ['聘礼照两家商量的单子备齐', '谁送去、几点到，两家先说好' /* 看的人可能就是女方（r11f-5） */], eve: ['单子对一遍，红包、红纸装好'] }],
   [/领证/, { week: ['问清要带什么、要不要预约、那天上不上班', '看一眼证件有没有过期，拍好合照'], eve: ['证件、照片装进一个袋子', '说好几点在哪儿碰头'] }],
-  [/婚礼|结婚|嫁娶/, { now: ['酒店或场地先订下来，好日子订得早', '婚庆、司仪、摄影、化妆先约好', '客人名单两家先写一份，估一下几桌'], d90: ['婚纱照拍好，礼服、西装去试', '请帖、喜糖的样子定下来', '婚假、蜜月的证件和票先办'], far: ['请帖发出去，问清来几个人', '礼服试好，要改的来得及', '接亲的车、化妆、摄影再确认一遍', '外地来的客人先订好住处'], week: ['和酒店、司仪、摄影再对一遍时间和人数', '红包、喜糖分好装好'], eve: ['戒指、红包、敬茶的东西交给一个人管', '把化妆、接亲的钟点发给所有人', '手机充满电，早点睡'] }],
+  [/婚礼|结婚|嫁娶/, { now: ['酒店或场地先订下来，好日子订得早', '婚庆、司仪、摄影、化妆先约好', '客人名单两家先写一份，估一下几桌'], d90: ['婚纱照拍好，礼服、西装去试', '请帖、喜糖的样子定下来', '婚假、蜜月的证件和票先办', '迎亲往哪边走、婚床怎么摆，先看一遍' /* N04f-2 */], far: ['请帖发出去，问清来几个人', '礼服试好，要改的来得及', '接亲的车、化妆、摄影再确认一遍', '外地来的客人先订好住处'], week: ['和酒店、司仪、摄影再对一遍时间和人数', '红包、喜糖分好装好'], eve: ['戒指、红包、敬茶的东西交给一个人管', '把化妆、接亲的钟点发给所有人', '手机充满电，早点睡'] }],
   [/^开业|开张/, { now: ['执照、许可证先去问清要办哪些、多久能下来', '铺面的合同、装修哪天能完，先定下来', '设备、招牌先问价，要定做的先下单'], far: ['执照、许可证办到哪一步，问清还差什么', '招牌、桌椅、设备哪天能到，和师傅对一遍', '头一批货和人手先定下来'], week: ['执照、许可证挂好，收款码试一遍', '给亲友、老客人发消息，说好几点开门'], eve: ['招牌灯、音响试一次，零钱备好', '花篮、红绸先摆到位'] }],
   [/满月酒|百日宴/, { far: ['酒店或场地先订，客人名单写一份', '要做蛋糕、拍照的先约好', '外地来的亲友先说一声，好订票'], week: ['定好桌数，告诉亲友几点到', '老习俗：备好红鸡蛋和回礼'], eve: ['宝宝的奶、尿布、换洗衣服装一包', '和家里说好：人多时少让人轮着抱'] }],
   [/签约|签合同|买房|租房/, { week: ['合同先要一份，从头看一遍，不懂的圈出来问', '钱款一天能转多少，先看一眼限额，大额的问银行'], eve: ['身份证、银行卡放一起；买房的带户口本，公司签的带公章、营业执照', '合同再看一遍：金额、付款的日子、违约怎么算', '手机充满电，转账的 App 先登进去'] }],

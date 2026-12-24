@@ -57,3 +57,4 @@
 .app .today-page .today-picked .is-sang { color: var(--mo-2); }
 .app .today-page .today-picked :is(b, small) { white-space: nowrap; }
 .app .today-page .today-picked small { color: var(--mo-2); font-weight: 400; }
+.today-page .today-picked:has(.is-quiet) { display: flex; justify-content: space-between; padding-left: 12px; }

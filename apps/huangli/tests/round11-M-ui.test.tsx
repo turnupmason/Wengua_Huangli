@@ -26,7 +26,7 @@ describe('家里的日子', () => {
     fireEvent.change(screen.getByLabelText('农历几月'), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText('农历初几'), { target: { value: '20' } });
     fireEvent.click(btn('记下'));
-    expect(text()).toMatch(/记好了。奶奶的农历生日：1月27日（周三）/);
+    expect(text()).toMatch(/奶奶的农历生日.*记好了，1月27日（周三）。/); // 话写在刚记的那一行（N37g-2）
     await waitFor(() => expect(text()).toMatch(/想周末提前过，可以选1月23日（周六）/));
     fireEvent.click(btn('＋ 记一个日子'));
     fireEvent.click(btn('忌日'));
@@ -90,7 +90,7 @@ describe('接下一件', () => {
     expect(answerOf({ name: '搬家', date: '2027-01-23' })).toBe('ok');
     fireEvent.click(btn('把搬家这天记成纪念日'));
     expect(readFamily()).toMatchObject([{ kind: 'move', from: '2027-01-23' }]);
-    expect(text()).toMatch(/安床.*请客暖房/);
+    expect(text()).toMatch(/安床.*暖房/); // 从头到尾叫暖房（16g-D）
     fireEvent.click(btn('改期了'));
     const a = screen.getByRole('link', { name: /再挑一天开业/ });
     expect(a.getAttribute('href')).toBe('#/pick?e=kaiye&m=2027-01');
