@@ -51,7 +51,7 @@ export const tripsOf = (today: string, n = 16): Promise<Record<string, Trip>> =>
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), set = comingDates(today).some((v) => v.event === 'chuxing'), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
   const birth = meBirth(j);
-  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next, soon: trip[x.d]?.soon }); // 已经定了哪天走的，不劝他改天
+  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next, soon: trip[x.d]?.soon }); // 已经定了哪天走的，不劝他改天
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };

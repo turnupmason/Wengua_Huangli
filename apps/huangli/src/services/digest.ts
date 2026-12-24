@@ -11,7 +11,7 @@ import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import { awayDays, dueOn, LITTLE, type Home } from '../domain/homeSay';
 import { apiBase, fetchOften, peekHoliday, tzName } from './api';
 import { readFamily } from './family';
-import { answerOf, eventState, jiPast, soonSaid, ticked } from './homeLine';
+import { answerOf, eventState, jiPast, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
 import { expecting, kidMarks, loadStore, meBirth, yearGz, zhuFor } from './jia';
@@ -98,6 +98,8 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   };
 }
 
+/** 当天那件小事和哪件大事是一回事（会朋友＝宴客）：按他算不宜的换一件，页面和提醒都要问过它（N11g-7）。 */
+export const tipEvent = (leaf: AlmanacLeafData): EventId | undefined => ID.get(leafDay(leaf).p.k ?? '');
 /** 手上已有这天撕页的（今日页、宿曜页、分享图）：当场给出和提醒、小组件同一份的料。tiers 按我家合看过的等级。 */
 export const mineDay = (leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers'], home: Home): DigestDay => mineDays([leafDay(leaf)], (_d, l) => tiers?.[ID.get(l)!], home)[0];
 /** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
@@ -107,8 +109,8 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
   const s = loadStore();
   const jia = s.sets[s.cur] ?? {};
   const today = nowClock().day;
-  const m = await import('./homePlan').catch(() => null);
-  const home = homeNow(today, m?.homeDays(m.familyAll(today, jia), today).map((h) => ({ name: h.title, date: h.date, sang: h.sang })));
+  await withSoon(today, 35);
+  const home = homeNow(today);
   if (quiet) home.days = home.days.map((x) => (isSecret(x.name, x.event) ? { ...x, name: HUSH } : x)); // 那天还是说有件事，和首页同一句，只是不写名字
   // 响的时候、打开的时候好钟点已经过了的，不叫人今天去；理发只有清早能用的，提醒里带上钟点（N36-A）。没填「我家」的只问宜的那几件
   const now = nowClock(), set = quiet ? readRemind().daily ?? '' : '', ring = set && !eveningAt(set) ? Number(set.slice(0, 2)) : 0, all = !!zhuFor(jia);

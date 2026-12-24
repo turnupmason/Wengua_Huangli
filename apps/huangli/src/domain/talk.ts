@@ -12,7 +12,7 @@
 import { dayNo } from './dayTip';
 import { nice, type DigestDay } from './digest';
 import { forMe, shortSay, type ForMe, type Kind, type Word } from './forMe';
-import { REST } from './homeSay';
+import { REST, sadTip } from './homeSay';
 import type { Trip } from './drive';
 
 /** 「今天对你」的一格，say 是首屏小格里那半句；not：这句不拿来打头（和存下的那位正好要缓一缓，见别人顺也不大声说）。 */
@@ -26,7 +26,7 @@ export interface Lead { k: Kind; slow: boolean; head: string; say: string }
  */
 export interface Talk { d: string; k?: Kind; slow?: true; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; /** 去掉胎神那句剩下的：今日页日期下面已经写着胎神，首句不再说一遍 */ rest?: string; /** 常出门的，这天出远门是凶、是回程（drive.ts roadSay） */ road?: Trip['road']; key: string; /** 不宜出远门的那天，往后哪天能走：锁屏上接着说 */ next?: string; soon?: string }
 /** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，小事放哪天更顺「1月2日（周六）」（forMe.ts slowTo）。 */
-export interface TalkOpt { /** 这天轮到哪一格打头（leadPlan）；null 这天不拿四格打头，不给就当场挑一格 */ plan?: Plan | null; preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road']; /** 不宜出远门那天，往后哪天能走 */ next?: string; soon?: string }
+export interface TalkOpt { /** 这天轮到哪一格打头（leadPlan）；null 这天不拿四格打头，不给就当场挑一格 */ plan?: Plan | null; preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; /** 做七没完 */ sad?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road']; /** 不宜出远门那天，往后哪天能走 */ next?: string; soon?: string }
 
 /** 照日子的次序轮着说：二十一种以上的，二十天里不会碰上同一种。 */
 const at = <T,>(xs: readonly T[], n: number): T => xs[((n % xs.length) + xs.length) % xs.length];
@@ -169,7 +169,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   if (lead) put(`${good ? (lead.slow && !also ? '只是' : '') : '今天'}${whose}${head}：${lead.say}`);
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的，换一件；收拾、清旧东西的两周只说两回，不四天里叫人收拾三回
   const no = !o.shop && !o.yue && ((TIDY.test(x.p.t) && !tidyDay(d)) || REST.test(x.p.t + x.p.s) || TIP_OF.some(([re, k]) => re.test(x.p.t + x.p.s) && (slow(k) || lead?.k === k)));
-  const tip = no ? at(DAY_TIP, n) : x.p;
+  const tip = no ? (o.sad ? sadTip(d) : at(DAY_TIP, n)) : x.p;
   if ((parts.length < 2 && !o.trip) || o.yue || o.shop) put(!parts.length ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${lead?.slow ? '' : '也'}${tip.t}`);
   // 末尾一句：按他算一件大事都不宜的，四天说一回；只是出行、开业不宜的不说「大事」（N11g-1：签约页说今天最好，这里叫他别排今天）
   put(!o.yue && !o.fin && !yi.length && n % 4 === 0 && x.ji.some((v) => v.endsWith('大事')) && !parts.some((v) => v.includes('大事')) /* 四格那句已经说了大事，不说两遍（p16d-1） */ ? at(BIG, n / 4) : undefined);

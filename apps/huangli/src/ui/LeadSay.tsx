@@ -6,12 +6,13 @@ import { useEffect } from 'react';
 import { nowClock, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import type { Talk } from '../domain/talk';
 import type { Home } from '../domain/homeSay';
-import { homeNow, mineDay } from '../services/digest';
+import { homeNow, mineDay, tipEvent } from '../services/digest';
 import { forMeDays } from '../services/forMe';
-import { meBirth, useJia, type Jia } from '../services/jia';
+import { soonOk, withSoon } from '../services/homeLine';
+import { meBirth, useJia, zhuFor, type Jia } from '../services/jia';
 import { useDrive } from '../services/drive';
 import { farOn, keepTalk, sharedTip, talkOn, tripsOf } from '../services/talk';
-import { useRemote } from './common';
+import { useOften, useRemote } from './common';
 
 /** birth 这位从 from 起 n 天的四格；「今天对你」（ForMe.tsx）用同一份，只取一次。 */
 export const useDays = (birth: string | undefined, from: string, n: number, jia: Jia) => {
@@ -22,13 +23,16 @@ export const useDays = (birth: string | undefined, from: string, n: number, jia:
 
 /** leaf 是没按我家算的那份（和提醒同一份料），tiers 按我家合看过的（common.tsx mineTiers）。home：家里的情况，不传按现在的。gone：今天好钟点过了的几件，不当宜的说（N36-A）。 */
 export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: AlmanacLeafData; tiers: AlmanacLeafData['tiers']; gone?: EventId[]; home?: Home; onSay: (t: Talk) => void }) {
-  const [jia] = useJia(), tiers = tiers0 && gone?.length ? { ...tiers0, ...Object.fromEntries(gone.map((e) => [e, '平'])) } as typeof tiers0 : tiers0;
-  const today = nowClock().day, d = leaf.date, birth = meBirth(jia);
+  const [jia] = useJia(), today = nowClock().day, d = leaf.date, birth = meBirth(jia);
+  // 当天那件小事按他算宜不宜：宜栏、常看里没有的另问一声，和提醒同一份（N11g-7）
+  const small = tipEvent(leaf), ask = small && zhuFor(jia) && tiers0?.[small] === leaf.tiers?.[small] ? small : undefined, o = useOften(d, ask ? [ask] : [], 1), mine = ask && o.tierOn(ask)?.tier;
+  const tiers = tiers0 && { ...tiers0, ...(mine ? { [ask]: mine } : {}), ...Object.fromEntries((gone ?? []).map((e) => [e, '平'])) } as typeof tiers0;
+  const soon = useRemote(soonOk(today) ? null : `soon:${today}:${JSON.stringify(jia)}`, () => withSoon(today).then(() => true));
   // 今天、明天和「今天对你」同一次取 8 天；翻到别的日子也取 8 天，四件全缓的才说得出小事放哪天
   const gap = (Date.parse(d) - Date.parse(today)) / 864e5, near = gap >= 0 && gap <= 1, n = near ? 16 : 35;
   const { days, failed } = useDays(birth, near ? today : d, 8, jia);
   const car = useDrive(), tk = gap >= 0 && gap < n && farOn(today)(d) ? `trip:${today}:${n}:${car.wd ?? ''}` : null, trip = useRemote(tk, () => tripsOf(today, n));
-  const f = days?.find((x) => x.date === d), wait = (!!birth && birth <= d && !f && !failed) || (!!tk && !trip.data && !trip.error);
+  const f = days?.find((x) => x.date === d), wait = (!!birth && birth <= d && !f && !failed) || (!!tk && !trip.data && !trip.error) || o.loading || soon.loading;
   const x0 = mineDay(leaf, tiers, home ?? homeNow(today)), st = sharedTip(d), x = st && !birth && !x0.own && !x0.p.k ? { ...x0, p: { ...x0.p, t: st.t, s: st.s } } : x0 /* 朋友发来的那天，先看到他说的那一句（38d-3） */, t = talkOn(x, f, days, wait, trip.data ?? undefined);
   // 说今天宜理发的，几点去也在这一句里（r22e-4、r22f-5：看到就去剪了，钟点写在两屏以下）
   const hk = d === today && t && x.yi.some((v) => /理发/.test(v)) && /理发/.test(t.say) ? `cutclock:${d}:${JSON.stringify(jia)}` : null;

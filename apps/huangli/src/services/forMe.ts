@@ -6,7 +6,7 @@ import { FOR_ME_EVENTS, forMe, forMeCard, forMeLine, shortSay, type ForMe, type 
 import { nowClock } from '../domain/almanacShared';
 import { fetchOften } from './api';
 import { digest, homeNow } from './digest';
-import { doneDates, isSmall } from './homeLine';
+import { doneDates, isSmall, withSoon } from './homeLine';
 import { readDrive } from './drive';
 import { loadStore, meBirth, type Jia, jiaDue } from './jia';
 import { daysTo } from './picked';
@@ -28,6 +28,7 @@ export async function forMeTiers(from: string, n: number, jia: Jia = curJia()): 
 /** birth 这位从 from 起 n 天，每天四件；那半句照家里的情况换（怀孕、没满月、要开店，和每天一句同一份）。 */
 export async function forMeDays(birth: string, from: string, n: number, jia?: Jia): Promise<ForMe[]> {
   const today = nowClock().day;
+  await withSoon(today, Math.max(0, daysTo(from, today)) + n);
   const h = homeNow(from < today ? from : today); // 补记昨天的（规律页），那天定的事也算
   const lead = meBirth(curJia());
   const says = (f: ForMe | null) => f?.items.map((x) => shortSay(x.say)) ?? [];
