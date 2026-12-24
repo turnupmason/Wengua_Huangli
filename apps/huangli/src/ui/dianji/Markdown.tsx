@@ -2,6 +2,7 @@
  * 知识稿的 Markdown 显示：标题、段落、列表、引用、表格、代码、分隔线；行内粗体、斜体、代码、链接。
  * 只生成 React 元素，不用 innerHTML（内容不当作 HTML 执行）。没有引入 Markdown 库：知识稿只用这几种写法。
  */
+import { cutAfter } from '../../domain/cutAfter';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
@@ -18,7 +19,7 @@ type Block =
   | { t: 'code'; text: string; line: number }
   | { t: 'hr'; line: number };
 
-const cells = (l: string) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+const cells = (l: string) => l.trim().replace(/^\|/, '').replace(/\|$/, '').replace(/\\\|/g, '\u0001').split('|').map((c) => c.trim().replace(/\u0001/g, '|'));
 const isSep = (l: string) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
 const LIST = /^\s*([-*+]|\d+[.)])\s+/;
 /** 缩进子项的记号（显示时不编号）。 */
@@ -94,10 +95,11 @@ const numRuns = (t: ReactNode, k: number): ReactNode[] => (typeof t === 'string'
 
 function inline(text: string, base: string, links: MdLinks, terms: string[]): ReactNode {
   const out: ReactNode[] = [];
-  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(?<![*\w])\*([^*\s][^*]*)\*/g;
+  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*)\*/g;
   let last = 0;
   let k = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m[5] !== undefined && /[*\w]/.test(text[m.index - 1] ?? '')) { re.lastIndex = m.index + 1; continue; } // 「3*4*5」不是斜体
     if (m.index > last) out.push(...numRuns(marked(text.slice(last, m.index), terms), k++));
     if (m[1] !== undefined) out.push(<code key={k++}>{marked(m[1], terms)}</code>);
     else if (m[2] !== undefined) out.push(<b key={k++}>{tidy(inline(m[2], base, links, terms))}</b>);
@@ -655,7 +657,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return (
                 <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
                   {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
-                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{((t) => { const m = sqMarks(t); let at = 0; return t.split(/(?<=[：、，；。）」])|(?=（)/).map((s, k) => { const x = sqPiece(s, at, m); at += s.length; return s.length <= 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>; }); })(headShow(b.text))}</H>; })() : one(b, i)}</summary>
+                  <summary>{b.t === 'h' && !terms.length && !/[`*[]/.test(b.text) ? (() => { const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{((t) => { const m = sqMarks(t); let at = 0; return cutAfter(t, '：、，；。）」').flatMap((s) => s.split(/(?=（)/)).map((s, k) => { const x = sqPiece(s, at, m); at += s.length; return s.length <= 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>; }); })(headShow(b.text))}</H>; })() : one(b, i)}</summary>
                   {on && blocks.map((x, j) => (j > i && fold.owner[j] === i ? one(x, j) : null))}
                   {/* 长的一节底部也能收起（2026-12-14 交互自查） */}
                   {on && fold.owner.filter((o2, j) => j > i && o2 === i).length >= 8 && <FoldEnd label="收起这一节" />}

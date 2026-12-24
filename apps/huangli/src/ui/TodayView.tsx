@@ -1,6 +1,7 @@
 /**
  * 今日黄历：打开就看到所选日期（默认今天）的公历、农历、干支、宜忌、冲煞，以及时间基准与依据入口（免费）。
  */
+import { cutAfter } from '../domain/cutAfter';
 import { AskFest, PickedDays } from './PickedDays';
 import { cutDid, doneWord } from '../domain/after';
 import { bigLooks, comingDates, daysTo, following, lastEvent, lastMonth, markFollow, usePicked } from '../services/picked';
@@ -323,14 +324,14 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
 // 用不断行的 span，不把空格换成 NBSP（复制、读屏的文字不变）
 const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s，；。（]+)?)/;
 // 「22:10 至 23:00 可用」整段不拆在超大字号、320 宽时正好占满一行，把后面的「›」挤到下一行（2026-12-14 自查）：可以在「至」后面换行
-const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.split(/(?<= 至) /).flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{x}</span>]) : keepParen0(seg, k)));
-const keepParen0 = (t: string, k: number) => t.split(/(?<=[，；])|(?=（)|(\d+–\d+(?: ?点)?)/).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
+const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.replace(/ 至 /g, ' 至\n').split('\n').flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{x}</span>]) : keepParen0(seg, k)));
+const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).flatMap((x) => cutAfter(x, '，；')).flatMap((x) => x.split(/(?=（)/)).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
   // D-0037 追加：时辰在前「申酉时（15–19 点，下午到傍晚）」，时辰名、钟点、时段词各自不拆，括号里逗号、分号后可以折行
   return text.split(/(\d{1,2}–\d{1,2}(?: ?点)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,4}时|(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里)(?:到(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里))?)/)
     // 第九轮 D9（k19-B2、k22-B2、m5-B1、n1-B1）：括号里「；」后可以折行（「5–13 点（卯辰巳午时；午时冲你）」整块不折，特大字号伸出卡片 7–17px）
-    .map((part, i) => i % 2 ? part.split(/(?<=；)/).map((x, k) => <span key={`${i}-${k}`} className="alm-nw">{x}</span>) : <Fragment key={i}>{squeeze(part)}</Fragment>);
+    .map((part, i) => i % 2 ? cutAfter(part, '；').map((x, k) => <span key={`${i}-${k}`} className="alm-nw">{x}</span>) : <Fragment key={i}>{squeeze(part)}</Fragment>);
 }
 
 /** 今日资料「喜神X，财神Y，贵神…」取出两个方位；和这天的煞方同一方的（第十轮 p27-2）只管出门头几步。 */
@@ -839,7 +840,7 @@ function ZlItem({ s, flat, bare, tail }: { s: AlmanacZiliao['sections'][number];
         {s.rows.map(([k, v]) => (
           <div key={k}>
             <dt>{tidy(sayLite(k)) /* 第八轮 T11：tidy 不处理 6 字以下的短词，「农历十一月」先过 say 改叫冬月 */}</dt>
-            <dd>{s.id === 'dimu' ? v.split(/(?<=。)/).map((line) => <span key={line} className="zl-line">{tidy(line)}</span>) : tidy(v)}</dd>
+            <dd>{s.id === 'dimu' ? cutAfter(v, '。').map((line) => <span key={line} className="zl-line">{tidy(line)}</span>) : tidy(v)}</dd>
           </div>
         ))}
       </dl>

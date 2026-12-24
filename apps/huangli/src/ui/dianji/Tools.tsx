@@ -3,6 +3,7 @@
  * 输入后点「测算」才出结果，改了输入不会马上变（创始人 2026-12-06）；结果一步一步用白话讲清楚，不照搬古籍原文。
  * 单独成块按需加载（含 lunar-javascript）。
  */
+import { cutAfter } from '../../domain/cutAfter';
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
@@ -76,7 +77,7 @@ export { HUN_BEST, hehunWhen, type HunNear, type HunFound } from './tools/HehunT
 /** 《解梦大全》一条拆成页面显示的部分与折起的部分（第五轮 I-12、I-16）；复制文字用同一份（第十轮 I-28）。 */
 const westParts = (d: DreamSymbol) => {
   // 第十一轮 r40-2、r21-10：丧子、死胎、不孕这几句，孕妇和女生看了难受，梦里也用不上，整句不出
-  const parts = readable(d.text).split(/(?<=[；。])/).filter((x) => x && !/失去孩子|死胎|不孕/.test(x));
+  const parts = cutAfter(readable(d.text), '；。').filter((x) => x && !/失去孩子|死胎|不孕/.test(x));
   const odd = (x: string) => /难产|畸形|圣经|性行为|死亡|衰落|大凶|弗洛伊德|荣格|基督|耶稣|生殖器|性交|性征|性方面|阿尼[玛姆]/.test(x);
   const fold = parts.filter(odd);
   return { parts, fold, keep: fold.length < parts.length ? parts.filter((x) => !odd(x)) : parts };
@@ -855,7 +856,7 @@ function YearTool() {
           const long = lm?.plain.match(/是(.+?)。/)?.[1];
           const longDay = lm?.lines.find((l) => l.label === '几龙治水')?.text.match(/辰日在(\S+?)，/)?.[1];
           // 大字只放《地母经》第一小句（320 宽不超过两行）；其余几句连同原诗收在「展开」里（地名、牲畜这些不上要点）
-          const dmHead = (dm?.plain ?? '').replace(/。$/, '').split(/(?<=[，；])/)[0];
+          const dmHead = cutAfter((dm?.plain ?? '').replace(/。$/, ''), '，；')[0];
           // 设计复审 g4-52：《素问》一句拆开——「总体某气偏重」作白话 say，上下半年留在「气候」一行，不说两遍
           const yqM = yq?.plain.match(/总体(.+?)；按司天、在泉，(.+?)。/);
           return (

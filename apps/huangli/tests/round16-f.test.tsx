@@ -123,7 +123,7 @@ describe('选日子（F-09、F-10）', () => {
   });
   it('分享落地页：等级框和后面头一小句不拆开；免费预告里等级字是行内，「。」不落行首', () => {
     // 2026-12-17 改版：等级章挪到大号日子右边；结论两小句各自不拆开
-    expect(pickSource).toContain(`.split(/(?<=，)/).map((x, k) => <span key={k} className="alm-nw">{x}</span>)`);
+    expect(pickSource).toContain(`, '，').map((x, k) => <span key={k} className="alm-nw">{x}</span>)`); // 2026-12-24：断句改用 cutAfter，老 iPhone 也认
     expect(src('src/redesign.css')).toMatch(/\.app \.alm-teaser \.seal \{ display: inline; \}/);
   });
 });
@@ -182,7 +182,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-12 特大、超大三个字的假日名不出格', /html:is\(\[data-fs='2'\], \[data-fs='3'\]\) \.app \.alm-cell small\.is-fest\[data-three\] \{ font-size: 13px; \}/],
   ])('%s', (_, re) => expect(css).toMatch(re));
   it('F-24 典籍折起的小节标题按标点分成不折行的小段', () => {
-    expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/t\.split\(\/\(\?<=\[：、，；。）」\]\)\|\(\?=（\)\/\)\.map\(\(s, k\) => \{ const x = sqPiece\(s, at, m\);[^\n]*className="alm-nw">\{x\}[^\n]*\(headShow\(b\.text\)\)/); // 续十六：小段里相邻标点收半格 // 2026-12-21：标题「——」显示时换括号，「（」前也可折
+    expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/cutAfter\(t, '：、，；。）」'\)\.flatMap\(\(s\) => s\.split\(\/\(\?=（\)\/\)\)\.map\(\(s, k\) => \{ const x = sqPiece\(s, at, m\);[^\n]*className="alm-nw">\{x\}[^\n]*\(headShow\(b\.text\)\)/); // 续十六：小段里相邻标点收半格 // 2026-12-21：标题「——」显示时换括号，「（」前也可折
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<span className="dj-intro-2">《历学会通》收在《选择》卷五/);

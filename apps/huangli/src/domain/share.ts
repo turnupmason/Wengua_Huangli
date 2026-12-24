@@ -306,7 +306,7 @@ export interface HeedOpts { ev?: string; jiaWord?: string; shan?: string; owners
 export function saidInTier(raw: string, why: string[]): boolean {
   const t = why.join('\n');
   const wg = /^(气往亡|往亡|归忌)日/.exec(raw)?.[1];
-  if (wg) return new RegExp(wg === '往亡' ? '(?<!气)往亡' : wg).test(t);
+  if (wg) return new RegExp(wg === '往亡' ? '(^|[^气])往亡' : wg).test(t);
   const fang = /^\S+月妨(翁姑|父母)/.exec(raw)?.[1];
   if (fang) return new RegExp(`这个月(（[^）]*）)?对${fang === '翁姑' ? '公婆' : '新娘的父母'}`).test(t); // 分享写短（这个月对公婆），详情、日课单照服务器原文（这个月（节气月十二月）对公婆）
   const xing = /^\S日与(女方|男方)本命（属(.)）相刑/.exec(raw);

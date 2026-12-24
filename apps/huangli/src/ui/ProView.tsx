@@ -2,6 +2,7 @@
  * 出日课（职业择日师）：承接委托 → 各用事分别筛日 → 比较两个候选 → 定日定时 → 定稿 → 打印 A4 日课表。
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
+import { cutAfter } from '../domain/cutAfter';
 import { sameDays } from './AlsoEvents';
 import { Tidy, setPageWho, tidy, tidyUser, Zw } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -3030,7 +3031,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
                   {(kind === 'client' ? dayOf(it) : [chongLine(it.date), jieText(it.date) && bjLocal(jieText(it.date), it.date, zone)].filter(Boolean)).map((x) => <p key={x}>{tidy(x)}</p>)}
                 </td>
                 <td data-k="时辰">
-                  {hourCell(it).split(/(?=（)|(?<=，)/).map((x, k) => <span key={k} className={x.length > 10 ? undefined : 'ps-nw'}>{x}</span>) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
+                  {cutAfter(hourCell(it), '，').flatMap((x) => x.split(/(?=（)/)).map((x, k) => <span key={k} className={x.length > 10 ? undefined : 'ps-nw'}>{x}</span>) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
                   {/* 第四轮 G-39：时辰的等级与原因（相害、相刑、交节前等）印在核对单上 */}
                   {kind === 'master' && it.hourNote && <p className="ps-small">{tidy(it.hourNote)}</p>}
                 </td>

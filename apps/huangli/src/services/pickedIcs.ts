@@ -1,4 +1,5 @@
 /** 提醒页「定好的日子」导出：每一天带上那件事的好时辰（第十一轮 r02-4：原来只有日期，会员算出来的时辰没带走）。没开通、断网的照旧只有日子。 */
+import { cutAfter } from '../domain/cutAfter';
 import { chosenZone, EVENT_LIST, nowClock } from '../domain/almanacShared';
 import { goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
@@ -33,7 +34,7 @@ export async function dailyIcs(eve: boolean, after = ''): Promise<IcsDay[]> {
   const xs = (await planned({ daily, ta: 'off' }, days, await myTalks(days))).filter((n) => n.at.endsWith(daily)).map((n) => ({ n, d: plus(n.at.slice(0, 10), eve ? 1 : 0) })).filter(({ d }) => d > after && !own.has(d)).slice(0, 30);
   if (!xs.length) return [];
   return [...xs.map(({ n, d }): IcsDay => {
-    const [head, ...rest] = n.daily ? n.body.replace('往后的，打开一下 App 才接着说。', '').split(/(?<=。)/) : [n.title, n.body]; // 出车那天是另一条
+    const [head, ...rest] = n.daily ? cutAfter(n.body.replace('往后的，打开一下 App 才接着说。', ''), '。') : [n.title, n.body]; // 出车那天是另一条
     return { ...at(d), title: (!eve ? head.replace(/^今天(?![是冲])/, '') : /明天|后天/.test(head) ? head : `明天${head}`).replace(/。$/, ''), note: rest.join(''), url: `${shareBase()}${n.hash.startsWith('#/pick') ? n.hash : `#/today?d=${d}&from=cal&me=1${n.hash.includes('why=1') ? '&why=1' : ''}`}` };
   }), { ...at(plus(xs.at(-1)!.d, 1)), title: `这 ${xs.length} 句说完了，点开再放 30 天`, url: `${shareBase()}#/tixing?to=day&from=cal` }];
 }
