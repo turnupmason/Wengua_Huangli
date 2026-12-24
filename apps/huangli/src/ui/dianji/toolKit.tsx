@@ -343,8 +343,28 @@ export function ShareBar({ tool, big, lines, path }: { tool: string; big: string
   );
 }
 
-/** 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。 */
-export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;
+/**
+ * 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。
+ * 写在 label 里的：读屏原来把整段提示当这一栏的名字念。提示不算进名字（aria-hidden），改挂成这一栏的说明（aria-describedby 引用的照样读得到）；做法同 Bad。
+ */
+export function Hint({ children }: { children: string }) {
+  const id = useId();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const ctl = [...(el?.closest('label')?.querySelectorAll<HTMLElement>('input, select, textarea') ?? [])];
+    if (!el || !ctl.length) return;
+    const put = (on: boolean) => ctl.forEach((c) => {
+      const ids = (c.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
+      if (on) ids.push(id);
+      if (ids.length) c.setAttribute('aria-describedby', ids.join(' ')); else c.removeAttribute('aria-describedby');
+    });
+    el.setAttribute('aria-hidden', 'true');
+    put(true);
+    return () => put(false);
+  }, [id]);
+  return <small ref={ref} id={id} className="alm-jia-small">{tidy(children)}</small>;
+}
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };

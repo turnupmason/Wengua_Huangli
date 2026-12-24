@@ -7,7 +7,7 @@ import { cutAfter } from '../../domain/cutAfter';
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
-import { tidy } from '../tidy';
+import { tidy, sayPage } from '../tidy';
 import { iosSafari, stays } from '../../services/stays';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
@@ -1245,7 +1245,7 @@ function ZuoxiangTool() {
                 <>到「<a className="dj-inline" href={`#/pick?e=${ran.event}&m=${ran.date.slice(0, 7)}`}>选日子</a>」看{eventLabel(ran.event as EventId)}整个月的日子。</>,
               ]}
             />
-            <ShareBar key={JSON.stringify(ran)} tool="房子朝向配日子" path="zuoxiang" big={`${cnDate(ran.date)}：${lv}`} lines={[`这天办「${eventLabel(ran.event as EventId)}」，${ran.event === 'zhuangxiu' ? '室内装修不看朝向' : dir(ran.shan)}`, `和${jw}：${famSay}`, ...(hl && good ? [`好时辰：${hl}`] : [])]} />
+            <ShareBar key={JSON.stringify(ran)} tool="房子朝向配日子" path="zuoxiang" big={`${cnDate(ran.date)}：${lv}`} lines={[`这天办「${eventLabel(ran.event as EventId)}」，${ran.event === 'zhuangxiu' ? '室内装修不看朝向' : dir(ran.shan)}`, `和${jw}：${famSay}`, ...mind.map(sayPage) /* 和页面同一句（页面过 tidy，这里是纯文字） */, ...(hl && good ? [`好时辰：${hl}${moreH.length ? `；${moreH.map(hourLabel).join('、')}也很好` : ''}`] : [])]} />
             <section>
               <h3 className="dj-h">{Number(ran.date.slice(5, 7))}月可选的日子</h3>
               {onlyFlat && <p className="dj-scope">{tidy("这个月都只是「平」。想挑吉日，可以看看别的月份。")}</p>}
@@ -1408,7 +1408,7 @@ function MenshuiTool() {
                   ...(res.jian && !res.jian.ok ? ['门已经这样偏的，照常住，不必为它改门；还没装的，装正就好。'] : []), // 余项 9
                 ]}
               />
-              <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`大门朝${menXiang(res.shan).dir}`} lines={[`门和排水口别朝：${poss(main.hq)}`, `怕路和河冲来：${poss(main.sha)}`, ...(goodG.length ? [`路和河从这几方来好：${goodG.join('、')}`] : [])]} />
+              <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`大门朝${menXiang(res.shan).dir}`} lines={[`门和排水口别朝：${poss(main.hq)}`, `怕路和河冲来：${poss(main.sha)}`, ...(goodG.length ? [`路和河从这几方来好：${goodG.join('、')}`] : []), ...(res.jian ? [`门偏一点（坐${res.shan}兼${res.jian.with}）：${res.jian.ok ? '这样偏可以' : '最好别这样偏'}`] : []), ...(w.long ? [`五鬼运财：${w.linmen ? `合这一法，门开在${poss(w.men)}` : '不合这一法'}`] : [])]} />
               <AskFang ask="门（或排水口）在哪一边？" spot={doorSpot} />
               <More title="整张方位图">
                 <PlanGrid

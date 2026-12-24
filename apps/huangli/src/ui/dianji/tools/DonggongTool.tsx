@@ -16,7 +16,7 @@ import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
 import { Answer, Basis, More, Todo, type Tone } from '../answer';
-import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
+import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar } from '../toolKit';
 import './Donggong.css';
 import './Fang.css';
 import { DateBox } from '../../DateBox';
@@ -104,8 +104,10 @@ function PartDetail({ p, seen }: { p: DgPart; seen: Set<string> }) {
 /** 兼向「兼戌辰」→ 门往哪边偏（同下拉框的说法）。 */
 const jianDir = (j: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir;
 /** 推算 C5：上面一段已说「逐月列了适合起房的干支日子」，每月只列日子，不再每行说「书上列了……这几天」。 */
-const yongjiSay = (v: string) =>
-  /^无/.test(v) ? '没有好日子' : /犯|冲/.test(v) ? `写「${v}」，不列日子` : v.split(/\s+/).join('、');
+/** 书上在一串日子后面标「吉」「次」，两串中间写「外」（另外）：照录，只加标点分开（原来「乙丑吉、外、己未」读不出哪几天吉）；「三煞」「坐三煞凶」没带「犯」字的也是整月不列日子（原来显示成「五月：三煞。」）。 */
+export const yongjiSay = (v: string) =>
+  /^无/.test(v) ? '没有好日子' : /犯|冲|煞/.test(v) ? `写「${v}」，不列日子`
+    : v.split(/\s+/).map((t) => t.replace(/^(.+?)(俱?上?吉|俱?次[吉之]?)$/, '$1，$2')).join('、').replace(/([吉次之])、/g, '$1；').replace(/(^|[、；])外、/g, (_, p: string) => `${p && '；'}另外`);
 
 export default function DonggongTool() {
   const [now] = useState(nowParts);
@@ -228,16 +230,20 @@ export default function DonggongTool() {
           const head = !w0 ? `${live ? '接下来' : '这'}三年都不宜动工起房` : e0 && e0 < w0 ? `${eRun.length > 1 ? `${ymd(e0)}至${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}有 ${eRun.length} 天能动工起房（稍差）` : `动工起房最近只有${ymd(e0)}（稍差）`}；最好等${ymd(w0)}` : `${live ? '最近' : '最早'}能动工起房${shao ? '（稍差）' : ''}：${ymd(w0)}${win.length > 1 || nOk > 1 ? `至${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}${nOk <= 12 ? `，其中 ${nOk} 天合适` : ''}` : ''}`; // 2026-12-21 新用户试用：两个月里只有 4 天能用，大字却像天天都行
           const where = `${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（${dir(a.shan)}）`;
           // 推算 A1、第九轮 T3（x12-B1、x14-B2）：年份行按下面逐月的标记说——没过去的月份全是「不宜」就不说「能动」
+          // 每年一句：页面年份行和分享、复制的文字用同一句
+          const yearSay = (y: DgYear) => {
+            const lvs = flat.filter((x) => x.y === y && x.m.to >= cut).map((x) => x.lv);
+            return y.bad.length || (lvs.length === y.months.length && lvs.every((l) => l === '不宜')) ? '整年不宜动工' : lvs.length > 0 && lvs.every((l) => l === '不宜') ? '剩下的月份都不宜动工' : y.minor.length ? '能动，但整年稍差' : '没有整年的大忌';
+          };
           const yearRow = (y: DgYear): [string, ReactNode] => {
             const lvs = flat.filter((x) => x.y === y && x.m.to >= cut).map((x) => x.lv);
             const allNo = lvs.length > 0 && lvs.every((l) => l === '不宜');
             const why = y.bad.length ? `这一年这个朝向逢${plain(y.bad, seen)}${ran.jian && y.bad.every((x) => nameOf(x) === '兼向三煞') ? `；这是按你选的「门往${jianDir(ran.jian)}偏一点」算的，门不偏就不算这一条（「选日子」按「我家」填的正向看）` : ''}` : y.minor.length ? `${plain(y.minor, seen)}；不算大忌` : '';
             return [
               `${y.from.slice(0, 4)}年`,
-              y.bad.length ? <>整年不宜动工<small>{tidy(why)}</small></>
-                : allNo ? <>{lvs.length < y.months.length ? '剩下的月份都不宜动工' : '整年不宜动工'}<small>{tidy(`${why ? `${why.replace(/；不算大忌$/, '') /* 结论是「都不宜动工」，不接一句「不算大忌」 */}；` : ''}逐月看没有「平」以上的日子`)}</small></>
-                  : y.minor.length ? <>能动，但整年稍差<small>{tidy(why)}</small></>
-                    : <>没有整年的大忌<small>{tidy("看下面每个月的标记")}</small></>,
+              <>{yearSay(y)}<small>{tidy(y.bad.length ? why
+                : allNo ? `${why ? `${why.replace(/；不算大忌$/, '') /* 结论是「都不宜动工」，不接一句「不算大忌」 */}；` : ''}逐月看没有「平」以上的日子`
+                  : y.minor.length ? why : '看下面每个月的标记')}</small></>,
             ];
           };
           return (
@@ -256,6 +262,7 @@ export default function DonggongTool() {
                 ]}
               />
               {ran && <SaveBirth me={{ birth: ran.birth }} />}
+              {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等${ymd(w0)}动工` : `${ymd(w0)}能动工${shao ? '（稍差）' : ''}` /* 图上大字只有两行，整句放不下会截成「…」；整句放在第一条 */} lines={[...(w0 ? [head] : []), `说的是起房（立柱上梁、盖起整栋、翻建），${dir(a.shan)}`, ...a.years.map((y) => `${y.from.slice(0, 4)}年：${yearSay(y)}`)]} />}
               <Todo
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」

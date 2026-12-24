@@ -9,6 +9,9 @@ import { dayGz } from '../src/domain/ganzhi';
 import { lichunYear } from '../src/domain/lichun';
 import Tools from '../src/ui/dianji/Tools';
 import { avoidFrom } from '../src/ui/dianji/tools/AnzaoTool';
+import { JING_DUAN, JING_SHEN, ZHENG_WX, jingFang } from '../src/domain/anzao';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 const jia = (x: object) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...x }] }));
 const TWO = { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' };
@@ -64,13 +67,145 @@ describe('安灶方位', () => {
     expect((screen.getByLabelText(/^哪一年安灶/) as HTMLInputElement).value).toBe('2026');
     expect(document.body.textContent).toContain('日课单里安灶定在 2027年1月20日，还没到立春，按 2026年看');
   });
-  it('坐西的房子：水井不说「宜在西」又「不宜在正西」（书说兑方宜静）', () => {
+  it('坐西的房子：水井不说「宜在西」又「不宜在正西」（书说兑方宜静），和别的朝向同一套写法', () => {
     jia({ birth: '1990-05-05', nvBirth: '1992-08-08', shan: '酉' });
     render(<Tools id="anzao" />);
     click('看灶位');
-    expect(result()).toContain('水井宜在东南、东南偏南，不宜在西边');
-    expect(result()).not.toMatch(/水井宜在[^，]*西[、，]/);
+    const t = result();
+    expect(t).toContain('两条说法都合的是东南、东南偏南，其中东南偏南袁天罡断也说利。');
+    expect(t).toContain('西偏南、西：按生旺方可以，同书袁天罡断说「穿井不宜兑方」，两说不一，另取。');
+    expect(t).not.toContain('不宜打井'); // 兑方那句已经在上一行，不再说第二遍
+    expect(t).toContain('井和灶不宜正对。');
   });
+  it('坐北的房子：生旺方里袁天罡断点到的（申、子）不当推荐方位，单列一行带原话', () => {
+    jia(TWO);
+    render(<Tools id="anzao" />);
+    click('看灶位');
+    const t = result();
+    expect(t).toContain('两条说法都合的是西南、北偏西；北偏西书上另说「透泉深」（泉水在深处）。');
+    expect(t).toContain('西南偏西：按生旺方可以，同书袁天罡断说「申酉先凶后吉」，两说不一，另取。');
+    expect(t).toContain('北：按生旺方可以，同书袁天罡断说「子上出颠人」，两说不一，另取。');
+    expect(t).toContain('书上还说西边（兑方）宜静，不宜打井；井和灶不宜正对。');
+  });
+});
+
+describe('水井：「宜开生旺方」和袁天罡断两条合看（《象吉》卷七，D-0047）', () => {
+  const duan: string = JSON.parse(readFileSync(path.resolve(__dirname, '../../../docs/sources/data/B050-q7-fangwei.json'), 'utf8'))['袁天罡穿井方'].duan;
+  it('每句原话都在书里，照原文一字不差', () => {
+    for (const [, q] of JING_DUAN) expect(duan.split('；')).toContain(q);
+    expect(duan).toContain(`${JING_SHEN}透泉深`);
+    // 说不好的那几句都收了：子、丑、午戌、未亥、申酉、乾、兑
+    expect(JING_DUAN.filter(([, , good]) => !good).flatMap(([c]) => [...c]).sort().join('')).toBe([...'子丑午戌未亥庚酉辛申酉乾'].sort().join(''));
+  });
+  it('二十四个朝向逐个：两说都合的、被点掉的', () => {
+    const row = (s: string) => { const j = jingFang(s); return `${j.ok.join('')}｜${j.split.map(([c]) => c).join('')}`; };
+    const want: [string, string][] = [
+      ['壬子癸亥丑艮辰未坤戌', '坤壬｜申子'], // 水山、土山（土随水）：生位坤申、旺位壬子
+      ['寅甲卯乙巽', '甲卯｜乾亥'], // 木山：生位乾亥、旺位甲卯
+      ['巳丙午丁', '艮寅丙｜午'], // 火山：生位艮寅、旺位丙午
+      ['申庚酉辛乾', '巽巳｜庚酉'], // 金山：生位巽巳、旺位庚酉
+    ];
+    expect(want.flatMap(([ss]) => [...ss]).length).toBe(24);
+    for (const [ss, r] of want) for (const s of ss) expect(`${s} ${row(s)}`).toBe(`${s} ${r}`);
+  });
+  it('没有哪个朝向被全点掉；点掉的每个字都有原话', () => {
+    for (const s of Object.keys(ZHENG_WX)) {
+      const j = jingFang(s);
+      expect(j.ok.length).toBeGreaterThan(0);
+      for (const [c, q] of j.split) expect(JING_DUAN.some(([cs, x, good]) => !good && cs.includes(c) && x === q)).toBe(true);
+      for (const c of j.li) expect('寅卯辰巳').toContain(c);
+    }
+  });
+});
+
+describe('提示挂成这一栏的说明，不算进名字（读屏原来把整段提示当名字念）', () => {
+  it.each(['anzao', 'donggong', 'xiufang', 'menshui'] as const)('%s：有提示的栏，名字只有那几个字', (id) => {
+    jia(TWO);
+    render(<Tools id={id} />);
+    const hints = [...document.querySelectorAll<HTMLElement>('label small.alm-jia-small')].filter((x) => x.id);
+    expect(hints.length).toBeGreaterThan(0);
+    for (const h of hints) {
+      expect(h.getAttribute('aria-hidden')).toBe('true');
+      const ctl = [...h.closest('label')!.querySelectorAll('input, select, textarea')];
+      expect(ctl.length).toBeGreaterThan(0);
+      for (const c of ctl) expect((c.getAttribute('aria-describedby') ?? '').split(' ')).toContain(h.id);
+    }
+  });
+  it('修房动土：下拉框的名字就是「要动工的方位」', () => {
+    render(<Tools id="xiufang" />);
+    expect(screen.getByRole('combobox', { name: '要动工的方位' })).toBeTruthy();
+  });
+});
+
+describe('分享、复制的文字和页面同一句', () => {
+  let copied = '';
+  const orig = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  beforeEach(() => { copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { copied = t; } } }); });
+  afterEach(() => { if (orig) Object.defineProperty(navigator, 'clipboard', orig); else Reflect.deleteProperty(navigator, 'clipboard'); });
+  const copy = async () => { click('复制文字'); await waitFor(() => expect(copied).not.toBe('')); return copied.split('\n'); };
+  const head = () => document.querySelector('.dj-ans-head')?.textContent ?? '';
+  const clean = (x: string[]) => { for (const l of x) expect(l).not.toMatch(/[●◎○□]|yuxiaji|compat|底本|AI 录入|docs\/|详见|如下/); };
+
+  it('房子朝向配日子：也带「酉时也很好」和当天冲谁', async () => {
+    jia(TWO);
+    render(<Tools id="zuoxiang" />);
+    fireEvent.change(screen.getByLabelText(/要办的事/), { target: { value: 'banjia' } });
+    fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2027-01-15' } });
+    click('测算');
+    await waitFor(() => expect(result()).toContain('好时辰'), { timeout: 30000 });
+    const x = await copy();
+    expect(x[0]).toBe('房子朝向配日子（问卦•黄历）');
+    expect(head()).toContain(x[1].replace('2027年', '')); // 页面大字「1月15日：次吉，申时最好」
+    expect(x).toContain('好时辰：申时（15–17 点，下午）；酉时（17–19 点，傍晚）也很好');
+    expect(x).toContain('这天冲妻子（属鼠），当天留意即可');
+    for (const l of x.slice(2, -2)) if (/^这天/.test(l) && !/办「/.test(l)) expect(result()).toContain(l); // 提醒和页面一字不差
+    clean(x);
+  }, 60000);
+  it('安灶方位：灶口、宜放、避开的方位和日子；连着的日子并成一段', async () => {
+    jia(TWO);
+    render(<Tools id="anzao" />);
+    click('看灶位');
+    const x = await copy();
+    expect(x.slice(0, 3)).toEqual(['安灶方位（问卦•黄历）', '2026年安灶：灶口朝西', '大门朝南，灶口朝西管到2027年2月3日']);
+    expect(head()).toContain(x[1]);
+    const days = x.find((l) => l.startsWith('避开的日子：'))!;
+    expect(days).toContain('2027年1月3日、1月15日、1月19日到23日、1月25日');
+    expect(result()).toContain(days.slice(6)); // 页面那一行也是同一串
+    expect(result()).toContain(x.find((l) => l.startsWith('灶宜放在：'))!.slice(5));
+    clean(x);
+  });
+  it('修房动土方位：大字、三段各是什么、看的哪段时间、改到哪个月', async () => {
+    render(<Tools id="xiufang" />);
+    fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
+    click('看方位');
+    const x = await copy();
+    expect(x[1]).toBe(head());
+    expect(x.slice(2, 5)).toEqual(['北偏西：有煞', '正北：不宜动', '北偏东：有煞']);
+    expect(x).toContain('看的是2026年12月7日到2027年1月4日');
+    expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => l.startsWith('改到'))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
+    clean(x);
+  });
+  it('大门与水路：别开门的方位和页面一样', async () => {
+    jia(TWO);
+    render(<Tools id="menshui" />);
+    click('看方位');
+    const x = await copy();
+    expect(x.slice(0, 3)).toEqual(['大门与水路方位（问卦•黄历）', '大门朝南', '门和排水口别朝：东南、西南']);
+    expect(head()).toContain('东南、西南：别开门');
+    clean(x);
+  });
+  it('哪年哪月动工：图上大字放得下（不超过两行），整句和每年一句都在', async () => {
+    jia(TWO);
+    render(<Tools id="donggong" />);
+    click('看年月');
+    await waitFor(() => expect(result()).toContain('每个月为什么这样标'), { timeout: 30000 });
+    const x = await copy();
+    expect(x[1]).toBe('最好等2028年3月5日动工');
+    expect(x[2]).toBe(head());
+    expect(x.slice(4, 7)).toEqual(['2026年：整年不宜动工', '2027年：能动，但整年稍差', '2028年：没有整年的大忌']);
+    for (const l of x.slice(4, 7)) expect(result()).toContain(l.slice(6)); // 年份行的同一句
+    clean(x);
+  }, 60000);
 });
 
 it('哪年哪月动工：整年逢岁破、三煞的不说成「日子本身多是凶日」；这句只在头一次说，也真的说', async () => {

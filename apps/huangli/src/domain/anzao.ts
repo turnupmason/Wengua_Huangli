@@ -33,6 +33,29 @@ export const SHISHEN_LU: Record<string, string> = { 甲: '巳', 乙: '午', 丙:
 /** 两书都说作灶忌的五日（《剋择讲义》太微宫，书页 488；《造命宗镜集》¶10470）。 */
 export const TAIWEI = ['戊戌', '己亥', '庚子', '辛丑', '壬寅'];
 
+/**
+ * 袁天罡穿井吉凶方断（书页 497）逐方原话：[方位, 原话, 书上说利]。没点到的方位不在表里；「甲庚丙壬透泉深」不论吉凶，另记。
+ * 「穿井不宜兑方」放在「申酉先凶后吉」前面：酉两条都点到，引说得死的那条。
+ */
+export const JING_DUAN: [string, string, boolean?][] = [
+  ['子', '子上出颠人'], ['丑', '丑上兄弟不亲'], ['寅卯辰巳', '寅卯辰巳方利', true], ['午戌', '午戌方不吉'], ['未亥', '未亥方大凶'],
+  ['庚酉辛', '穿井不宜兑方'], ['申酉', '申酉先凶后吉'], ['乾', '乾宫应坏腿'],
+];
+export const JING_SHEN = '甲庚丙壬';
+/**
+ * 水井开在哪（D-0047）：同书两条——「宜开本宅生旺方」（书页 496）和袁天罡断——合看。
+ * ok：生旺方里袁天罡断没说不好的（两说都合），li：其中袁天罡断也说利的；split：生旺方里被袁天罡断点到的 [山, 原话]；yuan：袁天罡断自己说利的方位。
+ */
+export function jingFang(shan: string): { ok: string[]; li: string[]; split: [string, string][]; yuan: string[] } {
+  const col = WX5.indexOf(ZHENG_WX[shan]);
+  const sw = [...ZAO_FANG[0][2].split(' ')[col], ...ZAO_FANG[1][2].split(' ')[col]];
+  const of = (c: string) => JING_DUAN.find(([t]) => t.includes(c));
+  return {
+    ok: sw.filter((c) => !of(c) || of(c)![2]), li: sw.filter((c) => of(c)?.[2]),
+    split: sw.filter((c) => of(c) && !of(c)![2]).map((c) => [c, of(c)![1]]), yuan: [...JING_DUAN.find(([, , g]) => g)![0]],
+  };
+}
+
 /** 开厕吉方（书页 508，○ 去掉）。 */
 const CE: Record<string, string> = { A: '乙辛丁癸辰戌丑未', B: '辰戌丑未', C: '甲庚丙壬', D: '甲庚丙壬乙辛丁癸' };
 const CE_OF = (s: string) => ('壬寅甲巳丙申庚亥'.includes(s) ? 'A' : '子午卯酉'.includes(s) ? 'B' : '癸丑乙辰丁未辛戌'.includes(s) ? 'C' : 'D');
