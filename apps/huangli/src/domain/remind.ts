@@ -9,7 +9,8 @@ import { EVE_TIPS } from './homeSay';
 import { hushLeft } from './secret';
 import { FAR_DAYS, leftSay } from './countdown';
 import { caiFang } from './ganzhi';
-import { onDay, type DigestDay } from './digest';
+import { nice, onDay, type DigestDay } from './digest';
+import { dayNo } from './dayTip';
 import { crossHours, dayGood, nightHours, openHours } from './goodHours';
 import { nianOf, talkOf, type Talk } from './talk';
 import { nightAsk, whyAsk } from './whyAsk';
@@ -17,6 +18,21 @@ import { nightAsk, whyAsk } from './whyAsk';
 /** daily：每天早上几点（HH:MM），没有就是不要。gods：要提醒的神诞（SHEN 的名字）。birth：家里的日子（生日、忌日、周年；原来只有农历生日，名字不改，旧设置照认）。fest：应景的日子。 */
 /** wd：每天一句只在周几响（'1'＝周一……'7'＝周日，如 '13567'），没有就是天天（L03-8）。宝宝满月、百日、周岁并进 birth（L05-3），原来单独的 kid 读出时并过来。 */
 /** 二月初二头牙、腊月十六尾牙，别的都叫做牙。 */
+/**
+ * 大事不宜的日子，通知、订阅的日历也说一声，紧跟头一句（D-0047 第 3 条）。今日页首句后面那半句（todayLead.ts）按整页的等级写，这里手上只有每天一句那份料，照它知道的说：
+ * 忌栏写「大事」的（诸事不宜、月破、月忌、杨公忌）说大事；还有一两件能办的说多数大事；没有平常会办的宜、又点了名的，说哪几件（不说「大事」：签约那天可能还能办，N11g-1）。
+ * 不说「凶」，后半句说平常事照常（D-0038）。五种说法 × 四种后半句按日子轮：二十天里没有一模一样的一句（D-0044）。
+ * say：前面那句，已经说到的不说两遍；skip：出远门不拿来说的人（怀着的、天天跑车的）。
+ */
+const BIG_HOW = ['另挑日子', '换一天', '往后放一放', '不赶今天', '别排今天'], BIG_REST = ['别的不受影响', '不用多想', '过平常的一天就好', '别的不用操心']; // 不说「小事照做」「照旧」：前面那句可能刚说「小事放明天更顺」；也不再带「日子」两个字（前半句有「另挑日子」）
+const BIG_MORE: [RegExp, string][] = [[/^安床/, '安床'], [/^买房/, '买房'], [/^(破土|动土)/, '动土']]; // nice() 不举、可也是自己挑日子办的
+export const bigSay = (x: Pick<DigestDay, 'd' | 'yi' | 'ji' | 'md'>, say: string, skip = false): string => {
+  if (/大事|另挑|换一天|往后放/.test(say)) return '';
+  const ji = x.yi.length ? [] : x.ji.filter((v) => !(skip && /出行/.test(v)));
+  const what = x.ji.includes('大事') ? '大事' : x.md ? '多数大事' : [...nice(ji), ...BIG_MORE.filter(([re]) => ji.some((v) => re.test(v))).map(([, n]) => n)].slice(0, 2).join('、');
+  const n = dayNo(x.d);
+  return what ? `${what}${BIG_HOW[n % 5]}，${BIG_REST[Math.floor(n / 5) % 4]}。` : '';
+};
 export const yaName = (lunar: string) => (/^二月初二/.test(lunar) ? '头牙' : /^(腊|十二)月十六/.test(lunar) ? '尾牙' : '做牙');
 export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; /** 初一、十五当天早上也说（r05e-3） */ moonAm?: boolean; /** 初二、十六做牙（r18-30-4） */ ya?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 看病、手术这类锁屏上写明是什么事（10g-A），默认不写 */ full?: boolean; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
 /** at 是手机当地的「YYYY-MM-DDTHH:MM」；hash 点开去哪一页；daily 每天一句那条（取不到新的时候留着不清）。 */
@@ -212,7 +228,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far?.(x.d) && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) && !saidAvoid(s) /* 打头已经说了避开几点 */ ? roadSay(night ? leftOf(g.v, 5) : g.v, t.road, /出远门/.test(s)) : '');
     const hours = good && !(road('') && crossHours(good, g.v)) /* 一句说好、一句叫避开，撞上一截也不说（N18-U） */ && !t.say.includes('点之间') && !/办事[^。：]*缓/.test(t.say) /* 刚说办事缓一缓，不接着给钟点（r35-D） */ ? `平常办事好时辰 ${good}。` : '', cai = r.gods?.includes('财神') ? `财神在${caiFang(x.d)}。` : ''; // 拜财神的，每天带上方位（p04-新4）
     const up = t.mute || t.own || road('') ? '' : nightHours(openHours(x), new Set(x.off ?? []), Number(r.daily.slice(0, 2))); // 23 点以后响的，这会儿的钟点也说（N10-3）
-    const say = (s: string) => `${((v) => (night && t.own ? early(v) : v))(onDay(s, day))}${x.cut && /理发/.test(s) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(s) ? `搬家${x.mv}。` : ''}${hours}${up && `${up}。`}${cai}${road(s) && `${road(s)}。`}`;
+    const say = (s: string) => `${((v) => (night && t.own ? early(v) : v))(onDay(s, day))}${t.mute ? '' /* 家里有事的、坐月子的、过年四天，只说那件事 */ : onDay(bigSay(x, t.say, !!src.tai?.(x.d) || !!src.far?.(x.d)), day)}${x.cut && /理发/.test(s) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(s) ? `搬家${x.mv}。` : ''}${hours}${up && `${up}。`}${cai}${road(s) && `${road(s)}。`}`;
     // 后面跟一件要他定的、或他不知道答案的（D-0045）：哪天能走，或者这天的老规矩为什么；晚上响的说明天，不问
     const wait = t.next ? daysTo(t.next, x.d) : 0, go = t.next && !t.own && (wait < 3 || wait % 7 === 0 || src.talks?.find((v) => v.d === plus(x.d, -1))?.next !== t.next) /* 同一天一周说一回（N18-S） */ ? `要走的，${t.soon ? `${md(t.soon)}能走，` : ''}${md(t.next)}（周${'日一二三四五六'[new Date(`${t.next}T00:00:00Z`).getUTCDay()]}${src.days.find((v) => v.d === t.next)?.n === '除夕' ? '，除夕' : ''}）好些，点开定下。` : '', why = !go && !t.own && !nianOf(x) ? whyAsk(x.l, x.n, src.days.find((v) => v.d === plus(x.d, 1))?.n, x.b) : undefined;
     // 头一句已经说见面的，不再说一遍约人（L02f-3、N14f-4）；昨晚那条已经约过 TA 的也不重说

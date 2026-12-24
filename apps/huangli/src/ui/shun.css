@@ -20,13 +20,13 @@
 .app .shun-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
 .app .shun-cal > span { color: var(--mo-3); font-size: var(--fs-sm); }
 .app .shun-cal > button { display: grid; align-content: center; min-width: 0; min-height: 48px; padding: 2px 0; border: 1px solid var(--rule); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-sm) / 1.3 var(--sn); }
-.app .shun-cal > button small { min-height: 1.3em; color: inherit; font-size: var(--fs-xs); line-height: 1.3; white-space: nowrap; }
+.app .shun-cal > button small { min-height: 1.3em; color: inherit; font-size: min(var(--fs-xs), 4.5vw); line-height: 1.3; white-space: nowrap; } /* 320 宽超大字：两个字要放得进一格（七格一行），不压到隔壁格 */
 .app .shun-cal > button:disabled { opacity: .4; }
 .app .shun-cal > button[data-v='1'] { border-color: transparent; background: var(--ji-bg); color: var(--ji); }
 .app .shun-cal > button[data-v='0'] { background: var(--rule); }
 .app .shun-cal > button[data-v='-1'] { border-style: dashed; border-color: var(--mo-3); }
 .app .shun-cal > button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--mo); }
-.app .shun-page p > .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 比一行还长的才在句内折 */
+.app .shun-page :is(p, small) > .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 比一行还长的才在句内折 */
 .app .shun-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); }
 .app .shun-key span { display: inline-flex; align-items: center; gap: 6px; }
 .app .shun-year { display: grid; gap: 3px; }

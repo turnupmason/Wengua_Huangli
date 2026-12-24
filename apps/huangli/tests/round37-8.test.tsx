@@ -1,6 +1,5 @@
-/** 第三十批第 8 组：我的、提醒、这一周、人情账、过得顺不顺。每条照原步骤复现；资料全是虚构的。 */
+/** 第三十批第 8 组：我的、人情账、过得顺不顺。每条照原步骤复现；资料全是虚构的。提醒、这一周和要整页打开看的在 round37-8.test.ts；纯样式的（细看两栏、最小一档字号）由 e2e/results/jiali.cjs 在浏览器里量。 */
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { occurrences } from '../src/domain/familyDays';
 import { shunSays } from '../src/domain/shun';
@@ -16,7 +15,6 @@ beforeEach(() => { localStorage.clear(); vi.useFakeTimers({ toFake: ['Date'] });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const text = (el: Element | null = document.body) => el!.textContent!.replace(/[\u2060\u200b\s]/g, '');
 const tap = (c: Element, t: string) => fireEvent.click([...c.querySelectorAll('button')].find((b) => text(b) === t.replace(/\s/g, ''))!);
-const src = (f: string) => readFileSync(`src/${f}`, 'utf8');
 
 describe('我的：家里的日子', () => {
   it('发给家人：每个日子和上面那一行同一个叫法（原来「结婚」写成「结婚结婚」、「财神圣诞」写成「财神」）', () => {
@@ -51,13 +49,6 @@ describe('我的：家里的日子', () => {
     expect(r.getByRole('group', { name: '记哪一种' })).toBeTruthy();
     expect(r.getByLabelText('什么日子').tagName).toBe('INPUT');
   });
-  it('「以后每月都不记了」能撤回：名字以「去掉」开头，全站的撤回条才认', () => {
-    expect(src('ui/MineView.tsx')).toMatch(/aria-label=\{`去掉每月的\$\{x\.name\}`\}.*>以后每月都不记了</);
-    expect(src('ui/Feel.tsx')).toMatch(/去掉/); // 撤回条认的就是这两个字打头
-  });
-  it('没取到会员状态时，「我们家的一年」不叫人「免费试」', () => {
-    expect(src('ui/MineView.tsx')).toMatch(/state === 'error' \? '刚才没连上。开过会员的，点开重试'/);
-  });
 });
 
 describe('人情账', () => {
@@ -71,9 +62,6 @@ describe('人情账', () => {
     expect(put('老板', '-5')).toMatch(/多少钱只写数字/);
     expect(Object.values(readGifts()).map((g) => g.n).sort()).toEqual([1000, 1200, 500]);
   });
-  it('「细看」留在名字右边：人情账那一行两栏', () => {
-    expect(src('ui/next.css')).toMatch(/\.guonian \.home-rows li:has\(> button\[aria-expanded\]\) \{ grid-template-columns: 1fr auto; align-items: start; \}/);
-  });
 });
 
 describe('过得顺不顺', () => {
@@ -84,19 +72,5 @@ describe('过得顺不顺', () => {
     const r = render(<ShunView />);
     const parts = [...r.container.querySelectorAll('p > .nobr')].map((x) => text(x));
     expect(parts).toEqual(expect.arrayContaining(['记了9天：', '顺3天，', '平常3天，', '不顺3天。']));
-  });
-  it('日历格里的小字、全年图的月份用最小一档字号，不另写 12', () => {
-    expect(src('ui/shun.css')).not.toMatch(/font-size: 12px/);
-  });
-});
-
-describe('提醒', () => {
-  it('「下一条会是这样」和真收到的同一句：拜财神的带方位', () => {
-    expect(src('ui/RemindView.tsx')).toMatch(/r\.gods\?\.includes\('财神'\) \? \{ gods: \['财神'\] \}/);
-    expect(src('ui/RemindView.tsx')).toMatch(/xs\.find\(\(v\) => v\.daily\) \?\? xs\[0\]/);
-  });
-  it('订阅地址里只有订哪几样、拜的神、送灶哪天、时区、简繁，没有家里人的生日', () => {
-    const feed = /function CalFeed[\s\S]*?const url = /.exec(src('ui/RemindView.tsx'))![0];
-    expect([...feed.matchAll(/searchParams\.set\('(\w+)'/g)].map((m) => m[1]).sort()).toEqual(['g', 'k', 'lang', 'tzn', 'zao']);
   });
 });

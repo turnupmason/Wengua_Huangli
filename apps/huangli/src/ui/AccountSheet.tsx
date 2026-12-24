@@ -359,7 +359,7 @@ function SignIn() {
       </form>
       <p className="acct-row acct-alt">
         {step.via === 'phone' && sent && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
-        {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>已设过密码的账号，用密码登录</button>}
+        {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>{'已设过密码的账号，用密码登录'.replace('用密码登录', (m) => [...m].join('\u2060')) /* 320 宽超大字折两行时「用密码登录」不拆开（字间垫不断行的零宽字，同 ProView 的 nobr） */}</button>}
       </p>
       <p className="acct-fine">
         首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。

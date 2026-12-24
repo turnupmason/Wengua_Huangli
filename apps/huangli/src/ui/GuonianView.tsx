@@ -61,7 +61,7 @@ export function GuonianView() {
       <section className="home-days is-card">
         <h2>哪天做什么</h2>
         {mourn && <p>{tidy('家里有白事的头一年，有的地方不贴红春联、不出门拜年，先问家里长辈。')}</p>}
-        <p><a href="#/renqing">{tidy('红包记一笔：谁送了、我回了多少')}<span className="go" aria-hidden="true"> ›</span></a></p>
+        <p><a href="#/renqing">红包记一笔：谁送了、<span className="alm-nw">{/* 超大字折两行时不拆成「我回／了多少」 */}我回了多少<span className="go" aria-hidden="true"> ›</span></span></a></p>
         {zao < 0 ? list(rows) : <>{list(rows.slice(0, zao + 1))}<ZaoPick />{list(rows.slice(zao + 1))}</>}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>

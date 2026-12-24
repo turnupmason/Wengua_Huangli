@@ -20,16 +20,28 @@ module.exports = [
     await B(page, '送出的').click(); await put('二姨', ''); await put('大学室友王小明同学啊', '200');
     await page.getByRole('button', { name: '看二姨的' }).click(); await settle(page);
     const t = await text(page); must(/一共 ?2 ?位/.test(t) && /收 ?1000 ?元/.test(t) && /送了礼/.test(t), '两笔没列全');
+    // 每一笔：日期、什么事、多少钱各成一小段（不拆成「过年红｜包」），不压到「删掉」；「删掉」两个字不拆成两行
+    const segs = await page.locator('.home-rows li small .nobr').evaluateAll((xs) => xs.map((e) => { const b = e.getBoundingClientRect(), btn = e.closest('small').querySelector('button'), k = btn.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(btn); return { t: e.textContent, hit: b.right > k.left + 0.5 && b.bottom > k.top + 0.5 && b.top < k.bottom - 0.5, cut: r.getBoundingClientRect().height > parseFloat(getComputedStyle(btn).fontSize) * 1.9 }; }));
+    must(segs.length >= 6 && !segs.some((x) => x.hit), `一笔里的字压到了「删掉」：${segs.filter((x) => x.hit).map((x) => x.t).join('｜')}`); must(!segs.some((x) => x.cut), '「删掉」被拆成了两行');
     must(await page.locator('.home-rows li').first().evaluate((li) => { const b = li.querySelector(':scope > button').getBoundingClientRect(), n = li.querySelector('b').getBoundingClientRect(); return b.left > n.right && b.top < n.bottom + 30; }), '「收起」没在名字右边');
   } },
   { name: '结果-人情账-十五位', hash: '#/renqing', ls: HEAVY, run: async (page, { settle }) => { await settle(page); must((await page.locator('.home-rows > li').count()) === 15, '没列全'); } },
   { name: '结果-顺不顺-点了顺再写一句', hash: '#/shun', ls: SEED.ME, run: async (page, { settle }) => {
     await B(page, '顺').click(); await settle(page); await page.getByLabel('写一句（选填）').fill('签了合同'); await B(page, '记下').click(); await settle(page);
     const t = await text(page); must(/记了 ?1 ?天/.test(t) && /签了合同/.test(t), '点了顺、写了一句，页面上没有');
+    // 「黄历说」那行一样一样折行：「办事顺」不拆成「办事｜顺」
+    const cut = await page.locator('.shun-page .home-rows small > .nobr').evaluateAll((xs) => xs.filter((e) => { const cs = getComputedStyle(e); return e.offsetHeight > (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5) * 1.5; }).map((e) => e.textContent));
+    must((await page.locator('.shun-page .home-rows small > .nobr').count()) > 1 && !cut.length, `「黄历说」那行有一样被拆成两行：${cut.join('｜')}`);
   } },
   { name: '结果-顺不顺-记了四十五天', hash: '#/shun', ls: HEAVY, run: async (page, { settle }) => {
     await settle(page); const says = await page.locator('.shun-page p > .nobr').allInnerTexts();
     must(says.some((x) => /^不顺 ?\d+ ?天。$/.test(x.trim())), '「不顺几天」没单独成一小句'); must(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '页面被撑宽了');
+    // 日历格里的小字、全年图的月份：跟着字号设置走（最小一档字号，不另写 12）；窄屏超大字时格里的小字可以收一点，但两个字要放得进格子
+    const small = await page.evaluate(() => { const probe = document.querySelector('.shun-page').appendChild(document.createElement('i')); probe.style.fontSize = 'var(--fs-xs)'; const want = parseFloat(getComputedStyle(probe).fontSize); probe.remove(); const px = (e) => parseFloat(getComputedStyle(e).fontSize);
+      return { want, year: [...document.querySelectorAll('.shun-year span')].map(px), cal: [...document.querySelectorAll('.shun-cal > button small')].filter((e) => e.textContent).map((e) => ({ fs: px(e), out: Math.round(e.scrollWidth - e.parentElement.clientWidth), t: e.textContent })) }; });
+    must(small.year.length > 0 && small.year.every((x) => x === small.want), `全年图月份不是最小一档字号（${small.want}）：${[...new Set(small.year)].join('、')}`);
+    must(small.cal.length > 0 && small.cal.every((x) => x.fs >= 12 && x.fs <= small.want), `日历格小字的字号不对（该在 12 到 ${small.want} 之间）：${[...new Set(small.cal.map((x) => x.fs))].join('、')}`);
+    const out = small.cal.filter((x) => x.out > 0); must(!out.length, `日历格里的字出了格子：${out.slice(0, 3).map((x) => `${x.t} 多 ${x.out}px`).join('、')}`);
   } },
   { name: '结果-留一份-存了一份', hash: '#/cunfen', ls: HEAVY, run: async (page, { settle }) => {
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), B(page, '存一份').click()]); await settle(page);

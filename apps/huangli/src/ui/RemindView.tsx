@@ -18,7 +18,7 @@ import { CalBirth, DriveAsk, PickChanges } from './PickedDays';
 import { putDrive, trips, useDrive } from '../services/drive';
 import { myDigest } from '../services/digest';
 import { leftDays } from '../services/homeYear';
-import { NO_NOTIFY, permission, planned, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
+import { nextUp, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { dateLabel } from '../domain/calendarShare';
@@ -107,8 +107,9 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     setAsked('see', nowClock().day);
     return () => document.removeEventListener('visibilitychange', see);
   }, []);
-  // 给看一眼真会收到的那条，不另写示例
-  useEffect(() => { void planned({ daily: r.daily ?? '08:00', ...(r.wd ? { wd: r.wd } : {}), ...(r.gods?.includes('财神') ? { gods: ['财神'] } : {}) /* 拜财神的，真收到的那条带方位，这里也带 */ }, days).then((xs) => { const x = xs.find((v) => v.daily) ?? xs[0]; setNext(x ? `${x.title}。${x.body}` : ''); }); }, [days, r.daily, r.wd, r.gods?.includes('财神'), drive.far, drive.on /* 开了「好不好走」，那句当场跟着变（N18-W） */]);
+  // 给看一眼真排出来的头一条，不另写示例（D-0047：和排进手机的同一个结果）
+  const rKey = JSON.stringify(r);
+  useEffect(() => { let live = true; void nextUp(r).then((v) => { if (live) setNext(v); }, () => {}); return () => { live = false; }; }, [days, rKey, drive.far, drive.on /* 开了「好不好走」，那句当场跟着变（N18-W） */]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = async (p: Partial<RemindSet>, on: boolean) => {
     if (p.picked === false) setAsked('picked', 'off');
     if (p.birth === false) setAsked('birth', 'off'); // 自己关掉的，以后记了新的生日也不再替他开
@@ -151,7 +152,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         {r.moon && <label className="remind-switch"><span>{tidy('当天早上也说一声')}</span><input type="checkbox" role="switch" checked={!!r.moonAm} onChange={(e) => void change({ moonAm: e.target.checked || undefined }, e.target.checked)} /></label>}
       </Row>],
       ['ya', <Row on={!!r.ya} set={(v) => void change({ ya: v }, v)} title="初二、十六做牙">
-        <p className="remind-note">{tidy('做生意拜土地公的：每月初二、十六，前一晚 8 点说一声。')}</p>
+        <p className="remind-note">{tidy('做生意拜土地公的：每月初二、十六，前一晚 8 点说一声。正月不做，二月初二头牙起。')}</p>
       </Row>],
       ['gods', shen.length > 0 && (
         <section className="remind-card">

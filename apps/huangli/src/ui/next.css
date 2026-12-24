@@ -18,7 +18,7 @@
 .home-acts > small { flex: 1 0 100%; }
 .next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
 .app .next-thing .add-cal > small:first-child { padding-bottom: 8px; } /* 「会放进去 2 条……」和按钮原来贴在一起 */
-.app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); cursor: pointer; } /* 行高 1.3、上下 6：字多、字大折成两行时有行距，字不贴边；一行的照旧 44 高 */
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-acts button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 几样里选一样的用实心，能开能关的用浅底 */
 .app .home-days.is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
@@ -59,6 +59,8 @@
 .guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
+.guonian .home-rows li small:has(> button) > span { min-width: 0; }
+.app .guonian .home-rows li small .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 日期、什么事、多少钱各成一小段；比一行还长才在段内折 */
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
 .guonian .home-rows span:has(> a + small) { display: flex; align-items: baseline; gap: 10px; }
 .guonian .home-rows span > a:has(+ small) { flex: none; min-width: 8.3em; }
