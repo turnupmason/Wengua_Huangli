@@ -6,7 +6,9 @@ const TWO = jia({ birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子', head:
 const FULL = { ...TWO, 'huangli.picked.v1': { zhuangxiu: ['2026-12-26'], titou: ['2027-01-11'], banjia: ['2027-03-06'] }, 'huangli.after.v1': { '理发|2026-12-20': 'done' }, 'huangli.family.v1': [{ id: 'a', kind: 'birth', name: '妈妈', m: 11, d: 28 }, { id: 'b', kind: 'god', name: '财神', m: 1, d: 5 }, { id: 'c', kind: 'wed', name: '结婚', m: 5, d: 20, solar: true }] };
 const N = '2026-12-24T10:05';
 const s = (name, hash, ls = {}, at = N) => ({ name, hash, ls: J(ls), at });
-const TOOLS = ['qiming', 'hehun', 'yingqin', 'wenchang', 'guansha', 'zuoxiang', 'menshui', 'anzao', 'xiufang', 'donggong', 'suyao', 'benming', 'riqi', 'nianjing', 'zuoqi', 'shendan', 'chuxing', 'jiemeng', 'xiaoliuren', 'zhanyan'];
+const APP = !!process.env.APP; // 对着 App 那一版（e2e/app-serve.cjs）走：装成 iOS 壳，没有小六壬、眼跳耳鸣占、解梦
+const TOOLS0 = ['qiming', 'hehun', 'yingqin', 'wenchang', 'guansha', 'zuoxiang', 'menshui', 'anzao', 'xiufang', 'donggong', 'suyao', 'benming', 'riqi', 'nianjing', 'zuoqi', 'shendan', 'chuxing', 'jiemeng', 'xiaoliuren', 'zhanyan'];
+const TOOLS = APP ? TOOLS0.slice(0, 17) : TOOLS0;
 exports.SEED = { ME, TWO, FULL }; // 别的走查脚本也用这几份虚构资料
 exports.STATES = [
   s('今日-新来', '#/today'), s('今日-填了生日', '#/today', ME), s('今日-有事', '#/today', FULL), s('今日-半夜', '#/today', ME, '2027-01-04T01:15'), s('今日-别的日子', '#/today?d=2027-01-05', ME),
@@ -16,9 +18,35 @@ exports.STATES = [
   s('我的-新来', '#/wode'), s('我的-有事', '#/wode', FULL), s('提醒', '#/tixing', FULL), s('这一周', '#/zhou', ME), s('过年安排', '#/guonian', ME, '2027-01-20T10:05'), s('人情账', '#/renqing', FULL), s('过得顺不顺', '#/shun', FULL),
 ];
 exports.TOOLS = TOOLS;
-exports.open = async (browser, base, st, { width = 402, height = 874, dark, fs, scale = 1, extra } = {}) => {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: width < 700 && browser.browserType().name() === 'chromium', hasTouch: width < 700, timezoneId: 'Asia/Shanghai', locale: 'zh-CN', colorScheme: dark ? 'dark' : 'light', serviceWorkers: 'block' });
-  const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+/**
+ * 装成 iOS 壳：Capacitor 认成 iOS，原生插件（内购、提醒、日历、Apple 登录、小组件、轻震）回假结果，不碰真账号、真付款。
+ * window.__native.log 记下页面调了什么；window.__native.st 可以改：notify 'prompt'|'granted'|'denied'（问了以后变成 ask）、ask、cal 'ok'|'cancel'|'denied'|'old'、offers 'ok'|'none'|'fail'、buy 'ok'|'cancel'|'fail'、restore、apple 'ok'|'cancel'|'fail'、wechat。
+ */
+exports.NATIVE = (st0) => {
+  const st = { notify: 'prompt', ask: 'granted', cal: 'ok', offers: 'ok', buy: 'ok', restore: false, apple: 'cancel', wechat: false, pending: [], ...st0 }, log = [];
+  const fail = (m, code) => Promise.reject(Object.assign(new Error(m), code ? { code } : {}));
+  const pkg = (id, rc, price, unit) => ({ identifier: rc, product: { identifier: id, priceString: price, introPrice: st.trial === false ? null : { price: 0, periodUnit: 'WEEK', periodNumberOfUnits: 1 }, subscriptionPeriod: unit } });
+  const info = () => ({ customerInfo: { entitlements: { active: st.member ? { huangli_member: { identifier: 'huangli_member', isActive: true } } : {} }, managementURL: 'https://apps.apple.com/account/subscriptions' } });
+  const P = {
+    LocalNotifications: { checkPermissions: () => ({ display: st.notify }), requestPermissions: () => ({ display: (st.notify = st.ask) }), getPending: () => ({ notifications: st.pending }), schedule: (o) => { st.pending = o.notifications; return o; }, cancel: () => ({}), addListener: () => 'l1', removeListener: () => ({}) },
+    Purchases: { configure: () => ({}), logIn: () => info(), getOfferings: () => (st.offers === 'fail' ? fail('offline') : { all: st.offers === 'none' ? {} : { huangli: { availablePackages: [pkg('huangli.member.monthly', '$rc_monthly', '$5.99', 'P1M'), pkg('huangli.member.yearly', '$rc_annual', '$29.99', 'P1Y')] } } }), purchasePackage: () => (st.buy === 'ok' ? (st.member = true, info()) : Promise.reject(Object.assign(new Error('purchase'), { userCancelled: st.buy === 'cancel' }))), restorePurchases: () => (st.member = st.member || st.restore, info()), getCustomerInfo: () => info() },
+    AppleSignIn: { authorize: () => (st.apple === 'ok' ? { identityToken: 'x.y.z' } : fail(st.apple === 'cancel' ? '已取消登录。' : 'The operation couldn’t be completed.', st.apple === 'cancel' ? 'canceled' : undefined)) },
+    WechatSignIn: { available: () => ({ available: st.wechat }), authorize: () => fail('已取消登录。', 'canceled') },
+    WidgetData: { set: () => ({}) }, Haptic: { play: () => ({}) },
+    CalendarAdd: { add: () => (st.cal === 'old' ? fail('unavailable') : { saved: st.cal === 'ok' }), addMany: () => (st.cal === 'denied' ? fail('没有日历权限。', 'denied') : st.cal === 'old' ? fail('没能加进日历，请再试一次。') : {}) },
+  };
+  window.CapacitorCustomPlatform = { name: 'ios' };
+  window.__native = { st, log };
+  window.Capacitor = { isNativePlatform: () => true, PluginHeaders: Object.entries(P).map(([name, m]) => ({ name, methods: Object.keys(m).map((k) => ({ name: k, rtype: 'promise' })) })),
+    nativePromise: async (plugin, method, o) => { log.push([plugin, method, o]); const f = P[plugin]?.[method]; if (!f) throw new Error(plugin + '.' + method + ' 没装'); return f(o); } };
+  // 页面在 App 里的地址是 capacitor://localhost：开页头一段脚本靠它加 .native
+  new MutationObserver((_, ob) => { if (document.documentElement) { document.documentElement.classList.add('native'); ob.disconnect(); } }).observe(document, { childList: true });
+};
+/** 假的登录会话（e2e/app-serve.cjs 的 /__sb 认它）：虚构账号，不连真服务。 */
+exports.SIGNED = { 'wengua.auth.v1': { access_token: 'qa', refresh_token: 'qa', token_type: 'bearer', expires_in: 9e8, expires_at: 4e9, user: { id: 'qa-app', email: 'jia@example.test', app_metadata: { provider: 'email' }, user_metadata: {}, aud: 'authenticated' } } };
+exports.open = async (browser, base, st, { width = 402, height = 874, dark, fs, scale = 1, extra, native } = {}) => {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: width < 700 && browser.browserType().name() === 'chromium', hasTouch: width < 700, timezoneId: 'Asia/Shanghai', locale: 'zh-CN', colorScheme: dark ? 'dark' : 'light', serviceWorkers: 'block', ...(APP ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' } : {}) });
+  const page = await ctx.newPage(); if (APP) await page.addInitScript(exports.NATIVE, native ?? {}); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.clock.install({ time: new Date(`${st.at}:00+08:00`) });
   await page.addInitScript(([o, f]) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); if (f) localStorage.setItem('huangli.fs', f); } catch { /* 无痕 */ } }, [{ ...st.ls, ...extra }, fs]);
   // NOAPI=1 取不到资料、NOAPI=wait 一直没回：看各屏断网、慢网时什么样

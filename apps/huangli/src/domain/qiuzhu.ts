@@ -3,6 +3,7 @@
  * 命中时只给 <CrisisHelp />（ui/CrisisHelp.tsx），不推占问、日子、会员，也不扣次数。
  */
 import { toJian } from './fanti';
+import { CALENDAR_ONLY } from './flags';
 import type { HolidayRegion } from './holidayTables';
 
 const RE = new RegExp([
@@ -76,7 +77,7 @@ function otherText(region: HolidayRegion | '', kind: Exclude<HelpKind, 'life'>):
     tel: region === 'cn' ? [{ label: '报警', tel: '110' }, ...sos, { label: '妇女维权', tel: '12338' }] : region === 'us' ? [{ label: '报警、急救', tel: '911' }, { label: '家暴求助', tel: '1-800-799-7233' }] : [],
   };
   if (kind === 'money') return {
-    head: '借钱、押钱的事，别靠占问来定。',
+    head: CALENDAR_ONLY ? '借钱、押钱的事，别靠挑日子来定。' /* App 首版没有占问 */ : '借钱、押钱的事，别靠占问来定。',
     near: '说吉说凶，赔了都要自己还。借来的钱、赔不起的钱，不拿去炒，不拿去赌。先放一晚，和家里人说一声再决定。',
     danger: '有人催你马上转钱、借钱，先当骗子防。',
     tel: [],

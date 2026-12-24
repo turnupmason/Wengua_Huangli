@@ -139,8 +139,33 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
 /** 设计复审 2026-12-20：框里已盖成中文日期（DateBox），不再「即 ……」写一遍；只留后面接的「属马」这类。传了 extra 的照旧占一行，免得填上后下面的框跳。 */
-export const ZhDate = (p: { value?: string; id?: string; extra?: string }) =>
-  !('extra' in p) ? null : /^\d{4}-\d{2}-\d{2}$/.test(p.value ?? '') && p.extra ? <small id={p.id} className="alm-jia-small alm-zhdate">{tidy(p.extra.replace(/^，/, ''))}</small> : <small id={p.id} className="alm-jia-small alm-zhdate" aria-hidden="true">{'\u00a0'}</small>;
+export function ZhDate(p: { value?: string; id?: string; extra?: string }) {
+  const say = /^\d{4}-\d{2}-\d{2}$/.test(p.value ?? '') && p.extra ? p.extra.replace(/^，/, '') : '';
+  const note = useLabelNote(!!say);
+  return !('extra' in p) ? null : <small ref={note.ref} id={p.id ?? note.id} className="alm-jia-small alm-zhdate" aria-hidden={say ? undefined : true}>{say ? tidy(say) : '\u00a0'}</small>;
+}
+/**
+ * 写在 label 里的补充说明（提示、「即 9:30（巳时）」、属相）：读屏原来把它当这一栏的名字念，按名字也找不到这一栏。
+ * 不算进名字（aria-hidden），改挂成这一栏的说明（aria-describedby 引用的照样读得到）；不在 label 里的不动。on：这会儿有没有字。
+ */
+export function useLabelNote(on = true) {
+  const id = useId();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const ctl = [...(el?.closest('label')?.querySelectorAll<HTMLElement>('input, select, textarea') ?? [])];
+    if (!el || !on || !ctl.length) return;
+    const put = (add: boolean) => ctl.forEach((c) => {
+      const ids = (c.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== el.id);
+      if (add) ids.push(el.id);
+      if (ids.length) c.setAttribute('aria-describedby', ids.join(' ')); else c.removeAttribute('aria-describedby');
+    });
+    el.setAttribute('aria-hidden', 'true');
+    put(true);
+    return () => put(false);
+  }, [on]);
+  return { ref, id };
+}
 
 /** name：输入框固定的名字（第四轮 B-36：标签随身份、称呼变，自动化和读屏认不准；name 不变）。 */
 /** example：日期框示例（第六轮 B-10：孩子用孩子的年份，不用大人的 1968）。 */

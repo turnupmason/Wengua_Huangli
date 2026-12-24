@@ -872,13 +872,16 @@ html.preview-open { overflow: hidden; }
    （不然 `.dj-about span` 这类旧选择器会把它染成金色粗体），所以一律还原成继承父元素。 */
 .tw { all: unset !important; }
 /* 2026-12-24：里面的标点、断点小 span 同样要透明。`.alm-rank-row button span` 这类旧选择器曾把「（周日）」的开括号改小一号、染成灰色；`.alm-legend span` 把它们变成小盒子，「（」就能留在行尾（e2e/span-leak.cjs 逐屏量） */
-.pq-l, .pq-r, .zw { display: inline !important; font: inherit !important; color: inherit !important; }
+.pq-l, .pq-r, .zw { display: inline !important; }
+/* 同一天又查出 `.print-tools span` 把日课单说明里不拆行的块行距改成了 normal；以「后代 span」结尾的旧规则还有二十多条（.leaf-tags span 带边框和内边距）。
+   只带 alm-nw 一个类的 span 也一并挡住：字、色、内边距、边线、底色一律跟父元素（另带名字的 .pb-d、.seal 是有意借用，不在内） */
+.pq-l, .pq-r, .zw, span[class='alm-nw'] { font: inherit !important; color: inherit !important; padding: 0 !important; border: 0 !important; background: none !important; margin-block: 0 !important; }
 /* 2026-12-21 标点挤压（tidy.tsx sqMarks）：相邻两个全角标点收半个字；用逻辑方向，竖排日课单同样对 */
 /* Chrome（安卓、电脑）自己会挤相邻标点（text-spacing-trim 默认就挤），再收半格就叠在一起（「中午）。」）：只在不认它的内核（iOS／Safari 的 WebKit）上收 */
 @supports not (text-spacing-trim: normal) {
   .pq-r:not(.pq-x) { margin-inline-end: -0.5em; }
   .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
-  .zh { padding-inline-start: 0.5em; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
+  .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
   :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
 }
 @supports (text-spacing-trim: normal) { .app { text-spacing-trim: trim-start; } .pq-x { margin-inline-end: -0.5em; } }

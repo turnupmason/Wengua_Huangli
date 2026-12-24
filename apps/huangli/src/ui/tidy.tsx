@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { Children, Fragment, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
@@ -44,6 +44,19 @@ export function sqMarks(text: string, mid = false): Map<number, Sq> | null {
 /** 从 text 的第 at 个字起的一段 s，按 marks 把要收的标点包起来。 */
 /** 不断行的块以开括号打头时，补的那半格要放在块外面（放里面会跟着括号一起折到下一行）。 */
 export const sqPad = (m: Map<number, Sq> | null, at: number): ReactNode => (m?.get(at) === 'h' ? <span key={'h' + at} className="zw zh" /> : null);
+const isSpan = (n: ReactNode, cls: string): n is ReactElement<{ className?: string; children?: ReactNode }> => isValidElement<{ className?: string }>(n) && n.type === 'span' && n.props.className === cls;
+/** 补的半格前面紧挨着另一个不拆的块时，收进那一块的尾巴。单放的话，前一块差不多占满一行时半格会掉到下一行行首，括号就顶不到左边线
+ *（2026-12-24：320 宽超大字「今天还能用：巳时、未时｜（9–11…」、推算结果页不拆的块是 inline-block 时）。收进去以后半格跟着前一块，断点仍在它后面。 */
+export function tuck(nodes: ReactNode[]): ReactNode[] {
+  const out: ReactNode[] = [];
+  for (const n of nodes) {
+    if (n === '' || n == null) continue;
+    const prev = out[out.length - 1];
+    if (isSpan(n, 'zw zh') && isSpan(prev, 'alm-nw')) out[out.length - 1] = cloneElement(prev, undefined, prev.props.children, n);
+    else out.push(n);
+  }
+  return out;
+}
 export function sqPiece(s: string, at: number, m: Map<number, Sq> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字；17 字以内的短标签（「第 1 版」「共 0 部」）一行放得下，也不包
   if (!m && (nw ? s.length < 11 || !NUM.test(s) : !BRK.test(s) && !NUM.test(s))) return s; // 不断行的长块（「申时（15–17 点，下午）」）里数字和「点」再包一层：大字号放开整块时也不拆
   const out: ReactNode[] = [];
@@ -183,7 +196,7 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
   if (i === 0) {
     if (!toks.some((t) => t.length > 3 && t.length < 12)) return sqPiece(text, 0, sm);
     let at = 0;
-    return <span className="tw">{toks.map((t, k) => { const p = t.length > 1 ? sqPad(sm, at) : null, x = sqPiece(t, at, sm, t.length > 1); at += t.length; return t.length > 1 && t.length < 12 ? <Fragment key={k}>{p}<span className="alm-nw">{x}</span></Fragment> : <Fragment key={k}>{p}{x}</Fragment>; })}</span>;
+    return <span className="tw">{tuck(toks.flatMap((t, k) => { const p = t.length > 1 ? sqPad(sm, at) : null, x = sqPiece(t, at, sm, t.length > 1); at += t.length; return [p, t.length > 1 && t.length < 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>]; }))}</span>;
   }
   const out: ReactNode[] = [];
   let buf = '';
@@ -212,7 +225,7 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
   gap();
   { const w = toks.slice(i).join(''), n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key="end" className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
-  return <span className="tw">{out}</span>;
+  return <span className="tw">{tuck(out)}</span>;
 }
 
 // 固定说明反复出现在不同专题。预存其词界，让首屏不必为了几句相同的话加载中文词典。
