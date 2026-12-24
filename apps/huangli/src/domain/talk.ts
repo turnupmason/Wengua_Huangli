@@ -24,7 +24,7 @@ export interface Lead { k: Kind; slow: boolean; head: string; say: string }
  */
 export interface Talk { d: string; k?: Kind; slow?: true; s: string[]; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; /** 去掉胎神那句剩下的：今日页日期下面已经写着胎神，首句不再说一遍 */ rest?: string; /** 常出门的，这天出远门是凶、是回程（drive.ts roadSay） */ road?: Trip['road']; key: string; /** 不宜出远门的那天，往后哪天能走：锁屏上接着说 */ next?: string; soon?: string }
 /** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，小事放哪天更顺「1月2日（周六）」（forMe.ts slowTo）。 */
-export interface TalkOpt { preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road']; /** 不宜出远门那天，往后哪天能走 */ next?: string; soon?: string }
+export interface TalkOpt { /** 家里有白事的头一年 */ mourn?: boolean; preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road']; /** 不宜出远门那天，往后哪天能走 */ next?: string; soon?: string }
 
 /** 同一句话隔几天才能再说。 */
 export const AGAIN_DAYS = 20;
@@ -69,6 +69,12 @@ const NIAN: Record<string, [string, string, string, string]> = {
   正月初三: ['陪家里人说说话', '正月初三：不用赶着拜年，陪家里人说说话', '陪陪宝宝', '正月初三：不用招呼客人，陪宝宝就好'],
 };
 
+/** 家里有白事的头一年：各地讲究不同，不叫人拜年、派红包（N26g-2）。 */
+const NIAN_MOURN: typeof NIAN = {
+  除夕: ['一家人吃顿团年饭', '除夕：一家人坐下来，吃顿团年饭', '年夜饭趁热吃', '除夕：年夜饭让家里人张罗，你坐着趁热吃'],
+  正月初一: ['陪陪家里人', '大年初一：在家陪陪家里人，拜年照家里长辈说的办', '陪陪家里人', '大年初一：在家歇着，拜年照家里长辈说的办'],
+  正月初二: ['陪陪家里人', '正月初二：走不走亲戚，照家里长辈说的办', '来客坐坐就好', '正月初二：来看宝宝的，让他们坐坐就好'],
+};
 /** 除夕到初三，过年那几句；别的日子没有。 */
 export const nianOf = (x: Pick<DigestDay, 'n' | 'l'>) => NIAN[x.n === '除夕' ? '除夕' : x.l];
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
@@ -79,7 +85,7 @@ export function pubSay(x: DigestDay, tip: { t: string; s: string } = x.p): strin
 }
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: TalkOpt = {}): Talk {
-  const year = nianOf(x);
+  const year = (o.mourn && NIAN_MOURN[x.n === '除夕' ? '除夕' : x.l]) || nianOf(x);
   const d = x.d, once = (xs: string[]) => xs.find((v) => !said(past, d, v));
   const mute = o.yue ? { mute: true as const } : {};
   // 周末不提上班
@@ -95,7 +101,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: Tal
     // 只有头一句带「今天」
     const oneToday = (xs: string[]) => xs.map((v, i) => (xs.slice(0, i).some((u) => u.startsWith('今天')) ? v.replace(/^今天/, '') : v)).map(stop);
     const own = parts.map((p) => p.v), lines = oneToday([...(at ? [`今天${at}${warn ? `，${how}` : ''}`] : []), ...own]);
-    const key = [f?.map((c) => c.word[0]).join('') ?? '', o.preg && 'p', o.yue && 'y', o.far && 'f', o.who, x.t, o.trip && 'c', o.next && 'x'].map((v) => v || '').join('|') + (o.name && o.name !== '你' ? '|n' : '') /* 说清自己是哪一方以后重挑（N25-5） */;
+    const key = [f?.map((c) => c.word[0]).join('') ?? '', o.preg && 'p', o.yue && 'y', o.far && 'f', o.who, x.t, o.trip && 'c', o.next && 'x', year && o.mourn && 'm'].map((v) => v || '').join('|') + (o.name && o.name !== '你' ? '|n' : '') /* 说清自己是哪一方以后重挑（N25-5） */;
     return { d, s: [...parts.map((p) => p.k), ...(warn ? [how] : [])], say: lines.join(''), ...(at && own.length ? { rest: oneToday(own).join('') } : {}), brief: lines.slice(0, at ? 2 : 1).join(''), t, ...(yi ? { yi } : {}), ...(o.road ? { road: o.road } : {}), ...(o.next && o.trip && parts.some((p) => p.v === o.trip) ? { next: o.next, ...(o.soon ? { soon: o.soon } : {}) } : {}), key, ...more };
   };
   if (x.own) { // 家里的事在前，过年也一样（N26-1：外婆七七碰上除夕）；有白事的只提除夕，不说拜年、红包

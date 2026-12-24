@@ -6,3 +6,16 @@ export function scrollBehavior(): ScrollBehavior {
 export function backIntoView(el: Element | null | undefined) {
   if (el && el.getBoundingClientRect().top < 90) el.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
 }
+
+/** 「去填」：停在头一格空的生日上，光标也放进去；都填了的停在「你现在是」。表单是点开才取的，头一下点到的折叠栏会整个换掉，等真表单出来再滚（N04f-1、N25g-2：以为按钮坏了）。 */
+export function toBlank(find: () => Element | null | undefined) {
+  let n = 0;
+  const go = () => {
+    const box = find();
+    if (!box?.querySelector('.alm-jia-body') && n++ < 50) return void setTimeout(go, 100);
+    const at = box?.querySelector<HTMLInputElement>('.alm-jia-birth .zh-in.is-empty input');
+    (at?.closest('.alm-jia-birth') ?? box?.querySelector('[aria-label="身份"]') ?? box)?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' });
+    at?.focus({ preventScroll: true });
+  };
+  setTimeout(go, 60);
+}

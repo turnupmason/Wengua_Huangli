@@ -63,6 +63,8 @@ export function addFamily(xs: Omit<FamilyDay, 'id'>[]): boolean {
   });
   return save(list);
 }
+/** 那天在过世一年以内：过年不叫人拜年、派红包（N26f-2、N26g-2）。 */
+export const mournYear = (d: string): boolean => readFamily().some((x) => x.kind === 'ji' && !!x.from && x.from <= d && Date.parse(d) - Date.parse(x.from) < 366 * 864e5);
 export const dropFamily = (id: string): boolean => save(readFamily().filter((x) => x.id !== id));
 /** 换掉一个（生日改过公历、改过农历）。 */
 export const putFamily = (x: FamilyDay): boolean => save(readFamily().map((v) => (v.id === x.id ? x : v)));

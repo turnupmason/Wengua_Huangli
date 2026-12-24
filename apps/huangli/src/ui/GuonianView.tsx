@@ -6,11 +6,12 @@ import { shareBase } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
+import { inMourning } from '../domain/season';
 import type { EventId } from '../domain/almanacShared';
 import { topDays, type GoodDay } from '../services/goodDays';
 import { eventState } from '../services/homeLine';
-import { BEFORE, beforeDays, justCut } from '../services/guonian';
-import { readFamily } from '../services/family';
+import { beforeDays, beforeOf, justCut } from '../services/guonian';
+import { mournYear } from '../services/family';
 import { dayHours, hourTaken, homeAll } from '../services/homePlan';
 import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
@@ -30,7 +31,8 @@ export function GuonianView() {
   const today = nowClock().day;
   const [jia] = useJia();
   const g = guonian(today, useRemind().zao);
-  const rows = g.rows.filter((s) => s.date >= today);
+  // 家里这一年有白事的，贴红、拜年各地讲究不同（N26f-2、N26g-2）
+  const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mourn ? inMourning(s) : s));
   const got = useRemote<Record<string, string | undefined>>(`guonian:${today}:${JSON.stringify(jia)}`, () => dayHours(rows.map((s) => s.date))); // 远近的日子同一处算，冲自己的钟点一样扣掉（N21f-1）
   // 自己那天定了事、已经说了钟点的，这里不说另一个（N22-4）
   const taken = hourTaken(today), hours = Object.fromEntries(Object.entries(got.data ?? {}).filter(([d]) => !taken.has(d)));
@@ -45,8 +47,6 @@ export function GuonianView() {
   // 碰上忌日、做七的，那天先说这件（N26-1）
   const sang = new Map(homeAll(today, jia).filter((h) => h.sang).map((h) => [h.date, h.title]));
   const left = gap(g.spring, today);
-  // 家里这一年有白事的，贴红、拜年各地讲究不同（N26f-2）
-  const mourn = readFamily().some((x) => x.kind === 'ji' && !!x.from && x.from <= today && gap(g.spring, x.from) < 366);
   return (
     <div className="home-days guonian">
       <h1>过年安排</h1>
@@ -57,7 +57,7 @@ export function GuonianView() {
         {mourn && <p>{tidy('家里有白事的头一年，有的地方不贴红春联、不出门拜年，先问家里长辈。')}</p>}
         <p><a href="#/renqing">{tidy('红包记一笔：谁送了、我回了多少')}<span className="go" aria-hidden="true"> ›</span></a></p>
         <ul className="home-rows">{rows.map((s) => (
-          <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}{BOOK[s.key] && <small><a href={`#/dianji/search?q=${encodeURIComponent(BOOK[s.key])}`}>{tidy(`古书里怎么写「${BOOK[s.key]}」`)}<span className="go" aria-hidden="true"> ›</span></a></small>}</span></li>
+          <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}{BOOK[s.key] && <small><a href={`#/dianji/search?q=${encodeURIComponent(BOOK[s.key][0])}`}>{tidy(BOOK[s.key][1])}<span className="go" aria-hidden="true"> ›</span></a></small>}</span></li>
         ))}</ul>
         {rows.some((s) => s.key.startsWith('xiaonian')) && <ZaoPick />}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
@@ -70,18 +70,19 @@ export function GuonianView() {
 }
 
 /** 点过去看几部书的原文，能带出处复制（r26、r28：过年前写稿，要的是出处）。 */
-const BOOK: Record<string, string> = { laba: '腊八', xiaonian: '祀灶', chuxi: '除夕' };
+/** [搜什么, 怎么写]：除夕和倒数那行同一条，搜「除夕」头一条是修方的口诀（N34f-6）。 */
+const BOOK: Record<string, [string, string]> = { laba: ['腊八', '古书里怎么写「腊八」'], xiaonian: ['祀灶', '古书里怎么写「祀灶」'], chuxi: ['屠苏', '古书里的除夕：喝屠苏酒'] };
 /** 年前办事：理发列全（和选日子同一份），别的最多 4 天，近的在前，点了去选日子看那一天。 */
 function Before({ today, eve, jia }: { today: string; eve: string; jia: Parameters<typeof beforeDays>[2] }) {
   const r = useRemote<Partial<Record<EventId, GoodDay[]>>>(`guonian-before:${today}:${nowClock().h}:${JSON.stringify(jia)}`, () => beforeDays(today, eve, jia));
   return (
     <section className="home-days is-card">
       <h2>年前哪几天宜办事</h2>
-      {r.data ? <ul className="home-rows">{BEFORE.map(([e, name]) => {
-        const ds = r.data![e] ?? [], cut = e === 'titou' && justCut(today), next = eventState(e, today).next;
+      {r.data ? <ul className="home-rows">{beforeOf(today).map(([e, name]) => {
+        const ds = r.data![e] ?? [], cut = e === 'titou' && justCut(today), { next, nurse } = eventState(e, today);
         if (next && next <= eve) return <li key={e}><span><b>{name}</b><span><a href={`#/pick?e=${e}&m=${next.slice(0, 7)}&d=${next}`}>{tidy(`已定 ${mdOf(next)}（${weekOf(next)}）`)}</a></span></span></li>; // 定了的写已定，不再给最近的（N19f-7）
-        return <li key={e}><span><b>{name}</b>{cut && <span>{tidy(`${mdOf(cut)}刚剪过${ds.length ? '，年前要再剪的：' : '，年前不用再剪。'}`)}</span>}{ds.length ? topDays(ds, e === 'titou' ? 99 : 4).map((d) => <span key={d.date}><a href={`#/pick?e=${e}&m=${d.date.slice(0, 7)}&d=${d.date}`}>{tidy(`${mdOf(d.date)}（${weekOf(d.date)}）`)}</a>{d.note && <small>{tidy(whole(d.note))}</small>}</span>)
-          : !cut && <span>{tidy(e === 'titou' ? '除夕以前没有特别合适的，平常日子照常理。' : '除夕以前没有好日子，已定好的照常去。')}</span>}</span></li>;
+        return <li key={e}><span><b>{name}</b>{nurse && <span>{tidy(`先养着，能洗头了再理${ds.length ? '，到那时候可以：' : '。'}`)}</span>}{cut && <span>{tidy(`${mdOf(cut)}刚剪过${ds.length ? '，年前要再剪的：' : '，年前不用再剪。'}`)}</span>}{ds.length ? topDays(ds, e === 'titou' ? 99 : 4).map((d) => <span key={d.date}><a href={`#/pick?e=${e}&m=${d.date.slice(0, 7)}&d=${d.date}`}>{tidy(`${mdOf(d.date)}（${weekOf(d.date)}）`)}</a>{d.note && <small>{tidy(whole(d.note))}</small>}</span>)
+          : !cut && !nurse && <span>{tidy(e === 'titou' ? '除夕以前没有特别合适的，平常日子照常理。' : '除夕以前没有好日子，已定好的照常去。')}</span>}</span></li>;
       })}</ul> : <p role="status">{r.error ? <>{tidy('暂时没查到，')}<button type="button" onClick={r.retry}>再试一次</button></> : '正在查…'}</p>}
     </section>
   );

@@ -3,6 +3,7 @@
 @media (max-width: 680px) { .app .feel-box { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); } }
 .app .feel-box p { margin: 0; }
 .app .feel-pill { display: flex; align-items: center; gap: 4px; min-height: 44px; box-sizing: border-box; padding: 0 18px; border: 0; border-radius: 22px; background: var(--zhu-bg); color: var(--on-zhu); font: var(--fs-sm)/1.4 var(--sn); box-shadow: 0 6px 20px rgba(0, 0, 0, .22); pointer-events: auto; animation: feel-in .24s cubic-bezier(.2, .9, .3, 1); }
-.app span.feel-pill { padding-right: 6px; overflow-wrap: anywhere; }
+.app span.feel-pill { overflow-wrap: anywhere; }
+.app span.feel-pill:has(button) { padding-right: 6px; }
 .app .feel-pill > button { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 @keyframes feel-in { from { opacity: 0; transform: translateY(12px); } }

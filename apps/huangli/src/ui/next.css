@@ -34,7 +34,9 @@
 .next-steps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .next-steps li:first-child { border-top: 0; }
 .next-steps li > span { display: grid; }
-.next-steps li > :is(time, a) { white-space: nowrap; }
+.next-steps li > :is(time, a, button) { white-space: nowrap; }
+.next-steps li > :is(.home-acts, .home-form, p) { grid-column: 1 / -1; margin-block: 6px; }
+.next-steps .is-done b { color: var(--mo-3); font-weight: 400; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
@@ -44,6 +46,8 @@
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
 .guonian .home-rows span:has(> a + small) { display: flex; align-items: baseline; gap: 10px; }
 .guonian .home-rows span > a:has(+ small) { flex: none; min-width: 7.6em; }
+/* 刚记下的那一行，底下一格写「记好了」 */
+.home-said { display: grid; justify-items: start; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--rule); }
 /* 家里的日子一行点开：备什么、几点好、冲谁 */
 .home-rows li:has(> .home-open) { grid-template-columns: minmax(0, 1fr); }
 .app .home-rows .home-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; text-decoration: none; }
@@ -75,5 +79,6 @@
 .app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-ask > p { flex: 1 1 12em; }
+.alm-state + .next-thing { margin: 10px 0 14px; } /* 选日子「出远门」：回程哪天 */
 .app .next-thing:has(> .keep-note .add-cal, > .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }

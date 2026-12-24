@@ -20,7 +20,7 @@ const SELECT = '[aria-pressed], [aria-selected], [role=radio], [role=switch]';
 const page = () => location.hash.split('?')[0];
 
 export function Feel() {
-  const [gone, setGone] = useState<{ say: string; undo: () => void } | null>(null);
+  const [gone, setGone] = useState<{ say: string; undo?: () => void } | null>(null);
   const [back, setBack] = useState<number | null>(null);
 
   useEffect(() => {
@@ -52,6 +52,8 @@ export function Feel() {
     return () => { document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
   }, []);
 
+  // 5. 存完换到别的页的（「我的」来填生日，存完回去）：在那一页说一声（N19g-4）
+  useEffect(() => { const on = (e: Event) => setGone({ say: String((e as CustomEvent).detail) }); window.addEventListener('huangli:said', on); return () => window.removeEventListener('huangli:said', on); }, []);
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 7000); return () => clearTimeout(t); }, [gone]);
   useEffect(() => {
     if (back === null) return;
@@ -63,7 +65,7 @@ export function Feel() {
 
   return (
     <div className="feel-box no-print">
-      <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}<button type="button" onClick={() => { gone.undo(); setGone(null); }}>撤回</button></span>}</p>
+      <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}{gone.undo && <button type="button" onClick={() => { gone.undo!(); setGone(null); }}>撤回</button>}</span>}</p>
       {back !== null && !gone && <button type="button" className="feel-pill" onClick={() => { window.scrollTo({ top: back, behavior: calm() ? 'instant' : 'smooth' }); setBack(null); }}>{back < scrollY ? '↑' : '↓'} 回到刚才</button>}
     </div>
   );

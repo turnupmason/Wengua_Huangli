@@ -295,7 +295,7 @@ describe('甲组各条，一条一句', () => {
     localStorage.clear();
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ jiaqu: ['2027-05-02'], anchuang: ['2027-04-20'] }));
     const xs = lineItems('2027-01-12', [{ name: '腊八', date: '2027-01-15', show: '2027-01-12', hash: '#/today', fest: true }]);
-    expect(xs.slice(0, 2).map((x) => x.event)).toEqual(['anchuang', 'jiaqu']); // 婚床在前，照日子排
+    expect(xs.slice(0, 2).map((x) => x.event)).toEqual(['jiaqu', 'anchuang']); // 惦记的是婚礼，给它安的床跟在后面，临到前三天才提上来（N04-14）
     expect(xs[xs.length - 1].name).toBe('腊八');
   });
   it('甲 10：首句说大事另挑的，绿牌不写「吉利」「容易办成」', () => {

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { byLunar, careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
-import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, sharedDays, useFamily, zhiOf } from '../services/family';
+import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
 import { chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { useJia } from '../services/jia';
@@ -14,21 +14,24 @@ import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { keepDates, monthly, readKept } from '../services/picked';
-import { putAsk, readAsk } from '../services/homeLine';
+import { putAsk, readAsk, sangReady } from '../services/homeLine';
 import { hasNativeBridge } from '../services/platform';
 import { DateBox } from './DateBox';
-import { KeepNote } from './KeepLine';
+import { KeepAgain, KeepNote } from './KeepLine';
+import { scrollBehavior } from './motion';
+import { dropHund, keepHund } from './Nexts';
 import { BabyDays, LunarMd, RemindMe } from './NextThing';
 import { copyWords } from './dianji/toolShare';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 
 const KINDS: [DayKind, string][] = [['birth', '生日'], ['ji', '忌日'], ['wed', '结婚'], ['cert', '领证'], ['move', '搬家'], ['open', '开业'], ['god', '拜的神'], ['other', '别的']];
+const TOGETHER = /^(我们)?(在一起|恋爱)/; // 同 services/meet.ts bigDay
 const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
 const left = (d: string, today: string) => { const n = gap(d, today); return n <= 0 ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
 
 /** 一行一个日子：下一次是公历哪天、农历几号、第几周年、周末提前过。点开：备什么、几点好、冲谁，能改过公历还是农历（30 天验收 r19-3、L04-2、r14-3）。 */
-function Row({ x, today, act, at = '' }: { x: Omit<FamilyDay, 'id'> & { id?: string }; today: string; act?: React.ReactNode; at?: string }) {
+function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id?: string }; today: string; act?: React.ReactNode; at?: string; /** 刚记下、刚改过的，话写在这一行底下 */ said?: React.ReactNode }) {
   const [, seen] = useState(0);
   // 周末提前过，先问那两天宜不宜请客（N05-2）
   useEffect(() => { let live = true; void loadYan([{ id: '', ...x }], today).then((n) => { if (live && n) seen((v) => v + 1); }); return () => { live = false; }; }, [x.kind, x.name, x.m, x.d, x.solar, today]); // eslint-disable-line react-hooks/exhaustive-deps -- 换了日子才重问
@@ -44,12 +47,13 @@ function Row({ x, today, act, at = '' }: { x: Omit<FamilyDay, 'id'> & { id?: str
           {(o.lunar || o.note) && <small>{tidy([o.lunar && `农历${o.lunar}`, o.note].filter(Boolean).join('，'))}</small>}
           {o.early && <small>{tidy(o.early)}</small>}</span><span className="home-turn" aria-hidden="true">›</span>
       </button>
+      {said}
       {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a>{act}</div></div>}
     </li>
   );
 }
 
-function AddForm({ today, done }: { today: string; done: (said: string, picked?: boolean) => void }) {
+function AddForm({ today, done }: { today: string; done: (said: string, picked?: boolean, x?: Omit<FamilyDay, 'id'>) => void }) {
   const [kind, setKind] = useState<DayKind>(wantShen() !== null ? 'god' : wantJi() ? 'ji' : 'birth');
   const [name, setName] = useState(cleanName(wantShen() ?? ''));
   // 生日过哪种：没点过的照称呼定，长辈农历，别人公历（D-0042 r14-3）；忌日是「记得哪种日期」，都按农历过
@@ -86,11 +90,12 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
     }
     if (!addFamily([x])) return setErr(NO_SAVE);
     const [o] = homeDays([{ id: '', ...x }], today);
-    done(`记好了。${o.title}：${dayOf(o.date, today)}（${weekOf(o.date)}）。`);
+    const h = TOGETHER.test(n) && kind === 'other' ? keepHund(date, today) : '';
+    done(`记好了，${h ? `满 100 天是 ${dayOf(h, today)}（${weekOf(h)}），每年这天快到了也说一声` : `${dayOf(o.date, today)}（${weekOf(o.date)}）`}。`, false, x);
   };
   return (
     <div className="home-form">
-      <div className="home-acts" role="group" aria-label="什么日子">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setErr(''); }}>{t}</button>)}<button type="button" aria-pressed={kind === 'other' && name === '在一起'} onClick={() => { setKind('other'); setName('在一起'); setOften('每年'); setErr(''); }}>在一起</button></div>
+      <div className="home-acts" role="group" aria-label="什么日子">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k && !(k === 'other' && name === '在一起') /* 只亮一个（N17g-12） */} onClick={() => { setKind(k); if (name === '在一起') setName(''); setErr(''); }}>{t}</button>)}<button type="button" aria-pressed={kind === 'other' && name === '在一起'} onClick={() => { setKind('other'); setName('在一起'); setOften('每年'); setErr(''); }}>在一起</button></div>
       <label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input value={name} maxLength={NAME_MAX} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} onChange={(e) => setName(e.target.value)} /></label>
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => setWay(w)}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}
       {kind === 'other' && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => { setOften(w); setErr(''); }}>{w}</button>)}</div>}
@@ -176,7 +181,13 @@ export function FamilyDays() {
   const box = useRef<HTMLElement>(null);
   useEffect(() => { if (wantJi() || wantShen() !== null) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
   const [said, setSaid] = useState('');
+  const [on, setOn] = useState(''); // 说的是哪一行；空的写在按钮底下
+  const say = (s: string, id = '') => { setSaid(s); setOn(id); };
+  const sayAt = useRef<HTMLDivElement>(null);
+  // 表收起来，画面会停到下面别的卡上：回到刚记的那一行（N37g-2、N17g-12）
+  useEffect(() => { if (said) sayAt.current?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }); }, [said, on]);
   const [picked, setPicked] = useState(false);
+  useEffect(() => { void sangReady(today); }, [today, readFamily().length]); // 记完直接去选日子的，那边已经知道了
   const list = familyAll(today, jia).map((x) => ({ x, at: homeDays([x], today)[0].date })).sort((a, b) => a.at.localeCompare(b.at)).map(({ x }) => x);
   // 放过的不再放第二份（37c-4）；网页也一样，新记的说清还没放进去（r36f-2）
   const [had, setHad] = useState(() => (readAsk()['历家'] ?? '').split('|'));
@@ -184,7 +195,7 @@ export function FamilyDays() {
   const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个放进手机日历，往后 5 年` : '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh.length ? fresh : all, today), done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } };
   const swap = (x: HomeEntry) => {
     const solar = !x.solar;
-    setSaid(`好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。`);
+    say(`好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。`, x.id);
     if (!x.mine) { const md = solar ? { m: Number(x.from!.slice(5, 7)), d: Number(x.from!.slice(8)), solar: true as const } : { ...lunarMd(x.from!), solar: undefined }; putFamily({ ...x, ...md }); return; }
     const bd = solar ? '公历' as const : '农历' as const;
     if (typeof x.who === 'number') setJia({ ...jia, kids: jia.kids?.map((k, i) => (i === x.who ? { ...k, bd } : k)) });
@@ -192,17 +203,17 @@ export function FamilyDays() {
   };
   const acts = (x: HomeEntry) => <>
     {x.kind === 'birth' && x.from && !x.ta && (!x.mine || x.who !== undefined) && <button type="button" aria-label={`${x.name}的生日改过${x.solar ? '农历' : '公历'}`} onClick={() => swap(x)}>{x.solar ? '改过农历' : '改过公历'}</button>}
-    {x.ta ? <button type="button" aria-label={`去掉${x.name}`} onClick={() => putTa(null)}>去掉</button> : x.mine ? <a href="#/today?jia=1&back=%23%2Fwode" aria-label={`改${x.name}的生日`}>去改</a> : <button type="button" aria-label={`去掉${x.name}`} onClick={() => { dropFamily(x.id); setPicked(false); setSaid(''); }}>去掉</button>}
+    {x.ta ? <button type="button" aria-label={`去掉${x.name}`} onClick={() => putTa(null)}>去掉</button> : x.mine ? <a href="#/today?jia=1&back=%23%2Fwode" aria-label={`改${x.name}的生日`}>去改</a> : <button type="button" aria-label={`去掉${x.name}`} onClick={() => { dropFamily(x.id); if (x.kind === 'other' && TOGETHER.test(x.name)) dropHund(); setPicked(false); say(''); }}>去掉</button>}
   </>;
   return (
     <>
-      {got && <Received xs={got} today={today} close={() => { history.replaceState(history.state, '', FAMILY_HASH); setGot(null); setSaid('存好了，每年替你换成公历。'); }} />}
+      {got && <Received xs={got} today={today} close={() => { history.replaceState(history.state, '', FAMILY_HASH); setGot(null); say('存好了，每年替你换成公历。'); }} />}
       <section ref={box} className="home-days is-card">
         <h2>家里的日子</h2>
         <p><small>{tidy(`老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天，记多少个都行。${stays('home')}。`)}</small></p>
-        {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} />)}</ul>}
-        {open === 'add' ? <AddForm today={today} done={(s, p) => { setOpen(''); setPicked(!!p); setSaid(s); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); setSaid(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
-        {said && <p role="status">{tidyUser(said)}</p>}
+        {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} said={said && on === x.id && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}</p><KeepAgain what={homeDays([x], today)[0].title} /></div>} />)}</ul>}
+        {open === 'add' ? <AddForm today={today} done={(s, p, x) => { setOpen(''); setPicked(!!p); say(s, x && readFamily().find((v) => v.kind === x.kind && v.name === x.name && v.m === x.m && v.d === x.d && !v.solar === !x.solar)?.id); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); say(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
+        {said && !on && <div ref={sayAt}><p role="status">{tidyUser(said)}</p></div>}
         {picked && <RemindMe kind="picked" how="到日子说一声" />}
         {/* 没开的一直能开（N26-7），开着的一直写在这儿，能一下关掉（N14-1：默认替他开的，要看得见） */}
         {list.length > 0 && (hasNativeBridge() ? !picked && <RemindMe kind="birth" how={list.every((x) => x.kind === 'god') ? '前一晚 8 点说一声' : undefined /* 只记了拜的神（N15f-4） */} /> : said && <KeepNote cal={cal} />)}
