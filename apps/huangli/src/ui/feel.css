@@ -113,8 +113,8 @@
 .pick-mine-go:active { scale: none !important; } /* 一缩，铺满整行的那层就缩回字那么大，点右边的「›」落空 */
 .app .pick-mine:has(> small)::after { content: '›'; content: '›' / ''; position: absolute; right: 4px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
 .app .pick-mine:has(> small) > small { margin-top: 2px; }
-.app :is(.alm-state, .leaf-sum) > small > button.dj-inline { position: relative; }
-.app :is(.alm-state, .leaf-sum) > small > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
+.app :is(.alm-state, .leaf-sum) > * > button.dj-inline { position: relative; }
+.app :is(.alm-state, .leaf-sum) > * > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
 .app .alm-state .dj-inline { min-height: 0; margin-left: 0; padding: 0; border: 0; }
 .app .alm-state > .dj-inline + .dj-inline { margin-left: 14px; }
 .app .alm-state .pick-sang button { margin: 0; }
