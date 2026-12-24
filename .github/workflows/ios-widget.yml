@@ -9,6 +9,9 @@ on:
       os:
         description: 用哪批 Mac（macos-latest 排不上时换 macos-15、macos-26）
         default: macos-latest
+      only:
+        description: 只跑其中一段（例如 test4EdgeBack），空着跑全部
+        default: ''
 jobs:
   widget:
     runs-on: ${{ github.event.inputs.os || 'macos-latest' }}
@@ -51,12 +54,15 @@ jobs:
           npx vite-node e2e/ios-widget/seed.ts > "$RUNNER_TEMP/seed.js"
           (cd e2e/ios-widget && xcodegen)
           code=0
-          TEST_RUNNER_HUANGLI_JS="$(cat "$RUNNER_TEMP/seed.js")" xcodebuild test -project e2e/ios-widget/WidgetCheck.xcodeproj -scheme WidgetCheck \
+          only="${{ github.event.inputs.only }}"
+          (cd e2e/ios-widget/plain && python3 -m http.server 8123 > /dev/null 2>&1 &)
+          TEST_RUNNER_HUANGLI_JS="$(cat "$RUNNER_TEMP/seed.js")" xcodebuild test -project e2e/ios-widget/WidgetCheck.xcodeproj -scheme WidgetCheck ${only:+-only-testing:WidgetCheck/WidgetCheck/$only} \
             -destination "id=$udid" -derivedDataPath buildtest -resultBundlePath "$OUT/r.xcresult" CODE_SIGN_IDENTITY=- 2>&1 | tee "$OUT/test.log" | grep -E "error|Test Case|TEST" || code=1
           xcrun simctl io "$udid" screenshot "$OUT/最后.png"
           group=$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli || true)
           cp "$group/almanac.json" "$OUT/" || echo "App 没写出小组件数据"
           xcrun xcresulttool export attachments --path "$OUT/r.xcresult" --output-path "$OUT/图" || true
+          [ -z "$only" ] || { rm -rf "$OUT/r.xcresult"; grep -q "TEST SUCCEEDED" "$OUT/test.log"; exit; }
           # 深色：系统切过去再加一次中号（XCUIDevice.appearance 在模拟器上不起作用）
           xcrun simctl ui "$udid" appearance dark
           xcodebuild test-without-building -project e2e/ios-widget/WidgetCheck.xcodeproj -scheme WidgetCheck -only-testing:WidgetCheck/WidgetCheck/test3Medium \
