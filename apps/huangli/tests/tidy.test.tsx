@@ -109,3 +109,8 @@ it('tidyWords：显眼短句里分词器认得的词各自不拆；文字不变�
   expect(b.textContent).toBe(t);
   expect([...b.querySelectorAll('.alm-nw')].map((x) => x.textContent)).not.toContain('适合');
 });
+
+it('俗忌、神煞的名字整块不拆（披麻日、杨公忌、黄道日）', () => {
+  const { container } = render(<p>{tidy('5月3日、5月24日逢披麻日；这天是黄道日，不逢杨公忌、三娘煞。')}</p>);
+  expect([...container.querySelectorAll('.alm-nw')].map((x) => x.textContent).join('|')).toMatch(/披麻日.*黄道日.*杨公忌.*三娘煞/);
+});

@@ -2225,7 +2225,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
         {cardNotes.filter((x) => x !== softYr).map((x) => <small key={x}>{tidy([/^(按[《新]|这天对|\S时别用)/.test(x) ? "" : "提醒：", x]) /* 二轮 pro#5：合成的那句自带「按…看」，不再冠「提醒：」 */}</small>)}
         {shanDays?.days[d.date] && (
           <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
-            《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}
+            {tidy(`《永吉通书》卷八${shanText(shanDays)}本月${it.id === 'anzang' ? '安葬' : '竖造'}吉日：${shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}`)}
           </small>
         )}
       </>
@@ -2639,7 +2639,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
         <b>两日比较</b>　＋ 有利　－ 不利　· 留意
         <button type="button" className="pro-later" onClick={onClose}>收起比较</button>
         {common.length > 0 && <details className="pro-minnan">
-          <summary>{tidy(["相同点（", common.length, "）"])}</summary>
+          <summary><span>{tidy(`相同点（${common.length}）`)}</span></summary>{/* 包一层：summary 是弹性盒，散着放每段字各成一格，中间被 gap 撑开 */}
           {/* 第八轮 K13-5（u5-B3）：「这天和宅主相刑」在相同点里写「两天都和宅主相刑」 */}
           {common.map(([m, x], i) => <p key={i}>{tidy([m, " ", x.replace(/^这天(（\S\S日）)?/, '两天都')])}</p>)}
         </details>}

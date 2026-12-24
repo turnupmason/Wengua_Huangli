@@ -293,3 +293,11 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 @media (max-width: 420px) { .app .dj-tool .dj-table :is(th, td) { padding-inline: 7px; } }
 /* f30-5：日期、时刻框里打了认不出的字（框下已说怎么写，框里回到原来的）——下面的结果标明还是按原来填的算的，不让人当成新填的那个；再打字，那句和这句一起收起。只认表单里的框（结果里「哪天出结果」那种框打错不算） */
 @media screen { .app .dj-tool:has(form.pro-form .zh-in-bad) .dj-result:has(> :not(.sr))::before { content: '上面有一格没认出来，下面还是按原来填的算的'; font: var(--fs-sm)/1.6 var(--sn); color: var(--zhu); } }
+
+/* 一块字头一个字是开括号的顶到左边线（公共规则在 redesign.css；这几处是推算结果自己的结构，放这里不占首屏样式）：
+   标签表意思那句是 b 起头的一行（小儿关煞「「千日」大约是…」）；大字结论按标点切成的每一块（.dj-ph，前一块总以标点收尾，不会压字）；
+   「可斟酌」后面小字的头一句（起名「「浩然」近年用得很多」）。 */
+@supports not (text-spacing-trim: normal) {
+  :is(.dj-tt li > span > b, .dj-ph, .dj-result dd > small > span:first-child) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  :is(.dj-ph, .dj-result dd > small > span:first-child) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
+}

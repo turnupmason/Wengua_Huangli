@@ -186,6 +186,12 @@
 | 全站 | 新 `tidyWords(text)`：显眼的短句（一两行、字大的）按词不拆，虚字「也、不、就、另」跟着后面的词；长段落别用（行尾会参差）。现在用在今日页头一句、节俗那句。答案卡的大字、推算结果的大字要用就直接换 | `ui/tidy.tsx`、`ui/AlmanacLeaf.tsx` |
 | 全站 | 单个时辰名（子时…亥时）不拆两行，进了 `tidy` 的词表 | `ui/tidy.tsx` |
 | 今日 | 标签（`.leaf-tags > button > span`）行距定 1.4；「月历」小框 `min-height: 26px` | `redesign.css`、`ui/r10-today.css` |
+| 全站 | 行首开括号顶格的规则名单加了 `dt`、`h1`、`figcaption`；自己的特别结构（`.dj-ph`、标签表）写在按需加载的样式里，别往 `redesign.css` 加 | `redesign.css`、`ui/dianji/toolResults.css` |
+| 全站 | 一句话别直接放进弹性盒：每段字、每个排版小块会各成一格，被 gap 撑开。整句外面包一层 `span` | `ui/ProView.tsx`（「相同点（2）」） |
+| 全站 | 新 `NwFit`：带括号的一长块平常不拆，窄到放不下时只在括号前、逗号后折 | `ui/tidy.tsx`、`ui/common.tsx`、`ui/pro.css` |
+| 日课单 | 核对单只多出一点时收行距少印一页：看不见的框里照打印样式量，量不出就不收 | `ui/printFit.ts`、`ui/pro.css` |
+| 选日子 | 做七、忌日专页：底下「看这天的宜忌 ›」；`NextThing` 新可选参数 `noCal` | `ui/OwnDays.tsx`、`ui/PickView.tsx`、`ui/NextThing.tsx` |
+| 检查 | 新脚本 `e2e/word-split.cjs`（词从中间折；`CHECK=1` 时显眼的大字一处不许有）；`e2e/line-start.cjs` 加 `HTML=1`、加查「各成一格」 | `e2e/` |
 | 检查 | `e2e/typo-audit.cjs`：`W<360` 时认 14 号字、高 44 的事项格子和「今天」按钮；320、402 两档现在都「都合规矩」 | `e2e/typo-audit.cjs` |
 | 检查 | 新脚本 `e2e/line-start.cjs`（行首开括号、行中贴字、引号短词拆行）；`e2e/press-audit.cjs` 加 `RESULTS=1` 连结果页的按钮一起量 | `e2e/` |
 | 选日子 | 搜索到得了每一样推算：搜名字或常说的叫法（论日、迎亲、灶口、水路、犯关……）给一条「推算 › ××」；对上了事项的，事在前、推算另给一条 | `domain/eventSearch.ts`、`domain/searchAsk.ts` |
