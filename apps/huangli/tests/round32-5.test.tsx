@@ -2,7 +2,9 @@
 /** 29 批第 5 组：选日子、日课单、出车。每条先照走查的人原来的日子、生日走一遍，原文对得上才算好。资料全是虚构的。 */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { oftenOf } from '../server/almanac';
+import { digestOf } from '../server/digest';
 import { EVENT_LIST, HIDDEN_EVENTS, type EventId } from '../src/domain/almanacShared';
+import { avoidLeft, avoidSay, leftOf, roadSay, tripLine } from '../src/domain/drive';
 import { fewCompare, versus } from '../src/domain/fewDays';
 import { dayGz } from '../src/domain/ganzhi';
 import { kzShort } from '../src/domain/plain';
@@ -10,7 +12,7 @@ import { recentSheets } from '../src/domain/pro';
 import { wedHit } from '../src/domain/proHours';
 import { notices } from '../src/domain/remind';
 import { pickedPlan } from '../src/services/homePlan';
-import { rowSay, warnSay } from '../src/domain/pickCard';
+import { rowSay, swapDay, warnSay } from '../src/domain/pickCard';
 import type { Jia } from '../src/services/jia';
 import { see, setup, tap } from './one-voice/kit';
 
@@ -254,5 +256,189 @@ describe('日课单：带进来、排先后、替客人的只列一行', () => {
   }, 60000);
   it('周堂的凶位说清是什么（N24-8），开市的一样', () => {
     for (const x of ['安门周堂值「债木」', '开市周堂值凶']) expect(kzShort(`《剋择讲义》：这天逢${x}，降一等`)).toMatch(/^老通书说这天逢「(安门|开市)周堂的凶位」（按农历日子八天轮一回，这天轮到不好的一格），稍有不利/);
+  });
+});
+
+/** 周二、周五出车，6 点出家门（N12）。 */
+const CAR = { on: true, wd: '25', t: '06:00' }, N12 = { single: true, birth: '1997-08-14', where: 'local', name: '我' } as Jia;
+const N19 = { birth: '1993-08-16', self: '男', nvBirth: '1994-05-20', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-01-02', sex: '男' }], where: 'local', name: '我家' } as Jia;
+const strip = (r: { lines: string[] }) => r.lines.join('\n').match(/换到 (\d+月\d+日)[^\n›]*/)?.[1] ?? '—';
+const waitFor = (sel: string) => async (c: HTMLElement) => { for (let i = 0; i < 1500 && !c.querySelector(sel); i++) await new Promise((ok) => setTimeout(ok, 10)); };
+describe('出车：每天只写跑长途避开几点（r03g-1、r03 要什么、N12g-1、N12g-4、N12g-5、N12f-8）', () => {
+  it('过了的钟点不写，过到一半的从眼下写起；23–1 点是这天清早的，不当成晚上', () => {
+    expect(leftOf('23–1、3–7、15–19 点', 6)).toBe('5–7、15–19 点');
+    expect(leftOf('5–7 点', 8)).toBe('');
+    expect(avoidSay('23–1、9–11 点')).toBe('今天跑长途避开 9–11 点');
+    expect(avoidSay('23–1 点')).toBe('今天跑长途没有特别要避的钟点');
+    expect(avoidSay('9–11 点', '今天出远门合适')).toBe('今天出远门合适，跑长途避开 9–11 点');
+    expect(avoidLeft('今天跑长途避开 9–11、15–19 点。适合列个计划。', 16)).toBe('今天跑长途避开 15–19 点。适合列个计划。');
+    expect(avoidLeft('今天跑长途避开 9–11 点。', 12)).toBe('今天跑长途没有特别要避的钟点了。');
+    expect(roadSay('15–19 点', 'bad', true)).toBe('非走不可的，避开 15–19 点');
+  });
+  it('一趟一行：几点走、好不好走、赶上哪段、几点歇；没填几点走的只写避开几点', () => {
+    expect(tripLine('06:00', '5–7、15–19 点', { s: '今天不算好走，照常走', road: 'bad' })).toBe('6 点走，不算好走，赶上 5–7 点，慢一点，15–19 点歇');
+    expect(tripLine('06:00', '9–11 点', { s: '今天出远门合适，路上慢一点' })).toBe('6 点走，好走，9–11 点歇');
+    expect(tripLine('06:00', '23–1 点')).toBe('6 点走'); // 那是走之前的半夜
+    expect(tripLine(undefined, '9–11 点')).toBe('避开 9–11 点');
+  });
+  it('出车那天的提醒：响的时候已经过了的钟点不写（往后 30 天，8 点响、6 点走的 5 点响）', () => {
+    const days = digestOf('2026-12-28', 31), now = '2026-12-28T12:00';
+    let n = 0, cut = 0;
+    for (const { d, v } of days.slice(1)) for (const [go, h] of [[undefined, 8], ['06:00', 5]] as const) {
+      const x = notices({ picked: true }, now, { days, picked: [{ key: `drive|${d}`, name: '出车', date: d, hash: '#/', drive: '今天不算好走，照常走', road: 'bad', go }] as never }).find((y) => y.title === '今天出车')!;
+      expect(x.at).toBe(`${d}T0${h}:00`);
+      const ends = (t = '') => [...t.matchAll(/(\d+)–(\d+)/g)].map((m) => Number(m[2]));
+      expect(ends(x.body), `${d} ${v}：${x.body}`).toEqual(ends(v).filter((b) => b > h));
+      n += ends(x.body).length; cut += ends(v).length - ends(x.body).length;
+    }
+    expect(n).toBeGreaterThan(50);
+    expect(cut).toBeGreaterThan(10);
+  });
+  it('首页点开「今天出车」：往后八趟一趟一行；说不跑了，收走，留一句话', async () => {
+    at('2026-12-29T05:40');
+    let list = '';
+    const r = await see('#/today', { member: false, jia: N12, ls: { 'huangli.drive.v1': CAR }, tag: 'trips', act: async (c) => {
+      await waitFor('.today-picked')(c);
+      const open = [...c.querySelectorAll('button')].find((x) => /^今天出车/.test(x.textContent!.replace(/[\u200b\u2060]/g, '')))!;
+      open.click(); await waitFor('.is-trips li')(c);
+      list = c.querySelector('.is-trips')!.textContent!.replace(/[\u200b\u2060]/g, '');
+      await tap(/^不跑车了/)(c); await tap(/^对，不跑了/)(c);
+    } });
+    expect(list).toMatch(/^往后 8 趟，都是 6 点走/);
+    expect(list.match(/（周[二五]）/g)).toHaveLength(8);
+    expect(list).toMatch(/\d+–\d+ 点歇/);
+    expect(r.txt).toMatch(/好，不再提醒出车。/);
+    expect(r.txt).not.toMatch(/今天出车|往后 8 趟/);
+  }, 60000);
+  it('这一周：出车那天写几点走、几点歇，不再另推哪天出远门', async () => {
+    at('2026-12-24T09:20');
+    const r = await see('#/zhou', { member: false, jia: N12, ls: { 'huangli.drive.v1': CAR }, tag: 'zhoucar' });
+    expect(r.txt).toMatch(/出车[\s　]*6 点走/);
+    expect(r.lines.filter((l) => /^出远门$|^出行$/.test(l))).toEqual([]);
+  }, 60000);
+  it('搜「出车」：选每周几紧跟在答案卡下面，整页只有一处（N12f-8）', async () => {
+    at('2026-12-24T09:20');
+    const order: string[] = [];
+    await see('#/pick?e=chuxing', { member: false, ls: { 'huangli.said': { e: 'chuxing', w: '出车' } }, tag: 'saychuche', act: async (c) => {
+      await waitFor('.next-thing .next-link')(c);
+      for (const x of c.querySelectorAll('.pick-sum, .next-thing .next-link, .alm-calhead')) order.push(x.className.includes('next-link') ? x.textContent!.replace(/[\u200b\u2060]/g, '') : x.className.includes('pick-sum') ? '卡' : '月历');
+    } });
+    expect(order.slice(0, 3)).toEqual(['卡', '常跑车的，选每周哪几天出车 ›', '月历']);
+    expect(order.filter((x) => /常跑车的/.test(x))).toHaveLength(1);
+  }, 60000);
+  it('App：选完周几给「每趟早上叫我」；说过不用、自己关掉的，不再问（r03g-3）', async () => {
+    const { cleanup, render } = await import('@testing-library/react'), { createElement: h } = await import('react'), { DriveAsk } = await import('../src/ui/DriveAsk');
+    at('2026-12-24T09:20');
+    const text = (ls: Record<string, unknown>) => { localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, JSON.stringify(v)); const t = render(h(DriveAsk, { date: '2027-02-05' })).container.textContent!; cleanup(); return t; };
+    const app = (globalThis as { Capacitor?: unknown }).Capacitor;
+    expect(text({ 'huangli.drive.v1': CAR })).not.toMatch(/每趟早上叫我/); // 网页响不了
+    (globalThis as { Capacitor?: unknown }).Capacitor = { isNativePlatform: () => true };
+    try {
+      expect(text({ 'huangli.drive.v1': CAR })).toMatch(/每趟早上叫我/);
+      expect(text({ 'huangli.drive.v1': CAR, 'huangli.remind.v1': { picked: true } })).not.toMatch(/每趟早上叫我/);
+      expect(text({ 'huangli.remind.v1': { daily: '08:00' } })).toMatch(/顺带说跑长途避开几点，要不要？/);
+      expect(text({ 'huangli.remind.v1': { daily: '08:00' }, 'huangli.nextask.v1': { far: 'x' } })).not.toMatch(/顺带说跑长途/);
+    } finally { (globalThis as { Capacitor?: unknown }).Capacitor = app; localStorage.clear(); }
+  }, 60000);
+  it('1/5 不叫人半夜上路（N12-5）', async () => {
+    at('2027-01-05T09:20');
+    const l = (await see('#/today', { member: false, jia: N12, tag: 'yejian' })).lines;
+    expect(l.length).toBeGreaterThan(20);
+    expect(l.filter((x) => /亥时|21–23 点能用|22:\d\d 以后/.test(x) && /出远门|非走不可|能用/.test(x))).toEqual([]);
+  }, 60000);
+});
+
+describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9、r03g-2）', () => {
+  const moved = { 'huangli.picked.v1': { yanke: '2026-12-26' }, 'huangli.picked.info.v1': { 'yanke|2026-12-26': { n: '周岁', a: '2026-12-24', t: '上吉', s: '[null,null,null,null,null,null]' } } };
+  it('「看看原因」：落在说等级和原因那一段，写的是「周岁」；红框里另给「换日历那条」', async () => {
+    const orig = Element.prototype.scrollIntoView;
+    try {
+      for (const [member, cls] of [[false, 'leaf-sum'], [true, 'alm-basis']] as const) {
+        at('2026-12-24T09:20');
+        const went: string[] = [];
+        Element.prototype.scrollIntoView = function (this: Element) { went.push(this.className); };
+        const t = (await see('#/pick?e=yanke&m=2026-12&d=2026-12-26&why=1', { member, jia: N19, ls: moved, tag: `why${member}`, act: waitFor(`.${cls}`) })).txt;
+        expect(went.filter((x) => /leaf-sum|alm-basis|pick-fixed/.test(x)).pop(), `${member}`).toMatch(cls);
+        expect(t).toMatch(member ? /这一天对「周岁」：次吉/ : /对「周岁」来说：次吉/);
+        expect(t).toMatch(/空亡/);
+      }
+    } finally { Element.prototype.scrollIntoView = orig; }
+    // 日历里存过钟点、钟点变了的：红框里另有一处去换
+    at('2026-12-24T09:20');
+    const cal = { ...moved, 'huangli.picked.info.v1': { 'yanke|2026-12-26': { ...moved['huangli.picked.info.v1']['yanke|2026-12-26'], h: '9–11 点' } } };
+    expect((await see('#/today', { member: false, jia: N19, ls: cal, tag: 'red' })).txt).toMatch(/从上吉变成次吉[\s\S]*看看原因[\s\S]*换日历那条/);
+  }, 90000);
+  it('正好满周岁的那天，写在点开的那句里（N19-9）', async () => {
+    for (const member of [false, true]) {
+      at('2026-12-24T09:20');
+      const r = await see('#/pick?e=yanke&m=2027-01&d=2027-01-02', { member, jia: N19, tag: `zhou${member}`, act: waitFor('.pick-now-row') });
+      expect(r.txt, `${member}`).toMatch(/这天宝宝正好满周岁/);
+      expect((await see('#/pick?e=yanke&m=2027-01&d=2027-01-14', { member, jia: N19, tag: `zhou14${member}`, act: waitFor('.pick-now-row') })).txt).not.toMatch(/正好满周岁/);
+    }
+  }, 90000);
+  it('归忌那天：免费的也写一句，先说为什么，再劝换一天（r03g-2）', async () => {
+    for (const member of [false, true]) for (const [d, has] of [['2027-02-15', true], ['2027-02-05', false]] as const) {
+      at('2026-12-24T09:20');
+      const t = (await see(`#/pick?e=chuxing&m=2027-02&d=${d}`, { member, jia: { single: true, birth: '1992-08-12', where: 'local', name: '我' } as Jia, tag: `gui${member}${d}`, act: waitFor('.pick-now-row') })).txt.replace(/\n/g, '');
+      if (!has) { expect(t, `${member} ${d}`).not.toMatch(/这天是归忌/); continue; }
+      const why = t.indexOf('这天是归忌，老说法不宜回家'), go = t.indexOf('还能挑日子的，另挑一天更好');
+      expect(why, `${member}`).toBeGreaterThan(0);
+      if (go > 0) expect(why).toBeLessThan(go);
+    }
+  }, 120000);
+  it('「换到」：等不了的事给后面最近能办的，签约先给上班的日子；平常的事还是头一张卡', () => {
+    const t = { days: ['2026-12-30', '2027-01-01', '2027-01-04', '2027-01-09'].map((date) => ({ date, tier: '平' })) } as never, first = { date: '2026-12-30', tier: '平' } as never;
+    const o = { soon: true, office: (d: string) => d !== '2027-01-01' && ![0, 6].includes(new Date(d).getUTCDay()) } as never;
+    expect(swapDay(t, o, first, '2026-12-31')?.date).toBe('2027-01-04');
+    expect(swapDay(t, o, first, '2026-12-27')).toBe(first); // 头一张就在后面
+    expect(swapDay(t, o, first, '2027-02-20')).toBe(first); // 后面两周没有
+    expect(swapDay(t, {} as never, first, '2026-12-31')).toBe(first);
+    expect(swapDay(t, o, undefined, '2026-12-31')).toBeUndefined();
+  });
+  it('点同一天，免费和会员「换到」同一天，也不叫人换到今天', async () => {
+    const got: string[] = [];
+    for (const [e, d, jia] of [['qiyue', '2026-12-29', N24], ['qiyue', '2027-01-03', N19], ['yanke', '2026-12-29', N24], ['yanke', '2027-01-07', N24], ['titou', '2027-01-07', N19]] as const) {
+      const xs: string[] = [];
+      for (const member of [false, true]) { at('2026-12-24T09:20'); xs.push(strip(await see(`#/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}`, { member, jia, tag: `swap${e}${d}${member}`, act: waitFor('.pick-now-row') }))); }
+      got.push(`${e} ${d}：${xs.join('｜')}`);
+      expect(xs[0], got.join('\n')).toBe(xs[1]);
+      expect(xs[0]).not.toBe('12月24日');
+    }
+    expect(got.join('\n')).toMatch(/qiyue 2027-01-03：1月4日｜1月4日/);
+  }, 180000);
+  it('下面那颗「换到」就在这几天里、一样好：不再另指一天（元旦三天）', async () => {
+    for (const member of [false, true]) {
+      at('2026-12-24T09:20');
+      const t = (await see('#/pick?e=yanke&m=2027-01&d=2027-01-03', { member, jia: N19, tag: `yd${member}`, act: waitFor('.pick-now-row') })).txt;
+      const to = t.match(/换到 (\d+月\d+日)/)?.[1], few = t.match(/相对好的是 ?(\d+月\d+日)/)?.[1];
+      expect(to).toBeTruthy();
+      if (few) expect(few).toBe(to);
+    }
+  }, 60000);
+});
+
+describe('看得见、点得着（N19-3、N11g-11、N17-9、N13-7）', () => {
+  it('停下来的地方都给页头让出刘海那一截；折叠里那排按钮不往上缩', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const css = (readdirSync('src', { recursive: true }) as string[]).filter((f) => f.endsWith('.css')).map((f) => [f.replace(/\\/g, '/'), readFileSync(`src/${f}`, 'utf8')] as const);
+    // 写死像素的只剩被 app.css 那条盖过的两处
+    const bare = css.flatMap(([f, s]) => [...s.matchAll(/([^{}]*)\{[^{}]*scroll-margin-(?:top|block|block-start): ?(\d+)px/g)].filter((m) => Number(m[2]) > 40).map((m) => `${f} ${m[1].trim().split('\n').pop()!.trim()}`));
+    expect(bare).toEqual(['almanac.css .alm-jia', 'app.css .alm-list']);
+    expect(css.find(([f]) => f.endsWith('toolResults.css'))![1]).toMatch(/details > \.dj-chips \{ margin-top: 8px; \}/);
+  });
+  it('存图、复制的话：手机不说右键，电脑不说长按', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const code = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(`src/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
+    expect(code).not.toMatch(/长按或右键|右键或长按/);
+  });
+  it('合婚：每一项一读就懂，不写「平常偏好」', async () => {
+    const { readFileSync } = await import('node:fs'), { hehun } = await import('../src/domain/hehun');
+    const j = (f: string) => JSON.parse(readFileSync(`../../docs/sources/data/${f}`, 'utf8'));
+    const tables = { hehun: j('B080-hehun.json'), peihun: j('B080-peihun.json'), nv60: j('B050-60nv.json') };
+    let n = 0; const seen = new Set<string>();
+    for (let i = 0; i < 60; i++) for (const f of [{ y: 2002, m: 11, d: 5 }, { y: 1994, m: 5, d: 20 }, { y: 1998, m: 3, d: 25 }]) for (const x of hehun({ y: 1988 + (i % 15), m: 1 + (i * 5) % 12, d: 1 + (i * 7) % 28 }, f, tables, 2026, '2026-12-24').items) { n++; seen.add(JSON.stringify(x)); }
+    expect(n).toBeGreaterThan(1000);
+    expect([...seen].join()).not.toMatch(/平常偏好/);
+    expect([...seen].join()).toMatch(/小的相合，比平常好一点/);
   });
 });

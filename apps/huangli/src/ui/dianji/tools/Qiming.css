@@ -27,7 +27,7 @@
 /* r23-8：男孩、女孩分两栏 */
 .app .qm-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 @media (max-width: 680px) { .app .qm-two .qm-cards > li { padding: 10px; } .app .qm-two .qm-cards dl { grid-template-columns: 1fr; gap: 2px; } .app .qm-two .qm-pz-name { flex-wrap: wrap; } }
-.app .qm-fav { scroll-margin-top: 80px; }
+.app .qm-fav { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 
 /* 第十轮复测 y3-N4：名单一张卡两三行，按钮收在名字那行右边（点按仍有 44px 高） */
 .app .qm-pz li { padding: 6px 8px 10px 12px; gap: 2px; }
