@@ -116,6 +116,7 @@ describe('第九批之前补的两条', () => {
   it('「房子朝向配日子」和选日子给同一条理由、同样往后找（r17-N2）', async () => {
     at('2026-12-23T21:12');
     const t = (await see('#/tuisuan/zuoxiang', { member: true, ls: { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我', birth: '1991-06-15', shan: '子', single: true }] }) }, tag: 'zx', act: async (c: HTMLElement) => {
+      for (let i = 0; i < 500 && !c.querySelector('.dj-tool select'); i++) await new Promise((ok) => setTimeout(ok, 20)); // 工具是分开加载的，机器忙的时候等它出来
       const sel = [...c.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'anchuang'))!;
       fireEvent.change(sel, { target: { value: 'anchuang' } });
       fireEvent.change([...c.querySelectorAll<HTMLInputElement>('.dj-tool input[type=date]')].at(-1)!, { target: { value: '2026-12-26' } });
