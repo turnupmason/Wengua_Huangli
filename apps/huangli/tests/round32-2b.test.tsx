@@ -2,7 +2,7 @@
 /** 第二十九批二组，逐行照原样打开那一页看（资料全是虚构的）：每条写的是那位试用者那天看到的。 */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Jia } from '../src/services/jia';
-import { duoDays, duoWeekends } from '../src/domain/duo';
+import { duoDays, duoNotes, duoWeekends } from '../src/domain/duo';
 import { forMe } from '../src/domain/forMe';
 import { renderHook } from '@testing-library/react';
 import { onDay } from '../src/domain/digest';
@@ -198,6 +198,12 @@ it('半年的首句念一遍：同一件事不说两回，「也适合」接得�
   }
   expect(bad).toEqual([]); expect(seen.size).toBeGreaterThan(180);
 }, 90_000);
+
+it('约小雅更好的那天：周日晚上响的写「下周五」，和首页同一个叫法（N17g-10）', async () => {
+  const p = await open({ ...N17, at: '2027-01-10T21:05' }), days = async (b: string) => (await import('../src/services/forMe')).forMeDays(b, '2027-01-10', 10, {});
+  const n = duoNotes(await days('2001-08-14'), await days('2002-11-05'), '小雅').find((x) => x.d === '2027-01-10')!;
+  expect(p.txt).toContain('不急的，下周五更好'); expect(n.body).toContain('不急的，下周五更好');
+}, 60_000);
 
 describe('手机存满了', () => {
   it('家里的日子存不下，只算一回，不一遍遍重算', async () => {
