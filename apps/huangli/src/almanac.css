@@ -377,7 +377,7 @@
 .alm-grid.is-loading, .alm-basis.is-loading, .leaf.is-loading { cursor: progress; }
 .alm-grid-wait { grid-column: 1 / -1; padding: 40px 0; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
 .leaf-wait.is-load::after { content: ''; display: block; height: 8em; margin-top: 20px; --l: linear-gradient(var(--rule) 0 0); background: var(--l) 0 0/62% .6em, var(--l) 0 2.4em/90% .6em, var(--l) 0 4em/90% .6em, var(--l) 0 5.6em/48% .6em; background-repeat: no-repeat; }
-.alm-wait, .leaf-wait { margin: 0; padding: 18px 20px; text-align: center; font: var(--fs-md) var(--sn); color: var(--mo-3); }
+.alm-wait, .leaf-wait { margin: 0; padding: 18px 20px; text-align: center; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-3); } /* 连不上那句会折成两行：行距照正文（原来没定，两行挤着） */
 
 /* 诸书对照与查漏补缺（ZHENGLI 11.4） */
 .alm-duizhao { margin: 14px 0; }

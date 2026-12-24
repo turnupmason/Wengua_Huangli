@@ -3,11 +3,11 @@ import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
 // 一、6 字以内的书名、汉字年份整段不拆（不出「《宗｜镜》」「二〇二六｜年」）；二、句尾最后 3 个字连同后面的标点不拆，最后一行不只剩「无」「考。」。
-// 「管理订阅」「日课单」这样三到六字的引号整块不拆；后面跟着「›」的路径箭头留在行尾（2026-12-24）。
+// 「管理订阅」「日课单」「五合」这样六字以内的引号整块不拆（一两个字的也算，不出「「五｜合」」；七字以上的不包，窄格里放不下会出框）；后面跟着「›」的路径箭头留在行尾（2026-12-24）。
 // 只加不断行的 span，复制、读屏的文字不变。只处理纯文字；短于 min 字（默认 6；超大字号、320 宽时一行只放得下十来个字，十字上下的短句也会剩一个字）的原样返回。
 // 第八轮 U2（x16）：「未时（13–15 点）」这类时辰连括号、「13–15点」钟点段也整块不拆（分享落地页好时辰拆成「未／时」）
 // 2026-12-22 版面自动检查：农历日期（「正月｜初一」「八｜月廿六」）、「（周六）」、等级和常用词（「大｜凶」「能｜用」「什｜么」）也不拆
-const TOKEN = /「[^「」]{1,6}」›|「[^「」]{3,6}」|出远门|可以办|[还還][有剩][ \u00a0]?\d{1,5}[ \u00a0]?天|\d{1,2}月\d{1,2}日 \d{1,2} 点|属[鼠牛虎兔龙蛇马羊猴鸡狗猪]|《[^《》]{1,9}》|(?<ab>[合好能宜利冲犯])不\k<ab>|(?:农历|農曆)?闰?(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]十)?|[一二三四五六七八九十]{1,2}[个個]月|上吉|次吉|大凶|小凶|宜忌|[这上下]个月|朝[东西南北]|日本|忌讳|忌諱|百忌|吉星|凶星|吉神|凶神|[能可]用|什么|什麼|选填|選填|保存|搬家|入宅|开业|開業|安葬|孩子|惊蛰|驚蟄|[几幾][个個]月|好日子|(?:\d{1,2} ?)?[个個][时時]辰|笔画|筆畫|读音|讀音|用字|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\d{1,2}[点點])?|（[周週][一二三四五六日]）|\d{1,4}(?:[ \u00a0]?年(?:\d{1,2}月)?|[ \u00a0]?[项項]|[个個]月|[月日点點天部岁歲])|[农農][历曆]|[还還]有|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日?(?![年月时山])|[子丑寅卯辰巳午未申酉戌亥]日|归忌|出行|一般|气?往亡|调休上班|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多?|\d+\.\d\d 美元|\d{1,4} (?:[个個]月|部古[书書]|[天部])|\p{Script=Han}{2,8}出版社|时辰|日子|[\s\S]/gu; // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
+const TOKEN = /「[^「」]{1,6}」›|「[^「」]{1,6}」|出远门|可以办|[还還][有剩][ \u00a0]?\d{1,5}[ \u00a0]?天|\d{1,2}月\d{1,2}日 \d{1,2} 点|属[鼠牛虎兔龙蛇马羊猴鸡狗猪]|《[^《》]{1,9}》|(?<ab>[合好能宜利冲犯])不\k<ab>|(?:农历|農曆)?闰?(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]十)?|[一二三四五六七八九十]{1,2}[个個]月|上吉|次吉|大凶|小凶|宜忌|[这上下]个月|朝[东西南北]|日本|忌讳|忌諱|百忌|吉星|凶星|吉神|凶神|[能可]用|什么|什麼|选填|選填|保存|搬家|入宅|开业|開業|安葬|孩子|惊蛰|驚蟄|[几幾][个個]月|好日子|(?:\d{1,2} ?)?[个個][时時]辰|笔画|筆畫|读音|讀音|用字|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\d{1,2}[点點])?|（[周週][一二三四五六日]）|\d{1,4}(?:[ \u00a0]?年(?:\d{1,2}月)?|[ \u00a0]?[项項]|[个個]月|[月日点點天部岁歲])|[农農][历曆]|[还還]有|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日?(?![年月时山])|[子丑寅卯辰巳午未申酉戌亥]日|归忌|出行|一般|气?往亡|调休上班|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多?|\d+\.\d\d 美元|\d{1,4} (?:[个個]月|部古[书書]|[天部])|\p{Script=Han}{2,8}出版社|时辰|日子|[\s\S]/gu; // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
 // 2026-12-23：断行点不用 <wbr>。iPhone 的 WebKit 把 <wbr>、不断行的块、短字排在一起时，折行处的几个字会在行尾、行首各画一遍（「理发改天，／，周一可以」「没提；另／提；另」）；
 // 换成 ::before 里的零宽空格就不会，行首落标点也少了（1076 段 × 230–420 宽：重画 25 → 0，行首标点 65 → 4）。不进复制、读屏
 export const Zw = () => <span className="zw" />;
@@ -24,20 +24,21 @@ const SQ_OPEN = '（「『《〈【';
 // 就把正文里的开括号一律收左半（h，样式同 l），再在它前面补回半格（.zh，带断点）：在行中间两个抵消、和原来一样；折行时补的半格留在上一行行尾，括号顶到左边线。
 // 整句头一个字就是开括号的记 0：是不是一行的开头看它在页面里的位置，样式里只认「块里头一个」的。Chrome 用 text-spacing-trim: trim-start，这些都不起作用。
 type Sq = 'r' | 'l' | 'x' | 'h' | '0';
-export function sqMarks(text: string): Map<number, Sq> | null {
+/** mid：这段接在同一句别的字后面（数组里不是头一段的）——打头的开括号不是段首，照句中的办（补半格再收），不记成「段首」：记成段首的话样式认不出前面还有字，会把它拉去压住前一个字（选日子安葬「本月办「安葬」」）。 */
+export function sqMarks(text: string, mid = false): Map<number, Sq> | null {
   let m: Map<number, Sq> | null = null;
   for (let i = 0; i + 1 < text.length; i++) {
     const a = text[i], b = text[i + 1];
     if (SQ_OPEN.includes(b) && !SQ_OPEN.includes(a)) { // 开括号前面是收尾标点：前一个记 x，它自己收左半；前面是字：补半格再收
       if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, 'x').set(i + 1, 'l');
-      else if (!/\s/.test(a) && !(i > 1 && /[ \u00a0]/.test(text[i - 1]) && /\d/.test(text[i - 2]) /* 「3 天（周六）」数字和量词是一块，不拆开包 */)) (m ??= new Map()).set(i + 1, 'h');
+      else if (!/\s/.test(a) && !(b === '（' && i > 1 && /[ \u00a0]/.test(text[i - 1]) && /\d/.test(text[i - 2]) /* 「3 天（周六）」数字、量词连着括号是一块，不拆开包；「1 部《诹吉便览》」书名另是一块，照补 */)) (m ??= new Map()).set(i + 1, 'h');
       continue;
     }
     if (!(SQ_CLOSE.includes(a) || SQ_OPEN.includes(a)) || !(SQ_CLOSE.includes(b) || SQ_OPEN.includes(b))) continue;
     if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, 'r');
     else if (SQ_OPEN.includes(b)) (m ??= new Map()).set(i + 1, 'l');
   }
-  if (text.length > 1 && SQ_OPEN.includes(text[0])) (m ??= new Map()).set(0, '0');
+  if (text.length > 1 && SQ_OPEN.includes(text[0])) (m ??= new Map()).set(0, mid ? 'h' : '0');
   return m;
 }
 /** 从 text 的第 at 个字起的一段 s，按 marks 把要收的标点包起来。 */
@@ -89,7 +90,9 @@ function numNw(t: string, at: number): ReactNode[] {
 const goTail = (s: string) => { let n = 3; while (/\d/.test(s.at(-n) ?? '') && /[\d–]/.test(s.at(-n - 1) ?? '')) n++; return -n; };
 export const withGo = (s: string): ReactNode => <>{tidy(s.slice(0, goTail(s)).replace(/ $/, '\u00a0')) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}<span className="alm-nw">{squeeze(s.slice(goTail(s)))}<span className="go" aria-hidden="true"> ›</span></span></>;
 /** 只收标点、不管断行（短于 min 的字、不过 tidy 断行的地方用）。 */
-export const squeeze = (s: string): ReactNode => sqPiece(s, 0, sqMarks(s));
+export const squeeze = (s: string, mid = false): ReactNode => sqPiece(s, 0, sqMarks(s, mid));
+/** 句子中间一块不拆的引号、括号（「搬家入宅」）：补的半格放在块外面，折到行首时括号顶到左边线，在行中间不压前一个字。 */
+export const Nw = ({ children }: { children: string }) => { const sm = sqMarks(children, true); return <>{sqPad(sm, 0)}<span className="alm-nw">{sqPiece(children, 0, sm, true)}</span></>; };
 
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
@@ -118,7 +121,7 @@ function say1(t: string) {
 /** 不经 tidy 直接放进页面的整句（最吉卡）也过同一道：sayLite＋这一页的缩写和叫法。 */
 export const sayPage = say1;
 
-export function tidy(text: ReactNode, min = 6): ReactNode {
+export function tidy(text: ReactNode, min = 6, mid = false): ReactNode {
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
     const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? say1(x) : x))
       // 挨着的文字先并成一段再处理：分开包的话，放在 flex 里会成两块（「办「婚嫁　」挑哪个时辰」）
@@ -126,7 +129,7 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
     let i = xs.length;
     while (i > 0 && (typeof xs[i - 1] === 'string' || typeof xs[i - 1] === 'number')) i--;
     const tail = xs.slice(i).join('');
-    if (i === 0) return tidy(tail, min);
+    if (i === 0) return tidy(tail, min, mid);
     // 链接后面只剩一两个字（「…修造起房</a>里挑。」）：前面那一块不长（10 字以内）的，连同它一起不拆；长的不包，免得整句不折行撑出屏幕
     const real = (t: string) => t.replace(/[\p{P}\s›]/gu, '').length;
     if (tail && real(tail) < 3 && textLen(xs[i - 1]) <= 10) {
@@ -139,15 +142,15 @@ export function tidy(text: ReactNode, min = 6): ReactNode {
         while (k > 0 && n < 3) n += real(before[--k]);
         lead = before.slice(k); head[head.length - 1] = before.slice(0, k);
       }
-      return <>{head.map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x) : tidyStr(x)) : x}</Fragment>)}<span className="alm-nw">{squeeze(lead)}{xs[i - 1]}{squeeze(tail)}</span></>;
+      return <>{head.map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x, mid || k > 0) : tidyStr(x, true, mid || k > 0)) : x}</Fragment>)}<span className="alm-nw">{squeeze(lead, true)}{xs[i - 1]}{squeeze(tail, true)}</span></>;
     }
-    const end = tidy(tail, 1); // 整段只有三个字时 tidy 原样返回：照样包起来（「…</a>按事看。」）
-    return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x) : tidyStr(x)) : x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{squeeze(end)}</span> : end}</>;
+    const end = tidy(tail, 1, true); // 整段只有三个字时 tidy 原样返回：照样包起来（「…</a>按事看。」）
+    return <>{xs.slice(0, i).map((x, k) => <Fragment key={k}>{typeof x === 'string' ? (x.length < min ? squeeze(x, mid || k > 0) : tidyStr(x, true, mid || k > 0)) : x}</Fragment>)}{typeof end === 'string' && end ? <span className="alm-nw">{squeeze(end, true)}</span> : end}</>;
   }
-  if (typeof text === 'string' && text.length < min) return squeeze(text);
-  if (isValidElement<{ children?: ReactNode }>(text) && text.type === Fragment) return tidy(Children.toArray(text.props.children), min); // <>文字{变量}链接</> 同数组
+  if (typeof text === 'string' && text.length < min) return squeeze(text, mid);
+  if (isValidElement<{ children?: ReactNode }>(text) && text.type === Fragment) return tidy(Children.toArray(text.props.children), min, mid); // <>文字{变量}链接</> 同数组
   if (typeof text !== 'string') return text; // 不是纯文字的原样返回
-  return tidyStr(say1(text));
+  return tidyStr(say1(text), true, mid);
 }
 /** 一段里文字、数字、按钮混排、写成 JSX 子节点的：同 tidy 数组，管最后一段连着的文字。 */
 export const Tidy = ({ children }: { children: ReactNode }) => <>{tidy(Children.toArray(children))}</>;
@@ -155,11 +158,11 @@ export const Tidy = ({ children }: { children: ReactNode }) => <>{tidy(Children.
 export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text ? text : text.length < min ? squeeze(text) : tidyStr(text, false));
 /** 加粗的词后面接的短尾巴（「平」＋「，可考虑。」）：七个字以内整块不拆，长的同 tidyUser。 */
 export const tailUser = (text: string): ReactNode => (text.length < 8 ? <span className="alm-nw">{squeeze(text)}</span> : tidyUser(text));
-function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
+function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
   const toks = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
-  while (i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += Math.min(t.replace(/\s/g, '').length, 3); /* 两个字的词（安葬、日子）按两个字算，再往前带，末行不只剩它（2026-12-24） */ } // 开引号、开括号不算字（「算「平」。」只有两个字）
+  while (i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += Math.min(t.replace(/[\s「」›]/g, '').length, 3); /* 两个字的词（安葬、日子）按两个字算，再往前带，末行不只剩它（2026-12-24） */ } // 开引号、开括号不算字（「算「平」。」只有两个字）
   for (;;) {
     while (i > 0 && /^(?:[0-9A-Za-z]|\d{1,4}年)$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）
@@ -173,7 +176,7 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
   }
   i = wordStart(toks, i, cacheable); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
   while (i > 0 && OPEN.test(toks[i - 1])) i--; // 前面紧挨的开括号也跟着走，不留在上一行行尾
-  const sm = toks.join('') === text ? sqMarks(text) : null; // 标点挤压按整句算位置（跨块的「）《」也收）
+  const sm = toks.join('') === text ? sqMarks(text, mid) : null; // 标点挤压按整句算位置（跨块的「）《」也收）
   // 整句就是一两个不拆的块（「《董公选择日要览》」「头七 2015年5月7日，」）：长块各自包住，块之间仍可换行
   if (i === 0) {
     if (!toks.some((t) => t.length > 3 && t.length < 12)) return sqPiece(text, 0, sm);

@@ -18,7 +18,7 @@ describe('断行：词不拆', () => {
   it('「时辰」「日子」「14 点多」「某某出版社」整块不拆', () => {
     expect(html(tidy('考试面试的日子是定的，照常去考，点它挑时辰。这一句再长一点'))).toMatch(/<span class="alm-nw">时辰<\/span>|<span class="alm-nw">[^<]*时辰[^<]*<\/span>/);
     expect(html(tidy('这天正冲你（戊寅年生，属虎）：大事另挑日子。'))).toMatch(/<span class="alm-nw">[^<]*日子。<\/span>/);
-    expect(html(tidy('理发白天没有能用的时辰（14 点多交节，交节以后的时辰对它也不合适）。'))).toContain('<span class="alm-nw">（14 点多</span>');
+    expect(html(tidy('理发白天没有能用的时辰（14 点多交节，交节以后的时辰对它也不合适）。'))).toContain('<span class="alm-nw"><span class="pq-l">（</span>14 点多</span>' /* 2026-12-24：开括号收左半，折到行首时顶到左边线 */);
     expect(html(tidy('清刻本影印，中医古籍出版社，二〇〇五年'))).toMatch(/<span class="alm-nw">[^<]*中医古籍出版社[^<]*<\/span>/);
   });
   it('选日子「点这里填」整块；动土「可考虑的最近一天」另起一行、括号里用逗号', () => {

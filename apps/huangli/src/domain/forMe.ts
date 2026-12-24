@@ -17,8 +17,6 @@ export type Word = '顺' | '照常' | '缓一缓';
 export type Tiers = Partial<Record<EventId, string>>;
 export const KINDS: Kind[] = ['ren', 'shi', 'qian', 'men'];
 export const KIND_NAME: Record<Kind, string> = { ren: '和人', shi: '办事', qian: '花钱', men: '出门' };
-/** 黄历这天忌摆酒、签约开业的，这里只指平常的事，名字就这么写。 */
-const SMALL_NAME: Record<Kind, string> = { ren: '平常见面', shi: '日常办事', qian: '日常花钱', men: '出门' };
 /** 要向黄历要等级的几件事（services/forMe.ts 一次取齐，不超过接口的 16 件）。 */
 export const FOR_ME_EVENTS: EventId[] = ['yanke', 'qiyue', 'kaiye', 'banjia', 'chuxing', 'titou', 'ruxue', 'shangshu', 'shoucai', 'maifang', 'caiyi', 'dinghun'];
 
@@ -157,6 +155,8 @@ function choose(z: Say, k: Kind, i: number, no: number, t: Tiers, plain: string,
 
 export interface Item {
   kind: Kind; name: string; word: Word; say: string;
+  /** 黄历这天忌摆酒、签约开业的，这一格只指平常的事。格子的名字不跟着换（N17f-7：同一格天天换名字，以为是两件事），首句里加「平常」两个字，点开的出处里写明。 */
+  small?: true;
   /** 点开看：哪部书、哪一卷、哪句原文；黄历压下来的也写明。 */
   why: string;
   /** 往后几天里可以挑它：这天写「顺」，或黄历说宜、书里不反对。 */
@@ -164,11 +164,11 @@ export interface Item {
   /** 这一格不拿来打头：存下的那位今天要缓一缓，首句不大声说见面顺（N11g-5） */
   not?: true;
 }
-export interface ForMe { date: string; birth: string; xiu: string; pos: string; items: Item[]; tiers: Tiers; /** 这天冲本人属相：不叫人挑这天（r14-E） */ chong: boolean }
+export interface ForMe { date: string; birth: string; /** 按出生时刻算好的生年干支，有才带 */ gz?: string; xiu: string; pos: string; items: Item[]; tiers: Tiers; /** 这天冲本人属相：不叫人挑这天（r14-E） */ chong: boolean }
 const WEEK = '日一二三四五六';
 
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
-export interface Now { /** 每天那句带上好不好走的：黄历不忌出行，出门那格不说缓 */ go?: true; /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 四天内要出门 */ pack?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
+export interface Now { /** 本人的生年干支（按填的出生时刻算好的）；没给按生日当天算 */ gz?: string; /** 每天那句带上好不好走的：黄历不忌出行，出门那格不说缓 */ go?: true; /** 周末：不叫人找领导、去汇报（r31-30-7） */ rest?: boolean; /** 预产期前四周 */ late?: boolean; /** 四天内要出门 */ pack?: boolean; /** 怀着孩子 */ preg?: boolean; /** 孩子没满月 */ yue?: boolean; /** 定了开业还没到 */ open?: boolean; /** 开了业的 */ shop?: boolean; /** 定了年后开工、复工的 */ again?: boolean; /** 成了家 */ wed?: boolean;
   /** 这天定好的那件事（入职、考试、手术、搬家、领证、丧事、忌日） */ fix?: { name: string; event?: EventId; sang?: boolean; /** 考完了 */ over?: true; /** 第二天才考（r06-32-3、N29d-4） */ eve?: true }; /** 忌日前后七天 */ mourn?: boolean;
   /** 这天记着要付款、还款 */ pay?: boolean;
   /** 两位里的另一位：先说的那位今天那几句，另一位同一天不重（N04-9） */ not?: string[] }
@@ -249,7 +249,7 @@ function byHome(k: Kind, w: number, say: string, no: number, h: Now, plain: stri
 /** birth 公历生日，date 看哪天，t 这天黄历几件事的等级（和选日子同一个判定），h 家里的情况。生日在这天之后给 null。 */
 export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth > date) return null;
-  const chong = CHONG(dayGz(date)[1]) === birthGz(birth)?.[1];
+  const chong = CHONG(dayGz(date)[1]) === (h.gz ?? birthGz(birth))?.[1];
   const little = h.fix?.event && FIX_LITTLE[h.fix.event];
   const fix = h.fix && !little && ((h.fix.sang ? FIX_SAY.丧 : h.fix.eve ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.考前!.map((s) => s.replace('考完', '面完')) as [string, string, string, string] : FIX_SAY.考前) : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
   const me = personOf(birth);
@@ -316,11 +316,11 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
     const big = BIG.filter(([e]) => bad(t, e)).map(([, n]) => n).join('、');
     const small = k === 'shi' ? !!big : k !== 'men' && w > 0 && off;
     if (small) why += `；按你算，这天不宜${k === 'ren' ? '摆酒请客' : k === 'qian' ? '签约成交' : big}，这里只说平常的事`;
-    return { kind: k, name: small ? SMALL_NAME[k] : KIND_NAME[k], word: w > 0 ? '顺' : w < 0 ? '缓一缓' : '照常', say: go || byHome(k, w, say, no, h, w > 0 ? at(SHUN[k], i) : plain), why: `${why}。`, open: !chong && (w > 0 || leafYes) };
+    return { kind: k, name: KIND_NAME[k], ...(small && k !== 'men' /* 出门那格一向不分平常不平常 */ ? { small: true as const } : {}), word: w > 0 ? '顺' : w < 0 ? '缓一缓' : '照常', say: go || byHome(k, w, say, no, h, w > 0 ? at(SHUN[k], i) : plain), why: `${why}。`, open: !chong && (w > 0 || leafYes) };
   });
   // 花钱缓一缓的那天，别的格子不叫去买（N12g-2：一格「今天只看不买」，一格「路上要用的，今天去买齐」）
   if (items[2].word === '缓一缓' && !h.yue && !h.late && !fix) for (const x of items) if (x.kind !== 'qian' && BUY.test(x.say)) x.say = h.pack && x.kind === 'men' ? '路上要用的，先列个单子' : at((x.word === '顺' ? SHUN : PLAIN)[x.kind], no + (h.not ? 7 : 0)) /* 当天自己那句：一个月轮一圈，不会和别天撞；这三格的备用句都不说买 */;
-  return { date, birth, xiu: me.xiu, pos: d.pos.name, items, tiers: t, chong };
+  return { date, birth, ...(h.gz ? { gz: h.gz } : {}), xiu: me.xiu, pos: d.pos.name, items, tiers: t, chong };
 }
 const BUY = /买|礼物|添/;
 /** 首屏小格里的短句，最多 11 个字；整句和原文点开看。 */
@@ -338,7 +338,7 @@ export const mostSlow = (f: ForMe) => f.items.filter((x) => x.word === '缓一�
 /** 哪几件是这个词：「和人、办事」；只指平常事的写「平常见面、办事」。 */
 const namesOf = (f: ForMe, w: Word) => {
   const xs = f.items.filter((x) => x.word === w);
-  const small = w === '顺' && xs.some((x) => x.name !== KIND_NAME[x.kind]);
+  const small = w === '顺' && xs.some((x) => x.small);
   return (small ? '平常' : '') + xs.map((x) => (small ? SHORT : KIND_NAME)[x.kind]).join('、');
 };
 export const allSlow = (f: ForMe) => f.items.every((x) => x.word === '缓一缓');
@@ -365,7 +365,7 @@ export function forMeLine(f: ForMe, day = '今天'): string {
 /** 有一样顺就写顺的那几样，和头天晚上首页说的对得上，不拿「慢慢来」泄气（N11g-8）；一样都不顺、三样以上要缓的写慢慢来，不写「不行」（N11-新2）。 */
 const cardBig = (f: ForMe) => { const a = f.items.filter((i) => i.word === '顺').map((i) => SHORT[i.kind]); return a.length === f.items.length ? '样样顺' /* 一个月里没几天（N11f-3） */ : a.length ? `${a.join('、')}顺` : mostSlow(f) ? '慢慢来' : '照平常过'; };
 /** 图上印着日期，不写今天、明天：前一晚发、当天发是同一张，收到的人也可能第二天早上才看。 */
-export const forMeCard = (f: ForMe) => ({ tool: '这天对我', big: cardBig(f), sub: `${Number(f.date.slice(0, 4))}年${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日，我属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(birthGz(f.birth)![1])]}`, lines: f.items.map((x) => `${x.name}${mostSlow(f) && x.word === '缓一缓' ? '' : x.word}：${sayOn(shortSay(x.say), '这天')}`), file: `${f.date}-对我` });
+export const forMeCard = (f: ForMe) => ({ tool: '这天对我', big: cardBig(f), sub: `${Number(f.date.slice(0, 4))}年${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日，我属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf((f.gz ?? birthGz(f.birth)!)[1])]}`, lines: f.items.map((x) => `${x.name}${mostSlow(f) && x.word === '缓一缓' ? '' : x.word}：${sayOn(shortSay(x.say), '这天')}`), file: `${f.date}-对我` });
 /** 往后几天挑一天：最近一个有三样顺的（L02g-2：后天就三样顺，却叫人多等四天）；都不到三样的，给顺得最多的、早的那天。一件顺都没有给 undefined（L02-2、L04-4）。days 近的在前。 */
 export function bestDay(days: ForMe[]): ForMe | undefined {
   const n = (f: ForMe, w: Word) => f.items.filter((x) => x.word === w).length, xs = days.filter((f) => n(f, '顺') && !f.chong);

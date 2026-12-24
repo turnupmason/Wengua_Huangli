@@ -367,6 +367,25 @@ describe('约人：和首页「往后几天」同一处取（N14-新2）', () =>
 });
 
 describe('几句话的说法', () => {
+  it('整月没有好日子那句：到哪个月也没有，和正在看的月份同一年的不再写年份', async () => {
+    at('2026-12-24');
+    const say = (await see('#/pick?e=dongtu&m=2027-01', { member: true })).face.find((l) => /本月没有宜/.test(l)) ?? '';
+    expect(say).toMatch(/，到2月都没有好日子/); // 原来写「到2027年2月」：年份页头上有，后面按钮上也有
+    expect(say).not.toMatch(/到2027年/);
+  });
+  it('N02-10：定好的出远门那天是吉的，卡上照实说「放心出门」；不好的那天照旧只说照常走、不提等级', async () => {
+    at('2027-01-05');
+    const span = async (from: string) => (await fetchOften(from, 8, [{ e: 'chuxing' }])).days.map((x, i) => ({ d: new Date(Date.parse(`${from}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10), t: x.tiers[0]?.tier ?? '' }));
+    const days = [...await span('2027-02-08'), ...await span('2027-02-16'), ...await span('2027-02-24')];
+    const good = days.find((x) => /吉/.test(x.t))!, bad = days.find((x) => /凶/.test(x.t))!;
+    expect(good && bad).toBeTruthy();
+    const card = async (d: string) => (await see(`#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}`, { member: true, ls: { 'huangli.picked.v1': { chuxing: [d] } } })).face.find((l) => /^还有 \d+ 天。/.test(l)) ?? ''; // 定日卡上那一句
+    const a = await card(good.d), b = await card(bad.d);
+    expect(a, good.d).toContain(`${good.t}，放心出门`);
+    expect(a).not.toContain('行程定了的，照常走');
+    expect(b, bad.d).toContain('行程定了的，照常走');
+    expect(b).not.toMatch(/凶|不算好/);
+  }, 120_000);
   it('N02-3 凶日原因、N01-12 往上变的因果、N02-10、N02-11、N04-12', () => {
     expect(movedSay('凶', '平', '逢杨公忌', 'shangren')).toMatch(/变成「平」：和出生年合得来，所以好一些；还差在逢杨公忌/);
     expect(movedSay('吉', '平', '冲你', 'shangren')).not.toMatch(/好一些/);

@@ -387,6 +387,14 @@ describe('装修那条线（N24g-1、N24g-2、N24g-6）', () => {
     expect(moveFrom('2026-12-26')).toBe((await dates()).搬家);
     expect((await line()).at(-1)!.hash).toBe('#/pick?e=banjia&m=2027-03&af=2027-03-18');
   });
+  it('搬家自己定得比估的早：「从哪天列起」跟着定的那天，不把定好的那天也当成还轮不到', async () => {
+    const { moveFrom } = await import('../src/services/reno');
+    put(picked(['zhuangxiu', OPEN, '装修'], ['banjia', '2027-03-06', '搬家']));
+    expect(moveFrom('2026-12-26')).toBe('2027-03-06'); // 按工期估是 3月18日
+    expect((await line()).filter((s) => s.name !== '搬家').every((s) => s.date < '2027-03-06')).toBe(true); // 前面几步都收到它以前
+    put(picked(['zhuangxiu', OPEN, '装修'], ['banjia', '2027-04-02', '搬家']));
+    expect(moveFrom('2026-12-26')).toBe('2027-03-18'); // 定得晚的照估的
+  });
   it('自己定好的不动，别的让开它：墙面在装门前，保洁在安灶以后、搬家以前（N24g-6）', async () => {
     put(picked(['zhuangxiu', OPEN, '装修'], ['anmen', '2027-02-17', '装门'], ['anzao', '2027-03-06', '安灶'], ['banjia', '2027-04-02', '搬家']));
     const d = await dates();

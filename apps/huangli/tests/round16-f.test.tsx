@@ -191,7 +191,9 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   });
   it('保留两栏，手机上收紧日子与干支的间距', () => {
     expect(src('src/app.css')).toMatch(/\.today-page \.leaf-body \{ --lb-g: 36px; display: grid; grid-template-columns: auto minmax\(0, 1fr\); column-gap: var\(--lb-g\); \}/);
-    expect(css).toContain('.app .today-page .leaf-body { --lb-g: 22px; }');
+    // 2026-12-24：大数字往左收 6 像素站到左边线上，间距跟着加 6，右边那两行的位置和 22px 时一样
+    expect(css).toContain('.app .today-page .leaf-body { --lb-g: 28px; }');
+    expect(css).toMatch(/\.app \.today-page \.leaf-body > \.leaf-day \{[^}]*margin-left: -3px; \}/);
     expect(css).not.toContain('30vw, 9.25rem');
   });
 });

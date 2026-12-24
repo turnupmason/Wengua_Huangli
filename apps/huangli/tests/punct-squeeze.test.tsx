@@ -1,7 +1,7 @@
 // 2026-12-21 标点挤压：相邻全角标点收半个字，文字不变
 import { render } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { squeeze, tidy } from '../src/ui/tidy';
+import { Nw, squeeze, tidy } from '../src/ui/tidy';
 
 it('收尾括号、句读在前收右半；开括号在后收左半；文字不变', () => {
   const t = '纳采（过大礼）、安床，「好」。另说（《玉匣记》）';
@@ -25,6 +25,26 @@ it('行首的开括号：不断行的块以括号打头时，补的半格在块�
   expect(head.querySelector('.zh')).toBeNull();
   // 「3 天（周六）」数字和量词是一块，不拆开包
   expect(render(<p>{tidy('离过年还有 3 天（周六）要备的东西')}</p>).container.querySelector('.zh')).toBeNull();
+});
+it('「1 部《诹吉便览》」：数字量词后面的书名号照样补半格（只有「3 天（周六）」那种连着的括号不补）', () => {
+  const { container } = render(<p>{tidy('8 部书里，3 部说宜；另 1 部《诹吉便览》照《协纪》编')}</p>);
+  expect([...container.querySelectorAll('.zh')].map((e) => (e.nextElementSibling?.textContent ?? '')[0])).toEqual(['《', '《']);
+});
+it('一两个字的引号也整块不拆（「五合」不折成两行）', () => {
+  const { container } = render(<p>{tidy('日干相合叫「五合」，书里算吉；合看是「平」的照常办。')}</p>);
+  expect([...container.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[，。]$/, '')).filter((x) => /^「/.test(x))).toEqual(['「五合」', '「平」']); // 引号和里面的字在同一块里（后面跟的逗号也带着）
+});
+it('句子中间的开括号不当成段首（样式认不出前面还有字，会把它拉去压住前一个字：选日子安葬「本月办「安葬」」）', () => {
+  // 数组里不是头一段的、接在链接后面的：照句中的办（补半格再收），不带「段首」记号
+  const a = render(<p>{tidy(['本月办', <Nw key="l">{'「安葬」'}</Nw>, '离今天最近、能用的一天（按日子先后排）。'])}</p>).container;
+  expect(a.querySelector('.pq-0')).toBeNull();
+  expect(a.querySelector('.zh + .alm-nw > .pq-l:first-child')?.textContent).toBe('「'); // 补的半格在不拆的块外面：折到行首时括号顶到左边线
+  const b = render(<p>{tidy(['看', <a key="a" href="#x">这天</a>, '（周六）怎么样，再看别的日子好不好。'])}</p>).container;
+  expect(b.querySelector('.pq-0')).toBeNull();
+  expect(render(<p>{tidy(['前面的字', <b key="b">加粗</b>, '「短」'])}</p>).container.querySelector('.pq-0')).toBeNull();
+  // 真在段首的照旧带记号
+  expect(render(<p>{tidy(['（按你算）', <b key="b">宜</b>, '出门'])}</p>).container.querySelector('p > .pq-0:first-child, p > .tw:first-child > .pq-0:first-child, p > .alm-nw:first-child > .pq-0, p > .tw:first-child > .alm-nw:first-child > .pq-0')?.textContent).toBe('（');
+  expect(render(<p>{tidy('（按你算）')}</p>).container.querySelector('.pq-0')?.textContent).toBe('（');
 });
 it('没有相邻标点不加 span；短字也收', () => {
   expect(squeeze('普通的一句话。')).toBe('普通的一句话。');

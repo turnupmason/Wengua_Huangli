@@ -336,7 +336,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-cal > .alm-calnote.is-empty > button {
   display: inline-flex; align-items: center; min-height: 40px; margin: 4px 8px 4px 0; padding: 0 14px;
   border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo);
-  font: 600 var(--fs-sm)/1.2 var(--sn); box-shadow: none; vertical-align: middle;
+  font: 600 var(--fs-md)/1.2 var(--sn); box-shadow: none; vertical-align: middle; /* 按钮高 44、字 15（D-0046 第七节）；原来 14 */
 }
 .app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 @media (max-width: 680px) {

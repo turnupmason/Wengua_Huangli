@@ -1,0 +1,25 @@
+// 开括号的位置（D-0046 第七节）：折到行首的顶到左边线；行中间、前面是字的，不许收得贴住前一个字。
+// 用法：node e2e/line-start.cjs <地址> [页名,…|all] [宽]　环境变量 FS=大|特大|超大、DARK=1 同 screens.cjs。有不合的退出码 1。
+const { webkit } = require('playwright'); const { STATES, open } = require('./screens.cjs');
+const [,, BASE, names = 'all', W = '402'] = process.argv;
+(async () => { const b = await webkit.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [] };
+  for (const st of STATES.filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n)))) { const { page, ctx } = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK });
+    const r = await page.evaluate(() => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
+      const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT); const rg = document.createRange(), r2 = document.createRange();
+      for (let n; (n = w.nextNode());) { const t = n.nodeValue; const el = n.parentElement; if (!el || !el.checkVisibility() || el.closest('.sr, .alm-grid, [aria-hidden=true]')) continue;
+        for (let i = 0; i < t.length; i++) { if (!OPEN.includes(t[i])) continue; rg.setStart(n, i); rg.setEnd(n, i + 1); const c = rg.getBoundingClientRect(); if (!c.width) continue;
+          let blk = el; while (blk && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement; const br = blk.getBoundingClientRect(), cs = getComputedStyle(blk); const left = br.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth); const fsz = parseFloat(getComputedStyle(el).fontSize);
+          // 同一块里排在它前面、和它同一行的最后一个字
+          let prev = null; const w2 = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT);
+          scan: for (let m; (m = w2.nextNode());) { if (!m.parentElement.checkVisibility()) continue; for (let j = 0; j < m.nodeValue.length; j++) { if (m === n && j === i) break scan; if (/\s/.test(m.nodeValue[j])) continue; r2.setStart(m, j); r2.setEnd(m, j + 1); const q = r2.getBoundingClientRect(); if (q.width && Math.abs(q.top - c.top) < fsz * 0.6 && q.left < c.left - 1) prev = { ch: m.nodeValue[j], right: q.right }; } }
+          const where = `${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]} < ${el.className}`;
+          if (prev) { out.mid++; if (!PUNCT.test(prev.ch) && c.left < prev.right - fsz * 0.25) out.tight.push(`${prev.ch}${t.slice(i, i + 6)} 叠${Math.round(prev.right - c.left)} ${where}`); continue; }
+          out.start++; const dx = c.left - left; if (dx < -fsz * 0.3) out.flush++; else out.bad.push(`${t.slice(i, i + 8)} dx${Math.round(dx)} ${where}`); } }
+      return out; });
+    for (const k of ['start', 'flush', 'mid']) tot[k] += r[k];
+    for (const k of ['bad', 'tight']) if (r[k].length) tot[k].push(`${st.name}: ${r[k].slice(0, 6).join(' | ')}${r[k].length > 6 ? ` …共${r[k].length}` : ''}`);
+    await ctx.close(); }
+  console.log(`行首开括号 ${tot.start} 个，顶到左边线 ${tot.flush} 个；行中间 ${tot.mid} 个`);
+  if (tot.bad.length) console.log(`没顶到左边线：\n${tot.bad.join('\n')}`);
+  if (tot.tight.length) console.log(`行中间贴住前一个字：\n${tot.tight.join('\n')}`);
+  await b.close(); process.exit(tot.bad.length || tot.tight.length ? 1 : 0); })();

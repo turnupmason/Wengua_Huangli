@@ -7,6 +7,7 @@ import DianjiView, { tagOf } from '../src/ui/dianji/DianjiView';
 import { markToolTried } from '../src/domain/dianji';
 import { MIN_DAY } from '../src/domain/almanacShared';
 import * as knowledge from '../src/services/knowledge';
+import { byText } from './textMatch';
 
 vi.mock('../src/services/knowledge', async (orig) => ({
   ...(await orig<typeof import('../src/services/knowledge')>()),
@@ -147,13 +148,13 @@ describe('第 2 条：典籍首页展开的书单，点进书再返回还展开�
   it('「展开其余」记在本标签页，重新进首页时当场就是展开的', async () => {
     vi.spyOn(knowledge, 'fetchDianjiIndex').mockResolvedValue({ fields: [{ id: 'zeri', books: ['B1', 'B2', 'B3', 'B4', 'B5'].map(book) }], docCount: 5 });
     const view = render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
-    expect(screen.queryByText('《书B5》')).toBeNull(); // 电脑上先露三本（手机上样式只露一本）
+    expect(screen.queryByText(byText(/^《书B5》/))).toBeNull(); // 电脑上先露三本（手机上样式只露一本）
     fireEvent.click(await screen.findByRole('button', { name: /^展开其余/ }));
-    expect(screen.getByText('《书B5》')).toBeTruthy();
+    expect(screen.getByText(byText(/^《书B5》/))).toBeTruthy();
     view.unmount();
     render(<DianjiView hash="#/dianji" entitlement="free" onRetryEntitlement={vi.fn()} />);
     await act(async () => {});
-    expect(await screen.findByText('《书B5》')).toBeTruthy();
+    expect(await screen.findByText(byText(/^《书B5》/))).toBeTruthy();
     expect(screen.queryByRole('button', { name: /展开其余/ })).toBeNull();
   });
 });

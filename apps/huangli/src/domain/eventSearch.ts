@@ -327,6 +327,66 @@ const NO_MATCH = ['分手', '复合', '纹身', '健身', '家长会',
   // 第九轮 T9（x10-B3）
   '买股票', '炒股', '投资', '股票', '基金', '买基金', '理财', '买币', '炒币'];
 /** 民间俗忌，古书里没有、选日子不按它算的（第七轮 x18：搜不到时说清楚，不说「古书里没有对得上的事」）；文字与典籍检索的说明同一份。 */
+/**
+ * 老黄历、通书上印的用事名（整词才认，不按一段去配）：先用白话说是什么，再指到这里的哪一件。
+ * 和这里同一件事的写 to（各书名目↔入口以 server/duizhao.ts 的 ALIASES 为准）；只是最接近的另写 near；这里没有单独一件的两样都不写，照实说，指到典籍。
+ * 释义是通书用事名的通行解释（docs/catalog/EVENTS.md「老黄历用事名」）。
+ */
+const OLD_TERMS: { w: string[]; say: string; to?: EventId[]; near?: true }[] = [
+  { w: ['嫁娶'], say: '男娶女嫁，办婚礼、迎亲', to: ['jiaqu'] },
+  { w: ['问名'], say: '提亲时问女方的名字和生辰，是订婚的一道礼', to: ['dinghun'] },
+  { w: ['订盟'], say: '订婚，俗称「小聘」', to: ['dinghun'] },
+  { w: ['进人口'], say: '家里添人，收养子女、招女婿', to: ['yangzi'] },
+  { w: ['求嗣'], say: '向神明求子', to: ['qiusi'] },
+  { w: ['会亲友'], say: '走亲访友、请客聚会', to: ['yanke'] },
+  { w: ['冠带'], say: '古时男子成年戴冠的礼', to: ['guanji'] },
+  { w: ['上官赴任', '上官', '赴任', '临政亲民', '临政'], say: '到新的职位上任', to: ['shangren'] },
+  { w: ['上表章', '上表'], say: '向上递交文书、申请', to: ['shangshu'] },
+  { w: ['词讼'], say: '打官司', to: ['susong'] },
+  { w: ['远回'], say: '出远门回家', to: ['chuxing'] },
+  { w: ['合帐'], say: '缝制床帐', to: ['caiyi'] },
+  { w: ['分居'], say: '大家庭分家，各立门户', to: ['fenjia'] },
+  { w: ['习艺'], say: '拜师学手艺', to: ['xueyi'] },
+  { w: ['疗目'], say: '治眼病', to: ['qiuyi'], near: true },
+  { w: ['针刺'], say: '针灸', to: ['qiuyi'], near: true },
+  { w: ['起基'], say: '盖房子头一回动土、挖地基', to: ['dongtu'] },
+  { w: ['作灶'], say: '砌灶、安灶', to: ['anzao'] },
+  { w: ['开厕'], say: '建厕所', to: ['zuoce'] },
+  { w: ['造仓'], say: '建仓库', to: ['cangku'] },
+  { w: ['掘井'], say: '打井', to: ['chuanjing'] },
+  { w: ['开渠'], say: '开水沟', to: ['kaigou'] },
+  { w: ['作陂'], say: '筑塘蓄水', to: ['kaitang'] },
+  { w: ['补垣塞穴'], say: '修补围墙、堵塞洞穴', to: ['zhuqiang', 'chuchong'] },
+  { w: ['补垣'], say: '修补围墙', to: ['zhuqiang'] },
+  { w: ['塞穴'], say: '堵洞穴，堵鼠洞、蚁穴', to: ['chuchong'] },
+  { w: ['修饰垣墙'], say: '粉刷墙壁', to: ['nibi'] },
+  { w: ['平治道涂'], say: '修路、铺平道路', to: ['xiuqiao'] },
+  { w: ['破屋坏垣', '破屋', '坏垣', '拆卸'], say: '拆房子、拆围墙', to: ['chaiwu'] },
+  { w: ['安机械'], say: '安装机器', to: ['anji'] },
+  { w: ['经络'], say: '安织机、理丝线，准备织布', to: ['anji'] },
+  { w: ['挂匾'], say: '挂招牌、匾额', to: ['kaiye'], near: true },
+  { w: ['塑绘'], say: '塑神像、画神像', to: ['suxiang', 'xiezhen'] },
+  { w: ['斋醮'], say: '设斋坛、打醮，做法事', to: ['shezhai'] },
+  { w: ['立券'], say: '立契约、签合同', to: ['qiyue'] },
+  { w: ['酝酿'], say: '酿酒、做酱', to: ['zaojiu'] },
+  { w: ['纳畜'], say: '买进牲畜', to: ['maoniu', 'maima', 'maizhu', 'maiqin'] },
+  { w: ['造畜稠'], say: '盖牲口棚', to: ['niulan', 'majiu', 'zhujuan'] },
+  { w: ['取鱼', '取渔', '结网'], say: '捕鱼、织渔网', to: ['diaoyu'] },
+  { w: ['行丧'], say: '办丧事、出殡', to: ['chubin'], near: true },
+  { w: ['解除'], say: '打扫屋子、清洗器物，除去不洁，求个消灾' },
+  { w: ['整手足甲'], say: '修剪手脚的指甲' },
+  { w: ['扫舍宇', '扫舍'], say: '打扫房屋' },
+  { w: ['探病'], say: '探望病人，和自己去看病是两件事' },
+  { w: ['筑堤防'], say: '修筑堤坝' },
+  { w: ['放水'], say: '开沟引水，定排水的出口' },
+  { w: ['造车器'], say: '造车、造器具' },
+  { w: ['鼓铸'], say: '冶炼、铸造' },
+  { w: ['牧养'], say: '放牧、饲养牲畜' },
+  { w: ['教牛马'], say: '驯牛、驯马' },
+  { w: ['捕捉'], say: '扑灭害虫、捕捉野物' },
+  { w: ['畋猎'], say: '打猎' },
+  { w: ['出师'], say: '出兵' },
+];
 const FOLK: { words: string[]; to?: EventId[] }[] = [{ words: ['三娘煞'], to: ['jiaqu', 'dinghun'] }, { words: ['赤狗'] }];
 /** 不择日、听医生安排的事（D-0021 第 29 条，第四轮 Q-05）。 */
 const DOCTOR = ['备孕', '怀孕', '试管', '月子']; // 剖腹产、生孩子在 searchAsk.ts
@@ -593,6 +653,14 @@ function search0(q0: string, now: Date): EventSearch {
   const q0j = toJian(raw).replace(/收帐/g, '收账').toLowerCase();
   const q = PINYIN[q0j.replace(/\s+/g, '')] ?? q0j;
   if (q !== q0j) return search0(q, now);
+  // 老黄历上印的词（「嫁娶」「会亲友」「解除」）：整词才认；「宜嫁娶」「嫁娶吉日」「嫁娶是什么意思」也算
+  const oldQ = q.replace(/^(?:不宜|宜|忌)/, '').replace(/(?:是什么意思|什么意思|是什么|的意思|吉日|的日子)$/, ''), old = OLD_TERMS.find((t) => t.w.includes(oldQ));
+  if (old) {
+    const to = (old.to ?? []).filter((id) => !HIDDEN_EVENTS.includes(id)), names = to.map((id) => `「${labelOf(id)}」`).join(''); // 引号挨着引号，中间不加顿号
+    const say = `老黄历上的「${oldQ}」：${old.say}。`;
+    if (!to.length) return { hits: [], link: { href: `#/dianji/search?q=${encodeURIComponent(oldQ)}`, label: `到典籍里查「${oldQ}」` }, none: `${say}这里没有单独挑这件事的一条；古书上哪些日子宜、哪些日子忌，典籍里查得到。` };
+    return { hits: to.map((id) => ({ id, label: labelOf(id), note: `${say}${old.near ? `这里没有单独的一条，最接近的是${names}。` : `在这里看${names}。`}${oldQ === '远回' ? GUI_SAY : ''}` })) };
+  }
   // 第五轮 Q-25：备孕的人另指到求子、胎神
   // 第六轮 Q-18：备孕、怀孕不说「产期」
   if (DOCTOR.some((w) => q.includes(w)))
