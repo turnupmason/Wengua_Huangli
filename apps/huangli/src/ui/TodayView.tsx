@@ -326,8 +326,10 @@ const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s
 // 「22:10 至 23:00 可用」整段不拆在超大字号、320 宽时正好占满一行，把后面的「›」挤到下一行（2026-12-14 自查）：可以在「至」后面换行
 const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.replace(/ 至 /g, ' 至\n').split('\n').flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{x}</span>]) : keepParen0(seg, k)));
 const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).flatMap((x) => cutAfter(x, '，；')).flatMap((x) => x.split(/(?=（)/)).filter(Boolean).map((p, i, a) => {
-  const h = p[0] === '（' && i > 0 && !/[，；、：。\s]$/.test(a[i - 1]), x = h ? <><span className="pq-l">（</span>{p.slice(1)}</> : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
-  return <Fragment key={`${k}-${i}`}>{h && <span className="zw zh" />}{p.length <= 12 ? <span className="alm-nw">{x}</span> : x}</Fragment>;
+  const lead = (j: number) => a[j]?.[0] === '（' && j > 0 && !/[，；、：。\s]$/.test(a[j - 1]);
+  const x = lead(i) ? <><span className="pq-l">（</span>{p.slice(1)}</> : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
+  const pad = lead(i + 1) && <span className="zw zh" />; // 补的半格跟在前一块里面：前一块不拆行又差不多占满一行时（320 宽超大字），半格单放会掉到下一行行首，括号就不顶边了
+  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{x}{pad}</span> : <>{x}{pad}</>}</Fragment>;
 });
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {

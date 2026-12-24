@@ -1,9 +1,11 @@
 // 开括号的位置（D-0046 第七节）：折到行首的顶到左边线；行中间、前面是字的，不许收得贴住前一个字；引号里六个字以内的词不拆在两行。
-// 用法：node e2e/line-start.cjs <地址> [页名,…|all] [宽]　环境变量 FS=大|特大|超大、DARK=1 同 screens.cjs。有不合的退出码 1。
+// 用法：node e2e/line-start.cjs <地址> [页名,…|all] [宽]　环境变量 FS=大|特大|超大、DARK=1 同 screens.cjs；RESULTS=1 连推算结果页一起查（原来只走没填的屏）。有不合的退出码 1。
 const { webkit } = require('playwright'); const { STATES, open } = require('./screens.cjs');
 const [,, BASE, names = 'all', W = '402'] = process.argv;
+const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
 (async () => { const b = await webkit.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [] };
-  for (const st of STATES.filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n)))) { const { page, ctx } = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK });
+  for (const st of [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n)))) { let o = null; for (let i = 0; i < 2 && !o; i++) o = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; } const { page, ctx } = o;
+    if (st.run) await st.run(page, R).then(() => R.settle(page)).catch(() => {});
     const r = await page.evaluate(() => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
       const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT); const rg = document.createRange(), r2 = document.createRange();
       for (let n; (n = w.nextNode());) { const t = n.nodeValue; const el = n.parentElement; if (!el || !el.checkVisibility() || el.closest('.sr, .alm-grid, [aria-hidden=true]')) continue;

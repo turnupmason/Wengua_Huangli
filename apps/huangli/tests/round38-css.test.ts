@@ -4,8 +4,11 @@ import { expect, it } from 'vitest';
 
 const css = (f: string) => readFileSync(`src/${f}`, 'utf8');
 
-it('标点、断点小 span 不被旧的宽选择器改字号、颜色、变成盒子', () => {
-  expect(css('redesign.css')).toMatch(/\.pq-l, \.pq-r, \.zw \{ display: inline !important; font: inherit !important; color: inherit !important; \}/);
+it('标点、断点小 span 和只带 alm-nw 的不拆行块，不被旧的宽选择器改字号、颜色、内边距、边线，也不变成盒子', () => {
+  const r = css('redesign.css');
+  expect(r).toContain('.pq-l, .pq-r, .zw { display: inline !important; }');
+  expect(r).toContain(".pq-l, .pq-r, .zw, span[class='alm-nw'] { font: inherit !important; color: inherit !important; padding: 0 !important; border: 0 !important; background: none !important; margin-block: 0 !important; }");
+  expect(r).toContain('.zh { padding-inline-start: 0.5em !important; }'); // 上一条把内边距清了，补的半格要压得过它
 });
 it('图例只管自己那两层 span，不写成「后代 span」', () => {
   const a = css('almanac.css');
@@ -19,4 +22,14 @@ it('「财神、喜神」「分享」那行的「›」和前一个词绑在一�
   const t = css('ui/TodayView.tsx'), s = css('ui/ShareButtons.tsx');
   expect(t).toMatch(/喜神\{fang\.xi\}<FangMark to=\{fang\.xi\} \/><span className="go" aria-hidden="true"> ›<\/span><\/span>/);
   expect(s).toMatch(/<span className="alm-nw">\{quick\}<span className="go" aria-hidden="true"> ›<\/span><\/span>/);
+});
+it('候选清单叠成上下两行时，说明占满两栏（写 span 2：超大字只有一栏是明写的，-1 到不了等级章那一栏）', () => {
+  const p = css('ui/pick.css');
+  expect(p).toContain('.app .alm-list li .t { grid-column: 1 / span 2; }');
+  expect(p).not.toContain('.app .alm-list li .t { grid-column: 1 / -1; }');
+});
+it('「今天还能用」那行：括号前补的半格放在前一块里面，不单放（单放时前一块占满一行，半格掉到下一行，括号不顶边）', () => {
+  const t = css('ui/TodayView.tsx');
+  expect(t).toMatch(/<span className="alm-nw">\{x\}\{pad\}<\/span>/);
+  expect(t).not.toMatch(/\{h && <span className="zw zh" \/>\}/);
 });
