@@ -187,7 +187,8 @@ describe('G-63 存图文件名、G-27 亡者主祭、G-68 四柱、G-75 六十�
 describe('G-15 竖排存图避头尾', () => {
   it('句号、右括号连着前一格；左括号连着后一格；短括号、汉字数字不拆', () => {
     const u = unitsOf(cellsOf('冲猪（丁亥）煞东，属龙五十一岁者。'));
-    expect(u).toContainEqual(['（', '丁', '亥', '）']);
+    // 第三十批 7：「冲猪（」也粘住了（栏末不剩「冲猪」两个字），短括号现在连在「冲猪」后面那一格里，仍然不拆
+    expect(u.some((x) => x.join('').includes('（丁亥）'))).toBe(true);
     expect(u).toContainEqual(['五', '十', '一']);
     expect(u).toContainEqual(['者', '。']);
     expect(u.some((x) => x[0] === '。' || x[0] === '）')).toBe(false);

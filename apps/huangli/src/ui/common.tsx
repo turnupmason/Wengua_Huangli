@@ -794,7 +794,7 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
       {rank.best.length > 0 && rank.worst.length > 0 && <hr className="alm-rank-sep" /> /* 复审 g2-49：没有候选时隐藏的 hr 成了第一个子元素，「最该避开」卡顶上去不掉那道线 */}
       {foldWorst && rank.worst.length > 0 ? (
         <details className="alm-rank-behind">
-          <summary>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, '最该避开的一天'])}</summary>
+          <summary><span>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, '最该避开的一天'])}</span>{/* 第三十批 7：包成一块——标题是弹性排的，「2 个月内」和后半句原来各算一块，窄屏超大字下并排成两栏 */}</summary>
           {row('worst', rank.worst, true)}
         </details>
       ) : (
