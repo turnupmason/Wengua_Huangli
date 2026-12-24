@@ -5,6 +5,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { ymd } from '../domain/almanacShared';
 import { dateLabel } from '../domain/calendarShare';
+import { CALENDAR_ONLY } from '../domain/flags';
 import type { Part } from '../domain/keepList';
 import { useAccount, type CloudUser } from '../services/accounts';
 import { carry } from '../services/carry';
@@ -53,7 +54,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
       <h2>存成一个文件</h2>
       {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是 ${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
-        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg('选「存到文件」。文件叫「黄历资料」，换手机、换浏览器，到这里点「拿回来」选它就行。') /* r08-32-2 */; void saveAll().then(onDone); }}>存一份</button>}
+        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : '选「存到文件」。文件叫「黄历资料」，换手机、换浏览器，到这里点「拿回来」选它就行。') /* r08-32-2 */; void saveAll().then(onDone); }}>存一份</button>}
         <label className="keep-file">拿回来
           <input type="file" aria-label="拿回来：选存过的文件" accept=".json,application/json" onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = '';
@@ -98,7 +99,7 @@ function SafariCard({ user }: { user: boolean }) {
     }, () => setLeft('all'));
   });
   const file = mine && left === 'all';
-  const also = [left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
+  const also = [!CALENDAR_ONLY && left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
   return (
     <section className="remind-card" id="safari">
       <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前存过，现在没了？')}</h2>
@@ -117,11 +118,13 @@ function SafariCard({ user }: { user: boolean }) {
 
 // ---------------------------------------------------------------- 存到账号
 
-const NAMES: Record<Part, string> = { home: '我家的资料、定好的日子、家里的日子、提醒、起名收藏', own: '问过的事和我的梦' };
-const ALL: Part[] = ['home', 'own'];
+const NAMES: Record<Part, string> = { home: '我家的资料、定好的日子、家里的日子、提醒、起名收藏', own: CALENDAR_ONLY ? '其他记下的' : '问过的事和我的梦' };
+const EVERY: Part[] = ['home', 'own'];
+/** 给人勾的。App 首版没有小六壬、解梦，不摆第二份；账号里已有的照样列个数、删的时候一起删。 */
+const ALL: Part[] = CALENDAR_ONLY ? ['home'] : EVERY;
 const TROUBLE: Record<Trouble, string> = {
   gone: '账号里的那份，在别的设备上删掉了，这台也就停了。这台设备上的资料都还在。',
-  full: '账号里放满了，新改的还没存上去。删掉些不要的梦、问过的事再试。',
+  full: CALENDAR_ONLY ? '账号里放满了，新改的还没存上去。删掉些不要的再试。' : '账号里放满了，新改的还没存上去。删掉些不要的梦、问过的事再试。',
   local: '账号里的新资料没能写进这台设备：不是存满了，就是原来的读不出来。先停在这里，两边都没动。',
   old: '这个版本旧了，更新以后接着存。',
   net: '现在没连上，连上了会接着存。',
@@ -163,15 +166,15 @@ function AccountCard({ user }: { user: CloudUser }) {
     void look();
     return wipe ? '删掉了，账号里已经没有这份。这台设备上的还在。' : '关掉了，账号里的那份还留着。';
   });
-  const theirs = cloud ? cloudLines(cloud, ask?.kind === 'on' ? ask.parts.filter((p) => want[p]) : ALL) : [];
+  const theirs = cloud ? cloudLines(cloud, ask?.kind === 'on' ? ask.parts.filter((p) => want[p]) : EVERY) : [];
   const other = leftByOther(user.id);
   const mine = ask?.kind === 'on' ? describe(ask.parts.filter((p) => want[p]).flatMap((p) => [...readLocalItems(p)])) : [];
   return (
     <section className="remind-card" id="zhanghao">
       <label className="remind-switch">存到账号<input type="checkbox" role="switch" disabled={busy} checked={on.length > 0} onChange={() => (on.length ? setAsk({ kind: 'off', parts: on }) : start(ALL))} /></label>
-      {on.length === 0 && !ask && <p className="remind-note">{tidy(`打开以后，换手机、换浏览器，登录就能接着用${iosSafari() ? '，Safari 清掉了也能拿回来' : ''}。不收费。`)}</p>}
+      {on.length === 0 && !ask && <p className="remind-note">{tidy(hasNativeBridge() ? '打开以后，换了手机，登录就能接着用。不收费。' : `打开以后，换手机、换浏览器，登录就能接着用${iosSafari() ? '，Safari 清掉了也能拿回来' : ''}。不收费。`)}</p>}
       {on.length > 0 && st && <Status st={st} on={on} busy={busy} retry={() => void act(async () => { await sync(); return ''; })} />}
-      {on.length > 0 && !ask && (
+      {on.length > 0 && !ask && ALL.length > 1 && (
         <div className="remind-feeds" role="group" aria-label="存哪些">
           {ALL.map((p) => <label key={p}><input type="checkbox" disabled={busy || (!cloud && !on.includes(p))} checked={on.includes(p)} onChange={() => (on.includes(p) ? setAsk({ kind: 'off', parts: [p] }) : start([p]))} />{tidy(NAMES[p])}</label>)}
         </div>
@@ -210,8 +213,8 @@ function AccountCard({ user }: { user: CloudUser }) {
         </div>
       )}
       {on.length === 0 && !ask && st?.trouble === 'gone' && <p role="status">{tidy(TROUBLE.gone)}</p>}
-      {on.length === 0 && !ask && theirs.length > 0 && <><p>{tidy(`账号里存着一份（${when(Math.max(...ALL.map((p) => cloud?.parts[p]?.at ?? 0)))}）：`)}</p><Lines xs={theirs} /></>}
-      {!ask && (on.length > 0 || theirs.length > 0) && <button type="button" className="keep-link" disabled={busy} onClick={() => setAsk({ kind: 'off', parts: on.length === 1 && theirs.length === 0 ? on : ALL })}>删掉账号里的那份</button>}
+      {on.length === 0 && !ask && theirs.length > 0 && <><p>{tidy(`账号里存着一份（${when(Math.max(...EVERY.map((p) => cloud?.parts[p]?.at ?? 0)))}）：`)}</p><Lines xs={theirs} /></>}
+      {!ask && (on.length > 0 || theirs.length > 0) && <button type="button" className="keep-link" disabled={busy} onClick={() => setAsk({ kind: 'off', parts: on.length === 1 && theirs.length === 0 ? on : EVERY })}>删掉账号里的那份</button>}
       {msg && <p role="status">{tidy(msg)}</p>}
       <details className="keep-more">
         <summary>怎么存的、谁能看</summary>
@@ -231,7 +234,7 @@ function Status({ st, on, busy, retry }: { st: KeepState; on: Part[]; busy: bool
     <>
       <p>{tidy(`上次存：${when(at)}`)}</p>
       <Lines xs={describe(on.flatMap((p) => [...readLocalItems(p)]))} />
-      {held > 0 && <p className="remind-note">{tidy(`账号里还有 ${held} 样，这台放不下：「我家」最多五套，问过的事和梦各最多 50 件。都还在账号里。`)}</p>}
+      {held > 0 && <p className="remind-note">{tidy(`账号里还有 ${held} 样，这台放不下：「我家」最多五套${CALENDAR_ONLY ? '' : '，问过的事和梦各最多 50 件'}。都还在账号里。`)}</p>}
       {refused > 0 && <p className="remind-note">{tidy(`有 ${refused} 样没存进账号，只在这台设备上。`)}</p>}
       {st.trouble && <div className="remind-warn"><p role="status">{tidy(TROUBLE[st.trouble])}</p>{st.trouble !== 'gone' && <div className="remind-acts keep-acts"><button type="button" disabled={busy} onClick={retry}>{busy ? '正在存…' : '再试一次'}</button></div>}</div>}
     </>
@@ -248,7 +251,7 @@ export function LeaveAsk({ signOut, cancel }: { signOut: () => Promise<void>; ca
     void Promise.race([sync(), new Promise((r) => setTimeout(r, 6000))]).catch(() => {}).then(() => {
       if (!live) return;
       const parts = keptParts(), n = unsaved();
-      setLeft([...(n ? [`还没存上去的 ${n} 样`] : []), ...mineLines(ALL.filter((p) => !parts.includes(p)))]);
+      setLeft([...(n ? [`还没存上去的 ${n} 样`] : []), ...mineLines(EVERY.filter((p) => !parts.includes(p)))]);
     });
     return () => { live = false; };
   }, []);

@@ -46,6 +46,8 @@ const TodayView = lazyRetry(() => import('./TodayView').then((m) => m.TodayView)
 // 直达页的分包已由 HTML 并行下载。给它一次解析机会，避免先挂上临时提示再绘制日历。
 // 网络卡住时仍显示加载提示并支持断网重试，顶栏、登录、切页不依赖这个请求。
 /** 手机日历里每月重复的那条，链接写的是头一个月：点开时换成眼前这个月的（N01f-3：每月发工资那天，点开写「已经过了」）。 */
+/** 一处折叠靠标题认（同一页里标题不重样）；返回时照这个把原来点开的再打开。 */
+const foldKey = (d: HTMLDetailsElement) => (d.querySelector('summary')?.textContent ?? '').replace(/\s+/g, '').slice(0, 24);
 function thisMonth() {
   const m = /^#\/today\?d=(\d{4}-\d\d-\d\d)&.*&every=1$/.exec(location.hash), day = nowClock().day;
   if (m && m[1] < day) history.replaceState(history.state, '', location.hash.replace(m[1], monthly(m[1], new Date(Date.parse(day) - 7 * 864e5).toISOString().slice(0, 10))));
@@ -413,19 +415,28 @@ export function App() {
       if (!account && next.page === 'pick' && next.pick.date && history.state?.pickFocus && e.oldURL.includes('#/pick?')) {
         next.pick.restoreFocus = true;
       }
+      const y = history.state?.y, toY = typeof y === 'number' && y > 0;
+      if (toY && next.page === 'pick') next.pick.back = true;
       sheetPushed.current = false;
       setRoute(next);
       setNav((n) => n + 1);
       setSheet(account);
       if (next.page === 'pick' && next.pick.restoreFocus) return;
       // 2026-12-14（交互自查）：返回、前进到看过的页，回到当时翻到的位置（位置记在这条历史记录上，见下面的 scroll 监听）；新打开的页从顶部看起
-      const y = history.state?.y;
-      if (typeof y === 'number' && y > 0) {
+      const opened: string[] = Array.isArray(history.state?.open) ? history.state.open : []; // 原来点开的折叠照样开着（D-0047 第 75 条）；先开再滚，页面高度才对得上
+      if (!toY) window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
+      if (toY || opened.length) {
         let tries = 0;
         const at = location.href; // 第九轮 D6（修3 改）：等页面长高的这几秒里又换了地址（关分享预览后马上打开另一天），不再把新页面滚到旧位置
-        const back = () => { if (location.href !== at) return; if (document.documentElement.scrollHeight - innerHeight >= y - 4 || tries++ > 30) window.scrollTo({ top: y, behavior: 'instant' }); else restoreTimer = window.setTimeout(back, 100); };
+        const back = () => {
+          if (location.href !== at) return;
+          for (const d of document.querySelectorAll<HTMLDetailsElement>('main details:not([open])')) if (opened.includes(foldKey(d))) d.open = true;
+          const last = tries++ > 30;
+          if (toY && (document.documentElement.scrollHeight - innerHeight >= y - 4 || last)) return void window.scrollTo({ top: y, behavior: 'instant' });
+          if (!last && (toY || tries < 10)) restoreTimer = window.setTimeout(back, 100);
+        };
         restoreFrame = requestAnimationFrame(back);
-      } else window.scrollTo(0, 0); // 换页从顶部看起（从推算页点「挑结婚的日子」曾停在选日子页底部）
+      }
       // 焦点移到正文，读屏知道换页了（第三轮 L-10：切页后焦点停在 body）
       if (!account) {
         const from = document.activeElement;
@@ -445,10 +456,13 @@ export function App() {
   // 翻到哪里记在当前这条历史记录上（停下 250ms 后记一次；Safari 限制 replaceState 频率）。浏览器自己的恢复关掉，免得和上面打架。
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    let t = 0;
+    let t = 0, f = 0;
     const on = () => { window.clearTimeout(t); t = window.setTimeout(() => { try { history.replaceState({ ...(history.state ?? {}), y: Math.round(scrollY) }, '', location.href); } catch { /* 频率超限：这次不记 */ } }, 250); };
+    // 点开了哪几处折叠也记在这条记录上，返回时照样开着（D-0047 第 75 条）
+    const fold = (e: Event) => { if (!(e.target instanceof HTMLDetailsElement) || !e.target.closest('main')) return; window.clearTimeout(f); f = window.setTimeout(() => { try { history.replaceState({ ...(history.state ?? {}), open: [...document.querySelectorAll<HTMLDetailsElement>('main details[open]')].map(foldKey).filter(Boolean).slice(0, 30) }, '', location.href); } catch { /* 频率超限：这次不记 */ } }, 250); };
     window.addEventListener('scroll', on, { passive: true });
-    return () => (window.clearTimeout(t), window.removeEventListener('scroll', on));
+    document.addEventListener('toggle', fold, true);
+    return () => (window.clearTimeout(t), window.clearTimeout(f), window.removeEventListener('scroll', on), document.removeEventListener('toggle', fold, true));
   }, []);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
   const quietly = (hash: string) => history.replaceState(history.state, '', hash);

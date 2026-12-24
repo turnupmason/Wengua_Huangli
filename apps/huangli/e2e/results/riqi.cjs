@@ -5,7 +5,7 @@ const must = async (page, settle, ...want) => { await settle(page); const t = aw
 const openAll = async (page, settle) => { await settle(page); await page.evaluate(() => document.querySelectorAll('.dj-result details').forEach((d) => { d.open = true; })); await settle(page); };
 const day = (d, deep, ...want) => async (page, { settle }) => { if (d) await page.getByLabel('日期（公历）').fill(d); await page.getByRole('button', { name: '测算' }).click(); if (deep) await openAll(page, settle); await must(page, settle, ...want); };
 module.exports = [
-  { name: '结果-古书论日-今天', hash: '#/tuisuan/riqi', ls: SEED.ME, run: day('', false, '12月24日：', '《董公》', '大吉', '这天也是一九第 3 天、满月') },
+  { name: '结果-古书论日-今天', hash: '#/tuisuan/riqi', ls: SEED.ME, run: day('', false, '12月24日：', '《董公选择日要览》说大吉', '大吉', '这天也是一九第 3 天、满月') },
   // 2026-12-24 壬申日、子月成日、冬月十六：董公、诹吉、宿曜逐字对 docs/sources/data 的原始记录
   { name: '结果-古书论日-今天展开逐字核对', hash: '#/tuisuan/riqi', ls: SEED.ME, run: day('', true, '十一月「成」日：大吉', '十一月壬申日', '剑锋金', '月宿：柳宿', '看《四民月令》的原文', '买白犬养之，以供祖祢', '命幼童读《孝经》、《论语》、篇章，入小学') },
   // 2027-02-04 甲寅日，立春当天按新月建：寅月寅日是「建」日

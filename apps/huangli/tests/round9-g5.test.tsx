@@ -59,7 +59,8 @@ describe('T3 哪年哪月动工', () => {
   });
   it('年份行按逐月标记说：没过去的月份全是不宜就不说「能动」', () => {
     const src = readFileSync(path.resolve('src/ui/dianji/tools/DonggongTool.tsx'), 'utf8');
-    expect(src).toMatch(/allNo \? <>\{lvs\.length < y\.months\.length \? '剩下的月份都不宜动工' : '整年不宜动工'\}/);
+    // 第三十批：这一句收进 yearSay（页面年份行和分享、复制的文字同一句）；行为在 tests/round37-2.test.tsx 走页面核
+    expect(src).toMatch(/lvs\.every\(\(l\) => l === '不宜'\) \? '剩下的月份都不宜动工'/);
     expect(src).toContain("'每个月都不宜动工，原因见下面各年'");
   });
 });

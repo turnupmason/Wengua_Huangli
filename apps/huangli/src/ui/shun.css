@@ -47,6 +47,7 @@
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
 .shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }
+.app .shun-page > p > button.dj-inline { padding: 12px 2px; margin: -12px -2px; } /* App 里「每周日晚上提醒我看下周」单独一行：字照旧，能点的地方上下各多 12（原来高 26） */
 /* 「这一周」「过年安排」那一行摆在提醒页、选日子页上（原在 feel.css） */
 .app .remind-page > .week-go { padding: 14px 38px 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .app .remind-page > .week-go .go { right: 16px; }

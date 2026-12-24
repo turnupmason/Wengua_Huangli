@@ -614,7 +614,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   /* r15-9：候选列表的等级放上一行，说明占满整行 */
   .app .alm-list li button { grid-template-columns: auto minmax(0, 1fr); }
   html[data-fs] .app .alm-list li .seals { grid-row: 1; grid-column: 2; grid-auto-flow: column; justify-content: start; align-items: center; }
-  .app .alm-list li .t { grid-column: 1 / -1; }
+  .app .alm-list li .t { grid-column: 1 / span 2; } /* 写 span 2 不写 -1：超大字时只有一栏是明写的，等级章在自己撑出来的第二栏，-1 只到第一栏，章有两颗时说明只剩四个字宽 */
 }
 @media (min-width: 681px) { .app .alm-teaser .pick-next { display: inline-block; margin-right: 10px; } } /* p34-N4：两颗按钮并排 */
 @media (min-width: 1000px) {
