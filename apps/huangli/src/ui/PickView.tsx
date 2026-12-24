@@ -66,7 +66,7 @@ import { PickJiaCard, BirthInput, jiaReady as jiaCardReady } from './PickJiaCard
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzFor, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { retryAll, DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
-import { plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
+import { MINNAN_ONLY, plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
 import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, WORK_FIRST, engagedOf, keepSaid, lastExam, kidsFor, pickArgs, readWhoOf, saidOf, tokenIdxOf } from '../services/pickArgs';
@@ -223,7 +223,7 @@ const peerWhy = (list: Judged[], owners?: Record<string, string>) => (list.lengt
 /** 第十一轮 r14-7：闽台通书才有的忌（披麻日这类），说清是哪里的讲究，不让人以为处处都避。 */
 /** 只有闽南、台湾的通书才避的，推荐那一句里不写名字（r14-G、N04-6）。 */
 const localSj = (n?: string) => !!n && /闽台通书/.test(n);
-const sujiFree = (n: string) => (localSj(n) ? `；只有闽南、台湾一带的通书避这天（叫「${freeSuji(n)}」），别处不讲究` : `；这天逢${freeSuji(n)}（民间俗忌，介意的另挑）`);
+const sujiFree = (n: string) => (localSj(n) ? `；这天书上叫「${freeSuji(n)}」，${MINNAN_ONLY}` : `；这天逢${freeSuji(n)}（民间俗忌，介意的另挑）`);
 const dayLabel = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 export const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[weekday(d)]}）`;
 /** 某天的日支（2026-12-16 是甲子日，六十日一轮；只算地支）。 */
@@ -1530,7 +1530,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 免费页上写明的几点能用、清明、老店开门，发出去的图和文字也带上（r33-30-1、-2）；会员的在依据里
   const freeQing = member || !selected ? undefined : [teaserData?.best, teaserData?.lead, teaserData?.weekend, teaserData?.near, teaserData?.year?.near, teaserData?.year?.lead, ...cards.map((c) => c.day)].map((d) => d as { date: string; qm?: string } | undefined).find((d) => d?.date === selected && d.qm !== undefined)?.qm;
   const qingNote = freeQing === undefined || cert ? '' : qingSay(freeQing, selected!.slice(0, 4));
-  const shareNote = kaishiSel ? ['老店年后开门照习俗开，不用挑', '新店头一次开张的，另挑日子'] : member || !selected || /凶/.test(pickedTier ?? '') ? [] : [freeDayRow?.only ? onlyNow(event, freeDayRow, freeDayRow.only) : '', qingNote].filter(Boolean);
+  const shareNote = kaishiSel ? ['老店年后开门照习俗开，不用挑', '新店头一次开张的，另挑日子'] : member || !selected || /凶/.test(pickedTier ?? '') ? [] : [freeDayRow?.only ? onlyBest(onlyNow(event, freeDayRow, freeDayRow.only), freeDayRow.best) : '', qingNote].filter(Boolean);
   const shareAlt = event === 'jiaqu' && !cert && selected ? ((d) => (d ? `备选：${nextYr(d.date)}${md(d.date)}，${d.tier}` : ''))((member ? good.map((x) => ({ date: x.date, tier: tierOf(x) as string })) : cards.map((c) => c.day)).find((d) => d.date !== selected && /吉/.test(d.tier))) : '';
   const amSay = noAm ? `${noAm}${amDay ? '；要合时辰，换一天' : '就行'}` : '';
   const leafNext0 = pregLine && !selEarly ? <>
@@ -1765,7 +1765,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const swapOld = swapping && !calm ? openDays.find((x) => x.date === swapping) : undefined;
   const pinSay = calm && !fromCal && !finHere && /^[定换加]好了，/.test(toast) ? toast : ''; // 盖了章的那张卡里说，不另起一条绿的
   const inBooks = (x: ReactNode) => (settled || plain ? <details className="alm-infoline pick-fixed-books" open={why1 || undefined}><summary><span>这天书上怎么说</span></summary>{x}</details> : x);
-  const canFix = !!pickRow && !snap && !!pickedTier && !doneHere; // 和结论卡里那颗同一个条件
+  // 忌日那天进祭祀、扫墓页：日子是定的，底下那颗也不摆（和 PickThis 同一句话认，N26f-4）
+  const fixedHome = useRemote((event === 'jisi' || event === 'saomu') && selected && !snap ? `fixedhome:${event}:${selected}` : null, () => import('../services/homePlan').then((h) => /^这天是(.+)，日子是定的/.exec(h.homeOn(event as EventId, selected!, evL, false))?.[1] ?? '')).data;
+  const canFix = !!pickRow && !snap && !!pickedTier && !doneHere && !fixedHome; // 和结论卡里那颗同一个条件
   // 头一次定直接记下；只定过一天的直接换过来（N32-4）；考两天、回程、复查这类会再加一天的，去下面那张卡上选
   const swapHere = fixedDays.length === 1 && fixedDays[0] !== selected && !/^(chuxing|kaoshi|qiuyi)$/.test(event);
   const [sealed, setSealed] = useState('');
@@ -1801,7 +1803,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const goldList = gold && goldOn && <MyDays fixed={gold.say} days={gold.days} pick={showDay} loadKey={`gold:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`} judge={(ds) => Promise.all(ds.map((d) => fetchWhy(d, goldItem))).then((x) => x.filter((j): j is Judged => !!j))} load={(d) => Promise.all([fetchWhy(d, goldItem), fetchHour(d, goldItem)]).then(([judged, say]) => ({ judged, say }) as unknown as AlmanacBasisAnswer)} hour={(b) => ({ t: '', say: (b as { say?: string }).say ?? '' })} opts={{ single: jia.single, owners, jiaWord }} doWhat={doL} retryText={(e) => errText(e, '择日')} share={{ opts: { single: jia.single, owners: shareOwners, jiaWord: shareWord }, url: `${shareBase()}#/pick?e=${event}&m=${month}` }} />;
   /** 预告点了名的那一天要一起说的：几点后才能用、和家里合不合、胎神、俗忌、清明、当地钟点、三娘煞、冲谁。 */
   const moreSay = (d: TeaserDay) => [
-    d.late && `但${bjLocal(d.late, d.date)}` /* 第五轮 F-01：交节以后才能用的直说 */,
+    d.late && `但${onlyBest(bjLocal(d.late, d.date), d.hour)}` /* 第五轮 F-01：交节以后才能用的直说；整段里最好的一段连着说（N09f-5） */,
     // fix16 B2-08c：和我家很合升过一等的说出来；B3-11 归忌白话＋回程另挑（wgFreeLine）
     d.wg?.length && event !== 'qiuyi' ? (d.up ? wgFreeLine(d.wg, event).replace(/^这天逢/, `这天和${teaserWho}很合，但逢`).replace('，所以差一些', '，好坏相抵') : wgFreeLine(d.wg, event)) : d.up && (event === 'qiuyi' ? /* 有书说忌的不写「更好」（r10-3），只说为什么和没填时不一样（10-B） */ d.tier !== '平' && `按${teaserWho}的出生年算，这天和${teaserWho}很合，升了一等` : d.tier === '平' ? `这天和${teaserWho}很合，比别的「平」好一些` : `这天和${teaserWho}很合，所以更好`),
     d.ts && `家有孕妇：${d.ts}`,
@@ -1930,10 +1932,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     snap, needKid, teaserData, titouLead, allMarked, foldTo, calm, plain, held.join(),
   ]);
   // 放在所有 hook 之后：点进来才换成这两种页面的，hook 数不能变
-  if (zqFix0 && event === 'jisi' && selected === zqFix0.date && !pickerOpen) return (
+  // 刷新（地址里的 zq 已收掉）、从月历点到做七那天的，也是这一页：日子是定的，不让人再「定」、不推别的日子（N26f-4）；没点过、默认停到的那天不算
+  const zqHere = !selected || pickerOpen ? null : event === 'jisi' && zqFix0?.date === selected ? zqFix0 : tapped.current !== selected ? null : (event === 'jisi' ? zqDay(selected) : null) ?? (fixedHome ? { date: selected, label: fixedHome } : null) /* 家里记的忌日，祭祀、扫墓都一样 */;
+  if (zqHere) return (
     <div className="alm-page">
-      <h1 className="sr">{zqFix0.label}</h1>
-      <Suspense fallback={<Opening name={zqFix0.label} />}><QiDay label={zqFix0.label} date={zqFix0.date} today={todayStr} /></Suspense>
+      <h1 className="sr">{zqHere.label}</h1>
+      <Suspense fallback={<Opening name={zqHere.label} />}><QiDay label={zqHere.label} date={zqHere.date} today={todayStr} /></Suspense>
     </div>
   );
   if (own && !pickerOpen) return (

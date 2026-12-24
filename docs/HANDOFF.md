@@ -1,5 +1,18 @@
 # 交接（HANDOFF）
 
+## 2026-12-24 · 逐屏做到满分：排版根因、推算 20 项、典籍、日课单、官网、iPhone 版（分支 claude/r11-fix，上一提交 cb19807f；规则集不变 1.41.1；**未合主线、未上线**）
+
+- 做了什么：见 CHANGELOG 最上面两节（2026-12-24、2026-12-24 晚）；替创始人定的事在 `docs/decisions/0047-tuisuan-dianji-dingduo.md`（第 54–88 条，都可逆）；给界面账户的清单在 `docs/ui/R11-jiemian-qingdan.md` 末尾。
+- **排版的公共规矩**（新写页面照此，别各写各的）：
+  - 文字一律过 `tidy()`／`tidyUser()`；带箭头的链接用 `withGo('…')`，别写成 `{tidy('…')}<span className="go"> ›</span>`（箭头会单独折到下一行）。旧写法还有 34 处，等各组都合完统一换。
+  - 排版用的小 span（`.pq-l`、`.pq-r`、`.zw`、只带 `alm-nw` 的块）一律跟父元素：`redesign.css` 有防漏规则。新样式别再写「这一块里所有的 span」。
+  - 「占满一行」写 `grid-column: 1 / span N`，不写 `1 / -1`（旁边有隐式列时只到显式列为止）。
+  - 分享图折行只走 `domain/shareImage.ts` 的 `wrapRows`（按词、不多占行）；靠左的行用 `hang()` 让行首括号顶格。
+- **检查脚本**（都在 `apps/huangli/e2e/`，本机 WebKit，只算预筛）：`typo-audit.cjs`（`CHECK=1`，字号、行距、按钮高等规矩）、`line-start.cjs`（行首括号、箭头落单、时辰名拆行；`RESULTS=1` 连推算结果页和日课单）、`span-leak.cjs`、`press-audit.cjs`、`result-audit.cjs`（138 个结果页）、`back-restore.cjs`、`contrast.cjs`、`load-shift.cjs`、`link-gap.cjs`、`today-fold.cjs`（`APP=1`、`HL_FIRSTDAY=1`）。App 构建在本机仿原生壳走：`app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`。**这些脚本一次只跑一个**，同时跑会超时成假失败。
+- **App 内购**：原来整条线卡死（见 CHANGELOG），已修，只在仿真和单元测试验过。**上架前必须用沙盒账号走：出价格 → 开通 → 恢复购买 → 管理订阅。**清单在 `docs/ios/SIM-CHECK.md` 第五节。
+- 留给创始人的（没动）：`.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 空着；首版带不带 iPad（带了以后撤不掉，iPad 尺寸只在本机走查）、锁不锁竖屏、`ITSAppUsesNonExemptEncryption`；典籍里《周公解梦》等书名在审核时算不算露出没上架的推算；官网介绍页接入原仓库（`docs/site/INTEGRATION.md`，hero 四张和公司首页共用、要一起带）。
+- 没核：三款 iPhone 模拟器上的显示（本轮全部只在本机 WebKit 预筛）；真机内购、通知、小组件、存图、分享；30 天验收还剩 25 人没走、6 人要重走。
+
 ## 2026-12-23 · 第十四轮甲组：同一个问题只有一个答案（分支 claude/r14-t，上一提交 f5a42c05，已合入 claude/r11-fix b721b21e（乙、丙两组）；规则集不变 1.41.1）
 
 - 做了什么：见 CHANGELOG 同名一节；口径见 `docs/decisions/0044-meitian-yiju.md` 末尾「追加」。

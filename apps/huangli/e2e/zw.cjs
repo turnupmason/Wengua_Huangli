@@ -405,7 +405,9 @@ const tasks = {
   async zuoqi() {
     const { ctx, page } = await open('webkit', E16);
     await page.goto(M + '/#/tuisuan/zuoqi');
-    await page.locator('input[type=date], input[placeholder*="1980"]').first().fill('2026-11-20');
+    // 日期框后来改成能打字的文字框（提示「如 2027年3月5日」）：两种都认
+    const day = page.locator('input[type=date], input[placeholder*="1980"], input[placeholder*="年"]').first();
+    await day.fill((await day.getAttribute('type')) === 'date' ? '2026-11-20' : '2026年11月20日');
     await page.getByRole('button', { name: '排日期' }).click();
     await page.locator('.dj-table td').first().waitFor();
     const r = await page.evaluate(() => [...document.querySelectorAll('.dj-table tbody tr')].map((tr) => { const td = tr.children[1]; const lh = parseFloat(getComputedStyle(td).lineHeight) || 24; const n = td.getClientRects()[0]; const sp = tr.children[2].querySelector('.alm-nw'); return { t: td.innerText, lines: Math.round(td.getBoundingClientRect().height / lh), lun: sp ? sp.getClientRects().length : -1 }; }));
@@ -570,7 +572,8 @@ const tasks = {
     await page.goto(F + '/#/tuisuan/jiemeng');
     await wait(3000);
     const t = await page.locator('main').innerText().catch(() => '');
-    check('M-18', /网络断了/.test(t) && !/会员状态未取到/.test(t), (t.match(/[^\n]*(网络|会员状态)[^\n]*/) ?? ['（无提示）'])[0]);
+    check('M-18', /网络断了|没连上/.test(t) && !/会员状态未取到/.test(t), // 现在的话是「刚才没连上，先按免费的算；开过会员的，点重试。」，同样直说没连上
+      (t.match(/[^\n]*(网络|会员状态)[^\n]*/) ?? ['（无提示）'])[0]);
     await shot(page, 'offline-jiemeng');
     await ctx.close();
   },

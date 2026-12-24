@@ -157,7 +157,7 @@ describe('官网介绍页（N 区、第 27 点）与 App 一致', () => {
   // 第十轮 p33-N2、p35-N2：三张场景大卡和首屏按钮重复，删了（原 N-05、N-06）；常办的事都在首屏按钮里
   it('场景与计费周期分流，进入工具时不丢失用户选择', () => {
     for (const [id, label] of [['qiyue', '签约'], ['chuxing', '出行'], ['kaoshi', '面试'], ['titou', '理发'], ['qifu', '祈福还愿'], ['shangliang', '上梁']]) {
-      expect(body).toMatch(new RegExp('e=' + id + '"[^>]*>(<b>)?' + label));
+      expect(body.replace(/<wbr>/g, '')).toMatch(new RegExp('e=' + id + '"[^>]*>(<b>)?' + label)); // 四个字的格子里有 <wbr>（窄屏、大字时折成两行各两个字），比名字时不算
     }
     for (const [period, label] of [['month', '月付'], ['year', '年付']]) {
       expect(body, label).toContain(`data-try href="/huangli/app/#/pick?join=1&amp;plan=${period}">免费试 7 天</a>`); // 第十一轮 r32-3、D-0039：按钮改「免费试 7 天」
