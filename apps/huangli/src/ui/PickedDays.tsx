@@ -72,6 +72,7 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone }: { even
   const on = !!it;
   // 那天家里正好有什么（N37g-1）；一个日子都没记、我家也没填的不取
   const home = useRemote(readFamily().length || localStorage.getItem('huangli.jia.v2') ? `on:${event}:${date}:${name}:${on}` : null, () => import('../services/homePlan').then((m) => m.homeOn(event, date, name ?? label, on))).data;
+  const fixedHome = /日子是定的/.test(home ?? ''); // 忌日那天进祭祀、扫墓页：只说照常办，不摆「就定这天」（N26f-4）
   // 网页放进手机日历的那条自己不会变（r12-N1）
   const old = (ds: string[]) => (!hasNativeBridge() && ds.some((d) => inCal(event, d)) ? '手机日历里旧的那条还会响，要自己删掉。' : '');
   const swap = () => fixDay(event, date, name, at);
@@ -88,8 +89,8 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone }: { even
     <section ref={box} className={`pick-this${on ? ' is-set' : ''}`} aria-label="定下这一天">
       {it ? !swapTo && <h3 className="pick-set">{tidyUser(`${it.name}已定这天`)}<small>{tidy(daysTo(date, today) > 0 ? `还有 ${daysTo(date, today)} 天` : '就是今天')}</small></h3>
         : at.length ? <>{btn('换成这天', swap, `换好了，「今日」页会倒数。${old(at)}`)}{btn(again ? `再加这天，记成${again}` : '再加一天', () => fixDay(event, date, again ?? name), '加好了，「今日」页两天都会倒数。')}{again === '返程' && btn('不是回程，再出一趟', () => fixDay(event, date, name), '加好了，「今日」页两天都会倒数。') /* 一周跑几趟的（N12-3） */}</>
-          : <button type="button" className="pick-main" onClick={() => done(fixDay(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
-      {!at.length && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !isSang(label) && <p className="pick-small">{held
+          : !fixedHome && <button type="button" className="pick-main" onClick={() => done(fixDay(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
+      {!at.length && !fixedHome && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !isSang(label) && <p className="pick-small">{held
         ? <>{tidy(`先放着${!held.at ? '，不催你了' : held.now ? '' : `，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声${slowHold(event, held.name) && held.asks.length > 2 ? '，往后每月一回' : ''}`}。月历上这天圈着。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}

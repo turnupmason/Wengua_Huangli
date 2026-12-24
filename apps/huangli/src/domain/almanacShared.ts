@@ -518,6 +518,8 @@ export interface AlmanacJudgedData {
   tzDiff?: { bj: ZongTier; hours: string };
   /** 好时辰到几点为止；一直到这件事时段末尾的不写（decisive.ts goneToday）。 */
   till?: number;
+  /** 只有一两段能用的好日子，其中最好的一段（「15–17 点」，rank.ts bestIn）；写「只有 15–19 点能用，15–17 点最好」用。 */
+  best?: string;
   /** 第八轮第二轮 pick#17（X3-2）：不是交节日、这件事的时段里能用的时辰只剩一两个（如「卯时（5–7 点）」），列表、最吉卡注一句；不改等级和先后。 */
   few?: string;
   /** 日课单：这天的时辰按 domain/proHours.ts 分过了；没有这个记号（服务器还是旧的）的，候选卡不写钟点。 */

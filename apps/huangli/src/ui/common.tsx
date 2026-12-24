@@ -18,7 +18,7 @@ import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
 import { openAccount } from './AccountFrame';
-import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
+import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyBest, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { BIG_IDS, yiOrder } from '../domain/plain';
 import { bjLocal, guiyueDay, jieLocalDay, noHourDay, nowClock, ymd } from '../domain/almanacShared';
@@ -249,8 +249,8 @@ export const noHourSay = (ev?: string) => (ev === 'chuxing' ? '照常走，照�
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
-export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number }, ev?: EventId | 'all') =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyNow(ev, j, onlyHours(j, ev)), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all') =>
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**
@@ -769,7 +769,7 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{tidy(md(d.date))}{kind === 'best' && rank.byDate && <em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em>}</b>
-            {kind === 'best' && !/宴客|满月|百日|求医|看病|领证/.test(label) && onlyHours(d) && <span className="alm-rank-lead">{tidy(`这天${onlyHours(d)}。`)}</span>}
+            {kind === 'best' && !/宴客|满月|百日|求医|看病|领证/.test(label) && onlyHours(d) && <span className="alm-rank-lead">{tidy(`这天${onlyBest(onlyHours(d), d.best)}。`)}</span>}
             <span>{tidy(sayPage(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)))}</span>
             {kind === 'best' && rank.byDate && <span className="alm-rank-lead">{tidy([`${scope}办`, <Nw key="l">{`「${label}」`}</Nw>, near?.text(d) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(d)}」）`, '。', soonerSay(d.date)])}</span>}
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}

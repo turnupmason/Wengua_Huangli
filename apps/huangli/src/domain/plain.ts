@@ -471,7 +471,9 @@ export const GLOSS: Record<string, string> = {
 const termOf = (t: string, at?: string) => { const x = [at, GLOSS[t]].filter(Boolean).join('；'); return x ? `${t}日（${x}）` : `${t}日`; };
 
 /** 闽台通书（《剋择讲义》）的嫁娶大忌：只提醒、不降级（第三轮 F-33）。 */
-export const MINNAN_TAIL = '官修《协纪辨方书》不忌，留意即可'; // 2026-12-17：不说「只提醒、不降级」
+/** 只有闽台通书才避的俗忌（披麻日等），免费卡、页顶、会员日详情同一句（D-0047 第 65 条）。 */
+export const MINNAN_ONLY = '只有闽南、台湾一带讲究避开，别处照用';
+export const MINNAN_TAIL = `官修《协纪辨方书》不忌，${MINNAN_ONLY}`; // 2026-12-17：不说「只提醒、不降级」
 /** 这天有闽台通书另列的嫁娶忌（三杀、披麻、天狗、六十女逢凶日等）：好日子的等级旁加小字（第三轮 F-33）。 */
 export const minnanJi = (cautions: string[]) => cautions.some((c) => /《剋择讲义》列为(大忌|嫁娶忌)/.test(c) || /女逢\S日凶——.*闽台通书口径/.test(c));
 /** 《玉匣记》行嫁月表的「大利月」：不再当好处说（第三轮 F-32）；妨翁姑等月照旧降等。 */
