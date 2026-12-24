@@ -18,8 +18,8 @@ describe('下一趟的钟点（N18-R）', () => {
   it('9 点半不在 5–7、19–21 里；在 9–11 里', () => { expect(inHours('09:30', '挑 5–7 点、19–21 点')).toBe(false); expect(inHours('09:30', '9–11 点')).toBe(true); expect(inHours('09:30', '')).toBe(false); });
   it('自己开了「带上出远门」的，能走的平日子也说（N18-S）', () => {
     const t = (d: string) => (d === '2027-01-05' ? '平' : '凶');
-    expect(tripSays(['2027-01-05'], t, '', false, true)['2027-01-05']).toMatch(/照常走/);
-    expect(tripSays(['2027-01-05'], t, '', false)['2027-01-05']).toBe('');
+    expect(tripSays(['2027-01-05'], t, false, true)['2027-01-05']).toMatch(/照常走/);
+    expect(tripSays(['2027-01-05'], t, false)['2027-01-05']).toBe('');
   });
 });
 it('只剩一件，直接写是哪件（r36c-4）', () => {

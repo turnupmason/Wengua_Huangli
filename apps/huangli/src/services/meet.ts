@@ -5,7 +5,8 @@
 import { atHome, duoDays } from '../domain/duo';
 import { occurrences, plus } from '../domain/familyDays';
 import { openDays, type ForMe } from '../domain/forMe';
-import { awayDays } from '../domain/homeSay';
+import { awayDays, LITTLE } from '../domain/homeSay';
+import { isSecret } from '../domain/secret';
 import { readFamily } from './family';
 import { answerOf } from './homeLine';
 import { comingDates } from './picked';
@@ -21,8 +22,11 @@ export function isMate(name: string): boolean {
   const t = readTa(), s = loadStore(), j: Jia = s.sets[s.cur] ?? {};
   return PAIR.test(name) || (t?.name === name && (!!t.mate || (!j.single && t.birth !== meBirth(j) && [j.birth, j.nvBirth].includes(t.birth))));
 }
-const ownBig = (d: string) => comingDates('').find((x) => x.date === d && !!x.event && ['dinghun', 'jiaqu', 'banjia', 'kaiye', 'kaoshi', 'zhuangxiu'].includes(x.event) && answerOf(x) !== 'moved');
-export const outOn = (d: string): boolean => { const own = comingDates(''), b = ownBig(d); if (b && !bigDay(d)) return true; /* 自己有大事那天不劝约人（N25f-4） */ return own.some((x) => x.event === 'chuxing' && x.date === d) || awayDays(own).some(([a, b]) => d >= a && d <= b); };
+/** 自己那天定好的大事（签约、搬家、面试、手术、订婚……），办完的不算；理发、约饭是小事，出门另算。 */
+const ownBig = (d: string) => comingDates('').find((x) => x.date === d && !!x.event && !LITTLE.has(x.event) && x.event !== 'chuxing' && !answerOf(x));
+/** 自己有大事、又不是和 TA 一起的那天，先忙的是什么（N17g-2）；不想让人看见的不写名字；婚事、丧事、没有的给空。 */
+export const ownOn = (d: string): string => { const b = ownBig(d); return !b || b.sang || bigDay(d) || /^(dinghun|jiaqu)$/.test(b.event!) ? '' : isSecret(b.name, b.event) ? '你记下的那件事' : b.name; };
+export const outOn = (d: string): boolean => { const own = comingDates(''), b = ownBig(d); if (b && !bigDay(d)) return true; /* 自己有大事那天不劝约人（N25f-4、N17g-2） */ return own.some((x) => x.event === 'chuxing' && x.date === d) || awayDays(own).some(([a, b]) => d >= a && d <= b); };
 /** 两人自己记的在一起、结婚、领证；写着谁的（「爸妈结婚周年」）不算。 */
 const ours = () => readFamily().filter((x) => (x.kind === 'other' ? /^(我们)?(在一起|恋爱)/.test(x.name) : (x.kind === 'wed' || x.kind === 'cert') && !x.name));
 /** 这天是在一起满 100 天、在一起或结婚的周年，给叫法；不是给空。 */
@@ -33,9 +37,9 @@ export const bigDay = (d: string): string => comingDates('').find((x) => x.date 
 export const bigSince = (d: string): string => (/在一起满 100 天/.test(bigDay(d)) ? plus(d, -99) : ours().find((x) => occurrences(x, d)[0]?.date === d)?.from ?? '');
 /** me：本人从今天起 8 天的四格。days 里有今天的，今天就合适；best 两人都顺的那几天，没存 TA 的没有。 */
 export async function meetOf(all: ForMe[]): Promise<{ name: string; days: string[]; best: string[] }> {
-  const ta = closeTa(), me = all.filter((x) => !outOn(x.date));
+  const ta = closeTa(), me = all.filter((x) => !outOn(x.date) && !(ta && bigDay(x.date)) /* 纪念日本来就在一起，和「今天和 TA」一样不列 */);
   if (!ta || !me.length) return { name: '约人', days: openDays(me, 'ren'), best: [] };
-  const b = await forMeDays(ta.birth, all[0].date, all.length, {}); // TA 不套我家的生肖、坐向
-  const xs = duoDays(me, b);
+  const b = (await forMeDays(ta.birth, all[0].date, all.length, {}) /* TA 不套我家的生肖、坐向 */).filter((x) => me.some((m) => m.date === x.date)); // 中间去掉了几天，两边要对着同一天
+  const xs = duoDays(me, b, atHome(ta.name) /* 出门缓一缓的那天，不叫和老公出门（N23g-2） */);
   return { name: atHome(ta.name) ? `和${ta.name}出门` : `约${ta.name}`, days: xs.map((x) => x.d), best: xs.filter((x) => x.best).map((x) => x.d) };
 }

@@ -1,7 +1,7 @@
 import type { TodayShare } from './todayShare';
 import { evenDay, plainTip, type DayTip } from './dayTip';
 import type { PackedHours } from './goodHours';
-import { homeSay, homeTip, homeYi, notMyZao, shopDay, type Home } from './homeSay';
+import { folkLow, homeSay, homeTip, homeYi, notMyZao, shopDay, type Home } from './homeSay';
 /** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来；v 开车跑长途要避开的钟点（03-B）；own 这句说的是家里的事。yi 是大些的事，空的就用 p。h、v 由 z、jn 算（goodHours.ts），off 是冲主事的人的时辰（services/digest.ts 按我家写上）；cut 理发的好钟点只有清早的，「只有 7–9 点能用」（N36-A）。 */
 export interface DigestDay extends PackedHours { /** 大事多半不宜，有一两件还能办 */ md?: true; /** 忌里没有大事时，首页忌栏头两件：小组件不写「无特别所忌」（r27e-1） */ no?: string[]; /** 搬家那天只有几点能用（r33c-3） */ mv?: string; /** 宜栏没写、合看是吉的那天：理发也提一句（N36-G：前几天说「理发最近 9日」，到了 9 日只叫看书） */ k?: true; cut?: string; off?: string[]; d: string; w: string; l: string; n?: string; /** 没有节日的日子写时令：二九第 4 天 */ u?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true | 'sang'; p: DayTip }
 
@@ -48,7 +48,7 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     // 点了名叫人另挑的，按我家得真是凶（A1）
     const ji = x00.ji.filter((l) => (l === '大事' ? !BIG4.some((b) => /吉/.test(tier(x00.d, b) ?? '')) : /凶/.test(tier(x00.d, l) ?? '凶')));
     const x0 = ji.length === x00.ji.length ? x00 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x00, ji, ...(x00.ji[0] === '大事' ? { md: true as const } : {}) }); // 有一两件大事还能办的，小组件的忌也写「多数大事」（r27-C7）
-    const x = x0.e && notMyZao(home, x0.l) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x0;
+    const x = x0.e && (notMyZao(home, x0.l) || folkLow(home, x0.l)) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x0;
     // 每天那条、小组件：怀着的不拿出门说事（L05-G）
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
     const p = homeTip(home, x.d, x.b ?? '', x.p.k && /凶/.test(tier(x.d, x.p.k) ?? '') ? plainTip(x.d, x.b ?? '') : x.p);

@@ -151,7 +151,7 @@ describe('到 8 分还差的那一样', () => {
   it('十二天冲一回，隔两回也不是同一句（r35d-6）', async () => {
     const { talkOf } = await import('../src/domain/talk');
     const day = (d: string) => ({ d, w: '周四', l: '初一', t: '平', p: { t: '', s: '' }, s: '', yi: [], ji: [], h: '', v: '' }) as never;
-    const says = ['2026-12-31', '2027-01-12', '2027-01-24'].map((d) => talkOf(day(d), undefined, [], { who: '你' }).say.split('。')[0]);
+    const says = ['2026-12-31', '2027-01-12', '2027-01-24'].map((d) => talkOf(day(d), undefined, { who: '你' }).say.split('。')[0]);
     expect(new Set(says).size, says.join('/')).toBe(3);
   });
   it('早上那句：好时辰和避开的钟点撞上一截，只留一句（N18-U）', async () => {

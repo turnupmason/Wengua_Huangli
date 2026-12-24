@@ -29,9 +29,10 @@ afterEach(() => (vi.unstubAllGlobals(), vi.useRealTimers()));
 const at = (d: string) => { const [y, m, dd] = d.split('-').map(Number); vi.setSystemTime(new Date(y, m - 1, dd, 10, 0)); };
 const seed = (jia?: Jia) => (localStorage.clear(), jia && localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [jia] })));
 /** 今日页：等常看、总评，以及宜栏旁的等级（useYiTier）取到。 */
-async function today(d: string, o: { jia?: Jia; free?: boolean; now?: string } = {}) {
+async function today(d: string, o: { jia?: Jia; free?: boolean; now?: string; hair?: boolean } = {}) {
   member = !o.free;
   seed(o.jia);
+  if (o.hair) localStorage.setItem('huangli.last.v1', JSON.stringify({ e: 'titou' })); // 看过理发的，首句才天天说「理发改天」（N13g-4）
   at(o.now ?? d);
   const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} member={!o.free} free={!!o.free} />);
   await waitFor(() => expect(r.container.querySelector('.today-hero button.is-often b')).not.toBeNull(), { timeout: 8000 });
@@ -81,13 +82,14 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
   });
   it('12/13（月忌）、2/3（四绝）会员、免费：宜栏不说「日常照常」，总评不说「平常干活、买卖照常」', async () => {
     for (const free of [false, true]) for (const d of ['2026-12-13', '2027-02-03']) {
-      const r = await today(d, { free });
+      const r = await today(d, { free, hair: true });
       expect(T(r, '.leaf-yiji .is-yi .none')).toBe('没有特别宜办的大事；做家务、收拾屋子这些照常'); // D-0042（L02-2）：空着的宜栏写照常能做的
       expect(T(r)).not.toMatch(/日常照常/);
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(fullSum(r)).toMatch(/四绝[^。]*。理发另有一条：逢「[^」]+」，老书说不宜/); // D-0042（L01-5）：点「为什么」说原因；第九轮 D3（k10-T1）：说出是哪条
+        expect(fullSum(r)).toMatch(/叫四绝，说不宜出远门；近处走动、上班不管。.*理发另有一条：逢「[^」]+」，老书说不宜/);
+        expect(fullSum(r)).not.toMatch(/今天逢四绝日|上班、平常出门照常/); // 刚答过的不再说一遍 // D-0042（L01-5）：点「为什么」说原因；第九轮 D3（k10-T1）：说出是哪条
       }
       r.unmount();
     }

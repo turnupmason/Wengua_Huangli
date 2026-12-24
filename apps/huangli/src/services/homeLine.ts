@@ -185,7 +185,7 @@ export const waiting = (x: { name: string; date: string }, today: string) => ((w
 export const nextSay = (x: { name: string; date: string; event?: EventId }) => isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
 
 /** 问话那一行，首页倒数和选日子同一句。 */
-export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
+export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: isSecret(x.name, x.event) ? '那件事，办得怎么样？' /* 和提醒一样不写名字（N23g-1） */ : askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
 /** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
 export function bornAsk(today: string): { name: string; date: string } | undefined {
   const s = loadStore();
@@ -207,12 +207,22 @@ const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
-/** 存的那份旧了就重算；daily：隔了天的也算旧。重算并存下的给 true。 */
+let going: { at: string; p: Promise<boolean> } | undefined;
+/** 农历的那些算好存本机；几处同时要的只算一回。存下了给 true：手机存满了的，不再一遍遍重算。 */
+export function loadSoon(today: string): Promise<boolean> {
+  const key = soonKey(), at = `${today}\n${key}`;
+  if (going?.at !== at) going = { at, p: import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), ji: m.jiBefore(today) })).then((x) => { try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, ...x })); return true; } catch { return false; /* 存不了：定好的日子照样倒数 */ } }).finally(() => { going = undefined; }) };
+  return going.p;
+}
+/** 从今天起 n 天里的忌日、做七、生日，存着的那份够不够用。没填过家里人的不用算。 */
+export const soonOk = (today: string, n = 8): boolean => { const s = soonSaved(); return !['huangli.family.v1', 'huangli.jia.v2', 'huangli.ta.v1'].some((k) => localStorage.getItem(k)) || (s?.key === soonKey() && daysTo(today, s.at) + Math.min(n, 40) <= 40); };
+/** 不够用的先算好。每天那句、四格、提醒都先等它：新手机、隔了一个多月才开，和天天开的说同一句（第二十九批）。断网算不了的，照没有说。 */
+export const withSoon = (today: string, n = 8): Promise<void> => (soonOk(today, n) ? Promise.resolve() : loadSoon(today).then(() => {}, () => {}));
+/** 存的那份旧了就重算；daily：隔了天的也算旧。重算了、也存下了的给 true（手机存满了存不下，再问就一遍遍重算）。 */
 export async function freshSoon(today: string, daily = false): Promise<boolean> {
-  const key = soonKey(), s = soonSaved();
-  if (s?.key === key && s.ji && (!daily || s.at === today)) return false;
-  const m = await import('./homePlan'), x = { items: await m.soonDays(today), ji: m.jiBefore(today) };
-  try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, ...x })); return true; } catch { return false; /* 存不了：定好的日子照样倒数 */ }
+  const s = soonSaved();
+  if (s?.key === soonKey() && s.ji && (!daily || s.at === today)) return false;
+  return loadSoon(today);
 }
 /** 推日子以前先过这一步：记过忌日的，刚记下、刚定了别的日子还没回过首页，存的那份是旧的，忌日当天会照推（N37g-1）。 */
 export const sangReady = async (today: string): Promise<void> => { if (readFamily().some((x) => x.kind === 'ji')) await freshSoon(today).catch(() => false); };
