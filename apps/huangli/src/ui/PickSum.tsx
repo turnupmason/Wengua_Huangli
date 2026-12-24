@@ -5,7 +5,7 @@ import { tidy } from './tidy';
 export const LocalSay = ({ day, name }: { day: string; name: string }) => <details><summary>{tidy(`${day}有的地方有讲究`)}<span className="go" aria-hidden="true"> ›</span></summary><p>{tidy(`闽南、台湾一带的通书嫁娶避这天，书上叫「${name}」。别处不讲究，家里也不讲究的，照办就好。`)}</p></details>;
 export interface SumRow { date: string; pre?: string; day: string; tier: string; say: string }
 /** 选日子免费结论卡（第十一轮）：标题一句，头两行整行能点，第一行字最大；第三天起、为什么、几部书怎么说收进一行。恒两格一行，和等待时一样高，月历不跳（e2e/pick-stable.cjs）。 */
-export function PickSum({ title, note, good, rows, more, wait, say, go, next, foot, children }: { title: string; /** 标题旁边的小字 */ note?: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; go: (d: string) => void; next?: ReactNode; foot: string; children: ReactNode }) {
+export function PickSum({ title, note, good, rows, more, wait, say, go, next, foot, tail, children }: { title: string; /** 标题旁边的小字 */ note?: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; go: (d: string) => void; next?: ReactNode; foot: string; /** 小字下面另起一行的入口（国庆这几天挨个比） */ tail?: ReactNode; children: ReactNode }) {
   const row = (r: SumRow, first = false) => (
     <button key={r.date} type="button" className={`pick-sum-row${first ? ' is-first' : ''}`} onClick={() => go(r.date)}>
       <span>{r.pre}<b className="alm-nw">{r.day}</b> <em className={`seal${r.tier === '上吉' ? ' is-top' : ''}`} data-lv={r.tier}>{r.tier}</em></span>
@@ -23,6 +23,7 @@ export function PickSum({ title, note, good, rows, more, wait, say, go, next, fo
         {next}
       </div>
       <small>{tidy(foot)}</small>
+      {tail}
     </div>
   );
 }

@@ -34,6 +34,8 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
 const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu } = pickDefaults(e, s.sets[s.cur] ?? {}, nowClock().day); return { e, couple, zhu }; };
 /** 那天挑几点，「11–13 点」；不挑钟点的、取不到的给空。 */
 export const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
+/** 同上，那天只有几点能用的照那几点说：理发页写「只有 15–19 点能用」，提醒里不另说 15–17 点（N37g-3）。 */
+const clockOf = async (e: EventId, { date, note }: GoodDay) => /只有 (.+?点)能用/.exec(note)?.[1] ?? clockAt(e, date);
 /** 头一个合适的日子；七天内有周末也合适的，先给周末（r02-O），调休上班的不算周末。 */
 async function firstCut(from: string, n: number): Promise<(GoodDay & { early?: string; rush?: string }) | undefined> {
   const today = nowClock().day, all = ((await goodDays(from, n, [itemOf('titou')])).titou ?? []).filter((v) => !bigOn(today, v.date)), day = all.filter((v) => !isEve(v.date)), xs = day.length ? day : all; // 除夕店关得早，有别的就不推它（N09-新5）
@@ -72,15 +74,15 @@ export interface Cut extends GoodDay { say: string; zheng: string; /** 只有晚
 export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | undefined> {
   const x = await firstCut([from, plus(cut, 21)].sort()[1], 24);
   if (!x) return undefined;
-  const out = await afterZheng(x.date), sayOf = async (d: string) => { const h = await clockAt('titou', d); return `${mdOf(d)}（${weekOf(d)}）${h && ` ${h}`}`; };
-  const [say, zheng, late] = await Promise.all([sayOf(x.date), zhengSay(x.date, out), out && sayOf(out.date)]);
-  return { ...x, say, zheng, ...(/ (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
+  const out = await afterZheng(x.date), sayOf = async (g: GoodDay) => { const h = await clockOf('titou', g); return `${mdOf(g.date)}（${weekOf(g.date)}）${h && ` ${h}`}`; };
+  const [say, zheng, late] = await Promise.all([sayOf(x), zhengSay(x.date, out), out && sayOf(out)]);
+  return { ...x, say, zheng, ...(say.includes('、') ? {} /* 不止一段的，早晚都行 */ : / (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
 /** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。这天去不了的话，1月23日（周六）11–13 点也可以」。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {
   if (e === 'jiaqu' && !itemOf(e).couple) return '';
   const xs = (await goodDays(date, 16, [itemOf(e)]).catch(() => ({} as Awaited<ReturnType<typeof goodDays>>)))[e] ?? [];
-  const alt = xs.find((x) => x.date > date), h = alt ? await clockAt(e, alt.date) : '';
+  const alt = xs.find((x) => x.date > date), h = alt ? await clockOf(e, alt) : '';
   return [xs[0]?.date === date && `宜${name}`, alt && `这天去不了的话，${mdOf(alt.date)}（${weekOf(alt.date)}）${h && ` ${h}`}也可以`].filter(Boolean).join('。');
 }
 /** 只列得下 n 天的：最近、更好的一定在，其余近的在前。 */

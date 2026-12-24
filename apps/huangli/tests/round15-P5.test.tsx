@@ -65,7 +65,7 @@ describe('E1：只有几天能办、都是凶的', () => {
   it('先比看过的，假期里比整个假期，周末比这两天', () => {
     expect(fewDays('2026-12-29', ['2026-12-27', '2026-12-28'], cnHol, D0)).toEqual({ say: '看过的这 3 天', days: ['2026-12-27', '2026-12-28', '2026-12-29'] });
     expect(fewDays('2027-10-01', [], cnHol, D0)).toMatchObject({ say: '国庆这 7 天', long: true });
-    expect(fewDays('2027-05-02', ['2027-05-01'], cnHol, D0)?.say).toBe('劳动这 5 天');
+    expect(fewDays('2027-05-02', ['2027-05-01'], cnHol, D0)?.say).toBe('五一这 5 天');
     expect(fewDays('2027-01-17', [], cnHol, D0)?.days).toEqual(['2027-01-16', '2027-01-17']);
     expect(fewDays('2027-01-13', [], cnHol, D0)).toBeNull();
   });
