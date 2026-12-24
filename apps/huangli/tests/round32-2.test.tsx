@@ -47,6 +47,8 @@ const fill = (who: string) => {
   for (const [k, v] of Object.entries(p.ls ?? {})) localStorage.setItem(k, JSON.stringify(v));
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00', picked: true }));
 };
+/** 分享写「这天」，别的地方写「今天」；吉利的日子他自己要缓三件以上的，首句不说「日子吉利」：去掉这几个字再比。 */
+const bare = (s: string) => s.replace(/今天|这天|日子吉利，|是个好日子，|日子好，/g, '');
 /** 换一部手机：各留各的本机资料。 */
 const keep = () => JSON.stringify(Object.entries(localStorage));
 const swap = (s: string) => { localStorage.clear(); for (const [k, v] of JSON.parse(s) as [string, string][]) localStorage.setItem(k, v); };
@@ -90,7 +92,7 @@ describe.each(Object.keys(WHO))('同一天只有一句：%s', (who) => {
       if (wid.has(d) && !/^胎神在/.test(wid.get(d)!)) { n++; if (wid.get(d) !== t.t) bad.push(`${d} 小组件\n  新开 ${t.t}\n  小组件 ${wid.get(d)}`); }
       // 分享出去的不带他自己的四格和家里的事（怀孕、开店、忌日），别的人宜的、那件小事照样是首句这几件
       const yi = NICE.filter((v) => t.share.includes(v) && !t.share.includes('：')), hit = /冲(你|丈夫|妻子)/.test(want);
-      if (!/怀着|有店|白事|忌日|在外面/.test(who) && !t.own && !hit && !t.mute && (yi.length ? yi.every((v) => t.good(v)) /* 发给别人的照通用的，按他自己算不宜的首句不说 */ && !want.includes(t.share.replace(/日子吉利，|是个好日子，|日子好，|。$/g, '').replace(/^今天/, '')) : !t.share.includes(t.tip!.t))) bad.push(`${d} 分享\n  新开 ${want}\n  分享 ${t.share}`);
+      if (!/怀着|有店|白事|忌日|在外面/.test(who) && !t.own && !hit && !t.mute && (yi.length ? yi.every((v) => t.good(v)) /* 发给别人的照通用的，按他自己算不宜的首句不说 */ && !bare(want).includes(bare(t.share).split(/，也|。/)[0]) : !t.share.includes(t.tip!.t))) bad.push(`${d} 分享\n  新开 ${want}\n  分享 ${t.share}`);
       // 二十天里没有一模一样的一句（胎神在哪、家里的事是当天的数，不算）
       const xs = want.split('。').filter(Boolean).map((v) => v.replace(/^今天/, ''));
       for (const v of xs) { const again = said.find((y) => y.d > plus(d, -20) && y.xs.includes(v)); if (again && !t.own && !/^胎神在/.test(v)) bad.push(`${d} 重了 ${again.d}：${v}`); }
