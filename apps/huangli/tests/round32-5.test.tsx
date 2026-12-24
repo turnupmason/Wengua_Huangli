@@ -321,14 +321,14 @@ describe('出车：每天只写跑长途避开几点（r03g-1、r03 要什么、
     expect(r.txt).toMatch(/出车[\s　]*6 点走/);
     expect(r.lines.filter((l) => /^出远门$|^出行$/.test(l))).toEqual([]);
   }, 60000);
-  it('搜「出车」：选每周几紧跟在答案卡下面，整页只有一处（N12f-8）', async () => {
+  it('搜「出车」：选每周几在答案卡上面（大字号下排在卡后头就出了第一屏），整页只有一处（N12f-8）', async () => {
     at('2026-12-24T09:20');
     const order: string[] = [];
     await see('#/pick?e=chuxing', { member: false, ls: { 'huangli.said': { e: 'chuxing', w: '出车' } }, tag: 'saychuche', act: async (c) => {
       await waitFor('.next-thing .next-link')(c);
       for (const x of c.querySelectorAll('.pick-sum, .next-thing .next-link, .alm-calhead')) order.push(x.className.includes('next-link') ? x.textContent!.replace(/[\u200b\u2060]/g, '') : x.className.includes('pick-sum') ? '卡' : '月历');
     } });
-    expect(order.slice(0, 3)).toEqual(['卡', '常跑车的，选每周哪几天出车 ›', '月历']);
+    expect(order.slice(0, 3)).toEqual(['常跑车的，选每周哪几天出车 ›', '卡', '月历']);
     expect(order.filter((x) => /常跑车的/.test(x))).toHaveLength(1);
   }, 60000);
   it('App：选完周几给「每趟早上叫我」；说过不用、自己关掉的，不再问（r03g-3）', async () => {

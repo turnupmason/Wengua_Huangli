@@ -375,7 +375,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
 }
 
 /** 「已经办完了」（30 天验收 r16-1）：选哪天办的，记进「办过的事」；成串的接着问顺不顺利、给下一件，看病、手术、丧事只说一句收尾。 */
-export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' | 'name' | 'date' | 'event' | 'sang' | 'hash'>; today: string; close: () => void }) {
+export function DoneEarly({ item, today, close, top }: { item: Pick<LineItem, 'key' | 'name' | 'date' | 'event' | 'sang' | 'hash'>; today: string; close: () => void; /** 首页那一行眼下写的问话：一样的卡里不再写 */ top?: string }) {
   const [on, setOn] = useState(item.date < today ? item.date : today);
   const [ok, setOk] = useState(item.date === today); // 就是今天的，点一下就记，不再问哪天（N16-8）
   const [err, setErr] = useState('');
@@ -387,7 +387,7 @@ export function DoneEarly({ item, today, close }: { item: Pick<LineItem, 'key' |
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { const b = box.current?.firstElementChild, r = b?.getBoundingClientRect(); if (r && (r.top < 80 || r.top > innerHeight - 120)) b!.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }); }, []);
   if (ok) {
-    if (sang || (!care && asks(name))) return <div ref={box} style={{ display: 'contents' }}><AfterAsk item={{ ...item, date: on, of: name, name: askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : mdOf(on), sang) }} today={today} /></div>;
+    if (sang || (!care && asks(name))) { const q = askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : mdOf(on), sang); return <div ref={box} style={{ display: 'contents' }}><AfterAsk item={{ ...item, date: on, of: name, name: q }} today={today} solo={!sang && q === top} /></div>; }
     return <DoneCard item={{ ...item, date: on }} today={today} say={`${doneSay(name, sang, event)}。`} />;
   }
   const save = () => {
@@ -629,11 +629,11 @@ const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'cent
 export function LineMore({ items, today, done = '' }: { items: LineItem[]; today: string; /** 首句旁边点了「剪完了」的那件（r02e-1） */ done?: string }) {
   // 答过的问话还要接着给下一件，不能一答就收走
   const [asked] = useState(() => items.filter((x) => x.ask && !x.reno /* 整条线里就有「验过了」 */));
-  const [solo] = useState(items.length === 1); // 只有一件：上面那一行就是这句问话，卡片里不再写一遍，只留给读屏
+  const [one] = useState(items.length === 1), top = items[0]?.ask ? items[0].name : '', solo = (x: LineItem) => one || x.name === top; // 上面那一行就是这句问话的，卡片里不再写一遍，只留给读屏（D-0046 三.10；有别的事排在后面的也一样，g29）
   // 点了「已经办完了」「已经生了」，那一件就不在单子里了，要说的话留在这儿
   const [fin, setFin] = useState<LineItem | null>(null);
   useEffect(() => { const x = done && items.find((v) => `${v.name}|${v.date}` === done); if (x) setFin(x); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps -- 点一下记一回
-  const [said, setSaid] = useState(''), [bye, setBye] = useState(false), car = useDrive();
+  const [said, setSaid] = useState(''), [bye, setBye] = useState(''), car = useDrive();
   // 刚答完一件，底下别的事先不放「已经办完了」，免得点错（N02-5）
   const [ans, setAns] = useState('');
   const holds = asked.filter((x) => x.ask === 'hold' && items.some((v) => v.key === x.key)); // 先放着的有几件，答完一件再问下一件
@@ -645,10 +645,10 @@ export function LineMore({ items, today, done = '' }: { items: LineItem[]; today
   const line = reno && <li key="reno" className="next-thing"><RenoLine x={reno} today={today} /></li>;
   return (
     <ul className="next-more">
-      {asked.filter((x) => !(holds.indexOf(x) > 0)).map((x) => <li key={x.key}>{x.ask === 'born' ? !said && <BornAsk item={x} today={today} done={setSaid} solo={solo} /> : x.ask === 'hold' ? <HoldAsk item={x} today={today} solo={solo} /> : x.ask === 'pass' ? <PassAsk item={x} /> : x.ask === 'debt' ? <DebtAsk item={x} today={today} /> : x.ask === 'next' ? <DoneCard bare={x.key !== last} item={{ ...x, name: x.of! }} today={today} say={`${doneSay(x.of!, false, x.event)}。`} /> : <AfterAsk item={x} today={today} bare={x.key !== last} solo={solo} onAns={() => setAns(x.key)} />}</li>)}
+      {asked.filter((x) => !(holds.indexOf(x) > 0)).map((x) => <li key={x.key}>{x.ask === 'born' ? !said && <BornAsk item={x} today={today} done={setSaid} solo={solo(x)} /> : x.ask === 'hold' ? <HoldAsk item={x} today={today} solo={solo(x)} /> : x.ask === 'pass' ? <PassAsk item={x} /> : x.ask === 'debt' ? <DebtAsk item={x} today={today} /> : x.ask === 'next' ? <DoneCard bare={x.key !== last} item={{ ...x, name: x.of! }} today={today} say={`${doneSay(x.of!, false, x.event)}。`} /> : <AfterAsk item={x} today={today} bare={x.key !== last} solo={solo(x)} onAns={() => setAns(x.key)} />}</li>)}
       {said && <li role="status">{tidyUser(said)}<a href="#/wode">{tidy('看宝宝的日子')}<span className="go" aria-hidden="true"> ›</span></a></li>}
-      {bye && <li role="status" ref={intoView}>{tidy('好，不再提醒出车。') /* 那一行收走了，留句话，不剩一条空框（N12g-5） */}</li>}
-      {fin && <li key={fin.key}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></li>}
+      {bye && <li role="status" ref={intoView}>{tidy(bye) /* 那一行收走了，留句话，不剩一条空框（N12g-5） */}</li>}
+      {fin && <li key={fin.key}><DoneEarly item={fin} today={today} close={() => setFin(null)} top={top} /></li>}
       {renoAt === 0 && line}
       {rest.map((x) => (
         <li key={x.key} className={`next-thing${x.sang ? ' is-sang' : ''}${x.guest ? ' is-guest' : ''}`}>
@@ -660,7 +660,7 @@ export function LineMore({ items, today, done = '' }: { items: LineItem[]; today
           {/* 订了婚、还没定过大礼的，婚礼这一行里一直留着（r11c-1） */}
           {x.event === 'jiaqu' && !/领证/.test(x.name) && doneDates(today).some((v) => /^(订婚|定亲|文定|提亲)/.test(v.name)) && !comingDates('').some((v) => /过大礼|下聘|聘礼|彩礼|纳采/.test(v.name)) && <p><a href={`#/pick?e=dinghun&m=${today.slice(0, 7)}&n=${encodeURIComponent('过大礼')}`}>{tidy('过大礼还没定：订婚以后、婚礼以前，去挑')}<span className="go" aria-hidden="true"> ›</span></a></p>}
           {(x.key.startsWith('drive|') || (x.event === 'chuxing' && car.on)) && <Trips today={today} date={x.date} />}
-          {TEMPLE.has(x.event) && x.date === today && nowClock().h >= 15 ? <TempleNext lead event={x.event!} name={x.name} date={x.date} today={today} /> /* 从庙里回来了，不再说几点去好（N23 要什么） */ : x.key.startsWith('drive|') ? <DriveAsk date={x.date} onQuit={() => setBye(true)} /> : (x.event || prepOf(x.name)) && !x.note && !x.guest && <PickMore item={x} today={today} />}
+          {TEMPLE.has(x.event) && x.date === today && nowClock().h >= 15 ? <TempleNext lead event={x.event!} name={x.name} date={x.date} today={today} /> /* 从庙里回来了，不再说几点去好（N23 要什么） */ : x.key.startsWith('drive|') ? <DriveAsk date={x.date} onQuit={setBye} /> : (x.event || prepOf(x.name)) && !x.note && !x.guest && <PickMore item={x} today={today} />}
           {x.due && !said && <div className="home-acts"><Born due={x.date} today={today} done={setSaid} /></div>}
           {!x.event && !x.sang && x.date === today && memoDone(x.name) && <button type="button" className="is-quiet" onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button> /* 交完了不用去「去掉」（N38f-2） */}
           {x.event && !ans && <button type="button" className="is-quiet" onClick={() => setFin(x)}>{tidyUser(`${x.name}：已经${finWord(x.name)}`)}</button>}
