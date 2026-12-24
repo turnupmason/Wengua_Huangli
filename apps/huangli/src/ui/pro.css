@@ -255,6 +255,8 @@ div.pro-warn p { margin: 0; }
   /* 横排客户单尽量让最后一项与签章同页。 */
   .pro-print .print-sheet:not(.ps-check) .ps-table,
   .pro-print .print-sheet:not(.ps-check) .ps-table tbody tr:last-child { break-after: avoid; }
+  /* 第三十批 7-5：表格和落款中间夹着做七时也一样，落款不单独落到下一页 */
+  .pro-print .print-sheet:not(.ps-check) .ps-qi { break-inside: avoid; break-after: avoid; }
   /* 长备注允许跨页，否则首行会连表头一起被推到第二页。 */
   .pro-print .ps-table tbody tr:has(.ps-note) { break-inside: auto; }
   /* J-16：核对单一项的依据常常大半页，整行不拆就会把它推到下一页、上一页空出一大块；核对单允许跨页（表头每页重印） */
@@ -301,6 +303,8 @@ div.pro-warn p { margin: 0; }
 .ps-red-body .ps-fenjin span + span { margin: 6mm 0 0; }
 .ps-red-item { margin: 0 0 0 3mm; padding: 0 0 0 3mm; border-left: 1px solid rgba(40, 10, 5, 0.35); }
 .ps-red-item h2 { margin: 0 0 0 1mm; font: 600 1.25em 'Noto Serif SC', serif; letter-spacing: 0.2em; }
+/* 第三十批 7-4：最后一项紧挨落款时，两条竖线并成一条 */
+.ps-red-item:has(+ footer:not(.is-bare)) { border-left: 0; }
 .print-sheet.ps-red footer { margin: 0; margin-block-start: auto; padding: 0 4mm 0 0; border: 0; border-right: 1px solid rgba(40, 10, 5, 0.5); }
 .print-sheet.ps-red .ps-office { color: #000; letter-spacing: 0.2em; }
 .ps-red-body .ps-seal { margin: 6mm 0; border-color: #1a0b08; color: #000; }
@@ -649,3 +653,17 @@ div.pro-warn p { margin: 0; }
   .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="公历"] { grid-column: 1 / 11; padding-inline-end: 0; }
   .pro-print.print-wrap .print-sheet:not(.ps-check, .ps-red, .ps-many) tbody tr:only-child td[data-k="时辰"] { grid-area: 2 / 11 / auto / -1; text-align: start; }
 }
+
+/* 第三十批（第 7 组） */
+/* 7-9：折成两行的标签、小字、时辰那句、预览上方的说明，行距同全站 1.6（原来没写，跟着浏览器） */
+.app .pro-page .pro-form label, .app .pro-page .pro-hours, .print-tools > span { line-height: 1.6; }
+/* 7-9：窄屏上折成两行的卡片标题（「房子的坐山资料（竖造）：坐卯山」） */
+.app .pro-page .pro-card > h3 { line-height: 1.4; }
+/* 7-9：两日比较里的等级章用宋体那一套里的 15；坐山表的表头不用 700 */
+.pro-cmp .seal-inline { font-size: var(--fs-md); }
+.pro-shantable th { font-weight: 600; }
+/* 7-9：装修工序里正在看的那一行，底色的角同别的按钮 */
+.pro-stages .pro-summary button[aria-current] { border-radius: 10px; border-bottom-color: transparent; }
+/* 7-10：句子后面的「改一下」「不比了」「修改备注」，点得到的范围上下各放大 */
+.app .pro-page .pro-why > button.dj-inline { position: relative; }
+.app .pro-page .pro-why > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
