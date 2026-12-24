@@ -29,7 +29,7 @@ describe('P1 出行看日子（F32：大字照选日子，专书作另一说）'
     const r = chuxing('2027-02-20');
     expect(r.huangsha).toBe(true);
     const v = dayVerdict(r);
-    expect(v.bad.join()).toContain('《董公》说是黄沙日');
+    expect(v.bad.join()).toContain('《董公选择日要览》说是黄沙日');
     expect(v.v).toBe(v.good.length - v.bad.length <= -2 ? '不宜' : v.good.length - v.bad.length >= 2 ? '宜' : '平');
     expect(bookSay(['诸葛出行图是吉日'], [])).toBe('只有一样说好');
     expect(bookSay([], ['巳日各月都不宜出门'])).toBe('只有一样说不好');

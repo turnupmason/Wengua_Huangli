@@ -166,7 +166,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const aoGrade = aoName && Object.entries(t.aotou!.等級).find(([, ns]) => ns.includes(aoName))?.[0];
   const aoSay = AO_GRADE[aoGrade ?? ''] ?? '书中未分等';
   // 按语（第三轮试用 n3 y1 y3 y4 m5）：两书命宫起法相同，只是两宫相配的名目不同；不说「排法不同」
-  const aoLine = aoName ? (aoSay[0] === grade[0] && (AO_NAME[aoName] ?? aoName) === cls ? `《鳌头通书》的表也这样配。` : `《鳌头通书》的表把男 ${mgx} 宫配女 ${fgx} 宫叫「${AO_NAME[aoName] ?? aoName}」${aoSay[0] === grade[0] ? `，算${aoSay}` : '。两书命宫起法相同，两宫配名不同（《鳌头》的配名与八宅游年一致），所以等级不同'}。`) : ''; // 2026-12-17：等级一样的不讲两书怎么不同
+  const aoLine = aoName ? (aoSay[0] === grade[0] && (AO_NAME[aoName] ?? aoName) === cls ? `《鳌头通书》的表也这样配。` : `《鳌头通书》的表把男 ${mgx} 宫配女 ${fgx} 宫叫「${AO_NAME[aoName] ?? aoName}」${aoSay[0] === grade[0] ? `，算${aoSay}` : '。两书命宫起法相同，两宫配名不同（《鳌头通书》的配名与八宅游年一致），所以等级不同'}。`) : ''; // 2026-12-17：等级一样的不讲两书怎么不同
   // 正文只说结论，两书对照收进 more 折起来（第四轮 I-14：九宫段落太长）；不同时正文点一句
   add('吕才九宫合婚', `${BOOK}《臞仙肘后神枢》${aoName ? '《鳌头通书》' : ''}`, grade === '上婚' ? '吉' : grade === '中婚' ? '中' : '凶',
     '唐代吕才传下的合婚法，又叫九宫合婚、三元合婚。先按出生年给男女各定一个「命宫」（九宫中的一宫，男女算法不同），再看两宫相配属于哪一类：生气、天医、福德为上等婚；归魂、游魂、绝体为中等婚；五鬼、绝命为下等婚。清代北京开「龙凤帖」就用这个法分三等。',

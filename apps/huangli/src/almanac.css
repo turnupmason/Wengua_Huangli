@@ -81,7 +81,7 @@
   .alm-jia-lunar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alm-jia-lunar > input { grid-column: 1 / -1; }
 }
-.alm-jia-fine > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md) var(--sn); color: var(--zhu); }
+.alm-jia-fine > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md)/1.5 var(--sn); color: var(--zhu); }
 .alm-jia-fine[open] { display: grid; gap: 10px; }
 .alm-jia-places { display: grid; gap: 8px; }
 .alm-jia-place { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px dashed var(--rule-2); }

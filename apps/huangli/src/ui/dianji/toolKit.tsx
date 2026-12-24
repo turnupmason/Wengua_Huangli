@@ -13,7 +13,7 @@ import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia
 import { exName, putTa, useTa } from '../../services/ta';
 import { hasNativeBridge } from '../../services/platform';
 import { NO_NOTIFY, readRemind, taOn, turnOn } from '../../services/remind';
-import { shareCard, copyWords } from './toolShare';
+import { CARD_NOTE, cardLine, shareCard, copyWords } from './toolShare';
 import { noteRecent } from '../../domain/dianji';
 import { joinLabel } from '../../domain/products';
 
@@ -297,6 +297,8 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
  * 把对方也存下（N17-4）：恋爱中合婚、宿曜看两人的，结论下问一次；一点就存进「今天和 TA」，自己的生日没存过的一起存。
  * me、ta：自己和对方；合婚说不出哪位是自己的给 pair，点「我是男方」「我是女方」就知道另一位是 TA。已经存过 TA、替别人算的不问。
  */
+/** 称呼里有英文字母的（TA、Amy）：和挨着的汉字之间留一个空格（「把 TA 存下」「今天和 TA」；f30-5）。 */
+export const gapName = (s: string) => s.replace(/([\u4e00-\u9fff])(?=[A-Za-z])|([A-Za-z])(?=[\u4e00-\u9fff])/g, '$1$2 ');
 export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pair?: [Someone, Someone]; call: string }) {
   const [jia, save] = useJia();
   const had = useTa();
@@ -314,17 +316,17 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
     if (askSide(jia)) { const self = a.birth === jia.birth ? '男' : a.birth === jia.nvBirth ? '女' : undefined; if (self) save({ ...jia, self }); } else if (!mine) save(putBirth(jia, a));
     setState('saved');
   };
-  if (state === 'saved' && had) return <p className="dj-save no-print" role="status">{tidyUser(had.quiet ? `好，${had.name}只记着，不提醒。想看哪天，今日页「今天和${had.name}」里点一下。` : `存好了。每天打开今日页，最上面那块就有「今天和${had.name}」：合不合适见，往后哪天约。`)}<a className="dj-inline" href="#/today">去看看</a>{hasNativeBridge() && !had.quiet && (ok === undefined ? !ring && <button type="button" className="dj-inline" onClick={() => void turnOn({ ta: true, birth: true }).then(setOk)}>{tidyUser(`${had.name}的生日、合适见的日子，到时说一声`)}</button> : <><br />{tidy(ok ? '好，到时说一声。' : NO_NOTIFY)}</>)}</p>;
+  if (state === 'saved' && had) return <p className="dj-save no-print" role="status">{tidyUser(gapName(had.quiet ? `好，${had.name}只记着，不提醒。想看哪天，今日页「今天和${had.name}」里点一下。` : `存好了。每天打开今日页，最上面那块就有「今天和${had.name}」：合不合适见，往后哪天约。`))}<a className="dj-inline" href="#/today">去看看</a>{hasNativeBridge() && !had.quiet && (ok === undefined ? !ring && <button type="button" className="dj-inline" onClick={() => void turnOn({ ta: true, birth: true }).then(setOk)}>{tidyUser(gapName(`${had.name}的生日、合适见的日子，到时说一声`))}</button> : <><br />{tidy(ok ? '好，到时说一声。' : NO_NOTIFY)}</>)}</p>;
   if (had || state === 'no' || no() === 'ta' || (no() && !mine) || (other ? !other.birth || (!!mine && self?.birth !== mine) || self?.birth === other.birth : !pair || !!mine)) return null;
   return (
     <section className="dj-save no-print" aria-label="把对方存下">
-      <p>{tidyUser(`把${name.trim() || call}存下，以后天天看你俩哪天合适见。`)}</p>
+      <p>{tidyUser(gapName(`把${name.trim() || call}存下，以后天天看你俩哪天合适见。`))}</p>
       <label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label>
       <div className="dj-share">
         {other ? <><button type="button" onClick={() => put(self!, other)}>存下</button><button type="button" onClick={() => put(self!, other, true)}>只记着，不提醒</button></> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>存下，我是{s}方</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, 'ta'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
       </div>
-      <p><small>{tidy(`存下以后，${name.trim() || 'TA '}的生日也记进「家里的日子」${ring ? '，到日子、合适见面的前一晚会提醒' : ''}。${stays('home', '生日和称呼')}。`)}</small></p>
+      <p><small>{tidy(gapName(`存下以后，${name.trim() || 'TA'}的生日也记进「家里的日子」${ring ? '，到日子、合适见面的前一晚会提醒' : ''}。${stays('home', '生日和称呼')}。`))}</small></p>
     </section>
   );
 }
@@ -337,7 +339,7 @@ export function ShareBar({ tool, big, lines, path }: { tool: string; big: string
     <div className="dj-share no-print">
       {/* 第十一轮 r38-2：地址里带着结果的，图上的二维码也带，扫了先看到这个结果 */}
       <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool, qr: path.includes('?') ? { url, caption: '扫码看看，自己也算' } : undefined })}>分享图片</button>
-      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines, '（传统说法，仅作参考）', url].join('\n')))}>复制文字</button>
+      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines.map(cardLine), `（${CARD_NOTE}）`, url].join('\n')))}>复制文字</button>
       {shared && <span role="status">{shared}</span>}
     </div>
   );

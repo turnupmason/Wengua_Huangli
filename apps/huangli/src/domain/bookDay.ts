@@ -252,7 +252,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
   const dm = tables['B064-dimujing.json']?.years.find((x: { gz: string }) => x.gz === gz);
   if (dm) {
     out.push({
-      book: '《太岁地母经》',
+      book: '《地母经》',
       title: `${gz}年地母经`,
       plain: DIMU_BAIHUA[gz] ?? '',
       // 与「今日」页一样转简体（第三轮试用 y1：这里繁体、今日页简体，不一致）
@@ -269,7 +269,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
   if (yq) {
     const dy = yq.dayun;
     out.push({
-      book: '《素问》',
+      book: '《黄帝内经·素问》',
       title: `${gz}年五运六气：${s(dy.wuxing)}运${s(dy.taiguo_buji)}`,
       // 一句话总结，与「今日」页同一说法（第三轮试用 u1 n1 y3）
       // 推算 C10：「这一年寒气偏重；上半年偏热」看着打架——写明各按哪一样推的

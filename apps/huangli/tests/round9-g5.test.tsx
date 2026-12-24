@@ -44,7 +44,7 @@ describe('T2 古书论日', () => {
   it('页面一部书一行：行名是书名，不再「单书判断」标董公、注写《诹吉便览》', () => {
     const src = readFileSync(path.resolve('src/ui/dianji/Tools.tsx'), 'utf8');
     expect(src).not.toContain("['单书判断'");
-    expect(src).toContain("['《董公》'");
+    expect(src).toContain("['《董公选择日要览》'");
     expect(src).toContain("['《诹吉便览》'");
   });
 });
