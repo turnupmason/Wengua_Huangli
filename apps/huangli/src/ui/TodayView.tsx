@@ -348,7 +348,7 @@ export function fangOf(z: AlmanacZiliao, sha = ''): { xi: string; cai: string; c
 /** 第十轮 p04-2：年轻人最常问的方位，原来埋在四屏以下；放宜忌正下面一行（放在宜忌上面会把填了我家的首屏「宜」挤出去）。 */
 function FangLine({ z }: { z: AlmanacZiliao }) {
   const fang = fangOf(z);
-  return fang && <p className="leaf-extra"><button type="button" className="leaf-fang" onClick={() => document.getElementById('today-places-h')?.scrollIntoView({ behavior: scrollBehavior() })}><span className="alm-nw">财神{fang.cai}<FangMark to={fang.cai} />，</span><span className="alm-nw">喜神{fang.xi}<FangMark to={fang.xi} /></span><span className="go" aria-hidden="true"> ›</span></button></p>;
+  return fang && <p className="leaf-extra"><button type="button" className="leaf-fang" onClick={() => document.getElementById('today-places-h')?.scrollIntoView({ behavior: scrollBehavior() })}><span className="alm-nw">财神{fang.cai}<FangMark to={fang.cai} />，</span><span className="alm-nw">喜神{fang.xi}<FangMark to={fang.xi} /><span className="go" aria-hidden="true"> ›</span></span></button></p>;
 }
 /** 小方向图：上北下南，箭头指过去（第十轮复测 p04-3、p04-N2：「正东」在哪边想半天）。 */
 function FangMark({ to }: { to: string }) {

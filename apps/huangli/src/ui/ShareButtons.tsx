@@ -197,7 +197,7 @@ export function ShareButtons({ image, text, link, disabled, quick }: { quick?: s
       if (id === copying.current) flash('没能复制，内容暂时没准备好，请稍后重试。');
     }
   };
-  if (quick) return <><button type="button" className="leaf-fang" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : <>{quick}<span className="go" aria-hidden="true"> ›</span></>}</button>{notice && <small role="status">{tidy(notice.text)}</small>}</>;
+  if (quick) return <><button type="button" className="leaf-fang" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : <span className="alm-nw">{quick}<span className="go" aria-hidden="true"> ›</span></span> /* 字大了「›」不单独落到下一行 */}</button>{notice && <small role="status">{tidy(notice.text)}</small>}</>;
   return (
     <div className="today-share">
       {image && <button type="button" onClick={onImage} disabled={disabled || busy} aria-busy={busy}>{busy ? '正在生成…' : '分享图片'}</button>}

@@ -143,7 +143,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 @media (max-width: 520px) { .app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 1fr; } }
 /* 推算 B11：格子里再折叠的一段（「占辞」「应验之说」），点开标题和左边标签同一行高，不往下掉 */
 .app .dj-book-lines dd > details.dj-about { margin-top: 0; }
-.app .dj-book-lines dd > details.dj-about > summary { min-height: 0; padding-block: 0; }
+/* 看着还是一行高，能按的地方留足 44：多出来的上下各收回去，不把下面顶开 */
+.app .dj-book-lines dd > details.dj-about > summary { padding-block: 0; margin-block: -9px; margin-block: min(0px, calc((1lh - 44px) / 2)); }
 /* 推算 B5：春牛三书对照表，「苎麻绳」「三尺六寸」「立春日干」这类短词不在中间折开（放不下时表格横滑） */
 .dj-niu td { word-break: keep-all; }
 .dj-niu td .dj-cell-src { white-space: nowrap; }
