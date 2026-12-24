@@ -101,7 +101,7 @@ function chuyouRuns(days: readonly (readonly [string, string])[]): [string, stri
   }
   return out;
 }
-/** 只点有白话解释的名字；其余只说几个吉神、凶神。 */
+/** 有白话解释的名字带上解释；没有的也点名，不只说「有 1 个凶神」。 */
 const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   if (g === 'kong') return '没有吉神，也没有凶神';
   const xs = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
@@ -109,7 +109,7 @@ const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   // 吉神的名字不吓人，直接点名（原来只说「这里有 2 个吉神」）
   if (g === 'ji') return `有吉神照到（${xs.slice(0, 2).join('、')}${xs.length > 2 ? ` 等 ${xs.length} 个` : ''}）`;
   const known = xs.filter((n) => GLOSS[n]).slice(0, 2);
-  if (!known.length) return `这里有 ${xs.length} 个${kind}`;
+  if (!known.length) return `这里有${xs.slice(0, 2).join('、')}${xs.length > 2 ? ` 等 ${xs.length} 个` : ''}（${kind}）`;
   return `这里有${known.map((n) => (seen.has(GLOSS[n]) ? n : (seen.add(GLOSS[n]), `${n}（${GLOSS[n]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${xs.length > known.length ? ` 等 ${xs.length} 个${kind}` : ''}`;
 };
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */

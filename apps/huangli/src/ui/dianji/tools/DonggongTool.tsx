@@ -10,6 +10,7 @@ import { stays } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { ZHI } from '../../../domain/ganzhi';
+import { lichunYear } from '../../../domain/lichun';
 import { follow } from '../../../domain/fanti';
 import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
@@ -112,7 +113,7 @@ export default function DonggongTool() {
   const [sel] = usePlace(jia, 'xiuzao'); // 第八轮 P2（k7-B2）：和选日子修造起房一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
-  const blank: F = { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', jian: '', birth: leadBirth(jia) ?? lastBirth('me')?.birth ?? '', year: now.date.slice(0, 4) };
+  const blank: F = { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', jian: '', birth: leadBirth(jia) ?? lastBirth('me')?.birth ?? '', year: String(lichunYear(now.date)) /* 立春前还算上一年：从这一年看起，眼下这个月才在表里 */ };
   const [form, setForm] = useDraft<F>('donggong', useSaved<F>() ?? blank, JSON.stringify([jia.name, start, leadBirth(jia)]));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const trial = useContext(TrialCtx);
@@ -311,8 +312,10 @@ export default function DonggongTool() {
                           const own = m.bad.filter((x) => !y.bad.includes(x));
                           // 第八轮 F33：整月没有忌、只是逐日看没有「平」以上的日子
                           // 推算 C5：几个月合一行时不说「这个月」；「日子本身多是凶日」只在第一次说
-                          const why = lv === '不宜' && !m.bad.length ? `逐日看${m.to >= cut && m.from < cut ? '剩下的日子' : ''}没有「平」以上的日子§，不动工`
-                            : lv === '不宜' ? (y.bad.length ? (own.length ? `逢${plain(own, seen)}，加上整年那几样` : '只有整年那几样') : `逢${plain(m.bad, seen)}，不动工`)
+                          // 整年逢岁破、三煞的，每个月不宜就是因为整年那几样，不说成「日子本身多是凶日」；整年稍差的，日子是被整年那几样降了一等
+                          const why = lv === '不宜' && y.bad.length ? (own.length ? `逢${plain(own, seen)}，加上整年那几样` : '只有整年那几样')
+                            : lv === '不宜' && !m.bad.length ? `逐日看${m.to >= cut && m.from < cut ? '剩下的日子' : ''}没有「平」以上的日子${y.minor.length ? '（整年那几样让每天都降一等）' : '§'}，不动工`
+                            : lv === '不宜' ? `逢${plain(m.bad, seen)}，不动工`
                             : lv === '稍差' ? (y.minor.length ? (m.minor.length ? `${plain(m.minor, seen)}，加上整年那几样` : '只有整年那几样') : plain(m.minor, seen)) /* 整年的上一句已说 */
                               : lv === '好' ? `有 ${m.good.length + y.good.length} 样吉星照到房子的朝向，又没有忌（下一段有细目）`
                                 : '没有整月的大忌，可以用';
@@ -321,7 +324,7 @@ export default function DonggongTool() {
                           if (last && last.t === t && lv !== '好') last.b = m; else acc.push({ a: m, b: m, t });
                           return acc;
                         }, []).filter((g, _k, gs) => !(gs.length === 1 && g.t.endsWith('只有整年那几样')) /* 整年同一个原因：上面「整年：」已说 */).map(({ a: m0, b: m1, t }) => (
-                          <li key={m0.from}>{tidy(`${monthSpan(m0, m1)}：${t.replace('§', seen.has('凶日') ? '' : (seen.add('凶日'), '（日子本身多是凶日）'))}。`)}</li>
+                          <li key={m0.from}>{tidy(`${monthSpan(m0, m1)}：${t.replace('§', () => (seen.has('凶日') ? '' : (seen.add('凶日'), '（日子本身多是凶日）')) /* 用函数：没有 § 的行不该把「第一次」占掉（原来头一行不是这句时，后面再也不解释） */)}。`)}</li>
                         ))}
                       </ul>
                     </div>

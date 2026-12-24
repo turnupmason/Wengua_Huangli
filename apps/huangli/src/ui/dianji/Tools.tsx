@@ -28,7 +28,7 @@ import { taishenWarn, youshenPreg } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchYear, fetchLeaf, fetchZuoxiangTrial } from '../../services/api';
 import { BIG_IDS, bigNo, bigOk, laoJi, leafSummary, plainXz, tierTrace, xzOwners } from '../../domain/plain';
 import { dayTags } from '../../domain/rank';
-import { bannedHours, bestHours, hourLabel, hourTag, hourWindow, PERIOD, jieTag, orderHours, windowText } from '../../domain/hourSay';
+import { bannedHours, bestHours, dayOthers, hourLabel, hourTag, hourWindow, PERIOD, jieTag, orderHours, windowText } from '../../domain/hourSay';
 import { hoursLine, shareBase, xzShort } from '../../domain/share';
 import { eventLabel, levelText, useOften, verdictOf } from '../common';
 import { daysTo, readPicked } from '../../services/picked';
@@ -1176,6 +1176,10 @@ function ZuoxiangTool() {
         const ban = bannedHours(j.cautions);
         const win = hourWindow(ran.event as EventId, !!pl?.shop);
         const recH = bestHours(hours, ban, win).hours;
+        // 和选日子同一句「某时也很好」（推荐只列白天最好的，傍晚的大吉原来整页不出现）
+        const moreH = dayOthers(hours, ban, win).more;
+        // 当天冲家里人、冲朝向的提醒，选日子摆在明面上，这里也不只藏在展开里
+        const mind = rows.日.filter((x) => x.mark === '·' && /冲/.test(x.text)).map((x) => noJuan(x.text).replace(/。$/, ''));
         // 2026-12-16 创始人：「避开」不只列冲你家的，这件事常办的时段里本身是凶、大凶的时辰也列（例：2027-01-20 搬家巳时大凶）；按一天的先后排
         const DAY_ORDER = '寅卯辰巳午未申酉戌亥子丑';
         const badSelf = hours.filter((x) => xiongH(x.verdict) && win.includes(x.zhi) && !badH.includes(x));
@@ -1221,9 +1225,9 @@ function ZuoxiangTool() {
               rows={[
                 ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}<small>{tidy(same ? `和「${plName}」的资料一致` : places.length ? '改过生日或朝向，和「选日子」里按「我家」挑的不一定一样' : hasBirth ? '' : ran.event === 'zhuangxiu' ? '没填生日，只看这一天本身' : '没填生日，只看大门朝向')}</small></>],
                 // 第十一轮 r17-8、r22-4：日子本身不好时直说，不只写「相合」；没用到房子的不说「人和房子」
-                [ZX_NOFACE[ran.event as EventId] ? '和人合不合' : '人和房子合不合', <>{isXiong && hasBirth && !xz?.veto.length && !xz?.minor.length ? `${xz?.good.length ? '合得来' : '没有冲克'}，是这天本身不好` : famSay}{fam ? <small>{tidy(fams.map((x) => noJuan(plainXz(x, solo, false, ow)).replace(/。$/, '')).join('；'))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
+                [ZX_NOFACE[ran.event as EventId] ? '和人合不合' : '人和房子合不合', <>{isXiong && hasBirth && !xz?.veto.length && !xz?.minor.length ? `${xz?.good.length ? '合得来' : '没有冲克'}，是这天本身不好` : famSay}{fam || mind.length ? <small>{tidy([...fams.map((x) => noJuan(plainXz(x, solo, false, ow)).replace(/。$/, '')), ...mind].join('；'))}</small> : !hasBirth ? <small>{tidy("填了生日，再看和家里人的生年合不合")}</small> : null}</>],
                 ...(h && good ? [['你填的时辰', <>{`${PERIOD[span.zhi] ?? ''}：${h.verdict}`}<small>{tidy(`${xiongH(h.verdict) && !mineOf(h.bad, solo, ow, shopN).length ? '这个时辰本身不宜办这件事；' : ''}${[...mineOf(h.bad, solo, ow, shopN), ...mineOf(h.good, solo, ow, shopN)].join('；') || `和${jw}没有特别的冲合`}`)}</small></>] as [string, ReactNode]] : []),
-                ...(hl && good ? [['好时辰', <>{nwList(hl.split('、'))}{recH.length > 1 && <small>{tidy(`按钟点先后列；最好的是${recH[0].zhi}时`) /* v13-B5：标题「戌时最好」下面辰时在前 */}</small>}</>] as [string, ReactNode]] : []),
+                ...(hl && good ? [['好时辰', <>{nwList(hl.split('、'))}{(recH.length > 1 || moreH.length > 0) && <small>{tidy([recH.length > 1 ? `按钟点先后列；最好的是${recH[0].zhi}时` : '' /* v13-B5：标题「戌时最好」下面辰时在前 */, moreH.length ? `${moreH.map(hourLabel).join('、')}也很好` : ''].filter(Boolean).join('；'))}</small>}</>] as [string, ReactNode]] : []),
               ]}
             />
             {solo && <SaveBirth me={{ birth: ran.birth }} />}
@@ -1233,7 +1237,7 @@ function ZuoxiangTool() {
                 ...(isGood(j) || !best.length ? [] : [`换成${md(best[0].date)}（${levelText(best[0])}）${best.length > 1 ? '，或下面列的别的日子' : ''}。`]),
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
                 // 设计复审 g4-50：要避开的比好时辰多时，不列一长串避开的，直说挑哪几个好时辰
-                ...(!good ? [] : avoidH.length && recH.length && recH.length < avoidH.length ? [<>挑{nwList([...recH].sort((a, b) => DAY_ORDER.indexOf(a.zhi) - DAY_ORDER.indexOf(b.zhi)).map(hourLabel))}办最稳妥{ran.event === 'kaiye' ? '（开门、剪彩这一刻）' : ''}；另有 {avoidH.length} 个时辰要避开{h ? '' : '，原因见下面逐项'}。</>]
+                ...(!good ? [] : avoidH.length && recH.length && recH.length < avoidH.length ? [<>挑{nwList([...recH].sort((a, b) => DAY_ORDER.indexOf(a.zhi) - DAY_ORDER.indexOf(b.zhi)).map(hourLabel))}办最稳妥{ran.event === 'kaiye' ? '（开门、剪彩这一刻）' : ''}；另有 {avoidH.length} 个时辰要避开，原因见下面逐项。</>]
                   : avoidH.length ? [<>避开{ran.event === 'kaiye' ? <>{nwList(avoidH.map(hourLabel))}：开门、剪彩这一刻避开就行，营业<span className="alm-nw">照常。</span></> : nwList(avoidH.map(hourLabel), '、', '。')}</>] : []),
                 // 第五轮 B-12：家有孕妇，安床、安灶碰上月胎神在床、在灶时提醒（不改等级）
                 ...(expecting(jia, ran.date) && taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId) ? [`${taishenWarn(j.lunarLabel, j.ganzhi, ran.event as EventId)}。`] : []),
@@ -1282,7 +1286,6 @@ function ZuoxiangTool() {
                       <td>{tidy(cell(rows[k]))}</td>
                     </tr>
                   ))}
-                  {!h && (
                     <tr>
                       <th scope="row">时辰</th>
                       <td />
@@ -1292,7 +1295,6 @@ function ZuoxiangTool() {
                         {avoidH.length > 0 && <p>{tidy(["避开：", avoidH.map((x) => `${x.zhi}时（${x.range}，${hourTag(x.zhi)}），${badH.includes(x) ? [...new Set(mineOf(x.bad, solo, ow, shopN).map((r) => r.replace(/^\S时：/, '')))].join('；又') : `本身${x.verdict}`}`).join('；')])}</p> /* 推算 C9：钟点一个括号，原因跟在后面，不括号套括号 */}
                       </td>
                     </tr>
-                  )}
                 </tbody>
               </table>
               <p>{tidy('年从立春算起，月按节气分。')}</p>
@@ -1401,8 +1403,8 @@ function MenshuiTool() {
                 items={[
                   // 方位名不从中间断开（320 宽大字号曾断成「东｜南偏南」）
                   <>装修改门、开侧门、开院门时，避开{nwList(poss(main.hq).split('、'), '、', '。')}{tidy('已经开在那边的，不必为此拆改。')}</>,
-                  <>阳台、院子的排水口和下水，别朝{nwList(poss(main.hq).split('、'))}<span className="alm-nw">排出去。</span></>,
-                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'))}有没有路、河直冲过来。{tidy('已经住在那里的，照常住。')}</>,
+                  <>阳台、院子的排水口和下水，别朝{nwList(poss(main.hq).split('、'), '、', '排出去。')}</>,
+                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'), '、', poss(main.sha).includes('、') ? '这几方' : '这一方')}有没有路、河直冲过来。{tidy('已经住在那里的，照常住。')}</>,
                   ...(res.jian && !res.jian.ok ? ['门已经这样偏的，照常住，不必为它改门；还没装的，装正就好。'] : []), // 余项 9
                 ]}
               />

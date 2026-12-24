@@ -9,7 +9,8 @@ import { menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { TAIWEI, anzao, type Anzao } from '../../../domain/anzao';
 import { Answer, AskFang, Basis, GONG8, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
-import { dayGz } from '../../../domain/ganzhi';
+import { JIAZI, dayGz } from '../../../domain/ganzhi';
+import { lichunDay, lichunYear as zaoYear } from '../../../domain/lichun'; // 灶口朝哪边跟着立春年走
 import { readLocal } from '../../../services/pickArgs';
 import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, ShanPick, lastShan, Hint, Form, nowParts, Live, Spend, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
@@ -18,9 +19,11 @@ import './Fang.css';
 type F = { shan: string; place: string; nv: string; year: string };
 const dirOf = (s: string) => menXiang(xiangOf(s)).dir;
 const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+const cnY = (d: string) => `${d.slice(0, 4)}年${cn(d)}`;
+/** 一串日子：跨到别的公历年时，头一个带上年份。 */
+const cnDays = (ds: string[], y0: string) => ds.map((d, i) => (d.slice(0, 4) !== (i ? ds[i - 1] : y0).slice(0, 4) ? cnY(d) : cn(d)));
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const RING = [...'壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥'];
-const thisYear = new Date().getFullYear();
 /** 一串方位用顿号连起来，每个方位不从中间断开（窄屏大字号曾断成「东｜南」）。 */
 const nw = (l: string[]) => l.map((x, i) => <span key={x} className="alm-nw">{x}{i < l.length - 1 ? '、' : ''}</span>);
 
@@ -37,8 +40,8 @@ export function zaoDay(today: string): string {
   const l = readLocal<{ choices?: Record<string, { date?: string }> }[]>('huangli.pro.v1');
   return (Array.isArray(l) ? l : []).map((c) => c.choices?.anzao?.date ?? '').find((d) => d >= today) ?? '';
 }
-/** 「避开的日子」从哪天列起：单子上安灶定在这一年的，从那个月 1 号（第十轮 p17-N3：3 月装灶，列 1、2 月的没用）；别的从今天或那年元旦。 */
-export const avoidFrom = (year: string, today: string, ke: string) => [today, ke.startsWith(year) ? `${ke.slice(0, 8)}01` : `${year}-01-01`].sort()[1];
+/** 「避开的日子」从哪天列起：单子上安灶定在这一年的，从那个月 1 号（第十轮 p17-N3：3 月装灶，列 1、2 月的没用）；别的从今天或那年立春（年份按立春换）。 */
+export const avoidFrom = (year: string, today: string, ke: string) => [today, ke && String(zaoYear(ke)) === year ? `${ke.slice(0, 8)}01` : lichunDay(Number(year))].sort()[1];
 const addDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 export default function AnzaoTool() {
@@ -48,7 +51,7 @@ export default function AnzaoTool() {
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
   const nv0 = jia.single ? (jia.sex === '女' ? nvYear(jia.birth, jia.time) : '') : nvYear(jia.nvBirth, jia.nvTime);
   const ke = zaoDay(nowParts().date);
-  const [form, setForm] = useDraft<F>('anzao', useSaved<F>() ?? { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', nv: nv0, year: ke ? ke.slice(0, 4) : String(thisYear) }, JSON.stringify([jia.name, start, ke]));
+  const [form, setForm] = useDraft<F>('anzao', useSaved<F>() ?? { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', nv: nv0, year: String(zaoYear(ke || nowParts().date)) }, JSON.stringify([jia.name, start, ke]));
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Anzao | null>(null);
@@ -64,7 +67,7 @@ export default function AnzaoTool() {
     if (!form.shan) return bad('shan', '先选房子大门朝向，再点「看灶位」。');
     if (!(y >= 1901 && y <= 2099)) return bad('year', '安灶的年份请填 1901 到 2099 之间。');
     if (form.nv && !(nv >= 1901 && nv <= 2099)) return bad('nv', '女主人出生年份请填四位数，如 1975；不知道可以空着。');
-    if (form.nv && nv > Math.max(y, thisYear)) return bad('nv', '女主人出生年份比今年还晚，请核对。');
+    if (form.nv && nv > Math.max(y, zaoYear(nowParts().date))) return bad('nv', '女主人出生年份比今年还晚，请核对。');
     ok();
     setRan(form);
     setRes(anzao(form.shan, y, form.nv ? gzOfYear(nv) : undefined));
@@ -88,7 +91,7 @@ export default function AnzaoTool() {
         )}
         <ShanPick at={at('shan')} value={form.shan} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
         <Bad at={at('nv')}><label>女主人出生年份（选填）<Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
-        <Bad at={at('year')}><label>哪一年安灶{ke && form.year === ke.slice(0, 4) && <Hint>{`日课单里安灶定在 ${ke.slice(0, 4)}年${cn(ke)}，先按这一年看。`}</Hint>}<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('year')}><label>哪一年安灶<Hint>{ke && form.year === String(zaoYear(ke)) ? `日课单里安灶定在 ${cnY(ke)}，${ke.startsWith(form.year) ? '先按这一年看' : `还没到立春，按 ${form.year}年看`}。` : '老规矩立春（2 月 4 日前后）才换年：立春前装的，填上一年。'}</Hint><input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -125,18 +128,18 @@ export default function AnzaoTool() {
               <Answer
                 tone="ji"
                 head={sayGood ? `${ran.year}年安灶：灶口朝${kou}，灶宜放在${goodG.join('、')}${extra.length ? `，另有 ${extra.length} 小格也可以` : ''}` : `${ran.year}年安灶：灶口朝${kou}；${avoidG.join('、')}大多不宜`}
-                say={tidy(`说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。${sayGood && extra.length ? `另外可以的小格：${words(extra)}，见下面「整张方位图」。` : ''}`)}
+                say={tidy(`${String(zaoYear(nowParts().date)) === ran.year && !nowParts().date.startsWith(ran.year) ? `还没到立春（${cn(lichunDay(res.year + 1))}），眼下装灶还算${ran.year}年。` : ''}说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。${sayGood && extra.length ? `另外可以的小格：${words(extra)}，见下面「整张方位图」。` : ''}`)}
                 rows={[
-                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究；", <span className="alm-nw">{res.year + 1}年</span>, "朝", res.yang ? '南' : '西'])}</small></>],
+                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small></>],
                   sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的地方宜忌不一，在下面点一下方位看")}</small></>] : ['宜放的方位', <>{nw(goodOnly.map(dirOf))}</>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
-                  ['避开的日子', <>{nw(avoid.map(cn))}<small>{tidy(`从${cn(from)}起两个月里的${z ? '，含冲女主人的日子' : '；填上女主人出生年，还能列出冲她的日子'}`)}</small></>],
+                  ['避开的日子', <>{nw(cnDays(avoid, nowParts().date))}<small>{tidy(`从${from.slice(0, 4) === nowParts().date.slice(0, 4) ? cn(from) : cnY(from)}起两个月里的${z ? '，含冲女主人的日子' : '；填上女主人出生年，还能列出冲她的日子'}`)}</small></>],
                 ]}
               />
               <Todo
                 items={[
                   '灶已经装在不宜那一边的，照常做饭；等下次翻修厨房，再挪到宜的一边。', // 余项 9：结果不好也有出路
-                  ke && ran.year !== ke.slice(0, 4) ? `日课单里安灶定在 ${ke.slice(0, 4)}年，灶口要按 ${ke.slice(0, 4)}年的看：把上面的年份改成 ${ke.slice(0, 4)}。` : `灶口朝哪边每年轮换：不在 ${ran.year}年装的，把上面的年份改成装灶那一年再看。`,
+                  ke && ran.year !== String(zaoYear(ke)) ? `日课单里安灶定在 ${cnY(ke)}，灶口要按 ${zaoYear(ke)}年的看：把上面的年份改成 ${zaoYear(ke)}。` : `灶口朝哪边每年轮换：不在 ${ran.year}年装的，把上面的年份改成装灶那一年再看。`,
                   <>哪天安灶，<a className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</a>{z ? '；挑的时候避开上面说的日子。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />
@@ -159,7 +162,7 @@ export default function AnzaoTool() {
               {z && (
                 <More title="为什么避开这几天（女主人）">
                   <p>{tidy(`古书说灶以女主人（管做饭的人）为主。女主人${z.gz}年生，属${ANIMALS[ZHI.indexOf(z.gz[1])]}。`)}</p>
-                  <p>{tidy(`《剋择讲义》：按她的出生年推出「食神」（管饮食的吉星，书里叫遁真食神），是${z.dun}；和它相冲的${z.chong}日不安灶。${ran.year}年的${z.chong}日：${z.chongDays.map(cn).join('、')}。`)}</p>
+                  <p>{tidy(`《剋择讲义》：按她的出生年推出「食神」（管饮食的吉星，书里叫遁真食神），是${z.dun}；和它相冲的${z.chong}日不安灶。往后三次${z.chong}日：${cnDays([0, 60, 120].map((n) => addDay(from, ((JIAZI.indexOf(z.chong) - JIAZI.indexOf(dayGz(from)) + 60) % 60) + n)), nowParts().date).join('、')}（每 60 天一次）。`)}</p>
                   <p>{tidy(`书上又说，冲她生肖的日子、时辰也不用：${z.zhiChong}日（生肖属${ANIMALS[ZHI.indexOf(z.zhiChong)]}的日子）、${PERIOD[z.zhiChong]}。`)}</p>
                   {/* 2026-12-17：《宗镜》说的好日子正好是冲她生肖的日子时，说清听哪一说（原来上面说避开、这里说好，前后打架） */}
                   <p>{tidy(z.lu === z.zhiChong ? `《造命宗镜集》另说逢${z.lu}日、${z.lu}时安灶好；可${z.lu}正好冲她的生肖，两说相反，这里按避开算，稳妥些。` : `《造命宗镜集》另说逢${z.lu}日、${PERIOD[z.lu]}安灶好，挑日子时可以优先。`)}</p>
@@ -167,7 +170,7 @@ export default function AnzaoTool() {
                 </More>
               )}
               <More title="厕所、储物间、水井放哪（老说法）">
-                <p>{tidy(`厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；水井宜在${words([...(res.fang[0].shans + res.fang[1].shans)])}，不宜在正西，井和灶不宜正对。`)}</p>
+                <p>{tidy(`厕所宜在${words([...res.ce])}；储物间宜在${words([...res.cang[1]])}${res.cang[0] ? `，${dirOf(res.cang[0])}也行` : ''}；${((ok) => (ok.length ? `水井宜在${words(ok)}，` : '水井')) /* 书说「兑方宜静」「穿井不宜兑方」：生旺方落在西边三格的不列（原来金山写「宜在西……不宜在正西」） */([...(res.fang[0].shans + res.fang[1].shans)].filter((c) => !'庚酉辛'.includes(c)))}不宜在西边，井和灶不宜正对。`)}</p>
               </More>
               <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。')}</Basis>
             </>
