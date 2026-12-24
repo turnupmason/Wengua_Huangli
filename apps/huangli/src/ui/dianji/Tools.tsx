@@ -664,12 +664,12 @@ function DayTool() {
               />
               <Todo
                 items={[
-                  tidy(["搬家、开业、结婚这类大事，到「", <a key="a" className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>选日子</a>, "」按事挑。"]), /* 设计复审 g4：引号不进下划线；句尾「按事挑。」不拆行 */
+                  tidy(["搬家、开业、结婚这类大事，到", <span key="a" className="nobr">「<a className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>选日子</a>」</span>, "按事挑。"]), /* 设计复审 g4：引号不进下划线；句尾「按事挑。」不拆行 */
                   // 第十一轮 r09-10：不是好日子的，不说「图个好彩头」
                   score > 0 && heOk.length > 0 && !clash ? '生日、纪念日在这天，图个好彩头。' : '生日、纪念日碰上这天不必在意，老书说的是办大事。',
                 ]}
               />
-              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${headSay}`} lines={[heSay && `几部书合起来看：${heSay}`, booksSay, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
+              <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${headSay}`} lines={[heSay && `几部书合起来看：${heSay}`, booksSay.replace(/。$/, '') /* 图上、复制的字各条都不带句号 */, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
               <More title={`${res.length} 本古书各自怎么说`}>
                 <BookEntries entries={res} />
               </More>
@@ -725,7 +725,8 @@ function ZuoqiTool() {
   // 第六轮 I-18（D-0023 第 17 点）：排好的日期能复制、做成图发家族群；带农历
   const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date)}）${x.note ? `，${x.note}` : ''}`);
   // 第九轮 T7（x9-RUI1）：图上一行放得下：和过世同一年的不写年份，括号里不写「农历」两字（大字下已写农历）
-  const imgLines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${x.date.slice(0, 4) === ran?.slice(0, 4) ? cnDate(x.date).slice(5) : cnDate(x.date)} ${week(x.date)}（${lunar(x.date).replace(/^农历/, '')}）${x.note ? `，${x.note}` : ''}`);
+  // 第三十批：「按农历过世那天算」单列一行说一次，周年、三周年各自一行放得下（原来折成两行，行尾剩一个「按」字）
+  const imgLines = (r: ZuoqiDay[]) => [...r.map((x) => `${x.label}：${x.date.slice(0, 4) === ran?.slice(0, 4) ? cnDate(x.date).slice(5) : cnDate(x.date)} ${week(x.date)}（${lunar(x.date).replace(/^农历/, '')}）`), ...(r.some((x) => x.note) ? ['周年、三周年按农历过世那天算'] : []), ...r.filter((x) => x.note?.includes('；')).map((x) => `${x.label}${x.note!.split('；')[1]}`)];
   return (
     <div className="dj-tool">
       <Form title="过世的日子" runLabel="排日期" onRun={run} stale={!!ran && ran !== date} showTitle>
@@ -784,16 +785,17 @@ function ZuoqiTool() {
                   </div>
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
                     <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
-                    <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${location.origin}${location.pathname}#/tuisuan/zuoqi`].join('\n')))}>复制文字</button>
+                    <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
                     <button type="button" disabled={!coming.length} onClick={async () => setShared(await deliverIcs(zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`))}>加到日历</button>
                     {shared && <span role="status">{shared}</span>}
                   </fieldset>
                   <p className="dj-scope">{tidy(coming.length ? `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。` : '这些日子都已过，不用加到日历。')}</p>
                   <More title="各地的不同算法">
                     <p>{tidy("这里按最常见的算法排：过世当天算第一天，头七是第七天，七七是第四十九天，百日是第一百天。有的地方从过世第二天起算，每个日子往后一天。")}</p>
+                    <p>{tidy("日子按你填的那一天算。夜里十一点以后过世的，有的地方算第二天；照家里长辈或请的师傅的算法，差一天的把日期改成第二天再排一遍。")}</p>
                     <p>{tidy("七七之后，有的地方每十天再「做旬」一次，做四次，到第一百天做百日；多数地方只做七。现在也有人家把四十九天缩成二十四天：头七、七七各七天，中间五次每两天一次。")}</p>
                     <p>{tidy("周年、三周年按农历过世那天算，满一年、满三年。过世在闰月的，按同名的平月；那个月没有这一天的，取月底。古礼的「大祥」和有的地方的「做三年」是满两年那天，早一年。")}</p>
-                    <p>{tidy(`做七那天碰上农历初七、十七、廿七，有的地方叫「撞七」，各地讲究不一样。${((z) => (z.length ? `这次${z.map((x) => `${x.label}（${lunar(x.date).replace(/^农历/, '')}）`).join('、')}是这样的日子。` : '这次没有碰上。'))(zhuangQi(res))}`)}</p>
+                    <p>{tidy(`做七那天碰上农历初七、十七、廿七，有的地方叫「撞七」。这是民间的说法，书上没有，各地讲究还相反，照家里长辈的做法。${((z) => (z.length ? `这次${z.map((x) => `${x.label}（${lunar(x.date).replace(/^农历/, '')}）`).join('、')}是这样的日子。` : '这次没有碰上。'))(zhuangQi(res))}`)}</p>
                     <p>{tidy("哪一次最要紧、由谁来办，各地也不同。拿不准的照家乡习惯，问问家里长辈。")}</p>
                   </More>
                   <Basis>{tidy('出处：《中华择吉》（做七、做旬、百日）；其余是各地通行的说法。') /* 设计复审 g5-22：出处行只写出处 */}</Basis>
@@ -876,7 +878,7 @@ function YearTool() {
               <Todo
                 items={[
                   tidy([`想看${y}年对自己怎样，到`, <a key="b" className="dj-inline" href="#/tuisuan/benming">本命与流年</a>, '看你的属相和这一年合不合。']),
-                  tidy(["想挑这一年办事的日子，到「", <a className="dj-inline" href="#/pick">选日子</a>, "」按事看。"]),
+                  tidy(["想挑这一年办事的日子，到", <span key="a" className="nobr">「<a className="dj-inline" href="#/pick">选日子</a>」</span>, "按事看。"]) /* 「 不落在行尾，同古书论日 */,
                   '过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听，图个热闹。',
                   '种地、出远门请看天气预报。',
                 ]}
