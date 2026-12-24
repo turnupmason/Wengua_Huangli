@@ -100,17 +100,17 @@ describe('bookDay', () => {
 
 describe('bookYear', () => {
   it('地母经：罕用字显示为「□」并注明，疑误字加注，不改原文（第三轮 J-18）', () => {
-    const shi = (y: number) => pick(bookYear(y, tables), '《太岁地母经》').get('诗')!;
+    const shi = (y: number) => pick(bookYear(y, tables), '《地母经》').get('诗')!;
     expect(shi(1986)).toContain('虾鱼入庭□（原书此处一字是罕用字，无法显示）');
     expect(shi(1989)).toContain('龟□（原书此处一字是罕用字，无法显示）入沟渠');
     expect(shi(1989)).toContain('杨楚及胡苏（「杨」「胡」疑为「扬」「湖」）');
     expect(shi(1995)).toContain('丝帛入皆贵（「入」疑为「人」）');
-    expect(pick(bookYear(1994, tables), '《太岁地母经》').get('卜辞')).toContain('篷篙（疑为「蓬蒿」）');
+    expect(pick(bookYear(1994, tables), '《地母经》').get('卜辞')).toContain('篷篙（疑为「蓬蒿」）');
     // D-0028 Q115：互校新认 17 处，每条注在 60 年诗、卜里只出现在目标一处
     const gz = (y: number) => '甲乙丙丁戊己庚辛壬癸'[(y - 4) % 10] + '子丑寅卯辰巳午未申酉戌亥'[(y - 4) % 12];
     const all: [string, string][] = [];
     for (let y = 1984; y < 2044; y++) {
-      const m = pick(bookYear(y, tables), '《太岁地母经》');
+      const m = pick(bookYear(y, tables), '《地母经》');
       all.push([`${gz(y)}诗`, m.get('诗')!], [`${gz(y)}卜`, m.get('卜辞')!]);
     }
     const want: [string, string][] = [
@@ -127,18 +127,18 @@ describe('bookYear', () => {
   });
   it('2026 丙午：地母经与五运六气', () => {
     const y = bookYear(2026, tables);
-    expect(pick(y, '《太岁地母经》').get('诗')).toMatch(/^太岁丙午年/); // 与今日页一样转简体（第三轮试用 y1）
-    expect(pick(y, '《太岁地母经》').plain).toContain('春夏');
-    expect(pick(y, '《素问》').plain).toMatch(/^按岁运，这一年总体寒气偏重；按司天、在泉，上半年偏热，下半年偏燥。/);
-    const q = pick(y, '《素问》');
+    expect(pick(y, '《地母经》').get('诗')).toMatch(/^太岁丙午年/); // 与今日页一样转简体（第三轮试用 y1）
+    expect(pick(y, '《地母经》').plain).toContain('春夏');
+    expect(pick(y, '《黄帝内经·素问》').plain).toMatch(/^按岁运，这一年总体寒气偏重；按司天、在泉，上半年偏热，下半年偏燥。/);
+    const q = pick(y, '《黄帝内经·素问》');
     expect(q.title).toBe('丙午年五运六气：水运太过');
     expect(q.get('司天（主上半年）')).toBe('少阴君火');
     expect(q.get('在泉（主下半年）')).toBe('阳明燥金');
   });
 
   it('1984 甲子土运太过敦阜之纪；1985 乙丑金不及，热胜寒复、灾七宫', () => {
-    expect(pick(bookYear(1984, tables), '《素问》').get('岁运')).toBe('土运太过（太宫，敦阜之纪）');
-    expect(pick(bookYear(1985, tables), '《素问》').get('胜复')).toBe('先有热化之胜，后有寒化之复；灾在七宫（西方）');
+    expect(pick(bookYear(1984, tables), '《黄帝内经·素问》').get('岁运')).toBe('土运太过（太宫，敦阜之纪）');
+    expect(pick(bookYear(1985, tables), '《黄帝内经·素问》').get('胜复')).toBe('先有热化之胜，后有寒化之复；灾在七宫（西方）');
   });
 
   it('六十年都有两本书的结果', () => {

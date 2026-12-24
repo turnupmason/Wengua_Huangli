@@ -178,7 +178,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
       const lead = date === a && b.includes(date) ? `这天是${k}，两种算法都落在这天。` : date === a ? `按《臞仙肘后神枢》《鳌头通书》的算法，这天是${k}；按《协纪辨方书》的算法不是这天。` : `按《协纪辨方书》的算法，这天是${k}；按《臞仙肘后神枢》《鳌头通书》的算法不是这天。`;
       out.push({
         name: k,
-        text: `${lead}《臞仙》《鳌头》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是 ${cn(a)}。《协纪》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
+        text: `${lead}《臞仙肘后神枢》《鳌头通书》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是 ${cn(a)}。《协纪辨方书》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
       });
     }
   }
@@ -189,7 +189,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
 
   const m = meiDays(y);
   const say: string[] = [];
-  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙》同）这天入梅');
+  if (date === m.shenshu[0]) say.push('按《神枢经》（芒种后逢丙日入霉，《臞仙肘后神枢》同）这天入梅');
   if (date === m.shenshu[1]) say.push('按《神枢经》（小暑后逢未日出霉）这天出梅');
   if (date === m.suijin[0]) say.push('按《碎金》（芒种后逢壬日入霉）这天入梅');
   if (date === m.suijin[1]) say.push('按《碎金》（夏至后逢庚日出霉）这天出梅');
@@ -216,7 +216,7 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
     plain: `这天是${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。古人用鸟兽草木的变化记时令${h.kaiyuan && h.kaiyuan !== h.xieji ? `；《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
     lines: [
       { label: '《协纪辨方书》', text: `${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
-      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪》同' : ''}` }] : []),
+      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪辨方书》同' : ''}` }] : []),
       { label: '怎么算', text: '从这个节气那天起，每五天换一候，第三候一直到下一个节气前一天。物候以古代黄河流域为准，各地早晚不同' },
     ],
   });

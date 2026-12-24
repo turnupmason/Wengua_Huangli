@@ -20,7 +20,7 @@
 /* 第十一轮 r23-7：收藏后「去比较」接在那张卡里，不再浮着压住名字 */
 .app .qm-pz .qm-go { margin: 0; }
 .app .qm-pz .qm-go > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
-.app .qm-pz .qm-lean { color: var(--mo-2); font: var(--fs-sm) var(--sn); }
+.app .qm-pz .qm-lean { color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); }
 .app .qm-pz .qm-pair { gap: 8px; }
 .app .qm-pz .qm-pair > div { display: grid; gap: 2px; }
 .app .qm-pz .qm-pair > div + div { padding-top: 8px; border-top: 1px solid var(--rule-2); }

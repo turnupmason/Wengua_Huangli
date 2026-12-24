@@ -237,7 +237,7 @@ export default function ChuxingTool() {
                   {res.huangsha && <li>{tidy('黄沙日：《董公选择日要览》按节气月排的一种忌日，说最忌出行。')}</li>}
                   {res.biyu && <li>{tidy(`《碧玉经》：农历${res.lunarDay === 1 ? '初一' : res.lunarDay === 8 ? '初八' : res.lunarDay === 15 ? '十五' : '月底'}不宜往${res.biyu}去。`)}</li>}
                 </ul>
-                <p>{tidy(`这些说法好坏不一时，看哪边多${res.huangsha ? '；黄沙日是《董公》一说，算一条不好' : ''}。上面的大字以「选日子」里「出行」为准。`)}</p>
+                <p>{tidy(`这些说法好坏不一时，看哪边多${res.huangsha ? '；黄沙日是《董公选择日要览》一说，算一条不好' : ''}。上面的大字以「选日子」里「出行」为准。`)}</p>
               </More>
               <More title="各方向为什么宜、不宜">
                 <ul className="dj-list">

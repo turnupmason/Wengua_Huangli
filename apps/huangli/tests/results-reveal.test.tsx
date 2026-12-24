@@ -60,7 +60,9 @@ describe('推算结果定位', () => {
   ])('%s 提交空表单后错话写在那一栏下面、焦点移到那一栏，不滚到结果区，不消耗试用', async (id, label, message) => {
     // 2026-12-14 交互自查（第 4 条）：原来焦点移到下面的结果区、页面从输入框滚走（这里按鼠标设备；触屏见下一条）
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: !/coarse/.test(q) }));
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ symbols: [] })));
+    // f30-5：这里只看表单，资料让它一直在路上。原来给每个请求都回 { symbols: [] }，《梦林玄解》的目录拿到这个算取坏了，
+    // 「解梦资料没取到……重试」什么时候落进结果区看机器快慢——落得早，下面「结果区是空的」就挂（机器忙时挂过两次）。
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
     render(<Tools id={id} trial />);
     fireEvent.click(screen.getByRole('button', { name: label }));
     const result = document.querySelector<HTMLElement>('.dj-result')!;
