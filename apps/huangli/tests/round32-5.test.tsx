@@ -434,7 +434,7 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
     expect(laterDay([rows[0], row('2027-02-14', '次吉')], top, '2027-02-20', { today: '2027-02-05', weekend: wk } as never)?.day.date).toBe('2027-02-14'); // 最好的就是今天
     expect(laterDay([row('2027-02-02', '上吉', '2月最早的好日子'), row('2027-02-14', '上吉', '2月最好的一天')], { date: '2027-02-02', tier: '上吉' }, '2027-02-24', o)?.day.date).toBe('2027-02-14'); // 都在前面：给这个月最好的
     const ghost = { day: { date: '2027-08-06', tier: '上吉', sj: '农历七月（鬼月）' }, tags: ['8月最好的一天'] };
-    expect(offGhost([ghost, row('2027-08-14', '平'), row('2027-09-11', '上吉')] as never).map((c) => c.day.date)).toEqual(['2027-09-11']);
+    expect(offGhost([ghost, row('2027-08-14', '平'), row('2027-09-10', '次吉'), row('2027-09-11', '上吉')] as never).map((c) => c.day.date)).toEqual(['2027-09-11', '2027-09-10']); // 等级高的先
     expect(offGhost([ghost, row('2027-08-14', '平')] as never)).toHaveLength(2); // 没有别的好日子的照旧
     expect(offGhost([row('2027-07-14', '平'), ghost] as never)).toHaveLength(2); // 头一行不逢的不动
   });

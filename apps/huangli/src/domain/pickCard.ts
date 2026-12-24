@@ -40,7 +40,7 @@ export const laterDay = (rows: CardRow[], top: { date: string; tier: string }, d
 };
 
 /** 头一行逢鬼月、中元的，「换到」给后面不逢的好日子；没有的照旧（会员那边同样让开）。 */
-export const offGhost = (rows: CardRow[]): CardRow[] => { const g = (c?: CardRow) => /鬼月|中元/.test(c?.day.sj ?? ''), ok = rows.filter((c) => good(c.day) && !g(c)).sort((a, b) => a.day.date.localeCompare(b.day.date)); return g(rows[0]) && ok.length ? ok : rows; };
+export const offGhost = (rows: CardRow[]): CardRow[] => { const g = (c?: CardRow) => /鬼月|中元/.test(c?.day.sj ?? ''), ok = rows.filter((c) => good(c.day) && !g(c)).sort((a, b) => rank(a.day) - rank(b.day) || a.day.date.localeCompare(b.day.date)); return g(rows[0]) && ok.length ? ok : rows; };
 
 /** 全部能列的，按要紧的先后；页面头两行放在外面（和等待时一样高，月历不跳），其余收进「为什么」里。 */
 export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
