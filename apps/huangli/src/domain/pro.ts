@@ -1888,7 +1888,8 @@ export function hourText(hour: string, date: string, ev?: string): string {
   const h = hour.replace(/時/g, '时').replace(/點/g, '点');
   const zhi = /([子丑寅卯辰巳午未申酉戌亥])时/.exec(h)?.[1];
   if (zhi === '午' && noonNote(ev) && !/前半段|\d[:：]\d/.test(h)) return `${h}（${NOON_NOTE}）`;
-  return zhi === '子' && !/日 ?23 ?点/.test(h) ? `${h}（${hourSpan('子', '', date).span}，${hourTag('子')}）` : h;
+  // 第三十批 7-16：写「早子时」「晚子时」「夜子时」的是师傅自己的分法，照原样印，不替他补成整个子时的钟点（原来「早子时（前一晚 23 点到当天 1 点）」）
+  return zhi === '子' && !/[早晚夜]子时/.test(h) && !/日 ?23 ?点/.test(h) ? `${h}（${hourSpan('子', '', date).span}，${hourTag('子')}）` : h;
 }
 
 /**

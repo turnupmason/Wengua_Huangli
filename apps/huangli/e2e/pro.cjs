@@ -223,7 +223,7 @@ async function freePro(page, ctx) {
   await newKe(page, 'text=新建：入宅日课');
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
-  await field(page, '从哪个月起').fill('2026-12');
+  await field(page, '从哪个月起').fill('2027-03'); // 第三十批：原来写 2026-12，坐子山那个月只有 12月24日能办，过了这天就没有候选、整段走不下去
   await field(page, '看几个月').selectOption('1');
   assert((await page.locator('label:has-text("女方）生肖")').count()) === 0, '入宅日课不问生肖');
   await page.uncheck('.pro-items label:has-text("安床") input');
@@ -237,7 +237,7 @@ async function freePro(page, ctx) {
   await final(page);
   await page.click('text=客户日课表');
   const rzSheet = await page.textContent('.print-sheet');
-  assert(rzSheet.includes('入宅日课') && rzSheet.includes(rzDay) && !rzSheet.includes('安床') && !rzSheet.includes('生肖'), '入宅日课表只含入宅一项，无生肖栏');
+  assert(rzSheet.includes('入宅日课') && rzSheet.includes(rzDay) && !rzSheet.includes('安床') && !/新[郎娘]属/.test(rzSheet) /* 第三十批：理由里会有「和宅主（属马）的生肖六合」，要查的是没有新人生肖那一栏 */, '入宅日课表只含入宅一项，无生肖栏');
   assert(rzSheet.includes('大门朝南（坐子山）') && rzSheet.includes('宅主庚午年生') && rzSheet.includes('女主人壬申年生'), '入宅日课表印朝向、宅主与女主人生年（快照里存了）');
   // 第八轮 F28（D-0035 C）：分金在资料区选填，没填不印空栏
   assert(!rzSheet.includes('分金：'), '没填分金的单子不印空的分金栏（F28）');

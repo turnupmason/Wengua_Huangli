@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { eventMonth } from '../server/almanac';
-import { KE_TYPES, clientReasons, defaultReasons, newCommission, noCandWhy, shaWait, shaYears, zhuOfItemOf, type Commission } from '../src/domain/pro';
+import { KE_TYPES, clientReasons, defaultReasons, hourText, newCommission, noCandWhy, proTime, shaWait, shaYears, zhuOfItemOf, type Commission } from '../src/domain/pro';
 import { KEEP, cellsOf, unitsOf } from '../src/domain/redSheetImage';
 import { zhuWire } from '../src/services/api';
 import { nobr } from '../src/ui/ProView';
@@ -60,7 +60,9 @@ describe('7-4：竖排不拆栏', () => {
   });
   it('存成图片的那一份同一套（KEEP）', () => {
     const one = (s: string, part: string) => unitsOf(cellsOf(s)).some((u) => u.join('') === part);
-    expect(one('四柱：丁未年 壬寅月 癸酉日 辛酉时。', '丁未年 壬寅月 癸酉日 辛酉时。')).toBe(true);
+    // 7-17：「四柱：」「年月日：」跟着四柱走（原来标签留在上一栏的末尾，四柱另起一栏）
+    expect(one('农历正月十八　四柱：丁未年 壬寅月 癸酉日 辛酉时。', '四柱：丁未年 壬寅月 癸酉日 辛酉时。')).toBe(true);
+    expect(one('年月日：丙午年 辛丑月 壬寅日', '年月日：丙午年 辛丑月 壬寅日')).toBe(true);
     expect(one('，煞东，', '煞东，')).toBe(true);
     expect('这天（戊寅日）'.match(KEEP)?.[0]).toBe('这天（戊寅日）');
   });
@@ -131,5 +133,35 @@ describe('委托资料只存在本机：送去推算的只有生年干支和坐�
   it('发请求前再筛一遍：多带的格子（称呼、生日）一律丢掉', () => {
     const w = zhuWire({ gz: '乙丑', shan: '卯', client: '甲先生（虚构）', zhuBirth: '1985-07-15', who: ['店主', ''], her: '女主人' } as never);
     expect(w).toEqual({ gz: '乙丑', shan: '卯' });
+  });
+});
+
+describe('7-13 至 7-16：师傅自己写的字照原样；时辰的写法说清楚', () => {
+  const pv = src('src/ui/ProView.tsx');
+  it('7-13：横排单上师傅自己写的理由不换称呼（原来「男方女方都说好」印成「新郎新娘」，竖排和图上却照原样）', () => {
+    expect(pv).toContain('reasonsOf(it).includes(x) ? tidyUser(sayLite(x)) : tidy(x)');
+  });
+  it('7-14：馆址、电话各成一块，电话号码不从中间折', () => {
+    expect(pv).toContain('{v.phone && <span>电话：{v.phone}</span>}');
+    expect(src('src/ui/pro.css')).toContain('.print-sheet .ps-address > span { display: inline-block; }');
+  });
+  it('7-15：同一位新人的两样不合并成一句', () => {
+    const once = /const once = \(t: string\) => t\.replace\((\/.+?\/), '(.+?)'\);/.exec(pv)!;
+    const re = new RegExp(once[1].slice(1, -1));
+    expect('和新娘（属虎）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐'.replace(re, once[2])).toBe('和新娘（属虎）的生肖相害、相刑，婚嫁不推荐');
+    // 两位新人各一样的不并
+    const two = '和新郎（属狗）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐';
+    expect(two.replace(re, once[2])).toBe(two);
+    expect(pv).toContain('named(once(hourBads(h)))');
+  });
+  it('7-16：「子时」写明是前一晚 23 点起；「早子时」「晚子时」照师傅写的印，不替他补成整个子时', () => {
+    expect(hourText('子时', '2026-12-24')).toBe('子时（12月23日 23 点到 12月24日 1 点，半夜）');
+    for (const h of ['早子时', '晚子时', '夜子時']) expect(hourText(h, '2026-12-24')).toBe(h.replace('時', '时'));
+    // 这几种写法排不了时柱，定稿前页面要说清该怎么写
+    for (const h of ['23:30', '早子时', '晚子时', '晚上十一点半']) expect(proTime(h), h).toBeNull();
+    const re = new RegExp(/const ZI_LATE = \/(.+)\/;/.exec(pv)![1]);
+    for (const h of ['23:30', '23点', '早子时', '晚子時', '晚上十一点半', '夜里 11 点']) expect(re.test(h), h).toBe(true);
+    for (const h of ['辰时', '08:00', '下午三点', '12:30', '2:30']) expect(re.test(h), h).toBe(false);
+    expect(pv).toContain('要用这一段请直接写「子时」');
   });
 });

@@ -276,6 +276,8 @@ export const oneSay = (bad: string[], said: string[]) => {
 /** 手打、点选的时辰都认繁体「時」（第四轮 G-28）。 */
 const normHour = (h: string) => h.replace(/時/g, '时').replace(/點/g, '点');
 const hourZhi = (h: string) => proTime(h)?.zhi;
+/** 第三十批 7-16：填 23 点、早子时、晚子时的，说清为什么认不了、该怎么写（原来只说「不明确」，照例子写「23:30」也不认）。 */
+const ZI_LATE = /(?:^|\D)23\s*[:：点時时]|[早晚夜]子[时時]|(?:晚上|夜里|半夜)\s*(?:11|十一)\s*[:：点點]/;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`;
 /** 定稿时间：本机时间，写成「2026年12月8日 11:00」（第四轮 G-58：不用 zh-CN 的 2026/12/8 11:00:00）。 */
 const atText = (iso: string) => {
@@ -1660,7 +1662,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         )}
         {/* 第七轮 R3（k21）：定稿前把新人生肖照单子上的写法再摆一次，防新郎新娘填反 */}
         {!problems.length && !unchanged && c.type === 'marriage' && c.couple && (c.couple.bride || c.couple.groom) && <p className="pro-why">{tidy(["新人：", coupleText(c.couple), c.print.couple ? `，${home ? '单子' : '客户单'}上照此印` : '', "；新郎、新娘请别填反。"])}</p>}
-        {unclear.length > 0 && <p className="pro-warn" role="alert">{tidy([unclear.map((it) => it.label).join('、'), "的时辰不明确，无法核验同日先后顺序，也无法排时柱。请填明确的时辰或钟点，例如「辰时」「早上八点」或「08:00」。"])}</p>}
+        {unclear.length > 0 && <p className="pro-warn" role="alert">{tidy([unclear.map((it) => it.label).join('、'), "的时辰不明确，无法核验同日先后顺序，也无法排时柱。请填明确的时辰或钟点，例如「辰时」「早上八点」或「08:00」。", unclear.some((it) => ZI_LATE.test(c.choices[it.id]?.hour ?? '')) ? '夜里 23 点以后算哪一天，各家算法不同：要用这一段请直接写「子时」，单子上会写明是前一晚 23 点到当天 1 点。' : ''])}</p>}
         {/* 第四轮 G-22：没选时辰的，客户单印「时辰另定」 */}
         {/* fix16 C1-11：满月酒、百日没定时辰的单子印「开席不择时」（noHourText），这里同一说 */}
         {/* 第十轮 v12-N5：没选时辰的定稿前明说，点一下就回去选 */}
@@ -3065,7 +3067,8 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
                   {/* 「师傅自定」只印在核对单上（第四轮 G-06） */}
                   {kind === 'master' && it.dateSource === '师傅自定' && <p>{tidy(home ? '自定' : '师傅自定')}</p>}
                   {kind === 'client' ? (
-                    whyOf(it).map((x) => <p key={x}>{tidy(x)}</p>)
+                    // 第三十批 7-13：师傅自己写的理由只过 sayLite，不换称呼（写「男方女方都说好」，横排单印成「新郎新娘」，竖排和图上却照原样）
+                    whyOf(it).map((x) => <p key={x}>{reasonsOf(it).includes(x) ? tidyUser(sayLite(x)) : tidy(x)}</p>)
                   ) : (
                     j && (
                       <>
@@ -3175,7 +3178,8 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
             <div>
               {/* 家用版客户单不印择日师、盖章处；核对单写经办人（第四轮 G-05） */}
               {!v.home ? <p>择日师：{tidyUser(v.master)}</p> : kind === 'master' && v.master && <p>谁排的：{tidyUser(v.master)}</p>}
-              {kind === 'client' && shop && <p className="ps-small ps-address">{shop}</p>}
+              {/* 第三十批 7-14：馆址、电话各成一块，电话号码不从中间折（「000-0000-000／0 转 1234」） */}
+              {kind === 'client' && (v.addr || v.phone) && <p className="ps-small ps-address">{v.addr && <span>馆址：{v.addr}</span>}{v.addr && v.phone && '　'}{v.phone && <span>电话：{v.phone}</span>}</p>}
             </div>
             {kind === 'client' && !v.home && <span className="ps-seal">盖章</span>}
           </div>
@@ -3329,8 +3333,10 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
   const xingNote = (h: ZiliaoHour) => (/时\S相刑/.test(siZhuClash(date, `${h.zhi}时`)) ? '；这个时辰和年月日相刑，旧书说要有贵人、六合来解' : '');
   // 第十轮 p19-3：丧事不说财禄
   const sang = (s: string) => (URGENT_SANG.has(event) ? s.replace(/（主福气、财禄）/g, '').replace(/但主财禄(?!、)/, '但有吉神照着').replace(/、主财禄|主财禄、/g, '').replace(/，(?:又)?主财禄/g, '') : s);
-  const say = (h: ZiliaoHour) => named(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h))).replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
-  const badSay = (h: ZiliaoHour) => [named(hourBads(h)), ...(/只是(和\S+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰';
+  // 第三十批 7-15：同一位新人的两样不合并成一句（原来「和新娘（属虎）的生肖相害，婚嫁不推荐；和新娘（属虎）的生肖相刑，婚嫁不推荐」）
+  const once = (t: string) => t.replace(/和(新[郎娘]（属.）)的生肖(相.)，婚嫁不推荐；和\1的生肖(相.)，婚嫁不推荐/, '和$1的生肖$2、$3，婚嫁不推荐');
+  const say = (h: ZiliaoHour) => named(once(sang(hourWhy(h, xzName, ppl, undefined, hours.includes(h)))).replace(/我家房子朝向/g, '坐山').replace(/房子坐向/g, shop ? '店的坐向' : '房子坐向').replace(/我家人|我家/g, who)).replace(/([^、，；：。]+)(?:、\1)+(?=[、，；。]|$)/g, '$1').replace(/。?$/, (m) => `${xingNote(h)}${m}`);
+  const badSay = (h: ZiliaoHour) => [named(once(hourBads(h))), ...(/只是(和\S+?相[刑破害])/.exec(say(h))?.slice(1) ?? [])].filter(Boolean).join('、') || '这件事专门忌这个时辰';
   const tz = hourZhi(typed);
   const th = tz ? data?.hours?.find((h) => h.zhi === tz) : undefined;
   // 第五轮 C-08：交节前的时辰不印「大吉」，说清仍属上个月、不能用（和选日子、坐向工具同一结论）

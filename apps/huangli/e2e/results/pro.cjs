@@ -16,6 +16,9 @@ const C = {
 };
 // 排反了：入宅（1 月 10 日）定在装修开工（1 月 14 日）前面
 C.排反 = { ...C.装修入伙, id: '20261224-0009', choices: { ...C.装修入伙.choices, banjia: d('2027-01-10', '辰时（7–9 点，早上）') } };
+// 填得很长的：称呼、馆号、馆址一长串，意见写满，电话带分机；单子上不许切字、出屏
+const LONG = '甲先生乙女士暨两家父母兄弟姐妹（虚构）';
+C.长 = { ...C.婚嫁, id: '20261224-0010', client: LONG + LONG, office: '某某堂择日馆老字号总店（虚构）', master: '某某某师傅（虚构）', addr: '某某省某某市某某区某某街道某某路 1234 号某某大厦 12 层 1203 室（虚构）', phone: '000-0000-0000 转 1234（虚构）', choices: { ...C.婚嫁.choices, jiaqu: { ...C.婚嫁.choices.jiaqu, hour: '早上八点到九点之间，看新娘家那边准备得怎么样', hourFrom: 'hand', note: '迎亲车队从男方家出发，走大路不走回头路；' .repeat(6), reasons: ['这天是两家老人一起看过的日子，男方女方都说好，写长一点看看折行', ''] } } };
 C.家用入宅 = { ...C.入宅, id: '20261224-0008', home: true, office: '', master: '', addr: undefined, phone: undefined };
 const at = (c, more = '') => ({ hash: `#/pro?c=${c.id}${more}`, ls: { 'huangli.pro.v1': [c] } });
 const item = (page, name) => page.locator('section.pro-card').filter({ has: page.getByRole('heading', { name }) });
@@ -74,5 +77,9 @@ module.exports = [
   { name: '结果-日课单-婚嫁-竖排红单', ...at(C.婚嫁), run: sheet('客户日课表', '竖排红单') },
   { name: '结果-日课单-建房安葬-竖排白底单', ...at(C.建房安葬), run: sheet('客户日课表', '竖排白底单') },
   { name: '结果-日课单-装修入伙-核对单', ...at(C.装修入伙), run: sheet('师傅核对单') },
+  { name: '结果-日课单-长名字-定稿后', ...at(C.长), run: final },
+  { name: '结果-日课单-长名字-客户单', ...at(C.长), run: async (page, x) => { await sheet('客户日课表')(page, x); const t = await page.locator('.print-sheet').innerText(); if (!t.includes('男方女方都说好')) throw new Error('师傅自己写的理由被换了称呼'); const n = await page.locator('.ps-address > span').last().evaluate((e) => e.getClientRects().length); if (n !== 1) throw new Error('电话那块折成了两行'); } },
+  { name: '结果-日课单-长名字-竖排红单', ...at(C.长), run: sheet('客户日课表', '竖排红单') },
+  { name: '结果-日课单-长名字-核对单', ...at(C.长), run: sheet('师傅核对单') },
   { name: '结果-日课单-样单', hash: '#/pro?sample=1', ls: {}, run: async () => {} },
 ];
