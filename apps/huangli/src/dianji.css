@@ -224,7 +224,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-files a:hover, .dj-files a[aria-current='page'] { color: var(--zhu); }
 .dj-files a[aria-current='page'] { font-weight: 700; }
 .dj-tag { display: inline-block; margin-left: 8px; white-space: nowrap; font-weight: 400; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
-.dj-tag.is-free { border-color: var(--ji); color: var(--ji); }
+.dj-tag.is-free { border-color: var(--rule-2); color: var(--mo-2); }
 .dj-sections { list-style: none; margin: 0 0 4px; padding: 0 0 0 1.2em; border-left: 2px solid var(--rule); }
 .dj-sections a { color: var(--mo-2); font-size: var(--fs-md); }
 .dj-back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--zhu); font: var(--fs-md) var(--sn); }

@@ -1,7 +1,6 @@
 /* 开通会员页：价格是全页唯一的重点——宋体、墨色、上下分隔；底色改成纸白实色（原来赭色渐变） */
 .app .acct-pitch { background: var(--leaf); border-color: var(--rule-2); }
 .app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 600 var(--fs-lg)/1.5 var(--hd); }
-.app .acct-perks li::before, .app .acct-perks li::marker { color: var(--ji); }
 .app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
 .app .acct-status.is-member .acct-badge { background: var(--zhu-bg); color: var(--on-zhu); }
 .app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
@@ -78,8 +77,8 @@
 
 .acct-perks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .acct-pitch .acct-perks { margin: 0; }
-.acct-perks li { position: relative; padding-left: 24px; color: var(--mo-2); }
-.acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--ji); font-weight: 700; }
+.acct-perks li { position: relative; padding-left: 24px; color: var(--mo-2); word-break: keep-all; overflow-wrap: break-word; } /* 只在标点处折行，不拆「文昌位」 */
+.acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--mo); font-weight: 700; }
 
 .acct-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .acct-plan {

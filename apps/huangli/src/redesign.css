@@ -40,7 +40,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
 .app .leaf { border-radius: 16px; box-shadow: 0 1px 0 var(--rule), 0 6px 0 -3px var(--card), 0 7px 0 -3px var(--rule-2), 0 24px 48px -32px rgba(31, 28, 23, 0.5); }
 .app .leaf-top { background: var(--zhu-bg); }
-.app .leaf-day { font-family: 'Wengua Date', var(--hd); font-weight: 900; font-size: clamp(76px, 10vw, 108px); }
+.app .leaf-day { position: relative; top: -.06em; /* 数字在字框里偏下，提到和右边两行齐 */ font-family: 'Wengua Date', var(--hd); font-weight: 900; font-size: clamp(76px, 10vw, 108px); }
 .app .leaf-day.is-weekend { color: var(--mo); } /* 周末不再标红：红只说凶 */
 .app .leaf-gz b { color: var(--jin); }
 .app .leaf-yiji i { border-radius: 4px; font-family: 'Wengua Date', var(--hd); font-weight: 900; }

@@ -53,8 +53,8 @@ html.acct-open { overflow: hidden; }
 .acct-muted { color: var(--mo-3); font-size: var(--fs-sm); }
 
 /* 回官网：账号页底部（第三轮 L-11） */
-.acct-site { margin: 14px 0 0; text-align: center; }
-.acct-site a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--mo-2); font-size: var(--fs-sm); }
+.acct-site { margin: 0; }
+.acct-site a { display: inline-flex; align-items: center; min-height: 44px; color: var(--mo-2); font-size: var(--fs-xs); }
 
 .acct-body { overscroll-behavior: contain; }
 @media (max-width: 480px) {
