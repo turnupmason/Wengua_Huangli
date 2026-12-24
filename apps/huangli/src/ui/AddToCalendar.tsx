@@ -4,6 +4,7 @@ import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
 import { hasNativeBridge } from '../services/platform';
+import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { loadStore } from '../services/jia';
@@ -29,6 +30,8 @@ async function addNative(d: IcsDay): Promise<string | null> {
   } catch { return null; }
 }
 
+/** 没给日历权限时的一句；后面跟「打开手机设置」（D-0047 交主线 B3）。 */
+export const NO_CALENDAR = '没有日历权限。到手机「设置」里找到「问卦•黄历」，打开「日历」后再点一次。';
 /** 黄历 App 一次加好几天（做七排期）：苹果分享面板里没有「日历」，直接写进系统日历（CalendarPlugin.addMany，只要写入权限）。不是 App 回 null。 */
 async function addMany(days: IcsDay[]): Promise<string | null> {
   if (!hasNativeBridge()) return null;
@@ -37,7 +40,7 @@ async function addMany(days: IcsDay[]): Promise<string | null> {
     await registerPlugin<{ addMany(o: { days: { title: string; date: string; notes: string }[] }): Promise<void> }>('CalendarAdd').addMany({ days: days.map((d) => ({ title: d.title, date: d.date, notes: icsText(d) })) });
     return `${days.length} 个日子都加到日历了，每个都在前一天晚上 8 点提醒。`;
   } catch (e) {
-    return (e as { code?: string } | null)?.code === 'denied' ? '没有日历权限。到手机「设置」里找到「问卦•黄历」，打开「日历」后再点一次。' : '没能加进日历，请再试一次。';
+    return (e as { code?: string } | null)?.code === 'denied' ? NO_CALENDAR : '没能加进日历，请再试一次。';
   }
 }
 
@@ -102,7 +105,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
     <span className="add-cal">
       {says && <small>{tidyUser(says)}</small>}
       <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(label)}</button>
-      {msg && <small role="status">{tidy(msg)}</small>}
+      {msg && <small role="status">{tidy(msg)}{msg === NO_CALENDAR && <SettingsLink />}</small>}
     </span>
   );
 }

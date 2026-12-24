@@ -16,6 +16,7 @@ import { DateBox } from '../../DateBox';
 import { CalendarButton } from '../../AddToCalendar';
 import { SHEN } from '../../../domain/lunarNext';
 import { hasNativeBridge } from '../../../services/platform';
+import { SettingsLink } from '../../NoNotify';
 import { firstEve, NO_NOTIFY, readRemind, saveRemind, turnOn, useRemind } from '../../../services/remind';
 
 type Mode = 'day' | 'month' | 'name';
@@ -77,7 +78,7 @@ function RemindMe({ gods = [], label }: { gods?: string[]; label: string }) {
     if (!hasNativeBridge()) { saveRemind({ ...readRemind(), ...p }); location.hash = '#/tixing?to=day'; return; }
     setSay(await turnOn(p) ? `好，${await firstEve(gods.length ? { gods } : p)}提醒你。` : NO_NOTIFY);
   };
-  return <><button type="button" onClick={() => void go()}>{has ? `${label}（已勾上）` : label}</button>{say && <p role="status">{tidy(say)}<a href={`#/tixing?to=${gods.length ? 'gods' : 'moon'}`}>改<span className="go" aria-hidden="true"> ›</span></a></p>}</>;
+  return <><button type="button" onClick={() => void go()}>{has ? `${label}（已勾上）` : label}</button>{say && <p role="status">{tidy(say)}{say === NO_NOTIFY && <SettingsLink />}<a href={`#/tixing?to=${gods.length ? 'gods' : 'moon'}`}>改<span className="go" aria-hidden="true"> ›</span></a></p>}</>;
 }
 
 export default function ShendanTool() {

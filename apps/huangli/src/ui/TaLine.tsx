@@ -9,7 +9,7 @@ import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { dayGood } from '../domain/goodHours';
 import { sendWords } from '../domain/shareDelivery';
 import { shareBase } from '../domain/calendarShare';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { Together } from './Nexts';
 import { ShareButtons } from './ShareButtons';
@@ -79,7 +79,7 @@ export function TaLine({ on }: { on?: string }) {
   const bigCard = async () => { const { toolCardFile } = await import('./dianji/toolShare'), since = bigSince(today); return toolCardFile({ tool: cn(today), big: fest.replace(/^(?!在一起).*(?=在一起)/, '').replace('满 100', ' 100'), sub: /的/.test(fest) ? undefined /* 自己写的「爸妈的周年」，不是我们俩 */ : `${(meSide(jia) ? jia.nvName : jia.nanName)?.trim() || '我'}和${ta!.name}${since && `，从 ${cn(since)}起`}`, lines: ['往后也好好过。'], file: '好日子', qr: { url: `${shareBase()}#/today`, caption: '扫码看今天的日子' } }); };
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (
-    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
+    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? NO_SAVE : '写上怎么称呼和生日。'); }}>
       {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); } }}>{n}</button>)}</div>}
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />

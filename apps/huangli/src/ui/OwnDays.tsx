@@ -17,7 +17,7 @@ import { holidayDefault } from '../services/holidayRegion';
 import { useJia, zhuOf } from '../services/jia';
 import { pickDefaults } from '../services/pickArgs';
 import { comingDates, daysTo, keepDates, type Coming } from '../services/picked';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { turnOn } from '../services/remind';
 import { useRemote } from './common';
 import { DateBox } from './DateBox';
@@ -46,7 +46,7 @@ export function KeepJi({ death, who }: { death: string; who: string }) {
   const had = useFamily().find((x) => x.kind === 'ji' && x.from === death);
   const [err, setErr] = useState(''), [asked, setAsked] = useState(0);
   if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span className="go" aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
-  const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }).then(() => setAsked((n) => n + 1)); } else setErr('没能存下来，请检查浏览器是否开了无痕模式。'); };
+  const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }).then(() => setAsked((n) => n + 1)); } else setErr(NO_SAVE); };
   return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，首页倒数'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
 }
 
@@ -93,7 +93,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   // 每天几点开门，和过年安排同一处取（N21f-3、N02f-5）
   const hrs = useRemote<Record<string, string>>(four ? `kaiat:${four}|${JSON.stringify(jia)}` : null, async () => { const [{ dayHours }, { seasonHour }] = await Promise.all([import('../services/homePlan'), import('../domain/season')]); const h = await dayHours(Array.from({ length: 5 }, (_, i) => plus(four, i))); return Object.fromEntries(Object.entries(h).map(([d, v]) => [d, seasonHour({ hour: '开门' } as Season, v)])); }).data;
   const save = (d: string) => {
-    if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}&d=${d}` }])) return setErr('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}&d=${d}` }])) return setErr(NO_SAVE);
     setErr(''); setSel(''); setSwap(false);
   };
   if (fin) return <DoneEarly item={fin} today={today} close={() => setFin(null)} />;

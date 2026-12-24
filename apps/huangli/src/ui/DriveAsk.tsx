@@ -10,15 +10,15 @@ import { putAsk, readAsk } from '../services/homeLine';
 import { tripHour, tripLines } from '../services/homePlan';
 import { useJia } from '../services/jia';
 import { saidOf } from '../services/pickArgs';
-import { hasNativeBridge } from '../services/platform';
-import { NO_NOTIFY, turnOn, useRemind } from '../services/remind';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
+import { turnOn, useRemind } from '../services/remind';
+import { NoNotify } from './NoNotify';
 import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { tidy } from './tidy';
 import './next.css';
 import './remind.css';
 
-const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
 /** 那天几点出家门。定了出远门的紧跟在「钟点挑…」下面（r03g-5：原来压在两张清单底下）。 */
 export function GoClock({ date }: { date: string }) {
   const x = useDrive(), [jia] = useJia(), [err, setErr] = useState('');
@@ -68,7 +68,7 @@ export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked
           return <button key={w} type="button" aria-label={`周${w}`} aria-pressed={has} onClick={() => put({ wd: [...'1234567'].filter((v) => (v === k ? !has : x.wd?.includes(v))).join('') })}>{w}</button>;
         })}</div>
         {/* 选完周几就能开，不写「早上先说」却一声不响（N12g-1） */}
-        {x.wd && !rings && hasNativeBridge() && (deny ? <p role="alert">{tidy(NO_NOTIFY)}</p> : <div className="home-acts"><button type="button" className="is-main" onClick={() => void turnOn({ picked: true }).then((ok) => setDeny(!ok))}>每趟早上叫我</button></div>)}
+        {x.wd && !rings && hasNativeBridge() && (deny ? <p role="alert"><NoNotify /></p> : <div className="home-acts"><button type="button" className="is-main" onClick={() => void turnOn({ picked: true }).then((ok) => setDeny(!ok))}>每趟早上叫我</button></div>)}
       </div>}
       {!up && x.on && <div className="home-form">
         <label><span>平常几点出家门（选填）</span><DateBox type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>

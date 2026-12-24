@@ -521,6 +521,9 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .app a.dj-inline { color: var(--zhu); text-underline-offset: 3px; }
 /* 2026-12-16 小白通读：按钮式的行内链接（今日页胎神「在『我家』里勾…」等）原来是浏览器默认的灰底凸框，叠在上一行字上；和行内链接同一个样子。零特指度，别处另有样式的照旧 */
 :where(.app button.dj-inline) { border: 0; background: none; color: var(--zhu); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* D-0047 B3：没允许通知、日历那句话后面的「打开手机设置」（ui/NoNotify.tsx），各处一个样子：和话隔开一点，点得着的范围上下各放 12 */
+.app button.to-settings { position: relative; margin-inline-start: .4em; padding: 0; }
+.app button.to-settings::after { content: ''; position: absolute; inset: -12px -4px; }
 /* H-03、H-07、L-05：手机宣传卡只占一行：左边「挑日子」，中间按钮横滑（右边渐隐看得出还有），「更多 ›」在一排外面，不再盖住按钮 */
 @media (max-width: 680px) {
   .today-hero { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }

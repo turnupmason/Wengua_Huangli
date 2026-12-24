@@ -12,7 +12,7 @@ import { driveDay, goAt, useDrive } from '../services/drive';
 import { cleanName } from '../services/family';
 import { loadStore, meBirth } from '../services/jia';
 import { readTa } from '../services/ta';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { doneDates, dropHold, giftDue, putAsk, readAsk, heldDates, holdDay, holdOn, slowHold, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
@@ -77,7 +77,7 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone }: { even
   const swap = () => fixDay(event, date, name, at);
   const box = useRef<HTMLElement>(null);
   const done = (ok: boolean, msg: string) => {
-    setSay(ok ? msg : '没能存下来，请检查浏览器是否开了无痕模式。');
+    setSay(ok ? msg : NO_SAVE);
     setTimeout(() => box.current?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })); // 按的那颗换掉了，键盘、读屏接着从新的那颗走
   };
   const finBtn = (cls: string) => it && <button type="button" className={cls} onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经${finWord(it.name)}`) /* 和首页同一颗（N02-5） */}</button>;

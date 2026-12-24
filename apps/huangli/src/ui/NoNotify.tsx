@@ -1,0 +1,13 @@
+/**
+ * 手机没允许通知、日历时：那句话后面一颗「打开手机设置」，点一下到系统设置里本 App 那一页（D-0047 交主线 B3）。
+ * 只在 App 里有（网页版开不了系统设置）；回来以后各页自己重查权限。样子在 app.css 的 .to-settings。
+ */
+import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
+import { tidy } from './tidy';
+
+/** chip：放在 .remind-chips 里当一颗整按钮（提醒页那块红底提示）；别处是跟在话后面的行内按钮。 */
+export const SettingsLink = ({ chip }: { chip?: boolean }) => (hasNativeBridge()
+  ? <button type="button" className={chip ? undefined : 'dj-inline to-settings'} onClick={() => { location.href = 'app-settings:'; /* 壳把站外地址交给系统打开 */ }}>打开手机设置</button>
+  : null);
+/** 没允许通知的那句话＋按钮。 */
+export const NoNotify = () => <>{tidy(NO_NOTIFY)}<SettingsLink /></>;

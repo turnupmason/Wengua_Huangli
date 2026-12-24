@@ -9,7 +9,7 @@
 import './AccountContent.css';
 import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, REFUND_NOTE, TRIAL_NOTE, approxLocal, localRegion, noteTrial, priceText, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, localRegion, noteTrial, priceText, trialNote, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -123,9 +123,9 @@ function Pitch() {
   );
 }
 /** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
-const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">期间取消不收钱</span></p>;
+const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">{isNative() ? '提前一天取消不收钱' /* 苹果要至少提前 24 小时（D-0047 第 80 条） */ : '期间取消不收钱'}</span></p>;
 /** 在哪取消续费，页面各处和官网同一句。 */
-const cancelAt = (native = isNative()) => (native ? 'iPhone「设置」里苹果账户的「订阅」' : '「我的」›「我的账号」›「管理订阅」');
+const cancelAt = (native = isNative()) => (native ? APPLE_SUBS : '「我的」›「我的账号」›「管理订阅」');
 const refundSay = (native = isNative()) => (native ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE);
 /** 试用怎么收钱，照实说四句：先填付款方式、哪天起扣、在哪取消、退款怎么办（第十一轮 r28-4、r34-1、r34-2，D-0039）。扣款日按本机今天算，准的以付款确认页为准（TRIAL_NOTE、下面的付款说明都写着）。 */
 const after = (n: number) => ymd(new Date(Date.now() + n * 864e5));
@@ -156,7 +156,7 @@ function PitchMore() {
       <p className="acct-more-h">{tidy(label ? `为「${label}」挑日子，开通后能看` : '会员有什么')}</p>
       <ul className="acct-perks">{(label ? [...forEvent, PERKS[0], ...PERKS.slice(3)] : PERKS).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
       <p className="acct-fine">{tidy(FREE_NOTE)}</p>
-      <p className="acct-fine">{tidy(TRIAL_NOTE)}</p>
+      <p className="acct-fine">{tidy(trialNote(isNative()))}</p>
       {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
       {!isNative() && <p className="acct-fine">{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
       <Refund />

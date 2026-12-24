@@ -13,7 +13,8 @@ import { dailyLeft, openDates, readDailyCal } from '../services/homeLine';
 import type { RemindSet } from '../domain/remind';
 import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
+import { SettingsLink } from './NoNotify';
 import { daysTo, examDays, lastEvent, resultDays } from '../services/picked';
 
 const DAY = 86400000;
@@ -145,7 +146,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   if (cal && left < 4 && left > -15) return <a className="fm-daily" href="#/tixing?to=day">{tidy(left < 0 ? '日历里每天那句说完了，再放 30 天' : `日历里每天那句放到 ${Number(cal.to.slice(5, 7))}月${Number(cal.to.slice(8))}日，再放 30 天`)}<span className="go" aria-hidden="true"> ›</span></a>;
   if (other) return (
     <div className="fm-remind" role={other.done ? 'status' : 'group'} aria-label={other.done ? undefined : '另外说一声'}>
-      <p>{tidyUser(other.done ? other.say : `好，每天那句不说。${other.say}，到时说一声？`)}</p>
+      <p>{tidyUser(other.done ? other.say : `好，每天那句不说。${other.say}，到时说一声？`)}{other.done && other.say === NO_NOTIFY && <SettingsLink />}</p>
       {other.done ? <a href={`#/tixing?to=${other.set.ta ? 'ta' : 'birth'}`}>{withGo('看看、改改')}</a> : <><button type="button" className="is-main" onClick={() => void remind().then(async (m) => setOther({ ...other, done: true, say: (await m.turnOn(other.set)) ? '好，到时说一声。' : m.NO_NOTIFY }), () => {})}>好</button><button type="button" className="is-quiet" onClick={() => setOther(undefined)}>不用</button></>}
     </div>
   );
@@ -164,7 +165,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   );
   return (
     <div className="fm-remind" role="status">
-      <p>{tidy(st === 'no' ? '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。' : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每天早上 8 点说今天。')}</p>
+      <p>{tidy(st === 'no' ? NO_NOTIFY : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每天早上 8 点说今天。')}{st === 'no' && <SettingsLink />}</p>
       <a href="#/tixing?to=day">{tidy('改钟点、周几响')}<span className="go" aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span className="go" aria-hidden="true"> ›</span></a>
     </div>
   );

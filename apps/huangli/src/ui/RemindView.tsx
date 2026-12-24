@@ -10,6 +10,7 @@ import { anyOn, eveningAt, type LunarDay, type RemindSet } from '../domain/remin
 import { apiBase, tzName } from '../services/api';
 import { meBirth, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
+import { SettingsLink } from './NoNotify';
 import { useTa } from '../services/ta';
 import { dailyLeft, doneDates, isSmall, putAsk, putDailyCal, readDailyCal, useOpen, type DailyCal } from '../services/homeLine';
 import { calIn, calSays } from '../services/nextAsk';
@@ -127,7 +128,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   return (
     <>
       <p className="remind-note">{tidy('要哪样开哪样，随时能关。一个早上最多一条。')}</p>
-      {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy(NO_NOTIFY)}<span className="remind-chips"><button type="button" onClick={() => { location.href = 'app-settings:'; /* 系统设置里本 App 那一页；回来时上面 see() 会重查 */ }}>打开手机设置</button></span></p>}
+      {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy(NO_NOTIFY)}<span className="remind-chips"><SettingsLink chip />{/* 系统设置里本 App 那一页；回来时上面 see() 会重查 */}</span></p>}
       {any && perm === 'prompt' && <p className="remind-warn" role="alert">{tidy('手机还没问过要不要允许通知，开着的也不会响。')}<span className="remind-chips"><button type="button" onClick={() => void change({}, true)}>现在就问</button></span></p>}
       {inOrder([
       ['picked', picks.length > 0 && mine],

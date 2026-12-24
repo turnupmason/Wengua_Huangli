@@ -35,7 +35,8 @@ import { daysTo, readPicked } from '../../services/picked';
 import { toJian, unpackQiming, ziLib, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
 import { ZhDate, useWhereSwitchNote } from '../JiaCard';
-import { deliverIcs } from '../AddToCalendar';
+import { NO_CALENDAR, deliverIcs } from '../AddToCalendar';
+import { SettingsLink } from '../NoNotify';
 import { zhuangQi, zuoqi, zuoqiIcs, type ZuoqiDay } from '../../domain/zuoqi';
 import { readFamily } from '../../services/family';
 import { KeepJi } from '../OwnDays';
@@ -73,6 +74,7 @@ export { HUN_BEST, hehunWhen, type HunNear, type HunFound } from './tools/HehunT
 // ================= 解梦 =================
 /** 《解梦大全》一条拆成页面显示的部分与折起的部分（第五轮 I-12、I-16）；复制文字用同一份（第十轮 I-28）。 */
 const westParts = (d: DreamSymbol) => {
+  if (CALENDAR_ONLY) return { parts: [], fold: [], keep: [] }; // App 首版包不带解梦：导出的 westKeep、westLine 连同 readable 那串替换一起摇掉（D-0047 交主线 B6）
   // 第十一轮 r40-2、r21-10：丧子、死胎、不孕这几句，孕妇和女生看了难受，梦里也用不上，整句不出
   const parts = cutAfter(readable(d.text), '；。').filter((x) => x && !/失去孩子|死胎|不孕/.test(x));
   const odd = (x: string) => /难产|畸形|圣经|性行为|死亡|衰落|大凶|弗洛伊德|荣格|基督|耶稣|生殖器|性交|性征|性方面|阿尼[玛姆]/.test(x);
@@ -791,7 +793,7 @@ function ZuoqiTool() {
                     <button type="button" onClick={() => shareCard({ tool: '做七排期', big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
                     <button type="button" disabled={!coming.length} onClick={async () => setShared(await deliverIcs(zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`))}>加到日历</button>
-                    {shared && <span role="status">{shared}</span>}
+                    {shared && <span role="status">{shared}{shared === NO_CALENDAR && <SettingsLink />}</span>}
                   </fieldset>
                   <p className="dj-scope">{tidy(coming.length ? `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。` : '这些日子都已过，不用加到日历。')}</p>
                   <More title="各地的不同算法">

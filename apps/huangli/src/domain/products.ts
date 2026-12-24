@@ -29,6 +29,12 @@ export const PRICE_SHORT = `${YEARLY.price}（${YEARLY.perMonth}）或 ${MONTHLY
 /** 试用一句，App 开通卡、锁卡、官网、条款同一说法（D-0023）。 */
 // 第十一轮 r34-1、D-0039：照实写要先填付款方式、哪天起扣（RevenueCat 网页付款与 App Store 都要先填；到期前不另发邮件提醒 7 天的试用）
 export const TRIAL_NOTE = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个账号限一次。要先填付款方式，第 ${YEARLY.trialDays + 1} 天起扣款，在那之前取消不收钱。试用资格与首次扣款日以付款确认页为准。`;
+/** 在哪取消苹果的订阅，App 里各处同一个叫法。 */
+export const APPLE_SUBS = 'iPhone「设置」里苹果账户的「订阅」';
+/** App 里（苹果内购）的试用一句（D-0047 第 80 条）：苹果在到期前 24 小时内就扣下一期，照它的规矩写「至少提前 24 小时」和在哪取消。网页版一个字不动，还是 TRIAL_NOTE。 */
+export const TRIAL_NOTE_APP = `符合条件的账号可先免费试用 ${YEARLY.trialDays} 天，每个账号限一次。要先填付款方式，第 ${YEARLY.trialDays + 1} 天起扣款；试用结束前至少 24 小时取消不收钱，在 ${APPLE_SUBS}里取消。试用资格与首次扣款日以付款确认页为准。`;
+/** 锁卡、开通卡、丧事页脚的试用一句都从这里出：App 一句，网页一句。 */
+export const trialNote = (native: boolean) => (native ? TRIAL_NOTE_APP : TRIAL_NOTE);
 const TRIED = 'huangli.trial.used';
 /** 商店查到这个账号能不能试用：试过的（或已是会员的），各处按钮不再写「免费试」。 */
 export function noteTrial(left: boolean) {
@@ -138,7 +144,7 @@ export const priceText = (region: string | null) => {
 };
 /** 锁卡上的价格一句；开通弹窗用同一个价格半句（第六轮 D-16：两处一个格式）。
  * 第九轮 U6（v5-T1）：写了「约合」本地价的，锁卡上也说发卡行可能另收手续费（开通卡另有 APPROX_NOTE 一行，锁卡原来没有）。 */
-export const priceLine = (region: string | null) => {
+export const priceLine = (region: string | null, native = false) => {
   const t = priceText(region);
-  return PRICE_LINE.replace(PRICE_SHORT, t);
+  return PRICE_LINE.replace(PRICE_SHORT, t).replace(TRIAL_NOTE, trialNote(native));
 };

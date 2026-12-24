@@ -291,7 +291,7 @@ const atText = (iso: string) => {
  */
 const errText = (e: unknown, what: string) => {
   const m = String((e as Error)?.message ?? e);
-  return / 400\b/.test(m) && !/ 400 zhu/.test(m) ? `${what}这次没取到，请点「重试」；还不行，少看几个月或刷新页面再试。` : netText(e, what);
+  return / 400\b/.test(m) && !/ 400 zhu/.test(m) ? `${what}这次没取到，请点「重试」；还不行，${hasNativeBridge() ? '少看几个月，或把 App 关掉重开再试' : '少看几个月或刷新页面再试'}。` : netText(e, what);
 };
 const LAST_MONTH = MAX_DAY.slice(0, 7);
 const FIRST_MONTH = '1901-01';

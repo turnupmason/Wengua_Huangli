@@ -19,7 +19,9 @@ const FLOWS = [
   { name: '首次启动-脚本还没到', hash: '', boot: true, must: [/问卦•黄历/], not: [/登录|官网/] },
   { name: '设置菜单', hash: '#/today', run: tap(/^设置/), in: '.app-fs-menu', must: [/提醒与小组件/, /字号/, /繁體/], not: [/深浅色|日历提醒/] },
   { name: '账号-没登录', hash: '#/account', in: sheet, must: [/通过 Apple 登录/, /邮箱/], not: [/Google|约合|银行卡|Stripe|网页/] },
-  { name: '开通-没登录', hash: '#/today?join=1', in: sheet, must: [/先免费试 7 天/, /通过 Apple 登录/, /苹果账户/, /提前至少 24 小时/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付/] },
+  { name: '开通-没登录', hash: '#/today?join=1', in: sheet, must: [/先免费试 7 天/, /提前一天取消不收钱/, /通过 Apple 登录/, /苹果账户/, /提前至少 24 小时/, /试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付|期间取消不收钱|在那之前取消不收钱/] },
+  // D-0047 第 80 条：锁卡和开通卡同一句试用的话
+  { name: '锁卡-试用那一句', hash: '#/pick?e=banjia', free: true, ls: ME, in: '.alm-lock', must: [/试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/在那之前取消不收钱|约合/] },
   { name: 'Apple 登录-点了取消', hash: '#/account', native: { apple: 'cancel' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/通过 Apple 登录/], not: [/未完成|请重试|失败/] },
   { name: 'Apple 登录-没成', hash: '#/account', native: { apple: 'fail' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/登录未完成，请重试。/] },
   { name: '账号-免费-查到价', hash: '#/account', signed: true, free: true, in: sheet, must: [/免费版/, /\$29\.99 \/ 年/, /\$5\.99 \/ 月/, /免费试 7 天/, /恢复购买/, /使用条款/, /隐私政策/, /App Store 处理/, /删除账号/], not: [/约合|银行卡|Stripe|网页|官网已选|开发测试/] },
@@ -35,6 +37,10 @@ const FLOWS = [
   { name: '提醒-不允许', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'denied' }, must: [/手机没允许通知/, /打开手机设置/] },
   { name: '提醒-允许了', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'granted' }, must: [/放到桌面和锁屏/], not: [/没允许通知|还没问过/] },
   { name: '提醒-问了不给', hash: '#/tixing', ls: ME, native: { notify: 'prompt', ask: 'denied' }, run: async (page) => { await page.getByRole('switch').first().click(); }, must: [/手机没允许通知/] },
+  // D-0047 交主线 B3：别处开提醒、加日历被拒，话后面也有「打开手机设置」
+  { name: '头一天-问了不给', hash: '#/today', ls: ME, native: { notify: 'prompt', ask: 'denied' }, run: async (page) => { await page.locator('.fm-remind.is-ask .is-main').click(); }, in: '.fm-remind', must: [/手机没允许通知/, /打开手机设置/] },
+  { name: '看一周-问了不给', hash: '#/zhou', ls: ME, native: { notify: 'prompt', ask: 'denied' }, run: tap(/每周日晚上提醒我看下周/), must: [/手机没允许通知/, /打开手机设置/] },
+  { name: '做七-日历不给', hash: '#/tuisuan/zuoqi', native: { cal: 'denied' }, run: async (page) => { await page.locator('input[type=date]').first().fill('2026-12-20'); await page.getByRole('button', { name: '排日期' }).click(); await settle(page); await page.getByRole('button', { name: '加到日历' }).click(); }, in: '.dj-share', must: [/没有日历权限/, /打开手机设置/] },
   { name: '三样的老地址-小六壬', hash: '#/tuisuan/xiaoliuren', must: [/开门、安灶、动工方位/] },
   { name: '三样的老地址-解梦', hash: '#/tuisuan/jiemeng?my=1', must: [/开门、安灶、动工方位/] },
   { name: '三样的老地址-眼跳', hash: '#/tuisuan/zhanyan', must: [/开门、安灶、动工方位/] },

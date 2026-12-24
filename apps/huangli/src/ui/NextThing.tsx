@@ -16,7 +16,7 @@ import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextTh
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
 import { AFTER_EVT, answerOf, askItem, askList, calFrom, doneDates, fixDay, isSmall, openDates, dropHold, holdLater, markDone, putAsk, readAsk, RESULT, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, pickedPlan } from '../services/homePlan';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { clockOf } from '../domain/drive';
 import { hushed, isSecretWord, setHushed } from '../domain/secret';
 import { goAt, trips, useDrive } from '../services/drive';
@@ -37,11 +37,11 @@ import { closeTa } from '../services/ta';
 import { renoNow } from '../services/reno';
 import { RenoLine } from './RenoLine';
 import { lazyRetry, useRemote } from './common';
+import { NoNotify, SettingsLink } from './NoNotify';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 
 const when = (d: string, today: string) => `${dayOf(d, today)}（${weekOf(d)}）`;
-const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
 export const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'].map((x) => `${x}月`);
 export const DAYS = Array.from({ length: 30 }, (_, i) => (i < 10 ? `初${'一二三四五六七八九十'[i]}` : i === 19 ? '二十' : i === 29 ? '三十' : `${i < 20 ? '十' : '廿'}${'一二三四五六七八九'[(i - 10) % 10]}`));
 /** 农历几月初几，两个下拉。 */
@@ -123,7 +123,7 @@ export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; 
   const yes = async () => setP(await turnOn({ [kind]: true, ...(kind === 'birth' && asked().picked !== 'off' && openDates(nowClock().day).length ? { picked: true } : {}) }) ? 'granted' : 'denied');
   const off = () => { setAsked(kind, 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
   if (!r[kind] || p === 'prompt') return <div className="home-acts"><button type="button" className="is-main" onClick={() => void yes()}>{ask}</button></div>;
-  return p === 'denied' ? <p role="alert">{tidy(NO_NOTIFY)}</p>
+  return p === 'denied' ? <p role="alert"><NoNotify /></p>
     : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span className="go" aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;
 }
 /** 这件事还会响哪几次，照剩下的天数写（N03-9：只剩 4 天了还写「提前 7 天」）。 */
@@ -150,7 +150,7 @@ function AskCut({ event, name, at, today }: { event?: EventId; name: string; at:
       <div className="home-acts"><button type="button" onClick={() => { setAsked('cut', 'on'); void turnOn({ cut: true }).then((ok) => setSt(ok ? 'on' : 'no')); }}>好</button><button type="button" className="is-quiet" onClick={() => { setAsked('cut', 'x'); setSt(''); }}>不用</button></div>
     </div>
   );
-  return <p role="status">{tidy(st === 'on' ? '好，满三周起，头一个合适的日子提前三天说，过年前会早点说。' : NO_NOTIFY)}<a href="#/tixing?to=cut">改<span className="go" aria-hidden="true"> ›</span></a></p>;
+  return <p role="status">{tidy(st === 'on' ? '好，满三周起，头一个合适的日子提前三天说，过年前会早点说。' : NO_NOTIFY)}{st === 'no' && <SettingsLink />}<a href="#/tixing?to=cut">改<span className="go" aria-hidden="true"> ›</span></a></p>;
 }
 
 /** 立完碑、忌日过后七天里问一次：清明、中元这些到日子要不要说（19-G）。答过、开过就不再问。 */
@@ -168,7 +168,7 @@ export function AskFest({ today }: { today: string }) {
       <div className="home-acts"><button type="button" onClick={() => { setAsked('fest', 'on'); void turnOn({ fest: true }).then((ok) => setSt(ok ? 'on' : 'no')); }}>好</button><button type="button" className="is-quiet" onClick={() => { setAsked('fest', 'x'); setSt(''); }}>不用</button></div>
     </div>
   );
-  return <p role="status">{tidy(st === 'on' ? '好，过节提前 3 天说一声。' : NO_NOTIFY)}<a href="#/tixing?to=fest">改<span className="go" aria-hidden="true"> ›</span></a></p>;
+  return <p role="status">{tidy(st === 'on' ? '好，过节提前 3 天说一声。' : NO_NOTIFY)}{st === 'no' && <SettingsLink />}<a href="#/tixing?to=fest">改<span className="go" aria-hidden="true"> ›</span></a></p>;
 }
 
 /**

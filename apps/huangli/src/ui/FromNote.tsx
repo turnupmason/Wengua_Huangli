@@ -7,7 +7,7 @@ import { plus } from '../domain/familyDays';
 import { answerOf, fixDay, FU_LATER, fuAsk, putAsk, setTicked, ticked } from '../services/homeLine';
 import { useJia } from '../services/jia';
 import { comingDates, daysTo, keepDates, readKept, type Coming } from '../services/picked';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { dateLabel } from '../domain/calendarShare';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
@@ -36,7 +36,7 @@ function Fu({ x, today }: { x: Coming; today: string }) {
       {hasNativeBridge() ? <RemindMe kind="picked" how="到时说一声" /> : <CalendarButton label="放进手机日历，到时提醒" name={set.name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs([{ ...set, hash: `#/wode?fu=${x.date}`, ...(set.name === FU_LATER ? {} : { event: 'qiuyi' as const }) }], jia))} />}
     </section>
   );
-  const save = (ok: boolean, v: { name: string; date: string }) => (ok ? setSet(v) : setErr('没能存下来，请检查浏览器是否开了无痕模式。'));
+  const save = (ok: boolean, v: { name: string; date: string }) => (ok ? setSet(v) : setErr(NO_SAVE));
   const later = { name: FU_LATER, date: plus(today, 3) };
   return (
     <section className="remind-card next-thing" aria-label="该约复查了">
