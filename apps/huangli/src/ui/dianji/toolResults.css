@@ -226,10 +226,13 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
   .app .dj-tool .dj-exports > button { padding-inline: 8px; } /* 做七三颗一排：320 宽时前两颗的字不折成两行 */
   .app .dj-tool .dj-save .dj-share { grid-template-columns: 1fr 1fr; }
   .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: 1fr 1fr; } /* 上面三等分那条更具体，两颗只占了左边三分之二（r22f-4） */
-  .app .dj-tool .dj-save .dj-share > button { padding-inline: 4px; white-space: nowrap; font-size: var(--fs-sm); }
+  .app .dj-tool .dj-save .dj-share > button { padding-inline: 4px; white-space: nowrap; } /* f30-1：原来缩成 14 号字，和别的按钮不一个样；15 号字 320 宽也放得下 */
   .app .dj-tool .dj-save .dj-share > button:nth-child(3) { grid-column: 1 / -1; justify-self: center; border: 0; background: none; color: var(--mo-2); } /* 三颗挤一行会断字（r22-H）；「不用」不当最大的一颗（r22f-4） */
   .app .dj-tool .dj-share > span { grid-column: 1 / -1; }
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-share:has(> button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
+  /* f30-1：超大字号下「存下，我是女方」两颗并排在 320 宽出屏 35px：一颗一行；窄屏三颗分享按钮折成两行时行距照规矩 */
+  html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-save .dj-share:is(*, :has(> button:nth-child(3)):not(:has(> button:nth-child(4)))) { grid-template-columns: minmax(0, 1fr); }
+  .app .dj-tool .dj-share > button { line-height: 1.3; }
 }
 /* 第十轮 p25-2：小六壬「我的占问」 */
 .app .xl-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
