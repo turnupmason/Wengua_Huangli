@@ -13,6 +13,8 @@ import { nianOf } from '../src/domain/talk';
 import { leafDay } from '../src/domain/leafDay';
 import { todayShareText } from '../src/domain/todayShare';
 import { bigSince } from '../src/services/meet';
+import { shareClock } from '../src/domain/calendarShare';
+import { setZone } from '../src/services/api';
 import { shareSays } from '../src/services/talk';
 import { add, copyOf, fill, see, setup, tap, type Look, type Who } from './one-voice/kit';
 
@@ -105,11 +107,16 @@ describe('定了以后「分享这天」和没定时一样全（N04-13）', () =
     at('2026-12-23T12:00');
     const bad = '#/pick?e=jiaqu&m=2027-05&d=2027-05-23', done = { ...set, ls: { ...cp, 'huangli.picked.v1': { jiaqu: '2027-05-23' } } };
     for (const member of [false, true]) {
-      expect((await copyOf(bad, { jia, ls: cp, member, tag: `凶 ${member}` })).match(/换到|好日子是|备选：/g), String(member)).toHaveLength(1);
+      const was = await copyOf(bad, { jia, ls: cp, member, tag: `凶 ${member}` });
+      expect(was.match(/换到|好日子是|备选：/g), String(member)).toHaveLength(1);
+      expect(was, String(member)).toMatch(/\n不得不这天办的，(接亲)?挑未时/); // 免费、会员同一种说法，不在「凶」下面直接教几点接亲
       const t = await copyOf(bad, { ...done, member, tag: `凶定了 ${member}` });
       expect(t).toMatch(/2027年5月23日（周日），已定\n/);
       expect(t).not.toMatch(/不宜|凶/);
     }
+    setZone('America/New_York'); // 人在外地发的，写了几点就写哪里的时间
+    for (const x of ['不得不这天办的，挑未时（13–15 点，下午）', '接亲只有申时（15–17 点，下午）能用。']) expect(shareClock('2027-05-23', x), x).toBe('时辰按纽约时间');
+    setZone('');
   }, 180_000);
 });
 
