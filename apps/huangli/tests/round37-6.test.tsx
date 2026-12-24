@@ -449,7 +449,7 @@ describe('行首的开括号顶到左边线、时辰名不拆（line-start 三�
   it('检索页：总数那句、相关词那句、书名、表格摘要都过折行和标点的那一道；摘要里的时辰名不拆', () => {
     expect(view).toContain('{tidyUser(`「${q}」${fb || ff ?');
     expect(view).toContain('{tidyUser(`查「${h.word}」也可试试这些相关词（点一下改搜）：`)}');
-    expect(view).toContain("{tidy('古书里多用两三个字的老说法，");
+    expect(view).toContain("<span>{tidy('古书里多用两三个字的老说法，"); // 弹性盒里：话外面包一层
     expect(view).toContain('{squeeze(hits[0].book)');
     expect(view).toContain('{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}');
     expect(view).toMatch(/x\.split\(SHI_RUN\)/);

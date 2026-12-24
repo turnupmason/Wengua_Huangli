@@ -658,7 +658,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             {ready.total === 0 && (
               <div className="dj-hint">
                 {dreamBits.length > 0 ? ( // 搜梦的不给嫁娶、安葬（r01f-7）
-                  <span>{tidy('梦书一条写一样东西，拆开搜：')}{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
+                  <span><span>{tidy('梦书一条写一样东西，拆开搜：')}</span>{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
                 ) : (
                   <>
                     {!!ready.suggest?.length && (
@@ -671,7 +671,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                     {/* 第三十批：只搜一个词又一处没有的（「阿凡达」只回一句「短一点的查得到：阿凡」），多半是不知道古书怎么叫，常见的叫法照给 */}
                     {(!ready.suggest?.length || terms.length === 1) && (
                   <span>
-                    {tidy('古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：')}
+                    {/* 这一行是弹性盒（话一格、各个词各一格）：话外面包一层，tidy 排出来的小块不直接当格子 */}
+                    <span>{tidy('古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：')}</span>
                     {COMMON_TERMS.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
                   </span>
                     )}
