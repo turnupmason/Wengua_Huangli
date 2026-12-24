@@ -21,6 +21,8 @@ const LICHUN = [
 
 /** y 年立春是哪天（北京日期）。 */
 export const lichunDay = (y: number) => `${y}-02-0${LICHUN[(y - 1900) * 5]}`;
+/** 这一天算哪一年：立春当天起换年，立春前还算上一年。 */
+export const lichunYear = (date: string) => Number(date.slice(0, 4)) - (date < lichunDay(Number(date.slice(0, 4))) ? 1 : 0);
 /** 出生年干支：填了时刻按立春交节的时刻分年，没填按立春当天起算（与「我家」一致）。月、日、时、分越界或年份超出 1900–2100 时返回 undefined。 */
 export function birthGz(birth?: string, time?: string): string | undefined {
   const m = birth && /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth);

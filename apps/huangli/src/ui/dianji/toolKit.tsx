@@ -8,7 +8,7 @@ import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
-import { Direction } from '../JiaCard';
+import { Direction, useLabelNote } from '../JiaCard';
 import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia';
 import { exName, putTa, useTa } from '../../services/ta';
 import { hasNativeBridge } from '../../services/platform';
@@ -42,7 +42,10 @@ export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家�
 /** 时刻框填了看不懂的字时，在框下提示一句。 */
 export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">{tidy(["时刻「", t, "」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。"])}</p> : null);
 /** 第九轮 iOS 终版：时刻框跟着手机地区显示（英文系统是「8:11 PM」），框下补一行中文，同日期框下的「即 2026年12月20日」。 */
-export const TimeZh = ({ t }: { t?: string }) => ((n) => (n ? <small className="alm-jia-small alm-zhdate">{tidy(`即 ${Number(n.slice(0, 2))}:${n.slice(3)}（${'子丑寅卯辰巳午未申酉戌亥'[Math.floor((Number(n.slice(0, 2)) + 1) / 2) % 12]}时）`)}</small> : null))(normTime(t))
+export function TimeZh({ t }: { t?: string }) {
+  const n = normTime(t), note = useLabelNote(!!n);
+  return n ? <small {...note} className="alm-jia-small alm-zhdate">{tidy(`即 ${Number(n.slice(0, 2))}:${n.slice(3)}（${'子丑寅卯辰巳午未申酉戌亥'[Math.floor((Number(n.slice(0, 2)) + 1) / 2) % 12]}时）`)}</small> : null;
+}
 export const split = (date: string, time: string) => {
   const [y, m, d] = date.split('-').map(Number);
   const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);
@@ -355,8 +358,13 @@ export function ShareBar({ tool, big, lines, path }: { tool: string; big: string
   );
 }
 
-/** 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。 */
-export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;
+/**
+ * 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。
+ * 写在 label 里的：读屏原来把整段提示当这一栏的名字念。提示不算进名字（aria-hidden），改挂成这一栏的说明（aria-describedby 引用的照样读得到）；做法同 Bad。
+ */
+export function Hint({ children }: { children: string }) {
+  return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
+}
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
