@@ -183,6 +183,10 @@
 | 选日子 | 搜索认老黄历上的用事名（嫁娶、会亲友、订盟、作灶……），结果行先说这个词是什么、在这里看哪一件 | `domain/eventSearch.ts`、`ui/common.tsx` |
 | 今日 | 「今天对你」四格名字固定：和人、办事、花钱、出门；右边的「›」落在同一条线上 | `domain/forMe.ts`、`redesign.css` |
 | 典籍首页 | 「《历学会通》收在《选择》卷五，在这里读」自己一段（`.pro-intro.dj-intro-2`） | `ui/dianji/DianjiView.tsx`、`redesign.css` |
+| 全站 | 新 `tidyWords(text)`：显眼的短句（一两行、字大的）按词不拆，虚字「也、不、就、另」跟着后面的词；长段落别用（行尾会参差）。现在用在今日页头一句、节俗那句。答案卡的大字、推算结果的大字要用就直接换 | `ui/tidy.tsx`、`ui/AlmanacLeaf.tsx` |
+| 全站 | 单个时辰名（子时…亥时）不拆两行，进了 `tidy` 的词表 | `ui/tidy.tsx` |
+| 今日 | 标签（`.leaf-tags > button > span`）行距定 1.4；「月历」小框 `min-height: 26px` | `redesign.css`、`ui/r10-today.css` |
+| 检查 | `e2e/typo-audit.cjs`：`W<360` 时认 14 号字、高 44 的事项格子和「今天」按钮；320、402 两档现在都「都合规矩」 | `e2e/typo-audit.cjs` |
 | 检查 | 新脚本 `e2e/line-start.cjs`（行首开括号、行中贴字、引号短词拆行）；`e2e/press-audit.cjs` 加 `RESULTS=1` 连结果页的按钮一起量 | `e2e/` |
 | 选日子 | 搜索到得了每一样推算：搜名字或常说的叫法（论日、迎亲、灶口、水路、犯关……）给一条「推算 › ××」；对上了事项的，事在前、推算另给一条 | `domain/eventSearch.ts`、`domain/searchAsk.ts` |
 | 全站 | 排版用的小 span（`.pq-l`、`.pq-r`、`.zw`）一律 `display/font/color` 跟父元素，旧的「后代 span」宽选择器改不到它们（原来「（周日）」的开括号小一号、偏灰；图例里「（」会留在行尾）。新写样式别再用 `某块 span { … }`，写清是哪一层 | `redesign.css`、`almanac.css` |

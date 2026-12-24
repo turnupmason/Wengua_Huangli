@@ -182,7 +182,10 @@ describe('第二轮 7-8：落款不独占一页（PDF 逐张数页在 e2e/pro-pd
     expect(tailCount(long)).toBe(2);
     expect(tailCount([...long.slice(0, 9), p('提醒：', 'ps-grp'), p('· 甲'), p('· 乙')])).toBe(3);
   });
-  it('不够长（前面估不到 18 行）：不拆，整行跟落款走', () => {
+  it('不够长（前面估不到 12 行）：不拆，整行跟落款走；第三轮 4：估到 12 行就拆（原来要 18 行，丧事的安葬那行估 16 行没拆、第一页空四成）', () => {
+    const line = (n: number) => Array.from({ length: n + 2 }, (_, i) => p(`· 第 ${i} 条，一行以内`)); // 前面 n 条各估一行，再加末两条
+    expect(tailCount(line(12))).toBe(2);
+    expect(tailCount(line(11))).toBe(0);
     expect(tailCount([p('上吉，定日'), p('说到的 3 部古书都说可以'), p('✓ 这天是黄道日')])).toBe(0);
     expect(tailCount([p('上吉，定日')])).toBe(0);
     expect(tailCount([])).toBe(0);
@@ -209,7 +212,7 @@ describe('第二轮：320 宽超大字（截图在走查里看，这里守住那
   });
   it('长事名、比较里的时辰放不下才在块里折；预览上方两颗半宽的键内边距收成 10px', () => {
     const css = src('src/ui/pro.css');
-    expect(css).toContain('.app .pro-page .alm-rank-head .alm-nw, .app .pro-page .pro-cmp p > .tw > .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }');
+    expect(css).toContain('.app .pro-page .alm-nw-fit { display: inline-block; max-width: 100%; white-space: normal; }'); // 第三轮 5：放开的只是 NwFit 外面那层（tests/round37-7c.test.tsx）
     expect(css).toContain('@media (max-width: 360px) { .app .print-tools > button:not(:first-child) { padding-inline: 10px; } }');
   });
 });

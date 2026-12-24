@@ -383,7 +383,8 @@ export const CROSS: Cross[] = [
       const t = truth(d, ev, jia);
       const said = new RegExp(`SUMMARY:.*（${T_RE}`).exec(ics)?.[1];
       if (!ics) out.push({ at: at(d, nameOf(ev), jia), a: ['加到日历', '没生成文件'], b: ['应当', '生成日程'] });
-      else if (said !== t.tier) out.push({ at: at(d, nameOf(ev), jia), a: ['日程标题', said ?? '没写等级'], b: ['选日子', t.tier] });
+      // 「平」和凶的日子标题本来就不带等级（calTimes.ts calDay，N01-28：锁屏上弹出「入职（平）」只让人多想）；带了的要和页面一样
+      else if (said !== (t.tier === '平' || /凶/.test(t.tier) ? undefined : t.tier)) out.push({ at: at(d, nameOf(ev), jia), a: ['日程标题', said ?? '没写等级'], b: ['选日子', t.tier] });
       const bad = zhisIn(ics.replace(/\r?\n /g, '')).filter((z) => t.ban.includes(z) && new RegExp(`好时辰[^\\\\]*${z}`).test(ics.replace(/\r?\n /g, '')));
       if (bad.length) out.push({ at: at(d, nameOf(ev), jia), a: ['日程里的好时辰', bad.join('')], b: ['选日子说', '不宜或不推荐'] });
     }

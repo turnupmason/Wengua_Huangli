@@ -4,7 +4,7 @@ import { answerTeaser, oftenOf } from '../server/almanac';
 import { cardBase, cardRows, rowSay, warnSay, type CardOpts } from '../src/domain/pickCard';
 import { bigAvoid } from '../src/domain/familyDays';
 import { openDays } from '../src/domain/forMe';
-import { plainCaution } from '../src/domain/plain';
+import { MINNAN_ONLY, plainCaution } from '../src/domain/plain';
 import { bestIn, onlyBest, sujiLead } from '../src/domain/rank';
 import { jiBody } from '../src/domain/todayShare';
 import { aheadDay } from '../src/services/ahead';
@@ -12,6 +12,7 @@ import type { Teaser, TeaserDay } from '../src/services/api';
 import { forMeDays } from '../src/services/forMe';
 import { clockAt, nextCut } from '../src/services/goodDays';
 import type { Jia } from '../src/services/jia';
+import { render, waitFor } from '@testing-library/react';
 import { cn, see, setup } from './one-voice/kit';
 
 beforeAll(setup);
@@ -66,7 +67,8 @@ describe('答案卡', () => {
     expect(cardBase('titou', '2026-12-25').avoid).toBeUndefined(); // 理发这类小事不避
   }, 90000);
   it('只有闽台通书才避的俗忌，页顶那句说「别处照用」；处处都讲究的照原话（14g-D）', () => {
-    expect(sujiLead('5月3日、5月24日逢披麻日（闽台通书列为嫁娶忌）')).toBe('这个月能办的日子，只有闽南、台湾一带讲究避开（5月3日、5月24日逢披麻日），别处照用。');
+    expect(sujiLead('5月3日、5月24日逢披麻日（闽台通书列为嫁娶忌）')).toBe('这个月能办的日子：5月3日、5月24日逢披麻日。只有闽南、台湾一带讲究避开，别处照用。');
+    expect(sujiLead('5月3日、5月24日逢披麻日（闽台通书列为嫁娶忌）；5月24日：按闽台通书，属蛇的新娘这天不太好')).toBe('这个月能办的日子：5月3日、5月24日逢披麻日；5月24日属蛇的新娘不太好。只有闽南、台湾一带讲究避开，别处照用。');
     expect(sujiLead('8月3日逢农历七月（鬼月）')).toBe('这个月能办的日子都碰上俗忌：8月3日逢农历七月（鬼月）。');
   });
   it('「勾绞日」「当梁日」头一回出现带一句白话，照算法说', () => {
@@ -94,5 +96,97 @@ describe('装修那条线、约人、分享的字', () => {
     expect(jiBody({ ...t, yi: [], summary: '总的来说：上班、出门照常，大事另挑日子。' })).toBe('大事另挑日子（逢月忌日）');
     expect(jiBody({ ...t, yi: ['祭祀'], summary: '总的来说：宜祭祀；上班、出门照常，别的大事另挑日子。' })).toBe('大事都不宜（逢月忌日）');
     expect(jiBody(t)).toBe('大事都不宜（逢月忌日）');
+  });
+});
+
+// ---------------------------------------------------------------- 第二轮（D-0047 第 65–67 条，和第一轮没做完的几条）
+describe('第二轮', () => {
+  const lsOf = (k: string) => JSON.parse(localStorage.getItem(k) ?? 'null');
+  it('做七那天进祭祀页（刷新、地址里没有 zq）：只说照常办，不摆「就定这天」、不推别的日子（N26f-4）', async () => {
+    at('2026-12-23T20:30');
+    const t = (await see('#/pick?e=jisi&m=2026-12&d=2026-12-25', { jia: { name: '我', birth: '1990-03-03', single: true, where: 'local' } as Jia, ls: { 'huangli.zuoqi': '"2026-12-19"' }, tag: 'qi' })).txt;
+    expect(t).toMatch(/头七，12月25日（周五）[\s\S]*日子按过世那天数，是定的，照常办，不用另挑。/);
+    expect(t).not.toMatch(/就定这天|最近的好日子|最好的一天/);
+  }, 90000);
+  it('家里记的忌日那天点进祭祀、扫墓页：同样只说照常办；没点、默认停到那天的，定日子那块说一句、不摆「就定这天」', async () => {
+    at('2027-01-10T10:00');
+    const ls = { 'huangli.family.v1': [{ id: 'f0', kind: 'ji', name: '外婆', m: 12, d: 10 }] }, jia = { name: '我', birth: '1990-03-03', single: true, where: 'local' } as Jia; // 腊月初十，2027 年是 1月17日
+    const wait = async (c: HTMLElement) => { for (let i = 0; i < 1500 && !/忌日的日子是定的/.test(c.textContent ?? ''); i++) await new Promise((ok) => setTimeout(ok, 10)); };
+    for (const e of ['jisi', 'saomu']) {
+      const t = (await see(`#/pick?e=${e}&m=2027-01&d=2027-01-17`, { jia, ls, tag: 'ji', act: wait })).txt;
+      expect(t).toMatch(/外婆的忌日，1月17日（周日）\n忌日的日子是定的，照常办，不用另挑。/);
+      expect(t).not.toMatch(/就定这天|先放着|最近的好日子|不宜|另挑日子/);
+    }
+    const { homeOn } = await import('../src/services/homePlan');
+    localStorage.setItem('huangli.family.v1', JSON.stringify(ls['huangli.family.v1']));
+    const say = homeOn('jisi', '2027-01-17', '祭祀拜神', false);
+    expect(say).toBe('这天是外婆的忌日，日子是定的，照常办，不用另挑。');
+    const { PickThis } = await import('../src/ui/PickedDays');
+    const r = render(<PickThis event="jisi" date="2027-01-17" label="祭祀拜神" />);
+    await waitFor(() => expect(r.container.textContent).toContain(say));
+    expect(r.container.textContent).not.toMatch(/就定这天|先放着/);
+    r.unmount();
+  }, 120000);
+  it('出远门只有清早、晚上两段能用的：「5–7 点最好」后面照旧带「天亮再走」', () => {
+    const d = { date: '2027-02-05', tier: '上吉', late: '只有 5–7 点、19–21 点能用', hour: '5–7 点' } as TeaserDay, o: CardOpts = { month: '2027-02', today: '2027-01-14', weekend, ...cardBase('chuxing', '2027-01-14') };
+    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, o, warnSay(d, { ev: 'chuxing' }))).toBe('2月最好的一天，但只有 5–7 点、19–21 点能用，5–7 点最好，天亮再走，还有\u00a022 天');
+    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, { ...o, must: false }, warnSay(d, { ev: 'banjia' }))).not.toContain('天亮再走');
+  });
+  it('会员：卡片那句、日详情等级旁那句都接上「15–17 点最好」（N09f-5）', async () => {
+    at('2027-01-18T10:00');
+    const r = await see('#/pick?e=titou&m=2027-01&d=2027-01-21', { member: true, jia: { name: '我', birth: '1991-08-16', single: true, where: 'local' } as Jia, tag: 'hui' });
+    expect(r.txt.match(/只有 15–19 点能用，15–17 点最好/g)?.length ?? 0).toBeGreaterThan(0);
+    expect(r.txt).not.toMatch(/只有 15–19 点能用(?!，15–17 点最好)/);
+  }, 90000);
+  it('只有闽台通书才避的俗忌，会员日详情和免费卡、页顶同一句（D-0047 第 65 条）', () => {
+    expect(MINNAN_ONLY).toBe('只有闽南、台湾一带讲究避开，别处照用');
+    expect(plainCaution('披麻日：《剋择讲义》列为嫁娶忌（官修不忌）')).toContain(MINNAN_ONLY);
+    expect(sujiLead('5月3日逢披麻日（闽台通书列为嫁娶忌）')).toContain(`。${MINNAN_ONLY}。`);
+  });
+  it('装修工期进「存一份」：只带工期这一项，拿回来添进原来那一袋；这台已有的不动；旧文件没有的照默认两个月（D-0047 第 66 条）', async () => {
+    const { exportAll, readKeepFile, takeBack, hasMine } = await import('../src/services/keep');
+    const { workDays } = await import('../src/services/reno');
+    localStorage.setItem('huangli.nextask.v1', JSON.stringify({ 工期: '90', '面试|2026-12-25': 'x' }));
+    expect(hasMine()).toBe(false); // 光有工期不催人存
+    localStorage.setItem('huangli.picked.v1', JSON.stringify({ zhuangxiu: '2026-12-25' }));
+    const text = exportAll();
+    expect(JSON.parse(text).more['huangli.nextask.v1']).toEqual({ 工期: '90' });
+    // 换手机：那台问过别的、没设过工期
+    localStorage.clear(); localStorage.setItem('huangli.nextask.v1', JSON.stringify({ '入职|2027-01-05': 'x' }));
+    const f = readKeepFile(text)!;
+    expect(f.lines).toContain('装修工期');
+    expect(takeBack(f).ok).toBe(true);
+    expect(lsOf('huangli.nextask.v1')).toEqual({ '入职|2027-01-05': 'x', 工期: '90' });
+    expect(workDays()).toBe(90);
+    // 这台自己设过的不动
+    localStorage.setItem('huangli.nextask.v1', JSON.stringify({ 工期: '120' })); takeBack(readKeepFile(text)!);
+    expect(workDays()).toBe(120);
+    // 旧文件没有这一项；乱写的不收
+    localStorage.clear();
+    const old = JSON.parse(text); delete old.more['huangli.nextask.v1'];
+    takeBack(readKeepFile(JSON.stringify(old))!);
+    expect(workDays()).toBe(60);
+    localStorage.clear();
+    takeBack(readKeepFile(JSON.stringify({ ...old, more: { ...old.more, 'huangli.nextask.v1': { 工期: '45', 别的: 'x' } } }))!);
+    expect(lsOf('huangli.nextask.v1')).toBeNull();
+  });
+  it('每月都记的发工资：提醒页「定好的日子」和「我的」放进日历的是同一条，放过了两处都认（N01g-2 ②）', async () => {
+    at('2027-01-21T21:20');
+    const { icsCalendar } = await import('../src/domain/ics');
+    const { openDates } = await import('../src/services/homeLine');
+    const { calIn, memoIcs } = await import('../src/services/nextAsk');
+    const { pickedIcs } = await import('../src/services/pickedIcs');
+    localStorage.setItem('huangli.kept.v1', JSON.stringify({ next: [{ name: '发工资', date: '2027-01-20', hash: '#/today?d=2027-01-20', every: true }] }));
+    const x = openDates('2027-01-21').find((p) => p.name === '发工资')!;
+    expect(x.date).toBe('2027-02-20');
+    const [a] = await pickedIcs([x], {});
+    expect(a).toEqual(memoIcs(x));
+    const ics = icsCalendar([a]);
+    expect(ics).toMatch(/RRULE:FREQ=MONTHLY;BYMONTHDAY=20/);
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(ics).toMatch(/TRIGGER:PT10H/); // 当天上午 10 点
+    expect(calIn(x)).toBe(false);
+    localStorage.setItem('huangli.nextask.v1', JSON.stringify({ '历|发工资|2027-01-20': '2027-01-06' })); // 上个月在「我的」放过
+    expect(calIn(x)).toBe(true);
   });
 });

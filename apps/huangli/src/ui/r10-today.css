@@ -120,6 +120,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf-tags .leaf-cal > span { padding: 0; border: 0; background: none; }
 .app .leaf-tags .leaf-cal::after { content: ''; position: absolute; inset: -6px -8px -11px; }
 .app .leaf-tags .leaf-cal.is-mini { padding-inline: 5px; }
+.app .leaf-tags .leaf-cal { min-height: 26px; } /* 窄屏单独折到下一行时也和旁边的标签一样高（原来 24、只剩图标时 22） */
 .leaf-cal.is-mini > span { display: none; }
 .leaf-cal svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 /* 小标签、宜忌里的字：点按范围撑大（r29-7） */
