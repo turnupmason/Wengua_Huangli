@@ -117,10 +117,17 @@ export function nextSang(today: string): { name: string; date: string } | undefi
 export const nextSangSay = (today: string) => { const x = nextSang(today); return x ? `下一个要记的是${x.name}，${mdOf(x.date)}（${weekOf(x.date)}）` : ''; };
 
 /** 定好的日子后面跟着的、算得出哪天的几件里要提醒的：回门、车险。周年由家里的日子记，做七、宝宝另有。自己改过哪天的照改的，去掉的不给（N02-13）。 */
-interface Follows { name: string; date: string; lead: number; note: string; /** 前一晚：估的日子说该做什么；别的写要办什么 */ eve?: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; /** 那天首页大字说的（homeSay.ts） */ step?: Step; key: string; of: string }
+interface Follows { name: string; date: string; lead: number; note: string; /** 前一晚写今晚备什么 */ eve?: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; /** 日子是估的：提前三天那条末尾（空的用 guess）、前一晚头一句，几步换着说 */ tail?: string; ask?: string; /** 那天首页大字说的（homeSay.ts） */ step?: Step; key: string; of: string }
+/** 装修中间那五六周，按工期接着说该看什么（N24f-3：开工以后只剩「装门还有 47 天」）；日子是估的，能改。k：工期走到几成。 */
+const FIT = [
+  { name: '水电验收', k: 0.25, do: '验水电', tip: '封墙前把管线拍下来', note: '水管打压、开关插座逐个试，封墙前把管线拍下来。', tail: '', ask: '跟工长对一下，不对就改日子。', eve: '手机今晚充好电，拍管线要用。' },
+  { name: '量门和橱柜', k: 0.45, do: '量门和橱柜', tip: '先约人上门量', note: '门和橱柜先约人上门量，做好多半还要三四周。', tail: '日子是估的，工地快了慢了点开改。', ask: '先问工长是不是明天。', eve: '门朝哪边开、橱柜要几个抽屉，今晚想好。' },
+  { name: '墙面瓷砖验收', k: 0.7, do: '看墙面和瓷砖', tip: '看墙平不平，砖有没有空响', note: '刷漆前看一遍：墙平不平，砖有没有空响。', tail: '这天也是估的，哪天去看先问工长。', ask: '跟工长约个钟点，没弄完就改日子。', eve: '手电筒今晚找出来，斜着照墙面，平不平一眼看出。' },
+  { name: '约保洁清垃圾', k: 0.92, do: '约保洁、清垃圾', tip: '搬家的车也可以先问价', note: '柜子装完再打扫，搬家的车也可以先问价。', tail: '收尾常往后拖，日子不对点开改。', ask: '柜子还没装完的，点开改日子。', eve: '擦窗、清垃圾包不包，问价时一起问清。' },
+] as const;
 function follows(x: Coming): Follows[] {
   const own = readFollow();
-  return followsOf(x).flatMap((f) => { const key = `${f.name}|${x.date}`, v = own[key]; return v === 'x' ? [] : [{ ...f, key, of: x.name, ...(v ? { date: v, guess: undefined /* 自己改过的，不再说「按估的日子」 */ } : {}), ...(f.step ? { step: { ...f.step, ...(v ? {} : { est: true as const }) } } : {}) }]; });
+  return followsOf(x).flatMap((f) => { const key = `${f.name}|${x.date}`, v = own[key]; return v === 'x' ? [] : [{ ...f, key, of: x.name, ...(v ? { date: v, guess: undefined, tail: undefined /* 自己改过的，不再说「按估的日子」 */ } : {}), ...(f.step ? { step: { ...f.step, ...(v ? {} : { est: true as const }) } } : {}) }]; });
 }
 /** 往后还没到的那几件：「我的」列出来，能改能删；我们家的一年也有。 */
 export const followRows = (today: string): Follows[] => past(today, 400).flatMap(follows).filter((x) => x.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -128,8 +135,7 @@ function followsOf(x: Coming): Omit<Follows, 'key' | 'of'>[] {
   const c = chainOf(x.name);
   if (c === 'wed') return stepsOf(c, x.date, x.date).filter((s) => s.name === '回门').map((s) => ({ name: s.name, date: s.date!, lead: 1, note: s.note! }));
   if (c === 'car') return stepsOf(c, x.date, x.date).filter((s) => s.name === '车险续保').map((s) => ({ name: s.name, date: s.date!, lead: 14, note: '多是一年一续，看一眼保单上写的是哪天到期。', eve: '还没续的，今晚就办；新保单收好。' }));
-  // 装修中间那五六周，按工期接着说该看什么（N24f-3：开工以后只剩「装门还有 47 天」）；日子是估的，能改
-  if (x.event === 'zhuangxiu') { const n = workDays(), guess = `按${workText(n)}工期估的，哪天跟工长对一下，不对就改日子。`; return ([['水电验收', 0.25, '水管打压、开关插座逐个试，封墙前把管线拍下来。', '验水电', '封墙前把管线拍下来'], ['量门和橱柜', 0.45, '门和橱柜先约人上门量，做好多半还要三四周。', '量门和橱柜', '先约人上门量'], ['墙面瓷砖验收', 0.7, '刷漆前看一遍：墙平不平，砖有没有空响。', '看墙面和瓷砖', '看墙平不平，砖有没有空响'], ['约保洁清垃圾', 0.92, '柜子装完再打扫，搬家的车也可以先问价。', '约保洁、清垃圾', '搬家的车也可以先问价']] as const).map(([name, k, note, act, tip]) => ({ name, date: plus(x.date, Math.round(n * k)), lead: 3, note, guess, eve: act, step: { do: act, tip } })); }
+  if (x.event === 'zhuangxiu') { const n = workDays(), guess = `按${workText(n)}工期估的，哪天跟工长对一下，不对就改日子。`; return FIT.map(({ name, k, note, tail, ask, eve, tip, do: act }) => ({ name, date: plus(x.date, Math.round(n * k)), lead: 3, note, guess, tail, ask, eve, step: { do: act, tip } })); }
   return [];
 }
 /** 往回 n 天到往后定好的，去掉改期的。 */
@@ -317,8 +323,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   // 提前几天说一次，前一晚 8 点一定再说一次（N24g-7）；点开落在「我的」那一行，日子不对就地改
   if (r.picked) for (const f of followRows(today)) {
     const hash = `#/wode?d=${f.date}`, eve = f.lead > 1;
-    if (eve) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T10:00`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}${f.guess ?? ''}`, hash });
-    out.push({ rank: eve ? 1 : 0, at: `${plus(f.date, -1)}T20:00`, ...(f.guess ? { title: `按估的日子，明天该${f.eve}了`, body: `跟工长对一下，不对就改日子。${f.note}` } : { title: leftSay(f.name, 1), body: `${mdOf(f.date)}。${f.lead > 3 ? f.eve : f.note}` }), hash });
+    if (eve) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T10:00`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}${f.tail || f.guess || ''}`, hash });
+    out.push({ rank: eve ? 1 : 0, at: `${plus(f.date, -1)}T20:00`, ...(f.guess ? { title: `按估的日子，明天该${f.step!.do}了`, body: `${f.ask}${f.eve}` } : { title: leftSay(f.name, 1), body: `${mdOf(f.date)}。${f.eve ?? f.note}` }), hash });
   }
   // 「先放着，到时问我」的（r14-C）
   if (r.picked) for (const x of heldDates(today)) out.push(dark(x) ? { rank: 1, at: `${x.at}T10:00`, title: '你先放着的那天，定不定？', body: '点开再看一眼。', hash: x.hash } : { rank: 1, at: `${x.at}T10:00`, title: `${x.name}定不定？`, body: `你看过${mdOf(x.date)}（${weekOf(x.date)}），还没定。点开再看一眼。`, hash: x.hash });
@@ -343,7 +349,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   }
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
-  if (r.fest) out.push({ rank: 2, at: `${plus(xi, -35)}T10:00`, title: far(plus(xi, -35)), move: far, body: '要寄的东西、年夜饭、回家的票，现在定还不挤。点开看过年安排。', hash: '#/guonian' });
+  if (r.fest) out.push({ rank: 2, at: `${plus(xi, -35)}T10:00`, title: far(plus(xi, -35)), move: far, body: '要寄的东西、年夜饭、机票，现在定还不挤；火车票看好哪天开卖。点开看过年安排。' /* 火车票半个月前才开卖 */, hash: '#/guonian' });
   // 开了「过节」的，过了腊八说头一次过年安排（腊八当天有节俗那句，错开一天），腊月十九再说一次（N02-7：年前剪头、搬家、开门的日子，一月中就该看）
   if (r.fest) out.push({ rank: 2, at: `${la(9)}T10:00`, title: '过了腊八就是年', move: (d) => (d < la(17) ? '过了腊八就是年' : '') /* 一直没空着的早上，就只说腊月十九那次 */, body: '年前理发、搬家、出远门，还剩哪几天合适，点开看过年安排。' /* 页面上就是这三件（N02f-4） */, hash: '#/guonian' });
   if (r.fest) out.push({ rank: 2, at: `${la(19)}T10:00`, title: '快过年了', move: () => '快过年了', body: '小年、除夕、初一哪天做什么，年前哪几天宜理发、搬家，点开看过年安排。', hash: '#/guonian' });

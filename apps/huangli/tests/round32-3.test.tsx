@@ -42,7 +42,7 @@ describe('前一晚一定有一条，写上要备什么', () => {
     expect(on(xs, '2026-12-26T20:00')[0]).toMatchObject({ title: '明天是外婆头七', body: expect.stringMatching(/香、水果、清茶/) });
     expect(on(xs, '2027-01-09T20:00')[0].title).toBe('明天是外公的忌日');
     expect(on(xs, '2027-01-30T20:00')[0].body).toMatch(/按估的日子，明天该看墙面/);
-    expect(on(xs, '2027-01-15T20:00')[0]).toMatchObject({ title: '按估的日子，明天该量门和橱柜了', body: expect.stringMatching(/^跟工长对一下/) });
+    expect(on(xs, '2027-01-15T20:00')[0]).toMatchObject({ title: '按估的日子，明天该量门和橱柜了', body: expect.stringMatching(/^先问工长是不是明天。.*今晚想好。$/) });
     // 同一个晚上只响一回：妈妈生日、水电验收撞在一起，并成一条，两件都说
     const [a, ...more] = on(xs, '2027-01-03T2');
     expect(more).toHaveLength(0);
@@ -64,12 +64,25 @@ describe('前一晚一定有一条，写上要备什么', () => {
     const pm = on(await plan('2027-01-11T08:20', LS, { ...BASE, daily: '21:00' }), '2027-01-12T2');
     expect(pm).toHaveLength(1);
     expect((pm[0].title + pm[0].body).match(/验水电/g), pm[0].title + pm[0].body).toHaveLength(1);
+    // 放进手机日历的那份也是这一句，早上响说今天、前一晚响说明天
+    put(LS); const { dailyIcs } = await import('../src/services/pickedIcs');
+    for (const [eve, day] of [[false, '今天'], [true, '明天']] as const) expect((await dailyIcs(eve)).map((x) => x.title).filter((x) => /验水电/.test(x))).toEqual([`按估的日子，${day}该验水电了，封墙前把管线拍下来`]);
     const mine = { ...LS, 'huangli.follow.v1': { '水电验收|2026-12-29': '2027-01-16' } };
     const xs = await plan('2027-01-11T08:20', mine, { ...BASE, daily: '08:00' });
     expect(on(xs, '2027-01-15T20:00')[0]).toMatchObject({ title: expect.stringMatching(/^明天水电验收/) });
     expect(on(xs, '2027-01-16T08:00')[0].body).toMatch(/^今天验水电，封墙前把管线拍下来。/);
     expect(xs.filter((x) => /水电/.test(x.title + x.body)).map((x) => x.title + x.body).join()).not.toMatch(/按估的|估的/);
   }, 90_000);
+  it('装修四步、初一十五：提前三天、前一晚、下一回，二十天里没有一句一样的', async () => {
+    const LS = { ...ME, 'huangli.picked.v1': { zhuangxiu: ['2026-12-29'] }, 'huangli.after.v1': { '装修|2026-12-29': 'ok' } };
+    const xs = await plan('2026-12-30T08:20', LS, { picked: true, moon: true, fest: true }), last = new Map<string, string>();
+    expect(xs.filter((x) => /按估的日子/.test(x.title))).toHaveLength(4);
+    for (const x of xs) for (const v of x.body.match(/[^。？！]{9,}[。？！]/g) ?? []) {
+      const d = x.at.slice(0, 10), was = last.get(v);
+      if (was) expect((Date.parse(d) - Date.parse(was)) / 864e5, `${was} ${d} ${v}`).toBeGreaterThan(20);
+      last.set(v, d);
+    }
+  }, 60_000);
   it('过节前一晚只说今晚备什么，不把三天前那句老习俗再念一遍', async () => {
     const xs = await plan('2027-01-11T08:20', ME, { fest: true });
     const of = (n: string) => xs.filter((x) => x.title.includes(n) && x.hash !== '#/guonian').map((x) => x.body);
