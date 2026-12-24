@@ -235,6 +235,10 @@ describe('宿曜本命宿', () => {
     const t = c.querySelector('.dj-table.is-compact')!, first = [...t.querySelectorAll('tbody tr')[0].children];
     expect(first[0].textContent).toBe('第一位'); expect(first.slice(1).map((x) => x.querySelector('.dj-cell-src')!.textContent)).toEqual(['命', '业', '胎']);
     expect(first[1].textContent).toBe(`${/本命宿是(.)宿/.exec(text(c))![1]}命`); // 头一格就是本命宿
+    // 大字里注读音的括号：补的半格收在「参宿」那一块的尾巴上，括号自己是下一块的头一个字——折到行首时顶到左边线（line-start 连结果页查）
+    const hd = [...c.querySelector('.dj-ans-head')!.querySelectorAll(':scope > .alm-nw, :scope > * > .alm-nw')].slice(-2);
+    expect(hd.map((x) => x.textContent)).toEqual(['参宿', '（参读 shēn）']);
+    expect(hd[0].lastElementChild!.className).toBe('zw zh'); expect(hd[1].firstElementChild!.className).toBe('pq-l'); expect(hd[1].firstElementChild!.textContent).toBe('（');
     expect([...c.querySelectorAll('h3.dj-h .alm-nw')].map((x) => x.textContent)).toEqual([expect.stringMatching(/起一周，$/), '宿曜说宜不宜']);
     expect([...c.querySelectorAll('.dj-ans-rows small .alm-nw')].map((x) => x.textContent)).toContain('以选日子为准');
     expect([...c.querySelectorAll('.dj-more2 > summary')].map((x) => x.textContent).join()).not.toContain('卷上、卷下）'); // 折叠标题收短，卷上卷下在里面分开写

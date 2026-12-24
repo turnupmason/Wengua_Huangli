@@ -3,7 +3,7 @@
  * 三九秘宿表、经书两卷原话、推法收起。逻辑在 domain/suyao.ts。
  */
 import { useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { sqMarks, sqPad, sqPiece, tidy, tuck } from '../../tidy';
 import { BirthInput, ZhDate } from '../../JiaCard';
 import { people } from '../../../services/ta';
 import { jiaNames, meBirth, useJia } from '../../../services/jia';
@@ -52,6 +52,8 @@ const POS: Record<string, { tone: Tone; yi: string; bu: string }> = {
 /** 第十轮 p03-8：不好认的宿名注上读音。 */
 const PIN: Record<string, string> = { 亢: 'kàng', 氐: 'dī', 箕: 'jī', 奎: 'kuí', 娄: 'lóu', 胃: 'wèi', 昴: 'mǎo', 毕: 'bì', 觜: 'zī', 参: 'shēn', 轸: 'zhěn', 翼: 'yì' };
 const xiuSay = (x: string) => `${x}宿${PIN[x] ? `（${x}读 ${PIN[x]}）` : ''}`;
+/** 大字里的宿名：「参宿」不拆；后面注读音的括号折到行首时要顶到左边线——括号前补的半格收进「参宿」那一块（tidy 的 tuck），不然半格跟着括号掉到下一行（line-start 连结果页查出）。 */
+const xiuHead = (x: string) => { const pin = xiuSay(x).slice(2), sm = sqMarks(pin, true); return tuck([<span key="x" className="alm-nw">{x}宿</span>, ...(pin ? [sqPad(sm, 0), <span key="p" className="alm-nw">{sqPiece(pin, 0, sm, true)}</span>] : [])]); };
 /**
  * 第十一轮（r01-2、r02-1 等 12 条）：同一件事黄历已有等级的，以黄历为准。宿曜说宜的，黄历这天也吉才留（和今日页「给你的一句」同一个过滤）；
  * 宿曜说不宜的，黄历这天也凶才列（「平」的可以考虑，也不列，D-0040「一处一个说法」）。选日子里没有的事（交朋友、见长辈、穿新衣服）照经书说。
@@ -151,7 +153,7 @@ export default function SuyaoTool() {
   );
   return (
     <div className="dj-tool">
-      {friend && !res && <Answer head={<>朋友的本命宿是<span className="alm-nw">{friend}宿</span>{xiuSay(friend).slice(2)}</>} say={`经书说：${XING[friend].replace(/。$/, '')}。在下面填你的生日，看看你是哪一宿。`} />}
+      {friend && !res && <Answer head={<>朋友的本命宿是{xiuHead(friend)}</>} say={`经书说：${XING[friend].replace(/。$/, '')}。在下面填你的生日，看看你是哪一宿。`} />}
       <Form
         title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"
@@ -211,7 +213,7 @@ export default function SuyaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说
-                head={<>你的本命宿是<span className="alm-nw">{res.a.xiu}宿</span>{xiuSay(res.a.xiu).slice(2)}</>}
+                head={<>你的本命宿是{xiuHead(res.a.xiu)}</>}
                 say={tidy(`《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`)}
                 rows={rows}
               />
