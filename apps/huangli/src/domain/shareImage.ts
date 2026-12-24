@@ -794,10 +794,10 @@ export const todayImageFile = (x: TodayImageContent) => withShort(
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
 
 /** 客户日课表的图：和手机上的预览一个排法——馆号居中、一件一框、落款带盖章处（N39g-7）。 */
-export interface SheetPic { office: string; title: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; more?: string; master: string; shop: string; seal: boolean; basis: string }
+export interface SheetPic { office: string; title: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; /** 做七：第一条是标题，后面一天一条，两天一行 */ more?: string[]; master: string; shop: string; seal: boolean; basis: string }
 /** plain：有安葬的不用红（第四轮 G-31）。颜色同 pro.css 的 .print-sheet。 */
 export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = false) {
-  const ctx = canvas.getContext('2d')!, red = plain ? '#333' : '#8a2c22', X = 64, R = W - X, P = 34, MID = X + (R - X) / 2;
+  const ctx = canvas.getContext('2d')!, red = plain ? '#333' : '#8a2c22', X = 64, R = W - X, P = 34, MID = X + (R - X) / 2, HX = 584; // 公历那格宽一点，「2026年12月24日（周四）」一行放得下
   const font = (px: number, bold = false, face = SERIF) => `${bold ? '600 ' : ''}${px}px ${face}`;
   // 先空走一遍量出高度，定了画布再真画（改画布尺寸会清掉字体等设置）
   const paint = (on: boolean) => {
@@ -823,13 +823,17 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
       cell('用事', [it.what], font(42, true));
       next();
       // 公历、时辰并排两格，各占一半，高的那格说了算
-      const from = y; cell('公历', [it.day], font(38, true), X + P, MID - X - P - 16); const a = y; y = from; cell('时辰', [it.hour], font(38, true), MID, R - MID - P); y = Math.max(a, y);
+      const from = y; cell('公历', [it.day], font(38, true), X + P, HX - X - P - 16); const a = y; y = from; cell('时辰', [it.hour], font(38, true), HX, R - HX - P); y = Math.max(a, y);
       for (const [k, lines] of it.rows) if (lines.length) { next(); cell(k, lines); }
       y += 20;
       box('#999', X, top, R - X, y - top);
       y += 14;
     }
-    if (s.more) { y += 18; say(s.more, font(30, false, SANS), 48, '#444'); }
+    if (s.more) {
+      const [head, ...days] = s.more, put = (t: string, x: number) => say(t, font(30, false, SANS), 48, '#444', x, MID - X);
+      y += 18; put(head, X);
+      days.forEach((t, i) => { if (i % 2) { y -= 48; put(t, MID); } else put(t, X); });
+    }
     y += 34; rule('#bbb', 2); y += 30;
     const from = y, side = s.seal ? 168 : 0;
     say(s.master, font(36), 58, '#222', X, R - X - side - 40);

@@ -78,13 +78,18 @@ describe('解梦页', () => {
     }));
   });
   afterEach(() => { vi.unstubAllGlobals(); location.hash = ''; });
-  it('搜索词带进输入框（p21-7）；选填收着；重话、禳解都收着，不出红标', async () => {
+  it('免费的只带字进框，不替他用掉今天那一次', () => {
+    location.hash = `#/tuisuan/jiemeng?q=${encodeURIComponent('梦到掉牙')}`;
+    render(<Tools id="jiemeng" trial />);
+    expect((screen.getByPlaceholderText('梦见……') as HTMLTextAreaElement).value).toBe('梦到掉牙');
+    expect(document.querySelector('.dj-result')?.textContent ?? '').toBe('');
+  });
+  it('搜索词带进输入框（p21-7），会员不用再点一下就出结果；选填收着；重话、禳解都收着，不出红标', async () => {
     location.hash = `#/tuisuan/jiemeng?q=${encodeURIComponent('梦到掉牙')}`;
     render(<Tools id="jiemeng" />);
     const box = screen.getByPlaceholderText('梦见……') as HTMLTextAreaElement;
     expect(box.value).toBe('梦到掉牙');
     expect(screen.getByText(whole(/^选填：/)).closest('details')!.open).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: '解梦' }));
     const head = await screen.findByText(whole(/^老书的原话（旧时说得重/), undefined, { timeout: 15000 });
     expect(head.closest('details')!.open).toBe(false);
     expect(screen.getByText(whole('做了不好的梦，心里不安怎么办')).closest('details')!.open).toBe(false);

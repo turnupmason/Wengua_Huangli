@@ -2703,7 +2703,8 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
   const fenjinLine = !!fenjinText && <p className="ps-meta ps-fenjin">{tidyUser(fenjinText)}</p>;
   const shop = [v.addr && `馆址：${v.addr}`, v.phone && `电话：${v.phone}`].filter(Boolean).join('　');
   // 第八轮 F18：丧事日课附做七的日子（不择日，按过世的日子推）
-  const zuoqiText = v.zuoqi?.length ? `做七（过世当天算第一天）：${v.zuoqi.map((x) => `${x.label} ${dateLabel(x.date)}`).join('、')}` : '';
+  const qiDays = (v.zuoqi ?? []).map((x) => `${x.label} ${dateLabel(x.date)}`), QI = '做七（过世当天算第一天）';
+  const zuoqiText = qiDays.length ? `${QI}：${qiDays.join('、')}` : '';
   const mid = Number(v.ruleset.split('.')[1] ?? 0);
   // 第十二轮回归 j2-3：1.29.0 起《剋择讲义》三级也改等级，算进依据（八部）
   const basis = `依据：${mid >= 29 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》八部古书综合' : mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? `${whereSay}择日为传统民俗参考。` : `${v.where ? whereSay : ''}${v.timeBasis.replace(TIME_BASIS.civilDate, '')}`}`;
@@ -2898,7 +2899,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
         ['农历', said([it.judged ? `${it.judged.lunarLabel}（${it.judged.ganzhi}日）` : '', ...zhuOf(it), ...dayOf(it)])],
         ['简要理由', [...said([...whyOf(it), it.buyi ? buyiOf(it) : '']), ...(it.note ? [`${noteName(home)}：${it.note}`] : [])]],
       ] })),
-      more: zuoqiText,
+      more: qiDays.length ? [QI, ...qiDays] : undefined,
       // 家用版不印择日师、盖章处（第四轮 G-05）
       master: home ? '' : `择日师：${v.master}`, shop, seal: !home, basis,
     }, fileName, mourn, say);
@@ -3135,7 +3136,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
             })}
           </tbody>
         </table>
-        {zuoqiText && <p className="ps-meta">{tidy(zuoqiText)}</p>}
+        {qiDays.length > 0 && <div className="ps-meta ps-qi"><p>{QI}</p><ul>{qiDays.map((x) => <li key={x}>{x}</li>)}</ul></div>}
         {kind === 'master' && warns.length > 0 && (
           <div className="ps-small">
             <p>{tidy("先后次序：")}</p>

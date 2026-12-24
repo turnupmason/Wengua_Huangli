@@ -143,7 +143,7 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
   const toks = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
   let i = toks.length, n = 0;
-  while (i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += t.length > 1 ? 3 : 1; } // 开引号、开括号不算字（「算「平」。」只有两个字）
+  while (i > 0 && n < 3) { const t = toks[--i]; if (t.length > 6 && n > 0) { i++; break; } /* 审图 2026-12-21：句尾已有字时不再把长块（「巳时（9–11 点，上午）」）也拉进不断行的尾巴，超大字号下整块比卡片还宽 */ if (!PUNCT.test(t) && !OPEN.test(t)) n += Math.min(t.length, 3); /* 两个字的词（安葬、日子）按两个字算，再往前带，末行不只剩它（2026-12-24） */ } // 开引号、开括号不算字（「算「平」。」只有两个字）
   for (;;) {
     while (i > 0 && /^(?:[0-9A-Za-z]|\d{1,4}年)$/.test(toks[i - 1])) i--; // 第二十轮 M6：数字、英文词整个带上（不出「（1｜739）」「2027｜年朝南」）
     // 第八轮 P6（x17 w9 z13 w5）：前面隔一个空格的数字、英文词、两个字以内的词也带上（「5 项平常。」「总格 16（吉）」「HO YUEN KA」整块不拆，空格不落在行尾被吞）

@@ -107,7 +107,7 @@ function DreamTool() {
   const [jia] = useJia();
   const saved = useSaved<string>();
   const [draft, setText] = useDraft('jiemeng', saved ?? '');
-  const locked = !!useContext(TrialCtx)?.spent;
+  const trial = useContext(TrialCtx), locked = !!trial?.spent;
   const fromLink = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('q')?.slice(0, 200) || undefined;
   const friend = !!friendLink() && !!fromLink();
   const [linked, setLinked] = useState(() => (friend || locked ? undefined : fromLink()));
@@ -358,7 +358,8 @@ function DreamTool() {
     setRan(t);
     if (failed) setLoadVersion((v) => v + 1); // 先前没取到，再点「解梦」就是重试
   };
-  // 从选日子搜过来带着字的，等他自己点「解梦」（不替他用掉一个）
+  // 从典籍搜过来带着字的：会员直接给结果；免费的等他自己点「解梦」（不替他用掉一个）
+  useEffect(() => { if (linked && !trial) go(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useReplay(() => { if (linked === undefined && !friend) go(); });
   useEffect(() => { if (friend) show(fromLink()!, 'friend'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 记进「我的梦」：对上了才记

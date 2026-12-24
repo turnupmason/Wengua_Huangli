@@ -137,7 +137,7 @@ struct AlmanacView: View {
             Spacer(minLength: 4)
             Text(keep(day.t)).font(Serif.font(day.t, 17, .headline)).foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.75)
             if let left = data.countdown(date) {
-                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.green).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 4)
+                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 4)
             } else if hours, !day.h.isEmpty {
                 hour(data, day).padding(.top, 4)
             }

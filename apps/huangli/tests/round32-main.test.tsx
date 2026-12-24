@@ -4,6 +4,7 @@ import * as api from '../src/services/api';
 import { noShousi } from '../src/domain/booksSay';
 import { newCommission, saveCommission } from '../src/domain/pro';
 import { Feel } from '../src/ui/Feel';
+import { HourClock } from '../src/ui/HourViews';
 import { ProView } from '../src/ui/ProView';
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} })); });
@@ -13,6 +14,14 @@ it('「受死」不念出来：和别的一起列时去掉它，不剩「凶日�
   expect(noShousi('理发这类小事也不宜（逢「受死」「月害」凶日）')).toBe('理发这类小事也不宜（逢「月害」凶日）');
   expect(noShousi('逢「月害」「受死」凶日')).toBe('逢「月害」凶日');
   expect(noShousi('这天逢受死日')).toBe('这天是凶日');
+});
+
+it('现在这个时辰刚好冲家里人：小标只写「现在」，冲谁写在格子里，不挤成一个宽过格子的小标', () => {
+  const hours = [...'子丑寅卯辰巳午未申酉戌亥'].map((zhi, i) => ({ zhi, range: `${(i * 2 + 23) % 24}–${(i * 2 + 1) % 24} 点`, verdict: '大吉' })) as unknown as Parameters<typeof HourClock>[0]['hours'];
+  const cell = (go?: string) => { cleanup(); render(<HourClock hours={hours} caption="" now="午" go={go} far={new Set(['午'])} chong={new Map([['午', '妻子']])} />); return document.querySelector('li.is-now')!; };
+  expect([...cell().querySelectorAll('.zl-now')].map((x) => x.textContent)).toEqual(['现在']);
+  expect(cell().textContent).toContain('冲妻子');
+  expect(cell('午').textContent).toMatch(/你走时.*长途避.*照常走/);
 });
 
 describe('「回到刚才」', () => {

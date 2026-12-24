@@ -98,11 +98,11 @@ final class WidgetCheck: XCTestCase {
         guard let tab = hit(app, ["推算"], 60) else { return XCTFail("底栏没出来") }
         sleep(6)
         tab.tap()
-        XCTAssertNotNil(hit(app, ["梦见什么"], 15), "没到推算页")
+        XCTAssertNotNil(hit(app, ["八字合婚"], 15), "没到推算页") // App 首版没有解梦，认合婚这张卡
         shot("10-推算页")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
         sleep(4)
         shot("11-从左边缘滑回来")
-        XCTAssertNil(hit(app, ["梦见什么"], 3), "滑了没有回去")
+        XCTAssertNil(hit(app, ["八字合婚"], 3), "滑了没有回去")
     }
 }
