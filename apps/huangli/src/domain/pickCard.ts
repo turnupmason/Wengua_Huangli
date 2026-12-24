@@ -4,6 +4,7 @@ import { goAnyway, ZANG_EV } from './calendarShare';
 import { bigAvoid, weekOf } from './familyDays';
 import { LITTLE } from './homeSay';
 import { isEve, yearEnd, type Near } from './nearBest';
+import { MINNAN_ONLY } from './plain';
 import { onlyBest } from './rank';
 import type { Teaser, TeaserDay } from '../services/api';
 
@@ -140,7 +141,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (o.first) rows.sort((a, b) => Number(b.day.date === o.first) - Number(a.day.date === o.first));
   // 前面有一天因俗忌让开的，在最近那天下面照实说（r11-B1：7 月页说最近是明年 1 月，8 月页又有好日子）
   const v = o.must && isEve(yr?.over?.date ?? '2000-01-01') ? undefined : yr?.over, at = v && !o.kidMark && v.date.slice(0, 7) !== o.month ? rows.find((r) => r.day.date > v.date && good(r.day)) : undefined;
-  if (at) at.note = `更早的 ${v!.date.slice(0, 4) === o.today.slice(0, 4) || v!.date.slice(0, 4) === at.day.date.slice(0, 4) ? '' : `${v!.date.slice(0, 4)}年`}${Number(v!.date.slice(5, 7))}月${Number(v!.date.slice(8))}日（${weekOf(v!.date)}）${v!.tier === at.day.tier ? '也' : ''}是${v!.tier}，${/闽台/.test(v!.sj) ? '只有闽南、台湾一带避这天，别处照用' /* 「披麻日」这类名字在「为什么」里（14g-D） */ : `逢${v!.sj.replace(/^农历七月（鬼月）$/, '农历七月，民间多不办喜事').replace(/（[^）]*）/g, '')}，不讲究的也能用`}`;
+  if (at) at.note = `更早的 ${v!.date.slice(0, 4) === o.today.slice(0, 4) || v!.date.slice(0, 4) === at.day.date.slice(0, 4) ? '' : `${v!.date.slice(0, 4)}年`}${Number(v!.date.slice(5, 7))}月${Number(v!.date.slice(8))}日（${weekOf(v!.date)}）${v!.tier === at.day.tier ? '也' : ''}是${v!.tier}，${/闽台/.test(v!.sj) ? MINNAN_ONLY /* 「披麻日」这类名字在「为什么」里（14g-D） */ : `逢${v!.sj.replace(/^农历七月（鬼月）$/, '农历七月，民间多不办喜事').replace(/（[^）]*）/g, '')}，不讲究的也能用`}`;
   // 这个月更早的好日子没推的（元旦师傅放假、冲他），说一声：天数里算了它，不说就像漏了（N24g-4）
   const p = t.passed, pr = p && o.skipWhy?.(p.date) ? rows.find((r) => r.day.date === t.lead?.date && !r.note) : undefined;
   if (pr) pr.note = `更早的 ${Number(p!.date.slice(5, 7))}月${Number(p!.date.slice(8))}日（${weekOf(p!.date)}）${p!.tier === pr.day.tier ? '也' : ''}是${p!.tier}，${o.skipWhy!(p!.date)}`;
@@ -190,7 +191,7 @@ export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选�
 export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
   const more = r.tags.slice(1), wk = good(r.day) && !o.office /* 入职、签约这类要上班日办的，周末不是好处 */ && o.weekend(r.day.date) && !r.tags.some((x) => x.includes('周末'));
   const n = daysTo(r.day.date, o.today), yang = warn.some((x) => x.includes('杨公忌')); // 逢老说法要避开的，不叫「最好」（r05-30-1）
-  return [`${yang ? r.tags[0].replace('最好的一天', '等级排在前面的一天') : r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}${wk ? `，${more.length ? '又' : '也'}是周末` : ''}`, ...warn, ...(r.day.hour && !r.day.late /* 整段和最好的一段已经连着说了 */ && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}${o.must && /^[35]–/.test(r.day.hour) ? '，天亮再走' : ''}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，') + (r.note ? `。${r.note}` : '');
+  return [`${yang ? r.tags[0].replace('最好的一天', '等级排在前面的一天') : r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}${wk ? `，${more.length ? '又' : '也'}是周末` : ''}`, ...warn.map((w) => (o.must && /，[35]–\d+ 点最好$/.test(w) ? `${w}，天亮再走` : w)), ...(r.day.hour && !r.day.late /* 整段和最好的一段已经连着说了 */ && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}${o.must && /^[35]–/.test(r.day.hour) ? '，天亮再走' : ''}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，') + (r.note ? `。${r.note}` : '');
 }
 /** 标题一句：先说这个月有没有。 */
 export function cardTitle(t0: Pick<Teaser, 'top'> & Partial<Pick<Teaser, 'lead' | 'best' | 'office'>>, o: CardOpts, name: string, cert = false): string {
