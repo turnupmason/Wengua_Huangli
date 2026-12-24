@@ -191,9 +191,16 @@ export default function AnzaoTool() {
                 <p>{tidy(jing.ok.length
                   ? `水井：书上一条说宜开在房子的生旺方，一条逐个方向断吉凶（袁天罡断）。两条说法都合的是${words(jing.ok)}${jing.li.length ? `，其中${words(jing.li)}袁天罡断也说利` : ''}${shen.length ? `；${words(shen)}书上另说「透泉深」（泉水在深处）` : ''}。`
                   : `水井：按「宜开生旺方」和袁天罡断两条合看，没有两说都合的方位；袁天罡断自己说利的是${words(jing.yuan)}。`)}</p>
-                {[...new Set(jing.split.map(([, q]) => q))].map((q) => <p key={q}>{tidy(`${words(jing.split.filter(([, x]) => x === q).map(([c]) => c))}：按生旺方可以，同书袁天罡断说「${q}」，两说不一，另取。`)}</p>)}
+                {/* 第三轮 6：原话字面吓人（「子上出颠人」「乾宫应坏腿」），主行只说白话，原话收进下面「书里怎么说」 */}
+                {jing.split.length > 0 && <p>{tidy(`${words(jing.split.map(([c]) => c))}：按生旺方可以，《剋择讲义》里的袁天罡断说这${jing.split.length > 1 ? '几' : '一'}方不利，不取。`)}</p>}
                 <p>{tidy(`${jing.split.some(([, q]) => q.includes('兑方')) ? '' : '书上还说西边（兑方）宜静，不宜打井；'}井和灶不宜正对。`)}</p>
               </More>
+              {jing.split.length > 0 && (
+                <More title="水井不取的方位，书里怎么说">
+                  <p>{tidy('《剋择讲义》里袁天罡断的原话，照录：')}</p>
+                  {[...new Set(jing.split.map(([, q]) => q))].map((q) => <p key={q}>{tidy(`${words(jing.split.filter(([, x]) => x === q).map(([c]) => c))}：「${q}」`)}</p>)}
+                </More>
+              )}
               <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。')}</Basis>
             </>
           );

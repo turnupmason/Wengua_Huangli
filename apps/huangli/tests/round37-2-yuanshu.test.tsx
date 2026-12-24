@@ -4,7 +4,7 @@
  *   「各书的不同说法」对各书的表（xiufangData.ts 由 scripts/build-xiufang.ts 从 B012、B013、B014、B078 的表生成）。
  * 哪年哪月动工：「吉星凶星细目」里的八节三奇、《永吉通书》月家吉凶星，「《永吉通书》逐年逐月的说法」，对 B078-j04-05.json、B078-24shan.json。
  * 年表、各卦表里的字怎么落到二十四山、十二个月上，这里另写一遍，不用页面自己的推法去核页面。
- * 年表印误（各年 print_notes 记了的）页面照推法，这里放过并数出来；没记的逐条写在 KNOWN。
+ * 年表印误（各年 print_notes 记了的）页面照推法，这里放过并数出来；没记的一格也不放。
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -73,11 +73,9 @@ function yueWant(y: Year, m: number): Want {
   return w;
 }
 /**
- * 年表和推法不合、print_notes 又没记的，只有这五格（docs/sources/tools/xiufang.md）：
- * 丙子年月表天官符六月印「离丁」、十月「戌中」、十一月「兑辛」（缺字、多字，宫位和推法相同）；乙巳年丙丁独火十月空格（推法在中宫）；
- * 丙申年巡山罗睺录本作「亥」（推法申年在庚，前后各年都合；总表不列巡山罗睺，只在「各书的不同说法」里当《协纪》的一方）。
+ * 原来年表和推法不合、print_notes 又没记的五格（丙子年月表天官符六、十、十一月，乙巳年丙丁独火十月，丙申年巡山罗睺）：
+ * 2026-12-24 对着扫描件核过（中册 PDF 236、328、297 页），都是印面如此、不是录入错，已记进那三年的 print_notes，这里不再单列（docs/sources/tools/xiufang.md）。
  */
-const KNOWN = new Set(['丙子|6|飞天官符', '丙子|10|飞天官符', '丙子|11|飞天官符', '乙巳|10|丙丁独火', '丙申|巡山罗睺']);
 /** 页面上的名字 → 在 print_notes 里找哪几个词。 */
 const NOTE_KEY: Record<string, string[]> = {
   劫煞: ['三煞', '劫煞'], 灾煞: ['三煞', '灾煞'], 岁煞: ['三煞', '岁煞'], 伏兵: ['坐煞向煞', '伏兵'], 大祸: ['坐煞向煞', '大祸'], '大煞（打头火）': ['大煞'], 年独火: ['独火'], '金神（天金神）': ['金神'],
@@ -85,9 +83,9 @@ const NOTE_KEY: Record<string, string[]> = {
   飞天官符: ['天官符'], 飞地官符: ['地官符'], '小月建（小儿煞）': ['小月建'], '飞大煞（月打头火）': ['飞大煞'], 月劫煞: ['劫煞'], 月灾煞: ['灾煞'], '戊己煞（都天）': [], 年天喜: [],
 };
 /** 一栏二十五格：页面和年表逐格比；返回 [没法解释的, 年表印误已记的]。 */
-function diff(tag: string, y: Year, m: number, want: Want, got: Record<string, string[]>): [string[], string[]] {
+function diff(tag: string, y: Year, _m: number, want: Want, got: Record<string, string[]>): [string[], string[]] {
   const bad: string[] = [], noted: string[] = [];
-  const to = (s: string, n: string, say: string) => ((NOTE_KEY[n] ?? [n]).some((k) => y.print_notes.some((t) => t.includes(k))) || KNOWN.has(`${y.year}|${m}|${n}`) ? noted : bad).push(`${tag} ${s}：${say}「${n}」`);
+  const to = (s: string, n: string, say: string) => ((NOTE_KEY[n] ?? [n]).some((k) => y.print_notes.some((t) => t.includes(k))) ? noted : bad).push(`${tag} ${s}：${say}「${n}」`);
   for (const s of [...SH24, '中']) {
     const g = new Set(got[s]);
     for (const n of want[s].keys()) if (!g.has(n)) to(s, n, '年表有、页面没有');
@@ -120,13 +118,13 @@ function otherWant(y: Year, m: number): Set<string> {
   }
   return want;
 }
-function otherDiff(tag: string, y: Year, m: number, want: Set<string>, got: Set<string>): [string[], string[]] {
+function otherDiff(tag: string, y: Year, _m: number, want: Set<string>, got: Set<string>): [string[], string[]] {
   const bad: string[] = [], noted: string[] = [];
   const to = (k: string, say: string) => {
     const [book, name] = k.split('|');
     const xj = XJ.get(`${book}|${name}`) ?? name;
     const keys = [xj, ...(NOTE_KEY[xj] ?? []), ...(/^[劫灾岁]煞$/.test(xj) ? ['三煞'] : [])];
-    (keys.some((q) => y.print_notes.some((t) => t.includes(q))) || KNOWN.has(`${y.year}|${m}|飞${xj}`) || KNOWN.has(`${y.year}|${xj}`) ? noted : bad).push(`${tag} ${say}：${k}`);
+    (keys.some((q) => y.print_notes.some((t) => t.includes(q))) ? noted : bad).push(`${tag} ${say}：${k}`);
   };
   for (const k of want) if (!got.has(k)) to(k, '数据不同、页面没列');
   for (const k of got) if (!want.has(k)) to(k, '页面列了、数据对不上');
@@ -258,19 +256,29 @@ describe('哪年哪月动工：吉星凶星细目、《永吉通书》逐年逐�
 
   type Shan = { shan: string; years: Record<string, { grade: string | null; sha: string[] }>; shuzao: Record<string, Record<string, string>> };
   it('逐月竖造日子：二十四山（连兼向）每一格，页面那句只加标点，不多字不少字', () => {
-    let n = 0;
+    // 不成干支的字（两个字都是干支字、不在六十甲子里）全表只有这三格四处，都核过图：不当日子列，照实说（D-0047 第三轮 3）
+    const ODD: Record<string, string> = {
+      艮兼丑未2: '丁丑、癸丑、丁未、辛未、癸未、辛亥；原表这一格还印了「丑亥」，不成干支，不列',
+      未10: '辛未、乙未、丁未，上吉；辛酉、乙酉、丁酉，次吉；原表这一格还印了「巳酉」，不成干支，不列',
+      乾兼亥巳3: '甲子、丙子、戊子、壬子、甲申、丙申、己巳、癸巳；原表这一格还印了「己壬」「己申」，不成干支，不列',
+    };
+    let n = 0, odd = 0, blank = 0;
     for (const s of YJ.shan as Shan[]) for (const [k, mm] of Object.entries(s.shuzao)) for (const [m, raw] of Object.entries(mm)) {
       if (raw === '-') continue;
       n++;
       const c = unmark(raw), t = yongjiSay(c), tag = `${s.shan}山${k} ${m}月「${raw}」→「${t}」`;
       if (/^无/.test(c)) expect(t, tag).toBe('没有好日子');
       else if (/犯|冲|煞/.test(c)) expect(t, tag).toBe(`写「${c}」，不列日子`);
+      else if (c === '（无）') { blank++; expect(t, tag).toBe('原表这一格只印了凶的记号，没印字，不列日子'); }
+      else if (ODD[`${s.shan}${k}${m}`]) { odd++; expect(t, tag).toBe(ODD[`${s.shan}${k}${m}`]); }
       else {
+        for (const x of c.split(/\s+/)) { const y = x.replace(/(俱?上?吉|俱?次[吉之]?)$/, ''); expect(/^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2}$/.test(y) && !JIAZI.includes(y), `${tag}：${y} 不成干支，要记进 ODD`).toBe(false); }
         expect(t.replace(/[、；，]|另/g, ''), tag).toBe(c.replace(/\s+/g, ''));
         expect(t, tag).not.toMatch(/[、；，]{2}|、外|外、|^[、；，]|[、；，]$|、[吉次]/);
       }
     }
     expect(n).toBeGreaterThan(24 * 11);
+    expect([odd, blank]).toEqual([3, 1]); // 不成干支的三格；只印凶记没印字的一格（戌山二月）
     // 书上的写法照录，只分开：「吉」「次」是前面那一串的，「外」是另外
     expect(yongjiSay('丁丑 己丑 癸丑 乙丑吉 外 己未 丁未 癸未 癸亥')).toBe('丁丑、己丑、癸丑、乙丑，吉；另外己未、丁未、癸未、癸亥');
     expect(yongjiSay('甲辰 丙辰吉 寅 亥 未日次')).toBe('甲辰、丙辰，吉；寅、亥、未日，次');
@@ -312,7 +320,17 @@ describe('哪年哪月动工：吉星凶星细目、《永吉通书》逐年逐�
         const body = mine[0].slice(mine[0].indexOf('：') + 1, -1), c = unmark(cell);
         if (/^无/.test(c)) expect(body, tag).toBe('没有好日子');
         else if (/犯|冲|煞/.test(c)) expect(body, tag).toBe(`写「${c}」，不列日子`);
-        else expect(body.replace(/[、；，]|另/g, ''), tag).toBe(c.replace(/\s+/g, ''));
+        else if (c === '（无）') expect(body, tag).toBe(yongjiSay(c));
+        else {
+          // 不成干支的字（艮兼丑未二月「丑亥」等）：不在日子那一串里，句末照实说
+          const bad = c.split(/\s+/).map((x) => x.replace(/(俱?上?吉|俱?次[吉之]?)$/, '')).filter((x) => /^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2}$/.test(x) && !JIAZI.includes(x));
+          if (!bad.length) expect(body.replace(/[、；，]|另/g, ''), tag).toBe(c.replace(/\s+/g, ''));
+          else {
+            const [days, tail] = body.split('；原表这一格还印了');
+            expect(tail, tag).toBe(`${bad.map((x) => `「${x}」`).join('')}，不成干支，不列`);
+            for (const x of bad) expect(days, tag).not.toContain(x);
+          }
+        }
       }
       expect(li.length, `${shan}山 ${gz}年 多出来的行`).toBe(Object.values(shuzao).filter((c) => c && c !== '-').length);
     });

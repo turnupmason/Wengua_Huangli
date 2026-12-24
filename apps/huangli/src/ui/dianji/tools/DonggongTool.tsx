@@ -9,7 +9,7 @@ import { tidy, Zw } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { ZHI } from '../../../domain/ganzhi';
+import { JIAZI, ZHI } from '../../../domain/ganzhi';
 import { lichunYear } from '../../../domain/lichun';
 import { follow } from '../../../domain/fanti';
 import { leadBirth, useJia, usePlace, yearGz } from '../../../services/jia';
@@ -105,9 +105,21 @@ function PartDetail({ p, seen }: { p: DgPart; seen: Set<string> }) {
 const jianDir = (j: string) => menXiang(SHAN_RING[(SHAN_RING.indexOf(j[2]) + 12) % 24]).dir;
 /** 推算 C5：上面一段已说「逐月列了适合起房的干支日子」，每月只列日子，不再每行说「书上列了……这几天」。 */
 /** 书上在一串日子后面标「吉」「次」，两串中间写「外」（另外）：照录，只加标点分开（原来「乙丑吉、外、己未」读不出哪几天吉）；「三煞」「坐三煞凶」没带「犯」字的也是整月不列日子（原来显示成「五月：三煞。」）。 */
-export const yongjiSay = (v: string) =>
-  /^无/.test(v) ? '没有好日子' : /犯|冲|煞/.test(v) ? `写「${v}」，不列日子`
-    : v.split(/\s+/).map((t) => t.replace(/^(.+?)(俱?上?吉|俱?次[吉之]?)$/, '$1，$2')).join('、').replace(/([吉次之])、/g, '$1；').replace(/(^|[、；])外、/g, (_, p: string) => `${p && '；'}另外`);
+/** 两个字都是干支字、合起来却不在六十甲子里：原表印「丑亥」（艮兼丑未二月）、「巳酉」（未山十月）、「己壬」「己申」（乾兼亥巳三月），都核过图。不当日子列，照实说（D-0047 第三轮 3）。 */
+const notGz = (c: string) => /^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]{2}$/.test(c) && !JIAZI.includes(c);
+export const yongjiSay = (v: string) => {
+  if (/^无/.test(v)) return '没有好日子';
+  if (v === '（无）') return '原表这一格只印了凶的记号，没印字，不列日子'; // 戌山二月（核过图；同山安葬表这个月写「犯坐三煞凶」）
+  if (/犯|冲|煞/.test(v)) return `写「${v}」，不列日子`;
+  const out: string[] = [], odd: string[] = [];
+  for (const t of v.split(/\s+/)) {
+    const [, c = t, tag = ''] = /^(.+?)(俱?上?吉|俱?次[吉之]?)$/.exec(t) ?? [];
+    if (!notGz(c)) out.push(tag ? `${c}，${tag}` : t);
+    else { odd.push(c); if (tag && out.length) out[out.length - 1] += `，${tag}`; } // 「辛酉 乙酉 丁酉 巳酉次吉」：「次吉」是前面那一串的，留给前一个
+  }
+  const days = out.join('、').replace(/([吉次之])、/g, '$1；').replace(/(^|[、；])外、/g, (_, p: string) => `${p && '；'}另外`);
+  return odd.length ? `${days}${days ? '；原表这一格还印了' : '原表这一格印作'}${odd.map((x) => `「${x}」`).join('')}，不成干支，不列` : days;
+};
 
 export default function DonggongTool() {
   const [now] = useState(nowParts);
@@ -262,7 +274,7 @@ export default function DonggongTool() {
                 ]}
               />
               {ran && <SaveBirth me={{ birth: ran.birth }} />}
-              {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等${ymd(w0)}动工` : `${ymd(w0)}能动工${shao ? '（稍差）' : ''}` /* 图上大字只有两行，整句放不下会截成「…」；整句放在第一条 */} lines={[...(w0 ? [head] : []), `说的是起房（立柱上梁、盖起整栋、翻建），${dir(a.shan)}`, ...a.years.map((y) => `${y.from.slice(0, 4)}年：${yearSay(y)}`)]} />}
+              {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等到：${ymd(w0)}` : `最近能动工${shao ? '（稍差）' : ''}：${ymd(w0)}` /* 图上大字只有两行，整句放不下会截成「…」，整句放在第一条；写成「……：日期」，图上在冒号后折行（原来「2027年4月20日能动／工（稍差）」拆在词中间） */} lines={[...(w0 ? [head] : []), `说的是起房（立柱上梁、盖起整栋、翻建），${dir(a.shan)}`, ...a.years.map((y) => `${y.from.slice(0, 4)}年：${yearSay(y)}`)]} />}
               <Todo
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」

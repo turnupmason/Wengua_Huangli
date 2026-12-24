@@ -86,12 +86,16 @@ const FANG_OPTIONS: [string, string][] = [
   ['中', '中宫（屋子正中）'],
 ];
 /** 几个常见神煞一句白话；其余只说是凶神、吉神。 */
-const SAN = '三煞之一，一年里最凶的方向';
-const YSAN = '月三煞，这个月最凶的方向';
+const GF = '官符一类的凶神';
 const GLOSS: Record<string, string> = {
-  岁破: '正对太岁，书上最忌动土', 天官符: '官符，旧说主官司是非', 地官符: '官符，旧说主官司是非', 飞天官符: '官符，旧说主官司是非', 飞地官符: '官符，旧说主官司是非', 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神，旧说怕冲小孩',
-  劫煞: SAN, 灾煞: SAN, 岁煞: SAN, 月劫煞: YSAN, 月灾煞: YSAN, 月煞: YSAN, 月破: '正对这个月', 伏兵: '跟着三煞的凶神', 大祸: '跟着三煞的凶神',
+  岁破: '正对太岁，书上最忌动土', 天官符: GF, 地官符: GF, 飞天官符: GF, 飞地官符: GF, 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神',
+  三煞: '一年里最凶的方向', 月三煞: '这个月最凶的方向', 月破: '正对这个月', 伏兵: '跟着三煞的凶神',
 };
+/**
+ * 名字字面吓人的（「这里有大祸」「灾煞」「岁刑」）：主行上换个叫法，'' 是不点名、只算进个数；
+ * 原名在下面「这一方为什么这样说」里照录（D-0047 第三轮 6，同小儿关煞的做法）。
+ */
+const SOFT: Record<string, string> = { 劫煞: '三煞', 灾煞: '三煞', 岁煞: '三煞', 月劫煞: '月三煞', 月灾煞: '月三煞', 月煞: '月三煞', 大祸: '', 岁刑: '' };
 /** 出游日按「连着几天、游同一方」分段：[起, 止, 方]。日子相差一天才算连着。 */
 function chuyouRuns(days: readonly (readonly [string, string])[]): [string, string, string][] {
   const out: [string, string, string][] = [];
@@ -101,20 +105,26 @@ function chuyouRuns(days: readonly (readonly [string, string])[]): [string, stri
   }
   return out;
 }
-/** 有白话解释的名字带上解释；没有的也点名，不只说「有 1 个凶神」。 */
+/** 有白话解释的名字带上解释；没有的也点名，不只说「有 1 个凶神」；名字吓人的照 SOFT。 */
 const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   if (g === 'kong') return '没有吉神，也没有凶神';
-  const xs = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
+  const all = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
   const kind = g === 'ji' ? '吉神' : '凶神';
   // 吉神的名字不吓人，直接点名（原来只说「这里有 2 个吉神」）
-  if (g === 'ji') return `有吉神照到（${xs.slice(0, 2).join('、')}${xs.length > 2 ? ` 等 ${xs.length} 个` : ''}）`;
-  const known = xs.filter((n) => GLOSS[n]).slice(0, 2);
-  if (!known.length) return `这里有${xs.slice(0, 2).join('、')}${xs.length > 2 ? ` 等 ${xs.length} 个` : ''}（${kind}）`;
-  return `这里有${known.map((n) => (seen.has(GLOSS[n]) ? n : (seen.add(GLOSS[n]), `${n}（${GLOSS[n]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${xs.length > known.length ? ` 等 ${xs.length} 个${kind}` : ''}`;
+  if (g === 'ji') return `有吉神照到（${all.slice(0, 2).join('、')}${all.length > 2 ? ` 等 ${all.length} 个` : ''}）`;
+  const xs = [...new Set(all.map((n) => SOFT[n] ?? n).filter(Boolean))], n = all.length;
+  const known = xs.filter((x) => GLOSS[x]).slice(0, 2);
+  if (!xs.length) return `这里有 ${n} 个凶神，名字在下面「这一方为什么这样说」里`;
+  if (!known.length) return `这里有${xs.slice(0, 2).join('、')}${n > Math.min(2, xs.length) ? ` 等 ${n} 个` : ''}（${kind}）`;
+  return `这里有${known.map((x) => (seen.has(GLOSS[x]) ? x : (seen.add(GLOSS[x]), `${x}（${GLOSS[x]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${n > known.length ? ` 等 ${n} 个${kind}` : ''}`;
 };
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
 const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
 
+/** 照录、但和别的几部书对不上的两处（都核过图，《永宁通书》书页 176、177）：留着，旁边写明，不当正解（D-0047 第三轮 1、2）。 */
+const oddSay = (o: { book: string; name: string; theirs: string }) =>
+  o.book !== '《永宁通书》' ? '' : o.name === '破败五鬼' ? '这一行和别的几部书都不同；别的书说的那一组，这部书列在「隐伏血刃」名下。'
+    : o.name === '巡山罗睺' && o.theirs === '申' ? '这一格《鳌头通书》《永吉通书》都作「辛」，《永宁通书》印作「申」，照录，不作准。' : '';
 /** 2026-12-17：几部书说法一样的（《永宁》《鳌头》《永吉》都说大月建在北）合成一行，书名并列，不各写一遍。 */
 function sameSay<T extends { book: string; name: string; theirs: unknown; ours: unknown; yue?: unknown }>(xs: T[]): T[] {
   const m = new Map<string, T>();
@@ -345,17 +355,17 @@ export default function XiufangTool() {
               {(has(/戊己|大月建|小月建|丙丁独火|月游火|太岁/) || res.other.length > 0) && (
                 <More title="各书的不同说法">
                   <p>{tidy('上面照官修的《协纪辨方书》；别的书说得不一样的，列在下面，供参考。')}</p>
-                  {has(/戊己/) && <p>{tidy('戊己煞（都天）：《选择宗镜》说戊己方必不可修；《协纪辨方书》编者说这本是误传，不必忌。')}</p>}
-                  {has(/大月建/) && <p>{tidy(`大月建：《选择宗镜》说所到一方必不可修；《协纪辨方书》编者说只有它回到本宫（叫「还位」）、带戊己或五黄、或飞入正中时才要避${ue ? `；这个月${huanwei ? '正是还位' : '不是还位'}` : ''}。`)}</p>}
-                  {has(/小月建/) && <p>{tidy('小月建（小儿煞）：《选择宗镜》说必不可修，指家里有小孩怕犯；《协纪辨方书》编者认为没有根据。')}</p>}
-                  {has(/丙丁独火|月游火/) && <p>{tidy('丙丁独火、月游火：《选择宗镜》说有制才可修；《协纪辨方书》编者说只有和年独火或飞大煞落在同一方时才要紧。')}</p>}
-                  {has(/太岁/) && <p>{tidy('太岁：《选择宗镜》说太岁方带戊己、打头火、金神时必不可修，否则要吉星同到才可修；《协纪辨方书》编者说兴造能缓就缓，不如不动太岁方。')}</p>}
+                  {has(/戊己/) && <p>{tidy('戊己煞（都天）：《协纪辨方书》引《选择宗镜》说戊己方必不可修；这部书的编者说这本是误传，不必忌。')}</p>}
+                  {has(/大月建/) && <p>{tidy(`大月建：《协纪辨方书》引《选择宗镜》说所到一方必不可修；这部书的编者说只有它回到本宫（叫「还位」）、带戊己或五黄、或飞入正中时才要避${ue ? `；这个月${huanwei ? '正是还位' : '不是还位'}` : ''}。`)}</p>}
+                  {has(/小月建/) && <p>{tidy('小月建（小儿煞）：《协纪辨方书》引《选择宗镜》说必不可修，指家里有小孩怕犯；这部书的编者认为没有根据。')}</p>}
+                  {has(/丙丁独火|月游火/) && <p>{tidy('丙丁独火、月游火：《协纪辨方书》引《选择宗镜》说有制才可修；这部书的编者说只有和年独火或飞大煞落在同一方时才要紧。')}</p>}
+                  {has(/太岁/) && <p>{tidy('太岁：《协纪辨方书》引《选择宗镜》说太岁方带戊己、打头火、金神时必不可修，否则要吉星同到才可修；这部书的编者说兴造能缓就缓，不如不动太岁方。')}</p>}
                   {sameSay(res.other.filter((o) => o.hit)).map((o) => (
-                    <p key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}；《协纪辨方书》推在${placeSay(o.ours, o.yue)}。这一条和你要动的方位有关。`)}</p>
+                    <p key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}；《协纪辨方书》推在${placeSay(o.ours, o.yue)}。这一条和你要动的方位有关。${oddSay(o)}`)}</p>
                   ))}
                   {res.other.some((o) => !o.hit) && (
                     <ul className="dj-list">
-                      {sameSay(res.other.filter((o) => !o.hit)).map((o) => <li key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}；《协纪辨方书》在${placeSay(o.ours, o.yue)}。`) /* 推算 C9：不括号套括号 */}</li>)}
+                      {sameSay(res.other.filter((o) => !o.hit)).map((o) => <li key={o.book + o.name}>{tidy(`${o.book}：${o.name}在${placeSay(o.theirs, o.yue)}；《协纪辨方书》在${placeSay(o.ours, o.yue)}。${oddSay(o)}`) /* 推算 C9：不括号套括号 */}</li>)}
                     </ul>
                   )}
                 </More>
@@ -400,7 +410,7 @@ export default function XiufangTool() {
                 <p>{tidy(`年紫白（九颗星每年轮到各方）：这一年一白到${gongSay(res.zibai.一白)}，六白到${gongSay(res.zibai.六白)}，八白到${gongSay(res.zibai.八白)}，九紫到${gongSay(res.zibai.九紫)}，书说这几方修造吉；五黄到${gongSay(res.zibai.五黄)}，是凶星。`)}</p>
                 {res.nianKe && <p>{tidy(res.nianKe.ke ? `坐${res.nianKe.shan}山这一年逢「年克山家」（这一年的五行克这个坐向），书说屋后修造要避开或请师傅化解。` : res.nianKe.dongzhi ? `坐${res.nianKe.shan}山冬至后到立春前逢「年克山家」（那段时间的五行克这个坐向）。` : `坐${res.nianKe.shan}山这一年没有「年克山家」（这一年的五行克这个坐向）这一忌。`)}</p>}
               </More>
-              <Basis>{tidy('出处：《协纪辨方书》《选择宗镜》《永宁通书》《鳌头通书》《选择求真》《永吉通书》。')}</Basis>
+              <Basis>{tidy('出处：《协纪辨方书》《永宁通书》《鳌头通书》《选择求真》《永吉通书》。')}</Basis>
             </>
           );
         })()}

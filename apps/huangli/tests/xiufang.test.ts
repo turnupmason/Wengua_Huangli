@@ -1,6 +1,6 @@
 /**
  * 推算「修房动土方位」：年神、月家飞宫按《协纪辨方书》推法算；这里核书中例子、卷八立成表，并与卷十四至十九年表六十年逐项对照。
- * 年表印误（各年 print_notes 已记）照推法；录本与推法不合而未记的只有丙申巡山罗睺一格（见 docs/sources/tools/xiufang.md）。
+ * 年表印误（各年 print_notes 已记）照推法；丙申巡山罗睺一格 2026-12-24 核图（印「亥」）后也记进了 print_notes（见 docs/sources/tools/xiufang.md）。
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,8 +15,6 @@ const data = (n: string) => JSON.parse(readFileSync(path.resolve('../../docs/sou
 const NB = data('B007-nianbiao');
 const J8 = data('B007-p306-334');
 const set = (s = '') => [...s].filter((c) => c.trim() && c !== '/').sort().join('');
-/** 年表与推法不合、知识库未记为印误的格（录本待核图）。 */
-const UNEXPLAINED = new Set(['丙申 巡山罗睺']);
 const gzOf = (z: string) => JIAZI.find((x) => x[1] === z)!;
 
 describe('年神（卷三、卷八推法）', () => {
@@ -53,7 +51,7 @@ describe('年神（卷三、卷八推法）', () => {
         expect(k in n, k).toBe(true);
         if (set(v) === set(n[k])) continue;
         const noted = (y.print_notes as string[]).some((t) => t.includes(k));
-        if (!noted && !UNEXPLAINED.has(`${y.year} ${k}`)) miss.push(`${y.year} ${k} 印${v} 推${n[k]}`);
+        if (!noted) miss.push(`${y.year} ${k} 印${v} 推${n[k]}`);
       }
       // 三元紫白：年表六十年按序为甲子至癸亥（上元 1864 起）
       const zb = sanyuanZibai(1864 + NB.years.indexOf(y));
