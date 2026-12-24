@@ -129,7 +129,7 @@
 p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--rule); color: var(--xiong); font: var(--fs-md)/1.6 var(--sn); }
 .pro-later { min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--zhu); background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* ---------- 出日课：新建入口同推算工具——手机是一张卡里的清单，电脑是浅边卡片 ---------- */
-.app .pro-start button { position: relative; align-content: start; text-align: left; border-color: var(--rule-2); background: var(--leaf); color: var(--mo); padding-right: 40px; font-weight: 700; }
+.app .pro-start button { position: relative; align-content: start; text-align: left; border-color: var(--rule-2); background: var(--leaf); color: var(--mo); padding-right: 40px; }
 .app .pro-start button::after { content: '＋'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); }
 @media (hover: hover) { .app .pro-start button:hover { border-color: var(--mo); } }
 .app .pro-start small { font-weight: 400; font-size: var(--fs-sm); color: var(--mo-3); }

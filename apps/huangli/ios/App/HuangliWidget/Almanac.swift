@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import WidgetKit
 
@@ -59,14 +60,31 @@ extension Color {
             return UIColor(red: CGFloat(v >> 16 & 255) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1)
         })
     }
-    static let paper = pair(0xF8F5EC, 0x171F1D)
+    static let leaf = pair(0xFFFDF9, 0x202A26)
+    static let band = pair(0x1D2C28, 0x2B3A34)
+    static let rule = pair(0xDEDCD7, 0x3B443F)
     static let ink = pair(0x211F1A, 0xF1EBDD)
     static let soft = pair(0x665F52, 0xBBB3A2)
     static let red = pair(0x9E382C, 0xFF9181)
     static let green = pair(0x226243, 0x83CDA1)
+    static let onSeal = pair(0xFFFAF0, 0xFFFAF0)
 }
 
+/// 和 App 同一套宋体（scripts/build-ui-fonts.py 出的 ttf）。句子里有一个字没收（多半是繁体），整句用系统字，不夹着两种字。
+enum Serif {
+    static let day = "WenguaUISerif-Black", text = "WenguaUISerif-SemiBold"
+    static func font(_ s: String, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
+        let ct = CTFontCreateWithName(text as CFString, size, nil)
+        let u = Array(s.utf16)
+        var g = [CGGlyph](repeating: 0, count: u.count)
+        return CTFontGetGlyphsForCharacters(ct, u, &g, u.count) ? .custom(text, size: size, relativeTo: style) : .system(style, design: .serif).weight(.semibold)
+    }
+}
+
+/// 一张日签：墨色抬头、大日期、当天那句，和 App 今日页那张一样。
 struct AlmanacView: View {
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorScheme) private var scheme
     let data: Almanac?
     let date: Date
     let family: WidgetFamily
@@ -77,7 +95,7 @@ struct AlmanacView: View {
             case .accessoryInline: Text(data.countdown(date) ?? "\(day.l) \(day.t)")
             case .accessoryRectangular: lock(data, day)
             case .systemMedium: medium(data, day)
-            default: small(data, day)
+            default: page(data, day, hours: true)
             }
         } else {
             Text(data?.say.stale ?? "打开问卦•黄历，这里就有今天的黄历")
@@ -85,55 +103,80 @@ struct AlmanacView: View {
         }
     }
 
-    private func md(_ day: Almanac.Day) -> String {
-        let p = day.d.split(separator: "-").compactMap { Int($0) }
-        return "\(p[1])月\(p[2])日"
-    }
-    private func head(_ day: Almanac.Day) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text("\(md(day)) \(day.w)").font(.headline).foregroundStyle(Color.ink)
-            Text([day.l, day.n].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(Color.soft)
+    /// 逗号、顿号后面才换行，「请客吃饭」不拆成两行。
+    private func keep(_ s: String) -> String {
+        var out = ""
+        for c in s {
+            if let l = out.last, !"，、；。 ".contains(l) { out += "\u{2060}" }
+            out.append(c)
         }
-        .lineLimit(1).minimumScaleFactor(0.8)
+        return out
     }
 
-    private func small(_ data: Almanac, _ day: Almanac.Day) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private func head(_ day: Almanac.Day) -> some View {
+        let p = day.d.split(separator: "-").compactMap { Int($0) }
+        return HStack(spacing: 8) {
+            Text(verbatim: "\(p[2])").font(.custom(Serif.day, fixedSize: 46)).foregroundStyle(Color.ink)
+                .fixedSize().frame(height: 36).offset(y: -3)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "\(p[1])月 \(day.w)").foregroundStyle(Color.soft)
+                Text(day.l).foregroundStyle(Color.soft)
+                if !day.n.isEmpty { Text(day.n).fontWeight(.semibold).foregroundStyle(Color.ink) }
+            }
+            .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(p[1])月\(p[2])日 \(day.w) \(day.l) \(day.n)"))
+    }
+
+    /// 小号整张，中号的左半张。
+    private func page(_ data: Almanac, _ day: Almanac.Day, hours: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             head(day)
-            Spacer(minLength: 0)
-            Text(day.t).font(.system(.title3, design: .serif).weight(.semibold)).foregroundStyle(day.yi.isEmpty ? Color.ink : Color.green).lineLimit(2).minimumScaleFactor(0.75)
+            Spacer(minLength: 4)
+            Text(keep(day.t)).font(Serif.font(day.t, 17, .headline)).foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.75)
             if let left = data.countdown(date) {
-                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
-            } else if !day.h.isEmpty {
-                Text("\(data.say.hour) \(day.h)").font(.caption).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7)
+                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.green).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 4)
+            } else if hours, !day.h.isEmpty {
+                hour(data, day).padding(.top, 4)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
+    private func hour(_ data: Almanac, _ day: Almanac.Day) -> some View {
+        Text("\(data.say.hour) \(day.h)").font(.caption).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    /// 宜、忌两个印。深色里淡底描边，和 App 深色一样；桌面换成单色、透明样子时系统把底和字染成一色，也只能描边。
+    private func seal(_ mark: String, _ color: Color) -> some View {
+        let solid = mode == .fullColor && scheme == .light
+        return Text(mark).font(.custom(Serif.day, fixedSize: 13)).foregroundStyle(solid ? Color.onSeal : color)
+            .frame(width: 21, height: 21)
+            .background(RoundedRectangle(cornerRadius: 4).fill(color.opacity(solid ? 1 : 0.18)))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(color, lineWidth: 1))
+    }
+
     private func row(_ mark: String, _ text: String, _ color: Color) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(mark).font(.system(.subheadline, design: .serif).weight(.bold)).foregroundStyle(color)
-            Text(text).font(.subheadline).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.75)
+        HStack(alignment: .top, spacing: 8) {
+            seal(mark, color)
+            Text(keep(text)).font(.footnote).foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.8).padding(.top, 2)
         }
         .accessibilityElement(children: .combine)
     }
 
     private func medium(_ data: Almanac, _ day: Almanac.Day) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top) {
-                head(day)
-                Spacer(minLength: 8)
-                if let left = data.countdown(date) {
-                    Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
-                }
+        HStack(spacing: 14) {
+            page(data, day, hours: false).frame(width: 126)
+            Rectangle().fill(Color.rule).frame(width: 1)
+            VStack(alignment: .leading, spacing: 8) {
+                row(data.say.yi, day.yi.isEmpty ? "\(data.say.none)，\(data.say.rest)" : day.yi.prefix(4).joined(separator: "、"), .green)
+                if !day.ji.isEmpty { row(data.say.ji, day.ji.joined(separator: "、"), .red) }
+                Spacer(minLength: 0)
+                if !day.h.isEmpty { hour(data, day) }
             }
-            Spacer(minLength: 0)
-            row(data.say.yi, day.yi.isEmpty ? "\(data.say.none)，\(data.say.rest)" : day.yi.joined(separator: "、"), .green)
-            if !day.ji.isEmpty { row(data.say.ji, day.ji.joined(separator: "、"), .red) }
-            if !day.h.isEmpty { Text("\(data.say.hour) \(day.h)").font(.caption).foregroundStyle(Color.soft).lineLimit(1) }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     private func lock(_ data: Almanac, _ day: Almanac.Day) -> some View {

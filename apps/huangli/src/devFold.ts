@@ -60,7 +60,7 @@ if (tag && jia !== null) {
       r.selectNodeContents(yi.firstChild || yi);
       yiLine = Math.round((r.getClientRects()[0] || yi.getBoundingClientRect()).bottom);
     }
-    const f = { 屏宽: innerWidth, 屏高: innerHeight, 底栏: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')), 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth };
+    const f = { 屏宽: innerWidth, 屏高: innerHeight, 底栏: Math.round(H), 总评: b(document.querySelector('.leaf-sum')), 冲不冲: b(document.querySelector('.leaf-chong-top')) ?? (/冲/.test(document.querySelector('.leaf-sum')?.textContent ?? '') ? b(document.querySelector('.leaf-sum')) : null) /* 首句已说冲的不另起一行，同 e2e/today-fold.cjs */, 好时辰: b(document.querySelector('.leaf-hours')), 宜第一行: yiLine, 横向: document.documentElement.scrollWidth - innerWidth };
     const miss = (['总评', '冲不冲', '好时辰', '宜第一行'] as const).filter((k) => f[k] === null || f[k]! > f.底栏);
     const line = `${tag} ${JSON.stringify(f)} ${miss.length || f.横向 > 0 ? `✗${miss.length ? ' 看不到：' + miss.join('、') : ''}${f.横向 > 0 ? ' 横向溢出' : ''}` : '✓'}`;
     return line;

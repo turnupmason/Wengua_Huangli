@@ -77,7 +77,7 @@ s a:active { background: var(--rule); }
 .app .dj-prov { gap: 2px 10px; margin-top: 0; }
 /* 起名逐字卡：内容从上往下排，间距一致（原来内容少的卡被拉开） */
 .app .qm-zis li { align-content: start; gap: 2px; }
-.app .qm-zis li b { font: 700 var(--fs-2xl)/1.2 var(--hd); color: var(--mo); }
+.app .qm-zis li b { font: 600 var(--fs-2xl)/1.2 var(--hd); color: var(--mo); }
 .app .qm-zis li .qm-py { margin-bottom: 4px; color: var(--mo); }
 .app .qm-zis li span:not(.qm-py) { font-size: var(--fs-sm); color: var(--mo-2); }
 /* 起名五格、三才的等级章同合婚：吉＝浅绿底，半吉＝绿框，凶＝红框（半吉原来赭色） */
@@ -129,7 +129,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .app .dj-table tr.is-past td { color: var(--mo-3); }
 /* 第七轮 N7（w9）：只给做七表（第几天）不折行；典籍里的表第二列照常折行，WebKit 下不再挤进右边一列 */
 .app .dj-table.dj-zuoqi td:nth-child(2) { white-space: nowrap; }
-.app .dj-table.is-short1 td:first-child { font: 700 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
+.app .dj-table.is-short1 td:first-child { font: 600 var(--fs-md) var(--hd); color: var(--mo); white-space: nowrap; }
 .app .dj-table.is-short1 tr.is-past td:first-child { color: var(--mo-3); }
 /* 2026-12-17：第一列是钟点（23–1 点）的表不用标题宋体，数字和别处的钟点同一字体 */
 .app .dj-table.is-short1.is-time td:first-child { font: var(--fs-md)/1.6 var(--sn); font-variant-numeric: tabular-nums; }

@@ -315,7 +315,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-list .alm-year-wk button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: none; }
 @media (max-width: 680px) { .app .alm-list .alm-year-wk button { min-height: 44px; padding-inline: 12px; } }
 /* 当天详情的时辰一块：先给答案（几点出门、推荐哪几个），时区说明和「更换办事地时区」放在这一块最后，不夹在时辰盘和答案中间 */
-.app .alm-side .alm-hours > * { margin-block: 0 8px; }
 /* 今日页时辰卡同理：时辰盘下面先是「最好、也可以、避开」，时区说明和「更换办事地时区」放卡片最后 */
 .app .today-hours { display: flex; flex-direction: column; }
 .app .today-hours > :is(.zl-whereline, .zone-settings) { order: 2; color: var(--mo-3); font-size: var(--fs-sm); }
@@ -424,7 +423,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-side .leaf-top > span { white-space: nowrap; }
 }
 /* 免费预告：答案（最好的一天、等级）放大，一眼看到（2026-12-22：原来和说明一样大，埋在句子里） */
-.app .alm-teaser :is(.alm-teaser-best, .seal.alm-teaser-best, .alm-teaser-best button) { font-family: var(--hd); font-size: var(--fs-xl); font-weight: 700; line-height: 1.5; }
+.app .alm-teaser :is(.alm-teaser-best, .seal.alm-teaser-best, .alm-teaser-best button) { font-family: var(--hd); font-size: var(--fs-xl); font-weight: 600; line-height: 1.5; }
 /* 第十轮 F2-1：月历旁的「加到日历」；没内容时不占位 */
 .app .pick-cal-slot, .app .alm-add-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .app :is(.pick-cal-slot, .alm-add-cal, .pick-mine-acts) .add-cal { display: contents; } /* 第十一轮 r36-9：提示排在两颗按钮下面，不挤开「分享这天」 */
@@ -652,7 +651,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-sum-row > span { display: block; }
 .app .alm-teaser .pick-sum-row b { color: inherit; font-weight: 600; }
 .app .alm-teaser .pick-sum-row .seal { margin-left: 4px; }
-.app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 700 var(--fs-xl)/1.35 var(--hd); }
+.app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 600 var(--fs-xl)/1.35 var(--hd); }
 .app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.45; }
 .app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; color: var(--mo-2); font: var(--fs-sm)/1.55 var(--sn); }
 .app .pick-sum-foot { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0 12px; font-size: var(--fs-sm); }

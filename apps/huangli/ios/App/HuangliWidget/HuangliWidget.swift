@@ -24,11 +24,16 @@ struct EntryView: View {
     var body: some View {
         let view = AlmanacView(data: entry.data, date: entry.date, family: family).widgetURL(URL(string: "huangli://today"))
         if #available(iOS 17.0, *) {
-            view.containerBackground(Color.paper, for: .widget)
+            view.containerBackground(for: .widget) { Leaf() }
         } else {
-            view.padding(family == .systemSmall || family == .systemMedium ? 16 : 0).background(Color.paper)
+            view.padding(family == .systemSmall || family == .systemMedium ? 16 : 0).background { Leaf() }
         }
     }
+}
+
+/// 日签的底：纸色，顶上一道墨色抬头。
+struct Leaf: View {
+    var body: some View { Color.leaf.overlay(alignment: .top) { Color.band.frame(height: 7) } }
 }
 
 @main

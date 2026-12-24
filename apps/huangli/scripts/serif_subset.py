@@ -27,6 +27,9 @@ def make_serif(source, weight, want):
             metrics[name] = font['hmtx'][original]
             cmap[code] = name
         template = font
+    # 源字体没有零宽空格，分片的 unicode-range 却写着有：不自带一个空的，每页白下一片
+    if 0x200B in want:
+        glyphs['uni200B'], metrics['uni200B'], cmap[0x200B] = TTGlyphPen(None).glyph(), (0, 0), 'uni200B'
     assert not (want - cmap.keys()), want - cmap.keys()
     fb = FontBuilder(template['head'].unitsPerEm, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))

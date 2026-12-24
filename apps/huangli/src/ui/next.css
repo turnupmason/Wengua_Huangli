@@ -54,7 +54,7 @@
 .home-more .home-acts { align-items: center; gap: 0 16px; }
 .app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); }
 /* 定好这天以后：先说已定，小字三样在最下面 */
-.app .pick-this > .pick-set { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font: 700 var(--fs-lg) / 1.5 var(--hd); color: var(--mo); }
+.app .pick-this > .pick-set { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font: 600 var(--fs-lg) / 1.5 var(--hd); color: var(--mo); }
 .pick-set small { font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
 .app .pick-this > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .app .pick-this > .pick-small :is(a, button) { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
