@@ -838,7 +838,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me, dup }: { dup?: boolean;
   const said = oneSay(coupleWay(chongSay(fam.map(({ gz: _gz, ...h }) => h), f.chong, day, minorOf(jia, fam, leadOfJia(jia)), true), jia), jia);
   return (
     <p className={`leaf-chong-top${fam.length && !kidOnly && !mine ? ' is-warn' : ''}${mine && dup && !kidOnly ? ' is-bare' : ''}`}>
-      {kidOnly ? tidyUser(`${day}冲${names(fam)}（属${f.chong}）：照常喂、照常睡，大事换一天办。`) /* 新手妈妈看的，说清当天怎么做（N27-7） */ : fam.length ? tidyUser(mine ? dup ? '' /* 首句刚说过（r04-31-6） */ : `${day}冲${fam[0].name}（属${f.chong}），平常过日子没影响。` : `${said.replace(`（属${f.chong}）`, `（属${f.chong}，${why}）`)}${zm && festOk ? `；${festOk}照常` : ''}。`) : baby ? `${day}冲属${f.chong}的，${baby}照常带，不用管。` : `${day}不冲${noChongWho(jia)}。`}
+      {kidOnly ? tidyUser(`${day}冲${names(fam)}（属${f.chong}）：照常喂、照常睡，大事换一天办。`) /* 新手妈妈看的，说清当天怎么做（N27-7） */ : fam.length ? tidyUser(mine ? dup ? '' /* 首句刚说过（r04-31-6） */ : `${day}冲${fam[0].name}（属${f.chong}），平常过日子没影响。` : `${said.replace(`（属${f.chong}）`, `（属${f.chong}，${why}）`)}${zm && festOk ? `；${festOk}照常` : ''}。`) : tidyUser(baby ? `${day}冲属${f.chong}的，${baby}照常带，不用管。` : `${day}不冲${noChongWho(jia)}。`) /* 「（属鼠）。」两个标点也要收半格 */}
       {acts}
       {/* 本命日收进来（r16-4：签约前一晚，首屏挂着「大事避开」） */}
       {more && <small className="leaf-taisui">{tidyUser(mine ? `为什么冲：属${f.chong}，${why}${fam[0].zheng ? '，叫正冲' : ''}。` : '')}{tidy(`${kid}${bm.length ? `${day}是${bm.join('、')}的本命日，有的通书说大事避开。` : ''}${sui}`)}</small>}

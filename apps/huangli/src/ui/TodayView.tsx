@@ -17,7 +17,7 @@ import { isEve, nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } 
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, hitsZhi, homeNow, noLittle } from '../services/digest';
 import { swipe, tear } from './swipe';
-import { tidy, tidyUser, squeeze, withGo, Zw } from './tidy';
+import { tidy, tidyUser, sqMarks, sqPiece, squeeze, withGo, Zw } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -325,13 +325,17 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
 const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s，；。（]+)?)/;
 // 「22:10 至 23:00 可用」整段不拆在超大字号、320 宽时正好占满一行，把后面的「›」挤到下一行（2026-12-14 自查）：可以在「至」后面换行
 const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.replace(/ 至 /g, ' 至\n').split('\n').flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{x}</span>]) : keepParen0(seg, k)));
-const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).flatMap((x) => cutAfter(x, '，；')).flatMap((x) => x.split(/(?=（)/)).filter(Boolean).map((p, i) => (p.length <= 12 ? <span key={`${k}-${i}`} className="alm-nw">{p}</span> : p));
+const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).flatMap((x) => cutAfter(x, '，；')).flatMap((x) => x.split(/(?=（)/)).filter(Boolean).map((p, i, a) => {
+  const h = p[0] === '（' && i > 0 && !/[，；、：。\s]$/.test(a[i - 1]), x = h ? <><span className="pq-l">（</span>{p.slice(1)}</> : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
+  return <Fragment key={`${k}-${i}`}>{h && <span className="zw zh" />}{p.length <= 12 ? <span className="alm-nw">{x}</span> : x}</Fragment>;
+});
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
   // D-0037 追加：时辰在前「申酉时（15–19 点，下午到傍晚）」，时辰名、钟点、时段词各自不拆，括号里逗号、分号后可以折行
+  const sm = sqMarks(text); let at = 0; // 标点按整句算位置：括号前面是哪个字、要不要收，分开一段段看不出来
   return text.split(/(\d{1,2}–\d{1,2}(?: ?点)?|\d{1,2}:\d{2}|[子丑寅卯辰巳午未申酉戌亥]{1,4}时|(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里)(?:到(?:半夜|凌晨|清早|早上|上午|中午|下午|傍晚|晚上|夜里))?)/)
     // 第九轮 D9（k19-B2、k22-B2、m5-B1、n1-B1）：括号里「；」后可以折行（「5–13 点（卯辰巳午时；午时冲你）」整块不折，特大字号伸出卡片 7–17px）
-    .map((part, i) => i % 2 ? cutAfter(part, '；').map((x, k) => <span key={`${i}-${k}`} className="alm-nw">{x}</span>) : <Fragment key={i}>{squeeze(part)}</Fragment>);
+    .map((part, i) => { const p = at; at += part.length; return i % 2 ? cutAfter(part, '；').map((x, k) => <span key={`${i}-${k}`} className="alm-nw">{x}</span>) : <Fragment key={i}>{sqPiece(part, p, sm)}</Fragment>; });
 }
 
 /** 今日资料「喜神X，财神Y，贵神…」取出两个方位；和这天的煞方同一方的（第十轮 p27-2）只管出门头几步。 */
@@ -1110,7 +1114,7 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));
   const dayOf = (x: string) => (x === today ? '今天' : `${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
   // 头上那几个字加粗，和「明天对你」那几行对得上（2026-12-23）
-  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天(?=.)|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b}</b>}{withGo(children.slice(b.length))}</button>; };
+  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天(?=.)|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{withGo(children.slice(b.length))}</button>; };
   return (
     <div className="leaf-ahead go-rows">
       {!up && To({ onClick: () => onDay(tm), children: say })}

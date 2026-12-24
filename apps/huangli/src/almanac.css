@@ -282,7 +282,7 @@
 .leaf-day { margin: 2px 0 0; font: 600 7rem/1 var(--hd); letter-spacing: -0.02em; color: var(--mo); font-variant-numeric: lining-nums; }
 .leaf-day.is-weekend { color: var(--zhu); }
 .leaf-week { margin: 8px 0 0; font: var(--fs-md) var(--sn); color: var(--mo-2); letter-spacing: 0.04em; }
-.leaf-gz { margin: 8px 0 0; font: var(--fs-lg) var(--bd); color: var(--mo-2); letter-spacing: 0.04em; }
+.leaf-gz { margin: 8px 0 0; font: var(--fs-lg)/1.4 var(--bd); color: var(--mo-2); letter-spacing: 0.04em; }
 .leaf-gz b { color: var(--zhu); font-weight: 600; }
 .leaf-jj { margin: 4px 0 0; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .leaf-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 0; }
@@ -384,7 +384,7 @@
 /* 「每部书怎么说」整块折起（第三轮 L-14） */
 .alm-duizhao > details > summary { cursor: pointer; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; list-style: none; }
 .alm-duizhao > details > summary::-webkit-details-marker { display: none; }
-.alm-duizhao > details > summary small { font: 600 var(--fs-sm) var(--sn); letter-spacing: 0; color: var(--jin); }
+.alm-duizhao > details > summary small { font: 600 var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; color: var(--jin); }
 /* 撕页下的九星、紫白、旺相折起（第三轮 L-14） */
 .leaf-foot-more { border-top: 1px solid var(--rule); background: var(--card); }
 .leaf-foot-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 16px; color: var(--jin); font: 600 var(--fs-sm) var(--sn); }

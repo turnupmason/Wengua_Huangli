@@ -874,10 +874,13 @@ html.preview-open { overflow: hidden; }
 /* 2026-12-21 标点挤压（tidy.tsx sqMarks）：相邻两个全角标点收半个字；用逻辑方向，竖排日课单同样对 */
 /* Chrome（安卓、电脑）自己会挤相邻标点（text-spacing-trim 默认就挤），再收半格就叠在一起（「中午）。」）：只在不认它的内核（iOS／Safari 的 WebKit）上收 */
 @supports not (text-spacing-trim: normal) {
-  .pq-r { margin-inline-end: -0.5em; }
-  .pq-l { margin-inline-start: -0.5em; }
+  .pq-r:not(.pq-x) { margin-inline-end: -0.5em; }
+  .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
+  .zh { padding-inline-start: 0.5em; font: inherit !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
+  :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号 */
 }
-.pq-x { margin-inline-end: -0.5em; } /* 「」（」「：《」这类收尾接开括号，Chrome 也不挤，一律收 */
+@supports (text-spacing-trim: normal) { .app { text-spacing-trim: trim-start; } .pq-x { margin-inline-end: -0.5em; } }
+/* .pq-x：「」（」「：《」这类收尾接开括号，Chrome 不挤，替它收前一个的右半；WebKit 收后一个的左半（.pq-l） */
 
 /* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
 @media screen and (max-width: 680px) {

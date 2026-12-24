@@ -93,9 +93,9 @@ export function TaLine({ on }: { on?: string }) {
   // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
   const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&from=cal&ta=1`, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
   if (!ta && readAsk()['ta-off'] > plus(today, -30)) return null; // 刚去掉的，一个月内不再问（N31e-3）；「我的」里随时能加
-  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}>{tidy('加一个人，看今天合不合适见 TA')}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{tidy('看今天合不合适见 TA')}<span className="go" aria-hidden="true"> ›</span></button>;
   // 只记着的收成一行，不占一整块（r21-30-4）
-  if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}>{tidyUser(`${ta.name}：只记着`)}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}><b>{tidyUser(ta.name)}</b>只记着<span className="go" aria-hidden="true"> ›</span></button>;
   return (
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
       <div className="shun-ask"><b>{tidyUser(`${when}和${ta.name}`)}</b><button type="button" onClick={() => { setName(ta.name); setBirth(ta.birth); setQuiet(!!ta.quiet); setAsk(true); }}>换人</button></div>

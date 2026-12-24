@@ -19,29 +19,43 @@ const OPEN = /^[（「『《〈【(]$/u;
 const SQ_CLOSE = '）」』》〉】，。、；：';
 const SQ_OPEN = '（「『《〈【';
 /** 文字里哪些位置要收：位置 → r（收右半）／l（收左半）。 */
-// x：收尾标点后面跟开括号——Chrome 自己不挤这一种（只挤收尾接收尾、开接开），所以哪个内核都收；r、l 只在 WebKit 收（redesign.css）
-export function sqMarks(text: string): Map<number, 'r' | 'l' | 'x'> | null {
-  let m: Map<number, 'r' | 'l' | 'x'> | null = null;
+// x：收尾标点后面跟开括号——Chrome 自己不挤这一种（只挤收尾接收尾、开接开），由 Chrome 收它的右半；WebKit 改收后面那个开括号的左半（l）。r、l 只在 WebKit 收（redesign.css）
+// 2026-12-24 行首的开括号：「（」「「」字形在右半格，折到行首时左边空半格，看着像缩进。WebKit 不认 text-spacing-trim，
+// 就把正文里的开括号一律收左半（h，样式同 l），再在它前面补回半格（.zh，带断点）：在行中间两个抵消、和原来一样；折行时补的半格留在上一行行尾，括号顶到左边线。
+// 整句头一个字就是开括号的记 0：是不是一行的开头看它在页面里的位置，样式里只认「块里头一个」的。Chrome 用 text-spacing-trim: trim-start，这些都不起作用。
+type Sq = 'r' | 'l' | 'x' | 'h' | '0';
+export function sqMarks(text: string): Map<number, Sq> | null {
+  let m: Map<number, Sq> | null = null;
   for (let i = 0; i + 1 < text.length; i++) {
     const a = text[i], b = text[i + 1];
+    if (SQ_OPEN.includes(b) && !SQ_OPEN.includes(a)) { // 开括号前面是收尾标点：前一个记 x，它自己收左半；前面是字：补半格再收
+      if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, 'x').set(i + 1, 'l');
+      else if (!/\s/.test(a) && !(i > 1 && /[ \u00a0]/.test(text[i - 1]) && /\d/.test(text[i - 2]) /* 「3 天（周六）」数字和量词是一块，不拆开包 */)) (m ??= new Map()).set(i + 1, 'h');
+      continue;
+    }
     if (!(SQ_CLOSE.includes(a) || SQ_OPEN.includes(a)) || !(SQ_CLOSE.includes(b) || SQ_OPEN.includes(b))) continue;
-    if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, SQ_OPEN.includes(b) ? 'x' : 'r');
+    if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, 'r');
     else if (SQ_OPEN.includes(b)) (m ??= new Map()).set(i + 1, 'l');
   }
+  if (text.length > 1 && SQ_OPEN.includes(text[0])) (m ??= new Map()).set(0, '0');
   return m;
 }
 /** 从 text 的第 at 个字起的一段 s，按 marks 把要收的标点包起来。 */
-export function sqPiece(s: string, at: number, m: Map<number, 'r' | 'l' | 'x'> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字；17 字以内的短标签（「第 1 版」「共 0 部」）一行放得下，也不包
+/** 不断行的块以开括号打头时，补的那半格要放在块外面（放里面会跟着括号一起折到下一行）。 */
+export const sqPad = (m: Map<number, Sq> | null, at: number): ReactNode => (m?.get(at) === 'h' ? <span key={'h' + at} className="zw zh" /> : null);
+export function sqPiece(s: string, at: number, m: Map<number, Sq> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字；17 字以内的短标签（「第 1 版」「共 0 部」）一行放得下，也不包
   if (!m && (nw ? s.length < 11 || !NUM.test(s) : !BRK.test(s) && !NUM.test(s))) return s; // 不断行的长块（「申时（15–17 点，下午）」）里数字和「点」再包一层：大字号放开整块时也不拆
   const out: ReactNode[] = [];
   let last = 0;
   const text = (t: string, k: number) => { if (t) out.push(...((nw ? s.length < 11 : s.length < 17) ? [t] : numNw(t, k))); };
   for (let k = 0; k < s.length; k++) {
-    const side = m?.get(at + k);
+    let side = m?.get(at + k);
+    if (side === 'h' && nw && k > 0) side = undefined; // 括号和前面的字在同一个不断行的块里：到不了行首，不用动
     const brk = !nw && BRK_AT.test(s[k]) && k + 1 < s.length && !NO_BRK_BEFORE.test(s[k + 1]);
     if (!side && !brk) continue;
     text(s.slice(last, side ? k : k + 1), last);
-    if (side) out.push(<span key={k} className={side === 'x' ? 'pq-r pq-x' : `pq-${side}`}>{s[k]}</span>);
+    if (side === 'h' && !nw) out.push(<span key={'h' + k} className="zw zh" />);
+    if (side) out.push(<span key={k} className={side === 'x' ? 'pq-r pq-x' : side === 'h' ? 'pq-l' : side === '0' ? 'pq-l pq-0' : `pq-${side}`}>{s[k]}</span>);
     if (brk) out.push(<Zw key={'w' + k} />);
     last = k + 1;
   }
@@ -164,7 +178,7 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
   if (i === 0) {
     if (!toks.some((t) => t.length > 3 && t.length < 12)) return sqPiece(text, 0, sm);
     let at = 0;
-    return <span className="tw">{toks.map((t, k) => { const x = sqPiece(t, at, sm, t.length > 1); at += t.length; return t.length > 1 && t.length < 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>; })}</span>;
+    return <span className="tw">{toks.map((t, k) => { const p = t.length > 1 ? sqPad(sm, at) : null, x = sqPiece(t, at, sm, t.length > 1); at += t.length; return t.length > 1 && t.length < 12 ? <Fragment key={k}>{p}<span className="alm-nw">{x}</span></Fragment> : <Fragment key={k}>{p}{x}</Fragment>; })}</span>;
   }
   const out: ReactNode[] = [];
   let buf = '';
@@ -185,13 +199,13 @@ function tidyStr(text: string, cacheable = true): ReactNode { // 2026-12-17：�
     buf = '';
     const w = lead + t + trail;
     gap();
-    out.push(<span key={k} className="alm-nw">{sqPiece(w, pos, sm, true)}</span>);
+    out.push(sqPad(sm, pos), <span key={k} className="alm-nw">{sqPiece(w, pos, sm, true)}</span>);
     pos += w.length;
   }
   if (buf) { gap(); out.push(<Fragment key="b">{sqPiece(buf, pos, sm)}</Fragment>); }
   pos += buf.length;
   gap();
-  out.push(<span key="end" className="alm-nw">{sqPiece(toks.slice(i).join(''), pos, sm, true)}</span>);
+  out.push(sqPad(sm, pos), <span key="end" className="alm-nw">{sqPiece(toks.slice(i).join(''), pos, sm, true)}</span>);
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
   return <span className="tw">{out}</span>;
 }
