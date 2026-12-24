@@ -399,7 +399,7 @@ export const fetchTeaser = (month: string, event: string, from: string, couple?:
  * items 的新人、我家由 services/pickArgs.ts 的 pickDefaults 给（与选日子页默认按的人一样）；生年干支、坐山放请求体，不进网址。
  */
 export interface OftenItem { e: EventId; couple?: Couple; zhu?: Zhu }
-export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; /** 好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ only?: string; /** 好时辰到几点为止（decisive.ts goneToday） */ till?: number; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
+export interface OftenAnswer { days: { date: string; tiers: { tier: string; none?: true; /** 好日子只有一两个时辰能用的那句（rank.ts onlyHours） */ only?: string; /** only 里最好的一段（rank.ts bestIn） */ best?: string; /** 好时辰到几点为止（decisive.ts goneToday） */ till?: number; wg?: string; tzDiff?: { bj: string; hours: string } }[] }[] }
 /** 常看的等级按「哪天|哪件事、按谁、时区」逐条存在本机（fix15 T6，k22：断网时常看的等级全没了）；保留最近写入的一千来条。 */
 const OFTEN_KEY = 'huangli.often.v1';
 function oftenKeys(items: OftenItem[], zone: string | null) {

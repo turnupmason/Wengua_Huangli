@@ -180,10 +180,12 @@ export const bigNo = (t: { okBig?: boolean }) => `大事${t.okBig ? '多半' : '
  * 忌一栏的话（第六轮 E-03：诸事不宜那天先说大结论，书上单列的事放后面，免得长辈以为只忌祈福）：
  * 「大事都不宜（逢月破）；另忌祈福还愿」；没有神煞名的照列事项。
  */
-export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'> & Partial<Pick<TodayShare, 'okBig'>>) => {
+export const jiBody = (t: Pick<TodayShare, 'ji' | 'jiMore' | 'jiNote'> & Partial<Pick<TodayShare, 'okBig' | 'yi' | 'summary'>>) => {
+  // 平常日子图上写「大事另挑日子」，复制的字也写这一句，不一个说「另挑」一个说「都不宜」
+  const big = t.yi && t.summary !== undefined && calmDay({ yi: t.yi, summary: t.summary }) ? '大事另挑日子' : bigNo(t);
   const ev = `${t.ji.join('、')}${t.jiMore ? '等' : ''}`;
   // 第九轮 S4（v6-T2）：只逢「诸事不宜」的，直说诸事不宜，不再「大事都不宜（诸事不宜）；另忌祈福还愿」
-  return t.jiNote === '诸事不宜' ? '诸事不宜' : t.jiNote ? `${/不宜$/.test(t.jiNote) ? t.jiNote : `${bigNo(t)}（${t.jiNote}）`}${ev ? `；另忌${ev}` : ''}` : ev;
+  return t.jiNote === '诸事不宜' ? '诸事不宜' : t.jiNote ? `${/不宜$/.test(t.jiNote) ? t.jiNote : `${big}（${t.jiNote}）`}${ev ? `；另忌${ev}` : ''}` : ev;
 };
 export function todayShareText(leaf: Parameters<typeof todayShare>[0], hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): string {
   const t = todayShare(leaf, hours, taishen, mine, fang, more);

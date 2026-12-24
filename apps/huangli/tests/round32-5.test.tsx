@@ -51,7 +51,7 @@ describe('答案卡那句：同一个钟点不说两遍（N02g-3、N04g-2、14g-
       const r = await see(hash, { member: false, jia, tag: hash });
       const rows = r.lines.filter((l) => /还有.{0,3}\d+ 天|就是(今|明)天/.test(l));
       expect(rows.length, hash).toBeGreaterThan(0);
-      for (const l of rows) { expect(twice(l), `${hash}：${l}`).toEqual([]); expect(clocks(l).length, `${hash}：${l}`).toBeLessThan(2); }
+      for (const l of rows) { expect(twice(l), `${hash}：${l}`).toEqual([]); expect(clocks(l.replace(/，\d+–\d+ 点最好/, "")).length, `${hash}：${l}`).toBeLessThan(2); /* 第三十一批乙：整段后面跟着的「X 点最好」是同一句的后半，不算第二遍（N09f-5） */ }
     }
   }, 60000);
 });
@@ -376,9 +376,11 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
   it('正好满周岁的那天，写在点开的那句里（N19-9）', async () => {
     for (const member of [false, true]) {
       at('2026-12-24T09:20');
-      const r = await see('#/pick?e=yanke&m=2027-01&d=2027-01-02', { member, jia: N19, tag: `zhou${member}`, act: waitFor('.pick-now-row') });
-      expect(r.txt, `${member}`).toMatch(/这天宝宝正好满周岁/);
-      expect((await see('#/pick?e=yanke&m=2027-01&d=2027-01-14', { member, jia: N19, tag: `zhou14${member}`, act: waitFor('.pick-now-row') })).txt).not.toMatch(/正好满周岁/);
+      const r = await see('#/pick?e=yanke&m=2027-01&d=2027-01-02', { member, jia: N19, tag: `zhou${member}`, act: async (c) => { for (let i = 0; i < 1500 && !/宝宝周岁/.test(c.querySelector('.pick-this')?.textContent ?? ''); i++) await new Promise((ok) => setTimeout(ok, 10)); } });
+      // 第三十一批乙：同一屏原来两个说法（月历下「正好满周岁」、定日那块「正是宝宝周岁」），收成定日那块一句，和首页叫法一样
+      expect(r.txt.match(/周岁/g), `${member}`).toHaveLength(1);
+      expect(r.txt, `${member}`).toMatch(/这天正是宝宝周岁。/);
+      expect((await see('#/pick?e=yanke&m=2027-01&d=2027-01-14', { member, jia: N19, tag: `zhou14${member}`, act: waitFor('.pick-now-row') })).txt).not.toMatch(/周岁/);
     }
   }, 90000);
   it('归忌那天：免费的也写一句，先说为什么，再劝换一天（r03g-2）', async () => {

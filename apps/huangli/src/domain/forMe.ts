@@ -272,7 +272,7 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
       why = '今天落在你的「业」位，《宿曜经》卷上说「所作皆吉祥」，卷下说「所作善恶亦不成就」，两卷相反，不偏哪一边';
     } else if (d.xiu === '心' && k === 'shi' && !own) why = `今天是心宿当值，《宿曜经》卷上说宜「严服升位」，卷下说忌「营功德以外诸事」`;
     const off = bad(t, EV[k]), ok = good(t, EV[k]);
-    const leafYes = ok && !clash && !ye && w >= 0 && !shut(t);
+    const leafYes = ok && (k === 'ren' || (!clash && !ye)) /* 黄历说宜请客、自己这格又不是「缓一缓」的那天，约人也算得上（N37-7：周六写「宜请客吃饭」，约人却没有周六） */ && w >= 0 && !shut(t);
     if (!src.length && ok && !ye && k !== 'men') { say = `黄历说今天宜${EV_SAY[k]}，${plain}`; why += `；黄历这天${EV_SAY[k]}是${t[EV[k]]}`; }
     if (k === 'men' && off && w >= 0 && !clash) {
       if (lead?.w !== 0) say = plain; // 「别往南走」这类留着，话里已说清
