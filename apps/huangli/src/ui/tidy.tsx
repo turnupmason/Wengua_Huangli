@@ -1,4 +1,5 @@
 import { Children, Fragment, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { cutAfter } from '../domain/cutAfter';
 import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
@@ -57,11 +58,13 @@ export function tuck(nodes: ReactNode[]): ReactNode[] {
   }
   return out;
 }
+/** tidyWords 正在排：普通文字里分词器认得的词各自不拆。 */
+let byWord = false;
 export function sqPiece(s: string, at: number, m: Map<number, Sq> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字；17 字以内的短标签（「第 1 版」「共 0 部」）一行放得下，也不包
-  if (!m && (nw ? s.length < 11 || !NUM.test(s) : !BRK.test(s) && !NUM.test(s))) return s; // 不断行的长块（「申时（15–17 点，下午）」）里数字和「点」再包一层：大字号放开整块时也不拆
+  if (!m && !(byWord && !nw) && (nw ? s.length < 11 || !NUM.test(s) : !BRK.test(s) && !NUM.test(s))) return s; // 不断行的长块（「申时（15–17 点，下午）」）里数字和「点」再包一层：大字号放开整块时也不拆
   const out: ReactNode[] = [];
   let last = 0;
-  const text = (t: string, k: number) => { if (t) out.push(...((nw ? s.length < 11 : s.length < 17) ? [t] : numNw(t, k))); };
+  const text = (t: string, k: number) => { if (t) out.push(...(byWord && !nw ? wordsNw(t, at + k) : (nw ? s.length < 11 : s.length < 17) ? [t] : numNw(t, k))); };
   for (let k = 0; k < s.length; k++) {
     let side = m?.get(at + k);
     if (side === 'h' && nw && k > 0) side = undefined; // 括号和前面的字在同一个不断行的块里：到不了行首，不用动
@@ -108,6 +111,16 @@ const lead0 = (s: string) => s.length - s.trimStart().length;
 export const squeeze = (s: string, mid = false): ReactNode => sqPiece(s, 0, sqMarks(s, mid));
 /** 句子中间一块不拆的引号、括号（「搬家入宅」）：补的半格放在块外面，折到行首时括号顶到左边线，在行中间不压前一个字。 */
 export const Nw = ({ children }: { children: string }) => { const sm = sqMarks(children, true); return <>{sqPad(sm, 0)}<span className="alm-nw">{sqPiece(children, 0, sm, true)}</span></>; };
+/**
+ * 带括号的一长块（「入宅（搬家入宅）」「戌时（19–21 点，晚上）、」）：平常和 Nw 一样整块不拆；
+ * 哪一页要在窄屏大字时放开它（样式里给 .alm-nw-fit 写 inline-block、white-space: normal，如 pro.css），也只在括号前、逗号后折，不从词中间断（原来「晚上）」折成「晚／上」）。
+ */
+export const NwFit = ({ children }: { children: string }) => {
+  const ps = cutAfter(children, '，').flatMap((x) => x.split(/(?=（)/)).filter(Boolean);
+  if (ps.length < 2) return <Nw>{children}</Nw>;
+  const sm = sqMarks(ps[0], true);
+  return <>{sqPad(sm, 0)}<span className="alm-nw alm-nw-fit"><span className="alm-nw">{sqPiece(ps[0], 0, sm, true)}</span>{ps.slice(1).map((x, k) => <Fragment key={k}>{!SQ_OPEN.includes(x[0]) && <Zw />}<Nw>{x}</Nw></Fragment>)}</span></>;
+};
 
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
@@ -210,6 +223,8 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
     // 2026-12-17：书名前紧挨的开括号、后面紧跟的标点跟书名一起不拆（不出行尾孤零零一个「（」、行首一个「，」）
     let lead = '';
     while (buf && OPEN.test(buf.slice(-1))) { lead = buf.slice(-1) + lead; buf = buf.slice(0, -1); }
+    // tidyWords：不拆的词前面紧挨的虚字（「另挑｜日子」的「另挑」）跟着它走
+    if (byWord && !lead) { const g = GLUE_END.exec(buf); if (g) { lead = g[0]; buf = buf.slice(0, g.index); } }
     let trail = '';
     while (k + 1 < head.length && head[k + 1].length === 1 && PUNCT.test(head[k + 1]) && !/\s/.test(head[k + 1])) trail += head[++k];
     if (buf) { gap(); out.push(<Fragment key={`b${k}`}>{sqPiece(buf, pos, sm)}</Fragment>); }
@@ -220,10 +235,12 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
     { const n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key={k} className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
     pos += w.length;
   }
+  let pre = ''; // tidyWords：句尾那一块前面紧挨的虚字也跟着走（「也｜适合拍」）
+  if (byWord) { const g = GLUE_END.exec(buf); if (g) { pre = g[0]; buf = buf.slice(0, g.index); } }
   if (buf) { gap(); out.push(<Fragment key="b">{sqPiece(buf, pos, sm)}</Fragment>); }
   pos += buf.length;
   gap();
-  { const w = toks.slice(i).join(''), n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key="end" className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
+  { const w = pre + toks.slice(i).join(''), n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key="end" className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
   return <span className="tw">{tuck(out)}</span>;
 }
@@ -265,6 +282,37 @@ const boundaries = new Map<string, number>([
   ['4:工」常常不一', 0], ['4:栋拆了重盖也', 0], ['4:神、祭祖不用', 0],
 ]);
 let segmenter: Intl.Segmenter | undefined;
+/**
+ * 显眼的短句（今日页头一句）：分词器认得的词（两到四个汉字）各自不拆，不出「也适｜合」。
+ * 长段落别用：词不拆，行尾就参差；正文照中文排版的常规，哪个字后面都能折。没有分词器的环境同 tidy。
+ */
+export const tidyWords = (text: ReactNode, min = 6): ReactNode => { byWord = true; try { return tidy(text, min); } finally { byWord = false; } };
+const HAN_W = /^\p{Script=Han}{2,4}$/u;
+const GLUE_END = /[也就还都再才又更很最不没别只先另]\p{Script=Han}?$/u;
+// 各家浏览器的词典不一样（本机 WebKit 不认「签约」）：黄历里天天出现的这些词自己认
+const OURS = /(签约|交易|婚嫁|嫁娶|订婚|出行|理发|祭祀|祈福|动土|装修|提车|考试|面试|搬家|入宅|安床|求医|拜神|扫墓|上任|开工|大事|小事|照常|另挑)/u;
+const wordsNw = (t: string, at: number): ReactNode[] => { let k = at; return t.split(OURS).flatMap((x, i) => { const a = k; k += x.length; return !x ? [] : i % 2 ? [<span key={'o' + a} className="alm-nw">{x}</span>] : segNw(x, a); }); };
+function segNw(t: string, at: number): ReactNode[] {
+  if (t.length < 2 || typeof Intl === 'undefined' || !Intl.Segmenter) return [t];
+  segmenter ??= new Intl.Segmenter('zh', { granularity: 'word' });
+  const out: ReactNode[] = [];
+  let plain = '', glue = ''; // glue：「也」「不」「就」这类单个的虚字跟着后面那个词走，不留在行尾（「…去问。也｜适合伸伸腰」）
+  for (const w of segmenter.segment(t)) {
+    if (HAN_W.test(w.segment)) {
+      if (plain) { out.push(plain); plain = ''; }
+      out.push(<span key={'s' + (at + w.index)} className="alm-nw">{glue + w.segment}</span>);
+      glue = '';
+      continue;
+    }
+    // 虚字后面再跟一个单字的（「另｜挑日子」「不｜太合适」）一起带上，最多两个字
+    if (glue.length === 1 && /^\p{Script=Han}$/u.test(w.segment)) { glue += w.segment; continue; }
+    plain += glue;
+    glue = '';
+    if (w.segment.length === 1 && '也就还都再才又更很最不没别只先另'.includes(w.segment)) glue = w.segment; else plain += w.segment;
+  }
+  if (plain + glue) out.push(plain + glue);
+  return out;
+}
 /** toks[i] 若落在一个词中间（按浏览器自带的中文分词），往前退到这个词的开头；最多退 3 个字，免得整行不折。 */
 function wordStart(toks: string[], i: number, cacheable: boolean): number {
   if (i <= 0 || i >= toks.length || toks[i].length > 1 || toks[i - 1].length > 1) return i;

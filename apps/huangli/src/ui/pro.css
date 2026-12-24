@@ -93,7 +93,8 @@
 .print-wrap { display: grid; gap: 12px; justify-items: center; }
 .print-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 210mm; }
 .print-tools button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--mo); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.print-tools span { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
+/* 第三轮 6：只管工具条里直接放的那几句说明；原来写成所有 span，tidy 套的排版小块（.alm-nw）行距被改成默认值（e2e/span-leak.cjs） */
+.print-tools > span { font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 .print-sheet {
   width: 210mm; max-width: 100%; min-height: 297mm; padding: 18mm 16mm; background: #fff; color: #111; box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.5);
   font: 11pt/1.6 'Noto Serif SC', 'Songti SC', 'STSong', serif;
@@ -692,6 +693,22 @@ div.pro-warn p { margin: 0; }
 }
 /* 第三十批 7（第二轮）：320 宽超大字，「入宅（搬家入宅）」这样长的事名不拆行就比卡片宽，把下面的绿框顶出卡片 15px；两日比较里「戌时（19–21 点，晚上）、」也顶出格子。
    整块放得下照旧不拆，放不下才在里面折 */
-.app .pro-page .alm-rank-head .alm-nw, .app .pro-page .pro-cmp p > .tw > .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
+/* 第三轮 5：放开的只是 NwFit 外面那一层，里面每一小块仍不拆——只在括号前、逗号后折，不从词中间断（原来「晚上）」折成「晚／上」、「上梁）」折成「上／梁」） */
+.app .pro-page .alm-nw-fit { display: inline-block; max-width: 100%; white-space: normal; }
 /* 320 宽超大字：「打印或保存」半行宽里折成「打印或保／存」。内边距收回上面第 19 行本来要的 10px（被后面的 16px 盖掉了） */
 @media (max-width: 360px) { .app .print-tools > button:not(:first-child) { padding-inline: 10px; } }
+/* 第三轮 4：只比整页多出一点的横排单（ProView 在看不见的框里照打印样式量过、收紧后会少一页才挂 ps-tight，见 printFit.ts）：
+   收行距、格子和抬头落款的上下留白，字号不动、不切字。只在打印时生效，屏幕预览不变 */
+@media print {
+  .pro-print .print-sheet.ps-tight { line-height: 1.5; }
+  .pro-print .print-sheet.ps-tight .ps-table :is(th, td) { padding-block: 2mm; }
+  .pro-print .print-sheet.ps-tight footer { margin-top: 4mm; padding-top: 2mm; }
+  .pro-print .print-sheet.ps-tight header { padding-bottom: 3mm; margin-bottom: 3mm; }
+  .pro-print .print-sheet.ps-tight .ps-grp { margin-top: .8mm !important; }
+  .pro-print .print-sheet.ps-check.ps-tight .ps-table td { line-height: 1.45; }
+  .pro-print .print-sheet.ps-many.ps-tight { line-height: 1.42; }
+  .pro-print .print-sheet.ps-many.ps-tight .ps-table :is(th, td) { padding-block: 1mm; }
+  .pro-print .print-sheet.ps-many.ps-tight footer { margin-top: 3mm; }
+  .pro-print .print-sheet.ps-check.ps-many.ps-tight, .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table td { line-height: 1.25; }
+  .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table :is(th, td) { padding-block: .6mm; }
+}

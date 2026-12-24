@@ -17,7 +17,7 @@ import { AskBack, PregCheck } from '../src/ui/TodayExtras';
 const TODAY = '2026-12-22', IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 let app = false;
 vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof import('../src/domain/almanacShared')>(); return { ...m, nowClock: () => ({ ...m.nowClock(), day: '2026-12-22' }) }; });
-vi.mock('../src/services/digest', () => ({ digest: async () => [], myDigest: async () => { throw new Error('断网'); } }));
+vi.mock('../src/services/digest', async (o) => ({ ...(await o<object>()), digest: async () => [], myDigest: async () => { throw new Error('断网'); } })); // 只换这两个：整个换掉的话 homeNow 没了，排提醒那段会悄悄少排一块
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
 vi.mock('../src/services/platform', () => ({ hasNativeBridge: () => app }));
 const perm = vi.fn(async (_ask?: boolean) => 'granted' as const);
