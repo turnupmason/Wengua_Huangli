@@ -7,7 +7,7 @@ import { searchEvents } from '../src/domain/eventSearch';
 import { shunSays, type Shuns } from '../src/domain/shun';
 import { notices } from '../src/domain/remind';
 import { stepsOf } from '../src/domain/nextThing';
-import { see, setup } from './one-voice/kit';
+import { see, setup, tap } from './one-voice/kit';
 
 process.env.TZ = 'Asia/Shanghai';
 beforeAll(setup);
@@ -118,6 +118,12 @@ describe('页面', () => {
     at('2027-01-04', 9);
     expect((await see('#/today', { tag: '28-day', ls: ME })).txt).not.toMatch(/夜里忙着的/);
   }, 60_000);
+  it('装修完才搬的：那个月没有好日子，直接停在最近的好日子；自己翻回去的不动（N24f-5）', async () => {
+    at('2026-12-30', 21);
+    const ls = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1990-08-14', nvBirth: '1992-03-03' }] }, 'huangli.picked.v1': { zhuangxiu: ['2026-12-25'] } };
+    expect((await see('#/pick?e=banjia', { tag: '28-reno', member: true, ls })).txt).toMatch(/当前 3月6日（周六）：次吉[\s\S]*从2月23日列起/);
+    expect((await see('#/pick?e=banjia', { tag: '28-reno2', member: true, ls, act: tap(/^‹$|上个?月/) })).txt).toMatch(/当前 2月23日/);
+  }, 90_000);
   it('没填生日、刚办完一件的，App 里问要不要每晚说一声（N03f-1）', async () => {
     at('2026-12-24', 18); vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
     const t = (await see('#/today', { tag: '28-ask', ls: { 'huangli.picked.v1': { titou: ['2026-12-24'] }, 'huangli.after.v1': { '理发|2026-12-24': 'done' } } })).txt;

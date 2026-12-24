@@ -878,6 +878,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const noNearBurial = !checkingNear && zangNear === null && shiftMonth(month, 5) < MAX_MONTH
     ? <span className="alm-teaser-sang">{zancuo('选好日子后')}</span> : null;
   const nextGood = kidPast || checkingNear ? null : zangNear !== undefined ? zangNear?.date ?? null : good.length ? nextGood0 : (ngAlt?.date ?? nextGood0) ?? (nearDays.find((d) => tierOf(d) !== '平') ?? nearDays[0])?.date ?? null;
+  // 装修完才搬的：那个月一天好的都没有，就直接停在最近的好日子那天，不先给他看一个「凶」（N24f-5）；自己翻过月、点过日子的不动
+  const renoTo = useRef('');
+  useEffect(() => {
+    if (!reno || !eventReady || good.length || !nextGood || initial.date || explicitDate.current || month !== reno.slice(0, 7) || renoTo.current === reno) return;
+    renoTo.current = reno;
+    setMonth(nextGood.slice(0, 7));
+    setSelected(nextGood);
+    setAutoPick(null);
+  }, [reno, eventReady, nextGood, month]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第三次回归 t2 新发现 4：最近那天只是「平」的不叫「好日子」
   // fix16 B1-16（k4）：最近那天不在今年（或不在看的这一年）就写年份
   // 第八轮 X3-1（k12）：今天是好日子、只因过了晚上 8 点（或北京那边过了）才不算的，说出来

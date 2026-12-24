@@ -220,13 +220,13 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   return (
       <section className="remind-card">
         <h2>订到手机日历里</h2>
-        <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>
+        {!only && <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>}
         {/* 点「想每天看一眼」来的，只给每天一句，别的收起来（r04-30-3：一整屏神名，以为点错了） */}
         {only && me && <>
           <p>{tidy('按你的生日：往后 30 天，每天一句对你怎样，一次放进手机日历。过了 30 天再放一次。')}</p>
           <div className="remind-acts">{([[true, '前一晚 8 点响'], [false, '当天早上 8 点响']] as const).map(([eve, label]) => <CalendarButton key={label} label={label} name="每天一句" days={() => import('../services/pickedIcs').then((m) => m.dailyIcs(eve))} done={subbed} />)}</div>
         </>}
-        {only && <p>{tidy(`${me ? '也可以订' : ''}大家通用的一份，不带${me ? '你的' : ''}生日：每天写今天宜什么、几点好，早上 8 点响，以后自己更新。`)}</p>}
+        {only && <p>{tidy(`${me ? '也可以订' : ''}大家通用的一份，不带${me ? '你的' : ''}生日：每天写今天宜什么、几点好，早上 8 点响。订一次就行，以后自己更新，不想要了在日历里删掉。`)}</p>}
         {only ? <details className="remind-other"><summary>初一十五、节气、拜的神也要</summary>{feeds}</details> : feeds}
         {ks.length || gods.length ? (
           <>
