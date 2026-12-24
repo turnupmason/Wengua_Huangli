@@ -72,7 +72,8 @@ export function parseMarkdown(src: string): Block[] {
       out.push({ t: 'p', text: buf.join('\n'), line });
     }
   }
-  return out;
+  // 清掉内部说明后，篇首、篇尾会剩下光秃秃的分隔线，连着两条的也只留一条
+  return out.filter((b, i) => b.t !== 'hr' || (i > 0 && i < out.length - 1 && out[i - 1].t !== 'hr'));
 }
 
 export interface MdLinks {
@@ -95,7 +96,8 @@ const numRuns = (t: ReactNode, k: number): ReactNode[] => (typeof t === 'string'
 
 function inline(text: string, base: string, links: MdLinks, terms: string[]): ReactNode {
   const out: ReactNode[] = [];
-  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*)\*/g;
+  // 第三十批：『…』里是原书的字句，换个颜色，和白话分得开；表格格子里的 <br> 是换行，不照字面印出来
+  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*)\*|(<br\s*\/?>)|(『[^『』]+』)/g;
   let last = 0;
   let k = 0;
   for (let m = re.exec(text); m; m = re.exec(text)) {
@@ -108,7 +110,9 @@ function inline(text: string, base: string, links: MdLinks, terms: string[]): Re
       const ext = /^https?:\/\//.test(href);
       const target = ext ? href : links.resolve(resolvePath(base, href.split('#')[0]));
       out.push(target ? <a key={k++} href={target} {...(ext ? { target: '_blank', rel: 'noreferrer noopener' } : {})}>{marked(m[3], terms)}</a> : <span key={k++} className="dj-deadlink">{marked(m[3], terms)}</span>);
-    } else out.push(<em key={k++}>{marked(m[5], terms)}</em>);
+    } else if (m[6] !== undefined) out.push(<br key={k++} />);
+    else if (m[7] !== undefined) out.push(<span key={k++} className="dj-yuan">{marked(m[7], terms)}</span>);
+    else out.push(<em key={k++}>{marked(m[5], terms)}</em>);
     last = re.lastIndex;
   }
   if (last < text.length) out.push(...numRuns(marked(text.slice(last), terms), k++));
@@ -279,10 +283,10 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{tidy(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{tidy(cell(c, j, rows[row]))}</dd></Fragment>)}</dl>
       </div>}
-      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}`}>
+      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
         <table>
-          <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? 'is-short' : longCols.has(j) ? 'is-long' : undefined}>{tidy(il(c))}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : undefined}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
+          <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? 'is-short' : longCols.has(j) ? 'is-long' : 'is-mid'}>{tidy(il(c))}</th>)}</tr></thead>
+          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : 'is-mid'}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
         </table>
         {rows.length > shown.length && (
           <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
@@ -329,7 +333,8 @@ function CopySection({ text, cite, hit }: { text: () => string; cite: string; /*
 /** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
 export const signNote = (src: string) => [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；');
 /** 繁体原文：换成简体会变的字占一成以上。 */
-export const isFanText = (src: string) => { const s = src.replace(/\s/g, '').slice(0, 3000); const j = toJian(s); return s.length > 100 && [...s].filter((c, i) => c !== j[i]).length > s.length * 0.1; };
+// 逐字比：整段换了再按位置对，碰上换完长短不一的词、扩展区的字，后面全错位，简体篇也被当成繁体（《玉匣记》白话讲解露出过「换成简体看」）
+export const isFanText = (src: string) => { const s = [...src.replace(/\s/g, '').slice(0, 3000)]; return s.length > 100 && s.filter((c) => toJian(c) !== c).length > s.length * 0.05; }; // 白话里夹繁体原句的篇（《素问》各卷繁体字占一成上下）也给「换成简体看」，不再有的卷有、有的卷没有
 const JIAN_KEY = 'huangli.dj.jian';
 
 interface Head { i: number; level: number; text: string; line: number }
@@ -337,6 +342,23 @@ interface Head { i: number; level: number; text: string; line: number }
 /** 只在本机记最后一篇的行号，不保存正文和检索词。跳转仍经过 Reader 的权限检查。 */
 const POSITION = 'dj-reading-v1';
 interface Position { path: string; line: number; percent: number; x?: number; readRow?: number; readCol?: number }
+/** 第三十批：每篇各记读到哪（只记行号和百分比，最近 30 篇）。原来只记最后一篇，换一本书回来就找不到上次读到哪了。 */
+const READ_DOCS = 'dj-read-docs-v1';
+const READ_DOCS_MAX = 30;
+export function readAt(path: string): { line: number; percent: number } | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}')?.[path];
+    return Number.isSafeInteger(p?.[0]) && p[0] > 0 && Number.isInteger(p[1]) && p[1] >= 0 && p[1] <= 100 ? { line: p[0], percent: p[1] } : null;
+  } catch { return null; }
+}
+function keepReadAt(path: string, line: number, percent: number) {
+  const all: Record<string, [number, number]> = JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') ?? {};
+  delete all[path]; // 重新放到最后：最久没读的排在最前，满了先去掉
+  all[path] = [line, percent];
+  const keys = Object.keys(all);
+  for (const k of keys.slice(0, Math.max(0, keys.length - READ_DOCS_MAX))) delete all[k];
+  localStorage.setItem(READ_DOCS, JSON.stringify(all));
+}
 export function readingPosition(): Position | null {
   try {
     const p = JSON.parse(localStorage.getItem(POSITION) ?? 'null');
@@ -349,9 +371,9 @@ export function readingPosition(): Position | null {
 }
 
 /** 正文和目录分别滚动。用源码行号定位，折叠、改字号或换设备宽度不会改变段落顺序。 */
-function Toc({ heads, jump, root, shown, path, length, back }: {
+function Toc({ heads, jump, root, shown, path, length, back, from }: {
   heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>;
-  shown: number; path: string; length: number; back?: string;
+  shown: number; path: string; length: number; back?: string; /** 从今日、选日子、推算跳进来的：回去的那一页 */ from?: { href: string; label: string } | null;
 }) {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState('');
@@ -412,7 +434,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
       const pct = Math.round(100 * line / Math.max(length, line));
       setCur(heads.filter(h => h.line <= line).pop());
       setPercent(pct);
-      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow, readCol })); } catch { /* 存储被禁用仍可阅读 */ }
+      try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow, readCol })); keepReadAt(path, line, pct); } catch { /* 存储被禁用仍可阅读 */ }
     };
     const update = (event?: Event) => {
       const target = event?.target;
@@ -482,6 +504,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
     <>
       <nav className="dj-reading" aria-label="阅读导航">
         {back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
+        {!back && from && <a href={from.href} aria-label={`回${from.label}`} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ {from.label}</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
         <span title={cur && headShow(cur.text)}>{cur ? squeeze(headShow(cur.text)) : '开头'}</span>
         <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>
@@ -502,7 +525,7 @@ function Toc({ heads, jump, root, shown, path, length, back }: {
 }
 
 /** gz：择日书的吉日表，只写干支的格子可点到日历。 */
-export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, cite }: { /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
+export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, from, cite }: { from?: { href: string; label: string } | null; /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
   const fan = useMemo(() => !!toc && currentLang() === 'jian' && isFanText(src), [src, toc]);
   const [jian, setJian] = useState(() => { try { return localStorage.getItem(JIAN_KEY) === '1'; } catch { return false; } });
   const turn = fan && jian;
@@ -602,7 +625,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           switch (b.t) {
             case 'h': {
               const H = `h${Math.min(6, b.level + 1)}` as 'h2';
-              return <H key={i} {...at}>{tidy(il(headShow(b.text)))}</H>;
+              return <H key={i} {...at} className={i === secAt ? 'dj-hit' : undefined}>{tidy(il(headShow(b.text)))}</H>; // 从「出处」跳进来的那一节框出来
             }
             case 'p':
               return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{tidy(il(s))}</Fragment>)}</p>;
@@ -625,7 +648,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   };
   return (
     <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
-      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} />}
+      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} from={from} />}
       <div className="dj-md" ref={ref} onCopy={cite && ((e) => {
         // 自己选中几句来复制，也带上出处（第十一轮 r26-10）；短的多半是拿去查字，不加
         const t = (window.getSelection()?.toString() ?? '').replace(/\u2060/g, '').trim();

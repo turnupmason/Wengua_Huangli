@@ -42,3 +42,37 @@
 @media print { .dj-copy, .dj-signs button { display: none; } }
 /* 等着的时候占住一屏：页脚不先露出来、再被推下去（2026-12-24 实测，跳动 0.3–0.5） */
 .dj-wait, .dj-toolpage > .alm-state[role='status']:not(.is-error) { min-height: 80vh; min-height: 80svh; }
+
+/* 第三十批 第 6 组（典籍） */
+/* 「按事先读」十件事在手机上折成四行，把要读的那几篇挤到下一屏：排成一行左右滑，右边淡出表示还有 */
+@media (max-width: 680px) {
+  .app .dj-guide-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 32px 0 16px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .app .dj-guide-tabs::-webkit-scrollbar { display: none; }
+  .app .dj-guide-tabs button { flex: none; }
+  /* 「这本书」：名目和内容接着排，不再一样占两行 */
+  .app .dj-book .dj-summary .dj-intro { display: block; }
+  .app .dj-book .dj-summary .dj-intro dt { float: left; clear: left; margin: 0 8px 0 0; font-size: inherit; }
+  .app .dj-book .dj-summary .dj-intro dd { margin: 0 0 6px; }
+}
+/* 「有原文」和「白话讲解」原来长得一样：有原文的用赭色 */
+.dj-tag.is-free { border-color: var(--amber); color: var(--amber); }
+/* 『…』里是原书的字句，颜色浅一档，和白话分开 */
+.dj-md .dj-yuan { color: var(--mo-3); white-space: normal; } /* 段尾的原句会和句号一起包进不折行的小块：里面照常折行，不然窄屏、大字顶出屏 */
+/* 从「出处」跳进来的那一节：标题左边一道金线（标题拿了焦点，外框线被焦点样式收掉了） */
+.app .dj-md .dj-hit:is(h2, h3, h4, h5, h6) { box-shadow: inset 3px 0 0 var(--jin); padding-left: 10px; }
+/* 排版一套表：宋体只有 400、600（正文里的四级以下小标题原是 700）；标黄的圆角 4 */
+.dj-md h4, .dj-md h5, .dj-md h6 { font-weight: 600; }
+.dj-md mark, .dj-hits mark { border-radius: 4px; }
+/* 阅读条上的当前小节：窄屏、大字时原来一行切成「…」，改成最多两行（条高不变） */
+.dj-reading span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+/* 检索结果里的出处一行折了行，行距照列表 1.5 */
+.dj-hits a > small { line-height: 1.5; }
+/* 表下「怎么读」那句折了行，行距照正文 1.6 */
+.dj-table-how { line-height: 1.6; }
+/* 吉日表里一格格的干支（点了看那天的黄历）：照小标签那一套（只框、14、高 26），格子之间留 4，不容易点错 */
+@media screen and (max-width: 720px) {
+  .dj-md .dj-day-grid { gap: 4px; }
+  .dj-md .dj-day-grid a.dj-gzday, .dj-md .dj-hit .dj-day-grid a.dj-gzday { display: grid; place-items: center; box-sizing: border-box; min-height: 26px; border: 1px solid var(--rule-2); background: none; font-size: var(--fs-sm); line-height: 1.5; }
+}
+/* 要左右滑的宽表里，五到十六个字的栏原来挤到三个字宽（「1924、1984」折成三行，顿号单占一行）：至少留五个半字 */
+.dj-table.is-wide:not(.is-compact) td.is-mid { min-width: 5.5em; }
