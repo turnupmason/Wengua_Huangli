@@ -6,5 +6,7 @@
 .app .dj-tool .sd-pick.bm-who { grid-template-columns: repeat(auto-fill, minmax(6em, 1fr)); }
 /* 月份下的「立春起」：首列是宋体粗字，小字跟着成了 13 号宋体；小字一律黑体 */
 .app .bm-result .dj-table td small { font: 400 var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+/* 超大字：吉星那张表有两位贵人时是五列，402 宽差两三个像素放不下，末列被切；格子左右各收到 5px */
+html[data-fs='3'] .app .bm-result .dj-table :is(th, td) { padding-inline: 5px; }
 /* 「这几天放进日历」离上面的小字留一口气 */
 .app .bm-result .dj-ans-rows dd .add-cal { margin-top: 8px; }

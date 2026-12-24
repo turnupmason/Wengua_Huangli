@@ -17,7 +17,7 @@ import { LeadSay } from '../../LeadSay';
 import type { Home } from '../../../domain/homeSay';
 import { homeNow } from '../../../services/digest';
 import { XIU27, JIAO_JING, JIAO_XUANZE, WANG, XING, XING_TIP, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
-import { Answer, Basis, More, TagTable, type Tone } from '../answer';
+import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
@@ -78,10 +78,12 @@ export function huangliSay(t: Pick<Talk, 'say'>, l: Leaf, when: string, night: E
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，经里说宜学道、礼佛', 金刚峰日: '又逢「金刚峰日」，经里说宜做刚猛的事', 罗刹日: '又逢「罗刹日」，经里说少办大事，真要办的看选日子' };
 
+/** 闰月经书没说怎么取（B056 卷上 P5–P7、卷下 P20、P22 推法全文都没有；docs/sources/books/B056.md S6-37），这里按所闰的那个月算——照实告诉人（D-0047 第 6 条）。 */
+const LEAP_SAY = '经书没说闰月怎么算，这里按所闰的那个月算';
 /** 本命宿怎么推的一句。 */
 function howSay(p: Person) {
   const n = p.d - 15;
-  return `农历${MON[p.m - 1]}月十五日是${WANG[p.m - 1]}宿，${n === 0 ? '生日正是十五' : `生日在十五日${n < 0 ? `前 ${-n} 天，往前倒数 ${-n}` : `后 ${n} 天，往后数 ${n}`} 宿`}，得${p.xiu}宿。${p.leap ? '生在闰月，按所闰的那个月算。' : ''}`;
+  return `农历${MON[p.m - 1]}月十五日是${WANG[p.m - 1]}宿，${n === 0 ? '生日正是十五' : `生日在十五日${n < 0 ? `前 ${-n} 天，往前倒数 ${-n}` : `后 ${n} 天，往后数 ${n}`} 宿`}，得${p.xiu}宿。${p.leap ? `生在闰月：${LEAP_SAY}。` : ''}`;
 }
 
 function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: boolean }) {
@@ -184,39 +186,54 @@ export default function SuyaoTool() {
             ['宿曜怎么说', <>{todaySay}<small>{tidy(`${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '仅供参考；没连上网，还没和黄历对过。' : '仅供参考，和黄历说反的没有列。'}`)}</small></>],
             ['宿曜说宜', wait ? '正在对照黄历…' : p.yi],
             ['宿曜说不宜', wait ? '正在对照黄历…' : p.bu],
-            ['黄历怎么说', <>{leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */))  : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都以')}<a className="dj-inline" href="#/pick">选日子</a>{tidy('为准')}</small></>],
+            ['黄历怎么说', <>{leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */))  : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都')}<span className="alm-nw">以<a className="dj-inline" href="#/pick">选日子</a>为准</span></small></>],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
-          if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${XING[res.b.xiu]}。${jiaoSay(rel)}这里讲的是平日来往；结婚合不合，以`)}<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>{tidy('为准')}</small></>]);
+          if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${XING[res.b.xiu]}。${jiaoSay(rel)}这里讲的是平日来往；结婚合不合，`)}<span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准</span></small></>]);
+          // 一周七天各落在哪一位、和黄历对过以后的宜忌：下面的一周表和「可以这样用」用同一份
+          const wk = res.week.map((x, k) => {
+            const q = { ...POS[x.pos.name], ...settle(x.pos.name, tierOf(k)) };
+            if (q.tone === 'xiong' && q.bu.startsWith('没有')) Object.assign(q, { tone: 'ping' }); // 经里不宜的几件黄历都说好
+            return { x, q };
+          });
+          // 「可以这样用」（D-0047 第 45 条追加）：经里荣、安、成、友、亲这几位的日子各有所宜，命、胎、衰、坏这几位不宜办事（POS，卷上卷下归纳）；
+          // 落到这一周：哪几天顺、最近一天宜什么，哪几天缓、不宜什么。和黄历说反的已经滤掉；两卷相反的「业」、黄历把宜的都滤掉的不算顺。
+          const dn = (date: string) => (date === now.date ? '今天' : md(date));
+          const shun = wk.filter(({ x, q }) => q.tone === 'ji' && x.pos.name !== '业' && !/^(照常|没有)/.test(q.yi)), huan = wk.filter(({ q }) => q.tone === 'xiong');
+          const wei = (xs: typeof wk) => `（落在${[...new Set(xs.map(({ x }) => `「${x.pos.name}」`))].join('')}位）`;
+          const todo = wait ? ['这一周哪天顺、哪天要缓：正在对照黄历…'] : off ? [] : [
+            shun.length === 1 ? `这一周对你顺的日子是${dn(shun[0].x.date)}${wei(shun)}，宜${shun[0].q.yi}，想办的可以挑这天。` : shun.length ? `这一周对你顺的日子：${shun.map(({ x }) => dn(x.date)).join('、')}${wei(shun)}；${shun[0].x.date === now.date ? '' : '最近的'}${dn(shun[0].x.date)}宜${shun[0].q.yi}。` : '',
+            huan.length === 1 ? `${dn(huan[0].x.date)}要缓一缓${wei(huan)}：书上说不宜${huan[0].q.bu}；已经定好的照常去，不用怕。` : huan.length ? `要缓一缓的日子：${huan.map(({ x }) => dn(x.date)).join('、')}${wei(huan)}；${huan[0].x.date === now.date ? '' : '最近的'}${dn(huan[0].x.date)}书上说不宜${huan[0].q.bu}。已经定好的照常去，不用怕。` : '',
+            !shun.length && !huan.length ? '这一周没有特别顺、也没有特别要缓的日子，照常过就好。' : '',
+          ];
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说
                 head={<>你的本命宿是<span className="alm-nw">{res.a.xiu}宿</span>{xiuSay(res.a.xiu).slice(2)}</>}
-                say={tidy(`《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换；性情只是书里的说法。`)}
+                say={tidy(`《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`)}
                 rows={rows}
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
+              <Todo items={[...todo, '搬家、签约这类能选日子的大事，以「选日子」为准；宿曜当多一个参考就好。']} />
               <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1） */, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
-                <h3 className="dj-h">{`${md(res.week[0].date)}起一周，宿曜说宜不宜`}</h3>
-                <TagTable caption="接下来七天，宿曜说宜不宜" rows={res.week.map((x, k) => {
-                  const q = { ...POS[x.pos.name], ...settle(x.pos.name, tierOf(k)) };
-                  if (q.tone === 'xiong' && q.bu.startsWith('没有')) Object.assign(q, { tone: 'ping' }); // 经里不宜的几件黄历都说好
+                <h3 className="dj-h"><span className="alm-nw">{`${md(res.week[0].date)}起一周，`}</span><span className="alm-nw">宿曜说宜不宜</span></h3>
+                <TagTable caption="接下来七天，宿曜说宜不宜" rows={wk.map(({ x, q }) => {
                   return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(x.pos.name === '业' ? daySay('业', () => false).replace(/。$/, '') : q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? (q.bu.startsWith('没有') ? q.yi.replace(/^(?!照常)/, '宜') : `${q.yi.replace(/^(?!照常)/, '宜')}；不宜${q.bu}`) : q.yi.replace(/^(?!照常)/, '宜')) };
                 })} />
                 <p className="dj-scope">{off ? <>{tidy('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。')}<button type="button" className="dj-inline" onClick={weekTiers.retry}>重试</button></> : tidy('理发、出远门、签约这类选日子里有的事，和黄历对过，说反的没有列；要办这些事，以选日子为准。')}</p>
               </section>
-              <More title={`${when}经书原话（卷上、卷下）`}>
-                <p>{tidy(`${cn(d.date)}，农历${d.text}，${yaoOf(d.week)}（七曜就是星期，${yaoOf(d.week)}是星期${WEEK[d.week]}）。`)}</p>
+              <More title={`${when}经书原话`}>
+                <p>{tidy(`${cn(d.date)}，农历${d.text}，${yaoOf(d.week)}（七曜就是星期，${yaoOf(d.week)}是星期${WEEK[d.week]}）。${d.leap ? `这天在闰月，${LEAP_SAY}。` : ''}`)}</p>
                 <DayPart f={d} who="本人" />
                 {res.dayB && <DayPart f={res.dayB} who="对方" again />}
                 {d.special && <p>{tidy(`${yaoOf(d.week)}遇${d.xiu}宿，是「${d.special.name}」。${d.special.say}`)}</p>}
               </More>
               {res.b && rel && (
                 <More title="两人合不合：两部书的说法">
-                  <p>{tidy(`对方生于${cn(res.b.date)}，农历${res.b.text}，本命宿是${res.b.xiu}宿。从本人的本命宿往后数，对方落在「${rel.bInA.name}」位；反过来，本人落在对方的「${rel.aInB.name}」位。`)}</p>
+                  <p>{tidy(`对方生于${cn(res.b.date)}，农历${res.b.text}，本命宿是${res.b.xiu}宿${res.b.leap ? `（${LEAP_SAY}）` : ''}。从本人的本命宿往后数，对方落在「${rel.bInA.name}」位；反过来，本人落在对方的「${rel.aInB.name}」位。`)}</p>
                   {res.a.xiu === res.b.xiu && <p>{tidy('两人同一个本命宿，互为「命」位。')}</p>}
                   <ul className="dj-list">
                     <li>{tidy(`《宿曜经》：两人互相落在${GOOD(JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
@@ -227,13 +244,13 @@ export default function SuyaoTool() {
               )}
               <More title="你的二十七宿排位表（三九秘宿）">
                 <p>{tidy('从本命宿起，往下数二十七个宿，每九个一组，叫一九、二九、三九。每组第一位分别叫命、业、胎，后面八位依次叫荣、衰、安、危、成、坏、友、亲。某天的宿落在哪一位，就按这一位看宜忌。')}</p>
-                <div className="dj-table">
+                <div className="dj-table is-compact">{/* 一格一个字的对照表：用现成的窄屏排法（四列等分、居中），超大字 320 宽也四列全露出来 */}
                   <table>
                     <thead><tr><th>位</th><th>一九</th><th>二九</th><th>三九</th></tr></thead>
                     <tbody>
                       {(() => {
                         const sj = sanjiu(res.a.xiu);
-                        return [<tr key="head"><td>命／业／胎</td><td>{tidy([sj[0].xiu, "（命）"])}</td><td>{tidy([sj[9].xiu, "（业）"])}</td><td>{tidy([sj[18].xiu, "（胎）"])}</td></tr>,
+                        return [<tr key="head"><td className="is-short">{/* 原来写「命／业／胎」五个字、格里再带「（命）」：超大字下首列折成三行，「三九」那列被挤出屏外。改成首列「第一位」，命、业、胎各写在自己那格的宿名下面 */}第一位</td>{([[0, '命'], [9, '业'], [18, '胎']] as const).map(([i, n]) => <td key={n}>{sj[i].xiu}<span className="dj-cell-src">{n}</span></td>)}</tr>,
                           ...ROW.map((n, i) => <tr key={n}><td>{tidy(n)}</td><td>{tidy(sj[i + 1].xiu)}</td><td>{tidy(sj[i + 10].xiu)}</td><td>{tidy(sj[i + 19].xiu)}</td></tr>)];
                       })()}
                     </tbody>

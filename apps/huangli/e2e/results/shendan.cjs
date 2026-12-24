@@ -18,5 +18,6 @@ module.exports = [
   { name: '结果-神诞-找神佛-地藏那年没有三十', hash: H, run: go('找神佛', '2026-06-01', '地藏') },
   { name: '结果-神诞-找神佛-真人九个日子', hash: H, run: go('找神佛', '2026-06-01', '真人') },
   { name: '结果-神诞-找神佛-财神', hash: H, run: async (page, { settle }) => { await page.getByRole('button', { name: '财神', exact: true }).click(); await settle(page); await openAll(page); } },
+  { name: '结果-神诞-找神佛-提醒页上的叫法', hash: H, run: go('找神佛', undefined, '文昌帝君') },
   { name: '结果-神诞-找神佛-书里没有', hash: H, run: go('找神佛', undefined, '三山国王') },
 ];

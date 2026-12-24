@@ -5,6 +5,7 @@
 .app .dj-tool .sd-pick button { padding: 0 4px; white-space: nowrap; }
 /* 审图 2026-12-21：超大字号 320 宽时三格放不下「✓ 这一天」，字被截成「这一ヲ」；这一档选中的不加勾（深底已表示选中） */
 html[data-fs='3'] .app .dj-tool .sd-pick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); }
+html[data-fs='3'] .app .dj-tool .sd-pick.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 「这一天／农历月／找神佛」都是三个字，超大字 320 宽也排得下：照常三格等分，不落成 2＋1 */
 html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .sd-pick button[aria-pressed='true']::before { content: none; }
 @media (max-width: 360px) { .app .dj-tool .sd-pick button { padding-inline: 2px; } }
 /* 「提醒我」「加到日历」各占一行：半宽放不下「初一、十五前一晚提醒我」，折成两行 */

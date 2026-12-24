@@ -197,7 +197,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const r = useRemind();
   const gods = r.gods ?? [];
   const ask = useTo(), to = /^(moon|ya|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
-  const [ks, setKs] = useState(ask === 'ya' ? ['ya', 'nian'] : to === 'day' ? ['day'] : ['moon', 'nian', 'jie']);
+  const [ks, setKs] = useState(ask === 'ya' ? ['ya', 'nian'] : ask === 'moon' ? ['moon'] : ask === 'gods' ? [] : to === 'day' ? ['day'] : ['moon', 'nian', 'jie']); // 冲着初一十五、拜的神来的，勾的就是那一样，不是「每天一句」（第三十批第 3 组）
   const [msg, setMsg] = useState('');
   const box = useRef<HTMLInputElement>(null);
   const base = new URL(`${apiBase()}/api/almanac/cal.ics`, location.href);
