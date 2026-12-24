@@ -81,3 +81,32 @@
 .app .dj-md .dj-table.is-short1 th.is-fit:first-child { white-space: nowrap; }
 /* 面包屑最后一格是书名：书名号左半格是空的，「›」到书名的缝看着比前面几格宽半个字。不认 text-spacing-trim 的内核（iOS／Safari）上收掉；认的那边由行首挤压管（和 redesign.css 标点挤压同一个办法） */
 @supports not (text-spacing-trim: normal) { .app .dj-crumb .dj-q0 { display: inline-block; line-height: normal; margin-inline-start: -0.5em; } } /* inline-block：下划线不画到收掉的那半格空白底下去（不然一直伸到「›」跟前）；行高 normal：这一格只有字那么高，不是 44px 一整条（量行距的工具会把它当成另起一行） */
+/* 节里再折的小节（第三十批第三轮）：缩进一点，最后一条不重复画底线 */
+.app .dj-sec > .dj-sub { margin-inline-start: 0.75em; }
+.app .dj-sec > .dj-sub:last-of-type { border-bottom: 0; }
+/* 折起的标题整条只有一小段的（十二个字以内）：不用包成一块。包成一块时打头是书名号的会少算半个字的宽，末一个字掉到第二行（「《奥义书》说／梦」） */
+.app .dj-sec > summary .alm-nw:only-child { display: inline; }
+/* 表格里的干支日（点了看那天的黄历）：样子不变，能点的范围撑大。撑出来的那一圈垫在所有日子的字下面：盖不住相邻的日子，
+   两个日子中间的缝归后一个；上下伸进格子的留白，几行挨着的到行距为止。外面那层自己和顿号不接点按（不然挡在缝上）；
+   外面那层得是块（iPhone 的浏览器里，行内的一层分不出自己的叠放次序，那一圈会沉到格子底下点不着） */
+.app .dj-md :is(.dj-gz-run, .dj-day-grid) { isolation: isolate; pointer-events: none; }
+.app .dj-md .dj-gz-run { display: block; }
+@media (min-width: 721px) { .app .dj-md .dj-day-grid { display: block; } }
+.app .dj-md :is(.dj-gz-run, .dj-day-grid) > a.dj-gzday { position: relative; pointer-events: auto; }
+.app .dj-md :is(.dj-gz-run, .dj-day-grid) > a.dj-gzday::after { content: ''; position: absolute; inset: -10px; z-index: -1; }
+/* 行首的开括号顶到左边线：公共规则（redesign.css）只认「一段话里头一个」，典籍正文里还有这几种，同样认——
+   <br> 后面另起的一行；原句『…』、链接《…》、加粗的词整块打头就是开括号（块里的 tidy 管不到外面）；表里第一栏的行名、书单卡片里那行说明
+   （span 排成的一块）；不拆的块里再套一块（「十四」）。只在不认 text-spacing-trim 的内核（iPhone）上收，别的内核自己会收 */
+@supports not (text-spacing-trim: normal) {
+  .dj-md :is(p, li, dd, td, th, blockquote) > br + .tw > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .dj-md :is(p, li, dd, td, th, blockquote) > br + :is(.pq-0, .alm-nw:has(> .pq-0:first-child)),
+  .dj-md :is(p, li, dd, td, th, blockquote) > :is(.dj-yuan, a, code):is(:first-child, br + *) > .pq-0:first-child,
+  .dj-md :is(p, li, dd, td, th, blockquote) > .alm-nw:first-child > :is(.dj-yuan, a, code):first-child > .pq-0:first-child,
+  .dj-md :is(p, li, dd, td, th, blockquote) > b:is(:first-child, br + *) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .dj-md :is(p, li, dd, td, th, blockquote) > b:is(:first-child, br + *) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .dj-md :is(p, li, dd, td, th, blockquote, .dj-row-label) > .alm-nw:is(:first-child, br + *) > .alm-nw:first-child:has(> .pq-0:first-child),
+  .dj-md .dj-row-label > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .dj-md .dj-row-label > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .dj-books a > span > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+  .dj-books a > span > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
+}

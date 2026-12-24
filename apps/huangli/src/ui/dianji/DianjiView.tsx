@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { INTROS } from './toolIntro';
-import { tidy, squeeze, Zw } from '../tidy';
+import { tidy, tidyUser, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
@@ -17,7 +17,7 @@ import { AlmanacLocked, errText } from '../../services/api';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
-import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow } from './Markdown';
+import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, SHI_RUN } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { dayGz } from '../../domain/ganzhi';
 import { FoldEnd } from './FoldEnd';
@@ -254,7 +254,7 @@ function Home({ ctx }: { ctx: Ctx }) {
               <ul>
                 {g.picks.map((p) => (
                   <li key={p.href}>
-                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${headShow(p.section)}》` : `${p.title}·${headShow(p.section)}`}</a>
+                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{tidyUser(/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${headShow(p.section)}》` : `${p.title}·${headShow(p.section)}`) /* 篇名里的「（」折到行首时顶到左边线 */}</a>
                     <small>{tidy(p.why)}</small>
                   </li>
                 ))}
@@ -456,8 +456,8 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
               {/* 设计复审 g4-24：一行「下一篇：原书要义 ›」，放在正文列里（dianjiPages.css），不落到右半边分两行 */}
-              {prev && <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇：</small>{prev.title}</a>}
-              {next && <a href={docHref(b.id, next.path)} rel="next" className="is-next"><small>下一篇：</small>{next.title}<small> ›</small></a>}
+              {prev && <a href={docHref(b.id, prev.path)} rel="prev"><small>‹ 上一篇：</small>{tidy(prev.title, 6, true) /* 篇名里的开括号折到行首时顶到左边线 */}</a>}
+              {next && <a href={docHref(b.id, next.path)} rel="next" className="is-next"><small>下一篇：</small>{tidy(next.title, 6, true)}<small> ›</small></a>}
             </nav>
           )}
         </article>
@@ -567,7 +567,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
   const mark = (s: string) => {
     const re = new RegExp(`(${marks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-    return s.split(re).map((x, i) => (i % 2 ? <mark key={i}>{x}</mark> : x));
+    // 时辰名连后面一个标点不拆成「申｜时」（和书页正文一样，Markdown.tsx NUM_RUN）
+    return s.split(re).flatMap((x, i) => (i % 2 ? [<mark key={i}>{x}</mark>] : x.split(SHI_RUN).map((t, j) => (j % 2 ? <span key={`${i}-${j}`} className="alm-nw">{t}</span> : t)).filter((t) => t !== '')));
   };
   // 同一篇里连着几处文字完全一样（如协纪卷十一几页都有「开市」小标题）：只列第一处，注明还有几处（第二轮试用 u4）
   // 同一张表连着命中几行（日表整行都是神煞名）：收成一行摘要「这张表里有 N 行」，点进去看第一行（第三轮 y1、n1、u4）
@@ -626,7 +627,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
             return (
               <span key={h.word}>
-                查「{h.word}」也可试试这些相关词（点一下改搜）：
+                {tidyUser(`查「${h.word}」也可试试这些相关词（点一下改搜）：`)}
                 {h.alts.map((a) => <a key={a} href={searchHref({ q: to(a) })} aria-label={`改搜「${to(a)}」`}>{a}</a>)}
               </span>
             );
@@ -641,8 +642,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         ) : (
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
-              「{q}」{fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && /梦/.test(q) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}{ready.total ? <>共 {ready.total} 处</> : '没找到'}{/* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}
-              {ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。{terms.length > 1 && <>按{terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行{ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。</>}
+              {/* 整句走 tidyUser（只管折行和标点，不改用户搜的字）：打头的「「」顶到左边线，书名号折到行首也顶格 */}
+              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && /梦/.test(q) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
               {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
@@ -657,7 +658,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             {ready.total === 0 && (
               <div className="dj-hint">
                 {dreamBits.length > 0 ? ( // 搜梦的不给嫁娶、安葬（r01f-7）
-                  <span>{tidy('梦书一条写一样东西，拆开搜：')}{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
+                  <span><span>{tidy('梦书一条写一样东西，拆开搜：')}</span>{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
                 ) : (
                   <>
                     {!!ready.suggest?.length && (
@@ -670,7 +671,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                     {/* 第三十批：只搜一个词又一处没有的（「阿凡达」只回一句「短一点的查得到：阿凡」），多半是不知道古书怎么叫，常见的叫法照给 */}
                     {(!ready.suggest?.length || terms.length === 1) && (
                   <span>
-                    古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：
+                    {/* 这一行是弹性盒（话一格、各个词各一格）：话外面包一层，tidy 排出来的小块不直接当格子 */}
+                    <span>{tidy('古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：')}</span>
                     {COMMON_TERMS.map((a) => <a key={a} href={searchHref({ q: a })}>{a}</a>)}
                   </span>
                     )}
@@ -700,7 +702,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               const b = bookOf(ctx.index, path);
               return (
                 <section key={path} className="pro-card dj-hits">
-                  <h3 aria-level={2}>{hits[0].book}<small>{tidy(hits[0].title)}</small></h3>
+                  <h3 aria-level={2}>{squeeze(hits[0].book) /* 打头的书名号顶到左边线 */}<small>{tidy(hits[0].title)}</small></h3>
                   <ul>
                     {hits.map((h, k) => (
                       <li key={h.line}>
@@ -708,7 +710,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
                           {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidy(headShow(h.heading))}</small>}
                           {h.rows > 1 ? (
-                            <span className="dj-hit-table">表格里有 {h.rows} 行提到「{q}」，看整张表</span>
+                            <span className="dj-hit-table">{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}</span>
                           ) : (
                             <span>{tidy(mark(h.text))}</span>
                           )}

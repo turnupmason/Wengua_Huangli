@@ -233,7 +233,7 @@ export async function search(
           if (!shown) return;
           out.total++;
           for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
-          const text = plain(line.replace(/\|/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
+          const text = plain(line.replace(/\||<br\s*\/?>/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
           const at = Math.max(0, text.search(res[0]) - 50);
           const table = line.trim().startsWith('|');
           all.push({
