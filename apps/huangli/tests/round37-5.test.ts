@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import Tools from '../src/ui/dianji/Tools';
 import { toJian } from '../src/domain/fanti';
-import { SIGNS, calmOf, toneOf, zhanyan } from '../src/domain/zhanyan';
+import { SIGNS, calmOf, keptNote, toneOf, zhanyan } from '../src/domain/zhanyan';
 import { SHICHEN } from '../src/domain/zhanyanData';
 import { GONGS, lunarOf, xiaoliuren } from '../src/domain/xiaoliuren';
 import { STOP, TONGYI, dreamText, matchDream, westWord, type DreamSymbol } from '../src/domain/dream';
@@ -396,6 +396,11 @@ describe('共用壳：日期框里打了认不出的字，下面的旧结果标�
     expect(box.value).toBe('2015-05-01'); // 框里回到原来的
     expect(result.textContent).toContain('头七'); // 旧结果不收（收了再点没反应），由样式标一句
     expect(result.querySelector(':scope > :not(.sr)')).toBeTruthy();
+    // 和第 1 组的提交拦截合在一起：这时点按钮，头一下回到那一格、不重算，框下那句和旧结果都还在（标的那句也就还在）
+    fireEvent.click(view.getByRole('button', { name: '排日期' }));
+    expect(document.activeElement).toBe(box);
+    expect(view.container.querySelector('.dj-tool form.pro-form .zh-in-bad')).toBeTruthy();
+    expect(result.textContent).toContain('头七');
     fireEvent.change(box, { target: { value: '2015-05-02' } }); // 再打字：那句收起，标的那句跟着没了
     expect(view.container.querySelector('.dj-tool .zh-in-bad')).toBeNull();
     view.unmount();
@@ -452,5 +457,30 @@ describe('小六壬分享图、复制文字上「哪天起的课」', () => {
     const at = (d: string, t: string) => { const l = lunarOf(d, t); return xiaoliuren(l.month, l.day, l.zhi, l.leap); };
     expect(whenLine(at('2026-12-24', '10:05'), '2026-12-24', '2026-12-24')).toBe('农历冬月十六，巳时起的课');
     expect(whenLine(at('2027-01-05', '10:05'), '2027-01-05', '2026-12-24')).toBe('2027年1月5日（农历冬月廿八），巳时起的课');
+  });
+});
+
+describe('眼跳耳鸣占：原句里意思拿不准的几个字不硬译（D-0047 第 73 条）', () => {
+  const two: [string, string, string][] = [['女人默息，客人求事。', '有客人来求你办事', '女人默息'], ['主得财帛、亨退之兆。', '会得钱财', '亨退之兆']];
+  it('白话只说拿得准的半句，那几个字照原文摆出来并写明；吉凶仍照原句', () => {
+    for (const [s, plain, kept] of two) {
+      expect(calmOf(s)).toBe(plain);
+      expect(calmOf(s)).not.toMatch(/女人|默|亨|退/); // 不硬译
+      expect(keptNote(s)).toBe(`书上原句「${s.slice(0, -1)}」，「${kept}」这几个字照原文，没翻成白话`);
+      expect(s).toContain(kept);
+      expect(toneOf(s)).toBe('ji');
+    }
+    expect(keptNote('主有客来聚会，大吉。')).toBe('');
+  });
+  it('页面上：打喷嚏丑时的结果里有那一句，大字还是拿得准的半句', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const view = render(createElement(Tools, { id: 'zhanyan' }));
+    fireEvent.change(view.getByLabelText('遇到的事'), { target: { value: '嚏喷' } });
+    fireEvent.change(view.getByLabelText('什么时候（时辰）'), { target: { value: '丑' } });
+    fireEvent.click(view.getByRole('button', { name: '看看' }));
+    const result = view.container.querySelector<HTMLElement>('.dj-tool .dj-result')!;
+    await waitFor(() => expect(result.textContent).toContain('打喷嚏：有客人来求你办事'));
+    expect(result.textContent!.replace(/\s/g, '')).toContain('书上原句「女人默息，客人求事」，「女人默息」这几个字照原文，没翻成白话。');
+    view.unmount();
   });
 });

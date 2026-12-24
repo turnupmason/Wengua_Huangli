@@ -3,7 +3,7 @@
  */
 import { useState } from 'react';
 import { tidy } from '../../tidy';
-import { SIGNS, calmOf, dayRow, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
+import { SIGNS, calmOf, dayRow, keptNote, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, Basis, More, Todo, phrases, type Tone } from '../answer';
 import { PERIOD } from '../../../domain/hourSay';
 import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
@@ -59,6 +59,7 @@ export default function ZhanyanTool() {
           const tone: Tone = sides ? (sides[0].tone === sides[1].tone ? sides[0].tone : 'ping') : toneOf(res.yxj);
           // 第十轮 p25-5：大字直接写老话，不写「是平常事」（和下面「会有女子来、婚姻事」对不上，有趣的埋了）
           const head = sides ? sides.map((x) => `${x.who}：${x.say}`).join('；') : `${name}：${calmOf(res.yxj)}`;
+          const kept = keptNote(res.yxj); // 分左右的几样里没有这种句子
           const verdict = !sides ? VERDICT[tone] : sides[0].tone === sides[1].tone ? `左右都${VERDICT[tone]}` : `${sides[0].who}${VERDICT[sides[0].tone]}，${sides[1].who}${VERDICT[sides[1].tone]}`;
           return (
             <>
@@ -66,7 +67,8 @@ export default function ZhanyanTool() {
               <Answer
                 tone={tone}
                 // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
-                say={tidy(`${verdict}。这是《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰说法就不同${res.key === SIGNS.find((x) => /眼/.test(x.plain || x.key))?.key ? '，和俗话「左眼跳财，右眼跳灾」不是一回事' : ''}；老话听听就好。`)}
+                // f30-5：时辰放句首（原「这是《玉匣记》按｜寅时（3–5 点，凌晨）说的」，时辰带括号不拆，头一行在「按」后面空出一截）
+                say={tidy(`${verdict}。${PERIOD[res.zhi]}，《玉匣记》是这么说的，换个时辰说法就不同${res.key === SIGNS.find((x) => /眼/.test(x.plain || x.key))?.key ? '，和俗话「左眼跳财，右眼跳灾」不是一回事' : ''}；老话听听就好。${kept && `${kept}。`}`)}
                 head={head}
               />
               <Todo
@@ -77,7 +79,7 @@ export default function ZhanyanTool() {
                   ...(BODY.includes(res.key) ? ['身上这些感觉多半是累了、睡得少，早点休息；老是不停或不舒服，去看医生。'] : []),
                 ]}
               />
-              <ShareBar tool="眼跳耳鸣占" path="zhanyan" big={head} lines={[`${PERIOD[res.zhi]}，${verdict}`, '老话听听就好']} />
+              <ShareBar tool="眼跳耳鸣占" path="zhanyan" big={head} lines={[`${PERIOD[res.zhi]}，${verdict}`, ...(kept ? [kept] : []), '老话听听就好']} />
               <More title="十二个时辰的原话">
                 <div className="dj-table is-short1 is-time">
                   <table>

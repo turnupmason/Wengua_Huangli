@@ -76,7 +76,7 @@ function parseGua(): Record<string, GuaTable> {
 }
 export const GUA_TABLE = parseGua();
 /** 本月《永吉》月家吉、凶星到坐山或向首。 */
-function guaStars(shan: string, yearGz: string, monthNo: number): { good: string[]; bad: string[] } {
+export function guaStars(shan: string, yearGz: string, monthNo: number): { good: string[]; bad: string[] } {
   const t = GUA_TABLE[GONG[shan]];
   const good: string[] = [];
   const bad: string[] = [];

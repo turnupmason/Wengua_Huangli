@@ -52,9 +52,12 @@ describe('定下的日子：选日子、加到日历、日课单、做七同一�
   });
   it('p20-3：日历订阅带「我拜的神」，前一晚提醒；名字不对回 400', () => {
     const t = calendarOf(new URLSearchParams({ k: 'god', g: '观音菩萨,关圣帝君' }), new Date('2026-12-22T12:00:00Z'))!;
-    expect(t.match(/SUMMARY:观音菩萨神诞/g)).toHaveLength(2);
+    // 2026-12-24（D-0047 第 55 条）：照书上的叫法——观音六月十九是成道日，关帝多一天五月十三降神日
+    expect(t.match(/SUMMARY:观音菩萨神诞/g)).toHaveLength(1);
+    expect(t).toMatch(/SUMMARY:观音菩萨成道日/);
     expect(t).toMatch(/SUMMARY:关圣帝君神诞/);
-    expect(t.match(/BEGIN:VALARM/g)).toHaveLength(3);
+    expect(t).toMatch(/SUMMARY:关圣帝君降神日/);
+    expect(t.match(/BEGIN:VALARM/g)).toHaveLength(4);
     expect(calendarOf(new URLSearchParams({ k: 'god', g: '某某' }))).toBeNull();
     expect(calendarOf(new URLSearchParams({ k: 'god' }))).toBeNull();
   });

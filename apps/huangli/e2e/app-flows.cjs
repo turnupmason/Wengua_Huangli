@@ -1,0 +1,71 @@
+/**
+ * App 才有的弹层和原生那几样，逐个点到再看（2026-12-24；e2e/app-walk.cjs 只走各页打开时的样子）：
+ * 设置菜单、账号弹层（没登录、登录后免费、登录后会员）、开通卡各种回法（查到价、查不到、点了取消、失败、恢复购买）、
+ * Apple 登录取消与失败、提醒的三种权限、断网、三样的老地址、搜三样、横屏。虚构账号，不连真服务、不走真付款。
+ * node e2e/app-flows.cjs http://127.0.0.1:6443 <输出目录> [名字含]   环境变量 W H FS DARK 同 app-walk。有不对的退出码 1。
+ */
+process.env.APP = '1';
+const { webkit } = require('playwright'); const fs = require('fs');
+const { open, SIGNED } = require('./screens.cjs'); const { look, chrome, ARGS } = require('./app-walk.cjs');
+const [,, BASE, OUT = '.', only = ''] = process.argv; if (!BASE) throw new Error('用法：node e2e/app-flows.cjs <网址> <输出目录> [名字含]');
+const W = +(process.env.W || 402), H = +(process.env.H || 874);
+const J = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
+const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 60 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } };
+const tap = (text) => async (page) => { await page.getByRole('button', { name: text }).first().click(); };
+const ME = { 'huangli.jia.v1': { name: '我', single: true, sex: '男', birth: '1998-05-16' } };
+const sheet = '.acct-body, .acct-sheet, [role=dialog]';
+/** must：这一屏一定要有的话；not：一定不能有的。in：只看这一块里的字（默认整页）。 */
+const FLOWS = [
+  { name: '首次启动-脚本还没到', hash: '', boot: true, must: [/问卦•黄历/], not: [/登录|官网/] },
+  { name: '设置菜单', hash: '#/today', run: tap(/^设置/), in: '.app-fs-menu', must: [/提醒与小组件/, /字号/, /繁體/], not: [/深浅色|日历提醒/] },
+  { name: '账号-没登录', hash: '#/account', in: sheet, must: [/通过 Apple 登录/, /邮箱/], not: [/Google|约合|银行卡|Stripe|网页/] },
+  { name: '开通-没登录', hash: '#/today?join=1', in: sheet, must: [/先免费试 7 天/, /通过 Apple 登录/, /苹果账户/, /提前至少 24 小时/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付/] },
+  { name: 'Apple 登录-点了取消', hash: '#/account', native: { apple: 'cancel' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/通过 Apple 登录/], not: [/未完成|请重试|失败/] },
+  { name: 'Apple 登录-没成', hash: '#/account', native: { apple: 'fail' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/登录未完成，请重试。/] },
+  { name: '账号-免费-查到价', hash: '#/account', signed: true, free: true, in: sheet, must: [/免费版/, /\$29\.99 \/ 年/, /\$5\.99 \/ 月/, /免费试 7 天/, /恢复购买/, /使用条款/, /隐私政策/, /App Store 处理/, /删除账号/], not: [/约合|银行卡|Stripe|网页|官网已选|开发测试/] },
+  { name: '账号-免费-试用过了', hash: '#/account', signed: true, free: true, native: { trial: false }, in: sheet, must: [/按年续费/, /按月续费/, /续费金额为 \$29\.99 \/ 年 或 \$5\.99 \/ 月/], not: [/免费试 7 天|先免费试/] },
+  { name: '账号-免费-查不到价', hash: '#/account', signed: true, free: true, native: { offers: 'none' }, in: sheet, must: [/暂不可用/, /重新查价/, /可在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/免费试 7 天/, /订阅管理页/] },
+  { name: '账号-免费-没连上商店', hash: '#/account', signed: true, free: true, native: { offers: 'fail' }, in: sheet, must: [/重新查价/] },
+  { name: '开通-点了取消', hash: '#/account', signed: true, free: true, native: { buy: 'cancel' }, run: tap(/年度会员/), in: sheet, must: [/年度会员/], not: [/失败|未完成|没成|出错/] },
+  { name: '开通-没成', hash: '#/account', signed: true, free: true, native: { buy: 'fail' }, run: tap(/年度会员/), in: sheet, must: [/[\u4e00-\u9fa5]/], not: [/purchase|undefined|Error/] },
+  { name: '恢复购买-没有记录', hash: '#/account', signed: true, free: true, run: tap(/恢复购买/), in: sheet, must: [/没有|未找到|没查到/], not: [/undefined|Error/] },
+  { name: '账号-会员', hash: '#/account', signed: true, native: { member: true }, run: async (page) => { await page.getByText('取消续费与申请退款').click(); }, in: sheet, must: [/会员/, /退出登录/, /删除账号/, /App Store 购买请在 iPhone「设置」里苹果账户的「订阅」里取消续费/], not: [/网页购买|Stripe|银行卡/, /退款由 Apple 处理/ /* 上一句说过退款找 Apple 了 */] },
+  { name: '存一份-登录后', hash: '#/cunfen', signed: true, ls: ME, must: [/存成一个文件/], not: [/问过的事|我的梦|换浏览器/] },
+  { name: '提醒-还没问过', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'prompt' }, must: [/手机还没问过要不要允许通知/, /现在就问/] },
+  { name: '提醒-不允许', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'denied' }, must: [/手机没允许通知/, /打开手机设置/] },
+  { name: '提醒-允许了', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'granted' }, must: [/放到桌面和锁屏/], not: [/没允许通知|还没问过/] },
+  { name: '提醒-问了不给', hash: '#/tixing', ls: ME, native: { notify: 'prompt', ask: 'denied' }, run: async (page) => { await page.getByRole('switch').first().click(); }, must: [/手机没允许通知/] },
+  { name: '三样的老地址-小六壬', hash: '#/tuisuan/xiaoliuren', must: [/开门、安灶、动工方位/] },
+  { name: '三样的老地址-解梦', hash: '#/tuisuan/jiemeng?my=1', must: [/开门、安灶、动工方位/] },
+  { name: '三样的老地址-眼跳', hash: '#/tuisuan/zhanyan', must: [/开门、安灶、动工方位/] },
+  { name: '反馈', hash: '#/fankui', must: [/[\u4e00-\u9fa5]/] },
+  { name: '横屏-今日', hash: '#/today', ls: ME, w: 874, h: 402, safe: '0,21,62,62', must: [/[\u4e00-\u9fa5]/] },
+  { name: '横屏-选日子', hash: '#/pick?e=banjia', ls: ME, w: 874, h: 402, safe: '0,21,62,62', must: [/[\u4e00-\u9fa5]/] },
+  { name: '小屏-今日', hash: '#/today', ls: ME, w: 375, h: 667, safe: '20,0,0,0', top: 20, bottom: 0, must: [/[\u4e00-\u9fa5]/] },
+  { name: '小屏-账号免费', hash: '#/account', signed: true, free: true, w: 375, h: 667, safe: '20,0,0,0', top: 20, bottom: 0, in: sheet, must: [/恢复购买/] },
+];
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const b = await webkit.launch(), all = [], tag = `${process.env.FS ? '-' + process.env.FS : ''}${process.env.DARK ? '-深' : ''}`;
+  for (const f of FLOWS.filter((x) => x.name.includes(only))) {
+    const w = f.w ?? W, h = f.h ?? H, bad = [];
+    const { page, ctx, errs } = await open(b, 'about:blank#', { name: f.name, hash: '', ls: {}, at: f.at ?? '2026-12-24T10:05' }, { width: w, height: h, fs: process.env.FS, dark: !!process.env.DARK, native: f.native });
+    await ctx.addCookies([...(f.free ? [{ name: 'au', value: 'free', url: BASE }] : []), ...(f.safe ? [{ name: 'safe', value: f.safe, url: BASE }] : [])]);
+    await page.addInitScript((o) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); } catch { /* 无痕 */ } }, J({ ...f.ls, ...(f.signed ? SIGNED : {}) }));
+    if (f.boot) await page.route(/\/assets\/index-[^/]*\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: '' })); // 回一个空脚本：停在开页那一屏（一直不回的话页面算没载完，截不了图）
+    try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot ? 1500 : 600); if (!f.boot) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
+    const text = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((x) => x.innerText).join('\n'), f.in ?? 'body').catch(() => '');
+    if (f.in && !text) bad.push(`没有这一块：${f.in}`);
+    for (const re of f.must ?? []) if (!re.test(text)) bad.push(`该有没有：${re}`);
+    for (const re of f.not ?? []) { const m = re.exec(text); if (m) bad.push(`不该有：…${text.slice(Math.max(0, m.index - 16), m.index + 24).replace(/\s+/g, ' ')}…`); }
+    const args = [f.top ?? (h < w ? 0 : ARGS[0]), f.bottom ?? (h < w ? 21 : ARGS[1]), ARGS[2], ARGS[3], ...(h < w ? [62, 62] : [])];
+    bad.push(...await page.evaluate(look, args).catch((e) => ['量不了 ' + String(e).slice(0, 80)]), ...errs.map((e) => '脚本报错 ' + e.slice(0, 160)));
+    fs.writeFileSync(`${OUT}/${f.name}${tag}.txt`, await page.evaluate(() => document.body.innerText).catch(() => ''));
+    if (process.env.SHOT !== '0') { await page.evaluate(chrome, args).catch(() => {}); await page.screenshot({ path: `${OUT}/${f.name}${tag}.png`, timeout: 12000 }).catch((e) => bad.push('截不了图：' + String(e.message).split('\n')[0])); await page.evaluate(() => document.getElementById('au-chrome')?.remove()).catch(() => {}); await page.screenshot({ path: `${OUT}/${f.name}${tag}-全.png`, fullPage: true }).catch(() => {}); }
+    console.log(`${bad.length ? '✗' : '✓'} ${f.name}${bad.map((x) => '\n   ' + x).join('')}`); all.push(...bad);
+    await ctx.close();
+  }
+  await b.close();
+  console.log(all.length ? `有 ${all.length} 条不对` : 'App 才有的弹层和原生那几样：都对');
+  process.exit(all.length ? 1 : 0);
+})();

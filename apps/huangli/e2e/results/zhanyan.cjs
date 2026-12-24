@@ -9,4 +9,7 @@ module.exports = [
   { name: '结果-眼跳耳鸣-打喷嚏平', hash: Z, run: see('嚏喷', '酉') },
   { name: '结果-眼跳耳鸣-狗叫原话重', hash: Z, run: see('犬嚎', '戌') },
   { name: '结果-眼跳耳鸣-心惊', hash: Z, run: see('心惊', '戌') },
+  // 原句里拿不准的几个字照原文（D-0047 第 73 条）
+  { name: '结果-眼跳耳鸣-打喷嚏照原文', hash: Z, run: async (page) => { await see('嚏喷', '丑')(page); await page.getByText('「女人默息」这几个字照原文').first().waitFor({ timeout: 5000 }); } },
+  { name: '结果-眼跳耳鸣-灯火窜照原文', hash: Z, run: async (page) => { await see('火逸', '卯')(page); await page.getByText('「亨退之兆」这几个字照原文').first().waitFor({ timeout: 5000 }); } },
 ];

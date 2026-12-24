@@ -6,6 +6,7 @@ import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type ReactNod
 import { bornOn, kidMarks, loadStore, meBirth, useJia } from '../services/jia';
 import { ANNIV, asks, askSay, chainOf, doneOnce, doneSay, finWord, giftHash, giftOf, isCare, memoDone, SCHOOL, TEMPLE, VAX, type Chain } from '../domain/after';
 import { nowClock, type EventId } from '../domain/almanacShared';
+import { CALENDAR_ONLY } from '../domain/flags';
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { leftSay } from '../domain/countdown';
 import { amLocal } from '../domain/decisive';
@@ -538,7 +539,7 @@ function PassAsk({ item }: { item: LineItem }) {
   return (
     <div className="next-thing">
       <NextMian name={item.of!} />
-      <div className="home-acts">{(['过', '不'] as const).map((k) => <button key={k} type="button" onClick={() => { void import('../domain/asks').then((m) => m.quietExam(item.date)); putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setOff(k); }}>{k === '过' ? '过了' : '没过，或不用记'}</button>)}</div>
+      <div className="home-acts">{(['过', '不'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setOff(k); }}>{k === '过' ? '过了' : '没过，或不用记'}</button>)}</div>
       <NextOn of={item.of} />
     </div>
   );
