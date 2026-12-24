@@ -7,7 +7,7 @@ import { ZhDate } from '../../JiaCard';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
 import { Answer, Basis, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
-import { isLichunDay, jiaNames, useJia, yearGz } from '../../../services/jia';
+import { gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
 import { examDays } from '../../../services/picked';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
@@ -15,6 +15,8 @@ import { laoJi } from '../../../domain/plain';
 import { PERIOD } from '../../../domain/hourSay';
 import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';
+import './Shendan.css';
+import './Benming.css';
 
 /** 第十轮 p27-1 p35-1 p06-3：文昌日里去掉诸事不宜、以及「选日子」考试面试和入学拜师都凶的日子；只有一样不凶的写明只宜哪一样；那个时辰凶的也不叫人挑。取不到（断网）给 null。 */
 type Good = { days: { date: string; use: string }[]; hour: boolean; /** 第十一轮 r22-5：上面几天都不宜考试面试的，往后找最近一天宜的（'' 一年里都没有）。 */ exam?: string };
@@ -59,6 +61,7 @@ export default function WenchangTool() {
     ...(jia.nvBirth ? [{ name: n1, birth: jia.nvBirth, time: jia.nvTime }] : []),
   ])].filter((x) => x.birth <= now.date);
   const people = [...kids.map((k) => ({ name: k.name, birth: k.birth, time: k.time })), ...adults];
+  // 生年干支用全站那一个算法（jia.ts 的 gzFor：家里人按填的时刻、大人还按出生地；不是家里人的按当天），和今日页、本命同一个属相
   const k0 = kids.length === 1 ? kids[0] : !kids.length && adults.length === 1 ? adults[0] : undefined;
   // 选日子里定过考试的，日子带过来（N07-F、N29-8）
   const saved = useSaved<F>(), fixed = examDays().find((d) => d >= now.date);
@@ -90,7 +93,7 @@ export default function WenchangTool() {
     ok();
     setRan(form);
     noteBirth(form);
-    const gz = yearGz(form.birth, form.time)!;
+    const gz = gzFor(jia, form.birth)!;
     const r = wenchang(gz, now.date, form.exam || undefined);
     setRes(r);
     setGood(undefined);
@@ -123,10 +126,11 @@ export default function WenchangTool() {
         note="文昌位按学生出生那年定，立春前出生的算上一年。"
       >
         {people.length > 0 && (
-          <p className="alm-place-pick pro-wide">
-            {kids.length && !adults.length ? '哪个孩子：' : '用「我家」里谁的生日：'}
+          // 第三十批：原是行内带冒号的细字；改成和本命「看谁」一样标签在上
+          <div className="alm-place-pick sd-pick pro-wide bm-who" role="group" aria-labelledby="wc-who">
+            <span id="wc-who">{kids.length && !adults.length ? '哪个孩子' : '用「我家」里谁的生日'}</span>
             {people.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '' })}>{k.name}</button>)}
-          </p>
+          </div>
         )}
         <Bad at={at('birth')}><label>学生生日（公历）<DateBox type="date" value={form.birth} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ birth: e.target.value, who: '', time: '' })} /><ZhDate value={form.birth} /></label></Bad>
         <Bad at={at('exam')}><label>考试日子（选填）<DateBox type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>
@@ -135,17 +139,22 @@ export default function WenchangTool() {
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
           const m = mainZhi(res);
+          const by = (book: string) => res.wenchang.find((x) => x.books.includes(book))!.zhis;
           const days = good?.days ?? [];
-          const chong = CHONG(yearGz(ran.birth, ran.time)![1]) === m.zhi;
+          const chong = CHONG(gzFor(jia, ran.birth)![1]) === m.zhi;
           const year = now.date.slice(0, 4);
           const exam = res.exam;
           const examOk = !!exam && exam.dayGz[1] === m.zhi;
+          // 第三十批：考试那天逢另一说的文昌支（甲、乙年生的，《永宁通书》合说「巳午」），不说「不是文昌日」。
+          // D-0047 第 3 条：各书的表按各书自己的排法用，不借——说到日子的只有《永宁》（按生年）；按当年天干排的四部是修造选方位用的，不拿来说「文昌日」
+          const examAlso = !!exam && !examOk && exam.books.length > 0;
           // 第八轮 P8（n2-B2 x5-B4）：文昌时辰落在夜里（亥、子、丑、寅，21 点到早 5 点）的，直说用不上，白天按日子办
           const night = '亥子丑寅'.includes(m.zhi);
           // 第八轮 P8（k16-B3 z1-T4）：不是从「我家」点的孩子、生日在 18 年前的，是考生自己，不叫「孩子」
           const adult = !kids.some((k) => k.name === ran.who && k.birth === ran.birth) && ran.birth <= `${Number(now.date.slice(0, 4)) - 18}${now.date.slice(4)}`;
           const kidWord = adult ? '考生' : '孩子';
           const baby = small(ran.birth) && !ran.exam;
+          const examSay = exam ? `${md(exam.date, year)}${examOk ? '正是文昌日' : examAlso ? '也算文昌日' : '不是文昌日'}` : '';
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
@@ -157,7 +166,7 @@ export default function WenchangTool() {
                 say={tidy(`老书说文昌星管读书、考试，方位按${kidWord}出生那年定，罗盘上叫「${m.zhi}」位。${baby ? '孩子还小，先知道以后书桌放哪边就好，不用挑日子。' : ''}`)}
                 rows={[
                   // 填了考试那天的，先答这一天（N29-8）
-                  ...(exam ? [['考试那天', <>{examOk ? `${md(exam.date, year)}正是文昌日` : `${md(exam.date, year)}不是文昌日`}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : '文昌日 12 天才一次，不逢也不要紧'}；考试、面试的日子改不了，照常去就好。`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}` /* 不带去时辰盘：考试的钟点改不了，不给看一片「大凶」（N07e-1） */}>看那天</a>{/* 第十轮 z7-N2：改不了的日子只留「照常去」，不把「凶」摆在好兆头旁边（D-0037 Q7 B 的等级到「选日子」里看） */}</small></>] as [string, ReactNode]] : []),
+                  ...(exam ? [['考试那天', <>{examSay}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : examAlso ? `按${exam.books.join('')}的说法，逢「${exam.dayGz[1]}」也是文昌日` : '文昌日 12 天才一次，不逢也不要紧'}；考试、面试的日子改不了，照常去就好。`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}` /* 不带去时辰盘：考试的钟点改不了，不给看一片「大凶」（N07e-1） */}>看那天</a>{/* 第十轮 z7-N2：改不了的日子只留「照常去」，不把「凶」摆在好兆头旁边（D-0037 Q7 B 的等级到「选日子」里看） */}</small></>] as [string, ReactNode]] : []),
                   ...(baby || exam /* 几天后就考的，不推大半年后的文昌日（r06-32-6） */ ? [] : [['挑日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => look(m.zhi)}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : !days.length ? <>这三个月没有合适的<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，不用特意挑；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></> : <>{days.map((x) => <span key={x.date} className="cx-nw" style={{ display: 'block' }}>{`${md(x.date, year)}${x.use ? `（宜${x.use}）` : ''}`}</span>)}<small>{tidy(`文昌日 12 天一次；黄历说考试、入学都不宜的已经去掉${good?.exam ? `。上面的日子都不宜约考试、面试；要约的，最近一个合适的文昌日是${md(good.exam, year)}` : good?.exam === '' ? '。往后近一年的文昌日都不宜约考试、面试，要约的到「选日子」挑' : ''}`)}</small></>] as [string, ReactNode]]),
                   // 第十轮 z7-N3：夜里的时辰用不上，不占一行（收在「各部古书怎么说」）；那几天时辰盘上凶的也不列
                   ...(good?.hour && !night ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),
@@ -166,23 +175,28 @@ export default function WenchangTool() {
               {adult && <SaveBirth me={ran} />}
               <Todo
                 items={[
-                  tidy(`${baby ? '以后上学了，' : ''}站在家里或${adult ? '自己' : '孩子'}房间正中，用手机指南针找到${dirOf(m.zhi)}边，书桌放在那一边。`),
+                  tidy(`${baby ? '以后上学了，' : ''}站在家里或${adult ? '自己' : '孩子'}房间正中，用手机指南针找到${dirOf(m.zhi)}，书桌放在那一边。`),
                   ...(days.length && !baby && !exam ? [tidy(`拜师、第一次上课、报名${days.every((d) => d.use === '入学拜师') ? '' : '、约面试'}这类能自己定时间的事，挑上面的日子${good?.hour && !night ? `，${PERIOD[m.zhi]}去办` : '，白天照常的时间去办'}。`)] : []),
                   baby ? '' : '考试、面试、上课的时间是别人定的，改不了也没关系。',
                 ]}
               />
-              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`} lines={[`书桌放在房间的${dirOf(m.zhi)}边`, ...(days.length ? [`文昌日：${days.map((d) => md(d.date, year)).join('、')}`] : [])]} />
+              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`} lines={[`书桌放在房间里${dirOf(m.zhi)}那一边`, ...(exam ? [`考试那天：${examSay}`] : days.length && !baby ? [`文昌日：${days.map((d) => `${md(d.date, year)}${d.use ? `（宜${d.use}）` : ''}`).join('、')}`] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}
               <More title={m.others.length ? '各部古书怎么说（有一处不同）' : '各部古书怎么说'}>
+                <h4>按出生那年排的</h4>
                 <ul className="dj-list">
-                  {res.wenchang.map((x) => <li key={x.zhis}>{tidy(`${x.books.join('')}：${zhiSay(x.zhis)}`)}</li>)}
+                  <li>{tidy(`《永宁通书》：${zhiSay(by('《永宁通书》'))}。书上说修屋用这一方，或用这一支的日子、时辰。`)}</li>
+                  <li>{tidy(`《选择求真》：也按出生那年，取「${by('《选择求真》')}」；用的时候要把修造那年的太岁放进九宫，看它飞到哪一方，是修房子的办法，这里不排。`)}</li>
                 </ul>
-                {m.others.length > 0 && <p>{tidy(`${m.others.map((o) => zhiSay(o.zhi)).join('、')}也有书说是文昌位，放那边也行。`)}</p>}
+                {m.others.length > 0 && <p>{tidy(`《永宁通书》把甲、乙两年合在一起说「巳午」，${m.others.map((o) => zhiSay(o.zhi)).join('、')}也算文昌位，放那边也行。`)}</p>}
                 <p>{tidy(`老书还说逢「${m.zhi}」的时辰（${PERIOD[m.zhi]}）也是文昌时${night ? '；这个时辰在夜里，一般用不上' : ''}。`)}</p>
+                <h4>按当年排的</h4>
+                <p>{tidy(`${exam ? '考试那年' : '今年'}（${res.year.gz}年）：${res.year.wenchang.map((x) => `${x.books.join('')}排在${zhiSay(x.zhis)}`).join('，')}。`)}</p>
+                <p>{tidy(`这几部是按当年的天干排，修房子、动土选方位用的，每年换；书上没说拿来挑日子，和按出生那年的不是一回事。《协纪辨方书》还说这是算命的办法，官方的历书不用。`)}</p>
               </More>
               <More title="另外几种老说法（一般用不上）">
                 <p>{tidy(`这几样是旧时修房子、动土时才用的：在这一方修整，说是有利功名。现在一般不必照做，了解一下就好。`)}</p>
                 <h4>科名山</h4>
-                <p>{tidy(`《永宁通书》：出生年天干「${res.gan}」属${res.keming}，属${res.keming}的方位就是科名山。`)}</p>
+                <p>{tidy(`《永宁通书》：出生年天干「${res.gan}」属${res.keming}，属${res.keming}的方位就是科名山；书上没列是哪几座山。`)}</p>
                 <h4>土曲星、官国星</h4>
                 <p>{tidy(`${exam ? '考试那年' : '今年'}土曲星在${zhiSay(res.tuqu.year)}、官国星在${zhiSay(res.guanguo.year)}；${exam ? '考试那个月' : '这个月'}土曲星在${zhiSay(res.tuqu.month)}、官国星在${zhiSay(res.guanguo.month)}。每年每月都换地方。`)}</p>
               </More>

@@ -91,10 +91,15 @@ export const SHEN_ALIAS: Record<string, string> = {
   天公: '玉皇', 天公生: '玉皇', 天公祖: '玉皇', 天公伯: '玉皇', 伯公: '土地', 大伯公: '土地', 福德公: '土地', 观音妈: '观音', 观音娘娘: '观音', 妈祖婆: '天妃', 灶君公: '灶君', 灶君爷: '灶君',
   玉帝: '玉皇', 玉皇大帝: '玉皇', 孔夫子: '孔子', 吕洞宾: '吕纯阳', 老子: '太上老君', 佛祖: '释迦', 如来: '释迦', 二郎神: '二郎真君',
   张飞: '翼德', 岳飞: '岳元帅', 赵公明: '赵元帅', 城隍爷: '城隍', 药王爷: '药王',
+  // 第三十批二轮：提醒页上能勾的十四位，照那里的叫法在这里都要找得到（原来「文昌帝君」「释迦佛」找不到：书里写文昌梓潼帝君、释迦文佛）；同一位的别的叫法一并补上，仍旧只加别名、不补日子
+  文昌帝君: '文昌', 释迦佛: '释迦', 释迦牟尼: '释迦', 释迦牟尼佛: '释迦', 观世音: '观音', 观世音菩萨: '观音', 观音大士: '观音', 地藏菩萨: '地藏', 弥勒菩萨: '弥勒', 药师佛: '药师',
+  真武大帝: '真武', 北帝: '真武', 关帝爷: '关圣', 土地神: '土地', 财神爷: '财神', 老君爷: '太上老君', 道德天尊: '太上老君', 吕祖: '吕纯阳', 孔圣人: '孔子', 仓颉: '苍颉', 西王母: '王母', 马王爷: '马神',
+  斗姆: '斗母', 斗姥: '斗母', 斗姆元君: '斗母', 斗姥元君: '斗母', 碧霞元君: '泰山顶上娘娘', 泰山奶奶: '泰山顶上娘娘', 泰山娘娘: '泰山顶上娘娘', 邱祖: '邱真人', 丘祖: '邱真人', 丘处机: '邱真人', 邱处机: '邱真人', 长春真人: '邱真人',
 };
+/** 查的那位在书里的写法（「关公」→ 书里的名号）；日历事件的标题也按它挑那一句。 */
+export const shenKey = (q: string) => { const k0 = q.replace(/\s/g, '').replace(/(圣诞|诞辰|生日|的)$/, ''); return SHEN_ALIAS[k0] ?? k0; };
 export function findShen(q: string, y: number): { m: number; d: number; to: number; text: string; ten: boolean; date: string | null }[] {
-  const k0 = q.replace(/\s/g, '').replace(/(圣诞|诞辰|生日|的)$/, '');
-  const k = SHEN_ALIAS[k0] ?? k0;
+  const k = shenKey(q);
   if (!k) return [];
   return SHENDAN.filter(([, , , , t]) => t.includes(k)).map(([m, d, to, ten, text]) => {
     const n = LunarMonth.fromYm(y, m)?.getDayCount() as number | undefined;
@@ -109,7 +114,7 @@ export function jieCaishen(date: string): string {
   return d >= date ? d : ymd(Lunar.fromYmd(y + 1, 1, 5).getSolar());
 }
 
-/** 从 date 的第二天起，往后找 n 个有神诞或斋日的日子（最多看一年，不过 2099 年底）；下一个初一、十五还没列到的接着补上（第十一轮 r05-8），中间的斋日一天不漏（r05-30-2）。 */
+/** 从 date 的第二天起，往后找 n 个有神诞或斋日的日子（最多看一年，不过 2099 年底）；下一个初一、十五还没列到的接着补上（第十一轮 r05-8），中间的神诞、斋日一天不漏（r05-30-2；第三十批：原来补的这一段只收斋日，神诞被跳过）。 */
 export function nextDays(date: string, n: number): DayInfo[] {
   const out: DayInfo[] = [];
   let s = Solar.fromYmd(...(date.split('-').map(Number) as [number, number, number]));
@@ -118,7 +123,7 @@ export function nextDays(date: string, n: number): DayInfo[] {
     s = s.next(1);
     if (s.getYear() > 2099) break;
     const x = info(s.getLunar());
-    if (out.length < n ? x.shen.length || x.zhai : x.zhai || ((x.lunar.d === 1 || x.lunar.d === 15) && !has(x.lunar.d))) out.push(x);
+    if (x.shen.length || x.zhai) out.push(x);
   }
   return out;
 }
