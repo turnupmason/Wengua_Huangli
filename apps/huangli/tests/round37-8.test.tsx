@@ -1,0 +1,102 @@
+/** 第三十批第 8 组：我的、提醒、这一周、人情账、过得顺不顺。每条照原步骤复现；资料全是虚构的。 */
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { occurrences } from '../src/domain/familyDays';
+import { shunSays } from '../src/domain/shun';
+import { addFamily, readFamily } from '../src/services/family';
+import { readGifts } from '../src/services/gifts';
+import { FamilyDays } from '../src/ui/FamilyDays';
+import { GiftsView } from '../src/ui/GiftsView';
+import { ShunView } from '../src/ui/ShunView';
+
+process.env.TZ = 'Asia/Shanghai';
+const TODAY = '2026-12-24';
+beforeEach(() => { localStorage.clear(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${TODAY}T10:05:00+08:00`)); });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+const text = (el: Element | null = document.body) => el!.textContent!.replace(/[\u2060\u200b\s]/g, '');
+const tap = (c: Element, t: string) => fireEvent.click([...c.querySelectorAll('button')].find((b) => text(b) === t.replace(/\s/g, ''))!);
+const src = (f: string) => readFileSync(`src/${f}`, 'utf8');
+
+describe('我的：家里的日子', () => {
+  it('发给家人：每个日子和上面那一行同一个叫法（原来「结婚」写成「结婚结婚」、「财神圣诞」写成「财神」）', () => {
+    addFamily([{ kind: 'wed', name: '结婚', m: 5, d: 20, from: '2020-05-20' }, { kind: 'cert', name: '', m: 9, d: 9, from: '2019-09-09' }, { kind: 'god', name: '财神', m: 1, d: 5 }, { kind: 'birth', name: '妈妈', m: 11, d: 28 }, { kind: 'ji', name: '爷爷', m: 11, d: 10, from: '2026-12-18' }]);
+    const r = render(<FamilyDays />);
+    tap(r.container, '发给家人');
+    const said = [...r.container.querySelectorAll('.home-form label > span')].map((x) => text(x));
+    // 行上的叫法（不带第几周年）就是发出去时看到的叫法
+    for (const x of readFamily()) expect(said).toContain(occurrences({ ...x, from: undefined }, TODAY)[0].title);
+    expect(said).toEqual(expect.arrayContaining(['结婚纪念日', '领证纪念日', '财神圣诞', '妈妈的农历生日', '爷爷的忌日']));
+    expect(said.join()).not.toMatch(/结婚结婚|周年/);
+  });
+  it('农历生日的年份：太早、还没到、不是四位数，各说各的', () => {
+    const r = render(<FamilyDays />);
+    tap(r.container, '＋记一个日子');
+    const set = (label: string, v: string) => fireEvent.change(r.container.querySelector(`[aria-label="${label}"]`)!, { target: { value: v } });
+    fireEvent.change(r.container.querySelector('input[maxlength="12"]')!, { target: { value: '太奶奶' } });
+    set('农历几月', '3'); set('农历初几', '8');
+    const year = (v: string) => { fireEvent.change(r.container.querySelector('input[maxlength="4"]')!, { target: { value: v } }); tap(r.container, '记下'); return text(r.container.querySelector('[role="alert"]')); };
+    expect(year('1846')).toMatch(/1900年以前的换算不了。年份空着就行/);
+    expect(year('2030')).toMatch(/这一天还没到.*出生年份再看一下/);
+    expect(year('195')).toMatch(/年份写四位数/);
+    expect(year('abcd')).toMatch(/年份写四位数/);
+    expect(readFamily()).toEqual([]);
+    fireEvent.change(r.container.querySelector('input[maxlength="4"]')!, { target: { value: '1930' } }); tap(r.container, '记下');
+    expect(readFamily()).toMatchObject([{ kind: 'birth', name: '太奶奶', m: 3, d: 8, from: '1930-04-06' }]); // 1930 年三月初八 = 公历 4 月 6 日
+  });
+  it('选「别的」时，「什么日子」只指那一个输入框（读屏不把那排按钮也念成「什么日子」）', () => {
+    const r = render(<FamilyDays />);
+    tap(r.container, '＋记一个日子'); tap(r.container, '别的');
+    expect(r.container.querySelectorAll('[aria-label="什么日子"]').length).toBe(0);
+    expect(r.getByRole('group', { name: '记哪一种' })).toBeTruthy();
+    expect(r.getByLabelText('什么日子').tagName).toBe('INPUT');
+  });
+  it('「以后每月都不记了」能撤回：名字以「去掉」开头，全站的撤回条才认', () => {
+    expect(src('ui/MineView.tsx')).toMatch(/aria-label=\{`去掉每月的\$\{x\.name\}`\}.*>以后每月都不记了</);
+    expect(src('ui/Feel.tsx')).toMatch(/去掉/); // 撤回条认的就是这两个字打头
+  });
+  it('没取到会员状态时，「我们家的一年」不叫人「免费试」', () => {
+    expect(src('ui/MineView.tsx')).toMatch(/state === 'error' \? '刚才没连上。开过会员的，点开重试'/);
+  });
+});
+
+describe('人情账', () => {
+  it('钱数写成全角、带逗号、带「元」都认；乱写的照旧拦住', () => {
+    const r = render(<GiftsView />);
+    const put = (who: string, n: string) => { const [a, b] = r.container.querySelectorAll<HTMLInputElement>('.home-form input:not([type="date"])'); fireEvent.change(a, { target: { value: who } }); fireEvent.change(b, { target: { value: n } }); tap(r.container, '记下'); return text(r.container.querySelector('.home-form [role="status"]')); };
+    expect(put('二姨', '１０００')).toBe('记下了：二姨，收1000元。');
+    expect(put('阿强', '1,200')).toBe('记下了：阿强，收1200元。');
+    expect(put('表妹', '500元')).toBe('记下了：表妹，收500元。');
+    expect(put('老板', 'abc')).toMatch(/多少钱只写数字/);
+    expect(put('老板', '-5')).toMatch(/多少钱只写数字/);
+    expect(Object.values(readGifts()).map((g) => g.n).sort()).toEqual([1000, 1200, 500]);
+  });
+  it('「细看」留在名字右边：人情账那一行两栏', () => {
+    expect(src('ui/next.css')).toMatch(/\.guonian \.home-rows li:has\(> button\[aria-expanded\]\) \{ grid-template-columns: 1fr auto; align-items: start; \}/);
+  });
+});
+
+describe('过得顺不顺', () => {
+  it('「不顺 9 天」不拆成「不｜顺 9 天」：一小句一小句折行', () => {
+    const all = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`2026-12-${String(10 + i).padStart(2, '0')}`, { v: [1, 0, -1][i % 3] }]));
+    localStorage.setItem('huangli.shun.v1', JSON.stringify(all));
+    expect(shunSays(all as never)[0]).toBe('记了 9 天：顺 3 天，平常 3 天，不顺 3 天。');
+    const r = render(<ShunView />);
+    const parts = [...r.container.querySelectorAll('p > .nobr')].map((x) => text(x));
+    expect(parts).toEqual(expect.arrayContaining(['记了9天：', '顺3天，', '平常3天，', '不顺3天。']));
+  });
+  it('日历格里的小字、全年图的月份用最小一档字号，不另写 12', () => {
+    expect(src('ui/shun.css')).not.toMatch(/font-size: 12px/);
+  });
+});
+
+describe('提醒', () => {
+  it('「下一条会是这样」和真收到的同一句：拜财神的带方位', () => {
+    expect(src('ui/RemindView.tsx')).toMatch(/r\.gods\?\.includes\('财神'\) \? \{ gods: \['财神'\] \}/);
+    expect(src('ui/RemindView.tsx')).toMatch(/xs\.find\(\(v\) => v\.daily\) \?\? xs\[0\]/);
+  });
+  it('订阅地址里只有订哪几样、拜的神、送灶哪天、时区、简繁，没有家里人的生日', () => {
+    const feed = /function CalFeed[\s\S]*?const url = /.exec(src('ui/RemindView.tsx'))![0];
+    expect([...feed.matchAll(/searchParams\.set\('(\w+)'/g)].map((m) => m[1]).sort()).toEqual(['g', 'k', 'lang', 'tzn', 'zao']);
+  });
+});

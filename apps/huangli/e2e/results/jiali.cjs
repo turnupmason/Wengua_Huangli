@@ -1,0 +1,52 @@
+/** 这一周、过年安排、人情账、过得顺不顺、留一份、反馈、账号弹层：各走到「填了以后」。 */
+const { SEED } = require('../screens.cjs'); const { HEAVY } = require('./wode.cjs');
+const must = (ok, why) => { if (!ok) throw new Error(why); };
+const text = (page, sel = 'main') => page.locator(sel).first().innerText();
+const B = (page, name) => page.getByRole('button', { name, exact: true });
+module.exports = [
+  { name: '结果-这一周-定了八件事', hash: '#/zhou', ls: HEAVY, run: async (page, { settle }) => {
+    await settle(page); const rows = await page.locator('.shun-page .home-rows li').evaluateAll((xs) => xs.map((li) => ({ own: [...li.querySelectorAll('b a')].map((a) => a.textContent.split('，')[0]), lines: [...li.querySelectorAll(':scope > span > span')].map((s) => s.textContent), w: Math.min(...[...li.querySelectorAll('b a')].map((a) => a.getBoundingClientRect().width), 99) })));
+    must(rows.length >= 6, '没排出一周'); must(rows.some((r) => r.own.length), '定好的事没写进这一周');
+    for (const r of rows) for (const o of r.own) must(!r.lines.includes(`${o}的日子`), `「${o}」底下又跟了一行「${o}的日子」`);
+    must(rows.every((r) => r.w >= 44), '定好的事那个字太小，点不中');
+  } },
+  { name: '结果-过年安排-选了廿四送灶', hash: '#/guonian', ls: SEED.TWO, run: async (page, { settle }) => {
+    await settle(page); await B(page, '廿四').click(); await settle(page);
+    const t = await text(page); must(/1月31日/.test(t) && !/北方小年/.test(t), '选了廿四还列着廿三那天');
+  } },
+  { name: '结果-人情账-记了两笔再细看', hash: '#/renqing', ls: {}, run: async (page, { settle }) => {
+    const put = async (who, n) => { await page.getByLabel('谁').fill(who); await page.getByLabel(/多少元/).fill(n); await B(page, '记下').click(); await settle(page); };
+    await put('二姨', '１０００'); must(/记下了：二姨，收 ?1000 ?元/.test(await text(page, '.home-form [role=status]')), '全角数字没认');
+    await B(page, '送出的').click(); await put('二姨', ''); await put('大学室友王小明同学啊', '200');
+    await page.getByRole('button', { name: '看二姨的' }).click(); await settle(page);
+    const t = await text(page); must(/一共 ?2 ?位/.test(t) && /收 ?1000 ?元/.test(t) && /送了礼/.test(t), '两笔没列全');
+    must(await page.locator('.home-rows li').first().evaluate((li) => { const b = li.querySelector(':scope > button').getBoundingClientRect(), n = li.querySelector('b').getBoundingClientRect(); return b.left > n.right && b.top < n.bottom + 30; }), '「收起」没在名字右边');
+  } },
+  { name: '结果-人情账-十五位', hash: '#/renqing', ls: HEAVY, run: async (page, { settle }) => { await settle(page); must((await page.locator('.home-rows > li').count()) === 15, '没列全'); } },
+  { name: '结果-顺不顺-点了顺再写一句', hash: '#/shun', ls: SEED.ME, run: async (page, { settle }) => {
+    await B(page, '顺').click(); await settle(page); await page.getByLabel('写一句（选填）').fill('签了合同'); await B(page, '记下').click(); await settle(page);
+    const t = await text(page); must(/记了 ?1 ?天/.test(t) && /签了合同/.test(t), '点了顺、写了一句，页面上没有');
+  } },
+  { name: '结果-顺不顺-记了四十五天', hash: '#/shun', ls: HEAVY, run: async (page, { settle }) => {
+    await settle(page); const says = await page.locator('.shun-page p > .nobr').allInnerTexts();
+    must(says.some((x) => /^不顺 ?\d+ ?天。$/.test(x.trim())), '「不顺几天」没单独成一小句'); must(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '页面被撑宽了');
+  } },
+  { name: '结果-留一份-存了一份', hash: '#/cunfen', ls: HEAVY, run: async (page, { settle }) => {
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), B(page, '存一份').click()]); await settle(page);
+    must(/上次存：2026年12月24日/.test(await text(page)), '存完没说上次哪天存的');
+    if (dl) { const j = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8')); must(j.jia && j.items, '存下的文件里没有资料'); }
+  } },
+  { name: '结果-留一份-选了认不出的文件', hash: '#/cunfen', ls: SEED.FULL, run: async (page, { settle }) => {
+    await page.getByLabel('拿回来：选存过的文件').setInputFiles({ name: '别的.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') }); await settle(page);
+    must(/这个文件认不出来/.test(await text(page)), '坏文件没说认不出来'); must(/定好的日子 ?3 ?个/.test(await text(page)), '坏文件把原来的弄没了');
+  } },
+  { name: '结果-反馈-写了一句再复制', hash: '#/fankui', ls: SEED.ME, run: async (page, { settle }) => {
+    await B(page, '复制这段话').click(); await settle(page); must(/先写一句/.test(await text(page, '.home-form [role=status]')), '空着没拦');
+    await B(page, '看不懂').click(); await page.getByLabel('想说的').fill('今天这句看不懂'); await B(page, '复制这段话').click(); await settle(page);
+    const t = await text(page); must(/复制好了/.test(t) && /不带生日/.test(t), '复制以后没说复制好了');
+  } },
+  { name: '结果-账号-点开登录', hash: '#/wode', ls: SEED.FULL, run: async (page, { settle }) => {
+    await page.locator('.mine-acct').click(); await settle(page); await page.getByRole('button', { name: '获取验证码' }).click(); await settle(page);
+    const t = await page.getByRole('dialog').innerText(); must(/邮箱地址好像不对/.test(t) && /换设备前请先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
+  } },
+];

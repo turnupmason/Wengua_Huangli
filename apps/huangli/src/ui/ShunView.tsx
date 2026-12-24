@@ -1,6 +1,7 @@
 /** 「顺不顺」（#/shun，D-0043）：最近五周一张图、自己的规律、去年今天、一年一张图。只存本机，按需加载。 */
 import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
+import { cutAfter } from '../domain/cutAfter';
 import { shunRows, shunSays, SHUN_WORD, yearsAgo, type Shuns } from '../domain/shun';
 import { askSide, meBirth, useJia, yearGz } from '../services/jia';
 import { fillBad, putShun, useShuns } from '../services/shun';
@@ -50,7 +51,7 @@ export function ShunView() {
       </section>
       <section className="home-days is-card">
         <h2>你的规律</h2>
-        {says.length ? <>{says.map((s) => <p key={s}>{tidy(s)}</p>)}<ul className="home-rows" aria-label="最近几天，黄历说的和你过的">{rows.map((r) => <li key={r.d}><span><b>{md(r.d)}</b><small>{tidy(`黄历说：${r.huang}`)}</small></span><b>{r.me}</b></li>)}</ul></> : <p>{tidy('还没记过。先从今天开始。')}</p>}
+        {says.length ? <>{says.map((s) => <p key={s}>{cutAfter(s, '，；：').map((x) => <span key={x} className="nobr">{tidy(x)}</span>) /* 一小句一小句折行，不把「不顺 9 天」拆成「不｜顺 9 天」 */}</p>)}<ul className="home-rows" aria-label="最近几天，黄历说的和你过的">{rows.map((r) => <li key={r.d}><span><b>{md(r.d)}</b><small>{tidy(`黄历说：${r.huang}`)}</small></span><b>{r.me}</b></li>)}</ul></> : <p>{tidy('还没记过。先从今天开始。')}</p>}
         {!birth && <p>{tidy(`${askSide(jia) ? '点一下你是丈夫还是妻子' : '填上生日'}，每天才有哪样顺、哪样缓，才对得出准不准。`)}<a href={askSide(jia) ? '#/today' : '#/today?jia=1'}>{askSide(jia) ? '去今日页点' : '填生日'}<span className="go" aria-hidden="true"> ›</span></a></p> /* N03g-1 */}
       </section>
       {Object.keys(all).length >= 30 && <Year all={all} today={today} />}

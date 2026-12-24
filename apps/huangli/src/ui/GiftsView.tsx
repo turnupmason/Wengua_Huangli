@@ -17,7 +17,7 @@ export function GiftsView() {
   const [due] = useState(() => (hashParam('w') ? undefined : giftDue(today, 30))); // 刚办完酒席、一笔还没记的，从哪里进来都先选好那一回（N19g-1）
   const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0]), [date, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today))(due?.date ?? hashParam('d') ?? ''));
   const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
-  const name = who.trim(), num = n.trim() ? Number(n) : undefined;
+  const name = who.trim(), num = n.trim() ? Number(n.normalize('NFKC').replace(/[,\s元块]/g, '')) /* 全角数字、「1,000」「500元」也认 */ : undefined;
   const save = () => {
     if (!name) return setMsg('写一下是谁。');
     if (num !== undefined && !(num > 0 && num < 1e8)) return setMsg('多少钱只写数字；送的是东西，可以空着。');

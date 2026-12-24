@@ -26,7 +26,7 @@ const measure = () => {
   const add = (bag, key, el, text) => { const at = `${path(el)} «${(text ?? el.textContent).trim().replace(/\s+/g, ' ').slice(0, 18)}»`, x = (bag[key] ??= { n: 0, at, ats: {} }); x.n++; const p = path(el); if (Object.keys(x.ats).length < 30) x.ats[p] ??= at.split(' «')[1]; };
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), firstOf = new Set(), lhSeen = new Set();
   for (let n; (n = w.nextNode());) {
-    const t = n.nodeValue.trim(), el = n.parentElement; if (!t || !seen(el) || el.closest('.sr, [aria-hidden=true], script, style')) continue;
+    const t = n.nodeValue.trim(), el = n.parentElement; if (!t || !seen(el) || el.closest('.sr, [aria-hidden=true], script, style, textarea' /* 多行输入框和单行的一样是 16（不让 iPhone 放大整页），不算正文字号 */)) continue;
     const c = getComputedStyle(el), px = parseFloat(c.fontSize), serif = /Serif|Songti|STSong/.test(c.fontFamily.split(',')[0]);
     if (!el.closest('.alm-grid, .seal, .seal-key, .leaf-yiji i, .leaf-day, .pick-stamp, .today-step')) add(out.fs, `${R(px, 0.5)}${serif ? ' 宋' : ' 黑'}`, el, t); /* 月历格、印章、大日期、箭头各成一套，不算进字号 */ add(out.fw, `${c.fontWeight}${serif ? ' 宋' : ' 黑'}`, el, t);
     // 行距只量折成两行以上的字块：同一种字号，全站该是一种行距

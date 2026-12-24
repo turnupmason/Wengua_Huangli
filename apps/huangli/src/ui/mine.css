@@ -23,7 +23,7 @@
 .mine-rest dt { white-space: nowrap; color: var(--mo-3); }
 .mine-rest dd { display: flex; flex-wrap: wrap; margin: 0; overflow-wrap: anywhere; } /* 一件一块，「7日 正月初二」不拆两行 */
 .mine-rest dd .alm-nw, .mine-year li > span .alm-nw { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 320 宽、超大字：「正月初八、元宵」不撑出屏幕（e2e/billing-flow.cjs） */
-@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .mine-year li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 359px) { .mine-year li { grid-template-columns: minmax(0, 1fr); gap: 0; } .mine-year li > a { min-height: 0; } .mine-year li > span { padding-top: 0; } } /* 320 宽（放大显示的手机）右边那栏只剩十个字宽：日期在上、事情在下，不把「上午」拆成两行 */
 @media print {
   .mine-page > :not(.mine-year) { display: none; }
   .app .remind-page.mine-page { max-width: none; padding: 0; }
