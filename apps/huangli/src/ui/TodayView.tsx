@@ -22,7 +22,7 @@ import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
-import { bestHours, farAvoid, farHour, farRowSay, jieClock, jieTag, runLabel } from '../domain/hourSay';
+import { bestHours, farAvoid, farHour, farRowSay, isDayHour, jieClock, jieTag, runLabel } from '../domain/hourSay';
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
@@ -903,8 +903,8 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
     if (!z) return '';
     // 常跑车的、今天定了出远门的：和首句、「今天对你」同一个说法，不再劝别走（F1）
     if (at !== undefined) return tripSay ? `${tripSay}。` : `定了的照常走，${g.v ? `避开 ${g.v}` : '几点上路都行'}。`;
-    // 交节以后能用的那个时辰本身要避开出门的，不拿来当「非走不可」的出路
-    const later = g.after && !farHour(g.after) ? `${jieAfterLabel(g.after)}能用` : '';
+    // 交节以后能用的那个时辰本身要避开出门的、夜里的，不拿来当「非走不可」的出路（N12-5：叫人 22:10 上路）
+    const later = g.after && !farHour(g.after) && isDayHour(g.after.zhi) ? `${jieAfterLabel(g.after)}能用` : '';
     const avoid = (must = false) => withClock(farRowSay(g.far, overseas() && !zone, must));
     if (noFar) return `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (later ? `非走不可的，${later}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐 */ : `非走不可的，${avoid(true)}`}`;
     if (far?.none) return `${/凶/.test(far.tier) ? '' : '照常走，钟点不用挑。' /* 首屏说的是照常走，盘下不另说一套（r03g-4） */}${wgSay ? `${wgSay.slice(1)}。` : ''}`; // fix15 T7（n2）

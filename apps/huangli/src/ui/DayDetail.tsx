@@ -185,6 +185,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
   const opts = () => ({ previewTier, previewMine, famGz, leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? evL : undefined, judged: j, coupleLine, hours: cert ? undefined : data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop, topSaid, who: share?.who, out: outSay || undefined, books: bRows ? bookShare(bRows) || undefined : undefined, notes: shareNote, asIs });
   // 已经定下的：图和文字写事名、已定、几点，不再问「行不行」（r07-N2）
   const set = ev ? comingDates('').find((x) => x.event === ev && x.date === date) : undefined;
+  const saidL = set?.name ?? evL; // 定的是「周岁」，这里不写「宴客开席」
   const setHour = async () => (await import('../services/homePlan')).hourSay(set!).then((h) => h.replace(/^钟点挑/, '挑').replace(/^你 (\S+?)走，.*/, '$1 走'), () => '');
   const shareImage = j && ev && !asIs ? async () => {
     const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
@@ -305,7 +306,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
           {/* 第六轮 F-39：清明、冬至按节令上坟的，第一句先说照习俗当天办，等级放后面 */}
           {/* fix14 K12（x9）：节令、做七「照常办」一句放在上面撕页的第一句，这里不再说第二遍 */}
           <p className="alm-verdict-head">
-            {go ? elseSay(levelText(j), ev, goName) || tidy(ev === 'qiuyi' ? '下面是几部书的说法，急病不看日子' : '下面是几部书的说法，老习俗照走') /* D-0042：看病不出「凶」字 */ : <>{jieLing ? '另外择日办' : '这一天对'}「{evL.slice(0, -1)}<span className="alm-nw">{/* 等级不单独掉到下一行；事项名只连最后一个字，超大字号下长事项名（如斩草破土）照样能折行 */}{evL.slice(-1)}」{jieLing ? '的' : ''}：{tierWord(levelText(j), ev)}</span></>}
+            {go ? elseSay(levelText(j), ev, goName) || tidy(ev === 'qiuyi' ? '下面是几部书的说法，急病不看日子' : '下面是几部书的说法，老习俗照走') /* D-0042：看病不出「凶」字 */ : <>{jieLing ? '另外择日办' : '这一天对'}「{saidL.slice(0, -1)}<span className="alm-nw">{/* 等级不单独掉到下一行；事项名只连最后一个字，超大字号下长事项名（如斩草破土）照样能折行 */}{saidL.slice(-1)}」{jieLing ? '的' : ''}：{tierWord(levelText(j), ev)}</span></>}
             {only && <><span className="sr">，</span><small className="alm-minnan">{tidy(only)}</small></>}
             {isGood(j) && minnanJi(j.cautions) && <><span className="sr">，</span><small className="alm-minnan">闽台通书另有忌</small></> /* 第八轮 X8-4 */}
           </p>

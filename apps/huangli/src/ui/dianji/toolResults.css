@@ -271,6 +271,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 }
 /* 设计复审 g5-28：神诞「常查的神」是单独一项，不贴着上一组按钮，照普通字段间距 */
 .app .dj-tool .sd-pick + .dj-chips { margin-top: 0; }
+.app .dj-tool details > .dj-chips { margin-top: 8px; } /* 折叠里没有表单的行距可抵，负边距会让日期格压住这排按钮（N11g-11） */
 /* 第九轮 iOS 终版：日期框没填时下面不留一行多的空白（「即 …年…月…日」那行填了才出来） */
 .app .dj-tool .pro-form .alm-zhdate[aria-hidden="true"] { display: none; }
 

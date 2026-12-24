@@ -26,6 +26,13 @@ export const cardBase = (e: string, from: string): Partial<CardOpts> => ({ guest
 /** 等不了的事，好日子还远（far）时，头一个答案给不给最近能办的那天（wait）：官网按月页用，和卡上头一行同一个条件。 */
 export const soonFirst = (e: string, from: string, far?: { date: string }, wait?: { date: string }): boolean => { const o = cardBase(e, from), n = o.soonDays ?? SOON_DAYS; return !!o.soon && !!far && !!wait && daysTo(far.date, from) > n && daysTo(wait.date, from) <= n; };
 
+/** 点到不好的那天「换到」哪天：平常就是卡上头一行；等不了的事，头一行还远、或者在这天前面的，给这天后面两周里能办的（N02-4）。免费、会员同一份。 */
+export const swapDay = (t: Teaser, o: CardOpts, first: TeaserDay | undefined, d: string): TeaserDay | undefined => {
+  if (!o.soon || !first || (good(first) ? daysTo(first.date, d) <= SOON_DAYS : first.date > d)) return first;
+  const xs = (t.days ?? []).filter((x) => x.date > d && daysTo(x.date, d) <= SOON_DAYS && !o.skip?.includes(x.date) && (!o.onlyWork || !o.office || o.office(x.date)));
+  return xs.find((x) => o.office?.(x.date)) ?? xs[0] ?? first;
+};
+
 /** 全部能列的，按要紧的先后；页面头两行放在外面（和等待时一样高，月历不跳），其余收进「为什么」里。 */
 export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   const now = o.month === o.today.slice(0, 7), mw = now ? '本月' : `${Number(o.month.slice(5))}月`, yr = t.year;

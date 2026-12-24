@@ -539,7 +539,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app :is(.pick-li, .pick-fixed) { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.7 var(--sn); }
 .app .alm-toast-inline.is-worse { background: var(--zhu-soft); color: var(--mo); } /* p16-N4：变差的不用绿底 */
 .app :is(.pick-li, .pick-fixed) > :is(h3, p) { margin: 0 0 6px; }
-.app .pick-fixed { scroll-margin-top: 64px; outline: none; }
+.app .pick-fixed { outline: none; }
+.app :is(.pick-fixed, .alm-duizhao, .leaf-sum, .alm-basis) { scroll-margin-top: calc(var(--app-safe-top) + 64px); } /* 停在这儿时不被页头盖住；App 里页头还要加上刘海那一截 */
 .app .pick-fixed > h3 { font: 600 var(--fs-lg)/1.5 var(--sn); }
 .app :is(.pick-li, .pick-fixed) > .dj-inline { display: block; min-height: 44px; }
 .app .pick-sang-go { width: auto; margin: 8px 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo); }
@@ -552,8 +553,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
 .app .pick-kidask b { font-size: var(--fs-lg); display: block; }
 .app .pick-kidask button { display: block; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
-/* p33-N1：从「每部书怎么说」过来，不被页头盖住标题 */
-.app .alm-duizhao { scroll-margin-top: 64px; }
 /* p22-N6：日期按钮夹在句子里，后面的逗号不掉到下一行开头，和上下行左边对齐 */
 .app .pick-which p .dj-inline { margin: -11px 0; padding: 11px 0; min-height: 44px; }
 .app .alm-calnote { margin-inline: 0; }

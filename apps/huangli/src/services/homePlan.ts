@@ -7,7 +7,7 @@ import { shareBase } from '../domain/calendarShare';
 import { aheadOf, eveHome } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
-import { goSay } from '../domain/drive';
+import { goSay, tripLine } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
 import { careOf, gap, isChild, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -243,6 +243,12 @@ export async function tripHour(date: string, at: string): Promise<string> {
   const [ds, best] = await Promise.all([digest().catch((): DigestDay[] => []), bestHour('chuxing', '出远门', date)]);
   const d = ds.find((x) => x.d === date);
   return goSay(at, d && (d.v ?? ''), best, !!readDrive().on);
+}
+/** 出车那几天，一趟一行：首页点开「今天出车」、这一周，同一份。days 从近到远，钟点只到往后 35 天。 */
+export async function tripLines(today: string, days: string[]): Promise<{ date: string; say: string }[]> {
+  if (!days.length) return [];
+  const [said, hours] = await Promise.all([driveSays(today, days, gap(days[days.length - 1], today) + 1), digest().catch((): DigestDay[] => [])]), x = readDrive();
+  return days.map((date) => ({ date, say: tripLine(goAt(date, x), hours.find((h) => h.d === date)?.v, said[date]) }));
 }
 /** 每月都记的，一次排三个月：不常打开的也接着响。 */
 const months = (x: Coming): Coming[] => { const b = monthly(x.date, plus(x.date, 1)), c = monthly(x.date, plus(b, 1)); return [x.date, b, c].map((date) => ({ ...x, date, hash: `#/today?d=${date}` })); };

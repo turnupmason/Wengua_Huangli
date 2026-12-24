@@ -5,11 +5,11 @@
 import { nowClock, type AlmanacLeafData } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { slowTo, type ForMe } from '../domain/forMe';
-import type { Trip } from '../domain/drive';
+import { avoidSay, type Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
 import { DAY_TIP, cellsOf, leadPlan, pubSay, talkOf, type Talk } from '../domain/talk';
 import { homeTip, shopDay } from '../domain/homeSay';
-import { homeNow, mineDay } from './digest';
+import { digest, homeNow, mineDay } from './digest';
 import { driveDays, driveSays, readDrive } from './drive';
 import { chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
@@ -43,15 +43,20 @@ export function clashOf(j: Jia, today: string) {
   return (d: Pick<DigestDay, 'c' | 'g'>) => { const hit = chongFamily(j, d.c, today, d.g); return who.find((n) => hit.some((x) => x.name === n)) ?? ''; };
 }
 /** 常出门的，这些天各说哪一句：说了每周几跑的就那几天，没说的天天说。和提醒「今天出车」同一句。怀着的、坐月子的不拿出门说事。 */
-export const tripsOf = (today: string, n = 16): Promise<Record<string, Trip>> => {
+export const tripsOf = async (today: string, n = 16): Promise<Record<string, Trip>> => {
   const car = readDrive();
   const far = farOn(today), all = car.wd ? driveDays(today, n) : Array.from({ length: n }, (_, i) => plus(today, i)).filter(far);
-  return all.length && !((j) => expecting(j, today) || (j.kids ?? []).some((k) => k.birth <= today && daysTo(today, k.birth) < 42))(jiaNow()) ? driveSays(today, all, n) : Promise.resolve({});
+  if (!all.length || ((j) => expecting(j, today) || (j.kids ?? []).some((k) => k.birth <= today && daysTo(today, k.birth) < 42))(jiaNow())) return {};
+  const says = await driveSays(today, all, n);
+  if (car.on || !car.far) return says;
+  // 只开了「带上跑长途避开几点」的：每天打头就写避开几点，好走的日子前面加半句（r03g-1）；钟点没取到就只剩那半句
+  const v = new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? '']));
+  return Object.fromEntries(Object.entries(says).map(([d, t]) => [d, v.has(d) ? { ...t, s: avoidSay(v.get(d)!, t.s) } : t]));
 };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
-  const h = homeNow(today), far = farOn(today), set = comingDates(today).some((v) => v.event === 'chuxing'), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
+  const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
   const birth = meBirth(j);
-  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road, next: set ? undefined : trip[x.d]?.next, soon: trip[x.d]?.soon }); // 已经定了哪天走的，不劝他改天
+  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };

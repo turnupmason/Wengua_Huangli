@@ -63,14 +63,13 @@ describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E�
 });
 
 describe('出远门第二天、交节、理发（N18-E、N18-G、N36-A、N36-D、N36-F）', () => {
-  it('出远门第二天不说「不宜出远门」，说回来的路上', async () => {
-    const { roadSay } = await import('../src/domain/drive');
-    expect(roadSay('9–11 点', 'back')).toBe('回来的路上避开 9–11 点');
+  it('出远门第二天不说「不宜出远门」，照旧只说避开几点（第二十九批 r03g-1）', async () => {
     vi.setSystemTime(new Date('2026-12-29T08:30'));
-    store({ jia: N18, ls: { ...ROAD, ...picked('chuxing', '2026-12-29') } });
-    const { driveSays } = await import('../src/services/drive');
-    const x = (await driveSays('2026-12-29', Array.from({ length: 4 }, (_, i) => shift('2026-12-29', i))))['2026-12-30'];
-    expect(x.road).toBe('back');
+    store({ jia: N18, ls: { ...ROAD, ...picked('chuxing', '2026-12-29'), 'huangli.drive.v1': { far: true } } });
+    const { tripsOf } = await import('../src/services/talk');
+    const x = (await tripsOf('2026-12-29'))['2026-12-30'];
+    expect(x.road).toBeUndefined();
+    expect(x.s).toMatch(/跑长途(避开 [\d–、]+ 点|没有特别要避的钟点)$/);
     expect(x.s).not.toMatch(/不宜出远门/);
   });
   it('交节前那几格写「不算」，不写成大吉；说明一句讲清', async () => {
