@@ -405,10 +405,13 @@ const FEST_MORE: Record<string, string> = {
   中元: '民间又叫盂兰节，有烧衣、施孤的习俗，多不办喜事', 中秋: '', 重阳: '岭南有这天前后拜山扫墓的习俗', 腊八: '', 除夕: '给小辈压岁钱', 清明: '',
   冬至: '粤港叫「做冬」，有「冬大过年」的说法；北方多吃饺子，江南吃汤圆',
 };
-/** 节俗各行（[名, 说法]）去掉总评已说过的；返回「名：说法。」连起来。 */
-export function jiesuRest(rows: [string, string][], names: string[]): string {
+/** 家里有白事的头一年：除夕、春节这一行不叫人贴春联、派红包、给压岁钱；各地不一样，只说照长辈的（D-0047 第 92 条）。 */
+const FEST_MOURN: Record<string, string> = { 春节: '家里头一年，过年从简，照家里长辈说的办', 除夕: '家里头一年，过年从简；贴不贴春联，照家里长辈说的办' };
+/** 节俗各行（[名, 说法]）去掉总评已说过的；返回「名：说法。」连起来。mourn：这家在过世一年以内（services/family.ts mournYear）；发给别人的那份不传。 */
+export function jiesuRest(rows: [string, string][], names: string[], mourn = false): string {
   const n = names.find((x) => x && FEST_LEAD[x]);
   return rows.map(([name, t]) => {
+    if (mourn && FEST_MOURN[name]) return `${name}：${FEST_MOURN[name]}。`;
     if (!n || (name !== n && name !== `${n}节`)) return `${name}：${t}`;
     return FEST_MORE[n] ? `${name}：${FEST_MORE[n]}。` : '';
   }).join('');
