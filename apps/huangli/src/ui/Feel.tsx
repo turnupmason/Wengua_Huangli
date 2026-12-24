@@ -49,7 +49,7 @@ export function Feel() {
     };
     document.addEventListener('click', on, true);
     for (const x of ['touchmove', 'wheel']) window.addEventListener(x, moved, { passive: true });
-    return () => { document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
+    return () => { own = true; /* 页面收走了，还在等的那几下也停 */ document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
   }, []);
 
   useEffect(() => { if (!gone) return; const t = setTimeout(() => setGone(null), 7000); return () => clearTimeout(t); }, [gone]);

@@ -49,6 +49,13 @@ describe('今日的图和字：只看那一天（N25g-1、N13g-1、N13g-3）', (
     expect(noon).toBe(night);
     at('2027-01-23T21:40'); expect(await copyOf('#/today', { tag: '发今天的', act: tap(/^发今天的$/) })).toMatch(/1月23日/);
   }, 180_000);
+  it('推算里发出去的也写日期：宿曜不写「今天」；出行不说「今天的好时辰已经过了」', async () => {
+    at('2027-01-23T21:30');
+    const a = await copyOf('#/tuisuan/suyao', { act: fill(['1999-06-18', '', '2027-01-23'], /^看本命宿/), tag: '宿曜' }), b = await copyOf('#/tuisuan/chuxing', { act: fill(['2027-01-23'], /^看出行/), tag: '出行' });
+    expect(a).toMatch(/\n1月23日：/);
+    expect(b).toMatch(/\n1月23日：/);
+    expect(a + b).not.toMatch(/今天|明天/);
+  }, 180_000);
 });
 
 describe('「对我」的图和发给 TA 的图（N11g-8、N17g-14）', () => {
