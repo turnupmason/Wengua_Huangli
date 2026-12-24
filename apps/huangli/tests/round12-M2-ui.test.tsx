@@ -44,19 +44,17 @@ describe('要不要提醒，就地问一次', () => {
     expect(find('好')).toBeUndefined();
     expect(document.querySelector('a')!.getAttribute('href')).toBe('#/tixing?to=day');
   });
-  it('D-0047 第 78 条：上午 11 点前来的问早上那句，点「好」开的是早上 8 点；别的钟点问晚上那句', async () => {
+  it('D-0047 第 78 条：早上 5 点到 11 点来的问早上那句，点「好」开的是早上 8 点；别的钟点（半夜也算）问晚上那句', async () => {
     hour = 9;
     render(<AskDaily />);
-    expect(text()).toMatch(/每天早上8点说一声今天对你怎样？/);
+    expect(text()).toMatch(/每早8点说一声今天对你怎样？/);
     tap('好');
     await waitFor(() => expect(text()).toMatch(/好，每天早上8点说今天/));
     expect(readRemind().daily).toBe('08:00');
-    cleanup(); localStorage.clear(); hour = 11;
-    render(<AskDaily />);
-    expect(text()).toMatch(/每晚9点说一声明天对你怎样？/);
+    for (const h of [11, 1, 4]) { cleanup(); localStorage.clear(); hour = h; render(<AskDaily />); expect(text(), `${h} 点`).toMatch(/每晚9点说一声明天对你怎样？/); }
     cleanup(); localStorage.clear(); hour = 9;
     render(<AskDaily plain />);
-    expect(text()).toMatch(/每天早上8点说一声今天宜什么？/);
+    expect(text()).toMatch(/每早8点说一声今天宜什么？/);
   });
   it('手机没允许通知的，照实说发不出来；网页不问，给去订日历的小字', async () => {
     perm = 'denied';

@@ -55,7 +55,7 @@ html = page.read_text('utf8')
 asks = '年月日周一二三四五六' + ''.join(re.findall(r' data-e="\w+">([^<]+)<', html))
 for kind, text in chars.items():
     full = 'wengua-serif-' + kind + '.woff2'
-    font = TTFont(source / full)
+    font = TTFont(source / full, recalcTimestamp=False)  # 不写当前时间：页面没变时重跑，文件名里的哈希不变
     assert font['name'].getDebugName(1).startswith('Noto Serif SC') and len(set(text)) > 200
     options = subset.Options()
     options.recalc_timestamp = False

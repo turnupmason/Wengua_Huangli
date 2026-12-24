@@ -194,3 +194,9 @@
 | 推算 · 出行看日子 | 分享大字、复制文字里不是今年的日子带年份 | `ui/dianji/tools/ChuxingTool.tsx` |
 | 检查 | 新脚本 `e2e/span-leak.cjs`（排版小 span 有没有被别的规则改字号、颜色、盒子）、`e2e/back-restore.cjs`（返回后位置和折叠）；`e2e/line-start.cjs` 加查箭头单独落在行首、开括号留在行尾 | `e2e/` |
 | 各组合进来的 | 第 1 组（关煞、迎亲能复制和存图，颜色跟着大字走）、第 5 组（日期打错时旧结果上方有提示、分享图折行）、第 6 组（典籍显示层清录入痕迹、面包屑书名号、全部展开先给反馈）、第 7 组（日课单落款不独占一页、320 宽四处）、甲组（宜栏引子一行、出车那行在答案卡上面、首句引了哪格那格换一句）、乙组（钟点一个说法、闽台俗忌说明、「换一天」落地页带「换成这天」）、官网介绍页重排。细项见各组提交说明和 D-0047 第 41–77 条 | 各处 |
+| 今日（App，头一天） | 「要不要每天说一声」收成一行：话＋「好」「不用」，高 36；照来的钟点问早上或晚上那句。按钮样子高 34、能点 44（`::after`） | `ui/TodayExtras.tsx`、`ui/ForMe.css` |
+| 今日 | 「白天的好钟点过了…查看明天」480 宽以下都并排一行（原来 390 以下分两行）；长句里的时辰名连顿号不拆 | `redesign.css`、`ui/TodayView.tsx` |
+| 全站排版 | 括号前的半格收进前一块（`tuck()`）；只带 `alm-nw` 的块和排版小 span 一律跟父元素（防旧的「后代 span」选择器）；叠成两行的清单说明写 `1 / span 2` 不写 `1 / -1` | `ui/tidy.tsx`、`redesign.css`、`ui/pick.css` |
+| 分享图 | 折行按词（系统分词），不多占行；方位词整块 | `domain/shareImage.ts` |
+| App（iPhone） | 内购取插件的写法改了（别把 Capacitor 插件对象直接从 async 函数返回）；没允许通知的那句带「打开手机设置」；App 里不提约合当地价、不出现三样没上架的推算；推算首页「常用」四项 | `services/store.ts`、`ui/RemindView.tsx`、`ui/DianjiView.tsx` 等，见 `docs/ios/SIM-CHECK.md` 第五节 |
+| 检查 | `e2e/line-start.cjs` 加 `RESULTS=1`（连推算结果页、日课单）和时辰名拆行；`e2e/app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`（本机仿原生壳走 App 构建）；`e2e/result-share.cjs` | `e2e/` |
