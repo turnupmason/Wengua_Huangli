@@ -8,9 +8,11 @@ process.env.TZ = 'Asia/Shanghai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { leafAnswer } from '../server/almanac';
+import { digestOf } from '../server/digest';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from '../src/domain/almanacShared';
 import { onDay } from '../src/domain/digest';
+import { avoidSay } from '../src/domain/drive';
 import { plus } from '../src/domain/familyDays';
 import { shortSay, weekday } from '../src/domain/forMe';
 import { duoSay } from '../src/domain/duo';
@@ -21,7 +23,7 @@ import { dueOn, homeSay, homeTip, type Home } from '../src/domain/homeSay';
 import { goodYi, jiShown, leafTags } from '../src/domain/plain';
 import type { Talk } from '../src/domain/talk';
 import { leadLine } from '../src/domain/todayLead';
-import { homeNow, mineDay } from '../src/services/digest';
+import { homeNow, mineDay, mineHours } from '../src/services/digest';
 import { forMeDays } from '../src/services/forMe';
 import { hourSay } from '../src/services/homePlan';
 import { lineItems, lineOf } from '../src/services/homeLine';
@@ -65,6 +67,10 @@ const set = (who: string, daily: string) => {
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily }));
 };
 const jiaOf = (who: string) => (WHO[who].jia ?? {}) as Jia;
+/** 小号小组件两行放十八个字，放不下的只留冒号前那半（N37g-5）。 */
+const wide = (s: string) => (s.length > 18 ? s.split('：')[0] : s);
+/** 小组件那行钟点：天天开车的写跑长途避开几点（r03 要什么），别人写平常办事几点好；过年、坐月子的都不写。 */
+const deskHour = (who: string, d: string, mute: boolean | undefined, h: string) => (mute ? '' : who === '司机' ? avoidSay(mineHours(digestOf(d, 1)[0]).v ?? '').slice(5) : h);
 const flat = (s: string) => s.replace(/[\s\u2060\u200b\u00a0]/g, '');
 const T = (c: Element, s: string) => [...c.querySelectorAll(s)].map((x) => flat(x.textContent ?? '')).join('|');
 const until = (f: () => void) => waitFor(f, { timeout: 25_000, interval: 5 });
@@ -129,12 +135,12 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       await syncRemind();
       const w = (JSON.parse(phone.widget) as { days: { d: string; t: string; h: string }[] }).days;
       expect(w[0].d).toBe(d);
-      if (!/^胎神在/.test(w[0].t)) expect(w[0].t, at).toBe(t.t);
-      expect(w[0].h, at).toBe(h);
+      if (!/^胎神在/.test(w[0].t)) expect(w[0].t, at).toBe(wide(t.t));
+      expect(w[0].h, at).toBe(deskHour(who, d, t.mute, h));
       // 「明天」那行：和小组件明天那格、今晚要响的那条同一句
       const tm = await sayOf(plus(d, 1));
-      if (!/^胎神在/.test(w[1].t)) expect(w[1].t, `${at}\n明天 ${tm.t.say}`).toBe(tm.t.t);
-      expect(w[1].h, at).toBe(tm.t.mute ? '' : goodOf(who, plus(d, 1)).h);
+      if (!/^胎神在/.test(w[1].t)) expect(w[1].t, `${at}\n明天 ${tm.t.say}`).toBe(wide(tm.t.t));
+      expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute, goodOf(who, plus(d, 1)).h));
     }
     expect(bodies).toBeGreaterThan(40);
     expect(hours).toBeGreaterThan(15);
@@ -284,7 +290,9 @@ describe('甲组各条，一条一句', () => {
       expect((await dayFacts(d)).f, d).toBe(cellCode(her[0].items));
       const w = await weekOfDays(d, jia), meet = w.things.find((x) => x.event === 'yanke')!;
       const from = w.from, want = (await meetOf(her)).days.filter((x) => x >= from && x < plus(d, 7));
-      expect(meet.days.map((x) => x.date), d).toEqual(want);
+      // 只列三天，更好的那天一定在（N06g-5）
+      const got = meet.days.map((x) => x.date);
+      expect(want, d).toEqual(expect.arrayContaining(got)); expect(got.length, d).toBe(Math.min(3, want.length));
       r.unmount();
     }
   }, 120_000);

@@ -2,7 +2,7 @@
  * 今天和 TA（D-0043 第七节）：两人各自「今天对你」里和人、出门两件的词合成一句，不另造说法，不打分，不说谁克谁。
  */
 import { dayNo } from './dayTip';
-import type { ForMe, Kind } from './forMe';
+import { weekday, type ForMe, type Kind } from './forMe';
 
 const wday = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
 const word = (f: ForMe, k: Kind) => f.items.find((x) => x.kind === k)!.word;
@@ -104,7 +104,7 @@ export function duoNotes(me: ForMe[], ta: ForMe[], name: string, hours: (d: stri
     const [a, ...rest] = [...xs].sort((x, y) => Number(y.both) - Number(x.both) || (x.d < y.d ? -1 : 1));
     const b = rest.find((x) => Math.abs(dayNo(x.d) - dayNo(a.d)) > 1);
     // 明天也行、后面几天有更好的，照首页那句说全（N17-A）
-    const better = (x: { d: string; both: boolean }) => { const n = x.both ? undefined : fits.find((y) => y.best && y.d > x.d && dayNo(y.d) - dayNo(x.d) < 7); return n ? `不急的，${wday(n.d)}更好。` : ''; };
+    const better = (x: { d: string; both: boolean }) => { const n = x.both ? undefined : fits.find((y) => y.best && y.d > x.d && dayNo(y.d) - dayNo(x.d) < 7); return n ? `不急的，${weekday(n.d, shift(x.d, -1)) /* 周日晚上响的写「下周五」，和首页同一个叫法（N17g-10） */}更好。` : ''; };
     const eve = [a, ...(b ? [b] : [])].map((x) => ({ d: shift(x.d, -1), title: (x.both ? [`明天你和${name}都合适见面`, `明天约${name}正合适`] : [`明天合适约${name}见个面`, `明天约${name}，可以`])[dayNo(x.d) % 2], body: `${/，(走远点也行|就近见)$/.exec(x.say)?.[1] ?? EVE_SAY[dayNo(x.d) % EVE_SAY.length]}。${better(x)}` }));
     const sun = shift(mon, -1);
     // 周日晚上说下周：合适的几天都写上，点进来首页列的也是这几天（N17f-1）

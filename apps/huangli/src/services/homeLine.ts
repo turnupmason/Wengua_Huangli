@@ -178,17 +178,17 @@ const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(); return s?.key === soonKey() ? s.items : []; };
-let going: { at: string; p: Promise<void> } | undefined;
-/** 农历的那些算好存本机；几处同时要的只算一回。 */
-export function loadSoon(today: string): Promise<void> {
+let going: { at: string; p: Promise<boolean> } | undefined;
+/** 农历的那些算好存本机；几处同时要的只算一回。存下了给 true：手机存满了的，不再一遍遍重算。 */
+export function loadSoon(today: string): Promise<boolean> {
   const key = soonKey(), at = `${today}\n${key}`;
-  if (going?.at !== at) going = { at, p: import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), ji: m.jiBefore(today) })).then((x) => { try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, ...x })); } catch { /* 存不了：定好的日子照样倒数 */ } }).finally(() => { going = undefined; }) };
+  if (going?.at !== at) going = { at, p: import('./homePlan').then(async (m) => ({ items: await m.soonDays(today), ji: m.jiBefore(today) })).then((x) => { try { localStorage.setItem(SOON, JSON.stringify({ key, at: today, ...x })); return true; } catch { return false; /* 存不了：定好的日子照样倒数 */ } }).finally(() => { going = undefined; }) };
   return going.p;
 }
 /** 从今天起 n 天里的忌日、做七、生日，存着的那份够不够用。没填过家里人的不用算。 */
 export const soonOk = (today: string, n = 8): boolean => { const s = soonSaved(); return !['huangli.family.v1', 'huangli.jia.v2', 'huangli.ta.v1'].some((k) => localStorage.getItem(k)) || (s?.key === soonKey() && daysTo(today, s.at) + Math.min(n, 40) <= 40); };
 /** 不够用的先算好。每天那句、四格、提醒都先等它：新手机、隔了一个多月才开，和天天开的说同一句（第二十九批）。断网算不了的，照没有说。 */
-export const withSoon = (today: string, n = 8): Promise<void> => (soonOk(today, n) ? Promise.resolve() : loadSoon(today).catch(() => {}));
+export const withSoon = (today: string, n = 8): Promise<void> => (soonOk(today, n) ? Promise.resolve() : loadSoon(today).then(() => {}, () => {}));
 /**
  * 给宝宝办满月、百日、周岁请客，日子和正日子不是同一天的（N19-4：一屏两个「周岁」，天数还不一样）：给正日子和这顿饭怎么叫。同一天的不用分。
  */
@@ -288,7 +288,7 @@ export function useLine(today: string): LineItem[] {
   useEffect(() => {
     if (ok && saved?.at === today && saved.ji) return;
     let live = true;
-    loadSoon(today).then(() => { if (live) tick((x) => x + 1); }, () => {});
+    loadSoon(today).then((did) => { if (live && did) tick((x) => x + 1); }, () => {});
     return () => { live = false; };
   }, [today, key, ok, n]); // eslint-disable-line react-hooks/exhaustive-deps
   return lineItems(today, ok ? saved!.items : []);

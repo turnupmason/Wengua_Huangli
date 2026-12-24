@@ -83,7 +83,8 @@ describe('首屏一句（r01-9、r39-1、r39-9）', () => {
     for (let i = 0; i < 30; i++) {
       const f = leafAnswer(add(TODAY, i));
       const s = dayLead(f);
-      expect(s).toMatch(/^(今天(日子吉利，)?(适合|宜|理发)|[^。]{2,5}：)/);
+      expect(s).toMatch(/^([^。；]*今天|[^。；]*理发|[^。]{2,5}：)/);
+      expect(s).not.toMatch(/^[^。]*(没有|不宜|凶)/);
       expect(s.length).toBeLessThanOrEqual(52);
       expect(s).not.toMatch(/（逢）|undefined|没有特别/);
       expect(s).not.toBe(last);
@@ -92,7 +93,7 @@ describe('首屏一句（r01-9、r39-1、r39-9）', () => {
   });
   it('冲到自己先说大事另挑、别的照常', () => {
     const f = leafAnswer('2026-12-24');
-    expect(dayLead(f, { me: '你' })).toMatch(/^今天冲你，大事另挑日子，平常事照常。/);
+    expect(dayLead(f, { me: '你' })).toMatch(/^今天冲你，大事另挑日子，平常事照常[；。]/);
   });
 });
 

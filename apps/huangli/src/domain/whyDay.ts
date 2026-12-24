@@ -28,13 +28,14 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   if (f.ji.includes('诸事不宜')) out.push(`《协纪辨方书》把${day}排在最末一等，说的是要挑日子的大事`);
   const mark = f.ji.find((x) => !LEAF_EVENT.has(x) && !/诸事不宜|月忌|杨公忌|月破/.test(x));
   const gloss = mark && GLOSS[mark.replace(/日?（.*$|日$/g, '')];
-  if (gloss) out.push(`${day}逢${mark.replace(/（.*$/, '')}：${gloss}`);
+  const eve = /前一天/.test(o.q ?? ''); // 上面刚答过四离、四绝是什么，不再说一遍
+  if (gloss && !(eve && /四[离绝]/.test(mark))) out.push(`${day}逢${mark.replace(/（.*$/, '')}：${gloss}`);
   if (!out.length) {
     // 有宜办的先说宜办的，不说「没有哪件特别合适」：下一行就写着宜什么（N14f-1、N19f-2）
     const bad = commonJi(f.ji.map(showLabel)).slice(0, 3).map((l) => nice([l])[0] ?? l).join('、'), good = nice(EVENT_LIST.filter((e) => /吉/.test(tiers?.[e.id] ?? '')).map((e) => showLabel(e.label))).slice(0, 3), dark = f.huangHei === '黑道' ? `${day}是黑道日，老说法里凶神当值，办大事差一些` : '';
     out.push([dark, named.length || dark ? '' : good.length ? `${good.join('、')}${day}几部书合起来看是吉的` : `${day}几部书合起来看，没有哪件大事特别合适`, bad && `书上点名忌${bad}`].filter(Boolean).join('；') || `别的大事${day}没有特别合适的`);
   }
-  if (o.ask && /吉/.test(o.ask.tier) && !good.includes(o.ask.name)) out.unshift(`你在看的${o.ask.name}，${day}${o.ask.tier}`);
+  if (o.ask && /吉/.test(o.ask.tier) && !out.some((x) => x.includes(o.ask!.name) && x.includes('是吉的')) /* 后面刚要说它吉，不连说两遍 */) out.unshift(`你在看的${o.ask.name}，${day}${o.ask.tier}`);
   const still = can ? ok.filter((l) => !out.some((x) => x.includes(l) && x.includes('是吉的'))) : [];
   if (still.length) out.push(`${still.join('、')}几部书合起来看是吉的，所以还能办`);
   // 四格写「平」、首句写「大事多半不宜」：到底行不行说清（L06-6）
@@ -48,5 +49,5 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   const tip = o.tip && (!o.lead || o.lead.includes(o.tip.t.replace('适合', ''))) ? o.tip : undefined;
   if (tip?.book) out.push(`「${tip.t.replace('适合', '')}」照的是《${tip.book}》${day}宜「${tip.q}」`);
   else if (tip && f.jianchu !== '破') out.push(`${day}是${f.jianchu}日，${JIANCHU_SAY[f.jianchu]?.split(/[，。]/)[0] ?? ''}，所以说${tip.t}`);
-  return `${out.join('。')}。上班、平常出门照常。`;
+  return `${out.join('。')}。${eve ? '' /* 那一问答的就是「近处走动、上班不管」 */ : '上班、平常出门照常。'}`;
 }

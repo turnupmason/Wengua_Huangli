@@ -77,7 +77,7 @@ function pickLead(d: string, cells: Cell[], o: TalkOpt): Lead | undefined {
 
 const YI: ((x: string) => string)[] = [
   (x) => `今天宜${x}`, (x) => `今天${x}正合适`, (x) => `要${x}的，今天可以`, (x) => `今天适合${x}`, (x) => `想${x}的，今天正好`, (x) => `${x}可以挑今天`, (x) => `今天${x}不错`,
-  (x) => `今天可以安排${x}`, (x) => `打算${x}的，今天合适`, (x) => `${x}，今天就合适`, (x) => `今天用来${x}正好`, (x) => `最近要${x}的，今天可以`, (x) => `${x}放在今天不错`, (x) => `今天正好${x}`,
+  (x) => `今天可以安排${x}`, (x) => `打算${x}的，今天合适`, (x) => `${x}，今天就合适`, (x) => `今天用来${x}正好`, (x) => `最近要${x}的，今天可以`, (x) => `${x}放在今天不错`, (x) => `今天${x}正好` /* 「今天正好理发」听着像碰巧 */,
   (x) => `${x}，挑今天就行`, (x) => `今天是${x}的好时候`, (x) => `计划${x}的，今天可以`, (x) => `今天挺适合${x}`, (x) => `有${x}打算的，今天可以`, (x) => `${x}挑今天正好`, (x) => `准备${x}的，今天正好`,
 ];
 /** 日子吉利的那天：三个开头、七个说法，各轮各的，二十一天才碰上同一句。 */
@@ -108,10 +108,12 @@ const NIAN: Record<string, [string, string, string, string]> = {
 /** 除夕到初三，过年那几句；别的日子没有。 */
 export const nianOf = (x: Pick<DigestDay, 'n' | 'l'>) => NIAN[x.n === '除夕' ? '除夕' : x.l];
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
-/** 发给别人看的那句：同样的宜、同一件小事，不带他自己的四格和家里的事。 */
+/** 宜哪几件：首句、提醒、分享同一个说法。plain：他自己三件以上要缓的，只去掉「日子吉利」那半句，后面一字不差。 */
+const goodSay = (d: string, names: string, ji?: boolean, plain?: boolean) => (ji ? `${plain ? '今天' : at(JI_HEAD, dayNo(d))}${at(JI_DAY, dayNo(d))(names)}` : at(YI, dayNo(d))(names));
+/** 发给别人看的那句：和首句同样的宜、同一件小事、同一个说法，不带他自己的四格和家里的事。 */
 export function pubSay(x: DigestDay, tip: { t: string; s: string } = x.p): string {
-  const yi = nice(x.yi).slice(0, 2).join('、');
-  return stop(nianOf(x)?.[1] ?? (yi ? `今天宜${yi}` : `今天${tip.t}：${tip.s}`));
+  const yi = nice(x.yi).slice(0, 2).join('、') || (x.k && !x.e ? '理发' : '');
+  return stop(nianOf(x)?.[1] ?? (yi ? goodSay(x.d, yi, x.j) : `今天${tip.t}：${tip.s}`));
 }
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Talk {
@@ -157,21 +159,22 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   // 有平常人会办的宜，三处都先说它（N09-新2），四格那句接在后面
   const all = !o.yue && !!f?.length && f.every((c) => c.word === '缓一缓'), lead = f && !all ? pickLead(d, f, o) : undefined;
   const whose = o.name && o.name !== '你' ? o.name : '';
-  const names = yi.join('、'), ji = x.j && (f?.filter((c) => c.word === '缓一缓').length ?? 0) < 3;
-  const good = names && (ji ? `${at(JI_HEAD, n)}${at(JI_DAY, n)(names)}` : at(YI, n)(names));
+  const names = yi.join('、');
+  const good = names && goodSay(d, names, x.j, (f?.filter((c) => c.word === '缓一缓').length ?? 0) > 2);
   const big = o.yue || lead || all ? [] : x.ji.some((v) => v.endsWith('大事')) ? ['大事'] : nice(x.ji.filter((v) => !((o.preg || (o.far && (o.trip || !o.road))) && /出行/.test(v)))).slice(0, 2);
   put(good && `${good}${big.length ? `；${big.join('、')}另挑日子` : ''}`);
   put(x.k && !yi.length && !o.yue && parts.length === bare ? at(YI, n)('理发') : undefined);
   const easy = all ? at(EASY, n) : '';
-  if (all) put(`${good ? '别的' : parts.length ? '别的事' : '今天'}${easy}${o.best ? `，小事放${o.best === '明天' ? '' : ' '}${o.best}更顺` : ''}`);
+  // 前面有话的接「别的」；这几句自己成句，接上念不顺（「别的日子照过」「别的平平常常过一天」）
+  if (all) put(`${!parts.length ? '今天' : /^(先把|先顾|手|日子|平平|少|能|步子)/.test(easy) ? '' : good ? '别的' : '别的事'}${easy}${o.best ? `，小事放${o.best === '明天' ? '' : ' '}${o.best}更顺` : ''}`);
   // 有顺的先带一句顺的，不只说坏的（N14f-2：四格里见面顺，提醒只说办事缓一缓）
   const also = lead?.slow ? f!.find((c) => c.word === '顺' && c.k !== lead.k && !c.say.startsWith('两') && !(c.k === 'men' && (o.preg || o.yue || o.far))) : undefined;
   const head = lead && also ? `${leadOf(also).head}，${lead.head.replace(/^平常/, '')}` : lead?.head;
   if (lead) put(`${good ? (lead.slow && !also ? '只是' : '') : '今天'}${whose}${head}：${lead.say}`);
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的，换一件；收拾、清旧东西的两周只说两回，不四天里叫人收拾三回
-  const no = !o.shop && !o.yue && ((TIDY.test(x.p.t) && !tidyDay(d)) || REST.test(x.p.t + x.p.s) || TIP_OF.some(([re, k]) => re.test(x.p.t + x.p.s) && (slow(k) || lead?.k === k)));
+  const no = !o.shop && !o.yue && (yi.some((v) => x.p.t.includes(v) || (v === '理发' && x.p.t.includes('头发'))) /* 前面说了宜理发，不再「也适合理发」 */ || (TIDY.test(x.p.t) && !tidyDay(d)) || REST.test(x.p.t + x.p.s) || TIP_OF.some(([re, k]) => re.test(x.p.t + x.p.s) && (slow(k) || lead?.k === k)));
   const tip = no ? (o.sad ? sadTip(d) : at(DAY_TIP, n)) : x.p;
-  if ((parts.length - bare < 2 && (!o.trip || bare)) || o.yue || o.shop) put(parts.length === bare ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${lead?.slow ? '' : '也'}${tip.t}`);
+  if ((parts.length - bare < 2 && (!o.trip || bare)) || o.yue || o.shop) put(parts.length === bare ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${lead?.slow || /生日$/.test(parts[0]) /* 人日那句没说做什么，「也」接不上 */ ? '' : '也'}${tip.t}`);
   // 末尾一句：按他算一件大事都不宜的，四天说一回；只是出行、开业不宜的不说「大事」（N11g-1：签约页说今天最好，这里叫他别排今天）
   put(!o.yue && !o.fin && !yi.length && n % 4 === 0 && x.ji.some((v) => v.endsWith('大事')) && !parts.some((v) => v.includes('大事')) /* 四格那句已经说了大事，不说两遍（p16d-1） */ ? at(BIG, n / 4) : undefined);
   const t = all && !yi.length ? easy : lead ? (yi.length ? `宜${yi[0]}，${whose}${head}` : `${whose}${head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : tip.t;

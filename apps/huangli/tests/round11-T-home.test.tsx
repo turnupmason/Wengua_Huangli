@@ -7,6 +7,10 @@ import { digestOf } from '../server/digest';
 import { chosenZone, EVENT_LIST, eventWhere, setEventWhere, showLabel, type EventId } from '../src/domain/almanacShared';
 import { leafSummary, smallBad, smallMissing } from '../src/domain/plain';
 import { dayTip, plainTip } from '../src/domain/dayTip';
+import { nice } from '../src/domain/digest';
+import { leafDay } from '../src/domain/leafDay';
+import { nianOf, pubSay, talkOf } from '../src/domain/talk';
+import { homeNow } from '../src/services/digest';
 import { dayLead } from './lead-help';
 import { fetchOften } from '../src/services/api';
 import { AlmanacLeaf } from '../src/ui/AlmanacLeaf';
@@ -59,8 +63,8 @@ describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
   });
   // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说：不进首句，忌栏收进「展开」
   it('2027-01-23 照原步骤：一句话不说洗澡，忌栏先列的也没有它；考试照常去；诸事不宜的 12-22，忌栏只说理发', async () => {
-    const r = render(<AlmanacLeaf date="2027-01-23" brief member />);
-    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/日子吉利，宜理发/), { timeout: 8000 });
+    const r = render(<AlmanacLeaf date="2027-01-23" brief member home={homeNow(TODAY)} />);
+    await waitFor(() => expect(r.container.querySelector('.leaf-sum')?.textContent).toMatch(/^这天日子吉利，[^。]*理发、搬家/) /* 这天尾牙，没有店、不拜神的不拿它打头（N23g-7） */, { timeout: 8000 });
     expect(r.container.querySelector('.leaf-sum')!.textContent).not.toContain('洗澡');
     expect([...r.container.querySelectorAll('.is-ji li')].map((x) => x.textContent).join()).not.toMatch(/洗头沐浴/);
     cleanup();
@@ -70,12 +74,11 @@ describe('一句话说不宜的，忌栏里都有（r27-7）', () => {
   it('没有大事可办的日子，先给书里当天点名的一件小事，和小组件同一件；没有的才按建除说', () => {
     let named = 0;
     for (let i = 0; i < 60; i++) {
-      const f = leafAnswer(add(TODAY, i));
+      const f = leafAnswer(add(TODAY, i)), x = leafDay(f);
       const s = dayLead(f);
-      const tip = dayTip(f);
-      if (tip.q) named += 1;
-      if (/宜|^(除夕|大年初一|正月初[二三])：/.test(s)) continue; // 过年四天；有平常人会办的宜，先说它（N09-新2）
-      expect(s, f.date).toContain(tip.t);
+      if (dayTip(f).q) named += 1;
+      if (nice(x.yi).length || nianOf(x)) continue; // 过年四天；有平常人会办的宜，先说它（N09-新2）
+      expect(s, f.date).toContain(talkOf(x, undefined).tip!.t); // 收拾、清东西的两周只说两回，那天换一件，小组件也换（D-0044）
     }
     expect(named).toBeGreaterThan(15);
   });
@@ -187,19 +190,19 @@ describe('首屏那句和分享同一句', () => {
   it('60 天：没大事可办的日子，分享开头就是首屏「今天适合……」；节日、冲家里人的日子不加', async () => {
     const { leafAnswer } = await import('../server/almanac');
     const { todayShare } = await import('../src/domain/todayShare');
-    const { leafDay } = await import('../src/domain/leafDay');
-    const { pubSay } = await import('../src/domain/talk');
     let n = 0;
     for (let i = 0; i < 60; i++) {
       const d = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10);
       const f = leafAnswer(d);
       const page = dayLead(f);
-      const s = todayShare(f, undefined, undefined, false, undefined, { clock: { day: d, h: 9 }, say: pubSay(leafDay(f)) }).summary;
-      if (!page || !/^今天[^；]*适合/.test(page) || /^[^，。]{2,5}：/.test(s)) continue;
+      const s = todayShare(f, undefined, undefined, false, undefined, { clock: { day: d, h: 9 }, say: pubSay(leafDay(f), talkOf(leafDay(f), undefined).tip) }).summary;
+      if (!page || /^[^，。]{2,5}：/.test(s)) continue;
       n++;
-      expect([d, s.split('。')[0]]).toEqual([d, page.split('。')[0]]);
+      // 宜哪几件、那件小事，和首屏同一个说法；「出远门另挑日子」那半句分享里另有「别的大事另挑」
+      expect([d, s.split(/[。；]/)[0]]).toEqual([d, page.split(/[。；]/)[0]]);
+      expect(s, d).not.toMatch(/吉利[^。]*。吉利的一天，宜|(理发|请客)[^。]*。宜[^。]*理发/);
     }
-    expect(n).toBeGreaterThan(15);
+    expect(n).toBeGreaterThan(40);
   });
 });
 describe('同一天同一件小事', () => {
@@ -207,12 +210,12 @@ describe('同一天同一件小事', () => {
     for (let i = 0; i < 60; i++) {
       const d = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10);
       const f = leafAnswer(d);
-      const w = digestOf(d, 1)[0].p;
+      const x = digestOf(d, 1)[0], w = x.p;
       const mine = { ...f.tiers, titou: '凶', qiuyi: '凶', ruxue: '凶', yanke: '凶' } as typeof f.tiers;
       const say = dayLead(f, { tiers: mine });
-      if (/宜|^(除夕|大年初一|正月初[二三])：/.test(say)) continue; // 有平常人会办的宜，先说它
+      if (nianOf(x) || x.e) continue; // 过年四天、有节俗的先说节俗
       const off = EVENT_LIST.some((e) => showLabel(e.label) === w.k && /凶/.test(mine?.[e.id] ?? ''));
-      const p = off ? plainTip(d, f.jianchu) : w;
+      const p = talkOf({ ...x, yi: [], p: off ? plainTip(d, f.jianchu) : w }, undefined).tip!; // 小组件大字也取这一件
       expect([d, say]).toEqual([d, expect.stringContaining(p.t)]);
     }
   });
