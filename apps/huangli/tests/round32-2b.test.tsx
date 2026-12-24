@@ -2,6 +2,8 @@
 /** 第二十九批二组，逐行照原样打开那一页看（资料全是虚构的）：每条写的是那位试用者那天看到的。 */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Jia } from '../src/services/jia';
+import { duoDays, duoWeekends } from '../src/domain/duo';
+import { forMe } from '../src/domain/forMe';
 import { add, see, setup, tap, type Page } from './one-voice/kit';
 process.env.TZ = 'Asia/Shanghai';
 beforeAll(setup);
@@ -65,6 +67,21 @@ describe('和对象、自己定的大事', () => {
     expect(p.txt).toMatch(/先不约小雅/);
     expect((await open({ ...N17, at: '2027-01-07T09:00', act: async (c) => { for (const b of [...c.querySelectorAll('button')]) if (/^为什么/.test(b.textContent ?? '') && b.closest('.ta-line, .card')) b.click(); } })).txt).toMatch(/木曜/);
   }, 60_000);
+  it('日历里约人那条，页上写「可以」的它也写「可以」，两人都顺的才写合适（N06g-4）', () => {
+    let n = 0;
+    for (const [a, b] of [['2003-11-20', '2002-04-09'], ['2001-08-14', '2002-11-05'], ['2005-11-08', '2005-03-12']]) {
+      const days = Array.from({ length: 60 }, (_, i) => add('2026-12-21', i)), me = days.map((d) => forMe(a, d, {})!), ta = days.map((d) => forMe(b, d, {})!), ok = new Map(duoDays(me, ta).map((x) => [x.d, x.best]));
+      for (const x of duoWeekends(me, ta, '小林')) if (ok.has(x.date)) { n++; expect(x.title, x.date).toMatch(ok.get(x.date) ? /合适$/ : /可以$/); }
+    }
+    expect(n).toBeGreaterThan(8);
+  });
+  it('看病、手术那天，傍晚以后说辛苦了，不再叫他放宽心（N23g-6）；一个字不写是什么事', async () => {
+    const ls = P({ qiuyi: ['2027-01-18'] }, { 'qiuyi|2027-01-18': { n: '近视手术', a: '2026-12-23' } });
+    const am = lead(await open({ at: '2027-01-18T10:00', jia: ME('1996-08-12'), ls })), pm = lead(await open({ at: '2027-01-18T18:40', jia: ME('1996-08-12'), ls }));
+    expect(am).toMatch(/你记下的事/); expect(am).not.toMatch(/辛苦了/);
+    expect(pm).toMatch(/你记下的事，辛苦了/);
+    expect(`${am}${pm}`).not.toMatch(/手术|近视/);
+  }, 60_000);
   it('签约、订婚那天不劝约会，也不推别的（N17g-2、N25f-4、N25f-7）', async () => {
     const p = await open({ ...N17, at: '2027-01-22T09:00', ls: { ...N17.ls, ...QY } });
     expect(p.txt).toMatch(/先忙签约，忙完再约/);
@@ -72,6 +89,11 @@ describe('和对象、自己定的大事', () => {
     expect(day.lines.find((l) => /往后几天约/.test(l)) ?? '').not.toMatch(/下周六|1月23日/);
     expect(eve.txt).toMatch(/明天订婚，到时好好过/);
   }, 60_000);
+  it('中间有一天自己签约，后面更好的那天照样算得出：「今天和 TA」「往后几天」同一个答案', async () => {
+    const p = await open({ ...N17, at: '2027-01-18T20:00', ls: { ...N17.ls, ...QY } });
+    expect(p.txt).toMatch(/往后几天约，明天也行，周日更好/);
+    expect(p.lines.find((l) => /^往后几天.*约小雅/.test(l)) ?? p.txt).toMatch(/约小雅最近 19日，更好的 24日/);
+  }, 30_000);
   it('出门缓的那天在家过（N23g-2）；花钱缓的那天出门那格不叫去买（N12g-2）', async () => {
     const a = await open(N23);
     expect(a.lines.find((l) => /今天和老公/.test(l) && l.length > 8)).toMatch(/在家|做|看|聊|菜/);
