@@ -7,7 +7,7 @@ import { scenes } from './one-voice/scenes';
 import { FIRST, FULL, done, plan, report } from './one-voice/report';
 
 let all: Scene[] = [];
-beforeAll(async () => { setup(); all = await scenes(plan, FULL, FIRST); }, 3_600_000);
+beforeAll(async () => { await setup(); /* 不等它，「今日」和定日卡互相等着，屏一张也开不出来 */ all = await scenes(plan, FULL, FIRST); }, 3_600_000);
 const cross = CROSS.filter((r) => r.screen);
 afterAll(done(PAGE.length + cross.length));
 it.each(PAGE)('$id', (r) => report(r, all.filter((s) => !r.on || r.on.includes(s.kind)).flatMap((s) => r.test(s.p, s))));

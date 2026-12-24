@@ -8,6 +8,7 @@ import { renderHook } from '@testing-library/react';
 import { onDay } from '../src/domain/digest';
 import { myDigest } from '../src/services/digest';
 import { useLine } from '../src/services/homeLine';
+import { talkOf } from '../src/domain/talk';
 import { myTalks } from '../src/services/talk';
 import { add, see, setup, tap, type Page } from './one-voice/kit';
 process.env.TZ = 'Asia/Shanghai';
@@ -175,6 +176,28 @@ describe('晚上 9 点后，最上面「明天」那行', () => {
     expect(bad).toEqual([]);
   }, 180_000);
 });
+
+it('四格全缓又有一件能办的：后一句接得上，不写「别的日子照过」「别的平平常常过一天」', () => {
+  const f = ['ren', 'shi', 'qian', 'men'].map((c) => ({ k: c, name: c, word: '缓一缓', say: '不急' })) as never;
+  for (let i = 0; i < 21; i++) {
+    const d = add('2027-01-06', i), say = talkOf({ d, yi: ['理发'], ji: [], j: false, p: { t: '适合拍张照', s: '拍一张留着' }, t: '宜理发' } as never, f).say;
+    expect(say, d).toMatch(/理发[^。]*。./); expect(say, d).not.toMatch(/别的(事)?(手|日子|平平|先把|先顾|少|能|步子)/);
+  }
+});
+
+it('半年的首句念一遍：同一件事不说两回，「也适合」接得上，不写「今天正好理发」（听着像碰巧）', async () => {
+  localStorage.clear();
+  const bad: string[] = [], seen = new Set<string>();
+  for (let i = 0; i < 7; i++) {
+    vi.setSystemTime(new Date(`${add('2026-12-23', i * 27)}T08:00`));
+    for (const t of await myTalks(await myDigest(true))) {
+      if (seen.has(t.d)) continue;
+      seen.add(t.d);
+      if (/今天正好[^。；]{2}|是人的生日。也/.test(t.say) || ['理发', '头发', '收账', '出远门', '请客'].some((w) => t.say.split(w).length > 2)) bad.push(`${t.d} ${t.say}`);
+    }
+  }
+  expect(bad).toEqual([]); expect(seen.size).toBeGreaterThan(180);
+}, 90_000);
 
 describe('手机存满了', () => {
   it('家里的日子存不下，只算一回，不一遍遍重算', async () => {
