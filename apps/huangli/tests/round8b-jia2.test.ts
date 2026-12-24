@@ -111,7 +111,10 @@ describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', ()
     expect(src('src/ui/TodayView.tsx')).toMatch(/goodHours\(z\.hours/);
     expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
     expect(src('src/ui/common.tsx')).toMatch(/quick \? setTimeout\(go, 300\)/); // 2026-12-24：隔一会儿翻一下的马上取，连着翻的才等（round35）
-    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/busy && !res && <p className="alm-state" role="status">\{tidy\("正在算/);
+    // 第三十批：合婚自己那句「正在算…几秒就好」收掉——第十一轮起表单按钮下面已有一句（toolKit BusySay：「正在查，几秒就好」，久了改口「网络有点慢」），两句叠着、久了互相打架
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/<Form title="双方生辰" onRun=\{\(\) => void run\(\)\} busy=\{busy\}/);
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).not.toMatch(/<p className="alm-state" role="status">\{tidy\("正在算/);
+    expect(src('src/ui/dianji/toolKit.tsx')).toMatch(/slow \? '网络有点慢，还在查，可以接着等' : '正在查，几秒就好'/);
   });
 });
 

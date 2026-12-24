@@ -118,6 +118,8 @@ export async function hunNearMonth(couple: Couple, zhu: Zhu | undefined, today: 
 /** 节气月（立春起为 1；交节当天按新月，与选日子同口径）。 */
 const jieMonth = (d: string) => (ZHI.indexOf(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonthZhi()) + 10) % 12 + 1;
 /** 按立春分的年（交节当天算新年）。 */
+/** 嫁娶月按节气月（和选日子同一口径，D-0047）；农历月初一和交节最多差半个月。 */
+export const MONTH_SAY = '月份按节气算（立春起算正月），和选日子同一口径；民间也有直接按农历月看的，两种算法每月的起止会差几天到半个月。';
 const jieYear = (d: string) => { const y = Number(d.slice(0, 4)); return jieMonth(d) >= 11 && Number(d.slice(5, 7)) <= 2 ? y - 1 : y; };
 const addYears = (m: string, k: number) => `${Number(m.slice(0, 4)) + k}${m.slice(4)}`;
 
@@ -315,8 +317,8 @@ export default function HehunTool() {
       <Live say={res && typeof res === 'object' ? '合婚结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
       {/* 第八轮二 today#16（U9-6，z2）：第一次要载入合婚用表，点了「测算」到出结果之间结果区说一句，不空着 */}
-      {busy && !res && <p className="alm-state" role="status">{tidy("正在算…第一次要载入资料，几秒就好。")}</p>}
-      {!busy && <Fetching what="合婚用的资料" busy={false} net={res === 'net'} retry={run} /> /* 正在算那句上面已有 */}
+      {/* 等的时候按钮下面已有一句（「正在查，几秒就好」，久了改口「网络有点慢」）；这里原来另有一句「正在算…几秒就好」，两句叠着、久了还互相打架，收掉 */}
+      {!busy && <Fetching what="合婚用的资料" busy={false} net={res === 'net'} retry={run} />}
       {res === 'net' ? null : res === 'bad' ? (
         <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个 1901–2099 年间的日期。")}</p>
       ) : (
@@ -427,7 +429,7 @@ export default function HehunTool() {
             <Spend input={ran} />
             <div className="dj-print-head">
               <h1>八字合婚</h1>
-              <p>{tidy(["男方 ", ran.md, ran.mt ? ` ${ran.mt}` : '', "；女方 ", ran.fd, ran.ft ? ` ${ran.ft}` : ''])}</p>
+              <p>{tidy(["男方 ", cnDate(ran.md), ran.mt ? ` ${ran.mt}` : '', "；女方 ", cnDate(ran.fd), ran.ft ? ` ${ran.ft}` : ''])}</p>
             </div>
             <Answer
               tone={good ? 'ji' : 'ping'}
@@ -490,7 +492,7 @@ export default function HehunTool() {
               {married && plan}
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
-              <p>{tidy([p.months, "（按节气算，立春起是正月）"])}</p>
+              <p>{tidy([p.months, "。", MONTH_SAY])}</p>
               {p.down.length > 0 && <><h4 className="dj-h4">老书说新人宜缓的年份</h4><p className="dj-lead">{tidy('老书另有一说，仅供参考：选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{slowRule && <p>{tidy(slowRule.text)}</p>}{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1} 年的日子`}</a></p>}</>}
               {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
               <p>{tidy('挑具体哪一天还要看两人的生肖和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>

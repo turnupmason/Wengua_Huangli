@@ -139,6 +139,8 @@ const loadFav = (): QmFav[] => {
     return [];
   }
 };
+/** 笔画旁的一句：按康熙字典笔画（创始人定），和手写的不同是正常的（D-0047）。 */
+export const KX_SAY = '笔画按康熙字典的繁体字来数（偏旁还原成本字，如「氵」算 4 画），和平时手写的笔画数不一样是正常的。';
 /** 一个名字的收藏卡：姓、名的笔画按默认繁体算（一简多繁的按字库首选）。 */
 // 候选、详情、收藏、分享都用同一口径。没有时辰时，不能把六个字当作完整八字。
 const birthWording = (text: string, partial: boolean) => partial ? text.replace(/出生时间里缺的/g, '出生年月日里没有的') : text;
@@ -246,7 +248,9 @@ export default function QimingTool() {
     setBusy(true);
     try {
       // 第八轮 U9（z11、z13）：字表约 290KB，网慢时第一次常取不到，自动再取一次
-      const d = await loadQm().catch(() => new Promise((r) => setTimeout(r, 1200)).then(loadQm));
+      // 等了很久才断的（一分钟没回）不再自动取：再等一分钟才说「没取到」，人早走了；很快就失败的才自动再试
+      const t0 = Date.now();
+      const d = await loadQm().catch((e) => { if (Date.now() - t0 > 20000) throw e; return new Promise((r) => setTimeout(r, 1200)).then(loadQm); });
       const { pinyin } = (await import('pinyin-pro')) as unknown as { pinyin: Pinyin };
       const name = f.xing + f.ming;
       const py = { num: pinyin(name, { toneType: 'num', type: 'array', surname: 'head', ...PY_OPT }) as string[], mark: pinyin(name, { type: 'array', surname: 'head', ...PY_OPT }) as string[] };
@@ -513,6 +517,8 @@ export default function QimingTool() {
             return <p className="dj-lead qm-yue">{tidy([<b>粤语拼音</b>, "：", yue.join(' '), "；", <b>{tidy("香港证件拼法参考")}</b>, "：", yue.map(hkSpell).join(' '), "（港府拼法没有统一规则，以入境处登记为准", multi ? '；有多音字，请自己确认读法' : '', "）。"])}</p>;
           })()}
           <p className="dj-lead">{tidy("多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。")}</p>
+          {/* D-0047：笔画第一次出现的地方说一句，免得和手写的笔画对不上以为算错 */}
+          <p className="dj-lead">{tidy(KX_SAY)}</p>
         </section>
         {mineFav && (
           <div className="dj-share no-print">
@@ -632,7 +638,7 @@ export default function QimingTool() {
           const RAD: Record<string, string> = { 木: '木、艹（草字头）', 火: '火、日', 土: '土、山', 金: '金（钅）、刀', 水: '氵（三点水）、雨' };
           return (
             <More title="自己挑字的建议：笔画、五行、偏旁、读音">
-              <p>{tidy([<b>一、笔画</b>, "：名的", rf.len === '1' ? '这个字' : '两个字', "按下面的笔画挑（按繁体、偏旁还原数），人格、地格、总格三个数都吉，越靠前三才越好。"])}</p>
+              <p>{tidy([<b>一、笔画</b>, "：名的", rf.len === '1' ? '这个字' : '两个字', "按下面的笔画挑（按康熙字典的繁体字来数，偏旁还原成本字，和平时手写的笔画数不一样是正常的），人格、地格、总格三个数都吉，越靠前三才越好。"])}</p>
               <ul className="qm-advice">
                 {rankC.map(({ c, sc }) => (
                   <li key={c.join('-')}>

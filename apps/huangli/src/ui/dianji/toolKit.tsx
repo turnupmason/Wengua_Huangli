@@ -116,6 +116,8 @@ export function useReplay(run: () => void, linked = false) {
 export function Form({ title, showTitle, lead, note, children, onRun, stale, busy, runLabel = '测算' }: { title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string }) {
   const trial = useContext(TrialCtx);
   const used = !!trial?.spent;
+  /** 已经为它拦过一次的那句「没认出来」：不改、再点一次，就当这一格没填。 */
+  const toldBad = useRef<Element | null>(null);
   return (
     <section className="pro-card">
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
@@ -128,6 +130,10 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          // D-0047：日期、时刻框里刚打了认不出的字（如 25:99，框下已说怎么写、框里回到原样）：这一下不出结果，回到那一格；不改再点一次才按没填算
+          const hint = e.currentTarget.querySelector('.zh-in-bad');
+          if (hint && hint !== toldBad.current) { toldBad.current = hint; const box = hint.previousElementSibling?.querySelector('input'); box?.focus({ preventScroll: true }); box?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return; }
+          toldBad.current = hint;
           if (!used && !busy) onRun();
         }}
       >
