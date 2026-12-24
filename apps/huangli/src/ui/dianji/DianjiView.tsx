@@ -300,7 +300,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         </details>
       )}
       {/* 小白通读第三轮：只有在选日子理由里见过这部书的人才找，挪到书单后面 */}
-      {lixue && <p className="pro-intro"><span className="dj-intro-2">《历学会通》收在《选择》卷五，<span className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span></span></p>}
+      {lixue && <p className="pro-intro dj-intro-2">{tidy(['《历学会通》收在《选择》卷五，', <span key="a" className="nobr"><a className="dj-inline" href={lixue}>在这里读</a>。</span>]) /* 走 tidy：打头的书名号顶到左边线 */}</p>}
     </div>
   );
 }

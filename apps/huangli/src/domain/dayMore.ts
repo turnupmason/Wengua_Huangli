@@ -233,12 +233,22 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
   const yl = tables['B020-yueling.json'];
   if (yl) {
     const lm = Math.abs(Solar.fromYmd(y, m, d).getLunar().getMonth() as number);
-    const by = new Map<string, string[]>();
-    for (const x of yl.items as { yue_no: number; yuanwen: string; lei: string; zhu: boolean; tiaojian: string[] }[]) {
-      if (x.yue_no !== lm || x.zhu || SKIP.has(x.lei)) continue;
-      const when = x.tiaojian.map((c) => toJian(c.split(':')[1] ?? '')).filter((c) => c && !/\d/.test(c) && !toJian(x.yuanwen).includes(c)).join('、');
-      by.set(x.lei, [...(by.get(x.lei) ?? []), `${toJian(x.yuanwen)}${when ? `（${when}）` : ''}`]);
+    // 原书一句话录成了几条：同段里已包在别条里的不再列；和上一条连成一句的（jie）照原书的标点接回去；接在不列的医药条后面的半句也不列
+    type It = { duan: number; yue_no: number; yuanwen: string; lei: string; zhu: boolean; tiaojian: string[]; jie?: string; tuo?: boolean };
+    const its = (yl.items as It[]).filter((x) => x.yue_no === lm && !x.zhu);
+    const rows: { lei: string; text: string; when: string[]; last: It }[] = [];
+    let cut = false;
+    for (const [i, x] of its.entries()) {
+      const prev = its[i - 1];
+      cut = prev?.jie !== undefined && (prev.lei === '医药' || cut);
+      if (SKIP.has(x.lei) || cut || its.some((o) => o !== x && o.duan === x.duan && !SKIP.has(o.lei) && o.yuanwen.length > x.yuanwen.length && o.yuanwen.includes(x.yuanwen))) continue;
+      const when = x.tiaojian.map((c) => toJian(c.split(':')[1] ?? '')).filter((c) => c && !/\d/.test(c) && !toJian(x.yuanwen).includes(c));
+      const row = rows[rows.length - 1];
+      if (row && row.last === prev && prev.jie !== undefined && row.lei === x.lei) Object.assign(row, { text: `${row.text}${prev.jie}${toJian(x.yuanwen)}`, when: [...new Set([...row.when, ...when])], last: x });
+      else rows.push({ lei: x.lei, text: `${x.tuo ? '□' : ''}${toJian(x.yuanwen)}` /* 辑本注「此有脱字」的，句首补□ */, when, last: x });
     }
+    const by = new Map<string, string[]>();
+    for (const r of rows) by.set(r.lei, [...(by.get(r.lei) ?? []), `${r.text.replace(/。$/, '')}${r.when.length ? `（${r.when.join('、')}）` : ''}`]);
     const top = [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([k]) => k);
     if (by.size)
       out.push({

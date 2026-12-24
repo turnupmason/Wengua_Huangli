@@ -170,7 +170,7 @@ export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { me
     <div className="fm-ahead go-rows">
       {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1).replace(/：[^；]*/g, (x) => (nowClock().h >= 18 || top.includes(x.slice(1)) ? '' : x)) /* 晚上首句已经说了那半句（r01e-7） */)}</span></button>}
       {week && <a href="#/zhou"><b>往后几天</b><span>{withGo(week)}</span></a> /* 上下几行都能点，这行也进「这一周」（N37-5） */}
-      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : withGo(`往后 ${member ? 30 : 7} 天哪天顺`)}</button>
+      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '收起' : <><b>往后 {member ? 30 : 7} 天</b>{withGo('哪天顺')}</>}</button>
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}
     </div>
   );

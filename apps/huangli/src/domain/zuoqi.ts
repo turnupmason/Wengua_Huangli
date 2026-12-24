@@ -34,6 +34,10 @@ export function zuoqi(death: string): ZuoqiDay[] {
   return [...[...NAMES.map((label, i) => ({ label, day: (i + 1) * 7 })), { label: '百日', day: 100 }].map((x) => ({ ...x, date: at(x.day) })), ...years];
 }
 
+/** 「撞七」：七次做七里，落在农历初七、十七、廿七的那几次（民间说法，各地讲究不一；只点出来，不论好坏）。 */
+export const zhuangQi = (days: ZuoqiDay[]): ZuoqiDay[] =>
+  days.slice(0, 7).filter((x) => Solar.fromYmd(...(x.date.split('-').map(Number) as [number, number, number])).getLunar().getDay() % 10 === 7);
+
 /** 不带时区的全天日历。以现有排期为准，农历周年不能用公历按年重复。第十轮 p19-13：每个日子前一天晚上提醒（写法共用 ics.ts）。 */
 /** who：称呼（选填，第八轮二 pick#15），日历条目写「奶奶头七」；去掉 iCalendar 的分隔符。 */
 export function zuoqiIcs(days: ZuoqiDay[], who = ''): IcsDay[] {

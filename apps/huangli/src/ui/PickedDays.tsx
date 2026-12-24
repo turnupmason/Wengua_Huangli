@@ -16,6 +16,7 @@ import { hasNativeBridge } from '../services/platform';
 import { doneDates, dropHold, giftDue, putAsk, readAsk, heldDates, holdDay, holdOn, slowHold, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
 import { calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
 import { tidy, tidyUser } from './tidy';
+import { scrollBehavior } from './motion';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
 const NextThing = lazyRetry(() => import('./NextThing').then((m) => m.NextThing), '要备的东西', <p aria-hidden="true" style={{ minHeight: '60vh' }} />);
@@ -98,7 +99,7 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone }: { even
       {date === today && finBtn('pick-main') /* 当天要点的就是它（r02-M） */}
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
       {event === 'chuxing' && <DriveAsk date={it || driveDay(date) ? date : undefined} clocked={!!it} up={driveUp} />}
-      {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => done(dropPicked(event, date), at.length > 1 ? `这天取消了，别的照旧倒数。${old([date])}` : `已取消，今日页不再倒数。${old([date])}${holdOn(date, today) ? '还没想好的，点上面「先放着，到时问我」。' : ''}`)}>取消定日</button></p>}
+      {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => { if (swapTo && at.length < 2) setTimeout(() => document.querySelector('.alm-calhead')?.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() }), 60); /* 顶上那张卡收走了：停到月历开头接着挑，不留在页面半中间 */ done(dropPicked(event, date), at.length > 1 ? `这天取消了，别的照旧倒数。${old([date])}` : `已取消，今日页不再倒数。${old([date])}${holdOn(date, today) ? '还没想好的，点上面「先放着，到时问我」。' : ''}`); }}>取消定日</button></p>}
     </section>
   );
 }

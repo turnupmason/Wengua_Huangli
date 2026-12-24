@@ -1149,7 +1149,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       if (!k) return;
       // fix16 C1-15：一个人带孩子的，「我家」里叫「你」，单子上写宝宝的妈妈、爸爸（不知性别写家长）
       const me = j.sex === '女' ? '妈妈' : j.sex === '男' ? '爸爸' : '家长';
-      const family = familyGz(j, today0).filter(([n, gz]) => !(n === (k.name || '孩子') && gz === birthGz(k.birth))).map(([name, gz]) => ({ name: name === '你' ? me : name, gz }));
+      const family = familyGz(j, today0).filter(([n, gz]) => !(n === (k.name || '孩子') && gz === birthGz(k.birth, k.time))).map(([name, gz]) => ({ name: name === '你' ? me : name, gz }));
       // 第六轮 G-52：单子上用孩子的称呼
       // 第八轮 K13-2（D-0024 第 23 点）：单子上按身份称呼——孩子的爸爸、妈妈不用「我家」里的名字
       const [pa, ma] = jiaNames(j);

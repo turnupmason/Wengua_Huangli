@@ -7,11 +7,13 @@
  * 钟是假的（page.clock）：点完要等结果，用 settle(page)，别用真的等。
  */
 const { webkit } = require('playwright'); const fs = require('fs'), path = require('path'); const { open } = require('./screens.cjs'); const { measure, judge } = require('./typo-audit.cjs');
-const [,, BASE, OUT = '.', only = ''] = process.argv; fs.mkdirSync(OUT, { recursive: true });
+const MAIN = require.main === module; // 按压自查（press-audit.cjs RESULTS=1）借这里的结果页走法
+const [,, BASE, OUT = '.', only = ''] = MAIN ? process.argv : []; if (MAIN) fs.mkdirSync(OUT, { recursive: true });
 const J = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
 const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 80 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } };
 const dir = path.join(__dirname, 'results'); const cases = fs.readdirSync(dir).filter((f) => f.endsWith('.cjs')).flatMap((f) => require(path.join(dir, f))).filter((c) => c.name.includes(only));
-(async () => {
+module.exports = { cases, settle, J };
+if (MAIN) (async () => {
   const b = await webkit.launch(), q = [...cases]; let bad = 0;
   await Promise.all(Array.from({ length: +(process.env.JOBS || 4) }, async () => {
     for (let c; (c = q.shift());) {

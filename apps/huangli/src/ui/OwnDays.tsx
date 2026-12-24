@@ -2,7 +2,7 @@
  * 书上没有、也不拿别的事来评等级的两件：辞职（N20-1）、老店老厂年后开工（N21-1）。
  * 只给一张短单子，不进月历、不评上吉大凶；定下来存成自己的一条（不带事项），后面的提醒、倒数、办完都照自己的叫法说。
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
 import { bigAvoid, lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -74,6 +74,9 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   // 从手机日历里那条点回来，这台设备上没有了的：照定好的样子说，能再定一次（r34-A）
   const cal = calDay >= today ? calDay : '';
   const [swap, setSwap] = useState(false);
+  // 点了「换一天」，定好的那张卡换成短单子：单子的开头要是跑到屏幕上面去了，带回来（同选日子顶上那张卡）
+  const sec = useRef<HTMLElement>(null);
+  useEffect(() => { const h = swap ? sec.current?.querySelector('h3') : null; if (h && h.getBoundingClientRect().top < 64) h.scrollIntoView?.({ block: 'start' }); }, [swap]);
   const [more, setMore] = useState(false);
   const [fin, setFin] = useState<Coming | null>(null);
   const [err, setErr] = useState('');
@@ -108,7 +111,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
     <div className="home-acts"><button type="button" className="is-main" onClick={() => save(sel)}>就定这天</button></div>
   </div>;
   return (
-    <section className="next-thing own-days" aria-label={`${name}挑哪天`}>
+    <section ref={sec} className="next-thing own-days" aria-label={`${name}挑哪天`}>
       <h3>{name}</h3>
       {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${mdOf(cal)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
       <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。冲你的、黄历说大事避开的都去掉了，这两周还有这几天：' /* r24-E */ : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>

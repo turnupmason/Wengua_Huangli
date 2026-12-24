@@ -336,7 +336,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-cal > .alm-calnote.is-empty > button {
   display: inline-flex; align-items: center; min-height: 40px; margin: 4px 8px 4px 0; padding: 0 14px;
   border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo);
-  font: 600 var(--fs-sm)/1.2 var(--sn); box-shadow: none; vertical-align: middle;
+  font: 600 var(--fs-md)/1.2 var(--sn); box-shadow: none; vertical-align: middle; /* 按钮高 44、字 15（D-0046 第七节）；原来 14 */
 }
 .app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 @media (max-width: 680px) {
@@ -430,7 +430,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-mine li { flex-wrap: wrap; }
 .app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { display: flex; flex-basis: 100%; } /* 两个小入口并排，不叠在结论右边 */
 .app .alm-pick > .pick-brief > .pick-cal-slot:empty, .app .pick-cal-slot:empty { display: none; }
-.app :is(.pick-cal-slot, .alm-manyue-box) .add-cal > button { background: none; color: var(--mo); font-size: var(--fs-sm); padding: 0 12px; }
+.app :is(.pick-cal-slot, .alm-manyue-box) .add-cal > button { background: none; color: var(--mo); padding: 0 12px; }
 .app .alm-pick > .pick-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .app .alm-pick > .pick-brief > :is(span:not(.pick-cal-slot), details) { flex-basis: 100%; }
 .app .alm-pick > .pick-brief > .pick-cal-slot:not(:empty) { margin: 2px 0 8px; }
@@ -524,7 +524,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app :is(.pick-li, .pick-fixed) { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
 .app .alm-toast-inline.is-worse { background: var(--zhu-soft); color: var(--mo); } /* p16-N4：变差的不用绿底 */
 .app :is(.pick-li, .pick-fixed) > :is(h3, p) { margin: 0 0 6px; }
-.app .pick-fixed { outline: none; }
+.app :is(.pick-fixed, .pick-swapping) { outline: none; }
+.app .pick-swapping { display: flex; align-items: center; gap: 12px; scroll-margin-top: calc(var(--app-safe-top) + 76px); } /* 换一天：话在左、「不换了」在右，两行字的行距不被按钮撑开 */
+.app .pick-swapping > span { flex: 1; min-width: 0; }
+.app .pick-swapping > button { flex: none; margin-left: 0; }
 .app :is(.pick-fixed, .alm-duizhao, .leaf-sum, .alm-basis) { scroll-margin-top: calc(var(--app-safe-top) + 64px); } /* 停在这儿时不被页头盖住；App 里页头还要加上刘海那一截 */
 .app :is(.alm-calwrap, .alm-side) > .alm-infoline { margin-top: 0; border-radius: 16px; }
 .app .pick-fixed > h3 { font: 600 var(--fs-lg)/1.5 var(--hd); }
@@ -534,7 +537,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-grid > .pick-early { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 /* p08-5：月历左右箭头和别的按钮同一种圆角；「加到日历」「分享这天」同一种样子 */
 .app .alm-nav { border-radius: 10px; }
-.app .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-sm) var(--sn); text-decoration: none; }
+.app .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); text-decoration: none; }
 /* p23-6：没填宝宝生日，先问 */
 .app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .pick-kidask b { font-size: var(--fs-lg); display: block; }

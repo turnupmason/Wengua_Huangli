@@ -275,15 +275,15 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-events button.on { background: var(--zhu-soft); box-shadow: inset 0 0 0 1.5px var(--mo); border-color: var(--mo); }
 
 /* ---------- 所有「点开看」：墨色、右侧 ›，打开转 90°；赭色只留给提醒（原来一半赭一半朱） ---------- */
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .zone-settings) > summary {
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .zone-settings, .zl-rest) > summary {
   list-style: none; display: flex; align-items: center; gap: 0; min-height: 44px; cursor: pointer; /* 2026-12-17：标题文字分成几块时中间不留空（「另外 3 天 为什么」） */
   color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn);
 }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::-webkit-details-marker { display: none; }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings) > summary::after {
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings, .zl-rest) > summary::-webkit-details-marker { display: none; }
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings, .zl-rest) > summary::after {
   content: '›'; margin-left: auto; padding-left: 8px; transform-origin: calc(50% + 4px) 50%; /* 绕字转，不绕连内边距的框转，不然展开后低一截 */ color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
 }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings)[open] > summary::after { transform: rotate(90deg); }
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings, .zl-rest)[open] > summary::after { transform: rotate(90deg); }
 .app .alm-rank > :is(.alm-rank-behind, .alm-rank-rule) { border-top: 1px solid var(--rule); }
 .app .alm-rank-sep { display: none; }
 @media (prefers-reduced-motion: reduce) { .app summary::after { transition: none; } }
@@ -513,7 +513,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* J-13：宽屏一行排几件时，件与件之间一道细竖线（手机上各占一行，不用） */
 @media (min-width: 681px) { .app .today-next button + button::before { content: ''; display: inline-block; width: 1px; height: 1em; margin: 0 10px 0 2px; vertical-align: -0.15em; background: var(--rule-2); } }
 .app .alm-notes[open] > summary { margin-bottom: 10px; }
-.app .pro-intro .dj-intro-2 { display: block; margin-top: max(24px, 0.75em); }
+.app .pro-intro.dj-intro-2 { margin-top: max(24px, 0.75em); }
 /* F-17：日历格「↑」「↓」放在格子（选中框、上吉色块）左上角里面：原来挨着数字左边，两位数、大字号时伸出框外、压到邻格；上吉色块上用浅色 */
 .app .alm-cell .alm-mv { top: 8px; left: 9px; right: auto; font-size: min(var(--fs-sm), 12px); }
 @media (min-width: 768px) {
@@ -584,8 +584,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 @media screen and (max-width: 680px) {
   .app .today-quick button { flex: 1 0 auto; }
   .app .today-hero .today-quick button.more { flex-grow: 0; }
-  .app .today-page .leaf-body { --lb-g: 22px; }
-  .app .today-page .leaf-body > .leaf-day { inline-size: var(--day-width, auto); white-space: nowrap; }
+  .app .today-page .leaf-body { --lb-g: 28px; }
+  .app .today-page .leaf-body > .leaf-day { inline-size: var(--day-width, auto); white-space: nowrap; margin-left: -3px; } /* 2026-12-24：大数字的字形左边自带三四个像素的空，往左收一点，和下面那排标签、引语的竖线站在一条线上；右边那两行的位置不变 */
   .app .today-page .leaf-gz { line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0; /* 干支之间已有全角空格，再加间距 390 宽就折行 */ font-size: var(--fs-md); } /* 第九轮 U6（n4-R5）：.94rem 是孤档 15.04px，归到正文档 */
   .app .today-page .leaf-gz > * { white-space: nowrap; }
   .app .today-page .leaf-week { text-wrap: balance; }
@@ -606,7 +606,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 }
 
 .app .leaf-hours .today-past { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
-.app .leaf-hours .today-past button { margin: 0; padding: 0 8px; min-height: 44px; }
+.app .leaf-hours .today-past button { margin: 0; padding: 0 3px 0 13px; min-height: 44px; } /* › 和上下几行的 › 落在同一条右边线（离卡片内容右边 3px） */
 @media (min-width: 390px) and (max-width: 480px) {
   html:is([data-fs="0"], [data-fs="1"]) .app .today-page .leaf-hours:has(.today-past button) {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
@@ -874,10 +874,13 @@ html.preview-open { overflow: hidden; }
 /* 2026-12-21 标点挤压（tidy.tsx sqMarks）：相邻两个全角标点收半个字；用逻辑方向，竖排日课单同样对 */
 /* Chrome（安卓、电脑）自己会挤相邻标点（text-spacing-trim 默认就挤），再收半格就叠在一起（「中午）。」）：只在不认它的内核（iOS／Safari 的 WebKit）上收 */
 @supports not (text-spacing-trim: normal) {
-  .pq-r { margin-inline-end: -0.5em; }
-  .pq-l { margin-inline-start: -0.5em; }
+  .pq-r:not(.pq-x) { margin-inline-end: -0.5em; }
+  .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
+  .zh { padding-inline-start: 0.5em; font: inherit !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
+  :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
 }
-.pq-x { margin-inline-end: -0.5em; } /* 「」（」「：《」这类收尾接开括号，Chrome 也不挤，一律收 */
+@supports (text-spacing-trim: normal) { .app { text-spacing-trim: trim-start; } .pq-x { margin-inline-end: -0.5em; } }
+/* .pq-x：「」（」「：《」这类收尾接开括号，Chrome 不挤，替它收前一个的右半；WebKit 收后一个的左半（.pq-l） */
 
 /* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
 @media screen and (max-width: 680px) {

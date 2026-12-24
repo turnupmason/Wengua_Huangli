@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
-import { birthGz } from '../domain/lichun';
 import { springSkip } from '../domain/nearBest';
 import { zhiRange } from '../domain/hourSay';
 import { dayName } from '../domain/countdown';
@@ -11,7 +10,7 @@ import { isSang, plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
 import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
-import { loadStore, meBirth, type Jia, type JiaStore } from './jia';
+import { gzFor, loadStore, meBirth, type Jia, type JiaStore } from './jia';
 import { pickDefaults } from './pickArgs';
 
 const KEY = 'huangli.picked.v1';
@@ -180,7 +179,7 @@ export function usePicked(): Picked {
 
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 /** 「11–13 点每天都冲属鼠的，」：是哪一段不能用，说出来（r36-C：点「看看原因」没有原因）。 */
-const chongHour = (birth?: string) => { const z = birth ? birthGz(birth)?.[1] : undefined, i = z ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) : -1; return i < 0 ? '' : `${zhiRange('子丑寅卯辰巳午未申酉戌亥'[(i + 6) % 12])}每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]}的，`; };
+const chongHour = (gz?: string) => { const z = gz?.[1], i = z ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(z) : -1; return i < 0 ? '' : `${zhiRange('子丑寅卯辰巳午未申酉戌亥'[(i + 6) % 12])}每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[i]}的，`; };
 const softSay = (t: string) => softMonth(say(t)).replace(/。$/, '').replace('这件事一般办的时段里没有能用的时辰', '白天没有能用的时辰');
 /**
  * 这件事这天为什么是这个等级，一句白话，免费也给（D-0039：坏消息的原因不收费）；没有特别原因给空。jia 不给就用现在这一套「我家」。
@@ -230,7 +229,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const xz = j?.zonghe?.xz;
       const x = worse ? xz?.veto[0] ?? xz?.minor[0] : xz?.good[0];
       const owners = xzOwners(zhu, jia.single);
-      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? meBirth(jia) : undefined)}避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
+      return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? gzFor(jia, meBirth(jia)) : undefined)}避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
     out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
   }));

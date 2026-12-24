@@ -252,7 +252,7 @@ export function familyGz(j: Jia, today: string): [string, string][] {
   const ppl: [string, string | undefined][] = [
     [a, yearGz(...bjOf(j))],
     ...(j.single ? [] : [[b, yearGz(...bjOf(j, true))] as [string, string | undefined]]),
-    ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth)]),
+    ...(j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today).map((k): [string, string | undefined] => [k.name || '孩子', yearGz(k.birth, k.time)]),
     ...(j.elders ?? []).filter((e) => e.year >= 1901).map((e): [string, string] => [elderName(e, j.elders!), gzOfYear(e.year)]),
   ];
   return ppl.filter((p): p is [string, string] => !!p[1]);
@@ -302,7 +302,7 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
  */
 export function fanTaisui(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: '值' | '冲' }[] {
   // 第六轮 D-0023 第 8 点（H-24）：今年出生的孩子不提本命年（出生这一年就是本命年）
-  const born = new Set((j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 400 * 864e5 && yearGz(k.birth)?.[1] === yearZhi).map((k) => k.name || '孩子'));
+  const born = new Set((j.kids ?? []).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && k.birth <= today && Date.parse(today) - Date.parse(k.birth) < 400 * 864e5 && yearGz(k.birth, k.time)?.[1] === yearZhi).map((k) => k.name || '孩子'));
   return familyGz(j, today)
     .filter(([name, gz]) => !(born.has(name) && gz[1] === yearZhi))
     .map(([name, gz]) => ({ name, zhi: gz[1], kind: gz[1] === yearZhi ? ('值' as const) : (ZHI.indexOf(gz[1]) + 6) % 12 === ZHI.indexOf(yearZhi) ? ('冲' as const) : null }))
@@ -342,6 +342,12 @@ export const leadBirth = (j: Jia) => (wifeLead(j) ? j.nvBirth || j.birth : j.bir
 export const meSide = (j: Jia): 0 | 1 => (j.self === '女' && j.nvBirth ? 1 : j.self === '男' && j.birth ? 0 : leadBirth(j) === j.nvBirth && !j.single && (wifeLead(j) || !j.birth) ? 1 : 0);
 /** 两个人的生日都填了、没说自己是哪一方的：先问一句，不拿新郎当本人（N25-4）。 */
 export const askSide = (j: Jia) => !j.single && !j.self && !j.yet && !!j.nvBirth && (!!j.birth || !!j.pregnant) /* 只填了孕妇生日的也问：拿手机的是她还是他（r40-新6） */;
+/**
+ * 这个生日的生年干支：是「我家」里谁的，就按那个人填的出生时刻（大人还有出生地时区）算；不是家里人的按当天算。
+ * 立春当天、交节前出生又填了时刻的，选日子按时刻算属兔，今天对你、顺不顺、孩子那几处原来不带时刻说属龙（第三十批第 3 组）。
+ * shortcut: 两口子同一天生、时刻分在交节两边的认成丈夫那一位；要分开得让调用的地方传是谁。
+ */
+export const gzFor = (j: Jia, birth?: string) => (birth && birth === j.birth ? yearGz(...bjOf(j)) : birth && birth === j.nvBirth ? yearGz(...bjOf(j, true)) : yearGz(birth, (j.kids ?? []).find((k) => k.birth === birth)?.time));
 export const meBirth = (j: Jia) => (askSide(j) ? undefined : (meSide(j) ? j.nvBirth : j.birth) || leadBirth(j));
 
 /** 按事选日要用的是否已填（D-0021 第 21 点起没填也能先看通用结论，这里只决定要不要提示「填了更准」）。house：这件事要不要看房子；只看人的事传 false，只要生日。 */

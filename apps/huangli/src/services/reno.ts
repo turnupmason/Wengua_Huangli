@@ -63,7 +63,8 @@ function plan(x: { name: string; date: string }): { steps: RenoStep[]; end: stri
     return [{ name, date, key, act, it, eve, ...(name === STEPS[3][0] ? { tip, note: note.includes(tip) ? note : note.replace('。', `，${tip}。`) } : { note: f === 0.45 && rest(date)[0] < plus(date, 28) ? note.replace('。', '，碰上过年还要更久。') : note }), ...(v ? {} : { est: true as const }), ...(answerOf({ name, date }) ? { done: true as const } : {}) }];
   });
   const clean = site.find((s) => s.name === STEPS[3][0]), before = site.filter((s) => s !== clean && !s.done).at(-1)?.date ?? '';
-  const end = addWork(x.date, Math.max(n + slip, clean ? D(clean.date) + 3 : 0));
+  // 搬家（开业）自己定得比估的早：前面几步已经跟着往前收了，「弄完」也以定的那天为准——不然选日子把那天以前的日子都当「还轮不到」，连定好的那天都不标等级
+  const end = ((e) => (move && move.date < e ? move.date : e))(addWork(x.date, Math.max(n + slip, clean ? D(clean.date) + 3 : 0)));
   const other = (name: string, e: EventId, v: Coming | undefined, at: string, wall: string): RenoStep => (v ? { name, date: v.date, hash: v.hash, set: true, ...(wall >= v.date ? { late: true as const, hash: go(e, wall) } : {}) } : { name, date: at, hash: go(e, at) });
   const mid1 = other('装门', 'anmen', door, addWork(x.date, Math.round(Math.max(0.75 * k3 * n, 0) + slip)), before);
   const mid2 = shop ? [] : [other('安灶', 'anzao', stove, addWork(x.date, Math.round(Math.max(0.85 * k * n, ...(door ? [D(door.date) + 1] : [])) + slip)), before)];

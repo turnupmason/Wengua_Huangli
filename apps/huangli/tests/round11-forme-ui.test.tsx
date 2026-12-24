@@ -122,7 +122,7 @@ describe('往前看', () => {
     await waitFor(() => { expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(30); expect(text(c, '.fm-30 thead')).toBe('日期和人出门'); }, { timeout: 15000 });
     fireEvent.click(c.querySelector('.fm-30 tbody button')!);
     expect(c.querySelectorAll('.fm-30 .fm-why > div').length).toBe(2);
-    expect(text(c, '.fm-30 .fm-why b')).toMatch(/^(和人|平常见面)(顺|照常|缓一缓)$/);
+    expect(text(c, '.fm-30 .fm-why b')).toMatch(/^和人(顺|照常|缓一缓)$/);
     fireEvent.click(c.querySelector('.fm-go')!);
     expect(go).toHaveBeenCalledWith(TODAY);
   }, 40000);
