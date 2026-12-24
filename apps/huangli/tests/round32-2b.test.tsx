@@ -5,7 +5,10 @@ import type { Jia } from '../src/services/jia';
 import { duoDays, duoWeekends } from '../src/domain/duo';
 import { forMe } from '../src/domain/forMe';
 import { renderHook } from '@testing-library/react';
+import { onDay } from '../src/domain/digest';
+import { myDigest } from '../src/services/digest';
 import { useLine } from '../src/services/homeLine';
+import { myTalks } from '../src/services/talk';
 import { add, see, setup, tap, type Page } from './one-voice/kit';
 process.env.TZ = 'Asia/Shanghai';
 beforeAll(setup);
@@ -158,6 +161,19 @@ describe('看别的日子、别人用不上的话', () => {
     const p = await open({ at: '2027-01-10T10:00', jia: { name: '我家', birth: '1994-07-01', nvBirth: '1996-03-03' } as never, ls: P({ jiaqu: ['2027-02-14'] }, { 'jiaqu|2027-02-14': { n: '领证' } }) });
     expect(`${cells(p)} ${p.txt}`).toMatch(/领证/);
   }, 30_000);
+});
+
+describe('晚上 9 点后，最上面「明天」那行', () => {
+  // 1月11日 理发只有清早能用：那行写过「宜理发」，桌面和第二天早上都没有（N17g-10）；12月24日、1月5日 各是一位报的那晚
+  it.each([['有对象的，三十个晚上', N17, Array.from({ length: 30 }, (_, i) => add('2026-12-23', i))], ['备孕的', N23, ['2027-01-05', '2027-01-10']], ['只填生日', { jia: ME('1991-08-16') }, ['2026-12-24', '2027-01-10']], ['没填生日', {}, ['2026-12-24', '2027-01-10']]] as [string, Partial<Scene>, string[]][])('%s：和桌面明天那行同一句（N17g-10、N37g-5、N23g-4）', async (_, s, days) => {
+    const bad: string[] = [];
+    for (const day of days) {
+      const p = await open({ ...s, at: `${day}T21:05` }), row = p.lines.find((l) => /^明天周.[：，]/.test(l)) ?? '';
+      const t = (await myTalks(await myDigest(true))).find((x) => x.d === add(day, 1))!, want = onDay(t.own ? t.say.replace(/^今天是?|。$/g, '') : t.t, '明天');
+      if (!row.replace(/\s*›$/, '').endsWith(want)) bad.push(`${day}｜${row}｜桌面 ${want}`);
+    }
+    expect(bad).toEqual([]);
+  }, 180_000);
 });
 
 describe('手机存满了', () => {
