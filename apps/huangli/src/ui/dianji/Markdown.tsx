@@ -259,6 +259,8 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
   const shortCols = new Set(head.map((_, j) => j).filter((j) => rows.every((r) => [...(r[j] ?? '')].length <= 4)));
   if (shortCols.size === head.length) shortCols.clear();
   const longCols = new Set(head.map((_, j) => j).filter((j) => rows.some((r) => [...(r[j] ?? '')].length > 16)));
+  // 第三十批第二轮：五到十六个字的栏里有八个字以上的格，挤到一行两个字就是四行往上（《永宁通书》运气表「戊子、戊午、戊寅、戊申」六行）：这种栏至少排三个字。所有中等栏都加宽试过，多出 165 张表要左右滑，不值
+  const mid8 = new Set(head.map((_, j) => j).filter((j) => !shortCols.has(j) && !longCols.has(j) && rows.some((r) => [...(r[j] ?? '')].length >= 8)));
   const monthly = !!gz && isMonthGzTable(rows);
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
   const cell = (c: string, n: number, row: string[]) => {
@@ -285,8 +287,9 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
       </div>}
       <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
         <table>
-          <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? 'is-short' : longCols.has(j) ? 'is-long' : 'is-mid'}>{tidy(il(c))}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : 'is-mid'}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
+          {/* 第三十批：短字栏的表头不长（七个字以内）就整行排，不跟着栏宽一两个字一折（《星历考原》「方位（地支）」折成六行） */}
+          <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? `is-short${[...c].length <= 7 ? ' is-fit' : ''}` : longCols.has(j) ? 'is-long' : 'is-mid'}>{tidy(il(c))}</th>)}</tr></thead>
+          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
         </table>
         {rows.length > shown.length && (
           <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
@@ -564,6 +567,16 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (i: number, on: boolean) => setOpen((o) => (o.has(i) === on ? o : new Set(on ? [...o, i] : [...o].filter((x) => x !== i))));
   const allOpen = secs.every((i) => open.has(i));
+  // 第三十批：「全部展开」分两拨：先摊开头两节、按钮上说一声，再摊其余。原来十节一次渲染完才动（《梦林玄解》卷十一四万多像素，电脑上半秒、手机上更久没反应）。
+  // 一节一拨反而慢：每拨都把已摊开的重画一遍。
+  const [queue, setQueue] = useState<number[][]>([]);
+  useEffect(() => {
+    if (!queue.length) return;
+    // 等这一帧画出来（按钮上的「正在展开…」、上一拨）再做下一拨：光用 setTimeout 会赶在画之前连着做完
+    let t = 0;
+    const f = requestAnimationFrame(() => { t = window.setTimeout(() => { setOpen((o) => new Set([...o, ...queue[0]])); setQueue((q) => q.slice(1)); }, 0); });
+    return () => { cancelAnimationFrame(f); clearTimeout(t); };
+  }, [queue]);
   const jump = (i: number) => {
     if (fold) toggle(fold.owner[i], true);
     else if (i + 20 > limit) setLimit(i + PAGE_BLOCKS);
@@ -668,7 +681,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           <p className="dj-fold-all">
             全篇 {secs.length} 节
             {/* 第九轮 T8（v9-U3）：小节多的长篇（《协纪》第二篇展开后五万多像素，WebKit 几次崩）一次只多展开 10 节 */}
-            <button type="button" onClick={() => setOpen(new Set(allOpen ? [] : [...open, ...secs.filter((x) => !open.has(x)).slice(0, OPEN_BATCH)]))}>{allOpen ? '全部收起' : secs.length - open.size > OPEN_BATCH ? `再展开 ${OPEN_BATCH} 节（还有 ${secs.length - open.size} 节）` : '全部展开'}</button>
+            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (allOpen) return setOpen(new Set()); const todo = secs.filter((x) => !open.has(x)).slice(0, OPEN_BATCH); setQueue([todo.slice(0, 2), todo.slice(2)].filter((x) => x.length)); }}>{queue.length ? '正在展开…' : allOpen ? '全部收起' : secs.length - open.size > OPEN_BATCH ? `再展开 ${OPEN_BATCH} 节（还有 ${secs.length - open.size} 节）` : '全部展开'}</button>
           </p>
         )}
         {fold

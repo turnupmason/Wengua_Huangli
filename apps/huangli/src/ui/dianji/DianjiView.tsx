@@ -11,7 +11,7 @@ import { INTROS } from './toolIntro';
 import { tidy, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, backLabel, cameFrom, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
@@ -69,7 +69,7 @@ export const TOOLS = [
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', ...(CALENDAR_ONLY ? {} : { B086: 'jiemeng', B102: 'jiemeng' }), B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
 
-interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void }
+interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void; /** 上一页的地址（不带 #） */ from: string }
 
 const fieldOf = (id: string) => FIELDS.find((f) => f.id === id);
 function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined {
@@ -312,13 +312,14 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
       <a href="#/dianji">典籍</a>
       {/* 第十轮 p26-10：「›」单独成一格才跟着整行垂直居中 */}
       {field && <><span aria-hidden>›</span><a href="#/dianji">{fieldOf(field)?.label ?? field}</a></>}
-      {book && <><span aria-hidden>›</span><a href={`#/dianji/book?b=${book.id}`}>{book.title}</a></>}
+      {/* 第三十批：书名号左半格是空的，「›」到书名的缝比前面几格宽半个字；打头的开括号单独一格，样式里收掉（dianjiPages.css） */}
+      {book && <><span aria-hidden>›</span><a href={`#/dianji/book?b=${book.id}`}>{/^[《「（『【〈]/.test(book.title) ? <><span className="dj-q0">{book.title[0]}</span>{book.title.slice(1)}</> : book.title}</a></>}
     </nav>
   );
 }
 
 function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
-  const from = useCameFrom();
+  const from = useCameFrom(ctx.from);
   const trial = isTrialDoc(ctx.index, path);
   const title = bookOf(ctx.index, path)?.docs.find((d) => d.path === path)?.title; // 正文第一个标题和篇名一样的不再印一遍（《素问》卷七、卷八、卷十四）
   const open = trial || dianjiAccess('fulltext', ctx.ent) === 'open';
@@ -352,16 +353,21 @@ export const citeOf = (b: Pick<DianjiBook, 'id' | 'title'>, doc: string, head: s
 const NARROW = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1023px)').matches;
 
 /** 从今日、选日子、推算点「出处」进来的：给一条回去的路，回去还在原来的位置。记在这条历史记录上，前进后退回到这页时照旧。 */
-function useCameFrom(): { href: string; label: string } | null {
-  const [from] = useState(() => (history.state?.djFrom as string | undefined) ?? cameFrom());
+/** 「回去」那条写回哪儿；典籍里自己翻页的、直接打开的不给。 */
+export function backLabel(from: string): string | null {
+  const m = /^#\/(today|pick|tuisuan|pro)\b/.exec(from);
+  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#' || from === '#/' || from.startsWith('#/dianji') ? null : '刚才那页';
+}
+function useCameFrom(prev: string): { href: string; label: string } | null {
+  const [from] = useState(() => (history.state?.djFrom as string | undefined) ?? `#${prev}`);
   useEffect(() => {
     if (history.state?.djFrom === undefined) try { history.replaceState({ ...(history.state ?? {}), djFrom: from }, '', location.href); } catch { /* 记不了：只是回来时没有这一条 */ }
   }, [from]);
   const label = backLabel(from);
   return label ? { href: from, label } : null;
 }
-function BackFrom() {
-  const from = useCameFrom();
+function BackFrom({ prev }: { prev: string }) {
+  const from = useCameFrom(prev);
   return from ? <a className="dj-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
 }
 
@@ -390,7 +396,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
       <Crumbs field={b.field} book={b} />
       {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
-      {!back && <BackFrom />}
+      {!back && <BackFrom prev={ctx.from} />}
       <header className="dj-head">
         <h1>
           {b.title}
@@ -803,14 +809,14 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   );
 }
 
-export default function DianjiView({ hash, entitlement, onRetryEntitlement }: { hash: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
+export default function DianjiView({ hash, from = '', entitlement, onRetryEntitlement }: { hash: string; /** 上一页的地址（不带 #），App 记的 */ from?: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   const { data: index, error: indexError, retry: retryIndex } = useRemote('index', fetchDianjiIndex);
   useEffect(() => {
     if (entitlement !== 'member') forgetDianji();
   }, [entitlement]);
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
   const q = new URLSearchParams(query);
-  const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index, indexError, retryIndex };
+  const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index, indexError, retryIndex, from };
   const sub = path.replace(/^\/dianji\/?/, '');
   if (sub === 'book') return <BookPage ctx={ctx} q={q} />;
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;

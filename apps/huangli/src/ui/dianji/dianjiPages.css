@@ -64,7 +64,7 @@
 .dj-md h4, .dj-md h5, .dj-md h6 { font-weight: 600; }
 .dj-md mark, .dj-hits mark { border-radius: 4px; }
 /* 阅读条上的当前小节：窄屏、大字时原来一行切成「…」，改成最多两行（条高不变） */
-.dj-reading span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.dj-reading > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 /* 检索结果里的出处一行折了行，行距照列表 1.5 */
 .dj-hits a > small { line-height: 1.5; }
 /* 表下「怎么读」那句折了行，行距照正文 1.6 */
@@ -74,5 +74,10 @@
   .dj-md .dj-day-grid { gap: 4px; }
   .dj-md .dj-day-grid a.dj-gzday, .dj-md .dj-hit .dj-day-grid a.dj-gzday { display: grid; place-items: center; box-sizing: border-box; min-height: 26px; border: 1px solid var(--rule-2); background: none; font-size: var(--fs-sm); line-height: 1.5; }
 }
+/* 第三十批第二轮：不用左右滑的表里，有八个字以上的格的中等栏别被两边挤到一行两个字（《永宁通书》运气表「戊子、戊午、戊寅、戊申」挤成六行）：至少排得下三个字，排不下就让表左右滑 */
+.dj-md .dj-table:not(.is-compact):not(.is-day-list) td.is-mid8 { min-width: 4.2em; }
 /* 要左右滑的宽表里，五到十六个字的栏原来挤到三个字宽（「1924、1984」折成三行，顿号单占一行）：至少留五个半字 */
-.dj-table.is-wide:not(.is-compact) td.is-mid { min-width: 5.5em; }
+.dj-table.is-wide:not(.is-compact) td.is-mid, .dj-md .dj-table.is-wide:not(.is-compact) td.is-mid { min-width: 5.5em; } /* 写在后面：要滑的表照旧五个半字 */
+.app .dj-md .dj-table.is-short1 th.is-fit:first-child { white-space: nowrap; }
+/* 面包屑最后一格是书名：书名号左半格是空的，「›」到书名的缝看着比前面几格宽半个字。不认 text-spacing-trim 的内核（iOS／Safari）上收掉；认的那边由行首挤压管（和 redesign.css 标点挤压同一个办法） */
+@supports not (text-spacing-trim: normal) { .app .dj-crumb .dj-q0 { display: inline-block; line-height: normal; margin-inline-start: -0.5em; } } /* inline-block：下划线不画到收掉的那半格空白底下去（不然一直伸到「›」跟前）；行高 normal：这一格只有字那么高，不是 44px 一整条（量行距的工具会把它当成另起一行） */

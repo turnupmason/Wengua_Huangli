@@ -434,16 +434,3 @@ export function guideLinks(index: DianjiIndex | null | undefined) {
     }),
   })).filter((g) => g.picks.length);
 }
-
-/**
- * 第三十批：上一页是哪儿（今日、选日子、推算点「出处」进典籍，书页上给一条「回去」）。
- * 放在这里是因为典籍页是点了才下载的：等它到了，这次换页已经过去，自己听不到。
- */
-let cameFromHash = '';
-if (typeof window !== 'undefined') window.addEventListener('hashchange', (e) => { cameFromHash = new URL(e.oldURL).hash; });
-export const cameFrom = () => cameFromHash;
-/** 「回去」那条写回哪儿；典籍里自己翻页的、直接打开的不给。 */
-export function backLabel(from: string): string | null {
-  const m = /^#\/(today|pick|tuisuan|pro)\b/.exec(from);
-  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#/' || from.startsWith('#/dianji') ? null : '刚才那页';
-}

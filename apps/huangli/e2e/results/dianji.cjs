@@ -67,4 +67,16 @@ module.exports = [
     await page.evaluate(() => history.forward()); await x.settle(page);
     if (!(await page.locator('.dj-reading').getByRole('link', { name: '回今日' }).count())) throw new Error('前进回到书页，「回今日」没了');
   } },
+  { name: '典籍-梦林玄解卷十一全部展开', hash: book('B102', 'knowledge/minsu/B102-11-卷十一-政事部二.md'), ls: SEED.ME, run: async (page, x) => {
+    await x.settle(page); const b = page.locator('.dj-fold-all button'); await b.scrollIntoViewIfNeeded(); await b.click();
+    if ((await b.textContent()) !== '正在展开…') throw new Error('点了「全部展开」没有马上说「正在展开…」');
+    await x.settle(page);
+    if (/正在展开/.test(await b.textContent())) throw new Error('一直停在「正在展开…」');
+    const [open, all] = await page.evaluate(() => [document.querySelectorAll('details.dj-sec[open]').length, document.querySelectorAll('details.dj-sec').length]);
+    if (open < Math.min(all, 10)) throw new Error(`没有都展开：${open}／${all}`);
+  } },
+  { name: '典籍-择吉术没有录入页码', hash: book('B083', 'knowledge/zeri/B083-择吉术-2-吉日与协纪.md'), ls: SEED.ME, run: async (page, x) => {
+    await x.settle(page); await mustNot(page, /PDF|g_[A-Z]|新章标题|第一部分结束/, '《择吉术》分册二还露着录入时的页码或记号');
+    await must(page, /奇门遁甲占事|吉日选择术/, '《择吉术》分册二的小节名没显示出来');
+  } },
 ];

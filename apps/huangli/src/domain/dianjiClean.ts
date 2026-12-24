@@ -29,7 +29,34 @@ const DRAFT_HEADING: [RegExp, string][] = [
   [/本段要点/, '要点'],
   [/^复算记录/, '例课推算'],
   [/可(?:推算|编程)的?(?:算法|方法清单)/, '推法'],
+  // 第三十批第二轮：这三条标题是机读表（B083-qinxing.json）的键，原稿不改，只在显示时收拾
+  [/算法[（(]可编程[）)]/, '推法'],
+  [/[，,]\s*按原书[^，。；（）]{0,8}排印顺序$/, ''],
+  // 括注里除了页码、页上位置再没别的（「（p.341 首段，书 p.318）」「（p1 左 – p6 左）」）：整个不要。原先只去掉页码，剩下「（首段，书）」「（左 – 左）」。带着别的话的（「（p180，14 层）」）不归这条
+  [/[（(]\s*p\.?\s*\d[\s\dpPDFLR.–\-—~～、，,/／→←书页第左右上下首末中段行至起止＝=；;栏半叶面]*[）)]/g, ''],
 ];
+
+/**
+ * 第三十批：按页分节的知识稿（《择吉术》《中华择吉》《解梦大全》），标题只留小节名——
+ * 「PDF p.130（书 107）——吉日选择术源流」「PDF 30（书 19）四、奇特的择吉心理；(一)婚姻的择吉需要」「论梦｜PDF 页 18–24」。
+ * 原先整句带「PDF」的被按句去掉，只剩分号后面那半句（「四、奇特的择吉心理」就丢了），一句的整条标题都没了。
+ * 跨页拆开的：接上一页的那几项（「岁刑（下）」「狩猎禁忌（续）」）不再报一遍，「（上）」「（起）」的记号去掉；页上有什么图（「+ 太极图」）、原书的章节记号 □○● 不带。
+ * 光有页码的（「PDF 171 / 书 148」「PDF 74＝卷二 1a」）、只说「见上表」的不动，照旧不显示。
+ */
+export function pageHead(h: string): string {
+  const m = /^PDF\s*(?:p\.?\s*)?\d+(?!\d)(?:\s*[–-]\s*\d+(?!\d))?\s*(?:[（(]书[^）)]*[）)])?\s*(?:—+\s*)?((?!见上)[^\s/／＝=—–-].*)$/.exec(h) ?? /^(.+?)\s*｜\s*PDF\s*页.*$/.exec(h);
+  if (!m) return h;
+  const even = (x: string) => x.split('（').length === x.split('）').length;
+  const t = m[1]
+    .replace(/\s*\+\s*(?:[^；+]{0,12}图|图\s*\d+)\s*$/, '')
+    .split('；')
+    .map((c) => (even(c) ? c.split('、').filter((x) => !even(x) || !/（(?:中|下|收尾|续[^（）]*)）$/.test(x.trim())).join('、') : c))
+    .filter((c) => c.trim())
+    .join('；')
+    .replace(/(^|[；、+]\s*)[□○●]\s*/g, '$1')
+    .replace(/（(?:上|中|下|起|开头|收尾)）/g, '');
+  return t || h;
+}
 
 /** 这些标题下的整节不显示。 */
 const INTERNAL_SECTION = /复现|覆盖|逐页|盘点|存疑|待补|进度|交付|台账|自检|校验|分工|数据文件|分篇|与已收资料对照|对照\s*$|版对照|对照（|与现行|合并|交接|讹字|误印|待核|候选|产品|黄历的关系|与黄历|书志|版本判定|有无$|交付范围|在哪里用到这本书/;
@@ -46,12 +73,16 @@ export function deEng(t: string): string {
     .replace(/\bUFO\b/g, '不明飞行物')
     .replace(/\bNIS\s*(?=命名)/g, '')
     .replace(/\s*\bmod\s*(\d+)/g, ' 除以 $1 取余数')
+    .replace(/\s*\bmod\s+([\u4e00-\u9fff]{1,4})/g, ' 除以$1取余数')
     .replace(/\s+vs\.?\s+/g, '与')
     .replace(/[（(][^（）()]*原印[^（）()]*[）)]/g, '')
     // 第三十批：裁决编号（「，D-0026 第 3 条已据此定」）、「；供核」「；笔记者注」是我们自己的记录；「程序化解读」「像素灰度比对」是工程腔
     .replace(/按像素灰度比对判定/g, '按图判定')
     .replace(/[；;，,]\s*(?:供核|笔记者注)(?=[）)])/g, '')
     .replace(/的程序化解读/g, '的解读').replace(/程序化（一种读法）/g, '一种读法')
+    // 按页录入时留的「（见下页）」「（下页续）」「（续见下页）」：读者这里不分页
+    .replace(/[（(]\s*(?:续?见|文字见|续|接)?\s*[上下]页(?:续|表)?\s*。?[）)]/g, '')
+    .replace(/见([上下])页/g, '见$1文')
     .replace(/(》)\s*q\d{1,4}\s*/g, '$1') // 「《剋择讲义》 q89 翻禽例」的 q89 是原稿段号
     .replace(/[，,]\s*D-\d{4}[^。；;]*/g, '')
     .replace(/^〔上节[^〕]*〕\s*·\s*/, '')
@@ -93,20 +124,27 @@ export function deEng(t: string): string {
 
 /**
  * 按句（。；;）切开。反引号里的不切：拦腰切开再去掉半句，正文会露出半个反引号（「若 ∈ {…} → 交伤流血`」）。
- * 括号里的照旧切：整句连括号前的名目一起去掉，丢的字更多。
+ * 括号里的照旧切：整句连括号前的名目一起去掉，丢的字更多。拉丁字母打头的括注除外（见下）。
  */
 function sentences(t: string): string[] {
   const out: string[] = [];
-  let [tick, from] = [false, 0];
+  let [tick, lat, from] = [false, false, 0];
   for (let i = 0; i < t.length; i++) {
     if (t[i] === '`') tick = !tick;
-    else if (!tick && '。；;'.includes(t[i])) { out.push(t.slice(from, i + 1)); from = i + 1; }
+    // 拉丁字母打头的括注（算式、读音：「（除以 28 取余数；d = 第 d 日）」）整个算一句里的，不从中间切
+    else if ('（('.includes(t[i]) && /^\s*[A-Za-z]/.test(t.slice(i + 1, i + 4))) lat = true;
+    else if ('）)'.includes(t[i])) lat = false;
+    else if (!tick && !lat && '。；;'.includes(t[i])) { out.push(t.slice(from, i + 1)); from = i + 1; }
   }
   if (from < t.length) out.push(t.slice(from));
   return out;
 }
 
 /** 一段文字：台账编号换书名，去页码、段号、版本号、英文括注，含内部字样的句子整句去掉。strict：知识稿，另套 DRAFT。 */
+/** 拉丁字母打头的括注里，哪些是整理时的记号：页码、文件名、脚本名、条目代号、书的台账号 */
+const LATIN_NOTE =
+  /^[（(]\s*(?:pp?\.?\s*\d|PDF|OCR|JSON|json|docx|txt|yiwu|zaoming|check\b|ok\b|B\d{3}|[A-Z]{1,3}\d|R-|[A-Z]-|[A-Z]{2,}\b|[a-z]+\d|[a-z]{2,}[-_][a-z0-9]|[a-z_]+「|[a-z]{2,}\s*[=＝]|[LR][–-]?\s*[，,）)]|[A-Z]\s*表|[a-z]、[a-z][^）)]*分列)|\.(?:py|json|txt|md|docx)\b|`|docs\//;
+
 export function cleanText(s: string, titles: Record<string, string> = {}, strict = false): string {
   let t = s
     // 编辑记号：[?]、(?)；粗体里的句号挪到粗体外，免得按句切开后留下半个「**」
@@ -136,7 +174,11 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     // 段号、¶号引注：成对括号连同列表一起去（「（¶6408、¶6464）」）；单个不带括号的只去记号，不吃掉后面正文的右括号（「（亥将，[4027]）：」）
     .replace(/[（(]\s*(?:\[\d{2,5}\]|¶\d+)(?:\s*[–\-、，,]\s*(?:\[\d{2,5}\]|¶?\d+))*\s*[）)]/g, '')
     .replace(/\[\d{2,5}\](?:\s*[–\-]\s*\[\d{2,5}\])?|¶\d+(?:\s*[–\-]\s*¶?\d+)?/g, '')
-    .replace(/[（(]\s*[A-Za-z][^（）()]*[）)]/g, '');
+    // 第三十批：拉丁字母打头的括注只去页码、文件、代号这些；算式「时支 ＋（X − 月将）」、读音「（jí）」、外文原词留着（原先一律去掉，算式少半截）
+    // 单个小写字母的「(c)」前面空着的是整理稿的分条号，去掉；紧贴着字的「矢(b)」「t(k)」「ü（w）」是正文
+    .replace(/[（(]\s*[A-Za-z][^（）()]*[）)]/g, (m, off: number, str: string) =>
+      LATIN_NOTE.test(m) || (/^[（(]\s*[a-z]\s*[）)]$/.test(m) && /^\s?$/.test(str[off - 1] ?? '')) ? '' : m,
+    );
   // 《玉管照神局》「上框／下框：卷上 叶2」是版面位置，整条不显示（第三轮 u4）
   if (strict && /^(?:上框|下框)/.test(t)) return '';
   if (strict) t = deEng(t);
@@ -162,8 +204,15 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
   const bad = (c: string) => (INTERNAL.test(c) && !/^\s*[上中下]栏\s*$/.test(c)) || (strict && (DRAFT.test(c) || DRAFT.test(toJian(c))));
   t = t.replace(/[（(][^（）()]*[）)]/g, (m) => (bad(m) ? '' : m));
   // 按句（。；;）切开，含内部字样的整句去掉
+  // 去掉的那一句里括号没关上，下一句正好是括号的后半截（「原文为『从甲至己越五日』）。」）：跟着去掉，不留半个括号
+  let cut = false;
   t = sentences(t)
-    .filter((c) => !bad(c))
+    .filter((c) => {
+      const d = c.split(/[（(]/).length - c.split(/[）)]/).length;
+      const drop = bad(c) || (cut && d < 0 && !/[（(]/.test(c) && /[）)][。；;：:]?\s*$/.test(c));
+      cut = d > 0 && bad(c);
+      return !drop;
+    })
     .join('');
   // 整句去掉后落单的「**」去掉（不然页面上露出两个星号）
   if ((t.match(/\*\*/g) ?? []).length % 2) t = t.replace(/\*\*(?!.*\*\*)/, '');
@@ -220,7 +269,7 @@ export function cleanMarkdown(src: string, strict = false): string {
         const level = h[1].length;
         if (level === 1) return '';
         if (skipLevel && level <= skipLevel) skipLevel = 0;
-        const head = strict ? DRAFT_HEADING.reduce((t, [re, to]) => t.replace(re, to), h[2]) : h[2];
+        const head = strict ? DRAFT_HEADING.reduce((t, [re, to]) => t.replace(re, to), pageHead(h[2])) : h[2];
         if (!skipLevel && (INTERNAL_SECTION.test(head) || (strict && DRAFT_SECTION.test(head.replace(/[（(][^）)]*[）)]?/g, ''))))) skipLevel = level;
         if (!skipLevel && head !== h[2]) return `${h[1]} ${head}`;
       }
@@ -316,6 +365,10 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     dropTocPages(lines);
     for (let i = 0; i < lines.length; i++) lines[i] = dropWorkNotes(dropDraft(lines[i], path), path); // 先连「见」一起去掉行号，再清剩下的行号
   }
+  // 第三十批：《择吉术》原书的章节记号 □○●（「**□民间禁忌**」「「○ 说"命"」」）不带——页面上的图例说「□ 是认不出的字」，带着会读错
+  if (/\/B083-择吉术-/.test(path)) for (let i = 0; i < lines.length; i++) lines[i] = lines[i].replace(/(\*\*|「)[□○●]\s*/g, '$1');
+  // 《六壬大全》逐段稿的表头「段｜知识点」：两格都会被去掉，表就没了表头；后一格显示成「内容」
+  if (strict) for (let i = 0; i < lines.length; i++) if (/^\|\s*段\s*\|\s*知识点\s*\|$/.test(lines[i])) lines[i] = '| 段 | 内容 |';
   // 先按原表头去掉位置列、表头清理后为空的列（原是内部字样）；知识稿里带「实现」列的开发检查表整张去掉
   // 表头注「（…页）」的列：条目后的页码去掉（如《解梦大全》主题索引「论梦 18–24」）
   const loc = (h: string) => LOC_COL.test(h) || (strict && LOC_COL_DRAFT.test(h));
@@ -323,7 +376,8 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     lines,
     (h, body) => loc(h) || (strict && lineRefCol(h, body)) || (!!h && !cleanText(h, titles, strict)),
     (head) => strict && head.includes('实现'),
-    (h, c) => (strict && h === '出处' ? sourceCell(c) : /页[）)]/.test(h) ? c.replace(/\s*\d{1,3}(?:\s*[–-]\s*\d{1,3})?(?=\s*(?:[；;]|$))/g, '') : c),
+    // 「#」栏里的「4a」「4b」是同一条拆成的两行：头一行显示「4」，接着的照旧空着（像合并的格）。原先两行都被当成叶次（「13c」）去掉，序号从 3 跳到 5（《开元占经》九百多格）
+    (h, c) => (h === '#' ? c.replace(/^(\s*\d{1,4})a(\s*)$/, '$1$2') : strict && h === '出处' ? sourceCell(c) : /页[）)]/.test(h) ? c.replace(/\s*\d{1,3}(?:\s*[–-]\s*\d{1,3})?(?=\s*(?:[；;]|$))/g, '') : c),
     loc,
   );
   // 《六壬大全》分篇里「元首婚谐（2657）」的括注是原稿段号（第三轮 u1）
@@ -342,7 +396,9 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
   const out = lines.map((l) => {
     if (l.startsWith('```')) code = !code;
     if (code || l.startsWith('```') || !l.trim()) return l;
-    if (l.trim().startsWith('|')) return l.split('|').map((c) => (/^\s*:?-{2,}:?\s*$/.test(c) ? c : ` ${cleanText(c, titles, strict)} `)).join('|').trim();
+    // 格里写的「\|」是字，不是分栏（《协纪》卷十二祀典表「祭历代帝王庙」那一格原先被切成两格，字也丢了）；
+    // 格先去掉两头空格再清：不然「丁所在 」「详见 」这种以「在」「见」收尾的格被当成删页码后的残句，整格没了
+    if (l.trim().startsWith('|')) return l.replace(/\\\|/g, '\u0001').split('|').map((c) => (/^\s*:?-{2,}:?\s*$/.test(c) ? c : ` ${cleanText(c.trim().replace(/\u0001/g, '\\|'), titles, strict)} `)).join('|').trim();
     const m = l.match(/^(\s*(?:#{1,6}|[-*+]|\d+[.)])\s+)(.*)$/);
     if (m) {
       // 第九轮 T8（v14-T1）：知识稿里的校字记录「误字/点断：『开布』→开市；……」整行不给读者看（按句去会留下后半句）
@@ -379,6 +435,20 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     while (j < out.length && !out[j].trim()) j++;
     const next = out[j]?.match(/^(#{1,6})\s/);
     if (j >= out.length || (next && next[1].length <= h[1].length)) out[i] = '';
+  }
+  // 第三十批：标题不跳级。二级下面直接四级的（《剋择讲义》第一期、《玉管照神局》三处、《臞仙》下卷接上页的小节）显示成三级，同一层的兄弟标题一起降
+  {
+    const stack: [number, number][] = []; // [原稿级数, 显示级数]
+    let fenced = false;
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].startsWith('```')) fenced = !fenced;
+      const h = fenced ? null : out[i].match(/^(#{1,6})(\s.*)$/);
+      if (!h) continue;
+      while (stack.length && stack[stack.length - 1][0] >= h[1].length) stack.pop();
+      const shown = stack.length ? Math.min(h[1].length, stack[stack.length - 1][1] + 1) : h[1].length;
+      stack.push([h[1].length, shown]);
+      if (shown !== h[1].length) out[i] = '#'.repeat(shown) + h[2];
+    }
   }
   // 段落、列表的最后一句以「；」收尾（后句被去掉或原稿如此）像没写完，改成句号（第三轮 u1、n1）
   code = false;
