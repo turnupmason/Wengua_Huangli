@@ -72,6 +72,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
   // D-0022 第 33 点（E-11）：链接交服务器签名，收件人打开时核对；签不了（断网、服务器没配密钥）就给不带签名的，对方那边只引导自己查
   // 第 34 点（E-12、E-19）：「要留意」一句也进链接（签在里面），落地页照着显示
   const shareUrl = async (): Promise<string> => {
+    const j = shown;
     if (typeof location === 'undefined') return '';
     const base = shareBase();
     const q = new URLSearchParams();
@@ -182,24 +183,34 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
   const needsFamily = !j && previewMine && !yiT.matched;
   const bRows = j && ev && data?.duizhao ? bookRows(data.duizhao, j, ev, doLabel(ev)) : null;
   const famGz = famOff ? [] : familyGz(jia, today);
-  const opts = () => ({ previewTier, previewMine, famGz, leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? evL : undefined, judged: j, coupleLine, hours: cert ? undefined : data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop, topSaid, who: share?.who, out: outSay || undefined, books: bRows ? bookShare(bRows) || undefined : undefined, notes: shareNote, asIs });
+  const opts = () => ({ previewTier, previewMine, famGz, leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? evL : undefined, judged: j, coupleLine, hours: cert ? undefined : data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: note.trim() || undefined, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, shop: !!shop, topSaid, who: share?.who, out: outSay || undefined, books: bRows ? bookShare(bRows) || undefined : undefined, asIs });
   // 已经定下的：图和文字写事名、已定、几点，不再问「行不行」（r07-N2）
   const set = ev ? comingDates('').find((x) => x.event === ev && x.date === date) : undefined;
-  const setHour = async () => (await import('../services/homePlan')).hourSay(set!).then((h) => h.replace(/^钟点挑/, '挑').replace(/^你 (\S+?)走，.*/, '$1 走'), () => '');
-  const shareImage = j && ev && !asIs ? async () => {
+  // 定都定了的，发出去不写「不宜」（D-0044）：会员那天算出来是凶的，图、文字、链接照免费的写
+  const shown = set && j && /凶/.test(tierOf(j)) ? undefined : j;
+  /** 几点、上午接亲的、备选：图和文字、定没定都是这几句（N04-13）。取不到钟点就不写；会员的钟点在「好时辰」那行。moved：已经写了换到哪天，备选不再写一遍。 */
+  const says = async (moved = false): Promise<string[]> => {
+    if (asIs) return shareNote;
+    const named = (at: string) => amLocal(cert ? undefined : ev ?? undefined, set?.name ?? evL, at), alt = moved ? '' : shareAlt;
+    if (shown) return [named(dayShareLines({ ...opts(), judged: shown }).hours || onlyHours(shown, ev ?? undefined)), alt].filter(Boolean);
+    const h = await (set ? import('../services/homePlan').then((m) => m.hourSay(set)) : ev === 'jiaqu' && !cert ? fetchHour(date, { e: ev, couple, zhu }) : Promise.resolve('')).catch(() => '');
+    const at = h.replace(/^钟点挑/, ev === 'jiaqu' ? '接亲挑' : '挑').replace(/^你 (\S+?)走，.*/, '$1 走');
+    // 只有这一个钟点能用的，和「只有 15–17 点能用」合成一句：「接亲只有申时（15–17 点，下午）能用」
+    const [, zhi, span] = /挑(\S时（(\d+–\d+ 点)，[^）]*）)$/.exec(at) ?? [], only = `只有 ${span}能用`, one = shareNote.some((x) => x.includes(only));
+    return [...shareNote.map((x) => x.replace(only, `只有${zhi}能用`)), one ? '' : at, named(at), alt].filter(Boolean);
+  };
+  const shareImage = shown && ev && !asIs ? async () => {
     const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);
-    const c = shareImageContent({ ...opts(), eventLabel: evL, judged: j });
-    const am = amLocal(cert ? undefined : ev, evL, c.lines.find((x) => x.includes('好时辰')) || onlyHours(j, ev)); // 只有下午的钟点（N04-13）
-    return dayImageFile({ ...c, ...(set && { event: `${set.name}（已定）` }), lines: [...c.lines, ...[am, shareAlt].filter((x): x is string => !!x)], qr });
-  } : ev && (previewTier || asIs) && !URGENT_SANG.has(ev) ? async () => {
+    return dayImageFile({ ...shareImageContent({ ...opts(), eventLabel: set ? `${set.name}（已定）` : evL, judged: shown, notes: await says() }), qr });
+  } : ev && (previewTier || asIs || shown !== j) && (!URGENT_SANG.has(ev) || shown !== j) ? async () => {
     // 免费预告那一天也能做成图（只有等级和这天的农历，不带会员才有的理由、时辰）
     const [{ toolCardFile }, url] = await Promise.all([import('./dianji/toolShare'), shareUrl()]);
-    if (set) { const h = await setHour(); return toolCardFile({ tool: set.name, big: dateLabel(date).replace(/（.*/, ''), sub: `${dateLabel(date).slice(-3, -1)}${leafDay?.lunarLabel ? `，农历${leafDay.lunarLabel}` : ''}`, lines: ['已定', ...(h ? [h] : [])], file: `${set.name}-${date}`, qr: { url, caption: '扫码看这一天' } }); }
-    if (asIs) return toolCardFile({ tool: evL, big: dateLabel(date).replace(/（.*/, ''), sub: `${dateLabel(date).slice(-3, -1)}${leafDay?.lunarLabel ? `，农历${leafDay.lunarLabel}` : ''}`, lines: shareNote, file: `${evL}-${date}`, qr: { url, caption: '扫码看这一天' } });
+    const card = (tool: string, lines: string[]) => toolCardFile({ tool, big: dateLabel(date).replace(/（.*/, ''), sub: `${dateLabel(date).slice(-3, -1)}${leafDay?.lunarLabel ? `，农历${leafDay.lunarLabel}` : ''}`, lines, file: `${tool}-${date}`, qr: { url, caption: '扫码看这一天' }, sang: ZANG_EVENTS.has(ev) });
+    if (set) return card(set.name, ['已定', ...(await says())]);
+    if (asIs) return card(evL, shareNote);
     // 婚期发给对象拍板：接亲几点、备选哪天一起写上（N04-8）；取不到钟点就不写
     const tail = shareTail({ date, tier: previewTier, couple, mine: previewMine, fam: famGz, out: outSay });
-    const at = ev === 'jiaqu' && !cert ? await fetchHour(date, { e: ev, couple, zhu }).catch(() => '') : '';
-    return toolCardFile({ tool: evL, big: dateLabel(date).replace(/（.*/, ''), sub: `${dateLabel(date).slice(-3, -1)}${leafDay?.lunarLabel ? `，农历${leafDay.lunarLabel}` : ''}`, lines: [`${cert ? evL : doLabel(ev)}：${tierPlain(previewTier!)}`, ...shareNote, ...(at ? [at.replace(/^钟点挑/, '接亲挑')] : []), ...((x) => (x ? [x] : []))(amLocal(ev, evL, at)), ...(shareAlt ? [shareAlt] : []), ...(books ? [bookTally(bookRows(books.duizhao, books.judged, ev, doLabel(ev)))] : []) /* 第十一轮 r33-5：几部书怎么说，最好那天免费也有 */, ...[tail.why, tail.by || '还没按家里人的生肖算，定之前先核对一遍', tail.end].filter(Boolean)], file: `${evL}-${date}`, qr: { url, caption: '扫码看这一天' } });
+    return card(evL, [`${cert ? evL : doLabel(ev)}：${tierPlain(previewTier!)}`, ...(await says(/^换到/.test(tail.end))), ...(books ? [bookTally(bookRows(books.duizhao, books.judged, ev, doLabel(ev)))] : []) /* 第十一轮 r33-5：几部书怎么说，最好那天免费也有 */, ...[tail.why, tail.by || '还没按家里人的生肖算，定之前先核对一遍', tail.end].filter(Boolean)]);
   } : undefined;
   // 两处分享按钮同一套样式与提示（第三轮 E-07；第四轮 E-25、E-27）
   const shareBtns = (
@@ -218,7 +229,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
       {needsLeaf && <LeafNotice day={day} />}
       {!needsLeaf && needsFamily && <FamilyNotice tiers={yiT} />}
-      <ShareButtons key={date + ':' + event} disabled={needsLeaf || needsFamily} image={shareImage} text={async () => shareText({ ...opts(), note: undefined, ...(set && !j && { fixed: { name: set.name, hour: await setHour() } }), url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
+      <ShareButtons key={date + ':' + event} disabled={needsLeaf || needsFamily} image={shareImage} text={async () => shareText({ ...opts(), judged: shown, note: undefined, fixed: set?.name, notes: await says(!!outSay && !set), url: (await shareUrl()) || undefined })} link={j && ev ? shareUrl : undefined} />
     </>
   );
   // 复审 g1-45、g1-51：分享（复制文字等）单独一张卡，不再挂在讲「细节」「依据」的卡底下（免费时那张卡原来只有一个「复制文字」）

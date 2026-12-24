@@ -671,14 +671,14 @@ export const HUN_TERM = /男厄|女产|羊刃|箭刃|「三杀」|孤辰|寡宿|
 const ZANG_TERM = /勾绞|土禁|八座冰消|病符|铅弹子|重丧|重复日|天贼|魁罡|河魁|天罡|阴错|阳错|天兵|暗建|五黄|日流太岁|坐向专忌|卷[一二三四五六七八九十]/;
 export function shareText(opts: DayShareOpts): string {
   const { date, eventLabel, judged, coupleLine } = opts;
-  if (!eventLabel || !judged) return previewShareText(opts);
+  if (!eventLabel || !judged || opts.asIs) return previewShareText(opts);
   const lines: string[] = [];
   // fix14 K12（x9）：冬至、清明、头七这类日子定了的，第一句先说照常办，等级是给另外择日的
   const fx = fixedDay(judged.cautions);
   // D-0037 Q7 B：考试、面试不是好日子的，第一行先说照常去考，等级放括号里
   const kao = !fx && !!fixedOf(opts.ev, judged);
   const niang = opts.ev === 'chuxing' ? niangName(eventLabel, { m: judged.lunarLabel.startsWith('正月') ? 1 : 0, d: ['', '', '初二', '初三'].indexOf(judged.lunarLabel.slice(2)) }) : ''; // N22-5
-  lines.push(`${eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日，${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `${goAnyway(opts.ev, tierOf(judged), niang)}${opts.ev === 'qiuyi' || niang ? '' /* r10-4 */ : `（还能挑日子的：这天${tierOf(judged)}）`}` : tierWord(tierOf(judged), opts.ev) !== tierOf(judged) ? '不宜，改天就行' /* r02-5 */ : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
+  lines.push(`${opts.fixed ? `${opts.fixed}（已定）` : eventLabel}：${dateLabel(date)}，农历${judged.lunarLabel}，${judged.ganzhi}日，${fx ? `${fx}，照常办（另外择日办的：${tierOf(judged)}）` : kao ? `${goAnyway(opts.ev, tierOf(judged), niang)}${opts.ev === 'qiuyi' || niang ? '' /* r10-4 */ : `（还能挑日子的：这天${tierOf(judged)}）`}` : tierWord(tierOf(judged), opts.ev) !== tierOf(judged) ? '不宜，改天就行' /* r02-5 */ : `${tierOf(judged)}（${TIER_SAY[tierOf(judged)] ?? ''}）`}`);
   if (opts.out && !fx) lines.push(`${opts.out}。`); // 第十一轮：坏日子发出去也带最近的好日子
   // 第九轮（z2-B1）：「图上加一行字」只印在分享图上，复制文字不带
   if (coupleLine) lines.push(coupleLine);
@@ -694,5 +694,6 @@ export function shareText(opts: DayShareOpts): string {
   if (h) lines.push(h);
   if (s.fang) lines.push(s.fang);
   if (s.taishen) lines.push(s.taishen);
+  lines.push(...(opts.notes ?? []));
   return formatShare(lines, opts, h);
 }

@@ -48,7 +48,7 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     assert(/^gj(\.|$)/.test(q.get('h')) && link.length < 260, `${tag}: 链接只带「要留意」短码（h=${q.get('h')}，长 ${link.length}）`);
     await btn(a.page, '分享图片').click();
     await a.page.waitForSelector('.share-preview img');
-    assert(await a.page.isVisible('text=手机上也可以长按图片'), `${tag}: 分享图先出预览（E-11）`);
+    assert(await a.page.isVisible('text=手机上长按图片也能存'), `${tag}: 分享图先出预览（E-11）`);
     assert(!(await overflow(a.page)), `${tag}: 预览不横向溢出`);
     if (shots) await a.page.screenshot({ path: `${shots}/share-preview-${tag}.png` });
     await btn(a.page, '关闭').click();

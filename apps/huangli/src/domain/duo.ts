@@ -57,6 +57,14 @@ const EVE_SAY = ['想约的，今晚说一声', '吃顿饭、喝点东西都行'
 const isWeekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0;
 /** 「9–11、13–15 点」里见面用得上的头两段：上午 9 点到晚上 9 点。 */
 export const meetHour = (h: string) => [...h.matchAll(/(\d+)–(\d+)/g)].filter((m) => Number(m[1]) >= 9 && Number(m[2]) <= 21).slice(0, 2).map((m) => m[0]).join('、');
+/**
+ * 写好发给 TA 的一句（N17）：「周五 17 点到 19 点，出来吃个饭？」。day：哪天；good：那天的好时辰。
+ * 上班的日子只挑傍晚、中午，早上、下午约不出来；没有合适的不写几点。
+ */
+export function askOut(d: string, day: string, good: string[], name: string): string {
+  const zhi = [...(isWeekend(d) ? '酉午申未戌巳' : '酉戌午')].find((z) => good.includes(z)), n = '子丑寅卯辰巳午未申酉戌'.indexOf(zhi ?? '子') * 2, out = atHome(name) ? '出去' : '出来';
+  return zhi ? `${day} ${n - 1} 点到 ${n + 1} 点，${out}${({ 酉: '吃个饭', 午: '吃个午饭', 戌: '走走' } as Record<string, string>)[zhi] ?? '喝点东西'}？` : isWeekend(d) ? `${day}有空吗？${out}坐坐。` : `${day}晚上有空吗？${out}吃个饭。`;
+}
 /** 每周四晚上说周末哪天见（D-0045，r04）：两天都不算合适也照说。d 是那个周四；date 周末里要去的那天，都不合适的给周六。hours：那天的好时辰。big：那天是在一起满 100 天、周年的叫法（r04f-2：三天前先说「不算特别顺」）。 */
 const MARRY = /订婚|婚礼|结婚$|领证/;
 export function duoWeekends(me: ForMe[], ta: ForMe[], name: string, hours: (d: string) => string = () => '', big: (d: string) => string = () => ''): { d: string; date: string; title: string; body: string }[] {

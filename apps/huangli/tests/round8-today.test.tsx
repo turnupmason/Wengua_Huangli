@@ -98,11 +98,11 @@ describe('D9 今日页标签', () => {
     expect(leafTags({ huangHei: '黄道', jianchu: '满', yi: ['认亲结拜'], ji: ['开业开张', '出行远行', ...many] }).map((t) => t.text).join('|')).not.toMatch(/宜少忌多/);
     expect(leafTags({ huangHei: '黑道', jianchu: '满', yi: ['开业开张'], ji: ['搬家入宅'] })).toEqual([{ text: '黑道日、满日：宜的几件照办', good: null }]);
   });
-  it('分享逢归忌：「出远门：逢归忌，这天出门可以，回家、回程的另挑一天」（第九轮 S4：单独一行，非今天不说「今天」）', () => {
+  it('分享逢归忌：「出远门：这天出门可以，回家、回程的另挑一天」（单独一行；不写「今天」、不写归忌这个名字）', () => {
     const leaf = leafOf('2026-12-18');
     const t = todayShareText({ ...leaf, yi: [...leaf.yi, '出行远行'] }, undefined, undefined, false, undefined, { wg: '归忌' });
-    expect(t).toContain('出远门：逢归忌，这天出门可以，回家、回程的另挑一天');
-    expect(todayShareText({ ...leaf, yi: [...leaf.yi, '出行远行'] }, undefined, undefined, false, undefined, { wg: '归忌', clock: { day: '2026-12-18', h: 9 } })).toContain('今天出门可以');
+    expect(t).toContain('出远门：这天出门可以，回家、回程的另挑一天');
+    expect(t).not.toMatch(/今天|归忌/);
   });
 });
 

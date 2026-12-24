@@ -264,12 +264,12 @@ export function clockSay(date: string): string {
 }
 /** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
 export function shareClock(date: string, hours?: string): string {
-  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:钟点)?挑).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5） */) ? clockSay(date) : '';
+  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|\S{0,4}(?:挑|只有)).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5）、「接亲只有申时……」 */) ? clockSay(date) : '';
 }
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
 /** leaf、needCouple：还没有这件事的结论时（婚嫁没选新人生肖、只看黄历），复制文字带这一天通用的宜忌和一句该做什么（fix15 T13，n4：原来只有日期）。 */
-export interface DayShareOpts { /** 只有几点能用、清明（r33-30-1） */ notes?: string[]; /** 照习俗办，不写等级（r33-30-2） */ asIs?: boolean; /** 已经定下的：叫什么、几点（r07-N2：定好的返程不再问「行不行」） */ fixed?: { name: string; hour?: string }; /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; /** 家里人的 [称呼, 生年干支]，免费的凶日写冲谁 */ famGz?: [string, string][]; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
+export interface DayShareOpts { /** 只有几点能用、清明（r33-30-1）、接亲几点、备选（N04-13）：图和文字同一份 */ notes?: string[]; /** 照习俗办，不写等级（r33-30-2） */ asIs?: boolean; /** 已经定下的：叫什么（r07-N2：定好的返程不再问「行不行」） */ fixed?: string; /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; /** 家里人的 [称呼, 生年干支]，免费的凶日写冲谁 */ famGz?: [string, string][]; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
 
 const ANIMAL = (zhi: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi)];
 /** 免费分享（图、文字同一份）末几句：凶的先说冲谁、换到哪天，不问「行不行」；按谁算的照实写，选了两位新人生肖的写两位（N25-1、N25-6）。fam：家里人 [称呼, 生年干支]。 */
@@ -285,9 +285,9 @@ export function shareTail(o: { date: string; tier?: string; couple?: { groom?: s
 
 /** 只复制日签或免费预告时，不依赖会员判语和专项时辰的生成逻辑。 */
 export function previewShareText(opts: DayShareOpts): string {
-  const { date, eventLabel } = opts;
-  if (opts.fixed) return formatShare([`${opts.fixed.name}：${dateLabel(date)}，已定`, ...(opts.fixed.hour ? [`${opts.fixed.hour}。`] : [])], opts, opts.fixed.hour);
-  if (opts.asIs) return formatShare([`${eventLabel}，${dateLabel(date)}`, ...(opts.notes ?? []).map((x) => `${x}。`)], opts);
+  const { date, eventLabel } = opts, notes = (opts.notes ?? []).map((x) => `${x}。`), hour = notes.find((x) => /(?:挑|只有)\S时（/.test(x));
+  if (opts.fixed) return formatShare([`${opts.fixed}：${dateLabel(date)}，已定`, ...notes], opts, hour);
+  if (opts.asIs) return formatShare([`${eventLabel}，${dateLabel(date)}`, ...notes], opts);
   const lines: string[] = [];
   // 第八轮 S7①（n1、k1、x8）：分享人自己就是免费用户，不说「按分享方的条件」；按没按「我家」照实说
   // 第九轮 S5（x10-B1）：没有预告等级时，用页面「常看」同一份等级（调用处并进 leaf.tiers），不说「未作专项判断」
@@ -295,7 +295,7 @@ export function previewShareText(opts: DayShareOpts): string {
   const tail = shareTail({ date, tier: pt, couple: opts.couple, mine: opts.previewMine, fam: opts.famGz, out: opts.out });
   if (eventLabel && pt) lines.push(`${eventLabel}，${dateLabel(date)}：${pt}（${tail.by.replace(/算的$/, '') || '没按个人生肖算'}）`);
   else lines.push(eventLabel ? `${eventLabel}，${dateLabel(date)}（通用宜忌，未作专项判断）` : dateLabel(date));
-  for (const x of opts.notes ?? []) lines.push(`${x}。`);
+  lines.push(...notes);
   if (tail.why) lines.push(`${tail.why}。`);
   if (opts.out) lines.push(`${/凶/.test(pt ?? '') ? tail.end : opts.out}。`);
   if (opts.needCouple) lines.push('婚嫁要按新郎、新娘的生肖合看：打开链接，选好双方的生肖再看这一天合不合适');
@@ -313,7 +313,7 @@ export function previewShareText(opts: DayShareOpts): string {
     if (sn) lines.push(sn);
   }
   if (opts.previewTier && !/凶/.test(opts.previewTier)) lines.push('你看这天行不行？'); // 发给家人是来商量的，不是发通知
-  return formatShare(lines, opts);
+  return formatShare(lines, opts, hour);
 }
 
 export function formatShare(lines: string[], opts: DayShareOpts, h?: string): string {

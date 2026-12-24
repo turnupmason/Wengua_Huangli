@@ -124,7 +124,7 @@ describe('发出去的图（N11-新2）', () => {
   it('三样都缓的那天写怎么过，不写不行', () => {
     const f = ALL.flat().find((x) => mostSlow(x))!;
     const c = forMeCard(f);
-    expect(c.big).toBe('今天慢慢来');
+    expect(c.big).toBe('慢慢来'); // 发出去的不写「今天」（N25g-1）
     expect(c.lines.join()).not.toMatch(/缓一缓/);
   });
 });

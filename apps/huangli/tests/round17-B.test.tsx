@@ -138,7 +138,7 @@ describe('A、B 出发的钟点只有一处（r07-N1、r08-N1、r08-N2）', () =
 
 describe('C～E、G、H', () => {
   it('C：定好的返程，分享写事名、已定、几点，不问「行不行」', () => {
-    const t = previewShareText({ date: '2027-01-23', eventLabel: '出行远行', ev: 'chuxing', previewTier: '次吉', fixed: { name: '返程', hour: '挑午时（11–13 点，中午）' } } as never);
+    const t = previewShareText({ date: '2027-01-23', eventLabel: '出行远行', ev: 'chuxing', previewTier: '次吉', fixed: '返程', notes: ['挑午时（11–13 点，中午）'] } as never);
     expect(t).toMatch(/^返程：.*1月23日.*已定\n挑午时（11–13 点，中午）。/);
     expect(t).not.toMatch(/行不行|没按个人生肖|次吉/);
   });

@@ -73,7 +73,7 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
 /** 小组件、提醒用的往后 35 天（JSON）与日历订阅（text/calendar）。Worker 与开发服务器同走这里；不是这两个网址回 null。 */
 export const DIGEST_DAYS = 35;
 /** 那天黄历算不算「吉利的一天」（「今天顺不顺」记的时候一起存，补记能往前一周）。 */
-const jiOn = (d: string, leafFor: LeafFor = leafAnswer) => isJiDay(todayShare(leafFor(d), [], undefined, false, undefined, { clock: { day: '', h: 0 } }));
+const jiOn = (d: string, leafFor: LeafFor = leafAnswer) => isJiDay(todayShare(leafFor(d)));
 export function feedAnswer(path: string, params: URLSearchParams, now = new Date(), leafFor?: LeafFor): { status: number; type: string; body: string } | null {
   const bad = { status: 400, type: 'application/json; charset=utf-8', body: '{"error":"bad-request"}' };
   if (path === '/api/almanac/cal.ics') {

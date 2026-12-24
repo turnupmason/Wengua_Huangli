@@ -13,7 +13,6 @@ import { daysTo } from './picked';
 import { dayNo } from '../domain/dayTip';
 import { pickDefaultsFor } from './pickArgs';
 import { closeTa } from './ta';
-import { readTalks } from './talk';
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const curJia = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
@@ -45,11 +44,11 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   return all.map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...(lead && birth !== lead ? { not: says(forMe(lead, x.date, x.tiers, now(x.date))) } : {}) })).filter((x): x is ForMe => !!x).map(road).map(shy).map((f) => (!h.away?.(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' && x.word === '缓一缓' ? { ...x, word: '照常' as const, say: '人在外面，路上慢一点' } : x)) })) /* 已经在外面的不劝他别出门（r25f-5） */;
 }
 /** 拿手机的那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见；每格的词和页面上一样（r04e-1：满 100 天当天，首页「和人照常」，图上「先听着，别急着表态」），词不同的那格换一句平常话。 */
-export async function forMeCardOn(date: string, day: string) {
+export async function forMeCardOn(date: string) {
   const jia = curJia(), birth = meBirth(jia), t = birth ? (await forMeTiers(date, 1, jia))[0] : undefined;
   const raw = t && forMe(birth!, date, t.tiers), page = raw && (await forMeDays(birth!, date, 1, jia))[0], usual = raw && forMe(birth!, date, t.tiers, { fix: { name: '别的' } });
   const f = raw && (page ? { ...raw, items: raw.items.map((x, i) => (page.items[i].word === x.word ? x : page.items[i].word === '缓一缓' ? page.items[i] : { ...usual!.items[i], word: page.items[i].word })) } : raw);
-  return f && forMeCard(f, day, readTalks().find((x) => x.d === date)?.k);
+  return f && forMeCard(f);
 }
 /** 拿手机的那位某天的一句话（「今天平常见面、办事顺：约老朋友，今天正好。」）；没填生日给空串。 */
 export async function forMeLineOn(date: string, day = '今天'): Promise<string> {

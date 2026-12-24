@@ -121,12 +121,6 @@ const jieMonth = (d: string) => (ZHI.indexOf(Solar.fromYmd(Number(d.slice(0, 4))
 const jieYear = (d: string) => { const y = Number(d.slice(0, 4)); return jieMonth(d) >= 11 && Number(d.slice(5, 7)) <= 2 ? y - 1 : y; };
 const addYears = (m: string, k: number) => `${Number(m.slice(0, 4)) + k}${m.slice(4)}`;
 
-function incompleteBirth(r: HehunResult) {
-  if (r.male.time && r.female.time) return '';
-  const who = r.male.time ? '女方' : r.female.time ? '男方' : '双方';
-  return `${who}没有出生时刻，只按出生年、月、日看；补上时刻，五行互补的说法可能会变。`;
-}
-
 /** 两人现在到哪一步（第十轮 p05-4）。 */
 type Stage = '恋爱' | '结婚' | '已婚';
 const STAGES: [Stage, string][] = [['恋爱', '恋爱中'], ['结婚', '准备结婚'], ['已婚', '已经结婚']];
@@ -189,15 +183,6 @@ export default function HehunTool() {
   // 只在进页面时按填过的展开；勾掉最后一项时不收起（收起会让下面整块跳动）
   const [eldersOpen] = useState(form.noWengGu || form.noFumu);
   const animal = (gz: string) => ANIMALS[ZHI.indexOf(gz[1])];
-  const forShare = (t: string) => t.replace(/，(细节)?见下面/g, '').replace(/[^。；]*少算了一柱[^。；]*[。；]?/g, '').trim();
-  // 分享先说好的，凶项写成「老说法」；不带只对自己有用的话（少算一柱）（第四轮 I-03、E-22）
-  const goodBad = (r: HehunResult) => {
-    // 2026-12-17：「未见这两项忌讳」是没查到毛病，不是相合，不放进「好的地方」
-    const g = r.items.filter((i) => i.verdict === '吉' && !i.personal && !/未见/.test(i.short)).map((i) => i.short);
-    const b = r.items.filter((i) => i.verdict === '凶' && !i.personal).map((i) => i.short);
-    return [g.length ? `好的地方：${g.join('；')}` : '', b.length && !love ? `老说法里要留意的：${b.join('；')}` : ''].filter(Boolean);
-  };
-  const hubuShare = (r: HehunResult) => `两人五行${incompleteBirth(r) ? '（按已知生辰初看）' : ''}：${forShare(r.hubu.text)}`;
   const failed = !free && found === false;
   const when = (r: HehunResult) => married || love ? [] : failed
     ? ['婚期未核对，请到「选日子」查询。']
@@ -209,21 +194,6 @@ export default function HehunTool() {
     return { couple: { ...a.couple!, groomGz: r.male.year, brideGz: r.female.year }, zhu: a.zhu };
   };
   const fromDay = (f: typeof form) => { const t = nowParts().date; const ok2 = canMarryFrom(f.md, f.fd); return ok2 > t ? ok2 : t; };
-  const shareLines = (r: HehunResult) => [...goodBad(r), !love && /相冲|相害|相刑/.test(r.items.find((i) => i.method === '属相合婚')?.short ?? '') ? '生肖只看出生年，是合婚里最粗的一层' : '', hubuShare(r), ...when(r)].filter(Boolean) as string[];
-  /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
-  const shareHehun = async (r: HehunResult) =>
-    setShared(
-      await copyWords([
-        '八字合婚（问卦•黄历）',
-        `男方生于「${r.male.year}」年，女方生于「${r.female.year}」年`,
-        ...goodBad(r),
-        hubuShare(r),
-        ...when(r),
-        ...(love || married ? [] : ['具体哪一天，以「选日子 › 婚嫁」为准']),
-        '（传统合婚方法，仅作文化参考）',
-        `${location.origin}${location.pathname}#/tuisuan/hehun`,
-      ].join('\n')),
-    );
   const run = async (f = form) => {
     setShared('');
     setRes(null);
@@ -364,21 +334,22 @@ export default function HehunTool() {
           // 第十一轮 p05-N6：恋爱中的分享图只说合的，不把要留意的发出去
           const loveBig = n('吉') ? `两人有\u00a0${n('吉')}\u00a0项相合，处得来最要紧` : '两人处得来最要紧';
           const head = hehunHead(n('吉'), graded.length, n('凶'), noWed);
-          const row = (label: string, m: string, say?: (s: string) => string): [ReactNode, ReactNode] | null => {
+          const facts = ([['生肖', '属相合婚'], ['纳音五行', '纳音合婚'], /* 设计复审 g4：原「出生年五行（纳音）」在左栏折两行 */ ['命宫配对', '吕才九宫合婚'], ['两人生日', '八字对看'], ['配婚年表', '配婚年表'], ['生日里的忌讳', '生日里的婚姻忌讳']] as const).flatMap(([label, m]) => {
             const it = item(m);
-            if (!it) return null;
-            const short = (say ? say(it.short) : it.short).replace(/，平常$/, '');
-            // 设计复审 g4：「要留意」用琥珀色（全站提醒色），和「相合」「平常」分得出；不用红色（第六轮 I-17）
-            return [label, <>{it.verdict === '凶' ? <span className="dj-heed">{ROW_SAY[it.verdict]}</span> : ROW_SAY[it.verdict]}<small>{tidy(short)}</small></>];
+            if (!it || (m === '生日里的婚姻忌讳' && it.verdict !== '凶')) return [];
+            const say = m === '吕才九宫合婚' ? `${it.short.replace(/是下等婚$/, '书里排在下等；书中也说，只要不相妨克，也可以成亲')}（${GONG_OFTEN[/(.等)婚$/.exec(it.short)?.[1] ?? '上等']}）` : it.short;
+            return [{ label, v: it.verdict, short: say.replace(/，平常$/, '') }];
+          });
+          // 设计复审 g4：「要留意」用琥珀色（全站提醒色），和「相合」「平常」分得出；不用红色（第六轮 I-17）
+          const rows = facts.map((x): [ReactNode, ReactNode] => [x.label, <>{x.v === '凶' ? <span className="dj-heed">{ROW_SAY[x.v]}</span> : ROW_SAY[x.v]}<small>{tidy(x.short)}</small></>]);
+          // 发出去的和屏上同一句大字、同样几条（N17g-8）；恋爱中的不带要留意的那几条，发出去像劝分（p05-N6）
+          const out = {
+            big: !love || !n('凶') ? head : n('吉') > n('凶') ? head.replace(/，[^，]*要留意$/, '') : loveBig,
+            sub: `男方属${animal(res.male.year)}，女方属${animal(res.female.year)}`,
+            lines: [...facts.filter((x) => !love || x.v !== '凶').map((x) => `${x.label}${x.v === '吉' || x.v === '凶' ? `（${ROW_SAY[x.v]}）` : ''}：${x.short.replace(/^两人的生日/, '')}`), !love && /相冲|相害|相刑/.test(item('属相合婚')?.short ?? '') && '生肖只看出生年，是合婚里最粗的一层', ...when(res)].filter((x): x is string => !!x),
           };
-          const rows = [
-            row('生肖', '属相合婚'),
-            row('纳音五行', '纳音合婚'), // 设计复审 g4：原「出生年五行（纳音）」在左栏折两行
-            row('命宫配对', '吕才九宫合婚', (s) => `${s.replace(/是下等婚$/, '书里排在下等；书中也说，只要不相妨克，也可以成亲')}（${GONG_OFTEN[/(.等)婚$/.exec(s)?.[1] ?? '上等']}）`),
-            row('两人生日', '八字对看'),
-            row('配婚年表', '配婚年表'),
-            item('生日里的婚姻忌讳')?.verdict === '凶' ? ['生日里的忌讳', <><span className="dj-heed">要留意</span><small>{tidy(item('生日里的婚姻忌讳')!.short)}</small></>] as [ReactNode, ReactNode] : null,
-          ].filter((x): x is [ReactNode, ReactNode] => !!x);
+          /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
+          const copyOut = async () => setShared(await copyWords(['八字合婚（问卦•黄历）', out.big, out.sub, ...out.lines, ...(love || married ? [] : ['具体哪一天，以「选日子 › 婚嫁」为准']), '（传统合婚方法，仅作文化参考）', `${location.origin}${location.pathname}#/tuisuan/hehun`].join('\n')));
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算
             ran.md === ran.fd && `男方、女方填的出生日期一样（${Number(ran.md.slice(0, 4))}年${Number(ran.md.slice(5, 7))}月${Number(ran.md.slice(8, 10))}日），请看看是不是填错了；确实同一天生的，结果照常。`,
@@ -485,8 +456,8 @@ export default function HehunTool() {
             {!married && !love && plan}
             {checking && <p className="dj-lead" role="status">{tidy("正在核对婚期，核对后可分享或打印。")}</p>}
             <div className="dj-share no-print">
-              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', big: love ? loveBig : head, sub: `男方属${animal(res.male.year)}，女方属${animal(res.female.year)}`, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ lines: shareLines(res), file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
-              <button type="button" disabled={checking} onClick={() => shareHehun(res)}>复制文字</button>
+              <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', ...out, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ file: '八字合婚', qr: { url: `${location.origin}${location.pathname}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
+              <button type="button" disabled={checking} onClick={() => void copyOut()}>复制文字</button>
               <button type="button" disabled={checking} onClick={() => window.print()}>保存或打印</button>
               {shared && <span role="status">{shared}</span>}
             </div>

@@ -72,11 +72,15 @@ const NIAN: Record<string, [string, string, string, string]> = {
 /** 除夕到初三，过年那几句；别的日子没有。 */
 export const nianOf = (x: Pick<DigestDay, 'n' | 'l'>) => NIAN[x.n === '除夕' ? '除夕' : x.l];
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
-/** 发给别人看的那句：同样的宜、同一件小事，不带他自己的四格和家里的事。 */
-export function pubSay(x: DigestDay, tip: { t: string; s: string } = x.p): string {
+/** 发给别人看的那句：同样的宜、同一件小事，不带他自己的四格和家里的事；不写「今天」，收的人可能第二天早上才看（N25g-1）。宜的后面带上小事，都宜请客的几天也不是同一句（N13g-3）。 */
+export function pubSay(x: DigestDay, tip: DigestDay['p'] | { t: string; s: string; k?: string } = x.p): string {
   const yi = nice(x.yi).slice(0, 2).join('、');
-  return stop(nianOf(x)?.[1] ?? (yi ? `今天宜${yi}` : `今天${tip.t}：${tip.s}`));
+  return stop(nianOf(x)?.[1] ?? (yi ? `${x.j ? '吉利的一天，' : ''}宜${yi}${tip.k && x.yi.includes(tip.k) ? '' : `，也${tip.t}`}` : tipSay(tip)));
 }
+/** 只说一件小事：「适合泡壶茶：忙完手头的，泡壶茶坐一会儿。」 */
+export const tipSay = (tip: { t: string; s: string }) => stop(`${tip.t}：${undated(tip.s)}`);
+/** 小事里的「今天」去掉：「答应今天给的，今天就给到」→「答应这天给的，就给到」。 */
+const undated = (s: string) => s.replace(/(去年|答应)今天/g, '$1这天').replace(/今天/g, '');
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, past: Talk[], o: TalkOpt = {}): Talk {
   const year = nianOf(x);

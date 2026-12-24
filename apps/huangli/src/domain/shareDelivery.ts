@@ -21,6 +21,15 @@ export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail
     return 'fail';
   }
 }
+/** 复制写好的话，回给按钮下面那句。要在点的那一下里直接调，先等别的 iPhone 会拦。 */
+export const copySay = async (words: string, ok = '已复制，粘贴到聊天里就能发'): Promise<string> =>
+  `${(await navigator.clipboard?.writeText(follow(words)).then(() => true, () => false)) ? ok : '没能复制，请照着发'}：「${words}」`;
+/** 写好的一句话交给系统分享，同时复制好：微信不收光是字的分享，得粘贴。取消了，下面那句也留着。 */
+export function sendWords(words: string): Promise<string> {
+  const said = copySay(words);
+  void navigator.share?.({ text: follow(words) }).catch(() => {});
+  return said;
+}
 /**
  * 全站的分享图都先出预览（第六轮回归 E-11：合婚、解梦、起名、日课单图点了直接下载）：画好后交给页面上的预览层（ShareButtons.tsx SharePreview），
  * 在预览里再点「分享」或「保存图片」。页面上没有预览层时（单测）照旧直接分享或下载。
@@ -34,6 +43,10 @@ export const noQr = () => { try { return localStorage.getItem(NO_QR) === '1'; } 
 export const setNoQr = (off: boolean) => { try { if (off) localStorage.setItem(NO_QR, '1'); else localStorage.removeItem(NO_QR); } catch { /* 记不下：下次还带码 */ } };
 /** 印了码的图怎么重画（预览里换带码、不带码用）。 */
 export const redrawOf = new WeakMap<File, () => Promise<File | null>>();
+/** 今日图「换一句」：换成当天别的一句重画（N13g-3）。记在长图上。 */
+export const nextOf = new WeakMap<File, () => Promise<File | null>>();
+/** 配这张图的一段话（日课单「发给客人」，N39）：预览里照着说。 */
+export const tipOf = new WeakMap<File, string>();
 let previewReady = false;
 export const setPreviewReady = (on: boolean) => { previewReady = on; };
 /** 预览：把画好的图交给预览层。 */

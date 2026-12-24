@@ -39,8 +39,8 @@ describe('第 8 条：宝宝日课客户单家用版印冲家里人与胎神，�
     const p = src('src/ui/ProView.tsx');
     expect(p).toContain("const tsClient = (it: FinalVersion['items'][number]) => (home ? tsWarn(it) : '');");
     expect(p).toContain('tsClient(it) && cnNums(tsClient(it)),'); // redText：竖排红单、白底单与竖排图同一份
-    expect(p).toContain("...(tsClient(it) ? [{ text: tsClient(it), kind: 'body' as const }] : []),"); // 横排图
-    expect(p).toContain("{kind === 'client' && tsClient(it) && <p>{tidy(tsClient(it))}</p>}"); // 横排网页、打印
+    expect(p).toContain('[chongNamed(it), tsClient(it), '); // 横排的图、网页、打印同一份 dayOf（N39g-7）
+    expect(p.match(/dayOf\(it\)/g)).toHaveLength(2);
   });
 });
 
