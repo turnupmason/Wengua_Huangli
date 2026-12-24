@@ -10,7 +10,7 @@ on:
         description: 用哪批 Mac（macos-latest 排不上时换 macos-15、macos-26）
         default: macos-latest
       only:
-        description: 只跑其中一段（例如 test4EdgeBack），空着跑全部
+        description: 只跑其中一段（例如 test3Medium），空着跑全部
         default: ''
 jobs:
   widget:
@@ -55,7 +55,6 @@ jobs:
           (cd e2e/ios-widget && xcodegen)
           code=0
           only="${{ github.event.inputs.only }}"
-          (cd e2e/ios-widget/plain && python3 -m http.server 8123 > /dev/null 2>&1 &)
           TEST_RUNNER_HUANGLI_JS="$(cat "$RUNNER_TEMP/seed.js")" xcodebuild test -project e2e/ios-widget/WidgetCheck.xcodeproj -scheme WidgetCheck ${only:+-only-testing:WidgetCheck/WidgetCheck/$only} \
             -destination "id=$udid" -derivedDataPath buildtest -resultBundlePath "$OUT/r.xcresult" CODE_SIGN_IDENTITY=- 2>&1 | tee "$OUT/test.log" | grep -E "error|Test Case|TEST" || code=1
           xcrun simctl io "$udid" screenshot "$OUT/最后.png"

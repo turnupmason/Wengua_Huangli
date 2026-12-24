@@ -115,7 +115,7 @@ Xcode 里：
 ## 2026-12-24 · 手感和老机型（D-0046）
 
 - 最低支持 iOS 15。**页面代码里不能写「(?<=」「(?<!」的正则**：iOS 16.4 以前的 Safari 一读到就报错，整个文件打不开（2026-12-24 查出首页、选日子、推算等 30 处，改掉了；`tests/old-iphone.test.ts` 守着）。这里没有 iOS 15、16 的模拟器，只核了代码和打好的包，**没在老手机上打开过**。
-- 从左边缘划回上一页：`MainViewController` 里开 `allowsBackForwardNavigationGestures`，页面自己的左右滑让开边上 24 点。
+- 从左边缘划回上一页：`MainViewController` 里开 `allowsBackForwardNavigationGestures`，页面自己的左右滑让开边上 24 点。**要真机试一下**：云端模拟器判断不了——2026-12-24 用三种合成滑法（慢拖、快划、拖过去停一下）在 App、同一个壳里的朴素页、Safari 的两张朴素网页、Safari 网页版上各试一遍，连朴素网页都一次没回去，只有系统设置回得去（合成的手指对网页的边缘手势不灵）。对照实验已撤，记录在提交 8a869404。
 - 轻震：`src/services/haptic.ts`，用系统自带的，网页上不震。模拟器感觉不到，要真机。
 - 长按链接不弹网页预览（`allowsLinkPreview = false`）。
 
