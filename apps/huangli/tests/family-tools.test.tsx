@@ -59,7 +59,7 @@ describe('专项推算 · 家庭用户', () => {
     change(document.querySelector('input[type=date]')!, '2024-12-30');
     submit('排日期');
     expect(screen.getByText(/2025年1月5日 周日/)).toBeTruthy();
-    expect(document.body.textContent).toMatch(/周年和三周年按农历同月同日算/);
+    expect(document.body.textContent).toMatch(/周年、三周年按农历过世那天算/);
     change(document.querySelector('input[type=date]')!, '2024-12-31');
     for (const name of ['分享图片', '复制文字', '加到日历']) {
       expect(screen.getByRole('button', { name }).matches(':disabled')).toBe(true);

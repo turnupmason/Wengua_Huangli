@@ -42,7 +42,7 @@ const HUAINAN_PLAIN: Record<string, string> = {
   戌: '小有饥荒，有战事，蚕茧收成差，麦子不结实，豆子丰收',
   亥: '有大的战事，大饥荒，蚕事尚可，豆、麦不结实，谷子生虫',
   子: '多起大雾、发大水，蚕、稻、豆、麦都丰收',
-  丑: '有小的战事，开春多雨，蚕不出，稻子多病，豆子不结实，麦子丰收',
+  丑: '有小的战事，上半年多雨，蚕不出，稻子多病，豆子不结实，麦子丰收',
 };
 export function yearSpans(y: number) {
   const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();

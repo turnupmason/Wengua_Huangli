@@ -222,6 +222,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 @media (max-width: 560px) {
   .app .dj-tool .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app .dj-tool .dj-share > button:nth-child(3) { grid-column: auto; padding-inline: 8px; }
+  .app .dj-tool .dj-exports > button { padding-inline: 8px; } /* 做七三颗一排：320 宽时前两颗的字不折成两行 */
   .app .dj-tool .dj-save .dj-share { grid-template-columns: 1fr 1fr; }
   .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: 1fr 1fr; } /* 上面三等分那条更具体，两颗只占了左边三分之二（r22f-4） */
   .app .dj-tool .dj-save .dj-share > button { padding-inline: 4px; white-space: nowrap; font-size: var(--fs-sm); }
