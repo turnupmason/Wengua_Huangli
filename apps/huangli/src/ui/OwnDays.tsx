@@ -4,20 +4,24 @@
  */
 import { useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
-import { bigAvoid, mdOf, plus, weekOf } from '../domain/familyDays';
+import { bigAvoid, lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
 import { nextSpring } from '../domain/nearBest';
+import { zuoqi } from '../domain/zuoqi';
 import { fetchOften } from '../services/api';
+import { addFamily, cleanName, useFamily } from '../services/family';
 import { answerOf, useOpen } from '../services/homeLine';
-import { chongSay } from '../services/homePlan';
+import { chongSay, deathDay } from '../services/homePlan';
 import { holidayDefault } from '../services/holidayRegion';
 import { useJia, zhuOf } from '../services/jia';
 import { pickDefaults } from '../services/pickArgs';
 import { comingDates, daysTo, keepDates, type Coming } from '../services/picked';
+import { hasNativeBridge } from '../services/platform';
+import { turnOn } from '../services/remind';
 import { useRemote } from './common';
 import { DateBox } from './DateBox';
-import { DoneAsk, DoneEarly, NextThing } from './NextThing';
+import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
 import type { Season } from '../domain/season';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
@@ -37,13 +41,24 @@ export function kaigongRows(days: { date: string; tier: string }[], spring: stri
 export const quitRows = (today: string, chong: (d: string) => boolean): Row[] => Array.from({ length: 14 }, (_, i) => plus(today, i + 1))
   .filter((d) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')) && !chong(d) && !bigAvoid(d)).map((d) => ({ d, name: '', more: '' }));
 
+/** 排完一下就记进「家里的日子」（N26-6：排好了首页还是「今天宜买房」，要去「我的」再填一遍）；记过的一直写在这儿，提醒没开的随时能开。 */
+export function KeepJi({ death, who }: { death: string; who: string }) {
+  const had = useFamily().find((x) => x.kind === 'ji' && x.from === death);
+  const [err, setErr] = useState(''), [asked, setAsked] = useState(0);
+  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span className="go" aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
+  const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }).then(() => setAsked((n) => n + 1)); } else setErr('没能存下来，请检查浏览器是否开了无痕模式。'); };
+  return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，首页倒数'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
+}
+
 /** 做七排期点进来的那天：日子是定的，不推别的天、不推会员；几点好、备什么、放日历还是那一套（N26-8）。 */
 export function QiDay({ label, date, today }: { label: string; date: string; today: string }) {
+  // 这天到时说不说，跟着「家里的日子」：没记下的先记，光开「定好的日子」那个开关不会响
+  const from = [...useFamily().flatMap((x) => (x.kind === 'ji' && x.from ? [x.from] : [])), deathDay() ?? ''].find((d) => d && zuoqi(d).some((z) => z.label === label && z.date === date));
   return (
     <section className="next-thing own-days is-sang" aria-label={label}>
       <h3>{tidy(`${label}，${mdOf(date)}（${weekOf(date)}）`)}</h3>
       <p>{tidy('日子按过世那天数，是定的，照常办，不用另挑。')}</p>
-      {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" />}
+      {date >= today && <NextThing name={label} date={date} today={today} event="jisi" sang hash="#/tuisuan/zuoqi" remind={from ? <KeepJi death={from} who="" /> : null} />}
       <p><a href="#/tuisuan/zuoqi">回做七排期<span className="go" aria-hidden="true"> ›</span></a></p>
     </section>
   );

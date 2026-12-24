@@ -99,7 +99,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     // 在自家请客的，他是主人，不叫他「去」（16g-G）
     if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${now.name}`, s: `${day}${now.name}，${((n) => n.day === d && n.h >= 20)(nowClock()) ? '忙完早点歇' : '菜和碗筷再看一眼'}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${now.name}`, s: `${day}定好了${now.name}，别忘了去` };
-    return { t: `${now.name}的日子`, s: `${is}${now.name}的日子，${now.sang ? '慢慢来，累了就歇一歇' : VAX.test(now.name) ? (late(d) ? '打完了点上面那行记一下，没打上的改天' /* 打完回家了，不再叫带接种本（N22f-4） */ : '带上接种本，发烧就改天') : SCHOOL.test(now.name) ? '笔和水带好，慢慢写' : now.event === 'kaoshi' ? '证件带好，沉住气' : LOVE.test(now.name) ? '穿得自在点，早点出门' : /满 ?\d+ ?天|周年|纪念/.test(now.name) ? '跟对方说一声，拍张合影' /* r04-32-1 */ : now.event === 'anchuang' ? '床底先扫干净，慢慢来' : CAR.test(now.name) && late(d) ? '提到了，点上面那行记一笔' /* 傍晚车早开回来了（N02f-3） */ : '要带的再看一眼，慢慢来' /* 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9） */}` };
+    return { t: `${now.name}的日子`, s: `${is}${now.name}的日子，${now.sang ? '慢慢来，累了就歇一歇' : VAX.test(now.name) ? (late(d) ? '打完了点上面那行记一下，没打上的改天' /* 打完回家了，不再叫带接种本（N22f-4） */ : '带上接种本，发烧就改天') : SCHOOL.test(now.name) ? '笔和水带好，慢慢写' : now.event === 'kaoshi' ? '证件带好，沉住气' : LOVE.test(now.name) ? '穿得自在点，早点出门' : /满 ?\d+ ?天|周年|纪念/.test(now.name) ? '跟对方说一声，拍张合影' /* r04-32-1 */ : now.event === 'anchuang' ? '床底先扫干净，慢慢来' : CAR.test(now.name) && late(d) ? '提到了，点上面那行记一笔' /* 傍晚车早开回来了（N02f-3） */ : (now.event === 'qiyue' || now.event === 'maifang') && late(d) ? '办好了，点上面那行记一笔' : '要带的再看一眼，慢慢来' /* 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9） */}` };
   }
   const k = h.kid?.(d);
   if (k) return { t: `${k.who}${k.what}`, s: `${is}${k.who}${k.what}，${k.what === '周岁' ? '恭喜，摆几样东西抓个周' : '恭喜，拍张照留个念'}` }; // r23f-6：百日当天首句还叫他退会员
