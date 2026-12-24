@@ -1,4 +1,5 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { cutAfter } from '../domain/cutAfter';
 import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
 // 中文段落的两处断行讲究（不用 text-wrap: pretty：Safari 会把整段中文排窄，2026-12-13 已去掉）：
@@ -95,6 +96,16 @@ const lead0 = (s: string) => s.length - s.trimStart().length;
 export const squeeze = (s: string, mid = false): ReactNode => sqPiece(s, 0, sqMarks(s, mid));
 /** 句子中间一块不拆的引号、括号（「搬家入宅」）：补的半格放在块外面，折到行首时括号顶到左边线，在行中间不压前一个字。 */
 export const Nw = ({ children }: { children: string }) => { const sm = sqMarks(children, true); return <>{sqPad(sm, 0)}<span className="alm-nw">{sqPiece(children, 0, sm, true)}</span></>; };
+/**
+ * 带括号的一长块（「入宅（搬家入宅）」「戌时（19–21 点，晚上）、」）：平常和 Nw 一样整块不拆；
+ * 哪一页要在窄屏大字时放开它（样式里给 .alm-nw-fit 写 inline-block、white-space: normal，如 pro.css），也只在括号前、逗号后折，不从词中间断（原来「晚上）」折成「晚／上」）。
+ */
+export const NwFit = ({ children }: { children: string }) => {
+  const ps = cutAfter(children, '，').flatMap((x) => x.split(/(?=（)/)).filter(Boolean);
+  if (ps.length < 2) return <Nw>{children}</Nw>;
+  const sm = sqMarks(ps[0], true);
+  return <>{sqPad(sm, 0)}<span className="alm-nw alm-nw-fit"><span className="alm-nw">{sqPiece(ps[0], 0, sm, true)}</span>{ps.slice(1).map((x, k) => <Fragment key={k}>{!SQ_OPEN.includes(x[0]) && <Zw />}<Nw>{x}</Nw></Fragment>)}</span></>;
+};
 
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;

@@ -13,7 +13,8 @@ const memberBase = process.argv[4] || '';
 const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok -', m); };
 // 第八轮 F26（D-0035 A）：首页先问「自己家用／替客户出单」；这里照原来的默认走专业版，要家用的进去再勾
 const newKe = async (page, sel) => { await page.click(sel); const ask = page.getByRole('button', { name: '替客户出单' }); if (await ask.count()) await ask.first().click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); }; // 第十一轮 r30-5：选填的默认收起
-const field = (page, label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」
+// 宅主、女主人、店主、过世的人的生日是能切公历／农历的那一栏（.alm-jia-birth，没有 label 元素），公历时里面头一个框就是日期
+const field = (page, label) => page.locator('.pro-form label, .pro-form .alm-jia-birth', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first(); // 「家用版」勾选框的说明里也有「馆号」
 const card = (page, title) => page.locator('.pro-card', { has: page.locator('h3', { hasText: title }) });
 // 第三十批：「今天」钉在这一天。原来跟着真日期走，各段写死的月份（2026-12、2027-03）一过期整段就走不下去。
 const TODAY = '2026-12-24';
@@ -531,8 +532,8 @@ async function freePro(page, ctx) {
   await newKe(page, 'text=新建：入宅日课');
   await page.check('label.pro-check:has-text("家用版") input');
   await page.getByRole('group', { name: '大门朝哪边' }).getByRole('button', { name: '南', exact: true }).click();
-  await page.locator('label', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
-  await page.locator('label', { hasText: '女主人生日' }).locator('input[type=date]').first().fill('1994-05-01');
+  await page.locator('.alm-jia-birth', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
+  await page.locator('.alm-jia-birth', { hasText: '女主人生日' }).locator('input[type=date]').first().fill('1994-05-01');
   await page.check('label.pro-check:has-text("以女主人为主") input');
   await field(page, '从哪个月起').fill('2027-01');
   await field(page, '看几个月').selectOption('2');
