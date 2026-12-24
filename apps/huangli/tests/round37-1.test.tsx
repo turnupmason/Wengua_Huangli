@@ -9,6 +9,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Tools from '../src/ui/dianji/Tools';
 import { LATE_ZI } from '../src/ui/dianji/toolKit';
+import { CARD_NOTE, drawToolCard } from '../src/ui/dianji/toolShare';
 import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
 import { bzOf, counts, deSay, guansha } from '../src/domain/guansha';
 import { TIANDE, YUEDE } from '../src/domain/ganzhi';
@@ -253,10 +254,10 @@ describe('这一批改的', () => {
     expect(head).toBe('老书的意思：小时候多照看些就好');
     expect(got[0].split('\n').slice(0, -1)).toEqual([
       '小儿关煞（问卦•黄历）', head,
-      '老书把「小时候哪样多留心」叫作「关」，孩子对上了 5 个；过了童年就不再论，和健康无关。',
+      '老书把「小时候哪样多留心」叫作「关」，孩子对上了 5 个；过了童年就不再论，和健康无关', // 一条只有一句的不带句号（共用壳 cardLine）
       '对上的：磕碰、大响声、学走路、戴的东西、胸关',
-      '鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。',
-      '（传统说法，仅作参考）',
+      '鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内',
+      '（旧时民俗，和孩子的健康无关）', // 关煞末句另写（D-0047），图底同一句
     ]);
     expect(got[0].split('\n').at(-1)).toMatch(/#\/tuisuan\/guansha$/); // 地址里不带生日
     expect(got[0]).not.toMatch(/2026|6月1日|06-01|子时|23[:：]30|出生：/); // 家里人的生日不发出去
@@ -277,7 +278,7 @@ describe('这一批改的', () => {
     expect(yqHead).toBe('新娘上下车面朝正南');
     expect(lines.slice(3, 6).map((x) => x.split('：')[0])).toEqual(['婚床', '拜堂避开', '迎亲路上']);
     for (const line of lines.slice(3, 6)) { const [k, v] = line.split('：'); expect(yq).toContain(k + v); } // 都是页面上的原话
-    expect(lines.slice(6)).toEqual(['（传统说法，仅作参考）', expect.stringMatching(/#\/tuisuan\/yingqin$/)]);
+    expect(lines.slice(6)).toEqual([`（${CARD_NOTE}）`, expect.stringMatching(/#\/tuisuan\/yingqin$/)]); // 没另写末句的用各处同一句
   });
   it('结论卡左边那条的颜色跟着大字走：合婚全是平常的不用吉色；有相合的才用；要留意的不少于相合的用提醒色', () => {
     for (let n = 0; n <= 6; n++) for (let g = 0; g <= n; g++) for (let b = 0; g + b <= n; b++) for (const noWed of [true, false]) {
@@ -410,6 +411,9 @@ describe('这一批改的', () => {
   });
   it('320 宽超大字（第三轮逐页看出来的）：合婚折叠里独占一段的链接能折行；起名每个字那一格跟着字号变宽；「再看」按钮括号里的不拆', () => {
     expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-more2-body p > a.dj-inline:only-child { white-space: normal; }');
+    // 第四轮：这两处折两行时行距落回 normal（result-audit 320 宽超大字报的）
+    expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-tool .alm-elders > summary { line-height: 1.5; }');
+    expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-tool .dj-related > a { line-height: 1.3; }');
     expect(src('src/ui/dianji/tools/Qiming.css')).toContain('@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fill, minmax(max(88px, 4.7rem), 1fr)); } }');
     const qm = src('src/ui/dianji/tools/QimingTool.tsx');
     expect(qm).toContain('个<span className="alm-nw">（还有 {left} 个）</span>');
@@ -417,5 +421,34 @@ describe('这一批改的', () => {
   });
   it('发出去的地址不照当前页面拼（iPhone 版在 capacitor://localhost 里）：四样都走 shareBase()', () => {
     for (const f of ['HehunTool', 'QimingTool', 'GuanshaTool', 'YingqinTool']) expect(src(`src/ui/dianji/tools/${f}.tsx`), f).not.toMatch(/location\.(origin|host|pathname)/);
+  });
+});
+
+describe('第四轮：分享图', () => {
+  /** 只记下画了什么字、画在哪的假画布：一个字按字号算宽。 */
+  const pen = () => {
+    const texts: { t: string; x: number }[] = [];
+    const base: Record<string, unknown> = { font: '10px x', fillText: (t: string, x: number) => texts.push({ t, x }) };
+    base.measureText = (t: string) => ({ width: [...t].length * parseInt(/(\d+)px/.exec(String(base.font))![1], 10) });
+    const ctx = new Proxy(base, { get: (t, k: string) => (k in t ? t[k] : () => undefined), set: (t, k: string, v) => { t[k] = v; return true; } });
+    return { texts, canvas: { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement };
+  };
+  it('条目里折到行首的开括号顶到左边线（合婚「（次吉）」原来缩进半个字），别的行不动', () => {
+    const { texts, canvas } = pen();
+    drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近的三天分别是这三天二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）'], file: 'a' });
+    // 一行按「次吉」切开几段画：行首那段的 x 最小
+    const at = (re: RegExp) => texts.filter((x) => re.test(x.t)).map((x) => x.x);
+    expect(at(/^宜婚/)).toEqual([36 + 120]);
+    expect(Math.min(...at(/^（/))).toBe(36 + 120 - 19); // 折到行首的那个
+    expect(at(/^（/).filter((x) => x < 36 + 120)).toHaveLength(1); // 行中间的不动
+    expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(36 + 120);
+  });
+  it('图底那句：给了 note 用给的，没给是各处同一句', () => {
+    const a = pen(), b = pen();
+    drawToolCard(a.canvas, { tool: '小儿关煞', big: '按老书，孩子没有关煞', lines: ['照常带孩子就好'], file: 'a', note: '旧时民俗，和孩子的健康无关' });
+    drawToolCard(b.canvas, { tool: '迎亲方位', big: '新娘上下车面朝正西', lines: ['婚床：床头靠南偏东'], file: 'b' });
+    expect(a.texts.map((x) => x.t)).toContain('旧时民俗，和孩子的健康无关');
+    expect(a.texts.map((x) => x.t)).not.toContain(CARD_NOTE);
+    expect(b.texts.map((x) => x.t)).toContain(CARD_NOTE);
   });
 });

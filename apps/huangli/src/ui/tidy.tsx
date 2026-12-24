@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { Children, Fragment, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { cutAfter } from '../domain/cutAfter';
 import { sayLite, whoSay, type WhoWords } from '../domain/say';
 
@@ -8,7 +8,7 @@ import { sayLite, whoSay, type WhoWords } from '../domain/say';
 // 只加不断行的 span，复制、读屏的文字不变。只处理纯文字；短于 min 字（默认 6；超大字号、320 宽时一行只放得下十来个字，十字上下的短句也会剩一个字）的原样返回。
 // 第八轮 U2（x16）：「未时（13–15 点）」这类时辰连括号、「13–15点」钟点段也整块不拆（分享落地页好时辰拆成「未／时」）
 // 2026-12-22 版面自动检查：农历日期（「正月｜初一」「八｜月廿六」）、「（周六）」、等级和常用词（「大｜凶」「能｜用」「什｜么」）也不拆
-const TOKEN = /「[^「」]{1,6}」›|「[^「」]{1,6}」|出远门|可以办|[还還][有剩][ \u00a0]?\d{1,5}[ \u00a0]?天|\d{1,2}月\d{1,2}日 \d{1,2} 点|属[鼠牛虎兔龙蛇马羊猴鸡狗猪]|《[^《》]{1,9}》|(?<ab>[合好能宜利冲犯])不\k<ab>|(?:农历|農曆)?闰?(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]十)?|[一二三四五六七八九十]{1,2}[个個]月|上吉|次吉|大凶|小凶|宜忌|[这上下]个月|朝[东西南北]|日本|忌讳|忌諱|百忌|吉星|凶星|吉神|凶神|[能可]用|什么|什麼|选填|選填|保存|搬家|入宅|开业|開業|安葬|孩子|惊蛰|驚蟄|[几幾][个個]月|好日子|(?:\d{1,2} ?)?[个個][时時]辰|笔画|筆畫|读音|讀音|用字|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\d{1,2}[点點])?|（[周週][一二三四五六日]）|\d{1,4}(?:[ \u00a0]?年(?:\d{1,2}月)?|[ \u00a0]?[项項]|[个個]月|[月日点點天部岁歲])|[农農][历曆]|[还還]有|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日?(?![年月时山])|[子丑寅卯辰巳午未申酉戌亥]日|归忌|出行|一般|气?往亡|调休上班|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多?|\d+\.\d\d 美元|\d{1,4} (?:[个個]月|部古[书書]|[天部])|\p{Script=Han}{2,8}出版社|时辰|日子|[\s\S]/gu; // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
+const TOKEN = /「[^「」]{1,6}」›|「[^「」]{1,6}」|出远门|可以办|[还還][有剩][ \u00a0]?\d{1,5}[ \u00a0]?天|\d{1,2}月\d{1,2}日 \d{1,2} 点|属[鼠牛虎兔龙蛇马羊猴鸡狗猪]|《[^《》]{1,9}》|(?<ab>[合好能宜利冲犯])不\k<ab>|(?:农历|農曆)?闰?(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]十)?|[一二三四五六七八九十]{1,2}[个個]月|上吉|次吉|大凶|小凶|宜忌|[这上下]个月|朝[东西南北]|日本|忌讳|忌諱|百忌|吉星|凶星|吉神|凶神|[能可]用|什么|什麼|选填|選填|保存|搬家|入宅|开业|開業|安葬|孩子|惊蛰|驚蟄|[几幾][个個]月|好日子|(?:\d{1,2} ?)?[个個][时時]辰|笔画|筆畫|读音|讀音|用字|[〇一二三四五六七八九]{4}年|[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\d{1,2}–\d{1,2} ?点|(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\d{1,2}[点點])?|（[周週][一二三四五六日]）|\d{1,4}(?:[ \u00a0]?年(?:\d{1,2}月)?|[ \u00a0]?[项項]|[个個]月|[月日点點天部岁歲])|[农農][历曆]|[还還]有|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日?(?![年月时山])|[子丑寅卯辰巳午未申酉戌亥]日|归忌|出行|一般|气?往亡|调休上班|[子丑寅卯辰巳午未申酉戌亥](?:、[子丑寅卯辰巳午未申酉戌亥]){1,3}时|[正东西南北][东西南北]|出处|[初廿][一二三四五六七八九十]|十[一二三四五六七八九]|[二三]十(?![一二三四五六七八九年])|\d{1,3} ?岁者|[一二三四五六七八九十]{1,2}部古书|过大礼|宜办|[我你]家|日期|\d{1,2} 点多?|\d+\.\d\d 美元|\d{1,4} (?:[个個]月|部古[书書]|[天部])|\p{Script=Han}{2,8}出版社|时辰|日子|[子丑寅卯辰巳午未申酉戌亥]时(?![辰候间刻])|[\s\S]/gu; // 单个时辰名「亥时」也不拆（超大字今日页折成「亥｜时」，2026-12-24） // 合主线：第九轮 iOS 终版「时辰」「日子」「几点多」「某出版社」也不拆; // 复审 g3-1、g3-43：农历日「十八」「廿七」、「81 岁者」「八部古书」「过大礼」「宜办」「我家」「你家」「日期」整块不拆 // 设计复审 g1：方位「正北」「西南」、时辰串「申、酉时」整块不拆 // 走查 2026-12-20：公历日期（「8月19｜日」）、两字干支（「丁｜亥」）、「出｜处」也整块不拆；干支后面紧跟年月日时山的不当一块（「丙午年」照旧按字收） // 汉字年份「二〇二六年」也整块不拆（2026-12-16）
 // 2026-12-23：断行点不用 <wbr>。iPhone 的 WebKit 把 <wbr>、不断行的块、短字排在一起时，折行处的几个字会在行尾、行首各画一遍（「理发改天，／，周一可以」「没提；另／提；另」）；
 // 换成 ::before 里的零宽空格就不会，行首落标点也少了（1076 段 × 230–420 宽：重画 25 → 0，行首标点 65 → 4）。不进复制、读屏
 export const Zw = () => <span className="zw" />;
@@ -45,6 +45,19 @@ export function sqMarks(text: string, mid = false): Map<number, Sq> | null {
 /** 从 text 的第 at 个字起的一段 s，按 marks 把要收的标点包起来。 */
 /** 不断行的块以开括号打头时，补的那半格要放在块外面（放里面会跟着括号一起折到下一行）。 */
 export const sqPad = (m: Map<number, Sq> | null, at: number): ReactNode => (m?.get(at) === 'h' ? <span key={'h' + at} className="zw zh" /> : null);
+const isSpan = (n: ReactNode, cls: string): n is ReactElement<{ className?: string; children?: ReactNode }> => isValidElement<{ className?: string }>(n) && n.type === 'span' && n.props.className === cls;
+/** 补的半格前面紧挨着另一个不拆的块时，收进那一块的尾巴。单放的话，前一块差不多占满一行时半格会掉到下一行行首，括号就顶不到左边线
+ *（2026-12-24：320 宽超大字「今天还能用：巳时、未时｜（9–11…」、推算结果页不拆的块是 inline-block 时）。收进去以后半格跟着前一块，断点仍在它后面。 */
+export function tuck(nodes: ReactNode[]): ReactNode[] {
+  const out: ReactNode[] = [];
+  for (const n of nodes) {
+    if (n === '' || n == null) continue;
+    const prev = out[out.length - 1];
+    if (isSpan(n, 'zw zh') && isSpan(prev, 'alm-nw')) out[out.length - 1] = cloneElement(prev, undefined, prev.props.children, n);
+    else out.push(n);
+  }
+  return out;
+}
 export function sqPiece(s: string, at: number, m: Map<number, Sq> | null, nw = false): ReactNode { // nw：已在不断行的块里，不再插断点、不再包数字；17 字以内的短标签（「第 1 版」「共 0 部」）一行放得下，也不包
   if (!m && (nw ? s.length < 11 || !NUM.test(s) : !BRK.test(s) && !NUM.test(s))) return s; // 不断行的长块（「申时（15–17 点，下午）」）里数字和「点」再包一层：大字号放开整块时也不拆
   const out: ReactNode[] = [];
@@ -194,7 +207,7 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
   if (i === 0) {
     if (!toks.some((t) => t.length > 3 && t.length < 12)) return sqPiece(text, 0, sm);
     let at = 0;
-    return <span className="tw">{toks.map((t, k) => { const p = t.length > 1 ? sqPad(sm, at) : null, x = sqPiece(t, at, sm, t.length > 1); at += t.length; return t.length > 1 && t.length < 12 ? <Fragment key={k}>{p}<span className="alm-nw">{x}</span></Fragment> : <Fragment key={k}>{p}{x}</Fragment>; })}</span>;
+    return <span className="tw">{tuck(toks.flatMap((t, k) => { const p = t.length > 1 ? sqPad(sm, at) : null, x = sqPiece(t, at, sm, t.length > 1); at += t.length; return [p, t.length > 1 && t.length < 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>]; }))}</span>;
   }
   const out: ReactNode[] = [];
   let buf = '';
@@ -223,7 +236,7 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
   gap();
   { const w = toks.slice(i).join(''), n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key="end" className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
   // 2026-12-17：外面包一层，放在弹性排版（折叠标题、按钮、标签行）里只算一块，不在「换办事｜地时区」中间多出空隙
-  return <span className="tw">{out}</span>;
+  return <span className="tw">{tuck(out)}</span>;
 }
 
 // 固定说明反复出现在不同专题。预存其词界，让首屏不必为了几句相同的话加载中文词典。

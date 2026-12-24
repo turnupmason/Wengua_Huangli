@@ -112,7 +112,7 @@ OTHER_M.push([YJ, '飞地官符', '地官符', spread(Object.fromEntries((yj['j0
 const ks = (await load('B007-kaishan')).years as Record<string, { 年克山家: string; 冬至后年克山家: string }>;
 const KAISHAN = Object.fromEntries(Object.entries(ks).map(([gz, v]) => [gz, [v.年克山家, v.冬至后年克山家]]));
 
-const out = `// 自动生成，勿手改：npx vite-node scripts/build-xiufang.ts（来源见脚本头注）
+export const out = `// 自动生成，勿手改：npx vite-node scripts/build-xiufang.ts（来源见脚本头注）
 /** 协纪年表年克山家：年干支 → [年克山家, 冬至后年克山家（金山冬至换运，空＝不变）]。 */
 export const KAISHAN: Record<string, [string, string]> = ${JSON.stringify(KAISHAN)};
 /** 他书年神：[书, 书中名, 对应《协纪》名, 年干或年支 → 方位原字]。 */
@@ -120,5 +120,8 @@ export const OTHER: [string, string, string, Record<string, string>][] = ${JSON.
 /** 他书月家飞宫：[书, 书中名, 对应《协纪》名, 年干或年支 → 正月至十二月所在宫]。 */
 export const OTHER_M: [string, string, string, Record<string, string[]>][] = ${JSON.stringify(OTHER_M)};
 `;
-await writeFile(path.resolve(here, '../src/domain/xiufangData.ts'), out);
-console.log('xiufangData.ts', Object.keys(KAISHAN).length, OTHER.length, OTHER_M.length);
+// 测试里只取 out 和入库的那份比（tests/round37-2-yuanshu.test.tsx），不写文件
+if (!process.env.VITEST) {
+  await writeFile(path.resolve(here, '../src/domain/xiufangData.ts'), out);
+  console.log('xiufangData.ts', Object.keys(KAISHAN).length, OTHER.length, OTHER_M.length);
+}

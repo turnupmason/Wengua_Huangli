@@ -88,3 +88,11 @@ it.each([
   expect(p.textContent).toBe(text);
   expect([...p.querySelectorAll('.alm-nw')].at(-1)?.textContent).toBe(tail);
 });
+
+it('单个时辰名整块不拆（超大字今日页折成「亥｜时」）；「时辰」「时候」不误并', () => {
+  const p = html('过了半夜就算明天，今天还能用的只剩亥时这一段，别的钟点照常');
+  expect(p.textContent).toBe('过了半夜就算明天，今天还能用的只剩亥时这一段，别的钟点照常');
+  expect([...p.querySelectorAll('.alm-nw')].some((x) => x.textContent === '亥时')).toBe(true);
+  const q = html('午时辰光正好，未时候着也行，慢慢来不用着急赶路');
+  expect([...q.querySelectorAll('.alm-nw')].map((x) => x.textContent).filter((t) => /^[午未]时$/.test(t ?? ''))).toEqual([]);
+});

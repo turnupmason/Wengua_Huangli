@@ -521,7 +521,7 @@ function ImportPanel({ list, onDone, word }: { word: string; list: Commission[];
       <p className="pro-why">{tidy('导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
-        setMessage(`已发起下载，共 ${list.length} 份。请确认文件已保存。`);
+        setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已发起下载，共 ${list.length} 份。请确认文件已保存。`);
       }}>导出全部{word}</button>}
       <label>
         导入{word}文件
@@ -1729,7 +1729,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           setExported(true);
         }}>{tidy('导出这一份（存到本机）')}</button>
         {/* 同「导出全部委托」：说一声已发起下载 */}
-        {exported && <p role="status">{tidy("已发起下载。请确认文件已保存。")}</p>}
+        {exported && <p role="status">{tidy(hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」才算存好。' : '已发起下载。请确认文件已保存。')}</p>}
         {/* 设计复审 g3：删除放在导出后面、单独一行，不再是最先点到的那颗 */}
         {askDel ? (
           <div className="pro-delask" role="alert">

@@ -233,7 +233,7 @@ describe('出门先朝哪边、出门是「平」怎么说', () => {
     for (const f of ['TodayView', 'DayDetail']) {
       const src = (await import('node:fs')).readFileSync(`src/ui/${f}.tsx`, 'utf8');
       expect(src).not.toMatch(/domain\/chuxing'/); // 带历法库，不进首屏
-      expect(src).toMatch(/朝\$?\{(f\.)?step\.to\}/);
+      expect(src).toMatch(/朝(?:<span className="alm-nw">)?\$?\{(f\.)?step\.to\}/); // 2026-12-24：方位和小图包在一块不拆行，取的还是服务器的 step
     }
   });
 });

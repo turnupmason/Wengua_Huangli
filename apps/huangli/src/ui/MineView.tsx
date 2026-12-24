@@ -20,7 +20,7 @@ import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
 import { doneDates, dropHold, heldDates, lineItems, nextDays, setAnswer, useOpen, waiting, type LineItem } from '../services/homeLine';
-import { driveDay, driveRuns, useDrive } from '../services/drive';
+import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
 import { renoNow } from '../services/reno';
@@ -129,10 +129,10 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       {(asks.length > 0 || dreams.length > 0 || names.length > 0) && (
         <section className="remind-card">
           <h2>问过的、记下的</h2>
-          <AskRows today={today} asks={asks} />
+          {!CALENDAR_ONLY && <AskRows today={today} asks={asks} />}
           <ul className="mine-list">
-            {asks.length > 0 && <Line href="#/tuisuan/xiaoliuren" name="问过的事" say={`${asks.length} 件${score.marked ? `，标过 ${score.marked} 次，准 ${score.hit} 次` : ''}`} />}
-            {dreams.length > 0 && <Line href="#/tuisuan/jiemeng?my=1" name="我的梦" say={`${dreams.length} 个。最近：${dreams[0].q}`} />}
+            {!CALENDAR_ONLY && asks.length > 0 && <Line href="#/tuisuan/xiaoliuren" name="问过的事" say={`${asks.length} 件${score.marked ? `，标过 ${score.marked} 次，准 ${score.hit} 次` : ''}`} />}
+            {!CALENDAR_ONLY && dreams.length > 0 && <Line href="#/tuisuan/jiemeng?my=1" name="我的梦" say={`${dreams.length} 个。最近：${dreams[0].q}`} />}
             {names.length > 0 && <Line href="#/tuisuan/qiming?fav=1" name="收藏的名字" say={names.slice(0, 5).join('、')} />}
           </ul>
         </section>
@@ -142,7 +142,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
         <ul className="mine-list">
           <Line href="#/today?jia=1&back=%23%2Fwode" name="我家" say={jiaReady(jia, false) ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
-          <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || '换手机、换浏览器以前，先存一份'} />
+          <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
         </ul>
       </section>
@@ -200,17 +200,18 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
 function DoneCard({ today }: { today: string }) {
   useOpen(today);
   // 每周出车的那几天过了就算办完，合成一行；那几天里单独登记过的出远门是同一趟，不另列（N12-J）
-  const car = useDrive(), run = driveRuns(today, car);
-  const xs = doneDates(today).filter((x) => !(x.event === 'chuxing' && run.from && x.date >= run.from && driveDay(x.date, car)));
+  const car = useDrive(), run = driveRuns(today, car), wait = !!car.on && !!car.wd && !run.n; // 还没跑完头一趟：写明从哪天记起，不写「0 趟」也不空着
+  useEffect(() => { if (car.on && car.wd && !car.from) putDrive({ from: run.from ?? today }); }, [car, run.from, today]); // 没有起点的旧存档：补一次
+  const xs = doneDates(today).filter((x) => !(x.event === 'chuxing' && run.n > 0 /* 一趟都还没数进去的，单独登记的照旧单列 */ && run.from && x.date >= run.from && driveDay(x.date, car)));
   const [all, setAll] = useState(false);
   const [ask, setAsk] = useState('');
   const box = useRef<HTMLElement>(null);
   useEffect(() => { if (/[?&]done=1/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
-  if (!xs.length && !run.n) return null;
+  if (!xs.length && !run.n && !wait) return null;
   return (
     <section ref={box} className="remind-card">
       <h2>办过的事</h2>
-      <ul className="home-rows">{run.n > 0 && run.last && <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
+      <ul className="home-rows">{run.n > 0 && run.last ? <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li> : wait && <li><a href="#/tixing?to=drive"><b>出车</b><small>{tidy(`从 ${rowDate(run.from ?? today)}记起，跑完一趟记一趟`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
         <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
           <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidy(`${x.date.slice(0, 4) === today.slice(0, 4) ? '' : `${x.date.slice(0, 4)}年`}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
           <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.drop}>去掉</button>

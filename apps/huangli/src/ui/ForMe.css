@@ -77,7 +77,14 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 /* 每晚说一声要不要（只问一次）；点了就开 */
 .app .leaf-foryou > .fm-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .app .fm-remind > p { flex: 1 1 100%; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
-.app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
+/* 头一天就地问的那句：话和两颗按钮排一行，整块高 36、连上下留白只比平常那行小字多占 8（原来高 93，把首屏的「宜」挤到底栏下面）。
+   按钮照行内小按钮的规矩：样子高 34、字 14，能点的范围上 7 下 3 凑到 44（D-0046 第七节） */
+.app .leaf-foryou > .fm-remind.is-ask { flex-wrap: nowrap; margin-block: 4px -2px; padding: 1px 4px 1px 12px; }
+.app .fm-remind.is-ask > p { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.app .fm-remind.is-ask > button { position: relative; z-index: 1; min-height: 34px; font-size: var(--fs-sm); } /* z-index：下面「今天还能用」那行的点按范围往上伸，别盖住这两颗 */
+.app .fm-remind.is-ask > button::after { content: ''; position: absolute; inset: -7px 0 -3px; } /* 往上多伸 2：下面 3px 处就是「好时辰」那行按钮，再往下伸会抢它的 */
+.app .fm-remind.is-ask > .is-main { min-width: 48px; padding: 0 12px; }
+.app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; } /* 高 44 的按钮字 15（D-0046 第七节） */
 .app .fm-remind > .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .fm-remind > .is-quiet { min-width: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font-weight: 400; }
 .app .leaf-extra.leaf-foryou > .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }

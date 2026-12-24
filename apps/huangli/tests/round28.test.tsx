@@ -131,6 +131,6 @@ describe('页面', () => {
     at('2026-12-24', 18); vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
     const t = (await see('#/today', { tag: '28-ask', ls: { 'huangli.picked.v1': { titou: ['2026-12-24'] }, 'huangli.after.v1': { '理发|2026-12-24': 'done' } } })).txt;
     vi.unstubAllGlobals();
-    expect(t).toMatch(/每晚 9 点说一声明天宜什么，要不要/);
+    expect(t).toMatch(/每晚 9 点说一声\s*明天宜什么？/); // D-0047 第 78 条：一行、两颗按钮
   }, 60_000);
 });

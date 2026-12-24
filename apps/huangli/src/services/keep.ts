@@ -6,6 +6,7 @@
  */
 import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Part } from '../domain/keepList';
 import { ymd } from '../domain/almanacShared';
+import { CALENDAR_ONLY } from '../domain/flags';
 import { isGift } from './gifts';
 import { helpKind } from '../domain/qiuzhu';
 import type { Answer } from '../domain/after';
@@ -17,6 +18,7 @@ import { cleanShuns } from '../domain/shun';
 import { cleanDrive } from './drive';
 import { isFollow } from './follow';
 import { isTa } from './ta';
+import { WORK } from './reno';
 
 /**
  * mine：用户资料，带走。其余四类不带，理由：near 只是记着上次选了什么；device 是这台设备自己的设置、问过没有；
@@ -289,7 +291,8 @@ export function describe(vals: Iterable<[string, unknown]>): string[] {
   const sets = (by.get('jia') ?? []).filter((p) => p.length === 1).map(([x]) => x);
   return [
     sets.length && jiaLine(sets), open && `定好的日子 ${open} 个`, past && `办过的事 ${past} 件`, n('family') && `家里的日子 ${n('family')} 个`, n('remind') && '提醒怎么设的',
-    n('qiming') && `起名收藏：${by.get('qiming')!.map(([x]) => x).join('、')}`, n('asks') && `问过的事 ${n('asks')} 件`, n('dreams') && `我的梦 ${n('dreams')} 个`,
+    n('qiming') && `起名收藏：${by.get('qiming')!.map(([x]) => x).join('、')}`, // App 首版没有小六壬、解梦：网页版存的文件里带着的照样收、照样带走，只报个数，不说是哪两样
+    ...(CALENDAR_ONLY ? [n('asks') + n('dreams') > 0 && `其他记下的 ${n('asks') + n('dreams')} 样`] : [n('asks') && `问过的事 ${n('asks')} 件`, n('dreams') && `我的梦 ${n('dreams')} 个`]),
   ].filter((x): x is string => !!x);
 }
 
@@ -318,14 +321,19 @@ const MORE: Record<string, [string, (v: unknown) => boolean]> = {
   'huangli.kept.v1': ['发工资、付款、出成绩这些记着的日子', (v) => isKept(v)],
   'huangli.often': ['常看的几件事', (v) => Array.isArray(v) && small(v) && v.every((x) => typeof x === 'string')],
   'huangli.restDays': ['圈出来能办的日子', (v) => Array.isArray(v) && v.length <= 200 && v.every(day)],
+  // 顺手问的那一袋里只有装修工期跟人走（D-0047 第 66 条：换手机回到两个月）；别的是这台设备问过没有，不带
+  'huangli.nextask.v1': ['装修工期', (v) => own(v) && Object.keys(v).length === 1 && WORK.includes(Number(v['工期']))],
   'huangli.place': ['按哪一处挑', (v) => (own(v) && Object.values(v).every((x) => typeof x === 'string' || typeof x === 'number') && small(v)) || (typeof v === 'string' && v.length <= 20) || typeof v === 'number'],
 };
 /** 「记一下」的日子：日课单定稿顺手记的跟着日课单走，客户的不进这份文件。 */
 const KEPT = 'huangli.kept.v1';
 const isKept = (v: unknown) => own(v) && JSON.stringify(v).length <= 20000 && Object.entries(v).length > 0 && Object.entries(v).every(([g, xs]) => !/^(pro:|zuoqi$)/.test(g) && Array.isArray(xs) && xs.every((x) => own(x) && typeof x.name === 'string' && x.name.length <= 40 && day(x.date)));
-const readMore = (k: string): unknown => { try { const v = json(k); if (k !== KEPT || !own(v)) return v; const mine = Object.entries(v).filter(([g]) => !/^(pro:|zuoqi$)/.test(g)); return mine.length ? Object.fromEntries(mine) : null; } catch { return null; } };
+const ASK = 'huangli.nextask.v1';
+/** 丢了不心疼的：光有这几样不催人存、不算「又添了几样」。 */
+const LIGHT = new Set(['huangli.often', 'huangli.place', ASK]);
+const readMore = (k: string): unknown => { try { const v = json(k); if (k === ASK) return own(v) && v['工期'] !== undefined ? { 工期: v['工期'] } : null; if (k !== KEPT || !own(v)) return v; const mine = Object.entries(v).filter(([g]) => !/^(pro:|zuoqi$)/.test(g)); return mine.length ? Object.fromEntries(mine) : null; } catch { return null; } };
 /** 有没有东西可存。 */
-export const hasMine = () => readLocalItems().size > 0 || Object.keys(MORE).some((k) => k !== 'huangli.often' && k !== 'huangli.place' && !!readMore(k));
+export const hasMine = () => readLocalItems().size > 0 || Object.keys(MORE).some((k) => !LIGHT.has(k) && !!readMore(k));
 
 /** 这台设备上有什么，一行一样。给了 parts：只列这几样，加上从来不进账号的（登出要清掉时，说清会丢什么）。 */
 export function mineLines(parts?: Part[]): string[] {
@@ -344,7 +352,7 @@ export function exportAll(): string {
 // ---------------------------------------------------------------- 上次哪天存的，之后又添了几样（N37-2：存过以后新记的忌日，换手机丢了没人说）
 const SAVED = 'huangli.keep.saved';
 /** 每一条的短码：编号加内容，改过的也算新的。常看的几件、按哪一处挑，丢了不心疼，不算。 */
-const marks = () => [...[...readLocalItems()].map(([id, v]) => shortHash(id + JSON.stringify(v))), ...Object.keys(MORE).filter((k) => k !== 'huangli.often' && k !== 'huangli.place').flatMap((k) => { const v = readMore(k); return v ? [shortHash(k + JSON.stringify(v))] : []; })];
+const marks = () => [...[...readLocalItems()].map(([id, v]) => shortHash(id + JSON.stringify(v))), ...Object.keys(MORE).filter((k) => !LIGHT.has(k)).flatMap((k) => { const v = readMore(k); return v ? [shortHash(k + JSON.stringify(v))] : []; })];
 /** 刚存成文件（或刚从文件拿回来）记一笔。 */
 /** got：从文件拿回来的；那天以后在旧手机上记的，这台不知道（N37f-1）。 */
 export function markSaved(at = ymd(new Date()), got = false) { try { localStorage.setItem(SAVED, JSON.stringify({ at, m: marks(), ...(got ? { got } : {}) })); } catch { /* 下次照旧不说 */ } }
@@ -363,7 +371,7 @@ export function sinceSaved(): { at: string; n: number; got?: boolean } | null {
 export function addedWhat(): string {
   const x = json(SAVED), had = new Set(own(x) && Array.isArray(x.m) ? x.m : []);
   const items = [...readLocalItems()].filter(([id, v]) => !had.has(shortHash(id + JSON.stringify(v))));
-  const more = Object.keys(MORE).filter((k) => k !== 'huangli.often' && k !== 'huangli.place' && ((v) => !!v && !had.has(shortHash(k + JSON.stringify(v))))(readMore(k))).map((k) => MORE[k][0]);
+  const more = Object.keys(MORE).filter((k) => !LIGHT.has(k) && ((v) => !!v && !had.has(shortHash(k + JSON.stringify(v))))(readMore(k))).map((k) => MORE[k][0]);
   const all = [...describe(items).map((s) => s.replace(/：.*$| \d+ .$/, '')), ...more];
   return all.slice(0, 2).join('、') + (all.length > 2 ? '这些' : '');
 }
@@ -410,7 +418,7 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
     const mine = readMore(k);
     const both = k.endsWith('.v1') && k !== 'huangli.ta.v1' /* 一个人，不拼 */ && own(mine) ? { ...(v as Row), ...mine } : Array.isArray(mine) && Array.isArray(v) ? [...new Set([...mine, ...v])] : undefined; // 一条一条记的，添没有的（不写是什么事的那几件是一串叫法）
     if (mine !== null && (!both || Object.keys(both).length === Object.keys(mine as Row).length)) continue;
-    try { localStorage.setItem(k, JSON.stringify(k === KEPT ? { ...(json(k) as Row | null), ...(both ?? (v as Row)) } : both ?? v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
+    try { localStorage.setItem(k, JSON.stringify(k === KEPT || k === ASK /* 只带了其中一部分的，添进原来那一袋 */ ? { ...(json(k) as Row | null), ...(both ?? (v as Row)) } : both ?? v)); notes.push(`添了${MORE[k][0]}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
   }
   window.dispatchEvent(new Event('storage'));
   return { ok, notes: notes.length ? notes : ['这些这台设备上都有了，没有重复加'] };

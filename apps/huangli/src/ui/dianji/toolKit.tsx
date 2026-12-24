@@ -8,7 +8,7 @@ import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
-import { Direction } from '../JiaCard';
+import { Direction, useLabelNote } from '../JiaCard';
 import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia';
 import { exName, putTa, useTa } from '../../services/ta';
 import { hasNativeBridge } from '../../services/platform';
@@ -42,7 +42,10 @@ export const okTime = (t: string | undefined) => !!normTime(t); // 与「我家�
 /** 时刻框填了看不懂的字时，在框下提示一句。 */
 export const BadTime = ({ t }: { t?: string }) => (t && !okTime(t) ? <p className="dj-lead pro-wide is-error" role="alert">{tidy(["时刻「", t, "」看不懂，按没填时刻算；请按 24 小时制填，如 09:30。"])}</p> : null);
 /** 第九轮 iOS 终版：时刻框跟着手机地区显示（英文系统是「8:11 PM」），框下补一行中文，同日期框下的「即 2026年12月20日」。 */
-export const TimeZh = ({ t }: { t?: string }) => ((n) => (n ? <small className="alm-jia-small alm-zhdate">{tidy(`即 ${Number(n.slice(0, 2))}:${n.slice(3)}（${'子丑寅卯辰巳午未申酉戌亥'[Math.floor((Number(n.slice(0, 2)) + 1) / 2) % 12]}时）`)}</small> : null))(normTime(t))
+export function TimeZh({ t }: { t?: string }) {
+  const n = normTime(t), note = useLabelNote(!!n);
+  return n ? <small {...note} className="alm-jia-small alm-zhdate">{tidy(`即 ${Number(n.slice(0, 2))}:${n.slice(3)}（${'子丑寅卯辰巳午未申酉戌亥'[Math.floor((Number(n.slice(0, 2)) + 1) / 2) % 12]}时）`)}</small> : null;
+}
 export const split = (date: string, time: string) => {
   const [y, m, d] = date.split('-').map(Number);
   const [hh, mm] = (normTime(time) ?? '12:00').split(':').map(Number);
@@ -341,22 +344,28 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
 }
 
 /** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */
-export function ShareBar({ tool, big, lines, path }: { tool: string; big: string; lines: string[]; path: string }) {
+/** note：图底和复制文字末尾那一句，不给就是各处同一句的 CARD_NOTE（D-0047 第 59–63 条后：小儿关煞另写一句）。 */
+export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: string; lines: string[]; path: string; note?: string }) {
   const [shared, setShared] = useState('');
   // App 里 location 不是网址，发出去的一律写官网；参数里直接写了汉字、空格的转成 %XX（f30-5：聊天软件认链接认到汉字就断），已经转过的不动
   const url = `${shareBase()}#/tuisuan/${path.replace(/[^\x21-\x7e]+/g, encodeURIComponent)}`;
   return (
     <div className="dj-share no-print">
       {/* 第十一轮 r38-2：地址里带着结果的，图上的二维码也带，扫了先看到这个结果 */}
-      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool, qr: path.includes('?') ? { url, caption: '扫码看看，自己也算' } : undefined })}>分享图片</button>
-      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines.map(cardLine), `（${CARD_NOTE}）`, url].filter(Boolean).join('\n')))}>复制文字</button>
+      <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool, note, qr: path.includes('?') ? { url, caption: '扫码看看，自己也算' } : undefined })}>分享图片</button>
+      <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines.map(cardLine), note ? `（${note}）` : `（${CARD_NOTE}）`, url].filter(Boolean).join('\n')))}>复制文字</button>
       {shared && <span role="status">{shared}</span>}
     </div>
   );
 }
 
-/** 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。 */
-export const Hint = ({ children }: { children: string }) => <small className="alm-jia-small">{tidy(children)}</small>;
+/**
+ * 表单里不好懂的词：标签下面一行白话（创始人 2026-12-16「人不知道这都啥意思」）。
+ * 写在 label 里的：读屏原来把整段提示当这一栏的名字念。提示不算进名字（aria-hidden），改挂成这一栏的说明（aria-describedby 引用的照样读得到）；做法同 Bad。
+ */
+export function Hint({ children }: { children: string }) {
+  return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
+}
 export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };

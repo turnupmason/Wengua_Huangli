@@ -56,6 +56,7 @@
   .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app .today-page .leaf-yiji > .is-yi:has(.none) { grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
   .app .today-page .leaf-yiji > .is-yi > div > p.none:first-child { padding-top: 4px; } /* 第一行字和「宜」字块对中 */
+  .today-page .is-yi>div>.leaf-ji-lead{margin:-30px 0 8px 38px}
   .app .today-page .leaf-yiji > :is(.is-yi, .is-ji) > i { width: 30px; height: 30px; font-size: 18px; }
   .app .leaf-yiji > :is(.is-yi, .is-ji) > div { display: flex; flex-direction: column; align-items: flex-start; }
   .app .today-page .leaf-yiji .leaf-more.leaf-more { max-width: 100%; align-self: flex-start; margin: auto 0 0; padding: 0 12px 0 0; border: 0; color: var(--mo-2); opacity: 1; text-align: left; }
@@ -116,8 +117,8 @@
 .pick-mine-go:active { scale: none !important; } /* 一缩，铺满整行的那层就缩回字那么大，点右边的「›」落空 */
 .app .pick-mine:has(> small)::after { content: '›'; content: '›' / ''; position: absolute; right: 4px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
 .app .pick-mine:has(> small) > small { margin-top: 2px; }
-.app :is(.alm-state, .leaf-sum) > * > button.dj-inline { position: relative; }
-.app :is(.alm-state, .leaf-sum) > * > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
+.app :is(.alm-state, .leaf-sum, .share-preview-box) > * > button.dj-inline { position: relative; }
+.app :is(.alm-state, .leaf-sum, .share-preview-box) > * > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
 .app .alm-state .dj-inline { min-height: 0; margin-left: 0; padding: 0; border: 0; }
 .app .alm-state > .dj-inline + .dj-inline { margin-left: 14px; }
 .app .alm-state .pick-sang button { margin: 0; }
