@@ -89,6 +89,14 @@ it('哪年哪月动工：整年逢岁破、三煞的不说成「日子本身多�
   expect(t.split('（日子本身多是凶日）').length).toBe(2);
 }, 60000);
 
+it('哪年哪月动工：这一年剩下的月份都不宜时，不接一句「不算大忌」', async () => {
+  jia({ shan: '坤' });
+  render(<Tools id="donggong" />);
+  click('看年月');
+  await waitFor(() => expect(result()).toContain('剩下的月份都不宜动工'), { timeout: 30000 });
+  expect(result()).toMatch(/剩下的月份都不宜动工阴府太岁（[^）]+）；逐月看没有「平」以上的日子/);
+}, 60000);
+
 it('一月还没到立春：动工从上一年看起，眼下这个月在表里', () => {
   at('2027-01-10T10:05');
   jia(TWO);

@@ -235,7 +235,7 @@ export default function DonggongTool() {
             return [
               `${y.from.slice(0, 4)}年`,
               y.bad.length ? <>整年不宜动工<small>{tidy(why)}</small></>
-                : allNo ? <>{lvs.length < y.months.length ? '剩下的月份都不宜动工' : '整年不宜动工'}<small>{tidy(`${why ? `${why}；` : ''}逐月看没有「平」以上的日子`)}</small></>
+                : allNo ? <>{lvs.length < y.months.length ? '剩下的月份都不宜动工' : '整年不宜动工'}<small>{tidy(`${why ? `${why.replace(/；不算大忌$/, '') /* 结论是「都不宜动工」，不接一句「不算大忌」 */}；` : ''}逐月看没有「平」以上的日子`)}</small></>
                   : y.minor.length ? <>能动，但整年稍差<small>{tidy(why)}</small></>
                     : <>没有整年的大忌<small>{tidy("看下面每个月的标记")}</small></>,
             ];
