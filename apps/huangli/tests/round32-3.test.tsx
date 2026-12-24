@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { feedAnswer } from '../server/ical';
-import { duoNotes } from '../src/domain/duo';
+import { duoDays, duoNotes, duoSay } from '../src/domain/duo';
 import { icsCalendar } from '../src/domain/ics';
 import type { Notice, RemindSet } from '../src/domain/remind';
 import { weekNotes } from '../src/domain/weekNote';
@@ -33,6 +33,7 @@ async function plan(now: string, ls: Record<string, unknown>, r: RemindSet, wait
   const rr = readRemind(), days = await myDigest(true);
   return planned(rr, days, await myTalks(days, rr.daily), waits);
 }
+const bare = (e: Element) => e.textContent!.replace(/[\u200b\u2060]/g, '');
 const on = (xs: Notice[], t: string) => xs.filter((x) => x.at.startsWith(t));
 const BASE = { picked: true, birth: true } as const;
 
@@ -147,13 +148,20 @@ describe('和 TA（N17g-13、N23g-5、N11g-10）', () => {
   const cells = (d: string, i: number, k: number) => ({ date: d, items: ['ren', 'men', 'shi', 'cai'].map((kind, j) => ({ kind, word: WORDS[(i * k + j) % 5], say: '' })) }) as never;
   it('四个周日都有，周四不重样；二十天里没有一字不差的两条；过年那周只说拜年', () => {
     const D = Array.from({ length: 60 }, (_, i) => plus('2026-12-24', i));
-    const xs = duoNotes(D.map((d, i) => cells(d, i, 3)), D.map((d, i) => cells(d, i, 1)), '小雅', () => '9–11', () => '', '2027-02-05');
+    const xs = duoNotes(D.map((d, i) => cells(d, i, 3)), D.map((d, i) => cells(d, i, 1)), '小雅', () => '9–11');
     const sun = xs.filter((x) => new Date(`${x.d}T00:00:00Z`).getUTCDay() === 0);
     expect(sun.filter((x) => x.d < '2027-01-25').map((x) => x.d)).toEqual(['2026-12-27', '2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24']);
     for (const a of xs) for (const b of xs) if (a.d < b.d && b.d <= plus(a.d, 20)) expect(a.title + a.body, `${a.d} ${b.d}`).not.toBe(b.title + b.body);
     const nian = xs.find((x) => x.d === '2027-02-04')!;
     expect(nian.title).toBe('过年这几天，给小雅拜个年');
     expect(xs.filter((x) => x.date && x.date > '2027-02-04' && x.date < '2027-02-09' && x !== nian)).toEqual([]);
+  });
+  it('除夕到初三，首页那块和提醒同一句，往后几天也不列这四天；住一起的照常', () => {
+    const D = Array.from({ length: 8 }, (_, i) => plus('2027-02-04', i)), xs = D.map((d) => cells(d, 0, 0)); // 两人天天都顺
+    expect(D.filter((_, i) => duoSay(xs[i], xs[i], '小雅', '明天') === '过年这几天，给小雅拜个年')).toEqual(['2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08']);
+    expect(duoDays(xs, xs).map((x) => x.d)).toEqual(['2027-02-04', '2027-02-09', '2027-02-10', '2027-02-11']);
+    expect(duoDays(xs, xs, true)).toHaveLength(8);
+    expect(D.some((_, i) => /拜个年/.test(duoSay(xs[i], xs[i], '老公')))).toBe(false);
   });
 });
 
@@ -242,6 +250,28 @@ describe('页面：放过、快放完、放完', () => {
 });
 
 describe('页面：从日历、从提醒点进来', () => {
+  it('除夕前一晚，首页说拜年，「跟小雅说一声」发的是年后那天，不约除夕吃饭（N11g-10）', async () => {
+    const LIN = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我', birth: '2001-08-14', sex: '男', single: true }] }, 'huangli.ta.v1': { name: '小雅', birth: '2002-11-05' } };
+    const x = await go('2027-02-04T21:06', '#/today', LIN, async (c) => {
+      const b = () => [...c.querySelectorAll('button')].find((v) => bare(v) === '跟小雅说一声');
+      for (let i = 0; i < 400 && !b(); i++) await new Promise((r) => setTimeout(r, 20));
+      fireEvent.click(b()!);
+    });
+    expect(x.txt).toMatch(/过年这几天，给小雅拜个年。往后几天约，挑下周二。/);
+    expect(x.txt).toMatch(/已复制，粘贴到聊天里就能发：「下周二/);
+  }, 60_000);
+  it('提醒点进来说「拖了一周」，回的话写挪到哪天；碰上过年停工的，不说只挪了一周', async () => {
+    const x = { name: '装修', date: '2026-12-28' };
+    put({ ...ME, 'huangli.picked.v1': { zhuangxiu: [x.date] }, 'huangli.picked.info.v1': { [`zhuangxiu|${x.date}`]: { a: '2026-12-01' } } });
+    const { RenoLine } = await import('../src/ui/RenoLine'), { renoLine } = await import('../src/services/reno');
+    const late = async (today: string) => { at(`${today}T10:00`); render(<RenoLine x={x} today={today} />); fireEvent.click(screen.getByRole('button', { name: '拖了一周' })); const t = bare(document.querySelector('.next-steps')!); cleanup(); return t; };
+    const [water] = renoLine(x);
+    expect(await late(water.date)).toContain(`好，挪到${Number(plus(water.date, 7).slice(5, 7))}月${Number(plus(water.date, 7).slice(8))}日，后面几步跟着挪。`);
+    const door = renoLine(x).find((s) => s.name === '量门和橱柜')!;
+    localStorage.setItem('huangli.follow.v1', JSON.stringify({ [`量门和橱柜|${x.date}`]: '2027-01-25' }));
+    expect(door.key).toBe(`量门和橱柜|${x.date}`);
+    expect(await late('2027-01-25')).toMatch(/好，过年停工不算，挪到2月24日，后面几步跟着挪。/);
+  });
   const go = async (now: string, hash: string, ls: Record<string, unknown>, act?: (c: HTMLElement) => Promise<void> | void) => { at(now); return see(hash, { tag: `32-3|${now}|${JSON.stringify(ls).length}|${String(act).length}`, ls, act }); };
   it('这里没存着资料的，先说从图标打开，再给填（N06g-2、N11g-3、N01g-1、L06g-2）', async () => {
     expect((await go('2026-12-30T20:05', '#/today?d=2026-12-31&from=cal&me=1', {})).txt).toMatch(/日历里那句是按你的生日算的，这个网页里没存着。加过主屏幕的，从图标打开，都在那边。[\s\S]*以前填过生日的，也填回来/);

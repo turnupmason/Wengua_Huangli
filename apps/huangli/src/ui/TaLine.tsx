@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { aloneSay, askOut, atHome, duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
 import { mdOf, plus, weekOf } from '../domain/familyDays';
-import { nextLunar } from '../domain/lunarNext';
 import { dayGood } from '../domain/goodHours';
 import { sendWords } from '../domain/shareDelivery';
 import { shareBase } from '../domain/calendarShare';
@@ -64,8 +63,8 @@ export function TaLine({ on }: { on?: string }) {
   const big = bigDay(day), fest = bigDay(today);
   const say = flat || (big && x ? `${when}${big}，好好过` : '') || (away && x && sangOn(day) ? `${when}家里有要记的日子，过两天再约` : '') || (away && x ? `你${when}在外面，${atHome(ta!.name) ? `给${ta!.name}打个电话` : '回来再约'}` : '') || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
   // 这天就合适的不再列别的日子，只有更好的才提一句
-  const now = x?.a[i] && x.b[i] ? duoDays([x.a[i]], [x.b[i]])[0] : undefined; // 这天本身合不合适，不从字面上猜
-  const xs = x ? duoDays(x.a, x.b).filter((v) => v.d > day && !outOn(v.d)) : [], better = xs.find((v) => v.best);
+  const now = x?.a[i] && x.b[i] ? duoDays([x.a[i]], [x.b[i]], atHome(ta!.name))[0] : undefined; // 这天本身合不合适，不从字面上猜
+  const xs = x ? duoDays(x.a, x.b, atHome(ta!.name)).filter((v) => v.d > day && !outOn(v.d)) : [], better = xs.find((v) => v.best);
   const soon = [1, 2, 3].map((n) => plus(day, n)).find((d) => bigDay(d)); // 前几天就说到它，不跳过去叫人改天约（r04f-6）
   const pick = big ? '' : soon ? `${daysAhead(soon, today)}${bigDay(soon)}，到时好好过` : !now ? duoAhead(xs, (d) => weekday(d, today), ta?.name) : !now.best && better && !openDates(today).some((x) => x.date === day) /* 都定了，不再比哪天更好（p05-新6） */ ? `不急的，${weekday(better.d, today)}更好` : '';
   // 写好一句发给 TA（N17）：上面说哪天合适就约哪天，几点和提醒同一处取
@@ -88,7 +87,7 @@ export function TaLine({ on }: { on?: string }) {
     </form>
   );
   // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
-  const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay, plus(nextLunar(1, 1, today).date, -1)).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&from=cal&ta=1`, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
+  const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&from=cal&ta=1`, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
   if (!ta && readAsk()['ta-off'] > plus(today, -30)) return null; // 刚去掉的，一个月内不再问（N31e-3）；「我的」里随时能加
   if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}>{tidy('加一个人，看今天合不合适见 TA')}<span className="go" aria-hidden="true"> ›</span></button>;
   // 只记着的收成一行，不占一整块（r21-30-4）

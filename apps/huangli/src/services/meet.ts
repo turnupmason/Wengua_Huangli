@@ -38,6 +38,6 @@ export async function meetOf(all: ForMe[]): Promise<{ name: string; days: string
   const ta = closeTa(), me = all.filter((x) => !outOn(x.date));
   if (!ta || !me.length) return { name: '约人', days: openDays(me, 'ren'), best: [] };
   const b = await forMeDays(ta.birth, all[0].date, all.length, {}); // TA 不套我家的生肖、坐向
-  const xs = duoDays(me, b);
+  const xs = duoDays(me, b, atHome(ta.name));
   return { name: atHome(ta.name) ? `和${ta.name}出门` : `约${ta.name}`, days: xs.map((x) => x.d), best: xs.filter((x) => x.best).map((x) => x.d) };
 }
