@@ -424,7 +424,7 @@ describe('面试照面试说（N01-3）', () => {
   it('「约了复查，记一下」进去定的叫复查，不带术后三条（10-I）', async () => {
     at('2027-01-21');
     const ls = { 'huangli.said': { e: 'qiuyi', w: '近视手术' }, 'huangli.picked.v1': { qiuyi: '2027-01-18' }, 'huangli.picked.info.v1': { 'qiuyi|2027-01-18': { n: '近视手术' } }, 'huangli.after.v1': { '近视手术|2027-01-18': 'ok' } };
-    await see('#/today', { ls, act: tap(/约了复查/) });
+    await see('#/today', { ls, act: tap(/约了下回/) });
     const said = localStorage.getItem('huangli.said');
     expect(JSON.parse(said!)).toEqual({ e: 'qiuyi', w: '复查' });
     const t = await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-25', { ls: { ...ls, 'huangli.said': JSON.parse(said!) }, act: async (c) => { await tap(/^就定这天$/)(c); await vi.waitFor(() => { if (!c.querySelector('.next-prep')) throw Error('单子没出来'); }, 8000); } });

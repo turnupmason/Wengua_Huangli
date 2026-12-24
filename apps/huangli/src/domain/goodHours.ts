@@ -23,10 +23,11 @@ export function runs(zhis: Iterable<string>, same: (a: string, b: string) => boo
 /** 「9–11、19–23 点」；一个都没有给空。 */
 export const spanSay = (zhis: Iterable<string>) => { const xs = runs(zhis).map((r) => `${(ZHI.indexOf(r[0]) * 2 + 23) % 24}–${ZHI.indexOf(r[r.length - 1]) * 2 + 1}`); return xs.length ? `${xs.join('、')} 点` : ''; };
 
-/** 夜里 23 点到清早 5 点还醒着的（上夜班）：眼前到早上 7 点，盘上有大吉的说一句（N10-3）；没有给空。h 此刻几点，23 点起给明天那张盘。 */
-export const nightHours = (hours: Hour[], off: { has(zhi: string): boolean } | undefined, h: number): string => {
+/** 夜里 23 点到清早 5 点还醒着的（上夜班）：眼前到早上 7 点，盘上有大吉的说一句（N10-3）；没有给空。h 此刻几点，23 点起给明天那张盘。short：首屏那行只放得下短的。 */
+export const nightHours = (hours: Hour[], off: { has(zhi: string): boolean } | undefined, h: number, short = false): string => {
   if (h < 23 && h >= 5) return '';
   const now = ZHI[Math.floor(((h + 1) % 24) / 2)], xs = hours.filter((x) => '子丑寅卯'.includes(x.zhi) && x.verdict === '大吉' && !off?.has(x.zhi) && !jieTag(x) && !(h < 5 && hourGone(x.zhi, h))).map((x) => x.zhi), rest = spanSay(xs.filter((z) => z !== now));
+  if (short) return xs.includes(now) ? `这会儿${now}时大吉` : rest && `夜里 ${rest}大吉`;
   return xs.includes(now) ? `这会儿${now}时大吉${rest && `，${rest}也好`}` : rest && `夜里忙着的，${rest}也行`;
 };
 

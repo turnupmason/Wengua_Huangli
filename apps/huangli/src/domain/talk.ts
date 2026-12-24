@@ -108,10 +108,12 @@ const NIAN: Record<string, [string, string, string, string]> = {
 /** 除夕到初三，过年那几句；别的日子没有。 */
 export const nianOf = (x: Pick<DigestDay, 'n' | 'l'>) => NIAN[x.n === '除夕' ? '除夕' : x.l];
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
-/** 发给别人看的那句：同样的宜、同一件小事，不带他自己的四格和家里的事。 */
+/** 宜哪几件：首句、提醒、分享同一个说法。plain：他自己三件以上要缓的，只去掉「日子吉利」那半句，后面一字不差。 */
+const goodSay = (d: string, names: string, ji?: boolean, plain?: boolean) => (ji ? `${plain ? '今天' : at(JI_HEAD, dayNo(d))}${at(JI_DAY, dayNo(d))(names)}` : at(YI, dayNo(d))(names));
+/** 发给别人看的那句：和首句同样的宜、同一件小事、同一个说法，不带他自己的四格和家里的事。 */
 export function pubSay(x: DigestDay, tip: { t: string; s: string } = x.p): string {
-  const yi = nice(x.yi).slice(0, 2).join('、');
-  return stop(nianOf(x)?.[1] ?? (yi ? `今天宜${yi}` : `今天${tip.t}：${tip.s}`));
+  const yi = nice(x.yi).slice(0, 2).join('、') || (x.k && !x.e ? '理发' : '');
+  return stop(nianOf(x)?.[1] ?? (yi ? goodSay(x.d, yi, x.j) : `今天${tip.t}：${tip.s}`));
 }
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Talk {
@@ -156,9 +158,9 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   // 有平常人会办的宜，三处都先说它（N09-新2），四格那句接在后面
   const all = !o.yue && !!f?.length && f.every((c) => c.word === '缓一缓'), lead = f && !all ? pickLead(d, f, o) : undefined;
   const whose = o.name && o.name !== '你' ? o.name : '';
-  const names = yi.join('、'), ji = x.j && (f?.filter((c) => c.word === '缓一缓').length ?? 0) < 3;
-  const good = names && (ji ? `${at(JI_HEAD, n)}${at(JI_DAY, n)(names)}` : at(YI, n)(names));
-  const big = o.yue || lead || all ? [] : x.ji.some((v) => v.endsWith('大事')) ? ['大事'] : nice(x.ji.filter((v) => !((o.preg || (o.far && (o.trip || !o.road || o.road === 'back'))) && /出行/.test(v)))).slice(0, 2);
+  const names = yi.join('、');
+  const good = names && goodSay(d, names, x.j, (f?.filter((c) => c.word === '缓一缓').length ?? 0) > 2);
+  const big = o.yue || lead || all ? [] : x.ji.some((v) => v.endsWith('大事')) ? ['大事'] : nice(x.ji.filter((v) => !((o.preg || (o.far && (o.trip || o.road !== 'no' /* 常跑车的照样出车，只给避开的钟点，不劝另挑 */))) && /出行/.test(v)))).slice(0, 2);
   put(good && `${good}${big.length ? `；${big.join('、')}另挑日子` : ''}`);
   put(x.k && !yi.length && !o.yue && !parts.length ? at(YI, n)('理发') : undefined);
   const easy = all ? at(EASY, n) : '';

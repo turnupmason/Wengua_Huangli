@@ -6,6 +6,7 @@
  */
 process.env.TZ = 'Asia/Shanghai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { feedAnswer } from '../server/ical';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { plus } from '../src/domain/familyDays';
 import { EVENT_LIST, showLabel } from '../src/domain/almanacShared';
@@ -38,7 +39,7 @@ const WHO: Record<string, Who> = {
   在外面半个月: { jia: ME('1992-08-12'), ls: { 'huangli.picked.v1': { chuxing: ['2026-12-26', '2027-01-12'] }, 'huangli.picked.info.v1': { 'chuxing|2026-12-26': { n: '回老家' }, 'chuxing|2027-01-12': { n: '返程' } } } },
   没填生日又有忌日: { ls: { 'huangli.family.v1': [{ id: 'a', kind: 'ji', name: '外婆', m: 11, d: 11, from: '2026-12-19' }, { id: 'b', kind: 'birth', name: '妈妈', m: 12, d: 12 }] } },
 };
-const DAYS = 34;
+const DAYS = 34, NICE = nice(EVENT_LIST.map((e) => showLabel(e.label)));
 const fill = (who: string) => {
   localStorage.clear();
   const p = WHO[who];
@@ -69,6 +70,8 @@ describe.each(Object.keys(WHO))('同一天只有一句：%s', (who) => {
     await syncRemind();
     const rang = new Map(phone.notices.filter((x) => x.extra?.daily !== undefined).map((x) => [new Date(x.schedule.at.getTime() + 8 * 36e5).toISOString().slice(0, 10), x.body]));
     const cal = new Map((await dailyIcs(false)).map((x) => [x.date, `${x.title}。${x.note}`]));
+    // 大家通用的那份订阅：没填生日的人首页看到哪句，它就写哪句
+    const feed = new Map(who !== '没填生日' ? [] : [...feedAnswer('/api/almanac/cal.ics', new URLSearchParams({ k: 'day' }), new Date(`${FROM}T02:00:00Z`))!.body.replace(/\r?\n[ \t]/g, '').matchAll(/DTSTART[^:]*:(\d{4})(\d\d)(\d\d)[\s\S]*?DESCRIPTION:(.*)/g)].map(([, y, m, d, s]): [string, string] => [`${y}-${m}-${d}`, s.replace(/\\([,;])/g, '$1')]));
     const wid = new Map((JSON.parse(phone.widget) as { days: { d: string; t: string }[] }).days.map((x) => [x.d, x.t]));
     fill(who); let daily = keep(), rare = keep();
     const bad: string[] = [], said: { d: string; xs: string[] }[] = [];
@@ -83,17 +86,55 @@ describe.each(Object.keys(WHO))('同一天只有一句：%s', (who) => {
       if (i % 9 === 8) { swap(rare); not('隔 9 天开', (await sayOf(d, at)).say); rare = keep(); }
       const has = (where: string, body: string | undefined, head: string) => { if (body !== undefined) { n++; if (!body.includes(head)) bad.push(`${d} ${where}\n  新开 ${head}\n  ${where} ${body}`); } };
       has('提醒', rang.get(d), onDay(t.brief, '今天')); has('日历', cal.get(d)?.replace(/^/, '今天'), onDay(t.brief, '今天').replace(/^今天/, ''));
+      if (feed.size) { expect(feed.has(d), d).toBe(true); has('订阅', feed.get(d), want); }
       if (wid.has(d) && !/^胎神在/.test(wid.get(d)!)) { n++; if (wid.get(d) !== t.t) bad.push(`${d} 小组件\n  新开 ${t.t}\n  小组件 ${wid.get(d)}`); }
       // 分享出去的不带他自己的四格和家里的事（怀孕、开店、忌日），别的人宜的、那件小事照样是首句这几件
-      const yi = /^今天宜(.+)。$/.exec(t.share)?.[1]?.split('、') ?? [], hit = /冲(你|丈夫|妻子)/.test(want);
-      if (!/怀着|有店|白事|忌日|在外面/.test(who) && !t.own && !hit && !t.mute && (yi.length ? !yi.every((v) => want.includes(v) || !t.good(v) /* 发给别人的照通用的，按他自己算不宜的首句不说 */) : !t.share.includes(t.tip!.t))) bad.push(`${d} 分享\n  新开 ${want}\n  分享 ${t.share}`);
+      const yi = NICE.filter((v) => t.share.includes(v) && !t.share.includes('：')), hit = /冲(你|丈夫|妻子)/.test(want);
+      if (!/怀着|有店|白事|忌日|在外面/.test(who) && !t.own && !hit && !t.mute && (yi.length ? yi.every((v) => t.good(v)) /* 发给别人的照通用的，按他自己算不宜的首句不说 */ && !want.includes(t.share.replace(/日子吉利，|是个好日子，|日子好，|。$/g, '').replace(/^今天/, '')) : !t.share.includes(t.tip!.t))) bad.push(`${d} 分享\n  新开 ${want}\n  分享 ${t.share}`);
       // 二十天里没有一模一样的一句（胎神在哪、家里的事是当天的数，不算）
       const xs = want.split('。').filter(Boolean).map((v) => v.replace(/^今天/, ''));
       for (const v of xs) { const again = said.find((y) => y.d > plus(d, -20) && y.xs.includes(v)); if (again && !t.own && !/^胎神在/.test(v)) bad.push(`${d} 重了 ${again.d}：${v}`); }
       said.push({ d, xs });
+      // 没定过、没常看理发的，「理发改天」五天里最多一次（N13g-4）；叠字（N25g-4）；敏感的事一个字不写（N23g-1）
+      if (/理发改天/.test(want) && said.slice(-5, -1).some((y) => /理发改天/.test(y.xs.join()))) bad.push(`${d} 五天里又说理发改天`);
+      if (/凶日凶日|求子|求嗣|备孕/.test(`${want}${rang.get(d)}${cal.get(d)}${wid.get(d)}${t.share}`)) bad.push(`${d} ${want}｜${rang.get(d)}｜${wid.get(d)}`);
     }
     expect(bad, bad.join('\n')).toEqual([]);
     expect(n).toBeGreaterThan(40);
     if (process.env.OUT) (await import('node:fs')).appendFileSync(process.env.OUT, `\n==== ${who}\n${said.map((x) => `${x.d} ${x.xs.join('。')}`).join('\n')}\n`);
   }, 300_000);
+});
+
+describe('提醒和小组件，逐行照原样排一遍', () => {
+  const J = (birth: string, x: Record<string, unknown> = {}) => ({ 'huangli.jia.v2': { cur: 0, sets: [{ name: '我', single: true, birth, ...x }] } });
+  const run = async (at: string, daily: string, ls: Record<string, unknown>) => {
+    localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, JSON.stringify(v));
+    localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily, picked: true }));
+    vi.setSystemTime(new Date(at)); phone.notices = []; phone.widget = '';
+    await syncRemind();
+    return { all: phone.notices.map((x) => ({ at: new Date(x.schedule.at.getTime() + 8 * 36e5).toISOString().slice(0, 16), title: String((x as { title?: string }).title ?? ''), body: x.body })), days: (JSON.parse(phone.widget) as { days: { d: string; t: string; yi: string[] }[] }).days };
+  };
+  it('睡前那条先说照常过，再问老黄历那一句（N23g-3）；前面说过照常的不再说一遍', async () => {
+    const { all } = await run('2027-01-20T07:00', '21:00', J('1997-08-12'));
+    const b = all.find((x) => x.at === '2027-01-25T21:00')!.body;
+    expect(b).toMatch(/明天(照常过|平常事照做|和平常一样过)，老黄历里叫杨公忌，[^。]*？点开看。$/);
+    for (const x of all) { expect(x.body, x.at).not.toMatch(/^明天[是逢](杨公忌|月忌|破日)|忌：/); expect((x.body.match(/照常过/g) ?? []).length, x.at).toBeLessThan(2); }
+    const dec = (await run('2026-12-27T07:00', '23:00', J('1991-06-20'))).all.find((x) => x.at === '2026-12-28T23:00')!.body;
+    expect(dec).toMatch(/平常事照常/); expect(dec).not.toMatch(/明天照常过/);
+  }, 60_000);
+  it('23 点那条带上这会儿好不好（N10）；请客说过了，不再补一句约人吃饭', async () => {
+    const { all } = await run('2026-12-27T07:00', '23:00', J('1991-06-20')), b = (d: string) => all.find((x) => x.at === `${d}T23:00`)!.body;
+    expect(b('2026-12-29')).toMatch(/这会儿子时大吉/);
+    expect(b('2026-12-30')).toMatch(/夜里忙着的，3–7 点也行/);
+    expect(b('2026-12-29')).toMatch(/请客吃饭/); expect(b('2026-12-29')).not.toMatch(/约人吃饭/);
+  }, 60_000);
+  it('手术、辞职那几天，锁屏和桌面都不写名字、不叫拍照（10g-E）；前一天桌面写清是哪天', async () => {
+    for (const [e, n] of [['qiuyi', '近视手术'], ['shangren', '辞职'], ['qiusi', '求子']]) {
+      const { all, days } = await run('2027-01-15T07:00', '08:00', { ...J('1996-08-12'), 'huangli.picked.v1': { [e]: ['2027-01-18'] }, 'huangli.picked.info.v1': { [`${e}|2027-01-18`]: { n } } });
+      const txt = JSON.stringify([all, days]);
+      expect(txt, n).not.toMatch(/手术|近视|辞职|离职|求子|求嗣/);
+      expect(days.find((x) => x.d === '2027-01-17')!.t, n).toBe('1月18日你记下的事');
+      expect(JSON.stringify(days.find((x) => x.d === '2027-01-18')), n).not.toMatch(/拍|照片|理发/);
+    }
+  }, 90_000);
 });

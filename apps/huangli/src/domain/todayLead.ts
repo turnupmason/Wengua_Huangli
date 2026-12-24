@@ -28,7 +28,9 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
   const why = bad && mark ? `（逢${mark}）` : '';
-  const big = ok.length ? `大事多半不宜${why}，不过${ok.slice(0, 2).join('、')}还能办` : bad && !flat ? `大事别专门挑${why}` : `大事最好另挑日子${why}`;
+  // 前面那句长的，这半句写短些：不多占一行，宜忌留在首屏
+  const long = say.length > 22, can = `${ok.slice(0, 2).join('、')}还能办`;
+  const big = ok.length ? (!long ? `大事多半不宜${why}，不过${can}` : why ? `大事另挑${why}，${can}` : `大事里${can}`) : bad && !flat ? `大事别专门挑${why}` : `大事${long ? '' : '最好'}另挑日子${why}`;
   // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）；刚剪过的不用说（N14-7），做七的不提。那句里已说了大事的，理发看忌栏（A3）
   return `${big}${hair && `；${hair}`}。`;
 }

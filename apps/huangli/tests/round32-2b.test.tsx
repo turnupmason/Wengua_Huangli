@@ -1,0 +1,156 @@
+// @vitest-environment jsdom
+/** 第二十九批二组，逐行照原样打开那一页看（资料全是虚构的）：每条写的是那位试用者那天看到的。 */
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Jia } from '../src/services/jia';
+import { add, see, setup, tap, type Page } from './one-voice/kit';
+process.env.TZ = 'Asia/Shanghai';
+beforeAll(setup);
+
+const ME = (birth: string, x: Partial<Jia> = {}) => ({ name: '我', single: true, birth, ...x }) as never;
+const TA = (name: string, birth: string) => ({ 'huangli.ta.v1': { name, birth } });
+const P = (picked: Record<string, string[]>, info = {}) => ({ 'huangli.picked.v1': picked, 'huangli.picked.info.v1': info });
+interface Scene { at: string; jia?: never; ls?: Record<string, unknown>; hash?: string; act?: (c: HTMLElement) => Promise<void> | void; member?: boolean }
+let k = 0;
+const open = (s: Scene) => { vi.setSystemTime(new Date(s.at)); return see(s.hash ?? '#/today', { member: true, tag: `r32b${k++}`, ...s }); };
+const lead = (p: Page) => p.el.querySelector('.leaf-sum')?.textContent ?? '';
+const why = '&why=1';
+
+const N11: Scene = { at: '2027-01-09T10:00', jia: ME('2005-11-08'), ls: TA('小桃', '2005-03-12') };
+const N17: Scene = { at: '2027-01-04T09:00', jia: ME('2001-08-14', { sex: '男' } as Partial<Jia>), ls: TA('小雅', '2002-11-05') };
+const QY = P({ qiyue: ['2027-01-22'] }, { 'qiyue|2027-01-22': { a: '2027-01-11' } });
+const N25: Scene = { at: '2027-01-17T10:00', jia: { name: '我家', self: '女', engaged: true, birth: '1998-06-12', nvBirth: '2000-09-18' } as never, ls: { ...TA('新郎', '1998-06-12'), ...P({ dinghun: ['2027-01-23'] }) } };
+const N23: Scene = { at: '2027-01-06T10:09', jia: ME('1997-08-12'), ls: { ...TA('老公', '1995-03-21'), 'huangli.last.v1': { e: 'qiusi', d: '2027-01-04', m: '2027-02' } } };
+const N12: Scene = { at: '2026-12-23T06:26', jia: ME('1997-08-14'), ls: { ...P({ chuxing: ['2026-12-25'] }), 'huangli.last.v1': { e: 'chuxing', d: '2026-12-23' } } };
+
+describe('大事别排以前先看他今天的宜', () => {
+  it('签约能办的说能办；签过的不劝；钟点过了不说（N11g-1、L06g-4、16-I、N34g-3）', async () => {
+    expect(lead(await open(N11))).toMatch(/大事多半不宜，不过签约[^。]*还能办/);
+    const l06 = { at: '2027-01-09T14:00', jia: ME('1993-08-20') };
+    expect(lead(await open(l06))).toMatch(/不过签约/);
+    const done = lead(await open({ ...l06, ls: { ...P({ qiyue: ['2027-01-09'] }), 'huangli.after.v1': { '签约|2027-01-09': 'done' } } }));
+    expect(done).not.toMatch(/签约/);
+    expect(lead(await open({ at: '2027-01-21T21:10', jia: ME('2003-06-20') }))).not.toMatch(/签约|还能办/);
+  }, 60_000);
+});
+
+describe('敏感的、已经定了的，不说今天凶', () => {
+  it('在看求子的，首页一个字不写（N23g-1）；周岁定了的不再说这天凶（N19g-3）', async () => {
+    for (const at of ['2027-01-04T10:00', '2027-01-05T10:00', '2027-01-06T21:10']) {
+      const p = await open({ ...N23, at, hash: `#/today?x=1${why}` });
+      expect(p.txt, at).not.toMatch(/求子|求嗣|备孕|怀孕/);
+      expect(p.txt, at).not.toMatch(/你在看的[^。]*凶/);
+    }
+    const p = await open({ at: '2026-12-26T10:00', jia: ME('1996-08-12', { kids: [{ name: '小宝', birth: '2025-12-30' }] } as Partial<Jia>), ls: { ...P({ yanke: ['2027-01-02'] }, { 'yanke|2027-01-02': { n: '周岁' } }), 'huangli.last.v1': { e: 'yanke', d: '2026-12-26' } }, act: tap(/^为什么|日子怎样/) });
+    expect(lead(p)).not.toMatch(/你在看的/);
+  }, 60_000);
+  it('定了求子、手术、辞职的，前后十几天首页整页都不写名字', async () => {
+    const D = '2027-01-18', bad: string[] = [];
+    for (const [e, n, re] of [['qiusi', '求子', /求子|求嗣|怀孕|备孕/], ['qiuyi', '近视手术', /手术|近视|医生|病历/], ['shangren', '辞职', /辞职|离职|领导/]] as const) for (const x of [-10, -1, 0, 1, 10]) {
+      const day = add(D, x), p = await open({ at: `${day}T10:10`, jia: ME('1996-08-12'), ls: { ...P({ [e]: [D] }, { [`${e}|${D}`]: { n, a: '2026-12-23' } }), 'huangli.last.v1': { e, d: day } } });
+      bad.push(...p.lines.filter((l) => re.test(l) && !/真有病照常看医生|就医请按医生|见长辈、见领导|领导谈|^其中/.test(l) /* 讲每个吉神管什么的那段，天天都有 */).map((l) => `${n} ${day}｜${l}`));
+    }
+    expect(bad).toEqual([]);
+  }, 120_000);
+  it('理发的理由只说一遍（N03-23）', async () => {
+    const p = await open({ at: '2027-01-20T10:00', jia: ME('1996-08-17'), ls: { 'huangli.last.v1': { e: 'titou', d: '2027-01-13' } }, act: tap(/^为什么|日子怎样/) });
+    expect(lead(p)).toMatch(/理发今天几部书合起来看是吉的/);
+    expect(lead(p)).not.toMatch(/你在看的理发/);
+  }, 30_000);
+});
+
+describe('和对象、自己定的大事', () => {
+  it('对象那天缓的，四格不说见谁都顺（N17g-6、N11g-5）；点开讲得出为什么（N17-11）', async () => {
+    const p = await open(N17);
+    expect(p.txt).not.toMatch(/见谁都顺/);
+    expect(p.txt).toMatch(/先不约小雅/);
+    expect((await open({ ...N17, at: '2027-01-07T09:00', act: async (c) => { for (const b of [...c.querySelectorAll('button')]) if (/^为什么/.test(b.textContent ?? '') && b.closest('.ta-line, .card')) b.click(); } })).txt).toMatch(/木曜/);
+  }, 60_000);
+  it('签约、订婚那天不劝约会，也不推别的（N17g-2、N25f-4、N25f-7）', async () => {
+    const p = await open({ ...N17, at: '2027-01-22T09:00', ls: { ...N17.ls, ...QY } });
+    expect(p.txt).toMatch(/先忙签约，忙完再约/);
+    const day = await open(N25), eve = await open({ ...N25, at: '2027-01-22T10:00' });
+    expect(day.lines.find((l) => /往后几天约/.test(l)) ?? '').not.toMatch(/下周六|1月23日/);
+    expect(eve.txt).toMatch(/明天订婚，到时好好过/);
+  }, 60_000);
+  it('出门缓的那天在家过（N23g-2）；花钱缓的那天出门那格不叫去买（N12g-2）', async () => {
+    const a = await open(N23);
+    expect(a.lines.find((l) => /今天和老公/.test(l) && l.length > 8)).toMatch(/在家|做|看|聊|菜/);
+    expect(a.lines.filter((l) => /老公/.test(l) && !/往后几天/.test(l)).join()).not.toMatch(/老公[^，。]*(出门|逛|走走|去)/);
+    const b = await open(N12);
+    expect(b.txt).toMatch(/只看不买/);
+    expect(b.txt).not.toMatch(/去买|买齐/);
+  }, 60_000);
+});
+
+describe('时辰和往后几天', () => {
+  it('出车那天写「平常办事」（N12g-3）；没有要避的写照常走（r03g-4）', async () => {
+    const drive = { 'huangli.drive.v1': { on: true, far: true, wd: '25', t: '06:00' } };
+    const a = await open({ ...N12, at: '2027-01-12T05:35', ls: { ...N12.ls, ...drive } });
+    expect(a.txt).toMatch(/平常办事挑午时/);
+    expect(a.txt).not.toMatch(/非办不可/);
+    const b = await open({ at: '2027-01-05T08:00', jia: ME('1992-08-12'), ls: { 'huangli.drive.v1': { far: true } } });
+    expect(b.txt).toMatch(/照常走，钟点不用挑/);
+    expect(b.txt).not.toMatch(/不急的另挑/);
+  }, 60_000);
+  it('「看哪天」和「往后几天」同一天，写清哪几样（L02g-2）；夜里那几格有好的说一句（N10-3）；23 点半这一周从明天排（N10f-2）', async () => {
+    const a = await open({ at: '2027-01-08T23:15', jia: ME('1998-04-22') });
+    expect(a.txt).toMatch(/看下周一（1月11日），[^。]*顺/);
+    expect((await open({ at: '2026-12-29T23:05', jia: ME('1991-06-20') })).txt).toMatch(/这会儿子时大吉/);
+    const w = await open({ at: '2027-01-21T23:35', jia: ME('1991-06-20'), hash: '#/zhou' });
+    expect(w.lines.find((l) => /^周[一二三四五六日]|1月\d+日/.test(l) && !/这一周/.test(l))).not.toMatch(/周四|1月21日/);
+  }, 60_000);
+  it('交节以前的钟点说清是按上个月排的（03-E）', async () => {
+    expect((await open({ at: '2027-01-05T10:00', jia: ME('1996-08-12') })).txt).toMatch(/小字是按上个月排的，留着参考/);
+  }, 30_000);
+});
+
+describe('看别的日子、别人用不上的话', () => {
+  it('看明天的不写「今天」（L02g-3、N10g-1、N03g-2）；小事顺就不说小事别挑（N10g-2）', async () => {
+    for (const [t, d] of [['2027-01-11', '2027-01-12'], ['2027-01-25', '2027-01-26'], ['2027-01-20', '2027-01-21']]) {
+      const p = await open({ at: `${t}T21:00`, jia: ME('1991-06-20'), hash: `#/today?d=${d}`, act: tap(/^为什么|日子怎样/) });
+      expect(lead(p), d).not.toMatch(/今天/);
+      expect(lead(p), d).not.toMatch(/小事(也|都)别/);
+      expect(lead(p).length, d).toBeGreaterThan(60);
+    }
+  }, 60_000);
+  it('没有店、不拜神的，尾牙、开市不放头一句（N23g-7、N01g-5）', async () => {
+    for (const at of ['2027-01-23T09:00', '2027-02-10T09:00', '2027-02-11T09:00', '2027-02-13T09:00']) expect(lead(await open({ at, jia: ME('1997-08-12') })), at).not.toMatch(/尾牙|开门做生意|开市|老板|员工/);
+  }, 60_000);
+  it('没怀孕的，胎神那几句收在里面；不写「看星宿合适，看星期缓一天」（N23-7）', async () => {
+    const p = await open({ at: '2027-01-23T10:00', jia: ME('1997-08-12') });
+    expect(p.txt).not.toMatch(/看星宿合适|看星期缓/);
+    const fold = [...p.el.querySelectorAll('details')].find((x) => /胎神是什么/.test(x.textContent ?? '')), ask = [...p.el.querySelectorAll('button')].find((x) => /有孕妇/.test(x.textContent ?? ''));
+    expect(!ask || !!fold?.contains(ask)).toBe(true);
+  }, 30_000);
+  it('做七的 49 天里哪儿都不推理发（N26-2）', async () => {
+    for (const at of ['2027-01-05T10:00', '2027-01-20T21:10', '2027-02-02T10:00']) {
+      const p = await open({ at, ls: { 'huangli.family.v1': [{ kind: 'ji', name: '外婆', m: 11, d: 23, from: '2027-01-01', id: 'c' }] } });
+      expect(lead(p), at).not.toMatch(/理发/);
+      expect(p.lines.filter((l) => /理发/.test(l) && /\d+日|可以|吉|挑/.test(l) && !/除神|这个盘/.test(l) /* 讲神煞、讲时辰盘的那两段不是推 */), at).toEqual([]);
+    }
+  }, 60_000);
+  it('四格的第三格是他自己的事（r14-8）；没定签约的照旧', async () => {
+    const cells = (p: Page) => [...p.el.querySelectorAll('.often li, .often-row li, .often button')].map((x) => x.textContent).join(' ');
+    const p = await open({ at: '2027-01-10T10:00', jia: { name: '我家', birth: '1994-07-01', nvBirth: '1996-03-03' } as never, ls: P({ jiaqu: ['2027-02-14'] }, { 'jiaqu|2027-02-14': { n: '领证' } }) });
+    expect(`${cells(p)} ${p.txt}`).toMatch(/领证/);
+  }, 30_000);
+});
+
+describe('顺不顺', () => {
+  const D = '2027-01-08';
+  const shun = (n: number, v = 1) => ({ 'huangli.shun.v1': Object.fromEntries(Array.from({ length: n }, (_, i) => [add(D, -1 - i), { v, j: false, c: '子', f: '2110' }])) });
+  it('记满 3 天就说准了几天（L02g-1、N34g-4）；没填生日的给填的地方（N03g-1）', async () => {
+    const at = `${D}T21:10`;
+    const a = await open({ at, jia: ME('1998-04-22'), hash: '#/shun', ls: shun(3) });
+    expect(a.txt).toMatch(/黄历说见面顺的 3 天，你顺了 3 天/);
+    expect(a.txt).not.toMatch(/没特别说|没取到/);
+    const b = await open({ at, hash: '#/shun', ls: shun(3) });
+    expect(b.txt).toMatch(/填上生日/);
+    expect(b.txt).toMatch(/填生日/);
+  }, 60_000);
+  it('昨晚答过的，早上不再问（N34-9）', async () => {
+    const ask = (p: Page) => p.lines.filter((l) => /昨天.*顺不顺|昨天过得/.test(l));
+    const no = await open({ at: `${D}T08:10`, jia: ME('2003-05-18'), ls: { 'huangli.shun.v1': { [add(D, -1)]: { v: 1 }, [add(D, -2)]: { v: 1 } } } });
+    expect(ask(no)).toEqual([]);
+  }, 30_000);
+});

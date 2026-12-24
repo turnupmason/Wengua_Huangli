@@ -114,9 +114,9 @@ describe('页面', () => {
   it('半夜还醒着的，也说到清早哪几个钟头行（N10-3）；头七不挂在圣诞节后头（N26f-5）', async () => {
     at('2027-01-04', 1);
     const xs = (await see('#/today', { tag: '28-night', ls: ME })).txt;
-    expect(xs).toMatch(/夜里忙着的，\d+–\d+ ?点也行/);
+    expect(xs).toMatch(/(夜里 \d+–\d+ ?点大吉|这会儿.时大吉)；(天亮后|明天)挑 \d+–\d+/);
     at('2027-01-04', 9);
-    expect((await see('#/today', { tag: '28-day', ls: ME })).txt).not.toMatch(/夜里忙着的/);
+    expect((await see('#/today', { tag: '28-day', ls: ME })).txt).not.toMatch(/夜里 \d+–\d+ ?点大吉|这会儿.时大吉/);
   }, 60_000);
   it('装修完才搬的：那个月没有好日子，直接停在最近的好日子；自己翻回去的不动（N24f-5）', async () => {
     at('2026-12-30', 21);
