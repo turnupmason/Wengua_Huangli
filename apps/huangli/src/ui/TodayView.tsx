@@ -17,7 +17,7 @@ import { isEve, nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } 
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, hitsZhi, homeNow, noLittle } from '../services/digest';
 import { swipe, tear } from './swipe';
-import { tidy, tidyUser, sqMarks, sqPiece, squeeze, withGo, Zw } from './tidy';
+import { tidy, tidyUser, sqMarks, sqPiece, squeeze, tuck, withGo, Zw } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -329,7 +329,9 @@ const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).fl
   const lead = (j: number) => a[j]?.[0] === '（' && j > 0 && !/[，；、：。\s]$/.test(a[j - 1]);
   const x = lead(i) ? <><span className="pq-l">（</span>{p.slice(1)}</> : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
   const pad = lead(i + 1) && <span className="zw zh" />; // 补的半格跟在前一块里面：前一块不拆行又差不多占满一行时（320 宽超大字），半格单放会掉到下一行行首，括号就不顶边了
-  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{x}{pad}</span> : <>{x}{pad}</>}</Fragment>;
+  // 长的一块（「平常办事挑辰时、巳时、未时」13 个字）原样放，会折成「未｜时」：时辰名连后面的顿号各自不拆
+  const long = (s: string) => s.split(/([子丑寅卯辰巳午未申酉戌亥]{1,4}时[、，；]?)/).map((t, j) => (j % 2 ? <span key={j} className="alm-nw">{t}</span> : t));
+  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{x}{pad}</span> : tuck([...(typeof x === 'string' ? long(x) : [x]), pad])}</Fragment>;
 });
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {

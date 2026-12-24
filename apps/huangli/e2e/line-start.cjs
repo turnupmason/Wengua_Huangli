@@ -9,7 +9,7 @@ const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
     const r = await page.evaluate(() => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
       const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT); const rg = document.createRange(), r2 = document.createRange();
       for (let n; (n = w.nextNode());) { const t = n.nodeValue; const el = n.parentElement; if (!el || !el.checkVisibility() || el.closest('.sr, .alm-grid, [aria-hidden=true]')) continue;
-        for (const q of t.matchAll(/「[^「」]{1,6}」/g)) { rg.setStart(n, q.index); rg.setEnd(n, q.index + 1); const a = rg.getBoundingClientRect(); rg.setStart(n, q.index + q[0].length - 1); rg.setEnd(n, q.index + q[0].length); const z = rg.getBoundingClientRect(); if (a.width && z.width && Math.abs(a.top - z.top) > parseFloat(getComputedStyle(el).fontSize) * 0.6) out.split.push(`${q[0]} ${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`); }
+        for (const q of t.matchAll(/「[^「」]{1,6}」|[子丑寅卯辰巳午未申酉戌亥]时(?!辰|候|间|刻)/g)) { // 时辰名「未时」同样不许拆成「未｜时」 rg.setStart(n, q.index); rg.setEnd(n, q.index + 1); const a = rg.getBoundingClientRect(); rg.setStart(n, q.index + q[0].length - 1); rg.setEnd(n, q.index + q[0].length); const z = rg.getBoundingClientRect(); if (a.width && z.width && Math.abs(a.top - z.top) > parseFloat(getComputedStyle(el).fontSize) * 0.6) out.split.push(`${q[0]} ${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`); }
         for (let i = 0; i < t.length; i++) { if (!OPEN.includes(t[i])) continue; rg.setStart(n, i); rg.setEnd(n, i + 1); const c = rg.getBoundingClientRect(); if (!c.width) continue;
           let blk = el; while (blk && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement; const br = blk.getBoundingClientRect(), cs = getComputedStyle(blk); if (br.width <= 2 || br.height <= 2) continue; /* 裁成 1×1 的读屏说明，眼睛看不到 */ const left = br.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth); const fsz = parseFloat(getComputedStyle(el).fontSize);
           // 同一块里排在它前面、和它同一行的最后一个字
@@ -35,7 +35,7 @@ const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
   console.log(`行首开括号 ${tot.start} 个，顶到左边线 ${tot.flush} 个；行中间 ${tot.mid} 个`);
   if (tot.bad.length) console.log(`没顶到左边线：\n${tot.bad.join('\n')}`);
   if (tot.tight.length) console.log(`行中间贴住前一个字：\n${tot.tight.join('\n')}`);
-  if (tot.split.length) console.log(`引号里的短词拆在两行：\n${tot.split.join('\n')}`);
+  if (tot.split.length) console.log(`引号里的短词、时辰名拆在两行：\n${tot.split.join('\n')}`);
   if (tot.lone.length) console.log(`箭头、小图单独落在行首：\n${tot.lone.join('\n')}`);
   if (tot.end.length) console.log(`开括号留在行尾：\n${tot.end.join('\n')}`);
   await b.close(); process.exit(tot.bad.length || tot.tight.length || tot.split.length || tot.lone.length || tot.end.length ? 1 : 0); })();

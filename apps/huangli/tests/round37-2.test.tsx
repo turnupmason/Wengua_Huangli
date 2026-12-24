@@ -394,7 +394,7 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     jia(TWO);
     render(<Tools id="menshui" />);
     click('看方位');
-    expect(result()).toContain('《地理铅弹子》另一处说，黄泉之说不可全信。');
+    expect(result()).toContain('《铅弹子》另一处说，黄泉之说不可全信。'); // 推算页上这本书只用登记的简称或全名（round37-5），和页脚书目同一个叫法
     expect(result()).not.toContain('地理正宗');
   });
 });

@@ -77,6 +77,10 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 /* 每晚说一声要不要（只问一次）；点了就开 */
 .app .leaf-foryou > .fm-remind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .app .fm-remind > p { flex: 1 1 100%; margin: 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
+/* 头一天就地问的那句：话和两颗按钮排一行，整块高 48（原来 93，把首屏的「宜」挤到底栏下面）；一行放不下话就在两段中间折，仍是 48 */
+.app .leaf-foryou > .fm-remind.is-ask { flex-wrap: nowrap; padding: 2px 4px 2px 12px; }
+.app .fm-remind.is-ask > p { flex: 1 1 auto; min-width: 0; line-height: 1.5; }
+.app .fm-remind.is-ask > .is-main { min-width: 48px; padding: 0 12px; }
 .app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; } /* 高 44 的按钮字 15（D-0046 第七节） */
 .app .fm-remind > .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .fm-remind > .is-quiet { min-width: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font-weight: 400; }
