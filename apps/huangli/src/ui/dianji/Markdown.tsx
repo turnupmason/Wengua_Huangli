@@ -165,7 +165,7 @@ function headLine(text: string): ReactNode[] {
   const m = sqMarks(t);
   const xs = cutAfter(t, '：、，；。）」〕').flatMap((s) => s.split(/(?=（)/)).flatMap((s) => (s.length > 9 ? cutAfter(s, '》') : [s])).reduce<string[]>((a, x) => {
     const p = a[a.length - 1] ?? '';
-    if (p && (x.length === 1 ? nearSq(x) : x[0] === '（' && x.length < 5)) a[a.length - 1] += x; else a.push(x);
+    if (p && (/^[一二三四五六七八九十]+、$/.test(p) /* 序号不单占一行 */ || (x.length === 1 ? nearSq(x) : x[0] === '（' && x.length < 5))) a[a.length - 1] += x; else a.push(x);
     return a;
   }, []);
   let at = 0;
@@ -245,7 +245,7 @@ const FOLD_BLOCKS = 150;
 /** 表格合起来超过这么多行的也按节折叠（第五轮 J-07：《周公解梦》全部表格 988 条只有几十段，一口气铺开）。 */
 const FOLD_ROWS = 300;
 /** 字数过了这么多的也折（手机上约两万像素、二十几屏；段数不多、一段很长的，原来整篇铺开）。 */
-const FOLD_CHARS = 6200;
+const FOLD_CHARS = 6000;
 /** 没有小节的长篇，每折三四屏的字数。 */
 const CUT_CHARS = 1400;
 const charsOf = (bs: Block[]) => bs.reduce((n, b) => n + blockChars(b), 0);
