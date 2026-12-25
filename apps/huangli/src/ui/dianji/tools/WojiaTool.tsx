@@ -178,8 +178,8 @@ export default function WojiaTool() {
             {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{day(j.a, year)}–<Zw />{md(j.b)}</span></button>)}
           </div>
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看 ${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
-          <Plan w={w} shan={shan} open={open} onOpen={setOpen} />
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
+          <Plan w={w} shan={shan} open={open} onOpen={setOpen} />
           <p className="wj-note">{tidy('上北下南。人站在房子正中看，点一格看怎么用。')}{!asking && <button type="button" className="dj-inline" onClick={() => setAsk(true)}>改大门朝向</button>}</p>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${fang(cell.dir)}，怎么用` : undefined}>
             {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
