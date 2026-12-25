@@ -6,6 +6,11 @@ import { dayFacts, baishiJi } from '../server/yuxiaji';
 import { GLOSS, HE_SHANG, JIANCHU_SAY, plainLine, plainXz, SIXTY, XIONG_GLOSS } from '../src/domain/plain';
 import { shichenOf } from '../server/shichen';
 import { JIESU, jiesuOf, todayZiliao } from '../server/today-extra';
+import { BOOKS_N, RATING_BOOKS } from '../src/domain/almanacShared';
+import { answerOf, COMMON_GROUPS, commonAsk } from '../src/domain/commonAsk';
+import { searchEvents } from '../src/domain/eventSearch';
+import { toFanFor, toJian } from '../src/domain/fanti';
+import { chunCount, lunarYearOf, nearYear } from '../src/domain/guaNian';
 import { say } from '../src/domain/say';
 import { seasons } from '../src/domain/season';
 import { hourBanSay } from '../src/domain/share';
@@ -225,5 +230,72 @@ describe('9.04 节俗：各地不一样的照实说，各页说的一样', () =>
       const eve = seasons(`${y}-01-01`, true).find((x) => x.key === 'chuxi')!.date, next = new Date(Date.parse(eve) + 864e5).toISOString().slice(0, 10);
       expect([y, dayFacts(eve).festival, dayFacts(next).lunarLabel]).toEqual([y, '除夕', '正月初一']);
     }
+  });
+});
+
+describe('9.06 外行最常问的：搜得到、答得对题', () => {
+  const now = new Date(2026, 11, 24, 10), find = (q: string) => searchEvents(q, now), all = COMMON_GROUPS.flatMap((g) => g.asks);
+  it('列着的每一问，照原话搜就答那一条', () => {
+    expect(all.length).toBeGreaterThanOrEqual(20);
+    for (const x of all.filter((x) => !x.q.includes('太岁'))) expect(commonAsk(x.q, now)?.say, x.q).toBe(answerOf(x, now));
+    expect(find('本命年犯太岁怎么办').none).toContain('太岁'); // 太岁由 searchAsk.ts 答
+    for (const x of all) { expect(answerOf(x, now).length, x.q).toBeLessThan(125); expect(answerOf(x, now)).not.toMatch(/规则集|底本|录入|docs|AI/); }
+  });
+  it('换个问法也接得住', () => {
+    for (const [q, w] of [['诸事不宜能上班吗', '上班、上学、看病'], ['黄历准吗', '没有科学根据'], ['宜忌出自哪里', '《协纪辨方书》'], ['哪几部书', '《协纪辨方书》'], ['别的黄历', '照的书不一样'], ['今天冲鸡', '换一天最省心'], ['日子定了是凶', '挑当天的好时辰'],
+      ['子时是几点', '晚上 11 点到凌晨 1 点'], ['几点是卯时', '5–7 点'], ['双春年', '农历戊申年（2028年1月26日起）'], ['寡妇年', '农历丁未年（2027年2月6日起）'], ['天德', '大事小事都宜'], ['往亡', '忌出行、搬家'], ['三煞', '劫煞、灾煞、岁煞'], ['今天怎么样', '第一屏就写着'], ['今天冲什么', '今天冲虎']]) expect(find(q).none, q).toContain(w);
+    expect(find('明天好不好').link?.href).toBe('#/today?d=2026-12-25');
+    expect(find('协纪').link?.href).toContain('b=B007');
+    expect(find('闰月').none).not.toMatch(/^能/); // 没问能不能，不劈头一个「能」
+    expect(find('闰月能结婚吗')).toMatchObject({ none: expect.stringMatching(/^能。/), hits: [{ id: 'jiaqu' }] });
+    expect(find('怀孕能结婚吗').hits[0].id).toBe('jiaqu');
+  });
+  it('找事的词不抢', () => {
+    for (const [q, id] of [['黄道吉日搬家', 'banjia'], ['成日搬家', 'banjia'], ['明天能搬家吗', 'banjia'], ['今天理发好吗', 'titou'], ['去美国', 'chuxing'], ['美国签证', 'kaoshi'], ['奶奶走了', 'chubin'], ['丧事', 'rulian']]) expect(find(q).hits[0]?.id, q).toBe(id);
+    for (const q of ['冲马桶', '冲奶粉', '生气', '火星', '选择']) expect(commonAsk(q, now), q).toBeNull();
+    expect(commonAsk('上吉', now, true)).toBeNull(); // 典籍检索里不答「说这里页面」的几条，也不把书名指回典籍
+    expect(commonAsk('玉匣记', now, true)).toBeNull();
+  });
+  it('寡年、双春：照立春和大年初一数，表里每一年都对', () => {
+    for (let y = 2025; y <= 2058; y++) {
+      const a = Date.parse(dayFactsFirst(y)), b = Date.parse(dayFactsFirst(y + 1));
+      let n = 0;
+      for (let t = a; t < b; t += 864e5) if (dayFacts(new Date(t).toISOString().slice(0, 10)).jieqi === '立春') n++;
+      expect([y, chunCount(y)]).toEqual([y, n]);
+    }
+    expect([lunarYearOf('2027-02-05'), lunarYearOf('2027-02-06'), nearYear('2027-02-06', 0)]).toEqual([2026, 2027, '农历丁未年（2027年2月6日起）']);
+  });
+  it('说等级的那几句，和实际排出来的一样', () => {
+    expect([BOOKS_N, RATING_BOOKS.length]).toEqual(['八部', 8]); // 「和另外七部老书」
+    for (const e of ['banjia', 'chuxing', 'titou'] as const) for (const m of ['2027-03', '2027-09']) for (const d of eventMonth(m, e).days) {
+      const z = d.zonghe as { tier: string; yes?: string[]; no?: string[] } | undefined;
+      if (z && z.tier.endsWith('吉')) expect(z.no ?? [], `${e} ${d.date}`).toEqual([]); // 没有一部说忌，才标上吉、次吉
+      if (z?.no?.length) expect(['平', '凶', '大凶'], `${e} ${d.date}`).toContain(z.tier); // 有说忌的，最多到平
+      if (z?.no?.length && z.no.length >= (z.yes?.length ?? 0)) expect(['凶', '大凶'], `${e} ${d.date}`).toContain(z.tier);
+    }
+  });
+});
+/** 这个农历年大年初一是公历哪天（照历法库数，不看 App 自己那张表）。 */
+function dayFactsFirst(y: number) {
+  for (let t = Date.UTC(y, 0, 20); ; t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); if (dayFacts(d).lunarLabel === '正月初一') return d; }
+}
+
+describe('9.07 繁体：一简对多繁，照意思转', () => {
+  // 拿 opencc 的词表逐句对过界面、一年的宜忌资料和典籍，转错的字各留一例
+  const T = `这一周哪天顺→這一週哪天順 百日、周年→百日、週年 二十八宿绕一周天→二十八宿繞一周天 周堂→周堂 四周的山→四周的山
+看黄历时→看黃曆時 授时历经→授時曆經 历时三天→歷時三天 五十四里→五十四里 初八里先挑→初八裡先挑 工作日里→工作日裡 新德里→新德里 奥克兰→奧克蘭
+日干这样配→日干這樣配 看年干那一行→看年干那一行 别人干→別人幹 天干活→天幹活 认干爹→認乾爹 别干等→別乾等 准不准→準不準 准考证→准考證
+后稷→后稷 神后→神后 天后→天后 3 天后→3 天後 哪只手→哪隻手 多半只是→多半只是 只影响→只影響 标签→標籤 签合同→簽合同 标注→標註 注意→注意
+连着占一边→連著佔一邊 胎神占方→胎神占方 占了一卦→占了一卦 松口气→鬆口氣 松树→松樹 吃碗汤面→吃碗湯麵 面对面→面對面 东岳大帝→東嶽大帝 岳父→岳父
+采茶→採茶 纳采→納采 染发→染髮 出发→出發 复诊→複診 恢复→恢復 尝尝→嚐嚐 尝试→嘗試 剪彩→剪綵 纸扎→紙紮 喂奶→餵奶 倒霉→倒霉 痊愈→痊癒
+家伙→傢伙 新设备装好→新設備裝好 这台设备→這台裝置 游戏→遊戲 日游神→日游神 游祸→游禍 范县→范縣 年谷→年穀 谷雨→穀雨 山谷→山谷 一并→一併 想象→想像 尽快→儘快 闲置→閒置 特征→特徵 出征→出征 征鸟厉疾→征鳥厲疾 范仲淹→范仲淹 范围→範圍 五谷→五穀 祈谷→祈穀 好斗→好鬥 北斗→北斗 掉发→掉髮`;
+  const pairs = T.replace(/3 天/g, '3天').split(/\s+/).map((x) => x.replace(/3天/g, '3 天').split('→'));
+  it('台湾、香港都对', () => {
+    expect(pairs.length).toBeGreaterThan(75);
+    const tw = toFanFor('tw'), hk = toFanFor('hk');
+    for (const [a, b] of pairs) { expect(tw(a), a).toBe(b); expect(hk(a), a).toBe(b.replace(/裡/g, '裏').replace(/著/g, '着')); }
+  });
+  it('繁体打字照样搜得到', () => {
+    for (const [a, b] of [['染发', '染髮'], ['复诊', '複診'], ['周岁', '週歲'], ['剪彩', '剪綵'], ['汤面', '湯麵']]) expect(toJian(b)).toBe(a);
   });
 });
