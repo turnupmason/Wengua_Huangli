@@ -10,7 +10,7 @@ import { setAnswer } from '../src/services/homeLine';
 import { outOn } from '../src/services/meet';
 import { comingDates } from '../src/services/picked';
 import { dayFacts, readShuns } from '../src/services/shun';
-import { add, see, setup, settle, type Page } from './one-voice/kit';
+import { add, see, setup, settle, tap, type Page } from './one-voice/kit';
 process.env.TZ = 'Asia/Shanghai';
 beforeAll(setup);
 
@@ -71,7 +71,7 @@ describe('约 TA：首页、这一周、提醒一处算（05h-3、05h-4、35h-3�
   }, 60_000);
   it('同一个「更好」；那天定好的就是去见 TA，不说「另有定好的事」', async () => {
     const at = '2026-12-23T23:33', ls = { ...XZ, 'huangli.kept.v1': { meet: [{ name: '表白', date: '2026-12-25', hash: '#/today?d=2026-12-25' }] } };
-    const home = plain((await open({ at, jia: me, ls })).el.textContent ?? '');
+    const home = plain((await open({ at, jia: me, ls, act: tap(/^明天和学长/) /* 约 TA 平常只占一行，点开才说哪天更好（第三十三批第 1 组） */ })).el.textContent ?? '');
     expect(home).toMatch(/不急的，周五更好/);
     expect(home).toMatch(/约学长最近24日，更好的25日/);
     expect(row(await open({ at, jia: me, ls, hash: '#/zhou' }), '约学长')).toMatch(/周四12月24日周五12月25日更好/);
