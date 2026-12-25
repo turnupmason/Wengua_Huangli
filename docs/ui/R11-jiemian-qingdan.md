@@ -270,6 +270,16 @@
 | 典籍 | 长表先出三屏，点开看全；长篇每三四屏一折；手机上日表一件一块 | `ui/dianji/Markdown.tsx`、`ui/dianji/dianjiPages.css` |
 | 小组件 | 自带宋体的字一律用 `Serif.say(…)` 写：里头写明了按哪种语言排，不写的话中文手机上会截成「…」。新的一款「撕历」 | `ios/App/HuangliWidget/Almanac.swift`、`ios/App/HuangliWidget/Tear.swift` |
 
+### 收尾又改的（2026-12-25 晚）
+
+- **共用样式的新家**：选日子卡底下那排小字链接在 `src/ui/pick.css`；一排几颗的选择钮 `.sd-pick`（神诞、本命、合婚、文昌）在 `src/ui/dianji/toolResults.css`；「我家」收着的那一行在 `src/almanac.css`。几页都用的样式别写进某一页自己的 css，改完跑 `RESULTS=1 node e2e/css-order.cjs <地址>`。
+- **`useStay` 挂在 `App.tsx` 的 `<main>` 上**，每一页都有，别的页不要再挂一次。
+- **第一屏先摆**（`scripts/build-first.ts`、`src/services/first.ts`）：官网构建时画好今日、选日子的第一屏。今日页、选日子页改了版面，不用改这里，重新构建就跟上；加了「到几点换一句」的新话，要在 `scripts/first-draw.ts` 的 `HOURS` 里补上，发布前跑 `e2e/first-screen.cjs`。
+- **典籍折着的小节**被「出处」链接跳到时，折叠标题左边也有金线。
+- **时辰盘**：交节以前的格子「不算／上月／大吉」三行；「22:10 后可用」红签上下留了边。
+- **勾选框**：全站 22×22；给输入框写 `min-height` 时别忘了 `:not([type='checkbox'])`。
+- **辅助检查**：`tap-center`、`result-share`、`pill-clear`、`fast-tap` 的误报改掉了；报红就是真的。
+
 ### 专题页和官网怎么接
 
 | 哪一屏 | 改了什么、为什么 | 哪个文件、公共写法 |

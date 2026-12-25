@@ -86,7 +86,7 @@ const tasks = {
     const { ctx, page } = await open('webkit', E16, { 'huangli.jia.v2': JIA_FAM });
     await page.goto(M + '/#/pick?e=banjia&m=2027-01');
     await page.locator('.alm-calnote-go button.dj-inline').waitFor({ timeout: 20000 });
-    await page.click('.alm-calnote-go button.dj-inline');
+    await wait(4000); await page.click('.alm-calnote-go button.dj-inline');
     await wait(1200);
     const inView = await page.evaluate(() => { const r = document.getElementById('candidates')?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; });
     check('L-01(看候选入口)', inView, `点日历上方「看候选 ↓」后候选列表${inView ? '在屏上' : '不在屏上'}`);
