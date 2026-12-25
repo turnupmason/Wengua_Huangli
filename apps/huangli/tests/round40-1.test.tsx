@@ -35,7 +35,7 @@ async function leads(o: Look & { slow?: RegExp } = {}): Promise<string[]> {
   });
   try {
     const r = render(<App />);
-    const see = () => { const p = r.container.querySelector('.leaf-sum'); if (!p) return; const c = p.cloneNode(true) as Element; c.querySelectorAll('small').forEach((x) => x.remove()); const t = Z(c.textContent).replace(/\s*为什么.*$/, '').trim(); if (t && !/正在看/.test(t) /* 过节那天先出节日那半句，后半句是占位 */ && out.at(-1) !== t) out.push(t); };
+    const see = () => { const p = r.container.querySelector('.leaf-sum'); if (!p) return; const c = p.cloneNode(true) as Element; c.querySelectorAll('small').forEach((x) => x.remove()); const t = Z(c.textContent).replace(/\s*为什么.*$/, '').trim(); if (t && !/正在(看|按你排)/.test(t) /* 过节那天先出节日那半句，后半句是占位 */ && out.at(-1) !== t) out.push(t); };
     const ob = new MutationObserver(see); ob.observe(r.container, { childList: true, subtree: true, characterData: true });
     await settle(r.container); await tick(700); await settle(r.container); see(); ob.disconnect();
     return out;

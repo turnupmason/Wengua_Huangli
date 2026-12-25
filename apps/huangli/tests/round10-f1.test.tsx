@@ -55,7 +55,7 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
     expect(cells).toHaveLength(3); // 搬家看过、定过才摆（N07-7）
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);
     const hair = cells.find((x) => x.textContent!.startsWith('理发'))!;
-    await waitFor(() => expect(hair.textContent).toBe('理发27日次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
+    await waitFor(() => expect(hair.textContent).toBe('理发27日 次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
     expect(hair.getAttribute('aria-description')).toContain('合看是不宜'); // 第十一轮 r02-5：理发这类小事不写「凶」
     fireEvent.click(hair);
     expect(pick).toHaveBeenCalledWith('titou', '2026-12-27');
@@ -72,10 +72,10 @@ describe('分享（p38-8、p38-9）', () => {
   it('同一时区打开朋友的链接不写时区，不同才说明', async () => {
     const here = workOffset('2026-12-22');
     location.hash = `#/today?d=2026-12-22&off=${here}`;
-    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你 12月22日 的黄历。');
+    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你 12月22日 的黄历。冬至：做冬、拜祖先照常，一家团圆。'); // 过节那天带上节日那句（38h-1）
     location.hash = `#/today?d=2026-12-22&off=${here - 60}`;
     const t = (await page('2026-12-22')).querySelector('.today-note')!.textContent!;
-    expect(t).toMatch(/^朋友分享给你 12月22日 的黄历。分享的人那边.*重排，结果可能不同/);
+    expect(t).toMatch(/^朋友分享给你 12月22日 的黄历。冬至.*分享的人那边.*重排，结果可能不同/);
     expect(t).toContain('改办事地时区');
   });
   it('分享只有一处，在老讲究后面（1.33：同一个去处只出现一次）', async () => {

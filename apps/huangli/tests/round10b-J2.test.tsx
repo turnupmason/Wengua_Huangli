@@ -176,7 +176,7 @@ describe('今日页（组件）', () => {
 
   it('p15-N1、p28-N1、p01-N2：四件都不合适——满月写日期，其余给最近的一天，考试单独一行「照常考」（第十一轮 r01-12），都不画「大凶」', async () => {
     const r = await page('2026-12-22', { free: true, jia: JIAS.只填宝宝, often: ['chuxing', 'titou', 'qiyue', 'kaoshi'] });
-    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(4); expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
+    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(5); /* 四件＋满月；考试另起一行 */ expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
     const chips = [...r.container.querySelectorAll('.today-quick .is-often')].map((b) => b.textContent!);
     expect(chips[0]).toBe('满月1月8日');
     expect(chips.join('|')).not.toMatch(/大凶|未满月|看别天/);
