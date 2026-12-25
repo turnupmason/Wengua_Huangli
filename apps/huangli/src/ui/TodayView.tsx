@@ -39,6 +39,7 @@ import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf, Books, JieLines } from './AlmanacLeaf';
+import { useStay } from './stay';
 import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import type { Aim } from './Compass';
@@ -227,6 +228,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   const leafFailed = !!leafR.error && leaf?.date !== date;
   const jiaojieOf = useJiaojie(!!leaf?.jieqi && !peekTerms(date));
   const jieTail = leaf?.date === date && leaf.jieqi ? jieDayTail(jiaojieOf(date), date) : ''; // 第八轮二 today#13：交节落在白天的补一句
+  const noPair = (id: EventId) => !oftenItems(jia, today, [id]).length;
   const chip = (id: EventId) => {
     const t = early(id) ? undefined : tierOn(id);
     if (settled(id)) {
@@ -244,9 +246,9 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       </button>
     );
     return (
-      <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${tierWord(t.tier, id)}${t.none ? '，没有能用的时辰' : ''}` : ''}，点开看为什么、这个月哪天合适`}>
+      <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}${early(id) ? `：还没满月（满月是${cnDay(myDay)[0].slice(5)}）` : t ? `：${day}按这件事合看是${tierWord(t.tier, id)}${t.none ? '，没有能用的时辰' : ''}` : ''}，${noPair(id) ? '填两人的生肖就按你们算，点开挑日子' : '点开看为什么、这个月哪天合适'}`}>
         {/* 第九轮 D1（ios17-1）：白天没有能用时辰的不单标「平」「次吉」（下面一句又说没时辰，读着打架），标「无时辰」 */}
-        {short(id)}{early(id) ? <b>{shortDay(myDay, date)}</b> /* 第十轮复测 p15-N1：写哪天满月，不写「未满月」 */ : t && (t.none && id !== 'kaoshi' && !/凶/.test(t.tier) ? <b data-tier="平">另挑</b> /* 第十轮 p28-5：「无时辰」像没加载出来 */ : <b data-tier={t.tier} className={GOOD.has(t.tier) && !past(id, t) ? 'is-yi' : ''}>{past(id, t) ? <><span className="alm-nw">{t.tier}</span> <span className="alm-nw">钟点过了</span></> : id === 'titou' && GOOD.has(t.tier) && t.only?.match(/\d+–\d+ 点/g)?.length === 1 ? <><span className="alm-nw">{t.tier}</span> <span className="alm-nw">{tidy(/\d+–\d+ 点/.exec(t.only)![0])}</span></> : tidy(id === 'kaoshi' ? '照常考' /* 考试的日子是定的，不写凶（N11-新3） */ : id === 'yanke' && off(id) ? '照常约' /* 平常见面吃饭不用挑，摆酒席才挑（L03-3：「约饭 大凶」和「和人 顺」打架） */ : tierWord(t.tier, id)) /* r02-5：理发、洗澡这类小事不写「凶」 */}</b>)}
+        {short(id)}{early(id) ? <b>{shortDay(myDay, date)}</b> /* 第十轮复测 p15-N1：写哪天满月，不写「未满月」 */ : !t ? <b>{noPair(id) || !loading ? '看日子' : '…'}</b> /* 没有等级的不空着：结婚没填两人属相算不了、断网取不到 */ : (t.none && id !== 'kaoshi' && !/凶/.test(t.tier) ? <b data-tier="平">另挑</b> /* 第十轮 p28-5：「无时辰」像没加载出来 */ : <b data-tier={t.tier} className={GOOD.has(t.tier) && !past(id, t) ? 'is-yi' : ''}>{past(id, t) ? <><span className="alm-nw">{t.tier}</span> <span className="alm-nw">钟点过了</span></> : id === 'titou' && GOOD.has(t.tier) && t.only?.match(/\d+–\d+ 点/g)?.length === 1 ? <><span className="alm-nw">{t.tier}</span> <span className="alm-nw">{tidy(/\d+–\d+ 点/.exec(t.only)![0])}</span></> : tidy(id === 'kaoshi' ? '照常考' /* 考试的日子是定的，不写凶（N11-新3） */ : id === 'yanke' && off(id) ? '照常约' /* 平常见面吃饭不用挑，摆酒席才挑（L03-3：「约饭 大凶」和「和人 顺」打架） */ : tierWord(t.tier, id)) /* r02-5：理发、洗澡这类小事不写「凶」 */}</b>)}
       </button>
     );
   };
@@ -254,7 +256,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
     <section ref={heroRef} className={`today-hero${allOff ? ' is-off' : ''}`} onKeyDown={(e) => { if (edit && e.key === 'Escape') done(); }} aria-label={`${day}常看的几件与按事挑日子`}>
       {/* 第十轮 p31-8、p27-8、p08-15、p36-10：标题在格子上方，「编辑」「查别的事」在同一行右边 */}
       <div className="today-often-head">
-        <p><b>{tidy(allOff && today === date && dueOn(homeNow(date), date) ? '最近的一天' /* 定好的事就在今天，不说「都不合适」（C1） */ : onlyHour ? (jieTail || (leaf?.date === date && leaf.jieqi) ? '最近的一天' /* 上面刚说「照原来的时间就行」，这里不叫人改天（r14-7） */ : '白天没好时辰，改挑这几天') /* 「最近的一天」接不上前半句（N37-8、r14-7） */ : allOff && (grid.some(settled) || dated.some((id) => st.get(id)!.next === date)) ? '常看的几件' /* 定了、办完的也在里面，不说「还没定的」（N02f-6） */ /* 定了今天的那格在一排里，不说「都不合适」（N31-12） */ : allOff && row.some((id) => DATED[id]) ? '最近的一天' /* 有「照常考、照常去」的，不说「都不合适」 */ : allOff ? `${day}都不合适，最近的一天` /* 第十一轮 r21-13：写的是最近的一天，不一定是最好的一天 */ : `${day}常看`)}</b></p>
+        <p><b>{((t) => (/，最近的一天$/.test(t) ? <>{tidy(t.slice(0, -5))}<span className="alm-nw">最近的一天</span></> : tidy(t)))(allOff && today === date && dueOn(homeNow(date), date) ? '最近的一天' /* 定好的事就在今天，不说「都不合适」（C1） */ : onlyHour ? (jieTail || (leaf?.date === date && leaf.jieqi) ? '最近的一天' /* 上面刚说「照原来的时间就行」，这里不叫人改天（r14-7） */ : '白天没好时辰，改挑这几天') /* 「最近的一天」接不上前半句（N37-8、r14-7） */ : allOff && (grid.some(settled) || dated.some((id) => st.get(id)!.next === date)) ? '常看的几件' /* 定了、办完的也在里面，不说「还没定的」（N02f-6） */ /* 定了今天的那格在一排里，不说「都不合适」（N31-12） */ : allOff && row.some((id) => DATED[id]) ? '最近的一天' /* 有「照常考、照常去」的，不说「都不合适」 */ : allOff ? `${day}都不合适，最近的一天` /* 第十一轮 r21-13：写的是最近的一天，不一定是最好的一天 */ : `${day}常看`)}</b></p>
         <button type="button" className="today-often-edit" aria-label={edit ? '完成编辑' : '编辑常看事项'} aria-expanded={edit} onClick={() => (edit ? done() : setEdit(true))}>{edit ? '完成' : '编辑'}</button>
         {/* 第十轮 p01-8、p13-12：「全部 ›」点了是去选一件事，照实写；首屏就有入口 */}
         <button type="button" className="more" aria-label="查别的事，选一件看哪天合适" onClick={onMore}>查别的事<span className="go" aria-hidden="true"> ›</span></button>
@@ -735,9 +737,10 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   }, [wideMq]);
   // 过了 23 点就是明天的子时：时辰盘整张换明天的
   const late = eve && clock.h === 23 && zt?.date === tm;
+  const page = useRef<HTMLDivElement>(null); useStay(page); // 往下滑过以后，上面晚到的块不推着内容跳
   // 次序（1.33）：日子牌、自己的事、哪个时辰好、老讲究、分享。桌面（≥1000px）两栏：前两张在左，后三张在右
   return (
-    <div className="today-page" data-direction={direction}>
+    <div className="today-page" data-direction={direction} ref={page}>
       <h1 className="sr" ref={top} tabIndex={-1}>{cnDate(date)} 黄历</h1>
       {/* 今天那句先挑好、记下，明天的才不和它同一格 */}
       {tmLeaf && talk?.d === today && Ls && <Ls leaf={{ ...tmLeaf, tiers: tmLeaf.all }} tiers={tmLeaf.tiers} gone={tmLeaf.gone} onSay={setTmTalk} />}
@@ -793,7 +796,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {eve ? null : z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
         </>} below={(wide || !readRemind().gods?.includes('财神') /* 拜财神的，好时辰下面已有一行 */) && (z ? <FangLine z={z} /> : zr.loading && <div style={{ gridColumn: '1 / -1', minHeight: 45 }} />)} />
         {/* 1.33：一张卡只讲一件事。牌讲这天，这一张讲他自己的事：常看、明天、往后几天、过年、约人、顺不顺；翻到别的日子只有常看 */}
-        <section className="leaf today-own" aria-label={date === today ? '我的事' : '常看的几件'}>
+        <section className="leaf today-own" aria-label={date === today ? '我的事' : '这天的事'} /* 里面那排自己叫「常看的几件」，读屏不听两遍 */>
           {oftenRow}
           <NextGood date={date} onPick={onPick} ids={often} own={!!saved} />
           {lineNear && askBack}
@@ -1136,7 +1139,7 @@ function Ahead({ today, say, up, onDay, onPick, children }: { today: string; say
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));
   const dayOf = (x: string) => (x === today ? '今天' : `${yearOf(x, today)}${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
   // 头上那几个字加粗，和「明天对你」那几行对得上（2026-12-23）
-  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{b.endsWith('：') && <span className="sr">：</span> /* 读屏、复制照旧有这个停顿 */}{((s, i = s.indexOf('，') + 1) => (i && i < 6 ? <><Nw>{s.slice(0, i)}</Nw>{withGo(s.slice(i))}</> /* 「腊月初一，」太短不过断词，窄屏会拆开 */ : withGo(s)))(children.slice(b.length))}</button>; };
+  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天(?=.)|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{b.endsWith('：') && <span className="sr">：</span> /* 读屏、复制照旧有这个停顿 */}{((s, i = s.indexOf('，') + 1) => (i && i < 6 ? <><Nw>{s.slice(0, i)}</Nw>{withGo(s.slice(i))}</> /* 「腊月初一，」太短不过断词，窄屏会拆开 */ : withGo(s)))(children.slice(b.length))}</button>; };
   return (
     <div className="leaf-ahead go-rows">
       {!up && To({ onClick: () => onDay(tm), children: say || '明天' })}
@@ -1220,7 +1223,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
   return (
     <section className="today-ziliao today-lore" aria-labelledby="today-lore-h">
       <h2 id="today-lore-h">{day}的老讲究</h2>
-      {jiesu && <Row id="lore-jiesu" head="节俗" say={(folk || jiesu).split(/[，；。]/)[0]}><p>{tidy(jiesu)}</p></Row>}
+      {jiesu && ((say) => <Row id="lore-jiesu" head="节俗" say={say}><p>{tidy((jiesu.startsWith(say) && jiesu.slice(say.length + 1)) || jiesu) /* 行头说过的半句，点开不再说一遍（过年从简） */}</p></Row>)((folk || jiesu).split(/[，；。]/)[0])}
       {f && <Row head="冲煞" say={`冲${f.chong}，煞${f.sha}`}><p>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</p></Row>}
       {/* 第六轮 H-35：先说白话，吓人的原句点开才有 */}
       {f && ((xs) => <Row head="彭祖百忌" say={xs[0]}><p>{tidy(`口诀原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${xs.slice(1).join('。')}`)}</p></Row>)(explainPengzu(f.ganzhi).split('。'))}
@@ -1228,7 +1231,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
         lead={fw && <>{next && `今天 ${md(date)}：`}求财的事，坐下时面朝{fw.cai}（财神）{step ? '；' : '。'}{step && `见人、办喜事，出门先朝${step.to}走几步（${step.by}）。` /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}{next && `明天 ${md(next)}财神${nextCai === fw.cai ? '还在' : '换到'}${nextCai}。` /* 晚上头一屏说的是明天，两天都写，不会点进来是另一个方向（p04h-1） */}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */}
         tail={fw && <CompassGo title="罗盘" aims={fangAims(z!)}>打开罗盘找方向</CompassGo>} />}
       {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌。第十轮 p14-5：先说家里能不能动，旧物说明没有就不用管；医学那句同官网 */}
-      {taishen && <ZlItem s={taishen} say={`${ts ? /胎神(在[^：，]+)/.exec(ts.day)?.[1] ?? '' : taishenOnly(taishen.now).replace(/。$/, '')}${preg ? '' : '（家有孕妇才看）'}`} lead={preg ? (ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : `${ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。`} tail={<p><PregCheck onJia={onJia} /></p>} />}
+      {taishen && <ZlItem s={taishen} say={preg && ts ? '今天、这个月要避什么' /* 在哪，日子牌头一句说过了 */ : `${ts ? /胎神(在[^：，]+)/.exec(ts.day)?.[1] ?? '' : taishenOnly(taishen.now).replace(/。$/, '')}${preg ? '' : '（家有孕妇才看）'}`} lead={preg ? (ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : `${ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。`} tail={<p><PregCheck onJia={onJia} /></p>} />}
       {nayin && <ZlItem s={nayin} say={/纳音「(.+?)」/.exec(nayin.now)?.[1]} lead={nayin.now} flat />}
       {f?.wu && <Row open={overseas() || undefined /* 在国外的，哪天做冬、交节是当地几点直接摊开（O-01、O-04） */} head={f.wu.k ? `古书里的${f.wu.k}` /* 过节、交节气那天和前两天换成古书里的一句 */ : '节候'} say={f.wu.k ? <><Nw>{/《[^》]+》/.exec(f.wu.say)?.[0] ?? ''}</Nw>{tidy(eclipse)}</> : `${f.wu.say.split('：')[0]}${eclipse}`}><p>{tidy(f.wu.say)}{f.wu.k && <><a className="dj-inline" href={`#/dianji/jie?k=${encodeURIComponent(f.wu.k)}`}>{withGo('看几部书的原话')}</a><br /></>}{tidy(`${f.wu.k ? '' : '五天一候，三候是一个节气。'}${folkYear(f)}`)}</p><JieLines f={f} short /></Row>}
       {/* 第五轮 H-43：名单里劫煞、月德合这类有白话的，在说明里逐个说一句 */}

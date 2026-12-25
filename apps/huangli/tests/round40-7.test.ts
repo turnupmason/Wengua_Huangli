@@ -1,5 +1,6 @@
 /** 第三十三批第 7 组：官网介绍页、择吉专页、分享落地页、更新记录。 */
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Solar } from 'lunar-javascript';
 import { describe, expect, it } from 'vitest';
@@ -12,6 +13,7 @@ import { nextDay, zeriPage } from '../server/zeri';
 import { RATING_BOOKS, TIERS, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 import { bookRows, bookTally } from '../src/domain/booksSay';
 import { BOOKS } from '../src/domain/dianjiBooks';
+import { toFanFor } from '../src/domain/fanti';
 
 const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/\r/g, '').replace(/&nbsp;/g, ' ');
 
@@ -139,5 +141,35 @@ describe('按事看吉日目录右边那个日子（7.05）', () => {
     const t = zeriPage('/zeri/', false, new Date('2026-12-24T04:00:00Z'), undefined, all).html.replace(/<style>[^]*?<\/style>/, '').replace(/<[^>]+>/g, '');
     expect(t).toMatch(/1月30日小年/);
     expect(t).toMatch(/3月6日次吉/);
+  });
+});
+
+describe('官网繁体标题的宋体：和网页版同一份，看简体的不下', () => {
+  const names = (t: string) => [...new Set(t.match(/fan-\d00-[0-9a-f]{8}\.woff2/g) ?? [])].sort();
+  const app = names(readFileSync('src/serif-fan.css', 'utf8'));
+  const fanPage = zeriPage('/zeri/jiaqu', true).html;
+  it('三处写的是同一个文件，文件在', () => {
+    expect(app).toHaveLength(2);
+    for (const f of app) expect(existsSync(`public/assets/${f}`), f).toBe(true);
+    expect(names(page)).toEqual(app);
+    expect(names(fanPage)).toEqual([app[1]]);
+    expect(gengxinPage(true)).toContain(app[1]);
+  });
+  it('专页简体一个字都不提；介绍页只写在繁体那一条里，省流量、网慢的那一条不写', () => {
+    expect(zeriPage('/zeri/jiaqu', false).html).not.toMatch(/WG Fan|fan-\d00/);
+    const rules = [...page.split('</style>')[0].replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel, b]) => b.includes('WG Fan') && !sel.includes('@font-face'));
+    expect(rules.map(([, sel]) => sel.trim())).toEqual([':root:lang(zh-Hant)']);
+    expect(fanPage).toContain(":root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot'");
+    expect(fanPage).toContain('saveData');
+  });
+  it('两处用宋体写的字，转成繁体都在这份字体里（缺了照 scripts/fan-rare-chars.ts 头上那行重建）', () => {
+    let out = '';
+    try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-X', 'utf8', '-c', "from glob import glob\nfrom fontTools.ttLib import TTFont\nfor g in ('public/assets/fan-400-*','public/assets/fan-600-*','public/assets/topic-*','../../site/huangli/heading-*','../../site/huangli/body-*'): print(''.join(chr(c) for c in sorted(TTFont(glob(g)[0]).getBestCmap()) if c>32), '竖' if 'vmtx' in TTFont(glob(g)[0]) else '缺竖排格高', sep='\\t')"], { encoding: 'utf8' }); } catch { return; } // 没装 fonttools 的机器（云端）跳过
+    const rows = out.trim().split(/\r?\n/).map((r) => r.split('\t'));
+    expect(rows.map((r) => r[1])).toEqual(rows.map(() => '竖')); // 书封竖排：没有格高，Chrome 按 1.45 字一格排，书名冲出书封
+    const [a, b, ...site] = rows.map((r) => r[0]);
+    expect(a).toBe(b);
+    const heads = [page, fanPage].flatMap((t) => [...t.matchAll(/<h[1-3][^>]*>([^]*?)<\/h[1-3]>/g)].map((m) => m[1].replace(/<[^>]+>/g, '')));
+    expect([...new Set(toFanFor('')(site.join('') + heads.join('')))].filter((c) => /[\u3001-\u9fff]/.test(c) && !a.includes(c)).join('')).toBe('');
   });
 });

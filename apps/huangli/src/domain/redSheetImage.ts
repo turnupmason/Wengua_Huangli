@@ -190,5 +190,5 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
 }
 
 export async function shareRedSheet(blocks: RedBlock[], name: string, bg?: string, say = ''): Promise<void> {
-  await sharePng((c) => drawRedSheet(c, blocks, bg), name, say);
+  await sharePng((c) => drawRedSheet(c, blocks, bg), name, say, (x) => x); // 字在 drawRedSheet 里整句转过了；一个字一个字画时再转，客人的名字就保不住
 }

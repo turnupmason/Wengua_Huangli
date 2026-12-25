@@ -39,7 +39,7 @@ async function outlets(tag: string, ls: Record<string, unknown>): Promise<Out> {
     const p = await see('#/today', { jia: JIA, member: true, ls, tag: `${tag}${d}` });
     o.今日[d] = p.lines.map(Z);
     o.首句[d] = Z(p.el.querySelector('.leaf-sum')?.textContent);
-    o.节俗[d] = [...p.el.querySelectorAll('#lore-jiesu')].map((x) => Z(x.textContent)).join('');
+    o.节俗[d] = [...p.el.querySelectorAll('#lore-jiesu p')].map((x) => '节俗' + Z(x.textContent)).join('');
   }
   at('2027-01-29T10:00');
   o.提醒页 = (await see('#/tixing', { jia: JIA, member: true, ls, tag })).lines.map(Z).join('\n');
@@ -86,8 +86,8 @@ describe('腊月廿三到正月十五，逐天', () => {
     expect(o.首句[EVE]).toContain('除夕：一家人坐下来，吃顿团年饭');
     expect(o.首句[CHU1]).toContain('大年初一：在家陪陪家里人，照家里长辈说的办');
     expect(o.首句[CHU2]).toContain('正月初二：走不走亲戚，照家里长辈说的办');
-    expect(o.节俗[EVE]).toBe('节俗除夕：今年过年从简，照家里长辈说的办。') /* 头一年不提春联、拜年（D-0047 第 155 条） */;
-    expect(o.节俗[CHU1]).toBe('节俗春节：今年过年从简，照家里长辈说的办。');
+    expect(o.节俗[EVE]).toBe('节俗除夕：今年过年从简照家里长辈说的办。') /* 前半句是行头，点开是后半句，不说两遍 */ /* 头一年不提春联、拜年（D-0047 第 155 条） */;
+    expect(o.节俗[CHU1]).toBe('节俗春节：今年过年从简照家里长辈说的办。');
     expect(o.今日[EVE].join('\n')).toMatch(/拜祖先挑 [\d–、]+ 点/);
     // 五处说到这三天的，都是同一个意思
     const same: [string, RegExp, RegExp][] = [[EVE, /除夕/, /团年饭|年夜饭/], [CHU1, /大年初一|正月初一/, /陪陪家里人/], [CHU2, /正月初二/, /照家里长辈说的办|陪陪家里人/]];
@@ -113,7 +113,7 @@ describe('腊月廿三到正月十五，逐天', () => {
     expect(all(o).filter(told)).toEqual([]);
     expect(o.首句[EVE]).toContain('除夕：一家人坐下来，吃顿团年饭');
     expect(o.首句[CHU1]).toContain('大年初一：在家陪陪家里人，照家里长辈说的办');
-    expect(o.节俗[CHU1]).toBe('节俗春节：今年过年从简，照家里长辈说的办。');
+    expect(o.节俗[CHU1]).toBe('节俗春节：今年过年从简照家里长辈说的办。');
     expect(o.小组件[CHU1]).toContain('陪陪家里人');
   }, 600000);
 

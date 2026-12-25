@@ -167,3 +167,45 @@ describe('自家开店的店名（34h-1）', () => {
     expect(own).toEqual(['签约', '二店开张']);
   });
 });
+
+describe('繁体设置：客人、店名、地址、署名照填的写', () => {
+  const OWN = { client: '陈东风（老客户）', office: '叶记（旺角店）', master: '张师傅（岁寒堂）', addr: '东门街 8 号（楼上叶记旁）' };
+  const c = base('ruzhai', ['banjia'], { ...OWN, home: false, zhuBirth: '1985-06-06', choices: { banjia: { date: '2027-01-23', hour: '巳时（9–11 点，上午）' } } });
+  it('标题、客户单横排竖排、核对单里原样，旁边 App 自己的字照转；复制和倒数那句也一样', async () => {
+    const { setLang, follow, toFan } = await import('../src/domain/fanti');
+    for (const x of Object.values(OWN)) expect(toFan(x)).not.toBe(x); // 样本里都有转了会变的字
+    const fan = async (el: HTMLElement) => { setLang('fan', false); await new Promise((ok) => setTimeout(ok, 50)); void el; };
+    const FIN = [async (el: HTMLElement) => { el.querySelector<HTMLInputElement>('.pro-sure input')?.click(); }, tap(/^定稿$/)];
+    try {
+      const page = await open(c, '繁体单子页', fan);
+      expect(flat(page.el.querySelector('h2'))).toBe(OWN.client);
+      expect(flat(page.el)).toContain('資料');
+      for (const [tag, red] of [['横排', false], ['竖排', true]] as const) {
+        const p = await open(c, `繁体${tag}`, ...FIN, async (el) => { el.querySelector<HTMLElement>('#pro-client-1')!.click(); await new Promise((ok) => setTimeout(ok, 300)); const box = [...el.querySelectorAll('label')].find((l) => /^竖排/.test(flat(l)))?.querySelector('input'); if (box && box.checked !== red) fireEvent.click(box); await new Promise((ok) => setTimeout(ok, 100)); }, fan);
+        const t = flat(p.el.querySelector('.print-sheet'));
+        for (const x of Object.values(OWN)) expect(t.replace(/\s/g, ''), tag).toContain((red ? x.replace('8', '八') : x).replace(/\s/g, ''));
+        expect(t).toMatch(/擇日師/); expect(t).toMatch(/農曆/);
+      }
+      expect(follow(`致 ${OWN.client}，这天宜搬家`)).toBe(`致 ${OWN.client}，${toFan('这天宜搬家')}`);
+    } finally { setLang('jian', false); }
+  });
+  it('存成的图：折了行、字间空开、竖排一个字一个字画，名字都不转', async () => {
+    const { setLang } = await import('../src/domain/fanti');
+    const { shareSheetImage } = await import('../src/domain/shareImage');
+    const { shareRedSheet } = await import('../src/domain/redSheetImage');
+    localStorage.setItem(KEY, JSON.stringify([c]));
+    let drawn = '';
+    const ctx = new Proxy({ font: '', fillText: (s: string) => { drawn += s; }, measureText: (s: string) => ({ width: [...s].length * 60 }) } as Record<string, unknown>, { get: (o, k) => (k in o ? o[k as string] : () => ({})) });
+    const get = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never), blob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((ok) => ok(null));
+    const bare = () => drawn.replace(/\s/g, '').replace(/︵/g, '（').replace(/︶/g, '）'); // 竖排的括号是竖写体
+    try {
+      setLang('fan', false);
+      await shareSheetImage({ office: OWN.office, title: '入宅日课', to: `致 ${OWN.client}`, meta: [], day: '2026年12月22日择', items: [{ what: '入宅', day: '2027年1月23日', hour: '巳时', rows: [['农历', ['腊月十六']]] }], master: `择日师：${OWN.master}`, shop: `馆址：${OWN.addr}`, seal: true, basis: '依据' }, 'x.png');
+      for (const x of Object.values(OWN)) expect(bare()).toContain(x.replace(/\s/g, ''));
+      expect(bare()).toContain('農曆');
+      drawn = '';
+      await shareRedSheet([{ text: `致　${OWN.client}`, kind: 'body' }, { text: '农历腊月十六', kind: 'body' }, { text: `馆址：东门街八号（楼上叶记旁）`, kind: 'note' }, { text: OWN.office, kind: 'head', end: true }] as never, 'x.png');
+      expect(bare()).toContain(OWN.client); expect(bare()).toContain('东门街八号（楼上叶记旁）'); expect(bare()).toContain(OWN.office); expect(bare()).toContain('農曆');
+    } finally { setLang('jian', false); get.mockRestore(); blob.mockRestore(); localStorage.clear(); }
+  });
+});

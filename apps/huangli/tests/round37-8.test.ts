@@ -165,8 +165,8 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
       keep = Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== 'huangli.jia.v2' && k !== 'huangli.couple'));
       const n = rings().find((x) => x.at === `${day}T08:00`);
       expect(n, `${who} ${day} 早上没排上`).toBeTruthy();
-      // 今日页叫他大事别挑今天的，通知一样说大事；今日页说还有哪件能办，通知也说那件
-      expect(scope(n!.body), `${who} ${day}｜今日页：${lead}｜通知：${n!.body}`).toBe(scope(lead));
+      // 通知一周最多说两回大事（D-0047 第 155 条，数在 round40-5c），可以不提；提了，范围就和今日页一样
+      if (scope(n!.body)) expect(scope(n!.body), `${who} ${day}｜今日页：${lead}｜通知：${n!.body}`).toBe(scope(lead));
       if (/大事(最好)?(别专门挑|另挑)/.test(lead)) said++;
       expect(n!.body, `${who} ${day}`).not.toMatch(/凶|诸事不宜|不吉|别的不受影响|别的不用操心/);
       // 要紧的在前：紧跟头一句，在好时辰、「点开看」前面
@@ -176,7 +176,9 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
       if (m) all.push(m[0]);
     }
     // 换着说：这 60 天里说法不止一两种
-    expect(new Set(all).size).toBeGreaterThan(10);
+    // 通知一周最多说两回大事（D-0047 第 155 条），六十天只剩十来回，不再是几十回：至少五种，前后两回不同一种
+    expect(new Set(all).size, all.join('｜')).toBeGreaterThanOrEqual(5);
+    all.forEach((v, i) => i && expect(v, all.join('｜')).not.toBe(all[i - 1]));
     expect(said).toBeGreaterThan(25);
   }, 900_000);
 });

@@ -67,7 +67,7 @@ describe('办完以后', () => {
     const c = page('2027-01-21', '10:30');
     await until(() => expect(T(c, '.today-quick')).toMatch(/理发先养着/));
     expect(afterCare('2027-01-21')).toBe('这阵子眼睛别进水，哪天能洗头问医院。'); // 首页不写是什么手术（N23g-1）
-    expect(c.textContent!.match(/这阵子眼睛别进水/g)).toHaveLength(1);
+    await until(() => expect(c.textContent!.match(/这阵子眼睛别进水/g)).toHaveLength(1)); // 日子牌出来以后才有
     expect(T(c, '.leaf')).not.toMatch(/近视手术/);
     expect(T(c, '.leaf-yiji > .is-yi')).toMatch(/^宜/);
     expect(T(c, '.leaf-yiji > .is-yi')).not.toMatch(/理发|洗头/);

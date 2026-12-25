@@ -6,6 +6,7 @@ import { mildHun, mingSay, MONTH_OFF, noInlaw, FEN_ZUO, SIXTY, aotouTitou, isDal
 import { dropSaid, say, sayLite } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
+import { setGo } from './errand';
 import { dateLabel, ZHI, byClock, jieLingOf, fixedDay, fixedOf, goAnyway, niangName, HEED_CODE, XPH_CODE, noDownSay, heedCodeOf, heedFromCodes, hourCodeOf, BANQUET_LINE, SHA, ZANG_EV, KID_EV, minorWay, spouseWay, sayYear, shareYear, yearSlow, YEAR_SLOW, type DayShareOpts, previewShareText, formatShare } from './calendarShare';
 export { BANQUET_LINE, elseSay, goAnyway, sayYear, yearSlow, YEAR_SLOW, dateLabel, BRAND_URL, shareBase, byClock, HOURS_LINE, jieLingOf, fixedDay, fixedOf, HEED_CODE, noDownSay, heedFromCodes, shaOf, ZANG_EV, BIZ_EV, minorWay, spouseWay, snapChongLine, chongZhi, YI_NONE, clockSay, shareClock, workClock, type DayShareOpts } from './calendarShare';
 export { utcLabel, type TodayShare, MINE_NOTE, MINE_NOTE_YEAR, yiBody, jieAfterLabel, todayHoursLine, hoursShort, type TodayMore, todayShare, blackDay, jiBody, todayShareText } from './todayShare';
@@ -668,8 +669,16 @@ export const zangTerm = (t: string) => ZANG_TERM.test(t) || /《/.test(t);
 /** 婚嫁分享里不直接印的吓人名目（第十轮 p11-N1），并进「另有 N 条」。 */
 export const HUN_TERM = /男厄|女产|羊刃|箭刃|「三杀」|孤辰|寡宿|夫星|天嗣|歌诀说对婚姻不利/;
 const ZANG_TERM = /勾绞|土禁|八座冰消|病符|铅弹子|重丧|重复日|天贼|魁罡|河魁|天罡|阴错|阳错|天兵|暗建|五黄|日流太岁|坐向专忌|卷[一二三四五六七八九十]/;
+/** 日子别人定的那几件（errand.ts setGo）：图、文字同一份。好日子照盖等级，书上都说可以的带上；不是好日子的盖「照常办」，不写等级。 */
+export function goShare(o: DayShareOpts): { tier: string; good: boolean; lines: string[] } | undefined {
+  const go = setGo(o.ev, o.fixed ?? o.eventLabel, o.own && !o.fixed);
+  if (!go.length) return undefined;
+  const t = o.judged ? tierOf(o.judged) : o.previewTier ?? '', good = /吉/.test(t), book = good && o.judged ? dayShareLines({ ...o, judged: o.judged }).why.find((x) => /部/.test(x) && !/忌|不宜|凶|差一些/.test(x)) : undefined;
+  return { tier: good ? t : '照常办', good, lines: [...go, ...(book ? [book] : [])] };
+}
 export function shareText(opts: DayShareOpts): string {
-  const { date, eventLabel, judged, coupleLine } = opts;
+  const { date, eventLabel, judged, coupleLine } = opts, go = goShare(opts), lunar = judged?.lunarLabel ?? opts.leaf?.lunarLabel;
+  if (go) return formatShare([`${opts.fixed ? `${opts.fixed}（已定）` : eventLabel}：${dateLabel(date)}${lunar ? `，农历${lunar}` : ''}${go.good ? `，${go.tier}` : ''}`, ...go.lines], opts);
   if (!eventLabel || !judged || opts.asIs) return previewShareText(opts);
   const lines: string[] = [];
   // fix14 K12（x9）：冬至、清明、头七这类日子定了的，第一句先说照常办，等级是给另外择日的

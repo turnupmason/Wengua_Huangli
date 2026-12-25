@@ -73,7 +73,7 @@ export function nearestGood(ev: EventId, from: string, /** 页面已经算好的
   return { ...judged(ev, lead?.date ?? near.date), word: near.tier === '平' ? '可以考虑的日子' : lead && near.date < lead.date && near.tier !== lead.tier ? `${lead.tier}日子` : '好日子' };
 }
 /** 选日子先给上班日的几件（同 PickView 的 WORK_FIRST，tests/round11-W2.test.ts 核对两边一样）。 */
-export const WORK_FIRST = new Set<EventId>(['kaoshi', 'qiyue', 'maifang', 'shangren']);
+export const WORK_FIRST = new Set<EventId>(['kaoshi', 'qiyue', 'maifang', 'shangren', 'shangshu', 'susong', 'yangzi', 'shoufeng']);
 /** 目录页最上面的几件。 */
 export const TOP_EVENTS: EventId[] = ['banjia', 'kaiye', 'qiyue', 'titou', 'chuxing', 'kaoshi'];
 /** 头一张卡写哪天要整年算过才知道的几件（等不了的、先给上班日的、常看的）：打包时算好放进每日快照，目录页直接写。 */

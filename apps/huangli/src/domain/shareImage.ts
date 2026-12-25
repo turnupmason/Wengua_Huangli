@@ -7,7 +7,7 @@ import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type 
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
-import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { bigNo, calmDay } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
@@ -276,6 +276,8 @@ export const noteCut = (n?: string) => { const t = n?.slice(0, NOTE_MAX); return
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
+  const go = goShare(opts);
+  if (go) return { clock: '', date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: go.tier, lines: go.lines.map(sayLite), url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined };
   // 和复制文字同一套几行（第五轮 E-31：两边说法不一）
   const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
@@ -758,16 +760,16 @@ export function shortLines(lines: string[], tier = ''): string[] {
   const why = (x: string) => WHY_DOWN.test(x), alt = (x: string) => /^(还没按|备选|换到)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, swap = (x: string) => /^(备选|换到|更好的)/.test(x);
   const hour = (x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|看病的时辰)|开席/.test(x), am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
   const book = (x: string) => /部古?书|部说[宜忌]/.test(x) && !x.startsWith('要留意');
-  return [...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), hour, am, why, alt, book, (x: string) => x.startsWith('要留意')]
+  return [(x: string) => /^照定好的/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), hour, am, why, alt, book, (x: string) => x.startsWith('要留意')]
     .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
 }
 /** 短图上「为什么」那条太长的（连着四五样，一条就占满）：只留前头写得下的几样，整样整样地去，不截半句；没有能用的时辰先说。全的在长图、页面上。 */
 export function briefWhy(l: string): string {
-  const m = [...l].length > 48 && WHY_DOWN.test(l) && /^(.*)，(所以(?:差一些|不宜)|好坏相抵|出发可以)/.exec(l);
+  const m = [...l].length > 40 && WHY_DOWN.test(l) && /^(.*)，(所以(?:差一些|不宜)|好坏相抵|出发可以)/.exec(l);
   if (!m) return l;
   const [first, ...rest] = m[1].split(/；(?![^（]*）)/).sort((x, y) => Number(y.includes('没有能用的时辰')) - Number(x.includes('没有能用的时辰')));
-  let t = [...first].length > 40 ? first.replace(/（[^（）]*）/g, '') : first;
-  for (const x of rest) if ([...t, ...x].length < 40) t += `；${x}`;
+  let t = [...first].length > 32 ? first.replace(/（[^（）]*）/g, '') : first;
+  for (const x of rest) if ([...t, ...x].length < 34) t += `；${x}`;
   return `${t}，${m[2]}`;
 }
 /** 选日子的 3:4 短版（第十一轮 r38-3：1080×2168 的长图发小红书、朋友圈封面会裁掉标题或二维码）：事、等级章、日子、三条，底下二维码。 */
@@ -808,17 +810,17 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
  * 改版：iPhone Safari 的系统分享必须在点按当下调用，中间等了字体、编码、签链接就静默失败；
  * 所以先画好交给预览层，预览里「分享」那一下再调 deliverPng（ShareButtons SharePreview）。
  */
-export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<File | null> {
+export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: string, conv = follow): Promise<File | null> {
   const paint = (canvas: HTMLCanvasElement, seen?: Map<string, string>) => {
     // 繁体设置下图上的字也转繁体（量字宽同样按转后的字）
     const ctx = canvas.getContext('2d')!;
     const fill = ctx.fillText.bind(ctx);
     const measure = ctx.measureText.bind(ctx);
     ctx.fillText = (s, x, y, w) => {
-      seen?.set(ctx.font, (seen.get(ctx.font) ?? '') + follow(s));
-      fill(follow(s), x, y, w);
+      seen?.set(ctx.font, (seen.get(ctx.font) ?? '') + conv(s));
+      fill(conv(s), x, y, w);
     };
-    ctx.measureText = (s) => measure(follow(s));
+    ctx.measureText = (s) => measure(conv(s));
     draw(canvas);
   };
   // 宋体按字分片下载：先空画一遍记下用到的字，把这些字的字形取来再真画（不然图上的字退成别的字体）
@@ -833,11 +835,11 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
   if (!blob) return null;
   const file = new File([blob], name, { type: 'image/png' });
-  if (hasQr) redrawOf.set(file, () => renderPng(draw, name));
+  if (hasQr) redrawOf.set(file, () => renderPng(draw, name, conv));
   return file;
 }
-export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string, say = ''): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
-  const file = await renderPng(draw, name);
+export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string, say = '', conv = follow): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
+  const file = await renderPng(draw, name, conv);
   if (!file) return '';
   if (say) tipOf.set(file, say);
   return showPreview(file);
@@ -893,7 +895,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
       box(line, X, top, R - X, y - top);
       y += 26;
     };
-    if (s.office) say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
+    if (s.office) say([...s.office].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
     say(s.title, font(66, true), 100, '#111', X, R - X, true);
     say(s.to, font(38, true), 58, '#111', X, R - X, true);
     for (const t of s.meta) say(t, font(34), 52, '#333', X, R - X, true);
@@ -934,5 +936,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
 }
 /** say：配这张图的话（「发给客人」），预览里照着说。 */
 export async function shareSheetImage(s: SheetPic, name: string, plain = false, say = ''): Promise<void> {
-  await sharePng((c) => drawSheetImage(c, s, plain), follow(name), say); // 第五轮 E-42：繁体下档名也繁体
+  const fan = <T,>(x: T): T => (typeof x === 'string' ? follow(x) : Array.isArray(x) ? x.map(fan) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fan(v)])) : x) as T;
+  const f = fan(s); // 整句先转好再折行：折了行、字间空开以后，认不出哪几个字是客人的名字
+  await sharePng((c) => drawSheetImage(c, f, plain), follow(name), say, (x) => x); // 第五轮 E-42：繁体下档名也繁体
 }

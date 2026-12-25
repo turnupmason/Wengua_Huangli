@@ -36,7 +36,7 @@ const ROWS: Row[] = [
   ['dongzhi', '冬至', '冬至', '拜祖先，一家人吃团圆饭：北方多吃饺子，南方多吃汤圆。《四民月令》里先祭水神，再祭祖宗，再给长辈敬酒。', '拜祖先'],
 ];
 /** 家里有白事的头一年，过年这三天换说法；过年安排、提醒、首页、我们家的一年同一处（N26g-2）。 */
-const MOURN: Record<string, string> = { chuxi: '拜祖先，一家人吃顿团年饭，照家里长辈说的办。', chuyi: '在家陪陪家里人，照家里长辈说的办。', chuer: '回不回娘家，照家里长辈说的办。' };
+const MOURN: Record<string, string> = { chuxi: '拜祖先，一家人吃顿团年饭，照家里长辈说的办。', chuyi: '在家陪陪家里人，照家里长辈说的办。', chuer: '回不回娘家，照家里长辈说的办。', longtaitou: '北方有吃春饼的习俗。' /* 不劝理发 */ };
 export const inMourning = (s: Season): Season => (MOURN[s.key] ? { ...s, what: MOURN[s.key], hour: s.key === 'chuxi' ? '拜祖先' : '', usual: undefined, mourn: true } : s);
 const QUIET = new Set(['chuer', 'chusan', 'chuqi']);
 /** 从 today 起一年里的应景日子，近的在前。all：连初二、初三、初七也要（过年安排、我们家的一年）。zao：家里廿三还是廿四送灶（RemindSet.zao，由调用的地方读了传进来），给了只留那一天，叫「小年，送灶」；没给两天都在（N15-5）。 */

@@ -4,8 +4,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { candBound, candCap, newCommission, noCandWhy, orderWarnings, prevBound, xzGoodTail, type Commission } from '../src/domain/pro';
-import { nv60Notes } from '../src/ui/ProView';
+import { render, waitFor } from '@testing-library/react';
+import * as api from '../src/services/api';
+import { candBound, candCap, newCommission, noCandWhy, orderWarnings, prevBound, saveCommission, xzGoodTail, type Commission } from '../src/domain/pro';
+import { nv60Notes, ProView } from '../src/ui/ProView';
 import { HUIBI_HOME } from '../server/b050';
 import { toFanFor } from '../src/domain/fanti';
 import { say, sayLite } from '../src/domain/say';
@@ -64,8 +66,18 @@ describe('pro#3、pro#4、pro#6：带入、定稿区摘要、合伙人称呼', (
   it('pro#3：带入单身那一套，清掉女主人生日和「以女主人为主」', () => {
     expect(pv).toMatch(/isZhai\(c\.type\) \? \{ nvBirth: undefined, nvTime: undefined, nvTz: undefined, nvLead: undefined \}/);
   });
-  it('pro#4：定稿区摘要那一句过 tidy（说法清理），不露「这件事升等只看主事的那一位」', () => {
-    expect(pv).toMatch(/<span className="pro-warn">\{proSay\(reminder\)/);
+  it('pro#4：定稿区摘要那一句过 tidy（说法清理），不露「这件事升等只看主事的那一位」', async () => {
+    // 2026-12-25：原来核源码写法，外面多包一层 tidy 就不认；改成照画出来的字核对
+    const day = { date: '2027-01-23', ganzhi: '壬寅', lunarLabel: '腊月十六', jianchu: '除', level: '吉', reasons: [], cautions: [], ji: [], zonghe: { tier: '次吉', key: [0], yes: ['玉匣记'], no: [], dengdi: null, why: [''], xz: { cls: '通用', veto: [], minor: [], good: [], notes: [] } } } as never;
+    const events = vi.spyOn(api, 'fetchEvent').mockImplementation(async (month) => ({ days: month === '2027-01' ? [day] : [], nextGood: null, yearWarn: [] }));
+    const basis = vi.spyOn(api, 'fetchBasis').mockResolvedValue({ rows: [], judged: day });
+    try {
+      const c = { ...newCommission('marriage', '2027-01'), office: '某某堂', master: '某师傅', couple: { groom: '亥', bride: '' }, items: ['anchuang'], choices: { anchuang: { date: '2027-01-23' } } } as Commission;
+      saveCommission(c);
+      const box = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />).container;
+      await waitFor(() => expect(box.querySelector('.pro-summary .pro-warn')?.textContent).toMatch(/新郎（属猪）六合，也相破，不碍事/));
+      expect(box.textContent).not.toMatch(/升等只看主事|这个六合不加分/);
+    } finally { events.mockRestore(); basis.mockRestore(); localStorage.clear(); }
     expect(sayLite('这天和新郎（属猪）既六合又相破（这件事升等只看主事的那一位，这个六合不加分；相破只提醒）')).toBe('这天和新郎（属猪）六合，也相破，不碍事');
   });
   it('pro#6：相破、相害那句合伙人用 partnerLabel', () => {

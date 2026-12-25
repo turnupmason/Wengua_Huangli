@@ -88,7 +88,7 @@ describe('A-06、新发现 3、4：「日常照常」「平常干活、买卖照
       if (d === '2027-02-03') {
         expect(T(r, '.leaf-ji-note')).not.toMatch(/小事也都不宜/); // 2026-12-17：总评已说，宜忌说明不再说一遍
         expect(T(r, '.leaf-sum')).not.toMatch(/平常干活|买卖照常/);
-        expect(fullSum(r)).toMatch(/叫四绝，说不宜出远门；近处走动、上班不管。.*理发另有一条：逢「[^」]+」，老书说不宜/);
+        expect(fullSum(r)).toMatch(/叫四绝，说不宜出远门。近处走动、上班不管。.*理发另有一条：逢「月建」，老书说不宜/ /* 分成几小段，理发说出是哪一条 */);
         expect(fullSum(r)).not.toMatch(/今天逢四绝日|上班、平常出门照常/); // 刚答过的不再说一遍 // D-0042（L01-5）：点「为什么」说原因；第九轮 D3（k10-T1）：说出是哪条
       }
       r.unmount();
@@ -225,12 +225,12 @@ describe('rH 新 4：一个人的我家只用一种叫法', () => {
 describe('新发现 7：诸事不宜日忌栏「这天诸事不宜：」', () => {
   it('12/28 今日、选日子理发：不说「逢诸事不宜」', async () => {
     const r = await today('2026-12-28');
-    expect(T(r, '.leaf-ji-note')).toMatch(/(这|今)天诸事不宜/);
+    expect(T(r, '.leaf-yiji .leaf-xiang')).toMatch(/(这|今)天诸事不宜/); // 第三十三批第 1 组：宜忌两栏下面的小字合成一段
     expect(T(r)).not.toMatch(/逢诸事不宜/);
     r.unmount();
     const p = await pick('titou', '2026-12-28');
     expect(T(p)).not.toMatch(/逢诸事不宜/);
-    expect(T(p, '.leaf-ji-note')).toMatch(/(这|今)天诸事不宜/);
+    expect(T(p, '.leaf-yiji .leaf-xiang')).toMatch(/(这|今)天诸事不宜/);
     p.unmount();
   }, 30_000);
 });
