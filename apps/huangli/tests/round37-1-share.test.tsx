@@ -59,7 +59,7 @@ it('起名：App 里看名字、收藏的名字两处复制，最后一行都是
   fireEvent.click(document.querySelector('.dj-share > button[aria-pressed]')!); // 结果下面那颗「收藏」
   await waitFor(() => expect(screen.getAllByRole('button', { name: '复制文字' }).length).toBe(2));
   inApp();
-  expect(await copy(0)).toBe(`${APP}qiming?from=1`); // 看名字；from=1：朋友点开写着「朋友在这里给孩子起了名」（round40-7b），不带名字和生日
+  expect(await copy(0)).toBe(`${APP}qiming?from=1`); // 看名字；带 from=1，朋友点开先看说明，不扣次数
   // 第四轮：分享图上总评一句一条（原来两句挤成六行一大段、末尾单带一个句号）
   fireEvent.click(screen.getAllByRole('button', { name: '分享图片' })[0]);
   const card = vi.mocked(shareCard).mock.calls.at(-1)![0];

@@ -27,7 +27,7 @@ const [LA23, EVE, CHU1, CHU2, YUAN] = ['2027-01-30', '2027-02-05', '2027-02-06',
 
 /** 那几个词。问长辈的、说「不去」的句式不算叫人去做。 */
 const WORDS = /春联|挥春|红包|利是|拜年|鞭炮|压岁/;
-const ASK = /贴不贴春联，照家里长辈说的办|拜年照家里长辈说的办|回不回娘家拜年，照家里长辈说的办|不贴红春联、不出门拜年，先问家里长辈|不出门拜年访客|也不去拜年/g;
+const ASK = /不贴红春联、不出门拜年，先问家里长辈|不出门拜年访客|也不去拜年/g;
 const told = (s: string) => WORDS.test(Z(s).replace(ASK, ''));
 
 interface Out { 提醒页: string; 今日: Record<string, string[]>; 首句: Record<string, string>; 节俗: Record<string, string>; 提醒: string[]; 小组件: Record<string, string>; 过年安排: string[]; 日历: string[] }
@@ -84,9 +84,9 @@ describe('腊月廿三到正月十五，逐天', () => {
     expect(all(o).filter(told)).toEqual([]);
     // 今日页那三天
     expect(o.首句[EVE]).toContain('除夕：一家人坐下来，吃顿团年饭');
-    expect(o.首句[CHU1]).toContain('大年初一：在家陪陪家里人，拜年照家里长辈说的办');
+    expect(o.首句[CHU1]).toContain('大年初一：在家陪陪家里人，照家里长辈说的办');
     expect(o.首句[CHU2]).toContain('正月初二：走不走亲戚，照家里长辈说的办');
-    expect(o.节俗[EVE]).toBe('节俗除夕：今年过年从简；贴不贴春联，照家里长辈说的办。');
+    expect(o.节俗[EVE]).toBe('节俗除夕：今年过年从简，照家里长辈说的办。') /* 头一年不提春联、拜年（D-0047 第 155 条） */;
     expect(o.节俗[CHU1]).toBe('节俗春节：今年过年从简，照家里长辈说的办。');
     expect(o.今日[EVE].join('\n')).toMatch(/拜祖先挑 [\d–、]+ 点/);
     // 五处说到这三天的，都是同一个意思
@@ -112,7 +112,7 @@ describe('腊月廿三到正月十五，逐天', () => {
     const o = await outlets('做七', QI);
     expect(all(o).filter(told)).toEqual([]);
     expect(o.首句[EVE]).toContain('除夕：一家人坐下来，吃顿团年饭');
-    expect(o.首句[CHU1]).toContain('大年初一：在家陪陪家里人，拜年照家里长辈说的办');
+    expect(o.首句[CHU1]).toContain('大年初一：在家陪陪家里人，照家里长辈说的办');
     expect(o.节俗[CHU1]).toBe('节俗春节：今年过年从简，照家里长辈说的办。');
     expect(o.小组件[CHU1]).toContain('陪陪家里人');
   }, 600000);

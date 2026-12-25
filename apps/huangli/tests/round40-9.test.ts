@@ -331,7 +331,7 @@ describe('第二轮：典籍页面不说「印错的字」「改正」', () => {
     const bad: string[] = [];
     // B097 的「（某疑为某）」是 D-0020 定的旁注，不在此列
     for (const f of pages.filter((x) => !x.startsWith('B097')))
-      doc(`dianji/${f}`).split('\n').forEach((l, i) => { if (/是印错的字|原书[^。；]{0,12}印作|原印|校改|校勘|书漏印|疑为「|照原书[^。]{0,6}改正|书中印作|原文如此/.test(l)) bad.push(`${f}:${i + 1}`); });
+      doc(`dianji/${f}`).split('\n').forEach((l, i) => { if (/是印错的字|原书[^。；]{0,12}印作|原印|校改|校勘|书漏印|疑为「|照原书[^。]{0,6}改正|书中印作|原文如此/.test(l.replace('秦慎安校勘', '') /* 民国本的编者 */)) bad.push(`${f}:${i + 1}`); });
     expect(bad).toEqual([]);
   });
 });

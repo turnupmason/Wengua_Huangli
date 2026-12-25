@@ -179,3 +179,30 @@ describe('在国外的首页：下次给谁打电话', () => {
     expect(await row('Asia/Shanghai', true)).not.toMatch(/打电话/);
   }, 60000);
 });
+
+describe('母亲节、父亲节（D-0047 第 156 条）', () => {
+  it('当天星期那行写节日名，头一天「明天」那行也写；平常周日不写', async () => {
+    const week = async (d: string) => { at(`${d}T10:00`); const { el } = await see('#/today', { tag: `west${d}` }); return [Z(el.querySelector('.leaf-week-fest')?.textContent), Z(el.textContent)]; };
+    expect((await week('2027-05-09'))[0]).toBe('母亲节');
+    expect((await week('2027-06-20'))[0]).toBe('父亲节');
+    expect((await week('2027-05-08'))[1]).toMatch(/明天 ?[^›]{0,8}母亲节/);
+    expect((await week('2027-05-16'))[1]).not.toMatch(/母亲节|父亲节/);
+  }, 60000);
+});
+
+describe('约 TA 那行', () => {
+  it('名字只说一遍；点开才有换人、放日历', async () => {
+    at('2026-12-26T10:00');
+    const { el } = await see('#/today', { jia: { name: '我', single: true, birth: '2007-06-20' } as never, ls: { 'huangli.ta.v1': { name: '学长', birth: '2006-10-05' } }, tag: 'ta1' });
+    const line = Z(el.querySelector('.ta-line')?.textContent);
+    expect(line).toMatch(/^今天/); expect(line.match(/学长/g)).toHaveLength(1); expect(line).not.toMatch(/换人/);
+  }, 60000);
+});
+
+describe('日历里带着属相点进来', () => {
+  it('先照属相说，不摊开生日表；没带属相、手机里什么都没存的照旧摊开', async () => {
+    at('2027-02-20T20:05');
+    const a = await see('#/today?d=2027-02-21&sx=%E4%B8%91&from=cal', { tag: 'sx1' });
+    expect(Z(a.el.textContent)).toMatch(/按属牛看的，填了生日更准/); expect(Z(a.el.textContent)).not.toMatch(/生日只存在这台设备上/);
+  }, 60000);
+});

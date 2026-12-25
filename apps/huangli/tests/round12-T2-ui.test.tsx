@@ -35,7 +35,11 @@ describe('只填了坟向（19-D）', () => {
   it('写「按坟的朝向」，不写「我家」', async () => {
     localStorage.setItem('huangli.fen', '"子"');
     const c = page('2026-12-24', '09:00');
-    await until(() => expect(T(c, '.leaf-ji-note')).toMatch(/扫墓祭墓，按坟的朝向不算吉日/));
+    // 第三十三批第 1 组：这句挪进「其余 N 件事」里头，点开才看
+    await until(() => expect(c.querySelector('.leaf-rest')).not.toBeNull());
+    const more = c.querySelector<HTMLDetailsElement>('.leaf-rest')!;
+    more.open = true; fireEvent(more, new Event('toggle'));
+    await until(() => expect(T(c, '.leaf-rest')).toMatch(/扫墓祭墓，按坟的朝向不算吉日/));
   }, 60_000);
 });
 
@@ -80,7 +84,7 @@ describe('常看', () => {
   it('没有好时辰的不说「不合适」，和选日子「平，可以签」一致（L01-C）；除夕到初三不推理发、签约（N03-5），出远门照推', async () => {
     jia({ birth: '1996-08-17' });
     const c = page('2027-01-05');
-    await until(() => expect(T(c, '.today-often-head')).toMatch(/^白天没好时辰，改挑这几天/));
+    await until(() => expect(T(c, '.today-often-head')).toMatch(/^最近的一天/) /* 交节那天上面刚说「照原来的时间就行」，标题不叫人改天（r14-7） */);
     await until(() => { const x = T(c, '.today-quick button'); expect(x).not.toMatch(/…/); expect(x).toMatch(/日(上吉|次吉|平)/); });
     expect(T(c, '.today-quick button').replace(/出远门[^|]*/, '')).not.toMatch(/2月[5-8]日/);
   }, 60_000);

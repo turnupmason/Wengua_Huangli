@@ -10,7 +10,7 @@ import { BOOKS_N, EVENT_LIST, showLabel, type EventId } from '../../src/domain/a
 import { newCommission, saveCommission } from '../../src/domain/pro';
 import { notices } from '../../src/domain/remind';
 import { dayGood } from '../../src/domain/goodHours';
-import { mineDays } from '../../src/domain/digest';
+import { mineDays, nice } from '../../src/domain/digest';
 import { talkOf } from '../../src/domain/talk';
 import { TODAY, add, cn, copyOf, dateIn, EVENTS, fill, htmlPage, nameOf, see, store, tap, tick, truth, zhisIn, type Page, type Who } from './kit';
 import { cut, line, type Hit, type Root } from './rules';
@@ -325,7 +325,8 @@ export const CROSS: Cross[] = [
       const l = line(p, /(非办不可就挑|平常办事挑|平常办事好时辰)/) ?? '';
       const span = (s: string) => new Set([...s.matchAll(/(\d+)–(\d+)/g)].flatMap((m) => Array.from({ length: (Number(m[2]) - Number(m[1])) / 2 }, (_, k) => Number(m[1]) + 2 * k)));
       const a = span(x.h ?? ''), b = span(l);
-      if (a.size && b.size && [...a, ...b].some((h) => !a.has(h) || !b.has(h))) out.push({ at: x.d, a: ['日历订阅、提醒、小组件', `时辰：${x.h}`], b: ['今日页', cut(l)] });
+      const can = nice(mineDays([x], () => undefined, { days: [] })[0].yi).length > 0; // 这天有能办的事：两边都得写上，一字不差（D-0047 第 159 条）
+      if (can && x.h ? !l.replace(/[\u2060\u200b]/g, '').includes(x.h) : a.size && b.size && [...a, ...b].some((h) => !a.has(h) || !b.has(h))) out.push({ at: x.d, a: ['日历订阅、提醒、小组件', `时辰：${x.h}`], b: ['今日页', cut(l)] });
     }
     const cal = calendarOf(new URLSearchParams('k=day'), new Date()) ?? '';
     const say = notices({ daily: '08:00' }, `${TODAY}T07:00`, { days: rows, picked: [], home: [], gods: [] });
@@ -333,8 +334,9 @@ export const CROSS: Cross[] = [
       const t = talkOf(mineDays([x], () => undefined, { days: [] })[0], undefined).t; // 没填资料的，桌面上就是这句（domain/talk.ts）
       if (!cal.includes(t)) out.push({ at: x.d, a: ['日历订阅', '标题不同'], b: ['小组件', t] });
       const n = say.find((v) => v.at.startsWith(x.d));
-      // 响的时候已经过了的钟点不写（D-0044 第 6 条）
-      if (n && !n.body.includes(dayGood(x, 8).h)) out.push({ at: x.d, a: ['提醒', cut(n.body)], b: ['小组件', x.h ?? "" ] });
+      // 响的时候已经过了的钟点不写（D-0044 第 6 条）。有能办的事的那天一定带；大事缓的可以不写，写了就要一字不差（D-0047 第 159 条）
+      const h = dayGood(x, 8).h, can = nice(mineDays([x], () => undefined, { days: [] })[0].yi).length > 0, wrote = /\d–\d/.test((n?.body ?? '').replace(/(理发|搬家)[^。]*。/g, '') /* 那一件自己的钟点 */);
+      if (h && (!n || ((can || wrote) && !n.body.includes(h)))) out.push({ at: x.d, a: ['提醒', cut(n?.body ?? '没有这条')], b: ['小组件', x.h ?? "" ] });
     }
     return out;
   } },

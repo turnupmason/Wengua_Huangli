@@ -10,7 +10,7 @@ import { BIG_NAME } from '../domain/plain';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import { awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
-import { readFamily } from './family';
+import { mournYear, readFamily } from './family';
 import { isCare, VAX } from '../domain/after';
 import { answerOf, eventState, healing, jiPast, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
@@ -76,7 +76,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const kai = own.filter((x) => x.event === 'kaiye' || x.name === '年后开工' /* 存着不带事项 */), isAgain = (x: { name: string }) => /开工|复工|开年|年后/.test(x.name);
   const open = kai.find((x) => x.date > today && !isAgain(x)), r = readRemind();
   const sang = [...jiPast(), ...memo.filter((x) => x.sang).map((x) => x.date), ...own.filter((x) => x.sang).map((x) => x.date)];
-  const sad = (d: string) => sang.includes(d) || readFamily().some((x) => x.kind === 'ji' && !!x.from && d >= x.from && gapDays(d, x.from) < 49) || own.some((x) => x.sang && Math.abs(gapDays(x.date, d)) <= 7);
+  const sad = (d: string) => sang.includes(d) || mournYear(d, 100) || own.some((x) => x.sang && Math.abs(gapDays(x.date, d)) <= 7);
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
     days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every, guest }) => ({ name, date, sang, event, every, guest }))],
@@ -88,10 +88,11 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),
     open: open?.date,
     did: open && ticked(open),
-    // 过世当天算第一天，七七是第四十九天
+    // 过世当天算第一天，满一百天为止（原来到七七，D-0047 第 155 条）
     sad,
     rested: (d) => own.some((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && isCare(x.name, x.event) && !VAX.test(x.name)),
-    mourn: (d) => sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
+    year: mournYear,
+    mourn: (d) => sad(d) || sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),
     again: kai.find((x) => x.date > today && isAgain(x))?.date,
     fin: (d) => own.find((x) => x.date === d && x.event && !LITTLE.has(x.event) && answerOf(x) && answerOf(x) !== 'moved'),

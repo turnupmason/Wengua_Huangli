@@ -104,7 +104,10 @@ describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一
     r.unmount();
     r = await pick('titai', '2026-12', { sets: [Y2] });
     expect(T(r, '.alm-calnote')).not.toContain('最好的一天是');
-    expect(T(r, '.pick-sum-row')).not.toContain('本月最好');
+    // 第三十三批：卡上一天一行。「最好」只给等级排第一的那天，离满月最近的那天只叫「最近的好日子」（fix14 K20）
+    const rows = [...r.container.querySelectorAll('.pick-sum-row')].map((e) => e.textContent ?? '');
+    expect(rows.filter((x) => x.includes('最好的一天'))).toEqual([expect.stringMatching(/^12月27日（周日） 上吉/)]);
+    expect(rows.find((x) => x.includes('满月后最近的好日子'))).not.toContain('最好');
     r.unmount();
   }, 90_000);
 });
