@@ -906,7 +906,7 @@ function YearTool() {
                   '种地、出远门请看天气预报。',
                 ]}
               />
-              <ShareBar key={ran} tool="古书论年" path="nianjing" big={`${y}年：${gz}${shu}年`} lines={[dmHead && `《地母经》说${dmHead.replace(/[，；]$/, '')}`, yq && `气候（老说法）：${yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}`, long && `几龙治水：${long.split('、')[0]}`].filter((x): x is string => !!x)} />
+              <ShareBar key={ran} tool="古书论年" path="nianjing" big={`${y}年：${gz}${shu}年`} lines={[dmHead && `《地母经》说${dmHead.replace(/[，；]$/, '')}`, yq && `气候（老说法）：${yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}` /* 和页面那一行同一句 */, long && `几龙治水：${long.split('、')[0]}`].filter((x): x is string => !!x)} />
               <More title="两部古书的原话（《地母经》《素问》）">
                 <BookEntries entries={res} />
               </More>
@@ -1424,7 +1424,7 @@ function MenshuiTool() {
                   ...(res.jian && !res.jian.ok ? ['门已经这样偏的，照常住，不必为它改门；还没装的，装正就好。'] : []), // 余项 9
                 ]}
               />
-              <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`${poss(main.hq)}：别开门` /* 大字是结论（页面头一句的前半），不是题目 */} lines={[`大门朝${menXiang(res.shan).dir}，门和排水口别朝${poss(main.hq)}` /* 两句并一条：填了兼向、来龙时也不超过五条（D-0047 第 53 条） */, `怕路和河冲来：${poss(main.sha)}`, ...(goodG.length ? [`路和河从这几方来好：${goodG.join('、')}`] : []), ...(res.jian ? [`门偏一点（坐${res.shan}兼${res.jian.with}）：${res.jian.ok ? '这样偏可以' : '最好别这样偏'}`] : []), ...(w.long ? [`五鬼运财：${w.linmen ? `合这一法，门开在${poss(w.men)}` : '不合这一法'}`] : [])]} />
+              <ShareBar key={JSON.stringify(ran)} tool="大门与水路方位" path="menshui" big={`${poss(main.hq)}：别开门` /* 大字是结论（页面头一句的前半），不是题目 */} lines={[`说的是大门朝${menXiang(res.shan).dir}的房子，排水口也别朝这边`, `怕路和河冲来：${poss(main.sha)}`, ...(goodG.length ? [`路和河从这几方来好：${goodG.join('、')}`] : []), ...(res.jian ? [`门偏一点（坐${res.shan}兼${res.jian.with}）：${res.jian.ok ? '这样偏可以' : '最好别这样偏'}`] : []), ...(w.long ? [`五鬼运财：${w.linmen ? `合这一法，门开在${poss(w.men)}` : '不合这一法'}`] : [])]} />
               <AskFang ask="门（或排水口）在哪一边？" spot={doorSpot} />
               <More title="整张方位图">
                 <PlanGrid
