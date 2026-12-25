@@ -277,7 +277,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
       {/* 第九轮 D9（x17-B3）：几件说法相同的并成一句（原来同一句连说三遍，一行放不下） */}
-      {(() => { const xs = ids.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); const by = new Map<string, string[]>(); for (const [id, t] of xs) { const k = tzDiffSay(t!.tier, t!.tzDiff); by.set(k, [...(by.get(k) ?? []), short(id)]); } return xs.length ? <TzDiffNote events={xs.map(([id]) => id)} text={[...by].map(([k, n]) => `${n.join('、')}：${k}`).join('；')} /> : null; })()}
+      {(() => { const xs = live.filter((id) => id !== 'kaoshi') /* 定了、办完的和写「照常考」的格子不写等级，也不提两边钟点（32h-6） */.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); const by = new Map<string, string[]>(); for (const [id, t] of xs) { const k = tzDiffSay(t!.tier, t!.tzDiff); by.set(k, [...(by.get(k) ?? []), short(id)]); } return xs.length ? <TzDiffNote events={xs.map(([id]) => id)} text={[...by].map(([k, n]) => `${n.join('、')}：${k}`).join('；')} /> : null; })()}
       {((xs) => <EventZoneNote events={xs} names={xs.map(short).join('、')} />)(ids.filter((id) => eventWhere(id) === 'cn'))}
       {/* 第六轮回归 C-11：看病听医院安排，不说挑时辰 */}
       {/* 第七轮 J2：凶日不说「日子定了就照常去」 */}
@@ -968,7 +968,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
         </p>
       )}
       {!z && <p className="zl-lead">{tidy(error ? (netShow ? errText(error, '时辰') : '连上网后自动显示。') : '正在排这一天的时辰…')}</p>}
-      {z && calm && <p className="zl-lead">{tidy(`${isSecret(due!.name, due!.event) ? '' : due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="dj-inline" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
+      {z && calm && <p className="zl-lead">{tidy(isOver(due!) ? '今天的事办完了。' /* 首句已经说「面完就好」 */ : `${isSecret(due!.name, due!.event) ? '' : due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="dj-inline" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
       {z && !calm && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
