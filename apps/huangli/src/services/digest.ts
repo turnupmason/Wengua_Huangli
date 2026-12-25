@@ -17,10 +17,10 @@ import { hoursFor } from './hours';
 import { expecting, gzFor, kidMarks, loadStore, meBirth, zhuFor } from './jia';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { pickDefaults } from './pickArgs';
-import { askedNone, biz, caresHair, comingDates, lastEvent } from './picked';
+import { askedNone, askedOnes, biz, caresHair, comingDates, lastEvent } from './picked';
 import { readRemind } from './remind';
 
-const DIGEST = 'huangli.digest.v5';
+const DIGEST = 'huangli.digest.v6';
 /** 这天的钟点按「我家」去掉冲主事的人的（L02-K：提醒叫他 15–17 点办事，首页说这个时辰冲他）。 */
 export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: string; off?: string[] } {
   if (!x.z) return x;
@@ -43,7 +43,7 @@ async function load(today: string, tzn: string): Promise<DigestDay[]> {
     left = x && x.tzn === tzn && x.rules === RULESET_TAG ? x.days.filter((d) => d.d >= today) : [];
     if (left[0]?.d === today && left.length >= 28) return left;
   } catch { /* 坏了就重取 */ }
-  try { for (const k of ['huangli.digest.v1', 'huangli.digest.v2', 'huangli.digest.v3', 'huangli.digest.v4']) localStorage.removeItem(k); } catch { /* 存不了的也清不了 */ }
+  try { for (const k of ['huangli.digest.v1', 'huangli.digest.v2', 'huangli.digest.v3', 'huangli.digest.v4', 'huangli.digest.v5']) localStorage.removeItem(k); } catch { /* 存不了的也清不了 */ }
   try {
     const r = await fetch(`${apiBase()}/api/almanac/digest?d=${today}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`);
     if (!r.ok) throw new Error(`digest ${r.status}`);
@@ -102,6 +102,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     trade: biz() || !!r.ya || !!r.moon || !!r.gods?.length || lastEvent() === 'jisi' || !!j.places?.some((p) => p.shop),
     noHair: !caresHair(),
     hairRare: askedNone(),
+    asks: ((f) => (l: string) => { const e = ID.get(l); return !!e && f(e); })(askedOnes()),
     wed: !j.single && (!!j.pregnant || (j.kids ?? []).some((k) => k.birth <= today) || own.some((x) => x.event === 'jiaqu' && x.name !== '领证' && x.date < today) || readFamily().some((x) => x.kind === 'wed')),
   };
 }
@@ -127,7 +128,7 @@ export async function myDigest(quiet = false): Promise<DigestDay[]> {
     for (let i = 0; i < days.length; i += 8) {
       const part = days.slice(i, i + 8);
       // 接口一次最多 8 天 16 件；没选新人生肖的婚嫁没有结论，不问
-      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(x.k ? ['理发剃头'] : []), ...(all ? [...(x.ji[0] === '大事' ? BIG4 : x.ji), ...(x.p.k ? [x.p.k] : [])] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
+      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(x.k ? ['理发剃头'] : []), ...(all ? [...BIG4, ...x.ji, ...(x.p.k ? [x.p.k] : [])] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
       for (let k0 = 0; k0 < items.length; k0 += 16) {
         const some = items.slice(k0, k0 + 16);
         const r = await fetchOften(part[0].d, part.length, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));

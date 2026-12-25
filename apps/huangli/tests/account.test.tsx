@@ -241,7 +241,7 @@ it.each([['month', '月度会员'], ['year', '年度会员']])('官网 %s 选择
   try {
     history.replaceState(null, '', '#/pick?join=1&plan=' + plan);
     const guest = sheet(null, ent('free'), 'join');
-    expect(screen.getByText(whole(/登录后确认/)).textContent).toContain(label);
+    expect(screen.getByText(whole(/登录后确认/)).closest('.acct-pitch-price')!.textContent).toContain(label); // 价格改成一档一行，小字按逗号分块（第三十三批）
     guest.unmount();
     sheet(USER, ent('free'), 'join');
     expect(screen.getByText('官网已选').closest('button')?.textContent).toContain(label);
