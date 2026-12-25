@@ -33,8 +33,8 @@ export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', �
 export const VAX = /疫苗|打针|接种|预防针/;
 /** 办完要问一句的：成串的几件，加满月酒、百日宴、出远门、打疫苗。看病、考试、理发不问。 */
 export const asks = (name: string) => !!chainOf(name) || /^过户|^安灶$|^安门$/.test(name) || VAX.test(name) || /^(满月酒|百日宴|暖房|头一次出远门|出远门|出差|返程|年后开工|约会|相亲|见家长|表白|钓鱼|钓鱼捕鱼|露营|爬山|旅游|自驾)$/.test(name);
-/** 请了客、收了礼的，人情账里算哪一类；不是请客的给空。首页那张卡、第二天那条提醒都问它（N19g-1）。 */
-export const giftOf = (name: string, sang = false): string => (sang ? '' : /^结婚$|婚礼|婚宴|回门宴/.test(name) ? '结婚' : /满月|百日|周岁|抓周/.test(name) ? '满月、周岁' : /寿|生日/.test(name) ? '生日' : /乔迁|暖房|搬家酒/.test(name) ? '搬家' : /订婚/.test(name) ? '订婚' : /升学宴|谢师宴|酒席|宴客|请客/.test(name) ? '请客' : '');
+/** 请了客、收了礼的，人情账里算哪一类；不是摆酒的给空：过生日不算，寿宴、生日酒才算；外婆百日是做七（32h-2：给妈妈过完生日问「谁随了多少」）。首页那张卡、第二天那条提醒都问它（N19g-1）。 */
+export const giftOf = (name: string, sang = false): string => (sang ? '' : /^结婚$|婚礼|婚宴|回门宴/.test(name) ? '结婚' : /满月|百日(?!$)|^(宝宝)?百日$|周岁|抓周/.test(name) ? '满月、周岁' : /寿[宴酒]|[做大祝过]寿$|生日[宴酒会]/.test(name) ? '生日' : /乔迁|暖房|搬家酒/.test(name) ? '搬家' : /订婚/.test(name) ? '订婚' : /升学宴|谢师宴|酒席|宴客|请客|上梁/.test(name) ? '请客' : '');
 const NOUN = /礼$|酒$|宴$/;
 /** 问几天以内的；过了就不再问。 */
 export const ASK_DAYS = 7;

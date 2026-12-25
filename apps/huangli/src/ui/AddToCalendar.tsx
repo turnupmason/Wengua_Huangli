@@ -9,6 +9,7 @@ import { haptic } from '../services/haptic';
 import { HUSH, isSecret } from '../domain/secret';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { loadStore } from '../services/jia';
+import { withBits } from '../services/calBits';
 import { markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
@@ -52,7 +53,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
   try {
     const say = (d: IcsDay): IcsDay => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) });
     const hid = days.map((d) => (d.every ? d : hushDay(d, pickOf(d.url).ev?.id)));
-    const list = hid.map((d) => ({ ...say(d), ...(isLate(d) ? { late: true as const } : {}) }));
+    const list = hid.map((d) => ({ ...withBits(say(d)), ...(isLate(d) ? { late: true as const } : {}) }));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) { if (native) haptic(/^没/.test(native) ? 'bad' : 'ok'); return native; }
     // 标题写着「你记下的事」的，下载的文件、那句回话也不写真名（r24h-5：「文件」App 里、下载提示上旁人看得见「辞职.ics」）

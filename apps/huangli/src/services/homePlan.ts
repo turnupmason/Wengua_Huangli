@@ -413,6 +413,6 @@ export async function familyIcs(list: FamilyDay[], today: string, years = 5): Pr
   const bad = yanBad();
   return list.map((x) => (x.name === '你' ? { ...x, name: '我' } : x)).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, years)].map((o): IcsDay => {
     const early = x.kind === 'birth' ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
-    return { title: o.title, date: o.date, note: [o.lunar && `农历${o.lunar}`, o.note, early?.say, ...(x.kind === 'birth' && x.near && o.n === 1 ? [KID.周岁] /* r23f-5 */ : careOf({ title: o.title, note: o.note, sang: x.kind === 'ji', birth: x.kind === 'birth', near: x.near, child: isChild(x, o.n), date: o.date }))].filter(Boolean).join('。'), url: `${shareBase()}#/today?d=${o.date}&n=${encodeURIComponent(o.title)}&from=cal` /* 清掉以后点回来认得是谁的日子（32d-2） */, ahead: gap(o.date, tellOn(o.date, early)) };
+    return { title: o.title, date: o.date, note: [o.lunar && `农历${o.lunar}`, o.note, early?.say, ...(x.kind === 'birth' && x.near && o.n === 1 ? [KID.周岁] /* r23f-5 */ : careOf({ title: o.title, note: o.note, sang: x.kind === 'ji', birth: x.kind === 'birth', near: x.near, child: isChild(x, o.n), date: o.date }))].filter(Boolean).join('。'), url: `${shareBase()}#/today?d=${o.date}&n=${encodeURIComponent(o.title)}&yr=1&from=cal` /* 清掉以后点回来认得是谁的日子（32d-2），记回去还是每年来（32h-2） */, ahead: gap(o.date, tellOn(o.date, early)) };
   })).sort((a, b) => a.date.localeCompare(b.date));
 }

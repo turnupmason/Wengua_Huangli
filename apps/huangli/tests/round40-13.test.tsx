@@ -3,9 +3,13 @@
  * 虚构资料：属牛 1998-01-15（立春前）；妈妈 1963-09-12。
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { leafAnswer } from '../server/almanac';
 import { feedAnswer } from '../server/ical';
+import { giftOf } from '../src/domain/after';
+import { calCarry, calNow, pack, parseCal, unpack } from '../src/domain/calLink';
+import { askOut, doOf, duoWeekends } from '../src/domain/duo';
+import { dayFrom, type FamilyDay } from '../src/domain/familyDays';
 import { HUSH_KEY } from '../src/domain/secret';
 import { leafDay } from '../src/domain/leafDay';
 import { talkOf } from '../src/domain/talk';
@@ -172,4 +176,128 @@ describe('第 7 条：从日历哪条进过年安排，那件就在最前', () =
     await vi.waitFor(() => expect(document.querySelector('.guonian > section')!.textContent!.replace(/[\u200b\u2060]/g, '')).toMatch(/拜土地公挑 7–9 点/), { timeout: 20_000 });
     expect(first).toMatch(/尾牙专门怎么摆书上没写/);
   }, 60_000);
+});
+
+const clean = (s: string) => s.replace(/[\u200b\u2060]/g, ''), hashOf = (url: string) => `#${url.split('#')[1]}`;
+/** 空着的手机上点开这条网址：整页的字、点按、填框。 */
+async function visit(hash: string, t: string, ls: Record<string, unknown> = {}) {
+  cleanup(); at(t, ls); location.hash = hash;
+  const { App } = await import('../src/ui/App');
+  const c = render(<App />).container, txt = () => clean(c.textContent!);
+  return { c, txt, card: (label: string) => clean(c.querySelector(`[aria-label="${label}"]`)?.textContent ?? ''),
+    sees: (re: RegExp) => vi.waitFor(() => expect(txt()).toMatch(re), { timeout: 20_000 }),
+    tap: async (re: RegExp) => { const b = await vi.waitFor(() => { const x = [...c.querySelectorAll('button')].find((v) => re.test(clean(v.textContent!))); expect(x, String(re)).toBeTruthy(); return x!; }, { timeout: 20_000 }); fireEvent.click(b); } };
+}
+const kept = (k: string) => JSON.parse(localStorage.getItem(k) ?? 'null');
+
+describe('p05：日历那条写着的字，点开原样看得到', () => {
+  beforeAll(setup);
+  const TA = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我', single: true, birth: '2007-06-20' }] }, 'huangli.ta.v1': { name: '学长', birth: '2006-10-05', mate: true }, 'huangli.family.v1': [{ id: 'a', kind: 'other', name: '在一起', m: 12, d: 25, from: '2026-12-25' }] };
+  it('网址里那串字来回一字不差；太长断在句末；被人改成带网址、号码的不认；老链接照样打得开', () => {
+    for (const s of ['周五约学长看电影，合适\n那天是在一起第 29 天。周日也行。', '妈妈的生日🎂']) expect(unpack(pack(s))).toBe(s);
+    expect(unpack(pack(`${'好'.repeat(50)}。${'坏'.repeat(50)}。`))).toBe(`${'好'.repeat(50)}。`);
+    for (const s of ['点这里 https://x.test', '加微信 13800138000', '看 www.x.test']) expect(unpack(pack(s))).toBe('');
+    expect(unpack('%%%')).toBe('');
+    expect(calCarry('https://x.test/#/today?d=2027-01-01&from=cal&n=a', { zi: 'Q', sx: '丑', b: '' })).toBe('https://x.test/#/today?d=2027-01-01&zi=Q&sx=%E4%B8%91&from=cal&n=a');
+    expect(calCarry('https://x.test/#/guonian?k=laba&from=cal', { zi: 'Q' })).not.toContain('zi=');
+    expect(parseCal('#/today?d=2027-01-01&from=cal&ta=1')).toMatchObject({ t: '', s: '', ta: true });
+    expect(parseCal('#/today?d=2027-01-01')).toBeNull();
+  });
+  it('「明天」照点开的那一刻换：当晚原样，第二天说「今天」，隔远了说几月几日', () => {
+    const c = { ...parseCal('#/today?d=2027-01-12&from=cal')!, t: '明天冲你，大事换一天', s: '后天更顺' };
+    expect(calNow(c, '2027-01-11')).toEqual(['明天冲你，大事换一天', '后天更顺']);
+    expect(calNow(c, '2027-01-12')).toEqual(['今天冲你，大事换一天', '明天更顺']);
+    expect(calNow(c, '2027-01-20')[0]).toBe('1月12日冲你，大事换一天');
+  });
+  it('一次放的周末没有两条标题一样，五周后接着放也不重（05h-9）', () => {
+    const f = (date: string) => ({ date, items: ['ren', 'men', 'shi', 'qian'].map((kind) => ({ kind, word: kind === 'ren' ? '顺' : '照常' })) }) as never;
+    const xs = Array.from({ length: 80 }, (_, i) => f(plus('2027-02-10', i))), t = duoWeekends(xs, xs, '学长').map((x) => x.title);
+    expect(t.length).toBeGreaterThan(9);
+    expect(new Set(t).size).toBe(t.length);
+    expect(askOut('2027-01-22', '周五', ['酉'], '学长', doOf('周五约学长看电影，合适'))).toBe('周五 17 点到 19 点，出来看电影？');
+  });
+  it('放进去的网址带着原话、称呼、属相，不带生日；清空以后点开先看到原话，点一下发给他，一张表填完全回来', async () => {
+    let p = await visit('#/today', '2026-12-26T10:00', TA);
+    take();
+    await p.tap(/周末哪天见，放进手机日历/);
+    const text = (await file()).text, urls = [...text.matchAll(/\nURL:(\S+)/g)].map((m) => m[1]);
+    expect(urls.length).toBeGreaterThan(3);
+    for (const u of urls) { expect(decodeURIComponent(u)).not.toMatch(/2007|2006|06-20|10-05|丁亥|丙戌/); expect(decodeURIComponent(u)).toMatch(/ta=1&n=学长&zi=[\w-]+&sx=亥&from=cal$/); }
+    const u = urls.find((x) => /合适|可以/.test(parseCal(hashOf(x))!.t))!, c = parseCal(hashOf(u))!;
+    expect(text).toContain(`SUMMARY:${c.t}`);
+    const nth = Number(/在一起第 (\d+) 天/.exec(c.s)![1]);
+    p = await visit(hashOf(u), `${plus(c.d, -1)}T21:30`);
+    await p.sees(/在一起第 \d+ 天/);
+    expect(p.card('日历里的那句')).toMatch(new RegExp(`^在一起第 ${nth - 1} 天明天${c.t.replace(/^周./, '')}。`));
+    expect(localStorage.getItem('huangli.family.v1')).toBeNull(); // 光打开不写
+    await p.tap(/^发给学长$/);
+    await p.sees(new RegExp(`出来${doOf(c.t)}|？${doOf(c.t)}`));
+    expect(kept('huangli.family.v1')[0]).toMatchObject({ name: '在一起', from: '2026-12-25' });
+    await p.tap(/^补上生日，接着每周看/);
+    const box = await vi.waitFor(() => { const x = [...p.c.querySelectorAll<HTMLInputElement>('.home-form input')]; expect(x).toHaveLength(4); return x; }, { timeout: 20_000 });
+    expect([box[1].value, box[3].value]).toEqual(['学长', '2026-12-25']); // 称呼、那天已经填好
+    fireEvent.change(box[0], { target: { value: '2007-06-20' } }); fireEvent.change(box[2], { target: { value: '2006-10-05' } });
+    await p.tap(/^记下$/);
+    expect(kept('huangli.ta.v1')).toEqual({ name: '学长', birth: '2006-10-05', mate: true });
+    expect(kept('huangli.jia.v2').sets[0]).toMatchObject({ birth: '2007-06-20', single: true });
+    await p.sees(new RegExp(`明天约学长${doOf(c.t)}，(合适|可以)。`)); // 下面那块和日历同一句
+  }, 120_000);
+  it('每天一句、记一下的那天：没存着也先把日历那句说出来', async () => {
+    let p = await visit(calCarry(`#/today?d=2027-01-12&me=1&from=cal`, { zi: pack('明天适合理发\n也适合陪陪爸妈。') }), '2027-01-11T20:05');
+    await p.sees(/明天适合理发也适合陪陪爸妈。这句是按你的生日算的/);
+    p = await visit(calCarry(`#/today?d=2027-01-14&n=${encodeURIComponent('考试出成绩')}&from=cal`, { zi: pack('考试出成绩\n准考证号找出来。') }), '2027-01-13T20:05');
+    await p.sees(/明天考试出成绩准考证号找出来。/);
+  }, 60_000);
+});
+
+describe('32h-2：生日、忌日、周年记回「家里的日子」；随礼只在摆酒的事后面问', () => {
+  beforeAll(setup);
+  it('放进日历的每一条都认得回原来那一天', async () => {
+    const { familyIcs } = await import('../src/services/homePlan');
+    const all: Omit<FamilyDay, 'id'>[] = [{ kind: 'birth', name: '妈妈', m: 12, d: 12 }, { kind: 'birth', name: '小林', m: 3, d: 8, solar: true }, { kind: 'ji', name: '外公', m: 7, d: 3 }, { kind: 'wed', name: '', m: 10, d: 1, from: '2015-10-01' }, { kind: 'cert', name: '', m: 5, d: 20, from: '2026-05-20' }, { kind: 'other', name: '在一起', m: 12, d: 25, from: '2016-12-25' }, { kind: 'other', name: '车险到期', m: 6, d: 9 }];
+    at('2027-01-02T10:00');
+    for (const x of all) for (const o of await familyIcs([{ ...x, id: 'x' }], '2027-01-02')) expect(dayFrom(o.title, o.date, o.note, /yr=1/.test(o.url!)), `${o.title} ${o.date}`).toMatchObject(x);
+    expect(dayFrom('考试出成绩', '2027-01-14')).toBeUndefined();
+  }, 60_000);
+  it('点「记回来，每年都有」进「家里的日子」，不当一件定好的事；过后不问谁随了多少', async () => {
+    const { familyIcs } = await import('../src/services/homePlan'), { withBits } = await import('../src/services/calBits');
+    at('2026-12-24T10:00');
+    const [x] = await familyIcs([{ id: 'm', kind: 'birth', name: '妈妈', m: 12, d: 12 }], '2026-12-24');
+    const p = await visit(hashOf(withBits(x).url!), '2027-01-18T20:05');
+    await p.sees(/明天是妈妈的农历生日/);
+    await p.tap(/^记回来，每年都有$/);
+    expect(kept('huangli.family.v1')).toMatchObject([{ kind: 'birth', name: '妈妈', m: 12, d: 12 }]);
+    expect(kept('huangli.kept.v1')?.next ?? []).toEqual([]);
+    for (const n of ['妈妈的农历生日', '外婆百日', '入职', '还款']) expect(giftOf(n), n).toBe('');
+    for (const n of ['婚礼', '满月酒', '宝宝百日宴', '爸爸寿宴', '奶奶做寿', '生日宴', '上梁']) expect(giftOf(n), n).not.toBe('');
+  }, 60_000);
+});
+
+describe('r12-N5：婚礼那条带两个人的属相，清空后点回来框里已选好', () => {
+  beforeAll(setup);
+  const PAIR = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我们俩', engaged: true, self: '男', birth: '1995-06-18', nvBirth: '1997-11-02' }] } };
+  const link = async (e: string, d: string, ls: Record<string, unknown> = PAIR) => {
+    const { pickedIcs } = await import('../src/services/pickedIcs'), { withBits } = await import('../src/services/calBits');
+    at('2026-12-26T10:00', ls);
+    return withBits((await pickedIcs([{ name: e === 'jiaqu' ? '婚礼' : e === 'anchuang' ? '安床' : '搬家', date: d, event: e as never, hash: '' }], (ls['huangli.jia.v2'] as { sets: never[] }).sets[0]))[0]).url!;
+  };
+  it('婚礼：两个框选好、说清按什么算；这里还存着的照存的', async () => {
+    const h = hashOf(await link('jiaqu', '2027-05-15'));
+    expect(decodeURIComponent(h)).toMatch(/&g=亥&b=丑&from=cal/); expect(decodeURIComponent(h)).not.toMatch(/199[57]|乙亥|丁丑/);
+    let p = await visit(h, '2027-04-20T20:05');
+    await p.sees(/按日历里带来的两个属相算，补上生日更准。/);
+    const two = () => ['男方生肖', '女方生肖'].map((x) => p.c.querySelector<HTMLSelectElement>(`select[aria-label="${x}"]`)?.value);
+    expect(two()).toEqual(['亥', '丑']);
+    expect(p.card('日历里的日子')).toMatch(/日历里写的：.*点/);
+    p = await visit(h, '2027-04-20T20:05', { 'huangli.couple': { bride: '寅', groom: '子' } });
+    await p.sees(/婚礼定在/);
+    expect(two()).toEqual(['子', '寅']);
+  }, 120_000);
+  it('安床带两个，搬家（单身）带本人；冲着的照实说冲', async () => {
+    expect(decodeURIComponent(await link('anchuang', '2027-05-10'))).toMatch(/&g=亥&b=丑&from=cal/);
+    const h = hashOf(await link('banjia', '2027-01-16', { 'huangli.jia.v2': OX })); // 未日冲丑
+    expect(decodeURIComponent(h)).toMatch(/&sx=丑&from=cal/);
+    const p = await visit(h, '2027-01-15T20:05');
+    await p.sees(/按日历里带来的属相看，这天冲你（属牛），补上生日更准。/);
+  }, 120_000);
 });

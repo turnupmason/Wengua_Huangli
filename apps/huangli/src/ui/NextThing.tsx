@@ -8,9 +8,11 @@ import { ANNIV, asks, askSay, chainOf, doneOnce, doneSay, finWord, giftHash, gif
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { goAnyway, shareBase } from '../domain/calendarShare';
+import { calNow, type CalBack } from '../domain/calLink';
 import { leftSay } from '../domain/countdown';
 import { amLocal } from '../domain/decisive';
-import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
+import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
+import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
@@ -35,7 +37,7 @@ import { awayNian, babyOn, BabyAsk, nianOn, NianNext, TempleNext, Together, Trip
 import { closeTa } from '../services/ta';
 import { renoNow } from '../services/reno';
 import { RenoLine } from './RenoLine';
-import { lazyRetry, useRemote } from './common';
+import { animalOf, lazyRetry, useRemote } from './common';
 import { NoNotify, SettingsLink } from './NoNotify';
 import { endR, tidy, tidyUser, withGo } from './tidy';
 import './next.css';
@@ -586,20 +588,25 @@ function HoldAsk({ item, today, solo }: { item: LineItem; today: string; solo: b
 const away = () => hasNativeBridge() ? '这台手机上没存着这一天，可能清掉了；日历里的还在。' : '这个网页里没存着这一天。加过主屏幕的，从图标打开，都在那边；没加过的，可能清掉了，日历里的还在。';
 /** 从手机日历里那条点回来，这台设备上没有这一天了（L01-B、N01-1）：照定好的样子说，能再定一次。 */
 const BirthAgain = lazyRetry(() => import('./ForMe').then((m) => m.AskBirth), '填生日');
-export function FromCal({ name, event, date, today, fix }: { name: string; event: EventId; date: string; today: string; fix: () => void }) {
-  const n = daysTo(date, today);
-  const [fin, setFin] = useState(n < 0);
+export function FromCal({ c, name, event, date, today, fix, born }: { c: CalBack; name: string; event: EventId; date: string; today: string; fix: () => void; /** 两个人的事，去「我家」填两个人的生日 */ born: () => void }) {
+  const n = daysTo(date, today), pair = event === 'jiaqu' || event === 'dinghun', [t, s] = calNow(c, today);
+  // 属相是日历里带来的（calBits.ts）：婚礼、订婚照着算，别的事等级还是大家通用的，只说冲不冲
+  const sx = (z: string) => `属${animalOf(`?${z}`)}`, by = c.two ?? (c.sx ? [c.sx] : []), hit = by.find((z) => z && CHONG(dayGz(date)[1]) === z);
+  const look = pair ? '算' : c.two ? `看，这天${hit ? `冲${sx(hit)}的那位` : '不冲你们俩'}` : `看，这天${hit ? '' : '不'}冲${c.ren || '你'}（${sx(c.sx)}）`;
+  const [fin, setFin] = useState(n < 0), [jia] = useJia();
   if (fin) return <DoneCard item={{ name, event, date, sang: false }} today={today} say={n < 0 ? undefined : `${doneSay(name, false, event)}。`} away>{n < 0 && <p>{tidy(hasNativeBridge() ? '这台手机上没存着这件事，可能清掉了。' : '这个网页里没存着这件事。加过主屏幕的，从图标打开再记，都在那边。') /* L06g-2：直接给空格，填了图标里没有 */}</p>}</DoneCard>;
   return (
     <>
       <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${when(date, today)}`)}</h3>
+      {(s || (t && t !== name)) && <p>{tidyUser(`日历里写的：${[t !== name && t, s].filter(Boolean).join('，')}。`)}</p>}
+      {by.length > 0 && !meBirth(jia) && <p>{tidyUser(`按日历里带来的${c.two?.every(Boolean) ? '两个' : ''}属相${look}，补上生日更准。`)}</p>}
       <p>{tidyUser(`${n > 1 ? `还有 ${n} 天。` : ''}${goAnyway(event) ? '照常去。' : ''}${away()}`)}</p>
       <div className="next-thing">
         <div className="home-acts"><button type="button" className="is-main" onClick={fix}>再定一次</button>{n === 0 && <button type="button" onClick={() => setFin(true)}>{tidyUser(`${name}：已经${finWord(name)}`)}</button>}</div>
         <PrepList name={name} event={event} date={date} today={today} />
         {!hasNativeBridge() && <KeepNote />}
       </div>
-      <CalBirth />
+      {c.two && !meBirth(jia) ? <button type="button" className="next-link" onClick={born}>{withGo('补上两个人的生日')}</button> : <CalBirth />}
     </>
   );
 }
@@ -612,25 +619,31 @@ export function CalBirth() {
   return meBirth(jia) ? <p role="status">{tidy('生日记下了，今日页又能看今天对你怎样。')}</p> : !open ? <button type="button" className="next-link" onClick={() => setOpen(true)}>{withGo('以前填过生日的，也填回来')}</button> : <><Suspense fallback={null}><BirthAgain onDone={() => {}} /></Suspense></>;
 }
 
-/** 「每天一句」「周末约小林」从手机日历点回来，这个网页里没存着生日的：先说这句是怎么来的，再给填（N06g-2、N11g-3、N34g-2、L06g-2）。 */
-export function CalMine({ ta }: { ta?: boolean }) {
+/** 「每天一句」从手机日历点回来，这个网页里没存着生日的：日历里写着的先原样看得到（p05h），再说是怎么来的，给填（N06g-2、N11g-3、N34g-2、L06g-2）。「周末约小林」在 CalTa.tsx。 */
+export function CalMine({ c, today }: { c: CalBack; today: string }) {
+  const [t, s] = calNow(c, today);
   return (
-    <div className="next-ask" role="group" aria-label="日历里的那句">
-      <p>{tidy(`日历里那句是按${ta ? '你们俩' : '你'}的生日算的，${hasNativeBridge() ? '这台手机上没存着，可能清掉了。' : '这个网页里没存着。加过主屏幕的，从图标打开，都在那边。'}`)}</p>
-      {ta && <a className="next-link" href="#/today?ta=1">{withGo('没加过的，把 TA 再记一下')}</a>}
+    <section className="home-days is-card" aria-label="日历里的那句">
+      {t && <><h2>{tidyUser(t)}</h2>{s && <p>{tidyUser(s)}</p>}</>}
+      <p><small>{tidy(`${t ? '这句' : '日历里那句'}是按你的生日算的，${hasNativeBridge() ? '这台手机上没存着，可能清掉了。' : '这个网页里没存着。加过主屏幕的，从图标打开，都在那边。'}`)}</small></p>
       <CalBirth />
-    </div>
+    </section>
   );
 }
 
 /** 记一下的那天（出成绩、下一针）从手机日历点回来，这台手机上没有了：先说是哪件事，当场能记回去（N29-3）。 */
-export function CalMemo({ name, date, today, back }: { name: string; date: string; today: string; back?: () => void }) {
-  const n = daysTo(date, today);
+/** 生日、忌日、周年这类记回「家里的日子」，每年都来（32h-2：妈妈的农历生日记成了一件要办的事，过后还问谁随了多少）。 */
+export function CalMemo({ c, name, date, today, back }: { c: CalBack; name: string; date: string; today: string; back?: () => void }) {
+  const n = daysTo(date, today), own = dayFrom(name, date, c.s, /[?&]yr=1/.test(location.hash)), s = calNow(c, today)[1];
+  const keep = () => { back?.(); if (own) addFamily([own]); else keepDates('next', [...(readKept().next ?? []).filter((k) => fresh(k, today)), { name, date, hash: `#/today?d=${date}` }]); };
   return (
-    <div className="next-ask" role="group" aria-label="日历里的日子">
-      <p>{tidyUser(`${n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n)}${n < 0 ? '，已经过了' : `。${away()}`.slice(0, -1)}。`)}</p>
-      {n >= 0 && <div className="home-acts"><button type="button" onClick={() => { back?.(); keepDates('next', [...(readKept().next ?? []).filter((k) => fresh(k, today)), { name, date, hash: `#/today?d=${date}` }]); }}>记回来</button></div>}
-    </div>
+    <section className="home-days is-card" aria-label="日历里的日子">
+      <h2>{tidyUser((n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n, !!own)).replace('我的生日', '你的生日'))}</h2>
+      {n > 1 && <p>{tidy(when(date, today))}</p>}
+      {s && n >= 0 && <p>{tidyUser(s)}</p>}
+      <p><small>{tidy(n < 0 && !own ? '已经过了。' : `${n < 0 ? '今年的过了。' : ''}${away()}`)}</small></p>
+      {(n >= 0 || own) && <div className="home-acts"><button type="button" className="is-main" onClick={keep}>{own ? '记回来，每年都有' : '记回来'}</button></div>}
+    </section>
   );
 }
 
