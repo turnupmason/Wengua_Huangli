@@ -402,7 +402,7 @@ describe('行首的开括号顶到左边线、时辰名不拆（line-start 三�
     expect(li.textContent).toBe('「四十七年」是康熙四十七年。');
     const first = li.firstElementChild!;
     expect(first.className).toBe('alm-nw');
-    expect(first.textContent).toBe('「四十七');
+    expect(first.textContent).toBe('「四十七年」');
     expect(first.firstElementChild!.className).toBe('pq-l pq-0'); // 段首：公共样式把这一块顶到左边线
     expect(li.firstChild).toBe(first); // 前面没有单留一个「「」
     const mid = md('- 书里写的（十二）是月份，「申时」是时辰。\n').querySelector('li')!;
@@ -619,11 +619,10 @@ describe('第四轮：书里的字一个不改，只动排法（真机走查）'
     expect(bare(c.textContent)).toBe(s);
     expect(bare([...c.querySelectorAll('mark')].map((m) => m.textContent).join('|'))).toMatch(/^搬家\|.*通.*日.*\|搬家$/);
   });
-  it('窄格里「五月、七月」「四月初八」「申时辰」不从中间断', () => {
-    const c = md('## 甲\n\n| 月 | 日 |\n|---|---|\n| 五月、七月 | 四月初八 |');
-    const nw = [...c.querySelectorAll('td .tw, td .alm-nw')].map((e) => bare(e.textContent));
-    expect(nw.some((t) => t.startsWith('五月'))).toBe(true); expect(nw.some((t) => t.startsWith('七月'))).toBe(true);
-    expect([...c.querySelectorAll('td')].map((e) => bare(e.textContent))).toEqual(['五月、七月', '四月初八']);
+  it('窄格里「五月、七月」「四月初八」不从中间断', () => {
+    const c = md('## 甲\n\n| 月 | 日 |\n|---|---|\n| 正月、五月、七月、十月 | 四月初八 |');
+    expect([...c.querySelectorAll('td .alm-nw')].map((e) => bare(e.textContent))).toEqual(['正月、', '五月、', '七月、十月', '四月初八']);
+    expect([...c.querySelectorAll('td')].map((e) => bare(e.textContent))).toEqual(['正月、五月、七月、十月', '四月初八']);
   });
   it('搜到大表靠下的一行：滚到那一行眼前，不停在表头', async () => {
     const seen: string[] = [], was = Element.prototype.scrollIntoView, box = Element.prototype.getBoundingClientRect;
@@ -645,7 +644,7 @@ describe('第四轮：书里的字一个不改，只动排法（真机走查）'
     expect(cleanText('只是旧说，只作参考；挑日子看今日页。', {}, true)).toBe('只是旧说；挑日子看今日页。');
   });
   it('《玉匣记》用事、吉日、宜、忌的表，手机上一件事一块；没有的不列', () => {
-    const c = md('## 甲\n\n| 用事 | 吉日 | 宜 | 忌 |\n|---|---|---|---|\n| 祭祀 | 甲子、乙丑、丁卯、戊辰、辛未、壬申、癸酉、甲戌 | 天德 | — |\n| 祈福 | 壬申、乙亥、丙子、丁丑、壬午、癸未、丁亥、己丑 | 成日 | 破日 |');
+    const { container: c } = render(<Markdown path="dianji/x.md" links={links} gz src={'## 甲\n\n| 用事 | 吉日 | 宜 | 忌 |\n|---|---|---|---|\n| 祭祀 | 甲子、乙丑、丁卯、戊辰、辛未、壬申、癸酉、甲戌 | 天德 | — |\n| 祈福 | 壬申、乙亥、丙子、丁丑、壬午、癸未、丁亥、己丑 | 成日 | 破日 |'} />);
     expect(c.querySelector('.is-day-list')).toBeTruthy();
     expect(c.querySelectorAll('td.is-none')).toHaveLength(1);
     expect(css).toMatch(/\.is-day-list[^{]*td\.is-none/);
@@ -655,7 +654,7 @@ describe('第四轮：书里的字一个不改，只动排法（真机走查）'
   });
   it('资料里不留整理时的分隔号「｜」和「续）」「（下接」；刻龟图「契不｜方比」画的是中线，留着', () => {
     const walk = (d: string): string[] => readdirSync(resolve(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.md') ? [`${d}/${e.name}`] : []));
-    const bad = [...walk('../../docs/knowledge'), ...walk('../../docs/dianji')].flatMap((f) => cleanDoc(readFileSync(resolve(f), 'utf8'), {}).split('\n').filter((l) => (l.includes('｜') && !l.includes('契不｜方比')) || /（下接|月续）|类续）|风续）/.test(l)).map((l) => `${f}: ${l.slice(0, 60)}`));
+    const bad = [...walk('../../docs/knowledge'), ...walk('../../docs/dianji')].flatMap((f) => cleanDoc(readFileSync(resolve(f), 'utf8'), {}, f.replace('../../docs/', '')).split('\n').filter((l) => (l.includes('｜') && !l.includes('契不｜方比')) || /（下接|月续）|类续）|风续）/.test(l)).map((l) => `${f}: ${l.slice(0, 60)}`));
     expect(bad).toEqual([]);
   }, 60_000);
 });
