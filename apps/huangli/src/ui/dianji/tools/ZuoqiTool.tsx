@@ -1,5 +1,5 @@
 /** 推算「做七排期」。 */
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, useRef } from 'react';
 import { tidy } from '../../tidy';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { shareBase } from '../../../domain/shareBase';
@@ -52,7 +52,7 @@ export function ZuoqiTool() {
     const l = calc.now!.Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
     return `农历${l.getMonthInChinese()}月${l.getDayInChinese()}`;
   };
-  const [shared, setShared] = useState('');
+  const [shared, setShared] = useState(''), put = useRef(0);
   const week = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
   // 第六轮 I-18（D-0023 第 17 点）：排好的日期能复制、做成图发家族群；带农历
   const lines = (r: ZuoqiDay[]) => r.map((x) => `${x.label}：${cnDate(x.date)} ${week(x.date)}（${lunar(x.date)}）${x.note ? `，${x.note}` : ''}`);
@@ -101,7 +101,7 @@ export function ZuoqiTool() {
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
                     <button type="button" onClick={() => shareCard({ tool: '做七排期', list: true, big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
-                    <button type="button" disabled={!coming.length} onClick={async () => setShared(await cal.get().then((m) => m.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`), () => '没弄好：网断了或太慢，连上网再点一次。'))}>加到日历</button>
+                    <button type="button" disabled={!coming.length} onClick={async () => { if (Date.now() - put.current < 1500) return; put.current = Date.now(); /* 手快点两下只下一份 */ setShared(await cal.get().then((m) => m.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`), () => '没弄好：网断了或太慢，连上网再点一次。')); }}>加到日历</button>
                     {shared && <span role="status">{shared}{shared === cal.now?.NO_CALENDAR && <SettingsLink cal />}</span>}
                   </fieldset>
                   <p className="dj-scope">{tidy(coming.length ? `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。` : '这些日子都已过，不用加到日历。')}</p>

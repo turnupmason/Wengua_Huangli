@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { dayOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
@@ -93,7 +93,9 @@ export const calSaid = new Map<string, string>();
 export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '', auto = false, done }: { /** 放进去以后 */ done?: () => void;  /** 点「换掉」「再放一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const did = useRef(0);
   async function add() {
+    if (Date.now() - did.current < 1500) return; // 手快点两下：不下两份、不记成「换过一回」
     setBusy(true);
     setMsg('');
     try {
@@ -104,7 +106,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       const mum = ok && list.some((d) => !d.every && offLock(bare(d), pickOf(d.url).ev?.id)) ? '锁屏上不写是什么事。' : '';
       if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said + mum);
       setMsg((ok ? warn : '') + said + mum + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
-      if (ok) done?.();
+      if (ok) { did.current = Date.now(); done?.(); }
       if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); if (x.mark) putAsk(x.mark, nowClock().day); }
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。

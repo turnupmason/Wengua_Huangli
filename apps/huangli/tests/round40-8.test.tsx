@@ -305,3 +305,18 @@ describe('8.16 在微信里打开：存不了文件的，照实说，不当成�
     window.removeEventListener('huangli:said', on);
   });
 });
+
+it('8.07「放进手机日历」手快点两下：只下一份，也不记成「换过一回」', async () => {
+  localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: ['2027-03-06'] }));
+  const { CalendarButton } = await import('../src/ui/AddToCalendar');
+  URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
+  const down = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  const { container } = render(<CalendarButton name="搬家" days={() => [{ date: '2027-03-06', title: '搬家', url: 'https://x.test/#/pick?e=banjia&m=2027-03&d=2027-03-06' }]} />);
+  const b = container.querySelector('button')!;
+  fireEvent.click(b);
+  await waitFor(() => { expect(down).toHaveBeenCalledTimes(1); expect(b.disabled).toBe(false); });
+  fireEvent.click(b);
+  await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+  expect(down).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(localStorage.getItem('huangli.picked.info.v1')!)['banjia|2027-03-06']).not.toHaveProperty('w');
+});
