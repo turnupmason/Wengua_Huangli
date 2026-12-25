@@ -5,7 +5,8 @@
 import { useState, type ReactNode } from 'react';
 import { sqMarks, sqPad, sqPiece, tidy, tuck } from '../../tidy';
 import { BirthInput, ZhDate } from '../../JiaCard';
-import { people } from '../../../services/ta';
+import { readFamily } from '../../../services/family';
+import { exName, people } from '../../../services/ta';
 import { jiaNames, meBirth, useJia } from '../../../services/jia';
 import { daySay } from '../../TodayExtras';
 import { useMyLeaf, useOften } from '../../common';
@@ -17,7 +18,7 @@ import { LeadSay } from '../../LeadSay';
 import type { Home } from '../../../domain/homeSay';
 import { homeNow } from '../../../services/digest';
 import { XIU27, JIAO_JING, JIAO_XUANZE, WANG, XING, XING_TIP, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
-import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
+import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
@@ -183,6 +184,9 @@ export default function SuyaoTool() {
           const off = weekTiers.failed;
           const when = d.date === now.date ? '今天' : md(d.date);
           const rel = res.b && relation(res.a.xiu, res.b.xiu);
+          // 对方是另一半、家里人的，不说交朋友的话；里头有孩子、长辈的，也不提结婚
+          const kin = !!res.b && people(jia, now.date).some(([n, b]) => b === ran.b && !exName(n));
+          const blood = [...(jia.kids ?? []).map((k) => k.birth), ...readFamily().map((x) => x.kind === 'birth' && x.from)], wed = ![ran.a, ran.b].some((x) => blood.includes(x));
           const rows: [ReactNode, ReactNode][] = [
             // 来看星宿的先看星宿，黄历的结论收在最后（38-8）；和黄历说反的已经滤掉，不会两个说法（D-0040）
             ['宿曜怎么说', <>{todaySay}<small>{tidy(`${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '仅供参考；没连上网，还没和黄历对过。' : '仅供参考，和黄历说反的没有列。'}`)}</small></>],
@@ -191,7 +195,7 @@ export default function SuyaoTool() {
             ['黄历怎么说', <>{leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */))  : '办事以黄历为准。'}<small>{tidy('搬家、签约、理发、出远门这些能选日子的事，大小都')}<span className="alm-nw">以<a className="dj-inline" href="#/pick">选日子</a>为准</span></small></>],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
-          if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${XING[res.b.xiu]}。${jiaoSay(rel)}这里讲的是平日来往；结婚合不合，`)}<span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准</span></small></>]);
+          if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${XING[res.b.xiu]}。${jiaoSay(rel, kin)}这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准</span>}</small></>]);
           // 一周七天各落在哪一位、和黄历对过以后的宜忌：下面的一周表和「可以这样用」用同一份
           const wk = res.week.map((x, k) => {
             const q = { ...POS[x.pos.name], ...settle(x.pos.name, tierOf(k)) };
@@ -214,12 +218,12 @@ export default function SuyaoTool() {
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说
                 head={<>你的本命宿是{xiuHead(res.a.xiu)}</>}
-                say={tidy(`《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`)}
+                say={`《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`}
                 rows={rows}
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
               <Todo items={[...todo, '搬家、签约这类能选日子的大事，以「选日子」为准；宿曜当多一个参考就好。']} />
-              <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${d.date.slice(0, 4) === now.date.slice(0, 4) ? '' : `${Number(d.date.slice(0, 4))}年`}${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1）；不在今年的带年份，离了这一页看不出是哪年的 1 月 5 日 */, ...(res.b && rel ? [`两人平日来往：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
+              <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, `${d.date.slice(0, 4) === now.date.slice(0, 4) ? '' : `${Number(d.date.slice(0, 4))}年`}${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1）；不在今年的带年份，离了这一页看不出是哪年的 1 月 5 日 */, ...(res.b && rel ? [`两人平日${kin ? '相处' : '来往'}：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h"><span className="alm-nw">{`${md(res.week[0].date)}起一周，`}</span><span className="alm-nw">宿曜说宜不宜</span></h3>
                 <TagTable caption="接下来七天，宿曜说宜不宜" rows={wk.map(({ x, q }) => {
@@ -241,7 +245,7 @@ export default function SuyaoTool() {
                     <li>{tidy(`《宿曜经》：两人互相落在${GOOD(JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
                     <li>{tidy(`《选择》只算${GOOD(JIAO_XUANZE)}${rel.xuanze === rel.jing ? '，结论一样。' : rel.xuanze ? '。按它，你们两边都在这几位。' : '；按它，你们不是两边都在这几位。'}`)}</li>
                   </ul>
-                  <p>{tidy('这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。')}</p>
+                  <p>{tidy(kin ? '书里这一节讲的是交朋友；一家人处得好不好，还是看平日。' : '这里讲的是交朋友合不合，不是婚配；两人怎样相处，还是看平日的为人。')}</p>
                 </More>
               )}
               <More title="你的二十七宿排位表（三九秘宿）">
@@ -265,7 +269,6 @@ export default function SuyaoTool() {
                 <p>{tidy('本命宿只看出生的日子，不看几点。在国外出生的，也照填的这一天查农历，不换成北京时间：家里记的农历生日，就是出生那天黄历上的日子。')}</p>
                 <p>{tidy(`黄历上这天的值日宿是${d.xiu28}宿，那是二十八宿按天轮值的另一套；《宿曜经》按农历月日推，这天是${d.xiu}宿${d.xiu28 === d.xiu ? '，两边碰巧相同' : ''}。两套不要混看。`)}</p>
               </More>
-              <Basis>{tidy('出处：《宿曜经》《选择》（清代《古今图书集成》所收）。')}</Basis>
             </>
           );
         })()}

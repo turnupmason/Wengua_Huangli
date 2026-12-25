@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIFE, STARS, lifeOf } from '../src/domain/benming';
+import { WED_NOTE, LIFE, STARS, lifeOf } from '../src/domain/benming';
 import { birthGz } from '../src/domain/lichun';
 import { toBeijing } from '../src/services/jia';
 import { SHEN } from '../src/domain/lunarNext';
@@ -303,9 +303,9 @@ describe('宿曜本命宿', () => {
     expect(src).toContain("off ? '仅供参考；没连上网，还没和黄历对过。' : '仅供参考，和黄历说反的没有列。'");
     expect(src).toMatch(/off \? <>\{tidy\('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。'\)\}<button type="button" className="dj-inline" onClick=\{weekTiers\.retry\}>重试<\/button>/);
   });
-  it('出处的写法，没出结果时的页脚和结果里同一个', () => {
+  it('出处的写法：第四十轮起只在页底写一处，结果里不再另写', () => {
     const say = '《选择》（清代《古今图书集成》所收）';
-    expect(root('src/ui/dianji/DianjiView.tsx')).toContain(say); expect(root('src/ui/dianji/tools/SuyaoTool.tsx')).toContain(say);
+    expect(root('src/ui/dianji/DianjiView.tsx')).toContain(say); expect(root('src/ui/dianji/tools/SuyaoTool.tsx')).not.toContain(say);
   });
 });
 
@@ -315,7 +315,7 @@ describe('本命与流年', () => {
     expect(wen).toContain('大人見喜遠行有財'); expect(wen).toContain('婚姻嫁娶恐有肚腹之災');
     expect(Object.fromEntries(lifeOf('水星', '男'))).toMatchObject({ 钱: '出远门有财' });
     expect(LIFE.水星[1]).not.toHaveProperty('钱'); // 书上接着说「女人不利」
-    for (const s of ['男', '女']) expect(Object.fromEntries(lifeOf('金星', s)).感情).toContain('办婚事的');
+    expect(WED_NOTE.金星).toContain('办婚事的'); // r24h-6：原来放在「感情」一格，看感情的人得到一句肚子的病
     expect(STARS.水星.say).toContain('出远门有财'); expect(STARS.金星.say).toContain('办婚事的');
   });
   const run = async (birth: string, sex: RegExp) => {
@@ -346,10 +346,12 @@ describe('本命与流年', () => {
     const asPrinted = (s: string) => s.replace(/[，。；]/g, '').replace(/./g, (c) => fan[c] ?? c);
     expect(wen).toContain(asPrinted(STARS.金星.yuan!)); // 貴人見喜添人進口婚姻嫁娶恐有肚腹之災
     expect(wen).toContain(asPrinted(STARS.水星.yuan!).replace('無災難', '無灾難')); // 刻本这一处「灾」不作「災」
-    for (const s of ['男', '女']) { const v = Object.fromEntries(lifeOf('金星', s)).感情; expect(v).toContain('肚腹'); expect(v).not.toContain('肠胃'); }
+    // 三十三批 r24h-6：看感情的人不该得一句肚子的病——挪到「想结婚的」那行
+    for (const s of ['男', '女']) expect(Object.fromEntries(lifeOf('金星', s)).感情).toBeUndefined();
+    expect(WED_NOTE.金星).toContain('肚腹'); expect(WED_NOTE.金星).not.toContain('肠胃');
     expect(STARS.金星.say + STARS.金星.nv).not.toContain('肠胃');
     const t = text(await run('1997-06-01', /^男$/)); // 2027 年虚岁 31，男命值金星
-    expect(t).toContain('感情：办婚事的，书上说要留心肚腹上的毛病'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
+    expect(t).toMatch(/想结婚的可以办，挑好日子就行.*；书上说这年办婚事的，要留心肚腹上的毛病；避开下面几天/); expect(t).toContain('感情、钱书里没提到'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
     cleanup();
     expect(text(await run('1998-06-01', /^男$/))).toContain('原话：「男子福禄至，女子口舌侵。名曰福禄星，大人见喜，远行有财，添人进口；女人不利，无灾难，不宜渡河」。');
     cleanup();

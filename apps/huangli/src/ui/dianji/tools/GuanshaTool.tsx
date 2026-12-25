@@ -8,7 +8,7 @@ import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI } from '../toolKit';
-import { Answer, Basis, More, TagTable, Todo } from '../answer';
+import { Answer, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
 import { bzOf, counts, guansha, type Bz, type Hit } from '../../../domain/guansha';
@@ -153,7 +153,7 @@ export default function GuanshaTool() {
               tone={tone}
               head={head}
               // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
-              say={tidy(say)}
+              say={say}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
                 ...(hits.length ? [['对上的关', <>{`${hits.length} 个`}<small>{tidy('都是小时候多照看的意思，下面逐个说')}</small></>] as [string, ReactNode]] : []),
@@ -203,7 +203,6 @@ export default function GuanshaTool() {
                 </table>
               </div>
             </More>
-            <Basis>{tidy('出处：《鳌头通书》《臞仙肘后神枢》。都是旧时民俗，各地讲究不一。')}</Basis>
           </>
         )}
       </div>

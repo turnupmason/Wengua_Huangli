@@ -389,7 +389,9 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     const t = fold('各书的不同说法');
     expect(t).toContain('太岁：《协纪辨方书》引《选择宗镜》说太岁方带戊己、打头火、金神时必不可修');
     expect(t.match(/《选择宗镜》/g)!.length).toBe(t.match(/《协纪辨方书》引《选择宗镜》/g)!.length);
-    expect(result()).toContain('出处：《协纪辨方书》《永宁通书》《鳌头通书》《选择求真》《永吉通书》。');
+    // 第四十轮：出处只写在页底一处（书名点得开），结果里不再另写一行
+    expect(result()).not.toContain('出处：');
+    for (const b of ['《协纪辨方书》', '《永宁通书》', '《鳌头通书》', '《选择求真》', '《永吉通书》']) expect(TOOLS.find((t) => t.id === 'xiufang')!.books.join('')).toContain(b);
     cleanup();
     jia(TWO);
     render(<Tools id="menshui" />);

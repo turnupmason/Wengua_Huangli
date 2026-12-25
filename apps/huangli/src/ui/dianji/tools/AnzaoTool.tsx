@@ -8,7 +8,7 @@ import { gzOfYear, usePlace, useJia, yearGz } from '../../../services/jia';
 import { menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { JING_SHEN, TAIWEI, anzao, jingFang, type Anzao } from '../../../domain/anzao';
-import { Answer, AskFang, Basis, GONG8, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
+import { Answer, AskFang, GONG8, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { JIAZI, dayGz } from '../../../domain/ganzhi';
 import { lichunDay, lichunYear as zaoYear } from '../../../domain/lichun'; // 灶口朝哪边跟着立春年走
 import { readLocal } from '../../../services/pickArgs';
@@ -143,7 +143,7 @@ export default function AnzaoTool() {
               <Answer
                 tone="ji"
                 head={sayGood ? `${ran.year}年安灶：灶口朝${kou}，灶宜放在${goodG.join('、')}${extra.length ? `，另有 ${extra.length} 小格也可以` : ''}` : `${ran.year}年安灶：灶口朝${kou}；${avoidG.join('、')}大多不宜`}
-                say={tidy(`${String(zaoYear(nowParts().date)) === ran.year && !nowParts().date.startsWith(ran.year) ? `还没到立春（${cn(lichunDay(res.year + 1))}），眼下装灶还算${ran.year}年。` : ''}说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。${sayGood && extra.length ? `另外可以的小格：${words(extra)}，见下面「整张方位图」。` : ''}`)}
+                say={`${String(zaoYear(nowParts().date)) === ran.year && !nowParts().date.startsWith(ran.year) ? `还没到立春（${cn(lichunDay(res.year + 1))}），眼下装灶还算${ran.year}年。` : ''}说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。${sayGood && extra.length ? `另外可以的小格：${words(extra)}，见下面「整张方位图」。` : ''}`}
                 rows={[
                   ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small></>],
                   sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的地方宜忌不一，在下面点一下方位看")}</small></>] : ['宜放的方位', <>{nw(goodOnly.map(dirOf))}</>],
@@ -167,9 +167,9 @@ export default function AnzaoTool() {
                   spot={zaoSpot}
                 />
                 <ul className="fz-key k3">
-                  <li><Tag tone="ji">宜</Tag>{tidy("宜安灶：灶放在这里好")}</li>
-                  <li><Tag tone="xiong">不宜</Tag>{tidy("不宜安灶：灶不放这里")}</li>
-                  {ring.length > goodOnly.length + badOnly.length && <li><Tag tone="ping">两说</Tag>{tidy("吉、凶两种说法都有，避开更稳妥")}</li>}
+                  <li><Tag tone="ji">宜</Tag><span>{tidy("宜安灶：灶放在这里好")}</span></li>
+                  <li><Tag tone="xiong">不宜</Tag><span>{tidy("不宜安灶：灶不放这里")}</span></li>
+                  {ring.length > goodOnly.length + badOnly.length && <li><Tag tone="ping">两说</Tag><span>{tidy("吉、凶两种说法都有，避开更稳妥")}</span></li>}
                 </ul>
               </More>
               <More title="灶口为什么朝这边">
@@ -201,7 +201,6 @@ export default function AnzaoTool() {
                   {[...new Set(jing.split.map(([, q]) => q))].map((q) => <p key={q}>{tidy(`${words(jing.split.filter(([, x]) => x === q).map(([c]) => c))}：「${q}」`)}</p>)}
                 </More>
               )}
-              <Basis>{tidy('出处：《剋择讲义》《造命宗镜集》。')}</Basis>
             </>
           );
         })()}

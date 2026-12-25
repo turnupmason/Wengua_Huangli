@@ -11,7 +11,7 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
 import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
-import { Answer, Basis, More, Todo } from '../answer';
+import { Answer, More, Todo } from '../answer';
 import { cnDate } from '../Tools';
 import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { DateBox } from '../../DateBox';
@@ -102,7 +102,7 @@ export default function YingqinTool() {
               <Answer
                 tone="ji"
                 head={head1}
-                say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。说的是人面朝哪边，和婚车往哪边开不是一回事。`)}
+                say={`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。说的是人面朝哪边，和婚车往哪边开不是一回事。`}
                 rows={rows.map(([k, v, sub]) => [k, <>{v}<small>{tidy(sub)}</small></>])}
               />
               <Todo
@@ -137,7 +137,6 @@ export default function YingqinTool() {
                   </table>
                 </div>
               </More>
-              <Basis>{tidy('出处：《诹吉便览》《协纪辨方书》《星历考原》。都是旧时的婚俗讲究；各地习俗不同，以当地长辈的说法为准。')}</Basis>
             </>
           );
         })()}
