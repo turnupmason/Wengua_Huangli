@@ -199,4 +199,12 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
     await face('#/pick?e=kaiye&m=2026-12', { member: true, tag: 'once', act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.pick-sum-row'); i++) await tick(10); await tick(200); note = c.querySelector('.alm-calnote')?.textContent ?? ''; } });
     expect(note).not.toMatch(/没有宜|最近/);
   });
+  it('忌日那天的周末不往上推；排到的那天正好是忌日，写一声（N37g-1，搬家这类大事也一样）', async () => {
+    const { cardRows } = await import('../src/domain/pickCard');
+    const o = { month: '2027-01', today: '2027-01-10', weekend: (d: string) => new Date(d).getUTCDay() % 6 === 0 } as unknown as Parameters<typeof cardRows>[1];
+    const t = { top: 2, flat: 0, lead: { date: '2027-01-14', tier: '次吉' }, best: { date: '2027-01-14', tier: '次吉' }, weekend: { date: '2027-01-23', tier: '次吉' } } as unknown as Parameters<typeof cardRows>[0];
+    const days = (x: typeof o) => cardRows(t, x).map((r) => r.day.date);
+    expect(days(o)).toContain('2027-01-23');
+    expect(days({ ...o, sang: (d) => d === '2027-01-23' })).toEqual(['2027-01-14']);
+  });
 });
