@@ -25,6 +25,7 @@
   const css = (root, sel) => { const m = [...sel.matchAll(/:(has-text|text-is)\((["'])(.*?)\2\)/g)], vis = /:visible/.test(sel), clean = sel.replace(/:(has-text|text-is)\((["']).*?\2\)/g, '').replace(/:visible/g, ''); return [...root.querySelectorAll(clean)].filter((e) => (!vis || seen(e)) && m.every(([, k, , t]) => (k === 'text-is' ? norm(e.textContent) === norm(t) : norm(e.textContent).includes(norm(t))))); };
   const put = (e, v) => { Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype, 'value').set.call(e, v); };
   const fire = (e, ...t) => { for (const x of t) e.dispatchEvent(/^focus/.test(x) ? new FocusEvent(x, { bubbles: true }) : new Event(x, { bubbles: true })); };
+  const skip = () => { throw new Error('跳过'); }; window.Buffer ??= { from: (s) => s };
   class L {
     constructor(find) { this.find = find; }
     async one() { for (let k = 0; k < 60; k++) { const a = this.find(); const e = a.find(seen) ?? (k > 20 ? a[0] : null); if (e) return e; await sleep(100); } throw new Error('找不到'); }
@@ -44,12 +45,13 @@
     async blur() { const e = await this.one(); e.blur(); fire(e, 'focusout'); await sleep(60); } async focus() { const e = await this.one(); e.focus(); fire(e, 'focusin'); }
     async press(k) { const e = await this.one(); e.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); if (k === 'Enter' && e.form) e.form.requestSubmit(); e.dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })); }
     async innerText() { return (await this.one()).innerText; } async textContent() { return (await this.one()).textContent; } async inputValue() { return (await this.one()).value; } async getAttribute(n) { return (await this.one()).getAttribute(n); }
+    async allInnerTexts() { return this.find().map((e) => e.innerText); } async allTextContents() { return this.find().map((e) => e.textContent); } async isDisabled() { const e = await this.one(); return e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true'; } async isEnabled() { return !(await this.isDisabled()); } setInputFiles() { return skip(); }
     async isVisible() { return this.find().some(seen); } async isChecked() { const e = await this.one(); return e.checked ?? e.getAttribute('aria-checked') === 'true'; }
     async evaluate(f, a) { return f(await this.one(), a); } async evaluateAll(f, a) { return f(this.find(), a); } async scrollIntoViewIfNeeded() { (await this.one()).scrollIntoView({ block: 'center' }); }
     async waitFor({ state = 'visible' } = {}) { for (let k = 0; k < 100; k++) { const v = this.find().some(seen); if (v === (state === 'visible' || state === 'attached')) return; await sleep(100); } throw new Error('等不到 ' + state); }
   }
-  const root = new L(() => [document]); const skip = () => { throw new Error('跳过'); }; // 重开页面、拦网络这类步子只有 Playwright 能做，走到哪儿量到哪儿
-  const page = Object.assign(root, { waitForTimeout: (ms) => sleep(Math.min(ms, 400)), clock: { runFor: (ms) => sleep(Math.min(ms, 250)), install() {} }, evaluate: async (f, a) => f(a), reload: skip, route: skip, context: skip, waitForEvent: skip, on() {}, goto: async (u) => { location.hash = u.replace(/^[^#]*/, ''); await sleep(400); }, waitForFunction: async (f, a) => { for (let k = 0; k < 100; k++) { if (f(a)) return; await sleep(100); } throw new Error('等不到'); }, keyboard: { press: async (k) => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })) } });
+  const root = new L(() => [document]); // 重开页面、拦网络这类步子只有 Playwright 能做，走到哪儿量到哪儿
+  const page = Object.assign(root, { waitForTimeout: (ms) => sleep(Math.min(ms, 400)), clock: { runFor: (ms) => sleep(Math.min(ms, 250)), install() {} }, evaluate: async (f, a) => f(a), reload: skip, route: skip, context: skip, waitForEvent: skip, addInitScript: skip, on() {}, goto: async (u) => { location.hash = u.replace(/^[^#]*/, ''); await sleep(400); }, waitForFunction: async (f, a) => { for (let k = 0; k < 100; k++) { if (f(a)) return; await sleep(100); } throw new Error('等不到'); }, keyboard: { press: async (k) => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })) } });
   // 还写着「正在……」的不算好了
   const still = async (max = 25000) => { const t0 = performance.now(); for (let last = -1, same = 0; performance.now() - t0 < max && same < 5;) { await sleep(180); const t = document.body.innerText, l = t.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(t) ? Math.random() * 1e6 : 0); same = l === last ? same + 1 : 0; last = l; } };
   const main = async () => {

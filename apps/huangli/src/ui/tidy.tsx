@@ -102,7 +102,7 @@ function numNw(t: string, at: number): ReactNode[] {
   if (last < t.length) out.push(t.slice(last));
   return out;
 }
-/** 句尾带「›」的按钮：箭头和最后三个字不拆开，不单独掉到下一行（N14-新6）。 */
+/** 句尾带「›」的按钮：箭头和最后三个字不拆开，不单独掉到下一行（N14-新6）。弹性盒里箭头自占一格的（.fm-daily、.keep-line、.go-rows）别用它：一句话会被拆成几格。 */
 /** 末尾三个字；正好切在数字中间的（「还有 10 天」），整个数字一起带上（N15f-1）。 */
 const goTail = (s: string) => { let n = 3; while (/\d/.test(s.at(-n) ?? '') && /[\d–]/.test(s.at(-n - 1) ?? '')) n++; const cut = s.length - n, hit = [...s.matchAll(TOKEN)].find((m) => m.index < cut && cut < m.index + m[0].length && s.length - m.index <= 10); /* 切在「还有 43 天」「日子」中间的，整个词都跟着箭头走 */ return hit ? hit.index - s.length : -n; };
 export const withGo = (s: string): ReactNode => { const k = goTail(s), sm = sqMarks(s.slice(k), s.length > -k); return <>{tidy(s.slice(0, k).replace(/ $/, '\u00a0')) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}{sqPad(sm, 0) /* 「（周三） ›」整块不拆的，补的半格放块外面，同 Nw */}<span className="alm-nw">{sqPiece(s.slice(k), 0, sm, true)}<span className="go" aria-hidden="true"> ›</span></span></>; };
