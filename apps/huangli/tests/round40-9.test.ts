@@ -3,11 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { eventMonth } from '../server/almanac';
 import { dayFacts, baishiJi } from '../server/yuxiaji';
-import { GLOSS, JIANCHU_SAY, plainLine } from '../src/domain/plain';
+import { GLOSS, HE_SHANG, JIANCHU_SAY, plainLine, plainXz, SIXTY, XIONG_GLOSS } from '../src/domain/plain';
 import { shichenOf } from '../server/shichen';
 import { JIESU, jiesuOf, todayZiliao } from '../server/today-extra';
 import { say } from '../src/domain/say';
 import { seasons } from '../src/domain/season';
+import { hourBanSay } from '../src/domain/share';
 import { shenPlain } from '../src/domain/shenPlain';
 import { whyAsk } from '../src/domain/whyAsk';
 
@@ -16,7 +17,7 @@ const doc = (p: string) => readFileSync('../../docs/' + p, 'utf8'), src = (p: st
 describe('9.01 神煞半句话对《协纪辨方书》卷十一用事表', () => {
   const events: { name: string; yi: string[]; ji: string[] }[] = JSON.parse(doc('sources/data/B007-p385-399.json')).events;
   // 白话 → 书里的用事
-  const W: Record<string, string[]> = { 定亲: ['结婚姻', '纳采问名'], 搬家: ['般移'], 修房: ['修宫室'], 盖房: ['营建宫室'], 拜神: ['祭祀'], 祈福: ['祈福'], 求子: ['求嗣'], 赴任: ['上官赴任', '临政亲民'], 宴请: ['宴会'], 签约: ['立券交易'], 嫁娶: ['嫁娶'], 婚嫁: ['嫁娶'], 进人口: ['进人口'], 收账: ['纳财'], 栽种: ['栽种'], 开张: ['开市'], 出行: ['行幸遣使'], 看病: ['求医疗病'], 入学: ['入学'], 打扫: ['扫舍宇'], 理发: ['整容剃头'], 盖屋顶: ['苫盖'], 坐船渡水: ['乘船渡水'], 扎针: ['针刺'], 开仓: ['开仓库出货财'], 出钱: ['开仓库出货财'], 动土: ['兴造动土'], 修墙: ['修饰垣墙'], 补墙: ['补垣塞穴'], 安葬: ['安葬'], 破土: ['破土'], 打铁: ['鼓铸'], 帮人: ['施恩惠恤孤惸'], 递交文书: ['上表章'], 出远门的人回家: ['远回'] };
+  const W: Record<string, string[]> = { 定亲: ['结婚姻', '纳采问名'], 搬家: ['般移'], 修房: ['修宫室'], 盖房: ['营建宫室'], 拜神: ['祭祀'], 祈福: ['祈福'], 求子: ['求嗣'], 赴任: ['上官赴任', '临政亲民'], 宴请: ['宴会'], 签约: ['立券交易'], 嫁娶: ['嫁娶'], 婚嫁: ['嫁娶'], 进人口: ['进人口'], 收账: ['纳财'], 栽种: ['栽种'], 开张: ['开市'], 出行: ['行幸遣使'], 看病: ['求医疗病'], 入学: ['入学'], 打扫: ['扫舍宇'], 理发: ['整容剃头'], 盖屋顶: ['苫盖'], 坐船渡水: ['乘船渡水'], 扎针: ['针刺'], 开仓: ['开仓库出货财'], 出钱: ['开仓库出货财'], 动土: ['兴造动土'], 修墙: ['修饰垣墙'], 补墙: ['补垣塞穴'], 安葬: ['安葬'], 破土: ['破土'], 打铁: ['鼓铸'], 帮人: ['施恩惠恤孤惸'], 递交文书: ['上表章'], 忌远行回家: ['远回'] };
   // 书里另有写法、同一天的
   const AKA: Record<string, string[]> = { 普护: ['普护', '善护'], 小时: ['月建'], 致死: ['天吏'], 大败: ['大时'], 八龙: ['四忌', '四穷'], 七鸟: ['四忌', '四穷'], 九虎: ['四忌', '四穷'], 六蛇: ['四忌', '四穷'], 生气: ['生气', '开日'], 时阳: ['开日'] };
   const names = [...src('domain/shenPlain.ts').matchAll(/\['([^']+)', '([^']+)'\]/g)].flatMap((m) => m[1].split(' '));
@@ -167,12 +168,47 @@ describe('9.05 「《某某》说」照原书', () => {
     expect(doc('knowledge/zeri/B050-剋择讲义.md').includes('又称**河上翁杀**；犯之大凶，不能制化。理：择日四柱三合全局，回头杀本命')).toBe(true);
     expect(doc('knowledge/zeri/B089/07-¶9891-10767-卷十一杂用类.md').includes('犯者男家退财、女家穷')).toBe(true);
     expect(plainLine('《剋择讲义》六十女：年月日午戌寅全，犯丁丑女河上翁杀（三字全凶）')).toContain('对本人不利');
-    expect(say('这天逢属鸡的新郎的「河上翁杀」')).toContain('老书说两家破财');
+    expect(say('这天逢属鸡的新郎的「河上翁杀」')).toContain(`「河上翁杀」（${HE_SHANG}）`);
   });
   it('猖鬼日：别的书也有，日子不同、只忌上任应试，不说「别的书没这说法」', () => {
     const s = say('这天是《造命宗镜集》说的「猖鬼日」，书说百事不宜，别的书没这说法，只提醒');
     expect(s).toContain('《鳌头通书》等书的猖鬼日是另外几天，只忌上任、应试');
     expect(doc('knowledge/zeri/B013/part4-丧葬与山向.md').includes('猖鬼败亡：戊辰 戊寅 戊子 戊午 辛巳 辛丑 己丑 己亥 庚戌 壬戌 丁卯，忌上官应试出兵')).toBe(true);
+  });
+});
+
+describe('9.02 同一个神煞名，各处白话是同一句或它的前半句', () => {
+  const bare = (x: string) => x.replace(/^(?:古书|老书|旧)说/, ''), full: Record<string, string> = {};
+  const table = Object.fromEntries([...src('domain/shenPlain.ts').matchAll(/\['([^']+)', '([^']+)'\]/g)].flatMap((m) => m[1].split(' ').map((k) => [k, m[2]])));
+  for (const t of [GLOSS, XIONG_GLOSS, SIXTY, table, { 河上翁杀: HE_SHANG }]) for (const [k, v] of Object.entries(t)) if (bare(v).length > bare(full[k] ?? '').length) full[k] = v;
+  const same = (k: string, v: string) => bare(full[k]).startsWith(bare(v));
+  it('几张表：plain.ts 三张、shenPlain.ts 一张、河上翁杀', () => {
+    expect(Object.keys(table).length).toBeGreaterThan(130);
+    const bad = [GLOSS, XIONG_GLOSS, SIXTY, table].flatMap((t) => Object.entries(t).filter(([k, v]) => !same(k, v)).map(([k, v]) => `${k}：${v} ≠ ${full[k]}`));
+    expect(bad).toEqual([]);
+  });
+  it('句子里直接写的「某某（古书说……）」也照表', () => {
+    const names = Object.keys(full).sort((a, b) => b.length - a.length).join('|'), bad: string[] = [];
+    let n = 0;
+    for (const f of ['say.ts', 'share.ts', 'shenPlain.ts', 'plain.ts'])
+      for (const m of src(`domain/${f}`).matchAll(new RegExp(`(${names})日?」?（((?:古书|老书|旧)说[^（）$]+)）`, 'g'))) { n++; if (!same(m[1], m[2])) bad.push(`${f} ${m[1]}：${m[2]} ≠ ${full[m[1]]}`); }
+    expect(n).toBeGreaterThan(0);
+    expect(bad).toEqual([]);
+  });
+  it('六十女的名目：分享「时辰不要选」、详情那句、河上翁杀，说的都是表里那句', () => {
+    for (const [k, v] of Object.entries(SIXTY)) {
+      expect(plainLine(`《剋择讲义》六十女：年月日午戌寅全，犯丁丑女${k}（三字全凶）`), k).toContain(v);
+      if (k !== '孤辰寡宿') expect(hourBanSay([`按《剋择讲义》看女方的出生年，今年、本月、这天已有午、戌，时辰不要选寅时，否则犯「${k}」`]), k).toContain(`寅时（${v}）`);
+    }
+    expect(HE_SHANG.startsWith(SIXTY.河上翁杀)).toBe(true);
+  });
+  it('出生年的空亡日、羊刃，太阳时、太阴时：页面、分享、时辰都是同一个说法', () => {
+    expect(plainXz('本命旬空日（甲子旬空戌亥）')).toMatch(/「空亡」日，老书算小不利/);
+    expect(src('domain/share.ts')).toContain('出生年的空亡日（老书算小不利）');
+    expect(GLOSS.空亡.startsWith('老书算小不利')).toBe(true);
+    expect(plainXz('本命羊刃日（甲命刃在卯）')).toContain('「羊刃」日（小有不利）');
+    expect(plainLine('卯为女方本命（甲）羊刃：《选择求真》称四柱切忌多见')).toContain('「羊刃」（小有不利）');
+    expect(say('太阳时（《乌兔经》说；诸家注以为不是真太阳，只作参考）').slice(3)).toBe(say('太阴时（《乌兔经》说；诸家注以为不是真太阴，只作参考）').slice(3));
   });
 });
 
