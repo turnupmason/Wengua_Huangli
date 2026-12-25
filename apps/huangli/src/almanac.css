@@ -253,7 +253,7 @@
 .alm-list button.on { background: var(--ji-bg); box-shadow: inset 0 0 0 2px var(--zhu); }
 .alm-list .d { display: grid; justify-items: center; }
 .alm-list .d b { font: 600 var(--fs-2xl)/1.1 var(--hd); color: var(--ji); }
-.alm-list .d small { font: var(--fs-xs) var(--sn); color: var(--mo-3); }
+.alm-list .d small { white-space: nowrap; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 /* 候选卡：标题 17px 行高 1.5，理由 15px 行高 1.7（n4 建议 17／14；六档字号里取 15） */
 .alm-list .t b { display: block; font: 600 var(--fs-lg)/1.5 var(--bd); color: var(--mo); }
 .alm-list .t small { display: block; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }

@@ -97,7 +97,7 @@ export function drawScene(canvas: HTMLCanvasElement, x: TodayImageContent) {
   ctx.textBaseline = 'alphabetic';
   sideText(ctx, title, L + size / 2, TOP + 3 + lift, size, ink, 900);
   // 那句话：名字已经写成大字的不再说一遍
-  const said = hit && /^[：，]/.test(lead.slice(hit.name.length)) && lead.startsWith(hit.name) ? lead.slice(hit.name.length + 1) : lead;
+  const name = hit?.name ?? lunar /* 正月初二、初三 */, said = lead.startsWith(name) && /^[：，]/.test(lead.slice(name.length)) ? lead.slice(name.length + 1) : lead;
   ctx.textAlign = 'left'; ctx.fillStyle = ink;
   const { sum, step } = leadRows(ctx, said, R - L), tall = sum.length * step + 22 + rows.length * 70, top = TOP + ROUND * 2;
   // 圆窗底到二维码顶之间，话和宜忌这一块上下居中；话长的先离圆窗够 44，再往下排（左边到品牌还有空）

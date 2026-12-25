@@ -209,7 +209,7 @@ describe('这一批改的', () => {
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
     expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
     expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内不犯');
-    expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰。出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午、子相冲');
+    expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午、子相冲');
     expect(t).toContain(LATE_ZI);
   });
   it('关煞：日落前后（酉时）生的鸡飞关照算，旁边写明；白天生的照算、不提夜生', () => {

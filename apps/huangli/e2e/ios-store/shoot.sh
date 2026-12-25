@@ -16,9 +16,11 @@ start() { # 云端开机偶尔卡死：每次最多等 6 分钟，关掉重开�
   done
   bar
 }
-bar() { xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --operatorName '' --batteryState charged --batteryLevel 100; }
+TIME='--time 9:41' # 拨了真钟的那一步不能再盖假时间：锁屏的日期会变成 2000 年 1 月 1 日
+bar() { xcrun simctl status_bar "$udid" override $TIME --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --operatorName '' --batteryState discharging --batteryLevel 100; }
 speak() { # 手机系统换语言，重开才生效
   xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLanguages -array "$1"; xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLocale -string "$2"
+  xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleICUForce12HourTime -bool true # 中文系统是 24 小时制，状态栏会写成 09:41
   xcrun simctl shutdown "$udid"; start; sleep 10
 }
 ui() { # 跑一段界面测试，附件（图、读到的字）取到 $2
@@ -52,10 +54,10 @@ if [ "$STEP" = app ]; then
 else
   for z in ':简体:zh-Hans-CN:zh_CN' 'fan:繁体:zh-Hant-TW:zh_TW'; do
     IFS=: read -r fan dir lang loc <<< "$z"
-    [ -z "$fan" ] || speak "$lang" "$loc"
     real=$(date +%s); at=$(up)
-    sudo systemsetup -setusingnetworktime off >/dev/null 2>&1; sudo date -u 032901402027 >/dev/null
-    open_scene 8-分享图 $fan || true; sleep 5
+    sudo systemsetup -setusingnetworktime off >/dev/null 2>&1; sudo date -u 032901372027 >/dev/null
+    TIME=; xcrun simctl status_bar "$udid" clear; speak "$lang" "$loc" # 先拨钟再重开，桌面上别家的小组件（日历）才跟着换到那天
+    open_scene 8-分享图 $fan || true; sleep 15
     # 界面测试起步要几十秒，锁屏大钟会走过去：隔几秒按回 9:41
     (while :; do sudo date -u 032901412027.02 >/dev/null; sleep 8; done) & hold=$!
     ui testHomeShot "$OUT/过程/$dir-桌面"; ui testLockShot "$OUT/过程/$dir-锁屏"

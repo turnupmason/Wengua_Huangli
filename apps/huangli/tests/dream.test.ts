@@ -52,7 +52,7 @@ describe('解梦', () => {
   });
   it('释义不带编者按语、内部字样与英文', async () => {
     const all = await dreamIndex(files, {});
-    const bad = all.filter((d) => /【|注意：|整理|对照|[A-Za-z]{4,}/.test(d.text)).map((d) => `${d.name}：${d.text}`);
+    const bad = all.filter((d) => /【|注意：|整理(?!事情)|对照|[A-Za-z]{4,}/.test(d.text)).map((d) => `${d.name}：${d.text}`);
     expect(bad.slice(0, 5)).toEqual([]);
   });
   it('长词先认，不拆出单字条目（第二轮试用：「手机」认成「手」，「死去的老母亲」拆出「死」）', async () => {

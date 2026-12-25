@@ -43,7 +43,7 @@ describe('一个早上一条', () => {
     expect(one).toHaveLength(1);
     expect([one[0].at.slice(11), one[0].title]).toEqual(['08:00', '今天是宝宝满月']);
     expect(one[0].body).toMatch(/搬家还有 7 天。/);
-    expect(xs.find((x) => x.at === '2027-01-22T20:00')!.body).toMatch(/明天是腊月十五。/);
+    expect(xs.find((x) => x.at === '2027-01-22T20:00')!.body).toMatch(/明天是腊月十五，/);
   });
   it('N14-4：定下当天不催；N03-10：理发这类小事不提前 7 天说；放假那天的倒数挪到放假前（r14-A）', async () => {
     const xs = notices({ picked: true }, NOW, { days: [], picked: [pick({ date: plus(TODAY, 7), set: TODAY })] });

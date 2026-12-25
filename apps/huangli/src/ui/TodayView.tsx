@@ -618,7 +618,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const leafNow = useLeaf(date).data;
   // 朋友点开晚了，首句换成了别的：把发的人看到的那句跟在后面（N13f-6）
   const sent = useRemote<string>(showZone && date === clock.day && clock.h >= 18 /* 白天点开，首句本来就是同一句 */ && leafNow?.date === date ? `sent:${date}|${shared.get('tp') ?? ''}` : null, () => import('../services/talk').then((m) => m.shareSay(leafNow!, leafNow!.tiers))).data;
-  const fest = showZone && leafNow?.date === date ? festOpen(leafNow) : ''; // 过节发出去的头一句说节日，点开的人先看到同一句（38h-1）
+  const fest = showZone && leafNow?.date === date && !nianOf({ n: leafNow.festival, l: leafNow.lunarLabel }) /* 除夕到初三首句本来就是这一句，不说两遍 */ ? festOpen(leafNow) : ''; // 过节发出去的头一句说节日，点开的人先看到同一句（38h-1）
   // 官网快照可能在第一次绘制前就已就绪。若等普通 effect 才保存，立即刷新或断网
   // 会丢失已显示的日签和时辰。仅提交当前日期已有的结果，沿用一次请求和分区缓存。
   useLayoutEffect(() => {

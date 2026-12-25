@@ -250,8 +250,10 @@ it('理发当天的钟点存下就不改口，傍晚六点后问「剪了吗」�
   localStorage.clear(); vi.setSystemTime(new Date('2026-12-26T10:00'));
   const x = { event: 'titou' as const, name: '理发', date: '2026-12-27' }, first = await hourSay(x);
   expect(first).toMatch(/\d+–\d+/);
-  vi.setSystemTime(new Date('2026-12-27T19:30'));
+  vi.setSystemTime(new Date('2026-12-27T08:30'));
   expect(await hourSay(x)).toBe(first);
+  vi.setSystemTime(new Date('2026-12-27T23:30'));
+  expect(await hourSay(x)).toBe(''); // r35e-2：钟点都过了就不说，不叫人夜里再去
   const f = leafAnswer('2026-12-27') as AlmanacLeafData, t = { say: '今天定好了理发，别忘了去。' };
   expect([17, 18].map((h) => leadLine(t, f, [], undefined, '今天', { h }))).toEqual(['今天定好了理发，别忘了去。', '今天定好了理发，剪了吗？']);
   expect([17, 18].map((h) => leadLine({ ...t, say: '今天是考试的日子，证件带好，沉住气。' }, f, [], undefined, '今天', { h }))).toEqual(['今天是考试的日子，证件带好，沉住气。', '今天是考试的日子，辛苦了。']); // L01-U

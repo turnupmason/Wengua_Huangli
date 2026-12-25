@@ -12,7 +12,7 @@ import { calNow, type CalBack } from '../domain/calLink';
 import { leftSay } from '../domain/countdown';
 import { errandOf, shown } from '../domain/errand';
 import { amLocal } from '../domain/decisive';
-import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
+import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf, yearOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
@@ -638,7 +638,7 @@ export function FromCal({ c, name, event, date, today, fix, born }: { c: CalBack
   if (fin) return <DoneCard item={{ name, event, date, sang: false }} today={today} say={n < 0 ? undefined : `${doneSay(name, false, event)}。`} away>{n < 0 && <p>{tidy(hasNativeBridge() ? '这台手机上没存着这件事，可能清掉了。' : '这个网页里没存着这件事。加过主屏幕的，从图标打开再记，都在那边。') /* L06g-2：直接给空格，填了图标里没有 */}</p>}</DoneCard>;
   return (
     <>
-      <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${when(date, today)}`)}</h3>
+      <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${yearOf(date, today)}${mdOf(date)}（${weekOf(date)}）` /* 年份和已定那张卡同一个写法 */)}</h3>
       {(s || (t && t !== name)) && <p>{tidyUser(`日历里写的：${[t !== name && t, s].filter(Boolean).join('，')}。`)}</p>}
       {by.length > 0 && !meBirth(jia) && <p>{tidyUser(`按日历里带来的${c.two?.every(Boolean) ? '两个' : ''}属相${look}，补上生日更准。`)}</p>}
       {(hour.loading || hour.data) && <p className="next-says">{hour.data ? tidyUser(hour.data) : '\u00a0'}</p>}

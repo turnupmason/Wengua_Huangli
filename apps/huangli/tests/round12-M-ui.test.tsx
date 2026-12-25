@@ -161,7 +161,7 @@ describe('「我的」', () => {
     expect(screen.getByRole('link', { name: /^立碑/ }).closest('li')!.className).toBe('is-sang');
     cleanup(); localStorage.clear();
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/这个月还有这些12月22日 冬至.*初一十五12月23日 十五、1月8日 初一/);
+    expect(text()).toMatch(/这个月还有这些12月22日冬至.*初一十五12月23日十五、1月8日初一/);
   });
   it('L06-8：问的什么、掐到什么，当场能答准不准', () => {
     localStorage.setItem('huangli.asks', JSON.stringify([{ q: '店面谈得成吗', date: '2026-12-20', time: '09:00', gong: '大安', head: '安稳，事事顺' }]));
@@ -248,7 +248,7 @@ it('提醒页：周几响、早晚两颗、没取到会自己再试；宝宝的�
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00' }));
   render(<RemindView />);
   await act(async () => {});
-  expect(text()).toMatch(/宝宝满月、百日、周岁，提前几天/);
+  expect(text()).toMatch(/家里的日子生日、忌日、纪念日、宝宝满月这些：提前几天/);
   expect(screen.getAllByRole('switch').map((x) => x.closest('label')!.textContent)).not.toContain('宝宝满月、百日、周岁');
   expect(text()).toMatch(/没取到往后的日子，过一会儿自动再试/);
   await act(async () => { fireEvent.click(btn('晚上说明天')); });
