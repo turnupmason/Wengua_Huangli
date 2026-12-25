@@ -613,7 +613,7 @@ function yearOfZhi(w: string, now: Date): string {
 /** 只给程序与师傅看的说明（某某未计、请复核），不放进白话。 */
 export const isInternal = (s: string) => /未计|尚未计入|请师傅复核/.test(s);
 
-const liJueSay = (x: string) => (x === '离' ? '春分、夏至、秋分、冬至的前一天叫「四离」' : '立春、立夏、立秋、立冬的前一天叫「四绝」');
+export const liJueSay = (x: string) => (x === '离' ? '春分、夏至、秋分、冬至的前一天叫「四离」' : '立春、立夏、立秋、立冬的前一天叫「四绝」');
 const cleanup = (s: string) =>
   pengzuPlain(s)
     // 第八轮三 H2：丁日剃头《玉匣记》引彭祖百忌、《鳌头》剃头篇都忌，合成一句（aotouTitou 不再另说丁日）

@@ -33,7 +33,8 @@ const MILD: Record<string, string> = { 大安: '眼下平稳，照常就好', �
 function answerOf(gong: string, q: string): { head: string; say: string; kind: ReturnType<typeof askKindOf> } {
   const r = READ[gong], kind = q ? askKindOf(q) : 'other';
   // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
-  if (kind === 'other') return q ? { head: MILD[gong], say: '没认出问的是哪类事，只说这一课本身。换成「要不要……」「能不能……」再问，答得更具体。', kind } : { head: r.head, say: r.say, kind };
+  // 问「今天运气怎么样」的是随手看看，照没写问题的答，不说「没认出」
+  if (kind === 'other') return q && !/运[气势程]|顺不顺|[今这]一?[天会].{0,4}(?:怎么样|怎样|如何|好不好|顺利)/.test(q) ? { head: MILD[gong], say: '没认出问的是哪类事，只说这一课本身。换成「要不要……」「能不能……」再问，答得更具体。', kind } : { head: r.head, say: r.say, kind };
   if (kind === 'day' || kind === 'which') return { head: MILD[gong], say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。`, kind };
   return { head: ASK_SAY[gong][kind][0], say: r.say, kind };
 }
@@ -117,7 +118,7 @@ export default function XiaoliurenTool() {
         onRun={() => run()}
         stale={!!ran && !friend && (ran.q !== form.q || !sameHour(ran, form))}
       >
-        <label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
+        <label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
         <div className="dj-2col pro-wide">
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('time')}><label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>

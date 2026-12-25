@@ -84,7 +84,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '婚嫁日课',
     items: [
       // 第十一轮 r11-8：订婚、过大礼、结婚三个日子排一张单子；挑法同「选日子」的订婚定亲，默认不勾
-      { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '和「选日子」里的「订婚定亲」挑法相同，排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
+      { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表、定成日宜、建破日忌。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
       { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: `候选依${BOOKS_N}古书合看（《剋择讲义》专查忌日；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，这个月对新人或长辈不利的降一等；和新人生肖相害的日子、老讲究说新人宜缓的年份只提醒，同样好的日子里排后。只知一方生肖的，先按这一方挑。` },
@@ -117,7 +117,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       { id: 'dongtu', label: '装修开工', ancient: '动土', ruleEvent: 'zhuangxiu', needs: [], note: '按「室内装修」挑：只看日子，不论坐山、大门朝向；自建、新建要破土的，另看「破土动工」。填了宅主生日，再按生年看冲合。' },
       { id: 'anmen', label: '安门（装大门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了大门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了宅主生日，冲宅主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按大门朝向自定。' },
-      { id: 'anzao', label: '安灶', ancient: '安灶', ruleEvent: 'anzao', needs: [], note: '与「选日子」里的「安灶」挑法相同。' },
+      { id: 'anzao', label: '安灶', ancient: '安灶', ruleEvent: 'anzao', needs: [], note: '灶口朝哪边、要避开的方位，在推算「安灶方位」里看。' },
       { id: 'banjia', label: '入宅（入伙）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝；冲宅主生肖不宜。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
     ],
@@ -142,7 +142,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '丧事日课',
     items: [
       { id: 'chengfu', label: '成服（戴孝）', ancient: '成服', ruleEvent: 'chengfu', needs: [], note: '成服照礼办：旧礼在大殓以后，一般是过世后第三天（过世当天算第一天）；《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。这里从第三天（已过了就从今天）起列 5 天，按日子先后，等级照通书成服吉日表写，供参考；没填过世的日子从今天起列。' },
-      { id: 'chubin', label: '出殡（移柩）', ancient: '出殡、移柩', ruleEvent: 'chubin', needs: [], note: '与「选日子」里的「出殡」挑法相同：按离今天近的排；填了过世的人生日，冲过世的人生肖的差一些。' },
+      { id: 'chubin', label: '出殡（移柩）', ancient: '出殡、移柩', ruleEvent: 'chubin', needs: [], note: '按离今天近的排；填了过世的人生日，冲过世的人生肖的差一些。' },
       { id: 'anzang', label: '安葬（下葬）', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '与建房安葬日课的「安葬」挑法相同：候选依《安葬吉日》等古书合看；选了坟的坐山，按坐山筛；填了过世的人生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
   },

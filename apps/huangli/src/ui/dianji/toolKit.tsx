@@ -402,7 +402,7 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
         <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边；住公寓的看自家入户门，不是楼门，也不是窗。`}</Hint>
         <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
         {/* 与选好后出现的「已选」行等高，避免兼向、来龙和提交按钮突然下移。 */}
-        {!value && <p className="alm-jia-small">{optional ? '未选朝向（选填）' : '还没选大门朝向'}</p>}
+        {!value && <p className="alm-jia-small" style={at ? { visibility: 'hidden' } : undefined} /* 下面红字已经说了，不说两遍；高度留着 */>{optional ? '未选朝向（选填）' : '还没选大门朝向'}</p>}
       </div>
     </Bad>
   );

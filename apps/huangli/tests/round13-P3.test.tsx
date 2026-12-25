@@ -373,7 +373,7 @@ describe('约人：和首页「往后几天」同一处取（N14-新2）', () =>
     const act = async (c: HTMLElement) => { fireEvent.change(c.querySelector('.alm-search input')!, { target: { value: '约会' } }); await vi.waitFor(() => { if (!c.querySelector('.pick-meet')?.textContent?.includes('只列')) throw Error('没出来'); }, 8000); };
     const { el } = await see('#/pick', { jia, act });
     const t = el.querySelector('.pick-meet')!.textContent!;
-    expect(t).toMatch(/和首页「往后几天」一样/);
+    expect(t).not.toContain('一样'); // 两页给的是同样几天就行，不用说出来（第三十三批）
     for (const d of want) expect(t, d).toContain(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`);
   });
 });

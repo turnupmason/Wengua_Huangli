@@ -1,9 +1,11 @@
 /* 推算首页（#/tuisuan）：第十轮 p22-8、p21-6——「常用」四项在最上，手机两列小卡，二十项两屏内看完 */
 .app .dj-tuisuan > .dj-head { margin-bottom: 8px; }
 .app .dj-tuisuan .dj-tools-h { margin: 0 0 2px; font: 600 var(--fs-lg)/1.5 var(--hd); } /* p08-4：组名和页标题同字体同字重 */
-.app .dj-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0 0 6px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.app .dj-recent { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 14px; margin: 0 0 6px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.app .dj-recent > span { display: flex; flex-wrap: wrap; gap: 0 14px; } /* 折到第二行的和第一个对齐，不缩回「刚用过」底下 */
 .app .dj-tuisuan .dj-tools a .dj-ph { display: inline-block; }
-.app .dj-tuisuan .dj-tools .alm-member-tag { display: block; width: fit-content; margin: 4px 0 0; } /* 「已用，可改 1 次」另起一行时不缩进 */
+.app .dj-tuisuan .dj-tools small { color: var(--mo-2); }
+.app .dj-tuisuan .dj-tools .dj-free { margin-top: 4px; color: var(--mo-3); }
 @media (min-width: 681px) {
   .app .dj-tuisuan .dj-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* 第十一轮 r22-10：各组同一列宽 */
 }
@@ -21,6 +23,7 @@
   .app .dj-tuisuan .dj-tools a::after { content: none; }
   .app .dj-tuisuan .dj-tools b { font-size: var(--fs-md); line-height: 1.5; }
   .app .dj-tuisuan .dj-tools small { line-height: 1.5; }
+  .app .dj-tuisuan .dj-tools > a:only-of-type { grid-column: 1 / -1; } /* 一组只有一项的占满一行，不空半边 */
   html:is([data-fs='2'], [data-fs='3']) .app .dj-tuisuan .dj-tools { grid-template-columns: minmax(0, 1fr); }
 }
 /* 工具页顶上（第十轮 p32-5）：一行说明，右边「怎么用」，点开在下面铺满 */
@@ -55,8 +58,8 @@
 .app .dj-more2-body p > a.dj-inline:only-child { white-space: normal; }
 /* 合婚「家里长辈的情况（选填）」320 宽超大字折成两行，行距落回 normal：和别的折叠标题同一档 */
 .app .dj-tool .alm-elders > summary { line-height: 1.5; }
-/* 同上：合婚底下「挑结婚的日子（选日子 › 婚嫁）」这颗折两行时，行距和别的折行按钮同一档 */
-.app .dj-tool .dj-related > a { line-height: 1.3; }
+/* 说明紧接着一张日子单时，和单子的顶线之间留空，不贴着 */
+.app .dj-plan > .dj-lead + div > .dj-tt { margin-top: 12px; }
 
 /* 第十一轮 r21-11：解梦的类别全露出来，不用横着滑 */
 .app .dj-tool .alm-groups { flex-wrap: wrap; overflow: visible; padding-right: 0; margin-right: 0; -webkit-mask-image: none; mask-image: none; }

@@ -15,7 +15,7 @@ module.exports = [
   { name: '结果-本命-本命年', hash: H, run: go('1991-06-01', '男') },
   { name: '结果-本命-冲太岁值金星', hash: H, run: go('1997-06-01', '男') },
   { name: '结果-本命-立春当天生', hash: H, run: go('1996-02-04', '女') },
-  { name: '结果-本命-只填出生年没选男女', hash: H, run: async (page, { settle }) => { await page.getByText('不知道生日，只填出生年').click(); await page.locator('input[placeholder="如 1985"]').fill('1985'); await done(page, settle); } },
+  { name: '结果-本命-只填出生年没选男女', hash: H, run: async (page, { settle }) => { await page.getByText('不知道生日，只填出生年').click(); await page.locator('input[placeholder="如：1985"]').fill('1985'); await done(page, settle); } },
   { name: '结果-本命-存过生日看今年', hash: H, ls: SEED.TWO, run: go(undefined, undefined, '2026') },
   { name: '结果-本命-家里的孩子', hash: H, ls: KIDS, run: pick('小明') },
   { name: '结果-本命-家里的老人', hash: H, ls: KIDS, run: pick('奶奶') },

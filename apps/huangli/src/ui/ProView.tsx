@@ -451,7 +451,7 @@ function timeWindow(value: string) {
   return { start: mid - 60, end: mid + 60, label: parsed.zhi + '时' };
 }
 
-export function timeOrderWarnings(type: KeTypeId, choice: (id: string) => ItemChoice | undefined) {
+export function timeOrderWarnings(type: KeTypeId, choice: (id: string) => ItemChoice | undefined): { ids: string[]; text: string; pair?: true }[] {
   const picked = KE_TYPES[type].items.flatMap(({ id, label }) => {
     const item = choice(id);
     const time = item?.hour && timeWindow(item.hour);
