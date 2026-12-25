@@ -313,3 +313,11 @@ describe('下次给家里打电话（r32）', () => {
     expect(body('Asia/Shanghai')).toContain('火车票看好哪天开卖');
   });
 });
+
+it('新加坡、马来西亚不当在国外：没有那张单子，头一行不替他倒数；伦敦、东京照旧有（D-0047 第 149 条）', async () => {
+  const { abroad } = await import('../src/services/abroad');
+  for (const [tz, has] of [['Asia/Singapore', false], ['Asia/Kuala_Lumpur', false], ['Asia/Shanghai', false], ['Europe/London', true], ['Asia/Tokyo', true]] as const) {
+    go(tz, '2026-12-24T12:00:00Z', ME);
+    expect(!!abroad('2026-12-24'), tz).toBe(has);
+  }
+});

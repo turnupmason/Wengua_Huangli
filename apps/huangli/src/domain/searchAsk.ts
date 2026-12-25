@@ -3,7 +3,7 @@
  * 头一个对上的算；eventSearch.ts 在对事项之前先问这里。说法都是平常话，去处都是现成的页面。
  */
 import { CALENDAR_ONLY } from './flags';
-import { inChina, type EventId } from './almanacShared';
+import { nianLocal, type EventId } from './almanacShared';
 import { kaigongSay } from './nearBest';
 import { iso, lunarSay, md, nextDays, nextLunarDay, ymdSay } from './searchDays';
 import { doc, type Go } from './searchTerms';
@@ -170,11 +170,11 @@ const NUM = '一二三四五六七八九十';
 /** 不回家、在国外过年的（N34、r08、N36：那张单子一直没看见）：直接到「一周做一件」。人在国内的，去掉寄东西、时差那几件（solo=1）。 */
 const YEAR = '过(?:大|新|个)?年|春节|新年|除夕|年夜饭', FAR = '国外|海外|异国|外国|他乡|在外|留学|不回[家国去]|没回[家国去]|回不[了去]|(?:自己)?一个人|独自|英国|美国|加拿大|澳洲|澳大利亚|新西兰|日本|韩国|新加坡|欧洲|德国|法国|伦敦|纽约|洛杉矶|多伦多|温哥华|悉尼|墨尔本|东京';
 const AWAY = new RegExp(`(?:${FAR})[^，。]{0,3}(?:${YEAR})|(?:${YEAR})[^，。]{0,3}(?:${FAR})`);
-const weekly = (): Go => (inChina() ? { href: '#/guonian?solo=1', label: '一个人过年：一周做一件' } : { href: '#/guonian', label: '在国外过年：一周做一件' });
+const weekly = (): Go => (nianLocal() ? { href: '#/guonian?solo=1', label: '一个人过年：一周做一件' } : { href: '#/guonian', label: '在国外过年：一周做一件' });
 export function away(q: string, now: Date): Asked | null {
   if (!AWAY.test(q) || /机票|车票|搬家|结婚|旅游|旅行/.test(q)) return null;
   const eve = nextLunarDay(now, 12, 30);
-  return { say: `${eve ? `除夕是${eve.slice(0, 4)}年${md(eve)}。` : ''}${inChina() ? '年夜饭吃什么、几天的菜、跟家里几点视频，一周做一件，做完点掉。' : '年夜饭约谁、寄东西回家、和家里几点视频，一周做一件，做完点掉。'}`, go: [weekly()] };
+  return { say: `${eve ? `除夕是${eve.slice(0, 4)}年${md(eve)}。` : ''}${nianLocal() ? '年夜饭吃什么、几天的菜、跟家里几点视频，一周做一件，做完点掉。' : '年夜饭约谁、寄东西回家、和家里几点视频，一周做一件，做完点掉。'}`, go: [weekly()] };
 }
 function nian(q: string, now: Date): Asked | null {
   const said = q.match(NIAN);
@@ -185,7 +185,7 @@ function nian(q: string, now: Date): Asked | null {
   const at = nextLunarDay(now, m, d), name = k ? `正月初${k[1]}${k[2]}` : n ? `腊月廿${n[1]}` : eve ? '除夕' : '大年初一';
   return {
     say: `${at ? `${name}是${at.slice(0, 4)}年${md(at)}。` : ''}${eve ? '贴春联、拜祖先、吃团年饭，都照这天办，不用另挑。' : /年货/.test(q) ? '办年货不用挑日子，除夕前买齐就好。' : /拜年/.test(q) ? '拜年从初一起，不用另挑。' : '哪天拜、哪天做什么照老习俗，不用另挑。'}`,
-    go: [inChina() ? GUONIAN : weekly() /* 人在国外的，搜「过年」「除夕」一眼看到那张单子（r32） */, ...(at ? [{ href: `#/today?d=${at}`, label: `${name}那天的宜忌和时辰` }] : [])],
+    go: [nianLocal() ? GUONIAN : weekly() /* 人在国外的，搜「过年」「除夕」一眼看到那张单子（r32） */, ...(at ? [{ href: `#/today?d=${at}`, label: `${name}那天的宜忌和时辰` }] : [])],
   };
 }
 
