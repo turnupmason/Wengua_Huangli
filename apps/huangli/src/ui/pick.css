@@ -516,7 +516,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-cell > small:is(.is-month, .is-wang) { font-weight: 600; }
 .app .pick-share-go { min-height: 44px; font: 400 var(--fs-sm) var(--sn); } /* 放在月历卡里也用黑体，和「加到日历」对齐 */
 /* 第十轮 p09-8：再加一件 */
-.app .pick-books-say .dj-inline { display: flex; padding-left: 0; }
+.app .pick-books-say .dj-inline { display: block; padding-left: 0; }
 /* 第十一轮（第十轮汇总第五节）：手机月历上方四行收成两行——事项｜我家，已选｜先看这几句；点开的照旧整行 */
 .app .pick-ask { font-style: normal; }
 .app .pick-about-s { display: none; }
@@ -534,6 +534,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-page .alm-pick.is-folded > .alm-jia:not([open], .is-need) > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .app .alm-pick.is-folded > .alm-jia:not([open], .is-need) > summary { justify-content: center; gap: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; }
   .app .alm-pick.is-folded > .alm-jia:not([open], .is-need) > summary > b { max-width: 100%; font-size: var(--fs-sm); }
+  .app .alm-pick.is-folded > .alm-picked > button { align-self: flex-end; } /* 超大字号标题比按钮高，和右边「我家」对齐 */
   /* 点开以后「我家」这颗停在原处，资料在下面展开（原来自己跳到下面去） */
   .app .alm-pick.is-folded:has(> .alm-jia[open]:not(.is-need)) { position: relative; }
   .app .alm-pick.is-folded:has(> .alm-jia[open]:not(.is-need)) > .alm-picked { grid-column: 1 / -1; padding-right: calc(var(--jia-w, 5em) + 10px); }

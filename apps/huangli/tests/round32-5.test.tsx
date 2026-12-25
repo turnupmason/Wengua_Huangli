@@ -262,7 +262,7 @@ describe('日课单：带进来、排先后、替客人的只列一行', () => {
 /** 周二、周五出车，6 点出家门（N12）。 */
 const CAR = { on: true, wd: '25', t: '06:00' }, N12 = { single: true, birth: '1997-08-14', where: 'local', name: '我' } as Jia;
 const N19 = { birth: '1993-08-16', self: '男', nvBirth: '1994-05-20', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-01-02', sex: '男' }], where: 'local', name: '我家' } as Jia;
-const strip = (r: { lines: string[] }) => r.lines.join('\n').match(/换到 (\d+月\d+日)[^\n›]*/)?.[1] ?? '—';
+const strip = (r: { lines: string[] }) => r.lines.join('\n').match(/换到 (?:\d+年)?(\d+月\d+日)[^\n›]*/) /* 隔年的写年份 */?.[1] ?? '—';
 const waitFor = (sel: string) => async (c: HTMLElement) => { for (let i = 0; i < 1500 && !c.querySelector(sel); i++) await new Promise((ok) => setTimeout(ok, 10)); };
 describe('出车：每天只写跑长途避开几点（r03g-1、r03 要什么、N12g-1、N12g-4、N12g-5、N12f-8）', () => {
   it('过了的钟点不写，过到一半的从眼下写起；23–1 点是这天清早的，不当成晚上', () => {
