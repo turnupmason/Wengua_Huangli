@@ -151,7 +151,7 @@ describe('第六轮 J 区', () => {
     expect(isMonthGzTable([['正月', '乙卯 癸卯', '丁卯']])).toBe(true);
     expect(isMonthGzTable([['卷一', '嫁娶', '']])).toBe(false);
     render(<Markdown src={src} path="dianji/B011.md" links={{ resolve: () => null }} gz />);
-    expect(screen.getByText(/怎么读：找你办事那个月/)).toBeTruthy();
+    expect(document.body.textContent!.replace(/[\u200b\u2060]/g, '')).toMatch(/怎么读：找你办事那个月/);
   });
   it('J-07：满月酒的专门名单出自《鳌头通书》，折叠标题写明《玉匣记》没有专篇', () => {
     expect(listSummary('《玉匣记》', '铺筵设席（《鳌头通书》）', '办满月酒')).toBe('《玉匣记》没有专讲满月酒的名单，这里按《鳌头通书》《铺筵设席》看');
