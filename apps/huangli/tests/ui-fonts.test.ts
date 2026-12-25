@@ -1,7 +1,9 @@
 /** 自带宋体：iPhone 的 WebKit 碰到这一档缺的字，会从同一家族别的粗细里借，一句里忽粗忽细（2026-12-24：「吃饭」的「吃」、「看病」的「病」）。 */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
+import { EVENTS } from '../server/yuxiaji';
+import { toFanFor } from '../src/domain/fanti';
 
 const css = ['src/app.css', 'src/redesign.css', 'src/almanac.css', 'src/dianji.css', 'src/account.css', 'src/ui/pick.css', 'src/ui/next.css', 'src/ui/pro.css', 'src/ui/feel.css', 'src/ui/AccountContent.css', 'src/ui/day-detail.css'].map((f) => [f, readFileSync(f, 'utf8')] as const);
 
@@ -18,6 +20,18 @@ describe('宋体', () => {
     const lead = files.flatMap((f) => readFileSync(`src/domain/${f}.ts`, 'utf8').replace(/\/\*[\s\S]*?\*\/|(?:^|\s)\/\/.*$/gm, '').match(/[\u4e00-\u9fff]/g) ?? []);
     expect([...new Set(lead)].filter((c) => !a.includes(c)).join('')).toBe('');
   });
+
+  it('繁体标题一行都是宋体：事名、推算名、典籍各级标题转成繁体，每个字都在自带的字体里（改了字表照 scripts/fan-rare-chars.ts 头上那行重建）', () => {
+    let out = '';
+    try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-X', 'utf8', '-c', "from glob import glob\nfrom fontTools.ttLib import TTFont\nfor g in ('src/fonts/fan-400.woff2','src/fonts/fan-600.woff2','src/fonts/fan-book.woff2','node_modules/@fontsource/noto-serif-sc/files/*-600-normal.woff2'): print(''.join(sorted({chr(c) for f in glob(g) for c in TTFont(f).getBestCmap() if 0x3400<=c<=0x9fff})))"], { encoding: 'utf8', maxBuffer: 1e7 }); } catch { return; }
+    const [a, b, book, sc] = out.split(/\r?\n/);
+    expect(a).toBe(b);
+    const han = (xs: string[]) => [...new Set((['tw', 'hk'] as const).flatMap((r) => xs.flatMap((x) => [...toFanFor(r)(x)])))].filter((c) => /[\u3400-\u4dbf\u4e00-\u9fff]/.test(c));
+    expect(han([...EVENTS.map((e) => e.label), ...[...readFileSync('src/ui/dianji/DianjiView.tsx', 'utf8').matchAll(/label: '([^']+)'/g)].map((m) => m[1])]).filter((c) => !a.includes(c)).join('')).toBe('');
+    const heads = readdirSync('../../docs/dianji').filter((f) => f.endsWith('.md')).flatMap((f) => readFileSync(`../../docs/dianji/${f}`, 'utf8').match(/^#+ .*$/gm) ?? []);
+    expect(han(heads).filter((c) => !(a + book + sc).includes(c)).join('')).toBe('');
+    expect(readFileSync('src/app.css', 'utf8')).toMatch(/:lang\(zh-Hant\)[^{]*\{\s*--hd: [^;]*'Songti TC'[^;]*'WG Fan', 'Noto Serif SC', 'WG Fan Book'/);
+  }, 60_000);
 
   it('宋体的字不写 700 以上：特粗那份只有数字和宜忌', () => {
     const bad = css.flatMap(([f, s]) => [...s.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , b]) => /font: *(7|8|9)00[^;]*var\(--hd\)/.test(b) || (/font-family: *var\(--hd\)/.test(b) && /font-weight: *(7|8|9)00/.test(b))).map(([, sel]) => `${f} ${sel.trim().slice(-60)}`));

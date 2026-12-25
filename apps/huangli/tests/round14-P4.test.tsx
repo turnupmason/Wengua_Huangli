@@ -84,7 +84,7 @@ describe('打疫苗：过了那天首页接着问', () => {
     expect(t).toMatch(/昨天打疫苗，打了吗？/);
     expect(t).toMatch(/打了\n改天打/);
     expect(hit(t, /顺利|小插曲/)).toEqual([]);
-    const done = await face('#/today', { ls, act: async (c) => { await tap(/昨天打疫苗，打了吗？/)(c); await tap(/^打了$/)(c); }, tag: '点打了' });
+    const done = await face('#/today', { ls, act: async (c) => { await tap(/^打了$/)(c); /* 问话一打开就摊着，再点标题是收起 */ }, tag: '点打了' });
     expect(done).toMatch(/打完了。/);
     expect(done).toMatch(/下一针哪天？/);
     expect(hit(done, /养着|听医生/)).toEqual([]);

@@ -17,6 +17,7 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>zh-Hans</string>
+		<string>zh-Hant</string>
 	</array>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>把你选好的日子加进手机日历。只添加，不读取你的日程。</string>

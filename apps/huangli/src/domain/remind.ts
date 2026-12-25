@@ -109,8 +109,10 @@ export const hoursSay = (h: string, d: string, hold?: boolean, /** 前面刚说�
 const HOURS_TOO: [string, string][] = [['钟点挑 ', ''], ['办事的好钟点在 ', '']];
 /** 认出那半句，第一组是钟点「7–9、11–15 点」。 */
 export const HOURS_SAID = new RegExp(`(?:${[...HOURS_SAY, ...HOURS_TOO].map((x) => x[0]).join('|')}|${hourLead(true)} )([\\d:–、]+ 点)`);
+/** 一周换一句：月初、月底各回一趟家，不说一字不差的（round13-M）。 */
+const EARLY = ['要备的明天抽空办好', '要准备的，明天先弄好', '要备的，明天列个单子'];
 /** 晚上说后天的事：明天还有一整天，不叫人今晚就备好；第二天晚上那条再说「今晚先备好」。 */
-export const early = (s: string) => s.replace('要备的先备好', '要买要备的，明天抽空办好').replace(eveTip, '要备的明天抽空办好');
+export const early = (s: string, d = '1970-01-01') => { const v = turn(EARLY, d); return s.replace('要备的先备好', v).replace(eveTip, v); };
 /** 不写是什么事的：七天前、前一晚、当天各说各的，不是一字不差三遍「点开看」（10g-A、10g-D）。 */
 const HIDDEN: Record<number, readonly string[]> = {
   7: ['要先备的、先约的，点开看。', '要先办什么，点开看一眼。', '不急，先点开看一眼要备什么。'],
@@ -279,7 +281,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const hours = good && !(road('') && crossHours(good, g.v)) /* 一句说好、一句叫避开，撞上一截也不说（N18-U） */ && !t.say.includes('点之间') ? hoursSay(good, x.d, t.hold, /平常办事/.test(t.say)) : '', cai = r.gods?.includes('财神') ? `财神在${caiFang(x.d)}。` : ''; // 拜财神的，每天带上方位（p04-新4）
     const up = t.mute || t.own || road('') ? '' : nightHours(openHours(x), new Set(x.off ?? []), Number(r.daily.slice(0, 2))); // 23 点以后响的，这会儿的钟点也说（N10-3）
     // 一句一句的；理发、搬家只有几点能用的，紧跟着那一句
-    const lines = (s: string) => (((v) => (night && t.own ? early(v) : v))(onDay(s, day)).match(/[^。？！]+[。？！]?/g) ?? []).map((v) => `${v}${x.cut && /理发/.test(v) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(v) ? `搬家${x.mv}。` : ''}`);
+    const lines = (s: string) => (((v) => (night && t.own ? early(v, x.d) : v))(onDay(s, day)).match(/[^。？！]+[。？！]?/g) ?? []).map((v) => `${v}${x.cut && /理发/.test(v) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(v) ? `搬家${x.mv}。` : ''}`);
     // 说大事的只有 bigDays 那几天；早上和今日页同一个范围，晚上只在明天大事都不宜、忌栏正点着他在挑日子的那件时才说（冲他的，头一句已经说了）（r35h-1）。家里有事的、坐月子的、过年四天，只说那件事
     const big = t.mute ? '' : onDay(heavy.has(x.d) && (!night || x.ji.includes('大事')) ? bigSay(x, t.say) : night && t.no ? `${t.no}。` : '', day);
     // 他自己要的几样：财神在哪、跑长途避开几点
@@ -298,8 +300,8 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     // 几点好排在「也适合看部电影」前面：那是当天的数，锁屏上就用得着；宜的、「见面顺」又在几点好前面
     const two = night && !!q,
       // 这天有能办的事：好钟点一定带上，放不下先减别的（D-0047 第 159 条）；大事缓的那天放得下才写
-      clock = nice(x.yi).length && !t.hold ? 0 : 1, over = clock ? 0 : hours.length + own.length + q.length + headShort(how).length > LINE, more: Said = two ? [[now23, 1], [own, 0], ...(clock ? [] : [[hours, 0] as Said[number]]), [q, over ? 1 : 0]]
-      : [...tail.map((v): Said[number] => [v, t.own || nian || /大事/.test(v) ? 0 : t.tip && v.includes(t.tip.t) ? 2 : 1]), [big, 0], [hours, clock], [now23, .5], [own, 0], [!t.own && !t.mute && fit && !t.say.includes(fit) ? `${day}${fit}也合适。` : '', 1], [go || q, go || !over ? 0 : 1], [count, 1]];
+      clock = nice(x.yi).length && !t.hold ? 0 : 1, over = clock ? 0 : hours.length + own.length + q.length + headShort(how).length > LINE, more: Said = two ? [[now23, 1], [own, 0], ...(clock ? [] : [[hours, 0] as Said[number]]), ...(over ? tail.map((v): Said[number] => [v, t.tip && v.includes(t.tip.t) ? 2 : 1]) : []) /* 那一问放不下了，空出来的地方给「见面顺」这些 */, [q, over ? 1 : 0]]
+      : [...tail.map((v): Said[number] => [v, t.own || nian || /大事/.test(v) ? 0 : t.tip && v.includes(t.tip.t) ? 2 : 1]), [big, 0], [hours, clock], [now23, .5], [own, 0], [!t.own && !t.mute && fit && !t.say.includes(fit) ? `${day}${fit}也合适。` : '', 1], [go || q, go || !over ? 0 : 1], [count, clock]]; // 好钟点占了位子的，头一句说短，「搬家还有 14 天」不丢
     // 非说不可的加起来放不下，头一句说短的；有问题的晚上还放不下，换后面一句（节日后面的「冲你」）
     const fits = (s: string) => more.reduce((n, [v, k]) => n + (k ? 0 : v.length), s.length) <= LINE, first = (two ? [how, ...(how ? tail.filter((v) => v.includes('冲')) : [])] : [how]).flatMap((v) => [v, headShort(v)]).find(fits) ?? (two ? '' : headShort(how));
     if (two && !first && !q.startsWith('明天')) { if (own) more[1][0] = `明天${own}`; else if (!clock && hours) more[2][0] = `明天${hours}`; else more[more.length - 1][0] = `${alone}点开看。`; } // 说明天的话，字上要有「明天」（D-0047 第 116 条）

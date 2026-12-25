@@ -4,12 +4,13 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
-def make_serif(source, weight, want, flavor='woff2'):
+def make_serif(source, weight, want, flavor='woff2', more=()):
+    """more：锁定的分片里没有的字，从这几份补（scripts/build-fan-rare.py）。"""
     glyphs = {'.notdef': TTGlyphPen(None).glyph()}
     metrics = {'.notdef': (1000, 0)}
     cmap = {}
     paths = sorted((source / 'files').glob(f'*-{weight}-normal.woff2'))
-    for path in paths:
+    for path in (*paths, *more):
         font = TTFont(path)
         table = font.getBestCmap()
         selected = sorted((want - cmap.keys()) & table.keys())

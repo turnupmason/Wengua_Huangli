@@ -227,7 +227,7 @@ const LeadText = ({ text, children }: { text: string; children: ReactNode }) => 
 /** 「理发改天」后面跟哪天可以（r02-Q）。那天问到了整句一起出，不先出半句再改口（r32h-5）。 */
 function HairNext({ lead, from, children }: { lead: string; from: string; children: ReactNode }) {
   const [jia] = useJia(), d = useRemote(`hair:${from}:${JSON.stringify(jia)}`, () => import('../services/goodDays').then((m) => m.hairNext(from)));
-  return d.loading ? <>{tidy('正在看今天怎么样…')}</> : <LeadText text={d.data ? `${lead}，${d.data}。` : `${lead}。`}>{children}</LeadText>;
+  return d.loading ? <>{tidy('正在看今天怎么样…')}{WAIT2}</> : <LeadText text={d.data ? `${lead}，${d.data}。` : `${lead}。`}>{children}</LeadText>;
 }
 /** 说明里的书名点得进去，落到书里讲这条的那一节（domain/dianji.ts sayHref）；典籍没收的照写（r26h）。 */
 export function Books({ t }: { t: string }) {
@@ -449,7 +449,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           const name = [f.festival || jj || f.jieqi || lday, westOf(date)].filter(Boolean).join('、');
           const n = f.festival || f.jieqi || name; // 「8:18交清明」后面不再跟一个「清明节」
           const t = [name, hol && (n && hol.startsWith(n) ? hol.slice(n.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join('，') || (/天$/.test(f.wu?.n ?? '') && !southern() && !inJapan() ? f.wu!.n : '');
-          return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<Zw />{/* 后面整段不折行时，Safari 不在逗号后面断，压出卡片（320 宽超大字） */}<b className="leaf-week-fest">{jj && t.startsWith(jj) ? <><span className="alm-nw">{jj}</span>{tidy(t.slice(jj.length))}</> /* 「22:10交小寒」窄屏不拆 */ : tidy(t)}</b></> : null;
+          return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<wbr />{/* 后面整段不折行时，Safari 不在逗号后面断，压出卡片（320 宽超大字）；Zw 夹在两个不折行的小段中间它不认 */}<b className="leaf-week-fest">{jj && t.startsWith(jj) ? <><span className="alm-nw">{jj}</span>{tidy(t.slice(jj.length))}</> /* 「22:10交小寒」窄屏不拆 */ : tidy(t)}</b></> : null;
         })()}</p>
         {f && (
           <>
