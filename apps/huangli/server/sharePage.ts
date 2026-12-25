@@ -8,7 +8,7 @@ import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, MAX_DAY, MIN_DAY, TIERS, ZODIA
 import { chongZhi, dateLabel, goAnyway } from '../src/domain/calendarShare';
 import { toFanFor } from '../src/domain/fanti';
 import { full } from '../src/domain/shareLink';
-import { todayShare } from '../src/domain/todayShare';
+import { WEST, WEST_SAY, todayShare } from '../src/domain/todayShare';
 import { leafAnswer, oftenOf } from './almanac';
 import { gengxinPage } from './gengxin';
 import { cardPath } from './shareCard';
@@ -46,7 +46,10 @@ ${name ? '' : `<p class="yi">${esc(title.split('：')[1])}。</p>`}
 }
 
 function dayCard(date: string) {
-  const s = todayShare(leafAnswer(date));
+  const leaf = leafAnswer(date), s = todayShare(leaf), west = WEST_SAY[WEST[date.slice(5)] ?? ''];
+  // 过节的先说节日，和发出去的图、文字同一句；说明里就不再说一遍（第三十三批 7.07）
+  const fest = [leaf.festival, leaf.jieqi].filter((n): n is string => !!n).map((n) => new RegExp(`^${n}：([^；。]+)[；。]`).exec(s.summary)).find(Boolean);
+  if (fest || west) return { title: `${dateLabel(date)}黄历：${fest ? fest[0].replace('：', '，').slice(0, -1) : west.slice(0, -1)}`, desc: `${s.lunar.replace(/ · /g, '，')}。${fest ? s.summary.slice(fest[0].length) || s.summary : s.summary}` };
   return { title: `${dateLabel(date)}黄历：${s.yi.length ? `宜${s.yi.slice(0, 3).join('、')}` : '大事另挑日子，平常事照常'}`, desc: `${s.lunar.replace(/ · /g, '，')}。${s.summary}` };
 }
 

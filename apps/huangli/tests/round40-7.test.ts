@@ -9,7 +9,7 @@ import { gengxinPage } from '../server/gengxin';
 import { appPage } from '../server/sharePage';
 import { FUNC, TERMS, typeset } from '../server/typeset';
 import { zeriPage } from '../server/zeri';
-import { RATING_BOOKS, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
+import { RATING_BOOKS, TIERS, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 import { bookRows, bookTally } from '../src/domain/booksSay';
 import { BOOKS } from '../src/domain/dianjiBooks';
 
@@ -104,5 +104,27 @@ describe('朋友点开的分享链接：黄历没下载完、没有脚本时也�
     for (const x of ['朋友发给你的日子：开业', '2027年2月9日（周二）', '>大凶<', '/huangli/app/#/pick?e=kaiye&amp;m=2027-02&amp;d=2027-02-09', '/huangli/zeri/kaiye']) expect(body).toContain(x);
     expect(body.match(/class="btn"/g)).toHaveLength(1);
     expect(appPage(new URL('https://x/s/today/2026-12-25'))!.html).toContain('朋友发给你的黄历');
+  });
+});
+
+describe('专页发到微信里的小图（7.04）', () => {
+  const card = (u: string) => /og:image" content="([^"]*)"/.exec(zeriPage(u, false, new Date('2026-12-24T04:00:00Z')).html)![1];
+  it('写的就是标题里那一天、那一等；目录页、写错的地址用总图', () => {
+    for (const u of ['/zeri/banjia', '/zeri/banjia/2027-02', '/zeri/jiaqu/2027-01']) {
+      const h = zeriPage(u, false, new Date('2026-12-24T04:00:00Z')).html, [, m, d, t] = /\/s\/card\/\d{4}-(\d\d)-(\d\d)-(\d|x)\.png$/.exec(card(u))!;
+      expect(h, u).toContain(`${+m}月${+d}日`);
+      if (u.includes('jiaqu')) expect(t).toBe('x'); else expect(h, u).toContain(`>${TIERS[+t]}<`);
+    }
+    for (const u of ['/zeri/', '/zeri/nope']) expect(card(u)).toBe('https://wengualabs.com/huangli/img/og.png');
+  });
+});
+
+describe('过节那天分享「今日」（7.07，走查 r38h）', () => {
+  const title = (d: string) => /<title>([^<]*?) · 问卦/.exec(appPage(new URL(`https://x/s/today/${d}`))!.html)![1].split('黄历：')[1];
+  it('标题先说节日，不拿「大事另挑日子」去发；平常日子照旧', () => {
+    expect(title('2026-12-25')).toBe('圣诞节，和家里人、朋友聚一聚');
+    expect(title('2027-02-06')).toBe('春节，拜年、走亲戚照常');
+    expect(title('2027-09-15')).toBe('中秋，赏月、吃月饼、一家团圆');
+    expect(title('2026-12-31')).toBe('大事另挑日子，平常事照常');
   });
 });

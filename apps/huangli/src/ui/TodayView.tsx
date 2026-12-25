@@ -27,7 +27,7 @@ import { bestHours, farAvoid, farHour, farRowSay, isDayHour, jieClock, jieTag, r
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
-import { hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
+import { WEST, WEST_SAY, hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
 import { EVE_ONLY, flatGo, goneToday, hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, folkLead, isSang, laoJi, noTravel, starPlain, jiesuRest, taishenSay } from '../domain/plain';
@@ -35,7 +35,7 @@ import { mournYear } from '../services/family';
 import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
-import { AlmanacLeaf, WEST } from './AlmanacLeaf';
+import { AlmanacLeaf } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import { ShareButtons } from './ShareButtons';
@@ -751,7 +751,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
       <p className="sr" role="status">{direction && [relative, cnDate(date)].filter(Boolean).join('，')}</p>
       {/* 第十一轮 r40-10：日卡左右滑换天，和选日子的日签同一个手势；表单、时辰盘上不换 */}
       <div className="today-main" {...swipe((step, el) => el.closest('.leaf') && go(addDays(date, step)), (el) => el.closest<HTMLElement>('article.leaf'))}>
-        {showZone && <p className="today-note" role="status">{tidy(["朋友分享给你 ", cnDay(date)[0].slice(5), sent && /宜/.test(sent) ? ` 的黄历：${sent}` : " 的黄历。", Number(off) !== workOffset(date) && /* 第十轮 p38-8：同一时区不写时区 */ <>{`分享的人那边${utcLabel(Number(off))}，时辰按那边排；这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></>])}</p>}
+        {showZone && <p className="today-note" role="status">{tidy(["朋友分享给你 ", cnDay(date)[0].slice(5), WEST[date.slice(5)] ? ` 的黄历：${WEST_SAY[WEST[date.slice(5)]]}` /* 过节那天发出去的开头是这句（r38h） */ : sent && /宜/.test(sent) ? ` 的黄历：${sent}` : " 的黄历。", Number(off) !== workOffset(date) && /* 第十轮 p38-8：同一时区不写时区 */ <>{`分享的人那边${utcLabel(Number(off))}，时辰按那边排；这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></>])}</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
           {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}

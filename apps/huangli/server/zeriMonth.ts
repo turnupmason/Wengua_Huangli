@@ -19,6 +19,7 @@ import { lateSay } from '../src/domain/rank';
 import { hoursLine } from '../src/domain/share';
 import { eventMonth, oftenOf, qingOther, teaserOf, yearCount } from './almanac';
 import { duizhaoOf } from './duizhao';
+import { cardPath } from './shareCard';
 import { todayZiliao } from './today-extra';
 import { dayFacts } from './yuxiaji';
 import { APP, BASE, HOME, chips, ctaCard, esc, hero, legend, md, nextMonth, pickUrl, quiet, seal, wk, ym, type Meta } from './zeri';
@@ -184,11 +185,11 @@ ${ctaCard(topicUrl(t, month), t.as ? `打开黄历，按「${t.as}」看` : `打
 <section class="plain"><h2>换个月看${t.name}</h2>${monthGrid(t.slug, win, month)}${monthOnly(t) || t.ev === 'jiaqu' ? '' : `<p><a class="ml" href="${parent}#year">全年一览，一次看完 ›</a></p>`}</section>
 <section class="plain"><h2>${ym(month)}办别的事</h2>${chips(MONTH_TOPICS.filter((x) => x !== t).map((x) => [x.name, `${BASE}/${x.slug}/${month}`]))}<p><a class="ml" href="${BASE}/">全部事情 ›</a></p></section>
 </div>`;
-  return { body, meta: { title: `${ym(month)}${t.name}吉日：${main.title} · 问卦•黄历`, desc: main.desc, canon: url(month) } };
+  return { body, meta: { title: `${ym(month)}${t.name}吉日：${main.title} · 问卦•黄历`, desc: main.desc, canon: url(month), card: main.card } };
 }
 
 /** ans：头一张卡；html：右栏（手机上接在它下面）。 */
-type Main = { ans: string; html: string; few: string; title: string; desc: string };
+type Main = { ans: string; html: string; few: string; title: string; desc: string; card?: string };
 function plainMonth(t: MonthTopic, month: string, from: string | null, today: string): Main {
   const p = pickMonth(t, month, from), mon = `${Number(month.slice(5))}月`, rest = from ? '（今天起）' : '';
   const later = p.top ? undefined : nearestGood(t.ev, `${nextMonth(month)}-01`);
@@ -222,7 +223,7 @@ ${p.flat ? `<p>${p.top ? '另有' : '有'} ${p.flat} 天是「平」：算不上
   };
   const tier = tierOf(here), ny = (d: string) => (d.slice(0, 4) === month.slice(0, 4) ? '' : `${d.slice(0, 4)}年`);
   return {
-    ans, html, few, title: soon ? `最近能办的是${ny(here.date)}${day(here.date)}` : off ? `要上班日办的看${ny(off.date)}${day(off.date)}` : p.lead ? `${day(here.date)}${early}、${md(p.best!.date)}最好` : `${day(here.date)}${good(tier) ? '最好' : '可以考虑'}`,
+    ans, html, few, card: cardPath(here.date, tier), title: soon ? `最近能办的是${ny(here.date)}${day(here.date)}` : off ? `要上班日办的看${ny(off.date)}${day(off.date)}` : p.lead ? `${day(here.date)}${early}、${md(p.best!.date)}最好` : `${day(here.date)}${good(tier) ? '最好' : '可以考虑'}`,
     desc: `${ym(month)}${t.doing}，${soon ? `${rest && '剩下的日子'}没有上吉、次吉，最近能办的` : p.lead ? `${early}的${tier}日子` : good(tier) ? '最好的一天' : '没有上吉、次吉，相对好的'}是${ny(here.date)}${day(here.date)}，${tier}${lateOf(t.ev, here)}：${plainVotes(here.zonghe!)}，冲${animals([chongZhi(here.ganzhi)])}。${BOOKS_N}古书一起看，说法不一也照实写。`,
   };
 }
@@ -288,6 +289,7 @@ function weddingMonth(t: MonthTopic, month: string, from: string | null, today: 
     ans: weddingCard(month, from, today, undefined, cert),
     html: `${zoo(t, month, from)}${cert ? '<section class="card"><p>领证是登记手续，古书没有，这里参考「婚嫁」看，只列大陆的工作日，当天哪个钟点去都行。在外地、海外领的，先看当地哪天办公。日子已经约好的，照常去领。</p></section>' : ''}`,
     few: '为什么日子这么少',
+    card: w.date && cardPath(w.date), // 结婚、领证的等级看生肖，小图只写日子
     title: w.date ? `${day(w.date)}${all ? '合适的生肖最多' : '可以考虑'}` : `按${she}生肖看`,
     desc: w.date ? `${ym(month)}${t.name}，${all ? '适合的生肖最多的是' : '相对好的是'}${day(w.date)}${all ? `，${she}属${animals(w.good!)}是好日子` : ''}。选上生肖，看这个月你最好的一天和理由，免费。` : `${ym(month)}适合${t.name}的日子要按${she}生肖看，选上生肖就告诉你最近哪天好，免费。`,
   };

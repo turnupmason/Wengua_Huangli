@@ -94,7 +94,9 @@ export const HOURS_OTHER = '搬家、结婚、开业、理发的钟点不一样�
  */
 /** 分享图不放丧葬、扫墓、打官司、求子（r38-3 元旦图上印「忌 安葬」，r31-30-9 孤零零一个「宜 扫墓祭墓」），也不放首页收着的（祭灶、作厕、栽种……）；清明的扫墓、小年的祭灶照放。 */
 const shy = (x: string, leaf: { jieqi?: string; lunarLabel: string }) => (leaf.jieqi === '清明' && (isSang(x) || x === '扫墓祭墓') ? false : x === '祭灶' && /^腊月廿[三四]$/.test(leaf.lunarLabel) ? false : isQuiet(x) || /诉讼|扫墓|求子/.test(x));
-const WEST_SAY: Record<string, string> = { 情人节: '情人节，约喜欢的人吃顿饭。', 圣诞节: '圣诞节，和家里人、朋友聚一聚。' };
+/** 历书里没有的公历节日，按月日。 */
+export const WEST: Record<string, string> = { '02-14': '情人节', '12-25': '圣诞节' };
+export const WEST_SAY: Record<string, string> = { 情人节: '情人节，约喜欢的人吃顿饭。', 圣诞节: '圣诞节，和家里人、朋友聚一聚。' };
 export type TodayMore = { /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; /** 那天那句话（services/talk.ts shareSay） */ say?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'jianchu' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;

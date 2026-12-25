@@ -13,6 +13,7 @@ import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { rowCard } from '../src/domain/pickCard';
 import { goAnyway } from '../src/domain/calendarShare';
+import { cardPath } from './shareCard';
 import { MONTH_TOPICS, SEASON, SLOW_ANSWER, TOP_EVENTS, afterYear, dayCard, dayRow, jizaoCard, judged, lateOf, leadOf, monthOnly, monthPage, monthWindow, nearestGood, officeFirst, seasonPage, soonDay, weddingPage, yearCard, yearShown, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
@@ -99,7 +100,8 @@ export function zeriSitemap(now = new Date()): string {
 }
 const alt = (u: string): [string, string][] => [['zh-Hans', u], ['zh-Hant', `${u}?lang=zh-Hant`], ['x-default', u]];
 
-export type Meta = { title: string; desc: string; canon: string };
+/** card：发出去的小图写哪天、什么等级（shareCard.ts，和分享链接同一张）；不给就用总图。 */
+export type Meta = { title: string; desc: string; canon: string; card?: string };
 
 /**
  * 按事页头一张卡写哪天，和 App 结论卡第一行同一天：等不了的事好日子还远时先给最近能办的；丧事照就近；考试先给上班日；
@@ -170,7 +172,7 @@ ${sibs.length ? `<section class="plain"><h2>${esc(group!.label)}类的其他事<
   return { body, meta: {
     title: `${name}吉日：${span}哪天好 · 问卦•黄历`,
     desc: j ? `${name}，${lab.replace(/^可优先考虑$/, '最近能用的一天').replace('要上班日办的，', '上班日里')}是${j.date.slice(0, 4)}年${md(j.date)}（${wk(j.date)}），${tierOf(j)}${lateOf(ev, j)}。${BOOKS_N}择日古书合看，每部书怎么说都写出来，免费看，不用登录。` : `${name}挑日子：${BOOKS_N}择日古书合看，免费看每月最好的一天。`,
-    canon: `${BASE}/${ev}` } };
+    canon: `${BASE}/${ev}`, card: j && cardPath(j.date, tierOf(j)) } };
 }
 
 /** 同一页第二张答案卡：不带影子，只有头一张是主角。 */
@@ -250,7 +252,10 @@ ${alt(self).map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.desc)}">
 <meta property="og:url" content="${SITE}${self}${hant ? '?lang=zh-Hant' : ''}">
-<meta property="og:image" content="${SITE}/huangli/img/og.png">
+<meta property="og:image" content="${SITE}${meta.card ? APP + meta.card : '/huangli/img/og.png'}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2c28">
 <style>${CSS}</style>
 <style id="night" media="(prefers-color-scheme: dark)">:root{--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
