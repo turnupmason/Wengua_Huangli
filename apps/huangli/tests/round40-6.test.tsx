@@ -152,3 +152,17 @@ describe('6.12 没网打开今日页', () => {
     expect(b.container.querySelector('.leaf-kept')).toBeNull();
   });
 });
+
+describe('6.07 日历点了不允许', () => {
+  it.each([['denied', 0, /^手机没允许加日历.*打开手机设置$/], ['', 1, /^2 个日子都加到日历了/]] as const)('回来是「%s」：不允许的不算放过了，不记，也不改口说「都放进手机日历了」', async (code, times, say) => {
+    native(true);
+    vi.doMock('@capacitor/core', () => ({ registerPlugin: () => ({ addMany: async () => { if (code) throw Object.assign(new Error('x'), { code }); } }), Capacitor: { isNativePlatform: () => true } }));
+    const { CalendarButton } = await import('../src/ui/AddToCalendar');
+    const done = vi.fn(), day = (date: string) => ({ title: '妈妈的农历生日', date });
+    const { container } = render(<CalendarButton label="放进手机日历" name="家里的日子" done={done} days={() => [day('2027-01-05'), day('2028-01-24')]} />);
+    fireEvent.click(container.querySelector('button')!);
+    await waitFor(() => expect(container.querySelector('[role=status]')?.textContent!.replace(/[\u200b\u2060]/g, '')).toMatch(say));
+    expect(done).toHaveBeenCalledTimes(times);
+    vi.doUnmock('@capacitor/core');
+  });
+});

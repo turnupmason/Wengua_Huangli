@@ -107,7 +107,7 @@ jobs:
               say "$l" "$loc"
               export TEST_RUNNER_HUANGLI_LANG="$l"
               if on 中文; then check "$zi" test1Zh test5Looks test9Lock; fi
-              if on 标题; then check "$zi标题" test9Title; fi # 要先走过「提醒」（那一段点了允许）
+              if on 标题; then check "${zi}标题" test9Title; fi # 要先走过「提醒」（那一段点了允许）
               cp "$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli)/almanac.json" "$OUT/almanac-$zi.json" || true
             done
             unset TEST_RUNNER_HUANGLI_LANG
