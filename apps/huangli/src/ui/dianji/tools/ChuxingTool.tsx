@@ -5,13 +5,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { squeeze, tidy, tidyWords } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { FANG8, MEN_JI, bestFang, chuxing, dayVerdict, facing, fangTag, goodHours, shiFang, shiSay, type Chuxing, type Fang } from '../../../domain/chuxing';
 import { ZHI, dayGz } from '../../../domain/ganzhi';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
 import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
-import { goodSay, noHourSay, useNetOnce, useOften } from '../../common';
+import { useNetOnce } from '../../shell';
+import { goodSay, noHourSay, useOften } from '../../common';
 import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { bestHour } from '../../../services/homePlan';

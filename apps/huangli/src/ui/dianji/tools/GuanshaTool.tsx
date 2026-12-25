@@ -5,7 +5,7 @@
  */
 import { Fragment, useState } from 'react';
 import { tidy } from '../../tidy';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI } from '../toolKit';
 import { Answer, More, TagTable, Todo } from '../answer';

@@ -7,17 +7,19 @@
  *   #/dianji/tool/hehun|jiemeng|riqi|nianjing|zuoxiang|qiming      工具
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
-import { INTROS } from './toolIntro';
+import { Gate, H1, ToolPage, homeAt, type Ctx } from './ToolPage';
+import { TOOLS, TOOL_GROUPS, TOOL_TOP } from './toolList';
+export { TOOLS, TOOL_GROUPS, TOOL_TOP };
 import { tidy, tidyBook, tidyUser, squeeze, withGo, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
-import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Fragment,  useEffect, useState } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS,  recentTools,  searchHints, searchNotes, suggestLead, type DianjiBook,  type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
-import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
+import { looksMember,  type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
-import { AlmanacLock, lazyRetry, useNetOnce, useRemote } from '../common';
+import { AlmanacLock, useRemote } from '../shell';
 import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
@@ -25,58 +27,15 @@ import { dayGz } from '../../domain/ganzhi';
 import { isCrisis } from '../../domain/qiuzhu';
 import { CrisisHelp } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
-import { bookLinks, phrases } from './answer';
+import { phrases } from './answer';
 import { JieFound, JieToday, JieView } from './JieView';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-import '../../dianji.css';
-import './tuisuan.css';
-import './dianjiPages.css'; // 设计复审 g4：典籍首页、书页的版式改动（不动 src/dianji.css，别的会话在改）
 
-const Tools = lazyRetry(() => import('./Tools').then((m) => m.default), '推算工具');
 
-/** 推算首页最上面的四项（第十轮 p21-6、p22-8：解梦排第 18 个，要滑三屏）；下面分组里不再重复列。 */
-// App 首版少三项：文昌提到常用、本命留在「按生日看」，每一组都不止一张卡（读书考试那组在 App 里空了，不画）
-export const TOOL_TOP = CALENDAR_ONLY ? ['hehun', 'qiming', 'chuxing', 'wenchang'] : ['jiemeng', 'xiaoliuren', 'hehun', 'qiming'];
-/** 推算首页分组：自己用得多的（按生日、日子）在前，婚嫁、房子在后（第十轮 p03-7）。 */
-export const TOOL_GROUPS = [
-  { id: 'ming', label: '按生日看' },
-  { id: 'ri', label: CALENDAR_ONLY ? '日子' : '日子与兆头' }, // App 首版没有兆头那几项
-  { id: 'xue', label: '读书考试' }, // 第十一轮 r06-8：考生不会去婚嫁里找文昌
-  { id: 'jia', label: '婚嫁与孩子' },
-  { id: 'fang', label: '房子与方位' },
-] as const;
-// 第十轮 p22-8、p32-5：说明一行说完，首页两列排得下，工具页顶上也只用这一行；细节在「怎么用」里
-export const TOOLS = [
-  { id: 'qiming', group: 'jia', label: '起名', text: '给孩子起个好名字', books: ['《五行起名详解》', '《姓名判断术批判》', '《宝宝起名实用宝典》', '《易经与起名》', '《起名指南》'] },
-  { id: 'hehun', group: 'jia', label: '八字合婚', text: '看两人合不合得来', books: ['《八字合婚》', '《剋择讲义》', '《臞仙肘后神枢》', '《鳌头通书》'] },
-  ...(CALENDAR_ONLY ? [] : [{ id: 'jiemeng', group: 'ri', label: '解梦', text: '梦见什么，是什么意思', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] }] as const), // 见 domain/flags.ts
-  { id: 'riqi', group: 'ri', label: '古书论日', text: '几部老书怎么说某一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》', '《玉匣记》', '《宝宝起名实用宝典》'] }, // 末一本：数九那句点了名（f30-5：正文点名的书都进页脚）
-  { id: 'wojia', group: 'fang', label: '我家九宫格', text: '书桌、床头放哪边', books: ['《协纪辨方书》', '《备急千金要方》', '《梦林玄解》', '《鳌头通书》', '《永宁通书》', '《选择求真》', '《诹吉便览》', '《造命宗镜集》', '《永吉通书》'] },
-  { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '某天和我家朝向合不合', books: ['《协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
-  { id: 'nianjing', group: 'ri', label: '古书论年', text: '属相、年景、年俗', books: ['《地母经》', '《黄帝内经·素问》', '《协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
-  { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '大门开哪边、水从哪来', books: ['《铅弹子》', '《永吉通书》', '《罗经解定》', '《地理正宗》'] },
-  { id: 'zuoqi', group: 'ri', label: '做七排期', text: '做七、百日、周年日期', books: ['《中华择吉》'] },
-  ...(CALENDAR_ONLY ? [] : [
-    { id: 'xiaoliuren', group: 'ri', label: '小六壬', text: '拿不定主意，掐指一算', books: ['《玉匣记》', '《鳌头通书》'] },
-    { id: 'zhanyan', group: 'ri', label: '眼跳耳鸣占', text: '眼跳、耳热的老说法', books: ['《玉匣记》', '《臞仙肘后神枢》'] },
-  ] as const),
-  { id: 'shendan', group: 'ri', label: '神诞与斋日', text: '神佛生日、斋日在哪天', books: ['《玉匣记》', '《道门定制》', '《臞仙肘后神枢》'] },
-  { id: 'chuxing', group: 'ri', label: '出行看日子', text: '哪天走、朝哪边走', books: ['《玉匣记》', '《协纪辨方书》', '《鳌头通书》', '《诹吉便览》', '《宿曜经》', '《星历考原》', '《永宁通书》', '《董公选择日要览》', '《造命宗镜集》', '《永吉通书》', '《碧玉经》（《玉匣记》出行篇所引）'] },
-  { id: 'yingqin', group: 'jia', label: '迎亲方位', text: '接亲方向、婚床摆法', books: ['《诹吉便览》', '《协纪辨方书》', '《星历考原》'] },
-  { id: 'wenchang', group: 'xue', label: '文昌位与考试', text: '书桌方位、考试日子', books: ['《永宁通书》', '《协纪辨方书》', '《鳌头通书》', '《永吉通书》', '《选择求真》'] },
-  { id: 'suyao', group: 'ming', label: '宿曜本命宿', text: '按生日看星宿、合不合', books: ['《宿曜经》', '《选择》（清代《古今图书集成》所收）'] }, // 和结果页的出处同一个写法
-  { id: 'guansha', group: 'jia', label: '小儿关煞', text: '老人说孩子「犯关」', books: ['《鳌头通书》', '《臞仙肘后神枢》'] },
-  { id: 'anzao', group: 'fang', label: '安灶方位', text: '灶口朝哪、灶放哪边', books: ['《剋择讲义》', '《造命宗镜集》'] },
-  { id: 'xiufang', group: 'fang', label: '修房动土方位', text: '今年房子哪一方能动工', books: ['《协纪辨方书》', '《选择求真》', '《永宁通书》', '《鳌头通书》', '《永吉通书》', '《选择宗镜》（《协纪辨方书》所录）'] },
-  { id: 'donggong', group: 'fang', label: '哪年哪月动工', text: '三年里哪个月适合动工', books: ['《协纪辨方书》', '《永吉通书》', '《造命宗镜集》', '《剋择讲义》', '《地理正义铅弹子砂水要诀》'] },
-  { id: 'benming', group: 'ming', label: '本命与流年', text: '这一年犯不犯太岁', books: ['《玉匣记》', '《造命宗镜集》', '《永吉通书》', '《协纪辨方书》', '《永宁通书》'] },
-] as const;
 const TOOL_OF_BOOK: Record<string, string> = { B080: 'hehun', B050: 'hehun', ...(CALENDAR_ONLY ? {} : { B086: 'jiemeng', B102: 'jiemeng' }), B015: 'riqi', B066: 'riqi', B056: 'riqi', B043: 'riqi', B052: 'riqi', B064: 'nianjing', B051: 'nianjing', B091: 'menshui', B090: 'menshui' };
 const ZUOSHAN_BOOKS = ['B050', 'B078'];
-
-interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void; /** 上一页的地址（不带 #） */ from: string }
 
 const fieldOf = (id: string) => FIELDS.find((f) => f.id === id);
 function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined {
@@ -89,24 +48,6 @@ const FREE_DOCS = '每本书的白话讲解都免费';
 const LOCK_TEXT = `书目、摘要与目录免费，${FREE_DOCS}；推算里${TOOL_FREE}；其余篇目、全文检索与推算工具为会员内容。`;
 /** 书里第二篇起的锁（第二轮试用：每本第一篇免费试读）。 */
 const TRIAL_LOCK = `${FREE_DOCS}；开通会员可读全部。`;
-/** 推算工具的锁说工具本身能做什么（AI 用户 u1：合婚的锁写的是看书）。 */
-const TOOL_LOCK = `开通会员后，这里 ${TOOLS.length} 项推算都可以一直用（合婚、起名、看房子方位、古书论日等），每项按书中的方法算，用白话讲清楚。`;
-/** 会员内容的门：查询中、免费、查询失败各有说明。分界在 domain/dianji.ts 的 DIANJI_ACCESS。 */
-function Gate({ feature, ctx, title, children, trial, lock }: { feature: DianjiFeature; ctx: Ctx; title: string; children: ReactNode; trial?: boolean; lock?: string }) {
-  const a = trial ? 'open' : dianjiAccess(feature, ctx.ent);
-  if (a === 'open') return <>{children}</>;
-  if (a === 'checking') return <p className="alm-state dj-wait">正在确认会员…</p>;
-  if (a === 'error')
-    return (
-      <p className="alm-state is-error">
-        {/* 第六轮 M-18：断网直说断网，不说成会员状态的事 */}
-        {typeof navigator !== 'undefined' && navigator.onLine === false ? `网络断了，${title}要联网；连上网会自动再试。` : '会员状态未取到。'}
-        <button type="button" onClick={ctx.retry}>重试</button>
-      </p>
-    );
-  return <AlmanacLock title={title} text={lock ?? (feature === 'tools' ? TOOL_LOCK : LOCK_TEXT)} />;
-}
-
 /** 书目还没取到：断网时直说（第五轮 M-16：断网一直「正在取书目…」）。 */
 function IndexWait({ ctx }: { ctx: Ctx }) {
   if (!ctx.indexError) return <p className="alm-state dj-wait">正在取书目…</p>;
@@ -388,11 +329,6 @@ function Resume({ book, path }: { book: string; path: string }) {
   return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}><span>{withGo(`上次读到 ${pos.percent}%，接着读`)}</span></a> : null;
 }
 
-/** 页名同时写到浏览器标签上（App 换到这一栏时先写「推算」「典籍」，等它写完）。 */
-function H1({ name, children = name }: { name: string; children?: ReactNode }) {
-  useEffect(() => { const t = setTimeout(() => { document.title = `${name} - 问卦•黄历`; }); return () => clearTimeout(t); }, [name]);
-  return <h1>{children}</h1>;
-}
 function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const b = ctx.index?.fields.flatMap((f) => f.books).find((x) => x.id === q.get('b'));
   if (!ctx.index) return <IndexWait ctx={ctx} />;
@@ -648,7 +584,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           })}
         </p>
       )}
-      <Gate feature="search" ctx={ctx} title="全文检索" trial={access === 'locked'}>
+      <Gate feature="search" ctx={ctx} title="全文检索" trial={access === 'locked'} lock={LOCK_TEXT}>
         {error ? (
           <Failed error={error} retry={retry} />
         ) : !q ? null : !ready ? (
@@ -748,91 +684,6 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   );
 }
 
-/** 工具页顶上只一行：这一项干什么用；「怎么用」点开才看（第十轮 p32-5：说明三遍，要滑一屏才能填）。没写介绍的退回原来的一段说明。 */
-function ToolIntroCard({ id, text, books }: { id: string; text: string; books: readonly string[] }) {
-  const it = INTROS[id];
-  // 第九轮 T7（ios17-8）：「怎么用、能得到什么」一律默认收起（原来第一次打开这一项展开，iOS 上每次都是第一次，首屏看不到输入框）
-  if (!it)
-    return (
-      <details>
-        <summary>{tidy(["说明与出处：", CULTURE_LINE])}</summary>
-        <p>{tidy(text)}</p>
-        <p>{tidy(["出处：", books.join('')])}</p>
-      </details>
-    );
-  return (
-    <section className="dj-tintro" aria-label="这一项怎么用">
-      <p className="dj-tintro-use">{tidy(text)}</p>
-      <details className="dj-tintro-more">
-      <summary>怎么用</summary>
-      <p>{tidy(it.use)}</p>
-      <div className="dj-tintro-cols">
-        <div>
-          <h2 className="dj-tintro-h">步骤</h2>{/* f30-5：折叠本身就叫「怎么用」，里面不再重一遍 */}
-          <ol>{it.how.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ol>
-        </div>
-        <div>
-          <h2 className="dj-tintro-h">能得到什么</h2>
-          <ul>{it.get.map((x, i) => <li key={i}>{tidy(x)}</li>)}</ul>
-        </div>
-      </div>
-      {/* 第九轮回归（ios17-8）：「结果里的词」并进同一个折叠，说明与出处挪到页底（ToolFoot），首屏露出第一个输入框 */}
-      {it.read.length > 0 && <>
-        <h2 className="dj-tintro-h">{tidy(["结果里的词（", it.read.length, " 个）"])}</h2>
-        <dl>{it.read.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}</dl>
-      </>}
-      </details>
-    </section>
-  );
-}
-/** 工具页底：说明与出处（原来在顶上介绍卡里，第九轮回归 ios17-8 挪下来）。没出结果、出了结果都是这一行，书名点开就是那本；「仅供参考」全站页脚就在下面，不再说。 */
-function ToolFoot({ id, books }: { id: string; books: readonly string[] }) {
-  const it = INTROS[id];
-  if (!it) return null;
-  return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{bookLinks(`出处：${books.join('')}。`)}</p>;
-}
-
-/** f30-5：从推算首页点进一项前记下翻到哪；点「推算」「回推算，看别的」回来滚回原处（浏览器返回本来就回原处），不用从头再翻到「房子与方位」。 */
-let homeY = 0, homeBack = false;
-function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
-  const t = TOOLS.find((x) => x.id === id);
-  // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
-  // 那次的结果、解梦的分类浏览和读书入口都留着
-  const [tried] = useState(() => toolTried(id));
-  // 2026-12-14：会员状态没取到（断网、服务器忙）时不整页挡住，先按免费试用算（工具要的资料对所有人开放，做七整个在本机算）；
-  // 已开通会员的点「重试」取到状态后就不限次数
-  // 2026-12-24：还在核对的，没用过免费的先开着，不等那一下（核对完是会员的，那句「免费 1 次」自己收掉）；上次是会员的也先开着，要服务器给的那几步照旧由服务器核
-  const trial = (ctx.ent === 'free' || ctx.ent === 'error' || (ctx.ent === 'checking' && !tried && !wasMember())) && TRIAL_TOOLS.has(id);
-  // 下面结果没取到、已经给了「重试」的，上面这句先收着（一页只说一遍，点一次一起再取）
-  const entNet = useNetOnce(ctx.ent === 'error' && !REDO_TOOLS.has(id) /* 天天免费、随便改的，和会员没关系 */ && Error(), 1);
-  if (!t) return <TuisuanHome ent={ctx.ent} />; // 没有这一项（含 App 首版不带的三项的老链接）：落到推算首页
-  return (
-    <div className="dj-page dj-toolpage">
-      <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan" onClick={() => { homeBack = true; }}>推算</a></nav>
-      <header className="dj-head dj-tool-head">
-        <H1 name={t.label} />
-        {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
-        <ToolIntroCard id={t.id} text={t.text} books={t.books} />
-      </header>
-      {ctx.ent === 'error' && (!REDO_TOOLS.has(id) || id === 'wojia' /* 往后一年是给会员的 */) && entNet && (
-        <p className="alm-state is-error" role="status">
-          {tidy('刚才没连上，先按免费的算；开过会员的，点重试。')}
-          <button type="button" onClick={ctx.retry}>重试</button>
-        </p>
-      )}
-      <Gate feature="tools" ctx={ctx} title={t.label} trial={trial || looksMember(ctx.ent)}>
-        {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（domain/dianji.ts trialNote），只说一次 */}
-        <Suspense fallback={<p className="alm-state dj-wait" role="status">{tidy("正在打开工具，第一次要几秒。")}</p>}>
-          <Tools id={t.id} trial={trial} spent={tried} />
-        </Suspense>
-      </Gate>
-      <ToolFoot id={t.id} books={t.books} />
-      {/* 第十轮 p40-9：返回只在左上角，单手够不着 */}
-      <p className="dj-tool-back no-print"><a href="#/tuisuan" onClick={() => { homeBack = true; }}>‹ 回推算，看别的</a></p>
-    </div>
-  );
-}
-
 export default function DianjiView({ hash, from = '', entitlement, onRetryEntitlement }: { hash: string; /** 上一页的地址（不带 #），App 记的 */ from?: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   const { data: index, error: indexError, retry: retryIndex } = useRemote('index', fetchDianjiIndex);
   useEffect(() => {
@@ -849,7 +700,8 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
   // 第六轮 I-36：#/tuisuan/（带斜杠）也是推算首页
   if (path === '/tuisuan' || path === '/tuisuan/') return <TuisuanHome ent={entitlement} />;
-  if (path.startsWith('/tuisuan/')) return <ToolPage key={path} ctx={ctx} id={path.slice(9)} />;
+  if (path.startsWith('/tuisuan/') && TOOLS.some((t) => t.id === path.slice(9))) return <ToolPage key={path} ctx={ctx} id={path.slice(9)} />;
+  if (path.startsWith('/tuisuan/')) return <TuisuanHome ent={entitlement} />; // 没有这一项的老链接
   return <Home ctx={ctx} />;
 }
 
@@ -859,7 +711,7 @@ export const tagOf = (id: string) => (TRIAL_TOOLS.has(id) ? freeTag(id) : '会�
 function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const full = looksMember(ent); // 上次是会员的，核对时就不写「免费几次」（写了又撤，整页往上跳）
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
-    <a key={t.id} href={`#/tuisuan/${t.id}`} onClick={() => { homeY = window.scrollY; }}>
+    <a key={t.id} href={`#/tuisuan/${t.id}`} onClick={() => { homeAt.y = window.scrollY; }}>
       <b>{tidy(t.label)}</b>
       <small>{tidy(phrases(t.text))}</small>
       {/* 第十一轮 r22-11：每张都写明免费几次，空白的看不出免不免费。第三十三批：原是夹在名字和说明中间的加粗小框，抢了名字；改成末行小字 */}
@@ -882,7 +734,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
   // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；第十一轮 r22-10：「刚用过」收成一行字，下面各项位置不变、不重复摆卡片
   const [recent] = useState(() => recentTools().flatMap((id) => TOOLS.find((t) => t.id === id) ?? []).slice(0, 4));
   const top = TOOL_TOP.flatMap((id) => TOOLS.find((t) => t.id === id) ?? []);
-  useEffect(() => { if (homeBack && homeY > 0) window.scrollTo({ top: homeY, behavior: 'instant' }); homeBack = false; }, []);
+  useEffect(() => { if (homeAt.back && homeAt.y > 0) window.scrollTo({ top: homeAt.y, behavior: 'instant' }); homeAt.back = false; }, []);
   return (
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">

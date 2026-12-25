@@ -1,5 +1,6 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
 import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { BRAND_URL, shareBase } from './shareBase';
 import { byCourt } from './errand';
 import { follow } from './fanti';
 import { CHONG, dayGz } from './ganzhi';
@@ -15,12 +16,7 @@ export function dateLabel(date: string): string {
   return `${y}年${m}月${d}日（周${WEEK[wd]}）`;
 }
 
-/** 品牌网址：分享图、分享文字都印这个，不印当前主机名（AI 用户 u2）。 */
-export const BRAND_URL = 'wengualabs.com/huangli';
-// 原生 WebView 的 capacitor://localhost 只能在应用内打开。
-export function shareBase(loc: Pick<Location, 'protocol' | 'origin' | 'pathname'> = location) {
-  return /^https?:$/.test(loc.protocol) ? loc.origin + loc.pathname : 'https://' + BRAND_URL + '/app/';
-}
+export { BRAND_URL, shareBase };
 export const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
 /** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */

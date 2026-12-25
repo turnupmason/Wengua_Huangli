@@ -24,10 +24,11 @@ export function useStay(root: RefObject<HTMLElement | null>) {
     const scrolled = () => {
       const by = scrollY - at;
       if (Math.abs(by) <= 1) return;
-      const cut = by < 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1; // 页变短，浏览器自己往回收的，不是人在滑
-      at = scrollY; rows = rows.map(([e, top]): Row => [e, top - by]).filter(([e, top]) => e.isConnected && top > 0 && top < innerHeight);
+      at = scrollY;
+      if (by < 0 && at + innerHeight >= document.documentElement.scrollHeight - 1) return; // 页变短，浏览器自己往回收的，不是人在滑：记着的高低不变
+      own = null; rows = rows.map(([e, top]): Row => [e, top - by]).filter(([e, top]) => e.isConnected && top > 0 && top < innerHeight);
       if (!rows.length) mark();
-      if (!cut) { own = null; soon(); }
+      soon();
     };
     const fix = () => {
       scrolled();

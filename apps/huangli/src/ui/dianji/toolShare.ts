@@ -3,6 +3,7 @@
  * 第三轮试用 n1 y1 n2：推算结果要能做成图发给家人。只画已算出的结果，不另加判断，不出内部用语。
  */
 import { follow } from '../../domain/fanti';
+import { cardLine } from './cardLine';
 import { haptic } from '../../services/haptic';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
 import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, tailHalf } from '../../domain/shareImage';
@@ -51,8 +52,7 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
 }
 
 export { CARD_NOTE } from '../../domain/shareImage';
-/** 一条白话收尾：只有一句的不带句号，几句的末尾补上句号——图上、复制的文字里每条一个样（f30-5）。 */
-export const cardLine = (s: string) => (/[。！？]/.test(s.slice(0, -1)) ? s.replace(/([^。！？…」』）》])$/, '$1。') : s.replace(/。$/, ''));
+export { cardLine };
 /** 连着的两个标点挤掉半个字的空（「怕。「水」」「」，」），和页面上一样；切成几段，每段前收回半个字。 */
 export const squeezed = (s: string) => s.replace(/([，。、；：」』）》](?=[，。、；：！？「『（《」』）》])|[「『（《](?=[「『（《]))/g, '$1\u0000').split('\u0000');
 /** 大字两行从哪个字起换行：「左耳鸣：……；右耳鸣：……」两边各带冒号的在分号后（f30-5：原来在头一个冒号后断成「左耳鸣：｜留心不顺的事；右耳鸣：大吉」）；其余在冒号后。没有返回 0。 */
