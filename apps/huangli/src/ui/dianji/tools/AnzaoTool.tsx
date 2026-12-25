@@ -78,7 +78,7 @@ export default function AnzaoTool() {
     const y = Number(form.year);
     const nv = Number(form.nv);
     if (!form.shan) return bad('shan', '先选房子大门朝向，再点「看灶位」。');
-    if (!(y >= 1901 && y <= 2099)) return bad('year', '安灶的年份请填 1901 到 2099 之间。');
+    if (!(y >= 1901 && y <= 2099)) return bad('year', '年份请填 1901 到 2099 之间的公历年，如 2027。');
     if (form.nv && !(nv >= 1901 && nv <= 2099)) return bad('nv', '女主人出生年份请填四位数，如 1975；不知道可以空着。');
     if (form.nv && nv > Math.max(y, zaoYear(nowParts().date))) return bad('nv', '女主人出生年份比今年还晚，请核对。');
     ok();
@@ -196,7 +196,7 @@ export default function AnzaoTool() {
                 <p>{tidy(`${jing.split.some(([, q]) => q.includes('兑方')) ? '' : '书上还说西边（兑方）宜静，不宜打井；'}井和灶不宜正对。`)}</p>
               </More>
               {jing.split.length > 0 && (
-                <More title="水井不取的方位，书里怎么说">
+                <More title="水井不取的方位，古书怎么说">
                   <p>{tidy('《剋择讲义》里袁天罡断的原话，照录：')}</p>
                   {[...new Set(jing.split.map(([, q]) => q))].map((q) => <p key={q}>{tidy(`${words(jing.split.filter(([, x]) => x === q).map(([c]) => c))}：「${q}」`)}</p>)}
                 </More>

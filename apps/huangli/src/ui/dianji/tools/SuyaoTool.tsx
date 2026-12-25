@@ -202,7 +202,7 @@ export default function SuyaoTool() {
           const chongSay = POS[d.pos.name].tone === 'ji' && hits(d.date) ? `可黄历说${when === '今天' ? '今天' : '这天'}冲你，要紧的事别放${when === '今天' ? '今天' : '这天'}。` : '';
           const rows: [ReactNode, ReactNode][] = [
             // 来看星宿的先看星宿，黄历的结论收在最后（38-8）；和黄历说反的已经滤掉，不会两个说法（D-0040）。说法、宜、不宜原是三行，说的是同一件事，并成一行
-            [`${when === '今天' ? '今天' : '这天'}宿曜怎么说`, <>{todaySay}<small>{tidy(wait ? '宜不宜：正在对照黄历…' : `${p.yi.replace(/^(?!照常|没有)/, '宜')}${p.bu.startsWith('没有') ? '' : `；不宜${p.bu}`}。${chongSay}${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '没连上网，还没和黄历对过。' : '和黄历说反的没有列。'}`)}</small></>],
+            [`${when === '今天' ? '今天' : '这天'}宿曜怎么说`, <>{todaySay}<small>{tidy(wait ? '宜不宜：正在对照黄历…' : `${p.yi.replace(/^(?!照常|没有)/, '宜')}${p.bu.startsWith('没有') ? '' : `；不宜${p.bu}`}。${chongSay}${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '没连上网，还没和黄历对过。' : ''}`)}</small></>],
             ['黄历怎么说', leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */)) : '办事以黄历为准。'],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
@@ -245,16 +245,16 @@ export default function SuyaoTool() {
                 <TagTable caption="接下来七天，宿曜说宜不宜" rows={wk.map(({ x, q, chong }) => {
                   return { tone: q.tone, tag: TAG[q.tone], main: `${md(x.date)} 周${WEEK[x.week]}`, sub: tidy(chong ? '宿曜说顺，可黄历说冲你，要紧的事别放这天' : x.pos.name === '业' ? daySay('业', () => false).replace(/。$/, '') : q.tone === 'xiong' ? `不宜${q.bu}` : q.tone === 'ping' /* 第十轮 p16-12：标「平」的把不宜的也写上，看得出和「宜」差在哪 */ ? (q.bu.startsWith('没有') ? q.yi.replace(/^(?!照常)/, '宜') : `${q.yi.replace(/^(?!照常)/, '宜')}；不宜${q.bu}`) : q.yi.replace(/^(?!照常)/, '宜')) };
                 })} />
-                <p className="dj-scope">{off ? <>{tidy('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。')}<button type="button" className="dj-inline" onClick={weekTiers.retry}>重试</button></> : tidy('理发、出远门、签约这类选日子里有的事，和黄历对过，说反的没有列。')}</p>
+                {off && <p className="dj-scope">{tidy('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。')}<button type="button" className="dj-inline" onClick={weekTiers.retry}>重试</button></p>}
               </section>
-              <More title={`${when}经书原话`}>
+              <More title={`《宿曜经》的原话（${when}）`}>
                 <p>{tidy(`${cn(d.date)}，农历${d.text}，${yaoOf(d.week)}（七曜就是星期，${yaoOf(d.week)}是星期${WEEK[d.week]}）。${d.leap ? `这天在闰月，${LEAP_SAY}。` : ''}`)}</p>
                 <DayPart f={d} who="本人" />
                 {res.dayB && <DayPart f={res.dayB} who="对方" again />}
                 {d.special && <p>{tidy(`${yaoOf(d.week)}遇${d.xiu}宿，是「${d.special.name}」。${d.special.say}`)}</p>}
               </More>
               {res.b && rel && (
-                <More title="两人合不合：两部书的说法">
+                <More title="两部古书怎么说合不合">
                   <p>{tidy(`对方生于${cn(res.b.date)}，农历${res.b.text}，本命宿是${res.b.xiu}宿${res.b.leap ? `（${LEAP_SAY}）` : ''}。从本人的本命宿往后数，对方落在「${rel.bInA.name}」位；反过来，本人落在对方的「${rel.aInB.name}」位。`)}</p>
                   {res.a.xiu === res.b.xiu && <p>{tidy('两人同一个本命宿，互为「命」位。')}</p>}
                   <ul className="dj-list">

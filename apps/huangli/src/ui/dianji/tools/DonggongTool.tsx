@@ -204,7 +204,7 @@ export default function DonggongTool() {
           </select>
         </label>}
         <Bad at={at('birth')}><label><span>{tidy('当家人的生日（公历，选填）')}</span><Hint>{`${stays('home', '生日')}；查询时只发出生年的干支，和朝向、年份。`}</Hint><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : undefined} /></label></Bad>
-        <Bad at={at('year')}><label>从哪一年看起<input type="number" inputMode="numeric" min={1902} max={2096} value={form.year} onChange={(e) => set({ year: e.target.value })} /></label></Bad>
+        <Bad at={at('year')}><label>从哪一年看起<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -269,7 +269,7 @@ export default function DonggongTool() {
                 // 第九轮 T3（x12-B1）：一个能用的月都没有时，不说「『平』月也能用」
                 say={`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，标「稍差」的不算大忌' : '每个月都不宜动工，原因见下面各年'}。${jianTip ? '没选门偏哪边（兼向），只按正向看；门要是往三煞那边偏，那一年就不宜动工，请师傅定兼向（展开里有细目）。' : ''}` /* 2026-12-17：不报各等几个月 */}
                 rows={[
-                  ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 ? `逐日看有 ${nOk} 天「平」以上${nOk <= 6 ? `：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : ''}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}；和「选日子」里「修造起房」逐日的等级一样`)}</small></>] as [string, ReactNode]] : []),
+                  ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 ? `逐日看有 ${nOk} 天「平」以上${nOk <= 6 ? `：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : ''}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}`)}</small></>] as [string, ReactNode]] : []),
                   ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? '起' : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),
                   ...(best && best !== win[0] ? [['书上最看好', <><Ymd d={okFrom(best.m, cut) ?? best.m.from} />起这个月<small>{tidy("有吉星照到房子的朝向，又没有忌")}</small></>] as [string, ReactNode]] : []),
                   ...a.years.map(yearRow),
@@ -310,7 +310,7 @@ export default function DonggongTool() {
                     </div>
                   );
                 })}
-                <p className="dj-scope">{tidy('「好」「平」「稍差」的月份里，至少有一天按「选日子」里「修造起房」逐日看是「平」以上；「不宜」的月份一天都没有。')}</p>
+                <p className="dj-scope">{tidy('「好」「平」「稍差」的月份里，至少有一天逐日看是「平」以上；「不宜」的月份一天都没有。')}</p>
                 <ul className="fz-key k2">
                   {(['好', '平', '稍差', '不宜'] as Lv[]).map((lv) => <li key={lv}><LvTag lv={lv} /><span>{tidy(LV_SAY[lv])}</span></li>)}
                   {live && <li><span className="dg-key-now" aria-hidden="true" /><span>{tidy('粗框：本月') /* 设计复审 g5-46：当前月的粗框原来图例里没说 */}</span></li>}

@@ -62,12 +62,14 @@
 .dj-more2-body { padding: 0 0 16px; max-width: none; /* 桌面走查 1：和外层分节线同宽（推算页一栏 46rem） */ font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .dj-more2-body > :first-child { margin-top: 0; }
 .dj-more2-body p { margin: 8px 0 0; }
+.app .dj-more2-body > .pro-card + .pro-card { margin-top: 12px; } /* 一本书一张卡，和结果区别的卡隔一样宽 */
 .dj-more2-body h4 { margin: 14px 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .dj-basis { margin: 14px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3, var(--mo-2)); }
 
 /* ===== 推算表单：一列、框一样高、选了以后不跳（2026-12-16） ===== */
 .app .dj-tool .pro-form { grid-template-columns: minmax(0, 1fr); }
 .app .dj-tool .pro-form label { align-content: start; }
+.app .dj-tool .pro-form .zh-in-bad { color: var(--xiong); }
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
 .app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }
@@ -234,7 +236,8 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 @media (max-width: 374px) { html:is([data-fs='1'], [data-fs='2']) .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: minmax(0, 1fr); } }
 /* 第十轮 p25-2：小六壬「我的占问」 */
 .app .xl-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
-.app .xl-when input { box-sizing: border-box; min-width: 11em; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+.app .xl-when .zh-in { width: calc(8.4em + 54px); } /* 真 iPhone 的日期框没填时自己没有宽度，格子会缩成一小条，占位字露在外面 */
+.app .xl-when input { box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .app .xl-asks > .dj-basis { margin: 0 0 12px; } /* 句子里的下划线不贴着下面那条横线（L01h） */
 .app .xl-asks ul { list-style: none; margin: 0; padding: 0; }
 .app .xl-asks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }

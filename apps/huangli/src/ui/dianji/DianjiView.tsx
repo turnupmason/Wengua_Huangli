@@ -843,9 +843,10 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const full = looksMember(ent); // 上次是会员的，核对时就不写「免费几次」（写了又撤，整页往上跳）
   const cards = (list: readonly (typeof TOOLS)[number][]) => list.map((t) => (
     <a key={t.id} href={`#/tuisuan/${t.id}`} onClick={() => { homeY = window.scrollY; }}>
-      {/* 第十一轮 r22-11：每张都写明免费几次，空白的看不出免不免费 */}
-      <b>{tidy([t.label, !full && <span className="alm-member-tag">{tagOf(t.id)}</span>])}</b>
+      <b>{tidy(t.label)}</b>
       <small>{tidy(phrases(t.text))}</small>
+      {/* 第十一轮 r22-11：每张都写明免费几次，空白的看不出免不免费。第三十三批：原是夹在名字和说明中间的加粗小框，抢了名字；改成末行小字 */}
+      {!full && <small className="dj-free">{tidy(tagOf(t.id))}</small>}
     </a>
   ));
   const group = (id: string, label: string, list: readonly (typeof TOOLS)[number][]) => (
@@ -854,7 +855,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
       {id === 'fang' ? (
         // 第十轮 p22-8：房子五项合成一张卡，点开再列；从里面一项返回时照旧开着
         <details className="dj-tools-fold" open={opened().includes('fang')} onToggle={(e) => keepOpened('fang', e.currentTarget.open)}>
-          <summary><b>开门、安灶、动工方位</b><small>{tidy(phrases('大门、灶台、修房动工，看方位和日子'))}</small></summary>
+          <summary><b>开门、安灶、动工方位</b><small>{tidy(phrases('大门、灶台、修房动工，看方位和日子'))}</small>{!full && <small className="dj-free">{tidy('每样免费 1 次')}</small>}</summary>
           <div className="dj-tools">{cards(list)}</div>
         </details>
       ) : cards(list)}
@@ -868,9 +869,9 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
         <h1>推算</h1>
-        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : '每一项都能免费用，次数写在各项名字旁边。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
+        <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : '每一项都能免费用，次数写在各项下面。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
       </header>
-      {recent.length > 0 && <p className="dj-recent">刚用过：{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</p>}
+      {recent.length > 0 && <p className="dj-recent">刚用过<span>{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</span></p>}
       {group('top', '常用', top)}
       {TOOL_GROUPS.map((g) => { const list = TOOLS.filter((t) => t.group === g.id && !TOOL_TOP.includes(t.id)); return list.length > 0 && group(g.id, g.label, list); })}
     </div>

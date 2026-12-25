@@ -51,7 +51,7 @@ const PLAIN: Record<string, string> = {
   胸关: '小时候多留心胸口别着凉，晚上盖好被子。',
   鬼关: '小时候天黑少带出门。',
 };
-/** 名字听着吓人的关，页面上换成说的是哪样事，旧名只在「书里怎么说」里见（第十一轮 r40-3）。 */
+/** 名字听着吓人的关，页面上换成说的是哪样事，旧名只在「两部古书怎么说」里见（第十一轮 r40-3）。 */
 const TOPIC: Record<string, string> = {
   短命关: '多照看', 阎王关: '多看着', 鬼门关: '出远门', 五鬼关: '去哪儿', 鬼关: '天黑出门', 撞命关: '碰撞', 铁蛇关: '多照看', 锁铁蛇关: '戴的东西', 白虎关: '磕碰',
   雷公关: '大响声', 李广箭: '磕碰', 流霞: '划伤', 天狗关: '遇到狗', 断桥关: '过桥', 落井关: '井边水边', 汤火煞: '烫着', 急脚煞: '学走路',
@@ -64,10 +64,10 @@ function cell(h: Hit | undefined) {
   if (!h || h.zhis === '') return '—';
   if (h.hit === true) return h.off ? '不算在内' : '犯';
   if (h.hit === false) return '不犯';
-  if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '另有推法'; // 推算 B9、C3：不写「请先生看」，推法在「书里怎么说」
+  if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '另有推法'; // 推算 B9、C3：不写「请先生看」，推法在「两部古书怎么说」
   return `${[...h.zhis].join('、')}时`; // 2026-12-17：每格不再重复「生在……才算」，表上方说一次
 }
-/** 「书里怎么说」的一条：书名、关名单独一行，下面一行起是书上怎么排的。原来接在名字后面，带钟点的括号不能拆，行行长短不齐（D-0047 补活）。 */
+/** 「两部古书怎么说」的一条：书名、关名单独一行，下面一行起是书上怎么排的。原来接在名字后面，带钟点的括号不能拆，行行长短不齐（D-0047 补活）。 */
 const Line = ({ head, body }: { head: string; body: string }) => <><b>{tidy(head)}</b><br />{tidy(body)}</>;
 function why(h: Hit, book: string) {
   const base = h.say ?? (h.on === '日' ? `生日逢${[...h.zhis!].join('、')}日。` : `生时逢${hours(h.zhis!)}。`);
@@ -110,7 +110,7 @@ export default function GuanshaTool() {
   // D-0047：书上自带条件说不算的（夜里生的鸡飞关、满月后的浴盆关……）不计入个数，另列一行
   const hits = res?.rows.filter((r) => counts(r.a) || counts(r.q)) ?? [];
   const freed = res?.rows.filter((r) => !counts(r.a) && !counts(r.q) && (r.a?.off || r.q?.off)) ?? [];
-  /** 没填时刻、书上又带条件的：在「书里怎么说」里先写一句。 */
+  /** 没填时刻、书上又带条件的：在「两部古书怎么说」里先写一句。 */
   const later = res && !res.bz.tZhi ? res.rows.filter((r) => r.a?.hit === null && r.a.freeSay) : [];
   const fixRows = res?.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix) ?? [];
   // 第九轮 T7（z1-T4）：填的是大人的生日（16 岁以上、不是从「我家」点的孩子），不说「照常带孩子」
@@ -181,7 +181,7 @@ export default function GuanshaTool() {
               ]}
             />
             <ShareBar key={JSON.stringify(ran)} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
-            <More title="书里怎么说">
+            <More title="两部古书怎么说">
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法，和寿命、健康没有关系。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && !freed.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}

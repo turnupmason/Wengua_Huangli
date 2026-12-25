@@ -337,7 +337,7 @@ describe('这一批改的', () => {
   it('起名小标题：窄屏超大字只在顿号后面折行，不拆「笔画」', () => {
     expect(src('src/ui/dianji/tools/QimingTool.tsx')).toContain("{['每个字的读音、', '笔画、', '五行和字义'].map((x) => <span key={x} className=\"alm-nw\">{x}</span>)}");
   });
-  it('关煞：没填时辰的，在「书里怎么说」里写「填了出生时辰再看」', () => {
+  it('关煞：没填时辰的，在「两部古书怎么说」里写「填了出生时辰再看」', () => {
     render(<Tools id="guansha" />);
     fireEvent.change(box('date'), { target: { value: '2026-06-01' } });
     fireEvent.change(box('time'), { target: { value: '' } }); // 上一条填过的时刻记在内存里，会带过来

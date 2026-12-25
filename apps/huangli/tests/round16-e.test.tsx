@@ -201,11 +201,11 @@ describe('E-12～E-22 推算、起名', () => {
     markToolTried('zuoqi', '2026-11-04');
     expect(toolTried('zuoqi')).toBe(false);
   });
-  it('E-12：论年非整数说「整数年份」，整页一次', () => {
+  it('E-12：论年填得不对，整页只说一次', () => {
     render(<Tools id="nianjing" trial />);
-    fireEvent.change(document.querySelector('input[type="number"]')!, { target: { value: '2027.5' } });
+    fireEvent.change(document.querySelector('input[inputmode="numeric"]')!, { target: { value: '2027.5' } });
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
-    expect(document.body.textContent!.match(/请输入/g)!.length).toBe(1);
+    expect(document.body.textContent!.match(/年份请填/g)!.length).toBe(1);
   });
 });
 

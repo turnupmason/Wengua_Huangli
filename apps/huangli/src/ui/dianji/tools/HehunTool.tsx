@@ -122,7 +122,7 @@ export async function hunNearMonth(couple: Couple, zhu: Zhu | undefined, today: 
 const jieMonth = (d: string) => (ZHI.indexOf(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonthZhi()) + 10) % 12 + 1;
 /** 按立春分的年（交节当天算新年）。 */
 /** 嫁娶月按节气月（和选日子同一口径，D-0047）；农历月初一和交节最多差半个月。 */
-export const MONTH_SAY = '月份按节气算（立春起算正月），和选日子同一口径；民间也有直接按农历月看的，两种算法每月的起止会差几天到半个月。';
+export const MONTH_SAY = '月份按节气算（立春起算正月）；民间也有直接按农历月看的，两种算法每月的起止会差几天到半个月。';
 const jieYear = (d: string) => { const y = Number(d.slice(0, 4)); return jieMonth(d) >= 11 && Number(d.slice(5, 7)) <= 2 ? y - 1 : y; };
 const addYears = (m: string, k: number) => `${Number(m.slice(0, 4)) + k}${m.slice(4)}`;
 
@@ -422,7 +422,7 @@ export default function HehunTool() {
           const slowRule = p.down.length ? res.items.find((i) => i.verdict === '参考' && i.method === '新人宜缓的年份') : undefined;
           const planHead = checking
             ? '正在一天天核对「选日子 › 婚嫁」里的好日子…'
-            : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对（和「选日子 › 婚嫁」的预告同一个结论）；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
+            : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? `按两人的生肖和出生年一天天细看，${since}三年里只找到这一天上吉、次吉：`
             : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先列讲究少的上吉、次吉日子' : '最近的上吉、次吉日子'}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，时辰请师傅再斟酌` : ''}：`
