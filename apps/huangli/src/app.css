@@ -205,7 +205,7 @@ em.is-daxiong { color: var(--leaf); background: var(--xiong); padding: 0 5px; bo
 .zl-sum { display: grid; gap: 0; margin: 10px 0 6px; }
 .zl-sum > div { display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--rule); }
 .zl-sum dt { font-weight: 600; color: var(--mo); }
-.zl-sum dd { margin: 0; color: var(--mo); }
+.zl-sum dd { margin: 0; color: var(--mo); line-height: 1.6; }
 .zl-sum .is-ji dt, .zl-sum .is-ji dd { color: var(--ji); }
 .zl-sum .is-xiong dt { color: var(--xiong); }
 /* 点开看的一行：行头加粗、后面一句短的、› 靠最右；和去处那几行（feel.css .go-rows）一个样 */

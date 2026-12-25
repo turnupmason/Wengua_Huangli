@@ -57,7 +57,7 @@ export function duoAhead(xs: { d: string; best: boolean }[], day: (d: string) =>
   if (atHome(name)) return duoAhead(xs, day).replace('往后几天约', '一起出门、商量事');
   const best = xs.filter((x) => x.best).map((x) => day(x.d)), ok = xs.filter((x) => !x.best).map((x) => day(x.d));
   if (!best.length || !ok.length) { const all = [...best, ...ok]; return !all.length ? '' : all.length === 1 ? `往后几天约，挑${all[0]}` : `往后几天约，${all.length > 5 ? '多半' : all.join('、')}都行`; }
-  return `往后几天约，${ok.length > 3 ? '多半都行' : `${ok.join('、')}${ok.length > 1 ? '都' : '也'}行`}，${best.length > 4 ? '多半天天都合适' : `${best.join('、')}更好`}`;
+  return `往后几天约，${best.length > 4 ? '多半天天都合适' : `${best.join('、')}${best.length > 1 ? '都' : '最'}好`}，${ok.length > 3 ? '别的也行' : `${ok.join('、')}也行`}`; // 好的在前（r14h）
 }
 /** 前一晚那条的下半句：标题已经说了合适，这里说做什么，不再说一遍合适（r01f-4）。标题四周一轮、去处另轮着，二十天里不重样。 */
 const turn = <T,>(xs: readonly T[], d: string): T => xs[Math.floor(dayNo(d) / 7) % xs.length]; // 一周换一句：隔天重排也还是那一句

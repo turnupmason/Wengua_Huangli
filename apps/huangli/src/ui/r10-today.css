@@ -58,7 +58,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* —— 第十轮复测 J 组 —— */
 /* 明天、接着看：宜忌正下面第一行，一件一行，44 高（p39-1、p33-N4） */
 /* 晚上 9 点以后先给明天的那张（D-0042，L02-1） */
-.app .today-page .leaf:is(.today-tm, .today-own) { padding: 6px 16px; }
+.app .today-page .leaf:is(.today-tm, .today-own) { padding: 6px 16px; box-shadow: none; } /* 撕页的叠纸影子只给日子牌 */
 .app .today-page .today-tm { margin-bottom: 14px; }
 .app .today-tm > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */

@@ -26,7 +26,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type R
 import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, fetchLeafZhu, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
 import { bestHours, farAvoid, farHour, farRowSay, isDayHour, jieClock, jieTag, runLabel } from '../domain/hourSay';
-import { goAnyway, shareBase } from '../domain/calendarShare';
+import { FLAT, goAnyway, shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
 import { hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
@@ -899,7 +899,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
   const bad = hrs(/凶/);
   // 第四轮 A-25：这天忌出行时，「出远门」那行先说不宜
   const { leaf, far, noFar } = useNoFar(date);
-  const pingSay = far && far.tier === '平' && leaf?.date === date && noTravel(leaf.ji) ? `出远门合看是「平」：${flatGo(true)}。` : '';
+  const pingSay = far && far.tier === '平' && leaf?.date === date && noTravel(leaf.ji) ? `「平」，${flatGo(true).replace(`${FLAT}，`, '')}。` : '';
   const wgSay = far?.wg ? `；这天逢${far.wg}${far.wg.includes('归忌') ? '，回家、回程的另挑' : ''}` : '';
   const gone = leftSay(g);
   const okRow = ok.length > 0 && <div><dt>也可以</dt><dd>{tidy([showHours(ok), away(ok)])}</dd></div>;

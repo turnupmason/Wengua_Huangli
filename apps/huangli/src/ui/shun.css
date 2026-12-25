@@ -1,6 +1,8 @@
 /* 今天顺不顺、今天和 TA、这一周（D-0043，按需加载）。颜色只用全站变量；格子里都写着字，不只靠颜色分。 */
 .app .shun-card { display: grid; gap: 8px; padding: 10px 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; }
 .app .shun-card :is(p, form) { margin: 0; }
+.app .shun-card.ta-line { gap: 0; padding: 0; }
+.app .shun-card.ta-line:has(> [aria-expanded='true']) { gap: 8px; padding-bottom: 10px; }
 .app .shun-card > a, .app .ta-add { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm) / 1.5 var(--sn); text-align: left; }
 .app .shun-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .app .shun-ask > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 3px; }

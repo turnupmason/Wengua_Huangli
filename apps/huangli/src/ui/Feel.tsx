@@ -3,6 +3,7 @@
  * 1. 「去掉」「删掉」点了就没：底栏上面冒一句，7 秒内能撤回。比对点之前、点之后的本机资料，不用每颗按钮各写一遍。
  * 2. 点一下跳出去一屏多的：给「回到刚才」。
  * 3. 已经在这一页，再点底栏那一格：回到最上面（和系统自带的 App 一样）。
+ * 点开就在下面展开的（填生日、说明、单子）：多半出在底栏后面，自己滚上来（r31h-5）。
  * 4. App 里：存下了震一下，没成震另一种（services/haptic.ts）。
  */
 import { useEffect, useState } from 'react';
@@ -41,6 +42,12 @@ export function Feel() {
         haptic('off');
         setGone({ say: `已${label}`, undo: () => { for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]); for (const x of EVTS) window.dispatchEvent(new Event(x)); } });
       }, 30);
+      const h = document.documentElement.scrollHeight, top = el.getBoundingClientRect().top;
+      if (top > innerHeight * 0.5) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
+        if (own || page() !== at || Math.abs(scrollY - y) > 4 || document.documentElement.scrollHeight - h < 80) return;
+        if (el.isConnected && el.getAttribute('aria-expanded') !== 'true' && !(el.matches('summary') && (el.parentElement as HTMLDetailsElement).open)) return;
+        window.scrollBy({ top: top - innerHeight * 0.35, behavior: calm() ? 'instant' : 'smooth' });
+      }, ms);
       let n = 0;
       const look = () => {
         if (own || page() !== at) return;

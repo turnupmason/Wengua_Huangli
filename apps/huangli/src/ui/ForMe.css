@@ -5,8 +5,8 @@
 .app .leaf-foryou > .fm-head > button { position: relative; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
 .app .leaf-foryou > .fm-head > button::after { content: ''; position: absolute; inset: -16px -12px -8px; }
 .app .leaf-foryou > .fm-head > button { z-index: 1; }
-.app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
+.app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; } /* 每格自己画上边线，中间不留缝，线才是一整条 */
+.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 6px 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
 @media (max-width: 359px) { .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」 */
 .app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }
@@ -62,7 +62,7 @@
 @media (min-width: 1000px) {
   .app .leaf-foryou { padding: 10px 0; }
   .app .leaf-foryou > .fm-head { height: 1.9rem; align-items: start; }
-  .app .fm-four > * { height: auto; padding: 7px 0; font-size: var(--fs-sm); line-height: 1.5; }
+  .app .fm-four > * { height: auto; padding: 7px 12px 7px 0; font-size: var(--fs-sm); line-height: 1.5; }
 }
 /* 特大、超大：半句收进点开那层，四件仍两行；「缓一缓」的留着那半句（r03-5：只剩三个字，看了发毛） */
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * { display: flex; flex-direction: column; justify-content: flex-start; height: auto; min-height: 44px; padding-block: 8px; }
