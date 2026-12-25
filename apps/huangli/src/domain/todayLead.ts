@@ -3,7 +3,7 @@
  * 前面那句（今天能做什么、拿哪一格打头）不在这里：和提醒、小组件同取 services/talk.ts talkOn（D-0044）。
  * 给空：这天有平常人会办的宜，或那句里已经说到大事怎样、按他算也没有哪件能办。
  */
-import { showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
+import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
 import { bigLeft, commonYi, nice, onDay } from './digest';
 import { DAY_TIPS, homeSay, homeYi, type Home } from './homeSay';
 import type { Talk } from './talk';
@@ -39,5 +39,5 @@ const DONE_BY_NIGHT = new RegExp(`，(证件带好，沉住气|放宽心，慢�
 export function leadLine(t: Pick<Talk, 'say' | 'mute'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string; h?: number; /** 好钟点已经过了的几件：不再说「还能办」「可以」（N34g-3） */ gone?: EventId[]; cut?: string; told?: boolean } = {}): string {
   // 晚上八点以后不再叫他「别忘了去」（N16-8）「证件带好」（L01-U）；考试、看病、自己的私事傍晚就办完了，六点起说辛苦了（N23g-6）
   const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day).replace(/，别忘了去/, (x) => ((o.h ?? 0) < (/理发|染发|烫发|做头发/.test(t.say) ? 18 : 20) /* 理发多半下班前就剪了（r02-P、N16-8） */ ? x : t.say.includes('理发') ? '，剪了吗？' : /染发|烫发|做头发/.test(t.say) ? '，做了吗？' : '，办了吗？')).replace(DONE_BY_NIGHT, (x) => ((o.h ?? 0) < (/考|面试|记下的事/.test(t.say) ? 18 : 20) /* 上面已经在问「考过了」（r06-N6） */ ? x : '，辛苦了')).replace('？。', '？');
-  return t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`;
+  return t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi.filter((l) => !o.gone?.some((e) => EVENT_LIST.some((x) => x.id === e && x.label === l))) /* 钟点过了的不算今天还宜，和通知一样 */, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`;
 }
