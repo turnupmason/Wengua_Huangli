@@ -1352,7 +1352,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       {type.items.map((it) => (
         <label key={it.id} className="pro-check">
           <input type="checkbox" aria-label={it.label} checked={c.items.includes(it.id)} onChange={(e) => set({ items: e.target.checked ? [...c.items, it.id] : c.items.filter((x) => x !== it.id) })} />
-          {it.label}
+          <NwFit>{it.label}</NwFit>
           {!it.ruleEvent && <em className="pro-pending">待考证</em>}
         </label>
       ))}
@@ -1498,7 +1498,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {c.jiaZang && <p className="pro-why">{tidy(["没填过世的人生日：先按「我家」", c0.jiaSet ? `「${c0.jiaSet}」这一套` : '', "的主祭（", zhuFor(zangJia, 'anzang')?.who?.[0] ?? '主事人', "，属", ZODIAC.find((z) => z.zhi === c.jiaZang!.gz![1])?.animal, "）看；填了过世的人生日，就按过世的人看。"])}</p>}
           {/* 第十一轮 r30-5：选填的默认收起，填了什么写在外面 */}
           <details className="pro-more">
-            <summary>{tidy(`选填：${moreNames.join('、')}`)}</summary>
+            <summary><span>{tidy(['选填：', ...moreNames.map((n, k) => <span key={k} className="alm-nw">{`${n}${k < moreNames.length - 1 ? '、' : ''}`}</span>)])}</span></summary>
             {moreHave.length > 0 && <small className="pro-more-have">{tidy(`已填：${moreHave.join('、')}`)}</small>}
             <div className="pro-form">
           {(isZhai(c.type) || isShop(c.type)) && (
@@ -1636,7 +1636,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         // G-63：没填生日、只有坐山的，「和你家相合」说的是坐山
         const z = x.zhu;
         const hourWho = it.ruleEvent === 'jiaqu' ? '新人' : !z?.gz && !z?.nv && !z?.wang /* 第十轮 p19-3：只填了过世的人，相合说的是这个人，不是坐山 */ ? (grave ? '坟的坐山' : '坐山') : swapOf(it) || (isZhai(c.type) && ['anchuang', 'anzao'].includes(it.id) && nvGz) ? '女主人' : c.type === 'marriage' ? (couple?.groomGz ? '新郎' : '新娘') : mainName(c, it.id);
-        return <ItemPanel key={it.id} freeDays={freeDays} it={it} c={c} hourWho={hourWho} follow={followOf(it)} bound={brief(candBound(c, it.id, dateOf))} cap={brief(candCap(c, it.id, dateOf))} retryPicked={x.extra.retry} lockWhen={lockWhen} free={entitlement === 'free'} dateOf={dateOf} owners={ownersOf(c, it.id, swapOf(it))} picked={picked} months={x.months} placeShan={(grave ? fen : c.shan)?.shan} warns={warns.filter((w) => w.ids.includes(it.id))} onLater={(m) => setChoice(it.id, { from: m })} days={x.r.cards} next={x.r.next} nextDown={x.r.nextDown} error={x.r.error} onRetry={x.r.retry} member={member} zhu={x.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => { if (p.date) setLastPick(it.id); setChoice(it.id, p); }} onPicked={(li) => setTimeout(() => { focusField(`pro-hour-${it.id}`); if (!li) document.getElementById(`pro-item-${it.id}`)?.scrollIntoView?.({ block: 'start' }); /* 候选收起来了：从这一项的头上看起，定好的那天和推荐的时辰都在一屏里 */ }, 60)} nextUp={((nx) => ({ label: nx?.label.replace(/（.*?）/g, ''), go: () => goTo(nx ? `pro-item-${nx.id}` : 'pro-review') }))(nextItem(it.id))} onAllFrom={(m) => set((x) => ({ from: clampMonth(m), choices: Object.fromEntries(Object.entries(x.choices).map(([k, v]) => [k, { ...v, from: undefined }])) }))} onMore={c.months < 6 ? () => set({ months: 6 }) : undefined} others={ranges.filter((y) => y.it.id !== it.id && c.items.includes(y.it.id) && y.it.ruleEvent).map((y) => ({ it: y.it, days: y.r.days, wait: y.r.wait, next: y.r.next, zhu: y.zhu, from: c.type === 'baobao' ? candBound(c, y.it.id, () => undefined) : undefined }))} shanDays={it.needs.includes('shan') ? (grave ? fenState.data : houseState.data) : null} />;
+        return <ItemPanel key={it.id} freeDays={freeDays} it={it} c={c} hourWho={hourWho} follow={followOf(it)} bound={brief(candBound(c, it.id, dateOf))} cap={brief(candCap(c, it.id, dateOf))} retryPicked={x.extra.retry} lockWhen={lockWhen} free={entitlement === 'free'} dateOf={dateOf} owners={ownersOf(c, it.id, swapOf(it))} picked={picked} months={x.months} placeShan={(grave ? fen : c.shan)?.shan} warns={warns.filter((w) => w.ids.includes(it.id) && (w.pair || ranges.filter((y) => w.ids.includes(y.it.id)).slice(-1)[0]?.it.id === it.id /* 两件都定了才有的话，只在后一张卡上说一遍 */))} onLater={(m) => setChoice(it.id, { from: m })} days={x.r.cards} next={x.r.next} nextDown={x.r.nextDown} error={x.r.error} onRetry={x.r.retry} member={member} zhu={x.zhu} couple={couple} choice={c.choices[it.id] ?? {}} onChoice={(p) => { if (p.date) setLastPick(it.id); setChoice(it.id, p); }} onPicked={(li) => setTimeout(() => { focusField(`pro-hour-${it.id}`); if (!li) document.getElementById(`pro-item-${it.id}`)?.scrollIntoView?.({ block: 'start' }); /* 候选收起来了：从这一项的头上看起，定好的那天和推荐的时辰都在一屏里 */ }, 60)} nextUp={unchanged ? undefined /* 已定稿没再改的，不再叫人「去定稿」 */ : ((nx) => ({ label: nx?.label.replace(/（.*?）/g, ''), go: () => goTo(nx ? `pro-item-${nx.id}` : 'pro-review') }))(nextItem(it.id))} onAllFrom={(m) => set((x) => ({ from: clampMonth(m), choices: Object.fromEntries(Object.entries(x.choices).map(([k, v]) => [k, { ...v, from: undefined }])) }))} onMore={c.months < 6 ? () => set({ months: 6 }) : undefined} others={ranges.filter((y) => y.it.id !== it.id && c.items.includes(y.it.id) && y.it.ruleEvent).map((y) => ({ it: y.it, days: y.r.days, wait: y.r.wait, next: y.r.next, zhu: y.zhu, from: c.type === 'baobao' ? candBound(c, y.it.id, () => undefined) : undefined }))} shanDays={it.needs.includes('shan') ? (grave ? fenState.data : houseState.data) : null} />;
       })}
 
       </div>
@@ -2688,7 +2688,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
     <>
     <table className="pro-cmp">
       <caption>
-        <b>两日比较</b>　＋ 有利　－ 不利　· 留意
+        <b>两日比较</b>　<span className="alm-nw">＋ 有利</span>　<span className="alm-nw">－ 不利</span>　<span className="alm-nw">· 留意</span>
         <button type="button" className="pro-later" onClick={onClose}>收起比较</button>
         {common.length > 0 && <details className="pro-minnan">
           <summary><span>{tidy(`相同点（${common.length}）`)}</span></summary>{/* 包一层：summary 是弹性盒，散着放每段字各成一格，中间被 gap 撑开 */}

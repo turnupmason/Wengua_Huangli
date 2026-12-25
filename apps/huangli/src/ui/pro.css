@@ -13,7 +13,7 @@
 .app .alm-kicker { color: var(--mo-3); }
 .app .print-wrap { grid-template-columns: minmax(0, 1fr); }
 /* L-26：出日课推荐时辰按钮可以折行，不撑破版面 */
-.pro-hours button { max-width: 100%; white-space: normal; text-align: left; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; }
+.pro-hours button { max-width: 100%; white-space: normal; text-align: left; }
 /* L-15：手机打印预览工具条：按钮小一号、各占半行，不挤成一排 */
 @media (max-width: 600px) {
   .print-tools > button, .print-tools > .ps-style { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 0 10px; font-size: var(--fs-sm); }
@@ -115,8 +115,8 @@
 .pro-final:disabled { opacity: 0.4; cursor: default; }
 .pro-versions { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .pro-versions li { display: grid; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.5 var(--sn); }
-.pro-versions li > span { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pro-versions button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.pro-versions li > span { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr)); gap: 8px; }
+.pro-versions button { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .pro-warn { flex-basis: 100%; color: var(--jin); }
 .pro-delete { margin-top: 14px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--xiong); font: var(--fs-sm) var(--sn); text-decoration: underline; cursor: pointer; }
 
@@ -172,7 +172,7 @@
 .pro-shanpanel details { margin-top: 8px; font: var(--fs-sm)/1.6 var(--sn); }
 .pro-shanpanel details p, .pro-shanpanel details li { margin: 4px 0; overflow-wrap: anywhere; }
 .pro-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.pro-hours button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ji); background: transparent; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
+.pro-hours button { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--ji); background: transparent; color: var(--mo); font: var(--fs-md)/1.4 var(--sn); cursor: pointer; }
 .pro-hours button em { margin-left: 6px; font-style: normal; color: var(--ji); font-weight: 600; }
 
 /* 出日课：先后次序提醒、往后看三个月 */
@@ -606,9 +606,10 @@ div.pro-warn li + li { margin-top: 4px; }
 @media (min-width: 681px) { .app .pro-page .pro-span { display: contents; } .app .pro-page .pro-form > label.pro-wide > select { max-width: 20em; } }
 /* 跟着字数长高的框：垫一份看不见的同样的字，框跟着它的高 */
 .pro-grow { display: grid; min-width: 0; }
-.pro-grow > textarea, .pro-grow::after { grid-area: 1 / 1; min-width: 0; font: 400 var(--fs-input, 16px)/1.5 var(--sn); overflow-wrap: anywhere; white-space: pre-wrap; }
-.app .pro-page .pro-form .pro-grow > textarea { height: 100%; padding: 11px 10px; resize: none; overflow: hidden; }
+.pro-grow > textarea, .pro-grow::after { grid-area: 1 / 1; min-width: 0; font: 400 1rem/1.5 var(--sn); overflow-wrap: anywhere; white-space: pre-wrap; }
+.app .pro-page .pro-form .pro-grow > textarea { font-size: 1rem; height: 100%; padding: 11px 10px; resize: none; overflow: hidden; }
 .pro-grow::after { content: attr(data-v) ' '; visibility: hidden; padding: 11px 10px; border: 1px solid; }
+@media (pointer: coarse), (max-width: 400px) { .pro-grow::after { font-size: max(16px, min(1rem, 5.4vw)); } } /* 垫高的那层字号要和 redesign.css 给输入框的一样，不然超大字号下框短一截、字切掉 */
 /* 时辰：选中的那颗墨底 */
 .app .pro-page .pro-hours button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .pro-page .pro-hours button[aria-pressed='true'] em { color: inherit; }
