@@ -56,7 +56,7 @@ function JiaIO({ editing }: { editing: boolean }) {
     if (r.same) notes.push(`${r.same} 套和这台设备上的一样，没有重复加`);
     if (r.invalidDates) notes.push(`${r.invalidDates} 个生日无效，已略过，请核对后补填`);
     if (r.over) notes.push(`${r.over} 套没加（最多 ${MAX_SETS} 套，先删去不用的再导入）`);
-    if (r.memoryOnly) notes.push('家庭资料只在本页生效，未存入本机，请保留备份');
+    if (r.memoryOnly) notes.push(hasNativeBridge() ? '家庭资料只在这次打开时有效，没存进手机，请保留备份' : '家庭资料只在本页生效，未存入本机，请保留备份');
     for (const [key, value, label] of [['huangli.wang', r.wang, '过世的人的生日'], ['huangli.fen', r.fen, '坟的朝向']] as const) {
       if (!value) continue;
       try {
@@ -855,7 +855,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         ) : (
           <EmptyJiaHint born={born} need={need} event={event} liteOn={liteOn} open={open} />
         )}
-        <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
+        <span role="status">{memoryOnly ? (hasNativeBridge() ? '未存入手机，只在这次打开时有效。请在关掉 App 前导出备份。' : '未存入本机，仅本页有效。请在刷新前导出备份。') : saved ? '已保存' : ''}</span>
       </summary>
       {formMounted && <div className="alm-jia-body">
         {kidFirst ? (

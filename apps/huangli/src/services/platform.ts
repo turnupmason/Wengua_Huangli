@@ -4,3 +4,7 @@ export function hasNativeBridge(): boolean {
   return typeof window !== 'undefined' &&
     !!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
 }
+/** 存不下来时照实说的一句，各处同一个（D-0047 交主线 B1）。App 里没有浏览器、无痕这回事，多半是存储满了。壳在文档启动前就注入宿主标记，装载时判断得准。 */
+export const NO_SAVE = hasNativeBridge() ? '没能存下来，手机存储空间可能满了，清一清再试一次。' : '没能存下来，请检查浏览器是否开了无痕模式。';
+/** 手机没让发通知时照实说的一句。放这里：今日页不用为这一句把提醒那一包装进首屏；后面跟的按钮见 ui/NoNotify.tsx。 */
+export const NO_NOTIFY = '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。';

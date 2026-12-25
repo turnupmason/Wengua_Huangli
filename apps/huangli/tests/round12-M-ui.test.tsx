@@ -19,7 +19,7 @@ let app = false;
 vi.mock('../src/domain/almanacShared', async (o) => { const m = await o<typeof import('../src/domain/almanacShared')>(); return { ...m, nowClock: () => ({ ...m.nowClock(), day: '2026-12-22' }) }; });
 vi.mock('../src/services/digest', async (o) => ({ ...(await o<object>()), digest: async () => [], myDigest: async () => { throw new Error('断网'); } })); // 只换这两个：整个换掉的话 homeNow 没了，排提醒那段会悄悄少排一块
 vi.mock('../src/services/api', async (o) => ({ ...(await o<object>()), fetchHour: async () => '钟点挑巳时（9–11 点）' }));
-vi.mock('../src/services/platform', () => ({ hasNativeBridge: () => app }));
+vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => app }));
 const perm = vi.fn(async (_ask?: boolean) => 'granted' as const);
 vi.mock('../src/services/remind', async (o) => { const m = await o<typeof import('../src/services/remind')>(); return { ...m, permission: (a?: boolean) => perm(a), turnOn: async (p: object) => { m.saveRemind({ ...m.readRemind(), ...p }); return (await perm(true)) === 'granted'; } }; });
 beforeEach(() => { app = false; localStorage.clear(); sessionStorage.clear(); location.hash = '#/wode'; perm.mockClear(); vi.stubGlobal('fetch', vi.fn(async () => new Response('{"hours":{}}'))); });

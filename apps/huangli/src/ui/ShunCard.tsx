@@ -5,12 +5,11 @@ import { nowClock } from '../domain/almanacShared';
 import { askDay, NOTE_MAX, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
 import { homeNow } from '../services/digest';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
 import { tidy, tidyUser } from './tidy';
 import './shun.css';
 
-const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
 /** 记一天：先存下点的那个，再补那天黄历怎么说，断网也不丢。 */
 export async function markDay(day: string, v: Shun['v']): Promise<boolean> {
   if (!putShun(day, { ...readShuns()[day], v })) return false;

@@ -88,3 +88,10 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .fm-remind > .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .fm-remind > .is-quiet { min-width: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font-weight: 400; }
 .app .leaf-extra.leaf-foryou > .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }
+/* 点了「好」以后那句（.is-said）：和问话同一种一行、高 36，点完下面的好时辰、宜不往下跳（原来高 88）。
+   「改钟点」「放到桌面上」包成一组（.fm-links）不拆：一行放不下整组折到第二行。链接样子高 34，能点的范围上 7 下 3 凑到 44（下面 3px 处就是「好时辰」那行的按钮，同问话那两颗） */
+.app .leaf-foryou > .fm-remind.is-said { gap: 0 8px; margin-block: 4px -2px; padding: 1px 10px 1px 12px; }
+.app .fm-remind.is-said > p { flex: 1 1 auto; min-width: 0; padding-block: 8px; line-height: 1.25; }
+.app .fm-remind > .fm-links { display: flex; flex: none; gap: 10px; }
+.app .leaf-extra.leaf-foryou > .fm-remind > .fm-links > a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 34px; padding: 0; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); white-space: nowrap; text-underline-offset: 3px; }
+.app .leaf-extra.leaf-foryou > .fm-remind > .fm-links > a::after { content: ''; position: absolute; inset: -7px 0 -3px; }

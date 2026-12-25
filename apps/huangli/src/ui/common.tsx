@@ -654,7 +654,7 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
           </>
         );
       })()}
-      <p className="alm-lock-price">{tidy(priceLine(hasNativeBridge() ? null /* App 里商店自己显示当地价，不写「约合」 */ : localRegion()))}</p>
+      <p className="alm-lock-price">{tidy(priceLine(hasNativeBridge() ? null /* App 里商店自己显示当地价，不写「约合」 */ : localRegion(), hasNativeBridge() /* App 里试用那句照苹果的规矩说，和开通卡同一句（D-0047 第 80 条） */))}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>
   );
@@ -820,7 +820,7 @@ export function Opening({ name }: { name: string }) {
   }, []);
   return (
     <p className="alm-state" role="status">
-      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>刷新重试</button></> : tidy(`正在打开${name}…`)}
+      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>{hasNativeBridge() ? '再试一次' /* App 里没有「刷新」这个说法 */ : '刷新重试'}</button></> : tidy(`正在打开${name}…`)}
     </p>
   );
 }

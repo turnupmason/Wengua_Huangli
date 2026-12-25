@@ -15,7 +15,7 @@ import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { keepDates, monthly, readKept } from '../services/picked';
 import { putAsk, readAsk, sangReady } from '../services/homeLine';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { DateBox } from './DateBox';
 import { KeepAgain, KeepNote } from './KeepLine';
 import { scrollBehavior } from './motion';
@@ -27,7 +27,6 @@ import './next.css';
 
 const KINDS: [DayKind, string][] = [['birth', '生日'], ['ji', '忌日'], ['wed', '结婚'], ['cert', '领证'], ['move', '搬家'], ['open', '开业'], ['god', '拜的神'], ['other', '别的']];
 const TOGETHER = /^(我们)?(在一起|恋爱)/; // 同 services/meet.ts bigDay
-const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
 const left = (d: string, today: string) => { const n = gap(d, today); return n <= 0 ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
 
 /** 一行一个日子：下一次是公历哪天、农历几号、第几周年、周末提前过。点开：备什么、几点好、冲谁，能改过公历还是农历（30 天验收 r19-3、L04-2、r14-3）。 */

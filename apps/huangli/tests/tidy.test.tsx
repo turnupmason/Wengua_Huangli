@@ -128,12 +128,11 @@ describe('2026-12-24：连着箭头、日期的几个字不拆', () => {
     expect(container.textContent).toBe('1月1日（周五），元旦');
     expect(container.querySelector('.pq-r')!.textContent).toBe('）'); // 「），」挨着收半个字
   });
-  it('箭头跟着整个词走：「还有 43 天 ›」「日子提醒 ›」不从中间切；日期后面的「（周三） ›」整块走，补的半格在块外面', () => {
+  it('箭头跟着整个词走：「还有 43 天 ›」「日子提醒 ›」不从中间切；日期连着「（周三） ›」整块走（2026-12-24 起和日期一起，不剩「（周三）」单独一行），块里不补半格', () => {
     expect(nw(withGo('除夕还有 43 天'))).toEqual(['还有 43 天 ›']);
     expect(nw(withGo('家里的日子、到日子提醒')).pop()).toBe('日子提醒 ›');
     const { container } = render(<p>{withGo('下次是12月30日（周三）')}</p>), last = [...container.querySelectorAll('.alm-nw')].pop()!;
-    expect(last.textContent).toBe('（周三） ›');
-    expect(container.querySelector('.zw.zh')).toBeTruthy();
+    expect(last.textContent).toBe('12月30日（周三） ›');
     expect(last.querySelector('.zw.zh')).toBeNull();
   });
 });

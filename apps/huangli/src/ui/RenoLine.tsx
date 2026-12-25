@@ -4,6 +4,7 @@ import { dayOf, mdOf, plus, weekOf } from '../domain/familyDays';
 import { FOLLOW_EVT, putFollow, readFollow } from '../services/follow';
 import { AFTER_EVT } from '../services/homeLine';
 import { daysTo } from '../services/picked';
+import { NO_SAVE } from '../services/platform';
 import { renoDone, renoGuess, renoLater, renoLeft, renoLine, renoMove, renoStop, type RenoStep } from '../services/reno';
 import { DateBox } from './DateBox';
 import { tidy } from './tidy';
@@ -21,7 +22,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
     return () => { for (const e of evts) window.removeEventListener(e, f); };
   }, []);
   const xs = renoLine(x), now = xs.find((s) => s.key && !s.done && s.date >= plus(today, -7)), left = renoLeft(x)?.step.name;
-  const tell = (s: RenoStep, ok: boolean, say: string) => { setSaid([s.name, ok ? say : '没能存下来，请检查浏览器是否开了无痕模式。']); if (ok) setAt(''); };
+  const tell = (s: RenoStep, ok: boolean, say: string) => { setSaid([s.name, ok ? say : NO_SAVE]); if (ok) setAt(''); };
   const from = (s: RenoStep) => (!s.set && s.date < today ? s.hash!.replace(/m=[\d-]+&af=[\d-]+/, `m=${today.slice(0, 7)}`) : s.hash); // 估的那天已经过了，从今天挑起
   const past = (s: RenoStep) => !!s.set && s.date < today; // 自己定的那天过了，算办了；没办成的在首页「顺利吗」那里改
   const say = (s: RenoStep): string => {

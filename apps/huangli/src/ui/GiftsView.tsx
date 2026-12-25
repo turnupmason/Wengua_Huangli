@@ -5,6 +5,7 @@ import { mdOf } from '../domain/familyDays';
 import { giftOf } from '../domain/after';
 import { addGift, byWho, dropGift, useGifts } from '../services/gifts';
 import { giftDue } from '../services/homeLine';
+import { NO_SAVE } from '../services/platform';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
 import { tidy, tidyUser } from './tidy';
@@ -23,7 +24,7 @@ export function GiftsView() {
     if (!name) return setMsg('写一下是谁。');
     if (num !== undefined && !(num > 0 && num < 1e8)) return setMsg('多少钱只写数字；送的是东西，可以空着。');
     if (!date) return setMsg('选一下是哪天。');
-    if (!addGift({ who: name, ...(got ? { in: true as const } : {}), ...(num ? { n: num } : {}), what, date })) return setMsg('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (!addGift({ who: name, ...(got ? { in: true as const } : {}), ...(num ? { n: num } : {}), what, date })) return setMsg(NO_SAVE);
     setMsg(`记下了：${name}，${got ? '收' : '送'}${num ? ` ${num} 元` : '了礼'}。`); setWho(''); setN('');
   };
   const say = (x: (typeof rows)[number]) => [x.got && `收 ${x.got} 元`, x.gave && `送 ${x.gave} 元`, x.owe && '还没回'].filter(Boolean).join('，') || '送的是东西';

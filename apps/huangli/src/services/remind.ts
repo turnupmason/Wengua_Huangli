@@ -54,8 +54,8 @@ const ASKED = 'huangli.askremind.v1';
 type Asked = 'picked' | 'daily' | 'cut' | 'birth' | 'due' | 'fest' | 'set' | 'setk' | 'see';
 export function asked(): Partial<Record<Asked, string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
 export function setAsked(k: Asked, v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
-/** 手机没让发通知时照实说的一句。 */
-export const NO_NOTIFY = '手机没允许通知，现在发不出来。到手机「设置」里找到「问卦•黄历」，打开「通知」就好。';
+/** 手机没让发通知时照实说的一句：字在 platform.ts，这里照旧给出去。 */
+export { NO_NOTIFY } from './platform';
 /**
  * 点了就开：先存，再要通知权限，允许了当场排好。给的是能不能发出来。
  * 所有开提醒的地方（提醒页的开关、定日子、家里的日子、理发、每天一句、初一十五、神诞）都走这一个，别处不许自己 saveRemind 了事（N05-1：开关亮着，一条没排）。

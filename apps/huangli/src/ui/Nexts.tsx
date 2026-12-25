@@ -17,8 +17,9 @@ import { isMate } from '../services/meet';
 import { backDays, lastTrip, nextTrips } from '../services/nextTrip';
 import { memoIcs } from '../services/nextAsk';
 import { comingDates, keepDates, readKept } from '../services/picked';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { readRemind, turnOn } from '../services/remind';
+import { NoNotify } from './NoNotify';
 import { putTa, readTa } from '../services/ta';
 import { CalendarButton } from './AddToCalendar';
 import { KeepNote } from './KeepLine';
@@ -28,7 +29,6 @@ import { tidy, tidyUser } from './tidy';
 import './next.css';
 
 const when = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
-const NO_SAVE = '没能存下来，请检查浏览器是否开了无痕模式。';
 /** 从庙里回来的（求子、祈福）：下回哪天合适，点一下就记（N23 要什么）；锁屏、首页照旧只写「你记下的事」。lead：还没点「去过了」，先道一声辛苦。 */
 export function TempleNext({ event, name, date, today, lead = false }: { event: EventId; name: string; date: string; today: string; lead?: boolean }) {
   const [said, setSaid] = useState(''), next = openDates(today).find((x) => x.event === event && x.date > date);
@@ -53,7 +53,7 @@ export function TripNext({ date, today }: { date: string; today: string }) {
   /** 照上回那个钟点走，那天行不行（N18-R） */
   const same = (h: string) => !!last.at && inHours(last.at, h);
   const fix = (d: string, h: string, back?: string) => {
-    if (!fixDay('chuxing', d, comingDates('').find((x) => x.event === 'chuxing' && x.date === date && x.name !== '返程')?.name /* 沿用上回的叫法（r25f-6） */)) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (!fixDay('chuxing', d, comingDates('').find((x) => x.event === 'chuxing' && x.date === date && x.name !== '返程')?.name /* 沿用上回的叫法（r25f-6） */)) return setSaid(NO_SAVE);
     if (last.at && same(h)) putDrive({ go: { ...readDrive().go, [d]: last.at } });
     if (back) fixDay('chuxing', back, '返程');
     setSaid(`定好了，下一趟 ${when(d)}${last.at && same(h) && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(back)}回` : ''}。首页会倒数。`);
@@ -63,7 +63,7 @@ export function TripNext({ date, today }: { date: string; today: string }) {
       <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${isEve(x.date) ? '，除夕，' : ''}${/吉/.test(x.tier) ? '合适' : '也走得'}${!x.h || r.data!.every((v) => same(v.h)) ? '' : same(x.h) ? `，照上回 ${clockOf(last.at!)}走` : `，${x.h}`}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
       {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, x.back)}>{tidy(`就定 ${mdOf(x.date)}${x.back ? `，${mdOf(x.back)}回` : ''}`)}</button>)}</div>}
       <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span className="go" aria-hidden="true"> ›</span></a></p>
-      {readRemind().daily && !readDrive().far && readAsk().far !== 'x' /* 说过不用、自己关掉的不再问（r03g-3） */ && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句先说跑长途避开几点。' : '没能存下来，请检查浏览器是否开了无痕模式。')}>每天那句也说跑长途避开几点</button></p>}
+      {readRemind().daily && !readDrive().far && readAsk().far !== 'x' /* 说过不用、自己关掉的不再问（r03g-3） */ && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句先说跑长途避开几点。' : NO_SAVE)}>每天那句也说跑长途避开几点</button></p>}
     </div>
   );
 }
@@ -85,12 +85,13 @@ export function BackBy({ today, none = '' }: { today: string; /** 没定哪天�
 /** 宝宝的事办完，问一回后面要不要提醒（r23e-1：打针、百日的提醒早就有，不去「我的」翻就不知道）。 */
 export const babyOn = () => hasNativeBridge() && !readRemind().birth && readAsk().baby !== 'x';
 export function BabyAsk() {
-  const [off, setOff] = useState(() => !babyOn()), [set, setSet] = useState(false);
+  const [off, setOff] = useState(() => !babyOn()), [set, setSet] = useState(false), [no, setNo] = useState(false);
+  if (no) return <p role="alert"><NoNotify /></p>; // 点了不允许的：原来什么也不说，按钮像坏了（2026-12-24 走查）
   if (set) return <p role="status">{tidy('好，到时说一声。')}</p>;
   return off ? null : (
     <div className="next-ask" role="group" aria-label="宝宝的日子">
       <p>{tidy('往后每满一个月翻一下接种本，还有百日、周岁，要不要到时说一声？')}</p>
-      <div className="home-acts"><button type="button" onClick={() => void turnOn({ birth: true }).then((ok) => { if (ok) setSet(true); })}>到时说一声</button><button type="button" className="is-quiet" onClick={() => { putAsk('baby', 'x'); setOff(true); }}>不用了</button></div>
+      <div className="home-acts"><button type="button" onClick={() => void turnOn({ birth: true }).then((ok) => (ok ? setSet : setNo)(true))}>到时说一声</button><button type="button" className="is-quiet" onClick={() => { putAsk('baby', 'x'); setOff(true); }}>不用了</button></div>
     </div>
   );
 }
@@ -102,7 +103,7 @@ export const nianOn = (today: string) => { const g = guonian(today); return toda
 /** 人在国外、和国内差着钟点的，过年头一件是打电话回家（r02）。 */
 export const awayNian = (today: string) => !!eveHome(guonian(today).eve);
 export function NianNext({ today }: { today: string }) {
-  const g = guonian(today, readRemind().zao), [off, setOff] = useState(() => !nianOn(today)), [set, setSet] = useState(false);
+  const g = guonian(today, readRemind().zao), [off, setOff] = useState(() => !nianOn(today)), [set, setSet] = useState(false), [no, setNo] = useState(false);
   const eve = eveHome(g.eve), done = () => putAsk(nianId(today), 'x');
   if (off) return null;
   const small = g.rows.find((x) => x.key.startsWith('xiaonian') && x.date > today);
@@ -110,7 +111,8 @@ export function NianNext({ today }: { today: string }) {
     <div className="next-ask" role="group" aria-label="过年">
       <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>
       {eve && <CalendarButton label="除夕打电话，放进手机日历" name="除夕打电话" days={() => { done(); return [{ title: mournYear(g.eve) ? '除夕：给家里打电话' : '除夕：给家里打电话拜年', date: g.eve, note: `${eve}。`, url: `${shareBase()}#/guonian`, ...(aheadOf(g.eve) <= -14 ? { late: true as const } : { morning: true }) }]; }} />}
-      {!eve && hasNativeBridge() && !readRemind().fest && !set && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => { if (ok) setSet(true); })}>过节前说一声</button></div>}
+      {!eve && hasNativeBridge() && !readRemind().fest && !set && !no && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => (ok ? setSet : setNo)(true))}>过节前说一声</button></div>}
+      {no && <p role="alert"><NoNotify /></p>}
       {set && <p role="status">{tidy('好，到时说一声。')}</p>}
       <p><a href="#/guonian" onClick={done}>{tidy(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}<span className="go" aria-hidden="true"> ›</span></a></p>
       <button type="button" className="is-quiet" onClick={() => { done(); setOff(true); }}>不用了</button>
@@ -143,7 +145,7 @@ export function Together({ name, today = nowClock().day, once }: { name: string;
   if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}{!hasNativeBridge() && <KeepNote />}</div>;
   if (st === 'off') return null;
   const save = () => {
-    if (!addFamily([{ ...(home ? { kind: 'wed' as const, name: '' } : { kind: 'other' as const, name: '在一起' }), m: Number(d.slice(5, 7)), d: Number(d.slice(8)), from: d }])) return setSaid('没能存下来，请检查浏览器是否开了无痕模式。');
+    if (!addFamily([{ ...(home ? { kind: 'wed' as const, name: '' } : { kind: 'other' as const, name: '在一起' }), m: Number(d.slice(5, 7)), d: Number(d.slice(8)), from: d }])) return setSaid(NO_SAVE);
     if (hund) keepHund(d, today);
     setSaid(`记下了。${hund > today ? `满 100 天是 ${when(hund)}，` : ''}每年这天快到了也说一声。`);
   };
