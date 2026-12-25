@@ -9,7 +9,7 @@ export default function CommonAsk() {
     <div className="zl-body ask-list">
       {COMMON_GROUPS.map((g) => (
         <section key={g.title} aria-label={g.title}>
-          <h4>{g.title}</h4>
+          <h4 aria-level={3}>{g.title}</h4>
           {g.asks.map((x) => (
             <details key={x.q} className="zl-item">
               <summary><b>{tidy(x.q)}</b></summary>

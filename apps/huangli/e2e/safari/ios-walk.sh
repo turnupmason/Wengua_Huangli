@@ -85,4 +85,4 @@ while ! grep -qx '完' "$RES" && [ ! -s "$HID" ]; do
 done
 wait; xcrun simctl shutdown "$udid"
 [ ! -s "$HID" ] || { echo "✗ ${SET}：系统的提示盖住了画面，停在这里：$(head -1 "$HID")" | tee -a "$RES"; exit 1; }
-echo "$SET：$(grep -c '^✓' "$RES") 屏没挑出毛病，$(grep -c '^✗' "$RES") 屏有"; grep -q '卡住太多' "$RES" && exit 1; exit 0
+echo "${SET}：$(grep -c '^✓' "$RES") 屏没挑出毛病，$(grep -c '^✗' "$RES") 屏有"; grep -q '卡住太多' "$RES" && exit 1; exit 0

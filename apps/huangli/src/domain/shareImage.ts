@@ -763,11 +763,11 @@ export function shortLines(lines: string[], tier = ''): string[] {
 }
 /** 短图上「为什么」那条太长的（连着四五样，一条就占满）：只留前头写得下的几样，整样整样地去，不截半句；没有能用的时辰先说。全的在长图、页面上。 */
 export function briefWhy(l: string): string {
-  const m = [...l].length > 48 && WHY_DOWN.test(l) && /^(.*)，(所以(?:差一些|不宜)|好坏相抵|出发可以)/.exec(l);
+  const m = [...l].length > 40 && WHY_DOWN.test(l) && /^(.*)，(所以(?:差一些|不宜)|好坏相抵|出发可以)/.exec(l);
   if (!m) return l;
   const [first, ...rest] = m[1].split(/；(?![^（]*）)/).sort((x, y) => Number(y.includes('没有能用的时辰')) - Number(x.includes('没有能用的时辰')));
-  let t = [...first].length > 40 ? first.replace(/（[^（）]*）/g, '') : first;
-  for (const x of rest) if ([...t, ...x].length < 40) t += `；${x}`;
+  let t = [...first].length > 32 ? first.replace(/（[^（）]*）/g, '') : first;
+  for (const x of rest) if ([...t, ...x].length < 34) t += `；${x}`;
   return `${t}，${m[2]}`;
 }
 /** 选日子的 3:4 短版（第十一轮 r38-3：1080×2168 的长图发小红书、朋友圈封面会裁掉标题或二维码）：事、等级章、日子、三条，底下二维码。 */

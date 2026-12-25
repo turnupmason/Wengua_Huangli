@@ -135,7 +135,7 @@
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .home-two { grid-template-columns: minmax(0, 1fr); } }
 /* 从首页、提醒点到这一块的，标题不压在顶栏底下（r39h-排3） */
 .home-days { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
-.app .guonian > p > .dj-inline { margin-left: -4px; white-space: normal; text-align: start; }
+.app .guonian > p > .dj-inline { white-space: normal; text-align: start; }
 .home-form.is-bare { padding: 0; background: none; }
 .home-acts.is-five { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4em, 1fr)); font-size: var(--fs-md); } /* 一样宽，末了不落单一颗 */
 .home-acts.is-five > small { grid-column: 1 / -1; }
