@@ -11,6 +11,7 @@ import { COUPLE_EVENTS, FOR_WHO, pickArgs } from '../src/services/pickArgs';
 import { shareFam, type Jia } from '../src/services/jia';
 import { EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 import { xzOwners } from '../src/domain/plain';
+import { folkElse, folkGo } from '../src/domain/calendarShare';
 import { lateHead } from '../src/domain/rank';
 import { babyDayHours, banquetLine, dayShareLines, fixedDay, heedItems, hourHeed, jieLingOf, shareText, type DayShareOpts } from '../src/domain/share';
 import { hourWhy, mindOf } from '../src/domain/hourSay';
@@ -69,7 +70,8 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     expect(c).not.toMatch(/另挑日子[^，；]*$/);
     // 详情不再另写一遍（只在撕页第一句说）
     expect(pickSource).not.toContain('alm-why-note alm-jieling');
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain('`这天是${jl}，`}${folkGo(event, jl)}');
+    // 撕页那两行：先照习俗祭拜，等级放后（原来找源码里的字样，写法一改就红）
+    expect([folkGo('jisi', '头七'), folkElse('jisi', '凶')]).toEqual(['照习俗祭拜就好', '想另外择日的看这里：这天凶']);
   });
   for (const [name, jia] of [['x9 我们家', X9], ['不填', NONE], ['一个人', ONE], ['以妻子为主', WIFE]] as const) {
     it(`头七 2026-12-14（${name}）：分享第一句照常办，图上印「照常办」，不说另挑、不盖「不宜」，帮着挑时辰`, () => {
@@ -153,7 +155,6 @@ describe('K23 分享图印章只按等级', () => {
           const img = shareImageContent({ date: d.date, eventLabel: id, judged: d, ev: id });
           const seal = sealOf(img.tier, img.flatDown, img.late, img);
           expect(['好日子', '可以办', '照常办']).toContain(seal.text);
-          if (/^(kaoshi|qiuyi|shangren)$/.test(id)) { expect(img.lines[0]).toBe('照定好的时间去'); continue; } // 第三十三批第 11 组：钟点是别人定的，不说几点能用（D-0042）
           expect(img.lines.join('\n')).toMatch(/以后能用|交节|没有能用的时辰|只有[^；\n]+能用/);
           lateN++;
         }
