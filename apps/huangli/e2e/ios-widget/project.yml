@@ -13,10 +13,8 @@ targets:
       - ../../ios/App/HuangliWidget/Tear.swift
       - { path: days.json, buildPhase: resources }
       - { path: ../../ios/App/HuangliWidget/serif-600.ttf, buildPhase: resources }
-      - { path: ../../ios/App/HuangliWidget/serif-h.ttf, buildPhase: resources }
-      - { path: ../../ios/App/HuangliWidget/serif-c.ttf, buildPhase: resources }
       - { path: ../../ios/App/HuangliWidget/serif-900.ttf, buildPhase: resources }
-    info: { path: build/Host-Info.plist, properties: { UIAppFonts: [serif-600.ttf, serif-h.ttf, serif-c.ttf, serif-900.ttf], UILaunchScreen: {} } }
+    info: { path: build/Host-Info.plist, properties: { UIAppFonts: [serif-600.ttf, serif-900.ttf], UILaunchScreen: {} } }
     settings: { SWIFT_VERSION: "5.0" }
   WidgetCheck:
     type: bundle.ui-testing

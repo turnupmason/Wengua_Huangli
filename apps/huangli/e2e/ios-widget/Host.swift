@@ -13,7 +13,7 @@ struct Phone { let name: String; let small, medium, large: CGFloat }
 struct Drawing: View {
     @State private var said = "在画"
     var body: some View {
-        ZStack(alignment: .top) { Color.white; VStack { Text(said); Probe() }.padding(.top, 60) }.task { await run() }
+        Text(said).task { await run() }
     }
 
     @MainActor private func run() {

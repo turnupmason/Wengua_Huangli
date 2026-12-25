@@ -24,8 +24,6 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		7A11C0DE2F0B000100000021 /* serif-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000020 /* serif-600.ttf */; };
-		7A11C0DE2F0B000100000033 /* serif-c.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000032 /* serif-c.ttf */; };
-		7A11C0DE2F0B000100000031 /* serif-h.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000030 /* serif-h.ttf */; };
 		7A11C0DE2F0B000100000023 /* serif-900.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000022 /* serif-900.ttf */; };
 /* End PBXBuildFile section */
 
@@ -73,8 +71,6 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		7A11C0DE2F0B000100000020 /* serif-600.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "serif-600.ttf"; sourceTree = "<group>"; };
-		7A11C0DE2F0B000100000032 /* serif-c.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "serif-c.ttf"; sourceTree = "<group>"; };
-		7A11C0DE2F0B000100000030 /* serif-h.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "serif-h.ttf"; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000022 /* serif-900.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "serif-900.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -143,8 +139,6 @@
 				7A11C0DE2F0B000100000008 /* HuangliWidget.entitlements */,
 				7A11C0DE2F0B000100000009 /* Info.plist */,
 				7A11C0DE2F0B000100000020 /* serif-600.ttf */,
-				7A11C0DE2F0B000100000032 /* serif-c.ttf */,
-				7A11C0DE2F0B000100000030 /* serif-h.ttf */,
 				7A11C0DE2F0B000100000022 /* serif-900.ttf */,
 			);
 			path = HuangliWidget;
@@ -242,8 +236,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A11C0DE2F0B000100000021 /* serif-600.ttf in Resources */,
-				7A11C0DE2F0B000100000033 /* serif-c.ttf in Resources */,
-				7A11C0DE2F0B000100000031 /* serif-h.ttf in Resources */,
 				7A11C0DE2F0B000100000023 /* serif-900.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

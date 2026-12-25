@@ -38,9 +38,6 @@ final class WidgetCheck: XCTestCase {
         shot("0-打开")
     }
 
-    func testProbeAdd() { add(size: 4, "探") }
-    func testProbeShot() { XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(6); shot("桌面") ; XCUIApplication().launch(); sleep(25); shot("里面") }
-
     func test1Remind() throws {
         launch()
         let moon = app.switches.containing(NSPredicate(format: "label CONTAINS %@", "初一")).firstMatch
