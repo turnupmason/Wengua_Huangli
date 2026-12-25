@@ -17,23 +17,24 @@ const SHEET = {
   items: ['banjia', 'anchuang'], shan: { shan: '子', jian: '' }, zhuBirth: '1990-06-15', nvBirth: '1991-09-12',
   choices: { banjia: { date: DAY, hour: '未时（13–15 点，下午）', hourFrom: 'pick' }, anchuang: { date: DAY, hour: '酉时（17–19 点，傍晚）', hourFrom: 'pick' } },
 };
-/** member: 图上标「会员」（审核指南 2.3.2）。act 在页面里跑：h.to 滚到、h.tap 点、h.still 等停稳。 */
+/** member: 图上标「会员」（审核指南 2.3.2）。act 在页面里跑：h.to 滚到、h.tap 点、h.still 等停稳。繁体也走这几步，文字简繁都要认。 */
 const SCENES = [
-  { name: '1-诸书对照', member: true, hash: `#/pick?e=kaiye&m=2027-04&d=${DAY}`, act: async (h) => { await h.to(/^每部书怎么说/, 150); await h.tap(/^每部书怎么说/); await h.to(/^每部书怎么说/, 150); } },
+  { name: '1-诸书对照', member: true, hash: `#/pick?e=kaiye&m=2027-04&d=${DAY}`, act: async (h) => { await h.to(/^每部[书書]怎[么麼][说說]/, 150); await h.tap(/^每部[书書]怎[么麼][说說]/); await h.to(/^每部[书書]怎[么麼][说說]/, 150); } },
   { name: '2-最好的一天', free: true, hash: '#/pick?e=banjia&m=2027-04' },
   { name: '3-月历', member: true, hash: '#/pick?e=dinghun&m=2027-06', jia: COUPLE, act: async (h) => { await h.to('.alm-cal', 136); } },
-  { name: '4-冲到谁', free: true, hash: `#/pick?e=banjia&m=2027-04&d=${DAY}`, jia: FAMILY, act: async (h) => { await h.to(/^对「搬家入宅」来说/, 398); } },
+  { name: '4-冲到谁', free: true, hash: `#/pick?e=banjia&m=2027-04&d=${DAY}`, jia: FAMILY, act: async (h) => { await h.to(/^[对對]「搬家入宅」/, 398); } },
   { name: '6-典籍', free: true, hash: '#/today', act: async (h) => { location.hash = '#/dianji'; await h.wait(1500); await h.still(); } }, // App 冷启动一律先进今日页，再转过去
   { name: '7-办事清单', free: true, hash: '#/pick?e=banjia&m=2027-04', jia: FAMILY, picked: PICKED },
-  { name: '8-分享图', free: true, hash: '#/today', jia: FAMILY, picked: PICKED, act: async (h) => { await h.tap(/^分享图片$/); await h.wait(2500); } },
-  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^已核对/); await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^竖排红单$/); await h.to('.print-sheet', 140); await h.wait(1500); } },
+  { name: '8-分享图', free: true, hash: '#/today', jia: FAMILY, picked: PICKED, act: async (h) => { await h.tap(/^分享[图圖]片$/); await h.wait(2500); } },
+  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.to('.print-sheet', 140); await h.wait(1500); } },
   { name: '10-今日深色', free: true, dark: true, hash: '#/today', jia: FAMILY, picked: PICKED },
 ];
 /** 在页面里跑的那一段（整段转成字符串塞进去，不能用外面的变量）。 */
 function boot({ now, ls, hash, act, free, done }) {
   const D = Date, off = new D(now + ':00+08:00').getTime() - D.now();
   window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } };
-  if (free) { const f = window.fetch.bind(window); window.fetch = (u, o) => f(typeof u === 'string' ? u.replace(':5198', ':5199') : u, o); }
+  const net = window.fetch.bind(window); // 免费版的屏问另一台开发服务器；回话还是回这一台
+  if (free) window.fetch = (u, o) => net(typeof u === 'string' ? u.replace(':5198', ':5199') : u, o);
   localStorage.clear(); sessionStorage.clear();
   for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   history.replaceState(null, '', location.pathname + hash);
@@ -47,7 +48,7 @@ function boot({ now, ls, hash, act, free, done }) {
     to: async (re, top) => { const e = h.find(re); if (!e) throw new Error('没找到 ' + re); window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + scrollY - top), behavior: 'instant' }); await h.still(); },
     tap: async (re) => { const e = h.find(re); if (!e) throw new Error('没找到 ' + re); (e.closest('button,a,summary,label') ?? e).click(); await h.still(); },
   };
-  const say = (t) => fetch(done, { method: 'POST', body: t }).catch(() => {});
+  const say = (t) => net(done, { method: 'POST', body: t }).catch(() => {});
   addEventListener('load', async () => {
     try { await wait(800); await h.still(); if (act) await act(h); document.activeElement?.blur?.(); await wait(1600); await say('好了\n' + document.body.innerText); }
     catch (e) { await say('没拍成：' + e.message + '\n' + document.body.innerText); }
