@@ -2,6 +2,7 @@
  * 黄历在前端与服务器共用的名目（2026-12-03 用户定：黄历推算全部挪到服务器）。
  * 这里只有事项名、生肖与出处，没有任何择日规则；规则与原文在 server/yuxiaji.ts，只在服务器上运行。
  */
+import { isYa } from './ya';
 export const YUXIAJI_SOURCE = { title: '许真君《玉匣记》', url: 'https://zh.wikisource.org/zh-hans/%E7%8E%89%E5%8C%A3%E8%A8%98' };
 
 /**
@@ -842,7 +843,7 @@ export function folkFixedOf(event: EventId, lunarMonth: number, lunarDay: number
   if (event === 'jizao' && lunarMonth === 12 && (lunarDay === 23 || lunarDay === 24)) return lunarDay === 23 ? '北方小年' : '南方小年';
   if (event === 'kaiye' && lunarMonth === 1 && lunarDay >= 4 && lunarDay <= 8) return `正月初${'四五六七八'[lunarDay - 4]}`;
   // 第十一轮 r18-2：初二、十六做牙（二月初二头牙、腊月十六尾牙），日子也是定的
-  if (event === 'jisi' && (lunarDay === 2 || lunarDay === 16)) return lunarMonth === 12 && lunarDay === 16 ? '尾牙' : lunarMonth === 2 && lunarDay === 2 ? '头牙' : `做牙的日子（农历${lunarDay === 2 ? '初二' : '十六'}）`;
+  if (event === 'jisi' && isYa(lunarMonth, lunarDay)) return lunarMonth === 12 && lunarDay === 16 ? '尾牙' : lunarMonth === 2 && lunarDay === 2 ? '头牙' : `做牙的日子（农历${lunarDay === 2 ? '初二' : '十六'}）`;
   return '';
 }
 export const folkFixedSay = (event: EventId, day: string) =>

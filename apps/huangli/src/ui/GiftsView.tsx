@@ -8,6 +8,7 @@ import { giftDue } from '../services/homeLine';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
 import { tidy, tidyUser } from './tidy';
+import { cutAfter } from '../domain/cutAfter';
 import './next.css';
 
 const hashParam = (k: string) => new URLSearchParams(location.hash.split('?')[1] ?? '').get(k);
@@ -17,7 +18,7 @@ export function GiftsView() {
   const [due] = useState(() => (hashParam('w') ? undefined : giftDue(today, 30))); // 刚办完酒席、一笔还没记的，从哪里进来都先选好那一回（N19g-1）
   const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0]), [date, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today))(due?.date ?? hashParam('d') ?? ''));
   const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
-  const name = who.trim(), num = n.trim() ? Number(n) : undefined;
+  const name = who.trim(), num = n.trim() ? Number(n.normalize('NFKC').replace(/[,\s元块]/g, '')) /* 全角数字、「1,000」「500元」也认 */ : undefined;
   const save = () => {
     if (!name) return setMsg('写一下是谁。');
     if (num !== undefined && !(num > 0 && num < 1e8)) return setMsg('多少钱只写数字；送的是东西，可以空着。');
@@ -37,7 +38,7 @@ export function GiftsView() {
           <div className="home-acts" role="group" aria-label="收的还是送的"><button type="button" aria-pressed={got} onClick={() => setGot(true)}>收到的</button><button type="button" aria-pressed={!got} onClick={() => setGot(false)}>送出的</button></div>
           <label><span>谁</span><input value={who} maxLength={12} placeholder="如：二姨、阿强" onChange={(e) => setWho(e.target.value)} /></label>
           {was && <p>{tidyUser(`上回：${yr(was.date)}${mdOf(was.date)}，${was.what}，${was.in ? '收' : '送'}${was.n ? ` ${was.n} 元` : '了礼'}。`)}</p>}
-          <label><span>{tidy('多少元（送东西的不用填）')}</span><input value={n} inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
+          <label><span>{tidy('多少元（送\u2060东\u2060西\u2060的\u2060不\u2060用\u2060填）') /* 320 宽超大字：括号里那句整个折下去（不剩「填）」两个字单独一行），括号过 tidy 才顶得到左边线 */}</span><input value={n} inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
           <label><span>什么事</span><select value={what} onChange={(e) => setWhat(e.target.value)}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
           <label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>
@@ -48,7 +49,7 @@ export function GiftsView() {
         <h2>{tidy(`一共 ${rows.length} 位`)}</h2>
         <ul className="home-rows">{rows.map((x) => (
           <li key={x.who}><span><b>{tidyUser(x.who)}</b><small>{tidy(say(x))}</small>
-            {open === x.who && x.list.map(([id, g]) => <small key={id}>{tidy(`${yr(g.date)}${mdOf(g.date)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`)}<button type="button" aria-label={`删掉${mdOf(g.date)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
+            {open === x.who && x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${yr(g.date)}${mdOf(g.date)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`删掉${mdOf(g.date)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
             <button type="button" aria-expanded={open === x.who} aria-label={`${open === x.who ? '收起' : '看'}${x.who}的`} onClick={() => setOpen(open === x.who ? '' : x.who)}>{open === x.who ? '收起' : '细看'}</button></li>
         ))}</ul>
         <KeepNote />

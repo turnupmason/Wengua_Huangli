@@ -37,7 +37,7 @@ import { closeTa } from '../services/ta';
 import { renoNow } from '../services/reno';
 import { RenoLine } from './RenoLine';
 import { lazyRetry, useRemote } from './common';
-import { tidy, tidyUser } from './tidy';
+import { endR, tidy, tidyUser } from './tidy';
 import './next.css';
 
 const when = (d: string, today: string) => `${dayOf(d, today)}（${weekOf(d)}）`;
@@ -97,7 +97,7 @@ export function NextSteps({ name, date, today, chain = chainOf(name) }: { name: 
       <ul>{xs.map((s) => (
         <li key={s.name}>
           <span><b>{tidy(s.name)}</b><small>{tidy([s.src === '老习俗' ? `老习俗：${s.when}` : s.when, s.note].filter(Boolean).join('。').replace(/。。/g, '。'))}</small></span>
-          {s.date ? <time dateTime={s.date}>{tidy(when(s.date, today))}</time>
+          {s.date ? <time dateTime={s.date}>{endR(when(s.date, today))}</time>
             // 从领证去挑婚礼：选日子记着「只是去领证」，先放开
             : s.hash && <a href={s.hash} onClick={() => { if (s.e === 'jiaqu') try { localStorage.removeItem('huangli.lingzheng'); } catch { /* 记不下就算了 */ } }}>{s.e ? '去挑' : '去看'}<span className="go" aria-hidden="true"> ›</span></a>}
         </li>

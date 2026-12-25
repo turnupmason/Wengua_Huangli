@@ -7,7 +7,7 @@
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import './AccountContent.css';
-import { Suspense, useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, PAY_NOTE, REFUND_NOTE, TRIAL_NOTE, approxLocal, localRegion, noteTrial, priceText, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
@@ -140,9 +140,19 @@ export function trialSteps(days: number, native: boolean, d = after(days)): stri
 }
 /** 扣款日的前一天记一条，再往前一晚提醒：苹果要求提前 24 小时取消，当天才提醒来不及。 */
 const dueDay = (date: string, title = '问卦•黄历试用明天到期，明天起扣款'): IcsDay => ({ title, date, note: `不想续：${isNative() ? '' : '打开问卦•黄历，'}${cancelAt()}里取消。` });
+/** 这几步在窄屏大字下（320 宽超大字一行十来个字）只在该断的地方断，字一个不改（D-0047 追加）：
+ * 「12月31日以前到」连着，后面的路径「我的」›「我的账号」›「管理订阅」就从行头起、两行排完（原来「到「我的」›」占一行，路径折三行）；
+ * 「当天不扣钱」「24 小时」「苹果账户」「30 天内」「取消，」不从中间拆（App 里 402 宽标准字出过「苹果账｜户」）。字间垫不断行的零宽字（同「用密码登录」），整句仍交给 tidy 排，引号、句尾照旧。
+ * 邮箱放不下只在 @ 后面断（原来随处断，出过「…wengualabs.c｜om」）：邮箱里不垫字（复制出去要能用），断点用 tidy 同一种 .zw。 */
+const STEP_KEEP = /\d+月\d+日以前到|当天不扣钱|24 小时|苹果账户|\d+ 天内|取消，/g;
+export const stepLine = (x: string): ReactNode => {
+  // 只在两个汉字（或汉字和逗号）之间垫：「12月31日」「24 小」「30 天」tidy 本来就包成一块，中间垫了它反而认不出
+  const s = x.replace(STEP_KEEP, (w) => w.replace(/(\p{Script=Han})(?=[\p{Script=Han}，])/gu, '$1\u2060')), m = /([\w.]+@)([\w.-]+)/.exec(s);
+  return m ? tidy([s.slice(0, m.index), <span key="a" className="alm-nw">{m[1]}</span>, <span key="z" className="zw" />, <span key="b" className="alm-nw">{m[2]}</span>, s.slice(m.index + m[0].length)]) : tidy(s);
+};
 const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) => (
   <div className="acct-steps">
-    <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{tidy(x)}</li>)}</ol>
+    <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{stepLine(x)}</li>)}</ol>
     {calendar
       ? <CalendarButton label="怕忘：把试用到期加到日历" name="问卦黄历-试用到期" days={() => [dueDay(after(days - 1))]} />
       : <p>{tidy('怕忘的，开通时可以把「试用到期」加到手机日历，会提前一天提醒。')}</p>}
@@ -153,7 +163,7 @@ function PitchMore() {
   const label = askedEvent();
   return (
     <div className="acct-more">
-      <p className="acct-more-h">{tidy(label ? `为「${label}」挑日子，开通后能看` : '会员有什么')}</p>
+      <p className="acct-more-h">{tidy(label ? `为「${label}」挑\u2060日\u2060子，开通后能看` /* 「挑日子」连着：320 宽超大字折成过「挑｜日子」 */ : '会员有什么')}</p>
       <ul className="acct-perks">{(label ? [...forEvent, PERKS[0], ...PERKS.slice(3)] : PERKS).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
       <p className="acct-fine">{tidy(FREE_NOTE)}</p>
       <p className="acct-fine">{tidy(TRIAL_NOTE)}</p>
@@ -360,13 +370,13 @@ function SignIn() {
       </form>
       <p className="acct-row acct-alt">
         {step.via === 'phone' && sent && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}
-        {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>已设过密码的账号，用密码登录</button>}
+        {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>{'已设过密码的账号，用密码登录'.replace('用密码登录', (m) => [...m].join('\u2060')) /* 320 宽超大字折两行时「用密码登录」不拆开（字间垫不断行的零宽字，同 ProView 的 nobr） */}</button>}
       </p>
       <p className="acct-fine">
         首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
       {/* 设计复审 g3-32：「我家」整块不拆（原来「我／家」分两行） */}
-      <p className="acct-fine">{localNote().split(/(「我家」)/).map((x, i) => (i % 2 ? <span key={i} className="alm-nw">{x}</span> : x))}</p>
+      <p className="acct-fine">{tidy(localNote())}</p>
     </div>
   );
 }
@@ -420,6 +430,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     if (!own) return p.price;
     return own.includes('/') ? own : `${own} / ${id.endsWith('yearly') ? '年' : '月'}`;
   };
+  /** 细则那句里的价钱整个不拆（320 宽超大字折成过「$5.99｜/ 月」）：空格换成不断行的空格。 */
+  const whole = (id: HuangliProductId) => price(id).replace(/ /g, '\u00a0');
   // 未取得账号资格时，不承诺试用。
   const trial = (id: HuangliProductId) => offers?.[id]?.trialDays ?? 0;
   /** 两种套餐都确认能试用的天数；没确认的不承诺。 */
@@ -519,7 +531,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           </div>
           {missing && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
           {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
-          {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? `订阅按所选周期自动续费，可在${isNative() ? ` ${cancelAt()}里` /* App 里没有「订阅管理页」 */ : '订阅管理页'}取消。` : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${price('huangli.member.yearly')} 或 ${price('huangli.member.monthly')}，按所选周期自动续费。${tryDays > 0 ? '' : `有免费试用的，试用结束那天扣款；没有的，开通当天扣款。随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消。`}付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
+          {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? `订阅按所选周期自动续费，可在${isNative() ? ` ${cancelAt()}里` /* App 里没有「订阅管理页」 */ : '订阅管理页'}取消。` : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${whole('huangli.member.yearly')} 或 ${whole('huangli.member.monthly')}，按所选周期自动续费。${tryDays > 0 ? '' : `有免费试用的，试用结束那天扣款；没有的，开通当天扣款。随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消。`}付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
           {store.available && (!needsOffers || offers) && tryDays <= 0 && <Refund note />}
           <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
           <p className="acct-fine">{tidy(FREE_NOTE)}</p>

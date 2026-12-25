@@ -13,15 +13,15 @@
 .remind-switch input:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .remind-switch input, .remind-switch input::after { transition: none; } }
 .remind-time { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
-.remind-time input, .remind-other input:not([type='checkbox']) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+.remind-time input, .remind-other input:not([type='checkbox']) { min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .remind-peek { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-peek small { font-size: var(--fs-sm); color: var(--mo-3); }
 .remind-warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--xiong-bg); color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
-.remind-lines, .remind-steps { margin: 0; padding-left: 1.2em; font: var(--fs-md) / 1.7 var(--sn); color: var(--mo); }
-.remind-steps { line-height: 1.6; } /* 加小组件那几步折成两三行：15 的字行距 1.6，和正文一样（D-0046 第七节） */
+.remind-lines a { font-weight: 400; } /* 一串日期不个个加粗 */
+.remind-lines, .remind-steps { margin: 0; padding-left: 1.2em; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); } /* 15 的字行距 1.6，和正文一样（D-0046 第七节）；加小组件那几步折成两三行也是它 */
 .remind-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .remind-warn > .remind-chips { margin-top: 8px; }
-.remind-chips button, .remind-other button, .remind-page .add-cal button, .remind-acts a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: none; cursor: pointer; }
+.remind-chips button, .remind-other button, .remind-page .add-cal button, .remind-acts a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; cursor: pointer; } /* 行高 1.3、上下 6：同 next.css，折成两行时有行距、字不贴边；一行的照旧 44 高 */
 .remind-chips button { font-weight: 400; }
 .remind-chips button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: inset 0 0 0 1px var(--mo); font-weight: 600; }
 .remind-feeds { display: grid; }
@@ -48,6 +48,7 @@
 .app .remind-page .mine-acts > button::after { content: ''; position: absolute; inset: -6px -3px; }
 .app .remind-page .mine-acts > button:last-child { margin-right: -7px; padding: 0 6px; border-color: transparent; color: var(--mo-3); }
 .remind-page .mine-acts:has(.add-cal > small) { grid-column: 1 / -1; } /* 「已下载……」另起一行，不把日子挤成窄条（N29-12） */
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .remind-page .home-rows li:has(> .mine-acts) { grid-template-columns: minmax(0, 1fr); } html:is([data-fs='2'], [data-fs='3']) .remind-page .mine-acts { flex-wrap: wrap; } } /* 320 宽、特大超大字：那排按钮（放进手机日历、去掉、以后每月都不记了）另起一行，不出屏 */
 .app .remind-page .add-cal > small:first-child { padding-bottom: 8px; }
 .app .remind-note > a { position: relative; }
 .app .remind-note > a::after { content: ''; position: absolute; inset: -12px -6px; }

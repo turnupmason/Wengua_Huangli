@@ -19,7 +19,7 @@ import { putAsk, readAsk } from '../services/homeLine';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { copyWords, shareCard } from './dianji/toolShare';
-import { tidy, tidyUser } from './tidy';
+import { endR, tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
 
@@ -50,7 +50,7 @@ export function GuonianView() {
   const zao = rows.map((s) => s.key.startsWith('xiaonian')).lastIndexOf(true); // 「家里哪天送灶」紧跟着小年那两行问
   const list = (xs: typeof rows) => (
     <ul className="home-rows">{xs.map((s) => (
-      <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}{BOOK[s.key] && <small><a href={`#/dianji/search?q=${encodeURIComponent(BOOK[s.key][0])}`}>{tidy(BOOK[s.key][1])}<span className="go" aria-hidden="true"> ›</span></a></small>}</span></li>
+      <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{endR(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}{BOOK[s.key] && <small><a href={`#/dianji/search?q=${encodeURIComponent(BOOK[s.key][0])}`}>{tidy(BOOK[s.key][1])}<span className="go" aria-hidden="true"> ›</span></a></small>}</span></li>
     ))}</ul>
   );
   return (
@@ -61,7 +61,7 @@ export function GuonianView() {
       <section className="home-days is-card">
         <h2>哪天做什么</h2>
         {mourn && <p>{tidy('家里有白事的头一年，有的地方不贴红春联、不出门拜年，先问家里长辈。')}</p>}
-        <p><a href="#/renqing">{tidy(`${mourn ? '人情' : '红包'}记一笔：谁送了、我回了多少`)}<span className="go" aria-hidden="true"> ›</span></a></p>
+        <p><a href="#/renqing">{mourn ? '人情' : '红包'}记一笔：谁送了、<span className="alm-nw">{/* 超大字折两行时不拆成「我回／了多少」 */}我回了多少<span className="go" aria-hidden="true"> ›</span></span></a></p>
         {zao < 0 ? list(rows) : <>{list(rows.slice(0, zao + 1))}<ZaoPick />{list(rows.slice(zao + 1))}</>}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>

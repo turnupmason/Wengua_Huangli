@@ -18,7 +18,7 @@ import { CalBirth, DriveAsk, PickChanges } from './PickedDays';
 import { putDrive, trips, useDrive } from '../services/drive';
 import { myDigest } from '../services/digest';
 import { leftDays } from '../services/homeYear';
-import { NO_NOTIFY, permission, planned, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
+import { nextUp, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { dateLabel } from '../domain/calendarShare';
@@ -33,7 +33,7 @@ import './remind.css';
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
 const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
 /** 家里的日子只在「我的」记和看（D-0040 第六节），这里只管到时说一声。 */
-const TO_MINE = <a href="#/wode">去「我的」记和看<span className="go" aria-hidden="true"> ›</span></a>;
+const TO_MINE = <a className="alm-nw" href="#/wode">去「我的」记和看<span className="go" aria-hidden="true"> ›</span></a>;
 
 /** 从哪儿点进来的就把那一格放最上面（N08-4、N09-4、N11-5：要「每天说一句」，得滚过十四位神）：day、birth、picked、week、cut、desk。 */
 const useTo = () => {
@@ -77,9 +77,9 @@ function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾�
     {shen.map((n) => { const has = on.includes(n); return <button key={n} type="button" aria-pressed={has} onClick={() => set(has ? on.filter((x) => x !== n) : [...on, n], !has)}>{n}</button>; })}
   </div>
   {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.what?.includes(x.name) ? x.what : x.what ? `${x.name}，${x.what}` : x.name}：农历${x.lunar}，${short(x.date)}`)}</a></li>)}</ul>}
-  <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，自己记一个')}<span className="go" aria-hidden="true"> ›</span></a></p></>;
+  <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，')}<span className="alm-nw">自己记一个<span className="go" aria-hidden="true"> ›</span></span></a></p></>;
 }
-const NO_PICK = <>{tidy('还没有定下的日子。')}<a href="#/pick">去选日子 ›</a></>;
+const NO_PICK = <>{tidy('还没有定下的日子。')}<a className="alm-nw" href="#/pick">去选日子<span className="go" aria-hidden="true"> ›</span></a></>;
 
 function Row({ on, set, title, children }: { on: boolean; set: (v: boolean) => void; title: string; children: React.ReactNode }) {
   return (
@@ -109,8 +109,9 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     setAsked('see', nowClock().day);
     return () => document.removeEventListener('visibilitychange', see);
   }, []);
-  // 给看一眼真会收到的那条，不另写示例
-  useEffect(() => { void planned({ daily: r.daily ?? '08:00', ...(r.wd ? { wd: r.wd } : {}) }, days).then((xs) => setNext(xs[0] ? `${xs[0].title}。${xs[0].body}` : '')); }, [days, r.daily, r.wd, drive.far, drive.on /* 开了「好不好走」，那句当场跟着变（N18-W） */]);
+  // 给看一眼真排出来的头一条，不另写示例（D-0047：和排进手机的同一个结果）
+  const rKey = JSON.stringify(r);
+  useEffect(() => { let live = true; void nextUp(r).then((v) => { if (live) setNext(v); }, () => {}); return () => { live = false; }; }, [days, rKey, drive.far, drive.on /* 开了「好不好走」，那句当场跟着变（N18-W） */]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = async (p: Partial<RemindSet>, on: boolean) => {
     if (p.picked === false) setAsked('picked', 'off');
     if (p.birth === false) setAsked('birth', 'off'); // 自己关掉的，以后记了新的生日也不再替他开
@@ -153,7 +154,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         {r.moon && <label className="remind-switch"><span>{tidy('当天早上也说一声')}</span><input type="checkbox" role="switch" checked={!!r.moonAm} onChange={(e) => void change({ moonAm: e.target.checked || undefined }, e.target.checked)} /></label>}
       </Row>],
       ['ya', <Row on={!!r.ya} set={(v) => void change({ ya: v }, v)} title="初二、十六做牙">
-        <p className="remind-note">{tidy('做生意拜土地公的：每月初二、十六，前一晚 8 点说一声。')}</p>
+        <p className="remind-note">{tidy('做生意拜土地公的：每月初二、十六，前一晚 8 点说一声。正月不做，二月初二头牙起。')}</p>
       </Row>],
       ['gods', shen.length > 0 && (
         <section className="remind-card">
@@ -176,7 +177,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         </>}
         <p className="remind-note">{tidy('说这天宜什么、你哪样顺、几点好；不好的日子说能照常做什么。同一句话二十天内不重。')}</p>
         {miss && !days.length && <p className="remind-note" role="status">{tidy('没取到往后的日子，过一会儿自动再试。')}</p>}
-        {next && <blockquote className="remind-peek"><small>下一条会是这样</small>{tidy(next)}</blockquote>}
+        {next && <blockquote className="remind-peek"><small>{r.daily ? '下一条会是这样' : '开了以后是这样' /* 没开的时候不说「下一条」 */}</small>{tidy(next)}</blockquote>}
       </Row>],
       ['desk', <section className="remind-card">
         <h2>放到桌面和锁屏</h2>
@@ -217,7 +218,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const only = ask === 'day';
   const feeds = <>
         <div className="remind-feeds" role="group" aria-label="要订哪几样">
-          {FEEDS.map(([k, t, s]) => <label key={k}><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{s}</small>}</span></label>)}
+          {FEEDS.map(([k, t, s]) => <label key={k}><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{tidy(s)}</small>}</span></label>)}
         </div>
         <p className="remind-note">{tidy('家里人的生日、忌日不在这里，也不上传：到「我的」里一次放进手机日历。')}</p>
         {/* 订的这份在服务器上出、不带家里的事，改不成从简的说法：先说明白（D-0047 第 92 条） */}
@@ -264,7 +265,7 @@ function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
   const put = useRef<DailyCal | undefined>(undefined);
   if (!me) return ( // 最后那条「点开再放 30 天」点进来，这个网页里没存着的
     <section className="remind-card">
-      <h2>每天一句，按你的生日</h2>
+      <h2><span className="alm-nw">每天一句，</span><span className="alm-nw">按你的生日</span></h2>
       <p>{tidy('这个网页里没存着你的生日。加过主屏幕的，从图标打开，到「我的」里点「日历提醒」再放。')}</p>
       <Suspense fallback={null}><CalBirth /></Suspense>
     </section>
@@ -273,7 +274,7 @@ function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
   const from = (eve: boolean) => (was && was.eve === eve && !late.length && left <= 5 ? was.to : '');
   return (
     <section className="remind-card">
-      <h2>每天一句，按你的生日</h2>
+      <h2><span className="alm-nw">每天一句，</span><span className="alm-nw">按你的生日</span></h2>
       <p role="status">{tidyUser(!was ? '往后 30 天，每天一句对你怎样，一次放进手机日历。早上响的说当天，前一晚响的说第二天。'
         : left < 0 ? '放进日历的那 30 天说完了，挑一颗，再放 30 天。'
         : `已放到 ${dateLabel(was.to).slice(5)}，${was.eve ? '每天前一晚' : '每天早上'} 8 点响。${late.length ? `后来又定了${late.slice(0, 3).map((x) => x.name).join('、')}${late.length > 3 ? `等 ${late.length} 件` : ''}，重放一次更准。` : left <= 5 ? `快说完了，点「${was.eve ? '前一晚' : '早上'} 8 点响」，接着往后放 30 天。` : `想换成${was.eve ? '早上' : '前一晚'}响，点另一颗。`}`)}</p>

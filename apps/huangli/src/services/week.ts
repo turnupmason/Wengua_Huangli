@@ -61,7 +61,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     const at = own.flatMap((x, k) => (x.date === date && hours[k] ? [{ hash: x.hash, say: hours[k] }] : []));
     // 今天的好钟点过了没有，和今日页第一屏、提醒同一处算（L01-I、N09-新3）
     const g = d && dayGood(d, date === now.day ? now.h : undefined), gone = at.length ? '' : g ? leftSay(g) : '';
-    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash, trip }) => ({ name: [name, what, at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'), hash, ...(trip ? { say: trip } : {}) })), say: gone || (/^(办事挑|定好了)/.test(t) || mineDays.some((x) => x.date === date && x.name === t) /* 上面已写（r22d-3、r27d-6） */ ? '' : t), /* 钟点右边、定的事上面已写 */ ...(g?.h && !at.length ? { hour: g.h, ...(me?.slow.includes(date) ? { slow: true as const } : {}) } : {}) };
+    return { date, own: mineDays.filter((x) => x.date === date).map(({ name, what, hash, trip }) => ({ name: [name, what, at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'), hash, ...(trip ? { say: trip } : {}) })), say: gone || (/^(办事挑|定好了)/.test(t) || mineDays.some((x) => x.date === date && (x.name === t || `${x.name}的日子` === t)) /* 上面已写（r22d-3、r27d-6）；「装修」底下不再跟一行「装修的日子」 */ ? '' : t), /* 钟点右边、定的事上面已写 */ ...(g?.h && !at.length ? { hour: g.h, ...(me?.slow.includes(date) ? { slow: true as const } : {}) } : {}) };
   });
   if (now.h >= 21 && rows[0].date === now.day && rows.length > 1) rows.shift(); // 晚上 9 点后不列快过完的今天（N10f-2）
   const things = events.map((event): WeekThing => {
