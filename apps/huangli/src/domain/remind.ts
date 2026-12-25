@@ -29,6 +29,8 @@ export const bigSay = (x: Pick<DigestDay, 'd' | 'yi' | 'bad' | 'ok'>, say: strin
 };
 /** 一条四十五个字（r35h-1：平均 58 字、最长 100，她最想点的那个问题排在最后，锁屏看不到）。 */
 export const LINE = 45;
+/** 只留放得下的几句；大事、财神、避开、胎神那句不丢。 */
+const fitTo = (room: number, s: string) => { let n = room; return (s.match(/[^。？！]+[。？！]?/g) ?? []).filter((v) => /大事|财神|避开|胎神/.test(v) || (n -= v.length) >= 0).join(''); };
 /** 一句短的说法：冒号前那截；「小事放哪天」「平常事照常」不带。 */
 const PLAIN = /(顺|缓一缓|适合[^：。]+)：.*$/;
 export const headShort = (s: string): string => s.replace(PLAIN, '$1。').replace(/，(小事放|平常事|平常过|和宝宝照常|安心带宝宝).*$/, '。');
@@ -142,7 +144,7 @@ function oneEach(xs: Out[], rung: Map<string, string>, names: string[]): Out[] {
   });
 }
 /** work：放长假的那天换成放假前最后一个上班日（r14-A）；talks：每天那句说什么（domain/talk.ts，services/talk.ts 照手机里说过的排好），没给就照通用的排；far：常跑长途的，只给避开的钟点。 */
-export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; picked: PickedDay[]; home?: HomeDay[]; /** 除夕那天 */ xi?: string; /** 手机里还排着没响的那几条的记号（wait） */ waits?: Set<string>; moons?: LunarDay[]; /** 初二、十六 */ yas?: LunarDay[]; gods?: LunarDay[]; more?: (Notice & { rank: Rank })[]; clash?: (d: DigestDay) => string; tai?: (d: string) => string; work?: (d: string) => string; talks?: Talk[]; far?: (d: string) => boolean; ta?: { d: string; date?: string; title: string; body: string }[]; /** 常看的小事（理发、签约）挑中的就是这天：早上那句带一声（N36-G） */ fit?: Record<string, string> }): Notice[] {
+export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; picked: PickedDay[]; home?: HomeDay[]; /** 除夕那天 */ xi?: string; /** 手机里还排着没响的那几条的记号（wait） */ waits?: Set<string>; moons?: LunarDay[]; /** 初二、十六 */ yas?: LunarDay[]; gods?: LunarDay[]; more?: (Notice & { rank: Rank })[]; clash?: (d: DigestDay) => string; tai?: (d: string) => string; work?: (d: string) => string; talks?: Talk[]; far?: (d: string) => boolean; ta?: { d: string; date?: string; title: string; body: string; home?: true }[]; /** 常看的小事（理发、签约）挑中的就是这天：早上那句带一声（N36-G） */ fit?: Record<string, string> }): Notice[] {
   const out: Out[] = [];
   const add = (rank: Rank, x: Omit<Out, 'rank'>) => out.push({ ...x, rank });
   const work = src.work ?? ((d: string) => d);
@@ -315,5 +317,5 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   const list = oneEach(out.filter((x) => x.at), rung, names).filter((x) => x.at > now).sort((a, b) => pri(a) - pri(b) || byTime(a, b)).slice(0, MAX_NOTICES).sort(byTime);
   // 手机最多排这么多条：每天一句排到头的那条说明白，不悄悄停（L04-6）
   const last = list.filter((x) => x.say).pop();
-  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x.hash, body: x === last ? `${fitTo(MAX_BODY - 17 /* 后面这句的字数 */, x.body)}往后的，打开一下 App 才接着说。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
+  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x.hash, body: x === last ? `${fitTo(LINE - 17 /* 后面这句的字数 */, x.body)}往后的，打开一下 App 才接着说。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
 }

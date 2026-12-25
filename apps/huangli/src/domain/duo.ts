@@ -116,10 +116,10 @@ export function duoWeekends(me: ForMe[], ta: ForMe[], name: string, hours: (d: s
  * 一周（周一起）最多三回：周日晚上说下周哪几天，周三到周四里挑一天前一晚说「明天合适约小雅」（两人都顺的优先），周四晚上说周末。都不合适的那周不说（N17-5、N17g-13）。
  * d 是响的那天晚上。title 单独看得懂（和别的并成一条时只剩它）。
  */
-export function duoNotes(me: ForMe[], ta: ForMe[], name: string, hours: (d: string) => string = () => '', big: (d: string) => string = () => ''): { d: string; /** 说的是哪一天：点开就看那天；说下周哪几天的没有 */ date?: string; title: string; body: string }[] {
+export function duoNotes(me: ForMe[], ta: ForMe[], name: string, hours: (d: string) => string = () => '', big: (d: string) => string = () => ''): { d: string; /** 说的是哪一天：点开就看那天；说下周哪几天的没有 */ date?: string; title: string; body: string; /** 住一起的：点开看往后 7 天两个人并排 */ home?: true }[] {
   const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   // 住一起的一周只在周四说一回周末，标题不带称呼（N23f-4：十五天里锁屏响七回「约老公」）
-  if (atHome(name)) return duoWeekends(me, ta, name, hours, big);
+  if (atHome(name)) return duoWeekends(me, ta, name, hours, big).map((x) => ({ ...x, home: true as const }));
   const weeks = new Map<string, { d: string; both: boolean; say: string }[]>(), at = new Set(me.map((x) => x.date)), fits = duoDays(me, ta);
   me.forEach((m, i) => {
     const t = ta[i];
