@@ -2,7 +2,7 @@
  * 推算工具共用的部件（2026-12-15 从 Tools.tsx 拆出，新工具各自一个文件时共用）：试用记账、输入框、结果区、错话、解释一节。
  */
 import { shareBase } from '../../domain/shareBase';
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
 import { tidy } from '../tidy';
@@ -15,7 +15,7 @@ import { normTime, useJia, type Jia } from '../../services/jia';
 import { shareCard, copyWords } from './toolShareLazy';
 import { CARD_NOTE } from '../../domain/shareLimit';
 import { cardLine } from './cardLine';
-import { lateWait } from './toolBase';
+import type { Late } from './toolBase';
 import { noteRecent } from '../../domain/dianji';
 import { joinLabel } from '../../domain/products';
 
@@ -134,25 +134,45 @@ export const linkDay = () => {
 /** 有上次试用的输入：进页面就按它算一次（run 用第一次渲染时的输入，也就是 saved）。linked：今日页带日子过来的，也直接出结果（第十轮复测 p01-N3、p08-N1、p22-N3）。 */
 export function useReplay(run: () => void, linked = false) {
   const saved = useSaved();
-  const spent = useContext(TrialCtx)?.spent, last = useRef(run);
-  last.current = run;
+  const spent = useContext(TrialCtx)?.spent;
   useEffect(() => {
-    if (saved === undefined && (!linked || spent)) return;
-    const w = lateWait();
-    if (w) void w.then(() => last.current(), () => {}); // 没下到的，等他自己点「测算」再说
-    else run();
+    if (saved !== undefined || (linked && !spent)) run();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+/** 点了、算法还没下到：表单上的按钮跟着说「正在取…」，下不到给「重试」。一页只有一样推算，放一处就够。 */
+let wait: { s: '' | 'busy' | 'lost'; again: () => void } = { s: '', again: () => {} };
+const waitSubs = new Set<() => void>();
+const setWait = (s: typeof wait.s, again = wait.again) => { wait = { s, again }; waitSubs.forEach((f) => f()); };
+const useWait = () => useSyncExternalStore((f) => { waitSubs.add(f); return () => void waitSubs.delete(f); }, () => wait);
+/**
+ * 推算的「算」都套这一层：need 里的没下完就先等，到了照最新填的算一次（等的时候连点几下也只算最后那次）；离开这一页就不算了。
+ * free 说「这一下用不着算法」的（求助的话）马上走。
+ */
+export function useRun<A extends unknown[]>(need: Late[], run: (...a: A) => unknown, free?: () => boolean): (...a: A) => void {
+  const last = useRef(run), turn = useRef(0), [, up] = useState(0);
+  last.current = run;
+  useEffect(() => () => { turn.current = -1; setWait(''); }, []);
+  const go = (...a: A) => {
+    if (free?.() || need.every((x) => x.now)) { turn.current++; if (wait.s) setWait(''); return void run(...a); }
+    const mine = ++turn.current;
+    setWait('busy', () => again(...a));
+    Promise.all(need.map((x) => x.get())).then(() => {
+      if (turn.current !== mine) return;
+      setWait('');
+      up((n) => n + 1);
+      last.current(...a);
+    }, () => { if (turn.current === mine) setWait('lost'); });
+  };
+  const again = go;
+  return go;
+}
+
 /** 输入区 + 「测算」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。 */
-export function Form({ title, showTitle, lead, note, children, onRun: run, now, stale, busy: busy0, runLabel = '测算', busyLabel = '正在查…' }: { title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; /** 不用算、马上要出的（求助电话）：不等算法 */ now?: boolean; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
+export function Form({ title, showTitle, lead, note, children, onRun, stale, busy: busy0, runLabel = '测算', busyLabel = '正在查…' }: { title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
   const trial = useContext(TrialCtx);
   const used = !!trial?.spent;
-  // 算法、历法库还没下到（慢网点得快）：按钮说「正在查…」等它，下不到照实说、能重试
-  const [wait, setWait] = useState<'' | 'busy' | 'lost'>(''), last = useRef(run);
-  last.current = run;
-  const busy = busy0 || wait === 'busy';
-  const onRun = () => { const w = now ? null : lateWait(); if (!w) return (setWait(''), run()); setWait('busy'); void w.then(() => { setWait(''); last.current(); }, () => setWait('lost')); };
+  const { s: w, again } = useWait(), busy = busy0 || w === 'busy';
   /** 已经为它拦过一次的那句「没认出来」：不改、再点一次，就当这一格没填。 */
   const toldBad = useRef<Element | null>(null);
   return (
@@ -182,13 +202,13 @@ export function Form({ title, showTitle, lead, note, children, onRun: run, now, 
           <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>{joinLabel(title)}，继续{runLabel}</button></p>
         ) : (
           <div className="dj-run pro-wide">
-            <button type="submit" disabled={busy}>{busy ? busyLabel : runLabel}</button>
+            <button type="submit" disabled={busy}>{w === 'busy' ? '正在取…' : busy ? busyLabel : runLabel}</button>
             {stale && <span>输入已改动，点「{runLabel}」看新结果</span>}
             <BusySay busy={!!busy} />
           </div>
         )}
       </form>
-      <Fetching what="这一项的算法" busy={wait === 'busy'} net={wait === 'lost'} retry={onRun} />
+      <Fetching what="这一项的算法" busy={w === 'busy'} net={w === 'lost'} retry={again} />
       {note && <p className="pro-why">{tidy(typeof note === 'string' ? tidy(note) : note)}</p>}
     </section>
   );

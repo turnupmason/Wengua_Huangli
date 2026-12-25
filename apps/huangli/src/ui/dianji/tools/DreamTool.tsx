@@ -367,7 +367,7 @@ export function DreamTool() {
   return (
     <div className="dj-tool">
       {/* 第十轮 p01-6 p08-8 p21-5 p38-10 p14-12：先写梦，按「解梦」就能看；情形、日子收成一行选填 */}
-      <Form title="你梦见了什么" showTitle runLabel="解梦" now={!!helpInDream(q)} onRun={() => (setKept(''), go())} busy={loading && !!ran && !english} stale={staleDream} note={!locked && <><button type="button" className="dj-inline" onClick={keepOnly}>{withGo('先不解，只记着')}</button><span role="status">{kept && tidyUser(kept)}</span></>}>
+      <Form title="你梦见了什么" showTitle runLabel="解梦" onRun={() => (setKept(''), go())} busy={loading && !!ran && !english} stale={staleDream} note={!locked && <><button type="button" className="dj-inline" onClick={keepOnly}>{withGo('先不解，只记着')}</button><span role="status">{kept && tidyUser(kept)}</span></>}>
         <Bad at={at('text')}><label className="pro-wide"><span className="sr">梦的内容</span><textarea rows={3} value={text} maxLength={200} onChange={(e) => (setLinked(undefined), setText(e.target.value))} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>
         <details className="dj-about pro-wide dj-dream-more">
           <summary>选填：哪天做的梦、当时的情形</summary>

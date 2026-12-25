@@ -9,7 +9,7 @@ import type { ZuoqiDay } from '../../../domain/zuoqi';
 import { readFamily } from '../../../services/family';
 import { lazyRetry } from '../../shell';
 import { Answer,  More,    Todo } from '../answer';
-import { nowParts,    Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad, Bad, RANGE_SAY } from '../toolKit';
+import { nowParts,    Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad, Bad, RANGE_SAY, useRun } from '../toolKit';
 import { cnDate, inRange, late, loadLunar } from '../toolBase';
 import { DateBox } from '../../DateBox';
 
@@ -33,7 +33,7 @@ export function ZuoqiTool() {
   const [res, setRes] = useState<ZuoqiDay[] | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const run = () => {
+  const run = useRun([calc], () => {
     // 第七轮 C5（x12）：过世的日子不能晚于今天（原来 2030-01-01 也照排，还用掉免费 1 次；校验不过不出结果、不记次数）
     const why = !date ? '先选过世的日子。' : !inRange(date) ? `请选 ${RANGE_SAY}。` : date > nowParts().date ? '过世的日子不能晚于今天，请再看一下填的日子。' : '';
     if (why) {
@@ -45,7 +45,7 @@ export function ZuoqiTool() {
     setShared('');
     setRes(calc.now!.zuoqi(date));
     try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
-  };
+  });
   useReplay(run, !!kept);
   const lunar = (d: string) => {
     if (!inRange(d)) return '';
@@ -101,7 +101,7 @@ export function ZuoqiTool() {
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
                     <button type="button" onClick={() => shareCard({ tool: '做七排期', list: true, big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
-                    <button type="button" disabled={!coming.length} onClick={async () => setShared(await cal.now!.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`))}>加到日历</button>
+                    <button type="button" disabled={!coming.length} onClick={async () => setShared(await cal.get().then((m) => m.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`), () => '没弄好：网断了或太慢，连上网再点一次。'))}>加到日历</button>
                     {shared && <span role="status">{shared}{shared === cal.now?.NO_CALENDAR && <SettingsLink />}</span>}
                   </fieldset>
                   <p className="dj-scope">{tidy(coming.length ? `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。` : '这些日子都已过，不用加到日历。')}</p>

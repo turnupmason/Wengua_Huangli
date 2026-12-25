@@ -15,7 +15,7 @@ import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import './Shendan.css';
 import './Benming.css';
@@ -84,7 +84,7 @@ export default function WenchangTool() {
   const latest = useRef('');
   /** 第十一轮 r23-11：三岁以下的只讲书桌，不列日子。 */
   const small = (birth: string) => birth > `${Number(now.date.slice(0, 4)) - 3}${now.date.slice(4)}`;
-  const run = () => {
+  const run = useRun([calc], () => {
     // 第九轮 T6（x13-T7）：和起名一样能按预产期算（文昌位只看出生那年），不再说「生日不能晚于今天」
     if (!form.birth || form.birth < '1901-01-01' || form.birth > '2099-12-31') {
       setRes(null);
@@ -110,7 +110,7 @@ export default function WenchangTool() {
     // 第十轮 p22-5：文昌日正好冲考生的属相（如属虎的逢申日），和「本命与流年」里要小心的日子是同一天，一个也不列
     if (CHONG(gz[1]) === z) setGood({ days: [], hour: false });
     else if (!(small(form.birth) && !form.exam)) look(z);
-  };
+  });
   /** 对照黄历；没取到的，在「挑日子」那行能重试。 */
   const look = (z: string) => {
     const key = JSON.stringify(form);

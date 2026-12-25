@@ -9,7 +9,7 @@ import { ZhDate } from '../../JiaParts';
 import { follow } from '../../../domain/fanti';
 import type { findShen, DayInfo, LunarDay } from '../../../domain/shendan';
 import { Answer, More, TagTable, Todo } from '../answer';
-import { Bad, Form, Hint, Live, ShareBar, Spend, linkDay, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { Bad, Form, Hint, Live, ShareBar, Spend, linkDay, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, useRun } from '../toolKit';
 import './Shendan.css';
 import { DateBox } from '../../DateBox';
 import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
@@ -115,7 +115,7 @@ export default function ShendanTool() {
   const [res, setRes] = useState<Res | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const run = (f: F = form) => {
+  const run = useRun([calc], (f: F = form) => {
     if (!f.date || !calc.now!.inRange(f.date)) {
       setRes(null);
       return fail('date', f.date ? `日期请选 ${RANGE_SAY}。` : '先选一个日期。');
@@ -137,7 +137,7 @@ export default function ShendanTool() {
         .sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9'));
       setRes({ mode: 'name', y, q: f.name.trim(), hits });
     }
-  };
+  });
   useReplay(() => run(), !!linked);
   const stale = !!ran && JSON.stringify(ran) !== JSON.stringify(form);
   const found = res && (res.mode === 'day' || (res.mode === 'month' ? res.days.length > 0 : res.hits.length > 0));

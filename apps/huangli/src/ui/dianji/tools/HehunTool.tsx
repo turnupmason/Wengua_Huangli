@@ -18,7 +18,7 @@ import { hunDownSay } from '../../../domain/hunSay';
 import { holidayDefault } from '../../../services/holidayRegion';
 import { WX5 } from '../../../domain/ganzhi';
 import { BirthInput, BirthPlace } from '../../BirthInput';
-import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI } from '../toolKit';
+import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI, useRun } from '../toolKit';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
 import { openDates } from '../../../services/answers';
@@ -210,7 +210,7 @@ export default function HehunTool() {
     return { couple: { ...a.couple!, groomGz: r.male.year, brideGz: r.female.year }, zhu: a.zhu };
   };
   const fromDay = (f: typeof form) => { const t = nowParts().date; const ok2 = calc.now!.canMarryFrom(f.md, f.fd); return ok2 > t ? ok2 : t; };
-  const run = async (f = form) => {
+  const run = useRun([calc], async (f: typeof form = form) => {
     setShared('');
     setRes(null);
     setAttempt((n) => n + 1);
@@ -242,7 +242,7 @@ export default function HehunTool() {
     } finally {
       setBusy(false);
     }
-  };
+  });
   useReplay(() => void run());
   // 免费：最近有次吉以上日子的月份（只给月份），和免费选日子预告同一个结论（D-0036 第 15 条）
   useEffect(() => {

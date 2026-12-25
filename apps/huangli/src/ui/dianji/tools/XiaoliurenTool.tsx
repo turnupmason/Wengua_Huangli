@@ -8,13 +8,13 @@ import { ZhDate } from '../../JiaParts';
 import type { askKindOf, Xlr } from '../../../domain/xiaoliuren';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
-import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
 import { addAsk, askLater, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
 import { helpKind, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
 import { lazyRetry } from '../../shell';
-import { late, readyLate } from '../toolBase';
+import { late } from '../toolBase';
 
 const KeepNote = lazyRetry(() => import('../../KeepLine').then((m) => m.KeepNote), undefined, <></>);
 late(() => KeepNote.preload());
@@ -70,13 +70,14 @@ export default function XiaoliurenTool() {
   const [ran, setRan] = useState<F | null>(friend);
   const cast = (f: F) => { const l = calc.now!.lunarOf(f.date, f.time); return calc.now!.xiaoliuren(l.month, l.day, l.zhi, l.leap); };
   const [res, setRes] = useState<Xlr | null>(() => (friend && calc.now ? cast(friend) : null));
-  useEffect(() => { if (friend && !res) void readyLate().then(() => setFriend((f) => { if (f) setRes(cast(f)); return f; }), () => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const seeFriend = useRun([calc], () => { if (friend) setRes(cast(friend)); });
+  useEffect(() => { if (friend && !res) seeFriend(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [help, setHelp] = useState<HelpKind | null>(null);
   /** 「撑不住了」：先问是事情上的，还是人很难受（r28-新1） */
   const [unsure, setUnsure] = useState('');
   const { fail, ok, at } = useBad();
   const box = useReveal(help ?? (unsure || (friend ? null : res)));
-  const run = (sure = false) => {
+  const run = useRun([calc], (sure = false) => {
     setFriend(null);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
     const sos = helpKind(form.q);
@@ -106,7 +107,7 @@ export default function XiaoliurenTool() {
     setRes(r);
     const q = form.q?.trim();
     if (q) setAsks(writeAsks(addAsk(readAsks(), { q, date: form.date, time: form.time, gong: r.gong.name, at: phoneNow().date, head: answerOf(r.gong.name, q).head })));
-  };
+  }, () => !!helpKind(form.q) || isUnsure(form.q) /* 求助的话不等，马上给电话 */);
   const replay = !friend;
   useReplay(() => { if (replay) run(); });
   const g = res?.gong;
@@ -124,7 +125,6 @@ export default function XiaoliurenTool() {
         title="掐指一算"
         runLabel="起一课"
         onRun={() => run()}
-        now={!!helpKind(form.q) || isUnsure(form.q)}
         stale={!!ran && !friend && (ran.q !== form.q || !sameHour(ran, form))}
       >
         <label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
@@ -200,7 +200,7 @@ export default function XiaoliurenTool() {
               const old = more.map((y) => `${Number(y.date.slice(5, 7))}月${Number(y.date.slice(8))}日 ${y.gong}${typeof y.hit === 'boolean' ? (y.hit ? '（准）' : '（不准）') : ''}`);
               return (
                 <li key={x.q}>
-                  <p><b>{x.q}</b><small>{tidy(`${mdOf(x.date)}${okTime(x.time) ? ` ${calc.now!.lunarOf(x.date, x.time).zhi}时（${x.time}）` : ''}，${x.gong}：${x.head ?? READ[x.gong].head}`)}</small>{old.length > 0 && <small>{tidy(`之前还问过 ${old.length} 次：${old.slice(0, 5).join('、')}${old.length > 5 ? '等' : ''}`)}</small>}</p>
+                  <p><b>{x.q}</b><small>{tidy(`${mdOf(x.date)}${okTime(x.time) && calc.now /* 一打开就画的单子：算法没到先不写时辰 */ ? ` ${calc.now.lunarOf(x.date, x.time).zhi}时（${x.time}）` : ''}，${x.gong}：${x.head ?? READ[x.gong].head}`)}</small>{old.length > 0 && <small>{tidy(`之前还问过 ${old.length} 次：${old.slice(0, 5).join('、')}${old.length > 5 ? '等' : ''}`)}</small>}</p>
                   <span role="group" aria-label={`「${x.q}」准不准`}>
                     <button type="button" aria-pressed={x.hit === true} onClick={() => mark(true)}>准</button>
                     <button type="button" aria-pressed={x.hit === false} onClick={() => mark(false)}>不准</button>
