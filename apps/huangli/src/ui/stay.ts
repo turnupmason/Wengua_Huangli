@@ -16,8 +16,10 @@ export function useStay(root: RefObject<HTMLElement | null>) {
       const put = (e: Element | null, y: number) => { const top = e?.getBoundingClientRect().top ?? 0; if (e && e !== el && el.contains(e) && top > y - 60 && rows.every(([x]) => x !== e)) rows.push([e, top]); };
       if (own?.isConnected) put(own, 0);
       const mid = innerHeight / 2;
-      for (let y = mid; y > 0; y -= 14) put(document.elementFromPoint(innerWidth / 2, y), y);
-      for (let y = mid; y < innerHeight; y += 14) put(document.elementFromPoint(innerWidth / 2, y), y);
+      for (const x of [innerWidth / 2, innerWidth / 5]) { // 窄屏上短短一列字，正中间可能是空的
+        for (let y = mid; y > 0; y -= 14) put(document.elementFromPoint(x, y), y);
+        for (let y = mid; y < innerHeight; y += 14) put(document.elementFromPoint(x, y), y);
+      }
     };
     const soon = () => { slid = performance.now(); clearTimeout(timer); timer = window.setTimeout(() => mark(), 120); };
     // 滑的时候只把记着的高低跟着减，不去量；记着的都滑出屏了才重记。手机忙、上面那个钟晚响，也不会没得照
