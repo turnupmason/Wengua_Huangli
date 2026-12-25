@@ -61,8 +61,8 @@ const CALM = ['照常过，', '平常事照做，', '和平常一样过，'];
  */
 const nightAsk = (q: string, head: string, tip = ''): string[] => {
   const calm = PLAIN.test(head) || (tip && head.includes(tip)) ? CALM[q.length % 3] : '', how = head.replace(PLAIN, '$1。').replace('；大事另挑日子', '');
-  const ask = (c: string) => q.replace(/^今天(?:是|逢)(杨公忌|月忌|破日)，(什么都不宜)?/, (_m, n: string, no?: string) => `${c && `明天${c}`}老黄历里叫${n}，${no ? '样样不挑' : ''}`).replace(/^今天是(.+?前一天)，为什么也要避？$/, `明天${c}是$1，老黄历里叫什么？`);
-  return ask('') === q ? [how, q.replace(/今天/g, '明天')] : [calm ? '' : how, ask(calm), ask(CALM[q.length % 3])];
+  const ask = (c: string, to = c && '明天') => q.replace(/^今天(?:是|逢)(杨公忌|月忌|破日)，(什么都不宜)?/, (_m, n: string, no?: string) => `${to}${c}老黄历里叫${n}，${no ? '样样不挑' : ''}`).replace(/^今天是(.+?前一天)，为什么也要避？$/, `明天${c}是$1，老黄历里叫什么？`);
+  return ask('') === q ? [how, q.replace(/今天/g, '明天')] : [calm ? '' : how, ask(calm, calm || !/明天/.test(how) ? '明天' : '') /* 「腊月廿三：北方小年，送灶君照常」没说是哪天 */, ask(CALM[q.length % 3])];
 };
 export const yaName = (lunar: string) => (/^二月初二/.test(lunar) ? '头牙' : /^(腊|十二)月十六/.test(lunar) ? '尾牙' : '做牙');
 export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; /** 初一、十五当天早上也说（r05e-3） */ moonAm?: boolean; /** 自己改过的钟点：前一晚、当天（r05h） */ moonAt?: string; moonAmAt?: string; /** 初二、十六做牙（r18-30-4） */ ya?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; /** 我家九宫格：每个月换的那天上午说换到哪边 */ fang?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 看病、手术这类锁屏上写明是什么事（10g-A），默认不写 */ full?: boolean; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
