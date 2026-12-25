@@ -52,7 +52,7 @@
 .app .pick-change .pick-acts { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .app .pick-change .pick-acts > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .app .today-page .today-picked { display: grid; gap: 0; padding: 0 16px; line-height: 1.6; }
-.app .today-page .today-picked button { color: var(--mo); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; margin: 0; padding: 0; min-height: 44px; text-align: start; line-height: 1.5; text-decoration: none; }
+.app .today-page .today-picked button { color: var(--mo); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; margin: 0; padding: 3px 0; min-height: 44px; text-align: start; line-height: 1.5; text-decoration: none; }
 .app .today-page .today-picked button + button { border-top: 1px solid var(--rule); }
 .app .today-page .today-picked .is-sang { color: var(--mo-2); }
 .app .today-page .today-picked :is(b, small) { white-space: nowrap; }
