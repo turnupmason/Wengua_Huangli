@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { tidy, tidyUser } from '../../tidy';
 import { keptParts } from '../../../services/stays';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { ASK_SAY, GONGS, MON_CN, askKindOf, askTodo, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';

@@ -23,7 +23,7 @@ import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
-import { afterFirstView, backgroundDelay } from '../services/startup';
+import { afterFirstView, backgroundDelay, pageDrawn } from '../services/startup';
 import { useNow } from '../services/now';
 import { tidy } from './tidy';
 
@@ -105,6 +105,8 @@ export class PageBoundary extends Component<{ children: ReactNode; nav: number }
 }
 // 「典籍」频道整块按需加载（知识库、工具与 lunar-javascript 不进首屏）。
 const DianjiView = lazyRetry(() => import('./dianji/DianjiView').then((m) => m.default), '典籍与推算');
+/** 直接打开推算里的一项：不带读书、检索那一大串。 */
+const ToolRoute = lazyRetry(() => import('./dianji/ToolPage').then((m) => m.default), '推算');
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
 const RemindView = lazyRetry(() => import('./RemindView').then((m) => m.RemindView), '提醒');
 const MineView = lazyRetry(() => import('./MineView').then((m) => m.MineView), '我的');
@@ -497,6 +499,7 @@ export function App() {
   useEffect(() => {
     if (!hasNativeBridge() && ios()) afterFirstView(() => void import('./KeepLine').then((m) => setTip(() => m.KeepTip), () => {}));
   }, []);
+  useEffect(pageDrawn, []); // 今日、选日子以外的页：这一页的分包要是早就到了，后台的可以开始下了
   // 点了以后的回应：撤回、回到刚才、再点一下回顶（Feel.tsx）
   const [More, setMore] = useState<ComponentType | null>(null);
   useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
@@ -559,7 +562,7 @@ export function App() {
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>
-            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />
+            {/^#?\/(tuisuan|dianji\/tool)\/\w/.test(route.hash) ? <ToolRoute key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} /> : <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />}
           </Suspense>
         )}
         {route.page === 'dianji' && (

@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from 'react';
 import { readFamily } from '../../../services/family';
 import { tidy, tidyUser } from '../../tidy';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { MON_CN, dayCn } from '../../../domain/xiaoliuren';
 import { follow } from '../../../domain/fanti';
 import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, jieCaishen, nextDays, shendanDay, shendanMonth, shenKey, zhaiDays, type DayInfo, type LunarDay } from '../../../domain/shendan';

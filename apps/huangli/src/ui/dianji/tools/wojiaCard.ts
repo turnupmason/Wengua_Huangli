@@ -1,10 +1,10 @@
 /** 「我家九宫格」分享出去的图和文字：一张平面图，写到哪天为止。不带生日、不带地址；「你」换成「我」。 */
-import { shareBase } from '../../../domain/calendarShare';
+import { shareBase } from '../../../domain/shareBase';
 import { menXiang } from '../../../domain/almanacShared';
 import { BAND, PAD, footH, paintFooter, paintLeaf, qrOf, sharePng } from '../../../domain/shareImage';
 import { digOf, md, type Wojia } from '../../../domain/wojia';
 import { GONG8 } from '../answer';
-import { CARD_NOTE } from '../toolShare';
+import { CARD_NOTE } from '../../../domain/shareLimit';
 
 const W = 1080;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;

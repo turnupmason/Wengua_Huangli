@@ -6,10 +6,20 @@ export function firstViewReady() {
   resolve?.();
 }
 
+/** 今日、选日子以外的页：那一页自己的分包都到齐、画出来了才算首屏出完（原来马上就放后台的东西，和正要看的抢网速，2026-12-25 慢网）。 */
+const byChunk = () => !!location.hash && !/^#\/(?:today|pick)(?:\?|$)/.test(location.hash);
+let loading = 0;
+export const pageDrawn = () => { if (!loading && byChunk()) firstViewReady(); };
+/** 按需加载的页面和块都在这里记一笔（shell.tsx lazyRetry）；一块画出来还会要下一块，稍等一下再认。 */
+export function chunkLoading(p: Promise<unknown>) {
+  loading++;
+  const end = () => { loading--; window.setTimeout(pageDrawn, 60); };
+  p.then(end, end);
+}
+
 export function afterFirstView(task: () => void) {
   if (!pending) {
     pending = new Promise<void>((done) => {
-      if (location.hash && !/^#\/(?:today|pick)(?:\?|$)/.test(location.hash)) return done();
       const timer = window.setTimeout(firstViewReady, 6000);
       resolve = () => {
         clearTimeout(timer);

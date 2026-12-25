@@ -3,6 +3,8 @@ import type { EventId } from './almanacShared';
 /** 图上加一行字最多几个字（超出的说一声，不悄悄截，第六轮 E-34）。 */
 // 第九轮 S6（k4-R2）：图上印两行（约 40 字），原来一行 24 字，「陈记新店开张 · 电话 8123 4567（虚构）」后半截被截掉
 export const NOTE_MAX = 40;
+/** 图底、复制文字末尾那一句。 */
+export const CARD_NOTE = '传统说法，只作民俗文化参考';
 
 /** 那格里的举例跟着事情走：挑理发的日子，不举「某某家乔迁」。没有合适的就说能写什么。 */
 const EG: Partial<Record<EventId, string>> = {
