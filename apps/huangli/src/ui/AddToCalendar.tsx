@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
+import { dayOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
@@ -134,7 +135,7 @@ export function keepFromUrl(url = '', name = ''): string {
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   const next = /^该理发了/.test(name); // 下回剪的，不是把这回换掉
   if (at.includes(d) || (next && at.length)) return '';
-  if (at.length) return `「今日」页倒数的还是${at.map((x) => `${Number(x.slice(5, 7))}月${Number(x.slice(8))}日`).join('、')}，要换就点「换成这天」。`;
+  if (at.length) return `「今日」页倒数的还是${at.map((x) => dayOf(x, nowClock().day)).join('、')}，要换就点「换成这天」。`;
   // 日历里叫「领证」，今日页也叫「领证」（第十一轮 r14-6）
   return fixDay(e, d, next ? undefined /* 定的是「理发」，不叫「该理发了」（r02-S、N16-13） */ : name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
 }

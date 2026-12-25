@@ -9,6 +9,7 @@ import { hoursFor } from '../services/hours';
 import { eventState, fuDue, healing, heldDates, isOver, openDates, readAsk, useLine } from '../services/homeLine';
 import { readRemind } from '../services/remind';
 import { iosSafari } from '../services/stays';
+import { yearOf } from '../domain/familyDays';
 import { caiFang, dayGz } from '../domain/ganzhi';
 import { onDay, type DigestDay } from '../domain/digest';
 import { HUSH, isSecret } from '../domain/secret';
@@ -1143,7 +1144,7 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
   const d = useSoon(today, go && due ? [due] : [], 0).at(due!);
   // 第十一轮 r05-2：下一个初一、十五是哪天（和提醒、小组件同一份）
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));
-  const dayOf = (x: string) => (x === today ? '今天' : `${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
+  const dayOf = (x: string) => (x === today ? '今天' : `${yearOf(x, today)}${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
   // 头上那几个字加粗，和「明天对你」那几行对得上（2026-12-23）
   const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天(?=.)|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{b.endsWith('：') && <span className="sr">：</span> /* 读屏、复制照旧有这个停顿 */}{withGo(children.slice(b.length))}</button>; };
   return (
@@ -1151,9 +1152,9 @@ function Ahead({ today, say, up, onDay, onPick }: { today: string; say: string; 
       {!up && To({ onClick: () => onDay(tm), children: say })}
       {due && d && To({ onClick: () => onPick(due, d.d), children: `上次 ${cnDay(eventState(due, today).last!)[0].slice(5)}${due === 'titou' ? cutDid(eventState(due, today).name) /* r25f-3、r01f-3 */ : DUE_SAY[due]}，${dayOf(d.d)}合适` })}
       {moon && moon.d !== tm /* 明天就是的，「明天」那行已说 */ && To({ onClick: () => onDay(moon.d), children: `下个初一十五：${moon.l}，${cnDay(moon.d, true).join('（')}）` })}
-      {held.slice(0, 2).map((x) => <Fragment key={x.hash}>{To({ onClick: () => { location.hash = x.hash; }, children: `${isSecret(x.name, x.event) ? '先放着的那件' : `${x.name}先放着`}：${x.date.slice(0, 4) === today.slice(0, 4) || daysTo(x.date, today) < 180 ? '' : `${x.date.slice(0, 4)}年`}${dayOf(x.date)}` })}</Fragment>)}
-      {look && To({ onClick: () => { location.hash = `#/pick?e=${look[0] === '领证' ? 'jiaqu' : look[0]}&m=${look[1]}${look[0] === '领证' ? '&lz=1' : look[0] === 'jiaqu' ? '&lz=0' : ''}`; }, children: `接着看${look[0] === '领证' ? '领证' : look[0] === 'jiaqu' ? '婚礼' : short(look[0] as EventId)}：${look[1].slice(0, 4) === today.slice(0, 4) ? '' : `${look[1].slice(0, 4)}年`}${Number(look[1].slice(5))}月` })}
-      {on && mth ? To({ onClick: () => { location.hash = `#/pick?e=${on}&m=${mth}`; }, children: `接着看${name}：${mth.slice(0, 4) === today.slice(0, 4) ? '' : `${mth.slice(0, 4)}年`}${Number(mth.slice(5))}月` }) : on && To({ onClick: () => onPick(on, s?.d), children: (on === 'kaoshi' && name === '面试' ? '哪天面试？记下来' : hid && WHICH_DAY[on] ? '上次看的那件，哪天去？记下来' : WHICH_DAY[on]) ?? (s ? `接着看${name}${zx && start > today ? `，按装修${workText(workDays())}算` : ''}：${s.best ? nearSay(s, dayOf) : `${nearSay(s, dayOf)}${isEve(s.d) ? '，' : ''}${s.t}`}` : `接着看${name}的日子`) })}
+      {held.slice(0, 2).map((x) => <Fragment key={x.hash}>{To({ onClick: () => { location.hash = x.hash; }, children: `${isSecret(x.name, x.event) ? '先放着的那件' : `${x.name}先放着`}：${dayOf(x.date)}` })}</Fragment>)}
+      {look && To({ onClick: () => { location.hash = `#/pick?e=${look[0] === '领证' ? 'jiaqu' : look[0]}&m=${look[1]}${look[0] === '领证' ? '&lz=1' : look[0] === 'jiaqu' ? '&lz=0' : ''}`; }, children: `接着看${look[0] === '领证' ? '领证' : look[0] === 'jiaqu' ? '婚礼' : short(look[0] as EventId)}：${yearOf(`${look[1]}-01`, today)}${Number(look[1].slice(5))}月` })}
+      {on && mth ? To({ onClick: () => { location.hash = `#/pick?e=${on}&m=${mth}`; }, children: `接着看${name}：${yearOf(`${mth}-01`, today)}${Number(mth.slice(5))}月` }) : on && To({ onClick: () => onPick(on, s?.d), children: (on === 'kaoshi' && name === '面试' ? '哪天面试？记下来' : hid && WHICH_DAY[on] ? '上次看的那件，哪天去？记下来' : WHICH_DAY[on]) ?? (s ? `接着看${name}${zx && start > today ? `，按装修${workText(workDays())}算` : ''}：${s.best ? nearSay(s, dayOf) : `${nearSay(s, dayOf)}${isEve(s.d) ? '，' : ''}${s.t}`}` : `接着看${name}的日子`) })}
     </div>
   );
 }

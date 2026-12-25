@@ -27,8 +27,8 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
   const past = (s: RenoStep) => !!s.set && s.date < today; // 自己定的那天过了，算办了；没办成的在首页「顺利吗」那里改
   const say = (s: RenoStep): string => {
     const day = `${dayOf(s.date, today)}（${weekOf(s.date)}）`;
-    if (s.done) return `${mdOf(s.date)}${s.it}${s.act}`;
-    if (past(s)) return `${mdOf(s.date)}${/搬/.test(s.name) ? '搬的' : /业/.test(s.name) ? '开的' : '装的'}`;
+    if (s.done) return `${dayOf(s.date, today)}${s.it}${s.act}`;
+    if (past(s)) return `${dayOf(s.date, today)}${/搬/.test(s.name) ? '搬的' : /业/.test(s.name) ? '开的' : '装的'}`;
     if (s.key) return s.date < today ? `${day}${s === now ? `，${s.act}吗？` : ''}` : `${day}${s === now ? `。${s.note}` : ''}`;
     return s.set ? (s.late ? `${day}，照现在的进度怕赶不上` : day) : s.date < today ? '还没定' : `大约${about(s.date)}，还没定`;
   };
