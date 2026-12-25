@@ -844,7 +844,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me, dup }: { dup?: boolean;
   // 第六轮 B-06、H-39：填过以后今日页也能改「我家」（勾孕妇、改生日），不用跑去选日子页
   const gap = <span className="sp"> </span>; // 空一格；掉到下一行时自己收掉，不缩进
   const acts = <>
-    {onAsk && gap}{onAsk && <button type="button" className="leaf-chong-more" onClick={onAsk}>填生日，看{day === '今天' ? '今天' : '这天'}对你怎样<span className="go" aria-hidden="true"> ›</span></button>}
+    {onAsk && gap}{onAsk && <button type="button" className="leaf-chong-more" onClick={onAsk}>{jia.sx ? `按属${animalOf(`?${jia.sx.z}`)}看的，填了生日更准` : `填生日，看${day === '今天' ? '今天' : '这天'}对你怎样`}<span className="go" aria-hidden="true"> ›</span></button>}
     <span className="alm-nw">{(sui || kid || bm.length > 0 || (mine && !dup /* 上面那句旁边已有「为什么」（r39-5） */)) && <>{gap}<button type="button" className="leaf-chong-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? '收起' : <>{mine && !kid && !bm.length && !sui ? (dup ? '为什么冲你' : '为什么') : kid || bm.length || mine ? '还有提醒' : <span className="sr">{yr}</span>}{kid || bm.length || mine ? '' : heavy.length === 1 && val.length && !lightBy.length ? '本命年' : '太岁'}<span className="go" aria-hidden="true"> ›</span></>}</button></>}
     {onJia && <>{gap}<button type="button" className="leaf-chong-edit" onClick={onJia}>改我家<span className="go" aria-hidden="true"> ›</span></button></>}</span>
   </>;

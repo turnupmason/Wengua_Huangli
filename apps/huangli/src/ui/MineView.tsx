@@ -2,7 +2,7 @@
  * 「我的」（D-0040 第六节）：定好的日子、家里的日子、我们家的一年、问过的事、我的梦、起名收藏、提醒、存一份。
  * 不登录也能用：账号只占第一行。东西都读这台设备上记着的，这里不另存。
  */
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
 import { finWord, giftHash, giftOf, memoDone, memoOf } from '../domain/after';
@@ -47,6 +47,7 @@ import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './mine.css';
 
+const YearRound = lazy(() => import('./YearRound').then((m) => ({ default: m.YearRound })));
 const go = (t: string) => <>{t}<span className="go" aria-hidden="true"> ›</span></>;
 /** 一行一个去处，整行都能点。 */
 const Line = ({ href, name, say }: { href: string; name: string; say: string }) => <li><a href={href}><b>{go(name)}</b><small>{tidyUser(say)}</small></a></li>;
@@ -122,6 +123,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，满 7 天看哪样对得上'} />
         </ul>
       </section>
+      <Suspense fallback={null}><YearRound /></Suspense>
       <MonthCard today={today} jia={jia} asks={asks} dreams={dreams} />
       <Sheets />
       <DoneCard today={today} />

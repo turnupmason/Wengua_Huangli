@@ -297,4 +297,4 @@ export function usePickChanges(): PickChange[] {
   return xs;
 }
 /** 做生意的：定过开业、年后开工的；尾牙只跟这些人（和开了「初二、十六做牙」的）说。 */
-export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || x.name === '年后开工');
+export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || /^(年后开工|放假收工)$/.test(x.name));

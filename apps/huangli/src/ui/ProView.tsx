@@ -1115,7 +1115,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 从「我家」带入（第三轮 u5：店铺与店主生日）：每一套都列出、写明套名（第四轮 G-29）；婚嫁带两人的生肖与生年（G-04）；
   // 入宅两个人都带：丈夫是宅主、妻子是女主人，以妻子为主的勾上「以女主人为主」（G-27）。在外地出生的先换成北京时间（O-04②）。
   // D-0037 Q12②：日课单是给别人看的，带入时不按「拿手机的是我」叫「你」，用称呼
-  const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return (s.length ? s : Object.keys(jia).length ? [jia] : []).map((x) => ({ ...x, self: undefined, yet: undefined })); }, [jia]);
+  const sets: Jia[] = useMemo(() => { const s = loadStore().sets; return (s.length ? s : Object.keys(jia).some((k) => k !== 'sx') ? [jia] : []).map((x) => ({ ...x, self: undefined, yet: undefined })); }, [jia]);
   // 第五轮 G-59：入宅、装修入伙先列新房（同选日子默认按新房）
   // 第六轮 G-77：住的那一处叫「家」，同「我家」表单
   const placesOf = (j: Jia) => {

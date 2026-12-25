@@ -35,6 +35,8 @@ export const sangOn = (d: string): boolean => comingDates('').some((x) => x.sang
 export const outOn = (d: string): boolean => { const own = comingDates(''), b = ownBig(d); if ((b && !bigDay(d)) || sangOn(d)) return true; /* 自己有大事那天不劝约人（N25f-4、N17g-2） */ return own.some((x) => x.event === 'chuxing' && x.date === d) || awayDays(own).some(([a, b]) => d >= a && d <= b); };
 /** 两人自己记的在一起、结婚、领证；写着谁的（「爸妈结婚周年」）不算。 */
 const ours = () => readFamily().filter((x) => (x.kind === 'other' ? /^(我们)?(在一起|恋爱)/.test(x.name) : (x.kind === 'wed' || x.kind === 'cert') && !x.name));
+/** 和 TA 哪天在一起的（记过、TA 就是对象的才有）；没有给空。 */
+export const together = (name: string): string => (isMate(name) && ours().find((x) => x.kind === 'other')?.from) || '';
 /** 这天是在一起满 100 天、在一起或结婚的周年，给叫法；不是给空。 */
 export const bigDay = (d: string): string => comingDates('').find((x) => x.date === d && /在一起|周年|纪念/.test(x.name))?.name
   ?? ((b) => (b && /^(dinghun|jiaqu)$/.test(b.event!) && isMate(closeTa()?.name ?? '') ? b.name : undefined))(ownBig(d))
