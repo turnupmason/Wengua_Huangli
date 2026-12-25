@@ -573,7 +573,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-08、L-11：底部浮条只截前面的事名，天数一直看得见；L-16：填「我家」、在输入框里打字时浮条让开 */
 .alm-bar > span { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
 .alm-bar-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
-.alm-bar > span > b { flex: none; margin: 0 0.2em 0 0.25em; } /* 弹性排版吃掉了「宜某事 3 天」里的空格，用边距补 */
+.alm-bar > span > :is(b, .alm-nw) { flex: none; margin: 0 0.2em 0 0.25em; } /* 弹性排版吃掉了「宜某事 3 天」里的空格，用边距补 */
 .app:has(.alm-jia[open], .alm-zang :focus, .alm-couple :focus) .alm-bar { display: none; }
 /* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
 .alm-member-tag, .alm-lock-title .alm-lock-badge { white-space: nowrap; }
@@ -772,12 +772,12 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   /* 标题藏了，它那一行的网格还在，下面多出 16px 空行（选日子比今日页低 20px，U-3）：去掉 head 这一行 */
   .alm-page[data-folded] { grid-template-areas: 'pick' 'cal' 'side' 'foot'; }
 }
-@media (max-width: 680px) {
-  /* L-01、L-06：手机上不用浮在正文上的底部浮条（不论滑没滑都会压字）；同样的「看候选 ↓」放在日历上方「本月宜…几天」那一句里 */
+@media (max-width: 680px), (max-height: 480px) {
+  /* L-01、L-06：手机上（横过来也是）不用浮在正文上的底部浮条（不论滑没滑都会压字）；同样的「看候选 ↓」放在日历上方「本月宜…几天」那一句里 */
   .app .alm-bar { display: none; }
 }
 .alm-calnote-go { display: none; }
-@media (max-width: 680px) { .alm-calnote-go { display: inline; } }
+@media (max-width: 680px), (max-height: 480px) { .alm-calnote-go { display: inline; } }
 /* L-02（第五轮 L-05）：手机快捷一排不横滑、不渐隐：放不下的整颗收起（TodayView 量过），一颗都不切半 */
 @media (max-width: 680px) {
   .today-quick > div { flex-wrap: wrap; overflow: hidden; scroll-snap-type: none; -webkit-mask-image: none; mask-image: none; }

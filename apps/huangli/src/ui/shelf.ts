@@ -4,15 +4,15 @@ const MINE = '.feel-box, .app-tabbar, .app-skip, .sr, script, style';
 const BARS = '.alm-jia[open] .alm-jia-bar, .alm-pick-done, .today-often-bar, .pro-toast, .keep-tip';
 
 /** 一颗颗的钮和字、要填的格子、月历和时辰的格子；整行的单子两边还点得到，不算。 */
-const solid = (e: Element, y: number) => {
+const solid = (e: Element, x: number, y: number) => {
   const t = e.closest('button, a, summary, label, [role=button], input, select, textarea, .is-tap > li');
   if (!t || t.closest(MINE)) return false;
   const k = t.getBoundingClientRect(), s = getComputedStyle(t);
-  if (k.top > y || k.bottom < y) return false; // 整行都点得到的，字在上面，框不在这儿
+  if (k.left > x || k.right < x || k.top > y || k.bottom < y) return false; // 整行都点得到的，框不在这儿
   return k.width < innerWidth * 0.6 || t.matches('input, select, textarea') || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (s.borderTopWidth !== '0px' && s.borderBottomWidth !== '0px');
 };
 /** 这颗底下空着：没有要点的，也没有别的条。 */
-export const clear = (r: DOMRect) => !document.querySelector(BARS) && ![0, 0.25, 0.5, 0.75, 1].some((x) => [0, 0.5, 1].some((h) => { const y = r.top + r.height * h; return document.elementsFromPoint?.(r.left + r.width * x, y).some((e) => solid(e, y)); }));
+export const clear = (r: DOMRect) => !document.querySelector(BARS) && ![0, 0.25, 0.5, 0.75, 1].some((w) => [0, 0.5, 1].some((h) => { const x = r.left + r.width * w, y = r.top + r.height * h; return document.elementsFromPoint?.(x, y).some((e) => solid(e, x, y)); }));
 
 /** 这一点上最近的一层浮条、弹层：贴着屏幕底的（fixed，或带 bottom 的 sticky）都算，不列名字。 */
 const barAt = (x: number, y: number): Element | undefined => {

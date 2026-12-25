@@ -1,6 +1,6 @@
 /** 第三十三批第 2 组（选日子）：试用里报的、逐屏看出来的，照原步骤复现后改掉的。 */
 process.env.TZ = 'Asia/Shanghai';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { examName, examWhat } from '../src/domain/countdown';
 import { nextUp, putAsk, readAsk, renameDay, setTicked, ticked } from '../src/services/homeLine';
 import { thenOf } from '../src/services/nextAsk';
@@ -11,6 +11,7 @@ import { zeriPage } from '../server/zeri';
 import { NEEDS_WORK, workSay } from '../src/domain/altDay';
 import { cardBase, cardRows } from '../src/domain/pickCard';
 import { WORK_FIRST } from '../src/services/pickArgs';
+import { tidyWords } from '../src/ui/tidy';
 import { copyOf, linesOf, see, setup, tap, tick, type Look } from './one-voice/kit';
 
 beforeAll(setup);
@@ -321,3 +322,11 @@ it('大门朝南、今年逢岁破三煞：动工、上梁这些页，「一整�
     expect(t, e).toMatch(/「岁破」是当年太岁冲着/);
   }
 }, 120_000);
+
+it('手机横过来：选日子不出底部那条黑条，「看候选」在月历头上；「办丧事」不拆成两行', async () => {
+  const css = (await import('node:fs')).readFileSync('src/app.css', 'utf8').replace(/\r/g, '');
+  expect(css).toMatch(/@media \(max-width: 680px\), \(max-height: 480px\) \{[^{}]*\.app \.alm-bar \{ display: none; \}/);
+  expect(css).toContain('@media (max-width: 680px), (max-height: 480px) { .alm-calnote-go { display: inline; } }');
+  const { container } = render(<p>{tidyWords('打印或发给家人。办丧事的在最下面。')}</p>);
+  expect([...container.querySelectorAll('.alm-nw')].some((x) => x.textContent === '办丧事')).toBe(true);
+});
