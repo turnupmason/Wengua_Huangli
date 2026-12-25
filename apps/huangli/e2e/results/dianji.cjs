@@ -11,7 +11,7 @@ const found = async (page, { settle }) => { for (let i = 0; i < 20 && !/共 \d+ 
 const paid = (run) => async (page, x) => {
   await x.settle(page);
   if ((await page.evaluate(() => fetch('/api/entitlement').then((r) => r.json()).then((j) => j.status).catch(() => 'member'))) === 'member') return run(page, x);
-  await must(page, /其余篇目、全文检索与推算工具为会员内容/, '免费版打开会员篇，没有见到开通卡');
+  await must(page, /开通会员可读全部/, '免费版打开会员篇，没有见到开通卡');
 };
 module.exports = [
   { name: '典籍-首页按事先读', hash: '#/dianji', ls: SEED.ME, run: async (page, x) => {

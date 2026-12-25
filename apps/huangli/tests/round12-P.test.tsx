@@ -101,9 +101,9 @@ describe('整页', () => {
   }, 60_000);
   it('正月初八开业：老店和新店分两句（L06-4）', async () => {
     const t = await face('#/pick?e=kaiye&m=2027-02&d=2027-02-13');
-    expect(t).toMatch(/老店年后开门照习俗开，不用挑/);
+    expect(t).toMatch(/老店年后开门，照习俗开工就好/);
     expect(t).toMatch(/新店头一次开张看这里：这天大凶/);
-    expect(t).toMatch(/新店换到/);
+    expect(t).toMatch(/新店挑 /);
   }, 60_000);
 });
 

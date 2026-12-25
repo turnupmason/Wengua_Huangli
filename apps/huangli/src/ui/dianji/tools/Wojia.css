@@ -39,7 +39,7 @@
 .app .wj-more > header { display: flex; align-items: baseline; justify-content: space-between; }
 .app .wj-more h3 { margin: 0; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .app .wj-more p { margin: 4px 0 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo); }
-.app .wj-more > .wj-one { scroll-margin-block: 80px 104px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.app .wj-more > .wj-one { scroll-margin-block: calc(var(--app-safe-top) + 80px) 104px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .app .wj-one h4 { margin: 0; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--ji); }
 .app .wj-one h4.is-no { color: var(--xiong); }
 .app .wj-more .wj-why { color: var(--mo-2); }

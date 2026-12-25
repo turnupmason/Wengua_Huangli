@@ -5,6 +5,7 @@ import { FANG8, aligned, degOf, fangOf, follow, readingOf, shanOf, turnSay, turn
 import { SHAN_RING, menXiang } from '../src/domain/almanacShared';
 import { Compass, type Aim } from '../src/ui/Compass';
 import { CompassGo } from '../src/ui/CompassGo';
+import { samePage } from '../src/ui/layer';
 import { Direction } from '../src/ui/JiaCard';
 
 const iphone = (h: number, off = 10) => ({ alpha: 0, beta: 0, gamma: 0, absolute: false, webkitCompassHeading: h, webkitCompassAccuracy: off }) as Orient;
@@ -207,6 +208,41 @@ describe('打开罗盘的钮', () => {
       await waitFor(() => expect(history.state?.luopan).toBeUndefined());
       expect(location.href).toBe(here);
     }
+  });
+
+  it('开着时底下那页改了地址：按返回、点关闭都留在新地址，不当换页；真的换页照旧', async () => {
+    phone();
+    history.replaceState(null, '', '#/pick?e=banjia');
+    render(<CompassGo title="罗盘">打开罗盘</CompassGo>);
+    const same: boolean[] = [], on = (e: HashChangeEvent) => void same.push(samePage(e));
+    window.addEventListener('hashchange', on);
+    for (const [i, shut] of [() => fireEvent.keyDown($('.luo')!, { key: 'Escape' }), () => act(() => history.back())].entries()) {
+      fireEvent.click(link());
+      await waitFor(() => expect($('.luo')).toBeTruthy());
+      history.replaceState(history.state, '', `#/pick?e=banjia&d=2026-12-2${i}`);
+      shut();
+      await waitFor(() => expect(same).toEqual(Array(i + 1).fill(true)));
+      expect([location.hash, history.state?.under, $('.luo')]).toEqual([`#/pick?e=banjia&d=2026-12-2${i}`, 1, null]);
+    }
+    location.hash = '#/today';
+    await waitFor(() => expect(same).toEqual([true, true, false]));
+    act(() => history.back()); // 从别的页退回来，要照常重建
+    await waitFor(() => expect(same).toEqual([true, true, false, false]));
+    window.removeEventListener('hashchange', on);
+  });
+
+  it('刚关就再点：晚到的后退不把新开的关掉', async () => {
+    phone();
+    render(<CompassGo title="罗盘">打开罗盘</CompassGo>);
+    fireEvent.click(link());
+    await waitFor(() => expect($('.luo')).toBeTruthy());
+    fireEvent.keyDown($('.luo')!, { key: 'Escape' });
+    fireEvent.click(link());
+    await waitFor(() => expect(history.state?.luopan).toBe(1));
+    await act(() => new Promise((ok) => setTimeout(ok, 60)));
+    expect($('.luo')).toBeTruthy();
+    act(() => history.back());
+    await waitFor(() => expect($('.luo')).toBeNull());
   });
 
   it('量大门：填进去的是朝向背后那一山，八个大方向里那一方亮着', async () => {

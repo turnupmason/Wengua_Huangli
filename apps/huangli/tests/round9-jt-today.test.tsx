@@ -124,8 +124,8 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     fireEvent.click(r.container.querySelector('.leaf-chong-more')!);
     expect(txt(r, '.leaf-chong-top')).toMatch(/属狗，壬戌年生的，跟丙辰日正好顶着，叫正冲。/); // 第十一轮 r09-4、r39-3：上面那句已说「冲丈夫，大事另挑」，这里说为什么
     await waitFor(() => expect(txt(r, '.leaf-sum')).toMatch(/冲丈夫，大事年后再办/), { timeout: 5000 });
-    expect(txt(r, '.leaf-foot').split('什么意思')[0]).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
-    expect(txt(r, '.leaf-foot')).not.toMatch(/不是庚戌年生，只是同属相/);
+    expect(txt(r, '.today-lore')).toMatch(/冲煞/); expect(txt(r, '.today-lore')).not.toMatch(/丈夫/); // 2026-12-17：顶上已说正冲丈夫，冲煞一栏不再重复
+    expect(txt(r, '.today-lore')).not.toMatch(/不是庚戌年生，只是同属相/);
   });
   it('H-33：一个人时「不冲你（属龙）」，今日、选日子同一个写法', async () => {
     const r = await page('2026-12-10', { jia: { name: '我', single: true, sex: '男', birth: '2000-05-16' } });
@@ -157,7 +157,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     r.unmount();
     localStorage.clear();
     const r2 = await page('2026-12-09');
-    await waitFor(() => expect(txt(r2, '.today-places')).toMatch(/胎神.*家有孕妇才要留意/));
+    await waitFor(() => expect(txt(r2, '.today-lore')).toMatch(/胎神.*家有孕妇才看/));
   });
   it('H-39：填了我家以后，冲不冲那一行有「改我家 ›」，打开我家', async () => {
     const r = await page('2026-12-09', { jia: TIGER });
@@ -267,7 +267,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   });
   it('H-43：破五节俗说开市，这天诸事不宜时补一句', async () => {
     const r = await page('2027-02-10');
-    await waitFor(() => expect(txt(r, '.today-jiesu')).toMatch(/开市讲究的另挑日子/));
+    await waitFor(() => expect(txt(r, '.today-lore')).toMatch(/开市讲究的另挑日子/));
   });
 });
 
@@ -304,9 +304,9 @@ describe('其余（H-02、H-05、H-07、H-17、H-35、H-36、H-37、H-42）', ()
   });
   it('H-17、H-35、H-36：冲煞、彭祖长解释折起；先说白话；「或 1950」有空格', async () => {
     const r = await page('2027-01-16');
-    expect(r.container.querySelectorAll('.leaf-foot details.leaf-foot-why')).toHaveLength(2);
-    expect(txt(r, '.leaf-foot dd')).toMatch(/未日有服药的旧忌讳，仅作民俗参考，服药请遵医嘱/); // 第十轮 p10-9：白话直接写出来，原话再点一层
-    expect(txt(r, '.leaf-foot dd')).not.toMatch(/该吃药、该看病照常/);
+    await waitFor(() => expect(txt(r, '.today-lore')).toMatch(/冲煞.*彭祖百忌/)); // 1.33：两样都收进「今天的老讲究」，一行一样，点开看
+    expect(txt(r, '.today-lore')).toMatch(/未日有服药的旧忌讳，仅作民俗参考，服药请遵医嘱/); // 第十轮 p10-9：白话直接写出来，原话再点一层
+    expect(txt(r, '.today-lore')).not.toMatch(/该吃药、该看病照常/);
     expect(explainChongSha('猴', '庚申', '北', 2026)).not.toMatch(/或\d/);
   });
   it('H-37：日期框手输越界也提示', async () => {
@@ -350,14 +350,15 @@ describe('杂项', () => {
 });
 
 describe('第三次回归 U-1：手机首屏四样先露出', () => {
-  it('今日页交节说明挪到宜忌下面（宜第一行在它前面）', async () => {
+  it('今日页交节说明在老讲究「节候」那一行里（宜第一行在它前面）', async () => {
     const r = await page('2027-01-05');
+    await waitFor(() => expect(r.container.querySelector('.leaf-jj')).not.toBeNull());
     const jj = r.container.querySelector('.leaf-jj');
     const yi = r.container.querySelector('.leaf-yiji .is-yi');
     expect(jj?.textContent).toMatch(/交小寒/);
     expect(yi).not.toBeNull();
     expect(yi!.compareDocumentPosition(jj!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(r.container.querySelector('.leaf-yiji .leaf-jj')).not.toBeNull();
+    expect(r.container.querySelector('.today-lore .leaf-jj')).not.toBeNull();
   });
 });
 

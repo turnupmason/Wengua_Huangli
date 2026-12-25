@@ -7,6 +7,7 @@ import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, mem
 import { nianLocal, nowClock, type EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
 import { overAt } from '../domain/errand';
+import { dayOf } from '../domain/familyDays';
 import { LITTLE, type Step } from '../domain/homeSay';
 import { nextSpring, yearEnd } from '../domain/nearBest';
 import { hushed, hushLeft, isSecret, setHushed } from '../domain/secret';
@@ -261,7 +262,7 @@ export const nextSay = (x: { name: string; date: string; event?: EventId }) => i
 /** 考完两个星期以上、哪天出一直没记的：不再问「成绩哪天出」，问出了没有（r06h）。清过资料、从日历点回来的也一样。 */
 export const isScoreDue = (x: { name: string; date: string; event?: string }, today: string): boolean => x.event === 'kaoshi' && !SCHOOL.test(x.name) && daysTo(today, x.date) >= 14 && !waiting(x, today) && !(readKept().next ?? []).some((k) => RESULT.test(k.name) && k.date >= x.date) && readAsk()[dayKey(x)] !== 'x';
 /** 问话那一行，首页倒数和选日子同一句。 */
-export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: isSecret(x.name, x.event) ? '那件事，办得怎么样？' /* 和提醒一样不写名字（N23g-1） */ : askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`, x.sang, x.event), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
+export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: isSecret(x.name, x.event) ? '那件事，办得怎么样？' /* 和提醒一样不写名字（N23g-1） */ : askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : dayOf(x.date, today), x.sang, x.event), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
 /** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
 export function bornAsk(today: string): { name: string; date: string } | undefined {
   const s = loadStore();
@@ -325,6 +326,8 @@ const party = (n: string) => (/[酒宴]$|请客/.test(n) ? n : `${n}请客`);
 /** 刚过去七天里的忌日、做七（19-E）。 */
 export const jiPast = (): string[] => { const s = soonSaved(); return s?.key === soonKey() ? s.ji ?? [] : []; };
 
+/** 办完第二天先问它的大事。 */
+const BIG_DONE = new Set<ReturnType<typeof chainOf>>(['cert', 'engage', 'wed', 'move', 'open']);
 /** 家里的日子平常提前几天上来；比定好的头一件还近的，谁近先说谁（r19-4：忌日还有 8 天没提，只说「立碑还有 61 天」）。宝宝满月、百日不放进来：撕页里「小满第 24 天，满月还有 6 天」已经说了，同一屏不说两遍。 */
 export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   const born = bornAsk(today);
@@ -363,7 +366,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   // 今天、明天的最前，再是等着答的，别的照日子，近的先（r12-N4、r11-B3：134 天后的婚礼压住 44 天后的出门）；手术、婚礼、考试排不到头一条的，小字里一直写着（10-O、N04-14）；过节的排最后
   const big = all.filter((x) => (/术$|考试|面试/.test(x.name) && !memoOf(x)) || x.event === 'kaoshi' || (x.event === 'jiaqu' && x.name !== '领证'));
   const near = all.filter((x) => !x.fest && daysTo(x.date, today) <= 1);
-  const hold = heldDates(today).filter((x) => x.now).map((x): LineItem => ({ key: `hold|${x.event}|${x.date}`, name: `你看过${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日${x.name}，定不定？`, date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'hold', of: x.name }));
+  const hold = heldDates(today).filter((x) => x.now).map((x): LineItem => ({ key: `hold|${x.event}|${x.date}`, name: `你看过${dayOf(x.date, today)}${x.name}，定不定？`, date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'hold', of: x.name }));
   const rest = all.filter((x) => !near.includes(x)).map((x) => (big.includes(x) ? { ...x, big: true as const } : x));
   const soonBig = rest.filter((x) => x.big && daysTo(x.date, today) <= 14); // 半个月里要手术、考试、办婚礼的，还是在问话前面
   // 问了三天没人理的，让到往后的日子后面去（r37-5：十天前的出门压着妈妈的生日）
@@ -374,7 +377,9 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   const isBed = (x: LineItem) => x.event === 'anchuang' && !x.ask && daysTo(x.date, today) > 3;
   const forBed = (b: LineItem) => all.find((w) => (w.event === 'jiaqu' || w.event === 'banjia') && w.name !== '领证' && w.date > b.date && daysTo(w.date, b.date) <= 35);
   const now = fresh.filter((x) => x.date === today); // 今天刚办完的，先问它
-  return [...now, ...near, ...head, ...fresh.filter((x) => x.date !== today), ...hold, ...rest.filter((x) => !x.fest && !head.includes(x)), ...old, ...rest.filter((x) => x.fest)]
+  // 大事办完第二天，先接昨天那件（恭喜、顺不顺），明天的回门排第二；今天有事、明天就是考试手术的，还是那件在前（D-0047 第 154 条）
+  const yes = near.some((x) => x.date === today || big.includes(x)) ? [] : fresh.filter((x) => x.ask === 'after' && x.date === shift(today, -1) && BIG_DONE.has(chainOf(x.of!, x.event)));
+  return [...now, ...yes, ...near, ...head, ...fresh.filter((x) => x.date !== today && !yes.includes(x)), ...hold, ...rest.filter((x) => !x.fest && !head.includes(x)), ...old, ...rest.filter((x) => x.fest)]
     .flatMap((x, _, xs) => (isBed(x) && forBed(x) ? [] : [x, ...(x.ask ? [] : xs.filter((b) => isBed(b) && forBed(b)?.key === x.key))]));
 }
 /** 那一行怎么写：同一天的合成一句，太长的只写头一件；more 是「另有几件」；soon：今天、明天还有别的事，不收进「另有」里。一件都没有给 null。 */
@@ -385,7 +390,7 @@ export function lineOf(xs: LineItem[], today: string): { say: string; date: stri
   const back = a.event === 'chuxing' && a.name !== '返程' ? xs.find((x) => x.name === '返程' && x.date > a.date) : undefined;
   if (back && xs.length === 2) return { say: leftSay(a.name, daysTo(a.date, today)), date: a.date, first: a, more: 1, soon: `${Number(back.date.slice(5, 7))}月${Number(back.date.slice(8))}日返程` };
   const bigSay = ((x) => (x && !isSecret(x.name, x.event) ? leftSay(x.name, daysTo(x.date, today), x.sang || x.is) : undefined))(xs.find((x) => x.big && x.date !== a.date));
-  if (a.ask) return { say: a.name, date: '', first: a, more: xs.length - 1, soon: bigSay };
+  if (a.ask) return { say: a.name, date: '', first: a, more: xs.length - 1, soon: ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && !isSecret(x.name, x.event) && daysTo(x.date, today) <= 1)) /* 明天的回门不收进「另有 1 件」 */ ?? bigSay };
   const same = xs.filter((x) => !x.ask && x.date === a.date && x.sang === a.sang);
   let n = same.length;
   while (n > 1 && same.slice(0, n).map((x) => x.name).join('、').length > 12) n--;

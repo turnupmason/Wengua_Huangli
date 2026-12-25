@@ -71,7 +71,7 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
   });
   it('过了的事点回来，不推日子，只问下一样', async () => {
     const t = await face('#/pick?e=kaoshi', { ls: { 'huangli.picked.v1': { kaoshi: '2026-12-22' }, 'huangli.picked.info.v1': { 'kaoshi|2026-12-22': { n: '面试', a: '2026-12-20' } } } });
-    expect(t).toMatch(/面试是 12月22日/);
+    expect(t).toMatch(/面试，12月22日/);
     expect(t).toMatch(/结果哪天出？记一下/);
     expect(hit(t, /就定这天|换到|最近的好日子/)).toEqual([]);
   });
@@ -80,7 +80,7 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
 describe('打疫苗：过了那天首页接着问', () => {
   const ls = { 'huangli.picked.v1': { qiuyi: '2026-12-22' }, 'huangli.picked.info.v1': { 'qiuyi|2026-12-22': { n: '打疫苗', a: '2026-12-20' } } };
   it('问「打了吗？」，按钮「打了」「改天打」；点了说打完了，问下一针，再给往后几天', async () => {
-    const t = await face('#/today', { ls, act: async (c) => { await tap(/昨天打疫苗，打了吗？/)(c); await vi.waitFor(() => expect(c.textContent).toMatch(/改天打/), 8000); }, tag: '点开问话' });
+    const t = await face('#/today', { ls, act: async (c) => { /* 有问话的一打开就摊着，不用点（34h-6） */ await vi.waitFor(() => expect(c.textContent).toMatch(/改天打/), 8000); }, tag: '点开问话' });
     expect(t).toMatch(/昨天打疫苗，打了吗？/);
     expect(t).toMatch(/打了\n改天打/);
     expect(hit(t, /顺利|小插曲/)).toEqual([]);
@@ -146,7 +146,7 @@ describe('丙 6、7：图例、叫法、小处', () => {
   });
   it('看病填了生日等级变了，说为什么（10-B）', async () => {
     const jia = { single: true, birth: '1992-03-08' };
-    expect(await face('#/pick?e=qiuyi&m=2027-01', { jia })).toMatch(/1月2日（周六）\s*，次吉[^\n]*按你的出生年算，这天和你很合/);
+    expect(await face('#/pick?e=qiuyi&m=2027-01', { jia })).toMatch(/1月2日（周六） 次吉\n[^\n]*按你的出生年算，和你很合/);
     expect(await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-02', { jia })).toMatch(/按你的出生年算，这天从「平」变成「次吉」/);
   });
   it('宜栏里没有常办的，先说一声；有的不说', () => {

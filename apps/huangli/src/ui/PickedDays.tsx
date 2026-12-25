@@ -1,16 +1,17 @@
 /** 定好的日子：选日子里「就定这天」，今日页倒数；加日历在 AddToCalendar.tsx（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { asks, CAR, finWord, giftHash, sameErrand } from '../domain/after';
 import { dayName, FIXED_NAME, nameWith, whatIn } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
-import { mdOf } from '../domain/familyDays';
+import { dayOf, yearOf } from '../domain/familyDays';
 import { isSang } from '../domain/plain';
 import { isSecret } from '../domain/secret';
 import { saidOf } from '../services/pickArgs';
 import { readFamily } from '../services/family';
 import { lazyRetry, useRemote } from './common';
 import { driveDay, goAt, useDrive } from '../services/drive';
+import { clockOf } from '../domain/drive';
 import { cleanName } from '../services/family';
 import { parseCal } from '../domain/calLink';
 import { loadStore, meBirth } from '../services/jia';
@@ -60,7 +61,7 @@ export const askedName = (event: EventId, label: string) => (label !== showLabel
 export const openOf = (event: EventId | 'all', cert: boolean, xs: Coming[] = openDates(nowClock().day), word = '') => xs.filter((x) => x.event === event && sameErrand(word, x.name) && (event !== 'jiaqu' || (x.name === '领证') === cert));
 /** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后先说「已定这天」、几点好、到时提醒、要备什么，「已经办完了」「换一天」「取消定日」是小字（D-0042 第二节）。 */
 /** swapTo：顶上那张卡里用，标题、日子上面已经写了，不再写一遍；换一天由它来。onDone：点了「已经办完了」交给外面接着问（记下以后这张卡就不在了）。 */
-const dayShort = (d: string) => dateLabel(d).replace(/^\d{4}年/, daysTo(d, nowClock().day) < 365 ? '' : '$&');
+const dayShort = (d: string) => dateLabel(d).replace(/^\d{4}年/, yearOf(d, nowClock().day));
 /** 同一件定了几天的（考几门、去程返程、手术复查）：一天一颗，点了去那天。 */
 export const Pins = ({ xs, lead }: { xs: Coming[]; lead: string }) => <div className="pick-pins"><span>{lead}</span><p>{xs.map((x) => <a key={x.key} href={x.hash}>{tidyUser(x.name)} {withGo(dayShort(x.date))}</a>)}</p></div>;
 
@@ -121,7 +122,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   return (
     <section ref={box} className={`pick-this${on ? ' is-set' : ''}`} aria-label="定下这一天">
       {it ? !swapTo && <h3 className="pick-set">{tidyUser(`${it.name}已定这天`)}<small>{tidy(daysTo(date, today) > 0 ? `还有 ${daysTo(date, today)} 天` : '就是今天')}</small></h3>
-        : at.length ? <>{box1 && nameBox}{outs.map((d) => btn(outs.length > 1 ? `${mdOf(d)}那天换成这天` : '换成这天', () => fixDay(event, date, box1 && what.trim() ? name : from || at.length > 1 ? undefined /* 照原来那天的叫法（考哪门跟着走） */ : name, [d]), `换好了，「今日」页会倒数。${old([d])}`, from ? 'pick-main' : undefined))}{!from && more(outs.length ? undefined : 'pick-main')}</>
+        : at.length ? <>{box1 && nameBox}{outs.map((d) => btn(outs.length > 1 ? `${dayOf(d, today)}那天换成这天` : '换成这天', () => fixDay(event, date, box1 && what.trim() ? name : from || at.length > 1 ? undefined /* 照原来那天的叫法（考哪门跟着走） */ : name, [d]), `换好了，「今日」页会倒数。${old([d])}`, from ? 'pick-main' : undefined))}{!from && more(outs.length ? undefined : 'pick-main')}</>
           : !fixedHome && <>{box1 && nameBox}<button type="button" className="pick-main" onClick={() => done(fixDay(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button></>}
       {from && !on && <p className="pick-small">{more('dj-inline')}</p> /* 说了要换的，「换成这天」是主要那颗，再加一天写成小字（35h-5） */}
       {!at.length && !fixedHome && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !isSang(label) && <p className="pick-small">{held
@@ -155,13 +156,16 @@ export function PickChanges({ event, hide = false }: { event?: EventId; /** 正�
 }
 
 /** 今日页倒数，只占一行（T-首页版面.md 第 3 块）：定好的、家里的、应景的、办完问一句，都由 services/homeLine.ts 给。 */
-export function PickedDays({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
+export function PickedDays({ today, off = false, onPick }: { today: string; /** 正翻着别的日子：那张卡先收着，不挡着那天（r32h） */ off?: boolean; onPick: (e: EventId, date?: string) => void }) {
   const xs = useLine(today);
   const l = lineOf(xs, today);
   // 今天、明天要出车的，几点走、避开几点直接写在这一行，不用点开（N12f-2）
   const go1 = l && daysTo(l.date || today, today) <= 1 && (l.first.key.startsWith('drive|') || l.first.event === 'chuxing') ? goAt(l.date) : undefined;
   const trip = useRemote<string>(go1 ? `go1:${l!.date}|${go1}` : null, () => import('../services/homePlan').then((m) => m.tripHour(l!.date, go1!))).data;
+  const mid = l?.date === today && /国内零点，是这边[^。；]+/.exec(l.first.note ?? '')?.[0];
+  const car = useDrive();
   const [tap, setOpen] = useState<boolean | undefined>(() => /[?&]ask=1/.test(location.hash) || undefined); // 点「昨天搬家，顺利吗？」那条提醒进来的
+  useLayoutEffect(() => { if (off) setOpen(undefined); }, [off]); // 自己点开的，翻到别的日子也收起来
   // 出成绩当天直接摊开：接下来有哪件，不点也看得到（L01-Y）
   const [back, setBack] = useState(false);
   const [fin, setFin] = useState('');
@@ -169,12 +173,12 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
   const [next] = useState(() => !giftDue(today, 3) && doneDates(today).some((x) => !!x.how && !x.sang && daysTo(today, x.date) <= 7)); // 办完接的下一件，进来时已经答过的才留一行
   // 有问话的直接摊开，不用再点一下才看得到那几颗钮；答完了也还开着（34h-6）
   const [asked] = useState(() => (xs[0]?.ask === 'after' && !xs[0].sang ? xs[0] : undefined));
-  const open = tap ?? (asked || xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name)));
+  const open = tap ?? (!off && (!!asked || xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name))));
   // 答完了，上面那行还写刚答的那件，不变成「腊八还有 3 天」、底下却在恭喜开业（34h-6）；收起来才接着倒数
   const was = open && asked && !xs.some((x) => x.key === asked.key) ? asked : undefined;
   // 只有一件、还早、没有别的话要说的，点了直接去那天
   // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
-  const plain = l && ((!!l.first.todo && xs.every((x) => x.fest)) || (xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '')));
+  const plain = l && !was /* 还写着刚答的那件，点了是收起，不跳去别的事 */ && ((!!l.first.todo && xs.every((x) => x.fest)) || (xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '')));
   const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
   // 从手机日历点回来的（memoIcs 的链接）；旧叫法「考试成绩」也认
   const [cal] = useState(() => parseCal(location.hash)); // 晚上看明天的那页会改写地址，进来时先记住
@@ -187,7 +191,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
       {mine && <Suspense fallback={null}>{mine === 'ta' ? <CalTa c={cal!} today={today} /> : <CalMine c={cal!} today={today} plain={mine === 'say'} />}</Suspense>}
       {lost ? <Suspense fallback={null}><CalMemo c={cal!} name={memo} date={day} today={today} back={() => setBack(true)} /></Suspense> : back && <Suspense fallback={null}><CalBirth /></Suspense> /* 记回来了，生日也没了的，接着能填（N29d-2） */}
       {l && <p className="today-next today-picked">
-        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : !!open} onClick={go}><b>{was ? tidyUser(isSecret(was.of!, was.event) ? '你记下的事' : was.of!) : bigN(l.say)}</b> <small>{tidy(was ? dayShort(was.date) : trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.first.todo ?? (l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date)))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : !!open} onClick={go}><b>{was ? tidyUser(isSecret(was.of!, was.event) ? '你记下的事' : was.of!) : bigN(l.say)}</b> <small>{tidy(was ? dayShort(was.date) : go1 && !l.first.key.startsWith('drive|') && !car.on ? `${clockOf(go1)}走，照定好的走` /* 票改不了：要避开的钟点只在点开以后说，配着「有票的照原来的点走」（r08h-1）；天天出车的照写避开几点 */ : trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : mid /* 人在国外过除夕的，几点跨年不用点开，比「明天是大年初一」要紧（N34h） */ ? mid : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.first.todo ? l.first.todo : l.date === today ? '' /* 就是今天，日期上面写着 */ : l.date && dayShort(l.date)) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
       {open && <Suspense fallback={null}><LineMore items={xs} today={today} done={fin} /></Suspense>}
       <Owed today={today} />

@@ -1,7 +1,7 @@
 /** 第二十三批：第四次重走报的，两处说法不一的、收到底的小条。 */
 process.env.TZ = 'Asia/Shanghai';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { see, setup } from './one-voice/kit';
+import { see, setup, tap } from './one-voice/kit';
 import { searchEvents } from '../src/domain/eventSearch';
 import { helpKind, isUnsure } from '../src/domain/qiuzhu';
 import { awayDays, homeSay, homeTip } from '../src/domain/homeSay';
@@ -118,6 +118,8 @@ describe('第二十三批：又几处', () => {
   it('周末那几条放过日历的，不天天占一颗大按钮；五周以后再提（r04-32-4）', async () => {
     at('2027-01-05T09:00:00');
     const ls = { 'huangli.jia.v2': '{"cur":0,"sets":[{"me":"1995-06-15","birth":"1995-06-15"}]}', 'huangli.ta.v1': '{"name":"小林","birth":"1996-03-02"}' };
+    // 约 TA 平常只占一行，点开才有放日历那颗（第三十三批第 1 组：首屏让给好时辰和宜）
+    const page = async (h: string, ls: Record<string, string>) => (await see(h, { ls, act: async (c: HTMLElement) => { await tap(/^今天.*小林/)(c); await vi.waitFor(() => expect(c.textContent).toMatch(/放进手机日历/)); } } as never)).face.join('\n');
     expect(await page('#/today', ls)).toContain('周末哪天见，放进手机日历');
     const put1 = await page('#/today', { ...ls, 'huangli.nextask.v1': '{"周末|小林":"2027-01-01"}' });
     expect(put1).toContain('往后几个周末已放进手机日历');
