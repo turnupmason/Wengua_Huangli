@@ -168,8 +168,10 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], w
   return notices(r, at, { days, xi, waits, picked: r.picked || r.daily ? await soft(() => m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))), []) : [], home: r.birth ? await soft(() => m.sangHours(m.homeAll(today, j).filter((h) => h.sang && daysTo(h.date, today) <= 40).map((h) => h.date)).then((hs) => m.homeAll(today, j, hs)), []) : [], moons, yas, gods, ta: await soft(() => taNotes(r, days, j), []), more: [...set, ...await soft(() => m.moreNotices(r, today, days), []), ...(r.cut ? await soft(() => m.cutNote(today), []) : []), ...(r.week ? await soft(async () => weekNotes(today, (await import('./week')).weekOwn(today, j), days).map((x) => ({ ...x, rank: 2 as const })), []) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await soft(() => myTalks(days), []) : [], far: farOn(today), fit: r.daily ? await soft(() => fitDays(today, j), {}) : {} }).map((x) => ({ ...x, title: (x.daily ? coy : hush)(x.title, quiet), body: (x.daily ? coy : hush)(x.body, quiet) }));
 }
 
-/** 这会儿真要排的那一批：排进手机的（run）、提醒页给看的「下一条」（nextUp）都是它的结果。pending：手机里排着的，往后挪过的记号从它取。 */
-const planNow = (r: RemindSet, days: DigestDay[], talks: Talk[], pending: { extra?: { wait?: string[] } }[]) => planned(r, days, talks, new Set(pending.flatMap((n) => n.extra?.wait ?? [])));
+/** 排着的那条几点响；苹果给的是文字，没带时间的给 NaN。 */
+const dueAt = (n: { schedule?: { at?: Date | string } }) => +new Date(n.schedule?.at ?? NaN);
+/** 这会儿真要排的那一批：排进手机的（run）、提醒页给看的「下一条」（nextUp）都是它的结果。pending：手机里排着的，往后挪过的记号从它取；过了点还排着的（关机了、正在响）当响过了，不再往后挪一回（r31h-1）。 */
+const planNow = (r: RemindSet, days: DigestDay[], talks: Talk[], pending: { schedule?: { at?: Date | string }; extra?: { wait?: string[] } }[]) => planned(r, days, talks, new Set(pending.flatMap((n) => (dueAt(n) <= Date.now() ? [] : n.extra?.wait ?? []))));
 /** 页面上要说「会响哪几条」的，都从真要排的那一批里看。 */
 async function planOf(r: RemindSet) {
   const days = await myDigest(true).catch(() => []);
@@ -251,12 +253,14 @@ async function run() {
     await WidgetData.set({ json: widgetJson(days, today, ((q) => [...home, ...moon].map((h) => ({ ...h, title: hush(h.title, q) })))(secrets()), taiOf(j), jiaDue(j, today), ((q) => talks.map((t) => ({ ...t, t: hush(t.t, q) })))(secrets())) }).catch(() => {});
   }
   const { LocalNotifications: LN } = await import('@capacitor/local-notifications');
-  // 没取到时，已排好的每天一句留着不清，别的照排
-  const pending = (await LN.getPending()).notifications;
-  const kept = !days.length && r.daily ? pending.filter((n) => n.extra?.daily) : [];
-  const old = pending.filter((n) => !kept.includes(n));
+  const pending = (await LN.getPending()).notifications, now = Date.now();
   // 先排好新的再清旧的：排的时候出了错，原来排好的照响
-  const list = anyOn(r) && (await permission()) === 'granted' ? (await planNow(r, days, talks, pending)).slice(0, MAX_NOTICES - kept.length) : [];
+  const plan = anyOn(r) && (await permission()) === 'granted' ? await planNow(r, days, talks, pending) : [];
+  // 一分钟里就响的、过了点手机正要补响的，不取消也不重排：不然同一条响两回，或一回都不响
+  const hot = pending.filter((n) => dueAt(n) > now - 864e5 && dueAt(n) < now + 6e4 && (dueAt(n) <= now || plan.some((x) => +new Date(x.at) === dueAt(n))));
+  // 没取到时，已排好的每天一句留着不清，别的照排
+  const kept = pending.filter((n) => hot.includes(n) || (!days.length && r.daily && n.extra?.daily)), old = pending.filter((n) => !kept.includes(n));
+  const list = plan.filter((x) => !hot.some((n) => dueAt(n) === +new Date(x.at))).slice(0, MAX_NOTICES - kept.length);
   if (old.length) await LN.cancel({ notifications: old.map(({ id }) => ({ id })) });
   const from = Math.max(0, ...kept.map((n) => n.id));
   if (list.length) await LN.schedule({ notifications: list.map((n, i) => ({ id: from + i + 1, title: follow(n.title), body: follow(n.body), schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { hash: n.hash, ...(n.daily ? { daily: true } : {}), ...(n.wait ? { wait: n.wait } : {}) } })) });

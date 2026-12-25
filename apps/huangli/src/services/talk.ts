@@ -14,7 +14,7 @@ import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { fetchLeaf } from './api';
 import { digest, homeNow, mineDay, myDigest } from './digest';
-import { driveDays, driveSays, readDrive } from './drive';
+import { driveDay, driveSays, goAt, readDrive } from './drive';
 import { chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
 import { mournYear } from './family';
@@ -35,10 +35,13 @@ export function saveTalks(xs: Talk[], today: string) {
   try { localStorage.setItem(TALK, JSON.stringify([...old, ...xs.filter((x) => x.d >= today).map((x) => (x.d === today && !x.said && now?.said ? { ...x, said: now.said, f: now.f } : x))])); } catch { /* 记不下：下次打开多等一会儿 */ }
 }
 
-/** 哪几天要说出远门的事：说了常跑车的天天说；没说的只在定好走的那天说，前后几天不说（票都定了还听「不好走，改 23 日」，r35-A、r35-E），光看过、没定的不说（r25-A1、r27-C2）。 */
+/** 哪几天要说出远门的事：开了「带上跑长途避开几点」的天天说；常跑车的在选的那几天说，一天没选的不变（r03h-2：只点开那个链接，头一句就换了）；别的只在定好走的那天说，前后几天不说（票都定了还听「不好走，改 23 日」，r35-A、r35-E），光看过、没定的不说（r25-A1、r27-C2）。 */
 export const farOn = (today: string): ((d: string) => boolean) => {
-  const { on: car, far } = readDrive(), on = car || far ? true : car, ts = on === undefined ? comingDates(today).filter((x) => x.event === 'chuxing').map((x) => x.date) : [];
-  return on !== undefined ? () => on : (d) => ts.includes(d);
+  const x = readDrive();
+  if (x.far && !x.wd) return () => true;
+  if (x.on === false) return () => false;
+  const ts = comingDates(today).filter((v) => v.event === 'chuxing').map((v) => v.date);
+  return (d) => ts.includes(d) || driveDay(d, x);
 };
 /** 家有孕妇的，这天胎神在哪（和今日页同一句）；没有给空。 */
 export const taiOf = (j: Jia) => (d: string) => (expecting(j, d) ? taishenTop(d) : '');
@@ -48,16 +51,15 @@ export function clashOf(j: Jia, today: string) {
   const names = jiaNames(j), who = [names[wifeLead(j) || (!j.birth && !j.single) ? 1 : 0], names[meSide(j)]];
   return (d: Pick<DigestDay, 'c' | 'g'>) => { const hit = chongFamily(j, d.c, today, d.g); return who.find((n) => hit.some((x) => x.name === n)) ?? ''; };
 }
-/** 常出门的，这些天各说哪一句：说了每周几跑的就那几天，没说的天天说。和提醒「今天出车」同一句。怀着的、坐月子的不拿出门说事。 */
+/** 常出门的，这些天各说哪一句。和提醒「今天出车」同一句。怀着的、坐月子的不拿出门说事。 */
 export const tripsOf = async (today: string, n = 16): Promise<Record<string, Trip>> => {
-  const car = readDrive();
-  const far = farOn(today), all = car.wd ? driveDays(today, n) : Array.from({ length: n }, (_, i) => plus(today, i)).filter(far);
+  const car = readDrive(), all = Array.from({ length: n }, (_, i) => plus(today, i)).filter(farOn(today));
   if (!all.length || ((j) => expecting(j, today) || (j.kids ?? []).some((k) => k.birth <= today && daysTo(today, k.birth) < 42))(jiaNow())) return {};
   const says = await driveSays(today, all, n);
-  if (car.on || !car.far) return says;
-  // 只开了「带上跑长途避开几点」的：每天打头就写避开几点，好走的日子前面加半句（r03g-1）；钟点没取到就只剩那半句
+  if (!car.on && !car.far) return says;
+  // 打头就写避开几点，好走的日子前面加半句，填了平常几点走的后面接一句（r03g-1、r03h-2）；钟点没取到就只剩好走那半句
   const v = new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? '']));
-  return Object.fromEntries(Object.entries(says).map(([d, t]) => [d, v.has(d) ? { ...t, s: avoidSay(v.get(d)!, t.s) } : t]));
+  return Object.fromEntries(all.map((d) => [d, v.has(d) ? { ...says[d], s: avoidSay(v.get(d)!, says[d]?.s, goAt(d, car)) } : says[d] ?? { s: '' }]));
 };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';

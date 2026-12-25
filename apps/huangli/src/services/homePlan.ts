@@ -22,7 +22,8 @@ import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchHour, fetchOften, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, homeNow, mineHours } from './digest';
-import { driveDays, driveSays, goAt, readDrive, trips } from './drive';
+import { tripsOf } from './talk';
+import { driveDays, driveSays, goAt, ownTrip, readDrive, trips } from './drive';
 import { FAMILY_HASH, elderly, mournYear, readFamily, zhiOf, zuoqiDay } from './family';
 import type { Step } from '../domain/homeSay';
 import { answerOf, DEBT, doneDates, eventState, feastOf, fuSet, heldDates, isSmall, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
@@ -299,11 +300,11 @@ export async function tripLines(today: string, days: string[]): Promise<{ date: 
 const months = (x: Coming): Coming[] => { const b = monthly(x.date, plus(x.date, 1)), c = monthly(x.date, plus(b, 1)); return [x.date, b, c].map((date) => ({ ...x, date, hash: `#/today?d=${date}` })); };
 /** 定好的日子，提醒里要带上的：还没打勾的准备、钟点、冲到谁。 */
 export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
-  const drive = readDrive(), cars = driveDays(today, 32), said = await driveSays(today, cars, 32) /* 两周没点开的，后面那几条也认得他出车（N12f-6） */, own = trips();
+  const drive = readDrive(), cars = driveDays(today, 32).filter((d) => !ownTrip(d)) /* 回老家、返程照它自己的提醒（r03h-2） */, said = cars.length ? await tripsOf(today, 32) /* 两周没点开的，后面那几条也认得他出车（N12f-6） */ : {}, own = trips();
   const go = async (date: string, best: () => Promise<string>) => { const at = date && goAt(date, drive); return at ? { go: at, hour: await tripHour(date, at) } : { hour: await best() }; };
   const bad = await badPicks(openDates(today).slice(0, 10)).catch(() => new Map<string, { ask?: string }>());
   // 常跑车的：出车那几天只在当天早上说一句，不用前一晚叫他备东西
-  const rows = await Promise.all(cars.map(async (date): Promise<PickedDay> => ({ name: own.find((x) => x.date === date)?.name ?? '出车', date, hash: `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`, drive: said[date]?.s ?? '', ...(said[date]?.road ? { road: said[date].road } : {}), ...(goAt(date, drive) ? await go(date, async () => '') : {}) })));
+  const rows = await Promise.all(cars.map(async (date): Promise<PickedDay> => ({ name: own.find((x) => x.date === date)?.name ?? '出车', date, hash: `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`, drive: said[date]?.s ?? '', ...((at) => (at ? { go: at } : {}))(goAt(date, drive)) })));
   return [...rows, ...await Promise.all(comingDates(today).filter((x) => x.every || !answerOf(x)) /* 这个月交过的，下个月照响（N38f-2） */.flatMap((x) => (x.every ? months(x) : [x])).filter((x) => !answerOf(x)).filter((x) => !(x.event === 'chuxing' && cars.includes(x.date))).map(async (x, i): Promise<PickedDay> => {
   const memo = memoOf(x);
   if (memo) return { name: x.name, date: x.date, hash: x.hash, memo, ...(isSecret(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const, still: true as const } : {}) }; // 标题不说的，正文也不说（N32-15）

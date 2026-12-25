@@ -456,7 +456,7 @@ export { hoursFor } from '../services/hours';
 const useTrip = (date: string): string | undefined => {
   usePicked();
   const x = useDrive();
-  return (x.on && (!x.wd || driveDay(date, x))) || trips().some((t) => t.date === date) ? goAt(date, x) ?? '' : undefined;
+  return driveDay(date, x) || trips().some((t) => t.date === date) ? goAt(date, x) ?? '' : undefined;
 };
 function useNoFar(date: string) {
   const leaf = useLeaf(date).data;
