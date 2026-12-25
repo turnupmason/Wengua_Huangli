@@ -17,7 +17,7 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem, waiting } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, OWN_AT } from '../services/homePlan';
 import { anyOn } from '../domain/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -661,14 +661,14 @@ export function NextOn({ of = '' }: { of?: string }) {
   );
 }
 /** 成绩、结果到日子了：先问出了没有（r06h：成绩还没出，它问「成绩哪天出？」）。出了给下一件，没出过三天再问。 */
-function PassAsk({ item, today }: { item: Pick<LineItem, 'name' | 'date' | 'of'>; today: string }) {
-  const [st, setSt] = useState<'' | 'out' | 'not'>('');
-  if (st === 'not') return <p role="status">{tidy('好，过三天再问一声。')}</p>;
+function PassAsk({ item, today, onWait }: { item: Pick<LineItem, 'name' | 'date' | 'of'>; today: string; /** 从日历点回来、这里没存着的：答了「还没出」就记回来，三天后才真问得到 */ onWait?: () => void }) {
+  const [st, setSt] = useState<'' | 'out' | 'not'>(() => (waiting({ name: item.of!, date: item.date }, today) ? 'not' : '')); // 答过「还没出」的，换一处、重开都不再问一遍
+  if (st === 'not') return <p role="status">{tidy('好，过三天再问一声。')}<button type="button" className="dj-inline" onClick={() => setSt('')}>现在出了</button></p>;
   if (st) return <><p role="status">{tidy('好，看过就先歇一歇。')}</p><NextMian name={item.of!} />{/高考|中考/.test(item.of!) && <AfterExam name={item.of!} today={today} /> /* 填志愿；回家、开学下面那块有，不问两遍 */}<NextOn of={item.of} /></>;
   return (<>
     <div className="next-thing">
       <p>{tidyUser(`${/成绩|结果/.test(item.of!) ? item.of! : `${item.of}成绩`.replace('出成绩成绩', '出成绩')}`.replace(/出(成绩|结果)$/, '$1') + '出了没有？')}</p>
-      <div className="home-acts">{(['out'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setSt(k); }}>出了</button>)}<button type="button" onClick={() => { putAsk(`${item.of}|${item.date}`, `wait|${plus(today, 3)}`); setSt('not'); }}>还没出</button></div>
+      <div className="home-acts">{(['out'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setSt(k); }}>出了</button>)}<button type="button" onClick={() => { putAsk(`${item.of}|${item.date}`, `wait|${plus(today, 3)}`); onWait?.(); setSt('not'); }}>还没出</button></div>
     </div>
     {/出(成绩|结果)$/.test(item.of!) && <NextOn of={item.of} /> /* 自己记的那天：不点就看得到接下来有哪件（L01-Y） */}
   </>);
@@ -759,14 +759,15 @@ export function CalMine({ c, today, plain }: { c: CalBack; today: string; plain?
 /** 生日、忌日、周年这类记回「家里的日子」，每年都来（32h-2：妈妈的农历生日记成了一件要办的事，过后还问谁随了多少）。 */
 export function CalMemo({ c, name, date, today, back }: { c: CalBack; name: string; date: string; today: string; back?: () => void }) {
   const n = daysTo(date, today), own = dayFrom(name, date, c.s, /[?&]yr=1/.test(location.hash)), s = calNow(c, today)[1];
-  const keep = () => { back?.(); if (own) addFamily([own]); else keepDates('next', [...(readKept().next ?? []).filter((k) => fresh(k, today)), { name, date, hash: `#/today?d=${date}` }]); };
+  const put = () => keepDates('next', [...(readKept().next ?? []).filter((k) => fresh(k, today)), { name, date, hash: `#/today?d=${date}` }]);
+  const keep = () => { back?.(); if (own) addFamily([own]); else put(); };
   return (
     <section className="home-days is-card" aria-label="日历里的日子">
       <h2>{tidyUser((n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n, !!own)).replace('我的生日', '你的生日'))}</h2>
       {n > 1 && <p>{tidy(when(date, today))}</p>}
       {s && n >= 0 && <p>{tidyUser(s)}</p>}
       <p><small>{tidy(n < 0 && !own ? '已经过了。' : `${n < 0 ? '今年的过了。' : ''}${away()}`)}</small></p>
-      {RESULT.test(name) && n <= 0 && <PassAsk item={{ name, date, of: name }} today={today} />}
+      {RESULT.test(name) && n <= 0 && <PassAsk item={{ name, date, of: name }} today={today} onWait={put} />}
       {(n >= 0 || own) && !(n === 0 && RESULT.test(name)) && <div className="home-acts"><button type="button" className="is-main" onClick={keep}>{own ? '记回来，每年都有' : '记回来'}</button></div>}
     </section>
   );

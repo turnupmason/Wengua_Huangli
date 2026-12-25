@@ -15,7 +15,7 @@ type Row = [key: string, name: string, at: [number, number] | string, what: stri
 const ROWS: Row[] = [
   ['laba', '腊八', [12, 8], '喝腊八粥，豆子前一晚先泡上。'],
   ['weiya', '尾牙', [12, 16], '商家做牙，拜土地公、请员工吃饭。', '拜土地公'],
-  ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘。北方多在这天（廿三），南方多在第二天（廿四），广东叫「谢灶」。送灶在傍晚以后就好，不用另挑时辰。', ''],
+  ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘，广东叫「谢灶」。北方多在这天（廿三），南方多在第二天（廿四）。送灶在傍晚以后就好，不用另挑时辰。', ''],
   ['xiaonian2', '南方小年', [12, 24], '送灶君、扫尘，广东叫「谢灶」。北方多在前一天（廿三）。送灶在傍晚以后就好，不用另挑时辰。', ''],
   ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先赶在团年饭以前就好'],
   ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '出门拜年', '出门拜年多在上午'],
@@ -36,7 +36,7 @@ const ROWS: Row[] = [
   ['dongzhi', '冬至', '冬至', '拜祖先，一家人吃团圆饭：北方多吃饺子，南方多吃汤圆。《四民月令》里先祭水神，再祭祖宗，再给长辈敬酒。', '拜祖先'],
 ];
 /** 家里有白事的头一年，过年这三天换说法；过年安排、提醒、首页、我们家的一年同一处（N26g-2）。 */
-const MOURN: Record<string, string> = { chuxi: '拜祖先，一家人吃顿团年饭，照家里长辈说的办。', chuyi: '在家陪陪家里人，照家里长辈说的办。', chuer: '回不回娘家，照家里长辈说的办。' };
+const MOURN: Record<string, string> = { chuxi: '拜祖先，一家人吃顿团年饭，照家里长辈说的办。', chuyi: '在家陪陪家里人，照家里长辈说的办。', chuer: '回不回娘家，照家里长辈说的办。', longtaitou: '北方有吃春饼的习俗。' /* 不劝理发 */ };
 export const inMourning = (s: Season): Season => (MOURN[s.key] ? { ...s, what: MOURN[s.key], hour: s.key === 'chuxi' ? '拜祖先' : '', usual: undefined, mourn: true } : s);
 const QUIET = new Set(['chuer', 'chusan', 'chuqi']);
 /** 从 today 起一年里的应景日子，近的在前。all：连初二、初三、初七也要（过年安排、我们家的一年）。zao：家里廿三还是廿四送灶（RemindSet.zao，由调用的地方读了传进来），给了只留那一天，叫「小年，送灶」；没给两天都在（N15-5）。 */
@@ -48,7 +48,7 @@ export function seasons(today: string, all = false, zao?: '23' | '24'): Season[]
     return Solar.fromYmd(y + k, 6, 1).getLunar().getJieQiTable()[at === '冬至' ? 'DONG_ZHI' : at].toYmd() as string;
   };
   return ROWS.filter(([key]) => (all || !QUIET.has(key)) && !(zao && key === (zao === '24' ? 'xiaonian' : 'xiaonian2')))
-    .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], x[3].replace(/北方多在[^。]*。/, ''), x[4]] : x))
+    .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], x[3].replace(zao === '23' ? /，广东叫「谢灶」|北方多在[^。]*。/g : /北方多在[^。]*。/, ''), x[4]] : x))
     .map(([key, name, at, what, hour = '出门、办事', usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).sort((a, b) => a.date.localeCompare(b.date));
 }
 /**

@@ -261,7 +261,10 @@ function Display() {
       tags.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
   }, [i]);
-  useLayoutEffect(() => setLang(l, saved), [l, saved]);
+  useLayoutEffect(() => {
+    setLang(l, saved);
+    if (l === 'fan' && document.documentElement.dataset.localFonts === undefined) void import('../serif-fan.css').catch(() => {}); // 繁体宋体；省流量、网很慢的不下
+  }, [l, saved]);
   // 点菜单外面就收起
   const wrap = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
