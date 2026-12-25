@@ -315,7 +315,7 @@ export const legend = (rows: string) => `<p class="legend"><span class="nw">${se
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 // 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
 const FAN = `
-<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-5caa9e6b.woff2') format('woff2');font-weight:600;font-display:swap}
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-c0d08658.woff2') format('woff2');font-weight:600;font-display:swap}
 :root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','MingLiU','SimSun',serif}</style>
 <script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection)</script>`;
 const CSS = `

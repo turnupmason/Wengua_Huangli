@@ -47,7 +47,7 @@ export function Feel() {
       const at = e.target as Element, el = at.closest?.('button, a, summary') ?? null;
       if (!e.detail) return; // 键盘按的
       const nav = prev?.el.isConnected && prev.el.matches('.alm-nav') ? prev.el as HTMLElement : null; // 连点 ‹ › 翻月，按钮自己挪走了的：接着算点它
-      if (prev && e.timeStamp - prev.t < (nav ? 700 : 350) && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12 && el !== prev.el && (!el || nameOf(el) !== prev.name)) {
+      if (prev && e.timeStamp - prev.t < (nav ? 1200 : 350) && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12 && el !== prev.el && (!el || nameOf(el) !== prev.name)) {
         prev.t = e.timeStamp;
         e.preventDefault(); e.stopImmediatePropagation();
         nav?.click();
