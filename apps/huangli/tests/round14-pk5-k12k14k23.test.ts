@@ -153,6 +153,7 @@ describe('K23 分享图印章只按等级', () => {
           const img = shareImageContent({ date: d.date, eventLabel: id, judged: d, ev: id });
           const seal = sealOf(img.tier, img.flatDown, img.late, img);
           expect(['好日子', '可以办', '照常办']).toContain(seal.text);
+          if (/^(kaoshi|qiuyi|shangren)$/.test(id)) { expect(img.lines[0]).toBe('照定好的时间去'); continue; } // 第三十三批第 11 组：钟点是别人定的，不说几点能用（D-0042）
           expect(img.lines.join('\n')).toMatch(/以后能用|交节|没有能用的时辰|只有[^；\n]+能用/);
           lateN++;
         }
