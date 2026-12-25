@@ -471,11 +471,11 @@ function Edition({ home, onChange }: { home: boolean | null; onChange: (home: bo
     <div className="pro-edition" role="radiogroup" aria-label="这张单子给谁用">
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === true} onChange={() => onChange(true)} />
-        <span><b>自己家用</b><small>{/* 走查 2026-12-20：标题不再挂「（家用版）」，一行放得下；版名放说明开头 */}{/* 设计复审 g3-12：手机上三行、拆开「不用填馆号」；只留一句，和右边专业版一样两行（带入「我家」资料里另有一项） */}<span className="nobr">家用版：</span><span className="nobr">免填馆号、署名</span></small></span>
+        <span><b>自己家用</b><small>{tidyWords('不用填馆号、署名')}</small></span>
       </label>
       <label className="pro-check">
         <input type="radio" name="edition" checked={home === false} onChange={() => onChange(false)} />
-        <span><b>替客户出单</b><small><span className="nobr">专业版：</span><span className="nobr">要填馆号、署名</span>{/* 设计复审 g3-12：同左边，「要填馆号」不拆 */}</small></span>
+        <span><b>替客户出单</b><small>{tidyWords('印上馆号、署名')}</small></span>
       </label>
     </div>
   );
@@ -515,9 +515,9 @@ function ImportPanel({ list, onDone, word }: { word: string; list: Commission[];
   };
   return (
     <section className="pro-io" id="pro-io">
-      <h3 aria-level={2}>{tidyWords(`换手机：导出、导入${word}`)}</h3>
+      <h3 aria-level={2}>{tidyWords(list.length ? `换手机：导出、导入${word}` : '以前排过单子？拿回来（导入）')}</h3>
       {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
-      <p className="pro-why">{tidy('导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。')}</p>
+      <p className="pro-why">{tidy(list.length ? '导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。' : '选以前导出的那个文件，先给你核对一遍，再存进来。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
         saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
         setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已发起下载，共 ${list.length} 份。请确认文件已保存。`);
@@ -564,19 +564,18 @@ class OrderGuard extends Component<{ c: Commission; route: string; onBack: () =>
   render() {
     const { c, onBack, onDelete, children } = this.props;
     if (!this.state.failed) return children;
-    const n = Array.isArray(c.finals) ? c.finals.length : 0;
+    const n = Array.isArray(c.finals) ? c.finals.length : 0, what = c.home ? '这张单子' : '这份委托';
     return (
       <div className="pro-page">
         <header className="alm-pagehead">
           <div>
-            <p className="alm-kicker">{tidy(["委托 ", c.id])}</p>
-            <h2>这份委托打不开</h2>
+            <h1>{what}打不开</h1>
           </div>
         </header>
-        <p className="pro-warn" role="alert">{tidy('这份委托里有看不懂的资料，页面显示不了。资料还在，先导出这一份存好，再决定要不要删。')}</p>
+        <p className="pro-warn" role="alert">{tidy('里面有看不懂的资料，页面显示不了。资料还在，先导出这一份存好，再决定要不要删。')}</p>
         {this.state.ask ? (
           <div className="pro-delask" role="alert">
-            <p>{tidy(["要删除这份委托吗？", n ? `已定稿的 ${n} 版也会一起删掉。` : '', "删掉后回到委托列表，可以撤销一次。"])}</p>
+            <p>{tidy([`要删除${what}吗？`, n ? `已定稿的 ${n} 版也会一起删掉。` : '', "删掉后回到列表，可以撤销一次。"])}</p>
             <button type="button" className="is-danger" onClick={() => onDelete(c)}>确定删除</button>
             <button type="button" onClick={() => this.setState({ ask: false })}>不删</button>
           </div>
@@ -584,7 +583,7 @@ class OrderGuard extends Component<{ c: Commission; route: string; onBack: () =>
           <div className="pro-acts">
             <button type="button" className="is-primary" onClick={() => saveFile(exportText([c]), `huangli-weituo-${c.id}.json`)}>导出这一份</button>
             <button type="button" onClick={onBack}>返回列表</button>
-            <button type="button" className="pro-delete" onClick={() => this.setState({ ask: true })}>删除这份委托</button>
+            <button type="button" className="pro-delete" onClick={() => this.setState({ ask: true })}>删除{what}</button>
           </div>
         )}
       </div>
@@ -600,7 +599,6 @@ const shortLabel = (l: string) => l.replace(/（[^（]*\d+月\d+日）$/, '').re
 export function ProView({ query, entitlement, onRetryEntitlement }: { query: string; entitlement: EntitlementState; onRetryEntitlement: () => void }) {
   // 第二次回归 O-02：时辰、交节前后、四柱按办事地的钟点（海外默认当地，选了「按北京时间」就按北京；与选日子同一开关）
   setJieShift(proShift);
-  const [startHome, setStartHome] = useState<boolean | null>(() => (new URLSearchParams(query).get('mode') === 'family' ? true : null));
   // 第八轮 F26：没先选家用、专业就点了新建：就地问一句
   const [askType, setAskType] = useState<KeTypeId | null>(null);
   const askPanel = useRef<HTMLDivElement>(null);
@@ -616,10 +614,13 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   };
   const startedHomeId = useRef<string | null>(null);
   const [list, setList] = useState<Commission[]>(() => loadCommissions());
+  // 出过单子的照上一张先选好（还能改），不用每张再答一遍
+  const [startHome, setStartHome] = useState<boolean | null>(() => (new URLSearchParams(query).get('mode') === 'family' ? true : list[0] ? !!list[0].home : null));
   // 刚删掉的一份（可撤销）；存不下时提示（第三轮 u5、m2）
   const [trash, setTrash] = useState<Commission | null>(null);
   const [saveErr, setSaveErr] = useState(false);
   const [find, setFind] = useState('');
+  const [allRows, setAllRows] = useState(false);
   const route = parseProQuery(query);
   const open = list.find((c) => c.id === route.c) ?? null;
   const sample = useRemote(route.sample ? 'pro-sample' : null, () => import('../domain/sampleSheet')).data?.SAMPLE;
@@ -699,31 +700,12 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     );
   if (route.sample && sample) return <PrintSheet sample c={{ ...sample, sheet: sampleRed ? 'red' : undefined }} v={sample.finals[0]} kind="client" onClose={back} onStyle={setSampleRed} />;
   // 第十轮 p17-11、p11-14、p30-9：自己家用的叫「单子」，有替客户出的才叫「委托」
-  const word = startHome === false || list.some((c) => !c.home) ? '委托' : '单子';
-  // 第十轮 p17-N4：第二次来多半是看旧单子，有就排在新建上面
-  const toFile = () => document.getElementById('pro-io')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
-  // N39-9：多于 6 张给一格搜索，认客人、电话、编号、哪一类、哪天办
-  const found = list.filter((c) => !find.trim() || find.trim().split(/\s+/).every((w) => [orderTitle(c), c.client, c.phone, c.id, c.zhuName, KE_TYPES[c.type].label].join(' ').includes(w)));
-  const ownList = !list.length ? <button type="button" className="keep-line" onClick={toFile}>{withGo('以前排过单子，现在没了？拿回来（导入）')}</button> : (
-        <section className="pro-list">
-          <h3 aria-level={2}>{word === '单子' ? '我的单子' : '本机保存的委托'}（{list.length}）</h3>
-          {safariWeb() && <button type="button" className="keep-line" onClick={() => saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`)}>{withGo(`${CLEARED}。先导出存一份`)}</button>}
-          {list.length > 6 && <label className="pro-find"><span className="sr">找单子</span><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="找客人、电话、编号、日子" /></label>}
-          {!found.length && <p className="pro-why" role="status">{tidy('没有对得上的。换个称呼，或只打一个字试试。')}</p>}
-          {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["本机已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}
-          <ul>
-            {bySoon(found).map((c) => (
-              <li key={c.id}>
-                <button type="button" onClick={() => down(proHash(c.id))}>
-                  {/* N39-9：大字写客人和哪天办，编号放小字 */}
-                  <b>{tidyUser(orderTitle(c))}</b>
-                  <small>{tidyUser(`${[soonSay(c), KE_TYPES[c.type].label, c.home ? '家用版' : '专业版', c.finals.length ? `已定稿 第${c.finals.length}版` : '未定稿'].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */}，`)}<span className="alm-nw">编号 {c.id}</span></small>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      );
+  const word = list.some((c) => !c.home) || (!list.length && startHome === false) ? '委托' : '单子';
+  // N39-9：多于 6 张给一格搜索，认客人、电话、编号、哪一类、哪天办；第三十三批 4-01：先列最近要办的 6 张，不把「新建」挤到两屏以后
+  const found = bySoon(list.filter((c) => !find.trim() || find.trim().split(/\s+/).every((w) => [orderTitle(c), c.client, c.phone, c.id, c.zhuName, KE_TYPES[c.type].label].join(' ').includes(w))));
+  const shown = allRows || find.trim() ? found : found.slice(0, 6);
+  const has = list.length > 0;
+  const sampleLink = <button type="button" className="keep-line" onClick={() => down('#/pro?sample=1')}><span>{withGo('先看一张样单')}</span></button>;
   return (
     <div className="pro-page">
       <header className="alm-pagehead">
@@ -733,20 +715,44 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
           <h1>日课单</h1>
         </div>
       </header>
-      {/* 小白通读第三轮：先说日课单是什么、分几步做 */}
-      <p className="pro-intro">{tidy('结婚、搬家、开店这类大事要分几步办。日课单把每一步定在哪天写成一张单子，可以打印或发给家人。办丧事的在最下面。')}</p>
-      {/* 第十轮 p17-2、p30-4：先讲清哪步要会员，不等填完资料才说（收费边界不变）；第十一轮 r30-5：挪到最前，另给一张虚构的样单看成品 */}
-      {entitlement === 'free' && <p className="pro-why">{tidy('填资料免费；挑日子、定日、定稿要会员。')}</p>}
-      <button type="button" className="pro-later" onClick={() => down('#/pro?sample=1')}>{tidy('先看一张样单（虚构）长什么样 ›')}</button>
-      {ownList}
-      {/* 设计复审 g3：先问自己家用还是替客户，再列步骤（原来步骤①说「点下面要办的事」，紧接着又说「先选」，次序打架） */}
-      <p className="pro-intro">{tidy('先选：这张单子是自己家用，还是替客户出单？')}</p>
-      <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
-      <ol className="pro-howto">
-        <li>点下面要办的事</li>
-        <li>{tidy("每一步从候选日子里挑一天")}</li>
-        <li>{tidy("定稿，打印或存成图片")}</li>
-      </ol>
+      {saveErrNote}
+      {trash && (
+        <p className="pro-undo" role="status">
+          已删除{trash.home ? '单子' : '委托'}「{trash.client || KE_TYPES[trash.type].label}」（编号 {trash.id}）。
+          <button type="button" onClick={() => { if (update(trash)) { keepSheet(trash); setTrash(null); } }}>撤销</button>
+        </p>
+      )}
+      {/* 小白通读第三轮：先说日课单是什么、分几步做；已经有单子的不再讲一遍 */}
+      {!has && <p className="pro-intro">{tidy('结婚、搬家、开店，都要分好几步办。一步挑一天，写成一张单子，打印或发给家人。办丧事的在最下面。')}</p>}
+      {!has && sampleLink}
+      {/* 第十轮 p17-N4：第二次来多半是看旧单子，有就排在新建上面 */}
+      {has && (
+        <section className="pro-list">
+          <h3 aria-level={2}>我的{word}（{list.length}）</h3>
+          {list.length > 6 && <label className="pro-find"><span className="sr">找单子</span><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="找客人、电话、编号、日子" /></label>}
+          {!found.length && <p className="pro-why" role="status">{tidy('没有对得上的。换个称呼，或只打一个字试试。')}</p>}
+          {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["本机已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}
+          <ul>
+            {shown.map((c) => (
+              <li key={c.id}>
+                <button type="button" onClick={() => down(proHash(c.id))}>
+                  {/* N39-9：大字写客人和哪天办，编号放小字；自己家用的不写版名、编号（只有两种都有时标一句） */}
+                  <b>{((t, k) => <>{tidyUser(t.slice(0, k))}<Zw /><span className="nobr">{t.slice(k)}</span></>)(orderTitle(c), orderTitle(c).lastIndexOf('，') + 1) /* 「2026年12月24日入宅」整块换行 */}</b>
+                  <small>{tidyUser([soonSay(c), KE_TYPES[c.type].label, c.home && word === '委托' ? '自己家用' : '', c.finals.length ? `已定稿第 ${c.finals.length} 版` : '未定稿'].filter(Boolean).join('，') /* 2026-12-21：不用「 · 」拼 */)}{!c.home && <>，<span className="alm-nw">编号 {c.id}</span></>}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {found.length > shown.length && <button type="button" className="keep-line" onClick={() => setAllRows(true)}><span>{withGo(`全部 ${found.length} 张`)}</span></button>}
+          {safariWeb() && <button type="button" className="keep-line" onClick={() => saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`)}><span>{withGo(`${CLEARED}。先导出存一份`)}</span></button>}
+        </section>
+      )}
+      <div className="pro-new">
+        <h3 aria-level={2}>新建一张</h3>
+        {/* 设计复审 g3：先问自己家用还是替客户（D-0035 A）。第十轮 p17-2、p30-4：先讲清哪步要会员，不等填完资料才说（收费边界不变） */}
+        <p className="pro-why">{tidy(`先选这张单子给谁用，再点要办的事。${entitlement === 'free' ? '填资料免费；挑日子、定日、定稿要会员。' : ''}`)}</p>
+        <Edition home={startHome} onChange={(home) => { setAskType(null); setStartHome(home); }} />
+      </div>
       {askType && (
         <div ref={askPanel} id="pro-ask-mode" className="pro-delask" role="alert" tabIndex={-1}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); cancelAsk(); } }}>
@@ -755,13 +761,6 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
           <button type="button" onClick={() => { setStartHome(false); start(askType, false); }}>替客户出单</button>
           <button type="button" onClick={cancelAsk}>取消</button>
         </div>
-      )}
-      {saveErrNote}
-      {trash && (
-        <p className="pro-undo" role="status">
-          已删除{trash.home ? '单子' : '委托'}「{trash.client || KE_TYPES[trash.type].label}」（编号 {trash.id}）。
-          <button type="button" onClick={() => { if (update(trash)) { keepSheet(trash); setTrash(null); } }}>撤销</button>
-        </p>
       )}
       <div className="pro-start">
         {/* 第五轮 G-60：小字和里面的用事同一叫法；走查 2026-12-20：间隔号改顿号，跟前一项连排，行尾不挂「·」 */}
@@ -774,12 +773,13 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
             {t === 'sangshi' && k0 > 0 && <p className="pro-start-sep">{tidy('家里办丧事')}</p>}
             <button type="button" aria-expanded={startHome === null ? askType === t : undefined}
               aria-controls={askType === t ? 'pro-ask-mode' : undefined}
-              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span>{tidy(`新建：${KE_TYPES[t].label}`)}</span>{/* 第九轮回归 ios17p-4：不读成「新建建房安葬日课」 */}<small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{squeeze(`${x}${k < a.length - 1 ? '、' : ''}`)}</span>{k === a.length - 2 && a[k + 1].length <= 3 ? '\u2060' : <Zw /> /* 第十轮：Safari 两段不拆的字之间要给断点，不然横屏超大字撑出屏幕； 最后一项两三个字的跟前一项连排，不单独掉一行 */}</Fragment>)])}</small></button>
+              onClick={(e) => { askOpener.current = e.currentTarget; if (askType === t) cancelAsk(); else start(t); }}><span><span className="sr">新建：</span>{tidy(KE_TYPES[t].label)}</span>{/* 第九轮回归 ios17p-4：不读成「新建建房安葬日课」；第三十三批：上面有「新建一张」，屏上不再每行写一遍 */}<small>{tidy([isShop(t) && '按需勾选：', xs.map((x, k, a) => <Fragment key={x}><span className="nobr">{squeeze(`${x}${k < a.length - 1 ? '、' : ''}`)}</span>{k === a.length - 2 && a[k + 1].length <= 3 ? '\u2060' : <Zw /> /* 第十轮：Safari 两段不拆的字之间要给断点，不然横屏超大字撑出屏幕； 最后一项两三个字的跟前一项连排，不单独掉一行 */}</Fragment>)])}</small></button>
             </Fragment>
           );
         })}
       </div>
-      <p className="pro-intro">建好后还能改专业版、家用版，增减要办的事。只办一件事，<span className="nobr">用「<a href="#/pick">选日子</a>」更快。</span></p>
+      <p className="pro-intro">只办一件事，<span className="nobr">用「<a href="#/pick">选日子</a>」更快。</span></p>
+      {has && sampleLink}
       <ImportPanel list={list} onDone={setList} word={word} />
       {/* 设计复审 g3-14：末行「资料只存在这台手机（电脑）上」和上面「换手机」一节说的是一回事，删去 */}
     </div>

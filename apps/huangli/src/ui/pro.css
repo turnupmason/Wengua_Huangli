@@ -53,9 +53,21 @@
 .pro-start { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .pro-start button { display: grid; gap: 4px; min-height: 72px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); font: 600 var(--fs-lg) var(--hd); text-align: left; cursor: pointer; }
 .pro-start small { font: var(--fs-md) var(--sn); color: var(--mo-2); }
-.pro-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.pro-list button { display: grid; gap: 2px; width: 100%; min-height: 56px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-align: left; cursor: pointer; font: var(--fs-md) var(--sn); }
-.pro-list small { color: var(--mo-3); }
+/* 存着的单子和下面「新建一张」同一个排法：手机上一张卡、一行一张，宽屏一张一卡 */
+.pro-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pro-list li button { position: relative; display: grid; gap: 4px; align-content: start; width: 100%; height: 100%; min-height: 64px; padding: 12px 40px 12px 16px; border-radius: 16px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); text-align: start; cursor: pointer; font: var(--fs-md)/1.5 var(--sn); }
+.pro-list li button::after { content: '›'; position: absolute; right: 19px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font-size: var(--fs-lg); }
+.pro-list li b { font-weight: 600; }
+.pro-list li small { font-size: var(--fs-sm); color: var(--mo-3); }
+@media (hover: hover) { .pro-list li button:hover { border-color: var(--mo); } }
+@media (max-width: 680px) {
+  .pro-list ul { gap: 0; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--leaf); overflow: hidden; }
+  .pro-list li + li { border-top: 1px solid var(--rule); }
+  .pro-list li button { border: 0; border-radius: 0; background: none; }
+  .pro-list li button:active { background: var(--rule); }
+}
+@media (min-width: 681px) { .pro-list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .pro-list ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pro-check { display: flex !important; align-items: center; gap: 8px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
 .pro-check input { width: 22px; height: 22px; }
 .pro-items { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 12px; }
@@ -267,7 +279,7 @@ div.pro-warn p { margin: 0; }
 }
 
 /* 换机：导出、导入委托（第三轮 G-32） */
-.pro-io { margin-top: 18px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
+.pro-io { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 .pro-io h3 { margin: 0 0 4px; }
 .pro-io .pro-why { margin-bottom: 8px; } /* 走查 2026-12-20：按钮不再贴着上面的说明 */
 .pro-io button, .pro-io label { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 8px 4px 0; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
@@ -460,10 +472,6 @@ div.pro-warn p { margin: 0; }
 }
 
 /* 小白通读第三轮（2026-12-16） */
-/* 首页三步：编号圆点，一行一步 */
-.pro-howto { list-style: none; counter-reset: howto; display: grid; gap: 6px; margin: 0; padding: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
-.pro-howto li { counter-increment: howto; display: flex; align-items: baseline; gap: 10px; }
-.pro-howto li::before { content: counter(howto); flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--zhu-soft); color: var(--mo); font: 600 var(--fs-sm)/1.6em var(--sn); text-align: center; }
 /* 候选卡：等级章排在日子上面一行（等级在前），理由占满整行（原来章占右栏，手机上正文只剩六成宽，320 宽超大字按钮挤成一字一行） */
 .pro-cands li > .seals { grid-row: 1; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .pro-cands li > .seals > [data-lv] { order: -1; }
@@ -548,8 +556,10 @@ div.pro-warn p { margin: 0; }
 @media print { .ps-table { width: calc(100% - 1px); } }
 /* 设计复审 g3-10：单选卡和下面的新建卡同一底色（原来透明底、新建卡白底，像两套组件）；列宽照上面「走查 2026-12-20」与新建卡同列宽，不改 */
 .app .pro-page .pro-edition .pro-check:not(:has(:checked)) { background: var(--leaf); }
-/* 设计复审 g3-13：「换手机」小标题和各节标题同一衬线字体 */
-.app .pro-page .pro-io h3 { font: 600 var(--fs-lg) var(--hd); letter-spacing: 0.04em; }
+/* 首页三节的小标题一个样（g3-13、第三十三批 4-01） */
+.app .pro-page :is(.pro-list, .pro-new, .pro-io) > h3 { margin: 0 0 10px; font: 600 var(--fs-xl)/1.4 var(--hd); letter-spacing: 0.04em; }
+.app .pro-page > :is(.pro-list, .pro-new, .pro-io) { margin-top: 8px; }
+.app .pro-page .pro-new > .pro-edition { margin-top: 10px; }
 /* 设计复审 g3-18：同一组的勾选（男方、女方父母）和它上面那句说明挨紧，组与组之间仍留原来的间距 */
 .app .pro-page .pro-form > .pro-check + .pro-check, .app .pro-page .pro-form > p.pro-why + .pro-check { margin-top: -12px; }
 /* 设计复审 g3-23：步骤条的小字都能点（跳到那一节），加下划线；正看到的那一步底下一道线 */

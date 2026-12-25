@@ -5,7 +5,7 @@
  * 资料均为虚构。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { eventMonth } from '../server/almanac';
 import { finalize, newCommission, type Commission, type KeTypeId } from '../src/domain/pro';
 import { cellsOf, unitsOf } from '../src/domain/redSheetImage';
@@ -69,4 +69,39 @@ it('核对单还是表格，不挂客户单的排法；一条一条的记号单�
 
 it('竖排：农历日期不拆到两栏（「农历冬月｜十六」）', () => {
   expect(unitsOf(cellsOf('农历冬月十六　四柱')).map((u) => u.join(''))).toEqual(['农历冬月十六', '　', '四', '柱']);
+});
+
+describe('首页', () => {
+  const put = (cs: Commission[]) => localStorage.setItem('huangli.pro.v1', JSON.stringify(cs));
+  const home = () => render(<ProView query="" entitlement="member" onRetryEntitlement={() => {}} />);
+  const one = (i: number, over: Partial<Commission> = {}): Commission => ({ ...newCommission('ruzhai', '2027-01'), id: `20261224-00${10 + i}`, client: `客人${i}（虚构）`, office: '某某堂', master: '某师傅', ...over });
+  it('没有单子：先说是什么、看样单，再新建；拿回旧单子在最后', () => {
+    const v = home(), t = plain(v.container);
+    const at = ['结婚、搬家、开店，都要分好几步办', '先看一张样单', '新建一张', '自己家用', '新建：婚嫁日课', '以前排过单子？拿回来'].map((x) => t.indexOf(x));
+    expect(at.every((x, i) => x >= 0 && (!i || x > at[i - 1]))).toBe(true);
+    expect((v.getByRole('radio', { name: /自己家用/ }) as HTMLInputElement).checked).toBe(false); // D-0035 F26：没出过单子的先问，不替他选
+  });
+  it('单子多了先列 6 张，点「全部」列全；一搜就在全部里找', () => {
+    put(Array.from({ length: 9 }, (_, i) => one(i)));
+    const v = home();
+    const rows = () => v.container.querySelectorAll('.pro-list li').length;
+    expect(rows()).toBe(6);
+    fireEvent.change(v.getByRole('searchbox'), { target: { value: '客人8' } });
+    expect(rows()).toBe(1);
+    fireEvent.change(v.getByRole('searchbox'), { target: { value: '' } });
+    fireEvent.click(v.getByRole('button', { name: /^全部 9 张/ }));
+    expect(rows()).toBe(9);
+    expect(v.queryByRole('button', { name: /^全部 9 张/ })).toBeNull();
+  });
+  it('出过单子的照上一张先选好给谁用，还能改', () => {
+    put([one(1, { home: true })]);
+    const v = home();
+    expect((v.getByRole('radio', { name: /自己家用/ }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(v.getByRole('radio', { name: /替客户出单/ }));
+    expect((v.getByRole('radio', { name: /替客户出单/ }) as HTMLInputElement).checked).toBe(true);
+  });
+  it('一句话的按钮里外包一层，不被弹性盒拆成几截', () => {
+    put(Array.from({ length: 9 }, (_, i) => one(i)));
+    for (const b of home().container.querySelectorAll('.keep-line')) expect([...b.childNodes].map((x) => x.nodeName)).toEqual(['SPAN']);
+  });
 });
