@@ -136,3 +136,63 @@ describe('12 「撤回」只撤最近那一步（r21h-1）', () => {
     cleanup();
   });
 });
+
+const one = (x: object) => ({ single: true, name: '我', ...x }) as never;
+describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
+  const H = '#/pick?e=jiechu&m=2027-02&d=2027-02-20', o = { jia: one({ birth: '1994-05-20' }), ls: picked('jiechu', '2027-02-20', { c: 1 }) };
+  /** 点「取消定日」，等那张卡出来，再照着点；最后把卡上的链接记下来（点进某天的页不留整棵页面）。 */
+  let links: string[] = [];
+  const then = (...f: RegExp[]) => async (c: HTMLElement) => { await tap(/^取消定日$/)(c); await waitFor(() => expect(c.textContent).toMatch(/取消了/)); for (const x of f) await tap(x)(c); await waitFor(() => expect(c.textContent).toMatch(/取消了|还定在|天好日子|最好/)); links = [...c.querySelectorAll('.pick-fixed a')].map((a) => `${a.textContent!.replace(/\u00a0/g, ' ')}|${a.getAttribute('href')}`); };
+  const T = () => at('Asia/Shanghai', '2027-01-05T19:20:00+08:00');
+  it('停在这件事最上面：取消了、日历那条要自己删、不借了还是换个日子；不摆价钱，不往外推日子', async () => {
+    T();
+    const p = await see(H, { ...o, tag: '取消', act: then() }), k = p.face.indexOf('借出钱款 2月20日 取消了');
+    expect(p.face.slice(k, k + 5)).toEqual(['借出钱款 2月20日 取消了', '手机日历里那条还会响，记得删掉。', '不借了，还是换个日子？', '换个日子', '不借了']);
+    expect(p.txt).not.toMatch(/会员多看什么|免费试 7 天|天好日子|去看 ›/);
+  }, 90000);
+  it('「不借了」给一样对得上的：年前红包、随礼', async () => {
+    T();
+    const p = await see(H, { ...o, tag: '不借了', act: then(/^不借了$/) });
+    expect(p.txt).toContain('好，收起来了。');
+    expect(links).toEqual(['年前红包、随礼要不要记一笔 ›|#/renqing']);
+  }, 90000);
+  it('「换个日子」给别的日子，不再推刚取消的那天；免费、会员同一天', async () => {
+    T();
+    for (const member of [false, true]) {
+      const p = await see(H, { ...o, member, tag: `换个日子${member}`, act: then(/^换个日子$/) });
+      expect(p.face.join('\n'), String(member)).toContain('2月8日（周一）');
+      expect(p.face.join('\n'), String(member)).not.toMatch(/2月20日/);
+    }
+  }, 90000);
+  it('丧事只说「另挑一天」，不问「不办了」；没有对得上的下一步，收个尾就好', async () => {
+    T();
+    const p = await see('#/pick?e=anzang&m=2027-02&d=2027-02-20', { jia: one({ birth: '1994-05-20' }), ls: picked('anzang', '2027-02-20', { s: '1' }), tag: '丧事', act: then() });
+    expect(p.txt).toMatch(/另挑一天/);
+    expect(p.txt).not.toMatch(/不办了/);
+    const q = await see('#/pick?e=banjia&m=2027-02&d=2027-02-20', { jia: one({ birth: '1994-05-20' }), ls: picked('banjia', '2027-02-20'), tag: '不搬了', act: then(/^不办了$/) });
+    expect(q.txt).toContain('好，收起来了。');
+    expect(links).toEqual([]);
+  }, 90000);
+});
+
+describe('8 换日子只荐一天，几处同一天（r12d-2）；换一天那屏只说一遍（r31h-2）', () => {
+  const swap = (e: string, d: string, jia: never, member: boolean, info: object = {}) => see(`#/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}`, { jia, member, ls: { ...picked(e, d, info), ...none }, tag: `换${e}${d}${member}${JSON.stringify(info)}`, act: tap(/^换一天$/) });
+  /** 绿框里大字那天：免费的卡是标题下面头一行，会员的卡是「1月最好」下面那行。 */
+  const lead = (p: Awaited<ReturnType<typeof see>>) => /(?:好日子[^\n]*|最好)\n(?:(?:先给|月历上都标着)[^\n]*\n)?(\d+月\d+日)（周.）/.exec(p.face.join('\n'))?.[1];
+  it('婚礼 5月24日换一天：免费、会员都只荐 5月21日；原来那天不算在「还有几天」里', async () => {
+    US();
+    const [a, b] = [await swap('jiaqu', '2027-05-24', daniel, false), await swap('jiaqu', '2027-05-24', daniel, true)];
+    expect(a.face.join('\n')).toMatch(/婚礼还定在 5月24日（周一）[\s\S]*2027年5月还有 3 天好日子[\s\S]*5月最好的一天/);
+    expect([lead(a), lead(b)]).toEqual(['5月21日', '5月21日']);
+    for (const p of [a, b]) expect(p.txt).not.toMatch(/更好的一天，|去看 ›|也是次吉，比定的/);
+  }, 90000);
+  it('几件事各换一回：免费、会员荐的是同一天，都不是原来那天', async () => {
+    CN();
+    for (const [e, d] of [['banjia', '2027-01-14'], ['kaiye', '2027-02-11'], ['qiyue', '2027-01-04'], ['anchuang', '2027-03-08'], ['zhuangxiu', '2027-03-15'], ['dinghun', '2027-04-18']]) {
+      const jia = one({ birth: '1997-06-15', sex: '女' }), [a, b] = [lead(await swap(e, d, jia, false)), lead(await swap(e, d, jia, true))];
+      expect(a, e).toMatch(/日$/);
+      expect(a, e).toBe(b);
+      expect(a, e).not.toBe(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`);
+    }
+  }, 180000);
+});

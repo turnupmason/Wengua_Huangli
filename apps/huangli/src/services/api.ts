@@ -373,8 +373,8 @@ export interface Teaser { /** 出行含春节的月份：年前、年后各最�
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 /** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句）；due：预产期（D-0036 第 7 条：服务器按天判过没过预产期，和会员一致；只用不存）。 */
 /** scope：now 只到这个月；year 只要往后 12 个月有几天、最近在哪个月（这个月没有时再取，第十一轮 p35-11：原来一起算，手机上要等 5 到 11 秒）。 */
-export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string, scope?: 'now' | 'year' | 'month', /** 只看工作日（领证）：按哪里的假日，x＝只看周末 */ wd?: string, /** 另给一个上班日（面试、签约）：同 wd 的写法 */ wo?: string, /** 不当「最好」「最近」的几天（goodDays.ts hairSkip）；生日不上传，只带日子 */ skip?: string[], /** 最晚哪天（ahead.ts bedSpan） */ to?: string) => {
-  const q = new URLSearchParams({ m: month, e: event, from, ...(scope ? { scope } : {}), ...(wd ? { wd } : {}), ...(wo ? { wo } : {}), ...(skip?.length ? { skip: skip.join() } : {}), ...(to ? { to } : {}) });
+export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string, scope?: 'now' | 'year' | 'month', /** 只看工作日（领证）：按哪里的假日，x＝只看周末 */ wd?: string, /** 另给一个上班日（面试、签约）：同 wd 的写法 */ wo?: string, /** 不当「最好」「最近」的几天（goodDays.ts hairSkip）；生日不上传，只带日子 */ skip?: string[], /** 最晚哪天（ahead.ts bedSpan） */ to?: string, /** 正要换掉的那天：不列、不数 */ not?: string) => {
+  const q = new URLSearchParams({ m: month, e: event, from, ...(scope ? { scope } : {}), ...(wd ? { wd } : {}), ...(wo ? { wo } : {}), ...(skip?.length ? { skip: skip.join() } : {}), ...(to ? { to } : {}), ...(not ? { not } : {}) });
   const now = nowClock();
   if (from === now.day && now.h) q.set('h', String(now.h)); // 过了的钟点不推荐
   if (preg) q.set('p', '1');

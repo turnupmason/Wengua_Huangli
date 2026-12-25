@@ -100,7 +100,7 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, on
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       {home && <p>{tidyUser(home)}</p>}
-      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
+      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length && !from ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
       {on && event === 'chuxing' && at.length < 2 && !car && <Suspense fallback={null}><BackBy today={today} none={it.name === '返程' ? '' : '回程那天也能定：翻到那天，点「再加这天」。'} /></Suspense>}
       {date === today && finBtn('pick-main') /* 当天要点的就是它（r02-M） */}
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
@@ -111,10 +111,10 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, on
 }
 
 /** 定了日子以后改了「我家」、等级变了：今日页、提醒页、选日子顶上同一段（D-0039）。event 给了就只说这件事。 */
-export function PickChanges({ event }: { event?: EventId }) {
+export function PickChanges({ event, hide = false }: { event?: EventId; /** 正在换日子：收起来；「前面还有一天也好」那句就算看过了，不再和下面挑的打架（r12d-2、r31h-2） */ hide?: boolean }) {
   const xs = usePickChanges().filter((x) => !event || x.event === event);
-  useEffect(() => { xs.filter((x) => !x.worse).forEach(sawChange); }, [xs.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  return xs.length ? <div className="pick-change" role="status">{xs.map((x) => (
+  useEffect(() => { xs.filter((x) => !x.worse).forEach(hide ? keepChange : sawChange); }, [xs.length, hide]); // eslint-disable-line react-hooks/exhaustive-deps
+  return xs.length && !hide ? <div className="pick-change" role="status">{xs.map((x) => (
     <p key={`${x.event}|${x.date}`} className={x.worse ? 'is-worse' : undefined}>
       <b>{tidy(x.say)}</b>{x.why && tidy(`${x.why}。`)}{x.worse && x.to === '平' && tidy('约好了的，照常办也行。') /* r36-D */}{x.worse && calHour(x.event, x.date) && !calSwapped(x.event, x.date) && tidy(event ? '手机日历里那条还是原来的钟点，下面点一下就换。' : '手机日历里那条还是原来的钟点。') /* r36c-1 */}
       <span className="pick-acts"><a href={x.hash}>{x.swap ? '看看原因' : '看这天'}<span className="go" aria-hidden="true"> ›</span></a>{x.worse && <a href={x.swap}>换一天<span className="go" aria-hidden="true"> ›</span></a>}{!event && x.worse && calHour(x.event, x.date) && !calSwapped(x.event, x.date) && <a href={x.hash.replace('&why=1', '')}>换日历那条<span className="go" aria-hidden="true"> ›</span></a>}<button type="button" onClick={() => keepChange(x)}>知道了</button></span>

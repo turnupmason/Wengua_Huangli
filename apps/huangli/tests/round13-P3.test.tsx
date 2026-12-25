@@ -221,7 +221,7 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     at('2027-01-05', 7);
     const ls = { 'huangli.picked.v1': { chuxing: '2027-02-05' }, 'huangli.picked.info.v1': { 'chuxing|2027-02-05': { n: '回老家' } } };
     const swap = await face('#/pick?e=chuxing', { ls, act: tap(/^换一天$/) });
-    expect(swap).toMatch(/回老家还定在2月5日（周五）。在下面另挑一天，点「换成这天」才换。/);
+    expect(swap).toMatch(/回老家还定在 2月5日（周五）。在下面另挑一天，点「换成这天」才换。/);
     expect(swap).toMatch(/不换了/);
     expect(swap).not.toMatch(/回老家已定 2月5日/); // 盖章那张卡收起来了，日子没动
     expect(JSON.parse(localStorage.getItem('huangli.picked.v1')!)).toEqual({ chuxing: '2027-02-05' });
