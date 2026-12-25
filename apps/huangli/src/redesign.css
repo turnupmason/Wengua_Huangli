@@ -34,7 +34,7 @@
 .app .zl-clock li .zl-now.is-pre { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 4px; white-space: normal; text-align: center; }
 /* 走查 2026-12-20：带「不推荐」「22:10后可用」小签的格子内容整体比同排低半行；格内一律贴底排，小签占上面空出的地方；小签字不拆，太长缩字 */
 .app .zl-clock li { align-content: end; }
-.app .zl-clock li .zl-now.is-pre { white-space: normal; font-size: min(var(--fs-xs), 3.2vw); line-height: 1.2; }
+.app .zl-clock li .zl-now.is-pre { white-space: normal; font-size: min(var(--fs-xs), 3.2vw); line-height: 1.2; padding-block: 1px 3px; }
 html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-space: normal; }
 
 /* ---------- 日历牌：墨色抬头、大日期、印章式宜忌 ---------- */
