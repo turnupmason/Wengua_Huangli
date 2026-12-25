@@ -1,5 +1,5 @@
 // 第三十三批第 9 组：说明文字逐条对书（改错的地方各留一条，免得改回去）
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { dayFacts, baishiJi } from '../server/yuxiaji';
 import { GLOSS, JIANCHU_SAY, plainLine } from '../src/domain/plain';
@@ -69,5 +69,67 @@ describe('9.01 词条', () => {
     expect(JIESU.春节).not.toMatch(/春联/);
     expect(JIESU.除夕).toMatch(/贴春联/);
     expect(JIESU.中元节).toMatch(/七月十四/);
+  });
+});
+
+// 形近字（己已巳、戊戌戍、甲申、壬王）印错的格子：照本书正文、别的书和推法改过，原来印的字写在表上面
+describe('9.01 典籍表格里印错的格子', () => {
+  const G = '甲乙丙丁戊己庚辛壬癸', Z = '子丑寅卯辰巳午未申酉戌亥', JIA = Array.from({ length: 60 }, (_, i) => G[i % 10] + Z[i % 12]);
+  const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  const book = (f: string) => doc(`dianji/${f}`).replace(/\r/g, '').split('\n');
+  it('《协纪辨方书》月表 720 天的日头：干支、纳音、宝义制专伐、建除都合推法', () => {
+    const NY = '海中金 炉中火 大林木 路傍土 剑锋金 山头火 涧下水 城头土 白蜡金 杨柳木 井泉水 屋上土 霹雳火 松柏木 长流水 沙中金 山下火 平地木 壁上土 金箔金 覆灯火 天河水 大驿土 钗钏金 桑柘木 大溪水 沙中土 天上火 石榴木 大海水'.split(' ');
+    const W = '木火土金水', wx = (c: string) => (G.includes(c) ? G.indexOf(c) >> 1 : [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4][Z.indexOf(c)]);
+    const fa = (gz: string) => '专宝制伐义'[(wx(gz[1]) - wx(gz[0]) + 5) % 5];
+    const L = book('B007-表.md'), bad: string[] = [];
+    let n = 0, m = -1, k = 0;
+    for (const l of L) {
+      if (l.startsWith('## ')) { m = MON.indexOf(l.match(/^## 月表·(.+?)月/)?.[1] ?? ''); k = 0; continue; }
+      const c = m >= 0 && l.match(/^\| ((.)(.)(...)([宝义制专伐])(?:专)?(.)日) \|/);
+      if (!c) continue;
+      const gz = JIA[k], want = gz + NY[k >> 1] + fa(gz) + '建除满平定执破危成收开闭'[(Z.indexOf(gz[1]) - ((m + 2) % 12) + 12) % 12];
+      // 书上自己的写法：沙中金一处作「砂石金」，井泉水七月作「泉中水」
+      const got = (c[2] + c[3] + c[4] + c[5] + c[6]).replace('砂石金', '沙中金').replace('泉中水', '井泉水').replace('路旁土', '路傍土');
+      if (got !== want) bad.push(`${MON[m]}月 ${c[1]} 应为 ${want}`);
+      n++; k++;
+    }
+    expect(W.length).toBe(5);
+    expect(bad).toEqual([]);
+    expect(n).toBe(720);
+  });
+  it('各书按月排的神煞：横排、竖排的表都合同一套排法', () => {
+    const W: Record<string, string> = {
+      天德合: '壬巳丁丙寅己戊亥辛庚申乙', 月德合: '辛己丁乙辛己丁乙辛己丁乙', 月空: '壬庚丙甲壬庚丙甲壬庚丙甲', 月恩: '丙丁庚己戊辛壬癸庚乙甲辛', 月厌: '戌酉申未午巳辰卯寅丑子亥', 归忌: '丑寅子丑寅子丑寅子丑寅子',
+      天罡: '巳子未寅酉辰亥午丑申卯戌', 河魁: '亥午丑申卯戌巳子未寅酉辰', 荒芜: '巳酉丑申子辰亥卯未寅午戌', 独火: '巳辰卯寅丑子亥戌酉申未午', 血忌: '丑未寅申卯酉辰戌巳亥午子', 冰消瓦解: '巳子丑申卯戌亥午未寅酉辰',
+      朱雀黑道: '卯巳未酉亥丑卯巳未酉亥丑', 司命黄道: '戌子寅辰午申戌子寅辰午申', 要安: '寅申卯酉辰戌巳亥午子未丑', 普护: '申寅酉卯戌辰亥巳子午丑未', 福生: '酉卯戌辰亥巳子午丑未寅申', 益后: '子午丑未寅申卯酉辰戌巳亥', 续世: '丑未寅申卯酉辰戌巳亥午子', 六合: '亥戌酉申未午巳辰卯寅丑子',
+    };
+    const row = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.replace(/[（(].*?[）)]/g, '').trim());
+    const mon = (c: string) => MON.indexOf(c.replace(/月.*$/, ''));
+    const bad: string[] = [];
+    let n = 0;
+    const see = (at: string, name: string, seq: string[]) => {
+      const want = W[name];
+      if (!want || seq.some((c) => c.length !== 1)) return;
+      n++; // 写成坤艮乾巽、「无」「—」的那几格不比
+      if (seq.some((c, k) => (G + Z).includes(c) && c !== want[k])) bad.push(`${at} ${name}：${seq.join('')} 应为 ${want}`);
+    };
+    for (const f of readdirSync('../../docs/dianji').filter((x) => x.endsWith('.md'))) {
+      const L = book(f);
+      for (let i = 0; i < L.length; i++) {
+        if (!L[i].startsWith('|') || L[i - 1]?.startsWith('|')) continue;
+        const R: string[][] = [];
+        for (let j = i; L[j]?.startsWith('|'); j++) R.push(row(L[j]));
+        const H = R[0], body = R.slice(2), across = MON.map((_, m) => H.findIndex((c) => mon(c) === m)), down = MON.map((_, m) => body.findIndex((r) => mon(r[0]) === m));
+        if (!across.includes(-1)) for (const r of body) see(`${f}:${i + 1}`, r[0], across.map((k) => r[k] ?? ''));
+        if (!down.includes(-1)) H.forEach((h, c) => c && see(`${f}:${i + 1}`, h, down.map((k) => body[k][c] ?? '')));
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(n).toBeGreaterThan(100);
+  });
+  it('腊日：《鳌头通书》两处写法不同（卷二「戌」、卷四「戊」），两张表都说明，不替古人改字', () => {
+    const s = doc('dianji/B013-表.md');
+    expect(s.includes('|法|冬至後第三戌|') && s.includes('王侯腊（冬至後第三戊，')).toBe(true);
+    expect(s.match(/这部书两处写法不同/g)).toHaveLength(2);
   });
 });
