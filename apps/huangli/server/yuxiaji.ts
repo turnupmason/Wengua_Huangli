@@ -1918,7 +1918,6 @@ export function d28Tips(id: EventId, f: DayFacts): string[] {
     is('shangliang') && '戌巳午未寅卯辰亥子丑申酉'[m] === f.zhi && '这天是大杀日：《星历考原》说竖柱上梁忌，只提醒',
     is('diaoyu') && (TIANEN.has(f.ganzhi) || ['戊寅', '甲午', '戊申', '甲子'][Math.floor(m / 3)] === f.ganzhi) && `这天是${TIANEN.has(f.ganzhi) ? '天恩' : '天赦'}日：《星历考原》《玉匣记》都说不宜渔猎（取放生之意），只提醒`,
     is('zhuqiang') && f.jianchu === '开' && '这天是开日：《星历考原》说补墙塞穴忌，只提醒',
-    is('andui') && f.jianchu === '闭' && '这天是闭日：《星历考原》说安碓磨忌，只提醒',
     is('naquan maima') && ((id === 'naquan' && '巳辰卯寅丑子亥戌酉申未午'[m] === f.zhi) || '丑戌未辰'[m % 4] === f.zhi) && `这天是${'丑戌未辰'[m % 4] === f.zhi ? '月杀' : '月害'}日：《星历考原》说${id === 'naquan' ? '养狗' : '买牲口'}忌，只提醒`,
     is('zaizhong') && (ZHI[(m + 6) % 12] === f.zhi || '丑戌未辰'[m % 4] === f.zhi) && `这天是${ZHI[(m + 6) % 12] === f.zhi ? '死气' : '月杀'}日：《星历考原》说栽种忌，只提醒`,
     is('qiyue') && ('申酉'.includes(f.zhi) || '未申酉戌亥子丑寅卯辰巳午'[m] === f.zhi) && `这天是${'申酉'.includes(f.zhi) ? '五离' : '小耗'}日：《星历考原》说立契交易忌，只提醒`,

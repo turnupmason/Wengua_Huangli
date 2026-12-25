@@ -19,7 +19,7 @@ import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Seaso
 import { isSang } from '../domain/plain';
 import { hushed, isSecret } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
-import { apiBase, fetchHour, fetchOften, tzName } from './api';
+import { fetchHour, fetchOften, readCalendar, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, homeNow, mineHours } from './digest';
 import { driveDays, driveSays, goAt, readDrive, trips } from './drive';
@@ -28,7 +28,7 @@ import type { Step } from '../domain/homeSay';
 import { answerOf, DEBT, doneDates, eventState, feastOf, fuSet, heldDates, isSmall, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, kidMarks, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
-import { badPicks, biz, comingDates, monthly, type Coming } from './picked';
+import { badPicks, biz, comingDates, monthly, toldAt, type Coming } from './picked';
 import { readFollow } from './follow';
 import { renoGuess, renoLeft, renoLine, renoNow } from './reno';
 import { giftBack } from './gifts';
@@ -239,7 +239,7 @@ export async function dayHours(dates: string[]): Promise<Record<string, string |
   const near = Object.fromEntries((await digest().catch((): DigestDay[] => [])).map((d) => [d.d, d.h ?? '']));
   const far = [...new Set(dates)].filter((d) => !(d in near)).sort().slice(0, 16);
   const tzn = tzName(nowClock().day);
-  const more = far.length ? await fetch(`${apiBase()}/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then(async (r) => (r.ok ? Object.fromEntries(Object.entries(((await r.json()) as { days?: Record<string, PackedHours> }).days ?? {}).map(([d, x]) => [d, mineHours(x).h ?? ''])) : {})).catch(() => ({})) : {};
+  const more = far.length ? await readCalendar<{ days?: Record<string, PackedHours> }>(`/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then((r) => Object.fromEntries(Object.entries(r.days ?? {}).map(([d, x]) => [d, mineHours(x).h ?? '']))).catch(() => ({})) : {};
   return { ...near, ...more };
 }
 /** 这几天里哪几天是「吉利的一天」（和每天一句、撕页同一处判）；断网给 undefined。 */
@@ -286,7 +286,8 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   return go ? tripHour(x.date, go) : (x.event === 'dinghun' ? say.replace(/^钟点挑/, '上门送礼挑') /* 说清是哪个钟点（N25-9） */ : say).replace(/^白天的吉时都和新人.*退一步用/, '钟点挑').replace(/^白天没有吉时，(?:.*(?:夜|凌晨).*|按方便的钟点办)$/, '') /* 定都定了，当天早上不说「没有吉时、半夜可以用」（N25f-3） */;
 }
 export async function bestHour(event: EventId, name: string, date: string): Promise<string> {
-  const x = { event, name, date };
+  const x = { event, name, date }, told = toldAt(event, date)?.hour;
+  if (told) return told; // 对方那边算好的（r12h-1）
   const { couple, zhu } = pickDefaults(x.event, jiaNow(), nowClock().day);
   if (x.event === 'jiaqu' && !couple) return '';
   const key = JSON.stringify([x.event, couple, zhu]) + x.date;
@@ -418,7 +419,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   if (call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
-  if (r.fest) out.push({ rank: 2, at: `${plus(xi, -EVE_FAR)}T10:00`, title: far(plus(xi, -EVE_FAR)), move: far, body: inChina() ? `${eveFar(false)}点开看过年安排。` /* 火车票半个月前才开卖 */ : `${eveFar(true)}一周做一件，点开看这周的。`, hash: '#/guonian' });
+  if (r.fest) out.push({ rank: 2, at: `${plus(xi, -EVE_FAR)}T10:00`, title: far(plus(xi, -EVE_FAR)), move: far, body: `${eveFar(!!eveHome(xi))}${inChina() ? '点开看过年安排。' : '一周做一件，点开看这周的。'}` /* 火车票半个月前才开卖 */, hash: '#/guonian' });
   // 开了「过节」的，过了腊八说头一次过年安排（腊八当天有节俗那句，错开一天），腊月十九再说一次（N02-7：年前剪头、搬家、开门的日子，一月中就该看）
   if (r.fest) for (const [n, title] of [[9, '过了腊八就是年'], [19, '快过年了']] as const) {
     const at = la(n), xs = beforeLeft(at, xi).join('、'); // 页面上还列着的才说（N02f-4）；办过的、定好的不提（16g-B）

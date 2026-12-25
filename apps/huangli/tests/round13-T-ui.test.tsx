@@ -152,8 +152,8 @@ describe('看得见的字', () => {
   it('日期那行：带年份的才标 today-y，手机上星期一律另起一行（r14-N）', () => {
     at('2027-01-12', '10:00');
     const y = (d: string) => render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container.querySelector('.today-y')?.textContent;
-    expect([y('2027-01-20'), y('2028-01-05')]).toEqual([undefined, '2028年1月5日']);
-    expect(readFileSync('src/ui/r10-today.css', 'utf8')).toMatch(/max-width: 480px\) \{ \.app \.today-date \.today-y \{ flex: 0 0 100%/);
+    expect([y('2027-01-20'), y('2028-01-05')]).toEqual([undefined, '2028年']); // 第三十三批：年份自己一行小字，月日和周几在同一行
+    expect(readFileSync('src/ui/r10-today.css', 'utf8')).toMatch(/\.today-y \{/);
   });
   it('日期那行：▾ 和周几在同一个不折行的字里；箭头跟着最后一个字', async () => {
     jia({ birth: '1998-04-22' });

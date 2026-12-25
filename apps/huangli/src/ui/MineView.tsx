@@ -44,6 +44,7 @@ import { RenoLine } from './RenoLine';
 import { tidy, tidyUser } from './tidy';
 import './remind.css';
 import './next.css';
+import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './mine.css';
 
 const YearRound = lazy(() => import('./YearRound').then((m) => ({ default: m.YearRound })));
@@ -143,6 +144,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       <section className="remind-card">
         <ul className="mine-list">
           <Line href="#/today?jia=1&back=%23%2Fwode" name="我家" say={jiaReady(jia, false) ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />
+          {jia.shan && <Line href="#/tuisuan/wojia" name="我家九宫格" say="书桌、床头、动工各在哪一边，每个月换" />}
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
           <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
@@ -230,7 +232,7 @@ function DoneCard({ today }: { today: string }) {
           {x.name !== '请客' && giftOf(x.name, x.sang) && <a className="dj-inline" href={giftsOn(x.date) ? '#/renqing' : giftHash(x.name, x.date)}>{tidy(giftsOn(x.date) ? `随礼记了 ${giftsOn(x.date)} 位` : '谁随了多少，记一笔')}<span className="go" aria-hidden="true"> ›</span></a>}
           {!x.sang && /领证|婚|嫁/.test(x.name) && <Anniv name={x.name} date={x.date} mine />}
           {/* 签完当天没填付款、到期的，回头还能补记（r31-30-1） */}
-          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /> : <button type="button" className="dj-inline" onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
+          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <div className="next-thing">{/* 占满一行，不和「去掉」挤成两栏（r06h-P1） */}<NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /></div> : <button type="button" className="dj-inline" onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
         </li>
       ))}</ul>
       {!all && xs.length > 6 && <div className="home-acts"><button type="button" onClick={() => setAll(true)}>{`看全部 ${xs.length} 件`}</button></div>}

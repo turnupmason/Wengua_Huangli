@@ -1,0 +1,253 @@
+/** 第四十轮第 3 组：推算二十样逐样走到结果页时改的，各留一条。 */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { handleAlmanacRequest } from '../server/almanac';
+import { dreamText } from '../src/domain/dream';
+import { dreamThemes, lastSame, lastSay } from '../src/domain/dreamPlain';
+import { XIU27, dayFor, jiaoSay, personOf, relation } from '../src/domain/suyao';
+import { CHONG, dayGz } from '../src/domain/ganzhi';
+import { aheadDay } from '../src/services/ahead';
+import { yearGz } from '../src/services/jia';
+import { onlyBest } from '../src/domain/rank';
+import { fetchOften } from '../src/services/api';
+import { loadStore } from '../src/services/jia';
+import { pickDefaults } from '../src/services/pickArgs';
+import { bookLinks } from '../src/ui/dianji/answer';
+import Tools from '../src/ui/dianji/Tools';
+import { drafts } from '../src/ui/dianji/toolKit';
+import { tidy } from '../src/ui/tidy';
+import { menglinRes } from './menglinStub';
+
+const DOCS = resolve(__dirname, '../../../docs');
+const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
+const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json' } });
+const at = (t: string) => vi.setSystemTime(new Date(`${t}:00+08:00`));
+const jia = (x: object) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...x }] }));
+const TWO = { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' };
+const bare = (s: string) => s.replace(/[\s\u200b\u2060\ufeff]/g, '');
+const result = () => bare(document.querySelector('.dj-result')?.textContent ?? '');
+const open = (id: string) => render(<Tools id={id as Parameters<typeof Tools>[0]['id']} />);
+const press = (name: string | RegExp) => act(async () => { fireEvent.click(screen.getByRole('button', { name })); });
+const until = (s: string | RegExp) => waitFor(() => expect(result()).toMatch(s), { timeout: 15000 });
+
+beforeEach(() => {
+  localStorage.clear();
+  drafts.clear();
+  Element.prototype.scrollIntoView = vi.fn();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  at('2026-12-24T10:05');
+  vi.stubGlobal('fetch', vi.fn(async (u: string, init?: RequestInit) => {
+    const url = new URL(String(u), 'http://x'), full = decodeURIComponent(String(u));
+    const ml = menglinRes(full);
+    if (ml) return ml;
+    if (full.includes('/api/knowledge/dream')) return json({ symbols: [{ name: '水', theme: '自然', text: '情绪、感情的象征。' }] });
+    const m = /\/api\/knowledge\/data\?p=(.+)$/.exec(full);
+    if (m) return json({ path: m[1], text: readFileSync(resolve(DOCS, m[1]), 'utf8') });
+    const a = await handleAlmanacRequest({ method: init?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body ?? 'null')) }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => true });
+    return new Response(JSON.stringify(a.body), { status: a.status });
+  }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); location.hash = ''; });
+
+describe('解梦：不改意思的字去掉前后，结论一字不差（r21h-5）', () => {
+  // 右边是对书用的那几个字：两句归成一样的，后面每一步（大字、说明、好不好、老书原话）用的就是同一份
+  const DREAMS = ['水', '大水', '下雨', '蛇', '一条蛇', '掉牙', '掉头发', '考试', '考试没考好', '下楼梯', '狗咬我', '猫', '鱼', '一只鸟', '飞', '坐飞机', '从高处掉下来', '被人追', '死去的外婆', '前男友', '他', '老板骂我', '迟到', '找不到厕所', '钱丢了', '手机丢了', '着火', '地震', '结婚', '怀孕', '生孩子', '棺材', '血', '老虎', '孩子', '搬家', '吵架', '开车', '打架', '买房'];
+  const WRAP: [string, (w: string) => string][] = [
+    ['又…了', (w) => `又梦见${w}了`], ['又又', (w) => `又又梦见${w}`], ['老是', (w) => `老是梦见${w}`], ['总是', (w) => `我总是梦见${w}`], ['昨晚', (w) => `昨晚梦见${w}`], ['昨天晚上又', (w) => `昨天晚上又梦见${w}了`],
+    ['刚刚', (w) => `刚刚梦见${w}`], ['啊', (w) => `梦见${w}啊`], ['梦到', (w) => `梦到${w}`], ['做了个梦', (w) => `昨晚做了个梦，梦见${w}`], ['句号', (w) => `梦见${w}。`], ['感叹', (w) => `又梦见${w}了！`],
+  ];
+  it.each(WRAP)('%s', (_, f) => {
+    for (const w of DREAMS) expect(dreamText(f(w)).replace(/^我/, ''), f(w)).toBe(dreamText(`梦见${w}`));
+  });
+  it('改意思的「了」留着：人死了、东西丢了、牙掉了', () => {
+    for (const w of ['手机丢了', '杯子碎了', '他死了']) expect(dreamText(`又梦见${w}`)).toContain('了');
+  });
+  const ask = async (t: string) => {
+    open('jiemeng');
+    fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: t } });
+    await press('解梦');
+    await until(/算好还是不好.*老书/);
+    await waitFor(() => expect(result()).not.toContain('正在翻老书'), { timeout: 15000 });
+    const out = [...document.querySelectorAll('.dj-ans')].map((x) => bare(x.textContent ?? '')).join();
+    cleanup();
+    return out;
+  };
+  it('页面上走一遍：「梦见水」和「又梦见水了」结论卡一字不差', async () => {
+    const a = await ask('梦见水');
+    localStorage.clear();
+    expect(await ask('又梦见水了')).toBe(a);
+  }, 40000);
+});
+
+describe('解梦：梦见他（r21h-6）', () => {
+  it.each(['梦见他', '又梦见他了', '梦见他来找我', '梦见他跟我说话', '昨晚梦见他回来了'])('「%s」都算梦见惦着的人', (t) => {
+    expect(dreamThemes(dreamText(t))[0].word).toBe('惦着的人');
+  });
+  it('「他打我」说的是被打', () => { expect(dreamThemes(dreamText('梦见他打我'))[0].word).not.toBe('惦着的人'); });
+});
+
+describe('解梦：只记着、上回是哪天（r21）', () => {
+  const D = (q: string, date: string, head = '') => ({ q, date, head });
+  it('认得出是同一个梦：说法一样、头一样东西一样、只差「又、昨晚、了」', () => {
+    const l = [D('又梦见他了', '2026-12-20'), D('梦见他', '2026-12-05'), D('梦见水', '2026-12-22')];
+    expect(lastSame(l, '昨晚梦见他来找我', '2026-12-24')?.date).toBe('2026-12-20'); // 最近的一回
+    expect(lastSame(l, '又梦见水了', '2026-12-24')?.date).toBe('2026-12-22');
+    expect(lastSame(l, '梦见掉牙', '2026-12-24')).toBeUndefined();
+    expect(lastSame(l, '梦见他', '2026-12-05')).toBeUndefined(); // 当天和以后的不算
+  });
+  it('说一句：哪天、那天记的顺不顺；隔年带年份；写得长的不照抄', () => {
+    expect(lastSay(D('又梦见他了', '2027-01-05'), '2027-02-01', 1)).toBe('上次梦见他是 1月5日，那天你记的是顺。');
+    expect(lastSay(D('梦见他', '2026-12-05'), '2027-02-01')).toBe('上次梦见他是 2026年12月5日。');
+    expect(lastSay(D('梦见我在老房子里找钥匙，怎么也找不到', '2027-01-05'), '2027-02-01', -1)).toBe('上次做差不多的梦是 1月5日，那天你记的是不顺。');
+  });
+  it('点「先不解，只记着」：存进「我的梦」、不出结果；下回再解时说上次是哪天', async () => {
+    localStorage.setItem('huangli.shun.v1', JSON.stringify({ '2026-12-24': { v: 1 } }));
+    open('jiemeng');
+    fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: '梦见他' } });
+    await press(/只记着/);
+    expect(JSON.parse(localStorage.getItem('huangli.dreams')!)).toEqual([{ q: '梦见他', date: '2026-12-24', head: '' }]);
+    expect(document.querySelector('.dj-ans')).toBeNull();
+    expect(bare(document.querySelector('.xl-asks')!.textContent!)).toContain('只记着，没解');
+    cleanup();
+    at('2026-12-28T09:00');
+    open('jiemeng');
+    fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: '又梦见他了' } });
+    await press('解梦');
+    await until(/上次梦见他是12月24日，那天你记的是顺。/);
+  }, 30000);
+  it('求助的话不当成梦存下来', async () => {
+    open('jiemeng');
+    fireEvent.change(screen.getByPlaceholderText('梦见……'), { target: { value: '活着没意思，想死' } });
+    await press(/只记着/);
+    await until(/别一个人扛着/);
+    expect(localStorage.getItem('huangli.dreams')).toBeNull();
+  });
+});
+
+it('解梦：朋友发来的那句在结果框里，点开就滚到它（38h-3：原来在框外，被顶栏切掉半行）', async () => {
+  location.hash = '#/tuisuan/jiemeng?from=1&q=%E8%80%83%E8%AF%95';
+  open('jiemeng');
+  await until(/朋友梦见考试/);
+  expect(document.querySelector('.dj-result [role=note]')!.textContent).toMatch(/朋友梦见考试/);
+}, 30000);
+
+describe('八字合婚：定好的婚礼按两人的生日说（r12h-4）', () => {
+  const see = async (date: string) => {
+    jia({ ...TWO, engaged: true });
+    localStorage.setItem('huangli.picked.v1', JSON.stringify({ jiaqu: [date] }));
+    open('hehun');
+    await press('测算');
+    await until(/你们的婚礼定在/);
+    await until(/按你们两人的生日/);
+    return result();
+  };
+  it('写出那天按两人生日是什么等级，和「选日子」同一处算；不再一句「不用再挑」', async () => {
+    const t = await see('2027-05-24');
+    const tier = /按你们两人的生日，这天是(上吉|次吉|平|凶|大凶)/.exec(t)?.[1];
+    const { couple, zhu } = pickDefaults('jiaqu', loadStore().sets[0], '2026-12-24');
+    expect(tier).toBe((await fetchOften('2027-05-24', 1, [{ e: 'jiaqu', couple, zhu }])).days[0].tiers[0].tier); // 首页「定好的日子变了」就是这样算的
+    if (tier !== '上吉') expect(t).not.toContain('不用再挑');
+  }, 30000);
+});
+
+describe('出行：和「选日子」同一句（除夕那天原来少说「午时最好」）', () => {
+  it('两边都用 onlyBest', () => {
+    expect(onlyBest('只有早上 7–9 点能用', '早上 7–9 点')).toMatch(/最好|能用/);
+    expect(src('src/ui/dianji/tools/ChuxingTool.tsx')).toMatch(/onlyBest\(/);
+  });
+});
+
+describe('本命与流年：值年星按岁数排（r24h-3）', () => {
+  const see = async (birth: string) => {
+    open('benming');
+    fireEvent.change(screen.getByLabelText(/^生日/), { target: { value: birth } });
+    fireEvent.click(screen.getByRole('button', { name: '男' }));
+    await press('看本命');
+    await until(/这一年怎么过/);
+    return result();
+  };
+  it('立春前、正月初一后生的：那一格说清岁数从正月初一算', async () => {
+    expect(await see('1998-02-01')).toMatch(/这一格按岁数排，岁数从正月初一算，虚岁\d+/);
+  });
+  it('两种算法一样的人不多说', async () => { expect(await see('1998-03-01')).not.toContain('这一格按岁数排'); });
+});
+
+it('宿曜：对方是另一半、家里人的，不说交朋友的话（N23h-8）', () => {
+  for (const a of XIU27) for (const b of XIU27) expect(jiaoSay(relation(a, b), true), `${a}${b}`).not.toMatch(/结交|来往|交往|朋友/);
+});
+
+it('「除夕」两个字不从中间拆开（r24h-P2）', () => {
+  const { container: c } = render(<p>{tidy('最近 2月5日（周五）除夕，更好的 2月12日（周五）')}</p>);
+  expect([...c.querySelectorAll('.alm-nw')].some((x) => x.textContent!.includes('除夕'))).toBe(true);
+});
+
+it('出处一行：书名点开就是那本，线只画在书名字底下', () => {
+  const { container: c } = render(<p>{bookLinks('出处：《玉匣记》《宿曜经》《没有登记的书》。')}</p>);
+  const as = [...c.querySelectorAll('a')];
+  expect(as.map((a) => a.textContent)).toEqual(['《玉匣记》', '《宿曜经》']);
+  for (const a of as) { expect(a.getAttribute('href')).toMatch(/^#\/dianji\/book\?b=B\d{3}/); expect(a.querySelector('u')!.textContent).not.toMatch(/[《》]/); }
+  expect(c.textContent).toBe('出处：《玉匣记》《宿曜经》《没有登记的书》。');
+});
+
+describe('宿曜：冲本人的那天不算「对你顺」（r25h-1）；从「这一周哪天对你顺」来的先答哪天（r25h-3）', () => {
+  const JI = ['荣', '安', '成', '友', '亲'];
+  /** 马年生、12月28日（丙子）落在宿曜说顺的那几位：首页这天写「冲你」。 */
+  const her = Array.from({ length: 300 }, (_, i) => new Date(Date.UTC(2002, 2, 1 + i)).toISOString().slice(0, 10)).find((b) => JI.includes(dayFor(personOf(b).xiu, '2026-12-28').pos.name) && JI.includes(dayFor(personOf(b).xiu, '2026-12-26').pos.name))!;
+  const todo = () => [...document.querySelectorAll('.dj-todo li')].map((x) => bare(x.textContent ?? ''));
+  it('那天从「顺的日子」里拿出来单说一句，一周表里也不标「宜」', async () => {
+    expect(CHONG(yearGz(her)![1])).toBe(dayGz('2026-12-28')[1]);
+    at('2026-12-25T10:05');
+    jia({ single: true, birth: her });
+    open('suyao');
+    await press('看本命宿');
+    await waitFor(() => expect(todo().join()).toContain('顺的日子'), { timeout: 15000 });
+    expect(todo()[0]).not.toContain('28日');
+    expect(todo()[1]).toBe('12月28日宿曜说顺，可黄历说冲你，要紧的事别放那天。');
+    const row = [...document.querySelectorAll('.dj-tt li')].find((x) => x.textContent!.includes('12月28日'))!;
+    expect(row.firstElementChild!.textContent).toBe('平');
+    expect(bare(row.textContent!)).toContain('可黄历说冲你');
+  });
+  it('存过生日的打开就出结果，大字先写哪几天顺；上次一起看的那个人带着，删掉了的不带', async () => {
+    at('2026-12-25T10:05');
+    jia({ single: true, birth: her });
+    localStorage.setItem('huangli.ta.v1', JSON.stringify({ name: '小宇', birth: '1995-03-12' }));
+    localStorage.setItem('huangli.suyao.last', '1995-03-12');
+    location.hash = '#/tuisuan/suyao?week=1';
+    open('suyao');
+    await until(/^这一周对你顺：/);
+    await waitFor(() => expect(result()).toMatch(/12月28日宿曜说顺，可黄历说冲你/), { timeout: 15000 });
+    expect(result()).toContain('你们两人');
+    cleanup();
+    drafts.clear();
+    localStorage.removeItem('huangli.ta.v1');
+    open('suyao');
+    await until(/^这一周对你顺：/);
+    expect(result()).not.toContain('你们两人');
+  });
+});
+
+describe('房子朝向配日子：这个月没有的，当场给往后最近的（r17h-4）', () => {
+  it('和选日子同一处算；不合的全在人身上，也说一声大门没事', async () => {
+    jia({ single: true, birth: '1991-08-15', shan: '子' });
+    open('zuoxiang');
+    fireEvent.change(screen.getByLabelText('要办的事'), { target: { value: 'anchuang' } });
+    fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2026-12-26' } });
+    await press('测算');
+    await until(/12月剩下的日子里没有合适的/);
+    const near = (await aheadDay('2026-12-24', 'anchuang', loadStore().sets[0], '2026-12-24'))!, md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+    expect(document.querySelector('.dj-todo a')!.getAttribute('href')).toBe(`#/pick?e=anchuang&m=${near.d.slice(0, 7)}&d=${near.d}`);
+    expect(result()).toContain(near.best ? `最近${md(near.d)}` : `最近的好日子是${md(near.d)}`);
+    expect(result()).toContain('这天有三处不合，都在人身上；大门朝南，没有不合');
+  });
+});
+
+describe('出行（p04-N6）', () => {
+  it('一打开就填好今天，直接点就出结果', async () => {
+    open('chuxing');
+    await press('看出行');
+    await until(/12月24日/);
+    expect(bare(document.body.textContent!)).not.toContain('请先选出门的日子');
+  });
+});

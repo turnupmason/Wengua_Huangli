@@ -3,13 +3,12 @@ process.env.TZ = 'Asia/Shanghai';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { see, setup } from './one-voice/kit';
 import { dreamThemes, knownGone } from '../src/domain/dreamPlain';
-import { todayImageContent } from '../src/domain/shareImage';
+import { drawTodayShort, todayImageContent } from '../src/domain/shareImage';
 import { searchEvents } from '../src/domain/eventSearch';
 import { exName } from '../src/services/ta';
 import { memoIcs } from '../src/services/nextAsk';
 import { icsCalendar } from '../src/domain/ics';
 import { teaserOf } from '../server/almanac';
-import { inNight, paintLeaf } from '../src/domain/shareImage';
 import { cardRows } from '../src/domain/pickCard';
 import { lineItems, nextDays, putAsk, setAnswer } from '../src/services/homeLine';
 import { slowSay } from '../src/domain/calendarShare';
@@ -110,14 +109,14 @@ describe('第二十二批', () => {
     expect(nextDays('签合同', 'qiyue', '2027-01-21').some((x) => x.what === '付款')).toBe(false);
     localStorage.clear();
   });
-  it('手机深色时今日图用深色，画完换回来，别的图照旧（r35）', () => {
-    const paper = (draw: (f: () => void) => void) => { const fills: string[] = []; const ctx = new Proxy({ measureText: () => ({ width: 10 }) } as Record<string, unknown>, { get: (t, k) => t[k as string] ?? (() => undefined), set: (t, k, v) => { t[k as string] = v; if (k === 'fillStyle') fills.push(String(v)); return true; } }); draw(() => paintLeaf(ctx as never, 400, { left: '一月' })); return fills; };
-    const mm = window.matchMedia;
+  it('深色手机出的图和浅色一样（第 33 批第 11 组：分享图不分深浅，发出去别人看到的是同一张；原 r35「手机深色时用深色」改成预览里挑「大字」「月色」）', () => {
+    const take = () => { const log: string[] = []; const ctx = new Proxy({ measureText: (t: string) => ({ width: [...t].length * 30 }), fillText: (t: string, x: number, y: number) => void log.push(`${t}@${x},${y}`) } as Record<string, unknown>, { get: (t, k) => t[k as string] ?? (() => undefined), set: (t, k, v) => { t[k as string] = v; if (k === 'fillStyle') log.push(String(v)); return true; } }); drawTodayShort({ getContext: () => ctx } as never, todayImageContent(leaf('春节'))); return log; };
+    const mm = window.matchMedia, light = take();
     window.matchMedia = (() => ({ matches: true })) as never;
-    const day = paper((f) => f()), night = paper((f) => inNight(f as never)(null as never)), after = paper((f) => f());
+    const dark = take();
     window.matchMedia = mm;
-    expect(night).not.toEqual(day);
-    expect(after).toEqual(day);
+    expect(light.length).toBeGreaterThan(20);
+    expect(dark).toEqual(light);
   });
   it('太岁冲新人的那年，选日子和合婚同一句「宜缓」（r12-N8）', () => {
     expect(slowSay('2027-05-24', { groom: '亥', bride: '丑' } as never)).toContain('2027年有老讲究说新人宜缓');

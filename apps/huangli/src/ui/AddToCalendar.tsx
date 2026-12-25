@@ -3,14 +3,14 @@ import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
-import { hasNativeBridge } from '../services/platform';
+import { TO_BROWSER, hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
 import { HUSH, isSecret } from '../domain/secret';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { loadStore } from '../services/jia';
 import { withBits } from '../services/calBits';
-import { markCal } from '../services/picked';
+import { comingDates, markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
 /** iPhone、iPad 上只有 Safari 点日历文件会直接弹出系统「添加到日历」（2026-12-22 模拟器 iPhone 17 实测）；App、桌面图标打开的、别的浏览器和微信里不行，走系统分享。 */
@@ -66,6 +66,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
       await navigator.share({ files: [file] });
       return '在弹出的单子里选「日历」；没有的话先「存储到文件」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
     }
+    if (inChat()) return `没能放进日历：这里打开的网页存不了文件。${TO_BROWSER}，再点一次就好。`; // 原来说「已下载」、还记成放过了，其实什么也没有
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
     a.download = file.name;
@@ -124,7 +125,8 @@ function pickOf(url = '') {
 export function keepFromUrl(url = '', name = ''): string {
   const { ev, d } = pickOf(url);
   const e = ev?.id;
-  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  // 年后开工、辞职记在自己那一格：已经有这一天的不另记一份（34h-1：换一天只换掉一份，旧的那天还在倒数）
+  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d) || comingDates('').some((x) => x.name === name && x.date === d)) return '';
   // 办过的不算；领证和婚礼是两件事
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   const next = /^该理发了/.test(name); // 下回剪的，不是把这回换掉

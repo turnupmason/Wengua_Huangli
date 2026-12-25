@@ -5,7 +5,7 @@ import { goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { calAm, calTimes, calUrl } from '../domain/calTimes';
 import { hourPlan, NO_HOUR } from '../domain/decisive';
-import type { IcsDay } from '../domain/ics';
+import { uidOf, type IcsDay } from '../domain/ics';
 import { memoOf } from '../domain/after';
 import { occurrences, plus, zuoqiAhead } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
@@ -22,7 +22,7 @@ import { pickDefaults } from './pickArgs';
 import { readAsk } from './homeLine';
 import { readRemind } from './remind';
 import { hourSay } from './homePlan';
-import { comingDates, daysTo, type Coming } from './picked';
+import { comingDates, daysTo, toldAt, type Coming } from './picked';
 
 /**
  * 网页发不了通知：按本人生日，把往后 30 天的「每天一句」放进手机日历，和 App 那条同一句（N11f-2、N06f-3）。只在这台设备上做成文件，不上传。
@@ -50,7 +50,7 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   if (memoOf({ name, event, every }) && /^#\/today\?d=/.test(hash)) return memoIcs({ name, date, every }); // 发工资、出成绩：和首页那颗放的是同一条
   const today = nowClock().day;
   const ahead = aheadOf(name, event, daysTo(date, today));
-  const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}${/[?&]d=/.test(hash) ? '&from=cal' : ''}`, ...(ahead.length ? { ahead } : {}), ...(event === 'kaoshi' ? { eve: true as const } : {}), then: thenOf({ name, date, event }) };
+  const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}${/[?&]d=/.test(hash) ? '&from=cal' : ''}`, ...(ahead.length ? { ahead } : {}), ...(event === 'kaoshi' ? { eve: true as const, uid: uidOf({ title: /面试/.test(name) ? '面试' : '考试', date }) } : {}) /* 编号不跟着科目变：写上哪一门再放一次，是换掉那条，不多一条 */, then: thenOf({ name, date, event }) };
   // 备注里除了网址，写一句用得上的：日子改不了的写要带什么，能改的写还有哪天也行
   if (event && !ZANG_EV.has(event) && !ZUOQI_LABELS.includes(name) && !isSang(EVENT_LIST.find((x) => x.id === event)!.label)) day.note = goAnyway(event) ? prepOf(name, event)?.eve[0] : name === '领证' ? undefined : await import('./goodDays').then((m) => m.calNote(event, name, date)).catch(() => '') || undefined;
   // 响了要知道做什么：把要备的写进备注（r34-B）
@@ -61,7 +61,7 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   const go = event === 'chuxing' && goAt(date); // 自己定了几点走的，日历里就写那个点
   if (go) return { ...day, note: `${clockOf(go)}出发`, ...(go.endsWith(':00') && go < '23' ? { at: [+go.slice(0, 2), +go.slice(0, 2) + 1] as [number, number] } : {}) };
   const { couple, zhu } = pickDefaults(event, jia, today);
-  const b = await fetchBasis(date, event, couple, zhu).catch(() => null);
+  const b = toldAt(event, date)?.hour ? null /* 对方那边算好的，照他那段（r12h-1） */ : await fetchBasis(date, event, couple, zhu).catch(() => null);
   if (!b?.hours) {
     // 十二个时辰是会员的；免费也有的那一段钟点照写
     const say = await hourSay({ event, name, date });

@@ -7,11 +7,13 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Solar } from 'lunar-javascript';
 import { tidy, Zw } from '../../tidy';
+import { CompassGo, canCompass } from '../../CompassGo';
+import { shanOf } from '../../../domain/compass';
 import { expecting, useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
-import { Answer, AskFang, Basis, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
+import { Answer, AskFang, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar } from '../toolKit';
 import './Fang.css';
 
@@ -106,7 +108,7 @@ function chuyouRuns(days: readonly (readonly [string, string])[]): [string, stri
   return out;
 }
 /** 有白话解释的名字带上解释；没有的也点名，不只说「有 1 个凶神」；名字吓人的照 SOFT。 */
-const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
+export const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   if (g === 'kong') return '没有吉神，也没有凶神';
   const all = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
   const kind = g === 'ji' ? '吉神' : '凶神';
@@ -204,7 +206,7 @@ export default function XiufangTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        note="方位以房子正中为准，用手机指南针量。"
+        note={`方位以房子正中为准${canCompass() ? '' : '，用手机指南针量'}。`}
       >
         <Bad at={at('y')}><label>哪一年
           <input inputMode="numeric" value={form.y} onChange={(e) => { const y = e.target.value.replace(/\D/g, '').slice(0, 4); set({ y, m: y === String(now.y) ? String(now.m) : '' }); }} /* 第十轮 p17-4：改了年份，月份回到「只看全年」，不留着上一年的月份 */ />
@@ -225,7 +227,8 @@ export default function XiufangTool() {
             <option value="">请选择</option>
             {FANG_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
-        </label></Bad>
+        </label>
+        <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => set({ fang: shanOf(d), where: form.where === '中' ? '' : form.where })}>用手机量在哪一方</CompassGo></Bad>
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：
@@ -281,7 +284,7 @@ export default function XiufangTool() {
               <Answer
                 tone={w.tone}
                 head={head}
-                say={tidy(part ? `站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说不宜动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`)}
+                say={part ? `站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说不宜动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`}
                 rows={[
                   ...((seen: Set<string>) => res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
@@ -300,6 +303,7 @@ export default function XiufangTool() {
                   '只是打孔、挂画、装柜子、换灯、刷墙，不算动土，照常做。',
                   ...(expecting(jia, nowParts().date) ? ['家里有孕妇：打孔、钉钉子避开当天胎神那一处就行，在哪边看「今日」页的「胎神」；是老讲究，没有医学依据。'] : []),
                   tidy(["哪天动土，", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
+                  tidy(['不动工也想摆顺的，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
               <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} lines={((ps: string[], rest: string[]) => (ps.length + rest.length > 5 ? [ps.join('；'), ...rest] : [...ps, ...rest]) /* 最多五条（D-0047 第 53 条）：三段、屋前屋后、改到哪个月都有时，三段并成一条 */)(res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), [...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), `看的是${span ? `${start}到${end}` : `${res.y}年全年（从立春算起）`}`, ...(fix ? [fix.replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */])} />
@@ -311,10 +315,10 @@ export default function XiufangTool() {
                   spot={spot}
                 />
                 <ul className="fz-key k3">
-                  <li><Tag tone="ji">宜动</Tag>{tidy("有吉神照到（吉方），书上说宜修")}</li>
-                  <li><Tag tone="ji" className="xf-kong">可以动</Tag>{tidy("没有吉神也没有凶神，挑个好日子就行")}</li>
-                  <li><Tag tone="ping">有煞</Tag>{tidy("要先化解再动")}</li>
-                  <li><Tag tone="xiong">不宜动</Tag>{tidy("这段时间别动")}</li>
+                  <li><Tag tone="ji">宜动</Tag><span>{tidy("有吉神照到（吉方），书上说宜修")}</span></li>
+                  <li><Tag tone="ji" className="xf-kong">可以动</Tag><span>{tidy("没有吉神也没有凶神，挑个好日子就行")}</span></li>
+                  <li><Tag tone="ping">有煞</Tag><span>{tidy("要先化解再动")}</span></li>
+                  <li><Tag tone="xiong">不宜动</Tag><span>{tidy("这段时间别动")}</span></li>
                 </ul>
               </More>
 
@@ -410,7 +414,6 @@ export default function XiufangTool() {
                 <p>{tidy(`年紫白（九颗星每年轮到各方）：这一年一白到${gongSay(res.zibai.一白)}，六白到${gongSay(res.zibai.六白)}，八白到${gongSay(res.zibai.八白)}，九紫到${gongSay(res.zibai.九紫)}，书说这几方修造吉；五黄到${gongSay(res.zibai.五黄)}，是凶星。`)}</p>
                 {res.nianKe && <p>{tidy(res.nianKe.ke ? `坐${res.nianKe.shan}山这一年逢「年克山家」（这一年的五行克这个坐向），书说屋后修造要避开或请师傅化解。` : res.nianKe.dongzhi ? `坐${res.nianKe.shan}山冬至后到立春前逢「年克山家」（那段时间的五行克这个坐向）。` : `坐${res.nianKe.shan}山这一年没有「年克山家」（这一年的五行克这个坐向）这一忌。`)}</p>}
               </More>
-              <Basis>{tidy('出处：《协纪辨方书》《永宁通书》《鳌头通书》《选择求真》《永吉通书》。')}</Basis>
             </>
           );
         })()}

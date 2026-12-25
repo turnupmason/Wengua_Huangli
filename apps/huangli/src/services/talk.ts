@@ -3,15 +3,18 @@
  * 算好的记在本机 huangli.talk.v1（能重算，不带走）：只为下次打开、断网时不用等，资料到了一律照当场算的，不拿存着的当准（第二十九批）。
  */
 import { nowClock, ZODIAC, type AlmanacLeafData } from '../domain/almanacShared';
+import { bigLeft, type DigestDay } from '../domain/digest';
+import { leafDay } from '../domain/leafDay';
+import { saidShort } from '../domain/shun';
 import { CHONG, dayGz } from '../domain/ganzhi';
-import type { DigestDay } from '../domain/digest';
 import { slowTo, type ForMe } from '../domain/forMe';
 import { avoidSay, type Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
 import { DAY_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
 import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
-import { digest, homeNow, mineDay } from './digest';
+import { fetchLeaf } from './api';
+import { digest, homeNow, mineDay, myDigest } from './digest';
 import { driveDays, driveSays, readDrive } from './drive';
 import { calSx, chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, withSx, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
@@ -27,9 +30,10 @@ export function readTalks(): Talk[] {
     return Array.isArray(xs) ? xs.filter((x): x is Talk => /^\d{4}-\d{2}-\d{2}$/.test(x?.d) && typeof x.say === 'string' && typeof x.key === 'string') : [];
   } catch { return []; }
 }
-/** 过去的不留。 */
+/** 过去的只留 8 天：补记「顺不顺」时照抄那天首页说的那句（domain/shun.ts saidShort）。 */
 export function saveTalks(xs: Talk[], today: string) {
-  try { localStorage.setItem(TALK, JSON.stringify(xs.filter((x) => x.d >= today))); } catch { /* 记不下：下次打开多等一会儿 */ }
+  const old = readTalks().filter((x) => x.said && x.d < today && x.d >= plus(today, -8));
+  try { localStorage.setItem(TALK, JSON.stringify([...old, ...xs.filter((x) => x.d >= today)])); } catch { /* 记不下：下次打开多等一会儿 */ }
 }
 
 /** 哪几天要说出远门的事：说了常跑车的天天说；没说的只在定好走的那天说，前后几天不说（票都定了还听「不好走，改 23 日」，r35-A、r35-E），光看过、没定的不说（r25-A1、r27-C2）。 */
@@ -93,9 +97,16 @@ export function talkOn(x: DigestDay, f?: ForMe, days: ForMe[] = [], wait = false
   const tail = (k: string) => k.slice(k.indexOf('|'));
   return (meBirth(j) ? readTalks().find((v) => v.d === x.d && tail(v.key) === tail(t.key)) : undefined) ?? (wait ? undefined : t);
 }
-/** 今天这句已经在屏上了，记下。 */
-export function keepTalk(t: Talk) {
-  if (t.d === nowClock().day) saveTalks([...readTalks().filter((v) => v.d !== t.d), t], t.d);
+/** 今天这句已经在屏上了，记下；x 是同一天的料，大事怎样从它来。 */
+export function keepTalk(t: Talk, x: DigestDay) {
+  if (t.d === nowClock().day) saveTalks([...readTalks().filter((v) => v.d !== t.d), { ...t, said: saidShort(t, bigLeft(x)) }], t.d);
+}
+/** 这几天（连着的，最多 35 天）首页头一句怎么说的，收短了。屏上出过的用存着的，没打开过的那天照同一套当场算；取不到的那天没有。 */
+export async function saidOn(from: string, n: number): Promise<Record<string, string>> {
+  const had = Object.fromEntries(readTalks().flatMap((t) => (t.said ? [[t.d, t.said]] : []))), all = Array.from({ length: n }, (_, i) => plus(from, i));
+  if (all.every((d) => had[d])) return had;
+  const days = await myDigest(false, (await Promise.all(all.map((d) => fetchLeaf(d)))).map(leafDay)), talks = await myTalks(days);
+  return { ...Object.fromEntries(days.map((x, i) => [x.d, saidShort(talks[i], bigLeft(x))])), ...had };
 }
 /** 朋友点开的那一天，用发的人那件小事；存过自己东西的手机照自己的来。b：那天建除的字（「换一句」挑的是那四件里的，号接着往下排）。 */
 export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? [...DAY_TIP, ...jianTips(b)][Number(m[1])] : undefined; };

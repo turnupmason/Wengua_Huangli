@@ -50,7 +50,7 @@ export const isOp = (x: { name: string; event?: string }) => /手术|近视|激�
 /** 去庙里求、还愿的：办完说去过了，接着问下回哪天（N23 要什么）。 */
 export const TEMPLE = new Set<string | undefined>(['qiusi', 'qifu']);
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
-export const doneSay = (name: string, sang = false, event?: string) => (TEMPLE.has(event) ? '辛苦了，记下了' : sang ? '这几天辛苦了，好好歇一歇' : VAX.test(name) ? '打完了' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : /^(入职|报到|上任)/.test(name) ? '入职了，头几天慢慢来' : /^装修/.test(name) ? '装修开工了' /* 才砸第一锤，不是完工（N24-1） */ : `${name}办完了，记下了`);
+export const doneSay = (name: string, sang = false, event?: string) => (TEMPLE.has(event) ? '辛苦了，记下了' : sang ? '这几天辛苦了，好好歇一歇' : VAX.test(name) ? '打完了' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) || event === 'kaoshi' ? '考完就好，好好放松一下' : /^(入职|报到|上任)/.test(name) ? '入职了，头几天慢慢来' : /^装修/.test(name) ? '装修开工了' /* 才砸第一锤，不是完工（N24-1） */ : `${name}办完了，记下了`);
 /** 点开就选好「什么事」和日子。 */
 export const giftHash = (name: string, date: string) => `#/renqing?w=${encodeURIComponent(giftOf(name))}&d=${date}`;
 /** 办过了怎么说，照他自己的叫法：面试不叫「考过了」，提新车不叫「签过了」（N01-3、N02-8）。 */

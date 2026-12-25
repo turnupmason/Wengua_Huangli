@@ -21,7 +21,8 @@ const SHOTS = [
   // 公司首页（原仓库 WebWelcome.tsx）直接用本目录的 hero.webp、today.webp，它写着「2026 年 12 月 24 日的示例」；只要简体浅色，转 webp 时别的不用收
   ['today', '/#/today', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 1000, undefined, () => { const r = document.querySelector('.today-nav').getBoundingClientRect(); return [r.top - 12, r.top + 693]; }],
   ['app-month', '/#/pick?e=banjia&m=2027-04', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, scrollTo_('.alm-calnav, .alm-cal', 76)],
-  ['app-books', '/#/pick?e=banjia&m=2027-04&d=2027-04-29', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, async (p) => {
+  // 和页面上「从头推一遍」同一天：上面数出来的三票，这里是软件里的样子
+  ['app-books', '/#/pick?e=banjia&m=2027-04&d=2027-04-17', '2026-12-24T06:30:00+08:00', 'Asia/Shanghai', 800, async (p) => {
     await p.locator('.alm-basis-title', { hasText: /每部[书書]怎/ }).first().click(); await p.waitForTimeout(500);
     await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 80); });
   }],

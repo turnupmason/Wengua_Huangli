@@ -4,6 +4,7 @@
  */
 import { cutAfter } from '../../domain/cutAfter';
 import { Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { currentLang, toJian } from '../../domain/fanti';
@@ -181,7 +182,21 @@ export function resolvePath(base: string, href: string): string {
 }
 
 const PAGE_BLOCKS = 250;
-const TABLE_ROWS = 200;
+/**
+ * 大表先出前面约三屏，下面「看全部 N 行」（D-0047 第 108 条）。原来一律先出 200 行，一行十几行字的表照样几十屏。
+ * 行高按字数估：手机上一行约 20 字，四个字以内的短栏占 3 字，其余几栏平分；一栏至少 5 字，有十六字以上长句的至少 8 字（和下面几种栏宽一致）。剩得不多的整张出。
+ */
+const TABLE_LINES = 100;
+export function headRows(rows: string[][]): number {
+  const len = rows.reduce<number[]>((m, r) => { r.forEach((c, j) => { m[j] = Math.max(m[j] ?? 0, c.length); }); return m; }, []);
+  const short = len.filter((x) => x <= 4).length, share = (20 - 3 * short) / (len.length - short || 1);
+  let [n, cut, at] = [0, rows.length, 0];
+  rows.forEach((r, i) => {
+    n += Math.max(1, ...r.map((c, j) => (len[j] <= 4 ? 1 : Math.ceil(c.length / Math.max(len[j] > 16 ? 8 : 5, share))))) + 0.5;
+    if (cut === rows.length && n > TABLE_LINES && i >= 3) [cut, at] = [i, n];
+  });
+  return n - at > TABLE_LINES / 2 ? cut : rows.length;
+}
 /** 超过这么多段的长篇按节折叠（第三轮 J-26：《协纪》手机上约 75 屏，只能靠目录）。 */
 const FOLD_BLOCKS = 150;
 /** 表格合起来超过这么多行的也按节折叠（第五轮 J-07：《周公解梦》全部表格 988 条只有几十段，一口气铺开）。 */
@@ -205,30 +220,40 @@ export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: numbe
   return { level, owner };
 }
 
-/** 一节里有这么多个小标题、段数过了 FOLD_BLOCKS（或表格行数过了 FOLD_ROWS）的，节里按小标题再折一层。 */
+/** 一节里有这么多个小标题、段数过了 FOLD_BLOCKS（或表格行数过了 FOLD_ROWS、字数过了 SUB_CHARS）的，节里按小标题再折一层。 */
 const SUB_HEADS = 5;
+const SUB_CHARS = 10_000; // 段数不多、一段很长的（《协纪》卷三十四一节三万五千像素）
+const SUB_SIZE = 40;
+/** 一段有多少字。 */
+const blockChars = (b: Block) => (b.t === 'table' ? b.rows.flat().join('') : b.t === 'list' ? b.items.join('') : b.t === 'hr' ? '' : b.text).length;
 /**
  * 节里再折一层（第三十批第三轮）：《解梦大全》上篇一节 168 条、389 段，一点开十三万多像素。
  * 返回每段属于哪个小标题（小标题所在的下标）；-1 是不折的（节不大，或者是节里头一个小标题之前的话）。
+ * 折哪一级：从节下面那一级往下，头一个够五个、一个平均不过四十段的；都太大就取头一个够五个的
+ * （《鳌头》「丧葬山向」三级标题只有两个、四级的 132 个，原来不折，一节二十二万像素；D-0047 第 108 条）。
  */
 export function foldSub(blocks: Block[], fold: { level: number; owner: number[] }, min = FOLD_BLOCKS, heads = SUB_HEADS): number[] {
-  const n = new Map<number, [number, number, number]>(); // 节 → [段数, 小标题数, 表格行数加列表条数]
+  const n = new Map<number, { all: number; rows: number; chars: number; hs: number[] }>(); // 节 → 段数、表格行数加列表条数、字数、各级小标题数
   blocks.forEach((b, i) => {
     const o = fold.owner[i];
     if (o < 0 || o === i) return;
-    const c = n.get(o) ?? [0, 0, 0];
-    c[0]++;
-    if (b.t === 'h' && b.level === fold.level + 1) c[1]++;
-    if (b.t === 'table') c[2] += b.rows.length;
-    else if (b.t === 'list') c[2] += b.items.length; // 《解梦大全》下篇一节九百多条都是列表，段数不多
+    const c = n.get(o) ?? { all: 0, rows: 0, chars: 0, hs: [] };
+    c.all++;
+    c.chars += blockChars(b);
+    if (b.t === 'h') c.hs[b.level] = (c.hs[b.level] ?? 0) + 1;
+    if (b.t === 'table') c.rows += b.rows.length;
+    else if (b.t === 'list') c.rows += b.items.length; // 《解梦大全》下篇一节九百多条都是列表，段数不多
     n.set(o, c);
   });
+  const lv = new Map([...n].map(([o, c]) => {
+    const ls = c.all <= min && c.rows <= FOLD_ROWS && c.chars <= SUB_CHARS ? [] : [1, 2, 3, 4, 5, 6].filter((l) => c.hs[l] >= heads);
+    return [o, ls.find((l) => c.all / c.hs[l] <= SUB_SIZE) ?? ls[0]];
+  }));
   let cur = -1;
   return blocks.map((b, i) => {
-    const o = fold.owner[i];
-    const c = n.get(o);
-    if (o < 0 || o === i || !c || (c[0] <= min && c[2] <= FOLD_ROWS) || c[1] < heads) return (cur = -1); // 大不大和整篇折不折同一把尺
-    if (b.t === 'h' && b.level === fold.level + 1) cur = i;
+    const o = fold.owner[i], l = lv.get(o);
+    if (o < 0 || o === i || !l) return (cur = -1);
+    if (b.t === 'h' && b.level <= l) cur = b.level === l ? i : -1;
     return cur;
   });
 }
@@ -281,12 +306,12 @@ function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactN
 /** 按月排的吉日干支表（首列是正月、二月……）：表上先说一句怎么读（第六轮 J-04 x4：《象吉通书·开张店肆》满屏干支看不懂）。 */
 export const isMonthGzTable = (rows: string[][]) => rows.some((r) => /^(正|[二三四五六七八九十]|十一|十二|冬|腊)月$/.test(r[0] ?? '')) && rows.some((r) => r.slice(1).some((c) => GZ_CELL.test(c)));
 
-/** 「全部展开」一次最多再展开几节（第九轮 T8，v9-U3）。 */
+/** 「全部展开」一次最多再展开几节（第九轮 T8，v9-U3）、多少字（D-0047 第 108 条）。 */
 const OPEN_BATCH = 10;
-/** 长表先显示前 200 行，点「展开全部」再显示其余（手机上也不卡）。表比屏宽时上方提示可以左右滑。 */
-function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; hit: boolean; gz?: boolean }) {
-  const [all, setAll] = useState(hit);
-  const shown = all ? rows : rows.slice(0, TABLE_ROWS);
+const OPEN_CHARS = 120_000;
+/** 大表先出前面 cut 行，点「看全部」再出其余。表比屏宽时上方提示可以左右滑。 */
+function Table({ head, rows, il, line, cut, onAll, gz, readRow, tail }: { readRow?: number; head: string[]; rows: string[][]; il: (t: string) => ReactNode; line: number; cut: number; onAll: () => void; gz?: boolean; /** 跟在第几行下面的一块（「复制这一行」） */ tail?: { row: number; node: ReactNode } }) {
+  const shown = rows.slice(0, cut);
   const ref = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
   const [more, setMore] = useState(false);
@@ -369,12 +394,17 @@ function Table({ head, rows, il, line, hit, gz, readRow }: { readRow?: number; h
         <table>
           {/* 第三十批：短字栏的表头不长（七个字以内）就整行排，不跟着栏宽一两个字一折（《星历考原》「方位（地支）」折成六行） */}
           <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? `is-short${[...c].length <= 7 ? ' is-fit' : ''}` : longCols.has(j) ? 'is-long' : 'is-mid'}>{tidy(il(c))}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <tr data-row={line + j + 2} key={j}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}>{tidy(cell(c, n, r))}</td>)}</tr>)}</tbody>
+          <tbody>{shown.map((r, j) => <Fragment key={j}><tr data-row={line + j + 2}>{r.map((c, n) => <td key={n} className={shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}>{tidy(cell(c, n, r))}</td>)}</tr>{tail?.row === j && <tr className="dj-tail no-print"><td colSpan={head.length}>{tail.node}</td></tr>}</Fragment>)}</tbody>
         </table>
-        {rows.length > shown.length && (
-          <button type="button" className="dj-more-rows" onClick={() => setAll(true)}>展开全部 {rows.length} 行</button>
-        )}
       </div>
+      {rows.length > shown.length && (
+        <button type="button" className="dj-more-rows" onClick={() => {
+          flushSync(onAll);
+          // 按钮没了：焦点交给新出来的头一行，读屏、键盘接着往下
+          const tr = ref.current?.querySelector<HTMLElement>(`[data-row="${line + cut + 2}"]`);
+          if (tr) (tr.tabIndex = -1), tr.focus({ preventScroll: true });
+        }}>看全部 {rows.length} 行</button>
+      )}
     </div>
   );
 }
@@ -407,18 +437,18 @@ export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: 
   if (last >= from) out.set(last, { from, head });
   return out;
 }
-function CopySection({ text, cite, hit }: { text: () => string; cite: string; /** 搜索点进来的那一条，按钮跟在它后面 */ hit?: boolean }) {
+function CopySection({ text, cite, hit }: { text: () => string; cite: string; /** 搜索点进来的那一条（表里是一行），按钮跟在它后面 */ hit?: '条' | '行' }) {
   const [said, setSaid] = useState('');
   const put = (t: string) => void import('./toolShare').then((m) => m.copyWords(`${t}\n${cite}`)).then(setSaid);
-  if (hit) return <p className="dj-copy no-print"><button type="button" onClick={() => put(text())}>复制这一条，带出处</button><span role="status">{said}</span></p>;
-  return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => put(text())}>{text().length > 600 ? `复制整节（${text().length} 字），带出处` : '复制这一段，带出处'}</button><span role="status">{said}</span></p>;
+  if (hit) return <p className="dj-copy no-print"><button type="button" onClick={() => put(text())}>{tidy(`复制这一${hit}，带出处`)}</button><span role="status">{said}</span></p>;
+  return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => put(text())}>{tidy(text().length > 600 ? `复制整节（${text().length} 字），带出处` : '复制这一段，带出处')}</button><span role="status">{said}</span></p>;
 }
 /** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
 export const signNote = (src: string) => [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；');
 /** 繁体原文：换成简体会变的字占一成以上。 */
 // 逐字比：整段换了再按位置对，碰上换完长短不一的词、扩展区的字，后面全错位，简体篇也被当成繁体（《玉匣记》白话讲解露出过「换成简体看」）
 export const isFanText = (src: string) => { const s = [...src.replace(/\s/g, '').slice(0, 3000)]; return s.length > 100 && s.filter((c) => toJian(c) !== c).length > s.length * 0.05; }; // 白话里夹繁体原句的篇（《素问》各卷繁体字占一成上下）也给「换成简体看」，不再有的卷有、有的卷没有
-const JIAN_KEY = 'huangli.dj.jian';
+export const JIAN_KEY = 'huangli.dj.jian';
 
 interface Head { i: number; level: number; text: string; line: number }
 
@@ -435,7 +465,7 @@ export function readAt(path: string): { line: number; percent: number } | null {
   } catch { return null; }
 }
 function keepReadAt(path: string, line: number, percent: number) {
-  const all: Record<string, [number, number]> = JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') ?? {};
+  let all: Record<string, [number, number]> = {}; try { all = { ...JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') }; } catch { /* 存坏了：重新记 */ }
   delete all[path]; // 重新放到最后：最久没读的排在最前，满了先去掉
   all[path] = [line, percent];
   const keys = Object.keys(all);
@@ -631,9 +661,11 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const fold = useMemo(() => foldSections(blocks), [blocks]);
   const secs = fold ? blocks.flatMap((_, i) => (fold.owner[i] === i ? [i] : [])) : [];
   const sub = useMemo(() => (fold ? foldSub(blocks, fold) : []), [blocks, fold]);
+  const cuts = useMemo(() => blocks.map((b) => (b.t === 'table' ? headRows(b.rows) : 0)), [blocks]);
+  // 打开了的节、节里的小节、看了全部的大表，都按下标记在这一处：返回时照原样，「全部展开」一起打开
   const [open, setOpen] = useState<Set<number>>(() => {
-    if (!fold) return new Set();
     if (again) return new Set(again.dj.open);
+    if (!fold) return new Set();
     const lineAt = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) : -1;
     const t = lineAt >= 0 ? lineAt : secAt;
     return new Set([t >= 0 ? fold.owner[t] : secs[0], ...(t >= 0 && sub[t] >= 0 ? [sub[t]] : [])]); // 要跳到的那一段在节里的小节里：小节也打开
@@ -647,7 +679,13 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     return () => cancelAnimationFrame(f);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (i: number, on: boolean) => setOpen((o) => (o.has(i) === on ? o : new Set(on ? [...o, i] : [...o].filter((x) => x !== i))));
-  const allOpen = secs.every((i) => open.has(i));
+  // 还没全打开的节：自己折着，或者里头还有折着的小节、没出全的大表
+  const inner = useMemo(() => blocks.flatMap((b, i) => (sub[i] === i || (b.t === 'table' && cuts[i] < b.rows.length) ? [i] : [])), [blocks, sub, cuts]);
+  const todo = secs.filter((o) => !open.has(o) || inner.some((i) => fold!.owner[i] === o && !open.has(i)));
+  // 一次最多再展开这么多节，字数也封顶（《鳌头》十节一次摊开一百二十五万像素，电脑上三十多秒没反应）
+  const sizes = useMemo(() => { const n = new Map<number, number>(); if (fold) blocks.forEach((b, i) => n.set(fold.owner[i], (n.get(fold.owner[i]) ?? 0) + blockChars(b))); return n; }, [blocks, fold]);
+  let left = OPEN_CHARS;
+  const next = todo.slice(0, OPEN_BATCH).filter((o, k) => (left -= sizes.get(o) ?? 0) >= 0 || k === 0);
   // 第三十批：「全部展开」分两拨：先摊开头两节、按钮上说一声，再摊其余。原来十节一次渲染完才动（《梦林玄解》卷十一四万多像素，电脑上半秒、手机上更久没反应）。
   // 一节一拨反而慢：每拨都把已摊开的重画一遍。
   const [queue, setQueue] = useState<number[][]>([]);
@@ -658,6 +696,14 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     const f = requestAnimationFrame(() => { t = window.setTimeout(() => { setOpen((o) => new Set([...o, ...queue[0]])); setQueue((q) => q.slice(1)); }, 0); });
     return () => { cancelAnimationFrame(f); clearTimeout(t); };
   }, [queue]);
+  // 打印：打开着的节里，大表整张印出来
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => flushSync(() => setPrinting(e.type === 'beforeprint')); // 等 React 自己排队就赶不上了
+    window.addEventListener('beforeprint', on);
+    window.addEventListener('afterprint', on);
+    return () => { window.removeEventListener('beforeprint', on); window.removeEventListener('afterprint', on); };
+  }, []);
   const jump = (i: number) => {
     if (fold) toggle(fold.owner[i], true), sub[i] >= 0 && toggle(sub[i], true);
     else if (i + 20 > limit) setLimit(i + PAGE_BLOCKS);
@@ -712,9 +758,13 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     const e = ends.get(i);
     const at = i === hitAt && cite ? [...ends].find(([to, x]) => x.from <= i && i <= to) : undefined;
     const found = at && hitText(blocks, at[1].from, at[0], line ?? undefined);
-    return cite && (e || found) ? <Fragment key={i}>{plain(b, i)}{found && <CopySection hit text={() => found} cite={cite(at[1].head)} />}{e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} />}</Fragment> : plain(b, i);
+    // 按钮跟在真抄的那一条后面：列表进那一条里头，表格在那一行下面（r26h-3：原来在整张列表底下，抄的却是头一条）
+    const inside = b.t === 'list' || b.t === 'table';
+    const copy = cite && found ? <CopySection hit={b.t === 'table' ? '行' : '条'} text={() => found} cite={cite(at[1].head)} /> : null;
+    const body = plain(b, i, inside ? copy : null);
+    return cite && (e || copy) ? <Fragment key={i}>{body}{!inside && copy}{e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} />}</Fragment> : body;
   };
-  const plain = (b: Block, i: number): ReactNode => {
+  const plain = (b: Block, i: number, copy: ReactNode = null): ReactNode => {
           const at = { 'data-line': b.line };
           switch (b.t) {
             case 'h': {
@@ -727,12 +777,12 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return <blockquote key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{tidy(il(s))}</Fragment>)}</blockquote>;
             case 'list': {
               const L = b.ordered ? 'ol' : 'ul';
-              // 缩进的子项不编号
-              return <L key={i} {...at}>{b.items.map((s, j) => (s.startsWith(SUB) ? <li key={j} className="dj-sub">{tidy(il(s.slice(1)))}</li> : <li key={j}>{tidy(il(s))}</li>))}</L>;
+              // 缩进的子项不编号；搜索点进来的那一条记上行号，框、焦点、按钮都跟着它
+              return <L key={i} {...at}>{b.items.map((s, j) => { const sub = s.startsWith(SUB), hit = i === hitAt && line === b.line + j; return <li key={j} className={sub ? 'dj-sub' : undefined} data-row={hit ? line : undefined}>{tidy(il(sub ? s.slice(1) : s))}{hit && copy}</li>; })}</L>;
             }
             case 'table': {
-              const hit = !!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line;
-              return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} readRow={hit ? resume?.readRow : undefined} hit={hit} gz={gz} />;
+              const hit = !!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line; // 要跳到的那一行在这张表里：整张出
+              return <Table key={i} head={b.head} rows={b.rows} il={il} line={b.line} readRow={hit ? resume?.readRow : undefined} cut={hit || printing || open.has(i) ? b.rows.length : cuts[i]} onAll={() => toggle(i, true)} gz={gz} tail={copy && line ? { row: line - b.line - 2, node: copy } : undefined} />;
             }
             case 'code':
               return <pre key={i} {...at}><code>{marked(b.text, terms)}</code></pre>;
@@ -764,7 +814,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           <p className="dj-fold-all">
             全篇 {secs.length} 节
             {/* 第九轮 T8（v9-U3）：小节多的长篇（《协纪》第二篇展开后五万多像素，WebKit 几次崩）一次只多展开 10 节 */}
-            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (allOpen) return setOpen(new Set()); const todo = secs.filter((x) => !open.has(x)).slice(0, OPEN_BATCH); setQueue([todo.slice(0, 2), todo.slice(2)].filter((x) => x.length)); }}>{queue.length ? '正在展开…' : allOpen ? '全部收起' : secs.length - open.size > OPEN_BATCH ? `再展开 ${OPEN_BATCH} 节（还有 ${secs.length - open.size} 节）` : '全部展开'}</button>
+            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? `再展开 ${next.length} 节（还有 ${todo.length} 节）` : '全部展开'}</button>
           </p>
         )}
         {fold

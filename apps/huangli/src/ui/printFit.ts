@@ -9,6 +9,9 @@ const PAGE_W = 186, PAGE_H = 273; // A4 减四边各 12mm（@page 的页边）�
 export const pagesOf = (h: number): number => Math.max(1, Math.ceil((h - 0.07) / 0.93 - 1e-6));
 /** 收紧以后页数会少才收；量不出来的（0）不收。 */
 export const shouldTighten = (normal: number, tight: number): boolean => normal > 0 && tight > 0 && pagesOf(tight) < pagesOf(normal);
+/** 客户单（第三十三批 4）排满一页：一页按美国信纸的高算（比 A4 矮 18mm），两种纸都不多出一页。放得下照平常的；放不下收紧；收紧还放不下的不撑满，照常分页。 */
+export const clientFit = (normal: number, tight: number): 'asis' | 'tight' | 'long' => (normal <= LETTER ? 'asis' : tight <= 1 ? 'tight' : 'long');
+const LETTER = 0.935;
 
 /** 样式表里的媒体条件改成「正在打印」的样子：带 print 的一律生效，只给屏幕的一律不生效，按宽度的不动（框就是版心那么宽）。 */
 export function asPrint(rules: CSSRuleList): void {
@@ -49,12 +52,14 @@ export async function measurePrint(sheet: HTMLElement): Promise<[number, number]
     let host: Element = d.body;
     for (const e of chain) host = host.appendChild(d.importNode(e, false));
     const copy = host.appendChild(d.importNode(sheet, true));
-    copy.classList.remove('ps-tight');
+    copy.classList.remove('ps-tight', 'ps-long');
+    copy.style.minHeight = '0'; // 客户单平常撑满一页，这里要量它自己有多高
     void copy.offsetHeight; // 先排一遍，字体才开始取
     await Promise.race([wait(1500), d.fonts?.ready]);
     const page = f.getBoundingClientRect().height;
     const normal = copy.getBoundingClientRect().height / page;
     copy.classList.add('ps-tight');
+    copy.classList.remove('ps-big', 'ps-one'); // 一两件的放大排法放不下，收紧时按三件那样排
     return [normal, copy.getBoundingClientRect().height / page];
   } finally {
     f.remove();

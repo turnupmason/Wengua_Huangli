@@ -77,7 +77,8 @@ function installPublicDay(date: string, rules = RULESET_TAG) {
 it('通用快照按用户的顺序复用日签、时辰与常看，个人与海外结果单独请求', async () => {
   const date = '2027-02-11';
   setZone('Asia/Shanghai');
-  const network = vi.fn().mockImplementation(async () => Response.json({ days: [] }));
+  // 时辰的答复要是这一天的才算数（第三十三批 8.01：空壳、错日当没取到），假答复带上日期
+  const network = vi.fn().mockImplementation(async () => Response.json({ date, days: [] }));
   vi.stubGlobal('fetch', network);
   const x = installPublicDay(date);
   await expect(fetchOften(date, 1, [{ e: 'titou' }, { e: 'chuxing' }])).resolves.toEqual({

@@ -5,7 +5,7 @@
 import { follow } from '../../domain/fanti';
 import { haptic } from '../../services/haptic';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
-import { BAND, PAD, footH, inNight, isNight, noWidow, paintFooter, paintLeaf, qrOf, renderPng, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
+import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, tailHalf } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -20,15 +20,14 @@ export interface ToolCard {
   file: string;
   /** 二维码（第六轮 E-33：合婚图和选日子、今日图一样带二维码，扫了打开这个工具；不带两人的生日）。 */
   qr?: { url: string; caption: string };
+  /** 逐行的单子（做七排期、过年安排、全年一览）：每行都要，图随内容加高；不给的是 3:4，最多三块话。 */
+  list?: boolean;
   /** 白事（做七排期）：素色，不用红框红字（fix14 K12，x9：发家族群用红色长辈会说不吉利）。 */
   sang?: boolean;
   /** 图底那句；不给就是 CARD_NOTE（f30-1：小儿关煞写「旧时民俗，和孩子的健康无关」）。 */
   note?: string;
 }
 
-const W = 1080;
-const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
-const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 /** 白事素色：灰墨框、灰墨字，白底（和选日子丧事分享图同一个灰，shareImage.ts SANG）。 */
 const SANG = '#4a4a46';
 /** 这张图的品牌、边框、网址用什么颜色、什么底色。 */
@@ -36,7 +35,7 @@ const SANG = '#4a4a46';
 export const cardInk = (x: Pick<ToolCard, 'sang'>) => (x.sang ? { ink: SANG, bg: '#fafaf8' } : { ink: '#1d2c28', bg: '#fffcf4' });
 /** 折行，超过 maxRows 行截断加省略号（第八轮 U3：和今日、选日子的分享图同一个折行，数字、时辰、年份、括号短注不拆；末行不留孤字）。 */
 export function wrapRows(measure: (s: string) => number, text: string, width: number, maxRows: number): string[] {
-  const rows = noWidow(wrapLine(measure, text, width), text);
+  const rows = fold(measure, text, width);
   // f30-5：倒数第二行逗号后只剩一两个字（「…（三月十三），按农｜历过世那天算」）：挪到末行，从逗号后断
   const n = rows.length, a = rows[n - 2] ?? '', k = Math.max(a.lastIndexOf('，'), a.lastIndexOf('；')), tail = a.slice(k + 1);
   if (k > 0 && tail && tail.length <= 2) {
@@ -51,8 +50,7 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
   return rows;
 }
 
-/** 图底和复制文字末尾的那句，各处同一句（f30-5：原来图上「只作民俗文化参考」、文字「仅作参考」）。 */
-export const CARD_NOTE = '传统说法，只作民俗文化参考';
+export { CARD_NOTE } from '../../domain/shareImage';
 /** 一条白话收尾：只有一句的不带句号，几句的末尾补上句号——图上、复制的文字里每条一个样（f30-5）。 */
 export const cardLine = (s: string) => (/[。！？]/.test(s.slice(0, -1)) ? s.replace(/([^。！？…」』）》])$/, '$1。') : s.replace(/。$/, ''));
 /** 连着的两个标点挤掉半个字的空（「怕。「水」」「」，」），和页面上一样；切成几段，每段前收回半个字。 */
@@ -66,15 +64,23 @@ export function bigSize(measure: (s: string, size: number) => number, big: strin
   return [84, 76, 68, 64].find((s) => measure(big.slice(0, i - 1), s) <= width && measure(big.slice(i), s) <= width) ?? 0;
 }
 
-/** 版式同今日、选日子的分享图：一页黄历，顶条写工具名，正中大字结论，下面几条白话，底部撕页栏（2026-12-17 改版）。 */
+/** 一条话分成小标题和话：「工作：有贵人」冒号前短的写在上头一行小字，后面的写大字；没有冒号的、有几个冒号的整条是话。 */
+const partOf = (s: string): [label: string, body: string] => { const m = /^([^：，。；]{1,14})：([^：]+)$/su.exec(s); return m ? [m[1], m[2]] : ['', s]; };
+/** 三块话的字号、行距、块间空；AIR 是结论上下、话上下最少留的空。 */
+const BODY = 44, LINE = 62, GAP = 64, AIR = 36;
+/**
+ * 一张推算图，和今日、选日子的同一页黄历：顶条写工具名，正中大字结论，底下最多三块话，撕页栏。3:4。
+ * r14h-7（发给家里人字又小又挤）：放不下就少说一块，不缩字、不截半句；多于三条的，带小标题的是答案，先印。
+ * 逐行的单子（list：做七排期、过年安排、全年一览）行行都要，图随内容加高。
+ */
 function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   canvas.width = W;
   const ctx = canvas.getContext('2d')!;
   const m = (s: string) => ctx.measureText(s).width;
-  // 先量好大字、小字、每条白话各几行，图随内容加高，不在半句处截断（第四轮 E-12：合婚、解梦截成「没有…」「可能…」）
   const bigW = W - PAD * 2 - 160;
-  // f30-5：冒号后的结论一行放不下时，字小一号，不在「多半是有／事让你…」的半句处断
-  const size = bigSize((s, n) => { ctx.font = `700 ${n}px ${SERIF}`; return m(s); }, x.big, bigW) || 84, step = Math.round(size * 100 / 84);
+  // 结论一行放得下的，越短字越大（名字三个字 180 号）；f30-5：放不下的小一号，不在「多半是有／事让你…」的半句处断
+  const at = (n: number) => { ctx.font = `700 ${n}px ${SERIF}`; return bigCut(x.big) ? 0 : m(x.big); };
+  const size = (x.list ? undefined : [180, 148, 120, 108, 96].find((n) => { const w = at(n); return w > 0 && w <= (n > 96 ? 760 : bigW); })) ?? (bigSize((s, n) => { ctx.font = `700 ${n}px ${SERIF}`; return m(s); }, x.big, bigW) || 84), step = Math.round(size * 100 / 84);
   ctx.font = `700 ${size}px ${SERIF}`;
   // 大字折两行时，句中有逗号且两半都放得下就在逗号后断（「梦见一条蛇在水里，」「我坐船过河」）
   const fit = wrapRows(m, x.big, bigW, 2);
@@ -85,67 +91,61 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const colon = !cut && fit.at(-1)?.endsWith('…') && !x.big.endsWith('…') ? x.big.indexOf('：') : -1;
   const big = colon > 0 ? wrapRows(m, x.big.slice(colon + 1), bigW, 2) : fit.length > 1 && cut ? [x.big.slice(0, cut), x.big.slice(cut)] : fit;
   ctx.font = `40px ${SANS}`;
-  const sub = [colon > 0 ? x.big.slice(0, colon) : '', x.sub ?? ''].filter(Boolean).flatMap((s) => wrapRows(m, s, W - PAD * 2 - 160, 3));
-  ctx.font = `38px ${SANS}`;
-  const items = x.lines.map((line) => wrapRows(m, cardLine(line), W - PAD * 2 - 200, 10)); // 末行孤字 wrapRows 里已管
-  const yBig = PAD + BAND + 150;
-  // 没有大字也没有小字的（f30-5：原来没大字时整张图画不出来）：不画那道虚线，几条话直接从顶条下面起
-  const bare = !big.length && !sub.length;
-  const yRule = bare ? PAD + BAND + 26 : yBig + (big.length - 1) * step + sub.length * 56 + 70 + (sub.length ? 12 : 0); // 小字离大字远一点（f30-5：原来贴着）
-  const top = yRule + 84;
-  const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
-  canvas.height = top + need + footH(!!qrOf(x.qr?.url)) + PAD; // 不设最低高度：内容少就短，不在下面空一大块
+  const sub = [colon > 0 ? x.big.slice(0, colon) : '', x.sub ?? ''].filter(Boolean).flatMap((s) => wrapRows(m, s, bigW, x.list ? 3 : 2));
+  const headH = (big.length ? size * 0.86 + (big.length - 1) * step + 10 : 0) + (sub.length ? 78 + (sub.length - 1) * 56 : 0);
+  const y0 = PAD + BAND, foot = footH(!!qrOf(x.qr?.url));
+  const say = x.lines.map(cardLine);
+  ctx.font = ROW.font;
+  const rows = x.list ? say.map((l) => wrapRows(m, l, ROW.width, 10)) : []; // 末行孤字 wrapRows 里已管
+  // 三块话：先量，放得下才印
+  type Block = { label: string; rows: string[]; h: number };
+  const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 10); return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
+  const tall = (bs: Block[]) => bs.reduce((n, b) => n + b.h, 0) + GAP * Math.max(0, bs.length - 1);
+  const gaps = headH ? 4 : 2, room = 1440 - PAD - foot - y0 - headH - gaps * AIR;
+  const all = x.list ? [] : say.filter((l) => !big.length || partOf(l)[1] !== partOf(x.big)[1] /* 和大字说的是同一句的不再说一遍 */).map(block), kept = new Set<Block>();
+  for (const b of all.length > 3 ? [...all.filter((b) => b.label), ...all.filter((b) => !b.label)] : all) if (kept.size < 3 && tall([...kept, b]) <= room) kept.add(b);
+  const blocks = all.filter((b) => kept.has(b));
+  // 单子随内容加高；3:4 的把空处匀成四份：结论上下、虚线到话、话到撕页线
+  const free = x.list ? 0 : (room - tall(blocks)) / gaps + AIR;
+  const top = y0 + (x.list ? (headH ? 78 + headH + 60 : 26) : headH ? headH + free * 2 : 0); // 虚线（没有大字也没有小字的不画，f30-5）
+  canvas.height = x.list ? top + 84 + rowsH(rows) + 12 + foot + PAD : 1440;
   const h = canvas.height;
-  const night = !x.sang && isNight(); // 手机用深色的，这张也出深色（r35-F）；丧事照旧素色
-  const [ink, main, sub2, dot] = night ? ['#f4ecd6', '#f1eadb', '#d3cbb9', '#e0bd7a'] : [cardInk(x).ink, '#1f1c17', '#4a453c', '#7a5a22'];
   paintLeaf(ctx, h, { left: x.tool, sang: x.sang });
   ctx.textBaseline = 'alphabetic';
-  const center = (s: string, y: number, font: string, color: string) => {
-    ctx.textAlign = 'center';
-    ctx.font = font;
-    ctx.fillStyle = color;
-    // 连着的标点挤紧后再居中
-    const segs = squeezed(s), half = parseInt(/(\d+)px/.exec(font)![1], 10) / 2;
-    let at = W / 2 - (segs.reduce((n, t) => n + m(t), 0) - half * (segs.length - 1)) / 2;
+  // 连着的标点挤掉半个字的空（f30-1）；上吉、次吉用绿字，一眼挑得出（r33e-6）
+  const write = (r: string, x0: number, y: number, px: number, color: string) => {
     ctx.textAlign = 'left';
-    for (const t of segs) { ctx.fillText(t, at, y); at += m(t) - half; }
+    for (const seg of squeezed(r)) { for (const t of seg.split(/(上吉|次吉)/)) { ctx.fillStyle = /^[上次]吉$/.test(t) && !x.sang ? '#2f6b4a' : color; ctx.fillText(t, x0, y); x0 += m(t); } x0 -= px / 2; }
   };
-  let y = yBig;
-  for (const r of big) {
-    center(r, y, `700 ${size}px ${SERIF}`, main);
-    y += step;
-  }
-  y -= step - 78;
-  for (const r of sub) {
-    center(r, y, `40px ${SANS}`, sub2);
-    y += 56;
-  }
-  if (!bare) rule(ctx, yRule);
-  ctx.textAlign = 'left';
-  ctx.font = `38px ${SANS}`;
-  y = top;
-  for (const rows of items) {
-    ctx.fillStyle = dot;
-    ctx.save();
-    ctx.translate(PAD + 84, y - 13);
-    ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-6, -6, 12, 12);
-    ctx.restore();
-    ctx.fillStyle = main;
-    for (const r of rows) {
-      // 上吉、次吉用绿字，一眼挑得出（r33e-6）
-      let at = PAD + 120 - (/^[「『（《]/.test(r) ? 19 : 0); // 行首的开括号顶到左边线，和页面上一样（f30-1：合婚图上「（次吉）」折到行首缩进半个字）
-      for (const seg of squeezed(r)) { for (const s of seg.split(/(上吉|次吉)/)) { ctx.fillStyle = /^[上次]吉$/.test(s) && !x.sang ? (night ? '#9cc9a5' : '#2f6b4a') : main; ctx.fillText(s, at, y); at += m(s); } at -= 19; /* 半个字（38px） */ }
-      y += 56;
-    }
-    y += 24;
-  }
-  paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: x.note ?? CARD_NOTE, accent: ink });
+  const center = (s: string, y: number, font: string, px: number, color: string) => {
+    ctx.font = font;
+    const segs = squeezed(s);
+    write(s, W / 2 - (segs.reduce((n, t) => n + m(t), 0) - (px / 2) * (segs.length - 1) - tailHalf(ctx, s)) / 2, y, px, color);
+  };
+  const main = '#1f1c17';
+  let y = y0 + (x.list ? 78 : free) + (big.length ? size * 0.86 : -38);
+  for (const r of big) { center(r, y, `700 ${size}px ${SERIF}`, size, main); y += step; }
+  y += 78 - (big.length ? step : 0);
+  for (const r of sub) { center(r, y, `40px ${SANS}`, 40, '#4a453c'); y += 56; }
+  if (headH) rule(ctx, top);
+  // 行首的开括号顶到左边线
+  const line = (r: string, x0: number, yy: number, px: number) => write(r, x0 - (/^[「『（《]/.test(r) ? px / 2 : 0), yy, px, main);
+  if (x.list) paintRows(ctx, rows, top + 84, (r, x0, yy) => line(r, x0, yy, 38));
+  y = top + free;
+  blocks.forEach((b, i) => {
+    if (i) { ctx.fillStyle = RULE; ctx.fillRect(IL, y - GAP / 2 - 1, IR - IL, 2); }
+    if (b.label) { ctx.font = `36px ${SANS}`; ctx.fillStyle = '#6e675b'; ctx.textAlign = 'left'; ctx.fillText(b.label, IL, y + 32); }
+    ctx.font = `600 ${BODY}px ${SERIF}`;
+    if (blocks.length === 1 && !b.label && b.rows.length === 1) center(b.rows[0], y + 38, `600 ${BODY}px ${SERIF}`, BODY, main); // 只有一句的跟着大字居中（「往后也好好过」）
+    else b.rows.forEach((r, k) => line(r, IL, y + (b.label ? 90 : 38) + k * LINE, BODY));
+    y += b.h + GAP;
+  });
+  paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: x.note, accent: cardInk(x).ink });
 }
 
 /** 给测试用：直接往一张画布上画。 */
 export { draw as drawToolCard };
-const paint = (x: ToolCard) => (x.sang ? (c: HTMLCanvasElement) => draw(c, x) : inNight((c) => draw(c, x)));
+const paint = (x: ToolCard) => (c: HTMLCanvasElement) => draw(c, x);
 
 /** 画好后：能分享文件就调系统分享，否则下载 PNG（与选日子的分享图同一个出口，繁体设置下图上的字也转繁体）。 */
 export async function shareCard(x: ToolCard) {
@@ -157,7 +157,7 @@ export async function shareCard(x: ToolCard) {
   return sharePng(paint(x), `问卦黄历-${x.file}.png`);
 }
 
-/** 只画不送：选日子免费预告那一天的分享图（按钮自己出预览）。 */
+/** 只画不送：「今天对我」、满 100 天那两张（按钮自己出预览）。 */
 export const toolCardFile = (x: ToolCard) => renderPng(paint(x), follow(`问卦黄历-${x.file}.png`));
 
 /** 用户选择的是复制，失败时保留当前页面和原文。 */

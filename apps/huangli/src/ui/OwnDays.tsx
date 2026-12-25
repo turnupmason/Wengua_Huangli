@@ -12,7 +12,8 @@ import { nextSpring } from '../domain/nearBest';
 import { zuoqi } from '../domain/zuoqi';
 import { fetchOften } from '../services/api';
 import { FAMILY_HASH, addFamily, cleanName, useFamily } from '../services/family';
-import { answerOf, useOpen } from '../services/homeLine';
+import { answerOf, oldDay, putAsk, useOpen } from '../services/homeLine';
+import { calIn } from '../services/nextAsk';
 import { chongSay, deathDay } from '../services/homePlan';
 import { holidayDefault } from '../services/holidayRegion';
 import { useJia, zhuOf } from '../services/jia';
@@ -22,6 +23,7 @@ import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { turnOn } from '../services/remind';
 import { useRemote } from './common';
 import { DateBox } from './DateBox';
+import { Dropped, type Gone } from './Dropped';
 import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
 import type { Season } from '../domain/season';
 import { tidy, tidyUser } from './tidy';
@@ -95,6 +97,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   const [more, setMore] = useState(false);
   const [fin, setFin] = useState<Coming | null>(null);
   const [err, setErr] = useState('');
+  const [gone, setGone] = useState<Gone | null>(null);
   const [sealed, setSealed] = useState(''); // 刚定的那一下盖个「定」字，和别的事一样
   // 只有冲自己的才去掉；冲家里别人的照列，写明谁避一避（r18c-1：填了妈的生日，初八就悄悄不见了）
   const myZhi = zhuOf(jia)?.gz?.[1], chong = (d: string) => !!myZhi && CHONG(dayGz(d)[1]) === myZhi;
@@ -111,17 +114,22 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   const hrs = useRemote<Record<string, string>>(at.length ? `kaiat:${at[0]}|${JSON.stringify(jia)}` : null, async () => { const [{ dayHours, OWN_AT }, { seasonHour }] = await Promise.all([import('../services/homePlan'), import('../domain/season')]); const h = await dayHours(at); return Object.fromEntries(Object.entries(h).map(([d, v]) => [d, seasonHour({ hour: OWN_AT[name] } as Season, v)])); }).data;
   const save = (d: string) => {
     if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}&d=${d}` }])) return setErr(NO_SAVE);
+    // 换一天：别处记着的旧那份一起去掉；旧的放进过手机日历的，记着叫他删（34h-1）
+    const was = mine.filter((x) => x.date !== d), left = was.find(calIn)?.date ?? was.map(oldDay).find(Boolean);
+    was.forEach((x) => x.drop());
+    if (left && left !== d) putAsk(`旧|${name}|${d}`, left);
     setErr(''); setSel(''); setSwap(false); setSealed(d);
   };
   if (fin) return <DoneEarly item={fin} today={today} close={() => setFin(null)} />;
   const it = mine[0], left = it ? daysTo(it.date, today) : 0;
+  if (gone && !mine.length) return <section className="pick-fixed" aria-label="取消了的日子"><Dropped x={gone} today={today} again={() => setGone(null)} /></section>;
   if (it && !swap) return (
     <section className="pick-fixed" aria-label="已定的日子">
       <h3>{tidyUser(`${name}已定 ${mdOf(it.date)}（${weekOf(it.date)}）`)}</h3>
       <i className={`pick-stamp${sealed === it.date ? ' is-new' : ''}`} aria-hidden="true">定</i>
       <p>{left > 1 ? <span className="pick-left">{'还有 '}<b>{left}</b>{' 天。'}</span> : left ? '就是明天。' : '就是今天。'}</p>
       <NextThing name={name} date={it.date} today={today} hash={it.hash} />
-      <p className="pick-small"><button type="button" className="dj-inline" onClick={() => setFin(it)}>{`${name}：已经办完了`}</button><button type="button" className="dj-inline" onClick={() => setSwap(true)}>换一天</button><button type="button" className="dj-inline" onClick={it.drop}>取消定日</button></p>
+      <p className="pick-small"><button type="button" className="dj-inline" onClick={() => setFin(it)}>{`${name}：已经办完了`}</button><button type="button" className="dj-inline" onClick={() => setSwap(true)}>换一天</button><button type="button" className="dj-inline" onClick={() => { setGone({ ...it, cal: calIn(it) && !hasNativeBridge() }); it.drop(); }}>取消定日</button></p>
     </section>
   );
   if (!it && past && !more) return <><DoneAsk item={past} today={today} /><p className="alm-state">{tidy(`${doneOnce(name)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={() => setMore(true)}>再挑一天</button></p></>;
