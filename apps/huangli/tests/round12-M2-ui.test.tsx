@@ -108,7 +108,7 @@ describe('进提醒页停在那一格', () => {
     cleanup(); location.hash = '#/tixing?to=desk';
     render(<RemindView />); expect(first()).toMatch(/^放到桌面和锁屏/);
     cleanup(); location.hash = '#/tixing';
-    render(<RemindView />); expect(first()).toMatch(/^家里的日子/);
+    render(<RemindView />); expect(first()).toMatch(/^每天说一句/);
     cleanup(); app = false; location.hash = '#/tixing?to=day';
     render(<RemindView />); expect(first()).toMatch(/^订到手机日历里/);
     const on = () => [...document.querySelectorAll<HTMLInputElement>('.remind-feeds input')].map((x) => x.checked);
