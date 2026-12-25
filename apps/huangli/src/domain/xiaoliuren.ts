@@ -5,6 +5,8 @@
  * - 《鳌头通书》「六壬时诀」（书页 584–585）：docs/knowledge/zeri/B013/part6-时家与年月日神煞.md:207–218，data B013-v7-shijia.json `xiaoliuren`（断语为录入时的概括）。
  * AI 录入整理；创始人 2026-12-06 授权默认审定。占卜类，只列书上的说法，不进择日（择日里小六壬空亡只提醒，见 server/yuxiaji.ts d28Tips）。
  */
+import { MON_CN, dayCn } from './lunarNext';
+export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
@@ -45,9 +47,6 @@ export function lunarOf(date: string, time: string) {
   return { month: Math.abs(month), leap: month < 0, day: l.getDay() as number, zhi: l.getTimeZhi() as string };
 }
 
-// 第八轮 P13／F39：简体农历月名和全站同一叫法「冬月」「腊月」（繁体由 fanti.ts 换回十一月、十二月）
-export const MON_CN = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-export const dayCn = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[d - 1]}` : d < 20 ? `十${'一二三四五六七八九'[d - 11]}` : d === 20 ? '二十' : d < 30 ? `廿${'一二三四五六七八九'[d - 21]}` : '三十');
 
 /** 掐算三步的白话。 */
 export function stepsSay(x: Xlr): string[] {

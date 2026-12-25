@@ -27,7 +27,7 @@ describe('宋体', () => {
     const [a, b, book, sc] = out.split(/\r?\n/);
     expect(a).toBe(b);
     const han = (xs: string[]) => [...new Set((['tw', 'hk'] as const).flatMap((r) => xs.flatMap((x) => [...toFanFor(r)(x)])))].filter((c) => /[\u3400-\u4dbf\u4e00-\u9fff]/.test(c));
-    expect(han([...EVENTS.map((e) => e.label), ...[...readFileSync('src/ui/dianji/DianjiView.tsx', 'utf8').matchAll(/label: '([^']+)'/g)].map((m) => m[1])]).filter((c) => !a.includes(c)).join('')).toBe('');
+    expect(han([...EVENTS.map((e) => e.label), ...[...readFileSync('src/ui/dianji/toolList.ts', 'utf8').matchAll(/label: '([^']+)'/g)].map((m) => m[1])]).filter((c) => !a.includes(c)).join('')).toBe('');
     const heads = readdirSync('../../docs/dianji').filter((f) => f.endsWith('.md')).flatMap((f) => readFileSync(`../../docs/dianji/${f}`, 'utf8').match(/^#+ .*$/gm) ?? []);
     expect(han(heads).filter((c) => !(a + book + sc).includes(c)).join('')).toBe('');
     expect(readFileSync('src/app.css', 'utf8')).toMatch(/:lang\(zh-Hant\)[^{]*\{\s*--hd: [^;]*'Songti TC'[^;]*'WG Fan', 'Noto Serif SC', 'WG Fan Book'/);

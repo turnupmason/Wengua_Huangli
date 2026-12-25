@@ -173,9 +173,10 @@ describe('第一次要取资料：点下去马上有话，没取到能重试（�
     const waiting: ((e: Error) => void)[] = [];
     vi.stubGlobal('fetch', vi.fn((u: string) => (mode === 'ok' ? good(u) : new Promise((_, no) => waiting.push(no)))));
     render(<Fresh id={id} />);
+    await screen.findByRole('button', { name: label }, { timeout: 20000 }); // 每样各自成包（2026-12-25）：表单先到
     fill[id]();
     fireEvent.click(screen.getByRole('button', { name: label }));
-    const btn = await screen.findByRole('button', { name: '正在查…' });
+    const btn = await screen.findByRole('button', { name: id === 'qiming' ? /^正在(取字|查)…$/ : '正在查…' });
     expect((btn as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getAllByRole('status').map((x) => x.textContent).join('')).toContain('正在查');
     const cut = async () => { for (let i = 0; i < 40 && !screen.queryByRole('alert'); i++) { waiting.splice(0).forEach((no) => no(new TypeError('Failed to fetch'))); await act(() => new Promise((r) => setTimeout(r, 100))); } };

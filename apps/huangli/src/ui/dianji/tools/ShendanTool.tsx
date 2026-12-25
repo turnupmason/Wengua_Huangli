@@ -22,7 +22,7 @@ const CalendarButton = lazyRetry(() => import('../../AddToCalendar').then((m) =>
 late(() => CalendarButton.preload());
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
-const calc = late(() => Promise.all([import('../../../domain/xiaoliuren'), import('../../../domain/shendan'), import('../../../domain/lunarNext')]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
+const calc = late(() => Promise.all([import('../../../domain/shendan'), import('../../../domain/lunarNext')]).then(([a, b]) => ({ ...a, ...b })));
 
 type Mode = 'day' | 'month' | 'name';
 type F = { mode: Mode; date: string; name: string };
