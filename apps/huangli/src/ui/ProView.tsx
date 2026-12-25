@@ -1457,7 +1457,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
             </div>
           )}
           {c.type === 'zaozang' && c.items.includes('shuzao') && shanSelect('房子坐山（竖造）', c.shan, (s) => set({ shan: s }))}
-          {hasFen(c) && shanSelect('坟背靠的方向（坐山；安葬，选填）', fen, (s) => set({ fen: s.shan ? s : null }), true)}
+          {hasFen(c) && shanSelect('坟背靠的方向（坐山）　选填', fen, (s) => set({ fen: s.shan ? s : null }), true)}
           {/* fix16 C1-19：选日子里填过坟背靠的方向的，可一键带入（同下面过世的人生日） */}
           {hasFen(c) && !fen?.shan && pickFen && <button type="button" className="pro-later" onClick={() => set({ fen: { shan: pickFen, jian: SHAN_JIAN[pickFen] ? ZHENG_XIANG : '' } })}>带入「选日子」里填的坟背靠的方向（坐{pickFen}山）</button>}
           {needs.has('shan') && <p className="pro-why">{tidy(`候选日按坐山筛。${c.type === 'sangshi' ? '' : '竖造看房子、安葬看坟，不是同一座山的分开选。'}下面另列《永吉通书》和《剋择讲义》的坐山表，供对照。`)}</p>}
@@ -2505,7 +2505,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
           </details>}
           {!li && (good.length <= 2 || poor) && later && !capShut && <button type="button" className="pro-later" onClick={() => onLater(shiftMonth(months[months.length - 1], 1))}>{poor ? `再往后看 ${c.months} 个月 ›` : `这一项往后看 ${c.months} 个月`}</button>}
           {/* 第八轮 F31、K16-2（u5-T3）：好日子少或都只是「平」，整份多看几个月 */}
-          {!li && (good.length <= 2 || bestTier === '平') && onMore && !choice.from && <button type="button" className="pro-later" onClick={onMore}>整份多看几个月（改看 6 个月）</button>}
+          {!li && (good.length <= 2 || bestTier === '平') && onMore && !choice.from && <button type="button" className="pro-later" onClick={onMore}>整份改看 6 个月</button>}
           {lateBy > 0 && <p className="pro-why">{tidy(["单看「", shortLabel(it.label), "」，最好的是", md(alone!.date), "（", tierOf(alone!), "）；放在「", shortLabel(bound!.label), dated ? "」之后，最近能用的是" : "」之后，排第一的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"])}</p>}
           {hunYears.length > 0 && <p className="pro-why">{tidy(`先说一句：${hunDownSay(hunYears)}。`)}</p>}
           {taisui.length > 0 && <p className="pro-why">{tidy(["整年：", taisui.join('；'), "。"])}</p>}
@@ -2625,7 +2625,7 @@ function OtherDay({ it, date, days, couple, zhu, from }: { it: KeItemDef; date: 
   const j = j0 ?? more.days?.find((x) => x.date === date);
   return (
     <p className="pro-other">
-      {squeeze(`同日对「${it.label}」：`)}{j ? levelText(j) : more.error ? <>{errText(more.error, '这一天的资料')}{more.retry && <RetryBtn onClick={more.retry} />}</> : '正在取…'}
+      {tidy(`同日对「${it.label}」：`)}{j ? <span className="alm-nw">{levelText(j)}</span> : more.error ? <>{errText(more.error, '这一天的资料')}{more.retry && <RetryBtn onClick={more.retry} />}</> : '正在取…'}
       {/* 第八轮 K14-3（k6-T5）：同日对别的事只说短的一句（「尾宿日不宜安床」），不整段搬宿歌 */}
       {j && j.level === '忌' && j.ji.some((x) => !softJi(j, x)) && <small>{tidy(["（", j.ji.filter((x) => !softJi(j, x)).map((x) => ((m) => (m ? `${m[1]}宿日不宜安床` : /^(\S)\S\S值日，宿歌于婚姻不利$/.test(x) ? `${x[0]}宿日对婚事不利` : proSay(plainYxj(x)) /* 第九轮 J5（v8-T4）：折叠外不写卷数 */))(/^造床忌宿歌：.+?（今日(\S)宿）$/.exec(x))).join('；'), "）"])}</small>}
     </p>
@@ -3101,7 +3101,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
                     {/* 家用版不印择日师、盖章处（第四轮 G-05） */}
                     <p className={home ? 'ps-small' : 'ps-by'}><small>{tidy(verNote)}</small>{v.office && <>　<b className="ps-office">{tidyUser(v.office)}</b></>}{!home && <>　择日师：{tidyUser(v.master)}<span className="ps-seal" role="img" aria-label="盖章处">印</span></>}</p>
                     {/* 第五轮 G-34、G-12：电话保留阿拉伯数字，整串横躺（竖排里的英文数字通例），不再一字一行 */}
-                    {(v.addr || v.phone) && <p className="ps-shop">{v.addr && <span className="ps-address">馆址：{r(v.addr)}</span>}{v.addr && v.phone && '　'}{v.phone && <>电话：<span className="ps-lat">{v.phone}</span></>}</p>}
+                    {(v.addr || v.phone) && <p className="ps-shop">{v.addr && <span className="ps-address">馆址：{r(v.addr)}</span>}{v.addr && v.phone && '　'}{v.phone && <>电话：<span className="ps-lat">{v.phone.length <= 24 ? endR(v.phone) : v.phone}</span></>}</p>}
                     <p className="ps-small">{tidy(nobr(r(basis)))}</p>
                   </footer>
                 )}
@@ -3510,7 +3510,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
       {/* 凶时也说出来，免得把开席、迎亲排进去（第三轮 C-04：婚宴的酉时大凶没有提示） */}
       {/* 第六轮 G-33：跨着交节的时辰拆开说：前段不能用，交节以后可用 */}
       {/* 第八轮 T9（u2-RT2）：交节那个时辰不括号套括号；K14-11（x17-T3）：家用版只列最该避的两个 */}
-      {avoid.length > 0 && <p className="pro-why">{tidy(((no, half) => `避开：${[no.length ? (home ? spanSay(no.map((h) => h.zhi)) : ['大凶', '凶', ''].flatMap((w) => ((hs) => (hs.length ? [`${hs.map((h) => h.zhi).join('、')}时（${w || [...new Set(hs.map(whyNot))].join('、')}）`] : []))(no.filter((h) => (['凶', '大凶'].includes(whyNot(h)) ? whyNot(h) : '') === w))).join('，')) : '', ...half].filter(Boolean).join('；')}。`)(avoid.filter((h) => !jieUse(h)), avoid.map(jieUse).filter(Boolean)))}</p>}
+      {avoid.length > 0 && <p className="pro-why">{tidy(((no, half) => `避开：${[no.length ? (home ? spanSay(no.map((h) => h.zhi)) : ['大凶', '凶', ''].flatMap((w) => ((hs) => (hs.length ? [`${hs.map((h) => h.zhi).join('、')}\u2060时\u2060（${w || [...new Set(hs.map(whyNot))].join('、')}）`] : []))(no.filter((h) => (['凶', '大凶'].includes(whyNot(h)) ? whyNot(h) : '') === w))).join('，')) : '', ...half].filter(Boolean).join('；')}。`)(avoid.filter((h) => !jieUse(h)), avoid.map(jieUse).filter(Boolean)))}</p>}
       {inWin.length > 0 && late.length > 0 && (
         <details className="pro-minnan">
           <summary>{tidy(`${windowText(win)}以外能用的还有 ${late.length} 个${win === '卯辰巳' ? '（出殡下葬一般赶在午前）' : ''}`)}</summary>

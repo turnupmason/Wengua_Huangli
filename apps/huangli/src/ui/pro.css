@@ -23,8 +23,6 @@
 .print-sheet.ps-red .ps-red-body .ps-small { font-size: max(0.71em, 9pt); }
 .print-sheet.ps-red .ps-red-body :is(.ps-red-meta, .ps-fenjin) { font-size: max(0.83em, 9pt); }
 .print-sheet.ps-red .ps-red-body .ps-fenjin .ps-small { font-size: max(0.71em, 9pt); }
-/* 第五轮 L-21 跟进：红单预览可左右滑时，工具条只占看得见的那一屏、贴在右边起看的位置，不跟着纸面一起滑出屏外（「‹ 返回」不被切） */
-@media screen { .app .pro-print.print-wrap:has(.ps-red) > .print-tools { position: sticky; inset-inline-start: 0; justify-self: start; width: auto; max-width: min(210mm, calc(100vw - 32px)); } }
 /* ios17-12：日课单首页两张卡一个样：圆点在左、标题和小字在右，顶端对齐（手机上原来折行排，右卡标题长，圆点单独占一行） */
 .app .pro-edition .pro-check { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: start; }
 .app .pro-edition .pro-check > span { display: block; min-width: 0; }
@@ -637,7 +635,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-li b { font: 600 var(--fs-lg)/1.6 var(--hd); color: var(--mo); }
 /* p17-7：竖排红单日期、时辰放大，冲煞缩小放最后 */
 .ps-red-body .ps-red-day { font-size: 1.35em; font-weight: 600; }
-.ps-red-body .ps-red-chong { font-size: max(0.83em, 12px); }
+.ps-red-body .ps-red-chong { display: inline-block; max-inline-size: 100%; vertical-align: top; font-size: max(0.83em, 12px); } /* 冲谁整段在一列，不把「冲猪」留在上一列底下 */
 
 /* 第十轮复测（W 组） */
 /* p17-2：免费版每件事给「选日子」预告的同一天 */
