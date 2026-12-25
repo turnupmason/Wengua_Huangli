@@ -35,7 +35,7 @@ import { meetOf } from '../src/services/meet';
 import { cellCode } from '../src/domain/shun';
 import { weekOfDays } from '../src/services/week';
 import { useMyLeaf } from '../src/ui/common';
-import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
+import { huangliSay } from '../src/ui/dianji/tools/SuyaoLeaf';
 import { LeadSay } from '../src/ui/LeadSay';
 import { TodayView } from '../src/ui/TodayView';
 import { rungSame } from './lead-help';

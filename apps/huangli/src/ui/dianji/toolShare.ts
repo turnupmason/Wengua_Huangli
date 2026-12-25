@@ -5,7 +5,8 @@
 import { follow } from '../../domain/fanti';
 import { cardLine } from './cardLine';
 import { haptic } from '../../services/haptic';
-import { dateLabel, shareBase } from '../../domain/calendarShare';
+import { dateLabel } from '../../domain/calendarShare';
+import { shareBase } from '../../domain/shareBase';
 import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, tailHalf } from '../../domain/shareImage';
 
 export interface ToolCard {

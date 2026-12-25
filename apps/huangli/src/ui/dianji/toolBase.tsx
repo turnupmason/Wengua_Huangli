@@ -1,5 +1,4 @@
 /** 推算各项共用的：日期范围、日期写法、取古书的表、切「哪一套」。 */
-import { unpackQiming } from '../../domain/qiming';
 import type { BookTables } from '../../domain/bookDay';
 import { fetchDianjiData } from '../../services/knowledge';
 import { useJiaStore } from '../../services/jia';
@@ -23,7 +22,7 @@ export function loadBookTables(paths: string[]): Promise<BookTables> {
   return p;
 }
 
-export const qmTables = () => loadBookTables(['sources/data/qiming-app.json']).then((r) => unpackQiming(r['qiming-app.json']) as BookTables);
+export const qmTables = () => Promise.all([import('../../domain/qiming'), loadBookTables(['sources/data/qiming-app.json'])]).then(([m, r]) => m.unpackQiming(r['qiming-app.json']) as BookTables);
 
 const SetPickBar = lazyRetry(() => import('./SetPickBar').then((m) => m.SetPickBar), undefined, <></>);
 /** 存了几套「我家」时，在工具里也能切；只有一套的不出。 */
@@ -32,3 +31,12 @@ export function SetPick() {
   return store.sets.length < 2 ? null : <SetPickBar />;
 }
 SetPick.preload = SetPickBar.preload;
+
+/** 出结果时才用得上的一大串说法（plain、decisive、rank……）：表单先出来，这些随后下；点「测算」时没到就等它（now 还没有时先 get）。 */
+const LATES: (() => Promise<unknown>)[] = [];
+export function late<T>(load: () => Promise<T>) {
+  const x = { now: undefined as T | undefined, get: () => (x.now ? Promise.resolve(x.now) : load().then((m) => (x.now = m))) };
+  LATES.push(x.get);
+  return x;
+}
+export const readyLate = () => Promise.all(LATES.map((f) => f()));

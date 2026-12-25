@@ -15,9 +15,9 @@ import './Shendan.css';
 import { DateBox } from '../../DateBox';
 import { CalendarButton } from '../../AddToCalendar';
 import { SHEN } from '../../../domain/lunarNext';
-import { hasNativeBridge } from '../../../services/platform';
+import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
 import { SettingsLink } from '../../NoNotify';
-import { firstEve, NO_NOTIFY, readRemind, saveRemind, turnOn, useRemind } from '../../../services/remind';
+import { firstEve, readRemind, saveRemind, turnOn, useRemind } from '../../../services/remindStore';
 
 type Mode = 'day' | 'month' | 'name';
 type F = { mode: Mode; date: string; name: string };

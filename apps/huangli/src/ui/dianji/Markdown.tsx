@@ -9,6 +9,8 @@ import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
 import { currentLang, toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
+import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRead';
+export { headShow, readAt, readingPosition };
 import { SQ_OPEN, cutNw, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tidyUser, tuck } from '../tidy';
 
 type Block =
@@ -597,8 +599,6 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
 }
 
 /** 标题的可读文字（与书目里的目录同一算法，用来按章节名跳转）。 */
-/** 标题里的「——」只在显示时换（章节定位仍按原标题）：前面已有冒号的，后半句放括号里；否则换冒号（2026-12-21 清套话）。 */
-export const headShow = (s: string) => { const i = s.indexOf('——'); if (i < 0) return s; const rest = s.slice(i + 2).replace(/——/g, '，'); return /[：:]/.test(s.slice(0, i)) ? `${s.slice(0, i)}（${rest}）` : `${s.slice(0, i)}：${rest}`; };
 const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
 /** 第十一轮 r26-10：一段（一个小标题到下一个小标题）的可复制文字。 */
 const plainMd = (s: string) => headText(s.replace(/\u0001/g, ''));
@@ -640,37 +640,6 @@ export const isFanText = (src: string) => { const s = [...src.replace(/\s/g, '')
 export const JIAN_KEY = 'huangli.dj.jian';
 
 interface Head { i: number; level: number; text: string; line: number }
-
-/** 只在本机记最后一篇的行号，不保存正文和检索词。跳转仍经过 Reader 的权限检查。 */
-const POSITION = 'dj-reading-v1';
-interface Position { path: string; line: number; percent: number; x?: number; readRow?: number; readCol?: number }
-/** 第三十批：每篇各记读到哪（只记行号和百分比，最近 30 篇）。原来只记最后一篇，换一本书回来就找不到上次读到哪了。 */
-const READ_DOCS = 'dj-read-docs-v1';
-const READ_DOCS_MAX = 30;
-export function readAt(path: string): { line: number; percent: number } | null {
-  try {
-    const p = JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}')?.[path];
-    return Number.isSafeInteger(p?.[0]) && p[0] > 0 && Number.isInteger(p[1]) && p[1] >= 0 && p[1] <= 100 ? { line: p[0], percent: p[1] } : null;
-  } catch { return null; }
-}
-function keepReadAt(path: string, line: number, percent: number) {
-  let all: Record<string, [number, number]> = {}; try { all = { ...JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') }; } catch { /* 存坏了：重新记 */ }
-  delete all[path]; // 重新放到最后：最久没读的排在最前，满了先去掉
-  all[path] = [line, percent];
-  const keys = Object.keys(all);
-  for (const k of keys.slice(0, Math.max(0, keys.length - READ_DOCS_MAX))) delete all[k];
-  localStorage.setItem(READ_DOCS, JSON.stringify(all));
-}
-export function readingPosition(): Position | null {
-  try {
-    const p = JSON.parse(localStorage.getItem(POSITION) ?? 'null');
-    return typeof p?.path === 'string' && Number.isSafeInteger(p.line) && p.line > 0 &&
-      Number.isInteger(p.percent) && p.percent >= 0 && p.percent <= 100 &&
-      (p.readRow === undefined || (Number.isSafeInteger(p.readRow) && p.readRow >= 0)) &&
-      (p.readCol === undefined || (Number.isSafeInteger(p.readCol) && p.readCol >= 0)) &&
-      (p.x === undefined || (Number.isFinite(p.x) && p.x >= 0 && p.x <= 1)) ? p : null;
-  } catch { return null; }
-}
 
 /** 正文和目录分别滚动。用源码行号定位，折叠、改字号或换设备宽度不会改变段落顺序。 */
 function Toc({ heads, jump, root, shown, path, length, back, from }: {

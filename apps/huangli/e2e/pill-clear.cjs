@@ -3,7 +3,7 @@
  *   node e2e/pill-clear.cjs http://127.0.0.1:6521 [只跑名字含这几个字的；「=名字,名字」只跑这几屏；--names 列出名字]
  * 每一屏每隔半屏跳一次让它出来，标准字号、320 宽、超大字号各量一遍；报过的地方再照原路点一遍。量的是：
  *   1. 钮是不是整颗在不透明的那一条里：有一点在外头，就看压没压住字、按钮。那一条底下收着字、按钮的另数一个数，不算压住；
- *   2. 那一条的上沿有没有切到半行字、半颗按钮；
+ *   2. 那一条的上沿（让上去了的，下沿也算）有没有切到半行字、半颗按钮；「回到刚才」那一条底下有没有盖住能点的（2026-12-25：正要点「就定这天」，被它压住 3 秒）；
  *   3. 和别的浮条、弹层撞没撞上，键盘弹着时出没出来；一滑收没收、停下再量一遍；看得见 3 秒收没收；点了回没回去、又冒没冒出来。
  * 「结果-」那几屏要会员地址（免费的走不到，会报「没量成」）。
  * 环境变量：OUT（留图的目录）、SIZES（只跑其中几种，如「标准」）、PAGES（同时开几页，默认 1）。有一处不对退出码 1。
@@ -46,12 +46,13 @@ const DONE = fs.readdirSync(`${__dirname}/results`).filter((f) => f.endsWith('.c
 const settle = async (page, n = 80) => { for (let i = 0, last = -1, same = 0; i < n && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } };
 /** 屏上有别的浮条、铺满屏的弹层、正在打字：「回到刚才」收着，走了再出来；「撤回」过几秒就没机会了，摆在浮条上面。 */
 const BARS = { 浮条: 'left:12px;right:12px;bottom:84px;height:62px', 弹层: 'inset:0' };
-const SIZES = [['标准', 402, '0'], ['320', 320, '0'], ['超大', 402, '超大'], ['电脑', 1280, '0']].filter(([n]) => !process.env.SIZES || process.env.SIZES.includes(n));
+const SIZES = [['标准', 402, '0'], ['320', 320, '0'], ['超大', 402, '3'], ['电脑', 1280, '0']].filter(([n]) => !process.env.SIZES || process.env.SIZES.includes(n));
 
 /** 量一眼：出来没有、压住谁、切到谁。不借用 src/ui/shelf.ts，各算各的。 */
 const LOOK = () => {
   const box = document.querySelector('.feel-box'), pill = box?.querySelector('.feel-pill');
   if (!pill) return { on: false, why: '没有' };
+  const undo = pill.tagName !== 'BUTTON';
   if (!box.classList.contains('is-on')) return { on: false, why: '收着' };
   const p = pill.getBoundingClientRect(), b = box.getBoundingClientRect(), bad = [], H = innerHeight; let under = 0; // 那一条底下、钮的位置上收着几样字和按钮（看不见、点不到）
   const tab = document.querySelector('.app-tabbar')?.getBoundingClientRect();
@@ -65,18 +66,21 @@ const LOOK = () => {
     const r = { left: Math.max(r0.left, c[0]), top: Math.max(r0.top, c[1]), right: Math.min(r0.right, c[2]), bottom: Math.min(r0.bottom, c[3]) }; r.width = r.right - r.left; r.height = r.bottom - r.top;
     if (r.width < 1.5 || r.height < 1.5 || r.bottom < 0 || r.top > H) return;
     if (!tap && r.top < b.top - 1.5 && r.bottom > b.top + 1.5) bad.push(`切到「${say(t)}」`);
+    if (!tap && r.top < b.bottom - 1.5 && r.bottom > b.bottom + 1.5 && b.bottom < (tab?.height ? tab.top : H) - 2) bad.push(`下沿切到「${say(t)}」`);
     if (r.left < p.right && r.right > p.left && r.top < p.bottom && r.bottom > p.top) { under++; if (p.top < b.top - 0.5 || p.bottom > b.bottom + 0.5) bad.push(`压住「${say(t)}」`); }
   };
   const near = (r) => r.width && r.bottom > Math.min(b.top, p.top) - 2 && r.top < p.bottom; // 先挑这一段里的，快十倍
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   for (let n; (n = tw.nextNode());) if (n.data.trim()) { range.selectNodeContents(n); if (near(range.getBoundingClientRect()) && seen(n.parentElement)) for (const r of range.getClientRects()) test(r, n.data, false, clipOf(n.parentElement)); }
   // 按钮一律不许压；上沿切没切到的只看有边有底色的（没边的看里头的字，整张卡能点的也是）
-  for (const e of document.querySelectorAll('button, a, summary, input, select, textarea, label, [role=button]')) { const r = e.getBoundingClientRect(); if (!near(r) || !seen(e)) continue; const s = getComputedStyle(e); test(r, e.innerText || e.getAttribute('aria-label') || e.tagName, r.height > 64 || (!/INPUT|SELECT|TEXTAREA/.test(e.tagName) && s.borderBottomWidth === '0px' && s.backgroundColor === 'rgba(0, 0, 0, 0)'), clipOf(e.parentElement)); }
+  for (const e of document.querySelectorAll('button, a, summary, input, select, textarea, label, [role=button]')) { const r = e.getBoundingClientRect(); if (!near(r) || !seen(e)) continue; const s = getComputedStyle(e);
+    if (!undo && r.height <= 64 && (/INPUT|SELECT|TEXTAREA/.test(e.tagName) || s.borderBottomWidth !== '0px' || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (e.tagName === 'BUTTON' && r.width < innerWidth * 0.6)) && (r.top + r.bottom) / 2 < b.bottom && (r.top + r.bottom) / 2 > b.top) bad.push(`盖着能点的「${say(e.innerText || e.getAttribute('aria-label') || e.tagName)}」`);
+    test(r, e.innerText || e.getAttribute('aria-label') || e.tagName, r.height > 64 || (!/INPUT|SELECT|TEXTAREA/.test(e.tagName) && s.borderBottomWidth === '0px' && s.backgroundColor === 'rgba(0, 0, 0, 0)'), clipOf(e.parentElement)); }
   for (const e of document.querySelectorAll('.app *')) { const r = e.getBoundingClientRect(); if (!r.height || e.closest('.feel-box, .app-tabbar') || r.left >= b.right || r.right <= b.left || r.top >= b.bottom - 1 || r.bottom <= b.top + 1) continue; const s = getComputedStyle(e); if (s.visibility !== 'hidden' && s.pointerEvents !== 'none' && (s.position === 'fixed' || (s.position === 'sticky' && s.bottom !== 'auto'))) bad.push(`撞上浮条「${say(e.innerText)}」`); }
   return { on: true, under, h: Math.round(b.height), bad: [...new Set(bad)] };
 };
 /** 点一颗按钮、跳到 y：和页面自己跳的走同一条路（Feel.tsx 听的是整页的点按）。 */
-const JUMP = (y) => { const b = document.createElement('button'); b.onclick = () => window.scrollTo({ top: y, behavior: 'instant' }); document.querySelector('.app').append(b); b.click(); b.remove(); };
+const JUMP = (y) => { const b = document.createElement('button'); b.onclick = () => window.scrollTo({ top: y, behavior: 'instant' }); document.querySelector('.app').append(b); b.click(); setTimeout(() => b.remove(), 300); /* 点的那颗没了就不给「回到刚才」（Feel.tsx）：等它看过再收 */ };
 /** 点一颗「去掉」：删一样本机记着的，冒出来的「已去掉……撤回」要宽一倍。 */
 const OFF = () => { localStorage.setItem('huangli.who:qa', '1'); const b = document.createElement('button'); b.ariaLabel = '去掉这一条'; b.onclick = () => localStorage.removeItem('huangli.who:qa'); document.querySelector('.app').append(b); b.click(); b.remove(); };
 const UNDO = () => { [...document.querySelectorAll('.feel-box button')].find((b) => b.textContent === '撤回')?.click(); return localStorage.getItem('huangli.who:qa') === '1'; };

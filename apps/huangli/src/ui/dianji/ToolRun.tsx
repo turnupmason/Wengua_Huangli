@@ -1,12 +1,14 @@
 /** 推算每一项各自成包，打开哪一项只下哪一项；免费那次的说明和那次的结果也在这里管。 */
-import { useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { useJiaStore } from '../../services/jia';
+import { afterFirstView } from '../../services/startup';
 import { lazyRetry } from '../shell';
 import { tidy } from '../tidy';
 import { SaveTa, TrialCtx, zxOtherSet, type Trial } from './toolKit';
-import { SetPick } from './toolBase';
+import { SetPick, readyLate } from './toolBase';
+import { readyShare } from './toolShareLazy';
 import './toolResults.css';
 
 const one = (load: () => Promise<ComponentType>) => lazyRetry(load, undefined, <p className="alm-state dj-wait" role="status">{tidy('正在打开工具，第一次要几秒。')}</p>);
@@ -26,15 +28,15 @@ const ONES: Record<string, ReturnType<typeof one>> = {
   donggong: one(() => import('./tools/DonggongTool').then((m) => m.default)),
   benming: one(() => import('./tools/BenmingTool').then((m) => m.default)),
   hehun: one(() => import('./tools/HehunTool').then((m) => m.default)),
-  ...(CALENDAR_ONLY ? null : { jiemeng: one(() => import('./Tools').then((m) => m.DreamTool)) }),
-  riqi: one(() => import('./Tools').then((m) => m.DayTool)),
-  nianjing: one(() => import('./Tools').then((m) => m.YearTool)),
-  zuoqi: one(() => import('./Tools').then((m) => m.ZuoqiTool)),
-  zuoxiang: one(() => import('./Tools').then((m) => m.ZuoxiangTool)),
-  menshui: one(() => import('./Tools').then((m) => m.MenshuiTool)),
+  ...(CALENDAR_ONLY ? null : { jiemeng: one(() => import('./tools/DreamTool').then((m) => m.DreamTool)) }),
+  riqi: one(() => import('./tools/DayTool').then((m) => m.DayTool)),
+  nianjing: one(() => import('./tools/YearTool').then((m) => m.YearTool)),
+  zuoqi: one(() => import('./tools/ZuoqiTool').then((m) => m.ZuoqiTool)),
+  zuoxiang: one(() => import('./tools/ZuoxiangTool').then((m) => m.ZuoxiangTool)),
+  menshui: one(() => import('./tools/MenshuiTool').then((m) => m.MenshuiTool)),
 };
 /** 全部先取好：测试里一画就要有。 */
-export const readyTools = () => Promise.all([...Object.values(ONES), SaveTa, SetPick].map((x) => x.preload()));
+export const readyTools = () => Promise.all([...Object.values(ONES), SaveTa, SetPick].map((x) => x.preload())).then(() => Promise.all([readyLate(), readyShare()]));
 
 /** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
 export default function Tools({ id, trial, spent }: { id: string; trial?: boolean; spent?: boolean }) {
@@ -58,6 +60,8 @@ export default function Tools({ id, trial, spent }: { id: string; trial?: boolea
 function ToolOf({ id }: { id: string }) {
   const [store] = useJiaStore();
   const One = ONES[id] ?? ONES.hehun;
+  // 表单画出来以后，出结果、分享要用的在后台下好
+  useEffect(() => afterFirstView(() => { void readyLate().catch(() => {}); void readyShare().catch(() => {}); }), []);
   // 坐向工具换一套「我家」就重新带入（朝向、生日都按新的一套）；起名只用孩子生日按钮，不必重来
   return <One key={id === 'zuoxiang' || id === 'wojia' ? store.cur : id} />;
 }

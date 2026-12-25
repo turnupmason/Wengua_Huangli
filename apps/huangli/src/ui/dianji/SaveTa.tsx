@@ -2,10 +2,10 @@
 import { useState } from 'react';
 import { askSide, meBirth,  useJia } from '../../services/jia';
 import { exName, putTa, useTa } from '../../services/ta';
-import { hasNativeBridge } from '../../services/platform';
+import { NO_NOTIFY, hasNativeBridge } from '../../services/platform';
 import { stays } from '../../services/stays';
 import { SettingsLink } from '../NoNotify';
-import { NO_NOTIFY, readRemind, taOn, turnOn } from '../../services/remind';
+import { readRemind, taOn, turnOn } from '../../services/remindStore';
 import { tidy, tidyUser } from '../tidy';
 import { NO_SAVE, gapName, putBirth, type Someone } from './toolKit';
 

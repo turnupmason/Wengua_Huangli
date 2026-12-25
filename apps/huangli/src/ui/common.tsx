@@ -2,18 +2,23 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
+import { animalOf } from '../domain/animalOf';
+import { hint } from './hint';
+import { oftenItems, useOften } from './useOften';
+import { NO_HOUR_SAY, eventLabel, noHourSay } from '../domain/eventSay';
+export { animalOf, hint, oftenItems, useOften, eventLabel, NO_HOUR_SAY, noHourSay };
 import { byCourt } from '../domain/errand';
 import { fullMoonDays } from '../domain/fullMoonDays';
-import { Suspense, createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
 import { helpKind, isUnsure } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
-import { fetchLeaf, fetchOften, peekKeptOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
-import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
-import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
+import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
+import { KID_EVENTS } from '../services/pickArgs';
+import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho,  useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
@@ -83,30 +88,6 @@ export function useLeaf(date: string | null) {
  * 按选日子默认按的人（我家、为谁办、新人、店铺）由服务器同一个判定函数算，今日页不再按通用宜忌自己判。
  * 婚嫁没选新人生肖时没有结论（选日子那边也要先选），不标。days：从 date 起 8 天（「最近的好日子」也用）。
  */
-/** 这几件事按「我家」该怎么问（为谁办、哪一对）；没选新人生肖的结婚没有结论，不问。 */
-export function oftenItems(jia: Jia, today: string, ids: EventId[]): OftenItem[] {
-  if (!ids.length) return [];
-  const defaults = pickDefaultsFor(jia, today);
-  return ids.flatMap((e) => {
-    const a = defaults(e);
-    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
-  });
-}
-export function useOften(date: string, ids: EventId[], n = 8) {
-  const [jia] = useJia();
-  const today = ymd(new Date());
-  const items = oftenItems(jia, today, ids);
-  const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
-  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items) ?? peekKeptOften(date, n, items));
-  const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
-  const cached = useMemo(() => r.loading ? peekOften(date, items) : null, [key, r.loading]);
-  const tierOn = (id: EventId, k = 0) => {
-    const i = items.findIndex((x) => x.e === id);
-    return i < 0 ? undefined : ok ? ok.days[k]?.tiers[i] : k === 0 ? cached?.[i] : undefined;
-  };
-  // fix15 T6：取不到（断网又没存过）时页面说一句「连上网后显示」
-  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && (!!r.error || r.dataKey === key), retry: r.retry };
-}
 /** 理发、洗澡、看病、考试（plain.ts smallSay 的四件）：「日常照常」那几句按这四件的等级说，和常看的同一份。 */
 export const SMALL_IDS: EventId[] = ['titou', 'muyu', 'qiuyi', 'kaoshi'];
 /** 总评、忌栏按等级说的几件（小事＋大事，plain.ts smallSay、bigSay）：宜栏以外也一起按我家取等级（第七轮 x10：总评和常看同一个结论）。 */
@@ -162,7 +143,6 @@ export function useMyLeaf(date: string | null, more: EventId[] = []): (AlmanacLe
 
 export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
-export const eventLabel = (id: EventId | 'all') => showLabel(EVENT_LIST.find((e) => e.id === id)?.label ?? '');
 /** 显示等级：诸书合看的综合等级（上吉、次吉、平、凶、大凶）。 */
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 /** 一句话结论（AI 用户 u1、u5：每个日子先说能不能办，依据放后面）。 */
@@ -189,10 +169,6 @@ export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
 export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
-/** 「平」但这件事的时段里没有能用的时辰：会员、免费同一句。 */
-export const NO_HOUR_SAY = '但白天没有合适的时辰：约好了的照常办，没约的另挑一天' /* 和红框「约好了的，照常办也行」一个主意（r36c-3） */;
-/** 出远门的不叫人另挑：早上那句说「照常走」（N18-X）。 */
-export const noHourSay = (ev?: string) => (ev === 'chuxing' ? '照常走，照方便的钟点出门就行' : NO_HOUR_SAY);
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
@@ -361,7 +337,6 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   );
 }
 
-export const animalOf = (gz: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])];
 /** 立春到春节之间（或春节到立春之间），页头按立春算的年和民间（过了春节才算）不一样，说一句（第五轮 H-37：除夕写「丁未羊年」像错了）。 */
 export function folkYear(f: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'yearGanzhi'>): string {
   const [y, m] = f.date.split('-').map(Number);
@@ -685,15 +660,3 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
   );
 }
 
-/** 表单标签：「问题（提示）」拆成问题＋下一行小字提示，括号不要；以「必填」开头的提示标赭色 */
-export const hint = (t: string) => {
-  let i = t.indexOf('（');
-  const end = t.endsWith('）');
-  // 提示在结尾：从后往前找配对的「（」，称呼里的括号（「丈夫（爸爸）的生日（建议填）」）留在问题里
-  if (end) for (let k = t.length - 1, d = 0; k >= 0; k--) if (t[k] === '）') d++; else if (t[k] === '（' && !--d) { i = k; break; }
-  // 第九轮 D7（v5-T3）：「妻子（妈妈）的出生地」的括号是称呼，不是提示，不拆成「妻子」「妈妈的出生地」两截
-  if (!end && i > 0 && t[t.indexOf('）', i) + 1] !== '：') return t;
-  // 括号拆到第二行后就不要了：「（选填）：店铺……」→「选填：店铺……」
-  const rest = end ? t.slice(i + 1, -1) : t.slice(i + 1).replace('）', '');
-  return i <= 0 ? t : <>{t.slice(0, i)}<small className={`alm-jia-hint${rest.startsWith('必填') ? ' is-must' : ''}${rest.length <= 3 ? ' is-inline' : '' /* 设计复审 g3-A1：「选填」这类两三个字的跟在标签同一行，同一排的标签不再一高一低 */}`}>{tidy(rest)}</small></>;
-};
