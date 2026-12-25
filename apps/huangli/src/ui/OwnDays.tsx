@@ -23,7 +23,7 @@ import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
 import type { Season } from '../domain/season';
-import { tidy, tidyUser, withGo } from './tidy';
+import { tidy, tidyUser } from './tidy';
 import './next.css';
 
 interface Row { d: string; name: string; more: string }
@@ -69,7 +69,7 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
       <div className="go-rows">
         {ji ? <a href={FAMILY_HASH}>家里的日子<span className="go" aria-hidden="true"> ›</span></a> : <a href="#/tuisuan/zuoqi">回做七排期<span className="go" aria-hidden="true"> ›</span></a>}
         {/* 这天另有别的事要看的，不走进死胡同（D-0047 第 89 条） */}
-        <a href={`#/today?d=${date}`}>{withGo('这天另外拜神、祈福的，看这天的宜忌')}</a>
+        <a href={`#/today?d=${date}`}>{tidy('这天另外拜神、祈福的，看这天的宜忌')}<span className="go" aria-hidden="true"> ›</span></a>
       </div>
     </section>
   );
@@ -135,8 +135,8 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
       <div className="home-form"><label><span>{tidy('别的日子，自己填')}</span><DateBox type="date" min={today} value={rows.some((r) => r.d === sel) ? '' : sel} onChange={(e) => setSel(e.target.value >= today ? e.target.value : '')} /></label>{!rows.some((r) => r.d === sel) && pick}</div>
       {err && <p role="alert">{tidy(err)}</p>}
       <div className="go-rows">
-        {!born && <a href={`#/today?jia=1&back=${encodeURIComponent(location.hash)}`}>{withGo('填上生日，冲你的那天替你去掉')}</a>}
-        {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span className="go" aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{withGo('新店头一次开张，另外挑')}</a>}
+        {!born && <a href={`#/today?jia=1&back=${encodeURIComponent(location.hash)}`}>{tidy('填上生日，冲你的那天替你去掉')}<span className="go" aria-hidden="true"> ›</span></a>}
+        {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span className="go" aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{tidy('新店头一次开张，另外挑')}<span className="go" aria-hidden="true"> ›</span></a>}
       </div>
     </section>
   );

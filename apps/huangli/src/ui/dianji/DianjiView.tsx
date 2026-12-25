@@ -20,6 +20,8 @@ import { AlmanacLock, lazyRetry, useRemote } from '../common';
 import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, SHI_RUN } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { dayGz } from '../../domain/ganzhi';
+import { isCrisis } from '../../domain/qiuzhu';
+import { CrisisHelp } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
 import { bookLinks, phrases } from './answer';
 
@@ -613,6 +615,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
+      {isCrisis(q) && <CrisisHelp /> /* 查书的照样看得到下面的结果（r28h-1） */}
       {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || gzq) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}

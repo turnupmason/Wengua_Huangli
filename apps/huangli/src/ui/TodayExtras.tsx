@@ -152,7 +152,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   );
   if (!st) return null;
   if (plain && (st === 'link' || (st === 'ask' && !may))) return null;
-  if (st === 'link' || (st === 'ask' && !may)) return <a className="fm-daily" href="#/tixing?to=day">{withGo('想每天早上或晚上看一眼')}</a>;
+  if (st === 'link' || (st === 'ask' && !may)) return <a className="fm-daily" href="#/tixing?to=day">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
   const on = (daily: '21:00' | '08:00') => void remind().then(async (m) => { m.setAsked('daily', 'on'); setSt((await m.turnOn({ daily })) ? daily : 'no'); }, () => {});
   // D-0047 第 78 条：头一天这一块原来高 93（一句话、三颗按钮两行），iPhone 17 上把首屏四样里的「宜」挤到底栏下面（创始人第七轮定过首屏四样优先）。
   // 收成一行：照他来的钟点给默认——早上 5 点到 11 点来的问早上那句，别的钟点（半夜还没睡的也算）问晚上那句；另一个钟点点了「好」以后在「改钟点」里换
@@ -168,7 +168,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   return (
     <div className={st === 'no' ? 'fm-remind' : 'fm-remind is-said'} role="status">
       <p>{tidy(st === 'no' ? NO_NOTIFY : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每早 8 点说今天。')}{st === 'no' && <SettingsLink />}</p>
-      <span className="fm-links"><a href="#/tixing?to=day">{withGo('改钟点')}</a><a href="#/tixing?to=desk">{withGo('放到桌面上')}</a></span>
+      <span className="fm-links"><a href="#/tixing?to=day">{tidy('改钟点')}<span className="go" aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span className="go" aria-hidden="true"> ›</span></a></span>
     </div>
   );
 }
