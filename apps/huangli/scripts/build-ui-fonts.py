@@ -31,8 +31,10 @@ table = Path('src/domain/fanti.ts').read_text('utf8')
 shape, own = (dict(re.findall(r"(\S): '(\S)'", re.search(rf"const {name}\b[^{{]*\{{(.*?)\}}", table, re.S).group(1))) for name in ('SHAPE', 'CHAR'))
 word = re.search(r'const WORDS = `(.*?)`', table, re.S).group(1).split()
 trad = {a: shape.get(b, b) for a, b in zip(jian, fan)} | own
-widget |= ({trad[c] for c in widget if c in trad} | {c for a, b in zip(word[::2], word[1::2]) if set(a) <= widget for c in b}) - set('廄奩殮賒醞')  # 源字体没有这五个
-make_serif(source, 600, {ord(c) for c in widget}, None).save('ios/App/HuangliWidget/serif-600.ttf')
+to_fan = lambda s: {trad.get(c, c) for c in s} | {c for a, b in zip(word[::2], word[1::2]) if set(a) <= s for c in b}
+rare = lambda weight: [Path(f'scripts/fan-rare-{weight}.woff2')]
+widget |= to_fan(widget)
+make_serif(source, 600, {ord(c) for c in widget}, None, rare(600)).save('ios/App/HuangliWidget/serif-600.ttf')
 for weight, want, name in ((400, text, 'ui-400'), (600, text, 'ui-600'), (900, {ord(ch) for ch in ' 0123456789宜忌'}, 'date-digits')):
     font = make_serif(source, weight, want)
     if weight == 900:
@@ -48,6 +50,23 @@ for weight, want, name in ((400, text, 'ui-400'), (600, text, 'ui-600'), (900, {
 cmap = font.getBestCmap()
 advances = [font['hmtx'][cmap[ord(ch)]][0] / font['head'].unitsPerEm for ch in '0123456789']
 (out / 'date-widths.json').write_text(json.dumps(advances) + '\n', encoding='utf8')
+
+# 繁体页面用的一份（src/serif-fan.css，选了繁体才下载）：iPhone、安卓都没有自带繁体宋体，标题会整行变黑体。
+# 句读挪到格子正中：台湾、香港的排法，样式里 :lang(zh-Hant) 的标点间距也是照居中定的。
+for weight in (400, 600):
+    want = {ord(c) for c in to_fan({chr(c) for c in text}) | set(json.loads(Path('scripts/fan-rare-chars.json').read_text('utf8'))['ui'])}
+    font = make_serif(source, weight, want, more=rare(weight))
+    glyf = font['glyf']
+    for ch in '，。、；：？！':
+        name = font.getBestCmap()[ord(ch)]
+        g = glyf[name]
+        g.recalcBounds(glyf)
+        g.coordinates.translate((500 - (g.xMin + g.xMax) // 2, 380 - (g.yMin + g.yMax) // 2 if ch in '，。、' else 0))
+        g.recalcBounds(glyf)
+        font['hmtx'][name] = (font['hmtx'][name][0], g.xMin)  # 左边距不跟着改，画出来还在原处
+    dest = out / f'fan-{weight}.woff2'
+    font.save(dest)
+    print(dest.name, len(want), dest.stat().st_size)
 
 # 罗盘盘面上四个卦位的字，别处用不到：单放一份，随罗盘下载（src/ui/Compass.css）
 make_serif(source, 600, set(map(ord, '乾坤艮巽'))).save(out / 'compass-600.woff2')
