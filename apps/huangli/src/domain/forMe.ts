@@ -178,7 +178,7 @@ export interface Item {
   /** 同一个词的另一句：同一屏的首句已经引了 say 的，小格里换它（cellSay，N03f-3）。首句、提醒、小组件、图一律还用 say。 */
   alt?: string;
 }
-export interface ForMe { date: string; birth: string; /** 按出生时刻算好的生年干支，有才带 */ gz?: string; xiu: string; pos: string; items: Item[]; tiers: Tiers; /** 这天冲本人属相：不叫人挑这天（r14-E） */ chong: boolean }
+export interface ForMe { date: string; birth: string; /** 按出生时刻算好的生年干支，有才带 */ gz?: string; xiu: string; pos: string; items: Item[]; tiers: Tiers; /** 这天冲本人属相：不叫人挑这天（r14-E） */ chong: boolean; /** 四件本来都缓、又碰上过节的：合成的那一句（festive） */ fest?: string }
 const WEEK = '日一二三四五六';
 
 /** 家里的情况：只换那半句，词和出处不动（D-0042 第二节第 3 条；domain/homeSay.ts 同一套口径）。 */
@@ -369,6 +369,45 @@ export function shortSay(s: string): string {
 /** 今天的句子换到别的日子上说：明天、这天。 */
 export const sayOn = (s: string, day: string) => (day === '今天' ? s : s.replace(/明天/g, '第二天').replace(/今天/g, day));
 const SHORT: Record<Kind, string> = { ren: '见面', shi: '办事', qian: '花钱', men: '出门' };
+/** 过节那天首句说的事落在哪几格，那格怎么说：头一句给拿手机的，后一句给两位里的另一位。没列的节（七夕、中元、腊八）首句不涉及这四样。 */
+const FEST_SAY: Record<string, Partial<Record<Kind, [string, string]>>> = {
+  除夕: { ren: ['一家人坐下来吃顿饭', '长辈身边多坐会儿'], qian: ['过年要用的照买', '红包照自家的来'] },
+  '1-1': { ren: ['见面问声新年好', '去长辈那儿坐坐'], qian: ['红包照给，图个喜气', '红包照给，随心意'] },
+  '1-2': { ren: ['坐一坐，喝杯热茶', '亲戚家照去'], men: ['走亲戚照去，路上不赶', '亲戚家照去，路上不赶'] },
+  '1-3': { ren: ['一起翻翻老照片', '一家人吃顿热饭'] },
+  '01-01': { ren: ['新年好，照样问一声', '老朋友问候一声'] },
+  '1-15': { ren: ['一家人吃碗元宵', '叫上家里人看灯'], men: ['看灯照去，路上不赶', '灯会照逛，路上不赶'] },
+  '5-5': { ren: ['一家人吃个粽子', '粽子分给家人尝尝'] },
+  '7-7': {}, '7-15': {}, '12-8': {},
+  '8-15': { ren: ['一家人吃块月饼', '家里人一起看月亮'], men: ['回家吃饭照走，不赶', '出去赏月照去，不赶'] },
+  '9-9': { ren: ['陪长辈坐一坐', '给长辈打个电话'], men: ['登高照去，慢慢走', '近处走走照常'] },
+  清明: { men: ['扫墓照去，路上不赶', '扫墓照去，慢慢走'] },
+  冬至: { ren: ['一家人吃顿热饭', '回家喝碗热汤'] },
+};
+/** 四件都缓的过节天，没列到的那几格。 */
+const FEST_REST: Record<Kind, [string, string]> = { ren: ['家里人一起过节', '和家里人待着就好'], shi: ['过完节再办也不迟', '手头的过完节再做'], qian: ['过节要用的照买', '过节的开销照旧'], men: ['近处走走照常', '楼下转转照常'] };
+const festOf = (date: string): string => {
+  const l = lunarOf(date), md = l.leap ? '' : `${l.m}-${l.d}`, n = l.m === 12 && l.d > 28 ? lunarOf(new Date(Date.parse(date) + 864e5).toISOString().slice(0, 10)) : l;
+  return l.m === 12 && n.m === 1 ? '除夕' : FEST_SAY[md] ? md : FEST_SAY[l.jie] ? l.jie : date.slice(5) === '01-01' ? '01-01' : '';
+};
+/**
+ * 过节那天四格不和首句唱反调（D-0047 第 173 条）：首句叫人拜年、派红包，「和人」「花钱」就不写「缓一缓」，写「照常」配一件过节的小事；四件都缓的四格都写照常，合成一句。
+ * 只改怎么说，算法、「可以挑这天」（open）不动。自己那天另有大事的照那件事说；坐月子、快生的句子照旧，只换词；家里有白事的头一年（mournYear）过年不提拜年、红包。
+ */
+export function festive(f: ForMe, h: Now = {}, mournYear = false, second = false): ForMe {
+  const key = festOf(f.date), n = second ? 1 : 0;
+  if (!key || (h.fix && !(h.fix.event && FIX_LITTLE[h.fix.event]))) return f;
+  const all = allSlow(f), nian = key === '除夕' || /^1-[123]$/.test(key), quiet = mournYear && (nian || key === '01-01');
+  const say: Partial<Record<Kind, [string, string]>> = !quiet ? FEST_SAY[key] : nian ? { ren: ['陪陪家里人', '和家里人待着就好'] } : {};
+  const items = f.items.map((x): Item => {
+    const s = say[x.kind] ?? (all ? FEST_REST[x.kind] : undefined);
+    if (!s || x.word !== '缓一缓') return x;
+    const own = h.yue || h.late || (h.preg && x.kind === 'men');
+    const { alt: _, small: __, ...rest } = x;
+    return { ...rest, word: '照常', say: own ? x.say : s[n], why: `${x.why}今天过节，该走动的照常，不照这条缓着。` };
+  });
+  return { ...f, items, ...(all ? { fest: h.yue ? '过节照常，安心歇着' : quiet ? '陪陪家里人，不赶办事' : key === '清明' ? '扫墓照去，不赶办事' : key === '7-15' ? '祭祖照常，不赶办事' : '过节照常走动，不赶办事' } : {}) };
+}
 /** 四件里三件以上缓一缓：黄历说吉利，首句也说自己慢半拍（N08-2）。 */
 export const mostSlow = (f: ForMe) => f.items.filter((x) => x.word === '缓一缓').length >= 3;
 /** 哪几件是这个词：「和人、办事」；只指平常事的写「平常见面、办事」。 */
@@ -377,8 +416,8 @@ const namesOf = (f: ForMe, w: Word) => {
   const small = w === '顺' && xs.some((x) => x.small);
   return (small ? '平常' : '') + xs.map((x) => (small ? SHORT : KIND_NAME)[x.kind]).join('、');
 };
-export const allSlow = (f: ForMe) => f.items.every((x) => x.word === '缓一缓');
-export const slowSay = (f: ForMe) => at(['只做手头的事，平常的照常做', '日子照平常过，不赶进度'], Number(f.date.slice(8)));
+export const allSlow = (f: ForMe) => !!f.fest || f.items.every((x) => x.word === '缓一缓');
+export const slowSay = (f: ForMe) => f.fest ?? at(['只做手头的事，平常的照常做', '日子照平常过，不赶进度'], Number(f.date.slice(8)));
 /** 只说词：「平常见面、办事顺，出门缓一缓」；照常的不说，都照常写「照平常过」。 */
 export function wordsLine(f: ForMe): string {
   if (allSlow(f)) return slowSay(f);
@@ -399,7 +438,7 @@ export function forMeLine(f: ForMe, day = '今天'): string {
 
 /** 发出去的「今天对我」那张图上的字（N11-6）：只带属相，不带生日。 */
 /** 有一样顺就写顺的那几样，和头天晚上首页说的对得上，不拿「慢慢来」泄气（N11g-8）；一样都不顺、三样以上要缓的写慢慢来，不写「不行」（N11-新2）。 */
-const cardBig = (f: ForMe) => { const a = f.items.filter((i) => i.word === '顺').map((i) => SHORT[i.kind]); return a.length === f.items.length ? '样样顺' /* 一个月里没几天（N11f-3） */ : a.length ? `${a.join('、')}顺` : mostSlow(f) ? '慢慢来' : '照平常过'; };
+const cardBig = (f: ForMe) => { if (f.fest) return '过节照常'; const a = f.items.filter((i) => i.word === '顺').map((i) => SHORT[i.kind]); return a.length === f.items.length ? '样样顺' /* 一个月里没几天（N11f-3） */ : a.length ? `${a.join('、')}顺` : mostSlow(f) ? '慢慢来' : '照平常过'; };
 /** 图上印着日期，不写今天、明天：前一晚发、当天发是同一张，收到的人也可能第二天早上才看。 */
 export const forMeCard = (f: ForMe) => ({ tool: '这天对我', big: cardBig(f), sub: `${Number(f.date.slice(0, 4))}年${Number(f.date.slice(5, 7))}月${Number(f.date.slice(8))}日，我属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf((f.gz ?? birthGz(f.birth)!)[1])]}`, lines: f.items.map((x) => `${x.name}${mostSlow(f) && x.word === '缓一缓' ? '' : x.word}：${sayOn(shortSay(x.say), '这天')}`), file: `${f.date}-对我` });
 /** 往后几天挑一天：最近一个有三样顺的（L02g-2：后天就三样顺，却叫人多等四天）；都不到三样的，给顺得最多的、早的那天。一件顺都没有给 undefined（L02-2、L04-4）。days 近的在前。 */
