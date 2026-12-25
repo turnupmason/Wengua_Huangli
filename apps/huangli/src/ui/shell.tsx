@@ -150,7 +150,7 @@ export function Opening({ name }: { name: string }) {
   }, []);
   return (
     <p className="alm-state" role="status">
-      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>{hasNativeBridge() ? '再试一次' /* App 里没有「刷新」这个说法 */ : '刷新重试'}</button></> : tidy(`正在打开${name}…`)}
+      {slow ? <>打开{name}有点慢，再等等，或者<button type="button" onClick={() => location.reload()}>{hasNativeBridge() ? '再试一次' /* App 里没有「刷新」这个说法 */ : '刷新重试'}</button></> : tidy(`正在打开${name}…`)}
     </p>
   );
 }

@@ -44,6 +44,6 @@ export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<
   // 做七的日子、手术后养着的那半个月不列（N26g-3、10g-C）；忌日照列，旁边写一声
   const left = await Promise.all(BEFORE.filter(([e]) => all[e]?.some((x) => x.date === today)).map(async ([e]) => [e, leftOf(await clockAt(e, today), nowClock().h)] as const));
   const { aheadDay } = await import('./ahead');
-  const after = await Promise.all((['banjia', 'chuxing'] as const).filter((e) => all[e] && !all[e]!.length).map(async (e) => [e, await aheadDay(today, e, jia, plus(eve, 1), undefined, true).catch(() => null)] as const));
+  const after = await Promise.all((['banjia', 'chuxing'] as const).filter((e) => all[e] && !all[e]!.length).map(async (e) => [e, await aheadDay(today, e, jia, plus(eve, e === 'banjia' ? 6 : 1) /* 初一到初五搬家公司不上班，家里也不兴搬 */, undefined, true).catch(() => null)] as const));
   return { after: Object.fromEntries(after.flatMap(([e, x]) => { const y = [x, x?.best].find((n) => n && /吉/.test(n.t)); /* 头一天只是平平的，给后面头一个吉的 */ return y ? [[e, y.d]] : []; })), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
 };
