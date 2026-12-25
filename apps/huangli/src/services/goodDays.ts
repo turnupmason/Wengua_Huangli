@@ -112,9 +112,9 @@ export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | 
   const [say, zheng, late] = await Promise.all([sayOf(x), zhengSay(x.date, out), out && sayOf(out)]);
   return { ...x, say, zheng, ...(say.includes('、') ? {} /* 不止一段的，早晚都行 */ : / (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
-/** 办完了下回哪天合适：隔够天数（domain/after.ts AGAIN）以后头一个吉日，那以后十天里有周末也合适的给周末（N23 要什么、N23h-7）；收账这类上班办的不挑周末。两个月里没有给 undefined，取不到就抛。 */
+/** 办完了下回哪天合适：隔够天数（domain/after.ts AGAIN）以后头一个吉日，那以后二十天里有周末也合适的给周末（3月4日周四、3月21日周日，上班的人要后一天）（N23 要什么、N23h-7）；收账这类上班办的不挑周末。两个月里没有给 undefined，取不到就抛。 */
 export async function nextAgain(e: EventId, date: string): Promise<{ date: string; say: string } | undefined> {
-  const xs = ((await goodDays(plus(date, AGAIN[e] ?? 14), 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 10) && off(v.date))) ?? xs[0];
+  const xs = ((await goodDays(plus(date, AGAIN[e] ?? 14), 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 20) && off(v.date))) ?? xs[0];
   if (!x) return undefined;
   const h = await clockAt(e, x.date);
   return { date: x.date, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}` };

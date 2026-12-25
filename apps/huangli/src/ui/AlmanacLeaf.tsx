@@ -425,7 +425,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   const dueHit = due && f ? fam.filter((h) => !newborns(jia, f.date).has(h.name)) : [];
   const tags = f && set ? [{ text: `${/道$/.test(f.huangHei) ? `${f.huangHei}日、` : ''}${f.jianchu}日`, good: null }] : f ? leafTags({ ...f, yi: f.yi.filter((x) => !tsOff.includes(x)), tiers }, !!brief && event === 'all' && (!!meHit || !!bigLine(f, yiList, tiers, '', { night, home }) || /大事|要紧的/.test(said?.say ?? '')), !!brief && event === 'all' && !!meBirth(jia)) : [];
   // 2026-12-16 创始人「和纸本黄历会对不上」：一处说清，不逐项说
-  const tail = event === 'all' ? ['宜忌对照了几部择日古书，和纸本黄历偶有不同。', <a className="dj-inline" href="#/fankui?t=0">{withGo('觉得不对，告诉我们 ›')}</a>] : [];
+  const tail = event === 'all' ? ['宜忌对照了几部择日古书，和纸本黄历偶有不同。', <a className="dj-inline" href="#/fankui?t=0">{withGo('觉得不对，告诉我们')}</a>] : [];
   return (
     <article className={`leaf ${loading ? 'is-loading' : ''}${!f ? ' is-empty' : ''}`} aria-busy={loading}>
       {talks && LsC && !counting && yiTier?.ready !== false /* 今天的好钟点过没过要等等级到了才知道：早说了，半秒后又改口（r32h-5） */ && <LsC leaf={f} tiers={tiers} gone={yiTier?.gone} home={home} onSay={(t) => { setTalk(t); onTalk?.(t); }} />}
@@ -572,7 +572,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
               // 第十一轮 r01-9、r39-1：今日页先说能做的小事，否定只说一次；整句收进「为什么」
               // home：忌日、定好的日子、月子先说（homeSay.ts，和提醒、小组件同一句）；这时点开看的是「今天日子怎样」，不叫「为什么」
               // 那句由 LeadSay 挑好（D-0044）；过年四天那句就是节俗，不再另说
-              const lead = said ? noJob(home, leadLine(brief && underDate && said.rest ? { ...said, say: said.rest } : said, f, yiList.filter((x) => !tsOff.includes(x)), tg, day, { night: ng, home, fest: fest || undefined, h: date === nowClock().day ? nowClock().h : undefined, gone: yiTier?.gone, cut: yiTier?.cut, told: tags.some((t) => t.text.startsWith('逢')) })) : '';
+              const lead = said ? noJob(home, leadLine(brief && underDate && said.rest ? { ...said, say: said.rest } : said, f, yiList.filter((x) => !tsOff.includes(x)), tg, day, { night: ng, home, fest: fest || undefined, h: date === nowClock().day ? nowClock().h : undefined, gone: yiTier?.gone, cut: yiTier?.cut, told: tags.some((t) => /^逢|破日/.test(t.text)) })) : '';
               if (talks && !said && !Ls.error) return <p className="leaf-sum is-mid is-wait" role="status">{tidy(`正在看${day}怎么样…`)}{WAIT2}</p>;
               const hair = !!brief && day === '今天' && lead.endsWith('理发改天。'), ask = day === '今天' && /吗？$/.test(lead) ? home?.days.find((x) => x.date === date && !x.sang) : undefined;
               const mineSay = !!said && (!!said.own || !!home?.yue?.(date) || nian), own = mineSay || !!said?.k, asked = sumWhy ? whyAsk(f.lunarLabel, f.jieqi, /明日(.+?)）/.exec(f.ji.join('|'))?.[1], f.jianchu, { y: f.yearGanzhi, m: f.monthGanzhi }) : undefined;
