@@ -6,8 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, occurrences, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
-import { chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
+import { callIcs, callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
+import { isCrisis } from '../domain/qiuzhu';
 import { useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { stays } from '../services/stays';
@@ -16,6 +17,7 @@ import { useRemote } from './common';
 import { keepDates, monthly, readKept } from '../services/picked';
 import { putAsk, readAsk, sangReady } from '../services/homeLine';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
+import { CrisisHelp } from './CrisisHelp';
 import { DateBox } from './DateBox';
 import { KeepAgain, KeepNote } from './KeepLine';
 import { scrollBehavior } from './motion';
@@ -49,6 +51,22 @@ function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id
       {said}
       {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a>{act}</div></div>}
     </li>
+  );
+}
+
+/** 人在国外的（32h）：下次给家里打电话是这边哪天几点，点开是国内那时几点、说什么，一点放进手机日历。 */
+function CallRow({ today }: { today: string }) {
+  const want = /[?&]call=1/.test(location.hash), [open, setOpen] = useState(want), [off, setOff] = useState(false);
+  const x = callNext(today), box = useRef<HTMLUListElement>(null);
+  useEffect(() => { if (want) setTimeout(() => box.current?.scrollIntoView?.({ block: 'center' }), 80); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 从日历、首页点进来那一下
+  if (off || !x) return off ? <p role="status">{tidy('好，不列了。')}<button type="button" className="dj-inline" onClick={() => { putAsk('call', ''); setOff(false); }}>撤回</button></p> : null;
+  return (
+    <ul ref={box} className="home-rows"><li>
+      <button type="button" className="home-open" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span><b>{tidyUser(`下次给${x.who}打电话`)}</b><span>{tidy(`${callWhen(x)}${x.birth ? '' : `，${x.why}`}`)}</span></span><span className="home-turn" aria-hidden="true">›</span>
+      </button>
+      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'fest'} how="到点说一声" /> : <CalendarButton label="放进手机日历，到点响" name="给家里打电话" days={() => [callIcs(x)]} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div></div>}
+    </li></ul>
   );
 }
 
@@ -98,6 +116,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
     <div className="home-form">
       <div className="home-acts" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k && !(k === 'other' && name === '在一起') /* 只亮一个（N17g-12） */} onClick={() => { setKind(k); if (name === '在一起') setName(''); setErr(''); }}>{t}</button>)}<button type="button" aria-pressed={kind === 'other' && name === '在一起'} onClick={() => { setKind('other'); setName('在一起'); setOften('每年'); setErr(''); }}>在一起</button></div>
       <label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input value={name} maxLength={NAME_MAX} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} onChange={(e) => setName(e.target.value)} /></label>
+      {isCrisis(name) && <CrisisHelp />}
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => setWay(w)}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}
       {kind === 'other' && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => { setOften(w); setErr(''); }}>{w}</button>)}</div>}
       {kind === 'other' && !month && <div className="home-acts" role="group" aria-label="提前几天说"><small>{tidy('提前几天说')}</small>{LEADS.map((v) => <button key={v} type="button" aria-pressed={(lead || leadOf(name)) === v} onClick={() => setLead(v)}>{v} 天</button>)}</div>}
@@ -212,6 +231,7 @@ export function FamilyDays() {
       <section ref={box} className="home-days is-card">
         <h2>家里的日子</h2>
         <p><small>{tidy(`老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天，记多少个都行。${stays('home')}。`)}</small></p>
+        <CallRow today={today} />
         {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} said={said && on === x.id && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}</p><KeepAgain what={homeDays([x], today)[0].title} /></div>} />)}</ul>}
         {open === 'add' ? <AddForm today={today} done={(s, p, x) => { setOpen(''); setPicked(!!p); say(s, x && readFamily().find((v) => v.kind === x.kind && v.name === x.name && v.m === x.m && v.d === x.d && !v.solar === !x.solar)?.id); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); say(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
         {said && !on && <div ref={sayAt}><p role="status">{tidyUser(said)}</p></div>}

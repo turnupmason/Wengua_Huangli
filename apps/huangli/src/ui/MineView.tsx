@@ -19,7 +19,7 @@ import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { doneDates, dropHold, heldDates, lineItems, nextDays, setAnswer, useOpen, waiting, type LineItem } from '../services/homeLine';
+import { DEBT, doneDates, dropHold, heldDates, nextDays, oweSay, owing, setAnswer, settle, useOpen, waiting, type LineItem } from '../services/homeLine';
 import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests } from '../services/homePlan';
@@ -29,7 +29,7 @@ import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { hasMine } from '../services/keep';
 import { hasNativeBridge } from '../services/platform';
 import { calIn, memoIcs } from '../services/nextAsk';
-import { daysTo, examDays, resultDays, useComing } from '../services/picked';
+import { daysTo, examDays, resultDays, useComing, type KeptDate } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
@@ -37,7 +37,7 @@ import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
 import { FromNote } from './FromNote';
 import { iosSafari, keepSay, LostLine } from './KeepLine';
-import { Anniv, DoneEarly, NextAsk } from './NextThing';
+import { Anniv, DebtAsk, DoneEarly, NextAsk } from './NextThing';
 import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
 import { RenoLine } from './RenoLine';
@@ -70,7 +70,7 @@ function Sheets() {
 
 export function MineView({ user, state, retry }: { user: CloudUser | null | undefined; state: EntitlementState; /** 会员状态没取到时再问一次（services/entitlement.ts refresh） */ retry?: () => unknown }) {
   const today = nowClock().day;
-  const picks = useOpen(today), held = heldDates(today), debts = lineItems(today).filter((x) => x.ask === 'debt'); // 首页正问着的那件，这里也列（N32-17）
+  const open = useOpen(today), picks = open.filter((x) => x.name !== DEBT), held = heldDates(today), debts = owing(); // 借出去还没还的，过了那天也留着（N32-17、21）
   // 点了「办完了」，那一行没有了，要说的话留在原处
   const [fin, setFin] = useState<LineItem | null>(null);
   const [sure, setSure] = useState(''); // 每月都记的，去掉前问一声（N38f-2）
@@ -93,7 +93,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       <section className="remind-card">
         <h2>定好的日子</h2>
         {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}
-        {debts.length > 0 && <ul className="home-rows">{debts.map((x) => <li key={x.key}><a href="#/today"><b>{tidyUser(x.of!)}</b><small>{tidy(`${rowDate(x.date)}，还没回，首页那句点一下`)}</small></a></li>)}</ul>}
+        {debts.length > 0 && <ul className="home-rows">{debts.map((x) => <Debt key={x.date} x={x} today={today} />)}</ul>}
         {picks.length + held.length ? (
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
@@ -148,6 +148,16 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       </section>
     </div>
   );
+}
+
+/** 借出去还没还的一笔（N32-21）：还了点掉，没还的改个日子。 */
+function Debt({ x, today }: { x: KeptDate; today: string }) {
+  const [on, setOn] = useState(false), who = oweSay(x), n = daysTo(x.date, today);
+  return <li>
+    <span><b>{tidyUser(`还没还的${who ? `：${who}` : '一笔'}`)}</b><small>{tidy(`说好 ${year(x.date, today)}${rowDate(x.date)}，${n < 0 ? `过了 ${-n} 天` : leftDays(x.date, today)}`)}</small></span>
+    <span className="mine-acts"><button type="button" aria-label={`去掉这一笔，${x.who ?? ''}还了`} onClick={() => settle(x.date)}>还了</button><button type="button" aria-expanded={on} onClick={() => setOn(!on)}>改日子</button></span>
+    {on && <DebtAsk item={x} today={today} mine={() => setOn(false)} />}
+  </li>;
 }
 
 /** 办完一件替他排好的（车险续保、回门）：看得到、改得了日子、去得掉（N02-13）。 */

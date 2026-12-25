@@ -176,12 +176,18 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], w
 
 /** 这会儿真要排的那一批：排进手机的（run）、提醒页给看的「下一条」（nextUp）都是它的结果。pending：手机里排着的，往后挪过的记号从它取。 */
 const planNow = (r: RemindSet, days: DigestDay[], talks: Talk[], pending: { extra?: { wait?: string[] } }[]) => planned(r, days, talks, new Set(pending.flatMap((n) => n.extra?.wait ?? [])));
-/** 提醒页「下一条会是这样」：真排出来的头一条，不另拼一句（D-0047 第 2 条）；别的提醒占了那个早上，给的就是那一条。没开每天一句的，给看开了以后的那条。 */
-export async function nextUp(r: RemindSet): Promise<string> {
+/** 页面上要说「会响哪几条」的，都从真要排的那一批里看。 */
+async function planOf(r: RemindSet) {
   const days = await myDigest(true).catch(() => []);
   const talks = days.length ? await soft(() => myTalks(days), []) : [];
   const pending = hasNativeBridge() ? await soft(async () => (await (await import('@capacitor/local-notifications')).LocalNotifications.getPending()).notifications, []) : [];
-  const xs = await planNow(r.daily ? r : { ...r, daily: '08:00' }, days, talks, pending);
+  return planNow(r, days, talks, pending);
+}
+/** 定好的这一件往后哪几次会响：「YYYY-MM-DDTHH:MM」。卡上写的和手机里排的是同一份（N04h-1：卡上写着 2月4日，手机里没排，到了也没响）。 */
+export const ringsOf = async (name: string, date: string): Promise<string[]> => (await planOf({ ...readRemind(), picked: true })).filter((x) => x.of?.includes(`${name}|${date}`)).map((x) => x.at);
+/** 提醒页「下一条会是这样」：真排出来的头一条，不另拼一句（D-0047 第 2 条）；别的提醒占了那个早上，给的就是那一条。没开每天一句的，给看开了以后的那条。 */
+export async function nextUp(r: RemindSet): Promise<string> {
+  const xs = await planOf(r.daily ? r : { ...r, daily: '08:00' });
   const x = r.daily ? xs[0] : xs.find((v) => v.daily) ?? xs[0];
   return x ? `${x.title}。${x.body}` : '';
 }
