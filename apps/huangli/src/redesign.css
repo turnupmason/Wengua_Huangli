@@ -213,7 +213,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 「我家」表单（样稿「我家」）：问题墨色、说明小字；每一问之间留白分组；选项方角 ---------- */
 .app .alm-jia { padding: 4px 16px 16px; background: var(--card); }
 .app .alm-jia > summary { min-height: 56px; gap: 2px 10px; font: 600 var(--fs-md) var(--sn); }
-.app .alm-jia > summary b { font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
+.app .alm-jia > summary b { font: 600 var(--fs-lg) var(--hd); }
 .app .alm-jia.is-need { border-color: var(--rule-2); box-shadow: inset 3px 0 0 var(--jin); }
 .app .alm-jia summary .alm-jia-must { color: var(--jin); }
 .app .alm-jia-body { gap: 18px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--rule); }
@@ -779,7 +779,7 @@ html.preview-open { overflow: hidden; }
 /* U-3：手机选日子页，「我家」收起时只占一行（「我家」＋摘要，超出的用省略号；点开照旧看全），日历第一行日子格回到首屏 */
 @media (max-width: 680px) {
   .app .alm-page details.alm-jia:not([open]) > summary { flex-wrap: nowrap; min-height: 44px; }
-  .app .alm-page details.alm-jia:not([open]) > summary > b { flex: none; max-width: 100%; }
+  .app .alm-page details.alm-jia:not([open]) > summary > b { flex: none; max-width: calc(100% - 2em); }
   .app .alm-cal:has(.pick-layout-m) > .pick-layout { display: none; }
   /* 收起时最多两行（原来一行截断，「点这里填」被截掉） */
   .app .alm-page details.alm-jia:not([open]) > summary > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

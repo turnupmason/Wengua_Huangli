@@ -500,7 +500,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-ask { font-style: normal; }
 .app .pick-about-s { display: none; }
 @media (max-width: 680px) {
-  .app .alm-pick.is-folded { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; column-gap: 10px; align-items: center; }
+  .app .alm-pick.is-folded { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(50%); grid-auto-flow: row dense; column-gap: 10px; align-items: center; }
   .app .alm-pick.is-folded > * { grid-column: 1 / -1; min-width: 0; }
   .app .alm-pick.is-folded > :is(.alm-picked, .pick-brief) { grid-column: 1; }
   .app .alm-pick.is-folded:is(:has(> .alm-jia.is-need), :not(:has(> .alm-jia))) > .alm-picked { grid-column: 1 / -1; } /* 右边没有「我家」时占满，免得「免费试」补到这一行压住「更换事项」 */
@@ -508,7 +508,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded > .pick-brief { margin: 0; }
   .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) { grid-column: 2; margin: 0; align-self: start; }
   .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about-s { display: inline; }
-  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) > summary { justify-content: flex-end; }
   .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) > summary::after { margin-left: 0; }
   .app .alm-pick.is-folded .pick-ask, .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .app .alm-page .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
