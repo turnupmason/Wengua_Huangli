@@ -340,7 +340,7 @@ describe('r24：小心的日子、立春、每月一条，点回来按属相接�
     expect(new Set(xs.map((x) => x.title.replace(/\d+|（周.）|日|、/g, ''))).size).toBeGreaterThan(8);
     expect(xs.some((x) => /妈妈/.test(x.note ?? ''))).toBe(true);
     // 过年、清明、中元那天不叫人排事；没有节的月份说节气，不干巴巴只报日子
-    expect(feb.title).toMatch(/14日（周日）/); expect(xs[3].title.replace(/5日清明/, '')).not.toMatch(/[^1]5日/); expect(xs[7].title).not.toMatch(/16日（/);
+    expect(feb.title).toMatch(/14日（周日）/); expect(xs[3].title.replace(/5日清明/, '')).not.toMatch(/[^1]5日/); expect(xs[7].title).not.toMatch(/16日（/); for (const x of xs) expect(x.title).not.toMatch(/[^\d]1日（/);
     for (const i of [4, 6, 10]) expect(xs[i].title).toMatch(/月：\d+日[^冲；]{2,}；/);
     for (const x of xs) { expect(decodeURIComponent(x.url!)).toMatch(/#\/yue\?m=2027-\d\d&sx=丑&from=cal$/); expect(x.title).not.toMatch(/undefined|NaN/); }
     // 网断了：不发一份没有好日子、却要用一年的文件
