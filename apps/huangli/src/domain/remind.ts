@@ -54,6 +54,8 @@ export const MAX_NOTICES = 60;
 /** far：要早办的几件，提前 FAR_DAYS 天说一次；still：做七这类只记日子的、理发这类小事，不用提前 7 天说；set：哪天定下的，定下当天不催（N14-4）。 */
 export interface PickedDay { /** 按他家算这天是凶（services/picked.ts badPicks）：不说「顺顺利利」；ask：问换不换，点开去哪 */ bad?: { ask?: string }; /** 只是记着哪天的（出成绩、发工资、付款）：提前几天、说哪句（after.ts memoOf） */ memo?: Memo; /** 屏上怎么叫：给宝宝办周岁请客的，和周岁那天分开（N19-4） */ show?: string; /** 不想让旁人看见的（domain/secret.ts）；own：自己勾的「不写是什么事」，开了「写明」也照样不写 */ hide?: true | 'own'; name: string; date: string; hash: string; sang?: boolean; still?: boolean; small?: boolean; set?: string; /** 三个月以前就要办的：定下三天后说，还远的每两个月再说一次（N04-1）；d90：提前三个月 */ now?: string[]; d90?: string[]; far?: string[]; d14?: string[]; week?: string[]; eve?: string[]; hour?: string; chong?: string; /** 自己填的几点走（N12-6） */ go?: string; /** 常跑车的出车日：这天出远门行不行那一句（N12-2），只当天早上说 */ drive?: string; road?: Trip['road'] }
 /** 几点以后响的算晚上，说的是明天（D-0042 第六条）。 */
+/** 和 TA 合适见的日子怎么说：加 TA 的那页、提醒页同一句（35h-3）；真的不超三回见 domain/duo.ts duoNotes。 */
+export const TA_RING = '合适的前一晚说一声，一周最多三回。';
 export const eveningAt = (t = '') => t >= '18:00';
 const BAI = '香烛果品今晚先备好。';
 type Out = Notice & { rank: Rank; small?: boolean; /** 每天一句：和别的并成一条时只说这几句，不然太长 */ say?: string };
@@ -232,8 +234,8 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const say = (s: string) => `${((v) => (night && t.own ? early(v) : v))(onDay(s, day))}${t.mute ? '' /* 家里有事的、坐月子的、过年四天，只说那件事 */ : onDay(bigSay(x, t.say), day)}${x.cut && /理发/.test(s) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(s) ? `搬家${x.mv}。` : ''}${hours}${up && `${up}。`}${cai}${road(s) && `${road(s)}。`}`;
     // 后面跟一件要他定的、或他不知道答案的（D-0045）：哪天能走，或者这天的老规矩为什么；晚上响的说明天，不问
     const wait = t.next ? daysTo(t.next, x.d) : 0, go = t.next && !t.own && (wait < 3 || wait % 7 === 0 || src.talks?.find((v) => v.d === plus(x.d, -1))?.next !== t.next) /* 同一天一周说一回（N18-S） */ ? `要走的，${t.soon ? `${md(t.soon)}能走，` : ''}${md(t.next)}（周${'日一二三四五六'[new Date(`${t.next}T00:00:00Z`).getUTCDay()]}${src.days.find((v) => v.d === t.next)?.n === '除夕' ? '，除夕' : ''}）好些，点开定下。` : '', why = !go && !t.own && !nianOf(x) ? whyAsk(x.l, x.n, src.days.find((v) => v.d === plus(x.d, 1))?.n, x.b) : undefined;
-    // 头一句已经说见面的，不再说一遍约人（L02f-3、N14f-4）；昨晚那条已经约过 TA 的也不重说
-    const met = /见面|朋友|聊|请客/.test(t.say), fit = (src.fit?.[x.d] ?? '').split('、').filter((v) => !(met && /人|朋友/.test(v)) && !(/^周/.test(v) && src.ta?.some((n) => n.d === plus(x.d, -1) || n.d === x.d)) /* 前一晚、当晚另有一条说 TA 的，这句不再带：一天只说一回 */).join('、');
+    // 头一句已经说见面的，不再说一遍约人（L02f-3、N14f-4）
+    const met = /见面|朋友|聊|请客/.test(t.say), fit = (src.fit?.[x.d] ?? '').split('、').filter((v) => !(met && /人|朋友/.test(v))).join('、');
     // 和别的并成一条时标题没了，初一、十五还得说（N23f-5：等着去上香的，靠提醒会错过）
     const moon = /(初一|十五)$/.exec(x.l ?? '')?.[1], tell = moon && !(r.moon && (night || r.moonAm) && src.moons?.some((v) => v.date === x.d)) /* 「今天腊月初一｜记得上香。今天初一。」 */ ? `${day}${moon}。` : '';
     const brief = tell + say((memo.has(x.d) && nianOf(x) && /(?:^|。)((?:除夕|大年|正月)[^。]*。)/.exec(t.say)?.[1]) || t.brief) /* 除夕发工资的，标题已经说了工资，后面接过年那句 */;

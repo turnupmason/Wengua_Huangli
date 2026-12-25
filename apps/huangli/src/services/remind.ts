@@ -11,11 +11,11 @@ import { isYa } from '../domain/ya';
 import type { Talk } from '../domain/talk';
 import { plus } from '../domain/familyDays';
 import { weekNotes } from '../domain/weekNote';
-import { duoFits, duoNotes } from '../domain/duo';
+import { duoNotes } from '../domain/duo';
 import { bigDay, meetOf, outOn } from './meet';
 import { caiFang } from '../domain/ganzhi';
 import { dayGood } from '../domain/goodHours';
-import { busyOn, homeNow, myDigest } from './digest';
+import { homeNow, myDigest } from './digest';
 import { FAMILY_EVT, readFamily } from './family';
 import { eventState, feastOf, isSmall, openDates } from './homeLine';
 import { comingDates, daysTo } from './picked';
@@ -136,12 +136,6 @@ const secrets = (full?: boolean) => [...new Set(comingDates('').filter((x) => (f
 /** 常看里勾了理发、签约的，首页推的那天早上，提醒也说一声（N36-G：前几天叫他等 9 日，到了那天早上只叫他看书）。取不到就不说。 */
 async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
   const often = localStorage.getItem('huangli.often') ?? '', out: Record<string, string> = {};
-  const ta = closeTa(), mine0 = meBirth(j);
-  if (ta && mine0 && readRemind().ta !== 'off') {
-    const { forMeDays } = await import('./forMe');
-    const [a, b] = await Promise.all([forMeDays(mine0, today, 33, j), forMeDays(ta.birth, today, 33, {})]);
-    Object.assign(out, duoFits(a.filter((x) => !outOn(x.date) && !busyOn(today, x.date) && !bigDay(x.date)), b.filter((x) => !outOn(x.date) && !busyOn(today, x.date) && !bigDay(x.date)), ta.name));
-  }
   const xs = ([['titou', '理发'], ['qiyue', '签约']] as const).filter(([e]) => often.includes(`"${e}"`) && ((s) => !s.next && !s.rest)(eventState(e, today)));
   const add = (d: string | undefined, n: string) => { if (d) out[d] = out[d] ? `${out[d]}、${n}` : n; };
   // 首页「往后几天」叫他哪天约人，前一晚也说一声（r01f-5）；存了 TA 的另有一条，坐月子、办丧事的不劝约人
@@ -150,7 +144,7 @@ async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
     const { forMeDays } = await import('./forMe');
     // 一周只说头一个合适的日子，从周一算起：隔天再打开还是那天，不天天说
     const n = Date.parse(`${today}T00:00:00Z`) / 864e5, back = (n + 3) % 7, week = (d: string) => Math.floor((Date.parse(`${d}T00:00:00Z`) / 864e5 + 3) / 7);
-    const open = (await meetOf(await forMeDays(me, new Date((n - back) * 864e5).toISOString().slice(0, 10), back + 8, j))).days.filter((d) => !busyOn(today, d));
+    const open = (await meetOf(await forMeDays(me, new Date((n - back) * 864e5).toISOString().slice(0, 10), back + 8, j))).days;
     open.forEach((d, i) => { if (d > today && (!i || week(d) !== week(open[i - 1]))) add(d, ['约人见面', '见朋友', '约人吃饭', '找人聊聊'][week(d) % 4]); });
   }
   if (!xs.length) return out;

@@ -5,7 +5,7 @@
 import { nowClock, type AlmanacLeafData } from '../domain/almanacShared';
 import { bigLeft, type DigestDay } from '../domain/digest';
 import { leafDay } from '../domain/leafDay';
-import { saidShort } from '../domain/shun';
+import { cellCode, saidShort } from '../domain/shun';
 import { slowTo, type ForMe } from '../domain/forMe';
 import { avoidSay, type Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
@@ -29,10 +29,10 @@ export function readTalks(): Talk[] {
     return Array.isArray(xs) ? xs.filter((x): x is Talk => /^\d{4}-\d{2}-\d{2}$/.test(x?.d) && typeof x.say === 'string' && typeof x.key === 'string') : [];
   } catch { return []; }
 }
-/** 过去的只留 8 天：补记「顺不顺」时照抄那天首页说的那句（domain/shun.ts saidShort）。 */
+/** 过去的只留 8 天：补记「顺不顺」时照抄那天首页说的那句（domain/shun.ts saidShort）、那四格（05h-5）。今天上过屏的那两样，排提醒时重算的不盖掉。 */
 export function saveTalks(xs: Talk[], today: string) {
-  const old = readTalks().filter((x) => x.said && x.d < today && x.d >= plus(today, -8));
-  try { localStorage.setItem(TALK, JSON.stringify([...old, ...xs.filter((x) => x.d >= today)])); } catch { /* 记不下：下次打开多等一会儿 */ }
+  const had = readTalks(), old = had.filter((x) => x.said && x.d < today && x.d >= plus(today, -8)), now = had.find((x) => x.d === today);
+  try { localStorage.setItem(TALK, JSON.stringify([...old, ...xs.filter((x) => x.d >= today).map((x) => (x.d === today && !x.said && now?.said ? { ...x, said: now.said, f: now.f } : x))])); } catch { /* 记不下：下次打开多等一会儿 */ }
 }
 
 /** 哪几天要说出远门的事：说了常跑车的天天说；没说的只在定好走的那天说，前后几天不说（票都定了还听「不好走，改 23 日」，r35-A、r35-E），光看过、没定的不说（r25-A1、r27-C2）。 */
@@ -89,10 +89,12 @@ export function talkOn(x: DigestDay, f?: ForMe, days: ForMe[] = [], wait = false
   const tail = (k: string) => k.slice(k.indexOf('|'));
   return (meBirth(j) ? readTalks().find((v) => v.d === x.d && tail(v.key) === tail(t.key)) : undefined) ?? (wait ? undefined : t);
 }
-/** 今天这句已经在屏上了，记下；x 是同一天的料，大事怎样从它来。 */
-export function keepTalk(t: Talk, x: DigestDay) {
-  if (t.d === nowClock().day) saveTalks([...readTalks().filter((v) => v.d !== t.d), { ...t, said: saidShort(t, bigLeft(x)) }], t.d);
+/** 今天这句、这四格已经在屏上了，记下；x 是同一天的料，大事怎样从它来。 */
+export function keepTalk(t: Talk, x: DigestDay, f?: ForMe) {
+  if (t.d === nowClock().day) saveTalks([...readTalks().filter((v) => v.d !== t.d), { ...t, said: saidShort(t, bigLeft(x)), ...(f ? { f: cellCode(f.items) } : {}) }], t.d);
 }
+/** 那天首页那四格上过屏的（记成 cellCode 四个数字）；没打开过、太久了的没有。 */
+export const keptCells = (d: string): string | undefined => readTalks().find((t) => t.d === d)?.f;
 /** 这几天（连着的，最多 35 天）首页头一句怎么说的，收短了。屏上出过的用存着的，没打开过的那天照同一套当场算；取不到的那天没有。 */
 export async function saidOn(from: string, n: number): Promise<Record<string, string>> {
   const had = Object.fromEntries(readTalks().flatMap((t) => (t.said ? [[t.d, t.said]] : []))), all = Array.from({ length: n }, (_, i) => plus(from, i));

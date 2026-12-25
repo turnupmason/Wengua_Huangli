@@ -40,6 +40,6 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   // 说今天宜理发的，几点去也在这一句里（r22e-4、r22f-5：看到就去剪了，钟点写在两屏以下）
   const hk = d === today && t && x.yi.some((v) => /理发/.test(v)) && /理发/.test(t.say) ? `cutclock:${d}:${JSON.stringify(jia)}` : null;
   const hr = useRemote(hk, () => import('../services/goodDays').then((m) => m.clockAt('titou', d))).data, key = JSON.stringify([t, hr]);
-  useEffect(() => { if (t) { keepTalk(t, x); const say = hk && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say; onSay({ ...t, say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (t) { keepTalk(t, x, f); const say = hk && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say; onSay({ ...t, say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
