@@ -53,6 +53,43 @@ describe('每天那条通知（D-0047 第 155、159 条）', () => {
   });
 });
 
+describe('自己定的大事比小事要紧：倒数、好钟点都留，先减小事冒号后面那半句', () => {
+  const at = (d: string, n: number) => add(d, -n), CLOCK = /\d+–\d+/;
+  it('搬家定在哪天都一样：14 天、7 天、3 天、前一天，通知都说得到；原来有好钟点的，加上倒数还在；一条不过四十五个字', () => {
+    const days = mineDays(digestOf('2026-12-26', 100), () => undefined, { days: [] }), bad: string[] = [];
+    let n14 = 0;
+    for (let i = 20; i < 80; i++) {
+      const D = add('2026-12-26', i), start = `${add(D, -16)}T09:00`, on = days.filter((x) => x.d >= add(D, -16) && x.d <= add(D, 5));
+      const go = (picked: { name: string; hash: string; date: string }[]) => notices({ daily: '08:00', picked: true }, start, { days: on, picked });
+      const got = go([{ name: '搬家', hash: `#/pick?e=banjia&m=${D.slice(0, 7)}&d=${D}`, date: D }]), base = go([]);
+      for (const n of [14, 7, 3, 1]) {
+        const mine = got.filter((x) => x.at.startsWith(at(D, n))), text = mine.map((x) => `${x.title}。${x.body}`).join('\n');
+        // 七天、前一天各有自己那条；三天的说在每天那句后面
+        // 「七天前」自己单说的那条碰上周末会挪到别的日子，写的是响那天的数，查总表
+        if (n === 7 ? !got.some((x) => { const m = /搬家还有 (\d+) 天/.exec(x.title); return m && x.at.startsWith(at(D, Number(m[1]))) && Number(m[1]) < 11; }) : !text.includes(n === 1 ? '明天搬家' : `搬家还有 ${n} 天`)) bad.push(`${D} 前 ${n} 天：${text}`);
+        const was = base.find((x) => x.daily && x.at.startsWith(at(D, n))), now1 = mine.find((x) => x.daily);
+        if (was && now1 && CLOCK.test(was.body) && !CLOCK.test(now1.body)) bad.push(`${D} 前 ${n} 天，好钟点没了：${was.body} → ${now1.body}`);
+        if (now1 && now1.body.length > Math.max(45, (was?.body.length ?? 0) + (was && was.body.length > 45 ? 11 : 0)) /* 正月初四那句自己就快占满，只添倒数 */) bad.push(`太长 ${now1.body}`);
+        if (n === 14 && now1) n14++;
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(n14).toBeGreaterThan(50);
+  }, 300_000);
+  it.each([14, 7, 3, 1])('首页、通知、小组件说的是同一个数：还有 %i 天', async (n) => {
+    const D = '2027-01-12', day = add(D, -n), say = n === 1 ? '明天搬家' : `搬家还有 ${n} 天`, ls = { 'huangli.picked.v1': { banjia: [D] } };
+    const p = await open(`${day}T07:00`, '#/today', ls);
+    await settle(p.el);
+    expect(Z(p.el.textContent)).toContain(Z(say));
+    now(`${day}T07:00`); store({ jia: JIA, ls });
+    const [{ myDigest }, { myTalks }, { planned, widgetJson }] = await Promise.all([import('../src/services/digest'), import('../src/services/talk'), import('../src/services/remind')]);
+    const days = await myDigest(), all = await planned({ daily: '08:00', picked: true }, days, await myTalks(days));
+    expect(all.filter((x) => x.at.startsWith(day)).map((x) => `${x.title}。${x.body}`).join('\n')).toContain(say);
+    const w = (JSON.parse(widgetJson(days, day)) as { picks: { d: string; name: string }[] }).picks[0];
+    expect([w.name, (Date.parse(w.d) - Date.parse(day)) / 864e5]).toEqual(['搬家', n]);
+  }, 120_000);
+});
+
 describe('白事的家（D-0047 第 155 条）', () => {
   const SANG = { 'huangli.family.v1': [{ id: 'a', kind: 'ji', name: '外婆', m: 11, d: 10, from: '2026-12-18' }] };
   const PUSH = /请客|宴客|理发|新衣|打扮|约人|约个|约朋友|聚|出去吃|见面顺|凑个局|机票|年夜饭的菜|春联|红包|拜年|新年好/;
@@ -73,7 +110,7 @@ describe('白事的家（D-0047 第 155 条）', () => {
     expect(sang.filter((x) => x.daily).length).toBeGreaterThan(40);
     expect(sang.find((x) => x.daily && x.d === '2027-01-01')!.s).toContain('元旦：新年头一天，放假歇一歇。');
     expect(sang.some((x) => /快过年了|过了腊八就是年/.test(x.s))).toBe(false);
-    expect(none.find((x) => x.daily && x.d === '2027-01-01')!.s).toContain('说声新年好');
+    expect(none.find((x) => x.d === '2027-01-01')!.s).toContain('年夜饭'); // 没有白事的，那天早上是「离除夕还有 35 天」那条
     expect(none.filter((x) => PUSH.test(x.s)).length).toBeGreaterThan(10);
   }, 600_000);
   it('首页跟着：元旦头一句只说放假，和通知同一句', async () => {

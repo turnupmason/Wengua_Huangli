@@ -1,6 +1,7 @@
 """从官网现有的两份 Noto Serif SC 字体提取介绍页用字。
 在 apps/huangli 运行 python scripts/build-intro-fonts.py <官网 fonts 目录>。
 需要 fonttools[woff] 和可供 Node 加载的 Playwright Chromium。产物跟随介绍页一起部署。
+做完再跑 python scripts/build-ui-fonts.py：繁体那份的字照这里收的字转。
 """
 from hashlib import sha256
 from io import BytesIO
@@ -11,6 +12,7 @@ import subprocess
 import sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from serif_subset import make_serif
 
 out = Path('../../site/huangli')
 page = out / 'index.html'
@@ -62,6 +64,18 @@ for kind, text in chars.items():
     builder = subset.Subsetter(options=options)
     builder.populate(text=text + '0123456789，。！？：、（）' + asks)
     builder.subset(font)
+    # 官网那两份缺些低频字（「沈筠馨」的「筠」「媛」「楠」「泉州」的「州」），一个词里夹一个黑体：从项目锁定的同款字体补上
+    lack = {ord(c) for c in text if '\u4e00' <= c <= '\u9fff'} - font.getBestCmap().keys()
+    if lack:
+        extra = make_serif(Path('node_modules/@fontsource/noto-serif-sc'), 600 if kind == 'heading' else 400, lack)
+        for code, name in extra.getBestCmap().items():
+            font['glyf'][name] = extra['glyf'][name]
+            font['hmtx'][name] = extra['hmtx'][name]
+            font['vmtx'][name] = (1000, 880 - extra['glyf'][name].yMax)  # 竖排的字从格顶 880 往下排，和别的字一样
+            for table in font['cmap'].tables:
+                if table.isUnicode():
+                    table.cmap[code] = name
+        print(kind, '补', ''.join(map(chr, sorted(lack))))
     buf = BytesIO()
     font.save(buf)
     data = buf.getvalue()

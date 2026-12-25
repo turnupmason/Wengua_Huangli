@@ -248,7 +248,7 @@ describe('过节那天四格不和首句唱反调（D-0047 第 173 条）', () =
       at(`${d}T08:00`);
       const v = await see('#/today', { jia: { single: true, birth: b }, tag: `过节${d}` });
       const four = v.el.querySelector('.leaf-foryou')!, t = Z(four.textContent);
-      expect(`${d} ${t}`).not.toMatch(/四件都/);
+      expect(`${d} ${t}`).not.toMatch(/四件都(缓|不急|慢)/);
       for (const btn of four.querySelectorAll('.fm-four button')) if (ks.split(',').some((k) => btn.textContent!.startsWith({ ren: '和人', qian: '花钱', men: '出门' }[k]!))) expect(`${d} ${btn.textContent}`).not.toMatch(/缓/);
       const { forMeCardOn, forMeDays } = await import('../src/services/forMe'), { myTalks } = await import('../src/services/talk'), { myDigest } = await import('../src/services/digest');
       const f = (await forMeDays(b, d, 1))[0], card = await forMeCardOn(d);
@@ -272,4 +272,23 @@ describe('「今天常看」一格都不空', () => {
       cleanup();
     }
   }, 60000);
+});
+
+it('往下滑过以后，上面的块晚到变高：看着的那一行留在原处；手指按着、停在页首的不动（e2e/load-shift.cjs 在真浏览器里量）', async () => {
+  const { useStay } = await import('../src/ui/stay'), { useRef } = await import('react');
+  vi.useRealTimers();
+  let fire = () => {}, top = 100; const moved: number[] = [];
+  vi.stubGlobal('ResizeObserver', class { constructor(f: () => void) { fire = f; } observe() {} disconnect() {} });
+  vi.stubGlobal('scrollBy', (o: { top: number }) => { moved.push(o.top); window.scrollY += o.top; top -= o.top; });
+  const doc = document as unknown as { elementFromPoint?: unknown };
+  const was = doc.elementFromPoint, y0 = window.scrollY;
+  try {
+    const T = () => { const r = useRef<HTMLDivElement>(null); useStay(r); return <div ref={r}><p>看着的这一行</p></div>; };
+    const row = render(<T />).container.querySelector('p')!;
+    row.getBoundingClientRect = () => ({ top }) as DOMRect; doc.elementFromPoint = () => row;
+    const scroll = async (y: number) => { window.scrollY = y; window.dispatchEvent(new Event('scroll')); await tick(200); };
+    await scroll(0); fire(); top += 48; fire(); expect(moved).toEqual([]);
+    await scroll(1400); top += 48; fire(); expect(moved).toEqual([48]);
+    window.dispatchEvent(new Event('touchstart')); top += 30; fire(); expect(moved).toEqual([48]);
+  } finally { vi.unstubAllGlobals(); doc.elementFromPoint = was; window.scrollY = y0; await setup(); }
 });

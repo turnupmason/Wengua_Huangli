@@ -106,3 +106,7 @@ it('今日页「往后几天」从明天挑起，和「这一周」一样', asyn
   const src = (await import('node:fs')).readFileSync(require.resolve('../src/ui/ForMe.tsx'), 'utf8');
   expect(src).toContain('weekPicks(days.slice(1).filter(');
 });
+it('约 TA 那行把「今天」挪到行头：句子里抽掉它还读得通（曾出「见面不急在，往后挪一挪」）', async () => {
+  const src = (await import('node:fs')).readFileSync(require.resolve('../src/domain/duo.ts'), 'utf8');
+  expect(src).not.toMatch(/(?:在|到|等|从|比)\$\{day\}/);
+});

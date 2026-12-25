@@ -39,6 +39,7 @@ import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf, Books, JieLines } from './AlmanacLeaf';
+import { useStay } from './stay';
 import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import type { Aim } from './Compass';
@@ -509,7 +510,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 晚上从「明天……」那条点进来的（每晚响的、日历里前一晚响的）：不等 9 点，就给明天对你，底下接「今天过得顺不顺」（N11 要什么）
   const [evening] = useState(() => { const q = new URLSearchParams(location.hash.split('?')[1]), c = nowClock(); return c.h >= 18 && (q.has('eve') || (q.get('from') === 'cal' && q.has('me') && !q.has('why') && initial === addDays(c.day, 1))); });
   const [date, setDate] = useState(evening ? nowClock().day : initial);
-  useEffect(() => { if (evening && /[?&]d=/.test(location.hash)) history.replaceState(history.state, '', `#/today${/me=1/.test(location.hash) ? '?me=1' : ''}`); }, [evening]);
+  useEffect(() => { if (evening && /[?&]d=/.test(location.hash) && !/[?&]from=cal/.test(location.hash) /* 日历带来的那句留着：标签页重开、返回还看得到 */) history.replaceState(history.state, '', `#/today${/me=1/.test(location.hash) ? '?me=1' : ''}`); }, [evening]);
   const [direction, setDirection] = useState<'next' | 'prev'>();
   // 日期导航按设备所在地，时辰按所选办事地。跨日时把两个「今天」分清楚。
   const clock = nowClock();
@@ -736,9 +737,10 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   }, [wideMq]);
   // 过了 23 点就是明天的子时：时辰盘整张换明天的
   const late = eve && clock.h === 23 && zt?.date === tm;
+  const page = useRef<HTMLDivElement>(null); useStay(page); // 往下滑过以后，上面晚到的块不推着内容跳
   // 次序（1.33）：日子牌、自己的事、哪个时辰好、老讲究、分享。桌面（≥1000px）两栏：前两张在左，后三张在右
   return (
-    <div className="today-page" data-direction={direction}>
+    <div className="today-page" data-direction={direction} ref={page}>
       <h1 className="sr" ref={top} tabIndex={-1}>{cnDate(date)} 黄历</h1>
       {/* 今天那句先挑好、记下，明天的才不和它同一格 */}
       {tmLeaf && talk?.d === today && Ls && <Ls leaf={{ ...tmLeaf, tiers: tmLeaf.all }} tiers={tmLeaf.tiers} gone={tmLeaf.gone} onSay={setTmTalk} />}
@@ -909,7 +911,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
   // 整个在交节前的（跨交节的那一个后段能用，goodHours 的 jh）：按上个月、不推荐，也不在「避开」里按好坏分（D-0021 第 6 点）
   const due = dueOn(homeNow(date), date);
   // 考试、看病当天，盘上红底「大凶」先跳进眼里，照去的话后读到（N07-A）：先收着，想看再点
-  const [clockOn, setClockOn] = useState(false), calm = !clockOn && (isToday || due?.event === 'kaoshi' /* 考前去看那天的时辰，一片红（r06-31-2） */) && !!due?.event && goAnyway(due.event);
+  const [clockOn, setClockOn] = useState(false), calm = !clockOn && (isToday || due?.event === 'kaoshi' /* 考前去看那天的时辰，一片红（r06-31-2） */) && !!due?.event && goAnyway(due.event, '', due.name);
   const preJie = z?.hours.filter((h) => jieTag(h) === '交节前，按上月').map((h) => h.zhi) ?? [];
   const word = usePickWord(date, clock.day), drive = useDrive();
   const at = useTrip(date), goZhi = at ? ZHI[Math.floor((Number(at.slice(0, 2)) + 1) / 2) % 12] : undefined;

@@ -124,11 +124,11 @@ describe('提醒和小组件，逐行照原样排一遍', () => {
   it('睡前那条先说照常过，再问老黄历那一句（N23g-3）；前面说过照常的不再说一遍', async () => {
     const { all } = await run('2027-01-20T07:00', '21:00', J('1997-08-12'));
     // 01-25 明天宜理发，两段好钟点一定要写，四十五个字放不下那一问就让它（D-0047 第 159 条）
-    const at = (d: string) => all.find((x) => x.at === `${d}T21:00`)!.body, asked = all.filter((x) => /老黄历里叫/.test(x.body));
+    const at = (d: string) => all.find((x) => x.at === `${d}T21:00`)!.body, asked = all.filter((x) => /老黄历里叫(杨公忌|月忌|破日)/.test(x.body)); // 立春前一天那句自己成话
     expect(at('2027-01-25')).toMatch(/理发.*\d+–\d+.*点/); expect(at('2027-01-25').length + '老黄历里叫杨公忌，靠得住吗？点开看。'.length).toBeGreaterThan(45);
     // 问得下的那几晚：真有宜的先说那一句（r35h-1）；只有小事可说的才说「明天照常过」，都和那一问连着
     expect(asked.length).toBeGreaterThan(0);
-    for (const x of asked) expect(x.body, x.at).toMatch(/(^明天(照常过|平常事照做|和平常一样过)，|^[^。]*明天[^。]*。)老黄历里叫[^。]*？点开看。$/);
+    for (const x of asked) expect(x.body, x.at).toMatch(/(^明天(照常过|平常事照做|和平常一样过)，(?:是[^，。]*前一天，)?|^[^。]*(?:明天|小年)[^。]*。|^[^。]*。明天)老黄历里叫[^。]*？点开看。$/); // 三种都带「明天」（D-0047 第 116 条）
     for (const x of all) { expect(x.body, x.at).not.toMatch(/^明天[是逢](杨公忌|月忌|破日)|忌：/); expect((x.body.match(/照常过/g) ?? []).length, x.at).toBeLessThan(2); }
     const dec = (await run('2026-12-27T07:00', '23:00', J('1991-06-20'))).all.find((x) => x.at === '2026-12-28T23:00')!.body;
     expect(dec).toMatch(/明天冲你/); expect(dec).not.toMatch(/明天照常过/); // 冲他的那句放前面，不再说「照常过」；「平常事照常」四十五个字放不下就不带

@@ -6,7 +6,7 @@ import { gap, plus } from '../domain/familyDays';
 import { rowSay, type Guonian } from '../domain/guonian';
 import type { IcsDay } from '../domain/ics';
 import { EVE_FAR, eveFar, type Season } from '../domain/season';
-import { nowClock } from '../domain/almanacShared';
+import { nianLocal, nowClock } from '../domain/almanacShared';
 import { leftOf } from '../domain/drive';
 import { clockAt, goodDays, type GoodDay } from './goodDays';
 import { homeNow } from './digest';
@@ -26,7 +26,7 @@ export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Recor
   // 过节当天的有自己那条；和「离除夕还有 35 天」同一天的，并进它的备注，一天只响一声
   const jobs = weekly.filter((x) => x.date > today && !rows.some((r) => r.date === x.date)), same = jobs.find((x) => x.date === far);
   return [
-    ...(far > today && !mournYear(far, 100) ? [{ title: `离除夕还有 ${EVE_FAR} 天`, date: far, morning: true, note: same ? `${same.title}。${same.note}` : eveFar(!!eveHome(g.eve)), url: url('far') }] : []),
+    ...(far > today && !mournYear(far, 100) ? [{ title: `离除夕还有 ${EVE_FAR} 天`, date: far, morning: true, note: same ? `${same.title}。${same.note}` : eveFar(!nianLocal()), url: url('far') }] : []),
     ...jobs.filter((x) => x !== same).map((x): IcsDay => ({ ...x, morning: true, url: url('week') })),
     ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: [rowSay(s, hours[s.date], eveHome(s.date)), book(s)].filter(Boolean).join('\n'), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
   ];

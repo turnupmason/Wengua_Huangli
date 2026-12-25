@@ -68,7 +68,7 @@ export type ZeriPage = { status: number; html: string; to?: string };
 
 /**
  * 路径是 /zeri、/zeri/、/zeri/<事>、/zeri/<事>/2027-05、/zeri/kaigong、/zeri/chunjie-chuxing（Worker 去掉了 /huangli 前缀）；/zeri/sitemap.xml 另回 XML。
- * preview：这件事预先算好的三个月；all：目录页每件事的（没有就不写日子，照样能用）。
+ * preview：这件事预先算好的三个月；all：目录页每件事的（没有的话最上面几件当场算，下面各类不写日子，照样能用）。
  */
 export function zeriPage(path: string, hant: boolean, now = new Date(), preview?: TopicPreview, all?: Record<string, TopicPreview>): ZeriPage {
   const id = path.replace(/^\/zeri\/?/, '').replace(/\/$/, '');
@@ -127,12 +127,14 @@ export function answerOf(ev: EventId, today: string, previews: TopicPreview['mon
     : r.top ? [r.best!.date, `${Number(m0.slice(5))}月里最好的一天`] : far ? [far.date, `最近的${far.word}`] : [r.best?.date, '可以考虑的一天'];
   return { date, lab, off };
 }
+/** 没有预先算好的就当场算：从今天所在的月起三个月的免费预告。 */
+const teasers = (ev: EventId, today: string): TopicPreview['months'] => monthWindow(today).slice(0, 3).map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
 /** 一件事一页：先一张卡答「最近哪天好」，再列今天、周末和后面几个月。 */
 function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: string; meta: Meta } {
   const name = labelOf(ev), sang = URGENT_SANG.has(ev);
   const months = monthWindow(today).slice(0, 3), [m0] = months;
   const mon = (m: string) => `${Number(m.slice(5))}月`;
-  const previews = preview?.months ?? months.map((m, i) => teaserOf(m, ev, undefined, i === 0 ? today : null, undefined, undefined, false, today, undefined, 'month'));
+  const previews = preview?.months ?? teasers(ev, today);
   const { date, lab, near, off } = answerOf(ev, today, previews);
   const j = date ? judged(ev, date) : undefined;
   const wg = previews.map((x) => x.best).find((b) => b?.date === date)?.wg;
@@ -211,12 +213,19 @@ export function nextDay(ev: EventId, p?: TopicPreview): { date: string; tier: Zo
   // 修坟、寿木这类快照里不带「最早那天」：往后那个月不止一天的，点进去先写哪天这里不知道，不写
   return i > 0 && !sang && !lead && r!.top > 1 ? undefined : lead ?? r?.best;
 }
+/** 最上面那几件标题就写着「最近哪天好」：没有预先算好的也当场算出来，不留空。 */
+function liveDay(ev: EventId, today: string): { date: string; tier: ZongTier } | undefined {
+  try {
+    const { date } = answerOf(ev, today, teasers(ev, today));
+    return date ? { date, tier: tierOf(judged(ev, date)) } : undefined;
+  } catch (error) { console.error('zeri index day failed', ev, error); return undefined; }
+}
 function indexBody(today: string, all?: Record<string, TopicPreview>): string {
   const gs = EVENT_GROUPS.filter((g) => g.label !== '常用');
   const row = (x: EventId, k = '') => {
     // 最上面那几件只写头一句
-    const nian = x === 'jizao' && all && xiaonianOf(today)[0], d = nian ? { date: nian.d } : nextDay(x, all?.[x]), say = sayOf(x); // 祭灶照小年，和点进去头一张卡一样
-    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : esc(k ? say : say.split(/[；。]/)[0])}</span>${d ? `<span class="at"><span class="nw">${md(d.date)}</span>${'tier' in d ? seal(d.tier) : '<span class="desc">小年</span>'}</span>` : ''}</a></li>`;
+    const nian = x === 'jizao' && all && xiaonianOf(today)[0], d = nian ? { date: nian.d } : nextDay(x, all?.[x]) ?? (k ? undefined : liveDay(x, today)), say = sayOf(x); // 祭灶照小年，和点进去头一张卡一样
+    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : esc(k ? say : say.split(/[；。]/)[0])}</span>${d ? `<span class="at"><span class="nw">${md(d.date)}</span><span class="nw"><span class="desc">${wk(d.date)}${'tier' in d ? '' : '小年'}</span>${'tier' in d ? seal(d.tier) : ''}</span></span>` : ''}</a></li>`;
   };
   const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));
@@ -225,7 +234,7 @@ function indexBody(today: string, all?: Record<string, TopicPreview>): string {
   });
   const next = nextMonth(today.slice(0, 7));
   return `${hero('按事看吉日', `${PICK_COUNT} 件事，最近哪天好。${BOOKS_N}择日古书合看，打开就能看，不用登录。`, [], `<form class="find" role="search" hidden><input type="search" name="q" placeholder="搜一件事，如提车、乔迁、面试" aria-label="搜一件事" autocomplete="off" enterkeyhint="search"><p role="status"></p></form><script>document.querySelector('.find').hidden=false</script>`)}<div class="in">
-<section class="card season"><h2>常看的几件，最近哪天好</h2><ul class="events">${TOP_EVENTS.map((x) => row(x)).join('')}</ul>${all ? legend('') : ''}
+<section class="card season"><h2>常看的几件，最近哪天好</h2><ul class="events">${TOP_EVENTS.map((x) => row(x)).join('')}</ul>${legend('')}
 <h2>过年前后</h2>${chips(Object.entries(SEASON).map(([s, l]) => [l, `${BASE}/${s}`]))}<h2>按月看</h2>${chips(MONTH_TOPICS.map((t) => [t.name, `${BASE}/${t.slug}/${next}`]))}</section>
 <nav class="jump" aria-label="按类别跳转"><ul class="chips">${gs.map((g, i) => `<li><a href="#g${i}">${esc(g.label)}</a></li>`).join('')}</ul></nav>
 ${groups.join('\n')}
@@ -270,7 +279,7 @@ ${alt(self).map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2c28">
-<style>${CSS}</style>
+<style>${CSS}</style>${hant ? FAN : ''}
 <style id="night" media="(prefers-color-scheme: dark)">:root{--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
 <script>try{var t=localStorage.getItem('wengua.web.theme');if(t==='dark'||t==='light')document.getElementById('night').media=t==='dark'?'all':'not all'}catch(e){}</script>
 </head>
@@ -304,8 +313,13 @@ export const legend = (rows: string) => `<p class="legend"><span class="nw">${se
 
 // 样子照官网介绍页（site/huangli/index.html）和 D-0046 第七节：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34；字重 400、600；圆角 4／10／12／16；按钮高 44 字 15，主按钮高 52 字 17。
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
+// 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
+const FAN = `
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-5caa9e6b.woff2') format('woff2');font-weight:600;font-display:swap}
+:root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','MingLiU','SimSun',serif}</style>
+<script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection)</script>`;
 const CSS = `
-@font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-69f72b64.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
+@font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-c829540c.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
 @font-face{font-family:'WenguaDot';src:url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+2022}
 :root{--xuan:#f8f5ec;--card:#fffdf7;--mo:#211f1a;--mo-2:#4a453c;--mo-3:#665f52;--rule:rgba(31,28,23,.1);--rule-2:rgba(31,28,23,.18);--ji:#226243;--xiong:#9e382c;--jin:#805713;--zhu:#1d2c28;--on:#f8f5ec;--lu:#1d2c28;--ya:#f1ebdd;--ya-2:#cfcabb;--gold:#d8bd86;
 --song:'WenguaDot','WenguaSerifHeading','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;
@@ -456,7 +470,7 @@ main p a.btn{text-decoration:none}
 .events .nm{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .events .desc{font:14px/1.6 var(--sans);color:var(--mo-3)}
 .events .at{grid-column:2;grid-row:1/3;display:grid;justify-items:end;gap:4px;font:400 17px/1.4 var(--song);font-variant-numeric:lining-nums;white-space:nowrap}
-.events .seal{font-size:13px}
+.events .seal{margin-left:8px;font-size:13px}
 
 /* 更新记录：一天一段，日期在左；底下媒体素材 */
 .log section+section{margin-top:16px;padding-top:16px;border-top:1px solid var(--rule)}
@@ -480,6 +494,6 @@ footer a{display:inline-block;padding:11px 8px}
 @media (max-width:429px){.yr .d{font-size:24px}.yr .d small{font-size:15px}}
 @media (max-height:420px){.sn{position:static}html{scroll-padding-top:8px}}
 @media (min-width:560px){.btn{display:inline-block;padding-inline:28px}.go2{display:flex;flex-wrap:wrap;align-items:center}.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}.months .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:720px){.in{padding:0 24px}footer nav{grid-template-columns:repeat(6,auto)}.log section{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px}.log li:first-child{margin-top:0}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:34px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
+@media (min-width:720px){.in{padding:0 24px}footer nav{grid-template-columns:repeat(6,auto)}.log section{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px}.log li:first-child{margin-top:0}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:34px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.card .events li:nth-last-child(2):nth-child(odd){border-bottom:0}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
 @media (min-width:960px){.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}}
 `;

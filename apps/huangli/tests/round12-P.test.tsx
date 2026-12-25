@@ -87,7 +87,7 @@ describe('整页', () => {
   it('会员的看病、考试：也不比前后几天、不写最好、不出凶字（L01-6、r10-2、r10-4）', async () => {
     const q = await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-19', { jia: ME('1993-07-19'), member: true });
     expect(q).toMatch(/1月19日（周二）：看病、手术听医院安排，照常去/);
-    expect(q.replace(/^选一件，看哪天最好、几点办。$/m, '') /* 选事那一行，收起来以后屏上不见 */).not.toMatch(/更好的是|最好|受死|大凶|「凶」|最该避开/);
+    expect(q.replace('选一件，看哪天最好、几点办。', '') /* 选事那一行，收起来以后屏上不见 */).not.toMatch(/更好的是|最好|受死|大凶|「凶」|最该避开/);
     const k = await face('#/pick?e=kaoshi&m=2027-01', { member: true });
     expect(k).not.toMatch(/1月最好|最合适的一天|相对好的是/);
   }, 60_000);

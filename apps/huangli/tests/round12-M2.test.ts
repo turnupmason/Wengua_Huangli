@@ -76,8 +76,7 @@ describe('每天那条按本人说', () => {
     const go = (x: Partial<DigestDay>, f: Cell[] | undefined, who = '') => { const days = [say(TODAY, x)]; return notices({ daily: '08:00' }, NOW, { days, picked: [], talks: days.map((d) => talkOf(d, f, { who })) })[0]; };
     expect(go({}, four()).body).toMatch(/^今天花钱顺：想买的今天买。/);
     expect(go({}, four()).body).not.toMatch(/长途|远/); // 出门只管近处，远门看黄历等级（第十四轮 N12-4）
-    expect(go({}, four()).hash).toBe('#/today?d=2026-12-22&why=1'); // 今天冬至，锁屏上问了一句，点开就是答案（D-0045）
-    expect(go({}, undefined).hash).toBe('#/today?d=2026-12-22&why=1');
+    for (const x of [go({}, four()), go({}, undefined)]) expect(x.hash).toBe(`#/today?d=2026-12-22${x.body.includes('？点开看') ? '&why=1' : ''}`); // 锁屏上问了一句的，点开就是答案（D-0045）；好钟点占了位子、那一问没写进去的，点开照平常看（D-0047 第 159 条）
     expect(go({ own: true, s: '冬至，和家里人吃饭。' }, four()).body).not.toMatch(/花钱/);
     expect(go({}, four(), '你').body).toMatch(/^今天冲你/);
     expect(go({ j: true, yi: ['搬家入宅'], s: '吉利的一天，宜搬家。' }, four('缓一缓')).body).toMatch(/^今天(日子吉利|是个好日子|日子好)，[^。]*搬家[^。]*。只是花钱缓一缓。/); // 后面还有那个问题，一条四十五个字，缓的那格只说到冒号（r35h-1）

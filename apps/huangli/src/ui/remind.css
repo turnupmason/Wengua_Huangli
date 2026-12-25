@@ -46,6 +46,7 @@
 /* 字大、屏窄，日子那一小段和按钮并排放不下的，按钮换到下一行靠右，不压着日子 */
 .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) { display: flex; flex-wrap: wrap; }
 .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) > a { flex: 1 0 min-content; }
+@media (max-width: 300px) { .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) > a { flex-basis: 9em; } } /* 280 宽日期准许拆开以后，别被两颗按钮挤成一字一行 */
 .remind-page .home-rows li > .mine-acts { margin-left: auto; }
 .remind-page .mine-acts { display: flex; justify-self: end; align-items: center; gap: 4px; }
 /* 办完了、改日子：要点的那颗描个边；「去掉」淡一点，不抢 */
