@@ -15,7 +15,7 @@ import type { IcsDay } from '../domain/ics';
 import { nextLunar } from '../domain/lunarNext';
 import { prepOf, stepsOf } from '../domain/nextThing';
 import { type HomeDay, type Notice, type PickedDay, type Rank, type RemindSet } from '../domain/remind';
-import { inMourning, seasonHour, seasons, seasonSay, type Season } from '../domain/season';
+import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Season } from '../domain/season';
 import { isSang } from '../domain/plain';
 import { hushed, isSecret } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
@@ -399,7 +399,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   if (call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
-  if (r.fest) out.push({ rank: 2, at: `${plus(xi, -35)}T10:00`, title: far(plus(xi, -35)), move: far, body: '要寄的东西、年夜饭、机票，现在定还不挤；火车票看好哪天开卖。点开看过年安排。' /* 火车票半个月前才开卖 */, hash: '#/guonian' });
+  if (r.fest) out.push({ rank: 2, at: `${plus(xi, -EVE_FAR)}T10:00`, title: far(plus(xi, -EVE_FAR)), move: far, body: `${eveFar(!!eveHome(xi))}点开看过年安排。` /* 火车票半个月前才开卖 */, hash: '#/guonian' });
   // 开了「过节」的，过了腊八说头一次过年安排（腊八当天有节俗那句，错开一天），腊月十九再说一次（N02-7：年前剪头、搬家、开门的日子，一月中就该看）
   if (r.fest) for (const [n, title] of [[9, '过了腊八就是年'], [19, '快过年了']] as const) {
     const at = la(n), xs = beforeLeft(at, xi).join('、'); // 页面上还列着的才说（N02f-4）；办过的、定好的不提（16g-B）

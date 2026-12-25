@@ -14,7 +14,7 @@ type Row = [key: string, name: string, at: [number, number] | string, what: stri
 /** at：农历月日，或节气名。除夕记十二月三十，没有三十的取月底。 */
 const ROWS: Row[] = [
   ['laba', '腊八', [12, 8], '喝腊八粥，豆子前一晚先泡上。'],
-  ['weiya', '尾牙', [12, 16], '商家做牙：拜土地公、请员工吃饭。', ''],
+  ['weiya', '尾牙', [12, 16], '商家做牙：拜土地公、请员工吃饭。', '拜土地公'],
   ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘。广东叫「谢灶」。南方多在第二天（廿四）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
   ['xiaonian2', '南方小年', [12, 24], '送灶君、扫尘。广东叫「谢灶」。北方多在前一天（廿三）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
   ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先赶在团年饭以前就好'],
@@ -61,4 +61,7 @@ export function seasonHour(s: Season, h?: string): string {
   // 除夕、初一到处同一句打头，有钟点的接在后面（32h-4：首页说不用另挑，过年安排又给了钟点）
   return day.length ? `${s.usual ? `${s.usual}；想挑时辰的` : s.hour}挑 ${day.join('、')} 点` : s.usual ? `${s.usual}，不用另挑时辰` : '';
 }
+/** 除夕前 35 天说的那句：App 的通知和放进手机日历的过年安排同一处（N34：网页的头一声要等到腊八前一晚）。away：人在国外的，说寄回家的、约人、请假。 */
+export const EVE_FAR = 35;
+export const eveFar = (away: boolean) => (away ? '寄回家的东西，现在寄还赶得上；年夜饭约谁、在哪吃，先说好；要回国的看看机票，那几天先请假。' : '要寄的东西、年夜饭、机票，现在定还不挤；火车票看好哪天开卖。');
 export const seasonSay = (s: Season, today: string, h?: string) => { const at = seasonHour(s, h); return { lead: leftSay(s.name, gap(s.date, today), true), what: `老习俗：${s.what}${at && `${at}。`}` }; };
