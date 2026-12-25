@@ -131,7 +131,7 @@ describe('pro#13 K7-5、y2-T1：0 候选「退一步」一段', () => {
 describe('share#3 y3-T3：家用版不说「委托的月份」', () => {
   it('家用版一句', () => {
     // 第九轮 J5（w10-T4、x7-T4、z15-T5）：专业版也不说「已超出委托的月份」，家用、专业同一句（直说跟着哪一件）
-    expect(pv).toContain("`${fo.after}已定，${it.label.replace(/（.*?）/g, '')}只能排在它之后，从${ymText(months[0])}起看 ${months.length} 个月。`");
+    expect(pv).toContain('bound?.strict ? `排在${after}之后。`'); // 第三十三批写短：从哪个月起、看几个月，前一句已说
     expect(pv).not.toContain('已超出委托的月份');
   });
 });

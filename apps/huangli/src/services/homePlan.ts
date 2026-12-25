@@ -19,7 +19,7 @@ import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Seaso
 import { isSang } from '../domain/plain';
 import { hushed, isSecret } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
-import { fetchHour, fetchOften, readCalendar, tzName } from './api';
+import { apiBase, fetchHour, fetchOften, readCalendar, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, homeNow, mineHours } from './digest';
 import { driveDays, driveSays, goAt, readDrive, trips } from './drive';
