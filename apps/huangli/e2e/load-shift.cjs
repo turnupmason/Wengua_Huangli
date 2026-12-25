@@ -15,10 +15,9 @@ const watch = (o) => {
   window.__s = [];
   new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__s.push({ v: e.value, t: Math.round(e.startTime), n: e.sources.slice(0, 3).map(say) }); }).observe({ type: 'layout-shift', buffered: true });
 };
-/** 在页面里跑：滑到第 n 屏，盯住屏上中间那一行，记它在画出来的每一帧里挪了多少。 */
-const stare = (n) => {
-  const pick = () => { for (const dy of [0, 20, -20, 40, -40, 60, 90]) { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2 + dy); if (e?.closest('.today-page')) return e; } };
-  scrollTo(0, innerHeight * n);
+/** 在页面里跑：盯住屏上中间那一行，记它在画出来的每一帧里挪了多少。 */
+const stare = () => {
+  const pick = () => { for (const dy of [0, 20, -20, 40, -40, 60, 90]) { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2 + dy); if (e?.closest('.today-page') && e.getBoundingClientRect().top > innerHeight / 2 - 90 /* 点到空白处是整块，不算一行 */) return e; } };
   let el = pick(), y = el?.getBoundingClientRect().top; window.__m = [];
   // 赶在这一帧画出来之前量：新开的 ResizeObserver 排在页面自己那个后面
   const next = () => requestAnimationFrame(() => { const r = new ResizeObserver(() => {
@@ -42,11 +41,13 @@ const scrolled = async () => {
     await p.route(process.env.ALL ? /./ : /\/(api|kb)\//, async (r) => { busy++; await new Promise((k) => setTimeout(k, 1500)); await r.continue().catch(() => {}); busy--; last = Date.now(); });
     await p.addInitScript(([o, raw]) => {
       for (const [k, v] of Object.entries(o)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
-      if (raw) { Object.defineProperty(navigator, 'vendor', { get: () => '' }); addEventListener('DOMContentLoaded', () => { document.documentElement.style.overflowAnchor = 'none'; }); }
+      if (raw) { window.scrollBy = () => {}; addEventListener('DOMContentLoaded', () => { document.body.style.overflowAnchor = 'none'; }); }
     }, [{ ...st.ls, ...(fs ? { 'huangli.fs': fs } : {}), ...(process.env.WHO ? { 'huangli.ent.last': process.env.WHO } : {}) }, !!process.env.RAW]);
     await p.goto(`${base}/${st.hash}`, { waitUntil: 'commit' });
     await p.waitForFunction((k) => document.documentElement.scrollHeight > innerHeight * (k + 1) || document.querySelector('.leaf-yiji'), n, { timeout: 60000 });
-    await p.evaluate(stare, n);
+    await p.evaluate((k) => scrollTo(0, innerHeight * k), n);
+    await p.waitForTimeout(200); // 手停下来以后
+    await p.evaluate(stare);
     for (let i = 0; i < 200 && (busy || Date.now() - last < 3000); i++) await p.waitForTimeout(200);
     const m = await p.evaluate(() => window.__m);
     if (m.length) bad++;

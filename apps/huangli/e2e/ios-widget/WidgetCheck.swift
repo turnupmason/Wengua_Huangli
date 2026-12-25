@@ -189,21 +189,19 @@ final class WidgetCheck: XCTestCase {
 
     /// 桌面两页都留图。
     private func pages(_ name: String) {
-        XCUIDevice.shared.press(.home)
-        sleep(1)
-        XCUIDevice.shared.press(.home)
-        sleep(3)
+        for _ in 0..<3 { XCUIDevice.shared.press(.home); sleep(1) } // 关小组件库、退出编辑、回第一页
+        sleep(8) // 刚换样子，系统要重画一遍，早了拍到的是黑块、灰条
         shot("\(name)-1")
         whole("\(name)-1")
         home.swipeLeft()
-        sleep(2)
+        sleep(5)
         shot("\(name)-2")
         whole("\(name)-2")
     }
     /// 桌面长按 → Edit → Customize：图标和小组件换成深色、透明、带色，各看一遍。
     func test5Looks() {
         continueAfterFailure = true // 一种样子截了字，别的样子照看
-        for (word, name) in [(["Dark", "深色"], "15-桌面选深色"), (["Clear", "透明", "清透", "通透"], "16-桌面选透明"), (["Tinted", "色调", "着色", "染色", "色調", "著色"], "17-桌面选带色")] {
+        for (word, name) in [(["Default", "默认", "預設"], "15-桌面选平常"), (["Dark", "深色"], "15-桌面选深色"), (["Clear", "透明", "清透", "通透"], "16-桌面选透明"), (["Tinted", "色调", "着色", "染色", "色調", "著色"], "17-桌面选带色")] {
             guard let c = menu(["Customize", "自定义", "自訂"]) else { return XCTFail("找不到 Customize") }
             c.tap()
             sleep(2)
@@ -247,7 +245,7 @@ final class WidgetCheck: XCTestCase {
         if tap(["Lock Screen"]) { note("23-锁屏-选锁屏") }
         guard tap(["Add Widget"]) else { return }
         note("24-锁屏-加小组件")
-        for _ in 0..<4 { if tap(["问卦•黄历"]) { break }; (poster.state == .runningForeground ? poster : home).swipeUp(); sleep(1) }
+        for _ in 0..<4 { if tap(["问卦•黄历", "問卦•黃曆"]) { break }; (poster.state == .runningForeground ? poster : home).swipeUp(); sleep(1) }
         note("25-锁屏-问卦黄历")
         _ = tap(["冬月", "腊月", "正月", "平常办事", "今日黄历"])
         note("26-锁屏-加上")
@@ -260,7 +258,7 @@ final class WidgetCheck: XCTestCase {
     }
 
     /// 换成中文系统以后：小组件库里五张（名字、介绍跟着换）、打开 App 让它重写一次资料、桌面两页。桌面上的五个是英文系统那一遍加好的。
-    func test8Zh() {
+    func test1Zh() {
         continueAfterFailure = true
         launch()
         sleep(20)
