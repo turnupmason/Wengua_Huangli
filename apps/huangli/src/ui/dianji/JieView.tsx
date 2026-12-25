@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { nowClock } from '../../domain/almanacShared';
 import { currentLang, toJian } from '../../domain/fanti';
 import { JIE, SHU, jieHash, jieKey, jieNext, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
-import { tidy, tidyUser } from '../tidy';
+import { tidy, tidyUser, withGo } from '../tidy';
 import { phrases } from './answer';
 import { JIAN_KEY } from './Markdown';
 import { copyWords } from './toolShare';
@@ -29,7 +29,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
               <li key={q[2]}>
                 <p>{tidy(q[3])}</p>
                 <blockquote>{tidyUser(quoted(q, fan))}</blockquote>
-                <a href={quoteHref(q, member)}><small>{tidyUser(srcOf(q).replace(/·/g, '\u2060·')) /* 折行时「·」留在上一行 */}<span className="go" aria-hidden="true">{'\u00a0›'}</span></small></a>
+                <a href={quoteHref(q, member)}><small>{withGo(srcOf(q).replace(/·/g, '\u2060·')) /* 折行时「·」留在上一行 */}</small></a>
               </li>
             ))}
           </ol>

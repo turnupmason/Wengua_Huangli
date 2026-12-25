@@ -24,6 +24,7 @@ import { seasons } from '../src/domain/season';
 import { weekNotes } from '../src/domain/weekNote';
 import { exportAll, mineLines, readKeepFile } from '../src/services/keep';
 import { priceRows } from '../src/ui/AccountSheet';
+import { leadLine } from '../src/domain/todayLead';
 import { dayLead } from './lead-help';
 import { phone, server } from './round13-M-walk';
 
@@ -433,5 +434,10 @@ describe('开通、存一份', () => {
     const xs = ['「今天和 TA」记的学长', '记着的日子：表白、穿耳洞'];
     expect(mineLines()).toEqual(xs);
     expect(readKeepFile(exportAll())!.lines).toEqual(xs);
+  });
+  it('宜的那件今天好钟点过了，首页也说「大事另挑日子」，和早上那条通知一个意思（2027-02-21 出远门 5–7 点）', () => {
+    const f = { date: '2027-02-21', ji: [] as string[] }, t = { say: '今天适合陪陪爸妈：给爸妈打个电话，多聊几句。' }, yi = ['出行远行'], tiers = { chuxing: '次吉', banjia: '凶' } as never;
+    expect(leadLine(t, f, yi, tiers, '今天')).not.toContain('大事');
+    expect(leadLine(t, f, yi, tiers, '今天', { gone: ['chuxing'] })).toContain('大事');
   });
 });

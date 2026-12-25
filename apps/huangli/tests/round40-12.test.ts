@@ -76,11 +76,12 @@ describe('名字和日子', () => {
     expect(['元旦', '开业', '梦见灶'].map(jieKey)).toEqual([undefined, undefined, undefined]);
     expect(['小年', '祭灶', '腊八节', '过年', '粽子', '寒食', '数九', '三伏'].map(jieKey)).toEqual(['小年', '小年', '腊八', '春节', '端午', '清明', '冬至', '入伏']);
   });
-  it('一年里四十三个都轮得到，日子和「最近一次」对得上', () => {
+  it('一年里四十四个都轮得到，日子和「最近一次」对得上', () => {
     const seen = new Set<string>();
     for (let d = '2026-12-24'; d < '2029-02-01'; d = plus(d, 1)) { const k = jieOf(d); if (k) { seen.add(k); expect(jieDates(k, d), `${d} ${k}`).toContain(d); } }
     expect(Object.keys(JIE).filter((k) => !seen.has(k))).toEqual(['社日']);
   });
+  it('花朝碰上春分、惊蛰，先说节气', () => expect(['2027-03-22', '2038-03-20', '2023-03-06'].map(jieOf)).toEqual(['花朝', '春分', '惊蛰']));
   it('闰月不算：2028 年闰五月初五不是端午', () => expect(jieOf('2028-06-27')).toBeUndefined());
   it('首页：当天和前两天是这句，再往前不是', () => {
     expect(['2027-01-12', '2027-01-13', '2027-01-15'].map((d) => jieSoon(d))).toEqual([undefined, '腊八', '腊八']);

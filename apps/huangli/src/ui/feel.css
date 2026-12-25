@@ -132,7 +132,7 @@
 }
 /* 选中那天下面的四颗按钮，两两一样宽 */
 @media (max-width: 680px) {
-  .app .pick-now-row + .pick-cal-slot { gap: 8px; margin-bottom: 14px; }
+  .app .pick-now-row + .pick-cal-slot { gap: 8px; }
   .app .pick-cal-slot.is-minor > .leaf-fang:only-child { padding: 0; text-align: left; } /* 已定的那天只剩一颗，和下面几行左边对齐 */
   .app .pick-now-row + .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { flex: 1 1 calc(50% - 4px); justify-content: center; font-size: var(--fs-md); }
 }

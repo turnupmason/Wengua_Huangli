@@ -11,8 +11,8 @@ const jia = JSON.stringify({ cur: 0, sets: [{ name: '', birth: '1996-05-20', sin
 describe('第二十九批收尾', () => {
   it('签约当天傍晚说办好了，晚上不再叫人照时间来、挑晚上的钟点', async () => {
     const ls = { 'huangli.jia.v2': jia, 'huangli.picked.v1': JSON.stringify({ qiyue: ['2026-12-26'] }) };
-    at('2026-12-26T17:10'); expect((await see('#/today', { ls, tag: '17' })).txt).toContain('今天是签约的日子，办好了，点上面那行记一笔');
-    at('2026-12-26T20:10'); const t = (await see('#/today', { ls, tag: '20' })).txt; expect(t).toContain('办好了，点上面那行记一笔'); expect(t).not.toMatch(/好时辰已经过了|照定好的时间来/);
+    at('2026-12-26T17:10'); expect((await see('#/today', { ls, tag: '17' })).txt).toContain('今天是签约的日子，签好的合同收好');
+    at('2026-12-26T20:10'); const t = (await see('#/today', { ls, tag: '20' })).txt; expect(t).toContain('签好的合同收好') /* 第 14 组：问话已经摊在上面，不用再指路 */; expect(t).not.toMatch(/好时辰已经过了|照定好的时间来/);
   }, 60000);
   it('往后几天那行点开，头一条就是「这一周」', async () => {
     at('2026-12-24T10:05'); const { el } = await see('#/today', { ls: { 'huangli.jia.v2': jia }, tag: 'w', act: tap(/^往后几天/) });

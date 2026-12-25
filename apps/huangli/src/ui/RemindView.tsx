@@ -29,6 +29,7 @@ import { copyWords } from './dianji/toolShare';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from '../services/family';
 import { tidy, tidyUser } from './tidy';
+import { scrollBehavior } from './motion';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
@@ -124,7 +125,10 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     if (p.birth === false) setAsked('birth', 'off'); // 自己关掉的，以后记了新的生日也不再替他开
     if (!on) return saveRemind({ ...readRemind(), ...p });
     await turnOn(p);
-    setPerm(await permission());
+    const p1 = await permission();
+    setPerm(p1);
+    // 在页面下面点开的：那句「没允许通知」在页顶，屏上看不见，等于没回话（模拟器 2026-12-25）
+    if (p1 === 'denied') requestAnimationFrame(() => document.querySelector('.remind-warn')?.scrollIntoView({ block: 'center', behavior: scrollBehavior() }));
   };
   const any = anyOn(r);
   const [first] = useState(() => [['day', r.daily], ['picked', r.picked], ['picked0', r.picked], ['drive', drive.on], ['cut', r.cut], ['fang', r.fang], ['birth', r.birth], ['fest', r.fest], ['week', r.week], ['moon', r.moon], ['ya', r.ya], ['gods', r.gods?.length], ['ta', taOn(r)]].flatMap(([k, v]) => (v ? [k as string] : [])));

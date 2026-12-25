@@ -319,8 +319,9 @@ describe('入股、六曜、采访（K4、K5、G4）', () => {
     const say = (q: string) => searchEvents(q, NOW).none!.replace(`「${q}」`, '');
     for (const q of w('入股 融资 参股 众筹')) { const r = searchEvents(q, NOW); expect(say(q), q).toBe(say('投资')); expect(ids(r), q).toEqual(['qiyue']); expect(r.hits[0].note, q).toBe(searchEvents('投资', NOW).hits[0].note); }
   });
-  it('六曜说完没收，给典籍里讲它怎么来的那一段', () => {
-    for (const q of w('六曜 大安 友引 仏滅')) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/是日本历注，这里没有收/); expect(r.link, q).toEqual({ href: `#/dianji/book?b=B081&d=${encodeURIComponent('dianji/B081.md')}&s=${encodeURIComponent('五、六曜择吉术')}`, label: '典籍里讲它怎么来的' }); }
+  // 2026-12-25 第 12 组：在日本的人今日页写六曜了，不再说没有收
+  it('六曜说在哪看，给典籍里讲它怎么轮的那一段', () => {
+    for (const q of w('六曜 大安 友引 仏滅')) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/是日本历注.*手机时区在日本的，今日页农历那行/); expect(r.link, q).toEqual({ href: `#/dianji/book?b=B081&d=${encodeURIComponent('dianji/B081.md')}&s=${encodeURIComponent('五、六曜择吉术')}`, label: '《中华择吉》：六曜怎么轮' }); }
     expect(docText('B081')).toMatch(/^#+ 五、六曜择吉术$/m);
     expect(hrefs(searchEvents('一粒万倍日', NOW))).toEqual(['#/today']);
   });
@@ -349,6 +350,13 @@ describe('常见的问法、平常话', () => {
   it('都有话答，不落到「还没有单独的一条」', () => {
     expect(DAILY.length).toBeGreaterThan(130);
     for (const q of DAILY) { const r = searchEvents(q, NOW); expect(VAGUE.test(text(r)) || (!r.none && !r.hits.length), q).toBe(false); expect(r.none ?? '', q).not.toMatch(/undefined|NaN/); }
+  });
+  // 和「常问的」（commonAsk.ts）合到一起以后：一句问话只落到一条答语上，词太宽的不许抢
+  it('「常问的」不抢别的话；问今天冲谁的照它答', () => {
+    const one: [string, RegExp][] = [['他心里有没有我', /黄历不管别人怎么想/], ['他心里面没有我', /黄历不管别人怎么想/], ['五行缺水', /起名那页/], ['今天冲什么', /今天冲虎/], ['今天冲鸡', /换一天最省心/], ['宜里没有搬家', /只写要紧的/], ['今天都不宜', /上班、上学/], ['日子改不了怎么办', /照常办/], ['怀了孩子能结婚吗', /身体上的事听医生的/]];
+    for (const [q, say] of one) expect(searchEvents(q, NOW).none, q).toMatch(say);
+    for (const [q, id] of [['孩子结婚', 'jiaqu'], ['这个月都不宜搬家', 'banjia'], ['搬个柜子', 'banjia'], ['搬沙发', 'banjia'], ['搬桌子', 'banjia']] as const) { const r = searchEvents(q, NOW); expect(ids(r), q).toEqual([id]); expect(r.none, q).toBeUndefined(); }
+    for (const q of w('化解矛盾 他改不了')) expect(searchEvents(q, NOW).none ?? '', q).not.toMatch(/先看标「平」的/);
   });
   it('字面沾边、不是一回事的不误认', () => {
     expect(searchEvents('我和他合适吗', NOW).link?.href).toBe('#/tuisuan/suyao'); expect(ids(searchEvents('换驾照', NOW))).toEqual([]);

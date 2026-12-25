@@ -29,6 +29,10 @@ export const HOURS_LINE = /^(好时辰|今[天晚]还能用|\d+–\d+ 点(?:没�
 export const jieLingOf = (cautions: string[]) => cautions.find((c) => /^这天是\S+：(按节令|做七的日子)/.test(c));
 /** 日子定了的（节令、做七）：「这天是冬至」「这天是头七」；不是的为空（分享第一行、印章用）。 */
 export const fixedDay = (cautions: string[]) => /^(这天是\S+?)：/.exec(jieLingOf(cautions) ?? '')?.[1] ?? '';
+/** 日子照习俗定的，第一句这么说（D-0039：先说照办，等级放后）。day＝fixedDay 去掉「这天是」。专页、落地页、朋友那张卡、选日子页同一句。 */
+export const folkGo = (ev: string | undefined, day: string) => (({ kaiye: '照习俗开工就好', jizao: '照习俗祭灶就好', jisi: /牙/.test(day) ? '照习俗做牙就好' : '照习俗祭拜就好', saomu: '照习俗扫墓就好', qifu: '照习俗上香就好', libei: '照习俗立碑、修坟就好', yanke: '一家人聚餐，照常办就好' } as Record<string, string>)[ev ?? ''] ?? '照常办就好');
+/** 上面那句后面的一行：等级是给谁看的。 */
+export const folkElse = (ev: string | undefined, tier: string) => `${ev === 'kaiye' ? '新店头一次开张' : '想另外择日的'}看这里：这天${tier}`;
 /** D-0037 Q7 B：考试、面试的日子是别人定的——不是好日子时分享第一行、印章也先说照常去（等级放后，不改等级）；节令、做七照 fixedDay。 */
 export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'cautions' | 'level' | 'zonghe'>) => fixedDay(j.cautions) || (goAnyway(ev) && !isGood(j) ? goAnyway(ev).split('，')[0] : '');
 /** D-0039：考试、看病、已买票的出行，日子改不了——不宜的日子第一句只说照常去（会员接钟点），等级放第二行灰字；各页、分享同一句。别的事给空。tier：给了这天的等级，出行逢凶先说不算好（D-0042，r03-8）；入职也是公司定的（D-0042 第八节 5）。 */
@@ -139,7 +143,8 @@ const swap = (t: string, from: 0 | 1): string => {
 };
 export const hourCodeOf = (t: string) => ((c) => c && `H${c}`)(swap(t, 0));
 /** 服务器核对签名后另给的（server/almanac.ts shareMore）：理由、「另有 N 条」是哪几条；home＝不看家里情况时的理由。 */
-export interface ShareMore { why: string[]; rest: string[]; home?: true }
+/** fixed：这天是照习俗定的——是什么日子、挑几点（「挑上午 9–11 点」）。 */
+export interface ShareMore { why: string[]; rest: string[]; home?: true; fixed?: { day: string; open: string } }
 export const XPH_CODE: Record<string, string> = { 刑: 'x', 破: 'p', 害: 'h' };
 /**
  * 分享（图、文字、落地页）不说「已是「大凶」，不再往下降」——那是等级怎么算的话，家里人用不着（创始人 2026-12-17「去掉」）。
