@@ -41,7 +41,7 @@ export function KeepNote({ cal, under }: { under?: ReactNode; cal?: { auto?: boo
     {put}
     <div ref={box} className="keep-note no-print" role="note">
       <p>{tidy(ios() ? 'iPhone 上 7 天没打开网页，这些可能会被清掉。' : 'Safari 里 7 天没打开这个网页，这些可能会被清掉。')}{tidy(!ios() ? '存一份在电脑里，随时拿回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。')}</p>
-      <div><a href="#/cunfen">{ios() ? '怎么加到主屏幕' : '存一份'}<span className="go" aria-hidden="true"> ›</span></a>
+      <div><a href="#/cunfen"><span>{ios() ? '怎么加到主屏幕' : '存一份'}<span className="go" aria-hidden="true"> ›</span></span></a>
         <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>
     </div>
   </>);
@@ -61,10 +61,13 @@ const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { co
 export const CLEARED = '一周没来，Safari 会清掉这些';
 /** 该存一份的缘故：上次存过以后又添了、Safari 会清掉；没有的是空的。「我的」里常驻的一行也说这句。 */
 export const keepSay = () => (sinceSaved()?.n ? `上次存过以后，${addedWhat()}有添改，再存一份` : safariWeb() ? CLEARED : '');
-export const KeepLine = () => <a className="keep-line" href="#/cunfen">{tidy(keepSay() ? `${keepSay()}${sinceSaved()?.n ? '' : '。怎么留住'}` : '存一份、拿回来')}<span className="go" aria-hidden="true"> ›</span></a>;
+/** 前半句说缘故，只给末了能点的那几个字画线。 */
+const Line = ({ say }: { say: string }) => { const [, why, act] = /^(.*[，。])?(.+)$/.exec(say)!; return <a className="keep-line" href="#/cunfen"><span>{why && tidy(why)}<u>{act}</u><span className="go" aria-hidden="true"> ›</span></span></a>; };
+export const KeepLine = () => { const say = keepSay(); return <Line say={say === CLEARED ? `${CLEARED}。怎么留住` : say || '存一份、拿回来'} />; };
 
 /** 填生日的表下面：以前填过、回来却是空的——网页多半是 Safari 清掉的（30 天验收 N11-1），App 多半是换了手机（N37-3）。头一回来的也看得到，不说「没了」（r02-U、N29-6）。 */
-export const LostLine = () => <a className="keep-line" href="#/cunfen">{tidy(hasNativeBridge() ? '换了手机？把以前存的拿回来' : '以前存过的，在这里拿回来')}<span className="go" aria-hidden="true"> ›</span></a>;
+export const LostLine = () => <Line say={hasNativeBridge() ? '换了手机？把以前存的拿回来' : '以前存过的，在这里拿回来'} />;
+
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 /** 屏幕下半截正有要填的格子：等填完再弹，不挡着（r40-7）。 */

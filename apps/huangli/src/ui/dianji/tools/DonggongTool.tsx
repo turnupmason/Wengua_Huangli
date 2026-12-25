@@ -15,7 +15,7 @@ import { follow } from '../../../domain/fanti';
 import { gzFor, leadBirth, useJia, usePlace } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
-import { Answer, Basis, More, Todo, type Tone } from '../answer';
+import { Answer, More, Todo, type Tone } from '../answer';
 import { ANIMALS, Bad, ShanPick, lastShan, lastBirth, noteBirth, Hint, JIAN_HINT, jianSay, Form, Fetching, Live, Spend, TrialCtx, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, ShareBar } from '../toolKit';
 import './Donggong.css';
 import './Fang.css';
@@ -267,7 +267,7 @@ export default function DonggongTool() {
                 tone={!w0 ? 'xiong' : shao ? 'ping' : 'ji'}
                 head={head}
                 // 第九轮 T3（x12-B1）：一个能用的月都没有时，不说「『平』月也能用」
-                say={tidy(`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，标「稍差」的不算大忌' : '每个月都不宜动工，原因见下面各年'}。${jianTip ? '没选门偏哪边（兼向），只按正向看；门要是往三煞那边偏，那一年就不宜动工，请师傅定兼向（展开里有细目）。' : ''}`) /* 2026-12-17：不报各等几个月 */}
+                say={`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，标「稍差」的不算大忌' : '每个月都不宜动工，原因见下面各年'}。${jianTip ? '没选门偏哪边（兼向），只按正向看；门要是往三煞那边偏，那一年就不宜动工，请师傅定兼向（展开里有细目）。' : ''}` /* 2026-12-17：不报各等几个月 */}
                 rows={[
                   ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 ? `逐日看有 ${nOk} 天「平」以上${nOk <= 6 ? `：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : ''}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}；和「选日子」里「修造起房」逐日的等级一样`)}</small></>] as [string, ReactNode]] : []),
                   ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? '起' : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),
@@ -312,8 +312,8 @@ export default function DonggongTool() {
                 })}
                 <p className="dj-scope">{tidy('「好」「平」「稍差」的月份里，至少有一天按「选日子」里「修造起房」逐日看是「平」以上；「不宜」的月份一天都没有。')}</p>
                 <ul className="fz-key k2">
-                  {(['好', '平', '稍差', '不宜'] as Lv[]).map((lv) => <li key={lv}><LvTag lv={lv} />{tidy(LV_SAY[lv])}</li>)}
-                  {live && <li><span className="dg-key-now" aria-hidden="true" />{tidy('粗框：本月') /* 设计复审 g5-46：当前月的粗框原来图例里没说 */}</li>}
+                  {(['好', '平', '稍差', '不宜'] as Lv[]).map((lv) => <li key={lv}><LvTag lv={lv} /><span>{tidy(LV_SAY[lv])}</span></li>)}
+                  {live && <li><span className="dg-key-now" aria-hidden="true" /><span>{tidy('粗框：本月') /* 设计复审 g5-46：当前月的粗框原来图例里没说 */}</span></li>}
                 </ul>
               </section>
               <More title="每个月为什么这样标">
@@ -387,7 +387,6 @@ export default function DonggongTool() {
               <More title="各书说法不一样的地方">
                 <p>{tidy('月三煞《协纪辨方书》说不选，《永吉通书》说只有年三煞才要避；年克山家、阴府太岁有的书说可以化解，《协纪辨方书》却说修造逢年克不能化解；真要化解，请当地择日师傅看。尊星、帝星只《永吉通书》有，《协纪辨方书》不取。')}</p>
               </More>
-              <Basis>{tidy('出处：《协纪辨方书》《永吉通书》《剋择讲义》《造命宗镜集》《地理正义铅弹子砂水要诀》。')}</Basis>
             </>
           );
         })()}

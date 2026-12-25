@@ -5,11 +5,12 @@
  *   2. Todo：「可以这样用」，两三条能照着做的事
  *   3. 需要时一张 TagTable（宜／不宜带颜色标签）
  *   4. More：各书说法、推算过程、依据——默认收起
- *   5. Basis：出处小字
+ * 出处只写在页底一处（DianjiView 的 ToolFoot），没出结果、出了结果都是同一行。
  * 不要在结果里堆术语段落；术语只在 More 里出现，并且当场说白话。
  */
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { tidy } from '../tidy';
+import { bookHref } from '../../domain/dianji';
+import { sqMarks, sqPad, sqPiece, tidy, tidyWords, tuck, Zw } from '../tidy';
 
 export type Tone = 'ji' | 'xiong' | 'ping';
 
@@ -21,7 +22,8 @@ export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: React
   return (
     <section className={`dj-ans${tone ? ` is-${tone}` : ''}`}>
       <p className="dj-ans-head">{tidy(typeof head === 'string' ? phrases(head) : Array.isArray(head) ? head.map((h, i) => (typeof h === 'string' ? <span key={i}>{phrases(h)}</span> : h)) : head)}</p>
-      {say && <p className="dj-ans-say">{tidy(say)}</p>}
+      {/* 比正文大一号的这句按词折行，不出「老说｜法」；所以各项传来的 say 是没排过的原字 */}
+      {say && <p className="dj-ans-say">{tidyWords(say)}</p>}
       {rows && rows.length > 0 && (
         <dl className="dj-ans-rows">
           {rows.map(([k, v], i) => (
@@ -79,11 +81,23 @@ export function More({ title, children, open }: { title: string; children: React
 
 /** 大字结论只在标点后断行：每个短语成一块，整块放不下才换行（窄屏不再断成「和和气｜气」）。 */
 export function phrases(t: string): ReactNode[] {
-  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{tidy(p)}</span>);
+  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{tidyWords(p)}</span>);
 }
 
-/** 出处、仅作参考等小字。 */
-export const Basis = ({ children }: { children: ReactNode }) => <p className="dj-basis">{tidy(children)}</p>;
+/** 一句话里的书名：书库收了的，点开就是那本（结论有依据可点）；连着前面的开括号、后面的标点不拆。标点按整句收。 */
+export function bookLinks(s: string): ReactNode {
+  const sm = sqMarks(s);
+  let at = 0;
+  return <span className="tw">{tuck(s.split(/([（「]?《[^》]+》[。，、；：）]*)/).flatMap((x, i, all) => {
+    const p = at;
+    at += x.length;
+    if (!x) return [];
+    if (i % 2 === 0) return [i === all.length - 1 ? tidy(x, 6, true) : sqPiece(x, p, sm)];
+    const a = x.indexOf('《'), b = x.indexOf('》'), href = bookHref(x.slice(a, b + 1)), cut = (from: number, to?: number) => sqPiece(x.slice(from, to), p + from, sm, true);
+    // 线只画在书名底下：连着几本时一本是一本，折到行首的「《」顶到左边线，线不伸出去
+    return [sqPad(sm, p) ?? (p > 0 && <Zw key={`w${p}`} />), <span key={p} className="alm-nw">{href ? <>{cut(0, a)}<a href={href}>{cut(a, a + 1)}<u>{x.slice(a + 1, b)}</u>{cut(b, b + 1)}</a>{cut(b + 1)}</> : cut(0)}</span>];
+  }))}</span>;
+}
 
 /** 宫：八方各三山（罗盘次序），上北下南、左西右东画成九宫格时用。 */
 export const GONG8: [string, string, string][] = [

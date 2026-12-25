@@ -23,7 +23,7 @@ import { dayGz } from '../../domain/ganzhi';
 import { isCrisis } from '../../domain/qiuzhu';
 import { CrisisHelp } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
-import { phrases } from './answer';
+import { bookLinks, phrases } from './answer';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -771,11 +771,11 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
     </section>
   );
 }
-/** 工具页底：说明与出处（原来在顶上介绍卡里，第九轮回归 ios17-8 挪下来）。 */
+/** 工具页底：说明与出处（原来在顶上介绍卡里，第九轮回归 ios17-8 挪下来）。没出结果、出了结果都是这一行，书名点开就是那本；「仅供参考」全站页脚就在下面，不再说。 */
 function ToolFoot({ id, books }: { id: string; books: readonly string[] }) {
   const it = INTROS[id];
   if (!it) return null;
-  return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>;
+  return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{bookLinks(`出处：${books.join('')}。`)}</p>;
 }
 
 /** f30-5：从推算首页点进一项前记下翻到哪；点「推算」「回推算，看别的」回来滚回原处（浏览器返回本来就回原处），不用从头再翻到「房子与方位」。 */

@@ -6,7 +6,7 @@ import { tidy, tidyUser } from '../../tidy';
 import { keptParts } from '../../../services/stays';
 import { ZhDate } from '../../JiaCard';
 import { ASK_SAY, GONGS, MON_CN, askKindOf, askTodo, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
-import { Answer, Basis, More, TagTable, Todo, type Tone } from '../answer';
+import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
 import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { DateBox } from '../../DateBox';
@@ -117,7 +117,7 @@ export default function XiaoliurenTool() {
         onRun={() => run()}
         stale={!!ran && !friend && (ran.q !== form.q || !sameHour(ran, form))}
       >
-        <label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后可以回来标准不准。`}</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
+        <label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input type="text" maxLength={40} placeholder="如 面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>
         <div className="dj-2col pro-wide">
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <Bad at={at('time')}><label>时刻<DateBox type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /><TimeZh t={form.time} /></label></Bad>
@@ -144,7 +144,7 @@ export default function XiaoliurenTool() {
               <Answer
                 tone={r.tone}
                 head={share}
-                say={tidy(`${friend ? '朋友的结果。' : q ? `你问「${q}」。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`)}
+                say={`${friend ? '朋友的结果。' : q ? `你问「${q}」。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`}
                 rows={[
                   ...(q ? [] : rest.map(([k, l, t]) => [l, k === 'money' && fang ? <>{t}{caiNote}</> : t] as [string, ReactNode])),
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
@@ -176,7 +176,6 @@ export default function XiaoliurenTool() {
                 <p>{tidy(`书上还给每一宫一句比喻和五行、神名：「${g.name}」是「${g.xiang}」，属${g.shen}。`)}</p>
                 <p>{tidy(`这一宫应在${g.shu}这几个数，可看作几天、几个月或几件事。${g.shuAlt ? `书上这样印，和大安、小吉一样；另有一说是${g.shuAlt}。` : '' /* f30-5：照《玉匣记》印的写，另一说也摆出来，不替书改 */}`)}</p>
               </More>
-              <Basis>{tidy('出处：《玉匣记》《鳌头通书》。') /* 设计复审 g5-22：出处行只写出处 */}</Basis>
             </>
           );
         })()}

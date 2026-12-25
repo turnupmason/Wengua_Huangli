@@ -12,7 +12,7 @@ export interface Asked { say: string; go: Go[]; hits?: { id: EventId; note?: str
 
 const T = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
 const BENMING = T('benming', '本命与流年：这一年犯不犯太岁');
-const SUYAO = T('suyao', '宿曜：这一周哪天对你顺');
+const SUYAO = T('suyao?week=1' /* 存过生日的打开就出结果，头一行写哪天顺（r25h-3） */, '宿曜：这一周哪天对你顺');
 const QIMING = T('qiming', '起名');
 export const WENCHANG = T('wenchang', '文昌位与考试：书桌放哪边');
 const FANG: Go = { href: '#/today?to=fang', label: '今天财神、喜神在哪边' };

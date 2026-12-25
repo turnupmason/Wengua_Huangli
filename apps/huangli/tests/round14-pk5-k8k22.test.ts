@@ -41,18 +41,19 @@ describe('K22 合婚分享的婚期一句（第七轮 k11）', () => {
   // 2026-12-16 创始人：婚期以选日子逐日等级为准，分享给具体日子；还没核对时才给书里的大利月并写明没核对
   it('核对到上吉、次吉：分享只给最近的三天', () => {
     const days = ['2027-03-02', '2027-05-10', '2027-06-16', '2027-09-01'].map((date) => ({ date, tier: '次吉' }));
-    expect(hehunWhen(r.plan, { days, flat: [] })).toEqual(['宜婚的日子（选日子 › 婚嫁里最近的）：2027年3月2日（次吉）、2027年5月10日（次吉）、2027年6月16日（次吉）']);
+    expect(hehunWhen(r.plan, { days, flat: [] })).toEqual(['最近宜婚的日子：2027年3月2日（次吉）、2027年5月10日（次吉）、2027年6月16日（次吉）']);
   });
   it('三年里没有上吉、次吉：说清楚，给最近的「平」', () => {
     expect(hehunWhen(r.plan, { days: [], flat: [{ date: '2027-01-08', tier: '平' }] })).toEqual(['往后三年没有上吉、次吉的日子；最近「平」的日子：2027年1月8日（平）']);
     expect(hehunWhen(r.plan, { days: [], flat: [] })).toEqual([]);
   });
-  it('还没核对：给书里的大利月并写明是哪本书、没一天天核对', () => {
+  it('还没核对：给书里的大利月，说是按女方生肖的；节气月名、站内路径不发出去（r14h-7），没核对这件事页面上说', () => {
     const w = hehunWhen(r.plan);
     // 第八轮三 H1：有比大利月更早能办的月份时先列它，大利月那句接在后面
-    expect(w.filter((x) => x.startsWith(`${HUN_BEST}（未一天天核对）`))).toHaveLength(1);
-    expect(w.every((x) => /^(最近能办的月份|按《八字合婚》)/.test(x))).toBe(true);
-    expect(HUN_BEST).toContain('《八字合婚》');
+    expect(w.filter((x) => x.startsWith(`${HUN_BEST}：`))).toHaveLength(1);
+    expect(w.every((x) => /^(最近能办的月份|按女方生肖的大利月)：/.test(x))).toBe(true);
+    expect(w.join()).not.toMatch(/节气|辰月|核对|选日子/);
+    expect(readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8')).toContain('大利月是按女方生肖推的，还没一天天核对');
   });
   it('页面与分享同一叫法，Tools 里不再有「按书最理想」', () => {
     const tools = readFileSync(resolve('src/ui/dianji/tools/HehunTool.tsx'), 'utf8');

@@ -245,14 +245,10 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
     expect(footRaw.chuxing).toContain('《碧玉经》（《玉匣记》出行篇所引）');
     expect(footRaw.xiufang).toContain('《选择宗镜》（《协纪辨方书》所录）');
   });
-  it('每一项结果里的出处行（「出处：……」）用的书名，和这一项页脚的是同一个叫法', () => {
-    const src = (id: string) => { const cap = id[0].toUpperCase() + id.slice(1); const own = `src/ui/dianji/tools/${cap}Tool.tsx`; return strip(read(existsSync(own) ? own : 'src/ui/dianji/Tools.tsx')); };
-    const lines = (s: string) => [...s.matchAll(/出处：[^'`<\n]*/g)].map((m) => m[0]);
-    for (const [id, list] of Object.entries(foot)) {
-      const own = existsSync(`src/ui/dianji/tools/${id[0].toUpperCase() + id.slice(1)}Tool.tsx`);
-      // 几项合在 Tools.tsx 里的：出处行里出现过页脚哪本书，就得是页脚那个叫法（上一条已保证没有别的叫法）；单独成文件的再核一遍每个书名都在表里
-      for (const n of lines(src(id)).flatMap(names)) { expect(wrong(n), `${id} 出处行 ${n}`).toBeUndefined();
-        if (own) for (const b of ids) if (bookSays(b).includes(n) && bookSays(b).some((x) => list.includes(x))) expect(list, `${id} 页脚和出处行对 ${b} 叫法不同`).toContain(n); }
+  it('出处只写在页底一处：结果里不再另写一行（第四十轮，原来 20 样各写一行，说法、标点、能不能点都不一样）', () => {
+    for (const id of Object.keys(foot)) {
+      const own = `src/ui/dianji/tools/${id[0].toUpperCase() + id.slice(1)}Tool.tsx`;
+      expect(strip(read(existsSync(own) ? own : 'src/ui/dianji/Tools.tsx')), id).not.toMatch(/出处：《/);
     }
   });
 });
