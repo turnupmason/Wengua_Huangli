@@ -1,6 +1,6 @@
 /**
  * 让真 Safari（iOS 模拟器里那个）自己把每一屏走一遍：e2e/screens.cjs 的 44 屏、e2e/results/ 的结果页，走法原样搬过去，
- * 在它里面放资料、拨钟、点到结果，跑 line-start、word-split、typo-audit 的量法（和本机查的是同一段代码），一屏一屏往下滚让外面截图。
+ * 在它里面放资料、拨钟、点到结果，跑 line-start、word-split、typo-audit、tap-center 的量法（和本机查的是同一段代码），一屏一屏往下滚让外面截图。
  * 只在开发服务器上、设了 HUANGLI_WALK_OUT=<目录> 时才有（vite.config.ts），构建产物里没有。
  * 打开 /?walk=0&set=<这一套的名字>[&fs=超大][&shots=1 只截头一屏|2 从头截到尾][&only=名字含,…][&step=2]，它自己一屏接一屏走到「完」。
  * 结果：<目录>/结果-<套>.txt。截图：<目录>/要截.txt 每行一个文件名，外面截好第 N 行就建一个空文件 <目录>/截好/N（见 ios-walk.sh、local.cjs）。
@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const E2E = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(E2E, f), 'utf8');
 const bundle = () => {
   const files = fs.readdirSync(path.join(E2E, 'results')).filter((f) => f.endsWith('.cjs'));
-  const defs = [...['screens.cjs', 'result-audit.cjs', 'line-start.cjs', 'word-split.cjs', 'typo-audit.cjs'].map((f) => [f, f]), ...files.map((f) => [f, 'results/' + f])]
+  const defs = [...['screens.cjs', 'result-audit.cjs', 'line-start.cjs', 'word-split.cjs', 'typo-audit.cjs', 'tap-center.cjs'].map((f) => [f, f]), ...files.map((f) => [f, 'results/' + f])]
     .map(([k, f]) => `${JSON.stringify(k)}: function (module, exports, require, process, __dirname) {\n${read(f)}\n}`).join(',\n');
   return `(() => { const FILES = ${JSON.stringify(files)}, TIDY = ${JSON.stringify(fs.readFileSync(path.join(E2E, '../src/ui/tidy.tsx'), 'utf8'))}, DEFS = {\n${defs}\n};\n${fs.readFileSync(path.join(__dirname, 'page.js'), 'utf8')}\n})();`;
 };
