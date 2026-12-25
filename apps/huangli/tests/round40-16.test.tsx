@@ -105,3 +105,156 @@ describe('N36h-5 除夕、初一不放假的地方，不说「店多半早关」
     expect([addWork('2027-01-20', 30), renoGuess({ name: '装修', date: '2027-01-20' })]).toEqual(['2027-02-19', expect.not.stringContaining('过年')]);
   });
 });
+
+describe('在国外过年，一周做一件（N34）', () => {
+  const list = async (today: string, o: object = {}) => (await import('../src/domain/abroadYear')).abroadYear(today, o);
+  const how = async (tz: string) => { const y = await list('2026-12-23', { tz }); return ['约好', '除夕', '初一'].map((k) => y.items.find((x) => x.key === k)!.how); };
+  it('五个时区：除夕几点视频、初一几点拜年', async () => {
+    expect(await how('Europe/London')).toEqual([
+      '国内傍晚 6 点吃年夜饭，是这边上午 10 点；国内零点，是这边除夕下午 4 点。挑一个，先跟家里说好。',
+      '国内傍晚 6 点吃年夜饭，是这边上午 10 点；国内零点，是这边除夕下午 4 点。挑一个打过去，晚上再好好吃自己的年夜饭。',
+      '国内比这边早 8 小时，家里人在国内的，这边下午 1 点前打。这边的朋友，约出来吃顿饭。']);
+    expect(await how('America/New_York')).toEqual([
+      '国内零点，是这边除夕上午 11 点。就约零点那会儿，先跟家里说好。',
+      '国内零点，是这边除夕上午 11 点。先陪家里跨年，晚上再吃自己的年夜饭。这边晚上 7 点以后，那边就是初一早上，可以接着拜年。',
+      '国内初一早上 8 点，是这边除夕晚上 7 点，除夕晚上就能打过去；没打的，今天晚上 7 点以后再打。这边的朋友，约出来吃顿饭。']);
+    expect((await how('America/Los_Angeles')).join()).toMatch(/除夕早上 8 点。就约零点[^]*这边下午 4 点以后，那边就是初一早上[^]*是这边除夕下午 4 点/);
+    expect((await how('Australia/Sydney')).join()).toMatch(/是这边晚上 9 点；国内零点，是这边初一凌晨 3 点。就约开饭那会儿[^]*国内比这边晚 3 小时，家里人在国内的，这边上午 11 点以后打/); // 悉尼二月还是夏令时
+    expect((await how('Asia/Tokyo')).join()).toMatch(/是这边晚上 7 点；国内零点，是这边初一凌晨 1 点。就约开饭那会儿/);
+  });
+  it('每周一件，周一换；小年、除夕、初一各在各的日子；年年照农历重排', async () => {
+    const { nowAt } = await import('../src/domain/abroadYear');
+    const y = await list('2026-12-23');
+    expect(y.items.map((x) => x.on)).toEqual(['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-01-30', '2027-02-01', '2027-02-03', '2027-02-05', '2027-02-06', '2027-02-07']);
+    expect(y.items.slice(0, 6).every((x) => new Date(`${x.on}T00:00:00Z`).getUTCDay() === 1)).toBe(true);
+    const at = (d: string) => y.items[nowAt(y, d)].key;
+    expect(['2026-12-01', '2026-12-23', '2026-12-27', '2026-12-28', '2027-01-05', '2027-01-20', '2027-01-30', '2027-02-05', '2027-02-06', '2027-02-20'].map(at)).toEqual(['回不回', '回不回', '回不回', '寄件', '请假', '年货', '小年', '除夕', '初一', '元宵']);
+    for (const [today, year, eve] of [['2027-02-21', '2028', '2028-01-25'], ['2028-12-20', '2029', '2029-02-12'], ['2029-12-20', '2030', '2030-02-02']]) {
+      const n = await list(today), ons = n.items.map((x) => x.on);
+      expect([n.year, n.eve]).toEqual([year, eve]);
+      expect([...ons].sort(), '日子一件比一件晚').toEqual(ons);
+      expect(new Set(ons).size).toBe(ons.length);
+    }
+  });
+  it('要不要请假照那年星期几：2027 除夕周五，2028 两天都上班，2030 都是周末', async () => {
+    const say = async (d: string) => (await list(d, { region: 'uk' })).items.find((x) => x.key === '请假')!.how;
+    expect(await say('2026-12-23')).toBe('除夕是2月5日（周五），初一是2月6日（周六）。除夕要上班、上课的，早点请假。');
+    expect(await say('2027-12-23')).toContain('这两天要上班、上课的，早点请假。');
+    expect(await say('2029-12-23')).toContain('都赶上休息，别排别的事。');
+  });
+  it('国内一个人过的那张：没有寄东西、请假、时差', async () => {
+    const y = await list('2026-12-23', { solo: true });
+    expect(y.items.map((x) => x.key)).toEqual(['回不回', '年夜饭', '年货', '超市', '小年', '红包', '除夕', '初一', '元宵']);
+    expect(y.items.map((x) => x.title + x.how).join()).not.toMatch(/寄|时差|小时|这边|国外|中国超市|请假/);
+  });
+  it('家里有白事的头一年不提春联、拜年、红包；记着爸妈忌日的不写给爸妈买', async () => {
+    const said = (y: { items: { title: string; how: string; short: string }[] }) => y.items.map((x) => x.title + x.how + x.short).join();
+    for (const solo of [true, false]) expect(said(await list('2026-12-23', { solo, mourn: true, tz: 'America/New_York' }))).not.toMatch(/春联|福字|拜年|红包|爸妈买/);
+    expect(said(await list('2026-12-23', { gone: true }))).not.toContain('给爸妈买');
+  });
+  it('拿不准的不写死；标题的字自带宋体里都有，不超过 13 个字', async () => {
+    const { readFileSync } = await import('node:fs');
+    const have = readFileSync('scripts/ui-font-chars.json', 'utf8') + ['todayLead', 'homeSay', 'talk', 'dayTip', 'digest', 'recap', 'whyDay', 'season', 'almanacShared'].map((f) => readFileSync(`src/domain/${f}.ts`, 'utf8')).join('') + readFileSync('src/ui/dianji/DianjiView.tsx', 'utf8') + '一二三四五六七八九十：，';
+    for (const o of [{}, { solo: true }, { mourn: true }, { solo: true, mourn: true }]) for (const x of (await list('2026-12-23', o)).items) {
+      expect([...x.title].filter((c) => !have.includes(c)).join(''), x.title).toBe('');
+      expect(x.title.length, x.title).toBeLessThanOrEqual(15);
+      if (x.key === '寄件' || x.key === '年货') expect(x.how).not.toMatch(/\d/);
+    }
+  });
+  it('给日历的：还没过、没做的每件一条，日期、标题、备注', async () => {
+    const { abroadCal } = await import('../src/domain/abroadYear');
+    const xs = abroadCal('2027-01-05', { tz: 'Europe/London' }, (k) => k === '年夜饭');
+    expect(xs.map((x) => x.date)).toEqual(['2027-01-05', '2027-01-18', '2027-01-25', '2027-01-30', '2027-02-01', '2027-02-03', '2027-02-05', '2027-02-06', '2027-02-07']);
+    expect(xs[6]).toEqual({ date: '2027-02-05', title: '除夕：吃年夜饭，和家里视频', note: expect.stringContaining('下午 4 点') });
+  });
+  it('首页那两行：这周哪件；做好了收走，下周一换；除夕写国内零点是这边几点；国内没有；换年重来', async () => {
+    const { abroad, abroadPut, abroadRow, abroadTodo } = await import('../src/services/abroad');
+    const at = (d: string, tz = 'Europe/London', ls = {}) => { go(tz, `${d}T12:30:00`, { ...ls }); return [abroadTodo(d), abroadRow(d)]; };
+    expect(at('2026-12-23')).toEqual(['这周：回不回家，定下来', '除夕还有 44 天，这周做一件']);
+    abroadPut('2027', '回不回', '2026-12-23');
+    expect([abroadTodo('2026-12-23'), abroadRow('2026-12-23')]).toEqual(['', '除夕还有 44 天，这周的做好了']);
+    expect(abroadTodo('2026-12-28')).toBe('这周：寄东西回家');
+    abroadPut('2027', '回不回');
+    expect(abroadTodo('2026-12-23')).toBe('这周：回不回家，定下来');
+    expect(at('2027-01-01')).toEqual(['这周：寄东西回家', '除夕还有 35 天，这周做一件']);
+    expect(at('2027-02-05')).toEqual(['国内零点是这边下午 4 点', '今天除夕，国内零点是这边下午 4 点']);
+    expect(at('2027-02-05', 'America/Los_Angeles')[0]).toBe('国内零点是这边早上 8 点');
+    expect(at('2027-02-05', 'Australia/Sydney')[0]).toBe('国内开饭是这边晚上 9 点');
+    expect(at('2027-02-05', 'Asia/Tokyo')[0]).toBe('国内开饭是这边晚上 7 点');
+    expect(at('2027-02-07')).toEqual(['', '']);
+    for (const tz of ['Asia/Shanghai', 'Asia/Taipei', 'UTC']) expect(at('2026-12-23', tz), tz).toEqual(['', '']);
+    // 去年做过的、说过不用的，到了明年从头来
+    const old = { 'huangli.abroad.v1': { '2027|回不回': '2026-12-23', '2027|off': 'x' } };
+    expect(at('2026-12-23', 'Europe/London', old)).toEqual(['', '']);
+    expect(at('2027-12-07', 'Europe/London', old)).toEqual(['这周：回不回家，定下来', '除夕还有 49 天，这周做一件']);
+    expect(abroad('2027-12-07')!.done('回不回')).toBe(false);
+  });
+  it('首页最上面那行：点了就去单子；妈妈生日排在前头的，小字写过年这件', async () => {
+    const { lineItems, lineOf } = await import('../src/services/homeLine'), { soonDays } = await import('../src/services/homePlan');
+    server();
+    go('Europe/London', '2026-12-23T12:30:00');
+    const one = lineItems('2026-12-23', await soonDays('2026-12-23'));
+    expect(one.map((x) => [x.name, x.date, x.hash, x.todo])).toEqual([['除夕', '2027-02-05', '#/guonian', '这周：回不回家，定下来']]);
+    go('Europe/London', '2027-01-12T12:30:00', { 'huangli.family.v1': [{ id: 'a', kind: 'birth', name: '妈妈', m: 12, d: 12 }] });
+    const l = lineOf(lineItems('2027-01-12', await soonDays('2027-01-12')), '2027-01-12')!;
+    expect([l.say, l.soon]).toEqual([expect.stringContaining('妈妈'), '过年：约好年夜饭']);
+    go('Asia/Shanghai', '2026-12-23T12:30:00');
+    expect((await soonDays('2026-12-23')).filter((x) => x.todo || x.name === '除夕')).toEqual([]);
+    // 除夕前两天：初一也在里头，小字还是写这两天该做的
+    go('Europe/London', '2027-02-03T12:30:00');
+    const eve = lineOf(lineItems('2027-02-03', await soonDays('2027-02-03')), '2027-02-03')!;
+    expect([eve.say, eve.first.todo, eve.more, eve.soon]).toEqual(['除夕还有 2 天', '这两天：约好除夕几点视频', 0, undefined]);
+  }, 60_000);
+  it('过年安排页：点掉、撤回、提前看下一件、存得住、全做完有收尾；国内才用得上的收起；除夕当天不排年前办事', async () => {
+    server();
+    const { GuonianView } = await import('../src/ui/GuonianView');
+    const show = (tz: string, at: string, ls = {}) => { cleanup(); go(tz, at, ls); render(createElement(GuonianView)); };
+    show('Europe/London', '2026-12-23T21:30:00');
+    expect(text()).toMatch(/在国外过年，这周做一件今年回不回家，先定下来/);
+    expect(text()).toContain('除夕给家里打电话2月5日（周五）上午 10 点以后');
+    fireEvent.click(btn('做好了'));
+    expect(text()).toMatch(/记下了：今年回不回家，先定下来。撤回下一件，12月28日（周一）起给家里的快递，赶在年前到/);
+    expect(JSON.parse(localStorage.getItem('huangli.abroad.v1')!)).toEqual({ '2027|回不回': '2026-12-23' });
+    fireEvent.click(btn('撤回'));
+    expect(text()).toMatch(/这周做一件今年回不回家/);
+    expect([!!btn('尾牙'), text().includes('回娘家'), !!btn('国内才用得上的几天')]).toEqual([false, false, true]);
+    fireEvent.click(btn('国内才用得上的几天'));
+    expect(text()).toMatch(/尾牙[^]*初五/);
+    // 今年回去过：收起来，底下能拿回来
+    fireEvent.click(btn('今年回去过，不用这张'));
+    expect(text()).not.toContain('做好了');
+    fireEvent.click(btn('在国外过年，一周做一件'));
+    expect(btn('做好了')).toBeTruthy();
+    const { abroadYear } = await import('../src/domain/abroadYear');
+    show('Europe/London', '2027-02-05T10:02:00', { 'huangli.abroad.v1': {} });
+    expect(text()).toMatch(/在国外过年，今天做一件除夕：吃年夜饭，和家里视频/); // r08h-4
+    expect(text()).not.toMatch(/年前哪几天宜办事|前面的，来得及就补上/);
+    show('Europe/London', '2027-02-08T10:00:00', { 'huangli.abroad.v1': Object.fromEntries(abroadYear('2027-02-08').items.map((x) => [`2027|${x.key}`, '2027-02-08'])) });
+    expect(text()).toMatch(/都做好了，好好过年明年快过年的时候，这张单子从头再来。/);
+    show('Asia/Shanghai', '2027-01-12T10:00:00');
+    expect(text()).not.toMatch(/一周做一件|这周做一件/);
+    expect(text()).toMatch(/尾牙/);
+    fireEvent.click(btn('今年不回家过年，另有一张单子'));
+    expect(text()).toMatch(/一个人过年，这周做一件年夜饭吃什么，先想好/);
+    expect(text()).not.toMatch(/除夕给家里打电话/);
+  }, 60_000);
+  it('搜得到：国外的到这张，国内的去掉寄件和时差；别的事不抢', async () => {
+    const { searchEvents } = await import('../src/domain/eventSearch'), now = new Date('2026-12-23T12:00:00Z');
+    const to = (q: string) => searchEvents(q, now).link?.href;
+    const ask = ['在国外过年', '海外过年', '一个人过年', '不回家过年', '过年不回家', '在英国过年', '春节一个人', '年夜饭一个人吃'];
+    go('Europe/London', '2026-12-23T12:00:00');
+    for (const q of ask) expect(to(q), q).toBe('#/guonian');
+    for (const q of ['过年', '除夕', '春节']) expect(searchEvents(q, now).link, q).toEqual({ href: '#/guonian', label: '在国外过年：一周做一件' });
+    expect(searchEvents('在国外过年', now).none).toBe('除夕是2027年2月5日（周五）。年夜饭约谁、寄东西回家、和家里几点视频，一周做一件，做完点掉。');
+    go('Asia/Shanghai', '2026-12-23T12:00:00');
+    for (const q of ask) expect(to(q), q).toBe('#/guonian?solo=1');
+    expect(searchEvents('过年', now).link?.label).toBe('过年安排：腊八到元宵哪天做什么');
+    for (const q of ['一个人搬家', '过年搬家', '一个人旅行', '在国外结婚']) expect(to(q) ?? '', q).not.toContain('solo');
+  });
+  it('存一份带得走', async () => {
+    const { exportAll, mineLines } = await import('../src/services/keep');
+    go('Europe/London', '2026-12-23T12:00:00', { 'huangli.abroad.v1': { '2027|回不回': '2026-12-23' } });
+    expect(mineLines()).toContain('在国外过年那张单子');
+    expect(exportAll()).toContain('2027|回不回');
+  });
+});
