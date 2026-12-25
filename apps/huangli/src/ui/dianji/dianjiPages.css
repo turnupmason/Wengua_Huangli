@@ -38,10 +38,10 @@
 .dj-only { margin-top: 8px; }
 .dj-only[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); }
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
-.dj-copy button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.dj-copy button { min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }
 /* 搜索点进来的那一条：滚到阅读条下面（和一整段的一样）；表里的一行，「复制这一行」就在它下面，左右滑表时停在左边 */
-.app .dj-md li[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 120px); }
+.app .dj-md :is(li, tr)[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 120px); }
 .dj-tail .dj-copy { position: sticky; left: 0; width: max-content; margin: 0; }
 .app .dj-md .dj-table .dj-tail td:first-child { position: static; max-width: none; padding-block: 0; box-shadow: none; }
 .app .dj-md .dj-table.is-short1 tr.dj-hit td:first-child { background: linear-gradient(var(--zhu-soft), var(--zhu-soft)), var(--card); } /* 行名那一格也标上，原来只标了右边几格 */

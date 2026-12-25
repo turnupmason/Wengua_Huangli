@@ -787,7 +787,9 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           col.style.scrollMarginTop = `calc(${getComputedStyle(picker).top} + ${picker.getBoundingClientRect().height + 10}px)`;
         }
         (col || block).scrollIntoView({ block: 'start', inline: 'nearest' });
-        if (word && !table && word.getBoundingClientRect().bottom > innerHeight * 0.6) word.scrollIntoView({ block: 'center', inline: 'nearest' });
+        // 表格整张铺开、不再自带滚动框：靠下的行也要滚到眼前，不能只停在表头
+        const at = col ? null : word ?? (table ? hit : null);
+        if (at && at.getBoundingClientRect().bottom > innerHeight * 0.6) at.scrollIntoView({ block: at.offsetHeight > innerHeight / 2 ? 'start' : 'center', inline: 'nearest' });
         if (document.activeElement?.id === 'main') hit.focus({ preventScroll: true });
       });
       // 从检索结果点进来：焦点落在命中的那一段（第四轮 L-38）
@@ -856,7 +858,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           </div>
         )}
         {fold && (
-          <p className="dj-fold-all">
+          <p className="dj-fold-all no-print">
             全篇 {secs.length} 节
             {/* 第九轮 T8（v9-U3）：小节多的长篇（《协纪》第二篇展开后五万多像素，WebKit 几次崩）一次只多展开 10 节 */}
             <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? cutNw(`再展开 ${next.length} 节（还有 ${todo.length} 节）`) : '全部展开'}</button>

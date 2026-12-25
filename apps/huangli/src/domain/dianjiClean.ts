@@ -300,6 +300,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/\[\?\s*([^\]\s]+)\]/g, '（疑作$1）')
     .replace(/\[([^\]\s?]+)\?\]/g, '$1（字迹不清）')
     .replace(/\*\*(.+?)\*\*/g, (m, x: string) => (/[。；;]$/.test(x) ? `**${x.slice(0, -1)}**${x.slice(-1)}` : m))
+    .replace(/([。；：，]\*\*|\*\*[。；：，]) +(?=[\u4e00-\u9fff「『《（])/g, '$1') // 「**宜与忌。** 某一天」：全角标点后面不再空一格
     .replace(/B\d{3}(?=\s*《)/g, '')
     .replace(/B(\d{3})(?!\d)/g, (_, n) => titles[`B${n}`] ?? '')
     .replace(/[a-z]+(?:-[a-z]+)*@\d+\.\d+\.\d+/g, '')

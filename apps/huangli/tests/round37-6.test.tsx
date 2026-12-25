@@ -625,9 +625,19 @@ describe('第四轮：书里的字一个不改，只动排法（真机走查）'
     expect(nw.some((t) => t.startsWith('五月'))).toBe(true); expect(nw.some((t) => t.startsWith('七月'))).toBe(true);
     expect([...c.querySelectorAll('td')].map((e) => bare(e.textContent))).toEqual(['五月、七月', '四月初八']);
   });
+  it('搜到大表靠下的一行：滚到那一行眼前，不停在表头', async () => {
+    const seen: string[] = [], was = Element.prototype.scrollIntoView, box = Element.prototype.getBoundingClientRect;
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this.tagName); };
+    Element.prototype.getBoundingClientRect = function (this: Element) { return { top: 9000, bottom: 9100, left: 0, right: 300, width: 300, height: 100, x: 0, y: 9000, toJSON: () => null } as DOMRect; };
+    try {
+      render(<Markdown src={'## 甲\n\n| 日 | 说 |\n|---|---|\n' + Array.from({ length: 60 }, (_, i) => `| 第${i}日 | ${i === 50 ? '丙辰煞在南方' : '平'} |`).join('\n')} path="dianji/x.md" links={links} line={55} terms={['丙辰']} />);
+      await waitFor(() => expect(seen.at(-1)).toBe('MARK')); // 先把表带过来，再到那一行标黄的字
+    } finally { Element.prototype.scrollIntoView = was; Element.prototype.getBoundingClientRect = box; }
+  });
   it('整理者的口头话「，只作参考」不出来，前后的话不动', () => {
     expect(cleanText('民间风俗，只作参考。', {}, true)).toBe('民间风俗。');
     expect(cleanText('p251（书页 229）· 益后 · 续世（血忌）· 九神总论', {}, true)).toBe('益后 · 续世（血忌） · 九神总论');
+    expect(cleanText('**宜与忌。** 某一天对某件事有利', {}, true)).toBe('**宜与忌**。某一天对某件事有利');
     expect(cleanText('只是旧说，只作参考；挑日子看今日页。', {}, true)).toBe('只是旧说；挑日子看今日页。');
   });
   it('《玉匣记》用事、吉日、宜、忌的表，手机上一件事一块；没有的不列', () => {
