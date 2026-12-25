@@ -128,6 +128,18 @@ const HUAN: Record<Kind, string[]> = {
   qian: ['要付的数，再核一遍', '先放着，不急着付', '看中的先记着，不急', '先看家里有没有', '优惠券不急着用掉', '贵的，多看两家', '分期的，先算清楚', '下单之前，数到十', '收藏就好，不急着买', '零花照旧，大的先放', '想换新的，再用用', '冲动的，先关掉页面', '付定金的，先问清退法', '囤货的，先看还剩多少', '请客的，量力就好', '月底的账，先留出来', '满减凑单，先不凑', '先存一点，再花', '新出的，等等再看', '想退的，先看条款', '别人推荐的，先查查', '预付的卡，先不办', '便宜的，也先想想', '转账前，核对两遍', '投钱的事，先不碰', '旧的还能用，先用着', '讲好价，想一晚再买', '单子以外的，先不买', '抽奖、盲盒先不碰', '贵的，问问家里人', '账先记清，再说花'],
   men: ['近处走走，不赶路', '早点出发，慢慢走', '几件事凑一趟去', '不急的，不用专门跑', '楼下走走也好', '路上慢点，看着车', '出门前，查一下路况', '人多的地方先不去', '快递、外卖送上门', '出门带把伞，稳当点', '约的时间，留点余地', '办完就回，不多绕', '坐地铁，比开车省心', '约近一点的地方', '能线上办的，先线上', '要转几趟车的，先不去', '走熟悉的路就好', '晚上早点回来', '车停稳了再下', '不赶末班车', '先看看路上堵不堵', '约见面的，挑近一点', '带的东西少一点', '走路不看手机', '下雨就不出去了', '今天在家也很好', '要取的，请人捎一下', '出门多留二十分钟', '上下楼，扶着点', '不抢那几秒', '人挤的车，等下一班'],
 };
+/**
+ * 不满二十五岁的（35h-6：二十岁、住宿舍，晚上叫约师傅、打理花草、收拾院子）：家里的小活、见领导见客户、买房做买卖多半轮不到，
+ * 换成交作业、抢课、约饭、拍照这类；书里的词和出处不动。每样三十一句，三十天里不重，照日子轮；顺、照常都说得通，还在念书、刚上班的都能照做。
+ */
+const GROWN = /师傅|花草|花花|浇浇花|绿植|阳台|院子|家里(的小|拖着|坏了|缺|的药|的喜事)|给家里添|家具|桌椅|储物|收拾屋子|下厨|做饭|买菜|菜市场|领导|上级|客户|汇报|报销|报的账|跑窗口|做买卖|谈价|看房|车和房|喜事|人情|邻居|老同事|少开车|车少动/;
+export const isYoung = (birth: string, date: string) => birth > `${Number(date.slice(0, 4)) - 25}${date.slice(4)}`;
+export const YOUNG_SAY: Record<Kind, string[]> = {
+  ren: ['约个饭，食堂也行', '约同学打会儿球', '找人一起去图书馆', '拍张合影，发到群里', '组队的，先说好分工', '问问朋友，晚上吃什么', '老同学，发个表情问声好', '有活动的，去露个面', '给家里打个视频', '问问学长学姐，少走弯路', '想夸谁，直接夸', '约朋友看场电影', '借过的笔记，道声谢', '小组群里，先冒个泡', '找个搭子，一起吃饭', '生日快到的，先记下来', '一起走的，聊两句', '好歌分享给朋友', '约人逛逛，喝杯奶茶', '有话直说，别猜来猜去', '答应的约，准点到', '朋友发的，点个赞', '吵过的，先发个消息', '隔壁桌的，借支笔认识下', '请教过的，说说进展', '一起赶作业，效率高点', '朋友的作品，去捧个场', '室友带饭，记得道谢', '有阵子没见的，视频聊聊', '想加的群，先打个招呼', '分到一组的，加个好友'],
+  shi: ['作业、报告，先写最难的', '想抢的课，闹钟先定好', '课表、日程看一眼', '单词先背二十个', '笔记补一补，趁还记得', '去图书馆坐一会儿', '要交的，先交掉一份', '考试的日子，记进手机', '错题翻一翻，再做一遍', '视频剪一段，发出去', '拍几张照，挑一张留着', '简历写一行，攒着用', '报名的，看清截止日', '下载的资料，归个文件夹', '要上台讲的，先对镜子说', '没看懂的那页，再看一遍', '跑两圈，回来再写', '选课、选题，先列三个', '电脑桌面清一清', '拖着的作业，写个开头', '先做二十分钟，再看手机', '书包里的，理一理', '计划只写三条，够了', '单词本翻一页，念出声', '要背的，走路时过一遍', '收藏的教程，跟着做一段', '群里的通知，往上翻一翻', '论文先列三条提纲', '手机里的截图，整理几张', '实习招聘，先看两家', '小组作业，先做自己那份'],
+  qian: ['生活费，记一记花在哪', '奶茶少一杯，存起来', '拼单的，算清再付', '想要的，先看看二手', '有券的，先领了再下单', '一起吃的，当场分清', '食堂、小馆子，吃好点', '书先翻翻试读', '会员轮着开，不用都续', '演出票，先看好座位', '衣服先配一配，再下单', '月底前，留一点余地', '手机壳、贴膜该换就换', '闲置的，挂出去换点钱', '零花钱，分两份放', '团购的，先看退款规则', '打印、资料照常花', '车票、机票早点订', '送朋友的，心意就够', '喜欢的，先加进收藏夹', '换季的衣服，挑一件就好', '球鞋旧了，换双新的', '吃饱吃好，别省饭钱', '学生价能用，就用上', '打车拼一拼，也行', '游戏充值，先设个上限', '想买的书，先去图书馆借', '话费流量，看看够不够', '二手教材，成色先问清', '外卖凑单，别凑多了', '拍照打印，几块钱的事'],
+  men: ['操场、江边走一走', '骑车转转，带上耳机', '换条路回去，顺便拍照', '找家咖啡馆坐坐', '想打卡的店，约人去', '早点走，占个好位子', '看展、看演出都行', '附近转转，走走停停', '那条小吃街，去逛逛', '打球、跑步，出点汗', '夜市逛逛，吃点小的', '拍照的地方，先看看光', '地铁坐两站，下来走走', '带上相机转一圈', '去公园，草地上坐坐', '下楼取快递，绕一圈', '充电宝带上，再走', '带瓶水，慢慢逛', '路边的猫，停下看看', '滑板、单车，骑一会儿', '爬个小坡，拍两张', '背包轻一点，走得快', '跟朋友约个地方碰头', '书店待一下午，也好', '下楼走走，边走边听歌', '天气好，出门拍几张', '去看场球，喊两嗓子', '市集、展会，随便逛逛', '抄条小路，看看新店', '早饭换一家，走着去', '坐公交，靠窗看看街'],
+};
 /** 书里说不宜，黄历说吉。 */
 const SPLIT: Partial<Record<Kind, string>> = { ren: '黄历宜请客，《宿曜经》说少应酬', shi: '黄历宜办事，《宿曜经》说缓一天', qian: '黄历宜成交，《宿曜经》说缓一天' };
 /** 每件事拿黄历哪一件来对。 */
@@ -262,15 +274,18 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   const moon = lunarOf(date), turn = moon.d > 27 ? -1 : Math.floor(no / 9) /* 同一位九天来一回，来一回换一句（r04-32-5）；月底和月初是同一宿，用补的 */, wk = Math.floor((no + 4) / 7);
   const ye = d.pos.name === '业'; // 两卷对「所有的事」说法相反：别的事也不说顺、不说缓
   const held = new Set<Kind>(); // 跟着定好的那件事说的格子，不备另一句
+  const young = isYoung(birth, date) && !h.mourn && !h.preg;
+  // 轮不到他的那几句全换；别的三天换一天，隔几天就有一句作业、约饭。「缓一缓」的只换轮不到他的
+  const fit = (k: Kind, s: string, n: number, w = 1) => (young && !s.startsWith('两') && (GROWN.test(s) || (w >= 0 && n % 3 === 0)) ? at(w < 0 ? HUAN[k] : YOUNG_SAY[k], n) : s);
   const items = KINDS.map((k): Item => {
-    const i = no + (h.not ? 7 : 0), plain = at(PLAIN[k], i);
+    const i = no + (h.not ? 7 : 0), plain = fit(k, at(PLAIN[k], i), i);
     const own = POS_SAY[d.pos.name][k];
     const x = own ? undefined : XIU_SAY[d.xiu]?.[k], y = own ? undefined : YAO_SAY[d.week][k];
     const src: [Say, string][] = own ? [[own, `今天落在你的「${d.pos.name}」位`]] : [...(x ? [[x, `今天是${d.xiu}宿当值`] as [Say, string]] : []), ...(y ? [[y, `星期${WEEK[d.week]}是${yaoOf(d.week)}`] as [Say, string]] : [])];
     const clash = !!x && !!y && x.w * y.w < 0;
     const lead = clash ? undefined : (src.find(([z]) => z.w) ?? src[0])?.[0];
     let w: number = lead && !ye ? lead.w : 0;
-    let say = clash ? '两种说法：书上一条说合适，一条说缓一天' /* 星宿、星期看不懂（N23-7），写在出处里 */ : lead && (!ye || own) ? choose(lead, k, own || lead === x ? turn : wk, i, t, plain, h.not) : `书里没说到，${plain}`;
+    let say = clash ? '两种说法：书上一条说合适，一条说缓一天' /* 星宿、星期看不懂（N23-7），写在出处里 */ : lead && (!ye || own) ? fit(k, choose(lead, k, own || lead === x ? turn : wk, i, t, plain, h.not), i, lead.w) : `书里没说到，${plain}`;
     let why = src.map(([z, where]) => `${where}，《宿曜经》${z.vol}${own ? '说' : z.w > 0 ? '说宜' : z.w < 0 ? '说忌' : '说'}「${z.q}」${z.but ? `，卷下又说「${z.but}」` : ''}`).join('；') || '《宿曜经》卷上、卷下今天都没说到这件事';
     if (ye) {
       if (!own) say = plain; // 两卷说法相反写在出处里，格子里不提（N06-7）
@@ -322,15 +337,15 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
     const big = BIG.filter(([e]) => bad(t, e)).map(([, n]) => n).join('、');
     const small = k === 'shi' ? !!big : k !== 'men' && w > 0 && off;
     if (small) why += `；按你算，这天不宜${k === 'ren' ? '摆酒请客' : k === 'qian' ? '签约成交' : big}，这里只说平常的事`;
-    return { kind: k, name: KIND_NAME[k], ...(small && k !== 'men' /* 出门那格一向不分平常不平常 */ ? { small: true as const } : {}), word: w > 0 ? '顺' : w < 0 ? '缓一缓' : '照常', say: go || byHome(k, w, say, no, h, w > 0 ? at(SHUN[k], i) : plain), why: `${why}。`, open: !chong && (w > 0 || leafYes) };
+    return { kind: k, name: KIND_NAME[k], ...(small && k !== 'men' /* 出门那格一向不分平常不平常 */ ? { small: true as const } : {}), word: w > 0 ? '顺' : w < 0 ? '缓一缓' : '照常', say: go || byHome(k, w, say, no, h, w > 0 ? fit(k, at(SHUN[k], i), i) : plain), why: `${why}。`, open: !chong && (w > 0 || leafYes) };
   });
   // 花钱缓一缓的那天，别的格子不叫去买（N12g-2：一格「今天只看不买」，一格「路上要用的，今天去买齐」）
-  if (items[2].word === '缓一缓' && !h.yue && !h.late && !fix) for (const x of items) if (x.kind !== 'qian' && BUY.test(x.say)) x.say = h.pack && x.kind === 'men' ? '路上要用的，先列个单子' : at((x.word === '顺' ? SHUN : PLAIN)[x.kind], no + (h.not ? 7 : 0)) /* 当天自己那句：一个月轮一圈，不会和别天撞；这三格的备用句都不说买 */;
+  if (items[2].word === '缓一缓' && !h.yue && !h.late && !fix) for (const x of items) if (x.kind !== 'qian' && BUY.test(x.say)) x.say = h.pack && x.kind === 'men' ? '路上要用的，先列个单子' : fit(x.kind, at((x.word === '顺' ? SHUN : PLAIN)[x.kind], no + (h.not ? 7 : 0)), no + (h.not ? 7 : 0)) /* 当天自己那句：一个月轮一圈，不会和别天撞；这三格的备用句都不说买 */;
   // 备的那句（N03f-3）：同一个词那一池里隔半个月的一句，前后半个月都轮不到它；家里说不得的、花钱缓那天叫人买的、另一位今天说了的不要
   const j = no + (h.not ? 7 : 0) + 15, noBuy = items[2].word === '缓一缓';
   for (const x of items) if (x.word !== '照常' && !held.has(x.kind)) {
     const pool = h.yue ? YUE_SAY[x.kind] : h.late ? LATE_SAY[x.kind] : h.pack && x.kind === 'men' ? PACK_SAY : (x.word === '顺' ? SHUN : HUAN)[x.kind];
-    const alt = Array.from({ length: 5 }, (_, n) => at(pool, j + n)).find((s) => shortSay(s) !== shortSay(x.say) && (h.yue || h.late || !unfit(s, h)) && !(noBuy && x.kind !== 'qian' && BUY.test(s)) && !h.not?.includes(shortSay(s)));
+    const alt = Array.from({ length: 5 }, (_, n) => at(pool, j + n)).find((s) => shortSay(s) !== shortSay(x.say) && (h.yue || h.late || !(unfit(s, h) || (young && GROWN.test(s)))) && !(noBuy && x.kind !== 'qian' && BUY.test(s)) && !h.not?.includes(shortSay(s)));
     if (alt) x.alt = alt;
   }
   return { date, birth, ...(h.gz ? { gz: h.gz } : {}), xiu: me.xiu, pos: d.pos.name, items, tiers: t, chong };

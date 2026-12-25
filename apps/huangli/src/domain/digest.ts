@@ -27,7 +27,7 @@ export const titleIn = ({ yi, j, p }: Pick<DigestDay, 'yi' | 'j' | 'p'>) => (!yi
 /** 正文：先说能做什么，后说大事另挑。不报下个吉利的日子（L05-9：两周说了七次）。 */
 export function bodyOf(x: Omit<DigestDay, 't' | 's'>): string {
   const say = x.yi.length
-    ? `${x.j ? '吉利的一天，' : ''}宜${turn(nice(x.yi).slice(0, 3), x.d).join('、')}${x.ji.length ? `；${x.ji.join('、')}另挑日子` : ''}。${x.yi.length === 1 ? `${x.p.s}。` : ''}`
+    ? `${x.j ? '吉利的一天，' : ''}宜${turn(nice(x.yi).slice(0, 3), x.d).join('、')}${x.ji.length ? `；${x.ji.join('、')}另挑日子` : ''}。${x.yi.length === 1 ? `${x.p.k && x.yi.includes(x.p.k) ? '' : `也${x.p.t}：`}${x.p.s}。` /* 后半句不重复前半句了，单放着看不懂，带上前半句（N36h-7） */ : ''}`
     : `${x.p.s}。${x.ji.length ? '大事另挑日子。' : ''}`;
   return `${x.e ?? ''}${say}`;
 }

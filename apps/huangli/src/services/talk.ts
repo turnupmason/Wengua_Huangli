@@ -4,10 +4,10 @@
  */
 import { EVENT_LIST, nowClock, showLabel, type AlmanacLeafData } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
-import { slowTo, type ForMe } from '../domain/forMe';
+import { isYoung, slowTo, type ForMe } from '../domain/forMe';
 import { avoidSay, type Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
-import { DAY_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
+import { DAY_TIP, YOUNG_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
 import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { digest, homeNow, mineDay } from './digest';
@@ -62,7 +62,7 @@ const mindOf = (today: string) => (d: string) => { const e = EVENT_LIST.find((v)
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
   const birth = meBirth(j), mind = mindOf(today);
-  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
+  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
@@ -94,7 +94,7 @@ export function keepTalk(t: Talk) {
   if (t.d === nowClock().day) saveTalks([...readTalks().filter((v) => v.d !== t.d), t], t.d);
 }
 /** 朋友点开的那一天，用发的人那件小事；存过自己东西的手机照自己的来。b：那天建除的字（「换一句」挑的是那四件里的，号接着往下排）。 */
-export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? [...DAY_TIP, ...jianTips(b)][Number(m[1])] : undefined; };
+export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? [...DAY_TIP, ...jianTips(b), ...YOUNG_TIP][Number(m[1])] : undefined; };
 /**
  * 分享图、分享文字开头那句，头一样和首句同样的宜、同一件小事；怀孕、开店这些家里的事不带，发出去别人看得见。后面是「换一句」能换的（N13g-3）。
  * tp：发出去的链接带上那件小事是第几样，朋友点开先看到同一件（38d-3）；不是这一池里的，两边本来就一样，不带。
@@ -102,7 +102,7 @@ export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:
 export function shareSays(leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): { say: string; tp: string }[] {
   const x = mineDay(leaf, tiers, { days: [] }), had = sharedTip(x.d, x.b) ?? readTalks().find((t) => t.d === x.d)?.tip ?? talkOf(x, undefined).tip;
   const tip = had && homeTip(homeNow(nowClock().day), x.d, x.b ?? '', x.p) === x.p ? had : x.p, jian = jianTips(x.b ?? '');
-  const all = [...DAY_TIP, ...jian], tp = (t: string) => { const i = t === x.p.t ? -1 : all.findIndex((v) => v.t === t); return i < 0 ? '' : String(i); };
+  const all = [...DAY_TIP, ...jian, ...YOUNG_TIP], tp = (t: string) => { const i = t === x.p.t ? -1 : all.findIndex((v) => v.t === t); return i < 0 ? '' : String(i); };
   const main = { say: pubSay(x, tip), tp: tp(tip.t) };
   return nianOf(x) ? [main] : [main, ...[tip, ...jian].map((t) => ({ say: tipSay(t), tp: tp(t.t) }))].filter((v, i, xs) => xs.findIndex((w) => w.say === v.say) === i);
 }
