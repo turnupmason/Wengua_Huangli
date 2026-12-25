@@ -116,7 +116,7 @@ export function oftenDefault(jia: Jia, today: string): EventId[] {
   return [...base, ...(move ? ['banjia' as const] : []), ...((jia.places ?? []).some((p) => p.shop) ? ['kaiye' as const] : [])].filter((id) => !doneLong(id, today));
 }
 /** 办完满两周的退出「常看」（N02f-6：上牌办完三个星期，还占一格「办过了」）；理发到时候又要剪的留着。自己挑进来的不拿走，照常标等级。 */
-const doneLong = (id: EventId, today: string) => { const x = eventState(id, today); return x.rest && !x.nurse && !!x.last && id !== 'titou' && daysTo(today, x.last) >= (doneOnce(x.name ?? '', false, id) ? 1 /* 一回就完的，办完就收（r15h-2） */ : 14); };
+const doneLong = (id: EventId, today: string) => { const x = eventState(id, today), ago = x.last ? daysTo(today, x.last) : 0; return !x.next && !x.nurse && id !== 'titou' && (doneOnce(x.name ?? '', false, id) ? ago >= 1 /* 一回就完的，办完就收，不再回来（r15h-2） */ : x.rest && ago >= 14); };
 const labelOf = (id: EventId) => EVENT_LIST.find((e) => e.id === id)?.label ?? id;
 /** 规则组 1.27.0 的 oftenMark：按 leaf.tiers（通用、不按我家）标宜平忌；今日首行用下面 useOften（按我家、为谁办，和选日子同一个判定），两者在一致性测试里互相对照。 */
 /** 日常小事：诸事不宜、月忌、杨公忌只管大事（总评「小事、日常出门可以」），书上没单独列忌就不标忌（创始人 2026-12-09）。 */
@@ -164,7 +164,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   const bDay = myDay ? addDays(kid!.birth, 99) : '';
   const kidId: EventId = myDay && date > addDays(myDay, KID_SPAN) ? 'bairi' : 'manyue';
   const kidEnd = kidId === 'bairi' ? addDays(bDay, KID_SPAN) : addDays(myDay, KID_SPAN);
-  const kidChip = !!myDay && noKid !== kid!.birth && !ids.includes(kidId) && ids.length < OFTEN_MAX && date <= kidEnd && (kidId === 'manyue' || date >= addDays(bDay, -14));
+  const kidChip = !!myDay && !doneLong(kidId, today) /* 满月酒办完了的不再挂「满月 凶」 */ && noKid !== kid!.birth && !ids.includes(kidId) && ids.length < OFTEN_MAX && date <= kidEnd && (kidId === 'manyue' || date >= addDays(bDay, -14));
   const shown = kidChip ? [kidId, ...ids] : ids;
   const { tierOn, failed, loading } = useOften(date, kidChip ? [...ids, kidId] : ids);
   // 第十轮 p28-1、p39-4、p24-9：这天不宜（或白天没有能用时辰）的，往后七天里头一个好日子（选日子同一个结论，和下面「最近的好日子」同一算法）

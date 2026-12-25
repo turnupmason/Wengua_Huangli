@@ -364,7 +364,7 @@ function DoneCard({ item: { name, date, event, sang }, today, say, away, focus, 
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       <h3 tabIndex={-1} ref={said}>{tidyUser(say ?? `${name}是 ${mdOf(date)}（${weekOf(date)}）${isCare(name, event) ? `。${doneSay(name, sang, event)}` : ''}。`)}</h3>
       {children}
-      {gift && <p><a href={giftHash(name, date)}><b>{tidy('谁随了多少，记一笔')}</b><span className="go" aria-hidden="true"> ›</span></a><small>{tidy('下次好还')}</small></p>}
+      {gift && <p><a href={giftHash(name, date)}><b>{tidy('谁随了多少，记一笔')}</b><span className="go" aria-hidden="true"> ›</span></a> <small>{tidy('下次好还')}</small></p>}
       {again && <TempleNext event={event!} name={name} date={date} today={today} />}
       <AskCut event={event} name={name} at="done" today={today} />
       {event === 'kaoshi' && !score /* 两个月后先问成绩，出了再问回家、开学 */ && !moreAfter({ name, date, event }) && <AfterExam name={name} today={today} />}

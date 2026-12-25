@@ -18,7 +18,7 @@ import { isSecret } from '../src/domain/secret';
 import { leadLine } from '../src/domain/todayLead';
 import { askItem, fixDay, fuDue, isScoreDue, putAsk, setAnswer, sawTwice, twice } from '../src/services/homeLine';
 import { moreNotices, pickedPlan } from '../src/services/homePlan';
-import { comingDates, setPicked } from '../src/services/picked';
+import { comingDates, keepDates, setPicked } from '../src/services/picked';
 import { putTa, readTa } from '../src/services/ta';
 import { DoneSheet, NOTE_KEY, NOTE_MAX } from '../src/ui/DoneSheet';
 import { AfterAsk, LineMore, OwedNext } from '../src/ui/NextThing';
@@ -92,7 +92,7 @@ describe('办完以后', () => {
     const it0 = { ...line('表白', 'yanke', '2027-01-23'), ask: 'after' as const, of: '表白' };
     const a = render(<AfterAsk item={it0} today="2027-01-23" />);
     fireEvent.click(screen.getByText('成了'));
-    expect(a.container.textContent).toMatch(/在一起/);
+    expect(a.container.textContent).toMatch(/哪天在一起的/);
     a.unmount(); localStorage.clear(); setPicked('yanke', '2027-01-23', '表白');
     const b = render(<AfterAsk item={it0} today="2027-01-23" />);
     fireEvent.click(screen.getByText('再等等'));
@@ -154,6 +154,18 @@ describe('说一次就一次，没人理的隔三天再说一次（第 126 条�
     sawTwice('x1', '2027-01-13');
     expect([twice('x1', '2027-01-13'), twice('x1', '2027-01-16'), twice('x1', '2027-02-16')]).toEqual([true, false, false]);
     putAsk('x2', 'x'); expect(twice('x2', '2027-01-10')).toBe(false);
+  });
+  // 真手机：每天 9:05 打开一次重排，响过的不再排着；一条条记下真响的（r10h-2）
+  const phone = (from: string, n: number, on: (d: string) => void) => { const rang: string[] = []; for (let i = 0; i < n; i++) { const d = new Date(Date.parse(`${from}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10); at(`${d}T09:05:00`); const ns = moreNotices({ picked: true }, d, []).filter((v) => /复查|约了没有/.test(v.title + v.body) && v.at > `${d}T09:05` && v.at <= `${new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10)}T09:05`); rang.push(...ns.map((v) => v.at.slice(0, 10))); on(d); } return rang; };
+  it('点了「过三天再说」真等三天：第二天、第三天不响', () => {
+    setPicked('qiuyi', '2027-01-18', '近视手术');
+    const rang = phone('2027-01-19', 14, (d) => { if (d === '2027-01-25') keepDates('next', [{ name: '约复查', date: '2027-01-28', hash: '#/wode?fu=2027-01-18' }]); });
+    expect(rang[0]).toBe('2027-01-25');
+    expect(rang).not.toContain('2027-01-26'); expect(rang).not.toContain('2027-01-27');
+  });
+  it('一直没理：一周那档一共两回，隔三天', () => {
+    setPicked('qiuyi', '2027-01-18', '近视手术');
+    expect(phone('2027-01-19', 20, () => {})).toEqual(['2027-01-25', '2027-01-28']);
   });
   it('手术后复查：满七天说，没理的隔三天再说一次，然后不说', () => {
     setPicked('qiuyi', '2027-01-10', '近视手术');
