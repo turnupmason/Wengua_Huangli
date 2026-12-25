@@ -250,7 +250,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       <JieToday />
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
-          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr">按要办的事先读这几篇</span></h3>
+          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr"><span className="alm-nw">按要办的事</span><Zw /><span className="alm-nw">先读这几篇</span></span></h3>
           {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
           <div className="dj-guide-tabs" role="group" aria-label="要办的事">
             {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={(e) => { setGuide(g.id); e.currentTarget.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'nearest' }); }}>{g.label}</button>)}
