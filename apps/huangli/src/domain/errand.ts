@@ -119,6 +119,12 @@ export function errandOf(name: string, event?: string, sang = false): Errand {
   const r = ROWS.find(([k]) => k instanceof RegExp && k.test(name)) ?? ROWS.find(([k]) => Array.isArray(k) && (k as string[]).includes(event ?? ''));
   return r ? { ...BASE, eve: r[1], day: r[2], ...r[3] } : OTHER;
 }
+/**
+ * 日子、钟点都是别人定的这几件（考试、面试、看病、手术、体检、打疫苗、入职、开庭）：发出去的图、文字、链接卡片只说这两句，不说没有好时辰、不叫人改日子（D-0042）。
+ * 自己挑日子考的（路考、机考，或页面上点了「能自己挑哪天的」）、别的事给空。
+ */
+export const setGo = (event = '', name = '', own = false): string[] =>
+  !own && !/路考|驾考|驾照|学车|科目|机考/.test(name) && (/^(kaoshi|qiuyi|shangren)$/.test(event) || (event === 'susong' && /开庭|出庭|仲裁|调解|应诉/.test(name))) ? ['照定好的时间去', `前一晚：${errandOf(name === '考试面试' ? '' : name, event).eve}`] : [];
 /** 念出来的叫法：去掉括号里的旧名，两个词的只念头一个；存下来的名字不改。 */
 export const shown = (name: string): string => name.replace(/（[^（）]*）$/, '').replace(/^收账纳财$/, '收账').replace(/^钓鱼捕鱼$/, '钓鱼').replace(/^祭祀拜神$/, '拜神');
 /** 前一晚、当天（连晚上那句）说的：提前两晚说时换成「明天抽空办好」（remind.ts early），桌面放不放得下也照这份量。 */

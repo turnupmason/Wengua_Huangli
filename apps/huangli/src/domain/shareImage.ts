@@ -7,7 +7,7 @@ import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type 
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
-import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { bigNo, calmDay } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
@@ -276,6 +276,8 @@ export const noteCut = (n?: string) => { const t = n?.slice(0, NOTE_MAX); return
 export function shareImageContent(opts: DayShareOpts & { eventLabel: string; judged: AlmanacJudgedData; hours?: ZiliaoHour[] }): ShareImageContent {
   const { date, eventLabel, judged: j, coupleLine } = opts;
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(date))!;
+  const go = goShare(opts);
+  if (go) return { clock: '', date: day, week, lunar: `农历${j.lunarLabel} · ${j.ganzhi}日`, event: eventLabel, tier: go.tier, lines: go.lines.map(sayLite), url: BRAND_URL, note: opts.note ? cutNote(opts.note) : undefined };
   // 和复制文字同一套几行（第五轮 E-31：两边说法不一）
   const s = dayShareLines(opts);
   // 第四轮 E-02、E-04、E-10、E-14：按谁算、升降等原因、要留意、冲煞都进图；图随内容加高，不截断（E-11、E-12）；第五轮 E-38：出行等带方位
@@ -758,7 +760,7 @@ export function shortLines(lines: string[], tier = ''): string[] {
   const why = (x: string) => WHY_DOWN.test(x), alt = (x: string) => /^(还没按|备选|换到)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, swap = (x: string) => /^(备选|换到|更好的)/.test(x);
   const hour = (x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|看病的时辰)|开席/.test(x), am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
   const book = (x: string) => /部古?书|部说[宜忌]/.test(x) && !x.startsWith('要留意');
-  return [...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), hour, am, why, alt, book, (x: string) => x.startsWith('要留意')]
+  return [(x: string) => /^照定好的/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), hour, am, why, alt, book, (x: string) => x.startsWith('要留意')]
     .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
 }
 /** 短图上「为什么」那条太长的（连着四五样，一条就占满）：只留前头写得下的几样，整样整样地去，不截半句；没有能用的时辰先说。全的在长图、页面上。 */
