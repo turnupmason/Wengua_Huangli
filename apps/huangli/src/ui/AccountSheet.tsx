@@ -61,7 +61,7 @@ const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、十二时辰、�
 // 设计复审 g3-30：登录单开头只留会员随账号走一句，本机存储与导出的提醒（S9 的内容不删）挪到单底小字，不把登录按钮往下推
 const SHARED = '会员跟着账号走，换设备登录照样能用。';
 // 2026-12-22（D-0040 第三节、D-0041）：「我家」这些改成一个总的「存一份资料」；存在哪由 stays() 说，打开了「存到账号」的不会还说只在这台
-const localNote = () => `${stays('home', '「我家」和定好的日子')}，日课单只在这台设备上。换设备前请先存一份：右上角「设置」里的「存一份资料」，日课单在「日课单」页底下。`;
+const localNote = () => `${keptParts().includes('home') ? `${stays('home', '「我家」和定好的日子')}，日课单只在这台设备上` : stays('home', '「我家」、定好的日子和日课单，都')}。换设备前先存一份：「设置」里点「存一份资料」，日课单在「日课单」页底下存。`;
 
 const LeaveAsk = lazyRetry(() => import('./KeepPanel').then((m) => m.LeaveAsk), '退出登录');
 
@@ -383,7 +383,7 @@ function SignIn() {
         {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>{'已设过密码的账号，用密码登录'.replace('用密码登录', (m) => [...m].join('\u2060')) /* 320 宽超大字折两行时「用密码登录」不拆开（字间垫不断行的零宽字，同 ProView 的 nobr） */}</button>}
       </p>
       <p className="acct-fine">
-        首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
+        首次登录会自动建立问卦账号，不用另设密码。登录即表示<span className="alm-nw">同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a></span>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
       {/* 设计复审 g3-32：「我家」整块不拆（原来「我／家」分两行） */}
       <p className="acct-fine">{tidy(localNote())}</p>
