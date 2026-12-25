@@ -464,7 +464,7 @@ div.pro-warn li + li { margin-top: 4px; }
 /* 2026-12-14 交互自查 */
 /* 本机存不下：提示固定在屏幕下方（底栏之上），翻到哪里都看得见 */
 .pro-toast { position: fixed; inset-inline: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 30; max-width: 36rem; margin: 0 auto; padding: 12px 14px; border: 1px solid currentColor; border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); }
-.pro-toast button { margin-inline-start: 8px; min-height: 44px; }
+.app .pro-toast button { margin-inline-start: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; }
 .app p.pro-toast.pro-warn { background: var(--card); box-shadow: inset 3px 0 0 var(--jin), 0 6px 24px rgb(0 0 0 / 0.18); }
 /* 收起比较、收起候选后翻回候选列表开头，不被顶栏和步骤条盖住 */
 .pro-page .pro-count { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }

@@ -4,7 +4,7 @@
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Feel } from '../src/ui/Feel';
-import { shelfTop, type Box } from '../src/ui/shelf';
+import { shelfAt, shelfTop, type Box } from '../src/ui/shelf';
 
 const box = (top: number, bottom: number): Box => ({ left: 16, top, right: 380, bottom });
 
@@ -15,6 +15,15 @@ it('那一条的上沿落在两行中间：不切半行字、半颗按钮；一�
   expect(shelfTop([box(715, 742), box(690, 718)], 738)).toBe(690); // 退到的那行又挨着上一行
   expect(shelfTop([box(638, 682), box(682, 726), box(726, 770), box(770, 814)], 738)).toBe(726);
   expect(shelfTop([box(400, 790)], 738)).toBeNaN();
+});
+
+it('底下正好是「就定这天」「下个月」这类能点的：整条让到它上面，下沿也不切字；让过了头就先收着', () => {
+  const tap = (top: number, bottom: number): Box => ({ ...box(top, bottom), tap: true });
+  expect(shelfAt([box(745, 765)], 790, 52, 400)).toEqual({ top: 738, bottom: 790 }); // 只有字的照旧贴着底栏
+  expect(shelfAt([tap(730, 780)], 790, 52, 400)).toEqual({ top: 672, bottom: 724 });
+  expect(shelfAt([box(718, 737), tap(740, 784)], 790, 52, 400)).toEqual({ top: 666, bottom: 718 }); // 按钮上面那行不切
+  expect(shelfAt([tap(738, 782), tap(690, 734), tap(642, 686)], 790, 52, 400)).toEqual({ top: 584, bottom: 636 });
+  expect(shelfAt(Array.from({ length: 10 }, (_, i) => tap(740 - i * 44, 784 - i * 44)), 790, 52, 400)).toBeNull();
 });
 
 describe('什么时候出来、什么时候收', () => {
