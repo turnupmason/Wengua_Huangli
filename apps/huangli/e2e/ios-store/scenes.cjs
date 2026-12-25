@@ -11,6 +11,8 @@
 const NOW = '2027-03-29T09:41', DAY = '2027-04-17';
 const FAMILY = { cur: 0, sets: [{ name: '我家', birth: '1990-06-15', nvBirth: '1991-09-12', shan: '子', lead: '丈夫', self: '女', kids: [{ name: '大宝', birth: '2018-05-20' }], elders: [{ name: '爸爸', year: 1956 }] }] };
 const COUPLE = { cur: 0, sets: [{ name: '我们', birth: '1998-08-20', nvBirth: '2000-06-06', lead: '丈夫', self: '女', engaged: true }] };
+/** 第 10 张只存爸爸和孩子：填了自己生日，首屏会多出「和人、办事、花钱、出门」四格，苹果审核容易当成看运势的（4.3），商店图上不放。 */
+const ELDERS = { cur: 0, sets: [{ name: '我家', kids: FAMILY.sets[0].kids, elders: FAMILY.sets[0].elders }] };
 const PICKED = { banjia: [DAY] };
 const SHEET = {
   id: '20270329-0001', type: 'ruzhai', createdAt: '2027-03-29T01:41:00.000Z', office: '某某堂', master: '某师傅', client: '甲先生（虚构）', couple: null, print: { client: true, couple: true }, from: '2027-04', months: 2, finals: [],
@@ -19,15 +21,15 @@ const SHEET = {
 };
 /** member: 图上标「会员」（审核指南 2.3.2）。act 在页面里跑：h.to 滚到、h.tap 点、h.still 等停稳。繁体也走这几步，文字简繁都要认。 */
 const SCENES = [
-  { name: '1-诸书对照', member: true, hash: `#/pick?e=kaiye&m=2027-04&d=${DAY}`, act: async (h) => { await h.to(/^每部[书書]怎[么麼][说說]/, 150); await h.tap(/^每部[书書]怎[么麼][说說]/); await h.to(/^每部[书書]怎[么麼][说說]/, 150); } },
+  { name: '1-诸书对照', member: true, hash: `#/pick?e=kaiye&m=2027-04&d=${DAY}`, act: async (h) => { await h.to(/^每部[书書]怎[么麼][说說]/, 150); await h.tap(/^每部[书書]怎[么麼][说說]/); await h.to(/^每部[书書]怎[么麼][说說]/, 138); } },
   { name: '2-最好的一天', free: true, hash: '#/pick?e=banjia&m=2027-04' },
   { name: '3-月历', member: true, hash: '#/pick?e=dinghun&m=2027-06', jia: COUPLE, act: async (h) => { await h.to('.alm-cal', 136); } },
   { name: '4-冲到谁', free: true, hash: `#/pick?e=banjia&m=2027-04&d=${DAY}`, jia: FAMILY, act: async (h) => { await h.to(/^[对對]「搬家入宅」/, 398); } },
   { name: '6-典籍', free: true, hash: '#/today', act: async (h) => { location.hash = '#/dianji'; await h.wait(1500); await h.still(); } }, // App 冷启动一律先进今日页，再转过去
   { name: '7-办事清单', free: true, hash: '#/pick?e=banjia&m=2027-04', jia: FAMILY, picked: PICKED },
   { name: '8-分享图', free: true, hash: '#/today', jia: FAMILY, picked: PICKED, act: async (h) => { await h.tap(/^分享[图圖]片$/); await h.wait(2500); } },
-  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.to('.print-sheet', 140); await h.wait(1500); } },
-  { name: '10-今日深色', free: true, dark: true, hash: '#/today', jia: FAMILY, picked: PICKED },
+  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.wait(2500); await h.to('.ps-paper', 140); await h.wait(1500); } },
+  { name: '10-今日深色', free: true, dark: true, hash: '#/today', jia: ELDERS, picked: PICKED },
 ];
 /** 在页面里跑的那一段（整段转成字符串塞进去，不能用外面的变量）。 */
 function boot({ now, ls, hash, act, free, done }) {
@@ -50,7 +52,7 @@ function boot({ now, ls, hash, act, free, done }) {
   };
   const say = (t) => net(done, { method: 'POST', body: t }).catch(() => {});
   addEventListener('load', async () => {
-    try { await wait(800); await h.still(); if (act) await act(h); document.activeElement?.blur?.(); await wait(1600); await say('好了\n' + document.body.innerText); }
+    try { await wait(800); await h.still(); if (act) await act(h); document.activeElement?.blur?.(); await wait(1600); const bad = /.{0,12}([连連]不上|[没沒][连連]上|[没沒][读讀取]到|重[试試]$|再[试試]一次).{0,8}/m.exec(document.body.innerText); if (bad) throw new Error('屏上有报错：' + bad[0]); await say('好了\n' + document.body.innerText); }
     catch (e) { await say('没拍成：' + e.message + '\n' + document.body.innerText); }
   });
 }

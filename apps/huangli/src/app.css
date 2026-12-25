@@ -108,7 +108,6 @@ html[data-fs='3'] { font-size: 150%; }
 .app .alm-today-btn { flex: none; min-height: 44px; white-space: nowrap; }
 /* 日历选中格一律主色框，等级看印章（第三轮 L-07，n4：平日绿框、✕日黑框） */
 .app .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2.5px var(--zhu); }
-.app .alm-cell.is-sel b::after { content: ''; }
 .app .alm-events button:focus-visible, .app button:focus-visible, .app a:focus-visible, .app select:focus-visible, .app input:focus-visible { outline: 3px solid var(--jin); outline-offset: 2px; }
 
 /* 不只靠颜色：不宜的格子盖一个 ✕。凶日用淡灰细 ✕，只有大凶用红底实心（AI 用户 n5：整月红叉压得人喘不过气） */

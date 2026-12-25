@@ -1,9 +1,9 @@
 /* 「我的日子」、哪天那几格用的样式，跟着选日子页一起加载（首页样式不超过 200 KB） */
 /* 原在 src/ui/pick.css */
 .app .pick-mine-acts { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: -4px 0 8px; }
-.app .pick-which { margin: 10px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
+.app .pick-which { margin: 6px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .pick-which label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 600; }
-.app .pick-which input { min-height: 48px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 1rem var(--sn); }
+.app .pick-which input { min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 1rem var(--sn); }
 .app .pick-which p { margin: 6px 0 0; }
 .app .pick-which label .zh-in > input { min-width: 11.5em; padding-right: 34px; } /* r08-9：末字被日历图标盖住 */
 .app .pick-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }

@@ -88,6 +88,8 @@ export function namePicked(e: EventId, d: string, name: string): boolean {
   window.dispatchEvent(new Event(EVT));
   return true;
 }
+/** 定好的这一天叫什么：他写的（旺角店开业、高数考试），没写就是这件事平常的叫法。首页、我的、提醒、手机日历、单子都读这一个。 */
+export const calledAs = (e: EventId, d: string): string => infos()[`${e}|${d}`]?.n ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
