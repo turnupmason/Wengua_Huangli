@@ -102,9 +102,10 @@ describe('盘面', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     on = 0; felt = [];
-    const [add, off] = [window.addEventListener.bind(window), window.removeEventListener.bind(window)];
-    vi.spyOn(window, 'addEventListener').mockImplementation((t: string, ...a: never[]) => { if (/orientation/.test(t)) on++; add(t, ...(a as [never])); });
-    vi.spyOn(window, 'removeEventListener').mockImplementation((t: string, ...a: never[]) => { if (/orientation/.test(t)) on--; off(t, ...(a as [never])); });
+    for (const [name, n] of [['addEventListener', 1], ['removeEventListener', -1]] as const) {
+      const real = window[name].bind(window) as (...a: unknown[]) => void;
+      vi.spyOn(window, name).mockImplementation(((...a: unknown[]) => { if (/orientation/.test(String(a[0]))) on += n; real(...a); }) as never);
+    }
     vi.stubGlobal('Capacitor', { nativePromise: (_: string, __: string, o: { kind: string }) => { felt.push(o.kind); return Promise.resolve(); } });
   });
 
