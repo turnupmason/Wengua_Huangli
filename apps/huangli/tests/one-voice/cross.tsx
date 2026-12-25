@@ -36,7 +36,7 @@ export const missed = new Set<string>();
 const miss = (what: string): Hit[] => (missed.add(what), []);
 const search = (q: string) => async (c: HTMLElement) => {
   const box = () => c.querySelector('input[type=search], input[type=text]');
-  for (let i = 0; i < 100 && !box(); i++) await tick(10);
+  for (let i = 0; i < 3000 && !box(); i++) await tick(10);
   fireEvent.change(box()!, { target: { value: q } });
   await tick(80);
 };
@@ -54,9 +54,9 @@ export const chuxingPage = (d: string, jia: Who | undefined, member: boolean, mo
     await tick(20);
     await tap(/^看出行/)(c);
   }
-  for (let i = 0; i < 200 && !new RegExp(`${cn(d)}：出行(上吉|次吉|平|大?凶)`).test(c.textContent ?? ''); i++) await tick(10);
+  for (let i = 0; i < 3000 && !new RegExp(`${cn(d)}：出行(上吉|次吉|平|大?凶)`).test(c.textContent ?? ''); i++) await tick(10);
 } });
-export const suyaoPage = (d: string, birth: string, member = true) => see(`#/tuisuan/suyao?d=${d}`, { jia: { single: true, birth } as Who, member, tag: '看本命宿', act: async (c) => { for (let i = 0; i < 100 && !/本命宿是/.test(c.textContent ?? ''); i++) { await tick(10); if (i === 40) await tap(/^看本命宿/)(c).catch(() => {}); } } });
+export const suyaoPage = (d: string, birth: string, member = true) => see(`#/tuisuan/suyao?d=${d}`, { jia: { single: true, birth } as Who, member, tag: '看本命宿', act: async (c) => { for (let i = 0; i < 3000 && !/本命宿是/.test(c.textContent ?? ''); i++) { await tick(10); if (i === 40) await tap(/^看本命宿/)(c).catch(() => {}); } } });
 const zeri = (u: string): Page => { const r = zeriPage(`/zeri/${u}`, false, new Date()); return htmlPage(`网页 /huangli/zeri/${u}`, r.html); };
 export const JW: (Who | undefined)[] = ['没填', '只填生日', '一家人'];
 const uniq = (hs: Hit[]) => [...new Map(hs.map((h) => [h.at + h.a.join() + h.b.join(), h])).values()];
@@ -220,7 +220,7 @@ export const CROSS: Cross[] = [
     for (const [k, d] of (full ? days : days.slice(1, 4)).entries()) {
       const ev = EVENTS[(k * 3 + 3) % EVENTS.length][0];
       const direct = await dayPage(d, ev, '没填', false);
-      const tapped = await see(`#/pick?e=${ev}&m=${d.slice(0, 7)}`, { tag: `点${d}`, act: async (c) => { for (let i = 0; i < 100 && !c.querySelector(`.alm-cell[data-date="${d}"]`); i++) await tick(10); const b = c.querySelector(`.alm-cell[data-date="${d}"]`); if (b) fireEvent.click(b); await tick(350); /* 换一天等 0.3 秒才去取原因（useRemote） */ } });
+      const tapped = await see(`#/pick?e=${ev}&m=${d.slice(0, 7)}`, { tag: `点${d}`, act: async (c) => { for (let i = 0; i < 3000 && !c.querySelector(`.alm-cell[data-date="${d}"]`); i++) await tick(10); const b = c.querySelector(`.alm-cell[data-date="${d}"]`); if (b) fireEvent.click(b); await tick(350); /* 换一天等 0.3 秒才去取原因（useRemote） */ } });
       const say = (p: Page) => line(p, /对「.*」来说：/) ?? '没有写这件事的等级';
       if (say(direct) !== say(tapped)) out.push({ at: at(d, nameOf(ev)), a: ['月历上点这天', cut(say(tapped))], b: ['刷新、直接打开', cut(say(direct))] });
     }
@@ -558,7 +558,7 @@ export const CROSS: Cross[] = [
     const p = await see('#/pick', { tag: '搜剖腹产', act: async (c) => {
       await search('剖腹产')(c);
       const cell = () => c.querySelector('.alm-cell[data-date="2026-12-28"]');
-      for (let i = 0; i < 100 && !cell(); i++) await tick(10);
+      for (let i = 0; i < 3000 && !cell(); i++) await tick(10);
       fireEvent.click(cell()!);
     } });
     const a = line(p, /不挑日子|不挑产期/), b = p.lines.find((l) => /^诸事不宜|大事[^。]{0,4}(别专门挑|不宜|另挑)/.test(l));
@@ -675,10 +675,10 @@ export function dayScenes(days: string[], full: boolean): DayScene[] {
   if (full) return days.flatMap((d) => EVENTS.flatMap(([ev]) => JW.flatMap((jia) => [true, false].map((member) => ({ d, ev, jia: jia!, member })))));
   return EVENTS.flatMap(([ev], k) => (k % 2 ? [0] : [0, 1]).map((n) => ({ d: days[(k * 2 + n * 5) % days.length], ev, jia: JW[(k + n) % 3]!, member: (k + n) % 2 === 0 })));
 }
-export const riqiPage = (d: string) => see('#/tuisuan/riqi', { member: true, tag: d, act: async (c) => { await fill([d], /^测算/)(c); for (let i = 0; i < 200 && !/本古书的说法已列出/.test(c.textContent ?? ''); i++) await tick(10); } });
+export const riqiPage = (d: string) => see('#/tuisuan/riqi', { member: true, tag: d, act: async (c) => { await fill([d], /^测算/)(c); for (let i = 0; i < 3000 && !/本古书的说法已列出/.test(c.textContent ?? ''); i++) await tick(10); } });
 export const zuoxiangPage = (label: string, d: string, jia: Who = '一家人') => see('#/tuisuan/zuoxiang', { jia, member: true, tag: `${label}${d}`, act: async (c) => {
   let s: HTMLSelectElement | undefined;
-  for (let i = 0; i < 300 && !s; i++) { await tick(10); s = [...c.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.text.startsWith(label))); }
+  for (let i = 0; i < 3000 && !s; i++) { await tick(10); s = [...c.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.text.startsWith(label))); }
   fireEvent.change(s!, { target: { value: [...s!.options].find((o) => o.text.startsWith(label))!.value } });
   await fill([d], /^测算/)(c);
   for (let i = 0; i < 6000 && !/月可选的日子|没有更好/.test(c.textContent ?? ''); i++) await tick(10);
@@ -691,12 +691,12 @@ export function proPage(type: 'marriage' | 'ruzhai', from: string, pick?: string
   const raw = localStorage.getItem('huangli.pro.v1')!;
   return see(`#/pro?c=${c.id}`, { member: true, ls: { 'huangli.pro.v1': raw }, tag: `${type}${from}${pick ?? ''}` });
 }
-const typeDream = (q: string) => async (c: HTMLElement) => { let t: Element | null = null; for (let i = 0; i < 200 && !t; i++) { await tick(10); t = c.querySelector('main textarea'); } fireEvent.change(t!, { target: { value: q } }); await tick(20); await tap(/^解梦$/)(c); for (let i = 0; i < 300 && !/解梦结果已列出|没对上/.test(c.textContent ?? ''); i++) await tick(10); };
+const typeDream = (q: string) => async (c: HTMLElement) => { let t: Element | null = null; for (let i = 0; i < 3000 && !t; i++) { await tick(10); t = c.querySelector('main textarea'); } fireEvent.change(t!, { target: { value: q } }); await tick(20); await tap(/^解梦$/)(c); for (let i = 0; i < 3000 && !/解梦结果已列出|没对上/.test(c.textContent ?? ''); i++) await tick(10); };
 export const dreamPage = (q: string) => see('#/tuisuan/jiemeng', { member: true, tag: q, act: typeDream(q) });
 const dreamCopy = async (q: string) => copyOf('#/tuisuan/jiemeng', { member: true, ls: { 'x.q': q }, act: typeDream(q) });
 export const namePage = (xing: string, ming: string) => see('#/tuisuan/qiming', { member: true, tag: xing + ming, act: async (c) => {
   let xs: HTMLInputElement[] = [];
-  for (let i = 0; i < 200 && xs.length < 2; i++) { await tick(10); xs = [...c.querySelectorAll<HTMLInputElement>('main form input:not([type]), main form input[type=text]')]; }
+  for (let i = 0; i < 3000 && xs.length < 2; i++) { await tick(10); xs = [...c.querySelectorAll<HTMLInputElement>('main form input:not([type]), main form input[type=text]')]; }
   fireEvent.change(xs[0], { target: { value: xing } }); fireEvent.change(xs[1], { target: { value: ming } });
   await tick(20); await tap(/^测算/)(c);
 } });

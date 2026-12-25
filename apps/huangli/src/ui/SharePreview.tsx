@@ -1,6 +1,6 @@
 /** 分享图预览窗里的内容：图、换个样子、换一句、带不带二维码、发或存。点了分享才取，连样式一起，不占首屏（ShareButtons.tsx SharePreview 是外壳）。 */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { deliverPng, lookAt, looksOf, nextOf, noQr, redrawOf, setLook, setNoQr, shortOf, tipOf, type Looks } from '../domain/shareDelivery';
+import { deliverPng, lookAt, looksOf, nextOf, noQr, redrawOf, saidOf, setLook, setNoQr, shortOf, tipOf, type Looks } from '../domain/shareDelivery';
 import { inChat } from '../services/platform';
 import { scrollBehavior } from './motion';
 import { tidy, tidyUser } from './tidy';
@@ -120,7 +120,7 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
             {looks.names.map((n, i) => <button key={i} type="button" aria-pressed={i === at} onClick={() => { aim.current = i; pick(i); slide(i, scrollBehavior()); }}>{n}</button>)}
           </div>
         </>
-      ) : <div className="share-one"><Pic file={cur} alt="要分享的图片" /></div>}
+      ) : <div className="share-one"><Pic file={cur} alt={['要分享的图片', cur && saidOf.get(cur)].filter(Boolean).join('：')} /></div>}
       <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(hold ? `${tipOf.get(src) ?? ''}长按图片，就能发给朋友、存进相册。` : tipOf.get(src) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
       <div className="share-preview-btns">
         {!hold && <button type="button" onClick={deliver} disabled={!cur}>{canShare ? '分享' : '保存图片'}</button>}

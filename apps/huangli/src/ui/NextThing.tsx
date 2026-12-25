@@ -723,7 +723,7 @@ export function FromCal({ c, name, event, date, today, fix, born }: { c: CalBack
       {(s || (t && t !== name)) && <p>{tidyUser(`日历里写的：${[t !== name && t, s].filter(Boolean).join('，')}。`)}</p>}
       {by.length > 0 && !meBirth(jia) && <p>{tidyUser(`按日历里带来的${c.two?.every(Boolean) ? '两个' : ''}属相${look}，补上生日更准。`)}</p>}
       {(hour.loading || hour.data) && <p className="next-says">{hour.data ? tidyUser(hour.data) : '\u00a0'}</p>}
-      <p>{tidyUser(`${n > 1 ? `还有 ${n} 天。` : ''}${goAnyway(event) ? '照常去。' : ''}${away()}`)}</p>
+      <p>{tidyUser(`${n > 1 ? `还有 ${n} 天。` : ''}${goAnyway(event, '', name) ? '照常去。' : ''}${away()}`)}</p>
       <div className="next-thing">
         <div className="home-acts"><button type="button" className="is-main" onClick={fix}>再定一次</button>{n === 0 && <button type="button" onClick={() => setFin(true)}>{tidyUser(`${name}：已经${finWord(name)}`)}</button>}</div>
         <PrepList name={name} event={event} date={date} today={today} />

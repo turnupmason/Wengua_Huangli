@@ -7,7 +7,7 @@ import { openDates } from '../services/homeLine';
 import { addedWhat, hasMine, markCount, sinceSaved } from '../services/keep';
 import { ios, iosSafari, keptParts, safariWeb, standalone } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
-import { tidy, tidyUser } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
 import './keep.css';
 
 export { iosSafari };
@@ -52,7 +52,7 @@ export function KeepAgain({ what }: { what: string }) {
   const [msg, setMsg] = useState(''), [had] = useState(sinceSaved);
   if (safariWeb() || keptParts().includes('home')) return null;
   if (msg) return <p role="status">{tidyUser(msg)}</p>;
-  return <button type="button" className="next-link" onClick={() => void import('./KeepPanel').then((m) => m.saveAll()).then((ok) => { if (ok) setMsg(`存好了，${what}也在里面。${had ? '' : '换了手机，在「我的」最底下「存一份、拿回来」里选它。'}`); })}>{tidy(had ? '再存一份，换手机不丢' : '存一份，换手机不丢')}<span className="go" aria-hidden="true"> ›</span></button>;
+  return <button type="button" className="next-link" onClick={() => void import('./KeepPanel').then((m) => m.saveAll()).then((ok) => { if (ok) setMsg(`存好了，${what}也在里面。${had ? '' : '换了手机，在「我的」最底下「存一份、拿回来」里选它。'}`); })}><span>{withGo(had ? '再存一份，换手机不丢' : '存一份，换手机不丢')}</span></button>;
 }
 
 const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 84; });

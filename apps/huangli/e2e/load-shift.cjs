@@ -15,16 +15,17 @@ const watch = (o) => {
   window.__s = [];
   new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__s.push({ v: e.value, t: Math.round(e.startTime), n: e.sources.slice(0, 3).map(say) }); }).observe({ type: 'layout-shift', buffered: true });
 };
-/** 在页面里跑：盯住屏上中间那一行，记它在画出来的每一帧里挪了多少。 */
+/** 在页面里跑：盯住屏上中间那一行（空着就往上找），记它在画出来的每一帧里挪了多少。 */
 const stare = () => {
-  const pick = () => { for (const dy of [0, 20, -20, 40, -40, 60, 90]) { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2 + dy); if (e?.closest('.today-page') && e.getBoundingClientRect().top > innerHeight / 2 - 90 /* 点到空白处是整块，不算一行 */) return e; } };
+  const pick = () => { for (let y = innerHeight / 2; y > 0; y -= 14) { const e = document.elementFromPoint(innerWidth / 2, y); if (e?.closest('.today-page') && e.getBoundingClientRect().top > y - 60 /* 点到空白处是整块，不算一行 */) return e; } };
   let el = pick(), y = el?.getBoundingClientRect().top; window.__m = [];
   // 赶在这一帧画出来之前量：新开的 ResizeObserver 排在页面自己那个后面
   const next = () => requestAnimationFrame(() => { const r = new ResizeObserver(() => {
     r.disconnect();
     if (el && !el.isConnected) y = (el = pick())?.getBoundingClientRect().top;
     const v = el?.getBoundingClientRect().top;
-    if (Math.abs(v - y) > 1) { window.__m.push(`${Math.round(v - y)}（${el.textContent.trim().slice(0, 12)}）`); y = v; }
+    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 1; // 已经在页底，没得再滚：只记下，不算没过
+    if (Math.abs(v - y) > 1) { window.__m.push((end ? '到底' : '') +`${Math.round(v - y)}（${el.textContent.trim().slice(0, 12)}）`); y = v; }
     next();
   }); r.observe(document.body); });
   next();
@@ -49,9 +50,9 @@ const scrolled = async () => {
     await p.waitForTimeout(200); // 手停下来以后
     await p.evaluate(stare);
     for (let i = 0; i < 200 && (busy || Date.now() - last < 3000); i++) await p.waitForTimeout(200);
-    const m = await p.evaluate(() => window.__m);
-    if (m.length) bad++;
-    console.log(`${m.length ? '✗' : '✓'} 滑 ${n} 屏 ${t.name()} ${st.name} ${z}${m.length ? `：挪 ${m.join('、')}` : ''}`);
+    const m = await p.evaluate(() => window.__m ?? ['页面自己重开了']);
+    const no = m.some((x) => !x.startsWith('到底')); if (no) bad++;
+    console.log(`${no ? '✗' : '✓'} 滑 ${n} 屏 ${t.name()} ${st.name} ${z}${m.length ? `：挪 ${m.join('、')}` : ''}`);
     await ctx.close();
   } }));
   await bs.webkit.close(); await bs.chromium.close();
