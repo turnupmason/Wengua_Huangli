@@ -655,3 +655,4 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-couple > .alm-why-note { grid-column: 1 / -1; margin: 0; }
 .app .pick-sum .alm-least { font-size: var(--fs-sm); }
 .app .pick-sum .alm-least button { min-height: 0; margin: 0 2px; padding: 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; font-size: inherit; }
+.app .alm-year[open] > .alm-year-wk { margin-top: 10px; }
