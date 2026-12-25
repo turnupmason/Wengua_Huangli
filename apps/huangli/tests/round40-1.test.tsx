@@ -34,7 +34,7 @@ async function leads(o: Look & { slow?: RegExp } = {}): Promise<string[]> {
   });
   try {
     const r = render(<App />);
-    const see = () => { const p = r.container.querySelector('.leaf-sum'); if (!p) return; const c = p.cloneNode(true) as Element; c.querySelectorAll('small').forEach((x) => x.remove()); const t = Z(c.textContent).replace(/\s*为什么.*$/, '').trim(); if (t && !/^正在/.test(t) && out.at(-1) !== t) out.push(t); };
+    const see = () => { const p = r.container.querySelector('.leaf-sum'); if (!p) return; const c = p.cloneNode(true) as Element; c.querySelectorAll('small').forEach((x) => x.remove()); const t = Z(c.textContent).replace(/\s*为什么.*$/, '').trim(); if (t && !/正在看/.test(t) /* 过节那天先出节日那半句，后半句是占位 */ && out.at(-1) !== t) out.push(t); };
     const ob = new MutationObserver(see); ob.observe(r.container, { childList: true, subtree: true, characterData: true });
     await settle(r.container); await tick(700); await settle(r.container); see(); ob.disconnect();
     return out;
@@ -114,7 +114,7 @@ describe('一句一个说法', () => {
 
 describe('窄屏、大字不拆字（e2e/today-lines.cjs 逐天量；这里钉样式）', () => {
   it('四格的高跟着字走；忌和宜左边对齐；月历那颗不压标签', () => {
-    expect(readFileSync('src/ui/ForMe.css', 'utf8')).toMatch(/max-width: 359px\) \{ html \.app\.app \.fm-four > \* \{[^}]*height: auto/);
+    expect(readFileSync('src/ui/ForMe.css', 'utf8')).toMatch(/max-width: 359px\) \{[^\n]*html \.app\.app \.fm-four > \* \{[^}]*height: auto/);
     expect(readFileSync('src/ui/feel.css', 'utf8')).toMatch(/\[data-fs='3'\]\) \.app \.today-page \.leaf-yiji > \.is-ji \{ padding-left: 16px/);
     expect(readFileSync('src/ui/r10-today.css', 'utf8')).toContain('.app.app .today-page .leaf-tags .leaf-cal > span { padding: 0;');
   });

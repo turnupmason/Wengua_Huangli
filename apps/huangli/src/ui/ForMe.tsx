@@ -11,7 +11,7 @@ import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
 import { doneDates, eventState } from '../services/homeLine';
 import { askSide, jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
-import { stays } from '../services/stays';
+import { iosSafari, stays } from '../services/stays';
 import { Books } from './AlmanacLeaf';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';

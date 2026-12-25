@@ -845,7 +845,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me, dup }: { dup?: boolean;
   const gap = <span className="sp"> </span>; // 空一格；掉到下一行时自己收掉，不缩进
   const acts = <>
     {onAsk && gap}{onAsk && <button type="button" className="leaf-chong-more" onClick={onAsk}>{jia.sx ? `按属${animalOf(`?${jia.sx.z}`)}看的，填了生日更准` : `填生日，看${day === '今天' ? '今天' : '这天'}对你怎样`}<span className="go" aria-hidden="true"> ›</span></button>}
-    <span className="alm-nw">{(sui || kid || bm.length > 0 || (mine && !dup /* 上面那句旁边已有「为什么」（r39-5） */)) && <>{gap}<button type="button" className="leaf-chong-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? '收起' : <>{mine && !kid && !bm.length && !sui ? (dup ? '为什么冲你' : '为什么') : kid || bm.length || mine ? '还有提醒' : <span className="sr">{yr}</span>}{kid || bm.length || mine ? '' : heavy.length === 1 && val.length && !lightBy.length ? '本命年' : '太岁'}<span className="go" aria-hidden="true"> ›</span></>}</button></>}
+    <wbr />{/* 放不下时这两颗自己换行，不把前面半句拽下来（Zw 夹在两个不折行的小段中间，Safari 不认） */}<span className="alm-nw">{(sui || kid || bm.length > 0 || (mine && !dup /* 上面那句旁边已有「为什么」（r39-5） */)) && <>{gap}<button type="button" className="leaf-chong-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? '收起' : <>{mine && !kid && !bm.length && !sui ? (dup ? '为什么冲你' : '为什么') : kid || bm.length || mine ? '还有提醒' : <span className="sr">{yr}</span>}{kid || bm.length || mine ? '' : heavy.length === 1 && val.length && !lightBy.length ? '本命年' : '太岁'}<span className="go" aria-hidden="true"> ›</span></>}</button></>}
     {onJia && <>{gap}<button type="button" className="leaf-chong-edit" onClick={onJia}>改我家<span className="go" aria-hidden="true"> ›</span></button></>}</span>
   </>;
   // 第六轮 D-0023 第 13 点（A-21）：正冲只指天克地冲，才说大事另挑；只是同属相写「当天留意即可」。干支放进原因那半句，不说两遍
@@ -855,7 +855,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me, dup }: { dup?: boolean;
   const said = oneSay(coupleWay(chongSay(rest.map(({ gz: _gz, ...h }) => h), f.chong, day, minorOf(jia, rest, leadOfJia(jia)), true), jia), jia);
   return (
     <p className={`leaf-chong-top${fam.length && !kidOnly && !mine ? ' is-warn' : ''}${mine && dup && !kidOnly ? ' is-bare' : ''}`}>
-      {kidOnly ? tidyUserWords(`${day}冲${names(fam)}（属${f.chong}）：照常喂、照常睡，大事换一天办。`) /* 新手妈妈看的，说清当天怎么做（N27-7） */ : fam.length ? tidyUserWords(mine ? dup ? '' /* 首句刚说过（r04-31-6） */ : `${day}冲${fam[0].name}（属${f.chong}），平常过日子没影响。` : `${said.replace(`（属${f.chong}）`, `（属${f.chong}，${why}）`)}${zm && festOk ? `；${festOk}照常` : ''}。`) : tidyUserWords(baby ? `${day}冲属${f.chong}的，${baby}照常带，不用管。` : `${day}不冲${noChongWho(jia)}。`) /* 「（属鼠）。」两个标点也要收半格 */}
+      {kidOnly ? tidyUserWords(`${day}冲${names(fam)}（属${f.chong}）：照常喂、照常睡，大事换一天办。`) /* 新手妈妈看的，说清当天怎么做（N27-7） */ : fam.length ? tidyUserWords(mine ? dup ? '' /* 首句刚说过（r04-31-6） */ : `${day}冲${fam[0].name}（属${f.chong}），平常过日子没影响。` : `${said.replace(`（属${f.chong}）`, `（属${f.chong}，${why}）`)}${zm && festOk ? `；${festOk}照常` : ''}。`) : baby ? tidyUserWords(`${day}冲属${f.chong}的，${baby}照常带，不用管。`) : <span className="alm-nw">{tidyUserWords(`${day}不冲${noChongWho(jia)}。`)}</span> /* 「（属鼠）。」两个标点也要收半格 */}
       {acts}
       {/* 本命日收进来（r16-4：签约前一晚，首屏挂着「大事避开」） */}
       {more && <small className="leaf-taisui">{tidyUser(mine ? `为什么冲：属${f.chong}，${why}${fam[0].zheng ? '，叫正冲' : ''}。` : '')}{tidy(`${kid}${bm.length ? `${day}是${bm.join('、')}的本命日，有的通书说大事避开。` : ''}${sui}`)}</small>}

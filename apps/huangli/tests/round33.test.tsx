@@ -2,8 +2,7 @@
 process.env.TZ = 'Asia/Shanghai';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { kzShort } from '../src/domain/plain';
-import { fireEvent } from '@testing-library/react';
-import { see, setup } from './one-voice/kit';
+import { see, setup, tap } from './one-voice/kit';
 
 beforeAll(setup);
 const at = (t: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${t}:00+08:00`)); };
@@ -16,8 +15,7 @@ describe('第二十九批收尾', () => {
     at('2026-12-26T20:10'); const t = (await see('#/today', { ls, tag: '20' })).txt; expect(t).toContain('办好了，点上面那行记一笔'); expect(t).not.toMatch(/好时辰已经过了|照定好的时间来/);
   }, 60000);
   it('往后几天那行点开，头一条就是「这一周」', async () => {
-    at('2026-12-24T10:05'); const { el } = await see('#/today', { ls: { 'huangli.jia.v2': jia }, tag: 'w' });
-    fireEvent.click(el.querySelector('.fm-ahead .fm-more')!);
+    at('2026-12-24T10:05'); const { el } = await see('#/today', { ls: { 'huangli.jia.v2': jia }, tag: 'w', act: tap(/^往后几天/) });
     expect(el.querySelector('.fm-ahead a')?.getAttribute('href')).toBe('#/zhou');
   }, 60000);
   it('App 里从做七排期点进头七：没记下的先记，记了才说会提醒', async () => {
