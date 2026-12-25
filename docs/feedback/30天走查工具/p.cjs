@@ -10,7 +10,7 @@ const SHELL = () => {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)), got = (k) => JSON.parse(localStorage.getItem(k) || '[]');
   const M = {
     LocalNotifications: { checkPermissions: () => ({ display: localStorage.getItem('_app.allow') || 'prompt' }), requestPermissions: () => { localStorage.setItem('_app.allow', 'granted'); return { display: 'granted' }; },
-      getPending: () => ({ notifications: got('_app.notices') }), cancel: () => put('_app.notices', []), schedule: (o) => { put('_app.notices', o.notifications); return { notifications: o.notifications }; }, addListener: () => 'x', removeListener: () => {} },
+      getPending: () => ({ notifications: got('_app.notices').filter((n) => +new Date(n.schedule.at) > Date.now()) /* 响过的手机里就不算排着了（2026-12-24：原来照样算，App 每开一次又排一次，r31h-1 等「同一条响好几回」是这么来的） */ }), cancel: () => put('_app.notices', []), schedule: (o) => { put('_app.notices', o.notifications); return { notifications: o.notifications }; }, addListener: () => 'x', removeListener: () => {} },
     WidgetData: { set: (o) => localStorage.setItem('_app.widget', o.json) },
     CalendarAdd: { add: (o) => { put('_app.cal', [...got('_app.cal'), o]); return { saved: true }; }, addMany: (o) => put('_app.cal', [...got('_app.cal'), ...o.days]) },
   };
