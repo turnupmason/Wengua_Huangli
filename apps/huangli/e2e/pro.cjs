@@ -255,7 +255,7 @@ async function freePro(page, ctx) {
   assert((await hash(page)) === '#/pro', '浏览器返回两次：打印预览 → 委托页 → 委托列表');
   // 开业开店日课（D-0023 第 20 点，原开业日课）：进去勾开业、签约、安门；签约、安门、开业依次取最早的候选
   await newKe(page, 'text=新建：开业开店日课');
-  assert((await page.locator('.pro-items .pro-why').textContent()).includes('先选这次要择的事'), '开业开店日课新建先请勾要择的事');
+  assert((await page.locator('.pro-items .pro-why').textContent()).includes('也可以自己勾几件'), '开业开店日课新建先请勾要择的事');
   for (const t of ['签约交易', '安门', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');

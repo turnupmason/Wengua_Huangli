@@ -2444,7 +2444,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
         </>
       ) : settled ? (
         <>
-          {picked?.day ? <ul className="pro-cands">{dayCard(picked.day, !choice.custom, !choice.custom, 'set')}</ul> : <>{waitDay}<button type="button" className="pro-later" onClick={reopen}>换一天</button></>}
+          {picked?.day ? <ul className={`pro-cands${choice.custom ? ' pro-custom' : ''}`}>{dayCard(picked.day, !choice.custom, !choice.custom, 'set')}</ul> : <>{waitDay}<button type="button" className="pro-later" onClick={reopen}>换一天</button></>}
           {setNotes}
         </>
       ) : !days || waitWed ? (
