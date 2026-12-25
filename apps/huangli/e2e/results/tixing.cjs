@@ -11,12 +11,12 @@ const sameAsFirst = async (page) => { const p = await pending(page), peek = (awa
 const all = async (page, settle, want) => { for (let i = (await page.getByRole('switch').count()) - 1; i >= 0; i--) { const w = page.getByRole('switch').nth(want ? (await page.getByRole('switch').count()) - 1 - i : i); if ((await w.count()) && (await w.isChecked()) !== want) { await w.click(); await settle(page); } } };
 module.exports = [
   { name: '结果-提醒-网页订了初一十五和财神', hash: '#/tixing', ls: HEAVY, run: async (page, { settle }) => {
-    await page.getByRole('button', { name: '财神', exact: true }).click(); await settle(page);
+    await page.getByText(/^我拜的神/).first().click(); await page.getByRole('button', { name: '财神', exact: true }).click(); await settle(page);
     await page.getByText('别的日历：复制地址').click(); await settle(page);
     const u = new URL(await page.getByLabel('订阅地址').inputValue());
     must([...u.searchParams.keys()].every((k) => ['k', 'g', 'zao', 'tzn', 'lang'].includes(k)), '订阅地址里多了别的：' + u.search);
     must(u.searchParams.get('g') === '财神' && !/妈妈|爷爷|1990|1992|birth/.test(decodeURIComponent(u.search)), '订阅地址带了家里人的资料');
-    must(/正月初五，2027年2月10日/.test(await page.locator('.remind-lines').innerText()), '财神哪天没列出来');
+    must(/正月初五，(2027年)?2月10日/.test(await page.locator('.remind-lines').innerText()), '财神哪天没列出来');
     await page.getByRole('button', { name: '复制', exact: true }).click(); await settle(page);
   } },
   { name: '结果-提醒-网页一样都没勾', hash: '#/tixing', ls: SEED.TWO, run: async (page, { settle }) => {

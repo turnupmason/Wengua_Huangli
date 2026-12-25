@@ -51,7 +51,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
             <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>
             {/* 第六轮 C-20 原写「不用」；第八轮 F20（创始人选 B）：交节前的格子写按上个月重判出来的等级（服务器已按旧月算），仍灰着、不进推荐 */}
             {/* 第九轮 D4（w1-B2）：冲到家里人的时辰格里不再写「大吉」，写「避开」 */}
-            <em>{chong?.has(h.zhi) && !preOff(h) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : preOff(h) ? <><span style={{ display: 'block', textAlign: 'center' }}>不算</span><small style={{ display: 'block', textAlign: 'center', letterSpacing: '-.04em', font: '400 min(var(--fs-xs), 2.75vw)/1.3 var(--sn)', whiteSpace: 'normal', wordBreak: 'keep-all' }}>上月<Zw />{h.verdict}</small></> /* 先说不算；按上个月排的等级留作小字（D-0035 F20 选 B；N18-G、N36-E） */ : h.verdict}</em>
+            <em>{chong?.has(h.zhi) && !preOff(h) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : preOff(h) ? <><span style={{ display: 'block', textAlign: 'center' }}>不算</span><small style={{ display: 'block', textAlign: 'center', letterSpacing: '-.04em', font: '400 var(--fs-xs)/1.3 var(--sn)', whiteSpace: 'normal', wordBreak: 'keep-all' }}>上月<Zw />{h.verdict}</small></> /* 先说不算；按上个月排的等级留作小字（D-0035 F20 选 B；N18-G、N36-E） */ : h.verdict}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
             {h.zhi === now && chong?.has(h.zhi) && <small className="zl-ok is-heed">冲{chong.get(h.zhi)}</small> /* 「冲你」不被「现在」盖掉（N10-2） */}

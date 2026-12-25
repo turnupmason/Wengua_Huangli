@@ -43,7 +43,7 @@ module.exports = [
     must(yr && yr.cols === (yr.em <= 18 ? 1 : 2), `「我们家的一年」这一栏 ${yr && yr.em.toFixed(1)} 个字宽，却排成 ${yr && yr.cols} 栏`);
   } },
   { name: '结果-我的-每月的事不记了能撤回', hash: '#/wode', ls: { ...SEED.TWO, 'huangli.kept.v1': { next: [{ name: '交房租', date: '2026-12-31', every: true }] } }, run: async (page, { settle }) => {
-    await page.getByRole('button', { name: /^去掉交房租/ }).click(); await settle(page);
+    await page.getByRole('button', { name: /^去掉：交房租/ }).click(); await settle(page);
     await page.getByRole('button', { name: '去掉每月的交房租' }).click(); await page.clock.runFor(400);
     must(!/交房租/.test(await text(page, 'main section')), '点了还在');
     await page.getByRole('button', { name: '撤回' }).click(); await settle(page);

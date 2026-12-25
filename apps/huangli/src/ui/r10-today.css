@@ -98,7 +98,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 和下一行叠着的几颗：整颗都点得着（J 组走查） */
 .app .today-page :is(.today-often-edit, .today-hero .more, .today-hours a.dj-inline) { position: relative; z-index: 1; }
 .app .today-page .leaf .leaf-sum .dj-inline { margin-left: 0; padding-inline: 0; font-family: var(--sn); font-size: var(--fs-sm); }
-.app .today-page .leaf .leaf-sum .dj-inline::after { bottom: -6px; } /* 下一行紧跟着「太岁 ›」「改我家 ›」：往下只让 6px，两行能点的范围各够 40（原来上面占 46、下面只剩 36） */
+.app .today-page .leaf .leaf-sum .dj-inline::after { top: -14px; bottom: -6px; } /* 下一行紧跟着「太岁 ›」「改我家 ›」：往下只让 6px，两行能点的范围各够 40（原来上面占 46、下面只剩 36） */
 .app .leaf .sp { word-spacing: .5em; }
 /* 没有宜的日子：「宜」占一整行，不挤成窄窄一栏（r01-13） */
 @media (max-width: 680px) {

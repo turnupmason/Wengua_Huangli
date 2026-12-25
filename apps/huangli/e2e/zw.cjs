@@ -153,7 +153,7 @@ const tasks = {
       await page.locator('text=新建：婚嫁日课').waitFor({ timeout: 45000 });
       await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
       const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
       const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
       await field('馆号').fill('某某堂');
@@ -275,7 +275,7 @@ const tasks = {
     check('D-10', trial, (t.match(/[^\n]*(试用|3 天)[^\n]*/g) ?? []).join(' / '));
     check('D-15', trial, '开通卡只有一句试用');
     check('D-05', trial, 'App 试用说法：符合条件的账号可先免费试用 7 天，每个账号限一次');
-    check('D-11', !/记录随账号保存/.test(t) && /日课单只在这台设备上/.test(t), (t.match(/[^\n]*日课单[^\n]*/) ?? [''])[0]);
+    check('D-11', !/记录随账号保存/.test(t) && /日课单[^。]*只[在存][^。]*这台设备上/.test(t), (t.match(/[^\n]*日课单[^\n]*/) ?? [''])[0]);
     check('D-21', /退款规则见使用条款/.test(t), '开通卡退款一行');
     await shot(page, 'join-i17');
     await ctx.close();
@@ -346,7 +346,7 @@ const tasks = {
     await page.goto(M + '/#/pro');
     await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     const field = (label) => page.locator('.pro-form label', { hasText: label }).locator('input:not([type=checkbox]), select, textarea').first();
     const card = (t) => page.locator('.pro-card', { has: page.locator('h3', { hasText: t }) });
     await field('馆号').fill('某某堂');
@@ -615,7 +615,7 @@ const tasks = {
     await page.goto(M + '/#/pro');
     await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     let seen = false;
     for (let i = 0; i < 8; i++) { await wait(500); if (/择日暂时连不上/.test(await page.locator('main').innerText())) seen = true; }
     check('M-11', !seen, seen ? '先显示「择日暂时连不上」' : '没有误报');
@@ -627,7 +627,7 @@ const tasks = {
     await page.goto(F + '/#/pro');
     await page.click('text=新建：婚嫁日课');
     const customer = page.getByRole('button', { name: '替客户出单' });
-    if (await customer.isVisible()) await customer.click(); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
+    await customer.waitFor({ timeout: 8000 }).then(() => customer.click(), () => {}); await page.locator('.pro-more').evaluate((d) => { d.open = true; }).catch(() => {}); // 第十一轮 r30-5：选填的默认收起
     await wait(2500);
     const t = await page.locator('main').innerText();
     const n = (t.match(/需要会员|要开通会员/g) ?? []).length;

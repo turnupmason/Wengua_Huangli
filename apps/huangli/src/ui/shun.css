@@ -31,7 +31,6 @@
 .app .shun-cal > button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--mo); }
 .app .shun-page :is(p, small) > .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 比一行还长的才在句内折 */
 .app .shun-save { display: grid; margin-top: 16px; }
-.app .home-acts.shun-save button { min-height: 52px; }
 .app .shun-save span { color: var(--mo-2); font: var(--fs-sm) / 1.6 var(--sn); text-align: center; }
 .app .shun-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); }
 .app .shun-key span { display: inline-flex; align-items: center; gap: 6px; }

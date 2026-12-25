@@ -81,7 +81,7 @@
 /* 『…』里是原书的字句，颜色浅一档，和白话分开 */
 .dj-md .dj-yuan { color: var(--mo-3); white-space: normal; } /* 段尾的原句会和句号一起包进不折行的小块：里面照常折行，不然窄屏、大字顶出屏 */
 /* 从「出处」跳进来的那一节：标题左边一道金线（标题拿了焦点，外框线被焦点样式收掉了） */
-.app .dj-md .dj-hit:is(h2, h3, h4, h5, h6) { box-shadow: inset 3px 0 0 var(--jin); padding-left: 10px; }
+.app .dj-md .dj-hit:is(summary, h2, h3, h4, h5, h6) { box-shadow: inset 3px 0 0 var(--jin); padding-left: 10px; }
 /* 排版一套表：宋体只有 400、600（正文里的四级以下小标题原是 700）；标黄的圆角 4 */
 .dj-md h4, .dj-md h5, .dj-md h6 { font-weight: 600; }
 .dj-md mark, .dj-hits mark { border-radius: 4px; padding: 0 2px; margin: 0 -2px; } /* 底色比字宽一线，字的位置不动 */

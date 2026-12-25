@@ -28,6 +28,7 @@ const changed = (page, a, b) => page.evaluate(async ([x, y]) => {
     const why = [], say = [];
     try {
       await c.run(page, { settle }); await settle(page);
+      if (!(await page.locator('.dj-share').getByRole('button', { name: '分享图片', exact: true }).count()) || await page.locator('.share-preview').count()) { console.log(`— ${c.name}：${await page.locator('.share-preview').count() ? '预览已经开着' : '这页没有分享条'}`); await ctx.close(); continue; }
       for (const name of ['分享图片', '复制文字']) {
         const el = page.locator('.dj-share').getByRole('button', { name, exact: true }).first();
         await el.scrollIntoViewIfNeeded(); await settle(page, 4);

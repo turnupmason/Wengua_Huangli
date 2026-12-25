@@ -989,7 +989,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return (
                 <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
                   {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
-                  <summary>{secHead(b, i)}</summary>
+                  <summary className={i === secAt ? 'dj-hit' : undefined}>{secHead(b, i)}</summary>
                   {on && blocks.map((x, j) => {
                     if (j <= i || fold.owner[j] !== i) return null;
                     if (sub[j] < 0) return one(x, j);
@@ -997,7 +997,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
                     const son = open.has(j);
                     return (
                       <details key={j} className="dj-sec dj-sub" open={son} onToggle={(e) => { e.stopPropagation(); toggle(j, e.currentTarget.open); }}>
-                        <summary>{secHead(x, j)}</summary>
+                        <summary className={j === secAt ? 'dj-hit' : undefined}>{secHead(x, j)}</summary>
                         {son && blocks.map((y, k) => (k > j && sub[k] === j ? one(y, k) : null))}
                       </details>
                     );

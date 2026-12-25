@@ -60,7 +60,7 @@ module.exports = [
   } },
   { name: '结果-账号-点开登录', hash: '#/wode', ls: SEED.FULL, run: async (page, { settle }) => {
     await page.locator('.mine-acct').click(); await settle(page); await page.getByRole('button', { name: '获取验证码' }).click(); await settle(page);
-    const t = await page.getByRole('dialog').innerText(); must(/邮箱地址好像不对/.test(t) && /换设备前请先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
+    const t = await page.getByRole('dialog').innerText(); must(/邮箱地址好像不对/.test(t) && /换设备前先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
   } },
   { name: '结果-账号-开通卡收钱那几步', hash: '#/wode?join=1', ls: SEED.FULL, run: async (page, { settle }) => {
     // 没登录、没开会员的人点「开通」：试用怎么收钱那几步，逐字量落在哪一行。路径「我的」›「我的账号」›「管理订阅」两行以内、每一段不拆；几个短词、邮箱不从中间断

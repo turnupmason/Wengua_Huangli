@@ -8,6 +8,7 @@
 :is(.home-days, .next-thing) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 :is(.home-days, .next-thing) ul { padding: 0; list-style: none; }
 .app :is(.home-days, .next-thing) a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: calc(22px - 0.8em); color: var(--mo); font-weight: 600; text-decoration-color: var(--mo-3); text-underline-offset: 3px; }
+.app :is(.home-days, .next-thing) p > button.dj-inline { padding-block: calc(22px - 0.8em); }
 .app :is(.home-days, .next-thing) p > :is(span ~ a, .dj-inline) { margin-block: calc(0.8em - 22px); } /* 接在一句话后面的：点得到的高度不撑开行距（r12h-7：「删好了」那行比上下高一截） */
 .home-rows li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .home-rows li:first-child { border-top: 0; }
@@ -67,6 +68,7 @@
 .app .guonian-day a { margin-block: calc(0.8em - 22px); } /* 节日名点得到的高度不撑开这一行 */
 /* 古书里的一句：宋体，和我们自己的话分开 */
 .app .jie-yuan, .jie-more blockquote { font-family: var(--bd); }
+.app .jie-yuan { font-size: var(--fs-md); }
 .jie-more { display: grid; gap: 6px; }
 .jie-more blockquote { margin: 0; font-size: var(--fs-md); line-height: 1.8; }
 .guonian-day > * + *, .next-steps li > time { margin-left: auto; text-align: end; } /* 结尾的「）」收掉右半格（tidy.tsx endR）以后，Safari 的格子仍按原来的宽算，要靠右排才顶到边 */
