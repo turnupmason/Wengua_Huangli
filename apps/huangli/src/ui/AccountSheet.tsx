@@ -112,7 +112,7 @@ function requestedProduct() {
 }
 
 /** 价格一句拆成一档一行：钱数大字，「约合」「折合每月」小字跟在下面，只在逗号后折（原来一整句大字，「折合每｜月约」拆在两行）。 */
-export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+?)）)?/.exec(x)!.slice(1));
+export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));
 /** 未登录、为开通而来：先说能先试和价钱，再登录。 */
 function Pitch() {
   const requested = requestedProduct();
@@ -122,7 +122,7 @@ function Pitch() {
       <div className="acct-pitch-price">{(requested ? [[requested.price, `已选${requested.label}，登录后确认`]] : priceRows(priceText(FX_REGION))).map(([money, note]) => (
         <p key={money}><b><Nw>{money}</Nw></b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <Fragment key={x}><Nw>{x}</Nw><Zw /></Fragment>)}</small>}</p>
       ))}</div>
-      <p className="acct-muted">{tidy('先登录，再选年度或月度；只登录不扣款。')}</p>
+      <p className="acct-muted">{tidy(isNative() ? '先登录，再选年度或月度，那时写着你当地的价钱；只登录不扣款。' /* App Store 的当地价登录后才取得到（r21h-7） */ : '先登录，再选年度或月度；只登录不扣款。')}</p>
       <TrialSteps days={HUANGLI_PRODUCTS[1].trialDays} />
     </div>
   );
@@ -174,6 +174,7 @@ function PitchMore() {
       <p className="acct-fine">{tidy(trialNote(isNative()))}</p>
       {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
       {!isNative() && <p className="acct-fine">{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
+      <p className="acct-fine">{tidy(RECEIPT())}</p>
       <Refund />
     </div>
   );
@@ -201,13 +202,16 @@ const Refund = ({ note }: { note?: boolean }) => (
   <p className="acct-fine">{tidy([`${note ? refundSay() : ''}退款规则见`, <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
 );
 
+/** 收据从哪来（N37h-4）；和官网同一句。 */
+const RECEIPT = () => (isNative() ? '收据由 Apple 发到你的苹果账户邮箱，要报销的留着。' : '付款后，账单会发到你付款时填的邮箱，要报销的留着。');
 function BillingHelp() {
   return (
     <details className="acct-help">
-      <summary tabIndex={0}>取消续费与申请退款</summary>
+      <summary tabIndex={0}>取消续费、退款和收据</summary>
       <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
       {!isNative() && <p>{tidy([`网页购买可在${cancelAt(false)}取消续费。`, '申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
       <p>{tidy([`App Store 购买请在 ${cancelAt(true)}里取消续费，退款请`, <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
+      <p>{tidy('网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
       <Refund note={!isNative()} />{/* App 里上一句已经说了退款找 Apple，不再说第二遍 */}
     </details>
   );

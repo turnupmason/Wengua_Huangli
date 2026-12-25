@@ -198,7 +198,7 @@ function DueInput({ due, today, onSet }: { due?: string; today: string; onSet: (
 const BirthIssues = createContext<((id: string, problem?: string) => void) | null>(null);
 const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
-export function BirthInput({ label, value, onChange, required, name, example = '1968-03-15' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
+export function BirthInput({ label, value, onChange, required, name, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -299,7 +299,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       ) : (
         <>
           {/* 第五轮 B-44：系统不给日期滚轮、变成文字框时，看得到要怎么填 */}
-          <DateBox type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example}`} required={required} onChange={(e) => onChange(e.target.value)} />
+          <DateBox type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`} required={required} onChange={(e) => onChange(e.target.value)} />
           <ZhDate value={value} id={zid} />
         </>
       )}
@@ -935,7 +935,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => (setKidRow(true), setKid(i, { time: e.target.value || undefined }))} /><TimeBad t={k.time} /></label>
+              <label className="alm-jia-small">{tidy('出生时刻（选填，起名用）')}<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => (setKidRow(true), setKid(i, { time: e.target.value || undefined }))} /><TimeBad t={k.time} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           )))}

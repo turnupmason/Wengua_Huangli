@@ -48,8 +48,13 @@
 .app .shun-page .home-rows li:has(.shun-day) > span { row-gap: 6px; }
 .app .shun-page .home-rows li b a { position: relative; z-index: 1; padding-inline: 8px; margin: calc(.8em - 22px) -8px; } /* 两个字的「考试」也好点中；点得到的高度不撑开行距，和不能点的那行一样齐（真 iPhone 看出来的） */
 .app .shun-day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
-.app .shun-thing { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: baseline; }
+.app .shun-page .shun-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.app .shun-page .shun-head small { font: var(--fs-sm) / 1.6 var(--sn); }
+.app .shun-thing { display: flex; flex-wrap: wrap; align-items: baseline; }
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .app .shun-thing { grid-template-columns: minmax(0, 1fr); } } /* 「12月25日（周五）」比右边那格还宽，压出卡片（f33 8.06） */
+.app .shun-thing > b { flex: 0 0 5.5em; }
+.app .shun-thing > span { flex: 1 1 11em; min-width: 0; } /* 放不下就整块到名字下面，日期不拆成两行（320 宽超大字，压到标题上） */
+.app .shun-slow { flex: 1 0 100%; padding-bottom: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
 .app .shun-page .shun-row { display: flex; justify-content: space-between; gap: 12px; } /* 日期和过得怎样同一行，黄历说的在下面 */

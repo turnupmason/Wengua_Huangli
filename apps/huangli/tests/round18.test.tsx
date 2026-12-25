@@ -48,7 +48,7 @@ describe('出成绩当天（L01-Y、X、DD）', () => {
   });
 });
 it('这一周：钟点写明是平常办事的（N16-18）', async () => {
-  expect(await face('#/zhou', { tag: 'w' })).toMatch(/平常办事挑 \d+/);
+  expect(await face('#/zhou', { tag: 'w' })).toMatch(/钟点是平常办事用的/);
 });
 it('从该理发了那条点进来，那天排第一（N16-15）', async () => {
   at('2027-01-22', '20:05');

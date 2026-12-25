@@ -22,6 +22,7 @@ import { stays } from '../services/stays';
 import { bigDay, bigSince, callElder, farElder, outOn, ownOn, sangOn, together } from '../services/meet';
 import { exName, people, putTa, readTa, useTa } from '../services/ta';
 import { taOn } from '../services/remind';
+import { TA_RING } from '../domain/remind';
 import { useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
 import { openDates, putAsk, readAsk } from '../services/homeLine';
@@ -80,7 +81,7 @@ export function TaLine({ on }: { on?: string }) {
   const reason = x?.a[i] && x.b[i] && !call && !flat && !big && !mine && !away ? half('你', x.a[i]) + half(ta!.name, x.b[i]) : '';
   // 写好一句发给 TA（N17）：上面说哪天合适就约哪天，几点和提醒同一处取
   const to = big || ta?.quiet ? '' : now && !away ? day : (better ?? xs[0])?.d ?? '', hs = r.data?.ds.find((v) => v.d === to);
-  const words = call ? (big || ta?.quiet ? '' : call.words) : to && ta ? askOut(to, to === today ? '今天' : to === plus(today, 1) ? weekOf(to) /* TA 也许明天早上才看 */ : weekday(to, today), hs ? dayGood(hs, to === today ? nowClock().h : undefined).good.map((v) => v.zhi) : [], ta.name, to === day ? act : '') : '';
+  const words = call ? (big || ta?.quiet ? '' : call.words) : to && ta ? askOut(to, to === today ? '今天' : to === plus(today, 1) ? weekOf(to) /* TA 也许明天早上才看 */ : weekday(to, today), hs ? dayGood(hs, to === today ? nowClock().h : undefined).good.map((v) => v.zhi) : [], ta.name, to === day ? act : '', ((k) => (x && k >= 0 && x.b[k] ? duoSay(x.a[k], x.b[k], ta.name) : ''))(x?.a.findIndex((f) => f.date === to) ?? -1)) : '';
   // 满 100 天、周年那天，一张能发给 TA 的图（r04）：写谁和谁、从哪天起（N17g-14），不写生日
   const cn = (d: string) => `${Number(d.slice(0, 4))}年${mdOf(d)}`;
   const bigCard = async () => { const { toolCardFile } = await import('./dianji/toolShare'), since = bigSince(today); return toolCardFile({ tool: cn(today), big: fest.replace(/^(?!在一起).*(?=在一起)/, '').replace('满 100', ' 100'), sub: /的/.test(fest) ? undefined /* 自己写的「爸妈的周年」，不是我们俩 */ : `${(meSide(jia) ? jia.nvName : jia.nanName)?.trim() || '我'}和${ta!.name}${since && `，从 ${cn(since)}起`}`, lines: ['往后也好好过。'], file: '好日子', qr: { url: `${shareBase()}#/today`, caption: '扫码看今天的日子' } }); };
@@ -91,7 +92,7 @@ export function TaLine({ on }: { on?: string }) {
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记着，不劝约、不提醒')}</span></label>
-      {!(quiet ?? exName(name)) && !farElder({ name, birth }) && hasNativeBridge() && taOn() && <p><small>{tidy('不勾的话，周日、周四晚上会说一声哪天合适见。')}</small></p>}
+      {!(quiet ?? exName(name)) && !farElder({ name, birth }) && hasNativeBridge() && taOn() && <p><small>{tidy(`不勾的话，${TA_RING}`)}</small></p>}
       {err && <p role="alert">{tidy(err)}</p>}
       <div className="home-acts"><button type="submit" className="is-main">看{when}</button><button type="button" onClick={() => { setAsk(false); setErr(''); }}>取消</button>{ta && <button type="button" onClick={() => { putTa(null); putAsk('ta-off', today); setAsk(false); }}>去掉{ta.name}</button>}</div>
       <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>

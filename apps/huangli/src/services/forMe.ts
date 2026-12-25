@@ -1,7 +1,7 @@
 /** 「今天对你」（src/domain/forMe.ts）要的黄历等级：和今日页常看、选日子同一个接口、同一个判定（免费，生日不上传）。首页、分享图、小组件都从这里取。 */
 import { memoOf } from '../domain/after';
 import type { EventId } from '../domain/almanacShared';
-import { leftOf, roadSay } from '../domain/drive';
+import { leftOf } from '../domain/drive';
 import { FOR_ME_EVENTS, forMe, forMeCard, forMeLine, saidOf, type ForMe, type Now, type Tiers } from '../domain/forMe';
 import { nowClock } from '../domain/almanacShared';
 import { fetchOften } from './api';
@@ -32,13 +32,13 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const h = homeNow(from < today ? from : today); // 补记昨天的（规律页），那天定的事也算
   const lead = meBirth(curJia());
   const due = jiaDue(curJia(), today);
-  const dr = readDrive(), go = !!(dr.on || dr.far);
+  const dr = readDrive(), runs = !!dr.on && !!dr.wd /* 只点开「常跑车的」、一天没选的不算（r03h-2） */, go = runs || !!dr.far;
   const G = (b: string) => ((gz) => (gz ? { gz } : {}))(gzFor(jia ?? curJia(), b)); // 按填的出生时刻算的属相，和选日子同一个
-  const now = (d: string): Now => ({ ...(go ? { go: true as const } : {}), rest: [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()) || !!h.off?.(d) /* 圣诞节放假，不叫人去汇报（r17-N7） */, late: !!h.preg?.(d) && !!due && daysTo(due, d) >= 0 && daysTo(due, d) <= 28, preg: h.preg?.(d), pack: h.days.some((x) => x.event === 'chuxing' && x.name !== '返程' && d < x.date && daysTo(x.date, d) <= 4), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, again: !!h.again && d < h.again, wed: h.wed, mourn: h.mourn?.(d), pay: h.days.some((x) => x.date === d && /付款|还款|房租|房贷|车贷|月供|信用卡|花呗/.test(x.name)), fix: ((x) => (x ? (x.event === 'kaoshi' && d === today && nowClock().h >= 18 ? { ...x, over: true as const } : x) : ((y) => y && { ...y, eve: true as const })(h.days.find((y) => y.event === 'kaoshi' && y.date === plus(d, 1)))))(h.days.find((x) => x.date === d && !memoOf(x) /* 出成绩那天不是去考试（N01-23） */) ?? doneDates(today).find((x) => x.date === d && isSmall(x)) /* 剪完头发，出门那格不跟着变（r25e-2） */) });
+  const now = (d: string): Now => ({ ...(go ? { go: true as const } : {}), rest: [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()) || !!h.off?.(d) /* 圣诞节放假，不叫人去汇报（r17-N7） */, late: !!h.preg?.(d) && !!due && daysTo(due, d) >= 0 && daysTo(due, d) <= 28, preg: h.preg?.(d), pack: h.days.some((x) => x.event === 'chuxing' && x.name !== '返程' && d < x.date && daysTo(x.date, d) <= 4), yue: h.yue?.(d), open: !!h.open && d < h.open, shop: !!h.shop && d >= h.shop, again: !!h.again && d < h.again, wed: h.wed, mourn: h.mourn?.(d), pay: h.days.some((x) => x.date === d && /付款|还款|房租|房贷|车贷|月供|信用卡|花呗/.test(x.name)), fix: ((x) => (x ? (x.event === 'kaoshi' && d === today && nowClock().h >= 18 ? { ...x, over: true as const } : x) : ((y) => y && { ...y, eve: true as const })(h.days.find((y) => y.event === 'kaoshi' && y.date === plus(d, 1)))))(h.days.find((x) => x.date === d && !memoOf(x) /* 出成绩那天不是去考试（N01-23） */) ?? ((x) => x && (isSmall(x) ? x : { ...x, over: true as const }))(doneDates(today).find((x) => x.date === d && !memoOf(x))) /* 剪完头发、穿完耳洞，出门那格不跟着变（r25e-2、05h-5） */) });
   // 常跑车的，出门那格不劝他去不去，只说几点上路、路上留意什么（N12-4）；钟点和提醒「跑长途避开」同一份
-  const car = readDrive().on && birth === meBirth(jia ?? curJia()) ? new Map((await digest().catch(() => [])).map((x) => [x.d, leftOf(x.v ?? '', 5) /* 半夜那段不写：小格放不下三段，切掉的正是夜里那段（N12f-1） */])) : undefined;
+  const car = runs && birth === meBirth(jia ?? curJia()) ? new Map((await digest().catch(() => [])).map((x) => [x.d, leftOf(x.v ?? '', 5) /* 半夜那段不写：小格放不下三段，切掉的正是夜里那段（N12f-1） */])) : undefined;
   const all = await forMeTiers(from, n, jia), rough = new Set(all.filter((x) => /凶/.test(x.tiers.chuxing ?? '')).map((x) => x.date));
-  const road = (f: ForMe): ForMe => (!car ? f : rough.has(f.date) ? { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: '缓一缓' as const /* 出远门是凶，和首句同一个意思（N18-A） */, say: roadSay(car.get(f.date) ?? '', 'bad', true).replace('，', '') /* 小格不在逗号处断开 */ || '定了的照走，慢一点', alt: undefined } : x)) } : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: x.word === '缓一缓' ? '照常' as const : x.word /* 首句已说今天出远门行不行，这格不再另给一个答案 */, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}`, alt: undefined } : x)) });
+  const road = (f: ForMe): ForMe => (!car ? f : rough.has(f.date) ? { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: '缓一缓' as const /* 出远门是凶，和首句同一个意思（N18-A） */, say: '定了的照走，慢一点', alt: undefined } : x)) } /* 避开几点头一句写着，不说两遍 */ : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: x.word === '缓一缓' ? '照常' as const : x.word /* 首句已说今天出远门行不行，这格不再另给一个答案 */, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}`, alt: undefined } : x)) });
   // 存了 TA 的：TA 想静一静那天，「和人」那格不叫人约饭，说的多半就是 TA（N17-B）
   const ta = birth === meBirth(jia ?? curJia()) ? closeTa() : null;
   const quiet = ta && ta.birth !== birth && !elderly(ta.name) /* 自己爸妈不说「改天再约」（r08h-3） */ ? new Set((await forMeDays(ta.birth, from, n, {})).filter((f) => f.items.find((x) => x.kind === 'ren')!.word === '缓一缓').map((f) => f.date)) : undefined;

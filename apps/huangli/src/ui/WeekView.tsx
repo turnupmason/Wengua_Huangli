@@ -10,7 +10,7 @@ import { hasNativeBridge } from '../services/platform';
 import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/week';
 import { useRemote } from './common';
 import { Phrases } from './DriveAsk';
-import { tidy, tidyUser } from './tidy';
+import { Nw, tidy, tidyUser } from './tidy';
 import './next.css';
 import './shun.css';
 
@@ -32,10 +32,10 @@ export function WeekView() {
       {!w ? (r.error ? <p className="alm-state is-error" role="alert">{tidy('这几天没取到，可能是网络不好。')}<button type="button" onClick={r.retry}>重试</button></p> : <p role="status">正在排…</p>) : <>
         {!w.sad && things}
         <section className="home-days is-card">
-          <h2>每天</h2>
+          <h2 className="shun-head">每天<small>{tidy('钟点是平常办事用的')}</small></h2>
           <ul className="home-rows">{w.rows.map((d) => (
             <li key={d.date}><span>
-              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && <small>{tidy(whole(`${hourLead(!!d.hold)} ${d.hour}`) /* 不是「宜理发」那件的钟点（N16-18） */)}</small>}</span>
+              <span className="shun-day"><a href={`#/today?d=${d.date}`}>{tidy(`${weekOf(d.date)} ${mdOf(d.date)}`)}</a>{d.hour && <small>{tidy(whole(d.hold ? `${hourLead(true)} ${d.hour}` : d.hour))}</small>}</span>
               {d.own.map((x) => <span key={x.name}><b><a href={x.hash}>{tidyUser(x.name)}</a></b>{x.say && <>　<Phrases s={whole(x.say)} /></>}</span>)}
               {d.say && <span>{tidy(d.say)}</span>}
             </span></li>
@@ -60,8 +60,8 @@ function Thing({ t }: { t: WeekThing }) {
   return (
     <li><span className="shun-thing"><b>{t.name}</b>
       {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}刚办过`)}</span>
-        : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}>{tidy(`${weekOf(x.date)} ${mdOf(x.date)}`)}</a>{x.note && <small>{tidy(whole(x.note))}</small>}</span>)}</span>
-          : t.event === 'yanke' ? <span>{tidy('哪天都行，大家有空就好。')}</span> /* 吃顿饭不用等日子（r02-F） */
+        : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}><Nw>{`${weekOf(x.date)} ${mdOf(x.date)}`}</Nw></a>{x.note && <small>{tidy(whole(x.note))}</small>}</span>)}{t.slow && <span className="shun-slow">{tidy(t.slow)}</span>}</span>
+          : t.event === 'yanke' ? <span>{tidy(t.slow === '这几天不急着约' ? `${t.slow}。` : `哪天都行，${t.slow || '大家有空就好'}。`)}</span> /* 吃顿饭不用等日子（r02-F） */
           : <span>{tidy('这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
     </span></li>
   );
