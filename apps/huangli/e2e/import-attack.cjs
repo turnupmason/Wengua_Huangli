@@ -16,7 +16,7 @@ const keep = { kind: 'keep', at: X, jia, PROTO: { bad: 1 }, items: { PROTO: { ba
 const one = (n, o) => ({ id: `20261224-000${n}`, type: 'marriage', createdAt: '2026-12-24T00:00:00Z', from: '2027-01', months: 3, office: X, master: X, client: X, print: { client: true, couple: true }, items: ['jiaqu'], choices: { jiaqu: { date: '2027-01-23', hour: X, note: X }, PROTO: { date: '2027-01-24' } }, finals: [], couple: { groom: '午', bride: '未', gGz: '庚午', bGz: '辛未' }, PROTO: { bad: 1 }, ...o });
 const pro = { app: 'huangli-pro', version: 1, commissions: [one(1), one(2, { id: J, client: ICS, choices: { jiaqu: { date: '2027-01-23', hour: '巳时', note: L } } }), one(3, { office: L.slice(0, 100), master: L.slice(0, 100), client: L.slice(0, 100), addr: L.slice(0, 100), phone: 'W'.repeat(100), zhuName: L }), one(4, { client: L }), one(5, { client: 5 }), one(6, { id: '__proto__', type: 'constructor' }), one(7, { id: '__proto__', where: X, shan: { shan: X, jian: X }, choices: { jiaqu: { date: J, from: X } } }), one(8, { id: X }), null, 5, []] };
 const WAYS = [['拿回来', '#/cunfen', keep, ['#/cunfen', '#/today', '#/wode', '#/wode?to=family', '#/renqing', '#/tixing', '#/pick?e=kaiye&m=2027-01&d=2027-01-08', '#/tuisuan/qiming', '#/tuisuan/jiemeng', '#/tuisuan/xiaoliuren', '#/tuisuan/wojia', '#/today?d=2026-12-27']],
-  ['我家', '#/pick?e=banjia&jia=1', { kind: 'jia', ...jia }, ['#/today', '#/wode', '#/pick?e=banjia', '#/pick?e=jiaqu', '#/tuisuan/wojia', '#/tuisuan/hehun', '#/tuisuan/suyao']],
+  ['我家', '#/today?jia=1', { kind: 'jia', ...jia }, ['#/today', '#/wode', '#/pick?e=banjia', '#/pick?e=jiaqu', '#/tuisuan/wojia', '#/tuisuan/hehun', '#/tuisuan/suyao']],
   ['日课单', '#/pro', pro, ['#/pro', '#/wode', '#/pro?c=20261224-0001', `#/pro?c=${encodeURIComponent(J)}`, '#/pro?c=20261224-0003', '#/pro?c=__proto__', `#/pro?c=${encodeURIComponent(X)}`]]];
 (async () => {
   const b = await webkit.launch(); let bad = 0; const say = (ok, s) => { console.log(ok ? '✓' : '✗', s); bad += !ok; };
@@ -25,17 +25,21 @@ const WAYS = [['拿回来', '#/cunfen', keep, ['#/cunfen', '#/today', '#/wode', 
     p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => { errs.push('弹窗'); void d.dismiss(); });
     p.on('request', (r) => { if (/\/x$|example\.invalid|127\.0\.0\.1:9\//.test(r.url())) errs.push('发了请求 ' + r.url()); });
     await p.addInitScript(() => { window.__blobs = []; const o = URL.createObjectURL; URL.createObjectURL = (x) => { window.__blobs.push(x); return o.call(URL, x); }; });
-    await p.goto(`${base}/${hash}`); await p.locator('input[type=file]').first().waitFor({ state: 'attached', timeout: 60000 });
+    await p.goto(`${base}/${hash}`); if (name === '我家') await p.locator('summary', { hasText: '更多：称呼' }).first().click({ timeout: 30000 }); await p.locator('input[type=file]').first().waitFor({ state: 'attached', timeout: 60000 });
     await p.locator('input[type=file]').first().setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(raw(body)) }); await p.waitForTimeout(1500);
     const shot = async (n) => { if (out) await p.screenshot({ path: `${out}/${name}-${n}.png`, fullPage: true }); };
     await shot('0核对');
     const go = p.locator('main button, [role=dialog] button').filter({ hasText: /^(拿回来|放进来|都拿回来|确认导入|导入|合进来)/, visible: true }); if (await go.count()) await go.last().click(); await p.waitForTimeout(1200); await shot('1导入后');
     const look = async (n) => {
-      const r = await p.evaluate(() => ({ ran: window.__xss ?? 0, proto: 'bad' in {} || 'date' in {} || 'name' in {}, el: document.querySelectorAll('img[src="x"], [onerror], a[href^="javascript:"], a[href*="example.invalid"]').length, wide: document.documentElement.scrollWidth - innerWidth, blank: (document.querySelector('.app main')?.innerText ?? document.body.innerText).trim().length < 20, broke: /这一页出了点问题|页面出错|重新打开/.test(document.body.innerText) }));
+      const r = await p.evaluate(() => ({ ran: window.__xss ?? 0, proto: 'bad' in {} || 'date' in {} || 'name' in {}, el: document.querySelectorAll('img[src="x"], body [onerror], a[href^="javascript:"], a[href*="example.invalid"]').length, wide: document.documentElement.scrollWidth - innerWidth, blank: (document.querySelector('.app main')?.innerText ?? document.body.innerText).trim().length < 20, broke: /这一页出了点问题|页面出错|重新打开/.test(document.body.innerText) }));
       const why = [r.ran && '执行了', r.proto && '原型被改', r.el && `坏元素 ${r.el}`, r.wide > 1 && `撑宽 ${r.wide}`, r.blank && '空白', r.broke && '出错页', ...errs.splice(0)].filter(Boolean); say(!why.length, `${name} ${n} ${why.join('；')}`);
     };
     await look('导入后');
     for (const [i, h] of pages.entries()) { await p.evaluate((v) => { location.hash = v; }, h); await p.waitForTimeout(1800); await look(h.slice(0, 40)); await shot(`${i + 2}`); }
+    // 分享图、打印单子：名字写在画布、纸上的
+    if (name !== '日课单') { await p.evaluate(() => { location.hash = '#/today'; }); await p.waitForTimeout(1500); const sh = p.getByRole('button', { name: '分享图片' }).first(); if (await sh.count()) { await sh.click(); await p.waitForTimeout(3000); await look('分享图'); if (out) await p.screenshot({ path: `${out}/${name}-分享图.png` }); await p.keyboard.press('Escape'); } }
+    else { await p.evaluate(() => { location.hash = '#/pro?c=20261224-0001'; }); await p.waitForTimeout(3000); const fin = p.locator('main button', { hasText: /定稿/ }).filter({ visible: true }).last(); await fin.click({ timeout: 5000 }).catch(() => say(false, '定稿没点到')); await p.waitForTimeout(1500);
+      for (const v of ['print=client', 'print=master', 'print=red']) { await p.evaluate((x) => { location.hash = `#/pro?c=20261224-0001&${x}&v=1`; }, v); await p.waitForTimeout(2500); await look(v); await shot(v.slice(6)); } }
     // 日历文件：放进手机日历的，换行、字段都得转义
     if (name === '拿回来') { await p.evaluate(() => { location.hash = '#/wode'; }); await p.waitForTimeout(1500); const c = p.locator('main button', { hasText: /手机日历/ }).filter({ visible: true }); for (let i = 0; i < Math.min(4, await c.count()); i++) { await c.nth(i).click().catch(() => {}); await p.waitForTimeout(600); } }
     const ics = await p.evaluate(async () => (await Promise.all(window.__blobs.map(async (x) => (/calendar/.test(x.type) ? x.text() : '')))).filter(Boolean));

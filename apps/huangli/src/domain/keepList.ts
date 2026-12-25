@@ -38,14 +38,14 @@ const RULES: Record<string, Rule> = {
         : id.length <= 40 && (f === 'kids' ? obj(v, ['name', 'birth', 'sex', 'time', 'bd']) : f === 'elders' || f === 'partners' ? obj(v, ['name', 'year']) : f === 'places' && obj(v, ['name', 'shan', 'shop', 'newHome'], 60, { partner: ['name', 'year'] }))) },
   /** [事, 日期]：n 叫法，j 按哪一套挑的，a 办完怎么答的，p 要准备的事打了勾的几条。 */
   picked: { part: 'home', ok: (p, v) => {
-    if (p.length !== 2 || !/^[a-z0-9]{2,20}$/i.test(p[0]) || !DAY.test(p[1]) || !v || typeof v !== 'object') return false;
+    if (p.length !== 2 || !/^[a-z0-9]{2,20}$/i.test(p[0]) || p[0] in {} /* 改过的文件写 constructor：按名字取会取到自带的函数 */ || !DAY.test(p[1]) || !v || typeof v !== 'object') return false;
     const { p: ticks, ...rest } = v as { p?: unknown };
     return obj(rest, ['n', 'j', 'a'], 40) && (ticks === undefined || (Array.isArray(ticks) && ticks.length <= 12 && ticks.every((x) => text(x, 60))));
   } },
   /** [哪一种, 称呼, 月-日]：from 那一天的公历；solar 过公历的生日；zhi 家人发来的属相；lead 「别的」提前几天说。 */
   family: { part: 'home', ok: (p, v) => p.length === 3 && /^[a-z]{2,8}$/.test(p[0]) && p[1].length <= 20 && /^\d{1,2}-\d{1,2}$/.test(p[2]) && obj(v, ['from', 'solar', 'zhi', 'lead'], 10) },
   /** [哪一项]；wd 是周几响（'1234567' 里的几个）；gods 是名字的单子。 */
-  remind: { part: 'home', ok: (p, v) => p.length === 1 && /^[a-z]{2,12}$/i.test(p[0]) && (v === true || text(v, 7) || (p[0] === 'gods' && Array.isArray(v) && v.length <= 20 && v.every((x) => text(x, 20)))) },
+  remind: { part: 'home', ok: (p, v) => p.length === 1 && /^[a-z]{2,12}$/i.test(p[0]) && !(p[0] in {}) && (v === true || text(v, 7) || (p[0] === 'gods' && Array.isArray(v) && v.length <= 20 && v.every((x) => text(x, 20)))) },
   /** [名字]：当时算出的结果。 */
   qiming: { part: 'home', ok: (p, v) => p.length === 1 && p[0].length <= 12 && obj(v, ['name', 'sex', 'mark', 'ren', 'di', 'zong', 'sancai', 'bu'], 400, { zis: ['z', 'wx', 'yi', 'n'] }) },
   /** [日期, 时刻, 问的话的短码]；hit 为空是「不用再问」。 */

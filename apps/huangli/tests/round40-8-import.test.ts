@@ -29,9 +29,10 @@ describe('改过的文件导进来', () => {
   });
 
   it('拿回来：脚本链接、外站链接、超长、奇怪键名都不收，原型不变', () => {
-    const f = readKeepFile(raw({ kind: 'keep', at: X, PROTO: { bad: 1 }, jia: { cur: 0, sets }, items: { PROTO: { bad: 1 }, '["picked","titou","2027-01-10"]': { n: L }, '["picked","jiaqu","2027-13-40"]': {}, '["picked","kaiye","2027-01-08"]': { n: '开张' } },
+    const f = readKeepFile(raw({ kind: 'keep', at: X, PROTO: { bad: 1 }, jia: { cur: 0, sets }, items: { PROTO: { bad: 1 }, '["picked","constructor","2027-01-09"]': { n: '甲' }, '["remind","constructor"]': true, '["picked","titou","2027-01-10"]': { n: L }, '["picked","jiaqu","2027-13-40"]': {}, '["picked","kaiye","2027-01-08"]': { n: '开张' } },
       more: { PROTO: { bad: 1 }, 'huangli.gifts.v1': { a: { who: L, n: 6, what: L, date: '2026-12-01' } }, 'huangli.hush.v1': [L] } }))!;
     expect(f.at).toBe('');
+    expect([...f.items.keys()].join()).not.toContain('constructor'); // 原来导入时报错，后面的都没放进来
     expect(takeBack(f).ok).toBe(true);
     const all = Object.keys(localStorage).map((k) => localStorage.getItem(k)!);
     all.forEach((s) => { try { protoOk(JSON.parse(s)); } catch { /* 不是 JSON 的 */ } expect(s).not.toContain(L.slice(0, 300)); });

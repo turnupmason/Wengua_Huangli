@@ -7,7 +7,6 @@ import { iosSafari, stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { fetchDreams } from '../../../services/knowledge';
 import { LEFT, LOOSE, STOP, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, TONGYI, isTaiDream, matchDream, matchZhougong, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../../domain/dream';
-import { dreamMissed, dreamThemes, knownGone, lastSame, lastSay, mlShow, mlWord, oldBooks, themeSay, themeTitle } from '../../../domain/dreamPlain';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { CARD_NOTE } from '../../../domain/shareLimit';
 import { addDream, readDreams, writeDreams } from '../../../domain/myDreams';
@@ -20,7 +19,6 @@ import { daysTo } from '../../../services/picked';
 import type { ZiLib } from '../../../domain/qiming';
 import { lazyRetry } from '../../shell';
 import { ZhDate } from '../../JiaParts';
-import { readShuns } from '../../../services/shun';
 import { Answer,  More,  Tag,  Todo } from '../answer';
 import { nowParts,    TrialCtx, Spend, useSaved, useDraft, useReplay,  friendLink, Form, Fetching, useReveal, Live, useBad, Bad } from '../toolKit';
 import { cnDate, loadBookTables, qmTables, late, loadLunar } from '../toolBase';
@@ -29,8 +27,12 @@ import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
 import { helpInDream, isCrisis } from '../../../domain/qiuzhu';
 
+// 对梦的白话表也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const hrs = late(() => import('../../../domain/dreamPlain'));
+
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => loadLunar());
+const shuns = late(() => import('../../../services/shun'));
 const qm = late(() => import('../../../domain/qiming'));
 const part = <P extends object,>(pick: (m: typeof import('./MenglinPart')) => (p: P) => ReactNode) => { const One = lazyRetry(() => import('./MenglinPart').then((m) => pick(m) as ComponentType<P>), undefined, <></>); late(() => One.preload()); return One; };
 const MlGande = part((m) => m.MlGande), MlItem = part((m) => m.MlItem), MlRang = part((m) => m.MlRang), MlTop = part((m) => m.MlTop), MlZheng = part((m) => m.MlZheng), MlZhun = part((m) => m.MlZhun), MlZhunAsk = part((m) => m.MlZhunAsk);
@@ -109,8 +111,8 @@ export function DreamTool() {
       data => { if (live) setAll(data); },
       () => { if (live) setAll('net'); },
     );
-    loadBookTables([ZHOUGONG_DATA, ZHOUGONG_BAIHUA]).then(
-      (t) => {
+    Promise.all([loadBookTables([ZHOUGONG_DATA, ZHOUGONG_BAIHUA]), hrs.get()]).then(
+      ([t]) => {
         if (!live) return;
         setZg((t['B097-zhougong.json'] as { entries: ZhougongEntry[] }).entries);
         setBaihua((t['B097-zhougong-baihua.json'] as { baihua: Record<string, string> }).baihua);
@@ -134,16 +136,16 @@ export function DreamTool() {
     return () => { live = false; };
   }, [ran, attempt, fan, softIn]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第八轮 P4（z7-T4）：「怀孕时梦见……」的「怀孕时」是做梦时的处境，不当梦的内容
-  const whole = ran ? knownGone(dreamText(lib && lib !== 'net' ? qm.now!.toJian(lib, ran) : ran), mine.filter((x) => x.q !== ran).map((x) => x.q)) : '';
+  const whole = ran && hrs.now ? hrs.now!.knownGone(dreamText(lib && lib !== 'net' ? qm.now!.toJian(lib, ran) : ran), mine.filter((x) => x.q !== ran).map((x) => x.q)) : '';
   // 第十一轮 r28-1：写的不是梦、是眼下看病或不想活的事，不解梦，只给求助的话（不扣次数、没有分享）
   const sos = ran ? helpInDream(ran) : null;
   const english = !!ran && (notChinese(ran) || !!sos);
   // 第十轮 p08-6：一个梦里有几样（照镜子、剪头发），列成小按钮，点哪个只看哪个
-  const themes0 = ran && !english ? dreamThemes(whole, 5) : [];
+  const themes0 = ran && !english && hrs.now ? hrs.now!.dreamThemes(whole, 5) : [];
   const parts = [...themes0]
     .sort((a, b) => a.at - b.at)
     .map((t) => ({ label: t.word, q: `梦见${t.hit}`, seen: [t] }))
-    .concat(ran && !english ? [...new Set(matchDream(list, whole).map((d) => westWord(d.name, whole)).filter((w) => w.length > 1 && !themes0.some((t) => t.hit.includes(w) || t.word.includes(w) || w.includes(t.hit) || ((i, j) => i >= 0 && j >= 0 && j < i + t.hit.length && i < j + w.length)(whole.indexOf(t.hit), whole.indexOf(w)) /* f30-5：字重着的（手机丢了的「丢了」）不再单列 */ || (/掉|坠|摔/.test(t.word) && /^(掉下|坠落|跌落|摔下|往下掉)$/.test(w)))))].map((w) => ({ label: w, q: `梦见${w}`, seen: dreamThemes(`梦见${w}`) })) : [])
+    .concat(ran && !english ? [...new Set(matchDream(list, whole).map((d) => westWord(d.name, whole)).filter((w) => w.length > 1 && !themes0.some((t) => t.hit.includes(w) || t.word.includes(w) || w.includes(t.hit) || ((i, j) => i >= 0 && j >= 0 && j < i + t.hit.length && i < j + w.length)(whole.indexOf(t.hit), whole.indexOf(w)) /* f30-5：字重着的（手机丢了的「丢了」）不再单列 */ || (/掉|坠|摔/.test(t.word) && /^(掉下|坠落|跌落|摔下|往下掉)$/.test(w)))))].map((w) => ({ label: w, q: `梦见${w}`, seen: hrs.now!.dreamThemes(`梦见${w}`) })) : [])
     .slice(0, 5);
   const one = parts.length > 1 ? parts.find((x) => x.label === pick) : undefined;
   const q = one?.q ?? whole;
@@ -219,17 +221,17 @@ export function DreamTool() {
   // 第八轮 P4：意思也对得上（盖掉对上的字后剩字不超过一个）的才算说到了这个梦
   const bald = /发/.test(q) && /掉|脱|秃|落/.test(q); // 「头秃发落」说的就是掉头发，不算沾到几个字（r21-30-6）
   const zgFit = zgClose.filter((e) => (LEFT.get(e) ?? 9) <= 1 || (bald && /头秃|发落/.test(e.ju)));
-  const old = oldBooks(q, seen, mlHits, tai ? [] : zgHits, baihua);
+  const old: ReturnType<typeof import('../../../domain/dreamPlain').oldBooks> = hrs.now?.oldBooks(q, seen, mlHits, tai ? [] : zgHits, baihua) ?? { tone: '', good: '', say: '' };
   /** 头两句白话还没到，「老书怎么说」要用到它：先说正在翻，到了再写，免得说了又改。 */
   const oldWait = !mlData?.soft && mlHits.some((e) => menglin.now!.mlFit(e, q) && (e.jx === '吉' || e.jx === '平'));
   /** 大字：先说常见的梦多半和什么有关（dreamPlain.ts），用用户自己的词；不在那张表里的，才看老书和《解梦大全》。 */
-  const head0 = seen.length ? `梦见${themeTitle(seen)}：${seen[0].t.head}`
-    : top && mlWord(top, q) ? `梦见${mlWord(top, q)}：${top.jx === '吉' ? '老书说是好兆头' : top.jx === '平' ? '平常的梦' : '不用怕，平常心看'}`
+  const head0 = seen.length ? `梦见${hrs.now!.themeTitle(seen)}：${seen[0].t.head}`
+    : top && hrs.now?.mlWord(top, q) ? `梦见${hrs.now!.mlWord(top, q)}：${top.jx === '吉' ? '老书说是好兆头' : top.jx === '平' ? '平常的梦' : '不用怕，平常心看'}`
       : dreamHeadline({ lead: tai ? null : dreamLead(zgHits, q), tai, close: zgClose.length, west: westHits, qingren: borrowed.has('情人'), q, short: zgShort });
   /** 记进「我的梦」、朋友打开时说的那一句（合起来看的）。 */
   const west1 = westHits.find((d) => westWord(d.name, q)) ?? westHits[0];
   const examples = DREAM_EXAMPLES.filter((w) => !q.includes(w) && !q.includes(w.replace(/^下/, ''))).slice(0, 4).join('、');
-  const say = seen.length ? themeSay(seen)
+  const say = seen.length ? hrs.now!.themeSay(seen)
     : west1 ? `现代解梦书把「${westWord(west1.name, q) || west1.name}」看作：${westKeep(west1).split(/[；。]/)[0]}。多半反映你最近的心事，不是预告。`
       : top || zgFit.length ? '梦多和白天的经历、心情有关，不是预告。'
         : `没对上你写的梦。写出梦里具体见到的东西，比如${examples}；也可以在下面按类别浏览。`;
@@ -240,9 +242,9 @@ export function DreamTool() {
   /** 只认出一个泛泛的词、只有《解梦大全》一句的，不算用掉一个（r21-6）。 */
   const worth = seen.length > 0 || !!top || zgFit.length > 0;
   /** 记进「我的梦」、朋友打开时说的那一句（合起来看的）。 */
-  const headAll = one ? `梦见${themeTitle(themes0.slice(0, 2)) || ran}：${themes0[0]?.t.head ?? '多和心事有关'}` : head;
+  const headAll = one ? `梦见${hrs.now!.themeTitle(themes0.slice(0, 2)) || ran}：${themes0[0]?.t.head ?? '多和心事有关'}` : head;
   /** 写了、没单独说法的几样：说一声，免得以为没看完。 */
-  const missed = ran && found && ready ? dreamMissed(whole, [...themes0.map((t) => t.hit), ...matchDream(list, whole).map((d) => westWord(d.name, whole)), ...Object.keys(TONGYI).filter((k) => whole.includes(k)), ...STOP.filter((k) => whole.includes(k)) /* f30-5：马上、结果这类整词跳过的，不报「书里没有」 */, ...menglin.now!.matchMenglin(mlData!.entries, whole, 30).flatMap((e) => menglin.now!.mlHitKeys(e, whole))]) : [];
+  const missed = ran && found && ready ? hrs.now!.dreamMissed(whole, [...themes0.map((t) => t.hit), ...matchDream(list, whole).map((d) => westWord(d.name, whole)), ...Object.keys(TONGYI).filter((k) => whole.includes(k)), ...STOP.filter((k) => whole.includes(k)) /* f30-5：马上、结果这类整词跳过的，不报「书里没有」 */, ...menglin.now!.matchMenglin(mlData!.entries, whole, 30).flatMap((e) => menglin.now!.mlHitKeys(e, whole))]) : [];
   const gone = !!themes0[0]?.word.startsWith('过世的');
   /** 「老是、总是」对书时已去掉（dreamText），这里从原话里看。 */
   const scary = BAD_DREAM.test(whole) || /老是|总是|天天|连着/.test(ran ?? '');
@@ -250,10 +252,10 @@ export function DreamTool() {
   const quiet = !!themes0[0] && isCrisis(themes0[0].hit);
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
-  const shareUrl = () => { const w = themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
+  const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
   const shareLines = (s = say) => [s, ...(oldWait || old.tone === '' ? [] /* 第十一轮 r21-3：老书没说到的，不把自己的话安到老书头上 */ : [`老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`])];
   // 《梦林玄解》：说得温和、对得上的摆出来；说得重的和只沾到字的各收一折（第十轮 p01-1、p03-12、p39-3、p19-5）
-  const mlOpen = mlShow(q, seen, mlHits);
+  const mlOpen = hrs.now?.mlShow(q, seen, mlHits) ?? [];
   const mlFold = mlHits.filter((e) => menglin.now!.mlFit(e, q) && !mlOpen.includes(e));
   const zgFold = zgFit.filter((e) => e.jx === '凶' || heavy(e));
   const zgOpen = zgFit.filter((e) => !zgFold.includes(e));
@@ -331,14 +333,15 @@ export function DreamTool() {
   const [kept, setKept] = useState('');
   const keepOnly = () => {
     const t = text.trim();
-    if (!t || notChinese(t) || helpInDream(t) || dreamThemes(dreamText(t)).some((x) => isCrisis(x.hit))) return go();
+    if (!hrs.now) return void hrs.get().then(keepOnly, () => setKept('还没记上：网断了或太慢，连上网再点一次。'));
+    if (!t || notChinese(t) || helpInDream(t) || hrs.now!.dreamThemes(dreamText(t)).some((x) => isCrisis(x.hit))) return go();
     ok();
-    const l = readDreams(), was = lastSame(l, t, dreamDate);
+    const l = readDreams(), was = hrs.now!.lastSame(l, t, dreamDate);
     if (!l.some((x) => x.q === t && x.date === dreamDate)) setMine(writeDreams(addDream(l, { q: t, date: dreamDate, head: '' })));
     setRan(null);
     setLinked(undefined);
     setText('');
-    setKept(`记下了，在下面「我的梦」里。${was ? lastSay(was, dreamDate, readShuns()[was.date]?.v) : ''}`);
+    setKept(`记下了，在下面「我的梦」里。${was ? hrs.now!.lastSay(was, dreamDate, shuns.now?.readShuns()[was.date]?.v) : ''}`);
   };
   // 从典籍搜过来带着字的：会员直接给结果；免费的等他自己点「解梦」（不替他用掉一个）
   useEffect(() => { if (linked && !trial) go(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -388,7 +391,7 @@ export function DreamTool() {
             <Answer tone={old.tone === '吉' && !gone && !oldWait ? 'ji' : undefined} head={head} say={say} rows={!found || quiet ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ...(/^老书里没有正好说到/.test(old.say) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
             {quiet && <CrisisHelp />}
             {/* 又做了同一类的梦，翻得出上回（r08） */}
-            {found && !quiet && look !== 'friend' && ((x) => x && <p className="dj-basis">{tidyUser(lastSay(x, dreamDate, readShuns()[x.date]?.v))}</p>)(lastSame(mine, ran, dreamDate, headAll))}
+            {found && !quiet && look !== 'friend' && ((x) => x && <p className="dj-basis">{tidyUser(hrs.now!.lastSay(x, dreamDate, shuns.now?.readShuns()[x.date]?.v))}</p>)(hrs.now!.lastSame(mine, ran, dreamDate, headAll))}
             {missed.length > 0 && !one && !quiet && <p className="dj-basis">{tidy(`梦里的${missed.map((w) => `「${w}」`).join('')}，书里没有单独的说法。`)}</p>}
             {parts.length > 1 && !quiet && (
               <div className="dj-chips dj-dream-parts no-print" role="group" aria-label="梦里的几样，点一样只看它">
@@ -408,7 +411,7 @@ export function DreamTool() {
             )}
             {found && !quiet && look !== 'friend' && <>
               <div className="dj-share no-print">
-                <button type="button" onClick={() => shareCard({ tool: '解梦', big: head, sub: head.startsWith(ran!) ? undefined /* 大字就是这句话 */ : `我的梦：${ran}`, lines: shareLines(seen.length ? themeSay(seen.slice(0, 1)) /* 图上只讲头一样，留得出地方给老书 */ : say), file: '解梦', qr: { url: shareUrl(), caption: '扫码自己解一解' } /* z13-U2 */ })}>分享图片</button>
+                <button type="button" onClick={() => shareCard({ tool: '解梦', big: head, sub: head.startsWith(ran!) ? undefined /* 大字就是这句话 */ : `我的梦：${ran}`, lines: shareLines(seen.length ? hrs.now!.themeSay(seen.slice(0, 1)) /* 图上只讲头一样，留得出地方给老书 */ : say), file: '解梦', qr: { url: shareUrl(), caption: '扫码自己解一解' } /* z13-U2 */ })}>分享图片</button>
                 <button type="button" onClick={async () => setShared(await copyWords(['解梦（问卦•黄历）', `梦：${ran}`, head, ...shareLines(), `（${CARD_NOTE}）`, shareUrl()].join('\n')))}>复制文字</button>
                 {shared && <span role="status">{shared}</span>}
               </div>
