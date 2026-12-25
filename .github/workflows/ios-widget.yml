@@ -1,4 +1,5 @@
 # 桌面小组件与手机提醒：在 iPhone 模拟器里照用户的走法走一遍（D-0038 第四节）。App 用本地签名（ad-hoc），App 与小组件才读得到同一份文件。
+# 小组件在英文、简体、繁体三种系统下各看一遍，认字认出省略号就算没过。
 # 触发：推到 ios-widget/** 分支，或在 Actions 页手动运行。截图在 Artifacts「ios-widget」：画/ 是各种大小深浅一次画全的，17/ 等是一台一台手机上走出来的。
 name: iOS 小组件与提醒检查
 on:
@@ -10,7 +11,7 @@ on:
         description: 用哪批 Mac（macos-latest 排不上时换 macos-15、macos-26）
         default: macos-latest
       only:
-        description: 只走其中几段，用逗号隔开（画、提醒、桌面、深色、样子、锁屏、系统、字号、不允许、机型）；空着全走
+        description: 只走其中几段，用逗号隔开（画、提醒、桌面、深色、样子、锁屏、中文、系统、字号、不允许、机型）；空着全走
         default: ''
 jobs:
   widget:
@@ -39,6 +40,9 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= AD_HOC_CODE_SIGNING_ALLOWED=YES build 2>&1 | tee "$OUT/App编译.log" | grep -E "error:|warning: .*(HuangliWidget|WidgetData|Almanac|Tear)|BUILD" || { tail -40 "$OUT/App编译.log"; exit 1; }
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           ls "$APP/PlugIns/HuangliWidget.appex"
+          for p in "$APP" "$APP/PlugIns/HuangliWidget.appex"; do # 首版只上 iPhone（D-0047 第 170 条）；简繁两份名字都在
+            [ "$(plutil -extract UIDeviceFamily json -o - "$p/Info.plist")" = "[1]" ] && [ -f "$p/zh-Hant.lproj/InfoPlist.strings" ] || { echo "$p 不对"; plutil -p "$p/Info.plist"; ls "$p"; exit 1; }
+          done
       - name: 编译检查
         run: |
           set -o pipefail
@@ -74,6 +78,7 @@ jobs:
           boot "iPhone 17"
           xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true # 头一回用键盘不先教滑动打字
           if on 画; then check 画图 test0Draw; fi
+          if on 桌面 || on 中文; then check 认字 test0Eyes; fi
           if on 提醒; then check 提醒 test1Remind; else check 打开 test1Open; fi
           if on 桌面; then check 桌面 test2Small test3Medium test4Tear test4Yao; fi
           xcrun simctl io "$udid" screenshot "$OUT/最后.png"
@@ -90,6 +95,23 @@ jobs:
           fi
           if on 样子; then check 样子 test5Looks; fi
           if on 锁屏; then ok="$bad"; check 锁屏 test6Lock; bad="$ok"; fi # 锁屏的设置页叫法常变，走不下去不算没过
+          if on 中文; then # 手机换成简体、繁体各再看一遍：小组件由系统照系统的语言排版（2026-12-25，英文系统下好好的，中文系统下截字）
+            on 桌面 || { check 桌面 test2Small test3Medium test4Tear; check 锁屏 test6Lock; }
+            say() { # 换系统语言，重开才算数
+              xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLanguages -array "$1"
+              xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLocale -string "$2"
+              xcrun simctl shutdown "$udid"; boot "iPhone 17"; sleep 30
+            }
+            for z in zh-Hans:zh_CN:简体 zh-Hant:zh_TW:繁体; do
+              IFS=: read -r l loc zi <<< "$z"
+              say "$l" "$loc"
+              export TEST_RUNNER_HUANGLI_LANG="$l"
+              check "$zi" test8Zh test9Lock test5Looks
+              cp "$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli)/almanac.json" "$OUT/almanac-$zi.json" || true
+            done
+            unset TEST_RUNNER_HUANGLI_LANG
+            say en en_US
+          fi
           if on 系统; then check 系统 testTurn testKeys testShare testOffline; fi
           if on 字号; then # 手机「设置」里的字：右边第二三格、辅助功能里的更大字体
             for s in extra-extra-large:2 accessibility-medium:3; do

@@ -224,3 +224,6 @@ describe('日历文件', () => {
     expect(await face(h, { ls: { 'huangli.picked.v1': { kaoshi: '2026-12-24' } } })).not.toMatch(/没存着这一天/);
   });
 });
+
+// 定好以后 350 毫秒那一下「滚到定好那张卡」跑完再收场，不然环境没了才响
+afterAll(() => new Promise((ok) => setTimeout(ok, 500)));
