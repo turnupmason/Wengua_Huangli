@@ -1,6 +1,6 @@
 /** 过年安排（#/guonian，D-0042 第六节）：腊八到元宵每天做什么、年前哪几天宜办事；放进手机日历、发给家人。免费，按需加载。 */
 import { useState } from 'react';
-import { inChina, nowClock } from '../domain/almanacShared';
+import { nianLocal, nowClock } from '../domain/almanacShared';
 import { eveHome } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { leftOf } from '../domain/drive';
@@ -46,7 +46,7 @@ export function GuonianView() {
   // 从日历哪条点进来的，那件放最上面（34h-3：响的是尾牙，点开先看到理发、搬家）；日历里当然有，手机里存的被清掉了也不再请他放一遍
   const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), cal = q.get('from') === 'cal', top = rows.find((s) => s.key === q.get('k'));
   // 一周做一件那张：在国外的都有；国内的搜「一个人过年」（?solo=1）进来就记住
-  const y = g.spring.slice(0, 4), [solo] = useState(() => /[?&]solo=1/.test(location.hash) && inChina() && (abroadPut(y, 'solo', 'x'), true)), [, tick] = useState(0), sheet = abroad(today, solo), away = !inChina(), redo = () => tick((n) => n + 1);
+  const y = g.spring.slice(0, 4), [solo] = useState(() => /[?&]solo=1/.test(location.hash) && nianLocal() && (abroadPut(y, 'solo', 'x'), true)), [, tick] = useState(0), sheet = abroad(today, solo), away = !nianLocal(), redo = () => tick((n) => n + 1);
   const [msg, setMsg] = useState(''), [had, setHad] = useState(() => { if (cal) putAsk('历年', g.spring.slice(0, 4)); return nianPut(g); }); // 放过的不再放第二份（37f-3）
   const send = async () => {
     const text = follow(guonianText(rows, hours));

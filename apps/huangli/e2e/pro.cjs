@@ -49,7 +49,7 @@ async function freePro(page, ctx) {
   for (const t of ['入宅', '安床']) {
     const c = card(page, t);
     await c.waitFor();
-    assert(/开通会员后，这里列其余候选/ /* D-0038：免费先给一天，其余要会员 */.test(await c.textContent()) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
+    assert((t === '安床' || /开通会员后，每件都列其余候选/ /* D-0038：免费先给一天，其余要会员；这句只在头一张卡说 */.test(await c.textContent())) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
     assert(((await c.textContent()).match(/上吉|次吉|大凶/g) ?? []).length <= 1, `免费：「${t}」最多给一天的等级，不出逐日等级`);
   }
   const fin = page.locator('.pro-final');

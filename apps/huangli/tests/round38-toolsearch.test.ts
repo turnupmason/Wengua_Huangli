@@ -8,7 +8,7 @@ const goes = (q: string) => { const r = searchEvents(q, now, []); return [r.link
 
 describe('搜推算的名字', () => {
   it.each(TOOLS.map((t) => [t.label, t.id] as const))('「%s」给得出去这一样推算的路', (label, id) => {
-    expect(goes(label)).toContain(`#/tuisuan/${id}`);
+    expect(goes(label).map((h) => h?.split('?')[0])).toContain(`#/tuisuan/${id}`); // 宿曜带着 ?week=1：打开就看这一周
   });
   it.each([['迎亲', 'yingqin'], ['接亲方向', 'yingqin'], ['灶口', 'anzao'], ['水路', 'menshui'], ['大门', 'menshui'], ['论年', 'nianjing'], ['论日', 'riqi'], ['动土方位', 'xiufang'], ['哪年动工', 'donggong'], ['犯关', 'guansha'], ['出远门', 'chuxing'], ['修房子', 'xiufang']] as const)('常说的「%s」也到得了', (q, id) => {
     expect(goes(q)).toContain(`#/tuisuan/${id}`);

@@ -8,7 +8,7 @@ import { CHONG, dayGz } from './ganzhi';
 import { GUA_NIAN, nearYear } from './guaNian';
 import { lichunDay } from './lichun';
 import { GLOSS, JIANCHU_SAY } from './plain';
-import { iso } from './searchAsk';
+import { iso } from './searchDays';
 import { shenPlain } from './shenPlain';
 
 export interface Go { href: string; label: string }
@@ -135,7 +135,7 @@ export function commonAsk(q0: string, now = new Date(), lib = false): { say: str
   if (x) return { say: /能|可以|吗|行不|怎么/.test(q) ? answerOf(x, now) : answerOf(x, now).replace(/^能[。，]/, '') /* 只搜「闰月」的，没问能不能 */, ...(x.go && x.go.href !== '#/pick' ? { go: x.go } : {}), rest: x.drop ? q.replace(x.drop, '') : '' };
   const w = WORDS.find(([re]) => re.test(q));
   if (w) return { say: typeof w[1] === 'function' ? w[1](q, now) : w[1], go: typeof w[2] === 'function' ? w[2](q, now) : w[2] ?? TODAY, rest: '' };
-  const href = !lib && !/^(?:选择$|宿曜(?!经$)|地母经?$)/.test(q) /* 这几样有推算工具，或是平常话 */ && /^《?[^《》]{2,9}》?$/.test(q) && bookHref(q);
+  const href = !lib && !/^(?:选择$|八字合婚$|宿曜(?!经$)|地母经?$)/.test(q) /* 这几样有推算工具，或是平常话 */ && /^《?[^《》]{2,9}》?$/.test(q) && bookHref(q);
   if (href) return { say: '这部书在典籍里：有白话讲解，也有原书的表格。', go: { href, label: '打开这部书' }, rest: '' };
   const jc = /^[建除满平定执破危成收开闭]日(?:是?什么.*|好不好|能.*)?$/.test(q) && JIANCHU_SAY[q[0]];
   if (jc) return { say: `${q[0]}日：${jc.replace(/。$/, '')}。`, go: TODAY, rest: '' };
