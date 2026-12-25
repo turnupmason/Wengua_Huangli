@@ -167,7 +167,7 @@ export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { me
   const best = up ? undefined : bestOf(days[0], days);
   const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
   // 头一个合适的，后面有更好的一起说；和「今天和 TA」、提醒同一处（services/meet.ts）
-  const meet = met.dataKey === key ? met.data?.days.find((d) => d > today) : undefined, better = met.data?.best.find((d) => d > today); // 自己有事的那天 meetOf 已经去掉，和「今天和 TA」「这一周」同一份（05h-4）
+  const meet = met.dataKey === key && !(homeNow(today).sad?.(today) && met.data?.name === '约人') /* 过世一百天以内，不劝约人（D-0047 第 155 条） */ ? met.data?.days.find((d) => d > today) : undefined, better = met.data?.best.find((d) => d > today); // 自己有事的那天 meetOf 已经去掉，和「今天和 TA」「这一周」同一份（05h-4）
   const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
     <div className="fm-ahead go-rows">

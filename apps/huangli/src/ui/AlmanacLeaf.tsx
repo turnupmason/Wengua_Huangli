@@ -28,6 +28,7 @@ import { dayTip } from '../domain/dayTip';
 import { cutAfter } from '../domain/cutAfter';
 import { homeNow } from '../services/digest';
 import { finWord } from '../domain/after';
+import { festQuiet } from '../domain/digest';
 import { dueOn, folkLow, isMemo, homeSay, homeTip, homeYi, noJob, notMyZao, shopDay, type Home } from '../domain/homeSay';
 import { laoSay, whyDay } from '../domain/whyDay';
 import { whyAsk } from '../domain/whyAsk';
@@ -335,7 +336,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   // 第八轮 X5-2：这天冲主事的人，等级上是封顶（veto）、降一等（minor），还是只提醒
   const hostCap = [...(jd?.zonghe?.xz?.veto ?? [])].some((v) => /冲|天克地冲/.test(v)) ? 'veto' : [...(jd?.zonghe?.xz?.minor ?? [])].some((v) => /冲/.test(v)) ? 'minor' : jd ? 'note' : 'veto';
   const sideRest = sideOn && !FOR_WHO.has(event) ? fam.filter((h) => !sideHost.includes(h) && !saidOther.includes(h.name) && !leadOf(h.name) && h.name !== jiDup) : [];
-  const fest = f ? festLead([f.festival, f.jieqi], f.ji) || (notMyZao(home, f.lunarLabel) || folkLow(home, f.lunarLabel) ? '' : folkLead(f.lunarLabel)) : '';
+  const fest = f ? (home?.year?.(f.date) ? festQuiet : String)(festLead([f.festival, f.jieqi], f.ji)) || (notMyZao(home, f.lunarLabel) || folkLow(home, f.lunarLabel) ? '' : folkLead(f.lunarLabel)) : '';
   // D-0022 第 26 点（B-30）：开业、签约冲到店铺的合伙人，只提醒，不改等级
   const partners = f ? partnersHit(jia, event, placeName, f.chongGanzhi, f.ganzhi) : []; // fix16 B1-08
   // 第六轮 B-17：按某一套另算不合适的宜事，看房子的事说那一处（「新房」），只看人的事说主事的人（「爸爸（属虎）」）

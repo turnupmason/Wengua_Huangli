@@ -25,7 +25,7 @@ export interface Lead { k: Kind; slow: boolean; head: string; say: string }
  * 一天的话。d 是说的哪一天（前一晚说的也是那天的）；say 整段，按「今天」写；brief 和别的提醒并成一条时用的短的；
  * t、yi 给小组件：大字、没有大事可办时「宜」那行；mute 这天不说钟点（过年、坐月子、说家里的事）；tip 当天那件小事（换过的），首句也用它；key 认得存下的那份还作不作数（刚填生日、刚定了日子就不作数）。
  */
-export interface Talk { d: string; k?: Kind; slow?: true; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 平常办事这天要缓（goodHours.ts holdBiz） */ hold?: true; /** 他这几天在挑日子的那件事，这天忌栏正点着它：「签约另挑日子」。只给晚上那条用（r35h-1） */ no?: string; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; /** 去掉胎神那句剩下的：今日页日期下面已经写着胎神，首句不再说一遍 */ rest?: string; /** 常跑车的，这天出远门是凶（drive.ts roadSay） */ road?: Trip['road']; key: string; /** 首页真说过的那句，收短了（shun.ts saidShort），补记「顺不顺」时照抄 */ said?: string; /** 那天首页那四格（shun.ts cellCode） */ f?: string; /** shortcut: 第二十九批起没有人给这两样了（每天那句只写避开几点），等 domain/remind.ts「要走的，…好些」那半句一起删 */ next?: string; soon?: string }
+export interface Talk { d: string; /** 月忌、杨公忌、诸事不宜：通知里数「大事换一天」说过几回用（remind.ts bigDays） */ bad?: true; k?: Kind; slow?: true; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 平常办事这天要缓（goodHours.ts holdBiz） */ hold?: true; /** 他这几天在挑日子的那件事，这天忌栏正点着它：「签约另挑日子」。只给晚上那条用（r35h-1） */ no?: string; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; /** 去掉胎神那句剩下的：今日页日期下面已经写着胎神，首句不再说一遍 */ rest?: string; /** 常跑车的，这天出远门是凶（drive.ts roadSay） */ road?: Trip['road']; key: string; /** 首页真说过的那句，收短了（shun.ts saidShort），补记「顺不顺」时照抄 */ said?: string; /** 那天首页那四格（shun.ts cellCode） */ f?: string; /** shortcut: 第二十九批起没有人给这两样了（每天那句只写避开几点），等 domain/remind.ts「要走的，…好些」那半句一起删 */ next?: string; soon?: string }
 /** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，小事放哪天更顺「1月2日（周六）」（forMe.ts slowTo）。 */
 export interface TalkOpt { /** 从日历「小心的日子」、立春那条点进来：首句先说它 */ heed?: string; /** 不满二十五岁（forMe.ts isYoung） */ young?: boolean; /** 这几天在挑日子、还没定的那件事，黄历上的叫法 */ mind?: string; /** 家里有白事的头一年 */ mourn?: boolean; /** 这天轮到哪一格打头（leadPlan）；null 这天不拿四格打头，不给就当场挑一格 */ plan?: Plan | null; preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; /** 做七没完 */ sad?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road'] }
 
@@ -91,6 +91,8 @@ const JI_DAY: ((x: string) => string)[] = [(x) => `宜${x}`, (x) => `${x}正合�
  */
 const BIG_WHAT = [['大事', '大事最好', '要紧的大事'], ['多数大事', '大多数大事', '不少大事']], BIG_HOW = ['另挑日子', '换一天', '往后放一放', '不赶今天', '别排今天', '改天再办', '过几天再办'];
 const howOff = (d: string) => at(BIG_HOW, dayNo(d));
+/** 每天那句里说大事另挑的那半句去掉；冲谁那一句（「今天冲你，大事换一天」）照留。 */
+export const noBig = (s: string): string => s.replace('；大事另挑日子', '').replace(new RegExp(`(^|。)(?:${BIG_WHAT.flat().join('|')})(?:${BIG_HOW.join('|')})。`, 'g'), '$1');
 export const bigOff = (d: string, many = false): string => `${at(BIG_WHAT[+many], dayNo(d))}${howOff(d)}`;
 /** 点名的一件：「签约换一天」「要签约的，别排今天」，一样二十一种。 */
 const oneOff = (v: string, d: string) => `${at([v, `${v}最好`, `要${v}的，`], dayNo(d))}${howOff(d).replace('改天再办', '改天').replace('再办', '再说')}`;
@@ -124,7 +126,7 @@ const NIAN: Record<string, [string, string, string, string]> = {
 /** 家里有白事的头一年：各地讲究不同，不叫人拜年、派红包（N26g-2）。 */
 const NIAN_MOURN: typeof NIAN = {
   除夕: ['一家人吃顿团年饭', '除夕：一家人坐下来，吃顿团年饭', '年夜饭趁热吃', '除夕：年夜饭让家里人张罗，你坐着趁热吃'],
-  正月初一: ['陪陪家里人', '大年初一：在家陪陪家里人，拜年照家里长辈说的办', '陪陪家里人', '大年初一：在家歇着，拜年照家里长辈说的办'],
+  正月初一: ['陪陪家里人', '大年初一：在家陪陪家里人，照家里长辈说的办', '陪陪家里人', '大年初一：在家歇着，照家里长辈说的办'],
   正月初二: ['陪陪家里人', '正月初二：走不走亲戚，照家里长辈说的办', '来客坐坐就好', '正月初二：来看宝宝的，让他们坐坐就好'],
   正月初三: ['陪家里人说说话', '正月初三：陪家里人说说话', '陪陪宝宝', '正月初三：不用招呼客人，陪宝宝就好'],
 };
@@ -144,9 +146,10 @@ export const tipSay = (tip: { t: string; s: string }) => stop(`${tip.t}：${unda
 const undated = (s: string) => s.replace(/(去年|答应)今天/g, '$1这天').replace(/今天/g, '');
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Talk {
+  if (o.sad) f = f?.filter((c) => c.k !== 'ren' || c.word !== '顺'); // 过世一百天以内，不拿「见面顺」劝人聚（D-0047 第 155 条）
   const year = (o.mourn && NIAN_MOURN[x.n === '除夕' ? '除夕' : x.l]) || nianOf(x);
   const d = x.d, n = dayNo(d);
-  const mute = { ...(holdBiz(f?.find((c) => c.k === 'shi')?.word, !!x.bad || x.b === '破') ? { hold: true as const } : {}), ...(o.yue ? { mute: true as const } : {}) };
+  const mute = { ...(x.bad ? { bad: true as const } : {}), ...(holdBiz(f?.find((c) => c.k === 'shi')?.word, !!x.bad || x.b === '破') ? { hold: true as const } : {}), ...(o.yue ? { mute: true as const } : {}) };
   const slow = (k: Kind) => !!f?.some((c) => c.k === k && c.word === '缓一缓');
   const parts: string[] = [];
   const put = (v?: string) => { if (v) parts.push(v); };

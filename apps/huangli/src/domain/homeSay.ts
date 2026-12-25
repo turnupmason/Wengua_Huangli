@@ -39,6 +39,8 @@ export interface Home {
   mourn?: (d: string) => boolean;
   /** 做七没完、出殡前后七天、忌日当天（甲补1、C3）：不拿理发、喜事打头，不叫人扔东西，不问过得顺不顺。 */
   sad?: (d: string) => boolean;
+  /** 过世一年以内（services/family.ts mournYear）：元旦只说放假 */
+  year?: (d: string) => boolean;
   /** 看病、手术当天已经办完了：那天首句一直是「好好歇着」，不接家里的小活、记账（r10h-3）。 */
   rested?: (d: string) => boolean;
   /** 当地放假：街上冷清，店里的事也歇一天。 */
@@ -127,7 +129,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
 }
 
 /** 忌日前后不说的：穿新衣、逛街、玩乐；四格也照它。 */
-export const GAY = /新衣|花衣服|外套|帽子|打扮|逛|热闹|乐一乐|凑个局|会会朋友|老朋友见个面|喜事/;
+export const GAY = /新衣|花衣服|外套|帽子|打扮|逛|热闹|乐一乐|凑个局|会会朋友|老朋友见个面|喜事|约人|约朋友|约个|约饭|约顿|今天约|那顿饭|聚|叫上|请客|出去吃/;
 /** 叫人歇着、睡觉、回家的：早上六点看见触霉头（N08-12、D-0044）；提醒、小组件（talk.ts）和首句都照它。 */
 export const REST = /早点睡|早睡|早点回家|早点收工|歇|躺|泡.{0,2}脚|休息|熬夜/;
 /** 开店的人没有「上班」「下班」（L06-C）。 */
@@ -232,7 +234,7 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
   return p;
 }
 /** 白事没完不打头的：理发、喜事、搬家开业。 */
-export const GLAD = /^(理发|剃胎头|满月|百日宴|宴客|结婚|嫁娶|婚嫁|订婚|搬家|开业|装修)/;
+export const GLAD = /^(理发|剃胎头|满月|百日宴|宴客|结婚|嫁娶|婚嫁|订婚|搬家|开业|(室内)?装修)/;
 /** 宜的事按家里情况去掉几样：刚办完的；成了家的不说订婚、结婚；怀着的不说搬家、装修、动土、安床。 */
 export const homeYi = (h: Home | undefined, d: string, yi: string[]): string[] => !h ? yi : h.yue?.(d) || h.away?.(d) ? []
   : yi.filter((l) => !h.done?.(l, d) && !(h.mourn?.(d) && /^宴客/.test(l)) && !(h.sad?.(d) && GLAD.test(l)) && !(h.wed && /^(订婚|结婚|嫁娶|婚嫁)/.test(l)) && !(h.preg?.(d) && /搬家|装修|动土|破土|安床|安门|安灶|修|拆/.test(l)));

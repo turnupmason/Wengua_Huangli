@@ -137,7 +137,7 @@ describe('N32-20 锁屏那句和点开的首页第一句，说大事的范围一
       const home = dayLead(leafFor(x.d));
       for (const daily of ['21:00', '08:00']) {
         const n = notices({ daily }, `${plus(x.d, -2)}T22:00`, { days: [x], picked: [] })[0];
-        expect(scope(n.body), `${x.d} ${daily}｜首页：${home}｜通知：${n.body}`).toBe(daily === '21:00' && !scope(n.body) ? '' /* 晚上那条先说明天适合什么，没点着他的事就不提大事（r35h-1） */ : scope(home));
+        expect(scope(n.body), `${x.d} ${daily}｜首页：${home}｜通知：${n.body}`).toBe(!x.bad || (daily === '21:00' && !scope(n.body)) ? '' /* 只有月忌、杨公忌、诸事不宜那几天说（D-0047 第 156 条）；晚上没点着他的事也不提（r35h-1） */ : scope(home));
         expect(n.body, x.d).not.toMatch(/别的不受影响|别的不用操心|(开业|签约|搬家|订婚|安床)[^。；]*另挑日子|去年明天/);
       }
       if (scope(home) === '大事') big++;

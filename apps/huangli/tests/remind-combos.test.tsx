@@ -20,7 +20,7 @@ const WHO: Record<string, Record<string, unknown>> = {
   只有自己: {},
   喜欢的人: { 'huangli.ta.v1': { name: '小鹿', birth: '2005-10-10' } },
   只记着的人: { 'huangli.ta.v1': { name: '室友', birth: '2005-10-10', quiet: true } },
-  家里的日子: { 'huangli.family.v1': [{ id: 'a', kind: 'birth', name: '妈妈', m: 12, d: 6 }, { id: 'b', kind: 'die', name: '外公', m: 12, d: 20, y: 2025 }] },
+  家里的日子: { 'huangli.family.v1': [{ id: 'a', kind: 'birth', name: '妈妈', m: 12, d: 6 }, { id: 'b', kind: 'ji', name: '外公', m: 12, d: 20, from: '2025-12-20' }] },
 };
 const D = ['2026-12-31', '2027-01-08', '2027-01-09', '2027-01-21']; // 周四、周五、周六、下下周四：周末、周五在外面各一种
 const NOW = ['2026-12-23T10:10', '2026-12-31T21:30'];
