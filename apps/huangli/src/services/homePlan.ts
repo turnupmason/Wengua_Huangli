@@ -4,7 +4,7 @@
 import { ANNIV, ASK_DAYS, asks, askSay, chainOf, cutDid, giftHash, isOp, memoOf, VAX } from '../domain/after';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
-import { aheadOf, eveHome } from '../domain/callHome';
+import { aheadOf, eveHome, nextCall, type Call, type CallFor } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
 import { goSay, tripLine } from '../domain/drive';
@@ -84,6 +84,18 @@ export function homeDays(list: FamilyDay[], today: string): HomeDay[] {
     return { title: o.title, date: o.date, tell: x.kind === 'god' ? plus(o.date, -1) : tellOf(x, o.date, today, early), ...(x.kind === 'god' ? { god: true } : {}), ...(x.near || isChild(x, o.n) ? { near: true } : {}), ...((x as HomeEntry).ta ? { ta: true } : {}), ...(isChild(x, o.n) ? { child: true } : {}), ...(x.kind === 'other' ? { plain: true } : {}), ...(o.lunar ? { lunar: o.lunar } : {}), ...(o.note ? { note: o.note } : {}), ...((say) => (say ? { early: say } : {}))([early?.say ?? (none ? `前一个周末${w2!.some((d) => bad(d) === 'own') ? '另有安排' : '不宜请客'}，就当天过` : ''), x.kind === 'ji' || x.kind === 'god' ? '' : giftBack(o.title)].filter(Boolean).join('。')), ...(x.kind === 'ji' ? { sang: true } : {}), ...(x.kind === 'birth' ? { birth: true } : {}) };
   })).sort((a, b) => a.date.localeCompare(b.date));
 }
+/** 人在国外的，下次给家里打电话是哪天几点（32h）：不住一起的家里人生日，除夕、元宵、端午、中秋里最近的一个。「我的」最上面那行、首页倒数都问它。 */
+export function callNext(today: string): Call | undefined {
+  if (!aheadOf(today) || readAsk().call === 'x') return undefined;
+  const births = familyAll(today).filter((x) => x.kind === 'birth' && !x.near && x.name && !/^[你我]$/.test(x.name)).flatMap((x) => occurrences(x, today, 2).filter((o) => !isChild(x, o.n)).map((o): CallFor => ({ who: x.name, why: o.title, date: o.date, birth: true, ask: '说句生日快乐，问问长寿面吃了没。' })));
+  const eve = plus(nextLunar(1, 1, plus(today, 1)).date, -1), fest = (why: string, m: number, d: number, ask: string): CallFor => ({ who: '家里', why, date: nextLunar(m, d, today).date, ask });
+  return nextCall([...births, { who: '家里', why: '除夕', date: eve, eve: true, ask: mournYear(eve) ? '问问家里几个人一起过。' : '拜个年，问问年夜饭做了几道菜。' }, fest('元宵', 1, 15, '问问汤圆吃了没，什么馅的。'), fest('端午', 5, 5, '问问粽子吃了没，咸的还是甜的。'), fest('中秋', 8, 15, '问问月饼吃了没，家里几个人一起过。')], today, nowClock().h);
+}
+export const callWhen = (x: Call) => `${mdOf(x.on)}（${weekOf(x.on)}）${x.clock}`;
+/** 点开看到的：国内那时几点、说什么。 */
+export const callSay = (x: Call) => `${x.there.includes(x.why) ? '' : `${mdOf(x.date)}是${x.why}。`}${x.there}。${x.ask}`;
+/** 放进手机日历的那一条：到这边该打的钟点响。 */
+export const callIcs = (x: Call): IcsDay => ({ title: `给${x.who}打电话：${x.birth ? x.why.replace(`${x.who}的`, '') : x.why}`, date: x.on, at: [Math.ceil(x.at), Math.ceil(x.at) + 1], every: '晚上' /* 到点就响，不提前 */, note: `${x.clock}打。${callSay(x)}`, url: `${shareBase()}#/wode?call=1&from=cal` });
 const KID: Record<string, string> = { 满月: '老习俗：满月剃胎头、请满月酒，日子可以另挑', 百日: '拍张百日照，和家里人吃顿饭', 周岁: '老习俗抓周：摆上书、笔、算盘，看孩子先抓哪样' };
 /** 公历生日和周岁是同一天，只说周岁。 */
 export const isZhousui = (kids: HomeDay[], x: { date: string; title: string }) => kids.some((k) => k.date === x.date && k.title.slice(0, -2) === x.title.replace(/的(农历)?生日$/, ''));
@@ -195,10 +207,13 @@ export async function soonDays(today: string): Promise<Soon[]> {
     name: h.title, date: h.date, show: [h.tell, plus(h.date, -14)].sort()[0], is: true, hash: `${FAMILY_HASH}?d=${h.date}`, ...(h.sang ? { sang: true } : {}), ...(h.child ? { child: true } : {}),
     note: [[h.lunar && `农历${h.lunar}`, h.note].filter(Boolean).join('，'), h.early, ...(h.care ?? []), h.chong].filter(Boolean).join('。'),
   }));
+  // 人在国外的，那位的生日换成哪天几点打电话；打完了，当天还是说生日
+  const call = callNext(today), i = call?.birth ? home.findIndex((h) => h.date === call.date && h.name === call.why) : -1;
+  if (call && i >= 0) home[i] = { name: `给${call.who}打电话`, date: call.on, show: plus(call.on, -14), hash: `${FAMILY_HASH}?call=1`, note: `${call.clock}打。${callSay(call)}` };
   const taken = hourTaken(today);
   // 尾牙是做生意的人过的：定过开业、开工的才放首页，别人在「我们家的一年」里看（N32、N33、N34 都碰到）
   const shop = biz();
-  const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what + (/^chuxi/.test(s.key) && eveHome(s.date) ? `${eveHome(s.date)}。` : '') /* 当天点开也有国内零点是这边几点（N33f-1） */ }));
+  const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what + (/^chuxi/.test(s.key) && eveHome(s.date) ? `${eveHome(s.date)}。` : call && !call.birth && call.date === s.date ? `给家里打电话：${callWhen(call)}。` : '') /* 当天点开也有国内零点是这边几点（N33f-1） */ }));
   const next = followRows(today).map((x): Soon => ({ name: x.reno ? x.step!.do : x.name /* 「明天验水电」，不说「明天是量门和橱柜」 */, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: !x.reno, hash: `#/today?d=${x.date}`, note: x.note + (x.guess ?? ''), ...(x.step ? { step: x.step } : {}), ...(x.reno ? { reno: true as const } : {}) }));
   // 估的那天过了、没点「验过了」的接着问，不问的话后面几步都照估的往下排
   const site = renoNow(today), over = site && renoLine(site).find((s) => s.key && !s.done && gap(today, s.date) <= ASK_DAYS);
@@ -378,6 +393,9 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     const at = plus(s.date, -3);
     out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, 3, true), body: seasonSay(s, at, hourTaken(today).has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
   }
+  // 人在国外的：元宵、端午、中秋，国内天亮了就说一声可以打电话（除夕上面说了，生日跟着家里的日子）
+  const call = r.fest ? callNext(today) : undefined;
+  if (call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
   if (r.fest) out.push({ rank: 2, at: `${plus(xi, -35)}T10:00`, title: far(plus(xi, -35)), move: far, body: '要寄的东西、年夜饭、机票，现在定还不挤；火车票看好哪天开卖。点开看过年安排。' /* 火车票半个月前才开卖 */, hash: '#/guonian' });

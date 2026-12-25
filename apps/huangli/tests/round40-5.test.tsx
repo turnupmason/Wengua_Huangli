@@ -5,11 +5,21 @@
  * LIST_OUT=<目录> 把每一条原文写成一份一个文本，拿来通读。
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { leafAnswer } from '../server/almanac';
+import { digestOf } from '../server/digest';
+import { EVENT_LIST, type AlmanacLeafData } from '../src/domain/almanacShared';
+import { leftSay } from '../src/domain/countdown';
+import { mineDays } from '../src/domain/digest';
 import { plus } from '../src/domain/familyDays';
+import { icsCalendar } from '../src/domain/ics';
 import { priceText } from '../src/domain/products';
-import { syncRemind } from '../src/services/remind';
+import { notices } from '../src/domain/remind';
+import { comingDates } from '../src/services/picked';
+import { ringsOf, syncRemind } from '../src/services/remind';
 import { priceRows } from '../src/ui/AccountSheet';
+import { dayLead } from './lead-help';
 import { phone, server } from './round13-M-walk';
 
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => true }));
@@ -97,6 +107,162 @@ describe('5.11 六份资料，60 天里会响的每一条', () => {
     if (out) { mkdirSync(out, { recursive: true }); writeFileSync(`${out}/${who}.txt`, `【${who}】每天早上 10:05 打开一次，60 天里响了 ${daily.length} 条\n${text(daily)}\n\n\n【${who}】开好以后再没打开，响了 ${once.length} 条\n${text(once)}\n`); }
     expect(daily.length).toBeGreaterThan(20);
   }, 300_000);
+});
+
+describe('N32-20 锁屏那句和点开的首页第一句，说大事的范围一致', () => {
+  /** 没提、大事另挑、哪几件还能办。 */
+  const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)还能办/.exec(s.replace(/大事里|不过/g, '，'))?.[1]);
+  it('全年 365 天：前一晚那条、当天早上那条、首页第一句；没查过的事不点名（r03h-3）', () => {
+    const leaf = new Map<string, AlmanacLeafData>(), leafFor = (d: string) => leaf.get(d) ?? leaf.set(d, leafAnswer(d)).get(d)!;
+    const days = mineDays(digestOf(FROM, 365, undefined, leafFor), () => undefined, { days: [] });
+    let big = 0;
+    for (const x of days) {
+      const home = dayLead(leafFor(x.d));
+      for (const daily of ['21:00', '08:00']) {
+        const n = notices({ daily }, `${plus(x.d, -2)}T22:00`, { days: [x], picked: [] })[0];
+        expect(scope(n.body), `${x.d} ${daily}｜首页：${home}｜通知：${n.body}`).toBe(scope(home));
+        expect(n.body, x.d).not.toMatch(/别的不受影响|别的不用操心|(开业|签约|搬家|订婚|安床)[^。；]*另挑日子|去年明天/);
+      }
+      if (scope(home) === '大事') big++;
+    }
+    expect(big).toBeGreaterThan(200); // 一年里多半的日子首页说「大事另挑日子」：这条要真比到了
+  }, 300_000);
+  it('查过的才点名：看过开业的，那天说「开业另挑日子」', () => {
+    const [x] = digestOf('2027-01-08', 1);
+    expect(x.ji).toContain('开业开张');
+    const of = (asks?: (l: string) => boolean) => mineDays([x], () => undefined, { days: [], asks })[0].ji;
+    expect(of()).toEqual([]);
+    expect(of((l) => l === '开业开张')).toEqual(['开业开张']);
+  });
+});
+
+describe('N04h-1 卡上「到时会提醒你」写的日子，就是手机里真排的那几条', () => {
+  const put = (o: Record<string, unknown>) => { localStorage.clear(); phone.notices = []; for (const [k, v] of Object.entries(o)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); };
+  const gapOf = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+  /** 手机里排着的，点了这件名字的那几条（标题就是它，或并在别的那条末尾）。 */
+  const named = (x: { name: string; date: string; sang?: boolean }) => phone.notices.map((n) => ({ at: local(new Date(n.schedule.at)), says: [n.title, ...n.body.split('。')] }))
+    .filter((n) => n.says.includes(leftSay(x.name, gapOf(x.date, n.at.slice(0, 10)), x.sang))).map((n) => n.at).sort();
+  it('每一件事、从后天到五个月以后，都对得上', async () => {
+    const far = [2, 9, 21, 48, 75, 101, 126, 149], ids = EVENT_LIST.map((e) => e.id);
+    let rung = 0;
+    for (let i = 0; i < ids.length; i += far.length) {
+      const some = ids.slice(i, i + far.length), on = (k: number) => plus(FROM, far[(k + i / far.length) % far.length]);
+      put({ 'huangli.remind.v1': { picked: true }, 'huangli.picked.v1': Object.fromEntries(some.map((e, k) => [e, [on(k)]])), 'huangli.picked.info.v1': Object.fromEntries(some.map((e, k) => [`${e}|${on(k)}`, { a: '2026-12-21' }])) });
+      await syncRemind();
+      for (const x of comingDates(FROM)) {
+        const real = named(x);
+        if (!phone.notices.some((n) => /有件你记下的事/.test(n.title))) expect(await ringsOf(x.name, x.date), `${x.name} ${x.date}`).toEqual(real);
+        rung += real.length;
+      }
+    }
+    expect(rung).toBeGreaterThan(200);
+  }, 300_000);
+  it('婚礼：过年前三天问一回，写明两家见面对名单；勾掉的不再问；除夕前后那几天不响', async () => {
+    const W = { name: '婚礼', date: '2027-05-22' }, ls = { 'huangli.remind.v1': { daily: '21:00', picked: true, birth: true, fest: true }, 'huangli.picked.v1': { jiaqu: [W.date] }, 'huangli.picked.info.v1': { [`jiaqu|${W.date}`]: { a: '2026-12-21' } } };
+    put(ls);
+    await syncRemind();
+    // 每晚 9 点那句末尾顺带的倒数，卡上不写；别的一条不多、一条不少
+    const card = await ringsOf(W.name, W.date), own = named(W).filter((v) => !v.endsWith('21:00'));
+    expect(card).toEqual(own);
+    // 除夕（2月5日）前三天；那个早上别的事占了，就往后挪一天
+    const at = card.find((v) => v >= '2027-02-02' && v < '2027-02-05')!, before = phone.notices.find((n) => local(new Date(n.schedule.at)) === at)!;
+    expect(card.filter((v) => v > '2027-02-04' && v < '2027-02-14')).toEqual([]);
+    expect(`${before.title}。${before.body}`).toMatch(/^婚礼还有 10[89] 天。5月22日。还没勾的：.*过年两家见面，把客人名单对一遍。/);
+    // 早办的都勾了：过年前不再问，卡上也跟着不写
+    const { prepOf } = await import('../src/domain/nextThing');
+    put({ ...ls, 'huangli.prep.v1': { [`婚礼|${W.date}`]: prepOf('婚礼', 'jiaqu')!.now } });
+    await syncRemind();
+    expect(await ringsOf(W.name, W.date)).toEqual(named(W).filter((v) => !v.endsWith('21:00')));
+    expect(phone.notices.some((n) => /过年两家见面/.test(n.body))).toBe(false);
+  }, 120_000);
+});
+
+describe('N32-21 借出去的钱：谁、多少、哪天还', () => {
+  const NOW = '2027-01-05';
+  const start = () => { vi.setSystemTime(new Date(`${NOW}T12:00:00`)); localStorage.clear(); phone.notices = []; localStorage.setItem('huangli.remind.v1', JSON.stringify({ picked: true })); localStorage.setItem('huangli.picked.v1', JSON.stringify({ jiechu: [NOW] })); };
+  const text = () => (document.body.textContent ?? '').replace(/[\u2060\u200b\u00a0]/g, '');
+  it('办完就能写，两格都可以空；「我的」列着，过了那天也留着，还了点掉；首页、锁屏不写', async () => {
+    start();
+    const { DebtAsk, NextAsk } = await import('../src/ui/NextThing'), { fireEvent, render, screen, cleanup } = await import('@testing-library/react');
+    const { owing, oweSay, settle, lineItems, nextDays } = await import('../src/services/homeLine'), { readKept } = await import('../src/services/picked');
+    render(createElement(NextAsk, { name: '借出钱款', event: 'jiechu', date: NOW, at: 'done', today: NOW }));
+    expect(text()).toMatch(/借给谁（可以不填）多少元（可以不填）说好哪天还？/);
+    fireEvent.change(screen.getByLabelText(/借给谁/), { target: { value: '阿强' } });
+    fireEvent.change(screen.getByLabelText(/多少元/), { target: { value: '3万' } });
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2027-01-20' } });
+    fireEvent.click(screen.getByText('记下'));
+    expect(owing()).toMatchObject([{ name: '对方还钱', date: '2027-01-20', who: '阿强', n: 30000 }]);
+    expect([oweSay(owing()[0]), oweSay({ n: 800 }), oweSay({})]).toEqual(['阿强，3 万元', '800 元', '']);
+    cleanup();
+    // 首页那一行、手机里排的，都不写是谁、多少
+    await syncRemind();
+    expect(phone.notices.length).toBeGreaterThan(0);
+    expect(JSON.stringify([phone.notices.map((n) => n.title + n.body), lineItems('2027-01-21').map((x) => x.name)])).not.toMatch(/阿强|30000|3 万/);
+    // 过了十天没答，照样列着；还了一部分的，改日子、改剩下多少，人名还在
+    vi.setSystemTime(new Date('2027-01-30T12:00:00'));
+    expect(owing()).toHaveLength(1);
+    render(createElement(DebtAsk, { item: owing()[0], today: '2027-01-30', mine: () => {} }));
+    fireEvent.click(screen.getByText('还了一部分'));
+    fireEvent.change(screen.getByLabelText(/还剩多少元/), { target: { value: '12000' } });
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2027-02-20' } });
+    fireEvent.click(screen.getByText('记下'));
+    expect(owing()).toMatchObject([{ date: '2027-02-20', who: '阿强', n: 12000 }]);
+    cleanup();
+    // 还了：收走，刚借出去那几天也不再问「说好哪天还」
+    expect(settle('2027-02-20')).toBe(true);
+    expect([owing(), readKept().next ?? []]).toEqual([[], []]);
+    expect(nextDays('借出钱款', 'jiechu', '2027-01-30')).toHaveLength(1);
+    expect(lineItems('2027-01-06').filter((x) => x.ask === 'next')).toEqual([]);
+  }, 60_000);
+});
+
+describe('32h 人在国外的，下次给家里打电话', () => {
+  const text = () => (document.body.textContent ?? '').replace(/[\u2060\u200b\u00a0]/g, '');
+  const go = (tz: string, at: string, ls: Record<string, unknown> = {}) => { process.env.TZ = tz; vi.setSystemTime(new Date(at)); localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, JSON.stringify(v)); };
+  const MOM = { 'huangli.family.v1': [{ id: 'a', kind: 'birth', name: '妈妈', m: 3, d: 8 }] };
+  afterEach(() => { process.env.TZ = ''; delete process.env.TZ; });
+  it('最近的一件换成这边的钟点；国内、没差钟点的没有；点过不用列的没有', async () => {
+    const { callNext, callSay, callWhen, callIcs, soonDays } = await import('../src/services/homePlan'), { putAsk } = await import('../src/services/homeLine');
+    go('America/Los_Angeles', '2027-01-06T10:00:00', MOM);
+    expect([callNext('2027-01-06')!].map((x) => [x.who, callWhen(x), callSay(x)])).toEqual([['家里', '2月5日（周五）早上 8 点', '2月5日是除夕。那时国内正好零点，一起跨年。拜个年，问问年夜饭做了几道菜。']]);
+    go('America/Los_Angeles', '2027-03-01T10:00:00', MOM);
+    const x = callNext('2027-03-01')!;
+    expect([x.who, callWhen(x), callSay(x)]).toEqual(['妈妈', '4月13日（周二）下午 5 点以后', '那时国内是 4月14日早上 8 点，妈妈的农历生日。说句生日快乐，问问长寿面吃了没。']);
+    expect(callIcs(x)).toMatchObject({ title: '给妈妈打电话：农历生日', date: '2027-04-13', at: [17, 18] });
+    expect(icsCalendar([callIcs(x)])).toMatch(/DTSTART:20270413T170000[\s\S]*TRIGGER:PT0S/); // 到点响，不提前
+    // 首页倒数：生日那条换成打电话，不两条都列；打完了，生日当天还是说生日
+    go('America/Los_Angeles', '2027-04-05T10:00:00', MOM);
+    expect((await soonDays('2027-04-05')).filter((v) => /妈妈/.test(v.name)).map((v) => [v.name, v.date])).toEqual([['给妈妈打电话', '2027-04-13']]);
+    go('America/Los_Angeles', '2027-04-14T10:00:00', MOM);
+    expect((await soonDays('2027-04-14')).filter((v) => /妈妈/.test(v.name)).map((v) => v.name)).toEqual(['妈妈的农历生日']);
+    putAsk('call', 'x');
+    expect(callNext('2027-04-14')).toBeUndefined();
+    for (const tz of ['Asia/Shanghai', 'Asia/Tokyo', 'Asia/Singapore']) { go(tz, '2027-01-06T10:00:00', MOM); expect(callNext('2027-01-06'), tz).toBeUndefined(); }
+  }, 60_000);
+  it('记完面试结果那一页，除夕打电话还在（32h-3）；人在国内的照旧等下回再问', async () => {
+    const { DoneAsk } = await import('../src/ui/NextThing'), { render, screen, cleanup, fireEvent } = await import('@testing-library/react');
+    const D = '2027-01-05', ls = { 'huangli.picked.v1': { kaoshi: [D] }, 'huangli.picked.info.v1': { [`kaoshi|${D}`]: { n: '面试' } }, 'huangli.after.v1': { [`面试|${D}`]: 'seen' } };
+    const page = () => { render(createElement(DoneAsk, { item: { key: 'k', name: '面试', date: D, event: 'kaoshi', sang: false, hash: '' }, today: '2027-01-06' } as never)); };
+    go('America/Los_Angeles', '2027-01-06T10:05:00', ls);
+    page();
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2027-01-12' } });
+    fireEvent.click(screen.getByText('记下'));
+    expect(text()).toMatch(/记下了，面试出结果 1月12日/);
+    expect(text()).toMatch(/除夕是 2月5日（周五）。国内零点，是这边除夕早上 8 点。给家里打个电话？除夕打电话，放进手机日历/);
+    cleanup();
+    go('Asia/Shanghai', '2027-01-06T10:05:00', ls);
+    page();
+    expect(text()).not.toMatch(/除夕/);
+    cleanup();
+  }, 60_000);
+});
+
+it('除夕贴春联、初一拜年：首页、过年安排、提醒打头同一句，不一处说不用挑、一处给钟点（32h-4）', async () => {
+  const { seasons, seasonHour, seasonSay } = await import('../src/domain/season'), { rowSay } = await import('../src/domain/guonian');
+  const s = seasons('2027-01-20', true).find((x) => x.key === 'chuxi')!, HEAD = '贴春联、拜祖先赶在团年饭以前就好';
+  // 白天看、晚上看（白天的钟点都过了）、取不到钟点
+  expect([seasonHour(s, '13–15、19–21 点'), seasonHour(s, '19–21 点'), seasonHour(s, '')]).toEqual([`${HEAD}；想挑时辰的挑 13–15 点`, `${HEAD}，不用另挑时辰`, '']);
+  for (const h of ['13–15 点', '19–21 点']) expect([rowSay(s, h), seasonSay(s, '2027-02-05', h).what].every((x) => x.includes(HEAD))).toBe(true);
 });
 
 describe('5.15 开通卡的价格一档一行', () => {

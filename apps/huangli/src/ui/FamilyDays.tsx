@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, occurrences, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
-import { chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
+import { callIcs, callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
@@ -49,6 +49,22 @@ function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id
       {said}
       {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a>{act}</div></div>}
     </li>
+  );
+}
+
+/** 人在国外的（32h）：下次给家里打电话是这边哪天几点，点开是国内那时几点、说什么，一点放进手机日历。 */
+function CallRow({ today }: { today: string }) {
+  const want = /[?&]call=1/.test(location.hash), [open, setOpen] = useState(want), [off, setOff] = useState(false);
+  const x = callNext(today), box = useRef<HTMLUListElement>(null);
+  useEffect(() => { if (want) setTimeout(() => box.current?.scrollIntoView?.({ block: 'center' }), 80); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 从日历、首页点进来那一下
+  if (off || !x) return off ? <p role="status">{tidy('好，不列了。')}<button type="button" className="dj-inline" onClick={() => { putAsk('call', ''); setOff(false); }}>撤回</button></p> : null;
+  return (
+    <ul ref={box} className="home-rows"><li>
+      <button type="button" className="home-open" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span><b>{tidyUser(`下次给${x.who}打电话`)}</b><span>{tidy(`${callWhen(x)}${x.birth ? '' : `，${x.why}`}`)}</span></span><span className="home-turn" aria-hidden="true">›</span>
+      </button>
+      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'fest'} how="到点说一声" /> : <CalendarButton label="放进手机日历，到点响" name="给家里打电话" days={() => [callIcs(x)]} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div></div>}
+    </li></ul>
   );
 }
 
@@ -212,6 +228,7 @@ export function FamilyDays() {
       <section ref={box} className="home-days is-card">
         <h2>家里的日子</h2>
         <p><small>{tidy(`老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天，记多少个都行。${stays('home')}。`)}</small></p>
+        <CallRow today={today} />
         {list.length > 0 && <ul className="home-rows">{list.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} said={said && on === x.id && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}</p><KeepAgain what={homeDays([x], today)[0].title} /></div>} />)}</ul>}
         {open === 'add' ? <AddForm today={today} done={(s, p, x) => { setOpen(''); setPicked(!!p); say(s, x && readFamily().find((v) => v.kind === x.kind && v.name === x.name && v.m === x.m && v.d === x.d && !v.solar === !x.solar)?.id); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); say(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" aria-expanded={open === 'share'} onClick={() => setOpen(open === 'share' ? '' : 'share')}>发给家人</button>}</div>}
         {said && !on && <div ref={sayAt}><p role="status">{tidyUser(said)}</p></div>}

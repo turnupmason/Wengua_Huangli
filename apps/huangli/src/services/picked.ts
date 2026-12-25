@@ -90,6 +90,8 @@ export const lastEvent = (): EventId | undefined => { const { e } = readLast(); 
 export const caresHair = (): boolean => { const { e, n } = readLast(); return !e || e === 'titou' || !!n?.titou || !!readPicked().titou?.length; };
 /** 一件事都没问过、「常看」也没自己留着理发的：理发改天只在周六说，不天天念（N13g-4）。 */
 export const askedNone = (): boolean => !readLast().e && !readPicked().titou?.length && !(localStorage.getItem('huangli.often') ?? '').includes('"titou"');
+/** 他查过、定过、放进「常看」的那几件：点名说「开业另挑日子」的只说这几件（r03h-3：开网约车的，一个月听了十二回开业）。 */
+export const askedOnes = (): ((x: EventId) => boolean) => { const { e, n, b } = readLast(), p = readPicked(), o = localStorage.getItem('huangli.often') ?? ''; return (x) => x === e || !!n?.[x] || !!b?.[x] || !!p[x]?.length || o.includes(`"${x}"`); };
 /** 首页「接着看」说哪件（N02-6、N05-9）：看过的三天以内，一件最多出三天。 */
 export function following(today: string): EventId | undefined {
   const { e, d, n } = readLast(), seen = n?.[e] ?? [];
@@ -108,7 +110,7 @@ export const daysTo = (date: string, today: string) => Math.round((Date.parse(da
  * 别处定下的日子（第十轮复测 y3-N9、z9-N9、p17-N1、p18-N2、p19-13）：日课单定稿的几天、做七排期。
  * 一张单子一组（group），再存一次整组换掉，空的就是删掉；sang：丧事，今日页、提醒用语素净；hash：点了去哪一页。
  */
-export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 每月这一号都记（发工资、还款） */ every?: true }
+export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 每月这一号都记（发工资、还款） */ every?: true; /** 借出去的：谁、多少元。只在「我的」里写，首页、锁屏不写（N32-21） */ who?: string; n?: number }
 const KEPT = 'huangli.kept.v1';
 export function readKept(): Record<string, KeptDate[]> {
   try {

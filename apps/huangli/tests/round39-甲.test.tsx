@@ -122,7 +122,7 @@ describe('腊月廿三到正月十五，逐天', () => {
     expect(o.首句[CHU1]).toContain('大年初一：拜年、派红包，见面说句吉利话');
     expect(o.节俗[CHU1]).toContain('贴春联');
     expect(o.节俗[EVE]).toContain('压岁钱');
-    expect(o.今日[EVE].join('\n')).toMatch(/贴春联、拜祖先挑 [\d–、]+ 点/);
+    expect(o.今日[EVE].join('\n')).toMatch(/贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑 [\d–、]+ 点/); // 32h-4
     expect(o.提醒.find((s) => /明天是除夕/.test(s))).toContain('春联、红包今晚找出来');
     expect(o.小组件[CHU1]).toContain('拜年、派红包');
     expect(o.过年安排.join('\n')).toContain('拜年、派红包。');

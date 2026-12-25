@@ -3,7 +3,7 @@ import { evenDay, plainTip, type DayTip } from './dayTip';
 import type { PackedHours } from './goodHours';
 import { folkLow, homeSay, homeTip, homeYi, notMyZao, shopDay, type Home } from './homeSay';
 /** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来；v 开车跑长途要避开的钟点（03-B）；own 这句说的是家里的事。yi 是大些的事，空的就用 p。h、v 由 z、jn 算（goodHours.ts），off 是冲主事的人的时辰（services/digest.ts 按我家写上）；cut 理发的好钟点只有清早的，「只有 7–9 点能用」（N36-A）。 */
-export interface DigestDay extends PackedHours { /** 大事多半不宜，有一两件还能办 */ md?: true; /** 忌里没有大事时，首页忌栏头两件：小组件不写「无特别所忌」（r27e-1） */ no?: string[]; /** 搬家那天只有几点能用（r33c-3） */ mv?: string; /** 宜栏没写、合看是吉的那天：理发也提一句（N36-G：前几天说「理发最近 9日」，到了 9 日只叫看书） */ k?: true; cut?: string; off?: string[]; d: string; w: string; l: string; n?: string; /** 没有节日的日子写时令：二九第 4 天 */ u?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true | 'sang'; p: DayTip }
+export interface DigestDay extends PackedHours { /** 月忌、杨公忌、诸事不宜：宜栏有事也照说大事 */ bad?: true; /** 大事里这天还能办的（签约），bigLeft 用 */ ok?: string[]; /** 大事多半不宜，有一两件还能办 */ md?: true; /** 忌里没有大事时，首页忌栏头两件：小组件不写「无特别所忌」（r27e-1） */ no?: string[]; /** 搬家那天只有几点能用（r33c-3） */ mv?: string; /** 宜栏没写、合看是吉的那天：理发也提一句（N36-G：前几天说「理发最近 9日」，到了 9 日只叫看书） */ k?: true; cut?: string; off?: string[]; d: string; w: string; l: string; n?: string; /** 没有节日的日子写时令：二九第 4 天 */ u?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true | 'sang'; p: DayTip }
 
 export const isJiDay = (t: Pick<TodayShare, 'summary'>) => /吉利的一天/.test(t.summary);
 /**
@@ -28,14 +28,20 @@ export const titleIn = ({ yi, j, p }: Pick<DigestDay, 'yi' | 'j' | 'p'>) => (!yi
 export function bodyOf(x: Omit<DigestDay, 't' | 's'>): string {
   const say = x.yi.length
     ? `${x.j ? '吉利的一天，' : ''}宜${turn(nice(x.yi).slice(0, 3), x.d).join('、')}${x.ji.length ? `；${x.ji.join('、')}另挑日子` : ''}。${x.yi.length === 1 ? `${x.p.s}。` : ''}`
-    : `${x.p.s}。${x.ji.length ? '大事另挑日子。' : ''}`;
+    : `${x.p.s}。${x.ok?.length ? '' : '大事另挑日子。'}`;
   return `${x.e ?? ''}${say}`;
 }
-/** 「大事另挑」的日子，按我家这几件里有吉的就不这么说。 */
-export const BIG4 = ['搬家入宅', '签约交易', '开业开张', '买房置产'];
+/** 大事里拿来举的四件：有吉的，就说「签约还能办」。 */
+export const BIG4 = ['搬家入宅', '签约交易', '开业开张', '订婚定亲'];
+/**
+ * 这天的大事说到什么范围，只在这里定（N32-20：锁屏说「订婚、安床不赶明天，别的不受影响」，点开是「大事另挑日子」，忌的有四十二件）。
+ * 首页第一句（todayLead.ts bigLine）、每晚每早那条、订阅日历（remind.ts bigSay）都问它。
+ * 不给：有平常人会办的宜，不提大事；空的：大事另挑日子；有名字的：多半不宜，这几件还能办。
+ */
+export const bigLeft = (x: Pick<DigestDay, 'yi' | 'ok'> & { bad?: boolean }): string[] | undefined => (!x.bad && x.yi.length ? undefined : x.ok ?? []);
 const plusOne = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 /** 每天那句都按当天写（「今天是入职的日子」「明天签约」），前一晚说、翻到别的日子看的，换成那天的叫法。 */
-export const onDay = (s: string, day: string) => (day === '今天' ? s : s.replace(/今天|明天/g, (x) => (x === '今天' ? day : day === '明天' ? '后天' : '第二天')));
+export const onDay = (s: string, day: string) => (day === '今天' ? s : s.replace(/去年今天|今天|明天/g, (x) => (x === '去年今天' ? '去年这天' /* 「去年明天在做什么」 */ : x === '今天' ? day : day === '明天' ? '后天' : '第二天')));
 /**
  * 填了「我家」的，把每天一句里按我家不算吉的事去掉（第十轮复测 p16-N1：今日页、选日子按我家是「平」，提醒、小组件不能还写宜搬家）；小事按我家是凶的，换成平常事。
  * tier：这天这件事（显示名）按我家合看的等级；没取到的给 undefined，照原样。
@@ -45,9 +51,11 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
   return days.map((x000) => {
     // 理发按我家算、刚剪过或定了别天的、家里有事的，都不提
     const x00 = x000.k && (!/吉/.test(tier(x000.d, '理发剃头') ?? tier(x000.d, '理发') ?? '吉') || home?.done?.('理发', x000.d) || home?.sad?.(x000.d)) ? { ...x000, k: undefined } : x000;
-    // 点了名叫人另挑的，按我家得真是凶（A1）
-    const ji = x00.ji.filter((l) => (l === '大事' ? !BIG4.some((b) => /吉/.test(tier(x00.d, b) ?? '')) : /凶/.test(tier(x00.d, l) ?? '凶')));
-    const x0 = ji.length === x00.ji.length ? x00 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x00, ji, ...(x00.ji[0] === '大事' ? { md: true as const } : {}) }); // 有一两件大事还能办的，小组件的忌也写「多数大事」（r27-C7）
+    // 大事里哪几件还能办，也按我家、照家里的情况（签过的不再提）
+    const can = nice(homeYi(home, x00.d, BIG4.filter((b) => /吉/.test(tier(x00.d, b) ?? (x00.ok?.includes(nice([b])[0]) ? '吉' : ''))))), ok = can.length ? can : undefined, all = x00.md || x00.ji[0] === '大事';
+    // 点了名叫人另挑的，按我家得真是凶（A1），也得是他查过的（r03h-3）；有一两件大事还能办的，小组件的忌也写「多数大事」（r27-C7）
+    const ji = all ? (ok ? [] : ['大事']) : x00.ji.filter((l) => home?.asks?.(l) && /凶/.test(tier(x00.d, l) ?? '凶'));
+    const x0 = ji.join() === x00.ji.join() && `${ok}` === `${x00.ok}` ? x00 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x00, ji, ok, md: all && ok ? true as const : undefined });
     const x = x0.e && (notMyZao(home, x0.l) || folkLow(home, x0.l)) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x0;
     // 每天那条、小组件：怀着的不拿出门说事（L05-G）
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
