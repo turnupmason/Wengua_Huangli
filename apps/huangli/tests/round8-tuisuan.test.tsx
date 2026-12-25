@@ -193,7 +193,7 @@ describe('P5 合婚', () => {
   it('项数算上「生日里的忌讳」；全平常不说「相合，宜婚」', () => {
     const t = src('src/ui/dianji/tools/HehunTool.tsx');
     expect(t).toMatch(/i\.method === '生日里的婚姻忌讳' && i\.verdict === '凶'/);
-    expect(t).toMatch(/两人八字平常，没有冲克/);
+    expect(t).toMatch(/两人八字平常，没有不合的/);
     expect(t).toMatch(/几种老合婚法看下来都是平常，不冲不克/);
   });
 });
