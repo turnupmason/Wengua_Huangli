@@ -135,3 +135,23 @@ describe('窄屏、大字不拆字（e2e/today-lines.cjs 逐天量；这里钉�
     expect(readFileSync('src/ui/r10-today.css', 'utf8')).toContain('.app.app .today-page .leaf-tags .leaf-cal > span { padding: 0;');
   });
 });
+
+describe('在国外的首页：下次给谁打电话', () => {
+  const row = async (tz: string, fam: boolean) => {
+    process.env.TZ = tz;
+    try {
+      vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2027-03-20T10:05:00Z'));
+      store({});
+      if (fam) localStorage.setItem('huangli.family.v1', JSON.stringify([{ id: 'm', kind: 'birth', name: '妈妈', m: 3, d: 8, year: 1966 }]));
+      history.replaceState(null, '', '#/today');
+      const r = render(<App />); await settle(r.container); await tick(700); await settle(r.container);
+      expect(Z(r.container.querySelector('.leaf-sum')?.textContent)).toBeTruthy(); // 首页出得来
+      return Z(r.container.querySelector('.today-own nav')?.textContent);
+    } finally { process.env.TZ = 'Asia/Shanghai'; cleanup(); }
+  };
+  it('伦敦、记了妈妈：写给妈妈打电话；没记的、在国内的照旧', async () => {
+    expect(await row('Europe/London', true)).toMatch(/^下次给妈妈打电话4月1\d日（周.）/);
+    expect(await row('Europe/London', false)).toMatch(/^家里的日子/);
+    expect(await row('Asia/Shanghai', true)).not.toMatch(/打电话/);
+  }, 60000);
+});

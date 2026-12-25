@@ -69,6 +69,7 @@ const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今�
 const GoChunk = lazyRetry(() => import('./WeekGo').then((m) => m.WeekGo), '这一周怎么安排');
 const NianChunk = lazyRetry(() => import('./WeekGo').then((m) => m.GuonianGo), '过年安排');
 const ShunChunk = lazyRetry(() => import('./ShunCard').then((m) => m.ShunCard), '今天顺不顺');
+const CallChunk = lazyRetry(() => import('./CallGo').then((m) => m.CallGo), '家里的日子');
 const AsksChunk = lazyRetry(() => import('./CommonAsk').then((m) => m.default), '常问的');
 const ForMeAheadChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMeAhead), '今天对你');
 
@@ -600,7 +601,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const leafNow = useLeaf(date).data;
   // 朋友点开晚了，首句换成了别的：把发的人看到的那句跟在后面（N13f-6）
   const sent = useRemote<string>(showZone && date === clock.day && clock.h >= 18 /* 白天点开，首句本来就是同一句 */ && leafNow?.date === date ? `sent:${date}|${shared.get('tp') ?? ''}` : null, () => import('../services/talk').then((m) => m.shareSay(leafNow!, leafNow!.tiers))).data;
-  const fest = showZone && leafNow?.date === date ? festOpen(leafNow) : ''; // 过节发出去的头一句说节日，点开的人先看到同一句（38h-1）
+  const fest = showZone && leafNow?.date === date && !nianOf({ n: leafNow.festival, l: leafNow.lunarLabel }) /* 除夕到初三首句本来就是这一句，不说两遍 */ ? festOpen(leafNow) : ''; // 过节发出去的头一句说节日，点开的人先看到同一句（38h-1）
   // 官网快照可能在第一次绘制前就已就绪。若等普通 effect 才保存，立即刷新或断网
   // 会丢失已显示的日签和时辰。仅提交当前日期已有的结果，沿用一次请求和分区缓存。
   useLayoutEffect(() => {
@@ -662,7 +663,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const t = setTimeout(() => { document.title = `${date === today ? '今日' : cnDay(date, date.slice(0, 4) === today.slice(0, 4))[0]}黄历 - 问卦•黄历`; });
     return () => clearTimeout(t);
   }, [date, today]);
-  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Nian = NianChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component;
+  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Nian = NianChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk().Component;
   // 第一句要等他这 8 天的四格：和撕页同时去取，不等撕页到了才问（同一次请求，LeadSay、ForMe 接着用）
   const mine8 = meBirth(jia) ? (date === today || date === addDays(today, 1) ? today : date) : '';
   const [later, setLater] = useState(false);
@@ -777,7 +778,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick}>{born ? Fa && <Fa member={member} onDay={goTop} up={eve} /> : Go && <Go today={today} />}</Ahead>
             {Nian && <Nian today={today} />}
             {Ta && <Ta />}
-            {(!born || !readFamily().length) && <nav className="go-rows" aria-label="提醒">{!readFamily().length && <a href="#/wode"><b>家里的日子</b>{withGo('生日、忌日，到时说一声')}</a>}{!born && <a href="#/tixing?to=day"><b>每天说一句</b>{withGo('早上说今天，晚上说明天')}</a> /* 没填生日的第 1 天也找得到（N09-4） */}</nav>}
+            {(!born || !readFamily().length || overseas()) && <nav className="go-rows" aria-label="提醒">{((row) => (Call && overseas() ? <Call today={today}>{row}</Call> /* 在国外、记过家里人的，换成下次给谁打电话 */ : row))(!readFamily().length && <a href="#/wode"><b>家里的日子</b>{withGo('生日、忌日，到时说一声')}</a>)}{!born && <a href="#/tixing?to=day"><b>每天说一句</b>{withGo('早上说今天，晚上说明天')}</a> /* 没填生日的第 1 天也找得到（N09-4） */}</nav>}
             {Shun && !eve /* 夜里跟着上面明天那张 */ && <Shun />}
           </>}
         </section>

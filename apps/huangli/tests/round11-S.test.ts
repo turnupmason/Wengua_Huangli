@@ -26,7 +26,7 @@ describe('第十一轮 S 组：轻生一类的话（r28-3）', () => {
 // ---- 搜「想知道什么」（r24-1、r24-2、r17-2、r25-4、r05-1、r18-4、r36-4、r13-2、r16-4 等）
 import { Solar } from 'lunar-javascript';
 import { searchEvents } from '../src/domain/eventSearch';
-import { nextLunarDay } from '../src/domain/searchAsk';
+import { nextLunarDay } from '../src/domain/searchDays';
 import { keepSaid, saidOf } from '../src/services/pickArgs';
 
 const NOW11 = new Date(2026, 11, 22, 10);

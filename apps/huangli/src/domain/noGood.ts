@@ -2,9 +2,9 @@
  * 这个月没有好日子时说一句为什么、哪天相对好一点（D-0039 第 6、7 条：坏消息的原因免费）。只数服务器已定好的等级和理由，不另判。
  */
 import { chongWang, compareZonghe, isGood, tierOf, tuiYiBu, type AlmanacJudgedData } from './almanacShared';
-import { jiaMove, plainZonghe } from './plain';
+import { jiaMove, mildHun, MONTH_OFF, plainZonghe } from './plain';
 
-const bads = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe ? plainZonghe(d.zonghe).bad.filter((x) => !x.startsWith('排序参考') && !/黑道日/.test(x)) : []);
+const bads = (d: Pick<AlmanacJudgedData, 'zonghe'>) => (d.zonghe ? plainZonghe(d.zonghe).bad.map(mildHun).filter((x) => !x.startsWith('排序参考') && !/黑道日/.test(x)) : []);
 /** 几天里最多见的两条不利，多的在前，只写名目。 */
 export function badNames(ds: Pick<AlmanacJudgedData, 'zonghe'>[]): string[] {
   const m = new Map<string, number>();
@@ -23,10 +23,10 @@ export function noneWhy(ds: AlmanacJudgedData[]): string {
   const none = ds.filter((d) => bads(d).some((x) => x.includes('诸事不宜')));
   const jia = ds.filter((d) => !none.includes(d) && jiaMove(d) < 0);
   // 婚嫁按新娘生肖查的行嫁月：整月一样的那一条最该先说
-  const month = badNames(ds).find((x) => /^这个月对\S+不利$/.test(x));
+  const month = badNames(ds).includes(MONTH_OFF);
   const rest = ds.length - none.length - jia.length;
   const parts = [none.length ? `${none.length} 天古书写明「诸事不宜」` : '', jia.length ? `${jia.length} 天和填的生日、朝向不合` : ''].filter(Boolean);
-  return `${month ? `按新人的生肖，${month}；` : ''}${parts.length ? `${ds.length} 天里，${parts.join('，')}${rest ? '，其余的也各有不利' : ''}` : '每天都各有不利'}`;
+  return `${month ? `${MONTH_OFF}；` : ''}${parts.length ? `${ds.length} 天里，${parts.join('，')}${rest ? '，其余的也各有不利' : ''}` : '每天都各有不利'}`;
 }
 /** 冲本人生肖的那天：同样不好的里头，别拿它当「比别的好些」（N18-J）。 */
 const chongMe = (d: Pick<AlmanacJudgedData, 'zonghe'>) => [...(d.zonghe?.xz?.minor ?? []), ...(d.zonghe?.xz?.veto ?? [])].some((x) => /^日支\S冲(事主|女主人)本命|日冲本命/.test(x));

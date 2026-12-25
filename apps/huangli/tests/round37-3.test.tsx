@@ -131,7 +131,7 @@ describe('神诞与斋日', () => {
     // 观音六月十九是「成道日」，不叫圣诞：这一天的页面、复制出去的字都这么叫；书上那句照录
     const dao = await open(/这一天/, '2027-07-22');
     expect(dao.querySelector('.dj-ans-head')!.textContent).toContain('观音菩萨成道日');
-    expect(text(dao)).toContain('观音菩萨成道。'); expect(text(dao)).not.toContain('观音菩萨圣诞');
+    expect(text(dao)).toMatch(/书上记的观音菩萨成道(?!日)/); expect(text(dao)).not.toContain('观音菩萨圣诞');
     expect((await copy(dao)).slice(1, 3)).toEqual(['观音菩萨成道日：2027年7月22日', '周四，农历六月十九']);
     cleanup();
     // 小标签：成道、降神那天不标「神诞」；找神佛列出来的名目也带「日」
@@ -200,12 +200,12 @@ describe('宿曜本命宿', () => {
   });
   it('闰月生的、要看的日子在闰月的：照实说经书没讲、这里按所闰的那个月算（D-0047 第 6 条）', async () => {
     expect(root('../../docs/sources/books/B056.md')).toContain('闰月取望宿法经未说');
-    const go = async (birth: string, day?: string) => { const { container: c } = render(<SuyaoTool />); setDate(c, birth); if (day) setDate(c, day, c.querySelectorAll('input[type=date]').length - 1); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是')); return text(c); };
+    const go = async (birth: string, day?: string) => { const { container: c } = render(<SuyaoTool />); setDate(c, birth); if (day) setDate(c, day, c.querySelectorAll('input[type=date]').length - 1); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：')); return text(c); };
     const leap = await go('2020-06-01'); // 闰四月初十
     expect(leap).toContain('本命宿按农历生日（闰四月初十）定，不会换；经书没说闰月怎么算，这里按所闰的那个月算；'); expect(leap).toContain('生在闰月：经书没说闰月怎么算');
     cleanup();
     const plain = await go('2020-05-02'); // 四月初十，同一宿
-    expect(plain).not.toContain('闰月'); expect(/本命宿是(.)宿/.exec(plain)![1]).toBe(/本命宿是(.)宿/.exec(leap)![1]);
+    expect(plain).not.toContain('闰月'); expect(/本命宿：(.)宿/.exec(plain)![1]).toBe(/本命宿：(.)宿/.exec(leap)![1]);
     cleanup();
     let d = '2028-06-01'; while (!dayFor('参', d).leap) d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10); // 2028 年闰五月
     expect(await go('1996-06-15', d)).toContain('这天在闰月，经书没说闰月怎么算，这里按所闰的那个月算。');
@@ -222,7 +222,7 @@ describe('宿曜本命宿', () => {
   it('出生日期照填的那天查农历，折叠里说一句；分享、复制里的日子不在今年的带年份（D-0047 第 54 条；第 5 组核图看到「1月5日：…」）', async () => {
     const copied: string[] = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s: string) => { copied.push(s); } } });
-    const go = async (day: string) => { const { container: c } = render(<SuyaoTool />); const n = c.querySelectorAll('input[type=date]').length - 1; setDate(c, '1996-06-15'); setDate(c, '2026-12-30', n); setDate(c, day, n); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是')); fireEvent.click(btn(c, /复制文字/)); await waitFor(() => expect(copied.length).toBeGreaterThan(0)); const s = copied.pop()!; copied.length = 0; return { c, s }; };
+    const go = async (day: string) => { const { container: c } = render(<SuyaoTool />); const n = c.querySelectorAll('input[type=date]').length - 1; setDate(c, '1996-06-15'); setDate(c, '2026-12-30', n); setDate(c, day, n); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：')); fireEvent.click(btn(c, /复制文字/)); await waitFor(() => expect(copied.length).toBeGreaterThan(0)); const s = copied.pop()!; copied.length = 0; return { c, s }; };
     const a = await go('2027-01-05');
     expect(a.s).toMatch(/\n2027年1月5日：/); expect(a.s).not.toMatch(/\n1月5日：/);
     expect(text(a.c)).toContain('本命宿只看出生的日子，不看几点。在国外出生的，也照填的这一天查农历，不换成北京时间');
@@ -231,10 +231,10 @@ describe('宿曜本命宿', () => {
     expect(b.s).toMatch(/\n12月26日：/); expect(b.s).not.toContain('2026年');
   });
   it('超大字也排得下：三九表首行写「第一位」、命业胎各在宿名下面，四列等分；标题在逗号后折', async () => {
-    const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是'));
+    const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：'));
     const t = c.querySelector('.dj-table.is-compact')!, first = [...t.querySelectorAll('tbody tr')[0].children];
     expect(first[0].textContent).toBe('第一位'); expect(first.slice(1).map((x) => x.querySelector('.dj-cell-src')!.textContent)).toEqual(['命', '业', '胎']);
-    expect(first[1].textContent).toBe(`${/本命宿是(.)宿/.exec(text(c))![1]}命`); // 头一格就是本命宿
+    expect(first[1].textContent).toBe(`${/本命宿：(.)宿/.exec(text(c))![1]}命`); // 头一格就是本命宿
     // 大字里注读音的括号：补的半格收在「参宿」那一块的尾巴上，括号自己是下一块的头一个字——折到行首时顶到左边线（line-start 连结果页查）
     const hd = [...c.querySelector('.dj-ans-head')!.querySelectorAll(':scope > .alm-nw, :scope > * > .alm-nw')].slice(-2);
     expect(hd.map((x) => x.textContent)).toEqual(['参宿', '（参读 shēn）']);

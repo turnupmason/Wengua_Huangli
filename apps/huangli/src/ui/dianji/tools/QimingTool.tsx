@@ -471,7 +471,7 @@ export default function QimingTool() {
             ['读音', yinRow],
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
-            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : allJi ? '都是吉数' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : allJi ? '三个数都吉' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
             ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />

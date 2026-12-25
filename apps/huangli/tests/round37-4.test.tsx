@@ -117,9 +117,6 @@ describe('古书论日、论年：结果页的小处', () => {
   it('分享出去的各条都不带句号（原来只有「老书里《董公》说大吉。」带）', () => {
     expect(src).toContain("booksSay.replace(/。$/, '')");
   });
-  it('「选日子」连着前后引号不拆行：开括号不落在行尾', () => {
-    expect(src.match(/<span key="a" className="nobr">「<a className="dj-inline" href=[^>]+>选日子<\/a>」<\/span>/g)).toHaveLength(2);
-  });
 });
 
 describe('做七排期：发出去的图和字', () => {

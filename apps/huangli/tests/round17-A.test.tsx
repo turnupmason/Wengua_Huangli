@@ -69,7 +69,7 @@ describe('办完接下一件', () => {
 describe('过年和假期', () => {
   it('正月初三是好日子，却没当「最近的」：卡上、点开都说一句为什么（N32-9）', async () => {
     const ls = { 'huangli.jia.v2': { cur: 0, sets: [{ single: true, birth: '1994-06-18', name: '我' }] } };
-    expect(await face('#/pick?e=jiechu&m=2027-02&huan=1', { ls })).toMatch(/除夕到初三（2月5日到2月8日）在过年，没算进来/);
+    expect(await face('#/pick?e=jiechu&m=2027-02&huan=1', { ls })).toMatch(/除夕到初三（2月5日到2月8日）在过年，先不推荐/);
     expect(await face('#/pick?e=jiechu&m=2027-02&d=2027-02-08', { ls })).toMatch(/正月初三在过年，多数人不挑这几天办/);
   });
   it('考试还没填哪天，不拿今天去放日历、去定（N29-13）', async () => {

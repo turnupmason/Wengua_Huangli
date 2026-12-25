@@ -34,7 +34,7 @@
 .app .leaf-chong-top.is-fill > button .go { position: absolute; right: 13px; top: 50%; translate: 0 -50%; }
 /* 好时辰、财神各一行：整行能点，左边和上下几行对齐，箭头靠最右。44 高的点按区下沿往宜忌栏让 6px（那里没有可点的）；一行、两行、三行，字离上一行和下面虚线都一样远（e2e/today-lines.cjs） */
 .app .leaf-hours > button { position: relative; width: calc(100% + 8px); min-height: 44px; margin: 0 0 -6px -4px; padding: 6px 18px 11px 4px; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: left; text-wrap: balance; cursor: pointer; }
-.app .leaf-hours > button .go { position: absolute; right: 7px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
+.app .leaf-hours > button .go { position: absolute; right: 7px; top: calc(50% - 4px); translate: 0 -50%; color: var(--mo-3); }
 .app .leaf-hours > .is-next { padding-right: calc(var(--fs-sm) * 3 + 24px); }
 
 /* 分享那几颗排满一行，剩下的一颗自己占一行 */
@@ -96,14 +96,14 @@
 
 /* ---- 选日子 ---- */
 /* 页顶的结论：哪天、好不好，一眼看到；「查看依据」小一号靠右 */
-.app .alm-pick > .pick-brief > button:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; flex: 1 1 100%; text-align: left; font: 400 var(--fs-md)/1.5 var(--sn); }
-.pick-brief .pb-k { flex-basis: 100%; color: var(--mo-2); font-size: var(--fs-sm); line-height: 1.4; }
-.pick-brief .pb-d { color: var(--mo); font: 600 var(--fs-xl)/1.4 var(--hd); }
-.pick-brief .pb-d > i { display: none; }
-.pick-brief .seal { padding: 1px 9px; font: 600 var(--fs-md)/1.5 var(--hd); }
-.pick-brief .pb-tag { order: 2; flex-basis: 100%; color: var(--mo-2); font-size: var(--fs-sm); }
-.pick-brief .pb-go { margin-left: auto; color: var(--mo-2); font-size: var(--fs-sm); }
-.app .alm-pick > .pick-brief.is-good { padding: 10px 16px; border-color: color-mix(in srgb, var(--ji) 45%, transparent); }
+
+
+
+
+
+
+
+
 /* 一句话的说明不套灰框，几句挨着才像一段话；出错的仍有底色 */
 .app .alm-state:not(.is-error) { padding: 0; border-radius: 0; background: none; }
 .app .alm-state:not(.is-error) button:not(.dj-inline) { border-color: var(--rule-2); color: var(--mo); }
@@ -122,13 +122,13 @@
 .app .alm-state .pick-sang button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 @media (max-width: 680px) {
   /* 页顶一列一个起点：结论一整张卡，说明一整行；「我家」和「更换事项」并排 */
-  .app .alm-pick.is-folded > .pick-brief { grid-column: 1 / -1; margin-top: 8px; padding: 10px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); }
-  .app .alm-pick.is-folded > .pick-brief.is-good { border-color: color-mix(in srgb, var(--ji) 45%, transparent); background: color-mix(in srgb, var(--ji) 8%, transparent); }
-  .app .alm-pick.is-folded:has(> .pick-brief ~ .alm-jia:not([open])) > .alm-picked { grid-column: 1; }
-  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) { grid-column: 1 / -1; }
-  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) > summary { justify-content: space-between; }
-  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about-s { display: none; }
+  
+  
+  
+  
+  
+  
+  
 }
 /* 选中那天下面的四颗按钮，两两一样宽 */
 @media (max-width: 680px) {

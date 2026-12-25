@@ -69,18 +69,17 @@
 .app .jie-yuan, .jie-more blockquote { font-family: var(--bd); }
 .jie-more { display: grid; gap: 6px; }
 .jie-more blockquote { margin: 0; font-size: var(--fs-md); line-height: 1.8; }
-.guonian-day > span { margin-inline-start: auto; } /* 大字号日期换到下一行时也靠右 */
-.guonian-day > span, .next-steps li > time { margin-left: auto; text-align: end; } /* 结尾的「）」收掉右半格（tidy.tsx endR）以后，Safari 的格子仍按原来的宽算，要靠右排才顶到边 */
-.guonian .home-rows li { grid-template-columns: 1fr; }
+.guonian-day > * + *, .next-steps li > time { margin-left: auto; text-align: end; } /* 结尾的「）」收掉右半格（tidy.tsx endR）以后，Safari 的格子仍按原来的宽算，要靠右排才顶到边 */
+.guonian .home-rows li { grid-template-columns: minmax(0, 1fr); }
 .guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
 .guonian .home-rows li small:has(> button) > span { min-width: 0; }
 .app .guonian .home-rows li small .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 日期、什么事、多少钱各成一小段；比一行还长才在段内折 */
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
-.guonian .home-rows span:has(> a + small) { display: flex; align-items: baseline; gap: 10px; }
+.guonian .home-rows span:has(> a + small) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .guonian .home-rows span > a:has(+ small) { flex: none; min-width: 8.3em; }
-.guonian .home-rows a + small { text-wrap: balance; }
+.guonian .home-rows a + small { flex: 1 1 6em; text-wrap: balance; }
 /* 刚记下的那一行，底下一格写「记好了」 */
 .home-said { display: grid; justify-items: start; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--rule); }
 /* 家里的日子一行点开：备什么、几点好、冲谁 */

@@ -65,21 +65,34 @@ export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
  */
 export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string; /** 结果后面的空位：结果在屏上时，开通按钮放到那里（r06-31-6） */ tail?: HTMLElement | null };
 export const TrialCtx = createContext<Trial | null>(null);
+/**
+ * 从结果里点出去（去挑日子、看原文）再返回，结果和翻到的位置都还在（原来填的还在、结果没了，要再点一次「测算」）：
+ * 历史记录上只记「这一条出过结果」，填的内容只留在内存里；改过没重算的不算。
+ */
+const routeId = () => /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1] ?? '';
+const seen = new Map<string, unknown>();
+const cameBack = () => !!routeId() && history.state?.ran === routeId() && seen.has(routeId());
 /** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。 */
 export function Spend({ input }: { input: unknown }) {
   const t = useContext(TrialCtx);
   useEffect(() => {
     if (t && !t.spent) t.spend(input);
-    const id = /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1];
-    if (id) noteRecent(id);
+    const id = routeId();
+    if (!id) return;
+    noteRecent(id);
+    seen.set(id, input);
+    try { history.replaceState({ ...(history.state ?? {}), ran: id }, '', location.href); } catch { /* 记不了：返回时再点一次 */ }
   }, [JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 /** 上次试用的输入（用作输入框的初值）。 */
-export const useSaved = <T,>() => useContext(TrialCtx)?.saved as T | undefined;
+export const useSaved = <T,>() => {
+  const [back] = useState(() => (cameBack() ? seen.get(routeId()) : undefined));
+  return (useContext(TrialCtx)?.saved ?? back) as T | undefined;
+};
 // 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
 export const drafts = new Map<string, { value: unknown; scope: string }>();
-if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => { drafts.clear(); typed.me = typed.kid = undefined; });
+if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => { drafts.clear(); seen.clear(); typed.me = typed.kid = undefined; });
 /** 「我家」没填时，在一项推算里填过的生日，打开别的推算先带上（第十轮复测 p17-10）。满十八岁算大人的，没满算孩子的。只记在内存里，关了页面、换了账号就没有。 */
 type Typed = { birth: string; time?: string; sex?: '男' | '女' | '' };
 const typed: { me?: Typed; kid?: Typed } = {};
@@ -96,18 +109,20 @@ export function noteBirth(p: Typed) {
  */
 export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>, here?: T extends string ? string : Partial<T>) {
   const trial = useContext(TrialCtx);
-  const live = trial?.saved === undefined && !trial?.spent ? here : undefined;
+  const [back] = useState(cameBack);
+  const live = trial?.saved === undefined && !trial?.spent && !back ? here : undefined;
   const rest = (v: T): T => {
     if (live === undefined || typeof live !== 'object') return v === live ? undefined as T : v;
     return Object.entries(live).every(([k, x]) => v[k as keyof T] === x) ? Object.fromEntries(Object.entries(v as object).filter(([k]) => !(k in live))) as T : v;
   };
   const [value, setValue] = useState<T>(() => {
     const draft = drafts.get(id);
-    const base = trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
-    return !link || trial?.spent ? rest(base) : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
+    const base = trial?.saved !== undefined || trial?.spent || back || draft?.scope !== scope ? initial : draft.value as T;
+    return !link || trial?.spent || back ? rest(base) : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
   });
   const update = (v: T) => {
     if (!trial?.spent) drafts.set(id, { value: rest(v), scope });
+    seen.delete(id);
     setValue(rest(v));
   };
   return [typeof live === 'object' ? { ...live, ...value } : value ?? live as T, update] as const;
@@ -196,9 +211,11 @@ export function useReveal(key: unknown) {
   const ref = useRef<HTMLDivElement>(null);
   // 第一次免费提交后表单会收起试用说明，布局稳定后按新位置定位。
   const spent = useContext(TrialCtx)?.spent;
+  const [back] = useState(cameBack), first = useRef<unknown>(null);
   useEffect(() => {
     const el = ref.current;
     if (!key || !el) return;
+    if (back && (first.current ??= key) === key) return; // 返回来的停在原来翻到的地方（App 管），不跳到结果开头
     // 测算后表单说明也会改变高度，等布局更新再定位，给折行和安全区留出空间。
     const frame = requestAnimationFrame(() => {
       // 设计复审 g4-7：第一次打开时展开的「怎么用、能得到什么」，出结果后收起，结果不被挤到首屏外（点开还能看）
