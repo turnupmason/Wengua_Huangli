@@ -65,6 +65,7 @@
 .app .jie-yuan, .jie-more blockquote { font-family: var(--bd); }
 .jie-more { display: grid; gap: 6px; }
 .jie-more blockquote { margin: 0; font-size: var(--fs-md); line-height: 1.8; }
+.guonian-day > span { margin-inline-start: auto; } /* 大字号日期换到下一行时也靠右 */
 .guonian-day > span, .next-steps li > time { text-align: end; } /* 结尾的「）」收掉右半格（tidy.tsx endR）以后，Safari 的格子仍按原来的宽算，要靠右排才顶到边 */
 .guonian .home-rows li { grid-template-columns: 1fr; }
 .guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */

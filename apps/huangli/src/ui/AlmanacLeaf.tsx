@@ -4,7 +4,7 @@ import { nowClock, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVEN
 import { Nw, sayPage, squeeze, tidy, tailUser, tidyUser, tidyWords, withGo } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
-import { southern } from '../services/deviceZone';
+import { deviceTimeZone, southern } from '../services/deviceZone';
 import { errText, fetchLeafZhu, fetchWhy, peekLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readLocal, saidOf } from '../services/pickArgs';
 import { lastEvent } from '../services/picked';
@@ -33,6 +33,9 @@ import { noHourSay, lazyRetry, oftenItems, useNarrow, ldayOf, jieDayTail, useJia
 
 /** 第一句出来多半是两行：等的时候也占两行，出来了下面不往下跳。 */
 const WAIT2 = <><br />&nbsp;</>;
+/** 在日本的人这一行多写六曜（N36），窄屏只放得下一样：数九第几天、几点交节就不跟在后面。 */
+const inJapan = () => deviceTimeZone() === 'Asia/Tokyo';
+const Liuyao = lazyRetry(() => import('./Liuyao').then((m) => m.Liuyao), '六曜', <></>);
 const LeadChunk = lazyRetry(() => import('./LeadSay').then((m) => m.LeadSay), '今天怎么样');
 /** 宜或忌一栏：先列前 8 项，其余点「展开」再看（一天常有二三十项，全列太乱）。用列表，读屏能听出几项（第三轮 L-10）。 */
 const YIJI_FIRST = 8;
@@ -412,13 +415,13 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
             <button type="button" onClick={() => jumpToLeaf(document.getElementById('today-hours-h'))}>时辰</button>
           </div>
         )}
-        <p className="leaf-week"><span className="alm-nw leaf-wk">周{WEEK[wd] /* 复审 g1-10：全站一律「周几」 */}{lun && '，'}</span>{lun && <span className="alm-nw">农历{lun}</span>}{brief && f && (() => {
+        <p className="leaf-week"><span className="alm-nw leaf-wk">周{WEEK[wd] /* 复审 g1-10：全站一律「周几」 */}{lun && '，'}</span>{lun && <span className="alm-nw">农历{lun}{brief && inJapan() && <Liuyao date={date} />}</span>}{brief && f && (() => {
           // 第十轮 p01-10、p20-9、p39-9：前面已写「农历冬月十五」，后面不再跟一个「十五」；是望日的只补「望日」
           const lday = !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel).replace(/^初一$|^十五$/, '').replace('十五（望日）', '望日').replace('望日（月圆）', '月圆') /* 短一点，不单把「周四，」挤成一行 */ : '';
           // 交节当天写明几点交（N36-B）；换算到当地不是这一天的只写节气名
-          const jj = f.jieqi && !f.festival ? ((x) => (x[1] && (Number(x[1]) !== Number(date.slice(5, 7)) || Number(x[2]) !== Number(date.slice(8))) ? '' : x[3] ? `${x[3]}交${f.jieqi}` : ''))(/当地 ?(\d+)月(\d+)日 ?(\d+:\d\d)/.exec(jiaojieOf(date, true)) ?? ['', '', '', /北京时间 ?(\d+:\d\d)/.exec(jiaojieOf(date, true))?.[1] ?? '']) : '';
+          const jj = f.jieqi && !f.festival && !inJapan() ? ((x) => (x[1] && (Number(x[1]) !== Number(date.slice(5, 7)) || Number(x[2]) !== Number(date.slice(8))) ? '' : x[3] ? `${x[3]}交${f.jieqi}` : ''))(/当地 ?(\d+)月(\d+)日 ?(\d+:\d\d)/.exec(jiaojieOf(date, true)) ?? ['', '', '', /北京时间 ?(\d+:\d\d)/.exec(jiaojieOf(date, true))?.[1] ?? '']) : '';
           const name = [f.festival || jj || f.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join('、');
-          const t = [name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join('，') || (/天$/.test(f.wu?.n ?? '') && !southern() ? f.wu!.n : '');
+          const t = [name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join('，') || (/天$/.test(f.wu?.n ?? '') && !southern() && !inJapan() ? f.wu!.n : '');
           return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<b className="leaf-week-fest">{tidy(t)}</b></> : null;
         })()}</p>
         {f && (
@@ -615,7 +618,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 )}
                 {event === 'all' && <RestTiers f={f} tiers={tiers} skip={[...yiList.filter((x) => !tsOff.includes(x)), ...yiMine, ...f.ji, ...jiSmall]} kid={!!jia.kids?.length} />}
                 {xiang && <p className="leaf-xiang">{tidy(xiang)}</p>}
-                {brief && f.wu && <p className="leaf-xiang">{f.wu.k ? <a style={{ color: 'inherit', textDecoration: 'none' }} href={`#/dianji/jie?k=${encodeURIComponent(f.wu.k)}`}>{withGo(f.wu.say)}</a> : tidy(f.wu.say)}</p>}
+                {brief && f.wu && <p className="leaf-xiang">{f.wu.k ? <a style={{ display: 'block', margin: '-6px 0', padding: '6px 0', color: 'inherit', textDecoration: 'none' }} href={`#/dianji/jie?k=${encodeURIComponent(f.wu.k)}`}>{withGo(f.wu.say)}</a> : tidy(f.wu.say)}</p>}
                 {brief && folkYear(f) && <p className="leaf-xiang">{tidy(folkYear(f))}</p>}
                 {brief && jjLines}
               </div>

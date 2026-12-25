@@ -126,7 +126,7 @@
 .jie-all a { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); text-decoration: none; white-space: nowrap; }
 .jie-all a[aria-current] { color: var(--mo); font-weight: 600; }
 /* 典籍首页「今天翻到这一页」 */
-.jie-today { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 12px 0; border-block: 1px solid var(--rule-2); color: var(--mo); text-decoration: none; font: var(--fs-sm)/1.5 var(--sn); }
+.jie-today { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; padding: 12px 0; border-block: 1px solid var(--rule-2); color: var(--mo); text-decoration: none; font: var(--fs-sm)/1.5 var(--sn); }
 .jie-today small { font-size: var(--fs-sm); color: var(--mo-2); }
-.jie-today > div { grid-column: 1 / -1; font: var(--fs-md)/1.7 var(--bd); }
+.jie-today > div { flex: 1 0 100%; font: var(--fs-md)/1.7 var(--bd); }
 @media print { .jie-acts, .jie-all { display: none; } }
