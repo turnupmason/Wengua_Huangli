@@ -103,12 +103,16 @@ html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='5'] { font-siz
 }
 /* 大字和月历预告尚未到达时，「看某日的通用宜忌」也要留在按钮内。 */
 .app .pick-day-details > .alm-nw { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+.app .pick-day-details.is-swap > .tw > .alm-nw { white-space: normal; } .app .is-swap > .tw > .alm-nw > span { white-space: nowrap; }
 .app .pick-day-details:active { background: var(--rule); }
 /* 第十一轮：点了哪天，月历下面一句结论，旁边「看这天」「就定这天」 */
 .app .pick-now-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .app .pick-now-row > p { flex: 1 1 100%; margin: 0; color: var(--mo); font: 600 var(--fs-md)/1.6 var(--sn); }
 .app .pick-now-row > p:empty { display: none; }
 .app .pick-now-row > button { flex: 1 1 8em; width: auto; margin: 0; }
+/* 320 超大字号：这两处一整段不拆就伸出屏外 */
+.app .alm-state > span > .dj-inline { white-space: normal; text-align: start; }
+.app .alm-quote .alm-nw { white-space: normal; }
 .app .pick-now-row > .is-xin { font: 400 var(--fs-md)/1.6 var(--sn); }
 .app .pick-now-row > p > small { display: block; color: var(--mo-2); font: 400 var(--fs-sm)/1.6 var(--sn); }
 .app .pick-now-row > :is(.is-swap, .is-xin) { flex-basis: 100%; }
