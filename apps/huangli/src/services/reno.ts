@@ -6,13 +6,11 @@ import { nianOff, type EventId } from '../domain/almanacShared';
 import { gap, plus } from '../domain/familyDays';
 import { nextSpring } from '../domain/nearBest';
 import { putFollow, readFollow } from './follow';
-import { answerOf, eventState, putAsk, readAsk, setAnswer } from './homeLine';
+import { answerOf, eventState, putAsk,  setAnswer } from './homeLine';
 import { loadStore, placeFrom, readPlace } from './jia';
 import { comingDates, keepDates, readKept, type Coming } from './picked';
-
-/** 装修大约多久（天）：没说过的按两个月；搬家页、自家的日课单同一个数，改一处两处都跟着（N24f-1）。 */
-export const WORK = [30, 60, 90, 120, 180];
-export const workDays = (): number => { const n = Number(readAsk()['工期']); return WORK.includes(n) ? n : 60; };
+import { workDays } from './workDays';
+export { WORK, workDays } from './workDays';
 export const setWorkDays = (n: number) => putAsk('工期', String(n));
 export const workText = (n: number) => (n === 180 ? '半年' : `${'一两三四'[n / 30 - 1]}个月`);
 

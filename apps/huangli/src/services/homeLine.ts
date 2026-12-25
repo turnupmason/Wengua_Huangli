@@ -17,17 +17,15 @@ import { giftBack, giftsOn } from './gifts';
 import { jiaDue, kidMarks, loadStore } from './jia';
 import { addPicked, clearOldCal, comingDates, daysTo, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
+import { AFTER, read, dayKey, answerOf } from './answers';
+import { NEXT_ASK, readAsk } from './answers';
+export { readAsk } from './answers';
+export { dayKey, answerOf } from './answers';
 
 export const AFTER_EVT = 'huangli:after';
-/** 办完怎么答的：键「叫法|日期」。 */
-const AFTER = 'huangli.after.v1';
 /** 要准备的事打了勾的：键「叫法|日期」，值是那几条的原文。 */
 const PREP = 'huangli.prep.v1';
 const SOON = 'huangli.soon.v1';
-
-const read = <T,>(key: string): Record<string, T> => {
-  try { const x: unknown = JSON.parse(localStorage.getItem(key) ?? '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, T>) : {}; } catch { return {}; }
-};
 /** 键里带日期的：打的勾过了一年清掉，不越存越多；办完怎么答的一直留着（D-0042：办过的事长期列在「我的」）。 */
 function put<T>(key: string, k: string, v: T): boolean {
   const old = key === AFTER ? '' : new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10);
@@ -35,8 +33,6 @@ function put<T>(key: string, k: string, v: T): boolean {
   window.dispatchEvent(new Event(AFTER_EVT));
   return true;
 }
-export const dayKey = (x: { name: string; date: string }) => `${x.name}|${x.date}`;
-export const answerOf = (x: { name: string; date: string }): Answer | undefined => read<Answer>(AFTER)[dayKey(x)];
 export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(AFTER, dayKey(x), a);
 export const ticked = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
 export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
@@ -244,9 +240,6 @@ export function settle(date: string): boolean {
 }
 /** 「考试出成绩」「面试出结果」那一条。 */
 export const RESULT = /出?(成绩|结果)$/;
-const NEXT_ASK = 'huangli.nextask.v1';
-/** 顺手问的那一句问到哪了：'x' 是点了「不用」，别的是头一回出来的那天。 */
-export const readAsk = (): Record<string, string> => read<string>(NEXT_ASK);
 export const putAsk = (id: string, v: string) => { try { localStorage.setItem(NEXT_ASK, JSON.stringify(Object.fromEntries([...Object.entries(readAsk()).filter(([k]) => k !== id), [id, v]].slice(-40)))); } catch { /* 记不下，下次再问一回 */ } window.dispatchEvent(new Event(AFTER_EVT)); };
 /** 换过日子的，手机日历里还留着的旧那天。年后开工、辞职没有事项，记在这里：「旧|叫法|新的那天」（34h-1）。 */
 export const oldDay = (x: { name: string; date: string; event?: EventId }): string | undefined => (x.event ? oldCal(x.event, x.date) : readAsk()[`旧|${x.name}|${x.date}`]) || undefined;
@@ -360,7 +353,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   };
   const all: LineItem[] = [
     ...cars,
-    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, m = memoOf(x), back = !event && !sang && daysTo(date, today) <= 14 ? giftBack(name) : '', note = [m && daysTo(date, today) <= Math.max(1, m.at[0]) ? m.say : '' /* 到了要说的那几天才说（L01-X） */, back].filter(Boolean).join('。'); return { key, name, date, sang, hash, event, ...(x.guest ? { guest: true as const } : {}), ...(note ? { note } : {}), ...feast({ name, date, event }) }; }),
+    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, m = memoOf(x), back = !event && !sang && daysTo(date, today) <= 14 ? giftBack(name) : '', note = [m && daysTo(date, today) <= Math.max(1, m.at[0]) ? (date !== today ? m.say : /(成绩|结果)$/.test(name) ? '' /* 当天那句在首句里，这里只问出了没有 */ : m.day ?? m.say) : '' /* 到了要说的那几天才说（L01-X） */, back].filter(Boolean).join('。'); return { key, name, date, sang, hash, event, ...(x.guest ? { guest: true as const } : {}), ...(note ? { note } : {}), ...feast({ name, date, event }) }; }),
     ...soon.filter((x) => !fed.has(x) && (x.show <= today || (x.hash.startsWith('#/wode') && x.date <= (own[0]?.date ?? ''))) && x.date >= today && !answerOf(x) /* 点过「验过了」的收走（N24g-2） */).map(({ show: _, ...x }) => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: !!x.sang })),
   ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
   // 今天、明天的最前，再是等着答的，别的照日子，近的先（r12-N4、r11-B3：134 天后的婚礼压住 44 天后的出门）；手术、婚礼、考试排不到头一条的，小字里一直写着（10-O、N04-14）；过节的排最后

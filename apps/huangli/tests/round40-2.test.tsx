@@ -203,7 +203,7 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
       let n = 0, para = 0;
       const t = await face(`#/pick?e=${e}&m=2026-12`, { tag: `bare${e}`, act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.pick-sum-row'); i++) await tick(10); n = c.querySelectorAll('.pick-sum-row').length; para = c.querySelectorAll('p.alm-teaser:not(.is-waiting)').length; } });
       expect(n, e).toBeGreaterThan(0); expect(para, e).toBe(0);
-      expect(t, e).toMatch(/12月余下的没有(能|宜)/);
+      expect(t, e).toMatch(/这个月往后没有(能|宜)/);
     }
   }, 60000);
   it('一年里都没有好日子的，先给最近能办的「平」，不先摆凶日；旁边不摆隔四个月以上的周末', async () => {
@@ -313,3 +313,11 @@ describe('官网按事页和 App 一样：单位、法院放假递不了的，�
     expect(big('yangzi', '2026-12-25')).toMatch(/1月1日（周五）上吉/);
   }, 60_000);
 });
+
+it('大门朝南、今年逢岁破三煞：动工、上梁这些页，「一整年都不宜」只说一遍，叫法另外解释', async () => {
+  for (const e of ['dongtu', 'shangliang']) {
+    const t = await face(`#/pick?e=${e}`, { member: true, jia: { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' } });
+    expect(t.split('一整年都不宜').length, e).toBe(2);
+    expect(t, e).toMatch(/「岁破」是当年太岁冲着/);
+  }
+}, 120_000);

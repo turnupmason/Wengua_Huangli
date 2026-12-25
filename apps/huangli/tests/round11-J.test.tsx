@@ -64,7 +64,7 @@ describe('日课单', () => {
   it('样单是虚构的、已定稿、没有个人资料（r30-5）', () => {
     expect(SAMPLE.finals[0].items).toHaveLength(3);
     expect([SAMPLE.office, SAMPLE.master, SAMPLE.client]).toEqual(['', '', '爸妈']);
-    expect(src('ui/ProView.tsx')).toContain('填资料免费；挑日子、定日、定稿要会员');
+    expect(src('ui/ProHome.tsx')).toContain('填资料免费；挑日子、定日、定稿要会员');
   });
 });
 

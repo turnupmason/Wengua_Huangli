@@ -14,7 +14,7 @@ async function check(browser, width, large) {
     await p.goto(root + '#/pick', { waitUntil: 'domcontentloaded' });
     await p.locator('.alm-cell:enabled').first().waitFor();
     const styles = await p.evaluate(() => [...document.styleSheets].map(s => s.href).filter(Boolean));
-    assert(!styles.some(url => /\/(ProView|DianjiView)-/.test(url)));
+    assert(!styles.some(url => /\/(ProHome|ProView|DianjiView)-/.test(url)));
     for (const [path, ready] of [['pro', '.pro-edition .pro-check'], ['dianji', '.dj-head h1'], ['tuisuan', '.dj-tools a'], ['pick', '.alm-cell:enabled']]) {
       await p.goto(root + '#/' + path);
       await p.locator(ready).first().waitFor();

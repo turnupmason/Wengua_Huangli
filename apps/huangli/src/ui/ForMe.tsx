@@ -100,7 +100,7 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
         <div className={`fm-four${!f && !fresh && had.current !== date ? ' is-first' : ''}`} aria-busy={!f}>
           {items ? items.map((x) => (
             <button key={x.kind} type="button" aria-expanded={open === x.kind} aria-label={`${x.name}：${calm ? '' : `${x.word}。`}${full(x, day)}。点开看出自哪一句`} onClick={() => setOpen(open === x.kind ? null : x.kind)}>
-              <Cell name={x.name} word={calm ? '' : x.word} say={sayOn(only ? x.say : shortSay(x.say), day)} />
+              <Cell name={x.name} word={calm ? '' : x.word} say={sayOn(only && !x.say.startsWith('两种说法') /* 单格一行也放不下，切掉的正是能照做的那半句（r01h-P8） */ ? x.say : shortSay(x.say), day)} />
             </button>
           )) : (only ? KINDS.slice(0, 2) : KINDS).map((k) => <div key={k} aria-hidden="true"><span>{KIND_NAME[k]}</span><span>正在算</span></div>)}
           {only && items && <button type="button" onClick={() => openAccount('join')}><span>另外三件</span><span data-w="缓一缓" /* 大字号只留「缓一缓」的小字，这句也留着 */>会员能看 ›</span></button> /* 只剩一格、右边空着，没说为什么（r24h-7） */}

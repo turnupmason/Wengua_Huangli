@@ -5,7 +5,8 @@ import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
 import { openDates } from '../services/homeLine';
 import { addedWhat, hasMine, markCount, sinceSaved } from '../services/keep';
-import { ios, iosSafari, keptParts, safariWeb, standalone } from '../services/stays';
+import { ios, iosSafari, keptParts, safariWeb, standalone, CLEARED } from '../services/stays';
+export { CLEARED };
 import { CalendarButton } from './AddToCalendar';
 import { tidy, tidyUser, withGo } from './tidy';
 import './keep.css';
@@ -57,8 +58,6 @@ export function KeepAgain({ what }: { what: string }) {
 
 const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 84; });
 
-/** 「我的」和日课单列表同一句（N40-3）。 */
-export const CLEARED = '一周没来，Safari 会清掉这些';
 /** 该存一份的缘故：上次存过以后又添了、Safari 会清掉；没有的是空的。「我的」里常驻的一行也说这句。 */
 export const keepSay = () => (sinceSaved()?.n ? `上次存过以后，${addedWhat()}有添改，再存一份` : safariWeb() ? CLEARED : '');
 /** 前半句说缘故，只给末了能点的那几个字画线。 */

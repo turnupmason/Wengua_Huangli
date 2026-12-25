@@ -62,8 +62,12 @@ ready() { # 开今日页拍一张，底栏五个字都认得、没有系统提�
 for k in DidShowContinuousPathIntroduction DidShowGestureKeyboardIntroduction KeyboardDidShowProductivityTutorial; do xcrun simctl spawn "$udid" defaults write com.apple.Preferences "$k" -bool true; done
 # 第一次开 Safari 会停在起始页、弹新功能提示：先空开一页热一热
 [ -n "$APPDIR" ] || { xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8; xcrun simctl openurl "$udid" "$BASE/#/dianji" & op=$!; sleep 30; kill "$op" 2>/dev/null; }
+moretip() { # Safari 自己记着「···」那条新手提示给没给看过：1 是等着弹、3 是看过了；1 的时候翻着翻着就会弹出来。先关掉 Safari 再写，不然它退出时会盖回去
+  xcrun simctl terminate "$udid" com.apple.mobilesafari 2>/dev/null; sleep 2
+  xcrun simctl spawn "$udid" defaults write "$(xcrun simctl get_app_container "$udid" com.apple.mobilesafari data)/Library/Preferences/com.apple.mobilesafari" WBSOnboardingStatesDefaultsKeyV0.2 -dict-add TipForMoreButton -int "$1"
+}
 for try in 1 2 3; do
-  if { [ -n "$APPDIR" ] || quiet_safari "$try"; } && ready; then try=ok; break; fi
+  if { [ -n "$APPDIR" ] || { quiet_safari "$try" && moretip 3; }; } && ready; then try=ok; break; fi
 done
 [ "$try" = ok ] || { echo "✗ ${SET}：系统的提示关不掉，或底栏看不见，没有往下拍（看 图/开拍前-$SET.png、关提示/）" | tee -a "$RES"; xcrun simctl shutdown "$udid"; exit 1; }
 HID="$DIR/挡住-$SET.txt"; rm -f "$HID"; hid=''

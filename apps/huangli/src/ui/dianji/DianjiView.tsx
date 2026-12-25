@@ -133,7 +133,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       </header>
       {/* 第三十批：先给「按事先读」，书目数和门类挨着书单放；原来检索框下面隔着五六行才到这张卡，超大字时第一屏看不到 */}
       {idx ? <ContinueReading index={idx} /> : <IndexWait ctx={ctx} />}
-      <JieToday />
+      {idx || ctx.indexError ? <JieToday /> : null}{/* 书单先取：这一条要历法库，慢网上不跟书单抢 */}
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
           <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr"><span className="alm-nw">按要办的事</span><Zw /><span className="alm-nw">先读这几篇</span></span></h3>
@@ -217,6 +217,8 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
   return <Home ctx={ctx} />;
 }
 
+/** 书页、节日原话那两包：测试里一画就要有。 */
+export const readyBook = () => Promise.all([DianjiBook.preload(), JieToday.preload()]);
 /** 推算首页每项的小标签：和工具页里的试用说明同一处出（domain/dianji.ts）。 */
 export const tagOf = (id: string) => (TRIAL_TOOLS.has(id) ? freeTag(id) : '会员');
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */

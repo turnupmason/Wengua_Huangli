@@ -444,7 +444,7 @@ function pageGo(html: string, modulesFor: (view: string) => string[], paths: (l:
   const frame = modulesFor('ToolPage'), of = (v: string) => paths(modulesFor(v).filter((f) => !frame.includes(f)));
   const js = `(function(){try{if(navigator.onLine===false)return;var m=/^#\\/(tuisuan|dianji|pro|wode)(?:\\/(?:tool\\/)?(\\w+))?/.exec(location.hash);if(!m)return;`
     + `var t={${tools.map(([id, f]) => `${id}:${of(f)}`).join()}},f=${paths(frame)},k=m[2]&&t[m[2]];`
-    + `(k?f.concat(k):m[1]==='pro'?${paths(modulesFor('ProView'))}:m[1]==='wode'?${paths(modulesFor('MineView'))}:f.concat(${of('DianjiView')})).forEach(function(n){var l=document.createElement('link');/css$/.test(n)?(l.rel='preload',l.as='style'):(l.rel='modulepreload',l.crossOrigin='anonymous');l.dataset.pageHint='1';l.href='./assets/'+n;document.head.appendChild(l)})}catch(_){}})()`;
+    + `(k?f.concat(k):m[1]==='pro'?${paths(modulesFor('ProHome'))}:m[1]==='wode'?${paths(modulesFor('MineView'))}:f.concat(${of('DianjiView')})).forEach(function(n){var l=document.createElement('link');/css$/.test(n)?(l.rel='preload',l.as='style'):(l.rel='modulepreload',l.crossOrigin='anonymous');l.dataset.pageHint='1';l.href='./assets/'+n;document.head.appendChild(l)})}catch(_){}})()`;
   return html.replace('</head>', () => `<script>${js}</script></head>`);
 }
 /**
@@ -532,7 +532,7 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: { output: {
     manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
     // 合并小型共用标签和家庭提示，避免只打开月历也要额外请求一个依赖。时辰解释仍只随今日和详情加载。
-    ...(mode === 'site' ? { experimentalMinChunkSize: 3000 } : {}),
+    ...(mode === 'site' ? { experimentalMinChunkSize: 1000 /* 3000 时小包并得太狠，今日多下约 32 KB 用不到的 */ } : {}),
     // 并进小模块以后，Rollup 可能拿小模块的名字叫它（选日页变成 shangma-…），入口清单和重试都照文件名认页面，名字钉住
     chunkFileNames: (c) => `assets/${['PickView', 'AlmanacLeaf', 'TodayView'].find((n) => c.moduleIds.some((id) => id.endsWith(`/ui/${n}.tsx`))) ?? '[name]'}-[hash].js`,
   } } },
