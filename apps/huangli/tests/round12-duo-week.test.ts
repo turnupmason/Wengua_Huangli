@@ -25,7 +25,7 @@ describe('今天和 TA', () => {
       if (a === '缓一缓' || b === '缓一缓') expect(s).not.toMatch(/合适|见个面|走远/); else expect(s).not.toMatch(/隔天/);
       if (c === '缓一缓' || d === '缓一缓') expect(s).not.toContain('走远');
     }
-    expect(duoSay(f('顺', '顺'), f('顺', '顺'), '小林')).toBe('今天想见小林，正合适，走远点也行');
+    expect(duoSay(f('顺', '顺'), f('顺', '顺'), '小林')).toBe('想见小林，今天就合适，走远点也行');
     expect(duoSay(f('照常'), f('缓一缓'), '小林')).toBe('今天先不约小林，回得慢别催');
   });
   it('往后约哪天：两人都顺的优先，有一个缓就不挑', () => {
