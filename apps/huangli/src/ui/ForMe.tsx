@@ -4,13 +4,14 @@
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
-import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, cellSay, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, cellSay, sayOn, shortSay, slowTo, weekday, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { mdOf } from '../domain/familyDays';
 import { busyOn, homeNow, noLittle } from '../services/digest';
 import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
 import { doneDates, eventState } from '../services/homeLine';
 import { askSide, jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
-import { iosSafari, stays } from '../services/stays';
+import { stays } from '../services/stays';
 import { Books } from './AlmanacLeaf';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
@@ -22,11 +23,11 @@ import { tidy, tidyUser, withGo } from './tidy';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
-/** 填生日那张表最后一行「以前填过？拿回来 ›」：换了手机的（App）、7 天没来被 Safari 清掉的，什么都没存着才有。首屏不放：头一回来的人没有「以前」，看了发慌（r01e-8）。下载不到就不说。 */
+/** 网页版填生日那张表里的「以前存过？在这里拿回来 ›」：7 天没来被 Safari 清掉的，什么都没存着才有（App 里不会清）。首屏不放：头一回来的人没有「以前」，看了发慌（r01e-8）。下载不到就不说。 */
 function LostSay() {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
-  useEffect(() => { if (iosSafari() || hasNativeBridge()) void import('./KeepLine').then(setM, () => {}); }, []);
-  return m && <m.LostHome say="以前填过？拿回来" />;
+  useEffect(() => { if (!hasNativeBridge()) void import('./KeepLine').then(setM, () => {}); }, []);
+  return m && <m.LostHome say="以前存过？在这里拿回来" />;
 }
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -64,7 +65,7 @@ const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p
  * 首屏那块。没填生日的平常不占地方，点了「填生日」（ask）就地只问生日，填完当场换成自己的（L01-4、r02-3）。
  * flip：晚上 9 点以后先给明天的，头上一个按钮换回今天的。said：同一屏上那句首句（晚上是顶上「明天…」那行），它引了哪一格，那一格换一句（N03f-3）。
  */
-export function ForMe({ date, member = false, ask = false, onClose, onDay, flip, said }: { date: string; member?: boolean; ask?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void }; said?: string }) {
+export function ForMe({ date, member = false, ask = false, lost, onClose, onDay, flip, said }: { date: string; member?: boolean; ask?: boolean; /** 多半是存的被清掉了：表里先说「拿回来」 */ lost?: boolean; onClose?: () => void; onDay?: (d: string) => void; flip?: { say: string; go: () => void }; said?: string }) {
   const { me, other, jia } = useWho();
   const today = nowClock().day;
   const tm = plus(today, 1);
@@ -76,7 +77,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip,
   const ta = !!useTa(), Ta = TaChunk.useChunk(ta && (near || taCal)).Component;
   const had = useRef(''); // 这天摆过四格的：改了资料重算时，下面的照旧摆着
   if (askSide(jia)) return <AskSide />;
-  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : doneDates(today).length > 0 ? <AskDaily plain /> : null;
+  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} lost={lost} /> : doneDates(today).length > 0 ? <AskDaily plain /> : null;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
   const f = days?.find((x) => x.date === date);
@@ -91,9 +92,9 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip,
   return (
     <section className={`leaf-extra leaf-foryou${only ? ' is-one' : ''}`} aria-label={`${day}对${me.name}`}>
       <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && '，大事看上面'}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{/^新[郎娘]$/.test(other.name) && doneDates(today).some((x) => x.name === '领证') ? '另一半' /* 领完证了，不再叫新郎新娘（r15-N4） */ : other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
-      {best && !slow && <BestDay pre="往后看，" f={best} today={today} onDay={onDay} />}
+      {best && !slow && <BestDay pre="往后看，" f={best} today={today} said={said} onDay={onDay} />}
       {failed && !f ? <p className="fm-why">{tidy('网络断了，连上再看。')}</p> : slow ? (
-        <p className="fm-slow">{tidy(best ? ['四件都缓一缓。', '四件都不急。', '四件都慢慢来。'][Number(date.slice(8)) % 3] /* 连着几天别一个字不变（p16c-3） */ : `${day}不用赶，照平常过。`) /* 上面那句刚说过不用赶、小事放哪天（r31-30-6） */}{best && <BestDay pre="看" f={best} today={today} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
+        <p className="fm-slow">{tidy(best ? ['四件都缓一缓。', '四件都不急。', '四件都慢慢来。'][Number(date.slice(8)) % 3] /* 连着几天别一个字不变（p16c-3） */ : `${day}不用赶，照平常过。`) /* 上面那句刚说过不用赶、小事放哪天（r31-30-6） */}{best && <BestDay pre="看" f={best} today={today} said={said} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>
       ) : (
         <div className={`fm-four${!f && !fresh && had.current !== date ? ' is-first' : ''}`} aria-busy={!f}>
           {items ? items.map((x) => (
@@ -117,7 +118,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip,
 }
 
 /** 「往后看，周五（12月25日），见面、办事顺 ›」：点了看那天。 */
-const BestDay = ({ pre, f, today, onDay }: { pre: string; f: Day; today: string; onDay?: (d: string) => void }) => <button type="button" className="fm-best" onClick={() => onDay?.(f.date)}>{withGo(pre + bestSay(f, today))}</button>;
+const BestDay = ({ pre, f, today, said, onDay }: { pre: string; f: Day; today: string; /** 上面那句首句 */ said?: string; onDay?: (d: string) => void }) => <button type="button" className="fm-best" onClick={() => onDay?.(f.date)}>{withGo(said?.includes(mdOf(f.date)) ? `看${weekday(f.date, today)}` /* 哪天、什么顺，首句刚说过（r31h-3） */ : pre + bestSay(f, today))}</button>;
 
 /** 两个人的生日都填了、没说自己是哪一位的，先问一句，不拿其中一位当本人（N25-4）。 */
 function AskSide() {
@@ -130,7 +131,7 @@ function AskSide() {
     </section>
   );
 }
-export function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: () => void }) {
+export function AskBirth({ onDone, onClose, lost }: { onDone: () => void; onClose?: () => void; lost?: boolean }) {
   const [jia, save] = useJia();
   const [birth, setBirth] = useState('');
   const single = jia.single ?? !(jia.kids?.length || jia.engaged);
@@ -141,11 +142,12 @@ export function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: ()
     <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label="今天对你">
       <div className="fm-head"><b>今天对你</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
         <form className="fm-ask" onSubmit={(e) => { e.preventDefault(); if (ok) put(); }}>
+          {lost && <LostSay />}
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
           <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
-          <LostSay />
+          {!lost && <LostSay />}
         </form>
     </section>
   );

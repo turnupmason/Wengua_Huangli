@@ -607,6 +607,7 @@ export function CalMine({ ta }: { ta?: boolean }) {
   return (
     <div className="next-ask" role="group" aria-label="日历里的那句">
       <p>{tidy(`日历里那句是按${ta ? '你们俩' : '你'}的生日算的，${hasNativeBridge() ? '这台手机上没存着，可能清掉了。' : '这个网页里没存着。加过主屏幕的，从图标打开，都在那边。'}`)}</p>
+      {!hasNativeBridge() && <a className="next-link" href="#/cunfen">{withGo('以前存过？在这里拿回来')}</a>}
       {ta && <a className="next-link" href="#/today?ta=1">{withGo('没加过的，把 TA 再记一下')}</a>}
       <CalBirth />
     </div>
