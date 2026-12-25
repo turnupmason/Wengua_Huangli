@@ -21,8 +21,8 @@ const LICHUN = [
 
 /** y 年立春是哪天（北京日期）。 */
 export const lichunDay = (y: number) => `${y}-02-0${LICHUN[(y - 1900) * 5]}`;
-/** y 年立春几点（北京时间）。 */
-export const lichunTime = (y: number) => { const k = LICHUN.slice((y - 1900) * 5); return `${Number(k.slice(1, 3))} 点${Number(k.slice(3, 5)) ? ` ${Number(k.slice(3, 5))} 分` : ''}`; };
+/** y 年立春几点（北京时间）。上面那张表把不满一分的进了一分（分年用），写给人看的退回来，和撕页「9:46 交立春」同一个数。 */
+export const lichunTime = (y: number) => { const k = LICHUN.slice((y - 1900) * 5), n = Number(k.slice(1, 3)) * 60 + Number(k.slice(3, 5)) - 1; return `${Math.floor(n / 60)} 点${n % 60 ? ` ${n % 60} 分` : ''}`; };
 /** 这一天算哪一年：立春当天起换年，立春前还算上一年。 */
 export const lichunYear = (date: string) => Number(date.slice(0, 4)) - (date < lichunDay(Number(date.slice(0, 4))) ? 1 : 0);
 /** 出生年干支：填了时刻按立春交节的时刻分年，没填按立春当天起算（与「我家」一致）。月、日、时、分越界或年份超出 1900–2100 时返回 undefined。 */

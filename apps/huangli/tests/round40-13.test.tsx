@@ -309,6 +309,9 @@ describe('r24：小心的日子、立春、每月一条，点回来按属相接�
     expect(springYear('2026-12-24')).toBe(2027); expect(springYear('2027-02-05')).toBe(2028);
     expect(springOf('丑', 2027)).toMatchObject({ date: '2027-02-04', title: '今天立春，从今天起你冲太岁，做事稳当些' });
     expect(springOf('丑', 2027).note).toMatch(/^立春在北京时间 9 点 46 分。属牛和羊年相冲/);
+    // 和历法库逐年对：写给人看的钟点，和撕页「9:46 交立春」同一个数
+    const { Solar } = await import('lunar-javascript'), { lichunTime } = await import('../src/domain/lichun');
+    for (let y = 2026; y <= 2060; y++) { const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable()['立春']; expect(lichunTime(y), String(y)).toBe(`${t.getHour()} 点${t.getMinute() ? ` ${t.getMinute()} 分` : ''}`); }
     expect(springOf('未', 2027).title).toBe('今天立春，从今天起是你的本命年，做事稳当些');
     for (const z of ['戌', '子']) expect(springOf(z, 2027).title).toBe('今天立春，从今天起你和太岁轻微不合，不用怕');
     expect(springOf('卯', 2027).title).toBe('今天立春，按老黄历从今天起算新的一年，你今年不犯太岁');

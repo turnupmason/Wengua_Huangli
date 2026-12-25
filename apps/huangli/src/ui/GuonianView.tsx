@@ -41,7 +41,7 @@ export function GuonianView() {
   const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mournYear(s.date) ? inMourning(s) : s)); // 逐天问，和提醒、今日页同一个算法（services/homePlan.ts myFests）
   const got = useRemote<Record<string, string | undefined>>(`guonian:${today}:${JSON.stringify(jia)}`, () => dayHours(rows.map((s) => s.date))); // 远近的日子同一处算，冲自己的钟点一样扣掉（N21f-1）
   // 自己那天定了事、已经说了钟点的，这里不说另一个（N22-4）
-  const taken = hourTaken(today), hoursOf = (all: Record<string, string | undefined> = {}) => Object.fromEntries(Object.entries(all).filter(([d]) => !taken.has(d)).map(([d, h]) => [d, d === today && h ? leftOf(h, nowClock().h) /* 今天的，过了的钟点不写，和首页一样（32h-4） */ : h])), hours = hoursOf(got.data);
+  const taken = hourTaken(today), hoursOf = (all: Record<string, string | undefined> = {}) => Object.fromEntries(Object.entries(all).filter(([d]) => !taken.has(d)).map(([d, h]) => [d, d === today && h ? leftOf(h, nowClock().h) /* 今天的，过了的钟点不写，和首页一样（32h-4） */ : h])), hours = hoursOf(got.data ?? undefined);
   // 从日历哪条点进来的，那件放最上面（34h-3：响的是尾牙，点开先看到理发、搬家）；日历里当然有，手机里存的被清掉了也不再请他放一遍
   const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), cal = q.get('from') === 'cal', top = rows.find((s) => s.key === q.get('k'));
   const [msg, setMsg] = useState(''), [had, setHad] = useState(() => { if (cal) putAsk('历年', g.spring.slice(0, 4)); return nianPut(g); }); // 放过的不再放第二份（37f-3）

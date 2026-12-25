@@ -27,8 +27,9 @@ export async function yueOf(z: string, months: string[], who = '你', from = now
   const nian = new Set(rows.filter((r) => r.kind === 'fest' && /^(除夕|大年初一|正月初[二三])/.test(r.title)).map((r) => r.date));
   // 好日子和月历同一处：黄道日、能办的事不少、不冲他、不在过年那四天；周末在前，一个月先挑四天去核「吉利的一天」
   const cells: Record<string, string[] | undefined> = {};
-  // 存得下 6 个月：从远到近取，最近的留在手机里
-  for (const ym of [...months].reverse()) cells[ym] = await fetchMonth(ym).then((xs) => xs.filter((c) => c.date.startsWith(ym) && c.date >= from && c.huangdao && !c.baishi && !c.soft && CHONG(dayGz(c.date)[1]) !== z && !nian.has(c.date)).map((c) => c.date)).then((xs) => [...xs.filter(weekend), ...xs.filter((d) => !weekend(d))].slice(0, 4), () => undefined);
+  const take = async (ym: string) => { cells[ym] = await fetchMonth(ym).then((xs) => xs.filter((c) => c.date.startsWith(ym) && c.date >= from && c.huangdao && !c.baishi && !c.soft && CHONG(dayGz(c.date)[1]) !== z && !nian.has(c.date)).map((c) => c.date)).then((xs) => [...xs.filter(weekend), ...xs.filter((d) => !weekend(d))].slice(0, 4), () => undefined); };
+  // 手机里只存得下 6 个月：远的先一起取，近的三个月后取，留得住
+  await Promise.all(months.slice(3).map(take)); await Promise.all(months.slice(0, 3).map(take));
   const ok = await goodOf(Object.values(cells).flatMap((x) => x ?? []));
   return months.map((ym): YueMonth => {
     const y = Number(ym.slice(0, 4)), sp = springOf(z, y, who), mine = rows.filter((r) => r.date.startsWith(ym));
