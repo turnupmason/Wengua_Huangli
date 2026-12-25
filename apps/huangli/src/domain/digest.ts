@@ -2,8 +2,8 @@ import type { TodayShare } from './todayShare';
 import { evenDay, plainTip, type DayTip } from './dayTip';
 import type { PackedHours } from './goodHours';
 import { folkLow, homeSay, homeTip, homeYi, notMyZao, shopDay, type Home } from './homeSay';
-/** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来；v 开车跑长途要避开的钟点（03-B）；own 这句说的是家里的事。yi 是大些的事，空的就用 p。h、v 由 z、jn 算（goodHours.ts），off 是冲主事的人的时辰（services/digest.ts 按我家写上）；cut 理发的好钟点只有清早的，「只有 7–9 点能用」（N36-A）。 */
-export interface DigestDay extends PackedHours { /** 大事多半不宜，有一两件还能办 */ md?: true; /** 忌里没有大事时，首页忌栏头两件：小组件不写「无特别所忌」（r27e-1） */ no?: string[]; /** 搬家那天只有几点能用（r33c-3） */ mv?: string; /** 宜栏没写、合看是吉的那天：理发也提一句（N36-G：前几天说「理发最近 9日」，到了 9 日只叫看书） */ k?: true; cut?: string; off?: string[]; d: string; w: string; l: string; n?: string; /** 没有节日的日子写时令：二九第 4 天 */ u?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; b?: string; j?: true; e?: string; v?: string; own?: true | 'sang'; p: DayTip }
+/** 每天一句的格式（server/digest.ts 出，小组件、提醒、日历订阅用）。d 日期、w 星期、l 农历、n 节日或节气、t 短题、s 一句话、h 好时辰、c 冲的干支、g 日干支、ym 年月干支、b 建除那个字；j 吉利的一天、e 节俗那句、p 当天能做的小事，t、s 由它们写出来；v 开车跑长途要避开的钟点（03-B）；own 这句说的是家里的事。yi 是大些的事，空的就用 p。h、v 由 z、jn 算（goodHours.ts），off 是冲主事的人的时辰（services/digest.ts 按我家写上）；cut 理发的好钟点只有清早的，「只有 7–9 点能用」（N36-A）。 */
+export interface DigestDay extends PackedHours { /** 大事多半不宜，有一两件还能办 */ md?: true; /** 忌里没有大事时，首页忌栏头两件：小组件不写「无特别所忌」（r27e-1） */ no?: string[]; /** 搬家那天只有几点能用（r33c-3） */ mv?: string; /** 宜栏没写、合看是吉的那天：理发也提一句（N36-G：前几天说「理发最近 9日」，到了 9 日只叫看书） */ k?: true; cut?: string; off?: string[]; d: string; w: string; l: string; n?: string; /** 没有节日的日子写时令：二九第 4 天 */ u?: string; t: string; s: string; yi: string[]; ji: string[]; h?: string; c: string; g: string; ym?: string; b?: string; j?: true; e?: string; v?: string; own?: true | 'sang'; p: DayTip }
 
 export const isJiDay = (t: Pick<TodayShare, 'summary'>) => /吉利的一天/.test(t.summary);
 /**

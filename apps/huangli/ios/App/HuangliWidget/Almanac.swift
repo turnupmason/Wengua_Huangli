@@ -5,7 +5,8 @@ import WidgetKit
 /// App 写、小组件读的数据（src/services/remind.ts widgetJson）。文字都由 App 给好，简繁已转好。
 struct Almanac: Decodable {
     /// t：当天那句；s：一行放得下的说法；o：定好的事明天、今天就办，该做什么（没有就不给）。
-    struct Day: Decodable { let d, w, l, n, t, h: String; let s, o: String?; let yi, ji: [String] }
+    /// 「撕历」用的：g 年月日干支，e 节日或节气，y、j 小号里九个字以内的宜忌，r 喜庆的节抬头换红。
+    struct Day: Decodable { let d, w, l, n, t, h: String; let s, o, g, e, y, j: String?; let r: Bool?; let yi, ji: [String] }
     /// f：从哪天起才倒数（理发、约饭这类小事只在最后两天说）；没有就一直倒数。
     struct Pick: Decodable { let d, name: String; let f: String? }
     struct Say: Decodable { let yi, ji, hour, left, more, day, today, tomorrow, none, rest, stale: String }
@@ -49,6 +50,15 @@ struct Almanac: Decodable {
     }
     /// 往后哪天的一句：那天定了事的写那件事，没定的写一行放得下的说法。
     func brief(_ day: Day) -> String { picks.first { $0.d == day.d }?.name ?? day.s ?? day.t }
+    /// 没资料也写得出今天几号、周几。
+    static func blank(_ data: Almanac?, _ date: Date) -> Day {
+        let c = (data?.calendar ?? Calendar(identifier: .gregorian)).dateComponents([.year, .month, .day, .weekday], from: date)
+        let names = ["日", "一", "二", "三", "四", "五", "六"]
+        let zhou = data?.days.first?.w.prefix(1) ?? "周" // 繁体的资料里写「週」
+        return Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", s: nil, o: nil, g: nil, e: nil, y: nil, j: nil, r: nil, yi: [], ji: [])
+    }
+    /// 没有这天的资料（没打开过 App，或很久没打开）：说怎么才有。
+    static func ask(_ data: Almanac?) -> String { data?.say.stale ?? "打开问卦•黄历，这里就有今天的黄历" }
     /// 「搬家还有 12 天」「明天：搬家」「今天：搬家」，天数和 App 今日页一样。
     func countdown(_ date: Date) -> String? {
         next(date).map { $0.n == 0 ? "\(say.today)\($0.name)" : $0.n == 1 ? "\(say.tomorrow)\($0.name)" : "\(say.left)\($0.name)\(say.more) \($0.n) \(say.day)" }
@@ -71,24 +81,71 @@ extension Color {
     static let red = pair(0x9E382C, 0xFF9181)
     static let green = pair(0x226243, 0x83CDA1)
     static let onSeal = pair(0xFFFAF0, 0xFFFAF0)
+    static let jin = pair(0x805713, 0xC9A86A)
+    static let fest = pair(0x9E382C, 0x7C2D24)
 }
 
 /// 和 App 同一套宋体（scripts/build-ui-fonts.py 出的 ttf）。句子里有一个字没收（多半是繁体），整句用系统字，不夹着两种字。
 enum Serif {
     static let day = "WenguaUISerif-Black", text = "WenguaUISerif-SemiBold"
-    static func font(_ s: String, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
+    static func font(_ s: String, _ size: CGFloat, _ style: Font.TextStyle? = nil) -> Font {
         let ct = CTFontCreateWithName(text as CFString, size, nil)
         let u = Array(s.utf16)
         var g = [CGGlyph](repeating: 0, count: u.count)
-        return CTFontGetGlyphsForCharacters(ct, u, &g, u.count) ? .custom(text, size: size, relativeTo: style) : .system(style, design: .serif).weight(.semibold)
+        guard CTFontGetGlyphsForCharacters(ct, u, &g, u.count) else { return .system(size: size, weight: .semibold, design: .serif) }
+        if let style { return .custom(text, size: size, relativeTo: style) }
+        return .custom(text, fixedSize: size)
+    }
+}
+
+/// 按停顿折行，一行最多 per 个字：标点跟着前半句，「请客吃饭」不拆成两行。
+func fold(_ s: String, _ per: Int) -> String {
+    var parts = [""]
+    for c in s {
+        parts[parts.count - 1].append(c)
+        if "，、；：。".contains(c) { parts.append("") }
+    }
+    return parts.filter { !$0.isEmpty }.reduce(into: [String]()) { rows, p in
+        if let last = rows.last, last.count + p.count <= per { rows[rows.count - 1] = last + p } else { rows.append(p) }
+    }.joined(separator: "\n")
+}
+
+/// 一句话挑字号：几档里头一个放得下的；都放不下（自己起的长名字）才由系统断行、再缩。
+@available(iOS 16.0, *)
+struct Fit: View {
+    let text: String
+    let lines: Int
+    let tries: [(per: Int, font: Font)]
+    var body: some View {
+        ViewThatFits {
+            ForEach(tries.indices.filter { fold(text, tries[$0].per).split(separator: "\n").count <= lines }, id: \.self) { i in
+                Text(fold(text, tries[i].per)).font(tries[i].font)
+            }
+            Text(text).font(tries[tries.count - 1].font).lineLimit(lines).minimumScaleFactor(0.7)
+        }
+    }
+}
+
+/// 宜、忌两个印。深色里淡底描边，和 App 深色一样；桌面换成单色、透明样子时系统把底和字染成一色，也只能描边。
+@available(iOS 16.0, *)
+struct Seal: View {
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorScheme) private var scheme
+    let mark: String
+    let color: Color
+    var size: CGFloat = 21
+    var body: some View {
+        let solid = mode == .fullColor && scheme == .light
+        Text(mark).font(.custom(Serif.day, fixedSize: size * 0.62)).foregroundStyle(solid ? Color.onSeal : color)
+            .frame(width: size, height: size)
+            .background(RoundedRectangle(cornerRadius: size * 0.19).fill(color.opacity(solid ? 1 : 0.18)))
+            .overlay(RoundedRectangle(cornerRadius: size * 0.19).strokeBorder(color, lineWidth: 1))
     }
 }
 
 /// 一张日签：墨色抬头、大日期、当天那句，和 App 今日页那张一样。这个文件 App 也编一份（写资料用），App 从 iOS 15 起，画面这部分只给小组件（iOS 16 起）。
 @available(iOS 16.0, *)
 struct AlmanacView: View {
-    @Environment(\.widgetRenderingMode) private var mode
-    @Environment(\.colorScheme) private var scheme
     let data: Almanac?
     let date: Date
     let family: WidgetFamily
@@ -109,38 +166,20 @@ struct AlmanacView: View {
             }
         } else if family == .systemSmall || family == .systemMedium {
             VStack(alignment: .leading, spacing: 0) {
-                head(blank)
+                head(Almanac.blank(data, date))
                 Spacer(minLength: 4)
                 ask
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        } else if family == .accessoryInline {
+            Text(Almanac.ask(data).prefix(while: { $0 != "，" })) // 只有一行：「打开问卦•黄历」
         } else {
             ask
         }
     }
 
-    /// 没有这天的资料（没打开过 App，或很久没打开）：说怎么才有。
     private var ask: some View {
-        Text(keep(data?.say.stale ?? "打开问卦•黄历，这里就有今天的黄历"))
-            .font(.footnote).foregroundStyle(Color.soft).multilineTextAlignment(.leading)
-    }
-
-    /// 没资料也写得出今天几号、周几。
-    private var blank: Almanac.Day {
-        let c = (data?.calendar ?? Calendar(identifier: .gregorian)).dateComponents([.year, .month, .day, .weekday], from: date)
-        let names = ["日", "一", "二", "三", "四", "五", "六"]
-        let zhou = data?.days.first?.w.prefix(1) ?? "周" // 繁体的资料里写「週」
-        return Almanac.Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", s: nil, o: nil, yi: [], ji: [])
-    }
-
-    /// 逗号、顿号、冒号后面才换行，「请客吃饭」不拆成两行。
-    private func keep(_ s: String) -> String {
-        var out = ""
-        for c in s {
-            if let l = out.last, !"，、；：。 ".contains(l) { out += "\u{2060}" }
-            out.append(c)
-        }
-        return out
+        Fit(text: Almanac.ask(data), lines: 3, tries: [(20, .footnote), (9, .footnote), (9, .caption)]).foregroundStyle(Color.soft)
     }
 
     private func head(_ day: Almanac.Day) -> some View {
@@ -155,10 +194,12 @@ struct AlmanacView: View {
             }
             .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(p[1])月\(p[2])日 \(day.w) \(day.l) \(day.n)"))
     }
 
+    private static let title: [(Int, CGFloat)] = [(7, 17), (7, 15.5), (7, 13.5), (10, 12.5)]
     /// 小号整张，中号的左半张。
     private func page(_ data: Almanac, _ day: Almanac.Day, hours: Bool) -> some View {
         // 定好的事明天、今天就办（day.o）：小号大字写该做什么；中号右边「宜」里有这句了，大字写是哪件事。同一件事不写两遍
@@ -167,9 +208,11 @@ struct AlmanacView: View {
         return VStack(alignment: .leading, spacing: 0) {
             head(day)
             Spacer(minLength: 4)
-            Text(keep(big)).font(Serif.font(big, 17, .headline)).foregroundStyle(Color.ink).lineLimit(3).minimumScaleFactor(0.75)
+            Fit(text: big, lines: 3, tries: Self.title.map { ($0.0, Serif.font(big, $0.1, .headline)) })
+                .foregroundStyle(Color.ink).layoutPriority(1)
             if let left, left != big {
-                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 4)
+                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             } else if hours, !day.h.isEmpty {
                 hour(data, day).padding(.top, 4)
             }
@@ -179,21 +222,14 @@ struct AlmanacView: View {
 
     private func hour(_ data: Almanac, _ day: Almanac.Day) -> some View {
         Text("\(data.say.hour) \(day.h)").font(.caption).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7)
-    }
-
-    /// 宜、忌两个印。深色里淡底描边，和 App 深色一样；桌面换成单色、透明样子时系统把底和字染成一色，也只能描边。
-    private func seal(_ mark: String, _ color: Color) -> some View {
-        let solid = mode == .fullColor && scheme == .light
-        return Text(mark).font(.custom(Serif.day, fixedSize: 13)).foregroundStyle(solid ? Color.onSeal : color)
-            .frame(width: 21, height: 21)
-            .background(RoundedRectangle(cornerRadius: 4).fill(color.opacity(solid ? 1 : 0.18)))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(color, lineWidth: 1))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func row(_ mark: String, _ text: String, _ color: Color) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            seal(mark, color)
-            Text(keep(text)).font(.footnote).foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.8).padding(.top, 2)
+            Seal(mark: mark, color: color)
+            Fit(text: text, lines: 3, tries: [(10, .footnote), (10, .caption), (8, .footnote), (8, .caption), (10, .caption2)])
+                .foregroundStyle(Color.ink).padding(.top, 2)
         }
         .accessibilityElement(children: .combine)
     }
