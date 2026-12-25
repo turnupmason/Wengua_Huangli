@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { INTROS } from './toolIntro';
-import { tidy, tidyUser, squeeze, Zw } from '../tidy';
+import { tidy, tidyBook, tidyUser, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
@@ -18,7 +18,7 @@ import { AlmanacLocked, errText } from '../../services/api';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
 import { AlmanacLock, lazyRetry, useNetOnce, useRemote } from '../common';
-import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, SHI_RUN } from './Markdown';
+import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
@@ -258,14 +258,12 @@ function Home({ ctx }: { ctx: Ctx }) {
           {guides.map((g) => (
             <div key={g.id} className={`dj-guide${g.id === (guide ?? guides[0].id) ? ' is-on' : ''}`}>
               <b>{tidy([g.label, "的人先读"])}</b>
-              <ul>
+              {/* 和「我的」「提醒」同一种行（feel.css .go-rows）：说明贴着自己那本书名，两本之间隔一条细线，整行都能点。原来书名到说明、说明到下一本一样远，分不出哪句说哪本 */}
+              <div className="go-rows">
                 {g.picks.map((p) => (
-                  <li key={p.href}>
-                    <a href={p.href}>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{tidyUser(/》$/.test(p.title) ? `${p.title.slice(0, -1)}·${headShow(p.section)}》` : `${p.title}·${headShow(p.section)}`) /* 篇名里的「（」折到行首时顶到左边线 */}</a>
-                    <small>{tidy(p.why)}</small>
-                  </li>
+                    <a key={p.href} href={p.href}><span>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{tidyUser(/》$/.test(p.title) ? `${p.title.slice(0, -1)}\u2060·${headShow(p.section)}》` : `${p.title}\u2060·${headShow(p.section)}`) /* 不断行连接符：间隔号不落到下一行行首，复制时去掉（main.tsx） */ /* 篇名里的「（」折到行首时顶到左边线 */}</span><small>{tidy(p.why)}</small><span className="go" aria-hidden="true">›</span></a>
                 ))}
-              </ul>
+              </div>
             </div>
           ))}
         </section>
@@ -408,7 +406,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const back = saved && (!saved.hit || saved.hit === location.hash) ? saved : null;
   const locked = dianjiAccess('fulltext', ctx.ent) === 'locked';
   // 书的目录（书目里免费给的）就是第一篇的章节：挂在第一篇下面，点了直接跳到那一节
-  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{tidy(headShow(t).replace(/）\s+/g, '）'))}</a></li>)}</ol>;
+  const sections = (path: string) => <ol className="dj-sections">{b.toc.map((t, i) => <li key={i}><a href={docHref(b.id, path, `&s=${encodeURIComponent(t)}`)}>{tidyBook(headShow(t).replace(/）\s+/g, '）'))}</a></li>)}</ol>;
   return (
     // has-doc：从篇目点进某一篇时，手机上把正文排到目录前面（dianji.css）
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
@@ -582,11 +580,6 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const dreamy = /梦/.test(q) || ff === 'minsu'; // 选日子里搜梦的，带着「民俗」过来，词里不一定有「梦」字
   const dreamBits = dreamy && q.replace(/^.*梦[见到]?了?/, '').length <= 6 ? ready?.suggest ?? [] : []; // 整句话的不拆（「他和别人在一起」拆出「一起」）
   const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
-  const mark = (s: string) => {
-    const re = new RegExp(`(${marks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-    // 时辰名连后面一个标点不拆成「申｜时」（和书页正文一样，Markdown.tsx NUM_RUN）
-    return s.split(re).flatMap((x, i) => (i % 2 ? [<mark key={i}>{x}</mark>] : x.split(SHI_RUN).map((t, j) => (j % 2 ? <span key={`${i}-${j}`} className="alm-nw">{t}</span> : t)).filter((t) => t !== '')));
-  };
   // 同一篇里连着几处文字完全一样（如协纪卷十一几页都有「开市」小标题）：只列第一处，注明还有几处（第二轮试用 u4）
   // 同一张表连着命中几行（日表整行都是神煞名）：收成一行摘要「这张表里有 N 行」，点进去看第一行（第三轮 y1、n1、u4）
   const groups = new Map<string, (DianjiSearch['hits'][number] & { more: number; rows: number })[]>();
@@ -732,11 +725,11 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                       <li key={h.line}>
                         <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
-                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidy(headShow(h.heading))}</small>}
+                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidyBook(headShow(h.heading))}</small>}
                           {h.rows > 1 ? (
                             <span className="dj-hit-table">{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}</span>
                           ) : (
-                            <span>{tidy(mark(h.text))}</span>
+                            <span>{highlight(tidyBook(h.text), marks)}</span>
                           )}
                           {h.more > 0 && <small>{tidy(["同样的字句接着还有 ", h.more, " 处"])}</small>}
                         </a>

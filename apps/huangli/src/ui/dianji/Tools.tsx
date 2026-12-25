@@ -7,7 +7,7 @@ import { cutAfter } from '../../domain/cutAfter';
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
-import { Nw, tidy, tidyUser, sayPage, withGo, tidyWords } from '../tidy';
+import { Nw, tidy, tidyBook, tidyUser, sayPage, withGo, tidyWords } from '../tidy';
 import { iosSafari, stays } from '../../services/stays';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
@@ -546,9 +546,9 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
                   <dt>{tidy(l.label)}</dt>
                   {/* 地母经的诗、卜是韵文：宋体，一句一行（字不改） */}
                   {l.label === '诗' || l.label === '卜辞'
-                    ? <dd className="dj-verse">{tidy(l.text.replace(/（疑[为作是][^）]*）/g, '').split('。').filter(Boolean).map((t, k) => <span key={k}>{t}。</span>))}</dd>
+                    ? <dd className="dj-verse">{tidyBook(l.text.replace(/（疑[为作是][^）]*）/g, '').split('。').filter(Boolean).map((t, k) => <span key={k}>{t}。</span>))}</dd>
                     : l.fold ? <dd><details className="dj-about"><summary>{tidy(l.text.slice(0, l.text.indexOf('：')))}</summary>{l.text.slice(l.text.indexOf('：') + 1)}</details></dd>
-                    : <dd>{tidy(l.text)}</dd>}
+                    : <dd>{tidyBook(l.text)}</dd>}
                 </Fragment>
               ))}
             </dl>
