@@ -177,7 +177,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     at('2027-01-13T10:07');
     const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' }, 'huangli.said': { e: 'titou', w: '染发' } });
     const hash = '#/pick?e=titou&m=2027-01'; // 搜「染发」点进来的，叫法记在 huangli.said
-    expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月14日/);
+    expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月1[3-6]日/); // 上回 12月27日染的，满三周是 1月17日
     expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月15日/);
   });
   it('返程那天问「我几点往回走」，去的那天问几点出家门（r25h-7）', async () => {

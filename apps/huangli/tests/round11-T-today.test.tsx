@@ -160,7 +160,7 @@ describe('提醒页', () => {
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: ['2027-02-12'] }));
     render(<RemindView />);
     expect(screen.getAllByRole('heading', { level: 2 })[0].textContent).toBe('定好的日子');
-    expect(document.querySelector('.home-rows')!.textContent).toMatch(/搬家2027年2月12日/);
+    expect(document.querySelector('.home-rows')!.textContent).toMatch(/搬家2月12日/); // D-0047 第 154 条：跨了年、又在两个月以外才写年份（12月22日看 2月12日是五十二天）
   });
   it('农历生日一次存五年（r37-7）', () => {
     const xs = lunarBirthdays([['奶奶', '农历5-20']], TODAY, 5);

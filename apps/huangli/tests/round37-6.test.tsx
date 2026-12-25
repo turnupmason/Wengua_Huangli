@@ -10,7 +10,7 @@ import { tidy, tidyBook } from '../src/ui/tidy';
 import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiView';
 import { jieHash } from '../src/domain/jieQuotes';
 import { JieFound } from '../src/ui/dianji/JieView';
-import { Markdown, autoCut, cellLines, highlight, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
+import { Markdown, autoCut, cellLines, highlight, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt, signNote } from '../src/ui/dianji/Markdown';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const K = 'knowledge/zeri/x.md';
@@ -714,5 +714,34 @@ describe('第四轮补件：长格拆行、长篇折起、标题录入话、灶�
   it('年份连着顿号，折行时顿号不单独占一行', () => {
     const { container: c } = render(<Markdown src={'| 年 | 公元 | 诗 |\n|---|---|---|\n| 甲子 | 1924、1984 | 太岁 |'} path="dianji/x.md" links={links} />);
     expect([...c.querySelectorAll('td .nobr')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['1924、', '1984']));
+  });
+});
+
+describe('第四轮再补：章节摘要、□ 的意思、个时辰、差一点的表', () => {
+  it('「章节：」「摘要：」「小节」「插图：……无数据」是录入的栏目名，不上页面', () => {
+    const show = (l: string) => cleanDoc(`${l}\n\n正文照旧。`, {}, 'knowledge/bazi/B080/x.md').split('\n')[0];
+    expect(show('**章节：7. 日干旺衰**')).toBe('**7. 日干旺衰**');
+    expect(show('- 插图：《周易讲座》书影，无数据。')).toBe('');
+    expect(show('- 插图：太极图。')).toBe('- 书里配图：太极图。');
+    expect(show('- 小节「历法」摘要：历法即以年月日组合计算长时间的系统。')).toBe('- 「历法」：历法即以年月日组合计算长时间的系统。');
+    const walk = (d: string): string[] => readdirSync(resolve(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.md') ? [`${d}/${e.name}`] : []));
+    const bad = walk('../../docs/knowledge').flatMap((f) => cleanDoc(readFileSync(resolve(f), 'utf8'), {}, f.replace('../../docs/', '')).split('\n').filter((l) => /^[\s*>-]*(?:章节|摘要|插图)[：:]|，无数据|（无数据）/.test(l)).map((l) => `${f} ${l.slice(0, 50)}`));
+    expect(bad).toEqual([]);
+  }, 60_000);
+  it('折起的标题：自己带章节号的照用，不另编号', () => {
+    const body = Array.from({ length: 40 }, (_, i) => `- 第${i}条${'古人择日先看太岁'.repeat(25)}。`);
+    const h = autoCut(parseMarkdown(['- 三、命运探索的必备知识：1. 阴阳学说的起源。', ...body].join('\n\n'))).find((b) => b.t === 'h');
+    expect(h).toMatchObject({ text: '三、命运探索的必备知识' });
+  });
+  it('□ 在书里是「半吉」「没有」「填名字」的，开头不说它是认不出的字', () => {
+    for (const t of ['○＝诱导力吉，□＝感应力半吉', '○34、□23、▲24', '天德合：壬 □ 丁 丙 □ 己', '黄纸黑书「□□到此」四字']) expect(signNote(t)).toBe('');
+    expect(signNote('家豐國□，氣運亨新')).toBe('□ 是认不出的字');
+  });
+  it('「十二个时辰」「半个时辰」不从中间断', () => {
+    const nw = [...render(<p>{tidyBook('就能推出这一天十二个时辰各是什么干支，它不是整个时辰，差半个时辰左右也算，别的照旧看')}</p>).container.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[^\p{Script=Han}]/gu, ''));
+    for (const w of ['十二个时辰', '整个时辰', '半个时辰']) expect(nw.some((t) => t.includes(w))).toBe(true);
+  });
+  it('《鳌头》十二支所藏五行，午宫照扫描件：丙丁火七分、己土二分', () => {
+    expect(readFileSync(resolve('../../docs/dianji/B013-表.md'), 'utf8')).toContain('|午|丙丁火·七分 ／ 己土·二分 ／ 乙木·初生一分|');
   });
 });

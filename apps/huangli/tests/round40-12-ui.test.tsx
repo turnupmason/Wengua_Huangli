@@ -91,7 +91,9 @@ describe('真页面', () => {
   it('首页：过节当天和前两天那句是书里的，点开到一屏页', async () => {
     at('2027-01-14');
     const p = (await see('#/today', { ls: HOME, tag: '40-12' })).el; await settle(p);
-    const a = [...p.querySelectorAll<HTMLAnchorElement>('.leaf-xiang a')].find((x) => x.getAttribute('href') === jieHash('腊八'));
-    expect(words(a ?? null)).toBe(`腊八，《玉匣记》说：${JIE.腊八[0][3]} ›`);
+    const a = [...p.querySelectorAll<HTMLAnchorElement>('.today-lore a')].find((x) => x.getAttribute('href') === jieHash('腊八')), row = a?.closest('details') ?? null;
+    // 第三十三批第 1 组：从宜忌栏里挪到「今天的老讲究」，自己一行，点开是那句原话
+    expect(words(row?.querySelector('summary') ?? null)).toBe('古书里的腊八《玉匣记》');
+    expect(words(row)).toContain(`《玉匣记》说：${JIE.腊八[0][3]}`);
   }, 120_000);
 });
