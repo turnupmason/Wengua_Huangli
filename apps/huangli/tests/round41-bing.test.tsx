@@ -97,3 +97,11 @@ it('每天说一声那格：两颗钮包成一组，字那块不缩', async () =
   expect(/\.fm-remind\.is-ask \{[^}]*\}/.exec(css)![0]).not.toContain('nowrap');
   expect(tsx).toMatch(/className="fm-yn"><button[^\n]*>好<\/button><button[^\n]*>不用<\/button><\/span>/);
 });
+
+// N36-C：首句那件小事不是照书排的，点开直说；照书排的照旧说哪本书
+it('「换个壁纸」点开说是平常小事，不是书上排的', async () => {
+  const { whyDay } = await import('../src/domain/whyDay');
+  const f = { lunarLabel: '冬月廿一', ganzhi: '丁丑', jianchu: '除', huangHei: '黄道', ji: [], chong: '羊' } as unknown as Parameters<typeof whyDay>[0], lead = '今天适合换个壁纸：挑张喜欢的图。';
+  expect(whyDay(f, '今天', {}, { lead, small: '换个壁纸' })).toContain('「换个壁纸」是平常小事，不是书上排的，哪天做都行');
+  expect(whyDay(f, '今天', {}, { lead: '今天冲你，大事换一天。', small: '换个壁纸' })).not.toContain('壁纸'); // 首句没说的不提
+});
