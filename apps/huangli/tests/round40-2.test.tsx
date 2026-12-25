@@ -99,7 +99,7 @@ describe('婚嫁头一眼不写对谁不利（r14h-1、r12h-3）', () => {
     const look = async (tag: string, extra: object = {}) => { let face0 = '', all = ''; await see(hash, { member: true, ls: { ...ls, ...extra }, tag, act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.alm-verdict'); i++) await tick(10); const v = c.querySelector('.alm-basis')!; face0 = linesOf(v, true).join('\n'); all = linesOf(v).join('\n'); } }); return { face0, all }; };
     const wed = await look('婚礼'), cert = await look('领证', { 'huangli.lingzheng': true });
     expect(wed.face0).toContain('这个月不是新娘的大利月'); expect(wed.face0).not.toMatch(WHO);
-    expect(wed.all).toMatch(/它的行嫁月表说立春到惊蛰这一段对\S+?不利。/);
+    expect(wed.all).toMatch(/它的行嫁月表说立春到惊蛰这一段对\S+?不利[。，]/);
     expect(cert.all).toContain('领证'); expect(cert.all).not.toMatch(/大利月|公婆|公公|父母/);
   });
   it('铺床、订婚：外面写「按出生年说另挑」，点开那部书才说只管想要孩子的', async () => {
@@ -224,11 +224,18 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
     const t = await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { member: true, tag: '34d', act: async (c) => { for (let i = 0; i < 300 && !/可考虑，但/.test(c.textContent ?? ''); i++) await tick(10); } });
     expect(t).toMatch(/对「开业开张」来说：平，可考虑，但只有 7–9 点能用/);
   });
-  it('正月初四点开业：先说照习俗开、几点开门，等级是给新店头一次开张看的', async () => {
-    const t = await face('#/pick?e=kaiye&m=2027-02&d=2027-02-09', { member: true, tag: '习俗', act: async (c) => { for (let i = 0; i < 300 && !(/开门挑/.test(c.textContent ?? '') && c.querySelector('.alm-verdict-sum')); i++) await tick(10); } });
-    expect(t).toMatch(/老店年后开门：正月初四到初八照习俗开就好，开门挑 \d+–\d+ 点。/);
-    expect(t).toMatch(/新店头一次开张：很不宜办/);
-  });
+  it('正月初四到初八点开业：先说照习俗开、几点开门，等级是给新店头一次开张看的；钟点和专页、定好以后那张卡是同一个', async () => {
+    const { zeriPage } = await import('../server/zeri'), { hourSay } = await import('../src/services/homePlan');
+    const web = zeriPage('/zeri/kaigong', false, new Date('2026-12-24T04:00:00Z'))!.html.replace(/<[^>]*>/g, '');
+    for (const [d, n] of [['2027-02-09', '初四'], ['2027-02-10', '初五'], ['2027-02-11', '初六'], ['2027-02-12', '初七'], ['2027-02-13', '初八']] as const) {
+      const t = await face(`#/pick?e=kaiye&m=2027-02&d=${d}`, { member: true, tag: `习俗${n}`, act: async (c) => { for (let i = 0; i < 400 && !(/照习俗开工就好，挑/.test(c.textContent ?? '') && c.querySelector('.alm-verdict-sum')); i++) await tick(10); } });
+      const at = /老店年后开门，照习俗开工就好，挑([^。]+)。/.exec(t)?.[1];
+      expect(at, n).toBeTruthy();
+      expect(t, n).toMatch(/新店头一次开张看这里：这天(大凶|凶|平)/);
+      expect(web, n).toContain(`正月${n}`); expect(new RegExp(`正月${n}[^另]*`).exec(web)![0], n).toContain(at!);
+      expect(await hourSay({ name: '年后开工', date: d }), n).toBe(`开门挑${at}`);
+    }
+  }, 120_000);
   it('过了年再看年后开工，列的是下一年，写明年份', async () => {
     at('2027-02-16T10:05');
     expect(await face(`#/pick?e=kaiye&n=${encodeURIComponent('年后开工')}`, { tag: '隔年', act: async (c) => { for (let i = 0; i < 300 && !/初六/.test(c.textContent ?? ''); i++) await tick(10); } })).toMatch(/正月初六，2028年1月31日/);

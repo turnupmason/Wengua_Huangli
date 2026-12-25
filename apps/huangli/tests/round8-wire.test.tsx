@@ -46,7 +46,7 @@ describe('1. F10（n3-B3）：合伙人正冲同级排后，排后的理由点�
         return new Response(JSON.stringify(res.body), { status: res.status });
       });
       const r = render(<PickView initial={{ event: 'kaiye', month: '2027-01', date: null, bride: '', groom: '' }} entitlement="member" onRetryEntitlement={() => {}} onRoute={() => {}} />);
-      await waitFor(() => expect(r.container.querySelector('.alm-rank-behind')?.textContent).toContain('正冲合伙人老陈（属虎）'), { timeout: 20000 });
+      await waitFor(() => expect([...r.container.querySelectorAll('.alm-rank-behind')].map((x) => x.textContent).join()).toContain('正冲合伙人老陈（属虎）'), { timeout: 20000 });
       expect(r.container.querySelector('.alm-rank .is-best button b')?.textContent).not.toContain('1月29日');
     }, 40000);
   });

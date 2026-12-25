@@ -13,9 +13,9 @@ import { isSecret } from '../domain/secret';
 import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { pregOff, taishenOff, taishenWarn, youshenPreg } from '../domain/taishen';
 import { noShousi, noZang } from '../domain/booksSay';
-import { BIZ_EV, ELSE_FOLD, elseSay, goAnyway, NIANG } from '../domain/calendarShare';
+import { BIZ_EV, ELSE_FOLD, elseSay, folkElse, folkGo, goAnyway, NIANG } from '../domain/calendarShare';
 import { WEST } from '../domain/todayShare';
-import { folkFixedSay, tierWord, sanniangSay, yankeFestSay, zhuKey, zhuPlain } from '../domain/almanacShared';
+import { tierWord, sanniangSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { say } from '../domain/say';
 import { GLOSS, isSang, isQuiet, coldOnly, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, PLAIN_DAY, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE, jiGoSay, jiHush, jiShown, smallOff } from '../domain/plain';
@@ -509,7 +509,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说
-                      <><b className="leaf-jieling">{tidy(event === 'kaiye' ? `老店年后开门：正月初四到初八照习俗开就好${goHour ?? ''}。` /* D-0042 L06-4：两句分开 */ : jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(/；下面的等级是给另外择日办的人看的$/, '。') ?? (event === 'yanke' ? `${yankeFestSay(jl)}。` : event === 'jizao' || (event === 'jisi' && /牙/.test(jl)) ? `${folkFixedSay(event, jl).replace('，下面帮你挑时辰', '') /* 免费看不到时辰 */}。` : `这天是${jl}，按节令办，不必另择。`))}</b><small>{tidyUser(`${event === 'kaiye' ? `新店头一次开张看这里：这天${tier}` : elseSay(tier)}。${why ? `${sayPage(why)}。` : ''}`)}</small></>
+                      <><b className="leaf-jieling">{tidy(`${event === 'kaiye' ? '老店年后开门，' : `这天是${jl}，`}${folkGo(event, jl)}${goHour ?? ''}。`)}</b><small>{tidyUser(`${folkElse(event, tier ?? '')}。${why ? `${sayPage(why)}。` : ''}`)}</small></>
                     ) : go ? (
                       // D-0037 Q7 B、D-0039：考试、看病、已买票的出行，第一句只说照常去（会员接钟点），等级第二行灰字
                       <><b className="leaf-jieling">{tidy(`${goAnyway(event, tier, goName)}${goHour ?? (freeNone && event === 'chuxing' && tier === '平' ? '，只是白天没有特别好的钟点' /* N18-K */ : '')}。`)}</b>{((t) => t && (ELSE_FOLD.has(event) ? <ElseFold say={t} event={event as EventId} /> : <small>{tidy(t)}</small>))([goWhy, elseSay(tier, event, goName), !jd && !NIANG.test(goName ?? '') && freeWhy].flatMap((x) => (x ? [`${x}。`] : [])).join(''))}</>
