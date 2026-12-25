@@ -191,7 +191,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的，换一件；收拾、清旧东西的两周只说两回，不四天里叫人收拾三回
   const week = (n + 4) % 7 % 6 || o.preg ? [] : WEEK_TIP.filter((v) => !([[OUT, 'men'], [MEET, 'ren'], [PAY, 'qian']] as [RegExp, Kind][]).some(([re, k]) => re.test(v.t + v.s) && (slow(k) || lead?.k === k)));
   const no = !o.shop && !o.yue && (yi.some((v) => x.p.t.includes(v) || (v === '理发' && x.p.t.includes('头发'))) /* 前面说了宜理发，不再「也适合理发」 */ || (TIDY.test(x.p.t) && !tidyDay(d)) || REST.test(x.p.t + x.p.s) || TIP_OF.some(([re, k]) => re.test(x.p.t + x.p.s) && (slow(k) || lead?.k === k)));
-  const tip = no ? (o.sad ? sadTip(d) : at(week.length ? week : DAY_TIP, week.length ? Math.floor((n + 4) / 7) * 2 + ((n + 4) % 7 ? 1 : 0) : n)) : x.p;
+  const tip = no ? (o.sad ? sadTip(d) : at<{ readonly t: string; readonly s: string }>(week.length ? week : DAY_TIP, week.length ? Math.floor((n + 4) / 7) * 2 + ((n + 4) % 7 ? 1 : 0) : n)) : x.p;
   if ((parts.length - bare < 2 && (!o.trip || bare)) || o.yue || o.shop) put(parts.length === bare ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${lead?.slow || /生日$/.test(parts[0]) /* 人日那句没说做什么，「也」接不上 */ ? '' : '也'}${tip.t}`);
   // 末尾一句：按他算一件大事都不宜的，四天说一回；只是出行、开业不宜的不说「大事」（N11g-1：签约页说今天最好，这里叫他别排今天）
   put(!o.yue && !o.fin && !yi.length && n % 4 === 0 && x.ji.some((v) => v.endsWith('大事')) && !parts.some((v) => v.includes('大事')) /* 四格那句已经说了大事，不说两遍（p16d-1） */ ? at(BIG, n / 4) : undefined);

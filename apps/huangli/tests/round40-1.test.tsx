@@ -9,7 +9,11 @@ import { leafTags } from '../src/domain/plain';
 import { SAY_IN, sayHref } from '../src/domain/dianji';
 import { whyAsk } from '../src/domain/whyAsk';
 import { App } from '../src/ui/App';
-import { settle, setup, store, tick, type Look } from './one-voice/kit';
+import { duoAhead } from '../src/domain/duo';
+import { holdBiz, hourLead } from '../src/domain/goodHours';
+import { WEEK_TIP } from '../src/domain/talk';
+import { laoSay } from '../src/domain/whyDay';
+import { see, settle, setup, store, tick, type Look } from './one-voice/kit';
 
 beforeAll(setup);
 afterEach(cleanup);
@@ -61,5 +65,48 @@ describe('「为什么」里的书名点得进去（r26h）', () => {
     expect(sayHref('《齐东野语》', '')).toBeNull();
     // 锁屏问的那几句，答案里提到《协纪》的都落到讲它的那一节，不落到封面
     for (const [l, b] of [['腊月初五', '建'], ['腊月十四', '满'], ['冬月廿三', '破'], ['正月十三', '定'], ['二月十一', '定']] as const) for (const x of (whyAsk(l, '', '', b)?.a ?? '').split(/[。；]/).filter((v) => /《协纪/.test(v) && !/辨方书》$/.test(v))) expect(sayHref('《协纪辨方书》', x), x).toContain('&s=');
+  });
+});
+
+describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () => {
+  it('日子牌、自己的事、时辰、老讲究、分享；同一个去处只出现一次', async () => {
+    const { el } = await see('#/today', { jia: '只填生日' });
+    const at = [':scope .leaf-yiji', '.today-own', '.today-hours', '.today-lore', '.today-share'].map((s) => el.querySelector(s.replace(':scope ', ''))!);
+    for (const [i, x] of at.entries()) { expect(x, `第 ${i + 1} 张`).toBeTruthy(); if (i) expect(at[i - 1].compareDocumentPosition(x) & 4, `第 ${i + 1} 张在后面`).toBeTruthy(); }
+    // 牌里紧跟着宜忌的是「其余 N 件事」，牌底才是说明
+    const t = Z(el.textContent);
+    expect(t.indexOf('其余')).toBeGreaterThan(t.indexOf('展开全部'));
+    expect(t.indexOf('宜忌对照了')).toBeGreaterThan(t.indexOf('其余'));
+    const seen = new Map<string, number>();
+    for (const a of el.querySelectorAll('.today-page a[href^="#/"]')) if (!a.closest('details:not([open]), [hidden], .leaf-yiji')) seen.set(a.getAttribute('href')!, (seen.get(a.getAttribute('href')!) ?? 0) + 1);
+    expect([...seen].filter(([, n]) => n > 1)).toEqual([]);
+  }, 60000);
+});
+
+describe('忌里有理发的那天，讲月忌、杨公忌不再说「理发不在内」（N36）', () => {
+  it('农历一整年每一天', () => {
+    const M = '正二三四五六七八九十冬腊', D = (n: number) => ['初', '十', '廿'][Math.floor((n - 1) / 10)] + '一二三四五六七八九十'[(n - 1) % 10];
+    for (const m of M) for (let n = 1; n <= 29; n++) for (const s of laoSay(['理发剃头'], `${m}月${D(n).replace('廿十', '二十')}`, '今天', true)) expect(s, `${m}月${n}`).not.toMatch(/理发[^。；]*(不在内|照常|不受)/);
+  });
+});
+
+describe('一句一个说法', () => {
+  it('办事那一格要缓的，几点好写「非办不可就挑」；没填生日的看宜忌', () => {
+    expect([holdBiz('缓一缓', false), holdBiz('顺', true), holdBiz(undefined, true), holdBiz(undefined, false)]).toEqual([true, false, true, false]);
+    expect(hourLead(true)).toBe('非办不可就挑'); expect(hourLead(false)).toBe('平常办事挑');
+  });
+  it('往后几天约：好的在前，别的在后', () => {
+    expect(duoAhead([{ d: '2026-12-25', best: false }, { d: '2026-12-26', best: true }], (d) => (d.endsWith('26') ? '周六' : '明天'))).toBe('往后几天约，周六最好，明天也行');
+  });
+  it('周末的小事是出门、见人、吃饭，不叫人翻旧照、擦屏幕', () => {
+    for (const { t, s } of WEEK_TIP) { expect(t + s).toMatch(/走|朋友|吃|逛|公园|书店|菜/); expect(t + s).not.toMatch(/旧照|屏幕|柜子/); }
+  });
+});
+
+describe('窄屏、大字不拆字（e2e/today-lines.cjs 逐天量；这里钉样式）', () => {
+  it('四格的高跟着字走；忌和宜左边对齐；月历那颗不压标签', () => {
+    expect(readFileSync('src/ui/ForMe.css', 'utf8')).toMatch(/max-width: 359px\) \{ html \.app\.app \.fm-four > \* \{[^}]*height: auto/);
+    expect(readFileSync('src/ui/feel.css', 'utf8')).toMatch(/\[data-fs='3'\]\) \.app \.today-page \.leaf-yiji > \.is-ji \{ padding-left: 16px/);
+    expect(readFileSync('src/ui/r10-today.css', 'utf8')).toContain('.app.app .today-page .leaf-tags .leaf-cal > span { padding: 0;');
   });
 });

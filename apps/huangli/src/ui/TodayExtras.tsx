@@ -15,7 +15,7 @@ import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
 import { SettingsLink } from './NoNotify';
-import { daysTo, examDays, lastEvent, resultDays } from '../services/picked';
+import { examDays, lastEvent, resultDays } from '../services/picked';
 
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
