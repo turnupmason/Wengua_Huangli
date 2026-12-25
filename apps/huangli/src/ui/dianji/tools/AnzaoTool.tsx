@@ -77,7 +77,7 @@ export default function AnzaoTool() {
     };
     const y = Number(form.year);
     const nv = Number(form.nv);
-    if (!form.shan) return bad('shan', '先选房子大门朝向，再点「看灶位」。');
+    if (!form.shan) return bad('shan', '先选房子大门朝向。');
     if (!(y >= 1901 && y <= 2099)) return bad('year', '年份请填 1901 到 2099 之间的公历年，如 2027。');
     if (form.nv && !(nv >= 1901 && nv <= 2099)) return bad('nv', '女主人出生年份请填四位数，如 1975；不知道可以空着。');
     if (form.nv && nv > Math.max(y, zaoYear(nowParts().date))) return bad('nv', '女主人出生年份比今年还晚，请核对。');

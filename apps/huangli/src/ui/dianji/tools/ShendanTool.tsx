@@ -113,11 +113,11 @@ export default function ShendanTool() {
   const run = (f: F = form) => {
     if (!f.date || !inRange(f.date)) {
       setRes(null);
-      return fail('date', f.date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
+      return fail('date', f.date ? `日期请选 ${RANGE_SAY}。` : '先选一个日期。');
     }
     if (f.mode === 'name' && !f.name.trim()) {
       setRes(null);
-      return fail('name', '请填神佛的名字，如「观音」「关圣」「土地」，或点上面常查的名字。');
+      return fail('name', '先填神佛的名字，如「观音」「关圣」「土地」，或点上面常查的名字。');
     }
     ok();
     setRan(f);

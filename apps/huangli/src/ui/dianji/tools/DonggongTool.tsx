@@ -142,7 +142,7 @@ export default function DonggongTool() {
   const jians = SHAN_JIAN[form.shan];
   const run = async () => {
     const y = Number(form.year);
-    const why: [string, string] | null = !form.shan ? ['shan', '先选房子大门朝向，再点「看年月」。']
+    const why: [string, string] | null = !form.shan ? ['shan', '先选房子大门朝向。']
       : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzFor(jia, form.birth)) ? ['birth', '当家人的生日请填 1901 年到今天之间的日子，或者空着。']
       : !Number.isInteger(y) || y < 1902 || y > 2096 ? ['year', '从哪一年看起：请填 1902 到 2096 之间的年份。']
       : null;
@@ -251,12 +251,13 @@ export default function DonggongTool() {
           };
           // 没有大忌的年份并成一行，不把同一句话说两三遍
           const flatYears = a.years.filter((y) => yearSay(y) === '没有整年的大忌');
+          const yearsOf = (y: (typeof a.years)[number]) => (flatYears.includes(y) ? flatYears : [y]).map((x) => `${x.from.slice(0, 4)}年`).join('、');
           const yearRow = (y: DgYear): [string, ReactNode] => {
             const lvs = flat.filter((x) => x.y === y && x.m.to >= cut).map((x) => x.lv);
             const allNo = lvs.length > 0 && lvs.every((l) => l === '不宜');
             const why = y.bad.length ? `这一年这个朝向逢${plain(y.bad, seen)}${ran.jian && y.bad.every((x) => nameOf(x) === '兼向三煞') ? `；这是按你选的「门往${jianDir(ran.jian)}偏一点」算的，门不偏就不算这一条（「选日子」按「我家」填的正向看）` : ''}` : y.minor.length ? `${plain(y.minor, seen)}；不算大忌` : '';
             return [
-              flatYears.includes(y) ? flatYears.map((x) => `${x.from.slice(0, 4)}年`).join('、') : `${y.from.slice(0, 4)}年`,
+              yearsOf(y),
               <>{yearSay(y)}<small>{tidy(y.bad.length ? why
                 : allNo ? `${why ? `${why.replace(/；不算大忌$/, '') /* 结论是「都不宜动工」，不接一句「不算大忌」 */}；` : ''}逐月看没有「平」以上的日子`
                   : y.minor.length ? why : '看下面每个月的标记')}</small></>,
@@ -286,7 +287,7 @@ export default function DonggongTool() {
                   ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? ['标「稍差」的月份不算大忌，实在要用也可以；能等的，用「好」「平」的月份更稳。'] : []),
                 ]}
               />
-              {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等到：${ymd(w0)}` : `最近能动工${shao ? '（稍差）' : ''}：${ymd(w0)}` /* 图上大字只有两行，整句放不下会截成「…」，整句放在第一条；写成「……：日期」，图上在冒号后折行（原来「2027年4月20日能动／工（稍差）」拆在词中间） */} lines={[...(w0 ? [head] : []), `说的是起房（盖整栋、翻建），${dir(a.shan)}` /* 图上一行 21 个字：原来带「立柱上梁」折成两行，断在「大｜门朝南」；朝向最长的「大门朝东南偏东」也正好一行 */, ...a.years.map((y) => `${y.from.slice(0, 4)}年：${yearSay(y)}`)]} />}
+              {ran && <ShareBar key={`s${JSON.stringify(ran)}`} tool="哪年哪月动工" path="donggong" big={!w0 ? head : e0 && e0 < w0 ? `最好等到：${ymd(w0)}` : `最近能动工${shao ? '（稍差）' : ''}：${ymd(w0)}` /* 图上大字只有两行，整句放不下会截成「…」，整句放在第一条；写成「……：日期」，图上在冒号后折行（原来「2027年4月20日能动／工（稍差）」拆在词中间） */} lines={[...(w0 && e0 && e0 < w0 ? [head] : [] /* 大字已经说全的，不再写一遍 */), `说的是起房（盖整栋、翻建），${dir(a.shan)}` /* 图上一行 21 个字：原来带「立柱上梁」折成两行，断在「大｜门朝南」；朝向最长的「大门朝东南偏东」也正好一行 */, ...a.years.filter((y) => !flatYears.includes(y) || y === flatYears[0]).map((y) => `${yearsOf(y)}：${yearSay(y)}`)]} />}
               <section className="dg-cal" aria-label="三年每个月能不能动工">
                 <h3 className="dj-h">三年每个月</h3>
                 <p className="dj-scope">{tidy('月份按节气分，格里的日子是这个月从公历哪天起。')}</p>

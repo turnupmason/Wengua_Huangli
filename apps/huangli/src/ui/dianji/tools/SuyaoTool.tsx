@@ -141,7 +141,7 @@ export default function SuyaoTool() {
       setRes(null);
       fail(k, msg);
     };
-    if (!ok(form.a)) return bad('a', form.a ? `生日请选 ${RANGE_SAY}。` : '请先填本人的生日。');
+    if (!ok(form.a)) return bad('a', form.a ? `生日请选 ${RANGE_SAY}。` : '先填本人的生日。');
     if (form.b && !ok(form.b)) return bad('b', `对方的生日请选 ${RANGE_SAY}，不看两人可以空着。`);
     if (!ok(form.day)) return bad('day', form.day ? `日期请选 ${RANGE_SAY}。` : '请选一个要看的日子。');
     // 第三十批：生日填到今天以后的多半是年份点错了，原来照出结果、还问要不要存进「我家」

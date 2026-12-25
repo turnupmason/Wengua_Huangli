@@ -102,7 +102,7 @@ export default function BenmingTool() {
   const run = (form: F) => {
     const y = Number(form.year);
     const by = Number(form.byear);
-    const why: [string, string] | null = !form.birth && !form.byear ? ['birth', '请填生日，或者只填出生年，再点「看本命」。']
+    const why: [string, string] | null = !form.birth && !form.byear ? ['birth', '先填生日；不知道的，只填出生年也行。']
       : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzNow) ? ['birth', '生日请填 1901 年到今天之间的日子。']
       : !form.birth && (!Number.isInteger(by) || by < 1901 || by > Number(now.date.slice(0, 4))) ? ['byear', '出生年请填 1901 年到今年之间的年份。']
       : !Number.isInteger(y) || y < 1902 || y > 2098 ? ['year', '看哪一年：请填 1902 到 2098 之间的年份。']

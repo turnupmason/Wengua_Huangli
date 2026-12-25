@@ -175,7 +175,7 @@ export default function XiufangTool() {
     const fang = form.where === '中' ? '中' : form.fang;
     if (!fang) {
       setRes(null);
-      return fail('fang', '先选要动工的是哪一方，再点「看方位」。');
+      return fail('fang', '先选要动工的是哪一方。');
     }
     if ((form.where === '前' || form.where === '后') && !form.shan) {
       setRes(null);
@@ -297,7 +297,7 @@ export default function XiufangTool() {
                 items={[
                   ...(all === 'bu' || all === 'zhi' ? [
                     fix || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : '往后一年里这一方每个月都有忌，能不动就先不动。'),
-                    ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修这几边。`] : []),
+                    ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修${okFang.length > 1 ? "这几边" : "这一边"}。`] : []),
                     tidy(['这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，拿着单子请师傅看怎么化解。']),
                   ] : []),
                   '只是打孔、挂画、装柜子、换灯、刷墙，不算动土，照常做。',
