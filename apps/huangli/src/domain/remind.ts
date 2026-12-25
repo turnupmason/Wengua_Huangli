@@ -109,8 +109,8 @@ export const hoursSay = (h: string, d: string, hold?: boolean, /** 前面刚说�
 const HOURS_TOO: [string, string][] = [['钟点挑 ', ''], ['办事的好钟点在 ', '']];
 /** 认出那半句，第一组是钟点「7–9、11–15 点」。 */
 export const HOURS_SAID = new RegExp(`(?:${[...HOURS_SAY, ...HOURS_TOO].map((x) => x[0]).join('|')}|${hourLead(true)} )([\\d:–、]+ 点)`);
-/** 一周换一句：月初、月底各回一趟家，不说一字不差的（round13-M）。 */
-const EARLY = ['要备的明天抽空办好', '要准备的，明天先弄好', '要备的，明天列个单子'];
+/** 一周换一句，四句一轮，隔二十二天以上才碰上：月初、月底各回一趟家，不说一字不差的（round13-M）。 */
+const EARLY = ['要备的明天抽空办好', '要准备的，明天先弄好', '要备的，明天列个单子', '要用的，明天先归到一处'];
 /** 晚上说后天的事：明天还有一整天，不叫人今晚就备好；第二天晚上那条再说「今晚先备好」。 */
 export const early = (s: string, d = '1970-01-01') => { const v = turn(EARLY, d); return s.replace('要备的先备好', v).replace(eveTip, v); };
 /** 不写是什么事的：七天前、前一晚、当天各说各的，不是一字不差三遍「点开看」（10g-A、10g-D）。 */
