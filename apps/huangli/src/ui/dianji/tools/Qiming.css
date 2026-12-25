@@ -36,6 +36,8 @@
 /* 拼音长的（zhāng quán yuān）自己折成两行，「细看 收藏」不掉到下一行 */
 html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; }
 html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { white-space: normal; line-height: 1.3; }
+/* 360 以下：拼音放到名字底下一行，不挤成一个字一行 */
+@media (max-width: 360px) { html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { grid-template-columns: auto 1fr auto; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b { grid-area: 1 / 2; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 2 / auto / span 2; padding-bottom: 4px; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 1 / 3; } }
 .app .qm-pz .qm-pz-name > .qm-acts { display: flex; margin-left: auto; }
 .app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
 .app .qm-pz .qm-acts > button[aria-pressed='true'] { background: var(--zhu-soft); font-weight: 600; }

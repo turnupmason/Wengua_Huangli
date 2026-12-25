@@ -26,8 +26,8 @@ export interface Scene { kind: Kind; p: Page; d?: string; ev?: string; jia: stri
 export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[] = [
   { id: '照常×凶', say: '一句话里又说「照常去」又说「凶、不宜」', group: 'C（出行）、P/Q（选日子）', samples: ['p04-N4', 'r10-3', 'r16-6', 'r22-1', 'r32-6'],
     test: (p) => {
-      // 「不讲究的照常办」不是叫人都照常；「尾牙……照常办。吉利的一天；洗澡、考试这天不宜」点名不宜的是别的几件；忌栏上面「这里只列最忌的几件，另有 43 件也不宜」说的是没列出来的：只去掉这三样再看
-      const same = (x: string) => x.replace(/不讲究的照常办/g, '').replace(/另有 \d+ 件也不宜，在下面「其余」里/g, '').replace(/([^；。，]+)这天不宜/g, (m, who: string) => (who.split('、').some((w) => x.split('照常')[0].includes(w)) ? m : ''))
+      // 「不讲究的照常办」不是叫人都照常；「尾牙……照常办。吉利的一天；洗澡、考试这天不宜」点名不宜的是别的几件；「其余 65 件事，43 件不宜」说的是没列出来的：只去掉这三样再看
+      const same = (x: string) => x.replace(/不讲究的照常办/g, '').replace(/\d+ 件不宜/g, '').replace(/([^；。，]+)这天不宜/g, (m, who: string) => (who.split('、').some((w) => x.split('照常')[0].includes(w)) ? m : ''))
         // 总评「洗澡这天不宜；看病、考试照常去」说的是两件事：理发、洗澡自己没被说「照常去」的，那半句不算
         .replace(/[^；。]*(理发|洗澡)[^；。]*(不宜|凶日)[^；。]*[；。]?/g, (m) => (/(理发|洗澡)[^；。]*照常(去|办)/.test(x) ? m : ''));
       const l = p.lines.find((x) => /照常(去|走|签|考|开|办|搬)/.test(same(x)) && /凶|不宜[，；。]|，不宜/.test(same(x)) && !/还能挑日子的看这里|上香|拜神/.test(x) && x.length < 90);

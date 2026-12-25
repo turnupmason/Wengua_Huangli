@@ -4,5 +4,5 @@ export function fullSum(r: { container: HTMLElement }): string {
   const p = r.container.querySelector('.leaf-sum');
   const b = p?.querySelector<HTMLElement>('button.dj-inline');
   if (b?.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
-  return ((b ? r.container.querySelector('.leaf-sum > small') : p)?.textContent ?? '').trim();
+  return (b ? [...r.container.querySelectorAll('.leaf-sum > small')] /* 小问题、答案、理由分成几段（第三十三批第 14 组） */ : [p]).map((x) => x?.textContent ?? '').join('').trim();
 }

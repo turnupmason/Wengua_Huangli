@@ -147,7 +147,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
   const zbNow = (() => {
     const by: Record<string, string[]> = { 吉: [], 平: [], 凶: [] };
     for (const [who, s] of [['这一年', nb.star], ['这个月', yb], ['这天', rb.slice(0, 2)]]) by[ZIBAI_MEANING[s].ji].push(who);
-    const say: Record<string, string> = { 吉: '轮到吉星', 平: '轮到平常的星', 凶: '轮到凶星' };
+    const say: Record<string, string> = { 吉: '轮到吉星', 平: '轮到四绿，书上没说好坏', 凶: '轮到凶星' };
     return ['吉', '平', '凶'].filter((k) => by[k].length).map((k) => `${by[k].join('、')}${say[k]}`).join('，') + (by.凶.length ? '；修房、动方位时多留意。' : '。');
   })();
   sections.push({
@@ -283,7 +283,7 @@ export function todayZiliao(date: string, tzShift = 0): AlmanacZiliao {
 
   // 13 节俗：节日、节气当天才有
   const js = jiesuOf(date);
-  if (js.length) sections.push({ id: 'jiesu', title: '节俗', now: js.map(([n, t]) => `${n}：${t}`).join(''), rows: js, src: '民间习俗，各地不一' });
+  if (js.length) sections.push({ id: 'jiesu', title: '节俗', now: js.map(([n, t]) => `${n}：${t}`).join(''), rows: js, src: '各地通行的说法，不出自哪一部书' });
 
   // 7 岁阳岁阴
   const yg = GAN.indexOf(f.yearGan);

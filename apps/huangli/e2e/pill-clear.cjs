@@ -46,7 +46,7 @@ const DONE = fs.readdirSync(`${__dirname}/results`).filter((f) => f.endsWith('.c
 const settle = async (page, n = 80) => { for (let i = 0, last = -1, same = 0; i < n && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } };
 /** 屏上有别的浮条、铺满屏的弹层、正在打字：「回到刚才」收着，走了再出来；「撤回」过几秒就没机会了，摆在浮条上面。 */
 const BARS = { 浮条: 'left:12px;right:12px;bottom:84px;height:62px', 弹层: 'inset:0' };
-const SIZES = [['标准', 402, '0'], ['320', 320, '0'], ['超大', 402, '3'], ['电脑', 1280, '0']].filter(([n]) => !process.env.SIZES || process.env.SIZES.includes(n));
+const SIZES = [['标准', 402, '0'], ['320', 320, '0'], ['超大', 402, '超大'], ['电脑', 1280, '0']].filter(([n]) => !process.env.SIZES || process.env.SIZES.includes(n));
 
 /** 量一眼：出来没有、压住谁、切到谁。不借用 src/ui/shelf.ts，各算各的。 */
 const LOOK = () => {

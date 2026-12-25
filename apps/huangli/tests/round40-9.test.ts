@@ -12,6 +12,7 @@ import { searchEvents } from '../src/domain/eventSearch';
 import { toFanFor, toJian } from '../src/domain/fanti';
 import { chunCount, lunarYearOf, nearYear } from '../src/domain/guaNian';
 import { say } from '../src/domain/say';
+import { hehun } from '../src/domain/hehun';
 import { seasons } from '../src/domain/season';
 import { hourBanSay } from '../src/domain/share';
 import { shenPlain } from '../src/domain/shenPlain';
@@ -223,7 +224,9 @@ describe('9.04 节俗：各地不一样的照实说，各页说的一样', () =>
     for (const w of ['赤狗日', '台湾、闽南习俗这天不出门拜年访客、不办喜事', '广东叫「赤口」，也不去拜年']) for (const t of [what('chusan'), day('2027-02-08', '赤狗日')]) expect(t).toContain(w);
     for (const t of [what('dongzhi'), JIESU.冬至]) expect(t).toContain('北方多吃饺子，南方多吃汤圆'); // 闽南、台湾、潮汕也吃汤圆，不只江南
     for (const t of [what('duanwu'), JIESU.端午节]) expect(t).toContain('赛龙舟');
-    for (const t of [what('xiaonian') + what('xiaonian2'), day('2027-01-30', '北方小年') + JIESU.祭灶日]) expect(t).toMatch(/南方多在.*廿四.*北方多在.*廿三/s);
+    // 小年：两天各自单独看，也都说清北方廿三、南方廿四（日历、提醒里一天一条，看不到另一条）
+    for (const t of [what('xiaonian'), day('2027-01-30', '北方小年'), JIESU.祭灶日]) for (const w of [/北方[^。；]*廿三/, /南方多在[^。；]*廿四/]) expect(t).toMatch(w);
+    expect(what('xiaonian2')).toMatch(/广东叫「谢灶」。北方多在前一天（廿三）/);
   });
   it('除夕是正月初一的前一天（腊月只有廿九的年份也对），各处同一天', () => {
     for (let y = 2025; y <= 2045; y++) {
@@ -297,5 +300,56 @@ describe('9.07 繁体：一简对多繁，照意思转', () => {
   });
   it('繁体打字照样搜得到', () => {
     for (const [a, b] of [['染发', '染髮'], ['复诊', '複診'], ['周岁', '週歲'], ['剪彩', '剪綵'], ['汤面', '湯麵']]) expect(toJian(b)).toBe(a);
+  });
+});
+
+describe('第二轮：D-0047 第 152 条定下的四样', () => {
+  it('腊日补一句《玉匣记》的王侯腊；《玉匣记》稿子上确是十二月初八', () => {
+    expect(src('domain/dayMore.ts')).toContain('《玉匣记》把王侯腊写在十二月初八。');
+    expect(doc('dianji/B018.md')).toMatch(/王侯腊[^\n]*十二月初八|十二月初八[^\n]*王侯腊/);
+  });
+  it('天火、天医、飞廉写明这里按哪部书；说法和那部书的表对得上', () => {
+    for (const n of ['天火', '天医']) expect(shenPlain(n)).toContain('几部书排法不同，这里按《协纪辨方书》');
+    expect(say('这天是飞廉日：原文说忌，只提醒')).toBe('这天是飞廉日，《玉匣记》说不宜（几部书排法不同，这里按《六壬大全》）');
+    const liuren = /\| 飞廉 \| — \| ([^\n]+) \|/.exec(doc('dianji/B045-表.md'))![1].replace(/[ |]/g, '');
+    expect(readFileSync('server/yuxiaji.ts', 'utf8')).toContain(`'${liuren}'[m] === f.zhi && '这天是飞廉日`);
+  });
+  it('四绿不写「平」，写书上没说好坏；皇历来历写明是通行的说法', () => {
+    for (const f of ['src/domain/leafExplain.ts', 'server/today-extra.ts']) expect(readFileSync(f, 'utf8')).not.toMatch(/四绿为平|平星|平常的星/);
+    expect(src('domain/commonAsk.ts')).toContain('通行的说法是：历书从前由朝廷颁发');
+  });
+});
+
+it('第二轮繁体：划船、院里、松一些、植发、咸的、土干了', () => {
+  const f = toFanFor('tw');
+  for (const [a, b] of [['后人划船去祭', '後人划船去祭'], ['照院里约好的', '照院裡約好的'], ['说得松一些', '說得鬆一些'], ['植发', '植髮'], ['咸的还是', '鹹的還是'], ['土干了就浇', '土乾了就澆']]) expect(f(a)).toBe(b);
+});
+
+describe('第二轮：典籍页面不说「印错的字」「改正」', () => {
+  const pages = readdirSync('../../docs/dianji').filter((f) => f.endsWith('.md'));
+  it('印误只剩一句「书里……印作……，照……是……」', () => {
+    const bad: string[] = [];
+    // B097 的「（某疑为某）」是 D-0020 定的旁注，不在此列
+    for (const f of pages.filter((x) => !x.startsWith('B097')))
+      doc(`dianji/${f}`).split('\n').forEach((l, i) => { if (/是印错的字|原书[^。；]{0,12}印作|原印|校改|校勘|书漏印|疑为「|照原书[^。]{0,6}改正|书中印作|原文如此/.test(l)) bad.push(`${f}:${i + 1}`); });
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('第二轮：推算工具的话逐条对书', () => {
+  it('小六壬「留连」照《鳌头通书》「卒未归」说，不再照印错的「妆」字', () => {
+    expect(doc('dianji/B013-表.md')).toMatch(/留連[^\n]*卒未归/);
+    expect(src('domain/xiaoliuren.ts')).toContain("xiang: '卒未归时'");
+    expect(src('ui/dianji/tools/XiaoliurenTool.tsx')).not.toContain('梳妆');
+  });
+  it('合婚：生肖三合写明是民间的说法，这一项仍算平常；日干五合照书排第二', () => {
+    const t = { hehun: JSON.parse(doc('sources/data/B080-hehun.json')), peihun: JSON.parse(doc('sources/data/B080-peihun.json')), nv60: JSON.parse(doc('sources/data/B050-60nv.json')) };
+    const it0 = (a: number, b: number) => hehun({ y: a, m: 6, d: 1 }, { y: b, m: 6, d: 1 }, t, 2026, '2026-12-25').items.find((x) => x.method === '属相合婚')!;
+    const san = it0(1996, 2000); // 鼠、龙
+    expect(san.verdict).toBe('中');
+    expect(san.text).toContain('民间说合得来；这部书讲属相合婚没列三合');
+    expect(it0(1996, 1998).short).toContain('不合不冲'); // 鼠、虎
+    expect(it0(1996, 1996).short).toContain('不合不冲'); // 同属相不算三合
+    expect(src('domain/hehun.ts')).toContain('正好「五合」，书中排在日干搭配的第二好');
   });
 });

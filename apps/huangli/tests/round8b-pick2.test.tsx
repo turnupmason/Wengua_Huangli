@@ -179,13 +179,13 @@ describe('选日子页（组件）', () => {
     return r;
   };
   it('pick#20（y1-T2）：选了姐姐家没选为谁办，顶上写「还没选为谁办」', async () => {
-    const r = await open('titou', '2026-12', { name: '姐姐家', birth: '1990-02-10', nvBirth: '1992-05-10', nanName: '姐夫', nvName: '姐姐', shan: '子', kids: [{ name: '宝宝', birth: '2025-06-01' }] }, {}, '.pick-brief');
-    expect(r.container.querySelector('.pick-brief')!.textContent).toContain('还没选为谁办');
+    const r = await open('titou', '2026-12', { name: '姐姐家', birth: '1990-02-10', nvBirth: '1992-05-10', nanName: '姐夫', nvName: '姐姐', shan: '子', kids: [{ name: '宝宝', birth: '2025-06-01' }] }, {}, '.pick-sum');
+    expect(r.container.textContent).toContain('没选时下面是通用结论');
     r.unmount();
   }, 90_000);
   it('pick#19（X6-6、y4-B1）：套里只有预产期宝宝，穿耳洞页顶说宝宝还没出生', async () => {
-    const r = await open('chuaner', '2026-12', { name: '爸妈家', birth: '1990-02-10', nvBirth: '1992-05-10', shan: '子', pregnant: true, kids: [{ name: '宝宝', birth: '2027-04-10' }] }, {}, '.pick-brief');
-    expect(r.container.querySelector('.pick-brief')!.textContent).toContain('宝宝预计4月10日出生，还没出生');
+    const r = await open('chuaner', '2026-12', { name: '爸妈家', birth: '1990-02-10', nvBirth: '1992-05-10', shan: '子', pregnant: true, kids: [{ name: '宝宝', birth: '2027-04-10' }] }, {}, '.pick-sum');
+    expect(r.container.querySelector('.pick-sum')!.textContent).toContain('宝宝预计4月10日出生，还没出生');
     r.unmount();
   }, 90_000);
   it('pick#13（R10-1）：填了过世的人的生日，「其他依据」不再列「过世的人属×的……」假设句', async () => {

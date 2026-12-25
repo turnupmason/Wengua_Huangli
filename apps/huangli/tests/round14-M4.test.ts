@@ -107,7 +107,7 @@ describe('乙 2：拜的神、初一十五、送灶', () => {
     expect(all(a.rang)).not.toMatch(/廿三|北方小年|南方小年/);
     expect(guonianNext(plus(d24, -1), '24')).toBe('明天是小年，送灶，除夕还有 6 天') /* 除夕倒数一直在（N34f-1） */;
     const b = await say();
-    for (const xs of [b.fests, b.year, b.nian]) expect(JSON.stringify(xs)).toMatch(/北方小年.*廿四.*南方小年.*和北方小年一样，晚一天/);
+    for (const xs of [b.fests, b.year, b.nian]) expect(JSON.stringify(xs)).toMatch(/北方小年.*廿四.*南方小年.*北方多在前一天（廿三）/);
     expect(all(b.rang)).toMatch(/除夕还有 3 天[\s\S]*明天是除夕/);
     expect(all(b.rang)).not.toContain('尾牙'); // 不做生意的不提（r37-6）
   }, 240_000);
