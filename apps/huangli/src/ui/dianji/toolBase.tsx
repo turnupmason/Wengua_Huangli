@@ -1,5 +1,4 @@
 /** 推算各项共用的：日期范围、日期写法、取古书的表、切「哪一套」。 */
-import { unpackQiming } from '../../domain/qiming';
 import type { BookTables } from '../../domain/bookDay';
 import { fetchDianjiData } from '../../services/knowledge';
 import { useJiaStore } from '../../services/jia';
@@ -23,7 +22,7 @@ export function loadBookTables(paths: string[]): Promise<BookTables> {
   return p;
 }
 
-export const qmTables = () => loadBookTables(['sources/data/qiming-app.json']).then((r) => unpackQiming(r['qiming-app.json']) as BookTables);
+export const qmTables = () => Promise.all([import('../../domain/qiming'), loadBookTables(['sources/data/qiming-app.json'])]).then(([m, r]) => m.unpackQiming(r['qiming-app.json']) as BookTables);
 
 const SetPickBar = lazyRetry(() => import('./SetPickBar').then((m) => m.SetPickBar), undefined, <></>);
 /** 存了几套「我家」时，在工具里也能切；只有一套的不出。 */
