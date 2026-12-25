@@ -72,7 +72,7 @@ export function TaLine({ on }: { on?: string }) {
   const pick = big ? '' : soon ? `${daysAhead(soon, today)}${bigDay(soon)}，到时好好过` : !now || mine ? duoAhead(xs, (d) => weekday(d, today), ta?.name) : !now.best && better && !openDates(today).some((x) => x.date === day) /* 都定了，不再比哪天更好（p05-新6） */ ? `不急的，${weekday(better.d, today)}更好` : '';
   // 为什么叫我缓着约（N17-11）：两人各自「和人」那一格，各说一句
   const ren = (f: ForMe) => f.items.find((v) => v.kind === 'ren')!, half = (n: string, f: ForMe) => `${n}${when}见面「${ren(f).word}」：${sayOn(ren(f).why, when).replace(/你(?=的|算)/g, n)}`;
-  const reason = x?.a[i] && x.b[i] && !flat && !big && !mine && !away ? half('你', x.a[i]) + half(ta!.name, x.b[i]) : '';
+  const reason = x?.a[i] && x.b[i] && !flat && !big && !mine && !away ? (ren(x.a[i]).word === ren(x.b[i]).word && ren(x.a[i]).why === ren(x.b[i]).why ? half('你们俩', x.a[i]) /* 两人一样的只说一遍（r26h） */ : half('你', x.a[i]) + half(ta!.name, x.b[i])) : '';
   // 写好一句发给 TA（N17）：上面说哪天合适就约哪天，几点和提醒同一处取
   const to = big || ta?.quiet ? '' : now && !away ? day : (better ?? xs[0])?.d ?? '', hs = r.data?.ds.find((v) => v.d === to);
   const words = to && ta ? askOut(to, to === today ? '今天' : to === plus(today, 1) ? '明天' : to === plus(today, 2) ? '后天' : weekday(to, today), hs ? dayGood(hs, to === today ? nowClock().h : undefined).good.map((v) => v.zhi) : [], ta.name) : '';

@@ -60,7 +60,7 @@
   .app .leaf-yiji > :is(.is-yi, .is-ji) > div { display: flex; flex-direction: column; align-items: flex-start; }
   .app .today-page .leaf-yiji .leaf-more.leaf-more { max-width: 100%; align-self: flex-start; margin: auto 0 0; padding: 0 12px 0 0; border: 0; color: var(--mo-2); opacity: 1; text-align: left; }
 }
-.app .leaf-yiji:has(+ .leaf-general) > .leaf-ji-note.is-foot { padding-bottom: 0; }
+.app .leaf-yiji:has(+ .leaf-general, + .leaf-mine-same + .leaf-general) > .leaf-ji-note.is-foot { padding-bottom: 0; }
 .app .leaf-yiji > .leaf-ji-note.is-foot { grid-column: 1 / -1; margin: 0; padding: 10px 16px; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: var(--mo-2); }
 /* 时辰格上的小签（冲你、长途避）和「现在」一样骑在上边线上，格子里不留一截空；交节那天的字长，仍在格子里 */
 .app .zl-clock li:not(.is-pre) { position: relative; }
