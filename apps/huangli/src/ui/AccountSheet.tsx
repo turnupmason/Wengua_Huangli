@@ -211,7 +211,7 @@ function BillingHelp() {
       <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
       {!isNative() && <p>{tidy([`网页购买可在${cancelAt(false)}取消续费。`, '申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
       <p>{tidy([`App Store 购买请在 ${cancelAt(true)}里取消续费，退款请`, <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
-      <p>{tidy('网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
+      <p>{tidy(isNative() ? RECEIPT() : '网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
       <Refund note={!isNative()} />{/* App 里上一句已经说了退款找 Apple，不再说第二遍 */}
     </details>
   );

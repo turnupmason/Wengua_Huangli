@@ -10,6 +10,7 @@ import { byCourt } from '../src/domain/errand';
 import { searchEvents } from '../src/domain/eventSearch';
 import { hourSay } from '../src/services/homePlan';
 import { PickView } from '../src/ui/PickView';
+import { withGo } from '../src/ui/tidy';
 
 const COURT = [['开庭', '开庭'], ['出庭', '开庭'], ['应诉', '开庭'], ['仲裁', '仲裁'], ['劳动仲裁', '仲裁'], ['调解', '调解']];
 const SELF = ['打官司', '起诉', '律师', '立案', '上诉', '写诉状', '起诉状', '申请仲裁', '申请劳动仲裁'];
@@ -56,6 +57,10 @@ describe('选日子页', () => {
   }, 30_000);
 });
 
+it('句子自己带了箭头的，withGo 不再印第二个', () => {
+  const { container: c } = render(<p>{withGo('觉得不对，告诉我们 ›')}</p>);
+  expect(c.textContent!.match(/›/g)).toHaveLength(1);
+});
 it('一行末尾的箭头都用 withGo：分开写「{tidy(…)}<span className="go"」会让箭头单独掉到下一行', () => {
   // 这几行的箭头钉在行的最右边（.go-rows、.fm-daily、首页财神那行），不跟着字走，不会掉行
   const OWN = ['这天另外拜神、祈福的，看这天的宜忌', '填上生日，冲你的那天替你去掉', '年后哪天开工，也先看好', '新店头一次开张，另外挑'].map((t) => `OwnDays.tsx：tidy('${t}')`).concat('common.tsx：tidy(l.label)', "TodayExtras.tsx：tidy('想每天早上或晚上看一眼')", 'TodayView.tsx：tidy(cai)');

@@ -13,6 +13,7 @@ import { setWhereCn } from '../src/services/api';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { TodayView } from '../src/ui/TodayView';
 import { chongSay, partnerSay } from '../src/ui/common';
+import { toolsSrc } from './toolsSrc';
 
 const src = (f: string) => readFileSync(resolve(f), 'utf8');
 let member = true;
@@ -214,7 +215,7 @@ describe('显示（N5 N6 N7 N9 N12）：坏掉的样式不被改回', () => {
   });
   it('N7：只有做七表第二列不折行', () => {
     expect(css).not.toMatch(/\.app \.dj-table td:nth-child\(2\) \{ white-space: nowrap; \}/);
-    expect(src('src/ui/dianji/Tools.tsx')).toContain('dj-table is-short1 dj-zuoqi');
+    expect(toolsSrc()).toContain('dj-table is-short1 dj-zuoqi');
   });
   it('N9：宜忌两栏各占一半，小黄签在本栏内折行', () => expect(css).toMatch(/\.app \.leaf-yiji:has\(> div \+ div\) \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}\r?\n {2}\.app \.leaf-yiji li \{ min-width: 0; overflow-wrap: anywhere; \}\r?\n {2}\.app \.leaf-yiji \.leaf-yi-mark \{ white-space: normal; \}/));
   it('N12：桌面选了事以后搜索框照留（只在 999 以下收起）', () => expect(css).toContain('@media (max-width: 999px) { .alm-pick.is-folded .alm-search'));

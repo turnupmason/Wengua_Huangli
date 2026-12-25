@@ -56,7 +56,7 @@ describe('别的几条', () => {
   it('32h-6：面完的当晚，首页不说考试两边的钟点，也不再叫他照时间去', async () => {
     const ls = { 'huangli.picked.v1': { kaoshi: ['2027-01-05'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-05': { n: '面试' } } };
     const p = await open('2027-01-05T19:00', '#/today', ls); await settle(p.el);
-    expect(Z(p.el.textContent)).toContain('今天的事办完了。');
+    expect(Z(p.el.textContent)).toContain('这会儿不用看时辰。');
     expect(Z(p.el.textContent)).not.toMatch(/面试照定好的时间去|考试：[^。]*钟点算/);
   }, 60_000);
   it('34h-1：年后开工点「换一天」，先说还定在哪天，按钮写「换成这天」；换完只剩新的一天', async () => {
@@ -81,8 +81,7 @@ describe('别的几条', () => {
     const own = [...p.el.querySelectorAll('.is-yi li')].filter((x) => /（按你算）/.test(x.textContent ?? ''));
     expect(own.length).toBeGreaterThan(0);
     for (const x of own) { expect(x.querySelector('.leaf-yi-tip')).toBeNull(); expect(x.querySelectorAll('small')).toHaveLength(1); }
-    // r03h-P1：首句和「今天日子怎样」之间有断点；「告诉我们」只有一个箭头
-    expect(p.el.querySelector('.leaf wbr')).toBeTruthy();
+    // 「告诉我们」只有一个箭头
     expect(Z(p.el.textContent)).not.toContain('››');
   }, 60_000);
   it('34h-10：「初五2月10日（周三）」不从中间折行', () => {

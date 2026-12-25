@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { docsFiles } from './scripts/docsFiles';
+import { slimLunar } from './scripts/slimLunar';
 import { MAX_DAY, MIN_DAY, RULESET_TAG, WHERE_KEY } from './src/domain/almanacShared';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -149,6 +150,8 @@ const jsonlText: Plugin = {
   transform: (code, id) => (id.endsWith('.jsonl') ? { code: `export default ${JSON.stringify(code)};`, map: null } : undefined),
 };
 
+/** 打进页面的历法库去掉用不到的资料（scripts/slimLunar.ts）；服务器那边（ssr）照用原样。 */
+const lunarSlim: Plugin = { name: 'huangli-slim-lunar', apply: 'build', enforce: 'pre', transform: (code, id, o) => (!o?.ssr && /lunar-javascript\/lunar\.js$/.test(id.replace(/\\/g, '/')) ? { code: slimLunar(code), map: null } : undefined) };
 // 新设备第一次打开今日页，让公开日签和脚本并行下载。WebKit 不一定复用 link 预载的 fetch，直接保留请求交给 fetchLeaf。
 // 有日签缓存或自选办事地时一律交给应用决定日期。预加载失败不触发入口脚本的失败提示。
 function dayHint(mode: string): Plugin {
@@ -433,6 +436,17 @@ const bootStyles: Plugin = {
   },
 };
 
+/** 直接打开推算、典籍、日课单、我的：一看网址就把那一页的脚本全要上，不等主程序下完再一层一层去要（2026-12-25 慢网，3G 上每一层多等一两秒）。 */
+function pageGo(html: string, modulesFor: (view: string) => string[], paths: (l: string[]) => string) {
+  const run = readFileSync(join(here, 'src/ui/dianji/ToolRun.tsx'), 'utf8');
+  const tools = [...run.matchAll(/(\w+): one\(\(\) => import\('\.\/(?:tools\/)?(\w+)'\)/g)].map((m) => [m[1], m[2]]);
+  if (tools.length < 15) throw new Error('vite.config.ts pageGo：认不出 ToolRun.tsx 里的工具');
+  const frame = modulesFor('ToolPage'), of = (v: string) => paths(modulesFor(v).filter((f) => !frame.includes(f)));
+  const js = `(function(){try{if(navigator.onLine===false)return;var m=/^#\\/(tuisuan|dianji|pro|wode)(?:\\/(?:tool\\/)?(\\w+))?/.exec(location.hash);if(!m)return;`
+    + `var t={${tools.map(([id, f]) => `${id}:${of(f)}`).join()}},f=${paths(frame)},k=m[2]&&t[m[2]];`
+    + `(k?f.concat(k):m[1]==='pro'?${paths(modulesFor('ProView'))}:m[1]==='wode'?${paths(modulesFor('MineView'))}:f.concat(${of('DianjiView')})).forEach(function(n){var l=document.createElement('link');/css$/.test(n)?(l.rel='preload',l.as='style'):(l.rel='modulepreload',l.crossOrigin='anonymous');l.dataset.pageHint='1';l.href='./assets/'+n;document.head.appendChild(l)})}catch(_){}})()`;
+  return html.replace('</head>', () => `<script>${js}</script></head>`);
+}
 /**
  * 离线外壳的预存清单（第四轮 M-04、M-05）：把 index.html 引用的首屏 JS/CSS 填进 dist/sw.js 的 CORE，其余栏目的填进 REST，
  * BUILD 换成这次构建的哈希（换版时旧缓存整个删掉）。付款（RevenueCat）、拼音库不预存：要联网才有用、体积大。
@@ -484,7 +498,7 @@ const swAssets: Plugin = {
     const later = ['ForMe', 'ShunCard', 'TaLine', 'WeekGo'].flatMap(modulesFor);
     const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
-    const entry = html.replace("'__PICK_MODULES__'", paths(pick))
+    const entry = pageGo(html, (v) => withStyles(modulesFor(v)), paths).replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
@@ -503,7 +517,7 @@ const swAssets: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
+  plugins: [lunarSlim, react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
@@ -526,6 +540,7 @@ export default defineConfig(({ mode }) => ({
     globals: true,
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
+    setupFiles: ['tests/ready-tools.ts'],
     testTimeout: 180000, // 整套 2700 多项并行跑，机器忙时长测试会超过 30 秒（不是测试失败）；2026-12-14 由 30000 加长
     hookTimeout: 180000,
     // 测试一律按 UTC 跑（与 GitHub Actions 一致）：海外按当地钟点判时辰（O-06），本机在美洲时区时几项预期会变

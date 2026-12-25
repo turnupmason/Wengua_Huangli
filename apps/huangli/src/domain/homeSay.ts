@@ -41,8 +41,8 @@ export interface Home {
   sad?: (d: string) => boolean;
   /** 过世一年以内（services/family.ts mournYear）：元旦只说放假 */
   year?: (d: string) => boolean;
-  /** 看病、手术当天已经办完了：那天首句一直是「好好歇着」，不接家里的小活、记账（r10h-3）。 */
-  rested?: (d: string) => boolean;
+  /** 考试、看病、不写名字的事当天已经办完了：那天首句一直是「好好歇着」「好好放松」，不接家里的小活、记账（r10h-3）。 */
+  rested?: (d: string) => string;
   /** 当地放假：街上冷清，店里的事也歇一天。 */
   /** 当天就办完了的那件（理发、约饭这类小事不算）。 */
   fin?: (d: string) => { event?: EventId } | undefined;
@@ -113,7 +113,8 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${it}`, s: `${day}定好了${it}，${say}` };
     return { t: `${it}的日子`, s: `${is}${it}的日子，${now.guest && !over(now, d) ? '单子带上，时辰看准' : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
   }
-  if (h.rested?.(d)) return { t: '好好歇着', s: `${day}辛苦了，好好歇着` };
+  const rest = h.rested?.(d);
+  if (rest) return { t: rest.slice(-4), s: `${day}${rest}` };
   const k = h.kid?.(d);
   if (k) return { t: `${k.who}${k.what}`, s: `${is}${k.who}${k.what}，${k.what === '周岁' ? '恭喜，摆几样东西抓个周' : '恭喜，拍张照留个念'}` }; // r23f-6：百日当天首句还叫他退会员
   const v = h.steps?.find((x) => x.date === d);

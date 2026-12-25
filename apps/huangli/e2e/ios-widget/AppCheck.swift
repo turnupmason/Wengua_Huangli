@@ -140,10 +140,14 @@ extension WidgetCheck {
         hit(settings, ["Notifications"], 8)?.tap()
         sleep(2)
         let on = settings.switches.firstMatch
-        on.tapIfThere()
+        if on.waitForExistence(timeout: 2) {
+            on.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() // 整行都算这个开关，点正中不动
+            sleep(1)
+            if on.value as? String != "1" { on.switches.firstMatch.tapIfThere() }
+        }
         sleep(1)
         shot("36-通知-在设置里打开")
-        guard on.exists else { return XCTFail("没走到系统设置里本 App 的通知开关") }
+        guard on.exists, on.value as? String == "1" else { return XCTFail("没走到系统设置里本 App 的通知开关") }
         app.activate()
         sleep(4)
         shot("36-通知-回到 App")

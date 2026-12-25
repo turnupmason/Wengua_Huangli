@@ -9,7 +9,7 @@ import { bookSays } from '../src/domain/bookNames';
 import { toJian } from '../src/domain/fanti';
 import { plus } from '../src/domain/familyDays';
 import { seasons } from '../src/domain/season';
-import { lineOf } from '../src/ui/dianji/DianjiView';
+import { lineOf } from '../src/ui/dianji/DianjiBook';
 import { calendarOf } from '../server/ical';
 import { JIE, SHU, jieDates, jieHash, jieKey, jieNote, jieOf, jieSoon, jieText, jieWu, quoteHref, quoted, srcOf, type Quote } from '../src/domain/jieQuotes';
 

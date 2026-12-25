@@ -20,7 +20,7 @@ import { nianPut } from './guonian';
 import { calIn, memoIcs, thenOf } from './nextAsk';
 import { pickDefaults } from './pickArgs';
 import { readAsk } from './homeLine';
-import { readRemind } from './remind';
+import { readRemind } from './remindStore';
 import { hourSay } from './homePlan';
 import { comingDates, daysTo, toldAt, type Coming } from './picked';
 

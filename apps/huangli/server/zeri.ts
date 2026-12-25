@@ -12,7 +12,7 @@ import { toFanFor } from '../src/domain/fanti';
 import { oftenOf, teaserOf } from './almanac';
 import { PRICE_SHORT } from '../src/domain/products';
 import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
-import { rowCard } from '../src/domain/pickCard';
+import { ONLY_WORK, rowCard } from '../src/domain/pickCard';
 import { goAnyway } from '../src/domain/calendarShare';
 import { cardPath } from './shareCard';
 import { MONTH_TOPICS, SEASON, SLOW_ANSWER, TOP_EVENTS, afterYear, dayCard, dayRow, jizaoCard, judged, lateOf, leadOf, monthOnly, monthPage, monthWindow, nearestGood, officeFirst, seasonPage, soonDay, weddingPage, xiaonianOf, yearCard, yearShown, type SeasonId } from './zeriMonth';
@@ -120,9 +120,9 @@ export function answerOf(ev: EventId, today: string, previews: TopicPreview['mon
   const r = previews[0], m0 = today.slice(0, 7), months = [m0, nextMonth(m0), nextMonth(nextMonth(m0))];
   const near = URGENT_SANG.has(ev) ? previews.find((x) => x.best)?.best : undefined;
   if (near) return { date: near.date, lab: '可优先考虑', near };
-  const lead = leadOf<{ date: string; tier: ZongTier }>(ev, r), off = officeFirst(ev, m0, today, (lead ?? r.best)?.date);
+  const lead = leadOf<{ date: string; tier: ZongTier }>(ev, r), off = officeFirst(ev, m0, today, r.top ? (lead ?? r.best)?.date : undefined /* 这个月只有「平」的：看往后最近的好日子是不是上班日，上书陈情不当头给元旦 */);
   const far = r.top ? undefined : nearestGood(ev, today, (m) => previews[months.indexOf(m)]), soon = soonDay(ev, today, far);
-  const [date, lab] = soon ? [soon, '最近能办的一天'] : off && !rowCard(ev) ? [off.date, '要上班日办的，最近的一天']
+  const [date, lab] = soon ? [soon, '最近能办的一天'] : off && (!rowCard(ev) || ONLY_WORK.has(ev)) ? [off.date, '要上班日办的，最近的一天']
     : lead ? [lead.date, `${afterYear(r.spring, lead.date)}最近的${lead.tier === '上吉' ? '上吉日子' : '好日子'}`]
     : r.top ? [r.best!.date, `${Number(m0.slice(5))}月里最好的一天`] : far ? [far.date, `最近的${far.word}`] : [r.best?.date, '可以考虑的一天'];
   return { date, lab, off };

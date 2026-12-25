@@ -3,9 +3,9 @@
  */
 import { useRef, useState, type ReactNode } from 'react';
 import { Nw, tidy } from '../../tidy';
-import { retryAll, useNetOnce } from '../../common';
+import { retryAll, useNetOnce } from '../../shell';
 import { CompassGo } from '../../CompassGo';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
 import { Answer, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
@@ -13,7 +13,7 @@ import { gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
 import { examDays } from '../../../services/picked';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
-import { laoJi } from '../../../domain/plain';
+import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
 import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';

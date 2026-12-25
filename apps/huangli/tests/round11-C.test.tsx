@@ -18,6 +18,7 @@ import ShendanTool from '../src/ui/dianji/tools/ShendanTool';
 import { settle } from '../src/ui/dianji/tools/SuyaoTool';
 import WenchangTool, { examDay } from '../src/ui/dianji/tools/WenchangTool';
 import { weddingKnown } from '../src/ui/dianji/tools/YingqinTool';
+import { toolsSrc } from './toolsSrc';
 
 const TIER: Record<string, string> = { '2027-03-01': '凶', '2027-03-13': '大凶', '2027-03-25': '平' };
 vi.mock('../src/services/api', async (orig) => ({
@@ -140,7 +141,7 @@ it('迎亲：日课单、合婚里填过的新娘属相和婚期直接带入；�
 });
 
 it('旧话不回来：论年「两种推法」、水路「不放水」、宿曜「偏好」、做七把过去的日子放进日历', () => {
-  const t = src('ui/dianji/Tools.tsx');
+  const t = toolsSrc();
   expect(t).not.toMatch(/是两种推法，所以说得不一样|不开门、不放水/);
   expect(t).toMatch(/zuoqiIcs\(coming/);
   expect(src('ui/dianji/tools/SuyaoTool.tsx')).not.toMatch(/今天对你偏好|之后再算/);
@@ -166,7 +167,7 @@ describe('一处一个说法（D-0040）', () => {
     expect(daySum({ banjia: '上吉', kaiye: '次吉', qiyue: '凶', chuxing: '平' })).toMatch(/^搬家、开业能办；签约另挑日子$/);
     expect(daySum({ banjia: '平', kaiye: '平' })).toMatch(/平.*可考虑/);
     expect(daySum({})).toBe('');
-    expect(src('ui/dianji/Tools.tsx')).not.toMatch(/大事不宜，小事照常|大事另挑日子，小事照常/);
+    expect(toolsSrc()).not.toMatch(/大事不宜，小事照常|大事另挑日子，小事照常/);
   });
   it('合婚：只领证的按工作日另找月份，问的是同一个函数', async () => {
     const asked: string[] = [];
@@ -176,6 +177,6 @@ describe('一处一个说法（D-0040）', () => {
     expect(src('ui/dianji/tools/HehunTool.tsx')).toMatch(/holidayDefault\(\) \|\| 'x'/);
   });
   it('朝向：凶日不接「这天本身相合」', () => {
-    expect(src('ui/dianji/Tools.tsx')).toMatch(/!isXiong[^`]{0,60}&& layer\(xz\.minor\[0\]\)/);
+    expect(toolsSrc()).toMatch(/!isXiong[^`]{0,60}&& layer\(xz\.minor\[0\]\)/);
   });
 });

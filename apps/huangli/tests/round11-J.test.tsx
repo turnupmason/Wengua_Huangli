@@ -10,7 +10,7 @@ import { ORIGINAL_BOOKS, whiteOnly } from '../src/domain/dianji';
 import { matesOf } from '../src/services/jia';
 import { ProView, zxPlain } from '../src/ui/ProView';
 import { trialSteps } from '../src/ui/AccountSheet';
-import { citeOf } from '../src/ui/dianji/DianjiView';
+import { citeOf } from '../src/ui/dianji/DianjiBook';
 import { hitText, isFanText, parseMarkdown, sectionEnds, sectionText, signNote } from '../src/ui/dianji/Markdown';
 
 const src = (p: string) => readFileSync(resolve('src', p), 'utf8');

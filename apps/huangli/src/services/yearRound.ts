@@ -3,7 +3,7 @@
  * 日子都从现成的来：节从 domain/season.ts，放假收工、年后开工从定好的日子，合同到期从「家里的日子」；过年安排放过的，当天不再响第二声。
  */
 import { nowClock } from '../domain/almanacShared';
-import { shareBase } from '../domain/calendarShare';
+import { shareBase } from '../domain/shareBase';
 import { gap, occurrences, plus } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import type { IcsDay } from '../domain/ics';
@@ -14,7 +14,7 @@ import { openDates, readAsk } from './homeLine';
 import { dayHours, myFests } from './homePlan';
 import { calIn } from './nextAsk';
 import { biz } from './picked';
-import { readRemind } from './remind';
+import { readRemind } from './remindStore';
 
 export type Round = 'home' | 'shop';
 const KEY = 'huangli.round.v1';

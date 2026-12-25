@@ -1,0 +1,67 @@
+/** 推算每一项各自成包，打开哪一项只下哪一项；免费那次的说明和那次的结果也在这里管。 */
+import { useEffect, useState, type ComponentType } from 'react';
+import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
+import { CALENDAR_ONLY } from '../../domain/flags';
+import { useJiaStore } from '../../services/jia';
+import { afterFirstView } from '../../services/startup';
+import { lazyRetry } from '../shell';
+import { tidy } from '../tidy';
+import { SaveTa, TrialCtx, zxOtherSet, type Trial } from './toolKit';
+import { SetPick, readyLate } from './toolBase';
+import { readyShare } from './toolShareLazy';
+import './toolResults.css';
+
+const one = (load: () => Promise<ComponentType>) => lazyRetry(load, undefined, <p className="alm-state dj-wait" role="status">{tidy('正在打开工具，第一次要几秒。')}</p>);
+const ONES: Record<string, ReturnType<typeof one>> = {
+  qiming: one(() => import('./tools/QimingTool').then((m) => m.default)),
+  wojia: one(() => import('./tools/WojiaTool').then((m) => m.default)),
+  ...(CALENDAR_ONLY ? null : { xiaoliuren: one(() => import('./tools/XiaoliurenTool').then((m) => m.default)) }),
+  ...(CALENDAR_ONLY ? null : { zhanyan: one(() => import('./tools/ZhanyanTool').then((m) => m.default)) }),
+  shendan: one(() => import('./tools/ShendanTool').then((m) => m.default)),
+  chuxing: one(() => import('./tools/ChuxingTool').then((m) => m.default)),
+  yingqin: one(() => import('./tools/YingqinTool').then((m) => m.default)),
+  wenchang: one(() => import('./tools/WenchangTool').then((m) => m.default)),
+  suyao: one(() => import('./tools/SuyaoTool').then((m) => m.default)),
+  guansha: one(() => import('./tools/GuanshaTool').then((m) => m.default)),
+  anzao: one(() => import('./tools/AnzaoTool').then((m) => m.default)),
+  xiufang: one(() => import('./tools/XiufangTool').then((m) => m.default)),
+  donggong: one(() => import('./tools/DonggongTool').then((m) => m.default)),
+  benming: one(() => import('./tools/BenmingTool').then((m) => m.default)),
+  hehun: one(() => import('./tools/HehunTool').then((m) => m.default)),
+  ...(CALENDAR_ONLY ? null : { jiemeng: one(() => import('./tools/DreamTool').then((m) => m.DreamTool)) }),
+  riqi: one(() => import('./tools/DayTool').then((m) => m.DayTool)),
+  nianjing: one(() => import('./tools/YearTool').then((m) => m.YearTool)),
+  zuoqi: one(() => import('./tools/ZuoqiTool').then((m) => m.ZuoqiTool)),
+  zuoxiang: one(() => import('./tools/ZuoxiangTool').then((m) => m.ZuoxiangTool)),
+  menshui: one(() => import('./tools/MenshuiTool').then((m) => m.MenshuiTool)),
+};
+/** 全部先取好：测试里一画就要有。 */
+export const readyTools = () => Promise.all([...Object.values(ONES), SaveTa, SetPick].map((x) => x.preload())).then(() => Promise.all([readyLate(), readyShare()]));
+
+/** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
+export default function Tools({ id, trial, spent }: { id: string; trial?: boolean; spent?: boolean }) {
+  const [used, setUsed] = useState(!!spent);
+  const [tail, setTail] = useState<HTMLElement | null>(null);
+  const [saved, setSaved] = useState(() => (spent || toolLeft(id) !== null ? toolSaved(id) : undefined));
+  // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
+  const [store] = useJiaStore();
+  if (!trial) return <ToolOf id={id} />;
+  // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
+  const below = used && saved !== undefined && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
+  const ctx: Trial = { spent: used, saved, tail: below ? tail : null, note: trialNote(id, used, below), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
+  return (
+    <TrialCtx.Provider value={ctx}>
+      {used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
+      <ToolOf id={id} />
+      <div ref={setTail} />
+    </TrialCtx.Provider>
+  );
+}
+function ToolOf({ id }: { id: string }) {
+  const [store] = useJiaStore();
+  const One = ONES[id] ?? ONES.hehun;
+  // 表单画出来以后，出结果、分享要用的在后台下好
+  useEffect(() => afterFirstView(() => { void readyLate().catch(() => {}); void readyShare().catch(() => {}); }), []);
+  // 坐向工具换一套「我家」就重新带入（朝向、生日都按新的一套）；起名只用孩子生日按钮，不必重来
+  return <One key={id === 'zuoxiang' || id === 'wojia' ? store.cur : id} />;
+}

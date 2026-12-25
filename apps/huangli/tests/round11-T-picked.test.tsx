@@ -7,7 +7,8 @@ import { notices } from '../src/domain/remind';
 import { errandOf } from '../src/domain/errand';
 import { leftSay } from '../src/domain/countdown';
 import { loadStore, putJia } from '../src/services/jia';
-import { addPicked, badPicks, comingDates, dropPicked, keepChange, pickChanges, readPicked, setPicked, whyOf } from '../src/services/picked';
+import { addPicked, comingDates, dropPicked, readPicked, setPicked } from '../src/services/picked';
+import { badPicks, keepChange, pickChanges, whyOf } from '../src/services/pickedCheck';
 import { keepFromUrl } from '../src/ui/AddToCalendar';
 import { askedName, PickChanges, PickThis } from '../src/ui/PickedDays';
 

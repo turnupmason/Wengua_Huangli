@@ -18,6 +18,7 @@ import { hehun, type HehunTables } from '../src/domain/hehun';
 import Tools, { HUN_BEST, hehunWhen, spanOf } from '../src/ui/dianji/Tools';
 import { nextGzDay } from '../src/ui/dianji/Markdown';
 import { PAY_NOTE } from '../src/domain/products';
+import { toolsSrc } from './toolsSrc';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const doc = (p: string) => readFileSync(resolve(DOCS, p), 'utf8');
@@ -128,7 +129,7 @@ describe('E-06～E-11 解梦', () => {
     expect(matchZhougong(zg, '梦见蛇缠在身上').filter((e) => !LOOSE.has(e)).map((e) => e.ju)).toContain('蛇绕身者生贵子');
   });
   it('E-10：没对上时举的例子不再用刚搜的词', () => {
-    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/DREAM_EXAMPLES\.filter\(\(w\) => !q\.includes\(w\)/);
+    expect(toolsSrc()).toMatch(/DREAM_EXAMPLES\.filter\(\(w\) => !q\.includes\(w\)/);
   });
   it('E-11：祖母一条读得通', async () => {
     const all = await dreamIndex(files, {});
@@ -167,7 +168,7 @@ describe('E-12～E-22 推算、起名', () => {
     expect(spanOf('2027-03-01', '').年).toBe('那一年（2027年）');
   });
   it('E-17a、E-18、E-19：朝向配日子与选日子同口径', () => {
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
     expect(t).toMatch(/\.\.\.\(hl && good \? \[\['好时辰'/); // 第十轮 p22-4 v10-N7：不宜的日子不再列好时辰，只说换一天
     expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">\{tidy\("免费试用列前三名/);

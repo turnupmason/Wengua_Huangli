@@ -1,18 +1,19 @@
 /** 推算「起名」：看一个名字的笔画五格、读音、用字，或按生日配名。字表在本机解开（domain/qiming.ts）。 */
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { openAccount } from '../../AccountFrame';
-import { shareCard, copyWords, CARD_NOTE } from '../toolShare';
-import { shareBase } from '../../../domain/calendarShare';
+import { shareCard, copyWords } from '../toolShareLazy';
+import { CARD_NOTE } from '../../../domain/shareLimit';
+import { shareBase } from '../../../domain/shareBase';
 import { jiaDue, useJia, useJiaStore, isLichunDay } from '../../../services/jia';
 import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
-import { Solar } from 'lunar-javascript';
+import type { Solar as SolarType } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
 import { Answer, More, Tag, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
-import { SetPick, inRange, qmTables } from '../Tools';
+import { SetPick, inRange, qmTables } from '../toolBase';
 import './Qiming.css';
 import { DateBox } from '../../DateBox';
 
@@ -22,10 +23,13 @@ interface PeiziZi { z: string; wx: string; wxs: string; sex: string | null; lei:
 const WXS: Record<string, string> = { 易经与起名: '《易经与起名》', 五行起名详解: '《五行起名详解》', '五行起名详解·偏旁': '《五行起名详解》看偏旁', '五行起名详解·读音': '《五行起名详解》看读音' };
 interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, readonly [string, string]>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string>; sx: { b095: Parameters<typeof shengxiaoParts>[1]; b094: Parameters<typeof shengxiaoParts>[2] }; yue: Record<string, string> }
 let qmP: Promise<QmData> | null = null;
+/** 历法库和字表都在表单出来以后才下（慢网先看得见要填的框）。没到之前排不了八字，点「测算」会等它。 */
+let Solar: typeof SolarType;
+const loadSolar = async () => { Solar ??= (await import('lunar-javascript')).Solar; };
 /** 发出去的链接只写「朋友发来的」，不带名字和生日。 */
 const friendUrl = () => `${shareBase()}#/tuisuan/qiming?from=1`;
 const loadQm = () => {
-  qmP ??= qmTables().then((t) => {
+  qmP ??= Promise.all([qmTables(), loadSolar(), import('pinyin-pro')]).then(([t]) => {
     const b095 = (t['B095-zidian.json'] as unknown as { entries: B095Zi[] }).entries;
     const peizi = (t['qiming-peizi.json'] as unknown as { zi: PeiziZi[] }).zi;
     return {
@@ -105,7 +109,7 @@ function jieNear(date: string): string {
   return `${s.getMonth()}月${s.getDay()}日交${near.getName()}，在这天以前、以后出生，月柱不一样。`;
 }
 function shengxiaoOf(date: string, time: string): string {
-  if (!date || !inRange(date)) return '';
+  if (!date || !inRange(date) || !Solar) return '';
   const p = split(date, noonOr(date, time));
   try {
     return Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getYearShengXiaoByLiChun() as string;
@@ -192,8 +196,13 @@ export default function QimingTool() {
   const resRef = useReveal(busy || favIn ? null : data === 'net' ? 'net' : ran);
   const set = (p: Partial<QmForm>) => { setFavIn(false); setForm({ ...form, ...p }); };
   // 有收藏时先取字表，进页面就能看到收藏的名字（第四轮 I-50）
+  // 慢网（2026-12-25）：表单先出来，字表、拼音、历法库随后在后台下，点「测算」时多半已经到了；没到就等，按钮上写「正在取字」
+  const [got, setGot] = useState(!!Solar);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (fav.length) loadQm().then((d) => setData((x) => x ?? d), () => {});
+    if (trial?.spent && !fav.length) return;
+    void loadSolar().then(() => setGot(true), () => {});
+    void loadQm().then((d) => { setReady(true); if (fav.length) setData((x) => x ?? d); }, () => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 「我的」点「收藏的名字」进来：停在那张单子上，不从空表单找起（r23-C）
   useEffect(() => { if (data && data !== 'net' && /[?&]fav=1/.test(location.hash)) [0, 300, 900].forEach((ms) => setTimeout(() => requestAnimationFrame(() => { if (!/[?&]fav=1/.test(location.hash) || (ms && Math.abs(scrollY - favY.current) > 2)) return; const el = document.getElementById('qm-fav'); el?.scrollIntoView?.({ block: 'start' }); el?.focus?.({ preventScroll: true }); favY.current = scrollY; }), ms)) /* 上回的结果晚一步出来会把它顶下去，自己没滑动过的再对一次（r23e-3） */; }, [!data]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -711,7 +720,7 @@ export default function QimingTool() {
           </section>
         
   );
-  const sx = shengxiaoOf(form.date, form.time);
+  const sx = got ? shengxiaoOf(form.date, form.time) : '';
   return (
     <div className="dj-tool qm-tool">
       {friend && <p className="alm-state" role="note">{tidy('朋友在这里给孩子起了名，你也可以试一个。')}</p>}
@@ -719,6 +728,7 @@ export default function QimingTool() {
         title="名字"
         onRun={() => run()}
         busy={busy}
+        busyLabel={ready ? undefined : '正在取字…'}
         stale={stale}
         note={keptParts().includes('home') ? '只在这台设备上计算。收藏的名字，你的账号里也有一份。' : '只在这台设备上计算，姓名和生日都不上传。'}
       >
