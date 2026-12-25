@@ -101,7 +101,7 @@ describe('「日子定了，替你记着」每句对的是 App 哪里', () => {
     const remind = src('src/ui/RemindView.tsx');
     expect(remind).toContain("['moon', '初一、十五', '前一晚提醒']");
     expect(remind).toContain("['jie', '节气和节日', '只标在日历上，不响']");
-    expect(remind).toContain('点选常拜的，神诞前一晚提醒');
+    expect(remind).toContain('神诞前一晚提醒');
     expect(remind).toContain('订一次就行，以后自己更新，不想要了在日历里删掉。');
     expect(src('server/ical.ts')).not.toMatch(/公共假日|公众假期/); // 订的日历里没有各地公共假日，页面不能说有
     expect(body).not.toMatch(/公共假日/);

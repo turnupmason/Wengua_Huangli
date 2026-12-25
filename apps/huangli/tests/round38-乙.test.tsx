@@ -93,8 +93,8 @@ describe('装修那条线、约人、分享的字', () => {
   });
   it('平常日子图上写「大事另挑日子」，复制的字也是这一句', () => {
     const t = { ji: [], jiMore: false, jiNote: '逢月忌日' };
-    expect(jiBody({ ...t, yi: [], summary: '总的来说：上班、出门照常，大事另挑日子。' })).toBe('大事另挑日子（逢月忌日）');
-    expect(jiBody({ ...t, yi: ['祭祀'], summary: '总的来说：宜祭祀；上班、出门照常，别的大事另挑日子。' })).toBe('大事都不宜（逢月忌日）');
+    expect(jiBody({ ...t, yi: [] })).toBe('大事另挑日子（逢月忌日）');
+    expect(jiBody({ ...t, yi: ['祭祀'] })).toBe('大事都不宜（逢月忌日）');
     expect(jiBody(t)).toBe('大事都不宜（逢月忌日）');
   });
 });

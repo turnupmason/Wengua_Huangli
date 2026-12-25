@@ -3,12 +3,13 @@ import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
-import { hasNativeBridge } from '../services/platform';
+import { TO_BROWSER, hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
 import { HUSH, isSecret } from '../domain/secret';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { loadStore } from '../services/jia';
+import { withBits } from '../services/calBits';
 import { comingDates, markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
@@ -32,7 +33,7 @@ async function addNative(d: IcsDay): Promise<string | null> {
 }
 
 /** 没给日历权限时的一句；后面跟「打开手机设置」（D-0047 交主线 B3）。 */
-export const NO_CALENDAR = '没有日历权限。到手机「设置」里找到「问卦•黄历」，打开「日历」后再点一次。';
+export const NO_CALENDAR = '手机没允许加日历，现在加不进去。到手机「设置」里找到「问卦•黄历」，打开「日历」再点一次。';
 /** 黄历 App 一次加好几天（做七排期）：苹果分享面板里没有「日历」，直接写进系统日历（CalendarPlugin.addMany，只要写入权限）。不是 App 回 null。 */
 async function addMany(days: IcsDay[]): Promise<string | null> {
   if (!hasNativeBridge()) return null;
@@ -52,19 +53,20 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
   try {
     const say = (d: IcsDay): IcsDay => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) });
     const hid = days.map((d) => (d.every ? d : hushDay(d, pickOf(d.url).ev?.id)));
-    const list = hid.map((d) => ({ ...say(d), ...(isLate(d) ? { late: true as const } : {}) }));
+    const list = hid.map((d) => ({ ...withBits(say(d)), ...(isLate(d) ? { late: true as const } : {}) }));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) { if (native) haptic(/^没/.test(native) ? 'bad' : 'ok'); return native; }
     // 标题写着「你记下的事」的，下载的文件、那句回话也不写真名（r24h-5：「文件」App 里、下载提示上旁人看得见「辞职.ics」）
     const name = hid.some((d) => d.title === HUSH) && (hid.length < 2 || isSecret(name0)) ? HUSH : name0;
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
     const one = list.length === 1 ? list[0] : undefined, n = [one?.ahead || []].flat(), some = list.some((d) => d.morning), all = list.every((d) => d.morning);
-    const at = one?.every ? '那天到点' /* 给家里打电话那条（32h） */ : list[0]?.every ? `每天${list[0].every} 8 点` /* L06g-1 */ : !one && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : !one && some && !all ? '前一天晚上 8 点或者当天上午 10 点' : !one && !some && list.every((d) => d.ahead) ? '每个日子提前几天和前一天晚上 8 点' /* r36f-6 */ : one?.late ? (one.at ? '当天提前 2 小时' : '当天早上 8 点') : `${one?.monthly ? '每月' : ''}${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}${all ? '当天上午 10 点' /* r06-32-5 */ : `前一天晚上 8 点${one?.dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}`}${one?.then ? '、第二天上午 10 点' : ''}`;
+    const at = list[0]?.every && list.length > 1 && list.every((d) => d.date.endsWith('-01')) ? '每月 1 号晚上 8 点' : one?.every ? '那天到点' /* 给家里打电话那条（32h） */ : list[0]?.every ? `每天${list[0].every} 8 点` /* L06g-1 */ : !one && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : !one && some && !all ? '前一天晚上 8 点或者当天上午 10 点' : !one && !some && list.every((d) => d.ahead) ? '每个日子提前几天和前一天晚上 8 点' /* r36f-6 */ : one?.late ? (one.at ? '当天提前 2 小时' : '当天早上 8 点') : `${one?.monthly ? '每月' : ''}${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}${all ? '当天上午 10 点' /* r06-32-5 */ : `前一天晚上 8 点${one?.dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}`}${one?.then ? '、第二天上午 10 点' : ''}`;
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
       return '在弹出的单子里选「日历」；没有的话先「存储到文件」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
     }
+    if (inChat()) return `没能放进日历：这里打开的网页存不了文件。${TO_BROWSER}，再点一次就好。`; // 原来说「已下载」、还记成放过了，其实什么也没有
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
     a.download = file.name;

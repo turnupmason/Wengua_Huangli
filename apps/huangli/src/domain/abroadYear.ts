@@ -11,7 +11,7 @@ import { isOfficeDay, publishedHoliday, type HolidayRegion } from './holidayTabl
 
 export interface AbroadOpt { solo?: boolean; /** 家里有白事的头一年：不提春联、拜年、红包 */ mourn?: boolean; /** 记着爸爸、妈妈忌日的：不写「给爸妈买」 */ gone?: boolean; /** 家里哪天送灶，同 guonian() */ zao?: '23' | '24'; tz?: string; /** 那边放哪里的假（services/holidayRegion.ts），给空只看星期几 */ region?: HolidayRegion | '' }
 /** key 存做没做，改字不改它；on：从哪天起做；title 不过 13 个字，用的字自带宋体里都有（tests/round40-16）；short：首页那一行写的；go：[去处, 叫什么]。 */
-export interface AbroadItem { key: string; on: string; title: string; short: string; how: string; go?: [string, string] }
+export interface AbroadItem { key: string; on: string; /** 正日子和起始日不是一天的（元宵） */ day?: string; title: string; short: string; how: string; go?: [string, string] }
 export interface AbroadYear { /** 哪一年的年，存做没做用 */ year: string; eve: string; spring: string; items: AbroadItem[] }
 
 const day = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
@@ -74,7 +74,7 @@ export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
     !solo && { key: '约好', on: plus(eve, -2), title: '和家里约好，除夕几点视频', short: '约好除夕几点视频', how: tonight.plan },
     { key: '除夕', on: eve, title: solo ? '除夕：吃顿好的，和家里视频' : '除夕：吃年夜饭，和家里视频', short: '吃年夜饭，和家里视频', how: solo ? '家里开饭那会儿打过去，隔着屏幕一起吃；零点再说一声新年好。' : tonight.on },
     { key: '初一', on: spring, title: solo ? (mourn ? '初一：打个电话，出门走走' : '初一：拜年，出门走走') : mourn ? '初一：给家里打个电话' : '初一：拜年，先看那边几点', short: mourn ? '给家里打个电话' : '拜年', how: solo ? '给长辈打个电话；也没回去的朋友，约出来吃顿饭。' : `${firstSay(spring, tz)}这边的朋友，约出来吃顿饭。` },
-    { key: '元宵', on: plus(spring, 1), title: '元宵：煮碗汤圆，年就过完了', short: '煮碗汤圆', how: `${today === lantern ? '今天就是元宵' : `元宵是${day(lantern)}`}。超市冻着的就行，芝麻的、花生的各来几个；给家里打个电话，问问他们吃了什么馅的。` },
+    { key: '元宵', on: plus(spring, 1), day: lantern, title: '元宵：煮碗汤圆，年就过完了', short: '煮碗汤圆', how: `${today === lantern ? '今天就是元宵' : `元宵是${day(lantern)}`}。超市冻着的就行，芝麻的、花生的各来几个；给家里打个电话，问问他们吃了什么馅的。` },
   ];
   return { year: spring.slice(0, 4), eve, spring, items: items.filter((x) => !!x) };
 }
@@ -92,7 +92,7 @@ export function spanSay(y: AbroadYear, i: number, today: string): string {
 /** 放进手机日历用（给日期、标题、备注）：还没做的、还没过去的每件一条。 */
 export const abroadCal = (today: string, o: AbroadOpt = {}, done: (key: string) => boolean = () => false): { date: string; title: string; note: string }[] => {
   const y = abroadYear(today, o), i = nowAt(y, today);
-  return y.items.filter((x, n) => n >= i && !done(x.key)).map((x) => ({ date: x.on < today ? today : x.on, title: x.title, note: x.how }));
+  return y.items.filter((x, n) => n >= i && !done(x.key)).map((x) => ({ date: x.day ?? (x.on < today ? today : x.on), title: x.title, note: x.how }));
 };
 /** 发给一起过年的人：一件一行，不带自己的资料。 */
-export const abroadText = (y: AbroadYear, head: string): string => [head, ...y.items.map((x) => `${mdOf(x.on)} ${weekOf(x.on)}起，${x.title}。${x.how}`.replace('起，除夕：', '，除夕：').replace('起，初一：', '，初一：'))].join('\n');
+export const abroadText = (y: AbroadYear, head: string): string => [head, ...y.items.map((x) => `${mdOf(x.day ?? x.on)} ${weekOf(x.day ?? x.on)}起，${x.title}。${x.how}`.replace(/起，(?=(小年|除夕|初一|元宵)：)/, '，'))].join('\n');

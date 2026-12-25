@@ -3,6 +3,8 @@ import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-l
 import { useNow } from '../src/services/now';
 import { App } from '../src/ui/App';
 import Tools from '../src/ui/dianji/Tools';
+import { loadCommissions, newCommission, saveCommission } from '../src/domain/pro';
+import { ProView } from '../src/ui/ProView';
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); });
@@ -100,3 +102,45 @@ describe('8.04 推算里默认填今天、此刻的格子', () => {
     expect(last().value).toBe('2027-03-08');
   });
 });
+
+describe('8.17 浏览器标签上写的是哪一页', () => {
+  it('选了事的写那件事，推算、典籍里写到哪一项；换来换去跟着换', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal('scrollTo', () => {});
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('offline'))));
+    Element.prototype.scrollIntoView = () => {};
+    location.hash = '#/pick?e=titou';
+    render(<App />);
+    const go = async (h: string, t: string) => { act(() => { location.hash = h; window.dispatchEvent(new HashChangeEvent('hashchange')); }); await waitFor(() => expect(document.title).toBe(`${t} - 问卦•黄历`), { timeout: 15000 }); };
+    await go('#/pick?e=titou', '理发哪天好');
+    await go('#/pick?e=anzang', '安葬哪天好');
+    await go('#/pick', '选日子');
+    await go('#/tuisuan', '推算');
+    await go('#/tuisuan/shendan', '神诞与斋日');
+    await go('#/tuisuan', '推算');
+    await go('#/wode', '我的');
+  }, 40000);
+});
+
+describe('8.02 同一张日课单开在两个标签页', () => {
+  const base = { ...newCommission('marriage', '2027-01'), office: '某某堂', master: '某师傅', client: '甲先生' };
+  const view = () => render(<ProView query={`c=${base.id}`} entitlement="free" onRetryEntitlement={() => {}} />);
+  /** 另一个标签页存了一笔 */
+  const other = (f: () => void) => act(() => { f(); window.dispatchEvent(new StorageEvent('storage', { key: 'huangli.pro.v1' })); });
+  it('那边刚填的，这边再改一笔不会盖掉', () => {
+    saveCommission(base);
+    const r = view();
+    other(() => { saveCommission({ ...base, office: '那边改的堂' }); });
+    const box = r.getByDisplayValue('甲先生');
+    fireEvent.change(box, { target: { value: '乙先生' } });
+    fireEvent.blur(box);
+    expect(loadCommissions().map((c) => [c.client, c.office])).toEqual([['乙先生', '那边改的堂']]);
+  });
+  it('那边把它删了：这边正开着的不会一下没了', () => {
+    saveCommission(base);
+    const r = view();
+    other(() => { localStorage.setItem('huangli.pro.v1', '[]'); });
+    expect(r.getByDisplayValue('甲先生')).toBeTruthy();
+  });
+});
+

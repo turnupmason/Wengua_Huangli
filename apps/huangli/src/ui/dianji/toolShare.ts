@@ -5,7 +5,7 @@
 import { follow } from '../../domain/fanti';
 import { haptic } from '../../services/haptic';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
-import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, footH, noWidow, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, tailHalf, wrapRows as wrapLine } from '../../domain/shareImage';
+import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, tailHalf } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -35,7 +35,7 @@ const SANG = '#4a4a46';
 export const cardInk = (x: Pick<ToolCard, 'sang'>) => (x.sang ? { ink: SANG, bg: '#fafaf8' } : { ink: '#1d2c28', bg: '#fffcf4' });
 /** 折行，超过 maxRows 行截断加省略号（第八轮 U3：和今日、选日子的分享图同一个折行，数字、时辰、年份、括号短注不拆；末行不留孤字）。 */
 export function wrapRows(measure: (s: string) => number, text: string, width: number, maxRows: number): string[] {
-  const rows = noWidow(wrapLine(measure, text, width), text);
+  const rows = fold(measure, text, width);
   // f30-5：倒数第二行逗号后只剩一两个字（「…（三月十三），按农｜历过世那天算」）：挪到末行，从逗号后断
   const n = rows.length, a = rows[n - 2] ?? '', k = Math.max(a.lastIndexOf('，'), a.lastIndexOf('；')), tail = a.slice(k + 1);
   if (k > 0 && tail && tail.length <= 2) {
@@ -99,7 +99,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const rows = x.list ? say.map((l) => wrapRows(m, l, ROW.width, 10)) : []; // 末行孤字 wrapRows 里已管
   // 三块话：先量，放得下才印
   type Block = { label: string; rows: string[]; h: number };
-  const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 10); return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
+  const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 99) /* 不截：放不下的整块不印 */; return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
   const tall = (bs: Block[]) => bs.reduce((n, b) => n + b.h, 0) + GAP * Math.max(0, bs.length - 1);
   const gaps = headH ? 4 : 2, room = 1440 - PAD - foot - y0 - headH - gaps * AIR;
   const all = x.list ? [] : say.filter((l) => !big.length || partOf(l)[1] !== partOf(x.big)[1] /* 和大字说的是同一句的不再说一遍 */).map(block), kept = new Set<Block>();
@@ -136,7 +136,8 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
     if (i) { ctx.fillStyle = RULE; ctx.fillRect(IL, y - GAP / 2 - 1, IR - IL, 2); }
     if (b.label) { ctx.font = `36px ${SANS}`; ctx.fillStyle = '#6e675b'; ctx.textAlign = 'left'; ctx.fillText(b.label, IL, y + 32); }
     ctx.font = `600 ${BODY}px ${SERIF}`;
-    b.rows.forEach((r, k) => line(r, IL, y + (b.label ? 90 : 38) + k * LINE, BODY));
+    if (blocks.length === 1 && !b.label && b.rows.length === 1) center(b.rows[0], y + 38, `600 ${BODY}px ${SERIF}`, BODY, main); // 只有一句的跟着大字居中（「往后也好好过」）
+    else b.rows.forEach((r, k) => line(r, IL, y + (b.label ? 90 : 38) + k * LINE, BODY));
     y += b.h + GAP;
   });
   paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: x.note, accent: cardInk(x).ink });
@@ -156,7 +157,7 @@ export async function shareCard(x: ToolCard) {
   return sharePng(paint(x), `问卦黄历-${x.file}.png`);
 }
 
-/** 只画不送：选日子免费预告那一天的分享图（按钮自己出预览）。 */
+/** 只画不送：「今天对我」、满 100 天那两张（按钮自己出预览）。 */
 export const toolCardFile = (x: ToolCard) => renderPng(paint(x), follow(`问卦黄历-${x.file}.png`));
 
 /** 用户选择的是复制，失败时保留当前页面和原文。 */

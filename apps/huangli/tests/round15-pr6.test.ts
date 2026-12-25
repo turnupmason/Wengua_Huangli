@@ -123,7 +123,7 @@ describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () =>
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     expect(pro).toContain('const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日[：（]/.test(x)) : [];'); // 第九轮 J5：寅日那句改成同卡头的说法（yinDay）
     expect(pro).toContain('const heed = heed0.filter((x) => !folk.includes(x));');
-    expect(pro).toContain('{folk.map((x) => <small key={x} className="c">{tidy(x)}</small>)}');
+    expect(pro).toMatch(/\{!top && folk\.filter\(.+\.map\(\(x\) => <small key=\{x\} className="c">\{tidy\(x\)\}<\/small>\)\}/); // 第三十三批：推荐那张上面已说过的不再列一遍
   });
 });
 

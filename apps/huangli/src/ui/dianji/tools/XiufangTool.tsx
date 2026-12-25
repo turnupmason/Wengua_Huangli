@@ -4,7 +4,7 @@
  * 页面（创始人 2026-12-16 小白看得懂）：先答「要动的这一方能不能动」，再一张房子平面九宫格（可以动／有煞要化解／不宜动／吉方），
  * 二十四山总表、各书异说、出游日、制法都收进「展开」。
  */
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Solar } from 'lunar-javascript';
 import { tidy, Zw } from '../../tidy';
 import { CompassGo, canCompass } from '../../CompassGo';
@@ -54,7 +54,7 @@ const short = (xs: Item[], drop: RegExp): ReactNode => {
   const out: ReactNode[] = [];
   for (const k of ['bu', 'zhi', 'xiao', 'ji'] as const) {
     const g = xs.filter((i) => i.kind === k).map((i) => i.name.replace(drop, ''));
-    if (g.length) out.push(<Fragment key={k}>{out.length ? '；' : ''}{`${({ bu: '不宜动', zhi: '有煞', xiao: '小煞', ji: '吉' })[k]}：`}{g.map((n, i) => <span key={n} className="alm-nw">{n}{i < g.length - 1 ? '、' : ''}</span>)}</Fragment>);
+    if (g.length) out.push(<span key={k} style={{ display: 'block' }}>{`${({ bu: '不宜动', zhi: '有煞', xiao: '小煞', ji: '吉' })[k]}：`}{g.map((n, i) => <span key={n} className="alm-nw">{n}{i < g.length - 1 ? '、' : ''}</span>)}</span>); // 一等一行：原来「有煞：伏兵；吉：六白」连着写，折行时标签和名字拆开
   }
   return out.length ? out : '无';
 };
@@ -113,12 +113,12 @@ export const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   const all = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
   const kind = g === 'ji' ? '吉神' : '凶神';
   // 吉神的名字不吓人，直接点名（原来只说「这里有 2 个吉神」）
-  if (g === 'ji') return `有吉神照到（${all.slice(0, 2).join('、')}${all.length > 2 ? ` 等 ${all.length} 个` : ''}）`;
+  if (g === 'ji') return `有吉神照到（${all.slice(0, 2).join('、')}${all.length > 2 ? `等 ${all.length} 个` : ''}）`;
   const xs = [...new Set(all.map((n) => SOFT[n] ?? n).filter(Boolean))], n = all.length;
   const known = xs.filter((x) => GLOSS[x]).slice(0, 2);
   if (!xs.length) return `这里有 ${n} 个凶神，名字在下面「这一方为什么这样说」里`;
-  if (!known.length) return `这里有${xs.slice(0, 2).join('、')}${n > Math.min(2, xs.length) ? ` 等 ${n} 个` : ''}（${kind}）`;
-  return `这里有${known.map((x) => (seen.has(GLOSS[x]) ? x : (seen.add(GLOSS[x]), `${x}（${GLOSS[x]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${n > known.length ? ` 等 ${n} 个${kind}` : ''}`;
+  if (!known.length) return `这里有${xs.slice(0, 2).join('、')}${n > Math.min(2, xs.length) ? `等 ${n} 个` : ''}（${kind}）`;
+  return `这里有${known.map((x) => (seen.has(GLOSS[x]) ? x : (seen.add(GLOSS[x]), `${x}（${GLOSS[x]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${n > known.length ? `等 ${n} 个${kind}` : ''}`;
 };
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
 const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
@@ -175,7 +175,7 @@ export default function XiufangTool() {
     const fang = form.where === '中' ? '中' : form.fang;
     if (!fang) {
       setRes(null);
-      return fail('fang', '先选要动工的是哪一方，再点「看方位」。');
+      return fail('fang', '先选要动工的是哪一方。');
     }
     if ((form.where === '前' || form.where === '后') && !form.shan) {
       setRes(null);
@@ -297,12 +297,13 @@ export default function XiufangTool() {
                 items={[
                   ...(all === 'bu' || all === 'zhi' ? [
                     fix || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : '往后一年里这一方每个月都有忌，能不动就先不动。'),
-                    ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修这几边。`] : []),
+                    ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修${okFang.length > 1 ? "这几边" : "这一边"}。`] : []),
                     tidy(['这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，拿着单子请师傅看怎么化解。']),
                   ] : []),
                   '只是打孔、挂画、装柜子、换灯、刷墙，不算动土，照常做。',
                   ...(expecting(jia, nowParts().date) ? ['家里有孕妇：打孔、钉钉子避开当天胎神那一处就行，在哪边看「今日」页的「胎神」；是老讲究，没有医学依据。'] : []),
                   tidy(["哪天动土，", <a className="dj-inline" href={`#/pick?e=dongtu${span ? `&m=${span.a.slice(0, 7)}` : ''}`}>去挑破土动工的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么，不写界面路径 */
+                  tidy(['不动工也想摆顺的，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
               <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} lines={((ps: string[], rest: string[]) => (ps.length + rest.length > 5 ? [ps.join('；'), ...rest] : [...ps, ...rest]) /* 最多五条（D-0047 第 53 条）：三段、屋前屋后、改到哪个月都有时，三段并成一条 */)(res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), [...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), `看的是${span ? `${start}到${end}` : `${res.y}年全年（从立春算起）`}`, ...(fix ? [fix.replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */])} />
@@ -356,7 +357,7 @@ export default function XiufangTool() {
               )}
 
               {(has(/戊己|大月建|小月建|丙丁独火|月游火|太岁/) || res.other.length > 0) && (
-                <More title="各书的不同说法">
+                <More title="各书说法不一样的地方">
                   <p>{tidy('上面照官修的《协纪辨方书》；别的书说得不一样的，列在下面，供参考。')}</p>
                   {has(/戊己/) && <p>{tidy('戊己煞（都天）：《协纪辨方书》引《选择宗镜》说戊己方必不可修；这部书的编者说这本是误传，不必忌。')}</p>}
                   {has(/大月建/) && <p>{tidy(`大月建：《协纪辨方书》引《选择宗镜》说所到一方必不可修；这部书的编者说只有它回到本宫（叫「还位」）、带戊己或五黄、或飞入正中时才要避${ue ? `；这个月${huanwei ? '正是还位' : '不是还位'}` : ''}。`)}</p>}

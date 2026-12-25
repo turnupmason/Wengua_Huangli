@@ -1,6 +1,7 @@
 /** 分享图预览窗里的内容：图、换个样子、换一句、带不带二维码、发或存。点了分享才取，连样式一起，不占首屏（ShareButtons.tsx SharePreview 是外壳）。 */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { deliverPng, lookAt, looksOf, nextOf, noQr, redrawOf, setLook, setNoQr, shortOf, tipOf, type Looks } from '../domain/shareDelivery';
+import { inChat } from '../services/platform';
 import { scrollBehavior } from './motion';
 import { tidy, tidyUser } from './tidy';
 import './share-preview.css';
@@ -9,6 +10,12 @@ function Pic({ file, alt, hide }: { file: File | null; alt: string; hide?: boole
   const [url, setUrl] = useState('');
   useEffect(() => {
     if (!file) return setUrl('');
+    if (inChat()) { // 微信里只能长按存图，长按认的是 data: 的图，blob: 的存不下来
+      const r = new FileReader();
+      r.onload = () => setUrl(String(r.result));
+      r.readAsDataURL(file);
+      return () => { r.onload = null; };
+    }
     const u = URL.createObjectURL(file);
     setUrl(u);
     return () => URL.revokeObjectURL(u);
@@ -63,7 +70,7 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
     if (i !== at) pick(i);
   };
 
-  const canShare = !!cur && !!navigator.canShare?.({ files: [cur] });
+  const canShare = !!cur && !!navigator.canShare?.({ files: [cur] }), hold = !canShare && inChat(); // 微信里点「保存图片」没反应，只能长按
   const deliver = async () => {
     if (!cur) return;
     const r = await deliverPng(cur);
@@ -114,9 +121,9 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
           </div>
         </>
       ) : <div className="share-one"><Pic file={cur} alt="要分享的图片" /></div>}
-      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(tipOf.get(src) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
+      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(hold ? `${tipOf.get(src) ?? ''}长按图片，就能发给朋友、存进相册。` : tipOf.get(src) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
       <div className="share-preview-btns">
-        <button type="button" onClick={deliver} disabled={!cur}>{canShare ? '分享' : '保存图片'}</button>
+        {!hold && <button type="button" onClick={deliver} disabled={!cur}>{canShare ? '分享' : '保存图片'}</button>}
         {looks.long && <button type="button" className="is-plain" disabled={busy} onClick={swap}>{tall ? '换短版' : '换长图'}</button>}
         <button type="button" className="is-plain" onClick={close}>关闭</button>
       </div>

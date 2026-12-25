@@ -30,10 +30,10 @@ describe('「别的」记还没到的日子（N38）', () => {
     expect(homeDays([day({ from: '2027-01-04', lead: 7 })], '2026-12-23')[0]).toMatchObject({ tell: '2026-12-28', plain: true });
     expect(homeDays([day({ from: '2027-01-04', lead: 14 })], '2026-12-23')[0].tell).toBe('2027-01-01');
   });
-  it('提醒只报日子，不叫人吃饭；结婚纪念日照旧', () => {
+  it('提醒只说一声，不叫人吃饭；结婚纪念日照旧', () => {
     const say = (x: FamilyDay) => notices({ birth: true }, '2026-12-23T12:00', { days: [], picked: [], home: homeDays([x], '2026-12-23') }).map((n) => `${n.title}｜${n.body}`).join('\n');
     const car = say(day({ from: '2027-01-04', lead: 7 }));
-    expect(car).toContain('今天是车险到期｜1月4日（周一）。');
+    expect(car).toContain('今天车险到期｜别忘了。' /* 5.11：不是节日、生日的不说「是」；「今天」后面不再写一遍日期 */);
     expect(car).not.toMatch(/周年|吃顿饭/);
     expect(say(day({ kind: 'wed', name: '', from: '2024-01-04' }))).toContain('一起吃顿饭吧');
   });

@@ -41,6 +41,16 @@ export function readLocal<T>(k: string): T | null {
     return null;
   }
 }
+/** 本机记的几样，样子不对的当没填过：存坏了的一项不能把整页带倒。 */
+const readText = (k: string, ok: RegExp): string => { const x = readLocal<unknown>(k); return typeof x === 'string' && ok.test(x) ? x : ''; };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** 坟背靠的方向；过世的人的生日。 */
+export const readFen = () => readText('huangli.fen', /^[壬子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥]$/);
+export const readWang = () => readText('huangli.wang', DAY);
+/** 圈出来能办的日子。 */
+export const readRest = (): string[] => { const x = readLocal<unknown>('huangli.restDays'); return Array.isArray(x) ? x.filter((d) => typeof d === 'string' && DAY.test(d)) : []; };
+/** 两位新人的生肖。 */
+export const readCouple = () => { const x = readLocal<Record<string, unknown>>('huangli.couple'), z = (v: unknown) => (typeof v === 'string' && v.length === 1 && ZHI12.includes(v) ? v : ''); return { bride: z(x?.bride), groom: z(x?.groom), noWengGu: x?.noWengGu === true, noFumu: x?.noFumu === true }; };
 
 /**
  * 从搜索进来的那个叫法（第十一轮 r09-8、r14-8）：搜「买车」选了签约交易，页面、倒数、日历、分享图都写「买车」；搜「领证」的直接按领证看。
@@ -85,7 +95,7 @@ export function tokenIdxOf(t: string | null | undefined, jia: Jia, kids: { birth
 }
 /** 本机记的「为谁办」（第五轮 B-03：这件事没选过，就用上次在别的事里选的）。 */
 /** 第七轮 x19（fix14 K11）：别的事里选的孩子不带过来（看病选了宝宝，理发不该按宝宝算）；带过来的只有大人。 */
-export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readLocal<string>(`huangli.who:${jia.name ?? ''}:${ev}`) ?? (FOR_WHO.has(ev) ? ((t) => (t === 'self' || t === '丈夫' || t === '妻子' ? t : null))(readLocal<string>(`huangli.who:${jia.name ?? ''}:*`)) : null);
+export const readWhoOf = (jia: Jia, ev: EventId | 'all') => readText(`huangli.who:${jia.name ?? ''}:${ev}`, /./) || (FOR_WHO.has(ev) ? ((t) => (t === 'self' || t === '丈夫' || t === '妻子' ? t : null))(readText(`huangli.who:${jia.name ?? ''}:*`, /./)) : null);
 
 export interface PickInput {
   event: EventId | 'all';
@@ -179,21 +189,21 @@ export function forName(event: EventId, jia: Jia, today: string): string {
 }
 /** 一组宜忌同时判十多件事。只在这一次计算内共用本机设置，下次渲染重新读取，避免沿用旧的一家人。 */
 export function pickDefaultsFor(jia: Jia, today: string) {
-  const saved = readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple');
+  const saved = readCouple();
   const engaged = engagedOf(jia);
   const places = readPlace();
-  const fen = readLocal<string>('huangli.fen') ?? '';
-  const wangBirth = readLocal<string>('huangli.wang') ?? '';
+  const fen = readFen();
+  const wangBirth = readWang();
   return (event: EventId) => {
     const place = placeFrom(places, jia, event);
     return pickArgs({
       event,
       jia,
       today,
-      bride: engaged ? engaged.bride : saved?.bride || '',
-      groom: engaged ? engaged.groom : saved?.groom || '',
-      noWengGu: !!(saved?.noWengGu || (jia.engaged && jia.noWengGu)),
-      noFumu: !!(saved?.noFumu || (jia.engaged && jia.noFumu)),
+      bride: engaged ? engaged.bride : saved.bride,
+      groom: engaged ? engaged.groom : saved.groom,
+      noWengGu: !!(saved.noWengGu || (jia.engaged && jia.noWengGu)),
+      noFumu: !!(saved.noFumu || (jia.engaged && jia.noFumu)),
       placeShan: jia.places?.find((p) => p.name === place)?.shan,
       whoSel: tokenIdxOf(readWhoOf(jia, event), jia, kidsFor(jia, event, today)),
       fen,

@@ -16,6 +16,7 @@
  *   会员资格在服务器上查（Supabase 的 memberships、内部会员与 RevenueCat 的 huangli_member），不信客户端说的。
  */
 import { wuhou } from '../src/domain/dayMore';
+import { jieWu } from '../src/domain/jieQuotes';
 import { duizhaoOf } from './duizhao';
 import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
@@ -178,7 +179,7 @@ export function leafOf(date: string, zhu?: Zhu): AlmanacLeafData {
     ...(zhu ? { xzWhy: [...new Set(zs.filter((r) => r.id !== 'shoumu' && r.id !== 'shengji').flatMap((r) => [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]))].slice(0, 3), xzWhyBy: Object.fromEntries(zs.map((r) => [r.id, [...(r.zonghe.xz?.veto ?? []), ...(r.zonghe.xz?.minor ?? [])]] as const).filter(([, w]) => w.length)) } : {}),
     ...((e) => (e ? { eclipse: e } : {}))(eclipseSay(date)),
     ...(xiao.length ? { xiao } : {}),
-    wu: wuhou(date),
+    wu: { ...wuhou(date), ...jieWu(date) }, // 过节、交节气那天和前两天，换成古书里的一句
   };
 }
 

@@ -93,6 +93,22 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
   }
   return out;
 }
+/**
+ * 手机日历里那条的叫法，认回是家里的哪个日子（32h-2：清掉以后从日历点「记回来」，生日、忌日、周年每年都来，不当一件要办的事）；认不出的给空。
+ * every：「家里的日子」放进去的，叫法认不出的（车险到期）也是每年的。自己的生日给空：那要填哪年生的。
+ */
+export function dayFrom(title: string, date: string, note = '', every = false): Omit<FamilyDay, 'id'> | undefined {
+  const moon = /没有三十/.test(note) ? { m: lunarMd(date).m, d: 30 } : lunarMd(date), sun = { m: Number(date.slice(5, 7)), d: /没有 2 月 29 日/.test(note) ? 29 : Number(date.slice(8)) };
+  const [, who = '', what = ''] = /^(.+?)的?(农历生日|生日|忌日)$/.exec(title) ?? [];
+  if (what) return who === '我' || who === '你' ? undefined : what === '忌日' ? { kind: 'ji', name: who, ...moon } : what === '生日' ? { kind: 'birth', name: who, ...sun, solar: true } : { kind: 'birth', name: who, ...moon };
+  const qi = /^(.+?)(?:[头二三四五六七]七|百日)$/.exec(title), nth = Number(/这是第 (\d+) 天/.exec(note)?.[1] ?? 0);
+  if (qi && nth) { const from = plus(date, 1 - nth); return { kind: 'ji', name: qi[1], ...lunarMd(from), from }; }
+  if (/^农历/.test(note) || (!every && /.圣诞$/.test(title))) return { kind: 'god', name: title.replace(/圣诞$/, ''), ...moon };
+  const n = Array.from({ length: 99 }, (_, i) => 99 - i).find((i) => title.endsWith(`${cnNum(i)}周年`)), from = n ? { from: yearsOn(date, -n) } : {}; // 从大往小找：「十一周年」不当成「一周年」
+  const [, own = '', kind = ''] = /^(.*?)(结婚|领证|搬家|开业)(?:.+周年|纪念日)$/.exec(title) ?? [];
+  if (kind) return { kind: ({ 结婚: 'wed', 领证: 'cert', 搬家: 'move', 开业: 'open' } as const)[kind as '结婚'], name: own, ...sun, ...from };
+  return n || every ? { kind: 'other', name: n ? title.slice(0, -`${cnNum(n)}周年`.length) : title, ...sun, ...from } : undefined;
+}
 /** 过世还不到百日的：往后的做七、百日（同做七排期）。 */
 export const zuoqiAhead = (x: FamilyDay, today: string): Occ[] =>
   x.kind === 'ji' && x.from && gap(today, x.from) < 100 ? zuoqi(x.from).filter((v) => !/周年/.test(v.label) && v.date >= today).map((v) => ({ date: v.date, title: `${x.name}${v.label}`, note: `过世当天算第一天，这是第 ${v.day} 天` })) : [];

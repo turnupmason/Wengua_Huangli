@@ -10,14 +10,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { EVENT_LIST, type AlmanacLeafData } from '../src/domain/almanacShared';
-import { leftSay } from '../src/domain/countdown';
+import { isDay, leftSay } from '../src/domain/countdown';
 import { mineDays } from '../src/domain/digest';
 import { plus } from '../src/domain/familyDays';
 import { icsCalendar } from '../src/domain/ics';
 import { priceText } from '../src/domain/products';
 import { notices } from '../src/domain/remind';
 import { comingDates } from '../src/services/picked';
-import { ringsOf, syncRemind } from '../src/services/remind';
+import { readRemind, ringsOf, syncRemind } from '../src/services/remind';
+import { calendarOf } from '../server/ical';
+import { askOut, duoWeekends, duoSay } from '../src/domain/duo';
+import { seasons } from '../src/domain/season';
+import { weekNotes } from '../src/domain/weekNote';
+import { exportAll, mineLines, readKeepFile } from '../src/services/keep';
 import { priceRows } from '../src/ui/AccountSheet';
 import { dayLead } from './lead-help';
 import { phone, server } from './round13-M-walk';
@@ -44,7 +49,7 @@ const PEOPLE: Record<string, { set: object; ls: Record<string, unknown> }> = {
   有店: {
     set: { ...ALL, gods: ['财神', '关公', '土地公'] },
     ls: {
-      'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1985-07-22', nvBirth: '1988-11-15', self: '男', lead: '男', places: [{ shop: true, shan: '子' }] }] },
+      'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1985-07-22', nvBirth: '1988-11-15', self: '男', lead: '男', places: [{ name: '店面', shop: true, shan: '子' }] }] },
       'huangli.picked.v1': { kaiye: ['2027-02-15'], qiyue: ['2027-01-08'], shoucai: ['2027-01-25'] },
       'huangli.picked.info.v1': { 'kaiye|2027-02-15': { n: '年后开工', a: '2026-12-20' }, 'qiyue|2027-01-08': { n: '续租', a: '2026-12-20' }, 'shoucai|2027-01-25': { a: '2026-12-20' } },
       'huangli.last.v1': 'kaiye',
@@ -106,6 +111,16 @@ describe('5.11 六份资料，60 天里会响的每一条', () => {
     const out = process.env.LIST_OUT;
     if (out) { mkdirSync(out, { recursive: true }); writeFileSync(`${out}/${who}.txt`, `【${who}】每天早上 10:05 打开一次，60 天里响了 ${daily.length} 条\n${text(daily)}\n\n\n【${who}】开好以后再没打开，响了 ${once.length} 条\n${text(once)}\n`); }
     expect(daily.length).toBeGreaterThan(20);
+    for (const n of [...daily, ...once]) {
+      const s = `${n.title}｜${n.body}`;
+      expect(n.body.length, `太长：${s}`).toBeLessThanOrEqual(100);
+      expect(s, s).not.toMatch(/是(交|付|还|收|续|出差|回老家|车险)|也有件|日子好，要办事|undefined|NaN|。。|，。/);
+      expect(n.body, s).not.toMatch(/^\d+月\d+日（周.）。$/);
+      // 接在别的事后面的「大事换一天」要带「今天」，不像是叫他把忌日换一天；冲他的后面不说「也适合」；「平日」要认得出是黄历的「平」
+      expect(s, s).not.toMatch(/(还有 \d+ 天|一样|可以先安排)。大事(换|往后|另)|(事照常|没影响|照做)。也适合|今天是平日|平常办事顺.*平常办事(挑|，|好)/);
+    }
+    // 十四天里没有一字不差的两条正文（初一十五、做牙一月一回，不算）
+    for (const [i, a] of daily.entries()) for (const b of daily.slice(i + 1)) if (Date.parse(b.at.slice(0, 10)) - Date.parse(a.at.slice(0, 10)) < 14 * 864e5) expect(`${a.title}｜${a.body}`, a.at + b.at).not.toBe(`${b.title}｜${b.body}`);
   }, 300_000);
 });
 
@@ -350,4 +365,73 @@ describe('出车：头一句一个写法、一处算（r03h-2）', () => {
     const { tripsOf } = await import('../src/services/talk'), s = (await tripsOf('2027-01-18'))['2027-01-18']?.s ?? '', { avoidLeft } = await import('../src/domain/drive');
     expect(rang.find((x) => x.at.startsWith('2027-01-18') && /跑长途/.test(x.body))?.body).toContain(avoidLeft(s, Number(daily.slice(0, 2))).slice(0, 12));
   }, 300_000);
+});
+
+describe('第三十三批第 5 组：通知句子（5.11）', () => {
+  it('是个日子才说「是」：应景的全是，要去做的事都不是', () => {
+    for (const s of seasons(FROM, true)) expect(isDay(s.name), s.name).toBe(true);
+    for (const n of ['奶奶的农历生日', '外公忌日', '三七', '外公的百日', '结婚纪念日', '领证一周年', '在一起满 100 天', '宝宝满月', '果果周岁', '观音菩萨神诞', '还款日', '预产期']) expect(isDay(n), n).toBe(true);
+    for (const n of ['交物业费', '车险到期', '出差', '回老家', '烧七', '搬家', '签约']) expect(isDay(n), n).toBe(false);
+    expect([leftSay('交物业费', 1, true), leftSay('外公忌日', 0, true)]).toEqual(['明天交物业费', '今天是外公忌日']);
+  });
+  it('周日那条：同一天两件，日子说「也是」，事情说「还要」', () => {
+    const own = [{ name: '冬至', date: '2026-12-28' }, { name: '交物业费', date: '2026-12-28' }, { name: '奶奶的农历生日', date: '2026-12-30' }, { name: '你记下的事', date: '2026-12-31' }];
+    expect(weekNotes('2026-12-27', own.slice(0, 3), Array.from({ length: 8 }, (_, i) => ({ d: plus('2026-12-27', i) })) as never)[0].body).toBe('周一是冬至，还要交物业费，周三是奶奶的农历生日。');
+    expect(weekNotes('2026-12-27', own.slice(3), Array.from({ length: 8 }, (_, i) => ({ d: plus('2026-12-27', i) })) as never)[0].body).toBe('周四有件你记下的事。');
+  });
+});
+
+describe('初一、十五几点说，自己能改（r05h）', () => {
+  const moons = [{ name: '初一', date: '2027-01-08', lunar: '腊月初一' }], days = digestOf('2027-01-06', 5);
+  it('改过的照那个钟点响，不并到 8 点去；没改的照旧', () => {
+    const at = (r: object) => notices({ moon: true, moonAm: true, ...r }, '2027-01-06T12:00', { days, picked: [], moons, home: [] }).map((n) => n.at);
+    expect(at({})).toEqual(['2027-01-07T20:00', '2027-01-08T08:00']);
+    expect(at({ moonAt: '23:30', moonAmAt: '06:00' })).toEqual(['2027-01-07T23:30', '2027-01-08T06:00']);
+    const two = notices({ moon: true, moonAt: '23:30', ya: true }, '2027-01-06T12:00', { days, picked: [], moons, yas: [{ ...moons[0], lunar: '腊月初二' }], home: [] }).map((n) => n.at);
+    expect(two).toEqual(['2027-01-07T20:00', '2027-01-07T23:30']);
+  });
+  it('存着的钟点认格式，乱的不收', () => {
+    localStorage.setItem('huangli.remind.v1', JSON.stringify({ moon: true, moonAt: '23:30', moonAmAt: '25:00' }));
+    expect([readRemind().moonAt, readRemind().moonAmAt]).toEqual(['23:30', undefined]);
+  });
+  it('订到日历的那份跟着改；钟点不对的不给', () => {
+    const cal = (q: string) => calendarOf(new URLSearchParams(q), new Date('2027-01-01T00:00:00Z'));
+    expect(cal('k=moon&mt=23:30')).toContain('TRIGGER:-PT30M');
+    expect(cal('k=moon')).toContain('TRIGGER:-PT4H');
+    expect(cal('k=moon&mt=9')).toBeNull();
+  });
+});
+
+describe('约 TA：提醒、点进来、复制出去说同一件（N23h-4）', () => {
+  const day = (date: string, ren: string) => ({ date, chong: false, items: [{ kind: 'ren', word: ren }, { kind: 'men', word: '顺' }] }) as never;
+  it('住一起的，一年里每个周四', () => {
+    let n = 0;
+    for (let i = 0; i < 52; i++) {
+      const thu = plus('2026-12-24', i * 7), ds = [0, 1, 2, 3].map((k) => plus(thu, k)), a = ds.map((d) => day(d, '顺')), b = ds.map((d) => day(d, '照常'));
+      const [x] = duoWeekends(a, b, '老公');
+      if (!x || /过年|周年/.test(x.title)) continue;
+      const k = ds.indexOf(x.date), look = duoSay(a[k], b[k], '老公', '那天'), act = /看场电影|做顿好的|转转|商量|吃顿好的/.exec(look)?.[0];
+      if (!act) continue;
+      n++;
+      expect(x.title, look).toContain(act);
+      expect(askOut(x.date, '周六', ['酉'], '老公', look)).toContain(act === '商量' ? '商量' : act);
+      expect(x.title).not.toMatch(/老公|一起一起/);
+    }
+    expect(n).toBeGreaterThan(30);
+  });
+});
+
+describe('开通、存一份', () => {
+  it('马币那行带内层括号，也拆得出两档（r21h-7）', () => {
+    for (const x of priceRows(priceText('MY'))) expect(x[1]).toMatch(/马币（令吉）|RM/);
+    expect(priceRows(priceText('MY'))[0][1]).toMatch(/每月约 2\.50 美元$/);
+  });
+  it('存一份：只列真有的，记着的日子叫出名字；从文件拿回来看到的一样（05h-10）', () => {
+    localStorage.clear();
+    localStorage.setItem('huangli.kept.v1', JSON.stringify({ 表白: [{ name: '表白', date: '2027-01-10' }], 穿耳洞: [{ name: '穿耳洞', date: '2027-01-12' }] }));
+    localStorage.setItem('huangli.ta.v1', JSON.stringify({ name: '学长', birth: '2004-05-06' }));
+    const xs = ['「今天和 TA」记的学长', '记着的日子：表白、穿耳洞'];
+    expect(mineLines()).toEqual(xs);
+    expect(readKeepFile(exportAll())!.lines).toEqual(xs);
+  });
 });

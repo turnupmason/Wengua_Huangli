@@ -32,7 +32,7 @@ describe('今日页', () => {
     expect(festLead(['春节', ''], [])).toBe('春节：拜年、出门照常。');
     expect(festLead(['春节', ''], ['出行远行'])).toBe('春节：拜年、走亲戚照常；出远门（出差、旅行）最好改天。');
     expect(festLead(['', '冬至'], [])).toMatch(/^冬至：做冬/);
-    expect(festLead(['元旦', ''], [])).toBe('');
+    expect(festLead(['元旦', ''], [])).toMatch(/^元旦：/); // 第 33 批第 11 组：元旦也先说节日（原来没有，图上开头是「打算请客吃饭、装修的」）
   });
   it('第 35 点：没有宜时说「没有特别宜办的大事」', () => {
     expect(leafSummary('黄道', [], []).text).toContain('没有特别宜办的大事');

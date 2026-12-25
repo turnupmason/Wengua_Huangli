@@ -6,7 +6,9 @@ import { gap, plus } from '../domain/familyDays';
 import { rowSay, type Guonian } from '../domain/guonian';
 import type { IcsDay } from '../domain/ics';
 import { EVE_FAR, eveFar, type Season } from '../domain/season';
-import { goodDays, type GoodDay } from './goodDays';
+import { nowClock } from '../domain/almanacShared';
+import { leftOf } from '../domain/drive';
+import { clockAt, goodDays, type GoodDay } from './goodDays';
 import { homeNow } from './digest';
 import { eventState, healing, justCut, readAsk, readDailyCal } from './homeLine';
 import type { Jia } from './jia';
@@ -18,11 +20,14 @@ export const nianPut = (g: Pick<Guonian, 'spring'>) => readAsk()['历年'] === g
  * 过年安排放进手机日历的几条。点回来停在那一件上（k）。除夕前 35 天先说一声，头一声不用等到腊八（N34）。
  * 每天一句（前一晚那种）已经放到那天的，那晚它会说过节，这条只列着、不再响（N34h-3）；反过来的在 pickedIcs.ts dailyIcs。
  */
-export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Record<string, string | undefined>, today: string): IcsDay[] {
+export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Record<string, string | undefined>, today: string, /** 在国外、一个人过的，一周做一件那几条（services/abroad.ts） */ weekly: { date: string; title: string; note: string }[] = [], book: (s: Season) => string | undefined = () => undefined /* 书里那一句 */): IcsDay[] {
   const far = plus(g.eve, -EVE_FAR), said = readDailyCal(), url = (k: string) => `${shareBase()}#/guonian?k=${k}&from=cal`;
+  // 过节当天的有自己那条；和「离除夕还有 35 天」同一天的，并进它的备注，一天只响一声
+  const jobs = weekly.filter((x) => x.date > today && !rows.some((r) => r.date === x.date)), same = jobs.find((x) => x.date === far);
   return [
-    ...(far > today ? [{ title: `离除夕还有 ${EVE_FAR} 天`, date: far, morning: true, note: eveFar(!!eveHome(g.eve)), url: url('far') }] : []),
-    ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date], eveHome(s.date)), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
+    ...(far > today ? [{ title: `离除夕还有 ${EVE_FAR} 天`, date: far, morning: true, note: same ? `${same.title}。${same.note}` : eveFar(!!eveHome(g.eve)), url: url('far') }] : []),
+    ...jobs.filter((x) => x !== same).map((x): IcsDay => ({ ...x, morning: true, url: url('week') })),
+    ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: [rowSay(s, hours[s.date], eveHome(s.date)), book(s)].filter(Boolean).join('\n'), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
   ];
 }
 export const BEFORE: [EventId, string][] = [['titou', '理发'], ['banjia', '搬家'], ['chuxing', '出远门']];
@@ -33,8 +38,9 @@ export const beforeOf = (today: string) => BEFORE.filter(([e]) => { const s = ev
 export const beforeLeft = (at: string, eve: string): string[] => beforeOf(at).filter(([e]) => { const { next, last } = eventState(e, at); return !(next && next <= eve) && !(e === 'titou' && last && gap(eve, last) < 21); }).map(([, n]) => n);
 export { justCut };
 /** 今天到除夕，三件事各有哪几天是上吉、次吉（services/goodDays.ts）；取不到就抛，页面写暂时查不到。 */
-export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>>> => {
+export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>> & { /** 今天合适的，还剩哪几点 */ now?: Partial<Record<EventId, string>> }> => {
   const cut = justCut(today), all = await goodDays(today, gap(eve, today) + 1, BEFORE.map(([e]) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; }));
   // 做七的日子、手术后养着的那半个月不列（N26g-3、10g-C）；忌日照列，旁边写一声
-  return Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))]));
+  const left = await Promise.all(BEFORE.filter(([e]) => all[e]?.some((x) => x.date === today)).map(async ([e]) => [e, leftOf(await clockAt(e, today), nowClock().h)] as const));
+  return { now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
 };

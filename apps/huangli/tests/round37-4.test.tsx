@@ -43,7 +43,7 @@ describe('古书论日：《四民月令》的原文不缺字、不成残片', (
     expect(dong['教育']).toBe('研水冻，命幼童读《孝经》、《论语》、篇章，入小学');
     const si = yueling(2027, 5, 10); // 四月
     expect(si['蚕织']).toMatch(/^立夏节后，蚕大食；/);
-    expect(si['园圃']).toMatch(/^可种生薑（立夏节后）；/);
+    expect(si['园圃']).toMatch(/^可种生姜（立夏节后）；/);
     expect(yueling(2027, 8, 6)['买卖']).toBe('可粜大小豆；籴麦'); // 七月
     expect(yueling(2027, 3, 12)['农耕']).toContain('可种稙禾、大豆、苴麻、胡麻'); // 二月：原书被小注隔开的一句接回去
     expect(yueling(2027, 3, 12)['酿造']).toBe('色变白，将落，可收为𨡭酱、䤅酱');
@@ -205,7 +205,7 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     const r = await go('2026-12-25');
     await new Promise((f) => setTimeout(f, 800)); // 等前后几天的等级也取回来
     expect(head(r)).toBe('12月25日：出行大凶');
-    expect(r.container.querySelector('.dj-ans-say')!.textContent).toBe('这一天已经过了，下面是当天的说法。和「选日子」里同一个结论。');
+    expect(r.container.querySelector('.dj-ans-say')!.textContent).toBe('这一天已经过了，下面是当天的说法。');
     expect(noPast(r, '2026-12-25', '2026-12-28')).toEqual([]);
   }, 30000);
   it('慢网：等的时候只说正在看，不先给专书的结论，也不给分享', async () => {
@@ -239,7 +239,7 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
   }, 30000);
   it('好日子只有一两个时辰能用的，大字和选日子同一句「可以办，但只有…能用」', async () => {
     const r = await go('2027-02-05'); // 除夕，上吉
-    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2月5日：出行上吉，可以办，但只有 5–7 点、19–21 点能用');
+    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2月5日：出行上吉，可以办，但只有 5–7 点、19–21 点能用，5–7 点最好'); // 第三十三批：选日子那句后来带了「最好」，跟着一字不差
   }, 30000);
   it('白天没有能用的时辰的那天，和选日子同一句「照常走，照方便的钟点出门就行」', async () => {
     const r = await go('2027-01-05'); // 小寒 22:10 才交节

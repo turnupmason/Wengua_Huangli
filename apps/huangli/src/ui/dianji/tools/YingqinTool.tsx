@@ -55,7 +55,7 @@ export default function YingqinTool() {
     }
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
-      return fail('date', form.date ? `婚期请选 ${RANGE_SAY}。` : '请先选婚期。');
+      return fail('date', form.date ? `婚期请选 ${RANGE_SAY}。` : '先选婚期。');
     }
     ok();
     setRan(form);
@@ -112,10 +112,11 @@ export default function YingqinTool() {
                   tidy(['布置婚房、摆拜堂的位置时，站在屋子正中，', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '床', name: '床头', at: res.chuang.zuo, where: dirOf(res.chuang.zuo), done: '床头靠这边' }, { mark: '头', name: '天狗头', at: head.zhi, where: dirOf(head.zhi), done: '进门、拜堂别踩这一处' }, { mark: '尾', name: '天狗尾', at: tail.zhi, where: dirOf(tail.zhi), done: '进门、拜堂别踩这一处' }]}>打开罗盘</CompassGo>, '定方向。']),
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
                   ...(tbFang ? [`路只能往${tbFang}走的，照常走，稳稳当当接到人就好。`] : []), // 余项 9
+                  tidy(['新房里书桌放哪边、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
               <ShareBar key={`s${JSON.stringify(ran)}`} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
-              <More title="这些方向是怎么定的（书上的说法）">
+              <More title="这些方向怎么定出来的">
                 <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
                 <h4>上车、下车</h4>
                 <p>{tidy(`《诹吉便览》把属相分四组，属${shu}在「${res.group}」这一组，上轿、下轿都面向${res.jiao}，意思是背着本命的方向。现在坐车接亲，照同一个方向就是。书上又说：这一方若正碰上五鬼、死门这类不好的方位，改为面向喜神方也可以；婚期这天喜神在${res.xishen}。`)}</p>

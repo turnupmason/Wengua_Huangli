@@ -213,7 +213,7 @@ export function quoteHref([shu, , yuan]: Quote, member: boolean): string {
 
 /** 别的叫法，也认人搜的词。元旦如今是公历的，不认。 */
 const ALSO: [RegExp, string][] = [
-  [/灶/, '小年'], [/春牛|打春|迎春/, '立春'], [/过年|初一|拜年/, '春节'], [/年三十|年夜|守岁/, '除夕'], [/腊日/, '腊八'], [/灯节|上元|汤圆/, '元宵'], [/二月二/, '龙抬头'], [/上巳/, '三月三'],
+  [/灶|腊月(二十|廿)[三四]/, '小年'], [/春牛|打春|迎春/, '立春'], [/过年|初一|拜年/, '春节'], [/年三十|年夜|守岁/, '除夕'], [/腊日/, '腊八'], [/灯节|上元|汤圆/, '元宵'], [/二月二/, '龙抬头'], [/上巳/, '三月三'],
   [/寒食/, '清明'], [/粽|端阳|龙舟|屈原/, '端午'], [/乞巧|牛郎|织女/, '七夕'], [/盂兰|七月半/, '中元'], [/赏月|月饼|八月十五/, '中秋'], [/登高|九月九/, '重阳'], [/天公/, '正月初九'], [/初伏|头伏|三伏/, '入伏'], [/数九|头九/, '冬至'], [/春社|秋社/, '社日'],
 ];
 /** 「北方小年」「二月二，龙抬头」、搜的「祭灶」→ 表里那一行的名字。 */
@@ -235,6 +235,10 @@ export function jieOf(date: string): string | undefined {
 }
 /** 当天和往后两天里最近的那个。 */
 export const jieSoon = (date: string) => [0, 1, 2].map((n) => jieOf(plus(date, n))).find(Boolean);
+/** 从今天起最近的一个，还有几天（节气半个月一个，总有）。 */
+export function jieNext(today: string): [k: string, n: number] {
+  for (let n = 0; ; n++) { const k = jieOf(plus(today, n)); if (k) return [k, n]; }
+}
 /** 首页「当天和前两天」那句：换下平常的七十二候。 */
 export const jieWu = (date: string): { say: string; k: string } | undefined => {
   const k = jieSoon(date);
@@ -257,5 +261,5 @@ export function jieWhen(k: string, today: string): string {
 }
 /** 「全部抄走」：节名、日子、每句原话带出处，和屏上一字不差。 */
 export const jieText = (k: string, today: string, fan = false) => [k, jieWhen(k, today), ...JIE[k].map((q) => quoted(q, fan) + srcOf(q))].join('\n');
-/** 手机日历的备注：原话、出处、白话。 */
-export const jieNote = (k: string, fan = false) => `${quoted(JIE[k][0], fan)}${srcOf(JIE[k][0])}\n${JIE[k][0][3]}`;
+/** 手机日历的备注：原话带出处、白话、一屏看全的网址（base 带结尾的「/」）。 */
+export const jieNote = (k: string, base: string, fan = false) => `${quoted(JIE[k][0], fan)}${srcOf(JIE[k][0])}\n${JIE[k][0][3]}\n古书里的${k}：${base}${jieHash(k)}`;
