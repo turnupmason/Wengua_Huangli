@@ -43,6 +43,17 @@ export function Feel() {
   const [back, setBack] = useState<{ y: number; at: string } | null>(null);
 
   useEffect(() => {
+    // 手快连点两下：头一下把那行去掉了、换了一页，第二下落在补上来的别的东西上（「去掉」会多删一行）。同一处紧跟着的、底下已经换了的，不算
+    let prev: { el: Element; name: string; x: number; y: number; t: number } | null = null;
+    const nameOf = (x: Element) => x.getAttribute('aria-label') || x.textContent!;
+    const twice = (e: MouseEvent) => {
+      const at = e.target as Element, el = at.closest?.('button, a, summary') ?? null;
+      if (!e.detail || at.closest?.('label, input, select, textarea')) return; // 键盘按的；点字带出来的那一下
+      if (prev && e.timeStamp - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12 && el !== prev.el && (!el || nameOf(el) !== prev.name)) {
+        prev.t = e.timeStamp;
+        e.preventDefault(); e.stopImmediatePropagation();
+      } else prev = el && { el, name: nameOf(el), x: e.clientX, y: e.clientY, t: e.timeStamp };
+    };
     let turn = 0, tapped = 0;
     let own = false; // 自己用手划过了，不算跳
     const moved = () => { own = true; };
@@ -89,9 +100,10 @@ export function Feel() {
       setTimeout(() => { if (!/没能存下来/.test(document.body.textContent!.replace(/[\u200b\u2060]/g, ''))) setGone({ say: NO_SAVE }); }, 60); // 那一处自己说了的不再说
     };
     window.addEventListener('huangli:full', full as EventListener);
+    document.addEventListener('click', twice, true); // 要在 on 前面
     document.addEventListener('click', on, true);
     for (const x of ['touchmove', 'wheel']) window.addEventListener(x, moved, { passive: true });
-    return () => { own = true; /* 页面收走了，还在等的那几下也停 */ window.removeEventListener('huangli:full', full as EventListener); document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
+    return () => { own = true; /* 页面收走了，还在等的那几下也停 */ window.removeEventListener('huangli:full', full as EventListener); document.removeEventListener('click', twice, true); document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
   }, []);
 
   // 填完一格接着点按钮：格子一失焦，页面多出一行字、按钮挪了位置，这一下就落在空白处。手指没动的，算按下时的那个
