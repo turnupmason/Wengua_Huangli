@@ -5,7 +5,7 @@
  * 等级、时辰都从服务器给的那一天取，这里只排先后、换说法。
  */
 import { useState, type ReactNode } from 'react';
-import { noHourDay, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
+import { noHourDay, nowClock, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
 import { dayReason, orderMine, type whichDay } from '../domain/decisive';
 import { eachWhy, fewCompare, sharedSpan } from '../domain/fewDays';
 import { dayOf } from '../domain/familyDays';

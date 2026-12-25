@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { dayOf } from '../domain/familyDays';
-import { EVENT_GROUPS, HIDDEN_EVENTS, isGood, noHourDay, TIERS, tierOf, type AlmanacJudgedData, type EventId } from '../domain/almanacShared';
+import { EVENT_GROUPS, HIDDEN_EVENTS, isGood, noHourDay, nowClock, TIERS, tierOf, type AlmanacJudgedData, type EventId } from '../domain/almanacShared';
 import { fetchEvent, errText } from '../services/api';
 import type { Jia } from '../services/jia';
 import { KID_EVENTS, pickDefaults, ZANG_EVENTS } from '../services/pickArgs';
