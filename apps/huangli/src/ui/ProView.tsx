@@ -2457,7 +2457,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
           {it.id === 'dongtu' && ((ad) => !!ad && <p className="pro-why">{tidy(`先提醒：${ad}；装修开工不看坐山，照常排，大门留到那时再装。`)}</p>)(((od) => (od ? shaWait(od, today, { shop: isShop(c.type), ruzhai: c.items.includes('banjia') }) : ''))(others.find((o) => o.it.id === 'anmen')?.days))}
           {/* 第九轮回归 N3、z6-B6：安门整年犯三煞排不上、跳过了的，后面那件说清这里先没算装门（和安门卡上的说法对上） */}
           {it.id === 'banjia' && c.items.includes('anmen') && !dateOf('anmen') && ((od) => !!od && !!shaWait(od, today) && (([yr, till, too]) => <p className="pro-why">{tidy(`${isShop(c.type) ? '店门' : '大门'}（安门）${yr}犯三煞，要等${till}，还没定日：下面先没算装门，照常排；要先装好门再${isShop(c.type) ? '拜神入伙' : '入宅'}的，也跟着等${too}（见上面「安门」那一项）。`)}</p>)(shaYears(od.find((d) => d.date >= today)!.date, today)))(others.find((o) => o.it.id === 'anmen')?.days)}
-          {choice.date && !li && <p className="pro-why" role="status">{tidy(`现在定的是${dateLabel(choice.date)}。`)}<button type="button" className="dj-inline" onClick={() => setBrowse(false)}>不换了</button></p>}
+          {choice.date && !li && <p className="pro-why" role="status">{tidy(`现在定的是${dateLabel(choice.date)}。`)}<button type="button" className="dj-inline" onClick={() => setBrowse(false)}>{choice.custom ? '就这天' : '不换了'}</button></p>}
           {(!li || !good.length) && <p className={`pro-count${good.length ? '' : ' is-none'}`} ref={listHead}><Tidy>
             {ymText(months[0])}起 <span className="alm-nw">{spanN} 个月内</span>{choice.from ? '（只这一项改了月份）' /* 第十轮 z7-N6：点的可能是「往前看」 */ : ''}：<span className="alm-nw">候选 <b>{tidy(good.length)}</b> 天</span>{good.length ? (li || good.length < 2 ? '' : urgent ? '，近的在前' : toWed ? '，离婚期近的在前' : byNear ? '，近的在前' : headDay ? '，先放近的一天，其余好的在前' : '，好的在前') : notListed}
             {good.length > 0 && '。'}
@@ -2573,6 +2573,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
                 value={choice.custom ? choice.date ?? '' : ''}
                 onChange={(e) => {
                   const v = e.target.value;
+                  setBrowse(true); // 自己填日期的不马上收起：手机上转日期轮，每停一下就算填了一次，收起来轮子就没了
                   keepUndo();
                   onChoice(v ? { date: v, custom: !good0.some((d) => d.date === v && inRange(d)) /* fix16 C2-31：被先后次序剔掉的不算候选；与 C1-13 同一判定 */, fell: undefined, reasons: undefined, ...recNow() } : { date: undefined, custom: undefined, reasons: undefined, rec: undefined });
                 }}
