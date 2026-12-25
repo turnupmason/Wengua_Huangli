@@ -407,7 +407,7 @@ const FEST_MORE: Record<string, string> = {
   冬至: '粤港叫「做冬」，有「冬大过年」的说法；北方多吃饺子，南方多吃汤圆',
 };
 /** 家里有白事的头一年：除夕、春节这一行不叫人贴春联、派红包、给压岁钱；各地不一样，只说照长辈的（D-0047 第 92 条）。 */
-const FEST_MOURN: Record<string, string> = { 春节: '今年过年从简，照家里长辈说的办', 除夕: '今年过年从简；贴不贴春联，照家里长辈说的办' };
+const FEST_MOURN: Record<string, string> = { 春节: '今年过年从简，照家里长辈说的办', 除夕: '今年过年从简，照家里长辈说的办' };
 /** 节俗各行（[名, 说法]）去掉总评已说过的；返回「名：说法。」连起来。mourn：这家在过世一年以内（services/family.ts mournYear）；发给别人的那份不传。 */
 export function jiesuRest(rows: [string, string][], names: string[], mourn = false): string {
   const n = names.find((x) => x && FEST_LEAD[x]);

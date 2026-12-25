@@ -32,9 +32,9 @@ export function readTalks(): Talk[] {
     return Array.isArray(xs) ? xs.filter((x): x is Talk => /^\d{4}-\d{2}-\d{2}$/.test(x?.d) && typeof x.say === 'string' && typeof x.key === 'string') : [];
   } catch { return []; }
 }
-/** 过去的只留 8 天：补记「顺不顺」时照抄那天首页说的那句（domain/shun.ts saidShort）、那四格（05h-5）。今天上过屏的那两样，排提醒时重算的不盖掉。 */
+/** 过去的只留 8 天：补记「顺不顺」时照抄那天首页说的那句（domain/shun.ts saidShort）、那四格（05h-5）。没打开过首页的也留：通知一周说几回大事要往前数（remind.ts bigDays）。今天上过屏的那两样，排提醒时重算的不盖掉。 */
 export function saveTalks(xs: Talk[], today: string) {
-  const had = readTalks(), old = had.filter((x) => x.said && x.d < today && x.d >= plus(today, -8)), now = had.find((x) => x.d === today);
+  const had = readTalks(), old = had.filter((x) => x.d < today && x.d >= plus(today, -8)), now = had.find((x) => x.d === today);
   try { localStorage.setItem(TALK, JSON.stringify([...old, ...xs.filter((x) => x.d >= today).map((x) => (x.d === today && !x.said && now?.said ? { ...x, said: now.said, f: now.f } : x))])); } catch { /* 记不下：下次打开多等一会儿 */ }
 }
 
