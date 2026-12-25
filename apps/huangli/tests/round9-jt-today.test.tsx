@@ -169,7 +169,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
   });
   it('H-18：没填我家，点「填生日」就地只问生日一样（D-0042：L01-4）', async () => {
     const r = await page('2026-12-09');
-    fireEvent.click(screen.getByRole('button', { name: /^填生日，看今天对你怎样/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^填生日， ?看今天对你怎样/ /* 「怎样」不拆，后半段单成一块 */ }));
     await waitFor(() => expect(r.container.querySelectorAll('.fm-ask input, .fm-ask select')).toHaveLength(1));
     expect(r.container.querySelector('.today-jia')).toBeNull();
   });
