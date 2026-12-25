@@ -28,7 +28,7 @@ export const memoDone = (name: string): string => (/验收/.test(name) ? '验过
 const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 export const chainOf = (name: string): Chain | undefined => CHAIN.find(([re]) => re.test(name))?.[1];
 /** 书上没有、也不拿别的事来评等级的：各有自己的一页（ui/OwnDays.tsx），定下来不带事项（N20-1、N21-1）。值是从哪件事点进来的。 */
-export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye' };
+export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye', 放假收工: 'kaiye' };
 /** 打针不是病：不叫人养着，自己一套话（N22-2、N22-3）。 */
 export const VAX = /疫苗|打针|接种|预防针/;
 /** 办完要问一句的：成串的几件，加满月酒、百日宴、出远门、打疫苗。看病、考试、理发不问。 */

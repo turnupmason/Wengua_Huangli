@@ -112,6 +112,8 @@ const ASK: [RegExp, (q: string, now: Date) => Asked][] = [
 
 /** 年后开工（N02-2）：先说初四到初八照习俗开，不答年前、不答清明。 */
 export const KAIGONG = /(年后|节后|过完年|开年|新年|年初[四五六七八]).{0,2}(开工|开门|开业|开张|开市|开档|复工|营业)|^(开年|开市|开工大吉|开工利是)$/;
+/** 年前放假收工（34h-2）：以前搜「放假」给的是出行、宴客、签约。 */
+export const SHOUGONG = /^(年前|过年|春节|年底)?(厂里|厂子|工厂|厂|店里|店铺|公司|工地|工人)?(什么时候|哪天|几号)?(放假收工|收工放假|放假|停工|收工|歇业|停产|封厂|关厂)(哪天|几号|什么时候|好|日子|的日子)*$/;
 /** 问过年的，先到「过年安排」（N05-3）；剩下的话是另一件事（过年搬家、过年回家）的不算。 */
 const NIAN = /过大?年|春节|新年|新春|除夕|大?年三十|三十晚上?|大年夜|(?:大年|正月|年)初(?:[一二三四五六七八九十]|十[一二三四五])|年廿?[二]?[四五六七八九]|拜年|年货|年夜饭|团[年圆]饭|守岁|洗邋遢/g;
 const NIAN_REST = /安排|怎么|如何|拜|神|祖先|祭|祖|办|买|置|备|准|要|做|什么|哪些?|天|几号|是|的|吃|礼仪|规矩|习俗|日子|时间|今年|明年|注意|事项|过|好|去|在|[，。？?、\s]/g;
@@ -132,6 +134,7 @@ function nian(q: string, now: Date): Asked | null {
 
 export function askSearch(q: string, now: Date): Asked | null {
   if (KAIGONG.test(q)) return { say: kaigongSay(iso(now)), go: [GUONIAN], hits: [{ id: 'kaiye', note: '初四到初八里先挑哪天', said: '年后开工' }] };
+  if (SHOUGONG.test(q)) return { say: '厂里、店里年前收工多在尾牙到小年前后，书上没有这一条，不用挑吉日。', go: [GUONIAN], hits: [{ id: 'kaiye', note: '哪天放假收工、哪天请大家吃饭，拜土地公挑几点', said: '放假收工' }] };
   const y = nian(q, now);
   if (y) return y;
   const hit = ASK.find(([re]) => re.test(q));

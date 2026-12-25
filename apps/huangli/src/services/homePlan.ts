@@ -268,9 +268,10 @@ export function chongSay(date: string, today: string, sang = false, home = false
 }
 /** 这件事最好的一段钟点，一句（免费只给这一段）；领证、宴席、考试、看病不挑钟点。断网用上次取到的。 */
 const HOUR = 'huangli.hour.v1';
+export const OWN_AT: Record<string, string> = { 年后开工: '开门', 放假收工: '拜土地公' };
 export async function hourSay(x: { event?: EventId; name: string; date: string }): Promise<string> {
   // 年后开工：和过年安排同一句「开门挑 9–11 点」（N35-7）
-  if (!x.event && x.name === '年后开工') return dayHours([x.date]).then((h) => seasonHour({ hour: '开门' } as Season, h[x.date]));
+  if (!x.event && OWN_AT[x.name]) return dayHours([x.date]).then((h) => seasonHour({ hour: OWN_AT[x.name] } as Season, h[x.date]));
   if (!x.event || NO_HOUR.has(x.event) || x.name === '领证') return '';
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
   // 日子已经定了：只说几点，不再说「都和新人相破」（r11e-1：订婚当天早上锁屏上响这一句）；定以前选日子页说过

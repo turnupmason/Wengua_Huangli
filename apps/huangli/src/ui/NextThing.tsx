@@ -17,7 +17,7 @@ import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
 import { AFTER_EVT, answerOf, askItem, askList, calFrom, DEBT, doneDates, settle, fixDay, isSmall, openDates, dropHold, holdLater, markDone, putAsk, readAsk, RESULT, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
-import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay } from '../services/homePlan';
+import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, OWN_AT } from '../services/homePlan';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { clockOf } from '../domain/drive';
 import { hushed, isSecretWord, setHushed } from '../domain/secret';
@@ -356,7 +356,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
   const stale = was !== undefined && now !== undefined && now !== was;
   const car = useDrive(), daily = useRemind().daily;
   const redBox = usePickChanges().some((x) => x.worse && x.event === event && x.date === date); // 红框已说冲谁、最好换，这里不再说「不用赶」（N32-6）
-  const hour = useRemote<string>(event || name === '年后开工' ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
+  const hour = useRemote<string>(event || OWN_AT[name] ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
   const [tick, setTick] = useState(0); // 勾掉了早办的几样，后面少响几次：那句跟着变
   const rings = useRemote<string>(hasNativeBridge() ? `rings:${event}|${date}|${name}|${today}|${daily}|${tick}|${event === 'chuxing' ? JSON.stringify(car) : ''}` : null, () => whenSay({ name, date }));
   const says = [event === 'chuxing' && goAt(date, car) ? '' : hour.data /* 填了几点走的，下面那格说（N12-G） */, amLocal(event, name, hour.data ?? ''), event && !redBox && chongSay(date, today, sang)].filter(Boolean).join('。');
@@ -517,7 +517,7 @@ function BornAsk({ item, today, done, solo }: { item: LineItem; today: string; d
 /** 定好的那件：明天、今天的说钟点和冲谁；7 天以内的给准备清单。 */
 function PickMore({ item, today }: { item: LineItem; today: string }) {
   const n = daysTo(item.date, today);
-  const hour = useRemote<string>(n <= 1 && (item.event || item.name === '年后开工') ? `eve:${item.key}` : null, () => hourLine(item));
+  const hour = useRemote<string>(n <= 1 && (item.event || OWN_AT[item.name]) ? `eve:${item.key}` : null, () => hourLine(item));
   const say = n <= 1 ? [hour.data, chongSay(item.date, today, item.sang)].filter(Boolean).join('。') : '';
   return <>{say && <p>{tidy(`${say}。`)}</p>}<PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief /></>;
 }
@@ -620,13 +620,14 @@ export function CalBirth() {
 }
 
 /** 「每天一句」从手机日历点回来，这个网页里没存着生日的：日历里写着的先原样看得到（p05h），再说是怎么来的，给填（N06g-2、N11g-3、N34g-2、L06g-2）。「周末约小林」在 CalTa.tsx。 */
-export function CalMine({ c, today }: { c: CalBack; today: string }) {
+/** plain：和生日没关系的（清明、中秋送礼这些），只摆日历那句和哪天。 */
+export function CalMine({ c, today, plain }: { c: CalBack; today: string; plain?: boolean }) {
   const [t, s] = calNow(c, today);
   return (
     <section className="home-days is-card" aria-label="日历里的那句">
       {t && <><h2>{tidyUser(t)}</h2>{s && <p>{tidyUser(s)}</p>}</>}
-      <p><small>{tidy(`${t ? '这句' : '日历里那句'}是按你的生日算的，${hasNativeBridge() ? '这台手机上没存着，可能清掉了。' : '这个网页里没存着。加过主屏幕的，从图标打开，都在那边。'}`)}</small></p>
-      <CalBirth />
+      {plain ? <p>{tidy(when(c.d, today))}</p> : <><p><small>{tidy(`${t ? '这句' : '日历里那句'}是按你的生日算的，${hasNativeBridge() ? '这台手机上没存着，可能清掉了。' : '这个网页里没存着。加过主屏幕的，从图标打开，都在那边。'}`)}</small></p>
+      <CalBirth /></>}
     </section>
   );
 }

@@ -21,6 +21,7 @@ import { myDigest } from '../services/digest';
 import { leftDays } from '../services/homeYear';
 import { nextUp, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
+import { MonthlyCal } from './MonthlyCal';
 import { DateBox } from './DateBox';
 import { dateLabel } from '../domain/calendarShare';
 import { copyWords } from './dianji/toolShare';

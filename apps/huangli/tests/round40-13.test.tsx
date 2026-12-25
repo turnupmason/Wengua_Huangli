@@ -348,3 +348,49 @@ describe('r24：小心的日子、立春、每月一条，点回来按属相接�
     await p.sees(/按属牛看的，填了生日更准/);
   }, 60_000);
 });
+
+describe('r34：放假收工一张卡；一年到头两组', () => {
+  beforeAll(setup);
+  it('搜「放假收工／放假／停工／年前收工／工厂放假」都到这张卡，不再给出行、宴客、签约', async () => {
+    const { searchEvents } = await import('../src/domain/eventSearch');
+    at('2027-01-12T09:00');
+    for (const q of ['放假收工', '放假', '停工', '年前收工', '工厂放假', '厂里哪天放假']) expect(searchEvents(q).hits.map((h) => h.said), q).toEqual(['放假收工']);
+    for (const q of ['开业', '年后开工', '停电']) expect(searchEvents(q).hits.some((h) => h.said === '放假收工'), q).toBe(false);
+  });
+  it('尾牙到小年前后几天，冲自己的去掉；不写吉凶；定了能放日历', async () => {
+    const { shouRows } = await import('../src/ui/OwnDays');
+    expect(shouRows('2027-01-12', '2027-02-05', () => false).map((r) => [r.d, r.name])).toEqual([['2027-01-23', '尾牙'], ['2027-01-27', '腊月二十'], ['2027-01-30', '北方小年'], ['2027-01-31', '南方小年'], ['2027-02-02', '腊月廿六'], ['2027-02-04', '腊月廿八']]);
+    expect(shouRows('2027-01-28', '2027-02-05', (d) => d === '2027-01-30').map((r) => r.d)).toEqual(['2027-01-31', '2027-02-02', '2027-02-04']);
+    const p = await visit(`#/pick?e=kaiye&n=${encodeURIComponent('放假收工')}`, '2027-01-12T09:00');
+    await p.sees(/书上没有放假收工这一条，不分吉凶/); await p.sees(/尾牙，1月23日（周六）/);
+    expect(p.txt()).not.toMatch(/上吉|次吉|大凶/);
+    await p.tap(/^看这天$/); await p.tap(/^就定这天$/);
+    await p.sees(/放假收工已定 1月23日（周六）/); await p.sees(/尾牙饭、收工饭先订位子|工钱、年终结清/);
+  }, 60_000);
+  it('一年到头：家里用、开店开厂两组；没定的写该定的那天；过年安排放过的不再响第二声', async () => {
+    const { roundIcs, roundRows } = await import('../src/services/yearRound');
+    at('2027-01-02T10:00');
+    expect(roundRows('home', '2027-01-02').map((r) => r.name)).toEqual(['除夕', '清明', '端午', '中秋', '重阳', '冬至']);
+    expect(roundRows('shop', '2027-01-02').map((r) => r.name)).toEqual(['放假收工', '年后开工', '尾牙', '清明', '端午', '中秋送礼']);
+    at('2027-01-02T10:00', { 'huangli.kept.v1': { 年后开工: [{ name: '年后开工', date: '2027-02-13', hash: '#/pick?e=kaiye&n=%E5%B9%B4%E5%90%8E%E5%BC%80%E5%B7%A5&d=2027-02-13' }] }, 'huangli.family.v1': [{ id: 'h', kind: 'other', name: '厂房合同到期', m: 6, d: 30 }], 'huangli.nextask.v1': { 历年: '2027' } });
+    const xs = await roundIcs('shop'), by = (t: string) => xs.find((x) => x.title.includes(t))!;
+    expect(by('放假收工哪天，该定了').date).toBe('2027-01-03');
+    expect(by('年后开工')).toMatchObject({ date: '2027-02-13', ahead: 7 });
+    expect(by('厂房合同到期')).toMatchObject({ date: '2027-06-30', ahead: 30 });
+    expect(by('尾牙')).toMatchObject({ date: '2027-01-23', quiet: true, ahead: 14 });
+    expect(by('中秋送礼').ahead).toBe(21); expect(by('中秋送礼').quiet).toBeUndefined();
+    for (const x of xs) expect(x.url).toMatch(/from=cal$/);
+    expect(giftOf('中秋送礼')).toBe('');
+  }, 60_000);
+  it('「我的」里问一句就换组，记得住；点开那条先看到日历写的', async () => {
+    const p = await visit('#/wode', '2027-01-12T09:00');
+    await p.tap(/^开店开厂$/);
+    await p.sees(/放假收工还没定，点这里挑/);
+    expect(localStorage.getItem('huangli.round.v1')).toBe('shop');
+    take(); await p.tap(/这一年的都放进手机日历/);
+    const f = await file();
+    const u = /URL:(\S*d=2027-09-15\S*)/.exec(f.text)![1];
+    const q = await visit(hashOf(u), '2027-08-25T10:05');
+    await q.sees(/中秋送礼先备好：客户、供货的/);
+  }, 60_000);
+});
