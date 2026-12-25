@@ -5,8 +5,8 @@ import WidgetKit
 /// App 写、小组件读的数据（src/services/remind.ts widgetJson）。文字都由 App 给好，简繁已转好。
 struct Almanac: Decodable {
     /// t：当天那句；s：一行放得下的说法；o：定好的事明天、今天就办，该做什么（没有就不给）。
-    /// 「撕历」用的：g 年月日干支，e 节日或节气，y、j 小号里九个字以内的宜忌，r 喜庆的节抬头换红。
-    struct Day: Decodable { let d, w, l, n, t, h: String; let s, o, g, e, y, j: String?; let r: Bool?; let yi, ji: [String] }
+    /// 「撕历」用的：g 年月日干支，e 节日或节气，y、j 小号里九个字以内的宜忌，r 喜庆的节抬头换红。q 六曜，手机在日本时区才有。
+    struct Day: Decodable { let d, w, l, n, t, h: String; let s, o, g, e, y, j, q: String?; let r: Bool?; let yi, ji: [String] }
     /// f：从哪天起才倒数（理发、约饭这类小事只在最后两天说）；没有就一直倒数。
     struct Pick: Decodable { let d, name: String; let f: String? }
     struct Say: Decodable { let yi, ji, hour, left, more, day, today, tomorrow, none, rest, stale: String }
@@ -14,6 +14,10 @@ struct Almanac: Decodable {
     let days: [Day]
     let picks: [Pick]
     let say: Say
+
+    /// 点「撕历」上的六曜：到讲六曜那一段（src/domain/liuyao.ts LIUYAO_HREF，自动测试对着）。别处点开都是今日页。
+    static let liuyao = URL(string: "huangli://liuyao")!
+    static func page(_ url: URL?) -> String { url?.host == "liuyao" ? "#/dianji/book?b=B081&s=%E4%BA%94%E3%80%81%E5%85%AD%E6%9B%9C%E6%8B%A9%E5%90%89%E6%9C%AF" : "#/today" }
 
     static let group = "group.com.wengualabs.huangli"
     static var file: URL? {
@@ -63,6 +67,11 @@ struct Almanac: Decodable {
     func countdown(_ date: Date) -> String? {
         next(date).map { $0.n == 0 ? "\(say.today)\($0.name)" : $0.n == 1 ? "\(say.tomorrow)\($0.name)" : "\(say.left)\($0.name)\(say.more) \($0.n) \(say.day)" }
     }
+}
+
+extension Almanac.Day {
+    /// 「冬月十七」，在日本的是「冬月十七 先胜」，和今日页那行一样。
+    var moon: String { [l, q ?? ""].filter { !$0.isEmpty }.joined(separator: " ") }
 }
 
 extension Color {
@@ -195,14 +204,14 @@ struct AlmanacView: View {
                 .fixedSize().frame(height: 36).offset(y: -3)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "\(p[1])月 \(day.w)").foregroundStyle(Color.soft)
-                if !day.l.isEmpty { Text(day.l).foregroundStyle(Color.soft) }
+                if !day.l.isEmpty { Text(day.moon).foregroundStyle(Color.soft) }
                 if !day.n.isEmpty { Text(day.n).fontWeight(.semibold).foregroundStyle(Color.ink) }
             }
             .font(.caption).lineLimit(1).minimumScaleFactor(0.55) // 375 宽的手机系统字放大时，0.7 还会截成「12月…」
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(p[1])月\(p[2])日 \(day.w) \(day.l) \(day.n)"))
+        .accessibilityLabel(Text(verbatim: "\(p[1])月\(p[2])日 \(day.w) \(day.moon) \(day.n)"))
     }
 
     private static let title: [(Int, CGFloat)] = [(7, 17), (8, 15.5), (7, 15.5), (8, 13.5), (7, 13.5), (10, 12.5), (7, 12), (10, 11.5)]
@@ -315,7 +324,7 @@ struct AlmanacView: View {
                 Text(data.countdown(date) ?? data.brief(day)).minimumScaleFactor(0.65).truncationMode(.middle)
             }
             .font(.headline).lineLimit(1)
-            Text([day.l, day.n].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).lineLimit(1).minimumScaleFactor(0.7) // 闰月、节气又勾了财神时十五个字，折成两行会把下面钟点那行挤出去
+            Text([day.moon, day.n].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).lineLimit(1).minimumScaleFactor(0.7) // 闰月、节气又勾了财神时十五个字，折成两行会把下面钟点那行挤出去
             // 定好的事明天、今天就办的不给钟点，写该做什么
             if let last = day.o ?? (day.h.isEmpty ? nil : "\(data.say.hour) \(day.h)") { Text(last).font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
         }
