@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { eventMonth } from '../server/almanac';
 import { dayFacts, baishiJi } from '../server/yuxiaji';
 import { GLOSS, JIANCHU_SAY, plainLine } from '../src/domain/plain';
+import { shichenOf } from '../server/shichen';
 import { JIESU, todayZiliao } from '../server/today-extra';
 import { say } from '../src/domain/say';
 import { shenPlain } from '../src/domain/shenPlain';
@@ -40,6 +41,15 @@ describe('9.01 词条', () => {
     expect(plainLine('四绝日（明日立春）')).toMatch(/明天是立春，立春、立夏、立秋、立冬的前一天叫「四绝」/);
     expect(GLOSS.四离).toContain('冬至的前一天');
     expect(GLOSS.四绝).toContain('立春');
+  });
+  it('元武就是玄武（《协纪》避清讳写「元」）；子时算哪一天：四部书都把十一点到零点算当天', () => {
+    expect(shenPlain('元武')).toContain('就是玄武');
+    for (const [f, t] of [['zeri/B013/part1-天文历法与斗首禽星.md', '半夜子时：上四刻属本日，下四刻属次日'], ['zeri/B079-下卷-候气神符鳌极.md', '子初一至四刻（上四刻）属本日，子正一至四刻（下四刻）属次日']]) expect(doc('knowledge/' + f).replace(/\*/g, '').includes(t), f).toBe(true);
+    expect(doc('sources/data/B011-kx-j01-shike.txt').includes('子时上四刻属本日，下四刻属次日')).toBe(true);
+    expect(doc('dianji/B014.md').includes('在上四刻交节仍属前一日')).toBe(true);
+    const row = shichenOf('2027-03-12').sections.flatMap((x) => x.rows).find(([k]) => k === '子时算哪一天')!;
+    expect(row[1]).toContain('叫「夜子时」，仍算当天');
+    expect(row[1]).not.toContain('早子时');
   });
   it('杨公忌一年十三天：农历一年正好十三天，闰月那一年多一天；页面都这么说', () => {
     const n = (from: string, to: string) => {
