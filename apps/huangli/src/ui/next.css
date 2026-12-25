@@ -75,7 +75,7 @@
 .home-said { display: grid; justify-items: start; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--rule); }
 /* 家里的日子一行点开：备什么、几点好、冲谁 */
 .home-rows li:has(> .home-open) { grid-template-columns: minmax(0, 1fr); }
-.app .home-rows .home-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; text-decoration: none; }
+.app .home-rows .home-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; text-decoration: none; }
 .home-open > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .home-turn { flex: none; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
 .home-open[aria-expanded='true'] > .home-turn { transform: rotate(90deg); }

@@ -24,9 +24,9 @@ const daysOf = (ym: string) => Array.from({ length: new Date(Date.UTC(Number(ym.
 const weekend = (d: string) => /[六日]/.test(weekOf(d));
 export async function yueOf(z: string, months: string[], who = '你', from = nowClock().day): Promise<YueMonth[]> {
   const s = loadStore(), rows = homeYear(from, s.sets[s.cur] ?? {}).flatMap((x) => x.rows);
-  // 好日子和月历同一处：黄道日、能办的事不少、不冲他、不是过节那天；周末在前，一个月先挑四天去核「吉利的一天」
+  // 好日子和月历同一处：黄道日、能办的事不少、不冲他、不是过年和祭祖那几天；周末在前，一个月先挑四天去核「吉利的一天」
   const cells: Record<string, string[] | undefined> = {};
-  const jq: Record<string, { date: string; name: string } | undefined> = {}, fest = new Set(rows.filter((r) => r.kind === 'fest').map((r) => r.date)); // 过节那天有节要过，不叫人排事（清明、中元）
+  const jq: Record<string, { date: string; name: string } | undefined> = {}, fest = new Set(rows.filter((r) => r.kind === 'fest' && /^(除夕|大年初一|正月初[二三]|清明|中元)/.test(r.title)).map((r) => r.date)); // 过年那几天、上坟祭祖那天不叫人排事
   const take = async (ym: string) => { cells[ym] = await fetchMonth(ym).then((xs) => { const q = xs.find((c) => c.date.startsWith(ym) && c.subKind === 'jq'); jq[ym] = q && { date: q.date, name: q.sub }; return xs; }).then((xs) => xs.filter((c) => c.date.startsWith(ym) && c.date >= from && c.huangdao && !c.baishi && !c.soft && CHONG(dayGz(c.date)[1]) !== z && !fest.has(c.date)).map((c) => c.date)).then((xs) => [...xs.filter(weekend), ...xs.filter((d) => !weekend(d))].slice(0, 4), () => undefined); };
   // 三个月三个月取，不一下子压 12 个；手机里只存得下 6 个月，从远到近，近的留得住
   for (let i = months.length; i > 0; i -= 3) await Promise.all(months.slice(Math.max(0, i - 3), i).map(take));

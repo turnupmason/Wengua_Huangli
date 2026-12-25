@@ -339,6 +339,9 @@ describe('r24：小心的日子、立春、每月一条，点回来按属相接�
     expect(xs.map((x) => x.title).join('\n')).toMatch(/清明[\s\S]*端午[\s\S]*中秋/);
     expect(new Set(xs.map((x) => x.title.replace(/\d+|（周.）|日|、/g, ''))).size).toBeGreaterThan(8);
     expect(xs.some((x) => /妈妈/.test(x.note ?? ''))).toBe(true);
+    // 过年、清明、中元那天不叫人排事；没有节的月份说节气，不干巴巴只报日子
+    expect(feb.title).toMatch(/14日（周日）/); expect(xs[3].title.replace(/5日清明/, '')).not.toMatch(/[^1]5日/); expect(xs[7].title).not.toMatch(/16日（/);
+    for (const i of [4, 6, 10]) expect(xs[i].title).toMatch(/月：\d+日[^冲；]{2,}；/);
     for (const x of xs) { expect(decodeURIComponent(x.url!)).toMatch(/#\/yue\?m=2027-\d\d&sx=丑&from=cal$/); expect(x.title).not.toMatch(/undefined|NaN/); }
     const text = icsCalendar(xs);
     expect(text).toMatch(/DTSTART:20270201T200000/); expect(text.match(/BEGIN:VALARM/g)).toHaveLength(12);
@@ -347,6 +350,7 @@ describe('r24：小心的日子、立春、每月一条，点回来按属相接�
     const p = await visit(`#/yue?m=2027-02&sx=${encodeURIComponent('丑')}&from=cal`, '2027-02-01T20:05');
     await p.sees(/2027年2月[\s\S]*冲你的日子（属牛）2月9日 周二[\s\S]*2月21日 周日/);
     await p.sees(/从这天起你冲太岁/);
+    await p.sees(/2月14日 周日\d+–\d+ 点好/); expect(p.txt()).not.toMatch(/点 ?点好/);
     expect(p.c.querySelector('a[href*="d=2027-02-21"]')!.getAttribute('href')).toMatch(/&sx=.*&from=cal$/);
     await p.sees(/按属牛看的，填了生日更准/);
   }, 60_000);
