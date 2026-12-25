@@ -225,7 +225,8 @@ it('外婆做七那段日子：不拿理发打头、不叫人扔东西、不问�
     const { t, l } = await sayOf(d);
     if (d <= '2027-02-05') expect(`${d} ${leadLine(t, l, goodYi(l.yi, l.tiers), l.tiers, '今天', { home: homeNow(d) })}`).not.toMatch(/理发|扔|旧|请客|结婚|搬家|拜年/);
   }
-  expect([homeNow('2027-02-05').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-06')]).toEqual([true, true, false]);
+  expect([homeNow('2027-02-05').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-05'), homeNow('2027-02-06').sad!('2027-02-06')]).toEqual([true, true, true]);
+  expect(homeNow('2027-03-30').sad!('2027-03-30')).toBe(false); // D-0047 第 155 条：过世一百天内都算，不再是过了七七就停
 }, 60_000);
 it.each([12, 15, 20])('「今天还有没有好钟点」%s 点：首页、时辰盘、这一周同一句（N17-2）', async (h) => {
   let over = 0;

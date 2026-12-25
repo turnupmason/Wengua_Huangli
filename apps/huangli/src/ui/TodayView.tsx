@@ -793,7 +793,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {eve ? null : z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
         </>} below={(wide || !readRemind().gods?.includes('财神') /* 拜财神的，好时辰下面已有一行 */) && (z ? <FangLine z={z} /> : zr.loading && <div style={{ gridColumn: '1 / -1', minHeight: 45 }} />)} />
         {/* 1.33：一张卡只讲一件事。牌讲这天，这一张讲他自己的事：常看、明天、往后几天、过年、约人、顺不顺；翻到别的日子只有常看 */}
-        <section className="leaf today-own" aria-label={date === today ? '我的事' : '常看的几件'}>
+        <section className="leaf today-own" aria-label={date === today ? '我的事' : '这天的事'} /* 里面那排自己叫「常看的几件」，读屏不听两遍 */>
           {oftenRow}
           <NextGood date={date} onPick={onPick} ids={often} own={!!saved} />
           {lineNear && askBack}
@@ -1136,7 +1136,7 @@ function Ahead({ today, say, up, onDay, onPick, children }: { today: string; say
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));
   const dayOf = (x: string) => (x === today ? '今天' : `${yearOf(x, today)}${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
   // 头上那几个字加粗，和「明天对你」那几行对得上（2026-12-23）
-  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{b.endsWith('：') && <span className="sr">：</span> /* 读屏、复制照旧有这个停顿 */}{((s, i = s.indexOf('，') + 1) => (i && i < 6 ? <><Nw>{s.slice(0, i)}</Nw>{withGo(s.slice(i))}</> /* 「腊月初一，」太短不过断词，窄屏会拆开 */ : withGo(s)))(children.slice(b.length))}</button>; };
+  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天(?=.)|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{b.endsWith('：') && <span className="sr">：</span> /* 读屏、复制照旧有这个停顿 */}{((s, i = s.indexOf('，') + 1) => (i && i < 6 ? <><Nw>{s.slice(0, i)}</Nw>{withGo(s.slice(i))}</> /* 「腊月初一，」太短不过断词，窄屏会拆开 */ : withGo(s)))(children.slice(b.length))}</button>; };
   return (
     <div className="leaf-ahead go-rows">
       {!up && To({ onClick: () => onDay(tm), children: say || '明天' })}
@@ -1220,7 +1220,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
   return (
     <section className="today-ziliao today-lore" aria-labelledby="today-lore-h">
       <h2 id="today-lore-h">{day}的老讲究</h2>
-      {jiesu && <Row id="lore-jiesu" head="节俗" say={(folk || jiesu).split(/[，；。]/)[0]}><p>{tidy(jiesu)}</p></Row>}
+      {jiesu && ((say) => <Row id="lore-jiesu" head="节俗" say={say}><p>{tidy((jiesu.startsWith(say) && jiesu.slice(say.length + 1)) || jiesu) /* 行头说过的半句，点开不再说一遍（过年从简） */}</p></Row>)((folk || jiesu).split(/[，；。]/)[0])}
       {f && <Row head="冲煞" say={`冲${f.chong}，煞${f.sha}`}><p>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</p></Row>}
       {/* 第六轮 H-35：先说白话，吓人的原句点开才有 */}
       {f && ((xs) => <Row head="彭祖百忌" say={xs[0]}><p>{tidy(`口诀原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${xs.slice(1).join('。')}`)}</p></Row>)(explainPengzu(f.ganzhi).split('。'))}
@@ -1228,7 +1228,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
         lead={fw && <>{next && `今天 ${md(date)}：`}求财的事，坐下时面朝{fw.cai}（财神）{step ? '；' : '。'}{step && `见人、办喜事，出门先朝${step.to}走几步（${step.by}）。` /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}{next && `明天 ${md(next)}财神${nextCai === fw.cai ? '还在' : '换到'}${nextCai}。` /* 晚上头一屏说的是明天，两天都写，不会点进来是另一个方向（p04h-1） */}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */}
         tail={fw && <CompassGo title="罗盘" aims={fangAims(z!)}>打开罗盘找方向</CompassGo>} />}
       {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌。第十轮 p14-5：先说家里能不能动，旧物说明没有就不用管；医学那句同官网 */}
-      {taishen && <ZlItem s={taishen} say={`${ts ? /胎神(在[^：，]+)/.exec(ts.day)?.[1] ?? '' : taishenOnly(taishen.now).replace(/。$/, '')}${preg ? '' : '（家有孕妇才看）'}`} lead={preg ? (ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : `${ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。`} tail={<p><PregCheck onJia={onJia} /></p>} />}
+      {taishen && <ZlItem s={taishen} say={preg && ts ? '今天、这个月要避什么' /* 在哪，日子牌头一句说过了 */ : `${ts ? /胎神(在[^：，]+)/.exec(ts.day)?.[1] ?? '' : taishenOnly(taishen.now).replace(/。$/, '')}${preg ? '' : '（家有孕妇才看）'}`} lead={preg ? (ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : `${ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。`} tail={<p><PregCheck onJia={onJia} /></p>} />}
       {nayin && <ZlItem s={nayin} say={/纳音「(.+?)」/.exec(nayin.now)?.[1]} lead={nayin.now} flat />}
       {f?.wu && <Row open={overseas() || undefined /* 在国外的，哪天做冬、交节是当地几点直接摊开（O-01、O-04） */} head={f.wu.k ? `古书里的${f.wu.k}` /* 过节、交节气那天和前两天换成古书里的一句 */ : '节候'} say={f.wu.k ? <><Nw>{/《[^》]+》/.exec(f.wu.say)?.[0] ?? ''}</Nw>{tidy(eclipse)}</> : `${f.wu.say.split('：')[0]}${eclipse}`}><p>{tidy(f.wu.say)}{f.wu.k && <><a className="dj-inline" href={`#/dianji/jie?k=${encodeURIComponent(f.wu.k)}`}>{withGo('看几部书的原话')}</a><br /></>}{tidy(`${f.wu.k ? '' : '五天一候，三候是一个节气。'}${folkYear(f)}`)}</p><JieLines f={f} short /></Row>}
       {/* 第五轮 H-43：名单里劫煞、月德合这类有白话的，在说明里逐个说一句 */}

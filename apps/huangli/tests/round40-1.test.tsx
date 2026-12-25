@@ -206,3 +206,10 @@ describe('日历里带着属相点进来', () => {
     expect(Z(a.el.textContent)).toMatch(/按属牛看的，填了生日更准/); expect(Z(a.el.textContent)).not.toMatch(/生日只存在这台设备上/);
   }, 60000);
 });
+
+it('首句里「晒一晒」「记一记」整块不拆行', async () => {
+  const { tidyWords } = await import('../src/ui/tidy');
+  const c = render(<p>{tidyWords('今天适合晒晒被褥：小被子、小衣服拿去晒一晒，宝宝几点吃、几点睡，记一记，都不急。')}</p>).container;
+  const nw = [...c.querySelectorAll('.alm-nw')].map((x) => Z(x.textContent));
+  for (const w of ['晒一晒', '记一记']) expect(nw.some((x) => x.includes(w)), w).toBe(true);
+});

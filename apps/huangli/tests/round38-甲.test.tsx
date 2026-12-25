@@ -184,7 +184,7 @@ describe('家里的日子（g29）', () => {
     at('2026-12-26T21:30');
     const ls = { 'huangli.ta.v1': { name: '老公', birth: '1995-03-21' }, 'huangli.picked.v1': { qiuyi: ['2026-12-27'] }, 'huangli.picked.info.v1': { 'qiuyi|2026-12-27': { n: '手术', a: '2026-12-23', t: '平' } } };
     const t = Z((await see('#/today', { jia: me('1997-08-12'), member: true, ls, tag: 'op' })).el.querySelector('.ta-line')?.textContent);
-    expect(t).toContain('明天先忙你记下的那件事，别的不急。');
+    expect(t).toContain('明天先忙你记下的那件事，别的不急');
     expect(t).not.toContain('吃顿好的');
   }, 90000);
   it('同一天两位的忌日、做七：首句、小组件那行两件都说到', () => {
@@ -205,7 +205,7 @@ describe('家里的日子（g29）', () => {
   it('大事都不宜的那天，宜栏引子只占一行字，和「宜」字块并排（D-0047 第 71 条）', async () => {
     at('2027-01-12T10:00');
     const t = Z((await see('#/today', { jia: me('1998-05-16'), member: true, tag: 'yi' })).el.querySelector('.leaf-yiji .is-yi')?.textContent);
-    expect(t).toContain('这几件可以办：');
+    expect(t).toMatch(/这几?件可以办：/); // 只有一件的写「这件」
     expect(t).not.toContain('下面这几件');
   }, 90000);
   it('首句已说「今天冲你」、你不是正冲的：下面那块只说另外几位，不写两遍；你正冲的照旧写明（D-0047 第 71 条）', async () => {

@@ -254,10 +254,13 @@ describe('页面：从日历、从提醒点进来', () => {
     const LIN = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我', birth: '2001-08-14', sex: '男', single: true }] }, 'huangli.ta.v1': { name: '小雅', birth: '2002-11-05' } };
     const x = await go('2027-02-04T21:06', '#/today', LIN, async (c) => {
       const b = () => [...c.querySelectorAll('button')].find((v) => bare(v) === '跟小雅说一声');
+      const row = () => c.querySelector('.ta-line .ta-add'); // 第三十三批第 1 组：约 TA 平常收成一行，点开才有这颗
+      for (let i = 0; i < 400 && !row(); i++) await new Promise((r) => setTimeout(r, 20));
+      fireEvent.click(row()!);
       for (let i = 0; i < 400 && !b(); i++) await new Promise((r) => setTimeout(r, 20));
       fireEvent.click(b()!);
     });
-    expect(x.txt).toMatch(/过年这几天，给小雅拜个年。往后几天约，挑下周二。/);
+    expect(x.txt).toMatch(/过年这几天，给小雅拜个年 ›[^]{0,40}?往后几天约，挑下周二。/ /* 收着那行一句，点开接下一句 */);
     expect(x.txt).toMatch(/已复制，粘贴到聊天里就能发：「下周二/);
   }, 60_000);
   it('提醒点进来说「拖了一周」，回的话写挪到哪天；碰上过年停工的，不说只挪了一周', async () => {
