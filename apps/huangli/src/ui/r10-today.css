@@ -109,7 +109,8 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 宜、忌只有一两件时，「展开」不压住印章（r16-11、r39-4） */
 .app .today-page .leaf-yiji ul { min-height: 38px; align-content: start; }
 /* 时辰盘：「现在」是大凶的，格里写一句平常事照常；要避开出门的「现在」那格两件事一起写（r03-7） */
-.app .zl-clock li .zl-ok { font: var(--fs-xs)/1.2 var(--sn); color: inherit; white-space: nowrap; }
+.app .zl-clock li .zl-ok { font: var(--fs-xs)/1.2 var(--sn); color: inherit; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.app .zl-clock li { grid-template-columns: minmax(0, 1fr); } /* 名字很长的（冲Christina）收在格子里，不把整格字挤到隔壁 */
 /* 有一格多出一两行时，各格的时辰名照样在一条线上；交节那天小标在名字上面，才从下面对齐 */
 .app .zl-clock:not(:has(> li.is-pre)) > li { align-content: start; }
 .app .zl-clock li .zl-ok.is-heed { color: var(--xiong); font-weight: 600; }
