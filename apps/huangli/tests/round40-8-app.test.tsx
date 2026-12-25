@@ -1,10 +1,12 @@
 /** 第三十三批第 8 组：整个 App 开着走一遍的（过零点、隔天回来、地址、连点）。不清模块：App 按需取的页面还没取完就清，下一条会一直等。 */
 import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { useNow } from '../src/services/now';
 import { App } from '../src/ui/App';
 import Tools from '../src/ui/dianji/Tools';
 import { loadCommissions, newCommission, saveCommission } from '../src/domain/pro';
 import { ProView } from '../src/ui/ProView';
+import { Feel } from '../src/ui/Feel';
 import { SharePreview } from '../src/ui/ShareButtons';
 import { PREVIEW_EVENT } from '../src/domain/shareDelivery';
 
@@ -157,6 +159,30 @@ describe('8.09 只用键盘', () => {
     act(() => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'x.png', { type: 'image/png' }) })); });
     fireEvent.keyDown(r.getByRole('dialog'), { key: 'Escape' });
     expect(document.activeElement).toBe(b);
+  });
+});
+
+describe('8.07 手快连点两下', () => {
+  const tap = (el: Element, y = 100) => fireEvent.click(el, { detail: 1, clientX: 50, clientY: y });
+  function List() {
+    const [xs, setXs] = useState(['理发', '搬家', '装修']);
+    const [n, setN] = useState(0);
+    return <><Feel />{xs.map((x) => <button key={x} type="button" aria-label={`去掉${x}`} onClick={() => setXs(xs.filter((v) => v !== x))}>×</button>)}<button key={`k${n}`} type="button" aria-label="后一天" onClick={() => setN(n + 1)}>{n}</button></>;
+  }
+  it('「去掉」连点只去掉一行；挪开手指、隔一会儿、用键盘，照样能接着去掉', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    const r = render(<List />), left = () => r.getAllByRole('button').map((b) => b.getAttribute('aria-label')).filter((x) => x?.startsWith('去掉'));
+    tap(r.getByLabelText('去掉理发')); tap(r.getByLabelText('去掉搬家')); tap(r.getByLabelText('去掉搬家'));
+    expect(left()).toEqual(['去掉搬家', '去掉装修']);
+    await new Promise((ok) => { setTimeout(ok, 400); });
+    tap(r.getByLabelText('去掉搬家')); tap(r.getByLabelText('去掉装修'), 160);
+    expect(left()).toEqual([]);
+  });
+  it('同一颗按钮（翻日子）连点多少下都算，哪怕它重画成新的一颗', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    const r = render(<List />);
+    for (let i = 0; i < 9; i++) tap(r.getByLabelText('后一天'));
+    expect(r.getByLabelText('后一天').textContent).toBe('9');
   });
 });
 
