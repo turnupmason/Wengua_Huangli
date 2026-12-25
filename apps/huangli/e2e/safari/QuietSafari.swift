@@ -11,11 +11,11 @@ final class QuietSafari: XCTestCase {
         let tree = XCTAttachment(string: safari.debugDescription), pic = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         for (a, n) in [(tree, "树"), (pic, "图")] { a.name = "\(name)-\(n)"; a.lifetime = .keepAlways; add(a) }
     }
-    /// 网页里的「关闭」不算：只点 Safari 和系统自己的
+    /// 网页里的「关闭」不算，网址栏里「停止加载」那个叉（也叫「关闭」）也不算：只点 Safari 和系统的提示
     private func closers() -> [XCUIElement] {
         let p = NSPredicate(format: "label IN %@", ["关闭", "关闭提示", "以后", "暂不", "以后再说", "不允许", "继续", "Close", "Not Now", "Continue", "Don’t Allow"])
         let web = Set(safari.webViews.buttons.matching(p).allElementsBoundByIndex.map { "\($0.frame)" })
-        return safari.buttons.matching(p).allElementsBoundByIndex.filter { $0.isHittable && !web.contains("\($0.frame)") }
+        return safari.buttons.matching(p).allElementsBoundByIndex.filter { $0.identifier != "StopButton" && $0.isHittable && !web.contains("\($0.frame)") }
             + home.alerts.buttons.matching(p).allElementsBoundByIndex
     }
     func testQuiet() {
