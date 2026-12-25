@@ -16,10 +16,8 @@ export function useStay(root: RefObject<HTMLElement | null>) {
       const put = (e: Element | null, y: number) => { const top = e?.getBoundingClientRect().top ?? 0; if (e && e !== el && el.contains(e) && top > y - 60 && rows.every(([x]) => x !== e)) rows.push([e, top]); };
       if (own?.isConnected) put(own, 0);
       const mid = innerHeight / 2;
-      for (const x of [innerWidth / 2, innerWidth / 5]) { // 窄屏上短短一列字，正中间可能是空的
-        for (let y = mid; y > 0; y -= 14) put(document.elementFromPoint(x, y), y);
-        for (let y = mid; y < innerHeight; y += 14) put(document.elementFromPoint(x, y), y);
-      }
+      for (let y = mid; y > 0; y -= 14) put(document.elementFromPoint(innerWidth / 2, y), y);
+      for (let y = mid; y < innerHeight; y += 14) put(document.elementFromPoint(innerWidth / 2, y), y);
     };
     const soon = () => { slid = performance.now(); clearTimeout(timer); timer = window.setTimeout(() => mark(), 120); };
     // 滑的时候只把记着的高低跟着减，不去量；记着的都滑出屏了才重记。手机忙、上面那个钟晚响，也不会没得照
@@ -41,15 +39,16 @@ export function useStay(root: RefObject<HTMLElement | null>) {
     };
     const down = () => { touch = true; }, up = () => { touch = false; soon(); };
     const tap = (e: Event) => { own = (e.target as Element).closest?.('button, a, summary') ?? null; if (own) { clearTimeout(timer); mark(); } };
+    const shown = () => { if (!rows.length) mark(); }; // 刚开的卡先藏一会儿（feel.css 的 hold），藏着时点不中字，露出来补记
     // 整页高度没变、里头挪了位的，靠 mo；图片、字体这类不动节点的，靠 ro
     const ro = new ResizeObserver(fix), mo = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fix); });
     const css = document.body.style, on = { passive: true, capture: true };
     css.setProperty('overflow-anchor', 'none');
     ro.observe(el); mo.observe(el, { childList: true, subtree: true, characterData: true });
-    addEventListener('scroll', scrolled, on); addEventListener('touchstart', down, on); addEventListener('touchend', up, on); addEventListener('touchcancel', up, on); addEventListener('click', tap, on);
+    addEventListener('animationend', shown, on); addEventListener('animationcancel', shown, on); addEventListener('scroll', scrolled, on); addEventListener('touchstart', down, on); addEventListener('touchend', up, on); addEventListener('touchcancel', up, on); addEventListener('click', tap, on);
     return () => {
       ro.disconnect(); mo.disconnect(); clearTimeout(timer); cancelAnimationFrame(frame); css.removeProperty('overflow-anchor');
-      removeEventListener('scroll', scrolled, on); removeEventListener('touchstart', down, on); removeEventListener('touchend', up, on); removeEventListener('touchcancel', up, on); removeEventListener('click', tap, on);
+      removeEventListener('animationend', shown, on); removeEventListener('animationcancel', shown, on); removeEventListener('scroll', scrolled, on); removeEventListener('touchstart', down, on); removeEventListener('touchend', up, on); removeEventListener('touchcancel', up, on); removeEventListener('click', tap, on);
     };
   }, [root]);
 }
