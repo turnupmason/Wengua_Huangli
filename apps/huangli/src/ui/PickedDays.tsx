@@ -62,7 +62,7 @@ const dayShort = (d: string) => dateLabel(d).replace(/^\d{4}年/, daysTo(d, nowC
 /** 同一件定了几天的（考几门、去程返程、手术复查）：一天一颗，点了去那天。 */
 export const Pins = ({ xs, lead }: { xs: Coming[]; lead: string }) => <div className="pick-pins"><span>{lead}</span><p>{xs.map((x) => <a key={x.key} href={x.hash}>{tidyUser(x.name)} {withGo(dayShort(x.date))}</a>)}</p></div>;
 
-export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, onDrop }: { /** 取消了交给外面接一句（Dropped） */ onDrop?: (x: Gone) => void; /** 点了「换一天」，换的是哪天：去程、返程只换这一趟 */ from?: string; event: EventId; date: string; label: string; swapTo?: () => void; /** 每周哪几天出车，页面顶上已经有了 */ driveUp?: boolean; onDone?: (x: Coming) => void }) {
+export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, from, onDrop }: { /** 正在填的店名、科目告诉外面：月历下那颗「就定这天」也带上 */ typed?: { current: string }; /** 取消了交给外面接一句（Dropped） */ onDrop?: (x: Gone) => void; /** 点了「换一天」，换的是哪天：去程、返程只换这一趟 */ from?: string; event: EventId; date: string; label: string; swapTo?: () => void; /** 每周哪几天出车，页面顶上已经有了 */ driveUp?: boolean; onDone?: (x: Coming) => void }) {
   // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
   const car = !!useDrive().on && event === 'chuxing'; // 常跑车的再加一天是又一趟，不是回程（N12-3）
   // 考试写清是哪一门、面试写清是哪一家：定的时候顺手写，定了还能补、能改（L01h-1）
@@ -73,6 +73,7 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, on
   const base = mian ? '面试' : asked && !asked.endsWith(plainName) && asked.length < 6 ? asked : plainName, shop = event === 'kaiye' && base === '开业';
   const nameIt = nameWith(event, base, cleanName(what)), box1 = exam || shop;
   const name = (box1 && nameIt) || (asked ?? (car ? '出车' : undefined));
+  useEffect(() => { if (typed) typed.current = box1 && what.trim() && name ? name : ''; return () => { if (typed) typed.current = ''; }; }, [typed, box1, what, name]);
   const today = nowClock().day;
   const cert = label === '领证';
   // 办过的不算「已经定了」，换日子也不动它（D-0042：办过的事一直留着）
