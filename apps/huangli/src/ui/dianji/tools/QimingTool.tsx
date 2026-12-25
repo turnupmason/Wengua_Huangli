@@ -135,7 +135,8 @@ interface QmFav { name: string; /** 男孩名、女孩名、都行（早先存�
 const FAV_KEY = 'huangli.qiming.fav.v1';
 const loadFav = (): QmFav[] => {
   try {
-    return JSON.parse(localStorage.getItem(FAV_KEY) || '[]') as QmFav[];
+    const l: unknown = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+    return Array.isArray(l) ? l.filter((x): x is QmFav => typeof x?.name === 'string' && Array.isArray(x.zis)) : [];
   } catch {
     return [];
   }

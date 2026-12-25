@@ -6,7 +6,7 @@ import dateWidths from '../fonts/date-widths.json';
 import { backIntoView } from './motion';
 import { southern } from '../services/deviceZone';
 import { errText, fetchLeafZhu, fetchWhy, peekLeafZhu, peekTerms, whereCn } from '../services/api';
-import { COUPLE_EVENTS, FOR_WHO, readLocal, saidOf } from '../services/pickArgs';
+import { COUPLE_EVENTS, FOR_WHO, readFen, saidOf } from '../services/pickArgs';
 import { lastEvent } from '../services/picked';
 import { eventState } from '../services/homeLine';
 import { isSecret } from '../domain/secret';
@@ -272,7 +272,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   const jiSmall0 = f ? smallMissing(f.ji, tiers) : [];
   const allBad = !!f && bigBad(f.ji); // 第十轮复测 p27-3：破日也是大事都不宜，同一种写法
   // 第十轮复测 p14-1、p14-N1：家有孕妇、胎神在床的日子，安床不写进大字的「宜」；宜栏里只提一句，长的点开在两栏下面说
-  const fenOnly = yiDropped.filter(shownItem).every((x) => isSang(x) || x === '扫墓祭墓') && readLocal<string>('huangli.fen') !== null; // 只填了坟向的，不说「我家」（19-D）
+  const fenOnly = yiDropped.filter(shownItem).every((x) => isSang(x) || x === '扫墓祭墓') && !!readFen(); // 只填了坟向的，不说「我家」（19-D）
   const cutDone = !!home?.rest?.('理发', date);
   // 今天能不能剪头发，忌栏一眼看得到（A3）：排在后面收起来的，照书上原序不挪，下面说一声；等级不凶、只是白天没钟点的不进「忌」（理发页写的是「平」，L01-CC）
   const noHair = !!f && brief && !cutDone && !home?.noHair && smallOff(tiers, { night }).includes('理发');

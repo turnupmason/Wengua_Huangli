@@ -220,7 +220,7 @@ describe('8.02 存满了、存坏了、两个标签页、撤回', () => {
     expect(localStorage.getItem('huangli.picked.v1')).toBe(was);
   });
   it('日课单里夹了一张空的，别的照列', async () => {
-    const { loadCommissions, newCommission, saveCommission } = await import('../src/domain/pro');
+    const { deleteCommission, loadCommissions, newCommission, recentSheets, saveCommission } = await import('../src/domain/pro');
     const c = { ...newCommission('marriage', '2027-01'), client: '甲先生、乙女士（虚构）' };
     localStorage.setItem('huangli.pro.v1', JSON.stringify([null, c]));
     expect(loadCommissions().map((x) => x.client)).toEqual(['甲先生、乙女士（虚构）']);
@@ -228,9 +228,35 @@ describe('8.02 存满了、存坏了、两个标签页、撤回', () => {
     localStorage.setItem('huangli.pro.v1', 'null');
     expect(saveCommission(c)).toBe(true);
     expect(loadCommissions()).toHaveLength(1);
+    // 存到一半、缺了几栏的：不列（列了整页打不开），也不替人删
+    const half = { id: 'x', type: 'marriage', client: '丁女士（虚构）' };
+    localStorage.setItem('huangli.pro.v1', JSON.stringify([{}, half, c]));
+    expect(recentSheets().rows).toHaveLength(1);
+    expect(saveCommission({ ...c, client: '丙先生（虚构）' })).toBe(true);
+    expect(deleteCommission(c.id)).toBe(true);
+    expect(JSON.parse(localStorage.getItem('huangli.pro.v1')!)).toEqual([{}, half]);
   });
 });
 
+/** 十种存坏了的样子：空字、半截、别的东西、老版本格式。 */
+const BAD = ['', '{', 'null', '[]', '{}', '"x"', '7', '[null]', '[{}]', '{"a":null}', '{"sets":[null],"cur":0}', '{"2026-12-24":null}'];
+describe('8.02 记着的随便哪一项存坏了：当没填过，不把整页带倒', () => {
+  it.each(BAD)('坟向、过世的人、新人、为谁办、圈的日子存成 %s：每件事照样排得出', async (bad) => {
+    for (const k of ['huangli.wang', 'huangli.fen', 'huangli.zuoqi', 'huangli.couple', 'huangli.hunGz', 'huangli.restDays', 'huangli.who::titou', 'huangli.who::*', 'huangli.said', 'huangli.lingzheng', 'huangli.qiming.fav.v1', 'huangli.pro.v1']) localStorage.setItem(k, bad);
+    const { pickDefaultsFor, readCouple, readFen, readRest, readWang } = await import('../src/services/pickArgs');
+    const { EVENT_LIST } = await import('../src/domain/almanacShared');
+    const of = pickDefaultsFor({ birth: '1988-06-15', sex: '男', single: true }, '2026-12-24');
+    for (const e of EVENT_LIST) expect(of(e.id).wangGz, e.id).toBeUndefined();
+    expect([readWang(), readFen(), readRest(), readCouple()]).toEqual(['', '', [], { bride: '', groom: '', noWengGu: false, noFumu: false }]);
+    const { zaoDay } = await import('../src/ui/dianji/tools/AnzaoTool');
+    expect(zaoDay('2026-12-24')).toBe('');
+  });
+  it('存得好好的照样读回来', async () => {
+    localStorage.setItem('huangli.wang', '"1938-02-03"'); localStorage.setItem('huangli.fen', '"子"'); localStorage.setItem('huangli.restDays', '["2026-12-26",7]'); localStorage.setItem('huangli.couple', '{"bride":"午","groom":"子","noFumu":true}');
+    const { readCouple, readFen, readRest, readWang } = await import('../src/services/pickArgs');
+    expect([readWang(), readFen(), readRest(), readCouple()]).toEqual(['1938-02-03', '子', ['2026-12-26'], { bride: '午', groom: '子', noWengGu: false, noFumu: true }]);
+  });
+});
 describe('8.06 名字、数目极端的', () => {
   it('人情账带几角几分的，合计写到分', async () => {
     const { byWho } = await import('../src/services/gifts');

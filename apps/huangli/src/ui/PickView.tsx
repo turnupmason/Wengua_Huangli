@@ -40,7 +40,7 @@ import { badNames } from '../domain/noGood';
 import { MINE_MAX, MyDays, WhichDay } from './MyDays';
 import { Partners } from './Partners';
 import { BackBy, askedName, CalBirth, DoneAsk, DoneEarly, DriveAsk, FromCal, openOf, PickChanges, pickedReady, PickThis } from './PickedDays';
-import { cleanName, readFamily } from '../services/family';
+import { cleanName, readFamily, zuoqiDay } from '../services/family';
 import { homeNow, sangOn } from '../services/digest';
 import type { GoodDay } from '../services/goodDays';
 import { isEve, nearSay, nextSpring, springSkip, yearEnd } from '../domain/nearBest';
@@ -69,7 +69,7 @@ import { retryAll, DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd,
 import { MINNAN_ONLY, plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
-import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, WORK_FIRST, engagedOf, keepSaid, lastExam, kidsFor, pickArgs, readWhoOf, saidOf, tokenIdxOf } from '../services/pickArgs';
+import { COUPLE_EVENTS, ENGAGED_SELF, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, WORK_FIRST, engagedOf, keepSaid, lastExam, kidsFor, pickArgs, readCouple, readFen, readLocal, readRest, readWang, readWhoOf, saidOf, tokenIdxOf } from '../services/pickArgs';
 import { livingYears } from '../domain/livingYears';
 import { COUPLE_WHO, dropSaid, say, type WhoWords } from '../domain/say';
 import { DayDetail } from './dayDetailChunk';
@@ -264,14 +264,6 @@ export const taisuiDup = (c: string, notes: string[]) => {
   const a = /^今年（.年）太岁冲(?:新郎|新娘)的生肖（属(.)/.exec(c)?.[1];
   return !!a && notes.some((n) => n.includes(`冲本命${'子丑寅卯辰巳午未申酉戌亥'['鼠牛虎兔龙蛇马羊猴鸡狗猪'.indexOf(a)]}`));
 };
-/** 本机小记忆（无痕模式等读写失败就当没有）。 */
-function readLocal<T>(k: string): T | null {
-  try {
-    return JSON.parse(localStorage.getItem(k) || 'null') as T | null;
-  } catch {
-    return null;
-  }
-}
 function writeLocal(k: string, v: unknown) {
   try {
     if (v === null) localStorage.removeItem(k);
@@ -404,7 +396,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // fix14 K12：做七排期带来的这一次叫什么（头七……三周年），只认这一天、祭祀拜神
   const [zqFix0] = useState(() => { const z = hashParam('zq') ?? hashParam('n') /* 从手机日历点回来的（N26-8） */; return z && ZUOQI_LABELS.includes(z) && initial.date && initial.event === 'jisi' ? { date: initial.date, label: z } : null; });
   // 第九轮 X11（w6-B2）：不是从做七排期点进来的，按排期存下的过世日子认（头七到七七、百日），和排期同一说法
-  const zqDeath = useMemo(() => readLocal<string>('huangli.zuoqi'), []);
+  const zqDeath = useMemo(zuoqiDay, []);
   // 从手机日历里那条点回来：这台设备上没有这一天（多半被清掉了），照定好的样子说，能再定一次（L01-B、N01-1）
   const [cal0] = useState(() => (hashParam('from') === 'cal' && initial.date && initial.event !== 'all' && !/^该理发了/.test(hashParam('n') ?? '') /* 只是提醒该剪了，没定过：照平常列那天和前后的好日子（r02-R、N16-12） */ ? { date: initial.date, event: initial.event, name: cleanName(hashParam('n') ?? '').slice(0, 8) } : null));
   const [jot] = useState(() => hashParam('jot') === '1'); // 地址马上会改写，进来时先记住
@@ -414,7 +406,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [snapOpen, setSnapOpen] = useState(true);
   const [wantJia, setWantJia] = useState(false);
   // 新人生肖记在本机：刷新、从底栏重进婚嫁都不丢（AI 用户 u3）
-  const [saved] = useState(() => initial.bride || initial.groom ? null : readLocal<{ bride: string; groom: string; noWengGu?: boolean; noFumu?: boolean }>('huangli.couple'));
+  const [saved] = useState(() => initial.bride || initial.groom ? null : readCouple());
   const [jia, saveJia] = useJia();
   // 「我家」选了「准备结婚」：婚嫁直接用两人的生肖（第四轮 B-03），不用再点一次
   // D-0021 第 23 点（F-44）：只填了一方生日的也带过去，只按一方算
@@ -515,8 +507,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const forWho0 = KID_EVENTS.has(event) || FOR_WHO.has(event);
   const linkGz0 = linkWho && /^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]/.test(linkWho) && tokenIdx(linkWho) === null && whoSel === null && forWho0 ? (ZHI12.includes(linkWho[0]) ? zodiacGz(linkWho[0]) : linkWho.slice(0, 2)) : undefined;
   // 丧葬（第四轮 B-25、B-26）：坟的坐山、过世的人的生日（填了按过世的人看天克地冲，和日课单一样）；只存本机，只发干支与坐山
-  const [fen, setFen] = useState(() => readLocal<string>('huangli.fen') ?? '');
-  const [wangBirth, setWangBirth] = useState(() => readLocal<string>('huangli.wang') ?? '');
+  const [fen, setFen] = useState(readFen);
+  const [wangBirth, setWangBirth] = useState(readWang);
   const [birthMounted, setBirthMounted] = useState(!!wangBirth); // 填过的也收成一行，先看结论（D-0042 r19-7）
   // 第六轮 D-0023 第 1 点：按谁判和今日「常看的几件」共用一份（services/pickArgs.ts；含第六轮 B-05 没选为谁办先给通用结论、B-08 只按去办的那个人）
   const { couple, ownCouple, forWho, linkGz, otherGz, adultNames, whoAsk, unpicked, whoIdx, kid, kidGz, zang, wangEv, wangGz, famZhu, adultZhu, zhu } = pickArgs({ event, jia, today: todayStr, bride, groom, noWengGu, noFumu, fromJia, placeShan, whoSel, linkGz: linkGz0, fen, wangBirth });
@@ -859,7 +851,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const ptAsk = allGood.some((d) => partnerOf(d.ganzhi).length > 0);
   const wkWord = holRegion && holMod ? '周末和假日' : '周末';
   // D-0035 F48（A）：排班、轮休的人自己点选能办的日子（休息的那几天），可以只看这些天；只存在这台设备上
-  const [restDays, setRestDays] = useState<string[]>(() => readLocal<string[]>('huangli.restDays') ?? []);
+  const [restDays, setRestDays] = useState<string[]>(readRest);
   // 第十轮 p06-8、p16-4：不再是筛选，改成月历下面「我只有这几天能办」一块（MyDays），圈的日子一律列出来排先后，凶的也列
   const [mineOn, setMineOn] = useState(false);
   const [earlier, setEarlier] = useState(false); // 看过去的那几周（p02-N2）

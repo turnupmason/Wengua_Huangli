@@ -1428,12 +1428,14 @@ export function fixDays(c: Commission): Commission {
   }));
   return out;
 }
+const rawList = (): unknown[] => { const all: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(all) ? all : []; };
+/** 少了这几样的单子（存到一半的），列表、「我的」和单子本身都画不出来。 */
+const openable = (x: unknown): x is Commission => { const c = obj(x); return !!c && [c.id, c.createdAt, c.office, c.master, c.client].every(isStr) && Number.isFinite(Date.parse(c.createdAt as string)) && Object.keys(KE_TYPES).includes(c.type as string) && Array.isArray(c.items) && Array.isArray(c.finals) && !!obj(c.choices) && !!obj(c.print); };
 // 导入时读取失败不能当作空列表，否则会覆盖原来的委托。
-function readCommissions(): Commission[] {
-  const all: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-  // 夹着一张空的，别的照列（原来一张都不出来）
-  return (Array.isArray(all) ? all : []).filter((c): c is Commission => !!obj(c)).map((c) => fixDays(fixTimes(c)));
-}
+/** 夹着一张打不开的，别的照列（原来一张都不出来）。 */
+const readCommissions = (): Commission[] => rawList().filter(openable).map((c) => fixDays(fixTimes(c)));
+/** 打不开的那张不列，也不替人删：原样留在后面。 */
+const writeCommissions = (list: Commission[]) => localStorage.setItem(KEY, JSON.stringify([...list, ...rawList().filter((c) => obj(c) && !openable(c))]));
 export function loadCommissions(): Commission[] {
   try {
     return readCommissions();
@@ -1473,8 +1475,7 @@ export const MANY_COMMISSIONS = 200;
 /** 存进本机；存不下（设备空间满）返回 false，由页面提示，不丢别的委托。 */
 export function saveCommission(c: Commission): boolean {
   try {
-    const all = readCommissions().filter((x) => x.id !== c.id);
-    localStorage.setItem(KEY, JSON.stringify([c, ...all]));
+    writeCommissions([c, ...readCommissions().filter((x) => x.id !== c.id)]);
     return true;
   } catch {
     return false;
@@ -1661,7 +1662,7 @@ export function importText(source: string | ImportPlan, overwrite: boolean | Rea
   const counts = { skipped: rows.length - fresh.length - bad, bad, long, ...(newer.length ? { newer } : {}) };
   try {
     if (JSON.stringify(readCommissions()) !== JSON.stringify(list)) return { ...counts, added: 0, ok: false, changed: true };
-    if (fresh.length) localStorage.setItem(KEY, JSON.stringify([...list.filter((c) => !ids.has(c.id)), ...fresh]));
+    if (fresh.length) writeCommissions([...list.filter((c) => !ids.has(c.id)), ...fresh]);
     return { ...counts, added: fresh.length, ok: true };
   } catch {
     return { ...counts, added: 0, ok: false };
@@ -1686,7 +1687,7 @@ export function deleteCommission(id: string) {
   try {
     const list = readCommissions();
     if (!list.some((c) => c.id === id)) return false;
-    localStorage.setItem(KEY, JSON.stringify(list.filter((x) => x.id !== id)));
+    writeCommissions(list.filter((x) => x.id !== id));
     return true;
   } catch {
     return false;
