@@ -1192,7 +1192,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
   return (
     <section className="today-ziliao today-lore" aria-labelledby="today-lore-h">
       <h2 id="today-lore-h">{day}的老讲究</h2>
-      {jiesu && <Row head="节俗" say={(folk || jiesu).split(/[，；。]/)[0]}><p>{tidy(jiesu)}</p></Row>}
+      {jiesu && <Row id="lore-jiesu" head="节俗" say={(folk || jiesu).split(/[，；。]/)[0]}><p>{tidy(jiesu)}</p></Row>}
       {f && <Row head="冲煞" say={`冲${f.chong}，煞${f.sha}`}><p>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</p></Row>}
       {/* 第六轮 H-35：先说白话，吓人的原句点开才有 */}
       {f && ((xs) => <Row head="彭祖百忌" say={xs[0]}><p>{tidy(`口诀原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${xs.slice(1).join('。')}`)}</p></Row>)(explainPengzu(f.ganzhi).split('。'))}

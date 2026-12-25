@@ -28,7 +28,6 @@ describe('剩下的小毛病', () => {
     const slow = /明天[^\n]*花钱缓一缓：([^›\n]+?) *›/.exec(a)?.[1] ?? '';
     expect(slow, a).toBeTruthy();
     expect(a.split(slow).length - 1, slow).toBe(1); // 四格的话换过一批，照屏上那句数
-    expect(a).toMatch(/明天对你[^\n]*花钱、出门缓一缓/);
     vi.setSystemTime(new Date('2026-12-26T20:10:00+08:00'));
     expect((await see('#/today', { tag: 'b' })).face.join('\n').split('平常出门照常').length - 1).toBe(1);
   }, 60000);

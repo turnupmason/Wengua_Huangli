@@ -2,6 +2,7 @@
 process.env.TZ = 'Asia/Shanghai';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { kzShort } from '../src/domain/plain';
+import { fireEvent } from '@testing-library/react';
 import { see, setup } from './one-voice/kit';
 
 beforeAll(setup);
@@ -14,9 +15,10 @@ describe('第二十九批收尾', () => {
     at('2026-12-26T17:10'); expect((await see('#/today', { ls, tag: '17' })).txt).toContain('今天是签约的日子，办好了，点上面那行记一笔');
     at('2026-12-26T20:10'); const t = (await see('#/today', { ls, tag: '20' })).txt; expect(t).toContain('办好了，点上面那行记一笔'); expect(t).not.toMatch(/好时辰已经过了|照定好的时间来/);
   }, 60000);
-  it('往后几天那行点得进「这一周」', async () => {
+  it('往后几天那行点开，头一条就是「这一周」', async () => {
     at('2026-12-24T10:05'); const { el } = await see('#/today', { ls: { 'huangli.jia.v2': jia }, tag: 'w' });
-    expect([...el.querySelectorAll('.fm-ahead a')].map((a) => [a.getAttribute('href'), a.querySelector('b')?.textContent])).toContainEqual(['#/zhou', '往后几天']);
+    fireEvent.click(el.querySelector('.fm-ahead .fm-more')!);
+    expect(el.querySelector('.fm-ahead a')?.getAttribute('href')).toBe('#/zhou');
   }, 60000);
   it('App 里从做七排期点进头七：没记下的先记，记了才说会提醒', async () => {
     vi.stubGlobal('Capacitor', { isNativePlatform: () => true });

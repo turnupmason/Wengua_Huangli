@@ -131,7 +131,7 @@ export function PickedDays({ today, off = false, onPick }: { today: string; /** 
   const [back, setBack] = useState(false);
   const [fin, setFin] = useState('');
   useEffect(() => { const on = (e: Event) => { setFin((e as CustomEvent<string>).detail); setOpen(true); }; window.addEventListener('huangli:fin', on); return () => window.removeEventListener('huangli:fin', on); }, []);
-  const open = tap ?? !off && xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name));
+  const open = tap ?? (!off && xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name)));
   // 只有一件、还早、没有别的话要说的，点了直接去那天
   // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
   const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '');

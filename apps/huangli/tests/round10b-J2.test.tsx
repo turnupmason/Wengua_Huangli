@@ -196,7 +196,7 @@ describe('今日页（组件）', () => {
     const b = (await (await fetch('http://x/api/almanac', { method: 'POST', body: JSON.stringify({ kind: 'basis', date: '2027-01-23', event: 'banjia', ...(a.zhu ? { zhu: zhuWire(a.zhu) } : {}), ...(off ? { off } : {}) }) })).json()) as { hours: Parameters<typeof bestHours>[0]; judged?: { cautions?: string[] } };
     const { ban, win } = hourPlan('banjia', b.judged?.cautions as never, b.hours as never);
     expect([...zhis].sort()).toEqual(bestHours(b.hours, ban, win).hours.map((h) => h.zhi).sort());
-    expect(T(r, '.today-hours')).toMatch(/这个盘是平常办事用的；搬家、结婚、开业、理发的钟点不一样/);
+    expect(T(r, '.today-hours')).toMatch(/平常办事看这个盘；搬家、结婚、开业、理发另有钟点/);
   }, 30000);
 
   it('免费：那天宜搬家的，首屏只说「搬家的钟点另看」，不给钟点', async () => {

@@ -258,7 +258,7 @@ describe('J5：冲你一重一轻——同一页同一说法', () => {
     it(`今日页 ${name}：顶上与冲煞一栏同一口径`, async () => {
       const r = await today(d, { jia, free });
       const top = T(r, '.leaf-chong-top');
-      const foot = T(r, '.leaf-foot').split('什么意思')[0]; // 冲煞一栏本身（「什么意思」里是通用解释）
+      const foot = T(r, '.today-lore').split('彭祖')[0]; // 冲煞一栏本身（「什么意思」里是通用解释）
       expect(T(r)).not.toMatch(/办大事宜谨慎|同属相/);
       // 冲煞一栏「天干相克、地支相冲，正冲」⇔ 顶上「正冲……古书说最要避开」；「属相相冲，不是正冲」⇔ 顶上「不是正冲，当天留意即可」
       // 2026-12-17：顶上已说冲谁、正不正冲，冲煞一栏只写冲什么、煞哪方，不再重复
