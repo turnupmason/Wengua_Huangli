@@ -277,6 +277,11 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick > .alm-jia:not([open]) > summary > b { font: 600 var(--fs-md) var(--sn); }
 .app .alm-pick > .alm-jia:not([open]) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); }
 .app .alm-pick > .alm-jia.is-need:not([open]) > summary > span { color: var(--jin); }
+/* 收着、点开，「我家」那行一样高 */
+@media (max-width: 999px) {
+  .app .alm-pick > .alm-jia:not([open]) { margin-top: 12px; }
+  .app .alm-pick > .alm-jia[open] { margin-top: 7px; }
+}
 @media (min-width: 1000px) {
   .app .alm-pick.is-folded { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; row-gap: 0; align-items: start; }
   .app .alm-pick.is-folded > * { grid-column: 1 / -1; flex-basis: auto; }
@@ -529,6 +534,15 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-page .alm-pick.is-folded > .alm-jia:not([open], .is-need) > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .app .alm-pick.is-folded > .alm-jia:not([open], .is-need) > summary { justify-content: center; gap: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; }
   .app .alm-pick.is-folded > .alm-jia:not([open], .is-need) > summary > b { max-width: 100%; font-size: var(--fs-sm); }
+  /* 点开以后「我家」这颗停在原处，资料在下面展开（原来自己跳到下面去） */
+  .app .alm-pick.is-folded:has(> .alm-jia[open]:not(.is-need)) { position: relative; }
+  .app .alm-pick.is-folded:has(> .alm-jia[open]:not(.is-need)) > .alm-picked { grid-column: 1 / -1; padding-right: calc(var(--jia-w, 5em) + 10px); }
+  .app .alm-pick.is-folded > .alm-jia[open]:not(.is-need) { position: static; padding-top: 6px; }
+  .app .alm-pick.is-folded:has(> .alm-jia[open]:not(.is-need)) > .alm-picked ~ :not(.alm-jia) { order: 1; } /* 定好那张卡在中间时，资料也紧跟着按钮展开 */
+  .app .alm-pick.is-folded > .alm-jia[open]:not(.is-need) > .alm-jia-body { border-top: 0; margin-top: 0; }
+  .app .alm-pick.is-folded > .alm-jia[open]:not(.is-need) > summary { position: absolute; top: var(--jia-t, 0); right: 0; width: var(--jia-w, auto); min-height: 44px; justify-content: center; gap: 0; margin: 0; padding: 0 12px; border: 1px solid var(--mo); border-radius: 10px; background: var(--rule); }
+  .app .alm-pick.is-folded > .alm-jia[open]:not(.is-need) > summary > b { font: 600 var(--fs-sm) var(--sn); }
+  .app .alm-pick.is-folded > .alm-jia[open]:not(.is-need) > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .app .alm-pick.is-folded > .alm-jia:not([open], .is-need) > summary::after { content: none; }
 }
 .app .alm-verdict .leaf-wayout { margin: 4px 0 0; padding: 0; color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
@@ -612,11 +626,11 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* p10-10：右边「开通会员」不把第二栏撑宽，「我家」和「更换事项」挨着 */
 @media (max-width: 680px) {
   .app .alm-pick.is-folded > .pick-benefits:not([open]) { padding-right: 60px; }
-  .app .alm-pick.is-folded > .pick-benefits:not([open]), .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { margin-top: 12px; }
+  .app .alm-pick.is-folded > .pick-benefits, .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { margin-top: 12px; }
   .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { justify-self: end; margin-left: -60px; }
 }
 /* 280 宽的折叠屏配超大字：月历顶那一行和预告里的日子放不下就换行，不横向出界 */
-@media (max-width: 330px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead { flex-wrap: wrap; } html:is([data-fs='2'], [data-fs='3']) .app .alm-teaser :is(.alm-teaser-best, .alm-teaser-day, .dj-inline) { white-space: normal; } }
+@media (max-width: 330px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-calhead { flex-wrap: wrap; } html:is([data-fs='2'], [data-fs='3']) .app :is(.alm-teaser :is(.alm-teaser-best, .alm-teaser-day, .dj-inline), .pick-li > .dj-inline) { white-space: normal; } }
 /* p16-N5：「我家」展开后标题行右边空出一格，「开通会员」被排上去，叠在「更换事项」上；展开时它自己占一行 */
 .app .alm-pick.is-folded:has(> .alm-jia[open]) > .pick-benefits:not([open]) + .pick-join { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
 /* ===== 第十一轮（P 组） ===== */

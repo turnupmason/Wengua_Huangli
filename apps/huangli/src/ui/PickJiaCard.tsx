@@ -10,6 +10,11 @@ const savedJia = () => { try { return !!(localStorage.getItem('huangli.jia.v2') 
 export const jiaReady = () => (savedJia() ? Card.preload() : undefined);
 void jiaReady();
 
+/** 选日子页收着时「我家」是右上角一颗按钮：点开前记下它的宽和高低，点开以后还停在原处（pick.css）。 */
+export const keepChip = (s: HTMLElement) => {
+  const box = s.parentElement!.parentElement!, r = s.getBoundingClientRect();
+  box.style.setProperty('--jia-w', `${r.width}px`); box.style.setProperty('--jia-t', `${r.top - box.getBoundingClientRect().top}px`);
+};
 // 首次访问只显示原有折叠栏。已存资料需要完整摘要和切换按钮，直接加载。
 // 加载过程中仍能收起；一旦接替，保存、切套和未保存草稿均由原表单管理。
 export function PickJiaCard({ saved, ...props }: ComponentProps<typeof Card> & { saved: boolean }) {
@@ -24,7 +29,7 @@ export function PickJiaCard({ saved, ...props }: ComponentProps<typeof Card> & {
   if (kept && error) return error;
   return (
     <details className={`alm-jia${props.need ? ' is-need' : ''}`} onToggle={e => setOpen(e.currentTarget.open)}>
-      <summary onFocus={() => { focused.current = true; }} onBlur={() => { focused.current = false; }}
+      <summary onClick={(e) => { if (!open) keepChip(e.currentTarget); }} onFocus={() => { focused.current = true; }} onBlur={() => { focused.current = false; }}
         onPointerDown={() => void Card.preload()} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') void Card.preload(); }}>
         <b>我家</b>
         {!kept /* 存过的，摘要马上就到，不先说「还没填」 */ && <EmptyJiaHint born={props.born} need={props.need} event={props.event} open={open} />}

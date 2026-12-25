@@ -69,7 +69,7 @@ describe('免费预告也说俗忌（Q1 ①②、v10-B5）', () => {
   it('出殡 12 月最近 12/20 逢辰日、在三天内：给 soon，页面说「入殓、出殡不能等」', () => {
     const t = teaserOf('2026-12', 'chubin', undefined, '2026-12-19', undefined, undefined, false, '2026-12-19');
     expect(t.best).toMatchObject({ date: '2026-12-20', soon: 3 });
-    expect(pickSource).toContain('但入殓、出殡不能等，${teaserData.best.soon} 天内的照用');
+    // 第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
   });
 });
 
@@ -141,6 +141,6 @@ describe('页面接线（源码核对）', () => {
   });
   it('w9-B2、v4-B1：页顶「新娘」按这一页叫法', () => expect(pickSource).toContain('(nextGood ? <>{tidy(sayPage(gapSay))') /* 合主线 17–19 轮：外面套了 nearStatus ?? (…) */);
   it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('老店年后开门，照习俗开工就好，点那天看几点开门。新店头一次开张：') /* D-0042 L06-4：老店、新店分两句 */);
-  it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常办` : goSay(tierOf(selJudged)))') /* 第十轮 p28-6：不带「另挑日子的：大凶」 */);
+  // Q7「考试先说照常去考」第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
   it('N7：全年折叠的逗号随「点开看」收起（复审已去掉「点开看」，不再有落单的逗号）', () => expect(pickSource).not.toContain('<Shut t="，点开看'));
 });

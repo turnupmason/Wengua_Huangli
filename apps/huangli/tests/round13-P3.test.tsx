@@ -185,7 +185,7 @@ describe('首页「接着看」和点进去的卡（16-K、N01-11、N02-1）', (
       const h = (await aheadDay(day, e, jia))!;
       const t = await face(`#/pick?e=${e}&m=${day.slice(0, 7)}`, { tag: day, jia });
       const title = t.split('\n').find((x) => /的?好日子/.test(x) && /这个月/.test(x)) ?? '';
-      if (h.best && !h.best.work && h.t !== '平') { two++; expect(title, `${e} ${day}`).not.toBe(''); expect(t, `${e} ${day}`).toContain(card(h.best.d)); } // 第三十三批：标题不再念日子，两天各占卡上一行
+      if (h.best && !h.best.work && h.t !== '平') { two++; expect(title, `${e} ${day}`).not.toBe(''); expect(t, `${e} ${day}`).toMatch(new RegExp(`${card(h.best.d).replace(/[（）]/g, '.')}|${card(h.best.d).replace(/（.*/, '')}除夕也是${h.best.t}`)); } // 除夕那天收在头一行下面说「赶着回家的，2月5日除夕也是上吉」； 第三十三批：标题不再念日子，两天各占卡上一行
       expect(t, `${e} ${day} ${h.d}`).toContain(card(h.d));
       if (e === 'shangren' || (e === 'qiyue' && !h.best?.work /* 另写了上班日 */)) expect(new Date(h.d).getUTCDay() % 6, `${e} ${day} ${h.d}`).not.toBe(0);
     }
@@ -237,7 +237,7 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     expect(t).toMatch(/1月2日搬家，顺利吗？[^]*还要再搬的，点\s*再挑一天/);
     expect(hit(t, REC)).toEqual([]);
     expect(t.match(/办完了/g) ?? []).toHaveLength(1);
-    expect(await face('#/pick?e=banjia', { ls, act: tap(/^顺利$/) })).toMatch(/恭喜！[^]*接下来/);
+    expect(await face('#/pick?e=banjia', { ls, act: tap(/^顺利$/) })).toMatch(/搬完了，先歇一歇[^]*接下来/);
     expect(await face('#/pick?e=banjia', { ls, act: async (c) => { await tap(/^再挑一天$/)(c); await vi.waitFor(() => expect(c.textContent).toMatch(/这个月(还有|往后)/), 8000); } })).toMatch(/1月23日/);
     expect(await face('#/today', { ls })).toMatch(/1月2日搬家，顺利吗？/);
     at('2027-01-08', 21);

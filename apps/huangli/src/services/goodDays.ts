@@ -94,7 +94,8 @@ export async function cutMonths(after: string, n = 6): Promise<{ date: string; s
     const ok = days.filter((d) => off(d) && lunarMd(d).m !== 1 && !isEve(d) && !noLittle(today, d, 'titou'));
     if (!ok.length) continue;
     const t = await fetchTeaser(m, 'titou', days[0], couple, zhu, false, undefined, 'month', undefined, undefined, days.filter((d) => !ok.includes(d)));
-    const x = [t.best, t.lead].find((d) => d && ok.includes(d.date) && /吉/.test(d.tier));
+    // 一样好的取早的：取了月底那天，下个月隔不满三周就空了
+    const x = (t.lead?.tier === t.best?.tier ? [t.lead, t.best] : [t.best, t.lead]).find((d) => d && ok.includes(d.date) && /吉/.test(d.tier));
     if (!x) continue;
     last = x.date;
     out.push({ date: x.date, say: `${weekOf(x.date)}${x.hour ? ` ${x.hour}` : ''}` });

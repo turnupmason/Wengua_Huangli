@@ -173,8 +173,8 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
   });
   it('上回染的，再搜「染发」照样从三周后列起；上回剪的、这回搜染发多半替家里人看，不接（r01h-2、r02f-5）', async () => {
     at('2027-01-13T10:07');
-    const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' } });
-    const hash = `#/pick?e=titou&n=${encodeURIComponent('染发')}&m=2027-01`;
+    const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' }, 'huangli.said': { e: 'titou', w: '染发' } });
+    const hash = '#/pick?e=titou&m=2027-01'; // 搜「染发」点进来的，叫法记在 huangli.said
     expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月14日/);
     expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月14日/);
   });
@@ -229,10 +229,10 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
     const web = zeriPage('/zeri/kaigong', false, new Date('2026-12-24T04:00:00Z'))!.html.replace(/<[^>]*>/g, '');
     for (const [d, n] of [['2027-02-09', '初四'], ['2027-02-10', '初五'], ['2027-02-11', '初六'], ['2027-02-12', '初七'], ['2027-02-13', '初八']] as const) {
       const t = await face(`#/pick?e=kaiye&m=2027-02&d=${d}`, { member: true, tag: `习俗${n}`, act: async (c) => { for (let i = 0; i < 400 && !(/照习俗开工就好，挑/.test(c.textContent ?? '') && c.querySelector('.alm-verdict-sum')); i++) await tick(10); } });
-      const at = /老店年后开门，照习俗开工就好，挑([^。]+)。/.exec(t)?.[1];
+      const at = /老店年后开门，照习俗开工就好，挑([^。\n]+)/.exec(t)?.[1];
       expect(at, n).toBeTruthy();
       expect(t, n).toMatch(/新店头一次开张看这里：这天(大凶|凶|平)/);
-      expect(web, n).toContain(`正月${n}`); expect(new RegExp(`正月${n}[^另]*`).exec(web)![0], n).toContain(at!);
+      expect(web.replace(/\s+/g, ' '), n).toContain(`${n}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${'日一二三四五六'[new Date(d).getUTCDay()]}）${at}`);
       expect(await hourSay({ name: '年后开工', date: d }), n).toBe(`开门挑${at}`);
     }
   }, 120_000);
@@ -240,4 +240,23 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
     at('2027-02-16T10:05');
     expect(await face(`#/pick?e=kaiye&n=${encodeURIComponent('年后开工')}`, { tag: '隔年', act: async (c) => { for (let i = 0; i < 300 && !/初六/.test(c.textContent ?? ''); i++) await tick(10); } })).toMatch(/正月初六，2028年1月31日/);
   });
+});
+
+describe('原来读源码找字样的几条，改看页面', () => {
+  it('出殡：早的日子不优先选，写明为什么；三天内的说不能等（round19-fix 7、round9-rf2）', async () => {
+    expect((await see('#/pick?e=chubin&m=2027-01', { tag: 'cb1' })).txt).toMatch(/更早的日子不优先选，原因是1月1日（周五）逢辰日/);
+    at('2026-12-19T10:05');
+    expect((await see('#/pick?e=chubin&m=2026-12', { tag: 'cb2' })).txt).toMatch(/12月20日[^\n]*逢辰日[^\n]*入殓、出殡不能等，3 天内的照用/);
+  }, 60_000);
+  it('考试点到不宜的那天，先说照常去考，不出凶字（round9-rf2 Q7）', async () => {
+    const t = await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-27');
+    expect(t).toMatch(/12月27日（周日）：还有 3 天，照常去考/); expect(t).not.toMatch(/凶/);
+  }, 60_000);
+  it('最好那天就在周末的，那一行写「也是周末」；会员的候选里它盖「1月最好」（round16-b2、round8-pick X2-9）', async () => {
+    expect(await face('#/pick?e=banjia&m=2026-12')).toMatch(/1月23日（周六）\s*上吉\n[^\n]*也是周末/);
+    expect(await face('#/pick?e=banjia&m=2027-01', { member: true })).toMatch(/1月最好/);
+  }, 60_000);
+  it('婚嫁用「我家」这一对的，折叠标题带「改生肖」（round9-bz）', async () => {
+    expect(await face('#/pick?e=jiaqu&m=2027-03', { member: true, jia: { birth: '1996-08-14', nvBirth: '1998-03-25', engaged: true } as never })).toMatch(/改生肖、怎么挑、/);
+  }, 60_000);
 });
