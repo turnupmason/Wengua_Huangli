@@ -183,7 +183,7 @@
 .alm-cell .dot { width: 5px; height: 5px; margin-top: 2px; border-radius: 50%; }
 .alm-cell.is-weekend b { color: var(--zhu); }
 .alm-cell.is-out { opacity: 0.55; }
-.alm-cell.is-today b { background: var(--zhu-bg); color: var(--on-zhu); box-shadow: none; }
+.alm-cell.is-today b { background: var(--zhu-bg); color: var(--on-zhu); }
 .alm-cell.is-sel::before { box-shadow: inset 0 0 0 2px var(--zhu); background: rgba(160, 135, 87, 0.12); }
 .dot.is-yi { background: var(--ji); }
 .dot.is-ji { background: var(--xiong); }

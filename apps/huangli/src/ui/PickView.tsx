@@ -2200,7 +2200,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           </section>
         )}
         {goneHere && !pickerOpen && <section className="pick-fixed" tabIndex={-1} aria-label="取消了的日子"><Suspense fallback={null}><Dropped key={goneHere.date} x={goneHere} today={todayStr} again={() => { leave(goneHere.date); setDropped(null); toTop('.alm-picked'); }} /></Suspense></section>}
-        {event === 'chuxing' && !pickerOpen && !calm && (driveUp || !pickRow) && <DriveAsk /> /* 没选中哪天，也改得了每周哪几天出车（N12-B）；搜「出车」就是为这个来的，放在答案卡上面：大字号下排在会员那行后头就出了第一屏（N12f-8） */}
+        {event === 'chuxing' && !pickerOpen && (driveUp /* 已经定了一趟的，搜「出车」也要找得到（r03h-2） */ || (!calm && !pickRow)) && <DriveAsk /> /* 没选中哪天，也改得了每周哪几天出车（N12-B）；搜「出车」就是为这个来的，放在答案卡上面：大字号下排在会员那行后头就出了第一屏（N12f-8） */}
         {askDay && <section className="pick-exam" tabIndex={-1} aria-label={mian ? '哪天面试' : '哪天考'}>
           {/* 考试和面试分开叫：倒数、清单、日历上的名字都跟着变（N01-3） */}
           {swapOld ? <p className="alm-state pick-swapping" role="status"><span>{tidyUser(`${swapOld.name}现在定在${md(swapOld.date)}。`)}</span>{noSwap}</p> : <div className="pick-sang" role="group" aria-label="考试还是面试">{(['考试', '面试'] as const).map((w) => <button key={w} type="button" aria-pressed={!!mian === (w === '面试')} onClick={() => setSaidW(keepSaid('kaoshi', '', w).said)}>{w}</button>)}</div>}
@@ -2495,7 +2495,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       )}
         {event !== 'all' && (
           <p className="alm-picked" ref={pickedRef}>
-            <span><i className="pick-ask">要办的事：</i><b>{tidy(!cert && saidW && !eventLabel(event).includes(saidW) /* 「面试（按考试面试）」是一句废话 */ ? `${saidW}（按${eventLabel(event)}）` : evL)}</b></span>
+            <span><i className="pick-ask">要办的事：</i><b>{!cert && saidW && !eventLabel(event).includes(saidW) /* 「面试（按考试面试）」是一句废话 */ ? <>{tidyUser(saidW)}<small>{tidy(`按「${eventLabel(event)}」算`)}</small></> : tidy(evL)}</b></span>
             <button type="button" onClick={() => (pickerOpen ? closePicker() : setPickerOpen(true))} aria-expanded={pickerOpen}>{pickerOpen ? '收起' : '更换事项'}</button>
           </p>
         )}

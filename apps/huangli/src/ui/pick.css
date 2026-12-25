@@ -82,7 +82,7 @@ html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='5'] { font-siz
   .app .alm-pick > .alm-picked { display: flex; align-items: center; gap: 12px; }
   .app .alm-picked button { color: var(--mo); border: 1px solid var(--mo-3); background: var(--card); border-radius: 10px; padding: 8px 12px; min-height: 44px; font: var(--fs-md) var(--sn); cursor: pointer; }
   .app .alm-page > .alm-side { align-self: start; top: 72px; }
-  .app .alm-grid.is-marking:not(.as-list) .alm-cell { height: 5.25rem; padding-top: 4px; }
+  .app .alm-grid.is-marking:not(.as-list) .alm-cell { height: 5.25rem; padding-top: 7px; }
 }
 
 /* 月历上方的提示可能已滚出屏幕，保留换日位置，并给出明确的详情入口。 */
@@ -248,6 +248,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 .app .alm-pick > .alm-picked > span { display: block; color: var(--mo-3); font: var(--fs-sm)/1.4 var(--sn); white-space: normal; }
 .app .alm-pick > .alm-picked b { display: block; margin-top: 2px; color: var(--mo); font: 600 1.5rem/1.3 var(--hd); letter-spacing: 0.02em; }
+.app .alm-picked b > small { display: block; color: var(--mo-2); font: 400 var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; }
 .app .alm-pick > .alm-picked button {
   flex: none; min-height: 44px; padding: 0 16px; border-radius: 10px;
   border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn);
