@@ -745,7 +745,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {note && <p className="today-note" role="status">{tidy(note)}</p>}
-        <PickedDays today={today} onPick={onPick} />
+        <PickedDays today={today} off={date !== today} onPick={onPick} />
         {/* 第十一轮 r39-2：昨天问的准不准。倒数那行占着时挪到宜忌下面 */}
         {/* 离得远的倒数让一让，到期要问的那句留在首屏（r22f-1：它是回来看的头一个理由）；今天、明天就有事的还挪下面 */}
         {!lineNear && askBack}
@@ -764,6 +764,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {!born && !askMe && date === today && Fm && <Fm date={date} /> /* 没填生日、刚办完一件的：问要不要每天说一声（N03f-1） */}
           {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} lost={lost} said={eve ? tmSay : talk?.d === date ? talk.say : ''} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}
+          {date === tm && !eve && Shun && nowClock().h >= 17 && !sad && <Shun /> /* 晚上那条提醒点进来就是明天：答完明天怎样，也能在这儿记今天顺不顺（r26h） */}
           {eve ? null : z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
         </>} />
         {/* 1.33：一张卡只讲一件事。牌讲这天，这一张讲他自己的事：常看、明天、往后几天、过年、约人、顺不顺；翻到别的日子只有常看 */}

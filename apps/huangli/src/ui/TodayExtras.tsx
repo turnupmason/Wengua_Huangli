@@ -124,8 +124,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   const [other, setOther] = useState<{ say: string; set: Partial<RemindSet>; done?: true }>();
   const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => {
     if (stored('huangli.remind.v1').daily) return '';
-    const { daily: was, see } = stored('huangli.askremind.v1');
-    if (see && daysTo(today, see) < 30) return ''; // 去那页看过、没开的，一个月不再提（N29e-4）
+    const { daily: was } = stored('huangli.askremind.v1'); // 点进去看了没选就退回来的，这一行留着（r26h；原来藏一个月，回来找不着）
     if (was === 'x') return ''; // 点过「不用」的，原处什么都不留；「我的」里还能开（10-K）
     return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
   });

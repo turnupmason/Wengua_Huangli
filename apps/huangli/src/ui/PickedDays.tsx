@@ -9,6 +9,7 @@ import { saidOf } from '../services/pickArgs';
 import { readFamily } from '../services/family';
 import { lazyRetry, useRemote } from './common';
 import { driveDay, goAt, useDrive } from '../services/drive';
+import { clockOf } from '../domain/drive';
 import { cleanName } from '../services/family';
 import { loadStore, meBirth } from '../services/jia';
 import { readTa } from '../services/ta';
@@ -118,18 +119,19 @@ export function PickChanges({ event }: { event?: EventId }) {
 }
 
 /** 今日页倒数，只占一行（T-首页版面.md 第 3 块）：定好的、家里的、应景的、办完问一句，都由 services/homeLine.ts 给。 */
-export function PickedDays({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
+export function PickedDays({ today, off = false, onPick }: { today: string; /** 正翻着别的日子：那张卡先收着，不挡着那天（r32h） */ off?: boolean; onPick: (e: EventId, date?: string) => void }) {
   const xs = useLine(today);
   const l = lineOf(xs, today);
   // 今天、明天要出车的，几点走、避开几点直接写在这一行，不用点开（N12f-2）
   const go1 = l && daysTo(l.date || today, today) <= 1 && (l.first.key.startsWith('drive|') || l.first.event === 'chuxing') ? goAt(l.date) : undefined;
   const trip = useRemote<string>(go1 ? `go1:${l!.date}|${go1}` : null, () => import('../services/homePlan').then((m) => m.tripHour(l!.date, go1!))).data;
+  const car = useDrive();
   const [tap, setOpen] = useState<boolean | undefined>(() => /[?&]ask=1/.test(location.hash) || undefined); // 点「昨天搬家，顺利吗？」那条提醒进来的
   // 出成绩当天直接摊开：接下来有哪件，不点也看得到（L01-Y）
   const [back, setBack] = useState(false);
   const [fin, setFin] = useState('');
   useEffect(() => { const on = (e: Event) => { setFin((e as CustomEvent<string>).detail); setOpen(true); }; window.addEventListener('huangli:fin', on); return () => window.removeEventListener('huangli:fin', on); }, []);
-  const open = tap ?? xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name));
+  const open = tap ?? !off && xs.some((x) => !x.event && !x.ask && x.date === today && RESULT.test(x.name));
   // 只有一件、还早、没有别的话要说的，点了直接去那天
   // 婚礼、搬家、开业老早就有得办，点开先看眼下该办的（N04-1）
   const plain = l && xs.length === 1 && !l.first.ask && !l.first.note && daysTo(l.date, today) > 7 && !['jiaqu', 'banjia', 'kaiye'].includes(l.first.event ?? '');
@@ -144,7 +146,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
       {mine && <Suspense fallback={null}><CalMine ta={mine === 'ta'} /></Suspense>}
       {lost ? <Suspense fallback={null}><CalMemo name={memo} date={day} today={today} back={() => setBack(true)} /></Suspense> : back && <Suspense fallback={null}><CalBirth /></Suspense> /* 记回来了，生日也没了的，接着能填（N29d-2） */}
       {l && <p className="today-next today-picked">
-        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{bigN(l.say)}</b> <small>{tidy(trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
+        <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : open} onClick={go}><b>{bigN(l.say)}</b> <small>{tidy(go1 && !l.first.key.startsWith('drive|') && !car.on ? `${clockOf(go1)}走，照定好的走` /* 票改不了：要避开的钟点只在点开以后说，配着「有票的照原来的点走」（r08h-1）；天天出车的照写避开几点 */ : trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.date === today ? '' /* 就是今天，日期上面写着 */ : l.date && (daysTo(l.date, today) < 365 ? dateLabel(l.date).replace(/^\d{4}年/, '') : dateLabel(l.date))) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
       {open && <Suspense fallback={null}><LineMore items={xs} today={today} done={fin} /></Suspense>}
       <Owed today={today} />

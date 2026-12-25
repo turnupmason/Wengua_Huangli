@@ -32,7 +32,8 @@
 .app .fm-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .app .fm-side > button { min-height: 44px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
 .app .fm-side > button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
-.app .fm-ask > button { min-height: 44px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
+.app .fm-ask > button { min-height: 48px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
+.app .fm-ask input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); font: max(16px, var(--fs-md)) var(--sn); } /* 和「TA 的生日」、家里的日子那几张表同一种框（N04h） */
 .app .fm-ask > button:disabled { opacity: .45; }
 .app .fm-ask > p { margin: 0; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
 /* 往前看 */
@@ -81,7 +82,7 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
    按钮照行内小按钮的规矩：样子高 34、字 14，能点的范围上 7 下 3 凑到 44（D-0046 第七节） */
 .app .leaf-foryou > .fm-remind.is-ask { flex-wrap: nowrap; margin-block: 4px -2px; padding: 1px 4px 1px 12px; }
 .app .fm-remind.is-ask > p { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
-.app .fm-remind.is-ask > button { position: relative; z-index: 1; min-height: 34px; font-size: var(--fs-sm); } /* z-index：下面「今天还能用」那行的点按范围往上伸，别盖住这两颗 */
+.app .fm-remind.is-ask > button { flex: none; white-space: nowrap; position: relative; z-index: 1; min-height: 34px; font-size: var(--fs-sm); } /* z-index：下面「今天还能用」那行的点按范围往上伸，别盖住这两颗 */
 .app .fm-remind.is-ask > button::after { content: ''; position: absolute; inset: -7px 0 -3px; } /* 往上多伸 2：下面 3px 处就是「好时辰」那行按钮，再往下伸会抢它的 */
 .app .fm-remind.is-ask > .is-main { min-width: 48px; padding: 0 12px; }
 .app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; } /* 高 44 的按钮字 15（D-0046 第七节） */

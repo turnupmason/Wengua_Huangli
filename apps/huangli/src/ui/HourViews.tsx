@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { chosenZone, overseas, type ZiliaoHour } from '../domain/almanacShared';
 import { plainXz } from '../domain/plain';
 import { say } from '../domain/say';
+import { onDesk } from '../services/deviceZone';
 import { useJia } from '../services/jia';
 import { WhereLine, ZoneSelect } from './common';
 import { tidy } from './tidy';
@@ -64,7 +65,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: 
       {/* 第六轮 D-0023 第 14 点（O-02）：「当地」一律指手机所在地；海外替国内的家人办事，按北京时间对着办 */}
       {/* 第六轮回归 O-02（D-0023 第 14 点）：人在海外，可选办事地；选了国内，时辰、交节前后都按北京时间排，写「办事地（北京时间）」 */}
       {(overseas() || chosenZone()) && <WhereLine />}
-      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : '钟点按手机上的时间，在海外的点这里换' /* 西藏、新疆的也不用折算（N18-6） */ /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect /></details>
+      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : `钟点按${onDesk() ? '这台电脑' : '手机'}上的时间，在海外的点这里换` /* 西藏、新疆的也不用折算（N18-6） */ /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect /></details>
     </>
   );
 }

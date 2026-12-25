@@ -93,6 +93,12 @@ export const DAY_TIP = ([
   ['适合多喝点水', '杯子放在手边，想起来就喝两口'], ['适合看部电影', '收着没看的片子，今天挑一部'], ['适合翻翻旧照', '去年今天在做什么，翻翻照片看'], ['适合写几行字', '喜欢的一句话，拿笔抄下来'], ['适合伸伸腰', '坐久了站起来，伸伸腰、转转脖子'], ['适合抬头看看', '抬头看看天，今天的云什么样'], ['适合记件好事', '今天遇到的好事，写一句记下来'],
   ['适合认个新字', '看到不认识的字，查一查记下来'], ['适合换个铃声', '手机铃声听腻了，换一首'], ['适合按点吃饭', '饭点别往后拖，热乎的吃一顿'], ['适合试个新口味', '平常不吃的菜，今天尝一口'], ['适合认认星星', '晚上抬头，找一找最亮的那颗'], ['适合想想下个月', '下个月想做的事，先想两件'], ['适合猜个谜语', '找个谜语，饭桌上考考大家'],
 ] as const).map(([t, s]) => ({ t, s }));
+/** 周六、周日换小事的，从出门、见人、吃饭里挑（r26h：周末叫人翻旧照、理柜子）；哪一格缓一缓就不说那一件。 */
+export const WEEK_TIP = ([
+  ['适合出去走走', '附近没去过的街，走一圈看看'], ['适合见见朋友', '好久没见的朋友，约出来坐坐'], ['适合吃顿好的', '想吃好久的那家，去吃一顿'], ['适合逛逛公园', '带点吃的，去公园坐一会儿'],
+  ['适合做顿好的', '菜场挑点新鲜的，做个拿手菜'], ['适合逛逛书店', '去书店翻翻新书，坐一下午'], ['适合聚一聚', '叫上朋友或家里人，吃顿热乎的'],
+] as const).map(([t, s]) => ({ t, s }));
+const OUT = /走|逛|约出来|去吃/, MEET = /朋友/, PAY = /去吃|菜场/;
 const WHO: ((w: string) => string)[] = [(w) => `今天冲${w}，${w === '你' ? '' : `${w}的`}大事另挑日子，平常事照常` /* 不提出门：下面那格可能是「缓一缓」（N25-7） */, (w) => `今天冲${w}，大事换一天，平常过日子没影响`, (w) => `今天冲${w}，要紧的事往后放，平常事照做`];
 /** 胎神在哪天天说；怎么避，二十一天说一遍。 */
 const WARN = (d: string) => dayNo(d) % 21 === 0;
@@ -183,8 +189,9 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   const head = lead && also ? `${leadOf(also).head}，${lead.head.replace(/^平常/, '')}` : lead?.head;
   if (lead) put(`${good ? (lead.slow && !also ? '只是' : '') : '今天'}${whose}${head}：${lead.say}`);
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的，换一件；收拾、清旧东西的两周只说两回，不四天里叫人收拾三回
+  const week = (n + 4) % 7 % 6 || o.preg ? [] : WEEK_TIP.filter((v) => !([[OUT, 'men'], [MEET, 'ren'], [PAY, 'qian']] as [RegExp, Kind][]).some(([re, k]) => re.test(v.t + v.s) && (slow(k) || lead?.k === k)));
   const no = !o.shop && !o.yue && (yi.some((v) => x.p.t.includes(v) || (v === '理发' && x.p.t.includes('头发'))) /* 前面说了宜理发，不再「也适合理发」 */ || (TIDY.test(x.p.t) && !tidyDay(d)) || REST.test(x.p.t + x.p.s) || TIP_OF.some(([re, k]) => re.test(x.p.t + x.p.s) && (slow(k) || lead?.k === k)));
-  const tip = no ? (o.sad ? sadTip(d) : at(DAY_TIP, n)) : x.p;
+  const tip = no ? (o.sad ? sadTip(d) : at(week.length ? week : DAY_TIP, week.length ? Math.floor((n + 4) / 7) * 2 + ((n + 4) % 7 ? 1 : 0) : n)) : x.p;
   if ((parts.length - bare < 2 && (!o.trip || bare)) || o.yue || o.shop) put(parts.length === bare ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${lead?.slow || /生日$/.test(parts[0]) /* 人日那句没说做什么，「也」接不上 */ ? '' : '也'}${tip.t}`);
   // 末尾一句：按他算一件大事都不宜的，四天说一回；只是出行、开业不宜的不说「大事」（N11g-1：签约页说今天最好，这里叫他别排今天）
   put(!o.yue && !o.fin && !yi.length && n % 4 === 0 && x.ji.some((v) => v.endsWith('大事')) && !parts.some((v) => v.includes('大事')) /* 四格那句已经说了大事，不说两遍（p16d-1） */ ? at(BIG, n / 4) : undefined);

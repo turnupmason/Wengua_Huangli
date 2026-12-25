@@ -7,6 +7,7 @@ import { hasNativeBridge } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
+import { onDesk } from '../services/deviceZone';
 import { loadStore } from '../services/jia';
 import { markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
@@ -104,7 +105,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
   return (
     <span className="add-cal">
       {says && <small>{tidyUser(says)}</small>}
-      <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(label)}</button>
+      <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(onDesk() ? label.replace('手机日历', '日历') : label)}</button>
       {msg && <small role="status">{tidy(msg)}{msg === NO_CALENDAR && <SettingsLink />}</small>}
     </span>
   );

@@ -17,6 +17,7 @@ import { sayOn, weekday, type ForMe } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
 import { digest } from '../services/digest';
 import { meBirth, meSide, useJia } from '../services/jia';
+import { onDesk } from '../services/deviceZone';
 import { stays } from '../services/stays';
 import { bigDay, bigSince, outOn, ownOn, sangOn } from '../services/meet';
 import { exName, people, putTa, readTa, useTa } from '../services/ta';
@@ -52,7 +53,7 @@ export function TaLine({ on }: { on?: string }) {
   // 从「周日约小林正合适」那条提醒点进来，停在和小林那一块（16g-A）；日历里点回来、没存着的，先看上面那句
   useEffect(() => { if (/[?&]ta=1/.test(location.hash) && (r.data || (!ta && !/from=cal/.test(location.hash)))) document.querySelector('.ta-line, .ta-add')?.scrollIntoView?.({ block: 'center' }); }, [!!r.data]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时
   // 从日历「周末约学长」点回来，存的人被清掉了：说一声，能重新记（05d-2）
-  if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{withGo('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}</button>;
+  if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{withGo(`日历里约的那位，这台${onDesk() ? '电脑' : '手机'}上没存着了。再记一下，接着看你们俩`)}</button>;
   if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
   const away = outOn(day), mine = ownOn(day);
   if (on && away && !mine && !just) return null; // 人在路上，不叫今天见面（r35c-3）；刚加好的说回来再约（r35d-5）
