@@ -63,7 +63,7 @@
     for (const [k, t] of Object.entries(KIND)) if (l[k]?.length) why.push(`${t}：${l[k].slice(0, 6).join(' ／ ')}${l[k].length > 6 ? ` …共${l[k].length}` : ''}`);
     why.push(...WORD.measure(WORD.HERO).filter((x) => x.hero).map((x) => `显眼的大字拆词：${x.w} ${x.blk}`), ...TYPO.judge(TYPO.measure()), ...errs.map((e) => '页面报错：' + e));
     const wide = document.documentElement.scrollWidth - innerWidth; if (wide > 0) why.push(`整页横着能滑 ${wide}`);
-    const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}`;
+    const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}${l.odd ? ` 读偏${l.odd}` : ""}`;
     await send(`/out?set=${encodeURIComponent(set)}`, `${why.length ? '✗' : '✓'} ${i} ${cur.name}（${info}）${why.map((x) => '\n   ' + x).join('')}`);
     if (!shots) return; const el = document.scrollingElement, vh = innerHeight - 170, n = shots === 1 ? 1 : Math.min(9, Math.max(1, Math.ceil((el.scrollHeight - 170) / vh)));
     for (let k = 0; k < n; k++) { scrollTo(0, k * vh); await sleep(350); await send(`/shot?f=${encodeURIComponent(`${set}-${String(i).padStart(3, '0')}-${cur.name}-${k + 1}`)}`); }
