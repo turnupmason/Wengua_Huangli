@@ -351,6 +351,13 @@ describe('常见的问法、平常话', () => {
     expect(DAILY.length).toBeGreaterThan(130);
     for (const q of DAILY) { const r = searchEvents(q, NOW); expect(VAGUE.test(text(r)) || (!r.none && !r.hits.length), q).toBe(false); expect(r.none ?? '', q).not.toMatch(/undefined|NaN/); }
   });
+  // 和「常问的」（commonAsk.ts）合到一起以后：一句问话只落到一条答语上，词太宽的不许抢
+  it('「常问的」不抢别的话；问今天冲谁的照它答', () => {
+    const one: [string, RegExp][] = [['他心里有没有我', /黄历不管别人怎么想/], ['他心里面没有我', /黄历不管别人怎么想/], ['五行缺水', /起名那页/], ['今天冲什么', /今天冲虎/], ['今天冲鸡', /换一天最省心/], ['宜里没有搬家', /只写要紧的/], ['今天都不宜', /上班、上学/], ['日子改不了怎么办', /照常办/], ['怀了孩子能结婚吗', /身体上的事听医生的/]];
+    for (const [q, say] of one) expect(searchEvents(q, NOW).none, q).toMatch(say);
+    for (const [q, id] of [['孩子结婚', 'jiaqu'], ['这个月都不宜搬家', 'banjia'], ['搬个柜子', 'banjia'], ['搬沙发', 'banjia'], ['搬桌子', 'banjia']] as const) { const r = searchEvents(q, NOW); expect(ids(r), q).toEqual([id]); expect(r.none, q).toBeUndefined(); }
+    for (const q of w('化解矛盾 他改不了')) expect(searchEvents(q, NOW).none ?? '', q).not.toMatch(/先看标「平」的/);
+  });
   it('字面沾边、不是一回事的不误认', () => {
     expect(searchEvents('我和他合适吗', NOW).link?.href).toBe('#/tuisuan/suyao'); expect(ids(searchEvents('换驾照', NOW))).toEqual([]);
     const real: [string, EventId | ''][] = [['正月经商', 'xingfan'], ['今天能出行吗', 'chuxing'], ['出远门', 'chuxing'], ['复合地板', 'zhuangxiu'], ['婚姻登记', 'jiaqu'], ['宝宝宴', 'yanke'], ['房贷申请', 'qiyue'], ['开户', ''], ['搬家要几点', 'banjia'], ['本命年结婚', 'jiaqu'], ['孕妇能搬家吗', 'banjia']];

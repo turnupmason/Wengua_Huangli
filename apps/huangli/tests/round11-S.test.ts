@@ -73,7 +73,8 @@ describe('第十一轮：搜索也认「想知道什么」', () => {
   it('看病住院听医生，不给占问；彩票不给求财的占问；没对上的不说冷话', () => {
     for (const q of ['化疗', '堕胎', '出院']) { expect(searchEvents(q, NOW11).none, q).toMatch(/听医生的/); expect(links(q), q).toEqual([]); }
     for (const q of ['彩票', '股票', '炒股']) expect(links(q).join(), q).not.toMatch(/xiaoliuren/);
-    for (const q of ['退休', '换灯泡', '减肥']) { expect(searchEvents(q, NOW11).none, q).not.toMatch(/没有找到/); expect(links(q).length, q).toBeGreaterThan(1); }
+    for (const [q, say] of [['换灯泡', /坏了就修、就换，不用挑日子/], ['减肥', /今天就行，不用挑日子/]] as const) expect(searchEvents(q, NOW11).none, q).toMatch(say); // 第三十三批：这两样有了自己的一句，不再给几处去看
+    for (const q of ['退休']) { expect(searchEvents(q, NOW11).none, q).not.toMatch(/没有找到/); expect(links(q).length, q).toBeGreaterThan(1); }
     expect(got('换车牌')).not.toContain('kaoshi');
   });
   it('过节连着别的事，仍按那件事', () => { expect(got('中秋回老家')).toEqual(['chuxing']); expect(got('春节搬家')).toContain('banjia'); expect(got('买生日礼物')).not.toContain('yanke'); });

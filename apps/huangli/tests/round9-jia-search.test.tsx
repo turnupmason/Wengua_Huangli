@@ -38,7 +38,7 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
   it('Q-31：结婚纪念日不带去挑婚期', () => {
     expect(ids('结婚纪念日')).toEqual([]);
     expect(searchEvents('结婚纪念日').none).toMatch(/^纪念日就是那一天，不用另挑/);
-    expect(searchEvents('结婚纪念日').link?.href).toBe('#/today');
+    expect(searchEvents('结婚纪念日').link?.href).toBe('#/wode'); // 第三十三批：纪念日能记在「我的」里、每年提醒，直接带过去
   });
   it('界面：搜「约会」先给今日出口，再给出行远行', async () => {
     render(<EventPicker value={null} onPick={() => {}} search />);
@@ -68,7 +68,11 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     for (const q of ['做B超', '做胃镜', '拔智齿']) expect(ids(q), q).toEqual(['qiuyi']);
   });
   it('Q-06 胎神、孕妇、打孔指到今日胎神；婴儿床对安床；坐月子听医生', () => {
-    for (const q of ['胎神', '孕妇', '打孔', '钉钉子']) {
+    // 第三十三批 J4（r25h-5）：单搜「胎神」先说是什么，带到典籍那一段，下面就是这几天的方位
+    const ts = searchEvents('胎神');
+    expect(ts).toMatchObject({ hits: [], taishen: true, none: expect.stringMatching(/家有孕妇.*胎神/), link: { href: expect.stringContaining('#/dianji/book?b=B050') } });
+    expect(ts.more?.map((l) => l.href)).toContain('#/today');
+    for (const q of ['孕妇', '打孔', '钉钉子']) {
       const r = searchEvents(q);
       expect(r.hits, q).toEqual([]);
       expect(r.none, q).toMatch(/家有孕妇.*胎神/);
@@ -98,7 +102,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(searchEvents('开家长会').none).toMatch(/老黄历里没有写/);
     expect(searchEvents('拜年').link?.href).toBe('#/guonian'); // 先到「过年安排」（N05-3）
     expect(note('买车')).toMatch(/买车」看「签约交易」/);
-    expect(searchEvents('备孕').none).toMatch(/备孕、怀孕的时间听医生安排，古书不挑/);
+    expect(searchEvents('备孕').none).toMatch(/「备孕」不用挑日子，身体上的事听医生的/); // 第三十三批 F2（N23h-1）：备孕、要孩子一类同一句
     expect(searchEvents('备孕').none).not.toMatch(/产期/);
     expect(ids('送孩子上幼儿园')).toEqual(['ruxue']);
     expect(ids('回重庆')).toEqual(['chuxing']);
@@ -118,7 +122,7 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
     expect(searchEvents('周年').link?.href).toBe('#/tuisuan/zuoqi');
     expect(ids('周年')).toEqual([]);
     expect(searchEvents('三周年').link?.href).toBe('#/tuisuan/zuoqi');
-    expect(searchEvents('结婚周年').link?.href).toBe('#/today');
+    expect(searchEvents('结婚周年').link?.href).toBe('#/wode'); // 同上面的结婚纪念日
     expect(ids('返乡')).toEqual(['chuxing']);
     expect(ids('交车')).toEqual(ids('提车'));
     expect(ids('进香')).toEqual(['qifu']);
