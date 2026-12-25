@@ -139,6 +139,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
       {date === today && finBtn('pick-main') /* 当天要点的就是它（r02-M） */}
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
       {event === 'chuxing' && <DriveAsk date={it || driveDay(date) ? date : undefined} clocked={!!it} up={driveUp} />}
+      {it && event === 'kaiye' && date > today && <p className="pick-small"><a href="#/pro">{withGo('签约、装修、安门想一起排，用日课单')}</a></p> /* 34h-1 */}
       {writing === 'end' && nameBox}
       {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}{!writing && !(box1 && it.name === base) && !it.sang && !isSang(label) && !FIXED_NAME.test(it.name) && <button type="button" className="dj-inline" onClick={() => write('end')}>改名字</button>}<button type="button" className="dj-inline" onClick={() => { const cal = old([date]), ok = dropPicked(event, date); /* 去掉以后就查不到放没放过手机日历了 */ if (ok && onDrop) onDrop({ ...it, cal: !!cal }); else done(ok, at.length > 1 ? `这天取消了，别的照旧倒数。${cal}` : `已取消，今日页不再倒数。${cal}`); }}>取消定日</button></p>}
     </section>

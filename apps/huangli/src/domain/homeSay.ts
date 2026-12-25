@@ -69,7 +69,7 @@ export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^�
 /** 尾牙、头牙、正月开门那几句：没有店、不拜神的不放在头一句，写在下面「节俗」里（N23g-7、N01g-5）。 */
 export const folkLow = (h: Home | undefined, lunar: string) => h?.trade === false && /^(腊月十六|二月初二|正月初[四六八])$/.test(lunar);
 
-const next = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10), next = (d: string) => plus(d, 1);
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 记日子的（忌日、头七、百日、三周年），不是「办」的事。 */
 export const isMemo = (x: { name: string; sang?: boolean; event?: EventId }) => !!x.sang && !x.event && /忌日|七$|百日|周年|对年/.test(x.name);
@@ -120,7 +120,13 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   const v = h.steps?.find((x) => x.date === d);
   if (v) return { t: v.do, s: `${v.est ? `按估的日子，${day}该${v.do}了` : `${day}${v.do}`}，${v.tip}` };
   const e = next(d), eve = h.days.filter((x) => x.date === e && !(x.event && LITTLE.has(x.event)) && memoOf(x)?.at.includes(1) !== false).sort((a, b) => rank(a) - rank(b))[0];
-  if (!eve) return null;
+  if (!eve) {
+    // 考前两三天也先说考试，不劝他请客、认识新人（r06-32-3，提了两次）
+    const x = [2, 3].flatMap((n) => h.days.filter((v) => v.event === 'kaoshi' && !shy(v) && v.date === plus(d, n)))[0];
+    if (!x || h.sad?.(d)) return null;
+    const it = shown(x.name), talk = /面试|见工/.test(x.name);
+    return { t: `先顾${it}`, s: `${day}先顾${it}，${x.date === plus(d, 2) ? '怎么去、几点到先查好' : talk ? '想问的、要答的，先写几条' : '错过的题再看一遍'}` };
+  }
   const on = day === '今天' ? '明天' : md(e);
   if (shy(eve)) return { t: `${md(e)}${HUSH}` /* 前一天的小组件，不当成今天 */, s: `${on}有件${HUSH}，${quit(eve) ? '先想好怎么说，别熬夜' : '放宽心'}` };
   const m = memoOf(eve);
