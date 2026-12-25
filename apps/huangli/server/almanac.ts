@@ -860,7 +860,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const e = get('e');
   const lo = isoDay(now.getTime() - 2 * 864e5);
   const from = get('from') ?? lo;
-  const hi = isoDay(now.getTime() + (e && (TEASER_KID.has(e) || e === 'titou' /* 孩子满月后第一次剪、刚剪过三周以后再剪（r02-B） */ || e === 'kaiye' /* 年后开工从正月初一往后挑（N02-2） */ || e === 'anchuang' /* 婚床从婚礼前一个月挑起（N04-2） */ || e === 'banjia' /* 装修开工两个月后再搬（N24-A） */) ? 330 : 2) * 864e5);
+  const hi = isoDay(now.getTime() + (e && (TEASER_KID.has(e) || e === 'titou' /* 孩子满月后第一次剪、刚剪过三周以后再剪（r02-B） */ || e === 'muyu' /* 手术后养好了再洗（r10h-1） */ || e === 'kaiye' /* 年后开工从正月初一往后挑（N02-2） */ || e === 'anchuang' /* 婚床从婚礼前一个月挑起（N04-2） */ || e === 'banjia' /* 装修开工两个月后再搬（N24-A） */) ? 330 : 2) * 864e5);
   const b = get('b') ?? '';
   const g = get('g') ?? '';
   if (!validMonth(m) || !e || !EVENTS.has(e) || !validDay(from)) return { status: 400, body: { error: 'bad-request' } };
@@ -1301,7 +1301,7 @@ function shareMore(q: URLSearchParams, ev: EventId, date: string): ShareMore | u
   const home = tierOf(b.judged) !== q.get('v');
   if (home && (q.get('r') !== RULESET.version || !['v0', 'j', 'w', 'fz'].some((k) => q.has(k)))) return undefined;
   const p = hourPlan(ev, b.judged.cautions, b.hours, couple);
-  const { why, rest } = dayShareLines({ ev, date, judged: b.judged, hours: b.hours, couple, ban: new Set([...p.pair, ...p.xph]), win: p.win, books: (b.duizhao && bookShare(bookRows(b.duizhao, b.judged, ev, ''))) || undefined });
+  const { why, rest } = dayShareLines({ cert: q.get('lz') === '1', ev, date, judged: b.judged, hours: b.hours, couple, ban: new Set([...p.pair, ...p.xph]), win: p.win, books: (b.duizhao && bookShare(bookRows(b.duizhao, b.judged, ev, ''))) || undefined });
   const h = q.get('h') ?? '', n = Number(/(?:^|\.)[opq](\d+)/.exec(h)?.[1] ?? 0);
   // 节令、做七那天先说照常办，和复制文字第一行同一个意思；卡上已有一句几部书怎么说的（短码 Y、B），这里不再说
   const fixed = fixedDay(b.judged.cautions);
