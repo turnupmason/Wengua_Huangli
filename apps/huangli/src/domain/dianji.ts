@@ -321,6 +321,8 @@ export const SEARCH_NOTES: Record<string, string> = {
   // 第七轮 x18：三娘煞也是民间俗忌，不要拆成「三娘」去配不相干的句子
   三娘煞: '「三娘煞」（农历每月初三、初七、十三、十八、廿二、廿七）是闽南、台湾一带的民间婚嫁俗忌，收录的古书里没有这个说法；这里挑日子不按它算（等级、先后都不变），选纳采、嫁娶的日子碰上这几天会提醒一句，讲究的人家自己避开。',
 };
+/** 查梦的查不到时给的：梦里常见的几样，[按钮上的字, 搜的词]（书里写「死人」）。 */
+export const DREAM_TERMS = [['水', '水'], ['蛇', '蛇'], ['牙齿', '牙齿'], ['考试', '考试'], ['过世的人', '死人']];
 /** 检索 0 处又没有改搜建议时，列出古书里最常见的用事名（点一下改搜）。 */
 export const COMMON_TERMS = ['嫁娶', '入宅', '移徙', '开市', '动土', '安葬', '出行', '纳采', '上官赴任', '应试'];
 export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.toLowerCase().includes(w)).map(([word, alts]) => ({ word, alts }));
