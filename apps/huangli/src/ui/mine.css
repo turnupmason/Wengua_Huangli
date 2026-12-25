@@ -26,6 +26,7 @@
 @container (max-width: 18em) { .mine-year li { grid-template-columns: minmax(0, 1fr); gap: 0; } .mine-year li > a { min-height: 0; } .mine-year li > span { padding-top: 0; } } /* 字调大以后右边那栏只剩七八个字宽的也一样：按这一栏能放几个字算（402 宽超大字、特大字） */
 .mine-year ul { container-type: inline-size; font-size: var(--fs-md); }
 @media (max-width: 359px) { .mine-year li { grid-template-columns: minmax(0, 1fr); gap: 0; } .mine-year li > a { min-height: 0; } .mine-year li > span { padding-top: 0; } } /* 320 宽（放大显示的手机）右边那栏只剩十个字宽：日期在上、事情在下，不把「上午」拆成两行 */
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .mine-rest { grid-template-columns: minmax(0, 1fr); gap: 0; } html:is([data-fs='2'], [data-fs='3']) .mine-rest dt { margin-top: 8px; } } /* 往后几个月也一样：月份在上、事情用整宽，不挤成一格几个字 */
 @media print {
   .mine-page > :not(.mine-year) { display: none; }
   .app .remind-page.mine-page { max-width: none; padding: 0; }

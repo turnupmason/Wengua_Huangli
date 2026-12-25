@@ -9,6 +9,7 @@ import { leafAnswer } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { YANKE_FEST } from '../src/domain/almanacShared';
 import { festLead, folkLead } from '../src/domain/plain';
+import { nianOf } from '../src/domain/talk';
 import { drawDayShort, drawShareImage, drawSheetImage, drawTodayImage, drawTodayShort, fold, sealOf, shortLines, shortWords, todayImageContent, type ShareImageContent, type TodayImageContent } from '../src/domain/shareImage';
 import { lookAt, looksOf, nextOf, setPreviewReady, showPreview } from '../src/domain/shareDelivery';
 import { drawScene, drawShun, drawWord, lookName, sceneOf } from '../src/domain/shareLooks';
@@ -51,7 +52,7 @@ type Draw = (c: HTMLCanvasElement) => void;
 const drawn = (draw: Draw) => { const { log, canvas } = pen(); draw(canvas); return { ...log, h: canvas.height, all: log.texts.map((x) => x.t).join('') }; };
 /** 出边的、相叠的、压着二维码的；没有就是空。 */
 function wrong({ texts, qr, h }: ReturnType<typeof drawn>, edge = 60): string[] {
-  const out = texts.filter((t) => t.x0 < edge || t.x1 > W - edge || t.y0 < 20 || t.y1 > h - 20).map((t) => `出边「${t.t}」${Math.round(t.x0)}–${Math.round(t.x1)}`);
+  const out = texts.filter((t) => t.x0 + (/^[（「『《]/.test(t.t) ? t.px / 2 : 0) /* 行首的开括号往左悬半个字，墨在边线上 */ < edge || t.x1 > W - edge || t.y0 < 20 || t.y1 > h - 20).map((t) => `出边「${t.t}」${Math.round(t.x0)}–${Math.round(t.x1)}`);
   texts.forEach((a, i) => { for (const b of texts.slice(i + 1)) if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 4 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 5) out.push(`相叠「${a.t}」「${b.t}」`); });
   if (qr.x > 540) out.push(...texts.filter((t) => t.y1 > qr.y && t.x1 > qr.x - 8).map((t) => `压着码「${t.t}」`));
   return out;
@@ -74,10 +75,11 @@ describe('今日图三个样子', () => {
   it('头一句就是今日页那句：节日先说节日，平日是当天那句；三个样子和宜忌两行一字不差', () => {
     for (const [d, x] of all) {
       const f = leafAnswer(d), { lead, rows } = shortWords(x), say = shareSays(f, f.tiers)[0].say, fest = festLead([f.festival ?? '', f.jieqi ?? ''], f.ji) || folkLead(f.lunarLabel);
-      if (fest) expect(fest.replace(/；/g, '。').startsWith(lead.replace(/。$/, '')), `${d} ${lead}｜${fest}`).toBe(true);
+      if (nianOf({ n: f.festival, l: f.lunarLabel })) expect(say.startsWith(lead.replace(/。$/, '')), `${d} ${lead}｜${say}`).toBe(true); // 除夕到初三：首页那句
+      else if (fest) expect(fest.replace(/；/g, '。').startsWith(lead.replace(/。$/, '')), `${d} ${lead}｜${fest}`).toBe(true);
       else if (!x.west) expect(`${say}平常的事照常做，大事另挑日子。`.includes(lead.replace(/。$/, '')), `${d} ${lead}｜${say}`).toBe(true);
       for (const [name, draw] of LOOKS) {
-        const got = drawn((c) => draw(c, x)), hit = name === '节日、月色' ? sceneOf(x)?.name : undefined;
+        const got = drawn((c) => draw(c, x)), hit = name === '节日、月色' ? sceneOf(x)?.name ?? f.lunarLabel : undefined;
         expect(got.all, `${d} ${name}`).toContain(hit && lead.startsWith(hit) ? lead.slice(hit.length).replace(/^[：，]/, '') : lead);
         if (name !== '大字') for (const [, body] of rows) expect(got.all, `${d} ${name}`).toContain(body);
         expect(got.all, `${d} ${name}`).not.toMatch(/…|规则|版本|AI|底本|幸运|运势/);

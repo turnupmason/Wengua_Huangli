@@ -3,7 +3,7 @@
  * 键是「哪年|哪件」，值是哪天做好的；「哪年|off」今年不用这张；「哪年|solo」国内一个人过、不回家的也要这张。到了明年键换了年，自己从头来。
  */
 import { abroadCal, abroadYear, eveShort, nowAt, spanSay, type AbroadYear } from '../domain/abroadYear';
-import { inChina, nowClock } from '../domain/almanacShared';
+import { nianLocal, nowClock } from '../domain/almanacShared';
 import { gap, mdOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from './family';
@@ -23,7 +23,7 @@ const optOf = (spring: string, solo: boolean) => ({ solo, mourn: mournYear(sprin
 export const abroadCalOf = (today: string, solo = false) => { const { spring } = guonian(today), x = abroad(today, solo); return x ? abroadCal(today, optOf(spring, x.solo), x.done) : []; };
 /** 该不该有这张：人在国外的都有；国内的，搜「一个人过年」进来（solo）过才有。 */
 export function abroad(today: string, solo = false): Abroad | undefined {
-  const s = read(), { spring } = guonian(today), year = spring.slice(0, 4), away = !inChina();
+  const s = read(), { spring } = guonian(today), year = spring.slice(0, 4), away = !nianLocal();
   if (!away && !solo && !s[`${year}|solo`]) return undefined;
   const y = abroadYear(today, optOf(spring, !away));
   return { y, at: nowAt(y, today), done: (k) => !!s[`${year}|${k}`], solo: !away, off: !!s[`${year}|off`] };

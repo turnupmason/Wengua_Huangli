@@ -251,7 +251,7 @@ export default function ShendanTool() {
               return (
                 <>
                   <Answer
-                    head={`${month}：${rows.length ? `${rows.length} 个神佛生日、` : ''}${zd.length} 个斋日`}
+                    head={`${month}：${((n) => (n ? `${n} 个神佛生日、` : ''))(rows.filter((r) => r.own.some((s) => /诞/.test(s.text))).length) /* 初一、十五的「书上记的」不是谁的生日，和单看那天同一条（r05f-3） */}${zd.length} 个斋日`}
                     say={`这个月${l.days === 30 ? '是大月，有三十天' : '是小月，只有二十九天'}。${l.leap ? '闰月里没有神佛生日，斋日照常。' : '初一、十五最常上香。'}`}
                     rows={[
                       ['只吃初一、十五的', <>{big.map((d) => <span key={d} className="cx-nw" style={{ display: 'block' }}>{`${dayCn(d)}：${solar(d)}`}</span>)}</>],

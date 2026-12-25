@@ -13,7 +13,7 @@ const noWord = ({ name, event }: Gone) => `不${/^(chuxing|qiuyi|kaoshi|shangren
 const next = (x: Gone, today: string): [string, string] | undefined => {
   const n = daysTo(x.date, today), { eve } = guonian(today);
   if (x.event === 'jiechu') return [`${today < eve && daysTo(eve, today) <= 60 ? '年前' : ''}红包、随礼要不要记一笔`, '#/renqing'];
-  if (x.event === 'shangren' || x.name === '面试') return ['还有别家的，面试约在哪天，记一下', `#/pick?e=kaoshi&n=${encodeURIComponent('面试')}`];
+  if (x.event === 'shangren' || /面试$/.test(x.name)) return ['还有别家的，面试约在哪天，记一下', `#/pick?e=kaoshi&n=${encodeURIComponent('面试')}`];
   if (x.event === 'kaoshi') return ['还有下一场的，记一下哪天', '#/pick?e=kaoshi'];
   if (x.name === '年后开工') return ['过年哪天做什么，都排好了', '#/guonian'];
   if (n <= 14 && (x.event === 'chuxing' || LITTLE.has(x.event!))) return [`${n ? mdOf(x.date) : '今天'}空出来了，看看适合做什么`, n ? `#/today?d=${x.date}` : '#/today'];

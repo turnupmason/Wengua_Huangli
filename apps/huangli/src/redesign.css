@@ -10,7 +10,7 @@
 .app :is(.seal, .seal-key, .seal-inline)[data-lv='次吉'] { border-color: var(--ji); color: var(--ji); background: none; }
 .app :is(.seal, .seal-key, .seal-inline)[data-lv='凶'] { border-color: transparent; color: var(--xiong); background: var(--xiong-bg); }
 .app :is(.seal, .seal-key, .seal-inline)[data-lv='大凶'] { border-color: var(--xiong); color: var(--on-ji); background: var(--xiong); }
-.app :is(.seal, .seal-key) { border-width: 1.5px; }
+.app :is(.seal, .seal-key) { border-width: 1.5px; white-space: nowrap; }
 
 .app .zl-clock li { border-width: 1.5px; }
 .app .zl-clock li[data-lv='大吉'] { background: var(--ji); border-color: var(--ji); }
@@ -258,7 +258,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-groups { gap: 6px; }
 .app .alm-groups button { min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); background: transparent; }
 .app .alm-groups button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); box-shadow: none; }
-.app .alm-events { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.app .alm-events { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .app .alm-events button { border-radius: 10px; background: var(--leaf); font-weight: 400; }
 .app .alm-events button.on { background: var(--zhu-soft); box-shadow: inset 0 0 0 1.5px var(--mo); border-color: var(--mo); }
 
@@ -769,18 +769,18 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .app :is(.pro-final, .alm-jia-ok, .acct-primary, .dj-run button):disabled { opacity: 1; background: var(--rule); color: var(--mo-3); box-shadow: none; }
 
 /* 展开记号统一（同上面那组）：「会员可看逐日等级…」原来露浏览器自带的 ▶，「关于某事，先看这几句」用前置小 ▸；改成右侧「›」、展开转 90°，字体不动 */
-.app :is(.pick-benefits, .alm-notes, .pick-brief > details) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 0; }
-.app :is(.pick-benefits, .alm-notes, .pick-brief > details) > summary::-webkit-details-marker { display: none; }
+.app :is(.pick-benefits, .alm-notes) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 0; }
+.app :is(.pick-benefits, .alm-notes) > summary::-webkit-details-marker { display: none; }
 .app .alm-notes > summary::before { content: none; }
-.app :is(.pick-benefits, .alm-notes, .pick-brief > details) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
-.app :is(.pick-benefits, .alm-notes, .pick-brief > details)[open] > summary::after { transform: rotate(90deg); }
+.app :is(.pick-benefits, .alm-notes) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.app :is(.pick-benefits, .alm-notes)[open] > summary::after { transform: rotate(90deg); }
 /* 桌面上今日页左右边和选日子、日课单、页脚对齐（原来窄 28px，左边多缩进 14px） */
 @media (min-width: 1000px) { .app .today-page { max-width: 1180px; } }
 /* 推算各页卡片里的说明：底色和卡片一样，框看不出来，只剩 14px 内边距，像缩进错了；去掉框，和卡片其他内容左边对齐 */
 .app .pro-card .dj-howto { padding: 0; background: none; border-radius: 0; }
 /* 超大字号 + 320 宽：「要办的事：斩草破土（葬）」一行放不下，原来把「更换事项」挤出屏幕（页面能横着滚）；放不下时按钮换到下一行 */
 .app .alm-picked { flex-wrap: wrap; }
-.app .pick-brief > details > summary { padding-block: 10px; } /* 上面统一记号那条去了上下内边距，这里原有 10px，和上一行隔开 */
+ /* 上面统一记号那条去了上下内边距，这里原有 10px，和上一行隔开 */
 /* 今日卡「这天冲属X的人」与「好时辰」两行：两个 44px 点按区本来就够隔开，原来上下再各加 2px 内边距、4px 间距，行距 52px 显得松（2026-12-14 自查）；不是提醒色块的那一行去掉，行距 44px */
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more)) { padding-block: 0; }
 .app .today-page .leaf-chong-top:not(.is-warn):has(> button:not(.leaf-chong-edit, .leaf-chong-more)) + .leaf-hours { margin-top: 0; }
@@ -1117,11 +1117,9 @@ html { text-spacing-trim: space-all; }
 /* 今日、选日子的日签共用（p04-N3、p13-N6：原来只在今日页懒加载的样式里，直接打开选日子时是默认蓝字） */
 .app .leaf-yi-grp { margin-top: 6px; color: var(--mo-3); font-size: var(--fs-sm); }
 .app .leaf-yi-grp ~ li:not(.leaf-yi-grp) { padding-left: 1em; }
-/* 复审 g1-44：「只看黄历」不是一件事——不和事项方块混排，单独一行、胶囊样式，选中时带 ✓（同「日历标假日」） */
-.app .alm-events > .alm-lead { grid-column: 1 / -1; justify-self: start; min-width: 0; padding: 0 16px; border-radius: 10px; }
-.app .alm-events > .alm-lead.on::before { content: '✓'; margin-right: 6px; }
 /* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
 .app .alm-events > .alm-events-more { color: var(--mo-2); background: none; }
+@media (max-width: 359px) { .app .alm-events > .alm-events-more { grid-column: 1 / -1; } }
 
 /* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
 .file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }
