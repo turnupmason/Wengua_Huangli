@@ -41,7 +41,7 @@ export function oneADay(days: IcsDay[]): IcsDay[] {
     const day = of('day')[0];
     return {
       ...xs[0], title: [head, day && !head.includes(day) ? day : ''].filter(Boolean).join('，'), note: xs.map((x) => x.note).filter((n, i, all): n is string => !!n && !all.some((m, j) => j !== i && (m ?? '').includes(n) && (m !== n || j < i))).join('\n'),
-      hours: xs.find((x) => x.hours)?.hours, url: xs.find((x) => x.url)?.url, quiet: xs.every((x) => x.quiet), ...(xs.some((x) => x.late) && xs.every((x) => x.late || x.quiet) ? { late: true as const } : {}),
+      hours: xs.find((x) => x.hours)?.hours, url: xs.find((x) => x.url)?.url, quiet: xs.every((x) => x.quiet), eveAt: xs.find((x) => x.eveAt)?.eveAt, ...(xs.some((x) => x.late) && xs.every((x) => x.late || x.quiet) ? { late: true as const } : {}),
     };
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -54,6 +54,8 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   const z = params.get('zao'), zao = z === '23' || z === '24' ? z : undefined;
   const gods = (params.get('g') ?? '').split(',').filter(Boolean);
   if (ks.includes('god') && (!gods.length || gods.some((g) => !SHEN.some(([n]) => n === g)))) return null;
+  const mt = params.get('mt') ?? ''; // 初一十五前一晚几点说
+  if (mt && !/^([01]\d|2[0-3]):[0-5]\d$/.test(mt)) return null;
   const out: IcsDay[] = [];
   // 人在国外的，除夕那条写上国内几点开饭、几点跨年，和一次放进去的那份一样（N34f-2）
   const home = (d: string) => { const s = eveHome(d, params.get('tzn') ?? 'UTC'); return s && `${s}。`; };
@@ -62,7 +64,7 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   for (let i = 0; i < 400; i++) {
     const date = iso(t0 + i * 864e5);
     const f = dayFacts(date);
-    if (ks.includes('moon') && (f.lunarDay === 1 || f.lunarDay === 15)) out.push({ title: f.lunarLabel, date, note: '拜神、上香、吃斋的，这天是正日子。', uid: `moon-${date}` });
+    if (ks.includes('moon') && (f.lunarDay === 1 || f.lunarDay === 15)) out.push({ title: f.lunarLabel, date, note: '拜神、上香、吃斋的，这天是正日子。', uid: `moon-${date}`, ...(mt ? { eveAt: mt } : {}) });
     if (ks.includes('ya') && isYa(f.lunarMonth, f.lunarDay)) out.push({ title: `${f.lunarLabel}${f.lunarLabel.startsWith('腊') && ks.includes('nian') ? '' : `，${yaName(f.lunarLabel)}`}`, date, note: '拜土地公的，香烛供品前一晚备好。', uid: `ya-${date}` });
     const jie = [festOf(f), f.jieqi].filter(Boolean);
     if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: [festLead(jie, []), jie.includes('除夕') && !ks.includes('nian') && home(date)].filter(Boolean).join('\n') || undefined, quiet: true, uid: `jie-${date}` });

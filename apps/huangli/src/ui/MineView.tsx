@@ -41,7 +41,8 @@ import { Anniv, DebtAsk, DoneEarly, NextAsk } from './NextThing';
 import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
 import { RenoLine } from './RenoLine';
-import { tidy, tidyUser } from './tidy';
+import { cutAfter } from '../domain/cutAfter';
+import { Nw, tidy, tidyUser, Zw } from './tidy';
 import './remind.css';
 import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
@@ -81,13 +82,15 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
   const names = favNames();
   const score = askScore(asks);
   const shuns = Object.keys(useShuns()).length;
+  const ready = jiaReady(jia, false), home = <Line href="#/today?jia=1&back=%23%2Fwode" name="我家" say={ready ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />;
   return (
     <div className="remind-page mine-page">
       <h1>我的</h1>
       <button type="button" className="mine-acct" onClick={(e) => { e.currentTarget.focus(); openAccount(); }}>
-        <span><b>{user ? tidyUser(displayName(user)) : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : '不登录也能用。开过会员的，登录后就能用。')}</small></span><span aria-hidden="true">›</span>
+        <span><b>{user ? tidyUser(displayName(user)) : '登录'}</b><small>{tidy(user ? { checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态没取到，点开重试' }[state] : '不登录也能用；开过会员的，登录一下就接上。')}</small></span><span aria-hidden="true">›</span>
       </button>
 
+      {!ready && <section className="remind-card"><ul className="mine-list">{home}</ul></section> /* 还没填的放最上面：原来在最底下，新来的翻三屏才看到 */}
       <PickChanges />
       {/[?&](fu|ban)=/.test(location.hash) && <FromNote key={location.hash} today={today} top />}
       <GuonianGo today={today} />
@@ -98,7 +101,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
         {picks.length + held.length ? (
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
-              <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${year(x.date, today)}${rowDate(x.date)}`}</Nw>{tidy(`，${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
               <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${md(x.date)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={calIn(x) ? '已放进，再放一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
@@ -141,7 +144,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
 
       <section className="remind-card">
         <ul className="mine-list">
-          <Line href="#/today?jia=1&back=%23%2Fwode" name="我家" say={jiaReady(jia, false) ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />
+          {ready && home}
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
           <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
@@ -202,7 +205,7 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
   return (
     <section className="remind-card mine-month">
       <h2>这个月</h2>
-      <dl className="mine-rest">{rows.map(([k, v]) => <Fragment key={k}><dt>{tidyUser(k)}</dt><dd>{tidyUser(v)}</dd></Fragment>)}</dl>
+      <dl className="mine-rest">{rows.map(([k, v]) => <Fragment key={k}><dt>{tidyUser(k)}</dt><dd>{cutAfter(v, '、，').map((x) => <Fragment key={x}>{x.length < 15 ? <Nw>{x}</Nw> : tidyUser(x)}<Zw /></Fragment>) /* 日子和名字各成一块，不拆成「1月15日／腊八」（r03h-3） */}</dd></Fragment>)}</dl>
     </section>
   );
 }

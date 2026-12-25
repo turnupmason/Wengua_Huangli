@@ -145,7 +145,10 @@ export const setPageWho = (w: WhoWords | undefined) => {
   pageWho = w && { ...w };
   shortLines.clear();
 };
-function say1(t: string) {
+/** 在电脑上看的：「放进手机日历」写「放进日历」，「手机上的时间」写「这台电脑的时间」（34h-5）。 */
+const DESK = typeof matchMedia === 'function' && innerWidth > 700 && matchMedia('(hover: hover) and (pointer: fine)')?.matches;
+function say1(t0: string) {
+  const t = DESK && t0.includes('手机') ? t0.replace(/手机日历/g, '日历').replace(/手机上的(?=时间|钟点)/g, '这台电脑的') : t0;
   const line = pageCut ? pageCut(t) : t;
   if (line.length > 64) return whoSay(sayLite(line), pageWho);
   const hit = shortLines.get(line);

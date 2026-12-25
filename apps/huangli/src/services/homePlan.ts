@@ -65,7 +65,7 @@ const yanAsk = () => { const { couple, zhu } = pickDefaults('yanke', jiaNow(), n
 /** 'own'：自己那天另有大事（搬家、领证），家里有忌日、做七的，不推那天提前过生日；请客本身不算，多半就是这顿。 */
 export const yanBad = () => {
   const k = JSON.stringify(yanAsk()), today = nowClock().day;
-  const own = new Set([...openDates(today).filter((x) => x.event && x.event !== 'yanke' && !isSmall(x)).map((x) => x.date), ...readFamily().filter((x) => x.kind === 'ji').flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date))]);
+  const xi = plus(nextLunar(1, 1, plus(today, -4)).date, -1), own = new Set([...[0, 1, 2, 3].map((n) => plus(xi, n)) /* 除夕到初三，不推那天提前过生日（5.11） */, ...openDates(today).filter((x) => x.event && x.event !== 'yanke' && !isSmall(x)).map((x) => x.date), ...readFamily().filter((x) => x.kind === 'ji').flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date))]);
   return (d: string): boolean | 'own' | undefined => (own.has(d) ? 'own' : yan.get(k + d));
 };
 /** 生日前头那个周末宴客凶不凶，先问好（通用的、按我家的，一样凶就不推）；给的是有没有新查到的。断网：查不到的那句就不写。 */
@@ -410,7 +410,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   // 开了「过节」的，过了腊八说头一次过年安排（腊八当天有节俗那句，错开一天），腊月十九再说一次（N02-7：年前剪头、搬家、开门的日子，一月中就该看）
   if (r.fest) for (const [n, title] of [[9, '过了腊八就是年'], [19, '快过年了']] as const) {
     const at = la(n), xs = beforeLeft(at, xi).join('、'); // 页面上还列着的才说（N02f-4）；办过的、定好的不提（16g-B）
-    out.push({ rank: 2, at: `${at}T10:00`, title, move: (d) => (n === 19 || d < la(17) ? title : '') /* 一直没空着的早上，就只说腊月十九那次 */, body: n === 9 && xs ? `年前${xs}，还剩哪几天合适，点开看过年安排。` : `小年、除夕、初一哪天做什么${xs ? `，年前哪几天宜${xs}` : ''}，点开看过年安排。`, hash: '#/guonian' });
+    out.push({ rank: 2, at: `${at}T10:00`, title, move: (d) => (n === 19 || d < la(17) ? title : '') /* 一直没空着的早上，就只说腊月十九那次 */, body: n === 9 && xs ? `年前想${xs}的，哪几天合适，点开看过年安排。` : `小年、除夕、初一哪天做什么${xs ? `，年前哪几天宜${xs}` : ''}，点开看过年安排。`, hash: '#/guonian' });
   }
   return out;
 }

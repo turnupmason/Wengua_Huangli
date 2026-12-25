@@ -42,7 +42,7 @@
 .next-prep input:checked + span { color: var(--mo-3); text-decoration: line-through; }
 .next-steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .next-steps li:first-child { border-top: 0; }
-.next-steps li > span { display: grid; flex: 1 1 7em; min-width: 0; } /* 左边不到七个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
+.next-steps li > span { display: grid; flex: 1 1 11em; min-width: 0; } /* 左边不到十来个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
 .next-steps li > :is(time, a, button) { white-space: nowrap; }
 .next-steps li > a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽 */
 .next-steps li > :is(.home-acts, .home-form, p) { flex: 1 0 100%; box-sizing: border-box; margin-block: 6px; }
@@ -106,3 +106,14 @@
 .alm-state + .next-thing { margin: 10px 0 14px; } /* 选日子「出远门」：回程哪天 */
 .app .next-thing:has(> .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+/* 几颗按钮一行两颗一样宽；单独的一颗占满（r31h-排11：四颗三种宽、排三行）。 */
+.home-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.home-two > * { grid-column: 1 / -1; min-width: 0; }
+.home-two > :is(.home-acts, .add-cal) { display: contents; }
+.app .home-two > .home-acts > button { padding-inline: 8px; }
+.app .home-two > .home-acts > button:only-child, .app .home-two > .add-cal > * { grid-column: 1 / -1; }
+.app .home-two > .home-acts ~ .home-acts > button:only-child, .app .home-two > .home-acts ~ .home-acts ~ .add-cal > button { grid-column: auto; }
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .home-two { grid-template-columns: minmax(0, 1fr); } }
+/* 从首页、提醒点到这一块的，标题不压在顶栏底下（r39h-排3） */
+.home-days { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
+.guonian > p > .dj-inline { margin-left: -4px; }

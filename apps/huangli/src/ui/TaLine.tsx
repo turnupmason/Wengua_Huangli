@@ -78,7 +78,7 @@ export function TaLine({ on }: { on?: string }) {
   const reason = x?.a[i] && x.b[i] && !call && !flat && !big && !mine && !away ? half('你', x.a[i]) + half(ta!.name, x.b[i]) : '';
   // 写好一句发给 TA（N17）：上面说哪天合适就约哪天，几点和提醒同一处取
   const to = big || ta?.quiet ? '' : now && !away ? day : (better ?? xs[0])?.d ?? '', hs = r.data?.ds.find((v) => v.d === to);
-  const words = call ? (big || ta?.quiet ? '' : call.words) : to && ta ? askOut(to, to === today ? '今天' : to === plus(today, 1) ? weekOf(to) /* TA 也许明天早上才看 */ : weekday(to, today), hs ? dayGood(hs, to === today ? nowClock().h : undefined).good.map((v) => v.zhi) : [], ta.name) : '';
+  const words = call ? (big || ta?.quiet ? '' : call.words) : to && ta ? askOut(to, to === today ? '今天' : to === plus(today, 1) ? weekOf(to) /* TA 也许明天早上才看 */ : weekday(to, today), hs ? dayGood(hs, to === today ? nowClock().h : undefined).good.map((v) => v.zhi) : [], ta.name, ((k) => (x && k >= 0 && x.b[k] ? duoSay(x.a[k], x.b[k], ta.name) : ''))(x?.a.findIndex((f) => f.date === to) ?? -1)) : '';
   // 满 100 天、周年那天，一张能发给 TA 的图（r04）：写谁和谁、从哪天起（N17g-14），不写生日
   const cn = (d: string) => `${Number(d.slice(0, 4))}年${mdOf(d)}`;
   const bigCard = async () => { const { toolCardFile } = await import('./dianji/toolShare'), since = bigSince(today); return toolCardFile({ tool: cn(today), big: fest.replace(/^(?!在一起).*(?=在一起)/, '').replace('满 100', ' 100'), sub: /的/.test(fest) ? undefined /* 自己写的「爸妈的周年」，不是我们俩 */ : `${(meSide(jia) ? jia.nvName : jia.nanName)?.trim() || '我'}和${ta!.name}${since && `，从 ${cn(since)}起`}`, lines: ['往后也好好过。'], file: '好日子', qr: { url: `${shareBase()}#/today`, caption: '扫码看今天的日子' } }); };
