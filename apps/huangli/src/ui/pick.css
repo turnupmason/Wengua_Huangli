@@ -625,8 +625,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app :is(.pick-chuyi, .pick-meet, .pick-mine-acts) .add-cal > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); }
 /* p10-10：右边「开通会员」不把第二栏撑宽，「我家」和「更换事项」挨着 */
 @media (max-width: 680px) {
-  .app .alm-pick.is-folded > .pick-benefits:not([open]) { padding-right: 60px; }
-  .app .alm-pick.is-folded > .pick-benefits, .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { margin-top: 12px; }
+  .app .alm-pick.is-folded > .pick-benefits:not([open]) { padding-right: 60px; align-self: start; }
+  .app .alm-pick.is-folded > .pick-benefits:is([open], :not([open])), .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { margin-top: 12px; }
   .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { justify-self: end; margin-left: -60px; }
 }
 /* 280 宽的折叠屏配超大字：月历顶那一行和预告里的日子放不下就换行，不横向出界 */
