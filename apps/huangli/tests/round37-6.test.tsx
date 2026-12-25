@@ -733,6 +733,11 @@ describe('第四轮再补：章节摘要、□ 的意思、个时辰、差一点
     const h = autoCut(parseMarkdown(['- 三、命运探索的必备知识：1. 阴阳学说的起源。', ...body].join('\n\n'))).find((b) => b.t === 'h');
     expect(h).toMatchObject({ text: '三、命运探索的必备知识' });
   });
+  it('折起的标题：「三、」不单占一行，和后面的字在同一块里', () => {
+    const src = Array.from({ length: 170 }, (_, i) => (i % 40 ? `第${i}段的字。` : `## ${'一二三四五'[i / 40]}、命运探索的必备知识`)).join('\n\n');
+    const { container: c } = render(<Markdown path="dianji/x.md" links={{ resolve: () => null }} src={src} />);
+    expect([...c.querySelectorAll('.dj-sec > summary .alm-nw')].some((e) => /^一、命运探索的必备知识$/.test(e.textContent!.replace(/[\u200b\u2060]/g, '')))).toBe(true);
+  });
   it('□ 在书里是「半吉」「没有」「填名字」的，开头不说它是认不出的字', () => {
     for (const t of ['○＝诱导力吉，□＝感应力半吉', '○34、□23、▲24', '天德合：壬 □ 丁 丙 □ 己', '黄纸黑书「□□到此」四字']) expect(signNote(t)).toBe('');
     expect(signNote('家豐國□，氣運亨新')).toBe('□ 是认不出的字');
