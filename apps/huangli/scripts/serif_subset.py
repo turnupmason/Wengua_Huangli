@@ -4,7 +4,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
-def make_serif(source, weight, want):
+def make_serif(source, weight, want, flavor='woff2'):
     glyphs = {'.notdef': TTGlyphPen(None).glyph()}
     metrics = {'.notdef': (1000, 0)}
     cmap = {}
@@ -47,5 +47,5 @@ def make_serif(source, weight, want):
     fb.setupPost()
     fb.font['head'].created = fb.font['head'].modified = 3800000000
     fb.font.recalcTimestamp = False
-    fb.font.flavor = 'woff2'
+    fb.font.flavor = flavor
     return fb.font

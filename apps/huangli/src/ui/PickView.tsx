@@ -47,7 +47,7 @@ import { isEve, nearSay, nextSpring, springSkip, yearEnd } from '../domain/nearB
 import { CAR, cutDid, doneOnce, finWord, isOwnOne, OWN, STEP_NAME } from '../domain/after';
 import { bedSpan, moveFrom, setWorkDays, skipDays, withPals, WORK, workDays, workText } from '../services/ahead';
 import { readDrive } from '../services/drive';
-import { hasNativeBridge, NO_SAVE } from '../services/platform';
+import { hasNativeBridge, saidNoSave } from '../services/platform';
 import { readRemind } from '../services/remind';
 import { answerOf, calFrom, eventState, heldDates, slowHold, fixDay, justCut, putAsk, quietDays, readAsk, sangReady, useOpen } from '../services/homeLine';
 import { comingDates, daysTo, inCal, markCal, setLastMonth, whyOf, type Coming } from '../services/picked';
@@ -1783,7 +1783,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const fixThis = (as = evL) => {
     const oldCal = swapHere && !hasNativeBridge() && inCal(event as EventId, fixedDays[0]) ? '手机日历里旧的那条还会响，要自己删掉。' : ''; // r12-N1
     setSealed(selected!); // 刚定的那一下盖个「定」字
-    if (!fixedDays.length || swapHere) return void (fixDay(event as EventId, selected!, askedName(event as EventId, as), swapHere ? fixedDays : undefined) ? notify(swapHere ? `换好了，「今日」页会倒数。${oldCal}` : '定好了，「今日」页会倒数。') : notify(NO_SAVE));
+    if (!fixedDays.length || swapHere) return void (fixDay(event as EventId, selected!, askedName(event as EventId, as), swapHere ? fixedDays : undefined) ? notify(swapHere ? `换好了，「今日」页会倒数。${oldCal}` : '定好了，「今日」页会倒数。') : saidNoSave() /* 按钮在月历底下，写在页顶看不到 */);
     const b = document.querySelector<HTMLElement>('.pick-this :is(a, button)');
     b?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
     b?.focus({ preventScroll: true });
@@ -1864,7 +1864,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (fen && !c.fen?.shan) c.fen = { shan: fen, jian: p.SHAN_JIAN[fen] ? p.ZHENG_XIANG : '' };
     if (day) c.choices = { ...c.choices, chubin: { ...c.choices.chubin, date: day } };
     if (p.saveCommission(c)) location.hash = `#/pro?c=${c.id}`;
-    else notify('没能存到本机，请检查存储空间后重试');
+    else saidNoSave();
   };
   const sangBtn = <button type="button" className="pick-share-go pick-sang-go" onClick={goSang}>{tidy('把后面几天也排好')}<span className="go" aria-hidden="true"> ›</span></button>;
   // 过世的日子（做七、丧事日课填过的）在这几天里，成服写出是哪天

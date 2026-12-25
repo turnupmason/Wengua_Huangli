@@ -83,7 +83,7 @@ const daysIn = (month: string) => {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 };
-const shortFestival = (x: string) => (x.length > 2 && x.endsWith('节') ? x.slice(0, -1) : x);
+const shortFestival = (x: string) => (x === '龙头节' ? '龙抬头' : x.length > 2 && x.endsWith('节') ? x.slice(0, -1) : x);
 /** 撕页、月历上标的节日：农历七月十五另标「中元」（第四轮 H-18：盂兰节没标；只是显示，不进判定）。 */
 export const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? shortFestival(f.festival) : f.lunarLabel === '七月十五' ? '中元' : '');
 

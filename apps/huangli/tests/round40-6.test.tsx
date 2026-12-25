@@ -1,0 +1,112 @@
+/** 第三十三批第 6 组（iPhone App 和桌面小组件）：没选过字号跟着手机走、存储满照实说、恢复购买的回话写在按钮旁、头一屏不问换没换手机、原生工程里几处写死的字。 */
+import { readFileSync } from 'node:fs';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const src = (p: string) => readFileSync(p, 'utf8');
+const native = (on: boolean) => { (window as { Capacitor?: unknown }).Capacitor = on ? { isNativePlatform: () => true } : undefined; };
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  Element.prototype.scrollIntoView = vi.fn();
+  vi.resetModules();
+});
+afterEach(() => { cleanup(); native(false); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.resetModules(); document.documentElement.className = ''; delete document.documentElement.dataset.fs; });
+
+describe('6.06 系统字体大小（index.html 开头那段）', () => {
+  const boot = /<script data-boot-settings>([\s\S]*?)<\/script>/.exec(src('index.html'))![1];
+  const run = (px: number, app: boolean, picked?: string) => {
+    document.documentElement.className = app ? 'native' : '';
+    if (picked) localStorage.setItem('huangli.fs', picked);
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => (el === document.documentElement ? { fontSize: `${px}px` } as CSSStyleDeclaration : real(el, p)));
+    new Function(boot)();
+    return document.documentElement.dataset.fs;
+  };
+  it.each([[14, '0'], [17, '0'], [19, '1'], [21, '2'], [23, '2'], [28, '3'], [53, '3']])('App 里没选过：手机正文 %i → 第 %s 档', (px, fs) => { expect(run(px, true)).toBe(fs); });
+  it('自己选过的不跟；网页版不跟；量完不留样式、不写进本机记录', () => {
+    expect(run(28, true, '标准')).toBe('0');
+    expect(run(17, true, '特大')).toBe('2');
+    localStorage.clear();
+    expect(run(28, false)).toBe('0');
+    expect(run(28, true)).toBe('3');
+    expect([document.documentElement.style.font, localStorage.getItem('huangli.fs')]).toEqual(['', null]);
+  });
+});
+
+describe('6.07 存储满：自己那一处没写的，底栏上面冒一句', () => {
+  const heard = () => { const got: string[] = []; const on = (e: Event) => { got.push(String((e as CustomEvent).detail)); }; window.addEventListener('huangli:said', on); return { got, off: () => window.removeEventListener('huangli:said', on) }; };
+  it.each([[true, /^没能存下来，手机存储空间可能满了/], [false, /^没能存下来，请检查浏览器/]] as const)('在 App 里：%s', async (app, say) => {
+    native(app);
+    await import('../src/services/platform'); // 先装它：真壳的标记早就在；测试里 @capacitor/core 一装就把假标记换掉
+    const [{ saveRemind }, { useJia }] = [await import('../src/services/remind'), await import('../src/services/jia')];
+    const h = heard();
+    saveRemind({ moon: true });
+    expect(h.got).toEqual([]);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError'); });
+    saveRemind({ picked: true });
+    let put!: (j: { birth: string }) => void;
+    const Probe = () => { const [, save] = useJia(); put = save; return null; };
+    render(<Probe />);
+    act(() => put({ birth: '1998-05-16' }));
+    h.off();
+    expect(h.got).toHaveLength(2);
+    for (const x of h.got) expect(x).toMatch(say);
+  });
+});
+
+describe('6.08 恢复购买', () => {
+  it('回话写在按钮上面，不写在弹层最顶上；开通的回话还在套餐上面；没办成的不用红底', async () => {
+    const { AccountSheet } = await import('../src/ui/AccountSheet');
+    const { purchaseProvider: store } = await import('../src/services/store');
+    Object.assign(store, { available: true, isTest: false, buy: vi.fn(async () => ({ ok: false, error: 'product-not-found' })), restore: vi.fn(async () => false), manage: vi.fn(), manageable: vi.fn(async () => false) });
+    const free = { status: 'free', signedIn: true } as const;
+    render(<AccountSheet reason="join" user={{ id: 'r40', name: '测试', phone: null, email: 'test@example.test', provider: 'email', anonymous: false, avatar: null }} onClose={vi.fn()} entitlement={{ state: 'free', detail: free, refresh: vi.fn(async () => free) }} />);
+    const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const plans = document.querySelector('.acct-plans')!, acts = document.querySelector('.acct-actions')!;
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '恢复购买' })); });
+    let alert = screen.getByRole('alert');
+    expect(alert.textContent).toMatch(/没有找到可恢复的购买。请换回开通时用的问卦账号再试。/);
+    expect([after(plans, alert), alert.nextElementSibling === acts]).toEqual([true, true]);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /年度会员/ })); });
+    alert = screen.getByRole('alert');
+    expect([alert.textContent, after(alert, plans)]).toEqual([expect.stringContaining('未扣款'), true]);
+    expect(src('src/ui/AccountContent.css')).not.toMatch(/is-(bad|error)[^{]*\{[^}]*--xiong/);
+    expect(src('src/ui/remind.css')).not.toMatch(/remind-warn[^{]*\{[^}]*--xiong/);
+  });
+});
+
+describe('6.02 头一屏', () => {
+  it('没填过的，今日页上不问换没换手机；点开填生日才有这一句', async () => {
+    native(true);
+    const { ForMe, AskBirth } = await import('../src/ui/ForMe');
+    const line = () => document.querySelector('.keep-line');
+    const home = render(<ForMe date="2026-12-24" />);
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
+    expect(line()).toBeNull();
+    home.unmount();
+    render(<AskBirth onDone={() => {}} />);
+    await waitFor(() => expect(line()).not.toBeNull());
+    expect([line()!.textContent, line()!.getAttribute('href')]).toEqual(['换了手机？把以前存的拿回来 ›', '#/cunfen']);
+  });
+});
+
+describe('原生工程里写死的几处（没有 Xcode 也查得到）', () => {
+  it('网址名没填也合法：空的、不以字母开头的，上传时会被退；占位的不当成真的微信登录', () => {
+    const ids = [...src('ios/App/App.xcodeproj/project.pbxproj').matchAll(/WECHAT_APP_ID = "?([^";]*)"?;/g)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const x of ids) { expect(x).toMatch(/^[A-Za-z][A-Za-z0-9+.-]*$/); expect(x.startsWith('wx')).toBe(false); }
+    expect(src('ios/App/App/AppleSignIn.swift')).toContain('hasPrefix("wx")');
+  });
+  it('小组件库里那句介绍一行写得下（真机上一行约 24 字，折行会拆词）', () => {
+    const say = /\.description\("([^"]+)"\)/.exec(src('ios/App/HuangliWidget/HuangliWidget.swift'))![1];
+    expect(say.length).toBeLessThanOrEqual(24);
+  });
+  it('点通知的监听在启动时就挂上，不跟着提醒那一包等首屏画完', () => {
+    const main = src('src/main.tsx');
+    expect(main).toContain("'localNotificationActionPerformed'");
+    expect(src('src/services/remind.ts')).not.toContain('localNotificationActionPerformed');
+    expect(main.slice(0, main.indexOf("'localNotificationActionPerformed'"))).not.toMatch(/afterFirstView\(\(\) => \{[^}]*$/);
+  });
+});

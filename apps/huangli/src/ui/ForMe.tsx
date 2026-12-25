@@ -21,11 +21,11 @@ import { tidy, tidyUser, withGo } from './tidy';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
-/** 填生日那里的一句「拿回来」。下载不到就不说。home：首页「填生日」下面那句，什么都没存着才有（N07-2）。会被清掉的那段不放在这里：它把好时辰、宜忌挤出首屏，改由底下弹一次（KeepTip），「我的」里常驻。 */
-function SafariSay({ home }: { home?: boolean }) {
+/** 填生日的表下面一句「拿回来」：Safari 清掉了的、换了手机的 App 都是空的，点「填生日」就看得到。下载不到就不说。不放首页：头一回来的人没有「以前」，占一整行（r02、N16、L01、r04；App 也一样，第三十三批 6.02）。 */
+function LostSay() {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
-  useEffect(() => { if (iosSafari() || (home && hasNativeBridge())) void import('./KeepLine').then(setM, () => {}); }, []);
-  return m && (home ? <m.LostHome /> : <m.LostLine />);
+  useEffect(() => { if (iosSafari() || hasNativeBridge()) void import('./KeepLine').then(setM, () => {}); }, []);
+  return m && <m.LostLine />;
 }
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -75,7 +75,7 @@ export function ForMe({ date, member = false, ask = false, onClose, onDay, flip,
   const ta = !!useTa(), Ta = TaChunk.useChunk(ta && (near || taCal)).Component;
   const had = useRef(''); // 这天摆过四格的：改了资料重算时，下面的照旧摆着
   if (askSide(jia)) return <AskSide />;
-  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : <>{doneDates(today).length > 0 && <AskDaily plain />}<SafariSay home /></>;
+  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} /> : doneDates(today).length > 0 && <AskDaily plain />;
   if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
   const f = days?.find((x) => x.date === date);
@@ -143,7 +143,7 @@ export function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: ()
           <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
-          <SafariSay />
+          <LostSay />
         </form>
     </section>
   );

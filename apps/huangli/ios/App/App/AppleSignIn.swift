@@ -8,6 +8,8 @@ import WechatSDK
 /// 页面容器：在 Capacitor 的容器上注册本工程自带的插件（Main.storyboard 指向这里）。
 class MainViewController: CAPBridgeViewController {
     private var startup: NSKeyValueObservation?
+    /// 这次是点小组件打开的（SceneDelegate 在页面载入前写上）。
+    var fromWidget = false
     private let retry = UIButton(type: .system)
 
     // 首次导航或手动重试后，给网页提供当前窗口的实际安全区。旋转时也要能回到零。
@@ -57,6 +59,9 @@ class MainViewController: CAPBridgeViewController {
             webView.configuration.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         #endif
+        if fromWidget { // 赶在页面自己那段「打开先看：整月」（index.html）前面
+            webView.configuration.userContentController.addUserScript(WKUserScript(source: "if(!location.hash)history.replaceState(null,'','#/today')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         webView.backgroundColor = paper
         webView.scrollView.backgroundColor = paper
         webView.allowsBackForwardNavigationGestures = true // 从左边缘滑回上一页，和 Safari 一样；页面自己的左右滑让开了边上 24 点（src/ui/swipe.ts）
@@ -172,7 +177,7 @@ public class AppleSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationCont
 }
 
 /// 微信登录：只取微信给的一次性 code 交给前端（前端交服务器 /api/auth/wechat，server/wechat.ts）。
-/// AppID 在 Info.plist 的 WechatAppID（构建设置 WECHAT_APP_ID）；空着或没装微信时 available 回 false，页面不显示按钮。
+/// AppID 在 Info.plist 的 WechatAppID（构建设置 WECHAT_APP_ID，还没批下来时是占位的 wengua-weixin：它也是跳回本 App 的网址名，空着上传会被退回）；不是 wx 开头或没装微信时 available 回 false，页面不显示按钮。
 @objc(WechatSignInPlugin)
 public class WechatSignInPlugin: CAPPlugin, CAPBridgedPlugin, WXApiDelegate {
     public let identifier = "WechatSignInPlugin"

@@ -564,11 +564,10 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app .app-brand { font-size: min(18px, var(--fs-lg)); }
 }
 @media screen and (orientation: landscape) and (max-height: 480px) {
-  .app .app-head { padding-block: var(--app-safe-top) 0; }
+  .app .app-head { padding-block: calc(var(--app-safe-top) + 3px) 3px; } /* 留 3px：选中的底色、「设置」「我的」的框原来顶着页头上下两边（第三十三批 6.03） */
   .app .app-main { padding-top: 8px; }
   .app .today-page { gap: 8px; }
   .app .today-hero { padding-block: 5px; }
-  .app .app-fs-menu { max-height: calc(100dvh - 56px); overflow-y: auto; }
   /* 补做2（z5-A6）：横屏跳到撕页时，撕页顶上的装订圆点不被顶栏压住 */
   .app .alm-side { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 }
