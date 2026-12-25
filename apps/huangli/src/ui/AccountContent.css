@@ -1,6 +1,8 @@
 /* 开通会员页：价格是全页唯一的重点——宋体、墨色、上下分隔；底色改成纸白实色（原来赭色渐变） */
 .app .acct-pitch { background: var(--leaf); border-color: var(--rule-2); }
-.app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 600 var(--fs-lg)/1.5 var(--hd); }
+.app .acct-pitch-price { display: grid; gap: 8px; margin: 14px 0 8px; padding: 12px 0; border-block: 1px solid var(--rule); }
+.app .acct-pitch-price :is(p, small) { display: block; margin: 0; color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
+.app .acct-pitch-price b { color: var(--mo); font: 600 var(--fs-lg)/1.5 var(--hd); }
 .app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
 .app .acct-status.is-member .acct-badge { background: var(--zhu-bg); color: var(--on-zhu); }
 .app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
@@ -59,7 +61,6 @@
 
 /* 为开通而来 */
 .acct-pitch { margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(160, 135, 87, 0.12), rgba(160, 135, 87, 0.03)); border: 1px solid var(--rule); }
-.acct-pitch-price { margin: 10px 0 4px !important; color: var(--jin); font-weight: 600; }
 
 /* 已登录 */
 .acct-who { display: flex; align-items: center; gap: 12px; padding: 6px 0 14px; }

@@ -67,14 +67,16 @@ describe('每个结论都有出处', () => {
   it('引的那一串，就是 App 里「入宅移居吉日」那一格；示例那天在名单里', () => {
     const rule = EVENTS.find((e) => e.id === 'banjia')!;
     expect(rule.section).toBe('入宅移居吉日');
-    expect(text(/<blockquote>(.*?)<\/blockquote>/.exec(body)![1])).toBe(listQuoteOf(rule.listQuote!, 'banjia'));
+    // 第三十三批：排成老书的一页，竖行、不加句读，去掉标点再比
+    const quote = listQuoteOf(rule.listQuote!, 'banjia');
+    expect(text(/<blockquote class="shu">(.*?)<\/blockquote>/.exec(body)![1])).toBe(rule.section + quote.replace(/[，。、：\s]/g, '').replace(rule.section!, ''));
     const gz = dayFacts('2027-04-17').ganzhi;
     expect(body).toContain(`<mark>${gz}</mark>`);
-    expect(text(body)).toContain(`2027 年 4 月 17 日是${gz}日，在这份名单里`);
+    expect(text(body)).toContain(`列了 ${quote.match(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g)!.length} 个日子，${gz}在里头`);
     expect(rule.listQuote).toContain(gz);
   });
   it('八部书：名字、次序同评级用的那八部；年代照典籍书目', () => {
-    const list = /<details class="fold books8"[\s\S]*?<\/details>/.exec(body)![0];
+    const list = /<ol class="books8">[\s\S]*?<\/ol>/.exec(body)![0]; // 第三十三批：全表收进「方法与依据」，前面摆的是书封
     const names = [...list.matchAll(/<li><b>《([^》]+)》<\/b>/g)].map((m) => m[1].replace('钦定', ''));
     expect(names).toEqual([...RATING_BOOKS]);
     for (const [id, name] of [['B018', '玉匣记'], ['B007', '协纪辨方书'], ['B066', '诹吉便览'], ['B013', '鳌头通书'], ['B079', '臞仙肘后神枢'], ['B015', '董公选择日要览'], ['B050', '剋择讲义']]) {
@@ -99,7 +101,7 @@ describe('「日子定了，替你记着」每句对的是 App 哪里', () => {
     const remind = src('src/ui/RemindView.tsx');
     expect(remind).toContain("['moon', '初一、十五', '前一晚提醒']");
     expect(remind).toContain("['jie', '节气和节日', '只标在日历上，不响']");
-    expect(remind).toContain('点选常拜的，神诞前一晚提醒');
+    expect(remind).toContain('神诞前一晚提醒');
     expect(remind).toContain('订一次就行，以后自己更新，不想要了在日历里删掉。');
     expect(src('server/ical.ts')).not.toMatch(/公共假日|公众假期/); // 订的日历里没有各地公共假日，页面不能说有
     expect(body).not.toMatch(/公共假日/);
@@ -183,9 +185,9 @@ describe('排版一套', () => {
     return found;
   };
   it('字号：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34／44；例外只有标志和大日期数字', () => {
-    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '15', '17', '20', '24', '28', '34', '44'], { 11: /\.sn-brand small/, 18: /\.sn-brand b/, 56: /\.sample-day b/, 72: /\.sample-day b/ });
+    only(collect(/font(?:-size)?:[^;]*?\b(\d+)px(?=[\s/;]|$)/g), ['13', '14', '15', '17', '20', '24', '28', '34', '44'], { 11: /\.sn-brand small/, 18: /\.sn-brand b/, 72: /\.ri b/ });
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/font:[^;]*?\b(\d+)px[^;]*?var\(--(song|song-body|sans)\)/g)) {
-      if (/sn-brand|sample-day b/.test(sel)) continue;
+      if (/sn-brand|\.ri b/.test(sel)) continue;
       expect(m[2] === 'sans' ? ['13', '14', '15', '17', '24'] : ['15', '17', '20', '24', '28', '34', '44'], `${sel} ${m[0]}`).toContain(m[1]); // 黑体 24 只有「+」「›」两个记号
     }
   });
@@ -193,13 +195,13 @@ describe('排版一套', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
     only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '44px': /\.pro-zoom > span/ });
     only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
-    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.1em': /\.sn-brand small/, '-.035em': /\.sample-day b/ });
+    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.1em': /\.sn-brand small/, '-.035em': /\.ri b/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);
     only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^$/ });
   });
   it('能点的不小于 44：按钮、整格的链接、折叠标题都写了最小高度', () => {
-    for (const sel of ['.btn', '.links > *', '.ask-list a', '.more a', '.sn-links a', '.gfoot nav a', '.fold > summary', '.faq summary', '.votes summary', '.sample-switch button', '.verdict a', '.ask-season a', '#currency']) {
+    for (const sel of ['.btn', '.links > *', '.ask-list a', '.more a', '.sn-links a', '.gfoot nav a', '.fold > summary', '.faq summary', '.sample-switch button', '.ask-season a', '#currency']) {
       const decl = rules.find(([s]) => s === sel)?.[1] ?? '';
       expect(Number(/min-height:\s*(\d+)px/.exec(decl)?.[1] ?? 0), sel).toBeGreaterThanOrEqual(44);
     }

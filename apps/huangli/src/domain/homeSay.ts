@@ -3,7 +3,8 @@
  * 只此一处：今日页首句、「明天」那行、提醒、小组件都从这里取，不各说各的。
  */
 import { HUSH, isSecretWord } from './secret';
-import { CAR, memoOf, SCHOOL, VAX } from './after';
+import { memoOf } from './after';
+import { errandOf, overAt, shown } from './errand';
 import { nowClock, type EventId } from './almanacShared';
 import { dayNo, plainTip, type DayTip } from './dayTip';
 
@@ -24,6 +25,8 @@ export interface Home {
   kid?: (d: string) => { who: string; what: string } | undefined;
   /** 在外面：去的那天和返程那天当中 */
   away?: (d: string) => boolean;
+  /** 那几天是回家住（回国、回老家），到家那天起、走以前；说在家的话（r08h-2）。 */
+  homing?: (d: string) => boolean;
   /** 定了开业的那天。 */
   open?: string;
   /** 已经开了业的那天。 */
@@ -36,6 +39,8 @@ export interface Home {
   mourn?: (d: string) => boolean;
   /** 做七没完、出殡前后七天、忌日当天（甲补1、C3）：不拿理发、喜事打头，不叫人扔东西，不问过得顺不顺。 */
   sad?: (d: string) => boolean;
+  /** 看病、手术当天已经办完了：那天首句一直是「好好歇着」，不接家里的小活、记账（r10h-3）。 */
+  rested?: (d: string) => boolean;
   /** 当地放假：街上冷清，店里的事也歇一天。 */
   /** 当天就办完了的那件（理发、约饭这类小事不算）。 */
   fin?: (d: string) => { event?: EventId } | undefined;
@@ -54,6 +59,8 @@ export interface Home {
   noHair?: boolean;
   /** 一件事都没问过的：「理发改天」只在周六说。 */
   hairRare?: boolean;
+  /** 这件事（显示名）他查过、定过：才点名说「开业另挑日子」。 */
+  asks?: (label: string) => boolean;
 }
 /** 腊月廿三、廿四里不是他家送灶的那天，不提小年（乙 2、N15-5）。 */
 export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^腊月廿[三四]$/.test(lunar) && lunar.endsWith('三') !== (h.zao === '23');
@@ -83,31 +90,8 @@ const QI: Record<string, [string, string]> = {
   五: ['上炷香，翻翻老照片', '怎么办，先问问长辈'], 六: ['做两样生前爱吃的，供上', '香烛看看还够不够'], 七: ['做七最后一回，好好上炷香', '最后一回，要用的备齐'],
 };
 const qi = (name: string, eve: 0 | 1) => QI[/([二三四五六七])七$/.exec(name)?.[1] ?? '']?.[eve] ?? ['上炷香，或者和家里人说说话', '要备的先备好'][eve];
-/**
- * 前一天、当天叮嘱的那半句照这件事来，和点开那张单子（nextThing.ts PREP）一个意思。「要带的」只对出门去办的说（签约、报到、出远门）：
- * 在自己家装门、装灶没有要带的，摆酒、上香说的是备什么。
- */
-const TIPS: [EventId[], string, string][] = [
-  [['anmen'], '门口先清空，墙角、地面盖好', '尺寸和锁先对一遍，慢慢装'],
-  [['anzao'], '灶台擦干净，锅先洗好', '灶具先看一眼，慢慢来'],
-  [['banjia'], '贵重的单独装一箱，常用的另放', '贵重的自己拿着，慢慢搬'],
-  [['kaiye'], '门口收拾好，要来的人再说一声', '收款先试一笔，慢慢来'],
-  [['jiaqu'], '戒指、红包交给一个人管', '戒指、红包再看一眼，慢慢来'],
-  [['dinghun'], '衣服、红包先备好', '红包、信物再看一眼，慢慢来'],
-  [['manyue', 'bairi'], '来几桌、几点到，再对一遍', '先把宝宝喂饱，慢慢来'],
-  [['titai'], '宝宝的小帽子先备好', '宝宝安静了再剃，慢慢来'],
-  [['duanru'], '奶粉、杯子先备好', '哭了就抱一抱，慢慢来'],
-  [['namao', 'naquan'], '窝、粮、水碗先摆好', '到家先让它自己待会儿'],
-  [['qifu', 'jisi', 'jizao', 'kaiguang', 'suxiang', 'shezhai', 'xietu'], '香烛、供品先备好', '供品再看一眼，慢慢来'],
-  [['zhuangxiu', 'dongtu', 'shangliang', 'xiuzao', 'xiuchu', 'zuoce', 'chuanjing', 'cangku', 'kaitang', 'pingji', 'jiama', 'dingsang', 'shuzhu', 'gaiwu', 'zhuqiang', 'kaigou', 'xiufang', 'chaiwu', 'nibi', 'caihua', 'andui', 'anji', 'xiuqiao', 'chuchong'], '几点开工，和师傅再对一遍', '人看着点，安全要紧'],
-  [['zaochuang', 'zhuanglian', 'ranbu', 'zaojiu', 'hejiang', 'zaizhong', 'zaihua', 'jingu', 'xiayang', 'zaihe', 'gehe', 'rucang', 'yangcan', 'famu', 'gemi', 'shixin', 'maizhu', 'zhujuan', 'maiqin', 'qinshe', 'baochu', 'diaoyu', 'zaochuan'], '要用的先备齐', '要用的再看一眼，慢慢来'],
-];
-const TIP: [EventId[], string, string] = [[], '日子定好了，要带的先备齐', '要带的再看一眼，慢慢来'];
-const tipOf = (e: EventId | undefined, i: 1 | 2): string => (TIPS.find(([es]) => !!e && es.includes(e)) ?? TIP)[i];
-/** 当天那半句里，晚上八点以后换成「辛苦了」的（todayLead.ts）；前一天那半句，提前两晚说时换成「明天抽空办好」的（remind.ts）。 */
-export const DAY_TIPS = [...TIPS, TIP].map((x) => x[2]), EVE_TIPS = TIPS.map((x) => x[1]);
-/** 就是今天，已经傍晚了。 */
-const late = (d: string) => ((n) => n.day === d && n.h >= 17)(nowClock());
+/** 就是今天，这件事办得差不多的钟点已经过了（errand.ts overAt）：不再叫他带东西、别忘了去。 */
+const over = (x: Home['days'][number], d: string) => ((n) => n.day === d && n.h >= overAt(x.name, x.event))(nowClock());
 /** 当天或前一天有家里的事，头一句说它；没有给 null。day：每天那句一律传「今天」，换成别的日子由 digest.ts onDay 管。都不带句号。 */
 export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; s: string } | null {
   if (!h) return null;
@@ -117,15 +101,17 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   const both = (x: Home['days'][number]) => [x, ...h.days.filter((v) => v.date === x.date && v.name !== x.name && isMemo(v))].slice(0, 2).map((v) => v.name).join('、'); // 和顶上那行一个写法：「外婆三七、外公的忌日」
   const now = h.days.filter((x) => x.date === d).sort((a, b) => rank(a) - rank(b))[0];
   if (now) {
-    if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，${quit(now) ? '好好说' : '放宽心'}，慢慢来` };
+    const e = errandOf(now.name, now.event, now.sang), it = shown(now.name), say = over(now, d) ? e.night : e.day;
+    if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，${over(now, d) ? '辛苦了' : `${quit(now) ? '好好说' : '放宽心'}，慢慢来`}` };
     const m = memoOf(now);
     if (m) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
     if (isMemo(now)) return { t: both(now), s: `${is}${both(now)}，${qi(now.name, 0)}` };
     // 在自家请客的，他是主人，不叫他「去」（16g-G）
-    if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${now.name}`, s: `${day}${now.name}，${((n) => n.day === d && n.h >= 20)(nowClock()) ? '忙完早点歇' : '菜和碗筷再看一眼'}` };
-    if (now.event && LITTLE.has(now.event)) return { t: `定好了${now.name}`, s: `${day}定好了${now.name}，别忘了去` };
-    return { t: `${now.name}的日子`, s: `${is}${now.name}的日子，${now.sang ? '慢慢来，累了就歇一歇' : VAX.test(now.name) ? (late(d) ? '打完了点上面那行记一下，没打上的改天' /* 打完回家了，不再叫带接种本（N22f-4） */ : '带上接种本，发烧就改天') : SCHOOL.test(now.name) ? '笔和水带好，慢慢写' : now.event === 'kaoshi' ? '证件带好，沉住气' : LOVE.test(now.name) ? '穿得自在点，早点出门' : /满 ?\d+ ?天|周年|纪念/.test(now.name) ? '跟对方说一声，拍张合影' /* r04-32-1 */ : now.event === 'anchuang' ? '床底先扫干净，慢慢来' : CAR.test(now.name) && late(d) ? '提到了，点上面那行记一笔' /* 傍晚车早开回来了（N02f-3） */ : now.guest ? '单子带上，时辰看准' : (now.event === 'qiyue' || now.event === 'maifang') && late(d) ? '办好了，点上面那行记一笔' : tipOf(now.event, 2) /* 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9） */}` };
+    if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${it}`, s: `${day}${it}，${say}` };
+    if (now.event && LITTLE.has(now.event)) return { t: `定好了${it}`, s: `${day}定好了${it}，${say}` };
+    return { t: `${it}的日子`, s: `${is}${it}的日子，${now.guest && !over(now, d) ? '单子带上，时辰看准' : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
   }
+  if (h.rested?.(d)) return { t: '好好歇着', s: `${day}辛苦了，好好歇着` };
   const k = h.kid?.(d);
   if (k) return { t: `${k.who}${k.what}`, s: `${is}${k.who}${k.what}，${k.what === '周岁' ? '恭喜，摆几样东西抓个周' : '恭喜，拍张照留个念'}` }; // r23f-6：百日当天首句还叫他退会员
   const v = h.steps?.find((x) => x.date === d);
@@ -137,10 +123,9 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   const m = memoOf(eve);
   if (m) return { t: `${md(e)}${eve.name}`, s: [`${on}${eve.name}`, m.say].filter(Boolean).join('，') };
   if (isMemo(eve)) return { t: `${md(e)}${both(eve)}`, s: `${on}是${both(eve)}，${qi(eve.name, 1)}` };
-  return { t: `${md(e)}${eve.name}`, s: `${on}${eve.name}，${eve.sang ? '要备的先备好' : VAX.test(eve.name) ? '接种本先找出来，别着凉' : SCHOOL.test(eve.name) ? '笔、橡皮、水杯先装好，别熬夜' : eve.event === 'kaoshi' ? `证件、${/面试/.test(eve.name) ? '简历' : '文具'}先放进包里，别熬夜` : /^装修/.test(eve.name) ? '要留的家具搬开、盖好' /* N24-9 */ : /满 ?\d+ ?天|周年|纪念/.test(eve.name) ? '想想怎么过，说一声' /* r04e-2 */ : /约会|相亲/.test(eve.name) ? '想想去哪吃、穿哪件' : eve.event === 'anchuang' ? '床底先扫干净，找好搭把手的人' /* 床在自己家挪，没有要带的（r17-N6） */ : eve.guest ? '单子再看一眼' /* 要带什么是客人家的事（N39g-5） */ : tipOf(eve.event, 1)}` };
+  return { t: `${md(e)}${shown(eve.name)}`, s: `${on}${shown(eve.name)}，${eve.guest ? '单子再看一眼' /* 要带什么是客人家的事（N39g-5） */ : errandOf(eve.name, eve.event, eve.sang).eve}` };
 }
 
-const LOVE = /约会|相亲|见面|表白/;
 /** 忌日前后不说的：穿新衣、逛街、玩乐；四格也照它。 */
 export const GAY = /新衣|花衣服|外套|帽子|打扮|逛|热闹|乐一乐|凑个局|会会朋友|老朋友见个面|喜事/;
 /** 叫人歇着、睡觉、回家的：早上六点看见触霉头（N08-12、D-0044）；提醒、小组件（talk.ts）和首句都照它。 */
@@ -196,7 +181,7 @@ const SAD = /扔|清出|旧|删|过期|退掉|剪|理发|新衣|打扮|逛|会�
 /** 二十一件，四十九天里隔二十天才碰上同一件（D-0044）。 */
 const SAD_TIP: [string, string][] = [['适合说说话', '和家里人坐坐，说说话'], ['适合吃口热的', '饭趁热吃，别顾不上自己'], ['适合回回问候', '亲友发来的问候，有空慢慢回'], ['适合记两笔', '要办的写在纸上，不怕漏'], ['适合看看照片', '想看照片的，翻出来看看'], ['适合擦擦桌子', '桌子、台面擦一遍，看着清爽'], ['适合走一走', '出门走一段，透透气'], ['适合打个电话', '给家里人打个电话，问声好'], ['适合理证件', '要用的证件、单子放一起'],
   ['适合开窗透气', '屋里开开窗，换换气'], ['适合吃点清淡的', '煮碗粥，吃点清淡的'], ['适合浇浇花', '给家里的花草浇点水'], ['适合写几句话', '想说的话，写几句留着'], ['适合搭把手', '家里有跑腿的事，搭把手'], ['适合说声谢谢', '这阵子帮过忙的，说声谢谢'],
-  ['适合晒晒太阳', '有太阳就出去站一会儿'], ['适合做两样菜', '做两样家常菜，慢慢吃'], ['适合喝杯热茶', '忙完手头的，喝杯热茶'], ['适合聊聊从前', '和家里人聊聊从前的事'], ['适合听点安静的', '放首安静的曲子，听一会儿'], ['适合坐一坐', '找个安静的地方，坐一会儿']];
+  ['适合晒晒太阳', '有太阳就出去站一会儿'], ['适合下厨', '做两样家常菜，慢慢吃'], ['适合喝杯热茶', '忙完手头的，喝杯热茶'], ['适合聊聊从前', '和家里人聊聊从前的事'], ['适合听点安静的', '放首安静的曲子，听一会儿'], ['适合坐一坐', '找个安静的地方，坐一会儿']];
 /** 做七那阵子，当天那件和四格打架时换的也从这里出（不叫人猜谜语、换铃声）。 */
 export const sadTip = (d: string): DayTip => pick(SAD_TIP, d);
 /** 那天的小事怀着孩子做不得、换一件还是做不得的，说这几件（一个月里碰上一两回，隔几天就换）。 */
@@ -205,13 +190,22 @@ const PREG: [string, string][] = [['适合听听音乐', '放几首喜欢的歌�
 const HEAVY = /修|补|钉|螺丝|柜|墙|搬|囤|泡脚/;
 function pick(xs: [string, string, RegExp?][], d: string, n = dayNo(d)): DayTip { const [t, s] = xs[n % xs.length]; return { d, t, s }; }
 /** 定了出门又定了返程的：两头当中哪几天人在外面（不含头尾；r07d-1、r25d-1）。 */
-export function awayDays(xs: { name: string; date: string; event?: string }[]): [string, string][] {
+export function awayDays(xs: { name: string; date: string; event?: string }[], home = false): [string, string][] {
   const go = xs.filter((x) => x.event === 'chuxing');
-  return go.filter((x) => x.name !== '返程').flatMap((x) => {
+  return go.filter((x) => x.name !== '返程' && (!home || HOMING.test(x.name))).flatMap((x) => {
     const back = go.filter((y) => y.name === '返程' && y.date > x.date && Date.parse(y.date) - Date.parse(x.date) <= 30 * 864e5).map((y) => y.date).sort()[0];
     return back ? [[x.date, back] as [string, string]] : [];
   });
 }
+/** 这一趟是回家的（r08h-2：回国住十来天，天天叫他尝当地菜、记住酒店地址）。 */
+export const HOMING = /回国|回家|回老家|老家|探亲|过年回|回乡|返乡|回娘家|看爸妈/;
+/** 回家住的那几天；二十四件，住三个星期不重。 */
+const AT_HOME: [string, string][] = [
+  ['适合陪爸妈坐坐', '不用做什么，坐着说说话'], ['适合吃家里的菜', '想吃哪样，跟家里人说一声'], ['适合搭把手', '洗碗、倒垃圾，顺手做了'], ['适合翻翻旧照', '老相册拿出来，一起看看'], ['适合走走老路', '以前常走的那条街，去走一圈'], ['适合见见老友', '老同学在家的，约着坐坐'],
+  ['适合修修手机', '爸妈手机上不会弄的，帮着弄好'], ['适合拍张合影', '一家人凑齐了，拍一张'], ['适合问问身体', '爸妈最近睡得好不好，问一句'], ['适合看看药箱', '家里的药过没过期，看一眼'], ['适合去趟菜场', '跟着去买菜，听听家里人讲价'], ['适合看看长辈', '住得近的长辈，去坐一会儿'],
+  ['适合睡个懒觉', '难得在家，多睡一会儿'], ['适合学道家常菜', '爱吃的那道菜，问问怎么做'], ['适合理理旧物', '自己屋里的旧东西，理一理'], ['适合陪着散散步', '晚饭后，陪家里人走一圈'], ['适合听听从前', '家里的旧事，请老人讲一段'], ['适合教教视频', '教会家里人打视频，回去好常见面'],
+  ['适合换个灯泡', '家里哪盏灯不亮，顺手换了'], ['适合记记口味', '家里人爱吃什么，记一笔'], ['适合喝喝茶', '泡壶茶，陪家里人慢慢喝'], ['适合晒晒被子', '天好就把被子抱出去晒晒'], ['适合备好带走的', '要带走的家乡味，先列个单子'], ['适合说声谢谢', '平时照应家里的邻居，道声谢'],
+];
 const AWAY: [string, string][] = [
   ['适合报个平安', '到哪儿了，给家里发张照片'], ['适合看好证件', '身份证、护照、房卡分开放，别落在车上'], ['适合尝尝当地的', '找一家本地人常去的，坐下慢慢吃'],
   ['适合早点出门', '人多的地方早点去，少排队'], ['适合充满电', '手机、充电宝晚上都充满'], ['适合记一笔', '今天花了多少，记一记'], ['适合拍张合影', '一起来的人，拍张合影'],
@@ -222,10 +216,10 @@ const AWAY: [string, string][] = [
 /** 这天那件小事，按家里情况换。b：建除那个字。 */
 export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): DayTip {
   if (h?.yue?.(d)) return pick(YUE, d);
-  if ((h?.away?.(d) || h?.days.some((x) => x.event === 'chuxing' && x.date === d) /* 去和回的那天也是（r25f-5） */) && !h?.sad?.(d)) return pick(AWAY, d);
+  if ((h?.away?.(d) || h?.days.some((x) => x.event === 'chuxing' && x.date === d) /* 去和回的那天也是（r25f-5） */) && !h?.sad?.(d)) return pick(h?.homing?.(d) ? AT_HOME : AWAY, d);
   // 家里人过生日的那天先说生日，不说店里的事（r18c-3）
   if (h && bornOn(h, d)?.child) return { d, t: '适合陪孩子玩一会儿', s: '蛋糕、蜡烛摆上，拍张照' };
-  if (h && bornOn(h, d)) return { d, t: '适合陪着吃顿饭', s: '回去一起吃顿饭，回不去的打个电话' };
+  if (h && bornOn(h, d)) return { d, t: '适合陪陪寿星', s: '回去一起吃顿饭，回不去的打个电话' };
   if (h && shopDay(h, d)) {
     const n = Math.floor(dayNo(d) / 2);
     return pick(h.again && d < h.again ? GONG : h.off?.(d) ? DIAN_OFF : h.open && d < h.open ? DIAN.filter(([, , re]) => !re || !h.did?.some((x) => re.test(x))) : KAI, d, n);

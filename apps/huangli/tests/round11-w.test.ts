@@ -46,7 +46,7 @@ describe('按月看吉日', () => {
   it('本月没有好日子的，同一页写往后最近的好日子', () => {
     const t = text(zeriPage('/zeri/kaiye/2026-12', false, NOW).html);
     expect(t).toContain('没有合适的日子');
-    expect(t).toMatch(/往后最近的好日子：2027年4月5日（周一）/);
+    expect(t).toMatch(/往后最近的好日子： ?还有 \d+ 天 2027年4月5日（周一）/);
   });
 
   it('标题、描述各不相同；都进站点地图', () => {

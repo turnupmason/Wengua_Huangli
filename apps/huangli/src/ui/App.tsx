@@ -8,7 +8,7 @@
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
+import { nowClock, showLabel, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { CALENDAR_ONLY } from '../domain/flags';
@@ -19,11 +19,13 @@ import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
+import { popLayer, pushLayer, samePage } from './layer';
 import { SharePreview } from './ShareButtons';
-import { lazyRetry, Opening } from './common';
+import { lazyRetry, Opening, retryAll } from './common';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
 import { afterFirstView, backgroundDelay } from '../services/startup';
+import { useNow } from '../services/now';
 import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
@@ -110,12 +112,13 @@ const MineView = lazyRetry(() => import('./MineView').then((m) => m.MineView), '
 const KeepView = lazyRetry(() => import('./KeepPanel').then((m) => m.KeepView), '存一份资料');
 const ShunView = lazyRetry(() => import('./ShunView').then((m) => m.ShunView), '顺不顺');
 const WeekView = lazyRetry(() => import('./WeekView').then((m) => m.WeekView), '这一周');
+const YueView = lazyRetry(() => import('./YueView').then((m) => m.YueView), '这个月');
 const GiftsView = lazyRetry(() => import('./GiftsView').then((m) => m.GiftsView), '人情账');
 const GuonianView = lazyRetry(() => import('./GuonianView').then((m) => m.GuonianView), '过年安排');
 const FankuiView = lazyRetry(() => import('./FankuiView').then((m) => m.FankuiView), '告诉我们');
 const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
 
-type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' };
+type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' } | { page: 'yue' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
 const EVENTS = new Set<string>(EVENT_LIST.map((e) => e.id));
@@ -141,6 +144,7 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
   if (path === '/fankui') return { page: 'fankui' };
   if (path === '/shun') return { page: 'shun' };
   if (path === '/zhou') return { page: 'zhou' };
+  if (path === '/yue') return { page: 'yue' };
   if (path === '/tuisuan' || path.startsWith('/tuisuan/') || path.startsWith('/dianji/tool/')) return { page: 'tuisuan', hash };
   if (path === '/dianji' || path.startsWith('/dianji/')) return { page: 'dianji', hash };
   if (path === '/pick') {
@@ -162,14 +166,14 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         ...(q.get('lz') && e === 'jiaqu' ? { cert: q.get('lz') === '1' } : {}), // 官网「领证」进来的（r15-11），只列工作日；0 是婚礼（两件都放着的，点哪件开哪件）
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
-        ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
+        ...(q.get('p') ? { place: [...q.get('p')!].slice(0, 40).join('') } : {}),
         // 为谁办（第四轮 E-16、B-15、B-23）：孩子的出生年干支，或 self（一个人）、丈夫、妻子；长辈已不在（B-29）。刷新、分享不丢
         // 第五轮 E-32：同一年生的第二个孩子后面带序号（如「丙午2」）
         ...(/^([甲乙丙丁戊己庚辛壬癸]?[子丑寅卯辰巳午未申酉戌亥][2-9]?|self|丈夫|妻子)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
         ...(q.get('wg') === '1' ? { noWengGu: true } : {}),
         ...(q.get('fm') === '1' ? { noFumu: true } : {}),
         ...(isDay(q.get('af')) ? { after: q.get('af')! } : {}),
-        ...(q.get('n') ? { name: q.get('n')!.slice(0, 8) } : {}),
+        ...(q.get('n') ? { name: [...q.get('n')!].slice(0, 8).join('') } : {}),
       },
     };
   }
@@ -295,7 +299,7 @@ function Display() {
               <button key={t} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{t}</button>
             ))}
           </span>
-          <p>字形</p>
+          <p className="is-two">字形</p>
           <span role="group" aria-label="简繁" className="app-seg-row">
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
@@ -308,14 +312,16 @@ function Display() {
               ))}
             </span>
           </>}
-          <p>打开先看</p>
+          <p className="is-two">打开先看</p>
           <span role="group" aria-label="打开先看" className="app-seg-row">
             {([['', '今日'], ['month', '整月']] as const).map(([k, t]) => <button key={t} type="button" aria-pressed={start === k} onClick={() => { save('huangli.start', k); setStart(k); }}>{t}</button>)}
           </span>
           <ZoneSelect />
-          <a className="app-fs-link" href="#/tixing">{hasNativeBridge() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
-          <a className="app-fs-link" href="#/cunfen">存一份资料<span className="go" aria-hidden="true"> ›</span></a>
-          <a className="app-fs-link" href="#/fankui">哪里不好，告诉我们<span className="go" aria-hidden="true"> ›</span></a>
+          <span className="app-fs-links">{/* 三个去处摆一行：iPhone 上整张不用滚，「完成」不盖住哪一行（r01h-P2、N34h-P3、p04h-排7） */}
+            <a className="app-fs-link" href="#/tixing">{hasNativeBridge() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
+            <a className="app-fs-link" href="#/cunfen">存一份资料<span className="go" aria-hidden="true"> ›</span></a>
+            <a className="app-fs-link" href="#/fankui">告诉我们<span className="go" aria-hidden="true"> ›</span></a>
+          </span>
           <button type="button" className="app-fs-done" onClick={finish}>完成</button>
         </div>
       )}
@@ -340,6 +346,7 @@ export function App() {
   });
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
   const [nav, setNav] = useState(0);
+  useNow('hour');
   const ent = useEntitlement();
   const user = useAccount();
   // 官网价格卡带 join=1 来：直接打开开通页（第四轮 D-16：少走「今日 → 选日子 → 锁卡 → 开通」几步）
@@ -352,7 +359,7 @@ export function App() {
     // 2026-12-14（交互自查）：按钮打开的账号页，浏览器「返回」（iPhone 右滑）先关它，不退回上一页（同分享预览：压一条同地址记录）
     const on = (e: Event) => {
       setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
-      if (!sheetPushed.current) { history.pushState({ ...(history.state ?? {}), acctSheet: 1 }, '', location.href); sheetPushed.current = true; }
+      if (!sheetPushed.current) { pushLayer('acctSheet'); sheetPushed.current = true; }
     };
     const pop = () => { if (sheetPushed.current) { sheetPushed.current = false; setSheet(null); setStill(false); } };
     window.addEventListener('huangli:open-account', on);
@@ -377,7 +384,7 @@ export function App() {
   const closeAccount = () => {
     setSheet(null);
     setStill(false);
-    if (sheetPushed.current) { sheetPushed.current = false; if (history.state?.acctSheet) history.back(); return; }
+    if (sheetPushed.current) { sheetPushed.current = false; popLayer(); return; }
     if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today');
     else if (joinAsked() === 'join') {
       const [path, query] = location.hash.split('?');
@@ -404,6 +411,7 @@ export function App() {
       window.clearTimeout(focusTimer);
     };
     const on = (e: HashChangeEvent) => {
+      if (samePage(e)) return;
       cancelNavigation();
       from.current = e.oldURL.split('#')[1] ?? '';
       const next = parseRoute(location.hash);
@@ -483,10 +491,11 @@ export function App() {
   // 点了以后的回应：撤回、回到刚才、再点一下回顶（Feel.tsx）
   const [More, setMore] = useState<ComponentType | null>(null);
   useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
-  // 标签页标题随页面变（第四轮 L-41）
+  // 标签页标题随页面变（第四轮 L-41）；微信里发给朋友，卡片上写的也是它，所以选了事的写是哪件事（推算、典籍里面各页自己写，DianjiView H1）
+  const ev = route.page === 'pick' && EVENT_LIST.find((e) => e.id === route.pick.event);
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排', renqing: '人情账', shun: '顺不顺', zhou: '这一周', fankui: '告诉我们' }[tab]} - 问卦•黄历`;
-  }, [tab]);
+    document.title = `${ev ? `${showLabel(ev.label)}哪天好` : { today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排', renqing: '人情账', shun: '顺不顺', yue: '这个月', zhou: '这一周', fankui: '告诉我们' }[tab]} - 问卦•黄历`;
+  }, [tab, ev]);
   return (
     <div className="app">
       {/* 用 # 路由，所以不用 href="#main"，点了只挪焦点（第三轮 L-10：要按 36 次 Tab 才到正文） */}
@@ -517,35 +526,36 @@ export function App() {
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
           <Suspense fallback={<Opening name="今日黄历" />}>
-            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', d === nowClock().day ? '#/today' : `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (
           <Suspense fallback={<Opening name="选日子" />}>
-            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
+            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={retryAll} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
           </Suspense>
         )}
         {route.page === 'pro' && (
           <Suspense fallback={<Opening name="日课单" />}>
-            <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
-        {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={ent.refresh} /></Suspense>}
+        {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={retryAll} /></Suspense>}
         {route.page === 'shun' && <Suspense fallback={<Opening name="顺不顺" />}><ShunView /></Suspense>}
         {route.page === 'zhou' && <Suspense fallback={<Opening name="这一周" />}><WeekView /></Suspense>}
+        {route.page === 'yue' && <Suspense fallback={<Opening name="这个月" />}><YueView key={nav} /></Suspense>}
         {route.page === 'renqing' && <Suspense fallback={<Opening name="人情账" />}><GiftsView /></Suspense>}
         {route.page === 'fankui' && <Suspense fallback={<Opening name="「告诉我们」" />}><FankuiView from={from.current} /></Suspense>}
         {route.page === 'guonian' && <Suspense fallback={<Opening name="过年安排" />}><GuonianView /></Suspense>}
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>
-            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
         {route.page === 'dianji' && (
           <Suspense fallback={<Opening name="典籍" />}>
-            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
       </PageBoundary></main>

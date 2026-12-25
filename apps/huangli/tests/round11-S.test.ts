@@ -26,15 +26,15 @@ describe('第十一轮 S 组：轻生一类的话（r28-3）', () => {
 // ---- 搜「想知道什么」（r24-1、r24-2、r17-2、r25-4、r05-1、r18-4、r36-4、r13-2、r16-4 等）
 import { Solar } from 'lunar-javascript';
 import { searchEvents } from '../src/domain/eventSearch';
-import { nextLunarDay } from '../src/domain/searchAsk';
+import { nextLunarDay } from '../src/domain/searchDays';
 import { keepSaid, saidOf } from '../src/services/pickArgs';
 
 const NOW11 = new Date(2026, 11, 22, 10);
-const links = (q: string) => { const r = searchEvents(q, NOW11); return [r.link, ...(r.more ?? [])].flatMap((l) => (l ? [l.href] : [])); };
+const links = (q: string) => { const r = searchEvents(q, NOW11); return [r.link, ...(r.more ?? [])].flatMap((l) => (l ? [l.href.replace('?week=1', '') /* 宿曜那条带着「先答哪天顺」（r25h-3） */] : [])); };
 const got = (q: string) => searchEvents(q, NOW11).hits.map((h) => h.id);
 describe('第十一轮：搜索也认「想知道什么」', () => {
   it.each([
-    ['犯太岁', 'benming'], ['太岁', 'benming'], ['流年', 'benming'], ['本命年', 'benming'], ['2027运势', 'benming'], ['書桌', 'wenchang'], ['风水', 'wenchang'], ['朝北', 'zuoxiang'], ['摆设', 'zuoxiang'],
+    ['犯太岁', 'benming'], ['太岁', 'benming'], ['流年', 'benming'], ['本命年', 'benming'], ['2027运势', 'benming'], ['書桌', 'wenchang?desk=1'], ['风水', 'wenchang?desk=1'], ['朝北', 'zuoxiang'], ['摆设', 'zuoxiang'],
     ['占卜', 'xiaoliuren'], ['占卜', 'suyao'], ['龙凤胎起名', 'qiming'], ['双胞胎', 'qiming'], ['兄弟姐妹起名', 'qiming'], ['考研', 'wenchang'], ['考公', 'wenchang'], ['吃斋', 'shendan'], ['初一十五', 'shendan'], ['剖腹产', 'qiming'], ['生二胎', 'qiming'],
   ])('「%s」指到推算 %s', (q, id) => expect(links(q)).toContain(`#/tuisuan/${id}`));
   it('犯太岁：年底、立春前直接带到新一年2月的祈福；立春以后照当月（r24-4）', () => {
@@ -73,7 +73,8 @@ describe('第十一轮：搜索也认「想知道什么」', () => {
   it('看病住院听医生，不给占问；彩票不给求财的占问；没对上的不说冷话', () => {
     for (const q of ['化疗', '堕胎', '出院']) { expect(searchEvents(q, NOW11).none, q).toMatch(/听医生的/); expect(links(q), q).toEqual([]); }
     for (const q of ['彩票', '股票', '炒股']) expect(links(q).join(), q).not.toMatch(/xiaoliuren/);
-    for (const q of ['退休', '换灯泡', '减肥']) { expect(searchEvents(q, NOW11).none, q).not.toMatch(/没有找到/); expect(links(q).length, q).toBeGreaterThan(1); }
+    for (const [q, say] of [['换灯泡', /坏了就修、就换，不用挑日子/], ['减肥', /今天就行，不用挑日子/]] as const) expect(searchEvents(q, NOW11).none, q).toMatch(say); // 第三十三批：这两样有了自己的一句，不再给几处去看
+    for (const q of ['退休']) { expect(searchEvents(q, NOW11).none, q).not.toMatch(/没有找到/); expect(links(q).length, q).toBeGreaterThan(1); }
     expect(got('换车牌')).not.toContain('kaoshi');
   });
   it('过节连着别的事，仍按那件事', () => { expect(got('中秋回老家')).toEqual(['chuxing']); expect(got('春节搬家')).toContain('banjia'); expect(got('买生日礼物')).not.toContain('yanke'); });

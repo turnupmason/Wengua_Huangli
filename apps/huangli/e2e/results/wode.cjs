@@ -13,7 +13,7 @@ const HEAVY = {
     { id: 'k', kind: 'open', name: '某某堂', m: 3, d: 8, from: '2019-03-08' }, { id: 'l', kind: 'other', name: '车险到期', m: 1, d: 15, from: '2026-01-15', lead: 14 }, { id: 'm', kind: 'other', name: '在一起', m: 12, d: 25, from: '2016-12-25' },
     { id: 'n', kind: 'god', name: '三山国王', m: 2, d: 25 }, { id: 'o', kind: 'birth', name: '爸爸', m: 1, d: 1 },
   ],
-  'huangli.picked.v1': { zhuangxiu: ['2026-12-26'], titou: ['2027-01-11'], banjia: ['2027-03-06'], jiaqu: ['2027-10-02'], kaoshi: ['2026-12-27'], qianyue: ['2026-12-29'], kaiye: ['2027-02-18'], chuxing: ['2027-01-01'] },
+  'huangli.picked.v1': { zhuangxiu: ['2026-12-26'], titou: ['2027-01-11'], banjia: ['2027-03-06'], jiaqu: ['2027-10-02'], kaoshi: ['2026-12-27'], qiyue: ['2026-12-29'], kaiye: ['2027-02-18'], chuxing: ['2027-01-01'] },
   'huangli.after.v1': { '理发|2026-12-20': 'done', '搬家|2026-11-20': 'done' },
   'huangli.shun.v1': Object.fromEntries(Array.from({ length: 45 }, (_, i) => [day('2026-12-23', -i), { v: [1, 0, -1, 1, 0][i % 5], ...(i % 6 === 0 ? { n: '今天和客户谈得很顺利签了一个大单子晚上回家陪孩子写作业到十点才睡真的很累但是开心'.slice(0, 40) } : {}) }])),
   'huangli.gifts.v1': Object.fromEntries(['二姨', '阿强', '大学室友王小明同学啊', '三舅公', '隔壁李阿姨', '老板', '表妹', '堂哥', '小学同学', '干妈', '四叔', '大伯', '同事小陈', '邻居', '发小'].map((who, i) => ['g' + i, { who, ...(i % 3 ? { in: true } : {}), ...(i % 4 === 3 ? {} : { n: [200, 500, 1000, 88888, 66][i % 5] }), what: ['过年红包', '结婚', '满月、周岁', '白事'][i % 4], date: day('2026-12-20', -i * 37) }])),
@@ -35,7 +35,7 @@ module.exports = [
     must(/结婚纪念日/.test(t) && /财神圣诞/.test(t) && !/结婚结婚/.test(t), '发给家人里的叫法和上面那一行不一样');
   } },
   { name: '结果-我的-十五个日子八件事', hash: '#/wode', ls: HEAVY, run: async (page, { settle }) => {
-    await settle(page); const t = await text(page);
+    await settle(page); await page.getByRole('button', { name: /^往后还有 \d+ 个/ }).click(); const t = await text(page); // 多于八个的先列六个
     for (const [who, on] of [['闰月生的堂弟', '5月15日'], ['二月廿九的表姐', '2月28日'], ['妈妈', '1月5日'], ['财神圣诞', '2月10日']]) must(new RegExp(`${who}[\\s\\S]{0,30}${on}`).test(t), `${who}没排到${on}`);
     must(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '长名字把页面撑宽了');
     // 「我们家的一年」每行：这一栏放不下十八个字宽（窄屏，或字调大了）就日期在上、事情在下，不把右边挤成七八个字一行

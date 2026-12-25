@@ -42,6 +42,12 @@ export function todayHoursPick<T extends Hour>(hours: T[] = []): { pick: T[]; le
   const top = some.filter((h) => h.verdict === level), near = top.filter((h) => !farHour(h));
   return { pick: near.length ? near : top, level };
 }
+/**
+ * 「平常办事挑几点」那行的头几个字，首页、每天那条、这一周同一处（14h-2：首页写办事缓一缓，同晚的提醒说「平常办事，7–9 点正合适」）：
+ * 跟着「今天对你」办事那一格走；没填生日的，看这天大事宜不宜。
+ */
+export const holdBiz = (shi: string | undefined, bad: boolean) => (shi ? shi === '缓一缓' : bad);
+export const hourLead = (hold: boolean) => (hold ? '非办不可就挑' : '平常办事挑');
 /** 跨交节那个时辰交节以后的一段：「9:10–11 点」。 */
 export const jieAfterSpan = (jh: Hour) => `${jieClock(jh)!.at}–${/–(\d+) ?点$/.exec(jh.range)?.[1] ?? ''} 点`;
 

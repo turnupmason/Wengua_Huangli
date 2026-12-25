@@ -96,7 +96,7 @@ const A: Record<string, Rule> = {
   急脚煞: { label: '急脚煞', zhis: (b) => pick({ 甲乙: '申酉', 丙丁: '亥子', 戊己: '寅卯', 庚辛: '巳午', 壬癸: '丑未' }, b.yGan) },
   五鬼关: {
     label: '五鬼关', zhis: (b) => by12('辰 卯 寅 丑 子 亥 戌 申 酉 未 午 巳', b.yZhi),
-    doubt: (b) => ('申酉'.includes(b.yZhi) ? '申年、酉年这两格原书分组看不清，未必准。' : undefined),
+    doubt: (b) => ('未申'.includes(b.yZhi) ? '别的年份都是一年退一个时辰，书上未年、申年这两格像是印颠倒了，未必准。' : undefined),
   },
   金锁关: {
     label: '金锁关',

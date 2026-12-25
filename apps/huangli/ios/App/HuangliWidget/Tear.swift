@@ -47,6 +47,7 @@ struct TearView: View {
             VStack(spacing: 0) {
                 Text(verbatim: month(day)).font(Serif.font(month(day), (family == .systemSmall ? 11 : family == .systemMedium ? 13 : 17) * k)).foregroundStyle(Color.onSeal)
                     .frame(height: bandHeight(family) * k * 0.94, alignment: .bottom).padding(.bottom, bandHeight(family) * k * 0.06)
+                    .frame(maxWidth: .infinity).overlay(alignment: .trailing) { if let q = day.q { sixth(q, k) } }
                 switch family {
                 case .systemSmall: small(day, known != nil, k)
                 case .systemMedium: medium(day, known != nil, k)
@@ -59,13 +60,21 @@ struct TearView: View {
         .accessibilityLabel(Text(verbatim: spoken(day, known != nil)))
     }
 
+    /// 六曜写在抬头右端，哪一号都不挤别的字；中号、大号能单独点（小号系统只给整张一个去处）。
+    private func sixth(_ q: String, _ k: CGFloat) -> some View {
+        Link(destination: Almanac.liuyao) {
+            Text(verbatim: q).font(Serif.font(q, (family == .systemSmall ? 10 : family == .systemMedium ? 12 : 15) * k)).foregroundStyle(Color.onSeal)
+                .frame(height: bandHeight(family) * k * 0.94, alignment: .bottom).padding(.bottom, bandHeight(family) * k * 0.06)
+                .padding(.trailing, (family == .systemLarge ? 20 : 14) * k).padding(.leading, 30 * k).contentShape(Rectangle())
+        }
+    }
     private func month(_ day: Almanac.Day) -> String {
         let p = day.d.split(separator: "-").compactMap { Int($0) }
         return family == .systemSmall ? "\(p[1])月" : "\(p[0])年\(p[1])月"
     }
     private func spoken(_ day: Almanac.Day, _ known: Bool) -> String {
         let p = day.d.split(separator: "-").compactMap { Int($0) }
-        let head = "\(p[1])月\(p[2])日 \([day.w, day.l, day.e ?? ""].filter { !$0.isEmpty }.joined(separator: " "))"
+        let head = "\(p[1])月\(p[2])日 \([day.w, day.moon, day.e ?? ""].filter { !$0.isEmpty }.joined(separator: " "))"
         guard known, let say = data?.say else { return "\(head)。\(Almanac.ask(data))" }
         return "\(head)。\(family == .systemLarge ? "\(day.o ?? day.t)。" : "")\(say.yi)：\(day.yi.joined(separator: "、"))。\(say.ji)：\(day.ji.joined(separator: "、"))"
     }

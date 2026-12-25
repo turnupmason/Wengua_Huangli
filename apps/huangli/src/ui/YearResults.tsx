@@ -1,5 +1,5 @@
 import { sujiNames, tierOf, type EventId } from '../domain/almanacShared';
-import { FEN_ZUO, hunLax, hunPlain } from '../domain/plain';
+import { FEN_ZUO, hunLax, hunPlain, mildHun } from '../domain/plain';
 import { dayTags, fewSay } from '../domain/rank';
 import { ZANG_EVENTS } from '../services/pickArgs';
 import type { YearAnswer } from '../services/api';
@@ -87,7 +87,7 @@ export function YearResults({ cert, data, all, days, event, today, label, span, 
         <>
           <h3>婚嫁降等后为「凶」的周末</h3>
           <p className="alm-why-note">{tidy(`${span}里没有符合条件的周末。下列日期因婚嫁条件降等，实际等级仍是凶。括号里是未计入这些条件时的等级。`)}</p>
-          <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（降等前${d.tier}）`, '凶', d.why.join('；')))}</ul>
+          <ul>{downOne.slice(0, 12).map((d) => row(d, `实际：凶（降等前${d.tier}）`, '凶', d.why.map(mildHun).join('；')))}</ul>
         </>
       )}
       {tui.length > 0 && (

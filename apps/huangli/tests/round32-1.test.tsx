@@ -137,29 +137,37 @@ function pen() {
 }
 describe('日课单存成的图和预览一样（N39g-7）', () => {
   const item = (what: string) => ({ what, day: '2027年1月23日（周六）', hour: '巳时（9–11 点，上午）', rows: [['农历', ['腊月十六（壬寅日）', '冲猴，煞北']], ['简要理由', ['这天值金匮黄道']]] as [string, string[]][] });
-  const sheet = (x: Partial<SheetPic> = {}): SheetPic => ({ office: '某某堂', title: '婚嫁日课', meta: ['致 丁先生、戊女士'], day: '2026年12月29日择', items: [item('纳采'), item('安床'), item('嫁娶')], master: '择日师：林师傅', shop: '馆址：某某路 8 号', seal: true, basis: '择日为传统民俗参考。', ...x });
-  it('馆号居中、红字；一件一个框，框和框之间留空；右边有盖章处', () => {
+  const sheet = (x: Partial<SheetPic> = {}): SheetPic => ({ office: '某某堂', title: '婚嫁日课', to: '致 丁先生、戊女士', meta: [], day: '2026年12月29日择', items: [item('纳采'), item('安床'), item('嫁娶')], master: '择日师：林师傅', shop: '馆址：某某路 8 号', seal: true, basis: '择日为传统民俗参考。', ...x });
+  it('馆号居中、红字；外面一道文武线框，一件一块，块和块之间留空；落款右边有盖章处', () => {
     const { log, canvas } = pen(); drawSheetImage(canvas, sheet());
     expect(log.texts.find((x) => x.t.replace(/\s/g, '') === '某某堂')).toMatchObject({ mid: true, color: '#8a2c22' });
-    const solid = log.boxes.filter((b) => !b.dash), seal = log.boxes.filter((b) => b.dash);
-    expect(solid).toHaveLength(3);
+    // 第三十三批 4：单子改版，图跟着改——盖章处从虚线框「盖章」改成实线框里浅浅一个「印」，画的次序是三件、印、文武线两道
+    expect(log.boxes).toHaveLength(6);
+    const solid = log.boxes.slice(0, 3), seal = log.boxes[3], [out, inner] = log.boxes.slice(4);
     solid.slice(1).forEach((b, i) => expect(b.y - solid[i].y - solid[i].h).toBeGreaterThanOrEqual(24));
-    expect(seal).toHaveLength(1);
-    expect(seal[0].x + seal[0].w).toBe(solid[0].x + solid[0].w);
-    expect(log.texts.some((x) => x.t === '盖章')).toBe(true);
+    expect(seal.x + seal.w).toBe(solid[0].x + solid[0].w);
+    expect(seal.w).toBe(seal.h);
+    for (const b of [...solid, seal]) expect(b.x > inner.x && b.y > inner.y && b.y + b.h < inner.y + inner.h).toBe(true);
+    expect(inner.x).toBeGreaterThan(out.x);
+    expect(log.texts.some((x) => x.t === '印')).toBe(true);
     // 字都在框里、都在图里
     for (const t of log.texts) expect(t.y + t.px, t.t).toBeLessThan(canvas.height);
   });
   it('家用版没有盖章处；有安葬的不用红', () => {
     const a = pen(); drawSheetImage(a.canvas, sheet({ seal: false, master: '' }));
-    expect(a.log.texts.some((x) => x.t === '盖章')).toBe(false);
+    expect(a.log.texts.some((x) => x.t === '印')).toBe(false);
     const b = pen(); drawSheetImage(b.canvas, sheet(), true);
     expect(b.log.texts.some((x) => x.color === '#8a2c22')).toBe(false);
   });
   it('竖排：分栏线两边都让开字，「冲猴……」那行小字不压线；一栏不只剩一个字', () => {
     const one = (what: string): RedBlock[] => [{ text: what, kind: 'head' }, { text: '二〇二七年一月二十三日　巳时（九至十一点，上午）', kind: 'day' }, { text: '农历腊月十六　四柱：丙午年　辛丑月　壬寅日　乙巳时　这天（壬寅日）在《玉匣记》「纳婿定亲吉日」的名单里；这天值金匮黄道', kind: 'body' }, { text: '冲猴（丙申、戊申正冲），煞北，属猴十一、五十九、七十一岁者当天宜谨慎', kind: 'small' }];
-    const { log, canvas } = pen(); drawRedSheet(canvas, [{ text: '婚嫁日课', kind: 'title' }, ...one('纳采（过大礼）'), ...one('安床'), ...one('嫁娶（迎亲）'), { text: '某某堂', kind: 'head' }]);
-    expect(log.lines).toHaveLength(3); // 第一件前面不画，同预览
+    const { log, canvas } = pen(); drawRedSheet(canvas, [{ text: '婚嫁日课', kind: 'title' }, ...one('纳采（过大礼）'), ...one('安床'), ...one('嫁娶（迎亲）'), { text: '二〇二六年十二月二十九日择', kind: 'small', end: true }, { text: '某某堂', kind: 'head', end: true, join: true }, { text: '印', kind: 'seal', end: true, join: true }]);
+    expect(log.lines).toHaveLength(3); // 第一件前面不画，同预览；落款前面有一道
+    // 落款一栏靠底：盖章处贴着栏底，馆号在它上面、同一栏
+    const seal = log.boxes.at(-1)!, office = log.texts.find((x) => x.t === '堂')!;
+    expect(seal.y + seal.h).toBeCloseTo(1754 - 90);
+    expect(office.x).toBeCloseTo(seal.x + seal.w / 2);
+    expect(office.y).toBeLessThan(seal.y);
     for (const lx of log.lines) for (const t of log.texts) expect(Math.abs(t.x - lx) - t.px / 2, `${t.t} 离线太近`).toBeGreaterThan(4);
     const cols = new Map<number, number>(); for (const t of log.texts) cols.set(t.x, (cols.get(t.x) ?? 0) + 1);
     expect(Math.min(...cols.values())).toBeGreaterThan(1);

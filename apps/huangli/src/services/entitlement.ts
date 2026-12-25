@@ -86,11 +86,15 @@ export function useEntitlement(): { state: EntitlementState; signedIn: boolean; 
   useEffect(() => {
     refresh();
     const again = () => document.visibilityState === 'visible' && refresh();
+    // 点了页面上的「重试」（common.tsx retryAll），会员状态也一起再问：原来正文好了，页脚还写着没取到
+    const failed = () => last.current === 'error' && refresh();
     window.addEventListener('online', refresh);
+    window.addEventListener('huangli:again', failed);
     document.addEventListener('visibilitychange', again);
     window.addEventListener('huangli:auth-changed', refresh);
     return () => {
       window.removeEventListener('online', refresh);
+      window.removeEventListener('huangli:again', failed);
       document.removeEventListener('visibilitychange', again);
       window.removeEventListener('huangli:auth-changed', refresh);
     };

@@ -17,7 +17,7 @@ beforeAll(setup);
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const Z = (s?: string | null) => (s ?? '').replace(/[\u200b\u2060]/g, '');
 const at = (t: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${t}:00+08:00`)); };
-const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, ya: true, birth: true, fest: true, week: true, cut: true, gods: ['观音'], ta: true, zao: '23', full: true };
+const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, moonAt: '23:30', moonAmAt: '06:30', ya: true, birth: true, fest: true, week: true, cut: true, fang: true, gods: ['观音'], ta: true, zao: '23', full: true };
 const JIA = { single: true, birth: '1995-08-14', name: '我' } as Jia;
 const l = Solar.fromYmd(2026, 6, 10).getLunar();
 const JI = { 'huangli.family.v1': [{ id: 'a', kind: 'ji', name: '外公', m: Math.abs(l.getMonth()), d: l.getDay(), from: '2026-06-10' }] };
@@ -72,10 +72,10 @@ it('有没有白事只在一处算：忌日记了哪天走的、排过做七都�
   expect(on({ 'huangli.zuoqi': '"2026-01-10"' }, CHU1)).toBe(false); // 过了一年
   expect(on({ 'huangli.zuoqi': '不是日子' }, CHU1)).toBe(false);
   // 节俗那一行：有白事的换说法，发给别人的那份不传这一项，照旧
-  const rows: [string, string][] = [['春节', '农历新年，拜年、贴春联（粤港叫「挥春」）、派红包（利是）。']];
+  const rows: [string, string][] = [['春节', '农历新年第一天，拜年、派红包（粤港叫「利是」）。']];
   expect(jiesuRest(rows, ['春节'], true)).toBe('春节：今年过年从简，照家里长辈说的办。');
   expect(jiesuRest(rows, [], true)).toBe('春节：今年过年从简，照家里长辈说的办。');
-  expect(jiesuRest(rows, ['春节'])).toContain('贴春联');
+  expect(jiesuRest(rows, ['春节'])).toContain('派红包');
 });
 
 describe('腊月廿三到正月十五，逐天', () => {
@@ -95,7 +95,7 @@ describe('腊月廿三到正月十五，逐天', () => {
     for (const [d, name, mean] of same) {
       expect(o.首句[d], d).toMatch(mean);
       expect(o.小组件[d], d).toMatch(mean);
-      const tx = o.提醒.filter((s) => name.test(s) && !/下周怎么安排|｜记得上香、吃斋。$|做牙｜/.test(s) /* 只报是哪几天；初一上香、初二做牙那两条不说过年的事 */), gn = o.过年安排.filter((s) => mean.test(s)), cal = o.日历.filter((s) => name.test(s) && !/点开再放/.test(s));
+      const tx = o.提醒.filter((s) => name.test(s) && !/下周怎么安排|｜要上头香、拜神、吃斋的，今晚先备好。$|｜上炷香，今天吃素的别忘了。$|做牙｜/.test(s) /* 只报是哪几天；初一上香、初二做牙那两条不说过年的事 */), gn = o.过年安排.filter((s) => mean.test(s)), cal = o.日历.filter((s) => name.test(s) && !/点开再放|一天管一样/.test(s)); // 初七人日那句古话里提到初一到初八，不是说初一
       if (d !== CHU2) expect(tx.length, `提醒 ${d}`).toBeGreaterThan(0); // 初二前一晚那条让给做牙了，没有单说初二的
       off.push(...tx.filter((s) => !mean.test(s)).map((s) => `提醒 ${d}｜${s}`));
       expect(gn.length, `过年安排 ${d}`).toBeGreaterThan(0);
@@ -120,9 +120,9 @@ describe('腊月廿三到正月十五，逐天', () => {
   it('没有白事的家：照旧', async () => {
     const o = await outlets('没有', {});
     expect(o.首句[CHU1]).toContain('大年初一：拜年、派红包，见面说句吉利话');
-    expect(o.节俗[CHU1]).toContain('贴春联');
-    expect(o.节俗[EVE]).toContain('压岁钱');
-    expect(o.今日[EVE].join('\n')).toMatch(/贴春联、拜祖先挑 [\d–、]+ 点/);
+    expect(o.节俗[CHU1]).toContain('派红包'); // 春联除夕贴，初一那行不再说（第三十三批 9.01）
+    expect(o.节俗[EVE]).toMatch(/贴春联.*压岁钱/);
+    expect(o.今日[EVE].join('\n')).toMatch(/贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑 [\d–、]+ 点/); // 32h-4
     expect(o.提醒.find((s) => /明天是除夕/.test(s))).toContain('春联、红包今晚找出来');
     expect(o.小组件[CHU1]).toContain('拜年、派红包');
     expect(o.过年安排.join('\n')).toContain('拜年、派红包。');

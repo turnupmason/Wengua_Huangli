@@ -37,10 +37,10 @@ describe('「该理发了」（r02-R、N16-12）', () => {
     expect(y.later).toBeUndefined();
   });
   it('傍晚六点起问剪了没有，点一下就记（r02-P、N16-8）', async () => {
-    const h = homeSay({ days: [{ name: '理发', date: '2026-12-27', event: 'titou' }] } as never, '2026-12-27', '今天')!;
+    const say = (t: string) => { at('2026-12-27', t); return homeSay({ days: [{ name: '理发', date: '2026-12-27', event: 'titou' }] } as never, '2026-12-27', '今天')!.s; }; // 第 14 组：过没过钟点由 homeSay 当场看
     const f = { date: '2026-12-27', ji: [] } as never;
-    expect(leadLine({ say: h.s }, f, [], {} as never, '今天', { h: 17 })).toMatch(/别忘了去/);
-    expect(leadLine({ say: h.s }, f, [], {} as never, '今天', { h: 18 })).toMatch(/剪了吗？/);
+    expect(leadLine({ say: say('17:00') }, f, [], {} as never, '今天', { h: 17 })).toMatch(/照约的点去/);
+    expect(leadLine({ say: say('18:00') }, f, [], {} as never, '今天', { h: 18 })).toMatch(/剪了吗？/);
     at('2026-12-27', '19:30');
     const t = await face('#/today', { tag: '剪完了', ls: { 'huangli.picked.v1': { titou: ['2026-12-27'] } }, act: async (c) => { await tap(/^今天理发/)(c); await tap(/已经剪完了/)(c); } });
     expect(t).not.toMatch(/理发，哪天办的/); expect(t).toMatch(/去看/);
@@ -69,7 +69,7 @@ describe('办完接下一件', () => {
 describe('过年和假期', () => {
   it('正月初三是好日子，却没当「最近的」：卡上、点开都说一句为什么（N32-9）', async () => {
     const ls = { 'huangli.jia.v2': { cur: 0, sets: [{ single: true, birth: '1994-06-18', name: '我' }] } };
-    expect(await face('#/pick?e=jiechu&m=2027-02&huan=1', { ls })).toMatch(/除夕到初三（2月5日到2月8日）在过年，没算进来/);
+    expect(await face('#/pick?e=jiechu&m=2027-02&huan=1', { ls })).toMatch(/除夕到初三（2月5日到2月8日）在过年，先不推荐/);
     expect(await face('#/pick?e=jiechu&m=2027-02&d=2027-02-08', { ls })).toMatch(/正月初三在过年，多数人不挑这几天办/);
   });
   it('考试还没填哪天，不拿今天去放日历、去定（N29-13）', async () => {

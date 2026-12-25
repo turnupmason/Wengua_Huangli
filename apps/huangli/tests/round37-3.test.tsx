@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIFE, STARS, lifeOf } from '../src/domain/benming';
+import { WED_NOTE, LIFE, STARS, lifeOf } from '../src/domain/benming';
 import { birthGz } from '../src/domain/lichun';
 import { toBeijing } from '../src/services/jia';
 import { SHEN } from '../src/domain/lunarNext';
@@ -131,7 +131,7 @@ describe('神诞与斋日', () => {
     // 观音六月十九是「成道日」，不叫圣诞：这一天的页面、复制出去的字都这么叫；书上那句照录
     const dao = await open(/这一天/, '2027-07-22');
     expect(dao.querySelector('.dj-ans-head')!.textContent).toContain('观音菩萨成道日');
-    expect(text(dao)).toContain('观音菩萨成道。'); expect(text(dao)).not.toContain('观音菩萨圣诞');
+    expect(text(dao)).toMatch(/书上记的观音菩萨成道(?!日)/); expect(text(dao)).not.toContain('观音菩萨圣诞');
     expect((await copy(dao)).slice(1, 3)).toEqual(['观音菩萨成道日：2027年7月22日', '周四，农历六月十九']);
     cleanup();
     // 小标签：成道、降神那天不标「神诞」；找神佛列出来的名目也带「日」
@@ -200,12 +200,12 @@ describe('宿曜本命宿', () => {
   });
   it('闰月生的、要看的日子在闰月的：照实说经书没讲、这里按所闰的那个月算（D-0047 第 6 条）', async () => {
     expect(root('../../docs/sources/books/B056.md')).toContain('闰月取望宿法经未说');
-    const go = async (birth: string, day?: string) => { const { container: c } = render(<SuyaoTool />); setDate(c, birth); if (day) setDate(c, day, c.querySelectorAll('input[type=date]').length - 1); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是')); return text(c); };
+    const go = async (birth: string, day?: string) => { const { container: c } = render(<SuyaoTool />); setDate(c, birth); if (day) setDate(c, day, c.querySelectorAll('input[type=date]').length - 1); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：')); return text(c); };
     const leap = await go('2020-06-01'); // 闰四月初十
     expect(leap).toContain('本命宿按农历生日（闰四月初十）定，不会换；经书没说闰月怎么算，这里按所闰的那个月算；'); expect(leap).toContain('生在闰月：经书没说闰月怎么算');
     cleanup();
     const plain = await go('2020-05-02'); // 四月初十，同一宿
-    expect(plain).not.toContain('闰月'); expect(/本命宿是(.)宿/.exec(plain)![1]).toBe(/本命宿是(.)宿/.exec(leap)![1]);
+    expect(plain).not.toContain('闰月'); expect(/本命宿：(.)宿/.exec(plain)![1]).toBe(/本命宿：(.)宿/.exec(leap)![1]);
     cleanup();
     let d = '2028-06-01'; while (!dayFor('参', d).leap) d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10); // 2028 年闰五月
     expect(await go('1996-06-15', d)).toContain('这天在闰月，经书没说闰月怎么算，这里按所闰的那个月算。');
@@ -222,7 +222,7 @@ describe('宿曜本命宿', () => {
   it('出生日期照填的那天查农历，折叠里说一句；分享、复制里的日子不在今年的带年份（D-0047 第 54 条；第 5 组核图看到「1月5日：…」）', async () => {
     const copied: string[] = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s: string) => { copied.push(s); } } });
-    const go = async (day: string) => { const { container: c } = render(<SuyaoTool />); const n = c.querySelectorAll('input[type=date]').length - 1; setDate(c, '1996-06-15'); setDate(c, '2026-12-30', n); setDate(c, day, n); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是')); fireEvent.click(btn(c, /复制文字/)); await waitFor(() => expect(copied.length).toBeGreaterThan(0)); const s = copied.pop()!; copied.length = 0; return { c, s }; };
+    const go = async (day: string) => { const { container: c } = render(<SuyaoTool />); const n = c.querySelectorAll('input[type=date]').length - 1; setDate(c, '1996-06-15'); setDate(c, '2026-12-30', n); setDate(c, day, n); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：')); fireEvent.click(btn(c, /复制文字/)); await waitFor(() => expect(copied.length).toBeGreaterThan(0)); const s = copied.pop()!; copied.length = 0; return { c, s }; };
     const a = await go('2027-01-05');
     expect(a.s).toMatch(/\n2027年1月5日：/); expect(a.s).not.toMatch(/\n1月5日：/);
     expect(text(a.c)).toContain('本命宿只看出生的日子，不看几点。在国外出生的，也照填的这一天查农历，不换成北京时间');
@@ -230,17 +230,16 @@ describe('宿曜本命宿', () => {
     const b = await go('2026-12-26'); // 今年的不写年份
     expect(b.s).toMatch(/\n12月26日：/); expect(b.s).not.toContain('2026年');
   });
-  it('超大字也排得下：三九表首行写「第一位」、命业胎各在宿名下面，四列等分；标题在逗号后折；「以选日子为准」不拆', async () => {
-    const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是'));
+  it('超大字也排得下：三九表首行写「第一位」、命业胎各在宿名下面，四列等分；标题在逗号后折', async () => {
+    const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：'));
     const t = c.querySelector('.dj-table.is-compact')!, first = [...t.querySelectorAll('tbody tr')[0].children];
     expect(first[0].textContent).toBe('第一位'); expect(first.slice(1).map((x) => x.querySelector('.dj-cell-src')!.textContent)).toEqual(['命', '业', '胎']);
-    expect(first[1].textContent).toBe(`${/本命宿是(.)宿/.exec(text(c))![1]}命`); // 头一格就是本命宿
+    expect(first[1].textContent).toBe(`${/本命宿：(.)宿/.exec(text(c))![1]}命`); // 头一格就是本命宿
     // 大字里注读音的括号：补的半格收在「参宿」那一块的尾巴上，括号自己是下一块的头一个字——折到行首时顶到左边线（line-start 连结果页查）
     const hd = [...c.querySelector('.dj-ans-head')!.querySelectorAll(':scope > .alm-nw, :scope > * > .alm-nw')].slice(-2);
     expect(hd.map((x) => x.textContent)).toEqual(['参宿', '（参读 shēn）']);
     expect(hd[0].lastElementChild!.className).toBe('zw zh'); expect(hd[1].firstElementChild!.className).toBe('pq-l'); expect(hd[1].firstElementChild!.textContent).toBe('（');
     expect([...c.querySelectorAll('h3.dj-h .alm-nw')].map((x) => x.textContent)).toEqual([expect.stringMatching(/起一周，$/), '宿曜说宜不宜']);
-    expect([...c.querySelectorAll('.dj-ans-rows small .alm-nw')].map((x) => x.textContent)).toContain('以选日子为准');
     expect([...c.querySelectorAll('.dj-more2 > summary')].map((x) => x.textContent).join()).not.toContain('卷上、卷下）'); // 折叠标题收短，卷上卷下在里面分开写
   });
   it('有「可以这样用」：这一周哪天顺、哪天要缓，照经里各位的宜忌说，和下面一周表同一份；大事以选日子为准（D-0047 第 45 条追加）', async () => {
@@ -251,9 +250,9 @@ describe('宿曜本命宿', () => {
     const todo = [...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent ?? '');
     // 参宿的人，12 月 24 日起七天落在 安、危、成、坏、友、亲、业（手算：从参数到当天的宿，除以九看余数）
     expect(todo).toEqual([
-      '这一周对你顺的日子：今天、12月26日、12月28日、12月29日（落在「安」「成」「友」「亲」位）；今天宜收拾屋子。',
+      '这一周对你顺的日子：今天、12月26日、28日、29日（落在「安」「成」「友」「亲」位）；今天宜收拾屋子。',
       '12月27日要缓一缓（落在「坏」位）：书上说不宜出远门、搬家、谈生意、谈婚事、做新衣服、理发、剪指甲；已经定好的照常去，不用怕。',
-      '搬家、签约这类能选日子的大事，以「选日子」为准；宿曜当多一个参考就好。',
+      '理发、搬家、签约、出远门这些能选日子的事，以选日子为准；宿曜多一个参考就好。',
     ]);
     // 和一周表同一份：表里标「宜」的就是那四天，标「不宜」的就是那一天
     const rows = [...c.querySelectorAll('.dj-tt li')].map((li) => [li.querySelector('b')!.textContent!.replace(/\s.*/, ''), li.firstElementChild!.textContent]);
@@ -268,7 +267,7 @@ describe('宿曜本命宿', () => {
   it('没连上网、还没和黄历对过的：「可以这样用」不点哪天顺哪天缓，只留「以选日子为准」那句', async () => {
     const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/));
     await waitFor(() => expect(text(c)).toContain('没连上网'));
-    expect([...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent)).toEqual(['搬家、签约这类能选日子的大事，以「选日子」为准；宿曜当多一个参考就好。']);
+    expect([...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent)).toEqual(['理发、搬家、签约、出远门这些能选日子的事，以选日子为准；宿曜多一个参考就好。']);
   });
   it('本命宿只看农历月日，不看出生时刻和出生地（登记如此）：手算对过', () => {
     // 四月望宿是心：初七往回数 8 宿是星，初八是张；经文例「二月五日生」属毕
@@ -300,12 +299,12 @@ describe('宿曜本命宿', () => {
   });
   it('断网又没存过：不说「和黄历对过」，给一个重试', () => {
     const src = root('src/ui/dianji/tools/SuyaoTool.tsx');
-    expect(src).toContain("off ? '仅供参考；没连上网，还没和黄历对过。' : '仅供参考，和黄历说反的没有列。'");
-    expect(src).toMatch(/off \? <>\{tidy\('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。'\)\}<button type="button" className="dj-inline" onClick=\{weekTiers\.retry\}>重试<\/button>/);
+    expect(src).toContain("off ? '没连上网，还没和黄历对过。' : ''");
+    expect(src).toMatch(/\{off && <p className="dj-scope">\{tidy\('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。'\)\}<button type="button" className="dj-inline" onClick=\{weekTiers\.retry\}>重试<\/button>/);
   });
-  it('出处的写法，没出结果时的页脚和结果里同一个', () => {
+  it('出处的写法：第四十轮起只在页底写一处，结果里不再另写', () => {
     const say = '《选择》（清代《古今图书集成》所收）';
-    expect(root('src/ui/dianji/DianjiView.tsx')).toContain(say); expect(root('src/ui/dianji/tools/SuyaoTool.tsx')).toContain(say);
+    expect(root('src/ui/dianji/DianjiView.tsx')).toContain(say); expect(root('src/ui/dianji/tools/SuyaoTool.tsx')).not.toContain(say);
   });
 });
 
@@ -315,12 +314,12 @@ describe('本命与流年', () => {
     expect(wen).toContain('大人見喜遠行有財'); expect(wen).toContain('婚姻嫁娶恐有肚腹之災');
     expect(Object.fromEntries(lifeOf('水星', '男'))).toMatchObject({ 钱: '出远门有财' });
     expect(LIFE.水星[1]).not.toHaveProperty('钱'); // 书上接着说「女人不利」
-    for (const s of ['男', '女']) expect(Object.fromEntries(lifeOf('金星', s)).感情).toContain('办婚事的');
+    expect(WED_NOTE.金星).toContain('办婚事的'); // r24h-6：原来放在「感情」一格，看感情的人得到一句肚子的病
     expect(STARS.水星.say).toContain('出远门有财'); expect(STARS.金星.say).toContain('办婚事的');
   });
   const run = async (birth: string, sex: RegExp) => {
     const { container: c } = render(<BenmingTool />);
-    setDate(c, birth); fireEvent.change(c.querySelector('input[type=number]')!, { target: { value: '2027' } });
+    setDate(c, birth); fireEvent.change(c.querySelector('input[inputmode=numeric]')!, { target: { value: '2027' } });
     fireEvent.click(btn(c, sex)); fireEvent.click(btn(c, /看本命/));
     await waitFor(() => expect(text(c)).toContain('2027年'));
     return c;
@@ -333,7 +332,7 @@ describe('本命与流年', () => {
     expect(toBeijing('1985-02-19', '12:00', 'America/New_York')).toEqual(['1985-02-20', '01:00']);
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', single: true, sex: '男', nanName: '甲先生', birth: '1985-02-19', time: '12:00', tz: 'America/New_York' }] }));
     const { container: c } = render(<BenmingTool />);
-    fireEvent.change(c.querySelector('input[type=number]')!, { target: { value: '2027' } }); fireEvent.click(btn(c, /看本命/));
+    fireEvent.change(c.querySelector('input[inputmode=numeric]')!, { target: { value: '2027' } }); fireEvent.click(btn(c, /看本命/));
     await waitFor(() => expect(text(c)).toContain('2027年'));
     expect(text(c)).toMatch(/虚岁 44（农历生年照填的出生那天查，不换成北京时间），男命值「太阴」/); expect(text(c)).toContain('属牛'); expect(text(c)).toContain('平常按正月初一算是属鼠');
     setDate(c, '1985-02-18'); setDate(c, '1985-02-19'); fireEvent.click(btn(c, /^男$/)); fireEvent.click(btn(c, /看本命/)); // 手改过生日的，时刻、出生地清掉：一样是腊月三十，不用再说那一句
@@ -346,10 +345,12 @@ describe('本命与流年', () => {
     const asPrinted = (s: string) => s.replace(/[，。；]/g, '').replace(/./g, (c) => fan[c] ?? c);
     expect(wen).toContain(asPrinted(STARS.金星.yuan!)); // 貴人見喜添人進口婚姻嫁娶恐有肚腹之災
     expect(wen).toContain(asPrinted(STARS.水星.yuan!).replace('無災難', '無灾難')); // 刻本这一处「灾」不作「災」
-    for (const s of ['男', '女']) { const v = Object.fromEntries(lifeOf('金星', s)).感情; expect(v).toContain('肚腹'); expect(v).not.toContain('肠胃'); }
+    // 三十三批 r24h-6：看感情的人不该得一句肚子的病——挪到「想结婚的」那行
+    for (const s of ['男', '女']) expect(Object.fromEntries(lifeOf('金星', s)).感情).toBeUndefined();
+    expect(WED_NOTE.金星).toContain('肚腹'); expect(WED_NOTE.金星).not.toContain('肠胃');
     expect(STARS.金星.say + STARS.金星.nv).not.toContain('肠胃');
     const t = text(await run('1997-06-01', /^男$/)); // 2027 年虚岁 31，男命值金星
-    expect(t).toContain('感情：办婚事的，书上说要留心肚腹上的毛病'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
+    expect(t).toMatch(/想结婚的可以办，挑好日子就行.*；书上说这年办婚事的，要留心肚腹上的毛病；避开下面几天/); expect(t).toContain('老书没说感情、钱'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
     cleanup();
     expect(text(await run('1998-06-01', /^男$/))).toContain('原话：「男子福禄至，女子口舌侵。名曰福禄星，大人见喜，远行有财，添人进口；女人不利，无灾难，不宜渡河」。');
     cleanup();
@@ -357,7 +358,7 @@ describe('本命与流年', () => {
   });
   it('页面跟着说：水星男有「钱」那一行，不再说钱书里没提到', async () => {
     const t = text(await run('1998-06-01', /^男$/));
-    expect(t).toContain('钱：出远门有财'); expect(t).toMatch(/工作、感情书里没提到/);
+    expect(t).toContain('钱：出远门有财'); expect(t).toMatch(/老书没说工作、感情/);
   });
   it('孩子不提「结婚」；大人照旧', async () => {
     const kid = text(await run('2020-03-01', /^男$/));
@@ -367,7 +368,7 @@ describe('本命与流年', () => {
   });
   it('孩子、八十以上的老人：「这一年怎么过」不说办婚事、怀孕；折叠里引书的话照留，也不叠两个「书上」', async () => {
     const kid = text(await run('2015-09-10', /^男$/)); // 2027 年虚岁 13，男命值金星
-    expect(kid).toContain('工作：有贵人，也防小人'); expect(kid).not.toContain('感情：'); expect(kid).toMatch(/值年星和动土；钱书里没提到/);
+    expect(kid).toContain('工作：有贵人，也防小人'); expect(kid).not.toContain('感情：'); expect(kid).toMatch(/；老书没说钱/);
     expect(kid).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
     cleanup();
     const girl = text(await run('2013-06-01', /^女$/)); // 虚岁 15，女命值罗睺

@@ -243,7 +243,7 @@ export function phoneLoginReady(): Promise<boolean> {
   phoneCheck ??= fetch(`${CLOUD.supabaseUrl.replace(/\/$/, '')}/auth/v1/settings`, { headers: { apikey: CLOUD.supabaseAnonKey } })
     .then((r) => (r.ok ? r.json() : null))
     .then((s: { external?: { phone?: boolean } } | null) => !!s?.external?.phone)
-    .catch(() => false);
+    .catch(() => { phoneCheck = null; return false; }); // 没问到的不记着，下回打开再问
   return phoneCheck;
 }
 
