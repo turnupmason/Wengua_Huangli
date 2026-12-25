@@ -261,5 +261,5 @@ export function jieWhen(k: string, today: string): string {
 }
 /** 「全部抄走」：节名、日子、每句原话带出处，和屏上一字不差。 */
 export const jieText = (k: string, today: string, fan = false) => [k, jieWhen(k, today), ...JIE[k].map((q) => quoted(q, fan) + srcOf(q))].join('\n');
-/** 手机日历的备注：原话、出处、白话。 */
-export const jieNote = (k: string, fan = false) => `${quoted(JIE[k][0], fan)}${srcOf(JIE[k][0])}\n${JIE[k][0][3]}`;
+/** 手机日历的备注：原话带出处、白话、一屏看全的网址（base 带结尾的「/」）。 */
+export const jieNote = (k: string, base: string, fan = false) => `${quoted(JIE[k][0], fan)}${srcOf(JIE[k][0])}\n${JIE[k][0][3]}\n古书里的${k}：${base}${jieHash(k)}`;

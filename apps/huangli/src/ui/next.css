@@ -59,7 +59,12 @@
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
 @media (min-width: 681px) { .app .app-main > .home-days { width: 100%; max-width: 680px; margin-inline: auto; } } /* 电脑上和「提醒」「我的」一样宽，不拉满 */
-.guonian-day { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.guonian-day { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
+.app .guonian-day a { margin-block: calc(0.8em - 22px); } /* 节日名点得到的高度不撑开这一行 */
+/* 古书里的一句：宋体，和我们自己的话分开 */
+.app .jie-yuan, .jie-more blockquote { font-family: var(--bd); }
+.jie-more { display: grid; gap: 6px; }
+.jie-more blockquote { margin: 0; font-size: var(--fs-md); line-height: 1.8; }
 .guonian-day > span, .next-steps li > time { text-align: end; } /* 结尾的「）」收掉右半格（tidy.tsx endR）以后，Safari 的格子仍按原来的宽算，要靠右排才顶到边 */
 .guonian .home-rows li { grid-template-columns: 1fr; }
 .guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */

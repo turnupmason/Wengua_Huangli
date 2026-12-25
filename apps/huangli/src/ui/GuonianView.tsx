@@ -6,6 +6,7 @@ import { shareBase } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
+import { jieHash, jieKey, jieNote } from '../domain/jieQuotes';
 import { inMourning } from '../domain/season';
 import type { EventId } from '../domain/almanacShared';
 import { topDays, type GoodDay } from '../services/goodDays';
@@ -19,6 +20,7 @@ import { putAsk, readAsk } from '../services/homeLine';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { copyWords, shareCard } from './dianji/toolShare';
+import { JieYuan } from './JieMore';
 import { endR, tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
@@ -48,9 +50,11 @@ export function GuonianView() {
   const sang = new Map(homeAll(today, jia).filter((h) => h.sang).map((h) => [h.date, h.title]));
   const left = gap(g.spring, today);
   const zao = rows.map((s) => s.key.startsWith('xiaonian')).lastIndexOf(true); // 「家里哪天送灶」紧跟着小年那两行问
+  // 书里那一句（r26、r28：过年前写稿，要的是出处）；小年南北两天只写头一天，家里头一年有白事的除夕、初一不写
+  const book = (s: (typeof rows)[number]) => (s.mourn || (s.key === 'xiaonian2' && zao > 0 && rows[zao - 1].key === 'xiaonian') ? undefined : jieKey(s.name));
   const list = (xs: typeof rows) => (
     <ul className="home-rows">{xs.map((s) => (
-      <li key={s.key}><span><span className="guonian-day"><b>{tidy(s.name)}</b><span>{endR(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}{BOOK[s.key] && <small><a href={`#/dianji/search?q=${encodeURIComponent(BOOK[s.key][0])}`}>{tidy(BOOK[s.key][1])}<span className="go" aria-hidden="true"> ›</span></a></small>}</span></li>
+      <li key={s.key}><span><span className="guonian-day"><b>{jieKey(s.name) ? <a href={jieHash(jieKey(s.name)!)}>{tidy(s.name)}<span className="sr">，古书里怎么写</span><span className="go" aria-hidden="true"> ›</span></a> : tidy(s.name)}</b><span>{endR(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[s.key] && <small>{tidy(HOW[s.key])}</small>}{book(s) && <small className="jie-yuan"><JieYuan k={book(s)!} /></small>}</span></li>
     ))}</ul>
   );
   return (
@@ -65,16 +69,13 @@ export function GuonianView() {
         {zao < 0 ? list(rows) : <>{list(rows.slice(0, zao + 1))}<ZaoPick />{list(rows.slice(zao + 1))}</>}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>
-        {had ? <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p> : <CalendarButton label="一次放进手机日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={() => rows.map((s) => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date], eveHome(s.date)), url: LINK() }))} />}
+        {had ? <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p> : <CalendarButton label="一次放进手机日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={() => rows.map((s) => ({ title: s.name, date: s.date, note: [rowSay(s, hours[s.date], eveHome(s.date)), book(s) && jieNote(book(s)!, shareBase())].filter(Boolean).join('\n'), url: LINK() }))} />}
         {msg && <p role="status">{tidy(msg)}</p>}
       </section>
     </div>
   );
 }
 
-/** 点过去看几部书的原文，能带出处复制（r26、r28：过年前写稿，要的是出处）。 */
-/** [搜什么, 怎么写]：除夕和倒数那行同一条，搜「除夕」头一条是修方的口诀（N34f-6）。 */
-const BOOK: Record<string, [string, string]> = { laba: ['腊八', '古书里怎么写「腊八」'], xiaonian: ['祀灶', '古书里怎么写「祀灶」'], chuxi: ['屠苏', '古书里的除夕：喝屠苏酒'] };
 /** 年前办事：理发列全（和选日子同一份），别的最多 4 天，近的在前，点了去选日子看那一天。 */
 function Before({ today, eve, jia }: { today: string; eve: string; jia: Parameters<typeof beforeDays>[2] }) {
   const r = useRemote<Partial<Record<EventId, GoodDay[]>>>(`guonian-before:${today}:${nowClock().h}:${JSON.stringify(jia)}`, () => beforeDays(today, eve, jia));

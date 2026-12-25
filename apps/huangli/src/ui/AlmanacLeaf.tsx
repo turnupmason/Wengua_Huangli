@@ -615,7 +615,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 )}
                 {event === 'all' && <RestTiers f={f} tiers={tiers} skip={[...yiList.filter((x) => !tsOff.includes(x)), ...yiMine, ...f.ji, ...jiSmall]} kid={!!jia.kids?.length} />}
                 {xiang && <p className="leaf-xiang">{tidy(xiang)}</p>}
-                {brief && f.wu && <p className="leaf-xiang">{tidy(f.wu.say)}</p>}
+                {brief && f.wu && <p className="leaf-xiang">{f.wu.k ? <a style={{ color: 'inherit', textDecoration: 'none' }} href={`#/dianji/jie?k=${encodeURIComponent(f.wu.k)}`}>{withGo(f.wu.say)}</a> : tidy(f.wu.say)}</p>}
                 {brief && folkYear(f) && <p className="leaf-xiang">{tidy(folkYear(f))}</p>}
                 {brief && jjLines}
               </div>
