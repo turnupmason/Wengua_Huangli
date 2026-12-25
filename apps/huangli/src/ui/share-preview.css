@@ -1,0 +1,33 @@
+/* 分享图预览窗（全站一个，第六轮 E-11）：手机从底部升起，电脑居中；先看到图再发。点了分享才取，不占首屏样式。 */
+html.preview-open { overflow: hidden; }
+.share-preview { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 21, 17, 0.55); }
+.share-preview-box {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-sizing: border-box; width: min(440px, 100%); max-height: 96vh; overflow-y: auto; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  border-radius: 16px 16px 0 0; background: var(--xuan); box-shadow: 0 -12px 40px -16px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 681px) { .share-preview { align-items: center; padding: 16px; } .share-preview-box { border-radius: 16px; } }
+/* 图多高框就多宽，不左右留白条；图本身带淡影，像一张纸 */
+.share-one { display: grid; justify-items: center; }
+.share-preview-box img { display: block; border-radius: 10px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); -webkit-touch-callout: default; }
+.share-one img { width: auto; max-width: 100%; height: auto; max-height: 62vh; }
+/* 几个样子并排，中间一张，两边露一条边：看得出还能往旁边翻 */
+.share-strip {
+  --pic: min(100% - 60px, (100vh - 330px) * 0.75); --pic: min(100% - 60px, (100dvh - 330px) * 0.75);
+  position: relative; display: flex; gap: 14px; margin: -16px -16px 0; padding: 16px 16px 14px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.share-strip::-webkit-scrollbar { display: none; }
+.share-strip > * { flex: none; width: var(--pic); aspect-ratio: 3 / 4; scroll-snap-align: center; scroll-snap-stop: always; }
+.share-strip > :first-child { margin-left: calc((100% - var(--pic)) / 2); }
+.share-strip > :last-child { margin-right: calc((100% - var(--pic)) / 2); }
+.share-pic-wait { display: block; border-radius: 10px; background: var(--paper-2, rgba(120, 110, 90, 0.14)); }
+.share-looks { display: flex; justify-content: center; gap: 8px; margin-top: -10px; }
+.app .share-looks button { min-width: 84px; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .share-looks button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.share-preview-tip { margin: 0; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
+/* 字下面的横线不变，点得到的地方上下各多 12px */
+.share-preview-tip > button.dj-inline { position: relative; }
+.share-preview-tip > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
+.share-preview-btns { display: grid; grid-template-columns: 1fr; grid-auto-flow: column; grid-auto-columns: auto; gap: 10px; }
+.share-preview-btns button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.share-preview-btns button.is-plain { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
+.share-preview-btns button:disabled { opacity: 0.5; cursor: default; }

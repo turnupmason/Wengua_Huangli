@@ -149,20 +149,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .leaf-yiji li { line-height: 1.5; }
 .app .leaf-more { border-radius: 10px; }
 
-/* ---------- 分享预览（全站一个 SharePreview，第六轮 E-11）：手机从底部升起，电脑居中；先看到图再发 ---------- */
-.share-preview { z-index: 70; align-items: flex-end; padding: 0; background: rgba(23, 21, 17, 0.55); }
-.share-preview-box {
-  display: grid; gap: 12px; width: min(440px, 100%); max-width: none; max-height: 92vh; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
-  border-radius: 16px 16px 0 0; background: var(--xuan); box-shadow: 0 -12px 40px -16px rgba(0, 0, 0, 0.5);
-}
-@media (min-width: 681px) { .share-preview { align-items: center; padding: 16px; } .share-preview-box { border-radius: 16px; } }
-/* 图多高框就多宽，不左右留白条；图本身带淡影，像一张纸 */
-.share-preview-box img { width: auto; max-width: 100%; height: auto; max-height: 62vh; justify-self: center; object-fit: contain; border-radius: 10px; box-shadow: 0 6px 18px rgba(23, 21, 17, 0.12); -webkit-touch-callout: default; }
-.share-preview-tip { text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
-.share-preview-btns { display: grid; grid-template-columns: 1fr; grid-auto-flow: column; grid-auto-columns: auto; gap: 10px; } /* 第十轮 p38-6：今日图多一颗「换短版」，仍排一行 */
-.share-preview-btns button { min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.share-preview-btns button.is-plain { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
-
 /* ---------- 今日页细节（逐屏过一遍） ---------- */
 /* 「编辑」是文字链接，不要框 */
 .app .today-often > p .today-often-edit { background: none; border: 0; }
@@ -673,7 +659,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app .today-page .leaf-sum { margin: 5px 0 0; }
   .app .today-page .leaf-yiji > div { padding-top: 6px; }
 }
-html.preview-open { overflow: hidden; }
 @media (max-width: 680px) and (max-height: 770px) {
   .app .today-main { gap: 5px; }
   .app .today-page .leaf-body { padding-block: 5px; }
