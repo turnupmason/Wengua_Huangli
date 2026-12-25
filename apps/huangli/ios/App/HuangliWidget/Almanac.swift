@@ -143,6 +143,11 @@ struct Seal: View {
     }
 }
 
+/// 日签的底：纸色，顶上一道墨色抬头。
+struct Leaf: View {
+    var body: some View { Color.leaf.overlay(alignment: .top) { Color.band.frame(height: 7) } }
+}
+
 /// 一张日签：墨色抬头、大日期、当天那句，和 App 今日页那张一样。这个文件 App 也编一份（写资料用），App 从 iOS 15 起，画面这部分只给小组件（iOS 16 起）。
 @available(iOS 16.0, *)
 struct AlmanacView: View {
@@ -199,7 +204,7 @@ struct AlmanacView: View {
         .accessibilityLabel(Text(verbatim: "\(p[1])月\(p[2])日 \(day.w) \(day.l) \(day.n)"))
     }
 
-    private static let title: [(Int, CGFloat)] = [(7, 17), (7, 15.5), (7, 13.5), (10, 12.5)]
+    private static let title: [(Int, CGFloat)] = [(7, 17), (8, 15.5), (7, 15.5), (8, 13.5), (7, 13.5), (10, 12.5), (7, 12), (10, 11.5)]
     /// 小号整张，中号的左半张。
     private func page(_ data: Almanac, _ day: Almanac.Day, hours: Bool) -> some View {
         // 定好的事明天、今天就办（day.o）：小号大字写该做什么；中号右边「宜」里有这句了，大字写是哪件事。同一件事不写两遍
@@ -221,14 +226,19 @@ struct AlmanacView: View {
     }
 
     private func hour(_ data: Almanac, _ day: Almanac.Day) -> some View {
-        Text("\(data.say.hour) \(day.h)").font(.caption).foregroundStyle(Color.soft).lineLimit(1).minimumScaleFactor(0.7)
-            .fixedSize(horizontal: false, vertical: true)
+        ViewThatFits(in: .horizontal) {
+            Text("\(data.say.hour) \(day.h)")
+            Text("\(data.say.hour) \(day.h)").font(.caption2)
+            Text("\(data.say.hour) \(day.h)").font(.system(size: 10))
+            Text(day.h).minimumScaleFactor(0.7) // 三段钟点小号放不下，去掉前面四个字，不缩成一行蚂蚁字
+        }
+        .font(.caption).foregroundStyle(Color.soft).lineLimit(1).fixedSize(horizontal: false, vertical: true)
     }
 
     private func row(_ mark: String, _ text: String, _ color: Color) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Seal(mark: mark, color: color)
-            Fit(text: text, lines: 3, tries: [(10, .footnote), (10, .caption), (8, .footnote), (8, .caption), (10, .caption2)])
+            Fit(text: text, lines: 3, tries: [(10, .footnote), (10, .caption), (8, .footnote), (8, .caption), (10, .caption2), (10, .system(size: 10))])
                 .foregroundStyle(Color.ink).padding(.top, 2)
         }
         .accessibilityElement(children: .combine)
@@ -251,16 +261,22 @@ struct AlmanacView: View {
     private func right(_ data: Almanac, _ day: Almanac.Day, _ n: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             row(data.say.yi, day.yi.isEmpty ? "\(data.say.none)，\(data.say.rest)" : day.yi.prefix(4).joined(separator: "、"), .green)
-            if !day.ji.isEmpty { row(data.say.ji, day.ji.joined(separator: "、"), .red) }
+                .layoutPriority(1)
+            if !day.ji.isEmpty { row(data.say.ji, day.ji.joined(separator: "、"), .red).layoutPriority(1) }
             Spacer(minLength: 0)
             if n > 0 {
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(data.days.filter { $0.d > day.d }.prefix(n), id: \.d) { x in
                         HStack(spacing: 6) {
                             Text(x.w).foregroundStyle(Color.soft)
-                            Text(data.brief(x)).foregroundStyle(Color.ink)
+                            ViewThatFits(in: .horizontal) {
+                                Text(data.brief(x))
+                                Text(data.brief(x)).font(.caption2)
+                                Text(data.brief(x).prefix(while: { $0 != "：" })).minimumScaleFactor(0.7) // 「见面顺：新认识的人，多聊两句」放不下，写「见面顺」
+                            }
+                            .foregroundStyle(Color.ink)
                         }
-                        .font(.caption).lineLimit(1).minimumScaleFactor(0.75)
+                        .font(.caption).lineLimit(1)
                         .accessibilityElement(children: .combine)
                     }
                 }
