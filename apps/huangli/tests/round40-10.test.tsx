@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+/** 第 33 批第 10 组「定好以后」：换一天、取消定日、分享给家人、点手机日历那条回来。每条照试用的人原来的日子走一遍。资料全是虚构的。 */
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { handleAlmanacRequest } from '../server/almanac';
+import { appPage } from '../server/sharePage';
+import { canonical, signShare } from '../server/shareSign';
+import { yearOf } from '../src/domain/familyDays';
+import { toldOf, toldSay } from '../src/domain/told';
+import { copyOf, see, setup, tap } from './one-voice/kit';
+
+beforeAll(setup);
+/** 手机所在地和那一刻（芝加哥冬天 -06:00）。 */
+const at = (tz: string, t: string) => { process.env.TZ = tz; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(t)); };
+const US = () => at('America/Chicago', '2026-12-23T08:42:00-06:00'), CN = () => at('Asia/Shanghai', '2026-12-23T22:50:00+08:00');
+const daniel = { engaged: true, birth: '1995-06-18', nvBirth: '1997-11-02', where: 'local', name: '我家', self: '男' } as never;
+const picked = (e: string, d: string, info: object = {}) => ({ 'huangli.picked.v1': { [e]: [d] }, 'huangli.picked.info.v1': { [`${e}|${d}`]: { a: '2026-12-23', ...info } } });
+const none = { 'huangli.couple': null };
+/** 复制出去那段最后一行的链接，照落地页那段脚本走一遍，看进 App 的是哪一串。 */
+const land = (text: string) => {
+  const u = new URL(text.trim().split('\n').pop()!), p = u.pathname.slice(u.pathname.indexOf('/s/'));
+  const { html } = appPage(new URL(p + u.search, 'https://x.y'))!;
+  let to = '';
+  new Function('location', /<script>([\s\S]*?)<\/script>/.exec(html)![1])({ pathname: u.pathname, search: u.search, hash: u.hash, replace: (x: string) => { to = x; } });
+  return { hash: to.slice(to.indexOf('#')), title: /<title>(.*?)<\/title>/.exec(html)![1], desc: /name="description" content="(.*?)"/.exec(html)![1], href: u.href };
+};
+const call = (path: string, body: unknown, member = false) => handleAlmanacRequest({ method: 'POST', path, params: new URLSearchParams(), authorization: null, json: async () => body }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => member, shareKey: 'k' });
+
+describe('1 发给对方的链接，两台手机一个说法（r12h-1）', () => {
+  const HOUR = '钟点挑酉时（17–19 点，傍晚）';
+  let out: ReturnType<typeof land>;
+  it('他定了 5月15日（按两人生日算过：次吉）复制出去：链接带等级和钟点，不带生日，标题不说「平」「不宜」', async () => {
+    US();
+    const hash = '#/pick?e=jiaqu&m=2027-05&d=2027-05-15', ls = { ...picked('jiaqu', '2027-05-15'), ...none };
+    const mine = await see(hash, { jia: daniel, ls, tag: '他这边' });
+    expect(mine.txt).toContain(`${HOUR}。上午接亲的，照当地习惯定时间。`);
+    out = land(await copyOf(hash, { jia: daniel, ls }));
+    const q = new URLSearchParams(out.hash.split('?')[1]);
+    expect([q.get('v'), q.get('hs'), q.get('bd'), q.get('fx'), q.get('b'), q.get('g')]).toEqual(['次吉', '酉', '1', '1', '丑', '亥']);
+    expect(decodeURIComponent(out.href + out.hash)).not.toMatch(/1995|1997|06-?18|11-?02|乙亥|丁丑/);
+    expect(out.title).toBe('2027年5月15日（周六）结婚：已定 · 问卦•黄历');
+    expect(out.title + out.desc).not.toMatch(/平|不宜|凶|更好/);
+  }, 90000);
+  it('她在国内点开，手机上什么都没填：先看到同一个结论，不荐「更好的一天」', async () => {
+    CN();
+    const p = await see(out.hash, { ls: none, tag: '她点开' });
+    const card = p.face.slice(p.face.findIndex((x) => /已定/.test(x)));
+    expect(card[0]).toBe('婚礼已定 2027年5月15日（周六）');
+    expect(card.join('')).toContain(`按两人生日算过：次吉。${HOUR}，说的是办事当地的时间。上午接亲的，照当地习惯定时间。`);
+    expect(p.face.join('\n')).not.toMatch(/更好的一天|平，可考虑|5月24日|粗看/);
+    expect(p.txt).toContain('对「婚嫁」来说：次吉');
+    expect(p.txt).not.toMatch(/对「婚嫁」来说：平/);
+  }, 90000);
+  it('她点了「就定这天」：往后等级、钟点还照他那边说，再转发也是同一条', async () => {
+    CN();
+    let g = '';
+    const p = await see(out.hash, { ls: none, tag: '她定下', act: async (c) => { await tap(/^就定这天$/)(c); for (let i = 0; i < 200 && !g; i++) { await new Promise((r) => setTimeout(r, 10)); g = JSON.parse(localStorage.getItem('huangli.picked.info.v1') ?? '{}')['jiaqu|2027-05-15']?.g ?? ''; } } });
+    expect(p.txt).toContain(HOUR);
+    expect(toldOf(g)?.tier).toBe('次吉');
+    const again = land(await copyOf('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&b=丑&g=亥', { ls: { ...none, ...picked('jiaqu', '2027-05-15', { g }) } }));
+    expect(new URLSearchParams(again.hash.split('?')[1]).get('s')).toBe(new URLSearchParams(out.hash.split('?')[1]).get('s'));
+  }, 90000);
+  it('改过等级的不认：不显示那句结论，也说清要再发一次', async () => {
+    CN();
+    const p = await see(out.hash.replace(encodeURIComponent('次吉'), encodeURIComponent('上吉')), { ls: none, tag: '改过' });
+    expect(p.txt).toContain('没通过核对');
+    expect(p.txt).not.toContain('按两人生日算过');
+  }, 90000);
+  it('以前发出去的旧链接（只有 fx=1）照旧打得开，只说日子', async () => {
+    CN();
+    const p = await see('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&b=丑&g=亥&fx=1', { ls: none, tag: '旧链接' });
+    expect(p.face.join('\n')).toContain('婚礼已定 2027年5月15日（周六）');
+    expect(p.txt).not.toMatch(/没通过核对|按两人生日算过|更好的一天/);
+  }, 90000);
+  it('免费签名口：只签免费口本来就给的；旧签名照样核得上', async () => {
+    const link = `e=jiaqu&d=2027-05-15&b=丑&g=亥&v=次吉&hs=酉&bd=1&f=1&fx=1`, couple = { bride: '丑', groom: '亥', brideGz: '丁丑', groomGz: '乙亥' };
+    const sign = (l: string) => call('/api/almanac/sign', { link: l, couple });
+    const ok = await sign(link);
+    expect(ok.status).toBe(200);
+    const s = (ok.body as { s: string }).s;
+    expect((await call('/api/almanac/verify', { q: `${link}&s=${s}` })).body).toMatchObject({ ok: true });
+    expect((await call('/api/almanac/verify', { q: `${link}&s=${s}` })).body).not.toHaveProperty('more'); // 会员才有的理由不给
+    for (const bad of [link.replace('v=次吉', 'v=上吉'), link.replace('&f=1', ''), `${link}&h=T1`, link.replace('hs=酉', 'hs=子'), link.replace('b=丑', 'b=寅')]) expect((await sign(bad)).status, bad).toBe(409);
+    for (const [k, v] of [['v', '上吉'], ['hs', '午'], ['bd', '0'], ['fx', '0']]) { const q = new URLSearchParams(link); q.set(k, v); q.set('s', s); expect((await call('/api/almanac/verify', { q: String(q) })).body, k).toMatchObject({ ok: false }); }
+    // 以前的签名串不带新的几项，一字不差
+    const old = 'e=banjia&d=2027-01-14&v=上吉&hs=午&off=480&r=1.41.1';
+    expect(canonical(new URLSearchParams(old))).toBe('e=banjia&d=2027-01-14&v=上吉&v0=&hs=午&w=&b=&g=&wg=&fm=&h=&off=480&r=1.41.1');
+    expect((await call('/api/almanac/verify', { q: `${old}&s=${await signShare('k', new URLSearchParams(old))}` })).body).toMatchObject({ ok: true });
+  });
+  it('话怎么拼：平不写等级；两边同一个时区不提「当地」；搬家说家里人', () => {
+    const say = (q: string, off?: number) => toldSay(toldOf(q)!, off);
+    expect(say('v=平&hs=酉&b=丑&g=亥&bd=1')).toBe(`按两人生日算过，${HOUR}`);
+    expect(say('v=上吉&hs=巳&j=2&off=480', 480)).toBe('按家里人的生日和房子朝向算过：上吉。钟点挑巳时（9–11 点，上午）');
+    expect(say('v=上吉&hs=巳&off=480', -360)).toBe('这天是上吉。钟点挑巳时（9–11 点，上午），说的是办事当地的时间');
+    expect(toldOf('v=x')).toBeNull();
+    expect([yearOf('2027-05-15', '2026-12-23'), yearOf('2027-01-03', '2026-12-23'), yearOf('2026-12-30', '2026-01-02')]).toEqual(['2027年', '', '']);
+  });
+});

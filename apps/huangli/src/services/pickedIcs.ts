@@ -18,7 +18,7 @@ import { calIn, memoIcs, thenOf } from './nextAsk';
 import { pickDefaults } from './pickArgs';
 import { readAsk } from './homeLine';
 import { hourSay } from './homePlan';
-import { comingDates, daysTo, type Coming } from './picked';
+import { comingDates, daysTo, toldAt, type Coming } from './picked';
 
 /**
  * 网页发不了通知：按本人生日，把往后 30 天的「每天一句」放进手机日历，和 App 那条同一句（N11f-2、N06f-3）。只在这台设备上做成文件，不上传。
@@ -53,7 +53,7 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   const go = event === 'chuxing' && goAt(date); // 自己定了几点走的，日历里就写那个点
   if (go) return { ...day, note: `${clockOf(go)}出发`, ...(go.endsWith(':00') && go < '23' ? { at: [+go.slice(0, 2), +go.slice(0, 2) + 1] as [number, number] } : {}) };
   const { couple, zhu } = pickDefaults(event, jia, today);
-  const b = await fetchBasis(date, event, couple, zhu).catch(() => null);
+  const b = toldAt(event, date)?.hour ? null /* 对方那边算好的，照他那段（r12h-1） */ : await fetchBasis(date, event, couple, zhu).catch(() => null);
   if (!b?.hours) {
     // 十二个时辰是会员的；免费也有的那一段钟点照写
     const say = await hourSay({ event, name, date });

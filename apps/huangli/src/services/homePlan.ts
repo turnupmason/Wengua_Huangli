@@ -28,7 +28,7 @@ import type { Step } from '../domain/homeSay';
 import { answerOf, DEBT, doneDates, eventState, feastOf, fuSet, heldDates, isSmall, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, kidMarks, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
-import { badPicks, biz, comingDates, monthly, type Coming } from './picked';
+import { badPicks, biz, comingDates, monthly, toldAt, type Coming } from './picked';
 import { readFollow } from './follow';
 import { renoGuess, renoLeft, renoLine, renoNow } from './reno';
 import { giftBack } from './gifts';
@@ -251,7 +251,8 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   return go ? tripHour(x.date, go) : (x.event === 'dinghun' ? say.replace(/^钟点挑/, '上门送礼挑') /* 说清是哪个钟点（N25-9） */ : say).replace(/^白天的吉时都和新人.*退一步用/, '钟点挑').replace(/^白天没有吉时，(?:.*(?:夜|凌晨).*|按方便的钟点办)$/, '') /* 定都定了，当天早上不说「没有吉时、半夜可以用」（N25f-3） */;
 }
 export async function bestHour(event: EventId, name: string, date: string): Promise<string> {
-  const x = { event, name, date };
+  const x = { event, name, date }, told = toldAt(event, date)?.hour;
+  if (told) return told; // 对方那边算好的（r12h-1）
   const { couple, zhu } = pickDefaults(x.event, jiaNow(), nowClock().day);
   if (x.event === 'jiaqu' && !couple) return '';
   const key = JSON.stringify([x.event, couple, zhu]) + x.date;

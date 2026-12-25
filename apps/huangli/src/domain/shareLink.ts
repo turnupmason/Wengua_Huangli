@@ -4,8 +4,8 @@
  */
 import type { EventId } from './almanacShared';
 
-/** 放在 ? 后面、服务器出标题要用的：分享时的等级、时差、新人生肖。其余（为谁办、长辈、时辰、签名……）照旧放 # 后面，服务器收不到。 */
-export const TITLE_KEYS = ['v', 'off', 'b', 'g'];
+/** 放在 ? 后面、服务器出标题要用的：分享时的等级、时差、新人生肖、是不是已经定了、是不是领证。其余（为谁办、长辈、时辰、签名……）照旧放 # 后面，服务器收不到。 */
+export const TITLE_KEYS = ['v', 'off', 'b', 'g', 'fx', 'lz'];
 const Z = '子丑寅卯辰巳午未申酉戌亥', L = 'abcdefghijkl', T = ['', '上吉', '次吉', '平', '凶', '大凶'];
 /** 中文在网址里一个字占九个字符，二维码密到微信压过以后扫不出：等级、时辰、生肖写短代号。落地页换回来（full，和 server/sharePage.ts 里那段脚本同一套），签的仍是原来那一串，旧链接照样认。 */
 const short = (k: string, v: string) => (/^v0?$/.test(k) && T.indexOf(v) > 0 ? String(T.indexOf(v)) : /^(hs|b|g|w)$/.test(k) && /^[子丑寅卯辰巳午未申酉戌亥]+[2-9]?$/.test(v) ? v.replace(/[^2-9]/g, (c) => L[Z.indexOf(c)]) : v);

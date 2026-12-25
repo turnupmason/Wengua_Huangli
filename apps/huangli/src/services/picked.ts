@@ -8,6 +8,7 @@ import { dayName } from '../domain/countdown';
 import { dayReason, softMonth } from '../domain/decisive';
 import { isSang, plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
+import { toldOf, type Told } from '../domain/told';
 import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
 import { gzFor, loadStore, meBirth, type Jia, type JiaStore } from './jia';
@@ -19,7 +20,7 @@ const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-interface Info { /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条换过一回 */ w?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
+interface Info { /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条换过一回 */ w?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; /** 对方发来的那条链接（签过名的一串，只有生肖）：等级、钟点照他那边的说 */ g?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -52,6 +53,12 @@ function save(event: EventId, dates: string[], name?: string): boolean {
 }
 /** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「放进手机日历」（r02-M）。没定下的不记。 */
 export const inCal = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.c;
+/** 对方发来、点了「就定这天」的：他那边的等级、钟点，往后两台手机一个说法（r12h-1）。 */
+export const toldAt = (e: EventId, d: string): Told | null => toldOf(infos()[`${e}|${d}`]?.g ?? '');
+export function markTold(e: EventId, d: string, g: string): void {
+  const all = infos(), k = `${e}|${d}`;
+  if (readPicked()[e]?.includes(d)) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], g } })); window.dispatchEvent(new Event(EVT)); } catch { /* 记不下：照自己这边算 */ }
+}
 export const calHour = (e: EventId, d: string): string | undefined => infos()[`${e}|${d}`]?.h;
 /** 日历里那条已经换过一回（r36d-2：刚换好，红框还叫人去换）。 */
 export const calSwapped = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.w;
@@ -208,11 +215,13 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
   const seen: Record<string, Info> = {};
   await Promise.all(list.map(async ({ event, date, name }) => {
     if (!event || date < today) return;
-    const was = infos()[`${event}|${date}`];
+    const told = toldAt(event, date), info = infos()[`${event}|${date}`], was = told ? { ...info, t: told.tier } : info;
     // 给爸妈家定的日子，切回「我家」看时仍按爸妈家对
     const jia = store.sets.find((x) => was?.j && x.name === was.j) ?? store.sets[store.cur] ?? {}, alone = jia.single && !jia.kids?.length;
     const { couple, zhu } = pickDefaults(event, jia, today);
     if (event === 'jiaqu' && !couple) return; // 没选新人生肖的没有等级
+    // 照对方链接定下、这台手机上又没有两人（家里人）生日的：等级就是他那边那一等，不拿粗看的去比
+    if (told && !(couple ? couple.brideGz && couple.groomGz : zhu?.gz || zhu?.nv)) return;
     const to = (await fetchOften(date, 1, [{ e: event, couple, zhu }])).days[0]?.tiers[0]?.tier;
     if (!to) return;
     const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
@@ -259,8 +268,8 @@ export function sawChange({ event, date }: PickChange) {
 export function keepChange({ event, date }: PickChange) {
   const all = infos();
   const k = `${event}|${date}`;
-  const { n, j, c, h, o } = all[k] ?? {}; // h 是日历里那条写的钟点：没换掉以前一直要说（r36c-1）
-  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(c ? { c } : {}), ...(h !== undefined ? { h } : {}), ...(o ? { o } : {}) } })); } catch { return; }
+  const { n, j, c, h, o, g } = all[k] ?? {}; // h 是日历里那条写的钟点：没换掉以前一直要说（r36c-1）
+  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(c ? { c } : {}), ...(h !== undefined ? { h } : {}), ...(o ? { o } : {}), ...(g ? { g } : {}) } })); } catch { return; }
   window.dispatchEvent(new Event(EVT));
 }
 /** 页面用：定了日子、改了「我家」、换了时区都自己重算。 */
