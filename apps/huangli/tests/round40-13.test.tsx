@@ -120,7 +120,7 @@ describe('N34h-3：一件事只响一回；头一声不等到腊八', () => {
   it('除夕前 35 天先说一声：当天上午 10 点，和 App 的通知同一句，国外的换说法；过了就不放', async () => {
     const { guonianIcs } = await import('../src/services/guonian'), { planned, readRemind } = await import('../src/services/remind');
     const far = (t: string) => { const d = t.slice(0, 10), g = guonian(d); return guonianIcs(g, g.rows, {}, d).find((x) => /^离除夕/.test(x.title)); };
-    for (const [tz, words] of [['Asia/Shanghai', /火车票/], ['Europe/London', /寄回家的.*请假/]] as const) {
+    for (const [tz, words] of [['Asia/Shanghai', /火车票/], ['Europe/London', /寄回家的.*请假/], ['Asia/Tokyo', /寄回家的.*请假/]] as const) {
       const spy = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: tz, locale: 'zh-CN' } as Intl.ResolvedDateTimeFormatOptions);
       at('2026-12-24T21:00', { 'huangli.remind.v1': { fest: true } });
       await Promise.resolve();
