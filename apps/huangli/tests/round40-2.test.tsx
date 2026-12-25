@@ -316,7 +316,7 @@ describe('官网按事页和 App 一样：单位、法院放假递不了的，�
 
 it('大门朝南、今年逢岁破三煞：动工、上梁这些页，「一整年都不宜」只说一遍，叫法另外解释', async () => {
   for (const e of ['dongtu', 'shangliang']) {
-    const t = await face(`#/pick?e=${e}`, { member: true, jia: { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子', head: '丈夫' } });
+    const t = await face(`#/pick?e=${e}`, { member: true, jia: { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' } });
     expect(t.split('一整年都不宜').length, e).toBe(2);
     expect(t, e).toMatch(/「岁破」是当年太岁冲着/);
   }
