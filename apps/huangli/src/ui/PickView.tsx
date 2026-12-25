@@ -1810,7 +1810,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const goldR = /^(jiaqu|dinghun|banjia)$/.test(event) && !cert && !snap && !needCouple && /-(05|10)$/.test(month) && `${month}-01` >= from ? fewDays(`${month}-01`, [], hol, from) : null;
   const gold = goldR?.long && goldR.days.length > 4 && (member ? eventReady && !good.some((d) => goldR.days.includes(d.date)) : cardOn && ![...(teaserData!.days ?? []), ...cards.map((c) => c.day)].some((d) => goldR.days.includes(d.date))) ? goldR : null;
   const [goldOn, setGoldOn] = useState(false);
-  const goldBtn = gold && <div className="pick-sum-foot"><button type="button" className="pick-sum-next pick-gold" aria-expanded={goldOn} onClick={() => setGoldOn(!goldOn)}>{withGo(`${gold.say}都不算好，挨个比`)}</button></div>;
+  const goldBtn = gold && <div className="pick-sum-foot"><button type="button" className="pick-sum-next pick-gold" aria-expanded={goldOn} onClick={() => setGoldOn(!goldOn)}>{tidy(`${gold.say}都不算好，挨个比`)}<span className="go" aria-hidden="true"> ›</span></button></div>;
   const goldItem = { e: event as EventId, couple, zhu };
   const goldList = gold && goldOn && <MyDays fixed={gold.say} days={gold.days} pick={showDay} loadKey={`gold:${event}:${coupleKey(couple)}:${zhuKey(zhu)}`} judge={(ds) => Promise.all(ds.map((d) => fetchWhy(d, goldItem))).then((x) => x.filter((j): j is Judged => !!j))} load={(d) => Promise.all([fetchWhy(d, goldItem), fetchHour(d, goldItem)]).then(([judged, say]) => ({ judged, say }) as unknown as AlmanacBasisAnswer)} hour={(b) => ({ t: '', say: (b as { say?: string }).say ?? '' })} opts={{ single: jia.single, owners, jiaWord }} doWhat={doL} retryText={(e) => errText(e, '择日')} share={{ opts: { single: jia.single, owners: shareOwners, jiaWord: shareWord }, url: `${shareBase()}#/pick?e=${event}&m=${month}` }} />;
   /** 预告点了名的那一天要一起说的：几点后才能用、和家里合不合、胎神、俗忌、清明、当地钟点、三娘煞、冲谁。 */
@@ -1844,7 +1844,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const careFlat = event === 'qiuyi' && !snap && !!teaserData && !teaserData.top && teaserData.flat > 0;
   const cardSay = ((d) => (d ? `${bookTally(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL))}。` : none || '点月历上的日子，就能看到那天的等级和怎么办。'))(cardOn && cards.length ? [teaserData!.lead, teaserData!.best].find((d) => d?.books && d.date === cards[0].day.date) : undefined);
   // 不在卡里的（看病、丧事、考试）：选了哪天就只说哪天，别的日子的话不拿来（r10-2）
-  const booksLine = ((d) => d && !snap && !needKid && (cardOn || !selected || d.date === selected) && ((rows) => <p className="alm-why-note pick-books-say">{tidy(`${md(d.date).replace(/（.*$/, '')}：${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}<button type="button" className="dj-inline" onClick={() => { showDay(d.date); toBooks(); }}>{withGo('每部书怎么说')}</button></p>)(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL)))([teaserData?.lead, teaserData?.best].find((d) => d?.books));
+  const booksLine = ((d) => d && !snap && !needKid && (cardOn || !selected || d.date === selected) && ((rows) => <p className="alm-why-note pick-books-say">{tidy(`${md(d.date).replace(/（.*$/, '')}：${bookTally(rows)}。${bookNos(rows) ? `${bookNos(rows)}。` : ''}`)}<button type="button" className="dj-inline" onClick={() => { showDay(d.date); toBooks(); }}>{tidy('每部书怎么说')}<span className="go" aria-hidden="true"> ›</span></button></p>)(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL)))([teaserData?.lead, teaserData?.best].find((d) => d?.books));
   const dayBooks = [teaserData?.lead, teaserData?.best].find((d) => d?.books && d.date === selected)?.books;
   const dayBtn = (d: string, say = `${nextYr(d)}${md(d)}`) => <button key={d} type="button" className="alm-teaser-day" onClick={() => showDay(d)}>{say}</button>;
   const offDay = offWo && !snap && teaserData?.best && !officeDay(teaserData.best.date) ? teaserData.office ?? teaserData.year?.office : undefined;
@@ -1869,7 +1869,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (p.saveCommission(c)) location.hash = `#/pro?c=${c.id}`;
     else notify('没能存到本机，请检查存储空间后重试');
   };
-  const sangBtn = <button type="button" className="pick-share-go pick-sang-go" onClick={goSang}>{withGo('把后面几天也排好')}</button>;
+  const sangBtn = <button type="button" className="pick-share-go pick-sang-go" onClick={goSang}>{tidy('把后面几天也排好')}<span className="go" aria-hidden="true"> ›</span></button>;
   // 过世的日子（做七、丧事日课填过的）在这几天里，成服写出是哪天
   const third = zqDeath && zqDeath <= todayStr && shiftDay(zqDeath, 9) >= todayStr ? shiftDay(zqDeath, 2) : '';
   // D-0039 第 7 条：丧事不拿「开通」当答案，会员入口只在页尾留一行小字

@@ -216,3 +216,8 @@
 | 分享图 | 折行按词（系统分词），不多占行；方位词整块 | `domain/shareImage.ts` |
 | App（iPhone） | 内购取插件的写法改了（别把 Capacitor 插件对象直接从 async 函数返回）；没允许通知的那句带「打开手机设置」；App 里不提约合当地价、不出现三样没上架的推算；推算首页「常用」四项 | `services/store.ts`、`ui/RemindView.tsx`、`ui/DianjiView.tsx` 等，见 `docs/ios/SIM-CHECK.md` 第五节 |
 | 检查 | `e2e/line-start.cjs` 加 `RESULTS=1`（连推算结果页、日课单）和时辰名拆行；`e2e/app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`（本机仿原生壳走 App 构建）；`e2e/result-share.cjs` | `e2e/` |
+| App：没允许通知、日历 | 只有一处写法：`NoNotify`（照实说发不出来，后面一颗「打开手机设置」）和 `SettingsLink`；话在 `services/platform.ts` 的 `NO_NOTIFY`、`NO_SAVE`。别处要说同一件事就用它，别另写 | `ui/NoNotify.tsx` |
+| App：试用那一句 | `trialNote(native)`：App 里写「试用结束前至少 24 小时取消不收钱」和在哪取消，网页版照旧。锁卡、开通卡、丧事页脚同一句 | `domain/products.ts` |
+| 今日（App，头一天） | 点了「好」以后收成一行，高 36，下面不往下跳；没点的时候也是 36 | `ui/TodayExtras.tsx`、`ui/ForMe.css` |
+| 行尾的「›」 | 又有 33 处改用 `withGo('…')`，箭头跟着最后一个词走。新写的一律用它，不写 `{tidy('…')}<span className="go"> ›</span>` | 13 个页面文件 |
+| 官网介绍页 | 词不从中间断（`docs/site/intro-audit.cjs` 查）；月度、年度两栏的价格和说明对齐；三个小标签一个样；行首的书名号、括号顶到左边线；繁体的句读不叠 | `site/huangli/index.html` |
