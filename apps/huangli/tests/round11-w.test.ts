@@ -36,7 +36,7 @@ describe('按月看吉日', () => {
     expect(status).toBe(200);
     expect(t).toMatch(/\d+月\d+日（周[一二三四五六日]）/);
     expect(t).toMatch(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]|往后最近/);
-    expect(t).toContain('有书说忌的不算好日子');
+    expect(t).toContain('有书说忌的就往下降') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
     expect(t).not.toMatch(INNER);
     expect(t).not.toContain('最准');
     expect(html).toContain(`<link rel="canonical" href="https://wengualabs.com/huangli/zeri/${slug}/2027-01">`);
