@@ -30,7 +30,7 @@
    7. 保存后点一次部署；Deployments 页显示成功、Worker 列表出现 `wengua-huangli` 即可。不要给它挂域名，访问一律经官网。
    - `wrangler.jsonc` 已填原项目的公开 `SUPABASE_URL`、`SUPABASE_ANON_KEY`（publishable key，非密钥，与原仓库 `apps/mobile/wrangler.jsonc` 相同）。
    - 必须用 `npm run build:site`，不能用 `npm run build`：后者接口打到 `/api/almanac`，在 wengualabs.com 上会打到原问卦的旧接口。
-   - 中间会跑 `scripts/build-first.ts`，把往后 30 天的第一屏画好：八个时区，一次画四个，国内和美国的每个最多 6 分钟、其余 3 分钟，到点就停，画到哪天算哪天（整步 8–9 分钟，本机量的；Cloudflare 整个构建上限 20 分钟，头一次部署看一眼总时间，太久就把 `scripts/build-first.ts` 的 `minutes` 改小）。日志里每个时区一行，写着画了几天；有「⚠ 第一屏没画成」不影响发布，只是头一回来的手机照旧要等脚本。
+   - 中间会跑 `scripts/build-first.ts`，把往后 30 天的第一屏画好：八个时区，一次画四个，国内和美国的每个最多 4 分钟、其余 2 分钟，到点就停，画到哪天算哪天（整步 8–9 分钟，本机量的；Cloudflare 整个构建上限 20 分钟，头一次部署看一眼总时间，太久就把 `scripts/build-first.ts` 的 `minutes` 改小）。日志里每个时区一行，写着画了几天；有「⚠ 第一屏没画成」不影响发布，只是头一回来的手机照旧要等脚本。
    - 在 Windows 的 Git Bash 里不要写 `VITE_API_BASE=/huangli npm run build`：MSYS 会把 `/huangli` 改写成 `C:/Program Files/Git/huangli`。`build:site` 走 Vite 的 `--mode site` 读 `.env.site`，没有这个问题。
 2. **「典籍」与「推算」在 Worker 上**（2026-12-07 已做）：`npm run build:site` 最后跑 `scripts/build-kb.ts`，把书目（built.json）、每本书清理后的讲解稿（book/Bxxx.json）、解梦表（dream.json）与机读数据放进 `dist/kb/`；`worker/index.ts` 的 `/api/knowledge/*` 经 ASSETS 绑定读现成结果（每个接口 1 次读取，检索 46 次），会员把关与开发服务器相同；`/kb/*` 先进 Worker 回 404，不能绕过会员直接下载。最初让 Worker 冷启动自己读原稿建书目，线上超出内存／CPU 回 1101，故改为构建时算好。
 3. **账号与开通**（R5、R9，分支 `claude/huangli-accounts`）：介绍页价格节的「打开网页版」按钮链到网页版首页 `/huangli/app/`（网页版没有直接打开开通页的地址），在网页版里登录、开通。若官网接入时开通还没上线，把价格节两个会员卡的按钮换成不带链接的文字「即将开放」（页面已不带禁用按钮的样式）。
