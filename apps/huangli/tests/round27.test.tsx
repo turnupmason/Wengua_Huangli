@@ -128,7 +128,7 @@ describe('第九批之前补的两条', () => {
   }, 90000);
   it('勾了拜财神的，桌面小组件天天写着财神在哪边（p04d-1）', async () => {
     const { widgetJson } = await import('../src/services/remind');
-    const d = [{ d: '2026-12-24', w: '周四', l: '冬月十六', t: '', yi: [], ji: [], p: { s: '照片备份' } }] as never;
+    const d = [{ d: '2026-12-24', w: '周四', l: '冬月十六', t: '', yi: [], ji: [], p: { s: '照片备份', t: '适合备份照片' } }] as never;
     expect(JSON.parse(widgetJson(d, '2026-12-24')).days[0].n).toBe('');
     localStorage.setItem('huangli.remind.v1', JSON.stringify({ gods: ['财神'] }));
     expect(JSON.parse(widgetJson(d, '2026-12-24')).days[0].n).toBe('财神正南');
