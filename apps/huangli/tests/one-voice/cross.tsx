@@ -336,7 +336,7 @@ export const CROSS: Cross[] = [
       const n = say.find((v) => v.at.startsWith(x.d));
       // 响的时候已经过了的钟点不写（D-0044 第 6 条）。有能办的事的那天一定带；大事缓的可以不写，写了就要一字不差（D-0047 第 159 条）
       const h = dayGood(x, 8).h, can = nice(mineDays([x], () => undefined, { days: [] })[0].yi).length > 0, wrote = /\d–\d/.test((n?.body ?? '').replace(/(理发|搬家)[^。]*。/g, '') /* 那一件自己的钟点 */);
-      if (h && (!n || ((can || wrote) && !n.body.includes(h)))) out.push({ at: x.d, a: ['提醒', cut(n.body)], b: ['小组件', x.h ?? "" ] });
+      if (h && (!n || ((can || wrote) && !n.body.includes(h)))) out.push({ at: x.d, a: ['提醒', cut(n?.body ?? '没有这条')], b: ['小组件', x.h ?? "" ] });
     }
     return out;
   } },
