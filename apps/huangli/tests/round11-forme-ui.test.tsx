@@ -91,7 +91,7 @@ describe('今天对你', () => {
   it('别的日子：免费给一句，会员给四件；明天免费也是四件', async () => {
     put({ name: '我', single: true, birth: '2003-07-09' } as Jia);
     const n = async (date: string, member: boolean) => { const { container: c } = render(<ForMe date={date} member={member} />); await ready(c); const k = c.querySelectorAll('.fm-four button').length; cleanup(); return k; };
-    expect([await n('2026-12-30', false), await n('2026-12-30', true), await n('2026-12-23', false)]).toEqual([1, 4, 4]);
+    expect([await n('2026-12-30', false), await n('2026-12-30', true), await n('2026-12-23', false)]).toEqual([2, 4, 4]); // 免费那天两格：给的一件，旁边「另外三件 会员能看 ›」（r24h-7）
   });
 });
 
@@ -116,7 +116,7 @@ describe('往前看', () => {
     fireEvent.click(c.querySelector('.fm-more')!);
     await waitFor(() => expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(30), { timeout: 15000 });
     expect(asked).not.toHaveBeenCalled();
-    expect([...c.querySelectorAll('.fm-30 > p button')].map((b) => b.textContent)).toEqual(['你', '妻子', '大宝']);
+    expect([...c.querySelectorAll('.fm-30 > p button')].map((b) => b.textContent)).toEqual(['你', '妻子', '大宝', '两个人']); // 两口子并排看（第三十三批第 15 组）
     fireEvent.click(c.querySelectorAll('.fm-30 > p button')[2]);
     await waitFor(() => { expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(30); expect(text(c, '.fm-30 thead')).toBe('日期和人出门'); }, { timeout: 15000 });
     fireEvent.click(c.querySelector('.fm-30 tbody button')!);

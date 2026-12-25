@@ -257,7 +257,8 @@ function byHome(k: Kind, w: number, say: string, no: number, h: Now, plain: stri
   const shop = h.open || h.shop || h.again;
   if (shop && ((k === 'shi' && no % 4 === 1) || (k === 'qian' && no % 4 === 3))) return at((h.again ? GONG_SAY : w < 0 ? SHOP_SLOW : h.open ? OPEN_SAY : SHOP_SAY)[k], Math.floor(no / 4));
   if ((shop || h.rest) && JOB.test(say)) return plain;
-  if ((h.mourn && GAY.test(say)) || (h.preg && HEAVY.test(say))) return plain;
+  if (h.mourn && GAY.test(say)) return GAY.test(plain) ? at(PLAIN[k].filter((x) => !GAY.test(x)), no) : plain; // 补的那句也可能是「出去吃一顿」
+  if (h.preg && HEAVY.test(say)) return plain;
   if (h.wed && /约会|见家长/.test(say)) return '和另一半吃顿饭';
   return say;
 }

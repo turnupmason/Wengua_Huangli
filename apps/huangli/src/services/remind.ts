@@ -24,7 +24,7 @@ import { elderName, jiaDue, jiaNames, loadStore, meBirth, type Jia } from './jia
 import { hasNativeBridge, saidNoSave } from './platform';
 import { coy, hush, HUSH, hushed, offLock } from '../domain/secret';
 import { closeTa, type Ta } from './ta';
-import { farOn, myTalks, saveTalks, taiOf } from './talk';
+import { farOn, myTalks, readTalks, saveTalks, taiOf } from './talk';
 import { avoidSay } from '../domain/drive';
 import { everyDrive } from './drive';
 
@@ -167,7 +167,7 @@ export async function planned(r: RemindSet, days: DigestDay[], talks?: Talk[], w
   const moons = r.moon ? moonDays(today) : [], yas = r.ya ? moonDays(today, isYa) : [], gods = r.gods?.length ? shenDays(r.gods, today) : [];
   const set = setNote(r, at, [...moons.map((x) => ({ k: 'moon' as const, date: x.date, what: x.lunar })), ...yas.map((x) => ({ k: 'ya' as const, date: x.date, what: `${x.lunar}，${yaName(x.lunar)}` })), ...gods.map((x) => ({ k: 'gods' as const, date: x.date, what: x.what ?? `${x.name}神诞` }))]);
   const quiet = secrets(r.full), xi = plus(nextLunar(1, 1, plus(today, -20)).date, -1); // 正月里还照刚过的那个除夕
-  return notices(r, at, { days, xi, waits, picked: r.picked || r.daily ? await soft(() => m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))), []) : [], home: r.birth ? await soft(() => m.sangHours(m.homeAll(today, j).filter((h) => h.sang && daysTo(h.date, today) <= 40).map((h) => h.date)).then((hs) => m.homeAll(today, j, hs)), []) : [], moons, yas, gods, ta: await soft(() => taNotes(r, days, j), []), more: [...set, ...await soft(() => m.moreNotices(r, today, days), []), ...(r.cut ? await soft(() => m.cutNote(today), []) : []), ...(r.week ? await soft(async () => weekNotes(today, (await import('./week')).weekOwn(today, j).map((x) => ({ ...x, name: hush(x.name, quiet) })), days).map((x) => ({ ...x, rank: 2 as const })), []) : []), ...(r.fang ? await soft(async () => (await import('./wojia')).wojiaNotes(today), []) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await soft(() => myTalks(days), []) : [], far: farOn(today), fit: r.daily ? await soft(() => fitDays(today, j), {}) : {} }).map((x) => ({ ...x, title: (x.daily ? coy : hush)(x.title, quiet), body: (x.daily ? coy : hush)(x.body, quiet) }));
+  return notices(r, at, { days, xi, past: readTalks(), waits, picked: r.picked || r.daily ? await soft(() => m.pickedPlan(today).then((xs) => (r.picked ? xs : xs.filter((x) => x.drive !== undefined))), []) : [], home: r.birth ? await soft(() => m.sangHours(m.homeAll(today, j).filter((h) => h.sang && daysTo(h.date, today) <= 40).map((h) => h.date)).then((hs) => m.homeAll(today, j, hs)), []) : [], moons, yas, gods, ta: await soft(() => taNotes(r, days, j), []), more: [...set, ...await soft(() => m.moreNotices(r, today, days), []), ...(r.cut ? await soft(() => m.cutNote(today), []) : []), ...(r.week ? await soft(async () => weekNotes(today, (await import('./week')).weekOwn(today, j).map((x) => ({ ...x, name: hush(x.name, quiet) })), days).map((x) => ({ ...x, rank: 2 as const })), []) : []), ...(r.fang ? await soft(async () => (await import('./wojia')).wojiaNotes(today), []) : [])], tai: taiOf(j), work: await workDay(), talks: r.daily ? talks ?? await soft(() => myTalks(days), []) : [], far: farOn(today), fit: r.daily ? await soft(() => fitDays(today, j), {}) : {} }).map((x) => ({ ...x, title: (x.daily ? coy : hush)(x.title, quiet), body: (x.daily ? coy : hush)(x.body, quiet) }));
 }
 
 /** 排着的那条几点响；苹果给的是文字，没带时间的给 NaN。 */

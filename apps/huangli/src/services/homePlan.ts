@@ -420,7 +420,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     if (s.key === 'chujiu') { out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: `${s.what}今晚就备供。`, hash: `#/today?d=${s.date}` }); continue; }
     // 提前三天说完又忘了：腊八、小年、除夕前一晚再说一次（N15-5），只说今晚要备的，三天里不念两遍老习俗
     const eve1 = FEST_EVE[s.key.replace(/\d$/, '')];
-    if (eve1) out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: s.mourn ? eve1.replace('春联、红包今晚找出来，', '') /* 家里头一年：只说年夜饭 */ : eve1, hash: `#/today?d=${s.date}` });
+    if (eve1) out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: !s.mourn ? eve1 : mournYear(s.date, 100) ? '要拜祖先的，东西今晚备好，早点休息。' /* 一百天以内不催年夜饭（D-0047 第 155 条） */ : eve1.replace('春联、红包今晚找出来，', '') /* 家里头一年：只说年夜饭 */, hash: `#/today?d=${s.date}` });
     // 人在国外的，除夕当天再说一声国内几点跨年（N33-3）；北美那边早上就跨年了，早些响
     const eve = s.key === 'chuxi' && eveHome(s.date);
     if (eve) out.push({ rank: 2, at: `${s.date}T${aheadOf(s.date) <= -14 ? '07:00' : '10:00'}`, title: '今天除夕', body: `${eve}。给家里打个电话${s.mourn ? '' : '，拜个年'}。`, hash: `#/today?d=${s.date}` });
@@ -433,10 +433,13 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   if (call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
-  if (r.fest) out.push({ rank: 2, at: `${plus(xi, -EVE_FAR)}T10:00`, title: far(plus(xi, -EVE_FAR)), move: far, body: `${eveFar(!!eveHome(xi))}${nianLocal() ? '点开看过年安排。' : '一周做一件，点开看这周的。'}` /* 火车票半个月前才开卖 */, hash: '#/guonian' });
+  const busy = (d: string) => !!r.fest && !mournYear(d, 100); // 过世一百天以内，不催过年要办的（D-0047 第 155 条）
+  if (busy(plus(xi, -EVE_FAR))) out.push({ rank: 2, at: `${plus(xi, -EVE_FAR)}T10:00`, title: far(plus(xi, -EVE_FAR)), move: far, body: `${eveFar(!!eveHome(xi))}${nianLocal() ? '点开看过年安排。' : '一周做一件，点开看这周的。'}` /* 火车票半个月前才开卖 */, hash: '#/guonian' });
   // 开了「过节」的，过了腊八说头一次过年安排（腊八当天有节俗那句，错开一天），腊月十九再说一次（N02-7：年前剪头、搬家、开门的日子，一月中就该看）
   if (r.fest) for (const [n, title] of [[9, '过了腊八就是年'], [19, '快过年了']] as const) {
-    const at = la(n), xs = beforeLeft(at, xi).join('、'); // 页面上还列着的才说（N02f-4）；办过的、定好的不提（16g-B）
+    const at = la(n);
+    if (!busy(at)) continue;
+    const xs = beforeLeft(at, xi).join('、'); // 页面上还列着的才说（N02f-4）；办过的、定好的不提（16g-B）
     out.push({ rank: 2, at: `${at}T10:00`, title, move: (d) => (n === 19 || d < la(17) ? title : '') /* 一直没空着的早上，就只说腊月十九那次 */, body: n === 9 && xs ? `年前想${xs}的，哪几天合适，点开看过年安排。` : `小年、除夕、初一哪天做什么${xs ? `，年前哪几天宜${xs}` : ''}，点开看过年安排。`, hash: '#/guonian' });
   }
   return out;

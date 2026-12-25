@@ -78,7 +78,7 @@ export default function ZhanyanTool() {
                   ...(BODY.includes(res.key) ? ['身上这些感觉多半是累了、睡得少，早点休息；老是不停或不舒服，去看医生。'] : []),
                 ]}
               />
-              <ShareBar tool="眼跳耳鸣占" path="zhanyan" big={head} lines={[`${PERIOD[res.zhi]}，${verdict}`, ...(kept ? [kept] : []), '老话听听就好']} />
+              <ShareBar tool="眼跳耳鸣占" path="zhanyan" big={head} lines={[`${PERIOD[res.zhi]}，${verdict}`, '老话听听就好']} />
               <More title="十二个时辰的原话">
                 <div className="dj-table is-short1 is-time">
                   <table>
