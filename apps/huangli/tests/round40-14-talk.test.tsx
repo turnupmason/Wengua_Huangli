@@ -8,17 +8,22 @@ import { appendFileSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { leafAnswer } from '../server/almanac';
+import { dayFacts } from '../server/yuxiaji';
 import { showLabel } from '../src/domain/almanacShared';
+import { jianTips, XIEJI_SMALL, YAO_SMALL } from '../src/domain/dayTip';
 import { nice } from '../src/domain/digest';
 import { plus } from '../src/domain/familyDays';
+import { forMe, isYoung, YOUNG_SAY } from '../src/domain/forMe';
 import { bigBad, goodYi, jiLead, jiShown, smallMissing } from '../src/domain/plain';
-import type { Talk } from '../src/domain/talk';
+import { DAY_TIP, YOUNG_TIP, type Talk } from '../src/domain/talk';
 import { leadLine } from '../src/domain/todayLead';
+import { whyAsk } from '../src/domain/whyAsk';
 import { homeNow } from '../src/services/digest';
 import { setLastEvent } from '../src/services/picked';
 import { syncRemind } from '../src/services/remind';
 import { useMyLeaf } from '../src/ui/common';
 import { LeadSay } from '../src/ui/LeadSay';
+import { see, setup, tap, tick } from './one-voice/kit';
 import { FROM, phone, server } from './round13-M-walk';
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => true }));
 vi.mock('../src/services/holidayRegion', async (o) => ({ ...(await o<object>()), holidayDefault: () => 'cn' }));
@@ -175,4 +180,98 @@ describe('60 天：每一条拿首页同一天的忌对一遍（N36h-1，和 N32
     expect(src.length).toBeGreaterThan(200);
     expect(src.filter(([, t]) => /别的(都)?(不用操心|不受影响|不用管)/.test(t)).map(([f]) => f)).toEqual([]);
   });
+});
+
+describe('冒号前后不说同一遍（N36h-7）', () => {
+  /** 去掉「适合」、叠字和虚的几个字，剩下的挨着两个字一对。 */
+  const core = (s: string) => s.replace(/^适合/, '').replace(/[，、。；「」]/g, ' ').replace(/(.)\1/g, '$1').replace(/[个点一你的了着下把过]/g, '');
+  const twice = (t: string, s: string) => { const a = core(t), b = core(s); return Array.from({ length: a.length - 1 }, (_, i) => a.slice(i, i + 2)).filter((g) => !g.includes(' ') && b.includes(g)); };
+  it('认得出报上来的那两句', () => {
+    expect(twice('适合看看长辈', '去看看长辈，陪着吃顿饭')).toContain('长辈');
+    expect(twice('适合定个小目标', '定个小目标，这周就能做到的')).toContain('目标');
+  });
+  it('每天那件小事，短题里的词后半句不再说一遍；晚上说明天也通', () => {
+    const all = [...XIEJI_SMALL, ...YAO_SMALL].flatMap((x) => x.t.map((t, i) => [t, x.s[i]])).concat([...'建除满平定执破危成收开闭'].flatMap((j) => jianTips(j).map((x) => [x.t, x.s])), [...DAY_TIP, ...YOUNG_TIP].map((x) => [x.t, x.s]));
+    expect(all.length).toBeGreaterThan(110);
+    for (const [t, s] of all) {
+      expect(twice(t, s), `${t}：${s}`).toEqual([]);
+      expect(s.length, `${t}：${s}`).toBeGreaterThanOrEqual(9); expect(s.length, `${t}：${s}`).toBeLessThanOrEqual(17);
+      expect(s, t).not.toMatch(/去年今天|昨天/); // 前一晚把「今天」换成「明天」，「去年明天在做什么」就错了
+    }
+  });
+});
+
+describe('不满二十五岁的：不叫约师傅、打理花草、做家里的小活（35h-6）', () => {
+  const OLD = /师傅|花草|绿植|浇浇花|阳台|院子|家具|桌椅|修修(补补|坏)|堵漏|储物|家用|菜市场|买菜|领导|上级|客户|汇报|报销|看房|车和房|家里的小/;
+  const days = Array.from({ length: 366 }, (_, i) => plus(FROM, i)), memo = new Map<string, ReturnType<typeof leafAnswer>['tiers']>();
+  const tiers = (d: string) => { if (!memo.has(d)) memo.set(d, leafAnswer(d).tiers); return memo.get(d) ?? {}; };
+  it('四格一年里一句都没有，备的那句也没有；同一句隔二十天以上；三十岁的一句没动', () => {
+    for (const birth of ['2006-08-17', '2003-02-09']) {
+      const last = new Map<string, number>();
+      let own = 0;
+      days.forEach((d, n) => {
+        if (!isYoung(birth, d)) return;
+        const f = forMe(birth, d, tiers(d))!;
+        for (const x of f.items) {
+          expect(`${x.say.startsWith('两') ? '' : x.say}｜${x.alt ?? ''}`, `${d} ${x.name}`).not.toMatch(OLD);
+          if (!YOUNG_SAY[x.kind].includes(x.say)) continue;
+          own++;
+          expect(n - (last.get(x.say) ?? -99), `${d} ${x.say}`).toBeGreaterThanOrEqual(20);
+          last.set(x.say, n);
+        }
+      });
+      expect(own).toBeGreaterThan(100);
+    }
+    const young = new Set(Object.values(YOUNG_SAY).flat());
+    for (const d of days) for (const x of forMe('1996-08-12', d, tiers(d))!.items) expect(young.has(x.say), `${d} ${x.say}`).toBe(false);
+    for (const [k, xs] of Object.entries(YOUNG_SAY)) { expect(new Set(xs).size, k).toBeGreaterThanOrEqual(21); for (const s of xs) expect(s.length, s).toBeLessThanOrEqual(11); }
+    expect([isYoung('2002-01-05', '2027-01-05'), isYoung('2002-01-06', '2027-01-05')]).toEqual([false, true]);
+  }, 120_000);
+  it('早晚那句 60 天：没有那几样，隔三差五是作业、抢课、约饭、拍照；三十岁的还是原来那些', async () => {
+    const YOUNG = /作业|单词|抢课|抢票|约个饭|约顿饭|图书馆|视频|打球|球|奶茶|同学|拍|题|歌|课|简历|骑|书包|社团|咖啡|公园|夜市/;
+    for (const daily of ['08:00', '21:00']) {
+      const all = (await rang(WHO.只有自己, daily, 60)).filter((x) => /农历/.test(x.title));
+      expect(all.length).toBeGreaterThan(50);
+      if (process.env.OUT) for (const x of all) put(`二十岁 ${x.at}｜${x.body}`);
+      for (const x of all) expect(x.body, x.at).not.toMatch(OLD);
+      expect(all.filter((x) => YOUNG.test(x.body)).length, daily).toBeGreaterThan(12);
+      const tips = new Set(YOUNG_TIP.map((x) => x.t));
+      for (const x of (await rang(WHO.三十岁上班的, daily, 60))) expect([...tips].filter((t) => x.body.includes(t)), x.at).toEqual([]);
+    }
+  }, 240_000);
+});
+
+describe('老黄历小问题：写明哪本书、分段、接着能看老书（N36h-3、35h-8、N36h-6）', () => {
+  it('一年多里每一问的答案都有书名；交节那天补一句为什么一早就是新的月，和页面上写的同一个月', () => {
+    const seen = new Set<string>();
+    for (let d = '2026-12-24'; d < '2028-02-10'; d = plus(d, 1)) {
+      const l = leafAnswer(d), x = whyAsk(l.lunarLabel, l.jieqi, dayFacts(plus(d, 1)).jieqi, l.jianchu, { y: l.yearGanzhi, m: l.monthGanzhi });
+      if (!x) continue;
+      seen.add(x.q.replace(/交../, '交').replace(/是..前一天/, '前一天'));
+      expect(x.a, `${d} ${x.q}`).toMatch(/《(协纪辨方书|星历考原)》/);
+      for (const s of [x.a, x.more ?? '']) { expect(s, d).not.toMatch(/。$/); expect(s.length, `${d} ${s}`).toBeLessThanOrEqual(90); }
+      if (/^今天交/.test(x.q)) expect(x.more, d).toBe(l.jieqi === '立春' ? `老黄历交节那天整天写新的年、新的月，所以上面已经是${l.yearGanzhi}年、${l.monthGanzhi}月；挑时辰才分前后` : `老黄历交节那天整天写新的月，所以上面已经是${l.monthGanzhi}月；挑时辰才分前后`);
+      if (process.env.OUT) put(`问 ${d}｜${x.q}｜${x.a}｜${x.more ?? ''}`);
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(21);
+  });
+  it('页面上：一段一行分开；末尾那一行通到那一天的「古书论日」，进去就是那天的几本书', async () => {
+    await setup();
+    vi.setSystemTime(new Date('2027-01-05T08:20'));
+    const bare = (el: Element | null) => (el?.textContent ?? '').replace(/[\s\u00a0\u2060\u200b]/g, ''), jia = { single: true, birth: '1996-08-14' } as never;
+    const { el } = await see('#/today?d=2027-01-05&why=1', { jia, tag: 'why' }), ps = [...el.querySelectorAll('.leaf-sum small')].map(bare);
+    expect(ps[0]).toBe('今天交小寒，二十四节气，为什么只有一半能换月？');
+    expect(ps[1]).toMatch(/^《协纪辨方书》/);
+    expect(ps[2]).toBe('老黄历交节那天整天写新的月，所以上面已经是辛丑月；挑时辰才分前后。');
+    expect(ps.at(-1)).toBe('几本老书各自怎么说这天›');
+    expect(bare(el)).toContain('丙午年辛丑月');
+    // 前一晚从锁屏点进来，看的是第二天：过去还是第二天的，不用再点「测算」。工具页是按需加载的，先取好
+    await Promise.all([import('../src/ui/dianji/DianjiView'), import('../src/ui/dianji/Tools')]);
+    vi.setSystemTime(new Date('2027-01-04T21:20'));
+    let hash = '';
+    const tool = await see('#/today?d=2027-01-05&why=1', { jia, tag: 'riqi', act: async (c) => { await tap(/几本老书各自怎么说这天/)(c); await tick(20); hash = location.hash; } });
+    expect(hash).toBe('#/tuisuan/riqi?d=2027-01-05');
+    expect(tool.el.querySelector<HTMLInputElement>('input[type=date]')?.getAttribute('value'), tool.txt.slice(0, 600)).toBe('2027-01-05');
+    expect(bare(tool.el)).toMatch(/《董公选择日要览》/);
+  }, 120_000);
 });
