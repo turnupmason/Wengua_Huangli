@@ -8,6 +8,7 @@ import { careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, occu
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
 import { callIcs, callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
+import { isCrisis } from '../domain/qiuzhu';
 import { useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { stays } from '../services/stays';
@@ -16,6 +17,7 @@ import { useRemote } from './common';
 import { keepDates, monthly, readKept } from '../services/picked';
 import { putAsk, readAsk, sangReady } from '../services/homeLine';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
+import { CrisisHelp } from './CrisisHelp';
 import { DateBox } from './DateBox';
 import { KeepAgain, KeepNote } from './KeepLine';
 import { scrollBehavior } from './motion';
@@ -114,6 +116,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
     <div className="home-form">
       <div className="home-acts" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k && !(k === 'other' && name === '在一起') /* 只亮一个（N17g-12） */} onClick={() => { setKind(k); if (name === '在一起') setName(''); setErr(''); }}>{t}</button>)}<button type="button" aria-pressed={kind === 'other' && name === '在一起'} onClick={() => { setKind('other'); setName('在一起'); setOften('每年'); setErr(''); }}>在一起</button></div>
       <label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input value={name} maxLength={NAME_MAX} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} onChange={(e) => setName(e.target.value)} /></label>
+      {isCrisis(name) && <CrisisHelp />}
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => setWay(w)}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}
       {kind === 'other' && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => { setOften(w); setErr(''); }}>{w}</button>)}</div>}
       {kind === 'other' && !month && <div className="home-acts" role="group" aria-label="提前几天说"><small>{tidy('提前几天说')}</small>{LEADS.map((v) => <button key={v} type="button" aria-pressed={(lead || leadOf(name)) === v} onClick={() => setLead(v)}>{v} 天</button>)}</div>}

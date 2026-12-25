@@ -19,7 +19,9 @@ common = '\u3000\u200b0123456789 •、。，：；？！（）「」‹›–�
 labels = ''.join(re.findall(r"\{ id: '[a-z0-9]+', label: '([^']+)'", Path('src/domain/almanacShared.ts').read_text('utf8')))
 tools = ''.join(re.findall(r"label: '([^']+)'", Path('src/ui/dianji/DianjiView.tsx').read_text('utf8')))
 walked = json.loads(Path('scripts/ui-font-chars.json').read_text('utf8'))
-text = {ord(ch) for ch in common + labels + tools + walked if not ch.isascii() or ch.isdigit() or ch == ' '}
+# 首页头一句从这几份来：话天天换、按生肖按时段变，走两年也会漏（2026-12-24「这天冲你……平常过日子没影响」的「影响」变成黑体），里面写到的字整份收。tests/ui-fonts.test.ts 守着
+lead = ''.join(re.findall('[\u4e00-\u9fff]', ''.join(re.sub(r'/\*.*?\*/|(?m:(?:^|\s)//[^\n]*)', '', Path(f'src/domain/{f}.ts').read_text('utf8'), flags=re.S) for f in ('todayLead', 'homeSay', 'talk', 'dayTip', 'digest', 'recap', 'whyDay', 'season'))))
+text = {ord(ch) for ch in common + labels + tools + walked + lead if not ch.isascii() or ch.isdigit() or ch == ' '}
 for weight, want, name in ((400, text, 'ui-400'), (600, text, 'ui-600'), (900, {ord(ch) for ch in ' 0123456789宜忌'}, 'date-digits')):
     font = make_serif(source, weight, want)
     if weight != 400:  # 桌面小组件用同一套字，iOS 只认 ttf
