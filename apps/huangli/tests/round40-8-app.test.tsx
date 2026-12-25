@@ -47,7 +47,7 @@ describe('8.04 半夜一直开着、从后台过了一天再回来', () => {
   });
   it('翻到明天再点「今天」：地址写的是今日，不是写死的日期（浏览器隔天重新载入，不会停在昨天）', async () => {
     const r = await open('#/today', '2026-12-31T10:00:00');
-    fireEvent.click(r.getByRole('button', { name: /^(后一天|明天|下一天)/ }));
+    fireEvent.click(r.getByRole('button', { name: '后一天' /* 下面还有一行「明天 周五：…」 */ }));
     expect(location.hash).toBe('#/today?d=2027-01-01');
     fireEvent.click(r.getByRole('button', { name: '回到今天' }));
     expect(document.activeElement?.tagName).toBe('H1'); // 8.09：按钮没了，焦点不丢

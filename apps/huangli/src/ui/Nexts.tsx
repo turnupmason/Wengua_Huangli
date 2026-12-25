@@ -137,7 +137,7 @@ const TOGETHER = 'together';
 /** once：首页上问头一天，没理的隔三天再问一回就收（r01d-3：还没在一起，回回问；05h-2：错过一眼就没了）；约会办完那张卡照问。 */
 const KIN = /[爸妈爹娘爷奶姥舅姨姑叔伯婶嫂哥弟姐妹]|外公|外婆|公公|婆婆|儿子|女儿|闺蜜|朋友|同事|同学|老板|领导|老师/;
 /** since：表白成了那天，不问「是不是对象」，日子替他填好 */
-export function Together({ name, today = nowClock().day, once, since }: { name: string; today?: string; once?: boolean; since?: string }) {
+export function Together({ name, today = nowClock().day, once, pick, since}: { name: string; today?: string; once?: boolean; /** 「换人」里那一颗「在一起了」：点了才出来（r14h） */ pick?: boolean; since?: string}) {
   const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || (once && !twice(TOGETHER, today)) || (KIN.test(name) && !isMate(name)) || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
   // 老公、老婆问结婚是哪天（N23f-4）
   const home = atHome(name);
@@ -146,6 +146,7 @@ export function Together({ name, today = nowClock().day, once, since }: { name: 
   const [d, setD] = useState(since ?? ''), [said, setSaid] = useState(''), hund = d && !home ? plus(d, 99) : '';
   useEffect(() => { if (st === 'ask') sawTwice(TOGETHER, today); }, [st]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}{!hasNativeBridge() && <KeepNote />}</div>;
+  if (pick && (st === 'off' ? !home && !readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') : !sure)) return <p><button type="button" className="dj-inline" onClick={() => { setSure(true); setSt('form'); }}>{withGo('在一起了')}</button></p>;
   if (st === 'off') return null;
   const save = () => {
     if (!addFamily([{ ...(home ? { kind: 'wed' as const, name: '' } : { kind: 'other' as const, name: '在一起' }), m: Number(d.slice(5, 7)), d: Number(d.slice(8)), from: d }])) return setSaid(NO_SAVE);

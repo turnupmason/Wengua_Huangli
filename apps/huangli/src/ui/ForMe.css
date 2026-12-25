@@ -5,10 +5,10 @@
 .app .leaf-foryou > .fm-head > button { position: relative; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); cursor: pointer; }
 .app .leaf-foryou > .fm-head > button::after { content: ''; position: absolute; inset: -16px -12px -8px; }
 .app .leaf-foryou > .fm-head > button { z-index: 1; }
-.app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
+.app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; } /* 每格自己画上边线，中间不留缝，线才是一整条 */
+.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 4px 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
-@media (max-width: 359px) { .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」 */
+@media (max-width: 359px) { .fm-head:has(> button) > small > span { display: none; } html .app.app .fm-four > * { display: flex; flex-direction: column; height: auto; min-height: 3rem; padding-bottom: 6px; } .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」；高跟着字走，第二行不压到下一格 */
 .app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }
 .app .fm-four > [aria-expanded='true'] { border-top-color: var(--mo); }
 .app .fm-w { margin-left: 6px; font-weight: 600; color: var(--mo-3); }
@@ -32,7 +32,8 @@
 .app .fm-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .app .fm-side > button { min-height: 44px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
 .app .fm-side > button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
-.app .fm-ask > button { min-height: 44px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
+.app .fm-ask > button { min-height: 48px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); }
+.app .fm-ask input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); font: max(16px, var(--fs-md)) var(--sn); } /* 和「TA 的生日」、家里的日子那几张表同一种框（N04h） */
 .app .fm-ask > button:disabled { opacity: .45; }
 .app .fm-ask > p { margin: 0; font: var(--fs-xs)/1.5 var(--sn); color: var(--mo-2); }
 /* 往前看 */
@@ -56,20 +57,20 @@
   html[data-fs='1'] .app .leaf-foryou > .fm-head { height: 22px; }
   .app .leaf-foryou > .fm-head:has(> b:only-child) { height: auto; min-height: 1.4rem; } /* 「你是……还是……？」两个名字都长时折行，不切掉后一个（f33 8.06） */
   html[data-fs='1'] .app .fm-four > * { height: 45px; line-height: 1.3; } /* 37 时第二行字压在下一格的细线上 */
-  html[data-fs='1'] .app .today-page:has(.today-picked) .fm-daily { display: none; } /* 大字一屏紧，已经有定好的日子的，提醒跟着那件走 */
+  html[data-fs='1'] .app .today-page:has(.today-picked) .fm-daily, .app .today-page:has(.today-picked):has(.leaf-chong-top.is-warn) .leaf-foryou > .fm-daily.fm-daily { display: none; } /* 大字一屏紧，已经有定好的日子的，提醒跟着那件走 */
   html[data-fs='1'] .app .fm-four > * > span + span { font-size: .77rem; }
 }
 /* 电脑上不赶高度，松开排 */
 @media (min-width: 1000px) {
   .app .leaf-foryou { padding: 10px 0; }
   .app .leaf-foryou > .fm-head { height: 1.9rem; align-items: start; }
-  .app .fm-four > * { height: auto; padding: 7px 0; font-size: var(--fs-sm); line-height: 1.5; }
+  .app .fm-four > * { height: auto; padding: 7px 12px 7px 0; font-size: var(--fs-sm); line-height: 1.5; }
 }
 /* 特大、超大：半句收进点开那层，四件仍两行；「缓一缓」的留着那半句（r03-5：只剩三个字，看了发毛） */
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * { display: flex; flex-direction: column; justify-content: flex-start; height: auto; min-height: 44px; padding-block: 8px; }
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span:not([data-w='缓一缓']) { display: none; }
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span { white-space: normal; }
-html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: wrap; height: auto; }
+html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: wrap; height: auto; padding-bottom: 4px; }
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head > small { flex: 1 0 100%; order: 1; white-space: normal; }
 html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; margin-block: 2px -10px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }
@@ -82,7 +83,7 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
    按钮照行内小按钮的规矩：样子高 34、字 14，能点的范围上 7 下 3 凑到 44（D-0046 第七节） */
 .app .leaf-foryou > .fm-remind.is-ask { flex-wrap: nowrap; margin-block: 4px -2px; padding: 1px 4px 1px 12px; }
 .app .fm-remind.is-ask > p { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
-.app .fm-remind.is-ask > button { position: relative; z-index: 1; min-height: 34px; font-size: var(--fs-sm); } /* z-index：下面「今天还能用」那行的点按范围往上伸，别盖住这两颗 */
+.app .fm-remind.is-ask > button { flex: none; white-space: nowrap; position: relative; z-index: 1; min-height: 34px; font-size: var(--fs-sm); } /* z-index：下面「今天还能用」那行的点按范围往上伸，别盖住这两颗 */
 .app .fm-remind.is-ask > button::after { content: ''; position: absolute; inset: -7px 0 -3px; } /* 往上多伸 2：下面 3px 处就是「好时辰」那行按钮，再往下伸会抢它的 */
 .app .fm-remind.is-ask > .is-main { min-width: 48px; padding: 0 12px; }
 .app .fm-remind > button { white-space: nowrap; min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; } /* 高 44 的按钮字 15（D-0046 第七节） */

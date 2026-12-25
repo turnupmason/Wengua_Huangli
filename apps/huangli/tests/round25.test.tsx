@@ -95,7 +95,7 @@ describe('第六批重走', () => {
     const f = (await see('#/today', { ls: { 'huangli.last.v1': 'titou' }, tag: 'r25-hair' })).face.join('\n');
     expect(f).toMatch(/理发改天，(明天|下?周.|\d+月\d+日)(可以|能理)[^。]*。/);
     let lead = '';
-    await see('#/today', { ls: {}, tag: 'r25-hair0', act: async () => { lead = document.querySelector('.leaf-sum')!.textContent!; } });
+    await see('#/today', { ls: { 'huangli.shun.from': '2026-12-20' } /* 头一天来的照说（L01），过了头一天才不念叨 */, tag: 'r25-hair0', act: async () => { lead = document.querySelector('.leaf-sum')!.textContent!; } });
     expect(lead).not.toMatch(/理发改天/); // 一件事都没问过的，平日不念叨，周末才说（N13g-4）
     vi.setSystemTime(new Date('2026-12-27T18:30:00+08:00'));
     const g = (await see('#/today', { ls: picked({ titou: ['2026-12-27'] }), tag: 'r25-cut', act: async () => { const b = [...document.querySelectorAll<HTMLButtonElement>('.leaf-sum button')].find((x) => /剪完了/.test(x.textContent ?? '')); expect(b).toBeTruthy(); b!.click(); await new Promise((r) => setTimeout(r, 300)); } })).face.join('\n');
