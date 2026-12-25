@@ -697,7 +697,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 /* 月历那一栏可以缩到屏宽：假日胶囊横向滚动那一行不撑宽整栏（否则 402 宽的手机整页变 475 宽、顶栏右边空一截） */
 .app .alm-calwrap > * { min-width: 0; }
 /* 「今」角标居中骑在格子上边线上（带纸色底，同时辰盘「现在」的做法），不再压在选中框圆角和数字圆圈上 */
-.app .alm-cell .pick-now { top: -6px; left: 50%; transform: translateX(-50%); padding: 0 2px; background: var(--leaf); font-size: 11px; line-height: 12px; border-radius: 4px; z-index: 1; }
 /* U-6：已过去、相邻月份的日期不再叠透明度（原约 4.1、浅色 3.9），用 --mo-3 本色，对比 4.5 以上，仍比本月未过的日子（--mo）淡一档 */
 .app .alm-cell.is-past :is(b, small) { opacity: 1; }
 /* U-7：宜忌里的别名「（会亲友）」「（据《玉匣记》）」不叠 0.8 透明度（选日子页约 3.9），本色 --mo-3 已比事项名淡 */

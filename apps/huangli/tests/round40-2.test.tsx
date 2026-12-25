@@ -171,6 +171,19 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     const t = await face('#/pick?e=titou', { ls: { 'huangli.picked.v1': { titou: '2026-12-24' }, 'huangli.picked.info.v1': { 'titou|2026-12-24': { n: '理发' } }, 'huangli.after.v1': { '理发|2026-12-24': 'done' } } });
     expect(t.split('为什么')[0]).toMatch(/1月23日（周六）/);
   });
+  it('上回染的，再搜「染发」照样从三周后列起；上回剪的、这回搜染发多半替家里人看，不接（r01h-2、r02f-5）', async () => {
+    at('2027-01-13T10:07');
+    const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' } });
+    const hash = `#/pick?e=titou&n=${encodeURIComponent('染发')}&m=2027-01`;
+    expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月14日/);
+    expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月14日/);
+  });
+  it('返程那天问「我几点往回走」，去的那天问几点出家门（r25h-7）', async () => {
+    const two = { 'huangli.picked.v1': { chuxing: ['2027-02-04', '2027-02-11'] }, 'huangli.picked.info.v1': { 'chuxing|2027-02-04': { n: '回老家' }, 'chuxing|2027-02-11': { n: '返程' } }, 'huangli.drive.v1': { far: true } };
+    const wait = async (c: HTMLElement) => { for (let i = 0; i < 300 && !/几点(往回走|出家门)/.test(c.textContent ?? ''); i++) await tick(10); };
+    expect(await face('#/pick?e=chuxing&m=2027-02&d=2027-02-11', { ls: two, act: wait })).toMatch(/我几点往回走/);
+    expect(await face('#/pick?e=chuxing&m=2027-02&d=2027-02-04', { ls: two, act: wait })).toMatch(/我几点出家门/);
+  });
   it('月历下面那颗「就定这天」也带上写好的店名', async () => {
     let got: unknown;
     await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type('.pick-name input', '旺角店'), (c) => { fireEvent.click(c.querySelector('.pick-day-details.is-fix')!); }, () => { got = comingDates('').map((x) => x.name); }) });
@@ -206,5 +219,9 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
     const days = (x: typeof o) => cardRows(t, x).map((r) => r.day.date);
     expect(days(o)).toContain('2027-01-23');
     expect(days({ ...o, sang: (d) => d === '2027-01-23' })).toEqual(['2027-01-14']);
+  });
+  it('「平」的那天只有 7–9 点能用：卡上、撕页、列表都写（34d-1）', async () => {
+    const t = await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { member: true, tag: '34d', act: async (c) => { for (let i = 0; i < 300 && !/可考虑，但/.test(c.textContent ?? ''); i++) await tick(10); } });
+    expect(t).toMatch(/对「开业开张」来说：平，可考虑，但只有 7–9 点能用/);
   });
 });

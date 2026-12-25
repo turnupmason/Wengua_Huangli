@@ -7,6 +7,7 @@ import { mdOf, weekOf } from '../domain/familyDays';
 import { eveningAt } from '../domain/remind';
 import { askDrive, driveDays, goAt, putDrive, useDrive } from '../services/drive';
 import { putAsk, readAsk } from '../services/homeLine';
+import { comingDates } from '../services/picked';
 import { tripHour, tripLines } from '../services/homePlan';
 import { useJia } from '../services/jia';
 import { saidOf } from '../services/pickArgs';
@@ -25,7 +26,7 @@ export function GoClock({ date }: { date: string }) {
   const at = goAt(date, x) ?? '', say = useRemote<string>(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => tripHour(date, at)).data;
   return (
     <div className="home-form">
-      <label><span>{x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><DateBox type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; setErr(putDrive({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }) ? '' : NO_SAVE); }} /></label>
+      <label><span>{comingDates('').some((t) => t.event === 'chuxing' && t.date === date && /返程|回程/.test(t.name)) ? '我几点往回走（选填）' /* 返程是从外地走（r25h-7） */ : x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><DateBox type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; setErr(putDrive({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }) ? '' : NO_SAVE); }} /></label>
       {(err || (at && say)) && <p role={err ? 'alert' : 'status'}>{tidy(err || `${say}。`)}</p>}
     </div>
   );

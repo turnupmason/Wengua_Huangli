@@ -36,10 +36,6 @@
   color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); padding: 10px 0;
 }
 .app .pick-layout { text-decoration: underline; text-underline-offset: 4px; font-size: var(--fs-sm); }
-.app .pick-now { position: absolute; top: 2px; left: 2px; color: var(--mo); font: 600 12px/1 var(--sn); }
-.app .alm-grid:not(.as-list) .pick-now {
-  top: 0; left: 0; padding: 1px; color: var(--on-zhu); background: var(--zhu-bg); border-radius: 4px;
-}
 /* WebKit 在切换事项后偶尔把带印章的日期按钮拉到整行宽。每一天的点击区限在自己的列内。 */
 @supports (width: 1cqi) {
   .app .alm-grid:not(.as-list) { container-type: inline-size; }
@@ -57,9 +53,24 @@ html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='5'] { font-siz
 .app .alm-grid.as-list { grid-template-columns: minmax(0, 1fr); }
 .app .alm-grid.as-list :is(.alm-wk, .is-out) { display: none; }
 .app .alm-grid.as-list button.alm-cell:not(.is-out) {
-  flex-direction: row; align-items: center; gap: 10px; justify-content: flex-start;
-  height: auto; min-height: 52px; padding: 10px 16px; flex-wrap: wrap; font: 1rem/1.5 var(--sn);
+  display: grid; grid-template-columns: 28px 2.4em minmax(0, 1fr) 12px 16px 3.2em; align-items: center; gap: 0 10px;
+  height: auto; min-height: 52px; padding: 10px 16px; text-align: left; font: 1rem/1.5 var(--sn);
 }
+/* 每行同一处放同一样：几号、周几、农历，右边休班、升降、等级（原来有「休」的整行往右挤） */
+.app .alm-grid.as-list .alm-cell > * { grid-row: 1; }
+@media (max-width: 359px) { .app .alm-grid.as-list button.alm-cell:not(.is-out) { grid-template-columns: 1.3em 2em minmax(2em, 1fr) 11px 17px auto; gap: 0 5px; padding-inline: 12px; } }
+.app .alm-grid.as-list .alm-cell > b { grid-column: 1; }
+.app .alm-grid.as-list .alm-cell > span { grid-column: 2; }
+.app .alm-grid.as-list .alm-cell > small { grid-column: 3; }
+.app .alm-grid.as-list .alm-cell > .alm-mv { grid-column: 4; }
+.app .alm-grid.as-list .alm-cell > .alm-hol { grid-column: 5; }
+.app .alm-grid.as-list .alm-cell > :is(.alm-row-lv, .seal, .dot) { grid-column: 6; justify-self: end; }
+.alm-row-lv { font: 600 1rem/1.5 var(--sn); color: var(--mo); white-space: nowrap; }
+.alm-row-lv:is([data-lv='上吉'], [data-lv='次吉']) { color: var(--ji); }
+.alm-row-lv:is([data-lv='凶'], [data-lv='大凶']) { color: var(--xiong); }
+.app .is-sang .alm-row-lv { color: var(--mo); }
+.app .alm-grid.as-list .alm-cell.lv-top > .alm-row-lv { color: var(--on-ji); }
+.app .alm-grid.as-list .alm-cell:has(> [data-lv='平'])::before { background: none; }
 .app .alm-grid.as-list button.alm-cell small { height: auto; line-height: 1.5; white-space: normal; font-size: 1rem; }
 .app .alm-grid.as-list .alm-cell.lv-top > span { color: var(--on-ji); }
 .app .alm-grid.as-list .alm-cell > i { position: static; }
@@ -414,7 +425,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
     font-size: clamp(11px, 4.6cqi, 13px); letter-spacing: -.065em;
   }
   .app .alm-grid:not(.as-list) > .alm-cell > .alm-mv { top: 5px; left: 3px; font-size: 11px; }
-  .app .alm-grid:not(.as-list) > .alm-cell > .pick-now { top: 4px; left: 3px; transform: none; }
 }
 @media (max-width: 359px) {
   .app .alm-side .leaf-top { padding-inline: 10px; flex-wrap: wrap; gap: 2px 8px; font-size: min(var(--fs-md), 5.6vw); letter-spacing: 0; }
