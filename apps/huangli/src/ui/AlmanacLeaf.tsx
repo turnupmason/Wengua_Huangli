@@ -650,7 +650,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           {/* fix16 B2-08d（r6·y4）：考试、理发这类只看去办的人，和会员同一口径（fix15 T19）：冲到家里别人只在冲煞一栏列，这里不单独一行 */}
           {free && !brief && familyGz(jia, ymd(new Date())).length > 0 && (
             <p className={`leaf-mine${freeFam.length ? ' is-warn' : ''}`}>
-              {freeFam.length ? `${day}${freeFam.map((h) => (h.zheng ? `正冲${h.name}（${h.gz}年生，属${f.chong}）` : `冲${h.name}（属${f.chong}）`)).join('、')}。` /* 第八轮 R5-4 */ : babyHit ? `${day}冲属${f.chong}的，${babyHit}照常带，不用管。` : fam.length ? '' : `${day}不冲${noChongWho(jia)}。`}
+              {tidyUser(freeFam.length ? `${day}${freeFam.map((h) => (h.zheng ? `正冲${h.name}（${h.gz}年生，属${f.chong}）` : `冲${h.name}（属${f.chong}）`)).join('、')}。` /* 第八轮 R5-4 */ : babyHit ? `${day}冲属${f.chong}的，${babyHit}照常带，不用管。` : fam.length ? '' : `${day}不冲${noChongWho(jia)}。`)}
               {event === 'all' && <small>{tidy(["为什么、按", setWho(jia), "另算的宜忌和时辰，会员可看。"])}</small> /* 2026-12-18：选日子页上面已说「各书怎么说、哪个时辰好，会员可看」 */}
             </p>
           )}

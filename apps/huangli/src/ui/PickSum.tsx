@@ -13,13 +13,14 @@ export function PickSum({ title, note, good, rows, more, wait, say, list, go, ne
       <small>{tidy(r.say)}</small>
     </button>
   );
+  const says = /^(为什么[^：]*)：(.+)$/.exec(say) ?? [], head = says[1] ?? (/部书/.test(say) ? '书上怎么说' : '');
   return (
     <div className={`alm-teaser pick-sum${good ? '' : ' is-flat'}`} role="status">
       <p className="pick-sum-title">{tidy(title)}{note && <small>{tidy(note)}</small>}</p>
       {wait && <p className="pick-sum-wait">{wait}</p>}
       {rows.map((r, i) => row(r, !i && !wait))}
       {list}
-      {!!say && rows.length + (wait ? 1 : 0) < 2 && <p className="pick-sum-say">{tidy(say)}</p>}
+      {!!say && rows.length + (wait ? 1 : 0) < 2 && <p className="pick-sum-say">{head && <b>{head}</b>}{tidy(head && says[2] ? says[2] : say)}</p>}
       <div className="pick-sum-foot">
         <details><summary>{tidy(more.length ? `还有 ${more.length} 天${((w) => (w ? `，${w.day}也行` : '可挑，为什么'))(more.find((r) => /周末/.test(r.say) && !r.day.includes('年') /* 隔年的不提 */))}` /* p16-L2；周末的直接写哪天（r05h-2） */ : '为什么，几部书怎么说')}<span className="go" aria-hidden="true"> ›</span></summary>{more.map((r) => row(r))}{children}</details>
         {next}

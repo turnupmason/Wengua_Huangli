@@ -136,10 +136,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick > .alm-teaser.is-waiting { align-content: center; }
 .app .alm-pick[data-preview] > .alm-teaser { min-block-size: calc(30px + 1.7em * var(--preview-lines) + 1.7 * var(--fs-sm)); }
 .app .alm-pick:not([data-preview]) > .alm-teaser:is(.is-waiting, .pick-sum) { min-block-size: calc(99px + 1.35 * var(--fs-xl) + 2.9 * var(--fs-md) + (4.4 + 1.45 * var(--sum-wrap, .1)) * var(--fs-sm)); }
-.app .alm-pick[data-preview="dates"] { --preview-lines: 10; }
+.app .alm-pick[data-preview="dates"] { --preview-lines: 8; }
 .app .alm-pick[data-preview="child"] { --preview-lines: 2.25; }
 .app .alm-pick[data-preview="plain"] { --preview-lines: 5.25; }
-.app .alm-pick[data-preview='plain'] > .alm-teaser:not(.is-waiting) { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
+.app .alm-pick:is([data-preview='plain'], [data-preview='dates']) > .alm-teaser:not(.is-waiting) { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
 .app .alm-pick > .alm-teaser.is-waiting {
   display: grid;
   border-color: var(--rule-2);
@@ -281,7 +281,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (hover: hover) { .app .alm-cal > .pick-tools button:hover { border-color: var(--mo-3); } }
 .app .alm-cal > .pick-tools button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: none; }
 /* 出行、签约那句提醒是说明，不是标题：不用绿色粗体 */
-.app .alm-calnote .alm-fixed-lead { color: var(--mo); font-weight: 600; }
+.app .alm-calnote .alm-fixed-lead { color: var(--mo-2); font-weight: 400; font-size: var(--fs-sm); }
 @media (max-width: 680px) {
   .app .alm-cal > .pick-tools { gap: 6px; }
   .app .alm-cal > .pick-tools .alm-calnote-go { display: contents; }
@@ -631,8 +631,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.5; }
 .app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
 .app .pick-sum > .pick-sum-wait { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; }
-.app .pick-sum > .pick-sum-say { flex: 1 0 auto; align-content: center; padding-top: 8px; }
-.app .pick-sum-row:has(+ .pick-sum-say) { flex-grow: 0; } /* 只有一天可说的，空处不撑在日子上下 */
+.app .pick-sum > .pick-sum-say { flex: 1 0 auto; align-content: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.app .alm-teaser .pick-sum-say b { display: block; color: var(--mo); font-size: var(--fs-md); font-weight: 600; } /* 只有一天可说的，第二格和日子那格一个样 */
 /* 电脑：右栏先说哪天好，再是那天的牌 */
 .app .pick-answer { display: grid; gap: 12px; margin-bottom: 14px; }
 .app .pick-answer > * { margin: 0; min-width: 0; }
@@ -650,3 +650,5 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 「到时提醒我」和「放进手机日历」之间留缝（r11-B11） */
 .app .alm-rank.is-folds { gap: 0; padding-block: 2px; }
 .app .leaf-wayout > .wayout-note { display: block; font-weight: 400; }
+.app .pick-sum .alm-least { font-size: var(--fs-sm); }
+.app .pick-sum .alm-least button { min-height: 0; margin: 0 2px; padding: 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; font-size: inherit; }
