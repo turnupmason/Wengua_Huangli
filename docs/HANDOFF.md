@@ -41,8 +41,8 @@
   3. 真丢的补回来，同时留一条测试。
   4. 旧测试红了，先看页面是不是丢了东西，再决定改不改断言；改了断言写明为什么。
   5. 介绍页 `site/huangli/index.html` 两边都改过的，合完重做繁体字表：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`。换行符照原样，不然整份文件都算冲突。
-- **还没核，要真 iPhone**（怎么走多数写在 `docs/ios/SIM-CHECK.md` 第四、五节；罗盘、Safari 打印那两样单子里还没有，要补）：罗盘和手机自带的指南针对着看准不准；内购用沙盒账号走一遍（出价格、开通、恢复购买、管理订阅）；通知在锁屏上怎么显示；小组件过零点换不换页；从手机日历点回来；Safari 自己的打印。真的读屏软件、真微信也没试。
-- **还没做的**：选日子页搜「开庭」，仍按「诉讼打官司」写等级、列好日子，和分享图上「照定好的时间去」不是一个说法；商店配图要按最后的代码重拍（`node ../../docs/ios/store-shots.cjs shoot`，在 `apps/huangli` 下跑）；网很慢时第一次打开仍慢。
+- **还没核，要真 iPhone**（怎么走写在 `docs/ios/SIM-CHECK.md` 第四、五节，罗盘、Safari 打印也在里面）：罗盘和手机自带的指南针对着看准不准；内购用沙盒账号走一遍（出价格、开通、恢复购买、管理订阅）；通知在锁屏上怎么显示；小组件过零点换不换页；从手机日历点回来；Safari 自己的打印。真的读屏软件、真微信也没试。
+- **还没做的**：商店配图要按最后的代码重拍（`node ../../docs/ios/store-shots.cjs shoot`，在 `apps/huangli` 下跑）；网很慢时第一次打开仍慢。
 - **留给创始人的**：
   - 商店文案、配图点头（`docs/ios/APP_STORE.md`），审核用的账号密码自己填。
   - `.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 还空着；锁不锁竖屏；`ITSAppUsesNonExemptEncryption` 写不写。
@@ -54,7 +54,7 @@
 
 - 做了什么：见 CHANGELOG 最上面两节（2026-12-24、2026-12-24 晚）；替创始人定的事在 `docs/decisions/0047-tuisuan-dianji-dingduo.md`（第 54–88 条，都可逆）；给界面账户的清单在 `docs/ui/R11-jiemian-qingdan.md` 末尾。
 - **排版的公共规矩**（新写页面照此，别各写各的）：
-  - 文字一律过 `tidy()`／`tidyUser()`；带箭头的链接用 `withGo('…')`，别写成 `{tidy('…')}<span className="go"> ›</span>`（箭头会单独折到下一行）。2026-12-25 核代码：旧写法还剩 19 处（在 `src/ui` 里搜 `)}<span className="go"`，前面是 `{tidy(` 的），改到那一页时顺手换；箭头在弹性盒里自己占一格的那几行不用换。
+  - 文字一律过 `tidy()`／`tidyUser()`；带箭头的链接用 `withGo('…')`，别写成 `{tidy('…')}<span className="go"> ›</span>`（箭头会单独折到下一行）。2026-12-25 剩下的旧写法都换了，再写旧写法 `tests/round40-15-ting.test.tsx` 会红；只有七处例外（`.go-rows`、`.fm-daily`、首页财神那行，箭头钉在行的最右边，不会掉行），名单写在那条测试里。
   - 排版用的小 span（`.pq-l`、`.pq-r`、`.zw`、只带 `alm-nw` 的块）一律跟父元素：`redesign.css` 有防漏规则。新样式别再写「这一块里所有的 span」。
   - 「占满一行」写 `grid-column: 1 / span N`，不写 `1 / -1`（旁边有隐式列时只到显式列为止）。
   - 分享图折行只走 `domain/shareImage.ts` 的 `wrapRows`（按词、不多占行）；靠左的行用 `hang()` 让行首括号顶格。

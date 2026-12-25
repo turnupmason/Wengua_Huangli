@@ -2,6 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
+import { byCourt } from '../domain/errand';
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { cityName, cityZones, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
@@ -378,7 +379,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           <p className="alm-hit">
             {found.hits.map((h) => (
               <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
-                {found.hits.length === 1 && !marked ? <>{withGo(`看${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
+                {found.hits.length === 1 && !marked ? <>{withGo(byCourt(h.id, h.said) ? `记下哪天${h.said}` : `看${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
               </button>
             ))}
           </p>

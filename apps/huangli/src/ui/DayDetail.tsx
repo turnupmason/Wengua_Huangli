@@ -3,6 +3,7 @@ import { sayPage, tidy } from './tidy';
 import './day-detail.css';
 import './review-jia.css'; // 复审 g2：「我家」卡与当天详情的复审样式单放一个文件，不动别的会话正在改的样式表
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { byCourt } from '../domain/errand';
 import { bookHref } from '../domain/dianji';
 import { scrollBehavior } from './motion';
 import { createPortal } from 'react-dom';
@@ -210,7 +211,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
   const shown = set && j && /凶/.test(tierOf(j)) ? undefined : j;
   const sent = goShare({ ...opts(), judged: shown, fixed: set?.name });
   // 链接卡片（server/sharePage.ts）收不到叫法，只带一个代号
-  const goWord = sent ? (/面试|见工/.test(saidL) ? 'm' : ev === 'susong' ? 't' : '') : ev === 'kaoshi' ? '0' : '';
+  const goWord = sent ? (/面试|见工/.test(saidL) ? 'm' : ev === 'susong' ? (/仲裁/.test(saidL) ? 'z' : /调解/.test(saidL) ? 'j' : 't') : '') : ev === 'kaoshi' ? '0' : '';
   /** 几点好：定了的照「已定」那张卡，没定的只有接亲说；图、文字、链接同一处取。 */
   const hourAsk = (): Promise<string> => (relay ? Promise.resolve(relay.hour) : set ? import('../services/homePlan').then((m) => m.hourSay(set)) : ev === 'jiaqu' && !cert ? fetchHour(date, { e: ev, couple, zhu }) : Promise.resolve('')).catch(() => '');
   /** 几点、上午接亲的、备选：图和文字、定没定都是这几句（N04-13）。取不到钟点就不写；会员的钟点在「好时辰」那行。moved：已经写了换到哪天，备选不再写一遍。 */
@@ -239,7 +240,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
     // 婚期发给对象拍板：接亲几点、备选哪天一起写上（N04-8）；取不到钟点就不写
     const tail = shareTail({ date, tier: previewTier, couple, mine: previewMine, fam: famGz, out: outSay }), swap = /^换到/.test(tail.end);
     // 图头用人家选的名字（r38h：定的是染发，第一条却写「理发：很好」）；考试、面试这类定了的日子盖「照常办」，同会员那张
-    return card(cert ? evL : word || doLabel(ev), previewTier!, [...(await says(swap)), tail.why, swap ? tail.end : previewTier === '平' && !shareAlt && outSay /* 不宜的，换到哪天写在前头；平的，更好的那天和复制的文字一样带上 */, tail.by || '还没按家里人的生肖算，定之前先核对一遍', books && bookTally(bookRows(books.duizhao, books.judged, ev, doLabel(ev))) /* 第十一轮 r33-5：几部书怎么说，最好那天免费也有 */, !swap && tail.end].filter((x): x is string => !!x), (!/吉/.test(previewTier!) && goAnyway(ev).split('，')[0]) || undefined);
+    return card(cert ? evL : word || doLabel(ev), previewTier!, [...(await says(swap)), tail.why, swap ? tail.end : previewTier === '平' && !shareAlt && outSay /* 不宜的，换到哪天写在前头；平的，更好的那天和复制的文字一样带上 */, tail.by || '还没按家里人的生肖算，定之前先核对一遍', books && bookTally(bookRows(books.duizhao, books.judged, ev, doLabel(ev))) /* 第十一轮 r33-5：几部书怎么说，最好那天免费也有 */, !swap && tail.end].filter((x): x is string => !!x), (!/吉/.test(previewTier!) && goAnyway(ev, '', word).split('，')[0]) || undefined);
   } : undefined;
   // 两处分享按钮同一套样式与提示（第三轮 E-07；第四轮 E-25、E-27）
   const shareBtns = (
@@ -252,7 +253,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
           {note && <small role={note.length > NOTE_MAX ? 'alert' : undefined} className={note.length > NOTE_MAX ? 'is-over' : undefined}>{tidy(note.length > NOTE_MAX ? `超出 ${note.length - NOTE_MAX} 个字：图上只印得下 ${NOTE_MAX} 个字，请删短一些` : `还能写 ${NOTE_MAX - note.length} 个字`)}</small>}
         </label>
       )}
-      {j && ev && <p className="alm-src">{tidy(`${date.slice(0, 4)}年${md(date)}「${evL}」${goAnyway(ev) && ev !== 'chuxing' && !isGood(j) ? '' : `：${tierWord(levelText(j), ev)}`}。`)}{workClock(date) && `${workClock(date)}。`}
+      {j && ev && <p className="alm-src">{tidy(`${date.slice(0, 4)}年${md(date)}「${evL}」${goAnyway(ev, '', saidL) && ev !== 'chuxing' && !isGood(j) ? '' : `：${tierWord(levelText(j), ev)}`}。`)}{workClock(date) && `${workClock(date)}。`}
         {/* 复审 g2-29：隐私说明缩成一句（原四行比按钮还显眼）；称呼、生肖会发出去这一点照说；第九轮 X11：加的那行字只印在图上，复制文字不带 */}
         {tidy(`发出去的图文会带称呼、生肖${note.trim() ? '和图上你加的那行字' : ''}，不带生日和朝向。`, 6)}</p>}
       {/* D-0022 第 34 点（E-10）：分享图带二维码，扫了到这一天 */}
@@ -307,7 +308,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
   // 第十一轮 r20-6：只剩一两个时辰能用的，和等级写在同一行；下面那句只留交节是怎么回事，不把钟点说第二遍
   const only = j && ev && isGood(j) && !cert ? onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best) /* 整段里最好的一段连着说，和页顶、卡、首句同一个（N09f-5） */ : '';
   const lateWhy = only ? lateCau.replace(/^只有(.*?北京时间.*?) ?以后能用：那时才交/, '这天$1 才交').replace(/；交节以后[^；]*能用的只有[^；]*$/, '').replace(/^只有.*$/, '') : lateCau;
-  const go = !!j && !!goAnyway(ev) && !isGood(j) && !jieLing; // D-0039：照常去、挑几点，上面撕页第一句已说；这里只给还能挑日子的人看
+  const go = !!j && !!goAnyway(ev, '', saidL) && !isGood(j) && !jieLing; // D-0039：照常去、挑几点，上面撕页第一句已说；这里只给还能挑日子的人看
   // 第五轮 A-14、A-49：靠「我家」升了一等的，第一行就说，免得「有两部书不太赞成」推不出次吉
   const trace = j?.zonghe ? tierTrace(j, { single: jia.single, owners, jiaWord }) : null;
   const steps = trace?.steps ?? [];
@@ -524,7 +525,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
       {/* 第六轮 F-20（D-0023 第 9 点）：各件事都说，不只出行 */}{ev && fuduan && <p className="alm-why-note">{tidy(["这天是伏断日（", fuduan, `），老说法是这天办事难成${ev === 'libei' && j && isGood(j) ? `，几部论日的老书也叫人大事换一天；《协纪辨方书》不认这一说，立碑仍以上面的「${tierOf(j)}」为准。` /* 第十一轮 r19-3：和「古书论日」对得上 */ : '；《协纪辨方书》不认这一说，在意的可以另挑一天。'}`])}</p>}
       {/* 第十一轮 r12-1：只有生肖的，时辰前面就说是粗看（原来写在最底下，照「大吉」的卯时发出去，填了生年又变「凶」） */}
       {ev === 'jiaqu' && !cert && data?.hours && couple && !(couple.brideGz && couple.groomGz) && <p className="alm-why-note">{tidy('时辰也只按生肖粗看：填上两人的出生年，有的「大吉」会变成不能用，定钟点前先填。')}</p>}
-      {ev && !cert && data?.hours && qiuyiFold(ev,
+      {ev && !cert && data?.hours && qiuyiFold(ev === 'qiuyi' || byCourt(ev, saidL),
         <div className="alm-hours" onKeyDown={e => {
           if (hWhy && e.key === 'Escape' && !e.defaultPrevented && !e.nativeEvent.isComposing) {
             e.preventDefault();
@@ -875,7 +876,7 @@ function OtherHours({ hours, ban, win, why, say, skip }: { hours: NonNullable<Al
 
 const wangGzOf = (z?: Zhu) => z?.wang;
 /** 看病的时辰收起来（第六轮 C-11，D-0023 第 24 点）。 */
-const qiuyiFold = (ev: EventId, node: ReactNode) => (ev === 'qiuyi' ? <details className="alm-why-note"><summary><Shut t="想讲究的，看时辰" /></summary>{node}</details> : node);
+const qiuyiFold = (on: boolean, node: ReactNode) => (on ? <details className="alm-why-note"><summary><Shut t="想讲究的，看时辰" /></summary>{node}</details> : node);
 /** 按店铺排时辰时，「房子朝向」说成店门（第五轮 C-01）。 */
 // 第六轮 B-20：「房子坐的那一方（大门背后）」也换成店
 const shopWord = (s: string, shop?: string) => (shop ? s.replace(/房子(这个)?朝向/g, `「${shop}」大门朝向`).replace(/房子坐的那一方（大门背后）/g, `「${shop}」坐的那一方（店门背后）`).replace(/房子坐向/g, `「${shop}」的坐向`) : s);

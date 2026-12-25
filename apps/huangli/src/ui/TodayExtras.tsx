@@ -167,7 +167,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   return (
     <div className={st === 'no' ? 'fm-remind' : 'fm-remind is-said'} role="status">
       <p>{tidy(st === 'no' ? NO_NOTIFY : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每早 8 点说今天。')}{st === 'no' && <SettingsLink />}</p>
-      <span className="fm-links"><a href="#/tixing?to=day">{tidy('改钟点')}<span className="go" aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span className="go" aria-hidden="true"> ›</span></a></span>
+      <span className="fm-links"><a href="#/tixing?to=day"><span>{withGo('改钟点')}</span></a><a href="#/tixing?to=desk"><span>{withGo('放到桌面上')}</span></a></span>
     </div>
   );
 }

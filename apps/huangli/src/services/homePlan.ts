@@ -13,6 +13,7 @@ import { careOf, dayOf, gap, isChild, lunarMd, mdOf, occurrences, plus, tellOn, 
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
 import { nextLunar } from '../domain/lunarNext';
+import { byCourt } from '../domain/errand';
 import { prepOf, stepsOf } from '../domain/nextThing';
 import { type HomeDay, type Notice, type PickedDay, type Rank, type RemindSet } from '../domain/remind';
 import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Season } from '../domain/season';
@@ -284,7 +285,7 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   // 年后开工：和选日子点开那天、分享出去同一个答案（server openAt）
   if (!x.event && x.name === '年后开工') return hourSay({ ...x, event: 'kaiye' }).then((t) => t.replace(/^钟点/, '开门'));
   if (!x.event && OWN_AT[x.name]) return dayHours([x.date]).then((h) => seasonHour({ hour: OWN_AT[x.name] } as Season, h[x.date]));
-  if (!x.event || NO_HOUR.has(x.event) || x.name === '领证') return '';
+  if (!x.event || NO_HOUR.has(x.event) || x.name === '领证' || byCourt(x.event, x.name)) return '';
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
   if (x.name === '返程' && !go) return ''; // 票上几点就是几点，不挑钟点；没填的首页问「几点出门」（r08h-5）
   // 日子已经定了：只说几点，不再说「都和新人相破」（r11e-1：订婚当天早上锁屏上响这一句）；定以前选日子页说过
