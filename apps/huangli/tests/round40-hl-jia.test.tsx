@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { cardRows } from '../src/domain/pickCard';
 import { bigLine } from '../src/domain/todayLead';
 import { lineItems, lineOf } from '../src/services/homeLine';
-import { pickChanges } from '../src/services/picked';
+import { pickChanges } from '../src/services/pickedCheck';
 import { see, setup } from './one-voice/kit';
 
 beforeAll(setup);
