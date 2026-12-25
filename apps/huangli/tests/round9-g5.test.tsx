@@ -17,6 +17,7 @@ import { dreamIndex } from '../server/knowledge';
 import { cleanDoc } from '../src/domain/dianjiClean';
 import { hehun, type HehunTables } from '../src/domain/hehun';
 import type { BookEntry } from '../src/domain/bookDay';
+import { toolsSrc } from './toolsSrc';
 
 const DOCS = path.resolve('../../docs');
 const json = (f: string) => JSON.parse(readFileSync(path.join(DOCS, 'sources/data', f), 'utf8'));
@@ -42,7 +43,7 @@ describe('T2 古书论日', () => {
     expect(dongScore(dong('二月「平」日：平', '董公说这天平常。'))).toBe(0);
   });
   it('页面一部书一行：行名是书名，不再「单书判断」标董公、注写《诹吉便览》', () => {
-    const src = readFileSync(path.resolve('src/ui/dianji/Tools.tsx'), 'utf8');
+    const src = toolsSrc();
     expect(src).not.toContain("['单书判断'");
     expect(src).toContain("['《董公选择日要览》'");
     expect(src).toContain("['《诹吉便览》'");

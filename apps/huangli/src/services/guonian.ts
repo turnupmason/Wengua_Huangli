@@ -1,6 +1,6 @@
 /** 过年安排要问服务器的两样：每天的好时辰（和每天一句同一处算）、年前哪几天宜理发、搬家、出远门（和常看、选日子同一处算，按「我家」）。 */
 import type { EventId } from '../domain/almanacShared';
-import { shareBase } from '../domain/calendarShare';
+import { shareBase } from '../domain/shareBase';
 import { eveHome } from '../domain/callHome';
 import { gap, plus } from '../domain/familyDays';
 import { rowSay, type Guonian } from '../domain/guonian';

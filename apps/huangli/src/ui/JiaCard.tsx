@@ -7,10 +7,13 @@
  * 第三轮裁决（D-0020）：可存多套（D-0022 第 24 点起最多 5 套）、可改称呼、身份加「准备结婚」（B-11、B-19）；以谁为主（B-12）；只看人的事不问大门朝向（B-09）；
  * 摘要写「大门朝西（坐卯山）」（B-14）；出生时刻可选出生地时区，先换成北京时间（O-04②）。
  */
+import { animalOf as animal } from '../domain/animalOf';
+import { BirthInput, BirthIssues, BirthPlace, DAY_CN, MONTH_CN } from './BirthInput';
+export { BirthInput, BirthPlace };
 import { tidy, withGo } from './tidy';
 import { stays } from '../services/stays';
 import { backIntoView } from './motion';
-import { Fragment, createContext, useContext, useLayoutEffect, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment,  useLayoutEffect, useEffect,  useMemo, useRef, useState } from 'react';
 import { hint } from './common';
 import './r10-today.css';
 import './review-jia.css'; // 复审 g2：「我家」卡的复审样式单放一个文件
@@ -18,12 +21,12 @@ import { COUPLE_EVENTS, KID_EVENTS, shiftDay } from '../services/pickArgs';
 import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
 import { hasNativeBridge, inChat } from '../services/platform';
-import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
+import { ymd, chosenZone, cityName,  menXiang, overseas, zhuPlain } from '../domain/almanacShared';
+import { MAX_ELDERS, jiaDue, MAX_SETS,  dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
-import { degOf, fangOf, shanFromFacing } from '../domain/compass';
-import { CompassGo } from './CompassGo';
+import { Direction, EIGHT, ZhDate,  useLabelNote } from './JiaParts';
+export { Direction, EIGHT, ZhDate, useLabelNote };
 import { keepChip } from './PickJiaCard';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
@@ -97,10 +100,6 @@ function JiaIO({ editing }: { editing: boolean }) {
   );
 }
 
-/** 按大门朝向从北起顺时针排的选项。 */
-const OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
-const deg = (x: number) => `${Number.isInteger(x) ? x : x.toFixed(1)}°`;
-const animal = (gz: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])];
 // 第四轮 B-05：「坐午山」看不懂；D-0020 定摘要写坐山，这里改成白话说明它是老说法
 // 第六轮 B-22：店铺只写大门朝向，不带坐山老说法
 const door = (s: string, shop?: boolean) => (shop ? `大门朝${menXiang(s).dir}` : `大门朝${menXiang(s).dir}（坐${s}山）`);
@@ -135,39 +134,8 @@ export function jiaSummary(j: Jia, place = '', noDoors = false, hun = false): st
 
 export { jiaReady } from '../services/jia';
 
-const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-const DAY_CN = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[d - 1]}` : d < 20 ? `十${'一二三四五六七八九'[d - 11]}` : d === 20 ? '二十' : d < 30 ? `廿${'一二三四五六七八九'[d - 21]}` : '三十');
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 生日：公历或农历（AI 用户 u1：只记得农历生日）。农历换成公历存，服务器只收推出的生年干支。农历三项先显示「请选择」（AI 用户 n4：默认值像已填好）。 */
-/** 设计复审 2026-12-20：框里已盖成中文日期（DateBox），不再「即 ……」写一遍；只留后面接的「属马」这类。传了 extra 的照旧占一行，免得填上后下面的框跳。 */
-export function ZhDate(p: { value?: string; id?: string; extra?: string }) {
-  const say = /^\d{4}-\d{2}-\d{2}$/.test(p.value ?? '') && p.extra ? p.extra.replace(/^，/, '') : '';
-  const note = useLabelNote(!!say);
-  return !('extra' in p) ? null : <small ref={note.ref} id={p.id ?? note.id} className="alm-jia-small alm-zhdate" aria-hidden={say ? undefined : true}>{say ? tidy(say) : '\u00a0'}</small>;
-}
-/**
- * 写在 label 里的补充说明（提示、「即 9:30（巳时）」、属相）：读屏原来把它当这一栏的名字念，按名字也找不到这一栏。
- * 不算进名字（aria-hidden），改挂成这一栏的说明（aria-describedby 引用的照样读得到）；不在 label 里的不动。on：这会儿有没有字。
- */
-export function useLabelNote(on = true) {
-  const id = useId();
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    const ctl = [...(el?.closest('label')?.querySelectorAll<HTMLElement>('input, select, textarea') ?? [])];
-    if (!el || !on || !ctl.length) return;
-    const put = (add: boolean) => ctl.forEach((c) => {
-      const ids = (c.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== el.id);
-      if (add) ids.push(el.id);
-      if (ids.length) c.setAttribute('aria-describedby', ids.join(' ')); else c.removeAttribute('aria-describedby');
-    });
-    el.setAttribute('aria-hidden', 'true');
-    put(true);
-    return () => put(false);
-  }, [on]);
-  return { ref, id };
-}
 
 /** name：输入框固定的名字（第四轮 B-36：标签随身份、称呼变，自动化和读屏认不准；name 不变）。 */
 /** example：日期框示例（第六轮 B-10：孩子用孩子的年份，不用大人的 1968）。 */
@@ -196,162 +164,7 @@ function DueInput({ due, today, onSet }: { due?: string; today: string; onSet: (
     </label>
   );
 }
-const BirthIssues = createContext<((id: string, problem?: string) => void) | null>(null);
-const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
-export function BirthInput({ label, value, onChange, required, name, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
-  const [lunar, setLunar] = useState(false);
-  // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
-  const zid = useId();
-  // 农历换算库（lunar-javascript，约 285KB）点「农历」时才加载，不进首屏主包（第三轮 M-08）
-  const [lib, setLib] = useState<{ Lunar: any; LunarYear: any; Solar: any } | null>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const [libErr, setLibErr] = useState(false);
-  const [l, setL] = useState(EMPTY_LUNAR);
-  const [year, setYear] = useState('');
-  const [problem, setProblem] = useState('');
-  const report = useContext(BirthIssues);
-  useLayoutEffect(() => {
-    if (!report || !lunar || !problem) return;
-    report(zid, label.split('（')[0]);
-    return () => report(zid);
-  }, [report, zid, label, lunar, problem]);
-  const monthsOf = (y: number): { m: number; n: number }[] => y && lib
-    ? lib.LunarYear.fromYear(y).getMonthsInYear().map((m: { getMonth: () => number; getDayCount: () => number }) => ({ m: m.getMonth(), n: m.getDayCount() }))
-    : [];
-  const months = useMemo(() => monthsOf(l.y), [l.y, lib]);
-  const dayCount = months.find((x) => x.m === l.m)?.n ?? 0;
-  const apply = (next: typeof l, raw = year) => {
-    // 先用新年份核对闰月、大小月。受控选项不存在时浏览器会显示第一项，不能沿用旧公历值。
-    const month = (next.y === l.y ? months : monthsOf(next.y)).find((x) => x.m === next.m);
-    const m = month?.m ?? 0;
-    const d = month && next.d <= month.n ? next.d : 0;
-    setYear(raw);
-    setL({ y: next.y, m, d });
-    let error = !next.y ? `请填写 1901 到 ${lastYear} 年之间的四位年份`
-      : !m ? (next.m ? '这一年没有这个闰月，请重新选择月、日' : '请选择农历月和日')
-      : !d ? (next.d ? '这个月没有三十，请重新选择日期' : '请选择农历日') : '';
-    let iso = '';
-    if (!error && lib) {
-      try {
-        const solar = lib.Lunar.fromYmd(next.y, m, d).getSolar();
-        iso = `${solar.getYear()}-${pad(solar.getMonth())}-${pad(solar.getDay())}`;
-      } catch {
-        error = '日期无法换算，请核对农历年、月、日';
-      }
-    }
-    setProblem(error);
-    if (iso !== (value ?? '')) onChange(iso);
-  };
-  const toLunar = async () => {
-    if (lunar) return;
-    const L = lib ?? (await import('lunar-javascript').catch(() => null));
-    setLibErr(!L);
-    if (!L) return;
-    setLib(L);
-    setLunar(true);
-  };
-  // 切回农历、放弃修改或换一套时，始终以当前公历值为准。编辑到一半没有公历值时保留输入。
-  useLayoutEffect(() => {
-    if (!lunar || !lib) return;
-    if (!value) {
-      if (!problem) {
-        setYear('');
-        setL(EMPTY_LUNAR);
-      }
-      return;
-    }
-    try {
-      const x = lib.Solar.fromYmd(...(value.split('-').map(Number) as [number, number, number])).getLunar();
-      setYear(String(x.getYear()));
-      setL({ y: x.getYear(), m: x.getMonth(), d: x.getDay() });
-      setProblem('');
-    } catch {
-      setProblem('日期无法换算，请核对公历生日');
-    }
-  }, [lunar, lib, value, problem]);
-  const lastYear = new Date().getFullYear() + 1; // 孩子可先填预产期，可能在明年
-  return (
-    <div className="alm-jia-birth">
-      <span className="alm-jia-label">{hint(`${label}${required ? '（必填）' : ''}`)}</span>
-      <div className="alm-jia-cal" role="group" aria-label={`${label}按公历还是农历`}>
-        <button type="button" aria-pressed={!lunar} onClick={() => { setLunar(false); setProblem(''); setYear(''); setL(EMPTY_LUNAR); }}>公历</button>
-        <button type="button" aria-pressed={lunar} onClick={toLunar}>农历</button>
-      </div>
-      {libErr && <small className="alm-jia-small" role="alert">{tidy("农历换算没加载出来，请检查网络后再点一次「农历」")}</small>}
-      {lunar && lib ? (
-        <div className="alm-jia-lunar">
-          {/* 第四轮 B-35：从 2027 往下划 70 下才到 1957，改成直接填年份 */}
-          <input aria-label="农历年（填四位数字，如 1957）" inputMode="numeric" placeholder="如：1957" maxLength={4} value={year} aria-describedby={zid} aria-invalid={!!problem && !l.y} onChange={(e) => {
-            const raw = e.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
-            const y = /^\d{4}$/.test(raw) ? Number(raw) : 0;
-            apply({ ...l, y: y >= 1901 && y <= lastYear ? y : 0 }, raw);
-          }} />
-          <select aria-label="农历月" aria-describedby={zid} disabled={!l.y} value={l.m} onChange={(e) => apply({ ...l, m: Number(e.target.value) })}>
-            <option value={0} disabled>请选择</option>
-            {months.map((x: { m: number }) => <option key={x.m} value={x.m}>{x.m < 0 ? '闰' : ''}{MONTH_CN[Math.abs(x.m)]}月</option>)}
-          </select>
-          <select aria-label="农历日" aria-describedby={zid} disabled={!dayCount} value={l.d} onChange={(e) => apply({ ...l, d: Number(e.target.value) })}>
-            <option value={0} disabled>请选择</option>
-            {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
-          </select>
-          {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
-          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日` : '\u00a0')}</small>
-        </div>
-      ) : (
-        <>
-          {/* 第五轮 B-44：系统不给日期滚轮、变成文字框时，看得到要怎么填 */}
-          <DateBox type="date" aria-label={label} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`} required={required} onChange={(e) => onChange(e.target.value)} />
-        </>
-      )}
-    </div>
-  );
-}
-
-/** 八个大方向（大门朝向 → 坐山），先给这八个，24 个细分放在「更细」（AI 用户 u1）。 */
-export const EIGHT: [string, string][] = [['北', '午'], ['东北', '坤'], ['东', '酉'], ['东南', '乾'], ['南', '子'], ['西南', '艮'], ['西', '卯'], ['西北', '巽']];
-
-export function Direction({ value, onChange, allowNone, none, onNone }: { value?: string; onChange: (s: string) => void; allowNone?: boolean; none?: boolean; onNone?: (v: boolean) => void }) {
-  const [input, setInput] = useState('');
-  // 全角数字、全角点也认（AI 用户 u5）
-  const degIn = input.trim().replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
-  const ok = /^\d{1,3}(\.\d+)?$/.test(degIn) && Number(degIn) <= 360; // 第八轮 D15（z14）：360° 就是 0°（正北），照收
-  return (
-    <>
-      <div className="alm-jia-eight" role="group" aria-label="大门朝向">
-        {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && !!value && fangOf(degOf(value)) === fangOf(degOf(s)) /* 量出来偏一点的（东偏南），所在的那一方也亮着 */} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
-        {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
-        {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>{tidy('不知道朝向、住宿舍或不看房子') /* 复审 g2-60：不用斜杠拼三个选项；租房、住宿舍照样点得到（第四轮 B-45） */}</button>}
-      </div>
-      <CompassGo title="量大门朝向" how={'站在门里一米左右，面朝门外。\n公寓量自家入户门，铺子量铺门。'} say={(d) => `大门朝${menXiang(shanFromFacing(d)).dir}`} onPick={(d) => { onNone?.(false); onChange(shanFromFacing(d)); }}>用手机量大门朝向</CompassGo>
-      <details className="alm-jia-fine">
-        <summary>{tidy("更细：24 个方向，或用指南针度数")}</summary>
-        <div className="alm-jia-compass">
-          <p>{tidy("站在屋里，面朝大门往外看，打开手机指南针，把看到的度数填进来（住公寓的，量自家大门；商场、市场里的铺位，以铺门、卷闸门朝外的方向为准，拿不准可以问管理处或看图纸）：")}</p>
-          <input inputMode="decimal" enterKeyHint="done" placeholder="如：175" value={input} onChange={(e) => {
-            setInput(e.target.value);
-            // 边填边记：失焦才记的话，点「保存」那一下先多出一行，按钮挪开、点空（同 r40-1）
-            const n = e.target.value.trim().replace(/[０-９．]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
-            if (/^\d{1,3}(\.\d+)?$/.test(n) && Number(n) <= 360) { onNone?.(false); onChange(shanFromFacing(Number(n))); }
-          }} onKeyDown={(e) => { if (e.key === 'Enter' && ok) { e.preventDefault(); onNone?.(false); onChange(shanFromFacing(Number(degIn))); } }} aria-label="大门朝向度数" />
-          <button type="button" disabled={!ok} aria-label="按填的度数定大门朝向" onClick={() => { onNone?.(false); onChange(shanFromFacing(Number(degIn))); }}>确定</button>
-          {input.trim() !== '' && !ok && <p className="alm-jia-small alm-jia-err">{tidy("请填 0 到 360 之间的度数，例如 175。")}</p>}
-          <p className="alm-jia-small">{tidy("手机拿平，离开铁器、电器一米以上，读数稳定了再记。")}</p>
-        </div>
-        <label>
-          <span>24 个方向</span>
-          <select aria-label="大门朝向（24 个方向）" value={value ?? ''} onChange={(e) => { onNone?.(false); onChange(e.target.value); }}>
-            <option value="">不填</option>
-            {OPTIONS.map((s) => {
-              const m = menXiang(s);
-              return <option key={s} value={s}>大门朝{m.dir}（{deg(m.from)}–{deg(m.to)}，坐{s}山）</option>;
-            })}
-          </select>
-        </label>
-      </details>
-      {value && !none && <p className="alm-jia-small">{tidy(["已选：大门朝", menXiang(value).dir])}</p>}
-    </>
-  );
-}
 
 type Who = '已婚' | '准备结婚' | '一个人' | undefined;
 // 第五轮 B-48：选了「已婚」只填孩子也存成已婚（存下来的不是一个人、又填了东西，就是选过已婚）
@@ -409,48 +222,7 @@ function TimeTz({ who, time, tz, date, onTime, onTz, again }: { who: string; tim
   );
 }
 
-/**
- * 出生地：选了外地，旁边写换成北京时间是几月几日几点（O-04②）。「我家」、合婚、出日课共用。
- * 第四轮 O-14、O-07：设备不在东八区、还没选过的，不默认「北京时间」，显示「请选出生地」；出生时刻照当地填，App 自己换算。
- */
-// 复审 g4-36：同一页两处出生地都选了要换算的地方、又都没填出生时刻（合婚男女方、我家夫妻），只在后一处（again）说一次、点名两位，不再上下各出一句像报错
-const lackTime = new Map<string, { who: string; again: boolean }>();
-const lackSubs = new Set<() => void>();
-let lackVer = 0;
-const lackPing = () => { lackVer++; lackSubs.forEach((f) => f()); };
-function useLackTimeSay(lacking: boolean, who: string, again: boolean): string {
-  const id = useId();
-  useEffect(() => {
-    if (!lacking) return;
-    lackTime.set(id, { who, again });
-    lackPing();
-    return () => { lackTime.delete(id); lackPing(); };
-  }, [id, lacking, who, again]);
-  useSyncExternalStore((f) => (lackSubs.add(f), () => { lackSubs.delete(f); }), () => lackVer, () => 0);
-  if (!lacking) return '';
-  const all = [...lackTime.entries()].filter(([k]) => k !== id).map(([, v]) => v);
-  if (!again && all.some((x) => x.again)) return '';
-  const names = again ? [...new Set([...all.filter((x) => !x.again).map((x) => x.who), who])] : [who];
-  return `${names.length > 1 ? `${names.join('、')}都` : ''}填上出生时刻，才会换算成北京时间。`;
-}
 
-export function BirthPlace({ who, time, tz, date, onTz, again }: { who: string; time?: string; tz?: string; date?: string; onTz: (v: string) => void; again?: boolean }) {
-  const place = `${who}${/方$/.test(who) ? '' : '的'}出生地`; // 走查 2026-12-20：合婚表单「男方出生日期」「男方出生地」同一句式
-  const [bd, bt] = toBeijing(date, time, tz);
-  const ask = tz === undefined && overseas();
-  const lackSay = useLackTimeSay(!!tz && !time, who, !!again);
-  return (
-    <label>
-      <span>{hint(again ? place : `${place}（在海外出生的请选；出生时刻照当地钟点填，这里会自己换算）`)}</span>
-      <select aria-label={place} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
-        {ask && <option value="?" disabled>请选出生地</option>}
-        {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-      {/* 第五轮 B-41：换算后直接说属什么。选了海外的，这一行固定占位，填时刻时下面的框不跳；在国内的不留空行 */}
-      {(tz || lackSay) && <small className="alm-jia-small alm-zhdate">{tidy(tz && bd && bt ? <>换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animal(yearGz(bd, bt)!)}` : ''}</> : lackSay || '\u00a0' /* 复审 g4-36 */)}</small>}
-    </label>
-  );
-}
 
 /** 几套「我家」之间切换（B-11）；今日页也放一个（第四轮 B-38：要去选日子才能切）。只有一套时不显示。 */
 /** onAdd：「我家」卡里也放「＋ 再加一套」（第五轮 B-15：保存后面板收起就找不到）。 */

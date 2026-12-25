@@ -5,7 +5,7 @@
  */
 import { day as DAY, month as MONTH } from '../../server/data/B050-taishen.json';
 import { dayGz } from './ganzhi';
-import { taishenSay } from './plain';
+import { taishenSay } from './voice';
 
 /** 胎神所占之处的白话（第三轮 H-06，n2：「厨灶栖」没写白话）：先认两字词，再认单字。今日资料（server/today-extra.ts）、提醒、小组件同一份。 */
 const TS_WORD: [string, string][] = [

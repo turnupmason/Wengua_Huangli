@@ -3,7 +3,7 @@
  * 「说话一定要跟真人一样，绝对不能重复，啰嗦，模版化」「只有一部书这么说，这种废话也给我去掉」）。
  * 只在显示时用：判定、排序认的是原句（tipOnly 等看「只提醒」「降一等」这些字），这里不碰数据。
  */
-import { HE_SHANG, oneVoice } from './plain';
+import { HE_SHANG, oneVoice } from './voice';
 
 type To = string | ((...m: string[]) => string);
 const HR = (z: string) => { const a = ('子丑寅卯辰巳午未申酉戌亥'.indexOf(z) * 2 + 23) % 24; return `${a}–${(a + 2) % 24} 点`; };

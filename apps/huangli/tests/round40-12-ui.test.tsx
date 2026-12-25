@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { setLang, toFan } from '../src/domain/fanti';
 import { JIE, jieHash, jieText, quoted, srcOf } from '../src/domain/jieQuotes';
-import { backLabel } from '../src/ui/dianji/DianjiView';
+import { backLabel } from '../src/ui/dianji/DianjiBook';
 import { JieFound, JieView } from '../src/ui/dianji/JieView';
 import { JieMore } from '../src/ui/JieMore';
 import { see, settle, setup, tick } from './one-voice/kit';

@@ -66,7 +66,7 @@ describe('自己定的大事比小事要紧：倒数、好钟点都留，先减�
         const mine = got.filter((x) => x.at.startsWith(at(D, n))), text = mine.map((x) => `${x.title}。${x.body}`).join('\n');
         // 七天、前一天各有自己那条；三天的说在每天那句后面
         // 「七天前」自己单说的那条碰上周末会挪到别的日子，写的是响那天的数，查总表
-        if (n === 7 ? !got.some((x) => { const m = /搬家还有 (\d+) 天/.exec(x.title); return m && x.at.startsWith(at(D, Number(m[1]))) && Number(m[1]) < 11; }) : !text.includes(n === 1 ? '明天搬家' : `搬家还有 ${n} 天`)) bad.push(`${D} 前 ${n} 天：${text}`);
+        if (n === 7 ? !text.includes('搬家还有 7 天') /* 除夕到初三接在过年那句后面 */ && !got.some((x) => { const m = /搬家还有 (\d+) 天/.exec(x.title); return m && x.at.startsWith(at(D, Number(m[1]))) && Number(m[1]) < 11; }) : !text.includes(n === 1 ? '明天搬家' : `搬家还有 ${n} 天`)) bad.push(`${D} 前 ${n} 天：${text}`);
         const was = base.find((x) => x.daily && x.at.startsWith(at(D, n))), now1 = mine.find((x) => x.daily);
         if (was && now1 && CLOCK.test(was.body) && !CLOCK.test(now1.body)) bad.push(`${D} 前 ${n} 天，好钟点没了：${was.body} → ${now1.body}`);
         if (now1 && now1.body.length > Math.max(45, (was?.body.length ?? 0) + (was && was.body.length > 45 ? 11 : 0)) /* 正月初四那句自己就快占满，只添倒数 */) bad.push(`太长 ${now1.body}`);

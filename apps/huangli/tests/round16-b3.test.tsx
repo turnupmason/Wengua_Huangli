@@ -133,7 +133,7 @@ describe('B3-15、B3-23 交节当天北京时间只说一次；凌晨交节不�
 describe('B3-17 节令当天结论不用红', () => {
   it('事项章已去掉（U-15），第一句节令当天不配 is-ji，等级字只在吉、凶时上色', () => {
     expect(src('src/ui/common.tsx') + '\n' + src('src/ui/AlmanacLeaf.tsx')).not.toMatch(/className={`leaf-verdict/);
-    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/leaf-sum \$\{jt === '平' \? 'is-flat' : good \? 'is-yi' : jl \|\| goAnyway\(event\) \? '' : 'is-ji'\}/);
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/leaf-sum \$\{jt === '平' \? 'is-flat' : good \? 'is-yi' : jl \|\| goAnyway\(event, '', goName\) \? '' : 'is-ji'\}/);
     expect(src('src/redesign.css')).toMatch(/\.leaf-sum\.is-ji \.leaf-tier \{ color: var\(--xiong\); \}/);
   });
 });

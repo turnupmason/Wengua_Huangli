@@ -3,7 +3,7 @@ import { lazyRetry, Opening } from './common';
 import { EmptyJiaHint } from './EmptyJiaHint';
 
 const Card = lazyRetry(() => import('./JiaCard').then(m => m.JiaCard), '我家资料');
-export const BirthInput = lazyRetry(() => import('./JiaCard').then(m => m.BirthInput), '生日输入框');
+export const BirthInput = lazyRetry(() => import('./BirthInput').then(m => m.BirthInput), '生日输入框');
 
 // 已存资料的用户在选日分包解析时就准备完整摘要，使用 HTML 已预取的模块。
 const savedJia = () => { try { return !!(localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')); } catch { return false; /* 禁用本地存储时按需加载 */ } };

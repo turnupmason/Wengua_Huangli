@@ -2,25 +2,30 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
+import { animalOf } from '../domain/animalOf';
+import { hint } from './hint';
+import { oftenItems, useOften } from './useOften';
+import { NO_HOUR_SAY, eventLabel, noHourSay } from '../domain/eventSay';
+export { animalOf, hint, oftenItems, useOften, eventLabel, NO_HOUR_SAY, noHourSay };
 import { byCourt } from '../domain/errand';
 import { fullMoonDays } from '../domain/fullMoonDays';
-import { Suspense, createContext, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
-import { cityName, cityZones, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
+import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
 import { helpKind, isUnsure } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
-import { fetchLeaf, fetchOften, peekKeptOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
-import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
-import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
+import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
+import { KID_EVENTS } from '../services/pickArgs';
+import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho,  useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
-import { joinLabel, localRegion, priceLine } from '../domain/products';
-import { hasNativeBridge } from '../services/platform';
-import { openAccount } from './AccountFrame';
 import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyBest, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
+import { AlmanacLock, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline } from './shell';
+export { AlmanacLock, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline };
+export { ZoneSelect } from './shell';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { BIG_IDS, yiOrder } from '../domain/plain';
 import { bjLocal, guiyueDay, jieLocalDay, noHourDay, nowClock, ymd } from '../domain/almanacShared';
@@ -66,61 +71,6 @@ export function useJiaojie(need = true): (date: string, withQi?: boolean) => str
     return whereCn() ? text : jieLocalDay(bjLocal(text, date), date);
   };
 }
-/** 点了哪一处的「重试」，同一页别的没取到的也一起再取，不用一处处点。 */
-const AGAIN = 'huangli:again';
-export const retryAll = () => { window.dispatchEvent(new Event(AGAIN)); };
-/**
- * 向服务器取一样东西：取到之前保留上一次的结果，免得页面闪。key 为 null 时不取。
- * 出错后网络恢复（online）自动再取一次；retry 给「重试」按钮用（第三轮 M-04：选日子断网恢复后仍「暂时连不上」）。
- */
-export function useRemote<T>(key: string | null, load: () => Promise<T>, peek?: () => T | null): { data: T | null; error: unknown; loading: boolean; dataKey: string | null; retry: () => void } {
-  // dk：data 是哪个 key 取到的。出错时 data 仍留着上一次的，但 dk 不跟着换（第四轮 M-02：断网翻月仍把上个月的天数当这个月的）
-  // 同步快照首帧即可用。仍执行 load 校验，但同一结果无需重绘整页。
-  // 换办事地时同一查询也需更新。未启用的查询不用读取本机设置。
-  const where = key === null ? null : chosenZone();
-  const hit = useMemo(() => key === null ? null : peek?.() ?? null, [key, where]);
-  const [state, setState] = useState<{ key: string | null; data: T | null; error: unknown; dk: string | null }>(() => ({
-    key: hit == null ? null : key, data: hit, error: null, dk: hit == null ? null : key,
-  }));
-  const [tries, setTries] = useState(0);
-  const prevKey = useRef<string | null>(null), switchedAt = useRef(0);
-  const failed = state.key === key && !!state.error;
-  useEffect(() => {
-    if (!failed) return;
-    const on = () => setTries((n) => n + 1);
-    for (const e of ['online', AGAIN]) window.addEventListener(e, on);
-    return () => { for (const e of ['online', AGAIN]) window.removeEventListener(e, on); };
-  }, [failed]);
-  useEffect(() => {
-    if (key === null) {
-      // 首次挂载时没有查询任务，保持原引用，避免整页为一组空查询再渲染一次。
-      if (state.key !== null) setState({ key: null, data: null, error: null, dk: null });
-      return;
-    }
-    let live = true;
-    const go = () =>
-      load().then(
-        (data) => live && setState(s => s.key === key && s.dk === key && !s.error && Object.is(s.data, data)
-          ? s : { key, data, error: null, dk: key }),
-        (error) => live && setState((s) => ({ key, data: s.data, error, dk: s.dk })),
-      );
-    // fix16 A20（x12）：从一个 key 换到另一个（连点「后一天」）等 0.15 秒再取；还没取就又换了的，这一个不发请求（原来连点 25 次发 133 个）
-    // 2026-12-24：隔了一会儿才换的（翻一天、换一件事）头一下马上取，0.6 秒里接着换的才等
-    const switched = prevKey.current !== null && prevKey.current !== key, quick = switched && Date.now() - switchedAt.current < 600;
-    if (switched) switchedAt.current = Date.now();
-    prevKey.current = key;
-    // 第八轮二 today#14（U8-3，x12）：WebKit 上连点一下要一百多毫秒，0.15 秒常在两下之间就发出去了；放宽到 0.3 秒（缓存里有的首帧照样先显示）
-    const t = quick ? setTimeout(go, 300) : (go(), undefined);
-    return () => {
-      live = false;
-      if (t) clearTimeout(t);
-    };
-  }, [key, tries, where]); // eslint-disable-line react-hooks/exhaustive-deps
-  // 翻日仍合并网络请求，但已预取的日期首帧就能用，避免空白 150ms。
-  const waiting = key !== null && state.key !== key;
-  const preview = waiting ? hit : null;
-  return { data: key === null ? null : preview ?? state.data, error: state.key === key ? state.error : null, loading: waiting && preview == null, dataKey: preview != null ? key : state.dk, retry: () => { setTries((n) => n + 1); retryAll(); } };
-}
 function useDaySource(date: string | null) {
   return useRemote<AlmanacLeafData>(date ? `day:${date}` : null, () => fetchLeaf(date!), () => peekLeaf(date!));
 }
@@ -138,30 +88,6 @@ export function useLeaf(date: string | null) {
  * 按选日子默认按的人（我家、为谁办、新人、店铺）由服务器同一个判定函数算，今日页不再按通用宜忌自己判。
  * 婚嫁没选新人生肖时没有结论（选日子那边也要先选），不标。days：从 date 起 8 天（「最近的好日子」也用）。
  */
-/** 这几件事按「我家」该怎么问（为谁办、哪一对）；没选新人生肖的结婚没有结论，不问。 */
-export function oftenItems(jia: Jia, today: string, ids: EventId[]): OftenItem[] {
-  if (!ids.length) return [];
-  const defaults = pickDefaultsFor(jia, today);
-  return ids.flatMap((e) => {
-    const a = defaults(e);
-    return e === 'jiaqu' && !a.couple ? [] : [{ e, couple: a.couple, zhu: a.zhu }];
-  });
-}
-export function useOften(date: string, ids: EventId[], n = 8) {
-  const [jia] = useJia();
-  const today = ymd(new Date());
-  const items = oftenItems(jia, today, ids);
-  const key = items.length ? `often:${date}:${n}:${JSON.stringify(items)}` : null;
-  const r = useRemote<OftenAnswer>(key, () => fetchOften(date, n, items), () => peekPublicOften(date, n, items) ?? peekKeptOften(date, n, items));
-  const ok = r.dataKey === key && r.data?.days[0]?.date === date ? r.data : null;
-  const cached = useMemo(() => r.loading ? peekOften(date, items) : null, [key, r.loading]);
-  const tierOn = (id: EventId, k = 0) => {
-    const i = items.findIndex((x) => x.e === id);
-    return i < 0 ? undefined : ok ? ok.days[k]?.tiers[i] : k === 0 ? cached?.[i] : undefined;
-  };
-  // fix15 T6：取不到（断网又没存过）时页面说一句「连上网后显示」
-  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && (!!r.error || r.dataKey === key), retry: r.retry };
-}
 /** 理发、洗澡、看病、考试（plain.ts smallSay 的四件）：「日常照常」那几句按这四件的等级说，和常看的同一份。 */
 export const SMALL_IDS: EventId[] = ['titou', 'muyu', 'qiuyi', 'kaoshi'];
 /** 总评、忌栏按等级说的几件（小事＋大事，plain.ts smallSay、bigSay）：宜栏以外也一起按我家取等级（第七轮 x10：总评和常看同一个结论）。 */
@@ -217,7 +143,6 @@ export function useMyLeaf(date: string | null, more: EventId[] = []): (AlmanacLe
 
 export const WEEK = '日一二三四五六';
 export const weekday = (date: string) => new Date(`${date}T12:00:00`).getDay();
-export const eventLabel = (id: EventId | 'all') => showLabel(EVENT_LIST.find((e) => e.id === id)?.label ?? '');
 /** 显示等级：诸书合看的综合等级（上吉、次吉、平、凶、大凶）。 */
 export const levelText = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'>) => tierOf(j);
 /** 一句话结论（AI 用户 u1、u5：每个日子先说能不能办，依据放后面）。 */
@@ -244,10 +169,6 @@ export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第六轮回归 C-11：看病不说「挑个好时辰」（D-0023 第 24 点：看病听医院安排，不必择时）
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
 export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
-/** 「平」但这件事的时段里没有能用的时辰：会员、免费同一句。 */
-export const NO_HOUR_SAY = '但白天没有合适的时辰：约好了的照常办，没约的另挑一天' /* 和红框「约好了的，照常办也行」一个主意（r36c-3） */;
-/** 出远门的不叫人另挑：早上那句说「照常走」（N18-X）。 */
-export const noHourSay = (ev?: string) => (ev === 'chuxing' ? '照常走，照方便的钟点出门就行' : NO_HOUR_SAY);
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
@@ -416,7 +337,6 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   );
 }
 
-export const animalOf = (gz: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])];
 /** 立春到春节之间（或春节到立春之间），页头按立春算的年和民间（过了春节才算）不一样，说一句（第五轮 H-37：除夕写「丁未羊年」像错了）。 */
 export function folkYear(f: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'yearGanzhi'>): string {
   const [y, m] = f.date.split('-').map(Number);
@@ -430,35 +350,6 @@ export function folkYear(f: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'yearG
 
 // ---------------------------------------------------------------- 断网只说一次（第六轮 M-07）
 
-/**
- * 没连上（断网、弱网、服务器忙）时同一页只说一次：日历（0）优先，其次择日（1）、预告（2）、黄历（3）、时辰（4）；其余各块不再各说一遍。
- * 连上了、服务器说这一问不对的（4xx）各块照旧各说各的。
- */
-// useReducer 的 dispatch 在组件生命周期内稳定，可同时作为登记标识和通知函数。
-const netSay = new Map<() => void, number>();
-export const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
-const isNetErr = (e: unknown) => isOffline() || (e instanceof Error && !/almanac 4/.test(e.message));
-export function useNetOnce(error: unknown, rank: number): boolean {
-  const [, force] = useReducer((x: number) => x + 1, 0);
-  const active = !!error && isNetErr(error);
-  useLayoutEffect(() => {
-    // 在线挂载日签时无需通知整个月历重新渲染。只让实际需要断网提示的块参与排序。
-    if (!active) return;
-    netSay.set(force, rank);
-    netSay.forEach((_, notify) => notify());
-    return () => {
-      netSay.delete(force);
-      netSay.forEach((_, notify) => notify());
-    };
-  }, [active, rank, force]);
-  if (!active) return true;
-  let first: (() => void) | undefined;
-  let best = Infinity;
-  for (const [notify, priority] of netSay) {
-    if (priority < best) { best = priority; first = notify; }
-  }
-  return !first || first === force;
-}
 
 /** 做寿材、修生基（给在世的人办的后事，第八轮 T7.7）。 */
 export const LIVING_LABELS = new Set(['合寿木', '开生坟', '做寿材', '修生基', '裁寿衣' /* 第十轮复测 p05-7：19 岁的人看到「对你来说，裁寿衣就不太合适」 */]);
@@ -640,29 +531,6 @@ export function noChongWho(jia: Jia): string {
   if (!jia.birth && !jia.nvBirth && ppl.length) return [...new Set(ppl.map(([n]) => n))].slice(0, 3).join('、');
   return ppl.length === 1 ? `${ppl[0][0]}（属${animalOf(ppl[0][1])}）` : who === '你' || jia.single ? `${who}和家里人` : '家里人';
 }
-/** 免费用户看到的锁：说明会员能看什么。 */
-/** 会员锁。不给 action 时按钮写「免费试 7 天」（joinLabel），打开账号页（未登录先登录）。 */
-export function AlmanacLock({ title, text, action = { label: joinLabel(title), onClick: () => openAccount('join') } }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
-  return (
-    <div className="alm-lock">
-      <p className="alm-lock-title"><span className="alm-lock-badge">会员</span>{tidy(title)}</p>{/* 徽标不交给 tidy：tidy 的不断行 span 也被徽标样式选中，「还能看」画成黑块（走查 2026-12-20） */}
-      {/* 改版：「；」分开的几样做成勾选清单，最后一句（免费照常有的）另起小字；原文一字不改 */}
-      {(() => {
-        const [body, ...tail] = text.split('。').filter(Boolean);
-        const items = body.split('；');
-        return items.length < 2 ? <p className="alm-lock-text">{tidy(text)}</p> : (
-          <>
-            <ul className="alm-lock-list">{items.map((t) => <li key={t}><span>{tidy(t)}</span></li>)}</ul>{/* li 是两栏网格，tidy 返回几段，包一层才不被拆进各格 */}
-            {tail.length > 0 && <p className="alm-lock-text">{tidy(`${tail.join('。')}。`)}</p>}
-          </>
-        );
-      })()}
-      <p className="alm-lock-price">{tidy(priceLine(hasNativeBridge() ? null /* App 里商店自己显示当地价，不写「约合」 */ : localRegion(), hasNativeBridge() /* App 里试用那句照苹果的规矩说，和开通卡同一句（D-0047 第 80 条） */))}</p>
-      {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
-    </div>
-  );
-}
-
 const NOT_SAVED = '未能保存，仍用原时区。请检查本机存储设置。';
 const reloadIf = (ok: boolean) => { if (ok) location.reload(); else alert(NOT_SAVED); };
 /** 海外等级和北京不同的那天（第七轮 C1）：说一句，旁边就给「改按北京时间」。第十一轮 r12-3：只改这几件事，别的页不跟着变；events 不给就是选日子正看的那件。 */
@@ -681,27 +549,6 @@ export function EventZoneNote({ events, names }: { events: string[]; names: stri
   return <p className="alm-why-note zl-local">{tidy(`${names}按北京时间算，别的照你这边的钟点。`)}<button type="button" className="zl-where" onClick={() => reloadIf(setEventWhere(events, null))}>改回你这边的钟点<span className="go" aria-hidden="true"> ›</span></button></p>;
 }
 /** 人在海外：时辰按哪里的钟点排（第六轮回归 O-02）。切换后整页重开，时辰、交节前后都重算。D-0024 第 25 点：改的是当前这一套「我家」。 */
-const zones = cityZones();
-export function ZoneSelect() {
-  const [error, setError] = useState(false);
-  const current = chosenZone();
-  // 不同浏览器列出的 IANA 别名可能不同，要保留已保存的有效值。
-  // 第八轮 D11：和「跟随设备」同一处的不再列第二次（吉隆坡出现两次）；已存的不在常用表里的照留一项
-  const device = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  const list = zones.filter((zone) => zone !== device || zone === current);
-  const options = current && !zones.includes(current) ? [current, ...list] : list;
-  return <label className="work-zone">办事地时区
-    <select aria-label="办事地时区" value={current ?? ''} onChange={e => {
-      if (setZone(e.target.value)) location.reload();
-      else setError(true);
-    }}>
-      <option value="">跟随设备（{cityName(Intl.DateTimeFormat().resolvedOptions().timeZone || '本地')}）</option>
-      {options.map(zone => <option key={zone} value={zone}>{zones.includes(zone) ? cityName(zone) : '已选的时区'}</option>)}
-    </select>
-    {!current && !overseas() && <span className="zone-cn">{tidy('西藏、新疆也按北京时间，手表几点就看几点。') /* N18-6、N18-C */}</span>}
-    {error && <span role="alert">未能保存，仍用原时区。请检查本机存储设置。</span>}
-  </label>;
-}
 /** 第十一轮 r12-3：在选日子里换的只管这一件事；在今日页换的是全部，写明「以后全部」，旁边能退回。 */
 export function WhereLine() {
   const cn = whereCn();
@@ -813,95 +660,3 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
   );
 }
 
-/** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
-// 分包连接一直挂起时，入口骨架已经移除，原有的加载失败处理也不会触发。
-// 保留原请求，迟到的响应仍能直接打开。只有用户主动重试才刷新当前地址。
-export function Opening({ name }: { name: string }) {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSlow(true), 10000);
-    return () => window.clearTimeout(timer);
-  }, []);
-  return (
-    <p className="alm-state" role="status">
-      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>{hasNativeBridge() ? '再试一次' /* App 里没有「刷新」这个说法 */ : '刷新重试'}</button></> : tidy(`正在打开${name}…`)}
-    </p>
-  );
-}
-
-/** retry：重新取这一块（lazyRetry 给）；auto：断网时没取到的，现在已连上网就自动再取一次。 */
-export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean }) {
-  // 网络回来自动再试（第四轮 M-07：选日子会自动，推算、典籍要手点）
-  useEffect(() => {
-    if (auto && navigator.onLine) return retry();
-    window.addEventListener('online', retry);
-    // 第九轮 D6（v1-B2）：弱网（设备一直算「在线」）不会发 online，回到前台、每 20 秒也自动再试一次
-    const vis = () => { if (document.visibilityState === 'visible' && navigator.onLine) retry(); };
-    document.addEventListener('visibilitychange', vis);
-    const t = setInterval(() => { if (navigator.onLine) retry(); }, 20_000);
-    return () => { window.removeEventListener('online', retry); document.removeEventListener('visibilitychange', vis); clearInterval(t); };
-  }, [retry, auto]);
-  return (
-    <p className="alm-state is-error" role="alert">
-      这一页没打开：网络可能断了或太慢，连上网会自动再试。<button type="button" onClick={retry}>重试</button>
-    </p>
-  );
-}
-
-/**
- * 按需加载的栏目：没取到时显示 ChunkFailed；连上网或点「重试」只重新取这一块，不整页重载
- * （第五轮 M-19：原来连网就整页重载，和刚点的栏目抢，落回断网时那一页）。只是这一块没取到的，再取能成（Chromium、WebKit 实测）。
- */
-const reload = () => location.reload();
-/** preload：先在空闲时取好；取好以后直接画，不再经过 Suspense（第六轮 J-06：React 收起 Suspense 占位至少要 300ms，点进去仍先停在「正在打开…」）。 */
-/** wait：这一块到之前先占着的位置，和它本身一样高（不给就写「正在打开…」），免得到了以后把下面顶开。 */
-export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string, wait?: ReactNode) {
-  // 预取、实际挂载和多个实例共享同一次请求。失败不缓存，重试只重取这个模块。
-  let ready: ComponentType<P> | null = null;
-  let pending: Promise<void> | undefined;
-  const request = () => pending ??= load().then((c) => { ready = c; }).finally(() => { pending = undefined; });
-  function useChunk(active = true) {
-    const [attempt, again] = useReducer((n: number) => n + 1, 0);
-    const [failed, setFailed] = useState<{ attempt: number; offline: boolean } | null>(null);
-    const [, refresh] = useReducer((n: number) => n + 1, 0);
-    const R = ready;
-    // 已显示加载提示时，模块到达后直接更新。避免 Suspense 继续保留提示约 300ms。
-    useLayoutEffect(() => {
-      if (R || !active) return;
-      let live = true;
-      if (ready) refresh();
-      else void request().then(() => { if (live) refresh(); }, () => {
-        if (!live) return;
-        const offline = !navigator.onLine;
-        if (!offline && attempt) reload();
-        setFailed({ attempt, offline });
-      });
-      return () => { live = false; };
-    }, [R, attempt, active]);
-    return {
-      Component: R,
-      error: failed?.attempt === attempt ? <ChunkFailed retry={again} auto={failed.offline} /> : null,
-    };
-  }
-  function Retry(props: P) {
-    const { Component: R, error } = useChunk();
-    if (R) return <R {...props} />;
-    return error ?? wait ?? <Opening name={name ?? '页面'} />;
-  }
-  Retry.useChunk = useChunk;
-  Retry.preload = () => ready ? Promise.resolve() : request().catch(() => {});
-  return Retry;
-}
-
-/** 表单标签：「问题（提示）」拆成问题＋下一行小字提示，括号不要；以「必填」开头的提示标赭色 */
-export const hint = (t: string) => {
-  let i = t.indexOf('（');
-  const end = t.endsWith('）');
-  // 提示在结尾：从后往前找配对的「（」，称呼里的括号（「丈夫（爸爸）的生日（建议填）」）留在问题里
-  if (end) for (let k = t.length - 1, d = 0; k >= 0; k--) if (t[k] === '）') d++; else if (t[k] === '（' && !--d) { i = k; break; }
-  // 第九轮 D7（v5-T3）：「妻子（妈妈）的出生地」的括号是称呼，不是提示，不拆成「妻子」「妈妈的出生地」两截
-  if (!end && i > 0 && t[t.indexOf('）', i) + 1] !== '：') return t;
-  // 括号拆到第二行后就不要了：「（选填）：店铺……」→「选填：店铺……」
-  const rest = end ? t.slice(i + 1, -1) : t.slice(i + 1).replace('）', '');
-  return i <= 0 ? t : <>{t.slice(0, i)}<small className={`alm-jia-hint${rest.startsWith('必填') ? ' is-must' : ''}${rest.length <= 3 ? ' is-inline' : '' /* 设计复审 g3-A1：「选填」这类两三个字的跟在标签同一行，同一排的标签不再一高一低 */}`}>{tidy(rest)}</small></>;
-};

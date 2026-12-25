@@ -18,6 +18,7 @@ import { MON_CN } from '../src/domain/xiaoliuren';
 import { tidy } from '../src/ui/tidy';
 import { lvOf, noTip } from '../src/ui/dianji/tools/DonggongTool';
 import { bookSay } from '../src/ui/dianji/tools/ChuxingTool';
+import { toolsSrc } from './toolsSrc';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
@@ -113,13 +114,13 @@ describe('P2 哪年哪月动工（F33：逐日≥平才算能动工；没选兼�
     expect(src('src/ui/dianji/tools/DonggongTool.tsx')).toMatch(/usePlace\(jia, 'xiuzao'\)/);
     expect(src('src/ui/dianji/tools/XiufangTool.tsx')).toMatch(/usePlace\(jia, 'dongtu'\)/);
     expect(src('src/ui/dianji/tools/AnzaoTool.tsx')).toMatch(/usePlace\(jia, 'anzao'\)/);
-    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/usePlace\(jia, 'anmen'\)/);
+    expect(toolsSrc()).toMatch(/usePlace\(jia, 'anmen'\)/);
   });
 });
 
 describe('P3 房子朝向配日子', () => {
   it('室内装修不要求选朝向；降两步分开写；列表标月忌；说明不再说「同一套判断」', () => {
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).toMatch(/!form\.shan && form\.event !== 'zhuangxiu'/);
     expect(t).toContain('，又有几条旧讲究说这天不太好'); // 合并组 E T1.5（x9：不逐级报「本来是平……降成凶」）：旧书讲究那一步仍分开说，不再写「再降到」（原断言）
     expect(t).toMatch(/逢月忌日（初五、十四、廿三）/);
@@ -183,7 +184,7 @@ describe('P4 解梦配句', () => {
     expect(LEFT.get(zg[0])).toBe(0);
   });
   it('页面：不出「另外 0 句」；周公没对上时直说；三行白话不截半句', () => {
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).not.toMatch(/另外 \$\{zgClose\.length - topShown\.size\} 句/);
     expect(t).toMatch(/《周公解梦》对上的/); // 第十轮 F3：原句收在这一折里；没对上时答案卡写「老书里没有说到这个情形」
   });
@@ -267,7 +268,7 @@ describe('P9 起名、P10 本命、P11 古书论日、P13 零碎', () => {
     expect(t).toMatch(/wifeLead\(jia\)/);
   });
   it('古书论日：大忌日写明《禽星易见》；适合做注明一部书的说法', () => {
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).toMatch(/《禽星易见》另有一说，书里说诸事不宜，仅供参考/);
     expect(t).not.toContain('说反的没有列'); // 不解释给自己人听（第三十三批）
   });
@@ -280,7 +281,7 @@ describe('P9 起名、P10 本命、P11 古书论日、P13 零碎', () => {
 describe('P12 门水（F35 按书计票）', () => {
   it('《永吉通书》两处只算一票：坐乾取《罗经解定》《铅弹子》都说的乙、丙', () => {
     expect(menMain(menshui('乾')).hq).toEqual(['乙', '丙']);
-    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/一部书算一次，同一部书说了两处也只算一次/);
+    expect(toolsSrc()).toMatch(/一部书算一次，同一部书说了两处也只算一次/);
   });
 });
 

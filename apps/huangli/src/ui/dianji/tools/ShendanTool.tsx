@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from 'react';
 import { readFamily } from '../../../services/family';
 import { tidy, tidyUser } from '../../tidy';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { MON_CN, dayCn } from '../../../domain/xiaoliuren';
 import { follow } from '../../../domain/fanti';
 import { BEIDOU_BAYUE, BEIDOU_MONTHLY, findShen, inRange, jieCaishen, nextDays, shendanDay, shendanMonth, shenKey, zhaiDays, type DayInfo, type LunarDay } from '../../../domain/shendan';
@@ -15,9 +15,9 @@ import './Shendan.css';
 import { DateBox } from '../../DateBox';
 import { CalendarButton } from '../../AddToCalendar';
 import { SHEN } from '../../../domain/lunarNext';
-import { hasNativeBridge } from '../../../services/platform';
+import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
 import { SettingsLink } from '../../NoNotify';
-import { firstEve, NO_NOTIFY, readRemind, saveRemind, turnOn, useRemind } from '../../../services/remind';
+import { firstEve, readRemind, saveRemind, turnOn, useRemind } from '../../../services/remindStore';
 
 type Mode = 'day' | 'month' | 'name';
 type F = { mode: Mode; date: string; name: string };

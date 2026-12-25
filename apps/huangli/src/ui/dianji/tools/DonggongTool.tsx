@@ -7,7 +7,7 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { tidy, Zw } from '../../tidy';
 import { stays } from '../../../services/stays';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { JIAZI, ZHI } from '../../../domain/ganzhi';
 import { lichunYear } from '../../../domain/lichun';

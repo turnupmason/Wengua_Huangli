@@ -2,8 +2,16 @@
  * 判语的白话（创始人 2026-12-06：「写的东西看不懂，是不是直接古籍抓出来的」）。
  * 服务器给的综合依据与《玉匣记》判语是原文或术语；这里译成一般人看得懂的话，原文另在「看原文」里照列。
  */
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, nianSay, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
+import { yearSlow } from './hunSay';
+export { yearSlow };
+import { bigBad, laoJi } from './laoJi';
+export { bigBad, laoJi };
+import { LABEL_ID, groupOf, isSang } from './eventGroup';
+export { isSang };
+import { EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, nianSay, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
 import { commonYi } from './digest';
+import { HE_SHANG, oneVoice, taishenSay } from './voice';
+export { HE_SHANG, oneVoice, taishenSay };
 /** 节气月是哪一段：和屏上的农历月不是一回事，只写起止节气（N25-3）。 */
 export const SPAN: Record<string, string> = { 正: '立春到惊蛰', 二: '惊蛰到清明', 三: '清明到立夏', 四: '立夏到芒种', 五: '芒种到小暑', 六: '小暑到立秋', 七: '立秋到白露', 八: '白露到寒露', 九: '寒露到立冬', 十: '立冬到大雪', 十一: '大雪到小寒', 十二: '小寒到立春' };
 
@@ -39,28 +47,6 @@ export function taishenPlain(now: string, day: string): string {
   const m = /^这天在.+?；农历这个月在[^。；]+/.exec(t);
   const s = m && taishenSay(`${m[0]}。`, day);
   return s ? `${s.day}；${s.month}${t.slice(m![0].length)}` : t;
-}
-/** 现代家里多半没有的几样（胎神歌诀里的旧物）。 */
-const OLD_HOME = /石碓|石磨|鸡窝|仓库|仓房/;
-/**
- * 胎神说成「今天家里能不能动」（第十轮 p14-5）：原来写「在石碓石磨一带、屋外正南方」，不知道到底能不能打孔。
- * now 是今日资料那一句「这天在A、B一带、屋外正南方；农历这个月在C。……」。day：这天；month：这个月；old：提到旧物时补一句。
- */
-/** top：今日页首屏一行放得下的短句（第十一轮）。 */
-export function taishenSay(now: string, day: string): { day: string; month: string; old: string; top: string } | null {
-  const m = /^这天在(.+?)一带、(.+?)；农历这个月在(.+?)。/.exec(now.replace(/（舂米的石臼）/g, ''));
-  if (!m) return null;
-  const at = m[1].split('、');
-  const olds = at.filter((x) => OLD_HOME.test(x));
-  const home = at.filter((x) => !OLD_HOME.test(x));
-  const out = m[2].startsWith('屋外');
-  const spot = [...home, ...(out ? [] : [m[2]])].join('、');
-  return {
-    day: spot ? `${day}胎神在${spot}：这里先别打孔、钉钉子、搬重物，别处照常` : `${day}胎神在屋外，家里照常收拾、打扫`,
-    top: spot ? `胎神在${spot}：别打孔、别搬重物` : '胎神在屋外，家里照常收拾',
-    month: `这个月${m[3]}也别拆改、挪动`,
-    old: olds.length ? `书上还写了${olds.join('、')}，现代家里没有就不用管。` : '',
-  };
 }
 /** 老黄历、通胜上的叫法（第四轮 H-14）：现代说法后面小字带上；叫法一样或一看就懂的不带。 */
 export const OLD_NAME: Record<string, string> = {
@@ -113,14 +99,11 @@ export function starPlain(star: string): { name: string; text: string; good: boo
 }
 
 // 宜栏与总评的先后（第二轮试用 n2、n5）：填了「我家」后宜的项数变多、丧葬排到前头。判定不改，只改挑哪几项说、怎么排。
-const LABEL_ID = new Map(EVENT_LIST.map((e) => [e.label, e.id]));
-const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.includes(LABEL_ID.get(label)!))?.label;
 /** 总评优先挑的常用事（按这个次序）。 */
 // 理发、洗浴这类日常小事也排前头（第四轮 H-10：理发剃头在第 40 多项，要「展开全部」）
 // 第五轮 H-01：认亲结拜（会亲友）、考试、学手艺也算常见
 const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'kaoshi', 'caiyi', 'qiuyi', 'muyu', 'jiebai', 'xueyi'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
-export const isSang = (label: string) => groupOf(label) === '丧葬' || groupOf(label) === '修坟寿材';
 /**
  * 宜栏按常用程度排：常用事（COMMON 的次序）在前，其次别的，再次丧葬，农事畜牧最后；同一档照原来的好坏次序（第三轮 H-03、H-04：
  * 填了「我家」后宜项变多、安葬排到最前；总评说「宜搬家」，前 8 项里却找不到）。
@@ -153,10 +136,6 @@ export function yiTop(yi: string[]): string[] {
   return rest.length ? rest : yi;
 }
 
-/** 宜忌里的月忌、杨公忌（老说法里诸事不宜的日子）。 */
-export const laoJi = (ji: string[]) => (ji.includes('月忌日') ? '月忌' : ji.includes('杨公忌日') ? '杨公忌' : '');
-/** 大事都不宜的日子：诸事不宜、月忌、杨公忌、破日。忌栏、好时辰同一种写法（第十轮复测 p27-3：同是破日，1/3 摊开「展开全部 116 项」）。 */
-export const bigBad = (ji: string[]) => ji.includes('诸事不宜') || !!laoJi(ji) || ji.some((x) => x.startsWith('月破'));
 
 /**
  * 撕页一句总评（创始人 2026-12-07「加一句总评」）：只用撕页已有的百事忌、黄黑道与当天宜忌，不另立规则。
@@ -484,8 +463,6 @@ export const minnanJi = (cautions: string[]) => cautions.some((c) => /《剋择�
 export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
 /** 行嫁月表两说并列（第三轮 F-32）：家庭用户折叠里看一次，不在每个候选日重复。 */
 export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；官修《协纪辨方书》和胡晖《选择求真》都认为不可靠、不取。对家里人不利的月份照通书避一避；「大利月」只作参考，不算这天的好处。';
-/** 婚凶年只这么说，各页同一句（D-0039）；calendarShare 转出给分享、合婚、日课用。 */
-export const yearSlow = (y: number | string) => `${y}年有老讲究说新人宜缓，讲究的先问长辈`;
 /** 同上，那条老讲究的化解（服务器原话写「今年是新人的婚凶年（男厄、女产年）：」）。 */
 export const slowCure = (t: string) => t.replace(/^今年是新人的婚凶年（[^）]*）：/, '说新人宜缓的那条老讲究可以化解：');
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */
@@ -513,14 +490,6 @@ export function kzShort(w: string): string {
   const light = m[1] || m[3] === '，降一等' || rest.every((x) => /周堂/.test(x)); /* 周堂类最多降一等（D-0025 追加），不说「诸事难成」 */
   return [...ming, rest.length ? `${jc.length ? `这天是${jc.join('、')}${sha.length ? '，' : ''}` : ''}${sha.length ? `${jc.length ? '又逢' : '老通书说这天逢'}${sha.map((x) => `「${x}」${gloss.get(x) ?? (x.endsWith('周堂的凶位') ? '（按农历日子八天轮一回，这天轮到不好的一格）' : '')}`).join('').replace(/^「属(.)的人本命三杀(日又相刑)?」$/, (_m, a: string, y?: string) => `「三杀」（一种凶煞），犯属${a}的人${y ? '，又相刑' : ''}`)}` : ''}${light ? '，稍有不利' : sha.length && !sha.every((x) => /^[甲乙丙丁戊己庚辛壬癸]日$/.test(x)) /* 「丁日」只忌这一件，不叫诸事难成（r05-30-6） */ ? '，诸事难成' : '，这件事不宜用'}` : '', shi.length ? `这天有${shi.join('、')}，当地能看见；老通书说日月食当天不宜办事` : ''].filter(Boolean).join('；') + (m[3] ?? '');
 }
-/**
- * 一段话里同一个开头只说一次（2026-12-17 创始人：「怎么一直重复老通书说，这太脚本机械化」）：
- * 第二次起「老通书说这天逢」「这天逢」改成「又逢」。
- */
-export const oneVoice = (s: string) => {
-  let seen = false;
-  return s.replace(/(^|[；，。])(?:老通书说)?这天逢/g, (all, sep: string) => (seen ? `${sep}又逢` : ((seen = true), all)));
-};
 /** 《剋择讲义》那句留着句尾给 kzShort 分轻重；别的句子照旧先去掉「，降一等」（hunPlain 会把婚凶年的句尾改写）。 */
 const kzKeep = (w: string) => (w.startsWith('《剋择讲义》') ? w : w.replace(/，降一等$/, ''));
 /** 「命正冲天嗣」一类是推命的行话，备孕、怀孕的看了害怕：只说老书讲的是哪方面不太顺（第十轮复测 z7-N3；意思照《剋择讲义》六十女、D-0037 Q5）。 */
@@ -656,8 +625,6 @@ const cleanup = (s: string) =>
     .replace(/(按上个月算这天犯[^「]*?)，只到「/g, '$1，会落到「') // 第五轮 A-45：犯了几条之后的「只到」也改
     .replace(/[；，]+$/, '');
 
-/** 河上翁杀两部书说法不同，各处都用这一句，放不下的只用前半句：《剋择讲义》即「回头贡杀」，杀的是本命；《造命宗镜集》卷十一「犯者男家退财、女家穷」。 */
-export const HE_SHANG = '老书说对本人不利，也有说两家破财';
 /** 《剋择讲义》六十女所犯名目的一句解释；分享、详情的「时辰不要选」（share.ts）同一份。 */
 export const SIXTY: Record<string, string> = { 反目: '老书说夫妻失和', 箭刃: '老书说不吉', 夫星绝墓死: '老书说对丈夫不利', 孤辰寡宿: '老书说主孤独', 河上翁杀: HE_SHANG.split('，')[0], 天嗣绝墓死: '老书说对子嗣不利' };
 

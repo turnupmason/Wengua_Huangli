@@ -71,9 +71,11 @@ describe('典籍阅读', () => {
     }
   });
   it('从宽表横滑到末列，切换路由时旧文档不覆盖进度，续读回到末列', async () => {
+    // 宽不宽在表画出来那一刻量（真浏览器里尺寸一变还会再量），假尺寸要先摆好
+    let full = 800;
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(() => full); vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300);
     const view = render(<Markdown src={src} path={path} links={links} toc />);
     const table = document.querySelector<HTMLElement>('.dj-table')!;
-    Object.defineProperties(table, { scrollWidth: { value: 800 }, clientWidth: { value: 300 } });
     table.scrollLeft = 500;
     fireEvent.scroll(table);
     await waitFor(() => expect(readingPosition()?.x).toBe(1));
@@ -86,9 +88,9 @@ describe('典籍阅读', () => {
     await new Promise(requestAnimationFrame);
     expect(readingPosition()?.x).toBe(1);
     view.unmount();
+    full = 900;
     render(<Markdown src={src} path={path} links={links} line={11} toc />);
     const again = document.querySelector<HTMLElement>('.dj-table')!;
-    Object.defineProperties(again, { scrollWidth: { value: 900 }, clientWidth: { value: 300 } });
     await waitFor(() => expect(again.scrollLeft).toBe(600));
   });
   it('可用繁体查找长篇目录中的简体表名并跳转', () => {
