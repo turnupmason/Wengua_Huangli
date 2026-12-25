@@ -70,6 +70,13 @@ export const setPicked = (event: EventId, date: string | null, name?: string): b
 /** 再加一天，原来的留着。 */
 /** out：换掉的那几天，和新的一次存：分两次存，旧那天放进过手机日历的记号就没了（r12-N1）。 */
 export const addPicked = (event: EventId, date: string, name?: string, out: string[] = []): boolean => save(event, [...new Set([...(readPicked()[event] ?? []).filter((d) => !out.includes(d)), date])].sort(), name);
+/** 改这一天的叫法（homeLine.ts renameDay 用），日子和等级不动。手机日历里那条还是旧名字：算没放过，好再放一次换掉。 */
+export function namePicked(e: EventId, d: string, name: string): boolean {
+  const all = infos(), k = `${e}|${d}`;
+  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], n: name, c: undefined, h: undefined, w: undefined } })); } catch { return false; }
+  window.dispatchEvent(new Event(EVT));
+  return true;
+}
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
