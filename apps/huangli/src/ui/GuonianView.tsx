@@ -72,7 +72,7 @@ export function GuonianView() {
       <h1>过年安排</h1>
       <p>{tidy(left > 0 ? `${g.spring.slice(0, 4)}年大年初一是${mdOf(g.spring)}（${weekOf(g.spring)}），还有 ${left} 天。` : '过年好。元宵以前还有这些日子。')}</p>
       {sheet && !sheet.off && <AbroadYear x={sheet} today={today} redo={redo} />}
-      {q.get('k') === 'far' && today < g.eve && <p>{tidy(eveFar(!!eveHome(g.eve)))}</p>}
+      {q.get('k') === 'far' && today < g.eve && <p>{tidy(eveFar(away))}</p>}
       {top && <section className="home-days is-card"><h2>{tidy(leftSay(top.name, gap(top.date, today), true))}</h2>{list([top])}{top.key.startsWith('xiaonian') && <ZaoPick />}</section>}
       {today < g.eve /* 除夕当天从日历点进来，先看除夕那段（r08h-4） */ && gap(g.eve, today) < 40 && <Before today={today} eve={g.eve} jia={jia} />}
       <section className="home-days is-card">

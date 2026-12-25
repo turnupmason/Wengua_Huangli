@@ -305,7 +305,8 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     // 非说不可的加起来放不下，头一句说短的；有问题的晚上还放不下，换后面一句（节日后面的「冲你」）
     const fits = (s: string) => more.reduce((n, [v, k]) => n + (k ? 0 : v.length), s.length) <= LINE, first = (two ? [how, ...(how ? tail.filter((v) => v.includes('冲')) : [])] : [how]).flatMap((v) => [v, headShort(v)]).find(fits) ?? (two ? '' : headShort(how));
     if (two && !first && !q.startsWith('明天')) { if (own) more[1][0] = `明天${own}`; else if (!clock && hours) more[2][0] = `明天${hours}`; else more[more.length - 1][0] = `${alone}点开看。`; } // 说明天的话，字上要有「明天」（D-0047 第 116 条）
-    add(nian && !memo.has(x.d) && !night /* 前一晚有「明天是除夕，春联今晚找出来」，让它 */ ? 1 : 3 /* 除夕到初三，那句自己当标题，不缩在「初五还有 3 天」后面 */, { at, say: brief, title: `${night ? '明天' : ''}${x.w}，农历${x.l}${x.n || x.u ? `，${x.n || x.u}` : ''}`, body: packed([[first, 0], ...more]), hash: go ? `#/pick?e=chuxing&m=${t.next!.slice(0, 7)}&d=${t.next}` : why ? `#/today?d=${x.d}&why=1` : `#/today${[src.talks?.some((v) => v.k) && 'me=1', night && 'eve=1' /* 点开先给明天的 */].filter(Boolean).join('&').replace(/^(?=.)/, '?')}`, daily: true });
+    const body = packed([[first, 0], ...more]), asked = body.includes('？点开看'); // 那一问放不下、没写进正文的，点开照平常看
+    add(nian && !memo.has(x.d) && !night /* 前一晚有「明天是除夕，春联今晚找出来」，让它 */ ? 1 : 3 /* 除夕到初三，那句自己当标题，不缩在「初五还有 3 天」后面 */, { at, say: brief, title: `${night ? '明天' : ''}${x.w}，农历${x.l}${x.n || x.u ? `，${x.n || x.u}` : ''}`, body, hash: go ? `#/pick?e=chuxing&m=${t.next!.slice(0, 7)}&d=${t.next}` : why && asked ? `#/today?d=${x.d}&why=1` : `#/today${[src.talks?.some((v) => v.k) && 'me=1', night && 'eve=1' /* 点开先给明天的 */].filter(Boolean).join('&').replace(/^(?=.)/, '?')}`, daily: true });
   }
   if (r.moon) for (const x of src.moons ?? []) add(2, { ...(r.moonAt ? { own: true } : {}), at: `${plus(x.date, -1)}T${r.moonAt ?? '20:00'}`, title: `明天是${x.lunar}`, tail: `明天是${x.lunar}，要上香、吃斋的先备好。`, body: /^(正月|大年)初一$/.test(x.lunar) ? '要上头香、拜神、吃斋的，今晚先备好。' : MOON_EVE[/初一$/.test(x.lunar) ? 0 : 1][Math.floor(Date.parse(x.date) / 2592e6) % 3] /* 一个月一换 */, hash: `#/tuisuan/shendan?d=${x.date}` });
   if (r.moon && r.moonAm) for (const x of src.moons ?? []) add(2, { ...(r.moonAmAt ? { own: true } : {}), at: `${x.date}T${r.moonAmAt ?? morning}`, title: `今天${x.lunar}`, tail: `今天${x.lunar}，记得上香、吃斋。`, body: MOON_DAY[Math.floor(Date.parse(x.date) / 1296e6) % 3], hash: `#/tuisuan/shendan?d=${x.date}` }); // 晚上忙的，当天早上再说一声（r05e-3）
@@ -331,5 +332,6 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   const list = oneEach(out.filter((x) => x.at), rung, names).filter((x) => x.at > now).sort((a, b) => pri(a) - pri(b) || byTime(a, b)).slice(0, MAX_NOTICES).sort(byTime);
   // 手机最多排这么多条：每天一句排到头的那条说明白，不悄悄停（L04-6）
   const last = list.filter((x) => x.say).pop();
-  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x.hash, body: x === last ? `${fitTo(LINE - 17 /* 后面这句的字数 */, x.body)}往后的，打开一下 App 才接着说。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
+  const cut = last ? fitTo(LINE - 17 /* 后面这句的字数 */, last.body) : '';
+  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x === last && !cut.includes('？点开看') ? x.hash.replace(/&why=1$/, '') /* 那一问截掉了，点开也不展开 */ : x.hash, body: x === last ? `${cut}往后的，打开一下 App 才接着说。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
 }

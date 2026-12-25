@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eventMonth, leafAnswer } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
-import { YANKE_FEST } from '../src/domain/almanacShared';
+import { YANKE_FEST, tierOf } from '../src/domain/almanacShared';
 import { festLead, folkLead } from '../src/domain/plain';
 import { nianOf } from '../src/domain/talk';
 import { festOpen, todayShare, westOf } from '../src/domain/todayShare';
@@ -15,6 +15,8 @@ import { briefWhy, drawDayShort, drawShareImage, drawSheetImage, drawTodayImage,
 import { lookAt, looksOf, nextOf, setPreviewReady, showPreview } from '../src/domain/shareDelivery';
 import { drawScene, drawShun, drawWord, lookName, sceneOf } from '../src/domain/shareLooks';
 import { MONTHS, SCENES } from '../src/domain/shareScenes';
+import { shareText } from '../src/domain/share';
+import { appPage } from '../server/sharePage';
 import { shunMonth, type Shuns } from '../src/domain/shun';
 import { shareSays } from '../src/services/talk';
 import { DayDetail } from '../src/ui/DayDetail';
@@ -155,7 +157,7 @@ describe('选日子的图', () => {
   it('看病那天不算好：盖「照常办」，不写「不宜」；照习俗开市的不写等级；不宜的先说换到哪天', async () => {
     open({ event: 'qiuyi', word: '拔牙', previewTier: '凶' });
     const bad = await image(), got = drawn((c) => drawDayShort(c, bad));
-    expect(got.all).toContain('照常办'); expect(got.all).toContain('看病、手术听医院安排'); expect(got.all).not.toContain('不宜');
+    expect(got.all).toContain('照常办'); expect(got.all).toContain('照定好的时间去'); expect(got.all).toContain('证件、病历先放一起'); /* 日子别人定的，原来写「看病、手术听医院安排」和等级 */ expect(got.all).not.toContain('不宜');
     cleanup(); cards.length = 0;
     open({ event: 'kaiye', date: '2027-02-10', asIs: true, shareNote: ['老店年后开门照习俗开，不用挑', '新店头一次开张的，另挑日子'], previewTier: undefined });
     const shop = await image();
@@ -254,5 +256,41 @@ describe('第二轮四处', () => {
     localStorage.setItem('huangli.zuoqi', '"2027-01-10"');
     expect(festOpen(f('2027-05-09')) + festOpen(f('2027-06-20'))).toBe('');
     expect(festOpen(f('2028-06-18'))).toMatch(/祝天下爸爸/); // 过了一年
+  });
+});
+
+describe('日子别人定的（考试、面试、看病、手术、体检、打疫苗、入职、开庭）：发出去只说照定好的时间去', () => {
+  const BAN = /凶|不宜|没有好时辰|没有能用|另挑|能改的|换到|可考虑|诸事|冲[属鼠牛虎兔龙蛇马羊猴鸡狗猪]|这天行不行/;
+  const SET = [['kaoshi', '考试', '证件、文具'], ['kaoshi', '考试面试', '证件、文具'], ['kaoshi', '面试', '证件、简历'], ['qiuyi', '看病', '证件、病历'], ['qiuyi', '手术', '证件、病历'], ['qiuyi', '体检', '证件、病历'], ['qiuyi', '打疫苗', '接种本'], ['shangren', '入职', '要带的装进包里'], ['susong', '开庭', '证据、材料']] as const;
+  it('一整个月：短图、长图、复制的字、链接卡片都是「照定好的时间去」加前一晚备什么；不是好日子的盖「照常办」', () => {
+    for (const [ev, name, eve] of SET) for (const j of eventMonth('2027-01', ev).days) {
+      const o = { date: j.date, eventLabel: name, judged: j, ev } as never, x = { ...shareImageContent(o), qr: 'https://wengualabs.com/huangli/s/x' }, good = /吉/.test(tierOf(j)), at = `${name} ${j.date} ${tierOf(j)}`;
+      for (const draw of [drawDayShort, drawShareImage]) {
+        const got = drawn((c) => draw(c, x));
+        expect(got.all, at).toContain('照定好的时间去'); expect(got.all, at).toContain(eve); expect(got.all, at).not.toMatch(BAN);
+        expect(got.all.includes('照常办'), at).toBe(!good); expect(wrong(got), at).toEqual([]);
+      }
+      const t = shareText(o); expect(t.split('\n')[1], at).toBe('照定好的时间去'); expect(t, at).toContain(eve); expect(t, at).not.toMatch(BAN);
+      if (j.date > '2027-01-06') continue;
+      for (const free of ['凶', '平', undefined]) expect(shareText({ date: j.date, eventLabel: name, ev, previewTier: free, leaf: leafAnswer(j.date), out: '1月8日更好' } as never), at).not.toMatch(BAN);
+      const go = name === '面试' ? '?go=m' : name === '开庭' ? '?go=t' : '', h = appPage(new URL(`https://x.y/s/${ev}/${j.date}${go}`))!.html, card = h.slice(0, h.indexOf('<body')) + /<h1>[\s\S]*?<a class="btn"/.exec(h)![0];
+      expect(card, at).toContain('照定好的时间去'); expect(card, at).toContain(ev === 'qiuyi' ? '证件、病历' /* 哪种看病不写进网址，卡片上都叫看病 */ : eve); expect(card.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''), at).not.toMatch(BAN);
+      if (go) expect(card, at).toContain(name);
+    }
+  }, 60_000);
+  it('自己挑日子考的照旧：路考这类叫法、页面上点了「能自己挑哪天的」', () => {
+    const j = eventMonth('2027-01', 'kaoshi').days[0], text = (p: object) => shareText({ date: j.date, eventLabel: '考试', judged: j, ev: 'kaoshi', ...p } as never);
+    for (const p of [{ eventLabel: '路考' }, { eventLabel: '科目二' }, { own: true }]) { expect(text(p)).not.toContain('照定好的时间去'); expect(text(p)).toContain(tierOf(j)); }
+    expect(text({ own: true, fixed: '考试' })).toContain('照定好的时间去'); // 自己挑的，挑定了也是照定好的时间去
+    expect(appPage(new URL(`https://x.y/s/kaoshi/${j.date}?go=0`))!.html).not.toContain('照定好的时间去');
+    expect(shareText({ date: j.date, eventLabel: '打官司', judged: eventMonth('2027-01', 'susong').days[0], ev: 'susong' } as never)).not.toContain('照定好的时间去'); // 自己去递材料的
+  });
+  it('页面上点出来的：会员、免费、已定的三份图都是这两句', async () => {
+    const j = eventMonth('2027-01', 'kaoshi').days.find((d) => d.date === '2027-01-05')!, open = (p: object) => render(<DayDetail date="2027-01-05" event="kaoshi" word="考试" member={false} judged={null as never} lockShown={false} checking={false} owners={{} as never} {...(p as object)} />);
+    const image = async () => { const b = await screen.findByRole('button', { name: '分享图片' }); await waitFor(() => expect((b as HTMLButtonElement).disabled).toBe(false)); fireEvent.click(b); await waitFor(() => expect(cards.length).toBe(1)); return cards[0]; };
+    const want = ['照定好的时间去', '前一晚：证件、文具先放进包里，别熬夜'];
+    for (const [p, tier] of [[{ member: true, judged: j }, '照常办'], [{ previewTier: '凶' }, '照常办'], [{}, '照常办'], [{ previewTier: '次吉' }, '次吉']] as const) { cards.length = 0; open(p); const x = await image(); expect([x.tier, x.lines]).toEqual([tier, want]); if (tier === '照常办') expect(x.qr).not.toMatch(/[?&#](v|h|hs)=/); /* 扫开也不会又看到「另挑日子」 */ cleanup(); }
+    cards.length = 0; localStorage.setItem('huangli.picked.v1', '{"kaoshi":"2027-01-05"}'); open({ previewTier: '凶' });
+    expect(await image()).toMatchObject({ tier: '已定', lines: want });
   });
 });

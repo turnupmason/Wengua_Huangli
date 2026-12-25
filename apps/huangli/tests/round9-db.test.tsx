@@ -52,10 +52,10 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(tierOf(j)).toMatch(/凶/);
     expect(fixedOf('kaoshi', j)).toBe('考试、面试的日子是定的');
     expect(fixedOf('qiyue', j)).toBe('');
-    const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
+    const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi', own: true }); // 第三十三批第 11 组：别人定的只写「照定好的时间去」（D-0042），这一份是自己挑日子考的
     expect(t.split('\n')[0]).toMatch(new RegExp(`日，考试、面试的日子是定的，照常去考（还能挑日子的：这天${tierOf(j)}）$`) /* 2026-12-21：不用「 —— 」拼 */);
     expect(t).not.toMatch(/这天不宜考试、面试/);
-    const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
+    const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi', own: true });
     expect(img.fixed).toBe('考试、面试的日子是定的');
     expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常办');
   });

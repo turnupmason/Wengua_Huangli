@@ -37,9 +37,12 @@
    圆角 4 等级章、10 按钮与小格、12 卡内块、16 卡、999 标签；页边 16（宽屏 24），卡内 16（字从 33 起）；按钮高 44 字 15，主按钮高 52 字 17；能点的都不小于 44。
    例外只有四处：顶栏标志（和公司站同一个）、示例卡的大日期数字、分段选择内层圆角 8、首屏手机外框。
    先按手机写，再往宽处展开。简繁切换、段尾不剩孤字、标点挤压见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-1f24923187.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-0c04345e0f.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-173c09e000.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-383945a32e.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
+/* 繁体的宋体，和网页版繁体用同一份（scripts/build-ui-fonts.py 改名）；只写在繁体的字体里，看简体的不下 */
+@font-face { font-family: 'WG Fan'; src: url('/huangli/app/assets/fan-600-5caa9e6b.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WG Fan Body'; src: url('/huangli/app/assets/fan-400-991a82cd.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 :root {
   --xuan: #f8f5ec; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
   --ji: #226243; --xiong: #9e382c; --jin: #805713; --zhu-2: #1d2c28; --on-zhu: #f8f5ec; --hong-bg: rgba(31, 28, 23, .05);
@@ -48,10 +51,10 @@
   --song-body: 'WenguaDot', 'WenguaSerif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
   --sans: 'WenguaDot', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
 }
-/* 繁体：自带的两款衬线字体只有简体字形，换成繁体字体 */
+/* 繁体：iPhone、安卓没有自带的繁体宋体，靠上面那两份 */
 :root:lang(zh-Hant) {
-  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
-  --song-body: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
+  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'WG Fan', 'MingLiU', 'SimSun', serif;
+  --song-body: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'WG Fan Body', 'MingLiU', 'SimSun', serif;
   --sans: 'WenguaDot', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }
 /* 省流量、网慢时不下载两份中文字库，用手机自带的宋体（下面脚本定） */
