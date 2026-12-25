@@ -42,7 +42,7 @@ import { readFamily } from '../../services/family';
 import { KeepJi } from '../OwnDays';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { Answer, AskFang, Basis, GONG8, More, PlanGrid, Tag, TagTable, Todo, type Tone } from './answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, friendLink, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, linkDay, friendLink, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
 export { okTime, BadTime } from './toolKit';
 import XiaoliurenTool from './tools/XiaoliurenTool';
 import ZhanyanTool from './tools/ZhanyanTool';
@@ -563,7 +563,8 @@ export const jieSay = (date: string): string[] => jielingOf(date).map((x) => {
 });
 function DayTool() {
   const [now] = useState(nowParts);
-  const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date);
+  const [linked] = useState(linkDay); // 今日页小问题的答案末尾点过来的，直接出那一天（N36h-6）
+  const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date, '', linked);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
   const [more, setMore] = useState<BookEntry[]>([]);
@@ -602,7 +603,7 @@ function DayTool() {
       setBusy(false);
     }
   };
-  useReplay(run);
+  useReplay(run, !!linked);
   return (
     <div className="dj-tool">
       <Form title="选一天" /* 设计复审 g4-48：表单标题说要填什么，不用问句 */ lead="看几部老书对这一天各自怎么说。这天能不能办事，「今日」和「选日子」已经合看过，不用来这里再查。1901 至 2099 年都能查。" /* 第十轮 p36-9：先说清和今日页同一结论，免得用掉一次才发现 */ onRun={run} busy={busy} stale={!!ran && ran !== date}>
