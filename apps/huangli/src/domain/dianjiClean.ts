@@ -293,6 +293,7 @@ const LATIN_NOTE =
 export function cleanText(s: string, titles: Record<string, string> = {}, strict = false): string {
   let t = s
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/，只作参考(?=$|[；。|])/g, '') // 整理者的口头话
     // 编辑记号：[?]、(?)；粗体里的句号挪到粗体外，免得按句切开后留下半个「**」
     .replace(/\s*(?:\[\?\]|[（(]\?[）)])/g, '')
     // 「敬堂[?敬安]」：疑当作某字；「四[鳊?]」：原印字迹不清（第三轮 u4）
@@ -381,6 +382,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(]\s*[，、；;]\s*/g, '（')
     .replace(/\s*[，、；;]\s*(?=[）)：:。；;]|$)/g, '')
     .replace(/[（(〔【]\s*[，、；;·]?\s*[）)〕】]/g, '')
+    .replace(/([^\s·（(])·\s+/g, '$1 · ') // 「p251（书页 229）· 阳德」去掉页码后，点只剩后面有空
     .replace(/\s{2,}/g, ' ')
     .replace(/^[\s，、；;：:·]+/, '')
     .trim();
