@@ -84,8 +84,8 @@ export function Feel() {
       const me = ++turn; // 又点了别的，上一下就不再看
       if (el.closest('.feel-box')) return; // 点「回到刚才」滑回去，不再冒一颗反方向的
       const h = document.documentElement.scrollHeight, top = el.getBoundingClientRect().top;
-      // 选日子页上的按钮点了停在原处（e2e/pick-stay.cjs）；只有贴着底栏、点开一点都看不见的才滚
-      if (top > innerHeight * (at.startsWith('#/pick') ? 0.75 : 0.5)) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
+      // 宜忌的「展开全部」一直停在原处；选日子页上的按钮点了停在原处（e2e/pick-stay.cjs），只有贴着底栏、点开一点都看不见的才滚
+      if (top > innerHeight * (el.matches('.leaf-more') ? 1 : at.startsWith('#/pick') ? 0.75 : 0.5)) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
         if (own || page() !== at || Math.abs(scrollY - y) > 4 || document.documentElement.scrollHeight - h < 80) return;
         if (el.isConnected && el.getAttribute('aria-expanded') !== 'true' && !(el.matches('summary') && (el.parentElement as HTMLDetailsElement).open)) return;
         window.scrollBy({ top: top - innerHeight * 0.35, behavior: calm() ? 'instant' : 'smooth' });
