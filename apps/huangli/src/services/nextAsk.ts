@@ -1,8 +1,8 @@
 /** 考完、上了班以后还有哪几天要记：定日卡上问的、日历文件里跟着放的那一条，都从这里出（L01-N、N01-17）。 */
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { memoOf, VAX } from '../domain/after';
-import { shareBase } from '../domain/calendarShare';
-import { calUrl } from '../domain/calTimes';
+import { shareBase } from '../domain/shareBase';
+import { calUrl } from '../domain/calUrl';
 import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { uidOf, type IcsDay } from '../domain/ics';
 import { HUSH, isLockWord, offLock } from '../domain/secret';

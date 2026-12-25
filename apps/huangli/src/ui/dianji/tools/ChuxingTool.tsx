@@ -5,29 +5,30 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { squeeze, tidy, tidyWords } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { FANG8, MEN_JI, bestFang, chuxing, dayVerdict, facing, fangTag, goodHours, shiFang, shiSay, type Chuxing, type Fang } from '../../../domain/chuxing';
 import { ZHI, dayGz } from '../../../domain/ganzhi';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
-import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
-import { goodSay, noHourSay, useNetOnce, useOften } from '../../common';
+import { Fetching, Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { useNetOnce } from '../../shell';
+import { noHourSay } from '../../../domain/eventSay';
+import { useOften } from '../../useOften';
+import { late } from '../toolBase';
 import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
-import { bestHour } from '../../../services/homePlan';
 import { nowClock } from '../../../domain/almanacShared';
 import { openDates } from '../../../services/homeLine';
 import { goAt } from '../../../services/drive';
-import { hitsZhi } from '../../../services/digest';
+import { hitsZhi } from '../../../services/hitsZhi';
 import { clockOf, goSay } from '../../../domain/drive';
 import { yearEnd } from '../../../domain/nearBest';
 import { goodHours as dayHours } from '../../../domain/goodHours';
-import { noTravel } from '../../../domain/plain';
 import { hourTag, PERIOD } from '../../../domain/hourSay';
-import { onlyBest } from '../../../domain/rank';
-import { flatGo } from '../../../domain/decisive';
-import { hoursFor } from '../../TodayView';
+import { hoursFor } from '../../../services/hours';
 import { DateBox } from '../../DateBox';
+
+const words = late(() => import('./chuxingWords'));
 
 type F = { date: string; time: string; fang: '' | Fang };
 const HH: Record<string, string> = { 黄道: '黄道日，宜出行', 黑道: '黑道日，不宜出行', 可用: '可以出行', 不当: '不宜出行' };
@@ -91,6 +92,7 @@ export default function ChuxingTool() {
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Chuxing | null>(null);
+  const [busy, setBusy] = useState(false), [lost, setLost] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const [jia] = useJia();
@@ -125,14 +127,14 @@ export default function ChuxingTool() {
   useEffect(() => {
     if (!ran) return;
     let live = true;
-    fetchLeaf(ran.date).then((l) => { if (live) setJi({ date: ran.date, no: noTravel(l.ji) }); }, () => {});
+    fetchLeaf(ran.date).then((l) => { if (live) setJi({ date: ran.date, no: words.now!.noTravel(l.ji) }); }, () => {});
     return () => { live = false; };
   }, [ran?.date]);
   useEffect(() => {
     if (!ran) return;
     let live = true;
     const d = ran.date, now = nowClock();
-    Promise.all([bestHour('chuxing', '出远门', d), fetchZiliao(d).then((z) => dayHours(z.hours, new Set(hoursFor(z.hours, jia).off.map((o) => o.zhi)), d === now.day ? now.h : undefined).v)])
+    Promise.all([words.now!.bestHour('chuxing', '出远门', d), fetchZiliao(d).then((z) => dayHours(z.hours, new Set(hoursFor(z.hours, jia).off.map((o) => o.zhi)), d === now.day ? now.h : undefined).v)])
       .then(([say, v]) => ({ say: d === now.day && /^钟点挑/.test(say) && Number(/–(\d+) 点/.exec(say)?.[1] ?? 24) <= now.h ? '今天的好时辰已经过了，照方便的时间走就行' : say, v }), () => ({}))
       .then((x) => { if (live) setHl({ date: d, ...x }); });
     return () => { live = false; };
@@ -143,8 +145,10 @@ export default function ChuxingTool() {
       return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '先选出门的日子。');
     }
     ok();
-    setRan(form);
-    setRes(chuxing(form.date, okTime(form.time) ? zhiOfTime(form.time) : undefined));
+    const show = () => { setLost(false); setRan(form); setRes(chuxing(form.date, okTime(form.time) ? zhiOfTime(form.time) : undefined)); };
+    if (words.now) return show();
+    setBusy(true);
+    void words.get().then(show, () => setLost(true)).finally(() => setBusy(false));
   };
   useReplay(run);
   return (
@@ -153,6 +157,7 @@ export default function ChuxingTool() {
         title="哪天出门"
         runLabel="看出行"
         onRun={run}
+        busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         /* 设计复审 g5-20：按钮下的注是写给做页面的人看的（大字和哪里同一等级），结果里已说，删去 */
       >
@@ -170,7 +175,9 @@ export default function ChuxingTool() {
       </Form>
       <Live say={res ? (tier ? `这天出行${tier.tier}` : off ? '这天出行的结论没取到' : '') : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {res && ran && (() => {
+        <Fetching what="这一项的说法" busy={busy} net={lost} retry={run} />
+        {!lost && res && ran && words.now && (() => {
+          const { flatGo, goodSay, onlyBest } = words.now;
           const { v: bookV, good, bad } = dayVerdict(res);
           // 选日子的等级还没取到（断网、慢网）时，先按专书说，并写明
           const v = tier ? TIER_V[tier.tier] ?? '平' : bookV;

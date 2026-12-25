@@ -16,6 +16,7 @@ import { dayShareLines, todayHoursLine, todayShare } from '../src/domain/share';
 import { zuoqi, zuoqiCalendar } from '../src/domain/zuoqi';
 import { cleanJia, exportJia, importJia, putJia, type JiaStore } from '../src/services/jia';
 import { jieDayTail, mineWhysFor } from '../src/ui/common';
+import { toolsSrc } from './toolsSrc';
 
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const BOOK = /《|卷[一二三四五六七八九十]|降一等/;
@@ -181,7 +182,7 @@ describe('share#3：满月酒免费预告和会员同一天；推算月名；做
   it('T11.1：动工、修房的节气月简体叫冬月、腊月（繁体由字表换回）；x20-B7：做七的农历月整段走字表', () => {
     expect(src('src/ui/dianji/tools/DonggongTool.tsx')).toMatch(/i === 10 \? follow\('冬月'\) : i === 11 \? follow\('腊月'\)/);
     expect(src('src/ui/dianji/tools/XiufangTool.tsx')).toMatch(/res\.m === 11 \? follow\('冬月'\)/);
-    expect(src('src/ui/dianji/Tools.tsx')).toMatch(/<small className="alm-nw" style=\{\{ display: 'block' \}\}>\{lunar\(x\.date\)/);
+    expect(toolsSrc()).toMatch(/<small className="alm-nw" style=\{\{ display: 'block' \}\}>\{lunar\(x\.date\)/);
   });
 });
 
@@ -220,7 +221,7 @@ describe('pick#14、#15（R11-8、x20-W5、x20-RT4）：做七导出文件名、
   it('日历条目带称呼；文件名不叫 huangli.ics；表单有称呼栏，排好后不再「即 …」', () => {
     const cal = zuoqiCalendar(zuoqi('2026-12-08'), new Date('2026-12-18T00:00:00Z'), '奶奶;');
     expect(cal).toMatch(/SUMMARY:奶奶头七\r\n/);
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).not.toMatch(/'huangli\.ics'/);
     expect(t).toMatch(/deliverIcs\(zuoqiIcs\(coming, who\), `.*做七排期`\)/);
     expect(t).toMatch(/<label>称呼（选填）<input type="text"/);
@@ -239,7 +240,7 @@ describe('pick#23（U13-1）：典籍整理稿的繁体内部话也滤掉', () =
 
 describe('pro#2（P3-2）、z1：朝向配日子降等不说「所以更好」；文昌位开口不只说孩子', () => {
   it('ZuoxiangTool 按前后等级说「差一些／更好」，不写会被 say 改成「所以更好」的「所以算「X」」', () => {
-    const t = src('src/ui/dianji/Tools.tsx');
+    const t = toolsSrc();
     expect(t).not.toMatch(/，所以算「\$\{lv\}」`/);
     expect(t).toMatch(/TIERS\.indexOf\(lv as ZongTier\) > TIERS\.indexOf\(base as ZongTier\) \? '差一些' : '更好'/);
   });

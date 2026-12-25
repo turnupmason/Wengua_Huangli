@@ -25,7 +25,8 @@ a.keep-line { text-decoration: none; }
 /* 只说一次的那句：贴在底栏上面，不盖页面、不挡点按 */
 .keep-tip { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 14px; max-width: 520px; margin: 0 auto; padding: 6px 14px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }
 .keep-tip p { flex: 1 1 9em; margin: 0; font: var(--fs-md) / 1.45 var(--sn); color: var(--mo); }
-.app:has(.keep-note) .keep-tip { display: none; } /* 卡里已经说了，同一屏不再浮一遍（L01h） */
+.app:has(.keep-note, .alm-jia[open] .alm-jia-bar, .pro-toast, .alm-pick-done, .today-often-bar) .keep-tip { display: none; } /* 卡里已经说了，同一屏不再浮一遍（L01h）；底下贴着「保存」「完成」、没存下那几条时先让开，办完了再出来 */
+@media (max-width: 360px) { .keep-tip p { flex-basis: 100%; } } /* 不把「知道了」单独挤到第二行 */
 /* 下划线只画在字底下：弹性盒会把它带到「›」那一格，所以用上下留白撑高（N16h _箭头、r28-排版-2、34h-10） */
 .app .keep-tip a, .app .keep-tip button { padding: calc(22px - .75em) 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .app .keep-tip button { color: var(--mo-2); font-weight: 400; }

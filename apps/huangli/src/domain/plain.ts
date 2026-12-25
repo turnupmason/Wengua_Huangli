@@ -2,7 +2,13 @@
  * 判语的白话（创始人 2026-12-06：「写的东西看不懂，是不是直接古籍抓出来的」）。
  * 服务器给的综合依据与《玉匣记》判语是原文或术语；这里译成一般人看得懂的话，原文另在「看原文」里照列。
  */
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, nianSay, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
+import { yearSlow } from './hunSay';
+export { yearSlow };
+import { bigBad, laoJi } from './laoJi';
+export { bigBad, laoJi };
+import { LABEL_ID, groupOf, isSang } from './eventGroup';
+export { isSang };
+import { EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, nianSay, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
 import { commonYi } from './digest';
 import { HE_SHANG, oneVoice, taishenSay } from './voice';
 export { HE_SHANG, oneVoice, taishenSay };
@@ -93,14 +99,11 @@ export function starPlain(star: string): { name: string; text: string; good: boo
 }
 
 // 宜栏与总评的先后（第二轮试用 n2、n5）：填了「我家」后宜的项数变多、丧葬排到前头。判定不改，只改挑哪几项说、怎么排。
-const LABEL_ID = new Map(EVENT_LIST.map((e) => [e.label, e.id]));
-const groupOf = (label: string) => EVENT_GROUPS.slice(1).find((g) => g.ids.includes(LABEL_ID.get(label)!))?.label;
 /** 总评优先挑的常用事（按这个次序）。 */
 // 理发、洗浴这类日常小事也排前头（第四轮 H-10：理发剃头在第 40 多项，要「展开全部」）
 // 第五轮 H-01：认亲结拜（会亲友）、考试、学手艺也算常见
 const COMMON: EventId[] = ['jiaqu', 'banjia', 'kaiye', 'chuxing', 'titou', 'jisi', 'yanke', 'qiyue', 'dinghun', 'anchuang', 'dongtu', 'qifu', 'maifang', 'shoucai', 'ruxue', 'kaoshi', 'caiyi', 'qiuyi', 'muyu', 'jiebai', 'xueyi'];
 const isFarm = (label: string) => HIDDEN_EVENTS.includes(LABEL_ID.get(label)!) || ['农事', '畜牧'].includes(groupOf(label) ?? '');
-export const isSang = (label: string) => groupOf(label) === '丧葬' || groupOf(label) === '修坟寿材';
 /**
  * 宜栏按常用程度排：常用事（COMMON 的次序）在前，其次别的，再次丧葬，农事畜牧最后；同一档照原来的好坏次序（第三轮 H-03、H-04：
  * 填了「我家」后宜项变多、安葬排到最前；总评说「宜搬家」，前 8 项里却找不到）。
@@ -133,10 +136,6 @@ export function yiTop(yi: string[]): string[] {
   return rest.length ? rest : yi;
 }
 
-/** 宜忌里的月忌、杨公忌（老说法里诸事不宜的日子）。 */
-export const laoJi = (ji: string[]) => (ji.includes('月忌日') ? '月忌' : ji.includes('杨公忌日') ? '杨公忌' : '');
-/** 大事都不宜的日子：诸事不宜、月忌、杨公忌、破日。忌栏、好时辰同一种写法（第十轮复测 p27-3：同是破日，1/3 摊开「展开全部 116 项」）。 */
-export const bigBad = (ji: string[]) => ji.includes('诸事不宜') || !!laoJi(ji) || ji.some((x) => x.startsWith('月破'));
 
 /**
  * 撕页一句总评（创始人 2026-12-07「加一句总评」）：只用撕页已有的百事忌、黄黑道与当天宜忌，不另立规则。
@@ -464,8 +463,6 @@ export const minnanJi = (cautions: string[]) => cautions.some((c) => /《剋择�
 export const isDaliyue = (r: string) => /女命行嫁大利月$/.test(r);
 /** 行嫁月表两说并列（第三轮 F-32）：家庭用户折叠里看一次，不在每个候选日重复。 */
 export const DALIYUE_NOTE = '行嫁月表（大利月、对父母公婆不利的月份等）出自《玉匣记》等通书；官修《协纪辨方书》和胡晖《选择求真》都认为不可靠、不取。对家里人不利的月份照通书避一避；「大利月」只作参考，不算这天的好处。';
-/** 婚凶年只这么说，各页同一句（D-0039）；calendarShare 转出给分享、合婚、日课用。 */
-export const yearSlow = (y: number | string) => `${y}年有老讲究说新人宜缓，讲究的先问长辈`;
 /** 同上，那条老讲究的化解（服务器原话写「今年是新人的婚凶年（男厄、女产年）：」）。 */
 export const slowCure = (t: string) => t.replace(/^今年是新人的婚凶年（[^）]*）：/, '说新人宜缓的那条老讲究可以化解：');
 /** 婚凶年（第三轮 F-30）：选日子与合婚统一说「婚凶年：降一等，仍可办」，不说「不宜出嫁、不宜娶亲」。 */

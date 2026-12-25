@@ -3,6 +3,7 @@
  * 别在这里引 lunar-javascript、择日的大段说明（domain/plain、rank）和带它们的模块（2026-12-25：原来都在 common.tsx，头一回打开要多下两百多 KB，慢网十几秒才出字）。
  * tests/round40-8-slim.test.ts 看着。别处照旧从 ./common 取。
  */
+import { chunkLoading } from '../services/startup';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { chosenZone, cityName, cityZones, overseas } from '../domain/almanacShared';
 import { joinLabel, localRegion, priceLine } from '../domain/products';
@@ -184,7 +185,10 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
   // 预取、实际挂载和多个实例共享同一次请求。失败不缓存，重试只重取这个模块。
   let ready: ComponentType<P> | null = null;
   let pending: Promise<void> | undefined;
-  const request = () => pending ??= load().then((c) => { ready = c; }).finally(() => { pending = undefined; });
+  const request = () => {
+    if (!pending) chunkLoading(pending = load().then((c) => { ready = c; }).finally(() => { pending = undefined; }));
+    return pending;
+  };
   function useChunk(active = true) {
     const [attempt, again] = useReducer((n: number) => n + 1, 0);
     const [failed, setFailed] = useState<{ attempt: number; offline: boolean } | null>(null);

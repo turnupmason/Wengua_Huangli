@@ -20,7 +20,7 @@ import { useJia, zhuOf } from '../services/jia';
 import { pickDefaults } from '../services/pickArgs';
 import { comingDates, daysTo, keepDates, type Coming } from '../services/picked';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
-import { turnOn } from '../services/remind';
+import { turnOn } from '../services/remindStore';
 import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { Dropped, type Gone } from './Dropped';

@@ -13,7 +13,7 @@ import type { Answer } from '../domain/after';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
 import { answerOf, dayKey, setAnswer, setTicked, ticked } from './homeLine';
 import { comingDates, readPicked, type Coming } from './picked';
-import { readRemind, saveRemind } from './remind';
+import { readRemind, saveRemind } from './remindStore';
 import { cleanShuns } from '../domain/shun';
 import { cleanDrive } from './drive';
 import { isFollow } from './follow';

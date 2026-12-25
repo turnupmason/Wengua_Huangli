@@ -1,7 +1,7 @@
 /** 「今天顺不顺」存在本机的那一份（D-0043）。不碰历法库；黄历那天怎么说由调用的页面给。 */
 import { useEffect, useState } from 'react';
 import { CHONG, dayGz } from '../domain/ganzhi';
-import { bigBad, laoJi } from '../domain/plain';
+import { bigBad, laoJi } from '../domain/laoJi';
 import { cellCode, cleanShuns, saidJi, type Shun, type Shuns } from '../domain/shun';
 import { fetchLeaf } from './api';
 import { meBirth, loadStore } from './jia';

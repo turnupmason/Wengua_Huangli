@@ -1,5 +1,7 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
+export { hunDownSay } from './hunSay';
 import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { BRAND_URL, shareBase } from './shareBase';
 import { byCourt } from './errand';
 import { follow } from './fanti';
 import { CHONG, dayGz } from './ganzhi';
@@ -15,12 +17,7 @@ export function dateLabel(date: string): string {
   return `${y}年${m}月${d}日（周${WEEK[wd]}）`;
 }
 
-/** 品牌网址：分享图、分享文字都印这个，不印当前主机名（AI 用户 u2）。 */
-export const BRAND_URL = 'wengualabs.com/huangli';
-// 原生 WebView 的 capacitor://localhost 只能在应用内打开。
-export function shareBase(loc: Pick<Location, 'protocol' | 'origin' | 'pathname'> = location) {
-  return /^https?:$/.test(loc.protocol) ? loc.origin + loc.pathname : 'https://' + BRAND_URL + '/app/';
-}
+export { BRAND_URL, shareBase };
 export const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const byClock = <T extends { zhi: string }>(l: T[]) => [...l].sort((a, b) => ZHI.indexOf(a.zhi) - ZHI.indexOf(b.zhi));
 /** 推荐时辰的说法是「好时辰：…」或「7–21 点没有……」（页面上要接这一句的认这个）。 */
@@ -208,8 +205,6 @@ export function hunXiongYears(c: Couple): { who: '新娘' | '新郎'; zhi: strin
 }
 /** 那天（立春分年）落在新人的婚凶年里：给那一句；不改等级。 */
 export const slowSay = (date: string, c?: Couple) => { const y = shareYear(date); const yz = ZHI[(y - 4) % 12]; return c && (hunXiongYears(c).some((x) => x.zhi === yz) || [c.bride, c.groom].some((z) => z && step(z, 6) === yz) /* 太岁冲新人，合婚那边也算宜缓（r12-N8） */) ? yearSlow(y) : ''; };
-/** 合婚、日课单：挑到的日子落在合婚书说不宜的年份（第十一轮 r15-3、r11-7）；书上原话只在展开里。 */
-export const hunDownSay = (hit: { y: number }[]) => (hit.length ? `${yearSlow(hit.map((x) => x.y).join('、'))}；日子本身的好坏不受影响，想结婚照常办` : '');
 export const YEAR_SLOW = /婚凶年|新人宜缓|太岁冲(?:新娘|新郎)|太岁冲\S*(?:女方|男方)/;
 /** 冲煞一句（第四轮 E-10：选日子的分享也要写冲哪个属相；E-20：「属猴的亲友当天回避」太硬）。 */
 export const SHA: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 巳: '东', 酉: '东', 丑: '东', 亥: '西', 卯: '西', 未: '西' };
