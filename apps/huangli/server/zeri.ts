@@ -20,6 +20,7 @@ export const BASE = '/huangli/zeri';
 export const APP = '/huangli/app/';
 const SHOWN = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
 const KID = new Set<EventId>(['manyue', 'bairi', 'titai']);
+const OWN_DAY: Partial<Record<EventId, string>> = { kaoshi: '能自己约日子的（驾考、机考）', qiuyi: '不急、能自己定日子的', shangren: '能自己定哪天去的', chuxing: '还没定哪天走的' };
 const WEEK = '日一二三四五六';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -130,6 +131,8 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
     wg?.length ? `这一天逢${wg.join('、')}，出门回程的事另挑日子更稳妥` : '',
   ]) : `<section class="card ans"><h2 class="lab">往后一年都没有特别合适的</h2><p>到黄历里看相对好的几天，写明差在哪。</p><p><a class="btn" href="${pickUrl(ev)}">看相对好的几天 ›</a></p></section>`;
 
+  // 日子多半是别人定的，题头先说照常去，和 App 同一句（D-0042 L01-6）；祭灶先说小年那天照习俗祭
+  const go = OWN_DAY[ev] && goAnyway(ev), xiaonian = ev === 'jizao' ? jizaoCard(today) : '';
   // 今天、周末、上班日、过年前后各一行，再一个月一行；上面那张卡说过的不再列
   const t = preview?.day ?? oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
   const monthly = MONTH_TOPICS.find((x) => x.slug === ev);
@@ -137,7 +140,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   const row = (l: string, d?: { date: string; tier: ZongTier; late?: string } | null, notes: string[] = []) => (!d || seen.has(d.date) ? '' : (seen.add(d.date), dayRow(l, to(d.date), d, [d.late ?? '', ...notes])));
   const sp = previews.find((x) => x.spring)?.spring;
   const rows = [
-    t && date !== today ? dayRow('今天', to(today), { date: today, tier: t.none ? '平' : t.tier }, [t.none ? '没有合适的时辰' : '']) : '',
+    t && date !== today && !(go && /凶/.test(t.tier)) /* 日子改不了的，不当面说今天是凶（r10-4、N01-2） */ ? dayRow('今天', to(today), { date: today, tier: t.none ? '平' : t.tier }, [t.none ? '没有合适的时辰' : '']) : '',
     row('上班日', off), row('周末', previews.find((x) => x.weekend)?.weekend),
     row('年前回家', sp?.before), row('年后返程', sp?.after),
     ...months.map((m, i) => {
@@ -149,10 +152,9 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   ].join('');
   const group = EVENT_GROUPS.find((g) => g.label !== '常用' && g.ids.includes(ev));
   const sibs = (group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x));
-  const body = `${hero(`${name}，哪天好`, `${esc(EVENT_PLAIN[ev])}。`, [HOME, [name]])}<div class="in two">
-${main}
-<div class="rt">${ev === 'kaoshi' || ev === 'qiuyi' ? `<section class="card"><p><b>${goAnyway(ev)}。</b>${ev === 'kaoshi' ? '能自己约日子的（驾考、机考）' : '不急、能自己定日子的'}，再看哪天好。</p></section>` : ''/* 和 App 同一句（D-0042 L01-6） */}
-${ev === 'jizao' ? jizaoCard(today) : ''}
+  const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。` : `${esc(EVENT_PLAIN[ev])}。`, [HOME, [name]])}<div class="in two">
+${xiaonian || main}
+<div class="rt">${xiaonian && main}
 ${rows && `<section class="card list"><h2>${monthly ? '再看别的日子' : '今天和往后三个月'}</h2><ul class="rows">${rows}</ul>${legend(rows)}</section>`}
 ${monthly ? yearCard(monthly, today, Object.fromEntries(months.map((m, i) => [m, previews[i]]))) : ''}</div>
 <section class="plain"><h2>怎么挑出来的</h2>
@@ -272,7 +274,7 @@ ${keep(body)}
   return (hant ? toFanFor('')(html) : html).replace('@@SWITCH@@', switchTo);
 }
 /** 公司标志，同介绍页顶栏。 */
-const LOGO = '<svg viewBox="20 18 60 66" aria-hidden="true"><path d="M20 18h13v7h-6v59h-7zM39 18h41v66h-7V25H39zM35 38h12v6H35zM53 38h12v6H53zM35 51h30v6H35zM35 64h30v6H35z"/></svg>';
+export const LOGO = '<svg viewBox="20 18 60 66" aria-hidden="true"><path d="M20 18h13v7h-6v59h-7zM39 18h41v66h-7V25H39zM35 38h12v6H35zM53 38h12v6H53zM35 51h30v6H35zM35 64h30v6H35z"/></svg>';
 
 /** 等级怎么读：放在头一张列表底下。 */
 /** 等级章的意思；列表里没有凶的就不提。 */
@@ -431,6 +433,20 @@ main p a.btn{text-decoration:none}
 .events .at{grid-column:2;grid-row:1/3;display:grid;justify-items:end;gap:4px;font:400 17px/1.4 var(--song);font-variant-numeric:lining-nums;white-space:nowrap}
 .events .seal{font-size:13px}
 
+/* 更新记录：一天一段，日期在左；底下媒体素材 */
+.log section+section{margin-top:16px;padding-top:16px;border-top:1px solid var(--rule)}
+.log h2{font-size:17px}
+.log li{position:relative;margin-top:8px;padding-left:14px}
+.log li::before{content:'';position:absolute;left:0;top:.7em;width:4px;height:4px;border-radius:4px;background:var(--jin)}
+.log+p{margin-top:16px}
+blockquote{margin:16px 0 0;padding-left:16px;border-left:2px solid var(--jin);max-width:46em}
+.plain h3{margin-top:24px;color:var(--mo)}
+.logos{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:12px}
+.logos img{border-radius:16px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;max-width:640px;text-align:center}
+.shots a{display:block;font-weight:600}
+.shots img{display:block;width:100%;height:auto;margin-bottom:8px;border:1px solid var(--rule-2);border-radius:12px}
+
 footer{margin-top:48px;padding:20px 0 28px;background:var(--lu);color:var(--ya-2);font:14px/1.6 var(--sans)}
 footer nav{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin:4px -8px}
 footer a{display:inline-block;padding:11px 8px}
@@ -438,6 +454,6 @@ footer a{display:inline-block;padding:11px 8px}
 @media (max-width:359px){.sn .in{padding:0 8px;gap:0}.go{padding:0 10px}.d{font-size:24px}.qian ol{padding-inline:0}.rows a,.rows li>div{grid-template-columns:3.4em minmax(0,1fr) auto;column-gap:8px}}
 @media (max-height:420px){.sn{position:static}html{scroll-padding-top:8px}}
 @media (min-width:560px){.btn{display:inline-block;padding-inline:28px}.go2{display:flex;flex-wrap:wrap;align-items:center}.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}.months .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:720px){.in{padding:0 24px}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:34px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
+@media (min-width:720px){.in{padding:0 24px}.log section{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px}.log li:first-child{margin-top:0}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:34px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
 @media (min-width:960px){.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}.rt{grid-column:2;grid-row:1/3}}
 `;
