@@ -375,7 +375,7 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     // 注释里的书名不算（那是写给改代码的人看的）
     const code = CODE[id].replace(/\{?\/\*[\s\S]*?\*\/\}?/g, '').replace(/(^|\s)\/\/.*$/gm, '');
     const named = [...code.matchAll(/(.?)《([^《》]{1,14})》/g)];
-    expect(named.length).toBeGreaterThan(0);
+    if (id !== 'zuoxiang') expect(named.length).toBeGreaterThan(0); // 第四十轮起出处只在页底写一处，房子朝向的正文里不再点书名
     for (const [, before, name] of named) {
       const listed = books.includes(ALIAS[name] ?? name);
       expect(listed || before === '引', `${id}：正文点了《${name}》，页脚书目里没有，也没写转引自哪本`).toBe(true);
