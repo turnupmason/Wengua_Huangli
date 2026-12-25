@@ -35,6 +35,7 @@ import { CalendarButton } from './AddToCalendar';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
+import { DoneSheet } from './DoneSheet';
 import { FromNote } from './FromNote';
 import { iosSafari, keepSay, LostLine } from './KeepLine';
 import { Anniv, DebtAsk, DoneEarly, NextAsk } from './NextThing';
@@ -221,7 +222,7 @@ function DoneCard({ today }: { today: string }) {
   useEffect(() => { if (car.on && car.wd && !car.from) putDrive({ from: run.from ?? today }); }, [car, run.from, today]); // 没有起点的旧存档：补一次
   const xs = doneDates(today).filter((x) => !(x.event === 'chuxing' && run.n > 0 /* 一趟都还没数进去的，单独登记的照旧单列 */ && run.from && x.date >= run.from && driveDay(x.date, car)));
   const [all, setAll] = useState(false);
-  const [ask, setAsk] = useState('');
+  const [ask, setAsk] = useState(''), [sheet, setSheet] = useState('');
   const box = useRef<HTMLElement>(null);
   useEffect(() => { if (/[?&]done=1/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
   if (!xs.length && !run.n && !wait) return null;
@@ -230,12 +231,14 @@ function DoneCard({ today }: { today: string }) {
       <h2>办过的事</h2>
       <ul className="home-rows">{run.n > 0 && run.last ? <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li> : wait && <li><a href="#/tixing?to=drive"><b>出车</b><small>{tidy(`从 ${rowDate(run.from ?? today)}记起，跑完一趟记一趟`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
         <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
-          <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidy(`${x.date.slice(0, 4) === today.slice(0, 4) ? '' : `${x.date.slice(0, 4)}年`}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
-          <button type="button" aria-label={dropLabel(x.name, x.date, today, -Infinity)} onClick={x.drop}>去掉</button>
+          {/* 点开是这件事自己的单子，不再跳到那天的黄历（D-0047 第 132 条） */}
+          <a href={`#/today?d=${x.date}`} role="button" aria-expanded={sheet === x.key} onClick={(e) => { e.preventDefault(); setSheet(sheet === x.key ? '' : x.key); }}><b>{tidyUser(x.name)}<span aria-hidden="true"> {sheet === x.key ? '▴' : '▾'}</span></b><small>{tidy(`${x.date.slice(0, 4) === today.slice(0, 4) ? '' : `${x.date.slice(0, 4)}年`}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
+          <span className="mine-acts"><button type="button" aria-label={dropLabel(x.name, x.date, today, -Infinity)} onClick={x.drop}>去掉</button></span>
+          {sheet === x.key && <DoneSheet x={x} today={today} />}
           {x.name !== '请客' && giftOf(x.name, x.sang) && <a className="dj-inline" href={giftsOn(x.date) ? '#/renqing' : giftHash(x.name, x.date)}>{tidy(giftsOn(x.date) ? `随礼记了 ${giftsOn(x.date)} 位` : '谁随了多少，记一笔')}<span className="go" aria-hidden="true"> ›</span></a>}
           {!x.sang && /领证|婚|嫁/.test(x.name) && <Anniv name={x.name} date={x.date} mine />}
           {/* 签完当天没填付款、到期的，回头还能补记（r31-30-1） */}
-          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <div className="next-thing">{/* 占满一行，不和「去掉」挤成两栏（r06h-P1） */}<NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /></div> : <button type="button" className="dj-inline" onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
+          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <div className="next-thing">{/* 占满一行，不和「去掉」挤成两栏（r06h-P1） */}<NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /></div> : <button type="button" className="dj-inline" style={{ justifySelf: 'start', paddingInline: 0 }} onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
         </li>
       ))}</ul>
       {!all && xs.length > 6 && <div className="home-acts"><button type="button" onClick={() => setAll(true)}>{`看全部 ${xs.length} 件`}</button></div>}

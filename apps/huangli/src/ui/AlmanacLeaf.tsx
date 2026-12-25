@@ -433,7 +433,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           const name = [f.festival || jj || f.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join('、');
           const n = f.festival || f.jieqi || name; // 「8:18交清明」后面不再跟一个「清明节」
           const t = [name, hol && (n && hol.startsWith(n) ? hol.slice(n.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join('，') || (/天$/.test(f.wu?.n ?? '') && !southern() && !inJapan() ? f.wu!.n : '');
-          return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<b className="leaf-week-fest">{tidy(t)}</b></> : null;
+          return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<b className="leaf-week-fest">{jj && t.startsWith(jj) ? <><span className="alm-nw">{jj}</span>{tidy(t.slice(jj.length))}</> /* 「22:10交小寒」窄屏不拆 */ : tidy(t)}</b></> : null;
         })()}</p>
         {f && (
           <>
@@ -543,7 +543,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
               // 那句由 LeadSay 挑好（D-0044）；过年四天那句就是节俗，不再另说
               const lead = said ? noJob(home, leadLine(brief && underDate && said.rest ? { ...said, say: said.rest } : said, f, yiList.filter((x) => !tsOff.includes(x)), tg, day, { night: ng, home, fest: fest || undefined, h: date === nowClock().day ? nowClock().h : undefined, gone: yiTier?.gone, cut: yiTier?.cut, told: tags.some((t) => t.text.startsWith('逢')) })) : '';
               if (talks && !said && !Ls.error) return <p className="leaf-sum is-mid is-wait" role="status">{tidy(`正在看${day}怎么样…`)}{WAIT2}</p>;
-              const hair = !!brief && day === '今天' && lead.endsWith('理发改天。'), ask = day === '今天' && /了吗？$/.test(lead) ? home?.days.find((x) => x.date === date && !x.sang) : undefined;
+              const hair = !!brief && day === '今天' && lead.endsWith('理发改天。'), ask = day === '今天' && /吗？$/.test(lead) ? home?.days.find((x) => x.date === date && !x.sang) : undefined;
               const mineSay = !!said && (!!said.own || !!home?.yue?.(date) || nian), own = mineSay || !!said?.k, asked = sumWhy ? whyAsk(f.lunarLabel, f.jieqi, /明日(.+?)）/.exec(f.ji.join('|'))?.[1], f.jianchu, { y: f.yearGanzhi, m: f.monthGanzhi }) : undefined;
               const nc = event === 'jiaqu' && needCouple; // 没选新人生肖：头一句说要选，通用说法降成小字
               // 「不算吉日，但宜……」不用绿色（第四轮 H-28：颜色像在说好）

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { toFan } from '../src/domain/fanti';
-import { DAY_TIPS, EVE_TIPS } from '../src/domain/homeSay';
+import { DAY_TIPS, EVE_TIPS } from '../src/domain/errand';
 import type { Jia } from '../src/services/jia';
 import { nine, oneLine } from '../src/services/remind';
 import { setup, store } from './one-voice/kit';

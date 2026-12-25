@@ -4,6 +4,7 @@
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
+import { duoDays } from '../domain/duo';
 import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, cellSay, forMeLine, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { busyOn, homeNow, noLittle } from '../services/digest';
 import { meetOf } from '../services/meet';
@@ -47,7 +48,7 @@ const tell = () => subs.forEach((f) => f());
 const setSwap = (v: boolean) => { swapped = v; tell(); };
 const smooth = (f: Day) => f.items.filter((x) => x.word === '顺').length;
 /** 今天全缓、刚填完生日的，说往后最顺的一天；自己这天就一样顺的不说。「往后几天」照着它，不另说一天（r14-K）。 */
-const bestOf = (f: Day, days: Day[]) => { const b = allSlow(f) ? slowTo(f, days) : fresh ? bestDay(days.filter((x) => x.date > f.date)) : undefined; return b && smooth(b) > smooth(f) ? b : undefined; };
+const bestOf = (f: Day, all: Day[], days = all.filter((x) => !busyOn(nowClock().day, x.date)) /* 那天自己有大事的不推（r10h-4） */) => { const b = allSlow(f) ? slowTo(f, days) : fresh ? bestDay(days.filter((x) => x.date > f.date)) : undefined; return b && smooth(b) > smooth(f) ? b : undefined; };
 function useWho(): { me?: Who; other?: Who; jia: Jia } {
   const [jia] = useJia();
   const s = useSyncExternalStore((f) => { subs.add(f); return () => void subs.delete(f); }, () => swapped);
@@ -156,7 +157,7 @@ export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { me
   const { me, jia } = useWho();
   const today = nowClock().day, tm = plus(today, 1);
   const { days } = useDays(me?.birth, today, 8, jia);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => /[?&]two=1/.test(location.hash)); // 周四那条提醒点进来的，表直接摊开
   const ta = useTa(), key = days ? `meet8:${me?.birth}:${today}:${JSON.stringify([jia, ta])}` : null;
   const met = useRemote(key, () => meetOf(days!));
   if (!me || askSide(jia) || me.birth > today || !days || tm > MAX_DAY) return null;
@@ -178,10 +179,13 @@ export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { me
   );
 }
 
-const WEEK = '日一二三四五六';
+const WEEK = '日一二三四五六', PAIR_K: Kind[] = ['ren', 'men'];
 function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; member: boolean; today: string; onDay: (d: string) => void; onClose: () => void }) {
   const old = `${Number(today.slice(0, 4)) - 16}${today.slice(4)}`; // 不到 16 岁的孩子只看和人、出门，句子是对大人说的，只给词和原文
   const all: Who[] = !member ? [me] : [...adults(jia), ...(jia.kids ?? []).filter((k) => ISO.test(k.birth) && k.birth <= today).map((k) => ({ name: k.name?.trim() || '宝宝', birth: k.birth }))];
+  const mate = adults(jia).find((x) => x.birth !== me.birth && ISO.test(x.birth)); // 两口子并排看（r15h 要什么）：哪天两个人都顺，不用来回点
+  const [two, setTwo] = useState(() => !!mate && /[?&]two=1/.test(location.hash));
+  const b2 = useDays(two ? mate?.birth : undefined, today, 8, jia).days, a2 = useDays(two ? me.birth : undefined, today, 8, jia).days;
   const [i, setI] = useState(0);
   const [at, setAt] = useState('');
   const who = all[i] ?? all[0];
@@ -192,8 +196,19 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
   const word = (d: Day, k: Kind) => d.items.find((x) => x.kind === k)!.word;
   return (
     <div className="fm-30">
-      {all.length > 1 && <p>{all.map((w, n) => <button key={w.name + w.birth} type="button" aria-pressed={n === i} onClick={() => { setI(n); setAt(''); }}>{w.name}</button>)}</p>}
-      {failed ? <p>{tidy('网络断了，连上再看。')}</p> : (
+      {(all.length > 1 || mate) && <p>{all.map((w, n) => <button key={w.name + w.birth} type="button" aria-pressed={!two && n === i} onClick={() => { setI(n); setAt(''); setTwo(false); }}>{w.name}</button>)}{mate && <button type="button" aria-pressed={two} onClick={() => setTwo(true)}>两个人</button>}</p>}
+      {two && mate && !failed ? (
+        <table aria-busy={!a2 || !b2}>
+          <caption>{tidy('往后 7 天，点日期看那天')}</caption>
+          <thead><tr><th scope="col" rowSpan={2} style={{ textAlign: 'left' }}>日期</th>{[me, mate].map((w) => <th key={w.birth} scope="colgroup" colSpan={2}>{w.name}</th>)}</tr>
+            <tr>{[me, mate].flatMap((w) => PAIR_K.map((k) => <th key={w.birth + k} scope="col">{KIND_NAME[k]}</th>))}</tr></thead>
+          <tbody>{a2 && b2 && a2.slice(1).map((d) => { const o = b2.find((x) => x.date === d.date); return o && (
+            <tr key={d.date}>
+              <th scope="row"><button type="button" onClick={() => onDay(d.date)}>{`${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日 周${WEEK[new Date(`${d.date}T00:00:00Z`).getUTCDay()]}`}</button>{duoDays([d], [o], true)[0]?.best && <small className="fm-chong">两个人都顺</small>}</th>
+              {[d, o].flatMap((x, n) => PAIR_K.map((k) => <td key={k + n}><span className="fm-w" data-w={word(x, k)}>{word(x, k) === '缓一缓' ? '缓' : word(x, k)}</span></td>))}
+            </tr>); })}</tbody>
+        </table>
+      ) : failed ? <p>{tidy('网络断了，连上再看。')}</p> : (
         <table aria-busy={!days}>
           <caption>{tidy('点日期看那天怎么说、出自哪句')}</caption>
           <thead><tr><th scope="col" style={{ textAlign: 'left' }}>日期</th>{kinds.map((k) => <th key={k} scope="col">{KIND_NAME[k]}</th>)}</tr></thead>

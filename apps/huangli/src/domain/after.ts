@@ -54,6 +54,8 @@ export const isCare = (name: string, event?: string) => event === 'qiuyi' || CAR
 export const isOp = (x: { name: string; event?: string }) => /手术|近视|激光/.test(x.name) && isCare(x.name, x.event);
 /** 去庙里求、还愿的：办完说去过了，接着问下回哪天（N23 要什么）。 */
 export const TEMPLE = new Set<string | undefined>(['qiusi', 'qifu']);
+/** 一回接一回的：办完给「下回哪天，就定」，最早隔几天（r39h-1、p04h-3：答完「顺利」就没了下文，只接约人、理发）。理发按剪完三周另算（goodDays.ts nextCut），出门另有下一趟（nextTrip.ts）；领证、手术这类一回的没有。 */
+export const AGAIN: Record<string, number> = { diaoyu: 5, yanke: 12, qiusi: 14, qifu: 14, jisi: 14, zaihua: 14, shoucai: 25 };
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
 export const doneSay = (name: string, sang = false, event?: string) => errandOf(name, event, sang).fin ?? `${shown(name)}办好了，辛苦了`;
 /** 点开就选好「什么事」和日子。 */

@@ -2,7 +2,9 @@
 import { useEffect, useState } from 'react';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { aheadOf, eveHome } from '../domain/callHome';
+import { TEMPLE } from '../domain/after';
 import { clockOf, inHours } from '../domain/drive';
+import { shown } from '../domain/errand';
 import { atHome } from '../domain/duo';
 import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
@@ -11,7 +13,7 @@ import { isSecretWord } from '../domain/secret';
 import { shareBase } from '../domain/calendarShare';
 import { goAt, putDrive, readDrive, trips } from '../services/drive';
 import { addFamily, mournYear, readFamily } from '../services/family';
-import { nextTemple } from '../services/goodDays';
+import { nextAgain } from '../services/goodDays';
 import { fixDay, openDates, putAsk, readAsk, sawTwice, twice } from '../services/homeLine';
 import { isMate } from '../services/meet';
 import { backDays, lastTrip, nextTrips } from '../services/nextTrip';
@@ -29,16 +31,16 @@ import { tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 
 const when = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
-/** 从庙里回来的（求子、祈福）：下回哪天合适，点一下就记（N23 要什么）；锁屏、首页照旧只写「你记下的事」。lead：还没点「去过了」，先道一声辛苦。 */
+/** 一回接一回的（去庙里、钓鱼、收账）：下回哪天合适，点一下就定（N23 要什么、r39h-1、p04h-3）；锁屏、首页照旧不写求子。lead：还没点「去过了」，先道一声辛苦。 */
 export function TempleNext({ event, name, date, today, lead = false }: { event: EventId; name: string; date: string; today: string; lead?: boolean }) {
   const [said, setSaid] = useState(''), next = openDates(today).find((x) => x.event === event && x.date > date);
-  const r = useRemote(next ? null : `temple:${event}|${date}`, () => nextTemple(event, date)).data;
+  const r = useRemote(next ? null : `again:${event}|${date}`, () => nextAgain(event, date)).data, hid = isSecretWord(name, event), it = hid || TEMPLE.has(event) ? '下回' : `下回${shown(name)}`;
   if (said) return <p role="status">{tidy(said)}</p>;
   if (next || !r) return lead ? <p>{tidy(`辛苦了，早点歇着。${next ? `下回${when(next.date)}，已经记着了。` : ''}`)}</p> : null;
   return (
     <div className="next-ask" role="group" aria-label="下回哪天合适">
-      <p>{tidy(`${lead ? '辛苦了。' : ''}下回合适：${r.say}。`)}</p>
-      <div className="home-acts"><button type="button" onClick={() => setSaid(fixDay(event, r.date, name) ? `记好了，${when(r.date)}。${isSecretWord(name, event) ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就记 ${mdOf(r.date)}`}</button></div>
+      <p>{tidyUser(`${lead ? '辛苦了。' : ''}${it === '下回' ? '下回合适' : it}：${r.say}。`)}</p>
+      <div className="home-acts"><button type="button" onClick={() => setSaid(fixDay(event, r.date, name) ? `记好了，${when(r.date)}。${hid ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就定 ${mdOf(r.date)}`}</button></div>
     </div>
   );
 }

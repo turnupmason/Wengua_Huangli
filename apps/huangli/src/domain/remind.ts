@@ -205,7 +205,9 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     if (p.d90?.length) lead(90, `。提前三个月，该办的：${todo(p.d90)}`);
     if (p.far?.length) lead(FAR_DAYS, `。这几件先办起来：${todo(p.far)}`);
     if (p.d14?.length) lead(14, `。先办这几件：${todo(p.d14)}`);
-    if (!p.still) lead(7, `${p.sang ? '' : shown(p.name)}。${todo(p.week) || (p.week ? '该办的都勾好了，到时候再说一声。' : '前一晚再说一声，几点好也写上。')}`);
+    // 去程、返程一起定的：出发以前只说一条，带上哪天回；人还没走，不数返程（r25h-6）
+    const trip = p.event === 'chuxing' ? src.picked.filter((x) => x.event === 'chuxing' && (p.name === '返程' ? x.name !== '返程' && x.date < p.date : x.name === '返程' && x.date > p.date) && Math.abs(daysTo(x.date, p.date)) <= 30) : [], back = p.name === '返程' ? undefined : trip.map((x) => x.date).sort()[0];
+    if (!p.still && !(p.name === '返程' && trip.some((x) => x.date >= plus(p.date, -7)))) lead(7, `${p.sang ? '' : shown(p.name)}${back ? `，${md(back)}返程` : ''}。${todo(p.week) || (p.week ? '该办的都勾好了，到时候再说一声。' : '前一晚再说一声，几点好也写上。')}`);
     if (p.sang) { // 丧事（出殡、头七）：不说「顺顺利利」（y3-N9、z9-N9）
       put(0, { at: `${plus(p.date, -1)}T20:00`, title: leftSay(p.name, 1, true), body: `${md(p.date)}。${best}${todo(p.eve) || '要备的今晚先备好，早点休息。'}`, hash });
       put(0, { at: `${p.date}T${morning}`, title: leftSay(p.name, 0, true), body: best || '慢慢来，累了就歇一歇。', hash });
@@ -293,7 +295,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   if (r.moon && r.moonAm) for (const x of src.moons ?? []) add(2, { ...(r.moonAmAt ? { own: true } : {}), at: `${x.date}T${r.moonAmAt ?? morning}`, title: `今天${x.lunar}`, tail: `今天${x.lunar}，记得上香、吃斋。`, body: MOON_DAY[Math.floor(Date.parse(x.date) / 1296e6) % 3], hash: `#/tuisuan/shendan?d=${x.date}` }); // 晚上忙的，当天早上再说一声（r05e-3）
   if (r.ya) for (const x of src.yas ?? []) add(2, { at: `${plus(x.date, -1)}T20:00`, title: `明天${x.lunar}，${yaName(x.lunar)}`, tail: `明天${yaName(x.lunar)}，供品先备好。`, body: YA_EVE[Math.floor(Date.parse(x.date) / 1296e6) % 3], hash: `#/today?d=${x.date}` });
   for (const b of src.gods ?? []) if (r.gods?.includes(b.name)) add(2, { at: `${plus(b.date, -1)}T20:00`, title: b.what ? `明天${b.lunar}，${b.what}` : `明天是${b.name}神诞`, body: b.what ? BAI : `农历${b.lunar}。${BAI}`, hash: `#/today?d=${b.date}` });
-  for (const t of src.ta ?? []) add(2, { at: `${t.d}T${night ? r.daily : '20:00'}`, title: t.title, body: t.body, hash: `#/today?${t.date ? `d=${t.date}&` : ''}ta=1` /* 点开就是说的那天和 TA 怎样（16g-A） */ });
+  for (const t of src.ta ?? []) add(2, { at: `${t.d}T${night ? r.daily : '20:00'}`, title: t.title, body: t.body, hash: t.home ? '#/today?two=1' /* 住一起的：往后 7 天两个人并排（r15h 要什么） */ : `#/today?${t.date ? `d=${t.date}&` : ''}ta=1` /* 点开就是说的那天和 TA 怎样（16g-A） */ });
   const big = new Set(out.filter((x) => !x.rank).map((x) => slot(x.at))), busy = new Set([...out.filter((x) => !x.move && x.rank < 3).map((x) => slot(x.at)), ...(am ? [...talks.values()].filter((t) => t.own).map((t) => `${t.d}早`) : [])]);
   for (const x of out) if (x.move) {
     const o = x.at.slice(0, 10), wait = `${o}|${x.hash.split('&')[0]}`, gone = (d: string) => (rings(d) && r.daily! < x.at.slice(11) ? `${d}T${r.daily}` : `${d}${x.at.slice(10)}`) <= now;

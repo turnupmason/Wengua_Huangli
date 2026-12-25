@@ -14,7 +14,7 @@ import { DAY_TIP, YOUNG_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, 
 import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { fetchLeaf } from './api';
-import { digest, homeNow, mineDay, myDigest } from './digest';
+import { busyOn, digest, homeNow, mineDay, myDigest } from './digest';
 import { driveDay, driveSays, goAt, readDrive } from './drive';
 import { calSx, chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, withSx, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
@@ -79,7 +79,7 @@ const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
-const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
+const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days.filter((x) => !busyOn(nowClock().day, x.date)) /* 明天动手术、考试的，不叫人把小事都放到明天（r10h-4） */)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
 /**
  * 往后每一天的话，提醒、小组件、手机日历、「这一周」都从这里取。四格多取六天：排在末尾那几天的「小事放哪天更顺」要看它后面的。
  * 四格没取到（断网、没填生日）的，从宜的事、小事说起。

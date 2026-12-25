@@ -1,7 +1,8 @@
 /** 2026-12-24：定好的事前一天、当天叮嘱的那半句照这件事来；首页第一句不等半年以后的生日。 */
 process.env.TZ = 'Asia/Shanghai';
 import { EVENT_LIST, showLabel, type EventId } from '../src/domain/almanacShared';
-import { DAY_TIPS, homeSay, LITTLE } from '../src/domain/homeSay';
+import { DAY_TIPS } from '../src/domain/errand';
+import { homeSay, LITTLE } from '../src/domain/homeSay';
 import { early } from '../src/domain/remind';
 import { leadLine } from '../src/domain/todayLead';
 
