@@ -64,7 +64,7 @@ describe('跑长途避：盘、文字、「非办不可就挑」只有一份名�
   for (const d of ['2027-01-12', '2027-01-23', '2026-12-23', '2026-12-28']) it(`整页 ${d}`, async () => {
     const r = page(d);
     await waitFor(() => expect(r.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
-    await waitFor(() => expect(T(r, '.today-hours')).toMatch(/的避开|出远门的，避开/), { timeout: 8000 });
+    await waitFor(() => expect(T(r, '.today-hours')).toMatch(/出远门.*避开[子丑寅卯辰巳午未申酉戌亥]/), { timeout: 8000 });
     const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => li.querySelector('.is-far')).map((li) => li.querySelector('b')!.textContent![0]);
     const dd = [...r.container.querySelectorAll('.today-hours dl > div')];
     const row = (dt: RegExp) => dd.filter((x) => dt.test(x.querySelector('dt')!.textContent!)).map((x) => x.querySelector('dd')!.textContent!).join('');
@@ -124,7 +124,7 @@ describe('最近的日子', () => {
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'banjia', 'kaoshi']));
     const r = page(TODAY);
     await waitFor(() => expect(T(r, '.today-hero')).toMatch(/都不合适/), { timeout: 8000 });
-    await waitFor(() => { const xs = [...r.container.querySelectorAll('.today-quick > div:first-child button')].map((b) => b.textContent!); expect(xs).toHaveLength(2); for (const x of xs) expect(x).toMatch(/日(上吉|次吉|平)$/); }, { timeout: 20000 });
+    await waitFor(() => { const xs = [...r.container.querySelectorAll('.today-quick > div:first-child button')].map((b) => b.textContent!); expect(xs).toHaveLength(2); for (const x of xs) expect(x).toMatch(/日 (上吉|次吉|平)$/); }, { timeout: 20000 });
     expect(T(r, '.today-quick > div + div')).toBe('考试照常考'); // 第三十三批：单独那行也画成一样的格子（原来是一行散字）
   }, 60_000);
   for (const [name, birth] of [['已出生（r23-2）', '2026-12-10'], ['预产期（r13-5）', '2026-12-30']]) it(`接着看满月：从满月那天起找，${name}`, async () => {

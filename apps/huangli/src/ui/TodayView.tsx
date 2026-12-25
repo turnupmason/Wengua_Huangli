@@ -44,7 +44,7 @@ import { ShareButtons } from './ShareButtons';
 import { nextOf } from '../domain/shareDelivery';
 import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
-import { goodHours, hourGone, jieAfterSpan, leftSay, nightHours, pickWord, runs, spanSay, todayHoursPick, type GoodHours } from '../domain/goodHours';
+import { goodHours, holdBiz, hourGone, hourLead, jieAfterSpan, leftSay, nightHours, runs, spanSay, todayHoursPick, type GoodHours } from '../domain/goodHours';
 import type { ZiliaoHour } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
 import { taishenTop as taishenTopOf } from '../domain/taishen';
@@ -441,14 +441,14 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
 }
 /** 今天起七天内的，四格和下面几行用同一份 8 天的料（ForMe.tsx 同一条）。 */
 const inWeek = (date: string, today: string) => { const n = daysTo(date, today); return n >= 0 && n <= 7; };
-/** 钟点前面那半句（goodHours.ts pickWord）；四格那一份还没到的给 null。 */
+/** 钟点前面那半句（goodHours.ts hourLead）；四格那一份还没到的给 null。 */
 function usePickWord(date: string, today: string) {
   const [jia] = useJia(), leaf = useLeaf(date).data, trip = useTrip(date) !== undefined, road = everyDrive(useDrive());
   const me = meBirth(jia), week = inWeek(date, today), from = week ? today : date, n = week ? 8 : 1, key = me && me <= from ? `forme:${me}:${from}:${n}:${JSON.stringify(jia)}` : null;
   const got = useRemote(key, () => import('../services/forMe').then((m) => m.forMeDays(me!, from, n, jia)).then((days) => ({ key, days })));
   if (trip || road) return '平常办事挑'; // 紧挨着「避开 11–13 点」，写「非办不可」像是说开车（N12g-3、r03h-2）
   if (key && got.data?.key !== key && !got.error) return null;
-  return pickWord(key ? got.data?.days.find((x) => x.date === date)?.items.find((x) => x.kind === 'shi')?.word : undefined, leaf?.date === date && bigBad(leaf.ji));
+  return hourLead(holdBiz(key ? got.data?.days.find((x) => x.date === date)?.items.find((x) => x.kind === 'shi')?.word : undefined, leaf?.date === date && bigBad(leaf.ji)));
 }
 /**
  * 白天没有推荐的时辰那一句。平常日子（好的几个都要避开跑长途）：照常过（D-0042 第二节第 4 条）。

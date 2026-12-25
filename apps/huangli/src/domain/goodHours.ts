@@ -42,6 +42,12 @@ export function todayHoursPick<T extends Hour>(hours: T[] = []): { pick: T[]; le
   const top = some.filter((h) => h.verdict === level), near = top.filter((h) => !farHour(h));
   return { pick: near.length ? near : top, level };
 }
+/**
+ * 「平常办事挑几点」那行的头几个字，首页、每天那条、这一周同一处（14h-2：首页写办事缓一缓，同晚的提醒说「平常办事，7–9 点正合适」）：
+ * 跟着「今天对你」办事那一格走；没填生日的，看这天大事宜不宜。
+ */
+export const holdBiz = (shi: string | undefined, bad: boolean) => (shi ? shi === '缓一缓' : bad);
+export const hourLead = (hold: boolean) => (hold ? '非办不可就挑' : '平常办事挑');
 /** 跨交节那个时辰交节以后的一段：「9:10–11 点」。 */
 export const jieAfterSpan = (jh: Hour) => `${jieClock(jh)!.at}–${/–(\d+) ?点$/.exec(jh.range)?.[1] ?? ''} 点`;
 
@@ -72,12 +78,6 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
   const jie = all.map((x) => jieClock(x)).find(Boolean) ?? undefined;
   return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), jie };
 }
-
-/**
- * 钟点前面那半句，跟着四格里「办事」那一格走（14h-2：格子写「办事 顺」，下面说「非办不可就挑」；格子写「缓一缓」，提醒说「正合适」）。
- * shi：那一格的词，没填生日的没有；bad：没填生日时，看当天大事是不是多半不宜。今日页、时辰盘、晚上的提醒都用它。
- */
-export const pickWord = (shi: string | undefined, bad = false): '非办不可就挑' | '平常办事挑' => ((shi ? shi === '缓一缓' : bad) ? '非办不可就挑' : '平常办事挑');
 
 /** 看的是今天，好的几个都过了：首页那行、时辰盘、「这一周」同一句（N17-2：三处三个说法）。还有好的给空。 */
 export const leftSay = (g: GoodHours): string => (g.good.length || g.jh || !g.past.length ? '' : '白天的好钟点过了，平常事照常' /* 晚上九点，盘上亥时标着大吉（r27b-D1） */);
