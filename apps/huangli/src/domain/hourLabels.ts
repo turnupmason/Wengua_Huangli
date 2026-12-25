@@ -41,3 +41,5 @@ const WINDOW: [string, string[]][] = [
 export const DEFAULT_WINDOW = '辰巳午未申酉戌';
 /** 这件事推荐哪几个时辰里挑。shop：在店铺、公司、厂房办（搬厂按白天办的事算，第 19 点）。 */
 export const hourWindow = (ev?: string, shop = false) => (shop && ev === 'banjia' ? WINDOW[1][0] : WINDOW.find(([, ids]) => ids.includes(ev ?? ''))?.[0] ?? DEFAULT_WINDOW);
+/** 某个时辰的钟点「9–11 点」（子时「23–1 点」）。 */
+export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
