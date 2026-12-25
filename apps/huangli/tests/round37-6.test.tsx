@@ -8,7 +8,9 @@ import { DIANJI_GUIDES, DREAM_TERMS } from '../src/domain/dianji';
 import { sayLite } from '../src/domain/say';
 import { tidy, tidyBook } from '../src/ui/tidy';
 import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiView';
-import { Markdown, highlight, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
+import { jieHash } from '../src/domain/jieQuotes';
+import { JieFound } from '../src/ui/dianji/JieView';
+import { Markdown, autoCut, cellLines, highlight, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const K = 'knowledge/zeri/x.md';
@@ -564,7 +566,7 @@ describe('第四轮：太高的节、大表（D-0047 第 108 条）', () => {
     cleanup();
     const huge = ['甲', '乙', '丙'].map((x) => `## ${x}\n\n${Array.from({ length: 60 }, () => '字'.repeat(1100)).join('\n\n')}`).join('\n\n'); // 一节六万六千字
     const b2 = render(<Markdown src={huge} path="dianji/y.md" links={links} />).container.querySelector<HTMLButtonElement>('.dj-fold-all button')!;
-    expect(b2.textContent).toBe('再展开 1 节（还有 2 节）');
+    expect(b2.textContent).toBe('再展开 1 节（还有 3 节）'); // 头一节里每三四屏折一次（第四轮补件 6），没全开，也算一节
   });
   it('节里按哪一级折：下一级够五个、每个不太大就用它；太大的往下一级；都太大用头一个够五个的', () => {
     const at = (md: string) => { const b = parseMarkdown(md), f = foldSections(b)!, s = foldSub(b, f); return new Set(s.flatMap((x) => { const h = b[x]; return h?.t === 'h' ? [h.level] : []; })); };
@@ -659,4 +661,58 @@ describe('第四轮：书里的字一个不改，只动排法（真机走查）'
     const bad = [...walk('../../docs/knowledge'), ...walk('../../docs/dianji')].flatMap((f) => cleanDoc(readFileSync(resolve(f), 'utf8'), {}, f.replace('../../docs/', '')).split('\n').filter((l) => (l.includes('｜') && !l.includes('契不｜方比')) || /（下接|月续）|类续）|风续）/.test(l)).map((l) => `${f}: ${l.slice(0, 60)}`));
     expect(bad).toEqual([]);
   }, 60_000);
+});
+
+describe('第四轮补件：长格拆行、长篇折起、标题录入话、灶、年份', () => {
+  const links = { resolve: () => null };
+  it('一格几百字：「；」一条一行，书名、名目自成一行，八节三奇排齐；字一个不少', () => {
+    const src = '《通天竅》云水之位煞在南方巳午未忌丙壬丁癸四向名坐煞向煞；大利方乾兌山；上元白年 一白中 八白震 六白艮；年剋山家甲寅辰巽戌坎辛申；羅天大退在子方忌起造葬主退財損丁羅天大退在子方忌起造；八節 立春 春分 立夏 夏至 / 乙奇 艮 震 巽 離 / 丙奇 離 巽 中 艮';
+    const x = cellLines(src);
+    expect(x).toHaveLength(6);
+    expect(x[0]).toMatch(/^\*\*《通天竅》云\*\*<br>水之位/);
+    expect(x[2]).toBe('**上元白年**<br>一白中 八白震 六白艮');
+    expect(x[5].split('<br>').map((l) => l.slice(0, 6))).toEqual(['**八節**', '**乙奇**', '**丙奇**']);
+    expect(x.join('').replace(/\*\*|<br>|[\s　]/g, '')).toBe(src.replace(/[；/\s]/g, ''));
+  });
+  it('每项同一个字打头的按斜杠分行；短句、括号里的「；」不拆', () => {
+    expect(cellLines('爻：初；宿度：斗十 / 爻：二；宿度：斗十一')).toEqual(['爻：初；宿度：斗十', '爻：二；宿度：斗十一']);
+    expect(cellLines('宜祭祀；忌动土；吉')).toEqual(['宜祭祀；忌动土；吉']);
+    expect(cellLines(`${'甲'.repeat(90)}（一；二；三）；乙；丙`)).toEqual([`${'甲'.repeat(90)}（一；二；三）`, '乙', '丙']);
+  });
+  it('全库的表：拆行只去掉「；」「 / 」，不丢字', () => {
+    const md = readFileSync(resolve('../../docs/dianji/B013-表.md'), 'utf8'), bare = (t: string) => t.replace(/\*\*|<br>|[；/／\s　]/g, '');
+    for (const b of parseMarkdown(md)) if (b.t === 'table') for (const c of b.rows.flat()) if (c.length > 40 && bare(cellLines(c).join('')) !== bare(c)) throw new Error(c.slice(0, 80));
+  }, 60_000);
+  it('两栏、每行一大段的表折成一年一条；搜索点进来的那条开着、标着', () => {
+    const src = '## 甲\n\n| 太岁年 | 年家总论 |\n|---|---|\n' + ['甲子', '乙丑', '丙寅', '丁卯', '戊辰', '己巳'].map((g) => `| ${g} | ${`${g}煞在南方；`.repeat(30)} |`).join('\n');
+    const { container: c } = render(<Markdown src={src} path="dianji/x.md" links={links} line={8} terms={['戊辰']} />);
+    const ds = [...c.querySelectorAll('details[data-row]')];
+    expect(ds).toHaveLength(6);
+    expect(ds.filter((d) => (d as HTMLDetailsElement).open).map((d) => d.querySelector('summary')!.textContent)).toEqual(['丁卯']);
+  });
+  it('没有小节的长篇每三四屏折一次，字不丢、行号照原文；短篇不动', () => {
+    const src = Array.from({ length: 60 }, (_, i) => `第${i}段${'古人择日先看太岁'.repeat(20)}。`).join('\n\n'), raw = parseMarkdown(src), cut = autoCut(raw);
+    const heads = cut.filter((b) => b.t === 'h');
+    expect(heads.length).toBeGreaterThan(4);
+    expect(cut.filter((b) => !(b.t === 'h' && b.auto))).toEqual(raw);
+    expect(heads[0]).toMatchObject({ auto: true, line: raw[0].line });
+    expect(foldSections(cut)).not.toBeNull();
+    const short = parseMarkdown('甲\n\n乙');
+    expect(autoCut(short)).toBe(short);
+  });
+  it('标题里的录入话、重复的篇题不上页面；行数不变', () => {
+    const out = cleanDoc('## 經脈別論篇第二十一（卷七，篇题，正文）\n\n- 篇题『經脈別論篇第二十一』\n\n正文。', {}, 'knowledge/yunqi/B051/x.md').split('\n');
+    expect(out).toHaveLength(5);
+    expect(out[0]).toBe('## 經脈別論篇第二十一');
+    expect(out.join('')).not.toMatch(/篇题/);
+  });
+  it('祀灶、灶神、送灶都指到「祭灶、小年」；安灶是要挑日子的事，不指', () => {
+    const k = (q: string) => render(<JieFound q={q} />).container.querySelector('a');
+    for (const q of ['祀灶', '灶神', '送灶', '灶君', '谢灶', '小年']) { const a = k(q)!; expect(a.getAttribute('href')).toBe(jieHash('小年')); expect(a.textContent!.replace(/[^\p{L}\p{N}、，]/gu, '')).toMatch(/^祭灶、小年北方\d+月\d+日，南方\d+月\d+日怎么过/u); }
+    for (const q of ['安灶', '修灶', '梦见灶']) expect(k(q)).toBeNull();
+  });
+  it('年份连着顿号，折行时顿号不单独占一行', () => {
+    const { container: c } = render(<Markdown src={'| 年 | 公元 | 诗 |\n|---|---|---|\n| 甲子 | 1924、1984 | 太岁 |'} path="dianji/x.md" links={links} />);
+    expect([...c.querySelectorAll('td .nobr')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['1924、', '1984']));
+  });
 });

@@ -337,7 +337,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // 已婚、在办婚事的（第五轮 I-05、I-36）：不写「中下」这类等级字眼，只说好坏多少
   // 第七轮 k1（fix14 K9）：手填两人生日的（免费、会员一样）也不写，全站一律只说好坏多少；level 仍返回给需要的地方
   const whole = `合起来看：${LEVEL_SAY[level]}。`;
-  const summary = `${good.length ? `好的地方：${good.join('、')}。` : mids.length ? `没有冲克的：${mids.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${whole}${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu}。` : ''}`;
+  const summary = `${good.length ? `好的地方：${good.join('、')}。` : mids.length ? `平常的：${mids.join('、')}。` : ''}${badOnes.length ? `要留意的：${badOnes.join('、')}。${nineBad}` : ''}${whole}${hubuSay}${gu ? `个人提示（不算进两人合不合）：${gu}。` : ''}`;
   // 婚凶年、太岁冲新人生肖（与选日子 coupleChecks 同一套，第三轮 I-04；1.40.0 起选日子只提醒）；「最好」「也可以」照合婚书只从不犯这几样的年份里挑
   const downOf = (yz: string) => [
     yz === mx1 && '男方宜缓', yz === mx2 && '男方宜缓（《剋择讲义》）', yz === fx1 && '女方宜缓',

@@ -40,6 +40,9 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= AD_HOC_CODE_SIGNING_ALLOWED=YES build 2>&1 | tee "$OUT/App编译.log" | grep -E "error:|warning: .*(HuangliWidget|WidgetData|Almanac|Tear)|BUILD" || { tail -40 "$OUT/App编译.log"; exit 1; }
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           ls "$APP/PlugIns/HuangliWidget.appex"
+          for p in "$APP" "$APP/PlugIns/HuangliWidget.appex"; do # 首版只上 iPhone（D-0047 第 170 条）；简繁两份名字都在
+            [ "$(plutil -extract UIDeviceFamily json -o - "$p/Info.plist")" = "[1]" ] && [ -f "$p/zh-Hant.lproj/InfoPlist.strings" ] || { echo "$p 不对"; plutil -p "$p/Info.plist"; ls "$p"; exit 1; }
+          done
       - name: 编译检查
         run: |
           set -o pipefail
