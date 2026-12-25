@@ -1384,7 +1384,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       <nav className="pro-steps" aria-label="日课单步骤">
         <button type="button" aria-current={stepAt === 0 ? 'step' : undefined} onClick={() => toStep(0, infoMissing ?? 'pro-info')}>1 资料<small>{tidy(infoMissing ? '去补填' : noInfo ? '可以不填' : '已齐')}</small></button>
         <button type="button" aria-current={stepAt === 1 ? 'step' : undefined} onClick={() => toStep(activeItems.length ? 1 : 0, needsBirth ? 'pro-baby' : pending ?? infoMissing ?? (activeItems.length ? `pro-item-${activeItems[0].id}` : 'pro-items'))}>2 排期<small>{tidy(activeItems.length ? ["已定 ", scheduled, "/", activeItems.length] : '先选要办的事' /* 第十轮 p18-7：没选时不写「已定 0/0」 */)}</small></button>
-        <button type="button" aria-current={stepAt === 2 ? 'step' : undefined} onClick={() => toStep(2, 'pro-review')}>3 定稿与打印<small>{tidy(unchanged ? `第 ${last!.version} 版` : problems.length ? `缺 ${problems.length} 项` : !member ? (entitlement === 'free' ? '需会员' : entitlement === 'checking' ? '确认中' : '待重试') : askSure && sure !== askSure ? '待核对' : next ? '可定稿' : !allLoaded ? '正在核对' : '待排期') /* 日子都定了、判语还在取：不说「待排期」 */}</small></button>
+        <button type="button" aria-current={stepAt === 2 ? 'step' : undefined} onClick={() => toStep(2, 'pro-review')}><span className="alm-nw">3 定稿与</span><wbr /><span className="alm-nw">打印</span><small>{tidy(unchanged ? `第 ${last!.version} 版` : problems.length ? `缺 ${problems.length} 项` : !member ? (entitlement === 'free' ? '需会员' : entitlement === 'checking' ? '确认中' : '待重试') : askSure && sure !== askSure ? '待核对' : next ? '可定稿' : !allLoaded ? '正在核对' : '待排期') /* 日子都定了、判语还在取：不说「待排期」 */}</small></button>
       </nav>
       <section className="pro-card" id="pro-info" tabIndex={-1}>
         <h3>{home ? '要办的事和家里资料' : '委托资料'}</h3>
@@ -1699,7 +1699,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {retained.map(it => <p key={it.itemId}>{it.label}的{noteName(home)}：{it.note} <button type="button" className="dj-inline" onClick={() => goTo(`pro-note-${it.itemId}`)}>修改{noteName(home)}</button></p>)}
         </div>}
         {/* 第六轮 G-74：「已核对」紧挨定稿键，做大一点 */}
-        {!problems.length && askSure && !unchanged && next /* 资料没取完，要核对的还会变，先不让勾 */ && <label className="pro-check pro-sure"><input type="checkbox" checked={sure === askSure} onChange={(e) => setSure(e.target.checked ? askSure : '')} />{retained.length ? '已核对以上内容，沿用的文字与新排期一致' : `已核对上面 ${warnings.length} 处，仍按现在的日子定稿`}</label>}
+        {!problems.length && askSure && !unchanged && next /* 资料没取完，要核对的还会变，先不让勾 */ && <label className="pro-check pro-sure"><input type="checkbox" checked={sure === askSure} onChange={(e) => setSure(e.target.checked ? askSure : '')} /><span>{tidyWords(retained.length ? '已核对以上内容，沿用的文字与新排期一致' : `已核对上面 ${warnings.length} 处，仍按现在的日子定稿`)}</span></label>}
         <button type="button" className={`pro-final${unchanged ? ' is-done' : ''}`} disabled={!next || unchanged || (!!askSure && sure !== askSure)} onClick={doFinal}>
           {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : `改动后定稿第 ${c.finals.length + 1} 版`}
         </button>
@@ -1734,7 +1734,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         <button type="button" className={`pro-later${c.finals.length ? '' : ' is-quiet'}`} onClick={() => {
           saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
           setExported(true);
-        }}>{tidy('导出这一份（存到本机）')}</button>
+        }}><NwFit>导出这一份</NwFit><wbr /><NwFit>（存到本机）</NwFit></button>
         {/* 同「导出全部委托」：说一声已发起下载 */}
         {exported && <p role="status">{tidy(hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」才算存好。' : '已发起下载。请确认文件已保存。')}</p>}
         {/* 设计复审 g3：删除放在导出后面、单独一行，不再是最先点到的那颗 */}
