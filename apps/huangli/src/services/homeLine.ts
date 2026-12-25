@@ -45,11 +45,26 @@ export const openDates = (today: string): Coming[] => comingDates(today).filter(
 /** 这回是从手机日历哪条点进来的（「事|日期」）：日历里已经有了，定下这天不再请他放一遍，也不再问过年（r02-X）。 */
 export const calFrom = new Set<string>();
 export function fixDay(event: EventId, date: string, name?: string, out?: string[]): boolean {
+  const old = out?.length === 1 && out[0] !== date ? comingDates('').find((x) => x.event === event && x.date === out[0]) : undefined;
   if (!addPicked(event, date, name, out)) return false;
+  if (old) carryTicks(old, comingDates('').find((x) => x.event === event && x.date === date));
   if (calFrom.has(`${event}|${date}`)) markCal(event, date);
   for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
   return true;
 }
+/** 跟人家约过日子的那几样：换了一天就要再对一遍（N04h-5）。 */
+const isDated = (t: string) => /酒店|场地|司仪|摄影|请帖|亲友|亲戚|外地来的|接亲的|搬家公司|师傅|石匠|墓园|回程的票|票买好|住处|预约|约好人|约十分|先约好|哪天送|几号送|哪天能到|先送到|位子|请假|婚假|挂好号|碰头|告诉|说一声|工人哪天|几点到，两家|先和领导/.test(t);
+/** 换了一天，勾过的跟着过来；跟人家约过日子的那几样去掉勾、记下是哪几样，单子上说一声（N04h-5：原来全没勾了，也没说）。 */
+function carryTicks(old: Coming, now?: Coming): void {
+  const had = ticked(old);
+  if (!now || !had.length || ticked(now).length) return;
+  const again = had.filter(isDated);
+  setTicked(now, had.filter((t) => !isDated(t)));
+  put(PREP, dayKey(old), undefined);
+  if (again.length) putAsk(`换|${dayKey(now)}`, [old.date, ...again].join('|'));
+}
+/** 换过日子、还没重新对过的那几样：[原来哪天, 哪几样]。都勾回来就没有了。 */
+export const redoTicks = (x: { name: string; date: string }, done = ticked(x)): [string, string[]] | undefined => { const [d, ...xs] = (readAsk()[`换|${dayKey(x)}`] ?? '').split('|'), left = xs.filter((t) => !done.includes(t)); return left.length ? [d, left] : undefined; };
 /** 考试写上是哪一门（L01h-1）：名字只存一处，倒数、我的、这一周、日历、提醒、分享都照它念；照旧名字记着的——打的勾、问到哪了、记下的出成绩那天——一起搬过去。 */
 export function renameDay(x: { event: EventId; name: string; date: string }, name: string): boolean {
   if (name === x.name) return true;

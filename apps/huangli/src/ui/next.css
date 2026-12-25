@@ -8,7 +8,7 @@
 :is(.home-days, .next-thing) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 :is(.home-days, .next-thing) ul { padding: 0; list-style: none; }
 .app :is(.home-days, .next-thing) a { display: inline-block; box-sizing: border-box; min-height: 44px; padding-block: calc(22px - 0.8em); color: var(--mo); font-weight: 600; text-decoration-color: var(--mo-3); text-underline-offset: 3px; }
-.app :is(.home-days, .next-thing) p > span ~ a { margin-block: calc(0.8em - 22px); } /* 接在一句话后面的：点得到的高度不撑开行距 */
+.app :is(.home-days, .next-thing) p > :is(span ~ a, .dj-inline) { margin-block: calc(0.8em - 22px); } /* 接在一句话后面的：点得到的高度不撑开行距（r12h-7：「删好了」那行比上下高一截） */
 .home-rows li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .home-rows li:first-child { border-top: 0; }
 .home-rows li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
@@ -38,7 +38,10 @@
 .home-names label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; } /* 320 宽、超大字：「家里人怎么叫」那一格放不下就折到下一行，不把整页撑宽 */
 .home-names label > span { flex: 1; min-width: 0; }
 .home-names input:not([type='checkbox']) { width: 9em; max-width: 100%; flex: none; }
-.next-prep label { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }
+.next-prep { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr)); gap: 0 32px; } /* 电脑上两三栏，每段不拆开；手机一栏 */
+.next-prep > * { min-width: 0; }
+:is(.next-prep label, .next-hush, .next-ask > .next-tick) { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }
+.app :is(.next-prep label, .next-hush, .next-tick) > input[type='checkbox'] { font: inherit; margin-top: calc(0.8em - 11px); } /* 方框对着头一行字的中线，折两行、超大字也是（r03） */
 .next-prep input:checked + span { color: var(--mo-3); text-decoration: line-through; }
 .next-steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .next-steps li:first-child { border-top: 0; }
@@ -87,6 +90,16 @@
 .home-more { display: grid; gap: 6px; padding: 4px 0 8px; }
 .home-more .home-acts { align-items: center; gap: 0 16px; }
 .app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); }
+/* 电脑上：几点好、放日历、不写是什么事排成一行，要备的在下面分栏 */
+@media (min-width: 900px) {
+  .pick-fixed .next-thing { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 24px; }
+  .pick-fixed .next-thing > * { flex: 1 0 100%; min-width: 0; }
+  .pick-fixed .next-thing > :is(.next-says, .add-cal, .next-hush) { flex: 0 1 auto; }
+  .pick-fixed .next-thing > :is(.next-says, .next-hush) { padding-block: calc(22px - 0.8em); } /* 和按钮的字一条中线 */
+  .next-prep:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } /* 四段的两两对着，不剩一段单掉一行 */
+  .pick-fixed .next-steps ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .pick-fixed .next-steps li:nth-child(2) { border-top: 0; }
+}
 /* 定好这天以后：先说已定，小字三样在最下面 */
 .app .pick-this > .pick-set { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font: 600 var(--fs-lg) / 1.5 var(--hd); color: var(--mo); }
 .pick-set small { font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
@@ -95,8 +108,6 @@
 .next-says { font-weight: 600; }
 .next-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .next-on small { order: 1; flex: 1 0 100%; } /* 说明另起一整行，不挤成三行窄条（31d-3） */
-.next-hush { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.next-hush input { flex: none; width: 22px; height: 22px; margin: 0; } /* r15-N10、r35f-5 */
 .next-quick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; justify-items: start; padding: 6px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-quick > * { grid-column: 1 / -1; }
 .next-quick > .next-link:has(~ .is-quiet) { grid-column: 1; }
@@ -112,7 +123,7 @@
 .next-ask.home-form { align-items: end; } /* 「记下」「不用」和日期那格底边齐 */
 .alm-state + .next-thing { margin: 10px 0 14px; } /* 选日子「出远门」：回程哪天 */
 .app .next-thing:has(> .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
-.app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.app .next-ask > .next-tick { flex: 1 1 100%; }
 /* 几颗按钮一行两颗一样宽；单独的一颗占满（r31h-排11：四颗三种宽、排三行）。 */
 .home-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .home-two > * { grid-column: 1 / -1; min-width: 0; }

@@ -106,6 +106,8 @@ export const westOf = (date: string): string => {
   if (m === 12 && d === 25) return '圣诞节';
   return new Date(`${date}T00:00:00Z`).getUTCDay() ? '' : m === 5 && Math.ceil(d / 7) === 2 ? '母亲节' : m === 6 && Math.ceil(d / 7) === 3 ? '父亲节' : '';
 };
+/** 过节那天发出去的头一句；平常日子给空。收的人点开，顶上那条灰的也写这一句（38h-1）。 */
+export const festOpen = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ji'>, west = westOf(leaf.date)): string => festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) || folkLead(leaf.lunarLabel) || (WEST_SAY[west] ?? '');
 export type TodayMore = { /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; /** 那天那句话（services/talk.ts shareSay） */ say?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'jianchu' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;

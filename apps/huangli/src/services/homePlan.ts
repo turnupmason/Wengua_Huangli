@@ -1,7 +1,7 @@
 /**
  * 家里的日子、下一件、应景：算成首页那一行、手机提醒、日历文件要的样子。带历法库，只按需加载。全部在本机算，免费。
  */
-import { ANNIV, ASK_DAYS, asks, askSay, chainOf, cutDid, giftHash, isOp, memoOf, VAX } from '../domain/after';
+import { doneWord, ANNIV, ASK_DAYS, asks, askSay, chainOf, cutDid, giftHash, isOp, memoOf, VAX } from '../domain/after';
 import { inChina, nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
 import { aheadOf, eveHome, nextCall, type Call, type CallFor } from '../domain/callHome';
@@ -26,7 +26,7 @@ import { tripsOf } from './talk';
 import { driveDays, driveSays, goAt, ownTrip, readDrive, trips } from './drive';
 import { FAMILY_HASH, elderly, mournYear, readFamily, zhiOf, zuoqiDay } from './family';
 import type { Step } from '../domain/homeSay';
-import { answerOf, DEBT, doneDates, eventState, feastOf, fuSet, heldDates, isSmall, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
+import { answerOf, DEBT, doneDates, eventState, feastOf, fuSet, heldDates, isSmall, nextDays, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, kidMarks, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 import { badPicks, biz, comingDates, monthly, toldAt, type Coming } from './picked';
@@ -284,8 +284,11 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
   // 日子已经定了：只说几点，不再说「都和新人相破」（r11e-1：订婚当天早上锁屏上响这一句）；定以前选日子页说过
   const say = go ? '' : await bestHour(x.event, x.name, x.date);
+  if (say && x.date === nowClock().day && hourGone(say, nowClock().h)) return ''; // 钟点都过了就不说（r35e-2：夜里 21:40 人在车上，还叫他挑 15–17 点）
   return go ? tripHour(x.date, go) : (x.event === 'dinghun' ? say.replace(/^钟点挑/, '上门送礼挑') /* 说清是哪个钟点（N25-9） */ : say).replace(/^白天的吉时都和新人.*退一步用/, '钟点挑').replace(/^白天没有吉时，(?:.*(?:夜|凌晨).*|按方便的钟点办)$/, '') /* 定都定了，当天早上不说「没有吉时、半夜可以用」（N25f-3） */;
 }
+/** 当天说好的钟点（可能两段）全过了；一开始就没有能用的也算。 */
+const hourGone = (say: string, h: number) => /^今天的好时辰已经过了/.test(say) || ((xs) => xs.length > 0 && xs.every(([, a, b]) => (Number(b) > Number(a) ? Number(b) : 24) <= h))([...say.matchAll(/(\d+)–(\d+) 点/g)]);
 export async function bestHour(event: EventId, name: string, date: string): Promise<string> {
   const x = { event, name, date }, told = toldAt(event, date)?.hour;
   if (told) return told; // 对方那边算好的（r12h-1）
@@ -369,6 +372,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   if (r.picked) for (const x of openDates(today)) if (x.name === DEBT) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: '昨天那件事，办了没有？', body: '点开说一声。', hash: ASK_HASH });
   // 考完、入职第二天：成绩哪天出、哪天发工资（N07-C）
   if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && x.event !== 'qiyue' && !dark(x)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: ASK_HASH });
+  // 签完一个星期，付款哪天还没记的，说一次就好（r31-30-1：首页问到第七天就收了，手机一声不响）
+  if (r.picked) for (const x of past(today, 7)) if (x.event && !dark(x) && !x.guest && readAsk()[`${x.name}|${x.date}`] !== 'x' && nextDays(x.name, x.event, today).some((v) => v.what === '付款')) out.push({ rank: 1, at: `${plus(x.date, 7)}T10:00`, title: '付款是哪天？记一下，到时叫你', body: `${mdOf(x.date)}${doneWord(x.name, x.event)}。点开就能记；已经付过的不用管。`, hash: '#/wode?done=1' });
   // 定了请客的，满月、百日、周岁正日子也说一声（N27-3：百日宴定在后面，百日那天一个字没提）；开了「家里的日子」的，那边会说
   if (r.picked && !r.birth) for (const x of openDates(today)) { const f = feastOf(x); if (f && f.date > today) out.push({ rank: 0, at: `${f.date}T08:00`, title: `今天宝宝${f.name}`, body: `恭喜。${KID[f.name]}。`, hash: `${FAMILY_HASH}?d=${f.date}` }); }
   // 剃完胎头到百日，中间两个多月没一句（r23-A）：百日前四周说订桌的事；定了百日宴的不说

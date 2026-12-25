@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
-import { bigAvoid, careOf, lunarMd, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
+import { bigAvoid, careOf, lunarMd, mdOf, occurrences, plus, weekOf, yearOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
 import { guonian } from '../domain/guonian';
@@ -125,7 +125,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   if (gone && !mine.length) return <section className="pick-fixed" aria-label="取消了的日子"><Dropped x={gone} today={today} again={() => setGone(null)} /></section>;
   if (it && !swap) return (
     <section className="pick-fixed" aria-label="已定的日子">
-      <h3>{tidyUser(`${name}已定 ${mdOf(it.date)}（${weekOf(it.date)}）`)}</h3>
+      <h3>{tidyUser(`${name}已定 ${yearOf(it.date, today)}${mdOf(it.date)}（${weekOf(it.date)}）`)}</h3>
       <i className={`pick-stamp${sealed === it.date ? ' is-new' : ''}`} aria-hidden="true">定</i>
       <p>{left > 1 ? <span className="pick-left">{'还有 '}<b>{left}</b>{' 天。'}</span> : left ? '就是明天。' : '就是今天。'}</p>
       <NextThing name={name} date={it.date} today={today} hash={it.hash} />
