@@ -106,7 +106,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     const e = errandOf(now.name, now.event, now.sang), it = shown(now.name), say = over(now, d) ? e.night : e.day;
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，${over(now, d) ? '辛苦了' : `${quit(now) ? '好好说' : '放宽心'}，慢慢来`}` };
     const m = memoOf(now);
-    if (m) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
+    if (m) return { t: now.name, s: [`${day}${now.name}`, m.day ?? m.say] /* 当天另有一句，不把前两天的再说一遍（L01-X） */.filter(Boolean).join('，') };
     if (isMemo(now)) return { t: both(now), s: `${is}${both(now)}，${qi(now.name, 0)}` };
     // 在自家请客的，他是主人，不叫他「去」（16g-G）
     if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${it}`, s: `${day}${it}，${say}` };
@@ -124,7 +124,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   const on = day === '今天' ? '明天' : md(e);
   if (shy(eve)) return { t: `${md(e)}${HUSH}` /* 前一天的小组件，不当成今天 */, s: `${on}有件${HUSH}，${quit(eve) ? '先想好怎么说，别熬夜' : '放宽心'}` };
   const m = memoOf(eve);
-  if (m) return { t: `${md(e)}${eve.name}`, s: [`${on}${eve.name}`, m.say].filter(Boolean).join('，') };
+  if (m) return { t: `${md(e)}${eve.name}`, s: [`${on}${eve.name}`, m.eve ?? m.say].filter(Boolean).join('，') };
   if (isMemo(eve)) return { t: `${md(e)}${both(eve)}`, s: `${on}是${both(eve)}，${qi(eve.name, 1)}` };
   return { t: `${md(e)}${shown(eve.name)}`, s: `${on}${shown(eve.name)}，${eve.guest ? '单子再看一眼' /* 要带什么是客人家的事（N39g-5） */ : errandOf(eve.name, eve.event, eve.sang).eve}` };
 }

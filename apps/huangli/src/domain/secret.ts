@@ -20,4 +20,4 @@ export const hushLeft = (n: number) => (n <= 1 ? `${n ? '明天' : '今天'}有�
 /** 兜底：别处带出来的叫法也换掉。 */
 export const hush = (s: string, names: string[]) => coy(names.reduce((a, n) => (n ? a.split(n).join(HUSH) : a), s), names);
 /** 勾了不写领证、婚礼的，「冲新郎」也说破了（r15-N8）。 */
-export const coy = (s: string, names: string[]) => (names.some((n) => /婚|领证|嫁|娶/.test(n)) ? s.replace(/新郎|新娘/g, '家里人') : s);
+export const coy = (s: string, names: string[]) => (names.some((n) => /婚|领证|嫁|娶/.test(n)) ? s.replace(/新郎|新娘|丈夫|妻子/g, '家里人') : s);

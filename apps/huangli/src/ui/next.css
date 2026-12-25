@@ -31,7 +31,7 @@
 .own-days > h3 > small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); }
 .own-days > .go-rows { margin-bottom: -14px; } /* 最后一行自带上下留白，卡片底不再多留 */
 .home-form > label { display: grid; gap: 4px; }
-:is(.home-form, .next-more > li) > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
+:is(.home-form, .next-more > li, .next-steps) > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
 .home-form :is(input:not([type='checkbox']), select), .home-names input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -58,7 +58,7 @@
 .next-steps.is-trips a:active { scale: none !important; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .app .next-more > .next-thing { gap: 0; }
-.app .next-more > .next-thing > .is-quiet { justify-self: start; padding: 0; text-align: left; }
+.app .next-more > .next-thing > .is-quiet { justify-self: start; text-align: left; }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
