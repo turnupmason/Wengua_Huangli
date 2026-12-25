@@ -2,7 +2,7 @@
 import type { EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
 import { eveHome } from '../domain/callHome';
-import { gap, plus } from '../domain/familyDays';
+import { gap, offNewYear, plus } from '../domain/familyDays';
 import { rowSay, type Guonian } from '../domain/guonian';
 import type { IcsDay } from '../domain/ics';
 import { EVE_FAR, eveFar, type Season } from '../domain/season';
@@ -22,11 +22,11 @@ export const nianPut = (g: Pick<Guonian, 'spring'>) => readAsk()['历年'] === g
  * 每天一句（前一晚那种）已经放到那天的，那晚它会说过节，这条只列着、不再响（N34h-3）；反过来的在 pickedIcs.ts dailyIcs。
  */
 export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Record<string, string | undefined>, today: string, /** 在国外、一个人过的，一周做一件那几条（services/abroad.ts） */ weekly: { date: string; title: string; note: string }[] = [], book: (s: Season) => string | undefined = () => undefined /* 书里那一句 */): IcsDay[] {
-  const far = plus(g.eve, -EVE_FAR), said = readDailyCal(), url = (k: string) => `${shareBase()}#/guonian?k=${k}&from=cal`;
+  const far = offNewYear(plus(g.eve, -EVE_FAR)), said = readDailyCal(), url = (k: string) => `${shareBase()}#/guonian?k=${k}&from=cal`;
   // 过节当天的有自己那条；和「离除夕还有 35 天」同一天的，并进它的备注，一天只响一声
-  const jobs = weekly.filter((x) => x.date > today && !rows.some((r) => r.date === x.date)), same = jobs.find((x) => x.date === far);
+  const jobs = weekly.map((x) => ({ ...x, date: offNewYear(x.date) })).filter((x) => x.date > today && !rows.some((r) => r.date === x.date)), same = jobs.find((x) => x.date === far);
   return [
-    ...(far > today && !mournYear(far, 100) ? [{ title: `离除夕还有 ${EVE_FAR} 天`, date: far, morning: true, note: same ? `${same.title}。${same.note}` : eveFar(!nianLocal()), url: url('far') }] : []),
+    ...(far > today && !mournYear(far, 100) ? [{ title: `离除夕还有 ${gap(g.eve, far)} 天`, date: far, morning: true, note: same ? `${same.title}。${same.note}` : eveFar(!nianLocal()), url: url('far') }] : []),
     ...jobs.filter((x) => x !== same).map((x): IcsDay => ({ ...x, morning: true, url: url('week') })),
     ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: [rowSay(s, hours[s.date], eveHome(s.date)), book(s)].filter(Boolean).join('\n'), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
   ];

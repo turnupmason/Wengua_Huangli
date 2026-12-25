@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { animalOf } from '../domain/animalOf';
 import { overseas } from '../domain/almanacShared';
-import { TZ_OPTIONS, toBeijing, yearGz } from '../services/jia';
+import { TZ_OPTIONS, toBeijing, yearGz, type Bd } from '../services/jia';
 import { DateBox } from './DateBox';
 import { hint } from './hint';
 import { tidy } from './tidy';
@@ -16,7 +16,8 @@ export const pad = (n: number) => String(n).padStart(2, '0');
 export const BirthIssues = createContext<((id: string, problem?: string) => void) | null>(null);
 const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
-export function BirthInput({ label, value, onChange, required, name, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
+/** onChange 第二个：是按农历选的。自己家里人按农历填的，就按农历提醒（bd；没说过的仍照 D-0042 r14-3），填的地方当场写出来。 */
+export function BirthInput({ label, value, onChange, required, name, bd, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string, lunar?: boolean) => void; bd?: Bd; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -57,7 +58,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       }
     }
     setProblem(error);
-    if (iso !== (value ?? '')) onChange(iso);
+    if (iso !== (value ?? '')) onChange(iso, true);
   };
   const toLunar = async () => {
     if (lunar) return;
@@ -112,7 +113,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
           {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
-          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日` : '\u00a0')}</small>
+          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日${bd === '农历' ? '，每年按农历提醒' : ''}` : '\u00a0')}</small>
         </div>
       ) : (
         <>

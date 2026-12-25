@@ -15,6 +15,8 @@ import { parseCal } from '../domain/calLink';
 
 /** 生日过公历还是农历（D-0042）。 */
 export type Bd = '公历' | '农历';
+/** 按农历选出来的生日，记成过农历。 */
+export const byLunar = (v: string, lunar?: boolean): { bd?: Bd } => (v && lunar ? { bd: '农历' } : {});
 export interface Jia {
   /** 这一套资料叫什么（B-11：如「我们家」「爸妈家」「我们俩」）。 */
   name?: string;
