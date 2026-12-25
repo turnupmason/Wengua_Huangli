@@ -3,7 +3,7 @@
  * 键是「哪年|哪件」，值是哪天做好的；「哪年|off」今年不用这张；「哪年|solo」国内一个人过、不回家的也要这张。到了明年键换了年，自己从头来。
  */
 import { abroadYear, eveShort, nowAt, spanSay, type AbroadYear } from '../domain/abroadYear';
-import { inChina } from '../domain/almanacShared';
+import { inChina, nowClock } from '../domain/almanacShared';
 import { gap, mdOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from './family';
@@ -29,14 +29,14 @@ export function abroad(today: string, solo = false): Abroad | undefined {
 export function abroadTodo(today: string): string {
   const s = abroad(today), x = s?.y.items[s.at];
   if (!s || !x || s.off || x.on > today || today > s.y.eve || s.done(x.key)) return '';
-  return today === s.y.eve ? (s.solo ? x.short : eveShort(s.y.eve)) : `${spanSay(s.y, s.at, today)}：${x.short}`;
+  return today === s.y.eve ? (s.solo ? x.short : eveShort(s.y.eve, undefined, nowClock().h)) : `${spanSay(s.y, s.at, today)}：${x.short}`;
 }
 /** 「过年安排」那一行写什么；没有这张单子、过了除夕的给空，照旧写下一个日子。 */
 export function abroadRow(today: string): string {
   const s = abroad(today);
   if (!s || s.off || today > s.y.eve) return '';
   const x = s.y.items[s.at], n = gap(s.y.eve, today);
-  if (!n) return `今天除夕，${s.solo ? x.short : eveShort(s.y.eve)}`;
+  if (!n) return `今天除夕，${s.solo ? x.short : eveShort(s.y.eve, undefined, nowClock().h)}`;
   const left = n === 1 ? '明天除夕' : `除夕还有 ${n} 天`;
   if (x.on > today) return gap(x.on, today) > 7 ? '' : `${left}，${mdOf(x.on)}起一周做一件`;
   return `${left}，${spanSay(s.y, s.at, today)}${s.done(x.key) ? '的做好了' : '做一件'}`;

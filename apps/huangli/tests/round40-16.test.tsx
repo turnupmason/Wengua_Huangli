@@ -181,6 +181,10 @@ describe('在国外过年，一周做一件（N34）', () => {
     expect(at('2027-02-05', 'America/Los_Angeles')[0]).toBe('国内零点是这边早上 8 点');
     expect(at('2027-02-05', 'Australia/Sydney')[0]).toBe('国内开饭是这边晚上 9 点');
     expect(at('2027-02-05', 'Asia/Tokyo')[0]).toBe('国内开饭是这边晚上 7 点');
+    go('Europe/London', '2027-02-05T18:00:00'); // 国内零点已经过了
+    expect(abroadTodo('2027-02-05')).toBe('国内已经是初一，明天再打');
+    go('America/Los_Angeles', '2027-02-05T10:00:00');
+    expect(abroadTodo('2027-02-05')).toBe('下午 4 点以后，国内就天亮了');
     expect(at('2027-02-07')).toEqual(['', '']);
     for (const tz of ['Asia/Shanghai', 'Asia/Taipei', 'UTC']) expect(at('2026-12-23', tz), tz).toEqual(['', '']);
     // 去年做过的、说过不用的，到了明年从头来
@@ -231,6 +235,9 @@ describe('在国外过年，一周做一件（N34）', () => {
     expect(text()).not.toMatch(/年前哪几天宜办事|前面的，来得及就补上/);
     show('Europe/London', '2027-02-08T10:00:00', { 'huangli.abroad.v1': Object.fromEntries(abroadYear('2027-02-08').items.map((x) => [`2027|${x.key}`, '2027-02-08'])) });
     expect(text()).toMatch(/都做好了，好好过年明年快过年的时候，这张单子从头再来。/);
+    show('Europe/London', '2027-06-01T10:00:00'); // 离得还早：只列单子，不催
+    expect(text()).toMatch(/在国外过年，一周做一件12月6日（周一）起，一周做一件，到时候「今日」页最上面会写。/);
+    expect(btn('做好了')).toBeUndefined();
     show('Asia/Shanghai', '2027-01-12T10:00:00');
     expect(text()).not.toMatch(/一周做一件|这周做一件/);
     expect(text()).toMatch(/尾牙/);
@@ -256,5 +263,43 @@ describe('在国外过年，一周做一件（N34）', () => {
     go('Europe/London', '2026-12-23T12:00:00', { 'huangli.abroad.v1': { '2027|回不回': '2026-12-23' } });
     expect(mineLines()).toContain('在国外过年那张单子');
     expect(exportAll()).toContain('2027|回不回');
+  });
+});
+
+describe('下次给家里打电话（r32）', () => {
+  const KIN = { 'huangli.family.v1': [{ id: 'a', kind: 'birth', name: '妈妈', m: 3, d: 8 }] };
+  it('妈妈生日、除夕、中秋、母亲节、父亲节里最近的一个；记着忌日的不提；没记过家里人、人在国内的首页没有这一行', async () => {
+    const { callHead, callIcs, callSay, callWhen } = await import('../src/services/homePlan');
+    const at = (d: string, ls: object = KIN, tz = 'America/Los_Angeles') => { go(tz, `${d}T10:00:00`, { ...ls }); const x = callHead(d); return x && `给${x.who}打电话：${callWhen(x)}`; };
+    expect(at('2027-03-01')).toBe('给妈妈打电话：4月13日（周二）下午 5 点以后'); // 夏令时，国内 4月14日早上 8 点
+    expect(at('2027-04-20')).toBe('给妈妈打电话：5月8日（周六）下午 5 点以后'); // 2027 母亲节 5月9日
+    expect(at('2027-05-10')).toBe('给家里打电话：6月8日（周二）下午 5 点以后'); // 端午 6月9日
+    expect(at('2027-06-10')).toBe('给爸爸打电话：6月19日（周六）下午 5 点以后'); // 父亲节 6月20日
+    expect(at('2027-06-21')).toBe('给家里打电话：9月14日（周二）下午 5 点以后'); // 中秋 9月15日
+    expect(at('2027-12-01', KIN, 'Europe/London')).toBe('给家里打电话：1月25日（周二）上午 10 点以后');
+    const x = (at('2027-04-20'), callHead('2027-04-20')!);
+    expect([callSay(x), callIcs(x).title]).toEqual(['那时国内是 5月9日早上 8 点，母亲节。说句母亲节快乐，问问最近身体怎么样。', '给妈妈打电话：母亲节']);
+    expect(at('2027-04-20', { 'huangli.family.v1': [...KIN['huangli.family.v1'], { id: 'b', kind: 'ji', name: '妈妈', m: 1, d: 2 }] })).not.toMatch(/妈妈/);
+    expect([at('2027-03-01', {}), at('2027-03-01', KIN, 'Asia/Shanghai'), at('2027-03-01', KIN, 'Asia/Tokyo')]).toEqual([undefined, undefined, undefined]);
+  });
+  it('首页那一行：有就换成打电话，没有就照旧', async () => {
+    const { CallGo } = await import('../src/ui/CallGo');
+    const old = createElement('a', { href: '#/wode' }, '家里的日子');
+    go('America/Los_Angeles', '2027-03-01T10:00:00', KIN);
+    render(createElement(CallGo, { today: '2027-03-01', children: old }));
+    expect([(document.body.textContent ?? '').replace(/[\u2060\u200b]/g, '').replace(/\u00a0/g, ' ').trim(), document.querySelector('a')!.getAttribute('href')]).toEqual(['下次给妈妈打电话4月13日（周二）下午 5 点以后 ›', '#/wode?call=1']);
+    cleanup();
+    go('Asia/Shanghai', '2027-03-01T10:00:00', KIN);
+    render(createElement(CallGo, { today: '2027-03-01', children: old }));
+    expect(text()).toBe('家里的日子');
+  });
+  it('单条到点响的，回话说「那天到点会提醒」；在国外的提前 35 天那条提醒不说火车票', async () => {
+    const { deliverIcs } = await import('../src/ui/AddToCalendar'), { callHead, callIcs, moreNotices } = await import('../src/services/homePlan');
+    go('America/Los_Angeles', '2027-03-01T10:00:00', KIN);
+    URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
+    expect(await deliverIcs([callIcs(callHead('2027-03-01')!)], '给家里打电话')).toContain('那天到点会提醒');
+    const body = (tz: string) => { go(tz, '2026-12-24T10:00:00'); return moreNotices({ fest: true }, '2026-12-24', []).find((x) => x.title === '离除夕还有 35 天')!.body; };
+    expect(body('Europe/London')).toBe('要寄的东西、年夜饭、机票，现在定还不挤。一周做一件，点开看这周的。');
+    expect(body('Asia/Shanghai')).toContain('火车票看好哪天开卖');
   });
 });

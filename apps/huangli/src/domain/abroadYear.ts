@@ -29,9 +29,10 @@ function eveSay(eve: string, tz?: string, mourn?: boolean): { plan: string; on: 
   const c = eveCall(eve, tz);
   return { plan: `${home}，不好打；约这边${c.on < eve ? '前一天' : ''}${c.clock}，先跟家里说好。`, on: next ? `${home}。${next}` : `${home}，不好打。这边${c.clock}给家里打个电话，晚上吃自己的年夜饭。` };
 }
-/** 除夕当天首页那一行：国内零点、开饭是这边几点；都不方便的，写这边几点打。 */
-export function eveShort(eve: string, tz?: string): string {
+/** 除夕当天首页那一行：国内零点、开饭是这边几点；都不方便的，写这边几点打。hour：这边现在几点，国内零点已经过了的，说下回什么时候打。 */
+export function eveShort(eve: string, tz?: string, hour = 0): string {
   const h = aheadOf(eve, tz, 0);
+  if (h < 0 && hour > 24 + h && 24 + h >= 7) return h < -11 ? (hour < 32 + h ? `${clock(32 + h)}以后，国内就天亮了` : '国内已经是初一白天') : '国内已经是初一，明天再打';
   return !h ? '吃年夜饭，和家里视频' : 24 + h >= 7 && h < 0 ? `国内零点是这边${clock(24 + h)}` : h > 0 && 18 + h < 23 ? `国内开饭是这边${clock(18 + h)}` : h > 0 ? `这边${eveCall(eve, tz).clock}给家里打电话` : `${clock(32 + h)}以后给家里打电话`;
 }
 /** 初一拜年：国内的初一早上落在这边除夕傍晚的（北美），头天晚上打，当天要打也等到晚上。 */
@@ -73,7 +74,7 @@ export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
     !solo && { key: '约好', on: plus(eve, -2), title: '和家里约好，除夕几点视频', short: '约好除夕几点视频', how: tonight.plan },
     { key: '除夕', on: eve, title: solo ? '除夕：吃顿好的，和家里视频' : '除夕：吃年夜饭，和家里视频', short: '吃年夜饭，和家里视频', how: solo ? '家里开饭那会儿打过去，隔着屏幕一起吃；零点再说一声新年好。' : tonight.on },
     { key: '初一', on: spring, title: solo ? (mourn ? '初一：打个电话，出门走走' : '初一：拜年，出门走走') : mourn ? '初一：给家里打个电话' : '初一：拜年，先看那边几点', short: mourn ? '给家里打个电话' : '拜年', how: solo ? '给长辈打个电话；也没回去的朋友，约出来吃顿饭。' : `${firstSay(spring, tz)}这边的朋友，约出来吃顿饭。` },
-    { key: '元宵', on: plus(spring, 1), title: '元宵：煮碗汤圆，年就过完了', short: '煮碗汤圆', how: `元宵是${day(lantern)}。超市冻着的就行，芝麻的、花生的各来几个；给家里打个电话，问问他们吃了什么馅的。` },
+    { key: '元宵', on: plus(spring, 1), title: '元宵：煮碗汤圆，年就过完了', short: '煮碗汤圆', how: `${today === lantern ? '今天就是元宵' : `元宵是${day(lantern)}`}。超市冻着的就行，芝麻的、花生的各来几个；给家里打个电话，问问他们吃了什么馅的。` },
   ];
   return { year: spring.slice(0, 4), eve, spring, items: items.filter((x) => !!x) };
 }
@@ -84,7 +85,7 @@ export const nowAt = (y: AbroadYear, today: string): number => Math.max(0, y.ite
 export function spanSay(y: AbroadYear, i: number, today: string): string {
   const x = y.items[i], next = y.items[i + 1];
   if (x.on > today) return `${day(x.on)}起`;
-  if (!next) return '元宵以前';
+  if (!next) return today === plus(y.spring, 14) ? '今天' : '元宵以前';
   const n = gap(next.on, x.on);
   return next.on <= today ? (n > 4 ? `${mdOf(x.on)}那周` : mdOf(x.on)) : n > 4 ? '这周' : n > 1 ? `这${n > 2 ? '几' : '两'}天` : '今天';
 }

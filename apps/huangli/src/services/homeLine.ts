@@ -4,10 +4,10 @@
  */
 import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, VAX, type Answer } from '../domain/after';
-import { nowClock, type EventId } from '../domain/almanacShared';
+import { inChina, nowClock, type EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
 import { LITTLE, type Step } from '../domain/homeSay';
-import { yearEnd } from '../domain/nearBest';
+import { nextSpring, yearEnd } from '../domain/nearBest';
 import { hushLeft, isSecret } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
@@ -352,6 +352,11 @@ export function useOpen(today: string): Coming[] {
   }, []);
   return openDates(today);
 }
+/** 在国外的，过年前七周头一行总有「除夕还有几天」：农历那份还没算好就先摆上，免得后来插进一行把下面顶开。单子上动过手的（做好了、不用这张），等算好的那份。 */
+const nianFirst = (today: string): Soon[] => {
+  const spring = !inChina() && !localStorage.getItem('huangli.abroad.v1') && nextSpring(today, 1), n = spring ? daysTo(spring, today) - 1 : -1;
+  return n >= 0 && n <= 46 ? [{ name: '除夕', date: shift(today, n), show: today, is: true, fest: true, hash: '#/guonian', todo: '一周做一件' }] : [];
+};
 /** 首页用这个。农历的那些第一次要算一下，算好存本机，以后首帧就有。 */
 export function useLine(today: string): LineItem[] {
   const [n, tick] = useState(0);
@@ -370,5 +375,5 @@ export function useLine(today: string): LineItem[] {
     freshSoon(today, true).then((did) => { if (live && did) tick((x) => x + 1); }, () => {});
     return () => { live = false; };
   }, [today, key, ok, n]); // eslint-disable-line react-hooks/exhaustive-deps
-  return lineItems(today, ok ? saved!.items : []);
+  return lineItems(today, ok ? saved!.items : nianFirst(today));
 }
