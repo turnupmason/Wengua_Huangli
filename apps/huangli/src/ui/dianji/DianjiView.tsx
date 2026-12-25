@@ -133,7 +133,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       </header>
       {/* 第三十批：先给「按事先读」，书目数和门类挨着书单放；原来检索框下面隔着五六行才到这张卡，超大字时第一屏看不到 */}
       {idx ? <ContinueReading index={idx} /> : <IndexWait ctx={ctx} />}
-      <JieToday />
+      {idx || ctx.indexError ? <JieToday /> : null}{/* 书单先取：这一条要历法库，慢网上不跟书单抢 */}
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
           <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr"><span className="alm-nw">按要办的事</span><Zw /><span className="alm-nw">先读这几篇</span></span></h3>

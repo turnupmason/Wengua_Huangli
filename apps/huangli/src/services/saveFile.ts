@@ -1,5 +1,4 @@
 /** 把一份文件交给用户存下来。 */
-import { animalOf as animal } from '../domain/animalOf';
 import { hasNativeBridge, inChat } from './platform';
 
 

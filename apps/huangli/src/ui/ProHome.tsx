@@ -3,7 +3,7 @@ import { squeeze, tidy, tidyUser,  tidyWords, Zw, withGo } from './tidy';
 import { Component, Fragment,   useEffect, useLayoutEffect,  useRef, useState,  type ReactNode } from 'react';
 import { MAX_DAY,    ymd } from '../domain/almanacShared';
 import { bySoon, soonSay, lastOffice, orderTitle, orderWho, KE_TYPES, NEW_TYPES, OPTIONAL, plusDays, MANY_COMMISSIONS, isShop, isBlank, exportText, deleteCommission, loadCommissions, newCommission, saveCommission, type Commission, type KeItemDef, type KeTypeId } from '../domain/proBase';
-import { errText as netText,     tzOf } from '../services/api';
+import { tzOf } from '../services/api';
 import { saveFile } from '../services/saveFile';
 import type { EntitlementState } from '../services/entitlement';
 import { lazyRetry, useRemote } from './shell';
