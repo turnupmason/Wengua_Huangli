@@ -13,7 +13,7 @@ import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
 import { giftBack, giftsOn } from './gifts';
 import { jiaDue, kidMarks, loadStore } from './jia';
-import { addPicked, clearOldCal, comingDates, daysTo, dropPicked, markCal, oldCal, readKept, readPicked, type Coming } from './picked';
+import { addPicked, clearOldCal, comingDates, daysTo, dropPicked, keepDates, markCal, oldCal, readKept, readPicked, type Coming, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 
 export const AFTER_EVT = 'huangli:after';
@@ -184,6 +184,17 @@ export function nextDays(name: string, event: EventId | undefined, today: string
 }
 /** 说好哪天还的那一条；过了一星期内问还了没。 */
 export const DEBT = '对方还钱', DEBT_DAYS = 7;
+/** 还没还的（N32-21）：说好的那天过了多久都列在「我的」，答了才收。 */
+export const owing = (): KeptDate[] => (readKept().next ?? []).filter((x) => x.name === DEBT && readAsk()[`${x.name}|${x.date}`] !== 'x').sort((a, b) => a.date.localeCompare(b.date));
+/** 「阿强，3 万元」；都没填的是空的。 */
+export const oweSay = (x: Pick<KeptDate, 'who' | 'n'>) => [x.who, x.n && (x.n >= 1e4 && x.n % 1000 === 0 ? `${x.n / 1e4} 万元` : `${x.n} 元`)].filter(Boolean).join('，');
+/** 还了、不用再问了：这一笔收走；刚借出去那几天也不再问「说好哪天还」。 */
+export function settle(date: string): boolean {
+  if (!keepDates('next', (readKept().next ?? []).filter((k) => k.name !== DEBT || k.date !== date))) return false;
+  putAsk(`${DEBT}|${date}`, 'x');
+  for (const x of comingDates('')) if (x.event === 'jiechu' && x.date <= date) putAsk(dayKey(x), 'x');
+  return true;
+}
 /** 「考试出成绩」「面试出结果」那一条。 */
 export const RESULT = /出?(成绩|结果)$/;
 const NEXT_ASK = 'huangli.nextask.v1';

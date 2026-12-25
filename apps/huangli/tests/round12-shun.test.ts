@@ -14,8 +14,8 @@ describe('今天顺不顺', () => {
   it('满 3 天先给一句，满 7 天给对照，满 14 天说准不准（L02-B、N08-1）；有一边不满 5 天的说还差几天（N08-15）', () => {
     expect(shunSays({})).toEqual([]);
     expect(shunSays(make(2, () => ({ v: 1, j: true })))).toEqual(['记了 2 天。再记 1 天，先给你看一眼。']);
-    expect(shunSays(make(3, (i) => ({ v: i ? 1 : 0, j: i === 1 })))).toEqual(['记了 3 天：顺 2 天，平常 1 天，不顺 0 天。', '黄历说吉利的 1 天，你顺了 1 天。', '再记 4 天，和黄历说的对一对。']);
-    expect(shunSays(make(7, (i) => ({ v: i % 2 ? 1 : 0, j: i < 3 }))).slice(1)).toEqual(['目前还看不出差别：黄历说吉利的 3 天，你顺了 1 天；别的日子 4 天，你顺了 2 天。', '天数还少，准不准先不下结论，记到 14 天再对一次。']);
+    expect(shunSays(make(3, (i) => ({ v: i ? 1 : 0, j: i === 1 })))).toEqual(['黄历说吉利的只有 12月2日，那天你过得顺。', '记了 3 天：顺 2 天，平常 1 天。', '再记 4 天，和黄历说的对一对。']);
+    expect(shunSays(make(7, (i) => ({ v: i % 2 ? 1 : 0, j: i < 3 })))).toEqual(['目前还看不出差别：黄历说吉利的 3 天，你顺了 1 天；别的日子 4 天，你顺了 2 天。', '记了 7 天：顺 3 天，平常 4 天。', '天数还少，准不准先不下结论，记到 14 天再对一次。']);
     for (const ji of [0, 1, 3, 7, 14]) for (const n of [14, 20, 70]) {
       const t = shunSays(make(n, (i) => ({ v: i % 3 ? 1 : 0, j: i < ji }))).join('');
       if (!ji) expect(t, `${ji}/${n}`).toMatch(/对不出准不准/); else if (ji >= 5 && n - ji >= 5) expect(t, `${ji}/${n}`).toMatch(/准|对得上/); else expect(t, `${ji}/${n}`).toMatch(/天数还少，再记几天：.*还差 \d 天/);
@@ -23,13 +23,13 @@ describe('今天顺不顺', () => {
   });
   it('对得上、对不上、差不多都照数说', () => {
     const pick = (jv: (i: number) => 1 | 0 | -1, ov: (i: number) => 1 | 0 | -1) => shunSays(make(20, (i) => (i < 10 ? { v: jv(i), j: true } : { v: ov(i), j: false }))).join('');
-    expect(pick(() => 1, () => 0)).toContain('黄历说吉利的 10 天，你顺了 10 天；别的日子 10 天，你顺了 0 天。对得上，对你说得挺准。');
+    expect(pick(() => 1, () => 0)).toMatch(/^对得上，对你说得挺准。黄历说吉利的 10 天，你顺了 10 天；别的日子 10 天，你一天也没顺。/); // 首页问的是准不准，先答准不准（L01h-3）
     expect(pick(() => -1, () => 1)).toContain('和说的反过来');
     expect(pick((i) => (i % 2 ? 1 : 0), (i) => (i % 2 ? 1 : 0))).toContain('两边差不多');
   });
   it('一边不满 5 天不下结论；冲属相满 3 天才说', () => {
     const xs = shunSays(make(16, (i) => ({ v: i < 2 ? -1 : 1, j: i < 2, c: i < 3 ? '卯' : '子' })), '卯');
-    expect(xs).toContain('这些天黄历没说哪天特别顺、哪天特别缓，对不出准不准。'); // 说吉利的两天都冲他，不算说了好话（L02-H）
+    expect(xs).toContain('这些天黄历没说哪天特别好，对不出准不准。'); // 说吉利的两天都冲他，不算说了好话（L02-H）
     expect(xs).toContain('冲你属相的 3 天里，不顺的有 2 天。');
     expect(shunSays(make(16, () => ({ v: 1, c: '卯' }))).join('')).not.toContain('冲');
   });

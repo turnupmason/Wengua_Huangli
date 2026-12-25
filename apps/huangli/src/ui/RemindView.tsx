@@ -6,7 +6,7 @@ import { Fragment, Suspense, useEffect, useRef, useState, type ReactNode } from 
 import { nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/fanti';
-import { anyOn, eveningAt, type LunarDay, type RemindSet } from '../domain/remind';
+import { anyOn, eveningAt, TA_RING, type LunarDay, type RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
 import { meBirth, useJia, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
@@ -29,6 +29,7 @@ import { mournYear } from '../services/family';
 import { tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
+import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './remind.css';
 
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
@@ -165,7 +166,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         </section>
       )],
       ['ta', ta && <Row on={taOn(r)} set={(v) => void change({ ta: v ? true : 'off' }, v)} title={`和${ta.name}合适见的日子`}>
-        <p className="remind-note">{tidyUser('周日说下周哪天合适见，周四说周末哪天见；中间有合适的，前一晚说一声。一周最多三回。')}</p>
+        <p className="remind-note">{tidy(TA_RING)}</p>
       </Row>],
       ['day', <Row on={!!r.daily} set={(v) => void change({ daily: v ? '08:00' : undefined }, v)} title="每天说一句">
         {(r.daily || to === 'day') && <div className="remind-chips" role="group" aria-label="什么时候说">{([['08:00', '早上说今天'], ['21:00', '晚上说明天']] as const).map(([t, s]) => <button key={t} type="button" aria-pressed={!!r.daily && eveningAt(r.daily) === eveningAt(t)} onClick={() => void change({ daily: t }, !r.daily)}>{s}</button>)}</div>}

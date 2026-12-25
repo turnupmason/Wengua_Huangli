@@ -21,6 +21,7 @@ import { stays } from '../services/stays';
 import { bigDay, bigSince, outOn, ownOn, sangOn } from '../services/meet';
 import { exName, people, putTa, readTa, useTa } from '../services/ta';
 import { taOn } from '../services/remind';
+import { TA_RING } from '../domain/remind';
 import { useRemote } from './common';
 import { BirthInput } from './PickJiaCard';
 import { openDates, putAsk, readAsk } from '../services/homeLine';
@@ -84,7 +85,7 @@ export function TaLine({ on }: { on?: string }) {
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记着，不劝约、不提醒')}</span></label>
-      {!(quiet ?? exName(name)) && hasNativeBridge() && taOn() && <p><small>{tidy('不勾的话，周日、周四晚上会说一声哪天合适见。')}</small></p>}
+      {!(quiet ?? exName(name)) && hasNativeBridge() && taOn() && <p><small>{tidy(`不勾的话，${TA_RING}`)}</small></p>}
       {err && <p role="alert">{tidy(err)}</p>}
       <div className="home-acts"><button type="submit" className="is-main">看{when}</button><button type="button" onClick={() => { setAsk(false); setErr(''); }}>取消</button>{ta && <button type="button" onClick={() => { putTa(null); putAsk('ta-off', today); setAsk(false); }}>去掉{ta.name}</button>}</div>
       <p><small>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</small></p>

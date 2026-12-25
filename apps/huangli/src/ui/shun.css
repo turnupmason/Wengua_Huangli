@@ -1,7 +1,7 @@
 /* 今天顺不顺、今天和 TA、这一周（D-0043，按需加载）。颜色只用全站变量；格子里都写着字，不只靠颜色分。 */
 .app .shun-card { display: grid; gap: 8px; padding: 10px 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; }
 .app .shun-card :is(p, form) { margin: 0; }
-.app .shun-card > a, .app .ta-add { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm) / 1.5 var(--sn); text-align: left; }
+.app .shun-card > a, .app .ta-add { box-sizing: border-box; min-height: 44px; padding: calc(22px - .75em) 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm) / 1.5 var(--sn); text-align: left; }
 .app .shun-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .app .shun-ask > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
 .app .shun-btns { display: flex; gap: 8px; }
@@ -42,12 +42,19 @@
 .app .shun-day > a::after { content: ''; position: absolute; inset: 0; }
 .app .shun-page .home-rows .shun-day > a { min-height: 0; padding: 0; }
 .app .shun-page .home-rows li:has(.shun-day) { padding: 12px 0; }
-.app .shun-page .home-rows li b a { position: relative; z-index: 1; }
-.app .shun-page .home-rows li b a { padding-inline: 7px; margin-inline: -7px; } /* 两个字的「考试」也好点中，字不挪地方 */
+.app .shun-page .home-rows li:has(.shun-day) > span { row-gap: 6px; }
+.app .shun-page .home-rows li b a { position: relative; z-index: 1; padding-inline: 8px; margin: calc(.8em - 22px) -8px; } /* 两个字的「考试」也好点中；点得到的高度不撑开行距，和不能点的那行一样齐（真 iPhone 看出来的） */
 .app .shun-day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
-.app .shun-thing { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: baseline; }
+.app .shun-page .shun-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.app .shun-page .shun-head small { font: var(--fs-sm) / 1.6 var(--sn); }
+.app .shun-thing { display: flex; flex-wrap: wrap; align-items: baseline; }
+.app .shun-thing > b { flex: 0 0 5.5em; }
+.app .shun-thing > span { flex: 1 1 11em; min-width: 0; } /* 放不下就整块到名字下面，日期不拆成两行（320 宽超大字，压到标题上） */
+.app .shun-slow { flex: 1 0 100%; padding-bottom: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
+.app .shun-page .shun-row { display: flex; justify-content: space-between; gap: 12px; } /* 日期和过得怎样同一行，黄历说的在下面 */
+.app .shun-page .shun-say { margin-top: 2px; color: var(--mo); font: 600 var(--fs-xl) / 1.4 var(--hd); } /* 首页问的那句的答话 */
 .shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }
 .app .shun-page > p > button.dj-inline { padding: 12px 2px; margin: -12px -2px; } /* App 里「每周日晚上提醒我看下周」单独一行：字照旧，能点的地方上下各多 12（原来高 26） */
 /* 「这一周」「过年安排」那一行摆在提醒页、选日子页上（原在 feel.css） */
