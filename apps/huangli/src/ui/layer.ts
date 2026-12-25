@@ -9,7 +9,7 @@ let going = ''; // 自己退的那一下还没到（后退是异步的）；存�
 let next: (() => void) | undefined; // 等它到了再压的下一条
 let shut: (() => void) | undefined;
 
-window.addEventListener('popstate', () => {
+if (typeof window !== 'undefined') window.addEventListener('popstate', () => {
   landed = on && !!history.state?.under;
   on = false;
   const mine = going, close = shut, then = next;
