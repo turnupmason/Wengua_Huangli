@@ -83,3 +83,18 @@ describe('几家店分得开（34h-1）', () => {
 it('月份框和日期框一样不许比格子宽（iPhone 上原生框自带宽度，伸出卡片 22px）', () => {
   expect(readFileSync('src/redesign.css', 'utf8')).toMatch(/\.app input:is\(\[type='date'\], \[type='time'\], \[type='month'\]\) \{ min-width: 0; max-width: 100%;/);
 });
+
+describe('一句话只在一处说', () => {
+  it('两件都定了才有的提醒只在后看到的那张卡说；已定稿没改过的不再叫人「去定稿」', async () => {
+    const WED = base('marriage', ['anchuang', 'jiaqu'], { couple: { groom: '戌', bride: '子' }, from: '2027-01', months: 6, choices: { anchuang: { date: '2027-01-14' }, jiaqu: { date: '2027-01-23' } } });
+    const p = await open(WED, '安床离婚期九天'), said = ['jiaqu', 'anchuang'].map((id) => /通常婚前几天安床/.test(flat(item(p, id))));
+    expect(said).toEqual([false, true]);
+    expect(flat(p.el.querySelector('.pro-page'))).toContain('去定稿');
+    const fin = await open({ ...RU, choices: { banjia: { date: '2027-01-08', hour: '巳时（9–11 点，上午）' } } }, '定稿了', async (el) => { el.querySelector<HTMLInputElement>('.pro-sure input')?.click(); }, tap(/^定稿$/));
+    expect(flat(fin.el.querySelector('.pro-page'))).not.toContain('去定稿');
+  });
+  it('建房安葬没选坐山，不摆空的坐山资料卡', async () => {
+    const p = await open(base('zaozang', ['anzang']), '没坐山');
+    expect([...p.el.querySelectorAll('.pro-card h3')].map(flat).filter((x) => /坐山/.test(x))).toEqual([]);
+  });
+});

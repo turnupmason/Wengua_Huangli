@@ -522,6 +522,9 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-delete { display: block; margin: 18px 0 0; padding-inline: 0; }
 /* 「按生肖、生年具体看什么 ›」受说明段 46em 限宽，› 停在半截、和下面「这一项怎么挑 ›」不齐：折叠本身不限宽，只限里面的正文 */
 .app .pro-page details.pro-minnan.pro-why { max-width: none; }
+.app .pro-page details.pro-minnan > summary { padding-block: 8px; }
+.app .pro-page .pro-card.is-set { position: relative; } /* 收起的一项：「改一下」在标题那一行的右边，不跟着日期折到下一行 */
+.app .pro-page .pro-card.is-set > .pro-why > button.pro-redo { position: absolute; top: 8px; right: 10px; min-height: 44px; margin: 0; }
 .app .pro-page details.pro-minnan.pro-why > small { max-width: 46em; }
 /* 自己定日期的输入框在电脑上拉满整卡只放一个日期；「再列其余几天」按钮和下面标签挤在一起 */
 @media (min-width: 681px) { .app .pro-page .pro-card input[type='date'] { max-width: 16em; } }

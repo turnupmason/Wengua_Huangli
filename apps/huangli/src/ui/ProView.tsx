@@ -1623,9 +1623,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
       {!needsBirth && activeItems.map((it) => {
         if (stages && current !== it) return null;
         if (foldOf(it)) return (
-          <section key={it.id} className="pro-card" id={`pro-item-${it.id}`} tabIndex={-1}>
+          <section key={it.id} className="pro-card is-set" id={`pro-item-${it.id}`} tabIndex={-1}>
             <h3>{it.label}</h3>
-            <p className="pro-why">{tidy(`已定 ${dateLabel(dateOf(it.id)!)}${c.choices[it.id]?.hour?.trim() ? `，${c.choices[it.id]!.hour!.trim()}` : ''}`)} <button type="button" className="dj-inline" onClick={() => setOpenIds((xs) => [...xs, it.id])}>改一下</button></p>
+            <p className="pro-why">{tidy(`已定 ${dateLabel(dateOf(it.id)!)}${c.choices[it.id]?.hour?.trim() ? `，${c.choices[it.id]!.hour!.trim()}` : ''}`)} <button type="button" className="dj-inline pro-redo" onClick={() => setOpenIds((xs) => [...xs, it.id])}>改一下</button></p>
           </section>
         );
         const x = ranges.find((y) => y.it.id === it.id)!;
