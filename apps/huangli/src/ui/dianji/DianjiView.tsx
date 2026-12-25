@@ -234,7 +234,7 @@ function Home({ ctx }: { ctx: Ctx }) {
   return (
     <div className="dj-page">
       <header className="dj-head">
-        <h1>典籍</h1>
+        <H1 name="典籍" />
         <p className="pro-intro">{tidy('黄历上的宜忌、吉凶，大多出自这些书。每部都有白话讲解，标「有原文」的还能读原书的字句。')}</p>
         <SearchBox />
         {!looksMember(ctx.ent) && <p className="dj-note">{tidy([FREE_DOCS, "，都能搜；其余篇目要会员。"])}</p>}
@@ -378,6 +378,11 @@ function Resume({ book, path }: { book: string; path: string }) {
   return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}>{tidy(['上次读到 ', pos.percent, '%，接着读'])}<span className="go" aria-hidden="true"> ›</span></a> : null;
 }
 
+/** 页名同时写到浏览器标签上（App 换到这一栏时先写「推算」「典籍」，等它写完）。 */
+function H1({ name, children = name }: { name: string; children?: ReactNode }) {
+  useEffect(() => { const t = setTimeout(() => { document.title = `${name} - 问卦•黄历`; }); return () => clearTimeout(t); }, [name]);
+  return <h1>{children}</h1>;
+}
 function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const b = ctx.index?.fields.flatMap((f) => f.books).find((x) => x.id === q.get('b'));
   if (!ctx.index) return <IndexWait ctx={ctx} />;
@@ -399,10 +404,10 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
       {!back && <BackFrom prev={ctx.from} />}
       <header className="dj-head">
-        <h1>
+        <H1 name={b.title}>
           {b.title}
           <small>{tidy(fieldOf(b.field)?.label)}</small>
-        </h1>
+        </H1>
         {/* p26-1：有没有原文，头一眼就说 */}
         <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? whiteOnly(b))}</p>
         {/* 设计复审 g4-14：「仅作文化参考」页脚已说，书页标题下不再重复；医时类的「不作医疗建议」照留 */}
@@ -609,7 +614,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     <div className="dj-page dj-search-page">
       <Crumbs />
       <header className="dj-head">
-        <h1>检索</h1>
+        <H1 name="检索典籍">检索</H1>
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
@@ -793,7 +798,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
     <div className="dj-page dj-toolpage">
       <nav className="dj-crumb" aria-label="位置"><a href="#/tuisuan" onClick={() => { homeBack = true; }}>推算</a></nav>
       <header className="dj-head dj-tool-head">
-        <h1>{t.label}</h1>
+        <H1 name={t.label} />
         {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
         <ToolIntroCard id={t.id} text={t.text} books={t.books} />
       </header>
@@ -866,7 +871,7 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
   return (
     <div className="dj-page dj-tuisuan">
       <header className="dj-head">
-        <h1>推算</h1>
+        <H1 name="推算" />
         <p className="pro-intro">{tidy(`照古书的老方法算一件具体的事，结论用白话说。${full ? '' : '每一项都能免费用，次数写在各项名字旁边。' /* f30-5：原来把二十项的次数念一遍，三行；每张卡片上已经各写了 */}`)}</p>
       </header>
       {recent.length > 0 && <p className="dj-recent">刚用过：{recent.map((t) => <a key={t.id} className="dj-inline" href={`#/tuisuan/${t.id}`}>{t.label}</a>)}</p>}

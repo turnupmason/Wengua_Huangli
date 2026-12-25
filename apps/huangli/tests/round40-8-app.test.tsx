@@ -100,3 +100,23 @@ describe('8.04 推算里默认填今天、此刻的格子', () => {
     expect(last().value).toBe('2027-03-08');
   });
 });
+
+describe('8.17 浏览器标签上写的是哪一页', () => {
+  it('选了事的写那件事，推算、典籍里写到哪一项；换来换去跟着换', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal('scrollTo', () => {});
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('offline'))));
+    Element.prototype.scrollIntoView = () => {};
+    location.hash = '#/pick?e=titou';
+    render(<App />);
+    const go = async (h: string, t: string) => { act(() => { location.hash = h; window.dispatchEvent(new HashChangeEvent('hashchange')); }); await waitFor(() => expect(document.title).toBe(`${t} - 问卦•黄历`), { timeout: 15000 }); };
+    await go('#/pick?e=titou', '理发哪天好');
+    await go('#/pick?e=anzang', '安葬哪天好');
+    await go('#/pick', '选日子');
+    await go('#/tuisuan', '推算');
+    await go('#/tuisuan/shendan', '神诞与斋日');
+    await go('#/tuisuan', '推算');
+    await go('#/wode', '我的');
+  }, 40000);
+});
+

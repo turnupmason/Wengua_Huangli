@@ -8,7 +8,7 @@
  *   #/tuisuan、#/tuisuan/<工具>（推算频道：合婚、解梦、论日论年、坐向配日子；创始人 2026-12-07 从典籍分出，定名「推算」）
  */
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { nowClock, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
+import { nowClock, showLabel, EVENT_LIST, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, type EventId } from '../domain/almanacShared';
 import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { CALENDAR_ONLY } from '../domain/flags';
@@ -485,10 +485,11 @@ export function App() {
   // 点了以后的回应：撤回、回到刚才、再点一下回顶（Feel.tsx）
   const [More, setMore] = useState<ComponentType | null>(null);
   useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
-  // 标签页标题随页面变（第四轮 L-41）
+  // 标签页标题随页面变（第四轮 L-41）；微信里发给朋友，卡片上写的也是它，所以选了事的写是哪件事（推算、典籍里面各页自己写，DianjiView H1）
+  const ev = route.page === 'pick' && EVENT_LIST.find((e) => e.id === route.pick.event);
   useEffect(() => {
-    document.title = `${{ today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排', renqing: '人情账', shun: '顺不顺', zhou: '这一周', fankui: '告诉我们' }[tab]} - 问卦•黄历`;
-  }, [tab]);
+    document.title = `${ev ? `${showLabel(ev.label)}哪天好` : { today: '今日黄历', pick: '选日子', pro: '日课单', dianji: '典籍', tuisuan: '推算', tixing: '提醒', cunfen: '存一份资料', wode: '我的', guonian: '过年安排', renqing: '人情账', shun: '顺不顺', zhou: '这一周', fankui: '告诉我们' }[tab]} - 问卦•黄历`;
+  }, [tab, ev]);
   return (
     <div className="app">
       {/* 用 # 路由，所以不用 href="#main"，点了只挪焦点（第三轮 L-10：要按 36 次 Tab 才到正文） */}
