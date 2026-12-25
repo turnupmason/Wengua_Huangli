@@ -580,7 +580,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app .today-page .leaf-body > .leaf-day {
     grid-column: 1; grid-row: span 2; margin: 0; font-size: 56px; line-height: 1; align-self: center;
   }
-  .app .today-page .leaf-body > :is(.leaf-week, .leaf-gz) { grid-column: 2; margin: 0; text-align: left; }
+  .app .today-page .leaf-body > :is(.leaf-week, .leaf-gz, .leaf-gz + .leaf-extra) { grid-column: 2; margin: 0; text-align: left; }
   .app .today-page .leaf-tags { margin-top: 4px; }
   .app .today-page .leaf-sum { margin-top: 6px; font-size: var(--fs-md); }
 }

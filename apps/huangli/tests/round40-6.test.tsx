@@ -92,6 +92,27 @@ describe('6.02 头一屏', () => {
   });
 });
 
+describe('6.07 提醒页往下滑着点开一样、系统问时点了不允许', () => {
+  it('页顶那句「没允许通知」和「打开手机设置」自己滑到眼前；允许了的不动', async () => {
+    let perm = 'prompt', answer = 'denied';
+    vi.doMock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: perm }), requestPermissions: async () => { perm = answer; return { display: perm }; }, getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => ({ notifications: [] }) } }));
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Load failed'); }));
+    native(true);
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function () { seen.push(this.className); };
+    const { RemindView } = await import('../src/ui/RemindView');
+    const tap = async () => { const r = render(<RemindView />); fireEvent.click(await waitFor(() => { const x = [...document.querySelectorAll('label.remind-switch')].find((l) => l.textContent!.startsWith('初一、十五')); expect(x).toBeTruthy(); return x!.querySelector('input')!; }, { timeout: 5000 })); return r; };
+    const r = await tap();
+    await waitFor(() => expect(seen).toEqual(['remind-warn']), { timeout: 5000 });
+    expect(document.querySelector('.remind-warn')!.textContent).toContain('打开手机设置');
+    r.unmount(); localStorage.clear(); seen.length = 0; perm = 'prompt'; answer = 'granted';
+    await tap();
+    await act(async () => { await new Promise((ok) => setTimeout(ok, 200)); });
+    expect(seen).toEqual([]);
+    vi.doUnmock('@capacitor/local-notifications');
+  });
+});
+
 describe('原生工程里写死的几处（没有 Xcode 也查得到）', () => {
   it('网址名没填也合法：空的、不以字母开头的，上传时会被退；占位的不当成真的微信登录', () => {
     const ids = [...src('ios/App/App.xcodeproj/project.pbxproj').matchAll(/WECHAT_APP_ID = "?([^";]*)"?;/g)].map((m) => m[1]);

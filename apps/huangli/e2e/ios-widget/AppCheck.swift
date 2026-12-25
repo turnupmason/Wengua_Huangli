@@ -18,6 +18,16 @@ extension WidgetCheck {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.waitForExistence(timeout: wait)
     }
 
+    /// 屏外的往下滑到看得见、不压在底栏下面，再交出去点。
+    private func bring(_ words: String, _ wait: TimeInterval = 20) -> XCUIElement? {
+        for i in 0..<10 {
+            if let e = hit(app, [words], i == 0 ? wait : 2), e.frame.maxY < app.frame.height * 0.85 { return e }
+            app.swipeUp(velocity: .slow)
+            sleep(1)
+        }
+        return nil
+    }
+
     /// 横过来，两个方向；再竖回去，排版照旧。
     func testTurn() {
         for (name, hash) in [("今日", "#/today"), ("选日子", "#/pick?e=titou")] {
@@ -39,6 +49,7 @@ extension WidgetCheck {
             guard let box = [web.textFields, web.searchFields, web.textViews].flatMap({ $0.allElementsBoundByIndex }).last else { shot("32-键盘-\(name)-没有格子"); XCTFail("\(name)：找不到打字的格子"); continue }
             box.tap()
             let keys = app.keyboards.firstMatch
+            if !keys.waitForExistence(timeout: 8) { shot("32-键盘-\(name)-第一下没弹"); box.tap() } // 刚装好的模拟器，头一回起键盘会吞掉一下；第二下还不弹才算没过
             guard keys.waitForExistence(timeout: 8) else { shot("32-键盘-\(name)-没弹"); XCTFail("\(name)：键盘没弹"); continue }
             app.buttons["Continue"].firstMatch.tapIfThere() // 头一回用键盘，系统先教一遍滑动打字
             sleep(1)
@@ -50,7 +61,7 @@ extension WidgetCheck {
     /// 分享今天的图 → 系统分享面板 → 存进相册（头一次问权限，问的那句写在 Info.plist）。
     func testShare() {
         open("#/today")
-        guard let make = hit(app, ["分享图片"], 20) else { shot("33-分享-没按钮"); return XCTFail("找不到「分享图片」") }
+        guard let make = bring("分享图片") else { shot("33-分享-没按钮"); return XCTFail("找不到「分享图片」") }
         make.tap()
         let send = app.buttons["分享"].firstMatch
         guard send.waitForExistence(timeout: 30) else { shot("33-分享-没预览"); return XCTFail("预览没出来") }
@@ -102,7 +113,9 @@ extension WidgetCheck {
         guard deny("通知") else { return }
         XCTAssertTrue(says("说了通知"), "没说手机没允许通知")
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-        hit(app, ["打开手机设置"], 5)?.tap()
+        // 在下面点开的，那句和「打开手机设置」要自己滑到眼前，不用往回找
+        guard let go = hit(app, ["打开手机设置"], 5) else { return XCTFail("点了不允许，眼前没有「打开手机设置」") }
+        go.tap()
         XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 15), "没跳到手机设置")
         sleep(3)
         shot("36-通知-手机设置")
@@ -117,8 +130,7 @@ extension WidgetCheck {
         XCTAssertTrue(says("没话"), "通知打开了，那句还在")
 
         open("#/wode", Self.probe)
-        guard let cal = hit(app, ["一次放进手机日历"], 15) else { shot("36-日历-没按钮"); return XCTFail("找不到「一次放进手机日历」") }
-        for _ in 0..<6 where cal.frame.maxY > app.frame.height * 0.8 { app.swipeUp(); sleep(1) }
+        guard let cal = bring("一次放进手机日历") else { shot("36-日历-没按钮"); return XCTFail("找不到「一次放进手机日历」") }
         cal.tap()
         guard deny("日历") else { return }
         XCTAssertTrue(says("说了日历"), "没说手机没允许日历")

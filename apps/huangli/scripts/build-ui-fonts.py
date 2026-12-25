@@ -25,7 +25,7 @@ text = {ord(ch) for ch in common + labels + tools + walked + lead if not ch.isas
 # 桌面小组件另收一份大的（iOS 只认 ttf，不占网页下载）：网页缺一个字有整套分片兜底，小组件缺一个字整句变黑体（2026-12-24「验水电」「胎神在炉子」「要寄的材料」）。
 # 短题还会出自这几份；选了繁体的也要，照 fanti.ts 的字表、词表收。
 han = lambda *files: {ch for f in files for ch in re.sub(r'/\*.*?\*/|(?m:(?:^|\s)//[^\n]*)', '', Path(f'src/{f}.ts').read_text('utf8'), flags=re.S) if '\u4e00' <= ch <= '\u9fff'}
-widget = {chr(c) for c in text} | han('domain/forMe', 'domain/taishen', 'domain/remind', 'domain/familyDays', 'domain/drive', 'domain/goodHours', 'services/homePlan', 'services/reno', 'services/family') | {'旦'}
+widget = {chr(c) for c in text} | han('domain/forMe', 'domain/taishen', 'domain/remind', 'domain/familyDays', 'domain/drive', 'domain/liuyao', 'domain/goodHours', 'services/homePlan', 'services/reno', 'services/family') | {'旦'}
 jian, fan = re.findall(r"(?:JIAN|FAN) = '([^']+)'", Path('src/domain/fantiData.ts').read_text('utf8'))
 table = Path('src/domain/fanti.ts').read_text('utf8')
 shape, own = (dict(re.findall(r"(\S): '(\S)'", re.search(rf"const {name}\b[^{{]*\{{(.*?)\}}", table, re.S).group(1))) for name in ('SHAPE', 'CHAR'))
