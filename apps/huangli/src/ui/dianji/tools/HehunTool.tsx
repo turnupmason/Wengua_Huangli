@@ -404,13 +404,13 @@ export default function HehunTool() {
           // D-0036 第 15 条：免费的「最近能办」按一天天核对过的月份（只说月份），和会员列的日子、免费选日子预告对得上；取不到时照书上的月份
           const near = free && freeNear !== false ? freeNear : undefined;
           // 第九轮 T5（k11-B2b）：说清按什么核对的
-          const nearRow = near ? [[`${hunYm(near)}（按两人的出生年核过，这个月「选日子 › 婚嫁」里有次吉以上的日子，周末也算在内${certNear === near ? '；只领证的，工作日里也有' : ''}；最好的那天免费看）`, near, '最近能办'] as const, ...(certNear && certNear !== near ? [[`${hunYm(certNear)}（登记处工作日才办，这个月的工作日里才有次吉以上的日子）`, certNear, '只领证'] as const] : [])] : [];
+          const nearRow = near ? [[`${hunYm(near)}（有次吉以上的日子，周末也算在内${certNear === near ? '；只领证的，工作日里也有' : ''}；最好的那天免费看）`, near, '最近能办'] as const, ...(certNear && certNear !== near ? [[`${hunYm(certNear)}（登记处工作日才办，这个月的工作日里才有次吉以上的日子）`, certNear, '只领证'] as const] : [])] : [];
           const bookRows = [...(near !== undefined ? nearRow : p.soon.map((x, i) => [x, p.soonAt[i], '最近能办'] as const)), ...p.best.slice(0, 3).map((x, i) => [x, p.bestAt[i], '大利月'] as const), ...p.ok.slice(0, 2).map((x, i) => [x, p.okAt[i], '也可以'] as const)].map(([x, at, tag]) => {
             const [main, rest = ''] = x.split(/（(.*)）$/);
             return {
               tone: (tag === '也可以' ? 'ping' : 'ji') as Tone, tag,
               main,
-              sub: <>{rest.replace(/^节气[^，]+月，.月；?/, '').replace(/；?有老讲究说这年新人宜缓/, '')}{at && <> <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${at}${hunQuery(res, ran)}${tag === '只领证' ? '&lz=1' : ''}`}>看这个月的日子</a></>}</>,
+              sub: <>{rest.replace(/^节气[^，]+月，.月；?/, '').replace(/；?有老讲究说这年新人宜缓/, '').replace(/(.)$/, '$1。') /* 后面跟着链接，先收住这一句 */}{at && <> <a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${at}${hunQuery(res, ran)}${tag === '只领证' ? '&lz=1' : ''}`}>看这个月的日子</a></>}</>,
             };
           });
           const f = found || undefined;

@@ -228,6 +228,7 @@ export default function ShendanTool() {
                     {ten && <p>{tidy('十殿阎君是佛道传说里管阴间的十位阎王。')}</p>}
                     <p>{tidy(beidouSay())}</p>
                     {x.lunar.leap && <p>{tidy(LEAP_NOTE)}</p>}
+                    <p>{tidy(`神佛生日、斋日按《玉匣记》，庚申日、月底按《道门定制》${x.yansheng ? '，设醮按《臞仙肘后神枢》' : ''}。`)}</p>
                   </More>
                 </>
               );
