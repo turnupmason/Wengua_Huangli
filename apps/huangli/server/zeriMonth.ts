@@ -116,7 +116,7 @@ function booksSay(ev: EventId, j: AlmanacJudgedData, head = '八部古书怎么�
 /** 一个日子的答案：大日期、等级、几点能用、冲谁，八部书各说什么，点进去看原话。按事页、按月页、应季页同一张。today 给了才写还有几天。 */
 export function dayCard(ev: EventId, j: AlmanacJudgedData, lab: string, href: string, today = '', more: string[] = [], year = false): string {
   const left = today && away(j.date, today);
-  return `<section class="card ans"><h2 class="lab">${lab}${left ? `<small>，${left}</small>` : ''}</h2>
+  return `<section class="card ans"><h2 class="lab">${lab}${left ? `<small>${/：$/.test(lab) ? '' : '，'}${left}</small>` : ''}</h2>
 <p class="day"><b class="d">${year ? `${j.date.slice(0, 4)}年` : ''}${day(j.date)}</b>${seal(tierOf(j))}${onlySay(lateSay(j, ev))}</p>
 <p>${chongLine(j)}。</p>${more.filter(Boolean).map((x) => `<p class="note">${x}。</p>`).join('')}${notes(ev, j)}
 ${booksSay(ev, j)}
@@ -201,10 +201,10 @@ function plainMonth(t: MonthTopic, month: string, from: string | null, today: st
     : soon ? '最近能办的一天' : p.lead ? `${off ? offHead(here.date) : ''}${mon}里${early}的${tierOf(here)}日子` : `${off ? offHead(here.date) : ''}${mon}里${good(tierOf(here)) ? '最好' : '相对好'}的一天`;
   const ans = j ? dayCard(t.ev, j, lab, topicUrl(t, j.date.slice(0, 7), j.date), j.date >= today ? today : '', two, j !== here)
     : `<section class="card ans"><h2 class="lab">这个月${rest}没有合适的日子</h2><p>往后一年也没有特别合适的，到黄历里看相对好的几天。</p><p><a class="btn" href="${pickUrl(t.ev)}">看相对好的几天 ›</a></p></section>`;
-  const row = (l: string, d?: { date: string; tier: ZongTier; late?: string }) => (d && d.date !== j?.date ? dayRow(l, topicUrl(t, d.date.slice(0, 7), d.date), d, [d.late ?? lateSay(judged(t.ev, d.date), t.ev) ?? ''], '', d.date.slice(0, 4) !== month.slice(0, 4)) : '');
+  const row = (l: string, d?: { date: string; tier: ZongTier; late?: string }, year = !!d && d.date.slice(0, 4) !== month.slice(0, 4)) => (d && d.date !== j?.date ? dayRow(l, topicUrl(t, d.date.slice(0, 7), d.date), d, [d.late ?? lateSay(judged(t.ev, d.date), t.ev) ?? ''], '', year) : '');
   const of = (x?: AlmanacJudgedData) => x && { date: x.date, tier: tierOf(x) };
   const rows = [
-    row('上班日', off), next && here ? row(`${mon}里`, of(here)) : '', soon ? row('往后最近', of(later)) : '', p.lead ? row(`${mon}最好`, of(p.best)) : '', row('周末', p.weekend),
+    row('上班日', off), next && here ? row(`${mon}里`, of(here)) : '', soon ? row('往后最近', of(later), true) : '', p.lead ? row(`${mon}最好`, of(p.best)) : '', row('周末', p.weekend),
     t.ev === 'chuxing' ? springRows(p.spring, j?.date) || (p.top ? '' : springAhead(month, j?.date)) : '',
   ].join('');
   const html = `<section class="card list"><h2>${p.top ? `这个月${rest}共有 ${p.top} 天好日子` : here ? `这个月${rest}只有「平」` : `非得${mon}办`}</h2>
@@ -264,7 +264,7 @@ export function weddingCard(month: string, from: string | null, today: string, h
   // 理由照头一个合适的生肖那天的依据写
   const like = [...w.good, ...w.flat][0], why = like && !short ? eventMonth(m, 'jiaqu', { bride: like }).days.find((d) => d.date === w.date) : undefined;
   const line = (s: string, zs: string[]) => (zs.length ? `<div><dt>${s}：</dt><dd>属${animals(zs)}</dd></div>` : '');
-  return `<section class="card ans"><h2 class="lab">${moved ? `${none}。往后最近的好日子：` : head}${left ? `<small>，${left}</small>`.replace(moved ? '，' : '', '') : ''}</h2>
+  return `<section class="card ans"><h2 class="lab">${moved ? `${none}。往后最近的好日子：` : head}${left ? `<small>${moved ? '' : '，'}${left}</small>` : ''}</h2>
 <p class="day"><b class="d">${moved ? `${w.date.slice(0, 4)}年` : ''}${day(w.date)}</b></p>
 <p>${chongLine(f)}。${w.good.length ? `${moved ? '那' : '这'}个月${cert ? '的工作日' : ''}里，适合的${she}生肖最多的一天。` : '这个月没有上吉、次吉的日子，这天是相对好的。'}</p>
 <dl class="fit">${line(`合适的${she}`, w.good)}${line(`可以考虑的${she}`, w.flat)}${line(`要避开的${she}`, w.bad)}${line(`要避开的${he}`, w.groomBad)}</dl>
