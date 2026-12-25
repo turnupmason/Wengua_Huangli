@@ -131,7 +131,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       {home && <p>{tidyUser(home)}</p>}
-      <p role="status">{tidy(say || (!on && at.length && !from /* 换日子时页顶已说还定在哪天（r31h-2） */ && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
+      <p role="status">{tidy((on || !say.includes('倒数') /* 点了「已经办完了」就不再倒数 */ ? say : '') || (!on && at.length && !from /* 换日子时页顶已说还定在哪天（r31h-2） */ && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
       {on && at.length > 1 && <Pins lead="还定了" xs={mine.filter((x) => x !== it)} />}
       {on && box1 && (writing === 'top' ? nameBox : !writing && it.name === base && <button type="button" onClick={() => write('top')}>{mian ? '写上是哪家' : exam ? '写上考哪门' : '写上是哪家店'}</button>)}
       {on && event === 'chuxing' && at.length < 2 && !car && <Suspense fallback={null}><BackBy today={today} none={it.name === '返程' ? '' : '回程那天也能定：翻到那天，点「再加这天」。'} /></Suspense>}
