@@ -397,7 +397,7 @@
 .alm-cell.is-past:not(.is-today) b, .alm-cell.is-past small { color: var(--mo-3); font-weight: 400; }
 
 /* 出错重试、日期查不到的提示 */
-.leaf-kept { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 0 20px; border-top: 1px solid var(--rule); color: var(--mo); font: var(--fs-md)/1.5 var(--sn); text-align: center; text-decoration: none; }
+.leaf-kept { display: block; margin: 0 20px; padding: 12px 0; border-top: 1px solid var(--rule); color: var(--mo); font: var(--fs-md)/1.5 var(--sn); text-align: center; text-decoration: none; }
 .leaf-retry { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid currentColor; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .today-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--mo-2); font: var(--fs-md)/1.6 var(--sn); }
 
