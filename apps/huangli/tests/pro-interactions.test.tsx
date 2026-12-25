@@ -28,7 +28,7 @@ describe('导入文件里层看不懂', () => {
     expect(importText(plan)!.ok).toBe(true);
     const c = loadCommissions()[0];
     const view = render(<ProView query={`c=${c.id}`} entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(view.getByRole('heading', { name: c.client })).toBeTruthy();
+    expect(view.container.querySelector('.alm-pagehead h2')!.textContent!.replace(/[\u200b\u2060]/g, '')).toBe(c.client); // 标题按标点折行，里头有看不见的折行点
   });
 
   it('正常导出的委托原样收，不报看不懂', () => {

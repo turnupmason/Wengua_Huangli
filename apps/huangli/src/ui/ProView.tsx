@@ -1399,7 +1399,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
               <span>{hint('过世的日子（选填，成服、做七按它排）')}</span>
               <DateBox type="date" aria-label="过世的日子" max={MAX_DAY} value={c.death ?? ''} onChange={(e) => set({ death: e.target.value || undefined })} />
               <ZhDate value={c.death} />
-              {c.death && <small role="status">{tidy(['做七（过世当天算第一天）：', zuoqi(c.death).slice(0, 7).map((x) => `${x.label} ${md(x.date)}`).join('、')])}</small>}
+              {c.death && <small role="status">{tidy(['做七（过世当天算第一天）：', ...zuoqi(c.death).slice(0, 7).map((x, k) => <span key={k} className="alm-nw">{`${x.label} ${md(x.date)}${k < 6 ? '、' : ''}`}</span>)])}</small>}
             </label>
           )}
           {!home && officeFields}
@@ -3337,7 +3337,7 @@ const cleanShan = (t: string) =>
 
 function ShanPanel({ state, title = '坐山资料', zheng = false }: { state: { data: AlmanacShanAnswer | null; error: unknown; key: string | null; retry?: () => void }; title?: string; zheng?: boolean }) {
   const d = state.data;
-  if (!state.key) return <section className="pro-card"><h3>{title}</h3><p className="alm-state">{tidy(zheng ? '选了不兼（正向）：《永吉通书》卷八按兼向分两表，这里不列；候选日照二十四山算。' : '先选坐山（四维山再选兼向或正向）。')}</p></section>;
+  if (!state.key) return zheng ? <section className="pro-card"><h3>{title}</h3><p className="alm-state">{tidy('选了不兼（正向）：《永吉通书》卷八按兼向分两表，这里不列；候选日照二十四山算。')}</p></section> : null; // 没选坐山的不摆一张空卡，上面坐山那一格已经说了
   if (!d) return <section className="pro-card"><h3>{title}</h3><p className="alm-wait">{tidy(state.error ? <>{errText(state.error, '坐山资料')}{state.retry && <RetryBtn onClick={state.retry} />}</> : '正在调坐山资料…')}</p></section>;
   const y = d.yongji;
   const k = d.kezhe;

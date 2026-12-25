@@ -116,7 +116,7 @@
 .pro-versions { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .pro-versions li { display: grid; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--rule); font: var(--fs-md)/1.5 var(--sn); }
 .pro-versions li > span { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pro-versions button { min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.pro-versions button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .pro-warn { flex-basis: 100%; color: var(--jin); }
 .pro-delete { margin-top: 14px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--xiong); font: var(--fs-sm) var(--sn); text-decoration: underline; cursor: pointer; }
 
@@ -255,7 +255,7 @@ div.pro-warn li + li { margin-top: 4px; }
 /* 手机上的打印预览：不再把整张 A4 缩到字看不清（第三轮 n5），按屏宽排开；打印仍按 A4 */
 /* 本文件可能先于 app.css 载入：选择器多带一个类，压过 app.css 同名规则 */
 @media screen and (max-width: 600px) {
-  .pro-print.print-wrap .print-sheet { width: 100%; min-height: 0; padding: 8mm 5mm; font-size: 10pt; zoom: 1; }
+  .pro-print.print-wrap .print-sheet { width: 100%; min-height: 0; padding: 8mm 5mm; font-size: 10pt; transform: none; margin: 0; }
   .pro-print.print-wrap .ps-table th, .pro-print.print-wrap .ps-table td { padding: 2mm 1.5mm; }
   /* 窄屏五栏挤得一字一行：每一用事排成一张小卡，栏名写在格子上方 */
   .pro-print.print-wrap .ps-table, .pro-print.print-wrap .ps-table tbody { display: block; }
@@ -351,7 +351,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .ps-red-body .ps-nb { white-space: nowrap; } /* 做七：一个「七」和它那天不拆到两栏 */
 .print-sheet.ps-red.is-mourn::before { border-color: #555; outline-color: #555; }
 /* 屏幕与打印同一个纸框（12mm 内边距），量出来放得下打印也放得下 */
-@media screen { .pro-print.print-wrap .print-sheet.ps-red { width: 210mm; height: 297mm; min-height: 0; padding: 12mm; font-size: 11pt; } }
+@media screen { .pro-print.print-wrap .print-sheet.ps-red { width: 210mm; height: 297mm; min-height: 0; padding: 12mm; font-size: 11pt; transform: scale(var(--ps-zoom, 1)); transform-origin: 0 0; margin: 0 calc(210mm * (var(--ps-zoom, 1) - 1)) calc(var(--ps-h, 297mm) * (var(--ps-zoom, 1) - 1)) 0; } }
 @page hongdan { size: A4; margin: 0; }
 /* 第五轮 G-21（k20）：不印红底（红纸上直接印，或白纸省红墨）；屏幕上留一道框看得出纸边 */
 .print-sheet.ps-red.is-nobg { background: #fff; box-shadow: inset 0 0 0 1px #e23b33; }
@@ -586,7 +586,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page a.pro-later { display: inline-flex; align-items: center; text-decoration: none; }
 /* p17-1：定日后的时辰、下一项 */
 .app .pro-page .pro-hour-head { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
-.app .pro-page .pro-form .pro-next { grid-column: 1 / -1; min-height: 48px; padding: 0 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .pro-page .pro-form .pro-next { grid-column: 1 / -1; min-height: 44px; padding: 0 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 第三十三批 4：推荐卡不套在卡里面；候选、几行点开看的接着排，各隔一条线 */
 .app .pro-page .pro-card > .alm-rank { gap: 0; margin-top: 10px; padding: 0; border: 0; border-radius: 0; background: none; }
 .app .pro-page .pro-card > .alm-rank > .alm-rank-row { margin-bottom: 10px; }
@@ -634,7 +634,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-li b { font: 600 var(--fs-lg)/1.6 var(--hd); color: var(--mo); }
 /* p17-7：竖排红单日期、时辰放大，冲煞缩小放最后 */
 .ps-red-body .ps-red-day { font-size: 1.35em; font-weight: 600; }
-.ps-red-body .ps-red-chong { font-size: max(0.8em, 12px); }
+.ps-red-body .ps-red-chong { font-size: max(0.83em, 12px); }
 
 /* 第十轮复测（W 组） */
 /* p17-2：免费版每件事给「选日子」预告的同一天 */

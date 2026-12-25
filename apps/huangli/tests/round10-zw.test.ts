@@ -73,7 +73,7 @@ describe('第七轮 R1（原第五轮 L-21）：竖排红单手机预览按屏�
       expect(c).not.toMatch(/zoom: max\(var\(--ps-zoom/);
       expect(c).not.toMatch(/:has\(\.ps-red\) \{ overflow-x: auto; direction: rtl/);
     }
-    expect(pro).toMatch(/\.pro-print \.print-sheet \{ width: 210mm;[^}]*transform: scale\(var\(--ps-zoom, 1\)\)/);
+    expect(pro).toMatch(/\.pro-print\.print-wrap \.print-sheet\.ps-red \{ width: 210mm; height: 297mm;[^}]*transform: scale\(var\(--ps-zoom, 1\)\)/);
     expect(pro).not.toMatch(/[ ;{]zoom:/);
   });
 });
