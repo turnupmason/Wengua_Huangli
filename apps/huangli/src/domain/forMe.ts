@@ -404,7 +404,7 @@ export function festive(f: ForMe, h: Now = {}, mournYear = false, second = false
     if (!s || x.word !== '缓一缓') return x;
     const own = h.yue || h.late || (h.preg && x.kind === 'men');
     const { alt: _, small: __, ...rest } = x;
-    return { ...rest, word: '照常', say: own ? x.say : s[n], why: `${x.why}今天过节，该走动的照常，不照这条缓着。` };
+    return { ...rest, word: '照常', say: own ? x.say : s[n], why: x.kind === 'shi' ? x.why : `${x.why}今天过节，不用照这条缓。` };
   });
   return { ...f, items, ...(all ? { fest: h.yue ? '过节照常，安心歇着' : quiet ? '陪陪家里人，不赶办事' : key === '清明' ? '扫墓照去，不赶办事' : key === '7-15' ? '祭祖照常，不赶办事' : '过节照常走动，不赶办事' } : {}) };
 }
