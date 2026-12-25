@@ -12,9 +12,9 @@ import { leftSay } from '../domain/countdown';
 import { amLocal } from '../domain/decisive';
 import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
-import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextThing';
+import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, holdLater, markDone, putAsk, readAsk, redoTicks, RESULT, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, holdLater, markDone, putAsk, readAsk, redoTicks, RESULT, setAnswer, setTicked, ticked, type Held, type LineItem } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay } from '../services/homePlan';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { clockOf } from '../domain/drive';
@@ -30,6 +30,7 @@ import { calSaid, CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 export { Dropped } from './Dropped';
 import { NextFew } from './NextFew';
+import { ShareButtons } from './ShareButtons';
 import { KeepNote } from './KeepLine';
 import { DriveAsk, GoClock, Trips } from './DriveAsk';
 import { awayNian, babyOn, BabyAsk, nianOn, NianNext, TempleNext, Together, TripNext } from './Nexts';
@@ -53,7 +54,7 @@ export const LunarMd = ({ m, d, set }: { m: string; d: string; set: (m: string, 
 );
 
 /** 要准备的事，能打勾，存在这台设备。没有清单的事不显示。brief：首页那一行点开，只列眼下该做的（早的只列要早办的）。 */
-export function PrepList({ name, event, date, today, brief, onTick }: { name: string; event?: EventId; date: string; today: string; brief?: boolean; onTick?: () => void }) {
+export function PrepList({ name, event, date, today, brief, onTick, back }: { /** 还没定，倒着排：每段写最晚哪天 */ back?: boolean; name: string; event?: EventId; date: string; today: string; brief?: boolean; onTick?: () => void }) {
   const p = prepOf(name, event);
   const [done, setDone] = useState(() => ticked({ name, date }));
   const n = daysTo(date, today);
@@ -69,7 +70,7 @@ export function PrepList({ name, event, date, today, brief, onTick }: { name: st
   return (
     <>{!brief && redo && <p role="status">{tidy(`从 ${mdOf(redo[0])} 改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
     <div className="next-prep">
-      {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
+      {(back ? backPlan(p, date, today) : n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
         <div key={i}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}</span></label>)}</div>
       ))}
     </div></>
@@ -77,6 +78,26 @@ export function PrepList({ name, event, date, today, brief, onTick }: { name: st
 }
 
 const NO_WED = 'nowed';
+/** 从那天倒着排：每段写最晚哪天办好；已经过了那个时候的写「现在就办」（r14：酒店最晚几月订、请帖几月发）。 */
+const backPlan = (p: Prep, date: string, today: string) => stagesOf(p).map(([h, xs, at]) => [at === Infinity || daysTo(date, today) <= at ? '现在就办' : at === 1 ? h : `${dayOf(plus(date, -at), today)}以前`, xs] as const);
+/** 先放着、还没定的那天：点进来先看要是定它，什么时候该办什么；能发给家里人一起看，发出去的只有日子和单子，不带生日。 */
+export function HoldPlan({ holds, today, fix }: { holds: Held[]; today: string; fix: (x: Held) => void }) {
+  const x = holds[0], p = prepOf(x.name, x.event);
+  if (!p) return null;
+  const words = () => { const done = ticked(x); return [`${x.name}要是定 ${when(x.date, today)}，这样倒着排：`, ...backPlan(p, x.date, today).flatMap(([h, xs]) => ((left) => (left.length ? [`${h}：${left.join('；')}`] : []))(xs.filter((t) => !done.includes(t)))), done.length ? '办好的没有列。' : '', `${shareBase()}${x.hash}&sh=1`].filter(Boolean).join('\n'); };
+  return (
+    <>
+      <h3>{tidyUser(`${x.name}要是定`)} <span className="alm-nw">{when(x.date, today)}</span>{tidy('，这样倒着排')}</h3>
+      <p>{tidy(`还没定，先放着。还有 ${daysTo(x.date, today)} 天。`)}{holds.slice(1).map((v) => <a key={v.date} className="dj-inline" href={v.hash}>{withGo(`换成看 ${mdOf(v.date)}`)}</a>)}</p>
+      <div className="next-thing">
+        <PrepList back name={x.name} event={x.event} date={x.date} today={today} />
+        <div className="home-acts"><button type="button" className="is-main" onClick={() => fix(x)}>就定这天</button></div>
+        <p>{tidy('两个人一起看：发过去的只有日子和这张单子，不带生日。')}</p>
+        <ShareButtons text={words} />
+      </div>
+    </>
+  );
+}
 /** 后面跟着哪几件：算得出的给哪天，要另挑的给链接，已经定了的给定的那天。 */
 export function NextSteps({ name, date, today, chain = chainOf(name) }: { name: string; date: string; today: string; chain?: Chain }) {
   if (!chain) return null;

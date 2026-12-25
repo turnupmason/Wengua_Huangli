@@ -29,6 +29,7 @@ export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default
 export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
 export const CalBirth = lazy(() => import('./NextThing').then((m) => ({ default: m.CalBirth })));
 const CalMine = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMine })));
+export const HoldPlan = lazy(() => import('./NextThing').then((m) => ({ default: m.HoldPlan })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
 export const BackBy = lazy(() => import('./Nexts').then((m) => ({ default: m.BackBy })));
 const CalMemo = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMemo })));

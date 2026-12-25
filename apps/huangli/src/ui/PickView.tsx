@@ -39,7 +39,7 @@ import { NEEDS_WORK, workAlt, workSay } from '../domain/altDay';
 import { badNames } from '../domain/noGood';
 import { MINE_MAX, MyDays, WhichDay } from './MyDays';
 import { Partners } from './Partners';
-import { Pins, BackBy, askedName, CalBirth, DoneAsk, DoneEarly, DriveAsk, Dropped, FromCal, openOf, PickChanges, pickedReady, PickThis } from './PickedDays';
+import { Pins, BackBy, askedName, CalBirth, DoneAsk, DoneEarly, DriveAsk, Dropped, FromCal, HoldPlan, openOf, PickChanges, pickedReady, PickThis } from './PickedDays';
 import type { Gone } from './Dropped';
 import { cleanName, readFamily } from '../services/family';
 import { homeNow, sangOn } from '../services/digest';
@@ -774,6 +774,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [dropped, setDropped] = useState<(Gone & { ev: string }) | null>(null);
   const goneHere = dropped && dropped.ev === evKey && !calm && !snap && !li && !openDays.some((x) => x.date === dropped.date) ? dropped : null;
   const onDrop = snap || li ? undefined : (x: Gone) => { setDropped({ ...x, ev: evKey }); setSwapping(''); setAgain(''); toTop('.pick-fixed', '.alm-picked'); };
+  /** 先放着、还没定的（r14）：停在那天的，顶上先摆倒排的单子。 */
+  const holdsHere = event === 'all' || snap || li || openDays.length ? [] : heldDates(todayStr).filter((x) => x.event === event && (x.name === '领证') === cert && daysTo(x.date, todayStr) > 7);
+  const planHere = !calm && !doneOne ? holdsHere.find((x) => x.date === selected && slowHold(x.event, x.name) /* 要早早张罗的才排 */) : undefined;
   const quiet = calm || !!goneHere || (!snap && !li && again !== evKey && (!!openDays.length || !!doneOne));
   const pickAgain = () => { setAgain(evKey); setAutoPick('month'); };
   /** 换日子：原来那天让开，停到这个月最好的那天，按一下就换成。 */
@@ -1411,7 +1414,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const panelsLoading = monthData.loading || teaser.loading;
   const onTop = useRef<string[]>([]); // 上面那张卡说的是哪几天
   useEffect(() => {
-    if (settled && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toFixed()); // 已定、办过的那天，答案在最上面那张卡
+    if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toFixed(), window.setTimeout(toFixed, 350) /* 上面几行晚到 */); // 已定、办过的那天，答案在最上面那张卡
     if (jumpTo.current && plain && askDay && !why1) return void (jumpTo.current = ''); // 考试带着日子进来的：答话在最上面「哪天考」那张卡里，不滑到底
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
@@ -2351,6 +2354,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {sangBtn}
           <button type="button" className="dj-inline" onClick={() => { setLiBook(!liBook); setAutoPick('event'); }}>{tidy(liBook ? '不另挑了，照礼办' : '想另挑一天，看吉日表怎么排')}<span className="go" aria-hidden="true"> ›</span></button>
         </div>}
+        {planHere && <section className="pick-fixed" tabIndex={-1} aria-label="先放着的日子"><Suspense fallback={null}><HoldPlan holds={[planHere, ...holdsHere.filter((x) => x !== planHere)]} today={todayStr} fix={(x) => fixThis(x.name)} /></Suspense></section>}
         {fromCal && <section className="pick-fixed" tabIndex={-1} aria-label="日历里的日子"><Suspense fallback={null}><FromCal name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => { fixThis(cal0!.name || evL); markCal(event as EventId, selected!); toFixed(); window.setTimeout(toFixed, 350); /* 停在定好的那张卡，不停在月历（r12h-2、34h-2） */ }} /></Suspense></section>}
         {cutDay && cutDay >= todayStr && event === 'titou' && !openDays.length && !fromCal && !lostCal && <p className="alm-why-note" role="status">{tidy(`手机日历里放的是 ${yearOf(cutDay, todayStr)}${md(cutDay)}（${weekOf(cutDay)}）${cutAt && ` ${cutAt}`}。`)}{!jia.birth && !jia.nvBirth && tidy('这台设备上没存生日，下面按大家都能用的排。')}</p> /* 38d-5 */}
         {lostCal && !!cal0 && !fromCal && cal0.event === event && cal0.date === selected && <Suspense fallback={null}><CalBirth /></Suspense> /* 点了「再定一次」，生日那格留着（N07d-1） */}

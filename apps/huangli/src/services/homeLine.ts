@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, VAX, type Answer } from '../domain/after';
 import { inChina, nowClock, type EventId } from '../domain/almanacShared';
-import { isDated } from '../domain/nextThing';
 import { leftSay } from '../domain/countdown';
 import { LITTLE, type Step } from '../domain/homeSay';
 import { nextSpring, yearEnd } from '../domain/nearBest';
@@ -53,6 +52,8 @@ export function fixDay(event: EventId, date: string, name?: string, out?: string
   for (const x of comingDates('')) if (x.event === event && x.date === date && answerOf(x) === 'moved') put(AFTER, dayKey(x), undefined);
   return true;
 }
+/** 跟人家约过日子的那几样：换了一天就要再对一遍（N04h-5）。 */
+const isDated = (t: string) => /酒店|场地|司仪|摄影|请帖|亲友|亲戚|外地来的|接亲的|搬家公司|师傅|石匠|墓园|回程的票|票买好|住处|预约|约好人|约十分|先约好|哪天送|几号送|哪天能到|先送到|位子|请假|婚假|挂好号|碰头|告诉|说一声|工人哪天|几点到，两家|先和领导/.test(t);
 /** 换了一天，勾过的跟着过来；跟人家约过日子的那几样去掉勾、记下是哪几样，单子上说一声（N04h-5：原来全没勾了，也没说）。 */
 function carryTicks(old: Coming, now?: Coming): void {
   const had = ticked(old);
