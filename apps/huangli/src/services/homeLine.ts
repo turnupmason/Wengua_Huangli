@@ -360,7 +360,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   };
   const all: LineItem[] = [
     ...cars,
-    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, m = memoOf(x), back = !event && !sang && daysTo(date, today) <= 14 ? giftBack(name) : '', note = [m && daysTo(date, today) <= Math.max(1, m.at[0]) ? m.say : '' /* 到了要说的那几天才说（L01-X） */, back].filter(Boolean).join('。'); return { key, name, date, sang, hash, event, ...(x.guest ? { guest: true as const } : {}), ...(note ? { note } : {}), ...feast({ name, date, event }) }; }),
+    ...own.map((x) => { const { key, name, date, sang, hash, event } = x, m = memoOf(x), back = !event && !sang && daysTo(date, today) <= 14 ? giftBack(name) : '', note = [m && daysTo(date, today) <= Math.max(1, m.at[0]) ? (date !== today ? m.say : /(成绩|结果)$/.test(name) ? '' /* 当天那句在首句里，这里只问出了没有 */ : m.day ?? m.say) : '' /* 到了要说的那几天才说（L01-X） */, back].filter(Boolean).join('。'); return { key, name, date, sang, hash, event, ...(x.guest ? { guest: true as const } : {}), ...(note ? { note } : {}), ...feast({ name, date, event }) }; }),
     ...soon.filter((x) => !fed.has(x) && (x.show <= today || (x.hash.startsWith('#/wode') && x.date <= (own[0]?.date ?? ''))) && x.date >= today && !answerOf(x) /* 点过「验过了」的收走（N24g-2） */).map(({ show: _, ...x }) => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: !!x.sang })),
   ].sort((a, b) => a.date.localeCompare(b.date)).filter((x, i, xs) => xs.findIndex((y) => y.name === x.name && y.date === x.date) === i);
   // 今天、明天的最前，再是等着答的，别的照日子，近的先（r12-N4、r11-B3：134 天后的婚礼压住 44 天后的出门）；手术、婚礼、考试排不到头一条的，小字里一直写着（10-O、N04-14）；过节的排最后

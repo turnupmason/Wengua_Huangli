@@ -2,6 +2,7 @@
  * 「这一周」（D-0043 第四节）：往后 7 天每天一行、常办的几件挑哪天。等级、钟点、节俗、家里的日子全取现成那一处，这里只排。
  */
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
+import { doneWord } from '../domain/after';
 import { gap, plus, weekOf } from '../domain/familyDays';
 import { yearEnd } from '../domain/nearBest';
 import { dayGood, leftSay } from '../domain/goodHours';
@@ -79,7 +80,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
       event, name, ...(mine ? { own: true as const, slow: slowSay(me!.slow.filter((x) => x.d >= from && x.d < to && !(x.d === now.day && now.h >= 20)), now.day) } : {}),
       days: mine ? mine.map((date) => ({ date, note: mine.length > 1 && !mine.every((d) => me!.best.includes(d)) && me!.best.includes(date) ? '更好' : '' })) : topDays((often[event] ?? []).filter((d) => !bigOn(today, d.date, event) && ((d.date < to && !yearEnd(event, d.date)) || d.top)), 3).map((x) => (busyOn(today, x.date) ? { ...x, note: BUSY } : x)) /* 定了别的事的那天照列，写一声（p04-新1、p05-新1：整天跳过，和选日子说两样） */,
       // 定了请客，约人照说哪天合适：是两件事（N19-13、N21-2）
-      ...(event === 'yanke' ? {} : st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last && event !== 'chuxing' ? { state: `last:${st.last}` } : {}),
+      ...(event === 'yanke' ? {} : st.next && gap(st.next, today) >= 0 ? { state: `next:${st.next}` } : st.rest && st.last && event !== 'chuxing' ? { state: `last:${st.last}:${doneWord(st.name ?? name, event)}` } /* 染的说「刚染过」，和首页常看那格一样（r25f-3） */ : {}),
     };
   });
   return { from, rows, things, ...(sad ? { sad: true as const } : {}) };

@@ -56,10 +56,10 @@ function WeekRemind() {
   return <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>每周日晚上提醒我看下周</button></p>;
 }
 function Thing({ t }: { t: WeekThing }) {
-  const [k, d] = t.state?.split(':') ?? [];
+  const [k, d, did] = t.state?.split(':') ?? [];
   return (
     <li><span className="shun-thing"><b>{t.name}</b>
-      {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}刚办过`)}</span>
+      {k ? <span>{tidy(k === 'next' ? `已经定了${mdOf(d)}（${weekOf(d)}）` : `${mdOf(d)}${did}`)}</span>
         : t.days.length ? <span className="shun-picks">{t.days.slice(0, 3).map((x) => <span key={x.date}><a href={t.own ? `#/today?d=${x.date}` : `#/pick?e=${t.event}&m=${x.date.slice(0, 7)}&d=${x.date}`}><Nw>{`${weekOf(x.date)} ${mdOf(x.date)}`}</Nw></a>{x.note && <small>{tidy(whole(x.note))}</small>}</span>)}{t.slow && <span className="shun-slow">{tidy(t.slow)}</span>}</span>
           : t.event === 'yanke' ? <span>{tidy(t.slow === '这几天不急着约' ? `${t.slow}。` : `哪天都行，${t.slow || '大家有空就好'}。`)}</span> /* 吃顿饭不用等日子（r02-F） */
           : <span>{tidy('这几天没有特别合适的，')}<a href={`#/pick?e=${t.event}`}>往后看看<span className="go" aria-hidden="true"> ›</span></a></span>}
