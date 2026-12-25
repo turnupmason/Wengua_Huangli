@@ -95,7 +95,7 @@ describe('腊月廿三到正月十五，逐天', () => {
     for (const [d, name, mean] of same) {
       expect(o.首句[d], d).toMatch(mean);
       expect(o.小组件[d], d).toMatch(mean);
-      const tx = o.提醒.filter((s) => name.test(s) && !/下周怎么安排|｜记得上香、吃斋。$|做牙｜/.test(s) /* 只报是哪几天；初一上香、初二做牙那两条不说过年的事 */), gn = o.过年安排.filter((s) => mean.test(s)), cal = o.日历.filter((s) => name.test(s) && !/点开再放/.test(s));
+      const tx = o.提醒.filter((s) => name.test(s) && !/下周怎么安排|｜要上头香、拜神、吃斋的，今晚先备好。$|｜上炷香，今天吃素的别忘了。$|做牙｜/.test(s) /* 只报是哪几天；初一上香、初二做牙那两条不说过年的事 */), gn = o.过年安排.filter((s) => mean.test(s)), cal = o.日历.filter((s) => name.test(s) && !/点开再放|一天管一样/.test(s)); // 初七人日那句古话里提到初一到初八，不是说初一
       if (d !== CHU2) expect(tx.length, `提醒 ${d}`).toBeGreaterThan(0); // 初二前一晚那条让给做牙了，没有单说初二的
       off.push(...tx.filter((s) => !mean.test(s)).map((s) => `提醒 ${d}｜${s}`));
       expect(gn.length, `过年安排 ${d}`).toBeGreaterThan(0);
