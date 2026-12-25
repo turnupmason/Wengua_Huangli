@@ -108,7 +108,7 @@ const HOURS_SAY: [string, string][] = [['平常办事好时辰 ', ''], ['平常�
 export const hoursSay = (h: string, d: string, hold?: boolean, /** 前面刚说「平常办事顺」 */ said?: boolean) => ((x) => `${x[0]}${h}${x[1]}。`)(hold ? [`${hourLead(true)} `, ''] : said ? HOURS_TOO[Math.floor(Date.parse(d) / 864e5) % 2] : HOURS_SAY[Math.floor(Date.parse(d) / 864e5) % HOURS_SAY.length]);
 const HOURS_TOO: [string, string][] = [['钟点挑 ', ''], ['办事的好钟点在 ', '']];
 /** 认出那半句，第一组是钟点「7–9、11–15 点」。 */
-export const HOURS_SAID = new RegExp(`(?:${[...HOURS_SAY, ...HOURS_TOO].map((x) => x[0]).join('|')}|${hourLead(true)} )([\\d:–、]+ 点)`);
+export const HOURS_SAID = new RegExp(`(?:${[...HOURS_SAY, ...HOURS_TOO].map((x) => x[0]).join('|')}|${hourLead(true)} |。挑 )([\\d:–、]+ 点)`);
 /** 一周换一句，四句一轮，隔二十二天以上才碰上：月初、月底各回一趟家，不说一字不差的（round13-M）。 */
 const EARLY = ['要备的明天抽空办好', '要准备的，明天先弄好', '要备的，明天列个单子', '要用的，明天先归到一处'];
 /** 晚上说后天的事：明天还有一整天，不叫人今晚就备好；第二天晚上那条再说「今晚先备好」。 */
@@ -306,7 +306,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const fits = (s: string) => more.reduce((n, [v, k]) => n + (k ? 0 : v.length), s.length) <= LINE, first = (two ? [how, ...(how ? tail.filter((v) => v.includes('冲')) : [])] : [how]).flatMap((v) => [v, headShort(v)]).find(fits) ?? (two ? '' : headShort(how));
     // 要倒数的早上，好钟点也留着：先减头一句冒号后面那半句，再把钟点那句说短，那一问最后才轮到（自己定的大事比小事要紧）
     const hi = count && hours ? more.findIndex(([v]) => v === hours) : -1, base = more.reduce((n, [v, k], i) => n + (k || i === hi ? 0 : v.length), 0);
-    const keep = hi < 0 ? undefined : [[how, hours], [headShort(how), hours], [headShort(how), `钟点挑 ${good}。`]].find(([a, b]) => base + a.length + b.length <= LINE);
+    const keep = hi < 0 ? undefined : [[how, hours], [headShort(how), hours], [headShort(how), `钟点挑 ${good}。`], [headShort(how), `挑 ${good}。`]].find(([a, b]) => base + a.length + b.length <= LINE);
     if (keep) more[hi] = [keep[1], 0];
     if (two && !first && !q.startsWith('明天')) { if (own) more[1][0] = `明天${own}`; else if (!clock && hours) more[2][0] = `明天${hours}`; else more[more.length - 1][0] = `${alone}点开看。`; } // 说明天的话，字上要有「明天」（D-0047 第 116 条）
     const body = packed([[keep?.[0] ?? first, 0], ...more]), asked = body.includes('？点开看'); // 那一问放不下、没写进正文的，点开照平常看
