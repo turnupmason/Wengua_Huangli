@@ -168,9 +168,22 @@ describe('日课单存成的图和预览一样（N39g-7）', () => {
     expect(seal.y + seal.h).toBeCloseTo(1754 - 90);
     expect(office.x).toBeCloseTo(seal.x + seal.w / 2);
     expect(office.y).toBeLessThan(seal.y);
+    sealAir(log);
     for (const lx of log.lines) for (const t of log.texts) expect(Math.abs(t.x - lx) - t.px / 2, `${t.t} 离线太近`).toBeGreaterThan(4);
     const cols = new Map<number, number>(); for (const t of log.texts) cols.set(t.x, (cols.get(t.x) ?? 0) + 1);
     expect(Math.min(...cols.values())).toBeGreaterThan(1);
+  });
+  /** 盖章处离最近的字至少 4 毫米：画布宽 1240 点是 210 毫米。 */
+  const sealAir = (log: ReturnType<typeof pen>['log']) => {
+    const s = log.boxes.at(-1)!;
+    for (const t of log.texts) if (t.t !== '印') expect(Math.hypot(Math.max(t.x - t.px / 2 - s.x - s.w, s.x - t.x - t.px / 2, 0), Math.max(t.y - t.px / 2 - s.y - s.h, s.y - t.y - t.px / 2, 0)) / (1240 / 210), `「${t.t}」离盖章处`).toBeGreaterThanOrEqual(4);
+  };
+  it('竖排存成的图：馆址长、件数多，盖章处四周离字也有 4 毫米', () => {
+    const item = (what: string): RedBlock[] => [{ text: what, kind: 'head' }, { text: '二〇二七年一月二十三日　巳时（九至十一点，上午）', kind: 'day' }, { text: '农历腊月十六　四柱：丙午年　辛丑月　壬寅日　乙巳时　这天值金匮黄道', kind: 'body' }];
+    for (const n of [1, 3, 5]) for (const shop of ['馆址：某某路八号', `馆址：${'某某区某某大道一百二十八号'.repeat(6)}`]) {
+      const { log, canvas } = pen(); drawRedSheet(canvas, [{ text: '开业开店日课', kind: 'title' }, ...Array.from({ length: n }, () => item('开业开张')).flat(), { text: '二〇二六年十二月二十九日择', kind: 'small', end: true }, { text: '某某堂', kind: 'head', end: true, join: true }, { text: '择日师：某师傅', kind: 'body', end: true, join: true }, { text: '印', kind: 'seal', end: true, join: true }, { text: shop, kind: 'note', end: true }, { text: '依据八部古书综合。'.repeat(12), kind: 'small' }]);
+      sealAir(log);
+    }
   });
   it('「71 岁者」「当天」「名单里」「吉神」不拆成两半（横排、竖排）', () => {
     const say = '冲猴（丙申、戊申正冲），煞北，属猴 11、59、71 岁者当天宜谨慎。这天有月德吉神；这天（壬寅日）在《玉匣记》「纳婿定亲吉日」的名单里', words = ['71 岁者', '当天', '名单里'];
