@@ -800,7 +800,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       </header>
       {ctx.ent === 'error' && !REDO_TOOLS.has(id) /* 天天免费、随便改的，和会员没关系 */ && (
         <p className="alm-state is-error" role="status">
-          刚才没连上，先按免费的算；开过会员的，点重试。
+          {tidy('刚才没连上，先按免费的算；开过会员的，点重试。')}
           <button type="button" onClick={ctx.retry}>重试</button>
         </p>
       )}
