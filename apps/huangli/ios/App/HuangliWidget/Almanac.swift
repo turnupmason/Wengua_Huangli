@@ -105,6 +105,13 @@ enum Serif {
         if let style { return .custom(text, size: size, relativeTo: style) }
         return .custom(text, fixedSize: size)
     }
+    /// 用自带宋体的字都从这里出，写明按英文排。小组件由我们量宽、系统来画：手机是中文、日文的，系统画自带的字会给标点后面、数字和字中间另加空，
+    /// 量的时候没有，一行就截成「…」（2026-12-25 模拟器上十几种写法并排拍过：写明语言的，量的和画的才一样；改字体、改字距、fixedSize 都没用）。系统自己的字没这个毛病。
+    static func say(_ s: String) -> Text {
+        var a = AttributedString(s)
+        a.languageIdentifier = "en"
+        return Text(a)
+    }
 }
 
 /// 按停顿折行，一行最多 per 个字：标点跟着前半句，「请客吃饭」不拆成两行。
@@ -128,9 +135,9 @@ struct Fit: View {
     var body: some View {
         ViewThatFits {
             ForEach(tries.indices.filter { fold(text, tries[$0].per).split(separator: "\n").count <= lines }, id: \.self) { i in
-                Text(fold(text, tries[i].per)).font(tries[i].font)
+                Serif.say(fold(text, tries[i].per)).font(tries[i].font)
             }
-            Text(text).font(tries[tries.count - 1].font).lineLimit(lines).minimumScaleFactor(0.7)
+            Serif.say(text).font(tries[tries.count - 1].font).lineLimit(lines).minimumScaleFactor(0.7)
         }
     }
 }

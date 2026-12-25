@@ -57,7 +57,9 @@ describe('r08h-3 人在国外，写的是国内的长辈：说打电话，不约
     const { TaLine } = await import('../src/ui/TaLine');
     go('Europe/London', '2026-12-23T21:30:00', MOM);
     render(createElement(TaLine, { on: '2026-12-24' }));
-    await waitFor(() => expect(text()).toContain('明天给妈妈打电话：你中午 12 点，那边晚上 8 点。'), { timeout: 30_000 });
+    await waitFor(() => expect(text()).toContain('明天给妈妈打电话：你中午 12 点，那边晚上 8 点'), { timeout: 30_000 });
+    const unfold = () => fireEvent.click(document.querySelector('.ta-line .ta-add')!); // 第三十三批第 1 组：平常收成一行，点开才有按钮
+    unfold();
     expect(text()).not.toMatch(/约|出来|见面/);
     fireEvent.click(btn('妈妈也在这边'));
     await waitFor(() => expect(text()).toMatch(/好，以后照约出来见面说。/));
@@ -67,6 +69,8 @@ describe('r08h-3 人在国外，写的是国内的长辈：说打电话，不约
     cleanup();
     go('Asia/Shanghai', '2026-12-30T21:30:00', MOM);
     render(createElement(TaLine, { on: '2026-12-31' }));
+    await waitFor(() => expect(document.querySelector('.ta-line .ta-add')?.getAttribute('aria-busy')).toBe('false'), { timeout: 30_000 });
+    unfold();
     await waitFor(() => expect(text()).toMatch(/为什么/), { timeout: 30_000 });
     expect(text()).not.toMatch(/打电话：|也在这边/);
   }, 90_000);

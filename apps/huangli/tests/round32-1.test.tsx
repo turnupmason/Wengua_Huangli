@@ -49,7 +49,7 @@ describe('今日的图和字：只看那一天（N25g-1、N13g-1、N13g-3）', (
     at('2027-01-24T12:00'); const noon = await copyOf('#/today', { tag: '中午' });
     expect(night).toMatch(/1月24日/);
     expect(noon).toBe(night);
-    at('2027-01-23T21:40'); expect(await copyOf('#/today', { tag: '发今天的', act: tap(/^发今天的$/) })).toMatch(/1月23日/);
+    at('2027-01-23T21:40'); expect(await copyOf('#/today', { tag: '发今天的', act: tap(/^发今天的( ›)?$/) /* 站内去别处、换一样的都带「›」（第三十三批） */ })).toMatch(/1月23日/);
   }, 180_000);
   it('推算里发出去的也写日期：宿曜不写「今天」；出行不说「今天的好时辰已经过了」', async () => {
     at('2027-01-23T21:30');
