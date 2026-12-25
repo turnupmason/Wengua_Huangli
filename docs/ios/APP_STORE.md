@@ -416,7 +416,7 @@ Contact: support@wengualabs.com
 - **为什么是 2027 年 3 月 29 日 9:41、4 月 17 日搬家**：写在 `apps/huangli/e2e/ios-store/scenes.cjs` 开头。
 - **资料**：全是虚构的（甲先生、某某堂、某师傅）。
 - **重拍全部，一条命令**（在 `apps/huangli` 下）：`node ../../docs/ios/store-shots.cjs shoot`。它把现在的提交推到 `ios-store/…` 分支，等 Mac 拍完，取回原图，加标题，出成品。只改标题不重拍：去掉 `shoot`。
-- **iPad**：首版不上，不用出 13 寸图。**交之前要改一处**：工程现在还写着两样都支持（`project.pbxproj` 四处 `TARGETED_DEVICE_FAMILY = "1,2"`），要改成 `1`；不改，App Store Connect 会要 iPad 图，而且上过 iPad 就不能撤。
+- **iPad**：首版不上，不用出 13 寸图；工程已经改成只有 iPhone（`TARGETED_DEVICE_FAMILY = 1`）。上过 iPad 就不能撤，别改回去。
 
 ## 上架以后
 
