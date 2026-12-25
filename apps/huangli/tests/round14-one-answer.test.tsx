@@ -328,7 +328,7 @@ describe('甲组各条，一条一句', () => {
     localStorage.clear(); vi.setSystemTime(new Date('2026-12-29T10:00'));
     for (const [k, v] of Object.entries({ 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', single: true, birth: '1990-02-10' }] }, 'huangli.last.v1': { e: 'banjia', d: '2026-12-28' }, 'huangli.picked.v1': { zhuangxiu: ['2026-12-28'] }, 'huangli.often': ['banjia', 'titou'] })) localStorage.setItem(k, JSON.stringify(v));
     const c = render(<TodayView date="2026-12-29" onDate={() => {}} onPick={() => {}} />).container;
-    await until(() => expect(T(c, '.leaf-ahead')).toMatch(/接着看搬家，按装修两个月算：\D*3月\d+日/));
+    await until(() => expect(T(c, '.leaf-ahead')).toMatch(/接着看搬家，按装修两个月算：(?:2027年)?3月\d+日/));
     const day = /搬家(3月\d+日)/.exec(T(c, 'button.is-often'))?.[1];
     expect(day).toBeTruthy();
     expect(T(c, '.leaf-ahead')).toContain(day);
