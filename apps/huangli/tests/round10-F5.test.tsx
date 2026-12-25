@@ -109,12 +109,13 @@ describe('开通页、设置', () => {
   });
 });
 
-it('F4 转来：分享预览关掉后马上卸载，定时器和监听都清掉', () => {
+it('F4 转来：分享预览关掉后马上卸载，定时器和监听都清掉', async () => {
+  await import('../src/ui/SharePreview'); // 里面那块点了分享才取
   vi.useFakeTimers();
   URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
   const back = vi.spyOn(history, 'back').mockImplementation(() => {});
   const r = render(<SharePreview />);
-  act(() => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'a.png', { type: 'image/png' }) })); });
+  await act(async () => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'a.png', { type: 'image/png' }) })); await import('../src/ui/SharePreview'); });
   vi.clearAllTimers();
   fireEvent.click(r.getAllByRole('button', { name: /关闭/ })[0]);
   expect(back).toHaveBeenCalled();
