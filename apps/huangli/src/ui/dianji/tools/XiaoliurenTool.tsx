@@ -155,7 +155,7 @@ export default function XiaoliurenTool() {
               <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...askTodo(g.name, q), q && fang ? caiNote : '']} />
               {!friend && q && !helpKind(q) && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
               {!friend && q && !helpKind(q) && <KeepNote />}
-              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), a.say, whenLine(res, ran.date, phoneNow().date)]} />}
+              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), ...(q && ['other', 'day', 'which'].includes(a.kind) && a.head === MILD[g.name] ? [] /* 「没认出」「一课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>
                   <dl className="dj-ans-rows">{rest.filter(([k]) => k !== a.kind && !(k === 'ok' && a.kind === 'do')).map(([k, l, t]) => <div key={k}><dt>{l}</dt><dd>{tidy(t)}</dd></div>)}</dl>

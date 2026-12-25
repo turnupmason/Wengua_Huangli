@@ -5,12 +5,13 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { leafAnswer } from '../server/almanac';
+import { eventMonth, leafAnswer } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
 import { YANKE_FEST } from '../src/domain/almanacShared';
 import { festLead, folkLead } from '../src/domain/plain';
 import { nianOf } from '../src/domain/talk';
-import { drawDayShort, drawShareImage, drawSheetImage, drawTodayImage, drawTodayShort, fold, sealOf, shortLines, shortWords, todayImageContent, type ShareImageContent, type TodayImageContent } from '../src/domain/shareImage';
+import { festOpen, todayShare, westOf } from '../src/domain/todayShare';
+import { briefWhy, drawDayShort, drawShareImage, drawSheetImage, drawTodayImage, drawTodayShort, fold, sealOf, shareImageContent, shortLines, shortWords, todayImageContent, type ShareImageContent, type TodayImageContent } from '../src/domain/shareImage';
 import { lookAt, looksOf, nextOf, setPreviewReady, showPreview } from '../src/domain/shareDelivery';
 import { drawScene, drawShun, drawWord, lookName, sceneOf } from '../src/domain/shareLooks';
 import { MONTHS, SCENES } from '../src/domain/shareScenes';
@@ -218,5 +219,40 @@ describe('推算的图、客户单、顺不顺的月图', () => {
     expect(no.all).toContain('12月，顺了 10 天');
     for (const g of [no, yes]) { expect(wrong(g)).toEqual([]); expect(Math.min(...g.texts.map((t) => t.px))).toBeGreaterThanOrEqual(36); expect(contrast(g.fills[0].color, g.texts[0].color)).toBeGreaterThanOrEqual(4.5); expect(g.all).not.toMatch(/准|因为/); }
     expect(nextOf).toBeInstanceOf(WeakMap);
+  });
+});
+
+describe('第二轮四处', () => {
+  it('办事短图：平、不宜的，降等那条和换哪天排在最前；次吉的也在前三条；太长的整样整样地去', () => {
+    const base = { clock: '', url: '', date: '2027年2月4日', week: '周四', lunar: '农历腊月廿八 · 甲寅日', event: '搬家', qr: 'https://wengualabs.com/huangli/s/banjia/2027-02-04' };
+    const why = '这天交节，前后都没有能用的时辰；这天是妈妈出生年的空亡日（老书算小不利），所以差一些；不看家里的情况时是「次吉」';
+    const x: ShareImageContent = { ...base, tier: '平', noHour: '这天交节，前后都没有能用的时辰', lines: ['男方属狗，女方属鼠', '2 部古书说可以，《玉匣记》《鳌头通书》说不宜', why, '要留意：这天冲属猴', '好时辰：巳时（9–11 点，上午）', '备选：2027年2月10日（周三），次吉'] };
+    expect(shortLines(x.lines, '平').slice(0, 3)).toEqual([why, x.lines[5], x.lines[4]]);
+    const got = drawn((c) => drawDayShort(c, x));
+    expect(got.all).toContain('这天交节，前后都没有能用的时辰；'); expect(got.all).toContain('所以差一些'); expect(got.all).toContain('备选：'); expect(wrong(got)).toEqual([]);
+    expect(got.all).not.toContain('古书说可以，但'); // 一半书说不宜的，不说「古书说可以，但……」
+    expect(briefWhy(`这天是赤口日，请客摆酒古书说忌；${'房子朝向今年逢岁破，动工要避；'.repeat(4)}和我家的配合：相冲；这天白天没有能用的时辰，所以不宜；不看家里的情况时是「平」`)).toMatch(/^这天白天没有能用的时辰；这天是赤口日，.*，所以不宜$/);
+    // 真算一遍：每件事三个月，凡有降等那条的都在前三条、画得出来
+    let n = 0; const bad: string[] = [];
+    for (const [ev, z] of [['banjia', { gz: '丙午', nv: '乙亥', shan: '子' }], ['anzang', { shan: '子' }], ['yanke', { gz: '丙午' }], ['chuxing', { gz: '丙午' }], ['kaiye', undefined]] as const) for (const m of ['2027-02', '2027-09']) for (const d of eventMonth(m, ev, undefined, z as never).days) {
+      const c = shareImageContent({ date: d.date, eventLabel: '某事', judged: d, ev, owners: {}, notes: ['备选：2027年6月16日（周三），次吉'] } as never), w = c.lines.find((l) => /所以(差一些|不宜)|好坏相抵|没有能用的时辰/.test(l) && !l.startsWith('要留意'));
+      if (!w) continue; n++;
+      const t = drawn((k) => drawDayShort(k, { ...c, qr: base.qr })).all;
+      if (shortLines(c.lines, c.fixed ? '' : c.tier).indexOf(w) > 2 || !t.includes(briefWhy(w).slice(-5)) || (/平|凶/.test(c.tier) && !c.fixed && !t.includes('备选：'))) bad.push(`${d.date} ${ev} ${c.tier} ${briefWhy(w)}`);
+    }
+    expect(n).toBeGreaterThan(60); expect(bad).toEqual([]);
+  }, 60_000);
+  it('母亲节、父亲节：图和页面问同一处；记着忌日、一年里送走过人的只留节日名', async () => {
+    expect(['2027-05-09', '2027-06-20', '2027-05-02', '2027-12-25', '2027-02-14'].map(westOf)).toEqual(['母亲节', '父亲节', '', '圣诞节', '情人节']);
+    const f = (d: string) => leafAnswer(d), say = (d: string) => todayShare(f(d), todayZiliao(d).hours), put = (x: unknown) => localStorage.setItem('huangli.family.v1', JSON.stringify(x));
+    expect(say('2027-05-09').summary).toMatch(/^母亲节，祝天下妈妈节日快乐。/);
+    put([{ id: 'a', kind: 'ji', name: '妈妈', m: 3, d: 2 }]);
+    for (const d of ['2027-05-09']) { expect(say(d).summary + festOpen(f(d))).not.toMatch(/祝天下/); expect(say(d).lunar).toContain('母亲节'); }
+    expect(say('2027-06-20').summary).toMatch(/祝天下爸爸/); // 爸爸还在，父亲节照旧
+    put([{ id: 'a', kind: 'birth', name: '妈妈', m: 3, d: 2 }]);
+    expect(festOpen(f('2027-05-09'))).toMatch(/祝天下妈妈/);
+    localStorage.setItem('huangli.zuoqi', '"2027-01-10"');
+    expect(festOpen(f('2027-05-09')) + festOpen(f('2027-06-20'))).toBe('');
+    expect(festOpen(f('2028-06-18'))).toMatch(/祝天下爸爸/); // 过了一年
   });
 });

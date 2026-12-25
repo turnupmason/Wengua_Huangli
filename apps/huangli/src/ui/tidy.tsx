@@ -261,10 +261,12 @@ function tidyStr(text: string, cacheable = true, mid: boolean | string = false, 
   const sm = toks.join('') === text ? sqMarks(text, mid, next) : null; // 标点挤压按整句算位置（跨块的「）《」也收）
   // 整句就是一两个不拆的块（「《董公选择日要览》」「头七 2015年5月7日，」）：长块各自包住，块之间仍可换行
   if (i === 0) {
-    if (!toks.some((t) => t.length > 3)) return asIs && mid ? <>{sqPad(sm, 0)}<span className="alm-nw">{sqPiece(text, 0, sm, true)}</span></> /* 原句后面短短一截「（「咸」）。」：整个不拆，「（」不留在行尾 */ : sqPiece(text, 0, sm);
+    if (!toks.some((t) => t.length > (asIs && !mid ? 1 : 3))) return asIs && mid ? <>{sqPad(sm, 0)}<span className="alm-nw">{sqPiece(text, 0, sm, true)}</span></> /* 原句后面短短一截「（「咸」）。」：整个不拆，「（」不留在行尾 */ : sqPiece(text, 0, sm);
     let at = 0;
     // 长块后面紧跟的标点归进那一块：单放的话，推算结果里块是行内块，「：大凶」「，」会掉到行首（320 宽超大字）
     for (let k = 1; k < toks.length;) { if (toks[k - 1].length > 1 && toks[k].length === 1 && PUNCT.test(toks[k]) && !/\s/.test(toks[k])) toks[k - 1] += toks.splice(k, 1)[0]; else k++; }
+    // 前面单个的开括号归进后一块（「即 23:30（子时）」），不单留在上一行行尾
+    for (let k = toks.length - 2; k >= 0; k--) if (OPEN.test(toks[k]) && toks[k].length === 1 && toks[k + 1].length > 1) toks[k] += toks.splice(k + 1, 1)[0];
     // 最后一个长块后面剩两三个散字的合成一块（「12月26日｜装修」不折成「装／修」）
     let end = toks.length; while (end && toks[end - 1].length === 1) end--;
     if (end && toks.length - end > 1) toks.push(toks.splice(end).join(''));

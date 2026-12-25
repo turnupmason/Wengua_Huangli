@@ -31,6 +31,8 @@ export function bodyOf(x: Omit<DigestDay, 't' | 's'>): string {
     : `${x.p.s}。${x.ok?.length ? '' : '大事另挑日子。'}`;
   return `${x.e ?? ''}${say}`;
 }
+/** 家里有白事的头一年，元旦只说放假（D-0047 第 155 条）；每天那句、首页那行同一处换。 */
+export const festQuiet = (fest: string): string => fest.replace('跟家人朋友说声新年好', '放假歇一歇');
 /** 大事里拿来举的四件：有吉的，就说「签约还能办」。 */
 export const BIG4 = ['搬家入宅', '签约交易', '开业开张', '订婚定亲'];
 /**
@@ -56,7 +58,8 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     // 点了名叫人另挑的，按我家得真是凶（A1），也得是他查过的（r03h-3）；有一两件大事还能办的，小组件的忌也写「多数大事」（r27-C7）
     const ji = all ? (ok ? [] : ['大事']) : x00.ji.filter((l) => home?.asks?.(l) && /凶/.test(tier(x00.d, l) ?? '凶'));
     const x0 = ji.join() === x00.ji.join() && `${ok}` === `${x00.ok}` ? x00 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x00, ji, ok, md: all && ok ? true as const : undefined });
-    const x = x0.e && (notMyZao(home, x0.l) || folkLow(home, x0.l)) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x0;
+    const x1 = x0.e && home?.year?.(x0.d) ? ((e) => (e === x0.e ? x0 : ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e })))(festQuiet(x0.e)) : x0;
+    const x = x0.e && (notMyZao(home, x0.l) || folkLow(home, x0.l)) ? ((v) => ({ ...v, s: bodyOf(v) }))({ ...x0, e: undefined }) : x1;
     // 每天那条、小组件：怀着的不拿出门说事（L05-G）
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
     const p = homeTip(home, x.d, x.b ?? '', x.p.k && /凶/.test(tier(x.d, x.p.k) ?? '') ? plainTip(x.d, x.b ?? '') : x.p);

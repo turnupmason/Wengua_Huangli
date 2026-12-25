@@ -113,7 +113,7 @@ describe('请客、看病、国庆', () => {
     const r = await see('#/pick?e=jiaqu&m=2027-10&d=2027-10-01', { member: false, jia: jj, tag: 'g1' });
     const f = r.face.join('\n');
     expect(f).toMatch(/不是新娘的大利月/); // r14h-1：外面不写对谁不利
-    expect(f).toMatch(/国庆这 7 天都(?:在这一段|不在新娘的大利月里)，都不算好，非办不可的，10月5日（周二）相对轻一点（凶）：5 部书说可以，这天只有 3 部。/);
+    expect(f).toMatch(/这个月不是新娘的大利月[^\n]*\n国庆这 7 天都不算好，非办不可的，10月5日（周二）相对轻一点（凶）：5 部书说可以，这天只有 3 部。/);
   }, 60000);
   it('只按生肖推过一天，存了两人的生日换成别的天：说一句那天怎么了，说过就收（N25f-2）', async () => {
     at('2026-12-24T21:07');
@@ -157,7 +157,7 @@ describe('冲他的日子不推签约、出远门；两处「最近」同一个'
     expect(near.length).toBeGreaterThan(0);
     expect(new Set(near).size).toBe(1);
     expect(home).not.toMatch(/装修 ?1月1日/);
-    expect(page).toMatch(/1月14日（周四） \S+\n1月起最近|1月14日（周四） \S+\n[^\n]*最近/);
+    expect(page).toMatch(/1月14日（周四） \S+\n1月最好的一天/);
     expect(page).toMatch(/更早的 1月1日（周五）也是次吉，元旦放假，先问师傅/);
   }, 60000);
   it('装修完才搬：免费会员都停在头一个好日子那个月（N24f-5）', async () => {

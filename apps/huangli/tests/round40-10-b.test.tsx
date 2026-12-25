@@ -78,7 +78,7 @@ describe('换一天、发出去', () => {
     const x = await see('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&huan=2027-05-24&lz=0', { ls, tag: '换', act: async (c) => { await tap(/^换成这天$/)(c); await waitFor(() => expect(c.textContent).toMatch(/婚礼已定/)); prep = localStorage.getItem('huangli.prep.v1')!; } });
     expect(JSON.parse(prep)['婚礼|2027-05-15']).toEqual([dress]);
     expect(JSON.parse(prep)['婚礼|2027-05-24']).toBeUndefined();
-    expect(x.txt).toMatch(/从 5月24日 改过来的：和人家约过日子的 1 样先去了勾，按新日子对好再勾上/);
+    expect(x.txt).toMatch(/从 2027年5月24日 改过来的：和人家约过日子的 1 样先去了勾，按新日子对好再勾上/);
   }, 90000);
   it('定了的不带「备选」；还没定、先问家人的照旧带（5）', async () => {
     at('2026-12-23T10:00:00+08:00');

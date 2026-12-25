@@ -99,20 +99,27 @@ export const HOURS_OTHER = '搬家、结婚、开业、理发的钟点不一样�
  */
 /** 分享图不放丧葬、扫墓、打官司、求子（r38-3 元旦图上印「忌 安葬」，r31-30-9 孤零零一个「宜 扫墓祭墓」），也不放首页收着的（祭灶、作厕、栽种……）；清明的扫墓、小年的祭灶照放。 */
 const shy = (x: string, leaf: { jieqi?: string; lunarLabel: string }) => (leaf.jieqi === '清明' && (isSang(x) || x === '扫墓祭墓') ? false : x === '祭灶' && /^腊月廿[三四]$/.test(leaf.lunarLabel) ? false : isQuiet(x) || /诉讼|扫墓|求子/.test(x));
-/** 历书里没有的公历节日，按月日。 */
+/** 历书里没有的公历节日，按月日；取名字一律问下面的 westOf，母亲节、父亲节才不会漏。 */
 export const WEST: Record<string, string> = { '02-14': '情人节', '12-25': '圣诞节' };
 export const WEST_SAY: Record<string, string> = { 情人节: '情人节，约喜欢的人吃顿饭。', 母亲节: '母亲节，祝天下妈妈节日快乐。', 父亲节: '父亲节，祝天下爸爸节日快乐。', 圣诞节: '圣诞节，和家里人、朋友聚一聚。' };
-/** 公历的几个节，历书里没有；页面上只标名（D-0022 第 36 点），那句话只写进发出去的图和字。母亲节五月第二个周日，父亲节六月第三个周日。 */
+/** 公历的几个节，历书里没有；页面和图同一张表，页面上只标名（D-0022 第 36 点），那句话只写进发出去的图和字。母亲节五月第二个周日，父亲节六月第三个周日。 */
 export const westOf = (date: string): string => {
   const [, m, d] = date.split('-').map(Number);
-  if (m === 2 && d === 14) return '情人节';
-  if (m === 12 && d === 25) return '圣诞节';
-  return new Date(`${date}T00:00:00Z`).getUTCDay() ? '' : m === 5 && Math.ceil(d / 7) === 2 ? '母亲节' : m === 6 && Math.ceil(d / 7) === 3 ? '父亲节' : '';
+  return WEST[date.slice(5)] ?? (new Date(`${date}T00:00:00Z`).getUTCDay() ? '' : m === 5 && Math.ceil(d / 7) === 2 ? '母亲节' : m === 6 && Math.ceil(d / 7) === 3 ? '父亲节' : '');
 };
+/** 接在节日名后面那句话。家里记着妈妈（爸爸）忌日的，或一年里送走过人的（排过做七、忌日写了哪年），母亲节、父亲节只留节日名，不写祝福（D-0047 第 156 条）。直接看本机那份，免得服务器也用的这个文件带进页面的代码。 */
+export function westSay(west: string, date: string): string {
+  const who = ({ 母亲节: /[妈母娘]/, 父亲节: /[爸父爹]/ } as Record<string, RegExp>)[west];
+  if (who) try {
+    const ji = (JSON.parse(localStorage.getItem('huangli.family.v1') ?? '[]') as { kind?: string; name?: string; from?: string }[]).filter((x) => x.kind === 'ji'), days = [...ji.map((x) => x.from), JSON.parse(localStorage.getItem('huangli.zuoqi') ?? 'null') as string | null];
+    if (ji.some((x) => who.test(x.name ?? '')) || days.some((d) => { const n = d ? Date.parse(date) - Date.parse(d) : -1; return n >= 0 && n < 366 * 864e5; })) return '';
+  } catch { /* 服务器上没有、存的读不出：照常 */ }
+  return WEST_SAY[west] ?? '';
+}
 /** 除夕到初三和今日页、提醒同一句（talk.ts），别的节日照节俗那句。 */
 const festSay = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'lunarLabel' | 'ji'>) => { const nian = nianOf({ n: leaf.festival, l: leaf.lunarLabel }); return nian ? `${nian[1]}。` : festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) || folkLead(leaf.lunarLabel); };
 /** 过节那天发出去的头一句；平常日子给空。收的人点开，顶上那条灰的也写这一句（38h-1）。 */
-export const festOpen = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ji'>, west = westOf(leaf.date)): string => festSay(leaf) || (WEST_SAY[west] ?? '');
+export const festOpen = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ji'>, west = westOf(leaf.date)): string => festSay(leaf) || westSay(west, leaf.date);
 export type TodayMore = { /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; /** 那天那句话（services/talk.ts shareSay） */ say?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'jianchu' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
@@ -143,7 +150,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   // fix16 A13、A14：节日页面第一句（春节「出远门最好改天」、冬至「做冬、拜祖先」）分享文字、分享图也带上，和页面同一句
   const fl = festSay(leaf);
   // 开头和今日页首句是同一句（talk.ts，不带他自己那四格），原因照旧接在后面
-  const west = fl ? '' : WEST_SAY[westName] ?? '';
+  const west = fl ? '' : westSay(westName, leaf.date);
   const lead = fl || west || more.me ? '' : more.say ?? '';
   const out: TodayShare = {
     date: day,
