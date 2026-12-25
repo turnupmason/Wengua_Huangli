@@ -11,7 +11,7 @@ import { INTROS } from './toolIntro';
 import { tidy, tidyUser, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
@@ -530,13 +530,12 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     const go = () => {
       const a = document.activeElement as HTMLElement | null;
       if (!a || a === document.body || a.id === 'main') {
-        const total = document.getElementById('dj-total');
-        total?.focus({ preventScroll: true });
-        // 首次检索优先露出第一条命中。从书中返回时由下方逻辑恢复阅读位置。
+        document.getElementById('dj-total')?.focus({ preventScroll: true });
+        // 首次检索优先露出第一条命中：搜索框顶到屏幕上边，不滚过它（r21h-P10）。从书中返回时由下方逻辑恢复阅读位置。
         const first = document.querySelector('.dj-hits a');
         const bottom = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
         if (first && first.getBoundingClientRect().bottom > bottom && lastSearch()?.h !== location.hash) {
-          total?.scrollIntoView?.({ block: 'start' });
+          document.querySelector('.dj-search')?.scrollIntoView?.({ block: 'start' });
         }
       }
     };
@@ -563,7 +562,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     return () => cancelAnimationFrame(frame);
   }, [ready]);
   const terms = q.split(/\s+/).filter(Boolean);
-  const dreamBits = /梦/.test(q) ? (q.replace(/^.*梦[见到]?了?/, '').match(/[\u4e00-\u9fff]{1,2}/g) ?? []).slice(0, 4) : [];
+  const dreamy = /梦/.test(q) || ff === 'minsu'; // 选日子里搜梦的，带着「民俗」过来，词里不一定有「梦」字
+  const dreamBits = dreamy && q.replace(/^.*梦[见到]?了?/, '').length <= 6 ? ready?.suggest ?? [] : []; // 整句话的不拆（「他和别人在一起」拆出「一起」）
   const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
   const mark = (s: string) => {
     const re = new RegExp(`(${marks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
@@ -585,7 +585,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
   const notes = searchNotes(q);
-  const pick = pickOf(q);
+  const pick = ff === 'minsu' ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
@@ -643,8 +643,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
               {/* 整句走 tidyUser（只管折行和标点，不改用户搜的字）：打头的「「」顶到左边线，书名号折到行首也顶格 */}
-              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && /梦/.test(q) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
-              {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
+              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && (/梦/.test(q) || !ready.total) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
+              {pages > 1 && <span className="dj-note alm-nw">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {/* 第三十批：上面「相关词」已经给过的不再说一遍；搜的是用事、干支的，不拿「只看梦书」「用解梦查」打头 */}
@@ -657,8 +657,11 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             )}
             {ready.total === 0 && (
               <div className="dj-hint">
-                {dreamBits.length > 0 ? ( // 搜梦的不给嫁娶、安葬（r01f-7）
-                  <span><span>{tidy('梦书一条写一样东西，拆开搜：')}</span>{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
+                {dreamy ? ( // 搜梦的不给嫁娶、安葬（r01f-7），给梦里常见的
+                  <>
+                    {dreamBits.length > 0 && <span><span>{tidy('梦书一条写一样东西，拆开搜：')}</span>{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>}
+                    <span><span>{tidy('梦里常见的，点一下就搜：')}</span>{DREAM_TERMS.map(([a, w], i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: w, f: 'minsu' })}>{a}</a></Fragment>)}</span>
+                  </>
                 ) : (
                   <>
                     {!!ready.suggest?.length && (
@@ -680,7 +683,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                 )}
               </div>
             )}
-            {(ready.books.length > 1 || fb || ff) && (
+            {all > 0 && (ready.books.length > 1 || fb || ff) && ( // 哪一门都没有的，不摆一个「全部门类（0）」
               <div className="dj-filter">
                 <label>
                   门类

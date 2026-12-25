@@ -1,12 +1,12 @@
 /** 第三十批第 6 组（典籍）：呈现、检索、阅读、跳转的改动，一条一测。 */
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanDoc, cleanText, pageHead, registerText } from '../src/domain/dianjiClean';
-import { DIANJI_GUIDES } from '../src/domain/dianji';
+import { DIANJI_GUIDES, DREAM_TERMS } from '../src/domain/dianji';
 import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiView';
-import { Markdown, foldSections, foldSub, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
+import { Markdown, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const K = 'knowledge/zeri/x.md';
@@ -504,5 +504,98 @@ describe('第四轮：被整行去掉的原文放出来（D-0047 第 104 条）'
     const out = shown('knowledge/liuren/B099-武经总要-出军择日占候.md');
     expect(out).toContain('不可用<br>○皇〔朱：黃〕帝占曰反支日不可出軍');
     expect(out.split('\n').filter((l) => /^以順天心|^十一日十七日/.test(l) && l.includes('／'))).toEqual([]);
+  });
+});
+
+describe('第四轮：太高的节、大表（D-0047 第 108 条）', () => {
+  const links = { resolve: () => null };
+  const table = (n: number, w = 60) => `| 日 | 说法 |\n|---|---|\n${Array.from({ length: n }, (_, i) => `| 第${i} | ${`话${i}`.repeat(w / 3)} |`).join('\n')}`;
+  it('大表先出约三屏，剩得不多的整张出；短栏多的表一样估得准', () => {
+    const rows = (n: number, cells: string[]) => Array.from({ length: n }, () => cells);
+    expect(headRows(rows(200, ['甲子', '宜']))).toBeGreaterThan(50); // 一行一行的短表：一屏二十来行
+    expect(headRows(rows(200, ['甲子', '宜']))).toBeLessThan(90);
+    expect(headRows(rows(40, ['甲子', '说'.repeat(170)]))).toBeLessThan(12); // 一格十行字
+    expect(headRows(rows(60, ['甲子', '宜']))).toBe(60); // 多不了几行的不截
+    expect(headRows([])).toBe(0);
+  });
+  it('点「看全部 N 行」出全部，焦点到新出来的头一行；按钮在表的滚动框外面', () => {
+    const { container } = render(<Markdown src={table(60)} path="dianji/x.md" links={links} />);
+    const shown = container.querySelectorAll('tbody tr').length;
+    expect(shown).toBeLessThan(40);
+    const btn = container.querySelector<HTMLButtonElement>('.dj-more-rows')!;
+    expect(btn.textContent).toBe('看全部 60 行');
+    expect(btn.closest('.dj-table')).toBeNull();
+    fireEvent.click(btn);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(60);
+    expect(container.querySelector('.dj-more-rows')).toBeNull();
+    expect(document.activeElement).toBe(container.querySelectorAll('tbody tr')[shown]);
+  });
+  it('检索、上次读到的那一行在折起的部分里：整张出，停在那一行', () => {
+    const { container } = render(<Markdown src={table(60)} path="dianji/x.md" links={links} line={57} terms={['话54']} />);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(60);
+    expect(container.querySelector('tr.dj-hit')?.textContent).toContain('第54');
+    expect(document.activeElement).toBe(container.querySelector('tr.dj-hit'));
+  });
+  it('打印时打开着的节里大表整张印出来，印完照旧', () => {
+    const { container } = render(<Markdown src={table(60)} path="dianji/x.md" links={links} />);
+    const shown = container.querySelectorAll('tbody tr').length;
+    act(() => { window.dispatchEvent(new Event('beforeprint')); });
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(60);
+    act(() => { window.dispatchEvent(new Event('afterprint')); });
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(shown);
+  });
+  it('「全部展开」连节里的小节、大表一起打开；字太多的一次少开几节，按钮说还有几节', async () => {
+    const small = Array.from({ length: 160 }, (_, k) => `### 条${k}\n\n话${k}`).join('\n\n');
+    const src = ['## 甲', small, '## 乙', table(60), '## 丙', '话'].join('\n\n');
+    const { container } = render(<Markdown src={src} path="dianji/x.md" links={links} />);
+    const btn = container.querySelector<HTMLButtonElement>('.dj-fold-all button')!;
+    expect(btn.textContent).toBe('全部展开'); // 头一节开着，里头的小节还折着，也算没展开完
+    fireEvent.click(btn);
+    await waitFor(() => expect(btn.textContent).toBe('全部收起'));
+    expect(container.querySelectorAll('details:not([open])')).toHaveLength(0);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(60);
+    fireEvent.click(btn);
+    expect(container.querySelectorAll('details[open]')).toHaveLength(0);
+    cleanup();
+    const huge = ['甲', '乙', '丙'].map((x) => `## ${x}\n\n${Array.from({ length: 60 }, () => '字'.repeat(1100)).join('\n\n')}`).join('\n\n'); // 一节六万六千字
+    const b2 = render(<Markdown src={huge} path="dianji/y.md" links={links} />).container.querySelector<HTMLButtonElement>('.dj-fold-all button')!;
+    expect(b2.textContent).toBe('再展开 1 节（还有 2 节）');
+  });
+  it('节里按哪一级折：下一级够五个、每个不太大就用它；太大的往下一级；都太大用头一个够五个的', () => {
+    const at = (md: string) => { const b = parseMarkdown(md), f = foldSections(b)!, s = foldSub(b, f); return new Set(s.flatMap((x) => { const h = b[x]; return h?.t === 'h' ? [h.level] : []; })); };
+    const tail = '\n\n## 乙\n\n话\n\n## 丙\n\n话';
+    const p = (n: number) => Array.from({ length: n }, (_, k) => `话${k}`).join('\n\n');
+    const l4 = (n: number) => Array.from({ length: n }, (_, k) => `#### 目${k}\n\n${p(5)}`).join('\n\n');
+    expect(at(`## 甲\n\n${Array.from({ length: 8 }, (_, k) => `### 条${k}\n\n${p(25)}`).join('\n\n')}${tail}`)).toEqual(new Set([3]));
+    expect(at(`## 甲\n\n### 上\n\n${l4(20)}\n\n### 下\n\n${l4(20)}${tail}`)).toEqual(new Set([4])); // 三级只有两个（《鳌头》「丧葬山向」）
+    expect(at(`## 甲\n\n${Array.from({ length: 5 }, (_, k) => `### 条${k}\n\n${l4(10)}`).join('\n\n')}${tail}`)).toEqual(new Set([4])); // 三级一个六十多段
+    expect(at(`## 甲\n\n${Array.from({ length: 5 }, (_, k) => `### 条${k}\n\n${p(60)}`).join('\n\n')}${tail}`)).toEqual(new Set([3]));
+  });
+});
+
+describe('第四轮：抄哪条、停在哪、搜不到给什么（30 天重走）', () => {
+  const links = { resolve: () => null }, cite = (h: string) => `出处：《某书》「${h}」`;
+  it('搜索点进来：「复制这一条」在真抄的那一条里头，框也只框那一条', () => {
+    const { container } = render(<Markdown src={'## 灶\n\n- 节期：俗称小年。\n- 别称：灶君。\n- 源流：很早。'} path="dianji/x.md" links={links} line={4} terms={['灶君']} cite={cite} />);
+    const li = container.querySelectorAll('li')[1];
+    expect(container.querySelector('.dj-hit')).toBe(li);
+    expect(li.querySelector('.dj-copy button')?.textContent).toBe('复制这一条，带出处');
+    expect(container.querySelectorAll('ul + .dj-copy')).toHaveLength(1); // 底下那颗是「复制这一段」
+    expect(container.querySelector('ul + .dj-copy')?.textContent).toBe('复制这一段，带出处');
+  });
+  it('表里的一行：「复制这一行」紧跟在那一行下面', () => {
+    const { container } = render(<Markdown src={'## 节\n\n| 日 | 节 |\n|---|---|\n| 初一 | 春节 |\n| 廿四 | 小年 |\n| 三十 | 除夕 |'} path="dianji/x.md" links={links} line={6} terms={['小年']} cite={cite} />);
+    const hit = container.querySelector('tr.dj-hit')!;
+    expect(hit.textContent).toContain('小年');
+    expect(hit.nextElementSibling?.className).toBe('dj-tail no-print');
+    expect(hit.nextElementSibling?.textContent).toBe('复制这一行，带出处');
+  });
+  it('从梦来的搜不到，给梦里常见的，不给嫁娶、动土；到了停在搜索框，不滚过它', () => {
+    expect(DREAM_TERMS.map(([a]) => a)).toEqual(['水', '蛇', '牙齿', '考试', '过世的人']);
+    expect(view).toMatch(/const dreamy = \/梦\/\.test\(q\) \|\| ff === 'minsu';/);
+    expect(view).toMatch(/const pick = ff === 'minsu' \? null : pickOf\(q\);/);
+    expect(view).toMatch(/querySelector\('\.dj-search'\)\?\.scrollIntoView/);
+    expect(view).not.toMatch(/dj-total'\);\s*total\?\.scrollIntoView/);
+    expect(view).toMatch(/className="dj-note alm-nw">第 /); // 「第 1 / 10 页」不拆
   });
 });
