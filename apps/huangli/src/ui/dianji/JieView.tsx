@@ -8,7 +8,7 @@ import { JIE, SHU, jieDates, jieHash, jieKey, jieNext, jieText, jieWhen, quoteHr
 import { tidy, tidyUser, withGo } from '../tidy';
 import { phrases } from './answer';
 import { JIAN_KEY } from './Markdown';
-import { copyWords } from './toolShare';
+import { copyWords } from './toolShareLazy';
 
 const NAMES = Object.keys(JIE), LISTS: [string, string[]][] = [['节日', NAMES.slice(24)], ['二十四节气', NAMES.slice(0, 24)]];
 const stored = () => { try { return localStorage.getItem(JIAN_KEY) !== '0'; } catch { return true; } };

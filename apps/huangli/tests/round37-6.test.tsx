@@ -7,7 +7,7 @@ import { cleanDoc, cleanText, pageHead, registerText } from '../src/domain/dianj
 import { DIANJI_GUIDES, DREAM_TERMS } from '../src/domain/dianji';
 import { sayLite } from '../src/domain/say';
 import { tidy, tidyBook } from '../src/ui/tidy';
-import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiView';
+import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiBook';
 import { jieHash } from '../src/domain/jieQuotes';
 import { JieFound } from '../src/ui/dianji/JieView';
 import { Markdown, autoCut, cellLines, highlight, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt, signNote } from '../src/ui/dianji/Markdown';
