@@ -65,8 +65,8 @@ export const keepSay = () => (sinceSaved()?.n ? `上次存过以后，${addedWha
 const Line = ({ say }: { say: string }) => { const [, why, act] = /^(.*[，。])?(.+)$/.exec(say)!; return <a className="keep-line" href="#/cunfen"><span>{why && tidy(why)}<u>{act}</u><span className="go" aria-hidden="true"> ›</span></span></a>; };
 export const KeepLine = () => { const say = keepSay(); return <Line say={say === CLEARED ? `${CLEARED}。怎么留住` : say || '存一份、拿回来'} />; };
 
-/** 填生日的表下面：以前填过、回来却是空的——网页多半是 Safari 清掉的（30 天验收 N11-1），App 多半是换了手机（N37-3）。头一回来的也看得到，不说「没了」（r02-U、N29-6）。 */
-export const LostLine = () => <Line say={hasNativeBridge() ? '换了手机？把以前存的拿回来' : '以前存过的，在这里拿回来'} />;
+/** 填生日那张表最后一行、iPhone 的 Safari 里「我的日子」那几行末尾：以前填过、回来却是空的——网页多半是 Safari 清掉的（30 天验收 N11-1），App 多半是换了手机（N37-3）。什么都没存着才有；头一回来的也看得到，不说「没了」（r02-U、N29-6）。 */
+export const LostLine = () => (hasMine() ? null : <Line say={hasNativeBridge() ? '换了手机？把以前存的拿回来' : '以前存过的，在这里拿回来'} />);
 
 
 /** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */

@@ -10,7 +10,6 @@
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
 @media (max-width: 359px) { .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」 */
 .app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }
-.app .is-one .fm-four { grid-template-columns: minmax(0, 1fr); }
 .app .fm-four > [aria-expanded='true'] { border-top-color: var(--mo); }
 .app .fm-w { margin-left: 6px; font-weight: 600; color: var(--mo-3); }
 .app .fm-w[data-w='顺'] { color: var(--ji); }
@@ -28,6 +27,7 @@
 .app .fm-slow { margin: 2px 0 6px; font: var(--fs-sm)/1.8 var(--sn); color: var(--mo); }
 .app :is(.fm-best, .fm-slow > button) { position: relative; z-index: 1; margin: 0 14px 0 0; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.8 var(--sn); text-align: left; cursor: pointer; }
 .app :is(.fm-best, .fm-slow > button)::after { content: ''; position: absolute; inset: -9px -6px; }
+.app .fm-best:has(+ .fm-four) { margin-bottom: 6px; } /* 不贴着四格顶上那条线（r06h-P5） */
 .app .fm-ask { display: grid; gap: 10px; margin-top: 8px; }
 .app .fm-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .app .fm-side > button { min-height: 44px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
