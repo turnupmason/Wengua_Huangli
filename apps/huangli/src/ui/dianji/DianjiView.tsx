@@ -217,6 +217,8 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
   return <Home ctx={ctx} />;
 }
 
+/** 书页、节日原话那两包：测试里一画就要有。 */
+export const readyBook = () => Promise.all([DianjiBook.preload(), JieToday.preload()]);
 /** 推算首页每项的小标签：和工具页里的试用说明同一处出（domain/dianji.ts）。 */
 export const tagOf = (id: string) => (TRIAL_TOOLS.has(id) ? freeTag(id) : '会员');
 /** 推算频道首页：按古书的方法动手算。不是会员时每项标「会员」（第四轮 D-26：点进去才看到开通卡）。 */

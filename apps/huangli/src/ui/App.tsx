@@ -117,7 +117,7 @@ const YueView = lazyRetry(() => import('./YueView').then((m) => m.YueView), '这
 const GiftsView = lazyRetry(() => import('./GiftsView').then((m) => m.GiftsView), '人情账');
 const GuonianView = lazyRetry(() => import('./GuonianView').then((m) => m.GuonianView), '过年安排');
 const FankuiView = lazyRetry(() => import('./FankuiView').then((m) => m.FankuiView), '告诉我们');
-const ProView = lazyRetry(() => import('./ProView').then((m) => m.ProView), '日课单');
+const ProView = lazyRetry(() => import('./ProHome').then((m) => m.ProView), '日课单');
 
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' } | { page: 'yue' };
 

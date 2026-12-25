@@ -19,3 +19,6 @@ export const iosSafari = () => typeof navigator !== 'undefined' && !hasNativeBri
 export const safariWeb = () => iosSafari() || (typeof navigator !== 'undefined' && !hasNativeBridge() && !ios() && !standalone() && /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent) && !/Chrom|Edg|OPR|Firefox|Ddg/.test(navigator.userAgent));
 /** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的地方照实说，不能写得像保证（30 天验收 r02-2、L01-2）。 */
 export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : `只存在这台设备上${iosSafari() ? '，iPhone 上 7 天没打开网页可能会被清掉' : ''}`}`;
+
+/** 「我的」和日课单列表同一句（N40-3）。 */
+export const CLEARED = '一周没来，Safari 会清掉这些';

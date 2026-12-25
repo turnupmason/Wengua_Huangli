@@ -20,7 +20,7 @@ import './review-jia.css'; // 复审 g2：「我家」卡的复审样式单放�
 import { COUPLE_EVENTS, KID_EVENTS, shiftDay } from '../services/pickArgs';
 import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
-import { hasNativeBridge, inChat } from '../services/platform';
+import { hasNativeBridge } from '../services/platform';
 import { ymd, chosenZone, cityName,  menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, jiaDue, MAX_SETS,  dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
@@ -28,24 +28,8 @@ import { DateBox } from './DateBox';
 import { Direction, EIGHT, ZhDate,  useLabelNote } from './JiaParts';
 export { Direction, EIGHT, ZhDate, useLabelNote };
 import { keepChip } from './PickJiaCard';
-
-/** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
-
-/** 导出的文件存到本机（不上传；日课单导出委托、「我家」导出共用）。 */
-/** 分享那一下取消了、没存成，给 false。 */
-export async function saveFile(text: string, name: string): Promise<boolean> {
-  // iPhone App 的网页内核不认 a.download（点了没反应），主屏幕图标打开的网页也不稳：改用系统分享，可「存储到文件」
-  const file = new File([text], name, { type: 'application/json' });
-  if ((hasNativeBridge() || (navigator as { standalone?: boolean }).standalone || inChat()) && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).then(() => true, () => false);
-  if (inChat()) return (window.dispatchEvent(new CustomEvent('huangli:said', { detail: '没能存下来：在聊天软件里打开的网页存不了文件。要长久记的，换到手机浏览器里用' })), false);
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return true;
-}
+import { saveFile } from '../services/saveFile';
+export { saveFile } from '../services/saveFile';
 
 /** 本机记的一项（JSON 字符串）；读不到给 null。 */
 const localGet = (k: string): string | null => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return typeof v === 'string' && v ? v : null; } catch { return null; } };
