@@ -10,6 +10,19 @@ export const dayName = (id: EventId, label: string) => DAY_NAME[id] ?? label;
 export const examName = (what: string, mian = false): string => { const w = what.trim(); return !w || (mian ? /面试$/ : /试$/).test(w) ? w : mian ? `${w}面试` : `${w}${/考$/.test(w) ? '试' : '考试'}`; };
 /** 那一格里放回他写的几个字。 */
 export const examWhat = (name: string): string => name.replace(/(考试|面试)$/, '');
+/** 定日子时写的几个字（店名、考哪门、带谁去）配上这件事，存下来就是全称（p34h-1：两家店各定一天，都叫「开业」分不出）。base：没写时叫什么。求子去庙里的，照他写的叫，别人看见也不知道是什么事（N23）。 */
+export const nameWith = (event: EventId, base: string, what: string): string => {
+  const w = what.trim();
+  if (event === 'kaoshi') return examName(w, base === '面试');
+  if (!w || event === 'qiusi' || w.includes(base)) return w;
+  if (event === 'kaiye') return /开[业张店工]|店庆/.test(w) ? w : `${w}开业`;
+  if (event === 'chuxing') return /[去到回飞游玩差行接送]/.test(w) ? w : `去${w}`;
+  return `${w}${base}`;
+};
+/** 改名字时，那一格里放回他写的几个字。 */
+export const whatIn = (name: string, base: string): string => (name === base ? '' : name.endsWith(base) ? name.slice(0, -base.length) : name);
+/** 这几样的名字别处要认（换下一步、问一声），不给改。 */
+export const FIXED_NAME = /^(领证|婚礼|返程|出车|辞职|放假收工|年后开工|过大礼|下聘|送聘礼|彩礼|纳采|回门)$|^(过户|上牌)/;
 /** 要早办的几件（nextThing.ts Prep.far）提前多少天说一次（30 天验收 r19-2：碑要先定石料、碑文，提前一天才说就晚了）。 */
 export const FAR_DAYS = 45;
 /** 是个日子（生日、头七、除夕），不是一件要去做的事：前面能带「是」。「明天是交物业费」「周二是出差」不像话（5.11）。 */

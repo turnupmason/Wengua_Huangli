@@ -4,7 +4,7 @@ import { fireEvent } from '@testing-library/react';
 import { examName, examWhat } from '../src/domain/countdown';
 import { nextUp, putAsk, readAsk, renameDay, setTicked, ticked } from '../src/services/homeLine';
 import { thenOf } from '../src/services/nextAsk';
-import { comingDates, inCal, keepDates, markCal, readKept, readPicked } from '../src/services/picked';
+import { calledAs, comingDates, inCal, keepDates, markCal, readKept, readPicked } from '../src/services/picked';
 import { pickedIcs } from '../src/services/pickedIcs';
 import { copyOf, linesOf, see, setup, tap, tick, type Look } from './one-voice/kit';
 
@@ -114,5 +114,31 @@ describe('婚嫁头一眼不写对谁不利（r14h-1、r12h-3）', () => {
       expect(bookNos(rows)).not.toMatch(/求子/);
     }
     expect(n).toBeGreaterThan(0);
+  });
+});
+
+describe('定日子能写名字（p34h-1、N23）', () => {
+  it('写几个字，存下来是全称；求子照写的叫', async () => {
+    const { nameWith, whatIn } = await import('../src/domain/countdown');
+    const said: [string, string, string, string][] = [['kaiye', '开业', '旺角店', '旺角店开业'], ['kaiye', '开业', '二店开张', '二店开张'], ['kaoshi', '考试', '高数', '高数考试'], ['kaoshi', '面试', '某某公司', '某某公司面试'],
+      ['qiusi', '求子', '去庙里', '去庙里'], ['chuxing', '出远门', '大理', '去大理'], ['chuxing', '出远门', '带妈妈去大理', '带妈妈去大理'], ['banjia', '搬家', '爸妈家', '爸妈家搬家'], ['kaiye', '开业', ' ', '']];
+    for (const [e, b, w, n] of said) expect(nameWith(e as never, b, w), w).toBe(n);
+    expect(whatIn('旺角店开业', '开业')).toBe('旺角店'); expect(whatIn('开业', '开业')).toBe(''); expect(whatIn('去庙里', '求子')).toBe('去庙里');
+  });
+  it('两家店各写各的店名，首页、我的、日历都分得出', async () => {
+    let got: unknown;
+    const shop = '.pick-this .pick-name input';
+    await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type(shop, '旺角店'), tap(/^就定这天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-29"]')!); }, type(shop, '沙田店'), tap(/^再加一天$/), () => { got = comingDates('').map((x) => [x.date, x.name, calledAs(x.event!, x.date)]); }) });
+    expect(got).toEqual([['2027-01-11', '旺角店开业', '旺角店开业'], ['2027-01-29', '沙田店开业', '沙田店开业']]);
+    const ls = { 'huangli.picked.v1': { kaiye: ['2027-01-11', '2027-01-29'] }, 'huangli.picked.info.v1': { 'kaiye|2027-01-11': { n: '旺角店开业', a: '2026-12-24' }, 'kaiye|2027-01-29': { n: '沙田店开业', a: '2026-12-24' } } };
+    expect(await face('#/wode', { ls })).toMatch(/旺角店开业[\s\S]*沙田店开业/);
+    expect(await face('#/today', { ls })).toMatch(/旺角店开业还有 18 天/);
+  });
+  it('别的事定好以后点「改名字」；领证、返程这类不给改', async () => {
+    let name = '', none = true;
+    await face('#/pick?e=qiusi&m=2027-01&d=2027-01-09', { ls: { 'huangli.picked.v1': { qiusi: '2027-01-09' } }, act: run(tap(/^改名字$/), type('.pick-name input', '去庙里'), tap(/^记下$/), () => { name = calledAs('qiusi', '2027-01-09'); }) });
+    expect(name).toBe('去庙里');
+    await face('#/pick?e=jiaqu&lz=1&m=2027-01&d=2027-01-11', { ls: { 'huangli.lingzheng': 'true', 'huangli.picked.v1': { jiaqu: '2027-01-11' }, 'huangli.picked.info.v1': { 'jiaqu|2027-01-11': { n: '领证' } } }, act: (c) => { none = ![...c.querySelectorAll('button')].some((b) => b.textContent === '改名字'); } });
+    expect(none).toBe(true);
   });
 });
