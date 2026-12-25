@@ -4,7 +4,8 @@ const { webkit } = require('playwright'); const { STATES, open } = require('./sc
 const [,, BASE, names = 'all'] = process.argv; const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
 const measure = () => {
   const SEL = 'button, a[href], summary, select, input, textarea, label, [role=button], [role=switch]', out = [], keep = scrollY, say = (e) => (e.getAttribute('aria-label') || e.innerText || e.getAttribute('placeholder') || e.type || '').replace(/\s+/g, ' ').trim().slice(0, 22);
-  for (const el of document.querySelectorAll(SEL)) {
+  const top = [...document.querySelectorAll('[aria-modal=true], dialog[open]')].filter((d) => d.checkVisibility()).pop() ?? document; // 弹层开着，底下的本来就点不到
+  for (const el of top.querySelectorAll(SEL)) {
     if (!el.checkVisibility() || el.disabled || el.className === 'app-skip' || el.closest('[hidden], [aria-hidden=true], [inert]') || getComputedStyle(el).pointerEvents === 'none' || getComputedStyle(el).visibility === 'hidden' || +getComputedStyle(el).opacity === 0) continue;
     el.scrollIntoView({ block: 'center', inline: 'nearest' }); const own = el.getBoundingClientRect(), rs = [];
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) rs.push(own); else { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

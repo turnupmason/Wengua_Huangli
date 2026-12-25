@@ -177,7 +177,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 结论表左栏 6em 放不下「《诹吉便览》说宜」，末字孤行：放宽到 7.5em */
 @supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 7.5em minmax(0, 1fr); } }
 /* 禁用且已勾上的复选框深色下灰底灰勾看不出勾了：保留勾的颜色，只降透明度 */
-.app input[type='checkbox']:disabled { accent-color: var(--mo); opacity: .6; }
+.app input[type='checkbox']:disabled { opacity: .6; }
 /* 解梦「先看这个梦要不要解」每行 28px 高，手指点不准：每行至少 44px，勾选框和第一行字对齐 */
 .dj-zhun-q li { margin: 0; }
 .dj-zhun-q label { min-height: 44px; padding-block: 10px; box-sizing: border-box; gap: 10px; cursor: pointer; }

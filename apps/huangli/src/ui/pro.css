@@ -178,7 +178,6 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background
 .app .print-tools button { border-radius: 10px; }
 .app .print-tools button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); flex-basis: 100%; justify-content: flex-start; text-align: left; }
 .app .print-tools button:nth-child(2) { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); font-weight: 600; }
-.app .print-tools .ps-style input { accent-color: var(--mo); }
 /* 打印预览在手机屏上：标题字距收窄、平衡折行，不留单字一行（A4 打印不受影响） */
 @media screen and (max-width: 560px) {
   .app .print-sheet header h1, .app .print-sheet h1 { letter-spacing: 0.08em; text-wrap: balance; font-size: clamp(1.5rem, 7vw, 2rem); }
@@ -328,7 +327,6 @@ div.pro-warn p { margin: 0; }
 .pro-minnan summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .pro-minnan small { display: block; font-size: inherit; }
 /* 第五轮 G-64：勾选框不被长说明挤窄；客户单公历日期「（周一）」不折开 */
-.pro-check input[type='checkbox'] { flex: none; width: 22px; height: 22px; }
 .ps-nw { white-space: nowrap; }
 
 /* 第六轮 G-15：竖排换栏按严格避头尾（句号、右括号不落栏首） */
