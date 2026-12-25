@@ -429,7 +429,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small:not([data-three]) { font-size: clamp(12px, 5.4cqi, 14px); }
   .app .alm-grid:not(.as-list) > .alm-cell::before { inset: 1px; border-radius: 10px; }
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small[data-three] {
-    font-size: clamp(11px, 4.6cqi, 13px); letter-spacing: -.065em;
+    font-size: clamp(10px, 3.75cqi, 13px); letter-spacing: -.065em;
   }
   .app .alm-grid:not(.as-list) > .alm-cell > .alm-mv { top: 5px; left: 3px; font-size: 11px; }
 }
@@ -655,7 +655,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-sum-title { font: 600 var(--fs-md)/1.5 var(--sn); }
 .app .pick-sum-row { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); font: var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .pick-sum-row > span { display: block; }
-.app .alm-teaser .pick-sum-row b { margin-right: 4px; color: inherit; font-weight: 600; }
+.app .alm-teaser .pick-sum-row b:not(.alm-nw) { margin-right: 4px; } .app .alm-teaser .pick-sum-row b { color: inherit; font-weight: 600; }
 .app .alm-teaser .pick-sum-row .seal { margin-left: 0; }
 .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 600 var(--fs-xl)/1.4 var(--hd); }
 @media (max-width: 359px) { html[data-fs='3'] .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font-size: 1rem; } } /* 日期、周几、等级一行放得下 */

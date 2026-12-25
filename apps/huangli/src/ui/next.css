@@ -45,7 +45,7 @@
 .next-prep input:checked + span { color: var(--mo-3); text-decoration: line-through; }
 .next-steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .next-steps li:first-child { border-top: 0; }
-.next-steps li > span { display: grid; flex: 1 1 11em; min-width: 0; } /* 左边不到十来个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
+.next-steps li > span { display: grid; flex: 1 1 7.5em; min-width: 0; } /* 左边不到十来个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
 .next-steps li > :not(:first-child):is(time, a, button) { margin-left: auto; white-space: nowrap; } /* 折到下一行的也靠右，和上下几行对齐 */
 .next-steps li > span ~ a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽；一行头一个就是链接的（往后几天、接下来有哪件）和标题左对齐 */
 .next-steps li > :is(.home-acts, .home-form, p) { flex: 1 0 100%; box-sizing: border-box; margin-block: 6px; }
