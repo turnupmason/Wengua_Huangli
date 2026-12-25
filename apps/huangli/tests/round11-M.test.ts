@@ -185,8 +185,8 @@ describe('提醒最多 60 条：家里的日子、定好的日子先占位', () 
 
 describe('办完一件，接下一件', () => {
   it('认得出是哪一串', () => {
-    expect(['领证', '婚礼', '搬家', '入宅', '开业', '提车', '签约', '买房', '安葬', '出殡'].map(chainOf)).toEqual(['cert', 'wed', 'move', 'move', 'open', 'car', 'deal', 'house', 'sang', 'sang']);
-    expect(['考试', '头七', '满月酒', '看病'].map(chainOf)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(['领证', '婚礼', '搬家', '入宅', '开业', '提车', '签约', '买房', '安葬', '出殡'].map((n) => chainOf(n))).toEqual(['cert', 'wed', 'move', 'move', 'open', 'car', 'deal', 'house', 'sang', 'sang']);
+    expect(['考试', '头七', '满月酒', '看病'].map((n) => chainOf(n))).toEqual([undefined, undefined, undefined, undefined]);
     expect([asks('满月酒'), asks('考试'), asks('头七')]).toEqual([true, false, false]);
   });
   it('领证：婚礼、安床另挑，回门是婚礼第三天，一周年算出来', () => {

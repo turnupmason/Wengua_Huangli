@@ -770,7 +770,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const doneAll = event === 'all' || snap || li || again === evKey ? [] : openOf(event, cert, comingDates(''), saidW).filter((x) => (answerOf(x) ?? (x.date < todayStr ? 'seen' : 'moved')) !== 'moved');
   const lastDone = doneAll.length ? doneAll[doneAll.length - 1] : undefined;
   // 办过的那件：点回那一天的，或刚办完、没有别的定着的（L01-M、N01-17）。理发照旧从三周后列起（L02-2）
-  const doneOne = doneAll.find((x) => x.date === selected) ?? (lastDone && !openDays.length && (doneOnce(lastDone.name, lastDone.sang) ? daysTo(todayStr, lastDone.date) <= 366 : event !== 'titou' && daysTo(todayStr, lastDone.date) < quietDays(event as EventId)) ? lastDone : undefined);
+  const doneOne = doneAll.find((x) => x.date === selected) ?? (lastDone && !openDays.length && (doneOnce(lastDone.name, lastDone.sang, lastDone.event) ? daysTo(todayStr, lastDone.date) <= 366 : event !== 'titou' && daysTo(todayStr, lastDone.date) < quietDays(event as EventId)) ? lastDone : undefined);
   // 刚取消定日的那件：先接一句「不办了，还是换个日子？」，不往外推好日子、不摆价钱（N32-22）。撤回了、换了事，就收掉
   const [dropped, setDropped] = useState<(Gone & { ev: string }) | null>(null);
   const goneHere = dropped && dropped.ev === evKey && !calm && !snap && !li && !openDays.some((x) => x.date === dropped.date) ? dropped : null;
@@ -2159,7 +2159,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const springList = titouLead && !snap && !quiet && !pickerOpen && <TitouLead x={titouLead} go={showDay} />;
   const extras = <div className={`alm-pick pick-extras${folded ? ' is-folded' : ''}`}>
         {cardOn && springList /* 上面那张卡已经给了先挑哪天，年前全部的列在月历下面，不在第一屏说两遍 */}
-        {PARTNER_EV.has(event) && !snap && (jia.partners?.length || !/车|过户|上牌|租/.test(saidW)) /* 买车、过户、上牌、租房不问合伙人（r09-A5） */ && <Partners jia={jia} save={saveJia} />}
+        {PARTNER_EV.has(event) && !snap && !doneOne /* 签完、开完业的不再问（r34h-4） */ && (jia.partners?.length || !/车|过户|上牌|租/.test(saidW)) /* 买车、过户、上牌、租房不问合伙人（r09-A5） */ && <Partners jia={jia} save={saveJia} />}
         {event !== 'all' && !plain && <details className="alm-notes">
           <summary><span><span className="pick-about">{tidy(["关于「", evL, "」，"])}</span><span className="pick-about">{tidyWords('先看这几句', 4)}</span><span className="pick-about-s" aria-hidden="true">说明</span></span></summary>
           {/* D-0021 第 20 点（B-06、F-18）：开业、签约写明时辰按哪一处排 */}
@@ -2388,7 +2388,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           : <p className="alm-state" role="status">{tidyUser(`${openDays[0].name}已定 ${md(openDays[0].date)}。`)}<button type="button" className="dj-inline" onClick={() => showDay(openDays[0].date)}>去看<span className="go" aria-hidden="true"> ›</span></button>{quiet && event !== 'kaoshi' /* 考试不列好日子，点了也没有下文；要换在那张卡里换 */ && <button type="button" className="dj-inline" onClick={pickAgain}>换一天</button>}</p>)}
         {event === 'chuxing' && !snap && !calm && !pickerOpen && <Suspense fallback={null}><BackBy today={todayStr} /></Suspense>}
         {doneOne && !finHere && !pickerOpen && <><section className="pick-fixed" tabIndex={-1} aria-label="办过的"><Suspense fallback={null}><DoneAsk key={doneOne.key} item={doneOne} today={todayStr} jot={jot && doneOne.date === cal0?.date} /></Suspense></section>
-          <p className="alm-state">{tidy(`${doneOnce(doneOne.name, doneOne.sang)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={pickAgain}>再挑一天</button></p></>}
+          <p className="alm-state">{tidy(`${doneOnce(doneOne.name, doneOne.sang, doneOne.event)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={pickAgain}>再挑一天</button></p></>}
         {bed0 && !quiet && !pickerOpen && <p className="alm-state">{bed ? tidy(`婚礼定在${dayLabel(bed.wed)}，这里只给婚礼前一个月里的（${dayLabel(bed.from)}到${dayLabel(bed.to)}）${Object.keys(bed.hit).length ? '，冲新人属相的先让开' : ''}。`) : <>{tidy(`婚礼定在${dayLabel(bed0.wed)}，婚床挑婚礼前那几天。`)}<button type="button" className="dj-inline" onClick={() => goMonth(shiftDay(bed0.wed, -7).slice(0, 7))}>{withGo('看婚礼前的')}</button></>}</p>}
         {nurse && !quiet && !pickerOpen && <p className="alm-state" role="status">{tidyUser(`${nurse}刚过，先养着，哪天能洗头问医院。下面是 ${dayLabel(restTo)}以后的好日子。`)}</p>}
         {cut && !snap && !quiet && !pickerOpen && <p className="alm-state">{tidy(`上次 ${dayLabel(cut)}${cutDid(eventState('titou', todayStr).name)}，下面是 ${dayLabel(restTo)}以后的好日子。`)}</p>}

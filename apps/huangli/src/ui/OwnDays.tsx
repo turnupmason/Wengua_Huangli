@@ -134,7 +134,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
       <p className="pick-small"><button type="button" className="dj-inline" onClick={() => setFin(it)}>{`${name}：已经办完了`}</button><button type="button" className="dj-inline" onClick={() => setSwap(true)}>换一天</button><button type="button" className="dj-inline" onClick={() => { setGone({ ...it, cal: calIn(it) && !hasNativeBridge() }); it.drop(); }}>取消定日</button></p>
     </section>
   );
-  if (!it && past && !more) return <><DoneAsk item={past} today={today} /><p className="alm-state">{tidy(`${doneOnce(name)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={() => setMore(true)}>再挑一天</button></p></>;
+  if (!it && past && !more) return <><DoneAsk item={past} today={today} /><p className="alm-state">{tidy(`${doneOnce(name, false, past.event)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={() => setMore(true)}>再挑一天</button></p></>;
   const pick = sel && <div className="next-thing">
     <p role="status">{tidyUser(`${rows.some((r) => r.d === sel) ? '' /* 就在那一行底下，日子不再说一遍 */ : `${mdOf(sel)}（${weekOf(sel)}）${chongSay(sel, today) ? `，${chongSay(sel, today)}` : ''}。`}${quit ? '哪天提都行，挑领导不忙的时候当面说。' : shut ? '定了就早点告诉大家，好买票。' : '老厂老店复工，书上说的是新开张，不算你这种，这天照开。'}`)}</p>
     <div className="home-acts"><button type="button" className="is-main" onClick={() => save(sel)}>就定这天</button></div>

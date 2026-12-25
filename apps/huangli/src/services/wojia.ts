@@ -7,7 +7,9 @@ import { shareBase } from '../domain/calendarShare';
 import type { IcsDay } from '../domain/ics';
 import type { Notice } from '../domain/remind';
 import { changes, jieMonthOf, stepMonth, wojia, type Home, type Who } from '../domain/wojia';
-import { gzFor, jiaNames, loadStore, type Jia } from './jia';
+import { fangOf } from '../domain/compass';
+import { mainZhi, wenchang } from '../domain/wenchang';
+import { gzFor, jiaNames, loadStore, meBirth, type Jia } from './jia';
 
 /** 填过朝向、住人的地方：家、另外的地方。店铺没有床和书桌，不列。 */
 export const homesOf = (j: Jia): { name: string; shan: string }[] => [{ name: '家', shan: j.shan ?? '' }, ...(j.places ?? []).filter((p) => !p.shop).map(({ name, shan }) => ({ name, shan }))].filter((p) => p.shan);
@@ -23,6 +25,12 @@ export function familyOf(j: Jia, today: string): Who[] {
   ];
 }
 export const homeOf = (j: Jia, shan: string, today: string): Home => ({ shan, people: familyOf(j, today), ...(j.engaged && j.nvBirth ? { bride: gzFor(j, j.nvBirth)![1] } : {}) });
+
+/** 他的书桌放哪边（按出生年，和「文昌位与考试」同一算法）；没填生日的不说。 */
+export function deskFang(today: string): string {
+  const s = loadStore(), j = s.sets[s.cur] ?? {}, b = meBirth(j), gz = b && gzFor(j, b);
+  return gz ? fangOf('子丑寅卯辰巳午未申酉戌亥'.indexOf(mainZhi(wenchang(gz, today)).zhi) * 30) : '';
+}
 
 /** 「我家」没填朝向的，用推算里上次点的那个（toolKit.tsx keepShan 记的）。 */
 function lastPicked(): string {
