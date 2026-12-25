@@ -424,8 +424,6 @@ function DreamTool() {
         {ready && worth && !quiet && !look && <Spend input={ran} />}
         {ready && (
           <>
-            {/* 放在结果框里：朋友点开会滚到结果，这句在框外会被顶栏切掉（r38h-3） */}
-            {look === 'friend' && found && <p className="alm-state" role="note">{tidy(`朋友${headAll}。朋友原话写得更细，这里只按这几个字看，说法会差一点；写下你的梦，也解一个。`)}</p>}
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
             <Answer tone={old.tone === '吉' && !gone && !oldWait ? 'ji' : undefined} head={head} say={say} rows={!found || quiet ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ...(/^老书里没有正好说到/.test(old.say) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
             {quiet && <CrisisHelp />}
@@ -907,7 +905,7 @@ function YearTool() {
                 ]}
               />
               <ShareBar key={ran} tool="古书论年" path="nianjing" big={`${y}年：${gz}${shu}年`} lines={[dmHead && `《地母经》说${dmHead.replace(/[，；]$/, '')}`, yq && `气候（老说法）：${yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}` /* 和页面那一行同一句 */, long && `几龙治水：${long.split('、')[0]}`].filter((x): x is string => !!x)} />
-              <More title="两部古书的原话（《地母经》《素问》）">
+              <More title="两部古书的原话">
                 <BookEntries entries={res} />
               </More>
               {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项列表对照 */}

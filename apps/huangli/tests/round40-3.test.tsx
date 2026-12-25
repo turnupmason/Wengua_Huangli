@@ -130,8 +130,8 @@ describe('解梦：只记着、上回是哪天（r21）', () => {
 it('解梦：朋友发来的那句在结果框里，点开就滚到它（38h-3：原来在框外，被顶栏切掉半行）', async () => {
   location.hash = '#/tuisuan/jiemeng?from=1&q=%E8%80%83%E8%AF%95';
   open('jiemeng');
-  await until(/朋友梦见考试/);
-  expect(document.querySelector('.dj-result [role=note]')!.textContent).toMatch(/朋友梦见考试/);
+  await until(/朋友分享给你的梦/);
+  expect(document.querySelector('.dj-result [role=note]')!.textContent).toMatch(/朋友分享给你的梦/);
 }, 30000);
 
 describe('八字合婚：定好的婚礼按两人的生日说（r12h-4）', () => {
@@ -221,7 +221,7 @@ describe('宿曜：冲本人的那天不算「对你顺」（r25h-1）；从「�
     await waitFor(() => expect(result()).toMatch(/12月28日宿曜说顺，可黄历说冲你/), { timeout: 15000 });
     expect(result()).toContain('你们两人');
     cleanup();
-    drafts.clear();
+    drafts.clear(); history.replaceState(null, ''); // 重新点进来，不是返回
     localStorage.removeItem('huangli.ta.v1');
     open('suyao');
     await until(/^这一周对你顺：/);
@@ -369,4 +369,28 @@ describe('窄屏、说重的话（第 3 组，看 320 宽超大字和复制文�
   it('合婚「两人生日」相合的，说是哪一样相合', () => {
     expect(src('src/domain/hehun.ts')).not.toContain('两人的生日相合，是好的');
   });
+});
+
+describe('从结果点出去再返回（第 3 组：原来填的还在、结果没了，要再点一次）', () => {
+  it('返回来结果还在；改过没重算的只留填的；重新点进来不自动出结果', async () => {
+    location.hash = '#/tuisuan/anzao';
+    jia({ single: true, birth: '1975-08-08', shan: '子' });
+    open('anzao');
+    await press('看灶位');
+    await until(/年安灶：/);
+    expect(history.state?.ran).toBe('anzao'); // 历史记录上只记出过结果，不记填的内容
+    expect(JSON.stringify(history.state)).not.toContain('1975');
+    cleanup();
+    open('anzao');
+    await until(/年安灶：/);
+    const box = document.querySelector<HTMLInputElement>('.dj-tool input[inputmode=numeric], .dj-tool input[type=number]')!;
+    fireEvent.change(box, { target: { value: '1980' } });
+    cleanup();
+    open('anzao');
+    expect(document.querySelector('.dj-ans')).toBeNull();
+    cleanup();
+    history.replaceState(null, '');
+    open('anzao');
+    expect(document.querySelector('.dj-ans')).toBeNull();
+  }, 30000);
 });
