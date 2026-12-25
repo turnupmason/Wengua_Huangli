@@ -512,7 +512,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick.is-folded .pick-ask, .app .alm-pick.is-folded > .pick-brief ~ .alm-notes:not([open]) .pick-about { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .app .alm-page .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary { justify-content: center; gap: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; }
-  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > b { font-size: var(--fs-sm); }
+  .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary > b { max-width: 100%; font-size: var(--fs-sm); }
   .app .alm-pick.is-folded > :is(.alm-jia:not([open], .is-need), .pick-brief ~ .alm-jia:not([open])) > summary::after { content: none; }
 }
 .app .alm-verdict .leaf-wayout { margin: 4px 0 0; padding: 0; color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
