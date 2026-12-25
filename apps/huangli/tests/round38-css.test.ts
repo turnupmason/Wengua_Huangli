@@ -20,7 +20,7 @@ it('「最好／最该避开的一天」那行按钮不留浏览器默认灰底'
 });
 it('「财神、喜神」「分享」那行的「›」和前一个词绑在一起，字大了不单独落到下一行', () => {
   const t = css('ui/TodayView.tsx'), s = css('ui/ShareButtons.tsx');
-  expect(t).toMatch(/喜神\{fang\.xi\}<FangMark to=\{fang\.xi\} \/><span className="go" aria-hidden="true"> ›<\/span><\/span>/);
+  expect(t).toMatch(/className="leaf-fang"><span>.*喜神\{fw\.xi\}<FangMark to=\{fw\.xi\} \/><\/span><\/span><span className="go" aria-hidden="true">›<\/span><\/CompassGo>/); // 2026-12-25 换成整行一颗钮：字在一块，「›」另占行尾
   expect(s).toMatch(/<span className="alm-nw">\{quick\}<span className="go" aria-hidden="true"> ›<\/span><\/span>/);
 });
 it('候选清单叠成上下两行时，说明占满两栏（写 span 2：超大字只有一栏是明写的，-1 到不了等级章那一栏）', () => {

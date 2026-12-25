@@ -55,6 +55,9 @@
   .luo-foot { gap: 8px; }
   .luo-tip { min-height: 0; }
 }
+@media (max-height: 640px) and (orientation: portrait) {
+  html[data-fs='3'] .luo-dial { width: clamp(220px, 100dvh - 384px, 288px); } /* 底下的字大了，盘让一点，下沿不被盖住 */
+}
 /* 手机横着拿：盘在左，字在右 */
 @media (orientation: landscape) and (max-height: 500px) {
   .acct.luo { width: min(100%, 720px); }
