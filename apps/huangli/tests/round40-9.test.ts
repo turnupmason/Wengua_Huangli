@@ -140,6 +140,12 @@ describe('9.01 典籍表格里印错的格子', () => {
     expect(bad).toEqual([]);
     expect(n).toBeGreaterThan(100);
   });
+  it('《永吉通书》：天帝过宫照二十四山一格一格走，九土鬼三处同一串', () => {
+    const s = doc('dianji/B078-表.md'), i = s.indexOf('|节气|天帝到|'), dao = s.slice(i).split('\n').slice(2, 26).map((l) => l.split('|')[2].trim());
+    expect(dao.join('')).toBe('艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬子癸丑');
+    const tu = [...s.matchAll(/^\|九土鬼\|(.+)$/gm)].map((m) => m[1].trim().split(' ').sort().join(' '));
+    expect([tu.length, new Set(tu).size]).toEqual([3, 1]);
+  });
   it('腊日：《鳌头通书》两处写法不同（卷二「戌」、卷四「戊」），两张表都说明，不替古人改字', () => {
     const s = doc('dianji/B013-表.md');
     expect(s.includes('|法|冬至後第三戌|') && s.includes('王侯腊（冬至後第三戊，')).toBe(true);
