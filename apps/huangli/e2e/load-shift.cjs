@@ -15,9 +15,9 @@ const watch = (o) => {
   window.__s = [];
   new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__s.push({ v: e.value, t: Math.round(e.startTime), n: e.sources.slice(0, 3).map(say) }); }).observe({ type: 'layout-shift', buffered: true });
 };
-/** 在页面里跑：盯住屏上中间那一行，记它在画出来的每一帧里挪了多少。 */
+/** 在页面里跑：盯住屏上中间那一行（空着就往上找），记它在画出来的每一帧里挪了多少。 */
 const stare = () => {
-  const pick = () => { for (const dy of [0, 20, -20, 40, -40, 60, 90]) { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2 + dy); if (e?.closest('.today-page') && e.getBoundingClientRect().top > innerHeight / 2 - 90 /* 点到空白处是整块，不算一行 */) return e; } };
+  const pick = () => { for (let y = innerHeight / 2; y > 0; y -= 14) { const e = document.elementFromPoint(innerWidth / 2, y); if (e?.closest('.today-page') && e.getBoundingClientRect().top > y - 60 /* 点到空白处是整块，不算一行 */) return e; } };
   let el = pick(), y = el?.getBoundingClientRect().top; window.__m = [];
   // 赶在这一帧画出来之前量：新开的 ResizeObserver 排在页面自己那个后面
   const next = () => requestAnimationFrame(() => { const r = new ResizeObserver(() => {
