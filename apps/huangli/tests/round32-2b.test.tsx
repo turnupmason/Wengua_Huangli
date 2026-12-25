@@ -117,7 +117,7 @@ describe('时辰和往后几天', () => {
     expect(a.txt).toMatch(/平常办事挑午时/);
     expect(a.txt).not.toMatch(/非办不可/);
     const b = await open({ at: '2027-01-05T08:00', jia: ME('1992-08-12'), ls: { 'huangli.drive.v1': { far: true } } });
-    expect(b.txt).toMatch(/照常走，钟点不用挑/);
+    expect(b.txt).toMatch(/跑长途没有特别要避的钟点/); // 天天跑车的，盘下这句和首句、提醒同一处算（r03h-1，原「照常走，钟点不用挑」）
     expect(b.txt).not.toMatch(/不急的另挑/);
   }, 60_000);
   it('「看哪天」和「往后几天」同一天，写清哪几样（L02g-2）；夜里那几格有好的说一句（N10-3）；23 点半这一周从明天排（N10f-2）', async () => {

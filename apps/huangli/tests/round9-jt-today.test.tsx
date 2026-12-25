@@ -91,7 +91,8 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
   it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
     // D-0037 Q7 B（创始人 2026-12-19）：考试面试的日子是别人定的，先说照常去考，等级放括号
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/考试：日子定了的照常考|考试的日子是定的，照常去考/ /* 第十一轮 r01-12：都不合适那天单独一行 */));
+    await waitFor(() => expect(txt(r, '.today-hero')).toMatch(/考试 ?照常考/)); // 第三十三批：直接写在格子里，不另起一句
+    expect(txt(r, '.today-hero')).not.toMatch(/都不合适/); // 底下写着照常考，标题不说都不合适
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
@@ -217,7 +218,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
     // 1.36.0：祈福还愿按几部书合看（凶）不进宜栏，宜栏空、忌一大串，仍点出都忌的几件
-    expect(fullSum(r)).toMatch(/没有哪件大事特别合适；书上点名忌[^。]*。理发另有一条：逢「月刑」/); // D-0042（L01-5）：点「为什么」说原因
+    expect(fullSum(r)).toMatch(/没有哪件大事特别合适；书上点名忌[^。]*。理发另说：说到的古书都说不宜/); // 第三十三批第 1 组：理发的原因说白了（原「另有一条：逢「月刑」」）； D-0042（L01-5）：点「为什么」说原因
     expect(txt(r, '.leaf-tags')).toMatch(/黄道日，但能办的事不多/);
   });
   it('A-34：春节逢诸事不宜（不宜出远门），节俗句说出远门改天，和「出远门」一行一致', () => {
