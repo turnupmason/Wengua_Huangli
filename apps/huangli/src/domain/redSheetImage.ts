@@ -8,8 +8,12 @@ import { sharePng } from './shareImage';
 
 export interface RedBlock {
   text: string;
-  /** title 标题；head 用事名（之前画分栏线）；day 日期时辰（放大，第十轮 p17-7）；body 正文；small 落款小字；seal 盖章框（text 是框里的字）。 */
-  kind: 'title' | 'head' | 'day' | 'body' | 'small' | 'seal';
+  /** title 标题；to 致谁；head 用事名（之前画分栏线）；day 日期时辰（放大，第十轮 p17-7）；body 正文；note 抬头其余、馆址电话；small 小字；seal 盖章框（text 是框里的字）。 */
+  kind: 'title' | 'to' | 'head' | 'day' | 'body' | 'note' | 'small' | 'seal';
+  /** 落款靠栏底（第三十三批 4，同单子） */
+  end?: boolean;
+  /** 接在前一段同一栏后面（放不下才另起一栏） */
+  join?: boolean;
 }
 
 /** 竖排红单的底色（与 pro.css .ps-red 同；第五轮 G-21：不偏橙，黑字对比 4.5 以上）。 */
@@ -19,7 +23,9 @@ const H = 1754;
 const M = 90;
 const PX = 2;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
-const SCALE: Record<RedBlock['kind'], number> = { title: 2, head: 1.25, day: 1.35, body: 1, small: 0.72, seal: 1 };
+const SCALE: Record<RedBlock['kind'], number> = { title: 2, to: 1.08, head: 1.25, day: 1.35, body: 1, note: 0.83, small: 0.72, seal: 1 };
+/** 单子上的墨线、盖章处：深棕，压在红纸上不跳 */
+const INK = 'rgba(40, 10, 5, 0.6)';
 /** 竖排标点：换成竖排字形（画布不会自己换）。 */
 const VERT: Record<string, string> = { '，': '︐', '、': '︑', '。': '︒', '：': '︓', '；': '︔', '！': '︕', '？': '︖', '（': '︵', '）': '︶', '「': '﹁', '」': '﹂', '《': '︽', '》': '︾', '—': '︱', '–': '︱', '…': '︙', '·': '・' };
 /** 一段字切成竖排的「格」：汉字一格一字直立；连着的英文、数字（委托号、电话）横躺成一格（第五轮 G-12）。 */
@@ -31,7 +37,7 @@ const NUM = /^[〇一二三四五六七八九十百]$/;
 /** 竖排不拆到两栏的词，网页竖排（ProView nobr）、存成的图同一份：干支连「日」（「乙丑｜日」）、「月德吉｜神」「名单｜里」。 */
 // 第三十批 7-4：四柱整组（「丁未年｜壬寅月」）、「这天（戊寅日）」、「煞｜东」也不拆
 const GZ = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]';
-export const KEEP = new RegExp(`(?:四柱：|年月日：)?${GZ}年 ${GZ}月 ${GZ}日(?: ${GZ}时)?|${GZ}[年月日时]?|这天(?:（[^（）]{1,8}）)?|煞[东南西北]|[〇一二三四五六七八九十百]*岁者当天宜谨慎|不宜|北京|吉神|黄道|当天|谨慎|日子|名单里?|冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]（`, 'g'); // 「冲兔（」：「冲兔」两个字不单独留在上一栏的末尾
+export const KEEP = new RegExp(`(?:四柱：|年月日：)?${GZ}年 ${GZ}月 ${GZ}日(?: ${GZ}时)?|${GZ}[年月日时]?|这天(?:（[^（）]{1,8}）)?|煞[东南西北]|[〇一二三四五六七八九十百]*岁者当天宜谨慎|不宜|北京|吉神|黄道|当天|谨慎|日子|名单里?|(?:农历)?闰?[正二三四五六七八九十冬腊]{1,2}月[初十廿三][一二三四五六七八九十]|冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]（`, 'g'); // 「冲兔（」：「冲兔」两个字不单独留在上一栏的末尾
 /**
  * 不能拆开的一组格（第六轮 G-15）：左括号连着后一格；汉字数字一串连着；句读、右括号连着前一格；KEEP 里的词。
  * 返回一组组的格。
@@ -59,42 +65,56 @@ export function unitsOf(cells: string[]): string[][] {
   return out;
 }
 
-type Col = { cells: string[]; kind: RedBlock['kind']; first: boolean };
-/** 按字号 f 排成栏：每段从新的一栏起，一栏放满再换下一栏；一组格不拆到两栏（一组比一栏还长的才拆）。 */
+type Kind = RedBlock['kind'];
+type Seg = { cells: string[]; kind: Kind };
+/** piece：一件事、落款的头一栏（前面留空、画分栏线）；end：靠栏底。 */
+type Col = { segs: Seg[]; piece: boolean; end: boolean };
+const ROOM = H - 2 * M;
+const fontOf = (kind: Kind, f: number) => `${/title|to|head|day/.test(kind) ? 600 : 400} ${f * SCALE[kind]}px ${SERIF}`;
+/** 一格的长：汉字一格一字；英文、数字一串横躺，两头各让一点。 */
+const cellLen = (ctx: CanvasRenderingContext2D, cell: string, size: number) => (cell.length > 1 ? ctx.measureText(cell).width + size * 0.2 : size * 1.08);
+const segLen = (ctx: CanvasRenderingContext2D, { cells, kind }: Seg, f: number) => {
+  if (kind === 'seal') return f * 3;
+  ctx.font = fontOf(kind, f);
+  return cells.reduce((n, x) => n + cellLen(ctx, x, f * SCALE[kind]), 0);
+};
+/** 一栏的长：同一栏的几段之间空一格。 */
+const colLen = (ctx: CanvasRenderingContext2D, segs: Seg[], f: number) => segs.reduce((n, x, i) => n + (i ? f : 0) + segLen(ctx, x, f), 0);
+/** 按字号 f 排成栏：每段从新的一栏起（接着排的除外），一栏放满再换下一栏；一组格不拆到两栏（一组比一栏还长的才拆）。 */
 function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): Col[] {
   const cols: Col[] = [];
-  const room = H - 2 * M;
-  for (const b of blocks) {
-    const size = f * SCALE[b.kind];
-    if (b.kind === 'seal') {
-      cols.push({ cells: [b.text], kind: 'seal', first: true });
-      continue;
-    }
-    ctx.font = `600 ${size}px ${SERIF}`;
-    const len = (cell: string) => (cell.length > 1 ? ctx.measureText(cell).width + size * 0.2 : size * 1.08);
+  for (const { text, kind, end = false, join } of blocks) {
+    const size = f * SCALE[kind];
+    const last = cols[cols.length - 1], whole: Seg = { cells: kind === 'seal' ? [text] : cellsOf(text), kind };
+    if (join && last && colLen(ctx, [...last.segs, whole], f) <= ROOM) { last.segs.push(whole); continue; }
+    const put = (cells: string[]) => cols.push({ segs: [{ cells, kind }], piece: first && (end ? !last?.end : kind === 'head'), end });
     let cur: string[] = [];
     let used = 0;
     let first = true;
-    for (const unit of unitsOf(cellsOf(b.text))) {
+    if (kind === 'seal') { put(whole.cells); continue; }
+    ctx.font = fontOf(kind, f);
+    const len = (cell: string) => cellLen(ctx, cell, size);
+    for (const unit of unitsOf(whole.cells)) {
       const ul = unit.reduce((n, x) => n + len(x), 0);
-      if (used + ul > room && cur.length && ul <= room) cols.push({ cells: cur, kind: b.kind, first }), (cur = []), (used = 0), (first = false);
+      if (used + ul > ROOM && cur.length && ul <= ROOM) put(cur), (cur = []), (used = 0), (first = false);
       for (const cell of unit) {
-        if (used + len(cell) > room && cur.length) cols.push({ cells: cur, kind: b.kind, first }), (cur = []), (used = 0), (first = false);
+        if (used + len(cell) > ROOM && cur.length) put(cur), (cur = []), (used = 0), (first = false);
         cur.push(cell);
         used += len(cell);
       }
     }
     // 末一栏只剩一个字的（「金匮黄｜道」），从前一栏带一组下来
-    if (cur.length === 1 && !first) { const prev = cols[cols.length - 1].cells, us = unitsOf(prev); if (us.length > 1) cur.unshift(...prev.splice(-us.at(-1)!.length)); }
-    if (cur.length) cols.push({ cells: cur, kind: b.kind, first });
+    if (cur.length === 1 && !first) { const prev = cols[cols.length - 1].segs[0].cells, us = unitsOf(prev); if (us.length > 1) cur.unshift(...prev.splice(-us.at(-1)!.length)); }
+    if (cur.length) put(cur);
   }
   return cols;
 }
-const colW = (kind: RedBlock['kind'], f: number) => (kind === 'seal' ? f * 3.6 : f * SCALE[kind] * 1.55);
+const colW = (col: Col, f: number) => Math.max(...col.segs.map(({ kind }) => (kind === 'seal' ? f * 3.6 : f * SCALE[kind] * 1.55)));
 
-/** 每一项前面留的空，分栏线画在正中：小字（「冲猴……」）收的那栏窄，线贴着栏边会压在字上（N39g-7）。第一项前面不画，同预览。 */
+/** 每一件（和落款）前面至少留的空，分栏线画在正中：小字（「冲猴……」）收的那栏窄，线贴着栏边会压在字上（N39g-7）。第一件前面不画线，同预览。 */
 const GAP = 0.8;
-const gaps = (cols: Col[]): number[] => { let n = 0; return cols.map((c) => (c.kind === 'head' && c.first && n++ ? GAP : 0)); };
+/** 所有栏连同件与件之间的空，占多宽。 */
+const wide = (cols: Col[], f: number) => cols.reduce((n, c) => n + colW(c, f), 0) + Math.max(0, cols.filter((c) => c.piece).length - 1) * GAP * f;
 
 /** bg：底色，默认红；白事（建房安葬日课有安葬）、勾了「不印红底」的用白底（第五轮裁决 38，G-47；第六轮 G-25）。 */
 export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg = RED_BG) {
@@ -107,62 +127,62 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
   // 字号：从大往小试，所有栏的宽度合起来放得进纸宽为止（同 ProView 竖排红单的缩字）
   let f = 40;
   let cols = columns(ctx, blocks, f);
-  while (f > 16 && cols.reduce((n, c) => n + colW(c.kind, f), 0) + gaps(cols).reduce((n, g) => n + g * f, 0) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1));
+  while (f > 16 && wide(cols, f) > W - 2 * M) cols = columns(ctx, blocks, (f -= 1));
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
-  // 白底时画一道纸边（同屏幕预览）
-  if (bg !== RED_BG) (ctx.strokeStyle = bg === '#fff' ? '#999' : '#000'), ctx.strokeRect(2, 2, W - 4, H - 4);
-  ctx.fillStyle = '#000';
+  // 文武线框，同单子（pro.css .ps-red::before）
+  ctx.strokeStyle = INK;
+  for (const [at, thick] of [[36, 2.5], [44, 1]]) (ctx.lineWidth = thick), ctx.strokeRect(at, at, W - 2 * at, H - 2 * at);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   let x = W - M;
-  const gap = gaps(cols);
-  for (const [i, col] of cols.entries()) {
-    x -= gap[i] * f;
-    const size = f * SCALE[col.kind];
-    const w = colW(col.kind, f);
-    const cx = x - w / 2;
-    // 每一项（用事名）之前画一道分栏线，同打印版 .ps-red-item 的左线
-    if (gap[i]) {
-      const lx = x + (gap[i] * f) / 2;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(40, 10, 5, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(lx, M - f * 0.3);
-      ctx.lineTo(lx, H - M + f * 0.3);
-      ctx.stroke();
-      ctx.restore();
+  let n = 0;
+  // 余下的纸面均分在各件之间，不全留在左边
+  const spare = Math.max(0, W - 2 * M - wide(cols, f)) / Math.max(1, cols.filter((c) => c.piece).length);
+  for (const col of cols) {
+    if (col.piece) {
+      const gap = spare + (n ? GAP * f : 0);
+      // 每一件之前画一道分栏线，同打印版 .ps-red-item 的左线
+      if (n++) {
+        ctx.strokeStyle = 'rgba(40, 10, 5, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x - gap / 2, M - f * 0.3);
+        ctx.lineTo(x - gap / 2, H - M + f * 0.3);
+        ctx.stroke();
+      }
+      x -= gap;
     }
-    if (col.kind === 'seal') {
-      // 盖章框：虚线方框，框里小字
-      const side = f * 3;
-      ctx.save();
-      ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = '#1a0b08';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(cx - side / 2, H - M - side, side, side);
-      ctx.restore();
-      ctx.font = `600 ${f * 0.6}px ${SERIF}`;
-      ctx.fillText(col.cells[0], cx, H - M - side / 2);
-      x -= w;
-      continue;
-    }
-    ctx.font = `600 ${size}px ${SERIF}`;
-    let y = M;
-    for (const cell of col.cells) {
-      if (cell.length > 1) {
-        // 英文、数字一串横躺（顺时针转 90°），读时把头偏过来
-        const len = ctx.measureText(cell).width;
-        ctx.save();
-        ctx.translate(cx, y + len / 2 + size * 0.1);
-        ctx.rotate(Math.PI / 2);
-        ctx.fillText(cell, 0, 0);
-        ctx.restore();
-        y += len + size * 0.2;
-      } else {
-        ctx.fillText(VERT[cell] ?? cell, cx, y + size * 0.54);
-        y += size * 1.08;
+    const w = colW(col, f), cx = x - w / 2;
+    let y = col.end ? H - M - colLen(ctx, col.segs, f) : M;
+    for (const [i, { cells, kind }] of col.segs.entries()) {
+      if (i) y += f;
+      const size = f * SCALE[kind];
+      if (kind === 'seal') {
+        // 盖章处：一方细线框，中间浅浅一个「印」
+        const side = f * 3;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - side / 2, y, side, side);
+        ctx.font = fontOf('head', f);
+        ctx.fillStyle = 'rgba(40, 10, 5, 0.45)';
+        ctx.fillText(cells[0], cx, y + side / 2);
+        y += side;
+        continue;
+      }
+      ctx.font = fontOf(kind, f);
+      ctx.fillStyle = '#000';
+      for (const cell of cells) {
+        const len = cellLen(ctx, cell, size);
+        if (cell.length > 1) {
+          // 英文、数字一串横躺（顺时针转 90°），读时把头偏过来
+          ctx.save();
+          ctx.translate(cx, y + len / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.fillText(cell, 0, 0);
+          ctx.restore();
+        } else ctx.fillText(VERT[cell] ?? cell, cx, y + size * 0.54);
+        y += len;
       }
     }
     x -= w;

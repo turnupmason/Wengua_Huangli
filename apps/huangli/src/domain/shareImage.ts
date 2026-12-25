@@ -838,60 +838,62 @@ export const todayImageFile = (x: TodayImageContent) => withShort(
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
 
-/** 客户日课表的图：和手机上的预览一个排法——馆号居中、一件一框、落款带盖章处（N39g-7）。 */
-export interface SheetPic { office: string; title: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; /** 做七：第一条是标题，后面一天一条，两天一行 */ more?: string[]; master: string; shop: string; seal: boolean; basis: string }
-/** plain：有安葬的不用红（第四轮 G-31）。颜色同 pro.css 的 .print-sheet。 */
+/** 客户日课表的图：和手机上的预览一个排法——文武线框、馆号居中、一件一块（事、日子、时辰一条，农历和理由栏名在左）、落款带盖章处（N39g-7；第三十三批 4 跟着单子改版）。 */
+export interface SheetPic { office: string; title: string; /** 「致某某」 */ to: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; /** 做七：第一条是标题，后面一天一条，两天一行 */ more?: string[]; master: string; shop: string; seal: boolean; basis: string }
+/** plain：有安葬的不用红（第四轮 G-31）。颜色同 pro.css 的 .ps-client。 */
 export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = false) {
-  const ctx = canvas.getContext('2d')!, red = plain ? '#333' : '#8a2c22', X = 64, R = W - X, P = 34, MID = X + (R - X) / 2, HX = 584; // 公历那格宽一点，「2026年12月24日（周四）」一行放得下
+  const ctx = canvas.getContext('2d')!, red = plain ? '#333' : '#8a2c22', line = '#b8a98c', X = 76, R = W - X, P = 32, KEY = 92;
   const font = (px: number, bold = false, face = SERIF) => `${bold ? '600 ' : ''}${px}px ${face}`;
   // 先空走一遍量出高度，定了画布再真画（改画布尺寸会清掉字体等设置）
   const paint = (on: boolean) => {
-    let y = 72;
+    let y = 92;
     const say = (text: string, f: string, lh: number, color: string, x = X, w = R - X, mid = false) => {
       ctx.font = f;
       const rows = text ? noWidow(wrapRows((t) => ctx.measureText(t).width, text, w), text) : [];
       if (on) { ctx.fillStyle = color; ctx.textAlign = mid ? 'center' : 'left'; rows.forEach((t, k) => ctx.fillText(t, mid ? x + w / 2 : x - hang(ctx, t), y + k * lh)); }
       y += rows.length * lh;
     };
-    const rule = (color: string, thick: number, x0 = X, x1 = R, dash: number[] = []) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = thick; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); };
-    const box = (color: string, x: number, top: number, w: number, h: number, dash: number[] = []) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash); ctx.strokeRect(x, top, w, h); };
-    const cell = (key: string, lines: string[], f = font(36), x = X + P, w = R - X - 2 * P) => { say(key, font(25, false, SANS), 40, '#777', x, w); for (const t of lines) say(t, f, 54, '#222', x, w); };
-    say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
+    const rule = () => { if (!on) return; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(R, y); ctx.stroke(); };
+    const box = (color: string, x: number, top: number, w: number, h: number, thick = 2) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = thick; ctx.strokeRect(x, top, w, h); };
+    /** 一块：上面一条米色抬头（几行大字），下面是内容。先空走抬头量高，铺了底色再写字。 */
+    const block = (head: string[], body: () => void) => {
+      const top = y, wasOn = on;
+      const heads = () => { y = top + 20; head.forEach((t, k) => say(t, font(k ? 40 : 42, true), 58, '#111', X + P, R - X - 2 * P)); y += 14; };
+      on = false; heads(); on = wasOn;
+      if (on) { ctx.fillStyle = '#f5efe2'; ctx.fillRect(X, top, R - X, y - top); }
+      heads(); y += 16; body(); y += 16;
+      box(line, X, top, R - X, y - top);
+      y += 26;
+    };
+    if (s.office) say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
     say(s.title, font(66, true), 100, '#111', X, R - X, true);
-    for (const t of s.meta) say(t, font(28, false, SANS), 44, '#444', X, R - X, true);
-    y += 26; rule(red, 4); y += 22;
-    say(s.day, font(25, false, SANS), 40, '#666', X, R - X, true);
-    for (const it of s.items) {
-      y += 18;
-      const top = y, next = () => { y += 16; rule('#ccc', 2, X + 2, R - 2, [3, 6]); y += 16; };
-      y += 22;
-      cell('用事', [it.what], font(42, true));
-      next();
-      // 公历、时辰并排两格，各占一半，高的那格说了算
-      const from = y; cell('公历', [it.day], font(38, true), X + P, HX - X - P - 16); const a = y; y = from; cell('时辰', [it.hour], font(38, true), HX, R - HX - P); y = Math.max(a, y);
-      for (const [k, lines] of it.rows) if (lines.length) { next(); cell(k, lines); }
-      y += 20;
-      box('#999', X, top, R - X, y - top);
-      y += 14;
-    }
+    say(s.to, font(38, true), 58, '#111', X, R - X, true);
+    for (const t of s.meta) say(t, font(29), 46, '#333', X, R - X, true);
+    y += 22; rule(); y += 30;
+    for (const it of s.items) block([it.what, it.day, it.hour], () => it.rows.filter(([, lines]) => lines.length).forEach(([k, lines], n) => {
+      if (n) y += 10;
+      const from = y; say(k, font(28), 52, '#7a6a4f', X + P, KEY); y = from;
+      for (const t of lines) say(t, font(35), 52, '#222', X + P + KEY, R - X - 2 * P - KEY);
+    }));
     if (s.more) {
-      const [head, ...days] = s.more, put = (t: string, x: number) => say(t, font(30, false, SANS), 48, '#444', x, MID - X);
-      y += 18; put(head, X);
-      days.forEach((t, i) => { if (i % 2) { y -= 48; put(t, MID); } else put(t, X); });
+      const [head, ...days] = s.more, half = (R - X - 2 * P) / 2;
+      block([head], () => days.forEach((t, i) => { if (i % 2) y -= 48; say(t, font(30), 48, '#333', X + P + (i % 2) * half, half); }));
     }
-    y += 34; rule('#bbb', 2); y += 30;
-    const from = y, side = s.seal ? 168 : 0;
-    say(s.master, font(36), 58, '#222', X, R - X - side - 40);
-    say(s.shop, font(27, false, SANS), 44, '#555', X, R - X - side - 40);
-    if (side) {
-      const end = y; y = from + side / 2 - 14;
-      box(plain ? '#555' : '#8a2c22', R - side, from, side, side, [9, 7]);
-      say('盖章', font(28, false, SANS), 40, plain ? '#888' : '#b98a84', R - side, side, true);
+    y += 4; rule(); y += 26;
+    const from = y, side = s.seal ? 160 : 0, w = R - X - (side && side + 32);
+    say(s.master, font(38, true), 60, '#111', X, w);
+    say(s.shop, font(29), 46, '#333', X, w);
+    say(s.day, font(29), 46, '#333', X, w);
+    if (side) { // 盖章处：浅浅一方「印」，同单子
+      const end = y; box(plain ? '#aaa' : '#cfa49e', R - side, from, side, side);
+      y = from + side / 2 - 24; say('印', font(48, true), 48, plain ? '#bbb' : '#dcbcb7', R - side, side, true);
       y = Math.max(end, from + side);
     }
-    y += 26;
+    y += 20;
     say(s.basis, font(25, false, SANS), 42, '#555');
-    return y + 60;
+    y += 72;
+    box(red, 30, 30, W - 60, y - 60, 5); box(red, 41, 41, W - 82, y - 82, 2); // 文武线框
+    return y;
   };
   canvas.width = W;
   canvas.height = Math.ceil(paint(false));

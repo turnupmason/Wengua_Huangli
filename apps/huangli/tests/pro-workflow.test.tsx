@@ -98,7 +98,7 @@ describe('日课单填写与核对', () => {
     fireEvent.click(view.getByRole('button', { name: /2 排期/ }));
     expect(document.activeElement).toBe(birth);
     expect(fetch).not.toHaveBeenCalled();
-    fireEvent.click(view.getByRole('radio', { name: /专业版/ }));
+    fireEvent.click(view.getByRole('radio', { name: /替客户出单/ }));
     const office = view.container.querySelector<HTMLInputElement>('#pro-office')!;
     office.scrollIntoView = vi.fn();
     fireEvent.click(view.getByText('请填写馆号'));
