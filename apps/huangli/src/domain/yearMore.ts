@@ -105,7 +105,7 @@ export function chunNiu(y: number): ChunNiu {
     zhengdan,
     plain,
     same: [
-      ['怎么推', `看${gz}年的年干支、纳音，和立春那天（${cn(lichun)}，${dgz}日，${hz}时交节）的日干支、纳音、时辰；今年正月初一是${cn(zhengdan)}`],
+      ['根据', `${gz}年的年干支、纳音，和立春那天（${cn(lichun)}，${dgz}日，${hz}时交节）的日干支、纳音、时辰；今年正月初一是${cn(zhengdan)}`],
       ['芒神模样', `${age}（看年支${gz[1]}）`],
       ['芒神站前后', `立春${gap === 0 ? '正在正月初一' : `比正月初一${gap < 0 ? '早' : '晚'} ${Math.abs(gap)} 天`}，${pos}`],
       ['芒神衣、腰带', `${COLOR[KE_BY[zx]]}衣、${COLOR[SHENG[zx]]}腰带（看立春日支${dz}）`],

@@ -28,7 +28,9 @@ export const gap = (a: string, b: string) => Math.round((Date.parse(a) - Date.pa
 export const weekOf = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
 export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 半年以后又跨了年的写上年份（30 天验收 L04-7：1 月里看见「1月8日，还有 352 天」以为记错了）。 */
-export const dayOf = (d: string, today: string) => `${gap(d, today) > 180 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : ''}${mdOf(d)}`;
+/** 隔了年的写年份，全站一处算（r12-N7：「婚礼已定 5月15日」看不出是哪年）；两个月以内的不写，岁末说「1月3日」谁都不会看错。over：一列日子挨着排、每行都带「还有几天」的，隔得更远才写。 */
+export const yearOf = (d: string, today: string, over = 60) => (gap(d, today) > over && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
+export const dayOf = (d: string, today: string) => `${yearOf(d, today, 180)}${mdOf(d)}`;
 const pad = (n: number) => String(n).padStart(2, '0');
 const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 const lunarOf = (d: string) => Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();

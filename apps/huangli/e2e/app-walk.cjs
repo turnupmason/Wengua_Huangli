@@ -1,7 +1,7 @@
 /**
  * App 那一版逐屏走查（2026-12-24）：装成 iOS 壳，把每一屏截下来（带灵动岛和主屏幕横条的位置），顺手查四件 App 才有的事：
  *   1. 首版不带的三样（小六壬、眼跳耳鸣占、解梦）有没有露出来；推算是不是处处写 17；
- *   2. 网页才有的话（加到主屏幕、Safari、浏览器、网页版、回官网）有没有出现；
+ *   2. 网页才有的话（加到主屏幕、Safari、浏览器、网页、无痕、下载、回官网）有没有出现；
  *   3. 页面有没有被撑宽；
  *   4. 贴着屏幕底的东西有没有压进主屏幕横条（下 34），顶栏的字有没有钻到灵动岛下面（上 62）。
  * node e2e/app-walk.cjs http://127.0.0.1:6443 <输出目录>   先照 e2e/app-serve.cjs 头上的办法起服务
@@ -14,7 +14,7 @@ const [,, BASE, OUT = '.'] = process.argv; if (!BASE) throw new Error('用法：
 const W = +(process.env.W || 402), H = +(process.env.H || 874), TOP = +(process.env.TOP || 62), BOTTOM = +(process.env.BOTTOM || 34);
 // 书名、典籍里的原文不算（《周公解梦》《解梦大全》是书；「想梦」那句是典籍里的话）
 const GONE = /小六壬|掐指|六宫一览|眼跳|眼皮跳|耳鸣|(?<!周公)解梦(?!大全|灵书|》)|20 ?[样项]/g;
-const WEB = /加到主屏幕|添加到主屏幕|主屏幕上|Safari|浏览器|网页版|回官网|网页购买|刷新页面|刷新一下/g;
+const WEB = /加到主屏幕|添加到主屏幕|主屏幕上|Safari|浏览器|网页|无痕|下载|回官网|刷新页面|刷新一下/g;
 exports.GONE = GONE; exports.WEB = WEB;
 /** 画上灵动岛和主屏幕横条，截图时看得出有没有压到 */
 const chrome = ([top, bottom, , , left = 0]) => { const d = document.createElement('div'); d.id = 'au-chrome'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none'; d.innerHTML = `<i style="position:absolute;${top < 40 && !left ? 'display:none;' /* 没有刘海的小屏不画 */ : ''}${left ? 'left:14px;top:50%;width:37px;height:126px;margin-top:-63px' /* 横屏：灵动岛在左边 */ : 'left:50%;top:14px;width:126px;height:37px;margin-left:-63px'};border-radius:19px;background:#000"></i><i style="position:absolute;left:0;right:0;top:${top}px;border-top:1px dashed rgba(255,0,80,.5)"></i><i style="position:absolute;left:0;right:0;bottom:${bottom}px;border-top:1px dashed rgba(255,0,80,.5)"></i><i style="position:absolute;${bottom ? '' : 'display:none;'}left:50%;bottom:8px;width:144px;height:5px;margin-left:-72px;border-radius:3px;background:rgba(128,128,128,.9)"></i>`; document.body.append(d); };
@@ -22,7 +22,7 @@ exports.chrome = chrome;
 /** 这一屏里 App 不该有的东西 */
 const look = ([top, bottom, goneSrc, webSrc, left = 0, right = 0]) => {
   for (const x of document.querySelectorAll('.app-site-foot, .acct-site')) x.remove(); // 「回官网」：仿真时页面在 http://127.0.0.1 才露出来，真 App 是 capacitor://（AccountFrame.tsx 的 ON_SITE），不算
-  const bad = [], t = document.body.innerText, around = (i) => t.slice(Math.max(0, i - 14), i + 16).replace(/\s+/g, ' ');
+  const bad = [], t = document.body.innerText.replace(/[\u200b\u2060]/g, '') /* 排版垫的防拆字符：不去掉，「浏·览·器」这样的词查不出来 */, around = (i) => t.slice(Math.max(0, i - 14), i + 16).replace(/\s+/g, ' ');
   // 典籍里一本书的页面：书里真有「小六壬」这一章（《鳌头通书》卷目），是书的内容，不是入口；通到工具的链接下面另查
   const book = location.hash.startsWith('#/dianji/book');
   for (const m of t.matchAll(new RegExp(goneSrc, 'g'))) if (!(book && m[0] === '小六壬')) bad.push(`露出三样：…${around(m.index)}…`);

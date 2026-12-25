@@ -11,19 +11,19 @@ import { INTROS } from './toolIntro';
 import { tidy, tidyUser, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
+import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
-import { AlmanacLock, lazyRetry, useRemote } from '../common';
+import { AlmanacLock, lazyRetry, useNetOnce, useRemote } from '../common';
 import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, SHI_RUN } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { dayGz } from '../../domain/ganzhi';
 import { isCrisis } from '../../domain/qiuzhu';
 import { CrisisHelp } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
-import { phrases } from './answer';
+import { bookLinks, phrases } from './answer';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -50,6 +50,7 @@ export const TOOLS = [
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '看两人合不合得来', books: ['《八字合婚》', '《剋择讲义》', '《臞仙肘后神枢》', '《鳌头通书》'] },
   ...(CALENDAR_ONLY ? [] : [{ id: 'jiemeng', group: 'ri', label: '解梦', text: '梦见什么，是什么意思', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] }] as const), // 见 domain/flags.ts
   { id: 'riqi', group: 'ri', label: '古书论日', text: '几部老书怎么说某一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》', '《宝宝起名实用宝典》'] }, // 末一本：数九那句点了名（f30-5：正文点名的书都进页脚）
+  { id: 'wojia', group: 'fang', label: '我家九宫格', text: '哪边放书桌，床头朝哪，哪边先别动工', books: ['《协纪辨方书》', '《备急千金要方》', '《梦林玄解》', '《鳌头通书》', '《永宁通书》', '《选择求真》', '《诹吉便览》', '《造命宗镜集》', '《永吉通书》'] },
   { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '某天和我家朝向合不合', books: ['《协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', group: 'ri', label: '古书论年', text: '属相、年景、年俗', books: ['《地母经》', '《黄帝内经·素问》', '《协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
   { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '大门开哪边、水从哪来', books: ['《铅弹子》', '《永吉通书》', '《罗经解定》', '《地理正宗》'] },
@@ -321,6 +322,8 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
   );
 }
 
+/** 地址里只给了词、没给行的（节气节日的原话，jieQuotes.ts）：照词的先后，停在头一处写着它的那一行，篇里增减几行也不会落错。 */
+export const lineOf = (text: string, terms: string[]): number | null => { const L = text.split('\n'); return terms.map((t) => L.findIndex((s) => s.includes(t)) + 1).find(Boolean) ?? null; };
 function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const from = useCameFrom(ctx.from);
   const trial = isTrialDoc(ctx.index, path);
@@ -341,7 +344,7 @@ function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: 
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line ?? (section ? null : lineOf(data.text, terms))} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
@@ -532,13 +535,12 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     const go = () => {
       const a = document.activeElement as HTMLElement | null;
       if (!a || a === document.body || a.id === 'main') {
-        const total = document.getElementById('dj-total');
-        total?.focus({ preventScroll: true });
-        // 首次检索优先露出第一条命中。从书中返回时由下方逻辑恢复阅读位置。
+        document.getElementById('dj-total')?.focus({ preventScroll: true });
+        // 首次检索优先露出第一条命中：搜索框顶到屏幕上边，不滚过它（r21h-P10）。从书中返回时由下方逻辑恢复阅读位置。
         const first = document.querySelector('.dj-hits a');
         const bottom = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
         if (first && first.getBoundingClientRect().bottom > bottom && lastSearch()?.h !== location.hash) {
-          total?.scrollIntoView?.({ block: 'start' });
+          document.querySelector('.dj-search')?.scrollIntoView?.({ block: 'start' });
         }
       }
     };
@@ -565,7 +567,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     return () => cancelAnimationFrame(frame);
   }, [ready]);
   const terms = q.split(/\s+/).filter(Boolean);
-  const dreamBits = /梦/.test(q) ? (q.replace(/^.*梦[见到]?了?/, '').match(/[\u4e00-\u9fff]{1,2}/g) ?? []).slice(0, 4) : [];
+  const dreamy = /梦/.test(q) || ff === 'minsu'; // 选日子里搜梦的，带着「民俗」过来，词里不一定有「梦」字
+  const dreamBits = dreamy && q.replace(/^.*梦[见到]?了?/, '').length <= 6 ? ready?.suggest ?? [] : []; // 整句话的不拆（「他和别人在一起」拆出「一起」）
   const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
   const mark = (s: string) => {
     const re = new RegExp(`(${marks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
@@ -587,7 +590,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
   const notes = searchNotes(q);
-  const pick = pickOf(q);
+  const pick = ff === 'minsu' ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
@@ -646,8 +649,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
               {/* 整句走 tidyUser（只管折行和标点，不改用户搜的字）：打头的「「」顶到左边线，书名号折到行首也顶格 */}
-              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && /梦/.test(q) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
-              {pages > 1 && <span className="dj-note">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
+              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && (/梦/.test(q) || !ready.total) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
+              {pages > 1 && <span className="dj-note alm-nw">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {/* 第三十批：上面「相关词」已经给过的不再说一遍；搜的是用事、干支的，不拿「只看梦书」「用解梦查」打头 */}
@@ -660,8 +663,11 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             )}
             {ready.total === 0 && (
               <div className="dj-hint">
-                {dreamBits.length > 0 ? ( // 搜梦的不给嫁娶、安葬（r01f-7）
-                  <span><span>{tidy('梦书一条写一样东西，拆开搜：')}</span>{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>
+                {dreamy ? ( // 搜梦的不给嫁娶、安葬（r01f-7），给梦里常见的
+                  <>
+                    {dreamBits.length > 0 && <span><span>{tidy('梦书一条写一样东西，拆开搜：')}</span>{dreamBits.map((a, i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: a, f: 'minsu' })}>{a}</a></Fragment>)}</span>}
+                    <span><span>{tidy('梦里常见的，点一下就搜：')}</span>{DREAM_TERMS.map(([a, w], i) => <Fragment key={a}>{i > 0 && <span className="sr">、</span>}<a href={searchHref({ q: w, f: 'minsu' })}>{a}</a></Fragment>)}</span>
+                  </>
                 ) : (
                   <>
                     {!!ready.suggest?.length && (
@@ -683,7 +689,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                 )}
               </div>
             )}
-            {(ready.books.length > 1 || fb || ff) && (
+            {all > 0 && (ready.books.length > 1 || fb || ff) && ( // 哪一门都没有的，不摆一个「全部门类（0）」
               <div className="dj-filter">
                 <label>
                   门类
@@ -771,11 +777,11 @@ function ToolIntroCard({ id, text, books }: { id: string; text: string; books: r
     </section>
   );
 }
-/** 工具页底：说明与出处（原来在顶上介绍卡里，第九轮回归 ios17-8 挪下来）。 */
+/** 工具页底：说明与出处（原来在顶上介绍卡里，第九轮回归 ios17-8 挪下来）。没出结果、出了结果都是这一行，书名点开就是那本；「仅供参考」全站页脚就在下面，不再说。 */
 function ToolFoot({ id, books }: { id: string; books: readonly string[] }) {
   const it = INTROS[id];
   if (!it) return null;
-  return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{tidy(`出处：${books.join('')}。${it.note?.includes(CULTURE_LINE) ? '' : `${CULTURE_LINE}。`}`)}</p>;
+  return <p className="dj-tintro-foot">{it.note && <>{tidy(it.note)}<br /></>}{bookLinks(`出处：${books.join('')}。`)}</p>;
 }
 
 /** f30-5：从推算首页点进一项前记下翻到哪；点「推算」「回推算，看别的」回来滚回原处（浏览器返回本来就回原处），不用从头再翻到「房子与方位」。 */
@@ -789,6 +795,8 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   // 已开通会员的点「重试」取到状态后就不限次数
   // 2026-12-24：还在核对的，没用过免费的先开着，不等那一下（核对完是会员的，那句「免费 1 次」自己收掉）；上次是会员的也先开着，要服务器给的那几步照旧由服务器核
   const trial = (ctx.ent === 'free' || ctx.ent === 'error' || (ctx.ent === 'checking' && !tried && !wasMember())) && TRIAL_TOOLS.has(id);
+  // 下面结果没取到、已经给了「重试」的，上面这句先收着（一页只说一遍，点一次一起再取）
+  const entNet = useNetOnce(ctx.ent === 'error' && !REDO_TOOLS.has(id) /* 天天免费、随便改的，和会员没关系 */ && Error(), 1);
   if (!t) return <TuisuanHome ent={ctx.ent} />; // 没有这一项（含 App 首版不带的三项的老链接）：落到推算首页
   return (
     <div className="dj-page dj-toolpage">
@@ -798,7 +806,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
         <ToolIntroCard id={t.id} text={t.text} books={t.books} />
       </header>
-      {ctx.ent === 'error' && !REDO_TOOLS.has(id) /* 天天免费、随便改的，和会员没关系 */ && (
+      {ctx.ent === 'error' && !REDO_TOOLS.has(id) && entNet && (
         <p className="alm-state is-error" role="status">
           刚才没连上，先按免费的算；开过会员的，点重试。
           <button type="button" onClick={ctx.retry}>重试</button>
@@ -851,13 +859,14 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const group = (id: string, label: string, list: readonly (typeof TOOLS)[number][]) => (
     <section key={id} className="dj-tools" aria-labelledby={`tg-${id}`}>
       <h2 id={`tg-${id}`} className="dj-h dj-tools-h">{label}</h2>
-      {id === 'fang' ? (
-        // 第十轮 p22-8：房子五项合成一张卡，点开再列；从里面一项返回时照旧开着
+      {id === 'fang' ? (<>
+        {cards(list.filter((t) => t.id === 'wojia')) /* 天天能看、不用动工的一张图，露在外面 */}
+        {/* 第十轮 p22-8：房子五项合成一张卡，点开再列；从里面一项返回时照旧开着 */}
         <details className="dj-tools-fold" open={opened().includes('fang')} onToggle={(e) => keepOpened('fang', e.currentTarget.open)}>
           <summary><b>开门、安灶、动工方位</b><small>{tidy(phrases('大门、灶台、修房动工，看方位和日子'))}</small></summary>
-          <div className="dj-tools">{cards(list)}</div>
+          <div className="dj-tools">{cards(list.filter((t) => t.id !== 'wojia'))}</div>
         </details>
-      ) : cards(list)}
+      </>) : cards(list)}
     </section>
   );
   // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；第十一轮 r22-10：「刚用过」收成一行字，下面各项位置不变、不重复摆卡片

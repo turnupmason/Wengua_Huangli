@@ -49,7 +49,7 @@ describe('我们家的一年', () => {
     expect(at('2027-01-27')[0]).toMatchObject({ title: '奶奶的农历生日', lunar: '腊月二十', kind: 'home' });
     expect(at('2027-01-27')[0].says.join()).toMatch(/周末提前过/);
     expect(at('2027-01-15').map((r) => r.title).sort()).toEqual(['爷爷的忌日', '腊八'].sort());
-    expect(at('2027-02-05')[0]).toMatchObject({ title: '除夕', hour: '贴春联、拜祖先挑 9–11 点' });
+    expect(at('2027-02-05')[0]).toMatchObject({ title: '除夕', hour: '贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑 9–11 点' }); // 32h-4：和首页同一句
     expect(at('2027-01-23')[0]).toMatchObject({ title: '搬家', kind: 'pick' });
   });
   it('犯太岁分立春前后两句；没填生年的不说', () => {
@@ -93,7 +93,7 @@ describe('「我的」页', () => {
     render(<MineView user={null} state="member" />);
     expect(text()).toMatch(/正在取每天的好时辰/);
     fireEvent.click(screen.getByRole('button', { name: '展开全年' }));
-    await waitFor(() => expect(text()).toMatch(/贴春联、拜祖先挑9–11点/));
+    await waitFor(() => expect(text()).toMatch(/贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑9–11点/));
     expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(8);
     expect(screen.getByRole('button', { name: /打印/ })).toBeTruthy();
   });

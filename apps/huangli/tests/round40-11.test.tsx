@@ -196,11 +196,11 @@ describe('推算的图、客户单、顺不顺的月图', () => {
     for (const l of card.lines) expect(all.all).toContain(l.replace(/。$/, ''));
     expect(wrong(all)).toEqual([]);
   });
-  it('发给客人的日课单图：最小 32 号，字不出边；做七半行放不下的一天一行', () => {
-    const pic = { office: '某某堂', title: '安葬日课', meta: ['致 丁先生（虚构）'], day: '2026年12月24日择', items: [{ what: '安葬', day: '2027年1月11日（周一）', hour: '辰时（7–9 点，早上）', rows: [['农历', ['腊月初四（庚寅日）', '冲猴，煞北']]] as [string, string[]][] }], more: ['做七', '头七：2027年11月20日（周六）', '二七：2027年11月27日（周六）', '三七：2027年12月4日（周六）'], master: '择日师：某师傅', shop: '馆址：某某路 8 号', seal: true, basis: '择日为传统民俗参考。' };
+  it('发给客人的日课单图：最小 34 号，字不出边；做七半行放不下的一天一行', () => {
+    const pic = { office: '某某堂', title: '安葬日课', to: '致 丁先生（虚构）', meta: ['家属商量后定'], day: '2026年12月24日择', items: [{ what: '安葬', day: '2027年1月11日（周一）', hour: '辰时（7–9 点，早上）', rows: [['农历', ['腊月初四（庚寅日）', '冲猴，煞北']]] as [string, string[]][] }], more: ['做七', '头七：2027年11月20日（周六）', '二七：2027年11月27日（周六）', '三七：2027年12月4日（周六）'], master: '择日师：某师傅', shop: '馆址：某某路 8 号', seal: true, basis: '择日为传统民俗参考。' };
     const got = drawn((c) => drawSheetImage(c, pic, true));
     expect(wrong(got)).toEqual([]);
-    expect(Math.min(...got.texts.map((t) => t.px))).toBeGreaterThanOrEqual(32);
+    expect(Math.min(...got.texts.map((t) => t.px))).toBeGreaterThanOrEqual(34);
     for (const t of pic.more) expect(got.texts.some((v) => v.t === t), t).toBe(true);
   });
   const days = (m: string, n: number): Shuns => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${m}-${String(i + 1).padStart(2, '0')}`, { v: ([1, 0, 1, -1] as const)[i % 4], ...(i % 3 ? {} : { n: '开会顺，老同学回了消息' }) }]));

@@ -5,8 +5,7 @@ import { goodHours } from '../domain/goodHours';
 import { zhiRange } from '../domain/hourSay';
 import { fetchZiliao } from '../services/api';
 import { forMeDays } from '../services/forMe';
-import { meetOf } from '../services/meet';
-import { closeTa } from '../services/ta';
+import { meetOf, meetTa } from '../services/meet';
 import { meBirth, useJia } from '../services/jia';
 import { useRemote, WEEK, weekday } from './common';
 import { hoursFor } from './TodayView';
@@ -32,7 +31,7 @@ export default function MeetHours({ name }: { name: string }) {
   if (!r.data || r.data.days.join() !== days.join()) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
   return (
     <div className="pick-meet">
-      <p><small>{tidy(mine?.length ? `只列今天，和往后七天里适合约人的日子${closeTa() ? `，按你和${closeTa()!.name}两个人算` : ''}，和首页「往后几天」一样。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : '只列今天和最近的周末，别的日子在今日页翻到那天看。')}</small></p>
+      <p><small>{tidy(mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}，和首页「往后几天」一样。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : '只列今天和最近的周末，别的日子在今日页翻到那天看。')}</small></p>
       {days.map((d, i) => {
         // 和首页、时辰盘同一处挑（goodHours.ts），只留上午 9 点以后的
         const x = hoursFor(r.data!.zl[i].hours, jia), g = goodHours(x.hours, new Set(x.off.map((o) => o.zhi)), d === day ? h : undefined);

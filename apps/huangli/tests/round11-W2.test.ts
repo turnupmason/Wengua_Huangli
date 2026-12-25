@@ -19,16 +19,16 @@ const TODAY = '2026-12-22', NOW = new Date(`${TODAY}T04:00:00Z`);
 const html = (p: string) => { const r = zeriPage(`/zeri/${p}`, false, NOW); expect(r.status, p).toBe(200); return r.html.replace(/<span class="nw">([^<]*)<\/span>/g, '$1'); };
 const pad = (n: string) => n.padStart(2, '0');
 type Said = { date: string; tier: string; only: string };
-/** 页面上每个「某月某日（周几）＋等级章」。 */
+/** 页面上每个「某月某日（周几）＋等级章」：答案卡的大日期、一行一天的列表、十二生肖的格子（第三十三批 7.05 改版）。 */
 function said(h: string, month: string): Said[] {
   const out: Said[] = [];
-  for (const m of h.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日（周(.)）(?:<small>([^<]*)<\/small>)?(?:<\/(?:a|b|span)>|\s)*<b class="seal \w+">(..?)<\/b>(?:<\/span>)?(?:<span class="only">([^<]*)<\/span>)?/g)) {
+  for (const m of h.matchAll(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日(?:（周| 周)(.)）?((?:<small[^>]*>[^<]*<\/small>)*)(?:<\/(?:a|b|span)>|\s)*<b class="seal \w+">(..?)<\/b>(?:<span class="only">([^<]*)<\/span>)?/g)) {
     const [, y, mo, d, w, small, tier, only] = m;
     // 没写年份的，按星期几认是哪一年；星期写错了就一年都对不上
     const [y0] = month.split('-').map(Number);
     const date = (y ? [y] : [y0, y0 + 1, y0 - 1]).map((k) => `${k}-${pad(mo)}-${pad(d)}`).find((k) => '日一二三四五六'[new Date(`${k}T00:00:00Z`).getUTCDay()] === w)!;
     expect(date, m[0]).toBeTruthy();
-    out.push({ date, tier, only: only ?? (/(?:只有[^，]*能用)/.exec(small ?? '')?.[0] ?? '') });
+    out.push({ date, tier, only: only ?? (/(?:只有[^，<]*能用)/.exec(small ?? '')?.[0] ?? '') });
   }
   return out;
 }
@@ -51,7 +51,7 @@ describe('官网列的日子和 App 一致', () => {
       if (rowCard(t.ev)) { /* 好日子还远的，先给最近能办的那天（G2） */ const wait = m === TODAY.slice(0, 7) ? p1.year?.wait : undefined, top = wait && soonFirst(t.ev, TODAY, lead, wait) ? wait : first; if (top) expect(list[0].date, `${t.slug} ${m} 头一行`).toBe(top.date); if (off) expect(list[1].date, `${t.slug} ${m} 上班日`).toBe(off.date); } else if (off && t0.best) expect(list[0].date, `${t.slug} ${m} 上班日`).toBe(off.date);
       if (t0.best) expect(list.map((x) => x.date), `${t.slug} ${m} 最好`).toContain(t0.best.date);
       if (!t0.top) {
-        const near = /往后最近[^：]*：[\s\S]*?(\d{4})年(\d+)月(\d+)日/.exec(h);
+        const near = /往后最近[\s\S]*?(\d{4})年(\d+)月(\d+)日/.exec(h);
         expect(near && `${near[1]}-${pad(near[2])}-${pad(near[3])}`, `${t.slug} ${m} 最近`).toBe(lead?.date ?? yearCount(m, t.ev, undefined, TODAY).near?.date); // 第十一轮结论卡：等级最高里最早的那天，和 App 第一行同一天
       }
       await breathe();
@@ -59,7 +59,7 @@ describe('官网列的日子和 App 一致', () => {
   }, 120000);
   it('结婚、领证按新娘生肖列的，等级同 App；领证只列工作日', async () => {
     for (const slug of ['jiaqu', 'lingzheng']) for (const m of ['2027-01', '2027-04', '2027-08']) {
-      const rows = [...html(`${slug}/${m}`).matchAll(/<b class="nm">(?:新娘|女方)属(.)<\/b><span class="desc">([\s\S]*?<\/b>)/g)];
+      const rows = html(`${slug}/${m}`).split('<li>').map((x) => /<b class="nm">(?:新娘|女方)属(.)<\/b>(.*class="seal.*)<\/a><\/li>/.exec(x)).filter((x) => !!x);
       expect(rows.length).toBeGreaterThan(0);
       for (const [, a, x] of rows) {
         const [s] = said(x, m), z = ZODIAC.find((k) => k.animal === a)!.zhi;
@@ -92,7 +92,7 @@ describe('官网列的日子和 App 一致', () => {
     const h = html('kaigong');
     expect(h).toMatch(/class="go" href="\/huangli\/app\/#\/pick\?e=kaiye"/);
     expect(h).not.toContain('#/today');
-    const rows = [...h.matchAll(/<li><span><b>初(.)<\/b>[\s\S]*?class="at">([\s\S]*?)<small>另外择日看：(..?)<\/small>[\s\S]*?&d=([\d-]+)"/g)];
+    const rows = [...h.matchAll(/<li><a href="[^"]*&d=([\d-]+)"><b class="lab">初(.)<\/b><span class="yd">[^<]*<small class="hrs">([\s\S]*?)<\/small><small>[^<]*另外择日看：(..?)<\/small>/g)].map(([x, d, n, at, tier]) => [x, n, at, tier, d]);
     expect(rows.map((r) => r[1]).join('')).toBe('四五六七八');
     for (const [, , at, tier, d] of rows) { expect(at).toMatch(/\d+–\d+ 点/); expect(tier).toBe(app('kaiye', d).tier); }
     expect(h.indexOf('照习俗来')).toBeLessThan(h.indexOf('class="seal'));

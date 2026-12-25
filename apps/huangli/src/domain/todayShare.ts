@@ -31,6 +31,8 @@ export interface TodayShare {
   good: boolean;
   /** 宜的几项（已挑好、去掉丧葬），空则不列。 */
   yi: string[];
+  /** 宜的全部，yi 是头六项：每天一句那份料要看全（leafDay.ts）。 */
+  all: string[];
   /** 宜栏有事但按各件事合看都不算吉时，那几件（fix16 A15）。 */
   more: boolean;
   /** 忌的几项（不含「诸事不宜」，总评已说），空则不列（第三轮 E-03：分享图太素，没有忌）。 */
@@ -146,6 +148,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
     summary: lead + (lead ? (t: string) => t.replace(/^这天(适合[^；]*；)?/, '').replace(!lead.includes('：') /* 开头说的是宜哪几件，不是那件小事 */ ? /^(吉利的一天，)?宜[^；。]*[；。]/ : /$^/, '') /* 「宜请客、装修。宜宴客开席、室内装修等；」不说两遍 */ : (t: string) => t)(festNoTravelDup(fl, !black && s.good && festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/^总的来说：/, '').replace(/，宜[^；。]*/, '') : !black && festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) && /，只宜/.test(s.text) ? s.text.replace(/^总的来说：/, '').replace(/，只宜[^；。]*/, '') : black ? blackDay(exampleOf(goodRaw).map(showLabel), leaf.ji.includes('出行远行'), goodRaw.length > exampleOf(goodRaw).length) : s.text.replace(/^总的来说：/, '').replace('挑下面的好时辰', '挑好时辰').replace('；日子不太吉利，大事最好另挑日子。', '；大事最好另挑日子。') /* 小事那句前面说过了，不说两遍（N13f-2） */)),
     good: s.good && !black,
     yi: top.slice(0, 6),
+    all: top,
     more: top.length > 6,
     ji: jiEv.slice(0, 4),
     jiMore: jiEv.length > 4,

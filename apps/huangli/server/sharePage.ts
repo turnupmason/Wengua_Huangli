@@ -12,7 +12,7 @@ import { todayShare } from '../src/domain/todayShare';
 import { leafAnswer, oftenOf } from './almanac';
 import { gengxinPage } from './gengxin';
 import { cardPath } from './shareCard';
-import { esc, md, wk } from './zeri';
+import { LOGO, esc, md, seal, wk } from './zeri';
 import { qingDay } from '../src/domain/decisive';
 import { nearestGood } from './zeriMonth';
 
@@ -32,9 +32,16 @@ export function appPage(url: URL): AppPage | null {
   const [kind, date, more] = url.pathname.slice(3).replace(/\/$/, '').split('/');
   const ev = EVENT_LIST.find((e) => e.id === kind && !HIDDEN_EVENTS.includes(e.id));
   if (!date || more !== undefined || !validDay(date) || !(ev || kind === 'today' || kind === 'all')) return HOME;
-  const { title, desc, tier } = ev ? eventCard(ev.id, date, url.searchParams) : { ...dayCard(date), tier: undefined };
+  const { title, desc, tier, name } = ev ? eventCard(ev.id, date, url.searchParams) : { ...dayCard(date), tier: undefined, name: '' };
   const path = kind === 'today' ? `#/today?d=${date}` : `#/pick?${ev ? `e=${ev.id}&` : ''}m=${date.slice(0, 7)}&d=${date}`;
-  const html = landing(`${title} · 问卦•黄历`, desc, `s/${kind}/${date}`, path, hant, `${SITE}${APP}${cardPath(date, tier)}`);
+  // 网速慢、没有脚本时看到的这一屏：哪天、什么事、好不好，再给一页不用脚本也能看的（按事看吉日）
+  const body = `<h1>朋友发给你的${name ? `日子：${name}` : '黄历'}</h1>
+<p class="day"><b>${dateLabel(date)}</b>${tier ? seal(tier) : ''}</p>
+${name ? '' : `<p class="yi">${esc(title.split('：')[1])}。</p>`}
+<p>${esc(desc)}</p>
+<p><a class="btn" href="${esc(APP + path)}">看这天怎么样 ›</a></p>
+<p><a href="/huangli/zeri/${ev ? ev.id : ''}${hant ? '?lang=zh-Hant' : ''}">${name ? `${name}还有哪几天好` : '搬家、开业、理发，最近哪天好'} ›</a></p>`;
+  const html = landing(`${title} · 问卦•黄历`, desc, `s/${kind}/${date}`, path, hant, `${SITE}${APP}${cardPath(date, tier)}`, body);
   return { status: 200, html: hant ? toFanFor('')(html) : html };
 }
 
@@ -44,12 +51,13 @@ function dayCard(date: string) {
 }
 
 function eventCard(ev: EventId, date: string, q: URLSearchParams) {
-  const name = { jiaqu: '结婚', banjia: '搬家', chuxing: '出行', kaiye: '开业', qiyue: '签约' }[ev as string] ?? showLabel(EVENT_LIST.find((e) => e.id === ev)!.label);
+  const cert = ev === 'jiaqu' && q.get('lz') === '1', fixed = q.get('fx') === '1';
+  const name = cert ? '领证' : { jiaqu: '结婚', banjia: '搬家', chuxing: '出行', kaiye: '开业', qiyue: '签约' }[ev as string] ?? showLabel(EVENT_LIST.find((e) => e.id === ev)!.label);
   const zhi = (k: string) => { const z = full(k, q.get(k) ?? ''); return ZODIAC.some((x) => x.zhi === z) ? z : undefined; };
   const couple: Couple | undefined = zhi('b') || zhi('g') ? { ...(zhi('b') ? { bride: zhi('b') } : {}), ...(zhi('g') ? { groom: zhi('g') } : {}) } : undefined;
   const off = /^-?\d{1,3}$/.test(q.get('off') ?? '') && Math.abs(Number(q.get('off'))) <= 840 ? Number(q.get('off')) - 480 : 0;
   // 婚嫁规则要至少一方生肖才能判
-  const got = ev === 'jiaqu' && !couple ? undefined : oftenOf(date, 1, [{ e: ev, couple }], off ? () => off : undefined).days[0].tiers[0];
+  const got = cert || (ev === 'jiaqu' && !couple) ? undefined : oftenOf(date, 1, [{ e: ev, couple }], off ? () => off : undefined).days[0].tiers[0];
   // 分享人按自己家算的等级和通用的不同：不照抄网址里那一等（谁都能改），也不拿通用的去打架，标题只写日子和事
   const said = full('v', q.get('v') ?? '');
   const tier: ZongTier | undefined = got && (!said || said === got.tier) && TIERS.includes(got.tier) ? got.tier : undefined;
@@ -57,9 +65,11 @@ function eventCard(ev: EventId, date: string, q: URLSearchParams) {
   const chong = ZODIAC.find((z) => z.zhi === chongZhi(leaf.ganzhi))!.animal;
   // 黄道、黑道和这件事的等级不一致时不写，免得「上吉」后面跟着「黑道日」
   const facts = `农历${leaf.lunarLabel}，${leaf.huangHei === '黄道' && !/凶/.test(tier ?? '') ? '黄道日，' : ''}冲${chong}（属${chong}的人避开）`;
+  // 对方已经定了的：写「已定」，不报这里只按生肖算的等级，更不叫人换日子（r12h-1：卡片上写「结婚：平」，他那边是次吉）
+  if (fixed) return { title: `${dateLabel(date)}${name}：已定`, desc: `农历${leaf.lunarLabel}，冲${chong}（属${chong}的人避开）。点开看${cert ? '还有几天' : '几点合适、还有几天'}。`, tier: undefined };
   // 第十一轮 r38-1：免费打开的人看得到的才写（各书理由是会员的）
   const tail = !tier ? '点开看这一天的黄历。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) && goAnyway(ev) ? `${goAnyway(ev, tier)}。点开看几点合适、要留意什么。` /* 日子定死的事，和复制文字第一行同一句，不催人改日子 */ : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : said && !/^(qiuyi|yanke|manyue|bairi)$/.test(ev) ? '点开看几点合适、要留意什么。' : '点开看这一天的黄历。';
-  return { title: `${dateLabel(date)}${name}${tier ? `：${tier}` : ''}`, desc: `${facts}。${tail}`, tier };
+  return { title: `${dateLabel(date)}${name}${tier ? `：${tier}` : ''}`, desc: `${facts}。${tail}`, tier, name };
 }
 
 /** D-0038 第五节：坏日子同一眼给出路。婚嫁、订婚要看生肖，丧事不催人改日子，都只说点开看。 */
@@ -72,9 +82,26 @@ function pick(ev: EventId, date: string) {
   return j && /吉/.test(tierOf(j)) ? j : undefined;
 }
 
-/** 人点开：参数（? 和 # 后面的）原样接到 App 地址的 # 后面。没有脚本时给一个链接。 */
-function landing(title: string, desc: string, own: string, path: string, hant: boolean, image: string): string {
-  const to = `${APP}${path}`;
+/** 人点开：参数（? 和 # 后面的）原样接到 App 地址的 # 后面。黄历还没下载完、或没有脚本时，先看到 body 那张卡；字体用系统的，不跟黄历抢网速。 */
+const CARD_CSS = `:root{--xuan:#f8f5ec;--card:#fffdf7;--mo:#211f1a;--mo-2:#4a453c;--rule:rgba(31,28,23,.18);--ji:#226243;--xiong:#9e382c;--jin:#805713;--zhu:#1d2c28;--on:#f8f5ec}
+@media (prefers-color-scheme:dark){:root{--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--rule:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--xuan);color:var(--mo);font:15px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC','PingFang TC','Noto Sans SC','Microsoft YaHei',sans-serif;text-spacing-trim:space-all}
+h1,p{margin:0}a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:3px solid var(--jin);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:18px max(16px,50vw - 224px) 72px;background:linear-gradient(160deg,#24362f,#1d2c28 60%);color:#f1ebdd;font:18px/1.3 'Songti SC','Noto Serif SC',serif;letter-spacing:.04em}header b{font-weight:400}
+header svg{width:22px;height:24px;fill:#d8bd86}
+main{max-width:480px;margin:-52px auto 48px;padding:0 16px}
+.card{display:grid;gap:12px;padding:16px;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
+h1{font-size:15px;font-weight:400;color:var(--mo-2)}
+.day{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.day b:first-child{font:400 24px/1.4 'Songti SC','Noto Serif SC',serif;white-space:nowrap}
+.yi{font:400 17px/1.5 'Songti SC','Noto Serif SC',serif}
+.seal{padding:0 8px;border:1px solid;border-radius:4px;color:var(--jin)}.ji,.top{color:var(--ji)}.xiong,.worst{color:var(--xiong)}
+.top{background:var(--ji);border-color:var(--ji);color:var(--card)}.worst{background:var(--xiong);border-color:var(--xiong);color:var(--card)}
+.btn{display:block;padding:13px 16px;border-radius:10px;background:var(--zhu);color:var(--on);font-size:17px;line-height:1.5;font-weight:600;text-align:center;text-decoration:none}
+.card p:last-child a{display:inline-block;padding:10px 0}
+.w,.nw{white-space:nowrap}.pq-r{margin-inline-end:-.5em}:lang(zh-Hant) .pq-m{margin-inline-end:-.25em}.pq-l{margin-inline-start:-.5em}.zh{padding-inline-start:.5em}.zh::before{content:'\\200B'}`;
+function landing(title: string, desc: string, own: string, path: string, hant: boolean, image: string, body: string): string {
   return `<!doctype html>
 <html lang="${hant ? 'zh-Hant' : 'zh-CN'}">
 <head>
@@ -110,9 +137,14 @@ function landing(title: string, desc: string, own: string, path: string, hant: b
   location.replace(location.pathname.replace(/\\/s\\/.*$/, '/') + ${JSON.stringify(path)} + (q.length ? '&' + q.join('&') : '') + (h ? '&' + h : ''));
 })();
 </script>
-<style>body{margin:0;padding:48px 24px;background:#f8f5ec;color:#211f1a;font:17px/1.7 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}@media (prefers-color-scheme:dark){body{background:#171f1d;color:#f1ebdd}}h1{font-size:22px}a{color:inherit}</style>
+<style>${CARD_CSS}</style>
 </head>
-<body><h1>${esc(title)}</h1><p>${esc(desc)}</p><p><a href="${esc(to)}">打开问卦•黄历 ›</a></p></body>
+<body>
+<header>${LOGO}<b>问卦•黄历</b></header>
+<main><section class="card">
+${body}
+</section></main>
+</body>
 </html>
 `;
 }

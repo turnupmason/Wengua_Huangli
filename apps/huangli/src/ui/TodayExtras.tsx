@@ -63,10 +63,10 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   // 从「明天初二做牙」点过来看那天：写明是做牙，几点好在下面（N21f-5）
   const yaOn = !eve && (md?.[1] === 2 || md?.[1] === 16) && /"ya":true/.test(localStorage.getItem('huangli.remind.v1') ?? '');
   if (yaOn && !names.length) return <p className="leaf-extra"><button type="button" className="dj-inline" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{withGo(`这天${md![1] === 2 ? '初二' : '十六'}，${md![0] === 12 && md![1] === 16 ? '尾牙' : md![0] === 2 && md![1] === 2 ? '头牙' : '做牙'}拜土地公，看几点好`)}</button></p>;
-  if (!names.length && !bai) return ahead || null;
+  if (!names.length && !bai) return ahead || null; // 当天就是初一十五、神诞的，只再说明天的；「十五还有 14 天」不多占一行
   // 初二、十六：拜土地公的、开店的才说（r18-30-4）；没订提醒的问一声
   const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神、吃斋的日子`].filter(Boolean).join('；');
-  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{ahead}</>;
+  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{bai1?.say.startsWith('明天') && ahead}</>;
 }
 
 /** 一岁以内的宝宝：第几天、离下一个日子还有几天。 */
@@ -204,7 +204,8 @@ export function AskBack({ today }: { today: string }) {
     <div className="today-ask-back" role="status">
       {done ? <><p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span className="go" aria-hidden="true"> ›</span></a></p>{done === '记下了。' && !resultDays().includes(today) /* 倒数那一行已经摊开问了 */ && /考(?!虑)|成绩|及格|挂科/.test(ask.q) && <Suspense fallback={null}><NextOn /></Suspense>}</> : <>
         <p>{tidyUser(`${when}问的${x.name}，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
-        <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道，过几天再问</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
+        <div className="shun-btns" role="group" aria-label="准不准"><button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道</button></div>
+        <button type="button" className="today-ask-x" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
       </>}
     </div>
   );

@@ -4,9 +4,9 @@ import { nowClock } from '../domain/almanacShared';
 import { cutAfter } from '../domain/cutAfter';
 import { shareBase } from '../domain/calendarShare';
 import { showPreview } from '../domain/shareDelivery';
-import { shunMonth, shunRows, shunSays, SHUN_WORD, yearsAgo, type ShunMonth, type Shuns } from '../domain/shun';
+import { FIRST, shunMonth, shunRows, shunSays, SHUN_WORD, yearsAgo, type ShunMonth, type Shuns } from '../domain/shun';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
-import { fillBad, putShun, useShuns } from '../services/shun';
+import { fillSaid, putShun, useShuns } from '../services/shun';
 import { ShunButtons, ShunNote } from './ShunCard';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
@@ -22,23 +22,22 @@ export function ShunView() {
   const all = useShuns();
   const [jia] = useJia();
   const birth = meBirth(jia);
-  const [at, setAt] = useState(today);
+  const [own, setAt] = useState(''), at = own || today; // 没点过别的日子的一直是今天（隔天回来也是）
   const [err, setErr] = useState('');
-  useEffect(() => void fillBad(), []);
+  const [busy, setBusy] = useState(true);
+  useEffect(() => void fillSaid(today).finally(() => setBusy(false)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const from = plus(today, -28 - wd(today));
   const days = Array.from({ length: 35 }, (_, i) => plus(from, i));
   const zhi = birth ? gzFor(jia, birth)?.[1] ?? '' : '', says = shunSays(all, zhi), rows = shunRows(all, zhi);
+  const wait = busy && Object.values(all).some((x) => !x.s && x.j === undefined); // 记的时候没连上，正在补：先不下结论
   const old = yearsAgo(all, today);
   const notes = Object.entries(all).filter(([, x]) => x.n).reverse();
   const can = at <= today && at >= plus(today, -7);
   const name = at === today ? '今天' : md(at);
-  return (
-    <div className="home-days shun-page">
-      <h1>过得顺不顺</h1>
-      <p>{tidy('每天点一下，看看黄历说的和你过的对不对得上。漏了没关系，前 7 天的可以补。')}</p>
-      {old && <section className="home-days is-card"><h2>{old.n === 1 ? '去年' : `${old.n} 年前`}今天</h2><p>{tidyUser(old.note)}</p></section>}
+  const cal = (
       <section className="home-days is-card">
         <h2>最近五周</h2>
+        <p>{tidy('漏了的，点那天补上，往前 7 天都行。')}</p>
         <div className="shun-cal" role="group" aria-label="最近五周，点一天看或补记">
           {[...WEEK].map((w) => <span key={w} aria-hidden="true">{w}</span>)}
           {days.map((d) => {
@@ -51,11 +50,23 @@ export function ShunView() {
         {all[at] && <ShunNote key={at} day={at} />}
         {all[at] && <div className="home-acts"><button type="button" aria-label={`去掉${Number(at.slice(5, 7))}月${Number(at.slice(8))}日记的`} onClick={() => putShun(at, null)}>去掉这天</button></div>}
       </section>
-      <section className="home-days is-card">
+  );
+  // 首页问「黄历说见面顺的那几天，你过得怎样」点进来的：第一屏先答（L01h-3），格子放后面；一天没记的先给今天那三颗按钮
+  return (
+    <div className="home-days shun-page">
+      <h1>过得顺不顺</h1>
+      {rows.length < FIRST && <p>{tidy('每天点一下，看看黄历说的和你过的对不对得上。')}</p>}
+      {old && <section className="home-days is-card"><h2>{old.n === 1 ? '去年' : `${old.n} 年前`}今天</h2><p>{tidyUser(old.note)}</p></section>}
+      {!rows.length && cal}
+      {rows.length > 0 && <section className="home-days is-card">
         <h2>你的规律</h2>
-        {says.length ? <>{says.map((s) => <p key={s}>{cutAfter(s, '，；：').map((x) => <span key={x} className="nobr">{tidy(x)}</span>) /* 一小句一小句折行，不把「不顺 9 天」拆成「不｜顺 9 天」 */}</p>)}<ul className="home-rows" aria-label="最近几天，黄历说的和你过的">{rows.map((r) => <li key={r.d}><span><b>{md(r.d)}</b><small>{cutAfter(`黄历说：${r.huang}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small></span><b>{r.me}</b></li>)}</ul></> : <p>{tidy('还没记过。先从今天开始。')}</p>}
+        {wait && <p role="status">{tidy('正在看那几天黄历怎么说…')}</p>}
+        {says.filter((s) => !wait || s.startsWith('记了')).map((s, i) => <p key={s} className={i || wait ? undefined : 'shun-say'}>{cutAfter(s, '，；：').map((x, k) => <span key={k} className="nobr">{tidy(x)}</span>) /* 一小句一小句折行，不把「不顺 9 天」拆成「不｜顺 9 天」 */}</p>)}
+        <h3>黄历那天说的，你过得怎样</h3>
+        <ul className="home-rows">{rows.map((r) => <li key={r.d}><span className="shun-row"><b>{md(r.d)}</b><b>{r.me}</b></span><small>{cutAfter(wait && !all[r.d].s ? '正在取…' : r.huang, '，；').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small></li>)}</ul>
         {!birth && <p>{tidy(`${askSide(jia) ? '点一下你是丈夫还是妻子' : '填上生日'}，每天才有哪样顺、哪样缓，才对得出准不准。`)}<a href={askSide(jia) ? '#/today' : '#/today?jia=1'}>{askSide(jia) ? '去今日页点' : '填生日'}<span className="go" aria-hidden="true"> ›</span></a></p> /* N03g-1 */}
-      </section>
+      </section>}
+      {rows.length > 0 && cal}
       {Object.keys(all).length >= 30 && <Year all={all} today={today} />}
       {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2><ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${md(d)}，${SHUN_WORD[x.v]}`)}</b><small>{tidyUser(x.n!)}</small></span></li>)}</ul></section>}
       {((m) => m && <MonthImage m={m} now={today.slice(0, 7)} />)(shunMonth(all, today, zhi))}

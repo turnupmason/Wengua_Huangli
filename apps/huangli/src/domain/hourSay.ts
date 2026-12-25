@@ -20,7 +20,7 @@ export const farHour = (h: { notes?: string[] }) => !!h.notes?.some((n) => n.sta
  */
 export const farAvoid = (hours: ZiliaoHour[], skip?: { has(zhi: string): boolean }): string[] => hours.filter((h) => farHour(h) && !/凶/.test(h.verdict) && !jieTag(h) && !skip?.has(h.zhi)).map((h) => h.zhi);
 /** 「出远门」那一行：避开哪几个时辰。abroad：人在海外说飞机、火车（r17-10）；must：前面已说「非走不可的」。 */
-export const farRowSay = (far: string[], abroad = false, must = false) => `${abroad ? '坐飞机、坐火车、开车' : '坐车、开车、坐高铁'}${must ? '的' : '出远门的，'}避开${far.length ? `${far.join('、')}时；标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
+export const farRowSay = (far: string[]) => `避开${far.length ? `${far.join('、')}时，标「凶」的也别挑` : '标「凶」的时辰就行'}。`;
 export const isNightHour = (zhi: string) => '亥子丑寅'.includes(zhi);
 /** 交节注意先写办事地钟点，括号里的北京时间不参与时辰显示。 */
 export function jieClock(h: { notes?: string[] }) {

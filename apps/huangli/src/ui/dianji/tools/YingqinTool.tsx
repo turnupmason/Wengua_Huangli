@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { tidy } from '../../tidy';
+import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaCard';
 import { yingqin, type Yingqin } from '../../../domain/yingqin';
 import { ZHI } from '../../../domain/ganzhi';
@@ -11,7 +12,7 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
 import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
-import { Answer, Basis, More, Todo } from '../answer';
+import { Answer, More, Todo } from '../answer';
 import { cnDate } from '../Tools';
 import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { DateBox } from '../../DateBox';
@@ -102,18 +103,18 @@ export default function YingqinTool() {
               <Answer
                 tone="ji"
                 head={head1}
-                say={tidy(`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。说的是人面朝哪边，和婚车往哪边开不是一回事。`)}
+                say={`接亲那天，婚车停好后，新娘面朝${res.jiao}上车、下车，老讲究图个吉利${both(res.jiao)}。说的是人面朝哪边，和婚车往哪边开不是一回事。`}
                 rows={rows.map(([k, v, sub]) => [k, <>{v}<small>{tidy(sub)}</small></>])}
               />
               <Todo
                 items={[
-                  '接亲前跟司机、伴娘说一声方向，到时用手机指南针对一下。',
-                  '布置婚房、摆拜堂的位置时，站在屋子正中，用手机指南针定方向。',
+                  tidy(['接亲前跟司机、伴娘说一声方向，到时', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '喜', name: '上下车面朝的一边', at: res.jiao, done: '新娘面朝这边' }]}>打开罗盘</CompassGo>, '对一下。']),
+                  tidy(['布置婚房、摆拜堂的位置时，站在屋子正中，', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '床', name: '床头', at: res.chuang.zuo, where: dirOf(res.chuang.zuo), done: '床头靠这边' }, { mark: '头', name: '天狗头', at: head.zhi, where: dirOf(head.zhi), done: '进门、拜堂别踩这一处' }, { mark: '尾', name: '天狗尾', at: tail.zhi, where: dirOf(tail.zhi), done: '进门、拜堂别踩这一处' }]}>打开罗盘</CompassGo>, '定方向。']),
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
                   ...(tbFang ? [`路只能往${tbFang}走的，照常走，稳稳当当接到人就好。`] : []), // 余项 9
                 ]}
               />
-              <ShareBar key={JSON.stringify(ran)} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
+              <ShareBar key={`s${JSON.stringify(ran)}`} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
               <More title="这些方向是怎么定的（书上的说法）">
                 <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
                 <h4>上车、下车</h4>
@@ -137,7 +138,6 @@ export default function YingqinTool() {
                   </table>
                 </div>
               </More>
-              <Basis>{tidy('出处：《诹吉便览》《协纪辨方书》《星历考原》。都是旧时的婚俗讲究；各地习俗不同，以当地长辈的说法为准。')}</Basis>
             </>
           );
         })()}

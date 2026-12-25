@@ -4,7 +4,7 @@
  * 给空：这天有平常人会办的宜，或那句里已经说到大事怎样、按他算也没有哪件能办。
  */
 import { showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
-import { commonYi, nice, onDay } from './digest';
+import { bigLeft, commonYi, nice, onDay } from './digest';
 import { DAY_TIPS, homeSay, homeYi, type Home } from './homeSay';
 import type { Talk } from './talk';
 import { yearEnd } from './nearBest';
@@ -23,8 +23,8 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   const free = !home?.done?.('理发', f.date) && !home?.sad?.(f.date) && !home?.days.some((x) => x.date >= f.date && x.event !== 'titou');
   const no = smallOff(tiers, { night: o.night }).includes('理发'), ok1 = (o.h ?? 0) < 18 && /吉/.test(tiers.titou ?? '');
   const hair = !care || !free ? '' : no ? (rare ? '' : '理发改天') : o.cut ? `理发${o.cut}` : ok1 ? '理发可以' : '';
-  const ok = (o.h ?? 0) >= 20 ? [] : nice(homeYi(home, f.date, bigOk(tiers))); // 只举首句认的那几样，安床、买房不举（L01-3）。 晚上 8 点起不算今天，和选日子一样（r27d-2） // 怀着孩子的不举安床、搬家，签过、搬过的不再劝（16-I），和提醒一样
-  if (/大事|另挑|换一天|往后放/.test(say) || (!bad && common.length)) return [/大事/.test(say) && !/冲/.test(say) && ok.length ? `不过${ok.slice(0, 2).join('、')}还能办` /* 那句叫他大事往后放，按他算又有能办的，一起说清（N11g-1） */ : '', hair].filter(Boolean).map((x) => `${x}。`).join('');
+  const left = bigLeft({ yi: common, bad, ok: (o.h ?? 0) >= 20 ? [] : nice(homeYi(home, f.date, bigOk(tiers))) }), ok = left ?? []; // 说到什么范围和通知同一处定（digest.ts）。只举首句认的那几样，安床、买房不举（L01-3）。 晚上 8 点起不算今天，和选日子一样（r27d-2） // 怀着孩子的不举安床、搬家，签过、搬过的不再劝（16-I），和提醒一样
+  if (/大事|另挑|换一天|往后放/.test(say) || !left) return [/大事/.test(say) && !/冲/.test(say) && ok.length ? `不过${ok.slice(0, 2).join('、')}还能办` /* 那句叫他大事往后放，按他算又有能办的，一起说清（N11g-1） */ : '', hair].filter(Boolean).map((x) => `${x}。`).join('');
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
   // 前面那句长的，这半句写短些：不多占一行，宜忌留在首屏；上面标签写过逢什么的，也不再说
@@ -36,8 +36,8 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
 
 const DONE_BY_NIGHT = new RegExp(`，(证件带好，沉住气|放宽心，慢慢来|好好说，慢慢来|${DAY_TIPS.join('|')})`);
 /** 今日页首句整句：t 是当天那句话，后面接大事那半句。fest：节俗一句页面上已经另起一行了，这里不重说。day：「今天」「明天」「这天」；h：看的是今天，此刻几点。 */
-export function leadLine(t: Pick<Talk, 'say'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string; h?: number; /** 好钟点已经过了的几件：不再说「还能办」「可以」（N34g-3） */ gone?: EventId[]; cut?: string; told?: boolean } = {}): string {
+export function leadLine(t: Pick<Talk, 'say' | 'mute'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string; h?: number; /** 好钟点已经过了的几件：不再说「还能办」「可以」（N34g-3） */ gone?: EventId[]; cut?: string; told?: boolean } = {}): string {
   // 晚上八点以后不再叫他「别忘了去」（N16-8）「证件带好」（L01-U）；考试、看病、自己的私事傍晚就办完了，六点起说辛苦了（N23g-6）
   const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day).replace(/，别忘了去/, (x) => ((o.h ?? 0) < (/理发|染发|烫发|做头发/.test(t.say) ? 18 : 20) /* 理发多半下班前就剪了（r02-P、N16-8） */ ? x : t.say.includes('理发') ? '，剪了吗？' : /染发|烫发|做头发/.test(t.say) ? '，做了吗？' : '，办了吗？')).replace(DONE_BY_NIGHT, (x) => ((o.h ?? 0) < (/考|面试|记下的事/.test(t.say) ? 18 : 20) /* 上面已经在问「考过了」（r06-N6） */ ? x : '，辛苦了')).replace('？。', '？');
-  return `${say}${bigLine(f, yi, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`;
+  return t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`;
 }

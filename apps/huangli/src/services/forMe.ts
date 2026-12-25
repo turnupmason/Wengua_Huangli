@@ -8,6 +8,7 @@ import { fetchOften } from './api';
 import { digest, homeNow } from './digest';
 import { doneDates, isSmall, withSoon } from './homeLine';
 import { readDrive } from './drive';
+import { elderly } from './family';
 import { gzFor, loadStore, meBirth, type Jia, jiaDue } from './jia';
 import { daysTo } from './picked';
 import { dayNo } from '../domain/dayTip';
@@ -40,7 +41,7 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const road = (f: ForMe): ForMe => (!car ? f : rough.has(f.date) ? { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: '缓一缓' as const /* 出远门是凶，和首句同一个意思（N18-A） */, say: roadSay(car.get(f.date) ?? '', 'bad', true).replace('，', '') /* 小格不在逗号处断开 */ || '定了的照走，慢一点', alt: undefined } : x)) } : { ...f, items: f.items.map((x) => (x.kind === 'men' ? { ...x, word: x.word === '缓一缓' ? '照常' as const : x.word /* 首句已说今天出远门行不行，这格不再另给一个答案 */, say: `${car.get(f.date) ? `避开 ${car.get(f.date)}上路` : '几点上路都行'}${x.word === '缓一缓' ? '，开慢一点，困了就歇' : ''}`, alt: undefined } : x)) });
   // 存了 TA 的：TA 想静一静那天，「和人」那格不叫人约饭，说的多半就是 TA（N17-B）
   const ta = birth === meBirth(jia ?? curJia()) ? closeTa() : null;
-  const quiet = ta && ta.birth !== birth ? new Set((await forMeDays(ta.birth, from, n, {})).filter((f) => f.items.find((x) => x.kind === 'ren')!.word === '缓一缓').map((f) => f.date)) : undefined;
+  const quiet = ta && ta.birth !== birth && !elderly(ta.name) /* 自己爸妈不说「改天再约」（r08h-3） */ ? new Set((await forMeDays(ta.birth, from, n, {})).filter((f) => f.items.find((x) => x.kind === 'ren')!.word === '缓一缓').map((f) => f.date)) : undefined;
   const shy = (f: ForMe): ForMe => (!quiet?.has(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'ren' && x.word === '顺' ? { ...x, not: true as const, alt: undefined, say: [`见别的朋友正好，${ta!.name}改天再约`, `别的朋友都好约，让${ta!.name}歇歇`, `约个老同学正好，${ta!.name}过两天再约`, `亲戚、老朋友都好见，今天先不约${ta!.name}`, `见见别的朋友，${ta!.name}那边不急`][dayNo(f.date) % 5] /* 一个月四回同一句（N06f-4）；不说「见谁都顺」，下一行正叫他少约这位（N17g-6） */ } : x)) });
   return all.map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...G(birth), ...(lead && birth !== lead ? { not: saidOf(forMe(lead, x.date, x.tiers, { ...now(x.date), ...G(lead) })) } : {}) })).filter((x): x is ForMe => !!x).map(road).map(shy).map((f) => (!h.away?.(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' && x.word === '缓一缓' ? { ...x, word: '照常' as const, say: '人在外面，路上慢一点', alt: undefined } : x)) })) /* 已经在外面的不劝他别出门（r25f-5） */;
 }

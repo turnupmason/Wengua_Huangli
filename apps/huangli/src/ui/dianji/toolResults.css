@@ -53,7 +53,7 @@
 .dj-tt small { display: block; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-more2 { border-top: 1px solid var(--rule); }
 .dj-more2:last-of-type { border-bottom: 1px solid var(--rule); }
-.dj-more2 + .dj-more2 { margin-top: 0 !important; }
+.dj-tool .dj-result > .dj-more2 + .dj-more2 { margin-top: -12px; } /* 抵掉结果区 grid 的 12px 行距：原来每条底下多出 12px，字不在两条线正中 */
 .dj-more2 > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .dj-more2 > summary::-webkit-details-marker { display: none; }
 .dj-more2 > summary::after { content: '展开'; margin-inline-start: auto; font-weight: 400; font-size: var(--fs-sm); color: var(--mo-2); }
@@ -110,6 +110,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
 .app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
 .app .dj-result :is(.alm-nw, .dj-ph) .alm-nw { white-space: nowrap; } /* 里面的「60 天」仍不拆 */
+.app .dj-ans-say .alm-nw { display: inline; white-space: nowrap; } /* 大字按词包（tidyWords）：行内块后面的「）。」会掉到下一行行首 */
 .app .dj-result td .alm-nw { display: inline; white-space: nowrap; } /* 表格里仍整项不拆，列宽按它撑开 */
 /* 第十轮 p18-10：书名号收尾挤半格（.pq-x 负边距），Safari 算小段宽度时少半格，「《素问》」被挤成两行、出处像拆成几小列——带它的小段不折；320 宽屏照旧可折 */
 @media (min-width: 361px) { .app .dj-result .alm-nw:has(.pq-x) { white-space: nowrap; } }
@@ -177,7 +178,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 结论表左栏 6em 放不下「《诹吉便览》说宜」，末字孤行：放宽到 7.5em */
 @supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 7.5em minmax(0, 1fr); } }
 /* 禁用且已勾上的复选框深色下灰底灰勾看不出勾了：保留勾的颜色，只降透明度 */
-.app input[type='checkbox']:disabled { accent-color: var(--mo); opacity: .6; }
+.app input[type='checkbox']:disabled { opacity: .6; }
 /* 解梦「先看这个梦要不要解」每行 28px 高，手指点不准：每行至少 44px，勾选框和第一行字对齐 */
 .dj-zhun-q li { margin: 0; }
 .dj-zhun-q label { min-height: 44px; padding-block: 10px; box-sizing: border-box; gap: 10px; cursor: pointer; }
@@ -187,7 +188,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 结论表 dd 里的说明在手机上 12–13px、一写三四行，中老年读着吃力：和正文同字号、常规字重 */
 .dj-ans-rows dd small { font-size: var(--fs-md); line-height: 1.6; margin-top: 2px; }
 /* 「展开」折叠条第一条比后面高 13px：上下内距一致 */
-.dj-more2 > summary { min-height: 52px; padding-block: 0; }
+.dj-more2 > summary { min-height: 52px; padding-block: 14px; } /* 折成两行的上下也留 14px，不贴线（r26h） */
 .dj-more2 { margin-top: 18px; }
 .dj-tt:has(> li.is-on) > li { padding-inline: 14px; } /* 第十轮复测 p25-9：左边的杠压住「吉」标签 */
 .dj-tt > li.is-on { border-radius: 10px; /* 第十轮 p25-9：不往两边多出一截，和别的行同宽 */ background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
@@ -234,6 +235,7 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 /* 第十轮 p25-2：小六壬「我的占问」 */
 .app .xl-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
 .app .xl-when input { box-sizing: border-box; min-width: 11em; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+.app .xl-asks > .dj-basis { margin: 0 0 12px; } /* 句子里的下划线不贴着下面那条横线（L01h） */
 .app .xl-asks ul { list-style: none; margin: 0; padding: 0; }
 .app .xl-asks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
 .app .xl-asks li > p { flex: 1 1 14em; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--mo); }
@@ -260,7 +262,7 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .dj-ml .dj-cards li + li { border-top: 1px solid var(--rule); }
 /* g4-40：「《周公解梦》没有对上」原是夹在折叠行中间的一句裸字：和折叠行同高同线，右边灰字 */
 /* g5-36、g5-28：「丈夫的生日」「清空对方」、神诞「常查的神」这类快捷按钮原和分享、表单按钮一样重——小号胶囊，紧贴所属字段 */
-.app .dj-tool .dj-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -12px 0 0; }
+.app .dj-tool .dj-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -12px 0 0; }
 .app .dj-tool .dj-chips button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.4 var(--sn); cursor: pointer; }
 .app .dj-tool .dj-chips button:disabled { opacity: .5; cursor: default; }
 .app .dj-tool .dj-chips > span { flex-basis: 100%; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
