@@ -59,6 +59,7 @@ export function yueTitle(m: YueMonth, who = '你'): string {
 }
 export async function yueIcs(z: string, who = '你'): Promise<IcsDay[]> {
   const now = nowClock(), xs = await yueOf(z, yueMonths(now.day, now.h), who, now.day);
+  if (xs.some((m) => !m.good)) throw new Error('好日子没取全'); // 这份要用一年，缺了好日子的不发，钮上请他再点一次
   return xs.map((m, i): IcsDay => {
     const said = (r: { date: string; name: string }) => `${day(r.date)}${r.name}`;
     return {

@@ -19,7 +19,7 @@ import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Seaso
 import { isSang } from '../domain/plain';
 import { hushed, isSecret } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
-import { apiBase, fetchHour, fetchOften, readCalendar, tzName } from './api';
+import { apiBase, fetchAgain, fetchHour, fetchOften, readCalendar, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, homeNow, mineHours } from './digest';
 import { driveDays, driveSays, goAt, readDrive, trips } from './drive';
@@ -247,7 +247,7 @@ export async function goodOf(dates: string[]): Promise<Set<string> | undefined> 
   const xs = [...new Set(dates)].sort(), out = new Set<string>();
   try {
     for (let i = 0; i < xs.length; i += 16) {
-      const r = await fetch(`${apiBase()}/api/almanac/digest?on=${xs.slice(i, i + 16).join(',')}`);
+      const r = await fetchAgain(`${apiBase()}/api/almanac/digest?on=${xs.slice(i, i + 16).join(',')}`);
       if (!r.ok) return undefined;
       for (const d of ((await r.json()) as { ji?: string[] }).ji ?? []) out.add(d);
     }

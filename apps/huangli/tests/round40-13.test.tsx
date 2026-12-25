@@ -343,6 +343,9 @@ describe('r24：小心的日子、立春、每月一条，点回来按属相接�
     expect(feb.title).toMatch(/14日（周日）/); expect(xs[3].title.replace(/5日清明/, '')).not.toMatch(/[^1]5日/); expect(xs[7].title).not.toMatch(/16日（/);
     for (const i of [4, 6, 10]) expect(xs[i].title).toMatch(/月：\d+日[^冲；]{2,}；/);
     for (const x of xs) { expect(decodeURIComponent(x.url!)).toMatch(/#\/yue\?m=2027-\d\d&sx=丑&from=cal$/); expect(x.title).not.toMatch(/undefined|NaN/); }
+    // 网断了：不发一份没有好日子、却要用一年的文件
+    const real = fetch; vi.stubGlobal('fetch', async (u: RequestInfo | URL, i?: RequestInit) => { if (/digest/.test(String(u))) throw new Error('断网'); return real(u, i); });
+    await expect(yueIcs('丑')).rejects.toThrow(); vi.stubGlobal('fetch', real);
     const text = icsCalendar(xs);
     expect(text).toMatch(/DTSTART:20270201T200000/); expect(text.match(/BEGIN:VALARM/g)).toHaveLength(12);
   }, 120_000);
