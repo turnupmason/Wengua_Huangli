@@ -35,7 +35,11 @@ describe('只填了坟向（19-D）', () => {
   it('写「按坟的朝向」，不写「我家」', async () => {
     localStorage.setItem('huangli.fen', '"子"');
     const c = page('2026-12-24', '09:00');
-    await until(() => expect(T(c, '.leaf-ji-note')).toMatch(/扫墓祭墓，按坟的朝向不算吉日/));
+    // 第三十三批第 1 组：这句挪进「其余 N 件事」里头，点开才看
+    await until(() => expect(c.querySelector('.leaf-rest')).not.toBeNull());
+    const more = c.querySelector<HTMLDetailsElement>('.leaf-rest')!;
+    more.open = true; fireEvent(more, new Event('toggle'));
+    await until(() => expect(T(c, '.leaf-rest')).toMatch(/扫墓祭墓，按坟的朝向不算吉日/));
   }, 60_000);
 });
 

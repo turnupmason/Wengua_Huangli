@@ -147,8 +147,8 @@ describe('看别的日子、别人用不上的话', () => {
   it('没怀孕的，胎神那几句收在里面；不写「看星宿合适，看星期缓一天」（N23-7）', async () => {
     const p = await open({ at: '2027-01-23T10:00', jia: ME('1997-08-12') });
     expect(p.txt).not.toMatch(/看星宿合适|看星期缓/);
-    const fold = [...p.el.querySelectorAll('details')].find((x) => /胎神是什么/.test(x.textContent ?? '')), ask = [...p.el.querySelectorAll('button')].find((x) => /有孕妇/.test(x.textContent ?? ''));
-    expect(!ask || !!fold?.contains(ask)).toBe(true);
+    const ask = [...p.el.querySelectorAll('button')].find((x) => /有孕妇/.test(x.textContent ?? ''));
+    expect(!ask || ask.closest('details')?.open === false).toBe(true); // 第三十三批第 1 组：胎神自己一行，问的那颗收在它里头
   }, 30_000);
   it('做七的 49 天里哪儿都不推理发（N26-2）', async () => {
     for (const at of ['2027-01-05T10:00', '2027-01-20T21:10', '2027-02-02T10:00']) {
@@ -200,7 +200,7 @@ it('半年的首句念一遍：同一件事不说两回，「也适合」接得�
 }, 90_000);
 
 it('约小雅更好的那天：周日晚上响的写「下周五」，和首页同一个叫法（N17g-10）', async () => {
-  const p = await open({ ...N17, at: '2027-01-10T21:05' }), days = async (b: string) => (await import('../src/services/forMe')).forMeDays(b, '2027-01-10', 10, {});
+  const p = await open({ ...N17, at: '2027-01-10T21:05', act: tap(/^明天.*小雅/) }), days = async (b: string) => (await import('../src/services/forMe')).forMeDays(b, '2027-01-10', 10, {});
   const n = duoNotes(await days('2001-08-14'), await days('2002-11-05'), '小雅').find((x) => x.d === '2027-01-10')!;
   expect(p.txt).toContain('不急的，下周五更好'); expect(`${n.title}。${n.body}`).toMatch(/^下周约小雅：.*。.*周五.*更好/); // 周日晚上那条整条说的都是下周
 }, 60_000);
