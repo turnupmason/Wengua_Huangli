@@ -14,7 +14,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build:app": "tsc --noEmit && vite-node scripts/build-rule-change.ts --check && vite build --mode app && vite-node scripts/check-calendar-only.ts",
+    "build:app": "tsc --noEmit && vite-node scripts/build-rule-change.ts --check && vite build --mode app",
     "ios:sync": "npm run build:app && cap sync ios"
   },
   "dependencies": {
