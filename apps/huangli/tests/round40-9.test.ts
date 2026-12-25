@@ -1,9 +1,11 @@
 // 第三十三批第 9 组：说明文字逐条对书（改错的地方各留一条，免得改回去）
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { eventMonth } from '../server/almanac';
 import { dayFacts, baishiJi } from '../server/yuxiaji';
 import { GLOSS, JIANCHU_SAY, plainLine } from '../src/domain/plain';
 import { JIESU, todayZiliao } from '../server/today-extra';
+import { say } from '../src/domain/say';
 import { shenPlain } from '../src/domain/shenPlain';
 import { whyAsk } from '../src/domain/whyAsk';
 
@@ -131,5 +133,22 @@ describe('9.01 典籍表格里印错的格子', () => {
     const s = doc('dianji/B013-表.md');
     expect(s.includes('|法|冬至後第三戌|') && s.includes('王侯腊（冬至後第三戊，')).toBe(true);
     expect(s.match(/这部书两处写法不同/g)).toHaveLength(2);
+  });
+});
+
+describe('9.05 「《某某》说」照原书', () => {
+  it('安碓磨：《星历考原》「修碓硙」只忌建破平收，闭日是「穿井」「开渠」忌的', () => {
+    const L = doc('dianji/B008-表.md').split('\n');
+    const ji = (n: string) => L.find((l) => l.startsWith(`| ${n} |`))!;
+    expect(ji('修碓硙')).not.toMatch(/闭/);
+    expect(ji('穿井')).toMatch(/闭/);
+    const rows = eventMonth('2027-03', 'andui').days.filter((d) => d.jianchu === '闭');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const d of rows) expect(JSON.stringify(d)).not.toContain('安碓磨忌');
+  });
+  it('猖鬼日：别的书也有，日子不同、只忌上任应试，不说「别的书没这说法」', () => {
+    const s = say('这天是《造命宗镜集》说的「猖鬼日」，书说百事不宜，别的书没这说法，只提醒');
+    expect(s).toContain('《鳌头通书》等书的猖鬼日是另外几天，只忌上任、应试');
+    expect(doc('knowledge/zeri/B013/part4-丧葬与山向.md').includes('猖鬼败亡：戊辰 戊寅 戊子 戊午 辛巳 辛丑 己丑 己亥 庚戌 壬戌 丁卯，忌上官应试出兵')).toBe(true);
   });
 });
