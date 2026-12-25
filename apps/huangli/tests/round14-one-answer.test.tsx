@@ -292,7 +292,7 @@ describe('甲组各条，一条一句', () => {
       const [her, hers] = [await forMeDays(jia.nvBirth!, d, 8, jia), (await forMeDays(ta.birth, d, 1, {}))[0]];
       const duo = duoSay(her[0], hers, ta.name, '今天');
       const r = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />), c = r.container;
-      await until(() => { expect(T(c, '.leaf-foryou')).toContain(flat(her[0].items[0].word)); expect(T(c, '.ta-line')).toContain(flat(duo)); });
+      await until(() => { expect(T(c, '.leaf-foryou')).toContain(flat(her[0].items[0].word)); expect(T(c, '.ta-line')).toContain(flat(duo).replace(/^今天/, '')) /* 话里没名字的，行头写「今天和小雅」 */; });
       for (const x of her[0].items) expect(cellOn(c, x), `${d} ${x.say}`).toBe(true);
       expect((await dayFacts(d)).f, d).toBe(cellCode(her[0].items));
       const w = await weekOfDays(d, jia), meet = w.things.find((x) => x.event === 'yanke')!;
