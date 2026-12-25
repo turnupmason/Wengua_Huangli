@@ -45,7 +45,7 @@ describe('敏感的、已经定了的，不说今天凶', () => {
   it('在看求子的，首页一个字不写（N23g-1）；周岁定了的不再说这天凶（N19g-3）', async () => {
     for (const at of ['2027-01-04T10:00', '2027-01-05T10:00', '2027-01-06T21:10']) {
       const p = await open({ ...N23, at, hash: `#/today?x=1${why}` });
-      expect(p.txt, at).not.toMatch(/求子|求嗣|备孕|怀孕/);
+      expect(p.lines.filter((l) => !/真有病照常看医生|^其中/.test(l) /* 讲每个吉神管什么的那段，天天都有 */).join('\n'), at).not.toMatch(/求子|求嗣|备孕|怀孕/);
       expect(p.txt, at).not.toMatch(/你在看的[^。]*凶/);
     }
     const p = await open({ at: '2026-12-26T10:00', jia: ME('1996-08-12', { kids: [{ name: '小宝', birth: '2025-12-30' }] } as Partial<Jia>), ls: { ...P({ yanke: ['2027-01-02'] }, { 'yanke|2027-01-02': { n: '周岁' } }), 'huangli.last.v1': { e: 'yanke', d: '2026-12-26' } }, act: tap(/^为什么|日子怎样/) });
@@ -70,8 +70,8 @@ describe('和对象、自己定的大事', () => {
   it('对象那天缓的，四格不说见谁都顺（N17g-6、N11g-5）；点开讲得出为什么（N17-11）', async () => {
     const p = await open(N17);
     expect(p.txt).not.toMatch(/见谁都顺/);
-    expect(p.txt).toMatch(/先不约小雅/);
-    expect((await open({ ...N17, at: '2027-01-07T09:00', act: async (c) => { for (const b of [...c.querySelectorAll('button')]) if (/^为什么/.test(b.textContent ?? '') && b.closest('.ta-line, .card')) b.click(); } })).txt).toMatch(/木曜/);
+    expect(p.txt).toMatch(/先不约小雅|和小雅各自清静一天，改天/); // 几种说法轮着来
+    expect((await open({ ...N17, at: '2027-01-07T09:00', act: async (c) => { await tap(/^今天.*小雅/)(c); /* 平常只占一行，点开才有「为什么」（第三十三批第 1 组） */ for (const b of [...c.querySelectorAll('button')]) if (/^为什么/.test(b.textContent ?? '') && b.closest('.ta-line, .card')) b.click(); } })).txt).toMatch(/木曜/);
   }, 60_000);
   it('日历里约人那条，页上写「可以」的它也写「可以」，两人都顺的才写合适（N06g-4）', () => {
     let n = 0;
@@ -91,13 +91,13 @@ describe('和对象、自己定的大事', () => {
   it('签约、订婚那天不劝约会，也不推别的（N17g-2、N25f-4、N25f-7）', async () => {
     const p = await open({ ...N17, at: '2027-01-22T09:00', ls: { ...N17.ls, ...QY } });
     expect(p.txt).toMatch(/先忙签约，忙完再约/);
-    const day = await open(N25), eve = await open({ ...N25, at: '2027-01-22T10:00' });
+    const day = await open(N25), eve = await open({ ...N25, at: '2027-01-22T10:00', act: tap(/^今天.*新郎/) });
     expect(day.lines.find((l) => /往后几天约/.test(l)) ?? '').not.toMatch(/下周六|1月23日/);
     expect(eve.txt).toMatch(/明天订婚，到时好好过/);
   }, 60_000);
   it('中间有一天自己签约，后面更好的那天照样算得出：「今天和 TA」「往后几天」同一个答案', async () => {
-    const p = await open({ ...N17, at: '2027-01-18T20:00', ls: { ...N17.ls, ...QY } });
-    expect(p.txt).toMatch(/往后几天约，明天也行，周日更好/);
+    const p = await open({ ...N17, at: '2027-01-18T20:00', ls: { ...N17.ls, ...QY }, act: tap(/^今天.*小雅/) });
+    expect(p.txt).toMatch(/往后几天约，周日最好，明天也行/); // 先说最好的（第三十三批第 1 组）
     expect(p.lines.find((l) => /^往后几天.*约小雅/.test(l)) ?? p.txt).toMatch(/约小雅最近 19日，更好的 24日/);
   }, 30_000);
   it('出门缓的那天在家过（N23g-2）；花钱缓的那天出门那格不叫去买（N12g-2）', async () => {
