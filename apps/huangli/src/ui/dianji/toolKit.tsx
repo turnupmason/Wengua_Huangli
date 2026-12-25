@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Rea
 import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
+import { onDesk } from '../../services/deviceZone';
 import { stays } from '../../services/stays';
 import { retryAll, useNetOnce } from '../common';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
@@ -36,7 +37,7 @@ export function phoneNow() {
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
 /** 「手机时间（芝加哥）」；没有中文名的时区只说手机时间。 */
-export const phoneZone = () => { const c = cityName(Intl.DateTimeFormat().resolvedOptions().timeZone); return c === '当地' ? '手机时间' : `手机时间（${c}）`; };
+export const phoneZone = () => { const c = cityName(Intl.DateTimeFormat().resolvedOptions().timeZone); const w = onDesk() ? '电脑时间' : '手机时间'; return c === '当地' ? w : `${w}（${c}）`; };
 /** 朋友从分享链接打开的（#/tuisuan/xiaoliuren?from=1&d=…）：先给看朋友的结果，不扣次数（第十一轮 r38-2）。不是就给 null。 */
 export const friendLink = () => { const p = new URLSearchParams(location.hash.split('?')[1] ?? ''); return p.get('from') === '1' ? p : null; };
 /** 时刻框的值能不能用（第七轮 K19，k8：不认 time 控件的浏览器里能填「9点」，排时辰时报错整页变空）；不能用的按没填算。 */

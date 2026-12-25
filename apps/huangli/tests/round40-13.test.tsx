@@ -221,6 +221,7 @@ describe('p05：日历那条写着的字，点开原样看得到', () => {
   it('放进去的网址带着原话、称呼、属相，不带生日；清空以后点开先看到原话，点一下发给他，一张表填完全回来', async () => {
     let p = await visit('#/today', '2026-12-26T10:00', TA);
     take();
+    await p.tap(/^今天.*学长/); // 约 TA 平常只占一行，点开才有放日历那颗（第三十三批第 1 组）
     await p.tap(/周末哪天见，放进手机日历/);
     const text = (await file()).text, urls = [...text.matchAll(/\nURL:(\S+)/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThan(3);

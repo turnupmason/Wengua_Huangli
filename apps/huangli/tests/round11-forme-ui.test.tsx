@@ -79,9 +79,9 @@ describe('今天对你', () => {
     put(COUPLE);
     const { container: c } = render(<><ForMe date={TODAY} /><ForMeAhead onDay={go} /></>);
     await ready(c);
-    await waitFor(() => expect(text(c, '.fm-ahead')).toContain('明天对你'));
+    await waitFor(() => expect(text(c, '.fm-ahead')).toContain('往后几天')); // 「明天对你」「往后 7 天」并进这一行（1.33）
     fireEvent.click(within(c as HTMLElement).getByText('看妻子的'));
-    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子平常小事看这里，大事看上面看你的/); expect(text(c, '.fm-ahead')).toContain('明天对妻子'); });
+    await waitFor(() => { expect(text(c)).toMatch(/^今天对妻子平常小事看这里，大事看上面看你的/); });
     await ready(c);
     fireEvent.click(c.querySelector('.fm-four button')!);
     expect(c.querySelector('.fm-why a')!.getAttribute('href')).toBe(`#/tuisuan/suyao?d=${TODAY}&p=nv`);
@@ -96,12 +96,11 @@ describe('今天对你', () => {
 });
 
 describe('往前看', () => {
-  it('免费：明天一句、往后几天（有得挑才写）；往后 7 天点开就看得到，第 8–30 天写明会员，点了才去开通（D-0042：r10-7、r14-4、L04-8）', async () => {
+  it('免费：往后几天一行，点开往后 7 天就看得到，第 8–30 天写明会员，点了才去开通（D-0042：r10-7、r14-4、L04-8）', async () => {
     put({ name: '我', single: true, birth: '2003-07-09' } as Jia);
     const { container: c } = render(<ForMeAhead onDay={go} />);
-    await waitFor(() => expect(text(c, '.fm-ahead')).toMatch(/明天对你.*(往后几天.*挑.*)?往后7天/), { timeout: 8000 });
-    fireEvent.click(c.querySelector('.fm-ahead button')!);
-    expect(go).toHaveBeenCalledWith('2026-12-23');
+    await waitFor(() => expect(text(c, '.fm-ahead')).toMatch(/^往后几天/), { timeout: 8000 });
+    expect(c.querySelectorAll('.fm-ahead > :is(button, a)')).toHaveLength(1);
     fireEvent.click(c.querySelector('.fm-more')!);
     await waitFor(() => expect(c.querySelectorAll('.fm-30 tbody tr').length).toBe(7), { timeout: 15000 });
     expect(asked).not.toHaveBeenCalled();

@@ -33,17 +33,20 @@ function Wait({ title, children, onClose }: { title: string; children: ReactNode
   );
 }
 
+/** from、className：整行就是一颗钮（首页财神那行）。from 是方位的出处在哪：没有罗盘的点了去那儿，有的在罗盘底下留一条过去（D-0047 第 150 条）。 */
 /** or：写在句子中间的，给没有罗盘的设备换上的字（「用手机指南针」）；不给的自成一行，带 ›，没有罗盘就不出。 */
-export function CompassGo({ children, or, ...p }: CompassProps & { children: string; or?: string }) {
+export function CompassGo({ children, or, from, className, ...p }: CompassProps & { children: ReactNode; or?: string; from?: () => void; className?: string }) {
   const btn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<{ grant: Promise<boolean> | null } | null>(null);
   const { Component: Dial, error } = Compass.useChunk(!!open);
-  if (!canCompass()) return or ?? null;
+  if (!canCompass()) return from ? <button type="button" className={className} onClick={from}>{children}</button> : or ?? null;
   const close = () => {
     setOpen(null);
     popLayer();
     btn.current?.focus({ preventScroll: true });
   };
+  // 先退掉打开时压的那条记录，再滚过去：反过来的话，返回会把页面拉回原处
+  const leave = from && (() => { window.addEventListener('popstate', () => setTimeout(from), { once: true }); close(); });
   const start = () => {
     const D = DeviceOrientationEvent as unknown as { requestPermission?: (absolute: boolean) => Promise<string> };
     setOpen({ grant: D.requestPermission ? D.requestPermission(true).then((r) => r === 'granted', () => false) : null });
@@ -51,9 +54,9 @@ export function CompassGo({ children, or, ...p }: CompassProps & { children: str
   };
   return (
     <>
-      <button ref={btn} type="button" className="dj-inline" style={{ paddingInline: 0, marginInline: 0, ...(!or && { display: 'block', minHeight: 44, border: 0, background: 'none', textAlign: 'start' }) } /* 自成一行的：和上一行字对齐，不长成表单里的框钮 */} onPointerDown={() => void Compass.preload()} onClick={start}>{children}{!or && <span className="go" aria-hidden="true"> ›</span>}</button>
+      <button ref={btn} type="button" className={from ? className : 'dj-inline'} style={from ? undefined : { paddingInline: 0, marginInline: 0, ...(!or && { display: 'block', minHeight: 44, border: 0, background: 'none', textAlign: 'start' }) } /* 自成一行的：和上一行字对齐，不长成表单里的框钮 */} onPointerDown={() => void Compass.preload()} onClick={start}>{children}{!or && !from && <span className="go" aria-hidden="true"> ›</span>}</button>
       {open && (Dial
-        ? <Dial {...p} grant={open.grant} onPick={p.onPick && ((deg) => { p.onPick!(deg); close(); })} onClose={close} />
+        ? <Dial {...p} onFrom={leave} grant={open.grant} onPick={p.onPick && ((deg) => { p.onPick!(deg); close(); })} onClose={close} />
         : <Wait title={p.title} onClose={close}>{error ?? <Opening name="罗盘" />}</Wait>)}
     </>
   );

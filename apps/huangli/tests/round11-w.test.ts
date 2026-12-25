@@ -36,7 +36,7 @@ describe('按月看吉日', () => {
     expect(status).toBe(200);
     expect(t).toMatch(/\d+月\d+日（周[一二三四五六日]）/);
     expect(t).toMatch(/冲[鼠牛虎兔龙蛇马羊猴鸡狗猪]|往后最近/);
-    expect(t).toContain('有书说忌的不算好日子');
+    expect(t).toContain('有书说忌的就往下降') /* 原写「不算好日子」：《剋择讲义》只说稍有不利的那天仍可能是次吉（第三十三批，5 月 24 日开业），说准 */;
     expect(t).not.toMatch(INNER);
     expect(t).not.toContain('最准');
     expect(html).toContain(`<link rel="canonical" href="https://wengualabs.com/huangli/zeri/${slug}/2027-01">`);
@@ -86,7 +86,7 @@ describe('分享链接', () => {
     expect(h).toContain('og:title" content="2027年1月23日（周六）搬家：上吉');
     expect(open('/s/chuxing/2027-02-20')!.html).not.toContain('黑道'); // 这天出行上吉、日子是黑道日
     expect(h).toContain('og:image" content="https://wengualabs.com/huangli/app/s/card/2027-01-23-0.png"'); // 第十一轮 r38-7：配图写那天日期和等级（原来都是同一张 og.png）
-    expect(open('/s/kaiye/2027-02-09')!.html).toMatch(/og:description" content="[^"]*这天不宜开业，往后最近的好日子是4月5日（周一，逢清明）/);
+    expect(open('/s/kaiye/2026-12-25')!.html).toMatch(/og:description" content="[^"]*这天不宜开业，往后最近的好日子是2027年4月5日（周一，逢清明）/); // 原拿正月初四当例子，那天照习俗开工，不再说「不宜」（round40-7b）
     expect(open('/s/today/2026-12-24')!.html).toContain('og:title" content="2026年12月24日（周四）黄历：宜');
   });
   it('分享人按自己家算的等级不同：标题不写等级，也不照抄网址', () => {

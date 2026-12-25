@@ -69,7 +69,7 @@ export const OLD_NAME: Record<string, string> = {
 };
 // 标签服从总评（第三轮 A-02、A-03）：诸事不宜、破日旁不挂绿色「吉利」；黑道日而仍有宜办的事，不说「不太吉利」
 /** soft：首句说大事另挑、放一放的那天，黄道日只留名称，不写「吉利」「容易办成」（N19-5：绿牌说吉利，下一句叫他别办）。 */
-export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[]; tiers?: Tiers }, soft = false): { text: string; good: boolean | null }[] {
+export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[]; ji?: string[]; tiers?: Tiers }, soft = false, /** 填了生日的：办事顺不顺下面四格按他说，「成日」不再跟一句「容易办成」（r26h：和「办事 缓一缓」同一屏） */ own = false): { text: string; good: boolean | null }[] {
   // 第六轮回归 A-07、新发现 6：宜栏里按这件事合看都不吉的，不当「宜」算（不挂「吉利」）
   const f = { ...f0, yi: f0.yi && goodYi(f0.yi, f0.tiers) };
   const HH: Record<string, [string, boolean]> = { 黄道: ['黄道日：吉利', true], 黑道: ['黑道日：不太吉利', false], 可用: ['可用的日子', true], 不宜: ['不宜办事的日子', false] };
@@ -92,7 +92,7 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   if (soft && hh?.[1] && !but && f.jianchu !== '破') return [{ text: `${f.huangHei === '黄道' ? '黄道日' : '可用的日子'}、${f.jianchu}日`, good: null }];
   return [
     but ? { text: but, good: null } : hh ? { text: hh[0], good: hh[1] } : { text: f.huangHei, good: null },
-    { text: noDay || (soft && f.jianchu !== '破') ? `${f.jianchu}日` : `${f.jianchu}日：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' ? false : null },
+    { text: noDay || ((soft || own) && f.jianchu !== '破') ? `${f.jianchu}日` : `${f.jianchu}日：${JIANCHU_PLAIN[f.jianchu] ?? ''}`, good: f.jianchu === '破' ? false : null },
   ];
 }
 

@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
-import { bigAvoid, careOf, lunarMd, mdOf, occurrences, plus, weekOf, yearOf } from '../domain/familyDays';
+import { bigAvoid, careOf, dayOf, lunarMd, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
 import { guonian } from '../domain/guonian';
@@ -25,7 +25,6 @@ import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { Dropped, type Gone } from './Dropped';
 import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
-import type { Season } from '../domain/season';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 
@@ -113,7 +112,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   const hit = !!four && Array.from({ length: 5 }, (_, i) => plus(four, i)).some((d) => d >= today && chong(d)); // 一天都没去掉的，不说「去掉了」（N21f-7）
   // 每天几点开门，和过年安排同一处取（N21f-3、N02f-5）
   const at = shut ? shouRows(today, eve, () => false).map((x) => x.d) : four ? Array.from({ length: 5 }, (_, i) => plus(four, i)) : [];
-  const hrs = useRemote<Record<string, string>>(at.length ? `kaiat:${at[0]}|${JSON.stringify(jia)}` : null, async () => { const [{ dayHours, OWN_AT }, { seasonHour }] = await Promise.all([import('../services/homePlan'), import('../domain/season')]); const h = await dayHours(at); return Object.fromEntries(Object.entries(h).map(([d, v]) => [d, seasonHour({ hour: OWN_AT[name] } as Season, v)])); }).data;
+  const hrs = useRemote<Record<string, string>>(at.length ? `kaiat:${at[0]}|${JSON.stringify(jia)}` : null, async () => { const { hourSay } = await import('../services/homePlan'); return Object.fromEntries(await Promise.all(at.map(async (d) => [d, await hourSay({ name, date: d }).catch(() => '')] as const))); }).data;
   const save = (d: string) => {
     if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}&d=${d}` }])) return setErr(NO_SAVE);
     // 换一天：别处记着的旧那份一起去掉；旧的放进过手机日历的，记着叫他删（34h-1）
@@ -127,7 +126,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   if (gone && !mine.length) return <section className="pick-fixed" aria-label="取消了的日子"><Dropped x={gone} today={today} again={() => setGone(null)} /></section>;
   if (it && !swap) return (
     <section className="pick-fixed" aria-label="已定的日子">
-      <h3>{tidyUser(`${name}已定 ${yearOf(it.date, today)}${mdOf(it.date)}（${weekOf(it.date)}）`)}</h3>
+      <h3>{tidyUser(`${name}已定 ${dayOf(it.date, today)}（${weekOf(it.date)}）`)}</h3>
       <i className={`pick-stamp${sealed === it.date ? ' is-new' : ''}`} aria-hidden="true">定</i>
       <p>{left > 1 ? <span className="pick-left">{'还有 '}<b>{left}</b>{' 天。'}</span> : left ? '就是明天。' : '就是今天。'}</p>
       <NextThing name={name} date={it.date} today={today} hash={it.hash} />
@@ -136,15 +135,15 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   );
   if (!it && past && !more) return <><DoneAsk item={past} today={today} /><p className="alm-state">{tidy(`${doneOnce(name, false, past.event)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={() => setMore(true)}>再挑一天</button></p></>;
   const pick = sel && <div className="next-thing">
-    <p role="status">{tidyUser(`${rows.some((r) => r.d === sel) ? '' /* 就在那一行底下，日子不再说一遍 */ : `${mdOf(sel)}（${weekOf(sel)}）${chongSay(sel, today) ? `，${chongSay(sel, today)}` : ''}。`}${quit ? '哪天提都行，挑领导不忙的时候当面说。' : shut ? '定了就早点告诉大家，好买票。' : '老厂老店复工，书上说的是新开张，不算你这种，这天照开。'}`)}</p>
+    <p role="status">{tidyUser(`${rows.some((r) => r.d === sel) ? '' /* 就在那一行底下，日子不再说一遍 */ : `${dayOf(sel, today)}（${weekOf(sel)}）${chongSay(sel, today) ? `，${chongSay(sel, today)}` : ''}。`}${quit ? '哪天提都行，挑领导不忙的时候当面说。' : shut ? '定了就早点告诉大家，好买票。' : '老厂老店复工，书上说的是新开张，不算你这种，这天照开。'}`)}</p>
     <div className="home-acts"><button type="button" className="is-main" onClick={() => save(sel)}>就定这天</button></div>
   </div>;
   return (
     <section className="next-thing own-days is-card" aria-label={`${name}挑哪天`}>
-      {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${mdOf(cal)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
+      {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${dayOf(cal, today)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
       <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。想图个顺，挑个领导不忙的上班日。${[born && '冲你的', bad && '大事都不宜的'].filter(Boolean).join('、').replace(/.$/, '$&去掉了，')}${rows.length ? '这两周有：' : '正在看这两周…' /* 还没取到时不留一句「有：」下面空着 */}` : shut ? `书上没有放假收工这一条，不分吉凶，看大家哪天走得了。厂里、店里多排在尾牙到小年前后${born ? '，冲你的那天去掉了' : ''}；除夕是 ${mdOf(eve)}（${weekOf(eve)}）。${rows.length ? '' : '离除夕没几天了，哪天放都行。'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
-        <span><b>{tidy([r.name, `${yearOf(r.d, today)}${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || hrs?.[r.d] || (!quit && !shut && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !shut && !i && good && '头一个看这天', r.more, hrs?.[r.d], chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span>
+        <span><b>{tidy([r.name, `${dayOf(r.d, today)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || hrs?.[r.d] || (!quit && !shut && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !shut && !i && good && '头一个看这天', r.more, hrs?.[r.d], chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span>
         <button type="button" aria-pressed={sel === r.d} onClick={() => setSel(r.d)}>看这天</button>
         {sel === r.d && pick}
       </li>)}</ul>

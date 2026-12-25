@@ -4,6 +4,7 @@
  * 2. 点一下跳出去一屏多的：给「回到刚才」，看得见 3 秒就收。
  *    两样都在右下角、不压字不压按钮（shelf.ts）；在滑、有别的浮条、弹层、键盘时先收着，停稳了再出来。
  * 3. 已经在这一页，再点底栏那一格：回到最上面（和系统自带的 App 一样）。
+ * 点开就在下面展开的（填生日、说明、单子）：多半出在底栏后面，自己滚上来（r31h-5）。
  * 4. App 里：存下了震一下，没成震另一种（services/haptic.ts）。
  * 5. 点了没存下（存满了、浏览器不让存），那一处自己没说的，这里说一声（services/storage.ts）。
  */
@@ -69,6 +70,12 @@ export function Feel() {
       }, 30);
       const me = ++turn; // 又点了别的，上一下就不再看
       if (el.closest('.feel-box')) return; // 点「回到刚才」滑回去，不再冒一颗反方向的
+      const h = document.documentElement.scrollHeight, top = el.getBoundingClientRect().top;
+      if (top > innerHeight * 0.5) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
+        if (own || page() !== at || Math.abs(scrollY - y) > 4 || document.documentElement.scrollHeight - h < 80) return;
+        if (el.isConnected && el.getAttribute('aria-expanded') !== 'true' && !(el.matches('summary') && (el.parentElement as HTMLDetailsElement).open)) return;
+        window.scrollBy({ top: top - innerHeight * 0.35, behavior: calm() ? 'instant' : 'smooth' });
+      }, ms);
       let n = -12; // 慢网上资料回来才跳，一共看 2.4 秒
       const look = () => {
         if (own || off || me !== turn || !el.isConnected /* 点的那块没了（去掉、换一天），回到刚才那儿是空的 */ || page() !== at) return;

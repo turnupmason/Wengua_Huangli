@@ -184,7 +184,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
   }
 
   for (const yy of [y - 1, y]) {
-    if (laRi(yy) === date) out.push({ name: '腊日', text: '这天是腊日。《臞仙肘后神枢》《鳌头通书》：冬至后第三个戌日为腊（冬至当天是戌日算第一个），第三个戌日还在十一月的，用第四个。古时腊日祭祖先、百神；和农历腊月初八的「腊八」不是一回事。' });
+    if (laRi(yy) === date) out.push({ name: '腊日', text: '这天是腊日。《臞仙肘后神枢》《鳌头通书》：冬至后第三个戌日为腊（冬至当天是戌日算第一个），第三个戌日还在十一月的，用第四个。古时腊日祭祖先、百神；和农历腊月初八的「腊八」不是一回事；《玉匣记》把王侯腊写在十二月初八。' });
   }
 
   const m = meiDays(y);
