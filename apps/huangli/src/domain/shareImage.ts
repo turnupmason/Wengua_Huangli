@@ -525,7 +525,11 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const heroBottom = paintHero(document.createElement('canvas').getContext('2d') ?? ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   const ySeal = heroBottom + 60;
   const ySub = ySeal + 168 + 62;
-  const yRule = ySub + 56;
+  // 等级印章：好日子实心章、其余空心章，略斜，像盖上去的；章下那句长的（「古书说可以，但这天交节，前后都没有能用的时辰（平）」）折两行，不缩字
+  const seal = sealOf(x.tier, x.flatDown, x.late, x);
+  ctx.font = `38px ${SANS}`;
+  const sub = seal.sub ? halves(ctx, seal.sub, W - 240) : [];
+  const yRule = ySub + 4 + sub.length * 52;
   const top = yRule + 84;
   canvas.height = top + rowsH(items) + 12 + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
@@ -540,12 +544,8 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   text(x.event, yEvent + 66, `700 64px ${SERIF}`);
   noteRows.forEach((r, i) => text(r, yNote + 52 + i * 60, `600 40px ${SANS}`, accent));
   paintHero(ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
-  // 等级印章：好日子实心章、其余空心章，略斜，像盖上去的
-  const seal = sealOf(x.tier, x.flatDown, x.late, x);
   paintSeal(ctx, W / 2, ySeal + 84, 400, 168, seal);
-  // fix16 F-23：等级小字长（「等级：平（古书说可以，但这天交节，前后都没有能用的时辰）」）时字号收小，不顶到边框
-  ctx.font = `38px ${SANS}`;
-  text(seal.sub, ySub, `${Math.min(38, Math.floor((38 * (W - 240)) / ctx.measureText(seal.sub).width))}px ${SANS}`, INK2);
+  sub.forEach((r, i) => text(r, ySub + i * 52, `38px ${SANS}`, INK2));
   rule(ctx, yRule);
   paintRows(ctx, items, top);
   paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent }); // 第四轮 O-10

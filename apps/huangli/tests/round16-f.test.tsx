@@ -159,8 +159,8 @@ describe('分享图（F-22、F-23）', () => {
     const r3 = wrapRows(m, '·三周年：2029年12月4日 星期二（农历十月廿九），按农历过世那天算', 220, 10);
     expect(r3.some((x) => x.startsWith('（农历十月廿九）'))).toBe(true);
   });
-  it('选日子分享图：等级小字太长时字号收小，不顶到边框', () => {
-    expect(src('src/domain/shareImage.ts')).toMatch(/Math\.min\(34, Math\.floor\(\(34 \* \(W - 240\)\) \/ ctx\.measureText\(seal\.sub\)\.width\)\)/);
+  it('选日子分享图：等级小字太长时折两行，不缩字、不顶到边框（第 33 批第 11 组：原来字号收小，手机上看不清）', () => {
+    expect(src('src/domain/shareImage.ts')).toContain('halves(ctx, seal.sub, W - 240)');
   });
 });
 

@@ -199,7 +199,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
     const at = h.replace(/^钟点挑/, `${bad}${ev === 'jiaqu' ? '接亲挑' : '挑'}`).replace(/^你 (\S+?)走，.*/, '$1 走');
     // 只有这一个钟点能用的，和「只有 15–17 点能用」合成一句：「接亲只有申时（15–17 点，下午）能用」
     const [, zhi, span] = /挑(\S时（(\d+–\d+ 点)，[^）]*）)$/.exec(at) ?? [], only = `只有 ${span}能用`, one = shareNote.some((x) => x.includes(only));
-    return [...shareNote.filter((x) => !(set && at && x.includes('点能用'))) /* 定了的几点去，只照「已定」那张卡说一遍 */.map((x) => x.replace(only, `只有${zhi}能用`)), one ? '' : at, named(at), alt].filter(Boolean);
+    return [...shareNote.filter((x) => !(set && at && !one && x.includes('点能用'))) /* 定了的几点去，只照「已定」那张卡说一遍 */.map((x) => x.replace(only, `只有${zhi}能用`)), one ? '' : at, named(at), alt].filter(Boolean);
   };
   const shareImage = shown && ev && !asIs ? async () => {
     const [{ dayImageFile, shareImageContent }, qr] = await Promise.all([import('../domain/shareImage'), shareUrl()]);

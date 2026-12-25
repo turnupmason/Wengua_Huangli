@@ -435,13 +435,14 @@ describe('第四轮：分享图', () => {
   };
   it('条目里折到行首的开括号顶到左边线（合婚「（次吉）」原来缩进半个字），别的行不动', () => {
     const { texts, canvas } = pen();
-    drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近的三天分别是这三天二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）'], file: 'a' });
+    drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近一天是二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）'], file: 'a' });
     // 一行按「次吉」切开几段画：行首那段的 x 最小
     const at = (re: RegExp) => texts.filter((x) => re.test(x.t)).map((x) => x.x);
-    expect(at(/^宜婚/)).toEqual([36 + 120]);
-    expect(Math.min(...at(/^（/))).toBe(36 + 120 - 19); // 折到行首的那个
-    expect(at(/^（/).filter((x) => x < 36 + 120)).toHaveLength(1); // 行中间的不动
-    expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(36 + 120);
+    // 第 33 批第 11 组：几块话的左边线就是二维码的左边线（100），话 44 号，不画圆点
+    expect(at(/^宜婚/)).toEqual([100]);
+    expect(Math.min(...at(/^（/))).toBe(100 - 22); // 折到行首的那个
+    expect(at(/^（/).filter((x) => x < 100)).toHaveLength(1); // 行中间的不动
+    expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(100);
   });
   it('图底那句：给了 note 用给的，没给是各处同一句', () => {
     const a = pen(), b = pen();

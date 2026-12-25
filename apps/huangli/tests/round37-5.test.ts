@@ -420,23 +420,27 @@ describe('共用壳的分享条（ShareBar）：没有大字、条目很长、�
     const ctx = new Proxy(base, { get: (t, k: string) => (k in t ? t[k] : () => undefined), set: (t, k: string, v) => { t[k] = v; return true; } });
     return { texts, canvas: { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement };
   };
-  it('没有大字：图画得出来（原来整张图出不来），几条话都在；比有大字的矮', () => {
+  it('没有大字：图画得出来（原来整张图出不来），几条话都在；都是 3:4', () => {
     const a = pen(), b = pen();
     expect(() => drawToolCard(a.canvas, { tool: '迎亲方位', big: '', lines: ['新娘出门先往东南走', '回程别走原路'], file: 'a' })).not.toThrow();
     expect(a.texts.join('｜')).toContain('新娘出门先往东南走');
     expect(a.texts.join('｜')).toContain('回程别走原路');
     drawToolCard(b.canvas, { tool: '迎亲方位', big: '往东南走', lines: ['新娘出门先往东南走', '回程别走原路'], file: 'a' });
-    expect(a.canvas.height).toBeGreaterThan(400);
-    expect(a.canvas.height).toBeLessThan(b.canvas.height);
+    expect([a.canvas.height, b.canvas.height]).toEqual([1440, 1440]); // 第 33 批第 11 组：推算图一律 3:4（发小红书、朋友圈不裁）
   });
-  it('条目很长：一条最多十行、截在省略号上；图随内容加高，后面的条目照样画出来', () => {
+  it('条目很长：放不下的整条不印，后面的照样画出来；逐行的单子才随内容加高、一条最多十行', () => {
     const long = '修山兼方论，忌大将军、大月建、小儿煞、破败五鬼、金神；太岁方带戊己时必不可修。'.repeat(12);
     const p = pen();
     drawToolCard(p.canvas, { tool: '修房动土方位', big: '东北方能修', lines: [long, '最后一条：2027年1月19日动工'], file: 'b' });
     expect(toolWrap((t) => [...t].length * 38, long, 680, 10)).toHaveLength(10);
-    expect(p.texts.some((t) => t.endsWith('…'))).toBe(true);
+    expect(p.texts.some((t) => t.endsWith('…'))).toBe(false); // r14h-7：放不下就少说一块，不截半句
     expect(p.texts.join('')).toContain('2027年1月19日');
-    expect(p.canvas.height).toBeGreaterThan(1200);
+    expect(p.canvas.height).toBe(1440);
+    const l = pen();
+    drawToolCard(l.canvas, { tool: '修房动土方位', big: '东北方能修', list: true, lines: [long, '最后一条：2027年1月19日动工'], file: 'b' });
+    expect(l.texts.some((t) => t.endsWith('…'))).toBe(true);
+    expect(l.texts.join('')).toContain('2027年1月19日');
+    expect(l.canvas.height).toBeGreaterThan(1200);
   });
   it('复制文字：没有大字时不留空行；地址参数里直接写的汉字、空格转成 %XX，已经转过的不动', async () => {
     const got: string[] = [];
