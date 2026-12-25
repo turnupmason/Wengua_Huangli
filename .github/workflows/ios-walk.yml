@@ -19,6 +19,7 @@ on:
 jobs:
   walk:
     strategy:
+      max-parallel: 3 # 八组一起排，苹果机器不够，后几组排一个多钟头排不上就被取消（2026-12-24）
       fail-fast: false
       matrix:
         include:
