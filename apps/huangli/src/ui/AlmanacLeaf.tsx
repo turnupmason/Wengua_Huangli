@@ -449,7 +449,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           const name = [f.festival || jj || f.jieqi || lday, westOf(date)].filter(Boolean).join('、');
           const n = f.festival || f.jieqi || name; // 「8:18交清明」后面不再跟一个「清明节」
           const t = [name, hol && (n && hol.startsWith(n) ? hol.slice(n.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join('，') || (/天$/.test(f.wu?.n ?? '') && !southern() && !inJapan() ? f.wu!.n : '');
-          return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<Zw />{/* 后面整段不折行时，Safari 不在逗号后面断，压出卡片（320 宽超大字） */}<b className="leaf-week-fest">{jj && t.startsWith(jj) ? <><span className="alm-nw">{jj}</span>{tidy(t.slice(jj.length))}</> /* 「22:10交小寒」窄屏不拆 */ : tidy(t)}</b></> : null;
+          return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<wbr />{/* 后面整段不折行时，Safari 不在逗号后面断，压出卡片（320 宽超大字）；Zw 夹在两个不折行的小段中间它不认 */}<b className="leaf-week-fest">{jj && t.startsWith(jj) ? <><span className="alm-nw">{jj}</span>{tidy(t.slice(jj.length))}</> /* 「22:10交小寒」窄屏不拆 */ : tidy(t)}</b></> : null;
         })()}</p>
         {f && (
           <>

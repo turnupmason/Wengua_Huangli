@@ -48,7 +48,7 @@ export function Feel() {
     const nameOf = (x: Element) => x.getAttribute('aria-label') || x.textContent!;
     const twice = (e: MouseEvent) => {
       const at = e.target as Element, el = at.closest?.('button, a, summary') ?? null;
-      if (!e.detail || at.closest?.('label, input, select, textarea')) return; // 键盘按的；点字带出来的那一下
+      if (!e.detail) return; // 键盘按的
       if (prev && e.timeStamp - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12 && el !== prev.el && (!el || nameOf(el) !== prev.name)) {
         prev.t = e.timeStamp;
         e.preventDefault(); e.stopImmediatePropagation();
@@ -82,7 +82,8 @@ export function Feel() {
       const me = ++turn; // 又点了别的，上一下就不再看
       if (el.closest('.feel-box')) return; // 点「回到刚才」滑回去，不再冒一颗反方向的
       const h = document.documentElement.scrollHeight, top = el.getBoundingClientRect().top;
-      if (top > innerHeight * 0.5) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
+      // 选日子页上的按钮点了停在原处（e2e/pick-stay.cjs）；只有贴着底栏、点开一点都看不见的才滚
+      if (top > innerHeight * (at.startsWith('#/pick') ? 0.75 : 0.5)) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
         if (own || page() !== at || Math.abs(scrollY - y) > 4 || document.documentElement.scrollHeight - h < 80) return;
         if (el.isConnected && el.getAttribute('aria-expanded') !== 'true' && !(el.matches('summary') && (el.parentElement as HTMLDetailsElement).open)) return;
         window.scrollBy({ top: top - innerHeight * 0.35, behavior: calm() ? 'instant' : 'smooth' });
