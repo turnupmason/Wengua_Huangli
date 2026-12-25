@@ -945,7 +945,7 @@ button.dj-inline > .pq-r:last-child { margin-inline-end: 0; } button.dj-inline:h
 @media (max-width: 319px) { .app details.alm-jia[open] .alm-jia-bar { padding-inline: 2px; } }
 /* 设计复审 g4-A3：复选框标签是「框＋字」两列，第三个子元素（说明小字）掉进 22px 宽的首列，一行一两个字竖着排 */
 .app .pro-form label:has(> input[type='checkbox']) > small { grid-column: 2; }
-.app .alm-jia-hint.is-inline { display: inline; margin: 0 0 0 .5em; }
+.app .alm-jia-hint.is-inline { display: inline; white-space: nowrap; margin: 0 0 0 .5em; }
 /* 设计复审 g2-B1：「平」用虚线框，选中后成了「实线＋虚线」双框，像焦点环——平日改细实线 */
 .app .alm-cell:has(> .seal[data-lv='平'])::before { border: 1px solid var(--rule-2); }
 /* 设计复审 g1-B5：十二时辰里八格「凶」都填粉底，满屏粉红把三格「大吉」淹了——凶只留红字不填底，大凶照旧实底 */

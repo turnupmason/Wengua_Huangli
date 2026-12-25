@@ -30,6 +30,7 @@
   | `pill-clear.cjs` | 「回到刚才」「撤回」压没压住字和按钮 |
   | `style-census.cjs` | 按钮、卡片、标签各有几种样子，只在一两屏出现的列出来 |
   | `tap-center.cjs` | 点字的正中，点到的是不是它自己 |
+  | `css-order.cjs` | 逛过别的页再回来，这一页有没有变样（后下的样式串门） |
   | `today-lines.cjs` | 今日页一天一天换着看排版 |
   | `word-split.cjs` | 词从中间折开（`CHECK=1` 时大字有拆词就算没过） |
 

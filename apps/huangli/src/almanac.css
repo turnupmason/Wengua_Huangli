@@ -531,3 +531,6 @@
 .alm-hun-more .alm-couple-edit { padding: 6px 0 12px 4px; }
 .alm-couple-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 10px; }
 html:is([data-fs='2'], [data-fs='3']) .alm-couple-pick { grid-template-columns: minmax(0, 1fr); }
+/* 「我家」收着的那一行：资料卡还没下来时也是这个样（e2e/css-order.cjs） */
+.app .alm-pick > .alm-jia > summary .alm-jia-empty { color: var(--mo-2); }
+.app .alm-jia > summary .alm-jia-go { color: var(--zhu); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }

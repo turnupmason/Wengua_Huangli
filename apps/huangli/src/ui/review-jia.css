@@ -1,8 +1,6 @@
 /* 设计复审 2026-12-20（g1、g2、g3 里「我家」卡与当天详情的几条）：只放这两处组件的样式，选择器加 .app 起头压过旧规则 */
 
 /* 复审 g2-8、g2-50：页头「我家」那句整句次级墨色（搬家页、婚嫁页同一颜色），只有「点这里填」是链接色 */
-.app .alm-pick > .alm-jia > summary .alm-jia-empty { color: var(--mo-2); }
-.app .alm-jia > summary .alm-jia-go { color: var(--zhu); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
 /* 复审 g2-32：「按哪一套」是分段选择，选中的描边加浅底，不用主按钮的实底；「＋ 再加一套」在这一行是文字链接，不是虚线占位框 */
 .app .alm-jia-who.alm-jia-sets > button[aria-pressed='true'] { background: var(--rule); color: var(--mo); border-color: var(--mo); }

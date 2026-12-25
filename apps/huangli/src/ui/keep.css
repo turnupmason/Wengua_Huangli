@@ -1,5 +1,5 @@
 /* 存一份资料（#/cunfen）。卡片、开关、按钮用 remind.css 的。 */
-.remind-card > p:not(.remind-note), .keep-ask p:not(.remind-note), .remind-warn p, .keep-more p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.remind-card > p:not(.remind-note), .keep-ask p:not(.remind-note), div.remind-warn p, .keep-more p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .app .keep-acts button, .app .keep-file, .app .keep-steps button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .keep-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .keep-acts button:disabled { opacity: 0.6; cursor: default; }
@@ -8,7 +8,7 @@
 .keep-file:focus-within { outline: 2px solid var(--mo); outline-offset: 2px; }
 .keep-ask { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--rule-2); border-radius: 10px; }
 .acct-actions + .keep-ask { margin-top: 12px; }
-.remind-warn { display: grid; gap: 8px; }
+div.remind-warn { display: grid; gap: 8px; }
 .keep-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: s; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .keep-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; counter-increment: s; }
 .keep-steps li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--rule); font: 600 var(--fs-sm) / 24px var(--sn); text-align: center; }
