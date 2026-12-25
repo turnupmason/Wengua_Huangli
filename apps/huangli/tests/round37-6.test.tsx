@@ -359,7 +359,7 @@ describe('行首的开括号顶到左边线、时辰名不拆（line-start 三�
     expect(open.previousElementSibling).toBeNull(); // 括号是它那一块的头一个，前面没有补的半格
     const pad = h.querySelector('.zw.zh')!;
     expect(pad.parentElement).not.toBe(open.parentElement); // 半格在前一块里
-    expect(pad.parentElement!.textContent).toBe('祈福还愿日期');
+    expect(pad.parentElement!.textContent).toBe('三、祈福还愿日期'); // 序号和后面的字一块
   });
   it('原句『…』：前面是字的补半格再收，半格在原句那一块外面；前面是标点的只收；一段话打头的记段首', () => {
     const a = md('经文里写作『兩隅相拄而立』，后人改了。\n');

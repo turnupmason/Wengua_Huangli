@@ -924,7 +924,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
       y = from + side / 2 - 24; say('印', font(48, true), 48, plain ? '#bbb' : '#dcbcb7', R - side, side, true);
       y = Math.max(end, from + side);
     }
-    y += 20;
+    y += 28; // 盖章处下面离字也留 4 毫米多
     say(s.basis, font(34, false, SANS), 50, '#555');
     y += 72;
     box(red, 30, 30, W - 60, y - 60, 5); box(red, 41, 41, W - 82, y - 82, 2); // 文武线框

@@ -15,6 +15,8 @@ import { pickDefaults } from '../../src/services/pickArgs';
 import type { Jia } from '../../src/services/jia';
 import { App } from '../../src/ui/App';
 
+import.meta.glob('../../src/ui/**/*.tsx', { eager: true }); // 按需加载的工具页先装好：电脑忙时现下载，等不到按钮
+
 /** 固定在这一刻看：2026-12-22 上午 9:20（北京）。 */
 export const TODAY = '2026-12-22';
 export const EVENTS: [EventId, string][] = [
