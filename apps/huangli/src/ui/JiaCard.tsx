@@ -22,7 +22,8 @@ import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } fr
 import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
-import { shanFromFacing } from '../domain/compass';
+import { degOf, fangOf, shanFromFacing } from '../domain/compass';
+import { CompassGo } from './CompassGo';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -316,10 +317,11 @@ export function Direction({ value, onChange, allowNone, none, onNone }: { value?
   return (
     <>
       <div className="alm-jia-eight" role="group" aria-label="大门朝向">
-        {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && value === s} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
+        {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && !!value && fangOf(degOf(value)) === fangOf(degOf(s)) /* 量出来偏一点的（东偏南），所在的那一方也亮着 */} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
         {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
         {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>{tidy('不知道朝向、住宿舍或不看房子') /* 复审 g2-60：不用斜杠拼三个选项；租房、住宿舍照样点得到（第四轮 B-45） */}</button>}
       </div>
+      <CompassGo title="量大门朝向" how="站在门里一米左右，面朝门外。公寓量自家入户门，不是楼下大门；铺子量铺门。" say={(d) => `大门朝${menXiang(shanFromFacing(d)).dir}`} onPick={(d) => { onNone?.(false); onChange(shanFromFacing(d)); }}>用手机量大门朝向</CompassGo>
       <details className="alm-jia-fine">
         <summary>{tidy("更细：24 个方向，或用指南针度数")}</summary>
         <div className="alm-jia-compass">

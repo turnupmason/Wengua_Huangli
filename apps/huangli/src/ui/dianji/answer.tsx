@@ -10,6 +10,8 @@
  */
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { tidy } from '../tidy';
+import { CompassGo } from '../CompassGo';
+import { fangOf } from '../../domain/compass';
 
 export type Tone = 'ji' | 'xiong' | 'ping';
 
@@ -141,7 +143,7 @@ export function AskFang({ ask, spot, none }: { ask: string; spot: (c: string) =>
   return (
     <section className="dj-ask no-print">
       <h3 className="dj-h">{tidy(ask)}</h3>
-      <p className="dj-scope">{tidy('站在房子正中，用手机指南针看它在哪个方向，点一下：')}</p>
+      <p className="dj-scope">{tidy(['站在房子正中，', <CompassGo key="c" or="用手机指南针看" title="量它在哪一边" how="站在房子正中，面朝它。" say={(d) => `它在${fangOf(d).replace('正', '')}边`} pick="就是这一边" onPick={(d) => setAt(fangOf(d).replace('正', ''))}>用罗盘量</CompassGo>, '它在哪个方向，点一下：'])}</p>
       <div className="alm-jia-eight" role="group" aria-label={ask}>
         {EIGHT.map((d) => <button key={d} type="button" aria-pressed={at === d} onClick={() => setAt(d)}>{d}</button>)}
       </div>

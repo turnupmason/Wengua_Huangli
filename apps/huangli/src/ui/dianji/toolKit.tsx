@@ -367,7 +367,7 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
 export function Hint({ children }: { children: string }) {
   return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
 }
-export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
+export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没有细量过，就选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
 /** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */

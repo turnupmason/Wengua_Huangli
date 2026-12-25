@@ -3,6 +3,7 @@
  */
 import { useRef, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
+import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaCard';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
 import { Answer, Basis, More, Todo } from '../answer';
@@ -175,7 +176,7 @@ export default function WenchangTool() {
               {adult && <SaveBirth me={ran} />}
               <Todo
                 items={[
-                  tidy(`${baby ? '以后上学了，' : ''}站在家里或${adult ? '自己' : '孩子'}房间正中，用手机指南针找到${dirOf(m.zhi)}，书桌放在那一边。`),
+                  tidy([`${baby ? '以后上学了，' : ''}站在家里或${adult ? '自己' : '孩子'}房间正中，`, <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '昌', name: '文昌位', at: m.zhi, where: dirOf(m.zhi), done: '书桌放这一边' }]}>打开罗盘</CompassGo>, `找到${dirOf(m.zhi)}，书桌放在那一边。`]),
                   ...(days.length && !baby && !exam ? [tidy(`拜师、第一次上课、报名${days.every((d) => d.use === '入学拜师') ? '' : '、约面试'}这类能自己定时间的事，挑上面的日子${good?.hour && !night ? `，${PERIOD[m.zhi]}去办` : '，白天照常的时间去办'}。`)] : []),
                   baby ? '' : '考试、面试、上课的时间是别人定的，改不了也没关系。',
                 ]}

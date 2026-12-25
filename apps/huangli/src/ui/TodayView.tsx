@@ -38,6 +38,7 @@ import './r10-today.css';
 import { AlmanacLeaf, WEST } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
+import { CompassGo } from './CompassGo';
 import { ShareButtons } from './ShareButtons';
 import { nextOf } from '../domain/shareDelivery';
 import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
@@ -1194,7 +1195,8 @@ function TodayPlaces({ date, z, onJia }: { date: string; z: AlmanacZiliao; onJia
       <h2 id="today-places-h">{date === nowClock().day ? '今天' : '这天'}的方位{taishen ? '、胎神' : ''}与纳音</h2>
       <dl className="zl-sum">
         {/* 方位一句白话怎么用（第四轮 H-11），详细的点下面「方位」 */}
-        {fang && <div><dt>方位</dt><dd>{tidy(fw ? <>求财的事，坐下时面朝<span className="alm-nw">{fw.cai}<FangMark to={fw.cai} /></span>（财神）{step && <>；见人、办喜事，出门先朝<span className="alm-nw">{step.to}<FangMark to={step.to} /></span>走几步（{step.by}）</> /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}。小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */ : fang.now)}</dd></div>}
+        {fang && <div><dt>方位</dt><dd>{tidy(fw ? <>求财的事，坐下时面朝<span className="alm-nw">{fw.cai}<FangMark to={fw.cai} /></span>（财神）{step && <>；见人、办喜事，出门先朝<span className="alm-nw">{step.to}<FangMark to={step.to} /></span>走几步（{step.by}）</> /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}。小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */ : fang.now)}
+          {fw && <CompassGo title="罗盘" aims={[{ mark: '财', name: '财神', at: fw.cai, done: '面朝这边坐' }, ...(step && step.to !== fw.cai ? [{ mark: '喜', name: step.by, at: step.to, done: '先朝这边走几步' }] : [])]}>打开罗盘找方向</CompassGo>}</dd></div>}
         {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌；H-30 不和说明重复 */}
         {taishen && <div><dt>胎神</dt><dd>{/* 第十轮 p14-5：先说家里能不能动，旧物说明没有就不用管；医学那句同官网 */}{tidy(preg ? tidy(ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : <>{ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。</>)}{preg && <PregCheck onJia={onJia} />}</dd></div>}
         {/* 纳音一行（第三轮 H-05） */}

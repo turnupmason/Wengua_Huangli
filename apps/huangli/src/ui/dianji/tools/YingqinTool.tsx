@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { tidy } from '../../tidy';
+import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaCard';
 import { yingqin, type Yingqin } from '../../../domain/yingqin';
 import { ZHI } from '../../../domain/ganzhi';
@@ -107,8 +108,8 @@ export default function YingqinTool() {
               />
               <Todo
                 items={[
-                  '接亲前跟司机、伴娘说一声方向，到时用手机指南针对一下。',
-                  '布置婚房、摆拜堂的位置时，站在屋子正中，用手机指南针定方向。',
+                  tidy(['接亲前跟司机、伴娘说一声方向，到时', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '喜', name: '上下车面朝的一边', at: res.jiao, done: '新娘面朝这边' }]}>打开罗盘</CompassGo>, '对一下。']),
+                  tidy(['布置婚房、摆拜堂的位置时，站在屋子正中，', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '床', name: '床头', at: res.chuang.zuo, where: dirOf(res.chuang.zuo), done: '床头靠这边' }]}>打开罗盘</CompassGo>, '定方向。']),
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
                   ...(tbFang ? [`路只能往${tbFang}走的，照常走，稳稳当当接到人就好。`] : []), // 余项 9
                 ]}
