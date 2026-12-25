@@ -8,7 +8,7 @@ import { cityName, cityZones, overseas, chosenZone, eventWhere, pageEvent, setEv
 import { OWN } from '../domain/after';
 import { helpKind, isUnsure } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
-import { NwFit, sayPage, squeeze, tidy, tidyUser } from './tidy';
+import { NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf, fetchOften, peekKeptOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
@@ -376,7 +376,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           <p className="alm-hit">
             {found.hits.map((h) => (
               <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
-                {found.hits.length === 1 && !marked ? <>{tidy(`看${hitName(h)}的日子`)}<span className="go" aria-hidden="true"> ›</span></> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
+                {found.hits.length === 1 && !marked ? <>{withGo(`看${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
               </button>
             ))}
           </p>

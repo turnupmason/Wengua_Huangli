@@ -51,7 +51,7 @@ export function TaLine({ on }: { on?: string }) {
   // 从「周日约小林正合适」那条提醒点进来，停在和小林那一块（16g-A）；日历里点回来、没存着的，先看上面那句
   useEffect(() => { if (/[?&]ta=1/.test(location.hash) && (r.data || (!ta && !/from=cal/.test(location.hash)))) document.querySelector('.ta-line, .ta-add')?.scrollIntoView?.({ block: 'center' }); }, [!!r.data]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时
   // 从日历「周末约学长」点回来，存的人被清掉了：说一声，能重新记（05d-2）
-  if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{tidy('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{withGo('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}</button>;
   if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
   const away = outOn(day), mine = ownOn(day);
   if (on && away && !mine && !just) return null; // 人在路上，不叫今天见面（r35c-3）；刚加好的说回来再约（r35d-5）
@@ -93,7 +93,7 @@ export function TaLine({ on }: { on?: string }) {
   // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
   const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&from=cal&ta=1`, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
   if (!ta && readAsk()['ta-off'] > plus(today, -30)) return null; // 刚去掉的，一个月内不再问（N31e-3）；「我的」里随时能加
-  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{tidy('看今天合不合适见 TA')}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{withGo('看今天合不合适见 TA')}</button>;
   // 只记着的收成一行，不占一整块（r21-30-4）
   if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}><b>{tidyUser(ta.name)}</b>只记着<span className="go" aria-hidden="true"> ›</span></button>;
   return (

@@ -3,7 +3,7 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { sameDays } from './AlsoEvents';
-import { NwFit, Tidy, cutNw, setPageWho, squeeze, tidy, tidyUser, tidyWords, Zw } from './tidy';
+import { NwFit, Tidy, cutNw, setPageWho, squeeze, tidy, tidyUser, tidyWords, Zw, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { Children, Component, Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
@@ -704,10 +704,10 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const toFile = () => document.getElementById('pro-io')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
   // N39-9：多于 6 张给一格搜索，认客人、电话、编号、哪一类、哪天办
   const found = list.filter((c) => !find.trim() || find.trim().split(/\s+/).every((w) => [orderTitle(c), c.client, c.phone, c.id, c.zhuName, KE_TYPES[c.type].label].join(' ').includes(w)));
-  const ownList = !list.length ? <button type="button" className="keep-line" onClick={toFile}>{tidy('以前排过单子，现在没了？拿回来（导入）')}<span className="go" aria-hidden="true"> ›</span></button> : (
+  const ownList = !list.length ? <button type="button" className="keep-line" onClick={toFile}>{withGo('以前排过单子，现在没了？拿回来（导入）')}</button> : (
         <section className="pro-list">
           <h3 aria-level={2}>{word === '单子' ? '我的单子' : '本机保存的委托'}（{list.length}）</h3>
-          {safariWeb() && <button type="button" className="keep-line" onClick={() => saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`)}>{tidy(`${CLEARED}。先导出存一份`)}<span className="go" aria-hidden="true"> ›</span></button>}
+          {safariWeb() && <button type="button" className="keep-line" onClick={() => saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`)}>{withGo(`${CLEARED}。先导出存一份`)}</button>}
           {list.length > 6 && <label className="pro-find"><span className="sr">找单子</span><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="找客人、电话、编号、日子" /></label>}
           {!found.length && <p className="pro-why" role="status">{tidy('没有对得上的。换个称呼，或只打一个字试试。')}</p>}
           {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["本机已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}

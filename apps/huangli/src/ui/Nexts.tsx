@@ -25,7 +25,7 @@ import { CalendarButton } from './AddToCalendar';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
 import { useRemote } from './common';
-import { tidy, tidyUser } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 
 const when = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
@@ -48,7 +48,7 @@ export function TripNext({ date, today }: { date: string; today: string }) {
   const last = lastTrip(date), r = useRemote(open ? `trip:${today}|${last.stay ?? ''}` : null, () => nextTrips(today, last.stay));
   if (readDrive().on) return null; // 常跑车的有自己的一套
   if (said) return <p role="status">{tidy(said)}</p>;
-  if (!open) return <button type="button" className="next-link" onClick={() => setOpen(true)}>{tidy('还要出门？看下一趟哪天好走')}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (!open) return <button type="button" className="next-link" onClick={() => setOpen(true)}>{withGo('还要出门？看下一趟哪天好走')}</button>;
   if (!r.data) return <p role="status">{tidy(r.error ? '网络断了，连上再看下一趟哪天好走。' : '正在看下一趟哪天好走…')}</p>;
   /** 照上回那个钟点走，那天行不行（N18-R） */
   const same = (h: string) => !!last.at && inHours(last.at, h);
