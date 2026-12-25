@@ -278,7 +278,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     const left = p ? daysTo(p.date, on) : 0; // 从响的那天数，和打开 App 看到的一个数（p16-L1：晚上锁屏写 28 天，App 写 29 天）
     // 响的时候已经过了的钟点不写（L03-P）
     const g = dayGood(x, night ? undefined : Number(r.daily.slice(0, 2))), good = t.mute ? '' : g.h, road = (s: string) => (src.far?.(x.d) && !t.own /* 说的是明天那件事，不接今天的钟点（N18-D） */ && !nianOf(x) && !saidAvoid(s) /* 打头已经说了避开几点 */ ? ((v) => v && `跑长途避开 ${v}`)(night ? leftOf(g.v, 5) : g.v) : '');
-    const hours = good && !(road('') && crossHours(good, g.v)) /* 一句说好、一句叫避开，撞上一截也不说（N18-U） */ && !t.say.includes('点之间') ? hoursSay(good, x.d, t.hold, /平常办事/.test(t.say)) : '', cai = r.gods?.includes('财神') ? `财神在${caiFang(x.d)}。` : ''; // 拜财神的，每天带上方位（p04-新4）
+    const hours: string = good && !(road('') && crossHours(good, g.v)) /* 一句说好、一句叫避开，撞上一截也不说（N18-U） */ && !t.say.includes('点之间') ? hoursSay(good, x.d, t.hold, /平常办事/.test(t.say)) : '', cai = r.gods?.includes('财神') ? `财神在${caiFang(x.d)}。` : ''; // 拜财神的，每天带上方位（p04-新4）
     const up = t.mute || t.own || road('') ? '' : nightHours(openHours(x), new Set(x.off ?? []), Number(r.daily.slice(0, 2))); // 23 点以后响的，这会儿的钟点也说（N10-3）
     // 一句一句的；理发、搬家只有几点能用的，紧跟着那一句
     const lines = (s: string) => (((v) => (night && t.own ? early(v, x.d) : v))(onDay(s, day)).match(/[^。？！]+[。？！]?/g) ?? []).map((v) => `${v}${x.cut && /理发/.test(v) ? `理发${x.cut}。` : ''}${x.mv && /搬家/.test(v) ? `搬家${x.mv}。` : ''}`);
@@ -295,7 +295,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     // 和别的并成一条的，初一十五、胎神、家里有事的、过年的一定说
     const now23 = up && `${up}。`, nian = nianOf(x), brief: Said = [[tell, 0], ...lines((memo.has(x.d) && nian && /(?:^|。)((?:除夕|大年|正月)[^。]*。)/.exec(t.say)?.[1]) || t.brief /* 除夕发工资的，标题已经说了工资，后面接过年那句 */).map((v, i): Said[number] => [`${night && !i && !tell && !/明天|后天/.test(v) ? '明天' : ''}${v}`, t.own || nian || v.includes('胎神在') ? 0 : 1]), [big, 1], [now23, 1], [own, 0]];
     // 已经定好日子的，早上顺便倒数，晚上不提（r35h-1）
-    const count = !night && p && !dark(p) /* 锁屏上不替他数看病还有几天 */ && left > 1 && ([10, 5, 3, 2].includes(left) || left % 7 === 0) /* 不天天数：整周、最后几天说（N32-5、5.11） */ && !t.say.includes(`${p.small ? '' : '天'}${p.show ?? p.name}`) /* 刚说「后天搬家」，后面不再说还有 2 天；「今天也宜搬家」不算说过 */ && ![-1, 0, 1].some((n) => told.has(`${p.show ?? p.name}|${plus(on, n)}`)) /* 今晚说还有 8 天，明早又说还有 7 天 */ ? `${leftSay(p.show ?? p.name, left)}。` : '';
+    const count: string = !night && p && !dark(p) /* 锁屏上不替他数看病还有几天 */ && left > 1 && ([10, 5, 3, 2].includes(left) || left % 7 === 0) /* 不天天数：整周、最后几天说（N32-5、5.11） */ && !t.say.includes(`${p.small ? '' : '天'}${p.show ?? p.name}`) /* 刚说「后天搬家」，后面不再说还有 2 天；「今天也宜搬家」不算说过 */ && ![-1, 0, 1].some((n) => told.has(`${p.show ?? p.name}|${plus(on, n)}`)) /* 今晚说还有 8 天，明早又说还有 7 天 */ ? `${leftSay(p.show ?? p.name, left)}。` : '';
     const [head = '', ...tail] = lines(t.say), [how, ask, alone = ask] = why && night ? nightAsk(why.q, head, t.tip?.t) : [head, why?.q], q = ask ? `${ask}点开看。` : ''; // 点开就是那天的答案（N10f-1）
     // 几点好排在「也适合看部电影」前面：那是当天的数，锁屏上就用得着；宜的、「见面顺」又在几点好前面
     const two = night && !!q,
