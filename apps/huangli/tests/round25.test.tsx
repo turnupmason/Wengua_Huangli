@@ -135,7 +135,7 @@ describe('到 8 分还差的那一样', () => {
   it('满 100 天那天能发一张图，写「在一起 100 天」（r04）', async () => {
     const ls = { 'huangli.ta.v1': JSON.stringify({ name: '小林', birth: '1996-04-08' }), 'huangli.kept.v1': JSON.stringify({ next: [{ name: '在一起满 100 天', date: '2027-01-24', hash: '#/today' }] }) };
     const on = await see('#/today', { ls, jia: { birth: '2003-06-18', single: true } as never, tag: '满百天' });
-    expect(on.face.join('\n')).toMatch(/今天在一起满 100 天，好好过。/);
+    expect(on.face.join('\n')).toMatch(/今天和小林\s*在一起满 100 天，好好过/); // 第三十三批第 1 组：行头说「今天和小林」，后面不再说一遍今天
     expect(on.face.join('\n')).toContain('发一张图');
     const off = await see('#/today', { ls: { 'huangli.ta.v1': ls['huangli.ta.v1'] }, jia: { birth: '2003-06-18', single: true } as never, tag: '平常天' });
     expect(off.face.join('\n')).not.toContain('发一张图');

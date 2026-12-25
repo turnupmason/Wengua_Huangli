@@ -1172,7 +1172,7 @@ function NextGood({ date, onPick, ids, own }: { date: string; onPick: (e: EventI
   if (!next.length) return null;
   return (
     <div className="go-rows">
-      {next.map(({ id, d }) => <button key={id} type="button" onClick={() => onPick(id, d)}><b>{short(id)}</b>{withGo(`最近的好日子是 ${cnDay(d, true).join('（')}）`)}</button>)}
+      {next.map(({ id, d }) => <button key={id} type="button" onClick={() => onPick(id, d)}><b>{short(id)}</b>最近的好日子是 {withGo(`${cnDay(d, true).join('（')}）`) /* 折行折在日子前面 */}</button>)}
     </div>
   );
 }
