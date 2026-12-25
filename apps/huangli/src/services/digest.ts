@@ -1,5 +1,5 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
-import { HUSH, offLock } from '../domain/secret';
+import { HUSH, isSecret, offLock } from '../domain/secret';
 import { cutEarly, goneToday } from '../domain/decisive';
 import { southern } from './deviceZone';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
@@ -95,7 +95,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     did: open && ticked(open),
     // 过世当天算第一天，满一百天为止（原来到七七，D-0047 第 155 条）
     sad,
-    rested: (d) => own.some((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && isCare(x.name, x.event) && !VAX.test(x.name)),
+    rested: (d) => ((x) => (!x ? '' : x.event === 'kaoshi' ? '考完就好，好好放松' : '辛苦了，好好歇着'))(own.find((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && (isCare(x.name, x.event) || isSecret(x.name, x.event) || x.event === 'kaoshi') && !VAX.test(x.name))),
     year: mournYear,
     mourn: (d) => sad(d) || sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),

@@ -208,6 +208,8 @@ export interface PickChange { event: EventId; date: string; name: string; from: 
 const TIER = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 自己挑得动日子的几件，才说「有更早的」。 */
 const EARLIER = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'anchuang', 'qiyue']);
+/** 日子由不得自己挑的：等级变了也不叫人换。 */
+const HELD = new Set<EventId>(['qiuyi', 'qiusi', 'kaoshi']);
 const md = (d: string) => dayOf(d, nowClock().day);
 /**
  * 定好的日子（给 list，或自己读）按现在的「我家」重算，哪几天和定的时候不一样（D-0039）。头一次见到的一天只记下等级，不算变。
@@ -234,7 +236,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const y = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', name === '领证' ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year, near = y?.lead ?? y?.near; // 和翻到那个月时卡上头一行同一天（r12d-2）
       if (near && daysTo(date, near.date) > 30 /* 早一个月以上才值得说；同一个月里的，点「换一天」就荐 */ && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
     }
-    if (!was?.t || was.t === to) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
+    if (!was?.t || was.t === to || HELD.has(event) /* 复查前一晚不弹「从平变成大凶，换一天」：同一屏正说听医院的、照常去 */) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
     if (!worse && was.v && was.v < today) return void (seen[`${event}|${date}`] = { t: to, s, v: undefined });
     // 先说是不是和家里人不合；取不到原因（断网）照样说变了
@@ -257,7 +259,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
 /** 定好的日子按现在的「我家」是凶、大凶的（N32-2）：提醒不说「顺顺利利」；ask：刚变成的、还没点「知道了」，提醒里问一句换不换，swap 去换。 */
 export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]): Promise<Map<string, { ask?: string }>> {
   const out = new Map<string, { ask?: string }>();
-  const own = list.filter((x) => x.event && !/^(qiuyi|qiusi|kaoshi)$/.test(x.event) /* 日子由不得自己挑的 */ && !x.name.includes('领证'));
+  const own = list.filter((x) => x.event && !HELD.has(x.event) && !x.name.includes('领证'));
   for (const x of await pickChanges(own).catch((): PickChange[] => [])) if (x.worse && /凶/.test(x.to)) out.set(`${x.event}|${x.date}`, { ask: x.swap });
   const all = infos();
   for (const x of own) { const k = `${x.event}|${x.date}`; if (!out.has(k) && /凶/.test(all[k]?.t ?? '')) out.set(k, {}); }
