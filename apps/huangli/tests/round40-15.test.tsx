@@ -155,6 +155,16 @@ describe('盘面', () => {
     expect([say(), $('.luo-tip')!.textContent]).toEqual(['没让用方向，罗盘转不了', '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。']);
   });
 
+  it('安卓听绝对方向的那个事件；不允许的，说到网站设置里开', async () => {
+    vi.stubGlobal('ondeviceorientationabsolute', null);
+    const { unmount } = open();
+    act(() => { window.dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), android(88, 40))); vi.advanceTimersByTime(900); });
+    expect(say()).toBe('这边就是正东，面朝这边坐');
+    unmount();
+    await act(async () => void open({ grant: Promise.resolve(false) }));
+    expect($('.luo-tip')!.textContent).toBe('想再开：在浏览器的网站设置里，允许这个网站用传感器，再点一次。');
+  });
+
   it('切到后台、关掉都停止监听，回来接着听', () => {
     const { unmount } = open();
     const hide = (hidden: boolean) => { vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden); act(() => void document.dispatchEvent(new Event('visibilitychange'))); };

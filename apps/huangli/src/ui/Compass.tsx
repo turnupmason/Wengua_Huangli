@@ -78,11 +78,11 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
     return () => { here = false; };
   }, [grant]);
 
+  // 安卓的 deviceorientation 只有相对角度，绝对的另有一个事件；iPhone 没有这个事件，航向在 deviceorientation 里
+  const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
   const listen = state !== 'ask' && state !== 'no';
   useEffect(() => {
     if (!listen) return;
-    // 安卓的 deviceorientation 只有相对角度，绝对的另有一个事件；iPhone 没有这个事件，航向在 deviceorientation 里
-    const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
     let frame = 0, last = 0, now = -1, to = 0, shown = -1, good = performance.now();
     const none = setTimeout(() => setState('none'), 1500);
     const turn = (t: number) => {
@@ -117,7 +117,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
       window.removeEventListener(type, on);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [listen]);
+  }, [listen, type]);
 
   useEffect(() => { if (live && aim) setHit((was) => aligned(was, off)); }, [live, aim, off]);
   useEffect(() => { if (hit) haptic('off'); }, [hit]); // 'off' 是轻轻一下；'ok' 是两下，留给办成了的事
@@ -130,7 +130,8 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
     : state === 'lost' ? '还读不准方向' : '正在读方向…';
   // 读不稳时先说画 8 字，拿平、离铁器远一点那句照旧在
   const tip = state === 'ask' ? '手机会问能不能用「动作与方向」，点「允许」。'
-    : state === 'no' ? '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。'
+    // iPhone 把答复记到浏览器关掉为止，刷新不会再问；安卓记在网站设置里
+    : state === 'no' ? (type === 'deviceorientation' ? '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。' : '想再开：在浏览器的网站设置里，允许这个网站用传感器，再点一次。')
     : state === 'none' ? (onPick ? '用手机自带的指南针量，再点对应的方向。' : '拿手机自带的指南针对一下就知道。')
     : `${state === 'shaky' || state === 'lost' ? '读数不稳，拿着手机在空中画几个 8 字。' : ''}手机拿平，离开铁器一米以上。`;
   // 读不到的给上北下南的小图：盘没转过，正中写要找的那一方
