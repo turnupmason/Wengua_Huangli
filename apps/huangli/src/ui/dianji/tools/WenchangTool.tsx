@@ -6,7 +6,7 @@ import { Nw, tidy } from '../../tidy';
 import { retryAll, useNetOnce } from '../../shell';
 import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaParts';
-import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
+import type { Wenchang } from '../../../domain/wenchang';
 import { Answer, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
@@ -15,10 +15,14 @@ import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import './Shendan.css';
 import './Benming.css';
+import { late } from '../toolBase';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => import('../../../domain/wenchang'));
 
 /** 第十轮 p27-1 p35-1 p06-3：文昌日里去掉诸事不宜、以及「选日子」考试面试和入学拜师都凶的日子；只有一样不凶的写明只宜哪一样；那个时辰凶的也不叫人挑。取不到（断网）给 null。 */
 type Good = { days: { date: string; use: string }[]; hour: boolean; /** 第十一轮 r22-5：上面几天都不宜考试面试的，往后找最近一天宜的（'' 一年里都没有）。 */ exam?: string };
@@ -80,7 +84,7 @@ export default function WenchangTool() {
   const latest = useRef('');
   /** 第十一轮 r23-11：三岁以下的只讲书桌，不列日子。 */
   const small = (birth: string) => birth > `${Number(now.date.slice(0, 4)) - 3}${now.date.slice(4)}`;
-  const run = () => {
+  const run = useRun([calc], () => {
     // 第九轮 T6（x13-T7）：和起名一样能按预产期算（文昌位只看出生那年），不再说「生日不能晚于今天」
     if (!form.birth || form.birth < '1901-01-01' || form.birth > '2099-12-31') {
       setRes(null);
@@ -99,23 +103,23 @@ export default function WenchangTool() {
     setRan(form);
     noteBirth(form);
     const gz = gzFor(jia, form.birth)!;
-    const r = wenchang(gz, now.date, form.exam || undefined);
+    const r = calc.now!.wenchang(gz, now.date, form.exam || undefined);
     setRes(r);
     setGood(undefined);
-    const z = mainZhi(r).zhi;
+    const z = calc.now!.mainZhi(r).zhi;
     // 第十轮 p22-5：文昌日正好冲考生的属相（如属虎的逢申日），和「本命与流年」里要小心的日子是同一天，一个也不列
     if (CHONG(gz[1]) === z) setGood({ days: [], hour: false });
     else if (!(small(form.birth) && !form.exam)) look(z);
-  };
+  });
   /** 对照黄历；没取到的，在「挑日子」那行能重试。 */
   const look = (z: string) => {
     const key = JSON.stringify(form);
     latest.current = key;
     setGood(undefined);
-    void okDays(nextZhiDays(z, now.date, 8), z).then(async (x) => {
+    void okDays(calc.now!.nextZhiDays(z, now.date, 8), z).then(async (x) => {
       if (latest.current === key) setGood(x);
       if (!x?.days.length || x.days.some((d) => d.use !== '入学拜师')) return;
-      const exam = await examDay(nextZhiDays(z, now.date, 28).slice(8));
+      const exam = await examDay(calc.now!.nextZhiDays(z, now.date, 28).slice(8));
       if (latest.current === key) setGood({ ...x, exam });
     });
   };
@@ -145,7 +149,7 @@ export default function WenchangTool() {
       <Live say={res ? '文昌方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
-          const m = mainZhi(res);
+          const m = calc.now!.mainZhi(res);
           const by = (book: string) => res.wenchang.find((x) => x.books.includes(book))!.zhis;
           const days = good?.days ?? [];
           const chong = CHONG(gzFor(jia, ran.birth)![1]) === m.zhi;

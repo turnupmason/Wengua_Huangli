@@ -7,6 +7,7 @@
  * 只看这一天的撕页就能算，谁来算、从哪天算起都一样。每件小事两周只排一天（SLOT），同一句隔二十天以上：谁也不会两天剪一回指甲（30 天验收第二次，八位都说到）。
  * 看病不当小事说：早上六点出门的人头一句看见「看病」，心里不舒服（N08-6）；宜栏照列。
  */
+import { dayNo } from './ganzhi';
 import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
 
 export interface DayTip {
@@ -57,8 +58,7 @@ export const SLOT: { xie?: Small[]; yao?: Small }[] = [
 export const YAO_SMALL: Small[] = SLOT.flatMap((x) => x.yao ?? []);
 
 const LABEL = new Map(EVENT_LIST.map((e) => [e.id, e.label]));
-/** 从 1970 年起第几天：一天一天轮着说用。 */
-export const dayNo = (d: string) => Date.parse(`${d}T00:00:00Z`) / 864e5;
+export { dayNo };
 /** 逢双的日子为真：相邻两天换一种说法用。 */
 export const evenDay = (d: string) => dayNo(d) % 2 === 0;
 const at = <T,>(xs: T[], n: number) => xs[((n % xs.length) + xs.length) % xs.length];

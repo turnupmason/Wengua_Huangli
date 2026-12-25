@@ -31,6 +31,10 @@ describe('核漏·乙', () => {
     expect(day).toMatch(/别急/);
     expect(onDay(day, '明天')).toBe('明天高数出成绩，查分要用的账号先找出来'); // 前一晚那句
     expect(onDay(eve, '明天')).toBe('后天高数出成绩');
+    // 同类：当天才用得上的半句，前一晚不说
+    const pay = homeSay({ days: [{ name: '付款', date: '2027-01-14' }] }, '2027-01-14', '今天')!.s;
+    expect(pay).toBe('今天付款，交好了，点开勾一下');
+    expect(onDay(pay, '明天')).toBe('明天付款，看一眼账号、金额和转账限额');
   });
   it('再婚的，离婚证写进领证清单（r15h）', () => expect(JSON.stringify(prepOf('领证', 'jiaqu'))).toContain('离婚证'));
   it('染过的，到日子不叫「该理发了」（r25f-3）', async () => {

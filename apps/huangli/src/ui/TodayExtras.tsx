@@ -161,7 +161,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   if (st === 'ask') return (
     <div className="fm-remind is-ask" role="group" aria-label="每天说一声">
       <p><span className="alm-nw">{am ? '每早 8 点说一声' : '每晚 9 点说一声'}</span><Zw /><span className="alm-nw">{`${am ? '今天' : '明天'}${plain ? '宜什么' : '对你怎样'}？`}</span></p>
-      <button type="button" className="is-main" onClick={() => on(am ? '08:00' : '21:00')}>好</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => { m.setAsked('daily', 'x'); setOther(m.otherAsk()); }, () => {}); setSt(''); }}>不用</button>
+      <span className="fm-yn"><button type="button" className="is-main" onClick={() => on(am ? '08:00' : '21:00')}>好</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => { m.setAsked('daily', 'x'); setOther(m.otherAsk()); }, () => {}); setSt(''); }}>不用</button></span>
     </div>
   );
   // 点了「好」以后（2026-12-24）：和问话同一种一行、高 36，下面的好时辰、宜不再往下跳 52（原来一句话＋下一行两个链接，高 88）。

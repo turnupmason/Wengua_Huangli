@@ -4,8 +4,8 @@
  * 页面（创始人 2026-12-16 小白看得懂）：先答「要动的这一方能不能动」，再一张房子平面九宫格（可以动／有煞要化解／不宜动／吉方），
  * 二十四山总表、各书异说、出游日、制法都收进「展开」。
  */
-import { useState, type ReactNode } from 'react';
-import { Solar } from 'lunar-javascript';
+import { useMemo, useState, type ReactNode } from 'react';
+import { lichunYear } from '../../../domain/lichun';
 import { tidy, Zw } from '../../tidy';
 import { CompassGo, canCompass } from '../../CompassGo';
 import { shanOf } from '../../../domain/compass';
@@ -14,8 +14,12 @@ import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, AskFang, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
-import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar } from '../toolKit';
+import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
 import './Fang.css';
+import { late, loadLunar } from '../toolBase';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => loadLunar());
 
 const MON = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 /** 第九轮 T7（z12-T7、z13-A6）：简体同今日页叫冬月、腊月；繁体由字表换回十一月、十二月。 */
@@ -31,7 +35,7 @@ function spanDates(s: { a: string; b: string }, year: number, forceYear = false)
 }
 /** 某年第 m 个节气月：从哪天到哪天（含）。 */
 function monthSpan(y: number, m: number) {
-  const t = Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
+  const t = calc.now!.Solar.fromYmd(y, 6, 1).getLunar().getJieQiTable();
   const a = ymd(t[JIE[m - 1]]);
   const b = new Date(Date.parse(`${ymd(t[JIE[m]])}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
   return { a, b, jie: JIE_SAY(JIE[m - 1]) };
@@ -152,22 +156,31 @@ export function nextOk(y0: number, m0: number, f: { fang: string; shan: string; 
   return undefined;
 }
 
+const NOW = 'now';
+/** 历法库没到时先估个月份摆着（节气差不出一天）；算的时候、到了以后都换成准的。 */
+const guessYm = (date: string) => ({ y: lichunYear(date), m: (Number(date.slice(5, 7)) + (Number(date.slice(8)) >= 7 ? 10 : 9)) % 12 + 1 });
+
 export default function XiufangTool() {
-  const [now] = useState(() => nowYm(nowParts().date));
+  const today = nowParts().date, ready = !!calc.now;
+  const now = useMemo(() => (ready ? nowYm : guessYm)(today), [today, ready]);
   const [jia] = useJia();
   const [sel] = usePlace(jia, 'dongtu'); // 第八轮 P2（k7-B2）：和选日子破土一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
   const start = places.find((p) => p.name === (sel || '家')) ?? (places.length === 1 ? places[0] : undefined);
-  const blank: F = { y: String(now.y), m: String(now.m), shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', fang: '', where: '' };
-  const [form, setForm] = useDraft<F>('xiufang', useSaved<F>() ?? blank, JSON.stringify([jia.name, start]));
-  const set = (p: Partial<F>) => setForm({ ...form, ...p });
+  const blank: F = { y: String(now.y), m: NOW, shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', fang: '', where: '' };
+  const [raw, setForm] = useDraft<F>('xiufang', useSaved<F>() ?? blank, JSON.stringify([jia.name, start]));
+  /** 默认的「这个月」到算的时候才定下是哪个月 */
+  const fix = (n: { m: number }): F => (raw.m === NOW ? { ...raw, m: String(n.m) } : raw);
+  const form = fix(now);
+  const set = (p: Partial<F>) => setForm({ ...raw, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Xiufang | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const yNum = Number(form.y);
   const yOk = Number.isInteger(yNum) && yNum >= 1901 && yNum <= 2099;
-  const run = () => {
+  const run = useRun([calc], () => {
+    const form = fix(nowYm(today));
     if (!yOk) {
       setRes(null);
       return fail('y', '年份请填 1901 到 2099 之间的公历年，如 2027。');
@@ -184,7 +197,7 @@ export default function XiufangTool() {
     ok();
     setRan(form);
     setRes(xiufang(yNum, fang, { m: form.m ? Number(form.m) : undefined, shan: form.shan || undefined, where: form.where }));
-  };
+  });
   useReplay(run);
   const span = res?.m ? monthSpan(res.y, res.m) : undefined;
   const yueOnly = (xs: Item[]) => xs.filter((i) => i.yue);
@@ -195,7 +208,7 @@ export default function XiufangTool() {
   const chuyouDays = span
     ? Array.from({ length: Math.round((Date.parse(span.b) - Date.parse(span.a)) / 864e5) + 1 }, (_, i) => new Date(Date.parse(`${span.a}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10))
         .map((d) => [d, dayGz(d), chuyouOf(dayGz(d))] as const)
-        .filter(([, , f]) => f)
+        .filter(([, f]) => f)
     : [];
   const ue = res?.yue;
   const huanwei = !!ue && ['子午卯酉', '辰戌丑未', '寅申巳亥'].some((g, i) => g.includes(res.gz[1]) && [[1, 7], [8, 9], [11]][i].includes(res.m!));
@@ -209,18 +222,18 @@ export default function XiufangTool() {
         note={`方位以房子正中为准${canCompass() ? '' : '，用手机指南针量'}。`}
       >
         <Bad at={at('y')}><label>哪一年
-          <input inputMode="numeric" value={form.y} onChange={(e) => { const y = e.target.value.replace(/\D/g, '').slice(0, 4); set({ y, m: y === String(now.y) ? String(now.m) : '' }); }} /* 第十轮 p17-4：改了年份，月份回到「只看全年」，不留着上一年的月份 */ />
+          <input inputMode="numeric" value={form.y} onChange={(e) => { const y = e.target.value.replace(/\D/g, '').slice(0, 4); set({ y, m: y === String(now.y) ? NOW : '' }); }} /* 第十轮 p17-4：改了年份，月份回到「只看全年」，不留着上一年的月份 */ />
         </label></Bad>
         <label><span>{tidy('哪个月（选填）')}</span>
           <select value={form.m} onChange={(e) => set({ m: e.target.value })}>
             <option value="">不看月份，只看全年</option>
             {/* 第九轮 iOS 终版：选项只写「冬月（12月7日到1月4日）」，原来带年份和「老书叫」的长句在 Safari 下拉框里被截断；带年份的起止挪到下面一行 */}
             {MON.map((name, i) => {
-              const s = yOk ? monthSpan(yNum, i + 1) : undefined;
+              const s = yOk && ready ? monthSpan(yNum, i + 1) : undefined;
               return <option key={name} value={String(i + 1)}>{s ? `${monSay(i)}（${cn(s.a)}到${cn(s.b)}）` : monSay(i)}</option>;
             })}
           </select>
-          {yOk && form.m && ((s) => <Hint>{`即 ${spanDates(s, yNum, true).join('到')}，老书叫${monSay(Number(form.m) - 1)}；月份按节气分，不从农历初一起。`}</Hint>)(monthSpan(yNum, Number(form.m)))}
+          {yOk && form.m && (ready ? ((s) => <Hint>{`即 ${spanDates(s, yNum, true).join('到')}，老书叫${monSay(Number(form.m) - 1)}；月份按节气分，不从农历初一起。`}</Hint>)(monthSpan(yNum, Number(form.m))) : <Hint>{`老书叫${monSay(Number(form.m) - 1)}；月份按节气分，不从农历初一起。`}</Hint>)}
         </label>
         <Bad at={at('fang')}><label>要动工的方位<Hint>站在房子正中，看要动工的地方在哪个方向。只知道大概方向的，选「某某一整方」。</Hint>
           <select value={form.where === '中' ? '中' : form.fang} onChange={(e) => set({ fang: e.target.value, where: e.target.value === '中' ? '中' : form.where === '中' ? '' : form.where })}>
@@ -386,7 +399,7 @@ export default function XiufangTool() {
                     <li>{tidy(`飞天官符到${gongSay(ue.天官符)}，飞地官符到${gongSay(ue.地官符)}，飞大煞（月打头火）到${gongSay(ue.飞大煞)}。`)}</li>
                     <li>{tidy(`丙丁独火到${ue.丙丁独火.split('/').map(gongSay).join('、')}，月游火到${gongSay(ue.月游火)}。`)}</li>
                   </ul>
-                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouRuns(chuyouDays.map(([d, , f]) => [d, f ?? ''] as const)).map(([a, b, f]) => `${cn(a)}${a === b ? '' : `到${cn(b).replace(/^\d+月/, (m) => (m === cn(a).match(/^\d+月/)?.[0] ? '' : m))}`}游${f === '中' ? '正中' : `${f}方`}`).join('；') : '没有'}。`) /* 2026-12-17：连着几天游同一方的合成一段，不再一天一个干支列十几遍 */}</p>
+                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouRuns(chuyouDays.map(([d, f]) => [d, f ?? ''] as const)).map(([a, b, f]) => `${cn(a)}${a === b ? '' : `到${cn(b).replace(/^\d+月/, (m) => (m === cn(a).match(/^\d+月/)?.[0] ? '' : m))}`}游${f === '中' ? '正中' : `${f}方`}`).join('；') : '没有'}。`) /* 2026-12-17：连着几天游同一方的合成一段，不再一天一个干支列十几遍 */}</p>
                 </More>
               ) : (
                 <More title="「出游日」：哪些日子神不在家">

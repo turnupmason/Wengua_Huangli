@@ -304,7 +304,7 @@ describe('宿曜本命宿', () => {
   });
   it('出处的写法：第四十轮起只在页底写一处，结果里不再另写', () => {
     const say = '《选择》（清代《古今图书集成》所收）';
-    expect(root('src/ui/dianji/DianjiView.tsx')).toContain(say); expect(root('src/ui/dianji/tools/SuyaoTool.tsx')).not.toContain(say);
+    expect(root('src/ui/dianji/toolList.ts')).toContain(say); expect(root('src/ui/dianji/tools/SuyaoTool.tsx')).not.toContain(say);
   });
 });
 
@@ -501,6 +501,6 @@ describe('公共件的几处最小改动', () => {
   });
   it('「存进我家」那几颗按钮不再另用小一号的字；「怎么称呼」套上表单的样子', () => {
     expect(root('src/ui/dianji/toolResults.css')).not.toMatch(/\.dj-save \.dj-share > button \{[^}]*font-size/);
-    expect(root('src/ui/dianji/toolKit.tsx')).toContain('<div className="pro-form"><label>怎么称呼（选填）');
+    expect(root('src/ui/dianji/SaveTa.tsx')).toContain('<div className="pro-form"><label>怎么称呼（选填）');
   });
 });

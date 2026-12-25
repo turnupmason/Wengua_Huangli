@@ -32,11 +32,19 @@ export function SetPick() {
 }
 SetPick.preload = SetPickBar.preload;
 
-/** 出结果时才用得上的一大串说法（plain、decisive、rank……）：表单先出来，这些随后下；点「测算」时没到就等它（now 还没有时先 get）。 */
-const LATES: (() => Promise<unknown>)[] = [];
-export function late<T>(load: () => Promise<T>) {
-  const x = { now: undefined as T | undefined, get: () => (x.now ? Promise.resolve(x.now) : load().then((m) => (x.now = m))) };
-  LATES.push(x.get);
+/**
+ * 出结果时才用得上的（算法、历法库、一大串说法）：表单先出来，这些随后下。
+ * 没到就点、按回车、从链接进来自动算、上回的结果恢复：都从 toolKit 的 useRun 走，等到了才算，所以 run 里、结果里直接用 now；
+ * 表单上（没点以前就画的）用到的要自己防 now 还没有。tests/round40-8-late 每一样都试。
+ */
+export interface Late<T = unknown> { now?: T; get: () => Promise<T> }
+const LATES: Late[] = [];
+export function late<T>(load: () => Promise<T>): Late<T> {
+  const x: Late<T> = { get: () => (x.now ? Promise.resolve(x.now) : load().then((m) => (x.now = m ?? (true as T)))) };
+  LATES.push(x);
   return x;
 }
-export const readyLate = () => Promise.all(LATES.map((f) => f()));
+/** 先在后台下好；有下不到的也不拦别的，点「测算」时再取。 */
+export const readyLate = () => Promise.allSettled(LATES.map((x) => x.get()));
+/** 历法库按需下：打包以后是 CommonJS 转的，名字在里面取。 */
+export const loadLunar = async () => { const { Solar, Lunar } = await import('lunar-javascript'); return { Solar, Lunar }; };

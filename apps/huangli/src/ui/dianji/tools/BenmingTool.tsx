@@ -4,32 +4,39 @@
  * 全部在手机上算（domain/benming.ts），不上传。犯太岁用「我家」同一套（services/jia.ts fanTaisui、taisuiLight）。
  */
 import { Fragment, useState, type ReactNode } from 'react';
-import { Solar } from 'lunar-javascript';
 import { tidy } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { ZhDate } from '../../JiaParts';
 import { ZHI } from '../../../domain/ganzhi';
-import { GONG_FANG, GONG_SHAN, WED_NOTE, benming, lifeOf, type Benming } from '../../../domain/benming';
+import type { Benming } from '../../../domain/benming';
 import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
-import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
+import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
-import { CalendarButton } from '../../AddToCalendar';
 import { shareBase } from '../../../domain/shareBase';
-import { springOf, springYear } from '../../../services/spring';
-import { MonthlyCal } from '../../MonthlyCal';
 import { animalOf } from '../../../domain/animalOf';
+import { lazyRetry } from '../../shell';
+import { late, loadLunar } from '../toolBase';
+
+const MonthlyCal = lazyRetry(() => import('../../MonthlyCal').then((m) => m.MonthlyCal), undefined, <></>);
+late(() => MonthlyCal.preload());
+
+const CalendarButton = lazyRetry(() => import('../../AddToCalendar').then((m) => m.CalendarButton), undefined, <></>);
+late(() => CalendarButton.preload());
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => Promise.all([loadLunar(), import('../../../domain/benming'), import('../../../services/spring')]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
 
 type F = { who: string; birth: string; time: string; tz: string; byear: string; sex: '' | '男' | '女'; year: string };
 type Person = { name: string; birth?: string; time?: string; tz?: string; year?: number; sex?: '男' | '女' };
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const shu = (gz: string) => `属${ANIMALS[ZHI.indexOf(gz[1])]}`;
-const fang = (g: string) => (g === '中' ? '房子正中（中宫）' : `${GONG_FANG[g]}（${g}宫，${[...GONG_SHAN[g]].join('、')}三山）`);
+const fang = (g: string) => (g === '中' ? '房子正中（中宫）' : `${calc.now!.GONG_FANG[g]}（${g}宫，${[...calc.now!.GONG_SHAN[g]].join('、')}三山）`);
 /** 第十一轮 r24-3：立春换年和正月初一换年算出两个属相的（立春前后出生），说清为什么和平常说的不一样。返回平常说的那个年份。 */
 const otherYear = (birth: string, gz?: string): number | undefined => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || !gz) return undefined;
-  const y = Solar.fromYmd(...(birth.split('-').map(Number) as [number, number, number])).getLunar().getYear();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || !gz || !calc.now) return undefined;
+  const y = calc.now.Solar.fromYmd(...(birth.split('-').map(Number) as [number, number, number])).getLunar().getYear();
   return gzOfYear(y) === gz ? undefined : y;
 };
 const lichunSay = (birth: string, gz: string, y: number) => `${gzOfYear(Number(birth.slice(0, 4))) === gz ? '立春后出生，老黄历按立春换年，算新的一年' : '立春前出生，老黄历按立春换年，算上一年'}；平常按正月初一算是${shu(gzOfYear(y))}`;
@@ -37,7 +44,7 @@ const lichunSay = (birth: string, gz: string, y: number) => `${gzOfYear(Number(b
 const LIGHT_SAY = '和太岁轻微不合，不用怕';
 /** 第十轮复测 p32-N3：不好认的星名注上读音，同宿曜的宿名。 */
 const starSay = (n: string) => `${n}${n.includes('罗睺') ? '（睺读 hóu）' : ''}`;
-const fangShort = (g: string) => (g === '中' ? '正中' : GONG_FANG[g]);
+const fangShort = (g: string) => (g === '中' ? '正中' : calc.now!.GONG_FANG[g]);
 const JIRI_SAY = (who: string): Record<Benming['jiri'][number]['kind'], string> => ({
   本命日: `日子的干支和${who}的生年干支一样。《永宁通书》说也忌，入宅、动工、上任尽量避开。`,
   天比地冲: '天干相同、地支相冲。《永宁通书》《协纪辨方书》说忌，《永吉通书》说不必忌，介意的可避开。',
@@ -62,7 +69,7 @@ function Plan8({ year, who, spot }: { year: number; who: string; spot: (g: strin
               <div key={g} role="row" className="dj-plan9-c"><span role="cell">房子正中{v && <><br /><Tag tone={v.tone}>{v.tag}</Tag></>}</span></div>
             ) : (
               <div key={g} role="row">
-                <b role="rowheader">{tidy(GONG_FANG[g])}</b>
+                <b role="rowheader">{tidy(calc.now!.GONG_FANG[g])}</b>
                 <span role="cell">{v ? <Tag tone={v.tone}>{v.tag}</Tag> : '—'}</span>
               </div>
             )
@@ -102,7 +109,7 @@ export default function BenmingTool() {
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const gzNow = form.birth ? yearGz(...toBeijing(form.birth, form.time, form.tz)) : /^\d{4}$/.test(form.byear) ? gzOfYear(Number(form.byear)) : undefined;
-  const run = (form: F) => {
+  const run = useRun([calc], (form: F) => {
     const y = Number(form.year);
     const by = Number(form.byear);
     const why: [string, string] | null = !form.birth && !form.byear ? ['birth', '先填生日；不知道的，只填出生年也行。']
@@ -119,10 +126,10 @@ export default function BenmingTool() {
     setRan(form);
     noteBirth(form);
     const gz = gzNow!;
-    const lunarYear = form.birth ? Solar.fromYmd(...(form.birth.split('-').map(Number) as [number, number, number])).getLunar().getYear() : by;
+    const lunarYear = form.birth ? calc.now!.Solar.fromYmd(...(form.birth.split('-').map(Number) as [number, number, number])).getLunar().getYear() : by;
     const one: Jia = form.birth ? { single: true, birth: form.birth, time: form.time || undefined, tz: form.tz || undefined, nanName: '你' } : { single: true, elders: [{ name: '你', year: by }] };
-    setRes({ r: benming(gz, y, lunarYear, form.sex || undefined), gz, one });
-  };
+    setRes({ r: calc.now!.benming(gz, y, lunarYear, form.sex || undefined), gz, one });
+  });
   useReplay(() => run(form));
   const r = res?.r;
   const who = ran?.who || '你';
@@ -177,7 +184,7 @@ export default function BenmingTool() {
           const altSay = !alt ? '' : `${who}在${lichunSay(ran.birth, res.gz, oy!)}。这一页照老黄历按${shu(res.gz)}看；按${shu(gzOfYear(oy!))}看，这一年${fanTaisui(alt, zhi, now.date).length ? '犯太岁' : taisuiLight(alt, zhi, now.date).length ? LIGHT_SAY : '不犯太岁'}。`;
           const adult = r.age === null || (r.age > 19 && r.age < 80);
           // 孩子、八十以上的老人：「办婚事的」「有身孕的」那几句不说（书上是对成年人说的；折叠里引书的原话照留）
-          const life = (r.star ? lifeOf(r.star.name, ran.sex) : []).filter(([k]) => adult || k !== '感情').map(([k, v]) => [k, adult ? v : v.replace(/[；，]?有身孕的.*$/, '')] as [string, string]).filter(([, v]) => v);
+          const life = (r.star ? calc.now!.lifeOf(r.star.name, ran.sex) : []).filter(([k]) => adult || k !== '感情').map(([k, v]) => [k, adult ? v : v.replace(/[；，]?有身孕的.*$/, '')] as [string, string]).filter(([, v]) => v);
           // 第三十批：孩子、八十以上的老人不提「结婚」
           const big = adult ? '搬家、动工、结婚' : '搬家、动工';
           const wedM = r.from.slice(0, 7) > now.date.slice(0, 7) ? r.from.slice(0, 7) : now.date.slice(0, 7);
@@ -191,9 +198,9 @@ export default function BenmingTool() {
                 rows={[
                   ['太岁', ts ? tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年，也叫「值太岁」` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`) : light.length ? <>轻微不合<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」（也叫${light[0].kind}太岁），比值太岁、冲太岁轻`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
                   ['这一年怎么过', r.star ? <>{life.map(([k, v]) => <span key={k} style={{ display: 'block' }}>{tidy(`${k}：${v}`)}</span>)}<small>{tidy(`这年值年的是${starSay(r.star.name)}（九颗星轮着值年${oy ? `；这一格按岁数排，岁数从正月初一算，虚岁 ${r.age}` : ''}）${((l) => (l.length ? `；老书没说${l.join('、')}` : ''))((adult ? ['工作', '感情', '钱'] : ['工作', '钱']).filter((k) => !life.some(([x]) => x === k)))}`)}</small></> : !ran.sex ? <><span className="alm-place-pick sd-pick bm-sex">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => { const f = { ...ran, sex: s }; setForm(f); run(f); } /* 第十一轮 p04-N7：漏选男女的在结果里直接点，不拦（第十轮 p06-N5），也不用回到表单再算一次 */}>{s}</button>)}</span><small>{tidy('点一下男女，就说工作、感情、身体要留意什么（老书男女排法不同）')}</small></> : <>书里没说<small>{tidy(r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
-                  ...(adult ? [['想结婚的', <>可以办，挑好日子就行<small>{tidy(`${ts === '冲' ? '老说法里冲太岁的年份可以缓一缓，介意的往后放一年；' : ''}${r.star && WED_NOTE[r.star.name] ? `${WED_NOTE[r.star.name]}；` : ''}避开下面几天，`)}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wedM}`}>去选日子挑结婚的日子</a></small></>] as [string, ReactNode]] : []),
+                  ...(adult ? [['想结婚的', <>可以办，挑好日子就行<small>{tidy(`${ts === '冲' ? '老说法里冲太岁的年份可以缓一缓，介意的往后放一年；' : ''}${r.star && calc.now!.WED_NOTE[r.star.name] ? `${calc.now!.WED_NOTE[r.star.name]}；` : ''}避开下面几天，`)}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wedM}`}>去选日子挑结婚的日子</a></small></>] as [string, ReactNode]] : []),
                   // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
-                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`每 12 天有一天冲${who}的属相，${soon.length > 1 ? `这 ${soon.length} 天` : '这天'}冲得最重，${who === '你' ? '' : `${who}要办的`}${big}避开；平常过日子照常`)}</small><CalendarButton label="这几天放进日历" name={`${who === '你' ? '' : who}小心的日子`} days={() => { const url = (d: string) => `${shareBase()}#/today?d=${d}&sx=${encodeURIComponent(res.gz[1])}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`, sp = springOf(res.gz[1], springYear(now.date), who); return [...soon.filter((d) => d >= now.date).map((d) => ({ title: `小心的日子：${who === '你' ? '' : who}别办${big}`, date: d, note: `这天冲${who}（属${animalOf(res.gz)}）。`, url: url(d) })), { title: sp.title, date: sp.date, note: sp.note, morning: true as const, url: url(sp.date) }]; }} /><MonthlyCal z={res.gz[1]} who={who} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天。`} /></>],
+                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`每 12 天有一天冲${who}的属相，${soon.length > 1 ? `这 ${soon.length} 天` : '这天'}冲得最重，${who === '你' ? '' : `${who}要办的`}${big}避开；平常过日子照常`)}</small><CalendarButton label="这几天放进日历" name={`${who === '你' ? '' : who}小心的日子`} days={() => { const url = (d: string) => `${shareBase()}#/today?d=${d}&sx=${encodeURIComponent(res.gz[1])}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`, sp = calc.now!.springOf(res.gz[1], calc.now!.springYear(now.date), who); return [...soon.filter((d) => d >= now.date).map((d) => ({ title: `小心的日子：${who === '你' ? '' : who}别办${big}`, date: d, note: `这天冲${who}（属${animalOf(res.gz)}）。`, url: url(d) })), { title: sp.title, date: sp.date, note: sp.note, morning: true as const, url: url(sp.date) }]; }} /><MonthlyCal z={res.gz[1]} who={who} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天。`} /></>],
                 ]}
               />
               <SaveBirth me={ran} />

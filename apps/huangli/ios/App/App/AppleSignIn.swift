@@ -11,6 +11,8 @@ class MainViewController: CAPBridgeViewController {
     /// 这次是点小组件打开的（SceneDelegate 在页面载入前写上）。
     var fromWidget: String?
     private let retry = UIButton(type: .system)
+    /// 键盘出来时盖在状态栏底下的一条纸：系统把页面往上推，页头推出去了，页面的字会和钟点、电量叠在一起。
+    private let cover = UIView()
 
     // 首次导航或手动重试后，给网页提供当前窗口的实际安全区。旋转时也要能回到零。
     private func syncSafeArea() {
@@ -65,6 +67,22 @@ class MainViewController: CAPBridgeViewController {
         webView.backgroundColor = paper
         webView.scrollView.backgroundColor = paper
         webView.allowsBackForwardNavigationGestures = true // 从左边缘滑回上一页，和 Safari 一样；页面自己的左右滑让开了边上 24 点（src/ui/swipe.ts）
+
+        cover.backgroundColor = paper
+        cover.isHidden = true
+        cover.isUserInteractionEnabled = false
+        cover.translatesAutoresizingMaskIntoConstraints = false
+        webView.addSubview(cover)
+        NSLayoutConstraint.activate([
+            cover.topAnchor.constraint(equalTo: webView.topAnchor),
+            cover.leadingAnchor.constraint(equalTo: webView.leadingAnchor),
+            cover.trailingAnchor.constraint(equalTo: webView.trailingAnchor),
+            cover.bottomAnchor.constraint(equalTo: webView.safeAreaLayoutGuide.topAnchor)
+        ])
+        // 收起时等键盘走完、页面落回原位再撤
+        for (name, hidden) in [(UIResponder.keyboardWillShowNotification, false), (UIResponder.keyboardDidHideNotification, true)] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.cover.isHidden = hidden }
+        }
 
         // WebKit 冷启动到 HTML 骨架出现之间，先给出原生反馈。只观察首次导航。
         let spinner = UIActivityIndicatorView(style: .medium)

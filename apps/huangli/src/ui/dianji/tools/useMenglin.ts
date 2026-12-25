@@ -5,7 +5,11 @@
  */
 import { useEffect, useState } from 'react';
 import { fetchMenglin } from '../../../services/knowledge';
-import { mlEntries, mlPartIds, mlPartOf, mlZheng, type MenglinCheck, type MenglinEntry, type MenglinZheng, type MlIdx, type MlMore, type MlPart } from '../../../domain/menglin';
+import type { MenglinCheck, MenglinEntry, MenglinZheng, MlIdx, MlMore, MlPart } from '../../../domain/menglin';
+import { late } from '../toolBase';
+
+/** 对梦的算法：和书一起到（ml 有了它就有了），表单不等它。 */
+export const menglin = late(() => import('../../../domain/menglin'));
 
 export interface Ml { entries: MenglinEntry[]; check: MenglinCheck[]; /** 头两句白话到了没有 */ soft?: true; more?: Omit<MlMore, 'zheng'> & { zheng: MenglinZheng[] } }
 
@@ -20,7 +24,7 @@ export function useMenglin(v: number, othersIn: boolean) {
   useEffect(() => {
     let live = true;
     setMl(null);
-    fetchMenglin<MlIdx>('idx').then((x) => ({ entries: mlEntries(x), check: x.check })).then((x) => { if (live) setMl(x); }, () => { if (live) setMl('net'); });
+    Promise.all([fetchMenglin<MlIdx>('idx'), menglin.get()]).then(([x, m]) => ({ entries: m.mlEntries(x), check: x.check })).then((x) => { if (live) setMl(x); }, () => { if (live) setMl('net'); });
     return () => { live = false; };
   }, [v]);
   const idxIn = !!ml && ml !== 'net';
@@ -32,19 +36,19 @@ export function useMenglin(v: number, othersIn: boolean) {
     fetchMenglin<string[]>('soft')
       .then((s) => put((m) => ({ ...m, soft: true, entries: m.entries.map((e, i) => ({ ...e, soft: s[i] })) })))
       .then(() => fetchMenglin<MlMore>('more'))
-      .then((x) => put((m) => ({ ...m, more: { ...x, zheng: mlZheng(x.zheng) } })))
+      .then((x) => put((m) => ({ ...m, more: { ...x, zheng: menglin.now!.mlZheng(x.zheng) } })))
       .catch(() => { if (live) setLateNet(true); });
     return () => { live = false; };
   }, [idxIn, othersIn, again, v]);
   useEffect(() => {
     let live = true;
-    for (const n of need.split(',').filter(Boolean)) fetchMenglin<MlPart[]>(n).then((l) => { if (live) setFull((f) => (mlPartIds(n, l)[0][0] in f ? f : { ...f, ...Object.fromEntries(mlPartIds(n, l)) })); }, () => { if (live) setLateNet(true); });
+    for (const n of need.split(',').filter(Boolean)) fetchMenglin<MlPart[]>(n).then((l) => { if (live) setFull((f) => (menglin.now!.mlPartIds(n, l)[0][0] in f ? f : { ...f, ...Object.fromEntries(menglin.now!.mlPartIds(n, l)) })); }, () => { if (live) setLateNet(true); });
     return () => { live = false; };
   }, [need, again]);
   return {
     ml,
     /** 要看原文的那几条 → 去取它们所在的份。 */
-    want: (ids: string[]) => setNeed([...new Set(ids.map(mlPartOf))].sort().join()),
+    want: (ids: string[]) => setNeed([...new Set(ids.map(menglin.now!.mlPartOf))].sort().join()),
     /** 原文到了就补上；没到的 at 是空的。 */
     fill: <T extends MenglinEntry | MenglinZheng>(e: T): T => (full[e.id] ? { ...e, ...full[e.id] } : e),
     late: { net: lateNet, busy: idxIn && !lateNet && !(ml as Ml).more, retry: () => { setLateNet(false); setAgain((n) => n + 1); } },

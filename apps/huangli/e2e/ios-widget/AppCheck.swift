@@ -42,19 +42,26 @@ extension WidgetCheck {
 
     /// 键盘弹起来，正在打字的那一格要看得见。每页挑最靠下的一格，最容易被挡。
     func testKeys() {
+        keys("32-键盘", [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("反馈", "#/fankui"), ("典籍", "#/dianji"), ("店名", "#/pick?e=kaiye"), ("我家", "#/today?jia=1"), ("人情账", "#/renqing")])
+    }
+    /// 深色再看几页（工作流边跑边切成深色）：盖在状态栏底下那条也要是深的。
+    func testKeysDark() {
+        keys("37-深色键盘", [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("店名", "#/pick?e=kaiye")])
+    }
+    private func keys(_ no: String, _ pages: [(String, String)]) {
         continueAfterFailure = true
-        for (name, hash) in [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("反馈", "#/fankui"), ("典籍", "#/dianji")] {
+        for (name, hash) in pages {
             open(hash)
             let web = app.webViews.firstMatch
             _ = web.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", [XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.textView.rawValue])).firstMatch.waitForExistence(timeout: 60) // 慢机器上 9 秒还在转圈
-            guard let box = [web.textFields, web.searchFields, web.textViews].flatMap({ $0.allElementsBoundByIndex }).last else { shot("32-键盘-\(name)-没有格子"); XCTFail("\(name)：找不到打字的格子"); continue }
+            guard let box = [web.textFields, web.searchFields, web.textViews].flatMap({ $0.allElementsBoundByIndex }).last else { shot("\(no)-\(name)-没有格子"); XCTFail("\(name)：找不到打字的格子"); continue }
             box.tap()
             let keys = app.keyboards.firstMatch
-            if !keys.waitForExistence(timeout: 8) { shot("32-键盘-\(name)-第一下没弹"); box.tap() } // 刚装好的模拟器，头一回起键盘会吞掉一下；第二下还不弹才算没过
-            guard keys.waitForExistence(timeout: 8) else { shot("32-键盘-\(name)-没弹"); XCTFail("\(name)：键盘没弹"); continue }
+            if !keys.waitForExistence(timeout: 8) { shot("\(no)-\(name)-第一下没弹"); box.tap() } // 刚装好的模拟器，头一回起键盘会吞掉一下；第二下还不弹才算没过
+            guard keys.waitForExistence(timeout: 8) else { shot("\(no)-\(name)-没弹"); XCTFail("\(name)：键盘没弹"); continue }
             app.buttons["Continue"].firstMatch.tapIfThere() // 头一回用键盘，系统先教一遍滑动打字
             sleep(1)
-            shot("32-键盘-\(name)")
+            shot("\(no)-\(name)")
             XCTAssertLessThanOrEqual(box.frame.maxY, keys.frame.minY, "\(name)：正在打字的那一格被键盘盖住")
         }
     }
@@ -117,28 +124,11 @@ extension WidgetCheck {
         // 在下面点开的，那句和「打开手机设置」要自己滑到眼前，不用往回找
         guard let go = hit(app, ["打开手机设置"], 5) else { return XCTFail("点了不允许，眼前没有「打开手机设置」") }
         go.tap()
-        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 15), "没跳到手机设置")
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 60) /* 云端机器慢时 20 秒还没起来 */, "没跳到手机设置")
         sleep(3)
         shot("36-通知-手机设置")
-        // 落在设置首页、不是本 App 那一页的（2026-12-25 头一次）：回来再点一次，再试直达通知页的写法，各留一张图，好分清是模拟器冷启动还是写法不对
-        if hit(settings, ["问卦•黄历"], 3) == nil {
-            app.activate()
-            sleep(2)
-            hit(app, ["打开手机设置"], 5)?.tap()
-            sleep(5)
-            shot("36-通知-手机设置-再点一次")
-        }
-        if hit(settings, ["问卦•黄历"], 3) == nil { // 自己走进去：Apps → 问卦•黄历
-            for _ in 0..<6 where hit(settings, ["Apps"], 1) == nil { settings.swipeUp(); sleep(1) }
-            hit(settings, ["Apps"], 3)?.tap()
-            sleep(3)
-            for _ in 0..<4 where hit(settings, ["问卦"], 1) == nil { settings.swipeUp(); sleep(1) }
-            hit(settings, ["问卦"], 3)?.tap()
-            sleep(3)
-            shot("36-通知-手机设置-走进去")
-        }
-        hit(settings, ["Notifications"], 8)?.tap()
-        sleep(2)
+        // 要直接落在本 App 的通知那一页；没落到的（首页、本 App 那一页）记没过
+        XCTAssertNotNil(hit(settings, ["Allow Notifications"], 10), "没直接落到通知那一页")
         let on = settings.switches.firstMatch
         if on.waitForExistence(timeout: 2) {
             on.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() // 整行都算这个开关，点正中不动
@@ -152,10 +142,6 @@ extension WidgetCheck {
         sleep(4)
         shot("36-通知-回到 App")
         XCTAssertTrue(says("没话"), "通知打开了，那句还在")
-        // 直达通知页的写法（iOS 16 起）落在哪：只留图
-        open("#/tixing", "setTimeout(()=>{location.href='app-settings:notifications'},6000);")
-        sleep(3)
-        shot("36-通知-直达写法")
 
         open("#/wode", Self.probe)
         guard let cal = bring("一次放进手机日历") else { shot("36-日历-没按钮"); return XCTFail("找不到「一次放进手机日历」") }

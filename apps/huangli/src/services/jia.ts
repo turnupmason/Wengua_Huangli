@@ -15,6 +15,8 @@ import { parseCal } from '../domain/calLink';
 
 /** 生日过公历还是农历（D-0042）。 */
 export type Bd = '公历' | '农历';
+/** 按农历选出来的生日，记成过农历。 */
+export const byLunar = (v: string, lunar?: boolean): { bd?: Bd } => (v && lunar ? { bd: '农历' } : {});
 export interface Jia {
   /** 这一套资料叫什么（B-11：如「我们家」「爸妈家」「我们俩」）。 */
   name?: string;
@@ -727,3 +729,6 @@ export function defaultKid(kids: { birth: string }[], today: string): number {
   const up = ms.filter((x) => x.m >= today).sort((a, b) => (a.m < b.m ? -1 : 1))[0];
   return up ? up.i : ms.length ? ms.reduce((a, b) => (b.b > a.b ? b : a)).i : -1;
 }
+
+/** 填过朝向、住人的地方：家、另外的地方。店铺没有床和书桌，不列。 */
+export const homesOf = (j: Jia): { name: string; shan: string }[] => [{ name: '家', shan: j.shan ?? '' }, ...(j.places ?? []).filter((p) => !p.shop).map(({ name, shan }) => ({ name, shan }))].filter((p) => p.shan);

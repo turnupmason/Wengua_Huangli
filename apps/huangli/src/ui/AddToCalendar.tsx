@@ -36,6 +36,8 @@ async function addNative(d: IcsDay): Promise<string | null> {
 
 /** 没给日历权限时的一句；后面跟「打开手机设置」（D-0047 交主线 B3）。 */
 export const NO_CALENDAR = '手机没允许加日历，现在加不进去。到手机「设置」里找到「问卦•黄历」，打开「日历」再点一次。';
+/** 回来的那句是没放成的：没允许的也是，不记成放过了（模拟器 2026-12-25：点了不允许，还写「都放进手机日历了」）。 */
+const calBad = (said: string) => said === NO_CALENDAR || /^没/.test(said);
 /** 黄历 App 一次加好几天（做七排期）：苹果分享面板里没有「日历」，直接写进系统日历（CalendarPlugin.addMany，只要写入权限）。不是 App 回 null。 */
 async function addMany(days: IcsDay[]): Promise<string | null> {
   if (!hasNativeBridge()) return null;
@@ -57,7 +59,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
     const hid = days.map((d) => (d.every ? d : hushDay(d, pickOf(d.url).ev?.id)));
     const list = hid.map((d) => ({ ...withBits(say(d)), ...(isLate(d) ? { late: true as const } : {}) }));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
-    if (native !== null) { if (native) haptic(/^没/.test(native) ? 'bad' : 'ok'); return native; }
+    if (native !== null) { if (native) haptic(calBad(native) ? 'bad' : 'ok'); return native; }
     // 标题写着「你记下的事」的，下载的文件、那句回话也不写真名（r24h-5：「文件」App 里、下载提示上旁人看得见「辞职.ics」）
     const name = offLock(name0) || hid.some((d, i) => d.title === HUSH && (hid.length < 2 || name0.includes(bare(days[i])))) ? HUSH : name0;
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
@@ -97,7 +99,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
     try {
       const list = await days();
       const said = await deliverIcs(list, name);
-      const ok = !!said && !/^没/.test(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
+      const ok = !!said && !calBad(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
       // 不想让旁人看见的，放好了当场说一声（D-0047 第 118 条）
       const mum = ok && list.some((d) => !d.every && offLock(bare(d), pickOf(d.url).ev?.id)) ? '锁屏上不写是什么事。' : '';
       if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said + mum);
@@ -116,7 +118,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
     <span className="add-cal">
       {says && <small>{tidyUser(says)}</small>}
       <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(onDesk() ? label.replace('手机日历', '日历') : label)}</button>
-      {msg && <small role="status">{tidy(msg)}{msg === NO_CALENDAR && <SettingsLink />}</small>}
+      {msg && <small role="status">{tidy(msg)}{msg === NO_CALENDAR && <SettingsLink cal />}</small>}
     </span>
   );
 }

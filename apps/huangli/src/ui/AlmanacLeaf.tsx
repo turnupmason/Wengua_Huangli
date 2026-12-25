@@ -4,7 +4,7 @@ import { nowClock, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVEN
 import { Nw, Zw, sayPage, tidy, tailUser, tidyUser, tidyUserWords, tidyWords, withGo } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { deviceTimeZone, southern } from '../services/deviceZone';
-import { errText, fetchLeafZhu, fetchWhy, peekLeafZhu, peekTerms, whereCn } from '../services/api';
+import { errText, fetchLeafZhu, fetchWhy, keptNear, peekLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readFen, saidOf } from '../services/pickArgs';
 import { lastEvent } from '../services/picked';
 import { eventState } from '../services/homeLine';
@@ -263,6 +263,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   // 第九轮回归（k21-B1、z10-B2）：家里到这天还没有孩子，宜栏、总评不列宝宝的事（分享同一份，TodayView leafFor）
   const f = raw?.date === date ? (event === 'all' && noBabyYet(jia, date) ? { ...raw, yi: raw.yi.filter((x) => !KID_LABELS.has(x)) } : raw) : null;
+  const near = error && brief ? keptNear(date) : undefined;
   const lun = f?.lunarLabel ?? local?.localLunar(date);
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
   const zhu = member ? (zhuIn === undefined ? zhuFor(jia) : zhuIn ?? undefined) : undefined;
@@ -593,7 +594,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                   {/* fix16 A28：宜少忌多的节日（2027 春节）同样不接「只宜认亲结拜、学手艺」 */}
                   {lead && ((why) => (hair ? <HairNext lead={lead.slice(0, -1)} from={date}>{why}</HairNext> : ask ? <>{tidyWords(lead)}<button type="button" className="dj-inline" onClick={() => window.dispatchEvent(new CustomEvent('huangli:fin', { detail: `${ask.name}|${date}` }))}>{finWord(ask.name)}</button><span className="sp"> </span>{why}</> : <LeadText text={lead}>{why}</LeadText>))(<button type="button" className="dj-inline" aria-expanded={sumWhy} onClick={() => setSumWhy(!sumWhy)}>{sumWhy ? '收起' : <>{own ? `${day}日子怎样` : '为什么'}<span className="go" aria-hidden="true"> ›</span></>}</button>)}
                   {lead && (due || said?.own) && fest && !nian && <><span className="sp"> </span>{tidyWords(fest)}</> /* 和前面的「›」隔开（r10h） */ /* 自己定的理发、付款也排在腊八、尾牙前面（N30f-4、N03f-4） */ /* 定好的事在前，节俗在后（N25-8） */}
-                  {lead && (!own || !(due || nian || home?.yue?.(date))) /* 填了生日的一样有理由（N36-4） */ && sumWhy && <>{asked && [asked.q.replace(/今天/g, day) /* 看的是明天，不写「今天逢月忌」（N10g-1） */, `${asked.a}。`, asked.more && `${asked.more}。`].map((s, i) => s && <small key={i} style={i === 1 ? undefined : PARA}>{i ? <Books t={s} /> : <b>{tidy(s)}</b>}</small>)}<small style={asked && PARA}><Books t={noJob(home, whyDay(f, day, tg, { lead, q: asked?.q, me: meHit, hair: hairR.data ? noShousi(hairR.data) : undefined, ask: ((e) => { const n = e && tg?.[e] ? saidOf(e) || showLabel(EVENT_LIST.find((x) => x.id === e)!.label) : '', s = n ? eventState(e!, ymd(new Date())) : undefined; return s && !s.next && !s.rest /* 定了的、办过的不再说今天行不行（N19g-3） */ && !isSecret(n, e) ? { name: n, tier: tg![e!]! } : undefined; })(brief ? lastEvent() : undefined), tip: ((x) => (!shopDay(home, date) && x.t === said?.tip?.t ? x : undefined))(homeTip(home, date, f.jianchu, dayTip(f))), off: lead.includes('理发改天') || cutBad }))} /></small>{asked && <small style={PARA}><button type="button" className="dj-inline" onClick={() => { location.hash = `#/tuisuan/riqi?d=${date}`; }}>{withGo('几本老书各自怎么说这天')}</button></small> /* 看完答案想看原书的（N36h-6） */}</>}
+                  {lead && (!own || !(due || nian || home?.yue?.(date))) /* 填了生日的一样有理由（N36-4） */ && sumWhy && <>{asked && [asked.q.replace(/今天/g, day) /* 看的是明天，不写「今天逢月忌」（N10g-1） */, `${asked.a}。`, asked.more && `${asked.more}。`].map((s, i) => s && <small key={i} style={i === 1 ? undefined : PARA}>{i ? <Books t={s} /> : <b>{tidy(s)}</b>}</small>)}<small style={asked && PARA}><Books t={noJob(home, whyDay(f, day, tg, { lead, q: asked?.q, me: meHit, hair: hairR.data ? noShousi(hairR.data) : undefined, ask: ((e) => { const n = e && tg?.[e] ? saidOf(e) || showLabel(EVENT_LIST.find((x) => x.id === e)!.label) : '', s = n ? eventState(e!, ymd(new Date())) : undefined; return s && !s.next && !s.rest /* 定了的、办过的不再说今天行不行（N19g-3） */ && !isSecret(n, e) ? { name: n, tier: tg![e!]! } : undefined; })(brief ? lastEvent() : undefined), ...((x) => (shopDay(home, date) || !said?.tip ? {} : x.t === said.tip.t ? { tip: x } : { small: said.tip.t.replace('适合', '') }))(homeTip(home, date, f.jianchu, dayTip(f))), off: lead.includes('理发改天') || cutBad }))} /></small>{asked && <small style={PARA}><button type="button" className="dj-inline" onClick={() => { location.hash = `#/tuisuan/riqi?d=${date}`; }}>{withGo('几本老书各自怎么说这天')}</button></small> /* 看完答案想看原书的（N36h-6） */}</>}
                   {(!lead || (mineSay && sumWhy)) /* 四格打头的，上面那段已经把这天说全了 */ && ((t) => (lead ? <small>{due && tidy(`${isMemo(due) ? '' : '定好的照办，不用改。'}${dueHit.length ? `${dueHit.map((h) => h.name).join('、')}属${f.chong}，${day}冲到，当天稳着来就好。` : ''}`)}{t}</small> : nc ? <small>不论办什么事：{t}</small> : t))(tidy(keepCareReminder(((x: string) => (due ? x.replace('大事最好另挑日子', '别的大事最好另挑日子') : lead ? x.replace(/大事小事都别专门挑（[^）]*）/, '大事别专门挑') /* 上面刚说哪件小事顺；凶神名看下面「吉神、凶神」（N10g-2） */ : x))(noJob(home, festNoTravelDup(event === 'all' ? fest : '', event === 'all' && fest && s.good && s.text.startsWith('总的来说：吉利的一天') ? s.text.replace(/，宜[^；。]*/, '') : event === 'all' && fest ? s.text.replace(/，只宜[^；。]*/, '') : s.text).replace(/^总的来说：/, '') /* 2026-12-17：这一段本身就是总评，开头不再挂「总的来说：」 */)))))}
                   {/* 选了事但没有逐日结论（免费）：说清下面是通用宜忌（第四轮 A-16） */}
                   {/* 第五轮 H-24：通用宜忌里有这件事的，直接说这天宜还是忌 */}
@@ -702,7 +703,8 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           )}
         </>
       ) : (
-        <p className={error ? 'leaf-wait' : 'leaf-wait is-load'}>{tidy(error ? (netShow ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '连上网后自动显示。') : '正在排这一天的宜忌…')}</p>
+        <><p className={error ? 'leaf-wait' : 'leaf-wait is-load'}>{tidy(error ? (netShow ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '连上网后自动显示。') : '正在排这一天的宜忌…')}</p>
+          {near && <a className="leaf-kept" href={`#/today?d=${near}`}>{withGo(`${Number(near.slice(5, 7))}月${Number(near.slice(8))}日（周${WEEK[weekday(near)]}）的存过，还能看`)}</a>}</>
       )}
     </article>
   );

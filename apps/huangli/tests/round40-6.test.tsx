@@ -131,3 +131,38 @@ describe('原生工程里写死的几处（没有 Xcode 也查得到）', () => 
     expect(main.slice(0, main.indexOf("'localNotificationActionPerformed'"))).not.toMatch(/afterFirstView\(\(\) => \{[^}]*$/);
   });
 });
+
+describe('6.12 没网打开今日页', () => {
+  it('说断网、一颗「重试」、存过的最近那天点得过去；没存过的不写；翻不到别的规则集存的', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Load failed'))));
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const { RULESET_TAG } = await import('../src/domain/almanacShared'), at = (d: string, tag = RULESET_TAG) => `rules=${encodeURIComponent(tag)}|${d}`;
+    const { AlmanacLeaf } = await import('../src/ui/AlmanacLeaf');
+    const kept = (days: Record<string, string>) => localStorage.setItem('huangli.days.v2', JSON.stringify(Object.fromEntries(Object.entries(days).map(([k, d]) => [k, { date: d, ganzhi: '壬申', yi: [], ji: [] }]))));
+    kept({ [at('2026-12-18')]: '2026-12-18', [at('2026-12-21')]: '2026-12-21', [at('2026-12-23', 'old@1')]: '2026-12-23' });
+    const a = render(<AlmanacLeaf date="2026-12-24" brief />);
+    await waitFor(() => expect(a.container.querySelector('.leaf-kept')).toBeTruthy());
+    expect(a.container.textContent!.replace(/[\u200b\u2060]/g, '')).toMatch(/网络断了，黄历暂时打不开；连上网会自动再试。重试12月21日（周一）的存过，还能看/);
+    expect(a.container.querySelector('.leaf-kept')!.getAttribute('href')).toBe('#/today?d=2026-12-21');
+    expect(a.container.querySelectorAll('.leaf-retry')).toHaveLength(1);
+    a.unmount();
+    localStorage.clear();
+    const b = render(<AlmanacLeaf date="2026-12-25" brief />);
+    await waitFor(() => expect(b.container.querySelector('.leaf-retry')).toBeTruthy());
+    expect(b.container.querySelector('.leaf-kept')).toBeNull();
+  });
+});
+
+describe('6.07 日历点了不允许', () => {
+  it.each([['denied', 0, /^手机没允许加日历.*打开手机设置$/], ['', 1, /^2 个日子都加到日历了/]] as const)('回来是「%s」：不允许的不算放过了，不记，也不改口说「都放进手机日历了」', async (code, times, say) => {
+    native(true);
+    vi.doMock('@capacitor/core', () => ({ registerPlugin: () => ({ addMany: async () => { if (code) throw Object.assign(new Error('x'), { code }); } }), Capacitor: { isNativePlatform: () => true } }));
+    const { CalendarButton } = await import('../src/ui/AddToCalendar');
+    const done = vi.fn(), day = (date: string) => ({ title: '妈妈的农历生日', date });
+    const { container } = render(<CalendarButton label="放进手机日历" name="家里的日子" done={done} days={() => [day('2027-01-05'), day('2028-01-24')]} />);
+    fireEvent.click(container.querySelector('button')!);
+    await waitFor(() => expect(container.querySelector('[role=status]')?.textContent!.replace(/[\u200b\u2060]/g, '')).toMatch(say));
+    expect(done).toHaveBeenCalledTimes(times);
+    vi.doUnmock('@capacitor/core');
+  });
+});

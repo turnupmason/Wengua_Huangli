@@ -5,15 +5,22 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { tidy, tidyUser } from '../../tidy';
 import { keptParts } from '../../../services/stays';
 import { ZhDate } from '../../JiaParts';
-import { ASK_SAY, GONGS, MON_CN, askKindOf, askTodo, dayCn, lunarOf, stepsSay, xiaoliuren, type Xlr } from '../../../domain/xiaoliuren';
+import type { askKindOf, Xlr } from '../../../domain/xiaoliuren';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
-import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
-import { helpKind, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
 import { addAsk, askLater, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
-import { KeepNote } from '../../KeepLine';
+import { helpKind, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
+import { lazyRetry } from '../../shell';
+import { late } from '../toolBase';
+
+const KeepNote = lazyRetry(() => import('../../KeepLine').then((m) => m.KeepNote), undefined, <></>);
+late(() => KeepNote.preload());
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => import('../../../domain/xiaoliuren'));
 
 type F = { date: string; time: string; q?: string };
 
@@ -31,16 +38,16 @@ const MILD: Record<string, string> = { 大安: '眼下平稳，照常就好', �
 
 /** 大字和接着的一句：写了问什么的先答那件事，没写的说这一宫。 */
 function answerOf(gong: string, q: string): { head: string; say: string; kind: ReturnType<typeof askKindOf> } {
-  const r = READ[gong], kind = q ? askKindOf(q) : 'other';
+  const r = READ[gong], kind = q ? calc.now!.askKindOf(q) : 'other';
   // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
   // 问「今天运气怎么样」的是随手看看，照没写问题的答，不说「没认出」
   if (kind === 'other') return q && !/运[气势程]|顺不顺|[今这]一?[天会].{0,4}(?:怎么样|怎样|如何|好不好|顺利)/.test(q) ? { head: MILD[gong], say: '没认出问的是哪类事，只说这一课本身。换成「要不要……」「能不能……」再问，答得更具体。', kind } : { head: r.head, say: r.say, kind };
   if (kind === 'day' || kind === 'which') return { head: MILD[gong], say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。`, kind };
-  return { head: ASK_SAY[gong][kind][0], say: r.say, kind };
+  return { head: calc.now!.ASK_SAY[gong][kind][0], say: r.say, kind };
 }
 /** 两回填的是同一课（同一天同一个时辰）；没填好的不算。 */
-const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(lunarOf(x.date, x.time), lunarOf(y.date, y.time));
-const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${MON_CN[r.month - 1]}月${dayCn(r.day)}，${r.zhi}时`;
+const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(calc.now!.lunarOf(x.date, x.time), calc.now!.lunarOf(y.date, y.time));
+const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${calc.now!.MON_CN[r.month - 1]}月${calc.now!.dayCn(r.day)}，${r.zhi}时`;
 /** 分享图、复制文字上「哪天起的课」：不是今年的日子带上公历年月日（f30-5：跨年的只写农历月日，分不清是哪一年）。 */
 export const whenLine = (r: Xlr, date: string, today: string) => (date.slice(0, 4) === today.slice(0, 4) ? `${when(r)}起的课` : `${mdOf(date)}（${when(r).split('，')[0]}），${r.zhi}时起的课`);
 const mdOf = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
@@ -61,14 +68,16 @@ export default function XiaoliurenTool() {
   const [asks, setAsks] = useState(readAsks);
   useEffect(() => { const on = () => setAsks(readAsks()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []); // 撤回以后重读（Feel.tsx）
   const [ran, setRan] = useState<F | null>(friend);
-  const cast = (f: F) => { const l = lunarOf(f.date, f.time); return xiaoliuren(l.month, l.day, l.zhi, l.leap); };
-  const [res, setRes] = useState<Xlr | null>(() => (friend ? cast(friend) : null));
+  const cast = (f: F) => { const l = calc.now!.lunarOf(f.date, f.time); return calc.now!.xiaoliuren(l.month, l.day, l.zhi, l.leap); };
+  const [res, setRes] = useState<Xlr | null>(() => (friend && calc.now ? cast(friend) : null));
+  const seeFriend = useRun([calc], () => { if (friend) setRes(cast(friend)); });
+  useEffect(() => { if (friend && !res) seeFriend(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [help, setHelp] = useState<HelpKind | null>(null);
   /** 「撑不住了」：先问是事情上的，还是人很难受（r28-新1） */
   const [unsure, setUnsure] = useState('');
   const { fail, ok, at } = useBad();
   const box = useReveal(help ?? (unsure || (friend ? null : res)));
-  const run = (sure = false) => {
+  const run = useRun([calc], (sure = false) => {
     setFriend(null);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
     const sos = helpKind(form.q);
@@ -98,7 +107,7 @@ export default function XiaoliurenTool() {
     setRes(r);
     const q = form.q?.trim();
     if (q) setAsks(writeAsks(addAsk(readAsks(), { q, date: form.date, time: form.time, gong: r.gong.name, at: phoneNow().date, head: answerOf(r.gong.name, q).head })));
-  };
+  }, () => !!helpKind(form.q) || isUnsure(form.q) /* 求助的话不等，马上给电话 */);
   const replay = !friend;
   useReplay(() => { if (replay) run(); });
   const g = res?.gong;
@@ -152,7 +161,7 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
-              <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...askTodo(g.name, q), q && fang ? caiNote : '']} />
+              <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, q), q && fang ? caiNote : '']} />
               {!friend && q && !helpKind(q) && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
               {!friend && q && !helpKind(q) && <KeepNote />}
               {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q ? [`问：${q}`] : []), ...(q && ['other', 'day', 'which'].includes(a.kind) && a.head === MILD[g.name] ? [] /* 「没认出」「一课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
@@ -162,7 +171,7 @@ export default function XiaoliurenTool() {
                 </More>
               )}
               <More title="六宫一览">
-                <TagTable caption="六宫好坏" rows={GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head, on: x.name === g.name }))} /* 设计复审 g5：这一课那一宫加底色，不用读完六行才找到 */ />
+                <TagTable caption="六宫好坏" rows={calc.now!.GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head, on: x.name === g.name }))} /* 设计复审 g5：这一课那一宫加底色，不用读完六行才找到 */ />
               </More>
               <More title="两部古书的原话">
                 <p>{tidy(`《玉匣记》：${g.yxj}`)}</p>
@@ -173,7 +182,7 @@ export default function XiaoliurenTool() {
               <More title="怎么数出来的">
                 <p>{tidy('六宫的次序是大安、留连、速喜、赤口、小吉、空亡，数到空亡再回到大安。按农历的月、日、时辰，分三步数：')}</p>
                 <ol className="dj-list">
-                  {stepsSay(res).map((s) => <li key={s}>{tidy(s)}</li>)}
+                  {calc.now!.stepsSay(res).map((s) => <li key={s}>{tidy(s)}</li>)}
                 </ol>
                 <p>{tidy(`书上还给每一宫一句比喻和五行、神名：「${g.name}」是「${g.xiang}」，属${g.shen}。`)}</p>
                 <p>{tidy(`这一宫应在${g.shu}这几个数，可看作几天、几个月或几件事。${g.shuAlt ? `书上这样印，和大安、小吉一样；另有一说是${g.shuAlt}。` : '' /* f30-5：照《玉匣记》印的写，另一说也摆出来，不替书改 */}`)}</p>
@@ -191,7 +200,7 @@ export default function XiaoliurenTool() {
               const old = more.map((y) => `${Number(y.date.slice(5, 7))}月${Number(y.date.slice(8))}日 ${y.gong}${typeof y.hit === 'boolean' ? (y.hit ? '（准）' : '（不准）') : ''}`);
               return (
                 <li key={x.q}>
-                  <p><b>{x.q}</b><small>{tidy(`${mdOf(x.date)}${okTime(x.time) ? ` ${lunarOf(x.date, x.time).zhi}时（${x.time}）` : ''}，${x.gong}：${x.head ?? READ[x.gong].head}`)}</small>{old.length > 0 && <small>{tidy(`之前还问过 ${old.length} 次：${old.slice(0, 5).join('、')}${old.length > 5 ? '等' : ''}`)}</small>}</p>
+                  <p><b>{x.q}</b><small>{tidy(`${mdOf(x.date)}${okTime(x.time) && calc.now /* 一打开就画的单子：算法没到先不写时辰 */ ? ` ${calc.now.lunarOf(x.date, x.time).zhi}时（${x.time}）` : ''}，${x.gong}：${x.head ?? READ[x.gong].head}`)}</small>{old.length > 0 && <small>{tidy(`之前还问过 ${old.length} 次：${old.slice(0, 5).join('、')}${old.length > 5 ? '等' : ''}`)}</small>}</p>
                   <span role="group" aria-label={`「${x.q}」准不准`}>
                     <button type="button" aria-pressed={x.hit === true} onClick={() => mark(true)}>准</button>
                     <button type="button" aria-pressed={x.hit === false} onClick={() => mark(false)}>不准</button>

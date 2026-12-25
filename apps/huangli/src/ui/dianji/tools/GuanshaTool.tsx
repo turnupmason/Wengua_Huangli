@@ -7,12 +7,16 @@ import { Fragment, useState } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaParts';
 import { PERIOD } from '../../../domain/hourSay';
-import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI } from '../toolKit';
+import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, useRun } from '../toolKit';
 import { Answer, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
-import { bzOf, counts, guansha, type Bz, type Hit } from '../../../domain/guansha';
+import type { guansha, Bz, Hit } from '../../../domain/guansha';
 import { DateBox } from '../../DateBox';
+import { late } from '../toolBase';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => import('../../../domain/guansha'));
 
 type F = { date: string; time: string; name: string };
 type Res = { bz: Bz; rows: ReturnType<typeof guansha> };
@@ -88,7 +92,7 @@ export default function GuanshaTool() {
   const [res, setRes] = useState<Res | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const run = () => {
+  const run = useRun([calc], () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
       return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '先填孩子的出生日期。');
@@ -101,15 +105,15 @@ export default function GuanshaTool() {
     setRan(form);
     try { localStorage.setItem(LAST, JSON.stringify(form)); } catch { /* 存不下就只在这次打开里记着 */ }
     noteBirth({ birth: form.date, time: form.time });
-    const bz = bzOf(form.date, okTime(form.time) ? normTime(form.time) : undefined);
+    const bz = calc.now!.bzOf(form.date, okTime(form.time) ? normTime(form.time) : undefined);
     // 到今天出生了多少天：百日关、浴盆关书上说过了期限不忌（D-0047）
     const days = Math.round((Date.parse(now.date) - Date.parse(form.date)) / 864e5);
-    setRes({ bz, rows: guansha(bz, days) });
-  };
+    setRes({ bz, rows: calc.now!.guansha(bz, days) });
+  });
   useReplay(run);
   // D-0047：书上自带条件说不算的（夜里生的鸡飞关、满月后的浴盆关……）不计入个数，另列一行
-  const hits = res?.rows.filter((r) => counts(r.a) || counts(r.q)) ?? [];
-  const freed = res?.rows.filter((r) => !counts(r.a) && !counts(r.q) && (r.a?.off || r.q?.off)) ?? [];
+  const hits = res?.rows.filter((r) => calc.now!.counts(r.a) || calc.now!.counts(r.q)) ?? [];
+  const freed = res?.rows.filter((r) => !calc.now!.counts(r.a) && !calc.now!.counts(r.q) && (r.a?.off || r.q?.off)) ?? [];
   /** 没填时刻、书上又带条件的：在「两部古书怎么说」里先写一句。 */
   const later = res && !res.bz.tZhi ? res.rows.filter((r) => r.a?.hit === null && r.a.freeSay) : [];
   const fixRows = res?.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix) ?? [];
@@ -167,7 +171,7 @@ export default function GuanshaTool() {
                   tag: topics[i].tag,
                   main: topics[i].main.replace(/。$/, ''),
                   // D-0047：书上带条件的，条件就写在结论旁；一部书说不算、另一部照算的也写明
-                  sub: [counts(r.a) && counts(r.q) ? '两部老书都有' : counts(r.a) ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》', ...new Set([r.a, r.q].filter((h) => counts(h) && h!.freeSay).map((h) => h!.freeSay!)), ...(r.a?.off ? [`《鳌头通书》也有这一关，${r.a.freeSay}，那一部不算`] : [])].join('；'),
+                  sub: [calc.now!.counts(r.a) && calc.now!.counts(r.q) ? '两部老书都有' : calc.now!.counts(r.a) ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》', ...new Set([r.a, r.q].filter((h) => calc.now!.counts(h) && h!.freeSay).map((h) => h!.freeSay!)), ...(r.a?.off ? [`《鳌头通书》也有这一关，${r.a.freeSay}，那一部不算`] : [])].join('；'),
                 }))} />
               </section>
             )}

@@ -4,7 +4,7 @@
  */
 import { helpKind, isUnsure } from './qiuzhu';
 import { isSecretWord } from './secret';
-import { GONGS } from './xiaoliuren';
+import { GONGS } from './gongs';
 
 /** at：哪天问的（早先的记录没有，按起课那天算）；head：当时的一句话结论（早先的没有）；hit：准不准，null 是「不用再问」；next：哪天再来问（「还不知道」、出结果那天的第二天）。 */
 export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string; /** 首页问过哪几天，满三天不再问 */ s?: string[] };

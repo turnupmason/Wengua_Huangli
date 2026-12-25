@@ -6,16 +6,19 @@ import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaParts';
-import { yingqin, type Yingqin } from '../../../domain/yingqin';
+import type { Yingqin } from '../../../domain/yingqin';
 import { ZHI } from '../../../domain/ganzhi';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { useJia, yearGz } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
 import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
 import { Answer, More, Todo } from '../answer';
-import { cnDate } from '../toolBase';
-import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
+import { cnDate, late } from '../toolBase';
+import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => import('../../../domain/yingqin'));
 
 type F = { zhi: string; date: string };
 const inPlace = (x: string) => (x.startsWith('在') ? x : `在${x}`);
@@ -48,7 +51,7 @@ export default function YingqinTool() {
   const [res, setRes] = useState<Yingqin | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const run = () => {
+  const run = useRun([calc], () => {
     if (!form.zhi) {
       setRes(null);
       return fail('zhi', '先选新娘的属相。');
@@ -59,8 +62,8 @@ export default function YingqinTool() {
     }
     ok();
     setRan(form);
-    setRes(yingqin(form.zhi, form.date));
-  };
+    setRes(calc.now!.yingqin(form.zhi, form.date));
+  });
   useReplay(run);
   return (
     <div className="dj-tool">
