@@ -11,13 +11,11 @@ import { chongZhi } from '../src/domain/calendarShare';
 import { leadReason, qingDay, qingSay, rowWhy } from '../src/domain/decisive';
 import { holidayOf, isOfficeDay } from '../src/domain/holidays';
 import { publishedHoliday } from '../src/domain/holidayTables';
-import { bannedHours, usableWindow } from '../src/domain/hourSay';
 import { plainVotes } from '../src/domain/plain';
 import { yearEnd } from '../src/domain/nearBest';
 import { SOON_EV, soonFirst } from '../src/domain/pickCard';
 import { lateSay } from '../src/domain/rank';
-import { hoursLine } from '../src/domain/share';
-import { eventMonth, oftenOf, qingOther, teaserOf, yearCount } from './almanac';
+import { eventMonth, oftenOf, openAt, qingOther, teaserOf, yearCount } from './almanac';
 import { duizhaoOf } from './duizhao';
 import { cardPath } from './shareCard';
 import { todayZiliao } from './today-extra';
@@ -336,12 +334,8 @@ const seasonDay = (h: string, ev: EventId, j: AlmanacJudgedData | undefined, non
 
 const KAIYE = MONTH_TOPICS.find((t) => t.ev === 'kaiye')!;
 /** 习俗定了的那天，几点好：和 App 当天给这件事挑的同一份（日子是定的，钟点免费给，D-0039）：「早上 7–9 点、中午 11–13 点」。 */
-const openAt = (ev: EventId, d: string) => {
-  const line = hoursLine(todayZiliao(d).hours, bannedHours(judged(ev, d).cautions), usableWindow(ev), ev) ?? '';
-  return [...line.matchAll(/\S时（([\d–]+ 点)，([^，）]+)）/g)].map(([, h, w]) => nw(`${w} ${h}`)).join('、') || '都一般，照平常时间办';
-};
 /** 习俗定的日子一行一天：先写几点好，另择日的等级小字放后（r18-5、r33-3、D-0039）。 */
-const fixedRow = (ev: EventId, d: string, name: string, tier: string, sub = '') => `<li><a href="${pickUrl(ev, d.slice(0, 7))}&d=${d}"><b class="lab">${name}</b><span class="yd">${day(d)}<small class="hrs">${openAt(ev, d)}</small><small>${sub && `${sub}，`}另外择日看：${tier}</small></span><i aria-hidden="true">›</i></a></li>`;
+const fixedRow = (ev: EventId, d: string, name: string, tier: string, sub = '') => `<li><a href="${pickUrl(ev, d.slice(0, 7))}&d=${d}"><b class="lab">${name}</b><span class="yd">${day(d)}<small class="hrs">${openAt(todayZiliao(d).hours, judged(ev, d).cautions, ev).replace(/^挑/, '').replace(/[上下]午 [\d–]+ 点|[^、]+ [\d–]+ 点/g, nw)}</small><small>${sub && `${sub}，`}另外择日看：${tier}</small></span><i aria-hidden="true">›</i></a></li>`;
 /** 祭灶页最上面：小年是定的日子，先说照常祭，再给钟点。往后两个月里没有小年的不写。 */
 /** 往后两个月里的小年：北方腊月廿三、南方廿四。 */
 export const xiaonianOf = (today: string) => Array.from({ length: 61 }, (_, i) => plus(today, i)).flatMap((d) => { const m = /腊月廿([三四])$/.exec(dayFacts(d).lunarLabel); return m ? [{ d, n: m[1] === '三' ? '北方小年' : '南方小年' }] : []; });
