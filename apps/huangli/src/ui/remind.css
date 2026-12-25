@@ -45,9 +45,9 @@
 .app .remind-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
 .remind-page .mine-acts { display: flex; justify-self: end; align-items: center; gap: 4px; }
 /* 办完了、改日子：要点的那颗描个边；「去掉」淡一点，不抢 */
-.app .remind-page .mine-acts :is(button, .add-cal > button) { position: relative; min-height: 34px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; white-space: nowrap; } /* 「办完了」「放进日历」一样高、一样的字（r08h-9、r39h） */
-.app .remind-page .mine-acts button::after { content: ''; position: absolute; inset: -6px -3px; }
-.app .remind-page .mine-acts > button:last-child { margin-right: -7px; padding: 0 6px; border-color: transparent; color: var(--mo-3); font-weight: 400; font-size: var(--fs-sm); }
+.app .remind-page .mine-acts :is(button, .add-cal > button) { position: relative; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; white-space: nowrap; } /* 「办完了」「放进日历」一样高、一样的字（r08h-9、r39h） */
+.app .remind-page .mine-acts > button:last-child::after { content: ''; position: absolute; inset: -6px -3px; }
+.app .remind-page .mine-acts > button:last-child { min-height: 34px; margin-right: -7px; padding: 0 6px; border-color: transparent; color: var(--mo-3); font-weight: 400; font-size: var(--fs-sm); }
 .remind-page .mine-acts:has(.add-cal > small) { grid-column: 1 / -1; } /* 「已下载……」另起一行，不把日子挤成窄条（N29-12） */
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .remind-page .home-rows li:has(> .mine-acts) { grid-template-columns: minmax(0, 1fr); } html:is([data-fs='2'], [data-fs='3']) .remind-page .mine-acts { flex-wrap: wrap; } } /* 320 宽、特大超大字：那排按钮（放进手机日历、去掉、以后每月都不记了）另起一行，不出屏 */
 .app .remind-page .add-cal > small:first-child { padding-bottom: 8px; }
