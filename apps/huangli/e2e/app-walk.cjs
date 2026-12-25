@@ -6,7 +6,7 @@
  *   4. 贴着屏幕底的东西有没有压进主屏幕横条（下 34），顶栏的字有没有钻到灵动岛下面（上 62）；
  *   5. 能打字、能选的格子字够不够 16：小于 16 的，iPhone 点进去会自己把整页放大。
  * node e2e/app-walk.cjs http://127.0.0.1:6443 <输出目录>   先照 e2e/app-serve.cjs 头上的办法起服务
- * 环境变量：ONLY=名字里含的字  W H（默认 402×874）  FS=大|特大|超大  DARK=1  FREE=1（免费）  SHOT=0（不截图）  NOAPI=1|wait（断网、慢网，同 screens.cjs）
+ * 环境变量：ONLY=名字里含的字（几样用逗号隔开，=名字 是正好这一屏）  W H（默认 402×874）  FS=大|特大|超大  DARK=1  FREE=1（免费）  SHOT=0（不截图）  NOAPI=1|wait（断网、慢网，同 screens.cjs）
  *   SAFE=上,下,左,右 配 TOP、BOTTOM（没有刘海的小屏：W=375 H=667 SAFE=20,0,0,0 TOP=20 BOTTOM=0）。有问题退出码 1。
  */
 process.env.APP = '1';
@@ -46,7 +46,7 @@ exports.look = look; exports.ARGS = [TOP, BOTTOM, GONE.source, WEB.source];
 if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await webkit.launch(), all = [], tag = `${W}${process.env.FS ? '-' + process.env.FS : ''}${process.env.DARK ? '-深' : ''}${process.env.FREE ? '-免费' : ''}`;
-  for (const st of STATES.filter((s) => !process.env.ONLY || s.name.includes(process.env.ONLY))) {
+  for (const st of STATES.filter((s) => !process.env.ONLY || process.env.ONLY.split(',').some((x) => (x[0] === '=' ? s.name === x.slice(1) : s.name.includes(x))))) {
     const { page, ctx, errs } = await open(b, BASE, st, { width: W, height: H, fs: process.env.FS, dark: !!process.env.DARK });
     if (process.env.FREE || process.env.SAFE) { await ctx.addCookies([...(process.env.FREE ? [{ name: 'au', value: 'free', url: BASE }] : []), ...(process.env.SAFE ? [{ name: 'safe', value: process.env.SAFE, url: BASE }] : [])]); await page.reload(); await page.waitForTimeout(600); for (let i = 0; i < 12; i++) { await page.clock.runFor(400); await page.waitForTimeout(150); } }
     const bad = await page.evaluate(look, exports.ARGS).catch((e) => ['量不了 ' + String(e).slice(0, 80)]);

@@ -6,17 +6,18 @@ final class WidgetCheck: XCTestCase {
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     override func setUp() { continueAfterFailure = false }
-    private func shot(_ name: String) {
+    func shot(_ name: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways
         add(a)
     }
     /// 任意类型、文字含其一的第一个。
-    private func hit(_ root: XCUIApplication, _ words: [String], _ wait: TimeInterval = 10) -> XCUIElement? {
+    func hit(_ root: XCUIApplication, _ words: [String], _ wait: TimeInterval = 10) -> XCUIElement? {
         let p = NSPredicate(format: words.map { _ in "label CONTAINS[c] %@" }.joined(separator: " OR "), argumentArray: words)
         let q = root.descendants(matching: .any).matching(p)
         guard q.firstMatch.waitForExistence(timeout: wait) else { return nil }
-        return q.allElementsBoundByIndex.last { $0.isHittable } ?? q.firstMatch
+        let on = q.allElementsBoundByIndex.filter { $0.frame.width > 1 && root.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) } // 别页的小组件、藏着的图标不算
+        return on.last { $0.isHittable } ?? on.last
     }
 
     /// 各种大小、深浅、过节、怀着、没资料，用小组件真的代码画成图（Host.swift），存在 Host 的文件夹里，工作流取出来。
@@ -86,7 +87,7 @@ final class WidgetCheck: XCTestCase {
         return hit(home, item, 3)
     }
 
-    private func add(size swipes: Int, _ name: String) {
+    private func add(size swipes: Int, _ name: String, again: Int = 3) {
         guard let plus = menu(["Add Widget", "添加小组件"]) else { shot("\(name)-编辑桌面"); return XCTFail("找不到添加小组件") }
         plus.tap()
         let search = home.searchFields.firstMatch
@@ -95,6 +96,11 @@ final class WidgetCheck: XCTestCase {
         search.typeText("黄历")
         sleep(3)
         shot("\(name)-搜黄历")
+        if again > 0, home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results'")).firstMatch.exists { // 刚装好，系统还没登记小组件：等一会儿再搜
+            hit(home, ["Close"], 3)?.tap()
+            sleep(25)
+            return add(size: swipes, name, again: again - 1)
+        }
         guard let cell = hit(home, ["问卦•黄历", "今日黄历"]) else { return XCTFail("搜不到问卦•黄历") }
         cell.tap()
         sleep(2)
@@ -127,8 +133,9 @@ final class WidgetCheck: XCTestCase {
         shot("13-桌面第二页")
         XCUIDevice.shared.press(.home)
         sleep(2)
-        guard let w = hit(home, ["忌："], 15) else { return XCTFail("桌面上读不到撕历") }
-        w.tap()
+        let page = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '忌：'")).firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 15), "桌面上读不到撕历")
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap() // 大号在第一页最上面；整页是一个读屏标签，按标签点系统说没有落点
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点撕历没有打开 App")
         sleep(4)
         shot("14-点撕历打开")
@@ -195,7 +202,10 @@ final class WidgetCheck: XCTestCase {
         note("25-锁屏-问卦黄历")
         _ = tap(["冬月", "腊月", "正月", "平常办事", "今日黄历"])
         note("26-锁屏-加上")
+        sleep(5)
+        note("26-锁屏-画出来")
         _ = tap(["Close"])
+        note("27-锁屏-关上")
         guard tap(["Done"]) else { return }
         note("27-锁屏-好了")
     }

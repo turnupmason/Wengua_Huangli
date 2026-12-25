@@ -65,7 +65,7 @@ struct TearView: View {
     }
     private func spoken(_ day: Almanac.Day, _ known: Bool) -> String {
         let p = day.d.split(separator: "-").compactMap { Int($0) }
-        let head = "\(p[1])月\(p[2])日 \(day.w) \(day.l) \(day.e ?? "")"
+        let head = "\(p[1])月\(p[2])日 \([day.w, day.l, day.e ?? ""].filter { !$0.isEmpty }.joined(separator: " "))"
         guard known, let say = data?.say else { return "\(head)。\(Almanac.ask(data))" }
         return "\(head)。\(family == .systemLarge ? "\(day.o ?? day.t)。" : "")\(say.yi)：\(day.yi.joined(separator: "、"))。\(say.ji)：\(day.ji.joined(separator: "、"))"
     }
@@ -109,19 +109,25 @@ struct TearView: View {
     }
 
     private func large(_ day: Almanac.Day, _ known: Bool, _ k: CGFloat) -> some View {
-        VStack(spacing: 0) {
+        // 定好的事明天、今天就办：「宜」里已经是该做什么，中间写是哪件事。同一句不写两遍（春节「拜年、派红包」也是）
+        let yi = day.yi.prefix(4).joined(separator: "、")
+        let told = day.o != nil ? data?.countdown(date) : nil
+        let big = told ?? day.t
+        return VStack(spacing: 0) {
             Spacer(minLength: 6 * k)
             hero(day, 116 * k, 20 * k, 16 * k)
             Spacer(minLength: 6 * k)
             if known, let data {
                 if let g = day.g { ganzhi(g, 14 * k) }
                 Spacer(minLength: 4 * k)
-                Fit(text: day.o ?? day.t, lines: 2, tries: tries([(14, 19), (14, 17.5), (14, 16)], day.o ?? day.t, k))
-                    .foregroundStyle(Color.ink).multilineTextAlignment(.center).layoutPriority(1)
-                Spacer(minLength: 4 * k)
-                pair(day.yi.prefix(4).joined(separator: "、"), day.ji.joined(separator: "、"), [(99, 15), (99, 14), (18, 15), (18, 14), (18, 13)], k, seal: 21, gap: 0, rule: true)
+                if big != yi {
+                    Fit(text: big, lines: 2, tries: tries([(14, 19), (14, 17.5), (14, 16)], big, k))
+                        .foregroundStyle(Color.ink).multilineTextAlignment(.center).layoutPriority(1)
+                    Spacer(minLength: 4 * k)
+                }
+                pair(yi, day.ji.joined(separator: "、"), [(99, 15), (99, 14), (18, 15), (18, 14), (18, 13)], k, seal: 21, gap: 0, rule: true)
                     .layoutPriority(2)
-                foot(data, day, k)
+                foot(data, day, told != nil, k)
             } else {
                 ask([(20, 16)], k)
                 Spacer(minLength: 6 * k)
@@ -188,9 +194,11 @@ struct TearView: View {
     }
 
     /// 大号撕口下面一条：几点好；定好的事还有几天，没有就说明天。一行放不下两样的，只写要紧的那样。
-    private func foot(_ data: Almanac, _ day: Almanac.Day, _ k: CGFloat) -> some View {
-        let left = data.countdown(date)
-        let next = data.days.first { $0.d > day.d }.map { "\(data.say.tomorrow)\(data.brief($0))" }
+    /// told：是哪件事上面已经写了，这里往后看一天。
+    private func foot(_ data: Almanac, _ day: Almanac.Day, _ told: Bool, _ k: CGFloat) -> some View {
+        let left = told ? nil : data.countdown(date)
+        let later = data.days.filter { $0.d > day.d }, due = data.next(date)?.d
+        let next = later.first { !told || $0.d != due }.map { ($0.d == later[0].d ? data.say.tomorrow : "\($0.w)：") + data.brief($0) }
         let hour = day.h.isEmpty ? nil : "\(data.say.hour) \(day.h)"
         return ViewThatFits(in: .horizontal) {
             ForEach([13, 12, 11] as [CGFloat], id: \.self) { size in
@@ -203,7 +211,7 @@ struct TearView: View {
                 }
                 .font(.system(size: size * k))
             }
-            Text(left ?? hour ?? next ?? "").font(.system(size: 13 * k)).foregroundStyle(Color.soft).minimumScaleFactor(0.7)
+            Text(left ?? hour ?? next ?? "").font(.system(size: 13 * k)).foregroundStyle(Color.soft).minimumScaleFactor(0.7).truncationMode(.middle)
         }
         .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).frame(height: 38 * k)
         .overlay(alignment: .top) { Dashes().stroke(Color.rule, style: StrokeStyle(lineWidth: 1, dash: [5, 4])).frame(height: 1).padding(.horizontal, -20 * k) }
