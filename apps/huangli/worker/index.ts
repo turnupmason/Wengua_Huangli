@@ -114,7 +114,7 @@ export default {
     const cors = corsOf(request.headers.get('Origin'), env);
     // 小组件、提醒的往后 35 天与日历订阅：逐日现算较费 CPU，按「网址＋世界时日期＋规则版本」存边缘缓存
     if (request.method === 'GET' && (url.pathname === '/api/almanac/digest' || url.pathname === '/api/almanac/cal.ics')) {
-      const q = new URLSearchParams(['d', 'on', 'k', 'g', 'tzn', 'lang'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
+      const q = new URLSearchParams(['d', 'on', 'k', 'g', 'tzn', 'zao', 'lang'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
       const key = new Request(`${url.origin}${url.pathname}?${q}&at=${new Date().toISOString().slice(0, 10)}&rules=${encodeURIComponent(RULESET_TAG)}`);
       const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
       const hit = await cache?.match(key).catch(() => undefined);

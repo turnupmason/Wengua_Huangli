@@ -301,16 +301,17 @@ const loadSearch = () => import('../domain/eventSearch');
 const GuiNote = lazyRetry(() => import('./GuiNote').then((m) => m.default), '回家的忌日');
 const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.default), '胎神表');
 const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), '见面的时辰');
+const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default), '今天是不是这一天');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 export function EventPicker({ value, onPick, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
-  // 复审 g1-43：手机上「常用」一组 12 颗排四行，把月历挤到第二屏——先露 6 颗，后面一颗「更多」展开（选中的在后面就全露）
+  // 复审 g1-43：手机上「常用」一组 12 颗排四行，把月历挤到第二屏——先露 8 颗，后面一颗「更多」展开（选中的在后面就全露）
   const [allOn, setAllOn] = useState(false);
   const focusMore = useRef(false);
-  const compact = useNarrow() && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 7 && !EVENT_GROUPS[0].ids.slice(6).some(isOn);
+  const compact = useNarrow() && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 9 && !EVENT_GROUPS[0].ids.slice(8).some(isOn);
   const ids = EVENT_GROUPS[group].ids;
   const [q, setQ] = useState('');
   const searchBox = useRef<HTMLInputElement>(null);
@@ -359,7 +360,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
             e.preventDefault();
             if (found.hits.length && !found.none) choose(found.hits[0].id);
             else e.currentTarget.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus();
-          }} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          }} placeholder="搜一件事，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
@@ -370,7 +371,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
-          {found.meet && <Suspense fallback={null}><MeetHours name={q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
+          {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}
+          {found.meet && <Suspense fallback={null}><MeetHours name={typeof found.meet === 'string' ? found.meet : q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
           {!found.none && !found.tail && goes}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">
@@ -394,8 +396,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
       </div>
       <div className="alm-events" role={radio ? 'radiogroup' : undefined} aria-label={`要办的事：${EVENT_GROUPS[group].label}`}>
         {lead}
-        {(compact ? ids.slice(0, 6) : ids).map((id, i) => (
-          <button key={id} ref={i === 6 ? el => {
+        {(compact ? ids.slice(0, 8) : ids).map((id, i) => (
+          <button key={id} ref={i === 8 ? el => {
             if (el && focusMore.current) {
               focusMore.current = false;
               el.focus();
@@ -404,7 +406,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
             {labelOf(id)}
           </button>
         ))}
-        {compact && <button type="button" className="alm-events-more" onClick={e => { focusMore.current = e.detail === 0; setAllOn(true); }}>更多 {EVENT_GROUPS[0].ids.length - 6} 件</button>}
+        {compact && <button type="button" className="alm-events-more" onClick={e => { focusMore.current = e.detail === 0; setAllOn(true); }}>更多 {EVENT_GROUPS[0].ids.length - 8} 件</button>}
       </div>
       </>
       )}
@@ -742,7 +744,7 @@ export const rankRuleFor = (t: string, label: string) => t
   .replace('、闽台通书另列的嫁娶忌', /婚嫁|嫁娶/.test(label) ? '、闽台通书另列的嫁娶忌' : '')
   .replace('，丧事逢辰日、寅日', /安葬|破土|成服|入殓|出殡|移柩|丧|拾骨|立碑|安灵/.test(label) ? '，丧事逢辰日、寅日' : '')
   .replace(WG_TAIL, /出行/.test(label) ? '出行碰上往亡、气往亡、归忌的日子算差一些。' : /搬家|入宅/.test(label) ? '搬家碰上往亡、气往亡、归忌的日子算差一些。' : /婚嫁|嫁娶/.test(label) ? '嫁娶碰上往亡、气往亡的日子算差一些。' : ''); // 第八轮 T3：不说「已算」
-export function RankCard({ poor, rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, first, near }: { /** 「要留意」头一句先说的（新床冲嫁日） */ first?: (d: AlmanacJudgedData) => string; /** 没有上吉、排第一的也有明显不利（日课单嫁娶，第十一轮 r11-3）：不叫「最好」 */ poor?: boolean; rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
+export function RankCard({ poor, rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, first, near, after, folds }: { /** 全折起来，接在候选列表后面（选日子：哪天最好，页头那张卡说过了） */ folds?: boolean; /** 接在最上面那张后面的（日课单的候选列表） */ after?: ReactNode; /** 「要留意」头一句先说的（新床冲嫁日） */ first?: (d: AlmanacJudgedData) => string; /** 没有上吉、排第一的也有明显不利（日课单嫁娶，第十一轮 r11-3）：不叫「最好」 */ poor?: boolean; rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
   // 第二次回归 F 新 1：卡上第一句已说的降等原因，「要留意」不再说一遍
   const heedOf = (d: AlmanacJudgedData) => [first?.(d), bestCaution(d, { owners, single, said: bestWhy(d, { owners, single, jiaWord }) }), ...(heed?.(d) ?? [])].filter(Boolean).join('；');
   if (!rank.best.length && !rank.worst.length) return null;
@@ -765,14 +767,14 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
           {/* 第六轮 F-19：标签和后面的句子隔开（读屏、复制时不黏成「最吉2」「本月最好本月办」）；F-72：标签按等级叫，点开说明里写清 */}
           <i>{kind === 'best' && rank.byDate ? near?.tag ?? '最近能用' : ghost(kind, days) ? '可考虑' : kind === 'best' ? (poor || tierOf(days[0]) === '平' ? '相对好一点' : tierOf(days[0]) === '上吉' ? '最吉' : /^(本月|\d+月)$/.test(scope) ? `${scope}最好` : '最好') : gentle ? '请避开' : '最凶'}<span style={{ fontSize: 0 }}>：</span></i>{/* 第九轮 J5（y4-T5 等）：冒号并进标签、留在行内（.sr 是绝对定位，复制、读出来单独成一行） */}{/* 冒号留给读屏、复制；眼睛看标签本身已隔开，不再空一格再冒号 */}
           {/* 第十轮 v12-N3、v10-N5：按日子先后排的，卡头只留标签，日期、等级放第一行，怎么挑的写在日期下面（原来日期上面压着四到七行） */}
-          {!(kind === 'best' && rank.byDate) && tidy([`${!rank.byDate && kind === 'best' && tierOf(days[0]) === '次吉' && /^(本月|\d+月)$/.test(scope) && days.length === 1 && !ghost(kind, days) ? '' : scope}办`, <NwFit key="l">{`「${label}」`}</NwFit> /* 320 宽不拆成「搬／家入宅」 */, ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢${guiyueDay(days[0].cautions) ? '农历七月（鬼月）' : `${jumpName(days[0]) || (qing(days[0]) ? '清明' : '正月初三赤狗日')}（民间多不办喜事${qing(days[0]) ? '' : '；没有不逢俗忌的低一档日子'}）`}` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (rank.skipped ? `能用的一天（平）。${rank.skipped}` /* 回归 rg2 y2-T2：标签已带冒号，不再冒号连冒号 */ : gentle ? '能用的一天（只是「平」，可以和懂行的人、家里长辈商量）' : <span className="alm-nw">能用的一天（平）</span> /* 复审 g2-15：390 宽断成「能用的／一天」，整块不拆、括号缩短 */ /* 走查 2026-12-20：出行这类「日子定了照常办」月历上方已说，卡头不说第二遍 */ /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : poor ? '没有上吉，这天相对好些' : (rank.skipped ? `最合适的一天。${rank.skipped}` /* 第十轮 z7-T3 */ /* 回归 rg2 y2-T2（测试锁定） */ : '最合适的一天（没有上吉，这天在次吉里排第一）' /* 走查 2026-12-20：标签已写「本月最好」，不再说第二个「最好」，也不混用「这段时间」 */)) : gentle ? '古书都不赞成的一天' : '最该避开的一天'], 4)}{/* 走查 2026-12-20：前半句一起交给 tidy，句尾「最好的一天」不再在 320 宽剩一个「天」 */}
+          {!(kind === 'best' && rank.byDate) && tidy([...(after ? [] /* 日课单里这张就在「安床」标题下面，几个月内、办什么都说过了 */ : [`${!rank.byDate && kind === 'best' && tierOf(days[0]) === '次吉' && /^(本月|\d+月)$/.test(scope) && days.length === 1 && !ghost(kind, days) ? '' : scope}办`, <NwFit key="l">{`「${label}」`}</NwFit> /* 320 宽不拆成「搬／家入宅」 */]), ghost(kind, days) ? `等级最好的${days.length > 1 ? `并列 ${days.length} 天` : '一天'}，但正逢${guiyueDay(days[0].cautions) ? '农历七月（鬼月）' : `${jumpName(days[0]) || (qing(days[0]) ? '清明' : '正月初三赤狗日')}（民间多不办喜事${qing(days[0]) ? '' : '；没有不逢俗忌的低一档日子'}）`}` : days.length > 1 ? `并列 ${days.length} 天` : kind === 'best' ? (tierOf(days[0]) === '平' ? (rank.skipped ? `能用的一天（平）。${rank.skipped}` /* 回归 rg2 y2-T2：标签已带冒号，不再冒号连冒号 */ : gentle ? '能用的一天（只是「平」，可以和懂行的人、家里长辈商量）' : <span className="alm-nw">能用的一天（平）</span> /* 复审 g2-15：390 宽断成「能用的／一天」，整块不拆、括号缩短 */ /* 走查 2026-12-20：出行这类「日子定了照常办」月历上方已说，卡头不说第二遍 */ /* 2026-12-17：卡上下一句就说哪几部书不赞成，这里不再说「说法不一」 */) : tierOf(days[0]) === '上吉' ? '最好的一天' : poor ? '没有上吉，这天相对好些' : (rank.skipped ? `最合适的一天。${rank.skipped}` /* 第十轮 z7-T3 */ /* 回归 rg2 y2-T2（测试锁定） */ : after ? '没有上吉，次吉里它排第一' : '最合适的一天（没有上吉，这天在次吉里排第一）' /* 走查 2026-12-20：标签已写「本月最好」，不再说第二个「最好」，也不混用「这段时间」 */)) : gentle ? '古书都不赞成的一天' : '最该避开的一天'], 4)}{/* 走查 2026-12-20：前半句一起交给 tidy，句尾「最好的一天」不再在 320 宽剩一个「天」 */}
         </p>}
         {days.map((d) => (
           <button key={d.date} type="button" onClick={() => onPick(d.date)}>
             <b>{tidy(md(d.date))}{kind === 'best' && rank.byDate && <em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em>}</b>
             {kind === 'best' && !/宴客|满月|百日|求医|看病|领证/.test(label) && onlyHours(d) && <span className="alm-rank-lead">{tidy(`这天${onlyBest(onlyHours(d), d.best)}。`)}</span>}
             <span>{tidy(sayPage(say(kind === 'best' ? bestWhy(d, { owners, single, jiaWord }) : worstWhy(d), d.date)))}</span>
-            {kind === 'best' && rank.byDate && <span className="alm-rank-lead">{tidy([`${scope}办`, <NwFit key="l">{`「${label}」`}</NwFit>, near?.text(d) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(d)}」）`, '。', soonerSay(d.date)])}</span>}
+            {kind === 'best' && rank.byDate && <span className="alm-rank-lead">{tidy([...(after ? [] : [`${scope}办`, <NwFit key="l">{`「${label}」`}</NwFit>]), near?.text(d) ?? `离今天最近、能用的一天（${gentle ? '丧事不能等，' : ''}按日子先后排；等级是「${tierOf(d)}」）`, '。', soonerSay(d.date)])}</span>}
             {/* 好处在前，最重的一条留意在后（第三轮 A-12）；分享图仍只放好话 */}
             {/* 第六轮 F-17：同级里书少的为什么排前，一句话写在卡上 */}
             {kind === 'best' && rank.lead && <span className="alm-rank-lead">{tidy(`${sayPage(rank.lead)}。`)}</span>}
@@ -782,8 +784,9 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
       </div>
     );
   return (
-    <div className="alm-rank">
-      {row('best', rank.best)}
+    <div className={`alm-rank${folds ? ' is-folds' : ''}`}>
+      {folds ? rank.best.length > 0 && <details className="alm-rank-behind"><summary>{tidy(`为什么先推${rank.best.slice(0, 2).map((d) => md(d.date).replace(/（.*$/, '')).join('、')}`)}</summary>{row('best', rank.best)}</details> : row('best', rank.best)}
+      {after}
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
         <details className="alm-rank-behind">
@@ -792,7 +795,7 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
           <ul>{[...rank.behind.reduce((m, b) => { const w = say(b.why, b.date); m.set(w, [...(m.get(w) ?? []), b.date]); return m; }, new Map<string, string[]>())].map(([w, ds]) => <li key={ds[0]}>{tidy([<b>{ds.map((d, k) => <Fragment key={d}>{k ? '、' : ''}<span className="alm-nw">{md(d)}</span></Fragment>)}</b>, ds.length > 1 ? w.replace(/这天/g, ds.length === 2 ? '这两天' : '这几天') : w])}</li>)}</ul>{/* 走查 2026-12-20：两个日期并一行不再说「这天」 */}
         </details>
       )}
-      {rank.best.length > 0 && rank.worst.length > 0 && <hr className="alm-rank-sep" /> /* 复审 g2-49：没有候选时隐藏的 hr 成了第一个子元素，「最该避开」卡顶上去不掉那道线 */}
+      {!folds && rank.best.length > 0 && rank.worst.length > 0 && <hr className="alm-rank-sep" /> /* 复审 g2-49：没有候选时隐藏的 hr 成了第一个子元素，「最该避开」卡顶上去不掉那道线 */}
       {foldWorst && rank.worst.length > 0 ? (
         <details className="alm-rank-behind">
           <summary><span>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, '最该避开的一天'])}</span>{/* 第三十批 7：包成一块——标题是弹性排的，「2 个月内」和后半句原来各算一块，窄屏超大字下并排成两栏 */}</summary>

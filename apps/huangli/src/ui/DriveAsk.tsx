@@ -72,7 +72,7 @@ export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked
       </div>}
       {!up && x.on && <div className="home-form">
         <label><span>平常几点出家门（选填）</span><DateBox type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>
-        <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：出远门行不行，避开几点。` : '那几天打开「今日」，头一句就说行不行、避开几点。')}</small></p>
+        <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：跑长途避开几点。` : '那几天打开「今日」，头一句就说跑长途避开几点。')}</small></p>
         {!quit && <button type="button" className="is-quiet" onClick={() => setQuit(true)}>不跑车了</button>}
         {quit && <div className="next-ask" role="group" aria-label="不跑车了"><p>{tidy('以后不再按出车提醒，每周那几天也清掉，对吗？')}</p><div className="home-acts"><button type="button" onClick={() => { const say = `好，不再提醒出车。${x.far ? '每天那句也不带跑长途了。' : ''}`; /* 不跑了，每天打头那句「跑长途避开几点」跟着停，不再问（N12g-5 复查） */ if (x.far) putAsk('far', 'x'); put({ on: false, wd: '', far: undefined }); setQuit(false); setBye(say); onQuit?.(say); }}>对，不跑了</button><button type="button" className="is-quiet" onClick={() => setQuit(false)}>还跑</button></div></div>}
       </div>}

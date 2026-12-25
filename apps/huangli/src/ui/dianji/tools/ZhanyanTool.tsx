@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, keptNote, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
-import { Answer, Basis, More, Todo, phrases, type Tone } from '../answer';
+import { Answer, More, Todo, phrases, type Tone } from '../answer';
 import { PERIOD } from '../../../domain/hourSay';
 import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
 
@@ -15,7 +15,7 @@ const VERDICT: Record<Tone, string> = { ji: '算好兆头', xiong: '算要留点
 const BODY = ['眼跳', '耳鸣', '耳热', '面热', '肉颤', '心惊'];
 
 export default function ZhanyanTool() {
-  const [form, setForm] = useDraft<F>('zhanyan', useSaved<F>() ?? { sign: '', zhi: zhiNow() });
+  const [form, setForm] = useDraft<F>('zhanyan', useSaved<F>() ?? { sign: '', zhi: zhiNow() }, '', undefined, { zhi: zhiNow() });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Zhan | null>(null);
   const { fail, ok, at } = useBad();
@@ -23,7 +23,7 @@ export default function ZhanyanTool() {
   const run = () => {
     if (!form.sign) {
       setRes(null);
-      return fail('sign', '先选遇到了什么，再点「看看」。');
+      return fail('sign', '先选遇到了什么。');
     }
     ok();
     setRan(form);
@@ -67,8 +67,7 @@ export default function ZhanyanTool() {
               <Answer
                 tone={tone}
                 // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
-                // f30-5：时辰放句首（原「这是《玉匣记》按｜寅时（3–5 点，凌晨）说的」，时辰带括号不拆，头一行在「按」后面空出一截）
-                say={tidy(`${verdict}。${PERIOD[res.zhi]}，《玉匣记》是这么说的，换个时辰说法就不同${res.key === SIGNS.find((x) => /眼/.test(x.plain || x.key))?.key ? '，和俗话「左眼跳财，右眼跳灾」不是一回事' : ''}；老话听听就好。${kept && `${kept}。`}`)}
+                say={`这是《玉匣记》在${PERIOD[res.zhi]}的说法，换个时辰就不同。老话听听就好。${kept && `${kept}。`}`}
                 head={head}
               />
               <Todo
@@ -85,10 +84,11 @@ export default function ZhanyanTool() {
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
                     <thead><tr><th>时辰</th><th>《玉匣记》</th></tr></thead>
-                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(PERIOD[z])}</b> : PERIOD[z])}</td><td>{phrases(t)}</td></tr>)}</tbody>
+                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(PERIOD[z])}</b> : PERIOD[z])}</td><td>{phrases(t.replace('．', '，'))}</td></tr>)}</tbody>
                   </table>
                 </div>
                 <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>
+                {/眼/.test(name) && <p>{tidy('俗话「左眼跳财，右眼跳灾」是另一种说法，不分时辰。')}</p>}
               </More>
               {(res.quxian.length > 0 || res.yaming !== undefined) && (
                 <More title="另一部古书怎么说">
@@ -100,7 +100,7 @@ export default function ZhanyanTool() {
                           <table>
                             <caption className="sr">{res.yaming.col}时鸦鹊从各方来叫所主</caption>
                             <thead><tr><th>从哪方来</th><th>书上说</th></tr></thead>
-                            <tbody>{res.yaming.rows.map(([f, t]) => <tr key={f}><td>{tidy(f)}</td><td>{phrases(t)}</td></tr>)}</tbody>
+                            <tbody>{res.yaming.rows.map(([f, t]) => <tr key={f}><td>{tidy(f)}</td><td>{phrases(t.replace('．', '，'))}</td></tr>)}</tbody>
                           </table>
                         </div>
                       </>
@@ -115,7 +115,6 @@ export default function ZhanyanTool() {
                   {res.key === '鹊噪' && <p>{tidy('《玉匣记》又说：喜鹊、乌鸦对着自己叫、叫声和平常不同的才算数。')}</p>}
                 </More>
               )}
-              <Basis>{tidy('出处：《玉匣记》《臞仙肘后神枢》。')}</Basis>
             </>
           );
         })()}

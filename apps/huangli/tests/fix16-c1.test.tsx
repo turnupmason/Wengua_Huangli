@@ -38,7 +38,7 @@ describe('C1-24、C1-23：安床按婚期往前挑', () => {
   });
   it('C1-05：婚期定了，安床看到婚期那个月为止', () => {
     const p = src('ui/ProView.tsx');
-    expect(p).toContain("按它往前挑，这一项改看它之前的 ${months.length} 个月" /* 第十一轮 r11-8：安床、纳采、订婚共用一句 */);
+    expect(p).toContain("fo?.wed ? `排在${after}之前。`" /* 第十一轮 r11-8：安床、纳采、订婚共用一句；第三十三批写短，几个月上面一句已说 */);
     const c: Commission = { ...newCommission('marriage', '2027-03'), months: 2, choices: { nacai: { date: '2027-03-08' }, jiaqu: { date: '2027-08-11' } } };
     expect(candCap(c, 'anchuang', (id) => c.choices[id]?.date)?.date).toBe('2027-08-11');
   });
@@ -158,7 +158,7 @@ describe('建房安葬（C1-17～C1-22、C1-27）', () => {
   });
   it('C1-19、C1-20：竖造也列房子；坟的栏名同选日子', () => {
     expect(p).toContain("(c.type !== 'zaozang' && c.type !== 'sangshi') || c.items.includes('shuzao') ? placesOf(j)"); // 第八轮 F18：丧事日课同只办安葬，不列房子
-    expect(p).toContain("坟背靠的方向（坐山；安葬，选填）");
+    expect(p).toContain("坟背靠的方向（坐山）（选填）"); // 第三十三批：括号里塞三样，大字号下「选填」拆成两行
     expect(p).not.toContain("'坟的坐山（安葬；选填）'");
   });
   it('C1-21：白事单不印放假；退一步说年关、俗忌', () => {

@@ -56,17 +56,17 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   // 勾过初一十五、拜的神的，说下一次还有几天（N15-3）；没勾的不取历法库
   const mine = eve ? `${localStorage.getItem('huangli.remind.v1') ?? ''}${localStorage.getItem('huangli.family.v1') ?? ''}` : '';
   const bai1 = useRemote(/"(?:moon|ya)":true|"gods":\[|"god"/.test(mine) ? `bai:${date}:${mine}` : null, () => import('../services/bai').then((m) => m.baiNext(date))).data;
-  const ahead = bai1 && <p className="leaf-extra"><a href={/^(明天是)?(初一|十五)/.test(bai1.say) ? `#/tuisuan/shendan?d=${bai1.date}` /* 初一十五先说拜神（N15-8） */ : bai1.say.startsWith('明天') ? `#/today?d=${bai1.date}` : bai1.say.includes('迎财神') ? '#/guonian' /* 几点迎写在过年安排里（p04d-1） */ : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
+  const ahead = bai1 && <p className="leaf-extra"><a href={/^(明天是)?(初一|十五)/.test(bai1.say) ? `#/tuisuan/shendan?d=${bai1.date}` /* 初一十五先说拜神（N15-8） */ : bai1.say.startsWith('明天') ? `#/today?d=${bai1.date}` : bai1.say.includes('迎财神') ? '#/guonian?k=chuwu' /* 几点迎写在过年安排里，初五那件排最上（p04d-1） */ : `#/wode?d=${bai1.date}`}>{withGo(bai1.say)}</a></p>;
   if (soon) return ahead ? ahead : <p className="leaf-extra"><a href={`#/today?d=${tm}`}>{withGo(`明天${soon}，拜神的先备好`)}</a></p>;
   const ya = eve && (md?.[1] === 2 || md?.[1] === 16) && (/"ya":true|土地公/.test(mine) || lastEvent() === 'jisi' || !!jia.places?.some((p) => p.shop));
   if (ya) return <p className="leaf-extra"><a href={/"ya":true/.test(mine) ? '#/today?to=hours' : '#/tixing?to=ya'} onClick={(e) => { const h = /"ya":true/.test(mine) && document.getElementById('today-hours-h'); if (h) { e.preventDefault(); h.scrollIntoView({ behavior: scrollBehavior() }); } /* 已经在这一页，换地址不会动（N21f-2） */ }}>{withGo(`今天${md![1] === 2 ? '初二' : '十六'}，${md![0] === 12 && md![1] === 16 ? '尾牙' : md![0] === 2 && md![1] === 2 ? '头牙' : '做牙'}拜土地公${/"ya":true/.test(mine) ? '，看几点好' : '；每月前一晚提醒你？'}`)}</a></p>;
   // 从「明天初二做牙」点过来看那天：写明是做牙，几点好在下面（N21f-5）
   const yaOn = !eve && (md?.[1] === 2 || md?.[1] === 16) && /"ya":true/.test(localStorage.getItem('huangli.remind.v1') ?? '');
   if (yaOn && !names.length) return <p className="leaf-extra"><button type="button" className="dj-inline" onClick={() => document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() })}>{withGo(`这天${md![1] === 2 ? '初二' : '十六'}，${md![0] === 12 && md![1] === 16 ? '尾牙' : md![0] === 2 && md![1] === 2 ? '头牙' : '做牙'}拜土地公，看几点好`)}</button></p>;
-  if (!names.length && !bai) return ahead || null;
+  if (!names.length && !bai) return ahead || null; // 当天就是初一十五、神诞的，只再说明天的；「十五还有 14 天」不多占一行
   // 初二、十六：拜土地公的、开店的才说（r18-30-4）；没订提醒的问一声
   const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神、吃斋的日子`].filter(Boolean).join('；');
-  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{ahead}</>;
+  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{bai1?.say.startsWith('明天') && ahead}</>;
 }
 
 /** 一岁以内的宝宝：第几天、离下一个日子还有几天。 */
@@ -152,7 +152,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   );
   if (!st) return null;
   if (plain && (st === 'link' || (st === 'ask' && !may))) return null;
-  if (st === 'link' || (st === 'ask' && !may)) return <a className="fm-daily" href="#/tixing?to=day">{withGo('想每天早上或晚上看一眼')}</a>;
+  if (st === 'link' || (st === 'ask' && !may)) return <a className="fm-daily" href="#/tixing?to=day">{tidy('想每天早上或晚上看一眼')}<span className="go" aria-hidden="true"> ›</span></a>;
   const on = (daily: '21:00' | '08:00') => void remind().then(async (m) => { m.setAsked('daily', 'on'); setSt((await m.turnOn({ daily })) ? daily : 'no'); }, () => {});
   // D-0047 第 78 条：头一天这一块原来高 93（一句话、三颗按钮两行），iPhone 17 上把首屏四样里的「宜」挤到底栏下面（创始人第七轮定过首屏四样优先）。
   // 收成一行：照他来的钟点给默认——早上 5 点到 11 点来的问早上那句，别的钟点（半夜还没睡的也算）问晚上那句；另一个钟点点了「好」以后在「改钟点」里换
@@ -168,7 +168,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   return (
     <div className={st === 'no' ? 'fm-remind' : 'fm-remind is-said'} role="status">
       <p>{tidy(st === 'no' ? NO_NOTIFY : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每早 8 点说今天。')}{st === 'no' && <SettingsLink />}</p>
-      <span className="fm-links"><a href="#/tixing?to=day">{withGo('改钟点')}</a><a href="#/tixing?to=desk">{withGo('放到桌面上')}</a></span>
+      <span className="fm-links"><a href="#/tixing?to=day">{tidy('改钟点')}<span className="go" aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span className="go" aria-hidden="true"> ›</span></a></span>
     </div>
   );
 }
@@ -204,7 +204,8 @@ export function AskBack({ today }: { today: string }) {
     <div className="today-ask-back" role="status">
       {done ? <><p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span className="go" aria-hidden="true"> ›</span></a></p>{done === '记下了。' && !resultDays().includes(today) /* 倒数那一行已经摊开问了 */ && /考(?!虑)|成绩|及格|挂科/.test(ask.q) && <Suspense fallback={null}><NextOn /></Suspense>}</> : <>
         <p>{tidyUser(`${when}问的${x.name}，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
-        <button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道，过几天再问</button><button type="button" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
+        <div className="shun-btns" role="group" aria-label="准不准"><button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道</button></div>
+        <button type="button" className="today-ask-x" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
       </>}
     </div>
   );

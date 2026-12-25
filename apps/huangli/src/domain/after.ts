@@ -28,13 +28,13 @@ export const memoDone = (name: string): string => (/验收/.test(name) ? '验过
 const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 export const chainOf = (name: string): Chain | undefined => CHAIN.find(([re]) => re.test(name))?.[1];
 /** 书上没有、也不拿别的事来评等级的：各有自己的一页（ui/OwnDays.tsx），定下来不带事项（N20-1、N21-1）。值是从哪件事点进来的。 */
-export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye' };
+export const OWN: Record<string, 'shangren' | 'kaiye'> = { 辞职: 'shangren', 年后开工: 'kaiye', 放假收工: 'kaiye' };
 /** 打针不是病：不叫人养着，自己一套话（N22-2、N22-3）。 */
 export const VAX = /疫苗|打针|接种|预防针/;
 /** 办完要问一句的：成串的几件，加满月酒、百日宴、出远门、打疫苗。看病、考试、理发不问。 */
 export const asks = (name: string) => !!chainOf(name) || /^过户|^安灶$|^安门$/.test(name) || VAX.test(name) || /^(满月酒|百日宴|暖房|头一次出远门|出远门|出差|返程|年后开工|约会|相亲|见家长|表白|钓鱼|钓鱼捕鱼|露营|爬山|旅游|自驾)$/.test(name);
-/** 请了客、收了礼的，人情账里算哪一类；不是请客的给空。首页那张卡、第二天那条提醒都问它（N19g-1）。 */
-export const giftOf = (name: string, sang = false): string => (sang ? '' : /^结婚$|婚礼|婚宴|回门宴/.test(name) ? '结婚' : /满月|百日|周岁|抓周/.test(name) ? '满月、周岁' : /寿|生日/.test(name) ? '生日' : /乔迁|暖房|搬家酒/.test(name) ? '搬家' : /订婚/.test(name) ? '订婚' : /升学宴|谢师宴|酒席|宴客|请客/.test(name) ? '请客' : '');
+/** 请了客、收了礼的，人情账里算哪一类；不是摆酒的给空：过生日不算，寿宴、生日酒才算；外婆百日是做七（32h-2：给妈妈过完生日问「谁随了多少」）。首页那张卡、第二天那条提醒都问它（N19g-1）。 */
+export const giftOf = (name: string, sang = false): string => (sang ? '' : /^结婚$|婚礼|婚宴|回门宴/.test(name) ? '结婚' : /满月|百日(?!$)|^(宝宝)?百日$|周岁|抓周/.test(name) ? '满月、周岁' : /寿[宴酒]|[做大祝过]寿$|生日[宴酒会]/.test(name) ? '生日' : /乔迁|暖房|搬家酒/.test(name) ? '搬家' : /订婚/.test(name) ? '订婚' : /升学宴|谢师宴|酒席|宴客|请客|上梁/.test(name) ? '请客' : '');
 const NOUN = /礼$|酒$|宴$/;
 /** 问几天以内的；过了就不再问。 */
 export const ASK_DAYS = 7;
@@ -50,7 +50,7 @@ export const isOp = (x: { name: string; event?: string }) => /手术|近视|激�
 /** 去庙里求、还愿的：办完说去过了，接着问下回哪天（N23 要什么）。 */
 export const TEMPLE = new Set<string | undefined>(['qiusi', 'qifu']);
 /** 提前办完、又不成串的，点了「已经办完了」说一句（r16-1）。 */
-export const doneSay = (name: string, sang = false, event?: string) => (TEMPLE.has(event) ? '辛苦了，记下了' : sang ? '这几天辛苦了，好好歇一歇' : VAX.test(name) ? '打完了' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) ? '考完就好，好好放松一下' : /^(入职|报到|上任)/.test(name) ? '入职了，头几天慢慢来' : /^装修/.test(name) ? '装修开工了' /* 才砸第一锤，不是完工（N24-1） */ : `${name}办完了，记下了`);
+export const doneSay = (name: string, sang = false, event?: string) => (TEMPLE.has(event) ? '辛苦了，记下了' : sang ? '这几天辛苦了，好好歇一歇' : VAX.test(name) ? '打完了' : isCare(name, event) ? '辛苦了，好好歇着，身体上的事听医生的' : /面试/.test(name) ? '面完就好，好好放松一下' : /考试/.test(name) || event === 'kaoshi' ? '考完就好，好好放松一下' : /^(入职|报到|上任)/.test(name) ? '入职了，头几天慢慢来' : /^装修/.test(name) ? '装修开工了' /* 才砸第一锤，不是完工（N24-1） */ : `${name}办完了，记下了`);
 /** 点开就选好「什么事」和日子。 */
 export const giftHash = (name: string, date: string) => `#/renqing?w=${encodeURIComponent(giftOf(name))}&d=${date}`;
 /** 办过了怎么说，照他自己的叫法：面试不叫「考过了」，提新车不叫「签过了」（N01-3、N02-8）。 */
@@ -79,7 +79,7 @@ export const isOwnOne = (word: string) => OWN_ONE.test(word);
 /** 「接下来」里带着自己的叫法去挑的（网址 n=）：页面、倒数、日历都照它叫（16g-D：点的是暖房，出来叫约饭摆酒）。 */
 export const STEP_NAME: Record<string, string> = { 头一次出远门: 'chuxing', 暖房: 'yanke', 装门: 'anmen' /* 装修那条线上叫装门，定下来也叫装门 */ };
 export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));
-export const finWord = (name: string) => (/^(求子|求嗣|祈福|还愿)/.test(name) ? '去过了' : /装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : CAR.test(name) ? '提到了' : '办完了');
+export const finWord = (name: string) => (/^(求子|求嗣|祈福|还愿)|[去到].*[庙寺观宫]|上香/.test(name) ? '去过了' : /装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : CAR.test(name) ? '提到了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
 /** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */

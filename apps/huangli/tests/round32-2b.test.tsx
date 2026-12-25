@@ -225,7 +225,7 @@ describe('顺不顺', () => {
   it('记满 3 天就说准了几天（L02g-1、N34g-4）；没填生日的给填的地方（N03g-1）', async () => {
     const at = `${D}T21:10`;
     const a = await open({ at, jia: ME('1998-04-22'), hash: '#/shun', ls: shun(3) });
-    expect(a.txt).toMatch(/黄历说见面顺的 3 天，你顺了 3 天/);
+    expect(a.txt).toMatch(/黄历说见面顺的有 3 天，你都过得顺/);
     expect(a.txt).not.toMatch(/没特别说|没取到/);
     const b = await open({ at, hash: '#/shun', ls: shun(3) });
     expect(b.txt).toMatch(/填上生日/);

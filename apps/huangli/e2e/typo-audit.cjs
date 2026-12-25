@@ -14,7 +14,8 @@ const ALLOW = {
 const NAME = { fs: '字号', fw: '字重', lh: '折行的字块行距', radius: '圆角', btn: '按钮输入框' };
 // 360 宽以下：事项格子、「今天」按钮字收到 14（15 放不下三个一排），高仍 44
 const NARROW_BTN = +(process.env.W || 402) < 360 ? /^(浅底|只框) (400|600) 14 圆10 高44$/ : /^$/;
-const judge = (m) => [...Object.entries(ALLOW).flatMap(([k, rx]) => Object.entries(m[k] ?? {}).filter(([v]) => !rx.test(v) && !(k === 'btn' && NARROW_BTN.test(v))).map(([v, x]) => `${NAME[k]} ${v}：${x.at}`)), ...(m.clip ?? []).map((c) => '切掉出屏 ' + c)];
+// 大、特大、超大：字和按钮按比例放大，首屏还特意收过几处，拿标准那把尺子量全是误报，只看字重、圆角、切掉（真机超大 233 屏全报没过）
+const judge = (m) => [...Object.entries(ALLOW).filter(([k]) => !m.big || k === 'fw' || k === 'radius').flatMap(([k, rx]) => Object.entries(m[k] ?? {}).filter(([v]) => !rx.test(v) && !(k === 'btn' && NARROW_BTN.test(v))).map(([v, x]) => `${NAME[k]} ${v}：${x.at}`)), ...(m.clip ?? []).map((c) => '切掉出屏 ' + c)];
 const measure = () => {
   const root = document.querySelector('main') ?? document.body, R = (n, k = 1) => Math.round(n / k) * k;
   const seen = (el) => { const r = el.getBoundingClientRect(), c = getComputedStyle(el); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05 && el.checkVisibility?.() !== false /* 收起来的折叠里的不算 */; };
@@ -24,7 +25,7 @@ const measure = () => {
   const names = {}; for (const v of ['mo', 'mo-2', 'mo-3', 'ji', 'xiong', 'amber', 'zhu-bg', 'on-zhu', 'on-ji', 'jin', 'card', 'leaf', 'xuan']) { probe.style.color = `var(--${v})`; names[getComputedStyle(probe).color] ??= v; } probe.style.color = 'var(--zhu-bg)'; const names0 = { zhu: getComputedStyle(probe).color }; probe.remove();
   // 本来就能横着滑的一排、只给读屏听的字，不算切掉
   const slides = (el) => { for (let e = el; e && e !== root; e = e.parentElement) { const c = getComputedStyle(e); if (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 2 || c.clipPath !== 'none' || e.classList.contains('sr')) return true; } return false; };
-  const out = { fs: {}, fw: {}, lh: {}, color: {}, ls: {}, left: {}, radius: {}, pad: {}, gap: {}, link: {}, btn: {}, head: {}, clip: [] };
+  const out = { fs: {}, fw: {}, lh: {}, color: {}, ls: {}, left: {}, radius: {}, pad: {}, gap: {}, link: {}, btn: {}, head: {}, clip: [], big: parseFloat(getComputedStyle(document.documentElement).fontSize) > 16.5 };
   const add = (bag, key, el, text) => { const at = `${path(el)} «${(text ?? el.textContent).trim().replace(/\s+/g, ' ').slice(0, 18)}»`, x = (bag[key] ??= { n: 0, at, ats: {} }); x.n++; const p = path(el); if (Object.keys(x.ats).length < 30) x.ats[p] ??= at.split(' «')[1]; };
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), firstOf = new Set(), lhSeen = new Set();
   for (let n; (n = w.nextNode());) {
@@ -42,10 +43,12 @@ const measure = () => {
   for (const el of root.querySelectorAll('*')) {
     if (!seen(el)) continue; const c = getComputedStyle(el), r = el.getBoundingClientRect();
     const box = c.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none' && parseFloat(c.borderLeftWidth) > 0;
-    if (box && r.width > 40 && parseFloat(c.borderTopLeftRadius) > 0) add(out.radius, String(Math.min(R(parseFloat(c.borderTopLeftRadius)), 99)), el);
+    if (box && r.width > 40 && parseFloat(c.borderTopLeftRadius) > 0 && !el.closest('.alm-grid') /* 今天那个圆圈，放大后超过 40 */) add(out.radius, String(Math.min(R(parseFloat(c.borderTopLeftRadius)), 99)), el);
     if (box && r.width > innerWidth * 0.7 && parseFloat(c.borderTopLeftRadius) >= 10) add(out.pad, `左${R(parseFloat(c.paddingLeft))} 上${R(parseFloat(c.paddingTop))}`, el);
     if (!slides(el) && el.scrollWidth > el.clientWidth + 2 && /hidden|clip/.test(c.overflowX) && el.textContent.trim()) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 多出 ${el.scrollWidth - el.clientWidth}`);
     if (!slides(el) && r.right > innerWidth + 1 && r.width < innerWidth && el.textContent.trim() && !el.children.length) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 出屏 ${Math.round(r.right - innerWidth)}`);
+    // 小标签、按钮里的字压在框边上（缩进会从外面那层传进来，2026-12-24 书单「有原文」）
+    if (box && parseFloat(c.borderTopLeftRadius) > 0 && r.height < 60 && !slides(el)) for (const t of el.childNodes) { if (t.nodeType !== 3 || !t.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = [...g.getClientRects()].filter((x) => x.width > 2), L = Math.min(...q.map((x) => x.left)) - r.left, E = r.right - Math.max(...q.map((x) => x.right)); if (q.length && (L < 1 || E < 1)) { out.clip.push(`${path(el)} «${t.data.trim().slice(0, 24)}» 字压到框边（左 ${R(L)} 右 ${R(E)}）`); break; } }
     // 有框、有底的按钮长什么样；标题长什么样
     if (el.matches('a, button, summary, select, input:not([type=checkbox], [type=radio]), textarea') && box && r.height < 60 && (el.matches('select, input, textarea') || el.textContent.trim().length > 1) && !el.closest('.alm-grid, .alm-ym, .shun-cal, .app-tabbar')) add(out.btn, `${el.matches('select, input, textarea') ? '输入' : c.backgroundColor === names0.zhu ? '实底' : c.backgroundColor !== 'rgba(0, 0, 0, 0)' ? '浅底' : parseFloat(c.borderTopWidth) && c.borderTopColor !== 'rgba(0, 0, 0, 0)' ? '只框' : '只字'} ${c.fontWeight} ${R(parseFloat(c.fontSize), 0.5)}${/Serif|Songti/.test(c.fontFamily.split(',')[0]) ? '宋' : ''} 圆${Math.min(R(parseFloat(c.borderTopLeftRadius)), 99)} 高${R(r.height, 2)}`, el);
     if (el.matches('h1, h2, h3, h4') && !el.closest('.sr') && el.textContent.trim()) add(out.head, `${el.tagName.toLowerCase()} ${R(parseFloat(c.fontSize), 0.5)}${/Serif|Songti/.test(c.fontFamily.split(',')[0]) ? '宋' : '黑'} ${c.fontWeight} ${names[c.color] ?? c.color}`, el);

@@ -1,83 +1,86 @@
-// App Store 配图与官网介绍页「打开是这个样子」的实拍（2026-12-22）。资料一律虚构，时间固定北京时间 2026-12-24 早上。
-// 用法（在 apps/huangli 下）：
-//   HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5243
-//   HUANGLI_DEV_ENTITLEMENT=free npx vite --host 127.0.0.1 --port 5244     # 第 2 张拍免费版（HUANGLI_FREE_URL）
-//   node ../../docs/ios/store-shots.cjs raw <输出目录>      # 原始画面 440×956，3 倍（6.9 寸 1320×2868）
-//   node ../../docs/ios/store-shots.cjs store <输出目录>    # 用上一步的画面加标题，出商店尺寸
-// ZT=fan 出繁体；ONLY=1,3 只拍几张。文案在 docs/ios/APP_STORE.md，两处一起改。
-const { webkit } = require('playwright');
-const { readFileSync } = require('node:fs');
-const [, , mode, dir] = process.argv;
-const B = process.env.HUANGLI_URL || 'http://127.0.0.1:5243';
-const F = process.env.HUANGLI_FREE_URL || 'http://127.0.0.1:5244';
-const zt = process.env.ZT === 'fan' ? 'fan' : 'jian';
-const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const JIA = { birth: '1985-06-12', nvBirth: '1987-03-08', shan: '子', kids: [{ name: '大宝', birth: '2015-03-18' }] };
-const to = (sel, gap = 70) => (p) => p.evaluate(([s, g]) => { const e = document.querySelector(s); if (!e) throw Error('没有 ' + s); scrollTo(0, e.getBoundingClientRect().top + scrollY - g); }, [sel, gap]);
-const SHOTS = [
-  ['3', '/#/pick?e=banjia&m=2027-04&d=' + (process.env.DAY || '2027-04-29'), false, async (p) => {
-    await p.locator('.alm-basis-title', { hasText: /每部[书書]怎/ }).first().click(); await p.waitForTimeout(500);
-    await p.evaluate(() => { const e = [...document.querySelectorAll('.alm-basis-title')].find((x) => /每部[书書]怎/.test(x.textContent)); scrollTo(0, e.getBoundingClientRect().top + scrollY - 80); });
-  }],
-  ['2', F + '/#/pick?e=banjia&m=2027-04', false],
-  ['1', '/#/pick?e=banjia&m=2027-04', false, to('.alm-calnav, .alm-cal', 76)],
-  ['5', '/#/today', false],
-  ['4', '/#/pick?e=banjia&m=2027-04&d=2027-04-24', true, to('.leaf', 76)],
-  ['6', '/#/tuisuan/wenchang', true, async (p) => {
-    const d = p.locator('form.pro-form input[type=date]');
-    await d.nth(0).fill('2015-03-18'); // 不填考试日：文昌日都是午日，古书对考试多说不宜，两套说法摆在一张图上像打架
-    await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); await to('.dj-ans')(p);
-    await p.waitForFunction(() => !document.body.innerText.includes('正在挑')); // 等逐日核对完
-  }],
-  // 只给官网介绍页「打开就是这个样子」第三张用（app-dream），商店不出这张
-  ['7', '/#/tuisuan/jiemeng?q=' + encodeURIComponent('梦见掉牙'), false, async (p) => {
-    await p.click('form.pro-form button[type=submit]'); await p.waitForSelector('.dj-ans'); await to('.dj-ans', 90)(p);
-  }],
-].filter((s) => !only || only.includes(s[0]));
-// 编号、标题、说明、标签（要会员的写明，App Store 审核指南 2.3.2）
+/**
+ * App Store 商店图：真 iPhone 模拟器里拍的原图（.github/workflows/ios-store.yml）加上标题，出 6.9 寸 1320×2868，简体、繁体各十张。
+ * 改版后重拍全部，一条命令（在 apps/huangli 下；要 gh 已登录、NODE_PATH 指到装了 playwright 的 node_modules）：
+ *   node ../../docs/ios/store-shots.cjs shoot      # 把现在这个提交推到 ios-store/<提交号> → 等 Mac 拍完 → 取原图 → 出成品
+ * 只要其中一段：
+ *   node ../../docs/ios/store-shots.cjs get <run 号>   # 取某一次跑出来的原图，再出成品
+ *   node ../../docs/ios/store-shots.cjs                # 原图已在手上，只重做标题
+ * 原图、无损成品在 apps/huangli/node_modules/.shots/store/（不进 Git）；docs/ios/store/ 里是每张 300 KB 以内的 JPG（苹果收 JPG、PNG，不收透明的）和一张 200 像素宽的缩略拼图。
+ * 拍哪几屏、哪一天、为什么：apps/huangli/e2e/ios-store/scenes.cjs。文案和取舍：docs/ios/APP_STORE.md。
+ */
+const { execFileSync } = require('node:child_process'), fs = require('node:fs'), path = require('node:path');
+const ROOT = path.resolve(__dirname, '../..'), WORK = path.join(ROOT, 'apps/huangli/node_modules/.shots/store'), RAW = path.join(WORK, 'raw'), BIG = path.join(WORK, '成品'), OUT = path.join(__dirname, 'store');
+/** 标题两行、每行最多八个字；tag 写明这一屏要不要会员（审核指南 2.3.2），不写价钱（2.3.7）。繁体由 tests/round40-18.test.ts 对着 toFan 核。 */
 const COPY = [
-  ['1', '这本说宜，那本说忌，\n听谁的？', '八部古书合看，好日子替你标出来', '会员可看'],
-  ['2', '点一件要办的事，\n先给你最好的一天', '搬家、结婚、开业等 117 件，免费、不用登录', ''],
-  ['3', '哪部说宜、哪部说忌，\n摊开给你看', '这天两部说宜、一部说忌，合起来是「平」', '会员可看'],
-  ['4', '填上家人生日，\n冲到谁，写给你看', '完整生日只存在你的手机上', '会员可看'],
-  ['5', '今天宜什么、\n忌什么', '每天免费，不用登录，没有广告', ''],
-  ['6', '起名、合婚、考试，\n先说结论，再说怎么做', '20 项推算，照古书推', '每项可免费试 1 次'],
+  { raw: '1-诸书对照', t: ['两本黄历打架？', '八部古书摊开比'], fan: ['兩本黃曆打架？', '八部古書攤開比'], member: true },
+  { raw: '2-最好的一天', t: ['点一件要办的事', '先看哪天最好'], fan: ['點一件要辦的事', '先看哪天最好'] },
+  { raw: '3-月历', t: ['订婚挑哪天？', '月历上一眼看出'], fan: ['訂婚挑哪天？', '月曆上一眼看出'], member: true },
+  { raw: '4-冲到谁', t: ['填上家人生日', '冲到谁写给你看'], fan: ['填上家人生日', '沖到誰寫給你看'] },
+  { raw: '5-小组件', t: ['黄历放在桌面', '每天翻一页'], fan: ['黃曆放在桌面', '每天翻一頁'] },
+  { raw: '6-典籍', t: ['想知道为什么', '58 部书讲给你听'], fan: ['想知道為什麼', '58 部書講給你聽'], tag: ['每部的白话讲解不用会员', '每部的白話講解不用會員'] },
+  { raw: '7-办事清单', t: ['日子定好以后', '要办的列给你看'], fan: ['日子定好以後', '要辦的列給你看'] },
+  { raw: '8-分享图', t: ['发给爸妈一张图', '不装软件也能看'], fan: ['發給爸媽一張圖', '不裝軟體也能看'] },
+  { raw: '9-日课单', t: ['几件事的日子', '排成一张日课单'], fan: ['幾件事的日子', '排成一張日課單'], member: true },
+  { raw: '10-今日深色', t: ['每天早上', '先看一眼今天'], fan: ['每天早上', '先看一眼今天'], dark: true },
 ];
-(async () => {
-  const b = await webkit.launch();
-  if (mode === 'raw') {
-    await Promise.all(SHOTS.map(async ([n, url, jia, go]) => {
-      const c = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, colorScheme: 'light', locale: 'zh-CN', timezoneId: 'Asia/Shanghai', isMobile: true, hasTouch: true });
-      await c.addInitScript(([j, z]) => { try { if (j) localStorage.setItem('huangli.jia.v1', JSON.stringify(j)); localStorage.setItem('huangli.zt', z); } catch {} }, [jia ? JIA : null, zt]);
-      const p = await c.newPage();
-      await p.clock.setFixedTime(new Date('2026-12-24T06:30:00+08:00'));
-      await p.goto(/^http/.test(url) ? url : B + url); await p.waitForTimeout(4000);
-      if (go) await go(p).catch((e) => console.log(n, e.message));
-      await p.waitForTimeout(700);
-      await p.screenshot({ path: `${dir}/raw-${zt}-${n}.png` });
-      await c.close();
-    }));
-  }
-  if (mode === 'store') {
-    // 标题用系统的宋体（Mac 自带；App 自带的字体只含界面用字，缺字）
-    const { toFan } = zt === 'fan' ? await import('../../apps/huangli/src/domain/fanti.ts') : { toFan: (x) => x };
-    const c = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 });
-    for (const [n, h, sub, tag] of COPY.filter((x) => !only || only.includes(x[0]))) {
-      const p = await c.newPage();
-      const img = readFileSync(`${dir}/raw-${zt}-${n}.png`).toString('base64');
-      await p.setContent(`<style>
-        *{box-sizing:border-box;margin:0}body{width:440px;height:956px;overflow:hidden;background:#f4ecd6;color:#1f1c17;font-family:${zt === 'fan' ? "'Songti TC'" : "'Songti SC'"},serif;text-align:center}
-        body.d{background:#20352f;color:#faf5e7}
-        h1{font-size:40px;line-height:1.3;font-weight:900;padding-top:52px;white-space:pre-line}
-        p{font-size:20px;line-height:1.5;margin-top:12px;opacity:.86}
-        i{display:inline-block;margin-top:10px;padding:1px 12px;border:1px solid;border-radius:99px;font-style:normal;font-size:15px;line-height:1.6;opacity:.8}
-        img{position:absolute;left:44px;top:268px;width:352px;border-radius:34px;border:7px solid #1f1c17;box-shadow:0 24px 60px -20px #0007}
-        .d img{border-color:#0c1613}
-      </style><body class="${n === '1' ? 'd' : ''}"><h1>${toFan(h)}</h1><p>${toFan(sub)}</p>${tag ? `<i>${toFan(tag)}</i>` : ''}<img src="data:image/png;base64,${img}">`);
-      await p.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((x) => x.decode())]));
-      await p.screenshot({ path: `${dir}/store-${zt}-${n}.png` });
-      await p.close();
+const TAG = { member: ['这一屏是会员功能', '這一屏是會員功能'], free: ['不用登录，不用会员', '不用登入，不用會員'] };
+const gh = (...a) => execFileSync('gh', a, { cwd: ROOT, encoding: 'utf8' }).trim();
+function get(run) {
+  const tmp = path.join(WORK, `run-${run}`); fs.mkdirSync(tmp, { recursive: true });
+  for (const n of ['ios-store-app', 'ios-store-widget']) if (!fs.existsSync(path.join(tmp, n))) gh('run', 'download', String(run), '-n', n, '-D', path.join(tmp, n));
+  for (const z of ['简体', '繁体']) {
+    fs.mkdirSync(path.join(RAW, z), { recursive: true });
+    for (const f of fs.readdirSync(path.join(tmp, 'ios-store-app', z))) fs.copyFileSync(path.join(tmp, 'ios-store-app', z, f), path.join(RAW, z, f));
+    for (const k of ['桌面', '锁屏']) { // 界面测试的附件：manifest.json 里写着哪个文件是哪张
+      const d = path.join(tmp, 'ios-store-widget', '过程', `${z}-${k}`), m = path.join(d, 'manifest.json');
+      if (!fs.existsSync(m)) { console.log(`✗ ${z}${k}那张没拍到`); continue; }
+      for (const a of JSON.parse(fs.readFileSync(m, 'utf8')).flatMap((t) => t.attachments)) { const name = /^(5-小组件|11-锁屏)/.exec(a.suggestedHumanReadableName)?.[1]; if (name) fs.copyFileSync(path.join(d, a.exportedFileName), path.join(RAW, z, `${name}.png`)); }
     }
   }
-  await b.close();
-})().catch((e) => { console.error(e); process.exit(1); });
+}
+function shoot() {
+  const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(), branch = `ios-store/${sha.slice(0, 8)}`;
+  execFileSync('git', ['push', '-q', 'origin', `HEAD:refs/heads/${branch}`], { cwd: ROOT, stdio: 'inherit' });
+  let run = ''; for (let i = 0; i < 20 && !run; i++) { execFileSync(process.execPath, ['-e', 'setTimeout(()=>{},6000)']); run = gh('run', 'list', '-b', branch, '-w', 'ios-store.yml', '-L', '1', '--json', 'databaseId', '--jq', '.[0].databaseId // ""'); }
+  if (!run) throw new Error('推上去了，但没看到它开始跑：到 GitHub 的 Actions 页看看');
+  console.log(`在 Mac 上拍：run ${run}（排队加拍一个钟头上下）`);
+  try { execFileSync('gh', ['run', 'watch', run, '--exit-status', '-i', '60'], { cwd: ROOT, stdio: 'ignore' }); } catch { console.log('有几屏没拍成，先把拍到的取回来，看 过程/ 里的记录'); }
+  return run;
+}
+const SERIF = path.join(ROOT, 'apps/huangli/node_modules/@fontsource/noto-serif-sc/900.css'); // 和 App 里大号日子同一套宋体
+const HAS = (() => { const r = [...fs.readFileSync(SERIF, 'utf8').matchAll(/unicode-range:\s*([^;]+);/g)].flatMap((m) => m[1].split(',').map((x) => x.trim().slice(2).split('-').map((h) => parseInt(h, 16)))); return (ch) => r.some(([x, y = x]) => ch.codePointAt(0) >= x && ch.codePointAt(0) <= y); })();
+const url = (f) => require('node:url').pathToFileURL(f).href;
+/** 版式：产品自己的样子——撕历的墨色抬头加九个装订孔，纸底，宋体黑字；手机画面占满下半张，切在底栏上面。 */
+const html = (c, i) => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="${url(SERIF)}"><style>*{margin:0;box-sizing:border-box}
+body{width:1320px;height:2868px;overflow:hidden;position:relative;background:${c.dark ? '#171f1d' : '#f8f5ec'};color:${c.dark ? '#f4ecd6' : '#211f1a'};font-family:'Noto Serif SC',"Microsoft YaHei UI",sans-serif}
+.band{height:118px;background:${c.dark ? '#2b3b36' : '#1d2c28'};display:flex;justify-content:center;gap:88px;padding-top:34px}.band i{width:26px;height:26px;border-radius:50%;background:#f4ecd6;opacity:.75}
+h1{font-weight:900;font-size:146px;line-height:186px;text-align:center;margin-top:62px;white-space:nowrap}
+p{font:600 46px/64px "Microsoft YaHei UI","PingFang SC",sans-serif;text-align:center;margin-top:22px;color:${c.dark ? '#c9bfa6' : '#665f52'}}
+.m{color:${c.dark ? '#e0b978' : '#8a5a12'}}
+.phone{position:absolute;left:96px;top:722px;width:1128px;height:2300px;border-radius:112px 112px 0 0;border:14px solid ${c.dark ? '#3a4a45' : '#1d2c28'};border-bottom:0;overflow:hidden;background:#000}
+.phone img{width:1100px;display:block}
+</style><div class="band">${'<i></i>'.repeat(9)}</div><h1>${(i ? c.fan : c.t).join('<br>')}</h1><p class="${c.member ? 'm' : ''}">${c.tag ? c.tag[i] : TAG[c.member ? 'member' : 'free'][i]}</p><div class="phone"><img src="${c.img}"></div>`;
+async function compose() {
+  const { chromium } = require('playwright'), b = await chromium.launch(); let bad = 0;
+  fs.mkdirSync(BIG, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
+  const p = await b.newPage({ viewport: { width: 1320, height: 2868 } }), thumbs = [], tmp = path.join(WORK, 'page.html');
+  for (const [i, z] of ['简体', '繁体'].entries()) for (const [k, c] of COPY.entries()) {
+    const f = path.join(RAW, z, `${c.raw}.png`); if (!fs.existsSync(f)) { console.log(`✗ 缺原图 ${z}/${c.raw}`); bad++; continue; }
+    fs.writeFileSync(tmp, html({ ...c, img: url(f) }, i)); await p.goto(url(tmp)); await p.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((x) => x.decode()))));
+    const [w, h, over] = await p.evaluate(() => { const g = document.querySelector('img'), r = document.createRange(); r.selectNodeContents(document.querySelector('h1')); return [g.naturalWidth, g.naturalHeight, Math.max(...[...r.getClientRects()].map((x) => x.width))]; });
+    const miss = [...(i ? c.fan : c.t).join('')].filter((x) => !HAS(x)).join('');
+    if (w !== 1320 || h !== 2868) { console.log(`✗ ${z}/${c.raw} 原图 ${w}×${h}，不是 1320×2868`); bad++; }
+    if (over > 1200) { console.log(`✗ ${z} 第 ${k + 1} 张标题太宽 ${Math.round(over)}`); bad++; }
+    if (miss) { console.log(`✗ ${z} 第 ${k + 1} 张标题这几个字宋体里没有：${miss}`); bad++; }
+    const name = `${z}-${String(k + 1).padStart(2, '0')}`; await p.screenshot({ path: path.join(BIG, `${name}.png`) });
+    let q = 88, jpg; do { jpg = await p.screenshot({ type: 'jpeg', quality: q }); q -= 4; } while (jpg.length > 300 * 1024 && q > 40);
+    fs.writeFileSync(path.join(OUT, `${name}.jpg`), jpg); thumbs.push([z, `data:image/jpeg;base64,${jpg.toString('base64')}`]); console.log(`✓ ${name} ${Math.round(jpg.length / 1024)} KB`);
+  }
+  // 手机搜索结果里那么小：每张 200 像素宽，看还认不认得出
+  await p.setViewportSize({ width: 2120, height: 900 });
+  await p.setContent(`<style>body{margin:0;padding:10px;background:#fff;display:grid;grid-template-columns:repeat(10,200px);gap:10px}img{width:200px;border-radius:12px}</style>${thumbs.map(([, u]) => `<img src="${u}">`).join('')}`);
+  await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, '缩略.jpg'), type: 'jpeg', quality: 82 }); await b.close();
+  if (bad) process.exit(1);
+}
+module.exports = { COPY, TAG };
+if (require.main === module) { const [,, step, id] = process.argv; if (step === 'shoot') get(shoot()); else if (step === 'get') get(id); compose(); }

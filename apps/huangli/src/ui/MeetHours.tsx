@@ -5,8 +5,7 @@ import { goodHours } from '../domain/goodHours';
 import { zhiRange } from '../domain/hourSay';
 import { fetchZiliao } from '../services/api';
 import { forMeDays } from '../services/forMe';
-import { meetOf } from '../services/meet';
-import { closeTa } from '../services/ta';
+import { meetOf, meetTa } from '../services/meet';
 import { meBirth, useJia } from '../services/jia';
 import { useRemote, WEEK, weekday } from './common';
 import { hoursFor } from './TodayView';
@@ -32,14 +31,14 @@ export default function MeetHours({ name }: { name: string }) {
   if (!r.data || r.data.days.join() !== days.join()) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
   return (
     <div className="pick-meet">
-      <p><small>{tidy(mine?.length ? `只列今天，和往后七天里适合约人的日子${closeTa() ? `，按你和${closeTa()!.name}两个人算` : ''}，和首页「往后几天」一样。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : '只列今天和最近的周末，别的日子在今日页翻到那天看。')}</small></p>
+      <p>{tidy(mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}，和首页「往后几天」一样。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : '只列今天和最近的周末，别的日子在今日页翻到那天看。')}</p>
       {days.map((d, i) => {
         // 和首页、时辰盘同一处挑（goodHours.ts），只留上午 9 点以后的
         const x = hoursFor(r.data!.zl[i].hours, jia), g = goodHours(x.hours, new Set(x.off.map((o) => o.zhi)), d === day ? h : undefined);
         const pick = g.good.filter((v) => MEET.includes(v.zhi)).slice(0, 2), lv = pick.length ? g.level : '', left = d !== day || h < 21;
         const hash = `#/today?d=${d}`;
         const i0 = pick[0] ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(pick[0].zhi) : 0;
-        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left ? (g.good.length ? `这天可以见。好时辰是${zhiRange(g.good[0].zhi)}，见面不方便，挑两人都有空的钟点就行` /* 首页写着 7–9 点大吉（p05-新3） */ : '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行') : '合适的钟点已经过了'}`)}</p>
+        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left ? (g.good.length ? `这天可以见。好时辰是 ${zhiRange(g.good[0].zhi)}，见面不方便，挑两人都有空的钟点就行` /* 首页写着 7–9 点大吉（p05-新3） */ : '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行') : '合适的钟点已经过了'}`)}</p>
           {left && <CalendarButton label="就这天，加到日历" name={name} days={() => {
             keepDates('meet', [...(readKept().meet ?? []).filter((k) => k.name !== name && k.date >= day), { name, date: d, hash }]);
             return [{ title: name, date: d, ...(lv ? { hours: pick.map((x) => zhiRange(x.zhi)).join('、'), at: [2 * i0 - 1, 2 * i0 + 1] as [number, number] } : {}), url: `${shareBase()}${hash}` }];

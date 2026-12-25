@@ -11,7 +11,7 @@ import { useAccount, type CloudUser } from '../services/accounts';
 import { carry } from '../services/carry';
 import { clearMine, describe, exportAll, hasMine, markSaved, mineLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
 import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved, useKeepState, type Cloud, type KeepState, type Trouble } from '../services/keepSync';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
 import { keptParts } from '../services/stays';
@@ -55,7 +55,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
       <h2>存成一个文件</h2>
       {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是 ${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
-        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `选「${homeIcon() ? '存储到“文件”' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存到文件'}」。文件叫「黄历资料」，换手机、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll().then(onDone); }}>存一份</button>}
+        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `选「${homeIcon() ? '存储到“文件”' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存到文件'}」。文件叫「黄历资料」，换手机、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll().then(onDone); }}>存一份</button>}
         <label className="keep-file">拿回来
           <input type="file" aria-label="拿回来：选存过的文件" accept=".json,application/json" onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = '';

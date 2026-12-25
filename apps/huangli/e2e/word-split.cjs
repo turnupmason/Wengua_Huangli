@@ -5,13 +5,7 @@
 const { webkit } = require('playwright'); const { STATES, open } = require('./screens.cjs');
 // 显眼：点名的这几处，加上比正文字大一号以上的字（标题、答案的大字）
 const HERO = ['p.leaf-sum', 'b.leaf-jieling'];
-(async () => {
-  const b = await webkit.launch(); const base = process.argv[2], only = process.argv[3]; const W = +(process.env.W || 402); let total = 0; const byCls = {}, hero = [];
-  const queue = STATES.filter((s) => !only || only.split(',').some((o) => s.name.includes(o)));
-  await Promise.all(Array.from({ length: +(process.env.JOBS || 5) }, async () => { for (let st; (st = queue.shift());) {
-    let page, ctx; try { ({ page, ctx } = await open(b, base, st, { width: W, height: 874, fs: process.env.FS })); } catch { console.log('打不开', st.name); continue; }
-    await page.waitForTimeout(1500);
-    const r = await page.evaluate((HERO) => {
+const measure = (HERO) => {
       const seg = new Intl.Segmenter('zh', { granularity: 'word' }); const out = []; const root = document.querySelector('.app'); if (!root) return out;
       const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const rg = document.createRange(); let n;
       while ((n = w.nextNode())) {
@@ -30,7 +24,15 @@ const HERO = ['p.leaf-sum', 'b.leaf-jieling'];
         }
       }
       return out;
-    }, HERO);
+    };
+module.exports = { measure, HERO };
+if (require.main === module) (async () => {
+  const b = await webkit.launch(); const base = process.argv[2], only = process.argv[3]; const W = +(process.env.W || 402); let total = 0; const byCls = {}, hero = [];
+  const queue = STATES.filter((s) => !only || only.split(',').some((o) => s.name.includes(o)));
+  await Promise.all(Array.from({ length: +(process.env.JOBS || 5) }, async () => { for (let st; (st = queue.shift());) {
+    let page, ctx; try { ({ page, ctx } = await open(b, base, st, { width: W, height: 874, fs: process.env.FS })); } catch { console.log('打不开', st.name); continue; }
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(measure, HERO);
     total += r.length;
     for (const x of r) { (byCls[x.blk] ||= []).push(`${st.name}:${x.w}`); if (x.hero) hero.push(`${st.name} ${x.hero} ${x.blk} ${x.w}`); }
     await ctx.close();

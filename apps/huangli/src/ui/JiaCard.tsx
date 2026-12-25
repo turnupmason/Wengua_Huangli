@@ -17,20 +17,23 @@ import './review-jia.css'; // 复审 g2：「我家」卡的复审样式单放�
 import { COUPLE_EVENTS, KID_EVENTS, shiftDay } from '../services/pickArgs';
 import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, inChat } from '../services/platform';
 import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
+import { degOf, fangOf, shanFromFacing } from '../domain/compass';
+import { CompassGo } from './CompassGo';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
 /** 导出的文件存到本机（不上传；日课单导出委托、「我家」导出共用）。 */
-/** 分享那一下取消了给 false。 */
+/** 分享那一下取消了、没存成，给 false。 */
 export async function saveFile(text: string, name: string): Promise<boolean> {
   // iPhone App 的网页内核不认 a.download（点了没反应），主屏幕图标打开的网页也不稳：改用系统分享，可「存储到文件」
   const file = new File([text], name, { type: 'application/json' });
-  if ((hasNativeBridge() || (navigator as { standalone?: boolean }).standalone) && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).then(() => true, () => false);
+  if ((hasNativeBridge() || (navigator as { standalone?: boolean }).standalone || inChat()) && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).then(() => true, () => false);
+  if (inChat()) return (window.dispatchEvent(new CustomEvent('huangli:said', { detail: '没能存下来：在聊天软件里打开的网页存不了文件。要长久记的，换到手机浏览器里用' })), false);
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
@@ -79,7 +82,7 @@ function JiaIO({ editing }: { editing: boolean }) {
       {/* N37-4：写着「换手机」，照着走只带「我家」，妈妈的生日就漏了 */}
       <p><a href="#/cunfen">{withGo('换手机：去「存一份资料」，全部一起带走')}</a></p>
       <p className="alm-jia-small">{tidy([`${stays('home', '「我家」')}。下面两个按钮只带「我家」，家里的日子、定好的日子都不带。`, '文件里有生日和称呼（丧事页填过的过世的人生日、坟的朝向也在内），请妥善保管。导入时保留原资料，跳过重复项，最多 ', MAX_SETS, " 套。"])}</p>
-      {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
+      {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => void saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`).then((ok) => { if (ok) setMsg(hasNativeBridge() ? `共 ${store.sets.length} 套。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享（同 ProView） */ : `已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); })}>导出我家资料</button>}
       {editing && <p className="alm-jia-small" role="status">有改动尚未保存。备份只包含已保存的资料，请先保存再导入。</p>}
       <label className="alm-jia-add file-pick">{/* 审图 2026-12-21：原生文件框在电脑、iPad 上露出英文「Choose File」，改成中文按钮，框藏起来（键盘仍能点） */}
         导入我家资料（选备份文件）
@@ -93,8 +96,6 @@ function JiaIO({ editing }: { editing: boolean }) {
   );
 }
 
-/** 大门朝向的度数 → 坐山（背后那一山）。 */
-export const shanFromFacing = (deg: number) => SHAN_RING[Math.round((((deg + 180) % 360) + 360) % 360 / 15) % 24];
 /** 按大门朝向从北起顺时针排的选项。 */
 const OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 const deg = (x: number) => `${Number.isInteger(x) ? x : x.toFixed(1)}°`;
@@ -121,7 +122,7 @@ export function jiaSummary(j: Jia, place = '', noDoors = false, hun = false): st
   return [
     // 第五轮 B-55：旧资料没选以谁为主，摘要不说「以丈夫为主」，说先按谁算
     z && `${zhuPlain(z, j.single)}${j.single ? '' : hun ? '（婚嫁按下面选的新人生肖算）' : oneSide(j) ? '（只填了一个人的生日，只按一方算）' : !z.nv || j.engaged ? '' : j.lead ? `（以${jiaNames(j)[wifeLead(j) ? 1 : 0]}为主）` : '（还没选以谁为主）'}`,
-    at ? (doors.length > 1 ? `按${at.name === '家' ? '家' : nm(at)}挑：${door(at.shan, at.shop)}` : at.name === '家' ? door(at.shan) : `${nm(at)}${door(at.shan, at.shop)}`) : noDoors ? (z || place ? `${place ? `按${place}挑，` : ''}这件事不看房子朝向` : '') : j.noHouse && '不看房子',
+    at ? (doors.length > 1 ? `按${at.name === '家' ? '家' : nm(at)}挑：${door(at.shan, at.shop)}` : at.name === '家' ? door(at.shan) : `${nm(at)}${door(at.shan, at.shop)}`) : noDoors ? ((z && !hun) || place ? `${place ? `按${place}挑，` : ''}这件事不看房子朝向` : '') : j.noHouse && '不看房子',
     rest.length && `${at ? '另有' : ''}${rest.map((p) => `${nm(p)}${door(p.shan, p.shop)}`).join('、')}`,
     kids.length && `孩子：${kids.join('、')}`,
     j.elders?.length && `长辈：${j.elders.map((e) => `${elderName(e, j.elders!)}${e.year ? `属${animal(gzOfYear(e.year))}` : ''}`).join('、')}`,
@@ -197,7 +198,7 @@ function DueInput({ due, today, onSet }: { due?: string; today: string; onSet: (
 const BirthIssues = createContext<((id: string, problem?: string) => void) | null>(null);
 const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
-export function BirthInput({ label, value, onChange, required, name, example = '1968-03-15' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
+export function BirthInput({ label, value, onChange, required, name, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -298,7 +299,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       ) : (
         <>
           {/* 第五轮 B-44：系统不给日期滚轮、变成文字框时，看得到要怎么填 */}
-          <DateBox type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example}`} required={required} onChange={(e) => onChange(e.target.value)} />
+          <DateBox type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`} required={required} onChange={(e) => onChange(e.target.value)} />
           <ZhDate value={value} id={zid} />
         </>
       )}
@@ -317,10 +318,11 @@ export function Direction({ value, onChange, allowNone, none, onNone }: { value?
   return (
     <>
       <div className="alm-jia-eight" role="group" aria-label="大门朝向">
-        {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && value === s} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
+        {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && !!value && fangOf(degOf(value)) === fangOf(degOf(s)) /* 量出来偏一点的（东偏南），所在的那一方也亮着 */} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
         {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
         {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>{tidy('不知道朝向、住宿舍或不看房子') /* 复审 g2-60：不用斜杠拼三个选项；租房、住宿舍照样点得到（第四轮 B-45） */}</button>}
       </div>
+      <CompassGo title="量大门朝向" how={'站在门里一米左右，面朝门外。\n公寓量自家入户门，铺子量铺门。'} say={(d) => `大门朝${menXiang(shanFromFacing(d)).dir}`} onPick={(d) => { onNone?.(false); onChange(shanFromFacing(d)); }}>用手机量大门朝向</CompassGo>
       <details className="alm-jia-fine">
         <summary>{tidy("更细：24 个方向，或用指南针度数")}</summary>
         <div className="alm-jia-compass">
@@ -858,6 +860,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         <span role="status">{memoryOnly ? (hasNativeBridge() ? '未存入手机，只在这次打开时有效。请在关掉 App 前导出备份。' : '未存入本机，仅本页有效。请在刷新前导出备份。') : saved ? '已保存' : ''}</span>
       </summary>
       {formMounted && <div className="alm-jia-body">
+        {jia.shan && !adding && <p className="alm-jia-small"><a href="#/tuisuan/wojia">{withGo('看我家九宫格')}</a></p>}
         {kidFirst ? (
           <>
             <p className="alm-jia-small">{tidy('只填宝宝生日或预产期即可，大人的生日可以不填。')}</p>
@@ -877,7 +880,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         {moving && (
           <div className="alm-jia-who" role="group" aria-label="新家大门朝向">
             <span className="alm-jia-label">{hint('新家大门朝哪个方向（不知道可以不选）')}</span>
-            <Direction value={newHome?.shan} onChange={setNewHome} />
+            <div className="alm-jia-body" style={{ flexBasis: '100%', margin: 0, padding: 0, border: 0, gap: 10 }}><Direction value={newHome?.shan} onChange={setNewHome} /></div>
           </div>
         )}
         {/* 第十一轮 r09-9：先填生日，再问一个人还是两个人；用不上的收进「更多」 */}
@@ -932,7 +935,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => (setKidRow(true), setKid(i, { time: e.target.value || undefined }))} /><TimeBad t={k.time} /></label>
+              <label className="alm-jia-small">{tidy('出生时刻（选填，起名用）')}<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => (setKidRow(true), setKid(i, { time: e.target.value || undefined }))} /><TimeBad t={k.time} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           )))}

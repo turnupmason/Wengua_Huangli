@@ -6,7 +6,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { docsFiles } from '../scripts/docsFiles';
 import { handleKnowledgeRequest, resetKnowledgeIndex } from '../server/knowledge';
-import { cleanDoc } from '../src/domain/dianjiClean';
+import { BOOK, cleanDoc } from '../src/domain/dianjiClean';
 import { dropErrata } from '../src/domain/dianjiDraft';
 import { bookHref, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { EVENT_LIST } from '../src/domain/almanacShared';
@@ -54,7 +54,7 @@ describe('全库没有草稿话', () => {
       for (const d of b.docs) {
         const { text } = (await call(`/api/knowledge/doc?p=${encodeURIComponent(d.path)}`)) as { text: string };
         text.split('\n').forEach((l, i) => {
-          const line = l.replace(/\]\([^)]*\)/g, ']');
+          const line = l.replace(/\]\([^)]*\)/g, ']').replace(BOOK, '书'); // 书里自己的话先遮掉，和清理时用同一份
           for (const [kind, re] of DRAFT) {
             const m = re.exec(line);
             if (m && !OK.some((x) => x.test(line))) bad.push(`${kind}｜${d.path}:${i + 1}｜…${line.slice(Math.max(0, m.index - 30), m.index + 40)}…`);

@@ -4,6 +4,7 @@
 .bm-plan .dj-plan9-grid > div { min-height: 4.6em; }
 /* 设计复审 g5-6：「看谁」按人数排，不按神诞的三格等分 */
 .app .dj-tool .sd-pick.bm-who { grid-template-columns: repeat(auto-fill, minmax(6em, 1fr)); }
+.app .dj-tool .sd-pick.bm-who button { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; } /* 名字长的在格里折行，原来冲出格子、整页能横着滑（f33 8.06） */
 /* 月份下的「立春起」：首列是宋体粗字，小字跟着成了 13 号宋体；小字一律黑体 */
 .app .bm-result .dj-table td small { font: 400 var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
 /* 超大字：吉星那张表有两位贵人时是五列，402 宽差两三个像素放不下，末列被切；格子左右各收到 5px */

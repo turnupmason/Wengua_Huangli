@@ -2,7 +2,7 @@
 /** 乙组（第十五轮）：只响开了的、办完有下文、记一下的不当考试说、常跑车说到做到、约 TA 一处算。资料全是虚构的。 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asks, memoOf } from '../src/domain/after';
-import { ringAt, tripSays } from '../src/domain/drive';
+import { ringAt } from '../src/domain/drive';
 import { duoAhead } from '../src/domain/duo';
 import { careOf, lunarMd, plus } from '../src/domain/familyDays';
 import { icsCalendar } from '../src/domain/ics';
@@ -138,9 +138,9 @@ describe('办完总有下一步', () => {
 });
 
 describe('常跑车说到做到', () => {
-  it('填过几点走，说了常跑车就每趟都照它；单独填的那天照那天', () => {
+  it('平常几点走自己填，不拿哪一趟的顶（r03h-2：回老家那趟 5 点半，成了一周六天 4 点半响）；单独填的那天照那天', () => {
     putDrive({ go: { '2026-12-25': '06:00' } }); expect(goAt('2026-12-29')).toBeUndefined();
-    putDrive({ on: true, wd: '25' }); expect(goAt('2026-12-29')).toBe('06:00');
+    putDrive({ on: true, wd: '25' }); expect(goAt('2026-12-29')).toBeUndefined(); putDrive({ t: '06:00' }); expect(goAt('2026-12-29')).toBe('06:00');
     putDrive({ go: { '2026-12-29': '07:30' } }); expect(goAt('2026-12-29')).toBe('07:30'); expect(goAt('2027-01-01')).toBe('06:00');
     putDrive({ t: undefined }); expect(goAt('2027-01-01')).toBeUndefined();
     expect(cleanDrive({ on: true, t: '25:00' })).toEqual({ on: true });
@@ -148,15 +148,13 @@ describe('常跑车说到做到', () => {
   it('设几点就几点响，赶不上走的才提前一小时', () => {
     expect([ringAt('06:00', '05:30'), ringAt('06:00', '08:00'), ringAt('06:00'), ringAt('10:00'), ringAt('10:00', '09:00')]).toEqual(['05:30', '05:00', '05:00', '08:00', '09:00']);
   });
-  it('每趟早上都按设的钟点响，每天都听得出行不行（N12-C、D、F）', async () => {
+  it('每趟早上都按设的钟点响，说避开几点、他那个钟点怎样（N12-C、D，r03h-2）', async () => {
     jia({ single: true, birth: '1988-11-05' }); set('huangli.remind.v1', { daily: '05:30', picked: true }); putDrive({ on: true, wd: '25', t: '06:00' });
     for (let i = 0; i < 40; i += 5) {
       vi.setSystemTime(new Date(`${plus(FROM, i)}T12:00`)); phone.notices = []; await syncRemind();
       const cars = plan().filter((x) => /今天出车/.test(x)); expect(cars.length).toBeGreaterThan(1);
-      for (const x of cars) { expect(x).toMatch(/ 05:30 /); expect(x).toMatch(/你 6 点走/); expect(x).toMatch(/难得|日子好|合适|照常|不算好走|不宜出远门/); }
+      for (const x of cars) { expect(x).toMatch(/ 05:30 /); expect(/你 6 点走/.test(x), x).toBe(/跑长途避开/.test(x)); /* 没有要避的，不再接一句「照常走就行」 */ expect(x).toMatch(/跑长途(避开|没有)/); expect(x).not.toMatch(/不算好走|不宜/); }
     }
-    const s = tripSays(['2026-12-24', '2026-12-26', '2026-12-27'], () => '凶');
-    expect(s['2026-12-24']).toMatch(/不宜出远门/); for (const d of ['2026-12-26', '2026-12-27']) expect(s[d]).toMatch(/不算好走/);
   }, 120_000);
 });
 

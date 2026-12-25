@@ -37,7 +37,7 @@ describe('推算结果定位', () => {
     expect(parseFloat(result.style.scrollMarginTop)).toBeGreaterThan(106);
     expect(document.activeElement).toBe(result);
     expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' });
-    expect(result.textContent).toContain(id === 'qiming' ? '林昕' : '本古书');
+    expect(result.textContent).toContain(id === 'qiming' ? '林昕' : '各部古书怎么说');
   }, 15000);
   it('触屏上填错的是下拉框：只翻过去标红，不聚焦（iPhone 上聚焦会直接弹出选择轮，盖住错话）', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
@@ -94,12 +94,12 @@ describe('推算结果定位', () => {
     await waitFor(() => expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' }));
     expect(result.textContent).toContain('2024年2月29日');
   });
-  it('做七在日期表前说明点日期可以看什么，链接保留祭祀日期与场次', () => {
+  it('做七在日期表上面说明点日期可以看什么，链接保留祭祀日期与场次', () => {
     render(<Tools id="zuoqi" />);
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     const table = document.querySelector('.dj-zuoqi')!;
-    expect(table.previousElementSibling!.textContent).toContain('祭祀拜神');
+    expect(document.querySelector('.dj-result .dj-todo')!.textContent).toContain('祭祀拜神');
     expect(table.querySelector('a')!.getAttribute('href')).toBe('#/pick?e=jisi&m=2025-01&d=2025-01-05&zq=' + encodeURIComponent('头七'));
   });
 });
