@@ -25,6 +25,11 @@ export function memoOf(x: { name: string; event?: string; sang?: boolean; every?
   const m = MEMO.find(([re]) => re.test(x.name));
   return m ? { at: m[1], say: m[2], ...(m[3] ? { eve: m[3] } : {}), ...(m[4] ? { day: m[4] } : {}) } : x.every ? { at: [1, 0], say: '' } : undefined;
 }
+/**
+ * 每天那句都按当天写，前一晚拿去说明天时：当天才用得上的半句（「交好了，点开勾一下」「一时刷不出来别急」）换成前一晚的；「后天出成绩」不带前一天才说的那句，免得连说三天（L01-X）。
+ * bare：白天首句已经说过，「明天」那行只说是什么。
+ */
+export const memoEve = (s: string, bare = false): string => MEMO.reduce((t, [, , say, eve = say, day]) => (day ? t.replace(new RegExp(`(后天[^，。]*)，${eve}`), '$1').replace(`，${day}`, bare ? '' : `，${eve}`) : t), s);
 /** 「记一下」的那天办完了，按钮怎么写（N38f-2）；出成绩、开学另有下文，不给。 */
 export const memoDone = (name: string): string => (/验收/.test(name) ? '验过了' : /成绩$|结果$|开学|对方还钱/.test(name) ? '' : /付款|还款|尾款|首付|房租|房贷|车贷|月供|信用卡|花呗|水电|学费|物业/.test(name) ? '交了' : /工资/.test(name) ? '到账了' : memoOf({ name }) ? '办好了' : '');
 const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)|开业$/, 'open'], [/(提|买).*车$|新车$|二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
