@@ -187,7 +187,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   const at = lastEvent();
   const rank = (id: EventId) => (kidChip && id === kidId ? 0 : st.get(id)!.next ? 1 : id === at && !st.get(id)!.rest ? 2 : st.get(id)!.due ? 3 : 4);
   // 定了哪天的考试、看病，上面倒数已说，不挂在「今天都不合适」底下（N01-7、L02-I）
-  const row = shown.filter((id) => !(allOff && DATED[id] && st.get(id)!.next)).sort((a, b) => rank(a) - rank(b));
+  const row = shown.filter((id) => !(allOff && DATED[id] && (st.get(id)!.next || (id !== 'yanke' && st.get(id)!.last) /* 考过了、手术做完了，隔两个月不再写「考研 照常考」 */))).sort((a, b) => rank(a) - rank(b));
   // 第十一轮 r01-12：「今天都不合适」下面不夹一格「照常考」——日子定了的单独一行
   const dated = allOff && row.some((id) => !DATED[id] && !settled(id)) ? row.filter((id) => (DATED[id] && !settled(id)) || st.get(id)!.next === date) : [];
   const grid = row.filter((id) => !dated.includes(id));
@@ -968,7 +968,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
         </p>
       )}
       {!z && <p className="zl-lead">{tidy(error ? (netShow ? errText(error, '时辰') : '连上网后自动显示。') : '正在排这一天的时辰…')}</p>}
-      {z && calm && <p className="zl-lead">{tidy(`${isSecret(due!.name, due!.event) ? '' : due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="dj-inline" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
+      {z && calm && <p className="zl-lead">{tidy(isOver(due!) ? '这会儿不用看时辰。' /* 考完了，不再说「照定好的时间去」（r06h-5） */ : `${isSecret(due!.name, due!.event) ? '' : due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="dj-inline" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
       {z && !calm && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
