@@ -400,7 +400,8 @@ export function App() {
   useEffect(() => {
     if (sheet === 'join' && user && ent.state === 'member') closeAccount();
   }, [sheet, user, ent.state]);
-  useEffect(() => {
+  // 画完就挂上（不用 useEffect，那要晚一拍）：冷启动点通知，换地址正好落在那一拍里，会停在今日页不动
+  useLayoutEffect(() => {
     let focusFrame = 0;
     let focusTimer: number | undefined;
     let restoreFrame = 0;

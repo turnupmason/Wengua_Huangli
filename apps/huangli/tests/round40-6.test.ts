@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { toFan } from '../src/domain/fanti';
+import { dayTitle } from '../src/domain/remind'; // 锁屏标题
 import { DAY_TIPS, EVE_TIPS } from '../src/domain/errand';
 import type { Jia } from '../src/services/jia';
 import { nine, oneLine } from '../src/services/remind';
@@ -115,4 +116,13 @@ describe('6.10 小组件', () => {
       expect(Object.keys(x).filter((k) => !fields(name).some(([f]) => f === k)), name).toEqual([]);
     }
   }, 120_000);
+});
+
+describe('6.10 每天那条通知的标题', () => {
+  it('锁屏上一行写得完：不带数九，节名放不下农历就只说节；繁体也不超过 14 个字', () => {
+    expect(dayTitle('周五', { l: '冬月十七' })).toBe('周五，农历冬月十七');
+    expect(dayTitle('周三', { l: '腊月廿九', n: '除夕' })).toBe('周三，农历腊月廿九，除夕');
+    expect(dayTitle('明天周三', { l: '腊月廿九', n: '除夕' })).toBe('明天周三，除夕');
+    for (const day of ['周五', '明天周五']) for (const n of [undefined, '除夕', '中秋节', '国庆节', '小年（北方）']) expect(toFan(dayTitle(day, { l: '冬月十七', n })).length).toBeLessThanOrEqual(14);
+  });
 });
