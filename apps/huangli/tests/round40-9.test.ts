@@ -12,6 +12,7 @@ import { searchEvents } from '../src/domain/eventSearch';
 import { toFanFor, toJian } from '../src/domain/fanti';
 import { chunCount, lunarYearOf, nearYear } from '../src/domain/guaNian';
 import { say } from '../src/domain/say';
+import { hehun } from '../src/domain/hehun';
 import { seasons } from '../src/domain/season';
 import { hourBanSay } from '../src/domain/share';
 import { shenPlain } from '../src/domain/shenPlain';
@@ -330,5 +331,23 @@ describe('第二轮：典籍页面不说「印错的字」「改正」', () => {
     for (const f of pages.filter((x) => !x.startsWith('B097')))
       doc(`dianji/${f}`).split('\n').forEach((l, i) => { if (/是印错的字|原书[^。；]{0,12}印作|原印|校改|校勘|书漏印|疑为「|照原书[^。]{0,6}改正|书中印作|原文如此/.test(l)) bad.push(`${f}:${i + 1}`); });
     expect(bad).toEqual([]);
+  });
+});
+
+describe('第二轮：推算工具的话逐条对书', () => {
+  it('小六壬「留连」照《鳌头通书》「卒未归」说，不再照印错的「妆」字', () => {
+    expect(doc('dianji/B013-表.md')).toMatch(/留連[^\n]*卒未归/);
+    expect(src('domain/xiaoliuren.ts')).toContain("xiang: '卒未归时'");
+    expect(src('ui/dianji/tools/XiaoliurenTool.tsx')).not.toContain('梳妆');
+  });
+  it('合婚：生肖三合写明是民间的说法，这一项仍算平常；日干五合照书排第二', () => {
+    const t = { hehun: JSON.parse(doc('sources/data/B080-hehun.json')), peihun: JSON.parse(doc('sources/data/B080-peihun.json')), nv60: JSON.parse(doc('sources/data/B050-60nv.json')) };
+    const it0 = (a: number, b: number) => hehun({ y: a, m: 6, d: 1 }, { y: b, m: 6, d: 1 }, t, 2026, '2026-12-25').items.find((x) => x.method === '属相合婚')!;
+    const san = it0(1996, 2000); // 鼠、龙
+    expect(san.verdict).toBe('中');
+    expect(san.text).toContain('民间说合得来；这部书讲属相合婚没列三合');
+    expect(it0(1996, 1998).short).toContain('不合不冲'); // 鼠、虎
+    expect(it0(1996, 1996).short).toContain('不合不冲'); // 同属相不算三合
+    expect(src('domain/hehun.ts')).toContain('正好「五合」，书中排在日干搭配的第二好');
   });
 });
