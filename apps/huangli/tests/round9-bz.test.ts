@@ -110,7 +110,8 @@ describe('日课单', () => {
     expect(pro).toMatch(/const foldOf = \(it: KeItemDef\) => !stages && activeItems\.length >= \(isShop\(c\.type\) \? 3 : 4\)/);
   });
   it('m2-B2：竖排红单和横排一样叫「入宅」', () => {
-    expect(pro).toMatch(/<h2>\{it\.label === '入宅（搬家入宅）' \? '入宅' : it\.label/);
+    expect(pro).toMatch(/const whatOf = .*it\.label === '入宅（搬家入宅）' \? '入宅' : it\.label/); // 第三十三批 4：预览、竖排、存成的图同一个 whatOf
+    expect(pro).toMatch(/<h2>\{whatOf\(it\)/);
   });
   it('v11-T2、v15-T1、v8-B7、k12-T3、m3-T5、m2-B4、x11-B1', () => {
     expect(pro).toMatch(/const ztAdd = /);
@@ -121,9 +122,8 @@ describe('日课单', () => {
     expect(pro).toMatch(/时辰盘上这个时辰标「/);
     expect(pro).toMatch(/只按生肖看这天是「\$\{t0\}」/);
   });
-  it('打印：客户单农历栏放宽、核对单字小一号（只在纸上）', () => {
-    const css = src('src/ui/pro.css');
-    expect(css).toMatch(/\.print-sheet:not\(\.ps-check\) \.ps-table \.ps-c-lunar \{ width: 14em; \}/);
+  it('打印：核对单字小一号（只在纸上）', () => {
+    const css = src('src/ui/pro.css'); // 第三十三批 4：客户单改成一件一块，没有「农历」这一栏了，原来钉的栏宽 14em 去掉
     expect(css).toMatch(/\.ps-check \.ps-table td \{ font-size: 9pt;/);
   });
 });

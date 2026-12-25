@@ -10,7 +10,6 @@
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
 @media (max-width: 359px) { .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」 */
 .app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }
-.app .is-one .fm-four { grid-template-columns: minmax(0, 1fr); }
 .app .fm-four > [aria-expanded='true'] { border-top-color: var(--mo); }
 .app .fm-w { margin-left: 6px; font-weight: 600; color: var(--mo-3); }
 .app .fm-w[data-w='顺'] { color: var(--ji); }
@@ -21,13 +20,14 @@
 .app .fm-why > :is(a, .fm-go) { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; padding: 0; border: 0; background: none; color: var(--mo); font: inherit; }
 .app .fm-why > div + div { margin-top: 8px; }
 /* 大事看上面，平常小事看这里：放不下就省掉后半 */
-.app .leaf-foryou > .fm-head > b { flex: none; }
+.app .leaf-foryou > .fm-head > b { flex: none; max-width: 100%; }
 .app .leaf-foryou > .fm-head > small { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--fs-xs)/1.4 var(--sn); color: var(--mo-2); }
 .app .leaf-foryou > .fm-head > button { flex: none; }
 /* 四件都缓的合成一句；最近哪天顺 */
 .app .fm-slow { margin: 2px 0 6px; font: var(--fs-sm)/1.8 var(--sn); color: var(--mo); }
 .app :is(.fm-best, .fm-slow > button) { position: relative; z-index: 1; margin: 0 14px 0 0; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm)/1.8 var(--sn); text-align: left; cursor: pointer; }
 .app :is(.fm-best, .fm-slow > button)::after { content: ''; position: absolute; inset: -9px -6px; }
+.app .fm-best:has(+ .fm-four) { margin-bottom: 6px; } /* 不贴着四格顶上那条线（r06h-P5） */
 .app .fm-ask { display: grid; gap: 10px; margin-top: 8px; }
 .app .fm-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .app .fm-side > button { min-height: 44px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: var(--fs-md) var(--sn); }
@@ -54,6 +54,7 @@
 /* 「大」：半句最多 11 个字，用 14px 正好一行；整块仍是 104 */
 @media (max-width: 999px) {
   html[data-fs='1'] .app .leaf-foryou > .fm-head { height: 22px; }
+  .app .leaf-foryou > .fm-head:has(> b:only-child) { height: auto; min-height: 1.4rem; } /* 「你是……还是……？」两个名字都长时折行，不切掉后一个（f33 8.06） */
   html[data-fs='1'] .app .fm-four > * { height: 45px; line-height: 1.3; } /* 37 时第二行字压在下一格的细线上 */
   html[data-fs='1'] .app .today-page:has(.today-picked) .fm-daily { display: none; } /* 大字一屏紧，已经有定好的日子的，提醒跟着那件走 */
   html[data-fs='1'] .app .fm-four > * > span + span { font-size: .77rem; }
@@ -84,7 +85,7 @@ html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .fm-remind.is-ask > button { position: relative; z-index: 1; min-height: 34px; font-size: var(--fs-sm); } /* z-index：下面「今天还能用」那行的点按范围往上伸，别盖住这两颗 */
 .app .fm-remind.is-ask > button::after { content: ''; position: absolute; inset: -7px 0 -3px; } /* 往上多伸 2：下面 3px 处就是「好时辰」那行按钮，再往下伸会抢它的 */
 .app .fm-remind.is-ask > .is-main { min-width: 48px; padding: 0 12px; }
-.app .fm-remind > button { min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; } /* 高 44 的按钮字 15（D-0046 第七节） */
+.app .fm-remind > button { white-space: nowrap; min-height: 44px; min-width: 56px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; } /* 高 44 的按钮字 15（D-0046 第七节） */
 .app .fm-remind > .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .fm-remind > .is-quiet { min-width: 44px; padding: 0 6px; border: 0; background: none; color: var(--mo-2); font-weight: 400; }
 .app .leaf-extra.leaf-foryou > .fm-remind > a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; color: var(--mo); font: 600 var(--fs-sm)/1.4 var(--sn); text-underline-offset: 3px; }

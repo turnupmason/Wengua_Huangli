@@ -123,39 +123,37 @@ describe('提醒页「下一条会是这样」＝真排进手机的头一条（D
 });
 
 describe('大事不宜的日子，通知也说（D-0047）', () => {
-  it('照每天一句那份料说：忌栏写「大事」的说大事，点了名的说哪几件，说过的不说两遍', () => {
-    const D = '2026-12-28'; // 这天轮到「另挑日子，别的不用操心」
-    expect(bigSay({ d: D, yi: [], ji: ['大事'] }, '今天适合列个计划：给这阵子列个单子，先做头一件。')).toBe('大事另挑日子，别的不用操心。');
-    expect(bigSay({ d: D, yi: ['理发剃头'], ji: ['大事'] }, '今天可以安排理发。')).toBe('大事另挑日子，别的不用操心。');
-    expect(bigSay({ d: D, yi: [], ji: [], md: true }, '今天适合泡壶茶。')).toBe('多数大事另挑日子，别的不用操心。');
-    expect(bigSay({ d: D, yi: [], ji: ['出行远行', '开业开张'] }, '今天适合穿新衣服。')).toBe('出远门、开业另挑日子，别的不用操心。');
-    expect(bigSay({ d: D, yi: [], ji: ['安床', '订婚定亲'] }, '今天适合穿新衣服。')).toBe('订婚、安床另挑日子，别的不用操心。');
-    // 怀着的、天天跑车的不拿出门说事
-    expect(bigSay({ d: D, yi: [], ji: ['出行远行', '开业开张'] }, '今天适合穿新衣服。', true)).toBe('开业另挑日子，别的不用操心。');
-    expect(bigSay({ d: D, yi: [], ji: ['大事'] }, '今天冲你，大事另挑日子，平常事照常。')).toBe('');
-    expect(bigSay({ d: D, yi: ['宴客开席'], ji: ['开业开张'] }, '今天日子好，想请客吃饭的正好；开业另挑日子。')).toBe('');
-    expect(bigSay({ d: D, yi: ['宴客开席'], ji: ['开业开张'] }, '今天日子好，想请客吃饭的正好。')).toBe(''); // 有平常会办的宜：今日页也不说另挑
-    expect(bigSay({ d: D, yi: [], ji: [] }, '今天适合泡壶茶。')).toBe('');
-    expect(bigSay({ d: D, yi: [], ji: ['上任入职'] }, '今天适合泡壶茶。')).toBe(''); // 入职的日子不是自己挑的
-    // 连着二十天，没有一模一样的一句；不出「凶」字
-    const says = span('2026-12-24', '2027-01-12').map((d) => bigSay({ d, yi: [], ji: ['大事'] }, ''));
-    expect(new Set(says).size).toBe(20);
+  // 第三十三批（N32-20）：原来点一两件的名、后面跟「别的不受影响」，点开却是「大事另挑日子」；改成和首页首句同一处定范围，后半句拿掉。说法照 r35h-1、N36h-1 收短，在 talk.ts bigOff 一处轮二十一种
+  it('和首页首句同一个范围：没有平常会办的宜就说大事，还能办的写明哪几件，说过的不说两遍', () => {
+    const D = '2026-12-24'; // 这天轮到「另挑日子」
+    expect(bigSay({ d: D, yi: [] }, '今天适合列个计划：给这阵子列个单子，先做头一件。')).toBe('大事另挑日子。');
+    expect(bigSay({ d: D, yi: ['理发剃头'], bad: true }, '今天可以安排理发。')).toBe('大事另挑日子。'); // 月忌、杨公忌、诸事不宜：宜理发也照说
+    expect(bigSay({ d: D, yi: [], ok: ['签约'] }, '今天适合泡壶茶。')).toBe('多数大事另挑日子，签约还能办。');
+    expect(bigSay({ d: D, yi: [], ok: ['签约'] }, '今天适合泡壶茶。大事换一天。')).toBe('不过签约还能办。');
+    expect(bigSay({ d: D, yi: [] }, '今天冲你，大事另挑日子，平常事照常。')).toBe('');
+    expect(bigSay({ d: D, yi: ['宴客开席'] }, '今天日子好，想请客吃饭的正好；开业另挑日子。')).toBe('');
+    expect(bigSay({ d: D, yi: ['宴客开席'] }, '今天日子好，想请客吃饭的正好。')).toBe(''); // 有平常会办的宜：今日页也不说另挑
+    // 换着说，不出「凶」字，不许诺「别的不受影响」
+    const says = span('2026-12-24', '2027-01-12').map((d) => bigSay({ d, yi: [] }, ''));
+    expect(new Set(says).size).toBe(20) /* 连着二十天，没有一模一样的一句 */;
+    expect(says.join('')).not.toMatch(/别的|不用多想/);
     expect(says.join('')).not.toMatch(/凶|不吉|诸事不宜/);
   });
 
   it('订阅日历里「每天一句」那条，和通知是同一句（都问 bigSay）', () => {
     const ics = feedAnswer('/api/almanac/cal.ics', new URLSearchParams({ k: 'day' }), new Date('2026-12-24T09:00:00+08:00'))!.body.replace(/\r?\n /g, '');
     const one = ics.split('BEGIN:VEVENT').find((v) => /DTSTART[^\n]*20261228/.test(v))!;
-    expect(one).toContain('大事另挑日子，别的不用操心。');
-    expect(ics).not.toMatch(/凶|诸事不宜/);
+    expect(one).toContain('大事最好别排今天。');
+    expect(ics).not.toMatch(/凶|诸事不宜|别的(不用操心|不受影响)|不用多想/);
   });
 
-  // 60 天 × 三种人：真的接口、真的排法、真的今日页。过年四天（除夕到初三）通知只说过年的事，不在这条里
-  const SAME = /别专门挑|另挑|换一天|往后放|不赶今天|别排今天|年后再办|先不拿主意/;
+  // 60 天 × 三种人：真的接口、真的排法、真的今日页。全年 365 天、没填生日的在 round40-5
+  /** 大事说到什么范围：没提、大事另挑、哪几件还能办（N32-20）。 */
+  const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)还能办/.exec(s.replace(/大事里|不过/g, '，'))?.[1]);
   it.each([['没填生日', undefined], ['上班的', { single: true, birth: '1994-07-09' }], ['骑手', { single: true, birth: '1996-08-14' }]] as const)('今日页首句说「大事别专门挑／另挑」的那天，早上那条通知也是这个意思：%s', async (who, jia) => {
     const { syncRemind } = await import('../src/services/remind');
     let keep: Record<string, string> = { 'huangli.remind.v1': JSON.stringify({ daily: '08:00' }) };
-    let said = 0, zhushi = 0;
+    let said = 0;
     const all: string[] = [];
     for (let i = 0; i < 60; i++) {
       const day = plus('2026-12-24', i);
@@ -167,23 +165,19 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
       keep = Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== 'huangli.jia.v2' && k !== 'huangli.couple'));
       const n = rings().find((x) => x.at === `${day}T08:00`);
       expect(n, `${who} ${day} 早上没排上`).toBeTruthy();
-      const nian = /除夕|春节|正月初[二三]/.test(n!.title);
-      // 今日页叫他大事别挑今天的，通知不能只说「今天适合……好时辰几点」
-      if (/大事(最好)?(别专门挑|另挑)/.test(lead) && !nian) { said++; expect(n!.body, `${who} ${day}｜今日页：${lead}`).toMatch(SAME); }
-      if (/大事别专门挑/.test(lead) && !nian) { zhushi++; expect(n!.body, `${who} ${day}｜今日页：${lead}`).toMatch(/大事/); }
-      // 通知说了大事别挑的，今日页不能在说「还能办」；通知里不出「凶」字、「诸事不宜」
-      if (/(^|。)大事(另挑日子|换一天|往后放一放|不赶今天|别排今天)，/.test(n!.body)) expect(lead, `${who} ${day}｜通知：${n!.body}`).not.toMatch(/还能办/);
-      expect(n!.body, `${who} ${day}`).not.toMatch(/凶|诸事不宜|不吉/);
+      // 今日页叫他大事别挑今天的，通知一样说大事；今日页说还有哪件能办，通知也说那件
+      expect(scope(n!.body), `${who} ${day}｜今日页：${lead}｜通知：${n!.body}`).toBe(scope(lead));
+      if (/大事(最好)?(别专门挑|另挑)/.test(lead)) said++;
+      expect(n!.body, `${who} ${day}`).not.toMatch(/凶|诸事不宜|不吉|别的不受影响|别的不用操心/);
       // 要紧的在前：紧跟头一句，在好时辰、「点开看」前面
-      const m = /[^。；]+(另挑日子|换一天|往后放一放|不赶今天|别排今天)，(别的不受影响|不用多想|过平常的一天就好|别的不用操心)。/.exec(n!.body);
+      const m = /[^。；]*大事(最好)?(另挑日子|换一天|往后放一放|不赶今天|别排今天|改天再办|过几天再办)[，。]/.exec(n!.body);
       const hrs = HOURS_SAID.exec(n!.body); // 好时辰那半句主线改成七种说法轮着说，照它认
       if (m && hrs) expect(hrs.index, `${who} ${day}`).toBeGreaterThan(m.index);
       if (m) all.push(m[0]);
     }
     // 换着说：这 60 天里说法不止一两种
-    expect(new Set(all.map((v) => v.replace(/^.*?(另挑日子|换一天|往后放一放|不赶今天|别排今天)/, '$1'))).size).toBeGreaterThan(10);
+    expect(new Set(all).size).toBeGreaterThan(10);
     expect(said).toBeGreaterThan(25);
-    expect(zhushi).toBeGreaterThan(5);
   }, 900_000);
 });
 
@@ -212,7 +206,7 @@ describe('网页上打开看', () => {
     const kept = { next: [{ name: '交房租', date: '2027-01-05', every: true }] };
     await see('#/wode', { jia: ME, ls: { 'huangli.kept.v1': kept }, tag: '每月', act: async (c) => {
       // 每月都记的，先点「去掉」，再问一句
-      fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉交房租/.test(x.getAttribute('aria-label') ?? ''))!); await settle(c);
+      fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉：交房租/.test(x.getAttribute('aria-label') ?? ''))!); await settle(c);
       const b = [...c.querySelectorAll('button')].find((x) => txt(x) === '以后每月都不记了')!;
       expect(b.getAttribute('aria-label')).toBe('去掉每月的交房租');
       fireEvent.click(b); await settle(c);

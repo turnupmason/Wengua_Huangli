@@ -492,7 +492,7 @@ export const signNote = (src: string) => [/〔[^〔〕?？]+[?？]〕/.test(src)
 /** 繁体原文：换成简体会变的字占一成以上。 */
 // 逐字比：整段换了再按位置对，碰上换完长短不一的词、扩展区的字，后面全错位，简体篇也被当成繁体（《玉匣记》白话讲解露出过「换成简体看」）
 export const isFanText = (src: string) => { const s = [...src.replace(/\s/g, '').slice(0, 3000)]; return s.length > 100 && s.filter((c) => toJian(c) !== c).length > s.length * 0.05; }; // 白话里夹繁体原句的篇（《素问》各卷繁体字占一成上下）也给「换成简体看」，不再有的卷有、有的卷没有
-const JIAN_KEY = 'huangli.dj.jian';
+export const JIAN_KEY = 'huangli.dj.jian';
 
 interface Head { i: number; level: number; text: string; line: number }
 
@@ -509,7 +509,7 @@ export function readAt(path: string): { line: number; percent: number } | null {
   } catch { return null; }
 }
 function keepReadAt(path: string, line: number, percent: number) {
-  const all: Record<string, [number, number]> = JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') ?? {};
+  let all: Record<string, [number, number]> = {}; try { all = { ...JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') }; } catch { /* 存坏了：重新记 */ }
   delete all[path]; // 重新放到最后：最久没读的排在最前，满了先去掉
   all[path] = [line, percent];
   const keys = Object.keys(all);

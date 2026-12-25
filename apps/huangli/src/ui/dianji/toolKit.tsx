@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
+import { retryAll, useNetOnce } from '../common';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaCard';
 import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia';
@@ -63,21 +64,34 @@ export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
  */
 export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string; /** 结果后面的空位：结果在屏上时，开通按钮放到那里（r06-31-6） */ tail?: HTMLElement | null };
 export const TrialCtx = createContext<Trial | null>(null);
+/**
+ * 从结果里点出去（去挑日子、看原文）再返回，结果和翻到的位置都还在（原来填的还在、结果没了，要再点一次「测算」）：
+ * 历史记录上只记「这一条出过结果」，填的内容只留在内存里；改过没重算的不算。
+ */
+const routeId = () => /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1] ?? '';
+const seen = new Map<string, unknown>();
+const cameBack = () => !!routeId() && history.state?.ran === routeId() && seen.has(routeId());
 /** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。 */
 export function Spend({ input }: { input: unknown }) {
   const t = useContext(TrialCtx);
   useEffect(() => {
     if (t && !t.spent) t.spend(input);
-    const id = /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1];
-    if (id) noteRecent(id);
+    const id = routeId();
+    if (!id) return;
+    noteRecent(id);
+    seen.set(id, input);
+    try { history.replaceState({ ...(history.state ?? {}), ran: id }, '', location.href); } catch { /* 记不了：返回时再点一次 */ }
   }, [JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 /** 上次试用的输入（用作输入框的初值）。 */
-export const useSaved = <T,>() => useContext(TrialCtx)?.saved as T | undefined;
+export const useSaved = <T,>() => {
+  const [back] = useState(() => (cameBack() ? seen.get(routeId()) : undefined));
+  return (useContext(TrialCtx)?.saved ?? back) as T | undefined;
+};
 // 草稿只留在当前标签页的内存中，切换账号时清除。试用回看始终用当时的输入，不自动提交草稿。
 export const drafts = new Map<string, { value: unknown; scope: string }>();
-if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => { drafts.clear(); typed.me = typed.kid = undefined; });
+if (typeof window !== 'undefined') window.addEventListener('huangli:auth-changed', () => { drafts.clear(); seen.clear(); typed.me = typed.kid = undefined; });
 /** 「我家」没填时，在一项推算里填过的生日，打开别的推算先带上（第十轮复测 p17-10）。满十八岁算大人的，没满算孩子的。只记在内存里，关了页面、换了账号就没有。 */
 type Typed = { birth: string; time?: string; sex?: '男' | '女' | '' };
 const typed: { me?: Typed; kid?: Typed } = {};
@@ -88,19 +102,29 @@ export function noteBirth(p: Typed) {
   const who = p.birth <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}` ? 'me' : 'kid';
   typed[who] = { ...(typed[who]?.birth === p.birth ? typed[who] : {}), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)) } as Typed;
 }
-/** link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。 */
-export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>) {
+/**
+ * link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。
+ * here：默认填今天、此刻的那几格。没自己改过的不存，画的时候填当时的：开着过了零点、问到一半走开、隔天再回来，算的都是现在。
+ */
+export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>, here?: T extends string ? string : Partial<T>) {
   const trial = useContext(TrialCtx);
+  const [back] = useState(cameBack);
+  const live = trial?.saved === undefined && !trial?.spent && !back ? here : undefined;
+  const rest = (v: T): T => {
+    if (live === undefined || typeof live !== 'object') return v === live ? undefined as T : v;
+    return Object.entries(live).every(([k, x]) => v[k as keyof T] === x) ? Object.fromEntries(Object.entries(v as object).filter(([k]) => !(k in live))) as T : v;
+  };
   const [value, setValue] = useState<T>(() => {
     const draft = drafts.get(id);
-    const base = trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
-    return !link || trial?.spent ? base : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
+    const base = trial?.saved !== undefined || trial?.spent || back || draft?.scope !== scope ? initial : draft.value as T;
+    return !link || trial?.spent || back ? rest(base) : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
   });
   const update = (v: T) => {
-    if (!trial?.spent) drafts.set(id, { value: v, scope });
-    setValue(v);
+    if (!trial?.spent) drafts.set(id, { value: rest(v), scope });
+    seen.delete(id);
+    setValue(rest(v));
   };
-  return [value, update] as const;
+  return [typeof live === 'object' ? { ...live, ...value } : value ?? live as T, update] as const;
 }
 /** 今日页点过来带着的那一天（#/tuisuan/suyao?d=2026-12-28）；没有就是空。 */
 export const linkDay = () => {
@@ -173,7 +197,8 @@ function BusySay({ busy }: { busy: boolean }) {
 /** 要先取资料的推算，放在结果区里一直挂着：没取到就说是网络，就地重试；重试时也有话（第十一轮 D 组复走退回）。 */
 export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
   const [again, setAgain] = useState(false);
-  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); }}>重试</button></p>;
+  useNetOnce(net && !busy && Error(), 0);
+  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); retryAll(); }}>重试</button></p>;
   return busy && again ? <p className="alm-state">正在查…</p> : null;
 }
 
@@ -185,9 +210,11 @@ export function useReveal(key: unknown) {
   const ref = useRef<HTMLDivElement>(null);
   // 第一次免费提交后表单会收起试用说明，布局稳定后按新位置定位。
   const spent = useContext(TrialCtx)?.spent;
+  const [back] = useState(cameBack), first = useRef<unknown>(null);
   useEffect(() => {
     const el = ref.current;
     if (!key || !el) return;
+    if (back && (first.current ??= key) === key) return; // 返回来的停在原来翻到的地方（App 管），不跳到结果开头
     // 测算后表单说明也会改变高度，等布局更新再定位，给折行和安全区留出空间。
     const frame = requestAnimationFrame(() => {
       // 设计复审 g4-7：第一次打开时展开的「怎么用、能得到什么」，出结果后收起，结果不被挤到首屏外（点开还能看）
@@ -367,7 +394,7 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
 export function Hint({ children }: { children: string }) {
   return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
 }
-export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
+export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没有细量过，就选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
 /** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */
@@ -391,8 +418,8 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
         <b>房子大门朝向{optional && '（选填）'}</b>
         <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边；住公寓的看自家入户门，不是楼门，也不是窗。`}</Hint>
         <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
-        {/* 与选好后出现的「已选」行等高，避免兼向、来龙和提交按钮突然下移。 */}
-        {!value && <p className="alm-jia-small">{optional ? '未选朝向（选填）' : '还没选大门朝向'}</p>}
+        {/* 与选好后出现的「已选」行等高，避免下面几格突然下移；没填报错时换成红字那一行，选填的「不知道朝向」那颗已经亮着，不另说 */}
+        {!value && !at && !optional && <p className="alm-jia-small">还没选大门朝向</p>}
       </div>
     </Bad>
   );

@@ -43,7 +43,7 @@ describe('一个早上一条', () => {
     expect(one).toHaveLength(1);
     expect([one[0].at.slice(11), one[0].title]).toEqual(['08:00', '今天是宝宝满月']);
     expect(one[0].body).toMatch(/搬家还有 7 天。/);
-    expect(xs.find((x) => x.at === '2027-01-22T20:00')!.body).toMatch(/明天是腊月十五。/);
+    expect(xs.find((x) => x.at === '2027-01-22T20:00')!.body).toMatch(/明天是腊月十五，/);
   });
   it('N14-4：定下当天不催；N03-10：理发这类小事不提前 7 天说；放假那天的倒数挪到放假前（r14-A）', async () => {
     const xs = notices({ picked: true }, NOW, { days: [], picked: [pick({ date: plus(TODAY, 7), set: TODAY })] });
@@ -80,7 +80,7 @@ describe('每天那条按本人说', () => {
     expect(go({}, undefined).hash).toBe('#/today?d=2026-12-22&why=1');
     expect(go({ own: true, s: '冬至，和家里人吃饭。' }, four()).body).not.toMatch(/花钱/);
     expect(go({}, four(), '你').body).toMatch(/^今天冲你/);
-    expect(go({ j: true, yi: ['搬家入宅'], s: '吉利的一天，宜搬家。' }, four('缓一缓')).body).toMatch(/^今天(日子吉利|是个好日子|日子好)，[^。]*搬家[^。]*。只是花钱缓一缓：想买的今天买。/);
+    expect(go({ j: true, yi: ['搬家入宅'], s: '吉利的一天，宜搬家。' }, four('缓一缓')).body).toMatch(/^今天(日子吉利|是个好日子|日子好)，[^。]*搬家[^。]*。只是花钱缓一缓。/); // 后面还有那个问题，一条四十五个字，缓的那格只说到冒号（r35h-1）
   });
   it('03-B：常出远门的带上跑长途避开的钟点，相连的并成一段；不跑的不带', () => {
     const days = digestOf(TODAY, 35);
@@ -153,7 +153,7 @@ describe('我家、我的', () => {
   });
   it('L04-D：这个月过了的忌日、生日也列一行', () => {
     const m = { done: [], coming: [], moons: [], good: [], asks: [], dreams: [] };
-    expect(monthRows('2027-01-30', { ...m, gone: [{ name: '爷爷的忌日', date: '2027-01-02' }, { name: '奶奶的生日', date: '2027-01-27' }, { name: '妈妈的生日', date: '2027-01-31' }] })).toEqual([['过了的', '1月2日爷爷的忌日、1月27日奶奶的生日']]);
+    expect(monthRows('2027-01-30', { ...m, gone: [{ name: '爷爷的忌日', date: '2027-01-02' }, { name: '奶奶的生日', date: '2027-01-27' }, { name: '妈妈的生日', date: '2027-01-31' }] })).toEqual([['过了的', '1月2日 爷爷的忌日、1月27日 奶奶的生日']]);
   });
   it('L01-F：定了考试日的，过了那天才问准不准；和考试不相干的照旧第二天问', () => {
     const a = (q: string, x: Partial<Ask> = {}): Ask => ({ q, date: '2026-12-20', at: '2026-12-20', time: '10:00', gong: '大安', ...x });

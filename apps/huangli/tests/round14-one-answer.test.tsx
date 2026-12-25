@@ -11,7 +11,6 @@ import { leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from '../src/domain/almanacShared';
-import { onDay } from '../src/domain/digest';
 import { avoidSay } from '../src/domain/drive';
 import { plus } from '../src/domain/familyDays';
 import { shortSay, weekday } from '../src/domain/forMe';
@@ -39,6 +38,7 @@ import { useMyLeaf } from '../src/ui/common';
 import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
 import { LeadSay } from '../src/ui/LeadSay';
 import { TodayView } from '../src/ui/TodayView';
+import { rungSame } from './lead-help';
 import { FROM, phone, server } from './round13-M-walk';
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => true }));
 vi.mock('../src/services/holidayRegion', async (o) => ({ ...(await o<object>()), holidayDefault: () => 'cn' }));
@@ -54,7 +54,7 @@ const WHO: Record<string, Who> = {
   属牛: { jia: { single: true, birth: '1997-06-18' } },
   孕妇: { jia: { birth: '1993-03-02', nvBirth: '1995-05-21', self: '女', pregnant: true, kids: [{ name: '', birth: '2027-04-18' }] } },
   坐月子: { jia: { birth: '1994-06-07', nvBirth: '1996-01-20', self: '女', kids: [{ name: '', birth: '2026-12-15' }] } },
-  司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.drive.v1': { on: true } } },
+  司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.drive.v1': { on: true, far: true } } }, // r03h-2：常跑车没选周几的，头一句不变；天天说的是开了「带上避开几点」
   有对象: { jia: { single: true, birth: '1999-10-02' }, ls: { 'huangli.ta.v1': { name: '小雅', birth: '2000-03-15' } } },
   有店: { jia: { single: true, birth: '1993-08-20' }, ls: { 'huangli.picked.v1': { kaiye: ['2026-12-01'] }, 'huangli.after.v1': { '开业|2026-12-01': 'ok' } } },
   定了请客: { jia: { single: true, birth: '1996-08-14' }, ls: { 'huangli.picked.v1': { yanke: ['2027-01-02'] } } },
@@ -131,7 +131,8 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       if (rang && i) {
         bodies++;
         // 十七轮 N36-A：理发的好钟点过了，首页不再叫人今天去；提醒响的时候还没过，和那时的首页比
-        expect(rang, at).toContain(onDay((l.gone.length ? (await sayEarly(d)).t : t).brief, night ? '明天' : '今天'));
+        // 30 天重走第十一批 r35h-1：一条四十五个字，头一句可以只说到冒号；有那个问题的晚上只说两句
+        expect(rungSame(rang, (l.gone.length ? await sayEarly(d) : { t }).t, night ? '明天' : '今天'), at).toBe(true);
         const said = HOURS_SAID.exec(rang)?.[1] ?? '';
         if (said) { hours++; expect(said, at).toBe(night ? h : goodOf(who, d, 8).h); }
       }
@@ -139,14 +140,14 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       const w = (JSON.parse(phone.widget) as { days: { d: string; t: string; h: string }[] }).days;
       expect(w[0].d).toBe(d);
       if (!/^胎神在/.test(w[0].t)) expect(w[0].t, at).toBe(wide(t.t));
-      expect(w[0].h, at).toBe(deskHour(who, d, t.mute, h));
+      expect(w[0].h, at).toBe(deskHour(who, d, t.mute || (t.hold && who !== '司机') /* 办事要缓的那天，桌面不给钟点（14h-2） */, h));
       // 「明天」那行：和小组件明天那格、今晚要响的那条同一句
       const tm = await sayOf(plus(d, 1));
       if (!/^胎神在/.test(w[1].t)) expect(w[1].t, `${at}\n明天 ${tm.t.say}`).toBe(wide(tm.t.t));
-      expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute, goodOf(who, plus(d, 1)).h));
+      expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute || (tm.t.hold && who !== '司机'), goodOf(who, plus(d, 1)).h));
     }
     expect(bodies).toBeGreaterThan(40);
-    expect(hours).toBeGreaterThan(15);
+    expect(hours).toBeGreaterThan(5); // 原来 15：一条只说四十五个字（r35h-1），放不下的、带那个问题的晚上不说钟点；坐月子的、开车要说避开几点的最少（8–11 回）
   }, 400_000);
 });
 
@@ -249,11 +250,13 @@ it('理发当天的钟点存下就不改口，傍晚六点后问「剪了吗」�
   localStorage.clear(); vi.setSystemTime(new Date('2026-12-26T10:00'));
   const x = { event: 'titou' as const, name: '理发', date: '2026-12-27' }, first = await hourSay(x);
   expect(first).toMatch(/\d+–\d+/);
-  vi.setSystemTime(new Date('2026-12-27T19:30'));
+  vi.setSystemTime(new Date('2026-12-27T08:30'));
   expect(await hourSay(x)).toBe(first);
-  const f = leafAnswer('2026-12-27') as AlmanacLeafData, t = { say: '今天定好了理发，别忘了去。' };
-  expect([17, 18].map((h) => leadLine(t, f, [], undefined, '今天', { h }))).toEqual(['今天定好了理发，别忘了去。', '今天定好了理发，剪了吗？']);
-  expect([17, 18].map((h) => leadLine({ ...t, say: '今天是考试的日子，证件带好，沉住气。' }, f, [], undefined, '今天', { h }))).toEqual(['今天是考试的日子，证件带好，沉住气。', '今天是考试的日子，辛苦了。']); // L01-U
+  vi.setSystemTime(new Date('2026-12-27T23:30'));
+  expect(await hourSay(x)).toBe(''); // r35e-2：钟点都过了就不说，不叫人夜里再去
+  // 第 14 组：过了钟点换哪句，改由 homeSay 当场看钟点（原来 leadLine 事后替换）；「别忘了去」换成对得上理发的
+  expect([17, 18].map((h) => { vi.setSystemTime(new Date(`2026-12-27T${h}:05`)); return homeSay({ days: [{ name: '理发', date: '2026-12-27', event: 'titou' }] } as Home, '2026-12-27', '今天')!.s; })).toEqual(['今天定好了理发，照约的点去，别晚了', '今天定好了理发，剪了吗？']);
+  expect([17, 18].map((h) => { vi.setSystemTime(new Date(`2026-12-27T${h}:05`)); return homeSay({ days: [{ name: '考试面试', date: '2026-12-27', event: 'kaoshi' }] } as Home, '2026-12-27', '今天')!.s; })[1]).toMatch(/辛苦了|考/); // L01-U
 });
 it('没说是哪一方的，先问一句，不拿新郎当本人；选了新娘就都是她（N25-4、5）', async () => {
   localStorage.clear(); vi.setSystemTime(new Date('2027-01-08T08:30'));

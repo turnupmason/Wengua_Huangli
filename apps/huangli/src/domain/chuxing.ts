@@ -17,9 +17,9 @@
  */
 import { Solar } from 'lunar-javascript';
 import { ZHI, jiaziIndex } from './ganzhi';
+import { FANG8, type Fang } from './compass';
 
-export const FANG8 = ['正北', '东北', '正东', '东南', '正南', '西南', '正西', '西北'] as const;
-export type Fang = (typeof FANG8)[number];
+export { FANG8, type Fang };
 
 /** 诸葛武侯三元出行图：[名, 吉, 白话]。孟月（正四七十）六日一轮，仲月、季月八日一轮，按农历日从初一起数（B018-huikan-wen.txt:1752–1816）。 */
 type KM = [string, boolean, string];

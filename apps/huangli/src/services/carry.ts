@@ -6,6 +6,7 @@
  * 云端模拟器照用户的走法核过：e2e/ios-keep、.github/workflows/ios-keep.yml。
  */
 import { parseId } from '../domain/keepList';
+import { putAsk, putDailyCal, readAsk, readDailyCal } from './homeLine';
 import { exportAll, hasMine, readKeepFile, takeBack } from './keep';
 
 /** 起始网址里最多带这么长；一般的人几百字。再长先不带「问过的事」和「我的梦」，还装不下就要存文件。 */
@@ -35,7 +36,9 @@ const unpack = async (z: string) => new TextDecoder().decode(z[0] === '0' ? unb6
 export async function carry(max = CARRY_MAX): Promise<{ z: string; left: '' | 'some' | 'all' }> {
   const set = Object.fromEntries(SETTINGS.flatMap((k) => { const v = localStorage.getItem(k); return v === null ? [] : [[k, v]]; }));
   if (!hasMine() && !Object.keys(set).length) return { z: '', left: '' };
-  const all = JSON.parse(exportAll()) as { items: Record<string, unknown> };
+  // 手机日历还是同一本：放过哪几样一起带过去，不然主屏幕上那份不知道，「每天一句」又说一遍（N34h-3）
+  const cal = { put: Object.fromEntries(Object.entries(readAsk()).filter(([k]) => k.startsWith('历'))), daily: readDailyCal() };
+  const all = { ...JSON.parse(exportAll()) as { items: Record<string, unknown> }, cal };
   const z = await pack(JSON.stringify({ ...all, set }));
   if (z.length <= max) return { z, left: '' };
   const items = Object.fromEntries(Object.entries(all.items).filter(([id]) => !['asks', 'dreams'].includes(parseId(id)!.key)));
@@ -50,7 +53,10 @@ export async function takeCarried(z: string): Promise<void> {
   const text = await unpack(z);
   const f = readKeepFile(text);
   if (f) takeBack(f);
-  const set = (JSON.parse(text) as { set?: Record<string, unknown> }).set ?? {};
+  const { set = {}, cal } = JSON.parse(text) as { set?: Record<string, unknown>; cal?: { put?: Record<string, unknown>; daily?: { eve?: unknown; to?: unknown; picks?: unknown } } };
+  for (const [k, v] of Object.entries(cal?.put ?? {}).slice(-40)) if (k.startsWith('历') && typeof v === 'string' && !(k in readAsk())) putAsk(k, v);
+  const d = cal?.daily;
+  if (d && /^\d{4}-\d\d-\d\d$/.test(String(d.to)) && !readDailyCal()) putDailyCal({ eve: !!d.eve, to: String(d.to), picks: Array.isArray(d.picks) ? d.picks.map(String) : [] });
   for (const k of SETTINGS) { const v = set[k]; if (typeof v === 'string' && v.length < 40 && localStorage.getItem(k) === null) localStorage.setItem(k, v); }
   localStorage.setItem(DONE, mark);
 }

@@ -1,6 +1,6 @@
 /* 第十轮 F2-1：「加到日历」是选好日子后的主按钮，和空月份那颗「最近的好日子」同一种墨底胶囊 */
 .app .add-cal { display: block; }
-.app :is(.add-cal > button, .pick-out) {
+.app .add-cal > button {
   min-height: 44px; padding: 0 18px; border: 1px solid var(--zhu-bg); border-radius: 10px;
   background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer;
 }

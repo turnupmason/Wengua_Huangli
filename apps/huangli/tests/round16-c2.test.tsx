@@ -9,7 +9,7 @@ import { type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { bestCaution, bestWhy, rankMonth } from '../src/domain/rank';
 import { plainLine } from '../src/domain/plain';
 import { hourWhy } from '../src/domain/hourSay';
-import { BUYI_HOME, doorSay, downCause, finalizeProblems, newCommission, orderWarnings, suDup, xzGoodTail, type Commission } from '../src/domain/pro';
+import { BUYI_HOME, candBound, doorSay, downCause, finalizeProblems, newCommission, orderWarnings, suDup, xzGoodTail, type Commission } from '../src/domain/pro';
 
 const at = (m: Record<string, string>) => (id: string) => m[id];
 const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
@@ -182,13 +182,17 @@ describe('其余几条（源码）', () => {
   it('C2-14：自定改候选，意见不跟过来', () => expect(s).toContain('...(choice.custom && choice.date !== d.date ? { note: undefined, buyi: undefined } : {})'));
   it('C2-16：只有「平」时同选日子说法', () => {
     expect(s).not.toContain('都只是「平」（古书说法不一），最好再往后看。');
-    expect(s).toContain("'最近能用的一天（只是「平」'");
+    expect(s).toContain("(tierOf(top0) === '平' || guiyueDay(top0.cautions)) ? '最近能用的一天'"); // 第三十三批：等级章就在日期旁边，不再括号里说一遍
   });
   it('C2-17：两日比较也列刑破害', () => expect(s).toContain("...(hx.xph.length ? [['·', xphLine(hx.xph)] as [Mark, string]] : [])"));
   it('C2-22：「只有……以后能用」和「时段里没有能用的时辰」不说两遍', () => expect(s).toContain('!(lateOf(it) && /^(这件事的时段里|交节当天)没有能用的时辰/.test(l))'));
   it('C2-23、C2-24：开业开店只带店铺', () => expect(s).toContain('.filter(([p]) => !isShop(c.type) || p.shop)'));
   it('C2-25：「当天起」同页首', () => expect(s).toContain("bound!.strict ? `排在「${shortLabel(bound!.label)}」之后` : bound!.date < today ? '从今天起' : (/前 \\d+ 天（[^）]*）$/.test(bound!.label) ? `从「${shortLabel(bound!.label).replace(/前 (\\d+) 天$/, '」前 $1 天起')}` /* 第九轮回归 z6-B4：安床可在入宅前几天 */ : `从「${/是丁日/.test(bound!.label) ? '满月前一天' : shortLabel(bound!.label)}」当天起`")); // 第九轮 J5
-  it('C2-27：开店日课拜神入伙、开张也提醒装修要几个月', () => expect(s).toContain("'；装修要几个月的，拜神入伙、开张往后挑'"));
+  // 第三十三批：装修多久在上面资料里填（没填按约一个月），这里直接说从哪天排起，不再每张卡提醒「装修要几个月的，往后挑」
+  it('C2-27：开店日课拜神入伙、开张从装修完工以后排，写明是哪天', () => {
+    expect(candBound({ ...newCommission('kaidian', '2027-01'), items: ['dongtu', 'banjia', 'kaiye'], gongqi: 60 } as Commission, 'banjia', (id) => (id === 'dongtu' ? '2027-01-08' : undefined))?.label).toBe('装修完工（开工后约 2 个月，3月9日）');
+    expect(s).toContain("起排。`))(fo?.after ?? bound!.label)");
+  });
   // 第八轮 K6-3（n4-B2）：「最近的」就是下面那张卡，写明它的等级
   it('C2-28：单看这件事最好的、晚了几天', () => expect(s).toContain('dated ? "」之后，最近能用的是" : "」之后，排第一的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"'));
 });

@@ -5,20 +5,24 @@ import { goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { calAm, calTimes, calUrl } from '../domain/calTimes';
 import { hourPlan, NO_HOUR } from '../domain/decisive';
-import type { IcsDay } from '../domain/ics';
+import { uidOf, type IcsDay } from '../domain/ics';
 import { memoOf } from '../domain/after';
 import { occurrences, plus, zuoqiAhead } from '../domain/familyDays';
+import { guonian } from '../domain/guonian';
 import { aheadOf, prepOf } from '../domain/nextThing';
+import { nianOf } from '../domain/talk';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { fetchBasis } from './api';
 import { loadStore, type Jia } from './jia';
 import { clockOf } from '../domain/drive';
 import { goAt } from './drive';
+import { nianPut } from './guonian';
 import { calIn, memoIcs, thenOf } from './nextAsk';
 import { pickDefaults } from './pickArgs';
 import { readAsk } from './homeLine';
+import { readRemind } from './remind';
 import { hourSay } from './homePlan';
-import { comingDates, daysTo, type Coming } from './picked';
+import { comingDates, daysTo, toldAt, type Coming } from './picked';
 
 /**
  * 网页发不了通知：按本人生日，把往后 30 天的「每天一句」放进手机日历，和 App 那条同一句（N11f-2、N06f-3）。只在这台设备上做成文件，不上传。
@@ -27,9 +31,13 @@ import { comingDates, daysTo, type Coming } from './picked';
  */
 export async function dailyIcs(eve: boolean, after = ''): Promise<IcsDay[]> {
   const [{ myDigest }, { myTalks }, { planned }, { familyAll }] = await Promise.all([import('./digest'), import('./talk'), import('./remind'), import('./homePlan')]);
-  const daily = eve ? '20:00' : '08:00', today = nowClock().day, days = await myDigest(true) /* 日历到点也亮在锁屏上，和提醒一样不写是什么手术 */, s = loadStore();
+  const daily = eve ? '20:00' : '08:00', today = nowClock().day, s = loadStore();
+  let days = await myDigest(true); // 日历到点也亮在锁屏上，和提醒一样不写是什么手术
   // 前一晚响的：那天自己已经放进日历的，同一个钟点会响，不说两遍
   const put = (readAsk()['历家'] ?? '').split('|'), own = new Set(!eve ? [] : [...comingDates(today).filter(calIn).map((x) => x.date), ...familyAll(today, s.sets[s.cur] ?? {}).filter((x) => put.includes(`${x.name}${x.m}-${x.d}`)).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today)].map((o) => o.date))]);
+  // 过年安排放过的，那几天前一晚已经响一声：晚上这条不放，早上那条不再说节日；除夕到初三整句都是过年的，也不放（N34h-3：「明天：腊八」「明天腊八：喝腊八粥」同一分钟各一声）
+  const g = guonian(today, readRemind().zao), fest = new Set(nianPut(g) ? g.rows.map((x) => x.date) : []);
+  if (fest.size) days = days.filter((x) => !fest.has(x.d) || !(eve || nianOf(x))).map((x) => (fest.has(x.d) ? { ...x, e: undefined, n: undefined } : x));
   const at = (d: string) => ({ uid: `${d.replace(/-/g, '')}-daily`, ...(eve ? { date: plus(d, -1), at: [20, 21] as [number, number], every: '晚上' as const } : { date: d, every: '早上' as const }) });
   const xs = (await planned({ daily, ta: 'off' }, days, await myTalks(days))).filter((n) => n.at.endsWith(daily)).map((n) => ({ n, d: plus(n.at.slice(0, 10), eve ? 1 : 0) })).filter(({ d }) => d > after && !own.has(d)).slice(0, 30);
   if (!xs.length) return [];
@@ -42,7 +50,7 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   if (memoOf({ name, event, every }) && /^#\/today\?d=/.test(hash)) return memoIcs({ name, date, every }); // 发工资、出成绩：和首页那颗放的是同一条
   const today = nowClock().day;
   const ahead = aheadOf(name, event, daysTo(date, today));
-  const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}${/[?&]d=/.test(hash) ? '&from=cal' : ''}`, ...(ahead.length ? { ahead } : {}), ...(event === 'kaoshi' ? { eve: true as const } : {}), then: thenOf({ name, date, event }) };
+  const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}${/[?&]d=/.test(hash) ? '&from=cal' : ''}`, ...(ahead.length ? { ahead } : {}), ...(event === 'kaoshi' ? { eve: true as const, uid: uidOf({ title: /面试/.test(name) ? '面试' : '考试', date }) } : {}) /* 编号不跟着科目变：写上哪一门再放一次，是换掉那条，不多一条 */, then: thenOf({ name, date, event }) };
   // 备注里除了网址，写一句用得上的：日子改不了的写要带什么，能改的写还有哪天也行
   if (event && !ZANG_EV.has(event) && !ZUOQI_LABELS.includes(name) && !isSang(EVENT_LIST.find((x) => x.id === event)!.label)) day.note = goAnyway(event) ? prepOf(name, event)?.eve[0] : name === '领证' ? undefined : await import('./goodDays').then((m) => m.calNote(event, name, date)).catch(() => '') || undefined;
   // 响了要知道做什么：把要备的写进备注（r34-B）
@@ -53,7 +61,7 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   const go = event === 'chuxing' && goAt(date); // 自己定了几点走的，日历里就写那个点
   if (go) return { ...day, note: `${clockOf(go)}出发`, ...(go.endsWith(':00') && go < '23' ? { at: [+go.slice(0, 2), +go.slice(0, 2) + 1] as [number, number] } : {}) };
   const { couple, zhu } = pickDefaults(event, jia, today);
-  const b = await fetchBasis(date, event, couple, zhu).catch(() => null);
+  const b = toldAt(event, date)?.hour ? null /* 对方那边算好的，照他那段（r12h-1） */ : await fetchBasis(date, event, couple, zhu).catch(() => null);
   if (!b?.hours) {
     // 十二个时辰是会员的；免费也有的那一段钟点照写
     const say = await hourSay({ event, name, date });

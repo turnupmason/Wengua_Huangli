@@ -189,14 +189,14 @@ describe('手势和「去填」', () => {
 describe('首屏那句和分享同一句', () => {
   it('60 天：没大事可办的日子，分享开头就是首屏「今天适合……」；节日、冲家里人的日子不加', async () => {
     const { leafAnswer } = await import('../server/almanac');
-    const { todayShare } = await import('../src/domain/todayShare');
+    const { todayShare, westOf } = await import('../src/domain/todayShare');
     let n = 0;
     for (let i = 0; i < 60; i++) {
       const d = new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10);
       const f = leafAnswer(d);
       const page = dayLead(f);
       const s = todayShare(f, undefined, undefined, false, undefined, { say: pubSay(leafDay(f), talkOf(leafDay(f), undefined).tip) }).summary;
-      if (!page || /^[^，。]{2,5}：/.test(s)) continue;
+      if (!page || /^[^，。]{2,5}：/.test(s) || westOf(d)) continue; // 圣诞、情人节发出去的先说节日（38h-4）
       n++;
       // 宜哪几件、那件小事，和首屏同一个说法，只是「今天」写成「这天」（N25g-1）；「出远门另挑日子」那半句分享里另有「别的大事另挑」
       const plain = (t: string) => t.split(/[。；]|，也适合/)[0].replace(/今天|这天/g, '');

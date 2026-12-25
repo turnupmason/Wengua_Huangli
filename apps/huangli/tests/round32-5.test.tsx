@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { oftenOf } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { EVENT_LIST, HIDDEN_EVENTS, type EventId } from '../src/domain/almanacShared';
-import { avoidLeft, avoidSay, leftOf, roadSay, tripLine } from '../src/domain/drive';
+import { avoidLeft, avoidSay, leftOf, tripLine } from '../src/domain/drive';
 import { fewCompare, versus } from '../src/domain/fewDays';
 import { dayGz } from '../src/domain/ganzhi';
 import { kzShort } from '../src/domain/plain';
@@ -178,7 +178,7 @@ describe('日课单：推荐的那张', () => {
     at('2026-12-23T10:20');
     const a = await sheet(wed('20261223-0001', 1996, 1998, '2027-09'), 'w1'), before = a.card('jiaqu');
     expect(before).toMatch(/1月18日/);
-    const b = await sheet(wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', rec: { date: '2028-01-18', tier: '次吉' } } }), 'w2');
+    const b = await sheet(wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', rec: { date: '2028-01-18', tier: '次吉' } } }), 'w2', tap(/^换一天$/)); // 第三十三批：定了的只留那一天，推荐的那张点「换一天」才再出来
     expect(b.card('jiaqu')).toBe(before);
     expect(b.text('jiaqu')).toMatch(/你定的是2027年10月4日（周一）「平」，比推荐的低一等。/);
     expect(b.text('jiaqu')).not.toMatch(/急着办选/);
@@ -191,7 +191,7 @@ describe('日课单：推荐的那张', () => {
     const a = await sheet(c(), 'd1');
     expect(a.card('anchuang')).toMatch(/2月17日/);
     expect(a.text('anchuang')).toMatch(/2月26日距婚期更近，但和婚期相冲（新床最忌冲嫁日）/);
-    const b = await sheet(c({ anchuang: { date: '2027-02-26' } }), 'd2');
+    const b = await sheet(c({ anchuang: { date: '2027-02-26' } }), 'd2', tap(/^换一天$/, 1)); // 第 0 个是嫁娶的
     expect(b.card('anchuang')).toMatch(/2月17日/);
     expect(b.text('anchuang')).toMatch(/你定的是2027年2月26日（周五）「上吉」，比推荐的高一等，只是和婚期相冲（新床最忌冲嫁日）。/);
   }, 60000);
@@ -273,7 +273,10 @@ describe('出车：每天只写跑长途避开几点（r03g-1、r03 要什么、
     expect(avoidSay('9–11 点', '今天出远门合适')).toBe('今天出远门合适，跑长途避开 9–11 点');
     expect(avoidLeft('今天跑长途避开 9–11、15–19 点。适合列个计划。', 16)).toBe('今天跑长途避开 15–19 点。适合列个计划。');
     expect(avoidLeft('今天跑长途避开 9–11 点。', 12)).toBe('今天跑长途没有特别要避的钟点了。');
-    expect(roadSay('15–19 点', 'bad', true)).toBe('非走不可的，避开 15–19 点');
+    // 填了平常几点走的，后面接一句；走过了就不说（r03h-2）
+    expect(avoidSay('9–11、19–21 点', '', '06:40')).toBe('今天跑长途避开 9–11、19–21 点。你 6 点 40 分走，9–11 点找地方歇一歇');
+    expect(avoidSay('5–7 点', '', '06:00')).toBe('今天跑长途避开 5–7 点。你 6 点走，正赶上 5–7 点，头一段慢一点');
+    expect(avoidLeft('今天跑长途避开 9–11、19–21 点。你 6 点 40 分走，9–11 点找地方歇一歇。适合列个计划。', 12)).toBe('今天跑长途避开 19–21 点。适合列个计划。');
   });
   it('一趟一行：几点走、好不好走、赶上哪段、几点歇；没填几点走的只写避开几点', () => {
     expect(tripLine('06:00', '5–7、15–19 点', { s: '今天不算好走，照常走', road: 'bad' })).toBe('6 点走，不算好走，赶上 5–7 点，慢一点，15–19 点歇');
@@ -285,7 +288,7 @@ describe('出车：每天只写跑长途避开几点（r03g-1、r03 要什么、
     const days = digestOf('2026-12-28', 31), now = '2026-12-28T12:00';
     let n = 0, cut = 0;
     for (const { d, v } of days.slice(1)) for (const [go, h] of [[undefined, 8], ['06:00', 5]] as const) {
-      const x = notices({ picked: true }, now, { days, picked: [{ key: `drive|${d}`, name: '出车', date: d, hash: '#/', drive: '今天不算好走，照常走', road: 'bad', go }] as never }).find((y) => y.title === '今天出车')!;
+      const x = notices({ picked: true }, now, { days, picked: [{ key: `drive|${d}`, name: '出车', date: d, hash: '#/', drive: avoidSay(v ?? ''), go }] as never }).find((y) => y.title === '今天出车')!;
       expect(x.at).toBe(`${d}T0${h}:00`);
       const ends = (t = '') => [...t.matchAll(/(\d+)–(\d+)/g)].map((m) => Number(m[2]));
       expect(ends(x.body), `${d} ${v}：${x.body}`).toEqual(ends(v).filter((b) => b > h));

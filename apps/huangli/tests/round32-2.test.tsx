@@ -10,7 +10,7 @@ import { feedAnswer } from '../server/ical';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { plus } from '../src/domain/familyDays';
 import { EVENT_LIST, showLabel } from '../src/domain/almanacShared';
-import { nice, onDay } from '../src/domain/digest';
+import { nice } from '../src/domain/digest';
 import { avoidLeft } from '../src/domain/drive';
 import type { Talk } from '../src/domain/talk';
 import type { Jia } from '../src/services/jia';
@@ -19,6 +19,7 @@ import { syncRemind } from '../src/services/remind';
 import { shareSay } from '../src/services/talk';
 import { useMyLeaf } from '../src/ui/common';
 import { LeadSay } from '../src/ui/LeadSay';
+import { rungSame } from './lead-help';
 import { FROM, phone, server } from './round13-M-walk';
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => true }));
 vi.mock('../src/services/holidayRegion', async (o) => ({ ...(await o<object>()), holidayDefault: () => 'cn' }));
@@ -89,7 +90,9 @@ describe.each(Object.keys(WHO))('同一天只有一句：%s', (who) => {
       daily = keep();
       if (i % 9 === 8) { swap(rare); not('隔 9 天开', (await sayOf(d, at)).say); rare = keep(); }
       const has = (where: string, body: string | undefined, head: string) => { if (body !== undefined) { n++; if (!avoidLeft(body, 8).includes(avoidLeft(head, 8))) bad.push(`${d} ${where}\n  新开 ${head}\n  ${where} ${body}`); } };
-      has('提醒', rang.get(d), onDay(t.brief, '今天')); has('日历', cal.get(d)?.replace(/^/, '今天'), onDay(t.brief, '今天').replace(/^今天/, ''));
+      // 提醒、日历一条四十五个字（r35h-1）：头一句照原样，或只说到冒号
+      const rung = (where: string, body: string | undefined) => { if (body !== undefined) { n++; if (!rungSame(avoidLeft(body, 8), { brief: avoidLeft(t.brief, 8) }, '今天')) bad.push(`${d} ${where}\n  新开 ${t.brief}\n  ${where} ${body}`); } };
+      rung('提醒', rang.get(d)); rung('日历', cal.get(d)?.replace(/^(?!今天)/, '今天'));
       if (feed.size) { expect(feed.has(d), d).toBe(true); has('订阅', feed.get(d), want); }
       if (wid.has(d) && !/^胎神在/.test(wid.get(d)!)) { n++; if (wid.get(d) !== t.t) bad.push(`${d} 小组件\n  新开 ${t.t}\n  小组件 ${wid.get(d)}`); }
       // 分享出去的不带他自己的四格和家里的事（怀孕、开店、忌日），别的人宜的、那件小事照样是首句这几件
@@ -121,15 +124,17 @@ describe('提醒和小组件，逐行照原样排一遍', () => {
   it('睡前那条先说照常过，再问老黄历那一句（N23g-3）；前面说过照常的不再说一遍', async () => {
     const { all } = await run('2027-01-20T07:00', '21:00', J('1997-08-12'));
     const b = all.find((x) => x.at === '2027-01-25T21:00')!.body;
-    expect(b).toMatch(/明天(照常过|平常事照做|和平常一样过)，老黄历里叫杨公忌，[^。]*？点开看。$/);
+    // 那天真有宜的（理发），先说那一句（r35h-1：先说明天合适做什么）；只有小事可说的才说「明天照常过」
+    expect(b).toMatch(/(^明天(照常过|平常事照做|和平常一样过)，|^[^。]*明天[^。]*。)老黄历里叫杨公忌，[^。]*？点开看。$/);
     for (const x of all) { expect(x.body, x.at).not.toMatch(/^明天[是逢](杨公忌|月忌|破日)|忌：/); expect((x.body.match(/照常过/g) ?? []).length, x.at).toBeLessThan(2); }
     const dec = (await run('2026-12-27T07:00', '23:00', J('1991-06-20'))).all.find((x) => x.at === '2026-12-28T23:00')!.body;
-    expect(dec).toMatch(/平常事照常/); expect(dec).not.toMatch(/明天照常过/);
+    expect(dec).toMatch(/明天冲你/); expect(dec).not.toMatch(/明天照常过/); // 冲他的那句放前面，不再说「照常过」；「平常事照常」四十五个字放不下就不带
   }, 60_000);
   it('23 点那条带上这会儿好不好（N10）；请客说过了，不再补一句约人吃饭', async () => {
     const { all } = await run('2026-12-27T07:00', '23:00', J('1991-06-20')), b = (d: string) => all.find((x) => x.at === `${d}T23:00`)!.body;
     expect(b('2026-12-29')).toMatch(/这会儿子时大吉/);
-    expect(b('2026-12-30')).toMatch(/夜里忙着的，3–7 点也行/);
+    // 12-30 那晚有「平日」那一问，只留两句（r35h-1），换没有问题的晚上看
+    expect(all.filter((x) => /夜里忙着的，[\d–、]+ 点也行/.test(x.body) && !/点开看/.test(x.body)).length, all.map((x) => `${x.at} ${x.body}`).join('\n')).toBeGreaterThan(1);
     expect(b('2026-12-29')).toMatch(/请客吃饭/); expect(b('2026-12-29')).not.toMatch(/约人吃饭/);
   }, 60_000);
   it('手术、辞职那几天，锁屏和桌面都不写名字、不叫拍照（10g-E）；前一天桌面写清是哪天', async () => {

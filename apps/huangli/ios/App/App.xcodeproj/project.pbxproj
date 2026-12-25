@@ -11,6 +11,7 @@
 		7A11C0DE2F0B000100000004 /* Almanac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000003 /* Almanac.swift */; };
 		7A11C0DE2F0B000100000005 /* Almanac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000003 /* Almanac.swift */; };
 		7A11C0DE2F0B000100000007 /* HuangliWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000006 /* HuangliWidget.swift */; };
+		7A11C0DE2F0B000100000025 /* Tear.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B000100000024 /* Tear.swift */; };
 		7A11C0DE2F0B00010000000B /* HuangliWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7A11C0DE2F0B00010000000A /* HuangliWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -54,6 +55,7 @@
 		7A11C0DE2F0B000100000001 /* WidgetData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetData.swift; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000003 /* Almanac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Almanac.swift; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000006 /* HuangliWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuangliWidget.swift; sourceTree = "<group>"; };
+		7A11C0DE2F0B000100000024 /* Tear.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tear.swift; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000008 /* HuangliWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HuangliWidget.entitlements; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7A11C0DE2F0B00010000000A /* HuangliWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HuangliWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -133,6 +135,7 @@
 			children = (
 				7A11C0DE2F0B000100000003 /* Almanac.swift */,
 				7A11C0DE2F0B000100000006 /* HuangliWidget.swift */,
+				7A11C0DE2F0B000100000024 /* Tear.swift */,
 				7A11C0DE2F0B000100000008 /* HuangliWidget.entitlements */,
 				7A11C0DE2F0B000100000009 /* Info.plist */,
 				7A11C0DE2F0B000100000020 /* serif-600.ttf */,
@@ -259,6 +262,7 @@
 			files = (
 				7A11C0DE2F0B000100000005 /* Almanac.swift in Sources */,
 				7A11C0DE2F0B000100000007 /* HuangliWidget.swift in Sources */,
+				7A11C0DE2F0B000100000025 /* Tear.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -430,7 +434,7 @@
 					"$(inherited)",
 					"-ObjC",
 				);
-				WECHAT_APP_ID = "";
+				WECHAT_APP_ID = "wengua-weixin";
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wengualabs.huangli;
@@ -458,7 +462,7 @@
 					"$(inherited)",
 					"-ObjC",
 				);
-				WECHAT_APP_ID = "";
+				WECHAT_APP_ID = "wengua-weixin";
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wengualabs.huangli;
 				PRODUCT_NAME = "$(TARGET_NAME)";

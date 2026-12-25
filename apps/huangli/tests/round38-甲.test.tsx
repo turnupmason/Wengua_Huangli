@@ -23,7 +23,8 @@ describe('提新车当天（N02f-3、g29 问话写两遍）', () => {
   const ls = { 'huangli.picked.v1': { qiyue: ['2026-12-25'], chuxing: ['2027-02-05'] }, 'huangli.picked.info.v1': { 'qiyue|2026-12-25': { n: '提新车', a: '2026-12-23', t: '大凶' } } };
   it('傍晚首句说提到了；点「已经提到了」，问话只在上面那行写一遍', async () => {
     at('2026-12-25T17:10');
-    expect((await see('#/today', { ls, tag: '17' })).txt).toContain('今天是提新车的日子，提到了，点上面那行记一笔');
+    expect((await see('#/today', { ls, tag: '17' })).txt).toContain('今天是提新车的日子，提到了，路上慢点开');
+    at('2026-12-25T15:10'); // 第 14 组：傍晚起问话自己摊开，早一点还能自己点「已经提到了」
     const { el } = await see('#/today', { ls, tag: 'ask', act: async (c) => { await tap(/^今天提新车/)(c); await tap(/已经提到了/)(c); } });
     expect(Z(el.querySelector('.today-picked b')?.textContent)).toBe('今天提新车，顺利吗？');
     const h = el.querySelector('.next-more li h3');
@@ -82,9 +83,9 @@ describe('首句引了哪一格，那一格换一句（N03f-3）', () => {
 });
 
 describe('交小寒那天（10-L、r14-7）', () => {
-  it('傍晚说「才到小寒，今天不用挑钟点」；白天创始人定的那句不动', async () => {
+  it('傍晚说「才到小寒，今天不用挑钟点」；白天只说结论，几点交节在点开的说明里（第三十三批 H4）', async () => {
     at('2027-01-05T19:30'); expect(Z((await see('#/today', { tag: 'e' })).el.querySelector('.leaf-hours')?.textContent)).toMatch(/今晚 ?22:10 ?才到小寒，今天不用挑钟点/);
-    at('2027-01-05T10:10'); expect(Z((await see('#/today', { tag: 'd' })).el.querySelector('.leaf-hours')?.textContent)).toMatch(/今天白天没有推荐的时辰（22:10 ?才交小寒）/);
+    at('2027-01-05T10:10'); expect(Z((await see('#/today', { tag: 'd' })).el.querySelector('.leaf-hours')?.textContent)).toMatch(/^今天白天没有推荐的时辰，照原来的时间就行/);
   }, 90000);
 });
 

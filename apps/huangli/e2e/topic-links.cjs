@@ -15,7 +15,7 @@ if (!['127.0.0.1','localhost'].includes(base.hostname)) throw Error('仅供本�
     viewport:hant?{width:390,height:844}:{width:320,height:690},colorScheme:hant?'dark':'light',serviceWorkers:'block'});
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto(base+q);
-  const hrefs=await p.locator('.events a').evaluateAll(a=>a.map(x=>x.href));
+  const hrefs=await p.locator('.grp .events a').evaluateAll(a=>a.map(x=>x.href));
   assert.equal(hrefs.length,117);
   assert.equal(new Set(hrefs).size,117);
   const targets=new Set(hrefs), extra=new Set(); // extra：按月页、应季页（第十轮起和同类事项放在一起），最后逐个打开一遍
@@ -37,10 +37,10 @@ if (!['127.0.0.1','localhost'].includes(base.hostname)) throw Error('仅供本�
       const href=sel=>document.querySelector(sel)?.getAttribute('href');
       return {
         lang:document.documentElement.lang,wide:document.documentElement.scrollWidth>innerWidth,
-        h1:a('h1').length,choices:a('.card.month .more a').map(x=>x.hash),siblings:a('.links a').map(x=>x.href),
+        h1:a('h1').length,rows:a('.rows a').map(x=>x.getAttribute('href')),siblings:a('.chips a').map(x=>x.href),
         og:document.querySelector('meta[property="og:url"]').content,canon:href('link[rel=canonical]'),
         cta:href('.cta a.btn'),go:href('.go'),toggle:href('a.lang'),
-        small:a('.go,.lang,.crumb a,.btn,.more a,.links a, footer a').filter(x=>x.getBoundingClientRect().height<43.9).map(x=>x.className),
+        small:a('.go,.lang,.crumb a,.btn,.ml,.chips a,.rows a,footer a').filter(x=>x.getBoundingClientRect().height<43.9).map(x=>x.className),
       };
     });
     const clean=u.pathname+u.search;
@@ -52,9 +52,9 @@ if (!['127.0.0.1','localhost'].includes(base.hostname)) throw Error('仅供本�
     assert.equal(d.toggle,u.pathname+(hant?'':'?lang=zh-Hant'));
     assert.equal(d.go,'/huangli/app/#/pick?e='+id);
     assert.equal(d.cta,d.go);
-    assert.equal(d.choices.length,id==='jiaqu'?0:3,link);
-    // 第十一轮 p34-N6：没有好日子的月份直接给往后最近那天，两个空月可以指同一天
-    for(const item of d.choices) assert(item.startsWith('#/pick?e='+id+'&m='),item);
+    // 一行一个日子：都落到选日子里这件事，或这件事的按月页；婚嫁先选生肖，没有这张表
+    assert(d.rows.length>=(id==='jiaqu'?0:1),link);
+    for(const item of d.rows) assert(item.startsWith('/huangli/app/#/pick?e='+id+'&m=')||item.startsWith('/huangli/zeri/'+id+'/20'),item);
     for(const sibling of d.siblings) if(!targets.has(sibling)) extra.add(sibling);
     assert.deepEqual(d.small,[],link+' 点击高度 '+d.small.join('/'));
     if(process.argv[3] && ['banjia','jiaqu','anzang'].includes(id)) await p.screenshot({path:path.join(process.argv[3],'qa7-'+id+(hant?'-tw':'')+'.png')});

@@ -28,14 +28,14 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
-export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
+export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui', 'wojia']);
 /** 每天能免费用几次（D-0038 第 1 条、D-0039）；不在里面的每项一共 1 次。改次数只改这里，说法跟着变（TOOL_FREE、trialNote、freeTag）。 */
-export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1 };
+export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1, wojia: 1 };
 export const DAILY_TOOLS = new Set(Object.keys(DAILY_COUNT));
 /** 每天免费的里头，这几样当天可以随便改、随便重看，不再扣（第十轮复测 p02-N3；第十一轮 r01-1：眼跳填错时辰就要付钱；宿曜从今日页点进来不扣）。 */
-export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */]);
+export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */, 'wojia' /* 这个月、下个月的图天天看；再往后的月份在页里给会员 */]);
 /** 免费能用几次，一句说全：推算首页、开通页同一句。 */
-export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期天天免费；其余每项免费 1 次，当天随便改`;
+export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期、我家九宫格天天免费；其余每项免费 1 次，当天随便改`;
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function trialMap(): Record<string, number | string> {
   try {
@@ -182,8 +182,11 @@ export const whiteOnly = (b: { era: string; edition?: string }): string =>
 /** 书的通称 → 典籍里那一本（第十轮 p26-6：选日子「每部书怎么说」的书名要能点进典籍）；没收的给 null。 */
 const BOOK_NAMES: [RegExp, string][] = [
   [/玉匣/, 'B018'], [/协纪/, 'B007'], [/诹吉/, 'B066'], [/鳌头/, 'B013'], [/臞仙|肘后/, 'B079'], [/董公/, 'B015'],
-  [/历学会通|^《?选择》?$/, 'B085'], [/宗镜/, 'B089'], [/永吉/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
+  [/历学会通|^《?选择》?$/, 'B085'], [/造命宗镜|^《?宗镜/, 'B089'] /* 《选择宗镜》是《协纪》所录的另一本 */, [/永吉/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
   [/[剋克]择讲义/, 'B050'], [/星历考原/, 'B008'], [/千金歌/, 'B068'], [/宿曜/, 'B056'], [/禽星易见/, 'B043'], [/地母/, 'B064'], [/千金方|千金要方/, 'B052'],
+  // 推算各项的出处行（书名点开就是那本）
+  [/梦林玄解/, 'B102'], [/周公解梦/, 'B097'], [/解梦大全/, 'B086'], [/八字合婚/, 'B080'], [/铅弹子/, 'B091'], [/罗经解定/, 'B090'], [/地理正宗/, 'B049'], [/四民月令/, 'B020'], [/素问/, 'B051'], [/天文训/, 'B026'], [/开元占经/, 'B031'],
+  [/道门定制/, 'B055'], [/中华择吉/, 'B081'], [/择吉通书/, 'B084'], [/五行起名详解/, 'B092'], [/姓名判断术批判/, 'B093'], [/宝宝起名实用宝典/, 'B094'], [/易经与起名/, 'B095'], [/起名指南/, 'B096'],
 ];
 /**
  * 每部书讲这件事的那一节（白话讲解里的标题原文；tests/round10b-D.test.ts 核对都在）。第十轮 p26-6：书名点进去直接到讲它的地方。
@@ -241,7 +244,25 @@ export const bookHref = (name: string, ev?: string, monthZhi?: string): string |
   const at = EVENT_IN.find(([, , evs]) => has(evs));
   const m = monthZhi ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(monthZhi) : -1;
   const s = id === 'B018' ? ev && (at?.[0] ?? '十三、用事吉日总表') : id === 'B013' ? ev && (at?.[1] ?? '十二月逐日宜忌') : id === 'B015' ? m >= 0 && `${DONG_MONTH[m]}：${DONG_JIE[m]}）` : id === 'B050' ? JIANGYI_IN.find(([, evs]) => has(evs))?.[0] : ev && SAID_IN[id];
-  return `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
+  return goBook(id, s || '');
+};
+const goBook = (id: string, s: string) => `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
+/** 「为什么」「出处」里引到书的那一句，落到书里讲它的那一节：[书, 那一句里有这几个字, 节名]（r26h；标题都在，tests/round40-1 核对）。 */
+export const SAY_IN: [string, RegExp, string][] = [
+  ['B007', /四离|四绝|月忌|河图/, '上朔、反支、四离四绝、月忌'],
+  ['B007', /算法|辨伪/, '种种伪日'],
+  ['B007', /卷七/, '卷七：义例五——黄道黑道与择时诸神'],
+  ['B007', /最末一等/, '宜忌等第：吉凶相抵时怎样裁决'],
+  ['B007', /纳音/, '纳音'],
+  ['B007', /宜「|月表/, '卷二十至三十一：月表——每月六十日的现成答案'],
+  ['B007', /[建除满平定执破危成收开闭]日/, '十二神各管什么'],
+  ['B056', /位，/, '卷上第三品：三九秘宿——以本命宿定每天对自己的吉凶'],
+  ['B056', /宿当值/, '各宿当值日宜做什么、忌做什么'],
+  ['B056', /宜「|忌「|说「/, '各曜当值日的宜忌'],
+];
+export const sayHref = (name: string, near: string): string | null => {
+  const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
+  return id ? goBook(id, SAY_IN.find(([b, re]) => b === id && re.test(near))?.[2] ?? '') : null;
 };
 
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */

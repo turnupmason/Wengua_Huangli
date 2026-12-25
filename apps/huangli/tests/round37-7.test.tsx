@@ -83,7 +83,7 @@ it('7-5：丧事三件再加做七用表格排；做七和落款不分到两页'
   expect(src('src/ui/pro.css')).toContain('.pro-print .ps-table tbody.ps-keep { break-inside: avoid; page-break-inside: avoid; }'); // 第二轮 7-8：做七和落款一起进了表格最后一行
 });
 
-it('7-6：回避的岁数和冲煞的岁数一样写数字', () => expect(src('src/ui/ProView.tsx')).toContain(".replace('七、十六、二十五、三十四、四十三、五十二岁', '7、16、25、34、43、52 岁')"));
+it('7-6：回避的岁数和冲煞的岁数一样写数字', () => expect(src('src/ui/ProView.tsx')).toContain(".replace('七、十六、二十五、三十四、四十三、五十二岁', ' 7、16、25、34、43、52 岁')"));
 
 describe('7-7：客户单理由不到两条的，拿和事主相合的好处补上', () => {
   const c: Commission = { ...newCommission('kaidian', '2026-12', new Date('2026-12-24T10:05:00')), items: ['qiyue', 'kaiye'], shan: { shan: '卯', jian: '' }, zhuBirth: '1985-07-15' } as Commission;
@@ -152,7 +152,7 @@ describe('7-13 至 7-16：师傅自己写的字照原样；时辰的写法说清
   });
   it('7-14：馆址、电话各成一块，电话号码不从中间折', () => {
     expect(pv).toContain('{v.phone && <span>电话：{v.phone}</span>}');
-    expect(src('src/ui/pro.css')).toContain('.print-sheet .ps-address > span { display: inline-block; }');
+    expect(src('src/ui/pro.css')).toContain('.print-sheet .ps-address > span { display: inline-block; max-width: 100%; }');
   });
   it('7-15：同一位新人的两样不合并成一句（第二轮挪到公共的 hourSay，日课单本地那份去掉）', () => {
     const bad = (...xs: string[]) => hourBads({ bad: xs, zhi: '巳' });

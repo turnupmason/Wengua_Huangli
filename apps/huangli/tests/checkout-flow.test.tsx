@@ -135,7 +135,7 @@ it('外部收银台处理键盘时，不关闭底层账号框，也不把焦点�
 });
 it('会员也能核对网页和 Apple 退款入口，打开说明不会扣费或提交申请', () => {
   render(sheet(user(), undefined, member));
-  fireEvent.click(screen.getByText('取消续费与申请退款'));
+  fireEvent.click(screen.getByText('取消续费、退款和收据'));
   const links = [...document.querySelectorAll('.acct-help a')].map(x => x.getAttribute('href'));
   expect(links).toContain('https://wengualabs.com/terms#refund');
   expect(links).toContain('https://reportaproblem.apple.com/');

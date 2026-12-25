@@ -53,12 +53,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
+    /// 点小组件把 App 从头打开：设了「打开先看：整月」的也先进今日页，和小组件上写的是同一天。
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        if let url = connectionOptions.urlContexts.first(where: { $0.url.scheme == "huangli" })?.url {
+            (window?.rootViewController as? MainViewController)?.fromWidget = Almanac.page(url)
+        }
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for context in URLContexts {
             if WechatSignInPlugin.handle(url: context.url) { continue }
-            // 点小组件：App 已开着时回到今日页（没开着的，打开本来就是今日页）
+            // 点小组件：App 已开着时回到今日页（没开着的见上面 willConnectTo）
             if context.url.scheme == "huangli" {
-                (window?.rootViewController as? CAPBridgeViewController)?.webView?.evaluateJavaScript("location.hash='#/today'")
+                (window?.rootViewController as? CAPBridgeViewController)?.webView?.evaluateJavaScript("location.hash='\(Almanac.page(context.url))'")
                 continue
             }
             _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
