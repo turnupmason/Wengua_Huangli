@@ -181,6 +181,7 @@ export default function WenchangTool() {
                   tidy([`${baby ? '以后上学了，' : ''}站在家里或${adult ? '自己' : '孩子'}房间正中，`, <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '昌', name: '文昌位', at: m.zhi, where: dirOf(m.zhi), done: '书桌放这一边' }]}>打开罗盘</CompassGo>, `找到${dirOf(m.zhi)}，书桌放在那一边。`]),
                   ...(days.length && !baby && !exam ? [tidy(`拜师、第一次上课、报名${days.every((d) => d.use === '入学拜师') ? '' : '、约面试'}这类能自己定时间的事，挑上面的日子${good?.hour && !night ? `，${PERIOD[m.zhi]}去办` : '，白天照常的时间去办'}。`)] : []),
                   baby ? '' : '考试、面试、上课的时间是别人定的，改不了也没关系。',
+                  tidy(['床头朝哪、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
               <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dirOf(m.zhi)}`} lines={[`书桌放在房间里${dirOf(m.zhi)}那一边`, ...(exam ? [`考试那天：${examSay}`] : days.length && !baby ? [`文昌日：${days.map((d) => `${md(d.date, year)}${d.use ? `（宜${d.use}）` : ''}`).join('、')}`] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}

@@ -31,9 +31,9 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe('免费次数（D-0038 第 1、3 条）', () => {
-  it('七样每天免费（D-0039：解梦 3 个、宿曜改每天；做七 2026-12-23 改每天）；其余 1 次：当天随便重算、第二天锁，改了不续命', () => {
+  it('八样每天免费（D-0039：解梦 3 个、宿曜改每天；做七 2026-12-23 改每天；我家九宫格 2026-12-24 加）；其余 1 次：当天随便重算、第二天锁，改了不续命', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    expect([...DAILY_TOOLS].sort()).toEqual(['jiemeng', 'riqi', 'shendan', 'suyao', 'xiaoliuren', 'zhanyan', 'zuoqi']);
+    expect([...DAILY_TOOLS].sort()).toEqual(['jiemeng', 'riqi', 'shendan', 'suyao', 'wojia', 'xiaoliuren', 'zhanyan', 'zuoqi']);
     now('2026-12-01');
     for (const id of TRIAL_TOOLS) markToolTried(id, 'a');
     for (const id of TRIAL_TOOLS) expect(toolTried(id), id).toBe(id === 'xiaoliuren'); // 第十轮复测 p02-N3
@@ -72,14 +72,14 @@ describe('推算首页（p22-8）', () => {
 });
 
 describe('上架首版不含三项（D-0038 第 12 条）', () => {
-  it('VITE_CALENDAR_ONLY=1：TOOLS 少三项，三项的地址落到推算首页；网页版 20 项', async () => {
-    expect(TOOLS).toHaveLength(20);
+  it('VITE_CALENDAR_ONLY=1：TOOLS 少三项，三项的地址落到推算首页；网页版 21 项', async () => {
+    expect(TOOLS).toHaveLength(21);
     vi.stubEnv('VITE_CALENDAR_ONLY', '1');
     vi.resetModules();
     const f = await import('../src/domain/flags');
     expect([f.CALENDAR_ONLY, [...f.HIDDEN_TOOLS].sort()]).toEqual([true, ['jiemeng', 'xiaoliuren', 'zhanyan']]);
     const v = await import('../src/ui/dianji/DianjiView');
-    expect(v.TOOLS.map((t) => t.id)).toHaveLength(17);
+    expect(v.TOOLS.map((t) => t.id)).toHaveLength(18);
     expect(v.TOOL_TOP).toHaveLength(4);
     for (const id of f.HIDDEN_TOOLS) {
       const { container: c } = render(<v.default hash={`#/tuisuan/${id}`} entitlement="free" onRetryEntitlement={() => {}} />);

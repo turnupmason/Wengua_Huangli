@@ -192,7 +192,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
     for (const [id, s] of Object.entries(BOOK_SHORT)) { expect(inner(BOOKS[id].title.replace(/》.*$/, '》')), id).toContain(inner(s)); expect(inner(s).length, s).toBeGreaterThanOrEqual(3); }
   });
   it('二十项的页脚：每个书名都是表里的叫法', () => {
-    expect(Object.keys(foot)).toHaveLength(20);
+    expect(Object.keys(foot)).toHaveLength(21);
     // 书目里的书只许用表里的叫法；「（清代《古今图书集成》所收）」这种说版本的不是哪本书的别称
     for (const [id, list] of Object.entries(foot)) { for (const n of list) expect(wrong(n), `${id} 页脚 ${n}`).toBeUndefined(); expect(list.some((n) => allowed.has(n)), id).toBe(true); }
   });
@@ -214,7 +214,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
     // 几项合写在 Tools.tsx 里的，各取自己那一段
     const SLICE: Record<string, string> = { jiemeng: cut(/^function WestSay/, /^function loadBookTables/), riqi: cut(/^function loadBookTables/, /^function ZuoqiTool/), zuoqi: cut(/^function ZuoqiTool/, /^function YearTool/), nianjing: cut(/^function YearTool/, /^export function spanOf/), zuoxiang: cut(/^export function spanOf/, /^function MenshuiTool/), menshui: cut(/^function MenshuiTool/, /^export function SetPick/) };
     // 各项自己的数据和说法（几项共用的 plain、say、hourSay 不在内；bookDay 是论日、论年合用的，另核）
-    const OWN: Record<string, string[]> = { qiming: ['qiming'], hehun: ['hehun'], jiemeng: ['dream', 'dreamPlain', 'menglin'], riqi: ['dayMore'], zuoxiang: [], nianjing: ['yearMore'], menshui: ['menshui', 'menshuiData'], zuoqi: ['zuoqi', 'zuoqiLabels'], xiaoliuren: ['xiaoliuren'], zhanyan: ['zhanyan', 'zhanyanData'], shendan: ['shendan', 'shendanData'], chuxing: ['chuxing'], yingqin: ['yingqin'], wenchang: ['wenchang'], suyao: ['suyao'], guansha: ['guansha'], anzao: ['anzao'], xiufang: ['xiufang', 'xiufangData'], donggong: [], benming: ['benming', 'benmingFei'] };
+    const OWN: Record<string, string[]> = { qiming: ['qiming'], hehun: ['hehun'], jiemeng: ['dream', 'dreamPlain', 'menglin'], riqi: ['dayMore'], zuoxiang: [], nianjing: ['yearMore'], menshui: ['menshui', 'menshuiData'], zuoqi: ['zuoqi', 'zuoqiLabels'], xiaoliuren: ['xiaoliuren'], zhanyan: ['zhanyan', 'zhanyanData'], shendan: ['shendan', 'shendanData'], chuxing: ['chuxing'], yingqin: ['yingqin'], wenchang: ['wenchang'], wojia: ['wojia'], suyao: ['suyao'], guansha: ['guansha'], anzao: ['anzao'], xiufang: ['xiufang', 'xiufangData'], donggong: [], benming: ['benming', 'benmingFei'] };
     /** 神诞条目原文里提到要诵的经（「宜诵《救劫章》一遍」），不是出处。 */
     const ORIGINAL = new Set(['《救劫章》', '《感应篇》']);
     /** 正文当场写明了是哪本书录的，不进页脚：入梅出梅那段写着「《协纪辨方书》两说都录」。 */

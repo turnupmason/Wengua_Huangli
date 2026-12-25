@@ -859,6 +859,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         <span role="status">{memoryOnly ? (hasNativeBridge() ? '未存入手机，只在这次打开时有效。请在关掉 App 前导出备份。' : '未存入本机，仅本页有效。请在刷新前导出备份。') : saved ? '已保存' : ''}</span>
       </summary>
       {formMounted && <div className="alm-jia-body">
+        {jia.shan && !adding && <p className="alm-jia-small"><a href="#/tuisuan/wojia">{withGo('看我家九宫格')}</a></p>}
         {kidFirst ? (
           <>
             <p className="alm-jia-small">{tidy('只填宝宝生日或预产期即可，大人的生日可以不填。')}</p>
