@@ -190,12 +190,15 @@ function dayHint(mode: string): Plugin {
                 }).catch(window.__pickMiss);
               };
               var link = document.createElement('link');
-              link.rel = 'modulepreload';
+              // 这一页自己的样式也一起要，不等脚本跑起来才去取
+              var css = /css$/.test(file);
+              link.rel = css ? 'preload' : 'modulepreload';
+              if (css) link.as = 'style';
               link.crossOrigin = 'anonymous';
               // 可重试的页面分包交给各自的加载器处理，不能误报整个应用启动失败。
               link.dataset.pageHint = '1';
               // 日期和家庭资料的附加模块仍并行准备，避免与 React、入口和月历争抢首批带宽。
-              if (path === '#/pick' && file.indexOf('/PickView-') < 0 && file.indexOf('/AlmanacLeaf-') < 0) {
+              if (!css && path === '#/pick' && file.indexOf('/PickView-') < 0 && file.indexOf('/AlmanacLeaf-') < 0) {
                 link.fetchPriority = 'low';
               }
               link.href = file;
@@ -503,14 +506,19 @@ const swAssets: Plugin = {
     const later = ['ForMe', 'ShunCard', 'TaLine', 'WeekGo'].flatMap(modulesFor);
     const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
-    const entry = pageGo(html, (v) => withStyles(modulesFor(v)), paths).replace("'__PICK_MODULES__'", paths(pick))
-      .replace("'__FIRST_CSS__'", JSON.stringify(Object.fromEntries(Object.entries({ today: [...today, ...modulesFor('ShunCard')] /* 晚上先问今天顺不顺 */, pick }).map(([k, l]) => [k, withStyles(l).filter((f) => f.endsWith('.css')).map((f) => f.slice(7))]))))
+    const entry = pageGo(html, (v) => withStyles(modulesFor(v)), paths).replace("'__PICK_MODULES__'", paths(withStyles(pick)))
+      .replace("'__FIRST_CSS__'", JSON.stringify(Object.fromEntries(Object.entries({ today: [...today, ...modulesFor('ShunCard')] /* 晚上先问今天顺不顺 */, pick: [...pick, ...modulesFor('WeekGo')] /* 年底那行「过年安排」 */ }).map(([k, l]) => [k, withStyles(l).filter((f) => f.endsWith('.css')).map((f) => f.slice(7))]))))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
       .replace("'__NEXT_MODULES__'", paths(modulesFor('NextThing').filter(file => !pick.includes(file))))
-      .replace("'__TODAY_MODULES__'", paths(today));
+      .replace("'__TODAY_MODULES__'", paths(withStyles(today)));
     if (entry !== html) writeFileSync(join(dir, 'index.html'), entry);
+    // 分享落地页（server/sharePage.ts）让人看着答案，边下 App 带日期的那两页要的
+    if (html.includes('window.__huangliBootUI')) {
+      const main = files.filter((f) => html.includes(f)), all = (l: string[]) => withStyles([...new Set(l)]).map((f) => f.slice(7));
+      writeFileSync(join(dir, 'go.js'), `window.__go(${JSON.stringify({ today: all([...main, ...today]), pick: all([...main, ...pick, ...modulesFor('AlmanacLeaf'), ...detail]) })})`);
+    }
     const sw = join(dir, 'sw.js');
     const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), pickOnly.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
     writeFileSync(sw, readFileSync(sw, 'utf8')
