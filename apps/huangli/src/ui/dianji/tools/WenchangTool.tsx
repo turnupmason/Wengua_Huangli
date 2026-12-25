@@ -13,7 +13,7 @@ import { gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
 import { examDays } from '../../../services/picked';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { CHONG } from '../../../domain/ganzhi';
-import { laoJi } from '../../../domain/plain';
+import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
 import { Bad, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth } from '../toolKit';
 import { DateBox } from '../../DateBox';

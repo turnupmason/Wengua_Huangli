@@ -12,7 +12,8 @@ import { teaserOf } from '../server/almanac';
 import { cardRows } from '../src/domain/pickCard';
 import { lineItems, nextDays, putAsk, setAnswer } from '../src/services/homeLine';
 import { slowSay } from '../src/domain/calendarShare';
-import { clearOldCal, oldCal, keepDates, calHour, caresHair, keepChange, markCal, setLastEvent, setPicked } from '../src/services/picked';
+import { clearOldCal, oldCal, keepDates, calHour, caresHair, markCal, setLastEvent, setPicked } from '../src/services/picked';
+import { keepChange } from '../src/services/pickedCheck';
 
 beforeAll(setup);
 const leaf = (festival: string) => ({ date: '2027-02-06', lunarLabel: '正月初一', ganzhi: '丙辰', huangHei: '黄道', yi: ['祭祀拜神'], ji: [], festival }) as never;

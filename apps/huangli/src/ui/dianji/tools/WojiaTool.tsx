@@ -8,23 +8,26 @@ import { Nw, tidy, tidyUser, withGo, Zw } from '../../tidy';
 import { openAccount } from '../../AccountFrame';
 import { CalendarButton } from '../../AddToCalendar';
 import { Direction } from '../../JiaParts';
-import { BirthInput } from '../../JiaCard';
+import { BirthInput } from '../../BirthInput';
 import { SettingsLink } from '../../NoNotify';
 import { scrollBehavior } from '../../motion';
 import { menXiang } from '../../../domain/almanacShared';
 import { joinLabel } from '../../../domain/products';
 import { changes, full as fang, jieMonthOf, md, monthSay, nextFree, partSay, stepMonth, wojia, type Cell, type Home, type JieMonth, type Key, type Say, type Wojia } from '../../../domain/wojia';
 import { expecting, gzFor, useJia } from '../../../services/jia';
-import { hasNativeBridge } from '../../../services/platform';
-import { NO_NOTIFY, turnOn, useRemind } from '../../../services/remind';
+import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
+import { turnOn, useRemind } from '../../../services/remindStore';
 import { stays } from '../../../services/stays';
 import { homeOf, homesOf, wojiaDays } from '../../../services/wojia';
 import { GONG8, More } from '../answer';
 import { Live, SaveBirth, Spend, TrialCtx, keepShan, lastBirth, lastShan, noteBirth, nowParts } from '../toolKit';
 import { copyWords } from '../toolShareLazy';
-import { shareWojia, wojiaText } from './wojiaCard';
+import { late } from '../toolBase';
 import { why } from './XiufangTool';
 import './Wojia.css';
+
+const card = late(() => import('./wojiaCard'));
+const noNet = () => '没弄好：网断了或太慢，连上网再点一次。';
 
 /** 今年的只写月日，别的年份写上（D-0047 第 36 条）。 */
 const day = (d: string, year: string) => `${d.slice(0, 4) === year ? '' : `${d.slice(0, 4)}年`}${md(d)}`;
@@ -243,8 +246,8 @@ export default function WojiaTool() {
             )}
           </More>
           <div className="dj-share no-print">
-            <button type="button" onClick={() => void shareWojia(w, shan, year)}>分享图片</button>
-            <button type="button" onClick={async () => setCopied(await copyWords(wojiaText(w, shan, span(w, year))))}>复制文字</button>
+            <button type="button" onClick={() => void (card.now ? card.now.shareWojia(w, shan, year) : card.get().then((c) => c.shareWojia(w, shan, year)).catch(() => setCopied(noNet())))}>分享图片</button>
+            <button type="button" onClick={async () => setCopied(await (card.now ? copyWords(card.now.wojiaText(w, shan, span(w, year))) : card.get().then((c) => copyWords(c.wojiaText(w, shan, span(w, year)))).catch(noNet)))}>复制文字</button>
             {copied && <span role="status">{copied}</span>}
           </div>
         </div>

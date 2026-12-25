@@ -1,6 +1,6 @@
 /** 第九轮修6：服务器原句白话（不改等级、不改判定）。F1 丧事回避与「请师傅」、F2 页顶逐日句、F3 其他原句；「最多只算凶」不写在大凶下。 */
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { pickSource } from './pickSource';
 import { eventMonth } from '../server/almanac';
 import { HUIBI_HOME, HUIBI_HOME_CHULING, huibiOf, ziliaoOf } from '../server/b050';
@@ -9,6 +9,7 @@ import { dayFacts, judge } from '../server/yuxiaji';
 import { tipKind } from '../src/domain/almanacShared';
 import { plainCaution } from '../src/domain/plain';
 import { say } from '../src/domain/say';
+import { toolsSrc } from './toolsSrc';
 
 const shown = (c: string) => say(plainCaution(c));
 const monthCautions = (ev: Parameters<typeof eventMonth>[1], mo: string) => [...new Set(eventMonth(mo, ev).days.flatMap((d) => d.cautions))];
@@ -82,7 +83,7 @@ describe('大凶不说「最多只算凶」（v8-B2、v9-B1）', () => {
     expect(pickSource).toContain("capSay = dx ? '单这一条就不宜' : '最多只算凶'");
     expect(pickSource).toContain('dx ? "✕ 不宜：" : "✕ 不宜（最多只算凶）："');
     // 合并修5：推算房子朝向这句修5（T6）已改成按等级说哪一条，大凶说「这一天本身就是大凶」，不再有「最多算凶」
-    expect(src('ui/dianji/Tools.tsx')).toContain("lv === '大凶' ? `几部古书合看，这一天本身就是大凶");
-    expect(src('ui/dianji/Tools.tsx')).not.toContain("，这天最多算凶'"); // 注释里提到的不算
+    expect(toolsSrc()).toContain("lv === '大凶' ? `几部古书合看，这一天本身就是大凶");
+    expect(toolsSrc()).not.toContain("，这天最多算凶'"); // 注释里提到的不算
   });
 });

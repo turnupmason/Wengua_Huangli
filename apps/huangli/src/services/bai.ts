@@ -2,7 +2,7 @@
 import { gap, occurrences, plus } from '../domain/familyDays';
 import { moonDays, shenDays } from '../domain/lunarNext';
 import { readFamily } from './family';
-import { readRemind } from './remind';
+import { readRemind } from './remindStore';
 import { yaName } from '../domain/remind';
 import { isYa } from '../domain/ya';
 

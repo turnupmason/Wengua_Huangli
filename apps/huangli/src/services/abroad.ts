@@ -8,7 +8,7 @@ import { gap, mdOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from './family';
 import { holidayDefault } from './holidayRegion';
-import { readRemind } from './remind';
+import { readRemind } from './remindStore';
 
 const KEY = 'huangli.abroad.v1'; // 首页倒数那份存着的也认它（homeLine.ts soonKey）
 const read = (): Record<string, string> => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };

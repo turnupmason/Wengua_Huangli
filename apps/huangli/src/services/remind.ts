@@ -2,7 +2,7 @@
  * 手机提醒与桌面小组件（D-0038 第四节）：只在 iPhone App 里动。全部在本机排好，不经服务器；小组件的数据写进 App 与小组件共用的本机文件（ios/App/App/WidgetData.swift）。
  */
 import { deviceTimeZone } from './deviceZone';
-import { useEffect, useState } from 'react';
+import { EVT, asked, readRemind, saveRemind, setAsked, taOn, useRemind } from './remindStore';
 import { registerPlugin } from '@capacitor/core';
 import { YANKE_FEST, chosenZone, nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
@@ -21,43 +21,16 @@ import { FAMILY_EVT, readFamily } from './family';
 import { eventState, feastOf, isSmall, openDates } from './homeLine';
 import { comingDates, daysTo } from './picked';
 import { elderName, jiaDue, jiaNames, loadStore, meBirth, type Jia } from './jia';
-import { hasNativeBridge, saidNoSave } from './platform';
+import { hasNativeBridge } from './platform';
 import { coy, hush, HUSH, hushed, offLock } from '../domain/secret';
 import { closeTa, type Ta } from './ta';
 import { farOn, myTalks, readTalks, saveTalks, taiOf } from './talk';
 import { avoidSay } from '../domain/drive';
 import { everyDrive } from './drive';
 
-const KEY = 'huangli.remind.v1';
-const EVT = 'huangli:remind';
-
-const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
-export function readRemind(): RemindSet {
-  try {
-    const x = JSON.parse(localStorage.getItem(KEY) ?? '{}') as RemindSet & { kid?: boolean };
-    return {
-      ...(HM.test(x.daily ?? '') ? { daily: x.daily } : {}), ...(/^1?2?3?4?5?6?7?$/.test(x.wd ?? '') && x.wd && x.wd.length < 7 ? { wd: x.wd } : {}),
-      // 宝宝满月、百日、周岁原来单独一个开关（kid），现在跟着家里的日子（D-0042）
-      ...(x.picked === true ? { picked: true } : {}), ...(x.moon === true ? { moon: true } : {}), ...(x.moonAm === true ? { moonAm: true } : {}), ...(HM.test(x.moonAt ?? '') ? { moonAt: x.moonAt } : {}), ...(HM.test(x.moonAmAt ?? '') ? { moonAmAt: x.moonAmAt } : {}), ...(x.ya === true ? { ya: true } : {}), ...(x.birth === true || x.kid === true ? { birth: true } : {}), ...(x.fest === true ? { fest: true } : {}), ...(x.week === true ? { week: true } : {}), ...(x.cut === true ? { cut: true } : {}), ...(x.fang === true ? { fang: true } : {}),
-      ...(Array.isArray(x.gods) && x.gods.length ? { gods: x.gods.filter((g) => typeof g === 'string').slice(0, 20) } : {}),
-      ...(x.ta === true || x.ta === 'off' ? { ta: x.ta } : {}), ...(x.zao === '23' || x.zao === '24' ? { zao: x.zao } : {}), ...(x.full === true ? { full: true } : {}),
-    };
-  } catch { return {}; }
-}
-export function saveRemind(r: RemindSet) {
-  const was = readRemind();
-  // 和 TA 合适见的日子原来跟着每天一句开的：关掉每天一句，不连它一起关（N17g-4）
-  if (was.daily && !r.daily && !was.ta && !r.ta && closeTa()) r = { ...r, ta: true };
-  try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { saidNoSave(); /* 开关不会亮，得说一声为什么 */ }
-  window.dispatchEvent(new Event(EVT));
-}
-/** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过、fest 立碑或忌日过后问清明、中元；set 初一十五、拜的神刚设好，当晚几点响一次报个到（N15-3）。 */
-const ASKED = 'huangli.askremind.v1';
-type Asked = 'picked' | 'daily' | 'cut' | 'birth' | 'due' | 'fest' | 'set' | 'setk';
-export function asked(): Partial<Record<Asked, string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
-export function setAsked(k: Asked, v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
 /** 手机没让发通知时照实说的一句：字在 platform.ts，这里照旧给出去。 */
 export { NO_NOTIFY } from './platform';
+export { asked, readRemind, saveRemind, setAsked, taOn, useRemind };
 /**
  * 点了就开：先存，再要通知权限，允许了当场排好。给的是能不能发出来。
  * 所有开提醒的地方（提醒页的开关、定日子、家里的日子、理发、每天一句、初一十五、神诞）都走这一个，别处不许自己 saveRemind 了事（N05-1：开关亮着，一条没排）。
@@ -108,11 +81,6 @@ export async function pickOn(): Promise<void> {
   if (readRemind().picked || asked().picked === 'off' || !openDates(nowClock().day).length || (await permission().catch(() => 'denied')) !== 'granted') return;
   if (!readRemind().picked) saveRemind({ ...readRemind(), picked: true });
 }
-export function useRemind(): RemindSet {
-  const [r, set] = useState(readRemind);
-  useEffect(() => { const on = () => set(readRemind()); window.addEventListener(EVT, on); return () => window.removeEventListener(EVT, on); }, []);
-  return r;
-}
 
 /** 家里填了生日的人：[称呼, 公历生日, 是哪一位]；自己那位写「你」；长辈只填农历月日，写成「农历5-20」（第十一轮 r37-1），没有第三项。 */
 export function familyBirths(j: Jia): [string, string, ('bd' | 'nvBd' | number)?][] {
@@ -120,8 +88,6 @@ export function familyBirths(j: Jia): [string, string, ('bd' | 'nvBd' | number)?
   const all: [string, string | undefined, ('bd' | 'nvBd' | number)?][] = [[a, j.birth, 'bd'], [b, j.single ? '' : j.nvBirth, 'nvBd'], ...(j.kids ?? []).map((k, i): [string, string, number] => [k.name || '宝宝', k.birth, i]), ...(j.elders ?? []).map((e): [string, string | undefined] => [elderName(e, j.elders!), e.lunar && `农历${e.lunar}`])];
   return all.filter((x): x is [string, string, ('bd' | 'nvBd' | number)?] => !!x[1]);
 }
-/** 和 TA 合适见的日子说不说：自己开过、关过的照他的；没动过的跟着每天一句。 */
-export const taOn = (r: RemindSet = readRemind()) => (r.ta ? r.ta === true : !!r.daily);
 /** 和 TA 合适见的那几晚（domain/duo.ts）；没存 TA、没填自己的、关掉了的没有。和每天一句同取一段日子的四格。 */
 async function taNotes(r: RemindSet, days: DigestDay[], j: Jia, ta: Ta | null = meetTa()) {
   const me = meBirth(j);

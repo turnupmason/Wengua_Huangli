@@ -15,6 +15,7 @@ import { zhuangQi, zuoqi } from '../src/domain/zuoqi';
 import Tools, { foldName, jieSay } from '../src/ui/dianji/Tools';
 import { shareCard } from '../src/ui/dianji/toolShare';
 import ChuxingTool from '../src/ui/dianji/tools/ChuxingTool';
+import { toolsSrc } from './toolsSrc';
 
 vi.mock('../src/ui/dianji/toolShare', async (orig) => ({ ...(await orig<typeof import('../src/ui/dianji/toolShare')>()), shareCard: vi.fn(async () => '') }));
 Element.prototype.scrollIntoView ??= () => {};
@@ -102,7 +103,7 @@ describe('做七排期：日子逐天数过，撞七只点出来', () => {
     expect(zhuangQi(zuoqi('2026-12-22')).map((x) => x.label)).toEqual(['二七']); // 1 月 4 日，冬月廿七
     expect(zhuangQi(zuoqi('2026-12-01')).map((x) => x.label)).toEqual(['五七']); // 1 月 4 日
     expect(zhuangQi(zuoqi('2026-12-24')).map((x) => x.date)).toEqual(['2027-02-03']); // 六七，腊月廿七
-    const src = readFileSync('src/ui/dianji/Tools.tsx', 'utf8');
+    const src = toolsSrc();
     expect(src).toContain('过世当天算第一天，头七是第七天，七七是第四十九天，百日是第一百天');
     // 只点出哪一次碰上、不说好坏；说清它是民间的说法（D-0047）
     expect(src).toContain('有的地方叫「撞七」。这是民间的说法，书上没有，各地讲究还相反，照家里长辈的做法。');
@@ -113,7 +114,7 @@ describe('做七排期：日子逐天数过，撞七只点出来', () => {
 });
 
 describe('古书论日、论年：结果页的小处', () => {
-  const src = readFileSync('src/ui/dianji/Tools.tsx', 'utf8');
+  const src = toolsSrc();
   it('分享出去的各条都不带句号（原来只有「老书里《董公》说大吉。」带）', () => {
     expect(src).toContain("booksSay.replace(/。$/, '')");
   });
@@ -145,7 +146,7 @@ describe('做七排期：发出去的图和字', () => {
     expect(words.at(-3)).toBe('三周年：2029年11月5日 周一（农历九月廿九），按农历过世那天算；那年农历九月只有 29 天，取月底');
     expect(words.at(-2)).toBe('过世当天算第一天，各地算法不同，请按家乡习惯');
     expect(words.at(-1)).toBe(`${location.origin}${location.pathname}#/tuisuan/zuoqi`); // 网页上是本站；App 里 shareBase 换成官网
-    expect(readFileSync('src/ui/dianji/Tools.tsx', 'utf8')).toContain('`${shareBase()}#/tuisuan/zuoqi`');
+    expect(toolsSrc()).toContain('`${shareBase()}#/tuisuan/zuoqi`');
   });
 });
 

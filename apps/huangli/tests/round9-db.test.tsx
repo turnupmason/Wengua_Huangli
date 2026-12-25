@@ -18,6 +18,7 @@ import { smallSay } from '../src/domain/plain';
 import { aliasOf, chongFamily, famWho, jiaNames, realNames, setWho, type Jia } from '../src/services/jia';
 import { toFanFor } from '../src/domain/fanti';
 import { oftenDefault } from '../src/ui/TodayView';
+import { toolsSrc } from './toolsSrc';
 
 const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
 const dayOf = (month: string, ev: Parameters<typeof eventMonth>[1], date: string, zhu?: Parameters<typeof eventMonth>[3]) => eventMonth(month, ev, undefined, zhu).days.find((d) => d.date === date)!;
@@ -205,7 +206,7 @@ describe('各组留下的几条（续）', () => {
     expect(src('ui/common.tsx')).toMatch(/const chose = !jia\.engaged \|\| !!jia\.lead;/);
   });
   it('w7-R2：房子朝向配日子一个人时写称呼', () => {
-    expect(src('ui/dianji/Tools.tsx')).toMatch(/const jw = jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '我家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
-    expect(src('ui/dianji/Tools.tsx')).not.toMatch(/'和我家'/);
+    expect(toolsSrc()).toMatch(/const jw = jia\.single && !typedBirth\(jia, ran\.birth\) \? jiaNames\(jia\)\[0\] : solo \? '你' : '我家';/); // 第九轮回归（v14-B2）：手填别人的生日说「你」
+    expect(toolsSrc()).not.toMatch(/'和我家'/);
   });
 });

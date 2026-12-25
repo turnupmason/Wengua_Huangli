@@ -444,7 +444,7 @@ function pageGo(html: string, modulesFor: (view: string) => string[], paths: (l:
   const frame = modulesFor('ToolPage'), of = (v: string) => paths(modulesFor(v).filter((f) => !frame.includes(f)));
   const js = `(function(){try{if(navigator.onLine===false)return;var m=/^#\\/(tuisuan|dianji|pro|wode)(?:\\/(?:tool\\/)?(\\w+))?/.exec(location.hash);if(!m)return;`
     + `var t={${tools.map(([id, f]) => `${id}:${of(f)}`).join()}},f=${paths(frame)},k=m[2]&&t[m[2]];`
-    + `(k?f.concat(k):m[1]==='pro'?${paths(modulesFor('ProView'))}:m[1]==='wode'?${paths(modulesFor('MineView'))}:f.concat(${of('DianjiView')})).forEach(function(n){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='anonymous';l.dataset.pageHint='1';l.href='./assets/'+n;document.head.appendChild(l)})}catch(_){}})()`;
+    + `(k?f.concat(k):m[1]==='pro'?${paths(modulesFor('ProView'))}:m[1]==='wode'?${paths(modulesFor('MineView'))}:f.concat(${of('DianjiView')})).forEach(function(n){var l=document.createElement('link');/css$/.test(n)?(l.rel='preload',l.as='style'):(l.rel='modulepreload',l.crossOrigin='anonymous');l.dataset.pageHint='1';l.href='./assets/'+n;document.head.appendChild(l)})}catch(_){}})()`;
   return html.replace('</head>', () => `<script>${js}</script></head>`);
 }
 /**
@@ -498,7 +498,7 @@ const swAssets: Plugin = {
     const later = ['ForMe', 'ShunCard', 'TaLine', 'WeekGo'].flatMap(modulesFor);
     const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
-    const entry = pageGo(html, modulesFor, paths).replace("'__PICK_MODULES__'", paths(pick))
+    const entry = pageGo(html, (v) => withStyles(modulesFor(v)), paths).replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))

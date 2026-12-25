@@ -3,7 +3,7 @@
  * 推算页、每月换月那天的提醒、手机日历用的是同一份，说的话都出自 domain/wojia.ts。
  */
 import { SHAN_RING } from '../domain/almanacShared';
-import { shareBase } from '../domain/calendarShare';
+import { shareBase } from '../domain/shareBase';
 import type { IcsDay } from '../domain/ics';
 import type { Notice } from '../domain/remind';
 import { changes, jieMonthOf, stepMonth, wojia, type Home, type Who } from '../domain/wojia';

@@ -19,7 +19,7 @@ import { CalendarButton } from '../../AddToCalendar';
 import { shareBase } from '../../../domain/shareBase';
 import { springOf, springYear } from '../../../services/spring';
 import { MonthlyCal } from '../../MonthlyCal';
-import { animalOf } from '../../common';
+import { animalOf } from '../../../domain/animalOf';
 
 type F = { who: string; birth: string; time: string; tz: string; byear: string; sex: '' | '男' | '女'; year: string };
 type Person = { name: string; birth?: string; time?: string; tz?: string; year?: number; sex?: '男' | '女' };

@@ -20,6 +20,7 @@ import { sealOf, shareImageContent } from '../src/domain/shareImage';
 import { ZUOQI_LABELS, zuoqi, zuoqiCaution } from '../src/domain/zuoqi';
 import { jielingOf } from '../src/ui/common';
 import { cardInk } from '../src/ui/dianji/toolShare';
+import { toolsSrc } from './toolsSrc';
 
 const TODAY = '2026-12-11';
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
@@ -58,7 +59,7 @@ const K13: Jia = { name: '张哥家', nanName: '张哥', nvName: '张嫂', birth
 
 describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另挑」', () => {
   it('做七排期点进来的每一次都带上叫法；只认这几个名字', () => {
-    expect(src('src/ui/dianji/Tools.tsx')).toContain('&zq=${encodeURIComponent(x.label)}');
+    expect(toolsSrc()).toContain('&zq=${encodeURIComponent(x.label)}');
     expect(zuoqi('2026-12-08').map((x) => x.label).every((l) => ZUOQI_LABELS.includes(l))).toBe(true);
     expect(pickSource).toMatch(/ZUOQI_LABELS\.includes\(z\) && initial\.date && initial\.event === 'jisi'/);
   });
@@ -104,7 +105,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
   it('做七分享图素色：灰墨框字、白底，不用红', () => {
     expect(cardInk({ sang: true })).toEqual({ ink: '#4a4a46', bg: '#fafaf8' });
     expect(cardInk({}).ink).toBe('#1d2c28'); // 合婚、解梦、起名：墨色，和今日、选日子分享图一致（2026-12-17 改版）；白事仍是灰
-    expect(src('src/ui/dianji/Tools.tsx')).toContain("file: '做七排期', sang: true");
+    expect(toolsSrc()).toContain("file: '做七排期', sang: true");
   });
 });
 
