@@ -164,7 +164,7 @@ describe('在国外过年，一周做一件（N34）', () => {
   it('给日历的：还没过、没做的每件一条，日期、标题、备注', async () => {
     const { abroadCal } = await import('../src/domain/abroadYear');
     const xs = abroadCal('2027-01-05', { tz: 'Europe/London' }, (k) => k === '年夜饭');
-    expect(xs.map((x) => x.date)).toEqual(['2027-01-05', '2027-01-18', '2027-01-25', '2027-01-30', '2027-02-01', '2027-02-03', '2027-02-05', '2027-02-06', '2027-02-07']);
+    expect(xs.map((x) => x.date)).toEqual(['2027-01-05', '2027-01-18', '2027-01-25', '2027-01-30', '2027-02-01', '2027-02-03', '2027-02-05', '2027-02-06', '2027-02-20']); // 元宵写正日子
     expect(xs[6]).toEqual({ date: '2027-02-05', title: '除夕：吃年夜饭，和家里视频', note: expect.stringContaining('下午 4 点') });
   });
   it('首页那两行：这周哪件；做好了收走，下周一换；除夕写国内零点是这边几点；国内没有；换年重来', async () => {
@@ -178,7 +178,8 @@ describe('在国外过年，一周做一件（N34）', () => {
     expect(abroadTodo('2026-12-23')).toBe('这周：回不回家，定下来');
     expect(at('2027-01-01')).toEqual(['这周：寄东西回家', '除夕还有 35 天，这周做一件']);
     expect(at('2027-02-05')).toEqual(['国内零点是这边下午 4 点', '今天除夕，国内零点是这边下午 4 点']);
-    expect(at('2027-02-05', 'America/Los_Angeles')[0]).toBe('国内零点是这边早上 8 点');
+    go('America/Los_Angeles', '2027-02-05T07:00:00');
+    expect(abroadTodo('2027-02-05')).toBe('国内零点是这边早上 8 点');
     expect(at('2027-02-05', 'Australia/Sydney')[0]).toBe('国内开饭是这边晚上 9 点');
     expect(at('2027-02-05', 'Asia/Tokyo')[0]).toBe('国内开饭是这边晚上 7 点');
     go('Europe/London', '2027-02-05T18:00:00'); // 国内零点已经过了
@@ -257,6 +258,15 @@ describe('在国外过年，一周做一件（N34）', () => {
     for (const q of ask) expect(to(q), q).toBe('#/guonian?solo=1');
     expect(searchEvents('过年', now).link?.label).toBe('过年安排：腊八到元宵哪天做什么');
     for (const q of ['一个人搬家', '过年搬家', '一个人旅行', '在国外结婚']) expect(to(q) ?? '', q).not.toContain('solo');
+  });
+  it('典籍检索搜「在国外过年」也指到这张', async () => {
+    const { default: DianjiView } = await import('../src/ui/dianji/DianjiView');
+    for (const [tz, q, href] of [['Europe/London', '在国外过年', '#/guonian'], ['Asia/Shanghai', '一个人过年', '#/guonian?solo=1']]) {
+      go(tz, '2026-12-23T10:00:00');
+      const { container } = render(createElement(DianjiView, { hash: `#/dianji/search?q=${encodeURIComponent(q)}`, entitlement: 'free', onRetryEntitlement: () => {} } as never));
+      await vi.waitFor(() => expect(container.querySelector(`.dj-hint a[href="${href}"]`)?.textContent).toContain('一周做一件'));
+      cleanup();
+    }
   });
   it('存一份带得走', async () => {
     const { exportAll, mineLines } = await import('../src/services/keep');

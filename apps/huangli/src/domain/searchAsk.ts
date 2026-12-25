@@ -121,7 +121,7 @@ const NUM = '一二三四五六七八九十';
 const YEAR = '过(?:大|新|个)?年|春节|新年|除夕|年夜饭', FAR = '国外|海外|异国|外国|他乡|在外|留学|不回[家国去]|没回[家国去]|回不[了去]|(?:自己)?一个人|独自|英国|美国|加拿大|澳洲|澳大利亚|新西兰|日本|韩国|新加坡|欧洲|德国|法国|伦敦|纽约|洛杉矶|多伦多|温哥华|悉尼|墨尔本|东京';
 const AWAY = new RegExp(`(?:${FAR})[^，。]{0,3}(?:${YEAR})|(?:${YEAR})[^，。]{0,3}(?:${FAR})`);
 const weekly = (): Go => (inChina() ? { href: '#/guonian?solo=1', label: '一个人过年：一周做一件' } : { href: '#/guonian', label: '在国外过年：一周做一件' });
-function away(q: string, now: Date): Asked | null {
+export function away(q: string, now: Date): Asked | null {
   if (!AWAY.test(q) || /机票|车票|搬家|结婚|旅游|旅行/.test(q)) return null;
   const eve = nextLunarDay(now, 12, 30);
   return { say: `${eve ? `除夕是${eve.slice(0, 4)}年${md(eve)}。` : ''}${inChina() ? '年夜饭吃什么、几天的菜、跟家里几点视频，一周做一件，做完点掉。' : '年夜饭约谁、寄东西回家、和家里几点视频，一周做一件，做完点掉。'}`, go: [weekly()] };

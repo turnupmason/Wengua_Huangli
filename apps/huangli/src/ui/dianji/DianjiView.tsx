@@ -19,6 +19,7 @@ import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '..
 import { AlmanacLock, lazyRetry, useRemote } from '../common';
 import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, SHI_RUN } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
+import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
 import { isCrisis } from '../../domain/qiuzhu';
 import { CrisisHelp } from '../CrisisHelp';
@@ -587,7 +588,8 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
   const notes = searchNotes(q);
-  const pick = pickOf(q);
+  const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
+  const pick = abroad ? null : pickOf(q);
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
@@ -616,13 +618,14 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
       {isCrisis(q) && <CrisisHelp /> /* 查书的照样看得到下面的结果（r28h-1） */}
-      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || gzq) && (
+      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
           {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，看个意思就好，不用怕。')}</span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
+          {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && <span>{tidy(['要给', pick.label, '挑日子：'])}<a href={`#/pick?e=${pick.id}`}>到选日子看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
           {gzq && <span>{tidy(['下一个', gzq, '日是 ', gzDay.slice(0, 4) === localDate().slice(0, 4) ? '' : `${gzDay.slice(0, 4)} 年 `, Number(gzDay.slice(5, 7)), ' 月 ', Number(gzDay.slice(8)), ' 日：'])}<a href={`#/today?d=${gzDay}&gz=${encodeURIComponent(`下一个${gzq}日`)}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a></span>}
           {notes.map((n) => <span key={n}>{n}</span>)}

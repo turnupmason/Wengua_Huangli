@@ -47,7 +47,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
     <ul className="home-rows">{xs.map((i) => (
       <li key={i.key}>
         <button type="button" className="home-open" aria-expanded={open === i.key} onClick={() => setOpen(open === i.key ? '' : i.key)}>
-          <span className="guonian-day"><span>{tidy(i.title)}</span><time dateTime={i.on}>{mdOf(i.on)}</time></span><span className="home-turn" aria-hidden="true">›</span>
+          <span className="guonian-day"><span>{tidy(i.title)}</span><time dateTime={i.day ?? i.on}>{mdOf(i.day ?? i.on)}</time></span><span className="home-turn" aria-hidden="true">›</span>
         </button>
         {open === i.key && <div className="home-more"><p>{tidy(i.how)}</p><div className="home-acts">{go(i)}<button type="button" onClick={() => done(i)}>做好了</button></div></div>}
       </li>
