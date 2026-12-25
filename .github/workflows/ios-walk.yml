@@ -1,6 +1,6 @@
 # 每一屏、每个结果页都在 iPhone 模拟器里走一遍（创始人 2026-12-24「别忘了 ios 软件的 UI 设计，排版，字体，颜色，大小，结构，乱不乱」）：
 # 真 Safari 与装进模拟器的真 App 各走几套，页面自己量排版（e2e/safari/），每屏从头截到尾。只连这台机器上的开发服务器，不登录、不付款。
-# 触发：推到 ios-walk/** 分支，或在 Actions 页手动运行。结果在 Artifacts「ios-walk-<套>」。
+# 触发：推到 ios-walk/** 分支（八套全走），或在 Actions 页手动运行（可只走几套、几屏；没点到的套不占 Mac）。结果在 Artifacts「ios-walk-<套>」。
 name: iOS 逐屏走一遍
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
           - { set: 免费, device: iPhone 17, qs: 'shots=2', look: light, member: free }
           - { set: App超大, device: iPhone 17, qs: 'fs=超大&shots=2', look: light, member: member, app: 1 }
           - { set: App深色, device: iPhone 17 Pro Max, qs: 'shots=2', look: dark, member: member, app: 1 }
-    runs-on: ${{ github.event.inputs.os || 'macos-26' }}
+    runs-on: ${{ (!github.event.inputs.sets || contains(format(',{0},', github.event.inputs.sets), format(',{0},', matrix.set))) && (github.event.inputs.os || 'macos-26') || 'ubuntu-latest' }}
     timeout-minutes: 240
     env:
       OUT: ${{ github.workspace }}/walk
@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p "$OUT"; sudo systemsetup -settimezone Asia/Shanghai >/dev/null 2>&1 || true
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -1)"
-          npm ci > "$OUT/npm.log" 2>&1
+          (npm ci > "$OUT/npm.log" 2>&1) & (HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen > "$OUT/brew.log" 2>&1) & wait
           git log -1 --format='走的提交：%H %s' | tee "$OUT/提交.txt"
       - name: 开发服务器
         if: env.RUN == 'true'
@@ -65,6 +65,12 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -40 > "$OUT/App编译.log"
           test -d build/Build/Products/Debug-iphonesimulator/App.app/public
+      - name: 编译关 Safari 提示的那段
+        if: env.RUN == 'true' && !matrix.app
+        run: |
+          (cd e2e/ios-store && xcodegen)
+          xcodebuild build-for-testing -project e2e/ios-store/StoreShots.xcodeproj -scheme StoreShots -destination 'generic/platform=iOS Simulator' -derivedDataPath buildtest CODE_SIGN_IDENTITY=- \
+            > "$OUT/检查编译.log" 2>&1 || { grep -E "error:" "$OUT/检查编译.log" | head; exit 1; }
       - name: 走一遍
         if: env.RUN == 'true'
         run: |
@@ -77,6 +83,7 @@ jobs:
           name: ios-walk-${{ matrix.set }}
           path: |
             walk/图/
+            walk/关提示/
             walk/*.txt
             walk/*.log
           retention-days: 14

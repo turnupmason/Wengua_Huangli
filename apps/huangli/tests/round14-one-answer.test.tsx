@@ -207,7 +207,7 @@ it.each(DUE)('当天不泼冷水：%s', async (_n, d, ls, say) => {
   for (const [k, v] of Object.entries({ ...ls, 'huangli.remind.v1': { daily: '08:00', picked: true, birth: true } })) localStorage.setItem(k, JSON.stringify(v));
   vi.setSystemTime(new Date(`${d}T07:10`));
   const c = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container;
-  await until(() => { expect(T(c, '.leaf-sum')).toContain(say); expect(T(c, '.leaf-hours')).not.toBe(''); expect(T(c, '.zl-sum')).not.toBe(''); });
+  await until(() => { expect(T(c, '.leaf-sum')).toContain(say); expect(T(c, '.leaf-hours')).not.toBe(''); expect(T(c, '.zl-sum') || T(c, '.today-hours .zl-lead')).toMatch(/平常办事|最好|出远门|照定好的时间去，不用看时辰/); /* 考试、看病、入职当天时辰盘先收着（30 天复测） */ });
   await syncRemind();
   const rang = phone.notices.filter((x) => new Date(x.schedule.at).toDateString() === new Date().toDateString()).map((x) => x.title + x.body).join('');
   const seen = ['.leaf-tags', '.leaf-sum', '.leaf-chong-top', '.leaf-hours', '.leaf-ji-lead', '.leaf-yiji .is-ji', '.today-often-head', '.zl-cap'].map((s) => T(c, s)).join('\n') + rang;
@@ -329,7 +329,7 @@ describe('甲组各条，一条一句', () => {
     localStorage.clear(); vi.setSystemTime(new Date('2026-12-29T10:00'));
     for (const [k, v] of Object.entries({ 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', single: true, birth: '1990-02-10' }] }, 'huangli.last.v1': { e: 'banjia', d: '2026-12-28' }, 'huangli.picked.v1': { zhuangxiu: ['2026-12-28'] }, 'huangli.often': ['banjia', 'titou'] })) localStorage.setItem(k, JSON.stringify(v));
     const c = render(<TodayView date="2026-12-29" onDate={() => {}} onPick={() => {}} />).container;
-    await until(() => expect(T(c, '.leaf-ahead')).toMatch(/接着看搬家，按装修两个月算：\D*3月\d+日/));
+    await until(() => expect(T(c, '.leaf-ahead')).toMatch(/接着看搬家，按装修两个月算：(?:2027年)?3月\d+日/));
     const day = /搬家(3月\d+日)/.exec(T(c, 'button.is-often'))?.[1];
     expect(day).toBeTruthy();
     expect(T(c, '.leaf-ahead')).toContain(day);

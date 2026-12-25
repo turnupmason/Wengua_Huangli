@@ -1271,15 +1271,21 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   }, [eventReady, autoPick, filtering, wkOnly, cert, holRegion, holMod, ptAvoid, eventKey, selected, rank]);
 
   // 2026-12-14（交互自查）：点「只看周末」这类筛选，上面的列表跟着变长变短，按钮会跳出手指下面；点完把按钮留在屏幕上原来的位置
-  const anchor = useRef<{ el: Element; top: number } | null>(null);
-  const hold = (el?: Element) => { if (el) anchor.current = { el, top: el.getBoundingClientRect().top }; };
+  // ms：翻月的资料晚到，上面那块还会再变一次高，多按住一会儿（连点 ‹ › 时按钮不跑）；自己一划就松开
+  const anchor = useRef<{ el: Element; top: number; until: number } | null>(null);
+  const hold = (el?: Element, ms = 0) => { if (el) anchor.current = { el, top: el.getBoundingClientRect().top, until: performance.now() + ms }; };
+  useEffect(() => {
+    const drop = () => { anchor.current = null; };
+    for (const x of ['touchmove', 'wheel', 'keydown']) window.addEventListener(x, drop, { passive: true });
+    return () => { for (const x of ['touchmove', 'wheel', 'keydown']) window.removeEventListener(x, drop); };
+  }, []);
   useLayoutEffect(() => {
     const a = anchor.current;
     if (!a) return;
-    const fix = () => { const d = a.el.isConnected ? a.el.getBoundingClientRect().top - a.top : 0; if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: 'instant' }); };
+    const fix = () => { const d = anchor.current === a && a.el.isConnected ? a.el.getBoundingClientRect().top - a.top : 0; if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: 'instant' }); };
     fix();
     // 筛选后选中日可能在下一轮渲染里改：再对一次
-    const r = requestAnimationFrame(() => { fix(); anchor.current = null; });
+    const r = requestAnimationFrame(() => { fix(); if (anchor.current === a && performance.now() > a.until) anchor.current = null; });
     return () => cancelAnimationFrame(r);
   });
   const changeWeekend = (on: boolean, el?: Element) => {
@@ -1489,7 +1495,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const flatSay = `${((b) => !!b && ((rows) => rows.some((r) => r.says === 'yes') && !rows.some((r) => r.says === 'no'))(bookRows(b.duizhao, b.judged, event as EventId, doL)) /* 和下面「几部说宜、几部说忌」同一处数（r11f-2） */)(teaserData?.best?.books) ? (zhu || couple ? `书上都说可以，按${zang ? '坟的坐向、生日' : zhu?.shan ? '填的生日、朝向' : '填的生日'}算差一些` : '书上都说可以，另有小不利') : '古书说法不一'}${flatGo(event)}`;
   const cardOpts: CardOpts = { ...(event === 'all' ? {} : cardBase(event, from)), sang: (d) => !!sangOn(todayStr, d) /* 忌日那天不往上推（N37g-1） */, ...(skipP ? { skip: skipP, skipWhy: (d) => (yearEnd('', d) ? '' /* 过年那几天上面另有一句 */ : event === 'zhuangxiu' && hol(d) && !hol(d)!.work ? `${hol(d)!.name}放假，先问师傅` : skipWhy(d)) } : {}), ...(awayDay ? { away: awayDay } : {}), month, today: todayStr, verb: event === 'banjia' ? '搬' : event === 'chuxing' ? '走' : '办', flatSay, h: hourNow, ...(event === 'titou' && cutDay ? { first: cutDay } : {}), ...(start ? { start } : {}), ...(restTo ? { since: restTo, ...(reno ? { sinceSay: '这个月还在装修' } : {}) } : bed && month === bed.from.slice(0, 7) ? { since: bed.from } : {}), home: event === 'chuxing' && /老家|回家|过年|返乡|回乡/.test(saidW), ...(event === 'chuxing' && /回娘家|回外家/.test(saidW) ? { niang: true } : {}), ...(kidFrom ? { kidMark } : {}), weekend: (d) => isWkend(d), todayFlat: selected === todayStr && freeDayTier === '平', ...(/过户|上牌/.test(saidW) ? { onlyWork: true } : {}) /* 车管所、房管局要上班日（r09c-1） */, ...(event !== 'all' && PARTNER_EV.has(event) && !snap ? { pals: true } : {}), ...(offWo ? { office: officeDay } : {}) };
   /** 已定那张卡的标题：隔了年的写年份，这一屏里就这一处写（r12-N7）；窄屏大字从年份后面断，不压着「定」字。 */
-  const fixedHead = (name: string, d: string) => <h3>{tidyUser(`${name}已定`)} <span style={{ display: 'inline-block', marginRight: '-.5em' }}>{[yearOf(d, todayStr), md(d)].map((x) => x && <span key={x} className="alm-nw">{x}</span>)}</span></h3> /* 一行放不下，整个日子换到下一行，年份不单留在上面；收口的括号右半格是空的，不占位 */;
+  const fixedHead = (name: string, d: string) => <h3 aria-level={2}>{tidyUser(`${name}已定`)} <span style={{ display: 'inline-block', marginRight: '-.5em' }}>{[yearOf(d, todayStr), md(d)].map((x) => x && <span key={x} className="alm-nw">{x}</span>)}</span></h3> /* 一行放不下，整个日子换到下一行，年份不单留在上面；收口的括号右半格是空的，不占位 */;
   /** 后面跟着「还有几天」的，十个月以内不写年份。 */
   const nearMd = (d: string) => `${yearOf(d, todayStr)}${md(d)}`;
   const cardOn = event !== 'all' && event !== 'jizao' && (entitlement === 'free' || member) && !!teaserData && !snap && !needKid && !SANG.has(event) && rowCard(event);
@@ -2450,7 +2456,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         else if (el.closest('.alm-grid:not(.as-list)')) goMonth(shiftMonth(month, step));
       }, (el) => el.closest<HTMLElement>('.leaf, .alm-grid:not(.as-list)'))} data-folded={folded || undefined} data-sang={SANG.has(event) || undefined}>
       {/* 页面要有 h1（第四轮 L-39） */}
-      <h1 className="sr">选日子</h1>
+      <h1 className="sr">{event === 'all' ? '选日子' : `${evL}哪天好`}</h1>
       <header className="alm-pagehead">
         <div>
           <h2>要办什么事？</h2>{/* 复审 g1-46：和今日页同一问法 */}
@@ -2558,7 +2564,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       <div className="alm-calwrap">
         <div className="alm-cal" ref={calRef}>
           <div className="alm-calhead">
-            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, -1))} disabled={month <= MIN_MONTH} aria-label="上个月">‹</button>
+            <button type="button" className="alm-nav" onClick={(e) => { hold(e.currentTarget, 1500); goMonth(shiftMonth(month, -1)); }} disabled={month <= MIN_MONTH} aria-label="上个月">‹</button>
             <div className="alm-ym">
               <span className="alm-ymsel" data-l={`${y}年${y === years[0] && years[1] - y > 1 ? '（最早能查）' : y === years[years.length - 1] && y - years[years.length - 2] > 1 ? '（最晚能查）' : ''}`}>
               <select value={y} onChange={(e) => goMonth(`${e.target.value}-${String(m).padStart(2, '0')}`)} aria-label="年">
@@ -2574,7 +2580,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </select>
               </span>
             </div>
-            <button type="button" className="alm-nav" onClick={() => goMonth(shiftMonth(month, 1))} disabled={month >= MAX_MONTH} aria-label="下个月">›</button>
+            <button type="button" className="alm-nav" onClick={(e) => { hold(e.currentTarget, 1500); goMonth(shiftMonth(month, 1)); }} disabled={month >= MAX_MONTH} aria-label="下个月">›</button>
             <button type="button" className="alm-today-btn" onClick={() => goDate(todayStr)} disabled={selected === todayStr}>今天</button>
             {!toolsOn && !plain && layoutBtn /* 复审 g1-40：没有别的动作时，「换成列表」不独占一行，放在「今天」旁边 */}
           </div>

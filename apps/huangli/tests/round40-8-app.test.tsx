@@ -150,14 +150,14 @@ describe('8.02 同一张日课单开在两个标签页', () => {
 });
 
 describe('8.09 只用键盘', () => {
-  it('分享图关了，焦点回到点开它的那颗按钮（画图时按钮变灰，焦点先掉过一回）', () => {
+  it('分享图关了，焦点回到点开它的那颗按钮（画图时按钮变灰，焦点先掉过一回）', async () => {
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }));
     const r = render(<><button type="button">分享这天</button><SharePreview /></>);
     const b = r.getByText('分享这天');
     b.focus(); b.blur();
     expect(document.activeElement).toBe(document.body);
     act(() => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'x.png', { type: 'image/png' }) })); });
-    fireEvent.keyDown(r.getByRole('dialog'), { key: 'Escape' });
+    fireEvent.keyDown(await r.findByRole('dialog', {}, { timeout: 20_000 }) /* 预览窗用到才下载 */, { key: 'Escape' });
     expect(document.activeElement).toBe(b);
   });
 });
@@ -167,7 +167,7 @@ describe('8.07 手快连点两下', () => {
   function List() {
     const [xs, setXs] = useState(['理发', '搬家', '装修']);
     const [n, setN] = useState(0);
-    return <><Feel />{xs.map((x) => <button key={x} type="button" aria-label={`去掉${x}`} onClick={() => setXs(xs.filter((v) => v !== x))}>×</button>)}<button key={`k${n}`} type="button" aria-label="后一天" onClick={() => setN(n + 1)}>{n}</button></>;
+    return <><Feel /><label data-testid="tick"><input type="checkbox" />清单里的一项</label>{xs.map((x) => <button key={x} type="button" aria-label={`去掉${x}`} onClick={() => setXs(xs.filter((v) => v !== x))}>×</button>)}<button key={`k${n}`} type="button" aria-label="后一天" onClick={() => setN(n + 1)}>{n}</button></>;
   }
   it('「去掉」连点只去掉一行；挪开手指、隔一会儿、用键盘，照样能接着去掉', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
@@ -177,6 +177,15 @@ describe('8.07 手快连点两下', () => {
     await new Promise((ok) => { setTimeout(ok, 400); });
     tap(r.getByLabelText('去掉搬家')); tap(r.getByLabelText('去掉装修'), 160);
     expect(left()).toEqual([]);
+  });
+  it('第二下落在补上来的勾选框上，也不算；头一下就点勾选框的照常', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    const r = render(<List />), box = r.getByRole('checkbox') as HTMLInputElement;
+    tap(r.getByLabelText('去掉理发')); tap(r.getByTestId('tick'));
+    expect(box.checked).toBe(false);
+    await new Promise((ok) => { setTimeout(ok, 400); });
+    tap(r.getByTestId('tick'));
+    expect(box.checked).toBe(true);
   });
   it('同一颗按钮（翻日子）连点多少下都算，哪怕它重画成新的一颗', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
