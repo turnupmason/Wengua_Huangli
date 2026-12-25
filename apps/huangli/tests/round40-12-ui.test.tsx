@@ -60,7 +60,7 @@ describe('古书里的××', () => {
   });
   it('检索：小年、祭灶、腊八先给这一屏；做梦的、别的不给', () => {
     const got = (q: string) => render(<JieFound q={q} />).container.querySelector('a')?.getAttribute('href');
-    expect(['小年', '祭灶', '腊八', '嫁娶', '梦见灶'].map(got)).toEqual([jieHash('小年'), jieHash('小年'), jieHash('腊八'), undefined, undefined]);
+    expect(['小年', '祭灶', '腊八', '花朝', '百花生日', '嫁娶', '梦见灶'].map(got)).toEqual([...['小年', '小年', '腊八', '花朝', '花朝'].map(jieHash), undefined, undefined]);
   });
   it('首页倒数点开：节日给一句带书名；日子对不上的（自己记的「小满生日」）不给', () => {
     const got = (name: string, date: string) => words(render(<JieMore name={name} date={date} />).container);
