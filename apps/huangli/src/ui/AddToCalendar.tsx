@@ -3,7 +3,7 @@ import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
 import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
-import { hasNativeBridge } from '../services/platform';
+import { TO_BROWSER, hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
 import { HUSH, isSecret } from '../domain/secret';
@@ -65,6 +65,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
       await navigator.share({ files: [file] });
       return '在弹出的单子里选「日历」；没有的话先「存储到文件」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
     }
+    if (inChat()) return `没能放进日历：这里打开的网页存不了文件。${TO_BROWSER}，再点一次就好。`; // 原来说「已下载」、还记成放过了，其实什么也没有
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
     a.download = file.name;

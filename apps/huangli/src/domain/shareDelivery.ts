@@ -1,4 +1,5 @@
 import { follow } from './fanti';
+import { inChat } from '../services/platform';
 
 /** 能分享文件就调系统分享（shared；取消给空），否则下载 PNG（saved，要提示一声，第四轮 E-25）。 */
 export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail' | ''> {
@@ -10,6 +11,7 @@ export async function deliverPng(file: File): Promise<'shared' | 'saved' | 'fail
       return (e as Error)?.name === 'AbortError' ? '' : 'fail'; // 取消不算失败
     }
   }
+  if (inChat()) return 'fail';
   try {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);

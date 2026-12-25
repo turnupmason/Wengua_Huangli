@@ -465,7 +465,7 @@ export function readAt(path: string): { line: number; percent: number } | null {
   } catch { return null; }
 }
 function keepReadAt(path: string, line: number, percent: number) {
-  const all: Record<string, [number, number]> = JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') ?? {};
+  let all: Record<string, [number, number]> = {}; try { all = { ...JSON.parse(localStorage.getItem(READ_DOCS) ?? '{}') }; } catch { /* 存坏了：重新记 */ }
   delete all[path]; // 重新放到最后：最久没读的排在最前，满了先去掉
   all[path] = [line, percent];
   const keys = Object.keys(all);

@@ -220,7 +220,7 @@ describe('8.02 存满了、存坏了、两个标签页、撤回', () => {
     expect(localStorage.getItem('huangli.picked.v1')).toBe(was);
   });
   it('日课单里夹了一张空的，别的照列', async () => {
-    const { loadCommissions, newCommission, saveCommission } = await import('../src/domain/pro');
+    const { deleteCommission, loadCommissions, newCommission, recentSheets, saveCommission } = await import('../src/domain/pro');
     const c = { ...newCommission('marriage', '2027-01'), client: '甲先生、乙女士（虚构）' };
     localStorage.setItem('huangli.pro.v1', JSON.stringify([null, c]));
     expect(loadCommissions().map((x) => x.client)).toEqual(['甲先生、乙女士（虚构）']);
@@ -228,9 +228,35 @@ describe('8.02 存满了、存坏了、两个标签页、撤回', () => {
     localStorage.setItem('huangli.pro.v1', 'null');
     expect(saveCommission(c)).toBe(true);
     expect(loadCommissions()).toHaveLength(1);
+    // 存到一半、缺了几栏的：不列（列了整页打不开），也不替人删
+    const half = { id: 'x', type: 'marriage', client: '丁女士（虚构）' };
+    localStorage.setItem('huangli.pro.v1', JSON.stringify([{}, half, c]));
+    expect(recentSheets().rows).toHaveLength(1);
+    expect(saveCommission({ ...c, client: '丙先生（虚构）' })).toBe(true);
+    expect(deleteCommission(c.id)).toBe(true);
+    expect(JSON.parse(localStorage.getItem('huangli.pro.v1')!)).toEqual([{}, half]);
   });
 });
 
+/** 十种存坏了的样子：空字、半截、别的东西、老版本格式。 */
+const BAD = ['', '{', 'null', '[]', '{}', '"x"', '7', '[null]', '[{}]', '{"a":null}', '{"sets":[null],"cur":0}', '{"2026-12-24":null}'];
+describe('8.02 记着的随便哪一项存坏了：当没填过，不把整页带倒', () => {
+  it.each(BAD)('坟向、过世的人、新人、为谁办、圈的日子存成 %s：每件事照样排得出', async (bad) => {
+    for (const k of ['huangli.wang', 'huangli.fen', 'huangli.zuoqi', 'huangli.couple', 'huangli.hunGz', 'huangli.restDays', 'huangli.who::titou', 'huangli.who::*', 'huangli.said', 'huangli.lingzheng', 'huangli.qiming.fav.v1', 'huangli.pro.v1']) localStorage.setItem(k, bad);
+    const { pickDefaultsFor, readCouple, readFen, readRest, readWang } = await import('../src/services/pickArgs');
+    const { EVENT_LIST } = await import('../src/domain/almanacShared');
+    const of = pickDefaultsFor({ birth: '1988-06-15', sex: '男', single: true }, '2026-12-24');
+    for (const e of EVENT_LIST) expect(of(e.id).wangGz, e.id).toBeUndefined();
+    expect([readWang(), readFen(), readRest(), readCouple()]).toEqual(['', '', [], { bride: '', groom: '', noWengGu: false, noFumu: false }]);
+    const { zaoDay } = await import('../src/ui/dianji/tools/AnzaoTool');
+    expect(zaoDay('2026-12-24')).toBe('');
+  });
+  it('存得好好的照样读回来', async () => {
+    localStorage.setItem('huangli.wang', '"1938-02-03"'); localStorage.setItem('huangli.fen', '"子"'); localStorage.setItem('huangli.restDays', '["2026-12-26",7]'); localStorage.setItem('huangli.couple', '{"bride":"午","groom":"子","noFumu":true}');
+    const { readCouple, readFen, readRest, readWang } = await import('../src/services/pickArgs');
+    expect([readWang(), readFen(), readRest(), readCouple()]).toEqual(['1938-02-03', '子', ['2026-12-26'], { bride: '午', groom: '子', noWengGu: false, noFumu: true }]);
+  });
+});
 describe('8.06 名字、数目极端的', () => {
   it('人情账带几角几分的，合计写到分', async () => {
     const { byWho } = await import('../src/services/gifts');
@@ -253,5 +279,29 @@ describe('8.06 名字、数目极端的', () => {
       expect(wrapRows((t) => [...wide.segment(t)].length, `小美${e}小美`, 3).join('|')).toContain(e);
       cleanup();
     }
+  });
+});
+
+describe('8.16 在微信里打开：存不了文件的，照实说，不当成存好了', () => {
+  const WX = 'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36 MicroMessenger/8.0.49.2600(0x28003133) WeChat/arm64';
+  beforeEach(() => { vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(WX); URL.createObjectURL ??= () => 'blob:x'; URL.revokeObjectURL ??= () => {}; });
+  it('认得微信、QQ、微博里打开的；浏览器自己的不算', async () => {
+    const { inChat } = await import('../src/services/platform');
+    expect(inChat()).toBe(true);
+    for (const [ua, yes] of [['Mozilla/5.0 (iPhone) AppleWebKit Mobile/15E148 QQ/9.1.0.0', true], ['Mozilla/5.0 (iPhone) Weibo (iPhone16,2__weibo__14)', true], ['Mozilla/5.0 (Linux; Android 13) Chrome/109 Mobile Safari/537.36 MQQBrowser/14.9', false], ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1', false]] as const) { vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua); expect(inChat(), ua).toBe(yes); }
+  });
+  it('放日历、存图、存备份：不点下载，不说「已下载」，不记成存过', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}), said: string[] = [], on = (e: Event) => void said.push(String((e as CustomEvent).detail));
+    window.addEventListener('huangli:said', on);
+    const { deliverIcs } = await import('../src/ui/AddToCalendar');
+    expect(await deliverIcs([{ title: '搬家', date: '2027-01-08', url: '' }], '搬家')).toMatch(/^没能放进日历.*在浏览器打开/);
+    const { deliverPng } = await import('../src/domain/shareDelivery');
+    expect(await deliverPng(new File(['x'], 'a.png', { type: 'image/png' }))).toBe('fail');
+    const { saveAll } = await import('../src/ui/KeepPanel');
+    expect(await saveAll()).toBe(false);
+    expect(said).toEqual([expect.stringMatching(/^没能存下来/)]);
+    expect(Object.keys(localStorage).filter((k) => /saved/.test(k))).toEqual([]);
+    expect(click).not.toHaveBeenCalled();
+    window.removeEventListener('huangli:said', on);
   });
 });

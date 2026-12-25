@@ -520,8 +520,7 @@ function ImportPanel({ list, onDone, word }: { word: string; list: Commission[];
       {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
       <p className="pro-why">{tidy(list.length ? '导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。' : '选以前导出的那个文件，先给你核对一遍，再存进来。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
-        saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
-        setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已发起下载，共 ${list.length} 份。请确认文件已保存。`);
+        void saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`).then((ok) => ok && setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已发起下载，共 ${list.length} 份。请确认文件已保存。`));
       }}>导出全部{word}</button>}
       <label>
         导入{word}文件
@@ -624,6 +623,12 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const [allRows, setAllRows] = useState(false);
   const route = parseProQuery(query);
   const open = list.find((c) => c.id === route.c) ?? null;
+  // 另一个标签页改了单子就跟着换，不然这页再改一笔会拿旧的整份盖回去；那边删了的，正开着的这份先留着
+  useEffect(() => {
+    const on = () => setList((was) => { const now = loadCommissions(), mine = was.find((c) => c.id === route.c); return mine && !now.some((c) => c.id === mine.id) ? [mine, ...now] : now; });
+    window.addEventListener('storage', on);
+    return () => window.removeEventListener('storage', on);
+  }, [route.c]);
   const sample = useRemote(route.sample ? 'pro-sample' : null, () => import('../domain/sampleSheet')).data?.SAMPLE;
   const [sampleRed, setSampleRed] = useState(false);
   const update = (c: Commission) => {
@@ -1725,8 +1730,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         {/* N40-3：定稿以后请人存一份；清掉的原因和「我的」同一句 */}
         {c.finals.length > 0 && !exported && <p className="pro-why">{tidy(`定稿只存在这台设备上，请导出一份存好。${safariWeb() ? `${CLEARED}。` : ''}没了，在「日课单」页底下导入就回来。`)}</p>}
         <button type="button" className="pro-later" onClick={() => {
-          saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
-          setExported(true);
+          void saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`).then((ok) => ok && setExported(true));
         }}>{tidy('导出这一份（存到本机）')}</button>
         {/* 同「导出全部委托」：说一声已发起下载 */}
         {exported && <p role="status">{tidy(hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」才算存好。' : '已发起下载。请确认文件已保存。')}</p>}

@@ -52,7 +52,7 @@ function nvYear(birth?: string, time?: string) {
 /** 第十轮 p17-3：日课单里定了安灶的日子，年份就按它（灶口朝哪边每年轮换，照今年装就反了）。 */
 export function zaoDay(today: string): string {
   const l = readLocal<{ choices?: Record<string, { date?: string }> }[]>('huangli.pro.v1');
-  return (Array.isArray(l) ? l : []).map((c) => c.choices?.anzao?.date ?? '').find((d) => d >= today) ?? '';
+  return (Array.isArray(l) ? l : []).map((c) => c?.choices?.anzao?.date ?? '').find((d) => d >= today) ?? '';
 }
 /** 「避开的日子」从哪天列起：单子上安灶定在这一年的，从那个月 1 号（第十轮 p17-N3：3 月装灶，列 1、2 月的没用）；别的从今天或那年立春（年份按立春换）。 */
 export const avoidFrom = (year: string, today: string, ke: string) => [today, ke && String(zaoYear(ke)) === year ? `${ke.slice(0, 8)}01` : lichunDay(Number(year))].sort()[1];
