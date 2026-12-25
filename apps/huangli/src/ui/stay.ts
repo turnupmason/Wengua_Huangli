@@ -24,15 +24,17 @@ export function useStay(root: RefObject<HTMLElement | null>) {
     const scrolled = () => {
       const by = scrollY - at;
       if (Math.abs(by) <= 1) return;
-      own = null; at = scrollY; rows = rows.map(([e, top]): Row => [e, top - by]).filter(([e, top]) => e.isConnected && top > 0 && top < innerHeight);
+      const cut = by < 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1; // 页变短，浏览器自己往回收的，不是人在滑
+      at = scrollY; rows = rows.map(([e, top]): Row => [e, top - by]).filter(([e, top]) => e.isConnected && top > 0 && top < innerHeight);
       if (!rows.length) mark();
-      soon();
+      if (!cut) { own = null; soon(); }
     };
     const fix = () => {
       scrolled();
       const row = rows.find(([e]) => e.isConnected), d = row ? row[0].getBoundingClientRect().top - row[1] : 0, sliding = touch || performance.now() - slid < 80;
       if (!sliding && Math.abs(d) >= 1) window.scrollBy({ top: d, behavior: 'instant' });
-      mark(!sliding && row === rows[0] ? row : undefined);
+      // 到页底滚不够的，就照现在的样子重新挑，不等页长了再拽回去
+      mark(!sliding && row && row === rows[0] && Math.abs(row[0].getBoundingClientRect().top - row[1]) <= 1 ? row : undefined);
     };
     const down = () => { touch = true; }, up = () => { touch = false; soon(); };
     const tap = (e: Event) => { own = (e.target as Element).closest?.('button, a, summary') ?? null; if (own) { clearTimeout(timer); mark(); } };
