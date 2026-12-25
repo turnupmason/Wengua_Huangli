@@ -2,14 +2,14 @@
  * 推算「出行看日子」：选日子（默认今天）、时刻与要去的方向（都可空）。结果先给一句结论（这天宜不宜出门、往哪边走更顺、几点出发），
  * 再一张八方图；《玉匣记》出行图与诸忌、鹤神、太白、日游神、日家八门、十二时都收在「展开」里。逻辑在 domain/chuxing.ts。
  */
-import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { tidy, tidyWords } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { FANG8, MEN_JI, bestFang, chuxing, dayVerdict, facing, fangTag, goodHours, shiFang, shiSay, type Chuxing, type Fang } from '../../../domain/chuxing';
 import { ZHI } from '../../../domain/ganzhi';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
-import { Bad, BadTime, Form, Live, ShareBar, Spend, TrialCtx, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
 import { goodSay, noHourSay, useOften } from '../../common';
 import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
@@ -85,7 +85,7 @@ export default function ChuxingTool() {
   const [now] = useState(nowParts);
   // 选日子里定了哪天出门的，自动带入，也不再叫他另挑（r08-31-2）
   const [trips] = useState(() => openDates(now.date).filter((x) => x.event === 'chuxing').map((x) => x.date)), fixedTrip = trips[0];
-  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ? fixedTrip : useContext(TrialCtx) ? '' : now.date /* 第十轮 p30-6：免费只有一次，日子空着请人自己选，别一点就用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' });
+  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ?? now.date /* p04-N6：多半就是问今天，一打开就填好；免费的当天随便改，不怕用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Chuxing | null>(null);
@@ -151,7 +151,7 @@ export default function ChuxingTool() {
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         /* 设计复审 g5-20：按钮下的注是写给做页面的人看的（大字和哪里同一等级），结果里已说，删去 */
       >
-        <Bad at={at('date')}><label>出门日子（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label>{!form.date && <button type="button" className="dj-inline" onClick={() => set({ date: now.date })}>就看今天</button>}</Bad>
+        <Bad at={at('date')}><label>出门日子（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
         <div className="dj-2col pro-wide">
         <label>几点出发（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <label>往哪边去（选填）

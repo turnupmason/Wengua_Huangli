@@ -83,8 +83,9 @@ export function hehunHead(g: number, n: number, b: number, noWed: boolean): stri
 export const hehunTone = (g: number, b: number): Tone | undefined => (!b ? (g ? 'ji' : undefined) : g > b ? 'ji' : 'ping');
 /** 命宫三等各有多常见：男女命宫九宫配九宫 81 种，上等 31、中等 30、下等 20（测试按配婚表数过）。 */
 export const GONG_OFTEN: Record<string, string> = { 上等: '十对里大约四对是这样', 中等: '十对里大约四对是这样', 下等: '四对里大约一对是这样' };
-/** 书里月份的叫法（还没一天天核对时用：免费试用、取不到）。 */
-export const HUN_BEST = '按《八字合婚》女方生肖的大利月';
+/** 书里月份的叫法（还没一天天核对时用：免费试用、取不到）。发给对方看的，不写节气月名、「未一天天核对」、站内路径（r14h-7）；没核对这件事页面上说。 */
+export const HUN_BEST = '按女方生肖的大利月';
+const noJie = (x: string) => x.replace(/（[^（）]*）$/, '');
 /**
  * 分享里的婚期一句。2026-12-16 创始人：书里「最合」的月份常常一天天细看没有上吉、次吉，
  * 婚期改以「选日子 › 婚嫁」逐日的等级为准（已含两人生肖、婚凶年、对新人不利的月份），书里的月份只作说明。
@@ -94,12 +95,12 @@ export const HUN_BEST = '按《八字合婚》女方生肖的大利月';
 export const guiyueOf = (d: string) => Math.abs(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonth()) === 7;
 export function hehunWhen(plan: HehunResult['plan'], found?: HunFound, near?: string | null): string[] {
   const say = (l: HunNear[]) => l.slice(0, 3).map((d) => `${cnDate(d.date)}（${d.tier}${guiyueOf(d.date) ? '，逢农历七月鬼月' : ''}）`).join('、');
-  if (found?.days.length) return [`宜婚的日子（选日子 › 婚嫁里最近的）：${say(hunPick(found).shown)}`];
+  if (found?.days.length) return [`最近宜婚的日子：${say(hunPick(found).shown)}`];
   if (found?.flat.length) return [`往后三年没有上吉、次吉的日子；最近「平」的日子：${say(hunPick(found).shown)}`];
   if (found) return [];
   // 第八轮三 H1：先说最近能办的（比书上大利月早），和页面同一个次序
-  const soon = near ? [`最近能办的月份（选日子 › 婚嫁里有次吉以上日子的）：${hunYm(near)}`] : near === null ? [] : plan.soon.length ? [`最近能办的月份（未一天天核对）：${plan.soon.join('；')}`] : [];
-  return [...soon, ...(plan.best.length ? [`${HUN_BEST}（未一天天核对）：${plan.best.slice(0, 2).join('；')}`] : [])];
+  const soon = near ? [`最近能办的月份：${hunYm(near)}`] : near === null ? [] : plan.soon.length ? [`最近能办的月份：${plan.soon.map(noJie).join('；')}`] : [];
+  return [...soon, ...(plan.best.length ? [`${HUN_BEST}：${plan.best.slice(0, 2).map(noJie).join('；')}`] : [])];
 }
 const hunYm = (m: string) => `${Number(m.slice(0, 4))}年${Number(m.slice(5))}月`;
 /**
@@ -191,7 +192,7 @@ export default function HehunTool() {
   const animal = (gz: string) => ANIMALS[ZHI.indexOf(gz[1])];
   const failed = !free && found === false;
   const when = (r: HehunResult) => married || love ? [] : failed
-    ? ['婚期未核对，请到「选日子」查询。']
+    ? []
     : [...hehunWhen(r.plan, free ? undefined : found || undefined, free && freeNear !== false ? freeNear : undefined), ...((s) => (s ? [`${s}。`] : []))(hunDownSay(hunDown(r.plan, !free && found ? hunPick(found).shown.slice(0, 3).map((d) => d.date) : freeNear ? [`${freeNear}-28`] : [])))];
   /** 第十轮 p24-1、p11-1：和「选日子 › 婚嫁」同一份参数（pickArgs），两页同一天才是同一个等级；婚期从两人都能登记那天起（p05-2）。 */
   const hunArgs = (r: HehunResult, f: typeof form) => {
@@ -364,7 +365,7 @@ export default function HehunTool() {
             lines: [...facts.filter((x) => !love || x.v !== '凶').map((x) => `${x.label}${x.v === '吉' || x.v === '凶' ? `（${ROW_SAY[x.v]}）` : ''}：${x.short.replace(/^两人的生日/, '')}`), !love && /相冲|相害|相刑/.test(item('属相合婚')?.short ?? '') && '生肖只看出生年，是合婚里最粗的一层', ...when(res)].filter((x): x is string => !!x),
           };
           /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
-          const copyOut = async () => setShared(await copyWords(['八字合婚（问卦•黄历）', out.big, out.sub, ...out.lines, ...(love || married ? [] : ['具体哪一天，以「选日子 › 婚嫁」为准']), `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/hehun`].join('\n')));
+          const copyOut = async () => setShared(await copyWords(['八字合婚（问卦•黄历）', out.big, out.sub, ...out.lines, ...(love || married ? [] : ['具体哪一天，还要按两人的生日一天天挑']), `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/hehun`].join('\n')));
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算
             ran.md === ran.fd && `男方、女方填的出生日期一样（${Number(ran.md.slice(0, 4))}年${Number(ran.md.slice(5, 7))}月${Number(ran.md.slice(8, 10))}日），请看看是不是填错了；确实同一天生的，结果照常。`,

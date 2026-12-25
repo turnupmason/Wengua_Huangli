@@ -230,7 +230,7 @@ describe('宿曜本命宿', () => {
     const b = await go('2026-12-26'); // 今年的不写年份
     expect(b.s).toMatch(/\n12月26日：/); expect(b.s).not.toContain('2026年');
   });
-  it('超大字也排得下：三九表首行写「第一位」、命业胎各在宿名下面，四列等分；标题在逗号后折；「以选日子为准」不拆', async () => {
+  it('超大字也排得下：三九表首行写「第一位」、命业胎各在宿名下面，四列等分；标题在逗号后折', async () => {
     const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿是'));
     const t = c.querySelector('.dj-table.is-compact')!, first = [...t.querySelectorAll('tbody tr')[0].children];
     expect(first[0].textContent).toBe('第一位'); expect(first.slice(1).map((x) => x.querySelector('.dj-cell-src')!.textContent)).toEqual(['命', '业', '胎']);
@@ -240,7 +240,6 @@ describe('宿曜本命宿', () => {
     expect(hd.map((x) => x.textContent)).toEqual(['参宿', '（参读 shēn）']);
     expect(hd[0].lastElementChild!.className).toBe('zw zh'); expect(hd[1].firstElementChild!.className).toBe('pq-l'); expect(hd[1].firstElementChild!.textContent).toBe('（');
     expect([...c.querySelectorAll('h3.dj-h .alm-nw')].map((x) => x.textContent)).toEqual([expect.stringMatching(/起一周，$/), '宿曜说宜不宜']);
-    expect([...c.querySelectorAll('.dj-ans-rows small .alm-nw')].map((x) => x.textContent)).toContain('以选日子为准');
     expect([...c.querySelectorAll('.dj-more2 > summary')].map((x) => x.textContent).join()).not.toContain('卷上、卷下）'); // 折叠标题收短，卷上卷下在里面分开写
   });
   it('有「可以这样用」：这一周哪天顺、哪天要缓，照经里各位的宜忌说，和下面一周表同一份；大事以选日子为准（D-0047 第 45 条追加）', async () => {
@@ -251,9 +250,9 @@ describe('宿曜本命宿', () => {
     const todo = [...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent ?? '');
     // 参宿的人，12 月 24 日起七天落在 安、危、成、坏、友、亲、业（手算：从参数到当天的宿，除以九看余数）
     expect(todo).toEqual([
-      '这一周对你顺的日子：今天、12月26日、12月28日、12月29日（落在「安」「成」「友」「亲」位）；今天宜收拾屋子。',
+      '这一周对你顺的日子：今天、12月26日、28日、29日（落在「安」「成」「友」「亲」位）；今天宜收拾屋子。',
       '12月27日要缓一缓（落在「坏」位）：书上说不宜出远门、搬家、谈生意、谈婚事、做新衣服、理发、剪指甲；已经定好的照常去，不用怕。',
-      '搬家、签约这类能选日子的大事，以「选日子」为准；宿曜当多一个参考就好。',
+      '理发、搬家、签约、出远门这些能选日子的事，以「选日子」为准；宿曜多一个参考就好。',
     ]);
     // 和一周表同一份：表里标「宜」的就是那四天，标「不宜」的就是那一天
     const rows = [...c.querySelectorAll('.dj-tt li')].map((li) => [li.querySelector('b')!.textContent!.replace(/\s.*/, ''), li.firstElementChild!.textContent]);
@@ -268,7 +267,7 @@ describe('宿曜本命宿', () => {
   it('没连上网、还没和黄历对过的：「可以这样用」不点哪天顺哪天缓，只留「以选日子为准」那句', async () => {
     const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/));
     await waitFor(() => expect(text(c)).toContain('没连上网'));
-    expect([...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent)).toEqual(['搬家、签约这类能选日子的大事，以「选日子」为准；宿曜当多一个参考就好。']);
+    expect([...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent)).toEqual(['理发、搬家、签约、出远门这些能选日子的事，以「选日子」为准；宿曜多一个参考就好。']);
   });
   it('本命宿只看农历月日，不看出生时刻和出生地（登记如此）：手算对过', () => {
     // 四月望宿是心：初七往回数 8 宿是星，初八是张；经文例「二月五日生」属毕
@@ -300,7 +299,7 @@ describe('宿曜本命宿', () => {
   });
   it('断网又没存过：不说「和黄历对过」，给一个重试', () => {
     const src = root('src/ui/dianji/tools/SuyaoTool.tsx');
-    expect(src).toContain("off ? '仅供参考；没连上网，还没和黄历对过。' : '仅供参考，和黄历说反的没有列。'");
+    expect(src).toContain("off ? '没连上网，还没和黄历对过。' : '和黄历说反的没有列。'");
     expect(src).toMatch(/off \? <>\{tidy\('没连上网，上面只是经书的说法，还没和黄历对过；要办这些事，以选日子为准。'\)\}<button type="button" className="dj-inline" onClick=\{weekTiers\.retry\}>重试<\/button>/);
   });
   it('出处的写法：第四十轮起只在页底写一处，结果里不再另写', () => {

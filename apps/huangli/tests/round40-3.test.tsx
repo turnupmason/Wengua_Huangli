@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAlmanacRequest } from '../server/almanac';
 import { dreamText } from '../src/domain/dream';
 import { dreamThemes, lastSame, lastSay } from '../src/domain/dreamPlain';
-import { XIU27, jiaoSay, relation } from '../src/domain/suyao';
+import { XIU27, dayFor, jiaoSay, personOf, relation } from '../src/domain/suyao';
+import { CHONG, dayGz } from '../src/domain/ganzhi';
+import { aheadDay } from '../src/services/ahead';
+import { yearGz } from '../src/services/jia';
 import { onlyBest } from '../src/domain/rank';
 import { fetchOften } from '../src/services/api';
 import { loadStore } from '../src/services/jia';
@@ -186,4 +189,65 @@ it('出处一行：书名点开就是那本，线只画在书名字底下', () =
   expect(as.map((a) => a.textContent)).toEqual(['《玉匣记》', '《宿曜经》']);
   for (const a of as) { expect(a.getAttribute('href')).toMatch(/^#\/dianji\/book\?b=B\d{3}/); expect(a.querySelector('u')!.textContent).not.toMatch(/[《》]/); }
   expect(c.textContent).toBe('出处：《玉匣记》《宿曜经》《没有登记的书》。');
+});
+
+describe('宿曜：冲本人的那天不算「对你顺」（r25h-1）；从「这一周哪天对你顺」来的先答哪天（r25h-3）', () => {
+  const JI = ['荣', '安', '成', '友', '亲'];
+  /** 马年生、12月28日（丙子）落在宿曜说顺的那几位：首页这天写「冲你」。 */
+  const her = Array.from({ length: 300 }, (_, i) => new Date(Date.UTC(2002, 2, 1 + i)).toISOString().slice(0, 10)).find((b) => JI.includes(dayFor(personOf(b).xiu, '2026-12-28').pos.name) && JI.includes(dayFor(personOf(b).xiu, '2026-12-26').pos.name))!;
+  const todo = () => [...document.querySelectorAll('.dj-todo li')].map((x) => bare(x.textContent ?? ''));
+  it('那天从「顺的日子」里拿出来单说一句，一周表里也不标「宜」', async () => {
+    expect(CHONG(yearGz(her)![1])).toBe(dayGz('2026-12-28')[1]);
+    at('2026-12-25T10:05');
+    jia({ single: true, birth: her });
+    open('suyao');
+    await press('看本命宿');
+    await waitFor(() => expect(todo().join()).toContain('顺的日子'), { timeout: 15000 });
+    expect(todo()[0]).not.toContain('28日');
+    expect(todo()[1]).toBe('12月28日宿曜说顺，可黄历说冲你，要紧的事别放那天。');
+    const row = [...document.querySelectorAll('.dj-tt li')].find((x) => x.textContent!.includes('12月28日'))!;
+    expect(row.firstElementChild!.textContent).toBe('平');
+    expect(bare(row.textContent!)).toContain('可黄历说冲你');
+  });
+  it('存过生日的打开就出结果，大字先写哪几天顺；上次一起看的那个人带着，删掉了的不带', async () => {
+    at('2026-12-25T10:05');
+    jia({ single: true, birth: her });
+    localStorage.setItem('huangli.ta.v1', JSON.stringify({ name: '小宇', birth: '1995-03-12' }));
+    localStorage.setItem('huangli.suyao.last', '1995-03-12');
+    location.hash = '#/tuisuan/suyao?week=1';
+    open('suyao');
+    await until(/^这一周对你顺：/);
+    await waitFor(() => expect(result()).toMatch(/12月28日宿曜说顺，可黄历说冲你/), { timeout: 15000 });
+    expect(result()).toContain('你们两人');
+    cleanup();
+    drafts.clear();
+    localStorage.removeItem('huangli.ta.v1');
+    open('suyao');
+    await until(/^这一周对你顺：/);
+    expect(result()).not.toContain('你们两人');
+  });
+});
+
+describe('房子朝向配日子：这个月没有的，当场给往后最近的（r17h-4）', () => {
+  it('和选日子同一处算；不合的全在人身上，也说一声大门没事', async () => {
+    jia({ single: true, birth: '1991-08-15', shan: '子' });
+    open('zuoxiang');
+    fireEvent.change(screen.getByLabelText('要办的事'), { target: { value: 'anchuang' } });
+    fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2026-12-26' } });
+    await press('测算');
+    await until(/12月剩下的日子里没有合适的/);
+    const near = (await aheadDay('2026-12-24', 'anchuang', loadStore().sets[0], '2026-12-24'))!, md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+    expect(document.querySelector('.dj-todo a')!.getAttribute('href')).toBe(`#/pick?e=anchuang&m=${near.d.slice(0, 7)}&d=${near.d}`);
+    expect(result()).toContain(near.best ? `最近${md(near.d)}` : `最近的好日子是${md(near.d)}`);
+    expect(result()).toContain('这天有三处不合，都在人身上；大门朝南，没有不合');
+  });
+});
+
+describe('出行（p04-N6）', () => {
+  it('一打开就填好今天，直接点就出结果', async () => {
+    open('chuxing');
+    await press('看出行');
+    await until(/12月24日/);
+    expect(bare(document.body.textContent!)).not.toContain('请先选出门的日子');
+  });
 });

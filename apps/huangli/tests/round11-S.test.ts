@@ -30,7 +30,7 @@ import { nextLunarDay } from '../src/domain/searchAsk';
 import { keepSaid, saidOf } from '../src/services/pickArgs';
 
 const NOW11 = new Date(2026, 11, 22, 10);
-const links = (q: string) => { const r = searchEvents(q, NOW11); return [r.link, ...(r.more ?? [])].flatMap((l) => (l ? [l.href] : [])); };
+const links = (q: string) => { const r = searchEvents(q, NOW11); return [r.link, ...(r.more ?? [])].flatMap((l) => (l ? [l.href.replace('?week=1', '') /* 宿曜那条带着「先答哪天顺」（r25h-3） */] : [])); };
 const got = (q: string) => searchEvents(q, NOW11).hits.map((h) => h.id);
 describe('第十一轮：搜索也认「想知道什么」', () => {
   it.each([
