@@ -25,7 +25,7 @@ final class WidgetCheck: XCTestCase {
     /// 桌面上没有哪一行截成「…」。
     func whole(_ name: String) {
         guard let image = XCUIScreen.main.screenshot().image.cgImage else { return }
-        XCTAssertEqual(Self.cut(image).filter { !$0.contains("Apple Intelligence") } /* 系统自己那条通知 */, [], "\(name)：有字没写完")
+        XCTAssertEqual(Self.cut(image).filter { !$0.contains("Apple") } /* 系统自己那条通知（「Apple 智能已就绪…」），不是我们的字 */, [], "\(name)：有字没写完")
     }
     /// 先拿一张真截过字的（商店图第一版）试认字灵不灵：认不出来，后面全绿也不作数。
     func test0Eyes() throws {
@@ -76,7 +76,8 @@ final class WidgetCheck: XCTestCase {
         sleep(4)
         shot("3-已打开")
         XCUIDevice.shared.press(.home)
-        let banner = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "农历", "周")).firstMatch
+        // 傍晚跑的，每天那句和「初一十五的提醒设好了」并成一条，标题是后一句（2026-12-25 那趟：响了，没认出来）
+        let banner = home.descendants(matching: .any).matching(NSPredicate(format: "(label CONTAINS '农历' AND label CONTAINS '周') OR label CONTAINS '提醒设好了'")).firstMatch
         XCTAssertTrue(banner.waitForExistence(timeout: 240), "提醒没有到")
         shot("4-提醒来了")
         banner.tap()

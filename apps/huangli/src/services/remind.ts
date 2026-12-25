@@ -62,7 +62,7 @@ function setNote(r: RemindSet, at: string, all: { date: string; what: string; k:
   const want = asked().setk, k = (want === 'gods' || want === 'ya' || want === 'moon') && (want === 'gods' ? r.gods?.length : r[want]) ? want : r.moon ? 'moon' : r.ya ? 'ya' : 'gods', days = all.filter((v) => v.k === k);
   const [x] = [...days].sort((a, b) => (a.date < b.date ? -1 : 1)).filter((v) => `${eve(v.date)}T${k === 'moon' && r.moonAt || '20:00'}` > at);
   if (!x || eve(x.date) === set.slice(0, 10)) return [];
-  return [{ rank: 2, at: set, title: `${{ moon: '初一十五', ya: '做牙', gods: '拜神' }[k]}的提醒设好了`, body: `下次 ${Number(eve(x.date).slice(5, 7))}月${Number(eve(x.date).slice(8))}日${k === 'moon' && r.moonAt ? ` ${r.moonAt} ` : '晚上 8 点'}说：明天是${x.what}。`, hash: '#/tixing?to=moon' }];
+  return [{ rank: 2, at: set, title: `${{ moon: '初一十五', ya: '做牙', gods: '拜神' }[k]}的提醒设好了`, body: `下次响是 ${Number(eve(x.date).slice(5, 7))}月${Number(eve(x.date).slice(8))}日${k === 'moon' && r.moonAt ? ` ${r.moonAt} ` : '晚上 8 点'}，${x.what.replace('，', '')}的前一晚。` /* 这条常和「……明天可以」并成一条，不写「明天是腊月初一」：连着读成明天就是（33-6） */, hash: '#/tixing?to=moon' }];
 }
 /** 初一十五、神诞头一回是哪天晚上响：「1月7日晚上 8 点」。 */
 export async function firstEve(p: Pick<RemindSet, 'moon' | 'ya' | 'gods'>): Promise<string> {
@@ -211,18 +211,26 @@ export async function permission(ask = false): Promise<'granted' | 'denied' | 'p
 const RETRY = [1, 5, 15].map((m) => m * 60_000);
 let tries = 0, again = 0;
 let running: Promise<void> = Promise.resolve();
-/** 重排全部提醒、刷新小组件。一次一趟，后来的排在后面。 */
-export function syncRemind(): Promise<void> {
+/** 每天一句最多等这么久：网慢时先把不靠它的（定好的日子、初一十五）排进手机，取到了再重排一遍。允许完就离开 App 的，不能一条没有（33-6）。 */
+const WAIT = 2000;
+/** 重排全部提醒、刷新小组件。一次一趟，后来的排在后面。got：等晚了才取到的每天一句。 */
+export function syncRemind(got?: DigestDay[]): Promise<void> {
   if (!hasNativeBridge()) return Promise.resolve();
-  return (running = running.then(run, run));
+  const go = () => run(got);
+  return (running = running.then(go, go));
 }
-async function run() {
+async function run(got?: DigestDay[]) {
   const r = readRemind();
   const today = nowClock().day;
   const j = jiaNow();
   let days: DigestDay[] = [], talks: Talk[] = [];
   window.clearTimeout(again);
-  try { days = await myDigest(true); tries = 0; } catch { again = window.setTimeout(() => void syncRemind().catch(() => {}), RETRY[Math.min(tries++, RETRY.length - 1)]); }
+  const ask = got ? Promise.resolve(got) : myDigest(true);
+  let late = 0;
+  try { days = await Promise.race([ask, new Promise<never>((_, no) => { late = window.setTimeout(no, WAIT); })]); tries = 0; } catch {
+    ask.then((xs) => syncRemind(xs), () => { window.clearTimeout(again); again = window.setTimeout(() => void syncRemind().catch(() => {}), RETRY[Math.min(tries++, RETRY.length - 1)]); }).catch(() => {});
+  }
+  window.clearTimeout(late);
   if (days.length) {
     const home = await import('./homePlan').then((m) => m.homeAll(today, j), () => []);
     talks = await soft(() => myTalks(days), []);
@@ -250,12 +258,14 @@ async function run() {
 export function startRemind() {
   if (!hasNativeBridge()) return;
   let t = 0;
-  const soon = () => { window.clearTimeout(t); t = window.setTimeout(() => void syncRemind().catch(() => {}), 1200); };
+  const now = () => { window.clearTimeout(t); t = 0; void syncRemind().catch(() => {}); };
+  const soon = () => { window.clearTimeout(t); t = window.setTimeout(now, 1200); };
   for (const e of [EVT, 'huangli:picked', 'huangli:jia', 'huangli:lang', 'huangli:family', 'huangli:after', 'huangli:ta', 'huangli:drive', 'huangli:follow']) window.addEventListener(e, soon);
   for (const e of [FAMILY_EVT, 'huangli:ta']) window.addEventListener(e, () => void birthOn());
   window.addEventListener('huangli:picked', () => void pickOn());
   void birthOn();
   window.addEventListener('online', soon);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
+  // 改完就离开 App 的：还等着的那一趟当场排，App 一停住就排不了了
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); else if (t) now(); });
   soon();
 }

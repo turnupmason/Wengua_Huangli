@@ -135,7 +135,7 @@ jobs:
             xcrun simctl shutdown "$udid" || true
             boot "$phone" || { bad="$bad $phone"; continue; }
             if on 机型; then check "$phone" test1Open test2Small test3Medium test4Tear; fi
-            if [ -n "$se" ] && on 不允许; then check 不允许 testDenied testKeys; fi # 这台没问过通知，正好点「不允许」；屏最小，键盘最容易挡
+            if [ -n "$se" ] && on 不允许; then check 不允许 testDenied testDeniedCalendar testKeys; fi # 这台没问过通知，正好点「不允许」；屏最小，键盘最容易挡
           done
           echo "没过的：${bad:-没有}"
           [ -z "$bad" ] && test -s "$OUT/almanac.json"

@@ -166,3 +166,47 @@ describe('6.07 日历点了不允许', () => {
     vi.doUnmock('@capacitor/core');
   });
 });
+
+describe('允许通知以后马上离开 App', () => {
+  /** 接口一直没答上（answer 前）的手机；schedule 排进 kept。 */
+  const phone = async () => {
+    type N = { id: number; title: string; body: string; schedule: { at: Date } };
+    const kept: N[] = [];
+    vi.doMock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), getPending: async () => ({ notifications: kept }), cancel: async (o: { notifications: { id: number }[] }) => { for (const x of o.notifications) kept.splice(kept.findIndex((n) => n.id === x.id), 1); }, schedule: async (o: { notifications: N[] }) => { kept.push(...o.notifications); return o; } } }));
+    let answer = () => {};
+    const { digestOf } = await import('../server/digest');
+    const day = (n: number) => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    vi.stubGlobal('fetch', vi.fn((u: string) => (String(u).includes('/digest') ? new Promise((ok) => { answer = () => ok(new Response(JSON.stringify({ days: digestOf(day(0), 35) }), { headers: { 'content-type': 'application/json' } })); }) : Promise.reject(new TypeError('Load failed')))));
+    localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: day(12) }));
+    native(true);
+    return { kept, day, answer: () => answer() };
+  };
+  it('网慢，每天一句还没取到：定好的日子先排进手机；取到了再把每天一句补上，不重', async () => {
+    const { kept, answer } = await phone();
+    const { turnOn } = await import('../src/services/remind');
+    expect(await turnOn({ picked: true, daily: '08:00' })).toBe(true);
+    await waitFor(() => expect(kept.some((n) => /搬家/.test(n.title))).toBe(true), { timeout: 8000 });
+    expect(kept.some((n) => /农历/.test(n.title))).toBe(false);
+    answer();
+    await waitFor(() => expect(kept.filter((n) => /农历/.test(n.title)).length).toBeGreaterThan(20), { timeout: 15000 });
+    expect(new Set(kept.map((n) => +new Date(n.schedule.at))).size).toBe(kept.length);
+    vi.doUnmock('@capacitor/local-notifications');
+  }, 40_000);
+  it('改完一秒内就切出去：等着的那一趟当场排，不等 1.2 秒', async () => {
+    const { answer } = await phone();
+    localStorage.setItem('huangli.remind.v1', JSON.stringify({ picked: true }));
+    const { startRemind } = await import('../src/services/remind');
+    const asks = () => vi.mocked(fetch).mock.calls.filter(([u]) => String(u).includes('/digest')).length;
+    const hide = (on: boolean) => { vi.spyOn(document, 'hidden', 'get').mockReturnValue(on); document.dispatchEvent(new Event('visibilitychange')); };
+    startRemind();
+    expect(asks()).toBe(0);
+    hide(true);
+    await act(async () => { await new Promise((ok) => setTimeout(ok, 300)); });
+    expect(asks()).toBe(1);
+    hide(true); // 没有等着的，再切出去不多排一趟
+    await act(async () => { await new Promise((ok) => setTimeout(ok, 100)); });
+    expect(asks()).toBe(1);
+    answer();
+    vi.doUnmock('@capacitor/local-notifications');
+  });
+});

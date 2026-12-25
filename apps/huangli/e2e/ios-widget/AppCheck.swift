@@ -102,17 +102,30 @@ extension WidgetCheck {
         XCTAssertTrue(says("字号第\(want)档"), "手机字调大了，App 没跟到第 \(want) 档")
     }
 
-    /// 通知、日历都点不允许：照实说，点得到手机设置；在设置里打开通知再回来，那句自己消掉。要一台没问过的手机。
+    private var settings: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.Preferences") }
+    /// 系统问的时候点「不允许」。
+    private func deny(_ name: String) -> Bool {
+        let no = home.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
+        guard no.waitForExistence(timeout: 15) else { shot("36-\(name)-没问"); XCTFail("\(name)：系统没问"); return false }
+        shot("36-\(name)-系统问")
+        no.tap()
+        sleep(3)
+        shot("36-\(name)-不允许")
+        return true
+    }
+    /// 点「打开手机设置」，看有没有落到该落的那一页（words）。
+    private func toSettings(_ name: String, _ words: [String]) -> Bool {
+        guard let go = hit(app, ["打开手机设置"], 5) else { shot("36-\(name)-没按钮"); XCTFail("\(name)：眼前没有「打开手机设置」"); return false }
+        go.tap()
+        guard settings.wait(for: .runningForeground, timeout: 60) /* 云端机器慢时 20 秒还没起来 */ else { XCTFail("\(name)：没跳到手机设置"); return false }
+        let there = hit(settings, words, 30) != nil
+        shot("36-\(name)-手机设置")
+        return there
+    }
+
+    /// 通知点不允许：照实说，点得到手机设置；在设置里打开再回来，那句自己消掉。要一台没问过的手机。
     func testDenied() {
-        func deny(_ name: String) -> Bool {
-            let no = home.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
-            guard no.waitForExistence(timeout: 15) else { shot("36-\(name)-没问"); XCTFail("\(name)：系统没问"); return false }
-            shot("36-\(name)-系统问")
-            no.tap()
-            sleep(3)
-            shot("36-\(name)-不允许")
-            return true
-        }
+        XCTAssertEqual(UIApplication.openNotificationSettingsURLString, "app-settings:notifications", "苹果改了这个地址，页面（NoNotify.tsx）要跟着改")
         open("#/tixing", Self.probe)
         let moon = app.switches.containing(NSPredicate(format: "label CONTAINS %@", "初一")).firstMatch
         XCTAssertTrue(moon.waitForExistence(timeout: 60), "提醒页没出来")
@@ -120,15 +133,12 @@ extension WidgetCheck {
         moon.tap()
         guard deny("通知") else { return }
         XCTAssertTrue(says("说了通知"), "没说手机没允许通知")
-        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-        // 在下面点开的，那句和「打开手机设置」要自己滑到眼前，不用往回找
-        guard let go = hit(app, ["打开手机设置"], 5) else { return XCTFail("点了不允许，眼前没有「打开手机设置」") }
-        go.tap()
-        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 60) /* 云端机器慢时 20 秒还没起来 */, "没跳到手机设置")
-        sleep(3)
-        shot("36-通知-手机设置")
-        // 要直接落在本 App 的通知那一页；没落到的（首页、本 App 那一页）记没过
-        XCTAssertNotNil(hit(settings, ["Allow Notifications"], 10), "没直接落到通知那一页")
+        // 「设置」没开着时，模拟器起得慢（2026-12-25：白屏 8 秒），会停在首页：头一回只留图；回 App 再点一次，要直接落在通知那一页
+        if !toSettings("通知-设置没开着", ["Allow Notifications"]) {
+            app.activate()
+            sleep(3)
+            guard toSettings("通知-设置开着", ["Allow Notifications"]) else { return XCTFail("设置开着，也没落到通知那一页") }
+        }
         let on = settings.switches.firstMatch
         if on.waitForExistence(timeout: 2) {
             on.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() // 整行都算这个开关，点正中不动
@@ -142,12 +152,17 @@ extension WidgetCheck {
         sleep(4)
         shot("36-通知-回到 App")
         XCTAssertTrue(says("没话"), "通知打开了，那句还在")
+    }
 
+    /// 日历点不允许：同样照实说，点得到手机设置里本 App 那一页。和通知分开，那边没过也照走。
+    func testDeniedCalendar() {
         open("#/wode", Self.probe)
         guard let cal = bring("一次放进手机日历") else { shot("36-日历-没按钮"); return XCTFail("找不到「一次放进手机日历」") }
         cal.tap()
         guard deny("日历") else { return }
         XCTAssertTrue(says("说了日历"), "没说手机没允许日历")
+        settings.terminate()
+        XCTAssertTrue(toSettings("日历-设置没开着", ["Calendars"]), "没落到本 App 那一页")
     }
 }
 
