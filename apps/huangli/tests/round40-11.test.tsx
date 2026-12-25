@@ -52,7 +52,7 @@ type Draw = (c: HTMLCanvasElement) => void;
 const drawn = (draw: Draw) => { const { log, canvas } = pen(); draw(canvas); return { ...log, h: canvas.height, all: log.texts.map((x) => x.t).join('') }; };
 /** 出边的、相叠的、压着二维码的；没有就是空。 */
 function wrong({ texts, qr, h }: ReturnType<typeof drawn>, edge = 60): string[] {
-  const out = texts.filter((t) => t.x0 < edge || t.x1 > W - edge || t.y0 < 20 || t.y1 > h - 20).map((t) => `出边「${t.t}」${Math.round(t.x0)}–${Math.round(t.x1)}`);
+  const out = texts.filter((t) => t.x0 + (/^[（「『《]/.test(t.t) ? t.px / 2 : 0) /* 行首的开括号往左悬半个字，墨在边线上 */ < edge || t.x1 > W - edge || t.y0 < 20 || t.y1 > h - 20).map((t) => `出边「${t.t}」${Math.round(t.x0)}–${Math.round(t.x1)}`);
   texts.forEach((a, i) => { for (const b of texts.slice(i + 1)) if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 4 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 5) out.push(`相叠「${a.t}」「${b.t}」`); });
   if (qr.x > 540) out.push(...texts.filter((t) => t.y1 > qr.y && t.x1 > qr.x - 8).map((t) => `压着码「${t.t}」`));
   return out;
