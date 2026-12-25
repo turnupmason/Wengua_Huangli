@@ -179,6 +179,8 @@ describe('第 7 条：从日历哪条进过年安排，那件就在最前', () =
 });
 
 const clean = (s: string) => s.replace(/[\u200b\u2060]/g, ''), hashOf = (url: string) => `#${url.split('#')[1]}`;
+/** 这几块是点到才取的，机器忙时头一回转换要二十几秒：先取好，等的是页面不是编译。 */
+beforeAll(async () => { await import('../src/ui/NextThing'); await import('../src/ui/PickView'); await import('../src/ui/CalTa'); });
 /** 空着的手机上点开这条网址：整页的字、点按、填框。 */
 async function visit(hash: string, t: string, ls: Record<string, unknown> = {}) {
   cleanup(); sessionStorage.clear(); at(t, ls); location.hash = hash;
