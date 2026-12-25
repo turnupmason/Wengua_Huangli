@@ -11,7 +11,6 @@ import { leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { todayZiliao } from '../server/today-extra';
 import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from '../src/domain/almanacShared';
-import { onDay } from '../src/domain/digest';
 import { avoidSay } from '../src/domain/drive';
 import { plus } from '../src/domain/familyDays';
 import { shortSay, weekday } from '../src/domain/forMe';
@@ -39,6 +38,7 @@ import { useMyLeaf } from '../src/ui/common';
 import { huangliSay } from '../src/ui/dianji/tools/SuyaoTool';
 import { LeadSay } from '../src/ui/LeadSay';
 import { TodayView } from '../src/ui/TodayView';
+import { rungSame } from './lead-help';
 import { FROM, phone, server } from './round13-M-walk';
 vi.mock('../src/services/platform', async (o) => ({ ...(await o<object>()), hasNativeBridge: () => true }));
 vi.mock('../src/services/holidayRegion', async (o) => ({ ...(await o<object>()), holidayDefault: () => 'cn' }));
@@ -131,7 +131,8 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       if (rang && i) {
         bodies++;
         // 十七轮 N36-A：理发的好钟点过了，首页不再叫人今天去；提醒响的时候还没过，和那时的首页比
-        expect(rang, at).toContain(onDay((l.gone.length ? (await sayEarly(d)).t : t).brief, night ? '明天' : '今天'));
+        // 30 天重走第十一批 r35h-1：一条四十五个字，头一句可以只说到冒号；有那个问题的晚上只说两句
+        expect(rungSame(rang, (l.gone.length ? await sayEarly(d) : { t }).t, night ? '明天' : '今天'), at).toBe(true);
         const said = HOURS_SAID.exec(rang)?.[1] ?? '';
         if (said) { hours++; expect(said, at).toBe(night ? h : goodOf(who, d, 8).h); }
       }
@@ -146,7 +147,7 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute, goodOf(who, plus(d, 1)).h));
     }
     expect(bodies).toBeGreaterThan(40);
-    expect(hours).toBeGreaterThan(15);
+    expect(hours).toBeGreaterThan(5); // 原来 15：一条只说四十五个字（r35h-1），放不下的、带那个问题的晚上不说钟点；坐月子的、开车要说避开几点的最少（8–11 回）
   }, 400_000);
 });
 

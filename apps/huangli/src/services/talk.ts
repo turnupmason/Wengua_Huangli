@@ -2,7 +2,7 @@
  * 每天说什么（domain/talk.ts）要的资料：四格、家里的情况。提醒、小组件、手机日历、今日页头一句都从这里取，同一天同一份资料就是同一句。
  * 算好的记在本机 huangli.talk.v1（能重算，不带走）：只为下次打开、断网时不用等，资料到了一律照当场算的，不拿存着的当准（第二十九批）。
  */
-import { nowClock, type AlmanacLeafData } from '../domain/almanacShared';
+import { EVENT_LIST, nowClock, showLabel, type AlmanacLeafData } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { slowTo, type ForMe } from '../domain/forMe';
 import { avoidSay, type Trip } from '../domain/drive';
@@ -15,7 +15,9 @@ import { driveDays, driveSays, readDrive } from './drive';
 import { chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
 import { mournYear } from './family';
-import { comingDates } from './picked';
+import { isSecret } from '../domain/secret';
+import { eventState } from './homeLine';
+import { comingDates, following } from './picked';
 
 const TALK = 'huangli.talk.v1';
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
@@ -55,10 +57,12 @@ export const tripsOf = async (today: string, n = 16): Promise<Record<string, Tri
   const v = new Map((await digest().catch(() => [])).map((x) => [x.d, x.v ?? '']));
   return Object.fromEntries(Object.entries(says).map(([d, t]) => [d, v.has(d) ? { ...t, s: avoidSay(v.get(d)!, t.s) } : t]));
 };
+/** 三天内看过日子、还没定也没办过的那件事，黄历上叫什么：明天忌栏正点着它的，晚上那条说一声（r35h-1）。瞒着的不说；出远门照 farOn，光看过的不说。 */
+const mindOf = (today: string) => (d: string) => { const e = EVENT_LIST.find((v) => v.id === following(d) && v.id !== 'chuxing'), s = e && eventState(e.id, today); return e && !s!.next && !s!.rest && !isSecret(e.label, e.id) ? showLabel(e.label) : undefined; };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
-  const birth = meBirth(j);
-  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
+  const birth = meBirth(j), mind = mindOf(today);
+  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
