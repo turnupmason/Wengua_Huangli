@@ -223,7 +223,7 @@ a:active, summary:active, button:active { opacity: .6; }
 /* 一个日子从头推一遍：四步。手机上一步接一步；宽屏一、二两步并排，三占整行 */
 .tui { display: grid; gap: 32px; margin-top: 24px; }
 .tui > li { min-width: 0; }
-.tui h3 i { margin-right: 12px; font-style: normal; color: var(--jin); }
+.tui h3 i { margin-right: 8px; font-style: normal; color: var(--jin); }
 .tui p { margin-top: 12px; max-width: 40em; font: 15px/1.6 var(--sans); color: var(--mo-2); }
 .tui p.fine { font-size: 14px; color: var(--mo-3); }
 .tui p:has(> .ml) { margin-top: 4px; }
@@ -487,8 +487,8 @@ body { text-spacing-trim: space-all; }
   .sample-switch:not([hidden]) { max-width: 420px; }
   .tomes { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 12px; }
   .verdict:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
-  .four { display: grid; grid-template: auto 1fr / repeat(2, minmax(0, 1fr)); gap: 0 40px; } /* 字在左栏，上下两段顶着右栏那张图的两头 */
-  .abroad { align-self: end; border-top: 0; }
+  .four { display: grid; grid-template: auto 1fr / repeat(2, minmax(0, 1fr)); gap: 0 40px; } /* 字在左栏，图在右栏 */
+  .abroad { align-self: start; margin-top: 28px; }
   .cmp-box { margin-top: 40px; }
   .abroad p { margin: 0; }
   .la { grid-column: 2; grid-row: 1 / 3; padding: 0; }
@@ -585,6 +585,7 @@ body { text-spacing-trim: space-all; }
 }
 .hero-in, .tools, .plans, .pro, .faq, .trust, .shelf { overflow-wrap: anywhere; }
 </style>
+<noscript><style>.sn-menu, .fx-row { display: none; }</style></noscript><!-- 点了没反应的两样，没有脚本时不摆出来 -->
 </head>
 <body>
 <a class="btn zhu skip" href="#start">跳到主要内容</a>
@@ -675,7 +676,7 @@ body { text-spacing-trim: space-all; }
     <p class="lead">拿 2027&nbsp;年 4&nbsp;月 17&nbsp;日搬家，推一遍给你看。</p>
     <ol class="tui" id="example">
       <li>
-        <h3 class="h3"><i>一</i>先认日子</h3>
+        <h3 class="h3"><i>一</i> 先认日子</h3>
         <figure class="ri">
           <time datetime="2027-04-17"><span>2027&nbsp;年 4&nbsp;月</span><b>17</b><span>星期六</span></time>
           <div>农历三月十一<div class="gz shu"><span>丁未年</span><span>甲辰月</span><mark>丙寅日</mark></div></div>
@@ -684,13 +685,13 @@ body { text-spacing-trim: space-all; }
         <p class="fine">农历、节气对过香港天文台的对照表，日干支另算一遍核对。1901&nbsp;年 2&nbsp;月到 2099&nbsp;年底，共 72,635&nbsp;天都能查。</p>
       </li>
       <li>
-        <h3 class="h3"><i>二</i>再翻书</h3>
+        <h3 class="h3"><i>二</i> 再翻书</h3>
         <figure class="ye"><blockquote class="shu"><b>入宅移居吉日</b><span>甲子</span><span>乙丑</span><mark>丙寅</mark><span>戊辰</span><span>庚午</span><span>丁丑</span><span>戊寅</span><span>乙酉</span><span>庚寅</span><span>壬辰</span><span>癸巳</span><span>乙未</span><span>壬寅</span><span>癸卯</span><span>甲辰</span><span>丙午</span><span>辛亥</span><span>癸丑</span><span>丙辰</span><span>丁巳</span><span>壬戌</span></blockquote></figure>
         <p>《玉匣记》讲搬家，列了 21&nbsp;个日子，丙寅在里头。</p>
         <p><a class="ml" href="/huangli/app/#/dianji/book?b=B018&amp;d=dianji%2FB018.md">到「典籍」读《玉匣记》 ›</a></p>
       </li>
       <li class="full" data-choice="move">
-        <h3 class="h3"><i>三</i>八部都翻一遍</h3>
+        <h3 class="h3"><i>三</i> 八部都翻一遍</h3>
         <p>说宜记一票，说忌也记一票，没提到的不算。</p>
         <div class="sample-switch" role="group" aria-label="换一件事，看同一天的结果" hidden>
           <button type="button" aria-pressed="true" aria-controls="move">搬家</button>
@@ -749,7 +750,7 @@ body { text-spacing-trim: space-all; }
       </li>
       <li class="full four">
         <div>
-          <h3 class="h3"><i>四</i>再看你家，挑钟点</h3>
+          <h3 class="h3"><i>四</i> 再看你家，挑钟点</h3>
           <p>填上家人出生年、大门朝向，跟你家相冲的日子不用，或者降一等。几点动手，十二时辰里也帮你挑好。</p>
           <div class="go"><a class="btn zhu" href="/huangli/app/#/pick">换成我要办的事</a><a class="ml" href="#method">方法与依据 ›</a></div>
         </div>
