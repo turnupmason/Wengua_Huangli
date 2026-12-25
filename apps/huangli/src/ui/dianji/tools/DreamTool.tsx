@@ -19,16 +19,18 @@ import { expecting,    useJia } from '../../../services/jia';
 import { shareBase } from '../../../domain/shareBase';
 import { daysTo } from '../../../services/picked';
 import { toJian,  ziLib, type ZiLib } from '../../../domain/qiming';
-import { Solar } from 'lunar-javascript';
 import { ZhDate } from '../../JiaParts';
 import { readShuns } from '../../../services/shun';
 import { Answer,  More,  Tag,  Todo } from '../answer';
 import { nowParts,    TrialCtx, Spend, useSaved, useDraft, useReplay,  friendLink, Form, Fetching, useReveal, Live, useBad, Bad } from '../toolKit';
-import { cnDate,  loadBookTables, qmTables } from '../toolBase';
+import { cnDate, loadBookTables, qmTables, late, loadLunar } from '../toolBase';
 import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
 import { helpInDream, isCrisis } from '../../../domain/qiuzhu';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => loadLunar());
 
 // ================= 解梦 =================
 /** 《解梦大全》一条拆成页面显示的部分与折起的部分（第五轮 I-12、I-16）；复制文字用同一份（第十轮 I-28）。 */
@@ -157,8 +159,8 @@ export function DreamTool() {
   // 甘德图按做梦那天的季节（按节气）、二分二至、日干支断
   const day = ((): (DreamDay & { when: string }) | null => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dreamDate);
-    if (!m || +m[1] < 1901 || +m[1] > 2099) return null;
-    const l = Solar.fromYmd(+m[1], +m[2], +m[3]).getLunar();
+    if (!calc.now || !m || +m[1] < 1901 || +m[1] > 2099) return null;
+    const l = calc.now.Solar.fromYmd(+m[1], +m[2], +m[3]).getLunar();
     const season = (['春', '夏', '秋', '冬'] as const)[Math.floor(((ZHI.indexOf(l.getMonthZhiExact()) + 10) % 12) / 3)];
     const term = l.getJieQi();
     return { season, term, gan: l.getDayGan(), zhi: l.getDayZhi(), when: `${season}季${term ? `、${term}` : ''}、${l.getDayInGanZhi()}日` };

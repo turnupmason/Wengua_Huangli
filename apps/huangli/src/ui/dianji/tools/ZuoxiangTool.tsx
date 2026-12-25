@@ -3,7 +3,6 @@ import { useContext,  useState, type ReactNode } from 'react';
 import { tidy,  tidyUser, sayPage,  tidyWords } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
-import { yearGanzhi } from '../../../domain/bookDay';
 import { MAX_DAY, MIN_DAY,  TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, nowClock, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer,   type EventId, type Zhu } from '../../../domain/almanacShared';
 import { defaultPlace, expecting, jiaNames, leadBirth,  useJia,  usePlace, wifeLead, zhuFor, type Jia } from '../../../services/jia';
 import { taishenWarn, youshenPreg } from '../../../domain/taishen';
@@ -12,13 +11,15 @@ import type { Near } from '../../../domain/nearBest';
 import { bannedHours, bestHours, dayOthers, hourLabel, hourTag, hourWindow, PERIOD, jieTag, orderHours, windowText } from '../../../domain/hourSay';
 import { eventLabel } from '../../../domain/eventSay';
 import { daysTo } from '../../../services/picked';
-import { Solar } from 'lunar-javascript';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,  TagTable, Todo } from '../answer';
 import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS,  TrialCtx, Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal,  useBad, Bad, RANGE_SAY, ALMANAC_SAY,  ShanPick, lastShan, lastBirth, noteBirth,   TimeZh, ShareBar, SaveBirth, zxOtherSet } from '../toolKit';
-import { SetPick, cnDate, inRange, late } from '../toolBase';
+import { SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
 import { DateBox } from '../../DateBox';
 import { nwList } from './nwList';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => Promise.all([import('../../../domain/bookDay'), loadLunar()]).then(([a, b]) => ({ ...a, ...b })));
 
 const words = late(() => import('./zuoxiangWords'));
 
@@ -50,11 +51,11 @@ const soloOf = (jia: Jia) => !!jia.single || (!jia.birth && !jia.nvBirth);
 /** 年、月、日、时各指哪一段（古书的年从立春起，月按节气分）。 */
 export function spanOf(date: string, time: string) {
   const p = split(date, time || '12:00');
-  const l = Solar.fromYmd(p.y, p.m, p.d).getLunar();
+  const l = calc.now!.Solar.fromYmd(p.y, p.m, p.d).getLunar();
   const a = l.getPrevJie(true).getSolar();
   const b = l.getNextJie(true).getSolar().next(-1);
-  const yr = l.getYearInGanZhiByLiChun() === yearGanzhi(p.y) ? p.y : p.y - 1;
-  const zhi = okTime(time) ? Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getTimeZhi() : '';
+  const yr = l.getYearInGanZhiByLiChun() === calc.now!.yearGanzhi(p.y) ? p.y : p.y - 1;
+  const zhi = okTime(time) ? calc.now!.Solar.fromYmdHms(p.y, p.m, p.d, p.hh, p.mm, 0).getLunar().getTimeZhi() : '';
   return {
     // fix16 E-17b：立春前的日子说清还算上一年
     年: yr === p.y ? `那一年（${yr}年）` : `那一年（还没到立春，算${yr}年）`,
@@ -235,7 +236,7 @@ export function ZuoxiangTool() {
         // 第四轮 I-27：结论偏凶而分项看不出时，说清是哪一条拉低的
         const xz = j.zonghe?.xz;
         // 第五轮 I-61：年份栏也提一句太岁冲家里人（只提醒，等级不变），和安床、出日课的说法一致
-        const yz = Solar.fromYmd(...(ran.date.split('-').map(Number) as [number, number, number])).getLunar().getYearZhiByLiChun();
+        const yz = calc.now!.Solar.fromYmd(...(ran.date.split('-').map(Number) as [number, number, number])).getLunar().getYearZhiByLiChun();
         const taisui = [[rz.gz, rz.who?.[0]], ...(solo ? [] : [[rz.nv, rz.who?.[1]]])].filter(([g, n]) => g && n && ZHI[(ZHI.indexOf(g[1]) + 6) % 12] === yz).map(([g, n]) => `${n}属${ANIMALS[ZHI.indexOf(g![1])]}，这一年太岁相冲，整年留意就好（不影响这天的好坏）`);
         if (!rows.年.some((x) => x.text.includes('太岁'))) rows.年.push(...taisui.map((text) => ({ mark: '·', text })));
         // 第六轮 I-34：岁破、三煞各写一遍「只搬进去、不动工就不受影响」的，合成一句（和出日课核对单一样）

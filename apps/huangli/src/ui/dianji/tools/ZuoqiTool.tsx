@@ -3,17 +3,19 @@ import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { shareBase } from '../../../domain/shareBase';
-import { Solar } from 'lunar-javascript';
 import { ZhDate } from '../../JiaParts';
-import { NO_CALENDAR, deliverIcs } from '../../AddToCalendar';
 import { SettingsLink } from '../../NoNotify';
-import { zhuangQi, zuoqi, zuoqiIcs, type ZuoqiDay } from '../../../domain/zuoqi';
+import type { ZuoqiDay } from '../../../domain/zuoqi';
 import { readFamily } from '../../../services/family';
 import { lazyRetry } from '../../shell';
 import { Answer,  More,    Todo } from '../answer';
 import { nowParts,    Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad, Bad, RANGE_SAY } from '../toolKit';
-import { cnDate, inRange, late } from '../toolBase';
+import { cnDate, inRange, late, loadLunar } from '../toolBase';
 import { DateBox } from '../../DateBox';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const cal = late(() => import('../../AddToCalendar'));
+const calc = late(() => Promise.all([loadLunar(), import('../../../domain/zuoqi')]).then(([a, b]) => ({ ...a, ...b })));
 
 const KeepJi = lazyRetry(() => import('../../OwnDays').then((x) => x.KeepJi), undefined, <></>);
 late(() => KeepJi.preload()); // 排好以后才摆出来，先在后台下好
@@ -41,13 +43,13 @@ export function ZuoqiTool() {
     ok();
     setRan(date);
     setShared('');
-    setRes(zuoqi(date));
+    setRes(calc.now!.zuoqi(date));
     try { localStorage.setItem('huangli.zuoqi', JSON.stringify(date)); } catch { /* 存不了就算了 */ } // 第九轮 X11（w6-B2）：选日子祭祀页认出做七那几天（只存本机）
   };
   useReplay(run, !!kept);
   const lunar = (d: string) => {
     if (!inRange(d)) return '';
-    const l = Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
+    const l = calc.now!.Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
     return `农历${l.getMonthInChinese()}月${l.getDayInChinese()}`;
   };
   const [shared, setShared] = useState('');
@@ -99,8 +101,8 @@ export function ZuoqiTool() {
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
                     <button type="button" onClick={() => shareCard({ tool: '做七排期', list: true, big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
-                    <button type="button" disabled={!coming.length} onClick={async () => setShared(await deliverIcs(zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`))}>加到日历</button>
-                    {shared && <span role="status">{shared}{shared === NO_CALENDAR && <SettingsLink />}</span>}
+                    <button type="button" disabled={!coming.length} onClick={async () => setShared(await cal.now!.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`))}>加到日历</button>
+                    {shared && <span role="status">{shared}{shared === cal.now?.NO_CALENDAR && <SettingsLink />}</span>}
                   </fieldset>
                   <p className="dj-scope">{tidy(coming.length ? `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。` : '这些日子都已过，不用加到日历。')}</p>
                   <div className="dj-table is-short1 dj-zuoqi">
@@ -123,7 +125,7 @@ export function ZuoqiTool() {
                     <p>{tidy("日子按你填的那一天算。夜里十一点以后过世的，有的地方算第二天；照家里长辈或请的师傅的算法，差一天的把日期改成第二天再排一遍。")}</p>
                     <p>{tidy("七七之后，有的地方每十天再「做旬」一次，做四次，到第一百天做百日；多数地方只做七。现在也有人家把四十九天缩成二十四天：头七、七七各七天，中间五次每两天一次。")}</p>
                     <p>{tidy("周年、三周年按农历过世那天算，满一年、满三年。过世在闰月的，按同名的平月；那个月没有这一天的，取月底。古礼的「大祥」和有的地方的「做三年」是满两年那天，早一年。")}</p>
-                    <p>{tidy(`做七那天碰上农历初七、十七、廿七，有的地方叫「撞七」。这是民间的说法，书上没有，各地讲究还相反，照家里长辈的做法。${((z) => (z.length ? `这次${z.map((x) => `${x.label}（${lunar(x.date).replace(/^农历/, '')}）`).join('、')}是这样的日子。` : '这次没有碰上。'))(zhuangQi(res))}`)}</p>
+                    <p>{tidy(`做七那天碰上农历初七、十七、廿七，有的地方叫「撞七」。这是民间的说法，书上没有，各地讲究还相反，照家里长辈的做法。${((z) => (z.length ? `这次${z.map((x) => `${x.label}（${lunar(x.date).replace(/^农历/, '')}）`).join('、')}是这样的日子。` : '这次没有碰上。'))(calc.now!.zhuangQi(res))}`)}</p>
                     <p>{tidy("哪一次最要紧、由谁来办，各地也不同。拿不准的照家乡习惯，问问家里长辈。")}</p>
                   </More>
                 </>

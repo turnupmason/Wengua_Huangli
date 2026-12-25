@@ -12,7 +12,7 @@ import { readyShare } from './toolShareLazy';
 import './toolResults.css';
 
 const one = (load: () => Promise<ComponentType>) => lazyRetry(load, undefined, <p className="alm-state dj-wait" role="status">{tidy('正在打开工具，第一次要几秒。')}</p>);
-const ONES: Record<string, ReturnType<typeof one>> = {
+export const ONES: Record<string, ReturnType<typeof one>> = {
   qiming: one(() => import('./tools/QimingTool').then((m) => m.default)),
   wojia: one(() => import('./tools/WojiaTool').then((m) => m.default)),
   ...(CALENDAR_ONLY ? null : { xiaoliuren: one(() => import('./tools/XiaoliurenTool').then((m) => m.default)) }),
@@ -60,8 +60,9 @@ export default function Tools({ id, trial, spent }: { id: string; trial?: boolea
 function ToolOf({ id }: { id: string }) {
   const [store] = useJiaStore();
   const One = ONES[id] ?? ONES.hehun;
-  // 表单画出来以后，出结果、分享要用的在后台下好
-  useEffect(() => afterFirstView(() => { void readyLate().catch(() => {}); void readyShare().catch(() => {}); }), []);
+  const [, got] = useState(false);
+  // 表单画出来以后，出结果、分享要用的在后台下好；到了再画一次，表单里要排节气、立春的小字补上
+  useEffect(() => afterFirstView(() => { void readyLate().then(() => got(true), () => {}); void readyShare().catch(() => {}); }), []);
   // 坐向工具换一套「我家」就重新带入（朝向、生日都按新的一套）；起名只用孩子生日按钮，不必重来
   return <One key={id === 'zuoxiang' || id === 'wojia' ? store.cur : id} />;
 }

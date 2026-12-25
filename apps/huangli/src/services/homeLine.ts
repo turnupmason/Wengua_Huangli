@@ -17,9 +17,9 @@ import { giftBack, giftsOn } from './gifts';
 import { jiaDue, kidMarks, loadStore } from './jia';
 import { addPicked, clearOldCal, comingDates, daysTo, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
-import { AFTER, read, dayKey, answerOf } from './answers';
+import { openDates, AFTER, read, dayKey, answerOf } from './answers';
 import { NEXT_ASK, readAsk } from './answers';
-export { readAsk } from './answers';
+export { openDates, readAsk } from './answers';
 export { dayKey, answerOf } from './answers';
 
 export const AFTER_EVT = 'huangli:after';
@@ -37,8 +37,6 @@ export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(A
 export const ticked = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
 export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
 
-/** 还没办的：今天和往后的，去掉已经点了「办完了」的。倒数、提醒、小组件、「我的」都从这里取。 */
-export const openDates = (today: string): Coming[] => comingDates(today).filter((x) => !answerOf(x));
 /** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
 /** 这回是从手机日历哪条点进来的（「事|日期」）：日历里已经有了，定下这天不再请他放一遍，也不再问过年（r02-X）。 */
 export const calFrom = new Set<string>();
