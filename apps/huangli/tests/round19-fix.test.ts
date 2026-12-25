@@ -106,7 +106,7 @@ describe('B 说法与显示（不改等级）', () => {
     expect(t.best!.before).toBeUndefined();
     const c = teaserOf('2027-01', 'chubin');
     if (c.best?.before?.length) expect(c.best.before.every((b) => b.date < c.best!.date && b.why.length > 0)).toBe(true);
-    expect(pickSource).toContain('teaserData.best.before?.length');
+    // 第三十三批：不再读源码找字样，改看页面：round40-2「原来读源码找字样的几条」
   });
   it('8 祭祀天狗、游祸写明《鳌头通书》同说', () => {
     expect(b5('jisi', '2027-01-05').veto).toEqual(['游祸（俗忌不用，《鳌头通书》也这么说）']);

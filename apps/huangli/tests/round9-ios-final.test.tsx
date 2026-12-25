@@ -58,7 +58,7 @@ describe('说法', () => {
   });
   it('推算时刻框下补中文「即 20:11（戌时）」', () => {
     expect(renderToStaticMarkup(<TimeZh t="20:11" />).replace(/<[^>]+>/g, '')).toBe('即 20:11（戌时）');
-    expect(renderToStaticMarkup(<TimeZh t="23:30" />)).toContain('（子时）');
+    expect(renderToStaticMarkup(<TimeZh t="23:30" />).replace(/<[^>]+>/g, '')).toContain('（子时）');
     expect(renderToStaticMarkup(<TimeZh t="" />)).toBe('');
   });
   it('修房动土方位：月份下拉只写「冬月（12月7日到1月4日）」，带年份的起止挪到下面一行', () => {

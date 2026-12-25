@@ -397,7 +397,7 @@ describe('从结果点出去再返回（第 3 组：原来填的还在、结果�
 });
 
 it('过得顺不顺点过以后，给一行记梦；停在写梦的框，不跳过它', async () => {
-  at('2026-12-24T20:30');
+  at('2026-12-25T02:30'); // 测试按 UTC 走：24 日傍晚，问的是今天
   localStorage.setItem('huangli.shun.v1', JSON.stringify({ '2026-12-24': { v: 1 } }));
   const { container: c } = render(<ShunCard />);
   const a = [...c.querySelectorAll('a')].find((x) => /昨晚做了梦/.test(x.textContent!))!;

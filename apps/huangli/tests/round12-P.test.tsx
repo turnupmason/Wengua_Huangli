@@ -81,8 +81,8 @@ describe('整页', () => {
   }, 60_000);
   it('推荐看病的那天有书说忌的，不写「最好」（r10-3）', async () => {
     const t = await face('#/pick?e=qiuyi&m=2027-01', { jia: ME('1993-07-19') });
-    expect(t).toMatch(/好日子是\s*1月2日[\s\S]{0,60}说忌/);
-    expect(t).not.toMatch(/最好的一天是|所以更好/);
+    expect(t).toMatch(/1月2日（周六） 次吉\n这天可以去，[\s\S]*1 部说忌[^\n]*说忌的是/); // 第三十三批：结论一天一行，几部书怎么说另起一行
+    expect(t).not.toMatch(/最好的一天|所以更好/);
   }, 60_000);
   it('会员的看病、考试：也不比前后几天、不写最好、不出凶字（L01-6、r10-2、r10-4）', async () => {
     const q = await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-19', { jia: ME('1993-07-19'), member: true });

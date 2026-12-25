@@ -15,10 +15,12 @@ const { chromium } = require('playwright');
         // 防拆行的 .nw 只管不拆行：颜色、字号、粗细、显示方式都要和外层一样（曾因 h1 span{display:block} 把标题拆成两截、目录名字半白半灰）
         for (const el of document.querySelectorAll('main span:is(.nw, .w)')) {
           const a = getComputedStyle(el), b = getComputedStyle(el.parentElement);
+          if (/flex|grid/.test(b.display)) continue; // 摆成一格一格的（十三个月、图例），各格本来就是一块
           for (const k of ['color', 'fontSize', 'fontWeight', 'fontFamily']) if (a[k] !== b[k]) out.push(`.nw 的 ${k} 与外层不同：${el.textContent}`);
           if (a.display !== 'inline') out.push(`.nw 不是行内：${el.textContent}`);
         }
         for (const el of document.querySelectorAll('main p, main li, main h1, main h2')) {
+          if ([el, ...el.querySelectorAll('*')].some((x) => /flex|grid/.test(getComputedStyle(x).display) || getComputedStyle(x).writingMode !== 'horizontal-tb')) continue; // 书封、十二生肖格：章自己占一行，不是一段话
           const rg = document.createRange(); rg.selectNodeContents(el);
           const rects = [...rg.getClientRects()].filter((x) => x.width > 0);
           if (!rects.length) continue;

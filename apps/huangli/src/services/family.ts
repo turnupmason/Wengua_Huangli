@@ -65,8 +65,8 @@ export function addFamily(xs: Omit<FamilyDay, 'id'>[]): boolean {
 }
 /** 做七排期里填过的过世那天（做七工具存的，只在本机）。 */
 export const zuoqiDay = (): string | undefined => { try { const d: unknown = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? 'null'); return typeof d === 'string' && ISO.test(d) ? d : undefined; } catch { return undefined; } };
-/** 那天在过世一年以内（忌日记了哪天走的，或排过做七）：过年不叫人贴春联、拜年、派红包（N26f-2、N26g-2、D-0047 第 92 条）。除夕到十五，首句、节俗、提醒、小组件、过年安排、放进日历的都只问这一处。 */
-export const mournYear = (d: string): boolean => [zuoqiDay(), ...readFamily().map((x) => (x.kind === 'ji' ? x.from : undefined))].some((from) => !!from && from <= d && Date.parse(d) - Date.parse(from) < 366 * 864e5);
+/** 那天在过世一年以内（忌日记了哪天走的，或排过做七）：过年不叫人贴春联、拜年、派红包（N26f-2、N26g-2、D-0047 第 92 条）。除夕到十五，首句、节俗、提醒、小组件、过年安排、放进日历的都只问这一处。days 给 100：一百天以内，不劝请客、理发、买新衣、聚会，不催过年要办的（D-0047 第 155 条）。 */
+export const mournYear = (d: string, days = 366): boolean => [zuoqiDay(), ...readFamily().map((x) => (x.kind === 'ji' ? x.from : undefined))].some((from) => !!from && from <= d && Date.parse(d) - Date.parse(from) < days * 864e5);
 export const dropFamily = (id: string): boolean => save(readFamily().filter((x) => x.id !== id));
 /** 换掉一个（生日改过公历、改过农历）。 */
 export const putFamily = (x: FamilyDay): boolean => save(readFamily().map((v) => (v.id === x.id ? x : v)));
