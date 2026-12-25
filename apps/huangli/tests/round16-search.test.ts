@@ -18,7 +18,7 @@ describe('搜索', () => {
     for (const q of ['一粒万倍日', '不成就日']) expect(ask(q)).toMatchObject({ hits: [], none: expect.stringContaining('是日本历注，这里没有收') });
   });
   it('花朝、百花生日到古书里的花朝；大安区这类地名不拦', () => {
-    for (const q of ['花朝', '花朝节', '百花生日']) expect(ask(q)).toMatchObject({ link: { href: jieHash('花朝') }, none: expect.stringContaining('下一次是2027年3月22日（周一）') });
+    for (const q of ['花朝', '花朝节', '百花生日']) expect(ask(q)).toMatchObject({ link: { href: jieHash('花朝') }, none: expect.stringContaining('下一次是2027年3月22日（周一）：给百花过生日、赏花照这天办') });
     expect(ask('大安区搬家').hits[0].id).toBe('banjia');
   });
   it('排班：看这一周，会员才有的先说是会员', () => {
