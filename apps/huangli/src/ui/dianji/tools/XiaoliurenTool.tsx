@@ -27,12 +27,14 @@ const READ: Record<string, { tone: Tone; tag: string; head: string; say: string;
   空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '眼下还不成，先等等', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '先把材料、话都备齐，晚点再推。' },
 };
 
+const MILD: Record<string, string> = { 大安: '眼下平稳，照常就好', 留连: '会拖一拖，不用催', 速喜: '动得快，有事早点说', 赤口: '容易起口角，慢点开口', 小吉: '好商量，慢慢谈', 空亡: '还没到时候，先缓一缓' };
+
 /** 大字和接着的一句：写了问什么的先答那件事，没写的说这一宫。 */
 function answerOf(gong: string, q: string): { head: string; say: string; kind: ReturnType<typeof askKindOf> } {
   const r = READ[gong], kind = q ? askKindOf(q) : 'other';
-  // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）
-  if (kind === 'other') return { head: r.head, say: r.say, kind };
-  if (kind === 'day' || kind === 'which') return { head: r.head, say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。${r.say}`, kind };
+  // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
+  if (kind === 'other') return q ? { head: MILD[gong], say: '没认出问的是哪类事，只说这一课本身。换成「要不要……」「能不能……」再问，答得更具体。', kind } : { head: r.head, say: r.say, kind };
+  if (kind === 'day' || kind === 'which') return { head: MILD[gong], say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。`, kind };
   return { head: ASK_SAY[gong][kind][0], say: r.say, kind };
 }
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${MON_CN[r.month - 1]}月${dayCn(r.day)}，${r.zhi}时`;
@@ -122,10 +124,10 @@ export default function XiaoliurenTool() {
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课：'} />}
+        {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课。'} />}
         {unsure && <>
           <p><b>{tidyUser(`你说的「${unsure}」，是事情太多，还是人很难受？`)}</b></p>
-          <CrisisHelp kind="life" lead="人很难受的：" />
+          <CrisisHelp head="要是人很难受，别一个人扛着。" />
           <p><button type="button" className="dj-inline" onClick={() => run(true)}>说的是事情，起一课</button></p>
         </>}
         {res && g && ran && (() => {

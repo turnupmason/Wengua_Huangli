@@ -11,6 +11,7 @@
   const all = [...STATES, ...cases.map((c) => ({ ...c, ls: J(c.ls), at: c.at ?? '2026-12-24T10:05' }))].filter((c) => !NATIVE || !/tuisuan\/(xiaoliuren|zhanyan|jiemeng)/.test(c.hash)).filter((c) => !q.get('only') || q.get('only').split(',').some((o) => c.name.includes(o))), cur = all[i];
   const send = (url, body) => fetch(HOST + '/__walk' + url, { method: 'POST', body });
   if (!cur) { void send(`/out?set=${encodeURIComponent(set)}`, '完'); document.title = '完'; return; }
+  if (cur.hash && !location.hash) history.replaceState(null, '', location.pathname + location.search + cur.hash); // 头一屏、卡住重开的那一屏，外面给的地址不带页面
   // 放资料、拨钟：赶在 App 的脚本前面。钟从那一刻起照常走
   try { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(cur.ls)) localStorage.setItem(k, v); if (fsz) localStorage.setItem('huangli.fs', fsz); } catch { /* 无痕 */ }
   const D = Date, off = D.parse(cur.at + ':00+08:00') - D.now(); window.Date = class Date extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } };
@@ -21,7 +22,7 @@
   const textOf = (e) => { let s = ''; for (const n of e.childNodes) s += n.nodeType === 3 ? n.data : n.nodeType === 1 && n.getAttribute('aria-hidden') !== 'true' ? textOf(n) : ''; return s; };
   const label = (e) => { const by = e.getAttribute('aria-labelledby'); return norm(by ? by.split(' ').map((x) => document.getElementById(x)?.textContent ?? '').join(' ') : e.getAttribute('aria-label') || (e.labels?.length ? [...e.labels].map((l) => textOf(l)).join(' ') : '')); };
   const hit = (s, want, exact) => (want === undefined ? true : want instanceof RegExp ? want.test(s) : exact ? s === norm(want) : s.toLowerCase().includes(norm(want).toLowerCase()));
-  const ROLE = { button: 'button, [role=button], summary, input[type=submit], input[type=button]', link: 'a[href], [role=link]', group: 'fieldset, details, [role=group]', switch: '[role=switch]', dialog: 'dialog, [role=dialog]', combobox: 'select, [role=combobox]', checkbox: 'input[type=checkbox]:not([role]), [role=checkbox]', radio: 'input[type=radio], [role=radio]', navigation: 'nav, [role=navigation]', heading: 'h1, h2, h3, h4, h5, h6, [role=heading]', textbox: 'input:not([type]), input[type=text], input[type=search], textarea', option: 'option, [role=option]', alert: '[role=alert]', status: '[role=status]', tab: '[role=tab]' };
+  const ROLE = { button: 'button, [role=button], input[type=submit], input[type=button]' /* summary 不算，和 Playwright 一样 */, link: 'a[href], [role=link]', group: 'fieldset, details, [role=group]', switch: '[role=switch]', dialog: 'dialog, [role=dialog]', combobox: 'select, [role=combobox]', checkbox: 'input[type=checkbox]:not([role]), [role=checkbox]', radio: 'input[type=radio], [role=radio]', navigation: 'nav, [role=navigation]', heading: 'h1, h2, h3, h4, h5, h6, [role=heading]', textbox: 'input:not([type]), input[type=text], input[type=search], textarea', option: 'option, [role=option]', alert: '[role=alert]', status: '[role=status]', tab: '[role=tab]' };
   const css = (root, sel) => { const m = [...sel.matchAll(/:(has-text|text-is)\((["'])(.*?)\2\)/g)], vis = /:visible/.test(sel), clean = sel.replace(/:(has-text|text-is)\((["']).*?\2\)/g, '').replace(/:visible/g, ''); return [...root.querySelectorAll(clean)].filter((e) => (!vis || seen(e)) && m.every(([, k, , t]) => (k === 'text-is' ? norm(e.textContent) === norm(t) : norm(e.textContent).includes(norm(t))))); };
   const put = (e, v) => { Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype, 'value').set.call(e, v); };
   const fire = (e, ...t) => { for (const x of t) e.dispatchEvent(/^focus/.test(x) ? new FocusEvent(x, { bubbles: true }) : new Event(x, { bubbles: true })); };
@@ -62,7 +63,7 @@
     for (const [k, t] of Object.entries(KIND)) if (l[k]?.length) why.push(`${t}：${l[k].slice(0, 6).join(' ／ ')}${l[k].length > 6 ? ` …共${l[k].length}` : ''}`);
     why.push(...WORD.measure(WORD.HERO).filter((x) => x.hero).map((x) => `显眼的大字拆词：${x.w} ${x.blk}`), ...TYPO.judge(TYPO.measure()), ...errs.map((e) => '页面报错：' + e));
     const wide = document.documentElement.scrollWidth - innerWidth; if (wide > 0) why.push(`整页横着能滑 ${wide}`);
-    const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}`;
+    const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}${l.odd ? ` 读偏${l.odd}` : ""}`;
     await send(`/out?set=${encodeURIComponent(set)}`, `${why.length ? '✗' : '✓'} ${i} ${cur.name}（${info}）${why.map((x) => '\n   ' + x).join('')}`);
     if (!shots) return; const el = document.scrollingElement, vh = innerHeight - 170, n = shots === 1 ? 1 : Math.min(9, Math.max(1, Math.ceil((el.scrollHeight - 170) / vh)));
     for (let k = 0; k < n; k++) { scrollTo(0, k * vh); await sleep(350); await send(`/shot?f=${encodeURIComponent(`${set}-${String(i).padStart(3, '0')}-${cur.name}-${k + 1}`)}`); }
