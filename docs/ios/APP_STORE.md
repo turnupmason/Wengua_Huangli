@@ -361,10 +361,10 @@ First release.
 Hello, and thank you for reviewing.
 
 WHAT THIS IS
-问卦•黄历 is a reference app for the traditional Chinese almanac (huangli). People use it to choose a date for a wedding, a move or a shop opening. It is a reference tool for date customs, not a fortune-telling service: no horoscopes, no lucky colors or numbers, no paid readings. If a user adds a birth year, the Today page also shows whether the day clashes with that zodiac sign under the traditional rules. The 推算 tab holds a few other traditional references, such as names and couple compatibility, each with its source.
+问卦•黄历 is a reference app for the traditional Chinese almanac (huangli). People use it to choose a date for a wedding, a move or a shop opening. Choosing dates is the core of the app. Two smaller parts depend on birthdays, and we want to be open about them. If a user adds a birth date, the Today page (今日) also shows whether the day clashes with the family, plus four short notes on people, errands, money and going out. Each note opens to the line of the classical book it comes from (宿曜经). The 推算 tab holds other traditional references, such as names and couple compatibility. All of it is presented as folk custom for reference. There are no lucky numbers or colors, no live advisers and no pay-per-reading.
 
 WHAT IS DIFFERENT (Guideline 4.3)
-Most almanac apps show one list of "good for / avoid" words with no source. This app compares eight published date-selection books for the same day and occasion, and names the book behind each statement. To see it: tap 选日子 (second tab) > 开业开张 > go to April 2027 > tap the 17th > scroll to 每部书怎么说. Three books approve the day and one does not. The per-book comparison needs membership or the free trial.
+A usual almanac page gives one list of "good for / avoid" words without saying where it comes from. This app compares eight published date-selection books for the same day and occasion, and names the book behind each statement. To see it: tap 选日子 (second tab) > 开业开张 > go to April 2027 > tap the 17th > scroll to 每部书怎么说. Three books approve the day and one does not. The per-book comparison needs membership or the free trial.
 The eight books: 玉匣记, 协纪辨方书, 诹吉便览, 鳌头通书, 臞仙肘后神枢, 董公选择日要览, 历学会通, 剋择讲义.
 Sources and plain-Chinese guides are in the last tab, 典籍 (58 books).
 
