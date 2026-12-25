@@ -789,7 +789,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-week { line-height: 1.2; }
   html:is([data-fs='2'], [data-fs='3']) .app .today-page :is(.leaf-tags, .leaf-chong-top) { margin-top: 0; }
   html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-sum { margin-top: 2px; }
-  html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-yiji .is-yi { padding-top: 0; } /* 上面好时辰按钮已留出 44px 点按高，不再另空 6px */
 }
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 /* 第六轮回归 O-02：海外选办事地 */

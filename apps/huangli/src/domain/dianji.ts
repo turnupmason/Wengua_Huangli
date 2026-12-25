@@ -241,7 +241,25 @@ export const bookHref = (name: string, ev?: string, monthZhi?: string): string |
   const at = EVENT_IN.find(([, , evs]) => has(evs));
   const m = monthZhi ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(monthZhi) : -1;
   const s = id === 'B018' ? ev && (at?.[0] ?? '十三、用事吉日总表') : id === 'B013' ? ev && (at?.[1] ?? '十二月逐日宜忌') : id === 'B015' ? m >= 0 && `${DONG_MONTH[m]}：${DONG_JIE[m]}）` : id === 'B050' ? JIANGYI_IN.find(([, evs]) => has(evs))?.[0] : ev && SAID_IN[id];
-  return `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
+  return goBook(id, s || '');
+};
+const goBook = (id: string, s: string) => `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
+/** 「为什么」「出处」里引到书的那一句，落到书里讲它的那一节：[书, 那一句里有这几个字, 节名]（r26h；标题都在，tests/round40-1 核对）。 */
+export const SAY_IN: [string, RegExp, string][] = [
+  ['B007', /四离|四绝|月忌|河图/, '上朔、反支、四离四绝、月忌'],
+  ['B007', /算法|辨伪/, '种种伪日'],
+  ['B007', /卷七/, '卷七：义例五——黄道黑道与择时诸神'],
+  ['B007', /最末一等/, '宜忌等第：吉凶相抵时怎样裁决'],
+  ['B007', /纳音/, '纳音'],
+  ['B007', /宜「|月表/, '卷二十至三十一：月表——每月六十日的现成答案'],
+  ['B007', /[建除满平定执破危成收开闭]日/, '十二神各管什么'],
+  ['B056', /位，/, '卷上第三品：三九秘宿——以本命宿定每天对自己的吉凶'],
+  ['B056', /宿当值/, '各宿当值日宜做什么、忌做什么'],
+  ['B056', /宜「|忌「|说「/, '各曜当值日的宜忌'],
+];
+export const sayHref = (name: string, near: string): string | null => {
+  const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
+  return id ? goBook(id, SAY_IN.find(([b, re]) => b === id && re.test(near))?.[2] ?? '') : null;
 };
 
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */

@@ -11,6 +11,7 @@ import { useTa } from '../services/ta';
 import { doneDates, eventState } from '../services/homeLine';
 import { askSide, jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
 import { iosSafari, stays } from '../services/stays';
+import { Books } from './AlmanacLeaf';
 import { AskDaily } from './TodayExtras';
 import { openAccount } from './AccountFrame';
 import { FoldEnd, lazyRetry, useRemote } from './common';
@@ -57,7 +58,7 @@ const Cell = ({ name, word, say }: { name: string; word: string; say: string }) 
 /** 点开的整句：两种说法的先给照做的那句，再说各家怎么说。 */
 const full = (x: Item, day: string) => sayOn(x.say.startsWith('两种说法') ? `${shortSay(x.say)}。${x.say.split('；')[0]}` : x.say, day);
 
-const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p>{tidy(`出处：${sayOn(item.why, day).replace('你的', `${who}的`)}`)}</p>;
+const Why = ({ item, day, who }: { item: Item; day: string; who: string }) => <p><Books t={`出处：${sayOn(item.why, day).replace('你的', `${who}的`)}`} /></p>;
 
 /**
  * 首屏那块。没填生日的平常不占地方，点了「填生日」（ask）就地只问生日，填完当场换成自己的（L01-4、r02-3）。

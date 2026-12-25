@@ -35,7 +35,7 @@ import { mournYear } from '../services/family';
 import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
-import { AlmanacLeaf, WEST } from './AlmanacLeaf';
+import { AlmanacLeaf, Books, WEST } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import { ShareButtons } from './ShareButtons';
@@ -867,7 +867,7 @@ function ZlItem({ s, flat, bare, tail }: { s: AlmanacZiliao['sections'][number];
         ))}
       </dl>
       {s.note && <p className="zl-note">{tidy(s.note)}</p>}
-      {s.src && <p className="zl-src">{tidy(`出处：${s.src}`)}</p>}
+      {s.src && <p className="zl-src"><Books t={`出处：${s.src}`} /></p>}
     </>
   );
   return (
@@ -1232,7 +1232,7 @@ function TodayFolds({ date, z, hz = z, tail }: { date: string; z: AlmanacZiliao;
             <summary>{tidy("看依据")}</summary>
             <ul className="zl-explain">{HOUR_HELP.map((t) => <li key={t}>{tidy(t)}</li>)}</ul>
             {/* 协纪表、月将、阳贵阴贵这些推法再折一层，先只露白话（第三轮 C-15，n1） */}
-            <p className="zl-src">{tidy('各时辰的出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。')}</p>
+            <p className="zl-src"><Books t="各时辰的出处：黄黑道据《协纪辨方书》卷七；各时宜忌据《选择》卷四「择时断例」；逐时神煞据《选择》卷三「天运星煞直时傍图」；时建、时破、八禄等吉凶据《协纪辨方书》卷七。" /></p>
             {items(['tianmen', 'wubuyu']) /* 2026-12-17：方位上面「这天的方位」已有 */}
             {/* 第十一轮：截路只是其中一条，写明整份名单看上面，不让人以为只避这两个时辰 */}
             {by('jielu') && <ZlItem s={{ ...by('jielu')!, now: by('jielu')!.now.replace(/^走陆路出门避开(.*?)。$/, '$1是「截路空亡」；连同「旬空」的，都在上面「出远门」一行') }} />}

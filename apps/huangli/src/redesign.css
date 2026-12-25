@@ -492,10 +492,6 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .leaf-yi-tier[data-level] { color: var(--mo); min-height: 44px; margin-inline-start: 0; }
 .app .leaf-yi-tier[data-level$="凶"] { color: var(--xiong); background: var(--xiong-bg); }
 @media (max-width: 680px) {
-  /* F-02：好时辰折行时按钮按字的实际高度撑开（原来上下 -6px 只够一行字，两行字压到冲框上） */
-  .app .today-page .leaf-hours > button { padding-block: 6px; }
-  /* F-02、F-03：冲框与好时辰之间留 4px（合并时首屏量测 1/5、2/4 差 4～5px，由 6px 减到 4px），「改我家 ›」与好时辰的点按区不再上下叠 */
-  .app .today-page .leaf-chong-top + .leaf-hours { margin-top: 4px; }
 }
 /* F-04：繁体时「宋体」换成 Noto Serif TC 等（没装就落到系统字），「•」变成半角宽，两边收 .27em 就压到「卦」「黃」上；圆点固定用已载入的 Noto Serif SC（全角宽），简繁一样 */
 .app .app-brand .nm-dot { font-family: 'Wengua UI Serif', 'Noto Serif SC', var(--hd); }
@@ -606,7 +602,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 }
 
 .app .leaf-hours .today-past { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
-.app .leaf-hours .today-past button { margin: 0; padding: 0 3px 0 13px; min-height: 44px; } /* › 和上下几行的 › 落在同一条右边线（离卡片内容右边 3px） */
+.app .leaf-hours .today-past button { margin: 0 0 -6px; padding: 6px 3px 11px 13px; min-height: 44px; } /* › 和上下几行的 › 落在同一条右边线（离卡片内容右边 3px）；上下同左边那句，两边的字一样高 */
 @media (max-width: 480px) { /* 2026-12-24：原来只管 390 以上，375、360 宽（旧款 iPhone）那句和「查看明天」分成上下两行、中间空一截（高 82）；两样并排放得下，窄了那句自己折 */
   html:is([data-fs="0"], [data-fs="1"]) .app .today-page .leaf-hours:has(.today-past button) {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
@@ -677,9 +673,6 @@ html.preview-open { overflow: hidden; }
 @media (max-width: 680px) and (max-height: 770px) {
   .app .today-main { gap: 5px; }
   .app .today-page .leaf-body { padding-block: 5px; }
-  .app .today-page .leaf-hours > button { padding-block: 2px; }
-  /* 好时辰点按区仍 44 高，下沿往宜忌栏让 6px（那里没有可点的），不往上让、不碰「改我家」（J-17、J-18） */
-  .app .today-page .leaf-hours > button { margin-bottom: -6px; }
 }
 
 /* 弱网时先留出宜忌的位置，避免分享和时辰短暂进入首屏。 */
@@ -1156,7 +1149,6 @@ html { text-spacing-trim: space-all; }
 .app .alm-pick > .alm-jia summary .alm-jia-must, .app .alm-pick > .alm-jia.is-need:not([open]) > summary > span { color: var(--mo-2); }
 /* 复审 g2-37：宜栏中间的「丧事：」是分组小标题——小一级、浅色、上面留空，下面几项缩进，看得出管哪几项 */
 /* 今日、选日子的日签共用（p04-N3、p13-N6：原来只在今日页懒加载的样式里，直接打开选日子时是默认蓝字） */
-.app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
 .app .leaf-yi-grp { margin-top: 6px; color: var(--mo-3); font-size: var(--fs-sm); }
 .app .leaf-yi-grp ~ li:not(.leaf-yi-grp) { padding-left: 1em; }
 /* 复审 g1-44：「只看黄历」不是一件事——不和事项方块混排，单独一行、胶囊样式，选中时带 ✓（同「日历标假日」） */
@@ -1184,7 +1176,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 /* 第十轮复测 p04-N3、p13-N6：宜忌的词能点；这几条原来只在今日页的样式里，直接打开选日子时变成浏览器默认的蓝下划线 */
 .app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
+.app .leaf .leaf-ji-lead.is-big { margin-top: 4px; font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
 .app .leaf .leaf-below { padding-block: 10px; }
 .app .leaf .leaf-below:empty { display: none; }
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
