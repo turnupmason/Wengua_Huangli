@@ -142,3 +142,38 @@ describe('定日子能写名字（p34h-1、N23）', () => {
     expect(none).toBe(true);
   });
 });
+
+describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
+  it('辞职短单子里没有一天是首页说「大事都不宜」的', async () => {
+    const t = await face(`#/pick?e=shangren&n=${encodeURIComponent('辞职')}`, { act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.home-rows li'); i++) await tick(10); } });
+    expect(t).toMatch(/大事都不宜的去掉了/); expect(t).toMatch(/12月25日（周五）/); expect(t).not.toMatch(/12月28日/);
+  });
+  it('近视手术后第三天：理发、洗头都从养好那天列起，头一句先说养着', async () => {
+    at('2027-01-21T10:40');
+    const ls = { 'huangli.picked.v1': { qiuyi: '2027-01-18' }, 'huangli.picked.info.v1': { 'qiuyi|2027-01-18': { n: '近视手术', a: '2026-12-24' } } };
+    for (const e of ['titou', 'muyu']) {
+      const t = await face(`#/pick?e=${e}&m=2027-01`, { ls, tag: e });
+      expect(t, e).toMatch(/近视手术刚过，先养着，哪天能洗头问医院。下面是 2月2日以后的好日子/);
+      expect(t, e).not.toMatch(/今天理发：|1月2\d日（.）[^\n]*吉/);
+    }
+  });
+  it('往后半年的理发：都是周末、都是吉日、隔满三周，正月里没有', async () => {
+    const { cutMonths, zhengSay } = await import('../src/services/goodDays'), { lunarMd, weekOf } = await import('../src/domain/familyDays');
+    const xs = await cutMonths('2027-01-23', 5);
+    expect(xs.length).toBeGreaterThan(2);
+    xs.forEach((x, i) => {
+      expect(weekOf(x.date)).toMatch(/[六日]/); expect(lunarMd(x.date).m).not.toBe(1); expect(x.say).toMatch(/^周[六日] \d+–\d+ 点$/);
+      expect((Date.parse(x.date) - Date.parse(i ? xs[i - 1].date : '2027-01-23')) / 864e5).toBeGreaterThanOrEqual(21);
+    });
+    expect(await zhengSay('2027-02-14')).toMatch(/等出正月，3月21日（周日）/);
+  });
+  it('剪过以后再点理发：前两行里有周末', async () => {
+    const t = await face('#/pick?e=titou', { ls: { 'huangli.picked.v1': { titou: '2026-12-24' }, 'huangli.picked.info.v1': { 'titou|2026-12-24': { n: '理发' } }, 'huangli.after.v1': { '理发|2026-12-24': 'done' } } });
+    expect(t.split('为什么')[0]).toMatch(/1月23日（周六）/);
+  });
+  it('月历下面那颗「就定这天」也带上写好的店名', async () => {
+    let got: unknown;
+    await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type('.pick-name input', '旺角店'), (c) => { fireEvent.click(c.querySelector('.pick-day-details.is-fix')!); }, () => { got = comingDates('').map((x) => x.name); }) });
+    expect(got).toEqual(['旺角店开业']);
+  });
+});

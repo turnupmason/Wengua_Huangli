@@ -470,7 +470,7 @@ describe('办完有下文（r02、N01、L01）', () => {
     it('网页：理发定了问下回那条，给的是合适的日子；不用了就不再问', async () => {
     at('2026-12-23', 20);
     const ls = { 'huangli.picked.v1': { titou: '2026-12-30' } }, h = '#/pick?e=titou&m=2026-12&d=2026-12-30';
-    expect(await face(h, { ls })).toMatch(/下回 1月23日（周六） 11–13 点剪合适。过年前，合适的周末只剩这一天，早点约。也放一条？/);
+    expect(await face(h, { ls })).toMatch(/下回 1月23日（周六） 11–13 点剪合适。过年前，合适的周末只剩这一天，早点约。只放这一条，还是往后半年每月一个周末，提前一周说？/); // N16h：一次放半年
     const no = await face(h, { ls, tag: '不用', act: async (c) => { const b = [...c.querySelectorAll<HTMLButtonElement>('.next-ask button')].find((x) => x.textContent === '不用')!; fireEvent.click(b); await vi.waitFor(() => expect(c.querySelector('.next-ask')).toBeNull()); } });
     expect(no).not.toMatch(/下回/);
     expect(JSON.parse(localStorage.getItem('huangli.nextask.v1')!)).toEqual({ '理发|2026-12-30': 'x' });

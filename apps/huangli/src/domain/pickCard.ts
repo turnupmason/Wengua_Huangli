@@ -131,8 +131,8 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   // 除夕那行收进「为什么」里的，在露着的那行下面说一句
   const eveIn = o.must && !o.home && !o.niang ? rows.findIndex((r) => isEve(r.day.date) && good(r.day)) : -1;
   if (eveIn > 1) rows[1].note = `赶着回家的，${Number(rows[eveIn].day.date.slice(5, 7))}月${Number(rows[eveIn].day.date.slice(8))}日除夕也是${rows[eveIn].day.tier}`;
-  // 搬家多在周末：露着的两行都不是周末，后面有周末好日子的，提到第二行（p16c-2）
-  const sat = o.verb === '搬' && !rows.slice(0, 2).some((r) => o.weekend(r.day.date)) ? rows.findIndex((r) => good(r.day) && o.weekend(r.day.date)) : -1;
+  // 上班的人多等周末：露着的两行都不是周末，后面有周末好日子的，提到第二行（p16c-2 搬家；L01h-4 理发：1月23日周六折在里面）。要对方上班的、赶路的不算
+  const sat = !o.office && !o.must && !o.kidMark && !o.away && !rows.slice(0, 2).some((r) => o.weekend(r.day.date)) ? rows.findIndex((r) => good(r.day) && o.weekend(r.day.date)) : -1;
   if (sat > 1) rows.splice(1, 0, ...rows.splice(sat, 1));
   // 同一等里有不逢杨公忌的，先给那天（r05-32-1）
   const dodge = rows[0] && good(rows[0].day) && o.avoid?.(rows[0].day.date) ? rows.findIndex((r) => r.day.tier === rows[0].day.tier && !o.avoid!(r.day.date)) : -1;
