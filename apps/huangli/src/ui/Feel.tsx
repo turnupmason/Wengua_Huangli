@@ -49,9 +49,11 @@ export function Feel() {
     const twice = (e: MouseEvent) => {
       const at = e.target as Element, el = at.closest?.('button, a, summary') ?? null;
       if (!e.detail) return; // 键盘按的
-      if (prev && e.timeStamp - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12 && el !== prev.el && (!el || nameOf(el) !== prev.name)) {
+      const nav = prev?.el.isConnected && prev.el.matches('.alm-nav') ? prev.el as HTMLElement : null; // 连点 ‹ › 翻月，按钮自己挪走了的：接着算点它
+      if (prev && e.timeStamp - prev.t < (nav ? 700 : 350) && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12 && el !== prev.el && (!el || nameOf(el) !== prev.name)) {
         prev.t = e.timeStamp;
         e.preventDefault(); e.stopImmediatePropagation();
+        nav?.click();
       } else prev = el && { el, name: nameOf(el), x: e.clientX, y: e.clientY, t: e.timeStamp };
     };
     let turn = 0, tapped = 0;
