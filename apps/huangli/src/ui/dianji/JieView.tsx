@@ -29,7 +29,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
               <li key={q[2]}>
                 <p>{tidy(q[3])}</p>
                 <blockquote>{tidyUser(quoted(q, fan))}</blockquote>
-                <a href={quoteHref(q, member)}><small>{tidyUser(srcOf(q).replace(/·/g, '\u2060·')) /* 折行时「·」留在上一行 */}<span className="go" aria-hidden="true"> ›</span></small></a>
+                <a href={quoteHref(q, member)}><small>{tidyUser(srcOf(q).replace(/·/g, '\u2060·')) /* 折行时「·」留在上一行 */}<span className="go" aria-hidden="true">{'\u00a0›'}</span></small></a>
               </li>
             ))}
           </ol>

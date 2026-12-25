@@ -14,7 +14,7 @@ let copied = '';
 beforeAll(() => { setup(); vi.spyOn(navigator.clipboard, 'writeText').mockImplementation(async (t) => { copied = t; }); });
 const at = (d: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${d}T10:05:00+08:00`)); };
 afterEach(() => { cleanup(); setLang('jian'); localStorage.clear(); vi.useRealTimers(); });
-const words = (e: Element | null) => (e?.textContent ?? '').replace(/\u2060/g, '');
+const words = (e: Element | null) => (e?.textContent ?? '').replace(/\u2060/g, '').replace(/\u00a0/g, ' ');
 const one = (k: string) => render(<JieView k={k} member={false} back={null} />).container;
 
 describe('古书里的××', () => {
