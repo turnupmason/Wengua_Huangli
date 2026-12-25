@@ -121,3 +121,15 @@ describe('先放着的、签完的', () => {
     set({ 'huangli.kept.v1': { next: [{ name: '付款', date: '2027-01-25' }] } }); expect(say()).toEqual([]);
   });
 });
+
+it('写过名字的：已定卡、换日子、取消、发出去的字都是同一个名字；面试写了哪家也认得是面试', async () => {
+  at('2026-12-24T10:00:00+08:00');
+  const n = { 'huangli.picked.v1': { kaiye: ['2027-01-11'] }, 'huangli.picked.info.v1': { 'kaiye|2027-01-11': { a: '2026-12-24', n: '旺角店开业' } } }, h = '#/pick?e=kaiye&m=2027-01&d=2027-01-11';
+  expect((await see(h, { member: true, ls: n, tag: '店名' })).txt).toMatch(/旺角店开业已定 ?1月11日/);
+  expect(await copyOf(h, { member: true, ls: n })).toMatch(/^旺角店开业（已定）：2027年1月11日/);
+  const x = await see('#/pick?e=kaiye&m=2027-01&d=2027-01-23&huan=2027-01-11', { member: true, ls: n, tag: '店名换', act: async (c) => { expect(c.textContent).toMatch(/旺角店开业还定在/); await tap(/^换成这天$/)(c); await waitFor(() => expect(c.textContent).toMatch(/旺角店开业已定/)); await tap(/^取消定日$/)(c); } });
+  expect(x.txt).toMatch(/旺角店开业 ?1月23日 ?取消了/);
+  const m = { 'huangli.picked.v1': { kaoshi: ['2027-01-08'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-08': { a: '2026-12-24', n: '某某公司面试' } } };
+  expect((await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: m, tag: '哪家', act: async (c) => { await tap(/^取消定日$/)(c); await tap(/^不去了$/)(c); } })).txt).toMatch(/还有别家的，面试约在哪天/);
+}, 120000);
+
