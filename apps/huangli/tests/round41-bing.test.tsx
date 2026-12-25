@@ -89,3 +89,11 @@ describe('别的几条', () => {
     for (const w of ['初四2月9日（周二）', '初五2月10日（周三）', '初六2月11日（周四）']) expect([...c.querySelectorAll('.alm-nw')].some((x) => Z(x.textContent).includes(w)), w).toBe(true);
   });
 });
+
+// r03h-P3：320 宽、超大字，「每晚 9 点说一声」和两颗钮放不下时，钮成组折到第二行，不压字（文字块不许缩到比字还窄）
+it('每天说一声那格：两颗钮包成一组，字那块不缩', async () => {
+  const css = (await import('node:fs')).readFileSync('src/ui/ForMe.css', 'utf8'), tsx = (await import('node:fs')).readFileSync('src/ui/TodayExtras.tsx', 'utf8');
+  expect(css).toMatch(/\.fm-remind\.is-ask > p \{[^}]*min-width: min-content/);
+  expect(/\.fm-remind\.is-ask \{[^}]*\}/.exec(css)![0]).not.toContain('nowrap');
+  expect(tsx).toMatch(/className="fm-yn"><button[^\n]*>好<\/button><button[^\n]*>不用<\/button><\/span>/);
+});
