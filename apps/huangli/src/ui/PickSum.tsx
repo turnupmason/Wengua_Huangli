@@ -6,7 +6,7 @@ import { tidy, withGo } from './tidy';
 export const LocalSay = ({ day, name }: { day: string; name: string }) => <details><summary>{withGo(`${day}有的地方有讲究`)}</summary><p>{tidy(`这天书上叫「${name}」，${MINNAN_ONLY}。`)}</p></details>;
 export interface SumRow { date: string; pre?: string; day: string; tier: string; say: string }
 /** 选日子免费结论卡（第十一轮）：标题一句，头两行整行能点，第一行字最大；第三天起、为什么、几部书怎么说收进一行。恒两格一行，和等待时一样高，月历不跳（e2e/pick-stable.cjs）。 */
-export function PickSum({ title, note, good, rows, more, wait, say, go, next, foot, tail, children }: { title: string; /** 标题旁边的小字 */ note?: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; go: (d: string) => void; next?: ReactNode; foot: string; /** 小字下面另起一行的入口（国庆这几天挨个比） */ tail?: ReactNode; children: ReactNode }) {
+export function PickSum({ title, note, good, rows, more, wait, say, list, go, next, foot, tail, children }: { title: string; /** 标题旁边的小字 */ note?: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; /** 能用的几天，一颗一天 */ list?: ReactNode; go: (d: string) => void; next?: ReactNode; foot: ReactNode; /** 小字下面另起一行的入口（国庆这几天挨个比） */ tail?: ReactNode; children: ReactNode }) {
   const row = (r: SumRow, first = false) => (
     <button key={r.date} type="button" className={`pick-sum-row${first ? ' is-first' : ''}`} onClick={() => go(r.date)}>
       <span>{r.pre}<b className="alm-nw">{r.day}</b> <em className={`seal${r.tier === '上吉' ? ' is-top' : ''}`} data-lv={r.tier}>{r.tier}</em></span>
@@ -18,12 +18,13 @@ export function PickSum({ title, note, good, rows, more, wait, say, go, next, fo
       <p className="pick-sum-title">{tidy(title)}{note && <small>{tidy(note)}</small>}</p>
       {wait && <p className="pick-sum-wait">{wait}</p>}
       {rows.map((r, i) => row(r, !i && !wait))}
-      {rows.length + (wait ? 1 : 0) < 2 && <p className="pick-sum-say">{tidy(say)}</p>}
+      {list}
+      {!!say && rows.length + (wait ? 1 : 0) < 2 && <p className="pick-sum-say">{tidy(say)}</p>}
       <div className="pick-sum-foot">
         <details><summary>{tidy(more.length ? `还有 ${more.length} 天可挑${more.some((r) => /周末/.test(r.say)) ? '，有周末' : ''}，为什么` /* p16-L2 */ : '为什么，几部书怎么说')}<span className="go" aria-hidden="true"> ›</span></summary>{more.map((r) => row(r))}{children}</details>
         {next}
       </div>
-      <small>{tidy(foot)}</small>
+      {foot && <small>{typeof foot === 'string' ? tidy(foot) : foot}</small>}
       {tail}
     </div>
   );

@@ -308,10 +308,10 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
-  // 复审 g1-43：手机上「常用」一组 12 颗排四行，把月历挤到第二屏——先露 6 颗，后面一颗「更多」展开（选中的在后面就全露）
+  // 复审 g1-43：手机上「常用」一组 12 颗排四行，把月历挤到第二屏——先露 8 颗，后面一颗「更多」展开（选中的在后面就全露）
   const [allOn, setAllOn] = useState(false);
   const focusMore = useRef(false);
-  const compact = useNarrow() && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 7 && !EVENT_GROUPS[0].ids.slice(6).some(isOn);
+  const compact = useNarrow() && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 9 && !EVENT_GROUPS[0].ids.slice(8).some(isOn);
   const ids = EVENT_GROUPS[group].ids;
   const [q, setQ] = useState('');
   const searchBox = useRef<HTMLInputElement>(null);
@@ -360,7 +360,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
             e.preventDefault();
             if (found.hits.length && !found.none) choose(found.hits[0].id);
             else e.currentTarget.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus();
-          }} placeholder="如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
+          }} placeholder="搜一件事，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
@@ -396,8 +396,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
       </div>
       <div className="alm-events" role={radio ? 'radiogroup' : undefined} aria-label={`要办的事：${EVENT_GROUPS[group].label}`}>
         {lead}
-        {(compact ? ids.slice(0, 6) : ids).map((id, i) => (
-          <button key={id} ref={i === 6 ? el => {
+        {(compact ? ids.slice(0, 8) : ids).map((id, i) => (
+          <button key={id} ref={i === 8 ? el => {
             if (el && focusMore.current) {
               focusMore.current = false;
               el.focus();
@@ -406,7 +406,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
             {labelOf(id)}
           </button>
         ))}
-        {compact && <button type="button" className="alm-events-more" onClick={e => { focusMore.current = e.detail === 0; setAllOn(true); }}>更多 {EVENT_GROUPS[0].ids.length - 6} 件</button>}
+        {compact && <button type="button" className="alm-events-more" onClick={e => { focusMore.current = e.detail === 0; setAllOn(true); }}>更多 {EVENT_GROUPS[0].ids.length - 8} 件</button>}
       </div>
       </>
       )}
@@ -744,7 +744,7 @@ export const rankRuleFor = (t: string, label: string) => t
   .replace('、闽台通书另列的嫁娶忌', /婚嫁|嫁娶/.test(label) ? '、闽台通书另列的嫁娶忌' : '')
   .replace('，丧事逢辰日、寅日', /安葬|破土|成服|入殓|出殡|移柩|丧|拾骨|立碑|安灵/.test(label) ? '，丧事逢辰日、寅日' : '')
   .replace(WG_TAIL, /出行/.test(label) ? '出行碰上往亡、气往亡、归忌的日子算差一些。' : /搬家|入宅/.test(label) ? '搬家碰上往亡、气往亡、归忌的日子算差一些。' : /婚嫁|嫁娶/.test(label) ? '嫁娶碰上往亡、气往亡的日子算差一些。' : ''); // 第八轮 T3：不说「已算」
-export function RankCard({ poor, rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, first, near, after }: { /** 接在最上面那张后面的（日课单的候选列表） */ after?: ReactNode; /** 「要留意」头一句先说的（新床冲嫁日） */ first?: (d: AlmanacJudgedData) => string; /** 没有上吉、排第一的也有明显不利（日课单嫁娶，第十一轮 r11-3）：不叫「最好」 */ poor?: boolean; rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
+export function RankCard({ poor, rank, label, scope, onPick, owners, single, say = (s) => s, foldWorst, gentle, jiaWord, heed, first, near, after, folds }: { /** 全折起来，接在候选列表后面（选日子：哪天最好，页头那张卡说过了） */ folds?: boolean; /** 接在最上面那张后面的（日课单的候选列表） */ after?: ReactNode; /** 「要留意」头一句先说的（新床冲嫁日） */ first?: (d: AlmanacJudgedData) => string; /** 没有上吉、排第一的也有明显不利（日课单嫁娶，第十一轮 r11-3）：不叫「最好」 */ poor?: boolean; rank: ReturnType<typeof rankMonth>; label: string; scope: string; onPick: (date: string) => void; owners?: Record<string, string>; single?: boolean; say?: (s: string, date: string) => string; foldWorst?: boolean; gentle?: boolean; jiaWord?: string; heed?: (d: AlmanacJudgedData) => string[]; near?: { tag: string; text: (d: AlmanacJudgedData) => string } }) {
   // 第二次回归 F 新 1：卡上第一句已说的降等原因，「要留意」不再说一遍
   const heedOf = (d: AlmanacJudgedData) => [first?.(d), bestCaution(d, { owners, single, said: bestWhy(d, { owners, single, jiaWord }) }), ...(heed?.(d) ?? [])].filter(Boolean).join('；');
   if (!rank.best.length && !rank.worst.length) return null;
@@ -784,8 +784,8 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
       </div>
     );
   return (
-    <div className="alm-rank">
-      {row('best', rank.best)}
+    <div className={`alm-rank${folds ? ' is-folds' : ''}`}>
+      {folds ? rank.best.length > 0 && <details className="alm-rank-behind"><summary>{tidy(`为什么先推${rank.best.slice(0, 2).map((d) => md(d.date).replace(/（.*$/, '')).join('、')}`)}</summary>{row('best', rank.best)}</details> : row('best', rank.best)}
       {after}
       {rank.behind.length > 0 && (
         // 折起来，只露一行（第三轮 L-14）
@@ -795,7 +795,7 @@ export function RankCard({ poor, rank, label, scope, onPick, owners, single, say
           <ul>{[...rank.behind.reduce((m, b) => { const w = say(b.why, b.date); m.set(w, [...(m.get(w) ?? []), b.date]); return m; }, new Map<string, string[]>())].map(([w, ds]) => <li key={ds[0]}>{tidy([<b>{ds.map((d, k) => <Fragment key={d}>{k ? '、' : ''}<span className="alm-nw">{md(d)}</span></Fragment>)}</b>, ds.length > 1 ? w.replace(/这天/g, ds.length === 2 ? '这两天' : '这几天') : w])}</li>)}</ul>{/* 走查 2026-12-20：两个日期并一行不再说「这天」 */}
         </details>
       )}
-      {rank.best.length > 0 && rank.worst.length > 0 && <hr className="alm-rank-sep" /> /* 复审 g2-49：没有候选时隐藏的 hr 成了第一个子元素，「最该避开」卡顶上去不掉那道线 */}
+      {!folds && rank.best.length > 0 && rank.worst.length > 0 && <hr className="alm-rank-sep" /> /* 复审 g2-49：没有候选时隐藏的 hr 成了第一个子元素，「最该避开」卡顶上去不掉那道线 */}
       {foldWorst && rank.worst.length > 0 ? (
         <details className="alm-rank-behind">
           <summary><span>{tidy([scope === '本月' ? '这个月' : <span className="alm-nw">{scope}</span>, '最该避开的一天'])}</span>{/* 第三十批 7：包成一块——标题是弹性排的，「2 个月内」和后半句原来各算一块，窄屏超大字下并排成两栏 */}</summary>
