@@ -54,3 +54,7 @@ export const dayGz = (date: string) => JIAZI[((52 + Math.round((Date.parse(`${da
 /** 财神方位按日干，同今日页「财神」（今通行历书；测试逐日对过 lunar-javascript）。 */
 const CAI_FANG: Record<string, string> = { 甲: '东北', 乙: '东北', 丙: '西南', 丁: '西南', 戊: '正北', 己: '正北', 庚: '正东', 辛: '正东', 壬: '正南', 癸: '正南' };
 export const caiFang = (date: string) => CAI_FANG[dayGz(date)[0]];
+/** 五行的摆法（起名、合婚数八字缺什么用）。 */
+export const WX5 = ['金', '木', '水', '火', '土'] as const;
+/** 从 1970 年起第几天：一天一天轮着说用。 */
+export const dayNo = (d: string) => Date.parse(`${d}T00:00:00Z`) / 864e5;

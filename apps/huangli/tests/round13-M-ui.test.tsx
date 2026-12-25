@@ -143,7 +143,7 @@ describe('提醒里别的几条', () => {
     expect(xs.map((x) => x.title).join()).not.toMatch(/初二|初三|初七/); // 只列不响
   });
   it('N02-7、N28-3：开了「过节」的，过了腊八、腊月十九各说一次过年安排，点了直达；没开的不说', () => {
-    expect(moreNotices({ fest: true }, TODAY, []).filter((x) => x.hash === '#/guonian').map((x) => x.at)).toEqual(['2027-01-01T10:00' /* 离除夕还有 35 天（N34） */, '2027-01-16T10:00', '2027-01-26T10:00']);
+    expect(moreNotices({ fest: true }, TODAY, []).filter((x) => x.hash === '#/guonian').map((x) => x.at)).toEqual(['2027-01-02T10:00' /* 离除夕还有 34 天（N34）；元旦让一天（D-0047 第 179 条） */, '2027-01-16T10:00', '2027-01-26T10:00']);
     for (const r of [{}, { moon: true }, { daily: '08:00' }, { gods: ['观音诞'] }, { birth: true }]) expect(moreNotices(r, TODAY, []).filter((x) => x.hash === '#/guonian')).toEqual([]);
   });
   it('N05-2：我们家的一年也先看宜不宜请客', async () => {

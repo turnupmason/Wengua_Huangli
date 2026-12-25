@@ -22,7 +22,7 @@ import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
 import { hasNativeBridge } from '../services/platform';
 import { ymd, chosenZone, cityName,  menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, jiaDue, MAX_SETS,  dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
+import { MAX_ELDERS, jiaDue, MAX_SETS,  dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour,  badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, byLunar, type Bd, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
 import { Direction, EIGHT, ZhDate,  useLabelNote } from './JiaParts';
@@ -456,7 +456,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const dirty = adding || !store.sets[store.cur] ? !blank(eff) : JSON.stringify(eff) !== JSON.stringify(jia);
   useEffect(() => { try { if (dirty) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ cur: store.cur, adding, who, draft, mine, asked })); else sessionStorage.removeItem(DRAFT_KEY); } catch { /* 私密窗口：不记 */ } }, [dirty, draft, adding, who, mine, asked, store.cur]);
   const setPlace = (i: number, p: Partial<NonNullable<Jia['places']>[number]>) => setDraft({ ...draft, places: places.map((x, j) => (j === i ? { ...x, ...p } : x)) });
-  const setKid = (i: number, k: Partial<{ name: string; birth: string; sex: '男' | '女'; time: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
+  const setKid = (i: number, k: Partial<{ name: string; birth: string; bd: Bd; sex: '男' | '女'; time: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
   // 还没出生的那位：在「家有孕妇」下面填的就留在那儿，不再另列一行；在孩子那段里填的照旧
   const [kidRow, setKidRow] = useState(false);
   // 预产期那一格填了今天或以前的：就是生了，存的时候记成孩子的生日、去掉「家有孕妇」（30 天验收 L05-1）
@@ -475,10 +475,11 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const isBorn = !adding && !!eff.pregnant && !keptKids.some((k) => k.birth > today) && ((!!bornAt && keptKids.some((k) => k.birth === bornAt)) || (!!wasDue && keptKids.some((k) => k.birth && k.birth <= today && !jia.kids?.some((o) => o.birth === k.birth))));
   const kidBirth = (i: number) => (
     <>
-      <BirthInput label={`${kids[i]?.name.trim() || '宝宝'}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} onChange={(birth) => {
+      <BirthInput label={`${kids[i]?.name.trim() || '宝宝'}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} bd={kids[i]?.bd} onChange={(birth, lunar) => {
+        const bd = byLunar(birth, lunar);
         setKidRow(true);
-        if (kids[i]) setKid(i, { birth });
-        else setDraft({ ...draft, kids: [{ name: '', birth }] });
+        if (kids[i]) setKid(i, { birth, ...bd });
+        else setDraft({ ...draft, kids: [{ name: '', birth, ...bd }] });
         // 第九轮 D7（u3-T5）：只有宝宝的事页「先填孩子」（自己家的宝宝）才顺手勾「家有孕妇」；我家里加孩子填预产期不自动勾（表姐家的宝宝也算进自己家）
         if (kidFirst && birth > today) setDraft((d) => ({ ...d, pregnant: true }));
       }} />
@@ -575,8 +576,8 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const time2 = <TimeTz again who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />;
   // 自己是妻子（新娘）的，自己那栏在上：刚填的日期不跳走
   const girlFirst = wed && (mine ? mine === '女' : draft.self === '女');
-  const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} onChange={(v) => set('birth', v)} />{isLichunDay(draft.birth) && time1}</Fragment>;
-  const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} onChange={(v) => set('nvBirth', v)} />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
+  const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} bd={draft.bd} onChange={(v, l) => setDraft((d) => ({ ...d, birth: v || undefined, ...byLunar(v, l) }))} />{isLichunDay(draft.birth) && time1}</Fragment>;
+  const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} bd={draft.nvBd} onChange={(v, l) => setDraft((d) => ({ ...d, nvBirth: v || undefined, ...(byLunar(v, l).bd ? { nvBd: '农历' as const } : {}) }))} />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
   // 第十轮 p16-8：从搬家进来先问新家大门朝哪（存成「另外的地方」里勾了「要搬进的新家」那一处），现在住的收起来
   const moving = event === 'banjia' && !adding;
   const newHome = places.find((p) => p.newHome) ?? places.find((p) => !p.shop && p.name.includes('新'));

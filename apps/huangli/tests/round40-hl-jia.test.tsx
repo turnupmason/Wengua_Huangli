@@ -2,6 +2,7 @@
 /** 核漏甲（11 份 30 天走查逐条对回来）当场改的几处。资料全是虚构的。 */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { cardRows } from '../src/domain/pickCard';
+import { homeSay, type Home } from '../src/domain/homeSay';
 import { bigLine } from '../src/domain/todayLead';
 import { lineItems, lineOf } from '../src/services/homeLine';
 import { pickChanges } from '../src/services/pickedCheck';
@@ -69,4 +70,17 @@ describe('一屏不说两遍', () => {
     const shun = Object.fromEntries([6, 7, 8, 9, 10, 11, 12, 13, 14].map((d) => [`2027-01-${String(d).padStart(2, '0')}`, { v: d % 3 ? 1 : 0, j: d % 2 === 0, c: '子', f: d % 2 ? '2110' : '1111' }]));
     expect(flat((await see('#/today', { ls: { ...me('1987-04-20'), 'huangli.shun.v1': shun }, tag: '答话' })).txt)).toMatch(/记了9天，.*黄历说见面顺的\d天，你(顺了\d天|一天也没顺)/);
   }, 60000);
+});
+
+describe('考前三天（r06-32-3，提了两次）', () => {
+  it('先说考试，不劝请客；前一晚、当天的话照旧；白事当中不接', () => {
+    at('2026-12-20T10:00:00+08:00');
+    const h = { days: [{ name: '考研', date: '2026-12-26', event: 'kaoshi' }, { name: '考研', date: '2026-12-27', event: 'kaoshi' }] } as unknown as Home;
+    expect(homeSay(h, '2026-12-22', '今天')).toBeNull();
+    expect(homeSay(h, '2026-12-23', '今天')?.s).toBe('今天先顾考研，错过的题再看一遍');
+    expect(homeSay(h, '2026-12-24', '今天')?.s).toBe('今天先顾考研，怎么去、几点到先查好');
+    expect(homeSay(h, '2026-12-25', '今天')?.s).toMatch(/^明天考研/);
+    expect(homeSay({ ...h, sad: () => true } as Home, '2026-12-24', '今天')).toBeNull();
+    expect(homeSay({ days: [{ name: '面试', date: '2026-12-26', event: 'kaoshi' }] } as unknown as Home, '2026-12-23', '今天')?.s).toBe('今天先顾面试，想问的、要答的，先写几条');
+  });
 });

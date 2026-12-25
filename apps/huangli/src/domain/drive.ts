@@ -2,7 +2,7 @@
  * 常跑车的人（跑车、网约车、导游；N12-2、N12-3、N12-6）：出车那天早上头一句说跑长途避开几点，填了平常几点走的，后面接他那个钟点怎样。
  * 等级是选日子「出行」那一个（services/drive.ts 取），避开的钟点是每天一句那一份（DigestDay.v），这里只写成话，不另算。
  */
-import { dayNo } from './dayTip';
+import { dayNo } from './ganzhi';
 
 /** 出远门好走的那天加半句；不好走的不说，只给钟点（r03g-1、r03h-2：天天「今天不算好走」，听着堵心，还是得走）。好不好走，「出门」那格和「往后几趟」里写着。 */
 export const tripSay = (tier: string | undefined, d: string): string => (tier === '上吉' ? '今天出远门是难得的好日子' : tier === '次吉' ? ['今天出远门合适', '今天日子好，出远门合适', '今天出远门不错'][dayNo(d) % 3] : '');

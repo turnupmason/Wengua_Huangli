@@ -6,33 +6,37 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Nw, tidy, tidyUser, withGo, Zw } from '../../tidy';
 import { openAccount } from '../../AccountFrame';
-import { CalendarButton } from '../../AddToCalendar';
 import { Direction } from '../../JiaParts';
 import { BirthInput } from '../../BirthInput';
 import { SettingsLink } from '../../NoNotify';
 import { scrollBehavior } from '../../motion';
 import { menXiang } from '../../../domain/almanacShared';
 import { joinLabel } from '../../../domain/products';
-import { changes, full as fang, jieMonthOf, md, monthSay, nextFree, partSay, stepMonth, wojia, type Cell, type Home, type JieMonth, type Key, type Say, type Wojia } from '../../../domain/wojia';
-import { expecting, gzFor, useJia } from '../../../services/jia';
+import type { Cell, Home, JieMonth, Key, Say, Wojia } from '../../../domain/wojia';
+import { expecting, gzFor, homesOf, useJia } from '../../../services/jia';
 import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
 import { turnOn, useRemind } from '../../../services/remindStore';
 import { stays } from '../../../services/stays';
-import { homeOf, homesOf, wojiaDays } from '../../../services/wojia';
 import { GONG8, More } from '../answer';
-import { Live, SaveBirth, Spend, TrialCtx, keepShan, lastBirth, lastShan, noteBirth, nowParts } from '../toolKit';
+import { Fetching, Live, SaveBirth, Spend, TrialCtx, keepShan, lastBirth, lastShan, noteBirth, nowParts } from '../toolKit';
 import { copyWords } from '../toolShareLazy';
 import { late } from '../toolBase';
-import { why } from './XiufangTool';
+import { lazyRetry } from '../../shell';
 import './Wojia.css';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => Promise.all([import('../../../domain/wojia'), import('../../../services/wojia'), import('./XiufangTool')]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
+
+const CalendarButton = lazyRetry(() => import('../../AddToCalendar').then((m) => m.CalendarButton), undefined, <></>);
+late(() => CalendarButton.preload());
 
 const card = late(() => import('./wojiaCard'));
 const noNet = () => '没弄好：网断了或太慢，连上网再点一次。';
 
 /** 今年的只写月日，别的年份写上（D-0047 第 36 条）。 */
-const day = (d: string, year: string) => `${d.slice(0, 4) === year ? '' : `${d.slice(0, 4)}年`}${md(d)}`;
+const day = (d: string, year: string) => `${d.slice(0, 4) === year ? '' : `${d.slice(0, 4)}年`}${calc.now!.md(d)}`;
 /** 「1月5日–2月3日」：跨到明年的（12月7日–1月4日）看得出来，只有整个落在别的年份才写年份。 */
-const span = (j: JieMonth, year: string) => `${day(j.a, year)}–${md(j.b)}`;
+const span = (j: JieMonth, year: string) => `${day(j.a, year)}–${calc.now!.md(j.b)}`;
 /** 一句话往哪儿接着做。 */
 const GO: Partial<Record<Key, [string, string]>> = {
   desk: ['#/tuisuan/wenchang', '哪天挪书桌好，看文昌位'],
@@ -78,7 +82,7 @@ const One = ({ s, bad }: { s: Pick<Say, 'short' | 'say' | 'why'> & { go?: [strin
 /** 点开的一格。 */
 function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home; year: string; onClose: () => void }) {
   const mid = c.gong === '中', here = mid ? '房子正中' : `${c.dir}边`;
-  const free = useMemo(() => (c.dig === 'no' ? nextFree(home, w, c.gong) : undefined), [c, w, home]);
+  const free = useMemo(() => (c.dig === 'no' ? calc.now!.nextFree(home, w, c.gong) : undefined), [c, w, home]);
   const items = c.parts.flatMap((p) => p.items), has = (g: string) => c.parts.some((p) => p.grade === g);
   const dig = c.says.find((s) => s.key === 'no' || s.key === 'ok');
   const fine: [string, string] = ['#/tuisuan/xiufang', '修房动土方位里看得更细'];
@@ -90,9 +94,9 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
       {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
       {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
       {c.tip && <One bad s={c.tip} />}
-      {dig?.key === 'no' && <One bad s={{ ...dig, why: `${why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早 ${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
-      {dig?.key === 'ok' && <One s={{ ...dig, why: `${why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
-      {c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
+      {dig?.key === 'no' && <One bad s={{ ...dig, why: `${calc.now!.why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早 ${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
+      {dig?.key === 'ok' && <One s={{ ...dig, why: `${calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
+      {c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
       {c.dig !== 'no' && c.ming.length > 0 && <One s={{ short: '大修、动土先不选这边', say: `${c.ming.join('、')}的出生年，这一年正好落在这边，书上叫「年的」。到${day(w.yearEnd, year)}，别在这边大修、动土；大门朝着这边没关系。`, why: '出自《造命宗镜集》《永吉通书》。', go: [['#/tuisuan/benming', '看本命与流年']] }} />}
       {src.length > 0 && (
         <More title={`书上原话（${src.length} 条）`}>
@@ -107,11 +111,11 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
 function EachMonth({ home, today, full, next }: { home: Home; today: string; full: boolean; next: JieMonth }) {
   const r = useRemind();
   const [say, setSay] = useState('');
-  if (!hasNativeBridge()) return <CalendarButton label="每月换的那天说一声" name="我家九宫格" says={`放进手机日历：往后一年 12 条，换的那天上午 10 点响，头一条是${md(next.a)}。`} days={() => wojiaDays(home, today, full)} />;
+  if (!hasNativeBridge()) return <CalendarButton label="每月换的那天说一声" name="我家九宫格" says={`放进手机日历：往后一年 12 条，换的那天上午 10 点响，头一条是${calc.now!.md(next.a)}。`} days={() => calc.now!.wojiaDays(home, today, full)} />;
   return (
     <span className="add-cal">
-      {!r.fang && <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
-      {(say || r.fang) && <small role="status">{tidy(say || `已经开了：${md(next.a)}上午 10 点说换到哪边。`)}{say === NO_NOTIFY ? <SettingsLink /> : <a href="#/tixing?to=fang">{withGo('改')}</a>}</small>}
+      {!r.fang && <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${calc.now!.md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
+      {(say || r.fang) && <small role="status">{tidy(say || `已经开了：${calc.now!.md(next.a)}上午 10 点说换到哪边。`)}{say === NO_NOTIFY ? <SettingsLink /> : <a href="#/tixing?to=fang">{withGo('改')}</a>}</small>}
     </span>
   );
 }
@@ -133,10 +137,15 @@ export default function WojiaTool() {
   const askBox = useRef<HTMLElement>(null), top = useRef<HTMLDivElement>(null), more = useRef<HTMLElement>(null);
   const shan = pick || homes.find((h) => h.name === place)?.shan || lastShan();
 
-  const own = useMemo(() => (shan ? homeOf(jia, shan, today) : undefined), [jia, shan, today]);
+  // 这一项没有「测算」按钮：点了朝向就画图，算法没到的在这里等
+  const ready = !!calc.now, [net, setNet] = useState(false), [, again] = useState(0);
+  const load = () => { setNet(false); void calc.get().then(() => again((n) => n + 1), () => setNet(true)); };
+  useEffect(() => { if (shan && !ready) load(); }, [!shan]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const own = useMemo(() => (shan && ready ? calc.now!.homeOf(jia, shan, today) : undefined), [jia, shan, today, ready]);
   const home = useMemo<Home | undefined>(() => (own && !own.people!.length && birth && birth <= today ? { ...own, people: [{ name: '你', gz: gzFor(jia, birth)! }] } : own), [own, birth, today, jia]);
-  const m0 = jieMonthOf(today);
-  const [last, now, w, next] = useMemo(() => (home ? [k - 1, 0, k, 1].map((i) => wojia(home, stepMonth(m0, i))) : []), [home, m0.a, k]); // eslint-disable-line react-hooks/exhaustive-deps
+  const m0 = home && calc.now!.jieMonthOf(today);
+  const [last, now, w, next] = useMemo(() => (home && m0 ? [k - 1, 0, k, 1].map((i) => calc.now!.wojia(home, calc.now!.stepMonth(m0, i))) : []), [home, m0?.a, k]); // eslint-disable-line react-hooks/exhaustive-deps
   const cell = w?.cells.find((c) => c.gong === open);
   // 只滚到头一句看得见：图还留在上面，接着点别的格子不用滚回去
   useEffect(() => { if (open) more.current?.querySelector('header + *')?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); }, [open]);
@@ -174,18 +183,19 @@ export default function WojiaTool() {
           {shan && <button type="button" className="wj-ok" onClick={() => setAsk(false)}>{tidy(`就按大门朝${doorOf(shan)}看`)}</button>}
         </section>
       )}
-      {w && home && (
+      {shan && !ready && (net ? <Fetching what="你家的图" busy={false} net retry={load} /> : <p className="alm-state" role="status">正在画你家的图…</p>)}
+      {w && home && m0 && (
         <div className="dj-result" ref={top}>
           <Spend input={{ shan }} />
           {homes.length > 1 && <p className="alm-place-pick">哪一处：{homes.map((h) => <button key={h.name} type="button" aria-pressed={!pick && place === h.name} onClick={() => { setPlace(h.name); setPick(''); setOpen(''); }}>{h.name}</button>)}</p>}
           <div className="wj-when" role="group" aria-label="看哪个月">
-            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{day(j.a, year)}–<Zw />{md(j.b)}</span></button>)}
+            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{day(j.a, year)}–<Zw />{calc.now!.md(j.b)}</span></button>)}
           </div>
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看 ${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} shan={shan} open={open} onOpen={setOpen} />
           <p className="wj-note">{tidy('上北下南。人站在房子正中看，点一格看怎么用。')}{!asking && <button type="button" className="dj-inline" onClick={() => setAsk(true)}>改大门朝向</button>}</p>
-          <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${fang(cell.dir)}，怎么用` : undefined}>
+          <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${calc.now!.full(cell.dir)}，怎么用` : undefined}>
             {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
           </section>
 
@@ -210,13 +220,13 @@ export default function WojiaTool() {
           {birth && <SaveBirth me={{ birth }} />}
 
           <section>
-            <h3 className="dj-h">{tidy(k === 0 ? '这个月变了什么' : k === 1 ? '下个月变什么' : `${md(w.a)}起变什么`)}</h3>
-            <ul className="dj-list">{changes(last, w).map((s) => <li key={s}>{tidyUser(s)}</li>)}</ul>
+            <h3 className="dj-h">{tidy(k === 0 ? '这个月变了什么' : k === 1 ? '下个月变什么' : `${calc.now!.md(w.a)}起变什么`)}</h3>
+            <ul className="dj-list">{calc.now!.changes(last, w).map((s) => <li key={s}>{tidyUser(s)}</li>)}</ul>
           </section>
           {k === 0 && (
             <section>
-              <h3 className="dj-h">{tidy(`下个月 ${md(next.a)}起变什么`)}</h3>
-              <ul className="dj-list">{changes(now, next).map((s) => <li key={s}>{tidyUser(s)}</li>)}</ul>
+              <h3 className="dj-h">{tidy(`下个月 ${calc.now!.md(next.a)}起变什么`)}</h3>
+              <ul className="dj-list">{calc.now!.changes(now, next).map((s) => <li key={s}>{tidyUser(s)}</li>)}</ul>
               <p className="wj-go"><button type="button" className="dj-inline" onClick={() => show(1)}>{withGo('看下个月的图')}</button></p>
             </section>
           )}
@@ -234,8 +244,8 @@ export default function WojiaTool() {
           <More title="往后一年，每个月哪边好">
             {full ? (
               <ul className="wj-year">
-                {Array.from({ length: 12 }, (_, i) => wojia(home, stepMonth(m0, i))).map((x, i) => (
-                  <li key={x.a}><button type="button" aria-pressed={k === i} onClick={() => show(i)}><b>{span(x, year)}</b><span>{tidyUser(monthSay(x))}</span></button></li>
+                {Array.from({ length: 12 }, (_, i) => calc.now!.wojia(home, calc.now!.stepMonth(m0, i))).map((x, i) => (
+                  <li key={x.a}><button type="button" aria-pressed={k === i} onClick={() => show(i)}><b>{span(x, year)}</b><span>{tidyUser(calc.now!.monthSay(x))}</span></button></li>
                 ))}
               </ul>
             ) : (

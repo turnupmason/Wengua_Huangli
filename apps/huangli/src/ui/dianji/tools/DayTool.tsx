@@ -1,8 +1,7 @@
 /** 推算「古书论日」。 */
 import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
-import { jiaojieOf } from '../../../domain/jiaojie';
-import { BOOK_DAY_TABLES,  YI_COMMON, YI_PLAIN, bookDay,  type BookEntry } from '../../../domain/bookDay';
+import type { BookEntry } from '../../../domain/bookDay';
 import { type AlmanacLeafData, type EventId } from '../../../domain/almanacShared';
 import { fetchLeaf } from '../../../services/api';
 import { laoJi } from '../../../domain/laoJi';
@@ -13,9 +12,11 @@ import { ZhDate } from '../../JiaParts';
 import { Answer,  More,    Todo } from '../answer';
 import { nowParts,   split,  Spend, useSaved, useDraft, useReplay, linkDay,  Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY,    ShareBar } from '../toolKit';
 import { cnDate, inRange, loadBookTables, late } from '../toolBase';
-import { DAY_MORE_TABLES, HOU_NTH, dayMore, houOf, jielingOf } from '../../../domain/dayMore';
 import { DateBox } from '../../DateBox';
 import { BookEntries } from './BookEntries';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => Promise.all([import('../../../domain/jiaojie'), import('../../../domain/bookDay'), import('../../../domain/dayMore')]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
 
 const words = late(() => import('./dayWords'));
 
@@ -32,7 +33,7 @@ const MOON_SAY: Record<string, string> = { 朔日: '初一（新月）', 望日:
 /** 《诹吉便览》里的说法对应选日子的哪一件事：选日子这天是凶的，不照抄它说宜（D-0040「一处一个说法」）。结婚要按两人生肖看，对不上单日，不在里面。 */
 export const YI_EV: Record<string, EventId> = { 入宅: 'banjia', 移徙: 'banjia', 出行: 'chuxing', 开市: 'kaiye', 交易: 'qiyue', 立券交易: 'qiyue', 动土: 'dongtu', 修造: 'xiuzao', 安床: 'anchuang', 祭祀: 'jisi', 祈福: 'qifu', 求医疗病: 'qiuyi', 沐浴: 'muyu', 裁衣: 'caiyi' };
 /** 时令那行的「这天也是…」：数九、三伏说到第几天（不说「是数九」）；只按一部书的算法落在这天的注「一说」。 */
-export const jieSay = (date: string): string[] => jielingOf(date).map((x) => {
+export const jieSay = (date: string): string[] => calc.now!.jielingOf(date).map((x) => {
   const nm = /^这天是([^。]*?第 \d+ 天)/.exec(x.text)?.[1] ?? MOON_SAY[x.name] ?? (x.name === '入梅出梅' ? [...new Set((x.text.match(/这天[入出]梅/g) ?? []).map((s) => s.slice(2)))].join('、') : x.name);
   return x.text.startsWith('按') ? `${nm}（一说）` : nm;
 });
@@ -63,12 +64,12 @@ export function DayTool() {
     setRes(null);
     setRan(date);
     try {
-      const [t, lf] = await Promise.all([loadBookTables([...BOOK_DAY_TABLES, ...DAY_MORE_TABLES]), fetchLeaf(date).catch(() => null), words.get()]);
+      const [t, lf] = await Promise.all([loadBookTables([...calc.now!.BOOK_DAY_TABLES, ...calc.now!.DAY_MORE_TABLES]), fetchLeaf(date).catch(() => null), words.get()]);
       setLeaf(lf && lf.date === date ? lf : null);
       const p = split(date, '12:00');
       try {
-        setMore(dayMore(p.y, p.m, p.d, t));
-        setRes(bookDay(p.y, p.m, p.d, t));
+        setMore(calc.now!.dayMore(p.y, p.m, p.d, t));
+        setRes(calc.now!.bookDay(p.y, p.m, p.d, t));
       } catch {
         setRes('bad');
       }
@@ -113,14 +114,14 @@ export function DayTool() {
           const good = dongV > 0 ? `《董公选择日要览》说${dong!.title.slice(dong!.title.indexOf('：') + 1)}` : '';
           const bads = [dongV < 0 && '《董公选择日要览》说不好', zj && !yi.length && '《诹吉便览》说诸事不宜', bigBad && '《禽星易见》说是大忌日', siLi && !bigBad && `老说法里${siLi}大事都避开`].filter((x): x is string => !!x);
           const booksSay = good && bads.length ? `几本老书说法不一：${good}，${bads.join('，')}。` : good ? `老书里${good}。` : bads.length > 1 ? `${bads.join('，')}。` : bads.length ? `老书里${bads[0].replace(/^老说法里/, '')}。` : '下面几部老书说得平常。';
-          const hou = houOf(...(ran.split('-').map(Number) as [number, number, number]));
+          const hou = calc.now!.houOf(...(ran.split('-').map(Number) as [number, number, number]));
           const jie = jieSay(ran);
           // 「袭爵受封」这类旧时官事不上要点，只列今天常办的事
           const yiOk = yi.filter((x) => !YI_EV[x] || !/凶/.test(sum.tierOn(YI_EV[x])?.tier ?? ''));
-          const yiCommon = yiOk.filter((x) => YI_COMMON.includes(x));
-          const yiShow = yiCommon.length ? yiCommon.slice(0, 6).map((x) => YI_PLAIN[x]) : yiOk.slice(0, 3);
+          const yiCommon = yiOk.filter((x) => calc.now!.YI_COMMON.includes(x));
+          const yiShow = yiCommon.length ? yiCommon.slice(0, 6).map((x) => calc.now!.YI_PLAIN[x]) : yiOk.slice(0, 3);
           const bigName = qin?.plain.match(/逢「(暗金)」|为「(伏断)」/)?.slice(1).find(Boolean) ?? '';
-          const jj = jiaojieOf(ran);
+          const jj = calc.now!.jiaojieOf(ran);
           // 第十一轮 r03-9 r05-13 r22-7 r36-6：不抄今日页的总评；D-0040：大字先说合看的（常办的大事哪几件能办），老书怎么讲放后面
           const clash = dongV >= 0 && (allBad || todayBad);
           const headSay = heOk.length ? `${heOk.slice(0, 3).join('、')}${heOk.length > 3 ? '等' : ''}能办` : heSay ? '没有特别合适办大事的' : sum.loading ? '正在看这天的等级…' : '能不能办，看「选日子」';
@@ -140,7 +141,7 @@ export function DayTool() {
                   ...(zj && !sum.loading && (yi.length ? score >= 0 && yiShow.length > 0 : true) ? [['《诹吉便览》', <>{yi.length ? `宜${yiShow.join('、')}${yiOk.length > yiShow.length ? '等' : ''}` : '诸事不宜'}<small>{tidy(`另有一说，仅供参考`)}</small></>] as [string, ReactNode]] : []),
                   ...(bigBad || siLi /* 第十一轮 r26-8：没逢上的不列，「不是」扫一眼像说今天不忌 */ ? [['大忌日', siLi && !bigBad ? <>{`是「${siLi.slice(0, 2)}」日`}<small>{tidy(`${liJueSay(siLi[1])}，老说法大事都避开`)}</small></> : <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》另有一说，书里说诸事不宜，仅供参考") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></>] as [string, ReactNode]] : []),
                   // 2026-12-16 第三轮：七十二候先说白话（「老虎开始求偶」），古名放小字
-                  ['时令', <>{hou.plain}<small>{tidy(`${hou.qi}${HOU_NTH[hou.k]}「${hou.xieji}」${jie.length ? `；这天也是${jie.join('、')}` : ''}`)}</small></>],
+                  ['时令', <>{hou.plain}<small>{tidy(`${hou.qi}${calc.now!.HOU_NTH[hou.k]}「${hou.xieji}」${jie.length ? `；这天也是${jie.join('、')}` : ''}`)}</small></>],
                   // 第六轮 I-35：交节当天说清交节以前的时辰仍属上个月（和选日子、出日课同一说法）
                   ...(jj ? [['换节气', <>{jj.split('：')[0]}<small>{tidy(jj.split('：').slice(1).join('：') || '各书按交节以后的月份说')}</small></>] as [string, ReactNode]] : []),
                 ]}

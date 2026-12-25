@@ -1,10 +1,9 @@
 /** 推算「八字合婚」：两人生日看几种合婚法，并按女方生肖排宜婚的月份。全部在手机上算（domain/hehun.ts）。 */
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { tidy, tidyUser } from '../../tidy';
-import { openDates } from '../../../services/homeLine';
 import { keptParts } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
-import { HEHUN_WHOLE, canMarryFrom, hehun, lichunYear, type HehunResult, type HehunTables } from '../../../domain/hehun';
+import type { HehunResult, HehunTables } from '../../../domain/hehun';
 import { fetchDianjiData } from '../../../services/knowledge';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { CARD_NOTE } from '../../../domain/shareLimit';
@@ -17,13 +16,16 @@ import { shiftMonth } from '../../../domain/selection';
 import { shareBase } from '../../../domain/shareBase';
 import { hunDownSay } from '../../../domain/hunSay';
 import { holidayDefault } from '../../../services/holidayRegion';
-import { Solar } from 'lunar-javascript';
-import { WX5 } from '../../../domain/qiming';
+import { WX5 } from '../../../domain/ganzhi';
 import { BirthInput, BirthPlace } from '../../BirthInput';
 import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI } from '../toolKit';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
-import { SetPick, cnDate, inRange } from '../toolBase';
+import { SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
+import { openDates } from '../../../services/answers';
 import { DateBox } from '../../DateBox';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => Promise.all([import('../../../domain/hehun'), loadLunar()]).then(([a, b]) => ({ ...a, ...b })));
 
 // ================= 合婚 =================
 const TABLES = ['sources/data/B080-hehun.json', 'sources/data/B080-peihun.json', 'sources/data/B050-60nv.json', 'sources/data/B013-v3-jiaqu.json'];
@@ -76,7 +78,7 @@ export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same:
   return { shown, rest: list.filter((x) => !use.has(x)).slice(0, 8), same: shown.length > 1 && says.size === 1 ? [...says][0] : '', sameHour: shown.length > 1 && shown.every((x) => x.hour) ? [...new Set(shown.flatMap((x) => x.hour!.split('、')))].join('、') : '', calmFirst: shown.some((x, i) => x !== list[i]) };
 }
 /** 列的日子落在合婚书说不宜的年份：页面先说一次，分享图、复制文字带同一句（第十轮复测 p38-N2）。 */
-export const hunDown = (p: HehunResult['plan'], dates: string[]) => { const ys = new Set(dates.map(lichunYear)); return p.downWhy.filter((x) => ys.has(x.y)); };
+export const hunDown = (p: HehunResult['plan'], dates: string[]) => { const ys = new Set(dates.map(calc.now!.lichunYear)); return p.downWhy.filter((x) => ys.has(x.y)); };
 export { hunDownSay };
 /** 大字按表里几项相合、几项要留意分（第十轮复测 p24-5：原来四对里三对同一个标题）。 */
 export function hehunHead(g: number, n: number, b: number, noWed: boolean): string {
@@ -99,7 +101,7 @@ const noJie = (x: string) => x.replace(/（[^（）]*）$/, '');
  */
 /** near（免费，D-0036 第 15 条）：一天天核对过、最近有次吉以上日子的月份（YYYY-MM；null 三年里没有）；不给时照书上的月份说。 */
 /** 第九轮 T5（x11-B2、z5-T3）：农历七月（鬼月）的日子注一句（选日子、日课单都注；只注，不改等级、不去掉）。 */
-export const guiyueOf = (d: string) => Math.abs(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonth()) === 7;
+export const guiyueOf = (d: string) => Math.abs(calc.now!.Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonth()) === 7;
 export function hehunWhen(plan: HehunResult['plan'], found?: HunFound, near?: string | null): string[] {
   const say = (l: HunNear[]) => l.slice(0, 3).map((d) => `${cnDate(d.date)}（${d.tier}${guiyueOf(d.date) ? '，逢农历七月鬼月' : ''}）`).join('、');
   if (found?.days.length) return [`最近宜婚的日子：${say(hunPick(found).shown)}`];
@@ -126,7 +128,7 @@ export async function hunNearMonth(couple: Couple, zhu: Zhu | undefined, today: 
   return null;
 }
 /** 节气月（立春起为 1；交节当天按新月，与选日子同口径）。 */
-const jieMonth = (d: string) => (ZHI.indexOf(Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonthZhi()) + 10) % 12 + 1;
+const jieMonth = (d: string) => (ZHI.indexOf(calc.now!.Solar.fromYmd(Number(d.slice(0, 4)), Number(d.slice(5, 7)), Number(d.slice(8))).getLunar().getMonthZhi()) + 10) % 12 + 1;
 /** 按立春分的年（交节当天算新年）。 */
 /** 嫁娶月按节气月（和选日子同一口径，D-0047）；农历月初一和交节最多差半个月。 */
 export const MONTH_SAY = '月份按节气算（立春起算正月）；民间也有直接按农历月看的，两种算法每月的起止会差几天到半个月。';
@@ -207,7 +209,7 @@ export default function HehunTool() {
     const a = pickArgs({ event: 'jiaqu', jia, today: nowParts().date, bride: r.female.year[1], groom: r.male.year[1], noWengGu: f.noWengGu, noFumu: f.noFumu, placeShan: jia.places?.find((x) => x.name === placeFrom(readPlace(), jia, 'jiaqu'))?.shan, whoSel: null });
     return { couple: { ...a.couple!, groomGz: r.male.year, brideGz: r.female.year }, zhu: a.zhu };
   };
-  const fromDay = (f: typeof form) => { const t = nowParts().date; const ok2 = canMarryFrom(f.md, f.fd); return ok2 > t ? ok2 : t; };
+  const fromDay = (f: typeof form) => { const t = nowParts().date; const ok2 = calc.now!.canMarryFrom(f.md, f.fd); return ok2 > t ? ok2 : t; };
   const run = async (f = form) => {
     setShared('');
     setRes(null);
@@ -231,7 +233,7 @@ export default function HehunTool() {
         return { ...split(d, tm || '12:00'), hh: okTime(tm) ? Number(tm.split(':')[0]) : null };
       };
       try {
-        setRes(hehun(P(f.md, f.mt, f.mz), P(f.fd, f.ft, f.fz), t, Number(fromDay(f).slice(0, 4)), fromDay(f), { engaged, married: stageOf(f) === '已婚', noWengGu: f.noWengGu, noFumu: f.noFumu }));
+        setRes(calc.now!.hehun(P(f.md, f.mt, f.mz), P(f.fd, f.ft, f.fz), t, Number(fromDay(f).slice(0, 4)), fromDay(f), { engaged, married: stageOf(f) === '已婚', noWengGu: f.noWengGu, noFumu: f.noFumu }));
       } catch {
         setRes('bad');
       }
@@ -284,7 +286,7 @@ export default function HehunTool() {
       const hit = hunDown(res.plan, hunPick(f).shown.map((x) => x.date));
       const y1 = hit.length ? res.plan.years.find((y) => y > hit[0].y) : undefined;
       if (y1) {
-        const ds = ((await fetchYear(`${y1}-02`, 'jiaqu', couple, cz).catch(() => null))?.days ?? []).filter((x) => lichunYear(x.date) === y1 && x.date >= today && tierOf(x) !== '平' && !noHourDay(x) && !sujiDay(x.cautions));
+        const ds = ((await fetchYear(`${y1}-02`, 'jiaqu', couple, cz).catch(() => null))?.days ?? []).filter((x) => calc.now!.lichunYear(x.date) === y1 && x.date >= today && tierOf(x) !== '平' && !noHourDay(x) && !sujiDay(x.cautions));
         f.calm = (ds.find((x) => !hunHeed(x) && !hunHour(x.few)) ?? ds.find((x) => !hunHeed(x)) ?? ds[0])?.date;
       }
       return f;
@@ -493,7 +495,7 @@ export default function HehunTool() {
             <More title="各种合婚法怎么说">
               {own && <p className="dj-lead">{tidy('标「个人提示」的只看各人自己的生日，和对方是谁没有关系，不算两人不合。')}</p>}
               {res.items.filter((i) => i.verdict !== '参考').sort((a, b) => factAt(a.method) - factAt(b.method)).map((it) => {
-                const jie = it.jie?.replace(HEHUN_WHOLE, '');
+                const jie = it.jie?.replace(calc.now!.HEHUN_WHOLE, '');
                 return (
                   <div key={it.method} className="dj-plan-item">
                     <h4 className="dj-h4">{tidy(`${factName(it.method)}：${itemSay(it)}`)}</h4>

@@ -8,7 +8,7 @@ import { avoidLeft, leftOf, ringAt, saidAvoid } from './drive';
 import { atDesk, errandOf, EVE_TIPS, shown } from './errand';
 import { hushLeft } from './secret';
 import { FAR_DAYS, isDay, leftSay } from './countdown';
-import { dayOf } from './familyDays';
+import { dayOf, offNewYear } from './familyDays';
 import { caiFang } from './ganzhi';
 import { bigLeft, nice, onDay, type DigestDay } from './digest';
 import { crossHours, dayGood, hourLead, nightHours, openHours } from './goodHours';
@@ -31,9 +31,9 @@ export const bigSay = (x: Pick<DigestDay, 'd' | 'yi' | 'bad' | 'ok'>, say: strin
 /**
  * 通知里「大事换一天」那半句任七天最多两回（D-0047 第 155 条：17 天说了 15 天，天天泼冷水）：冲他的那天在头一句里，照说；
  * 月忌、杨公忌、诸事不宜的，前六天和后六天里冲他的、前六天里别的重日子加起来不到两回才说；别的日子不说。当天有定好的大事，由那件事自己的提醒说。
- * 只看前后几天，不看哪天重排的，隔天再打开也不变。页面、小组件、订阅的日历照旧。
+ * 只看前后几天，不看哪天重排的，隔天再打开也不变。订阅的日历也照它（server/ical.ts）；页面、小组件照旧。
  */
-const bigDays = (ts: Talk[]): Set<string> => {
+export const bigDays = (ts: Talk[]): Set<string> => {
   const chong = ts.filter((t) => /今天冲/.test(t.say)).map((t) => t.d), bad = ts.filter((t) => t.bad && !chong.includes(t.d)).map((t) => t.d);
   return new Set(bad.filter((d) => chong.filter((c) => Math.abs(daysTo(c, d)) < 7).length + bad.filter((b) => b < d && daysTo(d, b) < 7).length < 2));
 };
@@ -321,10 +321,10 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   for (const t of src.ta ?? []) add(2, { at: `${t.d}T${night ? r.daily : '20:00'}`, title: t.title, body: t.body, hash: t.home ? '#/today?two=1' /* 住一起的：往后 7 天两个人并排（r15h 要什么） */ : `#/today?${t.date ? `d=${t.date}&` : ''}ta=1` /* 点开就是说的那天和 TA 怎样（16g-A） */ });
   const big = new Set(out.filter((x) => !x.rank).map((x) => slot(x.at))), busy = new Set([...out.filter((x) => !x.move && x.rank < 3).map((x) => slot(x.at)), ...(am ? [...talks.values()].filter((t) => t.own).map((t) => `${t.d}早`) : [])]);
   for (const x of out) if (x.move) {
-    const o = x.at.slice(0, 10), wait = `${o}|${x.hash.split('&')[0]}`, gone = (d: string) => (rings(d) && r.daily! < x.at.slice(11) ? `${d}T${r.daily}` : `${d}${x.at.slice(10)}`) <= now;
+    const o = offNewYear(x.at.slice(0, 10)), wait = `${x.at.slice(0, 10)}|${x.hash.split('&')[0]}`, gone = (d: string) => (rings(d) && r.daily! < x.at.slice(11) ? `${d}T${r.daily}` : `${d}${x.at.slice(10)}`) <= now;
     if (gone(o) && !src.waits?.has(wait)) { x.at = ''; continue; }
     let d = [o, now.slice(0, 10)].sort()[1];
-    while (gone(d) || (d < plus(o, 10) ? busy : big).has(`${d}早`)) d = plus(d, 1); // 天天都有事的，十天以后并进别的那条，只避开要紧日子当天
+    while (gone(d) || d !== offNewYear(d) || (d < plus(o, 10) ? busy : big).has(`${d}早`)) d = plus(d, 1); // 天天都有事的，十天以后并进别的那条，只避开要紧日子当天
     const title = x.move(d);
     Object.assign(x, title ? { at: `${d}${x.at.slice(10)}`, title, wait: [wait] } : { at: '' });
     if (!title) continue;
@@ -335,7 +335,9 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   // 一个半月以外的让到后面（一个多月没打开的，除夕、小年让给了明年冬天的忌日）；每天一句排最后，打开一次就接着排
   const near = plus(now.slice(0, 10), 14), far = plus(now.slice(0, 10), 45), pri = (x: Out) => (x.at < near ? -1 : x.rank === 3 ? 9 : x.rank + (x.at < far ? 0 : 3));
   const names = [...src.picked.filter((p) => !dark(p)).map((p) => p.show ?? p.name), ...(src.home ?? []).map((h) => h.title), ...src.days.flatMap((x) => [...(x.n ? [x.n] : []), ...(x.own && x.t ? [x.t] : [])])]; // own：家里的事那句的叫法（验水电），前一晚那条说过的不再带
-  const list = oneEach(out.filter((x) => x.at), rung, names).filter((x) => x.at > now).sort((a, b) => pri(a) - pri(b) || byTime(a, b)).slice(0, MAX_NOTICES).sort(byTime);
+  // 元旦早上人人先收到「说声新年好」那句：碰上别的事的，接在标题后面第一句（白事头一年只说放假，忌日、做七当天不接）（D-0047 第 179 条）
+  const hi = night || !r.daily ? undefined : src.days.find((x) => x.d.endsWith('-01-01')), first = (x: Out) => (hi?.e && !x.hushed && x.at.slice(0, 10) === hi.d && x.at.slice(11) < '12' && !x.body.includes('元旦：') ? { ...x, body: `${stop(hi.e)}${x.body}` } : x);
+  const list = oneEach(out.filter((x) => x.at), rung, names).map(first).filter((x) => x.at > now).sort((a, b) => pri(a) - pri(b) || byTime(a, b)).slice(0, MAX_NOTICES).sort(byTime);
   // 手机最多排这么多条：每天一句排到头的那条说明白，不悄悄停（L04-6）
   const last = list.filter((x) => x.say).pop();
   const cut = last ? fitTo(LINE - 17 /* 后面这句的字数 */, last.body) : '';

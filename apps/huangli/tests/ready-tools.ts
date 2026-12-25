@@ -6,5 +6,5 @@ beforeAll(async () => {
   const f = expect.getState().testPath;
   const t = f ? readFileSync(f, 'utf8') : '';
   if (/ui\/(ProView|ProHome)'/.test(t)) await (await import('../src/ui/ProHome')).readySheet();
-  if (/ui\/dianji\/(Tools|DianjiView|DianjiBook|ToolPage|ToolRun)'/.test(t)) await (await import('../src/ui/dianji/ToolRun')).readyTools(), await (await import('../src/ui/dianji/DianjiView')).readyBook();
+  if (/ui\/dianji\//.test(t) && !/round40-8-late/.test(f!)) await (await import('../src/ui/dianji/ToolRun')).readyTools(), await (await import('../src/ui/dianji/DianjiView')).readyBook();
 });

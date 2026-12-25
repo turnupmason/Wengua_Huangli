@@ -3,12 +3,14 @@ import { cutAfter } from '../../../domain/cutAfter';
 import { Fragment,   useState, type ReactNode } from 'react';
 import { Nw, tidy } from '../../tidy';
 import { ZHI } from '../../../domain/ganzhi';
-import { BOOK_YEAR_TABLES,  bookYear, yearGanzhi, type BookEntry } from '../../../domain/bookDay';
+import type { BookEntry } from '../../../domain/bookDay';
 import { Answer,  More,    Todo } from '../answer';
 import { ANIMALS,  Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal, Live, useBad, Bad,    ShareBar } from '../toolKit';
-import { cnDate,  loadBookTables } from '../toolBase';
-import { YEAR_MORE_TABLES, chunNiu, yearMore, yearSpans } from '../../../domain/yearMore';
+import { cnDate, loadBookTables, late } from '../toolBase';
 import { BookEntries } from './BookEntries';
+
+// 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
+const calc = late(() => Promise.all([import('../../../domain/bookDay'), import('../../../domain/yearMore')]).then(([a, b]) => ({ ...a, ...b })));
 
 export function YearTool() {
   const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)) /* 12 月起默认明年，同「本命与流年」 */);
@@ -30,9 +32,9 @@ export function YearTool() {
     setBusy(true);
     setRes(null);
     try {
-      const t = await loadBookTables([...BOOK_YEAR_TABLES, ...YEAR_MORE_TABLES]);
-      setMore(yearMore(y, t));
-      setRes(bookYear(y, t));
+      const t = await loadBookTables([...calc.now!.BOOK_YEAR_TABLES, ...calc.now!.YEAR_MORE_TABLES]);
+      setMore(calc.now!.yearMore(y, t));
+      setRes(calc.now!.bookYear(y, t));
     } catch {
       setRes('net');
     } finally {
@@ -41,7 +43,7 @@ export function YearTool() {
   };
   useReplay(run);
   const y = Number(ran ?? year);
-  const niu = Array.isArray(res) ? chunNiu(y) : null;
+  const niu = Array.isArray(res) ? calc.now!.chunNiu(y) : null;
   return (
     <div className="dj-tool">
       <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} lead={<>看老书说这一年的年景。想看自己的，到<a className="dj-inline" href="#/tuisuan/benming">本命与流年</a>。</>} /* 第十轮 p25-6：先指路，免得用掉一次才发现说的是天时 */>
@@ -51,11 +53,11 @@ export function YearTool() {
       <div ref={box} tabIndex={-1} className="dj-result">
         <Fetching what="古书的资料" busy={busy} net={res === 'net'} retry={run} />
         {Array.isArray(res) && (() => {
-          const gz = yearGanzhi(y);
+          const gz = calc.now!.yearGanzhi(y);
           const shu = ANIMALS[ZHI.indexOf(gz[1])];
           const dm = res.find((e) => e.book === '《地母经》');
           const yq = res.find((e) => e.book === '《黄帝内经·素问》');
-          const sp = yearSpans(y);
+          const sp = calc.now!.yearSpans(y);
           const lm = more.find((e) => e.book.startsWith('几龙治水'));
           const long = lm?.plain.match(/是(.+?)。/)?.[1];
           const longDay = lm?.lines.find((l) => l.label === '几龙治水')?.text.match(/辰日在(\S+?)，/)?.[1];

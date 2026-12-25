@@ -1,5 +1,5 @@
 /** 第三十三批第 8 组（起名页慢网）：打进页面的历法库是瘦过的，算出来的要和原样的逐日一样；外壳不许又把大块带回来。 */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as full from 'lunar-javascript';
@@ -54,5 +54,11 @@ describe('头一屏不带大块（顶上 import 一路找下去）', () => {
   it.each([['外壳', 'src/main.tsx'], ['推算一项的外框', 'src/ui/dianji/ToolPage.tsx'], ['起名', 'src/ui/dianji/tools/QimingTool.tsx']])('%s', (_n, f) => {
     const all = files(f);
     expect(HEAVY.filter((x) => all.has(x))).toEqual([]);
+  });
+  // 推算各样、典籍、日课单：表单先出来，历法库等出结果再下（3G 上差三四秒）
+  it('推算每一样、典籍首页、日课单列表都不先带历法库', () => {
+    const tools = readdirSync(join(root, 'src/ui/dianji/tools')).filter((f) => f.endsWith('Tool.tsx')).map((f) => `src/ui/dianji/tools/${f}`);
+    expect(tools.length).toBeGreaterThan(18);
+    expect([...tools, 'src/ui/dianji/DianjiView.tsx', 'src/ui/ProHome.tsx'].filter((f) => files(f).has('lunar-javascript'))).toEqual([]);
   });
 });

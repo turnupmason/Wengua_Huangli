@@ -65,7 +65,7 @@ describe('第 8 条：瞒着的事，下载的文件名也不写', () => {
 
 describe('N34h-1：日历里那句和首页大字不打架（往后 400 天，没填生日的那份订阅）', () => {
   const leaves = new Map<string, ReturnType<typeof leafAnswer>>(), leaf = (d: string) => leaves.get(d) ?? (leaves.set(d, leafAnswer(d)), leaves.get(d)!);
-  it('首页说大事另挑的，日历也说大事；不点两件的名就完；后面不替别的事打包票', () => {
+  it('首页说大事另挑的，日历不说日子好（大事一周最多说两回，D-0047 第 155 条，2026-12-25 起订阅的也照这个，不再天天说）；不点两件的名就完；后面不替别的事打包票', () => {
     const FROM = '2026-12-24', bad: string[] = [];
     let big = 0;
     for (let i = 0; i < 400; i += 34) {
@@ -76,7 +76,7 @@ describe('N34h-1：日历里那句和首页大字不打架（往后 400 天，�
         const home = leadLine(talkOf(leafDay(l), undefined), l, l.yi, l.tiers, '今天');
         const nian = /除夕|大年初一|正月初[二三]/.test(cal); // 过年四天日历只说过年的事
         if (/别的不|不用操心|不用多想|别的.{0,4}照常/.test(cal)) bad.push(`${date} 打包票｜${cal}`);
-        if (/大事(最好)?(另挑|别专门挑)/.test(home) && !nian) { big++; if (!/大事/.test(cal)) bad.push(`${date} 首页说大事另挑，日历没说｜首页：${home}｜日历：${cal}`); }
+        if (/大事(最好)?(另挑|别专门挑)/.test(home) && !nian) { big++; if (!/大事/.test(cal) && /吉利|好日子|日子好|办大事/.test(cal)) bad.push(`${date} 首页说大事另挑，日历说日子好｜首页：${home}｜日历：${cal}`); }
         if (/(^|。|｜)大事(另挑日子|换一天|往后放一放|不赶今天|别排今天)。/.test(cal) && /还能办/.test(home)) bad.push(`${date} 日历说大事别挑，首页说能办｜首页：${home}｜日历：${cal}`);
       }
     }
@@ -125,14 +125,14 @@ describe('N34h-3：一件事只响一回；头一声不等到腊八', () => {
       at('2026-12-24T21:00', { 'huangli.remind.v1': { fest: true } });
       await Promise.resolve();
       const x = far('2026-12-24')!;
-      expect(x).toMatchObject({ date: '2027-01-01', title: '离除夕还有 35 天', url: expect.stringMatching(/#\/guonian\?k=far&from=cal$/) });
+      expect(x).toMatchObject({ date: '2027-01-02' /* 撞上元旦，让一天（D-0047 第 179 条） */, title: '离除夕还有 34 天', url: expect.stringMatching(/#\/guonian\?k=far&from=cal$/) });
       expect(x.note).toMatch(words);
-      expect(icsCalendar([x], new Date(), '过年安排')).toMatch(/DTSTART;VALUE=DATE:20270101[\s\S]*TRIGGER:PT10H/);
+      expect(icsCalendar([x], new Date(), '过年安排')).toMatch(/DTSTART;VALUE=DATE:20270102[\s\S]*TRIGGER:PT10H/);
       const app = (await planned(readRemind(), [], [])).find((n) => /^离除夕/.test(n.title))!;
       expect(app.body.startsWith(x.note!)).toBe(true); expect(app.body.slice(x.note!.length)).toMatch(/^(点开看过年安排。|一周做一件，点开看这周的。)$/); // 国外那句指到第 16 组的单子
       spy.mockRestore();
     }
-    at('2027-01-01T09:00'); expect(far('2027-01-01')).toBeUndefined();
+    at('2027-01-02T09:00'); expect(far('2027-01-02')).toBeUndefined();
   }, 60_000);
   it('加到主屏幕：手机日历里放过什么一起带过去，已有的不盖', async () => {
     const { carry, takeCarried } = await import('../src/services/carry');
@@ -417,7 +417,7 @@ it('过年安排：一打开就点「放进手机日历」，钟点还没取到�
   expect((await file()).text).toMatch(/拜土地公挑 \d+–\d+/);
 }, 60_000);
 
-it('在国外的过年安排：一周做一件那几条也放进去，读的是同一张单子；一天只一条，和「离除夕还有 35 天」同一天的并进去', async () => {
+it('在国外的过年安排：一周做一件那几条也放进去，读的是同一张单子；一天只一条，和「离除夕还有几天」同一天的并进去', async () => {
   const { guonianIcs } = await import('../src/services/guonian'), { abroadCal } = await import('../src/domain/abroadYear');
   at('2026-12-23T21:35');
   const g = guonian('2026-12-23'), jobs = abroadCal('2026-12-23', { tz: 'Europe/London' }), xs = guonianIcs(g, g.rows, {}, '2026-12-23', jobs), ds = xs.map((x) => x.date);

@@ -9,10 +9,9 @@ import type { Notice } from '../domain/remind';
 import { changes, jieMonthOf, stepMonth, wojia, type Home, type Who } from '../domain/wojia';
 import { fangOf } from '../domain/compass';
 import { mainZhi, wenchang } from '../domain/wenchang';
-import { gzFor, jiaNames, loadStore, meBirth, type Jia } from './jia';
+import { gzFor, homesOf, jiaNames, loadStore, meBirth, type Jia } from './jia';
 
-/** 填过朝向、住人的地方：家、另外的地方。店铺没有床和书桌，不列。 */
-export const homesOf = (j: Jia): { name: string; shan: string }[] => [{ name: '家', shan: j.shan ?? '' }, ...(j.places ?? []).filter((p) => !p.shop).map(({ name, shan }) => ({ name, shan }))].filter((p) => p.shan);
+export { homesOf };
 
 /** 要在图上标书桌的人：大人，和满三岁的孩子（再小的还用不上书桌，和「文昌位与考试」同一条线）。 */
 export function familyOf(j: Jia, today: string): Who[] {
