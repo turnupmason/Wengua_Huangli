@@ -12,7 +12,7 @@ import { FoldEnd } from './FoldEnd';
 import { SQ_OPEN, cutNw, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tidyUser, tuck } from '../tidy';
 
 type Block =
-  | { t: 'h'; level: number; text: string; line: number }
+  | { t: 'h'; level: number; text: string; line: number; /** 不是书里的标题：长篇没有小节，autoCut 加的 */ auto?: boolean }
   | { t: 'p'; text: string; line: number }
   | { t: 'quote'; text: string; line: number }
   | { t: 'list'; ordered: boolean; items: string[]; line: number }
@@ -243,15 +243,83 @@ export function headRows(rows: string[][]): number {
 const FOLD_BLOCKS = 150;
 /** 表格合起来超过这么多行的也按节折叠（第五轮 J-07：《周公解梦》全部表格 988 条只有几十段，一口气铺开）。 */
 const FOLD_ROWS = 300;
+/** 字数过了这么多的也折（手机上约两万像素、二十几屏；段数不多、一段很长的，原来整篇铺开）。 */
+const FOLD_CHARS = 6500;
+/** 没有小节的长篇，每折三四屏的字数。 */
+const CUT_CHARS = 1400;
+const charsOf = (bs: Block[]) => bs.reduce((n, b) => n + blockChars(b), 0);
+const foldLevel = (blocks: Block[]) => [1, 2, 3, 4].find((l) => blocks.filter((b) => b.t === 'h' && b.level === l).length >= 3);
+
+/** 折起时写什么：序号加开头半句。 */
+function cutName(b: Block, k: number): string {
+  const t = plainMd(b.t === 'table' ? b.head.filter(Boolean).join('、') : b.t === 'list' ? b.items[0] : b.t === 'hr' ? '' : b.text).replace(/(?:\n|<br)[\s\S]*/, '').replace(/^(?:[【〔［][^】〕］]*[】〕］]|[\s·—–-]|白话说明|篇旨：|[一二三四五六七八九十]+、|（?\d+[.）]|第[一二三四五六七八九十]+[章节])+/, '');
+  let x = /^.{4,16}?(?=[。；：，！？、（(]|$)/.exec(t)?.[0] ?? t.slice(0, 14);
+  for (const [a, z] of ['「」', '『』', '《》', '（）', '〔〕', '【】']) if (x.split(a).length > x.split(z).length) x = x.replace(a, '');
+  return `（${k < 11 ? '〇一二三四五六七八九十'[k] : `${k > 19 ? '一二三四五六七八九'[Math.floor(k / 10) - 1] : ''}十${k % 10 ? '一二三四五六七八九'[(k % 10) - 1] : ''}`}）${x}${x.length < t.length ? '……' : ''}`;
+}
+/**
+ * 长篇里没有小标题的一长段，按段落每三四屏加一个小标题，好折起来（第四轮补件 6）。
+ * 全篇没有可折的一级标题：过两折的就分；有的：一节（或节里一个小节）十屏往上的才分。行号照原文，跳转、检索不受影响。
+ */
+export function autoCut(blocks: Block[]): Block[] {
+  if (charsOf(blocks) <= FOLD_CHARS) return blocks;
+  const level = foldLevel(blocks), out: Block[] = [];
+  for (let i = 0; i < blocks.length;) {
+    const h = blocks[i], from = h.t === 'h' ? i + 1 : i;
+    let to = from;
+    while (to < blocks.length && blocks[to].t !== 'h') to++;
+    if (h.t === 'h') out.push(h);
+    const body = blocks.slice(from, to), n = charsOf(body), hl = h.t === 'h' ? h.level : 0;
+    if (level ? hl > level + 1 || n <= CUT_CHARS * 3 : n <= CUT_CHARS * 1.5) out.push(...body);
+    else {
+      // 一整张长单子也切开（编号的不切，切了要从一重数）
+      const parts = body.flatMap((b): Block[] => {
+        if (b.t !== 'list' || b.ordered || blockChars(b) < CUT_CHARS * 1.5) return [b];
+        const xs: Block[] = [];
+        for (let j = 0, k = 0, sum = 0; j <= b.items.length; j++) {
+          if (j === b.items.length || (sum >= CUT_CHARS && !b.items[j].startsWith(SUB))) { xs.push({ ...b, items: b.items.slice(k, j), line: b.line + k }); [k, sum] = [j, 0]; }
+          sum += b.items[j]?.length ?? 0;
+        }
+        return xs;
+      });
+      const heads: number[] = [];
+      parts.forEach((b, j) => {
+        const p = parts[j - 1], lead = p?.t === 'p' && (/[：:]\**$/.test(p.text) || (/^\*\*/.test(p.text) && p.text.length <= 40)); // 「如下：」、条目名和下面的话不分开
+        if (!p || (b.t !== 'hr' && !lead && charsOf(parts.slice(heads[heads.length - 1], j)) >= CUT_CHARS && charsOf(parts.slice(j)) >= CUT_CHARS / 3)) heads.push(j);
+      });
+      parts.forEach((b, j) => {
+        const k = heads.indexOf(j);
+        if (k >= 0 && heads.length > 1 && (k || !level || hl <= level)) out.push({ t: 'h', auto: true, level: level ? (hl < level ? level : level + 1) : hl ? Math.min(3, hl + 1) : 3, text: cutName(b, k + 1), line: b.line });
+        out.push(b);
+      });
+    }
+    i = Math.max(to, i + 1);
+  }
+  return out;
+}
 
 /**
  * 按节折叠：取出现 3 次以上的最高一级标题当「节」；每段属于哪一节（节标题所在的下标），不在任何节里的是 -1（照常显示）。
  * 比节高一级的标题（如全篇总标题）结束上一节。返回 null 表示不折叠。
  */
+/** 折好以后还有一折（或折外一长段）过了 SUB_CHARS、里头又有三个以上更小的标题的：那些小标题也各自成一折。part 是各段属于哪一折，same 说哪几段是同一节。 */
+function deeper(blocks: Block[], part: number[], same: number[]): number[] {
+  const out = [...part];
+  for (let a = 0, z = 0; a < blocks.length; a = z) {
+    for (z = a + 1; z < blocks.length && part[z] === part[a] && same[z] === same[a];) z++;
+    const run = blocks.slice(a, z);
+    if (same[a] === a) { z = a + 1; continue; } // 一节的标题自己
+    if (charsOf(run) <= SUB_CHARS) continue;
+    const lv = run.flatMap((b, j) => (b.t === 'h' && part[a] !== a + j ? [b.level] : [])), l = [1, 2, 3, 4, 5, 6].find((x) => lv.filter((y) => y === x).length >= 3);
+    let cur = part[a];
+    if (l) run.forEach((b, j) => { if (b.t === 'h' && part[a] !== a + j && b.level <= l) cur = a + j; out[a + j] = cur; });
+  }
+  return out;
+}
+
 export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: number; owner: number[] } | null {
-  if (blocks.length <= min && blocks.reduce((n, b) => n + (b.t === 'table' ? b.rows.length : 0), 0) <= FOLD_ROWS) return null;
-  const ls = blocks.flatMap((b) => (b.t === 'h' ? [b.level] : []));
-  const level = [1, 2, 3].find((l) => ls.filter((x) => x === l).length >= 3);
+  if (blocks.length <= min && blocks.reduce((n, b) => n + (b.t === 'table' ? b.rows.length : 0), 0) <= FOLD_ROWS && charsOf(blocks) <= FOLD_CHARS) return null;
+  const level = foldLevel(blocks);
   if (!level) return null;
   let cur = -1;
   const owner = blocks.map((b, i) => {
@@ -259,12 +327,13 @@ export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: numbe
     else if (b.t === 'h' && b.level === level) cur = i;
     return cur;
   });
-  return { level, owner };
+  const out = blocks.map(() => -1);
+  return { level, owner: deeper(blocks, owner, out).map((x, i) => (owner[i] < 0 ? x : owner[i])) };
 }
 
 /** 一节里有这么多个小标题、段数过了 FOLD_BLOCKS（或表格行数过了 FOLD_ROWS、字数过了 SUB_CHARS）的，节里按小标题再折一层。 */
 const SUB_HEADS = 5;
-const SUB_CHARS = 10_000; // 段数不多、一段很长的（《协纪》卷三十四一节三万五千像素）
+const SUB_CHARS = 6000; // 段数不多、一段很长的（《协纪》卷三十四一节三万五千像素）；这样的三个小标题就折
 const SUB_SIZE = 40;
 /** 一段有多少字。 */
 const blockChars = (b: Block) => (b.t === 'table' ? b.rows.flat().join('') : b.t === 'list' ? b.items.join('') : b.t === 'hr' ? '' : b.text).length;
@@ -275,29 +344,30 @@ const blockChars = (b: Block) => (b.t === 'table' ? b.rows.flat().join('') : b.t
  * （《鳌头》「丧葬山向」三级标题只有两个、四级的 132 个，原来不折，一节二十二万像素；D-0047 第 108 条）。
  */
 export function foldSub(blocks: Block[], fold: { level: number; owner: number[] }, min = FOLD_BLOCKS, heads = SUB_HEADS): number[] {
-  const n = new Map<number, { all: number; rows: number; chars: number; hs: number[] }>(); // 节 → 段数、表格行数加列表条数、字数、各级小标题数
+  const n = new Map<number, { all: number; rows: number; chars: number; hs: number[]; auto?: number }>(); // 节 → 段数、表格行数加列表条数、字数、各级小标题数、autoCut 加的是哪一级
   blocks.forEach((b, i) => {
     const o = fold.owner[i];
     if (o < 0 || o === i) return;
     const c = n.get(o) ?? { all: 0, rows: 0, chars: 0, hs: [] };
     c.all++;
     c.chars += blockChars(b);
-    if (b.t === 'h') c.hs[b.level] = (c.hs[b.level] ?? 0) + 1;
+    if (b.t === 'h') { c.hs[b.level] = (c.hs[b.level] ?? 0) + 1; if (b.auto) c.auto = b.level; }
     if (b.t === 'table') c.rows += b.rows.length;
     else if (b.t === 'list') c.rows += b.items.length; // 《解梦大全》下篇一节九百多条都是列表，段数不多
     n.set(o, c);
   });
   const lv = new Map([...n].map(([o, c]) => {
-    const ls = c.all <= min && c.rows <= FOLD_ROWS && c.chars <= SUB_CHARS ? [] : [1, 2, 3, 4, 5, 6].filter((l) => c.hs[l] >= heads);
-    return [o, ls.find((l) => c.all / c.hs[l] <= SUB_SIZE) ?? ls[0]];
+    const ls = c.all <= min && c.rows <= FOLD_ROWS && c.chars <= SUB_CHARS ? [] : [1, 2, 3, 4, 5, 6].filter((l) => c.hs[l] >= (c.chars > SUB_CHARS ? Math.min(3, heads) : heads));
+    return [o, c.auto ?? ls.find((l) => c.all / c.hs[l] <= SUB_SIZE) ?? ls[0]];
   }));
   let cur = -1;
-  return blocks.map((b, i) => {
+  const sub = blocks.map((b, i) => {
     const o = fold.owner[i], l = lv.get(o);
     if (o < 0 || o === i || !l) return (cur = -1);
     if (b.t === 'h' && b.level <= l) cur = b.level === l ? i : -1;
     return cur;
   });
+  return deeper(blocks, sub, fold.owner).map((x, i) => (fold.owner[i] < 0 ? -1 : x));
 }
 
 const GZ_CELL = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥](?:[\s、，,]+[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])*$/;
@@ -348,6 +418,54 @@ function gzCell(c: string, il: (t: string) => ReactNode, month?: string): ReactN
 /** 按月排的吉日干支表（首列是正月、二月……）：表上先说一句怎么读（第六轮 J-04 x4：《象吉通书·开张店肆》满屏干支看不懂）。 */
 export const isMonthGzTable = (rows: string[][]) => rows.some((r) => /^(正|[二三四五六七八九十]|十一|十二|冬|腊)月$/.test(r[0] ?? '')) && rows.some((r) => r.slice(1).some((c) => GZ_CELL.test(c)));
 
+/**
+ * 一格里几百字连成一片的，拆成一条条（第四轮补件 3）；字一个不动，只换行。
+ * 「；」隔开的（一格过了一百字）一条一行；「 / 」「 ／ 」隔开的各占一行。斜杠隔开的每一项都用同一个字打头（「爻：初；宿度：…」），是一项里又分几样：只在斜杠处换行。
+ * 一条打头是名目、后面空格隔开几个值的，名目加粗、自己一行；几行的值个数一样的（八节、三奇），一个字的补成两个字宽，上下对齐。
+ */
+export function cellLines(c: string): string[] {
+  const outer = (t: string, sep: RegExp) => { // 括号、引号里的不拆
+    const out: string[] = [''];
+    let deep = 0;
+    for (const x of t.split(sep).flatMap((p, i) => (i ? ['\u0002', p] : [p]))) {
+      if (x === '\u0002') { if (deep <= 0 && out[out.length - 1].split('**').length % 2) out.push(''); else out[out.length - 1] += sep.source.includes('；') ? '；' : ' ／ '; continue; }
+      out[out.length - 1] += x;
+      deep += (x.match(/[（「『《〔(【]/g)?.length ?? 0) - (x.match(/[）」』》〕)】]/g)?.length ?? 0);
+    }
+    return out.map((p) => p.trim()).filter(Boolean);
+  };
+  const name = (t: string) => t.replace(/^([\u4e00-\u9fff]{2,7})[ 　]+(?=[\u4e00-\u9fff]{1,6}[ 　]+[\u4e00-\u9fff])/, '**$1**<br>').replace(/^(《[^》]+》云)(?=.{12})/, '**$1**<br>');
+  const slash = outer(c, / [/／] /), key = /^([^：]{1,4})：/.exec(slash[0])?.[1];
+  if (slash.length > 1 && key && slash.every((x) => x.startsWith(`${key}：`))) return slash;
+  const semi = c.length >= 100 || slash.length > 1 ? outer(c, /；/) : [c];
+  if (semi.length === 1 && slash.length > 1) return slash;
+  if (semi.length < 3 && slash.length === 1) return [c];
+  return semi.map((x) => {
+    const xs = outer(x, / [/／] /), ts = xs.map((y) => y.split(/[ 　]+/));
+    if (xs.length === 1) return name(x);
+    return ts.length > 2 && ts[0].length > 3 && ts.every((t) => t.length === ts[0].length) ? ts.map(([a, ...v]) => `**${a}** ${v.map((y) => (y.length === 1 ? `${y}　` : y)).join(' ')}`.trimEnd()).join('<br>') : xs.join('<br>');
+  });
+}
+/** 两栏、每行都是一大段的表（《鳌头》六十年二十四山）：一行折成一条，点开看。 */
+export const isRecords = (head: string[], rows: string[][]) => head.length === 2 && rows.length > 4 && rows.every((r) => (r[0] ?? '').length <= 16) && rows.map((r) => (r[1] ?? '').length).sort((a, b) => a - b)[rows.length >> 1] >= 150;
+function Records({ head, rows, il, show, line, hit, all, tail }: { head: string[]; rows: string[][]; il: (t: string) => ReactNode; show: (x: ReactNode) => ReactNode; line: number; /** 搜索点进来的是第几行 */ hit?: number; /** 打印：全部摊开 */ all: boolean; tail?: ReactNode }) {
+  const [open, setOpen] = useState(() => new Set([hit ?? 0]));
+  return (
+    <div className="dj-table-block dj-records" data-line={line}>
+      <p className="dj-table-how">{tidy(`${headText(head[0]) || '名目'}一行一条，点开看${headText(head[1]) || '内容'}。`)}</p>
+      {rows.map((r, j) => {
+        const on = all || open.has(j);
+        return (
+          <details key={j} className="dj-sec" data-row={line + j + 2} open={on} onToggle={(e) => { const now = e.currentTarget.open; e.stopPropagation(); setOpen((o) => (o.has(j) === now ? o : new Set(now ? [...o, j] : [...o].filter((x) => x !== j)))); }}>
+            <summary><b>{show(il(r[0]))}</b></summary>
+            {on && <div className="dj-record">{cellLines(r[1] ?? '').map((x, k) => <span key={k} className="dj-line">{show(il(x))}</span>)}{hit === j && tail}</div>}
+          </details>
+        );
+      })}
+    </div>
+  );
+}
+
 /** 「全部展开」一次最多再展开几节（第九轮 T8，v9-U3）、多少字（D-0047 第 108 条）。 */
 const OPEN_BATCH = 10;
 const OPEN_CHARS = 120_000;
@@ -358,6 +476,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
   const [wide, setWide] = useState(false);
   const [more, setMore] = useState(false);
   const [before, setBefore] = useState(false);
+  const [tight, setTight] = useState(false);
   const [row, setRow] = useState<number | null>(readRow !== undefined && rows[readRow] ? readRow : null);
   const toggleRow = () => {
     if (row !== null) return setRow(null);
@@ -384,14 +503,30 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
     const el = ref.current;
     if (!el) return;
     const on = () => {
-      setWide(el.scrollWidth > el.clientWidth + 2);
       setBefore(el.scrollLeft > 2);
       setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
     };
-    on();
+    // 要左右滑的表各栏加宽（is-wide）、差一点的收窄（is-tight），都会改宽度：先照什么都没加的样子量，再定加哪个，前后才对得上（第四轮补件 4）
+    const fit = () => {
+      const was = el.className, x = el.scrollLeft, over = () => el.scrollWidth - el.clientWidth;
+      el.classList.remove('is-wide', 'is-tight');
+      let t = false;
+      if (over() > 2 && over() <= 32) { el.classList.add('is-tight'); t = over() <= 2; } // 只差一两个字宽（320 超大字）：放开最窄栏宽就排得下的，不为这一点左右滑
+      if (!t) el.classList.remove('is-tight');
+      const w = over() > 2;
+      el.classList.toggle('is-wide', w);
+      const more = w && x + el.clientWidth < el.scrollWidth - 2;
+      el.className = was;
+      el.scrollLeft = x;
+      setTight(t);
+      setWide(w);
+      setMore(more);
+      setBefore(w && x > 2);
+    };
+    fit();
     el.addEventListener('scroll', on, { passive: true });
     // 下一帧再量（第五轮 M-07：WebKit 在回调里改样式报「ResizeObserver loop completed with undelivered notifications」）
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => requestAnimationFrame(on));
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => requestAnimationFrame(fit));
     ro?.observe(el);
     if (el.firstElementChild) ro?.observe(el.firstElementChild);
     return () => {
@@ -414,8 +549,11 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
   const cell = (c: string, n: number, row: string[]) => {
     const dates = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
     // 不排成小格的也包一层（dj-gz-run）：能点的范围靠这一层分上下（dianjiPages.css「表格里的干支日」）
+    if (/^\d{3,4}(、\d{3,4})+$/.test(c)) return c.match(/\d+、?/g)!.map((x) => <span key={x} className="nobr">{x}</span>); // 年份连着顿号，折行时顿号不单独占一行
+    const lines = dates ? [c] : cellLines(c);
+    if (lines.length > 1) return lines.map((x, k) => <span key={k} className="dj-line">{show(il(x))}</span>);
     const text = dates ? <span className={days && n === 1 ? 'dj-day-grid' : 'dj-gz-run'}>{dates}</span> : il(c);
-    return shortFirst && n === 0 ? <span className="dj-row-label">{tidyBook(text)}</span> : text;
+    return show(shortFirst && n === 0 ? <span className="dj-row-label">{tidyBook(text)}</span> : text);
   };
   return (
     <div className="dj-table-block" data-line={line} data-read-row={wide ? row : null}>
@@ -432,13 +570,13 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
           {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行：{r[0]}</option>)}
         </select>
-        <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{show(cell(c, j, rows[row]))}</dd></Fragment>)}</dl>
+        <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
-      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
+      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${tight ? ' is-tight' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
         <table>
           {/* 第三十批：短字栏的表头不长（七个字以内）就整行排，不跟着栏宽一两个字一折（《星历考原》「方位（地支）」折成六行） */}
           <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? `is-short${[...c].length <= 7 ? ' is-fit' : ''}` : longCols.has(j) ? 'is-long' : 'is-mid'}>{show(il(c))}</th>)}</tr></thead>
-          <tbody>{shown.map((r, j) => <Fragment key={j}><tr data-row={line + j + 2}>{r.map((c, n) => <td key={n} className={`${shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}${days && c === '—' ? ' is-none' : ''}${dayCols.length === 2 && dayCols.includes(n) ? ' is-days' : ''}`}>{show(cell(c, n, r))}</td>)}</tr>{tail?.row === j && <tr className="dj-tail no-print"><td colSpan={head.length}>{tail.node}</td></tr>}</Fragment>)}</tbody>
+          <tbody>{shown.map((r, j) => <Fragment key={j}><tr data-row={line + j + 2}>{r.map((c, n) => <td key={n} className={`${shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}${days && c === '—' ? ' is-none' : ''}${dayCols.length === 2 && dayCols.includes(n) ? ' is-days' : ''}`}>{cell(c, n, r)}</td>)}</tr>{tail?.row === j && <tr className="dj-tail no-print"><td colSpan={head.length}>{tail.node}</td></tr>}</Fragment>)}</tbody>
         </table>
       </div>
       {rows.length > shown.length && (
@@ -475,7 +613,7 @@ export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: 
   const out = new Map<number, { from: number; head: string }>();
   let [from, head, last] = [0, '', -1];
   blocks.forEach((b, i) => {
-    if (b.t === 'h') { if (last >= from) out.set(last, { from, head }); [from, head, last] = [i + 1, headShow(headText(b.text)), -1]; }
+    if (b.t === 'h') { if (last >= from) out.set(last, { from, head }); [from, head, last] = [i + 1, b.auto ? head : headShow(headText(b.text)), -1]; }
     else if (b.t !== 'hr') last = i;
   });
   if (last >= from) out.set(last, { from, head });
@@ -686,7 +824,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const fan = useMemo(() => !!toc && currentLang() === 'jian' && isFanText(src), [src, toc]);
   const [jian, setJian] = useState(() => { try { return localStorage.getItem(JIAN_KEY) === '1'; } catch { return false; } });
   const turn = fan && jian;
-  const blocks = useMemo(() => parseMarkdown(turn ? toJian(src) : src), [src, turn]);
+  const blocks = useMemo(() => autoCut(parseMarkdown(turn ? toJian(src) : src)), [src, turn]);
   const ends = useMemo(() => (cite ? sectionEnds(blocks) : new Map<number, { from: number; head: string }>()), [blocks, !cite]); // eslint-disable-line react-hooks/exhaustive-deps
   // 第十一轮 r26-2：从这一页点干支去看黄历再返回，展开的节、翻到的位置照原样（记在这条历史记录上，和 App 记滚动位置同一处）
   const [again] = useState(() => { const s = history.state; return s?.dj?.path === path && s.y > 0 ? (s as { y: number; dj: { open: number[]; limit: number } }) : null; });
@@ -712,7 +850,8 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     if (!fold) return new Set();
     const lineAt = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) : -1;
     const t = lineAt >= 0 ? lineAt : secAt;
-    return new Set([t >= 0 ? fold.owner[t] : secs[0], ...(t >= 0 && sub[t] >= 0 ? [sub[t]] : [])]); // 要跳到的那一段在节里的小节里：小节也打开
+    const first = t < 0 ? sub.find((x, i) => x >= 0 && fold.owner[i] === secs[0]) ?? -1 : -1; // 头一节整节都折成小节的：第一小节也打开，不然点进来只有一列标题
+    return new Set([t >= 0 ? fold.owner[t] : secs[0], ...(t >= 0 && sub[t] >= 0 ? [sub[t]] : []), ...(first === secs[0] + 1 ? [first] : [])]); // 要跳到的那一段在节里的小节里：小节也打开
   });
   useEffect(() => {
     try { history.replaceState({ ...(history.state ?? {}), dj: { path, open: [...open], limit } }, '', location.href); } catch { /* 频率超限：这次不记 */ }
@@ -829,6 +968,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
             }
             case 'table': {
               const hit = !!line && b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line; // 要跳到的那一行在这张表里：整张出
+              if (isRecords(b.head, b.rows)) return <Records key={i} head={b.head} rows={b.rows} il={il} show={show} line={b.line} hit={hit && line! >= b.line + 2 ? line! - b.line - 2 : undefined} all={printing} tail={copy} />;
               return <Table key={i} head={b.head} rows={b.rows} il={il} show={show} line={b.line} readRow={hit ? resume?.readRow : undefined} cut={hit || printing || open.has(i) ? b.rows.length : cuts[i]} onAll={() => toggle(i, true)} gz={gz} tail={copy && line ? { row: line - b.line - 2, node: copy } : undefined} />;
             }
             case 'code':

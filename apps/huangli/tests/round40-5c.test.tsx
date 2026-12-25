@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 /** 第三十三批第 5 组第二批（D-0047 第 155、158、159 条）：过世一百天以内、头一年的说法；通知一周最多两回说大事、有能办的事一定带好钟点；「我的」没到日子的给「换一天」；过年安排给年后哪天。资料全是虚构的。 */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { fireEvent } from '@testing-library/react';
+import { oftenOf } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { mineDays, nice } from '../src/domain/digest';
 import { dayGood } from '../src/domain/goodHours';
@@ -89,7 +91,7 @@ it('「我的」：没到日子的给「换一天」，点了去换那一天；�
   const row = (n: string) => [...p.el.querySelectorAll('.home-rows li')].find((x) => x.textContent!.includes(n))!, words = (n: string) => [...row(n).querySelectorAll('button')].map((b) => Z(b.textContent));
   expect(words('高数考试')).toEqual(['换一天', '去掉']);
   expect(words('搬家')).toEqual(['办完了', '去掉']);
-  row('高数考试').querySelector('button')!.click();
+  fireEvent.click(row('高数考试').querySelector('button')!);
   expect(location.hash).toBe('#/pick?e=kaoshi&m=2027-01&huan=2027-01-01');
   const q = await open('2026-12-29T10:00', '#/pick?e=kaoshi&m=2027-01&d=2027-01-01', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } });
   await settle(q.el);
@@ -103,8 +105,7 @@ it('过年安排：除夕以前没有好日子的，给年后最近那天，点�
   expect(Z(li.textContent)).toMatch(/^搬家除夕以前没有好日子，已定好的照常搬。年后最近的是\d+月\d+日（周.）›$/);
   const d = /d=(\d{4}-\d{2}-\d{2})/.exec(li.querySelector('a')!.getAttribute('href')!)![1];
   expect(d > '2027-02-08').toBe(true); // 除夕到初三不推
-  const { fetchOften } = await import('../src/services/api');
-  expect((await fetchOften(d, 1, [{ e: 'banjia' }])).days[0].tiers[0].tier).toMatch(/吉/);
+  expect(oftenOf(d, 1, [{ e: 'banjia', zhu: { gz: '乙亥', one: '1' } }]).days[0].tiers[0].tier).toMatch(/吉/); // 1995 年的是乙亥
 }, 120_000);
 
 it('除夕只引「除旧布新」；喜庆的节，头一句原话和白话都没有伤感、丧事的字', () => {

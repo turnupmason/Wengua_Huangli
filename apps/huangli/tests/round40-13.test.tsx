@@ -183,7 +183,7 @@ const clean = (s: string) => s.replace(/[\u200b\u2060]/g, ''), hashOf = (url: st
 beforeAll(async () => { await import('../src/ui/NextThing'); await import('../src/ui/PickView'); await import('../src/ui/CalTa'); });
 /** 空着的手机上点开这条网址：整页的字、点按、填框。 */
 async function visit(hash: string, t: string, ls: Record<string, unknown> = {}) {
-  cleanup(); sessionStorage.clear(); at(t, ls); location.hash = hash;
+  cleanup(); sessionStorage.clear(); at(t, ls); history.replaceState(null, '', hash); // 直接设 location.hash 会迟一步再发 hashchange，页面改写过地址后又被重建一遍；真的打开网址没有这一下
   const { App } = await import('../src/ui/App');
   const c = render(<App />).container, txt = () => clean(c.textContent!);
   return { c, txt, card: (label: string) => clean(c.querySelector(`[aria-label="${label}"]`)?.textContent ?? ''),

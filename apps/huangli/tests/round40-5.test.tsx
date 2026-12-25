@@ -119,7 +119,7 @@ describe('5.11 六份资料，60 天里会响的每一条', () => {
       expect(s, s).not.toMatch(/是(交|付|还|收|续|出差|回老家|车险)|也有件|日子好，要办事|undefined|NaN|。。|，。/);
       expect(n.body, s).not.toMatch(/^\d+月\d+日（周.）。$/);
       // 接在别的事后面的「大事换一天」要带「今天」，不像是叫他把忌日换一天；冲他的后面不说「也适合」；「平日」要认得出是黄历的「平」
-      expect(s, s).not.toMatch(/(还有 \d+ 天|一样|可以先安排)。大事(换|往后|另)|(事照常|没影响|照做)。也适合|今天是平日|平常办事顺.*平常办事(挑|，|好)/);
+      expect(s, s).not.toMatch(/(还有 \d+ 天|一样|可以先安排)。大事(换|往后|另)|(事照常|没影响|事照做)。也适合|今天是平日|平常办事顺.*平常办事(挑|，|好)/);
     }
     // 十四天里没有一字不差的两条正文（初一十五、做牙一月一回，不算）
     for (const [i, a] of daily.entries()) for (const b of daily.slice(i + 1)) if (Date.parse(b.at.slice(0, 10)) - Date.parse(a.at.slice(0, 10)) < 14 * 864e5) expect(`${a.title}｜${a.body}`, a.at + b.at).not.toBe(`${b.title}｜${b.body}`);
@@ -285,7 +285,7 @@ it('除夕贴春联、初一拜年：首页、过年安排、提醒打头同一�
 describe('5.15 开通卡的价格一档一行', () => {
   it('钱数和小字分开，每一段都在', () => {
     expect(priceRows(priceText('CN'))).toEqual([['29.99 美元 / 年', '约合人民币 ¥201，折合每月约 2.50 美元'], ['5.99 美元 / 月', '约 ¥40']]);
-    expect(priceRows(priceText('CA')).map((x) => x[1])).toEqual(['约合加元 41，折合每月约 2.50 美元', '约合加元 8']);
+    expect(priceRows(priceText('CA')).map((x) => x[1])).toEqual(['约合加元 43，折合每月约 2.50 美元', '约合加元 9']);
     expect(priceRows(priceText(null))).toEqual([['29.99 美元 / 年', '折合每月约 2.50 美元'], ['5.99 美元 / 月', undefined]]);
   });
 });

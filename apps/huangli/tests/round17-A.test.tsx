@@ -57,7 +57,7 @@ describe('办完接下一件', () => {
     expect(lineItems('2027-01-21').some((x) => x.ask === 'pass')).toBe(false);
     expect(next).toBeTypeOf('string');
     at('2027-01-20', '09:05');
-    const t = await face('#/today', { tag: '出成绩当天', ls: { 'huangli.kept.v1': { next: [{ name: '考试出成绩', date: '2027-01-20', hash: '#/today?d=2027-01-20' }] } } }); // 当天自己就打开着
+    const t = await face('#/today', { tag: '出成绩当天', ls: { 'huangli.kept.v1': { next: [{ name: '考试出成绩', date: '2027-01-20', hash: '#/today?d=2027-01-20' }] } }, act: tap(/^出了$/) }); // 当天自己就打开着；先问出了没有，出了才说面试（r06h）
     expect(t).toMatch(/后面还有面试的，记一下哪天/);
   });
   it('借出钱款办完问哪天还，锁屏和首页不写是什么（N32-11）', () => {

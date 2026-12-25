@@ -1,3 +1,4 @@
+import Vision
 import XCTest
 
 /// 照用户的走法：开提醒 → 允许通知 → 回桌面等那条提醒 → 点开；再把小组件加到桌面。每步留图（xcresult 附件）。
@@ -10,6 +11,27 @@ final class WidgetCheck: XCTestCase {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways
         add(a)
+    }
+    /// 模拟器这会儿是哪种语言（工作流换的），英文的是空着。
+    var lang: String { ProcessInfo.processInfo.environment["HUANGLI_LANG"] ?? "" }
+    /// 认图上的字，认出省略号的那几行：字没写完就截掉了（中文系统下自带宋体每个标点后面多空半格，2026-12-25）。
+    static func cut(_ image: CGImage) -> [String] {
+        let ask = VNRecognizeTextRequest()
+        ask.recognitionLanguages = ["zh-Hans", "zh-Hant", "en-US"]
+        ask.usesLanguageCorrection = false
+        try? VNImageRequestHandler(cgImage: image).perform([ask])
+        return (ask.results ?? []).compactMap { $0.topCandidates(1).first?.string }.filter { $0.range(of: "…|⋯|\\.{2,}|·{2,}|・{2,}", options: .regularExpression) != nil }
+    }
+    /// 桌面上没有哪一行截成「…」。
+    func whole(_ name: String) {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return }
+        XCTAssertEqual(Self.cut(image), [], "\(name)：有字没写完")
+    }
+    /// 先拿一张真截过字的（商店图第一版）试认字灵不灵：认不出来，后面全绿也不作数。
+    func test0Eyes() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "cut", withExtension: "png"))
+        let image = try XCTUnwrap(UIImage(contentsOfFile: url.path)?.cgImage)
+        XCTAssertGreaterThanOrEqual(Self.cut(image).count, 3, "认不出省略号")
     }
     /// 任意类型、文字含其一的第一个。
     func hit(_ root: XCUIApplication, _ words: [String], _ wait: TimeInterval = 10) -> XCUIElement? {
@@ -81,32 +103,32 @@ final class WidgetCheck: XCTestCase {
         sleep(1)
         for _ in 0..<3 {
             if let x = hit(home, item, 3) { return x }
-            hit(home, ["Edit"], 5)?.tap()
+            hit(home, ["Edit", "编辑", "編輯"], 5)?.tap()
             sleep(1)
         }
         return hit(home, item, 3)
     }
 
     private func add(size swipes: Int, _ name: String, again: Int = 3) {
-        guard let plus = menu(["Add Widget", "添加小组件"]) else { shot("\(name)-编辑桌面"); return XCTFail("找不到添加小组件") }
+        guard let plus = menu(["Add Widget", "添加小组件", "加入小工具"]) else { shot("\(name)-编辑桌面"); return XCTFail("找不到添加小组件") }
         plus.tap()
         let search = home.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 15), "小组件库没打开")
         search.tap()
-        search.typeText("黄历")
+        search.typeText(lang == "zh-Hant" ? "黃曆" : "黄历")
         sleep(3)
         shot("\(name)-搜黄历")
-        if again > 0, home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results'")).firstMatch.exists { // 刚装好，系统还没登记小组件：等一会儿再搜
-            hit(home, ["Close"], 3)?.tap()
+        if again > 0, home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results' OR label CONTAINS '无结果' OR label CONTAINS '没有结果' OR label CONTAINS '無結果' OR label CONTAINS '沒有結果'")).firstMatch.exists { // 刚装好，系统还没登记小组件：等一会儿再搜
+            hit(home, ["Close", "关闭", "關閉"], 3)?.tap()
             sleep(25)
             return add(size: swipes, name, again: again - 1)
         }
-        guard let cell = hit(home, ["问卦•黄历", "今日黄历"]) else { return XCTFail("搜不到问卦•黄历") }
+        guard let cell = hit(home, ["问卦•黄历", "今日黄历", "問卦•黃曆", "今日黃曆"]) else { return XCTFail("搜不到问卦•黄历") }
         cell.tap()
         sleep(2)
         for _ in 0..<swipes { home.swipeLeft(); sleep(1) }
         shot("\(name)-选大小")
-        guard let ok = hit(home, ["Add Widget", "添加小组件"]) else { return XCTFail("加不上") }
+        guard let ok = hit(home, ["Add Widget", "添加小组件", "加入小工具"]) else { return XCTFail("加不上") }
         ok.tap()
         sleep(2)
         XCUIDevice.shared.press(.home)
@@ -131,6 +153,7 @@ final class WidgetCheck: XCTestCase {
         home.swipeLeft()
         sleep(2)
         shot("13-桌面第二页")
+        whole("13-桌面第二页")
         XCUIDevice.shared.press(.home)
         sleep(2)
         let page = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '忌：'")).firstMatch
@@ -171,17 +194,20 @@ final class WidgetCheck: XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(3)
         shot("\(name)-1")
+        whole("\(name)-1")
         home.swipeLeft()
         sleep(2)
         shot("\(name)-2")
+        whole("\(name)-2")
     }
     /// 桌面长按 → Edit → Customize：图标和小组件换成深色、透明、带色，各看一遍。
     func test5Looks() {
-        for (word, name) in [("Dark", "15-桌面选深色"), ("Clear", "16-桌面选透明"), ("Tinted", "17-桌面选带色")] {
-            guard let c = menu(["Customize"]) else { return XCTFail("找不到 Customize") }
+        continueAfterFailure = true // 一种样子截了字，别的样子照看
+        for (word, name) in [(["Dark", "深色"], "15-桌面选深色"), (["Clear", "透明", "清透", "通透"], "16-桌面选透明"), (["Tinted", "色调", "着色", "染色", "色調", "著色"], "17-桌面选带色")] {
+            guard let c = menu(["Customize", "自定义", "自訂"]) else { return XCTFail("找不到 Customize") }
             c.tap()
             sleep(2)
-            guard let look = hit(home, [word], 8) else { shot("\(name)-没找到"); continue }
+            guard let look = hit(home, word, 8) else { shot("\(name)-没找到"); continue }
             look.tap()
             sleep(2)
             shot("\(name)-选")
@@ -231,6 +257,44 @@ final class WidgetCheck: XCTestCase {
         note("27-锁屏-关上")
         guard tap(["Done"]) else { return }
         note("27-锁屏-好了")
+    }
+
+    /// 换成中文系统以后：小组件库里五张（名字、介绍跟着换）、打开 App 让它重写一次资料、桌面两页。桌面上的五个是英文系统那一遍加好的。
+    func test8Zh() {
+        continueAfterFailure = true
+        launch()
+        sleep(20)
+        shot("40-App")
+        guard let plus = menu(["Add Widget", "添加小组件", "加入小工具"]) else { shot("41-编辑桌面"); return XCTFail("找不到添加小组件") }
+        plus.tap()
+        let search = home.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 15), "小组件库没打开")
+        search.tap()
+        search.typeText(lang == "zh-Hant" ? "黃曆" : "黄历")
+        sleep(3)
+        shot("41-库-搜")
+        if let cell = hit(home, ["问卦•黄历", "今日黄历", "問卦•黃曆", "今日黃曆"]) {
+            cell.tap()
+            sleep(2)
+            for i in 1...5 {
+                shot("42-库-\(i)")
+                whole("42-库-\(i)")
+                home.swipeLeft()
+                sleep(1)
+            }
+        } else { XCTFail("搜不到问卦•黄历") }
+        pages("43-桌面")
+    }
+    /// 锁屏上那块（英文那一遍加好的）。
+    func test9Lock() {
+        XCUIDevice.shared.press(.home)
+        let lock = NSSelectorFromString("pressLockButton")
+        XCUIDevice.shared.perform(lock)
+        sleep(3)
+        XCUIDevice.shared.perform(lock)
+        sleep(5)
+        shot("44-锁屏")
+        whole("44-锁屏")
     }
 
     /// 系统深色（工作流边跑边切，测试一开头会把外观改回浅色）：桌面两页，再点开 App。

@@ -209,7 +209,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-files a { display: inline-block; padding: 6px 0; color: var(--mo); text-decoration: none; }
 .dj-files a:hover, .dj-files a[aria-current='page'] { color: var(--zhu); }
 .dj-files a[aria-current='page'] { font-weight: 600; }
-.dj-tag { display: inline-block; text-indent: 0; /* 书名往左悬半格用的是首行缩进，会传进这里，把字拉到圈线上 */ margin-left: 8px; white-space: nowrap; font-weight: 400; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+.dj-tag { display: inline-block; text-indent: 0; /* 书名往左悬半格用的是首行缩进，会传进这里，把字拉到圈线上 */ margin-left: 8px; white-space: nowrap; font-weight: 400; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
 .dj-tag.is-free { border-color: var(--rule-2); color: var(--mo-2); }
 .dj-sections { list-style: none; margin: 0 0 4px; padding: 0 0 0 1.2em; border-left: 2px solid var(--rule); }
 .dj-sections a { color: var(--mo-2); font-size: var(--fs-md); }
@@ -315,7 +315,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-row-read dd { margin: 0; }
 .dj-tool-head details { color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); }
 .dj-tool-head summary { min-height: 44px; padding-block: 6px; cursor: pointer; }
-.dj-table.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, 0.12)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), rgba(0, 0, 0, 0.12)); }
+.dj-table.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - min(56px, 10%)), rgba(0, 0, 0, 0.12)); mask-image: linear-gradient(to right, #000 calc(100% - min(56px, 10%)), rgba(0, 0, 0, 0.12)); }
 
 .dj-hits h3 { margin: 0 0 4px; }
 .dj-hits ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
