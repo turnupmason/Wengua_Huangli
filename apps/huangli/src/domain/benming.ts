@@ -3,7 +3,7 @@
  * - 九曜值年星（《玉匣记》上卷值年星辰、九曜星君；docs/knowledge/minsu/B018-玉匣记-杂占与星命.md:17–32，表 docs/sources/data/B018-zazhan.json zhinian）
  * - 本命落宫与命杀（年的、月的）：《造命宗镜集》（docs/knowledge/zeri/B089/02-¶1731-4233-卷三卷四卷五上.md:327–328）、
  *   《永吉通书》论竖造第 5 步（docs/knowledge/zeri/B078-永吉通书.md:263，丙寅生人壬戌年九月修离宫例）
- * - 本命真禄、真马、真贵人今年、各月飞到哪一宫（《协纪辨方书》卷三十四；src/domain/benmingFei.ts，与选日子同一实现）
+ * - 本命真禄、真马、真贵人今年、各月飞到哪一宫（《协纪辨方书》卷三十三；src/domain/benmingFei.ts，与选日子同一实现）
  * - 本命忌日（《永宁通书》地集二「花甲本命忌日立成」，docs/sources/data/B012-dj2-benming-jiri.json）
  * 犯太岁（值、冲、刑、害、破）用 src/services/jia.ts 的 fanTaisui、taisuiLight，不在这里另算。
  * 依据与取舍：docs/sources/tools/benming.md。AI 录入整理；创始人 2026-12-06 授权默认审定。
