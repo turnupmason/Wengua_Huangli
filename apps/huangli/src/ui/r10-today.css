@@ -143,7 +143,7 @@ html[data-fs='3'] .app.app .today-page .leaf-body > .leaf-gz { grid-column: 1 / 
 /* 特大：几点好先说，四件小事排在它下面，头一屏三样都看得到 */
 html[data-fs='2'] .app .today-page .leaf-body > .leaf-foryou { order: 1; }
 .app .today-page p.zl-explain { padding: 0; background: none; } /* 和上一段左边对齐 */
-.app .today-page .leaf-body > .leaf-chong-top.is-fill:last-child { margin-bottom: 10px; } /* 夜里下面没有「几点好」那行，不贴着虚线 */
+.app .today-page .leaf-body > .leaf-chong-top:last-child { margin-bottom: 10px; } /* 夜里下面没有「几点好」那行，不贴着虚线 */
 @media (max-width: 359px) { .app.app .today-nav:has(+ .today-night) { translate: none; margin-bottom: 0; } .app.app .today-nav + .today-night { margin: -8px 0 0; } } /* 小屏日期折两行，半夜那句不压在「周五」上 */
 .app .zl-clock.is-tap li { cursor: pointer; }
 .app .zl-clock li[data-on] { outline: 2px solid var(--mo-3); outline-offset: 1px; }
