@@ -22,6 +22,7 @@ import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } fr
 import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
+import { shanFromFacing } from '../domain/compass';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -93,8 +94,6 @@ function JiaIO({ editing }: { editing: boolean }) {
   );
 }
 
-/** 大门朝向的度数 → 坐山（背后那一山）。 */
-export const shanFromFacing = (deg: number) => SHAN_RING[Math.round((((deg + 180) % 360) + 360) % 360 / 15) % 24];
 /** 按大门朝向从北起顺时针排的选项。 */
 const OPTIONS = SHAN_RING.map((_, i) => SHAN_RING[(i + 12) % 24]);
 const deg = (x: number) => `${Number.isInteger(x) ? x : x.toFixed(1)}°`;
