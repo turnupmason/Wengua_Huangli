@@ -41,7 +41,7 @@ export function duoSay(me: ForMe, ta: ForMe, name: string, day = '今天'): stri
   const where = go === '缓一缓' ? '，就近见' /* 下面出门那格也是缓一缓才说（r04-32-3） */ : go === '顺' && to === '顺' ? '，走远点也行' : '';
   if (me.chong || ta.chong) return `${day}照平常来往${where}`; // 冲着哪一位的，不劝约（N31-5）
   // 合适的日子也五句轮着（r04-31-1）
-  if (a === '顺' && b === '顺') return `${say([`两人${day}都合适见面`, `${day}和${name}吃顿饭正好`, `想见${name}，${day}就合适`, `${day}约${name}出来坐坐正好`, `${day}和${name}见一面，挺好`, `${day}约${name}看场电影，合适`, `${day}和${name}坐下来聊聊正好`, `${day}和${name}吃点好的，正合适`, `${day}叫上${name}，正合适`])}${where}`;
+  if (a === '顺' && b === '顺') return `${say([`两人${day}都合适见面`, `${day}和${name}吃顿饭正好`, `${day}想见${name}，正合适`, `${day}约${name}出来坐坐正好`, `${day}和${name}见一面，挺好`, `${day}约${name}看场电影，合适`, `${day}和${name}坐下来聊聊正好`, `${day}和${name}吃点好的，正合适`, `${day}叫上${name}，正合适`])}${where}`;
   if (a === '顺' || b === '顺') return `${say([`${day}合适约${name}见个面`, `${day}可以约${name}喝点东西`, `要约${name}，${day}可以`, `${day}和${name}碰个头，合适`, `${day}找${name}聊聊，可以`, `${day}见见${name}，可以`, `${day}和${name}喝杯东西，合适`, `${day}叫上${name}吃个便饭，可以`, `${day}和${name}散散步，可以`])}${where}`;
   return `${say([`${day}照平常来往`, `${day}和${name}照常，发个消息也好`, `${day}和${name}照平常过`, `${day}和${name}想见就见，不用挑`, `${day}和${name}照常来往`, `${day}和${name}随意，有空就见`, `${day}见不见${name}都行`, `${day}和${name}说说话也好`, `${day}和${name}老样子就好`])}${where}`;
 }
