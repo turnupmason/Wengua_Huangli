@@ -11,7 +11,7 @@ import { busyOn, homeNow, noLittle } from '../services/digest';
 import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
 import { doneDates, eventState } from '../services/homeLine';
-import { askSide, jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
+import { askSide, byLunar, jiaNames, meSide, realNames, useJia, type Bd, type Jia } from '../services/jia';
 import { iosSafari, stays } from '../services/stays';
 import { Books } from './AlmanacLeaf';
 import { AskDaily } from './TodayExtras';
@@ -134,18 +134,18 @@ function AskSide() {
 }
 export function AskBirth({ onDone, onClose, lost }: { onDone: () => void; onClose?: () => void; lost?: boolean }) {
   const [jia, save] = useJia();
-  const [birth, setBirth] = useState('');
+  const [birth, setBirth] = useState(''), [bd, setBd] = useState<{ bd?: Bd }>({});
   const single = jia.single ?? !(jia.kids?.length || jia.engaged);
   const [self, setSelf] = useState(jia.self); // 一家人的先问清是哪一位，不记到对方名下
   const ok = ISO.test(birth) && birth >= '1901-01-01' && birth <= nowClock().day && (single || !!self);
-  const put = () => { save(single ? { ...jia, single, birth } : { ...jia, self, [self === '女' ? 'nvBirth' : 'birth']: birth }); onDone(); };
+  const put = () => { save(single ? { ...jia, single, birth, ...bd } : { ...jia, self, ...(self === '女' ? { nvBirth: birth, ...(bd.bd ? { nvBd: bd.bd } : {}) } : { birth, ...bd }) }); onDone(); };
   return (
     <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label="今天对你">
       <div className="fm-head"><b>今天对你</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
         <form className="fm-ask" onSubmit={(e) => { e.preventDefault(); if (ok) put(); }}>
           {lost && <LostSay />}
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
-          <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
+          <BirthInput label="你的生日" value={birth || undefined} bd={bd.bd} onChange={(v, l) => { setBirth(v); setBd(byLunar(v, l)); }} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
           {!lost && <LostSay />}

@@ -19,7 +19,7 @@ import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
 import { hasNativeBridge, inChat } from '../services/platform';
 import { ymd, chosenZone, cityName,  menXiang, overseas, zhuPlain } from '../domain/almanacShared';
-import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
+import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, byLunar, type Bd, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
 import { Direction, EIGHT, ZhDate,  useLabelNote } from './JiaParts';
@@ -168,7 +168,8 @@ function DueInput({ due, today, onSet }: { due?: string; today: string; onSet: (
 const BirthIssues = createContext<((id: string, problem?: string) => void) | null>(null);
 const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
-export function BirthInput({ label, value, onChange, required, name, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
+/** onChange 第二个：是按农历选的。自己家里人按农历填的，就按农历提醒（bd；没说过的仍照 D-0042 r14-3），填的地方当场写出来。 */
+export function BirthInput({ label, value, onChange, required, name, bd, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string, lunar?: boolean) => void; bd?: Bd; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -209,7 +210,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       }
     }
     setProblem(error);
-    if (iso !== (value ?? '')) onChange(iso);
+    if (iso !== (value ?? '')) onChange(iso, true);
   };
   const toLunar = async () => {
     if (lunar) return;
@@ -264,7 +265,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
           {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
-          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日` : '\u00a0')}</small>
+          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日${bd === '农历' ? '，每年按农历提醒' : ''}` : '\u00a0')}</small>
         </div>
       ) : (
         <>
@@ -624,7 +625,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const dirty = adding || !store.sets[store.cur] ? !blank(eff) : JSON.stringify(eff) !== JSON.stringify(jia);
   useEffect(() => { try { if (dirty) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ cur: store.cur, adding, who, draft, mine, asked })); else sessionStorage.removeItem(DRAFT_KEY); } catch { /* 私密窗口：不记 */ } }, [dirty, draft, adding, who, mine, asked, store.cur]);
   const setPlace = (i: number, p: Partial<NonNullable<Jia['places']>[number]>) => setDraft({ ...draft, places: places.map((x, j) => (j === i ? { ...x, ...p } : x)) });
-  const setKid = (i: number, k: Partial<{ name: string; birth: string; sex: '男' | '女'; time: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
+  const setKid = (i: number, k: Partial<{ name: string; birth: string; bd: Bd; sex: '男' | '女'; time: string }>) => setDraft((d) => ({ ...d, kids: (d.kids ?? []).map((x, j) => (j === i ? { ...x, ...k } : x)) }));
   // 还没出生的那位：在「家有孕妇」下面填的就留在那儿，不再另列一行；在孩子那段里填的照旧
   const [kidRow, setKidRow] = useState(false);
   // 预产期那一格填了今天或以前的：就是生了，存的时候记成孩子的生日、去掉「家有孕妇」（30 天验收 L05-1）
@@ -643,10 +644,11 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const isBorn = !adding && !!eff.pregnant && !keptKids.some((k) => k.birth > today) && ((!!bornAt && keptKids.some((k) => k.birth === bornAt)) || (!!wasDue && keptKids.some((k) => k.birth && k.birth <= today && !jia.kids?.some((o) => o.birth === k.birth))));
   const kidBirth = (i: number) => (
     <>
-      <BirthInput label={`${kids[i]?.name.trim() || '宝宝'}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} onChange={(birth) => {
+      <BirthInput label={`${kids[i]?.name.trim() || '宝宝'}的生日`} example={`${new Date().getFullYear() - 5}-09-12`} value={kids[i]?.birth || undefined} bd={kids[i]?.bd} onChange={(birth, lunar) => {
+        const bd = byLunar(birth, lunar);
         setKidRow(true);
-        if (kids[i]) setKid(i, { birth });
-        else setDraft({ ...draft, kids: [{ name: '', birth }] });
+        if (kids[i]) setKid(i, { birth, ...bd });
+        else setDraft({ ...draft, kids: [{ name: '', birth, ...bd }] });
         // 第九轮 D7（u3-T5）：只有宝宝的事页「先填孩子」（自己家的宝宝）才顺手勾「家有孕妇」；我家里加孩子填预产期不自动勾（表姐家的宝宝也算进自己家）
         if (kidFirst && birth > today) setDraft((d) => ({ ...d, pregnant: true }));
       }} />
@@ -743,8 +745,8 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const time2 = <TimeTz again who={sheR} date={draft.nvBirth} time={draft.nvTime} tz={draft.nvTz} onTime={(v) => set('nvTime', v)} onTz={(v) => setDraft((d) => ({ ...d, nvTz: v }))} />;
   // 自己是妻子（新娘）的，自己那栏在上：刚填的日期不跳走
   const girlFirst = wed && (mine ? mine === '女' : draft.self === '女');
-  const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} onChange={(v) => set('birth', v)} />{isLichunDay(draft.birth) && time1}</Fragment>;
-  const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} onChange={(v) => set('nvBirth', v)} />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
+  const birth1 = <Fragment key={girlFirst ? 'b' : 'a'}><BirthInput name="birth" label={`${askSide && mine === '男' ? '你' : meR}的生日（建议填）`} value={draft.birth} bd={draft.bd} onChange={(v, l) => setDraft((d) => ({ ...d, birth: v || undefined, ...byLunar(v, l) }))} />{isLichunDay(draft.birth) && time1}</Fragment>;
+  const birth2 = <Fragment key={girlFirst ? 'a' : 'b'}><BirthInput name="nvBirth" label={`${sheR}的生日（建议填，安床、安灶看${she}的出生年）`} value={draft.nvBirth} bd={draft.nvBd} onChange={(v, l) => setDraft((d) => ({ ...d, nvBirth: v || undefined, ...(byLunar(v, l).bd ? { nvBd: '农历' as const } : {}) }))} />{isLichunDay(draft.nvBirth) && time2}</Fragment>;
   // 第十轮 p16-8：从搬家进来先问新家大门朝哪（存成「另外的地方」里勾了「要搬进的新家」那一处），现在住的收起来
   const moving = event === 'banjia' && !adding;
   const newHome = places.find((p) => p.newHome) ?? places.find((p) => !p.shop && p.name.includes('新'));

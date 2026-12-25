@@ -118,7 +118,7 @@ describe('哪天说都行的几条', () => {
     const xs = await plan('2027-01-07T12:00', ME, { fest: true }), xi = xs.find((x) => /^离除夕/.test(x.title));
     expect(xi).toBeUndefined(); // 1月1日 那句，今天才装的不补
     const a = (await plan('2026-12-30T08:20', ME, { fest: true })).find((x) => /^离除夕/.test(x.title))!;
-    expect(a).toMatchObject({ at: '2027-01-01T10:00', title: '离除夕还有 35 天', hash: '#/guonian' });
+    expect(a).toMatchObject({ at: '2027-01-02T10:00', title: '离除夕还有 34 天', hash: '#/guonian' }); // 元旦早上先说新年好，让到第二天（D-0047 第 179 条）
     // 原来排在 1月1日，那天有别的，挪到后面还没响：天数照新的那天说
     const b = (await plan('2027-01-04T08:20', ME, { fest: true }, new Set(a.wait))).find((x) => /^离除夕/.test(x.title))!;
     expect(b).toMatchObject({ at: '2027-01-04T10:00', title: '离除夕还有 32 天' });
