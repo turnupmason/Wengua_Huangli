@@ -20,7 +20,7 @@ export const dropGift = (id: string) => save(Object.fromEntries(Object.entries(r
 export function byWho(gs: Record<string, Gift>): { who: string; got: number; gave: number; owe: boolean; list: [string, Gift][] }[] {
   const m = new Map<string, [string, Gift][]>();
   for (const e of Object.entries(gs).sort((a, b) => b[1].date.localeCompare(a[1].date))) m.set(e[1].who, [...(m.get(e[1].who) ?? []), e]);
-  const sum = (xs: [string, Gift][], got: boolean) => xs.reduce((n, [, g]) => n + (!!g.in === got ? g.n ?? 0 : 0), 0);
+  const sum = (xs: [string, Gift][], got: boolean) => Math.round(xs.reduce((n, [, g]) => n + (!!g.in === got ? g.n ?? 0 : 0), 0) * 100) / 100; // 5.2 加 13.14 是 18.34，不写成 18.340000000000003
   return [...m].map(([who, list]) => ({ who, got: sum(list, true), gave: sum(list, false), owe: !!list.find(([, g]) => g.in) && !list.some(([, g]) => !g.in && g.date >= list.find(([, v]) => v.in)![1].date), list }));
 }
 /** 那天收的礼记过几位了。 */

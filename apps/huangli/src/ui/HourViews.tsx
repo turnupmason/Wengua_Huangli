@@ -41,7 +41,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: 
             {h.zhi === now && <i className="zl-now">{h.zhi === go ? '你走时' : '现在'}</i> /* 两样写在一个小标里比格子还宽，压到隔壁；另一样写在格子里（2026-12-24） */}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
                         {h.zhi !== now && h.zhi !== go && jieTag(h) && !preOff(h) && <i className="zl-now is-pre" aria-hidden="true">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
-            {h.zhi !== now && !jieTag(h) && chong?.has(h.zhi) && <i className="zl-now is-pre" aria-hidden="true">{`冲${chong.get(h.zhi)}`}</i>}
+            {h.zhi !== now && !jieTag(h) && chong?.has(h.zhi) && <i className="zl-now is-pre" style={{ maxWidth: 'calc(100% + 28px)', overflow: 'hidden', textOverflow: 'ellipsis' }} aria-hidden="true">{`冲${chong.get(h.zhi)}`}</i> /* 名字很长的收尾，不横跨两格（f33 8.06）；整个名字读屏和下面「避开」栏里有 */}
             {h.zhi !== now && farTag(h) && <i className="zl-now is-far" aria-hidden="true">长途避</i>}
             <b>{tidy([h.zhi, "时"])}</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}

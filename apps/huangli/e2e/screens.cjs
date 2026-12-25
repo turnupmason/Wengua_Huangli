@@ -7,12 +7,12 @@ const FULL = { ...TWO, 'huangli.picked.v1': { zhuangxiu: ['2026-12-26'], titou: 
 const N = '2026-12-24T10:05';
 const s = (name, hash, ls = {}, at = N) => ({ name, hash, ls: J(ls), at });
 const APP = !!process.env.APP; // 对着 App 那一版（e2e/app-serve.cjs）走：装成 iOS 壳，没有小六壬、眼跳耳鸣占、解梦
-const TOOLS0 = ['qiming', 'hehun', 'yingqin', 'wenchang', 'guansha', 'zuoxiang', 'menshui', 'anzao', 'xiufang', 'donggong', 'suyao', 'benming', 'riqi', 'nianjing', 'zuoqi', 'shendan', 'chuxing', 'jiemeng', 'xiaoliuren', 'zhanyan'];
-const TOOLS = APP ? TOOLS0.slice(0, 17) : TOOLS0;
+const TOOLS0 = ['wojia', 'qiming', 'hehun', 'yingqin', 'wenchang', 'guansha', 'zuoxiang', 'menshui', 'anzao', 'xiufang', 'donggong', 'suyao', 'benming', 'riqi', 'nianjing', 'zuoqi', 'shendan', 'chuxing', 'jiemeng', 'xiaoliuren', 'zhanyan'];
+const TOOLS = APP ? TOOLS0.slice(0, 18) : TOOLS0;
 exports.SEED = { ME, TWO, FULL }; // 别的走查脚本也用这几份虚构资料
 exports.STATES = [
   s('今日-新来', '#/today'), s('今日-填了生日', '#/today', ME), s('今日-有事', '#/today', FULL), s('今日-半夜', '#/today', ME, '2027-01-04T01:15'), s('今日-别的日子', '#/today?d=2027-01-05', ME),
-  s('选日子-没选事', '#/pick'), s('选日子-理发', '#/pick?e=titou', ME), s('选日子-搬家', '#/pick?e=banjia', FULL), s('选日子-婚嫁', '#/pick?e=jiaqu&m=2027-10', TWO), s('选日子-安葬', '#/pick?e=anzang', TWO), s('选日子-考试', '#/pick?e=kaoshi'), s('选日子-点开一天', '#/pick?e=qianyue&d=2026-12-29', ME),
+  s('选日子-没选事', '#/pick'), s('选日子-理发', '#/pick?e=titou', ME), s('选日子-搬家', '#/pick?e=banjia', FULL), s('选日子-婚嫁', '#/pick?e=jiaqu&m=2027-10', TWO), s('选日子-安葬', '#/pick?e=anzang', TWO), s('选日子-考试', '#/pick?e=kaoshi'), s('选日子-点开一天', '#/pick?e=qiyue&d=2026-12-29', ME),
   s('推算', '#/tuisuan', ME), ...TOOLS.map((t) => s(`推算-${t}`, `#/tuisuan/${t}`, TWO)),
   s('留一份', '#/cunfen', FULL), s('日课单', '#/pro'), s('典籍', '#/dianji'), s('典籍-一本', '#/dianji/book?b=B013', ME),
   s('我的-新来', '#/wode'), s('我的-有事', '#/wode', FULL), s('提醒', '#/tixing', FULL), s('这一周', '#/zhou', ME), s('过年安排', '#/guonian', ME, '2027-01-20T10:05'), s('人情账', '#/renqing', FULL), s('过得顺不顺', '#/shun', FULL),
@@ -20,7 +20,7 @@ exports.STATES = [
 exports.TOOLS = TOOLS;
 /**
  * 装成 iOS 壳：Capacitor 认成 iOS，原生插件（内购、提醒、日历、Apple 登录、小组件、轻震）回假结果，不碰真账号、真付款。
- * window.__native.log 记下页面调了什么；window.__native.st 可以改：notify 'prompt'|'granted'|'denied'（问了以后变成 ask）、ask、cal 'ok'|'cancel'|'denied'|'old'、offers 'ok'|'none'|'fail'、buy 'ok'|'cancel'|'fail'、restore、apple 'ok'|'cancel'|'fail'、wechat。
+ * window.__native.log 记下页面调了什么；window.__native.st 可以改：tap '#/…'（点通知打开的，要跳到哪页）、notify 'prompt'|'granted'|'denied'（问了以后变成 ask）、ask、cal 'ok'|'cancel'|'denied'|'old'、offers 'ok'|'none'|'fail'、buy 'ok'|'cancel'|'fail'、restore、apple 'ok'|'cancel'|'fail'、wechat。
  */
 exports.NATIVE = (st0) => {
   const st = { notify: 'prompt', ask: 'granted', cal: 'ok', offers: 'ok', buy: 'ok', restore: false, apple: 'cancel', wechat: false, pending: [], ...st0 }, log = [];
@@ -37,7 +37,9 @@ exports.NATIVE = (st0) => {
   };
   window.CapacitorCustomPlatform = { name: 'ios' };
   window.__native = { st, log };
-  window.Capacitor = { isNativePlatform: () => true, PluginHeaders: Object.entries(P).map(([name, m]) => ({ name, methods: Object.keys(m).map((k) => ({ name: k, rtype: 'promise' })) })),
+  window.Capacitor = { isNativePlatform: () => true, PluginHeaders: Object.entries(P).map(([name, m]) => ({ name, methods: Object.keys(m).map((k) => ({ name: k, rtype: k === 'addListener' ? 'callback' : 'promise' })) })),
+    // 点通知把 App 从头打开：原生把那一下留着，页面一挂上监听就补发（retainUntilConsumed）
+    nativeCallback: (plugin, method, o, cb) => { log.push([plugin, method, o]); if (st.tap && o.eventName === 'localNotificationActionPerformed') setTimeout(() => cb({ actionId: 'tap', notification: { extra: { hash: st.tap } } })); return 'l1'; },
     nativePromise: async (plugin, method, o) => { log.push([plugin, method, o]); const f = P[plugin]?.[method]; if (!f) throw new Error(plugin + '.' + method + ' 没装'); return f(o); } };
   // 页面在 App 里的地址是 capacitor://localhost：开页头一段脚本靠它加 .native
   new MutationObserver((_, ob) => { if (document.documentElement) { document.documentElement.classList.add('native'); ob.disconnect(); } }).observe(document, { childList: true });

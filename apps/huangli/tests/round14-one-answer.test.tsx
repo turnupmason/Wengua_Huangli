@@ -54,7 +54,7 @@ const WHO: Record<string, Who> = {
   属牛: { jia: { single: true, birth: '1997-06-18' } },
   孕妇: { jia: { birth: '1993-03-02', nvBirth: '1995-05-21', self: '女', pregnant: true, kids: [{ name: '', birth: '2027-04-18' }] } },
   坐月子: { jia: { birth: '1994-06-07', nvBirth: '1996-01-20', self: '女', kids: [{ name: '', birth: '2026-12-15' }] } },
-  司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.drive.v1': { on: true } } },
+  司机: { jia: { single: true, birth: '1988-11-05' }, ls: { 'huangli.drive.v1': { on: true, far: true } } }, // r03h-2：常跑车没选周几的，头一句不变；天天说的是开了「带上避开几点」
   有对象: { jia: { single: true, birth: '1999-10-02' }, ls: { 'huangli.ta.v1': { name: '小雅', birth: '2000-03-15' } } },
   有店: { jia: { single: true, birth: '1993-08-20' }, ls: { 'huangli.picked.v1': { kaiye: ['2026-12-01'] }, 'huangli.after.v1': { '开业|2026-12-01': 'ok' } } },
   定了请客: { jia: { single: true, birth: '1996-08-14' }, ls: { 'huangli.picked.v1': { yanke: ['2027-01-02'] } } },
@@ -140,11 +140,11 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       const w = (JSON.parse(phone.widget) as { days: { d: string; t: string; h: string }[] }).days;
       expect(w[0].d).toBe(d);
       if (!/^胎神在/.test(w[0].t)) expect(w[0].t, at).toBe(wide(t.t));
-      expect(w[0].h, at).toBe(deskHour(who, d, t.mute, h));
+      expect(w[0].h, at).toBe(deskHour(who, d, t.mute || (t.hold && who !== '司机') /* 办事要缓的那天，桌面不给钟点（14h-2） */, h));
       // 「明天」那行：和小组件明天那格、今晚要响的那条同一句
       const tm = await sayOf(plus(d, 1));
       if (!/^胎神在/.test(w[1].t)) expect(w[1].t, `${at}\n明天 ${tm.t.say}`).toBe(wide(tm.t.t));
-      expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute, goodOf(who, plus(d, 1)).h));
+      expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute || (tm.t.hold && who !== '司机'), goodOf(who, plus(d, 1)).h));
     }
     expect(bodies).toBeGreaterThan(40);
     expect(hours).toBeGreaterThan(5); // 原来 15：一条只说四十五个字（r35h-1），放不下的、带那个问题的晚上不说钟点；坐月子的、开车要说避开几点的最少（8–11 回）

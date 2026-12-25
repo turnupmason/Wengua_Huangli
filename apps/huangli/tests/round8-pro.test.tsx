@@ -251,7 +251,7 @@ describe('页面', () => {
   it('F26（D-0035 A）：首页先问自己家用还是替客户出单，没选就点新建会就地问；家用版新建自动带入「我家」', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我们家', birth: '1984-11-02', nvBirth: '1986-03-20', places: [{ name: '新房', shan: '子', newHome: true }] }] }));
     const v = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(v.container.textContent).toContain('先选：这张单子是自己家用，还是替客户出单？');
+    expect(v.container.textContent).toContain('先选这张单子给谁用'); // 第三十三批 4-01：两张卡上就写着「自己家用」「替客户出单」，句子里不再念一遍
     fireEvent.click([...v.container.querySelectorAll('button')].find((b) => b.textContent!.startsWith('新建：入宅日课'))!);
     const ask = v.getByRole('alert');
     expect(ask.textContent).toContain('新建「入宅日课」：这张单子是自己家用，还是替客户出单？');
@@ -282,7 +282,7 @@ describe('页面', () => {
     saveCommission(c);
     const v = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
     const hs = [...v.container.querySelectorAll('.pro-card h3')].map((h) => h.textContent);
-    expect(hs.slice(1, 4)).toEqual(['二、嫁娶（迎亲）', '三、纳采（过大礼）', '四、安床']);
+    expect(hs.slice(1, 4)).toEqual(['嫁娶（迎亲）', '纳采（过大礼）', '安床'] /* 第三十三批：去掉「二、三、」编号，先后看步骤条 */);
     expect(v.container.textContent).not.toMatch(/建议先定/);
   });
   it('F33 后半（D-0035 A）：竖造挑不出次吉以上时，退一步给到「平」的几天（同安葬口径，实际等级照写）', async () => {

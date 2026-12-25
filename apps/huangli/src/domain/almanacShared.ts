@@ -317,6 +317,12 @@ export function workOffset(date: string, zone = chosenZone()) {
 
 const CN_TZ = new Set(['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chungking', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Kashgar', 'PRC', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei', 'ROC', '']);
 const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
+/** 手机所在地是不是国内（大陆、港澳台）；认不出、只给 UTC 的当在国内，不说「你在国外」的话。 */
+export const inChina = (tz = deviceTz()): boolean => CN_TZ.has(tz) || /^(UTC|GMT|Etc)/.test(tz);
+/** 过年当地放不放假：大陆、港澳台、新加坡、马来西亚；按办事地，没选的按手机。别处除夕、初一是平常日子，「店早关」「工人放假」「多数人放假」都不说（N36h-5）。 */
+export const nianOff = (tz = chosenZone() ?? deviceTz()): boolean => inChina(tz) || /^Asia\/(Singapore|Kuala_Lumpur|Kuching)$/.test(tz);
+/** 除夕、初一那句旧俗提醒，不放假的地方去掉「多数人放假」。 */
+export const nianSay = (t: string): string => (t.includes('多数人放假、') && !nianOff() ? t.replace('多数人放假、', '多') : t);
 /**
  * 时辰按北京时间排（办事地在国内）还是按手机所在地（D-0024 第 25 点）：当前这一套「我家」记的 where 为准；
  * 这一套没记过（旧数据、还没填我家）照全站开关 huangli.where（第六轮回归 O-02）。存在本机。
@@ -448,8 +454,8 @@ export interface AlmanacLeafData {
   smallWhy?: Partial<Record<EventId, string[]>>;
   /** 第十一轮：《协纪》月表这天宜的日常小事（原词：扫舍宇、沐浴……），没有大事可办的日子拿来说能做什么（dayTip.ts）；不改等级、不进宜忌栏。 */
   xiao?: string[];
-  /** 时令：数九、三伏第几天，七十二候到哪一候（dayMore.ts wuhou）。 */
-  wu?: { n?: string; say: string };
+  /** 时令：数九、三伏第几天，七十二候到哪一候（dayMore.ts wuhou）；k：过节、交节气前后换成古书里的一句，点开是「古书里的××」（jieQuotes.ts）。 */
+  wu?: { n?: string; say: string; k?: string };
 }
 
 /** 「今日」古籍资料一项（免费，只作资料、不判吉凶；ZHENGLI 11.5 T1）：几行「名—值」，加出处与按语。 */

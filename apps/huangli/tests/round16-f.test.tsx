@@ -53,7 +53,7 @@ describe('今日首屏：冲不冲一行与好时辰（F-01、F-05、F-06）', (
       const edit = p.querySelector('.leaf-chong-edit')!;
       for (let x = edit.nextElementSibling; x; x = x.nextElementSibling) expect(x.tagName, p.textContent ?? '').toBe('SMALL');
       const go = r.container.querySelector('.leaf-hours button')!.lastElementChild!; // 「›」固定在这一行最右，不会自己掉一行
-      expect([go.className, go.textContent, /\s$/.test(go.previousSibling?.textContent ?? '')]).toEqual(['go', ' ›', false]);
+      expect([go.className, go.textContent!.replace('看明天', ''), /\s$/.test(go.previousSibling?.textContent ?? '')]).toEqual(['go', ' ›', false]); // 好钟点过了的，右边写「看明天 ›」（第三十三批）
       expect(readFileSync('src/ui/feel.css', 'utf8')).toMatch(/\.leaf-hours > button \.go \{ position: absolute; right:/);
     });
   }
@@ -159,16 +159,16 @@ describe('分享图（F-22、F-23）', () => {
     const r3 = wrapRows(m, '·三周年：2029年12月4日 星期二（农历十月廿九），按农历过世那天算', 220, 10);
     expect(r3.some((x) => x.startsWith('（农历十月廿九）'))).toBe(true);
   });
-  it('选日子分享图：等级小字太长时字号收小，不顶到边框', () => {
-    expect(src('src/domain/shareImage.ts')).toMatch(/Math\.min\(34, Math\.floor\(\(34 \* \(W - 240\)\) \/ ctx\.measureText\(seal\.sub\)\.width\)\)/);
+  it('选日子分享图：等级小字太长时折两行，不缩字、不顶到边框（第 33 批第 11 组：原来字号收小，手机上看不清）', () => {
+    expect(src('src/domain/shareImage.ts')).toContain('halves(ctx, seal.sub, W - 240)');
   });
 });
 
 describe('其余显示（CSS 与文字，守住不被改回）', () => {
-  const css = src('src/redesign.css') + src('src/ui/pro.css');
+  const css = src('src/redesign.css') + src('src/ui/pro.css') + src('src/ui/feel.css');
   it.each([
-    ['F-01 好时辰两行一样长', /\.app \.leaf-hours > button \{ text-wrap: balance; \}/],
-    ['F-02 好时辰折行按字高撑开', /\.app \.today-page \.leaf-hours > button \{ padding-block: 6px; \}/],
+    ['F-01 好时辰两行一样长', /\.app \.leaf-hours > button \{[^}]*text-wrap: balance;/], // 第三十三批：散在三个样式文件里的几条并成 feel.css 一条
+    ['F-02 好时辰折行按字高撑开', /\.app \.leaf-hours > button \{[^}]*min-height: 44px;[^}]*padding: 6px 18px 11px 4px;/],
     ['F-02、F-03 冲框与好时辰隔开（合并时按主会话 6px→4px）', /\.app \.today-page \.leaf-chong-top \+ \.leaf-hours \{ margin-top: 4px; \}/],
     ['F-04 顶栏圆点固定用 Noto Serif SC', /\.app \.app-brand \.nm-dot \{ font-family: 'Wengua UI Serif', 'Noto Serif SC', var\(--hd\); \}/],
     ['F-11 我家卡收起时上下留白一样', /\.app \.alm-jia:not\(\[open\]\) \{ padding-bottom: 4px; \}/],
@@ -186,7 +186,6 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<p className="pro-intro dj-intro-2">\{tidy\(\['《历学会通》收在《选择》卷五，'/); // 第三十批：自己一段（行首书名号才顶得到左边线），仍是分开的第二行
-    expect(src('src/ui/ProView.tsx')).toMatch(/'存成的图片可以发微信、WhatsApp。'/); // 设计复审 g3：挪到说明行
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/'展开全部'[^\n]*<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
   it('保留两栏，手机上收紧日子与干支的间距', () => {

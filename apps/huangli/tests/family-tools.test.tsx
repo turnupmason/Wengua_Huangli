@@ -68,7 +68,7 @@ describe('专项推算 · 家庭用户', () => {
   it('做七先填日期，空值不计次，排出的结果可以回来看，两天内随便改（D-0038 第 3 条，原「更正一次」）', () => {
     const view = render(<Tools id="zuoqi" trial />);
     submit('排日期');
-    expect(screen.getByRole('alert').textContent).toContain('请先选过世的日子');
+    expect(screen.getByRole('alert').textContent).toContain('先选过世的日子');
     expect(localStorage.getItem('huangli.toolTrial.last')).toBeNull();
     change(document.querySelector('input[type=date]')!, '2024-12-30');
     submit('排日期');

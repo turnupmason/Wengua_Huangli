@@ -33,10 +33,11 @@ export function ShunNote({ day }: { day: string }) {
   const [said, setSaid] = useState('');
   if (!x) return null;
   const same = n.trim() === (x.n ?? '');
+  const keep = () => { if (same) return; const { n: _, ...rest } = x; setSaid(putShun(day, { ...rest, ...(n.trim() ? { n: n.trim() } : {}) }) ? '记下了' : NO_SAVE); };
   return (
-    <form className="shun-note" onSubmit={(e) => { e.preventDefault(); const { n: _, ...rest } = x; setSaid(putShun(day, { ...rest, ...(n.trim() ? { n: n.trim() } : {}) }) ? '记下了' : NO_SAVE); }}>
+    <form className="shun-note" onSubmit={(e) => { e.preventDefault(); keep(); }}>
       {was && <small>{tidyUser(`${Number(was.slice(5, 7))}月${Number(was.slice(8))}日写的：${all[was].n}`)}</small>}
-      <input aria-label="写一句（选填）" placeholder="写一句，明年今天给你看（选填）" maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} />
+      <input aria-label="写一句（选填）" placeholder="写一句，明年今天给你看（选填）" maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} onBlur={keep} /* 写完没点「记下」就走开的，替他存下（05h-10） */ />
       {!same && <button type="submit">记下</button>}
       {said && <small role="status">{said}</small>}
     </form>

@@ -38,12 +38,34 @@
 .dj-only { margin-top: 8px; }
 .dj-only[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); }
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
-.dj-copy button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.dj-copy button { min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }
+/* 搜索点进来的那一条：滚到阅读条下面（和一整段的一样）；表里的一行，「复制这一行」就在它下面，左右滑表时停在左边 */
+.app .dj-md :is(li, tr)[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 120px); }
+.dj-tail .dj-copy { position: sticky; left: 0; width: max-content; margin: 0; }
+.app .dj-md .dj-table .dj-tail td:first-child { position: static; max-width: none; padding-block: 0; box-shadow: none; }
+.app .dj-md .dj-table.is-short1 tr.dj-hit td:first-child { background: linear-gradient(var(--zhu-soft), var(--zhu-soft)), var(--card); } /* 行名那一格也标上，原来只标了右边几格 */
+.app .dj-md tr.dj-hit { outline: 0; } /* 整行已经标了底色；外框线被固定的行名那一格挡掉一截，像画坏了 */
+/* 从选日子、梦进来停在搜索框（r21h-P10）；相关词一颗颗换了行，每行都从左边起（r21h-P1） */
+.dj-search-page .dj-search { scroll-margin-top: calc(60px + var(--app-safe-top)); }
+.app .dj-hint a { margin: 0 8px 0 0; }
+.app div.dj-hint { gap: 8px; }
+.app div.dj-hint > span:has(a) > a { margin: 0; }
+/* 本篇目录滚动时，搜索框四周垫一圈底色：目录的字不从圆角外、框底下露出半截（r26h 排版-7） */
+.dj-find { box-shadow: 0 0 0 8px var(--card); }
 /* 等着的时候占住一屏：页脚不先露出来、再被推下去（2026-12-24 实测，跳动 0.3–0.5） */
 .dj-wait, .dj-toolpage > .alm-state[role='status']:not(.is-error) { min-height: 80vh; min-height: 80svh; }
 
 /* 第三十批 第 6 组（典籍） */
+/* 「不知从哪读起」每一本一行（.go-rows）：说明贴着书名；电脑上三本排成一排 */
+.app .dj-guide .go-rows > a { text-wrap: balance; overflow-wrap: anywhere; }
+.app .dj-guide .go-rows > a > small { display: block; margin-top: 4px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+.app .dj-guide .go-rows > a:first-child { border-top: 0; }
+@media (min-width: 900px) {
+  .app .dj-guide .go-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+  .app .dj-guide .go-rows > a { border-top: 0; }
+  .app .dj-guide .go-rows > a + a::before { content: ''; position: absolute; inset: 12px auto 12px -12px; border-inline-start: 1px solid var(--rule); }
+}
 /* 「按事先读」十件事在手机上折成四行，把要读的那几篇挤到下一屏：排成一行左右滑，右边淡出表示还有 */
 @media (max-width: 680px) {
   .app .dj-guide-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 32px 0 16px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
@@ -63,8 +85,12 @@
 /* 排版一套表：宋体只有 400、600（正文里的四级以下小标题原是 700）；标黄的圆角 4 */
 .dj-md h4, .dj-md h5, .dj-md h6 { font-weight: 600; }
 .dj-md mark, .dj-hits mark { border-radius: 4px; }
+mark.is-from { border-start-start-radius: 0 !important; border-end-start-radius: 0 !important; } /* 一个词排版时分在两小块里（Markdown.tsx highlight）：接缝那边不收圆角，看着还是一段 */
+mark.is-to { border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; }
 /* 阅读条上的当前小节：窄屏、大字时原来一行切成「…」，改成最多两行（条高不变） */
 .dj-reading > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+/* 320 宽超大字、左边又有「‹ 今日」时只剩两个字宽，写不下小节名：不写 */
+@media (max-width: 374px) { html[data-fs='3'] .dj-reading:has(> a) > span { display: none; } html[data-fs='3'] .dj-reading:has(> a) > small { margin-inline-start: auto; } }
 /* 检索结果里的出处一行折了行，行距照列表 1.5 */
 .dj-hits a > small { line-height: 1.5; }
 /* 表下「怎么读」那句折了行，行距照正文 1.6 */
@@ -74,18 +100,37 @@
   .dj-md .dj-day-grid { gap: 4px; }
   .dj-md .dj-day-grid a.dj-gzday, .dj-md .dj-hit .dj-day-grid a.dj-gzday { display: grid; place-items: center; box-sizing: border-box; min-height: 26px; border: 1px solid var(--rule-2); background: none; font-size: var(--fs-sm); line-height: 1.5; }
 }
+/* 《玉匣记》「用事、吉日、宜、忌」那几张表：手机上四栏挤在一起，宜、忌一行只有两三个字，字一大还藏到右边去。改成一件事一块：名字、吉日、宜、忌各起一行，书里没写的不列 */
+@media screen and (max-width: 720px) {
+  .app .dj-md .dj-table.is-day-list :is(table, tbody, tr, td) { display: block; width: auto; min-width: 0; max-width: none; }
+  .app .dj-md .dj-table.is-day-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .app .dj-md .dj-table.is-day-list tr { padding: 12px; border-top: 1px solid var(--rule); }
+  .app .dj-md .dj-table.is-day-list tbody tr:first-child { border-top: 0; }
+  .app .dj-md .dj-table.is-day-list td { position: static; padding: 0; border: 0; box-shadow: none; white-space: normal; }
+  .app .dj-md .dj-table.is-day-list td:first-child { position: static; max-width: none; background: none; box-shadow: none; font: 600 var(--fs-md)/1.5 var(--hd); color: var(--mo); }
+  .app .dj-md .dj-table.is-day-list tr.dj-hit { background: var(--zhu-soft); }
+  .app .dj-md .dj-table.is-day-list tr.dj-hit td { background: none; }
+  .app .dj-md .dj-table.is-day-list td + td { margin-top: 6px; }
+  .app .dj-md .dj-table.is-day-list td.is-none { display: none; }
+  .app .dj-md .dj-table.is-day-list td:nth-child(n + 3)::before { content: '宜'; margin-inline-end: 8px; font-weight: 600; color: var(--ji); }
+  .app .dj-md .dj-table.is-day-list td:nth-child(4)::before { content: '忌'; color: var(--xiong); }
+}
 /* 第三十批第二轮：不用左右滑的表里，有八个字以上的格的中等栏别被两边挤到一行两个字（《永宁通书》运气表「戊子、戊午、戊寅、戊申」挤成六行）：至少排得下三个字，排不下就让表左右滑 */
 .dj-md .dj-table:not(.is-compact):not(.is-day-list) td.is-mid8 { min-width: 4.2em; }
 /* 要左右滑的宽表里，五到十六个字的栏原来挤到三个字宽（「1924、1984」折成三行，顿号单占一行）：至少留五个半字 */
 .dj-table.is-wide:not(.is-compact) td.is-mid, .dj-md .dj-table.is-wide:not(.is-compact) td.is-mid { min-width: 5.5em; } /* 写在后面：要滑的表照旧五个半字 */
 .app .dj-md .dj-table.is-short1 th.is-fit:first-child { white-space: nowrap; }
+.app .dj-md .dj-table td.is-days:is(.is-mid, .is-long) { min-width: 6.2em; } /* 两栏都是一串日子的表：各排得下两个日子 */
+/* 大表先出前面一段（D-0047 第 108 条）：「看全部 N 行」接在表下面、连成一张。原来放在表的滚动框里，宽表往右一滑按钮也跟着滑走 */
+.app .dj-md .dj-table:has(+ .dj-more-rows) { margin-bottom: 0; border-radius: 10px 10px 0 0; }
+.app .dj-md .dj-more-rows { margin: 0 0 0.8em; border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 10px 10px; }
 /* 面包屑最后一格是书名：书名号左半格是空的，「›」到书名的缝看着比前面几格宽半个字。收掉这半格（和 redesign.css 标点挤压同一个办法） */
 .app .dj-crumb .dj-q0 { display: inline-block; line-height: normal; margin-inline-start: -0.5em; } /* inline-block：下划线不画到收掉的那半格空白底下去（不然一直伸到「›」跟前）；行高 normal：这一格只有字那么高，不是 44px 一整条（量行距的工具会把它当成另起一行） */
 /* 节里再折的小节（第三十批第三轮）：缩进一点，最后一条不重复画底线 */
 .app .dj-sec > .dj-sub { margin-inline-start: 0.75em; }
 .app .dj-sec > .dj-sub:last-of-type { border-bottom: 0; }
 /* 折起的标题整条只有一小段的（十二个字以内）：不用包成一块。包成一块时打头是书名号的会少算半个字的宽，末一个字掉到第二行（「《奥义书》说／梦」） */
-.app .dj-sec > summary .alm-nw:only-child { display: inline; }
+.app .dj-sec > summary > * > .alm-nw:only-child { display: inline; }
 /* 表格里的干支日（点了看那天的黄历）：样子不变，能点的范围撑大。撑出来的那一圈垫在所有日子的字下面：盖不住相邻的日子，
    两个日子中间的缝归后一个；上下伸进格子的留白，几行挨着的到行距为止。外面那层自己和顿号不接点按（不然挡在缝上）；
    外面那层得是块（iPhone 的浏览器里，行内的一层分不出自己的叠放次序，那一圈会沉到格子底下点不着） */
@@ -99,12 +144,35 @@
    （span 排成的一块）；不拆的块里再套一块（「十四」） */
 .dj-md :is(p, li, dd, td, th, blockquote) > br + .tw > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 .dj-md :is(p, li, dd, td, th, blockquote) > br + :is(.pq-0, .alm-nw:has(> .pq-0:first-child)),
-.dj-md :is(p, li, dd, td, th, blockquote) > :is(.dj-yuan, a, code):is(:first-child, br + *) > .pq-0:first-child,
-.dj-md :is(p, li, dd, td, th, blockquote) > .alm-nw:first-child > :is(.dj-yuan, a, code):first-child > .pq-0:first-child,
-.dj-md :is(p, li, dd, td, th, blockquote) > b:is(:first-child, br + *) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
-.dj-md :is(p, li, dd, td, th, blockquote) > b:is(:first-child, br + *) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+.dj-md :is(p, li, dd, td, th, blockquote) > .alm-nw:first-child > :is(.dj-yuan, a, code):first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+.dj-md :is(p, li, dd, td, th, blockquote) > :is(b, .dj-yuan, a, code):is(:first-child, br + *) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+.dj-md :is(p, li, dd, td, th, blockquote) > :is(b, .dj-yuan, a, code):is(:first-child, br + *) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 .dj-md :is(p, li, dd, td, th, blockquote, .dj-row-label) > .alm-nw:is(:first-child, br + *) > .alm-nw:first-child:has(> .pq-0:first-child),
+.dj-sec > summary > * > .alm-nw:first-child > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 .dj-md .dj-row-label > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 .dj-md .dj-row-label > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
-.dj-books a > span > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
-.dj-books a > span > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
+:is(.dj-books, .dj-hits, .dj-guide) a > span > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+:is(.dj-books, .dj-hits, .dj-guide) a > span > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
+
+/* 古书里的××（JieView.tsx）：白话一句，原话另起一行，出处点开就是那一节 */
+.dj-jie .dj-ph { display: inline-block; max-width: 100%; }
+.dj-search-page .dj-search { scroll-margin-top: calc(60px + var(--app-safe-top)); }
+.jie-list { margin: 0; padding: 0; list-style: none; }
+.jie-list li + li { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.jie-list p { margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
+.jie-list blockquote { margin: 4px 0 0; font: var(--fs-lg)/1.8 var(--bd); color: var(--mo); }
+.jie-list a { display: inline-block; padding: 11px 0; color: var(--mo-3); text-decoration: none; }
+.jie-list small { display: block; font: var(--fs-sm)/22px var(--sn); }
+.jie-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
+.jie-acts button { min-height: 48px; padding: 0 18px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.jie-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.jie-all { display: grid; gap: 14px; }
+.jie-all h2 { margin: 0 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.jie-all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.7em, 1fr)); margin: 0; padding: 0; list-style: none; font: var(--fs-md) var(--sn); }
+.jie-all a { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); text-decoration: none; white-space: nowrap; }
+.jie-all a[aria-current] { color: var(--mo); font-weight: 600; }
+/* 典籍首页「今天翻到这一页」 */
+.jie-today { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; padding: 12px 0; border-block: 1px solid var(--rule-2); color: var(--mo); text-decoration: none; font: var(--fs-sm)/1.5 var(--sn); }
+.jie-today small { font-size: var(--fs-sm); color: var(--mo-2); }
+.jie-today > div { flex: 1 0 100%; font: var(--fs-md)/1.7 var(--bd); }
+@media print { .jie-acts, .jie-all { display: none; } }

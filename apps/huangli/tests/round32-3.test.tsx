@@ -275,8 +275,8 @@ describe('页面：从日历、从提醒点进来', () => {
   const go = async (now: string, hash: string, ls: Record<string, unknown>, act?: (c: HTMLElement) => Promise<void> | void) => { at(now); return see(hash, { tag: `32-3|${now}|${JSON.stringify(ls).length}|${String(act).length}`, ls, act }); };
   it('这里没存着资料的，先说从图标打开，再给填（N06g-2、N11g-3、N01g-1、L06g-2）', async () => {
     expect((await go('2026-12-30T20:05', '#/today?d=2026-12-31&from=cal&me=1', {})).txt).toMatch(/日历里那句是按你的生日算的，这个网页里没存着。加过主屏幕的，从图标打开，都在那边。[\s\S]*以前填过生日的，也填回来/);
-    expect((await go('2026-12-31T20:05', '#/today?d=2027-01-01&from=cal&ta=1', ME)).txt).toMatch(/按你们俩的生日算的[\s\S]*把 TA 再记一下/);
-    expect((await go('2027-01-06T09:05', `#/today?d=2027-01-06&from=cal&n=${encodeURIComponent('面试结果')}`, {})).txt).toMatch(/今天面试结果。这个网页里没存着这一天。加过主屏幕的，从图标打开/);
+    expect((await go('2026-12-31T20:05', '#/today?d=2027-01-01&from=cal&ta=1', ME)).txt).toMatch(/按你们俩的生日算的[\s\S]*补上生日，接着每周看/); // 05h-6：一张小表填完
+    expect((await go('2027-01-06T09:05', `#/today?d=2027-01-06&from=cal&n=${encodeURIComponent('面试结果')}`, {})).txt).toMatch(/今天面试结果\s*这个网页里没存着这一天。加过主屏幕的，从图标打开/);
     expect((await go('2027-01-10T08:05', '#/pick?e=qiyue&m=2027-01&d=2027-01-09&from=cal&jot=1', {})).txt).toMatch(/没存着这件事。加过主屏幕的，从图标打开再记，都在那边。[\s\S]*哪天付款/);
   }, 120_000);
   it('「哪天付款？记一下」存着的，点进来直接记，不先问顺不顺利', async () => {

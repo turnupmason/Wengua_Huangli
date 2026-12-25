@@ -24,11 +24,12 @@ const ROAD = { 'huangli.last.v1': { e: 'chuxing', d: '2027-01-05' } };
 const from = (p: Page, re: RegExp, n = 40) => { const i = p.lines.findIndex((x) => re.test(x)); return i < 0 ? '' : p.lines.slice(i, i + n).join(' / '); };
 
 describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E）', () => {
-  it('常跑车的、常看出远门的：首句、四格「出门」、时辰盘「出远门」都不单给避开的钟点', async () => {
+  it('常看出远门的：首句、四格「出门」、时辰盘「出远门」都不单给避开的钟点；常跑车的照给，「出门」那格写缓一缓（r03h-2 改）', async () => {
     for (const d of ['2027-01-07', '2027-01-14']) for (const car of [true, false]) {
-      const p = await at(`${d}T09:12`, '#/today', { jia: N18, ls: { ...ROAD, ...(car && { 'huangli.drive.v1': { on: true } }) } }), w = `${d} ${car}`;
+      const p = await at(`${d}T09:12`, '#/today', { jia: N18, ls: { ...ROAD, ...(car && { 'huangli.drive.v1': { on: true, wd: '1234567' } }) } }), w = `${d} ${car}`;
       if (car) expect(p.txt, w).toMatch(/出门 ?\n?缓一缓 ?\n?(避开 \d|定了的照走)/); // 不跑车的，那格只说平常出门
-      expect(p.txt, w).toMatch(/不宜出远门|不算好走/);
+      if (car) { expect(p.txt, w).not.toMatch(/不算好走/); continue; }
+      expect(p.txt, w).toMatch(/不宜出远门/);
       expect(p.txt, w).not.toMatch(/跑长途避开 \d/);
     }
   }, 240_000);
@@ -85,7 +86,7 @@ describe('出远门第二天、交节、理发（N18-E、N18-G、N36-A、N36-D�
     const often = { 'huangli.often': JSON.stringify(['titou', 'chuxing', 'qiyue']) };
     const am = await at('2027-01-11T08:10', '#/today', { jia: N36, ls: often }), pm = await at('2027-01-11T10:30', '#/today', { jia: N36, ls: often });
     expect(am.txt).not.toContain('钟点过了');
-    expect(pm.txt).toMatch(/理发 ?\n?上吉， ?\n?钟点过了/);
+    expect(pm.txt).toMatch(/理发 ?\n?上吉 ?\n?钟点过了/); // 格子里分两小段排，不用逗号（第三十三批 A8）
     expect(pm.lines.find((x) => /^今天.*宜/.test(x)) ?? '').not.toContain('理发');
     const p = await at('2027-01-11T10:30', '#/pick?e=titou', { jia: N36 }), t = p.lines.join(' / ');
     expect(t).toContain('今天理发：上吉，但好钟点（7–9 点）过了');

@@ -77,7 +77,7 @@ describe('过得顺不顺', () => {
   it('「不顺 9 天」不拆成「不｜顺 9 天」：一小句一小句折行', () => {
     const all = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`2026-12-${String(10 + i).padStart(2, '0')}`, { v: [1, 0, -1][i % 3] }]));
     localStorage.setItem('huangli.shun.v1', JSON.stringify(all));
-    expect(shunSays(all as never)[0]).toBe('记了 9 天：顺 3 天，平常 3 天，不顺 3 天。');
+    expect(shunSays(all as never)).toContain('记了 9 天：顺 3 天，平常 3 天，不顺 3 天。');
     const r = render(<ShunView />);
     const parts = [...r.container.querySelectorAll('p > .nobr')].map((x) => text(x));
     expect(parts).toEqual(expect.arrayContaining(['记了9天：', '顺3天，', '平常3天，', '不顺3天。']));

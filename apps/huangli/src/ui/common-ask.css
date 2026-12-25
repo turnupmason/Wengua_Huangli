@@ -1,0 +1,6 @@
+/* 今日页「常问的」：展开才取（不占开头那份样式） */
+.app .ask-list { padding-top: 6px; }
+.app .ask-list section + section { margin-top: 26px; }
+.app .ask-list .zl-explain { margin: 0; padding: 0; background: none; }
+.app .ask-list .zl-explain + p { margin: 6px 0 0; }
+.app .ask-list .dj-inline { white-space: normal; }
