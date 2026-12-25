@@ -65,7 +65,7 @@ it('起名：App 里看名字、收藏的名字两处复制，最后一行都是
   const card = vi.mocked(shareCard).mock.calls.at(-1)![0];
   expect(card.lines.length).toBeGreaterThanOrEqual(2);
   for (const l of card.lines) expect(l).not.toContain('。');
-  expect(card.lines[1]).toMatch(/名字好不好，主要还在意思、读音和字形$/);
+  expect(card.lines.at(-1)).toMatch(/^总的看：/); // 第 33 批第 11 组：图上先说字义，末了一句总的看（原来第二条是「名字好不好，主要还在意思……」，和总评说重了）
   expect(got.at(-1)).toMatch(/^起名：李浩然/);
   expect(got.at(-1)!.split('\n').at(-2)).toBe(`（${CARD_NOTE}）`); // 复制的文字末尾和图底同一句（原来起名两处都没有这句）
   expect(await copy(1)).toBe(`${APP}qiming`); // 收藏的名字
@@ -92,5 +92,5 @@ it('关煞、迎亲：App 里复制的最后一行同样是 wengualabs.com 的�
   expect(got.at(-1)!.split('\n').at(-2)).toBe(`（${CARD_NOTE}）`); // 没另写的用各处同一句
   fireEvent.click(screen.getByRole('button', { name: '分享图片' }));
   expect(vi.mocked(shareCard).mock.calls.at(-1)![0].note).toBeUndefined();
-  expect(readFileSync(resolve(__dirname, '../src/ui/dianji/toolShare.ts'), 'utf8')).toContain('note: x.note ?? CARD_NOTE'); // 图底：给了用给的，没给用同一句
+  expect(readFileSync(resolve(__dirname, '../src/ui/dianji/toolShare.ts'), 'utf8')).toContain('note: x.note'); expect(readFileSync(resolve(__dirname, '../src/domain/shareImage.ts'), 'utf8')).toMatch(/note \?\? CARD_NOTE/); // 图底：给了用给的，没给用同一句
 });

@@ -17,6 +17,8 @@ function goTail(at: string, v: string): string {
 }
 /** 说过这一句的，末尾不再接一遍避开几点。 */
 export const saidAvoid = (s: string) => /跑长途(避开|没有)/.test(s);
+/** 时辰盘底下「出远门」那一行（天天说跑长途避开几点的人）：和首句、提醒是同一句，去掉开头的「今天」（r03h-1：首屏说没有特别要避的，盘底下说今天不宜出远门）。h：此刻几点，看别的日子不给。 */
+export const avoidRow = (v: string, h = 5): string => `${avoidLeft(avoidSay(v), h).replace(/^今天/, '')}。`;
 /** 过了的钟点不写（L03-P）。v「5–7、15–19 点」，都过了给空；h：此刻、响的时候几点。他走的那个点过了，后半句也不说。 */
 export const leftOf = (v: string, h: number): string => { const xs = spans(v).filter(([, b]) => b > h).map((x) => span(cut(x, h))); return xs.length ? `${xs.join('、')} 点` : ''; };
 export const avoidLeft = (s: string, h: number): string => s.replace(/。你 (\d+) 点(?:半|\s\d+ 分)?走，[^。]*/, (x, a: string) => (h > Number(a) ? '' : x)).replace(/跑长途避开 ([\d–、]+ 点)/, (_, v: string) => `跑长途${((x) => (x ? `避开 ${x}` : `没有特别要避的钟点${h > 5 ? '了' : ''}`))(leftOf(v, h))}`);

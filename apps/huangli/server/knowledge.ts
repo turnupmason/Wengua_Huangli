@@ -212,7 +212,8 @@ export async function search(
   // 第九轮 T8（w5-T3）：搜「满月」「百日」多半是问宝宝，讲小孩的句子排在讲月相的前面
   const baby = /满月|滿月|百日|弥月|彌月/.test(q);
   const BABY = /小儿|小兒|婴|嬰|胎|宝宝|寶寶|孩|剃|酒|弥月|彌月|生子|产|產|出生/;
-  // 先收齐命中再排：白话正文在前，表格一行在后，诅咒、厌胜一类的段落最后（第四轮 J-16 y1、J-07 k23）；同类按书目次序
+  // 先收齐命中再排：篇名、小节名里就有这个词的在前（搜「水」先给讲水火的那一节，不先给「刀落水中」，r21h-3）；
+  // 其次白话正文在前，表格一行在后，诅咒、厌胜一类的段落最后（第四轮 J-16 y1、J-07 k23）；同类按书目次序
   const all: { hit: (typeof out.hits)[number]; rank: number }[] = [];
   for (const f of built0.index.fields)
     for (const b of f.books) {
@@ -237,7 +238,7 @@ export async function search(
           const at = Math.max(0, text.search(res[0]) - 50);
           const table = line.trim().startsWith('|');
           all.push({
-            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
+            rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (res.some((r) => r.test(heading) || r.test(d.title)) ? 2 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
             hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + 160).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, 160)) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
           });
         });
@@ -246,7 +247,7 @@ export async function search(
     }
   out.hits = all.sort((a, b) => a.rank - b.rank).slice(offset, offset + SEARCH_PAGE).map((x) => x.hit);
   out.forms = [...forms];
-  if (!out.total && !opt.book && !opt.field) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map(), opt.free).then((x) => (/^梦[见到]./.test(q) ? x.map((c) => `梦见${c}`) : x));
+  if (!out.total && !opt.book) out.suggest = await suggestFor(read, built0, terms, opt.variants ?? new Map(), opt.free, dream ? 'minsu' : opt.field).then((x) => (/^梦[见到]./.test(q) ? x.map((c) => `梦见${c}`) : x));
   return out;
 }
 
@@ -272,11 +273,11 @@ export function suggestCandidates(terms: string[]): string[] {
   const same = (x: string) => [...x.replace(/\s+/g, '')].sort().join('');
   return [...new Set(out)].filter((x) => x && (same(x) !== same(terms.join('')) || x.split(' ').length > terms.length));
 }
-/** 只留真有结果的候选（每篇读一次，最多 4 个）。 */
-async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>, free?: boolean): Promise<string[]> {
+/** 只留真有结果的候选（每篇读一次，最多 4 个）；限了门类的只在那一门里找。 */
+async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>, free?: boolean, field?: string): Promise<string[]> {
   const cands = suggestCandidates(terms).slice(0, 12).map((c) => ({ c, res: c.split(' ').map((t) => termPattern(t, v)) }));
   const ok = new Set<string>();
-  for (const f of built0.index.fields)
+  for (const f of built0.index.fields.filter((x) => !field || x.id === field))
     for (const b of f.books)
       for (const d of free ? b.docs.slice(0, 1) : b.docs) {
         const left = cands.filter((x) => !ok.has(x.c));

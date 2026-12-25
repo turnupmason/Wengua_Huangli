@@ -17,7 +17,7 @@ const WHAT = ['过年红包', '结婚', '满月、周岁', '订婚', '生日', '
 export function GiftsView() {
   const today = nowClock().day, rows = byWho(useGifts());
   const [due] = useState(() => (hashParam('w') ? undefined : giftDue(today, 30))); // 刚办完酒席、一笔还没记的，从哪里进来都先选好那一回（N19g-1）
-  const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0]), [date, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today))(due?.date ?? hashParam('d') ?? ''));
+  const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0]), [day, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : undefined))(due?.date ?? hashParam('d') ?? '')), date = day ?? today; // 没改过的一直是今天（隔天回来也是）
   const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
   // 记过几位的，进来多半是翻一翻：名单在前，表收着；带着哪一回来的（办完酒席）照旧先记
   const [form, setForm] = useState(() => rows.length < 3 || !!due || !!hashParam('w') || !!hashParam('d')), [find, setFind] = useState(''), owes = rows.filter((x) => x.owe).length;

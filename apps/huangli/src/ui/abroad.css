@@ -3,7 +3,7 @@
 .abroad > h4 { margin: 6px 0 -6px; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
 .abroad-now { display: grid; gap: 10px; justify-items: start; }
 .app .abroad-now > h3 { font: 600 var(--fs-xl) / 1.4 var(--hd); }
-.abroad-now > .home-acts { width: 100%; }
+.abroad-now > .home-acts { width: 100%; margin-top: 6px; }
 .app .abroad-now > .home-acts > button { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); }
 .abroad-did { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; border-radius: 10px; background: var(--rule); }
 .abroad-did > button, .abroad-eve button.dj-inline { flex: none; min-width: 44px; min-height: 44px; }
@@ -11,6 +11,8 @@
 .abroad-eve > p:first-child { display: grid; }
 .abroad .guonian-day > time { color: var(--mo-3); font-size: var(--fs-sm); }
 .app .abroad .home-open > .guonian-day { display: flex; flex: 1; align-items: baseline; }
+.abroad .guonian-day > span { text-align: start; }
+.app .abroad-eve .home-acts > .is-main { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); } /* 一张卡只留「做好了」一颗实心 */
 .abroad s { color: var(--mo-3); }
 .app .abroad > .home-rows li { padding: 2px 0; } /* 一行一件，整行 48 高，不用再留上下空 */
 .abroad-off > button { min-height: 44px; padding: 0; color: var(--mo-3); font-size: var(--fs-sm); }

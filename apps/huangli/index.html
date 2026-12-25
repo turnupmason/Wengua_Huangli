@@ -34,6 +34,8 @@
       })(navigator.connection);
       // 字号在首屏画出来之前就定（App.tsx FontSize 同一个本机记录），免得骨架和页面先小后大
       try { document.documentElement.dataset.fs = String(Math.max(0, ['标准', '大', '特大', '超大'].indexOf(localStorage.getItem('huangli.fs') || '标准'))); } catch (e) {}
+      // App 里没自己选过字号的，跟手机「设置」里的字体大小走（默认正文 17，调大是 19、21、23，辅助功能里 28 起）；每次打开看一眼，不记
+      try { (function (d) { if (!d.classList.contains('native') || localStorage.getItem('huangli.fs')) return; d.style.font = '-apple-system-body'; var px = parseFloat(getComputedStyle(d).fontSize); d.style.font = ''; d.dataset.fs = px >= 28 ? '3' : px >= 21 ? '2' : px >= 19 ? '1' : '0'; })(document.documentElement); } catch (e) {}
       // 第九轮 U4（x15-B1）：简繁和 App 同一规则（src/domain/fanti.ts initialLang）：选过按选的，没选过 zh-HK／TW／MO／Hant 用繁体；启动兜底的几句跟着出繁体
       (function () { var zt = null; try { zt = localStorage.getItem('huangli.zt'); } catch (e) {}
         if (zt === 'fan' || (zt !== 'jian' && /^zh-(hk|tw|mo|hant)(-|$)/i.test(navigator.language || ''))) document.documentElement.dataset.zt = 'fan'; })();

@@ -27,6 +27,7 @@ import {
   type CloudUser,
 } from '../services/accounts';
 import { isNative, signInWithAppleNative, signInWithWechatNative, wechatReady } from '../services/native';
+import { TO_BROWSER, inChat } from '../services/platform';
 import { purchaseProvider as store, type Offers } from '../services/store';
 import { useCheckout } from '../services/checkout';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
@@ -40,7 +41,7 @@ import { Nw, tidy, Zw } from './tidy';
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
 
 /** 推算页的项数（dianji/DianjiView.tsx TOOLS.length；那边是按需加载的，这里不引它，测试核对两边一致）。 */
-export const TOOL_COUNT = 20 - HIDDEN_TOOLS.length;
+export const TOOL_COUNT = 21 - HIDDEN_TOOLS.length;
 const PERKS = [
   `按事选日：${PICK_COUNT} 件事，本月逐日吉凶与入选理由`,
   '婚嫁按双方生肖推算',
@@ -321,12 +322,13 @@ function SignIn() {
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg>
           通过 Apple 登录
         </button>
-{!isNative() && (
+{!isNative() && !inChat() /* Google 不许在微信这类软件里登录，点了是一页英文报错 */ && (
         <button type="button" className="acct-google" disabled={busy} onClick={() => social('google')}>
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9C3.9 20.6 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.9z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
           使用 Google 登录
         </button>
         )}
+        {inChat() && <p className="acct-fine">{tidy(`要用 Google 登录的：${TO_BROWSER}。`)}</p>}
       </div>
       {/* 已经是邮箱登录（表单就在下面）时不再放一颗像按钮的「邮箱登录」：点了只是聚焦输入框，看着像还要再点一步 */}
       {!sent && step.via !== 'email' && <button className="acct-email-link" type="button" disabled={busy} onClick={() => {
@@ -407,6 +409,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   const needsOffers = state === 'free' && !checkout.pending && !!store.offers;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [manageable, setManageable] = useState(false);
+  /** 「恢复购买」在最底下，回话也写在它上面；原来都写在弹层最顶上，点了眼前没动静（第三十三批 6.08）。 */
+  const [low, setLow] = useState(false);
   useEffect(() => {
     let live = true;
     void store.manageable?.().then(m => live && setManageable(m)).catch(() => {});
@@ -479,10 +483,19 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           ? checkout.pending ? '正在核对订阅' : '免费版'
           : `${plan === 'permanent' ? '永久会员' : plan === 'yearly' ? '年度会员' : plan === 'monthly' ? '月度会员' : '会员'}${detail?.until ? `（到 ${day(detail.until)}）` : ''}`;
 
+  const said = (
+    <>
+      {checkout.busy && <p className="acct-note" role="status">{checkout.busy === 'buy' ? '正在处理订阅，请勿重复提交。' : '正在核对购买记录…'}</p>}
+      {member && checkout.restored && <p role="status" className="acct-note">已核对，当前账号的会员有效。</p>}
+      {checkout.error && <p role="alert" className="acct-note is-bad">{stepLine(checkout.error)}</p>}
+      {checkout.message && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
+    </>
+  );
+
   return (
     <div className="acct-me">
       <div className="acct-who">
-        {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
+        {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>}
         <div>
           <p className="acct-name">{tidy(name)}</p>
           <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && '，', PROVIDER[user.provider] ?? '问卦账号'])}</p>
@@ -491,8 +504,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
 
       <div className={`acct-status is-${state}`}>
         <p className="acct-status-line">
-          {/* 小标和后面的字一样时（如只写「会员」）不重复显示 */}
-          {(() => { const b = member ? '会员' : state === 'free' ? '免费' : state === 'error' ? '未取到' : '…'; return b === status || state === 'free' ? null : <span className="acct-badge">{b}</span>; })()}
+          {/* 后面的字自己说得清的（免费版、会员状态未取到、只写「会员」）不再加小标 */}
+          {member && status !== '会员' && <span className="acct-badge">会员</span>}
           {status}
         </p>
         {/* 刚开始试用、快到期的：到期日以账号里的为准，再给一次加日历 */}
@@ -506,7 +519,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
         )}
       </div>
 
-      {checkout.busy && <p className="acct-note" role="status">{checkout.busy === 'buy' ? '正在处理订阅，请勿重复提交。' : '正在核对购买记录…'}</p>}
+      {!low && said}
       {!member && checkout.pending && (
         <div className="acct-pending">
           <p className="acct-note" role="status">{tidy(checkout.pending === 'unknown'
@@ -515,9 +528,6 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>已核对无有效订阅，返回套餐</button>
         </div>
       )}
-      {member && checkout.restored && <p role="status" className="acct-note">已核对，当前账号的会员有效。</p>}
-      {checkout.error && <p role="alert" className="acct-note is-bad">{tidy(checkout.error)}</p>}
-      {checkout.message && <p role="status" className="acct-note">{tidy(checkout.message)}</p>}
       {state === 'free' && !checkout.pending && (
         <>
           {/* 第十轮：商店确认这个账号能试用时，先大字说；套餐按钮在上，会员有什么、付款细则在下 */}
@@ -526,7 +536,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
             {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
               const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
               return (
-                <button key={id} type="button" className={`acct-plan${preferred?.id === id ? ' is-best' : ''}`} disabled={busy || !store.available || unavailable(id)} onClick={() => { setNote(null); void checkout.buy(id); }}>
+                <button key={id} type="button" className={`acct-plan${preferred?.id === id ? ' is-best' : ''}`} disabled={busy || !store.available || unavailable(id)} onClick={() => { setNote(null); setLow(false); void checkout.buy(id); }}>
                   {preferred?.id === id && <span className="acct-plan-tag">官网已选</span>}
                   <span className="acct-plan-name">{p.label}</span>
                   <span className="acct-plan-price">{unavailable(id) ? offers ? '暂不可用' : '正在查价…' : price(id)}</span>
@@ -550,9 +560,10 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
       )}
 
       {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
+      {low && said}
 
       <div className="acct-actions">
-        {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); void checkout.restore(); }}>恢复购买</button>}
+        {store.available && <button type="button" className="acct-ghost" disabled={busy} onClick={() => { setNote(null); setLow(true); void checkout.restore(); }}>恢复购买</button>}
         {/* 付了款但服务器还没认成会员时也要能取消：商店里有订阅就给入口 */}
         {store.manage && (manageable || (!!checkout.pending && !isNative()) || (member && detail?.source === 'huangli' && plan !== 'permanent')) && <button type="button" className="acct-ghost" disabled={busy} onClick={() => void perform(async () => { await store.manage!(); return null; }, '未能打开管理页面，请从原购买渠道管理或取消订阅。')}>管理订阅</button>}
         <button type="button" className="acct-ghost" disabled={busy} onClick={() => (keptParts().length ? setLeaving(true) : void signOut())}>退出登录</button>

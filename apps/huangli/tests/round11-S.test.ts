@@ -30,11 +30,11 @@ import { nextLunarDay } from '../src/domain/searchAsk';
 import { keepSaid, saidOf } from '../src/services/pickArgs';
 
 const NOW11 = new Date(2026, 11, 22, 10);
-const links = (q: string) => { const r = searchEvents(q, NOW11); return [r.link, ...(r.more ?? [])].flatMap((l) => (l ? [l.href] : [])); };
+const links = (q: string) => { const r = searchEvents(q, NOW11); return [r.link, ...(r.more ?? [])].flatMap((l) => (l ? [l.href.replace('?week=1', '') /* 宿曜那条带着「先答哪天顺」（r25h-3） */] : [])); };
 const got = (q: string) => searchEvents(q, NOW11).hits.map((h) => h.id);
 describe('第十一轮：搜索也认「想知道什么」', () => {
   it.each([
-    ['犯太岁', 'benming'], ['太岁', 'benming'], ['流年', 'benming'], ['本命年', 'benming'], ['2027运势', 'benming'], ['書桌', 'wenchang'], ['风水', 'wenchang'], ['朝北', 'zuoxiang'], ['摆设', 'zuoxiang'],
+    ['犯太岁', 'benming'], ['太岁', 'benming'], ['流年', 'benming'], ['本命年', 'benming'], ['2027运势', 'benming'], ['書桌', 'wenchang?desk=1'], ['风水', 'wenchang?desk=1'], ['朝北', 'zuoxiang'], ['摆设', 'zuoxiang'],
     ['占卜', 'xiaoliuren'], ['占卜', 'suyao'], ['龙凤胎起名', 'qiming'], ['双胞胎', 'qiming'], ['兄弟姐妹起名', 'qiming'], ['考研', 'wenchang'], ['考公', 'wenchang'], ['吃斋', 'shendan'], ['初一十五', 'shendan'], ['剖腹产', 'qiming'], ['生二胎', 'qiming'],
   ])('「%s」指到推算 %s', (q, id) => expect(links(q)).toContain(`#/tuisuan/${id}`));
   it('犯太岁：年底、立春前直接带到新一年2月的祈福；立春以后照当月（r24-4）', () => {

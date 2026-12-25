@@ -80,7 +80,7 @@ export const errText = (e: unknown, what: string) =>
  * 第六轮 M-01：网络层偶发失败（WebKit「rewinding of the data stream」、复用了已断开的连接）先自动再取一次，再不行才报错；
  * 设备说断网了不重试；服务器答了错（4xx、5xx）不重试。
  */
-async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
+export async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
   } catch (e) {
@@ -93,6 +93,22 @@ async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
 async function failOf(res: Response): Promise<Error> {
   const why = res.status === 400 ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error : undefined;
   return new Error(`almanac ${res.status}${why ? ` ${why}` : ''}`);
+}
+
+/**
+ * 读服务器的答复。空壳（{}、null、[]）当没取到，不往手机里存：存进去就坏了——
+ * 网好了还是先读手机里那份，那天一直打不开，点「重试」也没用。
+ */
+export async function jsonOf<T>(res: Response): Promise<T> {
+  const x: unknown = await res.json();
+  if (!x || !Object.keys(x).length) throw new Error('almanac empty answer');
+  return x as T;
+}
+/** 存着的、答来的是不是这一天的；不是的当没有。 */
+const ofDay = <T extends { date: string }>(x: T | null | undefined, date: string) => (x?.date === date ? x : null);
+function must<T>(x: T | null): T {
+  if (!x) throw new Error('almanac wrong day');
+  return x;
 }
 
 // AbortSignal 负责停止传输，独立的计时器负责让调用方结束等待（包括正文读取器忽略取消的情况）。
@@ -114,7 +130,7 @@ export async function boundedRead<T>(ms: number, read: (signal: AbortSignal) => 
 
 // 只用于可重复读取的黄历数据。超时覆盖收响应头和读取 JSON 两段，避免一次挂起让
 // once 中的所有后续请求一直等待。HTTP 错误保留原含义，断网、取消和失败的二次读取不再重试。
-async function readCalendar<T>(path: string, init: RequestInit, alreadyTried = false): Promise<T> {
+export async function readCalendar<T>(path: string, init: RequestInit = {}, alreadyTried = false): Promise<T> {
   for (let attempt = alreadyTried ? 1 : 0; ; attempt++) {
     let httpError = false;
     const read = async (signal: AbortSignal) => {
@@ -125,7 +141,7 @@ async function readCalendar<T>(path: string, init: RequestInit, alreadyTried = f
         httpError = true;
         throw await failOf(res);
       }
-      return (await res.json()) as T;
+      return jsonOf<T>(res);
     };
     try {
       return await boundedRead(5000, read);
@@ -143,7 +159,7 @@ async function getJSON<T>(path: string, auth?: string | null, priority?: Request
   }
   const res = await fetchAgain(`${apiBase()}${path}`, auth ? { headers: { Authorization: `Bearer ${auth}` } } : priority ? { priority } : undefined);
   if (!res.ok) throw await failOf(res);
-  return (await res.json()) as T;
+  return jsonOf<T>(res);
 }
 
 // 存储格式未变也可能换了规则。按规则集隔离结果，沿用原有容量上限和登出清理。
@@ -187,7 +203,7 @@ export function peekLeaf(date: string): AlmanacLeafData | null {
     Array.isArray(value.yi) && Array.isArray(value.ji) ? value : null;
 }
 
-const storedLeaf = (date: string) => kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)];
+const storedLeaf = (date: string) => ofDay(kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)], date);
 
 // 已到达的官网快照首帧即可读。时辰、常看按确切时区匹配，未覆盖的时区仍从对应接口取。
 type RegionDay = OftenAnswer & { z: AlmanacZiliao; extra?: Partial<Record<EventId, OftenAnswer['days'][number]['tiers'][number]>> };
@@ -271,7 +287,7 @@ export const fetchLeaf = (date: string, priority: RequestPriority = 'high') => {
     const triedDay = !!early && !early.snapshot;
     if (triedDay && firstDay === early) firstDay = undefined;
     const leaf = data && typeof data === 'object' && 'ganzhi' in data && data.date === date
-      ? data : await readCalendar<AlmanacLeafData>(path, { priority }, triedDay && !early?.fromFile);
+      ? data : must(ofDay(await readCalendar<AlmanacLeafData>(path, { priority }, triedDay && !early?.fromFile), date));
     keep(LEAF_KEY, ruleKey(date), leaf, 12);
     return leaf;
   });
@@ -317,7 +333,7 @@ const tzBody = (date: string) => { const tzn = tzName(date); return tzn ? { tzn 
 const ziliaoKey = (date: string, tz: number | null) => tz === null ? date : `${date}@${tz}`;
 export const peekZiliao = (date: string) => {
   const offset = tzOf(date);
-  const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, offset)];
+  const hit = ofDay(kept<AlmanacZiliao>(ZILIAO_KEY)[ziliaoKey(date, offset)], date);
   if (hit) return hit;
   const day = peekDay(date);
   return day ? forRegion(day, tzName(date), offset ?? 480)?.z ?? null : null;
@@ -326,11 +342,11 @@ export const fetchZiliao = (date: string, priority: RequestPriority = 'high') =>
   once(`ziliao:${date}@${tzOf(date) ?? ''}`, async () => {
     const tz = tzOf(date);
     const k = ziliaoKey(date, tz);
-    const hit = kept<AlmanacZiliao>(ZILIAO_KEY)[k];
+    const hit = ofDay(kept<AlmanacZiliao>(ZILIAO_KEY)[k], date);
     if (hit) return hit;
     const day = await publicDay(date);
     const initial = day ? forRegion(day, tzName(date), tz ?? 480)?.z : undefined;
-    const z = initial ?? await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority);
+    const z = initial ?? must(ofDay(await getJSON<AlmanacZiliao>(`/api/almanac/ziliao?d=${date}&v=${ZILIAO_V}${tz === null ? '' : `&tz=${tz}`}`, null, priority), date));
     keep(ZILIAO_KEY, k, z, 10);
     return z;
   });
@@ -373,8 +389,8 @@ export interface Teaser { /** 出行含春节的月份：年前、年后各最�
 /** zhu：「我家」的生年干支与坐山，和会员同一套筛法（第三轮 D-01）；生日不上传。 */
 /** preg：家有孕妇（第七轮 C12：安床按胎神排后、带胎神那一句）；due：预产期（D-0036 第 7 条：服务器按天判过没过预产期，和会员一致；只用不存）。 */
 /** scope：now 只到这个月；year 只要往后 12 个月有几天、最近在哪个月（这个月没有时再取，第十一轮 p35-11：原来一起算，手机上要等 5 到 11 秒）。 */
-export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string, scope?: 'now' | 'year' | 'month', /** 只看工作日（领证）：按哪里的假日，x＝只看周末 */ wd?: string, /** 另给一个上班日（面试、签约）：同 wd 的写法 */ wo?: string, /** 不当「最好」「最近」的几天（goodDays.ts hairSkip）；生日不上传，只带日子 */ skip?: string[], /** 最晚哪天（ahead.ts bedSpan） */ to?: string) => {
-  const q = new URLSearchParams({ m: month, e: event, from, ...(scope ? { scope } : {}), ...(wd ? { wd } : {}), ...(wo ? { wo } : {}), ...(skip?.length ? { skip: skip.join() } : {}), ...(to ? { to } : {}) });
+export const fetchTeaser = (month: string, event: string, from: string, couple?: Couple, zhu?: Zhu, preg = false, due?: string, scope?: 'now' | 'year' | 'month', /** 只看工作日（领证）：按哪里的假日，x＝只看周末 */ wd?: string, /** 另给一个上班日（面试、签约）：同 wd 的写法 */ wo?: string, /** 不当「最好」「最近」的几天（goodDays.ts hairSkip）；生日不上传，只带日子 */ skip?: string[], /** 最晚哪天（ahead.ts bedSpan） */ to?: string, /** 正要换掉的那天：不列、不数 */ not?: string) => {
+  const q = new URLSearchParams({ m: month, e: event, from, ...(scope ? { scope } : {}), ...(wd ? { wd } : {}), ...(wo ? { wo } : {}), ...(skip?.length ? { skip: skip.join() } : {}), ...(to ? { to } : {}), ...(not ? { not } : {}) });
   const now = nowClock();
   if (from === now.day && now.h) q.set('h', String(now.h)); // 过了的钟点不推荐
   if (preg) q.set('p', '1');
@@ -620,34 +636,36 @@ export function forgetMemberAlmanac() {
 /** 微信登录：App 拿到的一次性 code 交服务器（server/wechat.ts），换一次性登录凭据。 */
 export const wechatTokenHash = (code: string) => postFree<{ tokenHash: string }>('/api/auth/wechat', { code });
 
+/** 核对分享、免费试算这类偶尔问一次的，最多等这么久（D-0047 第 46 条）。 */
+const LONGEST = 25000;
 /** 免费的 POST（免费预告）：不带登录令牌。 */
 async function postFree<T>(path: string, body: object): Promise<T> {
   const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
   if (path === '/api/almanac/teaser' || path === '/api/almanac/often') return readCalendar<T>(path, init);
-  const res = await fetchAgain(`${apiBase()}${path}`, init);
-  if (!res.ok) throw await failOf(res);
-  return (await res.json()) as T;
+  return boundedRead(LONGEST, async (signal) => {
+    const res = await fetchAgain(`${apiBase()}${path}`, { ...init, signal });
+    if (!res.ok) throw await failOf(res);
+    return jsonOf<T>(res);
+  });
 }
 
 async function post<T>(body: { kind: string; [key: string]: unknown }): Promise<T> {
-  const read = async (signal?: AbortSignal) => {
+  const read = async (signal: AbortSignal) => {
     const auth = await tokenProvider();
-    if (signal?.aborted) throw new Error('calendar timeout');
+    if (signal.aborted) throw new Error('calendar timeout');
     const res = await fetchAgain(`${apiBase()}/api/almanac`, {
-      method: 'POST', ...(signal ? { signal } : {}),
+      method: 'POST', signal,
       headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
       body: JSON.stringify(body),
     });
     if (res.status === 401) throw new AlmanacLocked('sign-in');
     if (res.status === 403) throw new AlmanacLocked('member');
     if (!res.ok) throw await failOf(res);
-    return (await res.json()) as T;
+    return jsonOf<T>(res);
   };
   // 会员选日的共享查询也要覆盖取令牌、响应头和 JSON 正文；超时后 once 会释放相同查询。
-  // 年表计算较慢，留更长时间；分享签名和其他工具保持原有请求策略。
-  if (body.kind === 'year') return boundedRead(20000, read);
-  if (['event', 'basis', 'leaf'].includes(body.kind)) return boundedRead(15000, read);
-  return read();
+  // 年表计算较慢，留更长时间；分享签名和坐山那几样也有个头，服务器不吭声时不让人一直等着。
+  return boundedRead({ event: 15000, basis: 15000, leaf: 15000, year: 20000 }[body.kind] ?? LONGEST, read);
 }
 
 
@@ -681,8 +699,11 @@ export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: 
 export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?: Zhu, pro = false) =>
   once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}:${tzOf(date) ?? ''}${pro ? ':pro' : ''}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }), ...(pro ? { pro } : {}) }));
 
-/** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
-export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') }).then((x) => x.s);
+/** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。free：免费发的，只带等级和最好的一段钟点（r12h-1）。 */
+export const signLink = (link: string, couple?: Couple, zhu?: Zhu, free = false) => {
+  const body = { link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') };
+  return (free ? postFree<{ s: string }>('/api/almanac/sign', body) : post<{ s: string }>({ kind: 'sign', ...body })).then((x) => x.s);
+};
 /** 核对分享链接（免费）：q 同上，带着 s。 */
 /** more：分享卡上的理由和旧俗讲究（第十一轮）。第八轮 F04：服务器另回 ruleChanged（链接里的规则集版本 r 和现行不同）与这天的 change（落地页说「规则更新过」用）。 */
 export const verifyLink = (q: string) => postFree<{ ok: boolean; ruleChanged?: boolean; change?: AlmanacJudgedData['change']; more?: ShareMore }>('/api/almanac/verify', { q });
@@ -693,7 +714,7 @@ export const fetchZuoxiangTrial = (date: string, event: EventId, zhu?: Zhu) =>
 /** 会员填了「我家」资料：撕页的宜忌按事主生年与坐山重算（D-0011 Y9）。存最近 8 天，早上点开首帧就有；登出、不是会员了就清掉。 */
 export const fetchLeafZhu = (date: string, zhu: Zhu) => once(`m:leaf:${date}:${zhuKey(zhu)}`, () => post<AlmanacLeafData>({ kind: 'leaf', date, zhu: zhuWire(zhu) }).then((x) => (keep(LEAFZ_KEY, leafzAt(date, zhu), x, 8), x)));
 const LEAFZ_KEY = 'huangli.leafz.v1', leafzAt = (date: string, zhu: Zhu) => ruleKey(`${date}|${zhuKey(zhu)}`);
-export const peekLeafZhu = (date: string, zhu: Zhu) => kept<AlmanacLeafData>(LEAFZ_KEY)[leafzAt(date, zhu)] ?? null;
+export const peekLeafZhu = (date: string, zhu: Zhu) => ofDay(kept<AlmanacLeafData>(LEAFZ_KEY)[leafzAt(date, zhu)], date);
 
 export const fetchShan = (shan: string, jian: string, months: string[]) =>
   once(`m:shan:${shan}:${jian}:${months.join(',')}`, () => post<AlmanacShanAnswer>({ kind: 'shan', shan, jian, months }));

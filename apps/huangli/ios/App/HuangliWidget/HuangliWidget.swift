@@ -22,7 +22,8 @@ struct EntryView: View {
     @Environment(\.widgetFamily) private var family
     let entry: Entry
     var body: some View {
-        let view = AlmanacView(data: entry.data, date: entry.date, family: family).widgetURL(URL(string: "huangli://today"))
+        // 系统字放到再大也只跟到 xxLarge：小组件的格子不会跟着长
+        let view = AlmanacView(data: entry.data, date: entry.date, family: family).dynamicTypeSize(...DynamicTypeSize.xxLarge).widgetURL(URL(string: "huangli://today"))
         if #available(iOS 17.0, *) {
             view.containerBackground(for: .widget) { Leaf() }
         } else {
@@ -31,17 +32,44 @@ struct EntryView: View {
     }
 }
 
-/// 日签的底：纸色，顶上一道墨色抬头。
-struct Leaf: View {
-    var body: some View { Color.leaf.overlay(alignment: .top) { Color.band.frame(height: 7) } }
+@main
+struct HuangliWidgets: WidgetBundle {
+    var body: some Widget {
+        HuangliWidget()
+        TearWidget()
+    }
 }
 
-@main
 struct HuangliWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "HuangliWidget", provider: Provider()) { EntryView(entry: $0) }
             .configurationDisplayName("今日黄历")
-            .description("今天怎么样、宜什么、几点好；定了日子的，倒数还有几天。")
+            .description("宜什么、几点好，定好的日子还有几天。") // 小组件库里一行二十个字，长了会把「倒数」拆成两行
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+/// 「撕历」：和「分享这一天」那张图一个样子（src/domain/shareImage.ts drawTodayShort），每天零点换一页（r31：有它就天天看）。
+struct TearWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "HuangliTear", provider: Provider()) { TearEntry(entry: $0) }
+            .configurationDisplayName("撕历")
+            .description("大号日子、竖排农历、一行宜一行忌。")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .contentMarginsDisabled()
+    }
+}
+
+struct TearEntry: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: Entry
+    var body: some View {
+        let view = TearView(data: entry.data, date: entry.date, family: family).dynamicTypeSize(...DynamicTypeSize.xxLarge).widgetURL(URL(string: "huangli://today"))
+        let leaf = TearLeaf(red: entry.data?.day(entry.date)?.r == true, family: family)
+        if #available(iOS 17.0, *) {
+            view.containerBackground(for: .widget) { leaf }
+        } else {
+            view.background { leaf }
+        }
     }
 }

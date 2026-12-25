@@ -3,12 +3,12 @@
  * 两书全表、书里的原话都收在「展开」里。逻辑在 domain/guansha.ts。
  * 只列书名、书里的旧俗禁忌与化解原话；各关「主」什么不列（多吓人、又涉疾病）。
  */
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useState } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI } from '../toolKit';
-import { Answer, Basis, More, TagTable, Todo } from '../answer';
+import { Answer, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
 import { bzOf, counts, guansha, type Bz, type Hit } from '../../../domain/guansha';
@@ -51,7 +51,7 @@ const PLAIN: Record<string, string> = {
   胸关: '小时候多留心胸口别着凉，晚上盖好被子。',
   鬼关: '小时候天黑少带出门。',
 };
-/** 名字听着吓人的关，页面上换成说的是哪样事，旧名只在「书里怎么说」里见（第十一轮 r40-3）。 */
+/** 名字听着吓人的关，页面上换成说的是哪样事，旧名只在「两部古书怎么说」里见（第十一轮 r40-3）。 */
 const TOPIC: Record<string, string> = {
   短命关: '多照看', 阎王关: '多看着', 鬼门关: '出远门', 五鬼关: '去哪儿', 鬼关: '天黑出门', 撞命关: '碰撞', 铁蛇关: '多照看', 锁铁蛇关: '戴的东西', 白虎关: '磕碰',
   雷公关: '大响声', 李广箭: '磕碰', 流霞: '划伤', 天狗关: '遇到狗', 断桥关: '过桥', 落井关: '井边水边', 汤火煞: '烫着', 急脚煞: '学走路',
@@ -64,10 +64,10 @@ function cell(h: Hit | undefined) {
   if (!h || h.zhis === '') return '—';
   if (h.hit === true) return h.off ? '不算在内' : '犯';
   if (h.hit === false) return '不犯';
-  if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '另有推法'; // 推算 B9、C3：不写「请先生看」，推法在「书里怎么说」
+  if (h.zhis === undefined) return h.say?.startsWith('要知道') ? '要填出生时刻' : '另有推法'; // 推算 B9、C3：不写「请先生看」，推法在「两部古书怎么说」
   return `${[...h.zhis].join('、')}时`; // 2026-12-17：每格不再重复「生在……才算」，表上方说一次
 }
-/** 「书里怎么说」的一条：书名、关名单独一行，下面一行起是书上怎么排的。原来接在名字后面，带钟点的括号不能拆，行行长短不齐（D-0047 补活）。 */
+/** 「两部古书怎么说」的一条：书名、关名单独一行，下面一行起是书上怎么排的。原来接在名字后面，带钟点的括号不能拆，行行长短不齐（D-0047 补活）。 */
 const Line = ({ head, body }: { head: string; body: string }) => <><b>{tidy(head)}</b><br />{tidy(body)}</>;
 function why(h: Hit, book: string) {
   const base = h.say ?? (h.on === '日' ? `生日逢${[...h.zhis!].join('、')}日。` : `生时逢${hours(h.zhis!)}。`);
@@ -76,7 +76,7 @@ function why(h: Hit, book: string) {
 
 export default function GuanshaTool() {
   const [jia] = useJia();
-  const [now] = useState(nowParts);
+  const now = nowParts();
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
   const k0 = kids[kids.length - 1];
   /** 「我家」里填的预产期：还没出生的不查。 */
@@ -91,7 +91,7 @@ export default function GuanshaTool() {
   const run = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
-      return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '请先填孩子的出生日期。');
+      return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '先填孩子的出生日期。');
     }
     if (form.date > now.date) {
       setRes(null);
@@ -110,7 +110,7 @@ export default function GuanshaTool() {
   // D-0047：书上自带条件说不算的（夜里生的鸡飞关、满月后的浴盆关……）不计入个数，另列一行
   const hits = res?.rows.filter((r) => counts(r.a) || counts(r.q)) ?? [];
   const freed = res?.rows.filter((r) => !counts(r.a) && !counts(r.q) && (r.a?.off || r.q?.off)) ?? [];
-  /** 没填时刻、书上又带条件的：在「书里怎么说」里先写一句。 */
+  /** 没填时刻、书上又带条件的：在「两部古书怎么说」里先写一句。 */
   const later = res && !res.bz.tZhi ? res.rows.filter((r) => r.a?.hit === null && r.a.freeSay) : [];
   const fixRows = res?.rows.filter((r) => r.a && r.a.hit === null && r.a.zhis === undefined && r.a.fix) ?? [];
   // 第九轮 T7（z1-T4）：填的是大人的生日（16 岁以上、不是从「我家」点的孩子），不说「照常带孩子」
@@ -153,10 +153,9 @@ export default function GuanshaTool() {
               tone={tone}
               head={head}
               // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
-              say={tidy(say)}
+              say={say}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                ...(hits.length ? [['对上的关', <>{`${hits.length} 个`}<small>{tidy('都是小时候多照看的意思，下面逐个说')}</small></>] as [string, ReactNode]] : []),
                 res.bz.tZhi ? ['出生时刻', <>{PERIOD[res.bz.tZhi].split(/(?=（)/).map((x, i) => (i ? <span key={i} className="alm-nw">{x}</span> : x)) /* 括号里的不拆：320 宽超大字折成「下／午）」 */}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />
@@ -166,7 +165,7 @@ export default function GuanshaTool() {
                 <TagTable caption="对上的关和意思" rows={hits.map((r, i) => ({
                   tone: 'ping' as const,
                   tag: topics[i].tag,
-                  main: topics[i].main,
+                  main: topics[i].main.replace(/。$/, ''),
                   // D-0047：书上带条件的，条件就写在结论旁；一部书说不算、另一部照算的也写明
                   sub: [counts(r.a) && counts(r.q) ? '两部老书都有' : counts(r.a) ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》', ...new Set([r.a, r.q].filter((h) => counts(h) && h!.freeSay).map((h) => h!.freeSay!)), ...(r.a?.off ? [`《鳌头通书》也有这一关，${r.a.freeSay}，那一部不算`] : [])].join('；'),
                 }))} />
@@ -180,8 +179,8 @@ export default function GuanshaTool() {
                 ...(grown ? [] : ['孩子身体上有什么事，听医生的。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
-            <ShareBar key={JSON.stringify(ran)} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
-            <More title="书里怎么说">
+            <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
+            <More title="两部古书怎么说">
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法，和寿命、健康没有关系。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && !freed.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
@@ -203,7 +202,6 @@ export default function GuanshaTool() {
                 </table>
               </div>
             </More>
-            <Basis>{tidy('出处：《鳌头通书》《臞仙肘后神枢》。都是旧时民俗，各地讲究不一。')}</Basis>
           </>
         )}
       </div>

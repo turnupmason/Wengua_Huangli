@@ -1,3 +1,4 @@
+import './services/storage';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startAccounts } from './services/accounts';
@@ -30,6 +31,11 @@ if (!document.documentElement.hasAttribute('data-local-fonts')) afterFirstView((
 });
 startAccounts(import.meta.env.MODE === 'site');
 if (hasNativeBridge()) {
+  // 点通知打开的，一起来就跳到那一页：等首屏出完再认（慢网最多等 6 秒），会先看一阵今日页再突然换走
+  void import('@capacitor/local-notifications').then(({ LocalNotifications: LN }) => LN.addListener('localNotificationActionPerformed', (a) => {
+    const hash: unknown = a.notification.extra?.hash;
+    if (typeof hash === 'string' && hash.startsWith('#/')) location.hash = hash;
+  })).catch(() => {});
   afterFirstView(() => void import('./services/remind').then((m) => m.startRemind()));
   // 选中一格、一颗，轻轻震一下，和系统自带的转轮、开关一样；办成、没成各处自己震（services/haptic.ts）
   document.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('[aria-pressed], [aria-selected], [role=radio], [role=switch], .alm-cell, input[type=checkbox], input[type=radio]')) haptic('tick'); }, true);

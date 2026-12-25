@@ -86,7 +86,7 @@ describe('出远门第二天、交节、理发（N18-E、N18-G、N36-A、N36-D�
     const often = { 'huangli.often': JSON.stringify(['titou', 'chuxing', 'qiyue']) };
     const am = await at('2027-01-11T08:10', '#/today', { jia: N36, ls: often }), pm = await at('2027-01-11T10:30', '#/today', { jia: N36, ls: often });
     expect(am.txt).not.toContain('钟点过了');
-    expect(pm.txt).toMatch(/理发 ?\n?上吉， ?\n?钟点过了/);
+    expect(pm.txt).toMatch(/理发 ?\n?上吉 ?\n?钟点过了/); // 格子里分两小段排，不用逗号（第三十三批 A8）
     expect(pm.lines.find((x) => /^今天.*宜/.test(x)) ?? '').not.toContain('理发');
     const p = await at('2027-01-11T10:30', '#/pick?e=titou', { jia: N36 }), t = p.lines.join(' / ');
     expect(t).toContain('今天理发：上吉，但好钟点（7–9 点）过了');

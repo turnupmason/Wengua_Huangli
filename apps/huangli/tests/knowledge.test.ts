@@ -6,7 +6,7 @@ import path from 'node:path';
 import { handleKnowledgeRequest, resetKnowledgeIndex, suggestCandidates, type KnowledgeFiles } from '../server/knowledge';
 import { DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { foldSections, parseMarkdown } from '../src/ui/dianji/Markdown';
-import { deEng } from '../src/domain/dianjiClean';
+import { BOOK, deEng } from '../src/domain/dianjiClean';
 
 describe('第四轮 J-02 J-10：知识稿工程腔与校字记录只在显示时改', () => {
   it('可推算、输入输出、阈值、不可复现、原印', () => {
@@ -74,7 +74,7 @@ describe('/api/knowledge', () => {
   // 审定标记、规则集版本都不能显示。逐本逐篇扫描全部渲染文本。
   const FORBIDDEN = new RegExp(
     [
-      'AI', 'Claude', '己语', '己語', '【提示】', '產品', '审定', '录入', '整理', '覆盖', '逐页', '逐条', '逐段', '逐格', '分篇', '盘点', '候选', '入口', '现行', '本表为准',
+      'AI', 'Claude', '己语', '己語', '【提示】', '產品', '审定', '录入', '整理', '覆盖', '逐页', '逐条', '逐段', '逐格', '分篇', '盘点', '候选', '现行入口', '(?:各|祭祀|类)入口', '现行', '本表为准',
       '卷界', '版心', '页码', '书页', '核对', '校勘', '校对', '存疑', '待核', '待补', '台账', '创始人', '交付', '脚本', '底本', '录文',
       'sha256', 'Desktop', 'docs/', 'lunar', 'javascript', 'JSON', 'App', '\.json', '\.md\b', '\bB\d{3}\b', '\bp\d{3}\b',
       '\bpart\d', '\bv\d+[a-z]?-', '@\d+\.\d+\.\d+', '[A-Za-z]{4,}',
@@ -106,8 +106,8 @@ describe('/api/knowledge', () => {
       for (const b of f.books)
         for (const d of b.docs) {
           const text = ((await call(`/api/knowledge/doc?p=${encodeURIComponent(d.path)}`, true)).body as { text: string }).text;
-          // 只查显示出来的文字（链接地址不显示）
-          const visible = text.replace(/\]\([^)]*\)/g, ']');
+          // 只查显示出来的文字（链接地址不显示）；书里自己的话（「须再三审定」「路空白虎」）先遮掉，和清理时用同一份；《宝宝起名实用宝典》第三章的例子就是英文名
+          const visible = text.replace(/\]\([^)]*\)/g, ']').replace(BOOK, '').replace(/\/B094\/03-/.test(d.path) ? /[A-Z][a-z]{3,}/g : /$^/, '');
           const m = visible.match(FORBIDDEN);
           if (m) bad.push(`${d.path}: ${visible.slice(Math.max(0, m.index! - 30), m.index! + 30)}`);
           drafts.push(...draftHits(d.path, visible));

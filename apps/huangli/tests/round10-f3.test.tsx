@@ -110,11 +110,11 @@ describe('解梦页', () => {
 });
 
 describe('推算首页', () => {
-  it('常用四项在最上；二十项各归一组，房子五项在一起；说明一行放得下', () => {
+  it('常用四项在最上；每项各归一组，房子六项在一起（九宫格露在外面，其余五项收着）；说明一行放得下', () => {
     expect(TOOL_TOP).toEqual(['jiemeng', 'xiaoliuren', 'hehun', 'qiming']);
     expect(TOOL_TOP.every((id) => TOOLS.some((t) => t.id === id))).toBe(true);
     expect(TOOLS.every((t) => TOOL_GROUPS.some((g) => g.id === t.group))).toBe(true);
-    expect(TOOLS.filter((t) => t.group === 'fang')).toHaveLength(5);
+    expect(TOOLS.filter((t) => t.group === 'fang')).toHaveLength(6);
     for (const t of TOOLS) expect([...t.text].length, t.id).toBeLessThanOrEqual(13);
   });
 });

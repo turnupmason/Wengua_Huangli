@@ -221,7 +221,7 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     at('2027-01-05', 7);
     const ls = { 'huangli.picked.v1': { chuxing: '2027-02-05' }, 'huangli.picked.info.v1': { 'chuxing|2027-02-05': { n: '回老家' } } };
     const swap = await face('#/pick?e=chuxing', { ls, act: tap(/^换一天$/) });
-    expect(swap).toMatch(/回老家还定在2月5日（周五）。在下面另挑一天，点「换成这天」才换。/);
+    expect(swap).toMatch(/回老家还定在 2月5日（周五）。在下面另挑一天，点「换成这天」才换。/);
     expect(swap).toMatch(/不换了/);
     expect(swap).not.toMatch(/回老家已定 2月5日/); // 盖章那张卡收起来了，日子没动
     expect(JSON.parse(localStorage.getItem('huangli.picked.v1')!)).toEqual({ chuxing: '2027-02-05' });
@@ -373,7 +373,7 @@ describe('约人：和首页「往后几天」同一处取（N14-新2）', () =>
     const act = async (c: HTMLElement) => { fireEvent.change(c.querySelector('.alm-search input')!, { target: { value: '约会' } }); await vi.waitFor(() => { if (!c.querySelector('.pick-meet')?.textContent?.includes('只列')) throw Error('没出来'); }, 8000); };
     const { el } = await see('#/pick', { jia, act });
     const t = el.querySelector('.pick-meet')!.textContent!;
-    expect(t).toMatch(/和首页「往后几天」一样/);
+    expect(t).not.toContain('一样'); // 两页给的是同样几天就行，不用说出来（第三十三批）
     for (const d of want) expect(t, d).toContain(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`);
   });
 });

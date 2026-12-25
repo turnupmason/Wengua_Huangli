@@ -178,7 +178,7 @@ describe('日课单：推荐的那张', () => {
     at('2026-12-23T10:20');
     const a = await sheet(wed('20261223-0001', 1996, 1998, '2027-09'), 'w1'), before = a.card('jiaqu');
     expect(before).toMatch(/1月18日/);
-    const b = await sheet(wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', rec: { date: '2028-01-18', tier: '次吉' } } }), 'w2');
+    const b = await sheet(wed('20261223-0001', 1996, 1998, '2027-09', { jiaqu: { date: '2027-10-04', rec: { date: '2028-01-18', tier: '次吉' } } }), 'w2', tap(/^换一天$/)); // 第三十三批：定了的只留那一天，推荐的那张点「换一天」才再出来
     expect(b.card('jiaqu')).toBe(before);
     expect(b.text('jiaqu')).toMatch(/你定的是2027年10月4日（周一）「平」，比推荐的低一等。/);
     expect(b.text('jiaqu')).not.toMatch(/急着办选/);
@@ -191,7 +191,7 @@ describe('日课单：推荐的那张', () => {
     const a = await sheet(c(), 'd1');
     expect(a.card('anchuang')).toMatch(/2月17日/);
     expect(a.text('anchuang')).toMatch(/2月26日距婚期更近，但和婚期相冲（新床最忌冲嫁日）/);
-    const b = await sheet(c({ anchuang: { date: '2027-02-26' } }), 'd2');
+    const b = await sheet(c({ anchuang: { date: '2027-02-26' } }), 'd2', tap(/^换一天$/, 1)); // 第 0 个是嫁娶的
     expect(b.card('anchuang')).toMatch(/2月17日/);
     expect(b.text('anchuang')).toMatch(/你定的是2027年2月26日（周五）「上吉」，比推荐的高一等，只是和婚期相冲（新床最忌冲嫁日）。/);
   }, 60000);

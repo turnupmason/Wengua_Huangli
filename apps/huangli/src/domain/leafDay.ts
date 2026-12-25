@@ -16,7 +16,7 @@ export function leafDay(leaf: AlmanacLeafData): DigestDay {
   // 忌里只举一两件常见的大事；大事都不宜的日子不逐件列，照实写大事（第一次看小组件：破日只写「忌 祈福还愿」，说轻了）
   const x = {
     d: leaf.date, w: t.week, l: leaf.lunarLabel, ...(leaf.festival || leaf.jieqi ? { n: leaf.festival || leaf.jieqi } : leaf.wu?.n ? { u: leaf.wu.n } : {}),
-    ...(/吉/.test(leaf.tiers?.titou ?? '') && !yi.some((v) => /^理发/.test(v)) ? { k: true as const } : {}), yi, ji: t.jiNote ? (ok.length ? [] /* 还有能办的大事，首句后面另说是哪几件 */ : ['大事']) : commonJi(t.ji.map(showLabel)).filter((l) => /凶/.test(leaf.tiers?.[ID.get(l)!] ?? '凶')).slice(0, 2) /* 点名的得真是凶（A1） */, c: leaf.chongGanzhi, g: leaf.ganzhi, b: leaf.jianchu,
+    ...(/吉/.test(leaf.tiers?.titou ?? '') && !yi.some((v) => /^理发/.test(v)) ? { k: true as const } : {}), yi, ji: t.jiNote ? (ok.length ? [] /* 还有能办的大事，首句后面另说是哪几件 */ : ['大事']) : commonJi(t.ji.map(showLabel)).filter((l) => /凶/.test(leaf.tiers?.[ID.get(l)!] ?? '凶')).slice(0, 2) /* 点名的得真是凶（A1） */, c: leaf.chongGanzhi, g: leaf.ganzhi, ym: `${leaf.yearGanzhi}年 ${leaf.monthGanzhi}月`, b: leaf.jianchu,
     ...(t.jiNote && ok.length ? { md: true as const } : {}), ...(bad ? { bad: true as const } : {}), ...(ok.length ? { ok } : {}),
     ...(no.length ? { no } : {}),
     ...(isJiDay(t) && yi.length ? { j: true as const } : {}), ...(lead ? { e: lead } : {}), p: t.tip,

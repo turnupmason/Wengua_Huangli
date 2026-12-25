@@ -4,8 +4,9 @@
  */
 import { useEffect, useState } from 'react';
 import { nowClock, ymd } from '../domain/almanacShared';
-import { aloneSay, askOut, atHome, duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
-import { mdOf, plus, weekOf } from '../domain/familyDays';
+import { aloneSay, askOut, atHome, doOf, duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
+import { parseCal } from '../domain/calLink';
+import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
 import { dayGood } from '../domain/goodHours';
 import { sendWords } from '../domain/shareDelivery';
 import { shareBase } from '../domain/calendarShare';
@@ -18,7 +19,7 @@ import { forMeDays } from '../services/forMe';
 import { digest } from '../services/digest';
 import { meBirth, meSide, useJia } from '../services/jia';
 import { stays } from '../services/stays';
-import { bigDay, bigSince, callElder, farElder, outOn, ownOn, sangOn } from '../services/meet';
+import { bigDay, bigSince, callElder, farElder, outOn, ownOn, sangOn, together } from '../services/meet';
 import { exName, people, putTa, readTa, useTa } from '../services/ta';
 import { taOn } from '../services/remind';
 import { TA_RING } from '../domain/remind';
@@ -44,7 +45,7 @@ export function TaLine({ on }: { on?: string }) {
   const [look, setLook] = useState(false);
   const [why, setWhy] = useState(false);
   const [again, setAgain] = useState(() => { const t = readTa(); return !(t && readAsk()[`周末|${t.name}`] > plus(nowClock().day, -35)); }); // 一次放六个周末，五周后再提；刚放好的，按钮和它说的话留着
-  const [told, setTold] = useState('');
+  const [told, setTold] = useState(''), [cal] = useState(() => parseCal(location.hash)); // 从日历「周五约学长看电影」点回来的
   const [here, setHere] = useState(false); // 刚点了「妈妈也在这边」，能撤回
   const [just, setJust] = useState(false); // 刚在这里加好的，就在原处先答今天（r35-B：点了「看今天」没有动静）
   const from = day > plus(today, 6) ? day : today; // 日历点进来看远一点的那天，从那天取起
@@ -52,7 +53,8 @@ export function TaLine({ on }: { on?: string }) {
   const r = useRemote(key, () => Promise.all([forMeDays(me!, from, 8, jia), forMeDays(ta!.birth, from, 8, {}) /* TA 不套我家的生肖、坐向 */, digest().catch(() => [])]).then(([a, b, ds]) => ({ a, b, ds, key })));
   // 从「周日约小林正合适」那条提醒点进来，停在和小林那一块（16g-A）；日历里点回来、没存着的，先看上面那句
   useEffect(() => { if (/[?&]ta=1/.test(location.hash) && (r.data || (!ta && !/from=cal/.test(location.hash)))) document.querySelector('.ta-line, .ta-add')?.scrollIntoView?.({ block: 'center' }); }, [!!r.data]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时
-  // 从日历「周末约学长」点回来，存的人被清掉了：说一声，能重新记（05d-2）
+  // 从日历「周末约学长」点回来，存的人被清掉了：页面最上面那张卡说（CalTa.tsx）；别处来的说一声，能重新记（05d-2）
+  if (!ta && !ask && cal?.ta) return null;
   if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{withGo('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}</button>;
   if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
   const away = outOn(day), mine = ownOn(day);
@@ -67,9 +69,10 @@ export function TaLine({ on }: { on?: string }) {
   const flat = x?.b[i] && ta?.quiet ? aloneSay(x.b[i], ta.name, when) : '';
   // 在一起满 100 天、周年当天，不说「照平常来往」、不劝改天约（r04e-2、r04f-3）；晚上改说明天了，图也还留着（r04f-5）
   const big = bigDay(day), fest = bigDay(today);
-  const say = flat || (big && x ? `${when}${big}，好好过` : '') || (mine && x ? `${when}先忙${mine}，${call ? `忙完给${ta!.name}打个电话` : !atHome(ta!.name) ? '忙完再约' : mine.startsWith('你记下的') ? '别的不急' /* 手术、看病那天不叫人「吃顿好的」（g29） */ : `忙完和${ta!.name}吃顿好的`}` /* 自己有大事那天不叫去看电影（N17g-2） */ : '') || (away && x && !call && sangOn(day) ? `${when}家里有要记的日子，过两天再约` : '') || (away && x && !sangOn(day) ? `你${when}在外面，${call || atHome(ta!.name) ? `给${ta!.name}打个电话` : '回来再约'}` : '') || call?.say || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
-  // 这天就合适的不再列别的日子，只有更好的才提一句
   const now = x?.a[i] && x.b[i] ? duoDays([x.a[i]], [x.b[i]], atHome(ta!.name))[0] : undefined; // 这天本身合不合适，不从字面上猜
+  const act = !call && cal?.ta && cal.d === day && now && !atHome(ta!.name) ? doOf(cal.t) : ''; // 日历里说的是看电影，这里不改口说吃饭
+  const say = flat || (big && x ? `${when}${big}，好好过` : '') || (mine && x ? `${when}先忙${mine}，${call ? `忙完给${ta!.name}打个电话` : !atHome(ta!.name) ? '忙完再约' : mine.startsWith('你记下的') ? '别的不急' /* 手术、看病那天不叫人「吃顿好的」（g29） */ : `忙完和${ta!.name}吃顿好的`}` /* 自己有大事那天不叫去看电影（N17g-2） */ : '') || (away && x && !call && sangOn(day) ? `${when}家里有要记的日子，过两天再约` : '') || (away && x && !sangOn(day) ? `你${when}在外面，${call || atHome(ta!.name) ? `给${ta!.name}打个电话` : '回来再约'}` : '') || call?.say || (act && `${when}约${ta!.name}${act}，${now!.best ? '合适' : '可以'}`) || (x?.a[i] && x.b[i] ? duoSay(x.a[i], x.b[i], ta!.name, when) : '');
+  // 这天就合适的不再列别的日子，只有更好的才提一句
   const xs = x ? duoDays(x.a, x.b, atHome(ta!.name)).filter((v) => v.d > day && !outOn(v.d) && !bigDay(v.d) /* 订婚、纪念日本来就在一起（N25f-4） */) : [], better = xs.find((v) => v.best);
   const soon = [1, 2, 3].map((n) => plus(day, n)).find((d) => bigDay(d)); // 前几天就说到它，不跳过去叫人改天约（r04f-6）
   const pick = big ? '' : call ? (mine || (away && !sangOn(day)) ? '' : call.more) : soon ? `${daysAhead(soon, today)}${bigDay(soon)}，到时好好过` : !now || mine ? duoAhead(xs, (d) => weekday(d, today), ta?.name) : !now.best && better && !openDates(today).some((x) => x.date === day) /* 都定了，不再比哪天更好（p05-新6） */ ? `不急的，${weekday(better.d, today)}更好` : '';
@@ -78,7 +81,7 @@ export function TaLine({ on }: { on?: string }) {
   const reason = x?.a[i] && x.b[i] && !call && !flat && !big && !mine && !away ? half('你', x.a[i]) + half(ta!.name, x.b[i]) : '';
   // 写好一句发给 TA（N17）：上面说哪天合适就约哪天，几点和提醒同一处取
   const to = big || ta?.quiet ? '' : now && !away ? day : (better ?? xs[0])?.d ?? '', hs = r.data?.ds.find((v) => v.d === to);
-  const words = call ? (big || ta?.quiet ? '' : call.words) : to && ta ? askOut(to, to === today ? '今天' : to === plus(today, 1) ? weekOf(to) /* TA 也许明天早上才看 */ : weekday(to, today), hs ? dayGood(hs, to === today ? nowClock().h : undefined).good.map((v) => v.zhi) : [], ta.name, ((k) => (x && k >= 0 && x.b[k] ? duoSay(x.a[k], x.b[k], ta.name) : ''))(x?.a.findIndex((f) => f.date === to) ?? -1)) : '';
+  const words = call ? (big || ta?.quiet ? '' : call.words) : to && ta ? askOut(to, to === today ? '今天' : to === plus(today, 1) ? weekOf(to) /* TA 也许明天早上才看 */ : weekday(to, today), hs ? dayGood(hs, to === today ? nowClock().h : undefined).good.map((v) => v.zhi) : [], ta.name, to === day ? act : '', ((k) => (x && k >= 0 && x.b[k] ? duoSay(x.a[k], x.b[k], ta.name) : ''))(x?.a.findIndex((f) => f.date === to) ?? -1)) : '';
   // 满 100 天、周年那天，一张能发给 TA 的图（r04）：写谁和谁、从哪天起（N17g-14），不写生日
   const cn = (d: string) => `${Number(d.slice(0, 4))}年${mdOf(d)}`;
   const bigCard = async () => { const { toolCardFile } = await import('./dianji/toolShare'), since = bigSince(today); return toolCardFile({ tool: cn(today), big: fest.replace(/^(?!在一起).*(?=在一起)/, '').replace('满 100', ' 100'), sub: /的/.test(fest) ? undefined /* 自己写的「爸妈的周年」，不是我们俩 */ : `${(meSide(jia) ? jia.nvName : jia.nanName)?.trim() || '我'}和${ta!.name}${since && `，从 ${cn(since)}起`}`, lines: ['往后也好好过。'], file: '好日子', qr: { url: `${shareBase()}#/today`, caption: '扫码看今天的日子' } }); };
@@ -96,7 +99,7 @@ export function TaLine({ on }: { on?: string }) {
     </form>
   );
   // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
-  const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&from=cal&ta=1`, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
+  const weekends = async () => { const since = together(ta!.name), [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: `${since && !/在一起/.test(x.title) ? `那天是在一起第 ${gap(x.date, since) + 1} 天。` : ''}${x.body}`, url: `${shareBase()}#/today?d=${x.date}&ta=1&n=${encodeURIComponent(ta!.name)}&from=cal` /* 清掉以后照着说（CalTa.tsx） */, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
   if (!ta && readAsk()['ta-off'] > plus(today, -30)) return null; // 刚去掉的，一个月内不再问（N31e-3）；「我的」里随时能加
   if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{withGo('看今天合不合适见 TA')}</button>;
   // 只记着的收成一行，不占一整块（r21-30-4）

@@ -13,14 +13,14 @@ a.app-acct { text-decoration: none; }
 .app-acct-i { display: inline-grid; place-items: center; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--hd); }
 .app-acct.is-member { border-color: var(--ji); }
 .app-acct.is-member .app-acct-s { color: var(--ji); font-weight: 600; }
-.app-acct.is-error .app-acct-s { color: var(--xiong); }
+.app-acct.is-error .app-acct-s { color: var(--jin); }
 @media (max-width: 560px) {
   .app-acct { padding: 0 12px; }
   .app-acct.is-in { position: relative; padding: 0; width: 44px; justify-content: center; border: 0; }
   .app-acct-s { display: none; }
   .app-acct.is-in::after { content: ''; position: absolute; right: 3px; bottom: 5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--xuan); background: var(--mo-3); }
   .app-acct.is-member::after { background: var(--ji); }
-  .app-acct.is-error::after { background: var(--xiong); }
+  .app-acct.is-error::after { background: var(--jin); }
 }
 
 html.acct-open { overflow: hidden; }

@@ -17,6 +17,7 @@ import { zeriSitemap } from '../server/zeri';
 import { serveTopic } from './topics';
 import { cardAt } from '../server/shareCard';
 import { appPage } from '../server/sharePage';
+import { typeset } from '../server/typeset';
 import { wechatLogin } from '../server/wechat';
 import { Keep, handleKeep, type KeepEnv } from '../server/keep';
 import { RULESET_TAG, type AlmanacLeafData } from '../src/domain/almanacShared';
@@ -157,7 +158,7 @@ export default {
     if (card) return new Response((await card) as BodyInit, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' } });
     const own = appPage(url);
     if (own?.to) return Response.redirect(url.origin + own.to, own.status);
-    if (own) return new Response(own.html, { status: own.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+    if (own) return new Response(typeset(own.html), { status: own.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });
     const asset = await env.ASSETS.fetch(request);

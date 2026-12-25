@@ -9,7 +9,7 @@ import { leafDay } from '../domain/leafDay';
 import { BIG_NAME } from '../domain/plain';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import { awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
-import { apiBase, fetchOften, peekHoliday, tzName } from './api';
+import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
 import { readFamily } from './family';
 import { answerOf, eventState, healing, jiPast, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
@@ -45,9 +45,7 @@ async function load(today: string, tzn: string): Promise<DigestDay[]> {
   } catch { /* 坏了就重取 */ }
   try { for (const k of ['huangli.digest.v1', 'huangli.digest.v2', 'huangli.digest.v3', 'huangli.digest.v4', 'huangli.digest.v5']) localStorage.removeItem(k); } catch { /* 存不了的也清不了 */ }
   try {
-    const r = await fetch(`${apiBase()}/api/almanac/digest?d=${today}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`);
-    if (!r.ok) throw new Error(`digest ${r.status}`);
-    const { days } = (await r.json()) as { days: DigestDay[] };
+    const { days } = await readCalendar<{ days: DigestDay[] }>(`/api/almanac/digest?d=${today}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`);
     try { localStorage.setItem(DIGEST, JSON.stringify({ tzn, rules: RULESET_TAG, days })); } catch { /* 存不了下次再取 */ }
     return days;
   } catch (e) {

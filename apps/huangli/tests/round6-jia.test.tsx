@@ -171,7 +171,7 @@ describe('分享的说法（E-02、E-03、E-09、E-12、E-15、E-20、E-31）', 
   it('今日分享：神煞名和事项分开说', () => {
     const t = todayShare({ date: '2026-12-22', lunarLabel: '冬月初三', ganzhi: '甲子', huangHei: '黑道', yi: [], ji: ['月破（破日）', '祈福还愿'] }, undefined, undefined, false, undefined, { jiesu: '做冬。', jiaojie: '北京时间 5:50 交冬至' });
     // 第六轮 E-03：先说大结论，书上单列的事放后面
-    expect(jiBody(t)).toBe('大事都不宜（逢破日）；另忌祈福还愿');
+    expect(jiBody(t)).toBe('大事另挑日子（逢破日）；另忌祈福还愿'); // 第 33 批第 11 组：没有宜的事那天，图和字一律写这一句（原来总评没提「上班照常」的那几天漏了）
     expect(t.jiesu).toBe('做冬');
     expect(t.jieTime).toBe('北京时间 5:50 交冬至');
   });
