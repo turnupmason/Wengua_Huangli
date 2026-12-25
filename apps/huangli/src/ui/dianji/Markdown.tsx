@@ -250,10 +250,12 @@ const CUT_CHARS = 1400;
 const charsOf = (bs: Block[]) => bs.reduce((n, b) => n + blockChars(b), 0);
 const foldLevel = (blocks: Block[]) => [1, 2, 3, 4].find((l) => blocks.filter((b) => b.t === 'h' && b.level === l).length >= 3);
 
-/** 折起时写什么：序号加开头半句。 */
+/** 折起时写什么：序号加开头半句；那一段自己带着章节号的（「三、命运探索的必备知识」）照用，不另编号。 */
 function cutName(b: Block, k: number): string {
-  const t = plainMd(b.t === 'table' ? b.head.filter(Boolean).join('、') : b.t === 'list' ? b.items[0] : b.t === 'hr' ? '' : b.text).replace(/(?:\n|<br)[\s\S]*/, '').replace(/^(?:[【〔［][^】〕］]*[】〕］]|[\s·—–-]|白话说明|篇旨：|[一二三四五六七八九十]+、|（?\d+[.）]|第[一二三四五六七八九十]+[章节])+/, '');
-  let x = /^.{4,16}?(?=[。；：，！？、（(]|$)/.exec(t)?.[0] ?? t.slice(0, 14);
+  const all = plainMd(b.t === 'table' ? b.head.filter(Boolean).join('、') : b.t === 'list' ? b.items[0] : b.t === 'hr' ? '' : b.text).replace(/(?:\n|<br)[\s\S]*/, '').replace(/^(?:[【〔［][^】〕］]*[】〕］]|[\s·—–-]|白话说明|篇旨：)+/, ''), name = /^「([^」]{2,20})」[：。（]/.exec(all)?.[1], t = name ?? all; // 「十神生克」：打头的就是小节名
+  const own = /^(?:[一二三四五六七八九十]+、|\d+\. ?|第[一二三四五六七八九十]+[章节])\s*[^。；：，！？（(]{2,24}/.exec(t);
+  if (own) return own[0].trim();
+  let x = /^.{4,16}?(?=[。；：，！？（(]|$)/.exec(t)?.[0] ?? t.slice(0, 14);
   for (const [a, z] of ['「」', '『』', '《》', '（）', '〔〕', '【】']) if (x.split(a).length > x.split(z).length) x = x.replace(a, '');
   return `（${k < 11 ? '〇一二三四五六七八九十'[k] : `${k > 19 ? '一二三四五六七八九'[Math.floor(k / 10) - 1] : ''}十${k % 10 ? '一二三四五六七八九'[(k % 10) - 1] : ''}`}）${x}${x.length < t.length ? '……' : ''}`;
 }
@@ -626,7 +628,9 @@ function CopySection({ text, cite, hit }: { text: () => string; cite: string; /*
   return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => put(text())}>{tidy(text().length > 600 ? `复制整节（${text().length} 字），带出处` : '复制这一段，带出处')}</button><span role="status">{said}</span></p>;
 }
 /** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
-export const signNote = (src: string) => [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；');
+// □ 不都是缺字：姓名学的书里是「半吉」的记号，年表里是「没有」，有的是说字形、填名字的空；书里自己交代过的也不再说
+const BOX_ELSE = /□」?\s*(?:是认不出|为书中缺字|表示|[＝=]|为半|半吉|四框|数)|[○▲]\d*[、 ]*□|□、?▲| □ (?=[□\u4e00-\u9fff])|「□+到此」/;
+export const signNote = (raw: string) => { const src = BOX_ELSE.test(raw) ? raw.replace(/□/g, '') : raw; return [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；'); };
 /** 繁体原文：换成简体会变的字占一成以上。 */
 // 逐字比：整段换了再按位置对，碰上换完长短不一的词、扩展区的字，后面全错位，简体篇也被当成繁体（《玉匣记》白话讲解露出过「换成简体看」）
 export const isFanText = (src: string) => { const s = [...src.replace(/\s/g, '').slice(0, 3000)]; return s.length > 100 && s.filter((c) => toJian(c) !== c).length > s.length * 0.05; }; // 白话里夹繁体原句的篇（《素问》各卷繁体字占一成上下）也给「换成简体看」，不再有的卷有、有的卷没有
