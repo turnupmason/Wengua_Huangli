@@ -57,7 +57,7 @@ it('晚间回看今天的白天、夜间和备选时辰，已结束的分别标�
   const summary = txt(r, '.today-hours .zl-sum');
   // 第十轮复测 p02-5、y3-T1：已过的不再列进「最好」「也可以」（盘上仍标「已过」），直接给明天
   expect(summary).toContain('白天的好钟点过了，平常事照常');
-  expect(summary).toContain('看明天');
+  expect(txt(r, '.leaf-hours')).toMatch(/看明天/); // 第三十三批第 1 组：首屏那一行点了就去明天，盘下不再放第二个
   expect(summary).not.toMatch(/最好|已过）/);
   expect(summary).not.toContain('夜里还有');
 });
@@ -91,7 +91,8 @@ describe('今日页首行（H-01、H-11、H-12、H-15、H-25、H-26、H-27、H-4
   it('H-27：考试、看病这天不好，紧跟一句（第七轮 J2：凶日不说「日子定了就照常去」）', async () => {
     const r = await page('2027-01-16', { often: ['chuxing', 'kaoshi', 'qiuyi'] });
     // D-0037 Q7 B（创始人 2026-12-19）：考试面试的日子是别人定的，先说照常去考，等级放括号
-    await waitFor(() => expect(txt(r, '.today-often-tip')).toMatch(/考试：日子定了的照常考|考试的日子是定的，照常去考/ /* 第十一轮 r01-12：都不合适那天单独一行 */));
+    await waitFor(() => expect(txt(r, '.today-hero')).toMatch(/考试 ?照常考/)); // 第三十三批：直接写在格子里，不另起一句
+    expect(txt(r, '.today-hero')).not.toMatch(/都不合适/); // 底下写着照常考，标题不说都不合适
   });
   it('H-25、H-46：「换」面板先摆考试、看病；满 5 件再加说一声', async () => {
     const r = await page('2026-12-09', { often: ['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'] });
@@ -217,7 +218,8 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
   it('H-29、A-20（页面 12/19）', async () => {
     const r = await page('2026-12-19');
     // 1.36.0：祈福还愿按几部书合看（凶）不进宜栏，宜栏空、忌一大串，仍点出都忌的几件
-    expect(fullSum(r)).toMatch(/没有哪件大事特别合适；书上点名忌[^。]*。理发另有一条：逢「月刑」/); // D-0042（L01-5）：点「为什么」说原因
+    fullSum(r); // 点开；原因现取，等它出来
+    await waitFor(() => expect(fullSum(r)).toMatch(/没有哪件大事特别合适；书上点名忌[^。]*。理发另说：说到的古书都说不宜/)); // 第三十三批第 1 组：理发的原因说白了（原「另有一条：逢「月刑」」）； D-0042（L01-5）：点「为什么」说原因
     expect(txt(r, '.leaf-tags')).toMatch(/黄道日，但能办的事不多/);
   });
   it('A-34：春节逢诸事不宜（不宜出远门），节俗句说出远门改天，和「出远门」一行一致', () => {
@@ -263,7 +265,7 @@ describe('总评、宜忌栏（A-06、A-07、A-20、A-23、A-34、H-03、H-06、
     expect(jjShort('北京时间 22:10 交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月')).toBe('22:10 交小寒：宜忌按小寒以后（丑月）看；22:10 以前的时辰仍按上个月（子月）算，不推荐'); // 第九轮 D3（k10-T2、x12-T2）：不写「十二月」（同屏农历「冬月」） // fix15 T7（k18）：先说宜忌按新月（和抬头辛丑月一致）; // D-0023 第 2 点、与 jieDay 同一口径
     const r = await page('2027-01-05');
     // 第八轮二 today#4（D2-1）：白天没有能推荐的（测试机所在时区交节落在白天）先说「白天没有合适的时辰；夜里可用：…」（原断言 toMatch(/好时辰/)），这一行照样在
-    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/平常办事挑|今天还能用|钟点不用挑/));
+    await waitFor(() => expect(txt(r, '.leaf-hours')).toMatch(/平常办事挑|今天还能用|照原来的时间就行/));
   });
   it('H-43：破五节俗说开市，这天诸事不宜时补一句', async () => {
     const r = await page('2027-02-10');

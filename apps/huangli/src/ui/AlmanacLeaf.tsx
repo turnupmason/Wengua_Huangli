@@ -14,7 +14,7 @@ import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, ji
 import { pregOff, taishenOff, taishenWarn, youshenPreg } from '../domain/taishen';
 import { noShousi, noZang } from '../domain/booksSay';
 import { BIZ_EV, ELSE_FOLD, elseSay, folkElse, folkGo, goAnyway, NIANG } from '../domain/calendarShare';
-import { WEST } from '../domain/todayShare';
+import { westOf } from '../domain/todayShare';
 import { tierWord, sanniangSay, zhuKey, zhuPlain } from '../domain/almanacShared';
 import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearOf, pengzuZhi } from '../domain/leafExplain';
 import { say } from '../domain/say';
@@ -426,7 +426,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           const lday = f && !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel) : '';
           // 公众假期放在日子上面（第五轮 H-31：原来在冲煞、彭祖之后，第一屏看不到）
           // D-0022 第 36 点（H-22）：情人节、圣诞节只标名，不说节俗、不进判定
-          const name = [f?.festival || f?.jieqi || lday, !ZANG_LEAF.has(event) /* 丧事不提圣诞节（N26-8） */ && WEST[date.slice(5)]].filter(Boolean).join('、');
+          const name = [f?.festival || f?.jieqi || lday, !ZANG_LEAF.has(event) /* 丧事不提圣诞节（N26-8） */ && westOf(date)].filter(Boolean).join('、');
           // 第六轮 H-01：今日页手机首屏紧，节日、节气写进星期那一行（leaf-week），不另占一行
           if (brief) return null;
           return <p className={`leaf-fest ${f?.festival || (!name && hol) ? '' : name ? 'is-jq' : 'is-blank'}`}>{tidy([name, hol && (name && hol.startsWith(name) ? hol.slice(name.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') /* 第八轮 X8-3（k23）：「清明 · 节，放假」 */ : hol)].filter(Boolean).join('，'))}</p>;
@@ -445,7 +445,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           const lday = !f.festival && !f.jieqi ? ldayOf(date, f.lunarLabel).replace(/^初一$|^十五$/, '').replace('十五（望日）', '望日').replace('望日（月圆）', '月圆') /* 短一点，不单把「周四，」挤成一行 */ : '';
           // 交节当天写明几点交（N36-B）；换算到当地不是这一天的只写节气名
           const jj = f.jieqi && !f.festival && !inJapan() ? ((x) => (x[1] && (Number(x[1]) !== Number(date.slice(5, 7)) || Number(x[2]) !== Number(date.slice(8))) ? '' : x[3] ? `${x[3]}交${f.jieqi}` : ''))(/当地 ?(\d+)月(\d+)日 ?(\d+:\d\d)/.exec(jiaojieOf(date, true)) ?? ['', '', '', /北京时间 ?(\d+:\d\d)/.exec(jiaojieOf(date, true))?.[1] ?? '']) : '';
-          const name = [f.festival || jj || f.jieqi || lday, WEST[date.slice(5)]].filter(Boolean).join('、');
+          const name = [f.festival || jj || f.jieqi || lday, westOf(date)].filter(Boolean).join('、');
           const n = f.festival || f.jieqi || name; // 「8:18交清明」后面不再跟一个「清明节」
           const t = [name, hol && (n && hol.startsWith(n) ? hol.slice(n.length).replace(/^节/, '').replace(/^[，、 ·]+/, '') : hol)].filter(Boolean).join('，') || (/天$/.test(f.wu?.n ?? '') && !southern() && !inJapan() ? f.wu!.n : '');
           return t ? <>{'，' /* 走查 2026-12-20：不用「·」拼，改逗号；逗号随 tidy 跟着前一段 */}<Zw />{/* 后面整段不折行时，Safari 不在逗号后面断，压出卡片（320 宽超大字） */}<b className="leaf-week-fest">{jj && t.startsWith(jj) ? <><span className="alm-nw">{jj}</span>{tidy(t.slice(jj.length))}</> /* 「22:10交小寒」窄屏不拆 */ : tidy(t)}</b></> : null;
@@ -812,7 +812,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me, dup }: { dup?: boolean;
   const [more, setMore] = useState(false);
   const today = ymd(new Date());
   const ppl = familyGz(jia, today);
-  const festOk = f.jieqi === '冬至' ? '做冬、拜祖先' : f.festival || WEST[f.date.slice(5)] || f.date.slice(5) === '01-01' ? '过节吃饭、拜祖先' : '';
+  const festOk = f.jieqi === '冬至' ? '做冬、拜祖先' : f.festival || westOf(f.date) || f.date.slice(5) === '01-01' ? '过节吃饭、拜祖先' : '';
   // 没满月的宝宝冲不冲都照常带（L05-10：首屏一句「正冲宝宝」吓人）
   const small = newborns(jia, f.date);
   const fam = fam0.filter((h) => !small.has(h.name));
