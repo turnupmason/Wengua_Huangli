@@ -61,12 +61,19 @@ const stick = (prev: ReactNode, pad: ReactNode): ReactElement | null => {
   const xs = Children.toArray(prev.props.children), z = stick(xs.pop(), pad);
   return z && cloneElement(prev, undefined, xs, z);
 };
+/** 一块打头的那半格，和去掉它以后剩下的（「29日｜（落在…」：后一块是散字，半格包在里头）。 */
+const headPad = (n: ReactNode): [ReactNode, ReactNode] => {
+  if (isSpan(n, 'zw zh')) return [n, null];
+  if (!isValidElement<{ children?: ReactNode }>(n) || n.type !== Fragment) return [null, n];
+  const xs = Children.toArray(n.props.children), [pad, rest] = headPad(xs[0]);
+  return pad ? [pad, cloneElement(n, undefined, rest, ...xs.slice(1))] : [null, n];
+};
 export function tuck(nodes: ReactNode[]): ReactNode[] {
   const out: ReactNode[] = [];
   for (const n of nodes) {
     if (n === '' || n == null) continue;
-    const z = isSpan(n, 'zw zh') ? stick(out[out.length - 1], n) : null;
-    if (z) out[out.length - 1] = z; else out.push(n);
+    const [pad, rest] = headPad(n), z = pad && stick(out[out.length - 1], pad);
+    if (z) { out[out.length - 1] = z; if (rest) out.push(rest); } else out.push(n);
   }
   return out;
 }
@@ -192,7 +199,9 @@ export function tidy(text: ReactNode, min = 6, mid: boolean | string = false, ne
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
     const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? say1(x) : x))
       // 挨着的文字先并成一段再处理：分开包的话，放在 flex 里会成两块（「办「婚嫁　」挑哪个时辰」）
-      .reduce<ReactNode[]>((a, x) => { const p = a.at(-1), str = (v: ReactNode) => typeof v === 'string' || typeof v === 'number'; if (a.length && str(p) && str(x)) a[a.length - 1] = `${p}${x}`; else a.push(x); return a; }, []);
+      .reduce<ReactNode[]>((a, x) => { const p = a.at(-1), str = (v: ReactNode) => typeof v === 'string' || typeof v === 'number'; if (a.length && str(p) && str(x)) a[a.length - 1] = `${p}${x}`; else a.push(x); return a; }, [])
+      // 链接、按钮的字以「）」收尾，后面紧跟逗号、句号（「1月1日（周五，次吉）」，那天…）：右半格收掉，和写在一句里一样
+      .map((x, k, a) => (isValidElement<{ children?: ReactNode }>(x) && (x.type === 'a' || x.type === 'button') && typeof x.props.children === 'string' && /[）」』》]$/.test(x.props.children) && /^[，。、；：]/.test(edge(a[k + 1]) ?? '') ? cloneElement(x, undefined, <>{x.props.children.slice(0, -1)}<span className="pq-r">{x.props.children.slice(-1)}</span></>) : x));
     let i = xs.length;
     while (i > 0 && (typeof xs[i - 1] === 'string' || typeof xs[i - 1] === 'number')) i--;
     const tail = xs.slice(i).join('');
