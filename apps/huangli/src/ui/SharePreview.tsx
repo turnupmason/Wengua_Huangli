@@ -1,0 +1,125 @@
+/** 分享图预览窗里的内容：图、换个样子、换一句、带不带二维码、发或存。点了分享才取，连样式一起，不占首屏（ShareButtons.tsx SharePreview 是外壳）。 */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { deliverPng, lookAt, looksOf, nextOf, noQr, redrawOf, setLook, setNoQr, shortOf, tipOf, type Looks } from '../domain/shareDelivery';
+import { scrollBehavior } from './motion';
+import { tidy, tidyUser } from './tidy';
+import './share-preview.css';
+
+function Pic({ file, alt, hide }: { file: File | null; alt: string; hide?: boolean }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    if (!file) return setUrl('');
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  return url ? <img src={url} alt={alt} aria-hidden={hide || undefined} /> : <span className="share-pic-wait" />;
+}
+
+/** 一张图有几个样子：今日图三个；选日子的一短一长；推算、日课单只有一张。 */
+const open = (src: File) => {
+  const short = shortOf.get(src), one = short ?? src, again = redrawOf.get(one);
+  const looks: Looks = looksOf.get(src) ?? { names: [''], draw: async () => (await again?.()) ?? null, ...(short && { long: async () => (await redrawOf.get(src)?.()) ?? null }) };
+  const at = Math.min(looks.names.length - 1, lookAt());
+  return { looks, at, qr: !!again, pics: looks.names.map((_, i) => (i === at ? one : null)), long: short ? src : null };
+};
+
+export default function SharePreviewBox({ file, close }: { file: File; close: () => void }) {
+  // 「换一句」换的是整份：话变了，几个样子都重画
+  const [src, setSrc] = useState(file);
+  const first = useMemo(() => open(file), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [looks, setLooks] = useState(first.looks);
+  const [at, setAt] = useState(first.at);
+  const [pics, setPics] = useState<(File | null)[]>(first.pics);
+  const [long, setLong] = useState<File | null>(first.long);
+  const [tall, setTall] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const cur = tall ? long : pics[at];
+  const many = looks.names.length > 1 && !tall;
+
+  // 眼前这张先出；别的样子接着在后面画，翻过去就有
+  useEffect(() => {
+    const i = pics[at] ? pics.indexOf(null) : at;
+    if (i < 0) return;
+    let live = true;
+    const t = setTimeout(() => void looks.draw(i).then((f) => { if (live && f) setPics((ps) => ps.map((p, k) => (k === i ? f : p))); }, () => {}), 30);
+    return () => { live = false; clearTimeout(t); };
+  }, [pics, looks, at]);
+
+  // 左右翻：滑到哪张就是哪张；点名字的先算数，滚的时候路过的不算
+  const strip = useRef<HTMLDivElement>(null);
+  const aim = useRef(-1);
+  const slide = (i: number, behavior: ScrollBehavior) => {
+    const el = strip.current, it = el?.children[i] as HTMLElement | undefined;
+    if (el && it) el.scrollTo?.({ left: it.offsetLeft - (el.clientWidth - it.offsetWidth) / 2, behavior });
+  };
+  useLayoutEffect(() => { if (many) slide(at, 'instant'); }, [many]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (i: number) => { setAt(i); setLook(i); setMsg(''); };
+  const onScroll = () => {
+    const el = strip.current!, mid = el.scrollLeft + el.clientWidth / 2;
+    const i = [...el.children].reduce((m, c, k, all) => { const far = (x: Element) => Math.abs((x as HTMLElement).offsetLeft + (x as HTMLElement).offsetWidth / 2 - mid); return far(c) < far(all[m]) ? k : m; }, 0);
+    if (aim.current >= 0) { if (i === aim.current) aim.current = -1; return; }
+    if (i !== at) pick(i);
+  };
+
+  const canShare = !!cur && !!navigator.canShare?.({ files: [cur] });
+  const deliver = async () => {
+    if (!cur) return;
+    const r = await deliverPng(cur);
+    if (r === 'shared') return close();
+    // u2：浏览器拦下下载时页面查不到，不说「已保存」，只说交给了浏览器、没看到怎么办；预览留着好长按或右键存
+    const press = window.matchMedia?.('(pointer: coarse)').matches ? '长按' : '右键点'; // 手机说手机的，电脑说电脑的（N13-7）
+    if (r === 'saved') setMsg(`图片已存到「下载」里；没找到的话，${press}上面的图片保存`);
+    if (r === 'fail') setMsg(`没能保存：请${press}上面的图片存下来`);
+  };
+  /** 重画：先画好眼前这张再换上去，不闪空；别的标成没画，后面接着画。 */
+  const redo = async (l: Looks, make?: () => Promise<File | null>) => {
+    setBusy(true);
+    const f = await (make ?? (() => (tall ? l.long!() : l.draw(at))))().catch(() => null);
+    setBusy(false);
+    if (!f) return setMsg('没能重画，请再点一次');
+    setMsg('');
+    setPics(l.names.map((_, i) => (!tall && i === at ? f : null)));
+    setLong(tall ? f : null);
+  };
+  const flipQr = () => { setNoQr(!noQr()); void redo(looks); };
+  // 天天发的，不想每天开头都一样：换成当天别的一句（N13g-3）
+  const next = nextOf.get(src);
+  const another = () => redo(looks, async () => {
+    const f = await next!.go();
+    if (!f) return null;
+    const l = open(f).looks;
+    setSrc(f); setLooks(l);
+    return tall ? l.long!() : f;
+  });
+  // 第十轮 p38-6：短版发小红书、朋友圈不被裁；要全的换长图，点了才画
+  const swap = async () => {
+    if (tall || long) return setTall(!tall);
+    setBusy(true);
+    const f = await looks.long!().catch(() => null);
+    setBusy(false);
+    if (!f) return setMsg('没能画出来，请再点一次');
+    setLong(f); setTall(true);
+  };
+  return (
+    <div className="share-preview-box">
+      {many ? (
+        <>
+          <div className="share-strip" ref={strip} onScroll={onScroll} onPointerDown={() => { aim.current = -1; }}>
+            {looks.names.map((n, i) => <Pic key={i} file={pics[i]} alt={`要分享的图片，${n}`} hide={i !== at} />)}
+          </div>
+          <div className="share-looks" role="group" aria-label="换个样子">
+            {looks.names.map((n, i) => <button key={i} type="button" aria-pressed={i === at} onClick={() => { aim.current = i; pick(i); slide(i, scrollBehavior()); }}>{n}</button>)}
+          </div>
+        </>
+      ) : <div className="share-one"><Pic file={cur} alt="要分享的图片" /></div>}
+      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(tipOf.get(src) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
+      <div className="share-preview-btns">
+        <button type="button" onClick={deliver} disabled={!cur}>{canShare ? '分享' : '保存图片'}</button>
+        {looks.long && <button type="button" className="is-plain" disabled={busy} onClick={swap}>{tall ? '换短版' : '换长图'}</button>}
+        <button type="button" className="is-plain" onClick={close}>关闭</button>
+      </div>
+    </div>
+  );
+}

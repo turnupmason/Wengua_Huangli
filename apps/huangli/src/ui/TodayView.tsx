@@ -1302,7 +1302,7 @@ function TodayShare({ date: today, zr, next, quick }: { quick?: boolean; date: s
     // 家里这天有忌日、做七的，过节也不换红
     const sang = c.fest && (await import('../services/homePlan')).homeAll(date, jia).some((h) => h.sang && h.date === date);
     const file = await todayImageFile({ ...c, fest: c.fest && !sang });
-    if (file && more && c.summary.startsWith(more) /* 过节的开头说节日，不换 */) nextOf.set(file, () => (saidAt.set(date, (saidAt.get(date) ?? 0) + 1), image()));
+    if (file && more && c.summary.startsWith(more) /* 过节的开头说节日，不换 */) nextOf.set(file, { say: '换一句', go: () => (saidAt.set(date, (saidAt.get(date) ?? 0) + 1), image()) });
     return file;
   };
   const meDay = late ? '明天' : date === nowClock().day ? '今天' : '这天';
