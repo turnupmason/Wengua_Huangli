@@ -161,20 +161,21 @@ describe('开年开工（r34-G，F3）', () => {
 // —— 家里摆设（r17h-1）——
 describe('家里怎么摆：同一段话，带书桌、挪床（H1）', () => {
   const HOME = w(`窗帘 床对门 床头柜 床靠窗 镜子对床 镜子对门 沙发 沙发靠墙 茶几 玄关 鞋柜 阳台 客厅 卧室 衣柜 书架 餐桌 挪桌子 桌子怎么摆 地毯 屏风 鱼缸 养鱼 金鱼 摆件 貔貅 招财猫 风铃 葫芦 八卦镜 五帝钱 绿植 盆栽 发财树 富贵竹 绿萝 仙人掌 多肉 养花
-    花瓶 挂画 装饰画 挂钟 收纳 断舍离 整理房间 冰箱 冰箱放哪 空调 空调对着床 电视柜 横梁压床 楼梯对门 布置 家里怎么摆 动线`);
+    花瓶 装饰画 挂钟 收纳 断舍离 整理房间 冰箱 冰箱放哪 空调 空调对着床 电视柜 横梁压床 楼梯对门 布置 家里怎么摆 动线`);
   const FACE = w('北向 朝北 西晒 采光 户型 坐北朝南 风水 顶楼 住几楼好');
-  it('都不给出行、宴客、签约；书桌那条在最前（「我家九宫格」有了地址就排它前头），下面有挪床', () => {
+  it('都不给出行、宴客、签约；头一条是「我家九宫格」，再是书桌，下面有挪床', () => {
     for (const q of [...HOME, ...FACE]) {
       const r = searchEvents(q, NOW);
       expect(ids(r)[0], q).toBe('anchuang');
       expect(ids(r).filter((x) => FILL.includes(x)), q).toEqual([]);
-      expect(hrefs(r).slice(0, 3), q).toEqual(['#/tuisuan/wenchang', '#/today?to=fang', '#/tuisuan/zuoxiang']);
+      expect(hrefs(r).slice(0, 4), q).toEqual(['#/tuisuan/wojia', '#/tuisuan/wenchang?desk=1', '#/today?to=fang', '#/tuisuan/zuoxiang']);
     }
     for (const q of HOME) expect(searchEvents(q, NOW).none, q).toMatch(/收进来的古书没写，这里不编/);
   });
   it('书里写过的几样照书里答；财位写今天财神在哪边', () => {
     expect(searchEvents('厕所对门', NOW).none).toMatch(/不对着前门、后门，也不挨着井和灶/);
     expect(searchEvents('大门对大门', NOW).none).toMatch(/大门不宜正对别人家的大门/);
+    expect(searchEvents('挂画', NOW).link?.href).toBe('#/tuisuan/wojia'); // 书上选「奏书」那一边
     expect(hrefs(searchEvents('灶台朝向', NOW))).toEqual(['#/tuisuan/anzao']);
     expect(searchEvents('财位', NOW).none).toMatch(/今天财神在.*各家说法不一样，这里不编/);
   });
