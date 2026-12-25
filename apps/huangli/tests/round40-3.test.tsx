@@ -18,6 +18,7 @@ import { askKindOf } from '../src/domain/xiaoliuren';
 import { bookLinks } from '../src/ui/dianji/answer';
 import Tools from '../src/ui/dianji/Tools';
 import { drafts } from '../src/ui/dianji/toolKit';
+import { ShunCard } from '../src/ui/ShunCard';
 import { tidy } from '../src/ui/tidy';
 import { menglinRes } from './menglinStub';
 
@@ -393,4 +394,15 @@ describe('从结果点出去再返回（第 3 组：原来填的还在、结果�
     open('anzao');
     expect(document.querySelector('.dj-ans')).toBeNull();
   }, 30000);
+});
+
+it('过得顺不顺点过以后，给一行记梦；停在写梦的框，不跳过它', async () => {
+  at('2026-12-24T20:30');
+  localStorage.setItem('huangli.shun.v1', JSON.stringify({ '2026-12-24': { v: 1 } }));
+  const { container: c } = render(<ShunCard />);
+  const a = [...c.querySelectorAll('a')].find((x) => /昨晚做了梦/.test(x.textContent!))!;
+  expect(a.getAttribute('href')).toBe('#/tuisuan/jiemeng'); // 带 my=1 的会滚到「我的梦」清单，越过写的那一格
+  localStorage.clear();
+  cleanup();
+  expect(render(<ShunCard />).container.textContent).not.toContain('昨晚做了梦');
 });
