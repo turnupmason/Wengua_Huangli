@@ -48,7 +48,9 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-extra a { display: inline-block; padding: 4px 0; color: inherit; text-decoration: none; }
 @media (hover: hover) { .app .leaf .leaf-extra a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .app .leaf .leaf-chong-top ~ .leaf-extra { text-align: left; }
-.app .leaf .leaf-fang { min-height: 48px; margin: 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
+/* 财神、喜神那行：和上面「其余几件事」同一种行 */
+.app .leaf-yiji > .leaf-fang { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0; padding: 0 19px 0 16px; border: 0; border-top: 1px solid var(--rule); background: none; color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn); text-align: left; cursor: pointer; }
+.app .leaf-fang > .go { padding-left: 8px; color: var(--mo-3); font-size: var(--fs-lg); }
 
 
 
@@ -137,7 +139,7 @@ html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-n
 html[data-fs='3'] .app .today-page .leaf-body > :is(.leaf-gz, .leaf-tags, .leaf-gz-say, .leaf-hours) { order: 1; }
 html[data-fs='3'] .app.app .today-page .leaf-body > .leaf-gz { grid-column: 1 / -1; } /* 排到下面以后左边没有大数字了，顶到左边线 */
 /* 小屏：日期那块左右只留 10，宜忌、牌底照它，左边一条线 */
-@media (max-width: 359px) { .app.app .today-page .leaf-yiji.leaf-yiji > :is(.is-yi, .is-ji, .is-foot, .leaf-xiang, .leaf-jj), .app.app .today-page .leaf > :is(.leaf-general, .leaf-mine), .app.app .today-page .leaf .leaf-foot-more > summary { padding-left: 10px; } }
+@media (max-width: 359px) { .app.app .today-page .leaf-yiji.leaf-yiji > :is(.is-yi, .is-ji, .is-foot, .leaf-xiang, .leaf-jj, .leaf-fang), .app.app .today-page .leaf > :is(.leaf-general, .leaf-mine), .app.app .today-page .leaf .leaf-foot-more > summary { padding-left: 10px; } }
 /* 特大：几点好先说，四件小事排在它下面，头一屏三样都看得到 */
 html[data-fs='2'] .app .today-page .leaf-body > .leaf-foryou { order: 1; }
 .app .today-page p.zl-explain { padding: 0; background: none; } /* 和上一段左边对齐 */

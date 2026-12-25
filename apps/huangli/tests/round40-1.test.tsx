@@ -136,6 +136,30 @@ describe('窄屏、大字不拆字（e2e/today-lines.cjs 逐天量；这里钉�
   });
 });
 
+describe('财神、喜神那行（D-0047 第 150 条）', () => {
+  const open = async (coarse: boolean) => {
+    const mm = window.matchMedia;
+    vi.stubGlobal('DeviceOrientationEvent', class extends Event {});
+    window.matchMedia = ((q: string) => (q === '(pointer: coarse)' ? { matches: coarse, addEventListener() {}, removeEventListener() {} } : mm?.(q) ?? { matches: false, addEventListener() {}, removeEventListener() {} })) as typeof mm;
+    at('2026-12-24T10:05'); store({}); history.replaceState(null, '', '#/today');
+    const r = render(<App />); await settle(r.container); await tick(700); await settle(r.container);
+    const go = r.container.querySelector('.leaf-yiji > .leaf-fang')!;
+    expect(Z(go.textContent)).toMatch(/^财神正南，喜神正南/);
+    fireEvent.click(go); await tick(800);
+    return { lore: () => (document.getElementById('lore-fang') as HTMLDetailsElement).open, back: () => { cleanup(); window.matchMedia = mm; Reflect.deleteProperty(globalThis, 'DeviceOrientationEvent'); } };
+  };
+  it('手机上点了开罗盘；底下「看方位怎么来的」关掉罗盘、打开方位那行', async () => {
+    const { lore, back } = await open(true);
+    try {
+      const link = document.querySelector('.luo .luo-from')!;
+      expect(Z(link.textContent)).toBe('看方位怎么来的 ›'); expect(lore()).toBe(false);
+      fireEvent.click(link); await tick(400);
+      expect(document.querySelector('.luo')).toBeNull(); expect(lore()).toBe(true); expect(history.state?.luopan).toBeUndefined();
+    } finally { back(); }
+  }, 60000);
+  it('电脑上直接到方位那行', async () => { const { lore, back } = await open(false); try { expect(document.querySelector('.luo')).toBeNull(); expect(lore()).toBe(true); } finally { back(); } }, 60000);
+});
+
 describe('在国外的首页：下次给谁打电话', () => {
   const row = async (tz: string, fam: boolean) => {
     process.env.TZ = tz;

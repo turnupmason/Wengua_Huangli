@@ -40,6 +40,7 @@ import './r10-today.css';
 import { AlmanacLeaf, Books, JieLines } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
+import type { Aim } from './Compass';
 import { CompassGo } from './CompassGo';
 import { ShareButtons } from './ShareButtons';
 import { nextOf } from '../domain/shareDelivery';
@@ -357,6 +358,24 @@ export function fangOf(z: AlmanacZiliao, sha = ''): { xi: string; cai: string; c
   const s = `正${sha.replace(/方$/, '')}`;
   return { xi: m[1], cai: m[2], clash: m[1] === s || m[2] === s ? s : '' };
 }
+/** 罗盘上标哪几方：财神，和出门头几步朝的那边（喜神；喜神方不宜就是财神）。首屏那行、老讲究里的方位用同一份。 */
+const fangAims = (z: AlmanacZiliao): Aim[] | undefined => {
+  const fw = fangOf(z), step = z.sections.find((s) => s.id === 'fangwei')?.step;
+  return fw ? [{ mark: '财', name: '财神', at: fw.cai, done: '面朝这边坐' }, ...(step && step.to !== fw.cai ? [{ mark: '喜', name: step.by, at: step.to, done: '先朝这边走几步' }] : [])] : undefined;
+};
+/** 「今天的老讲究」里方位那行：打开，停在那里。 */
+const toFang = () => {
+  const row = document.getElementById('lore-fang') as HTMLDetailsElement | null;
+  if (!row) return;
+  row.open = true;
+  row.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
+  row.querySelector('summary')?.focus({ preventScroll: true });
+};
+/** 「其余几件事」下面一行（第十轮 p04-2）：手机上点了开罗盘，电脑上到方位那行（D-0047 第 150 条）。 */
+function FangLine({ z }: { z: AlmanacZiliao }) {
+  const fw = fangOf(z);
+  return fw && <CompassGo title="罗盘" aims={fangAims(z)} from={toFang} className="leaf-fang"><span><span className="alm-nw">财神{fw.cai}<FangMark to={fw.cai} />，</span><Zw /><span className="alm-nw">喜神{fw.xi}<FangMark to={fw.xi} /></span></span><span className="go" aria-hidden="true">›</span></CompassGo>;
+}
 /** 小方向图：上北下南，箭头指过去（第十轮复测 p04-3、p04-N2：「正东」在哪边想半天）。 */
 function FangMark({ to }: { to: string }) {
   const i = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'].indexOf(to.replace(/^正|方$/g, ''));
@@ -434,7 +453,7 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   if (over && !cai) return null;
   if (word === null) return <p className="leaf-hours-space" aria-hidden="true" />; // 四格还没到：先空着，不说完又改口（14h-4）
   return <p className="leaf-hours">{!over && <button type="button" className={next ? 'is-next' : undefined} onClick={() => (pre ? go(date) : next ? go(addDays(date, 1)) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{keepParen(noJob(home, ((zone) => (!zone || !/\d/.test(line) ? line : /（(?=\d)/.test(line) ? line.replace(/（(?=\d)/, `（${zone} `) : `${line}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}<span className="go">{next && '看明天'}<span aria-hidden="true"> ›</span></span></button>}
-    {cai && <button type="button" onClick={() => { location.hash = '#/today?to=fang'; }}>{tidy(cai)}<span className="go" aria-hidden="true"> ›</span></button>}
+    {cai && <CompassGo title="罗盘" aims={!pre ? fangAims(z) : caiFang(clock.day) === caiFang(date) ? [{ mark: '财', name: '财神', at: caiFang(date), done: '面朝这边坐' }] /* 夜里只说财神：两天的喜神常不在一边 */ : [{ mark: '今', name: '今晚财神', at: caiFang(clock.day), done: '面朝这边坐' }, { mark: '明', name: '明天财神', at: caiFang(date), done: '明天面朝这边坐' }]} from={toFang}>{tidy(cai)}<span className="go" aria-hidden="true"> ›</span></CompassGo>}
   </p>;
 }
 /** 今天起七天内的，四格和下面几行用同一份 8 天的料（ForMe.tsx 同一条）。 */
@@ -768,7 +787,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {meHere && (Fm ? <Fm date={eve ? tm : date} member={member} ask={askMe} lost={lost} said={eve ? tmSay : talk?.d === date ? talk.say : ''} onClose={() => { setAskMe(undefined); if (eve) setTimeout(() => document.querySelector('.today-tm')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60); /* 夜里填完，说的是明天那张卡（L02-I） */ }} onDay={goTop} /> : <div className="leaf-extra leaf-foryou" style={{ minHeight: 104 }}>{fm.error /* 这一块没取到：说一声、能重试，不留一块空白 */}</div>)}
           {date === tm && !eve && Shun && nowClock().h >= 17 && !sad && <Shun /> /* 晚上那条提醒点进来就是明天：答完明天怎样，也能在这儿记今天顺不顺（r26h） */}
           {eve ? null : z && !wide /* 复审 g1-11：电脑上右栏就是时辰表，撕页里不再列一遍好时辰 */ ? <TopHours z={z} date={date} clock={clock} go={goTop} big={big} /> : zr.loading && <p className="leaf-hours-space" aria-hidden="true" />}
-        </>} />
+        </>} below={(wide || !readRemind().gods?.includes('财神') /* 拜财神的，好时辰下面已有一行 */) && (z ? <FangLine z={z} /> : zr.loading && <div style={{ gridColumn: '1 / -1', minHeight: 45 }} />)} />
         {/* 1.33：一张卡只讲一件事。牌讲这天，这一张讲他自己的事：常看、明天、往后几天、过年、约人、顺不顺；翻到别的日子只有常看 */}
         <section className="leaf today-own" aria-label={date === today ? '我的事' : '常看的几件'}>
           {oftenRow}
@@ -1170,8 +1189,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
   useEffect(() => {
     const at = () => {
       if (!ready || !/[?&]to=fang/.test(location.hash)) return;
-      const row = document.getElementById('lore-fang') as HTMLDetailsElement | null;
-      if (row) { row.open = true; row.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' }); }
+      toFang();
       history.replaceState(history.state, '', '#/today');
     };
     const k = setTimeout(at, 400); // 等上面的日签排好
@@ -1204,7 +1222,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
       {f && ((xs) => <Row head="彭祖百忌" say={xs[0]}><p>{tidy(`口诀原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${xs.slice(1).join('。')}`)}</p></Row>)(explainPengzu(f.ganzhi).split('。'))}
       {fang && <ZlItem id="lore-fang" s={fang} say={fw ? <><span className="alm-nw">财神{fw.cai}<FangMark to={fw.cai} /></span>，<Zw /><span className="alm-nw">喜神{fw.xi}<FangMark to={fw.xi} /></span></> : undefined}
         lead={fw && <>{next && `今天 ${md(date)}：`}求财的事，坐下时面朝{fw.cai}（财神）{step ? '；' : '。'}{step && `见人、办喜事，出门先朝${step.to}走几步（${step.by}）。` /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}{next && `明天 ${md(next)}财神${nextCai === fw.cai ? '还在' : '换到'}${nextCai}。` /* 晚上头一屏说的是明天，两天都写，不会点进来是另一个方向（p04h-1） */}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */}
-        tail={fw && <CompassGo title="罗盘" aims={[{ mark: '财', name: '财神', at: fw.cai, done: '面朝这边坐' }, ...(step && step.to !== fw.cai ? [{ mark: '喜', name: step.by, at: step.to, done: '先朝这边走几步' }] : [])]}>打开罗盘找方向</CompassGo>} />}
+        tail={fw && <CompassGo title="罗盘" aims={fangAims(z!)}>打开罗盘找方向</CompassGo>} />}
       {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌。第十轮 p14-5：先说家里能不能动，旧物说明没有就不用管；医学那句同官网 */}
       {taishen && <ZlItem s={taishen} say={`${ts ? /胎神(在[^：，]+)/.exec(ts.day)?.[1] ?? '' : taishenOnly(taishen.now).replace(/。$/, '')}${preg ? '' : '（家有孕妇才看）'}`} lead={preg ? (ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : `${ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。`} tail={<p><PregCheck onJia={onJia} /></p>} />}
       {nayin && <ZlItem s={nayin} say={/纳音「(.+?)」/.exec(nayin.now)?.[1]} lead={nayin.now} flat />}
