@@ -49,7 +49,7 @@ const scrolled = async () => {
     await p.waitForTimeout(200); // 手停下来以后
     await p.evaluate(stare);
     for (let i = 0; i < 200 && (busy || Date.now() - last < 3000); i++) await p.waitForTimeout(200);
-    const m = await p.evaluate(() => window.__m);
+    const m = await p.evaluate(() => window.__m ?? ['页面自己重开了']);
     if (m.length) bad++;
     console.log(`${m.length ? '✗' : '✓'} 滑 ${n} 屏 ${t.name()} ${st.name} ${z}${m.length ? `：挪 ${m.join('、')}` : ''}`);
     await ctx.close();
