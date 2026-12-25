@@ -4,6 +4,8 @@
  * 定了一天就收起、一句话不说两遍、一屏一个主按钮。资料均为虚构。
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { fireEvent } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import { linesOf, see, setup, tap } from './one-voice/kit';
 
 beforeAll(async () => { await setup(); vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); });
@@ -40,6 +42,13 @@ describe('每件事一张卡', () => {
     expect(kai).toContain('这一项从哪个月起');
     expect(flat(item(p, 'dongtu'))).not.toContain('这一项从哪个月起');
   });
+  it('自己填日期的不马上收起（手机上转日期轮，停一下就算填了一次），点「就这天」才收', async () => {
+    const TYPE = async (el: HTMLElement) => { fireEvent.change([...el.querySelectorAll('.pro-form label')].find((x) => x.textContent!.includes('自己定日期'))!.querySelector('input[type=date]')!, { target: { value: '2027-01-09' } }); };
+    const typed = await open(RU, '自定', TYPE), done = await open(RU, '自定收起', TYPE, tap(/^就这天$/));
+    expect(item(typed, 'banjia').querySelector<HTMLInputElement>('input[type=date]')!.value).toBe('2027-01-09');
+    expect(item(done, 'banjia').querySelector('input[type=date]')).toBeNull();
+    expect(flat(item(done, 'banjia').querySelector('.pro-custom'))).toContain('2027年1月9日');
+  });
   it('点了的时辰是选中的；要避开的：家用一句钟点，替客户出的列全、按凶大凶归拢', async () => {
     const HOUR = tap(/^[子丑寅卯辰巳午未申酉戌亥]时（/);
     const home = item(await open(RU, '家用时辰', SET, HOUR), 'banjia'), pro = item(await open({ ...RU, home: false, office: '某某堂', master: '某师傅' }, '专业时辰', SET), 'banjia');
@@ -69,4 +78,8 @@ describe('几家店分得开（34h-1）', () => {
     expect(rows.filter((x) => /开业开店日课/.test(x)).length).toBeGreaterThan(0);
     expect(flat((await open(shops[0], '店名')).el.querySelector('.pro-page h2'))).toBe('城东店（虚构）');
   });
+});
+
+it('月份框和日期框一样不许比格子宽（iPhone 上原生框自带宽度，伸出卡片 22px）', () => {
+  expect(readFileSync('src/redesign.css', 'utf8')).toMatch(/\.app input:is\(\[type='date'\], \[type='time'\], \[type='month'\]\) \{ min-width: 0; max-width: 100%;/);
 });

@@ -323,7 +323,8 @@ div.pro-warn li + li { margin-top: 4px; }
 .ps-red-body p { margin: 0; }
 /* 馆址末尾可能是很长的连续字母，允许在纸张下边缘换列。 */
 .print-sheet .ps-address { overflow-wrap: anywhere; word-break: break-all; }
-.print-sheet .ps-address > span { display: inline-block; } /* 一块放得下就整块换行，放不下才在里头折 */
+.print-sheet .ps-address .alm-nw { white-space: normal; }
+.print-sheet .ps-address > span { display: inline-block; max-width: 100%; } /* 一块放得下就整块换行，放不下才在里头折 */
 .ps-red-body .ps-small { font-size: max(0.71em, 11px); color: #000; } /* 第六轮 n4：落款、编号、依据、分金说明不小于 11px */
 /* 第五轮 G-21：底色改正红（不偏橙），小字、抬头也用纯黑，对比都在 4.5 以上（原 #3a1a14 只有 4.1） */
 /* 第五轮 G-12、G-34：委托号、电话整串横躺（竖排里英文数字的通例），不一字一行 */
