@@ -18,11 +18,11 @@ export const nianPut = (g: Pick<Guonian, 'spring'>) => readAsk()['历年'] === g
  * 过年安排放进手机日历的几条。点回来停在那一件上（k）。除夕前 35 天先说一声，头一声不用等到腊八（N34）。
  * 每天一句（前一晚那种）已经放到那天的，那晚它会说过节，这条只列着、不再响（N34h-3）；反过来的在 pickedIcs.ts dailyIcs。
  */
-export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Record<string, string | undefined>, today: string): IcsDay[] {
+export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Record<string, string | undefined>, today: string, book: (s: Season) => string | undefined = () => undefined /* 书里那一句 */): IcsDay[] {
   const far = plus(g.eve, -EVE_FAR), said = readDailyCal(), url = (k: string) => `${shareBase()}#/guonian?k=${k}&from=cal`;
   return [
     ...(far > today ? [{ title: `离除夕还有 ${EVE_FAR} 天`, date: far, morning: true, note: eveFar(!!eveHome(g.eve)), url: url('far') }] : []),
-    ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date], eveHome(s.date)), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
+    ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: [rowSay(s, hours[s.date], eveHome(s.date)), book(s)].filter(Boolean).join('\n'), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
   ];
 }
 export const BEFORE: [EventId, string][] = [['titou', '理发'], ['banjia', '搬家'], ['chuxing', '出远门']];

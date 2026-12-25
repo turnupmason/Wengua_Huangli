@@ -26,6 +26,7 @@ import { isCrisis } from '../../domain/qiuzhu';
 import { CrisisHelp } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
 import { bookLinks, phrases } from './answer';
+import { JieFound, JieToday, JieView } from './JieView';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -246,6 +247,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       </header>
       {/* 第三十批：先给「按事先读」，书目数和门类挨着书单放；原来检索框下面隔着五六行才到这张卡，超大字时第一屏看不到 */}
       {idx ? <ContinueReading index={idx} /> : <IndexWait ctx={ctx} />}
+      <JieToday />
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
           <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr">按要办的事先读这几篇</span></h3>
@@ -364,7 +366,7 @@ const NARROW = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1023
 /** 「回去」那条写回哪儿；典籍里自己翻页的、直接打开的不给。 */
 export function backLabel(from: string): string | null {
   const m = /^#\/(today|pick|tuisuan|pro)\b/.exec(from);
-  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#' || from === '#/' || from.startsWith('#/dianji') ? null : '刚才那页';
+  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#' || from === '#/' || (from.startsWith('#/dianji') && !from.startsWith('#/dianji/jie')) ? null : '刚才那页';
 }
 function useCameFrom(prev: string): { href: string; label: string } | null {
   const [from] = useState(() => (history.state?.djFrom as string | undefined) ?? `#${prev}`);
@@ -378,6 +380,9 @@ function BackFrom({ prev }: { prev: string }) {
   const from = useCameFrom(prev);
   return from ? <a className="dj-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
 }
+
+/** 从外面点进来的给回去的路，从典籍里来的回典籍。 */
+const BackOr = ({ prev }: { prev: string }) => (useCameFrom(prev) ? <BackFrom prev={prev} /> : <Crumbs />);
 
 /** 这一篇上次读到哪：进页面时先取下来（阅读条一动就会改写）。读了个开头、快读完的不提。 */
 function Resume({ book, path }: { book: string; path: string }) {
@@ -622,6 +627,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
       {isCrisis(q) && <CrisisHelp /> /* 查书的照样看得到下面的结果（r28h-1） */}
+      <JieFound q={q} />
       {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
@@ -840,6 +846,7 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
   const sub = path.replace(/^\/dianji\/?/, '');
   if (sub === 'book') return <BookPage ctx={ctx} q={q} />;
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;
+  if (sub === 'jie') return <JieView key={q.get('k')} k={q.get('k') ?? ''} member={looksMember(entitlement)} back={<BackOr prev={from} />} />;
   if (sub.startsWith('tool/')) return <ToolPage key={sub} ctx={ctx} id={sub.slice(5)} />;
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
   // 第六轮 I-36：#/tuisuan/（带斜杠）也是推算首页
