@@ -2,7 +2,8 @@
  * 每天说什么（domain/talk.ts）要的资料：四格、家里的情况。提醒、小组件、手机日历、今日页头一句都从这里取，同一天同一份资料就是同一句。
  * 算好的记在本机 huangli.talk.v1（能重算，不带走）：只为下次打开、断网时不用等，资料到了一律照当场算的，不拿存着的当准（第二十九批）。
  */
-import { nowClock, type AlmanacLeafData } from '../domain/almanacShared';
+import { nowClock, ZODIAC, type AlmanacLeafData } from '../domain/almanacShared';
+import { CHONG, dayGz } from '../domain/ganzhi';
 import type { DigestDay } from '../domain/digest';
 import { slowTo, type ForMe } from '../domain/forMe';
 import { avoidSay, type Trip } from '../domain/drive';
@@ -12,13 +13,13 @@ import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { digest, homeNow, mineDay } from './digest';
 import { driveDays, driveSays, readDrive } from './drive';
-import { chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, type Jia } from './jia';
+import { calSx, chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, withSx, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
 import { mournYear } from './family';
 import { comingDates } from './picked';
 
 const TALK = 'huangli.talk.v1';
-const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
+const jiaNow = (): Jia => { const s = loadStore(); return withSx(s.sets[s.cur] ?? {}); };
 
 export function readTalks(): Talk[] {
   try {
@@ -40,7 +41,7 @@ export const farOn = (today: string): ((d: string) => boolean) => {
 export const taiOf = (j: Jia) => (d: string) => (expecting(j, d) ? taishenTop(d) : '');
 /** 这天冲主事的人（大事听他的）或拿手机的本人时，怎么称呼。 */
 export function clashOf(j: Jia, today: string) {
-  if (!leadBirth(j)) return () => '';
+  if (!leadBirth(j) && !j.sx) return () => '';
   const names = jiaNames(j), who = [names[wifeLead(j) || (!j.birth && !j.single) ? 1 : 0], names[meSide(j)]];
   return (d: Pick<DigestDay, 'c' | 'g'>) => { const hit = chongFamily(j, d.c, today, d.g); return who.find((n) => hit.some((x) => x.name === n)) ?? ''; };
 }
@@ -57,8 +58,15 @@ export const tripsOf = async (today: string, n = 16): Promise<Record<string, Tri
 };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
-  const birth = meBirth(j);
-  return (x: DigestDay) => ({ ...(birth ? { plan: leadPlan(birth, x.d) } : {}), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
+  const birth = meBirth(j), cal = calSx();
+  // 从手机日历「小心的日子」点进来、正是那天的：首句先说这件（r24h-2）
+  const heed = (d: string, hit: string) => {
+    if (!cal || cal.d !== d) return '';
+    if (cal.t.startsWith('今天立春')) return cal.t;
+    const who = cal.big && CHONG(dayGz(d)[1]) === cal.z ? (cal.who !== '你' ? cal.who : hit) : '';
+    return who && `今天冲${who}（属${ZODIAC.find((v) => v.zhi === cal.z)?.animal}），${cal.big}别排今天`;
+  };
+  return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d) } : {}), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };

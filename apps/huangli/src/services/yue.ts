@@ -1,0 +1,68 @@
+/**
+ * 「每月一条」（r24）：一年只用几回、没加主屏幕的人，每月 1 号晚上 8 点手机日历响一条，写这个月哪天冲他、想办事挑哪天；点开是 #/yue 那个月。
+ * 只要属相。自己定的事、家里人的生日只写进本机生成的日历文件，不进网址（所以这几条网址不带 zi，字由那一页重算）。
+ */
+import { nowClock } from '../domain/almanacShared';
+import { shareBase } from '../domain/calendarShare';
+import { weekOf } from '../domain/familyDays';
+import { CHONG, dayGz } from '../domain/ganzhi';
+import type { IcsDay } from '../domain/ics';
+import { HUSH, isSecret } from '../domain/secret';
+import { fetchMonth } from './api';
+import { goodOf } from './homePlan';
+import { homeYear } from './homeYear';
+import { loadStore } from './jia';
+import { springOf } from './spring';
+
+export interface YueMonth { ym: string; chong: string[]; /** 想办事挑的；没取到不给 */ good?: string[]; fests: { date: string; name: string }[]; own: { date: string; name: string }[]; spring?: ReturnType<typeof springOf> }
+/** 往后 12 个月：今天是 1 号、晚上 8 点还没到的，从这个月起。 */
+export function yueMonths(today: string, h = 0): string[] {
+  const [y, m, d] = today.split('-').map(Number), from = d === 1 && h < 20 ? 0 : 1;
+  return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m - 1 + from + i, 1)).toISOString().slice(0, 7));
+}
+const daysOf = (ym: string) => Array.from({ length: new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0)).getUTCDate() }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`);
+const weekend = (d: string) => /[六日]/.test(weekOf(d));
+export async function yueOf(z: string, months: string[], who = '你', from = nowClock().day): Promise<YueMonth[]> {
+  const s = loadStore(), rows = homeYear(from, s.sets[s.cur] ?? {}).flatMap((x) => x.rows);
+  const nian = new Set(rows.filter((r) => r.kind === 'fest' && /^(除夕|大年初一|正月初[二三])/.test(r.title)).map((r) => r.date));
+  // 好日子和月历同一处：黄道日、能办的事不少、不冲他、不在过年那四天；周末在前，一个月先挑四天去核「吉利的一天」
+  const cells: Record<string, string[] | undefined> = {};
+  // 存得下 6 个月：从远到近取，最近的留在手机里
+  for (const ym of [...months].reverse()) cells[ym] = await fetchMonth(ym).then((xs) => xs.filter((c) => c.date.startsWith(ym) && c.date >= from && c.huangdao && !c.baishi && !c.soft && CHONG(dayGz(c.date)[1]) !== z && !nian.has(c.date)).map((c) => c.date)).then((xs) => [...xs.filter(weekend), ...xs.filter((d) => !weekend(d))].slice(0, 4), () => undefined);
+  const ok = await goodOf(Object.values(cells).flatMap((x) => x ?? []));
+  return months.map((ym): YueMonth => {
+    const y = Number(ym.slice(0, 4)), sp = springOf(z, y, who), mine = rows.filter((r) => r.date.startsWith(ym));
+    return {
+      ym, chong: daysOf(ym).filter((d) => d >= from && CHONG(dayGz(d)[1]) === z), ...(cells[ym] && ok ? { good: cells[ym]!.filter((d) => ok.has(d)).slice(0, 3).sort() } : {}),
+      fests: mine.filter((r) => r.kind === 'fest').map((r) => ({ date: r.date, name: r.title.replace(/^(.+)，(.+)$/, '$1（$2）') })),
+      own: mine.filter((r) => r.kind !== 'fest').map((r) => ({ date: r.date, name: isSecret(r.title) ? HUSH : r.title })),
+      ...(sp.date.startsWith(ym) && sp.date >= from ? { spring: sp } : {}),
+    };
+  });
+}
+const day = (d: string) => `${Number(d.slice(8))}日`, wd = (d: string) => `${day(d)}（${weekOf(d)}）`, list = (xs: string[], f = day) => xs.map(f).join('、');
+/** 那个月先说哪个节：过年、清明、端午、中秋这些在前。 */
+const BIG = /除夕|清明|端午|中秋|元宵|冬至|重阳|七夕|腊八|元旦/;
+/** 一条的标题：「2月：4日立春，从这天起你冲太岁；9日、21日冲你，办事挑 14日（周日）」。十二条轮三种说法。 */
+export function yueTitle(m: YueMonth, who = '你'): string {
+  const n = Number(m.ym.slice(5)), fest = m.fests.find((f) => BIG.test(f.name)), c = m.chong, g = (m.good ?? []).slice(0, 2);
+  const head = m.spring ? `${day(m.spring.date)}立春，${m.spring.say ? `从这天起${m.spring.say.replace(/，.*$/, '')}` : `${who}今年不犯太岁`}；` : fest ? `${day(fest.date)}${fest.name}；` : '';
+  const no = m.good ? '想办事的，点开看' : '想办事挑哪天，点开看';
+  const says = [
+    `冲${who}的是 ${list(c)}；${g.length ? `想办事挑 ${list(g, wd)}` : no}`,
+    `${list(c)}冲${who}，大事避开；${g.length ? `要办事，${list(g, wd)}好` : no}`,
+    g.length ? `办事挑 ${list(g, wd)}；${list(c)}冲${who}，别排大事` : `${list(c)}冲${who}，别排大事；${no}`,
+  ];
+  return `${n}月：${head}${c.length ? says[n % 3] : g.length ? `想办事挑 ${list(g, wd)}` : no}`;
+}
+export async function yueIcs(z: string, who = '你'): Promise<IcsDay[]> {
+  const now = nowClock(), xs = await yueOf(z, yueMonths(now.day, now.h), who, now.day);
+  return xs.map((m, i): IcsDay => {
+    const said = (r: { date: string; name: string }) => `${day(r.date)}${r.name}`;
+    return {
+      uid: `${m.ym}-${z}-yue`, date: `${m.ym}-01`, at: [20, 21], every: '晚上', title: yueTitle(m, who),
+      note: [m.fests.length && `这个月：${m.fests.map(said).join('、')}。`, m.own.length && `家里和定好的：${m.own.slice(0, 8).map(said).join('、')}。`, m.spring?.note, i === xs.length - 1 && '这是最后一条，点开能接着放往后 12 个月。'].filter(Boolean).join('\n'),
+      url: `${shareBase()}#/yue?m=${m.ym}&sx=${encodeURIComponent(z)}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`,
+    };
+  });
+}

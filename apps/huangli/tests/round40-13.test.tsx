@@ -301,3 +301,50 @@ describe('r12-N5：婚礼那条带两个人的属相，清空后点回来框里�
     await p.sees(/按日历里带来的属相看，这天冲你（属牛），补上生日更准。/);
   }, 120_000);
 });
+
+describe('r24：小心的日子、立春、每月一条，点回来按属相接得上', () => {
+  beforeAll(setup);
+  it('立春那条：冲、值、刑、害、破、不犯各有说法，哪天几点按当年算', async () => {
+    const { springOf, springYear } = await import('../src/services/spring');
+    expect(springYear('2026-12-24')).toBe(2027); expect(springYear('2027-02-05')).toBe(2028);
+    expect(springOf('丑', 2027)).toMatchObject({ date: '2027-02-04', title: '今天立春，从今天起你冲太岁，做事稳当些' });
+    expect(springOf('丑', 2027).note).toMatch(/^立春在北京时间 9 点 46 分。属牛和羊年相冲/);
+    expect(springOf('未', 2027).title).toBe('今天立春，从今天起是你的本命年，做事稳当些');
+    for (const z of ['戌', '子']) expect(springOf(z, 2027).title).toBe('今天立春，从今天起你和太岁轻微不合，不用怕');
+    expect(springOf('卯', 2027).title).toBe('今天立春，按老黄历从今天起算新的一年，你今年不犯太岁');
+    expect(springOf('卯', 2027, '小林').title).toContain('小林今年不犯太岁');
+  });
+  it('清空以后从「小心的日子」点进来：首句先说冲你、别办什么，下面写按属牛看的；生日没写进手机', async () => {
+    const h = `#/today?d=2027-02-21&zi=${pack('小心的日子：别办搬家、动工、结婚')}&sx=${encodeURIComponent('丑')}&from=cal`;
+    const p = await visit(h, '2027-02-20T20:05');
+    await p.sees(/明天冲你（属牛），搬家、动工、结婚别排明天。/);
+    await p.sees(/按属牛看的，填了生日更准/);
+    expect(p.txt()).not.toMatch(/填生日，看/);
+    expect(JSON.stringify(localStorage)).not.toMatch(/"sx"/);
+    // 立春那条
+    const q = await visit(`#/today?d=2027-02-04&zi=${pack('今天立春，从今天起你冲太岁，做事稳当些')}&sx=${encodeURIComponent('丑')}&from=cal`, '2027-02-04T10:05');
+    await q.sees(/今天立春，从今天起你冲太岁，做事稳当些。/);
+  }, 120_000);
+  it('每月一条：十二条，每月 1 号晚上 8 点，写着冲他的日子；说法不是一个模子；家里人的生日只在文件里，不在网址里', async () => {
+    const { yueIcs, yueMonths } = await import('../src/services/yue'), { icsCalendar } = await import('../src/domain/ics');
+    expect(yueMonths('2026-12-24')[0]).toBe('2027-01'); expect(yueMonths('2027-01-01', 9)[0]).toBe('2027-01'); expect(yueMonths('2027-01-01', 20)[0]).toBe('2027-02');
+    at('2026-12-24T23:20', { 'huangli.jia.v2': OX, 'huangli.family.v1': [{ id: 'm', kind: 'birth', name: '妈妈', m: 3, d: 8 }] });
+    const xs = await yueIcs('丑');
+    expect(xs.map((x) => x.date)).toEqual(Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, '0')}-01`));
+    const feb = xs[1];
+    expect(feb.title).toMatch(/^2月：4日立春，从这天起你冲太岁；/); expect(feb.title).toMatch(/9日、21日/);
+    expect(xs.map((x) => x.title).join('\n')).toMatch(/清明[\s\S]*端午[\s\S]*中秋/);
+    expect(new Set(xs.map((x) => x.title.replace(/\d+|（周.）|日|、/g, ''))).size).toBeGreaterThan(8);
+    expect(xs.some((x) => /妈妈/.test(x.note ?? ''))).toBe(true);
+    for (const x of xs) { expect(decodeURIComponent(x.url!)).toMatch(/#\/yue\?m=2027-\d\d&sx=丑&from=cal$/); expect(x.title).not.toMatch(/undefined|NaN/); }
+    const text = icsCalendar(xs);
+    expect(text).toMatch(/DTSTART:20270201T200000/); expect(text.match(/BEGIN:VALARM/g)).toHaveLength(12);
+  }, 120_000);
+  it('点开是那个月：手机里什么都没存也看得到冲他的日子，每个日子点得开', async () => {
+    const p = await visit(`#/yue?m=2027-02&sx=${encodeURIComponent('丑')}&from=cal`, '2027-02-01T20:05');
+    await p.sees(/2027年2月[\s\S]*冲你的日子（属牛）2月9日 周二[\s\S]*2月21日 周日/);
+    await p.sees(/从这天起你冲太岁/);
+    expect(p.c.querySelector('a[href*="d=2027-02-21"]')!.getAttribute('href')).toMatch(/&sx=.*&from=cal$/);
+    await p.sees(/按属牛看的，填了生日更准/);
+  }, 60_000);
+});

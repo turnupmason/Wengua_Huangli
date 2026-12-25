@@ -8,7 +8,7 @@ import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/fanti';
 import { anyOn, eveningAt, type LunarDay, type RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
-import { meBirth, useJia, type Jia } from '../services/jia';
+import { meBirth, useJia, yearGz, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { useTa } from '../services/ta';
@@ -263,7 +263,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
 function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
   const today = nowClock().day;
   const [was, setWas] = useState(readDailyCal);
-  const put = useRef<DailyCal | undefined>(undefined);
+  const put = useRef<DailyCal | undefined>(undefined), [jia] = useJia(), z = yearGz(meBirth(jia))?.[1];
   if (!me) return ( // 最后那条「点开再放 30 天」点进来，这个网页里没存着的
     <section className="remind-card">
       <h2><span className="alm-nw">每天一句，</span><span className="alm-nw">按你的生日</span></h2>
@@ -286,6 +286,8 @@ function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
           put.current = { eve, to: xs.at(eve ? -1 : -2)!.date /* 最后一条是「说完了」：前一晚响的，它就在说到的那天 */, picks: picks.map((x) => x.key) };
           return xs;
         }} done={() => { putDailyCal(put.current!); setWas(put.current); setAsked('daily', 'x'); }} />)}</div>
+      {/* 一年挑不了几回日子、不想天天响的（r24） */}
+      {z && <><p className="remind-note">{tidy('嫌天天响太多的，每月 1 号晚上 8 点响一条：这个月哪天冲你，想办事挑哪天。')}</p><div className="remind-acts"><MonthlyCal z={z} /></div></>}
     </section>
   );
 }
