@@ -343,13 +343,14 @@ describe('常见的问法、平常话', () => {
   }, 60000);
   const DAILY = w(`今天 明天 周六 下周三 2月14日 今天宜什么 今天冲什么 今天农历几号 今年 明年 2027年 元旦 圣诞节 母亲节 国庆节 双十一 情人节 520 复活节 寒食节 重阳节 冬至吃什么 腊月 时辰 手机丢了 猫丢了 孩子走丢了 地震 狗狗去世 猫绝育 碗碎了 幸运色 今天穿什么颜色 本命年穿红 属什么 属马
     属龙和属狗 五行缺水 排盘 准吗 迷信吗 月经 经期能拜神吗 失眠 好累 好无聊 减肥 戒烟 天气 会下雨吗 月食 搬家带什么 搬家当天下雨 已经搬了怎么办 错过好日子 只有周末有空 换房间 出成绩 填志愿 毕业 还信用卡 交房租 转学 投简历 裁员 创业 关店 借条 抵押 出狱 养老院 催婚 生日礼物 分床睡 换牙 手机坏了 换床单 贴膜 伴娘
-    喜糖 洞房 宝宝 顺不顺 典籍 推算 我家 人情账 份子钱 小组件 提醒 设置 字太小 夜间模式 换手机 分享 截图 客服 闪退 会员 多少钱 退款 登录 怎么用 黄历 你好 这周 最近 玉匣记 协纪辨方书 能不能考上 offer能拿到吗 好运 倒霉 念经 捐款 过寿 妈妈生日 结婚十周年 周年庆 手机号吉凶 微信名 买墓地 点灯 上头炷香 拜地主 装监控
+    喜糖 洞房 宝宝 顺不顺 典籍 推算 我家 人情账 份子钱 小组件 提醒 设置 字太小 夜间模式 换手机 分享 截图 客服 闪退 会员 多少钱 退款 登录 怎么用 黄历 你好 这周 最近 玉匣记 协纪辨方书 能不能考上 offer能拿到吗 好运 倒霉 念经 捐款 过寿 妈妈生日 结婚十周年 周年庆 手机号吉凶 微信名 买墓地 放风筝 迁户口 换驾照 点灯 上头炷香 拜地主 装监控
     指纹锁 约饭 唱歌 剧本杀 学钢琴 请佛 开庭 律师 过继 感冒 看书 加班 存钱 转账`);
   it('都有话答，不落到「还没有单独的一条」', () => {
     expect(DAILY.length).toBeGreaterThan(130);
     for (const q of DAILY) { const r = searchEvents(q, NOW); expect(VAGUE.test(text(r)) || (!r.none && !r.hits.length), q).toBe(false); expect(r.none ?? '', q).not.toMatch(/undefined|NaN/); }
   });
   it('字面沾边、不是一回事的不误认', () => {
+    expect(searchEvents('我和他合适吗', NOW).link?.href).toBe('#/tuisuan/suyao'); expect(ids(searchEvents('换驾照', NOW))).toEqual([]);
     const real: [string, EventId | ''][] = [['正月经商', 'xingfan'], ['今天能出行吗', 'chuxing'], ['出远门', 'chuxing'], ['复合地板', 'zhuangxiu'], ['婚姻登记', 'jiaqu'], ['宝宝宴', 'yanke'], ['房贷申请', 'qiyue'], ['开户', ''], ['搬家要几点', 'banjia'], ['本命年结婚', 'jiaqu'], ['孕妇能搬家吗', 'banjia']];
     for (const [q, id] of real) { const got = ids(searchEvents(q, NOW)); if (id) expect(got, q).toContain(id); else expect(got, q).toEqual([]); }
     expect(searchEvents('换手机号', NOW).none ?? '').not.toMatch(/存成一份/);
