@@ -11,7 +11,7 @@ import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines,
 import { bigNo, calmDay } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
-import { lookAt, looksOf, noQr, redrawOf, shortOf, showPreview, tipOf } from './shareDelivery';
+import { lookAt, looksOf, noQr, redrawOf, saidOf, shortOf, showPreview, tipOf } from './shareDelivery';
 export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './shareDelivery';
 
 // 链接里有中文（等级、时辰）时按 UTF-8 编进二维码
@@ -292,7 +292,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
 export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; soft?: boolean } = {}): { text: string; color: string; sub: string } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
   if (!/[吉平凶]/.test(tier)) return { text: tier, color: INK2, sub: '' }; // 免费的：已定、照习俗，不写等级
-  if (o.fixed) return { text: '照常办', color: INK2, sub: `${o.fixed}；另外择日办的：${tier}` };
+  if (o.fixed) return { text: /^考试/.test(o.fixed) ? '照常去' /* 自己挑日子考的（fixedOf），也和页面同一个说法 */ : '照常办', color: INK2, sub: `${o.fixed}；另外择日办的：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}` };
@@ -846,14 +846,17 @@ export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: strin
 }
 
 /** 第六轮 E-11：选日子、今日的分享图先出预览，再选分享或保存（电脑上点了直接下载、看不到图）。 */
-const withShort = async (long: Promise<File | null>, short: Promise<File | null>) => {
+const withShort = async (long: Promise<File | null>, short: Promise<File | null>, said: string) => {
   const [a, b] = await Promise.all([long, short]);
+  for (const f of [a, b]) if (f) saidOf.set(f, said);
   if (a && b) shortOf.set(a, b);
   return a;
 };
+export const cardSaid = (x: ShareImageContent) => [`${x.event}，${x.date}`, sealOf(x.tier, x.flatDown, x.late, x).text, ...(x.note ? [x.note] : []), ...x.lines].join('。');
 export const dayImageFile = (x: ShareImageContent) => withShort(
   renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`)),
   renderPng((c) => drawDayShort(c, x), follow(`问卦黄历-${x.event}-${x.date}-短版.png`)),
+  follow(cardSaid(x)),
 );
 /** 今日图：同一份话三个样子（撕页、整张大字、节日当月），先画上回挑的那个，别的预览里翻到、画到了再给；长图点了才画。 */
 export async function todayImageFile(x: TodayImageContent): Promise<File | null> {

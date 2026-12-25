@@ -47,7 +47,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
   it('清明扫墓：照习俗当天办，也说下面帮你挑时辰', () => {
     expect(folkNotes('saomu', dayFacts('2027-04-05')).join()).toMatch(/这天是清明：按节令扫墓、上坟的，照习俗当天办，不必另挑日子，下面帮你挑时辰；/);
   });
-  it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常办」', () => {
+  it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常去」', () => {
     const j = dayOf('2027-06', 'kaoshi', '2027-06-07'); // v1 高考第一天
     expect(tierOf(j)).toMatch(/凶/);
     expect(fixedOf('kaoshi', j)).toBe('考试、面试的日子是定的');
@@ -57,7 +57,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     expect(t).not.toMatch(/这天不宜考试、面试/);
     const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi', own: true });
     expect(img.fixed).toBe('考试、面试的日子是定的');
-    expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常办');
+    expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常去'); // 第三十三批第 11 组：和页面第一句同一个说法；白事、过节的照旧「照常办」
   });
   it('考试好日子照旧先说等级', () => {
     const good = eventMonth('2027-06', 'kaoshi').days.find((d) => /吉/.test(tierOf(d)))!;

@@ -238,7 +238,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
     if (asIs) return card(evL, '照习俗', shareNote);
     // 婚期发给对象拍板：接亲几点、备选哪天一起写上（N04-8）；取不到钟点就不写
     const tail = shareTail({ date, tier: previewTier, couple, mine: previewMine, fam: famGz, out: outSay }), swap = /^换到/.test(tail.end);
-    // 图头用人家选的名字（r38h：定的是染发，第一条却写「理发：很好」）；考试、面试这类定了的日子盖「照常办」，同会员那张
+    // 图头用人家选的名字（r38h：定的是染发，第一条却写「理发：很好」）；考试、面试这类定了的日子上面 sent 已经出了；出门盖「照常办」，同会员那张
     return card(cert ? evL : word || doLabel(ev), previewTier!, [...(await says(swap)), tail.why, swap ? tail.end : previewTier === '平' && !shareAlt && outSay /* 不宜的，换到哪天写在前头；平的，更好的那天和复制的文字一样带上 */, tail.by || '还没按家里人的生肖算，定之前先核对一遍', books && bookTally(bookRows(books.duizhao, books.judged, ev, doLabel(ev))) /* 第十一轮 r33-5：几部书怎么说，最好那天免费也有 */, !swap && tail.end].filter((x): x is string => !!x), (!/吉/.test(previewTier!) && goAnyway(ev).split('，')[0]) || undefined);
   } : undefined;
   // 两处分享按钮同一套样式与提示（第三轮 E-07；第四轮 E-25、E-27）
