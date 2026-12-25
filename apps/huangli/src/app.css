@@ -36,8 +36,8 @@
 html[data-local-fonts] .app .app-brand .nm-dot { font-family: var(--hd); }
 /* 繁体用繁体字形的字体（第三轮 K-05） */
 .app:lang(zh-Hant), .app:lang(zh-Hant) .alm-page {
-  --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif; /* 不用 PMingLiU：它的标点只有半格宽，再收半个字就伸出边线 */
-  --bd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', serif;
+  --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'WG Fan', 'Noto Serif SC', 'WG Fan Book', 'MingLiU', 'SimSun', serif; /* iPhone、安卓没有自带的繁体宋体，靠 serif-fan.css；不用 PMingLiU：它的标点只有半格宽，再收半个字就伸出边线 */
+  --bd: var(--hd);
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }
 /* 别处（顶栏登录、撕页页眉、今日页按钮）用 var(--zhu) 作实底配白字：在这些元素里 --zhu 取实底色，深色模式白字才够清楚 */
