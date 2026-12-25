@@ -304,7 +304,7 @@ export const legend = (rows: string) => `<p class="legend"><span class="nw">${se
 // 样子照官网介绍页（site/huangli/index.html）和 D-0046 第七节：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34；字重 400、600；圆角 4／10／12／16；按钮高 44 字 15，主按钮高 52 字 17。
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
 const CSS = `
-@font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-3ebe666a.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
+@font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-69f72b64.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
 @font-face{font-family:'WenguaDot';src:url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+2022}
 :root{--xuan:#f8f5ec;--card:#fffdf7;--mo:#211f1a;--mo-2:#4a453c;--mo-3:#665f52;--rule:rgba(31,28,23,.1);--rule-2:rgba(31,28,23,.18);--ji:#226243;--xiong:#9e382c;--jin:#805713;--zhu:#1d2c28;--on:#f8f5ec;--lu:#1d2c28;--ya:#f1ebdd;--ya-2:#cfcabb;--gold:#d8bd86;
 --song:'WenguaDot','WenguaSerifHeading','Noto Serif SC','Songti SC','Source Han Serif SC','STSong',serif;
