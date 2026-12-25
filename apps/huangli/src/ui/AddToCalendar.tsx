@@ -64,7 +64,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
-      return '在弹出的单子里选「日历」；没有的话先「存储到文件」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
+      return '在弹出的单子里选「日历」；没有的话先「存储到“文件”」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
     }
     if (inChat()) return `没能放进日历：这里打开的网页存不了文件。${TO_BROWSER}，再点一次就好。`; // 原来说「已下载」、还记成放过了，其实什么也没有
     const a = document.createElement('a');
