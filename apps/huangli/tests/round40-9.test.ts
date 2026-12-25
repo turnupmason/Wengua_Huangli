@@ -5,8 +5,9 @@ import { eventMonth } from '../server/almanac';
 import { dayFacts, baishiJi } from '../server/yuxiaji';
 import { GLOSS, JIANCHU_SAY, plainLine } from '../src/domain/plain';
 import { shichenOf } from '../server/shichen';
-import { JIESU, todayZiliao } from '../server/today-extra';
+import { JIESU, jiesuOf, todayZiliao } from '../server/today-extra';
 import { say } from '../src/domain/say';
+import { seasons } from '../src/domain/season';
 import { shenPlain } from '../src/domain/shenPlain';
 import { whyAsk } from '../src/domain/whyAsk';
 
@@ -166,5 +167,21 @@ describe('9.05 「《某某》说」照原书', () => {
     const s = say('这天是《造命宗镜集》说的「猖鬼日」，书说百事不宜，别的书没这说法，只提醒');
     expect(s).toContain('《鳌头通书》等书的猖鬼日是另外几天，只忌上任、应试');
     expect(doc('knowledge/zeri/B013/part4-丧葬与山向.md').includes('猖鬼败亡：戊辰 戊寅 戊子 戊午 辛巳 辛丑 己丑 己亥 庚戌 壬戌 丁卯，忌上官应试出兵')).toBe(true);
+  });
+});
+
+describe('9.04 节俗：各地不一样的照实说，各页说的一样', () => {
+  const S = seasons('2026-12-24', true), what = (k: string) => S.find((x) => x.key === k)!.what, day = (d: string, n: string) => jiesuOf(d).find(([k]) => k === n)![1];
+  it('正月初三、冬至、端午、小年：今日页的节俗和过年安排、提醒说的是同一件事', () => {
+    for (const w of ['赤狗日', '台湾、闽南习俗这天不出门拜年访客、不办喜事', '广东叫「赤口」，也不去拜年']) for (const t of [what('chusan'), day('2027-02-08', '赤狗日')]) expect(t).toContain(w);
+    for (const t of [what('dongzhi'), JIESU.冬至]) expect(t).toContain('北方多吃饺子，南方多吃汤圆'); // 闽南、台湾、潮汕也吃汤圆，不只江南
+    for (const t of [what('duanwu'), JIESU.端午节]) expect(t).toContain('赛龙舟');
+    for (const t of [what('xiaonian') + what('xiaonian2'), day('2027-01-30', '北方小年') + JIESU.祭灶日]) expect(t).toMatch(/南方多在.*廿四.*北方多在.*廿三/s);
+  });
+  it('除夕是正月初一的前一天（腊月只有廿九的年份也对），各处同一天', () => {
+    for (let y = 2025; y <= 2045; y++) {
+      const eve = seasons(`${y}-01-01`, true).find((x) => x.key === 'chuxi')!.date, next = new Date(Date.parse(eve) + 864e5).toISOString().slice(0, 10);
+      expect([y, dayFacts(eve).festival, dayFacts(next).lunarLabel]).toEqual([y, '除夕', '正月初一']);
+    }
   });
 });
