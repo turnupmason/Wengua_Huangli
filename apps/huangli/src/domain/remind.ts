@@ -29,8 +29,8 @@ export const bigSay = (x: Pick<DigestDay, 'd' | 'yi' | 'bad' | 'ok'>, say: strin
 };
 /** 一条四十五个字（r35h-1：平均 58 字、最长 100，她最想点的那个问题排在最后，锁屏看不到）。 */
 export const LINE = 45;
-/** 只留放得下的几句；大事、财神、避开、胎神那句不丢。 */
-const fitTo = (room: number, s: string) => { let n = room; return (s.match(/[^。？！]+[。？！]?/g) ?? []).filter((v) => /大事|财神|避开|胎神/.test(v) || (n -= v.length) >= 0).join(''); };
+/** 只留放得下的几句；大事、财神、避开、胎神、「要走的，几号好些」那句不丢。 */
+const fitTo = (room: number, s: string) => { let n = room; return (s.match(/[^。？！]+[。？！]?/g) ?? []).filter((v) => /大事|财神|避开|胎神|点开定下/.test(v) || (n -= v.length) >= 0).join(''); };
 /** 一句短的说法：冒号前那截；「小事放哪天」「平常事照常」不带。 */
 const PLAIN = /(顺|缓一缓|适合[^：。]+)：.*$/;
 export const headShort = (s: string): string => s.replace(PLAIN, '$1。').replace(/，(小事放|平常事|平常过|和宝宝照常|安心带宝宝).*$/, '。');

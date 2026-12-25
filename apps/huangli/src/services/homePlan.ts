@@ -366,7 +366,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     // 请完客第二天：趁还记得，谁随了多少记一笔（N19g-1）；那天已有别的（忌日、做七）就往后让。已经记过的不问
     const told = owesGift(x) && readAsk().gift !== x.date /* 首页点过「不用了」的 */, fed = feastOf(x)?.party ?? x.name, ask = (d: string) => (d === plus(x.date, 1) ? `昨天${fed}，谁随了多少？` : `${fed}办完了，谁随了多少？`);
     if (told && !dark(x) && (!asks(x.name, x.event) || answerOf(x))) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, move: ask, title: ask(plus(x.date, 1)), body: '趁还记得，点开记一笔，下回回礼好翻。', hash: giftHash(x.name, x.date) });
-    if (asks(x.name, x.event) && !answerOf(x) && !(readDrive().on && x.event === 'chuxing') /* 常跑车的不一趟趟问（N12-3） */) {
+    if (asks(x.name, x.event) && !answerOf(x) && !(readDrive().on && x.event === 'chuxing' && !ownTrip(x.date)) /* 常跑车的不一趟趟问（N12-3）；回老家、旅游照问 */) {
       const at = `${plus(x.date, 1)}T10:00`;
       if (dark(x)) { out.push({ rank: 1, at, title: '昨天那件事，办得怎么样？', body: '点开说一声。', hash: ASK_HASH }); continue; }
       out.push({ rank: 1, at, title: askSay(x.name, '昨天', x.sang, x.event), body: x.sang ? `${nextSangSay(plus(x.date, 1)) || '往后要记的日子，都在这儿替你记着'}。` : VAX.test(x.name) ? '点开说一声，下一针哪天也记上。' : `点开说一声。${told ? '谁随了多少，也趁记得记一笔。' : ''}` /* 不一定有下一件，不先许（r09d-2） */, hash: ASK_HASH });
