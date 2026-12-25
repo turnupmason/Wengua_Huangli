@@ -81,7 +81,7 @@ describe('6.10 小组件', () => {
     const fixed = [...swift.matchAll(/(?:configurationDisplayName|\.description|NSLocalizedString)\("([^"]+)"/g)].map((m) => m[1]);
     const got = Object.fromEntries([...readFileSync('ios/App/HuangliWidget/zh-Hant.lproj/Localizable.strings', 'utf8').matchAll(/^"([^"]+)" = "([^"]+)";$/gm)].map((m) => [m[1], m[2]]));
     expect(Object.keys(got).sort()).toEqual([...new Set(fixed)].sort());
-    for (const [a, b] of Object.entries(got)) expect(b, a).toBe(toFan(a));
+    for (const [a, b] of Object.entries(got)) expect(b, a).toBe(a === '周' ? '週' : toFan(a)); // 单独一个「周」字表里不转
   }, 120_000);
 
   it('家里的日子最后半个月才倒数；定好的明天、今天就办，写该做什么，不把同一件事写两遍', async () => {
