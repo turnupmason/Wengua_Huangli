@@ -11,6 +11,7 @@ import { leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
 import { EVENT_LIST, type AlmanacLeafData } from '../src/domain/almanacShared';
 import { isDay, leftSay } from '../src/domain/countdown';
+import { shown } from '../src/domain/errand';
 import { mineDays } from '../src/domain/digest';
 import { plus } from '../src/domain/familyDays';
 import { icsCalendar } from '../src/domain/ics';
@@ -136,7 +137,7 @@ describe('N32-20 锁屏那句和点开的首页第一句，说大事的范围一
       const home = dayLead(leafFor(x.d));
       for (const daily of ['21:00', '08:00']) {
         const n = notices({ daily }, `${plus(x.d, -2)}T22:00`, { days: [x], picked: [] })[0];
-        expect(scope(n.body), `${x.d} ${daily}｜首页：${home}｜通知：${n.body}`).toBe(scope(home));
+        expect(scope(n.body), `${x.d} ${daily}｜首页：${home}｜通知：${n.body}`).toBe(daily === '21:00' && !scope(n.body) ? '' /* 晚上那条先说明天适合什么，没点着他的事就不提大事（r35h-1） */ : scope(home));
         expect(n.body, x.d).not.toMatch(/别的不受影响|别的不用操心|(开业|签约|搬家|订婚|安床)[^。；]*另挑日子|去年明天/);
       }
       if (scope(home) === '大事') big++;
@@ -157,7 +158,7 @@ describe('N04h-1 卡上「到时会提醒你」写的日子，就是手机里真
   const gapOf = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
   /** 手机里排着的，点了这件名字的那几条（标题就是它，或并在别的那条末尾）。 */
   const named = (x: { name: string; date: string; sang?: boolean }) => phone.notices.map((n) => ({ at: local(new Date(n.schedule.at)), says: [n.title, ...n.body.split('。')] }))
-    .filter((n) => n.says.includes(leftSay(x.name, gapOf(x.date, n.at.slice(0, 10)), x.sang))).map((n) => n.at).sort();
+    .filter((n) => [x.name, shown(x.name)].some((v) => n.says.includes(leftSay(v, gapOf(x.date, n.at.slice(0, 10)), x.sang)))).map((n) => n.at).sort();
   it('每一件事、从后天到五个月以后，都对得上', async () => {
     const far = [2, 9, 21, 48, 75, 101, 126, 149], ids = EVENT_LIST.map((e) => e.id);
     let rung = 0;
@@ -342,7 +343,7 @@ describe('出车：头一句一个写法、一处算（r03h-2）', () => {
     expect(await talks()).toEqual(a);
     await syncRemind();
     const m = phone.notices.map((x) => `${x.title}|${x.body}`);
-    expect({ 多: m.filter((x) => !n.includes(x)), 少: n.filter((x) => !m.includes(x) && !/^昨天返程/.test(x) /* 说了常跑车的，不一趟趟问（N12-3） */) }).toEqual({ 多: [], 少: [] });
+    expect({ 多: m.filter((x) => !n.includes(x)), 少: n.filter((x) => !m.includes(x)) }).toEqual({ 多: [], 少: [] });
   }, 60_000);
   it.each([
     ['司机，周一到六、6 点 40 分走', { on: true, wd: '123456', t: '06:40' }, '06:30'],

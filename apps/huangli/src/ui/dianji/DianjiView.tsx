@@ -434,7 +434,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           {b.edition && <><dt>版本</dt><dd>{tidy(b.edition)}</dd></>}
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}书里的吉日多用干支写，今天是{dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历。</p>}
+        {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}{tidy(`书里的吉日多用干支写，今天是${dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历。`)}</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}

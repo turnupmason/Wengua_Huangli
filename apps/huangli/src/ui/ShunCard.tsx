@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
+import { CALENDAR_ONLY } from '../domain/flags';
 import { askDay, NOTE_MAX, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
 import { homeNow } from '../services/digest';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
@@ -37,7 +38,7 @@ export function ShunNote({ day }: { day: string }) {
   return (
     <form className="shun-note" onSubmit={(e) => { e.preventDefault(); keep(); }}>
       {was && <small>{tidyUser(`${Number(was.slice(5, 7))}月${Number(was.slice(8))}日写的：${all[was].n}`)}</small>}
-      <input aria-label="写一句（选填）" placeholder="写一句，明年今天给你看（选填）" maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} onBlur={keep} /* 写完没点「记下」就走开的，替他存下（05h-10） */ />
+      <input aria-label="写一句（选填）" placeholder="写一句，明年今天给你看" maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} onBlur={keep} /* 写完没点「记下」就走开的，替他存下（05h-10） */ />
       {!same && <button type="submit">记下</button>}
       {said && <small role="status">{said}</small>}
     </form>
@@ -65,8 +66,9 @@ export function ShunCard() {
       {!had && <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>}
       {err && <p role="alert">{tidy(err)}</p>}
       {x && !had && <ShunNote key={day} day={day} />}
+      {x && !had && !CALENDAR_ONLY && <a href="#/tuisuan/jiemeng">{withGo('昨晚做了梦？记一句')}</a>}
       {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${!birth && !/^黄历/.test(title) ? (askSide(jia) ? '上面点一下你是谁，才对得出准不准' : '填上生日才对得出准不准') /* 头一天就说（N03g-1） */ : title}`)}<span className="go" aria-hidden="true"> ›</span></a>}
-      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{withGo('好时辰可以放到桌面，不打开也看得到')}</a>}
+      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk"><span>{withGo('好时辰可以放到桌面，不打开也看得到')}</span></a>}
     </section>
   );
 }

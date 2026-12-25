@@ -140,14 +140,15 @@ it('剃胎头没有宝宝生日时，先问宝宝哪天出生，不先给日子'
 
 it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选', async () => {
   const { node } = setup('jiaqu', '2027-12-31', true, '2027-12', { bride: '卯', groom: '午' });
-  await waitFor(() => expect(node('.alm-calnote')?.textContent).toContain('本月没有宜婚嫁的日子'), { timeout: WAIT });
+  await waitFor(() => expect(node('.pick-sum-title')?.textContent).toMatch(/没有婚礼的好日子/), { timeout: WAIT }); // 第三十三批：结论挪到上面那张卡
   const year = node('.alm-year') as HTMLDetailsElement;
   year.scrollIntoView = vi.fn();
-  const button = Array.from(node('.alm-calnote')!.querySelectorAll('button')).find(b => b.textContent === '看全年周末');
+  const button = Array.from(node('.alm-calnote')!.querySelectorAll('button')).find(b => b.textContent === '看全年');
   expect(button).toBeDefined();
   fireEvent.click(button!);
   expect(year.open).toBe(true);
   const toggle = node('.alm-year .alm-year-wk button')!;
+  fireEvent.click(toggle);
   expect(toggle.getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(toggle);
   expect(toggle.getAttribute('aria-pressed')).toBe('false');
@@ -302,5 +303,5 @@ it('落在不宜的那天：总评下面接往后最近的好日子，点了就�
 });
 it('免费用户落在不宜的那天，本月没有好日子的指到预告里最近那一天（和预告同一天）', async () => {
   const { node } = setup('kaiye', '2026-12-23', false, '2026-12', { bride: '', groom: '' }, undefined, undefined, undefined, '2026-12-21T14:00:00Z');
-  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toMatch(/^最近的好日子：2027年4月5日（周一） ›。这天是清明/), { timeout: WAIT });
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toMatch(/^最近的好日子：2027年4月5日（周一） ›这天是清明/ /* 句号不再单独跟在箭头后面（34h-排2） */), { timeout: WAIT });
 });

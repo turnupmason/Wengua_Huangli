@@ -9,6 +9,7 @@ const go = (mode, date, name) => async (page, { settle }) => {
 const H = '#/tuisuan/shendan';
 module.exports = [
   { name: '结果-神诞-这一天-观音诞', hash: H, run: go('这一天', '2027-03-26') },
+  { name: '结果-神诞-这一天-文昌诞', hash: H, run: go('这一天', '2027-03-10') },
   { name: '结果-神诞-这一天-观音成道日', hash: H, run: go('这一天', '2027-07-22') },
   { name: '结果-神诞-这一天-正月初八连着几天', hash: H, run: go('这一天', '2027-02-13') },
   { name: '结果-神诞-这一天-小月月底', hash: H, run: go('这一天', '2026-09-10') },

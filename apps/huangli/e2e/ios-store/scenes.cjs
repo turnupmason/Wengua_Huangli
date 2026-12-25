@@ -15,7 +15,7 @@ const COUPLE = { cur: 0, sets: [{ name: '我们', birth: '1998-08-20', nvBirth: 
 const ELDERS = { cur: 0, sets: [{ name: '我家', kids: FAMILY.sets[0].kids, elders: FAMILY.sets[0].elders }] };
 const PICKED = { banjia: [DAY] };
 const SHEET = {
-  id: '20270329-0001', type: 'ruzhai', createdAt: '2027-03-29T01:41:00.000Z', office: '某某堂', master: '某师傅', client: '甲先生（虚构）', couple: null, print: { client: true, couple: true }, from: '2027-04', months: 2, finals: [],
+  id: '20270329-0001', type: 'ruzhai', createdAt: '2027-03-29T01:41:00.000Z', office: '某某堂', master: '某师傅', client: '甲先生', couple: null, print: { client: true, couple: true }, from: '2027-04', months: 2, finals: [],
   items: ['banjia', 'anchuang'], shan: { shan: '子', jian: '' }, zhuBirth: '1990-06-15', nvBirth: '1991-09-12',
   choices: { banjia: { date: DAY, hour: '未时（13–15 点，下午）', hourFrom: 'pick' }, anchuang: { date: DAY, hour: '酉时（17–19 点，傍晚）', hourFrom: 'pick' } },
 };
@@ -28,7 +28,7 @@ const SCENES = [
   { name: '6-典籍', free: true, hash: '#/today', act: async (h) => { location.hash = '#/dianji'; await h.wait(1500); await h.still(); } }, // App 冷启动一律先进今日页，再转过去
   { name: '7-办事清单', free: true, hash: '#/pick?e=banjia&m=2027-04', jia: FAMILY, picked: PICKED },
   { name: '8-分享图', free: true, hash: '#/today', jia: FAMILY, picked: PICKED, act: async (h) => { await h.tap(/^分享[图圖]片$/); await h.wait(2500); } },
-  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.wait(2500); await h.to('.ps-paper', 140); await h.wait(1500); } },
+  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.wait(2500); /* 红单带 zoom，WebKit 量出来的位置是放大过的；照上面那排按钮的底边滚 */ window.scrollTo({ top: h.find('.print-tools').getBoundingClientRect().bottom + scrollY - 124, behavior: 'instant' }); await h.still(); } },
   { name: '10-今日深色', free: true, dark: true, hash: '#/today', jia: ELDERS, picked: PICKED },
 ];
 /** 在页面里跑的那一段（整段转成字符串塞进去，不能用外面的变量）。 */

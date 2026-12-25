@@ -140,7 +140,7 @@ describe('页面接线（源码核对）', () => {
     expect(common).toContain('rank.skipped ?');
   });
   it('w9-B2、v4-B1：页顶「新娘」按这一页叫法', () => expect(pickSource).toContain('(nextGood ? <>{tidy(sayPage(gapSay))') /* 合主线 17–19 轮：外面套了 nearStatus ?? (…) */);
-  it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('老店年后开门照习俗开，不用挑，点那天看时辰。新店头一次开张：') /* D-0042 L06-4：老店、新店分两句 */);
+  it('z6-A1：开业页顶说初四到初八为什么不列', () => expect(pickSource).toContain('老店年后开门，照习俗开工就好，点那天看几点开门。新店头一次开张：') /* D-0042 L06-4：老店、新店分两句 */);
   it('Q7：页顶条考试先说照常去考', () => expect(pickSource).toContain('照常办` : goSay(tierOf(selJudged)))') /* 第十轮 p28-6：不带「另挑日子的：大凶」 */);
   it('N7：全年折叠的逗号随「点开看」收起（复审已去掉「点开看」，不再有落单的逗号）', () => expect(pickSource).not.toContain('<Shut t="，点开看'));
 });

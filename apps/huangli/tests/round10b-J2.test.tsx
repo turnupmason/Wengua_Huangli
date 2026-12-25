@@ -176,12 +176,12 @@ describe('今日页（组件）', () => {
 
   it('p15-N1、p28-N1、p01-N2：四件都不合适——满月写日期，其余给最近的一天，考试单独一行「照常考」（第十一轮 r01-12），都不画「大凶」', async () => {
     const r = await page('2026-12-22', { free: true, jia: JIAS.只填宝宝, often: ['chuxing', 'titou', 'qiyue', 'kaoshi'] });
-    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(4); expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
+    await waitFor(() => { expect(r.container.querySelectorAll('.today-quick .is-often b').length).toBe(5); /* 四件＋满月；考试另起一行 */ expect(T(r, '.today-quick .is-often b')).not.toMatch(/…/); }, { timeout: 8000 });
     const chips = [...r.container.querySelectorAll('.today-quick .is-often')].map((b) => b.textContent!);
     expect(chips[0]).toBe('满月1月8日');
     expect(chips.join('|')).not.toMatch(/大凶|未满月|看别天/);
-    expect(T(r, '.today-hero .today-often-tip')).toMatch(/考试：日子定了的照常考/);
-    expect(chips.filter((c) => /\d日(上吉|次吉|平)$|半年内没有$/.test(c)).length).toBeGreaterThanOrEqual(3);
+    expect(chips.at(-1)).toMatch(/^考试.*照常考$/); // 那一格自己写了，下面不再另说一句
+    expect(chips.filter((c) => /\d日 ?(上吉|次吉|平)$|半年内没有$/.test(c)).length, chips.join('|')).toBeGreaterThanOrEqual(3);
     expect(T(r, '.today-page')).not.toMatch(/点它挑时辰/);
   }, 30000);
 
@@ -196,7 +196,7 @@ describe('今日页（组件）', () => {
     const b = (await (await fetch('http://x/api/almanac', { method: 'POST', body: JSON.stringify({ kind: 'basis', date: '2027-01-23', event: 'banjia', ...(a.zhu ? { zhu: zhuWire(a.zhu) } : {}), ...(off ? { off } : {}) }) })).json()) as { hours: Parameters<typeof bestHours>[0]; judged?: { cautions?: string[] } };
     const { ban, win } = hourPlan('banjia', b.judged?.cautions as never, b.hours as never);
     expect([...zhis].sort()).toEqual(bestHours(b.hours, ban, win).hours.map((h) => h.zhi).sort());
-    expect(T(r, '.today-hours')).toMatch(/这个盘是平常办事用的；搬家、结婚、开业、理发的钟点不一样/);
+    expect(T(r, '.today-hours')).toMatch(/平常办事看这个盘，点一格看原因；搬家、结婚、开业、理发另有钟点/);
   }, 30000);
 
   it('免费：那天宜搬家的，首屏只说「搬家的钟点另看」，不给钟点', async () => {

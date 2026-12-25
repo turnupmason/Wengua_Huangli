@@ -1,6 +1,8 @@
 /* 今天顺不顺、今天和 TA、这一周（D-0043，按需加载）。颜色只用全站变量；格子里都写着字，不只靠颜色分。 */
 .app .shun-card { display: grid; gap: 8px; padding: 10px 0; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-align: left; }
 .app .shun-card :is(p, form) { margin: 0; }
+.app .shun-card.ta-line { gap: 0; padding: 0; }
+.app .shun-card.ta-line:has(> [aria-expanded='true']) { gap: 8px; padding-bottom: 10px; }
 .app .shun-card > a, .app .ta-add { box-sizing: border-box; min-height: 44px; padding: calc(22px - .75em) 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm) / 1.5 var(--sn); text-align: left; }
 .app .shun-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .app .shun-ask > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
@@ -12,6 +14,7 @@
 .app .shun-note button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); }
 .app .shun-note > small { flex: 1 0 100%; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .ta-form label { display: grid; gap: 4px; }
+.app .ta-form label:not(.ta-quiet) > span:first-child { font-weight: 600; }
 .app .ta-form input:not([type='checkbox'], [type='radio']) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); font: max(16px, var(--fs-md)) var(--sn); }
 .app .ta-form input:not([type='checkbox'], [type='radio'], .zh-in > input) { color: var(--mo); } /* 日期框没点进去时字是透明的，上面盖着中文（r35f-2：两行叠着印） */
 .app .ta-form .ta-quiet { grid-template-columns: 24px 1fr; align-items: center; min-height: 44px; }
