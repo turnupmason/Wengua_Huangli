@@ -73,7 +73,7 @@ describe('白事的家（D-0047 第 155 条）', () => {
     expect(sang.filter((x) => x.daily).length).toBeGreaterThan(40);
     expect(sang.find((x) => x.daily && x.d === '2027-01-01')!.s).toContain('元旦：新年头一天，放假歇一歇。');
     expect(sang.some((x) => /快过年了|过了腊八就是年/.test(x.s))).toBe(false);
-    expect(none.find((x) => x.daily && x.d === '2027-01-01')!.s).toContain('说声新年好');
+    expect(none.find((x) => x.d === '2027-01-01')!.s).toContain('年夜饭'); // 没有白事的，那天早上是「离除夕还有 35 天」那条
     expect(none.filter((x) => PUSH.test(x.s)).length).toBeGreaterThan(10);
   }, 600_000);
   it('首页跟着：元旦头一句只说放假，和通知同一句', async () => {
