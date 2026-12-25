@@ -270,7 +270,7 @@ ${alt(self).map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d2c28">
-<style>${CSS}</style>
+<style>${CSS}</style>${hant ? FAN : ''}
 <style id="night" media="(prefers-color-scheme: dark)">:root{--xuan:#171f1d;--card:#232e29;--mo:#f1ebdd;--mo-2:#d9d1c0;--mo-3:#bbb3a2;--rule:rgba(237,227,200,.12);--rule-2:rgba(237,227,200,.22);--ji:#83cda1;--xiong:#ff9181;--jin:#c9a86a;--zhu:#f1ebdd;--on:#171f1d}</style>
 <script>try{var t=localStorage.getItem('wengua.web.theme');if(t==='dark'||t==='light')document.getElementById('night').media=t==='dark'?'all':'not all'}catch(e){}</script>
 </head>
@@ -304,6 +304,11 @@ export const legend = (rows: string) => `<p class="legend"><span class="nw">${se
 
 // 样子照官网介绍页（site/huangli/index.html）和 D-0046 第七节：黑体 13／14／15／17，宋体 15／17／20／24，大标题 28／34；字重 400、600；圆角 4／10／12／16；按钮高 44 字 15，主按钮高 52 字 17。
 // 绿只给宜、吉，红只给忌、凶。弹性、网格排版的框里不直接放字（server/typeset.ts 会把字拆成几截）。tests/round40-7.test.ts 核字号、圆角。
+// 繁体标题的宋体（iPhone、安卓没有自带的）：和 App 繁体用同一份文件（scripts/build-ui-fonts.py），只写进繁体页，简体页一个字不多；省流量、网慢的不下，条件同介绍页。
+const FAN = `
+<style>@font-face{font-family:'WG Fan';src:url('/huangli/app/assets/fan-600-5caa9e6b.woff2') format('woff2');font-weight:600;font-display:swap}
+:root:lang(zh-Hant):not([data-local-fonts]){--song:'WenguaDot','Noto Serif TC','Songti TC','Source Han Serif TC','WG Fan','MingLiU','SimSun',serif}</style>
+<script>(function(n){if(n&&(n.saveData||/^(slow-2g|2g)$/.test(n.effectiveType)||n.downlink>0&&n.downlink<=2.5))document.documentElement.dataset.localFonts=''})(navigator.connection)</script>`;
 const CSS = `
 @font-face{font-family:'WenguaSerifHeading';src:url('/huangli/app/assets/topic-69f72b64.woff2') format('woff2'),url('/fonts/wengua-serif-heading.woff2') format('woff2');font-weight:600;font-display:optional}
 @font-face{font-family:'WenguaDot';src:url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+2022}
