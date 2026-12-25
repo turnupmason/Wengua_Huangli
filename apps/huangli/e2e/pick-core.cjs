@@ -21,7 +21,7 @@ if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本�
       return (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname);
     });
     assert(paths.some(x => x.includes('/PickView-')));
-    assert(!paths.some(x => /\/(kb|api|daily)\/|\/ProView-/.test(x)));
+    assert(!paths.some(x => /\/(kb|api|daily)\/|\/Pro(View|Home)-/.test(x)));
     const dates = async p => p.locator(cells).evaluateAll(list => list.map(e => e.dataset.date));
     const saved = await dates(first);
     assert(saved.length >= 28);

@@ -27,7 +27,7 @@ const options = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Shang
     const early = requests.filter(u => /\/almanac\/(day|ziliao)$|\/daily\//.test(u.pathname));
     assert.ok(early.length > 0);
     assert.ok(early.every(u => u.searchParams.get('d') === date || u.pathname.endsWith('/' + date + '.json')), '首屏未就绪时不抢取别的日期');
-    assert.ok(!requests.some(u => /\/(PickView|ProView|Tools|shareImage|Purchases|serif)-/.test(u.pathname)), '其他栏目和大字库未阻塞首屏');
+    assert.ok(!requests.some(u => /\/(PickView|ProHome|ProView|DianjiView|DianjiBook|ToolPage|shareImage|Purchases|serif)-/.test(u.pathname)), '其他栏目和大字库未阻塞首屏');
     release();
     await p.locator('.leaf-yiji').waitFor();
     await p.locator('.leaf-hours button').first().waitFor();
