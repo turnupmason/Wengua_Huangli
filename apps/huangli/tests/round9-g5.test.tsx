@@ -76,6 +76,8 @@ describe('T9 选日子搜索（18 个词）', () => {
     for (const q of ['办卡', '发朋友圈', '修车', '保养车']) expect(searchEvents(q).none, q).toMatch(/日常小事，不用挑日子/);
     expect(searchEvents('新生儿上户口').none).toMatch(/办证件、跑手续，不用挑日子/);
     expect(searchEvents('新生儿上户口').hits).toEqual([]);
+    for (const q of ['新生儿黄疸', '学生女装', '医生女儿']) expect(ids(q), q).not.toContain('qiusi'); // 「生儿」「生女」跨在两个词中间的，不当求子
+    for (const q of ['生儿子', '想生女儿', '生男生女']) expect(ids(q), q).toEqual(['qiusi']);
     expect(searchEvents('买股票').none).toMatch(/老黄历里没有写/);
     expect(searchEvents('买股票').hits).toEqual([]);
     expect(searchEvents('做美甲').hits[0].note).toMatch(/^「美甲」一般不用挑日子/);

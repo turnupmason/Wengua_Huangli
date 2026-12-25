@@ -32,7 +32,7 @@ describe('D-0023 第 23 点：约会表白一类给今日与出行两个出口',
     for (const q of ['纹眉', '纹绣']) expect(ids(q), q).toEqual(['titou']);
     for (const q of ['健身', '纹身', '分手']) {
       expect(ids(q), q).toEqual([]);
-      expect(searchEvents(q).none, q).toMatch(/老黄历里没有写/);
+      expect(searchEvents(q).none, q).toMatch(q === '分手' ? /黄历不管，照自己的心意来/ /* 第三十三批 C2：感情的事不劝、不替人定 */ : /老黄历里没有写/);
     }
   });
   it('Q-31：结婚纪念日不带去挑婚期', () => {

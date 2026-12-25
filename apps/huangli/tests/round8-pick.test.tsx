@@ -49,8 +49,8 @@ describe('U12 搜索：漏词、子串误配（只对到已有事项，D-0035 F4
     expect(searchEvents('去世').hits.map((h) => h.id)).not.toContain('chuxing'); /* 第十轮 p19-1：过世、去世直接给丧事几件 */ // 去世不当出行（第七轮修复的断言照旧）
     expect(searchEvents('三年').link?.href).toBe('#/tuisuan/zuoqi');
     for (const q of ['安胎', '待产']) expect(searchEvents(q).none, q).toMatch(/家有孕妇/);
-    expect(searchEvents('贴春联').none).toMatch(/照节俗办/);
-    expect(searchEvents('塔罗').none).toMatch(/不在黄历里/);
+    expect(searchEvents('贴春联').none).toMatch(/^除夕贴，是\d{4}年.*不用另挑/); // 第三十三批 H1、H2：节俗直接写公历哪天
+    expect(searchEvents('塔罗').none).toMatch(/子不问卜.*塔罗牌这里没有/); // 第三十三批 J2（r25h）
   });
   it('F42：抓周在周岁当天办，另挑日子按宴客开席', () => {
     expect(ids('抓周')).toEqual(['yanke']);
