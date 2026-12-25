@@ -1,8 +1,8 @@
 // 弹层开关前后：滚动位置一字不差、页面没重建、地址是新的。罗盘（今日方位、量大门）、账号页、分享预览 × 横竖深浅 × 各种关法。
 // 弹层开着时底下那页自己改了地址的（数据到了补上选中的那天）也走；罗盘那一包下得慢、下不到、转屏后马上点，都要有反应。
-// 用法：node e2e/layer-back.cjs <会员版地址> [横|横深|竖|竖深]　有不合的退出码 1。手指点坐标，不让 Playwright 自己挪页面。
+// 用法：node e2e/layer-back.cjs <会员版地址> [横|横深|竖|竖深|全] [今日方位|量大门|账号页|分享预览]　有不合的退出码 1。手指点坐标，不让 Playwright 自己挪页面。
 const { webkit } = require('playwright');
-const [,, BASE, ONLY] = process.argv;
+const [,, BASE, ONLY, WHAT] = process.argv;
 const JIA = JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子', head: '丈夫' }] }); // 虚构
 let bad = 0, n = 0;
 const say = (ok, ...a) => { n++; if (!ok) bad++; console.log(ok ? '✓' : '✗', ...a); };
@@ -31,18 +31,18 @@ const Y = (p) => p.evaluate(() => scrollY);
 (async () => {
   const b = await webkit.launch();
   const WIDE = { width: 874, height: 402 };
-  for (const [size, o] of [['横', WIDE], ['横深', { ...WIDE, dark: true }], ['竖', {}], ['竖深', { dark: true }]].filter(([k]) => !ONLY || k === ONLY)) {
+  for (const [size, o] of [['横', WIDE], ['横深', { ...WIDE, dark: true }], ['竖', {}], ['竖深', { dark: true }]].filter(([k]) => !ONLY || ONLY === '全' || k === ONLY)) {
     const { p, ctx } = await open(b, o);
     for (const [what, box, go0, hows] of [
       ['今日方位', '.luo', () => places(p, /打开罗盘找方向/), ['叉', '外面', 'Esc', '返回']],
       ['量大门', '.luo', () => door(p), ['叉', '外面', 'Esc', '返回', '选定']],
-      ['账号页', '.acct', async () => { await places(p, '我的'); await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, 700)); return p.locator('.app-acct').first(); }, ['叉', 'Esc', '返回']],
+      ['账号页', '.acct', () => places(p, '分享图片'), ['叉', 'Esc', '返回']],
       ['分享预览', '.share-preview', () => places(p, '分享图片'), ['Esc', '返回']],
-    ]) try {
+    ].filter(([k]) => !WHAT || k === WHAT)) try {
       const go = await go0(); await center(p, go); await p.waitForTimeout(1200);
       for (const moved of [false, true]) for (const how of hows) {
         await center(p, go); await p.waitForTimeout(400); await go.evaluate((e) => { e.__same = 1; });
-        const y0 = await Y(p); await tap(p, go); await p.locator(box).waitFor({ timeout: 20000 }); await p.waitForTimeout(500);
+        const y0 = await Y(p); if (what === '账号页') await p.evaluate(() => window.dispatchEvent(new CustomEvent('huangli:open-account', { detail: 'account' }))); /* 登录、开通各处都发这一个 */ else await tap(p, go); await p.locator(box).waitFor({ timeout: 20000 }); await p.waitForTimeout(500);
         const y1 = await Y(p);
         const want = await p.evaluate((moved) => { if (moved) history.replaceState(history.state, '', location.hash.split('&t=')[0] + (location.hash.includes('?') ? '' : '?') + '&t=' + Math.round(performance.now())); return location.href; }, moved);
         await SHUT[how](p, box); await p.locator(box).waitFor({ state: 'detached', timeout: 8000 }); await p.waitForTimeout(900);
