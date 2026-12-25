@@ -4,7 +4,7 @@
  * 免费：这个月、下个月、每格的依据天天看；再往后的月份给会员。
  */
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { tidy, tidyUser, withGo, Zw } from '../../tidy';
+import { Nw, tidy, tidyUser, withGo, Zw } from '../../tidy';
 import { openAccount } from '../../AccountFrame';
 import { CalendarButton } from '../../AddToCalendar';
 import { BirthInput, Direction } from '../../JiaCard';
@@ -36,6 +36,7 @@ const GO: Partial<Record<Key, [string, string]>> = {
   bed: ['#/pick?e=anchuang', '挪床挑个日子'],
   altar: ['#/pick?e=jisi', '上香、祭祖挑个日子'],
 };
+const STAR = { 真禄: '（管福禄）', 真马: '（管奔走）', 真贵人: '（管贵人帮忙）' };
 const doorOf = (shan: string) => menXiang(shan).dir;
 
 /** 平面图：外墙一圈粗线，大门开在朝的那一边。每格都能点。 */
@@ -82,7 +83,7 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
   return (
     <>
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
-      {!c.says.length && c.dig !== 'part' && <p className="wj-one">{tidy('这边书上没特别说什么，照常住。')}</p>}
+      {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
       {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
       {c.tip && <One bad s={c.tip} />}
       {dig?.key === 'no' && <One bad s={{ ...dig, why: `${why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早 ${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
@@ -105,7 +106,7 @@ function EachMonth({ home, today, full, next }: { home: Home; today: string; ful
   if (!hasNativeBridge()) return <CalendarButton label="每月换的那天说一声" name="我家九宫格" says={`放进手机日历：往后一年 12 条，换的那天上午 10 点响，头一条是${md(next.a)}。`} days={() => wojiaDays(home, today, full)} />;
   return (
     <span className="add-cal">
-      {r.fang && !say ? null : <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
+      {!r.fang && <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
       {(say || r.fang) && <small role="status">{tidy(say || `已经开了：${md(next.a)}上午 10 点说换到哪边。`)}{say === NO_NOTIFY ? <SettingsLink /> : <a href="#/tixing?to=fang">{withGo('改')}</a>}</small>}
     </span>
   );
@@ -174,7 +175,7 @@ export default function WojiaTool() {
           <Spend input={{ shan }} />
           {homes.length > 1 && <p className="alm-place-pick">哪一处：{homes.map((h) => <button key={h.name} type="button" aria-pressed={!pick && place === h.name} onClick={() => { setPlace(h.name); setPick(''); setOpen(''); }}>{h.name}</button>)}</p>}
           <div className="wj-when" role="group" aria-label="看哪个月">
-            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{span(j, year)}</span></button>)}
+            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{day(j.a, year)}–<Zw />{md(j.b)}</span></button>)}
           </div>
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看 ${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           <Plan w={w} shan={shan} open={open} onOpen={setOpen} />
@@ -220,7 +221,7 @@ export default function WojiaTool() {
           {w.move && !expecting(jia, today) && (
             <section>
               <h3 className="dj-h">挪床的好年份</h3>
-              <p className="wj-p">{tidyUser(`到${day(w.yearEnd, year)}为止，${w.move.who}的「${w.move.star}」${{ 真禄: '（管福禄）', 真马: '（管奔走）', 真贵人: '（管贵人相助）' }[w.move.star]}在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`)}</p>
+              <p className="wj-p">{tidy([`到${day(w.yearEnd, year)}为止，`, tidyUser(w.move.who), `的「${w.move.star}」`, <Nw key="m">{STAR[w.move.star]}</Nw>, `在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`])}</p>
               <p className="wj-go"><a className="dj-inline" href="#/pick?e=anchuang">{withGo('去挑安床的日子')}</a></p>
             </section>
           )}

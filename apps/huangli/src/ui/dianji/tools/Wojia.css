@@ -3,7 +3,7 @@
 .app .wj-ask > h2.dj-h { margin: 0; font: 600 var(--fs-xl)/1.4 var(--hd); }
 .app .wj-ask > p { margin: 6px 0 14px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .app .wj-ok { width: 100%; min-height: 48px; margin-top: 16px; border: 1px solid var(--zhu-bg); border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md)/1.4 var(--sn); cursor: pointer; }
-.app .wj-when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0; }
+.app .wj-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
 .app .wj-when button { min-height: 52px; padding: 6px 8px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); text-align: center; cursor: pointer; }
 .app .wj-when b { display: block; font: 600 var(--fs-md)/1.4 var(--sn); }
 .app .wj-when span { display: block; font: var(--fs-xs)/1.4 var(--sn); color: inherit; word-break: keep-all; } /* 折只在「–」后面折 */
@@ -57,7 +57,7 @@
 /* 320 宽、超大字：一格放不下四个字，改成一条一条，正中那条（大门朝哪）放最上面 */
 @media (max-width: 345px) {
   html[data-fs='3'] .app .wj-grid { grid-template-columns: minmax(0, 1fr); }
-  html[data-fs='3'] .app .wj-grid > button { grid-template-columns: 3em minmax(0, 1fr); gap: 0 8px; min-height: 0; border-inline-end: 0; border-block-end: 1px solid var(--rule-2); }
+  html[data-fs='3'] .app .wj-grid > button { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0 8px; min-height: 0; border-inline-end: 0; border-block-end: 1px solid var(--rule-2); }
   html[data-fs='3'] .app .wj-grid > button:last-child { border-block-end: 0; }
   html[data-fs='3'] .app .wj-grid > button > b { grid-row: 1 / span 5; }
   html[data-fs='3'] .app .wj-grid > button > span { grid-column: 2; }
