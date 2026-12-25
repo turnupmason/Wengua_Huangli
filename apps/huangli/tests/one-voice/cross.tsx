@@ -392,19 +392,21 @@ export const CROSS: Cross[] = [
   } },
   { id: '网页最好×App最好', say: '按月网页说的最好一天、等级、几点才能用，和 App 同月不同', group: 'W/P', samples: ['r07-3', 'r09-1', 'r27-4', 'r27-9', 'r33-1'], run: async ({ full }) => {
     const out: Hit[] = [];
-    // 头一句：头一个「几月几日（周几）＋等级＋只有几点能用」。网页取那个月的头一张卡（按事页一月一张），App 取月历上面那段预告
+    // 头一句：头一个「几月几日（周几）＋等级＋只有几点能用」。网页按月页取头一张卡，按事页取那个月那行，App 取月历上面那段预告
     const head = (t: string) => /(\d+)月(\d+)日（周.），?(上吉|次吉|平)(?:，?但?((?:接亲)?只有[^能]+能用))?/.exec(t.replace(/\s/g, ''));
     const say = (x: RegExpExecArray | null) => (x ? `${x[1]}月${x[2]}日 ${x[3]}${x[4] ? `，${x[4]}` : ''}` : '没说哪天');
     const ms = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05'];
-    for (const [slug, ev, pick] of [['banjia', 'banjia', [1, 4]], ['kaiye', 'kaiye', [0, 4]], ['chuxing', 'chuxing', [0, 2, 4]], ['qiyue', 'qiyue', [2, 4]], ['tiche', 'qiyue', [1, 2, 4]], /* 考试：App 不推哪天，只请人记下来（D-0042 L01-6） */ ['maifang', 'maifang', [0]]] as [string, EventId, number[]][]) {
-      const byEvent = slug === 'maifang';
+    for (const [slug, ev, pick] of [['banjia', 'banjia', [1, 4]], ['kaiye', 'kaiye', [0, 4]], ['chuxing', 'chuxing', [0, 2, 4]], ['qiyue', 'qiyue', [2, 4]], ['tiche', 'qiyue', [1, 2, 4]], /* 考试：App 不推哪天，只请人记下来（D-0042 L01-6） */ ['maifang', 'maifang', [0]], ['zhuangxiu', 'zhuangxiu', [0]]] as [string, EventId, number[]][]) {
+      const byEvent = slug === 'maifang' || slug === 'zhuangxiu';
       for (const m of ms.filter((_, i) => (byEvent ? i < 3 : true) && (full || pick.includes(i)))) {
         const p = zeri(byEvent ? slug : `${slug}/${m}`);
-        const card = [...p.el.querySelectorAll('section.card')].find((x) => !byEvent || x.querySelector('h2')?.textContent?.startsWith(`${m.slice(0, 4)}年${Number(m.slice(5))}月`));
+        // 按事页（第三十三批重做）：头一张卡只答最近哪天，各月收成一行一行（几月｜日子｜等级），不再一月一张卡
+        const li = byEvent ? [...p.el.querySelectorAll('.rows li')].find((x) => x.querySelector('.lab')?.textContent === `${Number(m.slice(5))}月`) : undefined;
+        const site = byEvent ? `${/^[^（]*（周.）/.exec(li?.querySelector('.yd')?.textContent ?? '')?.[0] ?? ''}${li?.querySelector('.seal')?.textContent ?? ''}${li?.querySelector('.only')?.textContent ?? ''}` : p.el.querySelector('section.card')?.textContent ?? '';
         const a = await monthPage(m, ev, '没填', false);
         // 结论卡（第十一轮）：头一行大字是日子和等级，「只有几点能用」在它下面的小字里
         const row = a.el.querySelector('.pick-sum-row'), app = row ? `${row.querySelector('span')!.textContent}，${/但?(接亲)?只有[^能]+能用/.exec(row.querySelector('small')!.textContent!)?.[0] ?? ''}` : a.el.querySelector('.alm-teaser')?.textContent ?? '';
-        const [w, x] = [say(head(card?.textContent ?? '')), say(head(app))];
+        const [w, x] = [say(head(site)), say(head(app))];
         if (w !== x) out.push({ at: `${m} ${slug === 'tiche' ? '提车' : nameOf(ev)}`, a: ['网页头一句', w], b: ['点进 App 头一句', x] });
       }
     }

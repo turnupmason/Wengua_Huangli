@@ -411,7 +411,7 @@ main p a.btn{text-decoration:none}
 .chips :is(a,span[aria-current]){display:inline-block;padding:9.5px 14px;border:1px solid var(--rule-2);border-radius:10px;background:var(--card);line-height:23px;color:var(--mo);white-space:nowrap}
 .chips span[aria-current]{border-color:var(--zhu);background:var(--zhu);color:var(--on);font-weight:600}
 .months .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.months .chips :is(a,span){display:block;padding-inline:2px;text-align:center}
+.months .chips li>*{display:block;padding-inline:2px;text-align:center}
 .pager{display:flex;justify-content:space-between;gap:16px}
 
 .cta{margin-top:24px}
