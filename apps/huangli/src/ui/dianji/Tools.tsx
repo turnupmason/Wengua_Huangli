@@ -61,6 +61,7 @@ import XiufangTool from './tools/XiufangTool';
 import DonggongTool from './tools/DonggongTool';
 import BenmingTool from './tools/BenmingTool';
 import HehunTool from './tools/HehunTool';
+import WojiaTool from './tools/WojiaTool';
 import QimingTool from './tools/QimingTool';
 import './toolResults.css';
 import { backTo } from './FoldEnd';
@@ -1560,6 +1561,7 @@ function ToolOf({ id }: { id: string }) {
   // 坐向工具换一套「我家」就重新带入（朝向、生日都按新的一套）；起名只用孩子生日按钮，不必重来
   if (id === 'qiming') return <QimingTool />;
   if (id === 'zuoxiang') return <ZuoxiangTool key={store.cur} />;
+  if (id === 'wojia') return <WojiaTool key={store.cur} />;
   if (!CALENDAR_ONLY && id === 'jiemeng') return <DreamTool />;
   if (id === 'riqi') return <DayTool />;
   if (id === 'nianjing') return <YearTool />;

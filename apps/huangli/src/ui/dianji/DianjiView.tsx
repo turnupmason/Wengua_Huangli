@@ -50,6 +50,7 @@ export const TOOLS = [
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '看两人合不合得来', books: ['《八字合婚》', '《剋择讲义》', '《臞仙肘后神枢》', '《鳌头通书》'] },
   ...(CALENDAR_ONLY ? [] : [{ id: 'jiemeng', group: 'ri', label: '解梦', text: '梦见什么，是什么意思', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] }] as const), // 见 domain/flags.ts
   { id: 'riqi', group: 'ri', label: '古书论日', text: '几部老书怎么说某一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》', '《宝宝起名实用宝典》'] }, // 末一本：数九那句点了名（f30-5：正文点名的书都进页脚）
+  { id: 'wojia', group: 'fang', label: '我家九宫格', text: '哪边放书桌，床头朝哪，哪边先别动工', books: ['《协纪辨方书》', '《备急千金要方》', '《梦林玄解》', '《鳌头通书》', '《永宁通书》', '《选择求真》', '《诹吉便览》', '《造命宗镜集》', '《永吉通书》'] },
   { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '某天和我家朝向合不合', books: ['《协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', group: 'ri', label: '古书论年', text: '属相、年景、年俗', books: ['《地母经》', '《黄帝内经·素问》', '《协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
   { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '大门开哪边、水从哪来', books: ['《铅弹子》', '《永吉通书》', '《罗经解定》', '《地理正宗》'] },
@@ -853,13 +854,14 @@ function TuisuanHome({ ent }: { ent: EntitlementState }) {
   const group = (id: string, label: string, list: readonly (typeof TOOLS)[number][]) => (
     <section key={id} className="dj-tools" aria-labelledby={`tg-${id}`}>
       <h2 id={`tg-${id}`} className="dj-h dj-tools-h">{label}</h2>
-      {id === 'fang' ? (
-        // 第十轮 p22-8：房子五项合成一张卡，点开再列；从里面一项返回时照旧开着
+      {id === 'fang' ? (<>
+        {cards(list.filter((t) => t.id === 'wojia')) /* 天天能看、不用动工的一张图，露在外面 */}
+        {/* 第十轮 p22-8：房子五项合成一张卡，点开再列；从里面一项返回时照旧开着 */}
         <details className="dj-tools-fold" open={opened().includes('fang')} onToggle={(e) => keepOpened('fang', e.currentTarget.open)}>
           <summary><b>开门、安灶、动工方位</b><small>{tidy(phrases('大门、灶台、修房动工，看方位和日子'))}</small></summary>
-          <div className="dj-tools">{cards(list)}</div>
+          <div className="dj-tools">{cards(list.filter((t) => t.id !== 'wojia'))}</div>
         </details>
-      ) : cards(list)}
+      </>) : cards(list)}
     </section>
   );
   // 第十轮复测 p05-N4 p08-N7：解梦、合婚用过也列；第十一轮 r22-10：「刚用过」收成一行字，下面各项位置不变、不重复摆卡片

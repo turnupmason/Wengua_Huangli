@@ -108,7 +108,7 @@ function chuyouRuns(days: readonly (readonly [string, string])[]): [string, stri
   return out;
 }
 /** 有白话解释的名字带上解释；没有的也点名，不只说「有 1 个凶神」；名字吓人的照 SOFT。 */
-const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
+export const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   if (g === 'kong') return '没有吉神，也没有凶神';
   const all = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
   const kind = g === 'ji' ? '吉神' : '凶神';

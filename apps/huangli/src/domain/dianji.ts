@@ -28,14 +28,14 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
-export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
+export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui', 'wojia']);
 /** 每天能免费用几次（D-0038 第 1 条、D-0039）；不在里面的每项一共 1 次。改次数只改这里，说法跟着变（TOOL_FREE、trialNote、freeTag）。 */
-export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1 };
+export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1, wojia: 1 };
 export const DAILY_TOOLS = new Set(Object.keys(DAILY_COUNT));
 /** 每天免费的里头，这几样当天可以随便改、随便重看，不再扣（第十轮复测 p02-N3；第十一轮 r01-1：眼跳填错时辰就要付钱；宿曜从今日页点进来不扣）。 */
-export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */]);
+export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */, 'wojia' /* 这个月、下个月的图天天看；再往后的月份在页里给会员 */]);
 /** 免费能用几次，一句说全：推算首页、开通页同一句。 */
-export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期天天免费；其余每项免费 1 次，当天随便改`;
+export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期、我家九宫格天天免费；其余每项免费 1 次，当天随便改`;
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function trialMap(): Record<string, number | string> {
   try {
