@@ -80,7 +80,7 @@ export { hunDownSay };
 export function hehunHead(g: number, n: number, b: number, noWed: boolean): string {
   const [yi, ok] = noWed ? ['', ''] : ['，宜婚', '，可以结婚'];
   const heed = `${b}\u00a0项要留意`;
-  if (!b) return !g ? `两人八字平常，没有冲克${ok}` : g * 2 >= n ? `两人八字相合${yi}` : `两人八字还不错，没有不合的${ok}`;
+  if (!b) return !g ? `两人八字平常，没有不合的${ok}` : g * 2 >= n ? `两人八字相合${yi}` : `两人八字还不错，没有不合的${ok}`;
   if (g > b) return g * 2 >= n ? `两人大体相合，${heed}${yi}` : `两人八字还不错，${heed}${ok}`;
   return g === b ? '有合的也有要留意的，两人处得来最要紧' : g ? '几种合婚法说法不一，两人处得来最要紧' : n > b * 2 ? `大多平常，${heed}，两人处得来最要紧` : '要留意的多一些，两人处得来最要紧';
 }

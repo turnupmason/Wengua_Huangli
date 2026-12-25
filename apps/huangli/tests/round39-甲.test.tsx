@@ -39,7 +39,7 @@ async function outlets(tag: string, ls: Record<string, unknown>): Promise<Out> {
     const p = await see('#/today', { jia: JIA, member: true, ls, tag: `${tag}${d}` });
     o.今日[d] = p.lines.map(Z);
     o.首句[d] = Z(p.el.querySelector('.leaf-sum')?.textContent);
-    o.节俗[d] = [...p.el.querySelectorAll('#lore-jiesu')].map((x) => Z(x.textContent)).join('');
+    o.节俗[d] = [...p.el.querySelectorAll('#lore-jiesu p')].map((x) => '节俗' + Z(x.textContent)).join('');
   }
   at('2027-01-29T10:00');
   o.提醒页 = (await see('#/tixing', { jia: JIA, member: true, ls, tag })).lines.map(Z).join('\n');

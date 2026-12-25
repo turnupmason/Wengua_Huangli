@@ -58,11 +58,11 @@ struct Almanac: Decodable {
     static func blank(_ data: Almanac?, _ date: Date) -> Day {
         let c = (data?.calendar ?? Calendar(identifier: .gregorian)).dateComponents([.year, .month, .day, .weekday], from: date)
         let names = ["日", "一", "二", "三", "四", "五", "六"]
-        let zhou = data?.days.first?.w.prefix(1) ?? "周" // 繁体的资料里写「週」
-        return Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", s: nil, o: nil, g: nil, e: nil, y: nil, j: nil, r: nil, yi: [], ji: [])
+        let zhou = (data?.days.first?.w ?? NSLocalizedString("周", comment: "")).prefix(1) // 繁体的资料里写「週」
+        return Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", s: nil, o: nil, g: nil, e: nil, y: nil, j: nil, q: nil, r: nil, yi: [], ji: [])
     }
     /// 没有这天的资料（没打开过 App，或很久没打开）：说怎么才有。
-    static func ask(_ data: Almanac?) -> String { data?.say.stale ?? "打开问卦•黄历，这里就有今天的黄历" }
+    static func ask(_ data: Almanac?) -> String { data?.say.stale ?? NSLocalizedString("打开问卦•黄历，这里就有今天的黄历", comment: "") }
     /// 「搬家还有 12 天」「明天：搬家」「今天：搬家」，天数和 App 今日页一样。
     func countdown(_ date: Date) -> String? {
         next(date).map { $0.n == 0 ? "\(say.today)\($0.name)" : $0.n == 1 ? "\(say.tomorrow)\($0.name)" : "\(say.left)\($0.name)\(say.more) \($0.n) \(say.day)" }

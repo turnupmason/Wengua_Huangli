@@ -1,5 +1,5 @@
 /** 第 15 组：跟着手机转的罗盘（2026-12-24，30 天走查 p04）。 */
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FANG8, aligned, degOf, fangOf, follow, readingOf, shanOf, turnSay, turnTo, type Orient } from '../src/domain/compass';
 import { SHAN_RING, menXiang } from '../src/domain/almanacShared';
@@ -243,6 +243,26 @@ describe('打开罗盘的钮', () => {
     expect($('.luo')).toBeTruthy();
     act(() => history.back());
     await waitFor(() => expect($('.luo')).toBeNull());
+  });
+
+  it('「看方位怎么来的」：退完才过去，只去一次；写不进历史（Safari 限次）也去得了', async () => {
+    phone();
+    const from = vi.fn(() => expect(history.state?.luopan).toBeUndefined());
+    render(<CompassGo title="罗盘" from={from}>财神</CompassGo>);
+    const go = async () => {
+      fireEvent.click(screen.getByRole('button', { name: '财神' }));
+      await waitFor(() => expect($('.luo-from')).toBeTruthy());
+      fireEvent.click($('.luo-from')!);
+    };
+    await go();
+    await waitFor(() => expect(from).toHaveBeenCalledTimes(1));
+    const full = vi.spyOn(history, 'pushState').mockImplementation(() => { throw new Error('SecurityError'); });
+    await go();
+    await waitFor(() => expect(from).toHaveBeenCalledTimes(2));
+    full.mockRestore();
+    act(() => void window.dispatchEvent(new PopStateEvent('popstate'))); // 以后别处的返回不再把它叫出来
+    await act(() => new Promise((ok) => setTimeout(ok, 30)));
+    expect([from.mock.calls.length, $('.luo')]).toEqual([2, null]);
   });
 
   it('量大门：填进去的是朝向背后那一山，八个大方向里那一方亮着', async () => {

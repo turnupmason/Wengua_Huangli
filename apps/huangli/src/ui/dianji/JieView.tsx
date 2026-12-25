@@ -2,7 +2,9 @@
 import { useState, type ReactNode } from 'react';
 import { nowClock } from '../../domain/almanacShared';
 import { currentLang, toJian } from '../../domain/fanti';
-import { JIE, SHU, jieHash, jieKey, jieNext, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
+import { HOW } from '../../domain/guonian';
+import { mdOf } from '../../domain/familyDays';
+import { JIE, SHU, jieDates, jieHash, jieKey, jieNext, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
 import { tidy, tidyUser, withGo } from '../tidy';
 import { phrases } from './answer';
 import { JIAN_KEY } from './Markdown';
@@ -21,6 +23,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
       <header className="dj-head">
         <h1>古书里的{k ?? '节日'}</h1>
         <p className="pro-intro">{k ? phrases(jieWhen(k, today)) : tidy(asked ? '这个日子，收的书里没有写到。看看别的：' : '过节、交节气那天，古人做什么，书里怎么写。')}</p>
+        {k === '小年' && <p className="pro-intro">{tidy(`怎么过：送灶君、扫尘，傍晚以后送就好。${HOW.xiaonian}`)}<a href="#/guonian">看过年安排<span className="go" aria-hidden="true"> ›</span></a></p>}
       </header>
       {k && (
         <section className="pro-card" aria-label={`${k}的原话`}>
@@ -61,5 +64,7 @@ export function JieToday() {
 /** 检索的是节日、节气：结果上面先给那一屏。 */
 export function JieFound({ q }: { q: string }) {
   const k = jieKey(q);
-  return k ? <a className="dj-continue" href={jieHash(k)}><b>古书里的{k}</b><span>{tidy(`${new Set(JIE[k].map((x) => SHU[x[0]][0])).size} 部书、${JIE[k].length} 条原话，一屏看全`)}</span><small>›</small></a> : null;
+  // 搜「祀灶」「灶神」的，要的是哪天、怎么过（第四轮补件 2）
+  const zao = k === '小年' ? `北方 ${jieDates(k, nowClock().day).map(mdOf).join('，南方 ')}。怎么过、` : '';
+  return k ? <a className="dj-continue" href={jieHash(k)}><b>{zao ? '祭灶、小年' : `古书里的${k}`}</b><span>{tidy(`${zao}${new Set(JIE[k].map((x) => SHU[x[0]][0])).size} 部书、${JIE[k].length} 条原话，一屏看全`)}</span><small>›</small></a> : null;
 }

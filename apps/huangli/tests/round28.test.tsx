@@ -122,10 +122,10 @@ describe('页面', () => {
     at('2026-12-30', 21);
     const ls = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1990-08-14', nvBirth: '1992-03-03' }] }, 'huangli.picked.v1': { zhuangxiu: ['2026-12-25'] } };
     // 过年停工那三个星期不算工期（N24g-1）：两个月的从 3月18日列起，原来是 2月23日
-    expect((await see('#/pick?e=banjia', { tag: '28-reno', member: true, ls })).txt).toMatch(/从3月18日列起[\s\S]*\n3月29日（周一） 次吉\n/);
+    expect((await see('#/pick?e=banjia', { tag: '28-reno', member: true, ls })).txt).toMatch(/从3月18日列起[\s\S]*\n2027年3月29日（周一） 次吉\n/);
     const quick = { ...ls, 'huangli.nextask.v1': { 工期: '30' } };
-    expect((await see('#/pick?e=banjia', { tag: '28-reno1', member: true, ls: quick })).txt).toMatch(/当前\s*3月6日（周六）：次吉[\s\S]*从1月25日列起/);
-    expect((await see('#/pick?e=banjia', { tag: '28-reno2', member: true, ls: quick, act: async (c) => { await tap(/^‹$|上个?月/)(c); await tap(/^‹$|上个?月/)(c); } })).txt).toMatch(/当前\s*1月25日/);
+    expect((await see('#/pick?e=banjia', { tag: '28-reno1', member: true, ls: quick })).txt).toMatch(/从1月25日列起，头一个好日子在3月[\s\S]*\n3月6日（周六），搬家入宅：次吉\n/);
+    expect((await see('#/pick?e=banjia', { tag: '28-reno2', member: true, ls: quick, act: async (c) => { await tap(/^‹$|上个?月/)(c); await tap(/^‹$|上个?月/)(c); } })).txt).toMatch(/\n1月25日（周一），搬家入宅：/);
   }, 90_000);
   it('没填生日、刚办完一件的，App 里问要不要每晚说一声（N03f-1）', async () => {
     at('2026-12-24', 18); vi.stubGlobal('Capacitor', { isNativePlatform: () => true });

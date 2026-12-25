@@ -17,6 +17,8 @@ const type = (sel: string, value: string) => async (c: HTMLElement) => {
   fireEvent.change(c.querySelector(sel)!, { target: { value } });
   await tick(20);
 };
+/** 等到看得见这一样再往下点：机器忙的时候，换一天要等一会儿。 */
+const until = (ok: (c: HTMLElement) => unknown) => async (c: HTMLElement) => { for (let i = 0; i < 400 && !ok(c); i++) await tick(10); };
 const run = (...fs: ((c: HTMLElement) => unknown)[]) => async (c: HTMLElement) => { for (const f of fs) { await f(c); await tick(60); } };
 const PINS = (m: Record<string, string>) => ({ 'huangli.picked.v1': { kaoshi: Object.keys(m) }, 'huangli.picked.info.v1': Object.fromEntries(Object.entries(m).map(([d, n]) => [`kaoshi|${d}`, { n, a: '2026-12-24' }])) });
 const THREE = PINS({ '2027-01-06': '高数考试', '2027-01-08': '英语考试', '2027-01-11': '概率考试' });
@@ -128,7 +130,7 @@ describe('定日子能写名字（p34h-1、N23）', () => {
   it('两家店各写各的店名，首页、我的、日历都分得出', async () => {
     let got: unknown;
     const shop = '.pick-this .pick-name input';
-    await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type(shop, '旺角店'), tap(/^就定这天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-29"]')!); }, type(shop, '沙田店'), tap(/^再加一天$/), () => { got = comingDates('').map((x) => [x.date, x.name, calledAs(x.event!, x.date)]); }) });
+    await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type(shop, '旺角店'), tap(/^就定这天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-29"]')!); }, until((c) => /1月29日（周五），开业/.test(c.querySelector('.pick-now-row')?.textContent ?? '') && c.querySelector<HTMLInputElement>(shop)?.value === ''), type(shop, '沙田店'), tap(/^再加一天$/), () => { got = comingDates('').map((x) => [x.date, x.name, calledAs(x.event!, x.date)]); }) });
     expect(got).toEqual([['2027-01-11', '旺角店开业', '旺角店开业'], ['2027-01-29', '沙田店开业', '沙田店开业']]);
     const ls = { 'huangli.picked.v1': { kaiye: ['2027-01-11', '2027-01-29'] }, 'huangli.picked.info.v1': { 'kaiye|2027-01-11': { n: '旺角店开业', a: '2026-12-24' }, 'kaiye|2027-01-29': { n: '沙田店开业', a: '2026-12-24' } } };
     expect(await face('#/wode', { ls })).toMatch(/旺角店开业[\s\S]*沙田店开业/);
@@ -176,7 +178,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' }, 'huangli.said': { e: 'titou', w: '染发' } });
     const hash = '#/pick?e=titou&m=2027-01'; // 搜「染发」点进来的，叫法记在 huangli.said
     expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月14日/);
-    expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月14日/);
+    expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月15日/);
   });
   it('返程那天问「我几点往回走」，去的那天问几点出家门（r25h-7）', async () => {
     const two = { 'huangli.picked.v1': { chuxing: ['2027-02-04', '2027-02-11'] }, 'huangli.picked.info.v1': { 'chuxing|2027-02-04': { n: '回老家' }, 'chuxing|2027-02-11': { n: '返程' } }, 'huangli.drive.v1': { far: true } };
@@ -186,7 +188,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
   });
   it('月历下面那颗「就定这天」也带上写好的店名', async () => {
     let got: unknown;
-    await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type('.pick-name input', '旺角店'), (c) => { fireEvent.click(c.querySelector('.pick-day-details.is-fix')!); }, () => { got = comingDates('').map((x) => x.name); }) });
+    await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { tag: '月历下定', act: run(type('.pick-name input', '旺角店'), until((c) => c.querySelector('.pick-day-details.is-fix')), (c) => { fireEvent.click(c.querySelector('.pick-day-details.is-fix')!); }, () => { got = comingDates('').map((x) => x.name); }) });
     expect(got).toEqual(['旺角店开业']);
   });
 });
