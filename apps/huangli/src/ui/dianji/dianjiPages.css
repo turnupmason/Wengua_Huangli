@@ -117,7 +117,7 @@
 .jie-list p { margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .jie-list blockquote { margin: 4px 0 0; font: var(--fs-lg)/1.8 var(--bd); color: var(--mo); }
 .jie-list a { display: inline-block; padding: 11px 0; color: var(--mo-3); text-decoration: none; }
-.jie-list small { display: block; font: var(--fs-sm)/22px var(--sn); }
+.jie-list small { display: block; font: var(--fs-sm)/1.6 var(--sn); }
 .jie-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .jie-acts button { min-height: 48px; padding: 0 18px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .jie-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
