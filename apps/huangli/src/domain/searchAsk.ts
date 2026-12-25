@@ -21,7 +21,7 @@ const TODAY: Go = { href: '#/today', label: '看今日宜忌' };
 const REMIND: Go = { href: '#/tixing?to=moon', label: '前一晚提醒我' };
 
 const WEEK = '日一二三四五六';
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}）`;
 /** 从 now 那天起（含当天）下一个农历 m 月 d 日，公历写法；m 给 0 是每个月，月给 12、日给 30 是除夕。闰月不算。表里没有的年份给空。
  * 不用浏览器自带的农历：它把 2027 年春节算成 2 月 7 日（实为 6 日）。 */

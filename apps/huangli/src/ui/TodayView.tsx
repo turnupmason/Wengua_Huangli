@@ -65,6 +65,7 @@ const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今�
 const GoChunk = lazyRetry(() => import('./WeekGo').then((m) => m.WeekGo), '这一周怎么安排');
 const NianChunk = lazyRetry(() => import('./WeekGo').then((m) => m.GuonianGo), '过年安排');
 const ShunChunk = lazyRetry(() => import('./ShunCard').then((m) => m.ShunCard), '今天顺不顺');
+const AsksChunk = lazyRetry(() => import('./CommonAsk').then((m) => m.default), '常问的');
 const ForMeAheadChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMeAhead), '今天对你');
 
 /** 今天、明天、昨天（第四轮 H-23）。 */
@@ -707,6 +708,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐
   const [wideMq] = useState(() => typeof matchMedia === 'function' ? matchMedia('(min-width: 1000px)') : null);
   const [wide, setWide] = useState(wideMq?.matches ?? false);
+  const [asksOpen, setAsksOpen] = useState(false);
   useEffect(() => {
     if (!wideMq?.addEventListener) return;
     const update = () => setWide(wideMq.matches);
@@ -727,9 +729,15 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
       </ul>
     </details>
   );
+  const asks = (
+    <details className="zl-item" onToggle={(e) => { if (e.currentTarget.open) setAsksOpen(true); }}>
+      <summary>{tidy([<b>常问的</b>, '诸事不宜能不能出门、冲了怎么办、几部书听谁的'])}</summary>
+      {asksOpen && <AsksChunk />}
+    </details>
+  );
   // 过了 23 点就是明天的子时：时辰盘整张换明天的
   const late = eve && clock.h === 23 && zt?.date === tm;
-  const folds = z ? <TodayFolds date={date} z={z} hz={late ? zt! : z} tail={basis} /> : basis;
+  const folds = z ? <TodayFolds date={date} z={z} hz={late ? zt! : z} tail={<>{asks}{basis}</>} /> : basis;
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   // 手机上先折起（第三轮 H-07：整页太长）；复审 g1-17：电脑上也先折起，不比撕页还长、抢主角；上面「更多」点了会打开
   // 复审 g1-27：手机上排在「最近好日子」下面，不沉到整页最底
@@ -1223,7 +1231,7 @@ function TodayFolds({ date, z, hz = z, tail }: { date: string; z: AlmanacZiliao;
   const jinfu = st && { id: 'jinfu', title: '金符九星', now: soft ? `${st.name}值日，古书说办大事不吉。` /* 通读 A34：几件事列在看依据里，不说两遍 */ : `${st.name}值日${st.text ? `：${st.text}` : ''}。`, rows: [['这天', f!.star], ...(soft ? [['古书说', `${st.text}。`]] : [])] as [string, string][], src: '《玉匣记》金符经九星值日' };
   const wang = f?.wangxiang && { id: 'wangxiang', title: '旺相', now: explainWangxiang(f.wangxiang) || f.wangxiang, rows: [['这天', f.wangxiang]] as [string, string][], src: '' };
   return (
-    <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年">
+    <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年、常问的">
       <details className="zl-item">
         <summary>{tidy([<b>{tidy("各时辰好坏的原因")}</b>, tidy('每个时辰为什么好、为什么不好') /* 复审 g1-8：折叠本身就是点开，不写「点开看」 */])}</summary>
         <div className="zl-body">
