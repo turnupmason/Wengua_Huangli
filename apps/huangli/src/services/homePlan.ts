@@ -19,7 +19,7 @@ import { inMourning, seasonHour, seasons, seasonSay, type Season } from '../doma
 import { isSang } from '../domain/plain';
 import { hushed, isSecret } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
-import { apiBase, fetchHour, fetchOften, tzName } from './api';
+import { fetchHour, fetchOften, readCalendar, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, homeNow, mineHours } from './digest';
 import { driveDays, driveSays, goAt, readDrive, trips } from './drive';
@@ -217,7 +217,7 @@ export async function dayHours(dates: string[]): Promise<Record<string, string |
   const near = Object.fromEntries((await digest().catch((): DigestDay[] => [])).map((d) => [d.d, d.h ?? '']));
   const far = [...new Set(dates)].filter((d) => !(d in near)).sort().slice(0, 16);
   const tzn = tzName(nowClock().day);
-  const more = far.length ? await fetch(`${apiBase()}/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then(async (r) => (r.ok ? Object.fromEntries(Object.entries(((await r.json()) as { days?: Record<string, PackedHours> }).days ?? {}).map(([d, x]) => [d, mineHours(x).h ?? ''])) : {})).catch(() => ({})) : {};
+  const more = far.length ? await readCalendar<{ days?: Record<string, PackedHours> }>(`/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then((r) => Object.fromEntries(Object.entries(r.days ?? {}).map(([d, x]) => [d, mineHours(x).h ?? '']))).catch(() => ({})) : {};
   return { ...near, ...more };
 }
 /** 忌日、做七那天几点上香：和「选日子」祭祀那天同一个钟点，到处只有这一个答案（N26f-1：排期、提醒、首页三个说法）。没有好钟点的给空，取不到的不给。 */

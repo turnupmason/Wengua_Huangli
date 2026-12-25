@@ -15,7 +15,7 @@ const VERDICT: Record<Tone, string> = { ji: '算好兆头', xiong: '算要留点
 const BODY = ['眼跳', '耳鸣', '耳热', '面热', '肉颤', '心惊'];
 
 export default function ZhanyanTool() {
-  const [form, setForm] = useDraft<F>('zhanyan', useSaved<F>() ?? { sign: '', zhi: zhiNow() });
+  const [form, setForm] = useDraft<F>('zhanyan', useSaved<F>() ?? { sign: '', zhi: zhiNow() }, '', undefined, { zhi: zhiNow() });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Zhan | null>(null);
   const { fail, ok, at } = useBad();

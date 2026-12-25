@@ -26,7 +26,7 @@ import { WORK } from './reno';
  * 「从这台设备清掉」清 mine、near、cache，留 device、pro。以 * 结尾的是一类键。
  */
 export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'cache'> = {
-  'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
+  'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.jia.bad': 'cache' /* 读不懂的那份原样放着（jia.ts），清掉这台设备时一起清 */, 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
   'huangli.remind.v1': 'mine', 'huangli.qiming.fav.v1': 'mine', 'huangli.asks': 'mine', 'huangli.dreams': 'mine',
   'huangli.wang': 'mine', 'huangli.fen': 'mine', 'huangli.zuoqi': 'mine', 'huangli.couple': 'mine', 'huangli.hunGz': 'mine',
   'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine', 'huangli.drive.v1': 'mine', 'huangli.follow.v1': 'mine', 'huangli.gifts.v1': 'mine', 'huangli.hush.v1': 'mine',

@@ -31,7 +31,7 @@ const infos = () => readJson(INFO) as Record<string, Info>;
 /** 以前一件事存一个日期（字符串），照读。 */
 export function readPicked(): Picked {
   return Object.fromEntries(Object.entries(readJson(KEY)).filter(([e]) => EVENT_LIST.some((v) => v.id === e))
-    .map(([e, v]) => [e, [...new Set((Array.isArray(v) ? v : [v]).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort()]).filter(([, ds]) => ds.length));
+    .map(([e, v]) => [e, [...new Set((Array.isArray(v) ? v : [v]).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d))))].sort()]).filter(([, ds]) => ds.length));
 }
 function save(event: EventId, dates: string[], name?: string): boolean {
   const { [event]: old = [], ...rest } = readPicked();
@@ -40,11 +40,15 @@ function save(event: EventId, dates: string[], name?: string): boolean {
   // 换了一天，旧的那天放进过手机日历：记在新的这天上，说到删了为止（r12-N1）
   const left = old.find((d) => !dates.includes(d) && infos()[`${event}|${d}`]?.c) ?? old.map((d) => infos()[`${event}|${d}`]?.o).find((x) => x && !dates.includes(x));
   for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { ...(name ? { n: name } : {}), a: nowClock().day, ...(left ? { o: left } : {}) };
+  const was = localStorage.getItem(KEY);
   try {
     // 只有一天的仍存成一个日期，旧版也读得懂
     localStorage.setItem(KEY, JSON.stringify(Object.fromEntries((Object.entries(all) as [EventId, string[]][]).map(([e, ds]) => [e, ds.length > 1 ? ds : ds[0]]))));
     localStorage.setItem(INFO, JSON.stringify(info));
-  } catch { return false; }
+  } catch {
+    try { if (was === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, was); } catch { /* 原来就存得下的 */ }
+    return false; // 说没存下，就真的一样没动
+  }
   window.dispatchEvent(new Event(EVT));
   // 定下时就记住等级，以后改了「我家」好对；断网记不下的，下次打开今日页再记
   if (dates.length) void pickChanges().catch(() => {});

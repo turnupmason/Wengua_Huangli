@@ -16,7 +16,7 @@ import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '../../services/knowledge';
-import { AlmanacLock, lazyRetry, useRemote } from '../common';
+import { AlmanacLock, lazyRetry, useNetOnce, useRemote } from '../common';
 import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, SHI_RUN } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { dayGz } from '../../domain/ganzhi';
@@ -789,6 +789,8 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   // 已开通会员的点「重试」取到状态后就不限次数
   // 2026-12-24：还在核对的，没用过免费的先开着，不等那一下（核对完是会员的，那句「免费 1 次」自己收掉）；上次是会员的也先开着，要服务器给的那几步照旧由服务器核
   const trial = (ctx.ent === 'free' || ctx.ent === 'error' || (ctx.ent === 'checking' && !tried && !wasMember())) && TRIAL_TOOLS.has(id);
+  // 下面结果没取到、已经给了「重试」的，上面这句先收着（一页只说一遍，点一次一起再取）
+  const entNet = useNetOnce(ctx.ent === 'error' && !REDO_TOOLS.has(id) /* 天天免费、随便改的，和会员没关系 */ && Error(), 1);
   if (!t) return <TuisuanHome ent={ctx.ent} />; // 没有这一项（含 App 首版不带的三项的老链接）：落到推算首页
   return (
     <div className="dj-page dj-toolpage">
@@ -798,7 +800,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
         <ToolIntroCard id={t.id} text={t.text} books={t.books} />
       </header>
-      {ctx.ent === 'error' && !REDO_TOOLS.has(id) /* 天天免费、随便改的，和会员没关系 */ && (
+      {ctx.ent === 'error' && !REDO_TOOLS.has(id) && entNet && (
         <p className="alm-state is-error" role="status">
           刚才没连上，先按免费的算；开过会员的，点重试。
           <button type="button" onClick={ctx.retry}>重试</button>

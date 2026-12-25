@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
+import { retryAll, useNetOnce } from '../common';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaCard';
 import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia';
@@ -88,19 +89,27 @@ export function noteBirth(p: Typed) {
   const who = p.birth <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}` ? 'me' : 'kid';
   typed[who] = { ...(typed[who]?.birth === p.birth ? typed[who] : {}), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)) } as Typed;
 }
-/** link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。 */
-export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>) {
+/**
+ * link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。
+ * here：默认填今天、此刻的那几格。没自己改过的不存，画的时候填当时的：开着过了零点、问到一半走开、隔天再回来，算的都是现在。
+ */
+export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>, here?: T extends string ? string : Partial<T>) {
   const trial = useContext(TrialCtx);
+  const live = trial?.saved === undefined && !trial?.spent ? here : undefined;
+  const rest = (v: T): T => {
+    if (live === undefined || typeof live !== 'object') return v === live ? undefined as T : v;
+    return Object.entries(live).every(([k, x]) => v[k as keyof T] === x) ? Object.fromEntries(Object.entries(v as object).filter(([k]) => !(k in live))) as T : v;
+  };
   const [value, setValue] = useState<T>(() => {
     const draft = drafts.get(id);
     const base = trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
-    return !link || trial?.spent ? base : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
+    return !link || trial?.spent ? rest(base) : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
   });
   const update = (v: T) => {
-    if (!trial?.spent) drafts.set(id, { value: v, scope });
-    setValue(v);
+    if (!trial?.spent) drafts.set(id, { value: rest(v), scope });
+    setValue(rest(v));
   };
-  return [value, update] as const;
+  return [typeof live === 'object' ? { ...live, ...value } : value ?? live as T, update] as const;
 }
 /** 今日页点过来带着的那一天（#/tuisuan/suyao?d=2026-12-28）；没有就是空。 */
 export const linkDay = () => {
@@ -173,7 +182,8 @@ function BusySay({ busy }: { busy: boolean }) {
 /** 要先取资料的推算，放在结果区里一直挂着：没取到就说是网络，就地重试；重试时也有话（第十一轮 D 组复走退回）。 */
 export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
   const [again, setAgain] = useState(false);
-  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); }}>重试</button></p>;
+  useNetOnce(net && !busy && Error(), 0);
+  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); retryAll(); }}>重试</button></p>;
   return busy && again ? <p className="alm-state">正在查…</p> : null;
 }
 

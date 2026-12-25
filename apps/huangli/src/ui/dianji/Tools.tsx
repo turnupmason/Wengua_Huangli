@@ -129,7 +129,7 @@ function DreamTool() {
   const [lib, setLib] = useState<ZiLib | 'net' | null>(null);
   const [zg, setZg] = useState<ZhougongEntry[] | 'net' | null>(null);
   const [baihua, setBaihua] = useState<Record<string, string>>({});
-  const [dreamDate, setDreamDate] = useState(() => nowParts().date);
+  const [dreamOn, setDreamDate] = useState<string>(), dreamDate = dreamOn ?? nowParts().date; // 没改过的一直是今天：昨晚开着没关，早上记的不会落在昨天
   const [shared, setShared] = useState('');
   const [zhun, setZhun] = useState<number[]>([]);
   const [pick, setPick] = useState('');
@@ -562,8 +562,8 @@ export const jieSay = (date: string): string[] => jielingOf(date).map((x) => {
   return x.text.startsWith('按') ? `${nm}（一说）` : nm;
 });
 function DayTool() {
-  const [now] = useState(nowParts);
-  const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date);
+  const now = nowParts();
+  const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date, '', undefined, now.date);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | 'bad' | null>(null);
   const [more, setMore] = useState<BookEntry[]>([]);
@@ -1024,7 +1024,7 @@ const NOON_TAG = new RegExp(`，(?:${[...new Set([...ZHI].map(hourTag))].join('|
 /** 还能挑的日子：往后的，或今天下午五点以前；晚上不叫人换成今天（r17-N2）。 */
 const later = (d: string) => ((c) => d > c.day || (d === c.day && c.h < 17))(nowClock());
 function ZuoxiangTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts();
   const [jia] = useJia();
   const [sel] = usePlace(jia);
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
@@ -1037,7 +1037,7 @@ function ZuoxiangTool() {
   const blank = { shan: start?.shan ?? (places.length ? '' : lastShan()), place: start?.name ?? '', birth: leadBirth(jia) ?? lastBirth('me')?.birth ?? '', event: shopEv(start?.name), date: now.date, time: '', set: jia.name ?? '' };
   const saved = useSaved<typeof blank>();
   const otherSet = zxOtherSet(saved, jia);
-  const [form, setForm] = useDraft('zuoxiang', saved && !otherSet ? saved : blank, JSON.stringify([jia.name, start, leadBirth(jia)]));
+  const [form, setForm] = useDraft('zuoxiang', saved && !otherSet ? saved : blank, JSON.stringify([jia.name, start, leadBirth(jia)]), undefined, { date: now.date });
   // D-0022 第 30 点（D-16、I-03）：免费也能试 1 次，走免费的试用接口（那一天的依据和那个月最前的五天）
   const trial = useContext(TrialCtx);
   const [ran, setRan] = useState<typeof form | null>(null);

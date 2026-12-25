@@ -10,7 +10,7 @@ import { ZHI } from '../../../domain/ganzhi';
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
 import { Bad, BadTime, Form, Live, ShareBar, Spend, TrialCtx, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
-import { goodSay, noHourSay, useOften } from '../../common';
+import { goodSay, noHourSay, useNetOnce, useOften } from '../../common';
 import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { bestHour } from '../../../services/homePlan';
@@ -81,10 +81,10 @@ function Compass({ res }: { res: Chuxing }) {
 }
 
 export default function ChuxingTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts(), trial = useContext(TrialCtx);
   // 选日子里定了哪天出门的，自动带入，也不再叫他另挑（r08-31-2）
   const [trips] = useState(() => openDates(now.date).filter((x) => x.event === 'chuxing').map((x) => x.date)), fixedTrip = trips[0];
-  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ? fixedTrip : useContext(TrialCtx) ? '' : now.date /* 第十轮 p30-6：免费只有一次，日子空着请人自己选，别一点就用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' });
+  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ? fixedTrip : trial ? '' : now.date /* 第十轮 p30-6：免费只有一次，日子空着请人自己选，别一点就用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' }, '', undefined, fixedTrip || trial ? undefined : { date: now.date });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Chuxing | null>(null);
@@ -96,6 +96,7 @@ export default function ChuxingTool() {
   const tier = ran ? often.tierOn('chuxing') : undefined;
   // 第三十批：选日子的结论取不到（断网）就说取不到，不拿出行专书的说法顶在大字上
   const off = !tier && often.failed, [again, setAgain] = useState(0);
+  useNetOnce(!!ran && off && Error(), 0); // 结果里说了没连上，页头那句就收着
   // 已经过去的日子不再叫人改期，也不推荐日子
   const past = !!ran && ran.date < now.date;
   // 第十一轮 r22-1：不是好日子的，顺手给往后半个月里最近的好日子（同一份等级），不用一天天试

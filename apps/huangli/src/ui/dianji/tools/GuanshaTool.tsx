@@ -76,7 +76,7 @@ function why(h: Hit, book: string) {
 
 export default function GuanshaTool() {
   const [jia] = useJia();
-  const [now] = useState(nowParts);
+  const now = nowParts();
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
   const k0 = kids[kids.length - 1];
   /** 「我家」里填的预产期：还没出生的不查。 */

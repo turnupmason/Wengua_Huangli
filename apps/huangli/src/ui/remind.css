@@ -1,5 +1,5 @@
 /* 提醒页（#/tixing）。字号、颜色用全站变量，卡片同今日页。 */
-.app .remind-page { display: grid; gap: 14px; max-width: 680px; margin: 0 auto; padding-bottom: 24px; }
+.app .remind-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 680px; margin: 0 auto; padding-bottom: 24px; }
 .remind-card { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
 .app .remind-card h2 { margin: 0; font: 600 var(--fs-lg) / 1.4 var(--hd); color: var(--mo); text-wrap: wrap; } /* 两行时在逗号后断，不拆成「30 天｜了，」 */
 .remind-note { margin: 0; font: var(--fs-sm) / 1.6 var(--sn); color: var(--mo-3); }

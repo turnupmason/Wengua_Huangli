@@ -46,6 +46,7 @@
 .app .shun-page .home-rows li b a { padding-inline: 7px; margin-inline: -7px; } /* 两个字的「考试」也好点中，字不挪地方 */
 .app .shun-day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
 .app .shun-thing { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: baseline; }
+@media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .app .shun-thing { grid-template-columns: minmax(0, 1fr); } } /* 「12月25日（周五）」比右边那格还宽，压出卡片（f33 8.06） */
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .app .shun-picks a + small { margin-left: 8px; }
 .shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }

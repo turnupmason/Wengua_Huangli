@@ -20,10 +20,11 @@ import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
-import { lazyRetry, Opening } from './common';
+import { lazyRetry, Opening, retryAll } from './common';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
 import { afterFirstView, backgroundDelay } from '../services/startup';
+import { useNow } from '../services/now';
 import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
@@ -162,14 +163,14 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         ...(q.get('lz') && e === 'jiaqu' ? { cert: q.get('lz') === '1' } : {}), // 官网「领证」进来的（r15-11），只列工作日；0 是婚礼（两件都放着的，点哪件开哪件）
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
-        ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
+        ...(q.get('p') ? { place: [...q.get('p')!].slice(0, 40).join('') } : {}),
         // 为谁办（第四轮 E-16、B-15、B-23）：孩子的出生年干支，或 self（一个人）、丈夫、妻子；长辈已不在（B-29）。刷新、分享不丢
         // 第五轮 E-32：同一年生的第二个孩子后面带序号（如「丙午2」）
         ...(/^([甲乙丙丁戊己庚辛壬癸]?[子丑寅卯辰巳午未申酉戌亥][2-9]?|self|丈夫|妻子)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
         ...(q.get('wg') === '1' ? { noWengGu: true } : {}),
         ...(q.get('fm') === '1' ? { noFumu: true } : {}),
         ...(isDay(q.get('af')) ? { after: q.get('af')! } : {}),
-        ...(q.get('n') ? { name: q.get('n')!.slice(0, 8) } : {}),
+        ...(q.get('n') ? { name: [...q.get('n')!].slice(0, 8).join('') } : {}),
       },
     };
   }
@@ -340,6 +341,7 @@ export function App() {
   });
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
   const [nav, setNav] = useState(0);
+  useNow('hour');
   const ent = useEntitlement();
   const user = useAccount();
   // 官网价格卡带 join=1 来：直接打开开通页（第四轮 D-16：少走「今日 → 选日子 → 锁卡 → 开通」几步）
@@ -517,21 +519,21 @@ export function App() {
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
           <Suspense fallback={<Opening name="今日黄历" />}>
-            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', d === nowClock().day ? '#/today' : `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (
           <Suspense fallback={<Opening name="选日子" />}>
-            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
+            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={retryAll} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
           </Suspense>
         )}
         {route.page === 'pro' && (
           <Suspense fallback={<Opening name="日课单" />}>
-            <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
-        {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={ent.refresh} /></Suspense>}
+        {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={retryAll} /></Suspense>}
         {route.page === 'shun' && <Suspense fallback={<Opening name="顺不顺" />}><ShunView /></Suspense>}
         {route.page === 'zhou' && <Suspense fallback={<Opening name="这一周" />}><WeekView /></Suspense>}
         {route.page === 'renqing' && <Suspense fallback={<Opening name="人情账" />}><GiftsView /></Suspense>}
@@ -540,12 +542,12 @@ export function App() {
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>
-            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
         {route.page === 'dianji' && (
           <Suspense fallback={<Opening name="典籍" />}>
-            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
       </PageBoundary></main>

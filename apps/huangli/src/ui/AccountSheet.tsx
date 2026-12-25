@@ -485,7 +485,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   return (
     <div className="acct-me">
       <div className="acct-who">
-        {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
+        {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>}
         <div>
           <p className="acct-name">{tidy(name)}</p>
           <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && '，', PROVIDER[user.provider] ?? '问卦账号'])}</p>
