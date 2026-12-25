@@ -1,5 +1,5 @@
 // 介绍页体检：字号、字重、行距、字距、圆角各有几种；点得到的够不够 44；横向出不出屏；段尾剩不剩一两个字；行首有没有不该在行首的标点、行首的开括号顶没顶到左边线；词从中间断没断；并排的两栏齐不齐；
-// 专页、更新记录也能查：URL 换成那一页，加 QUICK=1 NOASK=1（第三十三批）。
+// 专页、更新记录也能查：URL 换成那一页，加 QUICK=1 NOASK=1；一次查很多页：PAGES=zeri/,zeri/banjia,app/gengxin（接在 URL 后面），只印不合规矩的（第三十三批）。
 // 图有没有宽高、是不是大太多；键盘能不能走完、焦点看不看得见；标题层级。规矩照 docs/decisions/0046 第七节，介绍页自己的那一套写在下面 ALLOW 里。
 // 用法（先照 intro-serve.cjs 开好预览）：node docs/site/intro-audit.cjs [输出目录]
 //   环境变量：URL=http://127.0.0.1:6431/huangli/  W=320,375,402,768,1280  DARK=1  OPEN=1（折叠都展开再量）  CHECK=1（有不合规矩的退出码 1）  QUICK=1（只量排版，不量页面跳动和键盘）  FAN=1（繁体）  NOASK=1（不逐个点首屏十六件事）
@@ -44,7 +44,7 @@ const measure = () => {
   }
   // 段尾孤字、行首标点：一行一行量
   for (const blk of document.querySelectorAll('main p, main li, main dd, main summary, main h1, main h2, main h3, main h4, main figcaption, main td, main th')) {
-    if (!seen(blk) || blk.querySelector('p, li, dd, h1, h2, h3, h4, table, details, img') || /flex|grid/.test(getComputedStyle(blk).display)) continue; // 弹性排版的块里是几样东西，不是一段话
+    if (!seen(blk) || blk.querySelector('p, li, dd, h1, h2, h3, h4, table, details, img') || [blk, blk.childElementCount === 1 && blk.firstElementChild].some((x) => x && /flex|grid/.test(getComputedStyle(x).display))) continue; // 弹性排版的块里是几样东西，不是一段话
     const tw = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT), rows = new Map();
     for (let n; (n = tw.nextNode());) if (!n.parentElement.closest('.shu')) for (let i = 0; i < n.data.length; i++) {
       if (/\s/.test(n.data[i])) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getClientRects()[0]; if (!q || !q.width) continue;
@@ -59,7 +59,7 @@ const measure = () => {
     if (!/center|right|end/.test(bs.textAlign)) for (const x of rows.values()) { const [l, ch, w, f] = x.cs.reduce((a, b) => (b[0] < a[0] ? b : a)); if (/[（「『《〈【]/.test(ch) && Math.abs(l - x0 + (w > f * 0.75 ? f / 2 : 0)) > f * 0.2) out.flush.push(`${say(blk)} 「${x.cs.map((c) => c[1]).join('').slice(0, 8)}」差 ${R(l - x0 + f / 2)}`); }
     if (ls.length < 2) continue;
     const last = ls[ls.length - 1].replace(/[\s，。、；：！？）」』》”’.,;:!?)›]/g, '');
-    if (CJK.test(last) && [...last].length <= 2 && !blk.closest('.cmp, .more, .ask-list, .tomes' /* 对照表的格子；很窄时四个字的格子有意折成两行各两个字；书封下面只写朝代 */)) out.orphan.push(`${say(blk)} 末行「${ls[ls.length - 1]}」`);
+    if (CJK.test(last) && [...last].length <= 2 && !blk.closest('.cmp, .more, .ask-list, .tomes, .zoo' /* 对照表的格子；很窄时四个字的格子有意折成两行各两个字；书封下面只写朝代；生肖一格里日期、星期居中排两行 */)) out.orphan.push(`${say(blk)} 末行「${ls[ls.length - 1]}」`);
     ls.slice(1).forEach((l) => { if (/^[，。、；：！？）」』》”’]/.test(l)) out.lineStart.push(`${say(blk)} 行首「${l.slice(0, 4)}」`); });
   }
   // 词从中间断：每个字块里的字逐个量位置，记下每个折行点（前后两个字紧挨着、后一个字落到下一行）；是不是断在词中间回到 Node 里用分词判（见下面 midWord）
@@ -80,7 +80,7 @@ const measure = () => {
     const gc = getComputedStyle(blk), room = blk.clientWidth - parseFloat(gc.paddingLeft) - parseFloat(gc.paddingRight);
     if (breaks.length) out.wraps.push({ at: path(blk), tag: blk.tagName.toLowerCase(), text, breaks, ws, room });
     // 段尾孤字再量一遍：上面那一遍按整块量，清单一条里正文后面另起一行的小字会把正文的末行盖住；这里按「中间没隔着别的块」的一截一截量
-    if (/flex|grid/.test(getComputedStyle(blk).display) || blk.closest('.cmp, .more, .ask-list, .tomes') || !blk.closest('main')) continue;
+    if (/flex|grid/.test(getComputedStyle(blk).display) || blk.closest('.cmp, .more, .ask-list, .tomes, .zoo') || !blk.closest('main')) continue;
     let run = []; for (const x of [...g, null]) {
       if (x) { if (x.top != null) run.push(x); continue; }
       const rows = []; for (const c of run) { const mid = (c.top + c.bottom) / 2, r = rows.find((y) => mid > y.top && mid < y.bottom); if (r) r.s += c.ch; else rows.push({ top: c.top, bottom: c.bottom, s: c.ch }); }
@@ -110,7 +110,7 @@ const measure = () => {
       const box2 = whole ?? r;
       if (!inline && (box2.height < 43.5 || box2.width < 43.5)) out.tap.push(`${say(el)} ${R(box2.width)}×${R(box2.height)}`);
     }
-    if (el.matches('img')) { const need = el.getAttribute('width') && el.getAttribute('height'); const k = el.naturalWidth / (r.width * 3); if (!need) out.img.push(`${el.getAttribute('src')} 没写宽高`); if (!el.alt && !el.closest('a')?.textContent.trim()) out.img.push(`${el.getAttribute('src')} 没有 alt`); if (k > 1.6) out.img.push(`${el.getAttribute('src')} 原图 ${el.naturalWidth} 宽，页面上只用 ${R(r.width)}（三倍屏的 iPhone 要 ${R(r.width * 3)}）`); }
+    if (el.matches('img')) { const need = el.getAttribute('width') && el.getAttribute('height'); const k = el.naturalWidth / (r.width * 3); if (!need) out.img.push(`${el.getAttribute('src')} 没写宽高`); if (!el.alt && !el.closest('a')?.textContent.trim()) out.img.push(`${el.getAttribute('src')} 没有 alt`); if (k > 1.6 && !el.closest('a[download]') /* 点了就下载原图的 */) out.img.push(`${el.getAttribute('src')} 原图 ${el.naturalWidth} 宽，页面上只用 ${R(r.width)}（三倍屏的 iPhone 要 ${R(r.width * 3)}）`); }
     if (el.matches('h1, h2, h3, h4')) out.heads.push(`${el.tagName.toLowerCase()} ${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}`);
   }
   // 两栏并排的齐不齐（第三轮）：月度、年度逐行同一条线起头；价格清单分两栏时，两栏最后一格的字高低差不超过一行；
@@ -168,7 +168,31 @@ const judge = (m) => [
   ...m.tap.map((x) => '不够 44：' + x), ...m.over.map((x) => '出屏：' + x), ...m.orphan.map((x) => '段尾孤字：' + x), ...m.lineStart.map((x) => '行首标点：' + x), ...m.flush.map((x) => '行首括号没顶到左边线：' + x), ...midWord(m).map((x) => '词从中间断：' + x), ...m.pair.map((x) => '并排对不齐：' + x), ...m.img.map((x) => '图：' + x), ...m.focus.map((x) => '焦点看不见：' + x),
   ...(m.width > m.vw ? [`整页比屏宽：${m.width} > ${m.vw}`] : []),
 ];
+// 专页一次查很多页：一个浏览器从头开到尾，不合规矩的一句印一次，写明有几页、举一页
+async function manyPages(pages) {
+  const b = await webkit.launch(); let bad = 0;
+  for (const w of WS) {
+    const c = await b.newContext({ viewport: { width: w, height: w < 700 ? 800 : 900 }, colorScheme: process.env.DARK ? 'dark' : 'light', locale: process.env.FAN ? 'zh-TW' : 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block' });
+    const p = await c.newPage(), found = new Map(); let cuts = 0;
+    await p.goto(URL_ + (process.env.FAN ? '?lang=zh-Hant' : ''), { waitUntil: 'load' }); // 不拆的行话、虚字两张表在介绍页里，server/typeset.ts 照抄
+    const [terms, func] = await p.evaluate(() => [window.keepRanges?.terms?.(), window.keepRanges?.func?.()]);
+    for (const at of pages) {
+      const res = await p.goto(URL_ + at + (process.env.FAN ? '?lang=zh-Hant' : ''), { waitUntil: 'load' });
+      if (process.env.OPEN) await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+      await p.evaluate(() => document.fonts.ready);
+      const m = await p.evaluate(measure); Object.assign(m, { vw: w, terms, func }); cuts += m.wraps.reduce((k, x) => k + x.breaks.length, 0);
+      for (const x of [...(res.status() === 200 ? [] : [`打不开：${res.status()}`]), ...judge(m)]) (found.get(x) ?? found.set(x, []).get(x)).push(at);
+    }
+    bad += found.size;
+    console.log(`\n== ${w} 宽${process.env.DARK ? ' 深色' : ''}${process.env.FAN ? ' 繁体' : ''} ${pages.length} 页，${cuts} 个折行点，不合规矩 ${found.size} 种`);
+    for (const [x, at] of [...found].sort((a, z) => z[1].length - a[1].length)) console.log(`  ✗ ${at.length} 页（${at[0]}） ${x}`);
+    await c.close();
+  }
+  await b.close();
+  if (process.env.CHECK && bad) process.exit(1);
+}
 (async () => {
+  if (process.env.PAGES) return manyPages(process.env.PAGES.split(',').map((x) => x.trim()).filter(Boolean));
   const b = await webkit.launch(); let bad = 0; const all = {};
   for (const w of WS) {
     const c = await b.newContext({ viewport: { width: w, height: w < 700 ? 800 : 900 }, colorScheme: process.env.DARK ? 'dark' : 'light', locale: process.env.FAN ? 'zh-TW' : 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block' });
