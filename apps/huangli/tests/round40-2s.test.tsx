@@ -319,8 +319,9 @@ describe('入股、六曜、采访（K4、K5、G4）', () => {
     const say = (q: string) => searchEvents(q, NOW).none!.replace(`「${q}」`, '');
     for (const q of w('入股 融资 参股 众筹')) { const r = searchEvents(q, NOW); expect(say(q), q).toBe(say('投资')); expect(ids(r), q).toEqual(['qiyue']); expect(r.hits[0].note, q).toBe(searchEvents('投资', NOW).hits[0].note); }
   });
-  it('六曜说完没收，给典籍里讲它怎么来的那一段', () => {
-    for (const q of w('六曜 大安 友引 仏滅')) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/是日本历注，这里没有收/); expect(r.link, q).toEqual({ href: `#/dianji/book?b=B081&d=${encodeURIComponent('dianji/B081.md')}&s=${encodeURIComponent('五、六曜择吉术')}`, label: '典籍里讲它怎么来的' }); }
+  // 2026-12-25 第 12 组：在日本的人今日页写六曜了，不再说没有收
+  it('六曜说在哪看，给典籍里讲它怎么轮的那一段', () => {
+    for (const q of w('六曜 大安 友引 仏滅')) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/是日本历注.*手机时区在日本的，今日页农历那行/); expect(r.link, q).toEqual({ href: `#/dianji/book?b=B081&d=${encodeURIComponent('dianji/B081.md')}&s=${encodeURIComponent('五、六曜择吉术')}`, label: '《中华择吉》：六曜怎么轮' }); }
     expect(docText('B081')).toMatch(/^#+ 五、六曜择吉术$/m);
     expect(hrefs(searchEvents('一粒万倍日', NOW))).toEqual(['#/today']);
   });
