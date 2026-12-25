@@ -22,6 +22,7 @@ import { noWidow, wrapRows as wrapLine } from '../src/domain/shareImage';
 import { drawToolCard, wrapRows as toolWrap } from '../src/ui/dianji/toolShare';
 import { ShareBar } from '../src/ui/dianji/toolKit';
 import { whenLine } from '../src/ui/dianji/tools/XiaoliurenTool';
+import { toolsSrc } from './toolsSrc';
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const src = (p: string) => readFileSync(resolve(process.cwd(), '../..', p), 'utf8');
@@ -209,7 +210,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
     const REGP = (JSON.parse(readFileSync('tests/fixtures/cite-registry.json', 'utf8')) as { pian: Record<string, string> }).pian;
     const idOf = (n: string) => REG[inner(n)] ?? REGP[inner(n)]; // 篇名算它那本书
     const footRaw = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[([^\]]+)\] \}/g)].map((m) => [m[1], m[2]]));
-    const T = read('src/ui/dianji/Tools.tsx').split(/\r?\n/);
+    const T = toolsSrc().split(/\r?\n/);
     const cut = (a: RegExp, b: RegExp) => T.slice(T.findIndex((l) => a.test(l)), T.findIndex((l) => b.test(l))).join('\n');
     // 几项合写在 Tools.tsx 里的，各取自己那一段
     const SLICE: Record<string, string> = { jiemeng: cut(/^function WestSay/, /^function loadBookTables/), riqi: cut(/^function loadBookTables/, /^function ZuoqiTool/), zuoqi: cut(/^function ZuoqiTool/, /^function YearTool/), nianjing: cut(/^function YearTool/, /^export function spanOf/), zuoxiang: cut(/^export function spanOf/, /^function MenshuiTool/), menshui: cut(/^function MenshuiTool/, /^export function SetPick/) };
@@ -248,7 +249,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
   it('出处只写在页底一处：结果里不再另写一行（第四十轮，原来 20 样各写一行，说法、标点、能不能点都不一样）', () => {
     for (const id of Object.keys(foot)) {
       const own = `src/ui/dianji/tools/${id[0].toUpperCase() + id.slice(1)}Tool.tsx`;
-      expect(strip(read(existsSync(own) ? own : 'src/ui/dianji/Tools.tsx')), id).not.toMatch(/出处：《/);
+      expect(strip(existsSync(own) ? read(own) : toolsSrc()), id).not.toMatch(/出处：《/);
     }
   });
 });

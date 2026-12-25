@@ -2,27 +2,26 @@
  * 推算「宿曜本命宿」：按农历生日推《宿曜经》本命宿；结论先说这一天对本人宜做、不宜做什么，填了对方再说一句两人合不合；
  * 三九秘宿表、经书两卷原话、推法收起。逻辑在 domain/suyao.ts。
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { sqMarks, sqPad, sqPiece, tidy, tuck } from '../../tidy';
 import { ZhDate } from '../../JiaParts';
-import { BirthInput } from '../../JiaCard';
+import { BirthInput } from '../../BirthInput';
 import { readFamily } from '../../../services/family';
 import { exName, people } from '../../../services/ta';
 import { gzFor, jiaNames, meBirth, useJia } from '../../../services/jia';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
-import { daySay } from '../../TodayExtras';
-import { useMyLeaf, useOften } from '../../common';
-import { nowClock, type AlmanacLeafData as Leaf, type EventId } from '../../../domain/almanacShared';
-import { bigOkLabels, goodYi, laoJi } from '../../../domain/plain';
-import { leadLine } from '../../../domain/todayLead';
+import { daySay } from '../../../domain/suyaoDay';
+import { useOften } from '../../useOften';
+import { late } from '../toolBase';
+import { nowClock, type EventId } from '../../../domain/almanacShared';
 import type { Talk } from '../../../domain/talk';
-import { LeadSay } from '../../LeadSay';
-import type { Home } from '../../../domain/homeSay';
-import { homeNow } from '../../../services/digest';
+import type { MyLeaf } from './SuyaoLeaf';
 import { XIU27, JIAO_JING, JIAO_XUANZE, WANG, XING, XING_TIP, dayFor, jiaoSay, personOf, relation, sanjiu, yaoOf, type DayFor, type Person } from '../../../domain/suyao';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa } from '../toolKit';
 import { DateBox } from '../../DateBox';
+
+const leafPart = late(() => import('./SuyaoLeaf'));
 
 type F = { a: string; b: string; day: string };
 type Res = { a: Person; b?: Person; day: DayFor; dayB?: DayFor; week: DayFor[] };
@@ -79,11 +78,6 @@ export function settle(pos: string, tier: TierAt): { yi: string; bu: string } {
   const keep = (t: string, ok: (x: string) => boolean, none: string) => (/^(没有|照常)/.test(t) ? t : t.split('、').filter(ok).join('、') || none);
   return { yi: keep(p.yi, (x) => has(x, /吉/) !== false, '照常过日子'), bu: keep(p.bu, (x) => has(x, /吉|平/) !== true, '没有特别要避的') };
 }
-/** 和今日页首句同一句（LeadSay 挑，D-0042、D-0044），后面大事那半句也同一份。 */
-export function huangliSay(t: Pick<Talk, 'say'>, l: Leaf, when: string, night: EventId[] = [], home?: Home, h = 0): string {
-  const yi = [...goodYi(l.yi, l.tiers), ...(l.ji.includes('诸事不宜') || laoJi(l.ji) ? bigOkLabels(l.tiers).filter((x) => !l.yi.includes(x)) : [])];
-  return `办事以黄历为准：${leadLine(t, l, yi, l.tiers, when, { night, home, h, gone: (l as { gone?: EventId[] }).gone })}`;
-}
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，经里说宜学道、礼佛', 金刚峰日: '又逢「金刚峰日」，经里说宜做刚猛的事', 罗刹日: '又逢「罗刹日」，经里说少办大事，真要办的看选日子' };
 
@@ -125,7 +119,9 @@ export default function SuyaoTool() {
   const [res, setRes] = useState<Res | null>(null);
   // 第十轮 p01-5 p03-2：每天都把黄历这天怎么说写在标题下（第九轮 T6 只在诸事不宜时写）
   // 第十轮复测 p16-N3：等级按我家算，和今日页、选日子同一处
-  const leaf = useMyLeaf(res && ran ? ran.day : null, PLAIN_EV);
+  const [leaf, setLeaf] = useState<MyLeaf | null>(null);
+  const [, drawn] = useState(0);
+  useEffect(() => { if (res && !leafPart.now) void leafPart.get().then(() => drawn((n) => n + 1), () => {}); }, [res]);
   const [talk, setTalk] = useState<Talk>();
   const weekTiers = useOften(ran?.day ?? '', res && ran ? PLAIN_EV : []);
   const { fail, ok: clear, at } = useBad();
@@ -182,7 +178,7 @@ export default function SuyaoTool() {
         <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
       {/* 第十一轮 r38-2：朋友分享来的，先看朋友是哪一宿；地址里只带宿名，不带生日，看这一眼不扣次数 */}
-      {leaf && <LeadSay leaf={{ ...leaf, tiers: leaf.all }} tiers={leaf.tiers} gone={leaf.gone} onSay={setTalk} />}
+      {res && ran && leafPart.now && <leafPart.now.SuyaoLeaf date={ran.day} more={PLAIN_EV} onLeaf={setLeaf} onSay={setTalk} />}
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
@@ -207,7 +203,7 @@ export default function SuyaoTool() {
           const rows: [ReactNode, ReactNode][] = [
             // 来看星宿的先看星宿，黄历的结论收在最后（38-8）；和黄历说反的已经滤掉，不会两个说法（D-0040）。说法、宜、不宜原是三行，说的是同一件事，并成一行
             [`${when === '今天' ? '今天' : '这天'}宿曜怎么说`, <>{todaySay}{tail && <small>{tidy(tail)}</small>}</>],
-            ['黄历怎么说', leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */)) : '办事以黄历为准。'],
+            ['黄历怎么说', leaf && leafPart.now && talk?.d === d.date ? tidy(leafPart.now.huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], leafPart.now.homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */)) : '办事以黄历为准。'],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
           if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${XING[res.b.xiu]}。${jiaoSay(rel, kin)}这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准</span>}</small></>]);

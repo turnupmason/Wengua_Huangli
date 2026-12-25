@@ -21,6 +21,7 @@ import { drafts } from '../src/ui/dianji/toolKit';
 import { ShunCard } from '../src/ui/ShunCard';
 import { tidy } from '../src/ui/tidy';
 import { menglinRes } from './menglinStub';
+import { toolsSrc } from './toolsSrc';
 
 const DOCS = resolve(__dirname, '../../../docs');
 const src = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
@@ -308,7 +309,7 @@ it('合婚：折叠里各法的叫法、次序和结论表一样', async () => {
 
 describe('同一类东西说得一样、次序一样（C13、G7）', () => {
   it('解梦复制的末句用全站同一句，不另写一份', () => {
-    expect(src('src/ui/dianji/Tools.tsx')).not.toContain('只作民俗文化参考');
+    expect(toolsSrc()).not.toContain('只作民俗文化参考');
   });
   it('安灶：大字只说灶口朝哪；放哪边、避开哪边各一行，两边不重', async () => {
     jia({ ...TWO, shan: '子' });

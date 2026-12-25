@@ -16,7 +16,7 @@ import { forMeDays } from './forMe';
 import { onDay } from '../domain/digest';
 import { meetOf } from './meet';
 import { biz } from './picked';
-import { readRemind } from './remind';
+import { readRemind } from './remindStore';
 import { pickDefaults } from './pickArgs';
 
 export interface WeekRow { date: string; /** 自己的、家里的、节日，要紧的在前 */ own: { name: string; hash: string; /** 那件事挑几点；出车那天几点走、几点歇。跟在名字后面 */ say?: string }[]; say: string; hour?: string; /** 平常办事这天要缓（goodHours.ts holdBiz） */ hold?: true }

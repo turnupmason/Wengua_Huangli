@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { DayKind, FamilyDay } from '../domain/familyDays';
-import { shareBase } from '../domain/calendarShare';
+import { shareBase } from '../domain/shareBase';
 import { gzOfYear, loadStore, yearGz } from './jia';
 
 const KEY = 'huangli.family.v1';

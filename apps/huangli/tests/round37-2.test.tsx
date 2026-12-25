@@ -14,6 +14,7 @@ import { avoidFrom } from '../src/ui/dianji/tools/AnzaoTool';
 import { JING_DUAN, JING_SHEN, ZHENG_WX, jingFang } from '../src/domain/anzao';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { toolsSrc } from './toolsSrc';
 
 const jia = (x: object) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...x }] }));
 const TWO = { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' };
@@ -382,7 +383,7 @@ describe('修房动土方位、大门与水路', () => {
 
 describe('正文里点了名的书都在这一样的页脚书目里；转引的当场写明「《×》引《×》」（D-0047 第 45 条）', () => {
   const src = (f: string) => readFileSync(path.resolve(__dirname, '..', f), 'utf8');
-  const shell = src('src/ui/dianji/Tools.tsx');
+  const shell = toolsSrc();
   const cut = (a: string, b: string) => shell.slice(shell.indexOf(a), shell.indexOf(b));
   const CODE: Record<string, string> = {
     zuoxiang: cut('function ZuoxiangTool()', 'function MenshuiTool()'),

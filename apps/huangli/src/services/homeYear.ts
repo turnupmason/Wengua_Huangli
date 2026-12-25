@@ -10,7 +10,7 @@ import { shenDays } from '../domain/lunarNext';
 import { seasonHour } from '../domain/season';
 import { zhiOf } from './family';
 import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken, isZhousui, loadYan, myFests, sangHours, yanBad } from './homePlan';
-import { readRemind } from './remind';
+import { readRemind } from './remindStore';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
 import { openDates } from './homeLine';
 

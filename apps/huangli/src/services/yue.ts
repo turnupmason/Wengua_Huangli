@@ -3,7 +3,7 @@
  * 只要属相。自己定的事、家里人的生日只写进本机生成的日历文件，不进网址（所以这几条网址不带 zi，字由那一页重算）。
  */
 import { nowClock } from '../domain/almanacShared';
-import { shareBase } from '../domain/calendarShare';
+import { shareBase } from '../domain/shareBase';
 import { weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
