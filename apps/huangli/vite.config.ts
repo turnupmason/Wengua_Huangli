@@ -507,7 +507,7 @@ const swAssets: Plugin = {
     const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
     const entry = pageGo(html, (v) => withStyles(modulesFor(v)), paths).replace("'__PICK_MODULES__'", paths(withStyles(pick)))
-      .replace("'__FIRST_CSS__'", JSON.stringify(Object.fromEntries(Object.entries({ today: [...today, ...modulesFor('ShunCard')] /* 晚上先问今天顺不顺 */, pick: [...pick, ...modulesFor('WeekGo')] /* 年底那行「过年安排」 */ }).map(([k, l]) => [k, withStyles(l).filter((f) => f.endsWith('.css')).map((f) => f.slice(7))]))))
+      .replace("'__FIRST_CSS__'", JSON.stringify(Object.fromEntries(Object.entries({ today: [...today, ...modulesFor('ShunCard')] /* 晚上先问今天顺不顺 */, pick: [...pick, ...modulesFor('ShunCard')] /* 年底那行「过年安排」的间距在它带的 shun.css 里 */ }).map(([k, l]) => [k, withStyles(l).filter((f) => f.endsWith('.css')).map((f) => f.slice(7))]))))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))

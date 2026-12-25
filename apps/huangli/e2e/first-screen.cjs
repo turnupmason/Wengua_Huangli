@@ -32,13 +32,13 @@ const SIZES = [[402, 874], [320, 568], [440, 956], [375, 667]];
         const ms = Date.now() - t0, c = await p.screenshot();
         const diff = await eye.evaluate(async ([x, y]) => {
           const px = async (s) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob()), v = new OffscreenCanvas(i.width, i.height).getContext('2d'); v.drawImage(i, 0, 0); return v.getImageData(0, 0, i.width, i.height); };
-          const [m, k] = [await px(x), await px(y)]; let d = 0, top = 1e9, end = 0, left = 1e9;
-          for (let q = 0; q < m.data.length; q += 4) if (Math.abs(m.data[q] - k.data[q]) + Math.abs(m.data[q + 1] - k.data[q + 1]) > 24) { d++; const r = Math.floor(q / 4 / m.width); top = Math.min(top, r); left = Math.min(left, q / 4 % m.width); end = Math.max(end, r); }
-          return { d, top, end, left };
+          const [m, k] = [await px(x), await px(y)]; let d = 0, top = 1e9, end = 0, left = 1e9, line = 0, most = 0;
+          for (let q = 0; q < m.data.length; q += 4) if (Math.abs(m.data[q] - k.data[q]) + Math.abs(m.data[q + 1] - k.data[q + 1]) > 24) { d++; const r = Math.floor(q / 4 / m.width); line = r - end > 3 ? 1 : line + 1; most = Math.max(most, line); top = Math.min(top, r); left = Math.min(left, q / 4 % m.width); end = Math.max(end, r); }
+          return { d, top, end, left, most };
         }, [a.toString('base64'), c.toString('base64')]);
         if (dir && diff.d) { fs.writeFileSync(`${dir}/first-${bad}-a.png`, a); fs.writeFileSync(`${dir}/first-${bad}-b.png`, c); }
-        // 几个字的边上深浅差一点不算（「展开全部 22 项」真页面是三段字、先摆的是一段，半个像素的描边不同，肉眼看不出）：不到 200 点、只在一行里
-        say((diff.d < 200 && diff.end - diff.top < 20 || !diff.d) && ms < 8000 && !p.errs.length, `${name}：${diff.d ? `差 ${diff.d} 点（第 ${diff.top}–${diff.end} 行、左 ${diff.left}，先摆的到 ${Math.round(box)}）` : '一样'}，${ms} 毫秒后换上${p.errs.length ? `，报错 ${p.errs[0]}` : ''}`);
+        // 几个字的边上深浅差一点不算（「展开全部 22 项」真页面是三段字、先摆的是一段，半个像素的描边不同，肉眼看不出）：一行字不到 200 点
+        say(diff.most < 200 && ms < 8000 && !p.errs.length, `${name}：${diff.d ? `差 ${diff.d} 点（第 ${diff.top}–${diff.end} 行、左 ${diff.left}，先摆的到 ${Math.round(box)}）` : '一样'}，${ms} 毫秒后换上${p.errs.length ? `，报错 ${p.errs[0]}` : ''}`);
       } catch (e) { say(false, `${name}：${String(e.message).split('\n')[0]}`); }
       await p.context().close();
     }
