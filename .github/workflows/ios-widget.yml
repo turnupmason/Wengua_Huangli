@@ -41,7 +41,7 @@ jobs:
           APP=build/Build/Products/Debug-iphonesimulator/App.app
           ls "$APP/PlugIns/HuangliWidget.appex"
           for p in "$APP" "$APP/PlugIns/HuangliWidget.appex"; do # 首版只上 iPhone（D-0047 第 170 条）；简繁两份名字都在
-            [ "$(plutil -extract UIDeviceFamily json -o - "$p/Info.plist")" = "[1]" ] && [ -f "$p/zh-Hant.lproj/InfoPlist.strings" ] || { echo "$p 不对"; plutil -p "$p/Info.plist"; ls "$p"; exit 1; }
+            [ "$(plutil -extract UIDeviceFamily json -o - "$p/Info.plist")" = "[1]" ] && [ -f "$p/zh-Hant.lproj/InfoPlist.strings" ] && [ -f "$p/zh-Hans.lproj/InfoPlist.strings" ] || { echo "$p 不对"; plutil -p "$p/Info.plist"; ls "$p"; exit 1; }
           done
       - name: 编译检查
         run: |
@@ -106,7 +106,7 @@ jobs:
               IFS=: read -r l loc zi <<< "$z"
               say "$l" "$loc"
               export TEST_RUNNER_HUANGLI_LANG="$l"
-              check "$zi" test8Zh test9Lock test5Looks
+              check "$zi" test1Zh test5Looks test9Lock
               cp "$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli)/almanac.json" "$OUT/almanac-$zi.json" || true
             done
             unset TEST_RUNNER_HUANGLI_LANG

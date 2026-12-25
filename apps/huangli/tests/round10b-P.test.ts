@@ -1,6 +1,8 @@
 /** 第十轮复测 P 组（选日子）：同一个结论只从一处算，扫整年核。 */
 import { readFileSync } from 'node:fs';
-import { answerTeaser, calCells, eventMonth, leafOf, yearCount } from '../server/almanac';
+import { answerTeaser, calCells, eventMonth, leafAnswer, leafOf, yearCount } from '../server/almanac';
+import { isJiDay } from '../src/domain/digest';
+import { todayShare } from '../src/domain/todayShare';
 import { kzRow } from '../src/domain/booksSay';
 import { dayReason, leadReason, nearGood, orderMine, rowWhy, sujiSkip, whichDay } from '../src/domain/decisive';
 import { bookHref } from '../src/domain/dianji';
@@ -155,6 +157,7 @@ describe('p03-N2：月历空心点和当天那句「黄道日，但」同一个�
   it('一整年每一天', () => {
     let soft = 0;
     for (const m of YEAR) for (const c of calCells(m)) {
+      expect(isJiDay(todayShare(leafAnswer(c.date) as never)), `${c.date} 绿点和「吉利的一天」要一样`).toBe(c.huangdao && !c.baishi && !c.soft);
       if (!c.huangdao || c.baishi) { expect(c.soft, c.date).toBeFalsy(); continue; }
       const l = leafOf(c.date);
       expect(!!c.soft, c.date).toBe(!l.yi.length || /^黄道日，但/.test(leafTags(l)[0].text));
