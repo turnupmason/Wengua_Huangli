@@ -99,7 +99,7 @@ describe('6.07 提醒页往下滑着点开一样、系统问时点了不允许',
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Load failed'); }));
     native(true);
     const seen: string[] = [];
-    Element.prototype.scrollIntoView = function () { seen.push(this.className); };
+    Element.prototype.scrollIntoView = function () { seen.push(`${this.className}${this.textContent!.includes('打开手机设置') ? '' : '（还是上一句）'}`); };
     const { RemindView } = await import('../src/ui/RemindView');
     const tap = async () => { const r = render(<RemindView />); fireEvent.click(await waitFor(() => { const x = [...document.querySelectorAll('label.remind-switch')].find((l) => l.textContent!.startsWith('初一、十五')); expect(x).toBeTruthy(); return x!.querySelector('input')!; }, { timeout: 5000 })); return r; };
     const r = await tap();

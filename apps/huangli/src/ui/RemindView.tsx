@@ -29,7 +29,6 @@ import { copyWords } from './dianji/toolShare';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from '../services/family';
 import { tidy, tidyUser } from './tidy';
-import { scrollBehavior } from './motion';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
@@ -108,6 +107,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   const [days, setDays] = useState<DigestDay[]>([]);
   const [next, setNext] = useState('');
   const [miss, setMiss] = useState(false);
+  const [no, setNo] = useState(0); // 点了不允许几回
   const [turn, setTurn] = useState(''); // 改的钟点跨过了晚上 6 点：先问一句，不自己跳成「晚上说明天」（N13-6）
   const to = useTo();
   useEffect(() => {
@@ -127,9 +127,10 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     await turnOn(p);
     const p1 = await permission();
     setPerm(p1);
-    // 在页面下面点开的：那句「没允许通知」在页顶，屏上看不见，等于没回话（模拟器 2026-12-25）
-    if (p1 === 'denied') requestAnimationFrame(() => document.querySelector('.remind-warn')?.scrollIntoView({ block: 'center', behavior: scrollBehavior() }));
+    if (p1 === 'denied') setNo((n) => n + 1);
   };
+  // 在页面下面点开的：那句「没允许通知」在页顶，屏上看不见，等于没回话（模拟器 2026-12-25）。等那句换上去了再直接跳过去：慢慢滑的，换字时页面高度一变就断在原处
+  useEffect(() => { if (no) document.querySelector('.remind-warn')?.scrollIntoView({ block: 'center' }); }, [no]);
   const any = anyOn(r);
   const [first] = useState(() => [['day', r.daily], ['picked', r.picked], ['picked0', r.picked], ['drive', drive.on], ['cut', r.cut], ['fang', r.fang], ['birth', r.birth], ['fest', r.fest], ['week', r.week], ['moon', r.moon], ['ya', r.ya], ['gods', r.gods?.length], ['ta', taOn(r)]].flatMap(([k, v]) => (v ? [k as string] : [])));
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子" say="提前 7 天、前一晚 8 点、当天早上各说一次。">
