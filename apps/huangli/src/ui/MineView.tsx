@@ -43,7 +43,7 @@ import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
 import { RenoLine } from './RenoLine';
 import { cutAfter } from '../domain/cutAfter';
-import { Nw, tidy, tidyUser, Zw } from './tidy';
+import { Nw, tidy, tidyUser, Zw, withGo } from './tidy';
 import './remind.css';
 import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
@@ -113,7 +113,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
               <span className="mine-acts"><button type="button" aria-label={dropLabel(x.name, x.date, today)} onClick={() => dropHold(x)}>去掉</button></span>
             </li>
           ))}</ul>
-        ) : fin || debts.length || renoNow(today) ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{go('去选日子')}</a></p>}
+        ) : fin || debts.length || renoNow(today) ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{withGo('去选日子')}</a></p>}
         <Follows today={today} />
         {!picks.length && !held.length && !fin && iosSafari() && !hasMine() && <LostLine />}
       </section>
@@ -207,7 +207,7 @@ function MonthCard({ today, jia, asks, dreams }: { today: string; jia: Jia; asks
   return (
     <section className="remind-card mine-month">
       <h2>这个月</h2>
-      <dl className="mine-rest">{rows.map(([k, v]) => <Fragment key={k}><dt>{tidyUser(k)}</dt><dd>{cutAfter(v, '、，').map((x) => <Fragment key={x}>{x.length < 15 ? <Nw>{x}</Nw> : tidyUser(x)}<Zw /></Fragment>) /* 日子和名字各成一块，不拆成「1月15日／腊八」（r03h-3） */}</dd></Fragment>)}</dl>
+      <dl className="mine-rest">{rows.map(([k, v]) => <Fragment key={k}><dt>{tidyUser(k)}</dt><dd>{cutAfter(v, '、，').map((x) => { const i = x.indexOf(' '); return i > 0 && x.length - i < 13 ? <span key={x}><Nw>{x.slice(0, i)}</Nw> <Nw>{x.slice(i + 1)}</Nw></span> : <Fragment key={x}>{x.length < 15 ? <Nw>{x}</Nw> : tidyUser(x)}<Zw /></Fragment>; }) /* 日子和名字各成一块，不拆成「1月15日／腊八」（r03h-3）；放不下时在两块中间折，不拆成「在一起十周｜年」 */}</dd></Fragment>)}</dl>
     </section>
   );
 }

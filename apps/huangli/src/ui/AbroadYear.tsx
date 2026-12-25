@@ -73,8 +73,8 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
           : rang ? <p><small>{tidy('放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => put('日历')}>再放一次</button></p>
             : <CalendarButton label="放进手机日历" name="除夕给家里打电话" done={() => void abroadPut(y.year, '日历', today)} days={() => [callIcs(call)]} />}
       </div>}
-      {before.length > 0 && <><h4>{tidy('前面的，来得及就补上')}</h4>{rows(before)}</>}
-      {after.length > 0 && <><h4>{tidy(far ? '整张单子' : items[at + 1]?.on >= y.items.find((i) => i.key === '小年')!.on ? '往后几件' : '往后每周一件')}</h4>{rows(after)}</>}
+      {before.length > 0 && <><h4 aria-level={3}>{tidy('前面的，来得及就补上')}</h4>{rows(before)}</>}
+      {after.length > 0 && <><h4 aria-level={3}>{tidy(far ? '整张单子' : items[at + 1]?.on >= y.items.find((i) => i.key === '小年')!.on ? '往后几件' : '往后每周一件')}</h4>{rows(after)}</>}
       {did.length > 0 && <Fold label={`做好的 ${did.length} 件`}><ul className="home-rows abroad-done">{did.map((i) => <li key={i.key}><s>{tidy(i.title)}</s><button type="button" onClick={() => undo(i)} aria-label={`撤回：${i.title}`}>撤回</button></li>)}</ul></Fold>}
       <div className="home-acts"><button type="button" onClick={() => void send()}>发给一起过年的人</button></div>
       {msg && <p role="status">{tidy(msg)}</p>}
