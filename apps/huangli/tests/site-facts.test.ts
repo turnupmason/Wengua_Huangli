@@ -191,7 +191,7 @@ describe('排版一套', () => {
   });
   it('字重只有 400、600；行距、字距、圆角各只有那几种', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
-    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '44px': /\.pro-zoom span/ });
+    only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '44px': /\.pro-zoom > span/ });
     only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
     only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.1em': /\.sn-brand small/, '-.035em': /\.sample-day b/ });
     const radius = new Map<string, string[]>();
