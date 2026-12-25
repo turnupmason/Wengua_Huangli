@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { toFan } from '../src/domain/fanti';
-import { DAY_TIPS, EVE_TIPS } from '../src/domain/homeSay';
+import { DAY_TIPS, EVE_TIPS } from '../src/domain/errand';
 import type { Jia } from '../src/services/jia';
 import { nine, oneLine } from '../src/services/remind';
 import { setup, store } from './one-voice/kit';
@@ -32,6 +32,13 @@ const fits = (s: string, per: number, n: number) => { const r = fold(s, per); re
 let said = [...DAY_TIPS, ...EVE_TIPS].join('');
 
 describe('6.10 小组件', () => {
+  it('手机在日本时区的，多给六曜；别处一天都不给。点开的去处和今日页同一处', async () => {
+    const [{ widgetJson }, { liuyao, LIUYAO_HREF }] = await Promise.all([import('../src/services/remind'), import('../src/domain/liuyao')]);
+    const x = { d: '2027-01-21', w: '周四', l: '腊月十四', n: '', t: '宜理发', yi: ['理发'], ji: [], p: { s: '理发', t: '适合理发' } } as unknown as Parameters<typeof widgetJson>[0][number];
+    const q = (yao?: typeof liuyao) => JSON.parse(widgetJson([x], '2027-01-21', [], undefined, undefined, [], yao)).days[0].q;
+    expect([q(liuyao), q()]).toEqual(['先胜', undefined]);
+    expect(readFileSync('ios/App/HuangliWidget/Almanac.swift', 'utf8')).toContain(`"${LIUYAO_HREF}"`);
+  });
   it('一行放得下的说法不出半句话', () => {
     expect(['平常办事顺：积着的消息，今天回完', '见面顺：多年不见的，联系下', '冲你，大事另挑', '吉日，宜收账、请客吃饭', '宜请客吃饭，见面顺', '适合换个壁纸'].map((t) => oneLine(t))).toEqual(['平常办事顺', '见面顺：多年不见的，联系下', '冲你，大事另挑', '宜收账、请客吃饭', '宜请客吃饭', '适合换个壁纸']);
     expect(oneLine('12月26日装修', '要留的家具搬开、盖好')).toBe('要留的家具搬开、盖好');

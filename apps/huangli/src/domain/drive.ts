@@ -9,7 +9,7 @@ export const tripSay = (tier: string | undefined, d: string): string => (tier ==
 /** 出远门的那天：s 那一句（空的不说）；road 'bad' 这天出远门是凶。 */
 export interface Trip { s: string; road?: 'bad' }
 /** 「跑长途避开几点」：常跑车的、「带上跑长途避开几点」开着的，每天打头就是这一句（r03g-1、r03h-2），首页、提醒、日历、小组件都从这里取。没有要避的也说一声（「特别」：盘上标「凶」的照旧别挑，「出远门」那行这么写）；good 好走的那天加在前面；at 平常几点走。清早 5 点以前的不写：早上看到已经过了，前一晚看又分不清是哪一夜。 */
-export const avoidSay = (v: string, good = '', at?: string) => `${avoidLeft(`${good ? `${good}，` : '今天'}跑长途${v ? `避开 ${v}` : '没有特别要避的钟点'}`, 5)}${at && v ? `。${goTail(at, v)}` : ''}`;
+export const avoidSay = (v: string, good = '', at?: string) => `${avoidLeft(`${good ? `${good}，` : '今天'}跑长途${v ? `避开 ${v}` : '没有特别要避的钟点'}`, 5)}${at && leftOf(v, 5) ? `。${goTail(at, v)}` : ''}`;
 /** 他那个钟点怎样，跟在避开几点后面。 */
 function goTail(at: string, v: string): string {
   const h = clockH(at), xs = spans(v).sort((a, b) => a[0] - b[0]), no = xs.find(([a, b]) => h >= a && h < b), next = xs.find(([a]) => a > h);

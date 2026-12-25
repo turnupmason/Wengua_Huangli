@@ -33,7 +33,7 @@ export function saidShort(t: { say: string; mute?: true }, left?: string[]): str
 /** 存下的那句说没说「吉利」（talk.ts JI_HEAD 的三种开头）：对不对得上只照说过的数。 */
 export const saidJi = (s: string) => /日子吉利|好日子|日子好/.test(s);
 /** 那天黄历叫大事另挑日子：照存下的那句认，和下面一行行列出来的对得上数；以前记的没有那句，看 b。 */
-const saidNo = (x: Shun) => (x.s ? !!x.b?.startsWith('逢') || (/(大事|要紧的事)[^；]*(另挑|换一天|别排|往后放|不赶|年后再办)/.test(x.s) && !/还能办/.test(x.s)) : !!x.b);
+const saidNo = (x: Shun) => (x.s ? !!x.b?.startsWith('逢') || (/(大事|要紧的事)[^；]*(另挑|换一天|别排|往后放|不赶|再办)/.test(x.s) && !/还能办/.test(x.s)) : !!x.b);
 /** 问哪天：下午五点以前问昨天，以后问今天。23 点以后还是问今天（按日历日，不按子时换日）。 */
 export const askDay = (today: string, hour: number) => (hour >= 17 ? today : new Date(Date.parse(`${today}T00:00:00Z`) - 864e5).toISOString().slice(0, 10));
 

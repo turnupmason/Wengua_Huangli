@@ -173,6 +173,16 @@
 - `hero.webp` 这一套四张（`hero.webp`、`hero-dark.webp`、`hero-fan.webp`、`hero-fan-dark.webp`）是介绍页首屏和公司首页**共用**的（D-0047 第 64 条）：重拍、换图两边一起变，接入或单独部署哪一边都要四张一起带，别只带浅色简体那一张；图是 780×1600 的两倍图，`<img>` 上写的是 `width="390" height="800"`，换了尺寸两边都要改。
 - 首页手机菜单里补一项「价格」→ `/huangli#price`。
 
+### 官网三处小毛病（第三十三批，2026-12-25 只读看了线上和 `origin/main@b44e0e17b`；等创始人点头，由谁在原仓库改另定）
+
+| 哪里 | 现在怎样 | 改哪个文件、改成什么 |
+|---|---|---|
+| 1. 首页导航、页脚、两张产品卡的「问卦•黄历」「问卦•梅花易数」，中间的点看着像「·」 | 字没写错，都是「•」；是垫在宋体前面的小字体把点画小了：直径 0.14 字，黄历 App 顶栏、介绍页是 0.26 字 | `site/make-dot-font.py` 第 8 行的「字宽 460、左移 270」换成本仓库 `docs/site/make-dot-font.py` 的「直径 260、字宽 500」那几行，重做 `apps/mobile/public/fonts/wengua-dot-heading.woff2`、`wengua-dot-body.woff2`；或直接拿本仓库 `site/huangli/dot-*.woff2` 盖掉这两个文件（同一个字、同样授权）。网页文字、样式都不用动。换文件不换名，浏览器会用旧的：引用它的 `@font-face` 地址后加 `?v=2`，在 `apps/mobile/src/site.css` 351、352 行，`site/public/` 的 `support.html`、`terms.html`、`privacy.html`（各 26 行）、`404.html`（16 行），`apps/mobile/public/legal/privacy.html`（26 行）。同 [R11-shouye-jianyi.md](R11-shouye-jianyi.md) 第 8 条 |
+| 2. 首页手机里的黄历画面是旧版（写着「今天 12 月 24 日」） | 图是黄历 Worker 给的 `/huangli/img/hero.webp`，线上那份还没换；本仓库这张早已换成 4 月 17 日的 | **原仓库不用改**，黄历 Worker 部署后自动换。`/meihua` 那张 `today.webp` 也由黄历 Worker 给：本仓库重拍它时，`apps/mobile/src/ui/WebWelcome.tsx` 第 163 行「图为 2026 年 12 月 24 日的示例」和第 167 行图片说明里的日期要一起改成图上那天 |
+| 3. 帮助页 `/support` 一页里两种点：顶上一行是大点，小标题「问卦•黄历」是小点 | 同第 1 条：顶上一行是黑体，用系统的「•」；小标题是宋体，用那个画小了的字体 | 第 1 条改好，`site/public/support.html`（同一套字体的条款、隐私页也是）跟着好 |
+
+顺手一处：`apps/mobile/index.html` 第 8 行标题写的是「问卦 · 黄历与梅花易数」，网页脚本跑起来后会换成「问卦：挑个好日子，也告诉你为什么好」；搜索引擎和微信先读到前一个，改成后一个，两边一样。
+
 ## 7. 价格核对（原问卦，只记录，不改）
 
 | 商品（原问卦） | 创始人最新口径 | 原仓库代码与官网（@1549c7c） | App Store Connect 记录（原仓库文档） |

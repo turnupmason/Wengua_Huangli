@@ -24,6 +24,7 @@ import { seasons } from '../src/domain/season';
 import { weekNotes } from '../src/domain/weekNote';
 import { exportAll, mineLines, readKeepFile } from '../src/services/keep';
 import { priceRows } from '../src/ui/AccountSheet';
+import { leadLine } from '../src/domain/todayLead';
 import { dayLead } from './lead-help';
 import { phone, server } from './round13-M-walk';
 
@@ -426,6 +427,15 @@ describe('开通、存一份', () => {
     for (const x of priceRows(priceText('MY'))) expect(x[1]).toMatch(/马币（令吉）|RM/);
     expect(priceRows(priceText('MY'))[0][1]).toMatch(/每月约 2\.50 美元$/);
   });
+  it('每天一句设在晚上的，除夕前一晚照样说今晚备什么；办事要缓的那天，桌面不给钟点（14h-2）', async () => {
+    const { widgetJson } = await import('../src/services/remind');
+    localStorage.clear();
+    const day = { ...digestOf('2027-02-05', 1)[0] }, eve = { at: '2027-02-04T20:00', title: '明天是除夕', body: '春联、红包今晚找出来。', hash: '#/today', rank: 2 as const };
+    const [x] = notices({ daily: '21:00' }, '2027-02-04T10:00', { days: [day], picked: [], more: [eve] });
+    expect(x.title).toBe('明天是除夕'); expect(x.body).toMatch(/^春联、红包今晚找出来。/);
+    const h = (hold?: true) => JSON.parse(widgetJson([{ ...day, h: '9–11 点' }], day.d, [], () => '', undefined, [{ d: day.d, say: '', brief: '', t: 'x', key: '', ...(hold ? { hold } : {}) }])).days[0].h;
+    expect([h(), h(true)]).toEqual(['9–11 点', '']);
+  });
   it('存一份：只列真有的，记着的日子叫出名字；从文件拿回来看到的一样（05h-10）', () => {
     localStorage.clear();
     localStorage.setItem('huangli.kept.v1', JSON.stringify({ 表白: [{ name: '表白', date: '2027-01-10' }], 穿耳洞: [{ name: '穿耳洞', date: '2027-01-12' }] }));
@@ -433,5 +443,10 @@ describe('开通、存一份', () => {
     const xs = ['「今天和 TA」记的学长', '记着的日子：表白、穿耳洞'];
     expect(mineLines()).toEqual(xs);
     expect(readKeepFile(exportAll())!.lines).toEqual(xs);
+  });
+  it('宜的那件今天好钟点过了，首页也说「大事另挑日子」，和早上那条通知一个意思（2027-02-21 出远门 5–7 点）', () => {
+    const f = { date: '2027-02-21', ji: [] as string[] }, t = { say: '今天适合陪陪爸妈：给爸妈打个电话，多聊几句。' }, yi = ['出行远行'], tiers = { chuxing: '次吉', banjia: '凶' } as never;
+    expect(leadLine(t, f, yi, tiers, '今天')).not.toContain('大事');
+    expect(leadLine(t, f, yi, tiers, '今天', { gone: ['chuxing'] })).toContain('大事');
   });
 });

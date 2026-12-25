@@ -816,7 +816,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       </header>
       {ctx.ent === 'error' && (!REDO_TOOLS.has(id) || id === 'wojia' /* 往后一年是给会员的 */) && entNet && (
         <p className="alm-state is-error" role="status">
-          刚才没连上，先按免费的算；开过会员的，点重试。
+          {tidy('刚才没连上，先按免费的算；开过会员的，点重试。')}
           <button type="button" onClick={ctx.retry}>重试</button>
         </p>
       )}

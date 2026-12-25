@@ -39,7 +39,7 @@ describe('搜索接得住日常说法', () => {
       const bet = !/财/.test(q); // 第十一轮 r28-6：买彩票、打牌不推占问
       const r = searchEvents(q, NOW);
       expect(r.none).toContain(`今天财神在${caiFang('2026-12-21')}`);
-      expect(r.more?.[0]?.href).toBe(bet ? undefined : '#/tuisuan/xiaoliuren');
+      expect(r.more?.[0]?.href).toBe(bet ? undefined : q === '财位' ? '#/tuisuan/wenchang' : '#/tuisuan/xiaoliuren'); // r17h-1：「财位」多半问家里哪个角，不推占问
     }
     for (const d of days(60)) expect(caiFang(d)).toBe(Solar.fromYmd(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8)).getLunar().getDayPositionCaiDesc());
   });
