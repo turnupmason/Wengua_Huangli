@@ -36,12 +36,12 @@ export const yxjNoWhy = (j: { ji: string[]; zonghe?: { why: string[] } }) => {
 export const noteNoJuan = (t: string) => t.replace(/(《[^》]+》)卷[一二三四五六七八九十百]+/g, '$1').replace(/；卷[一二三四五六七八九十百]+说/g, '；书里说').replace(/按卷[一二三四五六七八九十百]+算/g, '按书里这一条算');
 
 /** 《剋择讲义》只列忌：算进等级的才是「说忌」，书上说可以制化的、两书相反的只是提醒。 */
-export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>): BookRow {
+export function kzRow(j: Pick<BookJudged, 'cautions' | 'zonghe'>, lbl = ''): BookRow {
   const hits = (j.zonghe?.why ?? []).filter((w) => isKz(w) && /，(不宜|降一等)$/.test(w));
   const what = sameShu(hits.flatMap((w) => w.replace(/^《剋择讲义》(（[^）]*）)?：(这天)?逢?/, '').replace(/，(不宜|降一等)$/, '')
     // 书上的轻重标注、别的书也这么说，都在括号里，逐部那一栏另有；这里只说逢什么
     .replace(/（[^（）]*(?:（[^（）]*）[^（）]*)*）/g, '').split('；'))).map((x) => x.replace(/^属(.)的人本命三杀(日又相刑)?$/, (_m, a: string, y?: string) => `和属${a}的人不太合${y ? '，又相刑' : ''}`).replace(/^属(.)的(\S+?)本命三杀(日又相刑)?$/, (_m, a: string, who: string, x?: string) => `和${who}的生肖（属${a}）不太合${x ? '，又相刑' : ''}`) /* 第十轮 z7-N4 */)
-    .map((x) => (/^(和|这天|男方|女方)/.test(x) ? x : `逢${x}`)).map((x) => mingSay(x).replace(/^老书说(.+)$/, '$1（按出生年推的老说法）') /* 「命偏冲天嗣」看不懂（N04-12） */).join('；');
+    .map((x) => (/^(和|这天|男方|女方)/.test(x) ? x : `逢${x}`)).map((x) => mingSay(x).replace(/^老书说(.+)$/, (_m, t: string) => `${t}（按出生年推的老说法${/求子/.test(t) ? `，只管想要孩子的，${lbl || '别的'}照用` : ''}）`) /* 「命偏冲天嗣」看不懂（N04-12）；说清碍着谁（r12h-3） */).join('；');
   return { name: KZ, says: hits.length ? 'no' : 'mute', what: hits.length ? what : j.cautions.some(isKz) ? '没说忌，另有几条小提醒' : '' };
 }
 
@@ -70,7 +70,7 @@ export function bookRows(d: AlmanacDuizhao, j: BookJudged, ev: EventId, lbl: str
       const hits = b.note ? [] : b.hits.map((h) => h.replace(/^干支细判：/, ''));
       return { name, says: 'no', what: hits.length ? (hits.every((h) => /^(诸事|百事)/.test(h)) ? '说这天诸事不宜' : `说这天忌「${hits.join('、')}」`) : b.note ? noteNoJuan(b.note).replace(/^.*[：；]/, '').replace(/，(算说|从)不宜$/, '') : '' };
     }),
-    kzRow(j),
+    kzRow(j, lbl),
   ];
   // 第十一轮 r10-1：看病、手术的人不看「受死」「死气」这类字眼；书上的原名在下面逐部那一栏
   return ev === 'qiuyi' ? rows.map((r) => (/死|丧|亡|绝/.test(r.what) ? { ...r, what: '说这天不好' } : r)) : rows;
@@ -86,8 +86,8 @@ export function bookTally(rows: BookRow[]): string {
   if (!rows.some((r) => r.says === 'no') && !same?.what) return ((y) => (y ? `${y} 部书说可以，没有一部说不好；其余没提到这件事` : '几部书都没提到这件事'))(rows.filter((r) => r.says === 'yes').length);
   return `${rows.length} 部书里，${counts(rows)}${same ? `；另 1 部${same.name}照《协纪》编，${same.what ? `这天却${same.what}` : '说法一样'}` : ''}`;
 }
-/** 说忌的是哪几部、说了什么；没有说忌的给空。 */
+/** 说忌的是哪几部、说了什么；没有说忌的给空。求子、和睦那几样外面不写，点开那部书再看（r12h-3：新婚铺床最怕看见）。 */
 export const bookNos = (rows: BookRow[]): string => {
   const no = rows.filter((r) => r.says === 'no');
-  return no.length ? `说忌的是${no.map((r) => `${r.name}${r.what ? `：${r.what.replace(/。$/, '')}` : ''}`).join('；')}` : '';
+  return no.length ? `说忌的是${no.map((r) => `${r.name}${r.what ? `：${r.what.replace(/。$/, '').replace(/这天对\S+?不太顺（按出生年推的老说法[^（）]*）/g, '按出生年说另挑')}` : ''}`).join('；')}` : '';
 };

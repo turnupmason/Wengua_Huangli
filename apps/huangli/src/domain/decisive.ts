@@ -3,7 +3,8 @@
  * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
  */
 import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
-import { downWhy, noDownFix, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace } from './plain';
+import { downWhy, hunLax, mildHun, MONTH_OFF, noDownFix, noInlaw, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace, WED_MONTH } from './plain';
+export { noInlaw };
 import { wgSay } from './rank';
 import { isQing } from './altDay';
 import { FLAT } from './calendarShare';
@@ -25,11 +26,15 @@ const strip = (x: string) =>
   x.replace(/，?(降|升)一等成「[^」]+」$|，所以最多只算「[^」]+」$/, '').replace(/^和[^：；]{1,16}?(?:的配合|很合)：/, '').replace(/，古书说稍有不利|，稍有不利|（小有不利）/g, '');
 /** 第十轮 p12-8：「这个月（节气月四月）」写成「立夏到芒种这一段」，免得和公历、农历的四月混在一起。 */
 export const monthSpan = (t: string) => t.replace(/这个月（节气月(正|十[一二]?|[二三四五六七八九])月）/g, (_m, k: string) => `${SPAN[k]}这一段`);
-/** p12-4：第一句不出「妨夫月」这类名目（依据里照写）。 */
-export const softMonth = (t: string) => monthSpan(t).replace(/（按[^（）]*行嫁月表[^（）]*）/, '，这是老讲究，不讲究的照常办')
+/** 第一句不出「妨夫月」这类名目，也不说对谁不利（p12-4、r14h-1；是哪方在「每部书怎么说」里）。 */
+export const softMonth = (t: string) => mildHun(t)
   .replace(/当天值日的九星「[^」]*」是凶星，古书说办大事碰上它不吉/, '值日的星不吉'); // 16-E：「妖星」这类名字只在「各书怎么说」里
-/** 领证只是登记：对公婆、父母好不好那几句不说（r14-B），别的理由照说，等级不动。 */
-export const noInlaw = (t: string) => (t.match(/[^；。]+[；。]?/g) ?? []).filter((x) => !/公婆|父母/.test(x)).join('').replace(/；$/, '');
+/** 「每部书怎么说」《玉匣记》那一格：行嫁月表讲的是哪一方、哪几部书不认（外面只说「不是新娘的大利月」，r14h-1）。 */
+export function monthWho(j: Pick<AlmanacJudgedData, 'zonghe'>): string {
+  const w = j.zonghe?.why.find((x) => /^这个月（节气月/.test(x));
+  const who = /对(公婆|新娘的父母)不利/.exec(w ?? '')?.[1];
+  return w ? `它的行嫁月表说${monthSpan(w).replace(/，降一等$/, '')}${who ? `，${who === '公婆' ? '公婆' : '父母'}已不在的不用避` : ''}。${hunLax(w)}，不讲究的照常办。` : '';
+}
 const words = (n: number) => '零一两三四五六七八九'[n] ?? String(n);
 
 /** 平、凶、大凶的第一句理由；没有升降、又说不出更多的给空（照旧用几部书那一句）。 */
@@ -38,7 +43,8 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
   if (!z || ['上吉', '次吉'].includes(tierOf(j))) return '';
   const t = tierTrace(j, o);
   if (!t.exact) return '';
-  const downs = t.steps.filter((x) => /，降一等成「|，所以最多只算「/.test(x)).map(strip);
+  const all = t.steps.filter((x) => /，降一等成「|，所以最多只算「/.test(x)).map(strip), downs = o.cert ? all.filter((x) => !WED_MONTH.test(x)) : all;
+  if (all.length && !downs.length) return '';
   const ups = t.steps.filter((x) => /，升一等成「/.test(x)).map(strip);
   const [y, n] = [z.yes.length, z.no.length];
   if (!downs.length) {
@@ -55,7 +61,7 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const v0 = z.xz ? tierTrace({ ...j, zonghe: { ...z, xz: undefined } }, o).final : '';
   const mid = v0 && v0 !== t.base && v0 !== t.final ? `不看${o.jiaWord ?? '我家'}的情况是「${v0}」，` : '';
   const up = ups[0]?.split('；')[0].replace(/^这天/, '').replace(/（[^（）]*）/g, '');
-  return `${uniq.slice(0, 2).map(softMonth).join('；又')}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看${t.base === '平' && n && y > n ? '，多数说可以，但有书说不宜的最多算「平」' /* 第十轮复测 p07-1：5 比 1 为什么本来是平，说清 */ : `本来是「${t.base}」`}，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
+  return `${uniq.slice(0, 2).map(softMonth).join('；又').replace(MONTH_OFF, `$&（老讲究，不讲究的照常办）`)}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看${t.base === '平' && n && y > n ? '，多数说可以，但有书说不宜的最多算「平」' /* 第十轮复测 p07-1：5 比 1 为什么本来是平，说清 */ : `本来是「${t.base}」`}，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
 }
 
 /** 候选列表每行那半句（p09-5：八天都写「也有书不太赞成」）：好处一条，谁说不宜、说了什么。 */
@@ -96,7 +102,7 @@ function reasonOf(j: AlmanacJudgedData, o: Opts): string {
     const r = lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
     // 只剩「另有几条旧讲究」：前面先说书里点名的那一条，或哪部书说不宜；都没有就直说有几条，「还有」不接在空里
     if (!z || !/^另有 \d+ 条旧书讲究/.test(r)) return r;
-    const first = named || (z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : '');
+    const first = softMonth(named ?? '') || (z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : '');
     return first ? `${first}；${r}` : r.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好');
   }
   if (!z) return '';

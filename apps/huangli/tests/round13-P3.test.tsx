@@ -139,7 +139,8 @@ describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-
     const now = new Date('2027-01-05T04:00:00Z');
     for (const q of ['过年', '过年怎么拜', '过年安排', '除夕', '年初一', '拜年', '办年货', '除夕拜神', '年廿八洗邋遢', '大年三十']) expect(searchEvents(q, now).link?.href, q).toBe('#/guonian');
     expect(searchEvents('除夕拜神', now).none).toMatch(/^除夕是2027年2月5日/);
-    for (const q of ['谢灶', '送灶', '小年']) expect(searchEvents(q, now).link?.href, q).toBe('#/today?d=2027-01-30');
+    // 第三十三批 H2（r17h-2）：过年做的事一律带到过年安排，公历哪天写在话里（北方廿三、南方廿四两天都写），不再只带到廿三那一天
+    for (const q of ['谢灶', '送灶', '小年']) { const r = searchEvents(q, now); expect(r.link?.href, q).toBe('#/guonian'); expect(r.none, q).toMatch(/2027年1月30日（周六）.*2027年1月31日（周日）/); }
     expect(searchEvents('过年回家', now).hits[0].id).toBe('chuxing');
     expect(searchEvents('摆寿酒', now).hits[0].id).toBe('yanke');
   });

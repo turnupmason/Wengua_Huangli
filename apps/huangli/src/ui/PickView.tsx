@@ -29,7 +29,7 @@ import { noLu } from '../domain/hourSay';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
 import { shareBase, shareYear, slowSay, elseSay, spouseWay, ELSE_FOLD, fixedDay, fixedOf, goAnyway, niangName, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
 import { hourLabel, hourWindow } from '../domain/hourLabels';
-import { kzShort, xphLine, wgFreeLine, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainXz, plainYxj, plainZonghe, taishenPlain, xzOwners, slowCure } from '../domain/plain';
+import { MONTH_OFF, mildHun, xphLine, wgFreeLine, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainXz, plainYxj, plainZonghe, taishenPlain, xzOwners, slowCure } from '../domain/plain';
 import { bookNos, bookRows, bookTally, noShousi } from '../domain/booksSay';
 import { oneBook, KID_SPAN, bestWhy, compareWith, leadWhy, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, rankMonth, againstPrefer, booksAgainst, onlyBest, onlyHours, sujiLead, preferJump, type Prefer } from '../domain/rank';
 import { CalendarButton } from './AddToCalendar';
@@ -1877,7 +1877,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const seen = cardOn && ((!teaserData!.top && !yearGot && yearAsk) /* 另一格在等往后的 */ || (awayDay && cards[1]?.day.tier === cards[0]?.day.tier) /* 换日子时一样好的只荐一天（r12d-2） */) ? 1 : 2;
   // 说有几天就列几天：理发顶上点了名、卡里没有的也列进「还有几天可挑」（N16-10）
   const left = cardOn && allMarked ? (titouLead?.days ?? []).filter((d) => named.has(d.date) && !cards.some((c) => c.day.date === d.date)).map((day) => ({ day, tags: ['也是好日子'] }) as CardRow) : [];
-  const none = teaserData?.none ? `${cards[0] && !cards[0].day.date.startsWith(month) ? `为什么${mWord}没有` : '为什么'}：${teaserData.none}。` : '';
+  const tNone = cert ? teaserData?.none?.replace(`${MONTH_OFF}；`, '') : teaserData?.none; // 只看领证的不说大利月（r14h-1）
+  const none = tNone ? `${cards[0] && !cards[0].day.date.startsWith(month) ? `为什么${mWord}没有` : '为什么'}：${tNone}。` : '';
   const careFlat = event === 'qiuyi' && !snap && !!teaserData && !teaserData.top && teaserData.flat > 0;
   const cardSay = ((d) => (d ? `${bookTally(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL))}。` : none || '点月历上的日子，就能看到那天的等级和怎么办。'))(cardOn && cards.length ? [teaserData!.lead, teaserData!.best].find((d) => d?.books && d.date === cards[0].day.date) : undefined);
   // 不在卡里的（看病、丧事、考试）：选了哪天就只说哪天，别的日子的话不拿来（r10-2）
@@ -1885,7 +1886,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const dayBooks = [teaserData?.lead, teaserData?.best].find((d) => d?.books && d.date === selected)?.books;
   const dayBtn = (d: string, say = `${nextYr(d)}${md(d)}`) => <button key={d} type="button" className="alm-teaser-day" onClick={() => showDay(d)}>{say}</button>;
   const offDay = offWo && !snap && teaserData?.best && !officeDay(teaserData.best.date) ? teaserData.office ?? teaserData.year?.office : undefined;
-  const noneIn = teaserData?.none && !snap && !needKid ? `（${teaserData.none}）` : '';
+  const noneIn = tNone && !snap && !needKid ? `（${tNone}）` : '';
   // 没有好日子时的按钮去哪个月：最近的好日子那个月；就在这个月的（只剩「平」）给下个月（第十一轮 p13-N7、r15-10：原来会给「看本月」）
   const nextTo = ((d) => (d && d.slice(0, 7) !== month ? d.slice(0, 7) : shiftMonth(month, 1)))(teaserData?.year?.near?.date ?? teaserData?.year?.firstTop ?? teaserData?.year?.first ?? teaserData?.year?.next?.date);
   // 宝宝的事只在满月、百日前后办，隔太久的周末不提
@@ -3061,7 +3062,7 @@ export function leastBad(ahead: Judged[], opts: { owners?: Record<string, string
   const d = [...ahead].sort(compareZonghe)[0];
   if (!d) return null;
   const xz = [...(d.zonghe?.xz?.veto ?? []), ...(d.zonghe?.xz?.minor ?? [])].filter((x) => !YEAR_DOWN(x)).map((x) => plainXz(x, opts.single, opts.grave, opts.owners));
-  const hun = (d.zonghe?.why ?? []).slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !YEAR_DOWN(w)).map((w) => (w.startsWith('《剋择讲义》') ? kzShort(w).replace(/，(不宜|降一等)$/, '') /* 第八轮 X4-9（x12） */ : hunPlain(w.replace(/，(不宜|降一等)$/, ''))));
+  const hun = (d.zonghe?.why ?? []).slice(1).filter((w) => /，(不宜|降一等)$/.test(w) && !YEAR_DOWN(w)).map((w) => mildHun(hunPlain(w).replace(/，(不宜|降一等)$/, '')));
   // 第五轮 F-40：先说书里说不宜的主因，再说和你家不合（空亡这类只降一等的）
   const zb = d.zonghe ? plainZonghe(d.zonghe).bad.filter((b) => !suDup(b, d)) /* 第十轮回归 g5：牛宿这类歌诀已说的不说两遍（同日课单 C2-08） */ : [];
   const bad = [...hun, ...d.ji.filter((j) => !j.includes('不在《')).map(plainYxj), ...zb.filter((b) => !b.startsWith('排序参考')), ...xz, ...zb.filter((b) => b.startsWith('排序参考')).map((b) => b.replace(/^排序参考：/, '').replace(/，只管同样等级.*$/, ''))].map((x) => x.replace(/，降一等$/, ''));

@@ -301,6 +301,7 @@ const loadSearch = () => import('../domain/eventSearch');
 const GuiNote = lazyRetry(() => import('./GuiNote').then((m) => m.default), '回家的忌日');
 const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.default), '胎神表');
 const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), '见面的时辰');
+const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default), '今天是不是这一天');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
 export function EventPicker({ value, onPick, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
@@ -370,7 +371,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
-          {found.meet && <Suspense fallback={null}><MeetHours name={q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
+          {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}
+          {found.meet && <Suspense fallback={null}><MeetHours name={typeof found.meet === 'string' ? found.meet : q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
           {!found.none && !found.tail && goes}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">

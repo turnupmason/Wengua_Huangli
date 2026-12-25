@@ -62,10 +62,11 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
     expect(t).not.toMatch(/不被相合抵掉|不因此变好|降成「/);
     expect(t.match(/逢往亡/g)?.length).toBe(1);
   });
-  it('T1.3 x7 婚嫁 2027-10-17：「对新娘的父母」只说一次', () => {
+  it('T1.3 x7 婚嫁 2027-10-17：「不是新娘的大利月」只说一次，不写对谁不利（r14h-1）', () => {
     const c = { bride: '子', groom: '戌', brideGz: '丙子', groomGz: '甲戌' };
     const t = shareText(opts('jiaqu', '2027-10-17', c, undefined, { jiaWord: '新人' }));
-    expect(t.match(/新娘的父母/g)?.length).toBe(1);
+    expect(t.match(/大利月/g)?.length).toBe(1);
+    expect(t).not.toMatch(/父母/);
   });
   it('T1.4 k9 开业 12/18（工作室朝南）：分享好时辰只列时辰，不接「和店门朝向相害，不碍事」', () => {
     const t = shareText(opts('kaiye', '2026-12-18', undefined, { gz: '庚辰', shan: '子' }, { jiaWord: '我', single: true, fam: '我', shop: true }));

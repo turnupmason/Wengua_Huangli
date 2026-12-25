@@ -103,7 +103,7 @@ describe('考试、面试、入职', () => {
     expect(t).not.toMatch(/这天凶|：凶|大凶/);
     expect(t).toMatch(/12月25日（周五）：还有 3 天，照常去考/);
     expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: tap(/^面试$/) })).toMatch(/哪天面试？[\s\S]*还有 3 天，照常去[；。]/);
-    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: async (c) => { await tap(/^面试$/)(c); await tap(/^就定这天$/)(c); } })).toMatch(/面试已定 12月25日[\s\S]*还有别的面试，翻到那天[\s\S]*衣服、简历备好/);
+    expect(await face('#/pick?e=kaoshi&m=2026-12&d=2026-12-25', { act: async (c) => { await tap(/^面试$/)(c); await tap(/^就定这天$/)(c); } })).toMatch(/面试已定 12月25日[\s\S]*还有别的面试，翻到那天，点「再加一天」[\s\S]*衣服、简历备好/);
     expect(doneSay('面试', false, 'kaoshi')).toMatch(/^面完就好/);
   });
   it('入职照常去报到，不给夜里的钟点（N01-4）', () => {
@@ -177,11 +177,11 @@ describe('说法', () => {
     const t = await face('#/pick?e=jiaqu&m=2027-02&d=2027-02-26', { ls: { 'huangli.lingzheng': 'true', 'huangli.couple': { bride: '巳', groom: '辰' } } });
     expect(t).toMatch(/对「领证」来说/);
     expect(t).not.toMatch(/公婆/);
-    // 会员页也一样：候选、每部书怎么说露出来的都没有，收在「按办婚礼算的讲究」里
-    let fold = '';
-    const m = await see('#/pick?e=jiaqu&m=2027-02&d=2027-02-26', { member: true, act: (c) => { fold = [...c.querySelectorAll('details')].map((d) => d.textContent ?? '').find((x) => x.startsWith('按办婚礼算的讲究')) ?? ''; }, ls: { 'huangli.lingzheng': 'true', 'huangli.couple': { bride: '巳', groom: '辰' } } });
+    // 会员页也一样；r14h-1 起只看领证的折叠里也不说大利月、公婆（主线裁决）
+    let all = '';
+    const m = await see('#/pick?e=jiaqu&m=2027-02&d=2027-02-26', { member: true, act: (c) => { all = c.querySelector('.alm-verdict')!.textContent!; }, ls: { 'huangli.lingzheng': 'true', 'huangli.couple': { bride: '巳', groom: '辰' } } });
     expect(m.face.join('\n')).not.toMatch(/公婆/);
-    expect(fold).toMatch(/对公婆不利/);
+    expect(all).not.toMatch(/公婆|大利月/);
   });
   it('看病：写几部书怎么说，不说「每天都有」（10-B）；只有「平」的理由收起来（10-G）', async () => {
     at('2026-12-23', 20);

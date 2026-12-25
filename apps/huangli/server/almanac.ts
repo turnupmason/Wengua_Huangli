@@ -1301,7 +1301,7 @@ function shareMore(q: URLSearchParams, ev: EventId, date: string): ShareMore | u
   const home = tierOf(b.judged) !== q.get('v');
   if (home && (q.get('r') !== RULESET.version || !['v0', 'j', 'w', 'fz'].some((k) => q.has(k)))) return undefined;
   const p = hourPlan(ev, b.judged.cautions, b.hours, couple);
-  const { why, rest } = dayShareLines({ ev, date, judged: b.judged, hours: b.hours, couple, ban: new Set([...p.pair, ...p.xph]), win: p.win, books: (b.duizhao && bookShare(bookRows(b.duizhao, b.judged, ev, ''))) || undefined });
+  const { why, rest } = dayShareLines({ cert: q.get('lz') === '1', ev, date, judged: b.judged, hours: b.hours, couple, ban: new Set([...p.pair, ...p.xph]), win: p.win, books: (b.duizhao && bookShare(bookRows(b.duizhao, b.judged, ev, ''))) || undefined });
   const h = q.get('h') ?? '', n = Number(/(?:^|\.)[opq](\d+)/.exec(h)?.[1] ?? 0);
   // 节令、做七那天先说照常办，和复制文字第一行同一个意思；卡上已有一句几部书怎么说的（短码 Y、B），这里不再说
   const fixed = fixedDay(b.judged.cautions);

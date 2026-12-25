@@ -4,9 +4,9 @@ import { fireEvent } from '@testing-library/react';
 import { examName, examWhat } from '../src/domain/countdown';
 import { nextUp, putAsk, readAsk, renameDay, setTicked, ticked } from '../src/services/homeLine';
 import { thenOf } from '../src/services/nextAsk';
-import { comingDates, inCal, keepDates, markCal, readKept, readPicked } from '../src/services/picked';
+import { calledAs, comingDates, inCal, keepDates, markCal, readKept, readPicked } from '../src/services/picked';
 import { pickedIcs } from '../src/services/pickedIcs';
-import { copyOf, see, setup, tap, tick, type Look } from './one-voice/kit';
+import { copyOf, linesOf, see, setup, tap, tick, type Look } from './one-voice/kit';
 
 beforeAll(setup);
 const at = (t: string) => vi.setSystemTime(new Date(`${t}:00+08:00`));
@@ -76,5 +76,69 @@ describe('考试写得上是哪一门（L01h-1）', () => {
     expect(t).toMatch(/英语考试已定 1月14日/);
     const u = await face('#/pick?e=kaoshi&m=2027-01&d=2027-01-20', { ls: THREE });
     expect(u).toMatch(/再加一天/); expect(u).not.toMatch(/换成这天/);
+  });
+});
+
+describe('婚嫁头一眼不写对谁不利（r14h-1、r12h-3）', () => {
+  const Z = [...'子丑寅卯辰巳午未申酉戌亥'], WHO = /公婆|公公|父母|对新[郎娘]|对(?:女方|男方|丈夫|婆婆)|新娘本人|妨|克[夫妻]|求子|夫妻和睦|三杀/;
+  const couple = (i: number) => ({ bride: Z[i], groom: Z[(i + 5) % 12] });
+  it('十二个生肖的新娘、一整年：答案、列表、那天、分享都只说「不是新娘的大利月」', async () => {
+    const { eventMonth } = await import('../server/almanac'), { dayReason, leadReason, monthWho, rowWhy } = await import('../src/domain/decisive'), { dayShareLines } = await import('../src/domain/share');
+    let off = 0, who = 0;
+    for (let i = 0; i < 12; i++) for (let m = 1 + (i % 2); m <= 12; m += 2) for (const j of eventMonth(`2027-${String(m).padStart(2, '0')}`, 'jiaqu', couple(i)).days) {
+      const wed = [leadReason(j), rowWhy(j), dayReason(j), ...dayShareLines({ ev: 'jiaqu', date: j.date, judged: j, couple: couple(i) } as never).why].join('\n');
+      expect(wed, `${j.date} 新娘${Z[i]}`).not.toMatch(WHO);
+      if (wed.includes('这个月不是新娘的大利月')) { off++; if (/的行嫁月表说\S+到\S+这一段对/.test(monthWho(j))) who++; }
+      const cert = [leadReason(j, { cert: true }), rowWhy(j, { cert: true }), dayReason(j, { cert: true }), ...dayShareLines({ ev: 'jiaqu', date: j.date, judged: j, couple: couple(i), cert: true } as never).why].join('\n');
+      expect(cert, `领证 ${j.date} 新娘${Z[i]}`).not.toMatch(/大利月|公婆|父母/);
+    }
+    expect(off).toBeGreaterThan(100); expect(who).toBe(off); // 外面写了的，那一格里都照实说是哪一方
+  }, 60_000);
+  it('那天的页面：外面不写哪一方，「每部书怎么说」里写；只看领证的整块不出大利月、公婆', async () => {
+    const ls = { 'huangli.couple': { bride: '巳', groom: '辰' } }, hash = '#/pick?e=jiaqu&m=2027-02&d=2027-02-26';
+    const look = async (tag: string, extra: object = {}) => { let face0 = '', all = ''; await see(hash, { member: true, ls: { ...ls, ...extra }, tag, act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.alm-verdict'); i++) await tick(10); const v = c.querySelector('.alm-basis')!; face0 = linesOf(v, true).join('\n'); all = linesOf(v).join('\n'); } }); return { face0, all }; };
+    const wed = await look('婚礼'), cert = await look('领证', { 'huangli.lingzheng': true });
+    expect(wed.face0).toContain('这个月不是新娘的大利月'); expect(wed.face0).not.toMatch(WHO);
+    expect(wed.all).toMatch(/它的行嫁月表说立春到惊蛰这一段对\S+?不利。/);
+    expect(cert.all).toContain('领证'); expect(cert.all).not.toMatch(/大利月|公婆|公公|父母/);
+  });
+  it('铺床、订婚：外面写「按出生年说另挑」，点开那部书才说只管想要孩子的', async () => {
+    const { bookNos, bookRows, bookOnly } = await import('../src/domain/booksSay'), { basisOf } = await import('../server/almanac');
+    let n = 0;
+    for (const ev of ['dinghun', 'anchuang'] as const) for (let d = 1; d <= 60; d++) {
+      const date = new Date(Date.UTC(2027, 0, d)).toISOString().slice(0, 10), b = basisOf(date, ev, { bride: '午', groom: '辰', brideGz: '庚午', groomGz: '戊辰' });
+      const rows = bookRows(b.duizhao!, bookOnly(b.judged!), ev, '订婚'), kz = rows.find((r) => r.name === '《剋择讲义》')!;
+      if (!/求子/.test(kz.what)) continue;
+      n++;
+      expect(kz.what).toMatch(/按出生年推的老说法，只管想要孩子的，订婚照用/);
+      expect(bookNos(rows)).not.toMatch(/求子/);
+    }
+    expect(n).toBeGreaterThan(0);
+  });
+});
+
+describe('定日子能写名字（p34h-1、N23）', () => {
+  it('写几个字，存下来是全称；求子照写的叫', async () => {
+    const { nameWith, whatIn } = await import('../src/domain/countdown');
+    const said: [string, string, string, string][] = [['kaiye', '开业', '旺角店', '旺角店开业'], ['kaiye', '开业', '二店开张', '二店开张'], ['kaoshi', '考试', '高数', '高数考试'], ['kaoshi', '面试', '某某公司', '某某公司面试'],
+      ['qiusi', '求子', '去庙里', '去庙里'], ['chuxing', '出远门', '大理', '去大理'], ['chuxing', '出远门', '带妈妈去大理', '带妈妈去大理'], ['banjia', '搬家', '爸妈家', '爸妈家搬家'], ['kaiye', '开业', ' ', '']];
+    for (const [e, b, w, n] of said) expect(nameWith(e as never, b, w), w).toBe(n);
+    expect(whatIn('旺角店开业', '开业')).toBe('旺角店'); expect(whatIn('开业', '开业')).toBe(''); expect(whatIn('去庙里', '求子')).toBe('去庙里');
+  });
+  it('两家店各写各的店名，首页、我的、日历都分得出', async () => {
+    let got: unknown;
+    const shop = '.pick-this .pick-name input';
+    await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type(shop, '旺角店'), tap(/^就定这天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-29"]')!); }, type(shop, '沙田店'), tap(/^再加一天$/), () => { got = comingDates('').map((x) => [x.date, x.name, calledAs(x.event!, x.date)]); }) });
+    expect(got).toEqual([['2027-01-11', '旺角店开业', '旺角店开业'], ['2027-01-29', '沙田店开业', '沙田店开业']]);
+    const ls = { 'huangli.picked.v1': { kaiye: ['2027-01-11', '2027-01-29'] }, 'huangli.picked.info.v1': { 'kaiye|2027-01-11': { n: '旺角店开业', a: '2026-12-24' }, 'kaiye|2027-01-29': { n: '沙田店开业', a: '2026-12-24' } } };
+    expect(await face('#/wode', { ls })).toMatch(/旺角店开业[\s\S]*沙田店开业/);
+    expect(await face('#/today', { ls })).toMatch(/旺角店开业还有 18 天/);
+  });
+  it('别的事定好以后点「改名字」；领证、返程这类不给改', async () => {
+    let name = '', none = true;
+    await face('#/pick?e=qiusi&m=2027-01&d=2027-01-09', { ls: { 'huangli.picked.v1': { qiusi: '2027-01-09' } }, act: run(tap(/^改名字$/), type('.pick-name input', '去庙里'), tap(/^记下$/), () => { name = calledAs('qiusi', '2027-01-09'); }) });
+    expect(name).toBe('去庙里');
+    await face('#/pick?e=jiaqu&lz=1&m=2027-01&d=2027-01-11', { ls: { 'huangli.lingzheng': 'true', 'huangli.picked.v1': { jiaqu: '2027-01-11' }, 'huangli.picked.info.v1': { 'jiaqu|2027-01-11': { n: '领证' } } }, act: (c) => { none = ![...c.querySelectorAll('button')].some((b) => b.textContent === '改名字'); } });
+    expect(none).toBe(true);
   });
 });
