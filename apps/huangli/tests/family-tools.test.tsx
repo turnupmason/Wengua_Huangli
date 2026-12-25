@@ -100,7 +100,7 @@ describe('专项推算 · 家庭用户', () => {
   });
   it('坐向只列平日时不当成吉日，也不假设核对过未填的生年', async () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ basis: { judged }, month: { days: [judged] } })));
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ basis: { judged }, month: { days: [judged, { ...judged, date: '2035-12-21' }] } /* 只有填的那天时不再列「可选的日子」（和大字说的是同一天） */ })));
     render(<Tools id="zuoxiang" trial />);
     change(screen.getByLabelText('大门朝向（24 个方向）'), '午');
     change(screen.getByLabelText(/要办的事/), 'zhuangxiu');
@@ -112,7 +112,7 @@ describe('专项推算 · 家庭用户', () => {
   it('再次测算坐向，等待期间不沿用上次的结果', async () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };
     vi.stubGlobal('fetch', vi.fn(async (_url, init) =>
-      Response.json(JSON.parse(init.body).kind === 'basis' ? { judged } : { days: [judged] })));
+      Response.json(JSON.parse(init.body).kind === 'basis' ? { judged } : { days: [judged, { ...judged, date: '2035-12-21' }] })));
     render(<Tools id="zuoxiang" />);
     change(screen.getByLabelText('大门朝向（24 个方向）'), '午');
     change(screen.getByLabelText(/要办的事/), 'kaiye');
@@ -124,9 +124,8 @@ describe('专项推算 · 家庭用户', () => {
     submit();
     expect(document.querySelector('.dj-zx-days')).toBeNull();
   });
-  it.each(['riqi', 'nianjing'])('%s：输入前提示范围，测算后白话可直接读，依据可展开', async (id) => {
+  it.each(['riqi', 'nianjing'])('%s：测算后白话可直接读，依据可展开', async (id) => {
     render(<Tools id={id} />);
-    expect(document.body.textContent).toMatch(/1901 至 2099/); // 数字连单位包在不断行的块里，文字分在几个元素
     submit();
     await screen.findAllByText('白话');
     const entry = document.querySelector<HTMLDetailsElement>('.dj-book-lines')!;

@@ -349,7 +349,7 @@ describe('窄屏、说重的话（第 3 组，看 320 宽超大字和复制文�
   });
   it('做七：今年的日子不带年份，跨到明年的带', async () => {
     open('zuoqi');
-    fireEvent.change(screen.getByLabelText('公历日期'), { target: { value: '2026-12-22' } });
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2026-12-22' } });
     await press('排日期');
     await until(/头七/);
     expect(bare(document.querySelector('.dj-ans-head')!.textContent!)).toBe('头七12月28日，七七2027年2月8日');
