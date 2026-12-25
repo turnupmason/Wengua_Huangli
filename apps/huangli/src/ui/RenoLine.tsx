@@ -1,6 +1,6 @@
 /** 装修到哪了（N24 要什么）：整条线一眼看完，工地上的几步能说「验过了」「拖了一周」、能改日子，后面跟着挪。首页倒数点开、开工以后那张卡、「我的」同一份。 */
 import { useEffect, useState } from 'react';
-import { dayOf, mdOf, plus, weekOf } from '../domain/familyDays';
+import { dayOf, plus, weekOf } from '../domain/familyDays';
 import { FOLLOW_EVT, putFollow, readFollow } from '../services/follow';
 import { AFTER_EVT } from '../services/homeLine';
 import { daysTo } from '../services/picked';

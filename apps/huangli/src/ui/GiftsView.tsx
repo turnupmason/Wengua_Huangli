@@ -55,7 +55,7 @@ export function GiftsView() {
         {!shown.length && <p role="status">{tidyUser(`没有记过「${find.trim()}」。`)}</p>}
         <ul className="home-rows">{shown.map((x) => (
           <li key={x.who}><span><b>{tidyUser(x.who)}</b><small>{tidy(say(x))}</small>
-            {open === x.who && x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${dayOf(g.date, today)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`删掉${mdOf(g.date)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
+            {open === x.who && x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${dayOf(g.date, today)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`删掉${dayOf(g.date, today)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
             <button type="button" aria-expanded={open === x.who} aria-label={`${open === x.who ? '收起' : '看'}${x.who}的`} onClick={() => setOpen(open === x.who ? '' : x.who)}>{open === x.who ? '收起' : '细看'}</button></li>
         ))}</ul>
         <KeepNote />

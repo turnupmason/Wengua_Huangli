@@ -12,7 +12,7 @@ import { calNow, type CalBack } from '../domain/calLink';
 import { leftSay } from '../domain/countdown';
 import { errandOf, shown } from '../domain/errand';
 import { amLocal } from '../domain/decisive';
-import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf, yearOf } from '../domain/familyDays';
+import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
