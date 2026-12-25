@@ -3,12 +3,13 @@
  */
 process.env.TZ = 'Asia/Shanghai';
 import { readFileSync } from 'node:fs';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { leafTags } from '../src/domain/plain';
 import { SAY_IN, sayHref } from '../src/domain/dianji';
 import { whyAsk } from '../src/domain/whyAsk';
 import { App } from '../src/ui/App';
+import type { Jia } from '../src/services/jia';
 import { duoAhead } from '../src/domain/duo';
 import { holdBiz, hourLead } from '../src/domain/goodHours';
 import { WEEK_TIP } from '../src/domain/talk';
@@ -80,6 +81,14 @@ describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () =
     const seen = new Map<string, number>();
     for (const a of el.querySelectorAll('.today-page a[href^="#/"]')) if (!a.closest('details:not([open]), [hidden], .leaf-yiji')) seen.set(a.getAttribute('href')!, (seen.get(a.getAttribute('href')!) ?? 0) + 1);
     expect([...seen].filter(([, n]) => n > 1)).toEqual([]);
+  }, 60000);
+  it('时辰盘点一格，盘下面出那个时辰的说明；冲家里人的写「避开」，不写「很好」，和格子上一致', async () => {
+    at('2026-12-24T10:05');
+    const tapCell = (z: string) => (c: HTMLElement) => { fireEvent.click([...c.querySelectorAll('.today-hours .zl-clock > li')].find((x) => x.querySelector('b')!.textContent === z)!); };
+    const jia = { name: '我家', birth: '1988-02-20', nvBirth: '1990-07-15', lead: '丈夫', self: '男' } as Jia;
+    const open = async (z: string) => { const { el } = await see('#/today', { jia, tag: `格${z}`, act: tapCell(z) }); return [...el.querySelectorAll('.zl-clock + .zl-hours > li')].map((x) => Z(x.textContent)); };
+    const zi = await open('子时'); expect(zi).toHaveLength(1); expect(zi[0]).toMatch(/^子时23–1 点避开冲妻子，避开；不冲的人照「大吉」用/); expect(zi[0]).not.toContain('很好');
+    expect((await open('巳时'))[0]).toMatch(/^巳时9–11 点大吉上午 9–11 点很好/);
   }, 60000);
   it('别组加的都在老讲究里：晚上写明天的财神方，常问的排在日期怎么算前面；过节那几天是古书里的一句，点得进那一屏', async () => {
     at('2027-02-05T21:30'); // 除夕晚上
