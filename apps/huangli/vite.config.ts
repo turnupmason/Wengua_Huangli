@@ -436,6 +436,17 @@ const bootStyles: Plugin = {
   },
 };
 
+/** 直接打开推算、典籍、日课单、我的：一看网址就把那一页的脚本全要上，不等主程序下完再一层一层去要（2026-12-25 慢网，3G 上每一层多等一两秒）。 */
+function pageGo(html: string, modulesFor: (view: string) => string[], paths: (l: string[]) => string) {
+  const run = readFileSync(join(here, 'src/ui/dianji/ToolRun.tsx'), 'utf8');
+  const tools = [...run.matchAll(/(\w+): one\(\(\) => import\('\.\/(?:tools\/)?(\w+)'\)/g)].map((m) => [m[1], m[2]]);
+  if (tools.length < 15) throw new Error('vite.config.ts pageGo：认不出 ToolRun.tsx 里的工具');
+  const frame = modulesFor('ToolPage'), of = (v: string) => paths(modulesFor(v).filter((f) => !frame.includes(f)));
+  const js = `(function(){try{if(navigator.onLine===false)return;var m=/^#\\/(tuisuan|dianji|pro|wode)(?:\\/(?:tool\\/)?(\\w+))?/.exec(location.hash);if(!m)return;`
+    + `var t={${tools.map(([id, f]) => `${id}:${of(f)}`).join()}},f=${paths(frame)},k=m[2]&&t[m[2]];`
+    + `(k?f.concat(k):m[1]==='pro'?${paths(modulesFor('ProView'))}:m[1]==='wode'?${paths(modulesFor('MineView'))}:f.concat(${of('DianjiView')})).forEach(function(n){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='anonymous';l.dataset.pageHint='1';l.href='./assets/'+n;document.head.appendChild(l)})}catch(_){}})()`;
+  return html.replace('</head>', () => `<script>${js}</script></head>`);
+}
 /**
  * 离线外壳的预存清单（第四轮 M-04、M-05）：把 index.html 引用的首屏 JS/CSS 填进 dist/sw.js 的 CORE，其余栏目的填进 REST，
  * BUILD 换成这次构建的哈希（换版时旧缓存整个删掉）。付款（RevenueCat）、拼音库不预存：要联网才有用、体积大。
@@ -487,7 +498,7 @@ const swAssets: Plugin = {
     const later = ['ForMe', 'ShunCard', 'TaLine', 'WeekGo'].flatMap(modulesFor);
     const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
-    const entry = html.replace("'__PICK_MODULES__'", paths(pick))
+    const entry = pageGo(html, modulesFor, paths).replace("'__PICK_MODULES__'", paths(pick))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))

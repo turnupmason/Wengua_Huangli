@@ -23,7 +23,7 @@ import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
-import { afterFirstView, backgroundDelay } from '../services/startup';
+import { afterFirstView, backgroundDelay, pageDrawn } from '../services/startup';
 import { useNow } from '../services/now';
 import { tidy } from './tidy';
 
@@ -498,6 +498,7 @@ export function App() {
   useEffect(() => {
     if (!hasNativeBridge() && ios()) afterFirstView(() => void import('./KeepLine').then((m) => setTip(() => m.KeepTip), () => {}));
   }, []);
+  useEffect(pageDrawn, []); // 今日、选日子以外的页：这一页的分包要是早就到了，后台的可以开始下了
   // 点了以后的回应：撤回、回到刚才、再点一下回顶（Feel.tsx）
   const [More, setMore] = useState<ComponentType | null>(null);
   useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
