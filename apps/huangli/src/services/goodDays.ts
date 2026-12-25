@@ -3,7 +3,9 @@
  * 白天没有能用时辰的、今天好钟点已经过了的、大年初一到初三不算，除夕写明是除夕（N03-5）；理发标出最近的一天和更好的一天（domain/nearBest.ts，和今日页同一处）。
  */
 import { nianOff, nowClock, type EventId } from '../domain/almanacShared';
+import { AGAIN } from '../domain/after';
 import { goneToday } from '../domain/decisive';
+import { atDesk } from '../domain/errand';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
@@ -109,9 +111,9 @@ export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | 
   const [say, zheng, late] = await Promise.all([sayOf(x), zhengSay(x.date, out), out && sayOf(out)]);
   return { ...x, say, zheng, ...(say.includes('、') ? {} /* 不止一段的，早晚都行 */ : / (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
-/** 去庙里拜过，下回哪天合适：两周以后头一个吉日，那以后七天里有周末也合适的给周末（N23 要什么）。两个月里没有给 undefined，取不到就抛。 */
-export async function nextTemple(e: EventId, date: string): Promise<{ date: string; say: string } | undefined> {
-  const xs = (await goodDays(plus(date, 14), 64, [itemOf(e)]))[e] ?? [], x = xs.find((v) => v.date <= plus(xs[0].date, 7) && /[六日]/.test(weekOf(v.date))) ?? xs[0];
+/** 办完了下回哪天合适：隔够天数（domain/after.ts AGAIN）以后头一个吉日，那以后十天里有周末也合适的给周末（N23 要什么、N23h-7）；收账这类上班办的不挑周末。两个月里没有给 undefined，取不到就抛。 */
+export async function nextAgain(e: EventId, date: string): Promise<{ date: string; say: string } | undefined> {
+  const xs = ((await goodDays(plus(date, AGAIN[e] ?? 14), 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 10) && off(v.date))) ?? xs[0];
   if (!x) return undefined;
   const h = await clockAt(e, x.date);
   return { date: x.date, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}` };

@@ -7,7 +7,7 @@ import { shareBase } from '../domain/calendarShare';
 import { weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
-import { HUSH, isSecret } from '../domain/secret';
+import { HUSH, offLock } from '../domain/secret';
 import { fetchMonth } from './api';
 import { goodOf } from './homePlan';
 import { homeYear } from './homeYear';
@@ -36,7 +36,7 @@ export async function yueOf(z: string, months: string[], who = '你', from = now
     return {
       ym, chong: daysOf(ym).filter((d) => d >= from && CHONG(dayGz(d)[1]) === z), ...(cells[ym] && ok ? { good: cells[ym]!.filter((d) => ok.has(d)).slice(0, 3).sort() } : {}),
       fests: mine.filter((r) => r.kind === 'fest').map((r) => ({ date: r.date, name: r.title.replace(/^(.+)，(.+)$/, '$1（$2）') })),
-      own: mine.filter((r) => r.kind !== 'fest').map((r) => ({ date: r.date, name: isSecret(r.title) ? HUSH : r.title })),
+      own: mine.filter((r) => r.kind !== 'fest').map((r) => ({ date: r.date, name: offLock(r.title) ? HUSH : r.title })),
       ...(jq[ym] ? { jq: jq[ym] } : {}),
       ...(sp.date.startsWith(ym) && sp.date >= from ? { spring: sp } : {}),
     };

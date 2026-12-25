@@ -5,6 +5,8 @@ import { App } from '../src/ui/App';
 import Tools from '../src/ui/dianji/Tools';
 import { loadCommissions, newCommission, saveCommission } from '../src/domain/pro';
 import { ProView } from '../src/ui/ProView';
+import { SharePreview } from '../src/ui/ShareButtons';
+import { PREVIEW_EVENT } from '../src/domain/shareDelivery';
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); });
@@ -48,6 +50,7 @@ describe('8.04 半夜一直开着、从后台过了一天再回来', () => {
     fireEvent.click(r.getByRole('button', { name: /^(后一天|明天|下一天)/ }));
     expect(location.hash).toBe('#/today?d=2027-01-01');
     fireEvent.click(r.getByRole('button', { name: '回到今天' }));
+    expect(document.activeElement?.tagName).toBe('H1'); // 8.09：按钮没了，焦点不丢
     expect([day(r), location.hash]).toEqual(['31', '#/today']);
   });
   it('同一个钟头里不跟着重画；换了钟点、换了天才重画', async () => {
@@ -141,6 +144,19 @@ describe('8.02 同一张日课单开在两个标签页', () => {
     const r = view();
     other(() => { localStorage.setItem('huangli.pro.v1', '[]'); });
     expect(r.getByDisplayValue('甲先生')).toBeTruthy();
+  });
+});
+
+describe('8.09 只用键盘', () => {
+  it('分享图关了，焦点回到点开它的那颗按钮（画图时按钮变灰，焦点先掉过一回）', () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }));
+    const r = render(<><button type="button">分享这天</button><SharePreview /></>);
+    const b = r.getByText('分享这天');
+    b.focus(); b.blur();
+    expect(document.activeElement).toBe(document.body);
+    act(() => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'x.png', { type: 'image/png' }) })); });
+    fireEvent.keyDown(r.getByRole('dialog'), { key: 'Escape' });
+    expect(document.activeElement).toBe(b);
   });
 });
 

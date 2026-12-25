@@ -5,7 +5,7 @@ import { shareBase } from '../domain/calendarShare';
 import { calUrl } from '../domain/calTimes';
 import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { uidOf, type IcsDay } from '../domain/ics';
-import { HUSH, isSecret, isSecretWord } from '../domain/secret';
+import { HUSH, isLockWord, offLock } from '../domain/secret';
 import { hasNativeBridge } from './platform';
 import { moreAfter, nextDays, readAsk } from './homeLine';
 import { daysTo, inCal, type Coming, type KeptDate } from './picked';
@@ -27,11 +27,11 @@ export function memoIcs(x: Pick<KeptDate, 'name' | 'date' | 'every'>): IcsDay {
 /** 日历到点也上锁屏：辞职、看病、备孕这类，标题只写「你记下的事」，真名写进备注（N20-4、N23-2）；第二天接着问的那条（新工作哪天入职）也一样，和 App 第二天那句同一句。编号照原来的名字算，换了标题还是同一条。 */
 export const hushDay = (d: IcsDay, event?: string): IcsDay => {
   const name = d.title.replace(/（.*$/, '');
-  return isSecret(name, event) ? { ...d, uid: d.uid ?? uidOf(d), title: HUSH, note: [d.title, d.note].filter(Boolean).join('。'), ...(d.then ? { then: { ...d.then, uid: uidOf(d.then), title: '昨天那件事，办得怎么样？', note: `${d.then.title}。${d.then.note}` } } : {}) } : d;
+  return offLock(name, event) ? { ...d, uid: d.uid ?? uidOf(d), title: HUSH, note: [d.title, d.note].filter(Boolean).join('。'), ...(d.then ? { then: { ...d.then, uid: uidOf(d.then), title: '昨天那件事，办得怎么样？', note: `${d.then.title}。${d.then.note}` } } : {}) } : d;
 };
 /** 放进去之前先写明一共几条、各是哪天；只有一条的不用说。不想让旁人看见的，说一声标题不写。 */
 export function calSays(picks: { name: string; date: string; event?: EventId }[], /** 页面上已经列着这几天 */ listed = false, /** 旁边就有「不写是什么事」那个勾：自己勾的不在这里说，勾一下不把按钮往下顶 */ box = false): string {
   const then = picks.flatMap((p) => thenOf(p) ?? []), xs = listed && picks.length > 1 ? then : then.length || picks.length > 1 ? [...picks.map((p) => ({ title: p.name, date: p.date })), ...then].sort((a, b) => a.date.localeCompare(b.date)) : [];
-  const hid = picks.some((p) => (box ? isSecretWord : isSecret)(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
+  const hid = picks.some((p) => (box ? isLockWord : offLock)(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
   return (xs.length ? `会放进去 ${picks.length + then.length} 条${listed && picks.length > 1 ? '，除了上面列的，还有' : ''}：${xs.map((x) => `${mdOf(x.date)}（${weekOf(x.date)}）${x.title}`).join('；')}。` : '') + hid;
 }
