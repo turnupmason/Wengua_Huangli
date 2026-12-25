@@ -157,7 +157,10 @@ describe('8.09 只用键盘', () => {
     b.focus(); b.blur();
     expect(document.activeElement).toBe(document.body);
     act(() => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'x.png', { type: 'image/png' }) })); });
-    fireEvent.keyDown(await r.findByRole('dialog', {}, { timeout: 20_000 }) /* 预览窗用到才下载 */, { key: 'Escape' });
+    const box = await r.findByRole('dialog', {}, { timeout: 20_000 }); // 里面那块点了分享才取（第三十三批第 11 组），晚一拍出来
+    expect(box.getAttribute('aria-label')).toBeTruthy();
+    fireEvent.keyDown(box, { key: 'Escape' });
+    expect(r.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(b);
   });
 });

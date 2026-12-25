@@ -161,7 +161,7 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
     ...months.map((m, i) => {
       const x = previews[i], b = x.best, days = sang ? (x.sang ?? []).filter((d) => d.startsWith(m)) : [];
       if (monthly && m.slice(0, 4) === String(yearShown(today))) return ''; // 下面有全年一览的，这里只补今年剩下的
-      const rest = days.filter((d) => d !== b?.date), also = rest.filter((d) => !yearEnd('', d)), note = also.length ? `也能用：${also.map((d) => `<span class="nw">${md(d)}</span>`).join('、')}${also.length < rest.length ? '（除夕到初三一般不办丧事，没列）' : ''}` : x.top > 1 ? `共 ${x.top} 天好日子${date && b?.date !== date && date.startsWith(m) && good ? `，<span class="nw">${md(date)}</span>也是` : ''}` : '';
+      const rest = days.filter((d) => d !== b?.date), also = rest.filter((d) => !yearEnd('', d)), note = also.length ? `也能用：${also.map((d) => `<span class="nw">${md(d)}</span>`).join('、')}${also.length < rest.length ? '（过年那几天没列）' : ''}` : x.top > 1 ? `共 ${x.top} 天好日子${date && b?.date !== date && date.startsWith(m) && good ? `，<span class="nw">${md(date)}</span>也是` : ''}` : '';
       return dayRow(mon(m), monthly ? `${BASE}/${ev}/${m}` : pickUrl(ev, m), b && { date: b.date, tier: b.tier }, b ? [b.late ?? '', b.date === date ? '' /* 上面那张卡说过 */ : b.sj ?? '', note] : [], i === 0 ? '这个月没有合适的了' : '没有合适的日子');
     }),
   ].join('');

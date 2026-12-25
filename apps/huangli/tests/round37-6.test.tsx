@@ -10,7 +10,7 @@ import { tidy, tidyBook } from '../src/ui/tidy';
 import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiView';
 import { jieHash } from '../src/domain/jieQuotes';
 import { JieFound } from '../src/ui/dianji/JieView';
-import { Markdown, autoCut, cellLines, highlight, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
+import { Markdown, autoCut, cellLines, highlight, foldSections, foldSub, headRows, isFanText, parseMarkdown, readAt, signNote } from '../src/ui/dianji/Markdown';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const K = 'knowledge/zeri/x.md';
@@ -715,4 +715,51 @@ describe('第四轮补件：长格拆行、长篇折起、标题录入话、灶�
     const { container: c } = render(<Markdown src={'| 年 | 公元 | 诗 |\n|---|---|---|\n| 甲子 | 1924、1984 | 太岁 |'} path="dianji/x.md" links={links} />);
     expect([...c.querySelectorAll('td .nobr')].map((x) => x.textContent)).toEqual(expect.arrayContaining(['1924、', '1984']));
   });
+});
+
+describe('第四轮再补：章节摘要、□ 的意思、个时辰、差一点的表', () => {
+  it('「章节：」「摘要：」「小节」「插图：……无数据」是录入的栏目名，不上页面', () => {
+    const show = (l: string) => cleanDoc(`${l}\n\n正文照旧。`, {}, 'knowledge/bazi/B080/x.md').split('\n')[0];
+    expect(show('**章节：7. 日干旺衰**')).toBe('**7. 日干旺衰**');
+    expect(show('- 插图：《周易讲座》书影，无数据。')).toBe('');
+    expect(show('- 插图：太极图。')).toBe('- 书里配图：太极图。');
+    expect(show('- 小节「历法」摘要：历法即以年月日组合计算长时间的系统。')).toBe('- 「历法」：历法即以年月日组合计算长时间的系统。');
+    const walk = (d: string): string[] => readdirSync(resolve(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.md') ? [`${d}/${e.name}`] : []));
+    const bad = walk('../../docs/knowledge').flatMap((f) => cleanDoc(readFileSync(resolve(f), 'utf8'), {}, f.replace('../../docs/', '')).split('\n').filter((l) => /^[\s*>-]*(?:章节|摘要|插图)[：:]|，无数据|（无数据）/.test(l)).map((l) => `${f} ${l.slice(0, 50)}`));
+    expect(bad).toEqual([]);
+  }, 60_000);
+  it('折起的标题：自己带章节号的照用，不另编号', () => {
+    const body = Array.from({ length: 40 }, (_, i) => `- 第${i}条${'古人择日先看太岁'.repeat(25)}。`);
+    const h = autoCut(parseMarkdown(['- 三、命运探索的必备知识：1. 阴阳学说的起源。', ...body].join('\n\n'))).find((b) => b.t === 'h');
+    expect(h).toMatchObject({ text: '三、命运探索的必备知识' });
+  });
+  it('□ 在书里是「半吉」「没有」「填名字」的，开头不说它是认不出的字', () => {
+    for (const t of ['○＝诱导力吉，□＝感应力半吉', '○34、□23、▲24', '天德合：壬 □ 丁 丙 □ 己', '黄纸黑书「□□到此」四字']) expect(signNote(t)).toBe('');
+    expect(signNote('家豐國□，氣運亨新')).toBe('□ 是认不出的字');
+  });
+  it('「十二个时辰」「半个时辰」不从中间断', () => {
+    const nw = [...render(<p>{tidyBook('就能推出这一天十二个时辰各是什么干支，它不是整个时辰，差半个时辰左右也算，别的照旧看')}</p>).container.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[^\p{Script=Han}]/gu, ''));
+    for (const w of ['十二个时辰', '整个时辰', '半个时辰']) expect(nw.some((t) => t.includes(w))).toBe(true);
+  });
+  it('典籍正文里「十二个时辰」「哪个时辰」同样整块不拆', () => {
+    const { container: c } = render(<Markdown path="dianji/x.md" links={{ resolve: () => null }} src={'- 就能推出这一天十二个时辰各是什么干支，按当天的天干来定它落在哪个时辰，照书里的排法看。'} />);
+    const nw = [...c.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[^\p{Script=Han}]/gu, ''));
+    for (const w of ['十二个时辰', '哪个时辰']) expect(nw).toContain(w);
+  });
+  it('《鳌头》十二支所藏五行，午宫照扫描件：丙丁火七分、己土二分', () => {
+    expect(readFileSync(resolve('../../docs/dianji/B013-表.md'), 'utf8')).toContain('|午|丙丁火·七分 ／ 己土·二分 ／ 乙木·初生一分|');
+  });
+  it('录入时的旁注「（某疑为某）」「疑作」「印误」全库不上页面；书里自己的疑照留', () => {
+    const walk = (d: string): string[] => readdirSync(resolve(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.md') ? [`${d}/${e.name}`] : []));
+    const bad: string[] = [];
+    for (const f of [...walk('../../docs/dianji'), ...walk('../../docs/knowledge')])
+      cleanDoc(readFileSync(resolve(f), 'utf8'), {}, f.replace('../../docs/', '')).split('\n').forEach((l, i) => {
+        // 留着的：古注（新校正、钟按、四库提要）自己的疑，讲别处已疑当作某的比对，说「不是印误」的
+        if (/新校正|馆臣|不是印误|他医|《考原》|已?疑当作申|已疑当作子/.test(l)) return;
+        const m = /疑为[「“]|（疑[）「]|疑作[「（]|疑当作|疑脱|疑衍|疑误|误印|(?<!排|不是)印误|原书误作|原书如此|，疑）/.exec(l);
+        if (m) bad.push(`${f}:${i + 1} ${l.slice(Math.max(0, m.index - 20), m.index + 20)}`);
+      });
+    expect(bad).toEqual([]);
+    expect(cleanText('敬堂[?敬安]一格。', {}, false)).toBe('敬堂（多半是「敬安」）一格。');
+  }, 90_000);
 });

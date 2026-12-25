@@ -29,7 +29,7 @@ import { ZaoPick } from './ZaoPick';
 import './next.css';
 
 /** 「7–11」不从中间折行。 */
-const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2').replace(/只有/g, '只\u2060有'); // 繁体 320 宽会断成「只｜有」
 const LINK = () => `${shareBase()}#/guonian`;
 /** 国内才用得上的几天：请员工、回娘家、开市、拜天公。人在国外的收成一行（r08h-6：「整张是尾牙、回娘家、开市」）。 */
 const HOME = new Set(['weiya', 'chuer', 'chusan', 'chuwu', 'chuqi', 'kaigong', 'chujiu']);

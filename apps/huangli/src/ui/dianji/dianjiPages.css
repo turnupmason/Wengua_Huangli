@@ -178,6 +178,7 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 /* 一格几百字的拆成一条条：每条自成一块，条与条之间空一点；差一两个字宽就排得下的表，最窄栏宽放开 */
 .dj-line { display: block; }
 .dj-line + .dj-line { margin-top: 6px; }
+.dj-md .dj-table.is-tight :is(th, td) { padding-inline: 5px; }
 .dj-md .dj-table.is-tight :is(th, td):is(.is-long, .is-mid, .is-mid8) { min-width: 0; }
 .dj-records { margin: 0.8em 0; border-top: 1px solid var(--rule); }
 .dj-records .dj-record { padding: 0 0 14px; font: var(--fs-md)/1.6 var(--sn); }
