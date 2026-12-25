@@ -2,8 +2,7 @@
  * 对方发来、签过名的那一天（r12h-1：两台手机两个说法）：他那边算出来的等级、最好的一段钟点、按谁算的。
  * 只从链接那一串里读；签名对不对由服务器核（services/api.ts verifyLink），核过才用。链接里只有生肖，没有生日。
  */
-import { hourLabel } from './hourLabels';
-import { zhiRange } from './hourSay';
+import { hourLabel, zhiRange } from './hourLabels';
 
 export interface Told { /** 链接里那一串，再转给别人原样用 */ q: string; tier: string; /** 「钟点挑酉时（17–19 点，傍晚）」，和他手机上那张「已定」卡同一句；没有给空 */ hour: string; /** 「按两人生日算过」；没按谁算的给空 */ by: string; /** 他那边的时差（分钟），和这台手机不同的写明是办事当地的钟点 */ off: number }
 export function toldOf(q: string): Told | null {

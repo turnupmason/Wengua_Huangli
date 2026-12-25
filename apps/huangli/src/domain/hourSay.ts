@@ -5,13 +5,12 @@
  * 黄道却判凶、黑道却判吉的，在这一句里点明原因（「虽是黄道，但……」）。
  */
 import { sameTimeNote, type ZiliaoHour } from './almanacShared';
-import { DEFAULT_WINDOW, NOON, hourLabel, hourTag, hourWindow, jieTag } from './hourLabels';
+import { DEFAULT_WINDOW, NOON, hourLabel, hourTag, hourWindow, jieTag, zhiRange } from './hourLabels';
 export { hourLabel, hourTag, hourWindow, jieTag } from './hourLabels';
 
 /** 可推荐的时段（7–21 点）：辰巳午未申酉戌。「最好」先列这些（第二轮试用 n2、n4：凌晨的时辰带娃、上班都用不上）。 */
 export const isDayHour = (zhi: string) => '辰巳午未申酉戌'.includes(zhi);
-/** 某个时辰的钟点「9–11 点」（子时「23–1 点」）。 */
-export const zhiRange = (zhi: string) => ((i) => `${(2 * i + 23) % 24}–${2 * i + 1} 点`)('子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi));
+export { zhiRange };
 /** 坐车、开车出远门要避开的时辰（截路、旬空；和 todayShare.ts farBad、选日子「出行」同一判法）。 */
 export const farHour = (h: { notes?: string[] }) => !!h.notes?.some((n) => n.startsWith('出门注意') || n.startsWith('嫁娶、上任、修造注意'));
 /**

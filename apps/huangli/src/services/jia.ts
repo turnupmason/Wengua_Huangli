@@ -729,3 +729,6 @@ export function defaultKid(kids: { birth: string }[], today: string): number {
   const up = ms.filter((x) => x.m >= today).sort((a, b) => (a.m < b.m ? -1 : 1))[0];
   return up ? up.i : ms.length ? ms.reduce((a, b) => (b.b > a.b ? b : a)).i : -1;
 }
+
+/** 填过朝向、住人的地方：家、另外的地方。店铺没有床和书桌，不列。 */
+export const homesOf = (j: Jia): { name: string; shan: string }[] => [{ name: '家', shan: j.shan ?? '' }, ...(j.places ?? []).filter((p) => !p.shop).map(({ name, shan }) => ({ name, shan }))].filter((p) => p.shan);
