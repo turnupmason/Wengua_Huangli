@@ -29,7 +29,7 @@ import { bestHours, farAvoid, farHour, farRowSay, isDayHour, jieClock, jieTag, r
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
-import { hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
+import { WEST, festOpen, hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
 import { EVE_ONLY, flatGo, goneToday, hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, folkLead, isSang, laoJi, noTravel, starPlain, jiesuRest, taishenSay } from '../domain/plain';
@@ -37,7 +37,7 @@ import { mournYear } from '../services/family';
 import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
-import { AlmanacLeaf, Books, WEST } from './AlmanacLeaf';
+import { AlmanacLeaf, Books } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import { CompassGo } from './CompassGo';
@@ -69,6 +69,7 @@ const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今�
 const GoChunk = lazyRetry(() => import('./WeekGo').then((m) => m.WeekGo), '这一周怎么安排');
 const NianChunk = lazyRetry(() => import('./WeekGo').then((m) => m.GuonianGo), '过年安排');
 const ShunChunk = lazyRetry(() => import('./ShunCard').then((m) => m.ShunCard), '今天顺不顺');
+const AsksChunk = lazyRetry(() => import('./CommonAsk').then((m) => m.default), '常问的');
 const ForMeAheadChunk = lazyRetry(() => import('./ForMe').then((m) => m.ForMeAhead), '今天对你');
 const LostChunk = lazyRetry(() => import('./KeepLine').then((m) => m.LostLine), '拿回来');
 
@@ -467,7 +468,7 @@ export { hoursFor } from '../services/hours';
 const useTrip = (date: string): string | undefined => {
   usePicked();
   const x = useDrive();
-  return (x.on && (!x.wd || driveDay(date, x))) || trips().some((t) => t.date === date) ? goAt(date, x) ?? '' : undefined;
+  return driveDay(date, x) || trips().some((t) => t.date === date) ? goAt(date, x) ?? '' : undefined;
 };
 function useNoFar(date: string) {
   const leaf = useLeaf(date).data;
@@ -617,6 +618,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const leafNow = useLeaf(date).data;
   // 朋友点开晚了，首句换成了别的：把发的人看到的那句跟在后面（N13f-6）
   const sent = useRemote<string>(showZone && date === clock.day && clock.h >= 18 /* 白天点开，首句本来就是同一句 */ && leafNow?.date === date ? `sent:${date}|${shared.get('tp') ?? ''}` : null, () => import('../services/talk').then((m) => m.shareSay(leafNow!, leafNow!.tiers))).data;
+  const fest = showZone && leafNow?.date === date ? festOpen(leafNow) : ''; // 过节发出去的头一句说节日，点开的人先看到同一句（38h-1）
   // 官网快照可能在第一次绘制前就已就绪。若等普通 effect 才保存，立即刷新或断网
   // 会丢失已显示的日签和时辰。仅提交当前日期已有的结果，沿用一次请求和分区缓存。
   useLayoutEffect(() => {
@@ -716,6 +718,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 2026-12-20 走查：桌面右栏比左栏长一大截，资料折叠与「日期、时辰怎么算」移到左栏撕页下，两栏大致齐
   const [wideMq] = useState(() => typeof matchMedia === 'function' ? matchMedia('(min-width: 1000px)') : null);
   const [wide, setWide] = useState(wideMq?.matches ?? false);
+  const [asksOpen, setAsksOpen] = useState(false);
   useEffect(() => {
     if (!wideMq?.addEventListener) return;
     const update = () => setWide(wideMq.matches);
@@ -736,9 +739,15 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
       </ul>
     </details>
   );
+  const asks = (
+    <details className="zl-item" onToggle={(e) => { if (e.currentTarget.open) setAsksOpen(true); }}>
+      <summary>{tidy([<b>常问的</b>, '诸事不宜能不能出门、冲了怎么办、几部书听谁的'])}</summary>
+      {asksOpen && <AsksChunk />}
+    </details>
+  );
   // 过了 23 点就是明天的子时：时辰盘整张换明天的
   const late = eve && clock.h === 23 && zt?.date === tm;
-  const folds = z ? <TodayFolds date={date} z={z} hz={late ? zt! : z} tail={basis} /> : basis;
+  const folds = z ? <TodayFolds date={date} z={z} hz={late ? zt! : z} tail={<>{asks}{basis}</>} /> : basis;
   // 桌面（≥1000px）分两栏：撕页与分享在左，时辰、方位胎神、资料折叠在右（第三轮 L-12：左栏长、右栏空一大块）；手机上照原次序上下排
   // 手机上先折起（第三轮 H-07：整页太长）；复审 g1-17：电脑上也先折起，不比撕页还长、抢主角；上面「更多」点了会打开
   // 复审 g1-27：手机上排在「最近好日子」下面，不沉到整页最底
@@ -760,7 +769,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
       <p className="sr" role="status">{direction && [relative, cnDate(date)].filter(Boolean).join('，')}</p>
       {/* 第十一轮 r40-10：日卡左右滑换天，和选日子的日签同一个手势；表单、时辰盘上不换 */}
       <div className="today-main" {...swipe((step, el) => el.closest('.leaf') && go(addDays(date, step)), (el) => el.closest<HTMLElement>('article.leaf'))}>
-        {showZone && <p className="today-note" role="status">{tidy(["朋友分享给你 ", cnDay(date)[0].slice(5), sent && /宜/.test(sent) ? ` 的黄历：${sent}` : " 的黄历。", Number(off) !== workOffset(date) && /* 第十轮 p38-8：同一时区不写时区 */ <>{`分享的人那边${utcLabel(Number(off))}，时辰按那边排；这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></>])}</p>}
+        {showZone && <p className="today-note" role="status">{tidy(["朋友分享给你 ", cnDay(date)[0].slice(5), fest || (sent && /宜/.test(sent)) ? ` 的黄历：${fest || sent}` : " 的黄历。", Number(off) !== workOffset(date) && /* 第十轮 p38-8：同一时区不写时区 */ <>{`分享的人那边${utcLabel(Number(off))}，时辰按那边排；这里按你这边（${utcLabel(workOffset(date))}）重排，结果可能不同。`}<button type="button" className="dj-inline" onClick={() => document.querySelector<HTMLButtonElement>('.app-aa')?.click()}>改办事地时区<span className="go" aria-hidden="true"> ›</span></button></>])}</p>}
         <div className="today-nav">
           <button type="button" className="today-step" onClick={() => go(addDays(date, -1))} disabled={date <= MIN_DAY} aria-label="前一天">‹</button>
           {/* 日期用中文显示；点开是系统日期选择（各浏览器的日期框格式不一，不直接露出） */}
@@ -1238,7 +1247,7 @@ function TodayFolds({ date, z, hz = z, tail }: { date: string; z: AlmanacZiliao;
   const jinfu = st && { id: 'jinfu', title: '金符九星', now: soft ? `${st.name}值日，古书说办大事不吉。` /* 通读 A34：几件事列在看依据里，不说两遍 */ : `${st.name}值日${st.text ? `：${st.text}` : ''}。`, rows: [['这天', f!.star], ...(soft ? [['古书说', `${st.text}。`]] : [])] as [string, string][], src: '《玉匣记》金符经九星值日' };
   const wang = f?.wangxiang && { id: 'wangxiang', title: '旺相', now: explainWangxiang(f.wangxiang) || f.wangxiang, rows: [['这天', f.wangxiang]] as [string, string][], src: '' };
   return (
-    <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年">
+    <section className="today-ziliao today-folds" aria-label="为什么、吉神凶神、其他老说法、这一年、常问的">
       <details className="zl-item">
         <summary>{tidy([<b>{tidy("各时辰好坏的原因")}</b>, tidy('每个时辰为什么好、为什么不好') /* 复审 g1-8：折叠本身就是点开，不写「点开看」 */])}</summary>
         <div className="zl-body">

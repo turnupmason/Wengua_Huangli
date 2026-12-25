@@ -364,7 +364,7 @@ export function finalizeProblems(c: Commission, today = ymd(new Date())): string
   const out: string[] = [];
   if (!c.home && !c.office.trim()) out.push('请填写馆号');
   if (!c.home && !c.master.trim()) out.push('请填写师傅署名');
-  if (!c.items.length) out.push('至少选一项用事');
+  if (!c.items.length) out.push('至少勾一件要办的事');
   for (const it of KE_TYPES[c.type].items) {
     if (!c.items.includes(it.id)) continue;
     const ch = c.choices[it.id] ?? {};
@@ -1348,7 +1348,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
   // 第九轮二遍回归 z6-B4：入宅后头几天就进了农历七月的，说清为什么隔这么久（鬼月同级排后，D-0037 口径不变）
   const ghost = isZhai(type) && after > 7 ? Array.from({ length: after - 1 }, (_, i) => plusDays(bj!, i + 1)).filter(ghostMonth) : [];
   const ghostWhy = ghost.length && ghost[0] <= plusDays(bj!, 7) ? `入宅后到${md(ghost[ghost.length - 1])}都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；` : '';
-  if (isZhai(type) && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在入宅（${md(bj!)}）之后 ${after} 天（${md(ac2!)}）：${ghostWhy}一般入宅当天或之后几天安床，中间这些天睡哪里${home ? '，家里先商量好' : '请和客户说清'}。` });
+  if (isZhai(type) && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在${md(ac2!)}，入宅（${md(bj!)}）之后 ${after} 天：${ghostWhy}一般入宅当天或之后几天安床，中间这些天睡哪里${home ? '，家里先商量好' : '请和客户说清'}。` });
   const [qy, ky] = [dateOf('qiyue'), dateOf('kaiye')];
   const lead = qy && ky ? (Date.parse(ky) - Date.parse(qy)) / 86400000 : -1;
   if (isShop(type) && lead > 0 && lead < 7) out.push({ ids: ['qiyue', 'kaiye'], text: `签约（${md(qy!)}）到开业（${md(ky!)}）只隔 ${lead} 天：签的若是租铺、买铺的约，中间要留出收铺、装修的时间。` });
@@ -1428,12 +1428,14 @@ export function fixDays(c: Commission): Commission {
   }));
   return out;
 }
+const rawList = (): unknown[] => { const all: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(all) ? all : []; };
+/** 少了这几样的单子（存到一半的），列表、「我的」和单子本身都画不出来。 */
+const openable = (x: unknown): x is Commission => { const c = obj(x); return !!c && [c.id, c.createdAt, c.office, c.master, c.client].every(isStr) && Number.isFinite(Date.parse(c.createdAt as string)) && Object.keys(KE_TYPES).includes(c.type as string) && Array.isArray(c.items) && Array.isArray(c.finals) && !!obj(c.choices) && !!obj(c.print); };
 // 导入时读取失败不能当作空列表，否则会覆盖原来的委托。
-function readCommissions(): Commission[] {
-  const all: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-  // 夹着一张空的，别的照列（原来一张都不出来）
-  return (Array.isArray(all) ? all : []).filter((c): c is Commission => !!obj(c)).map((c) => fixDays(fixTimes(c)));
-}
+/** 夹着一张打不开的，别的照列（原来一张都不出来）。 */
+const readCommissions = (): Commission[] => rawList().filter(openable).map((c) => fixDays(fixTimes(c)));
+/** 打不开的那张不列，也不替人删：原样留在后面。 */
+const writeCommissions = (list: Commission[]) => localStorage.setItem(KEY, JSON.stringify([...list, ...rawList().filter((c) => obj(c) && !openable(c))]));
 export function loadCommissions(): Commission[] {
   try {
     return readCommissions();
@@ -1443,13 +1445,15 @@ export function loadCommissions(): Commission[] {
 }
 /** 这一类日课里大家说「哪天办」指的那一件。 */
 const MAIN_ITEM: Record<KeTypeId, string> = { marriage: 'jiaqu', ruzhai: 'banjia', zhuangxiu: 'banjia', kaidian: 'kaiye', kaiye: 'kaiye', zaozang: 'anzang', sangshi: 'anzang', baobao: 'manyue' };
+/** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */
+export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || c.client.trim() || (c.home ? c.office.trim() : '');
 /** 单子叫什么（N39-9）：写客人和哪天办；主要那件没定的说别的已定的那件，都没定就说还没定。 */
 export function orderTitle(c: Commission): string {
   const ids = c.items.filter((id) => c.choices[id]?.date);
   const id = ids.includes(MAIN_ITEM[c.type]) ? MAIN_ITEM[c.type] : ids.sort((a, b) => c.choices[b].date!.localeCompare(c.choices[a].date!))[0];
   const it = KE_TYPES[c.type].items.find((i) => i.id === id);
   const d = it && c.choices[it.id].date!;
-  return `${c.client.trim() || c.zhuName || KE_TYPES[c.type].label}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
+  return `${orderWho(c) || c.zhuName || KE_TYPES[c.type].label}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
 }
 /** 这张单子里今天起最近要办的那一件。 */
 const soonest = (c: Commission, today: string) => KE_TYPES[c.type].items.flatMap((it) => { const d = c.items.includes(it.id) && c.choices[it.id]?.date; return d && d >= today ? [{ it, d }] : []; }).sort((a, b) => a.d.localeCompare(b.d))[0];
@@ -1473,8 +1477,7 @@ export const MANY_COMMISSIONS = 200;
 /** 存进本机；存不下（设备空间满）返回 false，由页面提示，不丢别的委托。 */
 export function saveCommission(c: Commission): boolean {
   try {
-    const all = readCommissions().filter((x) => x.id !== c.id);
-    localStorage.setItem(KEY, JSON.stringify([c, ...all]));
+    writeCommissions([c, ...readCommissions().filter((x) => x.id !== c.id)]);
     return true;
   } catch {
     return false;
@@ -1661,7 +1664,7 @@ export function importText(source: string | ImportPlan, overwrite: boolean | Rea
   const counts = { skipped: rows.length - fresh.length - bad, bad, long, ...(newer.length ? { newer } : {}) };
   try {
     if (JSON.stringify(readCommissions()) !== JSON.stringify(list)) return { ...counts, added: 0, ok: false, changed: true };
-    if (fresh.length) localStorage.setItem(KEY, JSON.stringify([...list.filter((c) => !ids.has(c.id)), ...fresh]));
+    if (fresh.length) writeCommissions([...list.filter((c) => !ids.has(c.id)), ...fresh]);
     return { ...counts, added: fresh.length, ok: true };
   } catch {
     return { ...counts, added: 0, ok: false };
@@ -1686,7 +1689,7 @@ export function deleteCommission(id: string) {
   try {
     const list = readCommissions();
     if (!list.some((c) => c.id === id)) return false;
-    localStorage.setItem(KEY, JSON.stringify(list.filter((x) => x.id !== id)));
+    writeCommissions(list.filter((x) => x.id !== id));
     return true;
   } catch {
     return false;

@@ -31,6 +31,8 @@ export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(
 /** 隔了年的写年份，全站一处算（r12-N7：「婚礼已定 5月15日」看不出是哪年）；两个月以内的不写，岁末说「1月3日」谁都不会看错。over：一列日子挨着排、每行都带「还有几天」的，隔得更远才写。 */
 export const yearOf = (d: string, today: string, over = 60) => (gap(d, today) > over && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
 export const dayOf = (d: string, today: string) => `${yearOf(d, today, 180)}${mdOf(d)}`;
+/** 「去掉」那颗按钮读出来的，也是撤回条上的话：「已去掉：交接 2028年1月10日」（34h-9、r26h-5）。办过的事 over 给 -Infinity，去年的也写年份。 */
+export const dropLabel = (name: string, d: string, today: string, over = 180) => `去掉：${name} ${yearOf(d, today, over)}${mdOf(d)}`;
 const pad = (n: number) => String(n).padStart(2, '0');
 const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 const lunarOf = (d: string) => Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
@@ -90,6 +92,22 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
     }
   }
   return out;
+}
+/**
+ * 手机日历里那条的叫法，认回是家里的哪个日子（32h-2：清掉以后从日历点「记回来」，生日、忌日、周年每年都来，不当一件要办的事）；认不出的给空。
+ * every：「家里的日子」放进去的，叫法认不出的（车险到期）也是每年的。自己的生日给空：那要填哪年生的。
+ */
+export function dayFrom(title: string, date: string, note = '', every = false): Omit<FamilyDay, 'id'> | undefined {
+  const moon = /没有三十/.test(note) ? { m: lunarMd(date).m, d: 30 } : lunarMd(date), sun = { m: Number(date.slice(5, 7)), d: /没有 2 月 29 日/.test(note) ? 29 : Number(date.slice(8)) };
+  const [, who = '', what = ''] = /^(.+?)的?(农历生日|生日|忌日)$/.exec(title) ?? [];
+  if (what) return who === '我' || who === '你' ? undefined : what === '忌日' ? { kind: 'ji', name: who, ...moon } : what === '生日' ? { kind: 'birth', name: who, ...sun, solar: true } : { kind: 'birth', name: who, ...moon };
+  const qi = /^(.+?)(?:[头二三四五六七]七|百日)$/.exec(title), nth = Number(/这是第 (\d+) 天/.exec(note)?.[1] ?? 0);
+  if (qi && nth) { const from = plus(date, 1 - nth); return { kind: 'ji', name: qi[1], ...lunarMd(from), from }; }
+  if (/^农历/.test(note) || (!every && /.圣诞$/.test(title))) return { kind: 'god', name: title.replace(/圣诞$/, ''), ...moon };
+  const n = Array.from({ length: 99 }, (_, i) => 99 - i).find((i) => title.endsWith(`${cnNum(i)}周年`)), from = n ? { from: yearsOn(date, -n) } : {}; // 从大往小找：「十一周年」不当成「一周年」
+  const [, own = '', kind = ''] = /^(.*?)(结婚|领证|搬家|开业)(?:.+周年|纪念日)$/.exec(title) ?? [];
+  if (kind) return { kind: ({ 结婚: 'wed', 领证: 'cert', 搬家: 'move', 开业: 'open' } as const)[kind as '结婚'], name: own, ...sun, ...from };
+  return n || every ? { kind: 'other', name: n ? title.slice(0, -`${cnNum(n)}周年`.length) : title, ...sun, ...from } : undefined;
 }
 /** 过世还不到百日的：往后的做七、百日（同做七排期）。 */
 export const zuoqiAhead = (x: FamilyDay, today: string): Occ[] =>

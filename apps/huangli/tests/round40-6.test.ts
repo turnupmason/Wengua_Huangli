@@ -39,7 +39,7 @@ describe('6.10 小组件', () => {
     expect(['胎神在厨房、灶台、炉子、屋里北边', '胎神在门口、屋里北边'].map((t) => oneLine(t))).toEqual(['胎神在厨房、灶台等处', '胎神在门口、屋里北边']);
     // 每件事前一晚、当天那半句，小号三行、一行十四个字、「撕历」小号十个字都要放得下
     expect([...DAY_TIPS, ...EVE_TIPS].filter((x) => !fits(x, 10, 3) || nine([x]).length > 10)).toEqual([]);
-    expect([['宴客开席', '室内装修', '签约交易'], ['动这几处（胎神）', '出行远行'], ['要留的家具搬开、盖好'], ['今天该约保洁、清垃圾了，搬家的车也可以先问价'], ['人看着点，安全要紧']].map(nine)).toEqual(['宴客开席、室内装修', '动这几处（胎神）', '要留的家具搬开', '约保洁、清垃圾', '人看着点，安全要紧']);
+    expect([['宴客开席', '室内装修', '签约交易'], ['动厨房、灶台等处', '出行远行'], ['要留的家具搬开、盖好'], ['今天该约保洁、清垃圾了，搬家的车也可以先问价'], ['人看着点，安全要紧']].map(nine)).toEqual(['宴客开席、室内装修', '动厨房、灶台等处', '要留的家具搬开', '约保洁、清垃圾', '人看着点，安全要紧']);
     expect(EVE_TIPS.map((x) => oneLine('12月26日', x)).filter((x) => x.length > 14)).toEqual([]);
   });
 
@@ -50,7 +50,7 @@ describe('6.10 小组件', () => {
     const bad = w.days.flatMap((x) => [!fits(x.o ?? x.t, 10, 3) && `${x.d} 小号 ${x.o ?? x.t}`, ...[x.yi.slice(0, 4), x.ji].map((v) => !fits(v.join('、'), 10, 3) && `${x.d} 中号 ${v.join('、')}`), x.s.length > 14 && `${x.d} 一行 ${x.s}`, x.s !== x.t && /：/.test(x.s) && `${x.d} 半句 ${x.s}`,
       ...[x.y, x.j].map((v) => (!v || v.length > 9) && `${x.d} 撕历小号 ${v}`), !fits(x.o ?? x.t, 14, 2) && `${x.d} 撕历大号 ${x.o ?? x.t}`, ...[x.yi.slice(0, 4), x.ji].map((v) => !fits(v.join('、'), 18, 2) && `${x.d} 撕历大号 ${v.join('、')}`)].filter(Boolean));
     expect(bad).toEqual([]);
-    if (_n === '怀着') expect(w.days.filter((x) => x.ji[0] === '动这几处（胎神）').every((x) => /^胎神在.+、/.test(x.t))).toBe(true);
+    if (_n === '怀着') for (const x of w.days) { const p = /^胎神在(.+)$/.exec(x.t)?.[1].split('、') ?? []; if (p[0] && p[0] !== '屋外') expect(x.ji[0], x.d).toMatch(p.length < 2 ? /^动.+（胎神）$/ : new RegExp(`^动${p[0]}(、${p[1]})?(等处)?$`)); }
     if (at === '2027-02-04') expect(w.days.find((x) => x.d === '2027-03-09')?.n).toBe('龙抬头'); // 原来截成「龙头」
   }, 120_000);
 

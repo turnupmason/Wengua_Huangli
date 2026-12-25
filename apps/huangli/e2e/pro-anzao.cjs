@@ -18,7 +18,7 @@ const settle = async (page, n = 10) => { for (let i = 0; i < n; i++) { await pag
   await page.locator('.pro-more').evaluate((d) => { d.open = true; });
   await page.getByRole('group', { name: /大门朝/ }).getByRole('button', { name: '南', exact: true }).click();
   const box = (l) => page.locator('.pro-page label', { hasText: l }).locator('.zh-in input').first(); // 日期框：没点进去时盖着中文，照手打的填
-  const day = async (d) => { await box('自己定日期').fill(d); await box('自己定日期').press('Enter'); await settle(page, 14); };
+  const day = async (d) => { const chg = page.getByRole('button', { name: '换一天', exact: true }); if (await chg.count()) { await chg.first().click(); await settle(page); } /* 定了就收起，先摊开 */ await box('自己定日期').fill(d); await box('自己定日期').press('Enter'); await settle(page, 14); };
   const final = async () => { for (const c of await page.locator('label.pro-sure input').all()) await c.check(); await settle(page, 3); await page.locator('.pro-final').click(); await settle(page, 10); };
   const ke = async () => { await page.goto(`${BASE}/${keHash}`); await settle(page, 12); };
   const sheet = async (ver, name) => {

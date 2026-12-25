@@ -293,12 +293,14 @@ const LATIN_NOTE =
 export function cleanText(s: string, titles: Record<string, string> = {}, strict = false): string {
   let t = s
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/，只作参考(?=$|[；。|])/g, '') // 整理者的口头话
     // 编辑记号：[?]、(?)；粗体里的句号挪到粗体外，免得按句切开后留下半个「**」
     .replace(/\s*(?:\[\?\]|[（(]\?[）)])/g, '')
     // 「敬堂[?敬安]」：疑当作某字；「四[鳊?]」：原印字迹不清（第三轮 u4）
     .replace(/\[\?\s*([^\]\s]+)\]/g, '（疑作$1）')
     .replace(/\[([^\]\s?]+)\?\]/g, '$1（字迹不清）')
     .replace(/\*\*(.+?)\*\*/g, (m, x: string) => (/[。；;]$/.test(x) ? `**${x.slice(0, -1)}**${x.slice(-1)}` : m))
+    .replace(/([。；：，]\*\*|\*\*[。；：，]) +(?=[\u4e00-\u9fff「『《（])/g, '$1') // 「**宜与忌。** 某一天」：全角标点后面不再空一格
     .replace(/B\d{3}(?=\s*《)/g, '')
     .replace(/B(\d{3})(?!\d)/g, (_, n) => titles[`B${n}`] ?? '')
     .replace(/[a-z]+(?:-[a-z]+)*@\d+\.\d+\.\d+/g, '')
@@ -381,6 +383,7 @@ export function cleanText(s: string, titles: Record<string, string> = {}, strict
     .replace(/[（(]\s*[，、；;]\s*/g, '（')
     .replace(/\s*[，、；;]\s*(?=[）)：:。；;]|$)/g, '')
     .replace(/[（(〔【]\s*[，、；;·]?\s*[）)〕】]/g, '')
+    .replace(/([^\s·（(])·\s+/g, '$1 · ') // 「p251（书页 229）· 阳德」去掉页码后，点只剩后面有空
     .replace(/\s{2,}/g, ' ')
     .replace(/^[\s，、；;：:·]+/, '')
     .trim();

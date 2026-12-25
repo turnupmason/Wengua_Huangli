@@ -3,7 +3,7 @@
  * 两书全表、书里的原话都收在「展开」里。逻辑在 domain/guansha.ts。
  * 只列书名、书里的旧俗禁忌与化解原话；各关「主」什么不列（多吓人、又涉疾病）。
  */
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useState } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaCard';
 import { PERIOD } from '../../../domain/hourSay';

@@ -41,6 +41,6 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   const hk = d === today && x.yi.some((v) => /理发/.test(v)) ? `cutclock:${d}:${JSON.stringify(jia)}` : null, hq = useRemote(hk, () => import('../services/goodDays').then((m) => m.clockAt('titou', d)));
   // 几点去问到了整句一起出：头一句出现以后不再改口（r32h-5）
   const cut = !!hk && !!t && /理发/.test(t.say), hr = hq.data, held = cut && hq.loading, key = JSON.stringify([t, hr, held]);
-  useEffect(() => { if (t && !held) { keepTalk(t, x); const say = cut && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say; onSay({ ...t, say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (t && !held) { keepTalk(t, x, f); const say = cut && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say; onSay({ ...t, say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

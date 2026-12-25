@@ -289,6 +289,7 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
 export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; soft?: boolean } = {}): { text: string; color: string; sub: string } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
+  if (!/[吉平凶]/.test(tier)) return { text: tier, color: INK2, sub: '' }; // 免费的：已定、照习俗，不写等级
   if (o.fixed) return { text: '照常办', color: INK2, sub: `${o.fixed}；另外择日办的：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
@@ -330,7 +331,7 @@ const NO_TAIL = '（「『《〈';
 const UNIT_BASE = /[能可]用|当天|名单里?|\d+ ?岁者|(?:\d+年)?\d+月\d+[日号]|\d+年\d+月|(?:上午|下午|中午|早上|晚上|凌晨|夜里|傍晚|半夜|清早)\s?\d+(?:[–\-:.：]\d+)*\s?点(?:半|钟)?|\d+(?:[–\-:.：]\d+)*(?:\s?(?:个月|个小时|小时|分钟|星期|周岁|点半|点钟|[\u4e00-\u9fff]))?|周[一二三四五六日天末]|星期[一二三四五六日天]|[子丑寅卯辰巳午未申酉戌亥]时|[正东南西北][东南西北](?:偏[东南西北])?方?|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,8}》|「[^「」]{1,6}」|[\u{1f1e6}-\u{1f1ff}]{2}|[\s\S](?:[\ufe0f\u20e3\u{1f3fb}-\u{1f3ff}]|\u200d[\s\S])*/gu; // 末一项：拼起来的表情整个算一个字，同 tidy.tsx
 /** 整个日期、「上午 9 点」比一行还宽时（很窄的栏）退回这样的小块：数字连同紧跟的一个单位。 */
 const UNIT_SMALL = /\d+(?:[–\-:.：]\d+)*(?:\s?[\u4e00-\u9fff])?|[\s\S]/gu;
-const UNIT = new RegExp(`[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|${UNIT_BASE.source}`, 'gu');
+const UNIT = new RegExp(`[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|\\d+年\\d+月\\d+日（[^（）]{1,14}）|${UNIT_BASE.source}`, 'gu');
 /**
  * 折行（中文没有空格可断）：按上面的小块往下排，守行首行尾的禁则——行首标点挤回上一行，行尾开引号、开括号挪到下一行。
  * 今日、选日子、推算各项的分享图同一个（第八轮 U3：原来两份，规则不一样）。
@@ -433,9 +434,23 @@ export function noWidow(rows: string[], text?: string): string[] {
 export const hang = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/^[「『（《〈]/.test(r) ? ctx.measureText(r[0]).width / 2 : 0);
 /** 居中的一行，末尾是标点的（「2026年安灶：」）：标点右半格是空的，不算进宽里，不然整行看着偏左。返回那半格。 */
 export const tailHalf = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/[，。；：、]$/.test(r) ? ctx.measureText(r.at(-1)!).width / 2 : 0);
+/** 靠左的一段折行：正好一个分号、两边各放得下一行的，从分号断（「……没有一部说不好；｜其余没提到这件事」）；逗号后头只剩一两个字挂在行尾的（「可以出嫁，但｜比「大利月」差一些」）挪到下一行，和后面的话在一起。 */
+export function fold(measure: (s: string) => number, text: string, width: number): string[] {
+  const two = measure(text) > width ? /^([^；]+；)([^；]+)$/.exec(text)?.slice(1) : undefined;
+  if (two?.every((r) => measure(r) <= width)) return two;
+  const rows = noWidow(wrapRows(measure, text, width), text);
+  for (let i = 0, at = 0; i < rows.length - 1; i++) {
+    at = text.indexOf(rows[i], at);
+    const a = at < 0 ? undefined : /^(.{4,}[，；。])[\u4e00-\u9fff]{1,2}$/u.exec(rows[i])?.[1];
+    const rest = a ? fold(measure, text.slice(at + a.length), width) : []; // 从逗号后面重新排；多出一行的不挪
+    if (a && rest.length < rows.length - i) return [...rows.slice(0, i), a, ...rest];
+    at = Math.max(0, at) + rows[i].length;
+  }
+  return rows;
+}
 /** 折行，最多几行，多的截断加省略号。 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
-  const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width), text);
+  const rows = fold((x) => ctx.measureText(x).width, text, width);
   if (rows.length > maxRows) {
     rows.length = maxRows;
     rows[maxRows - 1] = rows[maxRows - 1].slice(0, -1) + '…';
@@ -510,7 +525,11 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const heroBottom = paintHero(document.createElement('canvas').getContext('2d') ?? ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   const ySeal = heroBottom + 60;
   const ySub = ySeal + 168 + 62;
-  const yRule = ySub + 56;
+  // 等级印章：好日子实心章、其余空心章，略斜，像盖上去的；章下那句长的（「古书说可以，但这天交节，前后都没有能用的时辰（平）」）折两行，不缩字
+  const seal = sealOf(x.tier, x.flatDown, x.late, x);
+  ctx.font = `38px ${SANS}`;
+  const sub = seal.sub ? halves(ctx, seal.sub, W - 240) : [];
+  const yRule = ySub + 4 + sub.length * 52;
   const top = yRule + 84;
   canvas.height = top + rowsH(items) + 12 + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
@@ -525,12 +544,8 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   text(x.event, yEvent + 66, `700 64px ${SERIF}`);
   noteRows.forEach((r, i) => text(r, yNote + 52 + i * 60, `600 40px ${SANS}`, accent));
   paintHero(ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
-  // 等级印章：好日子实心章、其余空心章，略斜，像盖上去的
-  const seal = sealOf(x.tier, x.flatDown, x.late, x);
   paintSeal(ctx, W / 2, ySeal + 84, 400, 168, seal);
-  // fix16 F-23：等级小字长（「等级：平（古书说可以，但这天交节，前后都没有能用的时辰）」）时字号收小，不顶到边框
-  ctx.font = `38px ${SANS}`;
-  text(seal.sub, ySub, `${Math.min(38, Math.floor((38 * (W - 240)) / ctx.measureText(seal.sub).width))}px ${SANS}`, INK2);
+  sub.forEach((r, i) => text(r, ySub + i * 52, `38px ${SANS}`, INK2));
   rule(ctx, yRule);
   paintRows(ctx, items, top);
   paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent }); // 第四轮 O-10
@@ -736,8 +751,8 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   });
   paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent: ZHU });
 }
-/** 短版先写哪几条：几点办、几部书怎么说、要留意；还有空的，按长图的次序往下填。 */
-export const shortLines = (lines: string[]) => [(x: string) => HOURS_LINE.test(x) || /^不得不这天|开席|^看病的时辰/.test(x), (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */, (x: string) => /部古?书/.test(x) && !x.startsWith('要留意'), (x: string) => x.startsWith('要留意')]
+/** 短版先写哪几条：几点办、婚期的备选、几部书怎么说、要留意；还有空的，按长图的次序往下填。 */
+export const shortLines = (lines: string[]) => [(x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|看病的时辰)|开席/.test(x), (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */, (x: string) => /^(还没按|备选)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, (x: string) => /部古?书/.test(x) && !x.startsWith('要留意'), (x: string) => x.startsWith('要留意')]
   .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
 /** 选日子的 3:4 短版（第十一轮 r38-3：1080×2168 的长图发小红书、朋友圈封面会裁掉标题或二维码）：事、等级章、日子、三条，底下二维码。 */
 export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
@@ -759,8 +774,8 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
   ctx.fillText(x.event, IL, yTop + 74, IR - IL - 330);
   ctx.font = `36px ${SANS}`;
   ctx.fillStyle = INK2;
-  // 章下那句长的（「古书说可以，但这天前后都没有能用的时辰」）在这儿挤不下：只写等级，整句在长图里
-  ctx.fillText(ctx.measureText(seal.sub).width > IR - IL - 330 ? `等级：${x.tier}` : seal.sub, IL, yTop + 132);
+  // 章下那句长的（「古书说可以，但这天前后都没有能用的时辰」）在这儿挤不下：只写等级（日子别人定的，只写是谁定的），整句在长图里
+  ctx.fillText(ctx.measureText(seal.sub).width > IR - IL - 330 ? x.fixed || `等级：${x.tier}` : seal.sub, IL, yTop + 132, IR - IL - 330);
   const y0 = paintHero(ctx, yTop + 160, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   const yFoot = h - PAD - footH(!!qrOf(x.qr));
   // 能放几行放几行；放不下的整条不印，不截半句
@@ -835,7 +850,7 @@ export async function todayImageFile(x: TodayImageContent): Promise<File | null>
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
 
-/** 客户日课表的图：和手机上的预览一个排法——文武线框、馆号居中、一件一块（事、日子、时辰一条，农历和理由栏名在左）、落款带盖章处（N39g-7；第三十三批 4 跟着单子改版）。 */
+/** 客户日课表的图：和手机上的预览一个排法——文武线框、馆号居中、一件一块（事、日子、时辰一条，农历和理由栏名在左）、落款带盖章处（N39g-7；第三十三批 4 跟着单子改版）。最小的字 34 号，客户在微信里看原图也看得清。 */
 export interface SheetPic { office: string; title: string; /** 「致某某」 */ to: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; /** 做七：第一条是标题，后面一天一条，两天一行 */ more?: string[]; master: string; shop: string; seal: boolean; basis: string }
 /** plain：有安葬的不用红（第四轮 G-31）。颜色同 pro.css 的 .ps-client。 */
 export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = false) {
@@ -865,29 +880,31 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
     if (s.office) say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
     say(s.title, font(66, true), 100, '#111', X, R - X, true);
     say(s.to, font(38, true), 58, '#111', X, R - X, true);
-    for (const t of s.meta) say(t, font(29), 46, '#333', X, R - X, true);
+    for (const t of s.meta) say(t, font(34), 52, '#333', X, R - X, true);
     y += 22; rule(); y += 30;
     for (const it of s.items) block([it.what, it.day, it.hour], () => it.rows.filter(([, lines]) => lines.length).forEach(([k, lines], n) => {
       if (n) y += 10;
-      const from = y; say(k, font(28), 52, '#7a6a4f', X + P, KEY); y = from;
+      const from = y; say(k, font(34), 52, '#7a6a4f', X + P, KEY); y = from;
       for (const t of lines) say(t, font(35), 52, '#222', X + P + KEY, R - X - 2 * P - KEY);
     }));
     if (s.more) {
-      const [head, ...days] = s.more, half = (R - X - 2 * P) / 2;
-      block([head], () => days.forEach((t, i) => { if (i % 2) y -= 48; say(t, font(30), 48, '#333', X + P + (i % 2) * half, half); }));
+      const [head, ...days] = s.more, full = R - X - 2 * P, half = full / 2;
+      ctx.font = font(34);
+      const two = days.every((t) => ctx.measureText(t).width < half - 12); // 有一条半行放不下的（12月30日），一天一行
+      block([head], () => days.forEach((t, i) => { const right = two && i % 2; if (right) y -= 52; say(t, font(34), 52, '#333', X + P + (right ? half : 0), two ? half : full); }));
     }
     y += 4; rule(); y += 26;
     const from = y, side = s.seal ? 160 : 0, w = R - X - (side && side + 32);
     say(s.master, font(38, true), 60, '#111', X, w);
-    say(s.shop, font(29), 46, '#333', X, w);
-    say(s.day, font(29), 46, '#333', X, w);
+    say(s.shop, font(34), 52, '#333', X, w);
+    say(s.day, font(34), 52, '#333', X, w);
     if (side) { // 盖章处：浅浅一方「印」，同单子
       const end = y; box(plain ? '#aaa' : '#cfa49e', R - side, from, side, side);
       y = from + side / 2 - 24; say('印', font(48, true), 48, plain ? '#bbb' : '#dcbcb7', R - side, side, true);
       y = Math.max(end, from + side);
     }
     y += 20;
-    say(s.basis, font(25, false, SANS), 42, '#555');
+    say(s.basis, font(34, false, SANS), 50, '#555');
     y += 72;
     box(red, 30, 30, W - 60, y - 60, 5); box(red, 41, 41, W - 82, y - 82, 2); // 文武线框
     return y;

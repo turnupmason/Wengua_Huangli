@@ -3,6 +3,12 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Jia } from '../src/services/jia';
 import { shunSays, shunTitle, type Shuns } from '../src/domain/shun';
+import { cellCode } from '../src/domain/shun';
+import { duoNotes } from '../src/domain/duo';
+import { forMeDays } from '../src/services/forMe';
+import { setAnswer } from '../src/services/homeLine';
+import { outOn } from '../src/services/meet';
+import { comingDates } from '../src/services/picked';
 import { dayFacts, readShuns } from '../src/services/shun';
 import { add, see, setup, settle, type Page } from './one-voice/kit';
 process.env.TZ = 'Asia/Shanghai';
@@ -50,5 +56,83 @@ describe('顺不顺：问哪句答哪句，「黄历说」照抄那天首页（L
     const page = plain(p.el.textContent ?? '');
     expect(page).not.toMatch(/没取到|没特别说/);
     for (const x of Object.values(readShuns())) expect(page).toContain(plain(x.s!).split('；')[0]);
+  }, 60_000);
+});
+
+describe('约 TA：首页、这一周、提醒一处算（05h-3、05h-4、35h-3）', () => {
+  const XZ = { 'huangli.ta.v1': { name: '学长', birth: '2006-10-05', mate: true } }, me = ME('2007-06-20');
+  const row = (p: Page, name: string) => plain([...p.el.querySelectorAll('.shun-thing')].find((x) => plain(x.textContent ?? '').startsWith(name))?.textContent ?? '');
+  it('首页叫先忙自己的那天，下周怎么安排也写；没有哪天合适也不说「哪天都行，大家有空就好」', async () => {
+    const at = '2026-12-27T21:12', ls = { ...XZ, 'huangli.picked.v1': { chuaner: ['2026-12-30'] }, 'huangli.picked.info.v1': { 'chuaner|2026-12-30': { a: '2026-12-23', j: '我', c: 1 } } };
+    expect(plain((await open({ at, jia: me, ls })).el.querySelector('.ta-line')?.textContent ?? '')).toMatch(/明天先忙完自己的，再找学长/);
+    const x = row(await open({ at, jia: me, ls, hash: '#/zhou' }), '约学长');
+    expect(x).toMatch(/周三12月30日.*周一、周二先忙自己的/);
+    expect(x).not.toMatch(/哪天都行|另有定好的事/); // 那天只是去穿个耳洞
+  }, 60_000);
+  it('同一个「更好」；那天定好的就是去见 TA，不说「另有定好的事」', async () => {
+    const at = '2026-12-23T23:33', ls = { ...XZ, 'huangli.kept.v1': { meet: [{ name: '表白', date: '2026-12-25', hash: '#/today?d=2026-12-25' }] } };
+    const home = plain((await open({ at, jia: me, ls })).el.textContent ?? '');
+    expect(home).toMatch(/不急的，周五更好/);
+    expect(home).toMatch(/约学长最近24日，更好的25日/);
+    expect(row(await open({ at, jia: me, ls, hash: '#/zhou' }), '约学长')).toMatch(/周四12月24日周五12月25日更好/);
+  }, 60_000);
+  it('随便挑的十几对人，60 天里随便哪七天都不超过三回，也不是一回都没有', async () => {
+    vi.setSystemTime(new Date('2026-12-24T10:00'));
+    localStorage.clear();
+    const all = await Promise.all(['2001-08-14', '2002-11-05', '1994-07-09', '1996-08-14', '1988-11-05', '1999-02-20'].map((b) => forMeDays(b, '2026-12-21', 67, {})));
+    for (const a of all) for (const b of all) if (a !== b) {
+      const d = duoNotes(a, b, '小鹿', () => '').map((x) => x.d);
+      expect(d.length).toBeGreaterThan(7);
+      for (const x of d) expect(d.filter((y) => y >= x && y <= add(x, 6)).length, `${x} 起七天`).toBeLessThanOrEqual(3);
+    }
+  }, 120_000);
+  it('定了出门没定哪天回的，走的那天起四天不劝约；定了返程的到返程那天；天天跑车的不管', () => {
+    const go = (picked: object, drive?: object) => { localStorage.clear(); localStorage.setItem('huangli.picked.v1', JSON.stringify(picked)); if (drive) localStorage.setItem('huangli.drive.v1', JSON.stringify(drive)); return Array.from({ length: 7 }, (_, i) => add('2027-01-20', i)).filter(outOn).map((d) => d.slice(8)); };
+    vi.setSystemTime(new Date('2027-01-18T10:00'));
+    expect(go({ chuxing: ['2027-01-21'] })).toEqual(['21', '22', '23', '24']);
+    expect(go({ chuxing: ['2027-01-21'] }, { on: true })).toEqual(['21']);
+    expect(go({ kaoshi: ['2027-01-24'] })).toEqual(['23', '24']); // 考前一天也不约
+    expect(go({ chuaner: ['2027-01-22'], titou: ['2027-01-23'] })).toEqual([]);
+  });
+});
+
+describe('同一天的四格，哪儿写的都一个字不差（05h-5）', () => {
+  it('60 天：三天前「往后 7 天」、当天早上、办完了以后、记「顺不顺」的、第二天补记的', async () => {
+    const births = ['2007-06-20', '1994-07-09', '1996-08-14', '1988-11-05', '1999-02-20'], events = ['chuaner', '', 'banjia', 'chuxing', 'kaoshi', 'qiyue', 'titou'], bad: string[] = [];
+    let saved = 0;
+    for (let i = 0; i < 60; i++) {
+      const day = add('2026-12-26', i), birth = births[i % 5], event = events[i % 7], at = (d: string, t: string) => vi.setSystemTime(new Date(`${d}T${t}`));
+      const code = async (from: string, n: number) => cellCode((await forMeDays(birth, from, n)).find((x) => x.date === day)!.items);
+      localStorage.clear();
+      localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [ME(birth)] }));
+      if (event) localStorage.setItem('huangli.picked.v1', JSON.stringify({ [event]: [day] }));
+      at(add(day, -3), '10:00');
+      const far = await code(add(day, -3), 4);
+      at(day, '09:00');
+      const home = await code(day, 8);
+      at(day, '21:30');
+      const own = comingDates('').find((x) => x.date === day);
+      if (own) setAnswer(own, 'ok');
+      const done = await code(day, 8), kept = i % 4 ? done : (await dayFacts(day)).f;
+      at(add(day, 1), '09:00');
+      const next = await code(day, 1);
+      await new Promise((r) => { setTimeout(r); }); // 让一让，别把测试工具憋超时
+      saved += home.includes('0') ? 1 : 0;
+      if (new Set([far, home, done, kept, next]).size > 1) bad.push(`${day} ${event} ${[far, home, done, kept, next].join(' ')}`);
+    }
+    expect(bad).toEqual([]);
+    expect(saved).toBeGreaterThan(5); // 真有「缓一缓」的那几天才试得出
+  }, 300_000);
+  it('首页上过屏的那四格记下来，排提醒重算、第二天补记都照它', async () => {
+    const day = '2026-12-30', p = await open({ at: `${day}T10:00`, jia: ME('2007-06-20') });
+    await settle(p.el);
+    const f = () => (JSON.parse(localStorage.getItem('huangli.talk.v1') ?? '[]') as { d: string; f?: string }[]).find((x) => x.d === day)?.f;
+    const had = f();
+    expect(had).toMatch(/^[012]{4}$/);
+    const { saveTalks, readTalks } = await import('../src/services/talk');
+    saveTalks(readTalks().map(({ said: _s, f: _f, ...t }) => t), day);
+    expect(f()).toBe(had);
+    vi.setSystemTime(new Date('2026-12-31T09:00'));
+    expect((await dayFacts(day)).f).toBe(had);
   }, 60_000);
 });

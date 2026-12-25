@@ -1,6 +1,6 @@
 /**
  * 跟着手机转的罗盘（2026-12-24，30 天走查 p04）。两种用法一个盘：找方向（财神、文昌……，给 aims）、量方向（大门、灶……，给 onPick）。
- * 盘面是一张不变的图，每帧只改它的 transform；数字只在整数度变了才换。
+ * 盘面是一张不变的图，每帧只改它的 transform；数字和那句话一秒最多换十次。
  * 颜色照 D-0046：绿只给宜吉、红只给忌凶，所以指北、记号、对上都用金和墨。
  */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -78,20 +78,21 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
     return () => { here = false; };
   }, [grant]);
 
+  // 安卓的 deviceorientation 只有相对角度，绝对的另有一个事件；iPhone 没有这个事件，航向在 deviceorientation 里
+  const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
   const listen = state !== 'ask' && state !== 'no';
   useEffect(() => {
     if (!listen) return;
-    // 安卓的 deviceorientation 只有相对角度，绝对的另有一个事件；iPhone 没有这个事件，航向在 deviceorientation 里
-    const type = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-    let frame = 0, last = 0, now = -1, to = 0, shown = -1, good = performance.now();
+    let frame = 0, last = 0, now = -1, to = 0, shown = -1, said = 0, good = performance.now();
     const none = setTimeout(() => setState('none'), 1500);
     const turn = (t: number) => {
-      now = now < 0 ? to : follow(now, to, t - last);
+      now = follow(now, to, t - last);
       last = t;
       if (disc.current) disc.current.style.transform = `rotate(${-now}deg)`;
       // 差过 0.7 度才换数字：停在两度中间时不来回跳
-      if (shown < 0 || Math.abs(turnTo(shown, now)) > 0.7) setDeg((shown = Math.round(now) % 360));
-      frame = Math.abs(turnTo(now, to)) > 0.05 ? requestAnimationFrame(turn) : 0;
+      const stale = Math.abs(turnTo(shown, now)) > 0.7;
+      if (stale && t - said > 100) { said = t; setDeg((shown = Math.round(now) % 360)); }
+      frame = stale || Math.abs(turnTo(now, to)) > 0.05 ? requestAnimationFrame(turn) : 0;
     };
     const on = (e: Event) => {
       const r = readingOf(e as unknown as Orient, screen.orientation?.angle ?? window.orientation ?? 0);
@@ -102,6 +103,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
       if (r.deg === null) return void (t - good > 1000 && setState('lost'));
       good = t;
       to = r.deg;
+      if (now < 0) { now = to; setDeg((shown = Math.round(to) % 360)); } // 头一下就写对，不先闪一下 0 度
       setState(r.shaky ? 'shaky' : 'on');
       if (!frame) { last = t; frame = requestAnimationFrame(turn); }
     };
@@ -117,7 +119,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
       window.removeEventListener(type, on);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [listen]);
+  }, [listen, type]);
 
   useEffect(() => { if (live && aim) setHit((was) => aligned(was, off)); }, [live, aim, off]);
   useEffect(() => { if (hit) haptic('off'); }, [hit]); // 'off' 是轻轻一下；'ok' 是两下，留给办成了的事
@@ -130,7 +132,8 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
     : state === 'lost' ? '还读不准方向' : '正在读方向…';
   // 读不稳时先说画 8 字，拿平、离铁器远一点那句照旧在
   const tip = state === 'ask' ? '手机会问能不能用「动作与方向」，点「允许」。'
-    : state === 'no' ? '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。'
+    // iPhone 把答复记到浏览器关掉为止，刷新不会再问；安卓记在网站设置里
+    : state === 'no' ? (type === 'deviceorientation' ? '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。' : '想再开：在浏览器的网站设置里，允许这个网站用传感器，再点一次。')
     : state === 'none' ? (onPick ? '用手机自带的指南针量，再点对应的方向。' : '拿手机自带的指南针对一下就知道。')
     : `${state === 'shaky' || state === 'lost' ? '读数不稳，拿着手机在空中画几个 8 字。' : ''}手机拿平，离开铁器一米以上。`;
   // 读不到的给上北下南的小图：盘没转过，正中写要找的那一方

@@ -10,7 +10,8 @@ import { toJian } from '../src/domain/fanti';
 import { plus } from '../src/domain/familyDays';
 import { seasons } from '../src/domain/season';
 import { lineOf } from '../src/ui/dianji/DianjiView';
-import { JIE, SHU, jieDates, jieKey, jieNote, jieOf, jieSoon, jieText, jieWu, quoteHref, quoted, srcOf, type Quote } from '../src/domain/jieQuotes';
+import { calendarOf } from '../server/ical';
+import { JIE, SHU, jieDates, jieHash, jieKey, jieNote, jieOf, jieSoon, jieText, jieWu, quoteHref, quoted, srcOf, type Quote } from '../src/domain/jieQuotes';
 
 const han = (s: string) => toJian(s).replace(/[^\p{Script=Han}]/gu, '');
 /** 各段照次序都在，别的字不管。 */
@@ -95,5 +96,17 @@ describe('抄走的字、日历里的字', () => {
     expect(jieText('七夕', '2026-12-24', true)).toContain('「七夕夜，陳香筵祈于織女……曰：『願工巧耳。』乃遺一金針」《梦林玄解·卷五·神鬼类》');
     for (const [, q] of all) expect(quoted(q)).not.toMatch(/[複製薑罈弔綵厠脩懃煖乾爲]/u);
   });
-  it('手机日历：原话、出处、白话', () => expect(jieNote('小寒')).toBe(`「遂合耦田器，养耕牛，选任田者，以俟农事之起」${srcOf(JIE.小寒[0])}\n${JIE.小寒[0][3]}`));
+  it('手机日历：原话、出处、白话、网址', () => expect(jieNote('小寒', 'https://a.test/')).toBe(`「遂合耦田器，养耕牛，选任田者，以俟农事之起」${srcOf(JIE.小寒[0])}\n${JIE.小寒[0][3]}\n古书里的小寒：https://a.test/#/dianji/jie?k=%E5%B0%8F%E5%AF%92`));
+  it('订阅：节气、节日、过年要备的都带这一句；同一天并成一条不说两遍，每天一句的网址不顶掉', () => {
+    const ev = (q: string) => Object.fromEntries(calendarOf(new URLSearchParams(q), new Date('2026-12-24T02:00:00Z'))!.replace(/\r\n /g, '').split('BEGIN:VEVENT').slice(1).map((x) => [/DTSTART;VALUE=DATE:(\d+)/.exec(x)?.[1] ?? /DTSTART:(\d+)/.exec(x)![1], x]));
+    for (const q of ['k=jie', 'k=nian', 'k=jie,nian,moon']) for (const [d, k] of [['20270115', '腊八'], ['20270130', '小年'], ['20270205', '除夕'], ['20270204', '立春']]) {
+      const x = ev(q)[d];
+      if (q === 'k=nian' && /腊八|立春/.test(k)) { expect(x, k).toBeUndefined(); continue; }
+      expect(x.split(quoted(JIE[k][0])).length, `${q} ${k}`).toBe(2);
+      expect(x).toContain(srcOf(JIE[k][0]));
+      expect(x).toContain(`https://wengualabs.com/huangli/app/${jieHash(k)}`);
+    }
+    expect(ev('k=jie,day')['20270105']).toMatch(/URL:https:\/\/wengualabs\.com\/huangli\/app\/#\/today\?d=2027-01-05/);
+    expect(ev('k=jie&lang=zh-Hant')['20270115']).toContain('釋迦如來成佛');
+  });
 });

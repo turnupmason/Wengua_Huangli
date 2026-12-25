@@ -25,7 +25,7 @@ export async function dayFacts(day: string): Promise<Pick<Shun, 'j' | 'c' | 'f' 
   const [b, said, f] = await Promise.all([
     badOn(day),
     saidOn(day, 1).then((x) => x[day]),
-    birth ? import('./forMe').then((m) => m.forMeDays(birth, day, 1)).then((xs) => xs[0] && cellCode(xs[0].items)).catch(() => undefined) : undefined,
+    birth ? import('./talk').then((m) => m.keptCells(day)) /* 那天首页写的那四格，照存的（05h-5） */.then((had) => had ?? import('./forMe').then((m) => m.forMeDays(birth, day, 1)).then((xs) => xs[0] && cellCode(xs[0].items))).catch(() => undefined) : undefined,
   ]);
   return { c, ...(said ? { s: said, j: saidJi(said) } : {}), ...(f ? { f } : {}), ...(b === undefined ? {} : { b }) };
 }

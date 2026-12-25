@@ -7,7 +7,7 @@ import { cutAfter } from '../../domain/cutAfter';
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
-import { Nw, tidy, tidyUser, sayPage, withGo, tidyWords } from '../tidy';
+import { Nw, tidy, tidyBook, tidyUser, sayPage, withGo, tidyWords } from '../tidy';
 import { iosSafari, stays } from '../../services/stays';
 import { ZHI } from '../../domain/ganzhi';
 import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
@@ -416,6 +416,7 @@ function DreamTool() {
       {staleDream && <p className="dj-lead" role="status">已收起上一次的解梦结果。重新解梦后可分享新结果。</p>}
       <Live say={staleDream || zhunStopped ? '' : sos ? '' : english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream || zhunStopped}>
+        {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('朋友分享给你的梦。原话写得更细，这里只按这几个字看，说法会差一点。想解自己的，往上写。')}</p>}
         {!english && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
         {sos && <CrisisHelp kind={sos} />}
         {english && !sos && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
@@ -545,9 +546,9 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
                   <dt>{tidy(l.label)}</dt>
                   {/* 地母经的诗、卜是韵文：宋体，一句一行（字不改） */}
                   {l.label === '诗' || l.label === '卜辞'
-                    ? <dd className="dj-verse">{tidy(l.text.replace(/（疑[为作是][^）]*）/g, '').split('。').filter(Boolean).map((t, k) => <span key={k}>{t}。</span>))}</dd>
+                    ? <dd className="dj-verse">{tidyBook(l.text.replace(/（疑[为作是][^）]*）/g, '').split('。').filter(Boolean).map((t, k) => <span key={k}>{t}。</span>))}</dd>
                     : l.fold ? <dd><details className="dj-about"><summary>{tidy(l.text.slice(0, l.text.indexOf('：')))}</summary>{l.text.slice(l.text.indexOf('：') + 1)}</details></dd>
-                    : <dd>{tidy(l.text)}</dd>}
+                    : <dd>{tidyBook(l.text)}</dd>}
                 </Fragment>
               ))}
             </dl>
@@ -1064,7 +1065,7 @@ function ZuoxiangTool() {
   const box = useReveal(res);
   // 主事人（以妻子为主时是妻子）与另一方的称呼与生年（B-12、B-19）
   const solo = soloOf(jia);
-  const [ln, on] = solo ? jiaNames({ ...jia, single: true }) : wifeLead(jia) ? jiaNames(jia).reverse() : jiaNames(jia);
+  const [ln] = solo ? jiaNames({ ...jia, single: true }) : wifeLead(jia) ? jiaNames(jia).reverse() : jiaNames(jia);
   const fz = zxZhu(jia, form.shan, form.birth, form.event || undefined);
   // 第五轮 B-01：安床、安灶本来就看女主人、不换位，以妻子为主时 gz 仍是丈夫；按 who 对上名字，生肖不再标反
   const leadFirst = solo || typedBirth(jia, form.birth) || fz.who?.[0] === ln;

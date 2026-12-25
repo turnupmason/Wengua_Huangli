@@ -53,7 +53,7 @@ export function Feel() {
       }, 30);
       let n = 0;
       const look = () => {
-        if (own || off /* 去掉的那块没了，回到刚才那儿是空的 */ || page() !== at) return;
+        if (own || off || !el.isConnected /* 点的那块没了（去掉、换一天），回到刚才那儿是空的 */ || page() !== at) return;
         if (Math.abs(scrollY - y) > innerHeight * 0.9) setBack({ y, at }); else if (n++ < 8) setTimeout(look, 120);
       };
       setTimeout(look, 120);
