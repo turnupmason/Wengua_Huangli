@@ -253,11 +253,14 @@ describe('页面：从日历、从提醒点进来', () => {
   it('除夕前一晚，首页说拜年，「跟小雅说一声」发的是年后那天，不约除夕吃饭（N11g-10）', async () => {
     const LIN = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我', birth: '2001-08-14', sex: '男', single: true }] }, 'huangli.ta.v1': { name: '小雅', birth: '2002-11-05' } };
     const x = await go('2027-02-04T21:06', '#/today', LIN, async (c) => {
-      const b = () => [...c.querySelectorAll('button')].find((v) => bare(v) === '跟小雅说一声');
-      for (let i = 0; i < 400 && !b(); i++) await new Promise((r) => setTimeout(r, 20));
-      fireEvent.click(b()!);
+      // 约 TA 那行平常只占一行，点开才有话可说（第三十三批第 1 组）
+      for (const re of [/给小雅拜个年/, /^跟小雅说一声$/]) {
+        const b = () => [...c.querySelectorAll('button')].find((v) => re.test(bare(v)));
+        for (let i = 0; i < 400 && !b(); i++) await new Promise((r) => setTimeout(r, 20));
+        fireEvent.click(b()!);
+      }
     });
-    expect(x.txt).toMatch(/过年这几天，给小雅拜个年。往后几天约，挑下周二。/);
+    expect(x.txt).toMatch(/过年这几天，给小雅拜个年/); expect(x.txt).toMatch(/往后几天约，挑下周二。/);
     expect(x.txt).toMatch(/已复制，粘贴到聊天里就能发：「下周二/);
   }, 60_000);
   it('提醒点进来说「拖了一周」，回的话写挪到哪天；碰上过年停工的，不说只挪了一周', async () => {

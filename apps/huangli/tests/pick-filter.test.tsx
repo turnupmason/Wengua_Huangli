@@ -143,7 +143,7 @@ it('婚嫁整月无候选时，可从空态查看全年周末，并取消筛选'
   await waitFor(() => expect(node('.pick-sum-title')?.textContent).toMatch(/没有婚礼的好日子/), { timeout: WAIT }); // 第三十三批：结论挪到上面那张卡
   const year = node('.alm-year') as HTMLDetailsElement;
   year.scrollIntoView = vi.fn();
-  const button = Array.from(node('.alm-pick')!.querySelectorAll('button')).find(b => b.textContent === '看全年');
+  const button = Array.from(document.querySelectorAll('.alm-calwrap button')).find(b => b.textContent === '看全年');
   expect(button).toBeDefined();
   fireEvent.click(button!);
   expect(year.open).toBe(true);
@@ -296,7 +296,7 @@ it('奥克兰结束夏令时的凌晨，按当地此刻显示与北京的日期�
 // 第十轮 p08-1：从今日页点进来正落在不宜的那天，总评下面当场给一天能点的（会员给日子；免费同预告）
 it('落在不宜的那天：总评下面接往后最近的好日子，点了就过去', async () => {
   const { node, current } = setup('banjia', '2026-12-23');
-  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('最近的好日子：2027年1月23日（周六） ›'), { timeout: WAIT }); // 第十一轮：本月只有「平」的，会员也指到免费结论卡第一行那天
+  await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('最近的好日子：1月23日（周六） ›'), { timeout: WAIT }); // 第十一轮：本月只有「平」的，会员也指到免费结论卡第一行那天
   fireEvent.click(node('.leaf-wayout button')!);
   await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT });
   await waitFor(() => expect(node('.leaf-wayout')).toBeNull(), { timeout: WAIT }); // 能办的那天不再出这一行
