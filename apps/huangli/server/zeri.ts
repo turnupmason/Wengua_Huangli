@@ -211,7 +211,7 @@ function indexBody(today: string, all?: Record<string, TopicPreview>): string {
     return `<details class="grp" id="g${i}"${COLD.test(g.label) ? '' : ' open'}><summary><h2>${esc(g.label)}</h2><small>${ids.length} 件</small></summary><ul class="events">${ids.map((x) => row(x, ` data-k="${esc(wordsOf(x))}"`)).join('')}</ul></details>`;
   });
   const next = nextMonth(today.slice(0, 7));
-  return `${hero('按事看吉日', `${PICK_COUNT} 件事，最近哪天好。${BOOKS_N}择日古书合看，打开就能看，不用登录。`, [], `<form class="find" role="search" hidden><input type="search" name="q" placeholder="搜一件事，如提车、乔迁、面试" aria-label="搜一件事" autocomplete="off" enterkeyhint="search"><p role="status"></p></form>`)}<div class="in">
+  return `${hero('按事看吉日', `${PICK_COUNT} 件事，最近哪天好。${BOOKS_N}择日古书合看，打开就能看，不用登录。`, [], `<form class="find" role="search" hidden><input type="search" name="q" placeholder="搜一件事，如提车、乔迁、面试" aria-label="搜一件事" autocomplete="off" enterkeyhint="search"><p role="status"></p></form><script>document.querySelector('.find').hidden=false</script>`)}<div class="in">
 <section class="card season"><h2>常看的几件，最近哪天好</h2><ul class="events">${TOP_EVENTS.map((x) => row(x)).join('')}</ul>${all ? legend('') : ''}
 <h2>过年前后</h2>${chips(Object.entries(SEASON).map(([s, l]) => [l, `${BASE}/${s}`]))}<h2>按月看</h2>${chips(MONTH_TOPICS.map((t) => [t.name, `${BASE}/${t.slug}/${next}`]))}</section>
 <nav class="jump" aria-label="按类别跳转"><ul class="chips">${gs.map((g, i) => `<li><a href="#g${i}">${esc(g.label)}</a></li>`).join('')}</ul></nav>
@@ -223,7 +223,7 @@ const COLD = /营造工序|修坟寿材|农事|畜牧/;
 /** 搜索认的现代说法：和选日子的搜索同一份对照表（乔迁、提车、面试……）。 */
 const wordsOf = (id: EventId) => [...new Set([...(EVENT_TERMS[id] ?? []), ...ALIAS.filter((a) => a.to.includes(id)).flatMap((a) => a.words)])].join(' ');
 /** 目录页的搜索与开合（r33-9）：只在本页筛，不发给服务器；没有脚本时不显示搜索框。 */
-const FIND = `(function(){var f=document.querySelector('.find'),q=f.q,o=f.querySelector('p'),g=[].slice.call(document.querySelectorAll('.grp')),was=g.map(function(d){return d.open}),rest=document.querySelectorAll('.jump,.season');f.hidden=false;
+const FIND = `(function(){var f=document.querySelector('.find'),q=f.q,o=f.querySelector('p'),g=[].slice.call(document.querySelectorAll('.grp')),was=g.map(function(d){return d.open}),rest=document.querySelectorAll('.jump,.season');
 function run(){var v=q.value.trim().toLowerCase(),n=0;rest.forEach(function(x){x.hidden=!!v});g.forEach(function(d,i){var c=0;d.querySelectorAll('li').forEach(function(l){var t=l.textContent.toLowerCase(),k=l.dataset.k.toLowerCase().split(' '),hit=!v||t.indexOf(v)>=0||k.some(function(w){return w&&(w.indexOf(v)>=0||(w.length>1&&v.indexOf(w)>=0))});l.hidden=!hit;c+=hit});d.hidden=!c;d.open=v?!!c:was[i];n+=c});o.textContent=!v?'':n?'找到 '+n+' 件':'没找到，换个说法试试，或打开黄历里的搜索'}
 q.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault()});document.querySelectorAll('.jump a').forEach(function(a){a.addEventListener('click',function(){document.querySelector(a.hash).open=true})});if(q.value)run()})()`;
 function notFoundBody(today: string): string {
