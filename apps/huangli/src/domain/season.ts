@@ -9,7 +9,7 @@ import { leftSay } from './countdown';
 import { gap, lunarToSolar } from './familyDays';
 
 /** hour：几点好这一句的开头；空的＝这天的事本来就有定时候，what 里写了。 */
-export interface Season { key: string; name: string; date: string; what: string; hour: string; /** 白天没有好钟点时照习俗说的 */ usual?: string }
+export interface Season { key: string; name: string; date: string; what: string; hour: string; /** 白天没有好钟点时照习俗说的 */ usual?: string; /** 家里有白事的头一年，换过说法了（inMourning） */ mourn?: true }
 type Row = [key: string, name: string, at: [number, number] | string, what: string, hour?: string, usual?: string];
 /** at：农历月日，或节气名。除夕记十二月三十，没有三十的取月底。 */
 const ROWS: Row[] = [
@@ -37,7 +37,7 @@ const ROWS: Row[] = [
 ];
 /** 家里有白事的头一年，过年这三天换说法；过年安排、提醒、首页、我们家的一年同一处（N26g-2）。 */
 const MOURN: Record<string, string> = { chuxi: '拜祖先，一家人吃顿团年饭。贴不贴春联，照家里长辈说的办。', chuyi: '在家陪陪家里人；拜年照家里长辈说的办。', chuer: '回不回娘家拜年，照家里长辈说的办。' };
-export const inMourning = (s: Season): Season => (MOURN[s.key] ? { ...s, what: MOURN[s.key], hour: s.key === 'chuxi' ? '拜祖先' : '', usual: undefined } : s);
+export const inMourning = (s: Season): Season => (MOURN[s.key] ? { ...s, what: MOURN[s.key], hour: s.key === 'chuxi' ? '拜祖先' : '', usual: undefined, mourn: true } : s);
 const QUIET = new Set(['chuer', 'chusan', 'chuqi']);
 /** 从 today 起一年里的应景日子，近的在前。all：连初二、初三、初七也要（过年安排、我们家的一年）。zao：家里廿三还是廿四送灶（RemindSet.zao，由调用的地方读了传进来），给了只留那一天，叫「小年，送灶」；没给两天都在（N15-5）。 */
 export function seasons(today: string, all = false, zao?: '23' | '24'): Season[] {

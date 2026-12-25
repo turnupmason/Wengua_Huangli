@@ -23,6 +23,8 @@ import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { dateLabel } from '../domain/calendarShare';
 import { copyWords } from './dianji/toolShare';
+import { guonian } from '../domain/guonian';
+import { mournYear } from '../services/family';
 import { tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
@@ -218,6 +220,8 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
           {FEEDS.map(([k, t, s]) => <label key={k}><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{s}</small>}</span></label>)}
         </div>
         <p className="remind-note">{tidy('家里人的生日、忌日不在这里，也不上传：到「我的」里一次放进手机日历。')}</p>
+        {/* 订的这份在服务器上出、不带家里的事，改不成从简的说法：先说明白（D-0047 第 92 条） */}
+        {ks.some((k) => /^(day|nian|jie)$/.test(k)) && mournYear(guonian(ymd(new Date())).eve) /* 订了带过年那几天的，下一个年还在头一年里 */ && <p className="remind-note">{tidy('这份是大家通用的，过年那几天照通常的老习俗写；你家今年从简，照家里长辈说的办。')}</p>}
         {shen.length > 0 && <>
           <p className="remind-note"><b>{tidy('我拜的神')}</b>{tidy('：点选常拜的，神诞前一晚提醒。以后改了要重新订一次。')}</p>
           <Gods shen={shen} when={when} on={gods} set={(v) => saveRemind({ ...r, gods: v.length ? v : undefined })} />
