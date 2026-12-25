@@ -9,7 +9,7 @@ import WechatSDK
 class MainViewController: CAPBridgeViewController {
     private var startup: NSKeyValueObservation?
     /// 这次是点小组件打开的（SceneDelegate 在页面载入前写上）。
-    var fromWidget = false
+    var fromWidget: String?
     private let retry = UIButton(type: .system)
 
     // 首次导航或手动重试后，给网页提供当前窗口的实际安全区。旋转时也要能回到零。
@@ -59,8 +59,8 @@ class MainViewController: CAPBridgeViewController {
             webView.configuration.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         #endif
-        if fromWidget { // 赶在页面自己那段「打开先看：整月」（index.html）前面
-            webView.configuration.userContentController.addUserScript(WKUserScript(source: "if(!location.hash)history.replaceState(null,'','#/today')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if let page = fromWidget { // 赶在页面自己那段「打开先看：整月」（index.html）前面
+            webView.configuration.userContentController.addUserScript(WKUserScript(source: "if(!location.hash)history.replaceState(null,'','\(page)')", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         webView.backgroundColor = paper
         webView.scrollView.backgroundColor = paper
