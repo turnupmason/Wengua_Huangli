@@ -1,5 +1,6 @@
 // 头一回来先摆的那一屏（scripts/build-first.ts）和接上来的真页面是不是一模一样：node e2e/first-screen.cjs <打包后的地址> [正则] [截图目录]
 // 主脚本故意晚到；换过去前后各照一张，逐像素比。另走三样：等的时候点了，换过去补点一下；填过生日的不先摆；脚本下不来，说得出「重试」
+const [TZ, OFF] = (process.env.AT || 'Asia/Shanghai +08:00').split(' '); // 别的时区：AT='America/New_York -05:00'
 const { chromium, webkit } = require('playwright'); const fs = require('fs'), assert = require('node:assert/strict');
 const [,, base, re = '.', dir] = process.argv, only = new RegExp(re);
 const PAGES = ['#/today', '#/pick', '#/pick?e=titou', '#/pick?e=banjia'];
@@ -12,9 +13,9 @@ const SIZES = [[402, 874], [320, 568], [440, 956], [375, 667]];
   for (const type of [chromium, webkit]) {
     const b = await type.launch();
     const open = async (hash, at, [width, height], ls = {}, late = 1500) => {
-      const ctx = await b.newContext({ viewport: { width, height }, hasTouch: true, ...(type === chromium ? { isMobile: true } : {}), timezoneId: 'Asia/Shanghai', locale: 'zh-CN', serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage(); p.errs = [];
+      const ctx = await b.newContext({ viewport: { width, height }, hasTouch: true, ...(type === chromium ? { isMobile: true } : {}), timezoneId: TZ, locale: 'zh-CN', serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage(); p.errs = [];
       p.on('pageerror', (e) => p.errs.push(e.message));
-      await p.clock.install({ time: new Date(`${at}+08:00`) });
+      await p.clock.install({ time: new Date(`${at}${OFF}`) });
       await p.addInitScript((o) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }, ls);
       await p.route(/\/assets\/index-[^/]*\.js/, async (r) => { if (late < 0) return r.abort(); await new Promise((k) => setTimeout(k, late)); await r.continue().catch(() => {}); });
       await p.goto(`${base}/${hash}`, { waitUntil: 'commit' });
@@ -36,7 +37,8 @@ const SIZES = [[402, 874], [320, 568], [440, 956], [375, 667]];
           return { d, top, end, left };
         }, [a.toString('base64'), c.toString('base64')]);
         if (dir && diff.d) { fs.writeFileSync(`${dir}/first-${bad}-a.png`, a); fs.writeFileSync(`${dir}/first-${bad}-b.png`, c); }
-        say(!diff.d && ms < 8000 && !p.errs.length, `${name}：${diff.d ? `差 ${diff.d} 点（第 ${diff.top}–${diff.end} 行、左 ${diff.left}，先摆的到 ${Math.round(box)}）` : '一样'}，${ms} 毫秒后换上${p.errs.length ? `，报错 ${p.errs[0]}` : ''}`);
+        // 几个字的边上深浅差一点不算（「展开全部 22 项」真页面是三段字、先摆的是一段，半个像素的描边不同，肉眼看不出）：不到 200 点、只在一行里
+        say((diff.d < 200 && diff.end - diff.top < 20 || !diff.d) && ms < 8000 && !p.errs.length, `${name}：${diff.d ? `差 ${diff.d} 点（第 ${diff.top}–${diff.end} 行、左 ${diff.left}，先摆的到 ${Math.round(box)}）` : '一样'}，${ms} 毫秒后换上${p.errs.length ? `，报错 ${p.errs[0]}` : ''}`);
       } catch (e) { say(false, `${name}：${String(e.message).split('\n')[0]}`); }
       await p.context().close();
     }

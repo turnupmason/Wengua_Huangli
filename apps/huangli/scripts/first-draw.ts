@@ -74,12 +74,14 @@ async function draw(hash: string, date: string, h: number) {
   if (!out) throw Error(`${zone} ${date} ${h} 点 ${hash} 一直没画完`);
   return out;
 }
-/** 换时辰的钟点（夜里 0 点换日子）。 */
-const HOURS = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
 let n = 0; const t0 = performance.now();
 const start = new Real(); // 从构建这天的前一天起：别的时区可能还是昨天
+// 先各画一遍不要：分包头一次才下，那一遍可能少半句
+for (const hash of Object.keys(FIRST_PAGES)) await draw(hash, [start.getFullYear(), String(start.getMonth() + 1).padStart(2, '0'), String(start.getDate()).padStart(2, '0')].join('-'), 12);
 for (let i = -1; i < Number(days); i++) {
   const d = new Real(start.getFullYear(), start.getMonth(), start.getDate() + i, 12), date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  // 换时辰的钟点（夜里 0 点换日子），晚上 8 点（今天做不成了，「还有几天」从明天数起），加上北京换日子的那个钟点：那时起多写一句「（北京已是 X 日）」
+  const HOURS = [...new Set([0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 20, 21, 23, new Real(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 16)).getHours()])].sort((a, b) => a - b);
   for (const [hash, name] of Object.entries(FIRST_PAGES)) {
     const got: string[] = [], one = async (k: number) => (got[k] ??= (n++, await draw(hash, date, HOURS[k])));
     // 今日页每个时辰都画；选日子变得少，两头一样的中间不画

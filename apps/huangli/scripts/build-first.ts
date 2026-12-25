@@ -7,8 +7,8 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 
-// shortcut: 只画国内和美国东、西部时间，别的时区照旧等脚本；那边头一回来的人多了再加
-const ZONES = (process.env.FIRST_ZONES ?? 'Asia/Shanghai,America/New_York,America/Los_Angeles').split(',');
+// shortcut: 只画国内和美国东、中、西部时间，别的时区照旧等脚本；那边头一回来的人多了再加
+const ZONES = (process.env.FIRST_ZONES ?? 'Asia/Shanghai,America/New_York,America/Chicago,America/Los_Angeles').split(',');
 // shortcut: 从构建那天起画 30 天，超过 30 天没发新版就照旧等脚本；发版变稀了再加长
 const DAYS = Number(process.env.FIRST_DAYS ?? 30);
 const tmp = 'dist/daily/first-tmp';
@@ -17,7 +17,7 @@ if (!html.includes('__FIRST__')) throw Error('官网入口缺少第一屏的位�
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
 const one = (zone: string) => new Promise<boolean>((done) => {
-  const p = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), tmp], { stdio: 'inherit', env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
+  const p = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), tmp], { stdio: 'inherit', timeout: 12 * 60_000 /* 卡住了也不拖住发布 */, env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
   p.on('exit', (code) => done(code === 0));
 });
 const ok = await Promise.all(ZONES.map(one));
