@@ -91,7 +91,7 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
   const on = items?.filter((x) => x.kind === open || (slow && open === 'all'));
   return (
     <section className={`leaf-extra leaf-foryou${only ? ' is-one' : ''}`} aria-label={`${day}对${me.name}`}>
-      <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && '，大事看上面'}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{/^新[郎娘]$/.test(other.name) && doneDates(today).some((x) => x.name === '领证') ? '另一半' /* 领完证了，不再叫新郎新娘（r15-N4） */ : other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
+      <div className="fm-head"><b>{day}对{me.name}</b><small>平常小事看这里{day === '今天' && !flip && <span>，大事看上面</span>}</small>{other && <button type="button" onClick={() => { setSwap(!swapped); setOpen(null); }}>看{/^新[郎娘]$/.test(other.name) && doneDates(today).some((x) => x.name === '领证') ? '另一半' /* 领完证了，不再叫新郎新娘（r15-N4） */ : other.name}的</button>}{flip && <button type="button" onClick={() => { flip.go(); setOpen(null); }}>{flip.say}</button>}</div>
       {best && !slow && <BestDay pre="往后看，" f={best} today={today} said={said} onDay={onDay} />}
       {failed && !f ? <p className="fm-why">{tidy('网络断了，连上再看。')}</p> : slow ? (
         <p className="fm-slow">{tidy(best ? ['四件都缓一缓。', '四件都不急。', '四件都慢慢来。'][Number(date.slice(8)) % 3] /* 连着几天别一个字不变（p16c-3） */ : `${day}不用赶，照平常过。`) /* 上面那句刚说过不用赶、小事放哪天（r31-30-6） */}{best && <BestDay pre="看" f={best} today={today} said={said} onDay={onDay} />}<button type="button" aria-expanded={open === 'all'} onClick={() => setOpen(open === 'all' ? null : 'all')}>{open === 'all' ? '收起' : withGo('一件件看')}</button></p>

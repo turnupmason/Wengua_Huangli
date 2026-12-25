@@ -19,7 +19,7 @@ import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, hitsZhi, homeNow, noLittle } from '../services/digest';
 import { hasNativeBridge } from '../services/platform';
 import { swipe, tear } from './swipe';
-import { tidy, tidyUser, sqMarks, sqPiece, squeeze, tuck, withGo } from './tidy';
+import { Nw, Zw, tidy, tidyUser, sqMarks, sqPiece, squeeze, tuck, withGo } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -821,8 +821,8 @@ const HOUR_HELP = [
 ];
 
 /** 点开看的一行：行头、一句短的，点开看全的。时辰、老讲究里都是这一种。 */
-const Row = ({ id, head, say, children }: { id?: string; head: string; say?: ReactNode; children: ReactNode }) => (
-  <details className="zl-item" id={id}>
+const Row = ({ id, head, say, open, children }: { id?: string; open?: boolean; head: string; say?: ReactNode; children: ReactNode }) => (
+  <details className="zl-item" id={id} open={open}>
     <summary><b>{tidy(head)}</b>{typeof say === 'string' ? tidy(say) : say}</summary>
     <div className="zl-body">{children}</div>
   </details>
@@ -949,7 +949,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
             {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([g.past.length ? '还能用：' : word ?? '', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`, away(best)])}</dd></div>
               : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? tidy('钟点不用挑，照原来的时间。') : '不用挑时辰，照常过。'}</dd></div>}
             {g.after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(jieAfterLabel(g.after), 6)}</dd></div>}
-            {big?.zhis && <div><dt>{big.name}</dt><dd>{big.zhis.length ? tidy(['挑', showHours(big.zhis), '。']) : big.gone ? '今天的好时辰已过。' : '这天没有合适的时辰。'}</dd></div>}
+            {big?.zhis && <div><dt>{big.name}</dt><dd>{big.zhis.length ? tidy(['挑', showHours(big.zhis)]) : big.gone ? '今天的好时辰已过。' : '这天没有合适的时辰。'}</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
             {/* 第五轮 H-44：出远门指出差、旅行、回老家，和平常出门分开说（H-45「最好」里有要避开的，见总评下好时辰一行，C-02） */}
             {z && <div><dt>出远门</dt><dd>{tidy(farSay().split(/(非走不可的|[子丑寅卯辰巳午未申酉戌亥]{2,4}时)/) /* 第十轮 p27-7、复审 g1-22：「寅卯时」「非走不可的」不拆成两行 */.map((x, k) => (k % 2 ? <span key={k} className="alm-nw">{x}</span> : x)))}</dd></div>}
@@ -1111,7 +1111,7 @@ function Ahead({ today, say, up, onDay, onPick, children }: { today: string; say
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));
   const dayOf = (x: string) => (x === today ? '今天' : `${cnDay(x)[0].slice(5)}（${cnDay(x)[1]}）`);
   // 头上那几个字加粗，和「明天对你」那几行对得上（2026-12-23）
-  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{b.endsWith('：') && <span className="sr">：</span> /* 读屏、复制照旧有这个停顿 */}{withGo(children.slice(b.length))}</button>; };
+  const To = ({ onClick, children }: { onClick: () => void; children: string }) => { const b = /^(明天|下个初一十五：|接着看[^：]{1,12}：|[^：]{1,12}先放着：|先放着的那件：)/.exec(children)?.[0] ?? ''; return <button type="button" onClick={onClick}>{b && <b>{b.replace(/：$/, '') /* 加粗的行头后面空半格就分开了，不再带冒号（和「明天对你」「往后几天」一样） */}</b>}{b.endsWith('：') && <span className="sr">：</span> /* 读屏、复制照旧有这个停顿 */}{((s, i = s.indexOf('，') + 1) => (i && i < 6 ? <><Nw>{s.slice(0, i)}</Nw>{withGo(s.slice(i))}</> /* 「腊月初一，」太短不过断词，窄屏会拆开 */ : withGo(s)))(children.slice(b.length))}</button>; };
   return (
     <div className="leaf-ahead go-rows">
       {!up && To({ onClick: () => onDay(tm), children: say || '明天' })}
@@ -1196,12 +1196,12 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
       {f && <Row head="冲煞" say={`冲${f.chong}，煞${f.sha}`}><p>{tidy(explainChongSha(f.chong, f.chongGanzhi, f.sha, gzYearOf(date, f.yearGanzhi), f.ganzhi))}</p></Row>}
       {/* 第六轮 H-35：先说白话，吓人的原句点开才有 */}
       {f && ((xs) => <Row head="彭祖百忌" say={xs[0]}><p>{tidy(`口诀原话：${f.pengzu}${pengzuZhi(f.ganzhi) ? `；${pengzuZhi(f.ganzhi)}` : ''}。${xs.slice(1).join('。')}`)}</p></Row>)(explainPengzu(f.ganzhi).split('。'))}
-      {fang && <ZlItem id="lore-fang" s={fang} say={fw ? <>财神<span className="alm-nw">{fw.cai}<FangMark to={fw.cai} /></span>，喜神<span className="alm-nw">{fw.xi}<FangMark to={fw.xi} /></span></> : undefined}
+      {fang && <ZlItem id="lore-fang" s={fang} say={fw ? <><span className="alm-nw">财神{fw.cai}<FangMark to={fw.cai} /></span>，<Zw /><span className="alm-nw">喜神{fw.xi}<FangMark to={fw.xi} /></span></> : undefined}
         lead={fw && <>求财的事，坐下时面朝{fw.cai}（财神）{step ? '；' : '。'}{step && `见人、办喜事，出门先朝${step.to}走几步（${step.by}）。` /* 第十一轮 r27-3：喜神方那天书上说不宜往的换财神方，两边都不宜就不说，和「出行看日子」同一份 */}小图上北下南。{fw.clash && [fw.cai, step?.to].includes(fw.clash) ? `${fw.clash}${day}也是煞方，只管出门头几步，不用整天往那边去。` : ''}</> /* 第十轮 p04-3、p27-2：写明是面朝哪边；和煞方同一方的说清只管头几步 */} />}
       {/* 胎神占方（D-0019 第 13 条）：只作提醒，不影响宜忌。第十轮 p14-5：先说家里能不能动，旧物说明没有就不用管；医学那句同官网 */}
       {taishen && <ZlItem s={taishen} say={`${ts ? /胎神(在[^：，]+)/.exec(ts.day)?.[1] ?? '' : taishenOnly(taishen.now).replace(/。$/, '')}${preg ? '' : '（家有孕妇才看）'}`} lead={preg ? (ts ? `${ts.day}。${ts.month}。${ts.old}没有医学依据，孕期身体上的事听医生的。` : taishenOnly(taishen.now)) : `${ts ? `${ts.day}。` : taishenOnly(taishen.now)}家有孕妇才要留意。`} tail={<p><PregCheck onJia={onJia} /></p>} />}
       {nayin && <ZlItem s={nayin} say={/纳音「(.+?)」/.exec(nayin.now)?.[1]} lead={nayin.now} flat />}
-      {f?.wu && <Row head="节候" say={`${f.wu.say.split('：')[0]}${eclipse}`}><p>{tidy(`${f.wu.say}五天一候，三候是一个节气。${folkYear(f)}`)}</p><JieLines f={f} short /></Row>}
+      {f?.wu && <Row open={overseas() || undefined /* 在国外的，哪天做冬、交节是当地几点直接摊开（O-01、O-04） */} head="节候" say={`${f.wu.say.split('：')[0]}${eclipse}`}><p>{tidy(`${f.wu.say}五天一候，三候是一个节气。${folkYear(f)}`)}</p><JieLines f={f} short /></Row>}
       {/* 第五轮 H-43：名单里劫煞、月德合这类有白话的，在说明里逐个说一句 */}
       {shen && (() => {
         const gl = shen.rows.flatMap(([, v]) => v.split('、')).map((n) => [n, shenPlain(n)]).filter(([, g]) => g).map(([n, g]) => `${n}：${g}`);

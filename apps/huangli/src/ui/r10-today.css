@@ -135,5 +135,8 @@ html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-n
 .app .today-date .today-y { flex: 0 0 100%; margin: -4px 0; color: var(--mo-2); font: var(--fs-xs)/1.2 var(--sn); }
 /* 超大字：第一屏只留几号、初几、拜不拜神、今天好不好、对你怎样；干支、黄道黑道的牌、钟点排到下面（N15-6） */
 html[data-fs='3'] .app .today-page .leaf-body > :is(.leaf-gz, .leaf-tags, .leaf-gz-say, .leaf-hours) { order: 1; }
+html[data-fs='3'] .app.app .today-page .leaf-body > .leaf-gz { grid-column: 1 / -1; } /* 排到下面以后左边没有大数字了，顶到左边线 */
+/* 小屏：日期那块左右只留 10，宜忌、牌底照它，左边一条线 */
+@media (max-width: 359px) { .app.app .today-page .leaf-yiji.leaf-yiji > :is(.is-yi, .is-ji, .is-foot, .leaf-xiang, .leaf-jj), .app.app .today-page .leaf > :is(.leaf-general, .leaf-mine), .app.app .today-page .leaf .leaf-foot-more > summary { padding-left: 10px; } }
 /* 特大：几点好先说，四件小事排在它下面，头一屏三样都看得到 */
 html[data-fs='2'] .app .today-page .leaf-body > .leaf-foryou { order: 1; }
