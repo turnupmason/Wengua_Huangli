@@ -198,7 +198,7 @@ export function pickHash(r: PickRoute): string {
 
 /**
  * 字号：标准、大、特大、超大（AI 用户 u4：老花眼看不清；第三轮 m4：特大不够大，加超大，正文约 22px），只存在这台设备上。
- * 改的是根字号（app.css html[data-fs]），全站字号走 rem，标准档跟系统字号。
+ * 改的是根字号（app.css html[data-fs]），全站字号走 rem。没选过的是标准；App 里跟手机的字体大小（index.html 开头那段定好 data-fs）。
  */
 const FS = ['标准', '大', '特大', '超大'] as const;
 const load = (k: string, d: string) => {
@@ -233,7 +233,7 @@ function Display() {
     setTheme(readTheme());
     window.dispatchEvent(new Event('huangli:theme'));
   };
-  const [i, setI] = useState(() => Math.max(0, FS.indexOf(load('huangli.fs', '标准') as (typeof FS)[number])));
+  const [i, setI] = useState(() => Math.max(0, FS.indexOf(load('huangli.fs', FS[Number(document.documentElement.dataset.fs) || 0]) as (typeof FS)[number])));
   const [l, setL] = useState(initialLang);
   // 绘制前就转好（首屏、切换都不闪）；开机按默认的不写进本机记录
   const [saved, setSaved] = useState(false);

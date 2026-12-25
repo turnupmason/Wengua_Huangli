@@ -16,7 +16,7 @@
 .remind-time input, .remind-other input:not([type='checkbox']) { min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .remind-peek { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-peek small { font-size: var(--fs-sm); color: var(--mo-3); }
-.remind-warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--xiong-bg); color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
+.remind-warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
 .remind-lines a { font-weight: 400; } /* 一串日期不个个加粗 */
 .remind-lines, .remind-steps { margin: 0; padding-left: 1.2em; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); } /* 15 的字行距 1.6，和正文一样（D-0046 第七节）；加小组件那几步折成两三行也是它 */
 .remind-chips { display: flex; flex-wrap: wrap; gap: 8px; }
