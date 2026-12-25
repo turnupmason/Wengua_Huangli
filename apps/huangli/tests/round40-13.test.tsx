@@ -4,8 +4,15 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { leafAnswer } from '../server/almanac';
+import { feedAnswer } from '../server/ical';
 import { HUSH_KEY } from '../src/domain/secret';
+import { leafDay } from '../src/domain/leafDay';
+import { talkOf } from '../src/domain/talk';
+import { leadLine } from '../src/domain/todayLead';
 import { deliverIcs } from '../src/ui/AddToCalendar';
+
+const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 /** 放进日历那一下：下载的文件名和原文（折行接回去）。 */
 const saved: { name: string; text: string }[] = [];
@@ -43,5 +50,27 @@ describe('第 8 条：瞒着的事，下载的文件名也不写', () => {
     saved.length = 0;
     await deliverIcs([...day('辞职', 'shangren', '辞职'), ...day('理发', 'titou')], '定好的日子');
     expect((await file()).name).toBe('定好的日子.ics');
+  });
+});
+
+describe('N34h-1：日历里那句和首页大字不打架（往后 400 天，没填生日的那份订阅）', () => {
+  const leaves = new Map<string, ReturnType<typeof leafAnswer>>(), leaf = (d: string) => leaves.get(d) ?? (leaves.set(d, leafAnswer(d)), leaves.get(d)!);
+  it('首页说大事另挑的，日历也说大事；不点两件的名就完；后面不替别的事打包票', () => {
+    const FROM = '2026-12-24', bad: string[] = [];
+    let big = 0;
+    for (let i = 0; i < 400; i += 34) {
+      const from = plus(FROM, i), ics = feedAnswer('/api/almanac/cal.ics', new URLSearchParams({ k: 'day' }), new Date(`${from}T02:00:00Z`), leaf)!.body.replace(/\r\n /g, '');
+      for (const v of ics.split('BEGIN:VEVENT').slice(1)) {
+        const [, y, m, d] = /DTSTART;VALUE=DATE:(\d{4})(\d\d)(\d\d)/.exec(v)!, date = `${y}-${m}-${d}`, l = leaf(date);
+        const cal = `${/SUMMARY:(.*)/.exec(v)![1]}｜${/DESCRIPTION:(.*)/.exec(v)?.[1] ?? ''}`.split('\\n').filter((x) => !/^http/.test(x)).join('').replace(/\\,/g, ',');
+        const home = leadLine(talkOf(leafDay(l), undefined), l, l.yi, l.tiers, '今天');
+        const nian = /除夕|大年初一|正月初[二三]/.test(cal); // 过年四天日历只说过年的事
+        if (/别的不|不用操心|不用多想|别的.{0,4}照常/.test(cal)) bad.push(`${date} 打包票｜${cal}`);
+        if (/大事(最好)?(另挑|别专门挑)/.test(home) && !nian) { big++; if (!/大事/.test(cal)) bad.push(`${date} 首页说大事另挑，日历没说｜首页：${home}｜日历：${cal}`); }
+        if (/(^|。|｜)大事(另挑日子|换一天|往后放一放|不赶今天|别排今天)。/.test(cal) && /还能办/.test(home)) bad.push(`${date} 日历说大事别挑，首页说能办｜首页：${home}｜日历：${cal}`);
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(big).toBeGreaterThan(180); // 真比到了：400 天里首页有两百来天这么说
   });
 });
