@@ -5,25 +5,25 @@
  */
 import { cutAfter } from '../../domain/cutAfter';
 import { Fragment, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { markToolTried, toolLeft, toolSaved, toolTried, trialNote } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { Nw, tidy, tidyBook, tidyUser, sayPage, withGo, tidyWords } from '../tidy';
 import { iosSafari, stays } from '../../services/stays';
 import { ZHI } from '../../domain/ganzhi';
-import { fetchDianjiData, fetchDreams } from '../../services/knowledge';
+import { fetchDreams } from '../../services/knowledge';
 import { LEFT, LOOSE, STOP, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, TONGYI, isTaiDream, matchDream, matchZhougong, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../domain/dream';
 import { dreamMissed, dreamThemes, knownGone, lastSame, lastSay, mlShow, mlWord, oldBooks, themeSay, themeTitle } from '../../domain/dreamPlain';
-import { shareCard, copyWords, CARD_NOTE } from './toolShare';
+import { shareCard, copyWords } from './toolShareLazy';
+import { CARD_NOTE } from '../../domain/shareLimit';
 import { addDream, readDreams, writeDreams } from '../../domain/myDreams';
 import { mlHitKeys, matchGande, matchMenglin, mlFit, mlOrder, zhunStop, type DreamDay, type MenglinCheck, type MenglinEntry } from '../../domain/menglin';
 import { useMenglin, type Ml } from './tools/useMenglin';
 import { toJian as quickJian } from '../../domain/fanti';
 import { MlGande, MlItem, MlRang, MlTop, MlZheng, MlZhun, MlZhunAsk } from './tools/MenglinPart';
 import { jiaojieOf } from '../../domain/jiaojie';
-import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry, type BookTables } from '../../domain/bookDay';
+import { BOOK_DAY_TABLES, BOOK_YEAR_TABLES, YI_COMMON, YI_PLAIN, bookDay, bookYear, yearGanzhi, type BookEntry } from '../../domain/bookDay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, nowClock, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../../domain/almanacShared';
 import { leadReason } from '../../domain/decisive';
-import { defaultPlace, expecting, jiaNames, leadBirth, pickSet, useJia, useJiaStore, usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
+import { defaultPlace, expecting, jiaNames, leadBirth,  useJia,  usePlace, wifeLead, zhuFor, type Jia } from '../../services/jia';
 import { taishenWarn, youshenPreg } from '../../domain/taishen';
 import { AlmanacLocked, fetchBasis, fetchEvent, fetchLeaf, fetchTeaser, fetchZuoxiangTrial } from '../../services/api';
 import { aheadDay } from '../../services/ahead';
@@ -34,9 +34,9 @@ import { bannedHours, bestHours, dayOthers, hourLabel, hourTag, hourWindow, PERI
 import { hoursLine, shareBase, xzShort } from '../../domain/share';
 import { eventLabel, levelText, useOften, verdictOf } from '../common';
 import { daysTo, readPicked } from '../../services/picked';
-import { toJian, unpackQiming, ziLib, type ZiLib } from '../../domain/qiming';
+import { toJian,  ziLib, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
-import { ZhDate, useWhereSwitchNote } from '../JiaCard';
+import { ZhDate } from '../JiaParts';
 import { NO_CALENDAR, deliverIcs } from '../AddToCalendar';
 import { SettingsLink } from '../NoNotify';
 import { zhuangQi, zuoqi, zuoqiIcs, type ZuoqiDay } from '../../domain/zuoqi';
@@ -45,24 +45,10 @@ import { readShuns } from '../../services/shun';
 import { KeepJi } from '../OwnDays';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../domain/menshui';
 import { Answer, AskFang, GONG8, More, PlanGrid, Tag, TagTable, Todo, type Tone } from './answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS, type Trial, TrialCtx, Spend, useSaved, useDraft, useReplay, linkDay, friendLink, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth } from './toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS,  TrialCtx, Spend, useSaved, useDraft, useReplay, linkDay, friendLink, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, ALMANAC_SAY, Hint, ShanPick, lastShan, lastBirth, noteBirth, JIAN_HINT, jianSay, TimeZh, ShareBar, SaveBirth, zxOtherSet } from './toolKit';
+import { SetPick, cnDate, inRange, loadBookTables, qmTables } from './toolBase';
 export { okTime, BadTime } from './toolKit';
-import XiaoliurenTool from './tools/XiaoliurenTool';
-import ZhanyanTool from './tools/ZhanyanTool';
-import ShendanTool from './tools/ShendanTool';
-import ChuxingTool from './tools/ChuxingTool';
-import YingqinTool from './tools/YingqinTool';
-import WenchangTool from './tools/WenchangTool';
-import SuyaoTool from './tools/SuyaoTool';
-import GuanshaTool from './tools/GuanshaTool';
-import AnzaoTool from './tools/AnzaoTool';
-import XiufangTool from './tools/XiufangTool';
-import DonggongTool from './tools/DonggongTool';
-import BenmingTool from './tools/BenmingTool';
-import HehunTool from './tools/HehunTool';
-import WojiaTool from './tools/WojiaTool';
-import QimingTool from './tools/QimingTool';
-import './toolResults.css';
+export { cnDate, inRange } from './toolBase';
 import { backTo } from './FoldEnd';
 import { DAY_MORE_TABLES, HOU_NTH, dayMore, houOf, jielingOf } from '../../domain/dayMore';
 import { YEAR_MORE_TABLES, chunNiu, yearMore, yearSpans } from '../../domain/yearMore';
@@ -70,9 +56,6 @@ import { DateBox } from '../DateBox';
 import { CrisisHelp } from '../CrisisHelp';
 import { helpInDream, isCrisis } from '../../domain/qiuzhu';
 
-/** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
-export const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
-export const cnDate = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 export { HUN_BEST, hehunWhen, type HunNear, type HunFound } from './tools/HehunTool';
 
 // ================= 解梦 =================
@@ -106,7 +89,7 @@ export function westLine(d: DreamSymbol, word: string): string {
 }
 /** 吓人的、反复做的梦，才说找人聊、看医生（p21-L2：十一个梦个个都有同一句）。 */
 const BAD_DREAM = /噩梦|恶梦|吓|怕|追|杀|死|鬼|血|哭|坠|掉下|摔|淹|困住|逃|老是|总是|天天|连着|睡不[好着]/;
-function DreamTool() {
+export function DreamTool() {
   // 第十轮 p21-7：从选日子搜「梦见蛇」过来的（#/tuisuan/jiemeng?q=…），把搜的字带进框里
   const [jia] = useJia();
   const saved = useSaved<string>();
@@ -514,18 +497,6 @@ function DreamTool() {
 }
 
 // ================= 古籍看这一天／这一年 =================
-const tableCache = new Map<string, Promise<BookTables>>();
-/** 取几张表，按文件名作键（与 bookDay／bookYear 约定一致）。 */
-function loadBookTables(paths: string[]): Promise<BookTables> {
-  const key = paths.join(',');
-  let p = tableCache.get(key);
-  if (!p) {
-    p = Promise.all(paths.map((x) => fetchDianjiData(x))).then((fs) => Object.fromEntries(fs.map((f) => [f.path.split('/').pop()!, JSON.parse(f.text)])));
-    p.catch(() => tableCache.delete(key));
-    tableCache.set(key, p);
-  }
-  return p;
-}
 
 /** 折叠标题照里面的东西叫：诗、原文、占辞是书上的原话，不叫「推算依据」。 */
 export const foldName = (e: BookEntry): string => (e.lines.some((l) => l.label === '诗') ? '诗和卜辞' : e.book === '《四民月令》' ? '原文' : e.book === '《开元占经》' ? '占辞' : e.lines.some((l) => l.label === '原文') ? '原文和说明' : '推算依据');
@@ -580,7 +551,7 @@ export const jieSay = (date: string): string[] => jielingOf(date).map((x) => {
   const nm = /^这天是([^。]*?第 \d+ 天)/.exec(x.text)?.[1] ?? MOON_SAY[x.name] ?? (x.name === '入梅出梅' ? [...new Set((x.text.match(/这天[入出]梅/g) ?? []).map((s) => s.slice(2)))].join('、') : x.name);
   return x.text.startsWith('按') ? `${nm}（一说）` : nm;
 });
-function DayTool() {
+export function DayTool() {
   const now = nowParts();
   const [linked] = useState(linkDay); // 今日页小问题的答案末尾点过来的，直接出那一天（N36h-6）
   const [date, setDate] = useDraft('riqi', useSaved<string>() ?? now.date, '', linked, now.date);
@@ -714,7 +685,7 @@ function DayTool() {
 }
 
 /** 做七排期（D-0021 第 29 条，第四轮 F-36）：填过世的日子，排出头七到七七、百日、周年、三周年（D-0022 第 39 点）；只排日期，不择日、不判吉凶。 */
-function ZuoqiTool() {
+export function ZuoqiTool() {
   // 第十轮复测 z9-N4 z9-N6：日课单丧事定稿、上次排过的，过世日存在本机（不放进网址），进来直接排好
   const [kept] = useState(() => { try { const d = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? '""'); return typeof d === 'string' && inRange(d) && d <= nowParts().date ? d : ''; } catch { return ''; } });
   const [date, setDate] = useDraft('zuoqi', useSaved<string>() ?? '', '', kept || undefined);
@@ -831,7 +802,7 @@ function ZuoqiTool() {
   );
 }
 
-function YearTool() {
+export function YearTool() {
   const [year, setYear] = useDraft('nianjing', useSaved<string>() ?? String(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)) /* 12 月起默认明年，同「本命与流年」 */);
   const [ran, setRan] = useState<string | null>(null);
   const [res, setRes] = useState<BookEntry[] | 'net' | null>(null);
@@ -964,7 +935,6 @@ export const zxZhu = (jia: Jia, shan: string, birth: string, event?: string): Zh
 /** 坐向工具里手填了和「我家」这一套主事人不同的生日。 */
 export const typedBirth = (jia: Jia, birth: string) => !!birth && birth !== (leadBirth(jia) ?? '');
 /** 免费试用那次是按别的一套「我家」算的（第六轮 I-30；早先存的没记哪一套，当同一套）。 */
-const zxOtherSet = (saved: unknown, jia: Jia) => { const s = (saved as { set?: string } | undefined)?.set; return s !== undefined && s !== (jia.name ?? ''); };
 /** 坐向工具按一个人称呼：「我家」选了一个人，或还没填大人的生日（第六轮 I-03）。 */
 const soloOf = (jia: Jia) => !!jia.single || (!jia.birth && !jia.nvBirth);
 /** 年、月、日、时各指哪一段（古书的年从立春起，月按节气分）。 */
@@ -1039,7 +1009,7 @@ export function mergeNoWork(l: { mark: string; text: string }[]): { mark: string
 const NOON_TAG = new RegExp(`，(?:${[...new Set([...ZHI].map(hourTag))].join('|')})(?=[，）])`, 'g');
 /** 还能挑的日子：往后的，或今天下午五点以前；晚上不叫人换成今天（r17-N2）。 */
 const later = (d: string) => ((c) => d > c.day || (d === c.day && c.h < 17))(nowClock());
-function ZuoxiangTool() {
+export function ZuoxiangTool() {
   const now = nowParts();
   const [jia] = useJia();
   const [sel] = usePlace(jia);
@@ -1331,7 +1301,6 @@ function ZuoxiangTool() {
 
 // ================= 起名 =================
 /** 起名（与解梦的繁转简）用的字库、五格、读音等表：只取一个紧凑包，解开后与原表同形（第三轮试用 M-08：原来 11 个原始表约 1.7MB）。 */
-export const qmTables = () => loadBookTables(['sources/data/qiming-app.json']).then((r) => unpackQiming(r['qiming-app.json']) as BookTables);
 /** 某山在哪个方向（「午（南）」）；一串山名逐个标。白虎黄泉表里有两格写卦名（离、坎），照方向说。 */
 const fangOf = (s: string) => `${s}（${menXiang(xiangOf(s)).dir}）`;
 const GUA_FANG: Record<string, string> = { 离: '离（南）', 坎: '坎（北）' };
@@ -1343,7 +1312,7 @@ const poss = (cs: string[] | string) => [...cs].filter((c) => SHAN_RING.includes
 const j8Say = (t: string | null) => (t ?? '').replace('入宅门震天巽生离延', '入宅的门宜在东、东南、南').replace('黄泉煞宜', '黄泉煞忌').replace(new RegExp(`[${SHAN_RING.join('')}]+`, 'g'), (m) => fangs(m));
 
 /** 2026-12-15「选风水」：按房子坐向列各书说的开门、放水忌方，八方来水吉凶，八煞，兼向，五鬼运财；全在本机算，只列书上的说法。 */
-function MenshuiTool() {
+export function MenshuiTool() {
   const [jia] = useJia();
   const [sel] = usePlace(jia, 'anmen'); // 第八轮 P2（k7-B2）：和选日子安门一样，勾了「要搬进的新家」的默认新房
   const places = [{ name: '家', shan: jia.shan ?? '' }, ...(jia.places ?? [])].filter((p) => p.shan);
@@ -1505,62 +1474,4 @@ function MenshuiTool() {
     </div>
   );
 }
-
-/** 存了几套「我家」时，在工具里也能切（第四轮 I-28：坐向只列这一套的「家」；I-51：起名切到没有孩子的那套就换不回来）。 */
-export function SetPick() {
-  const [store, update] = useJiaStore();
-  const whereNote = useWhereSwitchNote(store); // D-0024 第 25 点
-  if (store.sets.length < 2) return null;
-  return (
-    <p className="alm-place-pick pro-wide" role="group" aria-label="按哪一套资料看">
-      哪一套：
-      {store.sets.map((x, i) => <button key={i} type="button" aria-pressed={i === store.cur} onClick={() => update((s) => pickSet(s, i))}>{x.name}</button>)}
-      {whereNote && <small className="alm-jia-small" role="status">{tidy(whereNote)}</small>}
-    </p>
-  );
-}
-
-/** trial：免费用户用可试的一项（D-0021 第 26 点）；spent：进页面时已经试过。 */
-export default function Tools({ id, trial, spent }: { id: string; trial?: boolean; spent?: boolean }) {
-  const [used, setUsed] = useState(!!spent);
-  const [tail, setTail] = useState<HTMLElement | null>(null);
-  const [saved, setSaved] = useState(() => (spent || toolLeft(id) !== null ? toolSaved(id) : undefined));
-  // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
-  const [store] = useJiaStore();
-  if (!trial) return <ToolOf id={id} />;
-  // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
-  const below = used && saved !== undefined && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
-  const ctx: Trial = { spent: used, saved, tail: below ? tail : null, note: trialNote(id, used, below), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
-  return (
-    <TrialCtx.Provider value={ctx}>
-      {used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
-      <ToolOf id={id} />
-      <div ref={setTail} />
-    </TrialCtx.Provider>
-  );
-}
-function ToolOf({ id }: { id: string }) {
-  const [store] = useJiaStore();
-  // 坐向工具换一套「我家」就重新带入（朝向、生日都按新的一套）；起名只用孩子生日按钮，不必重来
-  if (id === 'qiming') return <QimingTool />;
-  if (id === 'zuoxiang') return <ZuoxiangTool key={store.cur} />;
-  if (id === 'wojia') return <WojiaTool key={store.cur} />;
-  if (!CALENDAR_ONLY && id === 'jiemeng') return <DreamTool />;
-  if (id === 'riqi') return <DayTool />;
-  if (id === 'nianjing') return <YearTool />;
-  if (id === 'zuoqi') return <ZuoqiTool />;
-  if (id === 'menshui') return <MenshuiTool />;
-  if (!CALENDAR_ONLY && id === 'xiaoliuren') return <XiaoliurenTool />;
-  if (!CALENDAR_ONLY && id === 'zhanyan') return <ZhanyanTool />;
-  if (id === 'shendan') return <ShendanTool />;
-  if (id === 'chuxing') return <ChuxingTool />;
-  if (id === 'yingqin') return <YingqinTool />;
-  if (id === 'wenchang') return <WenchangTool />;
-  if (id === 'suyao') return <SuyaoTool />;
-  if (id === 'guansha') return <GuanshaTool />;
-  if (id === 'anzao') return <AnzaoTool />;
-  if (id === 'xiufang') return <XiufangTool />;
-  if (id === 'donggong') return <DonggongTool />;
-  if (id === 'benming') return <BenmingTool />;
-  return <HehunTool />;
-}
+export { default } from './ToolRun';

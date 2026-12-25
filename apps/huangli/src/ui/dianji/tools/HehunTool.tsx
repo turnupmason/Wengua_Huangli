@@ -6,21 +6,23 @@ import { keptParts } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { HEHUN_WHOLE, canMarryFrom, hehun, lichunYear, type HehunResult, type HehunTables } from '../../../domain/hehun';
 import { fetchDianjiData } from '../../../services/knowledge';
-import { shareCard, copyWords, CARD_NOTE } from '../toolShare';
+import { shareCard, copyWords } from '../toolShareLazy';
+import { CARD_NOTE } from '../../../domain/shareLimit';
 import { MAX_MONTH, noHourDay, sujiDay, tierOf, type Couple, type Zhu } from '../../../domain/almanacShared';
 import { readTa } from '../../../services/ta';
 import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchOften, fetchTeaser, fetchYear } from '../../../services/api';
 import { shiftMonth } from '../../../domain/selection';
-import { hunDownSay, shareBase } from '../../../domain/calendarShare';
+import { shareBase } from '../../../domain/shareBase';
+import { hunDownSay } from '../../../domain/calendarShare';
 import { holidayDefault } from '../../../services/holidayRegion';
 import { Solar } from 'lunar-javascript';
 import { WX5 } from '../../../domain/qiming';
 import { BirthInput, BirthPlace } from '../../JiaCard';
 import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI } from '../toolKit';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
-import { SetPick, cnDate, inRange } from '../Tools';
+import { SetPick, cnDate, inRange } from '../toolBase';
 import { DateBox } from '../../DateBox';
 
 // ================= 合婚 =================
