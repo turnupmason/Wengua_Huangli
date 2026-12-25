@@ -43,7 +43,8 @@ it('7-2：整年的讲究那句先说「这两个月里，」，不读成「这�
 
 it('7-3：替客户出单的生年下拉也按成年那一年排', () => {
   const pv = src('src/ui/ProView.tsx');
-  expect(pv).toContain('.sort((a, b) => Number(adultYear(b)) - Number(adultYear(a))');
+  // 第三十三批第 4 组：离三十岁近的排前（属狗先是 1994、2006、1982），原来按年份从近到远，头一项是 2006
+  expect(pv).toContain('.sort((a, b) => fromThirty(a) - fromThirty(b))');
   expect(pv).not.toContain('Math.max(0, ...gzYears(b)) - Math.max(0, ...gzYears(a))');
 });
 

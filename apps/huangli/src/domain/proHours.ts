@@ -62,7 +62,8 @@ export function withHours(d: AlmanacJudgedData, hours: Hour[], event: string): A
   const back = use.find((h) => kinds.get(h.zhi) === 'back');
   const x = back && xphFallback(hours, bannedHours(d.cautions), hourWindow(event));
   const few = x ? `＃${xphSay(x, hourWindow(event))}` : fewOf(use) ? `${fewOf(use)}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' : ''}` : '';
-  return { ...rest, ...(few ? { few } : {}) };
+  const nh = !half.length && !use.some((h) => kinds.get(h.zhi) === 'rec' || (kinds.get(h.zhi) === 'late' && h.verdict !== '平'));
+  return { ...rest, ...(few ? { few } : {}), ...(nh ? { nh: true } : {}) };
 }
 
 /** 服务器没分过时辰的好日子（网页先更新了）：去掉「只有几点能用」，候选卡不写旧的钟点。 */

@@ -4,7 +4,7 @@ import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanac
 import { OWN } from '../domain/after';
 import { springSkip } from '../domain/nearBest';
 import { zhiRange } from '../domain/hourSay';
-import { dayName } from '../domain/countdown';
+import { dayName, nameWith } from '../domain/countdown';
 import { dayReason, softMonth } from '../domain/decisive';
 import { isSang, plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
@@ -88,8 +88,8 @@ export function namePicked(e: EventId, d: string, name: string): boolean {
   window.dispatchEvent(new Event(EVT));
   return true;
 }
-/** 定好的这一天叫什么：他写的（旺角店开业、高数考试），没写就是这件事平常的叫法。首页、我的、提醒、手机日历、单子都读这一个。 */
-export const calledAs = (e: EventId, d: string): string => infos()[`${e}|${d}`]?.n ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
+/** 定好的这一天叫什么：他写的（旺角店开业、高数考试），没写就是这件事平常的叫法。首页、我的、提醒、手机日历、单子都读这一个。没写、自家开店的日课单上有店名的，照单子叫（34h-1）。 */
+export const calledAs = (e: EventId, d: string): string => infos()[`${e}|${d}`]?.n ?? ((k) => k && keptName(k.name, k.shop))(e === 'kaiye' ? Object.values(readKept()).flat().find((x) => x.shop && x.date === d) : undefined) ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
@@ -130,7 +130,7 @@ export const daysTo = (date: string, today: string) => Math.round((Date.parse(da
  * 别处定下的日子（第十轮复测 y3-N9、z9-N9、p17-N1、p18-N2、p19-13）：日课单定稿的几天、做七排期。
  * 一张单子一组（group），再存一次整组换掉，空的就是删掉；sang：丧事，今日页、提醒用语素净；hash：点了去哪一页。
  */
-export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 每月这一号都记（发工资、还款） */ every?: true; /** 借出去的：谁、多少元。只在「我的」里写，首页、锁屏不写（N32-21） */ who?: string; n?: number }
+export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 自家开店那张：哪家店开业（抬头写的店名） */ shop?: string; /** 每月这一号都记（发工资、还款） */ every?: true; /** 借出去的：谁、多少元。只在「我的」里写，首页、锁屏不写（N32-21） */ who?: string; n?: number }
 const KEPT = 'huangli.kept.v1';
 export function readKept(): Record<string, KeptDate[]> {
   try {
@@ -149,8 +149,9 @@ export function keepDates(group: string, list: KeptDate[]): boolean {
   return true;
 }
 /** 今天和往后定下的每一天（「就定这天」、加到日历、日课单、做七），近的在前；同名同一天只列一次。今日页倒数、提醒页、小组件同一份。 */
-/** 日课单里存的是单子上的叫法（搬家入宅、嫁娶），倒数和「就定这天」同一个名字。 */
-const keptName = (n: string) => { const e = EVENT_LIST.find((v) => v.label === (n === '嫁娶' ? '婚嫁' : n)); return e ? dayName(e.id, showLabel(e.label)) : n; };
+/** 日课单里存的是单子上的叫法（搬家入宅、嫁娶），倒数和「就定这天」同一个名字；开业写了店名的也同一个拼法（旺角店开业）。 */
+const keptEvent = (n: string) => EVENT_LIST.find((v) => v.label === (n === '嫁娶' ? '婚嫁' : n));
+const keptName = (n: string, shop?: string): string => { const e = keptEvent(n), base = e ? dayName(e.id, showLabel(e.label)) : n; return e && typeof shop === 'string' && shop ? nameWith(e.id, base, shop) : base; };
 /** 每月都记的，today 起头一回是哪天；那个月没有这一号的取月底。 */
 export function monthly(date: string, today: string): string {
   const [y, m, d] = date.split('-').map(Number);
@@ -165,10 +166,10 @@ export function comingDates(today: string): Coming[] {
   const own: Coming[] = upcoming(readPicked(), today).map(([e, date]) => {
     const label = EVENT_LIST.find((v) => v.id === e)!.label;
     const n = info[`${e}|${date}`]?.n, own = !!n && OWN[n] === e; // 以前记在「上任入职」「开业」下面的辞职、年后开工，照自己的叫法认
-    return { key: `${e}|${date}`, name: n ?? dayName(e, showLabel(label)), date, sang: isSang(label), hash: own ? `#/pick?e=${e}&n=${encodeURIComponent(n)}` : `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: own ? undefined : e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
+    return { key: `${e}|${date}`, name: calledAs(e, date), date, sang: isSang(label), hash: own ? `#/pick?e=${e}&n=${encodeURIComponent(n)}` : `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: own ? undefined : e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
   });
   const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.map((k) => ({ k, date: k.every ? monthly(k.date, today || nowClock().day) : k.date })).filter((x) => x.date >= today).map(({ k, date }) => ({
-    key: `${g}|${k.name}|${k.date}`, name: keptName(k.name), date, sang: !!k.sang, hash: !k.every && /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${date}`, ...(k.every ? { every: true as const } : {}), ...(g.startsWith('pro:') && k.name.includes('：') ? { guest: true as const } : {}), ...(typeof k.hour === 'string' && k.hour ? { hour: k.hour } : {}),
+    key: `${g}|${k.name}|${k.date}`, name: !k.shop && keptEvent(k.name)?.id === 'kaiye' ? calledAs('kaiye', date) /* 单子没写抬头、选日子里写过店名的 */ : keptName(k.name, k.shop), date, sang: !!k.sang, hash: !k.every && /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${date}`, ...(k.every ? { every: true as const } : {}), ...(g.startsWith('pro:') && k.name.includes('：') ? { guest: true as const } : {}), ...(typeof k.hour === 'string' && k.hour ? { hour: k.hour } : {}),
     drop: () => void keepDates(g, (readKept()[g] ?? []).filter((x) => x.name !== k.name || x.date !== k.date)),
   })));
   const all = [...own, ...kept].sort((a, b) => a.date.localeCompare(b.date));
