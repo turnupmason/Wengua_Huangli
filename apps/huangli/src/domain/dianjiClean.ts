@@ -293,6 +293,8 @@ const LATIN_NOTE =
 export function cleanText(s: string, titles: Record<string, string> = {}, strict = false): string {
   let t = s
     .replace(/<!--[\s\S]*?-->/g, '')
+    // 知识稿里指向别的整理稿的链接，页面上点不动：只留字，不留方括号
+    .replace(/\[(?:\d\d )?([^[\]]+)\]\([^()]*\)/g, strict ? '$1' : '$&')
     .replace(/，只作参考(?=$|[；。|])/g, '') // 整理者的口头话
     // 编辑记号：[?]、(?)；粗体里的句号挪到粗体外，免得按句切开后留下半个「**」
     .replace(/\s*(?:\[\?\]|[（(]\?[）)])/g, '')
@@ -515,6 +517,36 @@ export function dropWorkNotes(l: string, path: string): string {
   return l;
 }
 
+/** 标题括号里只说「这一块录的是图是文、第几页的后半」的词。 */
+const HEAD_WORD = /^(?:末?[一二三四五六七八九十两]*(?:圆|符)?图(?:与文|、文)?|文|原?[书書]?正文|[篇卷]题|无节题|首节|标题与圆图|(?:按语|引文)?(?:[前后]半|末尾|尾)|按语|引文|(?:现代)?注释|白话尾?|评注|提示|说|今人(?:注|释意)?|末|页 ?\d+(?:[–-]\d+)?|末[–-]\d+|\d{3,}|\d{3,}[–-]\d{3,}|\+ 上两例|\/\d{4}\/.*|[^\d]{1,3} \d{4})$/;
+/**
+ * 录入时给标题加的话，不上页面（第四轮补件 5）：「經脈別論篇第二十一（卷七，篇题，正文）」只留篇名；
+ * 正文里把标题又抄一遍的条目（「篇题『…』」「卷题『卷第七』：…」）、说抄本卷端尾题怎么写的句子也去掉。只管知识稿；书里自己的括号（「（第七）」「（三合起例）」）不动。
+ */
+export function dropTitleNotes(l: string, path = ''): string {
+  const h = /^(#{1,6}\s+)(.*)$/.exec(l);
+  if (h) {
+    const t = h[2]
+      .replace(/〔标题下小字夹注[：:]([^〕]*)〕/g, '（$1）')
+      .replace(/〔[^〕]*(?:白话|提示|注释)[^〕]*〕(?:\s*·\s*〔[^〕]*(?:白话|提示)[^〕]*〕)*/, '今人注')
+      .replace(/([（〔])([^（）〔〕]*)([）〕])/g, (m, a: string, x: string, b: string) => {
+        if (/^(?:小|正文)?标题|^由、\d{4}/.test(x)) return '';
+        const xs = x.split(/(?<=[；，、])/), title = /[篇卷]题/.test(x);
+        const left = xs.filter((w) => { const y = w.replace(/[；，、]$/, ''); return !HEAD_WORD.test(y) && !/^标题(?:作|序号|无序号|为图名)/.test(y) && !(title && /^卷[一二三四五六七八九十]+$/.test(y)); });
+        return left.length === xs.length ? m : left.length ? a + left.join('').replace(/[；，、]$/, '') + b : '';
+      })
+      .replace(/(；.*)标题$/, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return h[1] + t;
+  }
+  if (/^\s*[-*]\s+[篇卷]题(?:原文)?[：:]?\s*『|^\s*[-*]\s+卷第[一二三四五六七八九十]+，收.*音释。$/.test(l) || /^(?:标题「[^」]*」，是卷|全文检索：卷标题|小节题(?:前有朱点|依抄本|末行|六名并列))/.test(l)) return '';
+  if (/\/B086-/.test(path)) return l.replace(/【[^】]*】\s*$/, ''); // 《解梦大全》每条末尾【流派：…】【书未点名】是整理时的归类
+  if (/^为卷题「/.test(l)) return l.replace(/^[^。]*。/, '');
+  if (/\/B031-/.test(path) && /^(?:卷端|尾题|卷末：正文止于)/.test(l)) return l.split(/(?<=。)/).filter((x) => !/^(?:[；，]?\s*)?卷端|尾题|正文止于|衔名|不缺葉|藏印|^第一[百]?[^。]{0,12}行/.test(x)).join('');
+  return l;
+}
+
 /** 整篇清理后再逐行清理文字：表格逐格、标题与列表保留记号；代码块整块判断；行号不变。path 在 knowledge/ 下的按知识稿从严。 */
 export function cleanDoc(src: string, titles: Record<string, string> = {}, path = ''): string {
   const strict = path.startsWith('knowledge/');
@@ -622,6 +654,15 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
         .replace('下册封面在 ****（题「下冊」）', '下册封面题「下冊」')
         .replace(/^\*{4} 从 开头推断，/, '据篇首推断，')
         .replace(/\*{4}：/g, '');
+    }
+  }
+  if (strict) {
+    let last = '';
+    for (let i = 0; i < out.length; i++) {
+      const was = out[i], now = dropTitleNotes(was, path);
+      // 逐页录的，同一条分在两页就有两个小标题：括号里的「图」「文后半」去掉后名字一样，留头一个
+      out[i] = now !== was && /^#/.test(now) && now === last ? '' : now;
+      if (/^#/.test(now)) last = now;
     }
   }
   // 括注、整句去掉后只剩一个标点的行
