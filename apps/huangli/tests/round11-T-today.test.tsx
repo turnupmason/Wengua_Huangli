@@ -68,13 +68,13 @@ describe('跑长途避：盘、文字、「非办不可就挑」只有一份名�
     const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => li.querySelector('.is-far')).map((li) => li.querySelector('b')!.textContent![0]);
     const dd = [...r.container.querySelectorAll('.today-hours dl > div')];
     const row = (dt: RegExp) => dd.filter((x) => dt.test(x.querySelector('dt')!.textContent!)).map((x) => x.querySelector('dd')!.textContent!).join('');
-    expect(zhis(/避开(.*?)；标/.exec(row(/出远门/))?.[1] ?? '')).toEqual(clock);
+    expect(zhis(/避开(.*?)，标/.exec(row(/出远门/))?.[1] ?? '')).toEqual(clock); // 第三十三批：行头已写「出远门」，那句不再重复「出远门的，」
     for (const x of [row(/最好/), row(/也可以/), row(/大吉$/)]) {
       const [list, away = ''] = x.split('；跑长途避开');
       expect(zhis(away)).toEqual(zhis(list).filter((z) => clock.includes(z)));
     }
   }, 30_000);
-  it('海外说飞机、火车', () => { expect(farRowSay(['午'], true)).toBe('坐飞机、坐火车、开车出远门的，避开午时；标「凶」的也别挑。'); });
+  it('一行一句，不重复行头（第三十三批）', () => { expect([farRowSay(['午']), farRowSay([])]).toEqual(['避开午时，标「凶」的也别挑。', '避开标「凶」的时辰就行。']); });
 });
 
 describe('首屏一句（r01-9、r39-1、r39-9）', () => {
@@ -124,8 +124,8 @@ describe('最近的日子', () => {
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'banjia', 'kaoshi']));
     const r = page(TODAY);
     await waitFor(() => expect(T(r, '.today-hero')).toMatch(/都不合适/), { timeout: 8000 });
-    await waitFor(() => { const xs = [...r.container.querySelectorAll('.today-quick button')].map((b) => b.textContent!); expect(xs).toHaveLength(2); for (const x of xs) expect(x).toMatch(/日(上吉|次吉|平)$/); }, { timeout: 20000 });
-    expect(T(r, '.today-hero')).toMatch(/考试：日子定了的照常考/);
+    await waitFor(() => { const xs = [...r.container.querySelectorAll('.today-quick > div:first-child button')].map((b) => b.textContent!); expect(xs).toHaveLength(2); for (const x of xs) expect(x).toMatch(/日(上吉|次吉|平)$/); }, { timeout: 20000 });
+    expect(T(r, '.today-quick > div + div')).toBe('考试照常考'); // 第三十三批：单独那行也画成一样的格子（原来是一行散字）
   }, 60_000);
   for (const [name, birth] of [['已出生（r23-2）', '2026-12-10'], ['预产期（r13-5）', '2026-12-30']]) it(`接着看满月：从满月那天起找，${name}`, async () => {
     jia({ name: '我们家', birth: '1990-03-02', nvBirth: '1994-08-09', kids: [{ name: '宝宝', birth }] } as Jia);

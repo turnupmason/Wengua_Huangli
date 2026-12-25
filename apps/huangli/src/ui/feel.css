@@ -24,6 +24,7 @@
 .app :is(.go-rows > :is(a, button), .week-go, .leaf .ta-add) { padding-right: 22px; cursor: pointer; }
 .app :is(.go-rows > :is(a, button), .week-go, .leaf .ta-add) .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
 .app :is(.go-rows > *, .week-go > span, .leaf .ta-add) > b { margin-right: .5em; font-weight: 600; }
+.app .go-rows > [aria-expanded='true'] .go { rotate: 90deg; }
 .app .today-next.go-rows { display: block; padding-block: 0; }
 .app .today-next.go-rows > :first-child { border-top: 0; }
 
@@ -33,19 +34,20 @@
 /* 新来的：填生日那句是这一页最要紧的一步，给一整条 */
 .app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 0 30px 0 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }
 .app .leaf-chong-top.is-fill > button .go { position: absolute; right: 13px; top: 50%; translate: 0 -50%; }
-/* 好时辰：整行能点，不画下划线。44 高的点按区下沿往宜忌栏让 6px（那里没有可点的）；一行、两行、三行，字离上一行和下面虚线都一样远（e2e/today-lines.cjs） */
-.app .today-page .leaf-hours > button { position: relative; width: calc(100% + 8px); margin-bottom: -6px; padding: 6px 18px 11px 4px; text-align: left; text-decoration: none; }
-.app .today-page .leaf-hours > button .go { position: absolute; right: 7px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
+/* 好时辰、财神各一行：整行能点，左边和上下几行对齐，箭头靠最右。44 高的点按区下沿往宜忌栏让 6px（那里没有可点的）；一行、两行、三行，字离上一行和下面虚线都一样远（e2e/today-lines.cjs） */
+.app .leaf-hours > button { position: relative; width: calc(100% + 8px); min-height: 44px; margin: 0 0 -6px -4px; padding: 6px 18px 11px 4px; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: left; text-wrap: balance; cursor: pointer; }
+.app .leaf-hours > button .go { position: absolute; right: 7px; top: 50%; translate: 0 -50%; color: var(--mo-3); }
+.app .leaf-hours > .is-next { padding-right: calc(var(--fs-sm) * 3 + 24px); }
 
 /* 分享那几颗排满一行，剩下的一颗自己占一行 */
-@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .today-main > .leaf ~ *, .app .today-page > .today-side { margin-top: 4px; } .app .leaf-foryou + .leaf-hours { margin-top: -6px; } }
+@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .today-main > .leaf ~ *, .app .today-page > .today-side { margin-top: 4px; } }
 @media (max-width: 680px) and (max-height: 770px) { .app .today-main > .leaf ~ * { margin-top: 9px; } .app .today-page > .today-side { margin-top: 8px; } }
 
 /* 日期一行：左右箭头、几号周几、「看周六」 */
 @media (max-width: 680px) {
   .app .today-nav { margin-inline: -10px -4px; column-gap: 0; }
   .app .today-nav .today-jump:not(:empty):not(:has(.today-back + .today-back)) { min-width: 4.9rem; }
-  .app .today-nav .today-jump button:not(.today-back) { border-color: transparent; padding-inline: 6px; }
+  .app .today-nav .today-jump button { border-color: transparent; padding-inline: 6px; } /* 「看周六」「回今天」一个样，右边不超出下面的卡 */
 
   /* 宜忌：印章在上，事项用满一栏，老叫法接在后面不另起一行；两颗「展开」都在栏底，一样高 */
   .app .today-page .leaf-yiji > :is(.is-yi, .is-ji) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px; padding: 8px 6px 6px 14px; }
@@ -70,9 +72,6 @@
 .app .app-aa[aria-expanded='true'] { color: var(--mo); font-weight: 600; background: var(--zhu-soft); }
 @keyframes panel-in { from { opacity: 0; scale: 0.96; } }
 @media (prefers-reduced-motion: reduce) { .app .app-fs-menu { animation: none; } }
-/* 「查看明天」旁边不并排两个箭头 */
-.app .today-page .leaf-hours:has(.today-past button) > button { padding-right: 4px; }
-.app .today-page .leaf-hours:has(.today-past button) > button .go { display: none; }
 
 /* 首屏四样要在底栏以上（e2e/today-fold.cjs）：重复的、空着的都收掉 */
 @media (max-width: 680px) {
@@ -83,8 +82,8 @@
   .app .today-page .leaf-yiji > div > i + div { margin-top: 0; }
   .app .today-page .leaf-body { padding-bottom: 1px; }
   .app .today-page .leaf-foryou > .fm-daily { min-height: 36px; margin-block: 0 -6px; }
-  .app .today-page .leaf-foryou + .leaf-hours { margin-top: -4px; }
-  .app .today-page .leaf-foryou + .leaf-hours > button, .app .today-page .leaf-foryou + .leaf-hours .today-past button { min-height: 38px; }
+  .app .leaf-foryou + :is(.leaf-hours, .leaf-hours-space) { min-height: 32px; margin-top: -4px; }
+  .app .leaf-foryou + .leaf-hours > button { min-height: 38px; }
   .app .today-page .today-picked button { min-height: 40px; }
   .app .today-page .leaf-tags { margin-block: 1px 0; }
   /* 日期底下有两行话的那天（过节又有宝宝第几天），再收一点 */

@@ -186,7 +186,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       const sum = T(r, '.leaf-sum') + fullSum(r);
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
       if (/理发/.test(sum)) expect(sum).toContain('理发是这天白天没有合适的时辰'); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
-      expect(T(r, '.leaf-hours')).toContain('白天没有推荐的时辰（北京时间 22:10 才交小寒）'); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
+      expect(T(r, '.leaf-hours')).toContain('今天白天没有推荐的时辰，照原来的时间就行'); // 第八轮 D3、F20：首屏先说结论；几点交节、交节以后那段都在时辰卡里（第三十三批 H4）
       expect(T(r, '.today-hours .zl-sum')).toContain('亥时（22:10–23 点，夜里，交节以后）');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
       expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');
@@ -202,9 +202,9 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
   }, 90000);
   it('jieHoursSay：交节以后没有吉的，直说', () => {
     const hs = todayZiliao('2027-01-05').hours;
-    // 第八轮 D3、F20（首屏按 A）：「今天白天没有推荐的时辰（22:10 才交小寒）」
-    expect(jieHoursSay(hs)).toBe('今天白天没有推荐的时辰（22:10 才交小寒）');
-    expect(jieHoursSay(hs.map((h) => (h.zhi === '亥' ? { ...h, verdict: '凶' } : h)))).toBe('今天白天没有推荐的时辰（22:10 才交小寒）');
+    // 第八轮 D3、F20（首屏按 A）的结论不变；第三十三批 H4：「（22:10 才交小寒）」收进点开的说明，外面只留一句
+    expect(jieHoursSay(hs)).toBe('今天白天没有推荐的时辰，照原来的时间就行');
+    expect(jieHoursSay(hs.map((h) => (h.zhi === '亥' ? { ...h, verdict: '凶' } : h)))).toBe('今天白天没有推荐的时辰，照原来的时间就行');
   });
   it('立春 2027-02-04 搬家（x5、x15）：凶日不说「只有 9:46 以后能用」', async () => {
     const X5: Jia = { lead: '丈夫', birth: '1991-11-02', nvBirth: '1993-07-18', shan: '子', name: '我们家' } as Jia;

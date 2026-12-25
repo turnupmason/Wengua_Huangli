@@ -13,7 +13,8 @@
 .app .today-page .leaf .today-hero .today-quick > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
 .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .app .today-page .leaf .today-hero .today-quick > div[data-n='6'], .app .today-page .leaf .today-hero .today-quick > div[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.app .today-page .leaf .today-hero .today-quick > div[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app .today-page .leaf .today-hero .today-quick > div:is([data-n='1'], [data-n='2']) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app .today-page .leaf .today-hero .today-quick > div + div { margin-top: 6px; }
 .app .today-page .leaf .today-hero .today-quick > div > .is-often { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 2px; font-size: var(--fs-md); line-height: 1.2; text-align: center; white-space: normal; }
 .app .today-page .leaf .today-hero .today-quick > div[data-n='5'] > .is-often { font-size: var(--fs-sm); }
 @media (max-width: 680px) {
@@ -77,7 +78,8 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf-rest-grp > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 神诞那行也点得着：点按区 44 高（p40-N1） */
 .app .leaf .leaf-extra a { position: relative; z-index: 1; }
-.app .leaf .leaf-extra a::after { content: ''; position: absolute; inset: -16px 0 0; } /* 往上占年月日那行的空（点不了的字），下面的标签不挡它 */
+.app .leaf-body > .leaf-extra:not(.leaf-foryou) > a::after { content: ''; position: absolute; inset: -16px 0 0; } /* 往上占年月日那行的空（点不了的字），下面的标签不挡它 */
+.app .leaf-body > .leaf-extra + .leaf-extra > a::after { inset: 0; } /* 上面还有一行能点的：不伸过去，点「初一」打开的才是初一（r05h） */
 .app .leaf-gz .leaf-gz-q { z-index: 2; }
 /* 第十轮复测 p28-N2：整格在交节前的只用灰字，不套红圈 */
 .app .zl-clock li .zl-now.is-pre.is-old { color: var(--mo-3); box-shadow: none; font-weight: 400; }
@@ -123,17 +125,15 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 小标签、宜忌里的字：点按范围撑大（r29-7） */
 .app .leaf-tags > button::after { inset: -11px -3px; }
 /* 昨天问的准不准（r39-2）：一行高，问的话最多两行小字 */
-.app .today-page .today-ask-back { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 46px; padding: 0 16px; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo); }
+.app .today-page .today-ask-back { position: relative; display: flex; flex-wrap: wrap; align-items: center; min-height: 46px; padding: 0 44px 0 16px; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo); }
 .app .today-ask-back > p { flex: 1 1 100%; margin: 6px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.app .today-ask-back a { margin-left: .6em; color: var(--mo); }
-.app .today-ask-back > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-sm)/1 var(--sn); cursor: pointer; }
-.app .today-ask-back > button:last-child { color: var(--mo-2); font-weight: 400; }
-/* 第十一轮 r03-12：字放大后「查看明天」自己占一行，和上下行左边对齐 */
-html:not([data-fs='0']) .app .leaf-hours .today-past button { margin-inline-start: -13px; }
+.app .today-ask-back a { color: var(--mo); }
+.app .today-ask-back > .shun-btns { padding: 8px 0 10px; }
+.app .today-ask-back > .today-ask-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--mo-3); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 393 宽「2027年12月22日」差半个像素，年份单掉一行；全年排法一致（r14-N） */
 html:not([data-fs]) .app .today-nav .today-date, html[data-fs='0'] .app .today-nav .today-date { letter-spacing: -.02em; }
-/* 带年份的在手机上星期一律另起一行：440 宽原来只有 10–12 月两位数的日子掉下去（r14-N） */
-@media (max-width: 480px) { .app .today-date .today-y { flex: 0 0 100%; text-align: center; } }
+/* 别的年份：年份小字在上，几号周几照旧一行，这一行不变高（r14-N、r24h-P5） */
+.app .today-date .today-y { flex: 0 0 100%; margin: -4px 0; color: var(--mo-2); font: var(--fs-xs)/1.2 var(--sn); }
 /* 超大字：第一屏只留几号、初几、拜不拜神、今天好不好、对你怎样；干支、黄道黑道的牌、钟点排到下面（N15-6） */
 html[data-fs='3'] .app .today-page .leaf-body > :is(.leaf-gz, .leaf-tags, .leaf-gz-say, .leaf-hours) { order: 1; }
 /* 特大：几点好先说，四件小事排在它下面，头一屏三样都看得到 */
