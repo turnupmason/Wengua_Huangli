@@ -207,7 +207,7 @@ it.each(DUE)('当天不泼冷水：%s', async (_n, d, ls, say) => {
   for (const [k, v] of Object.entries({ ...ls, 'huangli.remind.v1': { daily: '08:00', picked: true, birth: true } })) localStorage.setItem(k, JSON.stringify(v));
   vi.setSystemTime(new Date(`${d}T07:10`));
   const c = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container;
-  await until(() => { expect(T(c, '.leaf-sum')).toContain(say); expect(T(c, '.leaf-hours')).not.toBe(''); expect(T(c, '.zl-sum')).not.toBe(''); });
+  await until(() => { expect(T(c, '.leaf-sum')).toContain(say); expect(T(c, '.leaf-hours')).not.toBe(''); expect(T(c, '.zl-sum') || T(c, '.today-hours .zl-lead')).toMatch(/平常办事|最好|出远门|照定好的时间去，不用看时辰/); /* 考试、看病、入职当天时辰盘先收着（30 天复测） */ });
   await syncRemind();
   const rang = phone.notices.filter((x) => new Date(x.schedule.at).toDateString() === new Date().toDateString()).map((x) => x.title + x.body).join('');
   const seen = ['.leaf-tags', '.leaf-sum', '.leaf-chong-top', '.leaf-hours', '.leaf-ji-lead', '.leaf-yiji .is-ji', '.today-often-head', '.zl-cap'].map((s) => T(c, s)).join('\n') + rang;
