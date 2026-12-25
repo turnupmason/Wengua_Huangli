@@ -787,7 +787,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             {/* 右边只放一颗：今天是「看周六」，翻到别的日子换成「今天」。日期排得下一行，箭头也不跟着挪，能一直点（2026-12-23） */}
             {date === today && weekendOf(date) <= MAX_DAY && <button type="button" onClick={() => go(weekendOf(date))}>看{new Date(`${date}T12:00:00`).getDay() === 6 ? '周日' : '周六'}<span className="go" aria-hidden="true"> ›</span></button>}
             {differentDay && date !== clock.day && <button type="button" className="today-back" onClick={() => go(clock.day)}>回{cityName(chosenZone()!)}今天<span className="go" aria-hidden="true"> ›</span></button>}
-            {date !== today && <button type="button" className="today-back" onClick={() => go(today)} aria-label={differentDay ? '回到我这边的今天' : '回到今天'}>{differentDay ? `回${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}今天` /* 原来连日子一起写，占了大半行，日期挤成三行（r08h-P4） */ : '回今天'}<span className="go" aria-hidden="true"> ›</span></button>}
+            {date !== today && <button type="button" className="today-back" onClick={() => { go(today); top.current?.focus({ preventScroll: true }); /* 这颗按钮跟着就没了 */ }} aria-label={differentDay ? '回到我这边的今天' : '回到今天'}>{differentDay ? `回${((c) => (/[A-Za-z]/.test(c) ? '当地' : c))(cityName(tz))}今天` /* 原来连日子一起写，占了大半行，日期挤成三行（r08h-P4） */ : '回今天'}<span className="go" aria-hidden="true"> ›</span></button>}
           </span>
         </div>
         {/* 第四轮 O-17：过了半夜 0 点日子已换，下夜班的人容易看错「明天」 */}
