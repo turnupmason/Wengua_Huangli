@@ -90,7 +90,7 @@ function almanacApi(mode: string): Plugin {
         res.statusCode = status;
         if (to) res.setHeader('Location', to);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.end(html);
+        res.end(((await server.ssrLoadModule('/server/typeset.ts')) as typeof import('./server/typeset')).typeset(html));
       };
       server.middlewares.use('/zeri', safe(zeri));
       server.middlewares.use('/huangli/zeri', safe(zeri));
@@ -105,7 +105,7 @@ function almanacApi(mode: string): Plugin {
         res.statusCode = p.status;
         if (p.to) res.setHeader('Location', '/');
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.end(p.html);
+        res.end(((await server.ssrLoadModule('/server/typeset.ts')) as typeof import('./server/typeset')).typeset(p.html));
       };
       server.middlewares.use('/s', safe(own));
       server.middlewares.use('/gengxin', safe(own));

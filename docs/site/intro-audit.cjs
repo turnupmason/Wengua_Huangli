@@ -1,4 +1,5 @@
 // 介绍页体检：字号、字重、行距、字距、圆角各有几种；点得到的够不够 44；横向出不出屏；段尾剩不剩一两个字；行首有没有不该在行首的标点、行首的开括号顶没顶到左边线；词从中间断没断；并排的两栏齐不齐；
+// 专页、更新记录也能查：URL 换成那一页，加 QUICK=1 NOASK=1（第三十三批）。
 // 图有没有宽高、是不是大太多；键盘能不能走完、焦点看不看得见；标题层级。规矩照 docs/decisions/0046 第七节，介绍页自己的那一套写在下面 ALLOW 里。
 // 用法（先照 intro-serve.cjs 开好预览）：node docs/site/intro-audit.cjs [输出目录]
 //   环境变量：URL=http://127.0.0.1:6431/huangli/  W=320,375,402,768,1280  DARK=1  OPEN=1（折叠都展开再量）  CHECK=1（有不合规矩的退出码 1）  QUICK=1（只量排版，不量页面跳动和键盘）  FAN=1（繁体）  NOASK=1（不逐个点首屏十六件事）
@@ -30,7 +31,7 @@ const measure = () => {
   const blockOf = (el) => { let b = el; while (b !== document.body && /^inline/.test(getComputedStyle(b).display)) b = b.parentElement; return b; };
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), lhSeen = new Set(), leftSeen = new Set();
   for (let n; (n = w.nextNode());) {
-    const t = n.nodeValue.trim(), el = n.parentElement; if (!t || !seen(el) || el.closest('script, style, [aria-hidden=true], .ri b, .sn-brand')) continue; // 大日期、标志是例外
+    const t = n.nodeValue.trim(), el = n.parentElement; if (!t || !seen(el) || el.closest('script, style, [aria-hidden=true], .ri b, .sn-brand, .brand')) continue; // 大日期、标志是例外
     const c = getComputedStyle(el), px = parseFloat(c.fontSize), serif = /Serif|Songti|STSong|Times/.test(c.fontFamily.replace(/'?WenguaDot'?,\s*/, '').split(',')[0]);
     add(out.fs, `${R(px, 0.5)} ${serif ? '宋' : '黑'}`, el, t); add(out.fw, `${c.fontWeight} ${serif ? '宋' : '黑'}`, el, t);
     if (c.letterSpacing !== 'normal' && parseFloat(c.letterSpacing)) add(out.ls, `${(parseFloat(c.letterSpacing) / px).toFixed(2)}em`, el, t);
@@ -127,11 +128,13 @@ const measure = () => {
   if (beside(fb, feat) && box(fb).bottom < box(feat).bottom - 1) out.pair.push(`推算左栏的小表比右边的卡矮 ${R(box(feat).bottom - box(fb).bottom)}`);
   const pl = document.querySelector('.pro > div'), pf = document.querySelector('.pro > figure');
   if (beside(pl, pf) && box(pf).bottom < box(pl).bottom - 1) out.pair.push(`日课单样张比左栏矮 ${R(box(pl).bottom - box(pf).bottom)}`);
+  // 弹性、网格容器里直接放字：排字包的小段会各成一项，中间多出空档（专页图例「可以 考虑」，第三十三批）
+  for (const e of document.querySelectorAll('.w, .zh, .pq-l, .pq-r')) if (/flex|grid/.test(getComputedStyle(e.parentElement).display)) out.pair.push(`弹性容器里直接放了字：${say(e.parentElement)}`);
   // 从头推一遍（第三十三批）：一、二两步并排时两张图顶底都齐；八本书封排成一排八本或两排四本；题签和「没提」「宜」不压在一起
   const [r1, r2] = document.querySelectorAll('.ri, .ye');
   if (beside(r1, r2) && (Math.abs(box(r1).top - box(r2).top) > 1 || Math.abs(box(r1).bottom - box(r2).bottom) > 1)) out.pair.push('「先认日子」「再翻书」两张图不齐');
   const books = [...document.querySelectorAll('.tomes > li')], shelf = new Set(books.map((x) => Math.round(box(x).top))).size;
-  if (books.length !== 8 || shelf !== (innerWidth >= 720 ? 1 : 2)) out.pair.push(`八本书封排成了 ${shelf} 排`);
+  if (document.querySelector('#why') && (books.length !== 8 || shelf !== (innerWidth >= 720 ? 1 : 2))) out.pair.push(`八本书封排成了 ${shelf} 排`);
   for (const t of document.querySelectorAll('.tome')) { const q = box(t.querySelector('b')), i = [...t.querySelectorAll('i')].find(seen); if (!i || q.bottom > box(t).bottom - 2 || (box(i).left < q.right - 1 && box(i).top < q.bottom)) out.pair.push(`书封 ${t.textContent} 题签和说法压在一起，或出了封面`); }
   return out;
 };
