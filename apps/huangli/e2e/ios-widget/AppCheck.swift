@@ -117,7 +117,7 @@ extension WidgetCheck {
         // 在下面点开的，那句和「打开手机设置」要自己滑到眼前，不用往回找
         guard let go = hit(app, ["打开手机设置"], 5) else { return XCTFail("点了不允许，眼前没有「打开手机设置」") }
         go.tap()
-        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 15), "没跳到手机设置")
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 60) /* 云端机器慢时 20 秒还没起来 */, "没跳到手机设置")
         sleep(3)
         shot("36-通知-手机设置")
         // 落在设置首页、不是本 App 那一页的（2026-12-25 头一次）：回来再点一次，再试直达通知页的写法，各留一张图，好分清是模拟器冷启动还是写法不对
