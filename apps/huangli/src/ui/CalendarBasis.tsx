@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { currentLang } from '../domain/fanti';
 import { shareHref } from '../domain/shareLink';
 import { shareBase, previewShareText } from '../domain/calendarShare';
-import { AlmanacLock, useLeaf, type useYiTier } from './common';
+import { AlmanacLock, useLeaf, useNetOnce, type useYiTier } from './common';
 import { EVENT_LIST } from '../domain/almanacShared';
 import { ShareButtons } from './ShareButtons';
 import { tidy } from './tidy';
@@ -24,7 +24,11 @@ export function PublicBasis({ checking, entError, lockShown, what, sang, childre
   );
 }
 
+// 上面的日历、择日已经说了没连上、给了「重试」的，这里只留半句（D-0046：一页只说一遍）
+const quiet = <p className="alm-wait" role="status">连上网后就能复制。</p>;
 export function LeafNotice({ day }: { day: ReturnType<typeof useLeaf> }) {
+  const say = useNetOnce(day.error, 5);
+  if (day.error && !say) return quiet;
   return day.error
     ? <p className="alm-state is-error" role="alert">这天的宜忌暂时没取到，无法复制。<button type="button" onClick={day.retry}>重试</button></p>
     : <p className="alm-wait" role="status">{tidy("正在读取这天的宜忌，稍后可复制。")}</p>;
@@ -32,6 +36,8 @@ export function LeafNotice({ day }: { day: ReturnType<typeof useLeaf> }) {
 
 // 日签可能先于本日的家庭等级到达。两种入口共用这道检查，避免把通用宜忌标成按我家调整。
 export function FamilyNotice({ tiers }: { tiers: ReturnType<typeof useYiTier> }) {
+  const say = useNetOnce(tiers.failed && Error(), 5);
+  if (tiers.failed && !say) return quiet;
   return tiers.failed
     ? <p className="alm-state is-error" role="alert">暂时没取到我家的宜忌，核对后才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
     : <p className="alm-wait" role="status">正在核对我家的宜忌，稍后可复制。</p>;

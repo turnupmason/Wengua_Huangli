@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { bigBad, laoJi } from '../domain/plain';
 import { cellCode, cleanShuns, type Shun, type Shuns } from '../domain/shun';
-import { apiBase, fetchLeaf } from './api';
+import { fetchLeaf, readCalendar } from './api';
 import { meBirth, loadStore } from './jia';
 
 export const SHUN_KEY = 'huangli.shun.v1';
@@ -22,7 +22,7 @@ export async function dayFacts(day: string): Promise<Pick<Shun, 'j' | 'c' | 'f' 
   const s = loadStore(), birth = meBirth(s.sets[s.cur] ?? {});
   const [b, j, f] = await Promise.all([
     badOn(day),
-    fetch(`${apiBase()}/api/almanac/digest?on=${day}`).then(async (r) => (r.ok ? ((await r.json()) as { ji: string[] }).ji.includes(day) : undefined)).catch(() => undefined),
+    readCalendar<{ ji: string[] }>(`/api/almanac/digest?on=${day}`).then((r) => r.ji.includes(day)).catch(() => undefined),
     birth ? import('./forMe').then((m) => m.forMeDays(birth, day, 1)).then((xs) => xs[0] && cellCode(xs[0].items)).catch(() => undefined) : undefined,
   ]);
   return { c, ...(j === undefined ? {} : { j }), ...(f ? { f } : {}), ...(b === undefined ? {} : { b }) };

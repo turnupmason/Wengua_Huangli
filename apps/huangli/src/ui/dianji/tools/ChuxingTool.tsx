@@ -10,7 +10,7 @@ import { ZHI } from '../../../domain/ganzhi';
 import { Answer, Basis, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
 import { Bad, BadTime, Form, Live, ShareBar, Spend, TrialCtx, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
-import { goodSay, noHourSay, useOften } from '../../common';
+import { goodSay, noHourSay, useNetOnce, useOften } from '../../common';
 import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { bestHour } from '../../../services/homePlan';
@@ -96,6 +96,7 @@ export default function ChuxingTool() {
   const tier = ran ? often.tierOn('chuxing') : undefined;
   // 第三十批：选日子的结论取不到（断网）就说取不到，不拿出行专书的说法顶在大字上
   const off = !tier && often.failed, [again, setAgain] = useState(0);
+  useNetOnce(!!ran && off && Error(), 0); // 结果里说了没连上，页头那句就收着
   // 已经过去的日子不再叫人改期，也不推荐日子
   const past = !!ran && ran.date < now.date;
   // 第十一轮 r22-1：不是好日子的，顺手给往后半个月里最近的好日子（同一份等级），不用一天天试

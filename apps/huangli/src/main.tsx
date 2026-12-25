@@ -1,3 +1,4 @@
+import './services/storage';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startAccounts } from './services/accounts';

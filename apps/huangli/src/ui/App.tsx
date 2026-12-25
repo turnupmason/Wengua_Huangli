@@ -20,7 +20,7 @@ import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
 import { SharePreview } from './ShareButtons';
-import { lazyRetry, Opening } from './common';
+import { lazyRetry, Opening, retryAll } from './common';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
 import { afterFirstView, backgroundDelay } from '../services/startup';
@@ -522,16 +522,16 @@ export function App() {
         )}
         {route.page === 'pick' && (
           <Suspense fallback={<Opening name="选日子" />}>
-            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={ent.refresh} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
+            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={retryAll} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
           </Suspense>
         )}
         {route.page === 'pro' && (
           <Suspense fallback={<Opening name="日课单" />}>
-            <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
-        {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={ent.refresh} /></Suspense>}
+        {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={retryAll} /></Suspense>}
         {route.page === 'shun' && <Suspense fallback={<Opening name="顺不顺" />}><ShunView /></Suspense>}
         {route.page === 'zhou' && <Suspense fallback={<Opening name="这一周" />}><WeekView /></Suspense>}
         {route.page === 'renqing' && <Suspense fallback={<Opening name="人情账" />}><GiftsView /></Suspense>}
@@ -540,12 +540,12 @@ export function App() {
         {route.page === 'cunfen' && <Suspense fallback={<Opening name="存一份资料" />}><KeepView /></Suspense>}
         {route.page === 'tuisuan' && (
           <Suspense fallback={<Opening name="推算" />}>
-            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
         {route.page === 'dianji' && (
           <Suspense fallback={<Opening name="典籍" />}>
-            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={ent.refresh} />
+            <DianjiView key={nav} hash={route.hash} from={from.current} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
       </PageBoundary></main>

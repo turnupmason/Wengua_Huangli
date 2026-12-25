@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
 import { stays } from '../../services/stays';
+import { retryAll, useNetOnce } from '../common';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaCard';
 import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia';
@@ -173,7 +174,8 @@ function BusySay({ busy }: { busy: boolean }) {
 /** 要先取资料的推算，放在结果区里一直挂着：没取到就说是网络，就地重试；重试时也有话（第十一轮 D 组复走退回）。 */
 export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
   const [again, setAgain] = useState(false);
-  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); }}>重试</button></p>;
+  useNetOnce(net && !busy && Error(), 0);
+  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); retryAll(); }}>重试</button></p>;
   return busy && again ? <p className="alm-state">正在查…</p> : null;
 }
 
