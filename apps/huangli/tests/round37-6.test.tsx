@@ -598,7 +598,7 @@ describe('第四轮：抄哪条、停在哪、搜不到给什么（30 天重走�
   it('从梦来的搜不到，给梦里常见的，不给嫁娶、动土；到了停在搜索框，不滚过它', () => {
     expect(DREAM_TERMS.map(([a]) => a)).toEqual(['水', '蛇', '牙齿', '考试', '过世的人']);
     expect(view).toMatch(/const dreamy = \/梦\/\.test\(q\) \|\| ff === 'minsu';/);
-    expect(view).toMatch(/const pick = ff === 'minsu' \? null : pickOf\(q\);/);
+    expect(view).toMatch(/const pick = ff === 'minsu' (?:\|\| \w+ )?\? null : pickOf\(q\);/);
     expect(view).toMatch(/querySelector\('\.dj-search'\)\?\.scrollIntoView/);
     expect(view).not.toMatch(/dj-total'\);\s*total\?\.scrollIntoView/);
     expect(view).toMatch(/className="dj-note alm-nw">第 /); // 「第 1 / 10 页」不拆

@@ -184,7 +184,7 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   ])('%s', (_, re) => expect(css).toMatch(re));
   it('F-24 典籍折起的小节标题按标点分成不折行的小段', () => {
     // 照折起后画出来的标题看，不照代码的写法看：每一段到标点为止，段里不折行，「（」打头的另起一段
-    const big = ['## 上朔、反支：四离四绝（月忌同看）', ...Array.from({ length: 160 }, (_, i) => `第${i}段`), '## 乙', '话'].join('\n\n');
+    const big = ['## 上朔、反支：四离四绝（月忌同看）', ...Array.from({ length: 160 }, (_, i) => `第${i}段`), '## 乙', '话', '## 丙', '话'].join('\n\n');
     const h = render(<Markdown src={big} path="dianji/x.md" links={{ resolve: () => null }} />).container.querySelector('details.dj-sec > summary h3')!;
     expect([...h.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/\u2060/g, ''))).toEqual(['上朔、', '反支：', '四离四绝', '（月忌同看）']);
   });
