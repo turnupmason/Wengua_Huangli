@@ -17,7 +17,7 @@ describe('App 首版（VITE_CALENDAR_ONLY=1）', () => {
     expect(v.TOOL_TOP).toEqual(['hehun', 'qiming', 'chuxing', 'wenchang']);
     const { container: c } = render(<v.default hash="#/tuisuan" entitlement="member" onRetryEntitlement={() => {}} />);
     const groups = [...c.querySelectorAll('section.dj-tools')].map((s) => [s.querySelector('h2')!.textContent, s.querySelectorAll('a[href^="#/tuisuan/"]').length] as const);
-    expect(groups).toEqual([['常用', 4], ['按生日看', 2], ['日子', 4], ['婚嫁与孩子', 2], ['房子与方位', 5]]);
+    expect(groups).toEqual([['常用', 4], ['按生日看', 2], ['日子', 4], ['婚嫁与孩子', 2], ['房子与方位', 6]]); // 2026-12-25：多了我家九宫格
     for (const t of v.TOOLS) expect(c.querySelectorAll(`a[href="#/tuisuan/${t.id}"]`), t.id).toHaveLength(1);
   }, 30000);
 
