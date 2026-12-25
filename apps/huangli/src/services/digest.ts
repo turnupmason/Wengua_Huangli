@@ -112,9 +112,9 @@ export const tipEvent = (leaf: AlmanacLeafData): EventId | undefined => ID.get(l
 /** 手上已有这天撕页的（今日页、宿曜页、分享图）：当场给出和提醒、小组件同一份的料。tiers 按我家合看过的等级。 */
 export const mineDay = (leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers'], home: Home): DigestDay => mineDays([leafDay(leaf)], (_d, l) => tiers?.[ID.get(l)!], home)[0];
 /** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
-/** quiet：给锁屏通知、小组件的，不想让旁人看见的事（domain/secret.ts）不提（N20-4）。 */
-export async function myDigest(quiet = false): Promise<DigestDay[]> {
-  const days = await digest();
+/** quiet：给锁屏通知、小组件的，不想让旁人看见的事（domain/secret.ts）不提（N20-4）。some：只要这几天的（连着的），不给就是往后 35 天。 */
+export async function myDigest(quiet = false, some?: DigestDay[]): Promise<DigestDay[]> {
+  const days = some ?? await digest();
   const s = loadStore();
   const jia = s.sets[s.cur] ?? {};
   const today = nowClock().day;
