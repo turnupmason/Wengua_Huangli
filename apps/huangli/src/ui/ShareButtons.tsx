@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
+import { pushLayer } from './layer';
 import { tidy } from './tidy';
 
 /** 窗里的内容和样式点了分享才取；画图的同时就去取，不多等一趟。 */
@@ -19,15 +20,19 @@ export function SharePreview() {
   const stopClose = useRef(() => {});
   useEffect(() => () => stopClose.current(), []);
   useEffect(() => {
+    // 画图那会儿按钮是灰的，焦点已经掉到页面上：记着最后停过的那一个，关了还给它（只用键盘的人不用从页首再走一遍）
+    let last: EventTarget | null = null;
+    const seen = (e: FocusEvent) => { last = e.target; };
+    document.addEventListener('focusin', seen);
     const on = (e: Event) => {
       const file = (e as CustomEvent<File>).detail;
-      back.current = document.activeElement;
+      back.current = document.activeElement === document.body ? last as Element | null : document.activeElement;
       // 窗取不到（断网）：直接交给系统分享或下载，不让这一下白点
       void loadBox().then((m) => setShot({ file, Box: m.default }), () => deliverPng(file));
     };
     window.addEventListener(PREVIEW_EVENT, on);
     setPreviewReady(true);
-    return () => (window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
+    return () => (document.removeEventListener('focusin', seen), window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
   }, []);
   const shut = () => {
     setShot(null);
@@ -40,7 +45,7 @@ export function SharePreview() {
     if (!open) return;
     dlg.current?.focus();
     document.documentElement.classList.add('preview-open');
-    history.pushState({ ...(history.state ?? {}), sharePreview: 1 }, '', location.href);
+    pushLayer('sharePreview');
     window.addEventListener('popstate', shut);
     window.addEventListener('hashchange', shut);
     return () => (document.documentElement.classList.remove('preview-open'), window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
