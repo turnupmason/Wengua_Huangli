@@ -31,7 +31,7 @@
 .own-days > h3 > small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); }
 .own-days > .go-rows { margin-bottom: -14px; } /* 最后一行自带上下留白，卡片底不再多留 */
 .home-form > label { display: grid; gap: 4px; }
-.home-form > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
+:is(.home-form, .next-more > li) > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
 .home-form :is(input:not([type='checkbox']), select), .home-names input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -44,7 +44,7 @@
 .next-steps li:first-child { border-top: 0; }
 .next-steps li > span { display: grid; flex: 1 1 7em; min-width: 0; } /* 左边不到七个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
 .next-steps li > :is(time, a, button) { white-space: nowrap; }
-.next-steps li > a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽 */
+.next-steps li > span ~ a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽；一行头一个就是链接的（往后几天、接下来有哪件）和标题左对齐 */
 .next-steps li > :is(.home-acts, .home-form, p) { flex: 1 0 100%; box-sizing: border-box; margin-block: 6px; }
 .next-steps .is-done b { color: var(--mo-3); font-weight: 400; }
 .alm-pick > .next-thing { margin: 12px 0; } /* 搜「出车」的，每周哪几天放在答案卡下面 */
@@ -103,6 +103,7 @@
 .app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-ask > p { flex: 1 1 12em; margin: 0; }
+.next-ask.home-form { align-items: end; } /* 「记下」「不用」和日期那格底边齐 */
 .alm-state + .next-thing { margin: 10px 0 14px; } /* 选日子「出远门」：回程哪天 */
 .app .next-thing:has(> .add-cal) .next-ask .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .next-ask > .next-tick { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; }
