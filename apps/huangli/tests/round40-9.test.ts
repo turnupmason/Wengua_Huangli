@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { dayFacts, baishiJi } from '../server/yuxiaji';
 import { GLOSS, JIANCHU_SAY, plainLine } from '../src/domain/plain';
+import { JIESU, todayZiliao } from '../server/today-extra';
 import { shenPlain } from '../src/domain/shenPlain';
 import { whyAsk } from '../src/domain/whyAsk';
 
@@ -56,5 +57,17 @@ describe('9.01 词条', () => {
   it('彭祖酉日「不会客，宾主有伤」：不说客人醉后闹事（那是《鳌头》的另一说）', () => {
     expect(readFileSync('../../sources/text/yuxiaji.wikisource-r2637999.wiki', 'utf8')).toMatch(/酉不會客，賓主有傷/);
     expect(src('domain/plain.ts')).toMatch(/酉日不宜请客，古书说主人客人都受损/);
+  });
+  it('宝义制专伐：专日说吉（《淮南子》「專而有功」，只忌出兵），制日说平平', () => {
+    expect(doc('knowledge/tianwen/B026-淮南子天文训.md')).toContain('以专从事，专而有功');
+    const say = (d: string) => todayZiliao(d).sections.find((s) => s.id === 'baoyi')!.now;
+    const find = (g: string[]) => { for (let t = Date.UTC(2026, 0, 1); ; t += 864e5) { const d = new Date(t).toISOString().slice(0, 10), f = dayFacts(d); if (g.includes(f.gan + f.zhi)) return d; } };
+    expect(say(find(['甲寅']))).toMatch(/专日.*古书多说吉，只忌出兵/);
+    expect(say(find(['甲戌']))).toMatch(/制日.*平平/);
+  });
+  it('节俗：春联写在除夕，不写在初一；中元说明有的地方七月十四就办', () => {
+    expect(JIESU.春节).not.toMatch(/春联/);
+    expect(JIESU.除夕).toMatch(/贴春联/);
+    expect(JIESU.中元节).toMatch(/七月十四/);
   });
 });

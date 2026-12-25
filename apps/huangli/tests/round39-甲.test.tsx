@@ -72,10 +72,10 @@ it('有没有白事只在一处算：忌日记了哪天走的、排过做七都�
   expect(on({ 'huangli.zuoqi': '"2026-01-10"' }, CHU1)).toBe(false); // 过了一年
   expect(on({ 'huangli.zuoqi': '不是日子' }, CHU1)).toBe(false);
   // 节俗那一行：有白事的换说法，发给别人的那份不传这一项，照旧
-  const rows: [string, string][] = [['春节', '农历新年，拜年、贴春联（粤港叫「挥春」）、派红包（利是）。']];
+  const rows: [string, string][] = [['春节', '农历新年第一天，拜年、派红包（粤港叫「利是」）。']];
   expect(jiesuRest(rows, ['春节'], true)).toBe('春节：今年过年从简，照家里长辈说的办。');
   expect(jiesuRest(rows, [], true)).toBe('春节：今年过年从简，照家里长辈说的办。');
-  expect(jiesuRest(rows, ['春节'])).toContain('贴春联');
+  expect(jiesuRest(rows, ['春节'])).toContain('派红包');
 });
 
 describe('腊月廿三到正月十五，逐天', () => {
@@ -120,8 +120,8 @@ describe('腊月廿三到正月十五，逐天', () => {
   it('没有白事的家：照旧', async () => {
     const o = await outlets('没有', {});
     expect(o.首句[CHU1]).toContain('大年初一：拜年、派红包，见面说句吉利话');
-    expect(o.节俗[CHU1]).toContain('贴春联');
-    expect(o.节俗[EVE]).toContain('压岁钱');
+    expect(o.节俗[CHU1]).toContain('派红包'); // 春联除夕贴，初一那行不再说（第三十三批 9.01）
+    expect(o.节俗[EVE]).toMatch(/贴春联.*压岁钱/);
     expect(o.今日[EVE].join('\n')).toMatch(/贴春联、拜祖先挑 [\d–、]+ 点/);
     expect(o.提醒.find((s) => /明天是除夕/.test(s))).toContain('春联、红包今晚找出来');
     expect(o.小组件[CHU1]).toContain('拜年、派红包');
