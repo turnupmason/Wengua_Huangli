@@ -29,7 +29,7 @@ import { ZaoPick } from './ZaoPick';
 import './next.css';
 
 /** 「7–11」不从中间折行。 */
-const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
+const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2').replace(/只有/g, '只\u2060有'); // 繁体 320 宽会断成「只｜有」
 const LINK = () => `${shareBase()}#/guonian`;
 /** 国内才用得上的几天：请员工、回娘家、开市、拜天公。人在国外的收成一行（r08h-6：「整张是尾牙、回娘家、开市」）。 */
 const HOME = new Set(['weiya', 'chuer', 'chusan', 'chuwu', 'chuqi', 'kaigong', 'chujiu']);
@@ -72,7 +72,7 @@ export function GuonianView() {
       <h1>过年安排</h1>
       <p>{tidy(left > 0 ? `${g.spring.slice(0, 4)}年大年初一是${mdOf(g.spring)}（${weekOf(g.spring)}），还有 ${left} 天。` : '过年好。元宵以前还有这些日子。')}</p>
       {sheet && !sheet.off && <AbroadYear x={sheet} today={today} redo={redo} />}
-      {q.get('k') === 'far' && today < g.eve && <p>{tidy(eveFar(!!eveHome(g.eve)))}</p>}
+      {q.get('k') === 'far' && today < g.eve && <p>{tidy(eveFar(away))}</p>}
       {top && <section className="home-days is-card"><h2>{tidy(leftSay(top.name, gap(top.date, today), true))}</h2>{list([top])}{top.key.startsWith('xiaonian') && <ZaoPick />}</section>}
       {today < g.eve /* 除夕当天从日历点进来，先看除夕那段（r08h-4） */ && gap(g.eve, today) < 40 && <Before today={today} eve={g.eve} jia={jia} />}
       <section className="home-days is-card">
