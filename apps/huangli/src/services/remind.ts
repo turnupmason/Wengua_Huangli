@@ -12,7 +12,7 @@ import type { Talk } from '../domain/talk';
 import { plus } from '../domain/familyDays';
 import { weekNotes } from '../domain/weekNote';
 import { duoNotes } from '../domain/duo';
-import { bigDay, meetOf, outOn } from './meet';
+import { bigDay, farElder, meetOf, meetTa, outOn } from './meet';
 import { caiFang } from '../domain/ganzhi';
 import { dayGood } from '../domain/goodHours';
 import { homeNow, myDigest } from './digest';
@@ -71,8 +71,8 @@ export async function turnOn(p: Partial<RemindSet>): Promise<boolean> {
 }
 /** 说了不要每天一句的，还想不想要另外两样（N17g-5：存下时写着「会提醒」，「不用」一点全没了）；没有可说的给空。 */
 export function otherAsk(): { say: string; set: Partial<RemindSet> } | undefined {
-  const r = readRemind(), t = closeTa();
-  if (t && !(r.birth && taOn(r))) return { say: `${t.name}的生日、合适见面的日子`, set: { birth: true, ta: true } };
+  const r = readRemind(), t = closeTa(), far = !!t && farElder(t); // 国内的长辈只提生日，不说见面
+  if (t && !(r.birth && (far || taOn(r)))) return { say: `${t.name}的生日${far ? '' : '、合适见面的日子'}`, set: { birth: true, ...(far ? {} : { ta: true as const }) } };
   return !r.birth && asked().birth !== 'off' && readFamily().length ? { say: '家里的日子', set: { birth: true } } : undefined;
 }
 const clock = (d: Date) => `${ymd(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -121,7 +121,7 @@ export function familyBirths(j: Jia): [string, string, ('bd' | 'nvBd' | number)?
 /** 和 TA 合适见的日子说不说：自己开过、关过的照他的；没动过的跟着每天一句。 */
 export const taOn = (r: RemindSet = readRemind()) => (r.ta ? r.ta === true : !!r.daily);
 /** 和 TA 合适见的那几晚（domain/duo.ts）；没存 TA、没填自己的、关掉了的没有。和每天一句同取一段日子的四格。 */
-async function taNotes(r: RemindSet, days: DigestDay[], j: Jia, ta: Ta | null = closeTa()) {
+async function taNotes(r: RemindSet, days: DigestDay[], j: Jia, ta: Ta | null = meetTa()) {
   const me = meBirth(j);
   if (!ta || !me || !days.length || !taOn(r)) return [];
   const { forMeDays } = await import('./forMe');
@@ -140,7 +140,7 @@ async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
   const add = (d: string | undefined, n: string) => { if (d) out[d] = out[d] ? `${out[d]}、${n}` : n; };
   // 首页「往后几天」叫他哪天约人，前一晚也说一声（r01f-5）；存了 TA 的另有一条，坐月子、办丧事的不劝约人
   const me = meBirth(j), h = homeNow(today);
-  if (me && !closeTa() && !h.yue?.(today) && !h.sad?.(today)) {
+  if (me && !meetTa() && !h.yue?.(today) && !h.sad?.(today)) {
     const { forMeDays } = await import('./forMe');
     // 一周只说头一个合适的日子，从周一算起：隔天再打开还是那天，不天天说
     const n = Date.parse(`${today}T00:00:00Z`) / 864e5, back = (n + 3) % 7, week = (d: string) => Math.floor((Date.parse(`${d}T00:00:00Z`) / 864e5 + 3) / 7);

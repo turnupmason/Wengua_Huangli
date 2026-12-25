@@ -4,10 +4,10 @@
  */
 import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, VAX, type Answer } from '../domain/after';
-import { nowClock, type EventId } from '../domain/almanacShared';
+import { inChina, nowClock, type EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
 import { LITTLE, type Step } from '../domain/homeSay';
-import { yearEnd } from '../domain/nearBest';
+import { nextSpring, yearEnd } from '../domain/nearBest';
 import { hushLeft, isSecret } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
@@ -224,11 +224,11 @@ export function bornAsk(today: string): { name: string; date: string } | undefin
  * 倒数那一行里的一件。is：用「明天是……」的说法（冬至、奶奶的农历生日），不是的直接接（明天搬家）；ask：整句就是问话（name），点开答，of 是那件事的叫法；
  * note：点开看到的一句；event：选日子里定的，点了去那天。
  */
-export interface LineItem { /** 替客户定的，只列一行 */ guest?: true; key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass' | 'debt'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 手术、婚礼、考试 */ big?: true; /** 过节、应景的，不是他自己的事 */ fest?: true; /** 装修那条线上的：点开给整条线 */ reno?: true }
+export interface LineItem { /** 替客户定的，只列一行 */ guest?: true; key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; is?: boolean; ask?: 'after' | 'born' | 'hold' | 'next' | 'pass' | 'debt'; of?: string; note?: string; /** 倒数里换这一句：周岁还有 10 天，3 天后请客 */ say?: string; /** 预产期：点开直接能说「已经生了」 */ due?: boolean; /** 手术、婚礼、考试 */ big?: true; /** 过节、应景的，不是他自己的事 */ fest?: true; /** 在国外过年那张单子，小字写这周哪件；点了直接过去 */ todo?: string; /** 装修那条线上的：点开给整条线 */ reno?: true }
 /** homePlan.ts 算好的：show 从哪天起上这一行。 */
-export interface Soon { step?: Step; name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true; child?: true; reno?: true; /** 装修那步过了还没说办没办 */ ask?: 'after' }
+export interface Soon { step?: Step; name: string; date: string; show: string; hash: string; sang?: boolean; is?: boolean; note?: string; due?: boolean; fest?: true; todo?: string; child?: true; reno?: true; /** 装修那步过了还没说办没办 */ ask?: 'after' }
 /** 家里的日子、我家一改就重算。 */
-const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
+const soonKey = () => ['huangli.family.v1', 'huangli.jia.v2', 'huangli.picked.v1', 'huangli.ta.v1', 'huangli.follow.v1', 'huangli.abroad.v1'].map((k) => localStorage.getItem(k) ?? '').join('\n');
 const soonSaved = (): { key: string; at: string; items: Soon[]; ji?: string[] } | null => { try { return JSON.parse(localStorage.getItem(SOON) ?? 'null'); } catch { return null; } };
 /** 存好的往后 40 天家里的日子，不管到没到该说的那天：今日页首句用（services/digest.ts homeNow）。 */
 export const soonSaid = (): Soon[] => { const s = soonSaved(), key = soonKey(), near = s?.key === key ? s.items : []; return far?.key.endsWith(`\n${key}`) ? [...near, ...far.items.filter((x) => !near.some((v) => v.name === x.name && v.date === x.date))] : near; };
@@ -336,9 +336,10 @@ export function lineOf(xs: LineItem[], today: string): { say: string; date: stri
   if (n > 1 && same.some((x) => isSecret(x.name, x.event))) n = 1;
   const said = same.slice(0, n);
   // 只剩一件的直接写是哪件，不写「另有 1 件」（r36c-4：搬家藏在奶奶生日后面）
-  const other = xs.length - n === 1 ? xs[n] : undefined, only = other && !other.ask && !isSecret(other.name, other.event) && !same.includes(other) ? leftSay(other.name, daysTo(other.date, today), other.sang || other.is) : undefined;
+  // 剩下的全是过节的，只写在国外过年这周哪件，腊八、小年点开看
+  const left = a.todo && xs.every((x) => x.fest) ? [] : xs.slice(n), nian = left.every((x) => x.fest) ? left.find((x) => x.todo) : undefined, other = nian ?? (left.length === 1 ? left[0] : undefined), only = other && !other.ask && !isSecret(other.name, other.event) && !same.includes(other) ? (other.todo ? (/：/.test(other.todo) ? other.todo.replace(/^.*：/, '过年：') : `除夕，${other.todo}`) : leftSay(other.name, daysTo(other.date, today), other.sang || other.is)) : undefined;
   if (n === 1 && a.say) return { say: a.say, date: a.date, first: a, more: xs.length - 1 };
-  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: xs.length - n, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) ?? bigSay ?? only : bigSay ?? only };
+  return { say: leftSay(said.map((x) => x.name).join('、'), daysTo(a.date, today), a.sang || said.every((x) => x.is)), date: a.date, first: a, more: nian ? 1 : left.length, soon: daysTo(a.date, today) > 1 ? ((x) => x && leftSay(x.name, daysTo(x.date, today), x.sang || x.is))(xs.find((x) => !x.ask && !x.fest && daysTo(x.date, today) <= 1)) ?? bigSay ?? only : bigSay ?? only };
 }
 /** 页面用：定了、去掉了、点了「办完了」都跟着变。 */
 export function useOpen(today: string): Coming[] {
@@ -351,6 +352,11 @@ export function useOpen(today: string): Coming[] {
   }, []);
   return openDates(today);
 }
+/** 在国外的，过年前七周头一行总有「除夕还有几天」：农历那份还没算好就先摆上，免得后来插进一行把下面顶开。单子上动过手的（做好了、不用这张），等算好的那份。 */
+const nianFirst = (today: string): Soon[] => {
+  const spring = !inChina() && !localStorage.getItem('huangli.abroad.v1') && nextSpring(today, 1), n = spring ? daysTo(spring, today) - 1 : -1;
+  return n >= 0 && n <= 46 ? [{ name: '除夕', date: shift(today, n), show: today, is: true, fest: true, hash: '#/guonian', todo: '一周做一件' }] : [];
+};
 /** 首页用这个。农历的那些第一次要算一下，算好存本机，以后首帧就有。 */
 export function useLine(today: string): LineItem[] {
   const [n, tick] = useState(0);
@@ -369,5 +375,5 @@ export function useLine(today: string): LineItem[] {
     freshSoon(today, true).then((did) => { if (live && did) tick((x) => x + 1); }, () => {});
     return () => { live = false; };
   }, [today, key, ok, n]); // eslint-disable-line react-hooks/exhaustive-deps
-  return lineItems(today, ok ? saved!.items : []);
+  return lineItems(today, ok ? saved!.items : nianFirst(today));
 }
