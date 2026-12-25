@@ -66,7 +66,7 @@ describe('八字合婚（B080）', () => {
     const bad = graded.filter((i) => i.verdict === '凶').length;
     // D-0021 第 30 条（I-03）：第一句先说好的，等级放后头
     const mid = graded.filter((i) => i.verdict === '中').length;
-    expect(r.summary.startsWith(good ? '好的地方：' : mid ? '没有冲克的：' : '要留意的：')).toBe(true);
+    expect(r.summary.startsWith(good ? '好的地方：' : mid ? '平常的：' : '要留意的：')).toBe(true);
     expect(r.summary).toContain(`合起来看：`); expect(r.summary).not.toMatch(/合起来看：(上等|中上|中等|中下|下等)/); // 第七轮 k1（fix14 K9）：手填也不写等级字眼
     if (bad > good && bad * 2 <= graded.length) expect(r.level).toBe('中下');
     expect(r.summary).not.toMatch(/这是古人合婚最看重的一条/); // 「大体相合…没有补上，这是最看重的一条」前后矛盾（u5）

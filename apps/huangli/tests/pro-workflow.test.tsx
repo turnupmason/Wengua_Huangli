@@ -40,9 +40,10 @@ describe('日课单填写与核对', () => {
         items: ['bairi'], choices: { bairi: { date: day.date, reasons: ['原理由'] } } };
       saveCommission(c);
       const view = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
-      const review = within(view.container.querySelector<HTMLElement>('#pro-review')!);
-      expect(await review.findByText(/这天和宝宝（属羊）相害/)).toBeTruthy();
-      expect(review.getByText(/预产期.*出生后/)).toBeTruthy();
+      const box = view.container.querySelector<HTMLElement>('#pro-review')!, review = within(box);
+      // 句子里插了折行用的小段（tidy），按单个节点找不到，改看整块的字
+      await waitFor(() => expect(box.textContent).toMatch(/这天和宝宝（属羊）相害/));
+      expect(box.textContent).toMatch(/预产期.*出生后/);
       expect(review.queryByRole('checkbox')).toBeNull();
       fireEvent.click(review.getByRole('button', { name: '定稿' }));
       expect(loadCommissions()[0].finals[0].items[0].clientReasons).toEqual(['原理由']);

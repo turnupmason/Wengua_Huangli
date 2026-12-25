@@ -2,13 +2,13 @@
 import { memoOf } from '../domain/after';
 import type { EventId } from '../domain/almanacShared';
 import { leftOf } from '../domain/drive';
-import { FOR_ME_EVENTS, forMe, forMeCard, forMeLine, saidOf, type ForMe, type Now, type Tiers } from '../domain/forMe';
+import { FOR_ME_EVENTS, festive, forMe, forMeCard, forMeLine, saidOf, type ForMe, type Now, type Tiers } from '../domain/forMe';
 import { nowClock } from '../domain/almanacShared';
 import { fetchOften } from './api';
 import { digest, homeNow } from './digest';
 import { doneDates, isSmall, withSoon } from './homeLine';
 import { readDrive } from './drive';
-import { elderly } from './family';
+import { elderly, mournYear } from './family';
 import { gzFor, loadStore, meBirth, type Jia, jiaDue } from './jia';
 import { daysTo } from './picked';
 import { dayNo } from '../domain/dayTip';
@@ -43,12 +43,12 @@ export async function forMeDays(birth: string, from: string, n: number, jia?: Ji
   const ta = birth === meBirth(jia ?? curJia()) ? closeTa() : null;
   const quiet = ta && ta.birth !== birth && !elderly(ta.name) /* 自己爸妈不说「改天再约」（r08h-3） */ ? new Set((await forMeDays(ta.birth, from, n, {})).filter((f) => f.items.find((x) => x.kind === 'ren')!.word === '缓一缓').map((f) => f.date)) : undefined;
   const shy = (f: ForMe): ForMe => (!quiet?.has(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'ren' && x.word === '顺' ? { ...x, not: true as const, alt: undefined, say: [`见别的朋友正好，${ta!.name}改天再约`, `别的朋友都好约，让${ta!.name}歇歇`, `约个老同学正好，${ta!.name}过两天再约`, `亲戚、老朋友都好见，今天先不约${ta!.name}`, `见见别的朋友，${ta!.name}那边不急`][dayNo(f.date) % 5] /* 一个月四回同一句（N06f-4）；不说「见谁都顺」，下一行正叫他少约这位（N17g-6） */ } : x)) });
-  return all.map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...G(birth), ...(lead && birth !== lead ? { not: saidOf(forMe(lead, x.date, x.tiers, { ...now(x.date), ...G(lead) })) } : {}) })).filter((x): x is ForMe => !!x).map(road).map(shy).map((f) => (!h.away?.(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' && x.word === '缓一缓' ? { ...x, word: '照常' as const, say: '人在外面，路上慢一点', alt: undefined } : x)) })) /* 已经在外面的不劝他别出门（r25f-5） */;
+  return all.map((x) => forMe(birth, x.date, x.tiers, { ...now(x.date), ...G(birth), ...(lead && birth !== lead ? { not: saidOf(forMe(lead, x.date, x.tiers, { ...now(x.date), ...G(lead) })) } : {}) })).filter((x): x is ForMe => !!x).map(road).map(shy).map((f) => (!h.away?.(f.date) ? f : { ...f, items: f.items.map((x) => (x.kind === 'men' && x.word === '缓一缓' ? { ...x, word: '照常' as const, say: '人在外面，路上慢一点', alt: undefined } : x)) })) /* 已经在外面的不劝他别出门（r25f-5） */.map((f) => festive(f, now(f.date), mournYear(f.date), !!lead && birth !== lead));
 }
 /** 拿手机的那位某天的图上内容；没填生日给空。怀孕、要开店这些不带进图里，发出去别人看得见；每格的词和页面上一样（r04e-1：满 100 天当天，首页「和人照常」，图上「先听着，别急着表态」），词不同的那格换一句平常话。 */
 export async function forMeCardOn(date: string) {
   const jia = curJia(), birth = meBirth(jia), t = birth ? (await forMeTiers(date, 1, jia))[0] : undefined;
-  const gz = gzFor(jia, birth), raw = t && forMe(birth!, date, t.tiers, gz ? { gz } : {}), page = raw && (await forMeDays(birth!, date, 1, jia))[0], usual = raw && forMe(birth!, date, t.tiers, { fix: { name: '别的' }, ...(gz ? { gz } : {}) });
+  const gz = gzFor(jia, birth), raw = t && ((f) => f && festive(f, {}, mournYear(date)))(forMe(birth!, date, t.tiers, gz ? { gz } : {})), page = raw && (await forMeDays(birth!, date, 1, jia))[0], usual = raw && forMe(birth!, date, t.tiers, { fix: { name: '别的' }, ...(gz ? { gz } : {}) });
   const f = raw && (page ? { ...raw, items: raw.items.map((x, i) => (page.items[i].word === x.word ? x : page.items[i].word === '缓一缓' ? page.items[i] : { ...usual!.items[i], word: page.items[i].word })) } : raw);
   return f && forMeCard(f);
 }

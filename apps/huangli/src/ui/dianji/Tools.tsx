@@ -1094,7 +1094,7 @@ function ZuoxiangTool() {
       // 这个月没有能挑的，当场给往后最近的一天、更好的一天（v10-N4、r17h-4）：和选日子、首页同一处算（aheadDay），朝向和生日照这里填的
       const from = nowParts().date, m0 = form.date.slice(0, 7);
       const near = m0 < from.slice(0, 7) || month.days.some((d) => isGood(d) && later(d.date) && !noHourDay(d)) ? null
-        : await aheadDay(from, form.event as EventId, jia, [from, `${m0}-01`].sort()[1], (m, e, f, _c, _z, ...rest) => fetchTeaser(m, e, f, undefined, zhu, ...rest)).catch(() => null);
+        : await aheadDay(from, form.event as EventId, jia, [from, `${m0}-01`].sort()[1], (m, e, _f, _c, _z, ...rest) => fetchTeaser(m, e, from /* 接口只收从今天算起的：看以后哪个月，月份照给、起算日还是今天，不然整个答不出来 */, undefined, zhu, ...rest)).catch(() => null);
       setRes({ basis, month, near });
     } catch (e) {
       setRes(e instanceof AlmanacLocked ? 'locked' : / 400\b/.test(String((e as Error)?.message)) ? 'bad' : 'net');
