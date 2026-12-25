@@ -1,3 +1,4 @@
+import { FIRST_PAGES } from './scripts/first-pages';
 import { defineConfig, loadEnv, transformWithEsbuild, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
@@ -163,6 +164,7 @@ function dayHint(mode: string): Plugin {
       if (mode !== 'site' || api !== '/huangli') return html;
       const wait = readFileSync(join(here, 'scripts/pick-wait.js'), 'utf8')
         .replace('__MIN_DAY__', MIN_DAY).replace('__MAX_DAY__', MAX_DAY);
+      const first = readFileSync(join(here, 'scripts/first-hint.js'), 'utf8').replace("'__PAGES__'", JSON.stringify(FIRST_PAGES));
       const labels = readFileSync(join(here, 'scripts/pick-labels.js'), 'utf8').replace('__BOOT_RULES__', RULESET_TAG);
       // 首段 HTML 就能发起当前频道的模块请求。不要等内联月历与后面的启动代码到齐。
       const pageHint = `
@@ -208,7 +210,7 @@ function dayHint(mode: string): Plugin {
             var react = slow && path === '#/pick' && !params.get('d') &&
               document.querySelector('link[rel="modulepreload"][href*="/react-"]');
             // 清单只列文件名，目录在这里补：三十来条各省 9 字节，选日脚本才留在首段 16 KiB 里
-            files.map(function (name) { return './assets/' + name; }).forEach(function (file) {
+            var each = function () { files.map(function (name) { return './assets/' + name; }).forEach(function (file) {
               if (!react || file.indexOf('/AlmanacLeaf-') < 0) return preload(file);
               var source = location.hash;
               // 省流量跨页时 WebKit 可能在首段脚本前已经停了数秒。等待上限从导航开始算，
@@ -222,7 +224,9 @@ function dayHint(mode: string): Plugin {
                 if (location.hash === source && !window.__bootMiss && navigator.onLine !== false) preload(file);
               }
               react.addEventListener('load', start);
-            });
+            }); };
+            // 先摆第一屏的（first-hint.js）：让主样式先下完，别的随后
+            if (window.__first) window.__first.ready.then(each); else each();
             if (path === '#/pick') {
               try {
                 if (localStorage.getItem('huangli.jia.v2') || localStorage.getItem('huangli.jia.v1')) {
@@ -247,7 +251,7 @@ function dayHint(mode: string): Plugin {
               window.__huangliInitialMonths = '__INITIAL_MONTHS__';
               Object.values(window.__huangliInitialMonths).forEach(function (row) {
                 row.cells = row.cells.map(function (c) {
-                  return { date: c[0], sub: c[1], subKind: c[2], huangdao: c[3], baishi: c[4] };
+                  return { date: c[0], sub: c[1], subKind: c[2], huangdao: c[3], baishi: c[4], ...(c[5] && { soft: true }) };
                 });
               });
             }
@@ -361,9 +365,10 @@ function dayHint(mode: string): Plugin {
       const locale = await compact(language[1]);
       const prefs = await compact(settings[1]);
       const themeCode = await compact(theme[1]);
+      const firstCode = (await compact(first)).replace(/"(__[A-Z_]+__)"/g, "'$1'");
       return html
         .replace(theme[0], () => '<script data-theme-switch>' + themeCode + '</script>')
-        .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <script>' + compactHint + '</script>')
+        .replace(/<meta name="viewport"[^>]*>/, tag => tag + '\n    <script>' + firstCode + '</script>\n    <script>' + compactHint + '</script>')
         .replace(language[0], () => '<script>' + locale + '</script>')
         .replace(settings[0], () => '<script>' + prefs + '</script>')
         .replace(status[0], () => boot);
@@ -499,6 +504,7 @@ const swAssets: Plugin = {
     const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
     const entry = pageGo(html, (v) => withStyles(modulesFor(v)), paths).replace("'__PICK_MODULES__'", paths(pick))
+      .replace("'__FIRST_CSS__'", JSON.stringify(Object.fromEntries(Object.entries({ today: [...today, ...modulesFor('ShunCard')] /* 晚上先问今天顺不顺 */, pick }).map(([k, l]) => [k, withStyles(l).filter((f) => f.endsWith('.css')).map((f) => f.slice(7))]))))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))

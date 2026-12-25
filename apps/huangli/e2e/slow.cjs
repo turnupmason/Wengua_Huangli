@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const http = require('http'), http2 
 const to = new URL(process.argv[2]), base = `https://127.0.0.1:6584${to.pathname.replace(/\/$/, '')}`, only = new RegExp(process.argv[3] || ''), wf = process.argv.includes('--wf');
 const NET = [['4G', 150, 1.6e6, 750e3, 2500], ['3G', 400, 400e3, 200e3, 8000]];
 const TOOLS = 'qiming hehun jiemeng riqi wojia zuoxiang nianjing menshui zuoqi xiaoliuren chuxing benming suyao guansha donggong zhanyan yingqin anzao xiufang shendan wenchang'.split(' ');
-const PAGES = [['今日', '#/today'], ['选日子', '#/pick'], ['选日子-理发', '#/pick?e=titou'], ['日课单', '#/pro'], ['典籍', '#/dianji'], ['推算', '#/tuisuan'], ...TOOLS.map((t) => [`推算-${t}`, `#/tuisuan/${t}`])];
+const PAGES = [['今日', '#/today'], ['选日子', '#/pick'], ['选日子-理发', '#/pick?e=titou'], ['选日子-搬家', '#/pick?e=banjia'], ['日课单', '#/pro'], ['典籍', '#/dianji'], ['推算', '#/tuisuan'], ...TOOLS.map((t) => [`推算-${t}`, `#/tuisuan/${t}`])];
 function front() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'slow-')), k = path.join(d, 'k.pem'), c = path.join(d, 'c.pem');
   require('child_process').execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', k, '-out', c, '-days', '2', '-subj', '//CN=127.0.0.1'], { stdio: 'ignore' });

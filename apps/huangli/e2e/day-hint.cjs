@@ -95,7 +95,7 @@ async function check(engine) {
       await q.clock.setFixedTime(new Date('2027-01-01T02:00:00Z'));
       await q.addInitScript(s => { for (const [k,v] of Object.entries(s)) localStorage.setItem(k,v); }, storage);
       const seen = [];
-      await q.route(/\/api\/almanac\/day\?|\/daily\/[^/]+\/[^/]+\.json$/, r => {
+      await q.route(/\/api\/almanac\/day\?|\/daily\/(?!first-)[^/]+\/[^/]+\.json$/ /* 先摆的第一屏（first-）不是日签 */, r => {
         const url = new URL(r.request().url());
         seen.push(url.searchParams.get('d') || url.pathname.split('/').pop().replace(/^leaf-/, '').slice(0, 10));
         return r.abort('failed');

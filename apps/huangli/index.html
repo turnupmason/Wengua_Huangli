@@ -96,6 +96,9 @@
         .boot-leaf { background: #232e29; border-color: rgba(198, 177, 139, 0.14); }
         .boot-main p { color: rgba(236, 230, 214, 0.82); }
       }
+      /* 先摆的第一屏（scripts/first-hint.js）：真页面在底下画，看不见；等的时候点了，说一声 */
+      html[data-first] #root { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; }
+      html[data-first='wait'] .boot-main p { visibility: visible; position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); padding: 10px 16px; border-radius: 12px; background: #1e302a; color: #fffdf9; }
       html[data-theme='dark'] .app { color-scheme: dark; }
       html[data-theme='light'] .app { color-scheme: light; }
     </style>
@@ -188,6 +191,7 @@
           // 先超时后断开时更新说明，保留重试按钮和键盘焦点。
           if (shown) { p.firstChild.nodeValue = message; return; }
           shown = true;
+          if (document.documentElement.dataset.first !== undefined) document.documentElement.dataset.first = 'wait';
           p.textContent = message;
           var b = document.createElement('button');
           b.type = 'button';
