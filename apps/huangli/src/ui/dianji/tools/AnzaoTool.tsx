@@ -146,7 +146,7 @@ export default function AnzaoTool() {
                 head={`${ran.year}年安灶：灶口朝${kou}`}
                 say={`${String(zaoYear(nowParts().date)) === ran.year && !nowParts().date.startsWith(ran.year) ? `还没到立春（${cn(lichunDay(res.year + 1))}），眼下装灶还算${ran.year}年。` : ''}灶口朝哪边每年轮换；灶放哪一方只看房子朝向（${ran.place && ran.place !== '家' ? `「${ran.place}」` : ''}大门朝${menXiang(res.shan).dir}），年年一样。`}
                 rows={[
-                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small><CompassGo title="罗盘" aims={[{ mark: '灶', name: '灶口要朝的一边', at: kou, where: `正${kou}`, done: '灶口朝这边' }]}>{`打开罗盘，看正${kou}在哪边`}</CompassGo></>],
+                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small><CompassGo title="罗盘" aims={[{ mark: '灶', name: '灶口朝的一边', at: kou, where: `正${kou}`, done: '灶口朝这边' }]}>{`打开罗盘找正${kou}`}</CompassGo></>],
                   ['灶放哪边', <>{nw(sayGood ? goodG : goodOnly.map(dirOf))}{sayGood && extra.length > 0 && <small>{nw(extra.map(dirOf))}<span className="alm-nw">也可以</span></small>}</>],
                   ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的地方宜忌不一，在下面点一下方位看")}</small></>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
