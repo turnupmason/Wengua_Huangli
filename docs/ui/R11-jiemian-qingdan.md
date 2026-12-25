@@ -210,6 +210,7 @@
 | 选日子 · 忌日、做七、辞职、年后开工 | 四页的抬头和别的事一样（大标题＋「更换事项」）；忌日、做七的卡里写农历、第几周年、还有几天、备什么；辞职、年后开工定好后用同一张盖「定」字的卡 | `ui/OwnDays.tsx`、`ui/PickView.tsx`（`ownHead`）、`ui/next.css` |
 | 选日子 · 婚嫁 | 没选生肖时头一句先请人选，「去选生肖」带到上面两个框 | `ui/AlmanacLeaf.tsx` |
 | 清单行 | `.next-steps li` 改成可换行的弹性盒：左边不到 7 个字宽，右边的日子落到下一行 | `ui/next.css` |
+| 标点 | 各家浏览器同一套：`html { text-spacing-trim: space-all }` 关掉 Chrome 自己的，行首括号顶格、相邻标点收半个字全照 `.pq-r`、`.pq-l`、`.pq-0`、`.zh`；繁体的句读只收四分之一（`.pq-m`）。改样式别再按浏览器分两套，也别给正文另写 `text-indent` 去凑 | `redesign.css`、`ui/tidy.tsx`（`cutNw`） |
 | 分享图 | 折行按词（系统分词），不多占行；方位词整块 | `domain/shareImage.ts` |
 | App（iPhone） | 内购取插件的写法改了（别把 Capacitor 插件对象直接从 async 函数返回）；没允许通知的那句带「打开手机设置」；App 里不提约合当地价、不出现三样没上架的推算；推算首页「常用」四项 | `services/store.ts`、`ui/RemindView.tsx`、`ui/DianjiView.tsx` 等，见 `docs/ios/SIM-CHECK.md` 第五节 |
 | 检查 | `e2e/line-start.cjs` 加 `RESULTS=1`（连推算结果页、日课单）和时辰名拆行；`e2e/app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`（本机仿原生壳走 App 构建）；`e2e/result-share.cjs` | `e2e/` |

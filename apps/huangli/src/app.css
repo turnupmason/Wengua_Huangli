@@ -36,7 +36,7 @@
 html[data-local-fonts] .app .app-brand .nm-dot { font-family: var(--hd); }
 /* 繁体用繁体字形的字体（第三轮 K-05） */
 .app:lang(zh-Hant), .app:lang(zh-Hant) .alm-page {
-  --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
+  --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif; /* 不用 PMingLiU：它的标点只有半格宽，再收半个字就伸出边线 */
   --bd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', serif;
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }

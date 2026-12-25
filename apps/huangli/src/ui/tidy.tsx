@@ -19,11 +19,12 @@ const OPEN = /^[（「『《〈【(]$/u;
 // 就给其中一个加负边距收半个字：前一个是字形偏左的（收尾括号、句读）收它的右半，否则后一个是字形偏右的开括号收它的左半。只加 span，复制的文字不变。
 const SQ_CLOSE = '）」』》〉】，。、；：';
 const SQ_OPEN = '（「『《〈【';
+const MID = /[，。、；：]/; // 繁体字体（苹方、宋体-繁）把句读画在格子正中，收半个字会和后面的「」」叠上：另记 pq-m，繁体只收四分之一（redesign.css）
 /** 文字里哪些位置要收：位置 → r（收右半）／l（收左半）。 */
-// x：收尾标点后面跟开括号——Chrome 自己不挤这一种（只挤收尾接收尾、开接开），由 Chrome 收它的右半；WebKit 改收后面那个开括号的左半（l）。r、l 只在 WebKit 收（redesign.css）
-// 2026-12-24 行首的开括号：「（」「「」字形在右半格，折到行首时左边空半格，看着像缩进。WebKit 不认 text-spacing-trim，
+// 各家浏览器同一套（redesign.css 关掉了 Chrome 自己的挤压）：收尾标点后面跟开括号，收后面那个开括号的左半（l）；其余收前一个的右半（r）
+// 2026-12-24 行首的开括号：「（」「「」字形在右半格，折到行首时左边空半格，看着像缩进。
 // 就把正文里的开括号一律收左半（h，样式同 l），再在它前面补回半格（.zh，带断点）：在行中间两个抵消、和原来一样；折行时补的半格留在上一行行尾，括号顶到左边线。
-// 整句头一个字就是开括号的记 0：是不是一行的开头看它在页面里的位置，样式里只认「块里头一个」的。Chrome 用 text-spacing-trim: trim-start，这些都不起作用。
+// 整句头一个字就是开括号的记 0：是不是一行的开头看它在页面里的位置，样式里只认「块里头一个」的。
 type Sq = 'r' | 'l' | 'h' | '0';
 /** mid：这段接在同一句别的字后面（数组里不是头一段的）——打头的开括号不是段首，照句中的办（补半格再收），不记成「段首」：记成段首的话样式认不出前面还有字，会把它拉去压住前一个字（选日子安葬「本月办「安葬」」）。 */
 export function sqMarks(text: string, mid = false): Map<number, Sq> | null {
@@ -72,7 +73,7 @@ export function sqPiece(s: string, at: number, m: Map<number, Sq> | null, nw = f
     if (!side && !brk) continue;
     text(s.slice(last, side ? k : k + 1), last);
     if (side === 'h' && !nw) out.push(<span key={'h' + k} className="zw zh" />);
-    if (side) out.push(<span key={k} className={side === 'h' ? 'pq-l' : side === '0' ? 'pq-l pq-0' : `pq-${side}`}>{s[k]}</span>);
+    if (side) out.push(<span key={k} className={side === 'h' ? 'pq-l' : side === '0' ? 'pq-l pq-0' : side === 'r' && MID.test(s[k]) ? 'pq-r pq-m' : `pq-${side}`}>{s[k]}</span>);
     if (brk) out.push(<Zw key={'w' + k} />);
     last = k + 1;
   }
