@@ -197,7 +197,7 @@ function DueInput({ due, today, onSet }: { due?: string; today: string; onSet: (
 const BirthIssues = createContext<((id: string, problem?: string) => void) | null>(null);
 const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
-export function BirthInput({ label, value, onChange, required, name, example = '1968-03-15' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
+export function BirthInput({ label, value, onChange, required, name, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string) => void; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -932,7 +932,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
                   <option value="女">女孩</option>
                 </select>
               </label>
-              <label className="alm-jia-small">出生时刻（选填，起名用）<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => (setKidRow(true), setKid(i, { time: e.target.value || undefined }))} /><TimeBad t={k.time} /></label>
+              <label className="alm-jia-small">{tidy('出生时刻（选填，起名用）')}<DateBox type="time" aria-label="孩子的出生时刻" value={k.time ?? ''} onChange={(e) => (setKidRow(true), setKid(i, { time: e.target.value || undefined }))} /><TimeBad t={k.time} /></label>
               <button type="button" className="alm-jia-clear" onClick={() => setDraft({ ...draft, kids: kids.filter((_, j) => j !== i) })}>删去这个孩子</button>
             </div>
           )))}
