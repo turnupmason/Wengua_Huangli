@@ -322,6 +322,8 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
   );
 }
 
+/** 地址里只给了词、没给行的（节气节日的原话，jieQuotes.ts）：照词的先后，停在头一处写着它的那一行，篇里增减几行也不会落错。 */
+export const lineOf = (text: string, terms: string[]): number | null => { const L = text.split('\n'); return terms.map((t) => L.findIndex((s) => s.includes(t)) + 1).find(Boolean) ?? null; };
 function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const from = useCameFrom(ctx.from);
   const trial = isTrialDoc(ctx.index, path);
@@ -342,7 +344,7 @@ function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: 
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line ?? (section ? null : lineOf(data.text, terms))} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
