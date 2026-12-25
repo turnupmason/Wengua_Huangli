@@ -1,17 +1,68 @@
 # 交接（HANDOFF）
 
+## 2026-12-25 · 31 人重走 30 天、十八个组逐屏挑到满分（分支 claude/r11-he，上一提交 e7451304；规则集不变 1.41.1，判定不变；**未合主线、未上线**）
+
+- **做了什么**：用的人看到什么变了，见 CHANGELOG 最上面一节；给界面账户的（按屏、按文件）见 `docs/ui/R11-jiemian-qingdan.md` 第七节；每屏改前改后在 `docs/ui/r11-清单/`；替创始人定的在 `docs/decisions/0047-tuisuan-dianji-dingduo.md` 第 115–174 条，都可逆。
+- **结果**（合主线前填，没跑出来不许写数字）：
+  - 整套测试：〈合主线前填〉
+  - 改完以后 30 天重走的分数：〈合主线前填〉。改之前那一次（版本 482a1cc0）31 位都走完了，过 8 分线的 9 位、没过的 22 位，见 `docs/feedback/2026-12-24-30天重走/问题总表.md`；这回怎么走见 `docs/feedback/30天走查工具/第十二批.md`。
+  - iPhone 模拟器逐屏（`ios-walk.yml`）：〈合主线前填〉
+- **公共规矩**（写新页面照这个，详细的在上面那份清单第七节）：
+  - 圆角四档 4、10、12、16，圆的 999（D-0046 第七节）。
+  - 带箭头的链接用 `withGo('…')`；字一律过 `tidy()`，书里的原文用 `tidyBook()`，用户填的用 `tidyUser()`。
+  - 弹层开关用 `ui/layer.ts` 的 `pushLayer`、`popLayer`，别自己写浏览器历史。
+  - 年份用 `domain/familyDays.ts` 的 `yearOf`、`dayOf`；定好的事叫什么用 `services/picked.ts` 的 `calledAs`；几点好、大事要不要另挑，取 `domain/goodHours.ts`、`domain/talk.ts` 现成的，页面不自己写。
+  - 会过零点的地方用 `services/now.ts` 的 `useNow`；劝人热闹的话先问 `services/family.ts` 的 `mournYear`。
+  - 罗盘、繁体宋体、分享图的样子都是用到才下载，别引进首屏。入口样式上限 204,800 字节，开工时量到 195,621。
+  - 小组件里用自带宋体的字一律走 `Serif.say(…)`（`ios/App/HuangliWidget/Almanac.swift`），不然中文手机上会截成「…」。
+- **检查脚本怎么跑**：都在 `apps/huangli/e2e/`，先在 `apps/huangli` 起会员开发服务器（`HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180`），再 `node e2e/<脚本> http://127.0.0.1:5180`。有问题的列出来，多数同时退出码 1。脚本自己会几页一起开（`JOBS=` 改），**两个脚本不要同时跑**。2026-12-24 夜里起新加的：
+
+  | 脚本 | 查什么 |
+  |---|---|
+  | `after-pick.cjs` | 定好以后那张卡：行距、方框对没对中、点一下自己挪没挪 |
+  | `edges.cjs <地址> <方式>` | 极端情况逐屏：`net` 断网和坏答复、`store` 存满存坏、`rich` 名字很长事很多、`leak` 塞脚本和露隐私、`a11y` 标题层级和没名字的按钮、`wechat` 微信里 |
+  | `fast-tap.cjs` | 手快连点：翻月、翻日子、日历上点两格、弹层里连点，对不对得上 |
+  | `field-edge.cjs` | 输入框四条边画没画全、伸没伸出屏幕 |
+  | `go-line.cjs` | 「›」底下有没有下划线 |
+  | `link-left.cjs` | 链接折到行首，和左边线对没对齐 |
+  | `layer-back.cjs` | 弹层开了再关，停没停在原处 |
+  | `pick-stay.cjs` | 选日子页的按钮点前点后挪没挪 |
+  | `pill-clear.cjs` | 「回到刚才」「撤回」压没压住字和按钮 |
+  | `style-census.cjs` | 按钮、卡片、标签各有几种样子，只在一两屏出现的列出来 |
+  | `tap-center.cjs` | 点字的正中，点到的是不是它自己 |
+  | `today-lines.cjs` | 今日页一天一天换着看排版 |
+  | `word-split.cjs` | 词从中间折开（`CHECK=1` 时大字有拆词就算没过） |
+
+  旧的几样加长了：`load-shift.cjs` 加「先滑下去再等」（`ONLY=scroll`）；`back-restore.cjs` 每页走两遍；`tap-center.cjs`、`go-line.cjs`、`field-edge.cjs`、`word-split.cjs`、`style-census.cjs` 和原来的 `line-start.cjs`、`press-audit.cjs` 一样，加 `RESULTS=1` 就连推算结果页一起查。
+- **苹果机器上的检查**（GitHub 的 Mac，真 iOS 模拟器）：`ios-walk.yml` 逐屏走，推到 `ios-walk/**` 分支八套全走，手动运行可以只走几套几屏，一次最多排三套；`ios-widget.yml` 看小组件和提醒；`ios-store.yml` 拍商店配图。本机先试走得通走不通用 `e2e/safari/local.cjs`。
+- **合并时别丢东西**（这轮合并很多，核出来真丢过 4 处，都补了、都有测试）：
+  1. 两边都加了的，两边都留；说法冲突的，照 D-0047 里那一条，没有就问。
+  2. 每次合完，把两边各自新加的行拿出来，看合好的文件里还在不在；不在的一条一条判，是有意改掉的，还是丢了。没报冲突的文件也要看。
+  3. 真丢的补回来，同时留一条测试。
+  4. 旧测试红了，先看页面是不是丢了东西，再决定改不改断言；改了断言写明为什么。
+  5. 介绍页 `site/huangli/index.html` 两边都改过的，合完重做繁体字表：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`。换行符照原样，不然整份文件都算冲突。
+- **还没核，要真 iPhone**（怎么走写在 `docs/ios/SIM-CHECK.md` 第四、五节，罗盘、Safari 打印也在里面）：罗盘和手机自带的指南针对着看准不准；内购用沙盒账号走一遍（出价格、开通、恢复购买、管理订阅）；通知在锁屏上怎么显示；小组件过零点换不换页；从手机日历点回来；Safari 自己的打印。真的读屏软件、真微信也没试。
+- **还没做的**：商店配图要按最后的代码重拍（`node ../../docs/ios/store-shots.cjs shoot`，在 `apps/huangli` 下跑）；网很慢时第一次打开仍慢。
+- **留给创始人的**：
+  - 商店文案、配图点头（`docs/ios/APP_STORE.md`），审核用的账号密码自己填。
+  - `.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 还空着；锁不锁竖屏；`ITSAppUsesNonExemptEncryption` 写不写。
+  - 官网仓库三处小毛病点不点头（`docs/site/INTEGRATION.md`「官网三处小毛病」），介绍页什么时候接。
+  - 定在「大凶」那天再分享，图上只写「已定」和时辰，要不要加一句；在微信里记的资料要不要做成能带到浏览器去。
+  - 典籍里《周公解梦》等书名，苹果审核时算不算露出没上架的推算。
+
 ## 2026-12-24 · 逐屏做到满分：排版根因、推算 20 项、典籍、日课单、官网、iPhone 版（分支 claude/r11-fix，上一提交 cb19807f；规则集不变 1.41.1；**未合主线、未上线**）
 
 - 做了什么：见 CHANGELOG 最上面两节（2026-12-24、2026-12-24 晚）；替创始人定的事在 `docs/decisions/0047-tuisuan-dianji-dingduo.md`（第 54–88 条，都可逆）；给界面账户的清单在 `docs/ui/R11-jiemian-qingdan.md` 末尾。
 - **排版的公共规矩**（新写页面照此，别各写各的）：
-  - 文字一律过 `tidy()`／`tidyUser()`；带箭头的链接用 `withGo('…')`，别写成 `{tidy('…')}<span className="go"> ›</span>`（箭头会单独折到下一行）。旧写法还有 34 处，等各组都合完统一换。
+  - 文字一律过 `tidy()`／`tidyUser()`；带箭头的链接用 `withGo('…')`，别写成 `{tidy('…')}<span className="go"> ›</span>`（箭头会单独折到下一行）。2026-12-25 剩下的旧写法都换了，再写旧写法 `tests/round40-15-ting.test.tsx` 会红；只有七处例外（`.go-rows`、`.fm-daily`、首页财神那行，箭头钉在行的最右边，不会掉行），名单写在那条测试里。
   - 排版用的小 span（`.pq-l`、`.pq-r`、`.zw`、只带 `alm-nw` 的块）一律跟父元素：`redesign.css` 有防漏规则。新样式别再写「这一块里所有的 span」。
   - 「占满一行」写 `grid-column: 1 / span N`，不写 `1 / -1`（旁边有隐式列时只到显式列为止）。
   - 分享图折行只走 `domain/shareImage.ts` 的 `wrapRows`（按词、不多占行）；靠左的行用 `hang()` 让行首括号顶格。
-- **检查脚本**（都在 `apps/huangli/e2e/`，本机 WebKit，只算预筛）：`typo-audit.cjs`（`CHECK=1`，字号、行距、按钮高等规矩）、`line-start.cjs`（行首括号、箭头落单、时辰名拆行；`RESULTS=1` 连推算结果页和日课单）、`span-leak.cjs`、`press-audit.cjs`、`result-audit.cjs`（138 个结果页）、`back-restore.cjs`、`contrast.cjs`、`load-shift.cjs`、`link-gap.cjs`、`today-fold.cjs`（`APP=1`、`HL_FIRSTDAY=1`）。App 构建在本机仿原生壳走：`app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`。**这些脚本一次只跑一个**，同时跑会超时成假失败。
+- **检查脚本**（都在 `apps/huangli/e2e/`，本机 WebKit，只算预筛）：`typo-audit.cjs`（`CHECK=1`，字号、行距、按钮高等规矩）、`line-start.cjs`（行首括号、箭头落单、时辰名拆行；`RESULTS=1` 连推算结果页和日课单）、`span-leak.cjs`、`press-audit.cjs`、`result-audit.cjs`（结果页，2026-12-25 有 225 个）、`back-restore.cjs`、`contrast.cjs`、`load-shift.cjs`、`link-gap.cjs`、`today-fold.cjs`（`APP=1`、`HL_FIRSTDAY=1`）。App 构建在本机仿原生壳走：`app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`。**这些脚本一次只跑一个**，同时跑会超时成假失败。
 - **App 内购**：原来整条线卡死（见 CHANGELOG），已修，只在仿真和单元测试验过。**上架前必须用沙盒账号走：出价格 → 开通 → 恢复购买 → 管理订阅。**清单在 `docs/ios/SIM-CHECK.md` 第五节。
-- 留给创始人的（没动）：`.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 空着；首版带不带 iPad（带了以后撤不掉，iPad 尺寸只在本机走查）、锁不锁竖屏、`ITSAppUsesNonExemptEncryption`；典籍里《周公解梦》等书名在审核时算不算露出没上架的推算；官网介绍页接入原仓库（`docs/site/INTEGRATION.md`，hero 四张和公司首页共用、要一起带）。
-- 没核：三款 iPhone 模拟器上的显示（本轮全部只在本机 WebKit 预筛）；真机内购、通知、小组件、存图、分享；30 天验收还剩 25 人没走、6 人要重走。
+- 留给创始人的（没动）：`.env.app` 的 `VITE_REVENUECAT_IOS_KEY` 空着；锁不锁竖屏、`ITSAppUsesNonExemptEncryption`；典籍里《周公解梦》等书名在审核时算不算露出没上架的推算；官网介绍页接入原仓库（`docs/site/INTEGRATION.md`，hero 四张和公司首页共用、要一起带）。
+- 首版带不带 iPad 已定：只上 iPhone（D-0047 第 170 条，工程文件里已改）。
+- 没核：真机内购、通知、小组件、存图、分享。30 天验收当天 21:50 已走完 31 位；iPhone 模拟器的小组件检查、逐屏走后来都接上了，现状看上一节。
 
 ## 2026-12-23 · 第十四轮甲组：同一个问题只有一个答案（分支 claude/r14-t，上一提交 f5a42c05，已合入 claude/r11-fix b721b21e（乙、丙两组）；规则集不变 1.41.1）
 

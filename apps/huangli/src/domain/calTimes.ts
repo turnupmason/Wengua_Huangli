@@ -36,6 +36,6 @@ export function calDay(o: { ev: EventId | 'all'; name: string; date: string; tie
     title: `${o.name}${o.tier && o.tier !== '平' /* 锁屏上弹出「入职（平）」，只让人多想（N01-28） */ && !bad && !o.zang ? `（${o.tier}）` : ''}`, date: o.date, ...calTimes(o.date, o.hours, o.ban, o.win),
     url: o.ev === 'all' ? `${shareBase()}#/pick?e=all&m=${o.date.slice(0, 7)}&d=${o.date}` : calUrl(o.ev, o.date, o.name),
     ...(o.set ? { set: true } : {}),
-    ...(bad && !o.zang && !o.set && !goAnyway(o.ev) ? { warn: `留意：黄历上这天对「${o.name}」是${o.tier}，能改日子的另挑一天。` } : {}),
+    ...(bad && !o.zang && !o.set && !goAnyway(o.ev, '', o.name) ? { warn: `留意：黄历上这天对「${o.name}」是${o.tier}，能改日子的另挑一天。` } : {}),
   }, o.ev, o.name);
 }

@@ -1,5 +1,6 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
 import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { byCourt } from './errand';
 import { follow } from './fanti';
 import { CHONG, dayGz } from './ganzhi';
 import { LEAF_EVENT, goodYi, laoJi, MONTH_OFF, yearSlow, yiTop } from './plain';
@@ -40,11 +41,11 @@ export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'caut
 export const NIANG = /^初[二三]回娘家$/;
 export const niangName = (word: string, md: { m: number; d: number }): string => (/回娘家|回外家/.test(word) && md.m === 1 && (md.d === 2 || md.d === 3) ? `初${'二三'[md.d - 2]}回娘家` : '');
 /** name：他选的叫法，考试和面试各说各的（N01-21）。 */
-export const goAnyway = (ev?: string, tier = '', name = '') => (({ kaoshi: /面试|见工/.test(name) ? '面试的日子是定的，照常去' : name && name !== '考试面试' ? '考试的日子是定的，照常去考' : '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', shangren: '公司定的日子，照常去报到', chuxing: NIANG.test(name) ? '老习俗就是这天回娘家，照常回' : /吉/.test(tier) ? `${tier}，放心出门` /* 好日子不拿安慰的话说（N02-10） */ : `${/凶/.test(tier) ? '这天不算好，' : tier === '平' ? `${FLAT}，` : ''}行程定了的，照常走` } as Record<string, string>)[ev ?? ''] ?? '');
+export const goAnyway = (ev?: string, tier = '', name = '') => (({ kaoshi: /面试|见工/.test(name) ? '面试的日子是定的，照常去' : name && name !== '考试面试' ? '考试的日子是定的，照常去考' : '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', susong: byCourt(ev, name) ? `${name}的日子是定的，照定好的时间去` : '', shangren: '公司定的日子，照常去报到', chuxing: NIANG.test(name) ? '老习俗就是这天回娘家，照常回' : /吉/.test(tier) ? `${tier}，放心出门` /* 好日子不拿安慰的话说（N02-10） */ : `${/凶/.test(tier) ? '这天不算好，' : tier === '平' ? `${FLAT}，` : ''}行程定了的，照常走` } as Record<string, string>)[ev ?? ''] ?? '');
 /** 出行是「平」的那天，几处同一句（decisive.ts flatGo）。 */
 export const FLAT = '没有大好，也没有大忌';
 /** 日子是别人定的：等级不当面说，收进「还能挑日子的点这里」（N01-2、L01-A）。 */
-export const ELSE_FOLD = new Set<string>(['kaoshi', 'shangren']);
+export const ELSE_FOLD = new Set<string>(['kaoshi', 'shangren', 'susong' /* 只有开庭这类会走到（goAnyway） */]);
 /** 看病、手术的人哪里都不给「凶」字（r10-4），这一句整个不说，给空。 */
 export const elseSay = (tier: string, ev?: string, name = '') => (ev === 'qiuyi' || NIANG.test(name) || (ev === 'chuxing' && tier === '平') /* 前一句已经说了 */ ? '' : ev === 'chuxing' && /凶/.test(tier) ? '还能挑日子的，另挑一天更好' /* 前一句刚叫他照常走，不再甩一个「大凶」（r08-32-5）；等级在「这天书上怎么说」里 */ : `还能挑日子的看这里：这天${tier}`);
 

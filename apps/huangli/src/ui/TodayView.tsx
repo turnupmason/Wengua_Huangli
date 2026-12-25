@@ -911,7 +911,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
   // 整个在交节前的（跨交节的那一个后段能用，goodHours 的 jh）：按上个月、不推荐，也不在「避开」里按好坏分（D-0021 第 6 点）
   const due = dueOn(homeNow(date), date);
   // 考试、看病当天，盘上红底「大凶」先跳进眼里，照去的话后读到（N07-A）：先收着，想看再点
-  const [clockOn, setClockOn] = useState(false), calm = !clockOn && (isToday || due?.event === 'kaoshi' /* 考前去看那天的时辰，一片红（r06-31-2） */) && !!due?.event && goAnyway(due.event);
+  const [clockOn, setClockOn] = useState(false), calm = !clockOn && (isToday || due?.event === 'kaoshi' /* 考前去看那天的时辰，一片红（r06-31-2） */) && !!due?.event && goAnyway(due.event, '', due.name);
   const preJie = z?.hours.filter((h) => jieTag(h) === '交节前，按上月').map((h) => h.zhi) ?? [];
   const word = usePickWord(date, clock.day), drive = useDrive();
   const at = useTrip(date), goZhi = at ? ZHI[Math.floor((Number(at.slice(0, 2)) + 1) / 2) % 12] : undefined;

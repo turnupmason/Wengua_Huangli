@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { INTROS } from './toolIntro';
-import { tidy, tidyBook, tidyUser, squeeze, Zw } from '../tidy';
+import { tidy, tidyBook, tidyUser, squeeze, withGo, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
@@ -385,7 +385,7 @@ const BackOr = ({ prev }: { prev: string }) => (useCameFrom(prev) ? <BackFrom pr
 /** 这一篇上次读到哪：进页面时先取下来（阅读条一动就会改写）。读了个开头、快读完的不提。 */
 function Resume({ book, path }: { book: string; path: string }) {
   const [pos] = useState(() => readAt(path));
-  return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}>{tidy(['上次读到 ', pos.percent, '%，接着读'])}<span className="go" aria-hidden="true"> ›</span></a> : null;
+  return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}><span>{withGo(`上次读到 ${pos.percent}%，接着读`)}</span></a> : null;
 }
 
 /** 页名同时写到浏览器标签上（App 换到这一栏时先写「推算」「典籍」，等它写完）。 */
