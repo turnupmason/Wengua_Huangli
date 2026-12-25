@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
-import { askDay, NOTE_MAX, noteHint, sameNote, sameSay, SHUN_WORD, shunTitle, type Shun } from '../domain/shun';
+import { askDay, NOTE_MAX, noteHint, sameNote, sameSay, SHUN_WORD, shunSays, shunTitle, type Shun } from '../domain/shun';
 import { homeNow } from '../services/digest';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -62,14 +62,15 @@ export function ShunCard() {
   const [sad] = useState(() => { const h = homeNow(today); return !!h.sad?.(today) || !!h.sad?.(day); }); // 做七没完、忌日当天和第二天不问（N26-5）
   const may = useAsk('shun', ask && !sad && !x, ['back', 'daily']);
   if (!ask || (!x && !may)) return null;
-  const title = shunTitle(all, birth ? gzFor(jia, birth)?.[1] ?? '' : '');
+  const zhi = birth ? gzFor(jia, birth)?.[1] ?? '' : '', t0 = shunTitle(all, zhi);
+  const title = /^满|^看你/.test(t0) ? t0 : shunSays(all, zhi)[0].split('；')[0].replace(/。$/, ''); // 直接把答话写出来，不用点进去才看得到（39h-3）
   return (
     <section className="shun-card" aria-label={had ? '过得顺不顺' : `${name}过得顺不顺`}>
       {!had && <div className="shun-ask"><b>{name}过得顺不顺？</b><ShunButtons day={day} name={name} onErr={setErr} /></div>}
       {err && <p role="alert">{tidy(err)}</p>}
       {x && !had && <ShunNote key={day} day={day} />}
       {x && !had && !CALENDAR_ONLY && <a href="#/tuisuan/jiemeng">{withGo('昨晚做了梦？记一句')}</a>}
-      {(x || n > 0) && <a href="#/shun">{withGo(`记了 ${n} 天，${!birth && !/^黄历/.test(title) ? (askSide(jia) ? '上面点一下你是谁，才对得出准不准' : '填上生日才对得出准不准') /* 头一天就说（N03g-1） */ : title}`)}</a>}
+      {(x || n > 0) && <a href="#/shun">{withGo(`记了 ${n} 天，${!birth && /^满|^看你/.test(title) ? (askSide(jia) ? '上面点一下你是谁，才对得出准不准' : '填上生日才对得出准不准') /* 头一天就说（N03g-1） */ : title}`)}</a>}
       {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk"><span>{withGo('好时辰可以放到桌面，不打开也看得到')}</span></a>}
     </section>
   );
