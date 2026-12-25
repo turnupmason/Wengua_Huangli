@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { asks, CAR, finWord, giftHash, sameErrand } from '../domain/after';
-import { dayName } from '../domain/countdown';
+import { dayName, examName, examWhat } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { mdOf } from '../domain/familyDays';
 import { isSang } from '../domain/plain';
@@ -14,10 +14,11 @@ import { cleanName } from '../services/family';
 import { loadStore, meBirth } from '../services/jia';
 import { readTa } from '../services/ta';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
-import { doneDates, dropHold, giftDue, putAsk, readAsk, heldDates, holdDay, holdOn, slowHold, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, useLine } from '../services/homeLine';
+import { doneDates, dropHold, giftDue, putAsk, readAsk, heldDates, holdDay, holdOn, slowHold, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, renameDay, useLine } from '../services/homeLine';
 import { calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, keepChange, sawChange, usePickChanges, type Coming } from '../services/picked';
-import { tidy, tidyUser } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
 import type { Gone } from './Dropped';
+import { scrollBehavior } from './motion';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
 const NextThing = lazyRetry(() => import('./NextThing').then((m) => m.NextThing), '要备的东西', <p aria-hidden="true" style={{ minHeight: '60vh' }} />);
@@ -44,7 +45,7 @@ export const DriveAsk = ({ date, clocked, up }: { date?: string; clocked?: boole
 const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.LineMore })));
 
 /** 定好一天以后，还能再记一天的（去程回程、考两天、复查）。 */
-const MORE: Partial<Record<EventId, string>> = { kaoshi: '考两天的，翻到另一天，点「再加一天」。', qiuyi: '还要复查的，翻到那天，点「再加这天」。' };
+const MORE: Partial<Record<EventId, string>> = { kaoshi: '还有别的科目，翻到那天，点「再加一天」。', qiuyi: '还要复查的，翻到那天，点「再加这天」。' };
 /** 后面再加的那天多半是哪一天：手术后一天的叫「复查」，不能和手术同名（30 天验收 10-1）。 */
 const AGAIN: Partial<Record<EventId, string>> = { chuxing: '返程', qiuyi: '复查' };
 /** 页面上的叫法和事项名不同时（领证、近视手术、回老家）才另记；两处定日按钮都用它。 */
@@ -54,10 +55,17 @@ export const askedName = (event: EventId, label: string) => (label !== showLabel
 export const openOf = (event: EventId | 'all', cert: boolean, xs: Coming[] = openDates(nowClock().day), word = '') => xs.filter((x) => x.event === event && sameErrand(word, x.name) && (event !== 'jiaqu' || (x.name === '领证') === cert));
 /** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后先说「已定这天」、几点好、到时提醒、要备什么，「已经办完了」「换一天」「取消定日」是小字（D-0042 第二节）。 */
 /** swapTo：顶上那张卡里用，标题、日子上面已经写了，不再写一遍；换一天由它来。onDone：点了「已经办完了」交给外面接着问（记下以后这张卡就不在了）。 */
+const dayShort = (d: string) => dateLabel(d).replace(/^\d{4}年/, daysTo(d, nowClock().day) < 365 ? '' : '$&');
+/** 同一件定了几天的（考几门、去程返程、手术复查）：一天一颗，点了去那天。 */
+export const Pins = ({ xs, lead }: { xs: Coming[]; lead: string }) => <div className="pick-pins"><span>{lead}</span><p>{xs.map((x) => <a key={x.key} href={x.hash}>{tidyUser(x.name)} {withGo(dayShort(x.date))}</a>)}</p></div>;
+
 export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, onDrop }: { /** 取消了交给外面接一句（Dropped） */ onDrop?: (x: Gone) => void; /** 点了「换一天」，换的是哪天：去程、返程只换这一趟 */ from?: string; event: EventId; date: string; label: string; swapTo?: () => void; /** 每周哪几天出车，页面顶上已经有了 */ driveUp?: boolean; onDone?: (x: Coming) => void }) {
   // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
   const car = !!useDrive().on && event === 'chuxing'; // 常跑车的再加一天是又一趟，不是回程（N12-3）
-  const name = askedName(event, label) ?? (car ? '出车' : undefined);
+  // 考试写清是哪一门、面试写清是哪一家：定的时候顺手写，定了还能补、能改（L01h-1）
+  const exam = event === 'kaoshi', mian = ((n) => (n ? /面试/.test(n) : label === '面试'))(exam && openDates(nowClock().day).find((x) => x.event === event && x.date === date)?.name);
+  const [what, setWhat] = useState(''), [writing, setWriting] = useState<'' | 'top' | 'end'>('');
+  const name = (exam && examName(cleanName(what), mian)) || (askedName(event, label) ?? (car ? '出车' : undefined));
   const today = nowClock().day;
   const cert = label === '领证';
   // 办过的不算「已经定了」，换日子也不动它（D-0042：办过的事一直留着）
@@ -69,7 +77,8 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, on
   const again = !at.length ? undefined : car ? '出车' : date > at[0] ? AGAIN[event] : undefined;
   const [say, setSay] = useState('');
   const [fin, setFin] = useState<Coming | null>(null);
-  useEffect(() => { setSay(''); setFin(null); }, [event, date]);
+  const was = exam && from ? mine.find((x) => x.date === from)?.name : undefined; // 换一天的，科目跟着过去
+  useEffect(() => { setSay(''); setFin(null); setWhat(examWhat(was ?? '')); setWriting(''); }, [event, date, was]);
   const it = mine.find((x) => x.date === date);
   const on = !!it;
   // 那天家里正好有什么（N37g-1）；一个日子都没记、我家也没填的不取
@@ -77,6 +86,15 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, on
   const fixedHome = /日子是定的/.test(home ?? ''); // 忌日那天进祭祀、扫墓页：只说照常办，不摆「就定这天」（N26f-4）
   // 网页放进手机日历的那条自己不会变（r12-N1）
   const old = (ds: string[]) => (!hasNativeBridge() && ds.some((d) => inCal(event, d)) ? '手机日历里旧的那条还会响，要自己删掉。' : '');
+  const rename = () => {
+    const to = examName(cleanName(what), mian) || dayName(event, label), was = inCal(event, date);
+    if (!renameDay({ event, name: it!.name, date }, to)) return setSay(NO_SAVE);
+    if (writing === 'end') document.querySelector('.pick-fixed')?.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() }); // 在卡底改的，回到顶上看新名字
+    setWriting('');
+    setSay(was && !hasNativeBridge() && to !== it!.name ? `好，首页和「我的」都叫「${to}」了。手机日历里那条还是旧名字，再放一次就换掉。` : `好，首页、「我的」和手机日历都叫「${to}」。`);
+  };
+  const write = (at: 'top' | 'end') => { setWhat(examWhat(it!.name)); setWriting(at); };
+  const nameBox = <div className="pick-which pick-name"><label><span>{mian ? '哪家面试？' : '考哪门？'}</span><input autoFocus={!!it} value={what} maxLength={10} enterKeyHint="done" placeholder={mian ? '选填，如 某某公司' : '选填，如 高数'} onChange={(e) => setWhat(e.target.value)} onKeyDown={(e) => { if (it && e.key === 'Enter' && !e.nativeEvent.isComposing) rename(); }} /></label>{it && <button type="button" onClick={rename}>记下</button>}</div>;
   const box = useRef<HTMLElement>(null);
   const done = (ok: boolean, msg: string) => {
     setSay(ok ? msg : NO_SAVE);
@@ -85,27 +103,31 @@ export function PickThis({ event, date, label, swapTo, driveUp, onDone, from, on
   const finBtn = (cls: string) => it && <button type="button" className={cls} onClick={() => (onDone ?? setFin)(it)}>{tidyUser(`${it.name}：已经${finWord(it.name)}`) /* 和首页同一颗（N02-5） */}</button>;
   const btn = (text: string, go: () => boolean, msg: string, cls?: string) => <button key={text} type="button" className={cls} onClick={() => done(go(), msg)}>{text}</button>;
   // 定了几天的（去程返程、考两天），换掉哪一天写在按钮上，别的照旧
-  const outs = from && at.includes(from) ? [from] : at.length < 4 ? at : [];
-  const more = (cls?: string) => <>{btn(again ? `再加这天，记成${again}` : '再加一天', () => fixDay(event, date, again ?? name), '加好了，「今日」页两天都会倒数。', cls)}{again === '返程' && btn('不是回程，再出一趟', () => fixDay(event, date, name), '加好了，「今日」页两天都会倒数。', cls) /* 一周跑几趟的（N12-3） */}</>;
+  // 考几门的多半是再记一门：不说换哪天就只给「再加一天」，要换的从那一天的卡上点「换一天」（L01h-1）
+  const outs = from && at.includes(from) ? [from] : at.length === 1 || (!exam && at.length < 4) ? at : [];
+  const more = (cls?: string) => <>{btn(again ? `再加这天，记成${again}` : '再加一天', () => fixDay(event, date, again ?? name), '加好了，「今日」页两天都会倒数。', cls)}{again === '返程' && btn('不是回程，再出一趟', () => fixDay(event, date, name), '加好了，「今日」页两天都会倒数。', cls === 'pick-main' ? undefined : cls) /* 一周跑几趟的（N12-3） */}</>;
   if (fin) return <section ref={box} className="pick-this" aria-label="定下这一天"><Suspense fallback={null}><DoneEarly item={fin} today={today} close={() => setFin(null)} /></Suspense></section>;
   if (past && answerOf(past) !== 'moved') return <section ref={box} className="pick-this" aria-label="定下这一天"><p role="status">{tidyUser(`${past.name}，${daysTo(today, date) ? '这天' : '今天'}办过了。`)}<a href="#/wode?done=1">办过的事<span className="go" aria-hidden="true"> ›</span></a></p></section>;
   return (
     <section ref={box} className={`pick-this${on ? ' is-set' : ''}`} aria-label="定下这一天">
       {it ? !swapTo && <h3 className="pick-set">{tidyUser(`${it.name}已定这天`)}<small>{tidy(daysTo(date, today) > 0 ? `还有 ${daysTo(date, today)} 天` : '就是今天')}</small></h3>
-        : at.length ? <>{outs.map((d) => btn(outs.length > 1 ? `${mdOf(d)}那天换成这天` : '换成这天', () => fixDay(event, date, from || at.length > 1 ? undefined : name, [d]), `换好了，「今日」页会倒数。${old([d])}`))}{!from && more()}</>
-          : !fixedHome && <button type="button" className="pick-main" onClick={() => done(fixDay(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button>}
+        : at.length ? <>{exam && nameBox}{outs.map((d) => btn(outs.length > 1 ? `${mdOf(d)}那天换成这天` : '换成这天', () => fixDay(event, date, exam && what.trim() ? name : from || at.length > 1 ? undefined /* 照原来那天的叫法（考哪门跟着走） */ : name, [d]), `换好了，「今日」页会倒数。${old([d])}`, from ? 'pick-main' : undefined))}{!from && more(outs.length ? undefined : 'pick-main')}</>
+          : !fixedHome && <>{exam && nameBox}<button type="button" className="pick-main" onClick={() => done(fixDay(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button></>}
       {from && !on && <p className="pick-small">{more('dj-inline')}</p> /* 说了要换的，「换成这天」是主要那颗，再加一天写成小字（35h-5） */}
       {!at.length && !fixedHome && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !isSang(label) && <p className="pick-small">{held
         ? <>{tidy(`先放着${!held.at ? '，不催你了' : held.now ? '' : `，${dateLabel(held.at).replace(/^\d{4}年/, '')}在「今日」页问你一声${slowHold(event, held.name) && held.asks.length > 2 ? '，往后每月一回' : ''}`}。月历上这天圈着。`)}<button type="button" className="dj-inline" onClick={() => dropHold(held)}>不用问了</button></>
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       {home && <p>{tidyUser(home)}</p>}
-      <p role="status">{tidy(say || (on ? (at.length > 1 ? `一共定了 ${at.length} 天：${at.map(dateLabel).join('、')}。` : '') : at.length ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(it.name === '面试' ? MORE[event].replace('考两天', '还有一轮') : MORE[event])}</p>
+      <p role="status">{tidy(say || (!on && at.length && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
+      {on && at.length > 1 && <Pins lead="还定了" xs={mine.filter((x) => x !== it)} />}
+      {on && exam && (writing === 'top' ? nameBox : !writing && !examWhat(it.name) && <button type="button" onClick={() => write('top')}>{mian ? '写上是哪家' : '写上考哪门'}</button>)}
       {on && event === 'chuxing' && at.length < 2 && !car && <Suspense fallback={null}><BackBy today={today} none={it.name === '返程' ? '' : '回程那天也能定：翻到那天，点「再加这天」。'} /></Suspense>}
       {date === today && finBtn('pick-main') /* 当天要点的就是它（r02-M） */}
       {it && <Suspense fallback={null}><NextThing name={it.name} date={date} today={today} event={event} sang={it.sang} hash={it.hash} /></Suspense>}
       {event === 'chuxing' && <DriveAsk date={it || driveDay(date) ? date : undefined} clocked={!!it} up={driveUp} />}
-      {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}<button type="button" className="dj-inline" onClick={() => { const cal = old([date]), ok = dropPicked(event, date); /* 去掉以后就查不到放没放过手机日历了 */ if (ok && onDrop) onDrop({ ...it, cal: !!cal }); else done(ok, at.length > 1 ? `这天取消了，别的照旧倒数。${cal}` : `已取消，今日页不再倒数。${cal}`); }}>取消定日</button></p>}
+      {writing === 'end' && nameBox}
+      {it && <p className="pick-small">{date !== today && finBtn('dj-inline')}{swapTo ? <button type="button" className="dj-inline" onClick={swapTo}>换一天</button> : <a href={`#/pick?e=${event}&m=${date.slice(0, 7)}`}>换一天</a>}{exam && !writing && !!examWhat(it.name) && <button type="button" className="dj-inline" onClick={() => write('end')}>改名字</button>}<button type="button" className="dj-inline" onClick={() => { const cal = old([date]), ok = dropPicked(event, date); /* 去掉以后就查不到放没放过手机日历了 */ if (ok && onDrop) onDrop({ ...it, cal: !!cal }); else done(ok, at.length > 1 ? `这天取消了，别的照旧倒数。${cal}` : `已取消，今日页不再倒数。${cal}`); }}>取消定日</button></p>}
     </section>
   );
 }

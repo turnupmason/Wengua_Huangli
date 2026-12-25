@@ -1,7 +1,7 @@
 /** 「我家九宫格」分享出去的图和文字：一张平面图，写到哪天为止。不带生日、不带地址；「你」换成「我」。 */
 import { shareBase } from '../../../domain/calendarShare';
 import { menXiang } from '../../../domain/almanacShared';
-import { BAND, PAD, footH, inNight, isNight, paintFooter, paintLeaf, qrOf, sharePng } from '../../../domain/shareImage';
+import { BAND, PAD, footH, paintFooter, paintLeaf, qrOf, sharePng } from '../../../domain/shareImage';
 import { digOf, md, type Wojia } from '../../../domain/wojia';
 import { GONG8 } from '../answer';
 import { CARD_NOTE } from '../toolShare';
@@ -35,8 +35,8 @@ export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, yea
   const tall = rows.reduce((a, b) => a + b, 0), qr = qrOf(url());
   canvas.width = W;
   canvas.height = top + tall + 116 + footH(!!qr) + PAD;
-  const ctx = canvas.getContext('2d')!, night = isNight();
-  const [ink, main, sub, line, good, bad, wash] = night ? ['#f4ecd6', '#f1eadb', '#b9b1a0', 'rgba(237,227,200,.22)', '#9cc9a5', '#ff9d8e', 'rgba(109,181,133,.16)'] : ['#1d2c28', '#1f1c17', '#6b6457', 'rgba(31,28,23,.18)', '#2f6b4a', '#9e382c', 'rgba(39,106,63,.10)'];
+  const ctx = canvas.getContext('2d')!;
+  const [ink, main, sub, line, good, bad, wash] = ['#1d2c28', '#1f1c17', '#6b6457', 'rgba(31,28,23,.18)', '#2f6b4a', '#9e382c', 'rgba(39,106,63,.10)'];
   paintLeaf(ctx, canvas.height, { left: '我家九宫格', right: when(w, year) });
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -67,7 +67,7 @@ export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, yea
   ctx.textAlign = 'center';
   const upright = door === 'e' || door === 'w', [dw, dh] = upright ? [48, 124] : [124, 48];
   const cx = upright ? (door === 'e' ? L + side * 3 : L) : W / 2 + s * side, cy = upright ? top + rows[0] + rows[1] / 2 : door.startsWith('n') ? top : top + tall;
-  ctx.fillStyle = night ? '#202a26' : '#fffcf4';
+  ctx.fillStyle = '#fffcf4';
   ctx.fillRect(cx - dw / 2, cy - dh / 2, dw, dh);
   ctx.fillStyle = ink;
   for (const e of [-1, 1]) if (upright) ctx.fillRect(cx - 18, cy + (e * dh) / 2 - 5, 36, 10); else ctx.fillRect(cx + (e * dw) / 2 - 5, cy - 18, 10, 36);
@@ -77,4 +77,4 @@ export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, yea
   ctx.fillText('上北下南，人站在房子正中看', W / 2, top + tall + 78);
   paintFooter(ctx, canvas.height, { qr, caption: '扫码看看你家这张图', note: CARD_NOTE, accent: ink });
 }
-export const shareWojia = (w: Wojia, shan: string, year: string) => sharePng(inNight((c) => drawWojia(c, w, shan, year)), '问卦黄历-我家九宫格.png');
+export const shareWojia = (w: Wojia, shan: string, year: string) => sharePng((c: HTMLCanvasElement) => drawWojia(c, w, shan, year), '问卦黄历-我家九宫格.png');

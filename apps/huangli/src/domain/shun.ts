@@ -121,7 +121,7 @@ export interface ShunMonth { month: string; days: Shuns; say: string }
 export function shunMonth(all: Shuns, today: string, zhi = ''): ShunMonth | undefined {
   const last = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7);
   for (const month of [today.slice(0, 7), last]) {
-    const days = Object.fromEntries(Object.entries(all).filter(([d]) => d.startsWith(month))), xs = Object.values(days);
+    const days = Object.fromEntries(Object.entries(all).filter(([d]) => d.startsWith(month))), xs = recs(days);
     if (xs.length < 10) continue;
     const s = sideOf(xs, zhi);
     return { month, days, say: s ? `${full(s.name)} ${s.on.length} 天，我顺了 ${count(s.on, 1)} 天` : '' };
