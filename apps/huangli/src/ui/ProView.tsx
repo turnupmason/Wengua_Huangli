@@ -621,6 +621,12 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const [find, setFind] = useState('');
   const route = parseProQuery(query);
   const open = list.find((c) => c.id === route.c) ?? null;
+  // 另一个标签页改了单子就跟着换，不然这页再改一笔会拿旧的整份盖回去；那边删了的，正开着的这份先留着
+  useEffect(() => {
+    const on = () => setList((was) => { const now = loadCommissions(), mine = was.find((c) => c.id === route.c); return mine && !now.some((c) => c.id === mine.id) ? [mine, ...now] : now; });
+    window.addEventListener('storage', on);
+    return () => window.removeEventListener('storage', on);
+  }, [route.c]);
   const sample = useRemote(route.sample ? 'pro-sample' : null, () => import('../domain/sampleSheet')).data?.SAMPLE;
   const [sampleRed, setSampleRed] = useState(false);
   const update = (c: Commission) => {
