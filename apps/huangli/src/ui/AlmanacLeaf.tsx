@@ -4,7 +4,7 @@ import { nowClock, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVEN
 import { Nw, Zw, sayPage, tidy, tailUser, tidyUser, tidyUserWords, tidyWords, withGo } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
 import { deviceTimeZone, southern } from '../services/deviceZone';
-import { errText, fetchLeafZhu, fetchWhy, peekLeafZhu, peekTerms, whereCn } from '../services/api';
+import { errText, fetchLeafZhu, fetchWhy, keptNear, peekLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readFen, saidOf } from '../services/pickArgs';
 import { lastEvent } from '../services/picked';
 import { eventState } from '../services/homeLine';
@@ -263,6 +263,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   // 慢网时不把前一天的内容当这一天显示（AI 用户 u5）
   // 第九轮回归（k21-B1、z10-B2）：家里到这天还没有孩子，宜栏、总评不列宝宝的事（分享同一份，TodayView leafFor）
   const f = raw?.date === date ? (event === 'all' && noBabyYet(jia, date) ? { ...raw, yi: raw.yi.filter((x) => !KID_LABELS.has(x)) } : raw) : null;
+  const near = error && brief ? keptNear(date) : undefined;
   const lun = f?.lunarLabel ?? local?.localLunar(date);
   // 会员填了「我家」资料：宜忌按事主生年与住宅坐山重算（1.15.0，D-0011 Y9）；取到之前先显示通用宜忌。
   const zhu = member ? (zhuIn === undefined ? zhuFor(jia) : zhuIn ?? undefined) : undefined;
@@ -702,7 +703,8 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
           )}
         </>
       ) : (
-        <p className={error ? 'leaf-wait' : 'leaf-wait is-load'}>{tidy(error ? (netShow ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '连上网后自动显示。') : '正在排这一天的宜忌…')}</p>
+        <><p className={error ? 'leaf-wait' : 'leaf-wait is-load'}>{tidy(error ? (netShow ? <>{errText(error, '黄历')}{!/超出/.test(errText(error, '')) && <button type="button" className="leaf-retry" onClick={retry}>重试</button>}</> : '连上网后自动显示。') : '正在排这一天的宜忌…')}</p>
+          {near && <a className="leaf-kept" href={`#/today?d=${near}`}>{withGo(`${Number(near.slice(5, 7))}月${Number(near.slice(8))}日（周${WEEK[weekday(near)]}）的存过，还能看`)}</a>}</>
       )}
     </article>
   );

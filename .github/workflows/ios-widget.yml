@@ -11,7 +11,7 @@ on:
         description: 用哪批 Mac（macos-latest 排不上时换 macos-15、macos-26）
         default: macos-latest
       only:
-        description: 只走其中几段，用逗号隔开（画、提醒、桌面、深色、样子、锁屏、中文、系统、字号、不允许、机型）；空着全走
+        description: 只走其中几段，用逗号隔开（画、提醒、桌面、深色、样子、锁屏、中文、系统、键盘、标题、字号、不允许、机型）；空着全走
         default: ''
 jobs:
   widget:
@@ -95,8 +95,8 @@ jobs:
           fi
           if on 样子; then check 样子 test5Looks; fi
           if on 锁屏; then ok="$bad"; check 锁屏 test6Lock; bad="$ok"; fi # 锁屏的设置页叫法常变，走不下去不算没过
-          if on 中文; then # 手机换成简体、繁体各再看一遍：小组件由系统照系统的语言排版（2026-12-25，英文系统下好好的，中文系统下截字）
-            on 桌面 || { check 桌面 test2Small test3Medium test4Tear; check 锁屏 test6Lock; }
+          if on 中文 || on 标题; then # 手机换成简体、繁体各再看一遍：小组件由系统照系统的语言排版（2026-12-25，英文系统下好好的，中文系统下截字）
+            ! on 中文 || on 桌面 || { check 桌面 test2Small test3Medium test4Tear; check 锁屏 test6Lock; }
             say() { # 换系统语言，重开才算数
               xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLanguages -array "$1"
               xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLocale -string "$2"
@@ -106,13 +106,22 @@ jobs:
               IFS=: read -r l loc zi <<< "$z"
               say "$l" "$loc"
               export TEST_RUNNER_HUANGLI_LANG="$l"
-              check "$zi" test1Zh test5Looks test9Lock
+              if on 中文; then check "$zi" test1Zh test5Looks test9Lock; fi
+              if on 标题; then check "$zi标题" test9Title; fi # 要先走过「提醒」（那一段点了允许）
               cp "$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli)/almanac.json" "$OUT/almanac-$zi.json" || true
             done
             unset TEST_RUNNER_HUANGLI_LANG
             say en en_US
           fi
-          if on 系统; then check 系统 testTurn testKeys testShare testOffline; fi
+          if on 系统; then check 系统 testTurn testShare testOffline; fi
+          if on 系统 || on 键盘; then
+            check 键盘 testKeys
+            xcrun simctl ui "$udid" appearance dark; sleep 3
+            (while sleep 2; do xcrun simctl ui "$udid" appearance dark || true; done) & keep=$!
+            check 深色键盘 testKeysDark
+            kill $keep || true
+            xcrun simctl ui "$udid" appearance light
+          fi
           if on 字号; then # 手机「设置」里的字：右边第二三格、辅助功能里的更大字体
             for s in extra-extra-large:2 accessibility-medium:3; do
               xcrun simctl ui "$udid" content_size "${s%:*}"
