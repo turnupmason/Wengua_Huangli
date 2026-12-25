@@ -95,8 +95,8 @@
   .pick-fixed .next-thing > * { flex: 1 0 100%; min-width: 0; }
   .pick-fixed .next-thing > :is(.next-says, .add-cal, .next-hush) { flex: 0 1 auto; }
   .pick-fixed .next-thing > :is(.next-says, .next-hush) { padding-block: calc(22px - 0.8em); } /* 和按钮的字一条中线 */
-  .next-prep:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } /* 四段的两两对着，不剩一段单掉一行 */
-  .pick-fixed .next-steps ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .next-prep:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9em, 50% - 16px)), 1fr)); } /* 四段的两两对着，不剩一段单掉一行；字大、一栏放不下九个字的排一栏 */
+  .pick-fixed .next-steps ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9em, 50% - 16px)), 1fr)); column-gap: 32px; }
   .pick-fixed .next-steps li:nth-child(2) { border-top: 0; }
 }
 /* 定好这天以后：先说已定，小字三样在最下面 */

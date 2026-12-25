@@ -76,7 +76,7 @@ export function PrepList({ name, event, date, today, brief, onTick, back }: { /*
   // 连着两段都过了时候的，合成一个「尽快办」，不写两遍
   const far = n > 7 ? stagesOf(p).slice(0, -2).map(late).reduce<(readonly [string, readonly string[]])[]>((a, [h, xs]) => (a.at(-1)?.[0] === h ? [...a.slice(0, -1), [h, [...a.at(-1)![1], ...xs]]] : [...a, [h, xs]]), []) : [];
   return (
-    <>{!brief && redo && <p role="status">{tidy(`从 ${mdOf(redo[0])} 改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
+    <>{!brief && redo && <p role="status">{tidy(`从 ${dayOf(redo[0], today)} 改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
     <div className="next-prep">
       {(back ? backPlan(p, date, today) : n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
         <div key={i}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}</span></label>)}</div>
@@ -96,7 +96,7 @@ export function HoldPlan({ holds, today, fix }: { holds: Held[]; today: string; 
   return (
     <>
       <h3>{tidyUser(`${x.name}要是定`)} <span className="alm-nw">{when(x.date, today)}</span>{tidy('，这样倒着排')}</h3>
-      <p>{tidy(`还没定，先放着。还有 ${daysTo(x.date, today)} 天。`)}{holds.slice(1).map((v) => <a key={v.date} className="dj-inline" href={v.hash}>{withGo(`换成看 ${mdOf(v.date)}`)}</a>)}</p>
+      <p>{tidy(`还没定，先放着。还有 ${daysTo(x.date, today)} 天。`)}{holds.slice(1).map((v) => <a key={v.date} className="dj-inline" href={v.hash}>{withGo(`换成看 ${dayOf(v.date, today)}`)}</a>)}</p>
       <div className="next-thing">
         <PrepList back name={x.name} event={x.event} date={x.date} today={today} />
         <div className="home-acts"><button type="button" className="is-main" onClick={() => fix(x)}>就定这天</button></div>
@@ -176,7 +176,7 @@ export function NextSteps({ name, date, today, event, chain = chainOf(name, even
         <li key={s.name}>
           <span><b>{tidy(s.name)}</b><small>{tidy([s.src === '老习俗' ? `老习俗：${s.when}` : s.when, s.note].filter(Boolean).join('。').replace(/。。/g, '。'))}</small></span>
           {s.date ? <time dateTime={s.date}>{endR(when(s.date, today))}</time>
-            : s.name === '婚礼' && held ? <a href={held.hash}>{withGo(`放着 ${mdOf(held.date)}，就定这天`)}</a>
+            : s.name === '婚礼' && held ? <a href={held.hash}>{withGo(`放着 ${dayOf(held.date, today)}，就定这天`)}</a>
             // 从领证去挑婚礼：选日子记着「只是去领证」，先放开
             : s.hash && <a href={s.hash} onClick={() => { if (s.e === 'jiaqu') try { localStorage.removeItem('huangli.lingzheng'); } catch { /* 记不下就算了 */ } }}>{s.e ? '去挑' : '去看'}<span className="go" aria-hidden="true"> ›</span></a>}
         </li>
@@ -362,7 +362,7 @@ function DoneCard({ item: { name, date, event, sang }, today, say, away, focus, 
   useEffect(() => { if (focus) said.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 按了「顺利」，按钮没了，读屏停到这一句（r29-新2）
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
-      <h3 tabIndex={-1} ref={said}>{tidyUser(say ?? `${name}，${mdOf(date)}（${weekOf(date)}）${isCare(name, event) ? `。${doneSay(name, sang, event)}` : ''}。`)}</h3>
+      <h3 tabIndex={-1} ref={said}>{tidyUser(say ?? `${name}，${dayOf(date, today)}（${weekOf(date)}）${isCare(name, event) ? `。${doneSay(name, sang, event)}` : ''}。`)}</h3>
       {children}
       {gift && <p><a href={giftHash(name, date)}><b>{tidy('谁随了多少，记一笔')}</b><span className="go" aria-hidden="true"> ›</span></a> <small>{tidy('下次好还')}</small></p>}
       {again && <TempleNext event={event!} name={name} date={date} today={today} />}
@@ -457,7 +457,7 @@ function HushIt({ name, event }: { name: string; event?: EventId }) {
 /** 换过日子的，手机日历里旧的那条（r12-N1）。 */
 function OldCal(x: { name: string; event?: EventId; date: string }) {
   const [o, setO] = useState(() => oldDay(x));
-  return o ? <p role="alert">{tidy(`手机日历里还有原来 ${mdOf(o)} 那条，会照响，记得删掉。`)}<button type="button" className="dj-inline" onClick={() => { clearOld(x); setO(undefined); }}>删好了</button></p> : null;
+  return o ? <p role="alert">{tidy(`手机日历里还有原来 ${dayOf(o, nowClock().day)} 那条，会照响，记得删掉。`)}<button type="button" className="dj-inline" onClick={() => { clearOld(x); setO(undefined); }}>删好了</button></p> : null;
 }
 
 /** 「就定这天」下面这一块：几点好、冲谁、到时提醒、准备、接下来。 */
@@ -514,7 +514,7 @@ export function DoneEarly({ item, today, close, top }: { item: Pick<LineItem, 'k
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { const b = box.current?.firstElementChild, r = b?.getBoundingClientRect(); if (r && (r.top < 80 || r.top > innerHeight - 120)) b!.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }); }, []);
   if (ok) {
-    if (sang || (!care && asks(name, event))) { const q = askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : mdOf(on), sang, event); return <div ref={box} style={{ display: 'contents' }}><AfterAsk item={{ ...item, date: on, of: name, name: q }} today={today} solo={!sang && q === top} /></div>; }
+    if (sang || (!care && asks(name, event))) { const q = askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : dayOf(on, today), sang, event); return <div ref={box} style={{ display: 'contents' }}><AfterAsk item={{ ...item, date: on, of: name, name: q }} today={today} solo={!sang && q === top} /></div>; }
     return <DoneCard item={{ ...item, date: on }} today={today} say={`${doneSay(name, sang, event)}。`} />;
   }
   const save = () => {
@@ -537,7 +537,7 @@ const InMine = () => <p><small>{tidy('记在「我的」里了，以后想看是
 export function DoneAsk({ item, today, jot }: { item: Coming; today: string; /** 从日历「哪天付款？记一下」点进来的：不问顺不顺利，直接给要记的那几格（34d-4） */ jot?: boolean }) {
   const [ask] = useState(() => askList(today).some((v) => v.key === item.key));
   const once = doneOnce(item.name, item.sang, item.event);
-  return ask ? <AfterAsk item={askItem(item, today)} today={today} jot={jot} /> : <DoneCard item={item} today={today} say={once && `${mdOf(item.date)}${once[1]}。`} />;
+  return ask ? <AfterAsk item={askItem(item, today)} today={today} jot={jot} /> : <DoneCard item={item} today={today} say={once && `${dayOf(item.date, today)}${once[1]}。`} />;
 }
 /** 办完第二天问一句；丧事不问，只轻轻说一句、给下一个要记的日子。 */
 export function AfterAsk({ item, today, onAns, jot, bare, solo }: { item: LineItem; today: string; onAns?: () => void; jot?: boolean; bare?: boolean; solo?: boolean }) {
@@ -626,7 +626,7 @@ function BornAsk({ item, today, done, solo }: { item: LineItem; today: string; d
   return (
     <div className="next-thing">
       <h3 className={solo ? 'sr' : undefined}>宝宝出生了吗？</h3>
-      <p><small>{tidy(`现在记的是预产期 ${mdOf(item.date)}。换成真实的生日，满月、百日才算得准。`)}</small></p>
+      <p><small>{tidy(`现在记的是预产期 ${dayOf(item.date, today)}。换成真实的生日，满月、百日才算得准。`)}</small></p>
       <div className="home-acts"><button type="button" onClick={() => { seen(); setJia(bornOn(jia, item.date, item.date)); done(bornSay(item.date)); }}>就是这天生的</button><Born due={item.date} today={today} label="别的日子生的" done={done} /><button type="button" onClick={() => { seen(); done('好，生了再到「我的」里点「已经生了」。'); }}>还没生</button></div>
     </div>
   );
@@ -718,7 +718,7 @@ export function FromCal({ c, name, event, date, today, fix, born }: { c: CalBack
   if (fin) return <DoneCard item={{ name, event, date, sang: false }} today={today} say={n < 0 ? undefined : `${doneSay(name, false, event)}。`} away>{n < 0 && <p>{tidy(hasNativeBridge() ? '这台手机上没存着这件事，可能清掉了。' : '这个网页里没存着这件事。加过主屏幕的，从图标打开再记，都在那边。') /* L06g-2：直接给空格，填了图标里没有 */}</p>}</DoneCard>;
   return (
     <>
-      <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${yearOf(date, today)}${mdOf(date)}（${weekOf(date)}）` /* 年份和已定那张卡同一个写法 */)}</h3>
+      <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${dayOf(date, today)}（${weekOf(date)}）` /* 年份和已定那张卡同一个写法 */)}</h3>
       {(s || (t && t !== name)) && <p>{tidyUser(`日历里写的：${[t !== name && t, s].filter(Boolean).join('，')}。`)}</p>}
       {by.length > 0 && !meBirth(jia) && <p>{tidyUser(`按日历里带来的${c.two?.every(Boolean) ? '两个' : ''}属相${look}，补上生日更准。`)}</p>}
       {(hour.loading || hour.data) && <p className="next-says">{hour.data ? tidyUser(hour.data) : '\u00a0'}</p>}

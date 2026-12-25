@@ -3,6 +3,7 @@
  * 等级都从会员的每月结论取，这里只求交集、排先后；只给会员，免费的由选日子页说一行（第十一轮 r30-6）。
  */
 import { useState } from 'react';
+import { dayOf } from '../domain/familyDays';
 import { EVENT_GROUPS, HIDDEN_EVENTS, isGood, noHourDay, TIERS, tierOf, type AlmanacJudgedData, type EventId } from '../domain/almanacShared';
 import { fetchEvent, errText } from '../services/api';
 import type { Jia } from '../services/jia';
@@ -16,7 +17,7 @@ const MORE_MAX = 2;
 const OFTEN: Partial<Record<EventId, EventId[]>> = { banjia: ['anchuang', 'anzao', 'yanke'], anchuang: ['banjia', 'anzao'], zhuangxiu: ['qiyue', 'anmen', 'anzao'], qiyue: ['banjia', 'zhuangxiu', 'kaiye'], kaiye: ['qiyue', 'yanke', 'jisi'], dinghun: ['yanke', 'titou'] };
 const COMMON: EventId[] = ['titou', 'chuxing', 'yanke', 'qiyue', 'anchuang', 'banjia', 'qifu'];
 type Day = Pick<AlmanacJudgedData, 'date' | 'level' | 'zonghe' | 'cautions'>;
-const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}）`;
+const cn = (d: string) => `${dayOf(d, nowClock().day)}（周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}）`;
 const rank = (d: Day) => TIERS.indexOf(tierOf(d));
 
 /** 几件的同一个月合看：都能办（平以上、白天有能用的时辰）的日子，先比最差的那一件，再比合计，再比早晚；一天都没有时 near 是最接近的一天。 */

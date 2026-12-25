@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { noHourDay, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
 import { dayReason, orderMine, type whichDay } from '../domain/decisive';
 import { eachWhy, fewCompare, sharedSpan } from '../domain/fewDays';
+import { dayOf } from '../domain/familyDays';
 import { leadWhy } from '../domain/rank';
 import { AddToCalendar } from './AddToCalendar';
 import { useRemote, WEEK } from './common';
@@ -21,7 +22,7 @@ export const MINE_MAX = 60;
 const TOP6 = 6;
 type Hour = (b: AlmanacBasisAnswer) => { t: string; say: string };
 type Opts = { single?: boolean; owners?: Record<string, string>; jiaWord?: string; grave?: boolean; cert?: boolean };
-const cn = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+const cn = (d: string) => dayOf(d, nowClock().day);
 const wk = (d: string) => `周${WEEK[new Date(`${d}T12:00:00Z`).getUTCDay()]}`;
 
 export function MyDays({ fixed, still, days, on = false, setOn, clear, remove, pick, loadKey, load, judge, addRange, min = '', max = '', hour, opts, doWhat, note, banquet, retryText, out, hint, share, ics }: { /** 不用圈的一段：「国庆这 7 天」（N25f-1）；免费的也能看，每天差在哪本来就不收费（D-0039） */ fixed?: string; /** 日子改不了、照常去的那一句（goAnyway，D-0039）；别的事为空 */ still?: string; /** 每一天自己的「加到日历」（第十一轮 r37-5：上面那颗加的是正看着的那天，容易加错） */ ics?: (j: AlmanacJudgedData, /** 只取了前几天的时辰 */ b?: AlmanacBasisAnswer) => Parameters<typeof AddToCalendar>[0]; /** 没填出生年月日时提醒一句（p12-N1） */ hint?: string; /** 发给家里人：称呼照分享的叫法，链接只带这件事（p12-N3） */ share: { opts: Opts; url: string }; /** 圈的都不好时，另给最近的好日子（第十一轮，D-0038 第五节） */ out?: ReactNode;

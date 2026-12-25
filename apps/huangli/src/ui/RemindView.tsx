@@ -24,7 +24,7 @@ import { CalendarButton } from './AddToCalendar';
 import { MonthlyCal } from './MonthlyCal';
 import { DateBox } from './DateBox';
 import { dateLabel } from '../domain/calendarShare';
-import { dropLabel } from '../domain/familyDays';
+import { dropLabel, yearOf } from '../domain/familyDays';
 import { copyWords } from './dianji/toolShare';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from '../services/family';
@@ -35,8 +35,7 @@ import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './remind.css';
 
-/** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
-const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
+const short = (d: string) => dateLabel(d).replace(/^\d{4}年/, yearOf(d, nowClock().day));
 /** 家里的日子只在「我的」记和看（D-0040 第六节），这里只管到时说一声。 */
 const TO_MINE = <a className="alm-nw" href="#/wode">去「我的」记和看<span className="go" aria-hidden="true"> ›</span></a>;
 

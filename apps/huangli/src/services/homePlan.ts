@@ -9,7 +9,7 @@ import { leftSay } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
 import { goSay, tripLine } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
-import { careOf, gap, isChild, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
+import { careOf, dayOf, gap, isChild, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
 import { nextLunar } from '../domain/lunarNext';
@@ -115,7 +115,7 @@ export const ownDates = (today: string): { date: string; name: string; hash: str
 /** 家里往后的每个日子：上面那些，加宝宝的满月、百日、周岁（30 天验收 L05-3：满月那天早上说「宜出行」）。hours：那天的好钟点。 */
 export function homeAll(today: string, j: Jia = jiaNow(), hours: Record<string, string | undefined> = {}): HomeDay[] {
   // 满月酒、剃胎头已经定了日子的，写定在哪天，不再说「另挑」（r13-B7）
-  const set = openDates(today).filter((x) => x.event === 'manyue' || x.event === 'titai').map((x) => `${x.name}${mdOf(x.date)}`);
+  const set = openDates(today).filter((x) => x.event === 'manyue' || x.event === 'titai').map((x) => `${x.name}${dayOf(x.date, today)}`);
   const kids = kidDays(j, today).map((k): HomeDay => ({ title: k.name, date: k.date, tell: plus(k.date, -3), kid: set.length && k.name.endsWith('满月') ? `已经定好：${set.join('，')}` : KID[k.name.slice(-2)] }));
   return [...kids, ...homeDays(familyAll(today, j), today).filter((h) => !isZhousui(kids, h))]
     .map((h) => ({ ...h, care: careOf(h, hours[h.date], h.date === today), ...(h.sang ? { on: careOf(h, hours[h.date], true).slice(1) } : {}), chong: h.god ? '' : chongSay(h.date, today, false, true) })).sort((a, b) => a.date.localeCompare(b.date));
@@ -140,7 +140,7 @@ export function nextSang(today: string): { name: string; date: string } | undefi
   const x = d ? zuoqi(d).find((v) => v.date >= today) : undefined;
   return x && { name: x.label, date: x.date };
 }
-export const nextSangSay = (today: string) => { const x = nextSang(today); return x ? `下一个要记的是${x.name}，${mdOf(x.date)}（${weekOf(x.date)}）` : ''; };
+export const nextSangSay = (today: string) => { const x = nextSang(today); return x ? `下一个要记的是${x.name}，${dayOf(x.date, today)}（${weekOf(x.date)}）` : ''; };
 
 /** 定好的日子后面跟着的、算得出哪天的几件里要提醒的：回门、车险。周年由家里的日子记，做七、宝宝另有。自己改过哪天的照改的，去掉的不给（N02-13）。 */
 interface Follows { name: string; date: string; lead: number; note: string; /** 前一晚写今晚备什么 */ eve?: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; /** 日子是估的：提前三天那条末尾、前一晚头一句（FIT） */ tail?: string; ask?: string; /** 那天首页大字说的（homeSay.ts） */ step?: Step; /** 装修那条线上的 */ reno?: true; key: string; of: string }
@@ -397,12 +397,12 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   // 提前几天说一次，前一晚 8 点一定再说一次（N24g-7）；点开落在「我的」那一行，日子不对就地改
   if (r.picked) for (const f of followRows(today)) {
     const hash = `#/wode?d=${f.date}`, eve = f.lead > 1;
-    if (eve) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T10:00`, title: leftSay(f.name, f.lead, true), body: `${mdOf(f.date)}。${f.note}${f.tail || f.guess || ''}`, hash });
+    if (eve) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T10:00`, title: leftSay(f.name, f.lead, true), body: `${dayOf(f.date, plus(f.date, -f.lead))}。${f.note}${f.tail || f.guess || ''}`, hash });
     out.push({ rank: eve ? 1 : 0, at: `${plus(f.date, -1)}T20:00`, ...(f.guess ? { title: `按估的日子，明天该${f.step!.do}了`, body: `${f.ask}${f.eve}` } : { title: leftSay(f.name, 1), body: `${mdOf(f.date)}。${f.eve ?? f.note}` }), hash });
   }
   // 「先放着，到时问我」的（r14-C）
   if (r.picked) for (const x of heldDates(today)) x.asks.forEach((d, i) => {
-    const n = gap(x.date, d), far = n > 45 ? `还有 ${Math.round(n / 30)} 个月` : `还有 ${n} 天`, day = `${mdOf(x.date)}（${weekOf(x.date)}）`;
+    const n = gap(x.date, d), far = n > 45 ? `还有 ${Math.round(n / 30)} 个月` : `还有 ${n} 天`, day = `${dayOf(x.date, d)}（${weekOf(x.date)}）`;
     out.push({ rank: 1, at: `${d}T10:00`, hash: x.hash, ...(dark(x) ? (n <= 5 ? { title: '你先放着的那天快到了', body: '去不去，点开说一声。' } : { title: '你先放着的那天，定不定？', body: '点开再看一眼。' })
       : n <= 5 ? { title: `${x.name}就在 ${n} 天后，定不定？`, body: `你看过${day}，不要这天了也点一下。` }
       : i % 2 ? { title: `${x.name}想好了没？`, body: `你留着的${day}，${far}。还没想好就再放放。` }

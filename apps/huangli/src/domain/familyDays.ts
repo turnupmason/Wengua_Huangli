@@ -27,12 +27,11 @@ export const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00
 export const gap = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 export const weekOf = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
 export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
-/** 半年以后又跨了年的写上年份（30 天验收 L04-7：1 月里看见「1月8日，还有 352 天」以为记错了）。 */
-/** 隔了年的写年份，全站一处算（r12-N7：「婚礼已定 5月15日」看不出是哪年）；两个月以内的不写，岁末说「1月3日」谁都不会看错。over：一列日子挨着排、每行都带「还有几天」的，隔得更远才写。 */
-export const yearOf = (d: string, today: string, over = 60) => (gap(d, today) > over && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
-export const dayOf = (d: string, today: string) => `${yearOf(d, today, 180)}${mdOf(d)}`;
-/** 「去掉」那颗按钮读出来的，也是撤回条上的话：「已去掉：交接 2028年1月10日」（34h-9、r26h-5）。办过的事 over 给 -Infinity，去年的也写年份。 */
-export const dropLabel = (name: string, d: string, today: string, over = 180) => `去掉：${name} ${yearOf(d, today, over)}${mdOf(d)}`;
+/** 日子写不写年份，全站只这一条（D-0047 第 154 条）：跨了年、又在两个月以外才写。「婚礼已定 5月15日」看不出是哪年（r12-N7）；岁末说「1月3日」谁都不会看错。往前也一样：上个月办的不写，前年的写。 */
+export const yearOf = (d: string, today: string) => (Math.abs(gap(d, today)) > 60 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
+export const dayOf = (d: string, today: string) => `${yearOf(d, today)}${mdOf(d)}`;
+/** 「去掉」那颗按钮读出来的，也是撤回条上的话：「已去掉：交接 2028年1月10日」（34h-9、r26h-5）。 */
+export const dropLabel = (name: string, d: string, today: string) => `去掉：${name} ${dayOf(d, today)}`;
 const pad = (n: number) => String(n).padStart(2, '0');
 const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 const lunarOf = (d: string) => Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
