@@ -61,7 +61,7 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     const yi = homeYi(home, x.d, x.yi.filter((l) => /吉/.test(tier(x.d, l) ?? '吉') && !(home?.preg?.(x.d) && /出行/.test(l))));
     const p = homeTip(home, x.d, x.b ?? '', x.p.k && /凶/.test(tier(x.d, x.p.k) ?? '') ? plainTip(x.d, x.b ?? '') : x.p);
     const say = homeSay(home, x.d, '今天');
-    if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: `${say.s}。`, own: home!.days.some((v) => v.sang && (v.date === x.d || v.date === plusOne(x.d))) ? 'sang' : true };
+    if (say) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: say.t, s: /？$/.test(say.s) ? say.s : `${say.s}。`, own: home!.days.some((v) => v.sang && (v.date === x.d || v.date === plusOne(x.d))) ? 'sang' : true };
     // 开店的隔天说一件店里的事，和今日页首句同一件（todayLead.ts，L06-C）
     if (shopDay(home, x.d)) return { ...x, yi, p, j: yi.length ? x.j : undefined, t: yi.length ? titleIn({ yi, j: x.j, p }) : p.t /* 「这一周」那行也写宜什么（r18d-1） */, s: `${p.s}。${yi.length ? `也宜${nice(yi).slice(0, 2).join('、')}。` : ''}` };
     if (yi.length === x.yi.length && p === x.p) return x;

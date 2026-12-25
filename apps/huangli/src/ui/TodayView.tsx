@@ -6,7 +6,7 @@ import { AskFest, PickedDays } from './PickedDays';
 import { cutDid, doneWord } from '../domain/after';
 import { bigLooks, comingDates, daysTo, following, lastEvent, lastMonth, markFollow, usePicked } from '../services/picked';
 import { hoursFor } from '../services/hours';
-import { eventState, fuAsk, healing, heldDates, openDates, readAsk, useLine } from '../services/homeLine';
+import { eventState, fuDue, healing, heldDates, isOver, openDates, readAsk, useLine } from '../services/homeLine';
 import { readRemind } from '../services/remind';
 import { iosSafari } from '../services/stays';
 import { caiFang, dayGz } from '../domain/ganzhi';
@@ -435,7 +435,7 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   const cai = !readRemind().gods?.includes('财神') ? '' : !pre ? `财神在${caiFang(date)}` : ((a, b) => (a === b ? `财神今晚、明天都在${a}` : `今晚财神${a}，明天${b}`))(caiFang(clock.day), caiFang(date));
   // 今天的好钟点过了：这一行就去看明天，不另放一颗钮（L01h-P4、r10h-13：旁边那颗高一截、还往里缩）
   const next = date === clock.day && date < MAX_DAY && !own && !due && !quiet && /好钟点过了/.test(said);
-  const over = !!due && !isMemo(due) && !own && date === clock.day && clock.h >= (due.event === 'qiyue' || due.event === 'maifang' ? 17 : 20); // 首句已经说「办好了」「辛苦了」，不再叫他照时间来
+  const over = !!due && !isMemo(due) && !own && isOver(due); // 首句已经说「辛苦了」，不再叫他照时间来（r06h-5、p04h-5）
   if (over && !cai) return null;
   if (word === null) return <p className="leaf-hours-space" aria-hidden="true" />; // 四格还没到：先空着，不说完又改口（14h-4）
   return <p className="leaf-hours">{!over && <button type="button" className={next ? 'is-next' : undefined} onClick={() => (pre ? go(date) : next ? go(addDays(date, 1)) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{keepParen(noJob(home, ((zone) => (!zone || !/\d/.test(line) ? line : /（(?=\d)/.test(line) ? line.replace(/（(?=\d)/, `（${zone} `) : `${line}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}<span className="go">{next && '看明天'}<span aria-hidden="true"> ›</span></span></button>}
@@ -1099,8 +1099,8 @@ export function afterCare(today: string): string {
 /** 办完这几天，首屏说一句；看病的接一个「约了下回，记一下」（r10-C；写成一句话，不和别的问话挤）。 */
 function CareLine({ today, onPick }: { today: string; onPick: (e: EventId, date?: string) => void }) {
   usePicked();
-  const care = afterCare(today), op = care ? undefined : fuAsk(today), n = op ? daysTo(today, op.date) : 0; // 术后复查还没约的，满一周、一个月、三个月那半个月留一行（10g-B）；首页不写是什么事
-  return <>{op && [7, 30, 90].some((v) => n >= v && n < v + 14) && <p className="leaf-extra"><a href={`#/wode?fu=${op.date}`}>{withGo('你记下的事，后面还有一样要记')}</a></p>}{care && <p className="leaf-extra">{tidy(care)}{!/^这几天/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => { keepSaid('qiuyi', '', '复查'); onPick('qiuyi', ''); }}>约了下回，记一下<span className="go" aria-hidden="true"> ›</span></button>}</p>}<AskFest today={today} /></>;
+  const care = afterCare(today), op = care ? undefined : fuDue(today); // 术后复查还没约的留一行（10g-B），哪几天留和手机提醒同一处判断；首页不写是什么事
+  return <>{op && <p className="leaf-extra"><a href={`#/wode?fu=${op.date}`}>{withGo('你记下的事，后面还有一样要记')}</a></p>}{care && <p className="leaf-extra">{tidy(care)}{!/^这几天/.test(care) && !eventState('qiuyi', today).next && <button type="button" className="dj-inline" onClick={() => { keepSaid('qiuyi', '', '复查'); onPick('qiuyi', ''); }}>约了下回，记一下<span className="go" aria-hidden="true"> ›</span></button>}</p>}<AskFest today={today} /></>;
 }
 /** 隔够了该再办的（理发三周多）：「上次 12月27日剪的，这周六（1月23日）合适」。 */
 const DUE_SAY: Partial<Record<EventId, string>> = { titou: '剪的' };

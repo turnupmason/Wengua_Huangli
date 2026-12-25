@@ -1,5 +1,5 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
-import { HUSH, isSecret } from '../domain/secret';
+import { HUSH, offLock } from '../domain/secret';
 import { cutEarly, goneToday } from '../domain/decisive';
 import { southern } from './deviceZone';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
@@ -118,7 +118,7 @@ export async function myDigest(quiet = false, some?: DigestDay[]): Promise<Diges
   const today = nowClock().day;
   await withSoon(today, 35);
   const home = homeNow(today);
-  if (quiet) home.days = home.days.map((x) => (isSecret(x.name, x.event) ? { ...x, name: HUSH } : x)); // 那天还是说有件事，和首页同一句，只是不写名字
+  if (quiet) home.days = home.days.map((x) => (offLock(x.name, x.event) ? { ...x, name: HUSH } : x)); // 那天还是说有件事，和首页同一句，只是不写名字
   // 响的时候、打开的时候好钟点已经过了的，不叫人今天去；理发只有清早能用的，提醒里带上钟点（N36-A）。没填「我家」的只问宜的那几件
   const now = nowClock(), set = quiet ? readRemind().daily ?? '' : '', ring = set && !eveningAt(set) ? Number(set.slice(0, 2)) : 0, all = !!zhuFor(jia);
   const tier = new Map<string, string>(), cut = new Map<string, string>(), mv = new Map<string, string>();

@@ -17,7 +17,7 @@ import { prepOf, stepsOf } from '../domain/nextThing';
 import { type HomeDay, type Notice, type PickedDay, type Rank, type RemindSet } from '../domain/remind';
 import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Season } from '../domain/season';
 import { isSang } from '../domain/plain';
-import { hushed, isSecret } from '../domain/secret';
+import { hushed, isSecret, offLock } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
 import { apiBase, fetchAgain, fetchHour, fetchOften, readCalendar, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
@@ -26,7 +26,7 @@ import { tripsOf } from './talk';
 import { driveDays, driveSays, goAt, ownTrip, readDrive, trips } from './drive';
 import { FAMILY_HASH, elderly, mournYear, readFamily, zhiOf, zuoqiDay } from './family';
 import type { Step } from '../domain/homeSay';
-import { answerOf, DEBT, doneDates, eventState, feastOf, fuSet, heldDates, isSmall, nextDays, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
+import { answerOf, DEBT, doneDates, eventState, feastOf, FU_GAP, FU_LATER, fuSet, heldDates, isSmall, nextDays, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, kidMarks, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 import { badPicks, biz, comingDates, monthly, toldAt, type Coming } from './picked';
@@ -164,7 +164,7 @@ function follows(x: Coming): Follows[] {
 /** 往后还没到的那几件：「我的」列出来，能改能删；我们家的一年也有。 */
 export const followRows = (today: string): Follows[] => past(today, 400).flatMap(follows).filter((x) => x.date >= today).sort((a, b) => a.date.localeCompare(b.date));
 function followsOf(x: Coming): Omit<Follows, 'key' | 'of'>[] {
-  const c = chainOf(x.name);
+  const c = chainOf(x.name, x.event);
   if (c === 'wed') return stepsOf(c, x.date, x.date).filter((s) => s.name === '回门').map((s) => ({ name: s.name, date: s.date!, lead: 1, note: s.note! }));
   if (c === 'car') return stepsOf(c, x.date, x.date, { name: x.name }).filter((s) => s.name === '车险续保').map((s) => ({ name: s.name, date: s.date!, lead: 14, note: '多是一年一续，看一眼保单上写的是哪天到期。', eve: '还没续的，今晚就办；新保单收好。' }));
   return [];
@@ -175,9 +175,12 @@ const past = (today: string, n: number) => comingDates(plus(today, -n)).filter((
  * 办完以后隔一阵再说一声（16 号：搬完家三个多月手机没响过；D-0042 第八节 10）：搬家一周、一个月，手术一周、一个月、三个月，成串的几件一周年。只跟着「定好的日子」那个开关。
  * at 哪天说；已经记成纪念日的、已经请过客的不再说。
  */
+/** 「过三天再说」说到哪天。 */
+const later = () => comingDates('').filter((x) => x.name === FU_LATER).pop()?.date;
 function afterNotes(x: Coming): { at: string; title: string; body: string; hash: string; /** 不写是什么事的，说过了多久 */ t: string }[] {
-  const c = chainOf(x.name), kind = c && ANNIV[c];
-  const cares = isOp(x) ? ([[7, '一周', '该约复查了，单子和病历放一起。约了哪天，点开记一下。'], [30, '一个月', '看一眼医院约的复查是哪天。不舒服别等，先问医生。'], [90, '三个月', '还要不要再查，问一声医生；约了哪天，点开记一下。']] as const).filter(([n]) => !fuSet(x, plus(x.date, n))).map(([n, t, body]) => ({ t, at: plus(x.date, n), title: `${x.name.replace(/手术$/, '')}手术后${t}`, body, hash: `#/wode?fu=${x.date}` /* 点进来就能记约了哪天（10g-B） */ })) : [];
+  const c = chainOf(x.name, x.event), kind = c && ANNIV[c];
+  const wait = later();
+  const cares = isOp(x) ? ([[7, '一周', '该约复查了，单子和病历放一起。约了哪天，点开记一下。'], [30, '一个月', '看一眼医院约的复查是哪天。不舒服别等，先问医生。'], [90, '三个月', '还要不要再查，问一声医生；约了哪天，点开记一下。']] as const).filter(([n]) => !fuSet(x, plus(x.date, n)) && !(wait && plus(x.date, n) <= wait) /* 说了过三天再说的，那天以前不响（r10h-2） */).flatMap(([n, t, body]) => { const v = { t, title: `${x.name.replace(/手术$/, '')}手术后${t}`, hash: `#/wode?fu=${x.date}` /* 点进来就能记约了哪天（10g-B） */ }; return [{ ...v, at: plus(x.date, n), body }, { ...v, at: plus(x.date, n + FU_GAP), body: '复查约了没有？约了哪天，点开记一下。' } /* 没理的隔三天再说一次，一共两次（D-0047 第 126 条） */]; }) : [];
   const year = kind && !readFamily().some((v) => v.kind === kind) ? stepsOf(c, x.date, x.date).filter((s) => s.date && /一周年$/.test(s.name)).map((s) => ({ at: s.date!, title: `今天是${s.name}`, body: '一年了，一起吃顿饭，拍张照。', hash: '#/wode?done=1', t: '一年' })) : [];
   if (c !== 'move') return [...cares, ...year];
   const month = plus(x.date, 30);
@@ -342,7 +345,7 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const small = isSmall(x);
   const feast = feastOf(x);
   const b = bad.get(`${x.event}|${x.date}`);
-  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: x.guest ? ['跟客人再对一遍日子和钟点'] : left(prep?.week), eve: x.guest ? ['单子再看一眼'] /* 要备的是客人家的事，不叫师傅备（N39g-5） */ : back ? [back] : left(prep?.eve) ?? (x.event === 'titou' ? [`${/理发|剪|剃/.test(x.name) ? '想好剪多短' : '想好做成什么样'}，约了几点再看一眼`] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => (x.hour ? `时辰定在${x.hour}` : hourLine(x))) : {}), chong: act ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : '' };
+  return { name: x.name, event: x.event, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(offLock(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: x.guest ? ['跟客人再对一遍日子和钟点'] : left(prep?.week), eve: x.guest ? ['单子再看一眼'] /* 要备的是客人家的事，不叫师傅备（N39g-5） */ : back ? [back] : left(prep?.eve), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => (x.hour ? `时辰定在${x.hour}` : hourLine(x))) : {}), chong: act ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : '' };
 }))];
 };
 
@@ -357,19 +360,22 @@ const ASK_HASH = '#/today?ask=1';
 /** 办完第二天的一句、回门和车险、预产期、应景：给 notices() 的 more。 */
 export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (Notice & { rank: Rank })[] {
   const out: (Notice & { rank: Rank })[] = [];
-  const dark = (x: { name: string; event?: EventId }) => (r.full ? hushed(x.name) : isSecret(x.name, x.event));
+  const dark = (x: { name: string; event?: EventId }) => (r.full ? hushed(x.name) : offLock(x.name, x.event));
   if (r.picked) for (const x of past(today, ASK_DAYS)) {
     // 请完客第二天：趁还记得，谁随了多少记一笔（N19g-1）；那天已有别的（忌日、做七）就往后让。已经记过的不问
     const told = owesGift(x) && readAsk().gift !== x.date /* 首页点过「不用了」的 */, fed = feastOf(x)?.party ?? x.name, ask = (d: string) => (d === plus(x.date, 1) ? `昨天${fed}，谁随了多少？` : `${fed}办完了，谁随了多少？`);
-    if (told && !dark(x) && (!asks(x.name) || answerOf(x))) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, move: ask, title: ask(plus(x.date, 1)), body: '趁还记得，点开记一笔，下回回礼好翻。', hash: giftHash(x.name, x.date) });
-    if (asks(x.name) && !answerOf(x) && !(readDrive().on && x.event === 'chuxing') /* 常跑车的不一趟趟问（N12-3） */) {
+    if (told && !dark(x) && (!asks(x.name, x.event) || answerOf(x))) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, move: ask, title: ask(plus(x.date, 1)), body: '趁还记得，点开记一笔，下回回礼好翻。', hash: giftHash(x.name, x.date) });
+    if (asks(x.name, x.event) && !answerOf(x) && !(readDrive().on && x.event === 'chuxing') /* 常跑车的不一趟趟问（N12-3） */) {
       const at = `${plus(x.date, 1)}T10:00`;
       if (dark(x)) { out.push({ rank: 1, at, title: '昨天那件事，办得怎么样？', body: '点开说一声。', hash: ASK_HASH }); continue; }
-      out.push({ rank: 1, at, title: askSay(x.name, '昨天', x.sang), body: x.sang ? `${nextSangSay(plus(x.date, 1)) || '往后要记的日子，都在这儿替你记着'}。` : VAX.test(x.name) ? '点开说一声，下一针哪天也记上。' : `点开说一声。${told ? '谁随了多少，也趁记得记一笔。' : ''}` /* 不一定有下一件，不先许（r09d-2） */, hash: ASK_HASH });
+      out.push({ rank: 1, at, title: askSay(x.name, '昨天', x.sang, x.event), body: x.sang ? `${nextSangSay(plus(x.date, 1)) || '往后要记的日子，都在这儿替你记着'}。` : VAX.test(x.name) ? '点开说一声，下一针哪天也记上。' : `点开说一声。${told ? '谁随了多少，也趁记得记一笔。' : ''}` /* 不一定有下一件，不先许（r09d-2） */, hash: ASK_HASH });
     }
   }
   // 说好还钱的那天过了，第二天问一声（N32-14）；锁屏不写是什么
   if (r.picked) for (const x of openDates(today)) if (x.name === DEBT) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: '昨天那件事，办了没有？', body: '点开说一声。', hash: ASK_HASH });
+  // 「过三天再说」的那天说过一次还没理的，隔三天再说一次，往后不再说（r10h-2）
+  const w = later(), op = w && past(today, 120).find((x) => isOp(x) && x.date < w && !fuSet(x, w));
+  if (r.picked && op) out.push({ rank: 1, at: `${plus(w, FU_GAP)}T10:00`, title: '你记下的事，约了没有？', body: '约了哪天，点开记一下。', hash: `#/wode?fu=${op.date}` });
   // 考完、入职第二天：成绩哪天出、哪天发工资（N07-C）
   if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && x.event !== 'qiyue' && !dark(x)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: ASK_HASH });
   // 签完一个星期，付款哪天还没记的，说一次就好（r31-30-1：首页问到第七天就收了，手机一声不响）
