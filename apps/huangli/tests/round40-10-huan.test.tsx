@@ -87,7 +87,7 @@ describe('年后开工、辞职：记在自己那一格', () => {
         for (let i = 0; i < 300 && !/初八/.test(c.querySelector('.own-days li:nth-child(1)')?.textContent ?? '') && !/初八/.test(c.textContent ?? ''); i++) await tick();
         const row = [...c.querySelectorAll('.own-days li')].find((x) => /2月13日/.test(x.textContent ?? ''))!;
         fireEvent.click(row.querySelector('button')!);
-        await tap(/^就定这天$/)(c);
+        await tap(/^换成这天$/)(c); // 34h-1：换日子时钮叫「换成这天」，和别的事一样
         got = [now(), comingDates(T).map((x) => calIn(x)), await out()];
       },
     });
