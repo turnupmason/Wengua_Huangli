@@ -40,13 +40,13 @@ export function CompassGo({ children, or, from, className, ...p }: CompassProps 
   const [open, setOpen] = useState<{ grant: Promise<boolean> | null } | null>(null);
   const { Component: Dial, error } = Compass.useChunk(!!open);
   if (!canCompass()) return from ? <button type="button" className={className} onClick={from}>{children}</button> : or ?? null;
-  const close = () => {
+  const shut = (then?: () => void) => {
     setOpen(null);
-    popLayer();
     btn.current?.focus({ preventScroll: true });
+    popLayer(then);
   };
-  // 先退掉打开时压的那条记录，再滚过去：反过来的话，返回会把页面拉回原处
-  const leave = from && (() => { window.addEventListener('popstate', () => setTimeout(from), { once: true }); close(); });
+  const close = () => shut();
+  const leave = from && (() => shut(() => setTimeout(from)));
   const start = () => {
     const D = DeviceOrientationEvent as unknown as { requestPermission?: (absolute: boolean) => Promise<string> };
     setOpen({ grant: D.requestPermission ? D.requestPermission(true).then((r) => r === 'granted', () => false) : null });

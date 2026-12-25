@@ -227,7 +227,7 @@ const LeadText = ({ text, children }: { text: string; children: ReactNode }) => 
 /** 「理发改天」后面跟哪天可以（r02-Q）。那天问到了整句一起出，不先出半句再改口（r32h-5）。 */
 function HairNext({ lead, from, children }: { lead: string; from: string; children: ReactNode }) {
   const [jia] = useJia(), d = useRemote(`hair:${from}:${JSON.stringify(jia)}`, () => import('../services/goodDays').then((m) => m.hairNext(from)));
-  return d.loading ? <>{tidy('正在看今天怎么样…')}</> : <LeadText text={d.data ? `${lead}，${d.data}。` : `${lead}。`}>{children}</LeadText>;
+  return d.loading ? <>{tidy('正在看今天怎么样…')}{WAIT2}</> : <LeadText text={d.data ? `${lead}，${d.data}。` : `${lead}。`}>{children}</LeadText>;
 }
 /** 说明里的书名点得进去，落到书里讲这条的那一节（domain/dianji.ts sayHref）；典籍没收的照写（r26h）。 */
 export function Books({ t }: { t: string }) {
