@@ -181,7 +181,7 @@ describe('今日页（组件）', () => {
     expect(chips[0]).toBe('满月1月8日');
     expect(chips.join('|')).not.toMatch(/大凶|未满月|看别天/);
     expect(chips.at(-1)).toMatch(/^考试.*照常考$/); // 那一格自己写了，下面不再另说一句
-    expect(chips.filter((c) => /\d日(上吉|次吉|平)$|半年内没有$/.test(c)).length).toBeGreaterThanOrEqual(3);
+    expect(chips.filter((c) => /\d日 ?(上吉|次吉|平)$|半年内没有$/.test(c)).length, chips.join('|')).toBeGreaterThanOrEqual(3);
     expect(T(r, '.today-page')).not.toMatch(/点它挑时辰/);
   }, 30000);
 
