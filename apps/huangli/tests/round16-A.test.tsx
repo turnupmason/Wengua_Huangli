@@ -183,8 +183,8 @@ describe('A13、A14、A15、A18、A23：分享和页面同一句', () => {
     expect(todayShare({ ...base, yi: [], ji: [] }).chongsha).toBe('冲牛（乙丑、癸丑正冲），煞西');
   });
   it('A13、A14：节日页面第一句（春节出远门改天、冬至做冬）进分享', () => {
-    expect(todayShareText({ ...base, festival: '春节', yi: ['祭祀拜神'], ji: ['诸事不宜'] })).toMatch(/春节：[^\n]*出远门（出差、旅行）最好改天/);
-    expect(todayShare({ ...base, date: '2026-12-22', jieqi: '冬至', yi: ['祭祀拜神'], ji: [] }).summary).toMatch(/^冬至：做冬、拜祖先/);
+    expect(todayShareText({ ...base, festival: '春节', yi: ['祭祀拜神'], ji: ['诸事不宜'] })).toMatch(/\n大年初一：拜年、派红包/); // 1b27881e：除夕到初三和今日页首句同一句（原断言是节俗那句「春节：……出远门最好改天」，页面已换）
+    expect(todayShare({ ...base, date: '2026-12-22', lunarLabel: '冬月十四', jieqi: '冬至', yi: ['祭祀拜神'], ji: [] }).summary).toMatch(/^冬至：做冬、拜祖先/);
   });
   it('A15：宜栏那几件按各件事合看都不算吉，分享照列并注明，不写成「没有特别宜办的大事」', () => {
     // 2026-12-16「没动的都必须处理好」：宜里只列吉的，「平」的也不列

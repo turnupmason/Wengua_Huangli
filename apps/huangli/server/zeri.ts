@@ -22,6 +22,14 @@ export const APP = '/huangli/app/';
 const SHOWN = EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id));
 const KID = new Set<EventId>(['manyue', 'bairi', 'titai']);
 const OWN_DAY: Partial<Record<EventId, string>> = { kaoshi: '能自己约日子的（驾考、机考）', qiuyi: '不急、能自己定日子的', shangren: '能自己定哪天去的', chuxing: '还没定哪天走的' };
+/** 有一天是照习俗定的：题头先说那天照去、照办，不用挑（D-0039）；哪几天同 folkNotes（server/almanac.ts），tests/round40-7b.test.tsx 逐个核对。 */
+const FOLK_DAY: Partial<Record<EventId, [string, string]>> = {
+  kaiye: ['老店年后开门，照习俗正月初四到初八开就好', `<a href="${BASE}/kaigong">看几点开门</a>；新店头一次开张，看下面哪天好`],
+  saomu: ['清明、中元、冬至扫墓，照习俗去就好', '想另外挑日子的，看下面哪天好'],
+  jisi: ['初一、十五和节令祭拜，照习俗办就好', '想另外挑日子的，看下面哪天好'],
+  qifu: ['初一、十五上香，照习俗去就好', '专程去求福、还愿的，看下面哪天好'],
+  libei: ['清明立碑、修坟，照习俗办就好', '别的时候立碑的，看下面哪天好'],
+};
 const WEEK = '日一二三四五六';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -134,33 +142,37 @@ function eventPage(ev: EventId, today: string, preview?: TopicPreview): { body: 
   ]) : `<section class="card ans"><h2 class="lab">往后一年都没有特别合适的</h2><p>到黄历里看相对好的几天，写明差在哪。</p><p><a class="btn" href="${pickUrl(ev)}">看相对好的几天 ›</a></p></section>`;
 
   // 日子多半是别人定的，题头先说照常去，和 App 同一句（D-0042 L01-6）；祭灶先说小年那天照习俗祭
-  const go = OWN_DAY[ev] && goAnyway(ev), xiaonian = ev === 'jizao' ? jizaoCard(today) : '';
+  const go = OWN_DAY[ev] && goAnyway(ev), folk = FOLK_DAY[ev], good = !!j && /吉/.test(tierOf(j)), xiaonian = ev === 'jizao' ? jizaoCard(today) : '';
   // 今天、周末、上班日、过年前后各一行，再一个月一行；上面那张卡说过的不再列
   const t = preview?.day ?? oftenOf(today, 1, [{ e: ev }]).days[0]?.tiers[0];
   const monthly = MONTH_TOPICS.find((x) => x.slug === ev);
   const to = (d: string) => `${pickUrl(ev, d.slice(0, 7))}&d=${d}`, seen = new Set([date]);
+  // 最近的周末好日子：各月最好那天本身就是周末的也算；先好日子，没有才写「平」。就是上面那张卡、下面某个月那行的，不再列（原来会跳过它们，写到后面月份一个更差的）
+  const sat = off ? undefined : [...(j && date ? [{ date, tier: tierOf(j) }] : []), ...previews.flatMap((x) => [x.best, x.weekend])].filter((d): d is NonNullable<typeof d> => !!d && /[六日]/.test(wk(d.date)))
+    .sort((a, b) => Number(/凶|平/.test(a.tier)) - Number(/凶|平/.test(b.tier)) || (a.date < b.date ? -1 : 1))[0];
+  const weekend = previews.some((x) => x.best?.date === sat?.date) ? undefined : sat;
   const row = (l: string, d?: { date: string; tier: ZongTier; late?: string } | null, notes: string[] = []) => (!d || seen.has(d.date) ? '' : (seen.add(d.date), dayRow(l, to(d.date), d, [d.late ?? '', ...notes])));
   const sp = previews.find((x) => x.spring)?.spring;
   const rows = [
     t && date !== today && !(go && /凶/.test(t.tier)) /* 日子改不了的，不当面说今天是凶（r10-4、N01-2） */ ? dayRow('今天', to(today), { date: today, tier: t.none ? '平' : t.tier }, [t.none ? '没有合适的时辰' : '']) : '',
-    row('上班日', off), row('周末', previews.find((x) => x.weekend)?.weekend),
+    row('上班日', off), row('周末', weekend),
     row('年前回家', sp?.before), row('年后返程', sp?.after),
     ...months.map((m, i) => {
       const x = previews[i], b = x.best, days = sang ? (x.sang ?? []).filter((d) => d.startsWith(m)) : [];
       if (monthly && m.slice(0, 4) === String(yearShown(today))) return ''; // 下面有全年一览的，这里只补今年剩下的
-      const also = days.filter((d) => d !== b?.date), note = also.length ? `也能用：${also.map((d) => `<span class="nw">${md(d)}</span>`).join('、')}` : x.top > 1 ? `共 ${x.top} 天好日子` : '';
+      const also = days.filter((d) => d !== b?.date), note = also.length ? `也能用：${also.map((d) => `<span class="nw">${md(d)}</span>`).join('、')}` : x.top > 1 ? `共 ${x.top} 天好日子${date && b?.date !== date && date.startsWith(m) && good ? `，<span class="nw">${md(date)}</span>也是` : ''}` : '';
       return dayRow(mon(m), monthly ? `${BASE}/${ev}/${m}` : pickUrl(ev, m), b && { date: b.date, tier: b.tier }, b ? [b.late ?? '', b.date === date ? '' /* 上面那张卡说过 */ : b.sj ?? '', note] : [], i === 0 ? '这个月没有合适的了' : '没有合适的日子');
     }),
   ].join('');
   const group = EVENT_GROUPS.find((g) => g.label !== '常用' && g.ids.includes(ev));
   const sibs = (group?.ids ?? []).filter((x) => x !== ev && !HIDDEN_EVENTS.includes(x));
-  const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。` : `${esc(sayOf(ev))}。`, [HOME, [name]])}<div class="in two">
+  const body = `${hero(`${name}，哪天好`, go ? `<b>${go}。</b>${OWN_DAY[ev]}，再看哪天好。` : folk ? `<b>${folk[0]}。</b>${folk[1]}。` : `${esc(sayOf(ev))}。`, [HOME, [name]])}<div class="in two">
 ${xiaonian || main}
 <div class="rt">${xiaonian && quiet(main)}
 ${rows && `<section class="card list"><h2>${monthly ? '再看别的日子' : '今天和往后三个月'}</h2><ul class="rows">${rows}</ul>${legend(rows)}</section>`}
 ${monthly ? yearCard(monthly, today, Object.fromEntries(months.map((m, i) => [m, previews[i]]))) : ''}</div>
 <section class="plain"><h2>怎么挑出来的</h2>
-<p>${BOOKS_N}择日古书逐日合看：说宜的越多、说忌的越少，等级越高；《剋择讲义》专查忌日。</p>
+<p>${BOOKS_N}择日古书逐日合看：说宜的越多、说忌的越少，等级越高；《剋择讲义》专查忌日。${j?.zonghe?.slot ? `这件事《玉匣记》里没有，加看《${j.zonghe.slot}》。` : ''}</p>
 <p>这里按北京时间，没有看你家的情况。${KID.has(ev) ? '宝宝的事要看宝宝的出生年，到黄历里填上，结果更准。' : '在黄历里填上家人出生年、房子朝向，同一天的等级可能不同。'}${sang ? '丧事不宜久等，能用的日子按离今天近的排在前面。' : ''}</p>
 <p><a class="ml" href="/huangli/#method">方法与依据 ›</a></p></section>
 </div>
@@ -188,8 +200,8 @@ export const ctaCard = (href: string, label: string) => `<section class="card ct
 function indexMeta(): Meta {
   return { title: `按事看吉日：${PICK_COUNT} 件事哪天好 · 问卦•黄历`, desc: `结婚、搬家、开业、安葬等 ${PICK_COUNT} 件事，${BOOKS_N}择日古书合看，免费看每月最好的一天。`, canon: `${BASE}/` };
 }
-/** 这件事是什么，照 App 的说明；出处到黄历里看。 */
-const sayOf = (ev: EventId) => EVENT_PLAIN[ev].replace(/（《.*$/, '');
+/** 这件事是什么，照 App 的说明；出处、「宜成、开日」「三合入墓」这些行话到黄历里看。 */
+const sayOf = (ev: EventId) => EVENT_PLAIN[ev].replace(/（(《|旧书说).*$|，日子照裁衣看.*$/, '');
 /** 目录里一件事最近哪天好：和点进去那页头一张卡同一天。按三个月的预告说不准的给 undefined，快照（build-topics.ts）替它们另算好存在 ans 里。 */
 export function nextDay(ev: EventId, p?: TopicPreview): { date: string; tier: ZongTier } | undefined {
   if (p?.ans || SLOW_ANSWER.has(ev)) return p?.ans;
@@ -370,6 +382,7 @@ h3{font:400 17px/1.4 var(--song);letter-spacing:.04em}
 .qian :is(.yes,.no) i{align-self:start;width:26px;border-radius:4px;background:#226243;color:#fffdf7;font:normal 17px/1.5 var(--song);text-align:center;box-shadow:0 0 0 1px #fffdf755}
 .qian .no i{background:#9e382c}
 .qian .mu b{opacity:.55}
+.qian .nine{grid-template-columns:repeat(9,minmax(0,1fr))}
 .qian p{margin-top:12px}
 .shu{writing-mode:vertical-rl}
 
@@ -462,7 +475,8 @@ footer{margin-top:48px;padding:20px 0 28px;background:var(--lu);color:var(--ya-2
 footer nav{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin:4px -8px}
 footer a{display:inline-block;padding:11px 8px}
 @media (hover:hover){.chips a:hover,.zoo a:hover{border-color:var(--mo-3)}.btn:hover{opacity:.9}.rows a:hover .yd,.events a:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule-2)}footer a:hover,.lang:hover{color:var(--gold)}}
-@media (max-width:359px){.sn .in{padding:0 8px;gap:0}.go{padding:0 10px}.d{font-size:24px}.qian ol{padding-inline:0}.rows a,.rows li>div{grid-template-columns:3.4em minmax(0,1fr) auto;column-gap:8px}}
+@media (max-width:359px){.sn .in{padding:0 8px;gap:0}.go{padding:0 10px}.d{font-size:24px}.qian ol{padding-inline:0}.qian .nine :is(.yes,.no) i{width:22px;font-size:15px;line-height:1.6}.rows a,.rows li>div{grid-template-columns:3.4em minmax(0,1fr) auto;column-gap:8px}}
+@media (max-width:429px){.yr .d{font-size:24px}.yr .d small{font-size:15px}}
 @media (max-height:420px){.sn{position:static}html{scroll-padding-top:8px}}
 @media (min-width:560px){.btn{display:inline-block;padding-inline:28px}.go2{display:flex;flex-wrap:wrap;align-items:center}.zoo{grid-template-columns:repeat(4,minmax(0,1fr))}.months .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:720px){.in{padding:0 24px}footer nav{grid-template-columns:repeat(6,auto)}.log section{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px}.log li:first-child{margin-top:0}.hero{padding-bottom:88px}.hero:not(:has(.crumb)){padding-top:40px}h1{font-size:34px}.d{font-size:34px}h2{font-size:24px;letter-spacing:0}.lab{letter-spacing:0}.card{padding:24px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}.cta dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}

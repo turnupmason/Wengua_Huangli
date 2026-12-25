@@ -84,7 +84,7 @@ describe('宜栏不列宝宝的事：家里还没有孩子（k21-B1、z10-B2）'
 describe('分享的升降一句按最终结论说（k11-B3、k14-B1、k1-B2）', () => {
   it('k11-B3：婚嫁 2/26 不看家里是平、结论次吉——说相合的原因、「总的还是好一些」，不说「所以差一些」，天嗣仍不进分享', () => {
     const t = shareText(opts('jiaqu', '2027-02-26', { bride: '辰', groom: '寅', brideGz: '庚辰', groomGz: '戊寅' }, undefined, { jiaWord: '新人' }));
-    expect(t).toContain('和新人的生肖三合，但这个月对新娘的父母稍有不利，总的还是好一些；不看家里的情况时是「平」');
+    expect(t).toContain('和新人的生肖三合，但这个月不是新娘的大利月，总的还是好一些；不看家里的情况时是「平」'); // r14h-1（9ca441b2）：外面不写对谁不利，是哪一方在「每部书怎么说」里
     expect(t).not.toMatch(/所以差一些|天嗣|求子|生孩子/);
   });
   it('k14-B1：订婚 3/1 次吉→上吉，照实说升了', () => {
@@ -94,7 +94,7 @@ describe('分享的升降一句按最终结论说（k11-B3、k14-B1、k1-B2）',
     expect(t).not.toMatch(/天嗣|求子/);
   });
   it('k1-B2：落地页总的升了，「要留意」不说「所以差一些」', () => {
-    expect(heedFromCodes('f1', {}, '上吉', true)).toEqual(['这个月对公婆稍有不利']);
+    expect(heedFromCodes('f1', {}, '上吉', true)).toEqual(['这个月不是新娘的大利月']); // r14h-1：同上
     expect(heedFromCodes('f1', {}, '次吉')[0]).toMatch(/已降一等$/);
   });
 });

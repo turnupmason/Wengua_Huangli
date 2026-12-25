@@ -58,7 +58,7 @@ describe('一致性：分享文字、分享图、落地页与详情同一份结�
       const steps = tierTrace(j, { jiaWord: o.jiaWord, owners: o.owners, single: true }).steps.filter((x) => !/不再往上升/.test(x));
       const line = sayYear(noDownSay(tierLine(j, { jiaWord: o.jiaWord, owners: o.owners, single: true, grave: o.grave })), d); // 第十轮 p11-10：分享写明哪一年，不写「今年」 // 2026-12-17：分享不说「不再往下降」
       if (steps.some((x) => STEP_UP.test(x) || STEP_DOWN.test(x))) {
-        expect(text, at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
+        expect(text.replace('（老讲究，不讲究的照常办）' /* 凶的那天另接的半句（r14h-1） */, ''), at).toContain(onlyHeed(line, items)); // 第十轮 p12-6：「要留意」已说的名目，升降一句不再说
         // 第八轮 T1：不再逐级报等级（原断言「最后一条写到这天的等级」「升了几次写几次」）；升过的说「更好」，降过的说「差一些」或「好坏相抵」
         expect(line, at).not.toMatch(/(?:降成|升成|升回|最多只算|已是|最后是)「/);
         if (steps.some((x) => STEP_UP.test(x))) expect(line, at).toMatch(/更好|好坏相抵|好一些|所以不宜|出发可以/); // 第九轮 S1：收尾按最终结论说
@@ -110,9 +110,9 @@ describe('分享文字（E 区）', () => {
     expect(t).toContain('这天是新人的羊刃日'); // 第八轮 T1：说成一句人话（原断言「和新人的配合：羊刃日」）
     expect(t).not.toMatch(/小林|我们俩|（己卯）/);
   });
-  it('E-37 「对新娘自己不利」说成「稍有不利」', () => {
+  it('E-37 「对新娘自己不利」说成「不是新娘的大利月」', () => {
     const j = { level: '吉', ganzhi: '甲子', lunarLabel: '四月初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '次吉', yes: ['a', 'b', 'c'], no: [], why: ['综合', '这个月（节气月四月）对新娘自己不利，降一等'], key: [] } } as unknown as AlmanacJudgedData;
-    expect(tierLine(j, { jiaWord: '新人' })).toBe('这个月对新娘稍有不利，所以差一些'); // 第八轮 T1（原断言「几部古书合看本是「上吉」；……降成「次吉」」）
+    expect(tierLine(j, { jiaWord: '新人' })).toBe('这个月不是新娘的大利月，所以差一些'); // r14h-1（9ca441b2）：外面不写对谁不利（原断言「这个月对新娘稍有不利」）； 第八轮 T1（原断言「几部古书合看本是「上吉」；……降成「次吉」」）
   });
   it('P-05 家里人的出生年细节不写：「爸爸出生年的禄日」→「和我家很合」', () => {
     const j = { level: '吉', ganzhi: '甲申', lunarLabel: '初一', reasons: [], ji: [], cautions: [], zonghe: { tier: '上吉', yes: ['a', 'b'], no: [], why: ['综合'], key: [], xz: { veto: [], minor: [], good: ['本命丙禄在巳日'], notes: ['月建寅冲本命申'] } } } as unknown as AlmanacJudgedData;
