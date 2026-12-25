@@ -41,8 +41,11 @@ describe('E-01～E-04 搜一件事', () => {
     await screen.findByLabelText('搜「约会」找到的事');
     expect(screen.getAllByRole('status')[0].textContent).toMatch(/^可以看「今天宜不宜出门见人/); // 第十一轮 r04-10：「出行远行」按钮改成底下一条链接 // 第十轮复测 p05-5：后面还有一块「几点合适」在取，另有一句「正在打开」
     fireEvent.change(box, { target: { value: '搬家好日子' } });
-    expect(screen.getByRole('status').textContent).toMatch(/^有 \d+ 件相近的/);
-    expect(searchEvents('搬家好日子').none).not.toMatch(/^没有找到/);
+    expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件/); // 第三十三批：「好日子」是问法，去掉以后就是「搬家」，不算相近
+    fireEvent.change(box, { target: { value: '退休' } });
+    await vi.waitFor(() => expect(screen.getAllByRole('status')[0].textContent).toMatch(/^有 \d+ 件相近的/));
+    expect(ids('搬家好日子')).toEqual(['banjia']);
+    expect(searchEvents('退休').none).not.toMatch(/^没有找到/);
   });
   it('E-03：原来搜不到的词都有去处（繁体同）', () => {
     const want: Record<string, string> = {
