@@ -31,12 +31,12 @@ import { todayZiliao } from './today-extra';
 import { shichenOf } from './shichen';
 import { holidayOf, isOfficeDay, REGIONS, type HolidayRegion } from '../src/domain/holidays';
 import { withHours } from '../src/domain/proHours';
-import { PERIOD, clockGap, evFlawed, hourTag, noRec, usableWindow, windowText } from '../src/domain/hourSay';
+import { PERIOD, bannedHours, clockGap, evFlawed, hourTag, noRec, usableWindow, windowText } from '../src/domain/hourSay';
 import { FEN_NO, classOf, shanNianSha, validZhu, xiangzhuOf } from './xiangzhu';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenRank } from '../src/domain/taishen';
 import { jiaMove, leafTags } from '../src/domain/plain';
 import { endedBy, goneToday, hourPlan, hourUse, NO_HOUR, nearGood, qingDay, sujiSkip } from '../src/domain/decisive';
-import { dayShareLines } from '../src/domain/share';
+import { dayShareLines, hoursLine } from '../src/domain/share';
 import { KID_EV, chongZhi, fixedDay, heedFromCodes, type ShareMore } from '../src/domain/calendarShare';
 import { say } from '../src/domain/say';
 import { leastDay, noneWhy } from '../src/domain/noGood';
@@ -494,7 +494,7 @@ function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: T
     level: j.level,
     reasons: j.reasons,
     cautions: [...j.cautions, ...hourCaution(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)],
-    ...(({ few, till }) => ({ ...(few && (zonghe.tier === '上吉' || zonghe.tier === '次吉') ? { few } : {}), ...(till ? { till } : {}) }))(hourInfo(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)),
+    ...(({ few, till }) => ({ ...(few && !/凶/.test(zonghe.tier) && !(zonghe.tier === '平' && few.startsWith('＃')) /* 「平」只有一两个时辰能用的也写（34d-1：卡上写只有 7–9 点，牌上没写） */ ? { few } : {}), ...(till ? { till } : {}) }))(hourInfo(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)),
     ji: j.ji,
     lunarLabel: j.facts.lunarLabel,
     ganzhi: j.facts.ganzhi,
@@ -1290,6 +1290,12 @@ export async function answerVerify(body: unknown, key?: string): Promise<Answer>
   return { status: 200, body: { ok, ruleChanged, ...(change ? { change } : {}), ...(more ? { more } : {}) } };
 }
 
+/** 照习俗定的日子挑几点：「挑上午 9–11 点、下午 3–5 点」（开工和祭灶专页、分享落地页、朋友那张卡同一份）。 */
+export function openAt(hours: Parameters<typeof hoursLine>[0], cautions: string[], ev: EventId): string {
+  const got = [...(hoursLine(hours, bannedHours(cautions), usableWindow(ev), ev) ?? '').matchAll(/\S时（([\d–]+ 点)，([^，）]+)）/g)];
+  return got.length ? `挑${got.map(([, h, w]) => `${w} ${h}`).join('、')}` : '时辰都一般，照平常时间办';
+}
+
 /**
  * 分享卡上的理由、「另有 N 条」是哪几条（第十一轮裁决：发的人看得到的，朋友点开那张卡片一样看得到，不用登录）。
  * 签名对得上、等级也对得上才给，只给链接上那一天、那件事。分享人家里的资料不在链接里：等级和不看家里时不同的，给的是不看家里时的理由（home）。
@@ -1308,7 +1314,7 @@ function shareMore(q: URLSearchParams, ev: EventId, date: string): ShareMore | u
   const heeds = heedFromCodes(h, couple, q.get('v') ?? '').map(say);
   const lines = why.filter((x) => !(/(?:^|\.)[YB]\d/.test(h) && /^(?:说到的 \d+ 部古书|古书里 )/.test(x)) && !heeds.includes(say(x)));
   const kid = KID_EV.has(ev) && q.get('w') === chongZhi(b.judged.ganzhi) ? ['这天和孩子的生肖相冲'] : [];
-  return { why: [...(fixed ? [`${fixed}，照常办；等级是给另外择日办的看的`] : []), ...kid, ...lines], rest: n > rest.length ? [...rest, `还有 ${n - rest.length} 条是按分享人家里的情况说的`] : rest, ...(home ? { home: true as const } : {}) };
+  return { ...(fixed ? { fixed: { day: fixed.slice(3), open: openAt(b.hours, b.judged.cautions, ev) } } : {}), why: [...kid, ...lines], rest: n > rest.length ? [...rest, `还有 ${n - rest.length} 条是按分享人家里的情况说的`] : rest, ...(home ? { home: true as const } : {}) };
 }
 
 // ---------------------------------------------------------------- 会员资格

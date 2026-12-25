@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
+import { pushLayer } from './layer';
 import { tidy } from './tidy';
 
 /** 窗里的内容和样式点了分享才取；画图的同时就去取，不多等一趟。 */
@@ -40,7 +41,7 @@ export function SharePreview() {
     if (!open) return;
     dlg.current?.focus();
     document.documentElement.classList.add('preview-open');
-    history.pushState({ ...(history.state ?? {}), sharePreview: 1 }, '', location.href);
+    pushLayer('sharePreview');
     window.addEventListener('popstate', shut);
     window.addEventListener('hashchange', shut);
     return () => (document.documentElement.classList.remove('preview-open'), window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));

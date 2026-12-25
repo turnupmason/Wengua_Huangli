@@ -262,7 +262,7 @@ describe('定好的那几天', () => {
     expect(now.date).not.toBe(was.date);
     if (now.date > was.date) expect(now.skip).toBe(`${m}月${d}日是外婆的忌日，避开了`);
     // 刚记下忌日、没回过首页，直接开选日子：也不往那天推
-    const near = /最近的周末好日子是\s*1月23日/;
+    const near = /1月23日（周六）[^\n]*\n[^\n]*周末/; // 第三十三批：这一句改成结论卡上的一行（日子一行、说明一行）
     expect((await page('#/pick?e=titou&m=2027-01&d=2027-01-15', '2027-01-10', HOME, { tag: 'ji0' })).txt).toMatch(near);
     expect((await page('#/pick?e=titou&m=2027-01&d=2027-01-15', '2027-01-10', { ...HOME, ...fam(JI) }, { tag: 'ji1' })).txt).not.toMatch(near);
     const p = await page('#/pick?e=titou&m=2027-01&d=2027-01-23', '2027-01-10', { ...HOME, ...fam(JI) });

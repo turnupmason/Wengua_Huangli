@@ -3,7 +3,7 @@
  * 前面那句（今天能做什么、拿哪一格打头）不在这里：和提醒、小组件同取 services/talk.ts talkOn（D-0044）。
  * 给空：这天有平常人会办的宜，或那句里已经说到大事怎样、按他算也没有哪件能办。
  */
-import { showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
+import { EVENT_LIST, showLabel, type AlmanacLeafData, type EventId } from './almanacShared';
 import { bigLeft, commonYi, nice, onDay } from './digest';
 import { homeSay, homeYi, type Home } from './homeSay';
 import type { Talk } from './talk';
@@ -38,5 +38,5 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
 export function leadLine(t: Pick<Talk, 'say' | 'mute'>, f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], tiers: AlmanacLeafData['tiers'], day: string, o: Pick<SmallOpt, 'night'> & { home?: Home; fest?: string; h?: number; /** 好钟点已经过了的几件：不再说「还能办」「可以」（N34g-3） */ gone?: EventId[]; cut?: string; told?: boolean } = {}): string {
   // 过了钟点不再叫他带东西、别忘了去：homeSay.ts 当场换成晚上那句
   const say = onDay(o.fest && t.say.startsWith(o.fest) ? t.say.slice(o.fest.length) : t.say, day);
-  return t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`;
+  return t.mute ? say /* 除夕到初三只说过年的事，和通知一样（D-0044） */ : `${say}${bigLine(f, yi.filter((l) => !o.gone?.some((e) => EVENT_LIST.some((x) => x.id === e && x.label === l))) /* 钟点过了的不算今天还宜，和通知一样 */, tiers && o.gone?.length ? { ...tiers, ...Object.fromEntries(o.gone.map((e) => [e, '平' as const])) } : tiers, say, o)}`;
 }
