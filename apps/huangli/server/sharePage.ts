@@ -46,7 +46,7 @@ ${name && (tier || !title.includes('：')) ? '' : `<p class="yi">${esc(title.spl
 }
 
 function dayCard(date: string) {
-  const leaf = leafAnswer(date), s = todayShare(leaf), west = WEST_SAY[WEST[date.slice(5)] ?? ''];
+  const leaf = leafAnswer(date), s0 = todayShare(leaf), s = { ...s0, summary: s0.summary.replace(/^[母父]亲节，祝天下..节日快乐。/, '') /* 服务器不知道发的人家里有没有忌日，链接卡片只留节日名（D-0047 第 156 条） */ }, west = WEST_SAY[WEST[date.slice(5)] ?? ''];
   // 过节的先说节日，和发出去的图、文字同一句；说明里就不再说一遍（第三十三批 7.07）
   const fest = [leaf.festival, leaf.jieqi].filter((n): n is string => !!n).map((n) => new RegExp(`^${n}：([^；。]+)[；。]`).exec(s.summary)).find(Boolean);
   if (fest || west) return { title: `${dateLabel(date)}黄历：${fest ? fest[0].replace('：', '，').slice(0, -1) : west.slice(0, -1)}`, desc: `${s.lunar.replace(/ · /g, '，')}。${fest ? s.summary.slice(fest[0].length) || s.summary : s.summary}` };
