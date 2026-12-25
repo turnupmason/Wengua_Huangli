@@ -31,7 +31,7 @@ const changed = (page, a, b) => page.evaluate(async ([x, y]) => {
       if (!(await page.locator('.dj-share').getByRole('button', { name: '分享图片', exact: true }).count()) || await page.locator('.share-preview').count()) { console.log(`— ${c.name}：${await page.locator('.share-preview').count() ? '预览已经开着' : '这页没有分享条'}`); await ctx.close(); continue; }
       for (const name of ['分享图片', '复制文字']) {
         const el = page.locator('.dj-share').getByRole('button', { name, exact: true }).first();
-        await el.scrollIntoViewIfNeeded(); await settle(page, 4);
+        await el.evaluate((x) => x.scrollIntoView({ block: 'center' })); await settle(page, 4);
         const r = await el.boundingBox(); btns++;
         if (r.width < 40 || r.height < 40) why.push(`太小：「${name}」${Math.round(r.width)}×${Math.round(r.height)}`);
         const clip = { x: r.x, y: r.y, width: r.width, height: r.height }, shot = () => page.screenshot({ clip, animations: 'disabled' });
