@@ -10,7 +10,8 @@ const { open, SIGNED } = require('./screens.cjs'); const { look, chrome, ARGS } 
 const [,, BASE, OUT = '.', only = ''] = process.argv; if (!BASE) throw new Error('用法：node e2e/app-flows.cjs <网址> <输出目录> [名字含]');
 const W = +(process.env.W || 402), H = +(process.env.H || 874);
 const J = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
-const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 60 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } };
+// 页面的钟走得比真的快三倍：机器忙时页面会先等过头、写「没取到」，按钮就一直不来（「看一周-问了不给」点不到就是这样）。看到「重试」点一次再等。
+const settle = async (page, again = 2) => { for (let i = 0, last = -1, same = 0; i < 240 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } const retry = page.locator('.alm-state.is-error button', { hasText: '重试' }).first(); if (again && await retry.isVisible().catch(() => false)) { await retry.click(); await settle(page, again - 1); } };
 const tap = (text) => async (page) => { await page.getByRole('button', { name: text }).first().click(); };
 const ME = { 'huangli.jia.v1': { name: '我', single: true, sex: '男', birth: '1998-05-16' } };
 const sheet = '.acct-body, .acct-sheet, [role=dialog]';
@@ -62,7 +63,7 @@ const FLOWS = [
     await page.addInitScript((o) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); } catch { /* 无痕 */ } }, J({ ...f.ls, ...(f.signed ? SIGNED : {}) }));
     if (f.boot) await page.route(/\/assets\/index-[^/]*\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: '' })); // 回一个空脚本：停在开页那一屏（一直不回的话页面算没载完，截不了图）
     try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot ? 1500 : 600); if (!f.boot) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
-    const text = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((x) => x.innerText).join('\n'), f.in ?? 'body').catch(() => '');
+    const text = (await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((x) => x.innerText).join('\n'), f.in ?? 'body').catch(() => '')).replace(/[\u200b\u2060]/g, '').replace(/\u00a0/g, ' '); // 排版垫的防拆字符、不断行的空格不算字
     if (f.in && !text) bad.push(`没有这一块：${f.in}`);
     for (const re of f.must ?? []) if (!re.test(text)) bad.push(`该有没有：${re}`);
     for (const re of f.not ?? []) { const m = re.exec(text); if (m) bad.push(`不该有：…${text.slice(Math.max(0, m.index - 16), m.index + 24).replace(/\s+/g, ' ')}…`); }
