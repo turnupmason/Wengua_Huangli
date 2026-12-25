@@ -2,7 +2,6 @@
 import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { shareCard, copyWords } from '../toolShareLazy';
-import { toJian as quickJian } from '../../../domain/fanti';
 import { shareBase } from '../../../domain/shareBase';
 import { Solar } from 'lunar-javascript';
 import { ZhDate } from '../../JiaParts';

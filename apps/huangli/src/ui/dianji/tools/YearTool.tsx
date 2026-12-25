@@ -3,7 +3,6 @@ import { cutAfter } from '../../../domain/cutAfter';
 import { Fragment,   useState, type ReactNode } from 'react';
 import { Nw, tidy } from '../../tidy';
 import { ZHI } from '../../../domain/ganzhi';
-import { toJian as quickJian } from '../../../domain/fanti';
 import { BOOK_YEAR_TABLES,  bookYear, yearGanzhi, type BookEntry } from '../../../domain/bookDay';
 import { Answer,  More,    Todo } from '../answer';
 import { ANIMALS,  Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal, Live, useBad, Bad,    ShareBar } from '../toolKit';

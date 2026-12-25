@@ -3,7 +3,6 @@ import { useContext,  useState, type ReactNode } from 'react';
 import { tidy,  tidyUser, sayPage,  tidyWords } from '../../tidy';
 import { stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
-import { toJian as quickJian } from '../../../domain/fanti';
 import { yearGanzhi } from '../../../domain/bookDay';
 import { MAX_DAY, MIN_DAY,  TIERS, type ZongTier, compareZonghe, isGood, menXiang, noHourDay, nowClock, tierOf, zhuPlain, type AlmanacBasisAnswer, type AlmanacEventAnswer,   type EventId, type Zhu } from '../../../domain/almanacShared';
 import { defaultPlace, expecting, jiaNames, leadBirth,  useJia,  usePlace, wifeLead, zhuFor, type Jia } from '../../../services/jia';

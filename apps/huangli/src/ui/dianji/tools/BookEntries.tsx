@@ -1,7 +1,6 @@
 /** 古书论日、古书论年共用：一条条列各书说法。 */
 import { Fragment } from 'react';
 import { tidy, tidyBook } from '../../tidy';
-import { toJian as quickJian } from '../../../domain/fanti';
 import { type BookEntry } from '../../../domain/bookDay';
 
 /** 折叠标题照里面的东西叫：诗、原文、占辞是书上的原话，不叫「推算依据」。 */

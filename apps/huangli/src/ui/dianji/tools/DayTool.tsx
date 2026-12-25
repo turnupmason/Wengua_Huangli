@@ -1,7 +1,6 @@
 /** 推算「古书论日」。 */
 import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
-import { toJian as quickJian } from '../../../domain/fanti';
 import { jiaojieOf } from '../../../domain/jiaojie';
 import { BOOK_DAY_TABLES,  YI_COMMON, YI_PLAIN, bookDay,  type BookEntry } from '../../../domain/bookDay';
 import { type AlmanacLeafData, type EventId } from '../../../domain/almanacShared';

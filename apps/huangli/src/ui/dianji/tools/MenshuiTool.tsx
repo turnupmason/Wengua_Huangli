@@ -1,7 +1,6 @@
 /** 推算「门水方位」。 */
 import { useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
-import { toJian as quickJian } from '../../../domain/fanti';
 import { SHAN_RING,    menXiang } from '../../../domain/almanacShared';
 import { useJia,  usePlace } from '../../../services/jia';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../../domain/menshui';
