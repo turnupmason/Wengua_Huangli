@@ -220,7 +220,7 @@ describe('P7 神诞（F34 只加别名）', () => {
     HTMLElement.prototype.scrollIntoView = vi.fn();
     render(<ShendanTool />);
     fireEvent.click(screen.getByRole('button', { name: '观音' }));
-    fireEvent.click(screen.getByRole('button', { name: '查一查' }));
+    fireEvent.click(await screen.findByRole('button', { name: '查一查' })); // 模块重置过，算法是点了才到的（2026-12-25）
     const t = (document.querySelector('.dj-result') as HTMLElement).textContent!;
     const ds = [...t.matchAll(/(\d{4})年(\d+)月(\d+)日/g)].map((m) => `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`);
     expect(ds.length).toBeGreaterThan(0);
@@ -236,6 +236,7 @@ describe('P8 文昌位', () => {
     const r = render(<WenchangTool />);
     fireEvent.change(screen.getByLabelText(/学生生日/), { target: { value: birth } });
     fireEvent.click(screen.getByRole('button', { name: '看文昌' }));
+    await screen.findByRole('button', { name: '看文昌' }); // 算法没到时写「正在取…」，到了自己出结果
     const t = (document.querySelector('.dj-result') as HTMLElement).textContent!;
     r.unmount();
     return t;

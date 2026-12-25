@@ -401,7 +401,7 @@ describe('这一批改的', () => {
     const css = src('src/ui/dianji/toolResults.css');
     expect(/\.dj-save \.dj-share > button \{[^}]*\}/.exec(css)![0]).not.toContain('font-size');
     expect(css).toMatch(/data-fs='3'\]\) \.app \.dj-tool \.dj-save \.dj-share:is\([^{]+\{ grid-template-columns: minmax\(0, 1fr\); \}/);
-    expect(src('src/ui/dianji/toolKit.tsx')).toMatch(/<div className="pro-form"><label>怎么称呼（选填）<input /);
+    expect(src('src/ui/dianji/SaveTa.tsx')).toMatch(/<div className="pro-form"><label>怎么称呼（选填）<input /);
   });
   it('折行的按钮、拼音有行距；「可以这样用」里的行内按钮放不下能折行', () => {
     expect(src('src/ui/dianji/toolResults.css')).toContain('.app .dj-tool .dj-share > button { line-height: 1.3; }');

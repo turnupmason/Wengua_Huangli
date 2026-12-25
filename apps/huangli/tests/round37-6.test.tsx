@@ -15,7 +15,8 @@ import { Markdown, autoCut, cellLines, highlight, foldSections, foldSub, headRow
 afterEach(() => { cleanup(); localStorage.clear(); });
 const K = 'knowledge/zeri/x.md';
 const css = readFileSync(resolve('src/ui/dianji/dianjiPages.css'), 'utf8');
-const view = readFileSync(resolve('src/ui/dianji/DianjiView.tsx'), 'utf8');
+// 2026-12-25 典籍首页另成一包：翻书、检索在 DianjiBook，零碎的在 dianjiBits
+const view = ['DianjiView', 'DianjiBook', 'dianjiBits'].map((f) => readFileSync(resolve(`src/ui/dianji/${f}.tsx`), 'utf8')).join('\n');
 
 describe('简体篇不再露出「换成简体看」', () => {
   it('扩展区的字、换完长短不一的词不让后面错位', () => {
