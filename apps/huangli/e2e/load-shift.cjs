@@ -18,11 +18,11 @@ const watch = (o) => {
 /** 在页面里跑：盯住屏上中间那一行（空着就往上找），记它在画出来的每一帧里挪了多少。 */
 const stare = () => {
   const pick = () => { for (let y = innerHeight / 2; y > 0; y -= 14) { const e = document.elementFromPoint(innerWidth / 2, y); if (e?.closest('.today-page') && e.getBoundingClientRect().top > y - 60 /* 点到空白处是整块，不算一行 */) return e; } };
-  let el = pick(), y = el?.getBoundingClientRect().top; window.__m = [];
+  let el, y; window.__m = []; // 头一回也在画的时候记：半路上量到的是还没画出来的样子
   // 赶在这一帧画出来之前量：新开的 ResizeObserver 排在页面自己那个后面
   const next = () => requestAnimationFrame(() => { const r = new ResizeObserver(() => {
     r.disconnect();
-    if (el && !el.isConnected) y = (el = pick())?.getBoundingClientRect().top;
+    if (!el?.isConnected) y = (el = pick())?.getBoundingClientRect().top;
     const v = el?.getBoundingClientRect().top;
     const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 1; // 已经在页底，没得再滚：只记下，不算没过
     if (Math.abs(v - y) > 1) { window.__m.push((end ? '到底' : '') +`${Math.round(v - y)}（${el.textContent.trim().slice(0, 12)}）`); y = v; }
