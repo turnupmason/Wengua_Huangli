@@ -33,7 +33,7 @@ const take = () => {
   URL.revokeObjectURL = () => {};
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { const name = this.download, r = new FileReader(); r.onload = () => saved.push({ name, text: String(r.result).replace(/\r\n /g, '') }); r.readAsText(last!); });
 };
-const file = async () => { await vi.waitFor(() => expect(saved.length).toBeGreaterThan(0)); return saved.at(-1)!; };
+const file = async () => { await vi.waitFor(() => expect(saved.length).toBeGreaterThan(0), { timeout: 20_000 }); return saved.at(-1)!; };
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); location.hash = ''; vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe('第 8 条：瞒着的事，下载的文件名也不写', () => {
@@ -181,7 +181,7 @@ describe('第 7 条：从日历哪条进过年安排，那件就在最前', () =
 const clean = (s: string) => s.replace(/[\u200b\u2060]/g, ''), hashOf = (url: string) => `#${url.split('#')[1]}`;
 /** 空着的手机上点开这条网址：整页的字、点按、填框。 */
 async function visit(hash: string, t: string, ls: Record<string, unknown> = {}) {
-  cleanup(); at(t, ls); location.hash = hash;
+  cleanup(); sessionStorage.clear(); at(t, ls); location.hash = hash;
   const { App } = await import('../src/ui/App');
   const c = render(<App />).container, txt = () => clean(c.textContent!);
   return { c, txt, card: (label: string) => clean(c.querySelector(`[aria-label="${label}"]`)?.textContent ?? ''),

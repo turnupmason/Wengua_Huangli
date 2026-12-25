@@ -1,7 +1,7 @@
 /** 「我的」里「一年到头」：先问一句家里用还是开店开厂，一行一件，一次放进手机日历（services/yearRound.ts）。按需加载。 */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { mdOf, weekOf } from '../domain/familyDays';
+import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { addFamily, useFamily } from '../services/family';
 import { useOpen } from '../services/homeLine';
 import { putRound, readRound, roundIcs, roundRows, type Round } from '../services/yearRound';
@@ -26,7 +26,7 @@ export function YearRound() {
       <div className="home-acts" role="group" aria-label="给谁用">{NAMES.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => pick(k)}>{t}</button>)}</div>
       {kind && <>
         <ul className="home-rows">{rows.map((r) => (
-          <li key={r.key}><a href={r.hash}><b>{tidyUser(r.name)}</b><small>{tidyUser(r.date ? `${r.date.slice(0, 4) === today.slice(0, 4) ? '' : `${r.date.slice(0, 4)}年`}${mdOf(r.date)} ${weekOf(r.date)}，提前 ${r.ahead} 天说一声` : '还没定，点这里挑')}</small><small>{tidyUser(r.prep)}</small></a></li>
+          <li key={r.key}><a href={r.hash}><b>{tidyUser(r.name)}</b><small>{tidyUser(r.date ? `${r.date.slice(0, 4) === today.slice(0, 4) ? '' : `${r.date.slice(0, 4)}年`}${mdOf(r.date)} ${weekOf(r.date)}，${((n) => (n > r.ahead ? `提前 ${r.ahead} 天说一声` : n > 1 ? `还有 ${n} 天，现在就备` : '前一晚说一声'))(gap(r.date, today))}` : '还没定，点这里挑')}</small><small>{tidyUser(r.prep)}</small></a></li>
         ))}</ul>
         {kind === 'shop' && !fam.some((x) => /合同/.test(x.name)) && <div className="home-form"><label><span>{tidy('厂房、店面的合同哪天到期（选填）')}</span><DateBox type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} /></label>
           {due >= today && <div className="home-acts"><button type="button" onClick={saveDeal}>记下，提前 30 天说一声</button></div>}{err && <p role="alert">{tidy(err)}</p>}</div>}

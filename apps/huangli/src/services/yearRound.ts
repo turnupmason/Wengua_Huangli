@@ -59,10 +59,10 @@ export async function roundIcs(kind: Round): Promise<IcsDay[]> {
   const today = nowClock().day, rows = roundRows(kind, today).filter((r) => !r.put || r.date > plus(today, r.ahead));
   const fests = myFests(today), hours = await dayHours(rows.flatMap((r) => r.date || [])).catch(() => ({} as Record<string, string | undefined>));
   const url = (hash: string) => `${shareBase()}${hash}${hash.includes('?') ? '&' : '?'}from=cal`;
-  return rows.map((r): IcsDay => {
+  return rows.map((r, i): IcsDay => {
     if (!r.date) return { title: `${r.name}哪天，该定了`, date: r.ask!, morning: true, note: `${r.prep}。`, url: url(r.hash) };
     const s = fests.find((x) => x.key === r.key), at = s ? seasonHour(s, hours[r.date]) : '';
     // 别处已经放过、前一晚会响的：这里只提前几天说一声
-    return { title: r.name, date: r.date, uid: `${r.date.replace(/-/g, '')}-${r.key}-round`, ...(gap(r.date, today) > r.ahead ? { ahead: r.ahead } : {}), ...(r.put ? { quiet: true as const } : {}), note: [`先备好：${r.prep}`, at].filter(Boolean).join('。\n') + '。', url: url(r.hash) };
+    return { title: r.name, date: r.date, uid: `${r.date.replace(/-/g, '')}-${r.key}-round`, ...(gap(r.date, today) > r.ahead ? { ahead: r.ahead } : {}), ...(r.put || rows.slice(0, i).some((x) => x.date === r.date) /* 收工就定在尾牙那天的，前一晚只响一声 */ ? { quiet: true as const } : {}), note: [`先备好：${r.prep}`, at].filter(Boolean).join('。\n') + '。', url: url(r.hash) };
   });
 }
