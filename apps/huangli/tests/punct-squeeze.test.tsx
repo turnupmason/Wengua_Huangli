@@ -18,12 +18,13 @@ it('2026-12-24：各家浏览器同一套——关掉 Chrome 自己的挤压，�
   expect(css.match(/text-spacing-trim[^;}]*/g)).toEqual(['text-spacing-trim: space-all']);
   expect(css).toMatch(/html \{ text-spacing-trim: space-all; \}/);
 });
-it('行首的开括号：不断行的块以括号打头时，补的半格在块外面；整句头一个字是括号的另记', () => {
+it('行首的开括号：不断行的块以括号打头时，补的半格收在前一块里，不跟着括号走；整句头一个字是括号的另记', () => {
   const { container } = render(<p>{tidy('今天还能用：巳时、未时（9–11、13–15 点，大吉）')}</p>);
   const pad = container.querySelector('.zh')!;
-  expect(pad.closest('.alm-nw')).toBeNull(); // 放在块里会跟着括号一起折到下一行，等于没收
-  expect(pad.nextElementSibling!.textContent![0]).toBe('（');
-  expect(pad.nextElementSibling!.querySelector('.pq-l')?.textContent ?? pad.nextElementSibling!.textContent).toBe('（');
+  const box = pad.closest('.alm-nw')!; // 补的半格在前一块末尾：和括号同一块的话会跟着折到下一行，等于没收
+  expect(box.textContent).toBe('未时');
+  expect(box.nextElementSibling!.textContent![0]).toBe('（');
+  expect(box.nextElementSibling!.querySelector('.pq-l')!.textContent).toBe('（');
   const head = render(<p>{tidy('「平」是可以办、不好不坏。')}</p>).container;
   expect(head.querySelector('.pq-0')!.textContent).toBe('「');
   expect(head.querySelector('.zh')).toBeNull();

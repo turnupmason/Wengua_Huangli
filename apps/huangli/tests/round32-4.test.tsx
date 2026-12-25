@@ -29,7 +29,7 @@ const openLine = async (c: HTMLElement) => {
   let on = false;
   for (let i = 0; i < 600; i++) { // 点开的那张是分开加载的，机器忙时慢
     const b = c.querySelector<HTMLElement>('.today-picked button[aria-expanded]');
-    if (b && !on) { fireEvent.click(b); on = true; }
+    if (b && !on) { if (b.getAttribute('aria-expanded') !== 'true') fireEvent.click(b); on = true; } /* 有问话的一打开就摊着，再点是收起（34h-6） */
     if (on && c.querySelector('.next-more')?.textContent) return settle(c);
     await tick();
   }
@@ -154,8 +154,8 @@ describe('办过的事', () => {
     await page('#/today', '2026-12-26', { ...HOME, ...picked(['qiusi', '2026-12-26', '求子']) }, {
       h: 19, act: async (c) => {
         first = c.querySelector('.today-picked')!.textContent!;
-        await openLine(c); expect(c.textContent).toContain('辛苦了。下回合适：');
-        await tap(/^就记 /)(c); await settle(c); said = c.querySelector('.next-more')!.textContent!;
+        await openLine(c); expect(c.textContent).toMatch(/辛苦了。下回/);
+        await tap(/^就定 /) /* 「下回」几处同一个词（第 14 组） */(c); await settle(c); said = c.querySelector('.next-more')!.textContent!;
         expect((JSON.parse(localStorage.getItem('huangli.picked.v1')!) as Record<string, string[]>).qiusi).toHaveLength(2);
       },
     });

@@ -1134,7 +1134,7 @@ export function oftenOf(date: string, n: number, items: { e: EventId; couple?: C
         const j = judgedOf(judgeAs(e, d, couple), e, zhu, couple, tz);
         // 第六轮回归 A-04：今日「出远门」一行要说这天逢往亡、归忌（只给名目，不给理由）
         const wg = [...new Set(j.cautions.map((c) => /^(往亡|气往亡|归忌)日：/.exec(c)?.[1]).filter((x): x is string => !!x))].join('、');
-        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e), ...(j.best ? { best: j.best } : {}) } : {}), ...(isGood(j) && j.till && !NO_HOUR.has(e) ? { till: j.till } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) }, hour: hourUse(e, j, shichenOf(d, ruleOf(e), zhuFor(e, zhu, couple), couple, tz?.(d) ?? 0, e).hours, couple, undefined, endedBy(h)).say } : {}) /* 十二个时辰全看仍是会员的；hour 只给最好的一段，定好的日子前一晚提醒用（D-0040 第六节） */ };
+        return { tier: tierOf(j), ...(noHourDay(j) ? { none: true as const } : {}), ...(isGood(j) && onlyHours(j, e) ? { only: onlyHours(j, e), ...(j.best ? { best: j.best } : {}) } : {}), ...(isGood(j) && j.till && !NO_HOUR.has(e) ? { till: j.till } : {}), ...(wg ? { wg } : {}), ...(j.tzDiff ? { tzDiff: j.tzDiff } : {}), ...(why ? { j: { ...j, hours: [], cautions: j.cautions.filter((c) => !/能用/.test(c)) }, hour: ((hs) => (fixedDay(j.cautions) && !NO_HOUR.has(e) && !h ? openAt(hs, j.cautions, e).replace(/^挑/, '钟点挑') /* 照习俗定的日子：和专页、分享同一份（openAt） */ : hourUse(e, j, hs, couple, undefined, endedBy(h)).say))(shichenOf(d, ruleOf(e), zhuFor(e, zhu, couple), couple, tz?.(d) ?? 0, e).hours) } : {}) /* 十二个时辰全看仍是会员的；hour 只给最好的一段，定好的日子前一晚提醒用（D-0040 第六节） */ };
       }),
     })),
   };

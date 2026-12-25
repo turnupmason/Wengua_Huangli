@@ -46,7 +46,7 @@ async function ctx(opts) {
   await c.addInitScript(([j, hol, fs, heavy, picked]) => { if (picked) localStorage.setItem('huangli.picked.v1', picked); localStorage.setItem('huangli.fs', fs); if (heavy) localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'titou', 'qiyue', 'banjia', 'kaoshi'])); if (j) localStorage.setItem('huangli.jia.v2', j); if (hol) localStorage.setItem('huangli.holiday', JSON.stringify(hol)); }, [opts.jia ? JSON.stringify({ cur: 0, sets: [opts.jia] }) : null, opts.hol || null, FS, !!process.env.HL_HEAVY, PICKED]);
   const p = await c.newPage();
   await p.clock.setFixedTime(new Date(opts.time));
-  p.on('pageerror', (e) => fails.push(`pageerror ${p.url()} ${e.message}`));
+  p.on('pageerror', (e) => /access control checks/.test(e.message) || fails.push(`pageerror ${p.url()} ${e.message}`)); // 换页时掐掉的请求，WebKit 也报这句，不算
   return { browser, p };
 }
 const go = async (p, url) => { await p.goto(U + url, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(1500); };

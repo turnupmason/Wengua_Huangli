@@ -1,11 +1,12 @@
 // 仅今日和按事项查看时辰时使用，普通月历不加载时辰盘及其解释。
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { chosenZone, overseas, type ZiliaoHour } from '../domain/almanacShared';
 import { plainXz } from '../domain/plain';
 import { say } from '../domain/say';
+import { onDesk } from '../services/deviceZone';
 import { useJia } from '../services/jia';
 import { WhereLine, ZoneSelect } from './common';
-import { tidy } from './tidy';
+import { tidy, Zw } from './tidy';
 import { hourLead, hourWhy, jieClock, jieTag, pplText, type HourPeople, type XzName } from '../domain/hourSay';
 
 /** 时辰盘里按你家算的那几条译成白话。 */
@@ -28,15 +29,17 @@ const preOff = (h: ZiliaoHour) => jieTag(h) === '交节前，按上月';
 /** chong：冲到我家主事的人的时辰（第八轮 D4，今日页传）：格子标「冲某」、不着绿色，和下面「避开」栏、好时辰一句对上。 */
 /** far：盘上标吉、但出远门要避开的时辰（今日页传，第十轮复测 p07-6：绿框「次吉」，只扫一眼盘的人照样会踩）。 */
 /** go：填了几点出家门的，那个时辰（r08-N4：盘上不写「避开」，和盘下那句对上）。 */
-export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: { go?: string; hours: ZiliaoHour[]; caption: ReactNode; now?: string; off?: Set<string>; chong?: Map<string, string>; far?: Set<string> }) {
+/** tap：今日页点哪一格，盘下面就出那个时辰的说明；再点收起（读屏、键盘走下面「每个时辰为什么」，同一份）。 */
+export function HourClock({ hours, caption, now, off, chong: chong0, far, go, tap }: { tap?: boolean; go?: string; hours: ZiliaoHour[]; caption: ReactNode; now?: string; off?: Set<string>; chong?: Map<string, string>; far?: Set<string> }) {
   const chong = go && chong0?.has(go) ? new Map([...chong0].filter(([z]) => z !== go)) : chong0;
+  const [on, setOn] = useState(''), hit = hours.find((h) => h.zhi === on);
   const farTag = (h: ZiliaoHour) => h.zhi !== go && !!far?.has(h.zhi); // 名单在 hourSay farAvoid，一处算
   return (
     <>
       <p className="zl-cap">{tidy(caption)}</p>
-      <ol className="zl-clock" aria-label="十二时辰吉凶">
+      <ol className={`zl-clock${tap ? ' is-tap' : ''}`} aria-label="十二时辰吉凶">
         {hours.map((h) => (
-          <li key={h.zhi} data-lv={preOff(h) ? '平' : h.verdict} className={`${verdictClass(preOff(h) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) || chong?.has(h.zhi) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
+          <li key={h.zhi} data-on={h.zhi === on || undefined} onClick={tap ? () => setOn(h.zhi === on ? '' : h.zhi) : undefined} data-lv={preOff(h) ? '平' : h.verdict} className={`${verdictClass(preOff(h) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) || chong?.has(h.zhi) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === go && h.zhi !== now && <><i className="zl-now is-far" style={{ color: 'var(--mo)' }} aria-hidden="true">你走时</i><span className="sr">（你走的时候）</span></>}
             {h.zhi === now && <i className="zl-now">{h.zhi === go ? '你走时' : '现在'}</i> /* 两样写在一个小标里比格子还宽，压到隔壁；另一样写在格子里（2026-12-24） */}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
@@ -48,7 +51,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: 
             <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>
             {/* 第六轮 C-20 原写「不用」；第八轮 F20（创始人选 B）：交节前的格子写按上个月重判出来的等级（服务器已按旧月算），仍灰着、不进推荐 */}
             {/* 第九轮 D4（w1-B2）：冲到家里人的时辰格里不再写「大吉」，写「避开」 */}
-            <em>{chong?.has(h.zhi) && !preOff(h) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : preOff(h) ? <><span style={{ display: 'block', textAlign: 'center' }}>不算</span><small style={{ display: 'block', textAlign: 'center', letterSpacing: '-.04em' }}>上月{h.verdict}</small></> /* 先说不算；按上个月排的等级留作小字（D-0035 F20 选 B；N18-G、N36-E） */ : h.verdict}</em>
+            <em>{chong?.has(h.zhi) && !preOff(h) && !/凶/.test(h.verdict) ? '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : preOff(h) ? <><span style={{ display: 'block', textAlign: 'center' }}>不算</span><small style={{ display: 'block', textAlign: 'center', letterSpacing: '-.04em', font: '400 min(var(--fs-xs), 2.75vw)/1.3 var(--sn)', whiteSpace: 'normal', wordBreak: 'keep-all' }}>上月<Zw />{h.verdict}</small></> /* 先说不算；按上个月排的等级留作小字（D-0035 F20 选 B；N18-G、N36-E） */ : h.verdict}</em>
             {/* 第九轮 U6（x11-B3）：上面的小签只给眼睛看，读屏、复制在本格最后读「（冲你）」，不再像是上一格的 */}
             {/* 第十一轮 r03-7：夜里打开「现在」那格是红底「大凶」，要出门的人发怵；D-0042（r03-3）：标了跑长途避的也写 */}
             {h.zhi === now && chong?.has(h.zhi) && <small className="zl-ok is-heed">冲{chong.get(h.zhi)}</small> /* 「冲你」不被「现在」盖掉（N10-2） */}
@@ -60,11 +63,12 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: 
           </li>
         ))}
       </ol>
+      {hit && <HourList hours={[hit]} off={off} chong={chong} />}
       {/* 第四轮 O-10：时辰几点是当地钟点 */}
       {/* 第六轮 D-0023 第 14 点（O-02）：「当地」一律指手机所在地；海外替国内的家人办事，按北京时间对着办 */}
       {/* 第六轮回归 O-02（D-0023 第 14 点）：人在海外，可选办事地；选了国内，时辰、交节前后都按北京时间排，写「办事地（北京时间）」 */}
       {(overseas() || chosenZone()) && <WhereLine />}
-      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : '钟点按手机上的时间，在海外的点这里换' /* 西藏、新疆的也不用折算（N18-6） */ /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect /></details>
+      <details className="zone-settings"><summary><span>{tidy(overseas() || chosenZone() ? '更换办事地时区' : `钟点按${onDesk() ? '这台电脑' : '手机'}上的时间，在海外的点这里换` /* 西藏、新疆的也不用折算（N18-6） */ /* 2026-12-16 小白通读：国内用户不用管，先说是给谁的 */)}</span></summary><ZoneSelect /></details>
     </>
   );
 }
@@ -77,8 +81,9 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go }: 
 const HourItem = ({ open, head, children }: { open: boolean; head: ReactNode; children: ReactNode }) => (open ? <li>{head}{children}</li> : <li><details className="zl-hfold"><summary>{head}</summary>{children}</details></li>);
 /** name：「你家」项写明是谁（第四轮 C-09；选日子传，今日页没有「我家」不传）。 */
 /** rec：推荐的几个时辰（第二次回归 C-15：推荐了就不再写「介意的可避开」）。 */
-export function HourList({ hours, name, ppl, shop, rec, off }: { hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string>; /** 这件事不推荐的时辰，和时辰格子同一份。 */ off?: Set<string> }) {
-  const [jia] = useJia();
+/** chong：冲到家里谁（今日页传）：和格子上的「避开」同一句，不再写「很好」。 */
+export function HourList({ hours, name, ppl, shop, rec, off, chong }: { chong?: Map<string, string>; hours: ZiliaoHour[]; name?: XzName; ppl?: HourPeople; shop?: string; rec?: Set<string>; /** 这件事不推荐的时辰，和时辰格子同一份。 */ off?: Set<string> }) {
+  const [jia] = useJia(), shun = (h: ZiliaoHour) => !preOff(h) && !!chong?.has(h.zhi) && !/凶/.test(h.verdict);
   return (
     <ol className="zl-hours">
       {hours.map((h) => {
@@ -91,9 +96,9 @@ export function HourList({ hours, name, ppl, shop, rec, off }: { hours: ZiliaoHo
               {/* D-0021 第 6 点（C-12）：交节前的时辰标出来 */}
               {jieTag(h) && <small>{tidy(preOff(h) ? '交节前' : jieTag(h)) /* 走查 2026-12-20 C1：「按上月」由下面正文说，标题不重复 */}</small>}
               {/* 第六轮回归 C-20：整个在交节前的仍属上个月，不写「大吉」 */}
-              <em className={verdictClass(preOff(h) || off?.has(h.zhi) ? '平' : h.verdict)}>{preOff(h) ? '不算' : off?.has(h.zhi) ? '不推荐' : h.verdict}</em>
+              <em className={verdictClass(preOff(h) || off?.has(h.zhi) || shun(h) ? '平' : h.verdict)}>{preOff(h) ? '不算' : shun(h) ? '避开' : off?.has(h.zhi) ? '不推荐' : h.verdict}</em>
             </p>}>
-            <p className="zl-say">{tidy([<b>{tidy(hourLead(h, off?.has(h.zhi)).replace(/^交节前(?=按上个月算)/, '') + '：')}</b>, tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)))])}</p>
+            <p className="zl-say">{tidy([<b>{tidy(shun(h) ? `冲${chong!.get(h.zhi)}，避开；` : `${hourLead(h, off?.has(h.zhi)).replace(/^交节前(?=按上个月算)/, '')}：`)}</b>, shun(h) ? tidy(`不冲的人照「${h.verdict}」用：`) : '', tidy(hourWhy(h, name, ppl, shop, !!rec?.has(h.zhi)).replace(/。$/, !shun(h) && !preOff(h) && chong?.has(h.zhi) ? `；又冲${chong.get(h.zhi)}。` : '。'))])}</p>
             <details className="zl-hmore">
               <summary>看依据</summary>
               <p className="zl-yi">{tidy(`${h.dao}：${h.yi}`)}</p>

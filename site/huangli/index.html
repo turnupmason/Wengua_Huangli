@@ -37,8 +37,8 @@
    圆角 4 等级章、10 按钮与小格、12 卡内块、16 卡、999 标签；页边 16（宽屏 24），卡内 16（字从 33 起）；按钮高 44 字 15，主按钮高 52 字 17；能点的都不小于 44。
    例外只有四处：顶栏标志（和公司站同一个）、示例卡的大日期数字、分段选择内层圆角 8、首屏手机外框。
    先按手机写，再往宽处展开。简繁切换、段尾不剩孤字、标点挤压见页尾脚本。 */
-@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-a847f404c2.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-3192cebbf8.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WenguaSerifHeading'; src: url('/huangli/app/intro/heading-1f24923187.woff2') format('woff2'), url('/fonts/wengua-serif-heading.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'WenguaSerif'; src: url('/huangli/app/intro/body-0c04345e0f.woff2') format('woff2'), url('/fonts/wengua-serif-body.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'WenguaDot'; src: url('/huangli/app/intro/dot-e3b7af52bf.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+2022; } /* 产品名中间的「•」各处一样大（docs/site/make-dot-font.py） */
 :root {
   --xuan: #f8f5ec; --card: #fffdf7; --mo: #211f1a; --mo-2: #4a453c; --mo-3: #665f52; --rule: rgba(31, 28, 23, .1); --rule-2: rgba(31, 28, 23, .18);
@@ -1010,7 +1010,7 @@ body { text-spacing-trim: space-all; }
           <div class="opt">
             <h4>年度会员<i class="chip free">比按月约省 58%</i></h4>
             <p class="p">29.99&nbsp;美元 <small>/ 年</small></p>
-            <p class="per">一年只付一次，约合每月 2.50&nbsp;美元；按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="47" hidden>约合港币 235</span><span data-fx="MO" data-month="48" hidden>约合澳门币 242</span><span data-fx="TW" data-month="189" hidden>约合新台币 948</span><span data-fx="SG" data-month="8" hidden>约合新币 39</span><span data-fx="MY" data-month="25" hidden>约合马币（令吉） 125</span><span data-fx="CA" data-month="8" hidden>约合加元 41</span><span data-fx="AU" data-month="9" hidden>约合澳元 46</span><span data-fx="GB" data-month="£4" hidden>约合英镑 £22</span></span></p>
+            <p class="per">一年只付一次，约合每月 2.50&nbsp;美元；按年以美元扣款<span id="estimate">，<span data-fx="CN" data-month="¥40">约合人民币 ¥201</span><span data-fx="HK" data-month="47" hidden>约合港币 235</span><span data-fx="MO" data-month="48" hidden>约合澳门币 242</span><span data-fx="TW" data-month="198" hidden>约合新台币 991</span><span data-fx="SG" data-month="8" hidden>约合新币 39</span><span data-fx="MY" data-month="25" hidden>约合马币（令吉） 125</span><span data-fx="CA" data-month="9" hidden>约合加元 43</span><span data-fx="AU" data-month="9" hidden>约合澳元 46</span><span data-fx="GB" data-month="£5" hidden>约合英镑 £23</span></span></p>
             <p class="per try">包年：先填付款方式，当天不扣钱。试完自动续费，每年 29.99&nbsp;美元；不想续，第&nbsp;8&nbsp;天以前到「我的」›「我的账号」›「管理订阅」里取消，就不收钱。</p>
             <a class="btn zhu" data-try href="/huangli/app/#/pick?join=1&amp;plan=year">免费试 7&nbsp;天</a>
           </div>
@@ -1118,7 +1118,7 @@ try { if (localStorage.getItem('huangli.trial.used') === '1') document.querySele
 // <fanti>
 var FJ = '问黄历领证开业试个内单据办课价关于们这说听谁书摆别为么话诉结签约发装宝满订车后过几点门没广录费样来给认农节气对记讲里头读传东晋题许协纪诹览庆编鳌枢权选择学会凤义复继计写着张虑聪钟冲动时帮换与当矶国错间纸处坏筛荐员见针标绿级还摊梦类师愿扫营杂项财务丧坟寿殡殓论鸣诞斋宫余随笔画欢虚构带坚贞温树忧实经详亲儿输两属边报图从适条岁顺该辈现丢烫喷鹊码绍检钦镜训统运风诠诀罗转种户馆号较并连档谨语变横竖红电资设备机导数进苹钱词腊区预参币马镑细双续账阅确页准网银体暂误规则邮销买断软吗闻讯术释栏妇显钉旧医请询称识隐维链载脑将组屡补总专脉态调响终诗长灵烧驹栈浅饭远宁压钥钓鱼脚';
 var FF = '問黃曆領證開業試個內單據辦課價關於們這說聽誰書擺別為麼話訴結簽約發裝寶滿訂車後過幾點門沒廣錄費樣來給認農節氣對記講裡頭讀傳東晉題許協紀諏覽慶編鰲樞權選擇學會鳳義復繼計寫著張慮聰鐘沖動時幫換與當磯國錯間紙處壞篩薦員見針標綠級還攤夢類師願掃營雜項財務喪墳壽殯殮論鳴誕齋宮餘隨筆畫歡虛構帶堅貞溫樹憂實經詳親兒輸兩屬邊報圖從適條歲順該輩現丟燙噴鵲碼紹檢欽鏡訓統運風詮訣羅轉種戶館號較並連檔謹語變橫豎紅電資設備機導數進蘋錢詞臘區預參幣馬鎊細雙續帳閱確頁準網銀體暫誤規則郵銷買斷軟嗎聞訊術釋欄婦顯釘舊醫請詢稱識隱維鏈載腦將組屢補總專脈態調響終詩長靈燒駒棧淺飯遠寧壓鑰釣魚腳';
-var FW = '理发 理髮 登录 登入 复核 複核 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 周末 週末 重复 重複 邮箱 電郵 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
+var FW = '理发 理髮 登录 登入 复核 複核 周年 週年 三周 三週 打印 列印 委托 委託 设备 裝置 导出 匯出 导入 匯入 一周 一週 周末 週末 重复 重複 邮箱 電郵 链接 連結 注明 註明 合伙 合夥 周日 週日 周一 週一 周二 週二 周三 週三 周四 週四 周五 週五 周六 週六 服务器 伺服器';
 function toFan(s) {
   var o = '', i, w, k, c, n;
   for (i = 0; i < s.length; ) {

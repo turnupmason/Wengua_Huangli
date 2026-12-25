@@ -70,6 +70,6 @@ export function mineDays(days: DigestDay[], tier: (d: string, l: string) => stri
     if (yi.length === x.yi.length && p === x.p) return x;
     // 坐月子的不接「大事另挑」：本来就不办
     const y = { ...x, yi, p, j: yi.length ? x.j : undefined, ...(home?.yue?.(x.d) ? { ji: [] } : {}) };
-    return { ...y, t: yi.length === x.yi.length && x.t !== titleIn(x) ? x.t : titleIn(y), s: bodyOf(y) };
+    return { ...y, t: yi.length === x.yi.length && x.t !== titleIn(x) ? x.t : titleIn(y), s: home?.yue?.(x.d) ? `${x.e ?? ''}${p.s}。` : bodyOf(y) };
   });
 }
