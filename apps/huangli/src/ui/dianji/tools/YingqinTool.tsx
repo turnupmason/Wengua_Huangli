@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { yingqin, type Yingqin } from '../../../domain/yingqin';
 import { ZHI } from '../../../domain/ganzhi';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
@@ -13,7 +13,7 @@ import { useJia, yearGz } from '../../../services/jia';
 import { comingDates } from '../../../services/picked';
 import { HUN_GZ_KEY, readLocal } from '../../../services/pickArgs';
 import { Answer, More, Todo } from '../answer';
-import { cnDate } from '../Tools';
+import { cnDate } from '../toolBase';
 import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY } from '../toolKit';
 import { DateBox } from '../../DateBox';
 

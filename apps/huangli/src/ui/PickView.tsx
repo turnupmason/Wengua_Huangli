@@ -1422,7 +1422,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 那一天的结论出来后滚到它（只滚一次，之后点日历不跳）
   /** at：连上面的事名一起露出来，不切掉半行 */
   const toTop = (sel: string, at = sel) => requestAnimationFrame(() => { document.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true }); document.querySelector(at)?.scrollIntoView?.({ block: 'start' }); });
-  const toFixed = () => toTop('.pick-fixed');
+  const toFixed = () => { if (typeof document !== 'undefined') toTop('.pick-fixed'); }; // 晚 350 毫秒的那次，测试环境可能已收掉
   const [look] = useState(() => hashParam('look') === '1'); // 「3月4日也是次吉，看这天」：直接带到那天（p13d-1）
   const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus && !initial.bootFocus && !initial.back ? initial.date : '');
   // 月历和免费预告可能晚于当天的等级返回。等上方内容展开再定位，避免短屏上结论被推到底栏外。

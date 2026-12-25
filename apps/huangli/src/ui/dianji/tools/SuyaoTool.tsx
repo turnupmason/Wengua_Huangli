@@ -4,7 +4,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import { sqMarks, sqPad, sqPiece, tidy, tuck } from '../../tidy';
-import { BirthInput, ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
+import { BirthInput } from '../../JiaCard';
 import { readFamily } from '../../../services/family';
 import { exName, people } from '../../../services/ta';
 import { gzFor, jiaNames, meBirth, useJia } from '../../../services/jia';

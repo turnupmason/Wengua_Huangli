@@ -1,7 +1,7 @@
 /**
  * 「把这一天告诉家人」的竖版分享图（1080 宽 PNG，高随内容；2026-12-17 改成一页日历的样子）。只用已算出的结果与现有白话，不另加判断，不出内部用语。
  */
-import { NOTE_MAX } from './shareLimit';
+import { CARD_NOTE, NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
 import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
@@ -317,7 +317,7 @@ const JIN = '#7a5a22';
 const SANG = '#4a4a46';
 // 图上最小的字 36 号：402 宽的手机上看原图是 13.4（r14h-7，发给家里人看不清）
 /** 图底那句，图上和复制的文字里同一句（D-0047 第 48、83 条）。 */
-export const CARD_NOTE = '传统说法，只作民俗文化参考';
+export { CARD_NOTE };
 
 /** 不能放在行首的标点、不能留在行尾的开引号（第三轮 E-02：「」」「》」甩到行首）。 */
 const NO_HEAD = '，。、；：？！）」』》〉…·';
@@ -924,7 +924,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
       y = from + side / 2 - 24; say('印', font(48, true), 48, plain ? '#bbb' : '#dcbcb7', R - side, side, true);
       y = Math.max(end, from + side);
     }
-    y += 20;
+    y += 28; // 盖章处下面离字也留 4 毫米多
     say(s.basis, font(34, false, SANS), 50, '#555');
     y += 72;
     box(red, 30, 30, W - 60, y - 60, 5); box(red, 41, 41, W - 82, y - 82, 2); // 文武线框

@@ -22,6 +22,8 @@ const W = 1240;
 const H = 1754;
 const M = 90;
 const PX = 2;
+/** 盖章处四周离字至少这么远：4.5 毫米（画布 1240 点＝210 毫米），真章盖得下、印泥蹭不到字。 */
+const AIR = 27;
 const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
 const SCALE: Record<RedBlock['kind'], number> = { title: 2, to: 1.08, head: 1.25, day: 1.35, body: 1, note: 0.83, small: 0.72, seal: 1 };
 /** 单子上的墨线、盖章处：深棕，压在红纸上不跳 */
@@ -78,8 +80,10 @@ const segLen = (ctx: CanvasRenderingContext2D, { cells, kind }: Seg, f: number) 
   ctx.font = fontOf(kind, f);
   return cells.reduce((n, x) => n + cellLen(ctx, x, f * SCALE[kind]), 0);
 };
-/** 一栏的长：同一栏的几段之间空一格。 */
-const colLen = (ctx: CanvasRenderingContext2D, segs: Seg[], f: number) => segs.reduce((n, x, i) => n + (i ? f : 0) + segLen(ctx, x, f), 0);
+/** 同一栏的几段之间空一格；盖章处上面空足。 */
+const gapOf = (x: Seg, f: number) => (x.kind === 'seal' ? Math.max(f, AIR) : f);
+/** 一栏的长。 */
+const colLen = (ctx: CanvasRenderingContext2D, segs: Seg[], f: number) => segs.reduce((n, x, i) => n + (i ? gapOf(x, f) : 0) + segLen(ctx, x, f), 0);
 /** 按字号 f 排成栏：每段从新的一栏起（接着排的除外），一栏放满再换下一栏；一组格不拆到两栏（一组比一栏还长的才拆）。 */
 function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): Col[] {
   const cols: Col[] = [];
@@ -109,7 +113,7 @@ function columns(ctx: CanvasRenderingContext2D, blocks: RedBlock[], f: number): 
   }
   return cols;
 }
-const colW = (col: Col, f: number) => Math.max(...col.segs.map(({ kind }) => (kind === 'seal' ? f * 3.6 : f * SCALE[kind] * 1.55)));
+const colW = (col: Col, f: number) => Math.max(...col.segs.map(({ kind }) => (kind === 'seal' ? f * 3 + 2 * AIR : f * SCALE[kind] * 1.55)));
 
 /** 每一件（和落款）前面至少留的空，分栏线画在正中：小字（「冲猴……」）收的那栏窄，线贴着栏边会压在字上（N39g-7）。第一件前面不画线，同预览。 */
 const GAP = 0.8;
@@ -155,8 +159,9 @@ export function drawRedSheet(canvas: HTMLCanvasElement, blocks0: RedBlock[], bg 
     }
     const w = colW(col, f), cx = x - w / 2;
     let y = col.end ? H - M - colLen(ctx, col.segs, f) : M;
-    for (const [i, { cells, kind }] of col.segs.entries()) {
-      if (i) y += f;
+    for (const [i, seg] of col.segs.entries()) {
+      const { cells, kind } = seg;
+      if (i) y += gapOf(seg, f);
       const size = f * SCALE[kind];
       if (kind === 'seal') {
         // 盖章处：一方细线框，中间浅浅一个「印」

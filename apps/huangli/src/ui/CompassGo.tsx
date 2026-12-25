@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { CompassProps } from './Compass';
-import { lazyRetry, Opening } from './common';
+import { lazyRetry, Opening } from './shell';
 import { popLayer, pushLayer } from './layer';
 
 const Compass = lazyRetry(() => import('./Compass').then((m) => m.Compass), '罗盘');

@@ -2,6 +2,7 @@
  * fix14 pk5：K12（头七、冬至这类日子定了的祭拜不说「另挑」；做七分享图素色）、K14（满月酒、宴客分享带开席一行；搬家等分享带好时辰）、
  * K23（分享图印章只按等级，提醒放正文）。只改说法，不改等级。
  */
+import { folkElse, folkGo } from '../src/domain/calendarShare';
 import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,7 +12,6 @@ import { COUPLE_EVENTS, FOR_WHO, pickArgs } from '../src/services/pickArgs';
 import { shareFam, type Jia } from '../src/services/jia';
 import { EVENT_LIST, isGood, tierOf, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 import { xzOwners } from '../src/domain/plain';
-import { folkElse, folkGo } from '../src/domain/calendarShare';
 import { lateHead } from '../src/domain/rank';
 import { babyDayHours, banquetLine, dayShareLines, fixedDay, heedItems, hourHeed, jieLingOf, shareText, type DayShareOpts } from '../src/domain/share';
 import { hourWhy, mindOf } from '../src/domain/hourSay';
@@ -155,6 +155,7 @@ describe('K23 分享图印章只按等级', () => {
           const img = shareImageContent({ date: d.date, eventLabel: id, judged: d, ev: id });
           const seal = sealOf(img.tier, img.flatDown, img.late, img);
           expect(['好日子', '可以办', '照常办']).toContain(seal.text);
+          if (/^(kaoshi|qiuyi|shangren)$/.test(id)) { expect(img.lines[0]).toBe('照定好的时间去'); continue; } // 第三十三批第 11 组：钟点是别人定的，不说几点能用（D-0042）
           expect(img.lines.join('\n')).toMatch(/以后能用|交节|没有能用的时辰|只有[^；\n]+能用/);
           lateN++;
         }
@@ -188,7 +189,7 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
     expect(pv).toContain('按节令照习俗当天办');
     expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing || go ? '' : 'is-ji'"); // 第十一轮 D-0039：考试等照常去的也不用红底
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl || goAnyway(event, '', goName) ? '' : 'is-ji'");
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/good \? 'is-yi' : jl \|\| goAnyway\(event[^)]*\) \? '' : 'is-ji'/);
   });
 });
 

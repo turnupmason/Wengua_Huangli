@@ -139,10 +139,11 @@ describe('B2-09 分享升降一句按先后、写到哪一等；配合说人话'
   });
   it('x3 求医：分享不推时辰，和详情同一句「看病的时辰听医院安排」，不说和我相刑', () => {
     const o = opts('qiuyi', '2026-12-17', undefined, { gz: '戊寅' });
-    const t = shareText(o);
+    expect(shareText(o)).toContain('照定好的时间去'); // 号是别人定的（D-0042）
+    const t = shareText({ ...o, own: true });
     expect(t).toContain(QIUYI_HOURS);
     expect(t).not.toMatch(/相刑，只作提醒|时辰按/);
-    expect(pickSource).toContain("ev !== 'qiuyi') { q.set('hs', hs)");
+    expect(pickSource).toMatch(/ev !== 'qiuyi'[^)]*\) { q\.set\('hs', hs\)/);
   });
   it('x5 这个月相冲：说冲谁的生肖，不说「和家里人的配合有一处小不合」', () => {
     const j = day('banjia', '2027-01-23', undefined, { gz: '辛未', nv: '癸酉', shan: '子' });

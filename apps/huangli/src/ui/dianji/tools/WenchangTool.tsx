@@ -3,9 +3,9 @@
  */
 import { useRef, useState, type ReactNode } from 'react';
 import { Nw, tidy } from '../../tidy';
-import { retryAll, useNetOnce } from '../../common';
+import { retryAll, useNetOnce } from '../../shell';
 import { CompassGo } from '../../CompassGo';
-import { ZhDate } from '../../JiaCard';
+import { ZhDate } from '../../JiaParts';
 import { mainZhi, nextZhiDays, wenchang, type Wenchang } from '../../../domain/wenchang';
 import { Answer, More, Todo } from '../answer';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
