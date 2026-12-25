@@ -29,7 +29,7 @@ import { bestHours, farAvoid, farHour, farRowSay, isDayHour, jieClock, jieTag, r
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { shareHref } from '../domain/shareLink';
 import { currentLang } from '../domain/fanti';
-import { festOpen, hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
+import { WEST, festOpen, hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/todayShare';
 import { EVE_ONLY, flatGo, goneToday, hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, folkLead, isSang, laoJi, noTravel, starPlain, jiesuRest, taishenSay } from '../domain/plain';
@@ -37,7 +37,7 @@ import { mournYear } from '../services/family';
 import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
-import { AlmanacLeaf, Books, WEST } from './AlmanacLeaf';
+import { AlmanacLeaf, Books } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import { CompassGo } from './CompassGo';

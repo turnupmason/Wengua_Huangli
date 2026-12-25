@@ -2033,8 +2033,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       }}>
         {!pickerOpen && <PickChanges event={event === 'all' ? undefined : event} hide={!!swapOld} /> /* D-0039 第 3 条；先看整月的也说（r36f-1） */}
       {/* 免费发出来的链接（r12-N2）：发的人已经定了的，先说这一句，不让人只看见「大事另挑日子」 */}
-      {shared && !fixedLink && !snap && selected === initial.date && event === initial.event && <p className="alm-state" role="status">{tidy(`朋友发给你的日子：${md(initial.date!)}，${dayName(event as EventId, evL)}。${shared === '2' ? '朋友那边按自己家算过，这里没算，等级会不一样。' : ''}`)}</p>}
-      {fixedLink && onLink && selected! < todayStr && <p className="alm-state" role="status">{tidyUser(`发给你的人定的是这天：${md(selected!)}，${dayName(event as EventId, evL)}。已经过了。`)}</p>}
+      {shared && !fixedLink && !snap && selected === initial.date && event === initial.event && <p className="alm-state" role="status" style={{ marginBottom: 14 }}>{tidy(`朋友发给你的日子：${md(initial.date!)}，${dayName(event as EventId, evL)}。${shared === '2' ? '朋友那边按自己家算过，这里没算，等级会不一样。' : ''}`)}</p>}
+      {fixedLink && onLink && selected! < todayStr && <p className="alm-state" role="status" style={{ marginBottom: 14 }}>{tidyUser(`发给你的人定的是这天：${md(selected!)}，${dayName(event as EventId, evL)}。已经过了。`)}</p>}
       {snap && (
         <div className="alm-snap" role="note">
           {/* 第四轮 E-03：发给朋友、合伙人、师傅的也有，不写「家里人」 */}
@@ -2075,8 +2075,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {snapOk && <p className="alm-src">{tidy([snapBasis, snapMove, mineShown || !member ? '。' : '；为什么是这一天，往下看。' /* 第十一轮 r38-1：免费的往下看不到各书理由，不许诺 */])}</p>}
               {/* 第四轮 E-01、E-13：打开时按你这里重算对照，不一样就说为什么 */}
               {snapOk && snapCheck && <p className={snapCheck.warn ? 'alm-state is-error' : 'alm-src'} role={snapCheck.warn ? 'alert' : undefined}>{tidy(snapCheck.text)}</p>}
-              {/* 2026-12-14（交互自查）：换了日子或事项后，这句和按钮说的已不是下面那一天；改成回到分享的那天 */}
-              {selected === snap.date && event === snap.event && <p className="alm-src">下面的黄历是这一天通用的宜忌（不论办什么事）。</p>}
             </>
           )}
           <div className="alm-snap-acts">

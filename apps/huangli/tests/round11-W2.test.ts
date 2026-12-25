@@ -16,7 +16,7 @@ import { chongPartners, partnerLabel, type Jia } from '../src/services/jia';
 import { parseRoute } from '../src/ui/App';
 
 const TODAY = '2026-12-22', NOW = new Date(`${TODAY}T04:00:00Z`);
-const html = (p: string) => { const r = zeriPage(`/zeri/${p}`, false, NOW); expect(r.status, p).toBe(200); return r.html.replace(/<span class="nw">([^<]*)<\/span>/g, '$1'); };
+const html = (p: string) => { const r = zeriPage(`/zeri/${p}`, false, NOW); expect(r.status, p).toBe(200); return r.html.replace(/<span class="nw">([^<]*)<\/span>|<small>(\d{4}年)<\/small>/g, "$1$2"); };
 const pad = (n: string) => n.padStart(2, '0');
 type Said = { date: string; tier: string; only: string };
 /** 页面上每个「某月某日（周几）＋等级章」：答案卡的大日期、一行一天的列表、十二生肖的格子（第三十三批 7.05 改版）。 */

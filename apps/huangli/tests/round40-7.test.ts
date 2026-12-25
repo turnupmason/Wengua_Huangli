@@ -5,7 +5,11 @@ import { Solar } from 'lunar-javascript';
 import { describe, expect, it } from 'vitest';
 import { eventMonth, teaserOf } from '../server/almanac';
 import { duizhaoOf } from '../server/duizhao';
-import { RATING_BOOKS, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
+import { gengxinPage } from '../server/gengxin';
+import { appPage } from '../server/sharePage';
+import { FUNC, TERMS, typeset } from '../server/typeset';
+import { nextDay, zeriPage } from '../server/zeri';
+import { RATING_BOOKS, TIERS, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 import { bookRows, bookTally } from '../src/domain/booksSay';
 import { BOOKS } from '../src/domain/dianjiBooks';
 
@@ -59,5 +63,80 @@ describe('首屏答案卡「几部书说可以」：和点进去看到的同一�
   it('页面把这句单放一行，没有的（结婚、领证、出错）空着', () => {
     expect(page).toContain('<span class="ask-b"></span>');
     expect(page).toContain("el('b').textContent = b || ''");
+  });
+});
+
+describe('择吉专页（第三十三批重做）', () => {
+  const NOW = new Date('2026-12-25T02:00:00Z'), strip = (h: string) => h.replace(/<(style|script)[\s\S]*?<\/\1>|<[^>]+>/g, '');
+  const html = zeriPage('/zeri/banjia', false, NOW).html;
+  it('不拆的词两张表和介绍页一字不差；排字只加标签，不改字', () => {
+    const at = (k: string) => new Function(`return ${new RegExp(`var ${k} = ('[\\s\\S]*?');\\n`).exec(page)![1]}`)() as string;
+    expect(TERMS).toBe(at('T'));
+    expect(FUNC).toBe(at('F'));
+    for (const h of [html, gengxinPage(false), zeriPage('/zeri/', false, NOW).html]) expect(strip(typeset(h))).toBe(strip(h));
+  });
+  it('盖「宜」的章数就是下面说的几部书；大日期和等级同一个答案', () => {
+    const card = html.split('class="card ans"')[1].split('</section>')[0];
+    expect(card.match(/<i>宜<\/i>/g)).toHaveLength(Number(/(\d) 部书说可以/.exec(card)![1]));
+    expect(card).toContain('1月23日（周六）');
+  });
+  it('字号、圆角只用定好的几种；繁体不用 PMingLiU', () => {
+    const css = /<style>([\s\S]*?)<\/style>/.exec(html)![1];
+    expect([...new Set([...css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![13, 14, 15, 17, 18, 20, 24, 28, 34].includes(n))).toEqual([]);
+    expect([...new Set([...css.matchAll(/border-radius:(\d+)px/g)].map((m) => Number(m[1])))].filter((n) => ![4, 10, 12, 16].includes(n))).toEqual([]);
+    expect(css).not.toContain('PMingLiU');
+  });
+  it('日子改不了的先说照常去，不当面写今天凶；祭灶先说小年', () => {
+    for (const [e, say] of [['kaoshi', '照常去考'], ['qiuyi', '照常去'], ['shangren', '照常去报到'], ['chuxing', '照常走']]) {
+      const t = strip(zeriPage(`/zeri/${e}`, false, NOW).html);
+      expect(t.indexOf(say), e).toBeGreaterThan(0);
+      expect(t.indexOf(say), e).toBeLessThan(t.indexOf('八部古书怎么说'));
+      expect(t, e).not.toMatch(/今天12月25日（周五）大?凶/);
+    }
+    const j = strip(zeriPage('/zeri/jizao', false, NOW).html);
+    expect(j.indexOf('小年祭灶')).toBeLessThan(j.indexOf('八部古书怎么说'));
+  });
+});
+
+describe('朋友点开的分享链接：黄历没下载完、没有脚本时也看得懂', () => {
+  it('写哪天、什么事、好不好，一个主按钮，再给一页不用脚本的', () => {
+    const h = appPage(new URL('https://x/s/kaiye/2027-02-09'))!.html, body = h.split('<body>')[1];
+    for (const x of ['朋友发给你的日子：开业', '2027年2月9日（周二）', '>大凶<', '/huangli/app/#/pick?e=kaiye&amp;m=2027-02&amp;d=2027-02-09', '/huangli/zeri/kaiye']) expect(body).toContain(x);
+    expect(body.match(/class="btn"/g)).toHaveLength(1);
+    expect(appPage(new URL('https://x/s/today/2026-12-25'))!.html).toContain('朋友发给你的黄历');
+  });
+});
+
+describe('专页发到微信里的小图（7.04）', () => {
+  const card = (u: string) => /og:image" content="([^"]*)"/.exec(zeriPage(u, false, new Date('2026-12-24T04:00:00Z')).html)![1];
+  it('写的就是标题里那一天、那一等；目录页、写错的地址用总图', () => {
+    for (const u of ['/zeri/banjia', '/zeri/banjia/2027-02', '/zeri/jiaqu/2027-01']) {
+      const h = zeriPage(u, false, new Date('2026-12-24T04:00:00Z')).html, [, m, d, t] = /\/s\/card\/\d{4}-(\d\d)-(\d\d)-(\d|x)\.png$/.exec(card(u))!;
+      expect(h, u).toContain(`${+m}月${+d}日`);
+      if (u.includes('jiaqu')) expect(t).toBe('x'); else expect(h, u).toContain(`>${TIERS[+t]}<`);
+    }
+    for (const u of ['/zeri/', '/zeri/nope']) expect(card(u)).toBe('https://wengualabs.com/huangli/img/og.png');
+  });
+});
+
+describe('过节那天分享「今日」（7.07，走查 r38h）', () => {
+  const title = (d: string) => /<title>([^<]*?) · 问卦/.exec(appPage(new URL(`https://x/s/today/${d}`))!.html)![1].split('黄历：')[1];
+  it('标题先说节日，不拿「大事另挑日子」去发；平常日子照旧', () => {
+    expect(title('2026-12-25')).toBe('圣诞节，和家里人、朋友聚一聚');
+    expect(title('2027-02-06')).toBe('春节，拜年、走亲戚照常');
+    expect(title('2027-09-15')).toBe('中秋，赏月、吃月饼、一家团圆');
+    expect(title('2026-12-31')).toBe('大事另挑日子，平常事照常');
+  });
+});
+
+describe('按事看吉日目录右边那个日子（7.05）', () => {
+  const T = { tier: '上吉' as const, date: '2027-01-02' }, none = { top: 0, flat: 0 }, day = { tier: '平' as const };
+  it('快照另存的那天先用；三个月里没有好日子又没存的不乱写；祭灶照小年', () => {
+    const months = [none, none, { ...none, flat: 1, best: { date: '2027-02-17', tier: '平' } }] as never;
+    expect(nextDay('dongtu', { day, months, ans: { date: '2027-03-06', tier: '次吉' } })).toEqual({ date: '2027-03-06', tier: '次吉' });
+    const all = { jizao: { day, months, ans: T }, dongtu: { day, months, ans: { date: '2027-03-06', tier: '次吉' as const } } };
+    const t = zeriPage('/zeri/', false, new Date('2026-12-24T04:00:00Z'), undefined, all).html.replace(/<style>[^]*?<\/style>/, '').replace(/<[^>]+>/g, '');
+    expect(t).toMatch(/1月30日小年/);
+    expect(t).toMatch(/3月6日次吉/);
   });
 });

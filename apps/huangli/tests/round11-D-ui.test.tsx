@@ -76,7 +76,7 @@ describe('解梦：我的梦、朋友的链接、孕妇（r21-7、r38-2、r40-2�
   it('朋友的链接：先看朋友的梦，不扣次数、不记进我的梦', async () => {
     location.hash = `#/tuisuan/jiemeng?from=1&q=${encodeURIComponent('掉牙')}`;
     render(<Tools id="jiemeng" trial />);
-    await screen.findByText(whole(/朋友梦见掉牙/), undefined, { timeout: 15000 });
+    await screen.findByText(whole(/朋友分享给你的梦/), undefined, { timeout: 15000 });
     expect(localStorage.getItem('huangli.toolTrial')).toBeNull();
     expect(localStorage.getItem('huangli.dreams')).toBeNull();
   }, 30000);

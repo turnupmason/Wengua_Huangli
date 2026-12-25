@@ -152,7 +152,7 @@
 - 配色与主按钮照 `apps/huangli/src/app.css`：顶栏、首屏、页脚墨绿 `#1d2c28`；主按钮浅底上墨绿底米白字，墨绿底与深色里米白底墨字，圆角 10。官网（原仓库）同一套，改色要两边一起改。
 - 图：`docs/site/site-shots.cjs`（App 截图，简体、繁体 × 浅色、深色，文件名 `名[-fan][-dark].webp`；深色由 `<picture>` 按系统或 App 里选的深浅色换）→ `docs/site/shots-to-webp.py`（转 webp，分享图缩到 720 宽）→ `docs/site/og-shot.cjs`（分享卡）→ 繁体字表（`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`）→ `apps/huangli/scripts/build-intro-fonts.py`（子集字体；要在字表之后，繁体字也收进去；旧哈希的 woff2 手动删；2026-12-24 起字体里不写当前时间，页面用字没变时重跑，文件名里的哈希不变）。
 - 分享图三张 `card-*.webp`（就是 App 里点「分享图片」出来的那张）也由 `site-shots.cjs` 拍：分享图样式改了要重拍，`ONLY=card-xiaoliuren,card-jiemeng,card-today`。重拍后图高会变，页面里 `<img>` 的 `height` 跟着改（`tests/site-facts.test.ts` 会核；2026-12-24 合主线后重拍了小六壬、解梦两张：720×862、720×941）。产品名中间的「•」是单独的小字体 `dot-*.woff2`（`docs/site/make-dot-font.py`），介绍页和按事看吉日页共用。
-- 分享卡 `img/og.png`（1200×630；介绍页、`apps/huangli/index.html`、按事看吉日页 `server/zeri.ts` 共用一张，改了三处的 `og:image:alt` 要跟着看一眼）：`cd apps/huangli && node ../../docs/site/og-shot.cjs <官网仓库>/apps/mobile/public/fonts`。要两样字体：标题宋体 `wengua-serif-heading.woff2` 从传入的官网 fonts 目录读（不进本仓库）；产品名中间的「•」读本仓库 `site/huangli/dot-*.woff2`（原来要官网目录里的 `wengua-dot-heading.woff2`，那一份本来就是从这里抄过去的，旧基线的官网检出里没有，所以改成直接读本仓库的）。出完亲眼看一遍图。2026-12-24 起图上多一行「八部古书合看，每个结论都有出处」。
+- 分享卡 `img/og.png`（1200×630；介绍页、`apps/huangli/index.html`、按事看吉日的目录页共用一张；每件事、每个月的页面 2026-12-24 起用写着那天日期和等级的 `/huangli/app/s/card/<日期>-<等级>.png`，和分享链接同一种，由同一个 Worker 出，改了三处的 `og:image:alt` 要跟着看一眼）：`cd apps/huangli && node ../../docs/site/og-shot.cjs <官网仓库>/apps/mobile/public/fonts`。要两样字体：标题宋体 `wengua-serif-heading.woff2` 从传入的官网 fonts 目录读（不进本仓库）；产品名中间的「•」读本仓库 `site/huangli/dot-*.woff2`（原来要官网目录里的 `wengua-dot-heading.woff2`，那一份本来就是从这里抄过去的，旧基线的官网检出里没有，所以改成直接读本仓库的）。出完亲眼看一遍图。2026-12-24 起图上多一行「八部古书合看，每个结论都有出处」。
 
 
 | 文案 | 依据 |
