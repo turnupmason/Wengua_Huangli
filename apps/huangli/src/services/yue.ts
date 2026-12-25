@@ -24,10 +24,10 @@ const daysOf = (ym: string) => Array.from({ length: new Date(Date.UTC(Number(ym.
 const weekend = (d: string) => /[六日]/.test(weekOf(d));
 export async function yueOf(z: string, months: string[], who = '你', from = nowClock().day): Promise<YueMonth[]> {
   const s = loadStore(), rows = homeYear(from, s.sets[s.cur] ?? {}).flatMap((x) => x.rows);
-  // 好日子和月历同一处：黄道日、能办的事不少、不冲他、不是过年和祭祖那几天；周末在前，一个月先挑四天去核「吉利的一天」
+  // 好日子和月历同一处：黄道日、能办的事不少、不冲他、不是过年和祭祖那几天、不是 1 号（晚上 8 点才响，已经过了）；周末在前，一个月先挑四天去核「吉利的一天」
   const cells: Record<string, string[] | undefined> = {};
   const jq: Record<string, { date: string; name: string } | undefined> = {}, fest = new Set(rows.filter((r) => r.kind === 'fest' && /^(除夕|大年初一|正月初[二三]|清明|中元)/.test(r.title)).map((r) => r.date)); // 过年那几天、上坟祭祖那天不叫人排事
-  const take = async (ym: string) => { cells[ym] = await fetchMonth(ym).then((xs) => { const q = xs.find((c) => c.date.startsWith(ym) && c.subKind === 'jq'); jq[ym] = q && { date: q.date, name: q.sub }; return xs; }).then((xs) => xs.filter((c) => c.date.startsWith(ym) && c.date >= from && c.huangdao && !c.baishi && !c.soft && CHONG(dayGz(c.date)[1]) !== z && !fest.has(c.date)).map((c) => c.date)).then((xs) => [...xs.filter(weekend), ...xs.filter((d) => !weekend(d))].slice(0, 4), () => undefined); };
+  const take = async (ym: string) => { cells[ym] = await fetchMonth(ym).then((xs) => { const q = xs.find((c) => c.date.startsWith(ym) && c.subKind === 'jq'); jq[ym] = q && { date: q.date, name: q.sub }; return xs; }).then((xs) => xs.filter((c) => c.date.startsWith(ym) && c.date >= from && c.huangdao && !c.baishi && !c.soft && CHONG(dayGz(c.date)[1]) !== z && !fest.has(c.date) && !c.date.endsWith('-01')).map((c) => c.date)).then((xs) => [...xs.filter(weekend), ...xs.filter((d) => !weekend(d))].slice(0, 4), () => undefined); };
   // 三个月三个月取，不一下子压 12 个；手机里只存得下 6 个月，从远到近，近的留得住
   for (let i = months.length; i > 0; i -= 3) await Promise.all(months.slice(Math.max(0, i - 3), i).map(take));
   const ok = await goodOf(Object.values(cells).flatMap((x) => x ?? []));
@@ -59,6 +59,7 @@ export function yueTitle(m: YueMonth, who = '你'): string {
 }
 export async function yueIcs(z: string, who = '你'): Promise<IcsDay[]> {
   const now = nowClock(), xs = await yueOf(z, yueMonths(now.day, now.h), who, now.day);
+  if (xs.some((m) => !m.good)) throw new Error('好日子没取全'); // 这份要用一年，缺了好日子的不发，钮上请他再点一次
   return xs.map((m, i): IcsDay => {
     const said = (r: { date: string; name: string }) => `${day(r.date)}${r.name}`;
     return {

@@ -80,7 +80,7 @@ export const errText = (e: unknown, what: string) =>
  * 第六轮 M-01：网络层偶发失败（WebKit「rewinding of the data stream」、复用了已断开的连接）先自动再取一次，再不行才报错；
  * 设备说断网了不重试；服务器答了错（4xx、5xx）不重试。
  */
-async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
+export async function fetchAgain(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
   } catch (e) {
