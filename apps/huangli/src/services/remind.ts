@@ -10,7 +10,7 @@ import { follow } from '../domain/fanti';
 import { anyOn, MAX_NOTICES, notices, yaName, type RemindSet } from '../domain/remind';
 import { isYa } from '../domain/ya';
 import type { Talk } from '../domain/talk';
-import { plus } from '../domain/familyDays';
+import { dayOf, plus } from '../domain/familyDays';
 import { weekNotes } from '../domain/weekNote';
 import { duoNotes } from '../domain/duo';
 import { bigDay, farElder, meetOf, meetTa, outOn } from './meet';
@@ -53,7 +53,7 @@ export function saveRemind(r: RemindSet) {
 }
 /** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过、fest 立碑或忌日过后问清明、中元；set 初一十五、拜的神刚设好，当晚几点响一次报个到（N15-3）。 */
 const ASKED = 'huangli.askremind.v1';
-type Asked = 'picked' | 'daily' | 'cut' | 'birth' | 'due' | 'fest' | 'set' | 'setk' | 'see';
+type Asked = 'picked' | 'daily' | 'cut' | 'birth' | 'due' | 'fest' | 'set' | 'setk';
 export function asked(): Partial<Record<Asked, string>> { try { return JSON.parse(localStorage.getItem(ASKED) ?? '{}') ?? {}; } catch { return {}; } }
 export function setAsked(k: Asked, v: string) { try { localStorage.setItem(ASKED, JSON.stringify({ ...asked(), [k]: v })); } catch { /* 记不下，下次再问一回 */ } }
 /** 手机没让发通知时照实说的一句：字在 platform.ts，这里照旧给出去。 */
@@ -95,7 +95,7 @@ function setNote(r: RemindSet, at: string, all: { date: string; what: string; k:
 export async function firstEve(p: Pick<RemindSet, 'moon' | 'ya' | 'gods'>): Promise<string> {
   const now = new Date(), today = ymd(now), m = await import('../domain/lunarNext');
   const eve = (p.gods ? m.shenDays(p.gods, today) : m.moonDays(today, p.ya ? isYa : undefined)).map((x) => ymd(new Date(Date.parse(`${x.date}T12:00:00`) - 864e5))).filter((d) => d > today || (d === today && now.getHours() < 20)).sort()[0] ?? today;
-  return eve === today ? '今晚 8 点' : `${Number(eve.slice(5, 7))}月${Number(eve.slice(8))}日晚上 8 点`;
+  return eve === today ? '今晚 8 点' : `${dayOf(eve, today)}晚上 8 点`;
 }
 /** 已经允许通知、又自己记下家人生日的，默认到日子说一声（N14-1）；只替他开一次，关掉以后不再开。没允许的不动。 */
 export async function birthOn(): Promise<void> {

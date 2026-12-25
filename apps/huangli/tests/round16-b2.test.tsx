@@ -2,6 +2,8 @@
  * fix16 B2（第七轮修复后回归 regress9）：分享、落地页、免费预告、只看周末和假日、假日地区。
  * 只改说法与假日表，不改等级、不改规则集、不重做基线。每条原资料走一遍，再换资料；同一天分享文字、落地页、详情、免费预告对比。
  */
+import { readFileSync } from 'node:fs';
+import { rowSay, type CardOpts, type CardRow } from '../src/domain/pickCard';
 import { pickSource } from './pickSource';
 import { StrictMode } from 'react';
 import { render, screen } from '@testing-library/react';
@@ -13,7 +15,6 @@ import { REGIONS } from '../src/domain/holidayTables';
 import { tierTrace } from '../src/domain/plain';
 import { QIUYI_HOURS, clockSay, dayShareLines, heedFromCodes, heedItems, shareText, snapChongLine, tierLine, type DayShareOpts } from '../src/domain/share';
 import { PickView, type PickRoute } from '../src/ui/PickView';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { whole } from './whole';
 import { byText } from './textMatch';
@@ -76,7 +77,7 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
     expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月不是新娘的大利月，已降一等' /* r14h-1：不写对谁不利 */, '这一年有老讲究说新人宜缓，讲究的先问长辈', '这天和新郎（属鼠）生肖相害，已降一等']);
-    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈', '这个月不是新娘的大利月' /* r14h-1 */]);
+    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈', '这个月不是新娘的大利月' /* r14h-1：不写对谁不利 */]);
   });
 });
 
@@ -164,7 +165,13 @@ describe('B2-08 免费预告', () => {
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
     expect(pickSource).toContain("是好处；${/^这个月/.test(downWhat) ? '' : '这天'}${downWhat}，是老讲究${evened ? '，好坏相抵' : ''}"); // 第九轮二遍回归 N-C：「这个月…」前不加「这天」 // 第九轮 D5（z7-B2）：只在真回到不看家里那一等时说相抵
   });
-  // a（w5）「没另给周末的，说最好那天就在周末」：第三十三批改在结论卡那一行写「也是周末」，看页面：round40-2「原来读源码找字样的几条」
+  it('a（w5）：最好那天就在周末的说一声；不在周末的，另列最近的周末好日子', () => {
+    // c7a9865c 选日子重排：原来单写一句「这天正是周末。」「这个月周末没有好日子」，现在并进结论卡每行的小字和「最近的周末好日子」那一行
+    const o = { today: '2026-12-25', weekend: (d: string) => [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay()) } as CardOpts, row = (date: string) => ({ day: { date, tier: '上吉' }, tags: ['最近的好日子'] }) as unknown as CardRow;
+    expect(rowSay(row('2026-12-26'), o)).toContain('也是周末');
+    expect(rowSay(row('2026-12-28'), o)).not.toContain('周末');
+    expect(readFileSync('src/domain/pickCard.ts', 'utf8')).toContain('的周末好日子');
+  });
   it('b（y3）：出行不写「你家大人」，写是哪两位', () => {
     expect(pickSource).toContain("(zhu.who?.join('、') ?? '我家大人')");
   });

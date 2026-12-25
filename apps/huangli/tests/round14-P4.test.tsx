@@ -80,7 +80,7 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
 describe('打疫苗：过了那天首页接着问', () => {
   const ls = { 'huangli.picked.v1': { qiuyi: '2026-12-22' }, 'huangli.picked.info.v1': { 'qiuyi|2026-12-22': { n: '打疫苗', a: '2026-12-20' } } };
   it('问「打了吗？」，按钮「打了」「改天打」；点了说打完了，问下一针，再给往后几天', async () => {
-    const t = await face('#/today', { ls, act: async (c) => { await tap(/昨天打疫苗，打了吗？/)(c); await vi.waitFor(() => expect(c.textContent).toMatch(/改天打/), 8000); }, tag: '点开问话' });
+    const t = await face('#/today', { ls, act: async (c) => { /* 有问话的一打开就摊着，不用点（34h-6） */ await vi.waitFor(() => expect(c.textContent).toMatch(/改天打/), 8000); }, tag: '点开问话' });
     expect(t).toMatch(/昨天打疫苗，打了吗？/);
     expect(t).toMatch(/打了\n改天打/);
     expect(hit(t, /顺利|小插曲/)).toEqual([]);

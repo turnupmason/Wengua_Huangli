@@ -38,9 +38,9 @@ async function page(d: string, onPick: (e: string, d?: string) => void = () => {
 }
 
 describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
-  it('在日期卡里、宜忌正下面（第十一轮首屏版面：先看得到宜忌第一行），标题在格子上方，「查别的事」就在标题旁', async () => {
+  it('在宜忌下面第二张卡里打头（1.33：牌讲这天，这张讲他自己的事），标题在格子上方，「查别的事」就在标题旁', async () => {
     const c = await page('2026-12-22');
-    const hero = c.querySelector('.leaf .today-hero')!;
+    const hero = c.querySelector('.today-own .today-hero')!;
     const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(before(c.querySelector('.leaf-sum')!, hero)).toBe(true);
     expect(before(c.querySelector('.leaf-yiji')!, hero)).toBe(true);
@@ -55,7 +55,7 @@ describe('常看的几件（p11-13、p39-4、p28-1、p31-8、p01-8）', () => {
     expect(cells).toHaveLength(3); // 搬家看过、定过才摆（N07-7）
     for (const x of cells) expect(x.textContent).not.toMatch(/凶/);
     const hair = cells.find((x) => x.textContent!.startsWith('理发'))!;
-    await waitFor(() => expect(hair.textContent).toBe('理发27日次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
+    await waitFor(() => expect(hair.textContent).toBe('理发27日 次吉')); // 最近能挑的日子另取一次，标题先出来、日子后到（机器忙时偶尔读到「理发…」）
     expect(hair.getAttribute('aria-description')).toContain('合看是不宜'); // 第十一轮 r02-5：理发这类小事不写「凶」
     fireEvent.click(hair);
     expect(pick).toHaveBeenCalledWith('titou', '2026-12-27');
@@ -72,16 +72,16 @@ describe('分享（p38-8、p38-9）', () => {
   it('同一时区打开朋友的链接不写时区，不同才说明', async () => {
     const here = workOffset('2026-12-22');
     location.hash = `#/today?d=2026-12-22&off=${here}`;
-    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你 12月22日 的黄历。');
+    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你 12月22日 的黄历。冬至：做冬、拜祖先照常，一家团圆。'); // 过节那天带上节日那句（38h-1）
     location.hash = `#/today?d=2026-12-22&off=${here - 60}`;
     const t = (await page('2026-12-22')).querySelector('.today-note')!.textContent!;
-    expect(t).toMatch(/^朋友分享给你 12月22日 的黄历。分享的人那边.*重排，结果可能不同/);
+    expect(t).toMatch(/^朋友分享给你 12月22日 的黄历。冬至.*分享的人那边.*重排，结果可能不同/);
     expect(t).toContain('改办事地时区');
   });
-  it('分享紧跟日期卡，宜忌下面也有一个「分享」能点过去', async () => {
+  it('分享只有一处，在老讲究后面（1.33：同一个去处只出现一次）', async () => {
     const c = await page('2026-12-22');
-    expect(c.querySelector('.leaf')!.closest('.today-main > *')!.nextElementSibling!.id).toBe('today-share');
-    expect(c.querySelector('.leaf-below .leaf-fang-row')!.textContent).toContain('分享');
+    expect(c.querySelector('.today-side')!.lastElementChild!.id).toBe('today-share');
+    expect([...c.querySelectorAll('button')].filter((x) => x.textContent!.startsWith('分享图片'))).toHaveLength(1);
   });
 });
 
@@ -91,7 +91,7 @@ describe('时辰盘（p07-6）', () => {
     const days = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 11, 22 + i)).toISOString().slice(0, 10));
     for (const d of [days.find(odd)!, days.find((x) => !odd(x))].filter((x): x is string => !!x)) {
       const c = await page(d);
-      await waitFor(() => expect(c.querySelector('.today-hours')!.textContent).toContain('这个盘是平常办事用的'));
+      await waitFor(() => expect(c.querySelector('.today-hours')!.textContent).toContain('平常办事看这个盘'));
       expect(c.querySelector('.today-hours')!.textContent!.includes('标「长途避」的')).toBe(odd(d));
     }
   });
@@ -99,7 +99,7 @@ describe('时辰盘（p07-6）', () => {
 
 describe('大凶是什么意思（p28-10）', () => {
   it('常看里有「大凶」的日子，格子下面说一句；几件都不宜时格子不写大凶，也不说', async () => {
-    const says = (c: Element) => c.querySelector('.leaf-below')!.textContent!.includes('不是会出事');
+    const says = (c: Element) => c.querySelector('.today-own')!.textContent!.includes('不是会出事');
     const c = await page('2026-12-13');
     await waitFor(() => expect(c.querySelector('.today-hero')!.textContent).toContain('大凶'));
     expect(says(c)).toBe(true);

@@ -465,12 +465,18 @@ export function App() {
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     let t = 0, f = 0;
-    const on = () => { window.clearTimeout(t); t = window.setTimeout(() => { try { history.replaceState({ ...(history.state ?? {}), y: Math.round(scrollY) }, '', location.href); } catch { /* 频率超限：这次不记 */ } }, 250); };
+    const put = (x: object) => { try { history.replaceState({ ...(history.state ?? {}), ...x }, '', location.href); } catch { /* 频率超限：这次不记 */ } };
+    const keepY = () => { window.clearTimeout(t); t = 0; put({ y: Math.round(scrollY) }); };
+    const on = () => { window.clearTimeout(t); t = window.setTimeout(keepY, 250); };
+    const keepOpen = () => { window.clearTimeout(f); f = 0; put({ open: [...document.querySelectorAll<HTMLDetailsElement>('main details[open]')].map(foldKey).filter(Boolean).slice(0, 30) }); };
     // 点开了哪几处折叠也记在这条记录上，返回时照样开着（D-0047 第 75 条）
-    const fold = (e: Event) => { if (!(e.target instanceof HTMLDetailsElement) || !e.target.closest('main')) return; window.clearTimeout(f); f = window.setTimeout(() => { try { history.replaceState({ ...(history.state ?? {}), open: [...document.querySelectorAll<HTMLDetailsElement>('main details[open]')].map(foldKey).filter(Boolean).slice(0, 30) }, '', location.href); } catch { /* 频率超限：这次不记 */ } }, 250); };
+    const fold = (e: Event) => { if (!(e.target instanceof HTMLDetailsElement) || !e.target.closest('main')) return; window.clearTimeout(f); f = window.setTimeout(keepOpen, 250); };
+    // 一停手就点链接的（250ms 还没到）：换页前先记下，不然返回时停在上一次记的地方（第 3 组：小六壬 30 遍错 15）
+    const leave = () => { if (t) keepY(); if (f) keepOpen(); };
     window.addEventListener('scroll', on, { passive: true });
     document.addEventListener('toggle', fold, true);
-    return () => (window.clearTimeout(t), window.clearTimeout(f), window.removeEventListener('scroll', on), document.removeEventListener('toggle', fold, true));
+    document.addEventListener('click', leave, true);
+    return () => (window.clearTimeout(t), window.clearTimeout(f), window.removeEventListener('scroll', on), document.removeEventListener('toggle', fold, true), document.removeEventListener('click', leave, true));
   }, []);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
   const quietly = (hash: string) => history.replaceState(history.state, '', hash);

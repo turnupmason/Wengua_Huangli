@@ -95,7 +95,7 @@ describe('第六批重走', () => {
     const f = (await see('#/today', { ls: { 'huangli.last.v1': 'titou' }, tag: 'r25-hair' })).face.join('\n');
     expect(f).toMatch(/理发改天，(明天|下?周.|\d+月\d+日)(可以|能理)[^。]*。/);
     let lead = '';
-    await see('#/today', { ls: {}, tag: 'r25-hair0', act: async () => { lead = document.querySelector('.leaf-sum')!.textContent!; } });
+    await see('#/today', { ls: { 'huangli.shun.from': '2026-12-20' } /* 头一天来的照说（L01），过了头一天才不念叨 */, tag: 'r25-hair0', act: async () => { lead = document.querySelector('.leaf-sum')!.textContent!; } });
     expect(lead).not.toMatch(/理发改天/); // 一件事都没问过的，平日不念叨，周末才说（N13g-4）
     vi.setSystemTime(new Date('2026-12-27T18:30:00+08:00'));
     const g = (await see('#/today', { ls: picked({ titou: ['2026-12-27'] }), tag: 'r25-cut', act: async () => { const b = [...document.querySelectorAll<HTMLButtonElement>('.leaf-sum button')].find((x) => /剪完了/.test(x.textContent ?? '')); expect(b).toBeTruthy(); b!.click(); await new Promise((r) => setTimeout(r, 300)); } })).face.join('\n');
@@ -186,7 +186,7 @@ describe('到 8 分还差的那一样', () => {
       cleanup();
       put({ 'huangli.family.v1': JSON.stringify([{ id: 'a', kind: 'birth', name: '婆婆', m: 2, d: 18 }, { id: 'b', kind: 'birth', name: '我妈', m: 12, d: 6 }]) });
       const text = () => { const t = render(h(FamilyDays)).container.textContent!; cleanup(); return t; };
-      expect(text()).toContain('一次放进手机日历，往后 5 年');
+      expect(text()).toContain('放进手机日历'); // App 里没开生日提醒的，和「到日子提醒我」并排，只写短的（第 5 组）
       put({ 'huangli.nextask.v1': JSON.stringify({ 历家: '婆婆2-18' }) });
       expect(text()).toContain('新记的 1 个放进手机日历，往后 5 年');
       put({ 'huangli.nextask.v1': JSON.stringify({ 历家: '婆婆2-18|我妈12-6' }) });
@@ -197,7 +197,7 @@ describe('到 8 分还差的那一样', () => {
     const { teaserOf } = await import('../server/almanac'), { pickDefaults } = await import('../src/services/pickArgs');
     const { couple, zhu } = pickDefaults('dinghun', { birth: '1996-08-12', nvBirth: '1998-03-25', self: '女', engaged: true } as never, '2026-12-23');
     const t = teaserOf('2027-01', 'dinghun', couple, '2026-12-23', zhu, undefined, false, '2026-12-23');
-    expect(t.best).toMatchObject({ date: '2027-01-23', tier: '平', late: '只有 7–9 点能用' }); // 第三十三批：白天只有一个时辰的「平」，直说只有这几点（原来写 hour）
+    expect(t.best).toMatchObject({ date: '2027-01-23', tier: '平', late: '只有 7–9 点能用' });
     const kid = teaserOf('2027-01', 'titai', undefined, '2027-01-08', undefined, undefined, false, '2027-01-01') as { near?: { date: string; late?: string; hour?: string } };
     if (kid.near) expect(kid.near.late ?? kid.near.hour, JSON.stringify(kid.near)).toBeTruthy();
   });

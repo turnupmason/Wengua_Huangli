@@ -47,7 +47,7 @@ describe('按事看吉日专题页', () => {
   it('婚嫁先给不分生肖的日子，再引到 App 选两人生肖', () => {
     const t = text(zeriPage('/zeri/jiaqu', false, NOW).html);
     // 十二月剩下的日子没有合适的，头一张直接给一月 23 日；第二张接着给二月，不重复同一天（第三十三批 7.05）
-    expect(t).toMatch(/2026年12月剩下的日子没有合适的。往后最近的好日子：.*2027年 ?1月23日（周六）.*合适的新娘： ?属.*要避开的新娘： ?属.*要避开的新郎： ?属/);
+    expect(t).toMatch(/2026年12月剩下的日子没有上吉、次吉的日子。往后最近的好日子：.*2027年 ?1月23日（周六）.*合适的新娘： ?属.*要避开的新娘： ?属.*要避开的新郎： ?属/);
     expect(t).toContain('2027年2月先看这天');
     expect(t.match(/1月23日（周六）/g)).toHaveLength(1);
     expect(t).toContain('选上两人的生肖，看得更准');
@@ -88,9 +88,9 @@ describe('按事看吉日专题页', () => {
       const { status, html } = zeriPage(`/zeri/${id}`, hant, new Date('2026-12-19T15:27:53Z'));
       expect(status).toBe(200);
       expect(html).toContain(`#/pick?e=${id}`);
-      // 头一张卡只有一个答案；八部书的题签一部不少（祭灶、考试这类先说习俗的也一样）
+      // 头一张卡只有一个答案；八部书的题签一部不少（祭灶、考试这类先说习俗的也一样）；除虫、入殓、出殡《玉匣记》没有，另加看一部，画九个
       expect(html.match(/<section class="card( list)? ans">/g)).toHaveLength(1);
-      expect(html.match(/<b class="shu">/g) ?? []).toHaveLength(8);
+      expect(html.match(/<b class="shu">/g) ?? []).toHaveLength(['chuchong', 'rulian', 'chubin'].includes(id) ? 9 : 8);
     }
   });
 

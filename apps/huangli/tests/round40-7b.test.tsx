@@ -1,12 +1,12 @@
 /** 第三十三批第 7 组第二轮：日子是定的（照习俗的、考试看病这些），发出去的卡和专页先说照办、几点好，等级放后。 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { answerVerify } from '../server/almanac';
+import { answerVerify, judgeAs } from '../server/almanac';
 import { appPage } from '../server/sharePage';
 import { DEV_SHARE_KEY, signShare } from '../server/shareSign';
 import { zeriPage } from '../server/zeri';
 import { RULESET, type EventId } from '../src/domain/almanacShared';
-import { folkElse, folkGo } from '../src/domain/calendarShare';
+import { fixedDay, folkElse, folkGo } from '../src/domain/calendarShare';
 import { SnapMore } from '../src/ui/SnapMore';
 
 const plain = (h: string) => h.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]*>/g, '');
@@ -41,5 +41,44 @@ describe('照习俗定的日子不拿「大凶」当头一句', () => {
     expect(card('kaoshi/2027-01-12').title).toContain('照常去考');
     expect(card('qiuyi/2027-01-12').title + card('qiuyi/2027-01-12').body).not.toMatch(/凶/);
     expect(card('banjia/2027-01-12').title).toContain('搬家：大凶');
+  });
+});
+
+describe('按事、按月专页不前后打架', () => {
+  const NOW = new Date('2026-12-25T04:00:00Z'), page = (p: string) => zeriPage(`/zeri/${p}`, false, NOW)!.html;
+  const cardOf = (h: string) => plain(/<section class="card ans"[\s\S]*?<\/section>/.exec(h)![0]);
+  it('最好那天本身就是周末的，不另列一个更差的周末；同月两行说得清', () => {
+    const h = page('maima'), week = /<b class="lab">周末<\/b>[\s\S]*?<\/li>/.exec(h)?.[0];
+    expect(cardOf(h)).toMatch(/（周[六日]）\s*[上次]吉/);
+    expect(week).toBeUndefined();
+  });
+  it('题签有几封就写几部，盖的「宜」和「几部书说可以」一样多', () => {
+    for (const e of ['chuchong', 'banjia', 'rulian']) {
+      const h = /<div class="qian">[\s\S]*?<\/div>/.exec(page(e))![0], n = (h.match(/<li/g) ?? []).length;
+      expect(plain(h)).toContain(`${'八九'[n - 8]}部古书怎么说这一天`);
+      const said = /(\d+) 部书说可以/.exec(plain(h));
+      if (said) expect(Number(said[1])).toBe((h.match(/class="yes"/g) ?? []).length);
+    }
+  });
+  it('后头说「差在」的，前头不写「没有一部说不好」', () => {
+    const hs = ['jiaqu/2027-06', 'jiaqu/2027-09', 'lingzheng/2027-06', 'chuxing/2027-04', 'zaizhong', 'fuzang'].map((p) => plain(page(p)));
+    expect(hs.some((h) => h.includes('部书说可以') && h.includes('；差在'))).toBe(true);
+    for (const h of hs) expect(h).not.toMatch(/没有一部说不好[^。]*差在/);
+  });
+  it('有一天是照习俗定的，题头先说照办；说到的每一天，按事判断也都认', () => {
+    const DAYS: [EventId, RegExp, string[]][] = [
+      ['kaiye', /正月初四到初八/, ['2027-02-09', '2027-02-13']], ['saomu', /清明、中元、冬至/, ['2027-04-05', '2027-08-16', '2026-12-22']],
+      ['jisi', /初一、十五/, ['2027-02-06', '2027-02-20']], ['qifu', /初一、十五/, ['2027-03-08', '2027-03-22']], ['libei', /清明/, ['2027-04-05']]];
+    for (const [e, say, ds] of DAYS) {
+      expect(plain(/<p class="lead">.*?<\/p>/.exec(page(e))![0])).toMatch(say);
+      for (const d of ds) expect(fixedDay(judgeAs(e, d).cautions), `${e} ${d}`).not.toBe('');
+    }
+    expect(plain(page('kaiye/2027-02'))).toContain('正月初四到初八开就好');
+    expect(plain(page('kaiye/2027-03'))).not.toContain('正月初四');
+  });
+  it('这个月还有「平」的，不说「没有合适的」；调休的周六写明上班', () => {
+    expect(plain(page('jiaqu/2027-03'))).toContain('没有上吉、次吉的日子');
+    expect(plain(page('qiyue/2027-10'))).toMatch(/10月9日（周六）调休，这天上班/);
+    expect(plain(page('qiyue/2027-07'))).toContain('7月的好日子都逢周末、放假');
   });
 });
