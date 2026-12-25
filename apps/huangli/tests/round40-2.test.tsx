@@ -224,4 +224,13 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
     const t = await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { member: true, tag: '34d', act: async (c) => { for (let i = 0; i < 300 && !/可考虑，但/.test(c.textContent ?? ''); i++) await tick(10); } });
     expect(t).toMatch(/对「开业开张」来说：平，可考虑，但只有 7–9 点能用/);
   });
+  it('正月初四点开业：先说照习俗开、几点开门，等级是给新店头一次开张看的', async () => {
+    const t = await face('#/pick?e=kaiye&m=2027-02&d=2027-02-09', { member: true, tag: '习俗', act: async (c) => { for (let i = 0; i < 300 && !(/开门挑/.test(c.textContent ?? '') && c.querySelector('.alm-verdict-sum')); i++) await tick(10); } });
+    expect(t).toMatch(/老店年后开门：正月初四到初八照习俗开就好，开门挑 \d+–\d+ 点。/);
+    expect(t).toMatch(/新店头一次开张：很不宜办/);
+  });
+  it('过了年再看年后开工，列的是下一年，写明年份', async () => {
+    at('2027-02-16T10:05');
+    expect(await face(`#/pick?e=kaiye&n=${encodeURIComponent('年后开工')}`, { tag: '隔年', act: async (c) => { for (let i = 0; i < 300 && !/初六/.test(c.textContent ?? ''); i++) await tick(10); } })).toMatch(/正月初六，2028年1月31日/);
+  });
 });
