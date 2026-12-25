@@ -42,3 +42,14 @@ export function eveHome(date: string, tz?: string): string {
   const meal = 18 + h, mid = 24 + h;
   return `${meal >= 7 && meal < 23 ? `国内傍晚 6 点吃年夜饭，是这边${clock(meal)}；` : ''}国内零点，是这边${mid >= 24 ? '初一' : '除夕'}${clock(mid % 24)}`;
 }
+/** 平常哪天给家里打个电话（r08h-3：「你中午 12 点，那边晚上 8 点」）。at：这边几点；date、there：国内那时是哪天、几点，发给家里人看的就写这个。 */
+export interface Talk { at: number; say: string; date: string; there: string }
+/** 先挑国内吃过晚饭，再挑国内中午、上午；国内早上 9 点到晚上 9 点、这边早上 8 点到晚上 9 点都醒着。after：这边过了几点的不算。不差钟点的、今天来不及的给空。 */
+export function talkAt(date: string, after = -1, tz?: string): Talk | undefined {
+  const h = aheadOf(date, tz);
+  if (!h) return undefined;
+  const t = [20, 19, 18, 12, 11, 10, 17, 16, 15, 14, 13, 9, 21].find((x) => { const at = (x + h + 48) % 24; return at >= 8 && at <= 21 && at > after; });
+  if (t === undefined) return undefined;
+  const at = (t + h + 48) % 24, next = at - h >= 24;
+  return { at, say: `你${clock(at)}，那边${next ? '第二天' : ''}${clock(t)}`, date: new Date(Date.parse(date) + (next ? 864e5 : 0)).toISOString().slice(0, 10), there: clock(t) };
+}

@@ -1,7 +1,7 @@
 /**
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
-import { noHourDay, tipOnly, yearWide, LATE_RE, isGood, tierWord, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { noHourDay, nianSay, tipOnly, yearWide, LATE_RE, isGood, tierWord, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { mingSay, FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
 import { dropSaid, say, sayLite } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
@@ -348,7 +348,7 @@ export function heedItems(j: AlmanacJudgedData, why: string[], o: HeedOpts = {})
     // 第三次回归 t2 新发现 2、3：升降一句已说了的降等原因（归忌、往亡、妨翁姑／父母、刑新人），「要留意」不再说第二遍；短码照带给落地页（落地页没有升降那一句）
     if (saidInTier(c.raw, why)) { if (code) items.push({ code, text: '' }); continue; }
     // 第六轮 E-36：「要留意：归忌：忌回家」两个冒号连着读不顺；认得的写成一句话
-    items.push({ code, text: code ? HEED_CODE[code] : c.text.replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号里的「名目：」不改 */ }); // 第十二轮回归 j1-8：「《剋择讲义》：」的冒号不改逗号
+    items.push({ code, text: code ? nianSay(HEED_CODE[code]) : c.text.replace(/^(?!《[^》]+》：)([^：（]*)：/, '$1，') /* 第二十轮 L12：括号里的「名目：」不改 */ }); // 第十二轮回归 j1-8：「《剋择讲义》：」的冒号不改逗号
   }
   // 说不宜的书为什么不宜：开头和落地页照短码写的那句相同（「有 1 部古书说不宜（说可以的更多）」），后面补是哪部、为什么
   if (z?.no.length && isGood(j)) {

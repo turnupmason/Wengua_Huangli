@@ -2,8 +2,7 @@
  * 往后几天，几件事各有哪几天是吉日：「这一周」、过年安排、选日子的理发都从这里取（D-0042 第八节 3，N09-2），等级和常看、选日子同一个接口。
  * 白天没有能用时辰的、今天好钟点已经过了的、大年初一到初三不算，除夕写明是除夕（N03-5）；理发标出最近的一天和更好的一天（domain/nearBest.ts，和今日页同一处）。
  */
-import { nowClock, type EventId } from '../domain/almanacShared';
-import { aheadOf } from '../domain/callHome';
+import { nianOff, nowClock, type EventId } from '../domain/almanacShared';
 import { goneToday } from '../domain/decisive';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { dayGz } from '../domain/ganzhi';
@@ -33,7 +32,7 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
     return [e, good.map((d): GoodDay => {
       const mark = d.d === x?.best?.d ? '更好的' : d.d !== x?.d ? '' : x.best ? '最近的' : '';
       const sang = sangOn(now.day, d.d);
-      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), ...(sang ? { sang } : {}), note: [mark, sang, hair && healing(d.d) && '先养着', isEve(d.d) && (hair && !aheadOf(d.d) /* 人在国外，那天是平常日子（N34g-5） */ ? '除夕，店多半早关' : '除夕'), d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
+      return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), ...(sang ? { sang } : {}), note: [mark, sang, hair && healing(d.d) && '先养着', isEve(d.d) && (hair && nianOff() /* 不放春节假的地方，那天是平常日子（N34g-5、N36h-5） */ ? '除夕，店多半早关' : '除夕'), d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
     })];
   }));
 }

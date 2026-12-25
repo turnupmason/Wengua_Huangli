@@ -2,17 +2,21 @@
  * 约人挑哪天：首页「往后几天」、「这一周」、搜「约会」都从这里取。
  * 存了 TA 的说约 TA，和「今天和 TA」同一天（N17-6）；没存的照自己那格「和人」。
  */
+import { inChina } from '../domain/almanacShared';
+import { eveHome, talkAt } from '../domain/callHome';
+import { dayNo } from '../domain/dayTip';
 import { atHome, duoDays } from '../domain/duo';
-import { occurrences, plus, zuoqiAhead } from '../domain/familyDays';
+import { lunarMd, occurrences, plus, weekOf, zuoqiAhead } from '../domain/familyDays';
 import { openDays, type ForMe } from '../domain/forMe';
 import { awayDays, LITTLE } from '../domain/homeSay';
 import { isSecret } from '../domain/secret';
-import { readFamily } from './family';
+import { yearEnd } from '../domain/nearBest';
+import { elderly, mournYear, readFamily } from './family';
 import { answerOf } from './homeLine';
 import { comingDates } from './picked';
 import { forMeDays } from './forMe';
 import { loadStore, meBirth, type Jia } from './jia';
-import { closeTa, readTa } from './ta';
+import { closeTa, readTa, type Ta } from './ta';
 
 /** 出门在外的那几天（连去、回两天）不劝约人（r25d-1）。 */
 /** 订婚、婚礼、领证这天本来就和 TA 在一起；别人（闺蜜、妈妈）不算。 */
@@ -37,9 +41,24 @@ export const bigDay = (d: string): string => comingDates('').find((x) => x.date 
   ?? ours().flatMap((x) => occurrences(x, d)).find((o) => o.date === d && o.n)?.title ?? '';
 /** 那天从哪天算起，写在发给 TA 的图上（N17g-14）；说不上来的给空。 */
 export const bigSince = (d: string): string => (/在一起满 100 天/.test(bigDay(d)) ? plus(d, -99) : ours().find((x) => occurrences(x, d)[0]?.date === d)?.from ?? '');
+/** 人在国外，写的是国内的长辈：约不出来，说打电话（r08h-3：人在伦敦，首页叫他约妈妈出来坐坐）。回到国内的那几天手机时区变回来，照旧说约。 */
+export const farElder = (t: Ta): boolean => !inChina() && elderly(t.name) && !atHome(t.name) && !t.near;
+/** 会劝约的那位；国内的长辈不算：挑约人的日子、排提醒，都当没存。 */
+export const meetTa = (): Ta | null => { const t = closeTa(); return t && farElder(t) ? null : t; };
+const ASK_HOME = ['问问晚饭吃了什么', '说说你这几天忙什么', '问问家里天气怎么样', '问问这几天睡得好不好', '问问家里有什么新鲜事', '拍张今天吃的发过去', '多听几句，不急着挂'];
+/** 给国内那位打电话：say 哪天、两边几点；more 打通了说什么；words 发过去约钟点的一句，写国内的钟点。slow：那天和人缓一缓。after：那天这边已经过了几点，还没到的给 -1。 */
+export function callElder(name: string, day: string, when: string, slow: boolean, after = -1): { say: string; more: string; words: string } {
+  const now = talkAt(day, after), at = now ?? (after >= 0 ? talkAt(plus(day, 1)) : undefined);
+  const next = lunarMd(plus(day, 1)), eve = next.m === 1 && next.d === 1, you = /[爸妈爹娘]/.test(name) ? '你' : '您';
+  return {
+    say: eve && eveHome(day) ? `${when}除夕，给${name}打电话：${eveHome(day)}` : now ? `${when}给${name}打电话：${now.say}` : at ? `${after >= 21 ? '今天不早了' : '那边已经晚了'}，明天给${name}打：${at.say}` : `${when}给${name}打个电话，说说话`,
+    more: yearEnd('', day) ? mournYear(day) ? '问问家里都好不好' : '拜个年，问问年夜饭吃了什么' : slow ? '话说软一点，要紧事隔天再商量' : ASK_HOME[dayNo(day) % ASK_HOME.length],
+    words: eve ? `除夕给${you}打电话，家里几点开饭？` : `${weekOf(at?.date ?? day)}${at?.there ?? '晚上'}有空吗？给${you}打个电话。`,
+  };
+}
 /** me：本人从今天起 8 天的四格。days 里有今天的，今天就合适；best 两人都顺的那几天，没存 TA 的没有。 */
 export async function meetOf(all: ForMe[]): Promise<{ name: string; days: string[]; best: string[] }> {
-  const ta = closeTa(), me = all.filter((x) => !outOn(x.date) && !(ta && bigDay(x.date)) /* 纪念日本来就在一起，和「今天和 TA」一样不列 */);
+  const ta = meetTa(), me = all.filter((x) => !outOn(x.date) && !(ta && bigDay(x.date)) /* 纪念日本来就在一起，和「今天和 TA」一样不列 */);
   if (!ta || !me.length) return { name: '约人', days: openDays(me, 'ren'), best: [] };
   const b = (await forMeDays(ta.birth, all[0].date, all.length, {}) /* TA 不套我家的生肖、坐向 */).filter((x) => me.some((m) => m.date === x.date)); // 中间去掉了几天，两边要对着同一天
   const xs = duoDays(me, b, atHome(ta.name) /* 出门缓一缓的那天，不叫和老公出门（N23g-2） */);
