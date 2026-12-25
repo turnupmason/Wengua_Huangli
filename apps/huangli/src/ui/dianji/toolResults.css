@@ -74,6 +74,9 @@
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
 .app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }
 @media print { .dj-more2 > summary::after { content: none; } }
+/* 折叠里的单子和「可以这样用」同一个缩进（原来是浏览器自带的 40px） */
+.dj-result .dj-list { margin: 6px 0 0; padding-inline-start: 1.2em; }
+.dj-result .dj-list > li { margin: 4px 0; }
 /* 房子平面九宫格（answer.tsx PlanGrid） */
 .dj-plan9 { margin: 0; }
 .dj-plan9-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -112,6 +115,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 推算结果里「不拆开」的项：放得下就整项一行，放不下（320 宽的长时辰说明）再在项内折行，不冲出卡片 */
 .app .dj-result .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
 .app .dj-result :is(.alm-nw, .dj-ph) .alm-nw { white-space: nowrap; } /* 里面的「60 天」仍不拆 */
+.app .dj-result :is(a, .dj-inline) .alm-nw { display: inline; white-space: nowrap; } /* 行内块接不到链接的下划线，日期底下就断了一截 */
 .app .dj-ans-say .alm-nw { display: inline; white-space: nowrap; } /* 大字按词包（tidyWords）：行内块后面的「）。」会掉到下一行行首 */
 .app .dj-result td .alm-nw { display: inline; white-space: nowrap; } /* 表格里仍整项不拆，列宽按它撑开 */
 /* 第十轮 p18-10：书名号收尾挤半格（.pq-x 负边距），Safari 算小段宽度时少半格，「《素问》」被挤成两行、出处像拆成几小列——带它的小段不折；320 宽屏照旧可折 */
@@ -211,7 +215,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-tool .dj-scope { margin: 8px 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); }
 /* g5-11：标签表、方位图底下一条横线，隔 18px 又是第一个折叠条的顶线，成了两条平行线——前一块以横线收尾时折叠条贴上去共用那条线 */
 .dj-tool .dj-result > section:has(> .dj-tt:last-child) + .dj-more2,
-.dj-tool .dj-result > section:has(> .dj-zx-days:last-child) + .dj-more2 { margin-top: 0 !important; border-top: 0; }
+.dj-tool .dj-result > section:has(> .dj-zx-days:last-child) + .dj-more2 { margin-top: -12px !important; border-top: 0; } /* 单子最后那条线就是折叠的顶线：抵掉 12px 行距，字在两条线正中 */
+.dj-tool .dj-result > .dj-print-head + * { margin-top: 0; } /* 打印用的抬头屏上不显示，结论离表单和别的页一样 14px（合婚原来 32px） */
 /* g4-54：折叠里的小标题（是什么、要知道什么……）和折叠标题同字号同粗细，像又一层折叠——降一级、灰色 */
 .dj-more2-body h4 { font: 600 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 /* g5-12：四页方位九宫格格高各不同（本命 74px、出行 120–134px）：电脑上统一至少 7.5rem（em 跟着格里的小字号走，只有约 75px） */
@@ -258,6 +263,7 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .dj-tool .hh-who > .dj-lead { margin: 0; }
 .dj-tool .dj-todo > p { margin: 6px 0 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo); }
 /* g4-43：「分享会带上你写的梦」离按钮约 40px，像另一段：紧跟按钮 */
+.dj-tool .dj-result > .dj-scope + .dj-scope { margin-top: -10px; } /* 连着两条说明是一段话，不各自隔开一大截 */
 .dj-tool .dj-result > .dj-share + .dj-basis { margin-top: -4px; } /* 结果区是 grid、行距 12px：减 4px，提示离按钮约 8px */
 /* g4-38：《梦林玄解》外卡→彩框内卡→引文竖线三层框：条目去框去底，条目间一道细线；吉凶只留标题旁的标签 */
 .dj-ml .dj-cards { gap: 0; }

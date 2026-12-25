@@ -115,7 +115,7 @@ export default function ChuxingTool() {
   const back0 = ran ? [addDay(ran.date, -8), now.date].sort()[1] /* 离今天不到 8 天的，从今天找起 */ : '', canBack = more && !!ran && back0 < ran.date, back = useOften(canBack ? back0 : '', canBack ? ['chuxing'] : []);
   const before = (() => { for (const re of [/吉/, ...(tier && /凶/.test(tier.tier) ? [/平/] : [])] /* 凶日前一天是「平」的也给（32d-6） */) for (let k = 7; canBack && k >= 0; k--) { const t = back.tierOn('chuxing', k); if (t && addDay(back0, k) < ran!.date && !t.none && re.test(t.tier) && !skip(addDay(back0, k))) return `${md(addDay(back0, k))}（${t.tier}）`; } return ''; })();
   // 除夕本身能走的，单说一句：赶着回家的走那天，和选日子同一句（r22b-1）
-  const eve = (() => { for (let k = 0; more && k < 16; k++) { const d = addDay(ran.date, k + 1), t = (k < 8 ? next1 : next2).tierOn('chuxing', k % 8); if (t && !t.none && /吉/.test(t.tier) && yearEnd('', d) && !yearEnd('', addDay(d, -1))) return md(d); } return ''; })();
+  const eve = (() => { for (let k = 0; more && k < 16; k++) { const d = addDay(ran.date, k + 1), t = (k < 8 ? next1 : next2).tierOn('chuxing', k % 8); if (t && !t.none && /吉/.test(t.tier) && yearEnd('', d) && !yearEnd('', addDay(d, -1))) return dayGz(d)[1] === hit ? '' : md(d); /* 除夕正好冲你的不说「也是好日子」 */ } return ''; })();
   // 几点出门：和定好日子那张卡、前一晚的提醒同一句（homePlan bestHour），避开几点和今日页时辰盘「长途避」同一份（goodHours v），这里不另挑（r07-N1、r08-N1）
   const [hl, setHl] = useState<{ date: string; say?: string; v?: string } | null>(null);
   // 第十轮 p27-5：这天忌栏另有「出行」的，和今日页说同一句
@@ -215,7 +215,7 @@ export default function ChuxingTool() {
                 items={[
                   // 2026-12-17：方向、钟点上面已说，这里只说怎么做
                   ...(tier && v === '宜' && !past ? ['能自己定的行程，可以排在这天。'] : []),
-                  <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去挑出行的日子</a>{tidy('，看这个月哪几天出门好。路上平安还要看天气和交通。')}</>,
+                  <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去挑出行的日子</a>{tidy('，看这个月哪几天出门好。')}</>,
                 ]}
               />
               {tier && <ShareBar tool="出行看日子" path="chuxing" big={`${res.date.slice(0, 4) === nowParts().date.slice(0, 4) ? '' : `${res.date.slice(0, 4)}年` /* 不是今年的带年份：图是发给别人、过后再看的（第 46 条） */}${md(res.date)}：出行${tier.tier}`} lines={[...(best ? [`往${best}最顺`] : []), ...(pickLine && !/^今天/.test(pickLine) /* 「今天的好时辰已经过了」只对自己说，不发出去 */ ? [`几点出发好：${pickLine}`] : []), ...(no ? [`出远门${no}`] : [])]} />}
@@ -240,7 +240,7 @@ export default function ChuxingTool() {
                   {res.huangsha && <li>{tidy('黄沙日：《董公选择日要览》按节气月排的一种忌日，说最忌出行。')}</li>}
                   {res.biyu && <li>{tidy(`《碧玉经》：农历${res.lunarDay === 1 ? '初一' : res.lunarDay === 8 ? '初八' : res.lunarDay === 15 ? '十五' : '月底'}不宜往${res.biyu}去。`)}</li>}
                 </ul>
-                <p>{tidy(`这些说法好坏不一时，看哪边多${res.huangsha ? '；黄沙日是《董公选择日要览》一说，算一条不好' : ''}。上面的大字以「选日子」里「出行」为准。`)}</p>
+                <p>{tidy('这几样有好有坏，只作参考，不影响上面的大字。')}</p>
               </More>
               <More title="各方向为什么宜、不宜">
                 <ul className="dj-list">

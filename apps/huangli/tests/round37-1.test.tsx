@@ -413,7 +413,8 @@ describe('这一批改的', () => {
     expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-more2-body p > a.dj-inline:only-child { white-space: normal; }');
     // 第四轮：这两处折两行时行距落回 normal（result-audit 320 宽超大字报的）
     expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-tool .alm-elders > summary { line-height: 1.5; }');
-    expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-tool .dj-related > a { line-height: 1.3; }');
+    // 第三十三批：合婚底下那两颗「读《八字合婚》」「挑结婚的日子」和页脚的出处、「可以这样用」重复，收掉了
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).not.toContain('dj-related');
     expect(src('src/ui/dianji/tools/Qiming.css')).toContain('@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fill, minmax(max(88px, 4.7rem), 1fr)); } }');
     const qm = src('src/ui/dianji/tools/QimingTool.tsx');
     expect(qm).toContain('个<span className="alm-nw">（还有 {left} 个）</span>');

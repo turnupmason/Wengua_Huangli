@@ -20,7 +20,6 @@
 /* 第十一轮 r23-7：收藏后「去比较」接在那张卡里，不再浮着压住名字 */
 .app .qm-pz .qm-go { margin: 0; }
 .app .qm-pz .qm-go > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
-.app .qm-pz .qm-lean { color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); }
 .app .qm-pz .qm-pair { gap: 8px; }
 .app .qm-pz .qm-pair > div { display: grid; gap: 2px; }
 .app .qm-pz .qm-pair > div + div { padding-top: 8px; border-top: 1px solid var(--rule-2); }
@@ -31,12 +30,16 @@
 
 /* 第十轮复测 y3-N4：名单一张卡两三行，按钮收在名字那行右边（点按仍有 44px 高） */
 .app .qm-pz li { padding: 6px 8px 10px 12px; gap: 2px; }
+.app .qm-pz p { margin: 0; } /* 名单放在折叠里时，折叠正文的段距不进来，和直接列出来的一样高 */
 .app .qm-pz .qm-pz-name { align-items: center; flex-wrap: wrap; row-gap: 0; }
 .app .qm-pz .qm-pz-name > * { white-space: nowrap; }
+/* 拼音长的（zhāng quán yuān）自己折成两行，「细看 收藏」不掉到下一行 */
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; }
+html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { white-space: normal; line-height: 1.3; }
 .app .qm-pz .qm-pz-name > .qm-acts { display: flex; margin-left: auto; }
 .app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
 .app .qm-pz .qm-acts > button[aria-pressed='true'] { background: var(--zhu-soft); font-weight: 600; }
-.app .qm-pz .qm-yi .qm-tags { display: inline-flex; vertical-align: middle; }
+.app .qm-pz .qm-yi .qm-tags { margin-top: 6px; } /* 标签都另起一行：原来有的跟在字义后面、有的折下去 */
 /* f30-1：320 宽「lǐ（姓）」折成两行时行距照规矩 */
 .app .qm-zis .qm-py { line-height: 1.3; }
 /* 特大、超大字时一格跟着字号变宽（320 宽三格并排，「五行属水」折成「五行属／水」）；标准、大字号仍是 88px */
