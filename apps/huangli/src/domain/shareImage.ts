@@ -434,16 +434,23 @@ export function noWidow(rows: string[], text?: string): string[] {
 export const hang = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/^[「『（《〈]/.test(r) ? ctx.measureText(r[0]).width / 2 : 0);
 /** 居中的一行，末尾是标点的（「2026年安灶：」）：标点右半格是空的，不算进宽里，不然整行看着偏左。返回那半格。 */
 export const tailHalf = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/[，。；：、]$/.test(r) ? ctx.measureText(r.at(-1)!).width / 2 : 0);
-/** 折行，最多几行，多的截断加省略号。正好一个分号、两边各放得下一行的，从分号断（「……没有一部说不好；｜其余没提到这件事」）。 */
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
-  const two = maxRows > 1 && ctx.measureText(text).width > width ? /^([^；]+；)([^；]+)$/.exec(text)?.slice(1) : undefined;
-  if (two?.every((r) => ctx.measureText(r).width <= width)) return two;
-  const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width), text);
-  // 逗号后头只剩一两个字挂在行尾的（「可以出嫁，但｜比「大利月」差一些」）挪到下一行，和后面的话在一起
-  for (let i = 0; i < rows.length - 1; i++) {
-    const [, a, b] = /^(.{4,}[，；。])([\u4e00-\u9fff]{1,2})$/u.exec(rows[i]) ?? [];
-    if (b && ctx.measureText(b + rows[i + 1]).width <= width) (rows[i] = a), (rows[i + 1] = b + rows[i + 1]);
+/** 靠左的一段折行：正好一个分号、两边各放得下一行的，从分号断（「……没有一部说不好；｜其余没提到这件事」）；逗号后头只剩一两个字挂在行尾的（「可以出嫁，但｜比「大利月」差一些」）挪到下一行，和后面的话在一起。 */
+export function fold(measure: (s: string) => number, text: string, width: number): string[] {
+  const two = measure(text) > width ? /^([^；]+；)([^；]+)$/.exec(text)?.slice(1) : undefined;
+  if (two?.every((r) => measure(r) <= width)) return two;
+  const rows = noWidow(wrapRows(measure, text, width), text);
+  for (let i = 0, at = 0; i < rows.length - 1; i++) {
+    at = text.indexOf(rows[i], at);
+    const a = at < 0 ? undefined : /^(.{4,}[，；。])[\u4e00-\u9fff]{1,2}$/u.exec(rows[i])?.[1];
+    const rest = a ? fold(measure, text.slice(at + a.length), width) : []; // 从逗号后面重新排；多出一行的不挪
+    if (a && rest.length < rows.length - i) return [...rows.slice(0, i), a, ...rest];
+    at = Math.max(0, at) + rows[i].length;
   }
+  return rows;
+}
+/** 折行，最多几行，多的截断加省略号。 */
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
+  const rows = fold((x) => ctx.measureText(x).width, text, width);
   if (rows.length > maxRows) {
     rows.length = maxRows;
     rows[maxRows - 1] = rows[maxRows - 1].slice(0, -1) + '…';
@@ -843,7 +850,7 @@ export async function todayImageFile(x: TodayImageContent): Promise<File | null>
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
 
-/** 客户日课表的图：和手机上的预览一个排法——馆号居中、一件一框、落款带盖章处（N39g-7）。 */
+/** 客户日课表的图（最小的字 34 号，客户在微信里看原图也看得清）：和手机上的预览一个排法——馆号居中、一件一框、落款带盖章处（N39g-7）。 */
 export interface SheetPic { office: string; title: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; /** 做七：第一条是标题，后面一天一条，两天一行 */ more?: string[]; master: string; shop: string; seal: boolean; basis: string }
 /** plain：有安葬的不用红（第四轮 G-31）。颜色同 pro.css 的 .print-sheet。 */
 export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = false) {
@@ -860,12 +867,12 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
     };
     const rule = (color: string, thick: number, x0 = X, x1 = R, dash: number[] = []) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = thick; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); };
     const box = (color: string, x: number, top: number, w: number, h: number, dash: number[] = []) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash); ctx.strokeRect(x, top, w, h); };
-    const cell = (key: string, lines: string[], f = font(36), x = X + P, w = R - X - 2 * P) => { say(key, font(25, false, SANS), 40, '#777', x, w); for (const t of lines) say(t, f, 54, '#222', x, w); };
+    const cell = (key: string, lines: string[], f = font(36), x = X + P, w = R - X - 2 * P) => { say(key, font(34, false, SANS), 50, '#666', x, w); for (const t of lines) say(t, f, 54, '#222', x, w); };
     say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
     say(s.title, font(66, true), 100, '#111', X, R - X, true);
-    for (const t of s.meta) say(t, font(28, false, SANS), 44, '#444', X, R - X, true);
+    for (const t of s.meta) say(t, font(36, false, SANS), 54, '#444', X, R - X, true);
     y += 26; rule(red, 4); y += 22;
-    say(s.day, font(25, false, SANS), 40, '#666', X, R - X, true);
+    say(s.day, font(34, false, SANS), 50, '#666', X, R - X, true);
     for (const it of s.items) {
       y += 18;
       const top = y, next = () => { y += 16; rule('#ccc', 2, X + 2, R - 2, [3, 6]); y += 16; };
@@ -880,22 +887,25 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
       y += 14;
     }
     if (s.more) {
-      const [head, ...days] = s.more, put = (t: string, x: number) => say(t, font(30, false, SANS), 48, '#444', x, MID - X);
+      const [head, ...days] = s.more, small = font(32, false, SANS);
+      ctx.font = small;
+      const two = days.every((t) => ctx.measureText(t).width < MID - X - 12); // 有一条半行放不下的（12月30日），一天一行
+      const put = (t: string, x: number) => say(t, small, 54, '#444', x, two ? MID - X : R - X);
       y += 18; put(head, X);
-      days.forEach((t, i) => { if (i % 2) { y -= 48; put(t, MID); } else put(t, X); });
+      days.forEach((t, i) => { if (two && i % 2) { y -= 54; put(t, MID); } else put(t, X); });
     }
     y += 34; rule('#bbb', 2); y += 30;
     const from = y, side = s.seal ? 168 : 0;
     say(s.master, font(36), 58, '#222', X, R - X - side - 40);
-    say(s.shop, font(27, false, SANS), 44, '#555', X, R - X - side - 40);
+    say(s.shop, font(34, false, SANS), 50, '#555', X, R - X - side - 40);
     if (side) {
       const end = y; y = from + side / 2 - 14;
       box(plain ? '#555' : '#8a2c22', R - side, from, side, side, [9, 7]);
-      say('盖章', font(28, false, SANS), 40, plain ? '#888' : '#b98a84', R - side, side, true);
+      say('盖章', font(34, false, SANS), 40, plain ? '#666' : '#9c5a52', R - side, side, true);
       y = Math.max(end, from + side);
     }
     y += 26;
-    say(s.basis, font(25, false, SANS), 42, '#555');
+    say(s.basis, font(34, false, SANS), 50, '#555');
     return y + 60;
   };
   canvas.width = W;
