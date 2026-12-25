@@ -1,105 +1,420 @@
-# App Store 商店页文案与配图（2026-12-22 草稿，待创始人改定后本人填写）
+# App Store 商店页：文案、配图、给审核员的说明
 
-> 只写产品现在真有的东西。改了价格、事项数（`PICK_COUNT`，现为 117）、推算项数（App Store 首版 17，D-0038 第 12 条先不带小六壬、眼跳耳鸣占、解梦；网页版 20）要回来改这里。
-> 先只上美区。上传、提交审核由创始人确认后再做。字数后面的括号是 App Store 的上限。
+> 每个方框里的字可以直接粘进 App Store Connect。改了功能、价钱、件数，先改这里，再跑 `tests/round40-18.test.ts`（字数、例子、数字对不上会红）。
+> 上传、提交审核由创始人本人做。这里没有上传过任何东西。
 
-## 别人为什么会下载
+## 定下来的
 
-1. **遇到事了**：定了要搬家、结婚、开业，翻两个黄历，一个说宜一个说忌。这是最强的一刻，所以名称副标题、第一张图、介绍页首屏都从这句问起。
-2. **当场就有答案**：不登录、不填表，点一件事就看到这个月最好的一天。先给，再说会员。
-3. **信得过**：每一天写明哪部书说宜、哪部书说忌，原文点得开。同类多半只给一串词。
-4. **关系到自家人**：填了家人生日，避开冲到自家人的日子。填过就会留下来用。
-5. **定了不会忘**：选好的日子点「就定这天」，今日页、桌面小组件一起倒数；打开提醒的，提前 7 天、前一晚、当天各说一次。
-6. **转得出去**：免费选出的日子也能存成图发给爸妈、师傅、亲家。收到图的人就是下一个用户。
+- **名称**：问卦•黄历：八部古书选日子
+- **副标题**：结婚、搬家、开业挑吉日，看宜忌吉时，写明哪部书说的
+
+| | 名称 | 副标题 | 好处 | 不选的原因 |
+|---|---|---|---|---|
+| **选这套** | 问卦•黄历：八部古书选日子 | 结婚、搬家、开业挑吉日，看宜忌吉时，写明哪部书说的 | 名称一眼看出和别的黄历哪里不一样；最常搜的结婚、搬家、开业、吉日、宜忌、吉时放进副标题；万年历、农历、老皇历、择日放关键词，三处不重复 | 副标题在搜索结果里可能只露前半句，所以最要紧的「结婚、搬家、开业挑吉日」放在最前 |
+| 备选一 | 问卦•黄历：老黄历万年历择日 | 结婚搬家开业哪天好，八部古书怎么说 | 搜「老黄历」「万年历」时名称里就有 | 名称像堆词，看不出和别人有什么不同；4.3 最怕「和别家一样」 |
+| 备选二 | 问卦•黄历：宜忌吉时有出处 | 八部择日古书对照，结婚搬家开业挑日子 | 直接说「有出处」 | 「有出处」比「八部古书」虚，数字更容易记 |
+
+描述头三行是没点「更多」之前看得到的全部，所以三句各管一件事：听谁的、凭什么、现在能做什么。
 
 ## 简体中文
 
-**名称**（30）：问卦•黄历：八部古书合看选日子
+### 名称：13 字（上限 30）
 
-**副标题**（30）：结婚搬家开业哪天好，写明为什么
+```text
+问卦•黄历：八部古书选日子
+```
 
-**关键词**（100，逗号分隔、不留空格，不重复名称和副标题里的词）：
-老黄历,万年历,农历,吉日,择日,择吉,通书,宜忌,吉时,时辰,婚期,领证,入宅,乔迁,装修,动土,提车,签约,安葬,小组件,起名,合婚,八字,生肖,冲煞,节气,胎神,玉匣记
+### 副标题：25 字（上限 30）
 
-**推广文本**（170，随时能改，不用送审）：
-同一天，这本黄历说宜，那本说忌，听谁的？八部择日古书摆在一起看，117 件事哪天好、为什么，一条条写给你。每天宜忌免费，不用登录，没有广告。
+```text
+结婚、搬家、开业挑吉日，看宜忌吉时，写明哪部书说的
+```
 
-**描述**（4000）：
+### 关键词：99 字（上限 100）
 
-这本说宜，那本说忌，到底听谁的？
+```text
+万年历,农历,老皇历,通书,择日,择吉,良辰,时辰,婚期,订婚,领证,嫁娶,入宅,乔迁,新居,装修,动土,安床,提车,签约,理发,满月,安葬,日历,节气,生肖,冲煞,胎神,起名,合婚,玉匣记,小组件
+```
 
-问卦•黄历把八部择日古书摆在一起看：七部计票，一部复核忌日，定出上吉、次吉、平、凶、大凶五等。哪部书说宜、哪部书说忌，都写给你看。
+### 推广文本：83 字（上限 170）
 
-【先点要办的事】
-结婚、搬家、开业、签约、装修、提车、满月酒、剃胎头、安葬……共 117 件。点一件，先告诉你这个月哪天最好。
+```text
+同一天，这本黄历说宜，那本说忌。问卦•黄历把八部择日古书摆在一起，写明哪部说宜、哪部说忌。点一件要办的事，当场看到这个月哪天最好。每天的宜忌不用登录就能看，没有广告。
+```
+
+### 描述：1432 字（上限 4000）
+
+```text
+同一天，这本黄历说宜，那本说忌，听谁的？
+八部择日古书摆在一起比，每条写明哪部书说的。
+点一件事，当场看这个月哪天最好，不用登录。
+
+拿 2027年4月17日（周六，农历三月十一）来说：
+· 搬家：《玉匣记》《诹吉便览》《历学会通》说宜，没有一部说忌，合起来是「上吉」。
+· 开业：《玉匣记》《协纪辨方书》《历学会通》说宜，《鳌头通书》说忌，合起来是「平」。
+· 理发：《玉匣记》说宜，《鳌头通书》说逢丙日不剃头，合起来是「凶」。
+同一天，办的事不同，结果就不同。所以先问你要办什么，再说哪天好。
+
+再看 2027年1月15日搬家：《鳌头通书》《臞仙肘后神枢》《历学会通》说宜，《玉匣记》《协纪辨方书》说忌。三部对两部，我们标「平」，两边的话都给你看，用不用你自己拿主意。
+
+【哪八部书】
+《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》。
+前七部一起定等级，其中《诹吉便览》和《协纪辨方书》同源，合算一票；《剋择讲义》只用来再查一遍忌日。等级分五等：上吉、次吉、平、凶、大凶。
+
+【117 件事，点一件就有答案】
+结婚、订婚、领证、搬家、装修、动土、安床、开业、签约、提车、出行、理发、满月酒、安葬……月历上哪天能办，一眼看出。
 
 【每天翻一页】
-今天宜什么、忌什么、几点好、财神在哪边、冲哪个生肖、胎神在哪。先一句大白话说这天怎么样，再列细的。常办的几件事一眼看完，节气、节日、农历都在。
+今天宜什么、忌什么，几点好，冲哪个生肖，胎神在哪，财神在哪边。先用一句大白话说这天怎么样，想细看再点开。节气、节日、农历都在。
 
-【按你家来算】
-填上家人生日和房子朝向，避开冲到自家人的日子，推荐能用的时辰。完整生日只存在你的手机上。
+【按你家来看】
+填上家人生日和大门朝向，冲到谁，写给你看；几点办合适，也按你家来挑。完整生日默认只存在你的手机上。
 
-【定了就记下来】
-选好了点「就定这天」，桌面小组件就倒数「搬家还有 12 天」；打开提醒，提前 7 天、前一晚、当天各说一次。也能存成图，发给爸妈、亲家、师傅。
+【定好了，一步步提醒你】
+点「就定这天」，今日页和桌面小组件就倒数「搬家还有 19 天」，还有一张要办的清单。打开提醒的，提前 7 天、前一晚、当天各说一次。
 
-【不用打开也看得到】
-桌面和锁屏小组件：今天怎么样、宜什么、几点好。每天早上一句、初一十五、家里人的农历生日，要哪样开哪样，默认都不开。
+【不打开也看得到】
+桌面小组件有两款：「今日黄历」和「撕历」。锁屏上也能放一条。
 
-【17 项推算】
-起名、八字合婚、文昌位、宿曜、做七排期……先一句话说结论，再说可以怎么做，古书原话想看再展开。
+【发给家里人】
+选好的日子存成一张图，发给爸妈、亲家、师傅，他们不装 App 也看得懂。
 
 【日课单】
-家里办大事自己排，择日师替客户出单，都能打印或存成图片发出去。
+结婚、搬家、装修这样的大事，几件事的日子排在一张单上，能打印。择日师可以替客户出单。
 
-【免费与会员】
-免费：每天宜忌、冲煞、十二时辰和月历，每件事每月最好的一天，每本典籍的白话讲解；推算里神诞、古书论日、宿曜、做七排期天天免费，其余每项可试 1 次。
-会员：整月每一天的吉凶与理由、办事时辰、按我家筛选、日课单定稿、典籍全文、推算不限次。
-包月 US$5.99，包年 US$29.99。符合条件的账号可先免费试用 7 天，每个账号限一次；试用结束前至少 24 小时取消，不扣费。订阅自动续期，不想续的，到期前至少 24 小时在 iPhone「设置」里苹果账户的「订阅」里取消。
+【想知道为什么】
+典籍里收了 58 部书，每部都有白话讲解。另有八字合婚、起名、文昌位、做七排期等十几样推算，先说结论，再说依据。
+
+【不用会员就能看的】
+每天的宜忌、冲煞、十二时辰和月历；每件事这个月哪天最好；每部典籍的白话讲解；神诞、古书论日、宿曜、做七排期，天天能用；其余每样推算可试 1 次。
+
+【要会员的】
+整个月每一天的吉凶和理由、每部书怎么说、办事的好时辰、按你家细算、日课单定稿、典籍其余篇目、推算不限次。
+
+【会员怎么收费】
+月度会员 5.99 美元 / 月，年度会员 29.99 美元 / 年，都是自动续期的订阅，费用从你的 Apple 账户扣。
+符合条件的账号可先免费试用 7 天，每个账号限一次；试用结束前至少 24 小时取消，不收钱。
+不想续的，到期前至少 24 小时取消：iPhone「设置」› 你的名字 ›「订阅」。
 没有广告，也不推送新闻。
 
 使用条款：https://wengualabs.com/terms#almanac
 隐私政策：https://wengualabs.com/privacy#almanac
+有问题写信：support@wengualabs.com
 
-择日和推算是传统民俗文化，结论供参考，不替代专业意见。
+择日是传统民俗文化，结论供参考，不能替代医疗、法律等专业意见。
+```
+
+### 这一版的新东西：122 字（上限 4000）
+
+```text
+第一版。
+· 117 件事，点一件，先看这个月哪天最好。
+· 八部择日古书怎么说，摊开给你看。
+· 桌面和锁屏小组件，每天零点自己翻一页。
+· 简体、繁体都有，字能放大。
+哪天你觉得判得不对，在那天的页面点「觉得不对，告诉我们」，我们去翻原书。
+```
 
 ## 繁體中文
 
-由 App 的 `toFan` 从上面转，填写前通读一遍。副标题：結婚搬家開業哪天好，寫明為什麼。
+### 名称：13 字（上限 30）
 
-## English（美区很多华人手机用英文系统，看到的是这一栏）
+```text
+問卦•黃曆：八部古書選日子
+```
 
-**Name**（30）：问卦•黄历 Chinese Almanac
+### 副标题：25 字（上限 30）
 
-**Subtitle**（30）：Pick good dates, see why
+```text
+結婚、搬家、開業挑吉日，看宜忌吉時，寫明哪部書說的
+```
 
-**Keywords**（100）：huangli,lunar calendar,auspicious,tung shing,wedding date,moving day,feng shui,bazi,zodiac,黄历,吉日
+### 关键词：99 字（上限 100）
 
-**Description** 第一段写明界面只有中文：The app is in Chinese (Simplified and Traditional). It reads eight classical Chinese date-selection books side by side, and shows which day suits a wedding, a move, a shop opening and 114 other occasions, and which book says so. 后接上面的中文描述。
+```text
+萬年曆,農曆,老皇曆,通書,擇日,擇吉,良辰,時辰,婚期,訂婚,領證,嫁娶,入宅,喬遷,新居,裝修,動土,安床,提車,簽約,理髮,滿月,安葬,日曆,節氣,生肖,沖煞,胎神,起名,合婚,玉匣記,小組件
+```
+
+### 推广文本：83 字（上限 170）
+
+```text
+同一天，這本黃曆說宜，那本說忌。問卦•黃曆把八部擇日古書擺在一起，寫明哪部說宜、哪部說忌。點一件要辦的事，當場看到這個月哪天最好。每天的宜忌不用登入就能看，沒有廣告。
+```
+
+### 描述：1432 字（上限 4000）
+
+```text
+同一天，這本黃曆說宜，那本說忌，聽誰的？
+八部擇日古書擺在一起比，每條寫明哪部書說的。
+點一件事，當場看這個月哪天最好，不用登入。
+
+拿 2027年4月17日（週六，農曆三月十一）來說：
+· 搬家：《玉匣記》《諏吉便覽》《曆學會通》說宜，沒有一部說忌，合起來是「上吉」。
+· 開業：《玉匣記》《協紀辨方書》《曆學會通》說宜，《鰲頭通書》說忌，合起來是「平」。
+· 理髮：《玉匣記》說宜，《鰲頭通書》說逢丙日不剃頭，合起來是「凶」。
+同一天，辦的事不同，結果就不同。所以先問你要辦什麼，再說哪天好。
+
+再看 2027年1月15日搬家：《鰲頭通書》《臞仙肘後神樞》《曆學會通》說宜，《玉匣記》《協紀辨方書》說忌。三部對兩部，我們標「平」，兩邊的話都給你看，用不用你自己拿主意。
+
+【哪八部書】
+《玉匣記》《協紀辨方書》《諏吉便覽》《鰲頭通書》《臞仙肘後神樞》《董公選擇日要覽》《曆學會通》《剋擇講義》。
+前七部一起定等級，其中《諏吉便覽》和《協紀辨方書》同源，合算一票；《剋擇講義》只用來再查一遍忌日。等級分五等：上吉、次吉、平、凶、大凶。
+
+【117 件事，點一件就有答案】
+結婚、訂婚、領證、搬家、裝修、動土、安床、開業、簽約、提車、出行、理髮、滿月酒、安葬……月曆上哪天能辦，一眼看出。
+
+【每天翻一頁】
+今天宜什麼、忌什麼，幾點好，沖哪個生肖，胎神在哪，財神在哪邊。先用一句大白話說這天怎麼樣，想細看再點開。節氣、節日、農曆都在。
+
+【按你家來看】
+填上家人生日和大門朝向，沖到誰，寫給你看；幾點辦合適，也按你家來挑。完整生日預設只存在你的手機上。
+
+【定好了，一步步提醒你】
+點「就定這天」，今日頁和桌面小組件就倒數「搬家還有 19 天」，還有一張要辦的清單。打開提醒的，提前 7 天、前一晚、當天各說一次。
+
+【不打開也看得到】
+桌面小組件有兩款：「今日黃曆」和「撕曆」。鎖屏上也能放一條。
+
+【發給家裡人】
+選好的日子存成一張圖，發給爸媽、親家、師傅，他們不裝 App 也看得懂。
+
+【日課單】
+結婚、搬家、裝修這樣的大事，幾件事的日子排在一張單上，能列印。擇日師可以替客戶出單。
+
+【想知道為什麼】
+典籍裡收了 58 部書，每部都有白話講解。另有八字合婚、起名、文昌位、做七排期等十幾樣推算，先說結論，再說依據。
+
+【不用會員就能看的】
+每天的宜忌、沖煞、十二時辰和月曆；每件事這個月哪天最好；每部典籍的白話講解；神誕、古書論日、宿曜、做七排期，天天能用；其餘每樣推算可試 1 次。
+
+【要會員的】
+整個月每一天的吉凶和理由、每部書怎麼說、辦事的好時辰、按你家細算、日課單定稿、典籍其餘篇目、推算不限次。
+
+【會員怎麼收費】
+月度會員 5.99 美元 / 月，年度會員 29.99 美元 / 年，都是自動續期的訂閱，費用從你的 Apple 帳戶扣。
+符合條件的帳號可先免費試用 7 天，每個帳號限一次；試用結束前至少 24 小時取消，不收錢。
+不想續的，到期前至少 24 小時取消：iPhone「設定」› 你的名字 ›「訂閱」。
+沒有廣告，也不推送新聞。
+
+使用條款：https://wengualabs.com/terms#almanac
+隱私政策：https://wengualabs.com/privacy#almanac
+有問題寫信：support@wengualabs.com
+
+擇日是傳統民俗文化，結論供參考，不能替代醫療、法律等專業意見。
+```
+
+### 这一版的新东西：122 字（上限 4000）
+
+```text
+第一版。
+· 117 件事，點一件，先看這個月哪天最好。
+· 八部擇日古書怎麼說，攤開給你看。
+· 桌面和鎖屏小組件，每天零點自己翻一頁。
+· 簡體、繁體都有，字能放大。
+哪天你覺得判得不對，在那天的頁面點「覺得不對，告訴我們」，我們去翻原書。
+```
+
+繁体由 `toFan` 转出后逐句读过，改了一处：iPhone 繁体系统里叫「設定」，不叫「設置」。
+
+## English
+
+### 名称：21 字（上限 30）
+
+```text
+问卦•黄历 Chinese Almanac
+```
+
+### 副标题：30 字（上限 30）
+
+```text
+Good dates, checked in 8 books
+```
+
+### 关键词：97 字（上限 100）
+
+```text
+huangli,tung shing,lunar calendar,auspicious,wedding date,moving day,zodiac,tear-off,择日,吉日,万年历,宜忌
+```
+
+### 推广文本：154 字（上限 170）
+
+```text
+One almanac says yes, another says no. See what eight classical books say, and tap an occasion for the best day this month. No sign-in. App is in Chinese.
+```
+
+### 描述：2887 字（上限 4000）
+
+```text
+One Chinese almanac says yes, another says no. Which one?
+We lay eight classical date books side by side and name who says what.
+Tap an occasion and see the best day this month. No sign-in.
+
+The app is in Chinese, Simplified or Traditional.
+
+One real day, April 17, 2027 (Saturday):
+· Moving home: three books say yes, none says no. We mark it "very good".
+· Opening a shop: three say yes, one says no. We mark it "fair".
+· A haircut: one says yes, one says no on this kind of day. We mark it "avoid".
+Same day, different occasions, different answers. That is why the app asks what you are planning first.
+
+THE EIGHT BOOKS
+玉匣记, 协纪辨方书, 诹吉便览, 鳌头通书, 臞仙肘后神枢, 董公选择日要览, 历学会通 and 剋择讲义. The first seven set the grade (two of them share one source and count as one). The eighth is a second check for days to avoid.
+
+117 OCCASIONS
+Weddings, engagements, moving, renovation, shop openings, contracts, a new car, travel, haircuts, a baby's first month, burials and more, on a month calendar you can read at a glance.
+
+A PAGE A DAY
+What the day suits, what to leave for another day, the better hours, the zodiac sign it clashes with, the lunar date, solar terms and festivals.
+
+FOR YOUR FAMILY
+Add birthdays and the direction your front door faces. The app tells you whom a day clashes with. Full birthdays stay on your phone by default.
+
+ONCE YOU PICK A DAY
+A countdown on the Today page and on your Home Screen, a checklist for the move or the wedding, and reminders 7 days before, the night before and on the day, if you turn them on.
+
+WIDGETS
+A daily almanac, a tear-off calendar page, and a line for the Lock Screen.
+
+SHARE AND PRINT
+Save the day as a picture for your parents, or put several dates on one sheet and print it.
+
+READ THE SOURCES
+58 books in the library, each explained in plain Chinese.
+
+WITHOUT MEMBERSHIP
+Each day's page, the twelve hours, the calendar, the best day of the month for every occasion, the plain-Chinese guide to each book, and one try of most of the other tools.
+
+WITH MEMBERSHIP
+Every day of the month with reasons, what each book says, hours for your occasion, results for your family, finished date sheets, the rest of the library, and all tools without a limit.
+
+SUBSCRIPTION
+Monthly membership, US$5.99 per month. Yearly membership, US$29.99 per year. Both renew automatically and are charged to your Apple Account.
+Eligible accounts can start with a 7-day free trial, once per account. Cancel at least 24 hours before the trial ends and you will not be charged.
+To stop a renewal, cancel at least 24 hours before the period ends: iPhone Settings > your name > Subscriptions.
+No ads.
+
+Terms of use: https://wengualabs.com/terms#almanac
+Privacy policy: https://wengualabs.com/privacy#almanac
+Contact: support@wengualabs.com
+
+Choosing dates is a traditional folk custom. Results are for reference and do not replace medical, legal or other professional advice.
+```
+
+### 这一版的新东西：217 字（上限 4000）
+
+```text
+First release.
+· 117 occasions: tap one and see the best day this month.
+· Eight classical date books, side by side.
+· Home Screen and Lock Screen widgets.
+· Simplified and Traditional Chinese, with larger text sizes.
+```
+
+英文栏给手机是英文系统的华人看：第四行就写明界面是中文。吉凶五等在英文里只说意思，不硬译。
+
+头一版在 App Store Connect 里没有「这一版的新东西」这一栏，从第二次更新起才有；上面那几句先留着，也可以用在发布说明里。
+
+## 例子怎么核对
+
+描述里举的日子都能在 App 里查到，不填「我家」：
+
+| 日子、事 | 说宜 | 说忌 | 合起来 |
+|---|---|---|---|
+| 2027-04-17 搬家入宅 | 玉匣记、诹吉便览、历学会通 | 没有 | 上吉 |
+| 2027-04-17 开业开张 | 玉匣记、协纪辨方书、历学会通 | 鳌头通书 | 平 |
+| 2027-04-17 理发 | 玉匣记 | 鳌头通书（卷三剃头篇忌丙丁，这天丙寅） | 凶 |
+| 2027-01-15 搬家入宅 | 鳌头通书、臞仙肘后神枢、历学会通 | 玉匣记、协纪辨方书 | 平 |
+
+- 在 App 里看：「选日子」› 点那件事 › 翻到那个月 › 点那天 › 「每部书怎么说」（会员）。
+- 用程序核：`npx vitest run tests/round40-18.test.ts`，它直接调 `server/almanac.ts` 的 `eventMonth`，逐部书比。
+- 2027 年 1 月 15 日过了以后，把那一段换成后面的日子。
+
+## 数字从哪来
+
+| 写的 | 取自 |
+|---|---|
+| 117 件事 | `src/domain/almanacShared.ts` 的 `PICK_COUNT` |
+| 八部书、七部定等级、同源合一票、一部复核 | 同一文件的 `RATING_BOOKS`；对外说法照 `docs/site/GUJI_USAGE.md` |
+| 58 部典籍 | `src/domain/dianjiBooks.ts`，典籍页自己也写着（古籍 48、当代著作 10，其中 9 部有原文） |
+| 十几样推算 | `TOOL_COUNT`；iPhone 首版没有小六壬、眼跳耳鸣占、解梦（D-0038 第 12 条）。不写死数目：各组还在加，写「十几样」不会错 |
+| 5.99、29.99 美元，试用 7 天，每账号一次 | `src/domain/products.ts`、D-0017、D-0023 |
+| 试用要提前至少 24 小时取消 | `products.ts` 的 `TRIAL_NOTE_APP` |
+| 不用会员能看什么 | `src/ui/AccountSheet.tsx` 的 `FREE_NOTE` |
+| 提前 7 天、前一晚、当天 | `src/services/remind.ts` |
+
+两句照实收着说：
+
+- 只写「每条写明哪部书说的」，不写「哪一卷」：多数地方只写到书名、篇名。
+- 不写「每条都能看原文」：58 部里 9 部有原文，其余是白话讲解。
+
+## 审核指南逐条看过（2026-12-24 看的苹果公开页）
+
+- **4.3(b)**：点名说算命类已经太多，要「明显不同或更好」才收。所以名称、头三行、第一张图都讲古书对照；全文没有运势、算命、改运、灵验这些字，推算只提一句。
+- **2.3.2**：要会员的，图上写「这一屏是会员功能」，描述里单列一段。
+- **2.3.7**：名称、副标题、图上不写价钱；不提别的 App；不写第一、最准。
+- **2.3.3**：每张图都是 App 正在用的画面，不是海报。
+- **3.1.2**：订阅的名称、时长、价钱、自动续期、怎么取消、条款和隐私链接都在描述里。
+
+## 给审核员的说明（粘进 App Review Information › Notes）
+
+```text
+Hello, and thank you for reviewing.
+
+WHAT THIS IS
+问卦•黄历 is a reference app for the traditional Chinese almanac (huangli). People use it to choose a date for a wedding, a move or a shop opening. It is a reference tool for date customs, not a fortune-telling service: no horoscopes, no lucky colors or numbers, no paid readings. If a user adds a birth year, the Today page also shows whether the day clashes with that zodiac sign under the traditional rules. The 推算 tab holds a few other traditional references, such as names and couple compatibility, each with its source.
+
+WHAT IS DIFFERENT (Guideline 4.3)
+Most almanac apps show one list of "good for / avoid" words with no source. This app compares eight published date-selection books for the same day and occasion, and names the book behind each statement. To see it: tap 选日子 (second tab) > 开业开张 > go to April 2027 > tap the 17th > scroll to 每部书怎么说. Three books approve the day and one does not. The per-book comparison needs membership or the free trial.
+The eight books: 玉匣记, 协纪辨方书, 诹吉便览, 鳌头通书, 臞仙肘后神枢, 董公选择日要览, 历学会通, 剋择讲义.
+Sources and plain-Chinese guides are in the last tab, 典籍 (58 books).
+
+TRY IT WITHOUT SIGNING IN
+1. First tab 今日: today's page, no account needed.
+2. Second tab 选日子 > 搬家入宅: the best day of the month appears at once.
+3. Third tab 推算: most tools can be tried once without membership.
+4. Widgets: long-press the Home Screen > add widget > search 黄历.
+
+SUBSCRIPTION (Guidelines 3.1.1, 3.1.2)
+Tap 我的 (top right) > 我的账号. Two auto-renewable subscriptions in one group: monthly (huangli.member.monthly) and yearly (huangli.member.yearly), each with a 7-day free trial for eligible accounts. Price, length, renewal terms, 恢复购买 (Restore Purchases), terms and privacy links are on the same screen.
+
+ACCOUNT
+Signing in is optional for free features. Sign in with Apple is offered. An account can be deleted inside the app, from 我的账号.
+Demo account: 由创始人填
+Demo password: 由创始人填
+
+WHY THE INTERFACE IS CHINESE ONLY
+The source books are in classical Chinese and the terms have no settled English names. The intended users read Chinese. Both Simplified and Traditional are included (设置 > 字形).
+
+DATA
+Family birthdays are kept on the device by default. Notifications are off until the user turns them on. No ads, no tracking.
+
+Contact: support@wengualabs.com
+```
 
 ## 配图
 
-第一张用月历，不用诸书对照：2026-12-22 找人试看，满屏小字的对照放第一张「看完更晕」，月历最打动人。
+十张，6.9 寸 1320×2868（iPhone 17 Pro Max），简体、繁体各一套。成品在 `docs/ios/store/`，`缩略.jpg` 是缩到 200 像素宽的样子。苹果每种尺寸最多收十张，收 JPG、PNG，不收透明的。
 
-6.9 寸 1320×2868，六张，前三张在搜索结果里就看得到：
+| 张 | 标题 | 画面 | 会员 |
+|---|---|---|---|
+| 1 | 两本黄历打架？八部古书摊开比 | 4月17日开业，三部说可以、一部说不宜 | 是 |
+| 2 | 点一件要办的事，先看哪天最好 | 四月搬家，两天上吉（没开会员的样子） | |
+| 3 | 订婚挑哪天？月历上一眼看出 | 六月订婚，三天上吉 | 是 |
+| 4 | 填上家人生日，冲到谁写给你看 | 4月17日搬家，写着这天冲爸爸（属猴） | |
+| 5 | 黄历放在桌面，每天翻一页 | 桌面上的「撕历」和「今日黄历」 | |
+| 6 | 想知道为什么，58 部书讲给你听 | 典籍首页 | 白话讲解不用 |
+| 7 | 日子定好以后，要办的列给你看 | 搬家已定，还有 19 天，一张清单 | |
+| 8 | 发给爸妈一张图，不装软件也能看 | 分享图预览 | |
+| 9 | 几件事的日子，排成一张日课单 | 竖排红单 | 是 |
+| 10 | 每天早上，先看一眼今天 | 今日页（深色） | |
 
-| 张 | 标题 | 说明 |
-|---|---|---|
-| 1 | 这本说宜，那本说忌，听谁的？ | 八部古书合看，好日子替你标出来（会员可看） |
-| 2 | 点一件要办的事，先给你最好的一天 | 搬家、结婚、开业等 117 件，免费、不用登录 |
-| 3 | 哪部说宜、哪部说忌，摊开给你看 | 这天两部说宜、一部说忌，合起来是「平」（会员可看） |
-| 4 | 填上家人生日，冲到谁，写给你看 | 完整生日只存在你的手机上（会员可看） |
-| 5 | 今天宜什么、忌什么 | 每天免费，不用登录，没有广告；换成桌面小组件的真机图更好 |
-| 6 | 起名、合婚、考试，先说结论，再说怎么做 | 17 项推算，照古书推（每项可免费试 1 次） |
+- **次序**：头三张在搜索结果里就看得到，分别讲凭什么、马上有答案、月历好认。2026-12-22 找人试看，满屏小字的对照放第一张「看完更晕」；这回第一张标题大、画面里只看得见绿的「说可以」和红的「说不宜」，缩小了也认得。要是试看还是晕，把第 1、3 张对调。
+- **为什么是 2027 年 3 月 29 日 9:41、4 月 17 日搬家**：写在 `apps/huangli/e2e/ios-store/scenes.cjs` 开头。
+- **资料**：全是虚构的（甲先生、某某堂、某师傅）。
+- **重拍全部，一条命令**（在 `apps/huangli` 下）：`node ../../docs/ios/store-shots.cjs shoot`。它把现在的提交推到 `ios-store/…` 分支，等 Mac 拍完，取回原图，加标题，出成品。只改标题不重拍：去掉 `shoot`。
+- **13 寸 iPad**：工程现在写着 iPhone、iPad 都支持，留着就还要一套 2064×2752 的图（创始人定，D-0047 第 82 条）。这里只有 iPhone 的。
 
-免费和会员的范围、试用那句、价格要和 App 开通卡一样：范围照 `AccountSheet.tsx` 的 `FREE_NOTE`，试用照 `products.ts` 的 `TRIAL_NOTE_APP`（苹果要提前至少 24 小时取消，不能写「试用期内取消不扣费」）。放开「存到账号」（`wrangler.jsonc` 的 `KEEP_ON`）那天，把描述和第 4 张里的「完整生日只存在你的手机上」改成「完整生日平常只存在你的手机上，自己打开「存到账号」才存进账号」。
-工程现在写着 iPhone、iPad 都支持（`TARGETED_DEVICE_FAMILY = "1,2"`，留不留 iPad 由创始人定，D-0047 第 82 条）：留 iPad 的话，商店还要一套 13 寸 iPad 的图（2064×2752），下面这个脚本只拍 iPhone 的。
+## 上架以后
 
-用 `docs/ios/store-shots.cjs` 重拍（`raw` 拍画面，`store` 加标题；`ZT=fan` 出繁体）。拍的是网页版在手机尺寸下的画面，上传前请在真机上核对一遍，与 iPhone 版不一致的那张换成真机截图。
-第二张拍免费版：路人先看到「点一下就有答案」，再看会员的两张。
-官网介绍页「看看里面」用的是同一组画面里的今日、月历、诸书对照三张。
-
-## 上架以后让人留下、带人来
-
-- 分享图已带网址；发到微信、WhatsApp 的人不用装 App 也能打开。
-- 真实评价：办完事再请人评分最合适，别一打开就弹。目前没有做评分提示。
-- 搜「2027 年 1 月搬家吉日」这类词的人，由 `/huangli/zeri/` 各事项页接住。
+- 办完事再请人评分最合适，别一打开就弹。
+- 搜「2027 年 1 月搬家吉日」的人，由官网 `/huangli/zeri/` 各事项页接住。
