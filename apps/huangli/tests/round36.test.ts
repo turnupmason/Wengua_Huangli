@@ -3,7 +3,6 @@ process.env.TZ = 'Asia/Shanghai';
 import { EVENT_LIST, showLabel, type EventId } from '../src/domain/almanacShared';
 import { homeSay, LITTLE } from '../src/domain/homeSay';
 import { early } from '../src/domain/remind';
-import { leadLine } from '../src/domain/todayLead';
 
 const on = (event: EventId, name: string, d: string) => homeSay({ days: [{ name, date: '2027-03-27', sang: false, event }] }, d, '今天')!.s;
 
