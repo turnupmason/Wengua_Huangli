@@ -4,7 +4,8 @@ import WidgetKit
 
 /// App 写、小组件读的数据（src/services/remind.ts widgetJson）。文字都由 App 给好，简繁已转好。
 struct Almanac: Decodable {
-    struct Day: Decodable { let d, w, l, n, t, h: String; let yi, ji: [String] }
+    /// t：当天那句；s：一行放得下的说法；o：定好的事明天、今天就办，该做什么（没有就不给）。
+    struct Day: Decodable { let d, w, l, n, t, h: String; let s, o: String?; let yi, ji: [String] }
     /// f：从哪天起才倒数（理发、约饭这类小事只在最后两天说）；没有就一直倒数。
     struct Pick: Decodable { let d, name: String; let f: String? }
     struct Say: Decodable { let yi, ji, hour, left, more, day, today, tomorrow, none, rest, stale: String }
@@ -46,12 +47,9 @@ struct Almanac: Decodable {
               let n = calendar.dateComponents([.day], from: from, to: to).day else { return nil }
         return (p.name, n, p.d)
     }
-    /// 往后哪天的一句：那天定了事的写那件事；没定的写短题里「宜……」那半句，没有就写前半句（「春节」「适合理发」）。
-    func brief(_ day: Day) -> String {
-        let half = day.t.split(separator: "，")
-        return picks.first { $0.d == day.d }?.name ?? String(half.first { $0.hasPrefix("宜") } ?? half.first ?? "")
-    }
-    /// 「离搬家还有 12 天」「明天搬家」「今天搬家」，和 App 今日页同一句。
+    /// 往后哪天的一句：那天定了事的写那件事，没定的写一行放得下的说法。
+    func brief(_ day: Day) -> String { picks.first { $0.d == day.d }?.name ?? day.s ?? day.t }
+    /// 「搬家还有 12 天」「明天：搬家」「今天：搬家」，天数和 App 今日页一样。
     func countdown(_ date: Date) -> String? {
         next(date).map { $0.n == 0 ? "\(say.today)\($0.name)" : $0.n == 1 ? "\(say.tomorrow)\($0.name)" : "\(say.left)\($0.name)\(say.more) \($0.n) \(say.day)" }
     }
@@ -98,7 +96,13 @@ struct AlmanacView: View {
     var body: some View {
         if let data, let day = data.day(date) {
             switch family {
-            case .accessoryInline: Text(data.countdown(date) ?? "\(day.l) \(day.t)")
+            case .accessoryInline:
+                // 锁屏钟上面那一行放几个字随机型、随系统的日期写法变：放不下就换短的，不出半句
+                ViewThatFits(in: .horizontal) {
+                    Text(data.countdown(date) ?? "\(day.l) \(day.t)")
+                    Text(day.t)
+                    Text(data.brief(day))
+                }
             case .accessoryRectangular: lock(data, day)
             case .systemMedium: medium(data, day)
             default: page(data, day, hours: true)
@@ -126,14 +130,14 @@ struct AlmanacView: View {
         let c = (data?.calendar ?? Calendar(identifier: .gregorian)).dateComponents([.year, .month, .day, .weekday], from: date)
         let names = ["日", "一", "二", "三", "四", "五", "六"]
         let zhou = data?.days.first?.w.prefix(1) ?? "周" // 繁体的资料里写「週」
-        return Almanac.Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", yi: [], ji: [])
+        return Almanac.Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", s: nil, o: nil, yi: [], ji: [])
     }
 
-    /// 逗号、顿号后面才换行，「请客吃饭」不拆成两行。
+    /// 逗号、顿号、冒号后面才换行，「请客吃饭」不拆成两行。
     private func keep(_ s: String) -> String {
         var out = ""
         for c in s {
-            if let l = out.last, !"，、；。 ".contains(l) { out += "\u{2060}" }
+            if let l = out.last, !"，、；：。 ".contains(l) { out += "\u{2060}" }
             out.append(c)
         }
         return out
@@ -157,11 +161,14 @@ struct AlmanacView: View {
 
     /// 小号整张，中号的左半张。
     private func page(_ data: Almanac, _ day: Almanac.Day, hours: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // 定好的事明天、今天就办（day.o）：小号大字写该做什么；中号右边「宜」里有这句了，大字写是哪件事。同一件事不写两遍
+        let left = data.countdown(date)
+        let big = (hours ? day.o : day.o.flatMap { _ in left }) ?? day.t
+        return VStack(alignment: .leading, spacing: 0) {
             head(day)
             Spacer(minLength: 4)
-            Text(keep(day.t)).font(Serif.font(day.t, 17, .headline)).foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.75)
-            if let left = data.countdown(date) {
+            Text(keep(big)).font(Serif.font(big, 17, .headline)).foregroundStyle(Color.ink).lineLimit(3).minimumScaleFactor(0.75)
+            if let left, left != big {
                 Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 4)
             } else if hours, !day.h.isEmpty {
                 hour(data, day).padding(.top, 4)
@@ -217,7 +224,7 @@ struct AlmanacView: View {
                             Text(x.w).foregroundStyle(Color.soft)
                             Text(data.brief(x)).foregroundStyle(Color.ink)
                         }
-                        .font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+                        .font(.caption).lineLimit(1).minimumScaleFactor(0.75)
                         .accessibilityElement(children: .combine)
                     }
                 }
@@ -228,9 +235,10 @@ struct AlmanacView: View {
 
     private func lock(_ data: Almanac, _ day: Almanac.Day) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(data.countdown(date) ?? day.t).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            Text(data.countdown(date) ?? (day.t.count > 14 ? data.brief(day) : day.t)).font(.headline).lineLimit(1).minimumScaleFactor(0.65) // 一行最多十四个字
             Text([day.l, day.n].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).lineLimit(1).minimumScaleFactor(0.7) // 闰月、节气又勾了财神时十五个字，折成两行会把下面钟点那行挤出去
-            if !day.h.isEmpty { Text("\(data.say.hour) \(day.h)").font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
+            // 定好的事明天、今天就办的不给钟点，写该做什么
+            if let last = day.o ?? (day.h.isEmpty ? nil : "\(data.say.hour) \(day.h)") { Text(last).font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

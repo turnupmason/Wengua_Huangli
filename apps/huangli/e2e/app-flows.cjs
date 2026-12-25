@@ -22,7 +22,7 @@ const FLOWS = [
   { name: '账号-没登录', hash: '#/account', in: sheet, must: [/通过 Apple 登录/, /邮箱/], not: [/Google|约合|银行卡|Stripe|网页/] },
   { name: '开通-没登录', hash: '#/today?join=1', in: sheet, must: [/先免费试 7 天/, /提前一天取消不收钱/, /通过 Apple 登录/, /苹果账户/, /提前至少 24 小时/, /试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付|期间取消不收钱|在那之前取消不收钱/] },
   // D-0047 第 80 条：锁卡和开通卡同一句试用的话
-  { name: '锁卡-试用那一句', hash: '#/pick?e=qiyue&d=2026-12-29', free: true, ls: ME, in: '.alm-lock', must: [/试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/在那之前取消不收钱|约合/] },
+  { name: '锁卡-试用那一句', hash: '#/pick?e=qiyue&d=2026-12-29', free: true, ls: ME, run: async (page) => { await page.locator('.pick-benefits > summary').click(); }, in: '.alm-lock', must: [/试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/在那之前取消不收钱|约合/] },
   { name: 'Apple 登录-点了取消', hash: '#/account', native: { apple: 'cancel' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/通过 Apple 登录/], not: [/未完成|请重试|失败/] },
   { name: 'Apple 登录-没成', hash: '#/account', native: { apple: 'fail' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/登录未完成，请重试。/] },
   { name: '账号-免费-查到价', hash: '#/account', signed: true, free: true, in: sheet, must: [/免费版/, /\$29\.99 \/ 年/, /\$5\.99 \/ 月/, /免费试 7 天/, /恢复购买/, /使用条款/, /隐私政策/, /App Store 处理/, /删除账号/], not: [/约合|银行卡|Stripe|网页|官网已选|开发测试/] },
@@ -63,13 +63,13 @@ const FLOWS = [
   fs.mkdirSync(OUT, { recursive: true });
   const b = await webkit.launch(), all = [], tag = `${process.env.FS ? '-' + process.env.FS : ''}${process.env.DARK ? '-深' : ''}`;
   for (const f of FLOWS.filter((x) => x.name.includes(only))) {
-    const w = f.w ?? W, h = f.h ?? H, bad = [];
+    const w = f.w ?? W, h = f.h ?? H, bad = []; let t = '';
     const { page, ctx, errs } = await open(b, 'about:blank#', { name: f.name, hash: '', ls: {}, at: f.at ?? '2026-12-24T10:05' }, { width: w, height: h, fs: process.env.FS, dark: !!process.env.DARK, native: f.native });
     await ctx.addCookies([...(f.free ? [{ name: 'au', value: 'free', url: BASE }] : []), ...(f.safe ? [{ name: 'safe', value: f.safe, url: BASE }] : [])]);
     await page.addInitScript(([o, full]) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); } catch { /* 无痕 */ } if (full) Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; }, [J({ ...f.ls, ...(f.signed ? SIGNED : {}) }), !!f.full]);
     if (f.boot) await page.route(/\/assets\/index-[^/]*\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: '' })); // 回一个空脚本：停在开页那一屏（一直不回的话页面算没载完，截不了图）
     if (f.hold) await page.route(f.hold, () => {}); // 一直不回：慢网
-    try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot || f.hold ? 1500 : 600); if (!f.boot && !f.hold) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
+    try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot ? 1500 : 600); if (f.hold) { for (let i = 0; i < 40 && !f.must.every((re) => re.test(t)); i++) { await page.waitForTimeout(250); t = (await page.evaluate(() => document.body.innerText)).replace(/[\u200b\u2060]/g, ''); } } /* 机器忙时脚本本身就慢：等该有的字出来，最多十秒 */ else if (!f.boot) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
     const text = (await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((x) => x.innerText).join('\n'), f.in ?? 'body').catch(() => '')).replace(/[\u200b\u2060]/g, '').replace(/\u00a0/g, ' '); // 排版垫的防拆字符、不断行的空格不算字
     if (f.in && !text) bad.push(`没有这一块：${f.in}`);
     for (const re of f.must ?? []) if (!re.test(text)) bad.push(`该有没有：${re}`);
