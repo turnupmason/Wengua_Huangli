@@ -578,6 +578,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
 .alm-member-tag, .alm-lock-title .alm-lock-badge { white-space: nowrap; }
 .alm-nw { white-space: nowrap; }
+@media (max-width: 300px) { .alm-nw { white-space: normal; } }
 .zw::before { content: '\200B'; }
 /* L-45：「只看周末和假日」按钮不挤成几行 */
 .alm-year-wk { flex-wrap: wrap; }

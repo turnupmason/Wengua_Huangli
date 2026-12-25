@@ -48,7 +48,7 @@ export function Feel() {
     const nameOf = (x: Element) => x.getAttribute('aria-label') || x.textContent!;
     const twice = (e: MouseEvent) => {
       const at = e.target as Element, el = at.closest?.('button, a, summary') ?? null;
-      if (!e.detail || at.closest?.('label, input, select, textarea')) return; // 键盘按的；点字带出来的那一下
+      if (!e.detail) return; // 键盘按的
       if (prev && e.timeStamp - prev.t < 350 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 12 && el !== prev.el && (!el || nameOf(el) !== prev.name)) {
         prev.t = e.timeStamp;
         e.preventDefault(); e.stopImmediatePropagation();
