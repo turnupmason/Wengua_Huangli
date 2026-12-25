@@ -190,7 +190,7 @@ describe('乙 5：顺不顺', () => {
   const make = (n: number, f: (i: number) => { v: 1 | 0 | -1; f?: string; j?: boolean }): Shuns => Object.fromEntries(Array.from({ length: n }, (_, i) => [plus('2026-12-01', i), f(i)]));
   it('满 7 天就拿四格对一句，标题跟着走；都写照常的照实说对不出', () => {
     const xs = make(7, (i) => ({ v: i < 2 ? 1 : 0, f: i < 3 ? '2111' : '1111', j: false }));
-    expect(shunSays(xs).join('')).toContain('说见面顺的 3 天，你顺了 2 天；别的日子 4 天，你顺了 0 天。');
+    expect(shunSays(xs).join('')).toContain('说见面顺的 3 天，你顺了 2 天；别的日子 4 天，你一天也没顺。');
     expect(shunTitle(xs)).toBe('黄历说见面顺的那几天，你过得怎样');
     const flat = make(7, () => ({ v: 1, f: cellCode([{ word: '照常' }, { word: '照常' }, { word: '照常' }, { word: '照常' }]), j: false }));
     expect(shunSays(flat).join('')).toMatch(/对不出准不准/); expect(shunSays(flat).join('')).not.toMatch(/再记/); expect(shunTitle(flat)).toBe('看你的规律');

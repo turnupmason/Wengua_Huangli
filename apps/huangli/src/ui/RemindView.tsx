@@ -29,6 +29,7 @@ import { mournYear } from '../services/family';
 import { tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
+import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './remind.css';
 
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */

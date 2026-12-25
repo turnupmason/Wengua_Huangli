@@ -7,7 +7,7 @@
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import './AccountContent.css';
-import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, localRegion, noteTrial, priceText, trialNote, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
@@ -35,7 +35,7 @@ import type { IcsDay } from '../domain/ics';
 import { CalendarButton } from './AddToCalendar';
 import { keptParts, stays } from '../services/stays';
 import { lazyRetry } from './common';
-import { tidy } from './tidy';
+import { Nw, tidy, Zw } from './tidy';
 
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
 
@@ -110,13 +110,17 @@ function requestedProduct() {
   return HUANGLI_PRODUCTS.find(p => p.id === (plan === 'month' ? 'huangli.member.monthly' : plan === 'year' ? 'huangli.member.yearly' : ''));
 }
 
+/** 价格一句拆成一档一行：钱数大字，「约合」「折合每月」小字跟在下面，只在逗号后折（原来一整句大字，「折合每｜月约」拆在两行）。 */
+export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+?)）)?/.exec(x)!.slice(1));
 /** 未登录、为开通而来：先说能先试和价钱，再登录。 */
 function Pitch() {
   const requested = requestedProduct();
   return (
     <div className="acct-pitch">
       <TrialHead days={HUANGLI_PRODUCTS[1].trialDays} />
-      <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
+      <div className="acct-pitch-price">{(requested ? [[requested.price, `已选${requested.label}，登录后确认`]] : priceRows(priceText(FX_REGION))).map(([money, note]) => (
+        <p key={money}><b><Nw>{money}</Nw></b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <Fragment key={x}><Nw>{x}</Nw><Zw /></Fragment>)}</small>}</p>
+      ))}</div>
       <p className="acct-muted">{tidy('先登录，再选年度或月度；只登录不扣款。')}</p>
       <TrialSteps days={HUANGLI_PRODUCTS[1].trialDays} />
     </div>
