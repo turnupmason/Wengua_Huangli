@@ -5,7 +5,7 @@ import { shareBase } from '../domain/calendarShare';
 import { calUrl } from '../domain/calTimes';
 import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { uidOf, type IcsDay } from '../domain/ics';
-import { HUSH, isSecret } from '../domain/secret';
+import { HUSH, isSecret, isSecretWord } from '../domain/secret';
 import { hasNativeBridge } from './platform';
 import { nextDays, readAsk } from './homeLine';
 import { comingDates, daysTo, inCal, type Coming, type KeptDate } from './picked';
@@ -30,8 +30,8 @@ export const hushDay = (d: IcsDay, event?: string): IcsDay => {
   return isSecret(name, event) ? { ...d, uid: d.uid ?? uidOf(d), title: HUSH, note: [d.title, d.note].filter(Boolean).join('。'), ...(d.then ? { then: { ...d.then, uid: uidOf(d.then), title: '昨天那件事，办得怎么样？', note: `${d.then.title}。${d.then.note}` } } : {}) } : d;
 };
 /** 放进去之前先写明一共几条、各是哪天；只有一条的不用说。不想让旁人看见的，说一声标题不写。 */
-export function calSays(picks: { name: string; date: string; event?: EventId }[], /** 页面上已经列着这几天 */ listed = false): string {
+export function calSays(picks: { name: string; date: string; event?: EventId }[], /** 页面上已经列着这几天 */ listed = false, /** 旁边就有「不写是什么事」那个勾：自己勾的不在这里说，勾一下不把按钮往下顶 */ box = false): string {
   const then = picks.flatMap((p) => thenOf(p) ?? []), xs = listed && picks.length > 1 ? then : then.length || picks.length > 1 ? [...picks.map((p) => ({ title: p.name, date: p.date })), ...then].sort((a, b) => a.date.localeCompare(b.date)) : [];
-  const hid = picks.some((p) => isSecret(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
+  const hid = picks.some((p) => (box ? isSecretWord : isSecret)(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
   return (xs.length ? `会放进去 ${picks.length + then.length} 条${listed && picks.length > 1 ? '，除了上面列的，还有' : ''}：${xs.map((x) => `${mdOf(x.date)}（${weekOf(x.date)}）${x.title}`).join('；')}。` : '') + hid;
 }
