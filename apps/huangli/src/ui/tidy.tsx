@@ -24,14 +24,14 @@ const SQ_OPEN = '（「『《〈【';
 // 2026-12-24 行首的开括号：「（」「「」字形在右半格，折到行首时左边空半格，看着像缩进。WebKit 不认 text-spacing-trim，
 // 就把正文里的开括号一律收左半（h，样式同 l），再在它前面补回半格（.zh，带断点）：在行中间两个抵消、和原来一样；折行时补的半格留在上一行行尾，括号顶到左边线。
 // 整句头一个字就是开括号的记 0：是不是一行的开头看它在页面里的位置，样式里只认「块里头一个」的。Chrome 用 text-spacing-trim: trim-start，这些都不起作用。
-type Sq = 'r' | 'l' | 'x' | 'h' | '0';
+type Sq = 'r' | 'l' | 'h' | '0';
 /** mid：这段接在同一句别的字后面（数组里不是头一段的）——打头的开括号不是段首，照句中的办（补半格再收），不记成「段首」：记成段首的话样式认不出前面还有字，会把它拉去压住前一个字（选日子安葬「本月办「安葬」」）。 */
 export function sqMarks(text: string, mid = false): Map<number, Sq> | null {
   let m: Map<number, Sq> | null = null;
   for (let i = 0; i + 1 < text.length; i++) {
     const a = text[i], b = text[i + 1];
-    if (SQ_OPEN.includes(b) && !SQ_OPEN.includes(a)) { // 开括号前面是收尾标点：前一个记 x，它自己收左半；前面是字：补半格再收
-      if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i, 'x').set(i + 1, 'l');
+    if (SQ_OPEN.includes(b) && !SQ_OPEN.includes(a)) { // 开括号前面是收尾标点：收它自己的左半；前面是字：补半格再收
+      if (SQ_CLOSE.includes(a)) (m ??= new Map()).set(i + 1, 'l');
       else if (!/\s/.test(a) && !(b === '（' && i > 1 && /[ \u00a0]/.test(text[i - 1]) && /\d/.test(text[i - 2]) /* 「3 天（周六）」数字、量词连着括号是一块，不拆开包；「1 部《诹吉便览》」书名另是一块，照补 */)) (m ??= new Map()).set(i + 1, 'h');
       continue;
     }
@@ -72,7 +72,7 @@ export function sqPiece(s: string, at: number, m: Map<number, Sq> | null, nw = f
     if (!side && !brk) continue;
     text(s.slice(last, side ? k : k + 1), last);
     if (side === 'h' && !nw) out.push(<span key={'h' + k} className="zw zh" />);
-    if (side) out.push(<span key={k} className={side === 'x' ? 'pq-r pq-x' : side === 'h' ? 'pq-l' : side === '0' ? 'pq-l pq-0' : `pq-${side}`}>{s[k]}</span>);
+    if (side) out.push(<span key={k} className={side === 'h' ? 'pq-l' : side === '0' ? 'pq-l pq-0' : `pq-${side}`}>{s[k]}</span>);
     if (brk) out.push(<Zw key={'w' + k} />);
     last = k + 1;
   }
@@ -121,6 +121,12 @@ export const NwFit = ({ children }: { children: string }) => {
   const sm = sqMarks(ps[0], true);
   return <>{sqPad(sm, 0)}<span className="alm-nw alm-nw-fit"><span className="alm-nw">{sqPiece(ps[0], 0, sm, true)}</span>{ps.slice(1).map((x, k) => <Fragment key={k}>{!SQ_OPEN.includes(x[0]) && <Zw />}<Nw>{x}</Nw></Fragment>)}</span></>;
 };
+
+/** 一长块（「戌时（19–21 点，晚上）」、单子格里的短语）只在逗号后、开括号前折行，各段自己不拆；十个字以上的段照常折。标点按整句算。 */
+export const cutNw = (t: string, at = 0, sm = sqMarks(t)): ReactNode[] => tuck(cutAfter(t, '，').flatMap((x) => x.split(/(?=（)/)).flatMap((x, k) => {
+  const a = at, nw = x.length <= 10; at += x.length;
+  return [nw ? sqPad(sm, a) : null, k && x[0] !== '（' ? <Zw key={`w${a}`} /> : null, <span key={`c${a}`} className={nw ? 'alm-nw' : undefined}>{sqPiece(x, a, sm, nw)}</span>];
+}));
 
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
@@ -207,12 +213,12 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
   const sm = toks.join('') === text ? sqMarks(text, mid) : null; // 标点挤压按整句算位置（跨块的「）《」也收）
   // 整句就是一两个不拆的块（「《董公选择日要览》」「头七 2015年5月7日，」）：长块各自包住，块之间仍可换行
   if (i === 0) {
-    if (!toks.some((t) => t.length > 3 && t.length < 12)) return sqPiece(text, 0, sm);
+    if (!toks.some((t) => t.length > 3)) return sqPiece(text, 0, sm);
     let at = 0;
     // 最后一个长块后面剩两三个散字的合成一块（「12月26日｜装修」不折成「装／修」）
     let end = toks.length; while (end && toks[end - 1].length === 1) end--;
     if (end && toks.length - end > 1) toks.push(toks.splice(end).join(''));
-    return <span className="tw">{tuck(toks.flatMap((t, k) => { const p = t.length > 1 ? sqPad(sm, at) : null, x = sqPiece(t, at, sm, t.length > 1); at += t.length; return [p, t.length > 1 && t.length < 12 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>]; }))}</span>;
+    return <span className="tw">{tuck(toks.flatMap((t, k) => { if (t.length > 11) { at += t.length; return cutNw(t, at - t.length, sm); } const p = t.length > 1 ? sqPad(sm, at) : null, x = sqPiece(t, at, sm, t.length > 1); at += t.length; return [p, t.length > 1 ? <span key={k} className="alm-nw">{x}</span> : <Fragment key={k}>{x}</Fragment>]; }))}</span>;
   }
   const out: ReactNode[] = [];
   let buf = '';

@@ -149,16 +149,9 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 推算 B5：春牛三书对照表，「苎麻绳」「三尺六寸」「立春日干」这类短词不在中间折开（放不下时表格横滑） */
 .dj-niu td { word-break: keep-all; }
 .dj-niu td .dj-cell-src { white-space: nowrap; }
-/* 推算 B6：折到行首的全角括号「（南）」不多空半格（支持的浏览器生效） */
-.dj-tool { text-spacing-trim: trim-start; }
-
 /* 合婚表单（推算 B2）：「家里长辈的情况」和别的折叠标题一样加粗；三个复选框间距一样 */
 .app .dj-tool .alm-elders > summary { font-weight: 600; }
 .app .dj-tool .alm-elders > label + label { margin-top: 16px; }
-/* 设计复审 g5-A1：上面一条只该管真正折到行首的括号；tidy 的不断行小段（.alm-nw，inline-block）开头的括号也被当成行首裁成半格，
-   「空亡(这一课)」「(老说法)」看着像半角——小段里一律不裁 */
-.dj-tool .alm-nw { text-spacing-trim: space-all; }
-
 /* ===== 设计复审 2026-12-20（g4、g5 共性） ===== */
 /* 说明卡层级倒了：折叠标题比下面的小标题还小——标题用正文大小，小标题降一级 */
 .dj-tintro-more > summary { font-size: var(--fs-md); }
@@ -297,7 +290,5 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 /* 一块字头一个字是开括号的顶到左边线（公共规则在 redesign.css；这几处是推算结果自己的结构，放这里不占首屏样式）：
    标签表意思那句是 b 起头的一行（小儿关煞「「千日」大约是…」）；大字结论按标点切成的每一块（.dj-ph，前一块总以标点收尾，不会压字）；
    「可斟酌」后面小字的头一句（起名「「浩然」近年用得很多」）。 */
-@supports not (text-spacing-trim: normal) {
-  :is(.dj-tt li > span > b, .dj-ph, .dj-result dd > small > span:first-child) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
-  :is(.dj-ph, .dj-result dd > small > span:first-child) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
-}
+:is(.dj-tt li > span > b, .dj-ph, .dj-result dd > small > span:first-child) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+:is(.dj-ph, .dj-result dd > small > span:first-child) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }

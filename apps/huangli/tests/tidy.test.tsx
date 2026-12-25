@@ -1,7 +1,7 @@
 /** 中文断行（tidy）：书名不拆、句尾 3 个字不单独落行；文字本身不变（复制、读屏照旧）。 */
 import { render } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { tidy, withGo } from '../src/ui/tidy';
+import { cutNw, tidy, withGo } from '../src/ui/tidy';
 
 const html = (t: string) => render(<p>{tidy(t)}</p>).container.firstElementChild!;
 
@@ -120,6 +120,13 @@ describe('2026-12-24：连着箭头、日期的几个字不拆', () => {
   it('日期后面剩两三个字的合成一块，不折成「12月26日装｜修」', () => {
     expect(nw(tidy('12月26日装修'))).toEqual(['12月26日', '装修']);
     expect(nw(tidy('3月6日搬家'))).toEqual(['3月6日', '搬家']);
+  });
+  it('整句就是一长块时辰：只在开括号前、逗号后折，不折成「早／上）」；打印单格子同一个写法', () => {
+    expect(nw(tidy('辰时（7–9 点，早上）'))).toEqual(['辰时', '（7–9 点，', '早上）']);
+    expect(nw(cutNw('酉时（17–19 点，傍晚）（推荐）'))).toEqual(['酉时', '（17–19 点，', '傍晚）', '（推荐）']);
+    const { container } = render(<p>{cutNw('1月1日（周五），元旦')}</p>);
+    expect(container.textContent).toBe('1月1日（周五），元旦');
+    expect(container.querySelector('.pq-r')!.textContent).toBe('）'); // 「），」挨着收半个字
   });
   it('箭头跟着整个词走：「还有 43 天 ›」「日子提醒 ›」不从中间切；日期后面的「（周三） ›」整块走，补的半格在块外面', () => {
     expect(nw(withGo('除夕还有 43 天'))).toEqual(['还有 43 天 ›']);

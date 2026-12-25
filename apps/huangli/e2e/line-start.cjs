@@ -1,16 +1,17 @@
 // 开括号的位置（D-0046 第七节）：折到行首的顶到左边线；行中间、前面是字的，不许收得贴住前一个字；引号里六个字以内的词不拆在两行。
 // 另查「排版说好不拆的词」有没有拆成两行（词表就用 src/ui/tidy.tsx 的 TOKEN）：拆了的，多半是那段字没过 tidy。
-// 用法：node e2e/line-start.cjs <地址> [页名,…|all] [宽]　环境变量 FS=大|特大|超大、DARK=1 同 screens.cjs；JOBS=同时开几页（默认 5）；ENGINE=chromium 按安卓、电脑的 Chrome 查（它自己收半格，再收一次就伸到左边线外面去了）；RESULTS=1 连推算结果页一起查（原来只走没填的屏）。有不合的退出码 1。
+// 用法：node e2e/line-start.cjs <地址> [页名,…|all] [宽]　环境变量 FS=大|特大|超大、DARK=1 同 screens.cjs；JOBS=同时开几页（默认 5）；ENGINE=chromium 按安卓、电脑的 Chrome 查（排版规则各家同一套，两边结果该一样）；SHARD=1/2 只跑其中一份（两份同时跑）；RESULTS=1 连推算结果页一起查（原来只走没填的屏）。有不合的退出码 1。
 const pw = require('playwright'), engine = pw[process.env.ENGINE || 'webkit']; const { STATES, open } = require('./screens.cjs');
 const [,, BASE, names = 'all', W = '402'] = process.argv;
+const SH = (process.env.SHARD || '1/1').split('/').map(Number);
 const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
-const TOKEN = require('fs').readFileSync(require('path').join(__dirname, '../src/ui/tidy.tsx'), 'utf8').match(/const TOKEN = \/(.+)\/([a-z]+);/).slice(1, 3);
-(async () => { const b = await engine.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [] };
-  const queue = [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n)));
+const TIDY = require('fs').readFileSync(require('path').join(__dirname, '../src/ui/tidy.tsx'), 'utf8'), TOKEN = [...TIDY.match(/const TOKEN = \/(.+)\/([a-z]+);/).slice(1, 3), TIDY.match(/SQ_OPEN = '(.+?)'/)[1], TIDY.match(/SQ_CLOSE = '(.+?)'/)[1]];
+(async () => { const b = await engine.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [], loose: [] };
+  const queue = [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n))).filter((s, i) => i % SH[1] === SH[0] - 1);
   await Promise.all(Array.from({ length: +(process.env.JOBS || 5) }, async () => { for (let st; (st = queue.shift());) { let o = null; for (let i = 0; i < 2 && !o; i++) o = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; } const { page, ctx } = o;
     if (st.run) await st.run(page, R).then(() => R.settle(page)).catch(() => {});
     if (process.env.HTML) await page.evaluate(() => { window.__lsHtml = 1; }); /* HTML=1：没顶格的把那一块的标签打出来，好找是谁排的 */
-    const r = await page.evaluate(([TOK, FLAGS]) => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
+    const r = await page.evaluate(([TOK, FLAGS, SQO, SQC]) => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [], loose: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
       const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT); const rg = document.createRange(), r2 = document.createRange();
       for (let n; (n = w.nextNode());) { const t = n.nodeValue; const el = n.parentElement; if (!el || !el.checkVisibility() || el.closest('.sr, .alm-grid, [aria-hidden=true]')) continue;
         for (const q of t.matchAll(/「[^「」]{1,6}」|[子丑寅卯辰巳午未申酉戌亥]时(?!辰|候|间|刻)/g)) { /* 时辰名「未时」同样不许拆成「未｜时」 */ rg.setStart(n, q.index); rg.setEnd(n, q.index + 1); const a = rg.getBoundingClientRect(); rg.setStart(n, q.index + q[0].length - 1); rg.setEnd(n, q.index + q[0].length); const z = rg.getBoundingClientRect(); if (a.width && z.width && Math.abs(a.top - z.top) > parseFloat(getComputedStyle(el).fontSize) * 0.6) out.split.push(`${q[0]} ${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`); }
@@ -45,11 +46,13 @@ const TOKEN = require('fs').readFileSync(require('path').join(__dirname, '../src
           // 末行只剩一个字：过了 tidy 的末几个字会连在一起，剩一个字的多半没过
           if (ys.size >= 2 && tail.length === 1 && k >= 6 && blk.getBoundingClientRect().width > wide * 5 && !txt.includes('\n')) out.orphan.push(`${txt.replace(/\s+/g, ' ').trim().slice(-12)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`);
           if (k >= 5 && ys.size >= 3 && k / ys.size < 3) out.thin.push(`${txt.replace(/\s+/g, ' ').slice(0, 12)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`); }
+        // 挨着的两个全角标点（「）。」「：「」）要收掉半个字；收两次就叠在一起
+        for (let j = 0; j + 1 < txt.length; j++) { const a = txt[j], z = txt[j + 1]; if (!at[j] || !at[j + 1] || !((SQC.includes(a) && (SQC + SQO).includes(z)) || (SQO.includes(a) && SQO.includes(z)))) continue; const [p, q] = [at[j], at[j + 1]].map(([m, k]) => { rg.setStart(m, k); rg.setEnd(m, k + 1); return rg.getBoundingClientRect(); }); if (!p.width || !q.width || Math.abs(p.top - q.top) > p.height * 0.6) continue; const f = parseFloat(getComputedStyle(at[j][0].parentElement).fontSize), d = (q.left - p.left) / f; if (d > 0.75 || d < 0.35) out.loose.push(`${txt.slice(Math.max(0, j - 4), j + 4).replace(/\s+/g, ' ')} ${d.toFixed(2)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`); }
         for (const m of txt.matchAll(re)) { const y = [m.index, m.index + m[0].length - 1].map((k) => { if (!at[k]) return null; rg.setStart(at[k][0], at[k][1]); rg.setEnd(at[k][0], at[k][1] + 1); const c = rg.getBoundingClientRect(); return c.width ? c : null; });
           if (y[0] && y[1] && y[1].top - y[0].top > y[0].height * 0.6 && !/^朝[东西南北]$/.test(m[0]) /* 「面朝｜东北」是对的 */ && !/^.{1,3}（/.test(m[0]) /* 「未时（13–15 点，下午）」太长时本来就许在括号前折 */) out.word.push(`${txt.slice(Math.max(0, m.index - 6), m.index)}【${m[0]}】${txt.slice(m.index + m[0].length, m.index + m[0].length + 4)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`); } }
       return out; }, TOKEN);
     for (const k of ['start', 'flush', 'mid']) tot[k] += r[k];
-    for (const k of ['bad', 'tight', 'split', 'lone', 'end', 'cell', 'word', 'thin', 'orphan']) if (r[k].length) tot[k].push(`${st.name}: ${r[k].slice(0, 6).join(' | ')}${r[k].length > 6 ? ` …共${r[k].length}` : ''}`);
+    for (const k of ['bad', 'tight', 'split', 'lone', 'end', 'cell', 'word', 'thin', 'orphan', 'loose']) if (r[k].length) tot[k].push(`${st.name}: ${r[k].slice(0, 6).join(' | ')}${r[k].length > 6 ? ` …共${r[k].length}` : ''}`);
     await ctx.close(); } }));
   console.log(`行首开括号 ${tot.start} 个，顶到左边线 ${tot.flush} 个；行中间 ${tot.mid} 个`);
   if (tot.bad.length) console.log(`没顶到左边线：\n${tot.bad.join('\n')}`);
@@ -61,4 +64,5 @@ const TOKEN = require('fs').readFileSync(require('path').join(__dirname, '../src
   if (tot.word.length) console.log(`说好不拆的词拆成两行（多半没过 tidy）：\n${tot.word.join('\n')}`);
   if (tot.thin.length) console.log(`挤成竖条（一行不到三个字）：\n${tot.thin.join('\n')}`);
   if (tot.orphan.length) console.log(`末行只剩一个字：\n${tot.orphan.join('\n')}`);
-  await b.close(); process.exit(tot.orphan.length || tot.thin.length || tot.word.length || tot.bad.length || tot.tight.length || tot.split.length || tot.lone.length || tot.end.length || tot.cell.length ? 1 : 0); })();
+  if (tot.loose.length) console.log(`挨着的标点没收半个字（或收了两次；数字是两个标点相距几个字）：\n${tot.loose.join('\n')}`);
+  await b.close(); process.exit(tot.loose.length || tot.orphan.length || tot.thin.length || tot.word.length || tot.bad.length || tot.tight.length || tot.split.length || tot.lone.length || tot.end.length || tot.cell.length ? 1 : 0); })();
