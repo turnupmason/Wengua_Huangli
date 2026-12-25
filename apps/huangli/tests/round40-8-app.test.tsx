@@ -150,14 +150,17 @@ describe('8.02 同一张日课单开在两个标签页', () => {
 });
 
 describe('8.09 只用键盘', () => {
-  it('分享图关了，焦点回到点开它的那颗按钮（画图时按钮变灰，焦点先掉过一回）', () => {
+  it('分享图关了，焦点回到点开它的那颗按钮（画图时按钮变灰，焦点先掉过一回）', async () => {
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }));
     const r = render(<><button type="button">分享这天</button><SharePreview /></>);
     const b = r.getByText('分享这天');
     b.focus(); b.blur();
     expect(document.activeElement).toBe(document.body);
     act(() => { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: new File(['x'], 'x.png', { type: 'image/png' }) })); });
-    fireEvent.keyDown(r.getByRole('dialog'), { key: 'Escape' });
+    const box = await r.findByRole('dialog', {}, { timeout: 10000 }); // 里面那块点了分享才取（第三十三批第 11 组），晚一拍出来
+    expect(box.getAttribute('aria-label')).toBeTruthy();
+    fireEvent.keyDown(box, { key: 'Escape' });
+    expect(r.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(b);
   });
 });
