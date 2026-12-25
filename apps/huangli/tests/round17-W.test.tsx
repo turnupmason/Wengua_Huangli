@@ -23,7 +23,7 @@ it('提醒标题带时令，节日、节气那天写节日', () => {
   expect(days.find((x) => x.d === '2027-01-03')!.u).toBe('二九第 4 天');
   expect(days.find((x) => x.d === '2027-01-05')!.u).toBeUndefined();
   const title = (d: string) => notices({ daily: '08:00' }, '2027-01-02T09:00', { days: days.filter((x) => x.d < '2027-01-10'), picked: [] }).find((x) => x.at.startsWith(d))!.title;
-  expect(title('2027-01-03')).toMatch(/，二九第 4 天$/);
+  expect(title('2027-01-03')).toBe('周日，农历冬月廿六'); // 锁屏一行放不下，不带数九（remind.ts dayTitle）
   expect(title('2027-01-05')).toMatch(/，小寒$/);
 });
 
