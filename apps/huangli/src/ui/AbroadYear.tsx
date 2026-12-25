@@ -11,7 +11,7 @@ import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { copyWords } from './dianji/toolShare';
 import { RemindMe } from './NextThing';
-import { tidy, withGo } from './tidy';
+import { tidy, tidyWords, withGo } from './tidy';
 import './next.css';
 import './abroad.css';
 
@@ -59,7 +59,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
       {early && <p role="status" className="abroad-did"><span>{tidy(`${last && last !== now ? '记下了' : `${spanSay(y, at, today)}的做好了`}：${(last ?? now).title}。`)}</span><button type="button" data-undo="" className="dj-inline" onClick={() => undo(last ?? now)}>撤回</button></p>}
       {big ? <div key={big.key} className="abroad-now">
         {(early || now.on > today) && <p><small>{tidy(`${early ? '下一件，' : ''}${spanSay(y, items.indexOf(big), today)}`)}</small></p>}
-        <h3>{tidy(big.title)}</h3>
+        <h3>{tidyWords(big.title)}</h3>
         <p>{tidy(big.how)}</p>
         {go(big)}
         <div className="home-acts"><button type="button" className={early ? undefined : 'is-main'} onClick={() => done(big)}>{early ? '提前做好了' : '做好了'}</button></div>

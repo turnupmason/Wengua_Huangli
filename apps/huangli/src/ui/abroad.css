@@ -11,6 +11,8 @@
 .abroad-eve > p:first-child { display: grid; }
 .abroad .guonian-day > time { color: var(--mo-3); font-size: var(--fs-sm); }
 .app .abroad .home-open > .guonian-day { display: flex; flex: 1; align-items: baseline; }
+.abroad .guonian-day > span { text-align: start; }
+.app .abroad-eve .home-acts > .is-main { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); } /* 一张卡只留「做好了」一颗实心 */
 .abroad s { color: var(--mo-3); }
 .app .abroad > .home-rows li { padding: 2px 0; } /* 一行一件，整行 48 高，不用再留上下空 */
 .abroad-off > button { min-height: 44px; padding: 0; color: var(--mo-3); font-size: var(--fs-sm); }
