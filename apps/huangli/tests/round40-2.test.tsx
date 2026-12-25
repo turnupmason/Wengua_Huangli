@@ -6,6 +6,10 @@ import { nextUp, putAsk, readAsk, renameDay, setTicked, ticked } from '../src/se
 import { thenOf } from '../src/services/nextAsk';
 import { calledAs, comingDates, inCal, keepDates, markCal, readKept, readPicked } from '../src/services/picked';
 import { pickedIcs } from '../src/services/pickedIcs';
+import { teaserOf } from '../server/almanac';
+import { NEEDS_WORK, workSay } from '../src/domain/altDay';
+import { cardBase, cardRows } from '../src/domain/pickCard';
+import { WORK_FIRST } from '../src/services/pickArgs';
 import { copyOf, linesOf, see, setup, tap, tick, type Look } from './one-voice/kit';
 
 beforeAll(setup);
@@ -177,7 +181,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     at('2027-01-13T10:07');
     const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' }, 'huangli.said': { e: 'titou', w: '染发' } });
     const hash = '#/pick?e=titou&m=2027-01'; // 搜「染发」点进来的，叫法记在 huangli.said
-    expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月14日/);
+    expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月1[3-6]日/); // 上回 12月27日染的，满三周是 1月17日
     expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月15日/);
   });
   it('返程那天问「我几点往回走」，去的那天问几点出家门（r25h-7）', async () => {
@@ -260,5 +264,43 @@ describe('原来读源码找字样的几条，改看页面', () => {
   }, 60_000);
   it('婚嫁用「我家」这一对的，折叠标题带「改生肖」（round9-bz）', async () => {
     expect(await face('#/pick?e=jiaqu&m=2027-03', { member: true, jia: { birth: '1996-08-14', nvBirth: '1998-03-25', engaged: true } as never })).toMatch(/改生肖、怎么挑、/);
+  }, 60_000);
+});
+
+describe('要对方上班的事不推放假那天', () => {
+  it('要到窗口、单位办的都在名单里；说的是上班日', () => {
+    for (const e of ['qiyue', 'maifang', 'shangren', 'shangshu', 'susong', 'yangzi', 'shoufeng'] as const) { expect(WORK_FIRST.has(e), e).toBe(true); expect(NEEDS_WORK.has(e), e).toBe(true); }
+    expect(NEEDS_WORK.has('kaiye' as never)).toBe(false); // 开业逢假日照排（D-0024 第 24 条）
+    expect(workSay({ date: '2026-12-30', level: '吉', cautions: [], zonghe: { tier: '次吉' } } as never, 'susong')).toBe('要上班日办的看12月30日（次吉）');
+  });
+  it('上书陈情：1月不荐元旦；自己点到元旦、周末，说窗口多半不办', async () => {
+    const t = (await face('#/pick?e=shangshu&m=2027-01')).split('为什么')[0];
+    expect(t).toMatch(/1月6日（周三）/); expect(t).not.toMatch(/1月1日（周五）/);
+    expect(await face('#/pick?e=shangshu&m=2027-01&d=2027-01-01')).toMatch(/这天放假，窗口多半不收材料、不办登记/);
+    expect(await face('#/pick?e=susong&m=2026-12&d=2026-12-26')).toMatch(/这天是周六，窗口多半不收材料/);
+  }, 60_000);
+});
+
+describe('让开的那天比给的好，要说一声', () => {
+  it('安葬：那天定了理发照样列，旁边写一声', async () => {
+    const t = await face('#/pick?e=anzang', { ls: { 'huangli.picked.v1': { titou: '2027-01-11' } } });
+    expect(t).toMatch(/1月\s*11日\s*周一/); expect(t).toMatch(/1月11日你还定了理发/);
+  }, 60_000);
+  it('安葬：1月11日是上吉，白天只有辰时，冲属狗的主祭人才没列——免费、会员都说清', async () => {
+    const jia = { birth: '1994-06-15', nvBirth: '1996-03-03', head: '丈夫' } as never;
+    for (const member of [false, true]) expect(await face('#/pick?e=anzang', { jia, member })).toMatch(/1月11日.{0,8}上吉，但白天只有 7–9 点能用，冲主祭的\S{1,4}（属狗），没列。换人主祭，那天照用/);
+    expect(await face('#/pick?e=anzang')).not.toMatch(/换人主祭/); // 没填资料的，11日本来就列着
+  }, 60_000);
+  it('让开的那天排在后面、等级更高：拍照 3月6日上吉定了考试，给次吉时写明', () => {
+    const skip = ['2027-03-06'], t = teaserOf('2027-03', 'xiezhen', undefined, '2027-03-01', undefined, undefined, false, '2027-03-01', undefined, 'now', undefined, undefined, new Set(skip));
+    const rows = cardRows(t as never, { ...cardBase('xiezhen', '2027-03-01'), month: '2027-03', today: '2027-03-01', skip, skipWhy: () => '那天你定了考试', weekend: () => false });
+    expect(rows[0].day.date).toBe('2027-03-04'); expect(rows[0].note).toBe('3月6日（周六）是上吉，那天你定了考试');
+    // 这个月没有、往后才有的，前面让开的也说
+    const y = teaserOf('2027-03', 'qiyue', undefined, '2027-03-01', undefined, undefined, false, '2027-03-01', undefined, 'year', undefined, undefined, new Set(['2027-03-29'])).year!;
+    expect(y.passed).toEqual({ date: '2027-03-29', tier: '上吉' });
+  }, 60_000);
+  it('理发让开的那天，写的是定了什么', async () => {
+    at('2027-02-25T10:05');
+    expect(await face('#/pick?e=titou&m=2027-03', { ls: { 'huangli.picked.v1': { kaoshi: '2027-03-06' } } })).toMatch(/3月6日（周六）也?是上吉，那天你定了考试/);
   }, 60_000);
 });

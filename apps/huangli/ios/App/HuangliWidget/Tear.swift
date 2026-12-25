@@ -45,7 +45,7 @@ struct TearView: View {
         GeometryReader { g in
             let k = scale(g.size.width, family)
             VStack(spacing: 0) {
-                Text(verbatim: month(day)).font(Serif.font(month(day), (family == .systemSmall ? 11 : family == .systemMedium ? 13 : 17) * k)).foregroundStyle(Color.onSeal)
+                Serif.say(month(day)).font(Serif.font(month(day), (family == .systemSmall ? 11 : family == .systemMedium ? 13 : 17) * k)).foregroundStyle(Color.onSeal)
                     .frame(height: bandHeight(family) * k * 0.94, alignment: .bottom).padding(.bottom, bandHeight(family) * k * 0.06)
                     .frame(maxWidth: .infinity).overlay(alignment: .trailing) { if let q = day.q { sixth(q, k) } }
                 switch family {
@@ -63,7 +63,7 @@ struct TearView: View {
     /// 六曜写在抬头右端，哪一号都不挤别的字；中号、大号能单独点（小号系统只给整张一个去处）。
     private func sixth(_ q: String, _ k: CGFloat) -> some View {
         Link(destination: Almanac.liuyao) {
-            Text(verbatim: q).font(Serif.font(q, (family == .systemSmall ? 10 : family == .systemMedium ? 12 : 15) * k)).foregroundStyle(Color.onSeal)
+            Serif.say(q).font(Serif.font(q, (family == .systemSmall ? 10 : family == .systemMedium ? 12 : 15) * k)).foregroundStyle(Color.onSeal)
                 .frame(height: bandHeight(family) * k * 0.94, alignment: .bottom).padding(.bottom, bandHeight(family) * k * 0.06)
                 .padding(.trailing, (family == .systemLarge ? 20 : 14) * k).padding(.leading, 30 * k).contentShape(Rectangle())
         }
@@ -165,13 +165,13 @@ struct TearView: View {
         }
     }
     private func upright(_ s: String, _ size: CGFloat, _ color: Color) -> some View {
-        VStack(spacing: 0) { ForEach(Array(s.enumerated()), id: \.offset) { Text(String($0.element)).frame(height: size * 1.18) } }
+        VStack(spacing: 0) { ForEach(Array(s.enumerated()), id: \.offset) { Serif.say(String($0.element)).frame(height: size * 1.18) } }
             .font(Serif.font(s, size)).foregroundStyle(color).fixedSize()
     }
     /// 丙午年 庚子月 壬申日，日金色。
     private func ganzhi(_ s: String, _ size: CGFloat) -> some View {
         let xs = s.split(separator: " ").map(String.init)
-        return HStack(spacing: size * 0.75) { ForEach(xs.indices, id: \.self) { Text(xs[$0]).foregroundStyle($0 == xs.count - 1 ? Color.jin : Color.soft) } }
+        return HStack(spacing: size * 0.75) { ForEach(xs.indices, id: \.self) { Serif.say(xs[$0]).foregroundStyle($0 == xs.count - 1 ? Color.jin : Color.soft) } }
             .font(Serif.font(s, size)).fixedSize()
     }
 
@@ -186,7 +186,7 @@ struct TearView: View {
                         if rule { Color.rule.frame(height: 1) }
                         HStack(alignment: .top, spacing: 8 * k) {
                             Seal(mark: mark, color: color, size: seal * k)
-                            Text(per.map { fold(text, $0) } ?? text).font(Serif.font(text, size * k)).foregroundStyle(Color.ink)
+                            Serif.say(per.map { fold(text, $0) } ?? text).font(Serif.font(text, size * k)).foregroundStyle(Color.ink)
                                 .lineLimit(per == nil ? 2 : nil).minimumScaleFactor(per == nil ? 0.7 : 1)
                                 .padding(.top, max(0, (seal - size * 1.437) / 2) * k)
                                 .frame(maxWidth: .infinity, alignment: .leading)

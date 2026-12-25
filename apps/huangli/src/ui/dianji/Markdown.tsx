@@ -121,8 +121,9 @@ const SHI_RUN = /([子丑寅卯辰巳午未申酉戌亥][时時](?![辰候间間
 // 另两种也包成不拆的小块，为的是开括号顶到左边线（公共的 tidy 管不到这两种）：
 // 「数字 量词（」（「18 局（阳九」：tidy 把数字、量词、括号当一块，不收这个括号；括号要是单落到行首就顶不到边）——连括号后一个字包住，括号到不了行首；
 // 开括号前面隔着空格的（原文拿空格当句读：「不避孤虛 《萬年曆》二月…」）——空格归前一块，括号照句中的办（numRuns）。
+// 「十二个时辰」「哪个时辰」也是一块。
 // 「十月十五日」「「十二月」」整个是一块，不只包里头的「十五」「十二」。
-const NUM_RUN = new RegExp(`((?=「[^「」]{2,6}」)「[^「」]*?[一二三四五六七八九十廿卅]{2,}[^「」]*」[、，。；）]{0,2}|(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]?十)日?[、，。；）]{0,2}|[一二三四五六七八九十廿卅]{2,}(?:[个個]?月|周年)?[、，。；）]{0,2}|[时時]辰[、，。；）]{0,2}|${SHI_RUN.source.slice(1, -1)}|\\d+(?:\\.\\d+)?[ \u00a0][\u4e00-\u9fff]{1,2}（[^\\s）]| +(?:《[^《》]{1,9}》|「[^「」]{1,6}」|[（「『《〈【〔][^\\s])[、，。；）]{0,2})`); // 连后面一个标点：WebKit 在不断行小块后面会把「、」折到下一行行首
+const NUM_RUN = new RegExp(`((?=「[^「」]{2,6}」)「[^「」]*?[一二三四五六七八九十廿卅]{2,}[^「」]*」[、，。；）]{0,2}|(?:十[一二]|[正二三四五六七八九十冬腊臘])月(?:初[一二三四五六七八九十]|[十廿][一二三四五六七八九]|[二三]?十)日?[、，。；）]{0,2}|(?:[一二三四五六七八九十两兩几幾半整每哪某那这這]{1,3}[个個][多半]?)?[时時]辰[、，。；）]{0,2}|[一二三四五六七八九十廿卅]{2,}(?:[个個]?月|周年)?[、，。；）]{0,2}|${SHI_RUN.source.slice(1, -1)}|\\d+(?:\\.\\d+)?[ \u00a0][\u4e00-\u9fff]{1,2}（[^\\s）]| +(?:《[^《》]{1,9}》|「[^「」]{1,6}」|[（「『《〈【〔][^\\s])[、，。；）]{0,2})`); // 连后面一个标点：WebKit 在不断行小块后面会把「、」折到下一行行首
 
 /** 不拆的小块（「十二、」「《协纪》，」）里的括号照 tidy 的规矩收（sqMarks）。块打头是开括号、前面是字的，补的半格要放在块外面。返回［块外补的半格，块里的字］。 */
 function sqIn(s: string, before: string | undefined, k: number | string, next: string): [ReactNode, ReactNode] {
@@ -244,16 +245,20 @@ const FOLD_BLOCKS = 150;
 /** 表格合起来超过这么多行的也按节折叠（第五轮 J-07：《周公解梦》全部表格 988 条只有几十段，一口气铺开）。 */
 const FOLD_ROWS = 300;
 /** 字数过了这么多的也折（手机上约两万像素、二十几屏；段数不多、一段很长的，原来整篇铺开）。 */
-const FOLD_CHARS = 6500;
+const FOLD_CHARS = 6200;
 /** 没有小节的长篇，每折三四屏的字数。 */
 const CUT_CHARS = 1400;
 const charsOf = (bs: Block[]) => bs.reduce((n, b) => n + blockChars(b), 0);
+/** 这一篇铺开有多长：大表先只出约三屏（headRows），多的不算（《地母经》六十年一张表，整篇才七屏，不折）。 */
+const tooTall = (bs: Block[]) => bs.reduce((n, b) => n + Math.min(blockChars(b), b.t === 'table' ? CUT_CHARS * 1.2 : Infinity), 0) > FOLD_CHARS;
 const foldLevel = (blocks: Block[]) => [1, 2, 3, 4].find((l) => blocks.filter((b) => b.t === 'h' && b.level === l).length >= 3);
 
-/** 折起时写什么：序号加开头半句。 */
+/** 折起时写什么：序号加开头半句；那一段自己带着章节号的（「三、命运探索的必备知识」）照用，不另编号。 */
 function cutName(b: Block, k: number): string {
-  const t = plainMd(b.t === 'table' ? b.head.filter(Boolean).join('、') : b.t === 'list' ? b.items[0] : b.t === 'hr' ? '' : b.text).replace(/(?:\n|<br)[\s\S]*/, '').replace(/^(?:[【〔［][^】〕］]*[】〕］]|[\s·—–-]|白话说明|篇旨：|[一二三四五六七八九十]+、|（?\d+[.）]|第[一二三四五六七八九十]+[章节])+/, '');
-  let x = /^.{4,16}?(?=[。；：，！？、（(]|$)/.exec(t)?.[0] ?? t.slice(0, 14);
+  const all = plainMd(b.t === 'table' ? b.head.filter(Boolean).join('、') : b.t === 'list' ? b.items[0] : b.t === 'hr' ? '' : b.text).replace(/(?:\n|<br)[\s\S]*/, '').replace(/^(?:[【〔［][^】〕］]*[】〕］]|[\s·—–-]|白话说明|篇旨：)+/, ''), name = /^「([^」]{2,20})」[：。（]/.exec(all)?.[1], t = name ?? all; // 「十神生克」：打头的就是小节名
+  const own = /^(?:[一二三四五六七八九十]+、|\d+\. ?|第[一二三四五六七八九十]+[章节])\s*[^。；：，！？（(]{2,24}/.exec(t);
+  if (own) return own[0].trim();
+  let x = /^.{4,16}?(?=[。；：，！？（(]|$)/.exec(t)?.[0] ?? t.slice(0, 14);
   for (const [a, z] of ['「」', '『』', '《》', '（）', '〔〕', '【】']) if (x.split(a).length > x.split(z).length) x = x.replace(a, '');
   return `（${k < 11 ? '〇一二三四五六七八九十'[k] : `${k > 19 ? '一二三四五六七八九'[Math.floor(k / 10) - 1] : ''}十${k % 10 ? '一二三四五六七八九'[(k % 10) - 1] : ''}`}）${x}${x.length < t.length ? '……' : ''}`;
 }
@@ -262,7 +267,7 @@ function cutName(b: Block, k: number): string {
  * 全篇没有可折的一级标题：过两折的就分；有的：一节（或节里一个小节）十屏往上的才分。行号照原文，跳转、检索不受影响。
  */
 export function autoCut(blocks: Block[]): Block[] {
-  if (charsOf(blocks) <= FOLD_CHARS) return blocks;
+  if (!tooTall(blocks)) return blocks;
   const level = foldLevel(blocks), out: Block[] = [];
   for (let i = 0; i < blocks.length;) {
     const h = blocks[i], from = h.t === 'h' ? i + 1 : i;
@@ -318,7 +323,7 @@ function deeper(blocks: Block[], part: number[], same: number[]): number[] {
 }
 
 export function foldSections(blocks: Block[], min = FOLD_BLOCKS): { level: number; owner: number[] } | null {
-  if (blocks.length <= min && blocks.reduce((n, b) => n + (b.t === 'table' ? b.rows.length : 0), 0) <= FOLD_ROWS && charsOf(blocks) <= FOLD_CHARS) return null;
+  if (blocks.length <= min && blocks.reduce((n, b) => n + (b.t === 'table' ? b.rows.length : 0), 0) <= FOLD_ROWS && !tooTall(blocks)) return null;
   const level = foldLevel(blocks);
   if (!level) return null;
   let cur = -1;
@@ -626,7 +631,9 @@ function CopySection({ text, cite, hit }: { text: () => string; cite: string; /*
   return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => put(text())}>{tidy(text().length > 600 ? `复制整节（${text().length} 字），带出处` : '复制这一段，带出处')}</button><span role="status">{said}</span></p>;
 }
 /** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
-export const signNote = (src: string) => [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；');
+// □ 不都是缺字：姓名学的书里是「半吉」的记号，年表里是「没有」，有的是说字形、填名字的空；书里自己交代过的也不再说
+const BOX_ELSE = /□」?\s*(?:是认不出|为书中缺字|表示|[＝=]|为半|半吉|四框|数)|[○▲]\d*[、 ]*□|□、?▲| □ (?=[□\u4e00-\u9fff])|「□+到此」/;
+export const signNote = (raw: string) => { const src = BOX_ELSE.test(raw) ? raw.replace(/□/g, '') : raw; return [/〔[^〔〕?？]+[?？]〕/.test(src) && '〔某?〕是字迹模糊、按字形认的字，不敢说一定对', (/〔[?？]〕/.test(src) || src.includes('□')) && `${[/〔[?？]〕/.test(src) && '〔?〕', src.includes('□') && '□'].filter(Boolean).join('、')} 是认不出的字`].filter(Boolean).join('；'); };
 /** 繁体原文：换成简体会变的字占一成以上。 */
 // 逐字比：整段换了再按位置对，碰上换完长短不一的词、扩展区的字，后面全错位，简体篇也被当成繁体（《玉匣记》白话讲解露出过「换成简体看」）
 export const isFanText = (src: string) => { const s = [...src.replace(/\s/g, '').slice(0, 3000)]; return s.length > 100 && s.filter((c) => toJian(c) !== c).length > s.length * 0.05; }; // 白话里夹繁体原句的篇（《素问》各卷繁体字占一成上下）也给「换成简体看」，不再有的卷有、有的卷没有

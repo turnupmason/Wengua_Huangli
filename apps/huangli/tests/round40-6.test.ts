@@ -84,6 +84,11 @@ describe('6.10 小组件', () => {
     for (const [a, b] of Object.entries(got)) expect(b, a).toBe(a === '周' ? '週' : toFan(a)); // 单独一个「周」字表里不转
   }, 120_000);
 
+  it('自带宋体的字都写明按哪种语言排（Serif.say）：中文手机上才不会每个标点后面多空半格、截成「…」', () => {
+    const swift = ['Almanac', 'Tear'].flatMap((n) => readFileSync(`ios/App/HuangliWidget/${n}.swift`, 'utf8').split('\n'));
+    expect(swift.filter((l) => /\bText\(/.test(l) && /Serif\.font|tries\[/.test(l))).toEqual([]);
+  });
+
   it('家里的日子最后半个月才倒数；定好的明天、今天就办，写该做什么，不把同一件事写两遍', async () => {
     expect((await widget('2026-12-24', ME)).picks).toEqual([{ d: '2027-05-16', name: '你的生日', f: '2027-05-02' }]);
     const w = await widget('2026-12-24', TWO, LS), day = (d: string) => w.days.find((x) => x.d === d)!;

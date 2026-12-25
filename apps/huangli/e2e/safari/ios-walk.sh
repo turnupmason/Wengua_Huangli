@@ -3,7 +3,8 @@
 # 用法：ios-walk.sh <机型> <这一套的名字> <查询串，如 fs=超大&shots=2> <开发服务器 HUANGLI_WALK_OUT 那个目录> [App.app 的路径，给了就在 App 里走]
 # 结果：<目录>/结果-<套>.txt、<目录>/图/<套>-<序号>-<屏名>-<第几段>.jpg（宽 603，够看清字和间距）。
 # 开拍前先把 Safari 自己的提示点掉（QuietSafari.swift，要先编译好，见 ios-walk.yml），拍一张「开拍前」认底栏那五个字，认不全就停；
-# 每一屏的头一张再认一次有没有系统提示盖着，有就停：2026-12-25 有 1443 张全被一条提示挡住下半截，白拍了。
+# 每一屏的头一张再认一次有没有系统的东西盖着，有就从那一屏重开 Safari，再盖住就停：
+# 2026-12-25 深色那套 1443 张全被一条提示挡住下半截；免费那套从第 174 屏起 88 张被没关掉的时间滚轮盖满。
 set -u
 NAME="$1"; SET="$2"; QS="$3"; DIR="$4"; APPDIR="${5:-}"
 BASE="${WALK_BASE:-http://127.0.0.1:5198}"; HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -39,6 +40,7 @@ go() { # 从第 $1 屏走起
 }
 READ="$DIR/read"; xcrun swiftc -O "$HERE/read.swift" -o "$READ" || { echo '认字的小程序编译不过' | tee -a "$RES"; exit 1; }
 TIPS='查看书签|浏览器设置中更改|想给你发送通知|想要给你发送通知|滑行键入|滑行输入|翻译此网页|翻译网站' # 认到这些就是系统的提示盖在画面上
+covered() { grep -qE "$TIPS" <<< "$1" || { grep -qE $'\t还原$' <<< "$1" && ! grep -q 典籍 <<< "$1"; }; } # 日期、时间滚轮左下角是「还原」，底栏也看不见
 quiet_safari() { # 把 Safari 的提示点掉，重开还出来就再点；过程图留在「关提示」里
   xcodebuild test-without-building -project "$HERE/../ios-store/StoreShots.xcodeproj" -scheme StoreShots -only-testing:StoreShots/QuietSafari/testQuiet -destination "id=$udid" \
     -derivedDataPath buildtest -resultBundlePath "$DIR/关提示-$1.xcresult" > "$DIR/关提示-$1.log" 2>&1; local code=$?
@@ -51,7 +53,7 @@ ready() { # 开今日页拍一张，底栏五个字都认得、没有系统提�
   for i in 1 2 3 4; do
     sleep 10; xcrun simctl io "$udid" screenshot --type=png "$pic" >/dev/null 2>&1; words="$("$READ" "$pic")"; miss=''
     for w in 今日 选日子 推算 日课单 典籍; do awk -F'\t' '$1 < 0.2' <<< "$words" | grep -q "$w" || miss="$miss $w"; done
-    grep -qE "$TIPS" <<< "$words" && miss="${miss}（有系统提示盖着）"
+    covered "$words" && miss="${miss}（有系统提示盖着）"
     [ -n "$miss" ] || { echo "开拍前：底栏五个字都认得，没有系统提示"; return 0; }
   done
   echo "开拍前：底栏认不出${miss}"; return 1
@@ -64,13 +66,18 @@ for try in 1 2 3; do
   if { [ -n "$APPDIR" ] || quiet_safari "$try"; } && ready; then try=ok; break; fi
 done
 [ "$try" = ok ] || { echo "✗ ${SET}：系统的提示关不掉，或底栏看不见，没有往下拍（看 图/开拍前-$SET.png、关提示/）" | tee -a "$RES"; xcrun simctl shutdown "$udid"; exit 1; }
-HID="$DIR/挡住-$SET.txt"; rm -f "$HID"
+HID="$DIR/挡住-$SET.txt"; rm -f "$HID"; hid=''
 cur=0; n=$(wc -l < "$LIST"); go 0; quiet=0; again=0
-while ! grep -qx '完' "$RES" && [ ! -s "$HID" ]; do
+while ! grep -qx '完' "$RES"; do
+  if [ -s "$HID" ]; then
+    wait; at="$(sort "$HID" | head -1)"; rm -f "$HID"; [ "$at" != "$hid" ] || { hid=停; echo "✗ ${SET}：系统的东西盖住了画面，重开也不行，停在：$at" | tee -a "$RES"; break; }
+    hid="$at"; echo "被系统的东西盖住，从这一屏重拍：$at" | tee -a "$RES"
+    n=$(wc -l < "$LIST"); at="${at#"$SET"-}"; go "$((10#${at%%-*}))"; quiet=0; continue
+  fi
   if [ "$(wc -l < "$LIST")" -gt "$n" ]; then
     n=$((n + 1)); f="$(sed -n "${n}p" "$LIST")"
     xcrun simctl io "$udid" screenshot --type=png "$DIR/图/$f.png" >/dev/null 2>&1; : > "$DIR/截好/$n"
-    ( case "$f" in *-1) "$READ" "$DIR/图/$f.png" | grep -qE "$TIPS" && echo "$f" >> "$HID";; esac
+    ( case "$f" in *-1) covered "$("$READ" "$DIR/图/$f.png")" && echo "$f" >> "$HID";; esac
       sips -Z 1311 -s format jpeg -s formatOptions 72 "$DIR/图/$f.png" --out "$DIR/图/$f.jpg" >/dev/null 2>&1 && rm -f "$DIR/图/$f.png" ) & quiet=0; continue
   fi
   last=$(grep -aoE '^[✓✗] [0-9]+' "$RES" | tail -1 | grep -oE '[0-9]+$'); last=${last:--1}
@@ -84,5 +91,5 @@ while ! grep -qx '完' "$RES" && [ ! -s "$HID" ]; do
   fi
 done
 wait; xcrun simctl shutdown "$udid"
-[ ! -s "$HID" ] || { echo "✗ ${SET}：系统的提示盖住了画面，停在这里：$(head -1 "$HID")" | tee -a "$RES"; exit 1; }
-echo "$SET：$(grep -c '^✓' "$RES") 屏没挑出毛病，$(grep -c '^✗' "$RES") 屏有"; grep -q '卡住太多' "$RES" && exit 1; exit 0
+[ ! -s "$HID" ] || { hid=停; echo "✗ ${SET}：走到最后，这几屏被系统的东西盖住：$(sort "$HID" | tr '\n' ' ')" | tee -a "$RES"; }
+echo "${SET}：$(grep -c '^✓' "$RES") 屏没挑出毛病，$(grep -c '^✗' "$RES") 屏有"; grep -q '卡住太多' "$RES" && exit 1; [ "$hid" != 停 ]

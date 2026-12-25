@@ -176,7 +176,9 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
       if (m) all.push(m[0]);
     }
     // 换着说：这 60 天里说法不止一两种
-    expect(new Set(all).size).toBeGreaterThan(5);
+    // 通知一周最多说两回大事（D-0047 第 155 条），六十天只剩十来回，不再是几十回：至少五种，前后两回不同一种
+    expect(new Set(all).size, all.join('｜')).toBeGreaterThanOrEqual(5);
+    all.forEach((v, i) => i && expect(v, all.join('｜')).not.toBe(all[i - 1]));
     expect(said).toBeGreaterThan(25);
   }, 900_000);
 });

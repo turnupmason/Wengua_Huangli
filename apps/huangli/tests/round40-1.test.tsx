@@ -206,3 +206,89 @@ describe('日历里带着属相点进来', () => {
     expect(Z(a.el.textContent)).toMatch(/按属牛看的，填了生日更准/); expect(Z(a.el.textContent)).not.toMatch(/生日只存在这台设备上/);
   }, 60000);
 });
+
+it('首句里「晒一晒」「记一记」整块不拆行', async () => {
+  const { tidyWords } = await import('../src/ui/tidy');
+  const c = render(<p>{tidyWords('今天适合晒晒被褥：小被子、小衣服拿去晒一晒，宝宝几点吃、几点睡，记一记，都不急。')}</p>).container;
+  const nw = [...c.querySelectorAll('.alm-nw')].map((x) => Z(x.textContent));
+  for (const w of ['晒一晒', '记一记']) expect(nw.some((x) => x.includes(w)), w).toBe(true);
+});
+
+describe('过节那天四格不和首句唱反调（D-0047 第 173 条）', () => {
+  // 首句说的事落在哪几格，照首句的字手写，不从代码里取
+  const FEST: [string, string, RegExp][] = [
+    ['2027-02-05', 'ren,qian', /团年饭.*红包/], ['2027-02-06', 'ren,qian', /拜年、派红包/], ['2027-02-07', 'ren,men', /走亲戚/], ['2027-02-08', 'ren', /陪家里人/],
+    ['2027-06-09', 'ren', /吃粽子/], ['2027-09-15', 'ren,men', /一家团圆/],
+  ];
+  const births = Array.from({ length: 27 }, (_, i) => new Date(Date.UTC(1995, 2, 1 + i)).toISOString().slice(0, 10)); // 二十七宿各一位
+  it('除夕到初三、端午、中秋：首句说到的那几格不写「缓一缓」；四件都缓的合成一句，不写「缓」', async () => {
+    const { festive, forMe, wordsLine, forMeLine, forMeCard } = await import('../src/domain/forMe');
+    let all = 0, some = 0;
+    for (const [d, ks] of FEST) for (const b of births) {
+      const raw = forMe(b, d, {})!, f = festive(raw), slow = raw.items.filter((x) => x.word === '缓一缓');
+      for (const x of f.items) if (ks.split(',').includes(x.kind)) expect(`${d} ${b} ${x.name}${x.word}`).not.toMatch(/缓/);
+      if (slow.length === 4) { all++; expect(wordsLine(f)).toBe('过节照常走动，不赶办事'); expect(JSON.stringify([forMeLine(f), forMeCard(f).big, forMeCard(f).lines])).not.toMatch(/缓|慢慢来/); }
+      else { some++; f.items.forEach((x, i) => { if (!ks.split(',').includes(x.kind)) expect(x).toEqual(raw.items[i]); }); }
+      expect(f.items.map((x) => x.open)).toEqual(raw.items.map((x) => x.open));
+    }
+    expect([all > 0, some > 0]).toEqual([true, true]);
+    const p = forMe(births[0], '2027-02-15', {})!; expect(festive(p)).toBe(p); // 平常日子一字不动
+  });
+  it('家里有白事的头一年：过年不提拜年、红包；自己那天另有大事的照那件事说', async () => {
+    const { festive, forMe } = await import('../src/domain/forMe');
+    for (const [d] of FEST.slice(0, 4)) for (const b of births) {
+      const raw = forMe(b, d, {})!; expect(festive(raw, {}, true).items.filter((x, i) => x !== raw.items[i]).map((x) => x.say).join()).not.toMatch(/新年好|红包|亲戚|过节/);
+      const own = { fix: { name: '手术', event: 'qiuyi' as const } }, o = forMe(b, d, {}, own)!; expect(festive(o, own)).toBe(o);
+    }
+  });
+  it('首页、每天那句、分享图同一份', async () => {
+    const { forMe } = await import('../src/domain/forMe');
+    for (const [d, ks, say] of FEST) {
+      const b = births.find((x) => forMe(x, d, {})!.items.every((i) => i.word === '缓一缓')) ?? births.find((x) => forMe(x, d, {})!.items.some((i) => i.word === '缓一缓' && ks.includes(i.kind)))!;
+      at(`${d}T08:00`);
+      const v = await see('#/today', { jia: { single: true, birth: b }, tag: `过节${d}` });
+      const four = v.el.querySelector('.leaf-foryou')!, t = Z(four.textContent);
+      expect(`${d} ${t}`).not.toMatch(/四件都(缓|不急|慢)/);
+      for (const btn of four.querySelectorAll('.fm-four button')) if (ks.split(',').some((k) => btn.textContent!.startsWith({ ren: '和人', qian: '花钱', men: '出门' }[k]!))) expect(`${d} ${btn.textContent}`).not.toMatch(/缓/);
+      const { forMeCardOn, forMeDays } = await import('../src/services/forMe'), { myTalks } = await import('../src/services/talk'), { myDigest } = await import('../src/services/digest');
+      const f = (await forMeDays(b, d, 1))[0], card = await forMeCardOn(d);
+      for (const x of f.items) if (x.word !== '缓一缓') expect(card!.lines.find((l) => l.startsWith(x.name))).not.toMatch(/缓/);
+      const x = (await myDigest()).find((y) => y.d === d)!; const [talk] = await myTalks([x]);
+      expect(talk.say).toMatch(say);
+      if (f.fest) expect(talk.say).not.toMatch(/缓/);
+      cleanup();
+    }
+  }, 180000);
+});
+
+describe('「今天常看」一格都不空', () => {
+  it('结婚没填两人生肖的写「看日子」', async () => {
+    at('2026-12-29T09:00');
+    for (const jia of ['没填', '只填生日'] as const) {
+      const v = await see('#/today', { jia, ls: { 'huangli.couple': null, 'huangli.often': ['jiaqu', 'titou', 'qiyue', 'chuxing'] }, tag: '常看不空' }), bs = [...v.el.querySelectorAll('.today-quick button')];
+      expect(bs.length).toBeGreaterThan(2);
+      for (const b of bs) expect(Z(b.querySelector('b')?.textContent), Z(b.textContent)).toMatch(/\S/);
+      expect(bs.map((b) => Z(b.textContent))).toContain('结婚看日子');
+      cleanup();
+    }
+  }, 60000);
+});
+
+it('往下滑过以后，上面的块晚到变高：看着的那一行留在原处；手指按着、停在页首的不动（e2e/load-shift.cjs 在真浏览器里量）', async () => {
+  const { useStay } = await import('../src/ui/stay'), { useRef } = await import('react');
+  vi.useRealTimers();
+  let fire = () => {}, top = 100; const moved: number[] = [];
+  vi.stubGlobal('ResizeObserver', class { constructor(f: () => void) { fire = f; } observe() {} disconnect() {} });
+  vi.stubGlobal('scrollBy', (o: { top: number }) => { moved.push(o.top); window.scrollY += o.top; top -= o.top; });
+  const doc = document as unknown as { elementFromPoint?: unknown };
+  const was = doc.elementFromPoint, y0 = window.scrollY;
+  try {
+    const T = () => { const r = useRef<HTMLDivElement>(null); useStay(r); return <div ref={r}><p>看着的这一行</p></div>; };
+    const row = render(<T />).container.querySelector('p')!;
+    row.getBoundingClientRect = () => ({ top }) as DOMRect; doc.elementFromPoint = () => row;
+    const scroll = async (y: number) => { window.scrollY = y; window.dispatchEvent(new Event('scroll')); await tick(200); };
+    await scroll(0); fire(); top += 48; fire(); expect(moved).toEqual([]);
+    await scroll(1400); top += 48; fire(); expect(moved).toEqual([48]);
+    window.dispatchEvent(new Event('touchstart')); top += 30; fire(); expect(moved).toEqual([48]);
+  } finally { vi.unstubAllGlobals(); doc.elementFromPoint = was; window.scrollY = y0; await setup(); }
+});

@@ -36,13 +36,13 @@ describe('办完问一句（N02-5）', () => {
   it('点完「顺利」写明是哪件；底下不留另一件的「已经办完了」；没答的时候按钮带名字', () => {
     at('2027-01-15');
     const ask: LineItem = { key: 'a', name: '昨天签约，顺利吗？', of: '签约', date: '2027-01-14', event: 'qiyue', ask: 'done', hash: '#/today' } as unknown as LineItem;
-    const next: LineItem = { key: 'b', name: '出远门', date: '2027-02-03', event: 'chuxing', hash: '#/pick' } as unknown as LineItem;
+    const next: LineItem = { key: 'b', name: '搬家', date: '2027-01-15', event: 'banjia', hash: '#/pick' } /* 只有到了那天的才摆「已经办完了」（N23h-6） */ as unknown as LineItem;
     const c = render(<LineMore items={[ask, next]} today="2027-01-15" />).container;
-    expect(btn(c, /办完了/)!.textContent).toMatch(/^出远门：已经办完了/);
+    expect(btn(c, /办完了/)!.textContent).toMatch(/^搬家：已经办完了/);
     fireEvent.click(btn(c, /^顺利$/)!);
     expect(bare(c.textContent!)).toContain('签好了，合同收在好找的地方') /* 第 14 组：每件事一句 */;
     expect(btn(c, /办完了/)).toBeUndefined();
-    expect(bare(c.textContent!)).toContain('出远门'); // 链接仍写名字
+    expect(bare(c.textContent!)).toContain('搬家'); // 链接仍写名字
   });
 });
 
@@ -159,6 +159,7 @@ describe('看得见的字', () => {
     jia({ birth: '1998-04-22' });
     const c = page('2027-01-12', '10:00');
     await ready(c);
+    await until(() => expect(T(c, '.fm-ahead button')).toMatch(/往后几天\S*[^›]/)); // 没算好以前只有行头，箭头先占着位
     const d = c.querySelector('.today-caret')!.parentElement!;
     expect(bare(d.textContent!)).toMatch(/^周.▾$/);
     expect(d.style.whiteSpace).toBe('nowrap');

@@ -8,6 +8,7 @@ import { mineDays, nice } from '../src/domain/digest';
 import { dayGood } from '../src/domain/goodHours';
 import { JIE, jieKey } from '../src/domain/jieQuotes';
 import { notices } from '../src/domain/remind';
+import { noteHint, sameNote, sameSay, type Shuns } from '../src/domain/shun';
 import { noBig, talkOf } from '../src/domain/talk';
 import { CHONG } from '../src/domain/ganzhi';
 import { add, see, setup, settle, store } from './one-voice/kit';
@@ -17,7 +18,7 @@ beforeAll(setup);
 const JIA = { name: '我', single: true, birth: '1995-08-14' } as never;
 let k = 0;
 const now = (at: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(at)); };
-const open = (at: string, hash: string, ls: Record<string, unknown> = {}) => { now(at); return see(hash, { member: true, tag: `r405c${k++}`, jia: JIA, ls }); };
+const open = (at: string, hash: string, ls: Record<string, unknown> = {}, act?: (c: HTMLElement) => Promise<void> | void) => { now(at); return see(hash, { member: true, tag: `r405c${k++}`, jia: JIA, ls, act }); };
 const Z = (s?: string | null) => (s ?? '').replace(/[\u2060\u200b\u00a0\s]/g, '');
 
 describe('每天那条通知（D-0047 第 155、159 条）', () => {
@@ -52,6 +53,42 @@ describe('每天那条通知（D-0047 第 155、159 条）', () => {
   });
 });
 
+describe('自己定的大事比小事要紧：倒数、好钟点都留，先减小事冒号后面那半句', () => {
+  const at = (d: string, n: number) => add(d, -n), CLOCK = /\d+–\d+/;
+  it('搬家定在哪天都一样：14 天、7 天、3 天、前一天，通知都说得到；原来有好钟点的，加上倒数还在；一条不过四十五个字', () => {
+    const days = mineDays(digestOf('2026-12-26', 100), () => undefined, { days: [] }), bad: string[] = [];
+    let n14 = 0;
+    for (let i = 20; i < 80; i++) {
+      const D = add('2026-12-26', i), start = `${add(D, -16)}T09:00`, on = days.filter((x) => x.d >= add(D, -16) && x.d <= add(D, 5));
+      const go = (picked: { name: string; hash: string; date: string }[]) => notices({ daily: '08:00', picked: true }, start, { days: on, picked });
+      const got = go([{ name: '搬家', hash: `#/pick?e=banjia&m=${D.slice(0, 7)}&d=${D}`, date: D }]), base = go([]);
+      for (const n of [14, 7, 3, 1]) {
+        const mine = got.filter((x) => x.at.startsWith(at(D, n))), text = mine.map((x) => `${x.title}。${x.body}`).join('\n');
+        // 七天、前一天各有自己那条；三天的说在每天那句后面
+        if (!text.includes(n === 1 ? '明天搬家' : `搬家还有 ${n} 天`)) bad.push(`${D} 前 ${n} 天：${text}`);
+        const was = base.find((x) => x.daily && x.at.startsWith(at(D, n))), now1 = mine.find((x) => x.daily);
+        if (was && now1 && CLOCK.test(was.body) && !CLOCK.test(now1.body)) bad.push(`${D} 前 ${n} 天，好钟点没了：${was.body} → ${now1.body}`);
+        if (now1 && now1.body.length > 45) bad.push(`太长 ${now1.body}`);
+        if (n === 14 && now1) n14++;
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(n14).toBeGreaterThan(50);
+  }, 300_000);
+  it.each([14, 7, 3, 1])('首页、通知、小组件说的是同一个数：还有 %i 天', async (n) => {
+    const D = '2027-01-08', day = add(D, -n), say = n === 1 ? '明天搬家' : `搬家还有 ${n} 天`, ls = { 'huangli.picked.v1': { banjia: [D] } };
+    const p = await open(`${day}T07:00`, '#/today', ls);
+    await settle(p.el);
+    expect(Z(p.el.textContent)).toContain(Z(say));
+    now(`${day}T07:00`); store({ jia: JIA, ls });
+    const [{ myDigest }, { myTalks }, { planned, widgetJson }] = await Promise.all([import('../src/services/digest'), import('../src/services/talk'), import('../src/services/remind')]);
+    const days = await myDigest(), all = await planned({ daily: '08:00', picked: true }, days, await myTalks(days));
+    expect(all.filter((x) => x.at.startsWith(day)).map((x) => `${x.title}。${x.body}`).join('\n')).toContain(say);
+    const w = (JSON.parse(widgetJson(days, day)) as { picks: { d: string; name: string }[] }).picks[0];
+    expect([w.name, (Date.parse(w.d) - Date.parse(day)) / 864e5]).toEqual(['搬家', n]);
+  }, 120_000);
+});
+
 describe('白事的家（D-0047 第 155 条）', () => {
   const SANG = { 'huangli.family.v1': [{ id: 'a', kind: 'ji', name: '外婆', m: 11, d: 10, from: '2026-12-18' }] };
   const PUSH = /请客|宴客|理发|新衣|打扮|约人|约个|约朋友|聚|出去吃|见面顺|凑个局|机票|年夜饭的菜|春联|红包|拜年|新年好/;
@@ -72,7 +109,7 @@ describe('白事的家（D-0047 第 155 条）', () => {
     expect(sang.filter((x) => x.daily).length).toBeGreaterThan(40);
     expect(sang.find((x) => x.daily && x.d === '2027-01-01')!.s).toContain('元旦：新年头一天，放假歇一歇。');
     expect(sang.some((x) => /快过年了|过了腊八就是年/.test(x.s))).toBe(false);
-    expect(none.find((x) => x.daily && x.d === '2027-01-01')!.s).toContain('说声新年好');
+    expect(none.find((x) => x.d === '2027-01-01')!.s).toContain('年夜饭'); // 没有白事的，那天早上是「离除夕还有 35 天」那条
     expect(none.filter((x) => PUSH.test(x.s)).length).toBeGreaterThan(10);
   }, 600_000);
   it('首页跟着：元旦头一句只说放假，和通知同一句', async () => {
@@ -86,16 +123,19 @@ describe('白事的家（D-0047 第 155 条）', () => {
 });
 
 it('「我的」：没到日子的给「换一天」，点了去换那一天；当天的才是「办完了」；提前办完的在点开的那一页', async () => {
-  const p = await open('2026-12-29T10:00', '#/wode', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'], banjia: ['2026-12-29'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } });
+  const words = (c: Element, n: string) => [...[...c.querySelectorAll('.home-rows li')].find((x) => x.textContent!.includes(n))!.querySelectorAll('button')].map((b) => Z(b.textContent));
+  let hash = '';
+  const p = await open('2026-12-29T10:00', '#/wode', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'], banjia: ['2026-12-29'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } }, async (c) => {
+    expect(words(c, '高数考试')).toEqual(['换一天', '去掉']);
+    expect(words(c, '搬家')).toEqual(['办完了', '去掉']);
+    fireEvent.click([...c.querySelectorAll('button')].find((b) => /高数考试.*换一天/.test(b.getAttribute('aria-label') ?? ''))!);
+    hash = location.hash;
+  });
+  expect(hash).toBe('#/pick?e=kaoshi&m=2027-01&huan=2027-01-01');
   await settle(p.el);
-  const row = (n: string) => [...p.el.querySelectorAll('.home-rows li')].find((x) => x.textContent!.includes(n))!, words = (n: string) => [...row(n).querySelectorAll('button')].map((b) => Z(b.textContent));
-  expect(words('高数考试')).toEqual(['换一天', '去掉']);
-  expect(words('搬家')).toEqual(['办完了', '去掉']);
-  fireEvent.click(row('高数考试').querySelector('button')!);
-  expect(location.hash).toBe('#/pick?e=kaoshi&m=2027-01&huan=2027-01-01');
-  const q = await open('2026-12-29T10:00', '#/pick?e=kaoshi&m=2027-01&d=2027-01-01', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } });
-  await settle(q.el);
-  expect(Z(q.el.textContent)).toContain('高数考试：已经办完了');
+  let t = '';
+  await open('2026-12-29T10:00', '#/pick?e=kaoshi&m=2027-01&d=2027-01-01', { 'huangli.picked.v1': { kaoshi: ['2027-01-01'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-01': { n: '高数考试' } } }, (c) => { t = Z(c.textContent); });
+  expect(t).toContain('高数考试：已经办完了');
 }, 180_000);
 
 it('过年安排：除夕以前没有好日子的，给年后最近那天，点得到', async () => {
@@ -111,4 +151,37 @@ it('过年安排：除夕以前没有好日子的，给年后最近那天，点�
 it('除夕只引「除旧布新」；喜庆的节，头一句原话和白话都没有伤感、丧事的字', () => {
   expect(JIE.除夕[0].slice(2)).toEqual(['除者，除舊布新也', '除夕的「除」，是把旧的收走，换上新的。']);
   for (const n of ['春节', '元宵', '龙抬头', '七夕', '中秋', '重阳', '腊八', '小年', '除夕', '立春', '冬至']) for (const [, , yuan, say] of JIE[jieKey(n)!]) expect(yuan + say, n).not.toMatch(/[傷伤悲哭愁歎叹喪丧死亡鬼]|景促/);
+});
+
+describe('「顺不顺」那句话记过差不多的（D-0047 第 172 条）', () => {
+  const N = (o: Record<string, [string, number]>) => Object.fromEntries(Object.entries(o).map(([d, [n, v]]) => [d, { n, v }])) as Shuns;
+  it.each<[string, string, boolean]>([
+    ['昨晚又梦见他', '梦见他', true], ['梦见一只猫', '昨晚梦见猫，追着我跑', true], ['梦到蛇在追我', '梦见被蛇咬了', true], ['又加班了', '加班', true], ['和老板吵架', '跟老板又吵架', true],
+    ['梦见他', '和他吃火锅', false], ['今天很好', '今天很累', false], ['和朋友吃饭', '朋友没回消息', false], ['梦见考试', '梦见下雨', false], ['自己', '自己做饭', false],
+  ])('%s／%s：%s', (a, b, yes) => { expect(sameNote(N({ '2027-01-05': [b, 1], '2027-01-08': [a, 0] }), '2027-01-08')).toBe(yes ? '2027-01-05' : undefined); });
+  it('只说以前的、最近一回；长的引前十二个字，隔年带年份', () => {
+    const all = N({ '2026-12-20': ['梦见他', -1], '2027-01-05': ['梦见他', 1], '2027-01-08': ['又梦见他', 0], '2027-01-10': ['梦见他', 0] });
+    expect(sameNote(all, '2027-01-08')).toBe('2027-01-05');
+    expect(sameSay(all, '2027-01-05', '2027-01-08')).toBe('上回记「梦见他」是 1月5日，那天顺');
+    expect(sameSay(all, '2026-12-20', '2027-01-08')).toBe('上回记「梦见他」是 2026年12月20日，那天不顺');
+    expect(sameSay(N({ '2027-01-05': ['梦见外婆在老房子里给我煮面吃', 0] }), '2027-01-05', '2027-01-08')).toBe('上回记「梦见外婆在老房子里给我煮…」是 1月5日，那天平常');
+  });
+  it('存下以后才说上回哪天，点了去那天；没有差不多的不说；梦也能记的提示字只在 App 晚上', async () => {
+    let done = 0;
+    await open('2027-01-08T20:00', '#/today', { 'huangli.shun.v1': { '2027-01-05': { v: 1, n: '梦见他' }, '2027-01-08': { v: 0 } } }, async (c) => {
+      const input = c.querySelector<HTMLInputElement>('.shun-note input')!, same = () => c.querySelector('.shun-same');
+      expect(input.placeholder).toBe('写一句，明年今天给你看'); // 网页另有「昨晚做了梦？记一句」
+      fireEvent.change(input, { target: { value: '昨晚又梦见他' } });
+      expect(same()).toBeNull();
+      fireEvent.submit(input.form!); await settle(c);
+      expect(Z(same()!.textContent)).toBe('上回记「梦见他」是1月5日，那天顺›');
+      expect(same()!.getAttribute('href')).toBe('#/today?d=2027-01-05');
+      fireEvent.change(input, { target: { value: '下班看了电影' } });
+      fireEvent.submit(input.form!); await settle(c);
+      expect(same()).toBeNull();
+      done++;
+    });
+    expect(done).toBe(1);
+    expect(noteHint(true)).toBe('昨晚梦见什么，也能记');
+  }, 120_000);
 });

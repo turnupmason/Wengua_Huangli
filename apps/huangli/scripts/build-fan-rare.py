@@ -35,9 +35,10 @@ for c in codes:
     else:
         spans.append([c, c])
 ranges = ', '.join(f'U+{a:x}' + (f'-{b:x}' if b > a else '') for a, b in spans)
+fan = [next(Path('public/assets').glob(f'fan-{w}-*.woff2')).name for w in (400, 600)]  # 改名由 build-ui-fonts.py 管
 Path('src/serif-fan.css').write_text(f'''/* 繁体用的宋体，选了繁体才下载（App.tsx）。由 scripts/build-fan-rare.py 写出，别手改。 */
-@font-face {{ font-family: 'WG Fan'; font-weight: 400; font-display: swap; src: url('./fonts/fan-400.woff2') format('woff2'); }}
-@font-face {{ font-family: 'WG Fan'; font-weight: 600; font-display: swap; src: url('./fonts/fan-600.woff2') format('woff2'); }}
+@font-face {{ font-family: 'WG Fan'; font-weight: 400; font-display: swap; src: url('/assets/{fan[0]}') format('woff2'); }}
+@font-face {{ font-family: 'WG Fan'; font-weight: 600; font-display: swap; src: url('/assets/{fan[1]}') format('woff2'); }}
 /* 典籍正文里的僻字 */
 @font-face {{ font-family: 'WG Fan Book'; font-weight: 400 600; font-display: swap; src: url('./fonts/fan-book.woff2') format('woff2'); unicode-range: {ranges}; }}
 ''', 'utf8', newline='\n')

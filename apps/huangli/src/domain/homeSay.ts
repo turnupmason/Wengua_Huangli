@@ -229,7 +229,7 @@ export function homeTip(h: Home | undefined, d: string, b: string, p: DayTip): D
   if (h?.sad?.(d) && (SAD.test(p.t + p.s) || GAY.test(p.t + p.s))) return pick(SAD_TIP, d);
   if ((p.k && h?.done?.(p.k, d)) || (h?.preg?.(d) && HEAVY.test(p.t + p.s)) || (h?.mourn?.(d) && GAY.test(p.t + p.s))) {
     const q = plainTip(d, b);
-    return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? pick(PREG, d) : q;
+    return h?.preg?.(d) && HEAVY.test(q.t + q.s) ? pick(PREG, d) : h?.mourn?.(d) && GAY.test(q.t + q.s) ? pick(SAD_TIP, d) /* 换来的那件也是热闹的（忌日前后） */ : q;
   }
   return p;
 }

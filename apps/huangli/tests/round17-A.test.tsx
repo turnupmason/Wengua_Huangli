@@ -51,7 +51,7 @@ describe('办完接下一件', () => {
     keepDates('next', [{ name: '考试出成绩', date: '2027-01-20' }]);
     const next = localStorage.getItem('huangli.kept.v1') ?? '';
     expect(lineItems('2027-01-20').some((x) => x.ask === 'pass')).toBe(false);
-    expect(lineItems('2027-01-21')[0]).toMatchObject({ ask: 'pass', name: '考试出成绩了，过了吗？' });
+    expect(lineItems('2027-01-21')[0]).toMatchObject({ ask: 'pass', name: '考试出成绩了吗？' });
     expect(lineItems('2027-01-24').some((x) => x.ask === 'pass')).toBe(false);
     localStorage.setItem('huangli.nextask.v1', JSON.stringify({ '考试出成绩|2027-01-20': 'x' }));
     expect(lineItems('2027-01-21').some((x) => x.ask === 'pass')).toBe(false);

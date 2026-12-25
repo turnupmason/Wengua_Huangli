@@ -1,5 +1,6 @@
 """在 apps/huangli 运行 python scripts/build-topic-font.py <verify-topics.ts 的页面输出目录>。
 从项目锁定的 Noto Serif SC（OFL，见 src/fonts/OFL.txt）中提取专题标题字。需 fonttools[woff]。
+做完再跑 python scripts/build-ui-fonts.py：繁体那份的字照这里收的字转。
 """
 import re
 import sys
@@ -7,7 +8,7 @@ from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
 from hashlib import sha256
-from serif_subset import make_serif
+from serif_subset import add_vertical, make_serif
 
 pages = [p for p in Path(sys.argv[1]).glob('*.html') if not p.stem.endswith('-tw')]
 assert len(pages) >= 118
@@ -49,7 +50,7 @@ for page in pages:
 # 旧官网标题字体缺少部分低频字。用和应用相同的完整源，所有标题字都须有字形。
 want = {ord(c) for c in chars if not c.isspace() and c != '•'}
 assert len(want) > 250
-font = make_serif(Path('node_modules/@fontsource/noto-serif-sc'), 600, want)
+font = add_vertical(make_serif(Path('node_modules/@fontsource/noto-serif-sc'), 600, want))
 assert set(font.getBestCmap()) == want
 buf = BytesIO()
 font.save(buf)
