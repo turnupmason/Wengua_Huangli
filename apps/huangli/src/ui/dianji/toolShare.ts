@@ -99,7 +99,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const rows = x.list ? say.map((l) => wrapRows(m, l, ROW.width, 10)) : []; // 末行孤字 wrapRows 里已管
   // 三块话：先量，放得下才印
   type Block = { label: string; rows: string[]; h: number };
-  const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 10); return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
+  const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 99) /* 不截：放不下的整块不印 */; return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
   const tall = (bs: Block[]) => bs.reduce((n, b) => n + b.h, 0) + GAP * Math.max(0, bs.length - 1);
   const gaps = headH ? 4 : 2, room = 1440 - PAD - foot - y0 - headH - gaps * AIR;
   const all = x.list ? [] : say.filter((l) => !big.length || partOf(l)[1] !== partOf(x.big)[1] /* 和大字说的是同一句的不再说一遍 */).map(block), kept = new Set<Block>();
