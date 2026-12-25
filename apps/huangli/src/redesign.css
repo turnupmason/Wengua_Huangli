@@ -255,11 +255,12 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-jia-fine.alm-jia-fine > :not(summary) { margin-top: 18px; }
 .app .alm-jia-places { gap: 10px; }
 .app .alm-jia-places + .alm-jia-places { margin-top: 8px; }
-.app .app input[type='checkbox'], .app input[type='checkbox'], .app input[type='radio'] { accent-color: var(--mo); }
-/* 320 宽超大字号：弹性行里的勾选框被字挤窄（17px），一律不缩 */
-.app :is(input[type='checkbox'], input[type='radio']) { flex-shrink: 0; }
+/* 勾选框全站一个样（单选圈在 pro.css .pro-edition 里）：系统在深色里把空框画成一块纯黑，像已经涂上（2026-12-24 真 iPhone 截图） */
+.app input[type='checkbox']:not([role='switch']) { appearance: none; display: inline-grid; place-content: center; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 1.5px solid var(--mo-3); border-radius: 6px; background: none; }
+.app input[type='checkbox']:not([role='switch']):checked { border-color: var(--zhu-bg); background: var(--zhu-bg); }
+.app input[type='checkbox']:not([role='switch']):checked::before { content: ''; width: 5px; height: 10px; border: solid var(--on-zhu); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .app .alm-jia-body label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; color: var(--mo); }
-.app .alm-jia-body label > input[type='checkbox'] { width: 20px; height: 20px; margin: 2px 0 0; padding: 0; }
+.app .alm-jia-body label > input[type='checkbox'] { margin-top: 1px; }
 
 /* ---------- 选日子：选事 ---------- */
 /* 顶上分段已经写了「按事挑日子」，小标题和「选一件要办的事」重复，收掉；说明留着 */
@@ -360,7 +361,7 @@ html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !impor
 .app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 600; }
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }
-.app .pro-form label > input[type='checkbox'] { width: 20px; height: 20px; margin: 2px 0 0; }
+.app .pro-form label > input[type='checkbox'] { margin-top: 1px; }
 /* 特大字：候选清单叠成一栏时，日期和星期并排靠左，与下面的文字对齐 */
 @media (max-width: 680px) {
   html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }

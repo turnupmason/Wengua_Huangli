@@ -7,7 +7,7 @@
   const process = { env: { W: String(innerWidth), APP: NATIVE ? '1' : '' }, argv: [] }, mods = {};
   const SHIM = { playwright: {}, path: { join: (...a) => a[a.length - 1], resolve: (...a) => a[a.length - 1] }, fs: { readdirSync: () => FILES, readFileSync: () => TIDY, mkdirSync() {}, writeFileSync() {}, existsSync: () => false } };
   const req = (p) => { if (SHIM[p]) return SHIM[p]; const k = p.replace(/^.*\//, ''); if (!mods[k]) { mods[k] = { exports: {} }; DEFS[k](mods[k], mods[k].exports, req, process, 'e2e'); } return mods[k].exports; };
-  const { STATES } = req('screens.cjs'), { cases, settle: pwSettle, J } = req('result-audit.cjs'), LINE = req('line-start.cjs'), WORD = req('word-split.cjs'), TYPO = req('typo-audit.cjs');
+  const { STATES } = req('screens.cjs'), { cases, settle: pwSettle, J } = req('result-audit.cjs'), LINE = req('line-start.cjs'), WORD = req('word-split.cjs'), TYPO = req('typo-audit.cjs'), TAP = req('tap-center.cjs');
   const all = [...STATES, ...cases.map((c) => ({ ...c, ls: J(c.ls), at: c.at ?? '2026-12-24T10:05' }))].filter((c) => !NATIVE || !/tuisuan\/(xiaoliuren|zhanyan|jiemeng)/.test(c.hash)).filter((c) => !q.get('only') || q.get('only').split(',').some((o) => c.name.includes(o))), cur = all[i];
   const send = (url, body) => fetch(HOST + '/__walk' + url, { method: 'POST', body });
   if (!cur) { void send(`/out?set=${encodeURIComponent(set)}`, '完'); document.title = '完'; return; }
@@ -26,6 +26,7 @@
   const css = (root, sel) => { const m = [...sel.matchAll(/:(has-text|text-is)\((["'])(.*?)\2\)/g)], vis = /:visible/.test(sel), clean = sel.replace(/:(has-text|text-is)\((["']).*?\2\)/g, '').replace(/:visible/g, ''); return [...root.querySelectorAll(clean)].filter((e) => (!vis || seen(e)) && m.every(([, k, , t]) => (k === 'text-is' ? norm(e.textContent) === norm(t) : norm(e.textContent).includes(norm(t))))); };
   const put = (e, v) => { Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : e.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype, 'value').set.call(e, v); };
   const fire = (e, ...t) => { for (const x of t) e.dispatchEvent(/^focus/.test(x) ? new FocusEvent(x, { bubbles: true }) : new Event(x, { bubbles: true })); };
+  if (NATIVE && window.Capacitor?.nativePromise) { const np = window.Capacitor.nativePromise; window.Capacitor.nativePromise = (p, m, o) => (m === 'requestPermissions' ? Promise.resolve({ display: 'denied' }) : np(p, m, o)); } // 系统的「允许通知吗」没人点，会一直盖着
   const skip = () => { throw new Error('跳过'); }; window.Buffer ??= { from: (s) => s };
   class L {
     constructor(find) { this.find = find; }
@@ -40,7 +41,7 @@
     first() { return new L(() => this.find().slice(0, 1)); } last() { return new L(() => this.find().slice(-1)); } nth(n) { return new L(() => this.find().slice(n, n + 1)); }
     async all() { return this.find().map((e) => new L(() => [e])); } async count() { return this.find().length; }
     async click() { const e = await this.one(); e.scrollIntoView({ block: 'center' }); e.click(); await sleep(120); } tap() { return this.click(); }
-    async fill(v) { const e = await this.one(); e.focus(); fire(e, 'focusin'); put(e, v); fire(e, 'input', 'change'); await sleep(60); }
+    async fill(v) { const e = await this.one(); if (!/^(date|time|month)$/.test(e.type)) { e.focus(); fire(e, 'focusin'); } /* App 里一聚焦就弹系统滚轮，盖住后面每一屏 */ put(e, v); fire(e, 'input', 'change'); await sleep(60); }
     async selectOption(v) { const e = await this.one(); const want = typeof v === 'object' && v ? v.label ?? v.value ?? [...e.options][v.index]?.value : v; const o = [...e.options].find((x) => x.value === String(want)) ?? [...e.options].find((x) => norm(x.label) === norm(String(want))); if (!o) throw new Error('没有这一项 ' + want); put(e, o.value); fire(e, 'input', 'change'); await sleep(60); }
     async check() { const e = await this.one(); if (!(e.checked ?? e.getAttribute('aria-checked') === 'true')) e.click(); await sleep(60); } async uncheck() { const e = await this.one(); if (e.checked ?? e.getAttribute('aria-checked') === 'true') e.click(); await sleep(60); }
     async blur() { const e = await this.one(); e.blur(); fire(e, 'focusout'); await sleep(60); } async focus() { const e = await this.one(); e.focus(); fire(e, 'focusin'); }
@@ -61,7 +62,7 @@
     document.activeElement?.blur?.(); await document.fonts.ready;
     const l = LINE.measure(LINE.TOKEN), KIND = { bad: '行首括号没顶格', tight: '括号贴住前一个字', split: '引号里、时辰名拆行', lone: '箭头落单', end: '开括号在行尾', cell: '一句话被弹性盒拆开', word: '不拆的词拆了', thin: '竖条', orphan: '末行一个字', loose: '标点没收半个字', right: '靠右的括号空半格' };
     for (const [k, t] of Object.entries(KIND)) if (l[k]?.length) why.push(`${t}：${l[k].slice(0, 6).join(' ／ ')}${l[k].length > 6 ? ` …共${l[k].length}` : ''}`);
-    why.push(...WORD.measure(WORD.HERO).filter((x) => x.hero).map((x) => `显眼的大字拆词：${x.w} ${x.blk}`), ...TYPO.judge(TYPO.measure()), ...errs.map((e) => '页面报错：' + e));
+    why.push(...WORD.measure(WORD.HERO).filter((x) => x.hero).map((x) => `显眼的大字拆词：${x.w} ${x.blk}`), ...TYPO.judge(TYPO.measure()), ...TAP.measure().map((x) => '点字的正中点错：' + x), ...errs.map((e) => '页面报错：' + e));
     const wide = document.documentElement.scrollWidth - innerWidth; if (wide > 0) why.push(`整页横着能滑 ${wide}`);
     const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}${l.odd ? ` 读偏${l.odd}` : ""}`;
     await send(`/out?set=${encodeURIComponent(set)}`, `${why.length ? '✗' : '✓'} ${i} ${cur.name}（${info}）${why.map((x) => '\n   ' + x).join('')}`);
