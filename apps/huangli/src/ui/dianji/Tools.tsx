@@ -1234,6 +1234,8 @@ function ZuoxiangTool() {
         const nearA = (d: string) => <a className="dj-inline" href={`#/pick?e=${ran.event}&m=${d.slice(0, 7)}&d=${d}`}>{daysTo(d, today) > 300 ? cnDate(d) : <>{md(d).slice(0, -1)}<span className="pq-r">）</span></>}</a>;
         // 人和房子一起问的：不合的全在人身上，房子没事也说一声（r17h-4）
         const houseOk = !ZX_NOFACE[ran.event as EventId] && (xz?.veto.length || xz?.minor.length) && ![...(xz?.veto ?? []), ...(xz?.minor ?? []), ...mind].some((x) => /房子|坐向|朝向|大门|五黄/.test(x)) ? `，都在人身上；${dir(ran.shan)}，没有不合` : '';
+        const shareDay = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? cnDate(d).slice(5) : cnDate(d)), nr = res.near;
+        const swapSay = best.length ? [`这几天可以：${best.slice(0, 3).map((b) => [b.date, levelText(b)]).sort().map(([d, t]) => `${shareDay(d)}（${t}）`).join('、')}`] : nr ? [`最近${nr.t === '平' ? '能办的一天' : '的好日子'}：${shareDay(nr.d)}（${nr.t}）`, ...(nr.best ? [`更好的一天：${shareDay(nr.best.d)}（${nr.best.t}）`] : [])] : [];
         const lvTone = lv === '上吉' || lv === '次吉' ? 'ji' : xiongH(lv) ? 'xiong' : 'ping';
         return (
           <>
@@ -1268,7 +1270,7 @@ function ZuoxiangTool() {
                 <>到<a className="dj-inline" href={`#/pick?e=${ran.event}&m=${ran.date.slice(0, 7)}`}>选日子</a>看{eventLabel(ran.event as EventId)}整个月的日子。</>,
               ]}
             />
-            <ShareBar key={JSON.stringify(ran)} tool="房子朝向配日子" path="zuoxiang" big={`${cnDate(ran.date)}：${lv}`} lines={[`这天办「${eventLabel(ran.event as EventId)}」，${ran.event === 'zhuangxiu' ? '室内装修不看朝向' : dir(ran.shan)}`, `和${jw}：${famSay}`, ...mind.map(sayPage) /* 和页面同一句（页面过 tidy，这里是纯文字） */, ...(hl && good ? [`好时辰：${hl}${moreH.length && recH.length + moreH.length <= 3 ? `；${moreH.map(hourLabel).join('、')}也很好` : ''}`.replace(NOON_TAG, '')] : []) /* 图上一条最多两行（D-0047 第 53 条）：钟点留着，「早上」「下午」省掉；连「也很好」的超过三个时辰，只列好时辰 */]} />
+            <ShareBar key={JSON.stringify(ran)} tool="房子朝向配日子" path="zuoxiang" big={`${shareDay(ran.date)}${eventLabel(ran.event as EventId)}：${isXiong ? '不宜' : lv}` /* 发到家里群的，先说哪天办什么事；凶、大凶只说不宜 */} lines={[...(good ? [] : swapSay), `${ran.event === 'zhuangxiu' ? '室内装修不看朝向' : dir(ran.shan)}${hasBirth ? `；和${jw === '你' ? '我' : jw}：${famSay}` : ''}`, ...mind.map(sayPage) /* 和页面同一句（页面过 tidy，这里是纯文字） */, ...(hl && good ? [`好时辰：${hl}${moreH.length && recH.length + moreH.length <= 3 ? `；${moreH.map(hourLabel).join('、')}也很好` : ''}`.replace(NOON_TAG, '')] : []) /* 图上一条最多两行（D-0047 第 53 条）：钟点留着，「早上」「下午」省掉；连「也很好」的超过三个时辰，只列好时辰 */]} />
             {best.some((b) => b.date !== ran.date) && <section>
               <h3 className="dj-h">{Number(ran.date.slice(5, 7))}月可选的日子</h3>
               {onlyFlat && <p className="dj-scope">{tidy("这个月都只是「平」。想挑吉日，可以看看别的月份。")}</p>}

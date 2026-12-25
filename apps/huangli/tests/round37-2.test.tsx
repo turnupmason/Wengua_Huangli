@@ -173,13 +173,36 @@ describe('分享、复制的文字和页面同一句', () => {
     await waitFor(() => expect(result()).toContain('好时辰'), { timeout: 30000 });
     const x = await copy();
     expect(x[0]).toBe('房子朝向配日子（问卦•黄历）');
-    expect(head()).toContain(x[1].replace('2027年', '')); // 页面大字「1月15日：次吉，申时最好」：图上大字是同一个判断（次吉）
-    expect(x[1]).toMatch(/：次吉$/);
+    expect(x[1]).toBe('2027年1月15日搬家入宅：次吉'); // 发到群里的先说哪天办什么事（第三十三批第 11 组第二轮），等级和页面大字同一个
+    expect(head()).toContain('1月15日：次吉');
     expect(x).toContain('好时辰：申时（15–17 点）；酉时（17–19 点）也很好'); // 图上一条最多两行（D-0047 第 53 条）：钟点留着，「下午」「傍晚」省掉
     expect(result()).toContain('申时（15–17 点，下午）'); // 页面上照旧
     expect(x).toContain('这天冲妻子（属鼠），当天留意即可');
     for (const l of x.slice(2, -2)) if (/^这天/.test(l) && !/办「/.test(l)) expect(result()).toContain(l); // 提醒和页面一字不差
     clean(x);
+  }, 60000);
+  it('房子朝向配日子：不宜的，发出去先说哪天办什么事，下面给哪天好（第三十三批第 11 组第二轮）', async () => {
+    jia(TWO);
+    render(<Tools id="zuoxiang" />);
+    fireEvent.change(screen.getByLabelText(/要办的事/), { target: { value: 'dongtu' } });
+    fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2027-01-15' } });
+    click('测算');
+    await waitFor(() => expect(result()).toContain('人和房子合不合'), { timeout: 30000 });
+    const x = await copy(), bad = /凶/.test(head());
+    expect(x[1]).toMatch(bad ? /^(2027年)?1月15日破土动工：不宜$/ : /^(2027年)?1月15日破土动工：/);
+    if (bad) expect(x[2]).toMatch(/^(这几天可以：|最近(能办的一天|的好日子)：).*\d日（(上吉|次吉|平)）/);
+    expect(x.join()).not.toMatch(/大凶|没填生日/);
+  }, 60000);
+  it('小六壬：没认出问什么、问哪天的，发出去不带「换成……再问」「一课答不了」', async () => {
+    for (const q of ['蓝色的盒子', '哪天去拿快递']) {
+      render(<Tools id="xiaoliuren" />); copied = '';
+      fireEvent.change(screen.getByLabelText('想问什么（选填）'), { target: { value: q } });
+      click('起一课');
+      await waitFor(() => expect(result()).toMatch(/没认出问的|一课答不了/), { timeout: 30000 });
+      const x = await copy();
+      expect(x.join()).toContain(`问：${q}`); expect(x.join()).not.toMatch(/没认出|再问|答不了/); expect(x.join()).toMatch(/时起的课/);
+      cleanup();
+    }
   }, 60000);
   it('安灶方位：灶口、宜放、避开的方位和日子；连着的日子并成一段', async () => {
     jia(TWO);
