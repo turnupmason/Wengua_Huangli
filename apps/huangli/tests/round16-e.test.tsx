@@ -44,7 +44,8 @@ describe('E-01～E-04 搜一件事', () => {
     expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件/); // 第三十三批：「好日子」是问法，去掉以后就是「搬家」，不算相近
     fireEvent.change(box, { target: { value: '退休' } });
     await vi.waitFor(() => expect(screen.getAllByRole('status')[0].textContent).toMatch(/^有 \d+ 件相近的/));
-    expect(searchEvents('搬家好日子').none).not.toMatch(/^没有找到/);
+    expect(ids('搬家好日子')).toEqual(['banjia']);
+    expect(searchEvents('退休').none).not.toMatch(/^没有找到/);
   });
   it('E-03：原来搜不到的词都有去处（繁体同）', () => {
     const want: Record<string, string> = {
