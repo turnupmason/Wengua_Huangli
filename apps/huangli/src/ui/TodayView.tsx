@@ -1203,7 +1203,7 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
   // 节俗：首句已说过的不再说（2026-12-17）；家里头一年有白事的，过年从简
   const mourn = mournYear(date), js = by('jiesu'), folk = js && !notMyZao(home, f?.lunarLabel ?? '') ? jiesuRest(js.rows, f ? [f.festival ?? '', f.jieqi ?? ''] : [], mourn) : '';
   const kai = js && f && /开市|开张|迎财神/.test(js.now) && (f.ji.includes('诸事不宜') || laoJi(f.ji)) ? `今年这天${laoJi(f.ji) ? `逢${laoJi(f.ji)}` : '大事多半不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : '';
-  const low = f && folkLow(home, f.lunarLabel) ? folkLead(f.lunarLabel) : '', jiesu = [folk && (mourn ? folk : js!.now), folk && !/^圣诞节/.test(folk) && '这是通行的说法，各地不一。' /* D-0047 第 152 条 */, kai, low].filter(Boolean).join('');
+  const low = f && folkLow(home, f.lunarLabel) ? folkLead(f.lunarLabel) : '', jiesu = [folk && (mourn ? folk : js!.now), folk && !/^圣诞节|过年从简/.test(folk) && '这是通行的说法，各地不一。' /* D-0047 第 152 条 */, kai, low].filter(Boolean).join('');
   const fang = by('fangwei'), step = fang?.step, fw = z && fangOf(z, f?.sha ?? '');
   const taishen = by('taishen'), preg = expecting(jia, date), ts = taishen && taishenSay(taishen.now, day);
   const nayin = by('nayin'), shen = by('shensha');
