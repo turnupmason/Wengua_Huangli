@@ -47,17 +47,17 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
   it('清明扫墓：照习俗当天办，也说下面帮你挑时辰', () => {
     expect(folkNotes('saomu', dayFacts('2027-04-05')).join()).toMatch(/这天是清明：按节令扫墓、上坟的，照习俗当天办，不必另挑日子，下面帮你挑时辰；/);
   });
-  it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常办」', () => {
+  it('考试面试：分享第一行先说照常去考，等级放括号；不再说「这天不宜考试、面试」；印章写「照常去」', () => {
     const j = dayOf('2027-06', 'kaoshi', '2027-06-07'); // v1 高考第一天
     expect(tierOf(j)).toMatch(/凶/);
     expect(fixedOf('kaoshi', j)).toBe('考试、面试的日子是定的');
     expect(fixedOf('qiyue', j)).toBe('');
-    const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
+    const t = shareText({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi', own: true }); // 第三十三批第 11 组：别人定的只写「照定好的时间去」（D-0042），这一份是自己挑日子考的
     expect(t.split('\n')[0]).toMatch(new RegExp(`日，考试、面试的日子是定的，照常去考（还能挑日子的：这天${tierOf(j)}）$`) /* 2026-12-21：不用「 —— 」拼 */);
     expect(t).not.toMatch(/这天不宜考试、面试/);
-    const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi' });
+    const img = shareImageContent({ date: j.date, eventLabel: '考试面试', judged: j, ev: 'kaoshi', own: true });
     expect(img.fixed).toBe('考试、面试的日子是定的');
-    expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常办');
+    expect(sealOf(img.tier, false, '', { fixed: img.fixed }).text).toBe('照常去'); // 第三十三批第 11 组：和页面第一句同一个说法；白事、过节的照旧「照常办」
   });
   it('考试好日子照旧先说等级', () => {
     const good = eventMonth('2027-06', 'kaoshi').days.find((d) => /吉/.test(tierOf(d)))!;
@@ -66,7 +66,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
   it('撕页、常看、详情、文昌位的接法：先说照常去考', () => {
     expect(goAnyway('kaoshi')).toBe('考试、面试的日子是定的，照常去考'); // 第十一轮 D-0039：钟点由页面接在后面
     const common = src('ui/AlmanacLeaf.tsx');
-    expect(common).toMatch(/const go = [^\n]*goAnyway\(event\);/); // 平的考试、入职也只说照常去（N01-4）
+    expect(common).toMatch(/const go = [^\n]*goAnyway\(event[^)]*\);/); // 平的考试、入职也只说照常去（N01-4）
     expect(common).toMatch(/\) : go \? \(/);
     expect(elseSay('凶', 'kaoshi')).toBe('还能挑日子的看这里：这天凶'); // 等级放后一行；原来找源码里的字样，写法一改就红
     expect(src('ui/TodayView.tsx')).toMatch(/考试的日子是定的，照常去考\$\{member && [^}]*'，点它挑时辰'/ /* 第十轮复测 p01-N2：时辰会员才看得到，免费不说 */) // 第九轮 iOS 终版：收成一行;
