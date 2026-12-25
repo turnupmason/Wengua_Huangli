@@ -50,7 +50,7 @@ function boot({ now, ls, hash, act, free, done }) {
   };
   const say = (t) => net(done, { method: 'POST', body: t }).catch(() => {});
   addEventListener('load', async () => {
-    try { await wait(800); await h.still(); if (act) await act(h); document.activeElement?.blur?.(); await wait(1600); await say('好了\n' + document.body.innerText); }
+    try { await wait(800); await h.still(); if (act) await act(h); document.activeElement?.blur?.(); await wait(1600); const bad = /.{0,12}([连連]不上|[没沒][连連]上|[没沒][读讀取]到|重[试試]$|再[试試]一次).{0,8}/m.exec(document.body.innerText); if (bad) throw new Error('屏上有报错：' + bad[0]); await say('好了\n' + document.body.innerText); }
     catch (e) { await say('没拍成：' + e.message + '\n' + document.body.innerText); }
   });
 }
