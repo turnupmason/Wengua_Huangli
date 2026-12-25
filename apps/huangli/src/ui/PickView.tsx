@@ -2111,7 +2111,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </PickSum>
             )}
             {teaserData && soloCard && (
-              <PickSum title={`${m}月${month === todayStr.slice(0, 7) ? '余下的' : ''}${event === 'qiuyi' ? (teaserData.top ? `${doL}的好日子 ${teaserData.top} 天${teaserData.flat ? `，另有 ${teaserData.flat} 天能去` : ''}` : `能去${doL}的有 ${teaserData.flat} 天`) : `能${doL}的有 ${teaserData.top + teaserData.flat} 天`}`} good={false} rows={soloRows} more={[]} go={showDay} say="" foot={footNode} tail={sangTail}
+              <PickSum title={`${month === todayStr.slice(0, 7) ? '这个月往后' : `${m}月`}${event === 'qiuyi' ? (teaserData.top ? `${doL}的好日子有 ${teaserData.top} 天${teaserData.flat ? `，另有 ${teaserData.flat} 天能去` : ''}` : `能去${doL}的有 ${teaserData.flat} 天`) : `能${doL}的有 ${teaserData.top + teaserData.flat} 天`}`} good={false} rows={soloRows} more={[]} go={showDay} say="" foot={footNode} tail={sangTail}
                 list={teaserData.sang?.length ? <div className="alm-teaser-sang">{/* 第十轮 z9-N1、p19-6：按月分行、做成小按钮，周末加标 */}{[...new Set(teaserData.sang.slice(0, 16).map((d) => d.slice(0, 7)))].map((mm) => <span key={mm} className="pick-sang"><b>{Number(mm.slice(5))}月</b>{teaserData.sang!.slice(0, 16).filter((d) => d.startsWith(mm)).map((d) => <button key={d} type="button" className={weekday(d) % 6 === 0 ? 'is-weekend' : ''} aria-label={md(d)} onClick={() => showDay(d)}>{Number(d.slice(8))}日<small>周{WEEK[weekday(d)]}</small></button>)}</span>)}</div> : daysList}
                 next={!teaserData.top && !zang && month < MAX_MONTH && !(yearGot && !yearGot.first && !yearGot.next) && <button type="button" className="pick-sum-next" onClick={() => goMonth(nextTo)}>看{nextTo === shiftMonth(month, 1) ? '下个月' : ym(nextTo)}<span className="go" aria-hidden="true"> ›</span></button>}>
                 {careFlat && <p>{tidy(`这个月没有上吉或次吉的日子，能去的都是「平」：${flatSay}。`)}</p>}
@@ -2125,7 +2125,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               </PickSum>
             )}
             {bareCard && (
-              <PickSum title={`${m}月${month === todayStr.slice(0, 7) ? '余下的' : ''}没有${zang ? '能' : '宜'}${doL}的日子`} good={false} rows={bareRows} more={[]} go={showDay} say={bareRows.length > 1 ? '' : none} foot={footNode}
+              <PickSum title={`${month === todayStr.slice(0, 7) ? '这个月往后' : `${m}月`}没有${zang ? '能' : '宜'}${doL}的日子`} good={false} rows={bareRows} more={[]} go={showDay} say={bareRows.length > 1 ? '' : none} foot={footNode}
                 wait={yearGot || !yearAsk ? undefined : teaserYear.error ? <>往后的日子没查到。<button type="button" className="dj-inline" onClick={teaserYear.retry}>重试</button></> : tidy('正在往后找最近的…')}
                 next={month < MAX_MONTH && !(yearGot && !yearGot.first && !yearGot.next) && <button type="button" className="pick-sum-next" onClick={() => goMonth(nextTo)}>看{nextTo === shiftMonth(month, 1) ? '下个月' : ym(nextTo)}<span className="go" aria-hidden="true"> ›</span></button>}>
                 {none && <p>{tidy(none)}</p>}
@@ -2671,7 +2671,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {!onCard && leastSay}
           {shanBlock?.length && zhu?.shan ? (
             <p className="alm-why-note alm-shan-block">
-              {placeLabel || '我家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子坐的那一方（大门背后）今年逢{squeeze(shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这一方'}）`).join('、'))}，一整年都不宜{event === 'dongtu' || event === 'xiuzao' ? '' : `${evL}、`}破土、动土、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}{tidy('。只搬进去住、不动工的不受影响；楼房里面装修看「室内装修」，也不受这一条影响。急着动工的，可以看下面「一定要这个月办」相对最不坏的一天，最好再请懂行的人看看。')}
+              {/* 上面那张「这一年不宜」已经说了是哪一方、哪些事：这里只解释叫法，不说第二遍 */}
+              {!zang && yearDown.length > 0 ? tidy(`${shanBlock.map((x) => `「${x}」是${SHA_PLAIN[x] ?? '当年凶神占了这一方'}`).join('。')}。${RUSH}`) : <>{placeLabel || '我家'}大门朝{menXiang(zhu.shan).dir}。按古法，房子坐的那一方（大门背后）今年逢{squeeze(shanBlock.map((x) => `「${x}」（${SHA_PLAIN[x] ?? '当年凶神占了这一方'}）`).join('、'))}，一整年都不宜{event === 'dongtu' || event === 'xiuzao' ? '' : `${evL}、`}破土、动土、盖房这类事{nextGood ? '，上面已列出往后最近的好日子' : ''}{tidy('。只搬进去住、不动工的不受影响；楼房里面装修看「室内装修」，也不受这一条影响。')}{tidy(RUSH)}</>}
             </p>
           ) : null}
           {outside && <p className="pick-outside" role="status">手选的{md(selected!)}不在筛选结果内，仍可查看。
@@ -3335,6 +3336,7 @@ function ManyueLine({ name, date, birth, time, event, member, free: isFree, toda
 /** 坐向年神的白话。 */
 const REGION_NAME: Record<HolidayRegion, string> = { cn: '中国大陆', hk: '香港', tw: '台湾', sg: '新加坡', my: '马来西亚', jp: '日本', uk: '英国', us: '美国联邦', ca: '加拿大联邦', 'ca-on': '加拿大安省', 'ca-bc': '加拿大卑诗省' };
 // 第四轮 F-14：说的是房子坐的那一方（大门背后），不是大门朝的那一方
+const RUSH = '急着动工的，可以看下面「一定要这个月办」相对最不坏的一天，最好再请懂行的人看看。';
 const SHA_PLAIN: Record<string, string> = {
   岁破: '当年太岁冲着房子坐的那一面，也就是大门对面的方向，不是大门这一面', // 第四轮 A-18
   三煞: '当年三煞落在大门背后这一方；三煞宜向不宜坐', // 第四轮 F-14
