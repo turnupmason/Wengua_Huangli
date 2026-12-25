@@ -4,7 +4,7 @@
  * Q5 B＋A 女方 50 岁以上不看天嗣、说法改「天干克」、不进分享（1.41.0，R-YXJ-2E0-001）；Q6 B 规则变化说明覆盖 1.27.0 以来各版；Q11 A＋C 婚期太近。
  */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pickSource } from './pickSource';
 import { answerTeaser, eventMonth, judgeAs, zongOf } from '../server/almanac';
 import { b050Ming, tianSiOld } from '../server/b050';
@@ -188,7 +188,7 @@ describe('Q11 A＋C：婚期太近', () => {
     expect([c.from, c.months]).toEqual(['2027-01', 6]);
     const r = newCommission('ruzhai', '2026-12', new Date('2026-12-19T12:00:00'));
     expect([r.from, r.months]).toEqual(['2026-12', 2]);
-    expect(readFileSync('src/ui/ProView.tsx', 'utf8')).toContain("'婚期大概几月（从哪个月起看）'");
+    expect(readFileSync('src/ui/ProView.tsx', 'utf8')).toContain("'婚期大概几月起'"); // 第三十三批：一行两格放不下括号那截，折成两行；意思没变
   });
   it('嫁娶第一张离今天不到 14 天、前面排不下纳采安床的，卡上直说来不及（不改顺序）', () => {
     const s = readFileSync('src/ui/ProView.tsx', 'utf8');

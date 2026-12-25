@@ -84,7 +84,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '婚嫁日课',
     items: [
       // 第十一轮 r11-8：订婚、过大礼、结婚三个日子排一张单子；挑法同「选日子」的订婚定亲，默认不勾
-      { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '和「选日子」里的「订婚定亲」挑法相同，排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
+      { id: 'dinghun', label: '订婚', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '排在过大礼、婚期之前。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'nacai', label: '纳采（过大礼）', ancient: '纳采', ruleEvent: 'dinghun', needs: [], note: '依《纳婿定亲吉日》干支表、定成日宜、建破日忌。冲、刑新郎或新娘生肖的日子不列。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》干支表、开危日宜、建破平收与申日忌、造床忌宿歌。冲新郎或新娘生肖的日子不列。' },
       { id: 'jiaqu', label: '嫁娶（迎亲）', ancient: '嫁娶', ruleEvent: 'jiaqu', needs: ['couple'], note: `候选依${BOOKS_N}古书合看（《剋择讲义》专查忌日；《玉匣记》的女命行嫁大利月、当梁勾绞、亥不嫁娶与九星只算其中一部的说法）；要选生肖：冲、刑新人生肖的日子不列，这个月对新人或长辈不利的降一等；和新人生肖相害的日子、老讲究说新人宜缓的年份只提醒，同样好的日子里排后。只知一方生肖的，先按这一方挑。` },
@@ -117,7 +117,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     items: [
       { id: 'dongtu', label: '装修开工', ancient: '动土', ruleEvent: 'zhuangxiu', needs: [], note: '按「室内装修」挑：只看日子，不论坐山、大门朝向；自建、新建要破土的，另看「破土动工」。填了宅主生日，再按生年看冲合。' },
       { id: 'anmen', label: '安门（装大门）', ancient: '安门', ruleEvent: 'anmen', needs: [], note: '依《门光星吉日》（大小月各有其日）、庚寅日忌。选了大门朝向，按朝向筛：今年朝向逢岁破、三煞不宜，本月冲朝向不宜，当天冲朝向稍有不利；填了宅主生日，冲宅主生肖的日子稍有不利。四季不作某方门只作提醒，请师傅按大门朝向自定。' },
-      { id: 'anzao', label: '安灶', ancient: '安灶', ruleEvent: 'anzao', needs: [], note: '与「选日子」里的「安灶」挑法相同。' },
+      { id: 'anzao', label: '安灶', ancient: '安灶', ruleEvent: 'anzao', needs: [], note: '灶口朝哪边、要避开的方位，在推算「安灶方位」里看。' },
       { id: 'banjia', label: '入宅（入伙）', ancient: '入宅、移徙', ruleEvent: 'banjia', needs: [], note: '依《入宅移居吉日》干支表、破日与九星所害、四离四绝；冲宅主生肖不宜。' },
       { id: 'anchuang', label: '安床', ancient: '安床', ruleEvent: 'anchuang', needs: [], note: '依《安床吉日》。' },
     ],
@@ -142,7 +142,7 @@ const KE_BASE: Record<Exclude<KeTypeId, 'kaiye'>, KeTypeDef> = {
     label: '丧事日课',
     items: [
       { id: 'chengfu', label: '成服（戴孝）', ancient: '成服', ruleEvent: 'chengfu', needs: [], note: '成服照礼办：旧礼在大殓以后，一般是过世后第三天（过世当天算第一天）；《协纪辨方书》说入殓、成服「各有礼制，不问阴阳」。这里从第三天（已过了就从今天）起列 5 天，按日子先后，等级照通书成服吉日表写，供参考；没填过世的日子从今天起列。' },
-      { id: 'chubin', label: '出殡（移柩）', ancient: '出殡、移柩', ruleEvent: 'chubin', needs: [], note: '与「选日子」里的「出殡」挑法相同：按离今天近的排；填了过世的人生日，冲过世的人生肖的差一些。' },
+      { id: 'chubin', label: '出殡（移柩）', ancient: '出殡、移柩', ruleEvent: 'chubin', needs: [], note: '按离今天近的排；填了过世的人生日，冲过世的人生肖的差一些。' },
       { id: 'anzang', label: '安葬（下葬）', ancient: '安葬', ruleEvent: 'anzang', needs: ['shan'], note: '与建房安葬日课的「安葬」挑法相同：候选依《安葬吉日》等古书合看；选了坟的坐山，按坐山筛；填了过世的人生日，另避天克地冲。另列《永吉通书》卷八该山本月安葬吉日与《剋择讲义》该山诸杀，供对照。' },
     ],
   },
@@ -364,7 +364,7 @@ export function finalizeProblems(c: Commission, today = ymd(new Date())): string
   const out: string[] = [];
   if (!c.home && !c.office.trim()) out.push('请填写馆号');
   if (!c.home && !c.master.trim()) out.push('请填写师傅署名');
-  if (!c.items.length) out.push('至少选一项用事');
+  if (!c.items.length) out.push('至少勾一件要办的事');
   for (const it of KE_TYPES[c.type].items) {
     if (!c.items.includes(it.id)) continue;
     const ch = c.choices[it.id] ?? {};
@@ -1348,7 +1348,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
   // 第九轮二遍回归 z6-B4：入宅后头几天就进了农历七月的，说清为什么隔这么久（鬼月同级排后，D-0037 口径不变）
   const ghost = isZhai(type) && after > 7 ? Array.from({ length: after - 1 }, (_, i) => plusDays(bj!, i + 1)).filter(ghostMonth) : [];
   const ghostWhy = ghost.length && ghost[0] <= plusDays(bj!, 7) ? `入宅后到${md(ghost[ghost.length - 1])}都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；` : '';
-  if (isZhai(type) && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在入宅（${md(bj!)}）之后 ${after} 天（${md(ac2!)}）：${ghostWhy}一般入宅当天或之后几天安床，中间这些天睡哪里${home ? '，家里先商量好' : '请和客户说清'}。` });
+  if (isZhai(type) && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在${md(ac2!)}，入宅（${md(bj!)}）之后 ${after} 天：${ghostWhy}一般入宅当天或之后几天安床，中间这些天睡哪里${home ? '，家里先商量好' : '请和客户说清'}。` });
   const [qy, ky] = [dateOf('qiyue'), dateOf('kaiye')];
   const lead = qy && ky ? (Date.parse(ky) - Date.parse(qy)) / 86400000 : -1;
   if (isShop(type) && lead > 0 && lead < 7) out.push({ ids: ['qiyue', 'kaiye'], text: `签约（${md(qy!)}）到开业（${md(ky!)}）只隔 ${lead} 天：签的若是租铺、买铺的约，中间要留出收铺、装修的时间。` });
@@ -1428,11 +1428,14 @@ export function fixDays(c: Commission): Commission {
   }));
   return out;
 }
+const rawList = (): unknown[] => { const all: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(all) ? all : []; };
+/** 少了这几样的单子（存到一半的），列表、「我的」和单子本身都画不出来。 */
+const openable = (x: unknown): x is Commission => { const c = obj(x); return !!c && [c.id, c.createdAt, c.office, c.master, c.client].every(isStr) && Number.isFinite(Date.parse(c.createdAt as string)) && Object.keys(KE_TYPES).includes(c.type as string) && Array.isArray(c.items) && Array.isArray(c.finals) && !!obj(c.choices) && !!obj(c.print); };
 // 导入时读取失败不能当作空列表，否则会覆盖原来的委托。
-function readCommissions(): Commission[] {
-  const all: Commission[] = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-  return all.map((c) => fixDays(fixTimes(c)));
-}
+/** 夹着一张打不开的，别的照列（原来一张都不出来）。 */
+const readCommissions = (): Commission[] => rawList().filter(openable).map((c) => fixDays(fixTimes(c)));
+/** 打不开的那张不列，也不替人删：原样留在后面。 */
+const writeCommissions = (list: Commission[]) => localStorage.setItem(KEY, JSON.stringify([...list, ...rawList().filter((c) => obj(c) && !openable(c))]));
 export function loadCommissions(): Commission[] {
   try {
     return readCommissions();
@@ -1442,13 +1445,15 @@ export function loadCommissions(): Commission[] {
 }
 /** 这一类日课里大家说「哪天办」指的那一件。 */
 const MAIN_ITEM: Record<KeTypeId, string> = { marriage: 'jiaqu', ruzhai: 'banjia', zhuangxiu: 'banjia', kaidian: 'kaiye', kaiye: 'kaiye', zaozang: 'anzang', sangshi: 'anzang', baobao: 'manyue' };
+/** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */
+export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || c.client.trim() || (c.home ? c.office.trim() : '');
 /** 单子叫什么（N39-9）：写客人和哪天办；主要那件没定的说别的已定的那件，都没定就说还没定。 */
 export function orderTitle(c: Commission): string {
   const ids = c.items.filter((id) => c.choices[id]?.date);
   const id = ids.includes(MAIN_ITEM[c.type]) ? MAIN_ITEM[c.type] : ids.sort((a, b) => c.choices[b].date!.localeCompare(c.choices[a].date!))[0];
   const it = KE_TYPES[c.type].items.find((i) => i.id === id);
   const d = it && c.choices[it.id].date!;
-  return `${c.client.trim() || c.zhuName || KE_TYPES[c.type].label}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
+  return `${orderWho(c) || c.zhuName || KE_TYPES[c.type].label}，${d ? `${Number(d.slice(0, 4))}年${md(d)}${it.label.replace(/（.*?）/g, '')}` : '还没定日子'}`;
 }
 /** 这张单子里今天起最近要办的那一件。 */
 const soonest = (c: Commission, today: string) => KE_TYPES[c.type].items.flatMap((it) => { const d = c.items.includes(it.id) && c.choices[it.id]?.date; return d && d >= today ? [{ it, d }] : []; }).sort((a, b) => a.d.localeCompare(b.d))[0];
@@ -1472,8 +1477,7 @@ export const MANY_COMMISSIONS = 200;
 /** 存进本机；存不下（设备空间满）返回 false，由页面提示，不丢别的委托。 */
 export function saveCommission(c: Commission): boolean {
   try {
-    const all = readCommissions().filter((x) => x.id !== c.id);
-    localStorage.setItem(KEY, JSON.stringify([c, ...all]));
+    writeCommissions([c, ...readCommissions().filter((x) => x.id !== c.id)]);
     return true;
   } catch {
     return false;
@@ -1660,7 +1664,7 @@ export function importText(source: string | ImportPlan, overwrite: boolean | Rea
   const counts = { skipped: rows.length - fresh.length - bad, bad, long, ...(newer.length ? { newer } : {}) };
   try {
     if (JSON.stringify(readCommissions()) !== JSON.stringify(list)) return { ...counts, added: 0, ok: false, changed: true };
-    if (fresh.length) localStorage.setItem(KEY, JSON.stringify([...list.filter((c) => !ids.has(c.id)), ...fresh]));
+    if (fresh.length) writeCommissions([...list.filter((c) => !ids.has(c.id)), ...fresh]);
     return { ...counts, added: fresh.length, ok: true };
   } catch {
     return { ...counts, added: 0, ok: false };
@@ -1685,7 +1689,7 @@ export function deleteCommission(id: string) {
   try {
     const list = readCommissions();
     if (!list.some((c) => c.id === id)) return false;
-    localStorage.setItem(KEY, JSON.stringify(list.filter((x) => x.id !== id)));
+    writeCommissions(list.filter((x) => x.id !== id));
     return true;
   } catch {
     return false;

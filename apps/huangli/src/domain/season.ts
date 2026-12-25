@@ -14,11 +14,11 @@ type Row = [key: string, name: string, at: [number, number] | string, what: stri
 /** at：农历月日，或节气名。除夕记十二月三十，没有三十的取月底。 */
 const ROWS: Row[] = [
   ['laba', '腊八', [12, 8], '喝腊八粥，豆子前一晚先泡上。'],
-  ['weiya', '尾牙', [12, 16], '商家做牙：拜土地公、请员工吃饭。', ''],
+  ['weiya', '尾牙', [12, 16], '商家做牙，拜土地公、请员工吃饭。', '拜土地公'],
   ['xiaonian', '北方小年', [12, 23], '送灶君、扫尘。广东叫「谢灶」。南方多在第二天（廿四）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
-  ['xiaonian2', '南方小年', [12, 24], '送灶君、扫尘。广东叫「谢灶」。北方多在前一天（廿三）过。送灶在傍晚以后就好，不用另挑时辰。', ''],
-  ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先多在白天，赶在团年饭以前就好，不用另挑时辰'],
-  ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '出门拜年', '出门拜年多在上午，不用另挑时辰'],
+  ['xiaonian2', '南方小年', [12, 24], '送灶君、扫尘，和北方小年一样，晚一天。送灶在傍晚以后就好，不用另挑时辰。', ''],
+  ['chuxi', '除夕', [12, 30], '贴春联、拜祖先、吃团年饭、守岁。', '贴春联、拜祖先', '贴春联、拜祖先赶在团年饭以前就好'],
+  ['chuyi', '大年初一', [1, 1], '拜年、派红包。', '出门拜年', '出门拜年多在上午'],
   ['chuer', '正月初二', [1, 2], '多在这天回娘家拜年，也有地方在初三、初四。', '出门'],
   ['chusan', '正月初三', [1, 3], '俗称「赤狗日」，台湾、闽南习俗这天不出门拜年访客、不办喜事；广东叫「赤口」，也不去拜年。', ''],
   ['chuwu', '正月初五', [1, 5], '北方叫「破五」，吃饺子；南方多在这天迎财神、开市。', '迎财神、开门'],
@@ -48,7 +48,7 @@ export function seasons(today: string, all = false, zao?: '23' | '24'): Season[]
     return Solar.fromYmd(y + k, 6, 1).getLunar().getJieQiTable()[at === '冬至' ? 'DONG_ZHI' : at].toYmd() as string;
   };
   return ROWS.filter(([key]) => (all || !QUIET.has(key)) && !(zao && key === (zao === '24' ? 'xiaonian' : 'xiaonian2')))
-    .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], x[3].replace(zao === '23' ? /广东叫「谢灶」。|南方多在[^。]*。/g : /北方多在[^。]*。/, ''), x[4]] : x))
+    .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], x[3].replace(zao === '23' ? /广东叫「谢灶」。|南方多在[^。]*。/g : /，和北方小年一样，晚一天/, ''), x[4]] : x))
     .map(([key, name, at, what, hour = '出门、办事', usual]) => ({ key, name, what, hour, ...(usual ? { usual } : {}), date: [0, 1].map((k) => on(at, k)).find((x) => x >= today)! })).sort((a, b) => a.date.localeCompare(b.date));
 }
 /**
@@ -58,6 +58,10 @@ export function seasons(today: string, all = false, zao?: '23' | '24'): Season[]
 export function seasonHour(s: Season, h?: string): string {
   if (!s.hour || !h) return '';
   const day = h.replace(/ ?点$/, '').split('、').filter((x) => parseInt(x, 10) < 17);
-  return day.length ? `${s.hour}挑 ${day.join('、')} 点` : s.usual ?? '';
+  // 除夕、初一到处同一句打头，有钟点的接在后面（32h-4：首页说不用另挑，过年安排又给了钟点）
+  return day.length ? `${s.usual ? `${s.usual}；想挑时辰的` : s.hour}挑 ${day.join('、')} 点` : s.usual ? `${s.usual}，不用另挑时辰` : '';
 }
+/** 除夕前 35 天说的那句：App 的通知和放进手机日历的过年安排同一处（N34：网页的头一声要等到腊八前一晚）。away：人在国外的，说寄回家的、约人、请假。 */
+export const EVE_FAR = 35;
+export const eveFar = (away: boolean) => (away ? '寄回家的东西，现在寄还赶得上；年夜饭约谁、在哪吃，先说好；要回国的看看机票，那几天先请假。' : '要寄的东西、年夜饭、机票，现在定还不挤；火车票看好哪天开卖。');
 export const seasonSay = (s: Season, today: string, h?: string) => { const at = seasonHour(s, h); return { lead: leftSay(s.name, gap(s.date, today), true), what: `老习俗：${s.what}${at && `${at}。`}` }; };

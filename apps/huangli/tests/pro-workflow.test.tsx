@@ -98,7 +98,7 @@ describe('日课单填写与核对', () => {
     fireEvent.click(view.getByRole('button', { name: /2 排期/ }));
     expect(document.activeElement).toBe(birth);
     expect(fetch).not.toHaveBeenCalled();
-    fireEvent.click(view.getByRole('radio', { name: /专业版/ }));
+    fireEvent.click(view.getByRole('button', { name: '改成替客户出单' })); // 第三十三批：单子页里不再摆一组单选，只留一句「自己家用的单子。改成替客户出单」
     const office = view.container.querySelector<HTMLInputElement>('#pro-office')!;
     office.scrollIntoView = vi.fn();
     fireEvent.click(view.getByText('请填写馆号'));

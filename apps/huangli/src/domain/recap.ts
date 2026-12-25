@@ -22,12 +22,12 @@ export function monthRows(today: string, x: Month): [string, string][] {
   const asks = x.asks.filter((a) => here(a.at ?? a.date));
   const marked = asks.filter((a) => typeof a.hit === 'boolean');
   const dreams = x.dreams.filter((d) => here(d.date)).length;
-  const at = (v: Named) => `${mdOf(v.date)}${v.name}`;
+  const at = (v: Named) => `${mdOf(v.date)} ${v.name}`;
   const rows: [string, string][] = [
     ['办过的', some(x.done.filter((d) => here(d.date)).map((d) => `${at(d)}${d.how ? `（${d.how}）` : ''}`), 5)],
     ['过了的', some((x.gone ?? []).filter((d) => here(d.date) && d.date < today).map(at), 5)],
     ['还有这些', some(x.coming.filter((d) => here(d.date) && d.date >= today).map(at), 6)],
-    ['初一十五', ((ms) => `${ms[0] && !here(ms[0].date) ? '下个月 ' : ''}${ms.map((m) => `${mdOf(m.date)}${m.name}`).join('、')}`)(x.moons.filter((m) => m.date >= today).slice(0, 2))],
+    ['初一十五', ((ms) => `${ms[0] && !here(ms[0].date) ? '下个月 ' : ''}${ms.map((m) => `${mdOf(m.date)} ${m.name}`).join('、')}`)(x.moons.filter((m) => m.date >= today).slice(0, 2))],
     ['吉利的日子', some(x.good.filter((d) => here(d) && d >= today).map(mdOf), 5)],
     [`冲${x.chong?.who}的`, some((x.chong?.days ?? []).filter((d) => here(d) && d >= today).map(mdOf), 5)],
     // App 首版没有小六壬、解梦，这两行连字一起不打进包

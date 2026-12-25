@@ -1,6 +1,8 @@
 /* 开通会员页：价格是全页唯一的重点——宋体、墨色、上下分隔；底色改成纸白实色（原来赭色渐变） */
 .app .acct-pitch { background: var(--leaf); border-color: var(--rule-2); }
-.app .acct-pitch-price { margin: 14px 0 6px !important; padding: 12px 0; border-block: 1px solid var(--rule); color: var(--mo); font: 600 var(--fs-lg)/1.5 var(--hd); }
+.app .acct-pitch-price { display: grid; gap: 8px; margin: 14px 0 8px; padding: 12px 0; border-block: 1px solid var(--rule); }
+.app .acct-pitch-price :is(p, small) { display: block; margin: 0; color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
+.app .acct-pitch-price b { color: var(--mo); font: 600 var(--fs-lg)/1.5 var(--hd); }
 .app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
 .app .acct-status.is-member .acct-badge { background: var(--zhu-bg); color: var(--on-zhu); }
 .app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
@@ -13,7 +15,7 @@
 .acct-fine { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); line-height: 1.6; }
 .acct-fine a, .acct-legal a { color: var(--mo-2); }
 .acct-note { margin-top: 10px !important; padding: 9px 12px; border-radius: 10px; background: var(--ji-bg); color: var(--mo); }
-.acct-note.is-bad { background: var(--xiong-bg); color: var(--xiong); }
+.acct-note.is-bad { background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); } /* 没办成的话和别页「没取到」同一种底；红只给忌、凶和删除（D-0046 第 2 条） */
 .acct-dev { margin-top: 10px !important; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--jin); color: var(--jin); font-size: var(--fs-xs); }
 
 /* 登录 */
@@ -59,7 +61,6 @@
 
 /* 为开通而来 */
 .acct-pitch { margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(160, 135, 87, 0.12), rgba(160, 135, 87, 0.03)); border: 1px solid var(--rule); }
-.acct-pitch-price { margin: 10px 0 4px !important; color: var(--jin); font-weight: 600; }
 
 /* 已登录 */
 .acct-who { display: flex; align-items: center; gap: 12px; padding: 6px 0 14px; }
@@ -67,13 +68,11 @@
 .acct-name { font: 600 var(--fs-lg) var(--hd); }
 .acct-status { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); }
 .acct-status.is-member { border-color: color-mix(in srgb, var(--ji) 45%, transparent); background: var(--ji-bg); }
-.acct-status.is-error { border-color: color-mix(in srgb, var(--xiong) 40%, transparent); }
 .acct-status .acct-muted { margin-top: 4px !important; }
 .acct-status-line { display: flex; align-items: center; gap: 8px; font: 600 var(--fs-md) var(--sn); }
 .acct-badge { padding: 0 8px; border-radius: 999px; background: var(--mo-3); color: var(--card); font: 600 var(--fs-xs)/1.8 var(--sn); }
 .acct-status.is-member .acct-badge { background: var(--ji); color: var(--on-ji); }
 .acct-status.is-free .acct-badge { background: var(--jin); color: var(--on-ji); }
-.acct-status.is-error .acct-badge { background: var(--xiong); color: var(--on-ji); }
 
 .acct-perks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .acct-pitch .acct-perks { margin: 0; }

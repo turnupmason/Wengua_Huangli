@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import { EVENT_LIST, showLabel } from '../domain/almanacShared';
 import { mdOf } from '../domain/familyDays';
+import { isCrisis } from '../domain/qiuzhu';
 import { hasNativeBridge } from '../services/platform';
+import { CrisisHelp } from './CrisisHelp';
 import { copyWords } from './dianji/toolShare';
 import { tidy, Zw } from './tidy';
 import './next.css';
@@ -46,6 +48,7 @@ export function FankuiView({ from }: { from: string }) {
         <div className="home-form">
           <div className="home-acts" role="group" aria-label="哪一类">{KINDS.map(([k], i) => <button key={k} type="button" aria-pressed={kind === i} onClick={() => setKind(kind === i ? -1 : i)}>{k}</button>)}</div>
           <label><span>{tidy('想说的')}</span><textarea rows={5} maxLength={600} value={text} placeholder={KINDS[kind]?.[1] ?? '写在这里'} onChange={(e) => put(e.target.value)} /></label>
+          {isCrisis(text) && <CrisisHelp />}
           <small>{tidy('信里会写上：')}{[...(where ? where.split('，') : []), ...device()].map((x, i, a) => <span key={x}><Zw /><span className="alm-nw">{x}{i < a.length - 1 ? '，' : '。'}</span></span>)}{tidy('不带生日，也不带记下的日子。')}</small>
           <div className="home-acts"><button type="button" className="is-main" onClick={send}>用邮箱寄出</button><button type="button" onClick={() => void copy()}>复制这段话</button></div>
           {msg && <p role="status">{tidy(msg)}</p>}

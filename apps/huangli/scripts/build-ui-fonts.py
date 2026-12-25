@@ -19,12 +19,25 @@ common = '\u3000\u200b0123456789 •、。，：；？！（）「」‹›–�
 labels = ''.join(re.findall(r"\{ id: '[a-z0-9]+', label: '([^']+)'", Path('src/domain/almanacShared.ts').read_text('utf8')))
 tools = ''.join(re.findall(r"label: '([^']+)'", Path('src/ui/dianji/DianjiView.tsx').read_text('utf8')))
 walked = json.loads(Path('scripts/ui-font-chars.json').read_text('utf8'))
-text = {ord(ch) for ch in common + labels + tools + walked if not ch.isascii() or ch.isdigit() or ch == ' '}
+# 首页头一句从这几份来：话天天换、按生肖按时段变，走两年也会漏（2026-12-24「这天冲你……平常过日子没影响」的「影响」变成黑体），里面写到的字整份收。tests/ui-fonts.test.ts 守着
+lead = ''.join(re.findall('[\u4e00-\u9fff]', ''.join(re.sub(r'/\*.*?\*/|(?m:(?:^|\s)//[^\n]*)', '', Path(f'src/domain/{f}.ts').read_text('utf8'), flags=re.S) for f in ('todayLead', 'homeSay', 'talk', 'dayTip', 'digest', 'recap', 'whyDay', 'season'))))
+text = {ord(ch) for ch in common + labels + tools + walked + lead if not ch.isascii() or ch.isdigit() or ch == ' '}
+# 桌面小组件另收一份大的（iOS 只认 ttf，不占网页下载）：网页缺一个字有整套分片兜底，小组件缺一个字整句变黑体（2026-12-24「验水电」「胎神在炉子」「要寄的材料」）。
+# 短题还会出自这几份；选了繁体的也要，照 fanti.ts 的字表、词表收。
+han = lambda *files: {ch for f in files for ch in re.sub(r'/\*.*?\*/|(?m:(?:^|\s)//[^\n]*)', '', Path(f'src/{f}.ts').read_text('utf8'), flags=re.S) if '\u4e00' <= ch <= '\u9fff'}
+widget = {chr(c) for c in text} | han('domain/forMe', 'domain/taishen', 'domain/remind', 'domain/familyDays', 'domain/drive', 'domain/liuyao', 'domain/goodHours', 'services/homePlan', 'services/reno', 'services/family') | {'旦'}
+jian, fan = re.findall(r"(?:JIAN|FAN) = '([^']+)'", Path('src/domain/fantiData.ts').read_text('utf8'))
+table = Path('src/domain/fanti.ts').read_text('utf8')
+shape, own = (dict(re.findall(r"(\S): '(\S)'", re.search(rf"const {name}\b[^{{]*\{{(.*?)\}}", table, re.S).group(1))) for name in ('SHAPE', 'CHAR'))
+word = re.search(r'const WORDS = `(.*?)`', table, re.S).group(1).split()
+trad = {a: shape.get(b, b) for a, b in zip(jian, fan)} | own
+widget |= ({trad[c] for c in widget if c in trad} | {c for a, b in zip(word[::2], word[1::2]) if set(a) <= widget for c in b}) - set('廄奩殮賒醞')  # 源字体没有这五个
+make_serif(source, 600, {ord(c) for c in widget}, None).save('ios/App/HuangliWidget/serif-600.ttf')
 for weight, want, name in ((400, text, 'ui-400'), (600, text, 'ui-600'), (900, {ord(ch) for ch in ' 0123456789宜忌'}, 'date-digits')):
     font = make_serif(source, weight, want)
-    if weight != 400:  # 桌面小组件用同一套字，iOS 只认 ttf
+    if weight == 900:
         font.flavor = None
-        font.save(f'ios/App/HuangliWidget/serif-{weight}.ttf')
+        font.save('ios/App/HuangliWidget/serif-900.ttf')
         font.flavor = 'woff2'
     dest = out / f'{name}.woff2'
     font.save(dest)
@@ -35,3 +48,6 @@ for weight, want, name in ((400, text, 'ui-400'), (600, text, 'ui-600'), (900, {
 cmap = font.getBestCmap()
 advances = [font['hmtx'][cmap[ord(ch)]][0] / font['head'].unitsPerEm for ch in '0123456789']
 (out / 'date-widths.json').write_text(json.dumps(advances) + '\n', encoding='utf8')
+
+# 罗盘盘面上四个卦位的字，别处用不到：单放一份，随罗盘下载（src/ui/Compass.css）
+make_serif(source, 600, set(map(ord, '乾坤艮巽'))).save(out / 'compass-600.woff2')

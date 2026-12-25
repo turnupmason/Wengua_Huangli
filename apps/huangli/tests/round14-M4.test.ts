@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HEAL, VAX, doneSay, isCare } from '../src/domain/after';
 import { amLocal } from '../src/domain/decisive';
-import { goSay, leftOf, tripSay, tripSays } from '../src/domain/drive';
+import { goSay, leftOf, tripSay } from '../src/domain/drive';
 import { plus } from '../src/domain/familyDays';
 import { guonian, guonianNext } from '../src/domain/guonian';
 import { idOf, homeOnly } from '../src/domain/keepList';
@@ -107,7 +107,7 @@ describe('乙 2：拜的神、初一十五、送灶', () => {
     expect(all(a.rang)).not.toMatch(/廿三|北方小年|南方小年/);
     expect(guonianNext(plus(d24, -1), '24')).toBe('明天是小年，送灶，除夕还有 6 天') /* 除夕倒数一直在（N34f-1） */;
     const b = await say();
-    for (const xs of [b.fests, b.year, b.nian]) expect(JSON.stringify(xs)).toMatch(/北方小年.*廿四.*南方小年.*廿三/);
+    for (const xs of [b.fests, b.year, b.nian]) expect(JSON.stringify(xs)).toMatch(/北方小年.*廿四.*南方小年.*和北方小年一样，晚一天/);
     expect(all(b.rang)).toMatch(/除夕还有 3 天[\s\S]*明天是除夕/);
     expect(all(b.rang)).not.toContain('尾牙'); // 不做生意的不提（r37-6）
   }, 240_000);
@@ -121,23 +121,22 @@ describe('乙 3：常跑车', () => {
     expect(cleanDrive({ on: 1, wd: '91', go: { x: '1' } })).toEqual({});
     for (const k of ['huangli.drive.v1', 'huangli.follow.v1']) expect(STORE_KEYS[k]).toBe('mine');
   });
-  it('出车那天早上先说行不行（和选日子同一个等级），再说避开几点；不宜的七天里只说一回', async () => {
+  it('出车那天早上头一句就是避开几点，好走的日子加半句（和选日子同一个等级）；不好走的不说（r03h-2 改，原来天天「今天不算好走」）', async () => {
     jia({ single: true, birth: '1990-05-08' }); set('huangli.remind.v1', { daily: '06:00', picked: true }); putDrive({ on: true, wd: '135' });
     const { rang } = await walk(), cars = rang.filter((x) => x.title === '今天出车' || /今天出车。/.test(x.body));
     expect(cars.length).toBeGreaterThan(20);
-    let bad = '';
     for (const x of cars) {
       vi.setSystemTime(new Date(`${x.d}T05:00`));
       expect('135').toContain(String(new Date(`${x.d}T00:00:00Z`).getUTCDay()));
       const a = pickDefaults('chuxing', loadStore().sets[0], x.d), tier = (await fetchOften(x.d, 1, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }])).days[0].tiers[0]!.tier, t = `${x.d} ${tier} ${x.body}`;
       if (/难得|日子好|出远门合适/.test(x.body)) expect(tier, t).toMatch(/吉/);
-      if (/老黄历说今天不宜/.test(x.body)) { expect(tier, t).toMatch(/凶/); if (bad) expect(Date.parse(x.d) - Date.parse(bad), t).toBeGreaterThanOrEqual(7 * 864e5); bad = x.d; }
+      expect(x.body, t).not.toMatch(/不宜|不算好走|照常出车/);
       const v = leftOf((await digest()).find((y) => y.d === x.d)?.v ?? '', 6); // 六点响，半夜那段已经过了，不写
-      if (v) expect(x.body, t).toContain(`${/凶/.test(tier) ? '非走不可的，' : '跑长途'}避开 ${v}`); // 十七轮 N18-A：凶的那天不能只给钟点
+      if (v) expect(x.body, t).toContain(`跑长途避开 ${v}`); // 凶的那天「出门」那格写缓一缓
     }
     expect(all(rang)).not.toMatch(/出车，顺利吗|备好，早点休息/);
     vi.setSystemTime(new Date(`${FROM}T08:30`));
-    for (const f of await forMeDays(meBirth(loadStore().sets[0])!, FROM, 14, loadStore().sets[0])) expect(f.items.find((x) => x.kind === 'men')!.say).toMatch(/^(避开 .+ 点上路|几点上路都行|非走不可的避开 .+ 点$|定了的照走，慢一点$)/);
+    for (const f of await forMeDays(meBirth(loadStore().sets[0])!, FROM, 14, loadStore().sets[0])) expect(f.items.find((x) => x.kind === 'men')!.say).toMatch(/^(避开 .+ 点上路|几点上路都行|定了的照走，慢一点$)/);
     // 首句已说出远门行不行，这格不另给一个答案；十七轮 N18-A：只有出远门是凶的那天写缓一缓
     const men = pickDefaults('chuxing', loadStore().sets[0], FROM), tiers = (await fetchOften(FROM, 8, [{ e: 'chuxing', couple: men.couple, zhu: men.zhu }])).days;
     for (const [i, f] of (await forMeDays(meBirth(loadStore().sets[0])!, FROM, 8, loadStore().sets[0])).entries()) expect(f.items.find((x) => x.kind === 'men')!.word === '缓一缓', f.date).toBe(/凶/.test(tiers[i].tiers[0]!.tier));
@@ -146,8 +145,7 @@ describe('乙 3：常跑车', () => {
     expect(goSay('06:00', '5–7、15–19 点')).toBe('你 6 点走，正赶上要避开的 5–7 点：有票的照原来的点走，头一段慢一点；自己开车不赶的，过了 7 点再走');
     expect(goSay('09:30', '5–7 点', '钟点挑巳时（9–11 点，上午）')).toBe('你 9 点半走，正在好钟点里');
     expect(goSay('12:00', '15–19 点')).toContain('15–19 点找地方歇一歇');
-    expect(tripSays(['2026-12-24', '2026-12-26', '2027-01-02'], () => '凶')['2026-12-26']).not.toMatch(/不宜/);
-    expect(tripSay(undefined, FROM)).toBe('');
+    for (const t of [undefined, '平', '凶', '大凶']) expect(tripSay(t, FROM)).toBe('');
   });
   it('填了几点走，提前一小时响，说的是那个钟点', async () => {
     set('huangli.remind.v1', { picked: true }); fixDay('chuxing', '2026-12-29'); putDrive({ go: { '2026-12-29': '06:00' } });
@@ -190,7 +188,7 @@ describe('乙 5：顺不顺', () => {
   const make = (n: number, f: (i: number) => { v: 1 | 0 | -1; f?: string; j?: boolean }): Shuns => Object.fromEntries(Array.from({ length: n }, (_, i) => [plus('2026-12-01', i), f(i)]));
   it('满 7 天就拿四格对一句，标题跟着走；都写照常的照实说对不出', () => {
     const xs = make(7, (i) => ({ v: i < 2 ? 1 : 0, f: i < 3 ? '2111' : '1111', j: false }));
-    expect(shunSays(xs).join('')).toContain('说见面顺的 3 天，你顺了 2 天；别的日子 4 天，你顺了 0 天。');
+    expect(shunSays(xs).join('')).toContain('说见面顺的 3 天，你顺了 2 天；别的日子 4 天，你一天也没顺。');
     expect(shunTitle(xs)).toBe('黄历说见面顺的那几天，你过得怎样');
     const flat = make(7, () => ({ v: 1, f: cellCode([{ word: '照常' }, { word: '照常' }, { word: '照常' }, { word: '照常' }]), j: false }));
     expect(shunSays(flat).join('')).toMatch(/对不出准不准/); expect(shunSays(flat).join('')).not.toMatch(/再记/); expect(shunTitle(flat)).toBe('看你的规律');

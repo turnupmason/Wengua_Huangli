@@ -93,8 +93,8 @@ describe('装修那条线、约人、分享的字', () => {
   });
   it('平常日子图上写「大事另挑日子」，复制的字也是这一句', () => {
     const t = { ji: [], jiMore: false, jiNote: '逢月忌日' };
-    expect(jiBody({ ...t, yi: [], summary: '总的来说：上班、出门照常，大事另挑日子。' })).toBe('大事另挑日子（逢月忌日）');
-    expect(jiBody({ ...t, yi: ['祭祀'], summary: '总的来说：宜祭祀；上班、出门照常，别的大事另挑日子。' })).toBe('大事都不宜（逢月忌日）');
+    expect(jiBody({ ...t, yi: [] })).toBe('大事另挑日子（逢月忌日）');
+    expect(jiBody({ ...t, yi: ['祭祀'] })).toBe('大事都不宜（逢月忌日）');
     expect(jiBody(t)).toBe('大事都不宜（逢月忌日）');
   });
 });
@@ -127,10 +127,10 @@ describe('第二轮', () => {
     expect(r.container.textContent).not.toMatch(/就定这天|先放着/);
     r.unmount();
   }, 120000);
-  it('出远门只有清早、晚上两段能用的：「5–7 点最好」后面照旧带「天亮再走」', () => {
+  it('出远门只有清早、晚上两段能用的：「5–7 点最好」后面说晚上也能走，不说「天亮再走」（r03h-5：二月七点才亮）', () => {
     const d = { date: '2027-02-05', tier: '上吉', late: '只有 5–7 点、19–21 点能用', hour: '5–7 点' } as TeaserDay, o: CardOpts = { month: '2027-02', today: '2027-01-14', weekend, ...cardBase('chuxing', '2027-01-14') };
-    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, o, warnSay(d, { ev: 'chuxing' }))).toBe('2月最好的一天，但只有 5–7 点、19–21 点能用，5–7 点最好，天亮再走，还有\u00a022 天');
-    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, { ...o, must: false }, warnSay(d, { ev: 'banjia' }))).not.toContain('天亮再走');
+    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, o, warnSay(d, { ev: 'chuxing' }))).toBe('2月最好的一天，但只有 5–7 点、19–21 点能用，5–7 点最好，嫌天没亮的晚上走，还有\u00a022 天');
+    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, { ...o, must: false }, warnSay(d, { ev: 'banjia' }))).not.toMatch(/天没亮|天亮/);
   });
   it('会员：卡片那句、日详情等级旁那句都接上「15–17 点最好」（N09f-5）', async () => {
     at('2027-01-18T10:00');

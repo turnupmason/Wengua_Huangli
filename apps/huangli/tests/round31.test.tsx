@@ -14,10 +14,10 @@ describe('点了以后的回应', () => {
   it('去掉一样东西，底下说一声，点「撤回」原样回来', async () => {
     const was = '{"titou":["2026-12-27"]}', heard = vi.fn();
     localStorage.setItem('huangli.picked.v1', was); addEventListener('huangli:picked', heard);
-    render(<><button aria-label="去掉理发12月27日" onClick={() => localStorage.removeItem('huangli.picked.v1')}>去掉</button><Feel /></>);
-    fireEvent.click(screen.getByLabelText('去掉理发12月27日'));
+    render(<><button aria-label="去掉：理发 12月27日" onClick={() => localStorage.removeItem('huangli.picked.v1')}>去掉</button><Feel /></>);
+    fireEvent.click(screen.getByLabelText('去掉：理发 12月27日'));
     const back = await screen.findByText('撤回');
-    expect(back.closest('p')!.textContent).toContain('已去掉理发12月27日');
+    expect(back.closest('p')!.textContent).toContain('已去掉：理发 12月27日');
     fireEvent.click(back);
     expect(localStorage.getItem('huangli.picked.v1')).toBe(was);
     expect(heard).toHaveBeenCalled();

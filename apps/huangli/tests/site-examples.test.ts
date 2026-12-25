@@ -10,16 +10,14 @@ import { hoursLine } from '../src/domain/share';
 const page = readFileSync(resolve(__dirname, '../../../site/huangli/index.html'), 'utf8').replace(/&nbsp;/g, ' ');
 
 it('黄历官网的事项总数、示例链接及票数与选日结果一致', () => {
-  expect(page).toContain('八部古书摆在一起看');
-  // 表里八部书都列出：第八部《剋择讲义》一行只复核、不计票
-  expect(page).toContain('最后一行《剋择讲义》不计票，只复核忌日。');
-  expect(page).toContain('<tr class="review"><th scope="row">剋择讲义<small>复核，不计票</small></th><td aria-describedby="review-note">可化解†</td><td aria-describedby="review-note">可化解†</td><td>—</td></tr>');
+  // 第三十三批：计票的表换成八本书封（逐本和程序对的在 round40-7.test.ts）
+  expect(page).toContain('《剋择讲义》不计票，只复核忌日。');
   expect(page).toContain(`选日子里共 ${PICK_COUNT} 件事`);
   for (const [event, yes, no] of [['banjia', 3, 0], ['kaiye', 3, 1], ['titou', 1, 1]] as const) {
     const day = eventMonth('2027-04', event).days[16];
     const link = `e=${event}&amp;m=2027-04&amp;d=${day.date}`;
-    const card = page.split('<div class="verdict"').find(block => block.split('</div>')[0].includes(link));
-    expect(card?.split('</div>')[0]).toContain(`<b>${tierOf(day)}</b>`);
+    const card = page.split('<div class="verdict"').find(block => block.includes(link))!;
+    expect(card.slice(0, card.indexOf(link))).toContain(`<li aria-current="true">${tierOf(day)}</li>`);
     expect(day.zonghe?.yes).toHaveLength(yes);
     expect(day.zonghe?.no).toHaveLength(no);
     // 搬家、开业逢《剋择讲义》的小忌，都是可化解、不改等级的；搬家没有别的提醒
@@ -88,13 +86,15 @@ it('首屏的十一件事都能选；除结婚外，不填资料也取得到免�
   }
 });
 
-/** 「打开就是这个样子」第一、二张图的说明写死了日子，规则改了要重拍（docs/ios/store-shots.cjs）。 */
+/** 「打开就是这个样子」第一、二张图的说明写死了日子，规则改了要重拍（docs/site/site-shots.cjs）。 */
 it('软件画面的说明和现行结论一致：2027 年 4 月搬家', () => {
   const days = eventMonth('2027-04', 'banjia').days;
   const on = (t: string) => days.filter((d) => tierOf(d) === t).map((d) => Number(d.date.slice(8)));
   expect(on('上吉')).toEqual([2, 17]);
   expect(on('平')).toEqual([5, 29]);
   expect(on('次吉')).toEqual([]);
-  expect(days[28].zonghe?.yes).toHaveLength(2);
-  expect(days[28].zonghe?.no).toHaveLength(1);
+  // 第二张（每部书怎么说）第三十三批换成 4 月 17 日，和「从头推一遍」同一天
+  expect(page).toContain('4 月 17 日搬家的「每部书怎么说」：3 部书说可以，没有一部说不好');
+  expect(days[16].zonghe?.yes).toHaveLength(3);
+  expect(days[16].zonghe?.no).toHaveLength(0);
 });

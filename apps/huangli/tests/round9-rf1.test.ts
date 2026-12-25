@@ -90,7 +90,7 @@ describe('N1–N10 与几条低的', () => {
   });
   it('N9、N5：核对单、定稿区不两个括号连着', () => {
     expect(pro).toContain("joinParen(proXz(x, pl).replace(/（小有不利）/, ''), '（降一等）')");
-    expect(pro).toContain("{tidy([\"· \", joinParen(t, ");
+    expect(pro).toContain('<li key={t}>{tidy(joinParen(t, '); // 第三十三批：定稿前核对改成列表，记号交给样式
   });
   it('N10：来不及排纳采、安床只说一遍', () => {
     expect(pro).not.toContain('前面排不下${soonLack');
@@ -108,7 +108,7 @@ describe('N1–N10 与几条低的', () => {
   });
   it('n2-T4、ios17p-4、z6-T3', () => {
     expect(pro).toContain("joinParen(p.name === '家' && j.places?.length ? '家（现住）' : p.name, `（坐${p.shan}山）`)");
-    expect(pro).toMatch(/新建：[^\n]{0,8}KE_TYPES\[t\]\.label/);
+    expect(pro).toMatch(/<span className="sr">新建：<\/span>\{tidy\(KE_TYPES\[t\]\.label\)/); // 第三十三批：上面标题已写「新建一张」，「新建：」只留给读屏
     expect(pro).toContain('(?:白天)?能用的时辰只有');
   });
 });

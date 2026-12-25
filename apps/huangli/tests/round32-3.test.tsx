@@ -275,13 +275,13 @@ describe('页面：从日历、从提醒点进来', () => {
   const go = async (now: string, hash: string, ls: Record<string, unknown>, act?: (c: HTMLElement) => Promise<void> | void) => { at(now); return see(hash, { tag: `32-3|${now}|${JSON.stringify(ls).length}|${String(act).length}`, ls, act }); };
   it('这里没存着资料的，先说从图标打开，再给填（N06g-2、N11g-3、N01g-1、L06g-2）', async () => {
     expect((await go('2026-12-30T20:05', '#/today?d=2026-12-31&from=cal&me=1', {})).txt).toMatch(/日历里那句是按你的生日算的，这个网页里没存着。加过主屏幕的，从图标打开，都在那边。[\s\S]*以前填过生日的，也填回来/);
-    expect((await go('2026-12-31T20:05', '#/today?d=2027-01-01&from=cal&ta=1', ME)).txt).toMatch(/按你们俩的生日算的[\s\S]*把 TA 再记一下/);
-    expect((await go('2027-01-06T09:05', `#/today?d=2027-01-06&from=cal&n=${encodeURIComponent('面试结果')}`, {})).txt).toMatch(/今天面试结果。这个网页里没存着这一天。加过主屏幕的，从图标打开/);
+    expect((await go('2026-12-31T20:05', '#/today?d=2027-01-01&from=cal&ta=1', ME)).txt).toMatch(/按你们俩的生日算的[\s\S]*补上生日，接着每周看/); // 05h-6：一张小表填完
+    expect((await go('2027-01-06T09:05', `#/today?d=2027-01-06&from=cal&n=${encodeURIComponent('面试结果')}`, {})).txt).toMatch(/今天面试结果\s*这个网页里没存着这一天。加过主屏幕的，从图标打开/);
     expect((await go('2027-01-10T08:05', '#/pick?e=qiyue&m=2027-01&d=2027-01-09&from=cal&jot=1', {})).txt).toMatch(/没存着这件事。加过主屏幕的，从图标打开再记，都在那边。[\s\S]*哪天付款/);
   }, 120_000);
   it('「哪天付款？记一下」存着的，点进来直接记，不先问顺不顺利', async () => {
     const x = await go('2027-01-10T08:05', '#/pick?e=qiyue&m=2027-01&d=2027-01-09&from=cal&jot=1', { ...ME, 'huangli.picked.v1': { qiyue: ['2027-01-09'] }, 'huangli.picked.info.v1': { 'qiyue|2027-01-09': { a: '2026-12-24' } } });
-    expect(x.txt).toMatch(/签约办成了。[\s\S]*哪天付款/);
+    expect(x.txt).toMatch(/签好了，合同收在好找的地方。[\s\S]*哪天付款/);
     expect(x.txt).not.toMatch(/顺利吗/);
   }, 60_000);
   it('前一晚 8 点那条点进来，先给明天对你的四样（N11 要什么）；「点开看」进来就摊开（N11g-6）', async () => {
@@ -297,7 +297,7 @@ describe('页面：从日历、从提醒点进来', () => {
     const xs = await plan('2027-01-02T12:00', ls, { picked: true });
     const ask = xs.find((x) => /昨天搬家/.test(x.title))!;
     expect((await go('2027-01-03T10:02', ask.hash, ls)).txt).toMatch(/昨天搬家，顺利吗？\n顺利\n有点小插曲/);
-    expect((await go('2027-01-03T10:03', '#/today', ls)).txt).not.toMatch(/有点小插曲/); // 平常打开还是收着
+    expect((await go('2027-01-03T10:03', '#/today', ls)).txt).toMatch(/有点小插曲/); // 平常打开也摊开，不用再点一下才看得到那几颗钮（34h-6，创始人试用反馈；原来是收着）
   }, 120_000);
   it('「搬家一周了」落在那四样上，一样样勾，勾了记住（16g-A）', async () => {
     const ls = { ...ME, 'huangli.picked.v1': { banjia: ['2027-01-02'] }, 'huangli.picked.info.v1': { 'banjia|2027-01-02': { a: '2026-12-22' } }, 'huangli.after.v1': { '搬家|2027-01-02': 'ok' } };

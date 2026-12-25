@@ -7,6 +7,7 @@ import { mdOf, weekOf } from '../domain/familyDays';
 import { eveningAt } from '../domain/remind';
 import { askDrive, driveDays, goAt, putDrive, useDrive } from '../services/drive';
 import { putAsk, readAsk } from '../services/homeLine';
+import { comingDates } from '../services/picked';
 import { tripHour, tripLines } from '../services/homePlan';
 import { useJia } from '../services/jia';
 import { saidOf } from '../services/pickArgs';
@@ -25,7 +26,7 @@ export function GoClock({ date }: { date: string }) {
   const at = goAt(date, x) ?? '', say = useRemote<string>(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => tripHour(date, at)).data;
   return (
     <div className="home-form">
-      <label><span>{x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><DateBox type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; setErr(putDrive({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }) ? '' : NO_SAVE); }} /></label>
+      <label><span>{comingDates('').some((t) => t.event === 'chuxing' && t.date === date && /返程|回程/.test(t.name)) ? '我几点往回走（选填）' /* 返程是从外地走（r25h-7） */ : x.on ? '这天几点出家门（选填）' : '我几点出家门（选填）' /* 出家门还是起飞说清楚（r08-N5） */}</span><DateBox type="time" value={at} onChange={(e) => { const { [date]: _, ...rest } = x.go ?? {}; setErr(putDrive({ go: { ...rest, ...(e.target.value ? { [date]: e.target.value } : {}) } }) ? '' : NO_SAVE); }} /></label>
       {(err || (at && say)) && <p role={err ? 'alert' : 'status'}>{tidy(err || `${say}。`)}</p>}
     </div>
   );
@@ -72,7 +73,7 @@ export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked
       </div>}
       {!up && x.on && <div className="home-form">
         <label><span>平常几点出家门（选填）</span><DateBox type="time" value={x.t ?? ''} onChange={(e) => put({ t: e.target.value || undefined })} /></label>
-        <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：出远门行不行，避开几点。` : '那几天打开「今日」，头一句就说行不行、避开几点。')}</small></p>
+        <p><small>{tidy(!x.wd ? '不固定的不用选，哪天出车哪天加。' : rings ? `这几天${!x.t && r.daily && !day ? '前一晚' : '早上'} ${clockOf(x.t ? ringAt(x.t, day) : r.daily ?? '08:00')}说一声：跑长途避开几点。` : '那几天打开「今日」，头一句就说跑长途避开几点。')}</small></p>
         {!quit && <button type="button" className="is-quiet" onClick={() => setQuit(true)}>不跑车了</button>}
         {quit && <div className="next-ask" role="group" aria-label="不跑车了"><p>{tidy('以后不再按出车提醒，每周那几天也清掉，对吗？')}</p><div className="home-acts"><button type="button" onClick={() => { const say = `好，不再提醒出车。${x.far ? '每天那句也不带跑长途了。' : ''}`; /* 不跑了，每天打头那句「跑长途避开几点」跟着停，不再问（N12g-5 复查） */ if (x.far) putAsk('far', 'x'); put({ on: false, wd: '', far: undefined }); setQuit(false); setBye(say); onQuit?.(say); }}>对，不跑了</button><button type="button" className="is-quiet" onClick={() => setQuit(false)}>还跑</button></div></div>}
       </div>}

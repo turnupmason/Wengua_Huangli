@@ -40,7 +40,7 @@ describe('办完问一句（N02-5）', () => {
     const c = render(<LineMore items={[ask, next]} today="2027-01-15" />).container;
     expect(btn(c, /办完了/)!.textContent).toMatch(/^出远门：已经办完了/);
     fireEvent.click(btn(c, /^顺利$/)!);
-    expect(bare(c.textContent!)).toContain('签约办好了，恭喜！');
+    expect(bare(c.textContent!)).toContain('签好了，合同收在好找的地方') /* 第 14 组：每件事一句 */;
     expect(btn(c, /办完了/)).toBeUndefined();
     expect(bare(c.textContent!)).toContain('出远门'); // 链接仍写名字
   });
@@ -152,8 +152,8 @@ describe('看得见的字', () => {
   it('日期那行：带年份的才标 today-y，手机上星期一律另起一行（r14-N）', () => {
     at('2027-01-12', '10:00');
     const y = (d: string) => render(<TodayView date={d} onDate={() => {}} onPick={() => {}} />).container.querySelector('.today-y')?.textContent;
-    expect([y('2027-01-20'), y('2028-01-05')]).toEqual([undefined, '2028年1月5日']);
-    expect(readFileSync('src/ui/r10-today.css', 'utf8')).toMatch(/max-width: 480px\) \{ \.app \.today-date \.today-y \{ flex: 0 0 100%/);
+    expect([y('2027-01-20'), y('2028-01-05')]).toEqual([undefined, '2028年']); // 第三十三批：年份自己一行小字，月日和周几在同一行
+    expect(readFileSync('src/ui/r10-today.css', 'utf8')).toMatch(/\.today-y \{/);
   });
   it('日期那行：▾ 和周几在同一个不折行的字里；箭头跟着最后一个字', async () => {
     jia({ birth: '1998-04-22' });

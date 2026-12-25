@@ -248,7 +248,7 @@ it('提醒页：周几响、早晚两颗、没取到会自己再试；宝宝的�
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00' }));
   render(<RemindView />);
   await act(async () => {});
-  expect(text()).toMatch(/宝宝满月、百日、周岁，提前几天/);
+  expect(text()).toMatch(/家里的日子生日、忌日、纪念日、宝宝满月这些：提前几天/);
   expect(screen.getAllByRole('switch').map((x) => x.closest('label')!.textContent)).not.toContain('宝宝满月、百日、周岁');
   expect(text()).toMatch(/没取到往后的日子，过一会儿自动再试/);
   await act(async () => { fireEvent.click(btn('晚上说明天')); });

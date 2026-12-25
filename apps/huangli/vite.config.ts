@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { docsFiles } from './scripts/docsFiles';
 import { MAX_DAY, MIN_DAY, RULESET_TAG, WHERE_KEY } from './src/domain/almanacShared';
 
@@ -90,7 +91,7 @@ function almanacApi(mode: string): Plugin {
         res.statusCode = status;
         if (to) res.setHeader('Location', to);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.end(html);
+        res.end(((await server.ssrLoadModule('/server/typeset.ts')) as typeof import('./server/typeset')).typeset(html));
       };
       server.middlewares.use('/zeri', safe(zeri));
       server.middlewares.use('/huangli/zeri', safe(zeri));
@@ -105,7 +106,7 @@ function almanacApi(mode: string): Plugin {
         res.statusCode = p.status;
         if (p.to) res.setHeader('Location', '/');
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.end(p.html);
+        res.end(((await server.ssrLoadModule('/server/typeset.ts')) as typeof import('./server/typeset')).typeset(p.html));
       };
       server.middlewares.use('/s', safe(own));
       server.middlewares.use('/gengxin', safe(own));
@@ -502,7 +503,7 @@ const swAssets: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
+  plugins: [react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）

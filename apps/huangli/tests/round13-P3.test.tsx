@@ -7,7 +7,7 @@ import { goneToday, movedSay } from '../src/domain/decisive';
 import { openDays } from '../src/domain/forMe';
 import { mingSay } from '../src/domain/plain';
 import { searchEvents } from '../src/domain/eventSearch';
-import { springSkip, kaigongSay, nearBest, nearSay, nextSpring } from '../src/domain/nearBest';
+import { springSkip, kaigongSay, nearBest, nextSpring } from '../src/domain/nearBest';
 import { prepOf, stageAt } from '../src/domain/nextThing';
 import { cardRows, type CardOpts } from '../src/domain/pickCard';
 import { notices } from '../src/domain/remind';
@@ -139,7 +139,8 @@ describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-
     const now = new Date('2027-01-05T04:00:00Z');
     for (const q of ['过年', '过年怎么拜', '过年安排', '除夕', '年初一', '拜年', '办年货', '除夕拜神', '年廿八洗邋遢', '大年三十']) expect(searchEvents(q, now).link?.href, q).toBe('#/guonian');
     expect(searchEvents('除夕拜神', now).none).toMatch(/^除夕是2027年2月5日/);
-    for (const q of ['谢灶', '送灶', '小年']) expect(searchEvents(q, now).link?.href, q).toBe('#/today?d=2027-01-30');
+    // 第三十三批 H2（r17h-2）：过年做的事一律带到过年安排，公历哪天写在话里（北方廿三、南方廿四两天都写），不再只带到廿三那一天
+    for (const q of ['谢灶', '送灶', '小年']) { const r = searchEvents(q, now); expect(r.link?.href, q).toBe('#/guonian'); expect(r.none, q).toMatch(/2027年1月30日（周六）.*2027年1月31日（周日）/); }
     expect(searchEvents('过年回家', now).hits[0].id).toBe('chuxing');
     expect(searchEvents('摆寿酒', now).hits[0].id).toBe('yanke');
   });
@@ -184,7 +185,7 @@ describe('首页「接着看」和点进去的卡（16-K、N01-11、N02-1）', (
       const h = (await aheadDay(day, e, jia))!;
       const t = await face(`#/pick?e=${e}&m=${day.slice(0, 7)}`, { tag: day, jia });
       const title = t.split('\n').find((x) => /的?好日子/.test(x) && /这个月/.test(x)) ?? '';
-      if (h.best && !h.best.work && h.t !== '平') { two++; expect(title, `${e} ${day}`).toContain(nearSay(h, card)); }
+      if (h.best && !h.best.work && h.t !== '平') { two++; expect(title, `${e} ${day}`).not.toBe(''); expect(t, `${e} ${day}`).toContain(card(h.best.d)); } // 第三十三批：标题不再念日子，两天各占卡上一行
       expect(t, `${e} ${day} ${h.d}`).toContain(card(h.d));
       if (e === 'shangren' || (e === 'qiyue' && !h.best?.work /* 另写了上班日 */)) expect(new Date(h.d).getUTCDay() % 6, `${e} ${day} ${h.d}`).not.toBe(0);
     }
@@ -221,7 +222,7 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     at('2027-01-05', 7);
     const ls = { 'huangli.picked.v1': { chuxing: '2027-02-05' }, 'huangli.picked.info.v1': { 'chuxing|2027-02-05': { n: '回老家' } } };
     const swap = await face('#/pick?e=chuxing', { ls, act: tap(/^换一天$/) });
-    expect(swap).toMatch(/回老家还定在2月5日（周五）。在下面另挑一天，点「换成这天」才换。/);
+    expect(swap).toMatch(/回老家还定在 2月5日（周五）。在下面另挑一天，点「换成这天」才换。/);
     expect(swap).toMatch(/不换了/);
     expect(swap).not.toMatch(/回老家已定 2月5日/); // 盖章那张卡收起来了，日子没动
     expect(JSON.parse(localStorage.getItem('huangli.picked.v1')!)).toEqual({ chuxing: '2027-02-05' });
@@ -373,7 +374,7 @@ describe('约人：和首页「往后几天」同一处取（N14-新2）', () =>
     const act = async (c: HTMLElement) => { fireEvent.change(c.querySelector('.alm-search input')!, { target: { value: '约会' } }); await vi.waitFor(() => { if (!c.querySelector('.pick-meet')?.textContent?.includes('只列')) throw Error('没出来'); }, 8000); };
     const { el } = await see('#/pick', { jia, act });
     const t = el.querySelector('.pick-meet')!.textContent!;
-    expect(t).toMatch(/和首页「往后几天」一样/);
+    expect(t).not.toContain('一样'); // 两页给的是同样几天就行，不用说出来（第三十三批）
     for (const d of want) expect(t, d).toContain(`${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`);
   });
 });
@@ -434,12 +435,12 @@ describe('几句话的说法', () => {
     }
     expect(n).toBeGreaterThan(0);
   }, 60_000);
-  it('N05-6、N05-10 过年安排：初三带「赤口」，初一有书上的做法，书上没有的照实说', async () => {
+  it('N05-6、N05-10 过年安排：初三带「赤口」，初一有书上的做法，书上没有的照实说，一页只说一遍（r06h-5）', async () => {
     at('2027-01-21');
     const t = await face('#/guonian');
     expect(t).toMatch(/广东叫「赤口」/);
     expect(t).toMatch(/四民月令/);
-    expect(t).toMatch(/各家照自己的老规矩/);
+    expect(t.match(/老规矩/g)).toHaveLength(1);
   });
 });
 
@@ -469,7 +470,7 @@ describe('办完有下文（r02、N01、L01）', () => {
     it('网页：理发定了问下回那条，给的是合适的日子；不用了就不再问', async () => {
     at('2026-12-23', 20);
     const ls = { 'huangli.picked.v1': { titou: '2026-12-30' } }, h = '#/pick?e=titou&m=2026-12&d=2026-12-30';
-    expect(await face(h, { ls })).toMatch(/下回 1月23日（周六） 11–13 点剪合适。过年前，合适的周末只剩这一天，早点约。也放一条？/);
+    expect(await face(h, { ls })).toMatch(/下回 1月23日（周六） 11–13 点剪合适。过年前，合适的周末只剩这一天，早点约。只放这一条，还是往后半年每月一个周末，提前一周说？/); // N16h：一次放半年
     const no = await face(h, { ls, tag: '不用', act: async (c) => { const b = [...c.querySelectorAll<HTMLButtonElement>('.next-ask button')].find((x) => x.textContent === '不用')!; fireEvent.click(b); await vi.waitFor(() => expect(c.querySelector('.next-ask')).toBeNull()); } });
     expect(no).not.toMatch(/下回/);
     expect(JSON.parse(localStorage.getItem('huangli.nextask.v1')!)).toEqual({ '理发|2026-12-30': 'x' });

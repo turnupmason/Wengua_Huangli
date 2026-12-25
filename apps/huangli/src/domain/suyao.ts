@@ -102,8 +102,10 @@ export const XING_TIP: Partial<Record<string, string>> = {
 const JIAO: Record<string, string> = {
   荣: '一起办事、见人容易顺', 安: '相处安稳', 成: '一起学东西、做事容易成', 友: '宜常来往、聚会', 亲: '宜亲近来往、聚会',
 };
-export const jiaoSay = (r: { bInA: Pos; aInB: Pos }) => {
-  const s = (p: Pos) => JIAO[p.name] ?? '书里没列进可以结交的几位，平常来往就好';
+/** kin：对方是另一半、家里人，书里那几句「结交」换成一家人的话（N23h-8）。 */
+const JIAO_KIN: Record<string, string> = { ...JIAO, 友: '宜多聚聚', 亲: '宜亲近、多聚聚' };
+export const jiaoSay = (r: { bInA: Pos; aInB: Pos }, kin = false) => {
+  const s = (p: Pos) => (kin ? JIAO_KIN : JIAO)[p.name] ?? (kin ? '书里没单说好，照平常相处就好' : '书里没列进可以结交的几位，平常来往就好');
   return `在你这边，对方是「${r.bInA.name}」位：${s(r.bInA)}。在对方那边，你是「${r.aInB.name}」位：${r.aInB.name === r.bInA.name ? '也是一样' : s(r.aInB)}。`;
 };
 

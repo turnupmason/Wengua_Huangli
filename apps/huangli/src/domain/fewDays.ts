@@ -1,6 +1,6 @@
 /** 只有这几天能办的：点到凶日时，和哪几天一起比先后（N30-2、N25-2）。 */
 import { tierOf, type AlmanacJudgedData as Day } from './almanacShared';
-import { monthSpan } from './decisive';
+import { MONTH_OFF } from './plain';
 import { mdOf, plus, weekOf } from './familyDays';
 import type { Holiday } from './holidayTables';
 
@@ -17,10 +17,10 @@ export function fewDays(sel: string, seen: string[], hol: (d: string) => Holiday
   return two.length && two[0] >= today ? { say: '这个周末两天', days: two } : null;
 }
 const books = (d: Day) => [d.zonghe?.yes.length ?? 0, d.zonghe?.no.length ?? 0];
-/** 这几天是不是都在对新人、长辈不利的同一段里（行嫁月表）：「白露到寒露这一段对公婆不利」；有一天不在的给空。 */
+/** 这几天是不是都不在新娘的大利月里（行嫁月表）；有一天不是的给空。不写对谁不利（r14h-1）。 */
 export function sharedSpan(ds: Day[]): string {
   const s = ds.map((d) => d.zonghe?.why.map((w) => /^这个月（节气月\S+?月）对\S+?不利/.exec(w)?.[0]).find(Boolean) ?? '');
-  return s.length > 1 && s[0] && s.every((x) => x === s[0]) ? monthSpan(s[0]) : '';
+  return s.length > 1 && s[0] && s.every((x) => x === s[0]) ? MONTH_OFF : '';
 }
 /** 同一等的两天，轻的那天轻在哪：先数几部书（N25f-1：10 月 1 日为什么不如 5 日）。数不出差别的给空。 */
 export function versus(best: Day, d: Day, name = mdOf(d.date)): string {
@@ -44,5 +44,5 @@ export function fewCompare(say: string, list: Day[], first: string, sel: string,
   const day = `${mdOf(best.date)}（${weekOf(best.date)}）`, bad = /凶/.test(tierOf(best)), shared = bad ? sharedSpan(list) : '';
   const other = list.find((d) => d.date === (sel && sel !== best.date ? sel : first)), vs = other && other !== best && tierOf(other) === tierOf(best) ? versus(best, other, other.date === sel ? '这天' : undefined) : '';
   const tail = vs || why;
-  return `${bad ? `${say}${shared ? `都在${lead.includes(shared.slice(0, 8)) ? '这一段' : shared.replace('这一段', '这一段，')}，` : ''}都不算好，非办不可的，${day}相对轻一点（${tierOf(best)}）` : `${say}里相对好的是 ${day}，${tierOf(best)}`}${tail ? `：${tail}` : ''}。`;
+  return `${bad ? `${say}${shared && !lead.includes(shared.slice(0, 8)) ? '都不在新娘的大利月里，' : ''}都不算好，非办不可的，${day}相对轻一点（${tierOf(best)}）` : `${say}里相对好的是 ${day}，${tierOf(best)}`}${tail ? `：${tail}` : ''}。`;
 }

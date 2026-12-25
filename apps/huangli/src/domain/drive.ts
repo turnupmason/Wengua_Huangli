@@ -1,39 +1,27 @@
 /**
- * 常跑车的人（跑车、网约车、导游；N12-2、N12-3、N12-6）：出车那天早上先说今天出远门行不行，再说避开几点。
+ * 常跑车的人（跑车、网约车、导游；N12-2、N12-3、N12-6）：出车那天早上头一句说跑长途避开几点，填了平常几点走的，后面接他那个钟点怎样。
  * 等级是选日子「出行」那一个（services/drive.ts 取），避开的钟点是每天一句那一份（DigestDay.v），这里只写成话，不另算。
  */
 import { dayNo } from './dayTip';
 
-const week = (d: string) => Math.floor((dayNo(d) + 3) / 7); // 周一起
-/** 三种说法配七样叮嘱，各轮各的：天天跑车的，二十天里也不听同一句。 */
-const ROAD = ['路上慢一点', '出门前看眼路况', '证件再看一眼', '充电线带上', '早点动身，不用赶', '出门前看眼天气', '到了报个平安'];
-/** 出远门的等级写成一句；不宜的整句一周只说一回（full），别的那几趟说得轻一点，照样听得出不算好走（N12-F）。没取到等级给空。car：常跑车的；别的人只在好走的日子说这半句，后面接钟点（r03g-1：天天一睁眼就是不宜）。 */
-export function tripSay(tier: string | undefined, d: string, full = true, car = true): string {
-  const say = (xs: string[]) => `${xs[dayNo(d) % 3]}，${ROAD[dayNo(d) % 7]}`, turn = (xs: string[]) => xs[week(d) % 4];
-  if (!tier) return '';
-  const good = tier === '上吉' ? '今天出远门是难得的好日子' : tier === '次吉' ? ['今天出远门合适', '今天日子好，出远门合适', '今天出远门不错'][dayNo(d) % 3] : '';
-  if (!car || good) return car ? `${good}，${ROAD[dayNo(d) % 7]}` : good;
-  if (tier === '平') return say(['今天出远门照常走', '今天出远门不好不坏，照常走', '今天跑长途照常']);
-  return full ? turn(['老黄历说今天不宜出远门，定了的照常走，路上慢一点', '今天老黄历上不宜出远门，该出车照出，车距留大一点', '老黄历说今天不宜出远门，照常出车，头一段慢点开', '今天不宜出远门，出车的照常走，困了就进服务区']) : say(['今天不算好走，照常走', '今天不算好走，照常出车', '今天不算好走，该走照走']); // 每周同一天出车的，四周里不重（N12f-5）
-}
-/** 出远门的那天：s 那一句（空的不说）；road 'bad' 常跑车的，这天出远门是凶。 */
+/** 出远门好走的那天加半句；不好走的不说，只给钟点（r03g-1、r03h-2：天天「今天不算好走」，听着堵心，还是得走）。好不好走，「出门」那格和「往后几趟」里写着。 */
+export const tripSay = (tier: string | undefined, d: string): string => (tier === '上吉' ? '今天出远门是难得的好日子' : tier === '次吉' ? ['今天出远门合适', '今天日子好，出远门合适', '今天出远门不错'][dayNo(d) % 3] : '');
+/** 出远门的那天：s 那一句（空的不说）；road 'bad' 这天出远门是凶。 */
 export interface Trip { s: string; road?: 'bad' }
-/** 避开几点那半句，提醒、四格都用它（N18-A）：常跑车的，凶的那天不能只给钟点，像是别的钟点都能跑。v「19–21 点」；told：前面已经说过这天不算好走。 */
-export function roadSay(v: string, road?: Trip['road'], told = false): string {
-  if (road === 'bad') return v ? `${told ? '' : '出远门不算好走，'}非走不可的，避开 ${v}` : told ? '' : '出远门不算好走';
-  return v && `跑长途避开 ${v}`;
+/** 「跑长途避开几点」：常跑车的、「带上跑长途避开几点」开着的，每天打头就是这一句（r03g-1、r03h-2），首页、提醒、日历、小组件都从这里取。没有要避的也说一声（「特别」：盘上标「凶」的照旧别挑，「出远门」那行这么写）；good 好走的那天加在前面；at 平常几点走。清早 5 点以前的不写：早上看到已经过了，前一晚看又分不清是哪一夜。 */
+export const avoidSay = (v: string, good = '', at?: string) => `${avoidLeft(`${good ? `${good}，` : '今天'}跑长途${v ? `避开 ${v}` : '没有特别要避的钟点'}`, 5)}${at && v ? `。${goTail(at, v)}` : ''}`;
+/** 他那个钟点怎样，跟在避开几点后面。 */
+function goTail(at: string, v: string): string {
+  const h = clockH(at), xs = spans(v).sort((a, b) => a[0] - b[0]), no = xs.find(([a, b]) => h >= a && h < b), next = xs.find(([a]) => a > h);
+  return `你 ${clockOf(at)}走，${no ? `正赶上 ${span(cut(no, h))} 点，头一段慢一点` : next ? `${span(next)} 点找地方歇一歇` : '照常走就行'}`;
 }
-/** 「带上跑长途避开几点」开着的，每天打头就是这一句（r03g-1）：首页、提醒、日历、小组件都从这里取。没有要避的也说一声（「特别」：盘上标「凶」的照旧别挑，「出远门」那行这么写）；good 好走的那天加在前面。清早 5 点以前的不写：早上看到已经过了，前一晚看又分不清是哪一夜。 */
-export const avoidSay = (v: string, good = '') => avoidLeft(`${good ? `${good}，` : '今天'}跑长途${v ? `避开 ${v}` : '没有特别要避的钟点'}`, 5);
 /** 说过这一句的，末尾不再接一遍避开几点。 */
 export const saidAvoid = (s: string) => /跑长途(避开|没有)/.test(s);
-/** 过了的钟点不写（L03-P）。v「5–7、15–19 点」，都过了给空；h：此刻、响的时候几点。 */
+/** 时辰盘底下「出远门」那一行（天天说跑长途避开几点的人）：和首句、提醒是同一句，去掉开头的「今天」（r03h-1：首屏说没有特别要避的，盘底下说今天不宜出远门）。h：此刻几点，看别的日子不给。 */
+export const avoidRow = (v: string, h = 5): string => `${avoidLeft(avoidSay(v), h).replace(/^今天/, '')}。`;
+/** 过了的钟点不写（L03-P）。v「5–7、15–19 点」，都过了给空；h：此刻、响的时候几点。他走的那个点过了，后半句也不说。 */
 export const leftOf = (v: string, h: number): string => { const xs = spans(v).filter(([, b]) => b > h).map((x) => span(cut(x, h))); return xs.length ? `${xs.join('、')} 点` : ''; };
-export const avoidLeft = (s: string, h: number): string => s.replace(/跑长途避开 ([\d–、]+ 点)/, (_, v: string) => `跑长途${((x) => (x ? `避开 ${x}` : `没有特别要避的钟点${h > 5 ? '了' : ''}`))(leftOf(v, h))}`);
-/**
- * 一串日子各说哪一句。不宜的整句只在这一周头一趟说，不看前几天说没说过：哪天打开，同一天都是同一句（第二十九批）。all：这一周已经过了的那几趟也算上，才知道哪趟是头一趟。
- */
-export const tripSays = (days: string[], tier: (d: string) => string | undefined, car = true, all: string[] = days): Record<string, string> => Object.fromEntries(days.map((d) => [d, tripSay(tier(d), d, !all.some((v) => v < d && week(v) === week(d)), car)]));
+export const avoidLeft = (s: string, h: number): string => s.replace(/。你 (\d+) 点(?:半|\s\d+ 分)?走，[^。]*/, (x, a: string) => (h > Number(a) ? '' : x)).replace(/跑长途避开 ([\d–、]+ 点)/, (_, v: string) => `跑长途${((x) => (x ? `避开 ${x}` : `没有特别要避的钟点${h > 5 ? '了' : ''}`))(leftOf(v, h))}`);
 /** 「6 点」「5 点半」「6 点 20 分」。 */
 export const clockOf = (at: string) => `${Number(at.slice(0, 2))} 点${at.endsWith(':00') ? '' : at.endsWith(':30') ? '半' : ` ${Number(at.slice(3))} 分`}`;
 /** 出门那天早上几点说：他自己设了几点、赶在走之前的，就那会儿（N12-D）；没设、设得比走还晚的，走前一小时。 */

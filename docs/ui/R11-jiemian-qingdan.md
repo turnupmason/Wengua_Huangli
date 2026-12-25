@@ -74,7 +74,7 @@
 | 典籍复制 | 从搜索点进长的一节，下面是两颗：只复制搜到的那一条、复制整节（写字数） | `ui/dianji/Markdown.tsx`（`CopySection`） |
 | 提醒 | 多一行「初二、十六做牙」；网页订日历多两样 | `ui/RemindView.tsx` |
 | 全年一览 | 出行、搬家、开工等「全年一览」和「过年安排」可存成一张长图 | `ui/YearImage.tsx`、`ui/GuonianView.tsx` |
-| 今日分享图 | 过节那天红顶；手机用深色的，图也是深色（二维码留浅底） | `domain/shareImage.ts` |
+| 今日分享图 | 过节那天红顶；另有「大字」「节日（平常日叫月色）」两种样子，选过的记住；不跟手机变深色（D-0047 第 140 条） | `domain/shareImage.ts` |
 | 定好的日子 | 换过日子的，多一行「手机日历里还有原来那条」和「删好了」；降等先说降了 | `ui/NextThing.tsx`（`OldCal`）、`ui/PickedDays.tsx` |
 | 提醒页 | 多一个开关「带上出远门好不好走」，默认关 | `ui/RemindView.tsx` |
 | 选日子卡片 | 一家人出门写「X日冲…」；婚嫁写「白天的钟点都和新人不太合」 | `ui/PickView.tsx`、`domain/pickCard.ts` |
@@ -88,7 +88,7 @@
 | 日课单列表 | 「先导出存一份」点了直接存文件 | `ui/ProView.tsx` |
 | 首页 | 「3月4日也是次吉，看这天」点了直接带到那天；财神方位和旁边同色、不断行 | `ui/TodayView.tsx`、`app.css`（`.leaf-cai`） |
 | 首页倒数 | 只剩一件的直接写是哪件，不写「另有 1 件」 | `services/homeLine.ts` |
-| 小工具结果 | 手机用深色的，分享图也是深色；「存下，我是男方」「我是女方」并排两颗 | `ui/dianji/toolShare.ts`、`ui/dianji/toolResults.css` |
+| 小工具结果 | 分享图 3:4、最多三块、字不小于 36 号，不分深浅；「存下，我是男方」「我是女方」并排两颗 | `ui/dianji/toolShare.ts`、`ui/dianji/toolResults.css` |
 | 从手机日历点回来 | 资料还在的不问生日；真没了才留一行「以前填过生日的，也填回来 ›」 | `ui/NextThing.tsx`（`CalBirth`） |
 | 定过的日子 | 「过了吗？」多一颗「过了」；换过日子的写「换好看一眼日历」 | `ui/NextThing.tsx` |
 | 过大礼、订婚 | 时辰和婚嫁同一套：和新人不合的列在「不推荐」 | `ui/DayDetail.tsx`、`ui/ProView.tsx` |
@@ -216,3 +216,8 @@
 | 分享图 | 折行按词（系统分词），不多占行；方位词整块 | `domain/shareImage.ts` |
 | App（iPhone） | 内购取插件的写法改了（别把 Capacitor 插件对象直接从 async 函数返回）；没允许通知的那句带「打开手机设置」；App 里不提约合当地价、不出现三样没上架的推算；推算首页「常用」四项 | `services/store.ts`、`ui/RemindView.tsx`、`ui/DianjiView.tsx` 等，见 `docs/ios/SIM-CHECK.md` 第五节 |
 | 检查 | `e2e/line-start.cjs` 加 `RESULTS=1`（连推算结果页、日课单）和时辰名拆行；`e2e/app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`（本机仿原生壳走 App 构建）；`e2e/result-share.cjs` | `e2e/` |
+| App：没允许通知、日历 | 只有一处写法：`NoNotify`（照实说发不出来，后面一颗「打开手机设置」）和 `SettingsLink`；话在 `services/platform.ts` 的 `NO_NOTIFY`、`NO_SAVE`。别处要说同一件事就用它，别另写 | `ui/NoNotify.tsx` |
+| App：试用那一句 | `trialNote(native)`：App 里写「试用结束前至少 24 小时取消不收钱」和在哪取消，网页版照旧。锁卡、开通卡、丧事页脚同一句 | `domain/products.ts` |
+| 今日（App，头一天） | 点了「好」以后收成一行，高 36，下面不往下跳；没点的时候也是 36 | `ui/TodayExtras.tsx`、`ui/ForMe.css` |
+| 行尾的「›」 | 又有 33 处改用 `withGo('…')`，箭头跟着最后一个词走。新写的一律用它，不写 `{tidy('…')}<span className="go"> ›</span>` | 13 个页面文件 |
+| 官网介绍页 | 词不从中间断（`docs/site/intro-audit.cjs` 查）；月度、年度两栏的价格和说明对齐；三个小标签一个样；行首的书名号、括号顶到左边线；繁体的句读不叠 | `site/huangli/index.html` |

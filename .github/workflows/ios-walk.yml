@@ -1,0 +1,82 @@
+# 每一屏、每个结果页都在 iPhone 模拟器里走一遍（创始人 2026-12-24「别忘了 ios 软件的 UI 设计，排版，字体，颜色，大小，结构，乱不乱」）：
+# 真 Safari 与装进模拟器的真 App 各走几套，页面自己量排版（e2e/safari/），每屏从头截到尾。只连这台机器上的开发服务器，不登录、不付款。
+# 触发：推到 ios-walk/** 分支，或在 Actions 页手动运行。结果在 Artifacts「ios-walk-<套>」。
+name: iOS 逐屏走一遍
+on:
+  push:
+    branches: ['ios-walk/**']
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: 走哪几套（逗号分隔；空着全走）：标准、大屏、超大、深色、免费、App、App超大、App深色
+        default: ''
+      only:
+        description: 只走名字含这些的屏（逗号分隔；空着全走）
+        default: ''
+      os:
+        description: 用哪批 Mac
+        default: macos-26
+jobs:
+  walk:
+    strategy:
+      max-parallel: 3 # 八组一起排，苹果机器不够，后几组排一个多钟头排不上就被取消（2026-12-24）
+      fail-fast: false
+      matrix:
+        include:
+          - { set: 标准, device: iPhone 17, qs: 'shots=2', look: light, member: member }
+          - { set: App, device: iPhone 17, qs: 'shots=2', look: light, member: member, app: 1 }
+          - { set: 超大, device: iPhone 17, qs: 'fs=超大&shots=2', look: light, member: member }
+          - { set: 深色, device: iPhone 17 Pro, qs: 'shots=2', look: dark, member: member }
+          - { set: 大屏, device: iPhone 17 Pro Max, qs: 'shots=2', look: light, member: member }
+          - { set: 免费, device: iPhone 17, qs: 'shots=2', look: light, member: free }
+          - { set: App超大, device: iPhone 17, qs: 'fs=超大&shots=2', look: light, member: member, app: 1 }
+          - { set: App深色, device: iPhone 17 Pro Max, qs: 'shots=2', look: dark, member: member, app: 1 }
+    runs-on: ${{ github.event.inputs.os || 'macos-26' }}
+    timeout-minutes: 240
+    env:
+      OUT: ${{ github.workspace }}/walk
+      RUN: ${{ !github.event.inputs.sets || contains(format(',{0},', github.event.inputs.sets), format(',{0},', matrix.set)) }}
+    defaults: { run: { working-directory: apps/huangli } }
+    steps:
+      - uses: actions/checkout@v4
+        if: env.RUN == 'true'
+      - uses: actions/setup-node@v4
+        if: env.RUN == 'true'
+        with: { node-version: 22 }
+      - name: 准备
+        if: env.RUN == 'true'
+        run: |
+          mkdir -p "$OUT"; sudo systemsetup -settimezone Asia/Shanghai >/dev/null 2>&1 || true
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -1)"
+          npm ci > "$OUT/npm.log" 2>&1
+          git log -1 --format='走的提交：%H %s' | tee "$OUT/提交.txt"
+      - name: 开发服务器
+        if: env.RUN == 'true'
+        run: |
+          HUANGLI_WALK_OUT="$OUT" HUANGLI_DEV_ENTITLEMENT=${{ matrix.member }} nohup npx vite --host 127.0.0.1 --port 5198 --strictPort > "$OUT/dev.log" 2>&1 &
+          for i in $(seq 60); do curl -fs http://127.0.0.1:5198/ >/dev/null && break; sleep 2; done
+          curl -fs http://127.0.0.1:5198/ | grep -q __walk
+      - name: 编译 App（接口指到这台机器）
+        if: env.RUN == 'true' && matrix.app
+        run: |
+          set -o pipefail
+          VITE_API_BASE=http://127.0.0.1:5198 npm run build:app 2>&1 | tail -5
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -40 > "$OUT/App编译.log"
+          test -d build/Build/Products/Debug-iphonesimulator/App.app/public
+      - name: 走一遍
+        if: env.RUN == 'true'
+        run: |
+          ONLY="${{ github.event.inputs.only }}"
+          WALK_LOOK=${{ matrix.look }} bash e2e/safari/ios-walk.sh "${{ matrix.device }}" "${{ matrix.set }}" "${{ matrix.qs }}${ONLY:+&only=$ONLY}" "$OUT" ${{ matrix.app && 'build/Build/Products/Debug-iphonesimulator/App.app' || '' }}
+          cat "$OUT/结果-${{ matrix.set }}.txt"
+      - uses: actions/upload-artifact@v4
+        if: always() && env.RUN == 'true'
+        with:
+          name: ios-walk-${{ matrix.set }}
+          path: |
+            walk/图/
+            walk/*.txt
+            walk/*.log
+          retention-days: 14

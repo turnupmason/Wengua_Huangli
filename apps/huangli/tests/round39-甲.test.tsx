@@ -17,7 +17,7 @@ beforeAll(setup);
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const Z = (s?: string | null) => (s ?? '').replace(/[\u200b\u2060]/g, '');
 const at = (t: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${t}:00+08:00`)); };
-const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, ya: true, birth: true, fest: true, week: true, cut: true, gods: ['观音'], ta: true, zao: '23', full: true };
+const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, moonAt: '23:30', moonAmAt: '06:30', ya: true, birth: true, fest: true, week: true, cut: true, fang: true, gods: ['观音'], ta: true, zao: '23', full: true };
 const JIA = { single: true, birth: '1995-08-14', name: '我' } as Jia;
 const l = Solar.fromYmd(2026, 6, 10).getLunar();
 const JI = { 'huangli.family.v1': [{ id: 'a', kind: 'ji', name: '外公', m: Math.abs(l.getMonth()), d: l.getDay(), from: '2026-06-10' }] };
@@ -122,7 +122,7 @@ describe('腊月廿三到正月十五，逐天', () => {
     expect(o.首句[CHU1]).toContain('大年初一：拜年、派红包，见面说句吉利话');
     expect(o.节俗[CHU1]).toContain('派红包'); // 春联除夕贴，初一那行不再说（第三十三批 9.01）
     expect(o.节俗[EVE]).toMatch(/贴春联.*压岁钱/);
-    expect(o.今日[EVE].join('\n')).toMatch(/贴春联、拜祖先挑 [\d–、]+ 点/);
+    expect(o.今日[EVE].join('\n')).toMatch(/贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑 [\d–、]+ 点/); // 32h-4
     expect(o.提醒.find((s) => /明天是除夕/.test(s))).toContain('春联、红包今晚找出来');
     expect(o.小组件[CHU1]).toContain('拜年、派红包');
     expect(o.过年安排.join('\n')).toContain('拜年、派红包。');

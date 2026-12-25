@@ -3,26 +3,29 @@
  * 每天几条、每条一句人话，不写规则集、版本号、分支、文件名。以后加一天，就在 GENGXIN 最前面加一项。
  */
 import { BOOKS_N, PICK_COUNT } from '../src/domain/almanacShared';
-import { page } from './zeri';
+import { hero, page } from './zeri';
 
 export const GENGXIN: { date: string; items: string[] }[] = [
+  { date: '2026-12-24', items: [
+    '「按事看吉日」重做：每件事先写最近哪天好，再看八部古书各说什么。',
+    '官网介绍页拿一个日子从头推一遍，几部书怎么说都摊开给你看。',
+    '典籍、选日子翻到一半去看别的，再返回还在原来的位置。',
+    '字排得更齐：词不从中间断开，手机调了大字也不挤。',
+  ] },
+  { date: '2026-12-23', items: [
+    '填过生日的，每天写「今天对你」：见面、办事、花钱、出门各怎样。',
+    '往后 30 天对你怎样，可以一次放进手机日历。',
+    '定好的日子提前告诉你备什么，办完了接着说下一件。',
+    '装修开工以后，按工期接着提醒水电验收、量橱柜、约保洁。',
+  ] },
   { date: '2026-12-22', items: [
     '右上角新增「我的」：定好的日子、家里的日子、提醒都在这一页。',
     '新增「我们家的一年」：家里的生日、忌日、过节和定好的事排在一张上。',
-    '新增「提醒」：初一十五、节气节日、每天一句，订一次就进手机日历，自己更新。',
-    '今日页多了一行「明天怎么样」，上次看的那件事也能接着看。',
-    '推算里解梦每天免费三个，小六壬每天一次，宿曜、神诞、古书论日、眼跳天天免费。',
-    '按月看吉日加了「领证」，只列工作日；开业、搬家等能一次看完全年。',
-    '年后初四到初八开工、小年祭灶，网页上直接写明几点好。',
-    '「按事看吉日」可以搜了，写「提车」「乔迁」都找得到。',
-    '会员快到期时，可以把那天加到手机日历，前一天提醒你。',
-    '选好的日子可以加到手机日历，前一天晚上会提醒你。',
+    '新增「提醒」：初一十五、节气节日、每天一句，订一次就进手机日历。',
+    '新增「按月看吉日」：结婚、搬家、开业、领证等，每个月哪天好打开就能看。',
     '只有那几天能办？选「我只有这几天能办」，比一比哪天最合适。',
-    '月历上，好日子碰上放假，角上的「休」「班」看得更清楚。',
     '写下做的梦，先用大白话告诉你多半是什么意思，老书的重话收在后面。',
-    '今日页先说这天怎么样，再说几点好；填过生日的，还有一句按《宿曜经》写给你的话。',
-    '新增「按月看吉日」：结婚、搬家、开业、出行、提车、签约，每个月哪天好，打开网页就能看。',
-    '分享链接会写明是哪天、办什么事、好不好，对方不用点开也看得到。',
+    '分享链接写明哪天、办什么事、好不好，对方不用点开也看得到。',
   ] },
   { date: '2026-12-21', items: [
     '定下日子以后，今日页会写着还有几天。',
@@ -60,23 +63,20 @@ export const GENGXIN: { date: string; items: string[] }[] = [
 ];
 
 const INTRO = `问卦•黄历是一款中文黄历，按要办的事挑日子。搬家、结婚、开业、出行等 ${PICK_COUNT} 件事，对照${BOOKS_N}择日古书，告诉你哪天好、哪天别用、为什么；几部书说法不一，也照实写出来。没有广告，不用登录就能查每天的宜忌。由 Wengua Labs 出品，网页版在 wengualabs.com/huangli。`;
-const SHOTS = [['hero', '「今日」：这天怎么样、几点好、宜什么忌什么'], ['app-month', '「选日子」：一个月里哪天能搬家'], ['app-dream', '「解梦」：先说白话，再看老书怎么说']] as const;
+const SHOTS = [['hero', '今日'], ['app-month', '选日子'], ['app-dream', '解梦']] as const;
 const day = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 export function gengxinPage(hant: boolean): string {
-  const body = `<nav class="crumb" aria-label="位置"><a href="/huangli/">问卦•黄历</a> › <span>更新记录</span></nav>
-<h1>更新记录<span class="sub">最近改了什么</span></h1>
-${GENGXIN.map((g) => `<section class="card"><h2><time datetime="${g.date}">${day(g.date)}</time></h2><ul>${g.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`).join('\n')}
+  const fan = hant ? '-fan' : '';
+  const body = `${hero('更新记录', '最近改了什么，一条一句。', [['产品介绍', '/huangli/'], ['更新记录']])}<div class="in">
+<div class="card log">${GENGXIN.map((g) => `<section><h2><time datetime="${g.date}">${day(g.date)}</time></h2><ul>${g.items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`).join('')}</div>
+<p><a class="btn" href="/huangli/app/">打开黄历 ›</a></p>
 <section class="plain" id="media"><h2>媒体素材</h2>
-<p>写文章、做介绍可以直接用下面的文字和图片，请不要改动标志。</p>
-<h3>一段介绍</h3>
+<p>写文章、做介绍，文字和图片都可以直接用，请不要改动标志。采访、转载，写信到 <a href="mailto:support@wengualabs.com">support@wengualabs.com</a>。</p>
 <blockquote>${INTRO}</blockquote>
 <h3>标志</h3>
-<p class="logos"><img src="/huangli/app/icon-192.png" width="96" height="96" alt="问卦•黄历的标志"><span><a href="/huangli/app/icon-512.png" download>下载大图</a><br><a href="/huangli/img/icon.svg" download>下载矢量图</a></span></p>
-<h3>软件画面</h3>
-<ul class="shots">${SHOTS.map(([f, t]) => `<li><a href="/huangli/img/${f}${hant ? '-fan' : ''}.webp" download><img src="/huangli/img/${f}${hant ? '-fan' : ''}.webp" width="${f === 'hero' ? 390 : 440}" height="${f === 'hero' ? 800 : 956}" loading="lazy" alt="${t}"></a><p>${t}</p></li>`).join('')}</ul>
-<h3>联系我们</h3>
-<p>采访、转载，或者有问题想告诉我们，写信到 <a href="mailto:support@wengualabs.com">support@wengualabs.com</a>。</p></section>
-<p><a class="btn" href="/huangli/app/">打开黄历 ›</a></p>`;
+<div class="logos"><img src="/huangli/app/icon-192.png" width="72" height="72" alt="问卦•黄历的标志"><a class="ml" href="/huangli/app/icon-512.png" download>下载大图</a><a class="ml" href="/huangli/img/icon.svg" download>下载矢量图</a></div>
+<h3>软件画面，点图下载</h3>
+<ul class="shots">${SHOTS.map(([f, t]) => `<li><a href="/huangli/img/${f}${fan}.webp" download><img src="/huangli/img/${f}${fan}.webp" width="390" height="800" loading="lazy" alt="「${t}」的画面">${t}</a></li>`).join('')}</ul></section></div>`;
   return page(body, { title: '更新记录与媒体素材 · 问卦•黄历', desc: '问卦•黄历最近改了什么，一条一句说清；底下有标志、软件画面和一段可以直接引用的介绍。', canon: '/huangli/app/gengxin' }, '', hant);
 }
