@@ -1940,7 +1940,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   );
 
   // 这个月没有好日子的：最近哪天、这个月就要办哪天，结论卡都说了，月历上不再说一遍；整年、整月犯忌的原因卡里没有，照说
-  const cardSaid = onCard && member && eventReady && !good.length && month >= todayStr.slice(0, 7) && !manyueLater && !kidPast && !monthSha && !shaRest && !livingWhy && !(zang && zangYearWhy);
+  const cardSaid = onCard && member && eventReady && !good.length && month >= todayStr.slice(0, 7) && !manyueLater && !kidPast && !monthSha && !shaRest && !(zang && zangYearWhy);
   // 第四轮 F-66 那句：有结论卡的收进卡里「为什么」，不在月历上再说一遍
   const leastSay = least && !plain && (
             <p className="alm-why-note alm-least">
@@ -2614,7 +2614,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               // 2026-12-14（交互自查）：整个月已经过去的，不说「本月剩下的日子没有…」
               <>{y}年{m}月已经过去了，要办的请看往后的日子。<button type="button" onClick={() => goMonth(todayStr.slice(0, 7))}>回到本月<span className="go" aria-hidden="true"> ›</span></button></>
             ) : cardSaid ? (
-              todayLate ? tidy('今天本来可以，但好钟点过了。') : null
+              livingWhy || (todayLate ? tidy('今天本来可以，但好钟点过了。') : null)
             ) : manyueLater ? (
               <>
                 {kidName}{kidMark}在 {md(manyueLater)}，{kidMark}前的日子不推荐
