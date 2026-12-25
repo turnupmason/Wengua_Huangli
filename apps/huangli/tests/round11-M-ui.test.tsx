@@ -92,7 +92,7 @@ describe('接下一件', () => {
     expect(readFamily()).toMatchObject([{ kind: 'move', from: '2027-01-23' }]);
     expect(text()).toMatch(/安床.*暖房/); // 从头到尾叫暖房（16g-D）
     fireEvent.click(btn('改期了'));
-    const a = screen.getByRole('link', { name: /再挑一天开业/ });
+    const a = screen.getByRole('link', { name: (s) => /^再挑一天开业/.test(s.replace(/[\s\u2060\u200b]/g, '')) /* 折行点不算字 */ });
     expect(a.getAttribute('href')).toBe('#/pick?e=kaiye&m=2027-01');
     fireEvent.click(a);
     expect(readPicked().kaiye).toBeUndefined();

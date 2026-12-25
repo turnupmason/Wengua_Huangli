@@ -127,6 +127,34 @@ export function shunMonth(all: Shuns, today: string, zhi = ''): ShunMonth | unde
     return { month, days, say: s ? `${full(s.name)} ${s.on.length} 天，我顺了 ${count(s.on, 1)} 天` : '' };
   }
 }
+/** 写的那句去掉「昨晚又」「梦见」这些，剩下说的是什么；dream 说的是不是梦。写成 梦[见到]：App 包里核「梦见」两个字（scripts/check-calendar-only.ts）。 */
+const gist = (n: string) => ({ dream: /梦[见到]|做梦|做了?个?梦/.test(n), s: n.replace(/昨天?[晚夜]上?|昨天|今天|今[早晚]|半夜|又|还是|再次|梦[见到]了?|做了?个?梦|[我了的]|一[只条个位头]|[\s，。、,.!！?？…~～：:；;「」“”]/g, '') });
+const EMPTY_WORD = /^(自己|他们|她们|我们|大家|有人|别人|东西|一直|突然|然后|后来|觉得|感觉|好像|没有|不是|起来|回来|出来|过来|时候|地方|里面|外面|在|被|把|和|跟|给|到|去|来|是|有|没|不|很|好|人|上|下|里|着|过|得|就|都|也|还|说|要|会|能|多|大|小|个|只|条)$/;
+function thingsOf(s: string): string[] {
+  const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;
+  return Seg ? [...new Set([...new Seg('zh', { granularity: 'word' }).segment(s)].map((x) => x.segment))].filter((w) => /\p{L}/u.test(w) && !EMPTY_WORD.test(w)) : []; // 老手机没有分词：只认一样的、整段包着的
+}
+/**
+ * 前面写过说同一样东西的，最近一回是哪天（D-0047 第 172 条）；没有给空。只比字，不解释：去掉虚的一字不差、一句整个包在另一句里，
+ * 都是梦的有一样东西相同，都是平常事的有两样相同。解梦那边另有 dreamPlain.ts lastSame（要用解梦的词库，App 不带，不能共用）。
+ */
+export function sameNote(all: Shuns, day: string): string | undefined {
+  const me = gist(all[day]?.n ?? ''), mine = thingsOf(me.s);
+  if (!me.s || EMPTY_WORD.test(me.s)) return undefined;
+  const like = (n: string) => {
+    const x = gist(n), [a, b] = [me.s, x.s].sort((p, q) => p.length - q.length);
+    if (!x.s || x.dream !== me.dream || EMPTY_WORD.test(x.s)) return false;
+    return a === b || (a.length > 1 && b.includes(a)) || thingsOf(x.s).filter((w) => mine.includes(w)).length >= (me.dream ? 1 : 2);
+  };
+  return Object.keys(all).filter((d) => d < day && all[d].n && like(all[d].n!)).sort().pop();
+}
+/** 写一句那格的提示字：App 晚上问今天的，说梦也能记；网页另有「昨晚做了梦？记一句」去解梦，不两处问（D-0047 第 172 条）。 */
+export const noteHint = (dream: boolean) => (dream ? '昨晚梦见什么，也能记' : '写一句，明年今天给你看');
+/** 「上回记「梦见他」是 1月5日，那天顺」：长的只引前十二个字，隔年的带上年份。 */
+export const sameSay = (all: Shuns, d: string, day: string): string => {
+  const n = [...all[d].n!], [y, m, dd] = d.split('-').map(Number);
+  return `上回记「${n.slice(0, 12).join('')}${n.length > 12 ? '…' : ''}」是 ${y === Number(day.slice(0, 4)) ? '' : `${y}年`}${m}月${dd}日，那天${SHUN_WORD[all[d].v]}`;
+};
 /** 往年同一天写过的那一句。 */
 export function yearsAgo(all: Shuns, today: string): { n: number; note: string } | undefined {
   const x = Object.keys(all).filter((d) => d.slice(5) === today.slice(5) && d < today && all[d].n).pop();

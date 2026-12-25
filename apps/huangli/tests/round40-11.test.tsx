@@ -229,7 +229,7 @@ describe('第二轮四处', () => {
     const x: ShareImageContent = { ...base, tier: '平', noHour: '这天交节，前后都没有能用的时辰', lines: ['男方属狗，女方属鼠', '2 部古书说可以，《玉匣记》《鳌头通书》说不宜', why, '要留意：这天冲属猴', '好时辰：巳时（9–11 点，上午）', '备选：2027年2月10日（周三），次吉'] };
     expect(shortLines(x.lines, '平').slice(0, 3)).toEqual([why, x.lines[5], x.lines[4]]);
     const got = drawn((c) => drawDayShort(c, x));
-    expect(got.all).toContain('这天交节，前后都没有能用的时辰；'); expect(got.all).toContain('所以差一些'); expect(got.all).toContain('备选：'); expect(wrong(got)).toEqual([]);
+    expect(got.all).toContain('这天交节，前后都没有能用的时辰，'); expect(got.all).toContain('所以差一些'); expect(got.all).toContain('备选：'); expect(wrong(got)).toEqual([]);
     expect(got.all).not.toContain('古书说可以，但'); // 一半书说不宜的，不说「古书说可以，但……」
     expect(briefWhy(`这天是赤口日，请客摆酒古书说忌；${'房子朝向今年逢岁破，动工要避；'.repeat(4)}和我家的配合：相冲；这天白天没有能用的时辰，所以不宜；不看家里的情况时是「平」`)).toMatch(/^这天白天没有能用的时辰；这天是赤口日，.*，所以不宜$/);
     // 真算一遍：每件事三个月，凡有降等那条的都在前三条、画得出来
