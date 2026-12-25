@@ -243,4 +243,15 @@ describe('8.06 名字、数目极端的', () => {
     expect(j.kids![0].name).toBe('小糯米团子大宝🍡');
     expect(() => encodeURIComponent(j.name! + j.kids![0].name)).not.toThrow();
   });
+  it('拼起来的表情（一家人、国旗、换肤色的）不拆成几张脸，页面和分享图都一样', async () => {
+    const { tidyUser } = await import('../src/ui/tidy'), { wrapRows } = await import('../src/domain/shareImage');
+    const wide = new Intl.Segmenter('zh', { granularity: 'grapheme' });
+    for (const e of ['👨‍👩‍👧‍👦', '🇨🇳', '👍🏽', '👰‍♀️', '❤️']) {
+      const { container } = render(<p>{tidyUser(`还有 3 天，${e}小美过生日`)}</p>);
+      expect([...container.querySelectorAll('*'), container].some((n) => [...n.childNodes].some((t) => t.nodeType === 3 && t.textContent!.includes(e)))).toBe(true);
+      expect(container.textContent).toContain(e);
+      expect(wrapRows((t) => [...wide.segment(t)].length, `小美${e}小美`, 3).join('|')).toContain(e);
+      cleanup();
+    }
+  });
 });

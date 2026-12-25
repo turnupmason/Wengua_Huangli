@@ -779,7 +779,7 @@ html.preview-open { overflow: hidden; }
 /* U-3：手机选日子页，「我家」收起时只占一行（「我家」＋摘要，超出的用省略号；点开照旧看全），日历第一行日子格回到首屏 */
 @media (max-width: 680px) {
   .app .alm-page details.alm-jia:not([open]) > summary { flex-wrap: nowrap; min-height: 44px; }
-  .app .alm-page details.alm-jia:not([open]) > summary > b { flex: none; white-space: nowrap; }
+  .app .alm-page details.alm-jia:not([open]) > summary > b { flex: none; max-width: 100%; }
   .app .alm-cal:has(.pick-layout-m) > .pick-layout { display: none; }
   /* 收起时最多两行（原来一行截断，「点这里填」被截掉） */
   .app .alm-page details.alm-jia:not([open]) > summary > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

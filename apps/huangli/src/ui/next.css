@@ -86,7 +86,7 @@
 .app .pick-this > .pick-set { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font: 600 var(--fs-lg) / 1.5 var(--hd); color: var(--mo); }
 .pick-set small { font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
 .app :is(.pick-this, .pick-fixed) > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
-.app :is(.pick-this, .pick-fixed) > .pick-small :is(a, button) { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
+.app :is(.pick-this, .pick-fixed) > .pick-small :is(a, button) { display: inline-flex; white-space: normal; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
 .next-says { font-weight: 600; }
 .next-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .next-on small { order: 1; flex: 1 0 100%; } /* 说明另起一整行，不挤成三行窄条（31d-3） */
