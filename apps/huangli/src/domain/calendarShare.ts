@@ -1,5 +1,5 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
-import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { CHONG, dayGz } from './ganzhi';
 import { LEAF_EVENT, goodYi, laoJi, MONTH_OFF, yearSlow, yiTop } from './plain';
@@ -154,7 +154,7 @@ export const noDownSay = (t: string) => say(t
 /** up：按分享人家里的情况总的升了（链接 v 好于 v0，第九轮回归 k1-B2）——不利的几条照列，不说「所以差一些」。 */
 export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = '', up = false): string[] {
   return h.split('.').flatMap((c) => {
-    if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
+    if (HEED_CODE[c]) return [noDownSay(nianSay(HEED_CODE[c]))];
     if (HEED_MORE[c]) return [HEED_MORE[c]];
     if (c[0] === 'H') return [swap(c.slice(1), 1)].filter(Boolean);
     for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
@@ -262,9 +262,11 @@ export function clockSay(date: string): string {
   if (!zone && overseas(Date.parse(`${date.slice(0, 10)}T12:00:00Z`))) { let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* 取不到时区名说「当地」 */ } const n = tz && tz !== 'Asia/Shanghai' ? cityName(tz) : '当地'; return n === '当地' ? '' /* 说不出是哪里的不写（x17：「当地」收件人不知是哪里） */ : `时辰按${n}时间`; }
   return '';
 }
+/** 选日子那件事的（发出去的字和图、日历备注）：人在海外，事不一定在那边办（r12d-1：人在芝加哥、婚礼在广东，写成了「时辰按芝加哥时间」）；自己选了办事城市的照写那个城市。 */
+export const workClock = (date: string): string => (clockSay(date) && !chosenZone() ? '时辰按办事当地的钟点' : clockSay(date));
 /** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
 export function shareClock(date: string, hours?: string): string {
-  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:不得不这天办的，)?\S{0,4}(?:挑|只有)).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5）、「接亲只有申时……」、凶的那天「不得不这天办的，挑……」 */) ? clockSay(date) : '';
+  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:不得不这天办的，)?\S{0,4}(?:挑|只有)).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5）、「接亲只有申时……」、凶的那天「不得不这天办的，挑……」 */) ? workClock(date) : '';
 }
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */

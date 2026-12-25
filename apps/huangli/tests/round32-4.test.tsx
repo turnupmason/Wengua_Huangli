@@ -353,9 +353,10 @@ describe('过年和这一周，照这一家的情形说', () => {
     expect(talkOf(d, undefined, { mourn: true }).say).toBe('大年初一：在家陪陪家里人，拜年照家里长辈说的办。');
     expect(talkOf(d, undefined).say).toContain(nianOf({ n: '春节', l: '正月初一' } as never)[1]);
   }, 60_000);
-  it('过年安排里除夕给的是屠苏酒那条；做七的日子不列进「年前宜办事」（N34f-6、N26g-3）', async () => {
-    const p = await page('#/guonian', '2027-01-18', HOME, { tag: '屠苏' });
-    expect(p.txt).toContain('古书里的除夕：喝屠苏酒');
+  // 2026-12-24 第 12 组：屠苏酒是药酒，不给了；除夕换成《梦林玄解》那句，名字点开是「古书里的除夕」一屏
+  it('过年安排里除夕给的是书里那一句；做七的日子不列进「年前宜办事」（N34f-6、N26g-3）', async () => {
+    const p = await page('#/guonian', '2027-01-18', HOME, { tag: '除夕' });
+    expect(p.txt).toContain('《梦林玄解》');
     const { beforeDays } = await import('../src/services/guonian');
     const { loadStore } = await import('../src/services/jia');
     at('2027-01-18'); put(HOME);

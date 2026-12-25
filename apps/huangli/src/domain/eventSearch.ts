@@ -16,6 +16,7 @@ import { commonSearch } from './searchCommon';
 import { dreamAnswer } from './searchDream';
 import { iso as dayIso, md, nextTerm, ymdSay } from './searchDays';
 import { termAnswer } from './searchTerms';
+import { commonAsk } from './commonAsk';
 
 /**
  * 现代说法 → 古书里最接近的事；note 写在结果旁边，{q} 换成用户打的词（第四轮 Q-07：提示里的词要和输入一样）。
@@ -433,6 +434,7 @@ const TOOL_WORDS: { words: string[]; href: string; label: string }[] = [
 ];
 /** 第三十批：每样推算，搜它的名字或常说的叫法都到得了（原来论日、论年、出行、迎亲、安灶、修房、动工这几样搜名字到不了）。对上了事项的，另给一条去推算的路；没对上的，说一句、直接指过去。 */
 const TOOL_ALSO: { id: string; label: string; re: RegExp; say: string }[] = [
+  { id: 'wojia', label: '我家九宫格：书桌、床头、动工各在哪一边', re: /九宫|飞星|五黄|二黑|天道方|家里.{0,2}方位/, say: '家里八个方向和正中，书桌放哪边、睡觉头朝哪、哪边先别动工，点了大门朝向就是一张图。' },
   { id: 'riqi', label: '古书论日：几部老书怎么说某一天', re: /论日|禽星|人神/, say: '某一天几部老书各怎么说，在推算里按日子查。' },
   { id: 'nianjing', label: '古书论年：属相、年景、年俗', re: /论年|年景|地母经/, say: '哪一年的属相、年景、年俗，在推算里按年份查。' },
   { id: 'yingqin', label: '迎亲方位：接亲方向、婚床摆法', re: /迎亲|接亲|婚床/, say: '接亲朝哪边走、婚床怎么摆，在推算里查。' },
@@ -445,7 +447,7 @@ const TOOL_ALSO: { id: string; label: string; re: RegExp; say: string }[] = [
 /** fix16 E-01：问钟点的（几点出门、什么时辰）另给今日页的好时辰。 */
 const HOUR_RE = /几点|几时|吉时|好时辰|什么时辰|哪个时辰/;
 /** fix16 E-03c：只说挑日子、没说哪件事的。 */
-const GENERIC = ['看日子', '挑日子', '选日子', '择日', '择吉', '好日子', '吉日', '看黄历', '查黄历'];
+const GENERIC = ['看日子', '挑日子', '选日子', '择日', '择吉', '好日子', '吉日', '看黄历', '查黄历', '算日子', '定日子', '哪天好', '哪天吉利', '哪天最好'];
 /** 第八轮 U12-4（w3-T2）：买喝的、点外卖这类日常小事，不按字面猜到开业。 */
 const DAILY = [/* 第九轮 T9（k11-T4、k12-T2、v8-B3） */ '办卡', '办银行卡', '办信用卡', '办会员卡', '发朋友圈', '发动态', '发微博', '修车', '保养车', '车保养', '洗车', '年检', '换轮胎', '换机油', '加油', '快递', '看电影', '跑步', '放风筝', '打球', '踢球', '打篮球', '打羽毛球', '羽毛球', '遛狗', '做饭', '送礼', '送花', '买花', '收拾屋子', '收拾房间', '化妆', '卸妆', '学化妆', '买化妆品', '化妆品', '口红', '香水', '敷面膜', '面膜', '接手机', '接电话', '打电话', '交电费', '交水费', '奶茶', '咖啡', '外卖', '买菜', '逛街', '购物', '网购', '零食', '吃饭', '吃火锅', '下馆子', /* 第三十三批：再试几百句补的 */ '游泳', '瑜伽', '打羽毛球', '加班', '请假', '调休', '放假', '迟到', '早退', '值班', '值日', '通勤', '写作业', '做作业', '看书', '学英语', '打游戏', '玩游戏', '刷手机', '追剧', '看剧', '演唱会', '看演出', '看展', '漫展', 'cos', '追星', '签售', '剪视频', '复习', '背书', '买米', '囤米', '囤货', '存钱', '取钱', '转账', '汇款', '理财规划', '超市', '买包', '买鞋', '买水果', '发视频', '发抖音', '发小红书', '发微信', '睡觉', '起床', '午睡', '洗脸', '刷牙', '刮胡子', '按摩', '足疗', '泡脚', '桑拿', '汗蒸', /* 第八轮第二轮 pick#22（U12-4、y2-B1）：公司里换座位 */ '工位', '换座位', '搬座位', '调座位'];
 /** 一个说法都没对上的，按话里说的是哪一类给最近的一件；前面的先认。 */
@@ -669,6 +671,9 @@ function search1(q0: string, now: Date): EventSearch {
       more: corner ? [WENCHANG] : CALENDAR_ONLY || bet ? [] : [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
     };
   }
+  // 第三十三批 9.06：问黄历本身的（诸事不宜能不能出门、冲了怎么办、几部书听谁的……），答一句；话里还带着一件事的，那件事照列
+  const c = commonAsk(q, now);
+  if (c) return { hits: c.rest.length > 1 ? search0(c.rest, now).hits.slice(0, 2).map((h) => ({ id: h.id, label: h.label })) : [], none: c.say, ...(c.go ? { link: c.go } : {}) };
   // 第十一轮：不是要办的事，是想知道什么（犯太岁、风水、吃斋、占卜……）
   const asked = gone ? null : commonSearch(q, now) ?? askSearch(q, now);
   if (asked) return { hits: (asked.hits ?? []).map((h) => ({ ...h, label: labelOf(h.id) })), none: asked.say, link: asked.go[0], ...(asked.go.length > 1 ? { more: asked.go.slice(1) } : {}), ...(asked.meet ? { meet: asked.meet } : {}), ...(asked.cal ? { extra: { cal: asked.cal } } : {}) };
@@ -802,7 +807,7 @@ function search0(q0: string, now: Date): EventSearch {
   const today = { href: '#/today', label: '看今日宜忌' };
   // fix16 E-03c：只说「看日子」「挑日子」的，先说要选一件事，给常用几件
   if (HOUR_RE.test(q)) return { hits, link: { href: '#/today', label: '看今天的好时辰' }, none: `「${raw}」：今天的好时辰写在「今日」第一屏；要看哪件事的时辰，先搜那件事（如「出门」「搬家」）。` };
-  if (GENERIC.some((w) => q.includes(w) && !q.replace(w, '').replace(/[看挑选找查个哪天的要怎么什么一]/g, ''))) return { hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id, label: label(id) })), link: today, none: '挑日子要先选一件事：下面是常用的几件，点一件就列出这个月哪天好；别的事也可以在下面分组里找。只想看今天好不好，看今日宜忌。' };
+  if (GENERIC.some((w) => q.includes(w) && !q.replace(w, '').replace(/[看挑选找查算定个哪天的要怎么什么一是最近这下本月周有]/g, ''))) return { hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id, label: label(id) })), link: today, none: '挑日子要先选一件事：下面是常用的几件，点一件就列出这个月哪天好；别的事也可以在下面分组里找。只想看今天好不好，看今日宜忌。' };
   if (SHIFT.some((w) => q.includes(w))) return { hits, link: { href: '#/zhou', label: '看这一周怎么安排' }, none: `「${raw}」排的是人手，黄历不管；哪天适合办什么，看这一周。只有几天能办一件事的，先选那件事；会员能在月历上圈出那几天，替你排先后。` };
   if (DAILY.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (OTHER_ARTS.some((w) => q.includes(w)) || /[羊牛子蟹女秤蝎手羯瓶鱼]座/.test(q)) return { hits, link: today, none: `「${raw}」不在黄历里，这里不算；想看今天的吉凶宜忌，看今日。` };

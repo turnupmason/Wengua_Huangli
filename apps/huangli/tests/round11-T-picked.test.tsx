@@ -74,7 +74,7 @@ describe('定了日子再改「我家」', () => {
     expect(c.why).toBe('11–13 点每天都冲属鼠的，避开和你不合的时辰以后，白天没有能用的了');
     expect(await whyOf('banjia', d)).toBe('白天没有能用的时辰');
     render(<PickChanges />);
-    await waitFor(() => expect(screen.getByText('换一天').getAttribute('href')).toBe(`#/pick?e=banjia&m=${d.slice(0, 7)}&huan=1`));
+    await waitFor(() => expect(screen.getByText('换一天').getAttribute('href')).toBe(`#/pick?e=banjia&m=${d.slice(0, 7)}&huan=${d}` /* 换的是哪天写进链接：去程、返程都定着时，只换变了的那天（34h-1） */));
     keepChange(c);
     await waitFor(() => expect(screen.queryByText('换一天')).toBeNull());
     expect(await pickChanges()).toEqual([]);
@@ -93,7 +93,7 @@ it('变成凶的：提醒问一句换不换，当天不说「顺顺利利」；�
     localStorage.setItem('huangli.jia.v2', JSON.stringify(putJia(loadStore(), { single: true, birth, noHouse: true })));
     if ((ask = (await badPicks(comingDates(TODAY))).get(`banjia|${d}`)?.ask)) break;
   }
-  expect(ask, String(t)).toBe('#/pick?e=banjia&m=2027-02&huan=1');
+  expect(ask, String(t)).toBe(`#/pick?e=banjia&m=2027-02&huan=${d}`);
   const say = (bad?: { ask?: string }) => notices({ picked: true }, `${TODAY}T09:00`, { days: [], picked: [{ name: '搬家', date: d, hash: '#/today', ...(bad ? { bad } : {}) }] });
   const all = say({ ask });
   expect(all.find((x) => x.body.includes('要换的点开挑一天'))?.hash).toBe(ask);

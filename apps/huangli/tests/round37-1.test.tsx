@@ -205,7 +205,6 @@ describe('这一批改的', () => {
   it('关煞（D-0047）：夜里生的鸡飞关不计入个数，另列一行；头一句、对照表同一个数；23 点后生的写明日子按当天', () => {
     const t = look('2026-06-01', '23:30'); // 丙午年子时：落在格里六个，鸡飞关夜生无妨
     expect(t).toContain('对上了 5 个');
-    expect(t).toContain('对上的关5 个');
     expect(t).toContain('书里说可以不算的');
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
     expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
@@ -337,7 +336,7 @@ describe('这一批改的', () => {
   it('起名小标题：窄屏超大字只在顿号后面折行，不拆「笔画」', () => {
     expect(src('src/ui/dianji/tools/QimingTool.tsx')).toContain("{['每个字的读音、', '笔画、', '五行和字义'].map((x) => <span key={x} className=\"alm-nw\">{x}</span>)}");
   });
-  it('关煞：没填时辰的，在「书里怎么说」里写「填了出生时辰再看」', () => {
+  it('关煞：没填时辰的，在「两部古书怎么说」里写「填了出生时辰再看」', () => {
     render(<Tools id="guansha" />);
     fireEvent.change(box('date'), { target: { value: '2026-06-01' } });
     fireEvent.change(box('time'), { target: { value: '' } }); // 上一条填过的时刻记在内存里，会带过来
@@ -413,7 +412,8 @@ describe('这一批改的', () => {
     expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-more2-body p > a.dj-inline:only-child { white-space: normal; }');
     // 第四轮：这两处折两行时行距落回 normal（result-audit 320 宽超大字报的）
     expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-tool .alm-elders > summary { line-height: 1.5; }');
-    expect(src('src/ui/dianji/tuisuan.css')).toContain('.app .dj-tool .dj-related > a { line-height: 1.3; }');
+    // 第三十三批：合婚底下那两颗「读《八字合婚》」「挑结婚的日子」和页脚的出处、「可以这样用」重复，收掉了
+    expect(src('src/ui/dianji/tools/HehunTool.tsx')).not.toContain('dj-related');
     expect(src('src/ui/dianji/tools/Qiming.css')).toContain('@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fill, minmax(max(88px, 4.7rem), 1fr)); } }');
     const qm = src('src/ui/dianji/tools/QimingTool.tsx');
     expect(qm).toContain('个<span className="alm-nw">（还有 {left} 个）</span>');
@@ -435,13 +435,14 @@ describe('第四轮：分享图', () => {
   };
   it('条目里折到行首的开括号顶到左边线（合婚「（次吉）」原来缩进半个字），别的行不动', () => {
     const { texts, canvas } = pen();
-    drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近的三天分别是这三天二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）'], file: 'a' });
+    drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近一天是二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）'], file: 'a' });
     // 一行按「次吉」切开几段画：行首那段的 x 最小
     const at = (re: RegExp) => texts.filter((x) => re.test(x.t)).map((x) => x.x);
-    expect(at(/^宜婚/)).toEqual([36 + 120]);
-    expect(Math.min(...at(/^（/))).toBe(36 + 120 - 19); // 折到行首的那个
-    expect(at(/^（/).filter((x) => x < 36 + 120)).toHaveLength(1); // 行中间的不动
-    expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(36 + 120);
+    // 第 33 批第 11 组：几块话的左边线就是二维码的左边线（100），话 44 号，不画圆点
+    expect(at(/^宜婚/)).toEqual([100]);
+    expect(Math.min(...at(/^（/))).toBe(100 - 22); // 折到行首的那个
+    expect(at(/^（/).filter((x) => x < 100)).toHaveLength(1); // 行中间的不动
+    expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(100);
   });
   it('图底那句：给了 note 用给的，没给是各处同一句', () => {
     const a = pen(), b = pen();

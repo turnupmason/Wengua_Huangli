@@ -60,7 +60,7 @@
 - **已合进主线并上线**：[PR #58](https://github.com/turnupmason/Wengua_Huangli/pull/58)，合并提交 a24c6b7b；iPhone 17、17 Pro、17 Pro Max 模拟器都通过（各 36 项、80 张图，跑在 c9fd6936）。线上看过介绍页、今日、选日子、推算、日课单，无报错。之后介绍页预告改为只问当月（`teaser?scope=month`），点一件事更快出日子。
 - 改了什么见 CHANGELOG「第十轮」。问题清单、打分、待创始人定的事都在 `docs/feedback/2026-12-21-第十轮-汇总.md`；给界面账户的说明在 `docs/ui/R10-jiemian-qingdan.md`。
 - **日历**：`src/ui/AddToCalendar.tsx` 的 `deliverIcs`（选日子、做七、满月、初一十五共用）。App 内走 `CalendarPlugin`（`ios/App/App/AppleSignIn.swift`，EKEventEditViewController，不要日历权限）；iPhone Safari 走系统添加框；其余浏览器分享或下载。
-- **介绍页重拍**：`docs/site/site-shots.cjs`、`docs/site/og-shot.cjs`、`docs/ios/store-shots.cjs raw`（1、2、7 是介绍页三张，7 只给介绍页）。改字后仍要重做繁体表与字体。
+- **介绍页重拍**：`docs/site/site-shots.cjs`、`docs/site/og-shot.cjs`（介绍页的图全在 `site-shots.cjs`；`docs/ios/store-shots.cjs` 只管 App Store 商店图）。改字后仍要重做繁体表与字体。
 - **公司首页新版已上线**（创始人 2026-12-22 同意）：原仓库 [PR #25](https://github.com/turnupmason/Wengua_Meihua/pull/25)，合并提交 b44e0e17b；`/company` 跳到 `/about`。原仓库的 `validate` 检查在此之前就不过（梅花断语 hex-001 的审读记录过期），与官网无关，没有动。
 - 仍未做：桌面小组件、每日提醒、访问统计、2027 按月专题页。TestFlight 仍不传。
 
@@ -69,7 +69,7 @@
 - 改了什么见 CHANGELOG「续十九」。
 - **版面检查**：`LINT=1 SHARD=1/12 node e2e/ui-shots.cjs <开发服务器> <输出目录> <设定>`，不出图，只写问题清单；12 份并行约一两分钟一种设定。
 - **介绍页**合进主线即上线。改了首屏文字要依次跑：`MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts`、`python3 scripts/build-intro-fonts.py <Wengua_Meihua 的 apps/mobile/public/fonts>`（删掉旧的两个 woff2）。首屏「你要办什么事」走 `/huangli/app/api/almanac/teaser`，逐月问，最多四个月。
-- 介绍页和商店配图里的日子（2027 年 4 月搬家、2026-12-24 今日）写死了；规则改了用 `docs/ios/store-shots.cjs` 重拍，`tests/site-examples.test.ts` 会提醒。
+- 介绍页和商店配图里的日子（2027 年 4 月搬家、2026-12-24 今日）写死了；规则改了，介绍页用 `docs/site/site-shots.cjs`、商店图用 `docs/ios/store-shots.cjs shoot` 重拍，`tests/site-examples.test.ts`、`tests/round40-18.test.ts` 会提醒。
 - **待创始人**：App Store 文案定稿与上传；发帖稿由本人发。TestFlight 仍先不传；真机与 VoiceOver 未复查。
 
 ## 2026-12-21 · 第九轮收尾（claude/r9-close，基于主线 3bb51e9a；规则集 1.41.0 → 1.41.1，只改名字）

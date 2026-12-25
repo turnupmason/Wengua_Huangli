@@ -6,13 +6,21 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
-    sources: [Host.swift]
-    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+    # 画图用小组件真的代码和字（Host.swift）
+    sources:
+      - Host.swift
+      - ../../ios/App/HuangliWidget/Almanac.swift
+      - ../../ios/App/HuangliWidget/Tear.swift
+      - { path: days.json, buildPhase: resources }
+      - { path: ../../ios/App/HuangliWidget/serif-600.ttf, buildPhase: resources }
+      - { path: ../../ios/App/HuangliWidget/serif-900.ttf, buildPhase: resources }
+    info: { path: build/Host-Info.plist, properties: { UIAppFonts: [serif-600.ttf, serif-900.ttf], UILaunchScreen: {} } }
+    settings: { SWIFT_VERSION: "5.0" }
   WidgetCheck:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "17.0"
-    sources: [WidgetCheck.swift]
+    sources: [WidgetCheck.swift, AppCheck.swift]
     dependencies: [{ target: Host }]
     settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
 schemes:

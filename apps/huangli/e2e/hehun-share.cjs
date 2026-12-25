@@ -38,16 +38,16 @@ const shots = process.argv[3];
         const retry = p.getByRole('button', { name: '重新核对' });
         await retry.waitFor();
         await copy.click();
-        await p.waitForFunction(() => window.copied?.includes('婚期未核对'));
-        assert.doesNotMatch(await p.evaluate(() => window.copied), /宜婚的日子（/);
+        await p.waitForFunction(() => window.copied && !/宜婚的日子|大利月/.test(window.copied)); // 页面说「分享时不列婚期」
         await save('error');
         reject = false;
+        await p.evaluate(() => { window.copied = ''; });
         await retry.click();
       }
       await copy.click();
-      await p.waitForFunction(() => window.copied && !window.copied.includes('婚期未核对'));
+      await p.waitForFunction(() => window.copied && /宜婚的日子|往后三年/.test(window.copied));
       // 2026-12-16：婚期按选日子逐日等级列具体日子
-      const line = await p.evaluate(() => window.copied.split('\n').find(l => /^(宜婚的日子|往后三年)/.test(l)));
+      const line = await p.evaluate(() => window.copied.split('\n').find(l => /^(最近宜婚的日子|往后三年)/.test(l)));
       assert(line);
       assert.match(await p.locator('.dj-plan').innerText(), /宜婚的日子[\s\S]*(次吉|上吉|平)/);
       await save('ready');

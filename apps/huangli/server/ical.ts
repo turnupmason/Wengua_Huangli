@@ -18,7 +18,9 @@ import { bigSay, yaName } from '../src/domain/remind';
 import { isYa } from '../src/domain/ya';
 import { eveHome } from '../src/domain/callHome';
 import { SHEN, shenDays } from '../src/domain/lunarNext';
+import { jieNote, jieOf } from '../src/domain/jieQuotes';
 
+const SITE = 'https://wengualabs.com/huangli/app/';
 const KINDS = ['moon', 'ya', 'nian', 'jie', 'day', 'god'] as const;
 /** 过年要备东西的几天，前一晚响（r18-30-2）；廿四的南方小年不接着响第二次，廿三那条里写了。 */
 const NIAN = /^(weiya|xiaonian2?|chuxi|chuwu|kaigong|chujiu)$/;
@@ -40,8 +42,8 @@ export function oneADay(days: IcsDay[]): IcsDay[] {
     const head = main ? `${main}${moon ? `（${moon}）` : ''}` : moon;
     const day = of('day')[0];
     return {
-      ...xs[0], title: [head, day && !head.includes(day) ? day : ''].filter(Boolean).join('，'), note: xs.map((x) => x.note).filter((n, i, all): n is string => !!n && !all.some((m, j) => j !== i && (m ?? '').includes(n) && (m !== n || j < i))).join('\n'),
-      hours: xs.find((x) => x.hours)?.hours, url: xs.find((x) => x.url)?.url, quiet: xs.every((x) => x.quiet), ...(xs.some((x) => x.late) && xs.every((x) => x.late || x.quiet) ? { late: true as const } : {}),
+      ...xs[0], title: [head, day && !head.includes(day) ? day : ''].filter(Boolean).join('，'), note: xs.flatMap((x) => x.note?.split('\n') ?? []).filter((n, i, all) => n && !all.some((m, j) => j !== i && m.includes(n) && (m !== n || j < i))).join('\n'),
+      hours: xs.find((x) => x.hours)?.hours, url: xs.find((x) => x.url)?.url, quiet: xs.every((x) => x.quiet), eveAt: xs.find((x) => x.eveAt)?.eveAt, ...(xs.some((x) => x.late) && xs.every((x) => x.late || x.quiet) ? { late: true as const } : {}),
     };
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -54,7 +56,11 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   const z = params.get('zao'), zao = z === '23' || z === '24' ? z : undefined;
   const gods = (params.get('g') ?? '').split(',').filter(Boolean);
   if (ks.includes('god') && (!gods.length || gods.some((g) => !SHEN.some(([n]) => n === g)))) return null;
+  const mt = params.get('mt') ?? ''; // 初一十五前一晚几点说
+  if (mt && !/^([01]\d|2[0-3]):[0-5]\d$/.test(mt)) return null;
   const out: IcsDay[] = [];
+  // 古书里的一句、书名、网址；一年一回的节日节气都带
+  const book = (d: string) => { const k = jieOf(d); return k && jieNote(k, SITE, params.get('lang') === 'zh-Hant'); };
   // 人在国外的，除夕那条写上国内几点开饭、几点跨年，和一次放进去的那份一样（N34f-2）
   const home = (d: string) => { const s = eveHome(d, params.get('tzn') ?? 'UTC'); return s && `${s}。`; };
   // 从昨天起：各地日子差不到一天
@@ -62,17 +68,17 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   for (let i = 0; i < 400; i++) {
     const date = iso(t0 + i * 864e5);
     const f = dayFacts(date);
-    if (ks.includes('moon') && (f.lunarDay === 1 || f.lunarDay === 15)) out.push({ title: f.lunarLabel, date, note: '拜神、上香、吃斋的，这天是正日子。', uid: `moon-${date}` });
+    if (ks.includes('moon') && (f.lunarDay === 1 || f.lunarDay === 15)) out.push({ title: f.lunarLabel, date, note: '拜神、上香、吃斋的，这天是正日子。', uid: `moon-${date}`, ...(mt ? { eveAt: mt } : {}) });
     if (ks.includes('ya') && isYa(f.lunarMonth, f.lunarDay)) out.push({ title: `${f.lunarLabel}${f.lunarLabel.startsWith('腊') && ks.includes('nian') ? '' : `，${yaName(f.lunarLabel)}`}`, date, note: '拜土地公的，香烛供品前一晚备好。', uid: `ya-${date}` });
     const jie = [festOf(f), f.jieqi].filter(Boolean);
-    if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: [festLead(jie, []), jie.includes('除夕') && !ks.includes('nian') && home(date)].filter(Boolean).join('\n') || undefined, quiet: true, uid: `jie-${date}` });
+    if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: [festLead(jie, []), jie.includes('除夕') && !ks.includes('nian') && home(date), book(date)].filter(Boolean).join('\n') || undefined, quiet: true, uid: `jie-${date}` });
   }
   // 过年安排里有、日历库没有的：尾牙、小年、初二到初九（N34-5）
-  if (ks.includes('jie')) for (const s of seasons(iso(t0), true, zao)) if (CN_ONLY.test(s.key) && !(ks.includes('nian') && NIAN.test(s.key))) out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}`, quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
-  if (ks.includes('nian')) for (const s of seasons(iso(t0), true, zao)) if (NIAN.test(s.key)) { const at = s.date < iso(t0 + 400 * 864e5) ? seasonHour(s, hoursOn(s.date, tz).h || undefined) : ''; out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}${at && `${at}。`}${s.key === 'chuxi' ? home(s.date) : ''}`, ...(s.key === 'xiaonian2' ? { quiet: true as const } : {}), uid: `nian-${s.key}-${s.date.slice(0, 4)}` }); }
+  if (ks.includes('jie')) for (const s of seasons(iso(t0), true, zao)) if (CN_ONLY.test(s.key) && !(ks.includes('nian') && NIAN.test(s.key))) out.push({ title: s.name, date: s.date, note: [`老习俗：${s.what}`, book(s.date)].filter(Boolean).join('\n'), quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
+  if (ks.includes('nian')) for (const s of seasons(iso(t0), true, zao)) if (NIAN.test(s.key)) { const at = s.date < iso(t0 + 400 * 864e5) ? seasonHour(s, hoursOn(s.date, tz).h || undefined) : ''; out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}${at && `${at}。`}${s.key === 'chuxi' ? home(s.date) : ''}${book(s.date) ? `\n${book(s.date)}` : ''}`, ...(s.key === 'xiaonian2' ? { quiet: true as const } : {}), uid: `nian-${s.key}-${s.date.slice(0, 4)}` }); }
   if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: x.what ?? `${x.name}神诞` /* 正月初五是迎财神、六月十九是观音成道，不都叫神诞 */, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
   // 每天一句和首页、提醒同一处挑（domain/talk.ts）：没填生日的人打开首页看到哪句，订阅里就写哪句；尾牙、开市那几句订了「初二十六」的才放头一句
-  if (ks.includes('day')) for (const x of mineDays(digestOf(iso(t0), DIGEST_DAYS, tz, leafFor), (d, l) => (/^理发/.test(l) && cutEarly('titou', oftenOf(d, 1, [{ e: 'titou' }], tz).days[0].tiers[0]) ? '平' /* 只有清早能剪的，和首页一样不说 */ : undefined), { days: [], trade: ks.includes('ya') })) { const t = talkOf(x, undefined); out.push({ title: t.t, date: x.d, hours: t.mute ? undefined : x.h, note: `${t.say}${t.mute ? '' : bigSay(x, t.say)}`, url: `https://wengualabs.com/huangli/app/#/today?d=${x.d}`, late: true /* 当天早上 8 点响（r04-31-2）；订阅时手机默认会去掉提醒，要响的自己留着 */, uid: `day-${x.d}` }); }
+  if (ks.includes('day')) for (const x of mineDays(digestOf(iso(t0), DIGEST_DAYS, tz, leafFor), (d, l) => (/^理发/.test(l) && cutEarly('titou', oftenOf(d, 1, [{ e: 'titou' }], tz).days[0].tiers[0]) ? '平' /* 只有清早能剪的，和首页一样不说 */ : undefined), { days: [], trade: ks.includes('ya') })) { const t = talkOf(x, undefined); out.push({ title: t.t, date: x.d, hours: t.mute ? undefined : x.h, note: `${t.say}${t.mute ? '' : bigSay(x, t.say)}`, url: `${SITE}#/today?d=${x.d}`, late: true /* 当天早上 8 点响（r04-31-2）；订阅时手机默认会去掉提醒，要响的自己留着 */, uid: `day-${x.d}` }); }
   const text = icsCalendar(oneADay(out), now, '问卦•黄历');
   return params.get('lang') === 'zh-Hant' ? toFanFor('')(text) : text;
 }

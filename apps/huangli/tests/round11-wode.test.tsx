@@ -49,7 +49,7 @@ describe('我们家的一年', () => {
     expect(at('2027-01-27')[0]).toMatchObject({ title: '奶奶的农历生日', lunar: '腊月二十', kind: 'home' });
     expect(at('2027-01-27')[0].says.join()).toMatch(/周末提前过/);
     expect(at('2027-01-15').map((r) => r.title).sort()).toEqual(['爷爷的忌日', '腊八'].sort());
-    expect(at('2027-02-05')[0]).toMatchObject({ title: '除夕', hour: '贴春联、拜祖先挑 9–11 点' });
+    expect(at('2027-02-05')[0]).toMatchObject({ title: '除夕', hour: '贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑 9–11 点' }); // 32h-4：和首页同一句
     expect(at('2027-01-23')[0]).toMatchObject({ title: '搬家', kind: 'pick' });
   });
   it('犯太岁分立春前后两句；没填生年的不说', () => {
@@ -65,9 +65,9 @@ describe('我们家的一年', () => {
 it('这个月：办了什么、哪天、顺不顺利、问过几件准了几次、解过几个梦；没办事的月份也有', () => {
   const ask = (date: string, hit?: boolean) => ({ q: '甲', date, time: '09:00', gong: '大安', hit });
   const none = { done: [], coming: [], moons: [{ name: '十五', date: '2026-12-23' }, { name: '初一', date: '2027-01-08' }], good: [], asks: [ask('2026-11-30')], dreams: [] };
-  expect(monthRows(TODAY, none)).toEqual([['初一十五', '12月23日十五、1月8日初一']]);
+  expect(monthRows(TODAY, none)).toEqual([['初一十五', '12月23日 十五、1月8日 初一']]);
   expect(monthRows(TODAY, { ...none, done: [{ name: '搬家', date: '2026-12-10', how: '顺利' }, { name: '理发', date: '2026-11-10' }], coming: [{ name: '请客', date: '2026-12-26' }, { name: '腊八', date: '2027-01-15' }], good: ['2026-12-20', '2026-12-28'], chong: { who: '你', days: ['2026-12-25'] }, asks: [ask('2026-12-01', true), ask('2026-12-02', false), ask('2026-12-03')], dreams: [{ q: '蛇', date: '2026-12-05', head: '' }] })).toEqual([
-    ['办过的', '12月10日搬家（顺利）'], ['还有这些', '12月26日请客'], ['初一十五', '12月23日十五、1月8日初一'], ['吉利的日子', '12月28日'], ['冲你的', '12月25日'], ['问过的', '3 件，标过的 2 次里准了 1 次'], ['解过的梦', '1 个'],
+    ['办过的', '12月10日 搬家（顺利）'], ['还有这些', '12月26日 请客'], ['初一十五', '12月23日 十五、1月8日 初一'], ['吉利的日子', '12月28日'], ['冲你的', '12月25日'], ['问过的', '3 件，标过的 2 次里准了 1 次'], ['解过的梦', '1 个'],
   ]);
 });
 
@@ -93,7 +93,7 @@ describe('「我的」页', () => {
     render(<MineView user={null} state="member" />);
     expect(text()).toMatch(/正在取每天的好时辰/);
     fireEvent.click(screen.getByRole('button', { name: '展开全年' }));
-    await waitFor(() => expect(text()).toMatch(/贴春联、拜祖先挑9–11点/));
+    await waitFor(() => expect(text()).toMatch(/贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑9–11点/));
     expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(8);
     expect(screen.getByRole('button', { name: /打印/ })).toBeTruthy();
   });

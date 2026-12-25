@@ -3,7 +3,7 @@
  * 头一个对上的算；eventSearch.ts 在对事项之前先问这里。说法都是平常话，去处都是现成的页面。
  */
 import { CALENDAR_ONLY } from './flags';
-import type { EventId } from './almanacShared';
+import { inChina, type EventId } from './almanacShared';
 import { kaigongSay } from './nearBest';
 import { iso, lunarSay, md, nextDays, nextLunarDay, ymdSay } from './searchDays';
 import { doc, type Go } from './searchTerms';
@@ -14,15 +14,16 @@ export interface Asked { say: string; go: Go[]; hits?: { id: EventId; note?: str
 
 const T = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
 export const BENMING = T('benming', '本命与流年：这一年犯不犯太岁');
-export const SUYAO = T('suyao', '宿曜：这一周哪天对你顺');
+export const SUYAO = T('suyao?week=1' /* 存过生日的打开就出结果，头一行写哪天顺（r25h-3） */, '宿曜：这一周哪天对你顺');
 const HEHE = T('suyao', '宿曜：两人合不合，填两人的生日就有');
 export const QIMING = T('qiming', '起名');
 export const WENCHANG = T('wenchang', '文昌位与考试：书桌放哪边');
 export const FANG: Go = { href: '#/today?to=fang', label: '今天财神、喜神在哪边' };
 const ZUOXIANG = T('zuoxiang', '房子朝向配日子：哪天和家里的朝向合');
-/** 第 17 组在做「我家九宫格」：地址定了，把下面这一行换成 { href: '#/tuisuan/……', label: '我家九宫格：……' }，家里摆设、朝向那几条就排在第一行；没有地址，整行不出。 */
-const JIUGONG = null as Go | null;
-const ROOM = [...(JIUGONG ? [JIUGONG] : []), WENCHANG, FANG, ZUOXIANG];
+const JIU = T('wojia', '我家九宫格：书桌、床头、动工各在哪一边');
+/** 只问书桌的（租房摆家具，不是学生）：进去先说放哪边，考试的日子收起来（r17h-5）。 */
+const DESK = T('wenchang?desk=1', '书桌放哪边');
+const ROOM = [JIU, DESK, FANG, ZUOXIANG];
 const BED = { id: 'anchuang' as EventId, note: '挪床、换床挑哪天' };
 export const JIA: Go = { href: '#/today?jia=1', label: '到「我家」填生日' };
 export const TODAY: Go = { href: '#/today', label: '看今日宜忌' };
@@ -82,9 +83,11 @@ const ASK: Rule[] = [
   // 日本历注（N36-5）。只认单说的「大安」，不拦去大安这类地名
   [/^大安(吉?日)?$|六曜|友引|^先[胜负]日?$|[佛仏][灭滅]|一粒[万萬]倍|不成就日/, (q) => ({ say: `「${q}」是日本历注，这里没有收，照的是中国的老黄历。想知道今天好不好，看今日宜忌；有事要办，选那件事看哪天好。`, go: [...(/一粒|不成就/.test(q) ? [] : [doc('B081', '五、六曜择吉术', '典籍里讲它怎么来的')]), TODAY] })],
   ...LOVE,
-  [/书桌|写字台|学习桌|办公桌|电脑桌|工位|文昌/, () => ({ say: '书桌放房间哪一边，古书看的是「文昌位」，填出生年就有。', go: [WENCHANG] })],
+  [/书桌|写字台|学习桌|办公桌|电脑桌|工位|文昌/, (q) => ({ say: '书桌放房间哪一边，古书看的是「文昌位」，填出生年就有。', go: [/文昌/.test(q) ? WENCHANG : DESK, JIU] })],
   // 收进来的这几十部书没写床头、镜子、绿植怎么摆：直说没有，再给能查的（r17-N1）
-  [/床头(?!柜)/, () => ({ say: '床头朝哪，收进来的古书只讲新婚的床怎么摆，平常睡的床没写。照住着舒服、走动不磕碰来就好。', go: [T('yingqin', '结婚用的床：看婚床怎么摆'), ZUOXIANG], hits: [BED] })], // 和「迎亲方位」一个说法（r17-N8）
+  // 平常睡觉头朝哪，《备急千金要方》写了（和「我家九宫格」一个说法）；新婚的床另看迎亲方位（r17-N8）
+  [/^(?!.*婚床).*(床头|床.{0,2}(朝|怎么|放哪|摆哪|靠哪)|头朝哪|睡觉.{0,3}朝)/, () => ({ say: '平常睡觉，《备急千金要方》说春夏头朝东、秋冬头朝西，别朝北。床不好挪的照旧睡。新婚的床另有摆法。', go: [JIU, T('yingqin', '结婚用的床：看婚床怎么摆')], hits: [{ id: 'anchuang', note: '挪床、换床挑哪天' }] })],
+  [/挂画|供桌|供位|神龛|佛龛|奏书/, () => ({ say: '上香的桌子、挂画，书上说选「奏书」那一边，三年换一边。在你家是哪一边，点了大门朝向就看得到。', go: [JIU], hits: [{ id: 'jisi', note: '上香、祭祖挑哪天' }] })],
   // 书里写过的几样：厕所（《永吉通书》「厕不可对前门、后门……不可近井灶」）、大门（《择吉术》「大门不宜与别人大门正对」「门前有路直冲……设照壁或屏风」）、灶、大门朝向
   [/^(?!.*(?:装修|改|换|修|安|装|建|盖|通)).*(?:厕所|卫生间|洗手间|马桶|浴室).{0,6}(?:对|冲|挨|靠|朝|位置|方位|哪)|(?:对|冲|挨|靠)着?.{0,2}(?:厕所|卫生间|洗手间|马桶)/, () => ({ say: '老书里有一条：盖厕所，不对着前门、后门，也不挨着井和灶。那是说动工盖的时候；住进来改不了的，平时关上门、通通风就好。', go: ROOM, hits: [BED] })],
   [/^(?:我?家)?(?:的)?(?:大门|入户门|家门|门)口?前?.{0,2}(?:对|冲)|路冲|直冲|照壁|影壁/, () => ({ say: '老书里写了：大门不宜正对别人家的大门；门前有路直冲过来的，设一道照壁或屏风。不想动工，门里摆一扇屏风就行。', go: [...ROOM, doc('B083', '相宅与相墓', '典籍里讲房子怎么挑的那一段')], hits: [BED] })],
@@ -97,7 +100,7 @@ const ASK: Rule[] = [
   // 回条消息不是出门（r21-30-2）
   [/[回发]不?[回发]?(他|她|TA|ta|前任|对方)?的?(消息|微信|信息|短信)|联系(他|她|前任|对方)|找(他|她|前任)(聊|说)/, () => ({ say: '黄历不管该不该回，你自己拿主意。想看今天和人打交道顺不顺，填了生日，今日页「今天对你」里有「和人」一格。', go: [{ href: '#/today?me=1', label: '看今天对你' }] })],
   [/[朝坐]向.{0,4}日子|日子.{0,4}[朝坐]向/, () => ({ say: '某一天和家里的朝向合不合，在推算里选朝向、选日子就有。', go: [ZUOXIANG] })],
-  [/风水|[坐朝][东南西北](?!京|安|海|宁)|坐向|朝向|摆设|布局|[东南西北]{1,2}向(?!导|上)|西晒|采光|户型|楼层|顶楼|底楼|[几一二三四五六七八九十\d]楼(?!梯|盘|市|下)|[买住]几层/, () => ({ say: '房子好不好这里不评。能查的是下面几样，都不用动工，租房子也能看。', go: ROOM, hits: [BED] })],
+  [/风水|[坐朝][东南西北](?!京|安|海|宁)|坐向|朝向|摆设|布局|[东南西北]{1,2}向(?!导|上)|西晒|采光|户型|缺角|楼层|顶楼|底楼|[几一二三四五六七八九十\d]楼(?!梯|盘|市|下)|[买住]几层/, () => ({ say: '房子好不好这里不评。能查的是下面几样，都不用动工，租房子也能看。', go: ROOM, hits: [BED] })],
   [/(今[天日]|明[天日]|每[天日]|[本这]周|一周|星期).{0,3}(运势|运气|运程)|(运势|运气|运程).{0,3}(今[天日]|明[天日]|每[天日]|[本这]周|一周)/, () => ({ say: '每天的运气有两处能看：今天宜什么、几点好；填了生日，还能看这一周哪天对你顺。', go: [TODAY, SUYAO] })],
   [/太岁|流年|本命年|运势|运程|年运|转运|改运|运气/, (q, now) => {
     // 十月起说的是下一年的太岁，过了立春才算新一年，直接带到那年 2 月（同 PickView 祈福页那一句，r24-4）
@@ -158,10 +161,21 @@ const ASK: Rule[] = [
 
 /** 年后开工（N02-2）：先说初四到初八照习俗开，不答年前、不答清明。 */
 export const KAIGONG = /(年后|节后|过完年|开年|新年|年初[四五六七八]).{0,2}(开工|开门|开业|开张|开市|开档|复工|营业)|^(开年|开市|开工大吉|开工利是)$/;
+/** 年前放假收工（34h-2）：以前搜「放假」给的是出行、宴客、签约。 */
+export const SHOUGONG = /^(年前|过年|春节|年底)?(厂里|厂子|工厂|厂|店里|店铺|公司|工地|工人)?(什么时候|哪天|几号)?(放假收工|收工放假|放假|停工|收工|歇业|停产|封厂|关厂)(哪天|几号|什么时候|好|日子|的日子)*$/;
 /** 问过年的，先到「过年安排」（N05-3）；剩下的话是另一件事（过年搬家、过年回家）的不算。 */
 const NIAN = /过大?年|春节|新年|新春|除夕|大?年三十|三十晚上?|大年夜|(?:大年|正月|年)初(?:[一二三四五六七八九十]|十[一二三四五])|年廿?[二]?[四五六七八九]|拜年|年货|年夜饭|团[年圆]饭|守岁|洗邋遢/g;
 const NIAN_REST = /快乐|祝福|安排|怎么|如何|拜|神|祖先|祭|祖|办|买|置|备|准|要|做|什么|哪些?|天|几号|是|的|吃|礼仪|规矩|习俗|日子|时间|今年|明年|注意|事项|过|好|去|在|[，。？?、\s]/g;
 const NUM = '一二三四五六七八九十';
+/** 不回家、在国外过年的（N34、r08、N36：那张单子一直没看见）：直接到「一周做一件」。人在国内的，去掉寄东西、时差那几件（solo=1）。 */
+const YEAR = '过(?:大|新|个)?年|春节|新年|除夕|年夜饭', FAR = '国外|海外|异国|外国|他乡|在外|留学|不回[家国去]|没回[家国去]|回不[了去]|(?:自己)?一个人|独自|英国|美国|加拿大|澳洲|澳大利亚|新西兰|日本|韩国|新加坡|欧洲|德国|法国|伦敦|纽约|洛杉矶|多伦多|温哥华|悉尼|墨尔本|东京';
+const AWAY = new RegExp(`(?:${FAR})[^，。]{0,3}(?:${YEAR})|(?:${YEAR})[^，。]{0,3}(?:${FAR})`);
+const weekly = (): Go => (inChina() ? { href: '#/guonian?solo=1', label: '一个人过年：一周做一件' } : { href: '#/guonian', label: '在国外过年：一周做一件' });
+export function away(q: string, now: Date): Asked | null {
+  if (!AWAY.test(q) || /机票|车票|搬家|结婚|旅游|旅行/.test(q)) return null;
+  const eve = nextLunarDay(now, 12, 30);
+  return { say: `${eve ? `除夕是${eve.slice(0, 4)}年${md(eve)}。` : ''}${inChina() ? '年夜饭吃什么、几天的菜、跟家里几点视频，一周做一件，做完点掉。' : '年夜饭约谁、寄东西回家、和家里几点视频，一周做一件，做完点掉。'}`, go: [weekly()] };
+}
 function nian(q: string, now: Date): Asked | null {
   const said = q.match(NIAN);
   if (!said || q.replace(NIAN, '').replace(NIAN_REST, '')) return null;
@@ -171,13 +185,14 @@ function nian(q: string, now: Date): Asked | null {
   const at = nextLunarDay(now, m, d), name = k ? `正月初${k[1]}${k[2]}` : n ? `腊月廿${n[1]}` : eve ? '除夕' : '大年初一';
   return {
     say: `${at ? `${name}是${at.slice(0, 4)}年${md(at)}。` : ''}${eve ? '贴春联、拜祖先、吃团年饭，都照这天办，不用另挑。' : /年货/.test(q) ? '办年货不用挑日子，除夕前买齐就好。' : /拜年/.test(q) ? '拜年从初一起，不用另挑。' : '哪天拜、哪天做什么照老习俗，不用另挑。'}`,
-    go: [GUONIAN, ...(at ? [{ href: `#/today?d=${at}`, label: `${name}那天的宜忌和时辰` }] : [])],
+    go: [inChina() ? GUONIAN : weekly() /* 人在国外的，搜「过年」「除夕」一眼看到那张单子（r32） */, ...(at ? [{ href: `#/today?d=${at}`, label: `${name}那天的宜忌和时辰` }] : [])],
   };
 }
 
 export function askSearch(q: string, now: Date): Asked | null {
   if (KAIGONG.test(q)) return { say: kaigongSay(iso(now)), go: [GUONIAN], hits: [{ id: 'kaiye', said: '年后开工' }] }; // 初四到初八各是几号上面写了；按钮下那行灰字像链接、点不动，去掉（r34-G）
-  const y = nian(q, now);
+  if (SHOUGONG.test(q)) return { say: '厂里、店里年前收工多在尾牙到小年前后，书上没有这一条，不用挑吉日。', go: [GUONIAN], hits: [{ id: 'kaiye', note: '哪天放假收工、哪天请大家吃饭，拜土地公挑几点', said: '放假收工' }] };
+  const y = away(q, now) ?? nian(q, now);
   if (y) return y;
   const c = /搬|婚|嫁|娶|开[业张店]|装修|满月|入宅|入伙|乔迁/.test(q) ? undefined : CHORE.find(([re]) => re.test(q));
   if (c) { const at = (m: number, d: number) => ((x) => (x ? ymdSay(x) : '那一天'))(nextLunarDay(now, m, d)); return { say: c[1](at, q), go: [GUONIAN], ...(c[2] ? { hits: [{ id: c[2] }] } : {}) }; }

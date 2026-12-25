@@ -50,9 +50,9 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
     const line = say(tierLine(day('titou', '2026-12-30', undefined, { gz: '辛巳' }), { jiaWord: '小美', single: true, owners: { 巳: '小美' } }));
     expect(line).toBe('和小美很合，所以更好；不看家里的情况时是「次吉」');
   });
-  it('T1.1 空亡日说人话：「这天是小美出生年的空亡日（古书说办事容易落空）」', () => {
+  it('T1.1 空亡日说人话：「这天是小美出生年的空亡日（老书算小不利）」', () => {
     const line = say(tierLine(day('chuxing', '2026-12-24', undefined, { gz: '辛巳' }), { jiaWord: '小美', single: true, owners: { 巳: '小美' } }));
-    expect(line).toContain('这天是小美出生年的空亡日（古书说办事容易落空）');
+    expect(line).toContain('这天是小美出生年的空亡日（老书算小不利）');
     expect(line).not.toContain('和小美的配合：');
   });
   it('T1.2 k22 出行 12/26：往亡只说一次「和我很合也抵不掉」，不说「降的那一等不被相合抵掉」', () => {
