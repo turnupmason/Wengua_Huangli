@@ -76,7 +76,7 @@ describe('N05-1 开提醒的入口都走同一条路', () => {
     location.hash = '#/tixing?to=moon';
     render(<RemindView />);
     await waitFor(() => expect(text()).toContain('手机还没问过要不要允许通知'));
-    expect(bare(document.querySelector('.remind-switch')!.textContent!)).toBe('初一、十五');
+    expect(bare(document.querySelector('.remind-switch b')!.textContent!)).toBe('初一、十五');
     await tap(/现在就问/);
     await rows(0);
     await waitFor(() => expect(text()).not.toContain('手机还没问过'));
