@@ -262,7 +262,7 @@ async function run() {
   if (list.length) await LN.schedule({ notifications: list.map((n, i) => ({ id: from + i + 1, title: follow(n.title), body: follow(n.body), schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { hash: n.hash, ...(n.daily ? { daily: true } : {}), ...(n.wait ? { wait: n.wait } : {}) } })) });
 }
 
-/** App 启动时挂一次：回到前台、改了提醒、定了日子、改了我家，都重排。 */
+/** App 启动时挂一次：回到前台、改了提醒、定了日子、改了我家，都重排。点通知跳到哪页在 src/main.tsx（不等首屏）。 */
 export function startRemind() {
   if (!hasNativeBridge()) return;
   let t = 0;
@@ -273,9 +273,5 @@ export function startRemind() {
   void birthOn();
   window.addEventListener('online', soon);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
-  void import('@capacitor/local-notifications').then(({ LocalNotifications: LN }) => LN.addListener('localNotificationActionPerformed', (a) => {
-    const hash: unknown = a.notification.extra?.hash;
-    if (typeof hash === 'string' && hash.startsWith('#/')) location.hash = hash;
-  }));
   soon();
 }
