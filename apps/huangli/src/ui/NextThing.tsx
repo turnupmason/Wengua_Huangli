@@ -367,7 +367,7 @@ function DoneCard({ item: { name, date, event, sang }, today, say, away, focus, 
       {gift && <p><a href={giftHash(name, date)}><b>{tidy('谁随了多少，记一笔')}</b><span className="go" aria-hidden="true"> ›</span></a><small>{tidy('下次好还')}</small></p>}
       {again && <TempleNext event={event!} name={name} date={date} today={today} />}
       <AskCut event={event} name={name} at="done" today={today} />
-      {event === 'kaoshi' && !moreAfter({ name, date, event }) && <AfterExam name={name} today={today} />}
+      {event === 'kaoshi' && !score /* 两个月后先问成绩，出了再问回家、开学 */ && !moreAfter({ name, date, event }) && <AfterExam name={name} today={today} />}
       {score ? <PassAsk item={{ name, date, of: name }} today={today} /> : <NextAsk name={name} event={event} date={date} at="done" today={today} />}
       {event === 'kaoshi' && !SCHOOL.test(name) && !score && <NextExam name={name} />}
       {event === 'chuxing' && name !== '返程' && <TripNext date={date} today={today} />}
@@ -664,11 +664,11 @@ export function NextOn({ of = '' }: { of?: string }) {
 function PassAsk({ item, today }: { item: Pick<LineItem, 'name' | 'date' | 'of'>; today: string }) {
   const [st, setSt] = useState<'' | 'out' | 'not'>('');
   if (st === 'not') return <p role="status">{tidy('好，过三天再问一声。')}</p>;
-  if (st) return <><p role="status">{tidy('好，看过就先歇一歇。')}</p><NextMian name={item.of!} /><NextOn of={item.of} /></>;
+  if (st) return <><p role="status">{tidy('好，看过就先歇一歇。')}</p><NextMian name={item.of!} /><AfterExam name={item.of!} today={today} /><NextOn of={item.of} /></>;
   return (
     <div className="next-thing">
       <p>{tidyUser(`${/成绩|结果/.test(item.of!) ? item.of! : `${item.of}成绩`.replace('出成绩成绩', '出成绩')}`.replace(/出(成绩|结果)$/, '$1') + '出了没有？')}</p>
-      <div className="home-acts"><button type="button" onClick={() => { putAsk(`${item.of}|${item.date}`, `wait|${plus(today, 3)}`); setSt('not'); }}>还没出</button>{(['out'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setSt(k); }}>出了</button>)}</div>
+      <div className="home-acts">{(['out'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setSt(k); }}>出了</button>)}<button type="button" onClick={() => { putAsk(`${item.of}|${item.date}`, `wait|${plus(today, 3)}`); setSt('not'); }}>还没出</button></div>
     </div>
   );
 }

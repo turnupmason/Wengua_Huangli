@@ -200,7 +200,7 @@ export function PickedDays({ today, onPick }: { today: string; onPick: (e: Event
 /** 「搬家还有 12 天」：那个数字用宋体放大，一眼看见（29批-界面 H）；行高不变。 */
 const bigN = (s: string) => { const m = /^(.*)还有 (\d+) 天$/.exec(s); return m ? <>{tidy(m[1])}<span className="alm-nw">还有 <i>{m[2]}</i> 天</span></> : tidy(s); };
 /** 还欠一步的那一行：点了去办，「不用了」就收。箭头和字包在一起，窄屏断行不落单。 */
-export const OwedRow = ({ href, say, no, yes }: { href: string; say: string; no: () => void; yes?: () => void }) => <p className="today-next today-picked"><a href={href}><span>{tidyUser(say)}<span className="go" aria-hidden="true"> ›</span></span></a> {yes && <button type="button" className="is-quiet" style={{ flex: 'none' }} onClick={yes}>放好了</button>}<button type="button" className="is-quiet" style={{ flex: 'none', color: 'var(--mo-3)', fontWeight: 400 }} onClick={no}>不用了</button></p>;
+export const OwedRow = ({ href, say, no, yes }: { href: string; say: string; no: () => void; yes?: () => void }) => <p className="today-next today-picked"><a href={href}><span>{tidyUser(say)}<span className="go" aria-hidden="true"> ›</span></span></a> {yes && <button type="button" className="is-quiet" style={{ flex: 'none', marginLeft: 'auto', marginRight: 16 }} onClick={yes}>放好了</button>}<button type="button" className="is-quiet" style={{ flex: 'none', border: 0, color: 'var(--mo-3)', fontWeight: 400 }} onClick={no}>不用了</button></p>;
 /** 自家办完酒席，三天内留一行：谁随了多少，记一笔（N19g-1：请客那天没空开手机，过后一个字不提）。刚在上面答「顺利」的那张卡里有同一句，这回先不出。 */
 function OwedGift({ today }: { today: string }) {
   const [x, set] = useState(() => { const v = giftDue(today, 3); return v && readAsk().gift !== v.date && !(asks(v.name) && !v.how) ? v : undefined; });
