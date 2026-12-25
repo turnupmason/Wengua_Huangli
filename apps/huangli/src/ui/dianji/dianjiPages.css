@@ -84,9 +84,9 @@
 .app .dj-md .dj-hit:is(h2, h3, h4, h5, h6) { box-shadow: inset 3px 0 0 var(--jin); padding-left: 10px; }
 /* 排版一套表：宋体只有 400、600（正文里的四级以下小标题原是 700）；标黄的圆角 4 */
 .dj-md h4, .dj-md h5, .dj-md h6 { font-weight: 600; }
-.dj-md mark, .dj-hits mark { border-radius: 4px; }
-mark.is-from { border-start-start-radius: 0 !important; border-end-start-radius: 0 !important; } /* 一个词排版时分在两小块里（Markdown.tsx highlight）：接缝那边不收圆角，看着还是一段 */
-mark.is-to { border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; }
+.dj-md mark, .dj-hits mark { border-radius: 4px; padding: 0 2px; margin: 0 -2px; } /* 底色比字宽一线，字的位置不动 */
+mark.is-from { padding-left: 0 !important; margin-left: 0 !important; border-start-start-radius: 0 !important; border-end-start-radius: 0 !important; } /* 一个词排版时分在两小块里（Markdown.tsx highlight）：接缝那边不收圆角，看着还是一段 */
+mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; }
 /* 阅读条上的当前小节：窄屏、大字时原来一行切成「…」，改成最多两行（条高不变） */
 .dj-reading > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 /* 320 宽超大字、左边又有「‹ 今日」时只剩两个字宽，写不下小节名：不写 */

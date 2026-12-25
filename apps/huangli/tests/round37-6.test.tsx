@@ -634,6 +634,10 @@ describe('第四轮：书里的字一个不改，只动排法（真机走查）'
       await waitFor(() => expect(seen.at(-1)).toBe('MARK')); // 先把表带过来，再到那一行标黄的字
     } finally { Element.prototype.scrollIntoView = was; Element.prototype.getBoundingClientRect = box; }
   });
+  it('「甲子年」「丙午月」「庚子时」不从中间断', () => {
+    const nw = [...render(<p>{tidyBook('比如今年是甲子年，那个月是丙午月，生在庚子时的人怎么看都行')}</p>).container.querySelectorAll('.alm-nw')].map((e) => bare(e.textContent));
+    for (const w of ['甲子年', '丙午月', '庚子时']) expect(nw.some((t) => t.includes(w))).toBe(true);
+  });
   it('整理者的口头话「，只作参考」不出来，前后的话不动', () => {
     expect(cleanText('民间风俗，只作参考。', {}, true)).toBe('民间风俗。');
     expect(cleanText('p251（书页 229）· 益后 · 续世（血忌）· 九神总论', {}, true)).toBe('益后 · 续世（血忌） · 九神总论');
