@@ -78,7 +78,7 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
   return (
     <>
       <span className={`zh-in${text ? '' : ' is-empty'}`}>
-        <input ref={inp} {...p} type={bare ? 'text' : type} {...(bare ? { placeholder: `如 ${LIKE[type]}`, autoComplete: 'off' } : {})} aria-invalid={bad || p['aria-invalid']} value={draft ?? v}
+        <input ref={inp} {...p} type={bare ? 'text' : type} {...(bare ? { placeholder: p.placeholder ?? `如 ${LIKE[type]}`, autoComplete: 'off' } : {})} aria-invalid={bad || p['aria-invalid']} value={draft ?? v}
           onChange={(e) => typed(e.target.value)} onBlur={(e) => { settle(); p.onBlur?.(e); }} onKeyDown={(e) => { if (e.key === 'Enter') settle(); p.onKeyDown?.(e); }} />
         <span ref={out} className="zh-in-show" aria-hidden="true">{text || EMPTY[type]}</span>
       </span>

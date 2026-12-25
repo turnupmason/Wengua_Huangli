@@ -19,6 +19,9 @@ export function GiftsView() {
   const [due] = useState(() => (hashParam('w') ? undefined : giftDue(today, 30))); // 刚办完酒席、一笔还没记的，从哪里进来都先选好那一回（N19g-1）
   const [who, setWho] = useState(''), [got, setGot] = useState(true), [n, setN] = useState(''), [what, setWhat] = useState(() => WHAT.find((w) => w === (due ? giftOf(due.name) : hashParam('w'))) ?? WHAT[0]), [date, setDate] = useState(() => ((d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today ? d : today))(due?.date ?? hashParam('d') ?? ''));
   const [msg, setMsg] = useState(''), [open, setOpen] = useState('');
+  // 记过几位的，进来多半是翻一翻：名单在前，表收着；带着哪一回来的（办完酒席）照旧先记
+  const [form, setForm] = useState(() => rows.length < 3 || !!due || !!hashParam('w') || !!hashParam('d')), [find, setFind] = useState(''), owes = rows.filter((x) => x.owe).length;
+  const shown = [...rows].sort((a, b) => Number(!!b.owe) - Number(!!a.owe)).filter((x) => x.who.includes(find.trim()));
   const name = who.trim(), num = n.trim() ? Number(n.normalize('NFKC').replace(/[,\s元块]/g, '')) /* 全角数字、「1,000」「500元」也认 */ : undefined;
   const save = () => {
     if (!name) return setMsg('写一下是谁。');
@@ -34,7 +37,8 @@ export function GiftsView() {
     <div className="home-days guonian">
       <h1>人情账</h1>
       <p>{tidy('谁送了多少、我回了多少，下次随礼、包红包前翻一翻。')}</p>
-      <section className="home-days is-card">
+      {!form && <div className="home-acts"><button type="button" className="is-main" onClick={() => setForm(true)}>＋ 记一笔</button></div>}
+      {form && <section className="home-days is-card">
         <div className="home-form">
           <div className="home-acts" role="group" aria-label="收的还是送的"><button type="button" aria-pressed={got} onClick={() => setGot(true)}>收到的</button><button type="button" aria-pressed={!got} onClick={() => setGot(false)}>送出的</button></div>
           <label><span>谁</span><input value={who} maxLength={12} placeholder="如：二姨、阿强" onChange={(e) => setWho(e.target.value)} /></label>
@@ -45,10 +49,12 @@ export function GiftsView() {
           <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>
           {msg && <p role="status">{tidyUser(msg)}</p>}
         </div>
-      </section>
+      </section>}
       {rows.length > 0 && <section className="home-days is-card">
-        <h2>{tidy(`一共 ${rows.length} 位`)}</h2>
-        <ul className="home-rows">{rows.map((x) => (
+        <h2>{tidy(`一共 ${rows.length} 位${owes ? `，${owes} 位还没回` : ''}`)}</h2>
+        {rows.length > 8 && <div className="home-form is-bare"><label><span>找一个人</span><input value={find} maxLength={12} onChange={(e) => setFind(e.target.value)} /></label></div>}
+        {!shown.length && <p role="status">{tidyUser(`没有记过「${find.trim()}」。`)}</p>}
+        <ul className="home-rows">{shown.map((x) => (
           <li key={x.who}><span><b>{tidyUser(x.who)}</b><small>{tidy(say(x))}</small>
             {open === x.who && x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${yr(g.date)}${mdOf(g.date)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`删掉${mdOf(g.date)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
             <button type="button" aria-expanded={open === x.who} aria-label={`${open === x.who ? '收起' : '看'}${x.who}的`} onClick={() => setOpen(open === x.who ? '' : x.who)}>{open === x.who ? '收起' : '细看'}</button></li>

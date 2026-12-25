@@ -227,7 +227,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app :is(.alm-jia-cal, .alm-jia-eight, .alm-jia-who, .alm-place-pick) button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); box-shadow: none; }
 .app :is(.alm-jia-body input, .alm-jia-body select, .alm-jia-place input) { height: 48px; border-radius: 10px; background: var(--leaf); border-color: var(--rule-2); font-size: var(--fs-md); }
 .app :is(.alm-jia-body input, .alm-jia-body select):focus { border-color: var(--mo); box-shadow: 0 0 0 3px var(--zhu-soft); }
-.app .alm-jia-fine > summary { color: var(--mo); text-decoration: underline; text-underline-offset: 3px; }
 .app .alm-jia-add { border-style: dashed; border-color: var(--rule-2); color: var(--mo); border-radius: 10px; }
 .app .alm-jia-place { background: var(--leaf); border-style: solid; border-color: var(--rule); }
 .app .alm-jia-ok { min-height: 48px; }
