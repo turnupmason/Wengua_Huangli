@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
 import { springSkip } from '../domain/nearBest';
+import { dayOf } from '../domain/familyDays';
 import { zhiRange } from '../domain/hourSay';
 import { dayName } from '../domain/countdown';
 import { dayReason, softMonth } from '../domain/decisive';
@@ -108,8 +109,8 @@ export const lastMonth = (): string => readLast().m ?? '';
 export const lastEvent = (): EventId | undefined => { const { e } = readLast(); return EVENT_LIST.find((v) => v.id === e)?.id; };
 /** 理发改天这一句跟谁说（N18-P、L01-EE、r02-Q）：还没看过哪件事的，看过、定过理发的；只看别的事的不念叨。 */
 export const caresHair = (): boolean => { const { e, n } = readLast(); return !e || e === 'titou' || !!n?.titou || !!readPicked().titou?.length; };
-/** 一件事都没问过、「常看」也没自己留着理发的：理发改天只在周六说，不天天念（N13g-4）。 */
-export const askedNone = (): boolean => !readLast().e && !readPicked().titou?.length && !(localStorage.getItem('huangli.often') ?? '').includes('"titou"');
+/** 一件事都没问过、「常看」也没自己留着理发的：理发改天只在周六说，不天天念（N13g-4）；头一天来的照说（L01）。 */
+export const askedNone = (): boolean => (localStorage.getItem('huangli.shun.from') ?? '9') < nowClock().day && !readLast().e && !readPicked().titou?.length && !(localStorage.getItem('huangli.often') ?? '').includes('"titou"');
 /** 他查过、定过、放进「常看」的那几件：点名说「开业另挑日子」的只说这几件（r03h-3：开网约车的，一个月听了十二回开业）。 */
 export const askedOnes = (): ((x: EventId) => boolean) => { const { e, n, b } = readLast(), p = readPicked(), o = localStorage.getItem('huangli.often') ?? ''; return (x) => x === e || !!n?.[x] || !!b?.[x] || !!p[x]?.length || o.includes(`"${x}"`); };
 /** 首页「接着看」说哪件（N02-6、N05-9）：看过的三天以内，一件最多出三天。 */
@@ -219,7 +220,7 @@ export interface PickChange { event: EventId; date: string; name: string; from: 
 const TIER = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 自己挑得动日子的几件，才说「有更早的」。 */
 const EARLIER = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'anchuang', 'qiyue']);
-const md = (d: string) => `${daysTo(d, nowClock().day) < 365 ? '' : `${Number(d.slice(0, 4))}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+const md = (d: string) => dayOf(d, nowClock().day);
 /**
  * 定好的日子（给 list，或自己读）按现在的「我家」重算，哪几天和定的时候不一样（D-0039）。头一次见到的一天只记下等级，不算变。
  * 不替人改日子；看过了点「知道了」用 keepChange 记成新的。

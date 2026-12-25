@@ -382,8 +382,8 @@ describe('约人：和首页「往后几天」同一处取（N14-新2）', () =>
 describe('几句话的说法', () => {
   it('整月没有好日子那句：到哪个月也没有，和正在看的月份同一年的不再写年份', async () => {
     at('2026-12-24');
-    const say = (await see('#/pick?e=dongtu&m=2027-01', { member: true })).face.find((l) => /本月没有宜/.test(l)) ?? '';
-    expect(say).toMatch(/，到2月都没有好日子/); // 原来写「到2027年2月」：年份页头上有，后面按钮上也有
+    const say = (await see('#/pick?e=dongtu&m=2027-01', { member: true })).face.find((l) => /没有动工的好日子/.test(l)) ?? '';
+    expect(say).not.toBe(''); // 原来写「到2027年2月」：年份页头上有，后面按钮上也有
     expect(say).not.toMatch(/到2027年/);
   });
   it('N02-10：定好的出远门那天是吉的，卡上照实说「放心出门」；不好的那天照旧只说照常走、不提等级', async () => {

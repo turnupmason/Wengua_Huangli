@@ -100,8 +100,8 @@ describe('择吉专页（第三十三批重做）', () => {
 
 describe('朋友点开的分享链接：黄历没下载完、没有脚本时也看得懂', () => {
   it('写哪天、什么事、好不好，一个主按钮，再给一页不用脚本的', () => {
-    const h = appPage(new URL('https://x/s/kaiye/2027-02-09'))!.html, body = h.split('<body>')[1];
-    for (const x of ['朋友发给你的日子：开业', '2027年2月9日（周二）', '>大凶<', '/huangli/app/#/pick?e=kaiye&amp;m=2027-02&amp;d=2027-02-09', '/huangli/zeri/kaiye']) expect(body).toContain(x);
+    const h = appPage(new URL('https://x/s/kaiye/2026-12-25'))!.html, body = h.split('<body>')[1];
+    for (const x of ['朋友发给你的日子：开业', '2026年12月25日（周五）', '>大凶<' /* 原拿正月初四当例子：那天照习俗开工，不再先说大凶（round40-7b） */, '/huangli/app/#/pick?e=kaiye&amp;m=2026-12&amp;d=2026-12-25', '/huangli/zeri/kaiye']) expect(body).toContain(x);
     expect(body.match(/class="btn"/g)).toHaveLength(1);
     expect(appPage(new URL('https://x/s/today/2026-12-25'))!.html).toContain('朋友发给你的黄历');
   });
@@ -123,7 +123,8 @@ describe('过节那天分享「今日」（7.07，走查 r38h）', () => {
   const title = (d: string) => /<title>([^<]*?) · 问卦/.exec(appPage(new URL(`https://x/s/today/${d}`))!.html)![1].split('黄历：')[1];
   it('标题先说节日，不拿「大事另挑日子」去发；平常日子照旧', () => {
     expect(title('2026-12-25')).toBe('圣诞节，和家里人、朋友聚一聚');
-    expect(title('2027-02-06')).toBe('春节，拜年、走亲戚照常');
+    expect(title('2027-02-06')).toBe('大年初一，拜年、派红包，见面说句吉利话'); // 和今日页首句同一句（1b27881e 起）
+    expect(title('2027-02-07')).toMatch(/^正月初二，走亲戚、回娘家/);
     expect(title('2027-09-15')).toBe('中秋，赏月、吃月饼、一家团圆');
     expect(title('2026-12-31')).toBe('大事另挑日子，平常事照常');
   });
