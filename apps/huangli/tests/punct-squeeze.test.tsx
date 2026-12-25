@@ -1,4 +1,5 @@
 // 2026-12-21 标点挤压：相邻全角标点收半个字，文字不变
+import { readdirSync, readFileSync } from 'node:fs';
 import { render } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { Nw, squeeze, tidy } from '../src/ui/tidy';
@@ -7,12 +8,15 @@ it('收尾括号、句读在前收右半；开括号在后收左半；文字不�
   const t = '纳采（过大礼）、安床，「好」。另说（《玉匣记》）';
   const { container } = render(<p>{tidy(t)}</p>);
   expect(container.textContent).toBe(t);
-  expect([...container.querySelectorAll('.pq-r')].map((x) => x.textContent).join('')).toBe('），」》');
+  expect([...container.querySelectorAll('.pq-r')].map((x) => x.textContent).join('')).toBe('）」》');
   // 开括号一律收左半：前面是字的（「采（」「说（」）先补半格再收，行中间抵消、折到行首就顶到左边线；前面是标点的（「，「」「（《」）直接收
   expect([...container.querySelectorAll('.pq-l')].map((x) => x.textContent).join('')).toBe('（「（《');
   expect([...container.querySelectorAll('.zh')].map((x) => x.nextElementSibling?.textContent?.[0]).join('')).toBe('（（');
-  // 收尾接开括号（Chrome 不自己挤）另标 pq-x：Chrome 收它，WebKit 收后面那个开括号
-  expect([...container.querySelectorAll('.pq-x')].map((x) => x.textContent).join('')).toBe('，'); // 「，「」
+});
+it('2026-12-24：各家浏览器同一套——关掉 Chrome 自己的挤压，样式里不再分浏览器写两份', () => {
+  const css = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.css')).map((f) => readFileSync(`src/${f}`, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  expect(css.match(/text-spacing-trim[^;}]*/g)).toEqual(['text-spacing-trim: space-all']);
+  expect(css).toMatch(/html \{ text-spacing-trim: space-all; \}/);
 });
 it('行首的开括号：不断行的块以括号打头时，补的半格在块外面；整句头一个字是括号的另记', () => {
   const { container } = render(<p>{tidy('今天还能用：巳时、未时（9–11、13–15 点，大吉）')}</p>);

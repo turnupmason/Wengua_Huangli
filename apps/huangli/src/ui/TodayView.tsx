@@ -322,16 +322,16 @@ export function pastRecommendations(pick: { zhi: string }[], hour: number) {
 /** 好时辰一句：括号段、逗号后的短句、「13–15点」这类钟点各自不拆（不出现「出｜远门」「（辰｜巳未时）」「13–｜15点」），其余照常折行。 */
 // 钟点连同前后的字整段不拆（「好时辰：22:10 交小寒」「22:10 至 23:00 可用」）：否则在半角空格处折行，第一行只剩「好时辰：22:10」。
 // 用不断行的 span，不把空格换成 NBSP（复制、读屏的文字不变）
-const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s，；。（]+)?)/;
+const TIME_RUN = /((?:好时辰：)?\d{1,2}:\d{2}(?: 至 \d{1,2}:\d{2})?(?: [^\s，；。（]+)?[，；。]?)/;
 // 「22:10 至 23:00 可用」整段不拆在超大字号、320 宽时正好占满一行，把后面的「›」挤到下一行（2026-12-14 自查）：可以在「至」后面换行
-const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.replace(/ 至 /g, ' 至\n').split('\n').flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{x}</span>]) : keepParen0(seg, k)));
+const keepParen = (t: string) => t.split(TIME_RUN).flatMap((seg, k) => (k % 2 ? seg.replace(/ 至 /g, ' 至\n').split('\n').flatMap((x, i) => [...(i ? [' '] : []), <span key={`t${k}-${i}`} className="alm-nw">{squeeze(x)}</span>]) : keepParen0(seg, k)));
 const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).flatMap((x) => cutAfter(x, '，；')).flatMap((x) => x.split(/(?=（)/)).filter(Boolean).map((p, i, a) => {
   const lead = (j: number) => a[j]?.[0] === '（' && j > 0 && !/[，；、：。\s]$/.test(a[j - 1]);
-  const x = lead(i) ? <><span className="pq-l">（</span>{p.slice(1)}</> : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
-  const pad = lead(i + 1) && <span className="zw zh" />; // 补的半格跟在前一块里面：前一块不拆行又差不多占满一行时（320 宽超大字），半格单放会掉到下一行行首，括号就不顶边了
+  const l = lead(i) && <span key="l" className="pq-l">（</span>, body = l ? p.slice(1) : p; // 括号折到行首时顶到左边线（同 tidy 的做法：前面补半格，括号收左半）
+  const pad = lead(i + 1) && <span key="p" className="zw zh" />; // 补的半格跟在前一块里面：前一块不拆行又差不多占满一行时（320 宽超大字），半格单放会掉到下一行行首，括号就不顶边了
   // 长的一块（「平常办事挑辰时、巳时、未时」13 个字）原样放，会折成「未｜时」：时辰名连后面的顿号各自不拆
-  const long = (s: string) => s.split(/([子丑寅卯辰巳午未申酉戌亥]{1,4}时[、，；]?)/).map((t, j) => (j % 2 ? <span key={j} className="alm-nw">{t}</span> : t));
-  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{x}{pad}</span> : tuck([...(typeof x === 'string' ? long(x) : [x]), pad])}</Fragment>;
+  const long = (s: string) => s.split(/([子丑寅卯辰巳午未申酉戌亥]{1,4}时[、，；]?)/).map((t, j) => (j % 2 ? <span key={j} className="alm-nw">{t}</span> : <Fragment key={j}>{squeeze(t)}</Fragment>));
+  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{l}{squeeze(body)}{pad}</span> : tuck([l, ...long(body), pad])}</Fragment>;
 });
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {

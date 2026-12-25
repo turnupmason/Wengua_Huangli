@@ -248,9 +248,9 @@ describe('全部展开、面包屑、回去', () => {
     await waitFor(() => expect(btn.textContent).toBe('全部收起'));
     expect(btn.getAttribute('aria-busy')).toBe('false');
   });
-  it('面包屑书名打头的书名号单独一格，旧机型上收半格；上一页由 App 传进来，不在公共文件里自己听', () => {
+  it('面包屑书名打头的书名号单独一格，收半格；上一页由 App 传进来，不在公共文件里自己听', () => {
     expect(view).toMatch(/<span className="dj-q0">\{book\.title\[0\]\}<\/span>/);
-    expect(css).toMatch(/@supports not \(text-spacing-trim: normal\) \{ \.app \.dj-crumb \.dj-q0 \{ display: inline-block; line-height: normal; margin-inline-start: -0\.5em; \} \}/);
+    expect(css).toMatch(/\n\.app \.dj-crumb \.dj-q0 \{ display: inline-block; line-height: normal; margin-inline-start: -0\.5em; \}/);
     expect(readFileSync(resolve('src/domain/dianji.ts'), 'utf8')).not.toMatch(/hashchange|cameFrom/);
     expect(readFileSync(resolve('src/ui/App.tsx'), 'utf8').match(/<DianjiView key=\{nav\} hash=\{route\.hash\} from=\{from\.current\}/g)?.length).toBe(2);
     expect(view).toMatch(/history\.state\?\.djFrom as string \| undefined\) \?\? `#\$\{prev\}`/); // App 传的是去掉 # 的那段，这里补上
