@@ -66,7 +66,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
   it('撕页、常看、详情、文昌位的接法：先说照常去考', () => {
     expect(goAnyway('kaoshi')).toBe('考试、面试的日子是定的，照常去考'); // 第十一轮 D-0039：钟点由页面接在后面
     const common = src('ui/AlmanacLeaf.tsx');
-    expect(common).toMatch(/const go = [^\n]*goAnyway\(event\);/); // 平的考试、入职也只说照常去（N01-4）
+    expect(common).toMatch(/const go = [^\n]*goAnyway\(event, '', goName\);/); // 平的考试、入职也只说照常去（N01-4）
     expect(common).toMatch(/\) : go \? \(/);
     expect(common).toContain('elseSay(tier, event');
     expect(src('ui/TodayView.tsx')).toMatch(/考试的日子是定的，照常去考\$\{member && [^}]*'，点它挑时辰'/ /* 第十轮复测 p01-N2：时辰会员才看得到，免费不说 */) // 第九轮 iOS 终版：收成一行;
