@@ -4,7 +4,7 @@
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MAX_DAY, nowClock } from '../domain/almanacShared';
-import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, cellSay, forMeLine, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
+import { KINDS, KIND_NAME, allSlow, bestDay, bestSay, cellSay, sayOn, shortSay, slowTo, weekLine, weekPicks, type ForMe as Day, type Item, type Kind } from '../domain/forMe';
 import { busyOn, homeNow, noLittle } from '../services/digest';
 import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
@@ -151,28 +151,28 @@ export function AskBirth({ onDone, onClose }: { onDone: () => void; onClose?: ()
   );
 }
 
-/** 宜忌下面：明天一句、往后几天约人这些事挑哪天；往后 7 天免费，会员看往后 30 天、家里每个人。只在看今天的时候出。up：明天那几件已经提到最上面（晚上 9 点以后）。 */
-export function ForMeAhead({ member = false, onDay, up = false, top = '' }: { member?: boolean; onDay: (d: string) => void; up?: boolean; /** 上面那行「明天周三：…」，说过的半句这里不再说（31d-4） */ top?: string }) {
+/** 「往后几天」一行：约人、买东西这些事挑哪天；点开是往后 7 天那张表（会员 30 天、家里每个人），「这一周怎么安排」也从这里进。只在看今天的时候出。up：晚上，明天那几件已经提到最上面。 */
+export function ForMeAhead({ member = false, onDay, up = false }: { member?: boolean; onDay: (d: string) => void; up?: boolean }) {
   const { me, jia } = useWho();
   const today = nowClock().day, tm = plus(today, 1);
-  const { days } = useDays(me?.birth, today, 8, jia);
+  const { days, failed } = useDays(me?.birth, today, 8, jia);
   const [open, setOpen] = useState(false);
   const ta = useTa(), key = days ? `meet8:${me?.birth}:${today}:${JSON.stringify([jia, ta])}` : null;
   const met = useRemote(key, () => meetOf(days!));
-  if (!me || askSide(jia) || me.birth > today || !days || tm > MAX_DAY) return null;
+  if (!me || askSide(jia) || me.birth > today || tm > MAX_DAY) return null;
   // 从明天挑起：跳过明天的话，明天就能剪头发却写「理发挑下周三」，和「这一周」打架
   // 刚剪过、定了哪天剪的，不再叫理发（r02-1、L03-4）；坐月子的不说约人出门（L05-6）
   const cut = eventState('titou', today);
-  const best = up ? undefined : bestOf(days[0], days);
+  const best = up || !days ? undefined : bestOf(days[0], days);
   const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
   // 头一个合适的，后面有更好的一起说；和「今天和 TA」、提醒同一处（services/meet.ts）
   const meet = met.dataKey === key ? met.data?.days.find((d) => d > today && !busyOn(today, d)) : undefined, better = met.data?.best.find((d) => d > today && !busyOn(today, d));
-  const week = homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
+  const week = !days || homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
     <div className="fm-ahead go-rows">
-      {days[1] && !up && <button type="button" onClick={() => onDay(tm)}><b>明天对{me.name}</b><span>{withGo((days[1].chong ? `冲${me.name}，` : '') + forMeLine(days[1], '明天').slice(2, -1).replace(/：[^；]*/g, (x) => (nowClock().h >= 18 || top.includes(x.slice(1)) ? '' : x)) /* 晚上首句已经说了那半句（r01e-7） */)}</span></button>}
-      {week && <a href="#/zhou"><b>往后几天</b><span>{withGo(week)}</span></a> /* 上下几行都能点，这行也进「这一周」（N37-5） */}
-      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}><b>往后 {member ? 30 : 7} 天</b>{withGo('哪天顺')}</button>
+      {/* 「明天对你」「往后几天」「往后 30 天」「这一周」四行都是往后看，并成这一行（r31h-2、1.33）；没算好先只写行头 */}
+      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}><b>往后几天</b><span>{week || failed || met.data || met.error ? withGo(week || '哪天顺') : <span className="go" aria-hidden="true"> ›</span>}</span></button>
+      {open && <a href="#/zhou">{withGo('这一周怎么安排')}</a>}
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}
     </div>
   );

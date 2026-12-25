@@ -25,8 +25,6 @@
 .app :is(.go-rows > :is(a, button), .week-go, .leaf .ta-add) .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
 .app :is(.go-rows > *, .week-go > span, .leaf .ta-add) > b { margin-right: .5em; font-weight: 600; }
 .app .go-rows > [aria-expanded='true'] .go { rotate: 90deg; }
-.app .today-next.go-rows { display: block; padding-block: 0; }
-.app .today-next.go-rows > :first-child { border-top: 0; }
 
 /* 每页的大标题：一样的字号、字重，和下面卡片左边对齐 */
 .app :is(.remind-page, .home-days) > h1 { margin: 4px 0 0; padding: 0; font: 600 var(--fs-2xl)/1.3 var(--hd); letter-spacing: 0.04em; color: var(--mo); }
@@ -40,7 +38,7 @@
 .app .leaf-hours > .is-next { padding-right: calc(var(--fs-sm) * 3 + 24px); }
 
 /* 分享那几颗排满一行，剩下的一颗自己占一行 */
-@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-ask { padding-block: 10px; } .app .today-main > .leaf ~ *, .app .today-page > .today-side { margin-top: 4px; } }
+@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-main > .leaf ~ *, .app .today-page > .today-side { margin-top: 4px; } }
 @media (max-width: 680px) and (max-height: 770px) { .app .today-main > .leaf ~ * { margin-top: 9px; } .app .today-page > .today-side { margin-top: 8px; } }
 
 /* 日期一行：左右箭头、几号周几、「看周六」 */
@@ -52,7 +50,6 @@
   /* 宜忌：印章在上，事项用满一栏，老叫法接在后面不另起一行；两颗「展开」都在栏底，一样高 */
   .app .today-page .leaf-yiji > :is(.is-yi, .is-ji) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px; padding: 8px 6px 6px 14px; }
   .app .today-page .leaf-yiji > .is-yi { padding-left: 16px; }
-  .app .today-page .leaf > .leaf-yiji > .leaf-below { padding-inline: 16px; }
   /* 没有宜的日子上下排：「宜」和那句话并一行，忌的几件排两列 */
   .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji { padding-left: 16px; }
   .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }

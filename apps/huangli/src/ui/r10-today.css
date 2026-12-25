@@ -48,16 +48,9 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf .leaf-extra a { display: inline-block; padding: 4px 0; color: inherit; text-decoration: none; }
 @media (hover: hover) { .app .leaf .leaf-extra a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .app .leaf .leaf-chong-top ~ .leaf-extra { text-align: left; }
-.app .leaf .leaf-below { padding-block: 10px; }
-.app .leaf .leaf-below:empty { display: none; }
 .app .leaf .leaf-fang { min-height: 48px; margin: 0; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
 
-.app .leaf .leaf-fang-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: -10px; border-top: 1px solid var(--rule); }
-.app .leaf .leaf-fang-row > .leaf-extra { margin: 0; }
-.app .leaf .leaf-fang-row > button { min-width: 44px; margin-left: auto; padding-right: 3px; text-align: right; color: var(--mo); font-weight: 600; }
 
-/* 其余时辰收起（p02-5） */
-/* 「要避开的时辰」原来是一行带下划线的小字，紧挨着的「在海外的点这里换」是带 › 的一行：两个都是点开看，一个样（redesign.css 那一组） */
 
 /* 明天、接着看、提醒（第十轮 p39-1、D-0038）：一行一件，和最近的好日子同一样式 */
 .app .today-next a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -65,7 +58,8 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* —— 第十轮复测 J 组 —— */
 /* 明天、接着看：宜忌正下面第一行，一件一行，44 高（p39-1、p33-N4） */
 /* 晚上 9 点以后先给明天的那张（D-0042，L02-1） */
-.app .today-page .leaf.today-tm { margin-bottom: 14px; padding: 6px 16px; }
+.app .today-page .leaf:is(.today-tm, .today-own) { padding: 6px 16px; }
+.app .today-page .today-tm { margin-bottom: 14px; }
 .app .today-tm > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */
 /* 胎神那句和「冲属鼠」同字号（p14-N2） */
@@ -75,7 +69,12 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 时辰盘「长途避」（p07-6） */
 .app .zl-clock li .zl-now.is-far { position: static; transform: none; max-width: 100%; margin: 0 0 1px; padding: 0 3px; border-radius: 4px; background: transparent; color: var(--xiong); font-size: var(--fs-xs); line-height: 1.2; box-shadow: inset 0 0 0 1px currentColor; }
 /* 其余事项里的丧葬、农事、养殖（p03-6） */
-.app .leaf-rest-grp > summary { display: flex; align-items: center; min-height: 44px; color: var(--mo-2); font: var(--fs-md) var(--sn); cursor: pointer; }
+.app .leaf-rest-grp { margin: 0 16px; border-top: 1px solid var(--rule); }
+.app .leaf-rest-grp > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding-right: 3px; list-style: none; font: var(--fs-md)/1.5 var(--sn); cursor: pointer; }
+.app .leaf-rest-grp > summary::-webkit-details-marker { display: none; }
+.app .leaf-rest-grp > summary::after { content: '›'; color: var(--mo-3); }
+.app .leaf-rest-grp[open] > summary::after { rotate: 90deg; }
+.app .leaf-rest .leaf-rest-grp > dl { padding: 0 0 12px; }
 /* 神诞那行也点得着：点按区 44 高（p40-N1） */
 .app .leaf .leaf-extra a { position: relative; z-index: 1; }
 .app .leaf-body > .leaf-extra:not(.leaf-foryou) > a::after { content: ''; position: absolute; inset: -16px 0 0; } /* 往上占年月日那行的空（点不了的字），下面的标签不挡它 */
