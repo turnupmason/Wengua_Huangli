@@ -11,7 +11,7 @@ const land = (href: string) => {
   const u = new URL(href);
   let to = '';
   const html = appPage(new URL(u.pathname.replace('/huangli/app', '') + u.search, 'https://x.y'))!.html;
-  new Function('location', /<script>([\s\S]*?)<\/script>/.exec(html)![1])({ pathname: u.pathname, search: u.search, hash: u.hash, replace: (x: string) => { to = x; } });
+  new Function('location', 'navigator', /<script>([\s\S]*?)<\/script>/.exec(html)![1])({ pathname: u.pathname, search: u.search, hash: u.hash, replace: (x: string) => { to = x; } }, { serviceWorker: { controller: {} } }); // 装过外壳的马上走；头一回的等 App 下齐，见 round40-8-first
   return Object.fromEntries(new URLSearchParams(to.split('?')[1]));
 };
 const P = { v: '上吉', v0: '次吉', off: '480', b: '午', g: '子', hs: '未戌', w: '午2', h: 'T1.Y2', j: '1', r: RULESET.version, s: 'AbCdEfGhIjKlMnOpQrStUv' };
