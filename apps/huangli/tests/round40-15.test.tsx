@@ -102,9 +102,10 @@ describe('盘面', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     on = 0; felt = [];
-    const [add, off] = [window.addEventListener.bind(window), window.removeEventListener.bind(window)];
-    vi.spyOn(window, 'addEventListener').mockImplementation((t: string, ...a: never[]) => { if (/orientation/.test(t)) on++; add(t, ...(a as [never])); });
-    vi.spyOn(window, 'removeEventListener').mockImplementation((t: string, ...a: never[]) => { if (/orientation/.test(t)) on--; off(t, ...(a as [never])); });
+    for (const [name, n] of [['addEventListener', 1], ['removeEventListener', -1]] as const) {
+      const real = window[name].bind(window) as (...a: unknown[]) => void;
+      vi.spyOn(window, name).mockImplementation(((...a: unknown[]) => { if (/orientation/.test(String(a[0]))) on += n; real(...a); }) as never);
+    }
     vi.stubGlobal('Capacitor', { nativePromise: (_: string, __: string, o: { kind: string }) => { felt.push(o.kind); return Promise.resolve(); } });
   });
 
@@ -118,6 +119,14 @@ describe('盘面', () => {
     expect([say(), felt.length]).toEqual(['这边就是正东，面朝这边坐', 1]);
     face(104);
     expect([say(), sr()]).toEqual(['财神在正东，往左转一点', '']);
+  });
+
+  it('头一下读数就写对，不先闪「正北 0°」；要找正北时不误报对上、不误震', () => {
+    open({ aims: [{ mark: '财', name: '财神', at: '正北' }] });
+    tilt(180);
+    expect([say(), $('.luo-mid')!.textContent]).toEqual(['财神在正北，转过身去', '正南午 · 180°']);
+    face(180);
+    expect([sr(), felt]).toEqual(['', []]);
   });
 
   it('350 转到 20：盘一路顺着转，不倒着转一大圈', () => {
@@ -152,6 +161,16 @@ describe('盘面', () => {
     await act(async () => void open({ grant: Promise.resolve(false) }));
     expect(on).toBe(0);
     expect([say(), $('.luo-tip')!.textContent]).toEqual(['没让用方向，罗盘转不了', '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。']);
+  });
+
+  it('安卓听绝对方向的那个事件；不允许的，说到网站设置里开', async () => {
+    vi.stubGlobal('ondeviceorientationabsolute', null);
+    const { unmount } = open();
+    act(() => { window.dispatchEvent(Object.assign(new Event('deviceorientationabsolute'), android(88, 40))); vi.advanceTimersByTime(900); });
+    expect(say()).toBe('这边就是正东，面朝这边坐');
+    unmount();
+    await act(async () => void open({ grant: Promise.resolve(false) }));
+    expect($('.luo-tip')!.textContent).toBe('想再开：在浏览器的网站设置里，允许这个网站用传感器，再点一次。');
   });
 
   it('切到后台、关掉都停止监听，回来接着听', () => {

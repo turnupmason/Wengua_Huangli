@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { tidy } from '../../tidy';
+import { CompassGo } from '../../CompassGo';
 import { gzOfYear, usePlace, useJia, yearGz } from '../../../services/jia';
 import { menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
@@ -145,7 +146,7 @@ export default function AnzaoTool() {
                 head={sayGood ? `${ran.year}年安灶：灶口朝${kou}，灶宜放在${goodG.join('、')}${extra.length ? `，另有 ${extra.length} 小格也可以` : ''}` : `${ran.year}年安灶：灶口朝${kou}；${avoidG.join('、')}大多不宜`}
                 say={`${String(zaoYear(nowParts().date)) === ran.year && !nowParts().date.startsWith(ran.year) ? `还没到立春（${cn(lichunDay(res.year + 1))}），眼下装灶还算${ran.year}年。` : ''}说的是${ran.year}年在${ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子'}（大门朝${menXiang(res.shan).dir}）安灶。灶口朝哪边每年轮换；灶放哪一方只看房子朝向，年年一样。${sayGood && extra.length ? `另外可以的小格：${words(extra)}，见下面「整张方位图」。` : ''}`}
                 rows={[
-                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small></>],
+                  ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small><CompassGo title="罗盘" aims={[{ mark: '灶', name: '灶口要朝的一边', at: kou, where: `正${kou}`, done: '灶口朝这边' }]}>{`打开罗盘，看正${kou}在哪边`}</CompassGo></>],
                   sayGood ? ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的地方宜忌不一，在下面点一下方位看")}</small></>] : ['宜放的方位', <>{nw(goodOnly.map(dirOf))}</>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
                   ['避开的日子', <>{nw(cnDays(avoid, nowParts().date))}<small>{tidy(`从${from.slice(0, 4) === nowParts().date.slice(0, 4) ? cn(from) : cnY(from)}起两个月里的${z ? '，含冲女主人的日子' : '；填上女主人出生年，还能列出冲她的日子'}`)}</small></>],
