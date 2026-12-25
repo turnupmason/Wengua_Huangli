@@ -68,12 +68,12 @@
 }
 @media (min-width: 681px) { .pro-list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .pro-list ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.pro-check { display: flex !important; align-items: center; gap: 8px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
+.pro-check { display: flex !important; align-items: center; gap: 8px; min-height: 44px; font: var(--fs-md)/1.4 var(--sn); color: var(--mo); }
 .pro-check input { width: 22px; height: 22px; }
 .pro-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.4em), 1fr)); gap: 0 12px; margin: 12px 0 0; padding: 0; border: 0; font-size: var(--fs-md); } /* 勾选的几件两列对齐；原来跟着字数排，第二列上下错开 */
 .pro-items legend { padding: 0 0 6px; font: 600 var(--fs-md) var(--sn); color: var(--mo); }
 .pro-items > :is(.pro-acts, .pro-why) { grid-column: 1 / -1; }
-.pro-pending { margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--rule); color: var(--jin); font: 600 var(--fs-xs)/1.6 var(--sn); font-style: normal; }
+.pro-pending { align-self: center; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--rule); color: var(--jin); font: 600 var(--fs-xs)/1.6 var(--sn); font-style: normal; }
 .pro-count { margin: 8px 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .pro-count b { font: 600 var(--fs-xl)/1 var(--hd); color: var(--mo); }
 .pro-cands { list-style: none; margin: 0; padding: 0; }
@@ -235,8 +235,8 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-delask p { margin: 0 0 8px; }
 .pro-delask button, .pro-undo button { min-height: 44px; margin-right: 8px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
 .pro-delask button.is-danger { border-color: var(--xiong); background: var(--xiong); color: var(--on-ji); font-weight: 600; }
-.pro-undo { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--rule); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
-.pro-undo button { margin: 0 0 0 8px; }
+.pro-undo { position: sticky; top: calc(var(--app-safe-top) + 69px); z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; /* 从单子底下删的，回到列表可能还停在下面：撤销跟着走，看得见 */ padding: 8px 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.12); font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.app .pro-undo button { flex: none; margin: 0; font: 600 var(--fs-md) var(--sn); }
 
 /* 两日比较：窄屏上下排（第三轮 n4：390 宽仍两栏，字断行） */
 @media (max-width: 560px) {
@@ -341,11 +341,11 @@ div.pro-warn li + li { margin-top: 4px; }
 .print-sheet.ps-red::before { content: ''; position: absolute; inset: 6mm; border: 1.2pt solid rgba(40, 10, 5, 0.6); outline: 0.5pt solid rgba(40, 10, 5, 0.6); outline-offset: -3.6pt; pointer-events: none; }
 .print-sheet.ps-red { position: relative; }
 /* 落款：哪天择的、馆号、择日师接成一栏，盖章处跟在名字后面，靠下；空出来的地方均分在各件事之间，不全留在左边 */
-.pro-print .print-sheet .ps-red-body .ps-seal { margin-inline-start: 4mm; vertical-align: middle; border-color: rgba(40, 10, 5, 0.6); color: rgba(40, 10, 5, 0.45); font-size: 15pt; letter-spacing: 0; }
+.pro-print .print-sheet .ps-red-body .ps-seal { margin-inline-start: 4mm; vertical-align: middle; border-color: rgba(40, 10, 5, 0.6); color: rgba(40, 10, 5, 0.45); font-size: 1.35em; letter-spacing: 0; }
 .ps-red-body > :is(.ps-red-item, footer) { margin-block-start: auto; }
 .ps-red-item:last-child { border-left: 0; } /* 分两页的，前一页末尾不留一道线 */
 .ps-red-body :is(.ps-by, .ps-shop) { text-align: end; }
-.ps-red-body .ps-by small { font-size: max(0.71em, 11px); }
+.ps-red-body .ps-by small { font-size: max(0.71em, 9pt); }
 .ps-red-body .ps-shop { font-size: max(0.83em, 12px); }
 .ps-red-body .ps-to { font-size: 1.3em; }
 .ps-red-body .ps-nb { white-space: nowrap; } /* 做七：一个「七」和它那天不拆到两栏 */
@@ -583,6 +583,7 @@ div.pro-warn li + li { margin-top: 4px; }
 /* v10-N2：一天都没有时数字用灰，按钮各占一行 */
 .pro-count.is-none b { color: var(--mo-3); }
 .app .pro-page .pro-card > button.pro-later { display: block; }
+.app .pro-page .pro-card > button.pro-later:has(+ details) { margin-bottom: 8px; }
 .app .pro-page a.pro-later { display: inline-flex; align-items: center; text-decoration: none; }
 /* p17-1：定日后的时辰、下一项 */
 .app .pro-page .pro-hour-head { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }

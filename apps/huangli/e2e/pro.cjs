@@ -41,7 +41,7 @@ async function freePro(page, ctx) {
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
-  await field(page, '从哪个月起').fill(month);
+  await field(page, /从哪个月起|婚期大概几月/).fill(month);
   await page.getByRole('group', { name: '大门朝哪边' }).getByRole('button', { name: '南', exact: true }).click();
   await field(page, '宅主生日').fill('1990-05-01');
   const lock = page.locator('.pro-page .alm-lock');
@@ -70,7 +70,7 @@ async function freePro(page, ctx) {
   await newKe(m, 'text=新建：入宅日课');
   await field(m, '馆号').fill('某某堂');
   await field(m, '师傅署名').fill('某师傅');
-  await field(m, '从哪个月起').fill(month);
+  await field(m, /从哪个月起|婚期大概几月/).fill(month);
   await field(m, '看几个月').selectOption('2');
   await m.uncheck('.pro-items label:has-text("安床") input');
   const rz = card(m, '入宅');
@@ -126,7 +126,7 @@ async function freePro(page, ctx) {
   assert((await field(page, '新娘（女方）生年').locator('option').nth(1).textContent()).includes('年生'), '生年下拉带公历年份');
   await page.uncheck('label:has-text("打印双方生肖") input');
   await field(page, '新郎（男方）生肖').selectOption('巳');
-  await field(page, '从哪个月起').fill('2028-03'); // 1.34.0（D-0031）：2027-03 起三个月嫁娶已没有能用的日子
+  await field(page, /从哪个月起|婚期大概几月/).fill('2028-03'); // 1.34.0（D-0031）：2027-03 起三个月嫁娶已没有能用的日子
   assert((await field(page, '看几个月').locator('option').count()) === 6, '看几个月最多 6 个月（第五轮裁决 37，G-53）');
   await field(page, '看几个月').selectOption('3'); // 女属牛、男属蛇：2028 年 3–5 月嫁娶有 5 月 6 日、18 日
   // 纳采：接「订婚定亲」，有规则候选
@@ -228,7 +228,7 @@ async function freePro(page, ctx) {
   await newKe(page, 'text=新建：入宅日课');
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
-  await field(page, '从哪个月起').fill('2027-03'); // 第三十批：原来写 2026-12，坐子山那个月只有 12月24日一天能办，太险
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-03'); // 第三十批：原来写 2026-12，坐子山那个月只有 12月24日一天能办，太险
   await field(page, '看几个月').selectOption('1');
   assert((await page.locator('label:has-text("女方）生肖")').count()) === 0, '入宅日课不问生肖');
   await page.uncheck('.pro-items label:has-text("安床") input');
@@ -261,7 +261,7 @@ async function freePro(page, ctx) {
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '客户称呼').fill('某某商行（虚构）');
   await page.check('label:has-text("打印客户称呼") input');
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-03');
   await field(page, '看几个月').selectOption('1');
   // 第六轮根因：后一件从前一件之后最近的好日子排起，第一张就是最近的
   let kyPrev = '';
@@ -358,7 +358,7 @@ async function freePro(page, ctx) {
   await field(page, '馆号').fill('某某堂');
   await field(page, '师傅署名').fill('某师傅');
   await field(page, '电话').fill('000-0000');
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-03');
   await field(page, '看几个月').selectOption('1');
   await page.uncheck('.pro-items label:has-text("安床") input');
   const own = card(page, '入宅');
@@ -411,7 +411,7 @@ async function freePro(page, ctx) {
   await page.check('label.pro-check:has-text("安葬") input');
   await field(page, '房子坐山').selectOption('子');
   await field(page, '坟背靠的方向').selectOption('卯');
-  await field(page, '从哪个月起').fill('1901-01');
+  await field(page, /从哪个月起|婚期大概几月/).fill('1901-01');
   await field(page, '看几个月').selectOption('1');
   await card(page, '竖造').locator('.pro-count').waitFor();
   assert((await card(page, '竖造').locator('.pro-count').textContent()).includes('都已经过去了'), '1901-01 起看：说日子已经过去，不说「诸书合看」');
@@ -423,7 +423,7 @@ async function freePro(page, ctx) {
   await newKe(page, 'text=新建：建房安葬日课');
   await page.click('text=改成自己家用');
   await page.check('label.pro-check:has-text("安葬") input');
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-03');
   await field(page, '看几个月').selectOption('2');
   const az = card(page, '安葬');
   await az.locator('.pro-count').waitFor();
@@ -444,7 +444,7 @@ async function freePro(page, ctx) {
   await newKe(page, 'text=新建：开业开店日课');
   await page.click('text=改成自己家用');
   for (const t of ['签约交易', '装修开工', '拜神入伙', '开业开张']) await page.check(`.pro-items label:has-text("${t}") input`);
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-03');
   await field(page, '看几个月').selectOption('2');
   let prev = '';
   for (const t of ['签约', '装修开工', '拜神入伙', '开张']) {
@@ -478,7 +478,7 @@ async function freePro(page, ctx) {
   assert(await page.locator('#pro-baby').evaluate((el) => { const r = el.getBoundingClientRect(); return document.activeElement === el || (r.top >= 0 && r.bottom <= innerHeight); }), '未填生日仅提示一次，点击返回生日栏');
   assert((await card(page, '满月酒').locator('.pro-cands li').count()) === 0, '宝宝日课没填生日不列候选');
   await field(page, '宝宝生日').fill('2027-02-10'); // 虚构；满月 2027-03-11，百日 2027-05-20
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-03');
   await field(page, '看几个月').selectOption('2');
   const my = card(page, '满月酒');
   await my.locator('.pro-cands li').first().waitFor();
@@ -509,7 +509,7 @@ async function freePro(page, ctx) {
   await newKe(page, 'text=新建：婚嫁日课');
   await field(page, '新娘（女方）生肖').selectOption('卯');
   await field(page, '新郎（男方）生肖').selectOption('辰');
-  await field(page, '从哪个月起').fill('2027-03');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-03');
   await field(page, '看几个月').selectOption('6');
   const ac8 = card(page, '安床');
   await ac8.locator('.pro-cands li').nth(1).waitFor();
@@ -537,7 +537,7 @@ async function freePro(page, ctx) {
   await page.locator('.alm-jia-birth', { hasText: '宅主生日' }).locator('input[type=date]').first().fill('1992-05-01');
   await page.locator('.alm-jia-birth', { hasText: '女主人生日' }).locator('input[type=date]').first().fill('1994-05-01');
   await page.check('label.pro-check:has-text("以女主人为主") input');
-  await field(page, '从哪个月起').fill('2027-01');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2027-01');
   await field(page, '看几个月').selectOption('2');
   await card(page, '入宅').locator('.pro-count').waitFor();
   await card(page, '入宅').locator('label:has-text("定日期") input[type=date]').fill('2027-01-23');
@@ -556,7 +556,7 @@ async function freePro(page, ctx) {
   await page.click('button.pro-back');
   // 越界：起始月 2099-12 看 3 个月，只查 2099-12，不说「连不上」
   await newKe(page, 'text=新建：入宅日课');
-  await field(page, '从哪个月起').fill('2099-12');
+  await field(page, /从哪个月起|婚期大概几月/).fill('2099-12');
   await field(page, '看几个月').selectOption('3');
   await card(page, '入宅').locator('.pro-count').waitFor();
   const edge = await page.textContent('.pro-page');

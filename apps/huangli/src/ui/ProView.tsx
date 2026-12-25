@@ -719,7 +719,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {saveErrNote}
       {trash && (
         <p className="pro-undo" role="status">
-          已删除{trash.home ? '单子' : '委托'}「{trash.client || KE_TYPES[trash.type].label}」（编号 {trash.id}）。
+          <span>{tidyUser(`已删除${trash.home ? '单子' : '委托'}「${orderWho(trash) || KE_TYPES[trash.type].label}」。`)}</span>
           <button type="button" onClick={() => { if (update(trash)) { keepSheet(trash); setTrash(null); } }}>撤销</button>
         </p>
       )}
@@ -1464,7 +1464,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {c.type === 'baobao' && birthInputs('宝宝生日（排期前必填，存草稿可跳过）', 'zhu')}
           <div className="pro-span">{/* 从哪个月起、看几个月：一行两格 */}
           <label>
-            <span>{c.type === 'marriage' ? '婚期大概几月（从哪个月起看）' : '从哪个月起'}</span>
+            <span>{c.type === 'marriage' ? '婚期大概几月起' : '从哪个月起'}</span>
             <DateBox type="month" min={FIRST_MONTH} max={LAST_MONTH} value={c.from} onChange={(e) => e.target.value && set({ from: clampMonth(e.target.value) })} />
           </label>
           <label>
@@ -3112,7 +3112,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
       <article className={`print-sheet${kind === 'master' ? ' ps-check' : ` ps-client ps-card${home ? ' ps-home' : ''}${mourn ? ' ps-mourn' : ''}${fit === 'long' ? ' ps-long' : ''}`}${many ? ' ps-many' : ''}${items.length <= 2 && fit !== 'tight' ? ` ps-big${items.length === 1 ? ' ps-one' : ''}` : ''}${fit === 'tight' ? ' ps-tight' : ''}`} ref={sheetEl} data-fit={fit || undefined} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
         <header>
           <p className="ps-office">{tidyUser(v.office)}</p>
-          <h1>{title}{kind === 'master' && <><wbr /><span className="alm-nw">（核对单）</span></>}</h1>
+          <h1><span className="alm-nw">{title}</span>{kind === 'master' && <><wbr /><span className="alm-nw">（核对单）</span></>}</h1>
           {/* 第三十三批 4：「致某某」自己一行，后面一块一块排，折行只在块与块之间（原来「新郎属狗（戊戌年／生）」折在括号里） */}
           {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{tidyUser(x)}</span></Fragment>)}</p>}
           {sequence && <p className="ps-meta">{tidy(sequence)}</p>}
