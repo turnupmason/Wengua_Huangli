@@ -6,9 +6,10 @@ import { calSays, hushDay, thenOf } from '../services/nextAsk';
 import { hasNativeBridge } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
+import { HUSH, isSecret } from '../domain/secret';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { loadStore } from '../services/jia';
-import { markCal } from '../services/picked';
+import { comingDates, markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
 /** iPhone、iPad 上只有 Safari 点日历文件会直接弹出系统「添加到日历」（2026-12-22 模拟器 iPhone 17 实测）；App、桌面图标打开的、别的浏览器和微信里不行，走系统分享。 */
@@ -47,12 +48,15 @@ async function addMany(days: IcsDay[]): Promise<string | null> {
 /**
  * 把日历文件交给手机（第十轮 F2-1）。返回要告诉用户的一句话；取消不提示。
  */
-export async function deliverIcs(days: IcsDay[], name: string): Promise<string> {
+export async function deliverIcs(days: IcsDay[], name0: string): Promise<string> {
   try {
     const say = (d: IcsDay): IcsDay => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) });
-    const list = days.map((d) => ({ ...say(d.every ? d : hushDay(d, pickOf(d.url).ev?.id)), ...(isLate(d) ? { late: true as const } : {}) }));
+    const hid = days.map((d) => (d.every ? d : hushDay(d, pickOf(d.url).ev?.id)));
+    const list = hid.map((d) => ({ ...say(d), ...(isLate(d) ? { late: true as const } : {}) }));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) { if (native) haptic(/^没/.test(native) ? 'bad' : 'ok'); return native; }
+    // 标题写着「你记下的事」的，下载的文件、那句回话也不写真名（r24h-5：「文件」App 里、下载提示上旁人看得见「辞职.ics」）
+    const name = hid.some((d) => d.title === HUSH) && (hid.length < 2 || isSecret(name0)) ? HUSH : name0;
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
     const one = list.length === 1 ? list[0] : undefined, n = [one?.ahead || []].flat(), some = list.some((d) => d.morning), all = list.every((d) => d.morning);
     const at = list[0]?.every ? `每天${list[0].every} 8 点` /* L06g-1 */ : !one && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : !one && some && !all ? '前一天晚上 8 点或者当天上午 10 点' : !one && !some && list.every((d) => d.ahead) ? '每个日子提前几天和前一天晚上 8 点' /* r36f-6 */ : one?.late ? (one.at ? '当天提前 2 小时' : '当天早上 8 点') : `${one?.monthly ? '每月' : ''}${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}${all ? '当天上午 10 点' /* r06-32-5 */ : `前一天晚上 8 点${one?.dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}`}${one?.then ? '、第二天上午 10 点' : ''}`;
@@ -119,7 +123,8 @@ function pickOf(url = '') {
 export function keepFromUrl(url = '', name = ''): string {
   const { ev, d } = pickOf(url);
   const e = ev?.id;
-  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  // 年后开工、辞职记在自己那一格：已经有这一天的不另记一份（34h-1：换一天只换掉一份，旧的那天还在倒数）
+  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d) || comingDates('').some((x) => x.name === name && x.date === d)) return '';
   // 办过的不算；领证和婚礼是两件事
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   const next = /^该理发了/.test(name); // 下回剪的，不是把这回换掉

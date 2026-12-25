@@ -251,3 +251,55 @@ describe('出行（p04-N6）', () => {
     expect(bare(document.body.textContent!)).not.toContain('请先选出门的日子');
   });
 });
+
+describe('古书论日：四离、四绝分开说，和今日页同一句（第 9 组交来）', () => {
+  it.each([['2026-12-21', '冬至的前一天叫「四离」', '四绝'], ['2027-02-03', '立冬的前一天叫「四绝」', '四离']])('%s', async (d, say, no) => {
+    open('riqi');
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: d } });
+    await press('测算');
+    await until(/大忌日/);
+    const row = [...document.querySelectorAll('.dj-ans dt')].find((x) => x.textContent === '大忌日')!.nextElementSibling!.textContent!;
+    expect(bare(row)).toContain(say);
+    expect(row).not.toContain(no);
+  });
+});
+
+describe('搜「书桌」进来（r17h-5）', () => {
+  it('先答书桌放哪边；考试的日子收起来，不出「可以这样用」；分享只说书桌', async () => {
+    jia({ single: true, birth: '1991-08-15' });
+    location.hash = '#/tuisuan/wenchang?desk=1';
+    open('wenchang');
+    await until(/书桌放正北那一边/); // 1991 辛未年，文昌在子
+    expect(document.querySelector('.dj-ans-say')!.textContent).toMatch(/^站在家里或自己房间正中/);
+    expect(document.querySelector('.dj-todo')).toBeNull();
+    expect(bare(document.querySelector('.dj-ans')!.textContent!)).not.toMatch(/挑日子|考试那天/);
+    location.hash = '';
+  });
+});
+
+describe('出行：往后荐的好日子躲开冲你的那天（D-0047 第 130 条）', () => {
+  it('荐的那天的日支不冲本人生年', async () => {
+    jia({ single: true, birth: '1996-06-15' }); // 属鼠，冲午
+    open('chuxing');
+    fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2026-12-27' } });
+    await press('看出行');
+    await until(/能改就改到/);
+    const days = [...bare(document.querySelector('.dj-ans-head')!.textContent!).split('能改就改到')[1].matchAll(/(\d+)月(\d+)日/g)].map((m) => `${m[1] === '12' ? 2026 : 2027}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`);
+    expect(days.length).toBeGreaterThan(0);
+    for (const d of days) expect(dayGz(d)[1], d).not.toBe('午');
+  });
+});
+
+it('真 iPhone 上没填的日期框自己没宽度：小六壬「哪天出结果」那格给了宽（19 项空日期框里只有它靠框撑）', () => {
+  expect(src('src/ui/dianji/toolResults.css')).toMatch(/\.xl-when \.zh-in \{ width: /);
+});
+
+it('合婚：折叠里各法的叫法、次序和结论表一样', async () => {
+  jia({ ...TWO, wed: true });
+  open('hehun');
+  await press('测算');
+  await until(/各种合婚法怎么说/);
+  const rows = [...document.querySelectorAll('.dj-ans dt')].map((x) => bare(x.textContent!));
+  const heads = [...document.querySelectorAll('.dj-plan-item h4')].map((x) => bare(x.textContent!).split(/[（：]/)[0]);
+  expect(heads.slice(0, 5)).toEqual(rows.slice(0, 5));
+});

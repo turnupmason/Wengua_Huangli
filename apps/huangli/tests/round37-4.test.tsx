@@ -43,7 +43,7 @@ describe('古书论日：《四民月令》的原文不缺字、不成残片', (
     expect(dong['教育']).toBe('研水冻，命幼童读《孝经》、《论语》、篇章，入小学');
     const si = yueling(2027, 5, 10); // 四月
     expect(si['蚕织']).toMatch(/^立夏节后，蚕大食；/);
-    expect(si['园圃']).toMatch(/^可种生薑（立夏节后）；/);
+    expect(si['园圃']).toMatch(/^可种生姜（立夏节后）；/);
     expect(yueling(2027, 8, 6)['买卖']).toBe('可粜大小豆；籴麦'); // 七月
     expect(yueling(2027, 3, 12)['农耕']).toContain('可种稙禾、大豆、苴麻、胡麻'); // 二月：原书被小注隔开的一句接回去
     expect(yueling(2027, 3, 12)['酿造']).toBe('色变白，将落，可收为𨡭酱、䤅酱');

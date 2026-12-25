@@ -76,7 +76,7 @@ function why(h: Hit, book: string) {
 
 export default function GuanshaTool() {
   const [jia] = useJia();
-  const [now] = useState(nowParts);
+  const now = nowParts();
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
   const k0 = kids[kids.length - 1];
   /** 「我家」里填的预产期：还没出生的不查。 */
@@ -156,7 +156,6 @@ export default function GuanshaTool() {
               say={say}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                ...(hits.length ? [['对上的关', <>{`${hits.length} 个`}<small>{tidy('都是小时候多照看的意思，下面逐个说')}</small></>] as [string, ReactNode]] : []),
                 res.bz.tZhi ? ['出生时刻', <>{PERIOD[res.bz.tZhi].split(/(?=（)/).map((x, i) => (i ? <span key={i} className="alm-nw">{x}</span> : x)) /* 括号里的不拆：320 宽超大字折成「下／午）」 */}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />
@@ -180,7 +179,7 @@ export default function GuanshaTool() {
                 ...(grown ? [] : ['孩子身体上有什么事，听医生的。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
-            <ShareBar key={JSON.stringify(ran)} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
+            <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
             <More title="两部古书怎么说">
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法，和寿命、健康没有关系。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>

@@ -1,12 +1,30 @@
 /** 过年安排要问服务器的两样：每天的好时辰（和每天一句同一处算）、年前哪几天宜理发、搬家、出远门（和常看、选日子同一处算，按「我家」）。 */
 import type { EventId } from '../domain/almanacShared';
-import { gap } from '../domain/familyDays';
+import { shareBase } from '../domain/calendarShare';
+import { eveHome } from '../domain/callHome';
+import { gap, plus } from '../domain/familyDays';
+import { rowSay, type Guonian } from '../domain/guonian';
+import type { IcsDay } from '../domain/ics';
+import { EVE_FAR, eveFar, type Season } from '../domain/season';
 import { goodDays, type GoodDay } from './goodDays';
 import { homeNow } from './digest';
-import { eventState, healing, justCut } from './homeLine';
+import { eventState, healing, justCut, readAsk, readDailyCal } from './homeLine';
 import type { Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 
+/** 过年安排放过手机日历了没有（按哪一年的春节记）。 */
+export const nianPut = (g: Pick<Guonian, 'spring'>) => readAsk()['历年'] === g.spring.slice(0, 4);
+/**
+ * 过年安排放进手机日历的几条。点回来停在那一件上（k）。除夕前 35 天先说一声，头一声不用等到腊八（N34）。
+ * 每天一句（前一晚那种）已经放到那天的，那晚它会说过节，这条只列着、不再响（N34h-3）；反过来的在 pickedIcs.ts dailyIcs。
+ */
+export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Record<string, string | undefined>, today: string): IcsDay[] {
+  const far = plus(g.eve, -EVE_FAR), said = readDailyCal(), url = (k: string) => `${shareBase()}#/guonian?k=${k}&from=cal`;
+  return [
+    ...(far > today ? [{ title: `离除夕还有 ${EVE_FAR} 天`, date: far, morning: true, note: eveFar(!!eveHome(g.eve)), url: url('far') }] : []),
+    ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: rowSay(s, hours[s.date], eveHome(s.date)), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
+  ];
+}
 export const BEFORE: [EventId, string][] = [['titou', '理发'], ['banjia', '搬家'], ['chuxing', '出远门']];
 
 /** 还要挑的那几件：搬完了的不再列搬家（16g-B）；做七没完的不推理发，自己定了的照写（N26-2）。 */

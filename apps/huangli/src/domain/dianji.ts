@@ -28,14 +28,14 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
-export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
+export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui', 'wojia']);
 /** 每天能免费用几次（D-0038 第 1 条、D-0039）；不在里面的每项一共 1 次。改次数只改这里，说法跟着变（TOOL_FREE、trialNote、freeTag）。 */
-export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1 };
+export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1, wojia: 1 };
 export const DAILY_TOOLS = new Set(Object.keys(DAILY_COUNT));
 /** 每天免费的里头，这几样当天可以随便改、随便重看，不再扣（第十轮复测 p02-N3；第十一轮 r01-1：眼跳填错时辰就要付钱；宿曜从今日页点进来不扣）。 */
-export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */]);
+export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */, 'wojia' /* 这个月、下个月的图天天看；再往后的月份在页里给会员 */]);
 /** 免费能用几次，一句说全：推算首页、开通页同一句。 */
-export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期天天免费；其余每项免费 1 次，当天随便改`;
+export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期、我家九宫格天天免费；其余每项免费 1 次，当天随便改`;
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function trialMap(): Record<string, number | string> {
   try {
@@ -244,7 +244,25 @@ export const bookHref = (name: string, ev?: string, monthZhi?: string): string |
   const at = EVENT_IN.find(([, , evs]) => has(evs));
   const m = monthZhi ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(monthZhi) : -1;
   const s = id === 'B018' ? ev && (at?.[0] ?? '十三、用事吉日总表') : id === 'B013' ? ev && (at?.[1] ?? '十二月逐日宜忌') : id === 'B015' ? m >= 0 && `${DONG_MONTH[m]}：${DONG_JIE[m]}）` : id === 'B050' ? JIANGYI_IN.find(([, evs]) => has(evs))?.[0] : ev && SAID_IN[id];
-  return `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
+  return goBook(id, s || '');
+};
+const goBook = (id: string, s: string) => `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
+/** 「为什么」「出处」里引到书的那一句，落到书里讲它的那一节：[书, 那一句里有这几个字, 节名]（r26h；标题都在，tests/round40-1 核对）。 */
+export const SAY_IN: [string, RegExp, string][] = [
+  ['B007', /四离|四绝|月忌|河图/, '上朔、反支、四离四绝、月忌'],
+  ['B007', /算法|辨伪/, '种种伪日'],
+  ['B007', /卷七/, '卷七：义例五——黄道黑道与择时诸神'],
+  ['B007', /最末一等/, '宜忌等第：吉凶相抵时怎样裁决'],
+  ['B007', /纳音/, '纳音'],
+  ['B007', /宜「|月表/, '卷二十至三十一：月表——每月六十日的现成答案'],
+  ['B007', /[建除满平定执破危成收开闭]日/, '十二神各管什么'],
+  ['B056', /位，/, '卷上第三品：三九秘宿——以本命宿定每天对自己的吉凶'],
+  ['B056', /宿当值/, '各宿当值日宜做什么、忌做什么'],
+  ['B056', /宜「|忌「|说「/, '各曜当值日的宜忌'],
+];
+export const sayHref = (name: string, near: string): string | null => {
+  const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
+  return id ? goBook(id, SAY_IN.find(([b, re]) => b === id && re.test(near))?.[2] ?? '') : null;
 };
 
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */
@@ -303,6 +321,8 @@ export const SEARCH_NOTES: Record<string, string> = {
   // 第七轮 x18：三娘煞也是民间俗忌，不要拆成「三娘」去配不相干的句子
   三娘煞: '「三娘煞」（农历每月初三、初七、十三、十八、廿二、廿七）是闽南、台湾一带的民间婚嫁俗忌，收录的古书里没有这个说法；这里挑日子不按它算（等级、先后都不变），选纳采、嫁娶的日子碰上这几天会提醒一句，讲究的人家自己避开。',
 };
+/** 查梦的查不到时给的：梦里常见的几样，[按钮上的字, 搜的词]（书里写「死人」）。 */
+export const DREAM_TERMS = [['水', '水'], ['蛇', '蛇'], ['牙齿', '牙齿'], ['考试', '考试'], ['过世的人', '死人']];
 /** 检索 0 处又没有改搜建议时，列出古书里最常见的用事名（点一下改搜）。 */
 export const COMMON_TERMS = ['嫁娶', '入宅', '移徙', '开市', '动土', '安葬', '出行', '纳采', '上官赴任', '应试'];
 export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.toLowerCase().includes(w)).map(([word, alts]) => ({ word, alts }));

@@ -21,7 +21,7 @@ import { beforeJieOf, stackTips, zongheOf } from './zonghe';
 import { signShare, verifyShare } from './shareSign';
 import { ruleChangeOf } from './ruleChange';
 import { EVENT_LIST, RULESET, SANNIANG_DAYS, YANKE_FEST, yankeFestSay, folkFixedOf, folkFixedSay, LATE_RE, nearFirst, sujiDay, sujiNames, chongWang, NO_SHAN, NO_YXJ, RULESET_TAG, URGENT_SANG, SOON_SANG, guiyueDay, noHourDay, ruleOf, TIERS, ZODIAC, compareZonghe, isGood, tierOf, tuiYiBu, MAX_MONTH, MAX_DAY, type AlmanacBasisAnswer, type AlmanacBasisRow, type AlmanacCellData, type AlmanacDuizhao, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacZonghe, type Couple, type EventId, type Zhu, type ZongTier, compareTier } from '../src/domain/almanacShared';
-import { bookOnly, bookRows, bookShare, type BestBooks } from '../src/domain/booksSay';
+import { bookOnly, bookRows, bookShare, bookTally, type BestBooks } from '../src/domain/booksSay';
 import { EVENTS as YXJ_EVENTS, binlangMonth, coupleChecks, dayFacts, judge, marriageYear, today, type DayFacts, type Judged } from './yuxiaji';
 import { verifiedUser } from './auth';
 import { SHAN_24, SHAN_JIAN, shanAnswer } from './shan';
@@ -83,7 +83,7 @@ const daysIn = (month: string) => {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 };
-const shortFestival = (x: string) => (x.length > 2 && x.endsWith('节') ? x.slice(0, -1) : x);
+const shortFestival = (x: string) => (x === '龙头节' ? '龙抬头' /* 不叫「龙头」 */ : x.length > 2 && x.endsWith('节') ? x.slice(0, -1) : x);
 /** 撕页、月历上标的节日：农历七月十五另标「中元」（第四轮 H-18：盂兰节没标；只是显示，不进判定）。 */
 export const festOf = (f: { festival: string; lunarLabel: string }) => (f.festival ? shortFestival(f.festival) : f.lunarLabel === '七月十五' ? '中元' : '');
 
@@ -905,7 +905,7 @@ export const qingOther = (event: EventId, date: string) => (event === 'jiaqu' ? 
  */
 /** full：这个月＋没有好日子时往后 12 个月（旧客户端）；now：只到这个月；year：只要往后 12 个月那几个数；month：介绍页、专题页，不带各书的话。 */
 export type TeaserScope = 'full' | 'now' | 'year' | 'month';
-type DayTier = { date: string; tier: ZongTier };
+type DayTier = { date: string; tier: ZongTier; /** 「3 部书说可以，没有一部说不好」，scope=month 才给（介绍页首屏、按事看吉日） */ say?: string };
 /** 最近的那天；qm：正逢清明时，下一个不逢俗忌的好日子（没有给空）；late：只有几点能用（同 best.late）。 */
 type NearDay = DayTier & { qm?: string; late?: string; hour?: string; nh?: true; sn?: string; sj?: string };
 /** 逢几样俗忌的，先说处处都讲究的（鬼月），只有闽台通书才避的放后（r11-B6：只取头一样，鬼月就没说）。 */
@@ -1055,7 +1055,9 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
   // D-0038 第 4 条（p36-3）：有春节的月份，出行年前、年后各给最好的一天（和会员「年前／年后最好的是」同一挑法）
   // 介绍页首屏（scope=month）也要（第十轮 p36-N3）
   const cny = event === 'chuxing' ? all.find((d) => d.lunarLabel === '正月初一')?.date : undefined;
-  const dt = (d?: AlmanacJudgedData): DayTier | null => (d ? { date: d.date, tier: tierOf(d), ...only(d) } : null);
+  // 官网首屏、按事看吉日只要一句：几部说可以、有没有说不好的，和「每部书怎么说」头一行同一个数
+  const say = (d: AlmanacJudgedData) => (scope === 'month' ? { say: bookTally(bookRows(duizhaoOf(d.date, ruleOf(event)), bookOnly(d), event, '')).split('；')[0] } : {});
+  const dt = (d?: AlmanacJudgedData): DayTier | null => (d ? { date: d.date, tier: tierOf(d), ...only(d), ...say(d) } : null);
   const spring = cny && top.length && (!from || from < cny) ? { spring: { before: dt(top.find((d) => d.date < cny)), after: dt(top.find((d) => d.date > cny)) } } : {};
   // D-0038 第 2 条：最好的一天把每部书怎么说都给出来（免费只这一天有；「我家」、新人的升降、几点办都不带）
   const books = (d: AlmanacJudgedData) => {
@@ -1100,7 +1102,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
     // 安床冲到两位里谁的，同级已经让开了，不算进「有几天好日子」（N04-15：说有 2 天，另一天冲的就是我）
     top: good.length - flat - (event === 'anchuang' && !bedChong(b) ? good.filter((d) => tierOf(d) !== '平' && bedChong(d)).length : 0), flat, part,
     best: {
-      ...more(b), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, b) === 0).length, ...(before.length ? { before } : {}),
+      ...more(b), ...say(b), ties: URGENT_SANG.has(event) ? 1 : top.filter((d) => cmp(d, b) === 0).length, ...(before.length ? { before } : {}),
       // 第十轮复测 z7-N1：等级更好、只因当天胎神在床没推的那天，免费也说一句
       ...((u) => (preg && u ? { tsUp: { date: u.date, tier: tierOf(u) } } : {}))(good.find((d) => TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(b)) && pregnantOn(true, d.date, due) && taishenDayHit(d.ganzhi, event))),
       ...(URGENT_SANG.has(event) && b.soon && sujiDay(b.cautions) && today && (Date.parse(b.date) - Date.parse(today)) / 864e5 < b.soon ? { soon: b.soon } : {}),
@@ -1108,7 +1110,7 @@ function teaserFromDays(all: AlmanacJudgedData[], month: string, event: EventId,
     },
     ...(passed ? { passed } : {}),
     ...(alt ? { alt: { date: alt.date, tier: tierOf(alt), ...only(alt) } } : {}),
-    ...(lead ? { lead: { ...more(lead), ...(scope === 'month' || lead === b ? {} : books(lead)) } } : {}),
+    ...(lead ? { lead: { ...more(lead), ...say(lead), ...(scope === 'month' || lead === b ? {} : books(lead)) } } : {}),
     ...spring, ...(soon ? { near: { date: soon.date, tier: tierOf(soon), ...only(soon) } } : near), ...weekend, ...(sangDays.length ? { sang: sangDays } : {}), ...dayOf,
   };
 }
@@ -1245,8 +1247,9 @@ export function answerTrial(body: unknown, now = new Date()): Answer {
 /**
  * 给分享链接签名（D-0022 第 33 点，E-11）：会员分享时把链接的参数和算这一天用的「我家」、新人一起交来，
  * 服务器自己再判一次这一天，等级对得上才签（不替人签改过的结论）；新人生肖、长辈已不在也要和算等级用的一致。
+ * free：免费的也签（r12h-1：两台手机两个说法），只签免费口本来就给的——等级、最好的一段钟点，要带 f=1（核对时据此不给会员才有的理由）。
  */
-export async function answerSign(body: Record<string, unknown>, key?: string): Promise<Answer> {
+export async function answerSign(body: Record<string, unknown>, key?: string, free = false): Promise<Answer> {
   if (!key) return { status: 503, body: { error: 'not-configured' } };
   const link = typeof body.link === 'string' && body.link.length <= 2000 ? body.link : '';
   const q = new URLSearchParams(link);
@@ -1264,6 +1267,8 @@ export async function answerSign(body: Record<string, unknown>, key?: string): P
   // 第二十轮 H1：做寿材逢上马杀日，分享人手机上按生日把这天封顶「凶」（服务器不收生日，sm=1 只许往下压到凶，不能往上抬）
   const shangma = e === 'shoumu' && q.get('sm') === '1' && q.get('v') === '凶' && TIERS.indexOf(t) < TIERS.indexOf('凶');
   if (!same || (t !== q.get('v') && !shangma)) return { status: 409, body: { error: 'mismatch' } };
+  const hs = q.get('hs') ?? '';
+  if (free && (q.get('f') !== '1' || q.has('h') || (hs && !shichenOf(d, ruleOf(e as EventId), zhuFor(e as EventId, zhu, couple), couple, tz?.(d) ?? 0, e as EventId).hours.some((x) => x.zhi === hs && !/凶/.test(x.verdict))))) return { status: 409, body: { error: 'mismatch' } };
   return { status: 200, body: { s: await signShare(key, q) } };
 }
 
@@ -1277,7 +1282,7 @@ export async function answerVerify(body: unknown, key?: string): Promise<Answer>
   const ruleChanged = q.get('r') !== RULESET.version;
   const e = q.get('e') ?? '', d = q.get('d');
   const change = ok && ruleChanged && EVENTS.has(e) && validDay(d) ? ruleChangeOf(e as EventId, d, e === 'jiaqu' ? { bride: q.get('b') || undefined, groom: q.get('g') || undefined } : undefined) : undefined;
-  const more = ok && EVENTS.has(e) && validDay(d) ? shareMore(q, e as EventId, d) : undefined;
+  const more = ok && q.get('f') !== '1' && EVENTS.has(e) && validDay(d) ? shareMore(q, e as EventId, d) : undefined;
   return { status: 200, body: { ok, ruleChanged, ...(change ? { change } : {}), ...(more ? { more } : {}) } };
 }
 
@@ -1425,6 +1430,7 @@ export async function handleAlmanacRequest(
     if (req.method === 'POST' && req.path === '/api/almanac/often') return answerOften(await req.json().catch(() => null));
     if (req.method === 'POST' && req.path === '/api/almanac/trial') return answerTrial(await req.json().catch(() => null), req.now);
     if (req.method === 'POST' && req.path === '/api/almanac/verify') return answerVerify(await req.json().catch(() => null), env.shareKey);
+    if (req.method === 'POST' && req.path === '/api/almanac/sign') { const b = await req.json().catch(() => null); return isObject(b) ? answerSign(b, env.shareKey, true) : { status: 400, body: { error: 'bad-request' } }; }
     if (req.method !== 'POST' || req.path !== '/api/almanac') return { status: 405, body: { error: 'method' } };
     let member: boolean;
     if (env.member) member = await env.member(req.authorization);

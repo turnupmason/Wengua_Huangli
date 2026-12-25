@@ -48,7 +48,7 @@ describe('出成绩当天（L01-Y、X、DD）', () => {
   });
 });
 it('这一周：钟点写明是平常办事的（N16-18）', async () => {
-  expect(await face('#/zhou', { tag: 'w' })).toMatch(/平常办事 \d+/);
+  expect(await face('#/zhou', { tag: 'w' })).toMatch(/平常办事挑 \d+/);
 });
 it('从该理发了那条点进来，那天排第一（N16-15）', async () => {
   at('2027-01-22', '20:05');
@@ -101,7 +101,7 @@ it('交节当天第一屏写几点交（N36-B）', async () => {
 it('记三天就能一天一行对照（N36-H）', async () => {
   const { shunRows } = await import('../src/domain/shun');
   expect(shunRows({ '2026-12-24': { v: 1, j: true, f: '2110' }, '2026-12-25': { v: -1, j: false, c: '子', f: '1111' }, '2026-12-26': { v: 0, j: false } }, '子')).toEqual([
-    { d: '2026-12-26', huang: '没特别说', me: '平常' }, { d: '2026-12-25', huang: '冲你', me: '不顺' }, { d: '2026-12-24', huang: '日子吉利，见面顺，出门缓一缓', me: '顺' }]);
+    { d: '2026-12-26', huang: '平平常常', me: '平常' }, { d: '2026-12-25', huang: '冲你', me: '不顺' }, { d: '2026-12-24', huang: '日子吉利，见面顺，出门缓一缓', me: '顺' }]);
 });
 it('有票的不叫人推迟出门（r08-31-1）', async () => {
   const { goSay } = await import('../src/domain/drive');

@@ -3,15 +3,15 @@
  */
 import { NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
-import { YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
-import { HOURS_LINE, tierPlain, BRAND_URL, YI_NONE, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
+import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';
 import { bigNo, calmDay } from './todayShare';
 import { lateHead } from './rank';
 import qrcode from 'qrcode-generator';
-import { noQr, redrawOf, shortOf, showPreview, tipOf } from './shareDelivery';
+import { lookAt, looksOf, noQr, redrawOf, shortOf, showPreview, tipOf } from './shareDelivery';
 export { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from './shareDelivery';
 
 // 链接里有中文（等级、时辰）时按 UTF-8 编进二维码
@@ -22,30 +22,38 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
  * 改版（2026-12-17 创始人：「分享的东西 UI 不太好看，而且很空」）：码放进底部撕页栏左边，旁边写品牌、网址，不再孤零零一块白方居中、上面空一大截。
  */
 const QR = 300;
-/** 在 (x, y) 左上角画二维码（白底含四格静区），返回边长。 */
-export function drawQr(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, box = QR): number {
+const qrGrid = (text: string, box: number) => {
   const make = (level: 'M' | 'L') => { const q = qrcode(0, level); q.addData(text); q.make(); return { q, n: q.getModuleCount(), cell: Math.floor(box / (q.getModuleCount() + 8)) }; };
-  let c = make('M');
-  if (c.cell < 6) c = make('L');
-  const { q, n, cell } = c;
+  const c = make('M');
+  return c.cell < 6 ? make('L') : c;
+};
+/** 二维码连四格静区一共多宽。 */
+export const qrSize = (text: string, box: number) => { const { n, cell } = qrGrid(text, box); return cell * (n + 8); };
+/** 在 (x, y) 左上角画二维码（浅底含四格静区，round 是那块底的圆角），返回边长。 */
+export function drawQr(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, box = QR, round = 0): number {
+  const { q, n, cell } = qrGrid(text, box);
   const size = cell * (n + 8);
-  ctx.fillStyle = '#fffcf4'; // 直接印在纸上，不贴一块白方；深色图也留浅底，不然扫不出
-  ctx.fillRect(x, y, size, size);
-  ctx.fillStyle = '#1f1c17';
+  ctx.fillStyle = LEAF; // 印在纸上的和纸同色，不贴一块白方
+  if (round) { roundRect(ctx, x, y, size, size, round); ctx.fill(); } else ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = INK;
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) ctx.fillRect(x + (k + 4) * cell, y + (r + 4) * cell, cell, cell);
   return size;
+}
+/** 印在同色的纸上：黑格子左边正好压着 x（和字、印章同一条左边线，静区留在线外），上下以 mid 居中。返回黑格子的边长。 */
+function flushQr(ctx: CanvasRenderingContext2D, text: string, x: number, mid: number): number {
+  const { n, cell } = qrGrid(text, QR);
+  drawQr(ctx, text, x - 4 * cell, mid - (n / 2 + 4) * cell);
+  return n * cell;
 }
 
 // ---------------------------------------------------------------- 日历页版式（今日、选日子、推算三种分享图共用）
 
 /** 纸外的底色、纸、顶上一条墨色、细线。和 App 里「一页黄历」同一套颜色。 */
-let GROUND = '#e7dcc1';
-let LEAF = '#fffcf4';
-let ZHU = '#1d2c28';
-/** 顶条的底；深色图里和写字的墨色分开。 */
-let BAR = ZHU;
-let ON_ZHU = '#f4ecd6';
-let RULE = '#e2d6ba';
+const GROUND = '#e7dcc1';
+const LEAF = '#fffcf4';
+const ZHU = '#1d2c28';
+const ON_ZHU = '#f4ecd6';
+export const RULE = '#e2d6ba';
 /** 纸四周留的底色宽、圆角、顶条高。 */
 export const PAD = 36;
 const RADIUS = 40;
@@ -54,9 +62,11 @@ export const BAND = 176;
 let sawQr = false;
 /** 这张图印哪个码：选了不带码的不印。画法里只问这里。 */
 export const qrOf = (qr?: string) => { if (qr) sawQr = true; return noQr() ? undefined : qr; };
-export const footH = (qr: boolean) => (qr ? 420 : 250);
+export const footH = (qr: boolean) => (qr ? 324 : 250);
+/** 正文左右边线：印章、小标题、二维码、表格线都压在这两条上。 */
+export const IL = PAD + 64, IR = 1080 - IL;
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -84,7 +94,7 @@ export function paintLeaf(ctx: CanvasRenderingContext2D, h: number, o: { left: s
   ctx.save();
   roundRect(ctx, PAD, PAD, W - PAD * 2, h - PAD * 2, RADIUS);
   ctx.clip();
-  ctx.fillStyle = o.sang ? SANG : o.fest ? '#b8261a' : BAR;
+  ctx.fillStyle = o.sang ? SANG : o.fest ? RED : ZHU;
   ctx.fillRect(PAD, PAD, W - PAD * 2, BAND);
   ctx.restore();
   // 装订孔
@@ -117,8 +127,8 @@ export function rule(ctx: CanvasRenderingContext2D, y: number, edge = false) {
   ctx.lineWidth = 3;
   ctx.setLineDash([14, 12]);
   ctx.beginPath();
-  ctx.moveTo(PAD + (edge ? 44 : 60), y);
-  ctx.lineTo(W - PAD - (edge ? 44 : 60), y);
+  ctx.moveTo(edge ? PAD + 44 : IL, y);
+  ctx.lineTo(edge ? W - PAD - 44 : IR, y);
   ctx.stroke();
   ctx.restore();
   if (!edge) return;
@@ -130,43 +140,31 @@ export function rule(ctx: CanvasRenderingContext2D, y: number, edge = false) {
   }
 }
 
-/** 撕页栏：有码时码在左，右边品牌、扫码说明、网址、民俗参考；没码时几行居中。 */
-export function paintFooter(ctx: CanvasRenderingContext2D, h: number, o: { qr?: string; caption: string; note: string; accent: string }) {
-  const y0 = h - PAD - footH(!!o.qr);
+/** 撕页栏：码在左、黑格子压着左边线，右边品牌、扫码说明、网址、民俗参考，四行和码一样高；没码时几行居中。长图短图同一个。 */
+export function paintFooter(ctx: CanvasRenderingContext2D, h: number, o: { qr?: string; caption: string; note?: string; accent: string }) {
+  const y0 = h - PAD - footH(!!o.qr), note = o.note ?? CARD_NOTE;
   rule(ctx, y0, true);
+  const say = (s: string, x: number, y: number, font: string, color: string, max?: number) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(s, x, y, max); };
   if (!o.qr) {
-    drawBrand(ctx, W / 2, y0 + 100, `600 52px ${SERIF}`, o.accent);
+    drawBrand(ctx, W / 2, y0 + 100, `600 54px ${SERIF}`, o.accent);
     ctx.textAlign = 'center';
-    ctx.font = `34px ${SANS}`;
-    ctx.fillStyle = o.accent;
-    ctx.fillText(BRAND_URL, W / 2, y0 + 158);
-    ctx.font = `30px ${SANS}`;
-    ctx.fillStyle = INK3;
-    ctx.fillText(o.note, W / 2, y0 + 204);
+    say(BRAND_URL, W / 2, y0 + 158, `36px ${SANS}`, o.accent);
+    say(note, W / 2, y0 + 210, `36px ${SANS}`, INK3);
     return;
   }
-  const qx = PAD + 64;
-  const size = drawQr(ctx, o.qr, qx, y0 + 60);
-  const x = qx + size + 52;
-  const max = W - PAD - 56 - x;
-  drawBrand(ctx, x, y0 + 128, `600 56px ${SERIF}`, o.accent, 'left');
+  const mid = y0 + footH(true) / 2, x = IL + flushQr(ctx, o.qr, IL, mid) + 52, max = IR - x;
+  drawBrand(ctx, x, mid - 66, `600 54px ${SERIF}`, o.accent, 'left');
   ctx.textAlign = 'left';
-  ctx.font = `600 38px ${SANS}`;
-  ctx.fillStyle = INK;
-  ctx.fillText(o.caption, x, y0 + 212, max);
-  ctx.font = `34px ${SANS}`;
-  ctx.fillStyle = o.accent;
-  ctx.fillText(BRAND_URL, x, y0 + 268, max);
-  ctx.font = `30px ${SANS}`;
-  ctx.fillStyle = INK3;
-  ctx.fillText(o.note, x, y0 + 318, max);
+  say(o.caption, x, mid - 5, `600 38px ${SANS}`, INK, max);
+  say(BRAND_URL, x, mid + 50, `36px ${SANS}`, o.accent, max);
+  say(note, x, mid + 103, `36px ${SANS}`, INK3, max);
   ctx.textAlign = 'center';
 }
 
-/** 竖排一列字（以 x 为中线、y 为第一个字的顶）。 */
-function vertical(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string) {
+/** 竖排一列字（以 x 为中线、y 为第一个字的顶），返回这一列有几个字。 */
+export function sideText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string, weight = 600) {
   ctx.save();
-  ctx.font = `600 ${size}px ${SERIF}`;
+  ctx.font = `${weight} ${size}px ${SERIF}`;
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
@@ -175,7 +173,7 @@ function vertical(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
   ctx.restore();
 }
 /**
- * 老黄历撕页正中一组：大号日子，左边竖写农历、右边竖写星期，下面一行干支（日干支用金色）；有节日、节气再加一枚小章。
+ * 老黄历撕页正中一组：大号日子，左边竖写农历、右边竖写星期，下面一行干支（日干支用金色）；有节日、节气的，行尾跟一枚小章。
  * yTop 是这一组的顶，返回这一组的底。
  */
 export function paintHero(ctx: CanvasRenderingContext2D, yTop: number, o: { day: string; lunar: string; week: string; gz: string; jie?: string }): number {
@@ -184,51 +182,50 @@ export function paintHero(ctx: CanvasRenderingContext2D, yTop: number, o: { day:
   ctx.textBaseline = 'alphabetic';
   ctx.font = `700 280px ${SERIF}`;
   ctx.fillStyle = INK;
-  ctx.fillText(o.day, W / 2, base);
-  const half = Math.max(150, ctx.measureText(o.day).width / 2);
-  const vs = 46;
-  const colTop = base - 214;
-  vertical(ctx, o.lunar, W / 2 - half - 92, colTop + (4 - [...follow(o.lunar)].length) * vs * 0.59, vs, INK2);
-  vertical(ctx, o.week, W / 2 + half + 92, colTop + (4 - [...o.week].length) * vs * 0.59, vs, INK2);
-  // 干支一行：年、月墨二，日金色
-  const parts = o.gz.split(' ').filter(Boolean);
+  // 按笔画的实际左右边居中，不按字框：「1」「4」字框两边的空不一样，照字框排，左右两列离大数字一边近一边远
+  const m = ctx.measureText(o.day), l = m.actualBoundingBoxLeft ?? m.width / 2, r = m.actualBoundingBoxRight ?? m.width / 2;
+  ctx.fillText(o.day, W / 2 + (l - r) / 2, base);
+  const vs = 46, side = Math.max(130, (l + r) / 2) + 66 + vs / 2;
+  // 两列各自和大数字上下居中
+  const top = (n: number) => base - 103 - (n * vs * 1.18 - vs * 0.18) / 2 + 2;
+  sideText(ctx, o.lunar, W / 2 - side, top([...follow(o.lunar)].length), vs, INK2);
+  sideText(ctx, o.week, W / 2 + side, top([...o.week].length), vs, INK2);
+  // 干支一行：年、月墨二，日金色；小章跟在行尾，有章没章底下那句话都在一个地方
+  const parts = o.gz.split(' ').filter(Boolean), gap = 36;
+  ctx.font = `600 36px ${SANS}`;
+  const seal = o.jie ? ctx.measureText(o.jie).width + 44 : 0;
   ctx.font = `600 42px ${SERIF}`;
-  const gap = 36;
-  const widths = parts.map((t) => ctx.measureText(t).width);
-  let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (parts.length - 1)) / 2;
+  const widths = [...parts.map((t) => ctx.measureText(t).width), ...(seal ? [seal] : [])];
+  let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
   ctx.textAlign = 'left';
   parts.forEach((t, i) => {
     ctx.fillStyle = i === parts.length - 1 ? JIN : INK2;
     ctx.fillText(t, x, base + 84);
     x += widths[i] + gap;
   });
-  ctx.textAlign = 'center';
-  let y = base + 84;
-  if (o.jie) {
-    ctx.font = `600 32px ${SANS}`;
-    const w = ctx.measureText(o.jie).width + 44;
-    roundRect(ctx, W / 2 - w / 2, y + 30, w, 52, 26);
-    ctx.strokeStyle = JIN;
+  if (seal) {
+    ctx.font = `600 36px ${SANS}`;
+    roundRect(ctx, x, base + 41, seal, 56, 28);
+    ctx.strokeStyle = ctx.fillStyle = JIN;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = JIN;
-    ctx.fillText(o.jie, W / 2, y + 67);
-    y += 82;
+    ctx.fillText(o.jie!, x + 22, base + 82);
   }
-  return y;
+  ctx.textAlign = 'center';
+  return base + 84;
 }
 /** 「周三」写成竖排的「星期三」。 */
 const weekWord = (w: string) => w.replace(/^周/, '星期');
 /** 中间写字、两边细线的小标题（「总评」）。 */
 function caption(ctx: CanvasRenderingContext2D, text: string, y: number, color: string) {
-  ctx.font = `600 34px ${SERIF}`;
+  ctx.font = `600 36px ${SERIF}`;
   ctx.textAlign = 'center';
   ctx.fillStyle = color;
   ctx.fillText(text, W / 2, y);
   const w = ctx.measureText(text).width / 2 + 28;
   ctx.fillStyle = RULE;
-  ctx.fillRect(PAD + 64, y - 11, W / 2 - w - PAD - 64, 2);
-  ctx.fillRect(W / 2 + w, y - 11, W / 2 - w - PAD - 64, 2);
+  ctx.fillRect(IL, y - 11, W / 2 - w - IL, 2);
+  ctx.fillRect(W / 2 + w, y - 11, W / 2 - w - IL, 2);
 }
 
 /** 「2026年12月16日」拆成「2026年12月」与「16」，日历页顶条写年月、正中写大号日子。 */
@@ -301,30 +298,23 @@ export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?:
   return { text: '不宜', color: INK3, sub: o.sang ? `等级：${tier}` : o.soft ? '改天就行' /* 小事不写「凶」（r02-5） */ : `能挑的话另选一天（${tier}）` };
 }
 
-const W = 1080;
+export const W = 1080;
 
-const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
-const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+export const SERIF = `'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif`;
+export const SANS = `'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`;
 // 改版配色：墨黑做品牌与边框，绿只给吉、红只给凶（和页面一致）
-let RED = '#b8261a';
-let GREEN = '#276a3f';
-let INK = '#1f1c17';
+const RED = '#b8261a';
+const GREEN = '#276a3f';
+const INK = '#1f1c17';
 // 页面同一套：墨二、墨三（灰）、赭（提醒）
-let INK2 = '#4a453c';
-let INK3 = '#6e675b';
-let JIN = '#7a5a22';
+const INK2 = '#4a453c';
+const INK3 = '#6e675b';
+const JIN = '#7a5a22';
 // 第六轮 E-25：丧事整张图素色（不暖不红）
-let SANG = '#4a4a46';
-
-/** 手机用深色的，今日图也出深色（30 天验收 r35）；颜色和页面深色那套一致。画完换回来，别的图不受影响。 */
-const colors = () => [GROUND, LEAF, BAR, ZHU, ON_ZHU, RULE, RED, GREEN, INK, INK2, INK3, JIN, SANG];
-const setColors = (c: string[]) => { [GROUND, LEAF, BAR, ZHU, ON_ZHU, RULE, RED, GREEN, INK, INK2, INK3, JIN, SANG] = c; };
-const NIGHT = ['#111816', '#202a26', '#35504a', '#f4ecd6', '#f4ecd6', '#4a4437', '#ff9181', '#8fce9f', '#f1eadb', '#d3cbb9', '#bbb3a2', '#e0bd7a', '#5a5a55'];
-export const isNight = () => !!globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches;
-export const inNight = (draw: (c: HTMLCanvasElement) => void) => {
-  if (!isNight()) return draw;
-  return (c: HTMLCanvasElement) => { const day = colors(); setColors(NIGHT); try { draw(c); } finally { setColors(day); } };
-};
+const SANG = '#4a4a46';
+// 图上最小的字 36 号：402 宽的手机上看原图是 13.4（r14h-7，发给家里人看不清）
+/** 图底那句，图上和复制的文字里同一句（D-0047 第 48、83 条）。 */
+export const CARD_NOTE = '传统说法，只作民俗文化参考';
 
 /** 不能放在行首的标点、不能留在行尾的开引号（第三轮 E-02：「」」「》」甩到行首）。 */
 const NO_HEAD = '，。、；：？！）」』》〉…·';
@@ -337,7 +327,7 @@ const NO_TAIL = '（「『《〈';
 // 第九轮 S6（v2-U1）：「未时（13–15 点）」时辰连同后面的短钟点整块不拆
 // 第三十批（f30-5，第 2 组看到「1月｜19日」分在两行）：整个日期（「1月19日」「2027年1月19日」）、「上午 9 点」、「周四」不拆；
 // 数字连同后面的单位不拆，中间隔一个空格的也算（「12 天」「3 次」「15–17 点」「12 个月」）——数字后面跟着汉字的一律带上一个字，行尾不剩光秃秃的数字
-const UNIT_BASE = /[能可]用|当天|名单里?|\d+ ?岁者|(?:\d+年)?\d+月\d+[日号]|\d+年\d+月|(?:上午|下午|中午|早上|晚上|凌晨|夜里|傍晚|半夜|清早)\s?\d+(?:[–\-:.：]\d+)*\s?点(?:半|钟)?|\d+(?:[–\-:.：]\d+)*(?:\s?(?:个月|个小时|小时|分钟|星期|周岁|点半|点钟|[\u4e00-\u9fff]))?|周[一二三四五六日天末]|星期[一二三四五六日天]|[子丑寅卯辰巳午未申酉戌亥]时|[正东南西北][东南西北](?:偏[东南西北])?方?|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,8}》|「[^「」]{1,6}」|[\s\S]/gu;
+const UNIT_BASE = /[能可]用|当天|名单里?|\d+ ?岁者|(?:\d+年)?\d+月\d+[日号]|\d+年\d+月|(?:上午|下午|中午|早上|晚上|凌晨|夜里|傍晚|半夜|清早)\s?\d+(?:[–\-:.：]\d+)*\s?点(?:半|钟)?|\d+(?:[–\-:.：]\d+)*(?:\s?(?:个月|个小时|小时|分钟|星期|周岁|点半|点钟|[\u4e00-\u9fff]))?|周[一二三四五六日天末]|星期[一二三四五六日天]|[子丑寅卯辰巳午未申酉戌亥]时|[正东南西北][东南西北](?:偏[东南西北])?方?|[A-Za-z]+|（[^（）]{1,8}）|《[^《》]{1,8}》|「[^「」]{1,6}」|[\u{1f1e6}-\u{1f1ff}]{2}|[\s\S](?:[\ufe0f\u20e3\u{1f3fb}-\u{1f3ff}]|\u200d[\s\S])*/gu; // 末一项：拼起来的表情整个算一个字，同 tidy.tsx
 /** 整个日期、「上午 9 点」比一行还宽时（很窄的栏）退回这样的小块：数字连同紧跟的一个单位。 */
 const UNIT_SMALL = /\d+(?:[–\-:.：]\d+)*(?:\s?[\u4e00-\u9fff])?|[\s\S]/gu;
 const UNIT = new RegExp(`[子丑寅卯辰巳午未申酉戌亥]时（[^（）]{1,12}）|${UNIT_BASE.source}`, 'gu');
@@ -358,17 +348,21 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
  * 它认得的词并成一块，「不」「没」「别」连着后面那个词；只并单个汉字——数字、时辰、括号短注那些小块各有各的规矩，不动。没有分词的环境照旧逐字排。
  */
 let seg: Intl.Segmenter | null | undefined;
+const NAMES = new RegExp(EVENT_LIST.map((e) => e.label).filter((n) => /^[\u4e00-\u9fff]{3,4}$/.test(n)).concat('抛柑').join('|'), 'g');
 const HAN = /^[\u4e00-\u9fff]+$/u;
 function words(text: string, toks: string[]): string[] {
   if (seg === undefined) seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
   if (!seg) return toks;
   const starts = new Set<number>();
   for (const w of seg.segment(text)) starts.add(w.index);
+  for (const m of text.matchAll(NAMES)) for (let i = 1; i < m[0].length; i++) starts.delete(m.index! + i); // 「出行｜远行」是一件事的名字，不拆
   const out: string[] = [];
   let at = 0;
-  for (const t of toks) {
-    const prev = out[out.length - 1];
-    if (prev && t.length === 1 && HAN.test(t) && HAN.test(prev) && prev.length < 4 && (!starts.has(at) || /^[不没别]$/.test(prev))) out[out.length - 1] = prev + t;
+  for (const [i, t] of toks.entries()) {
+    const prev = out[out.length - 1], end = prev?.at(-1);
+    // 「修修」「聚一聚」叠着说的不拆；「可以安排上，」后面就是标点的那一个字跟着前面，不单独起一行
+    const stuck = t === end || (end === '一' && t === prev?.at(-2)) || (t === '一' && toks[i + 1] === end) || /^[，。；：、！？]/.test(toks[i + 1] ?? '');
+    if (prev && t.length === 1 && HAN.test(t) && HAN.test(prev) && prev.length < (stuck ? 6 : 4) && (!starts.has(at) || stuck || /^[不没别]$/.test(prev))) out[out.length - 1] = prev + t;
     else out.push(t);
     at += t.length;
   }
@@ -437,7 +431,9 @@ export function noWidow(rows: string[], text?: string): string[] {
 }
 /** 靠左排的一行，行首是开括号、开引号的往左挪半个字：全角开括号的墨在右半格，不挪看着像缩进了半个字（和页面上、推算的图 toolShare.ts 同一个做法）。 */
 export const hang = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/^[「『（《〈]/.test(r) ? ctx.measureText(r[0]).width / 2 : 0);
-/** 折行；超过 maxRows 行的截断加省略号。 */
+/** 居中的一行，末尾是标点的（「2026年安灶：」）：标点右半格是空的，不算进宽里，不然整行看着偏左。返回那半格。 */
+export const tailHalf = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/[，。；：、]$/.test(r) ? ctx.measureText(r.at(-1)!).width / 2 : 0);
+/** 折行，最多几行，多的截断加省略号。 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
   const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width), text);
   if (rows.length > maxRows) {
@@ -473,13 +469,32 @@ function paintSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, sw: nu
   ctx.fillText(seal.text, 0, 38 * k);
   ctx.restore();
 }
+/** 一条一条的话：菱形小点压着左边线，字从同一条线起，行首的开括号顶出去半个字。ys 是头一行的底，返回下一条的底。paint 另有画法的（推算的图：「上吉」用绿字）。 */
+export const ROW = { font: `38px ${SANS}`, indent: 40, step: 56, gap: 22, width: IR - IL - 40 };
+export function paintRows(ctx: CanvasRenderingContext2D, items: string[][], y: number, paint = (r: string, x: number, yy: number) => ctx.fillText(r, x - hang(ctx, r), yy)) {
+  ctx.textAlign = 'left';
+  for (const rows of items) {
+    ctx.fillStyle = JIN;
+    ctx.save();
+    ctx.translate(IL + 9, y - 13);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-6.5, -6.5, 13, 13);
+    ctx.restore();
+    ctx.font = ROW.font;
+    for (const r of rows) { ctx.fillStyle = INK; paint(r, IL + ROW.indent, y); y += ROW.step; }
+    y += ROW.gap;
+  }
+  return y;
+}
+export const rowsH = (items: string[][]) => items.reduce((n, rows) => n + rows.length * ROW.step + ROW.gap, -ROW.gap);
+
 export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) {
   canvas.width = W;
   const accent = x.sang ? SANG : ZHU; // 品牌与网址；第六轮 E-25：丧事整张图素色
   const ctx = canvas.getContext('2d')!;
   // 先量好每条折几行，图的高度随内容定：内容少不留大片空白，内容多不截断、不压页脚（第四轮 E-11、E-12）
-  ctx.font = `38px ${SANS}`;
-  const items = x.lines.map((line) => wrap(ctx, line, W - PAD * 2 - 200, 8));
+  ctx.font = ROW.font;
+  const items = x.lines.map((line) => wrap(ctx, line, ROW.width, 8));
   const [lunar, gz = '', ...jie] = x.lunar.split(' · ');
   const { ym, day } = splitDate(x.date);
   // 2026-12-17 创始人：「比北京晚多少小时不需要，都是当地时间起的」——图上不再写钟点一行（x.clock 只留给分享文字）
@@ -497,8 +512,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const ySub = ySeal + 168 + 62;
   const yRule = ySub + 56;
   const top = yRule + 84;
-  const need = items.reduce((n, rows) => n + rows.length * 56 + 24, 0);
-  canvas.height = top + need + footH(!!qrOf(x.qr)) + PAD;
+  canvas.height = top + rowsH(items) + 12 + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
   paintLeaf(ctx, h, { left: ym, sang: x.sang }); // 品牌在底部撕页栏，顶条不重复
   const text = (s: string, yy: number, font: string, color = INK) => {
@@ -507,7 +521,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
     ctx.fillText(s, W / 2, yy, W - PAD * 2 - 120);
   };
   ctx.textAlign = 'center';
-  text('要办的事', yEvent - 4, `32px ${SANS}`, INK3);
+  text('要办的事', yEvent - 4, `36px ${SANS}`, INK3);
   text(x.event, yEvent + 66, `700 64px ${SERIF}`);
   noteRows.forEach((r, i) => text(r, yNote + 52 + i * 60, `600 40px ${SANS}`, accent));
   paintHero(ctx, yHero, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
@@ -515,39 +529,26 @@ export function drawShareImage(canvas: HTMLCanvasElement, x: ShareImageContent) 
   const seal = sealOf(x.tier, x.flatDown, x.late, x);
   paintSeal(ctx, W / 2, ySeal + 84, 400, 168, seal);
   // fix16 F-23：等级小字长（「等级：平（古书说可以，但这天交节，前后都没有能用的时辰）」）时字号收小，不顶到边框
-  ctx.font = `34px ${SANS}`;
-  text(seal.sub, ySub, `${Math.min(34, Math.floor((34 * (W - 240)) / ctx.measureText(seal.sub).width))}px ${SANS}`, INK2);
-  rule(ctx, yRule);
-  ctx.textAlign = 'left';
   ctx.font = `38px ${SANS}`;
-  y = top;
-  for (const rows of items) {
-    ctx.fillStyle = JIN;
-    ctx.save();
-    ctx.translate(PAD + 84, y - 13);
-    ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-6, -6, 12, 12);
-    ctx.restore();
-    ctx.fillStyle = INK;
-    for (const r of rows) {
-      ctx.fillText(r, PAD + 120 - hang(ctx, r), y);
-      y += 56;
-    }
-    y += 24;
-  }
-  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', note: '传统择日为民俗文化参考', accent }); // 第四轮 O-10
+  text(seal.sub, ySub, `${Math.min(38, Math.floor((38 * (W - 240)) / ctx.measureText(seal.sub).width))}px ${SANS}`, INK2);
+  rule(ctx, yRule);
+  paintRows(ctx, items, top);
+  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent }); // 第四轮 O-10
 }
 
 // ---------------------------------------------------------------- 今日页「分享这一天」（第二轮试用 n1、n2）
 
-export type TodayImageContent = TodayShare & { clock: string; url: string; qr?: string; gz?: string; /** 喜庆的节，顶上换红（r38、r35：天天一个样） */ fest?: boolean };
+export type TodayImageContent = TodayShare & { /** 哪一天（2026-12-24） */ day: string; clock: string; url: string; qr?: string; gz?: string; /** 喜庆的节：撕页顶上换红（r38、r35：天天一个样）；家里这天有忌日、做七的由 TodayView 改回 false，不换红、也不用节日那一款 */ fest?: boolean };
+/** 喜庆的节（撕页上的短名）；清明、中元不算。 */
+const GLAD = /^(元旦|腊八|除夕|春节|元宵|龙头|端午|七夕|中秋|重阳)/; // 二月二在历书里叫「龙头」
 // 图上印品牌网址 wengualabs.com/huangli（D-0022 第 34 点，E-22）；二维码是这一天的链接（E-10）
 export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayImageContent => {
   const data = todayShare(...a);
   const lf = a[0] as Partial<Pick<AlmanacLeafData, 'yearGanzhi' | 'monthGanzhi'>>;
   // 撕页正中一行干支：年、月、日（今日页有年月干支就带上）
   const gz = [lf.yearGanzhi && `${lf.yearGanzhi}年`, lf.monthGanzhi && `${lf.monthGanzhi}月`, `${a[0].ganzhi}日`].filter(Boolean).join(' ');
-  return { ...data, gz, fest: YANKE_FEST.has(a[0].festival ?? ''), clock: shareClock(a[0].date, data.hours), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) };
+  const f = a[0].festival ?? '';
+  return { ...data, day: a[0].date, gz, fest: GLAD.test(f) || !!data.west || /小年/.test(data.summary.slice(0, 9)), clock: shareClock(a[0].date, data.hours), url: BRAND_URL, ...(a[5]?.url ? { qr: a[5].url } : {}) };
 };
 
 /**
@@ -557,22 +558,21 @@ export const todayImageContent = (...a: Parameters<typeof todayShare>): TodayIma
 export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) {
   canvas.width = W;
   const ctx = canvas.getContext('2d')!;
-  const IL = PAD + 64, IR = W - PAD - 64; // 正文左右边
-  // 总评：两边细线的「总评」小标题（吉绿、凶红、平墨），下面宋体一段，不再整段红字
-  const tone = PLAIN_DAY.test(x.summary) || (!x.good && /^(这天)?(宜|适合|是)/.test(x.summary)) ? INK : x.good ? GREEN : RED;
+  // 总评：两边细线的「总评」小标题（吉日绿、其余墨色：红只给「忌」，圣诞、平常日子的小标题不发红），下面宋体一段
+  const tone = x.good && !PLAIN_DAY.test(x.summary) ? GREEN : INK;
   ctx.font = `600 40px ${SERIF}`;
   const sum = wrap(ctx, x.summary, IR - IL - 40, 6); // 第九轮 S6（y4-U2）：行尾挤进的标点不伸出两栏右边
   // 宜、忌并排两栏，一行一件（老黄历的样子）；宜栏空写一句，忌里的神煞名写在忌栏顶上
   const colW = (IR - IL - 28) / 2;
   ctx.font = `600 40px ${SERIF}`;
   const calm = calmDay(x);
-  const yiRows = calm ? calm.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.yi.length ? x.yi.map((t, i) => (i === x.yi.length - 1 && x.more ? `${t}等` : t)).flatMap((t) => wrap(ctx, t, colW - 48, 2)) : wrap(ctx, YI_NONE, colW - 48, 3);
+  const yiRows = calm ? calm.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.yi.map((t, i) => (i === x.yi.length - 1 && x.more ? `${t}等` : t)).flatMap((t) => wrap(ctx, t, colW - 48, 2));
   const jiItems = x.ji.map((t, i) => (i === x.ji.length - 1 && x.jiMore ? `${t}等` : t));
   const jiRows = jiItems.length ? jiItems.flatMap((t) => wrap(ctx, t, colW - 48, 2)) : x.jiNote ? [] : wrap(ctx, '没有特别要避开的大事', colW - 48, 3);
-  ctx.font = `30px ${SANS}`;
+  ctx.font = `36px ${SANS}`;
   // 「大事都不宜」一行、「逢月忌日、月破」一行，不在括号中间断开
   const jiNote = x.jiNote === '诸事不宜' ? ['诸事不宜'] /* 第九轮 S4（v6-T2）：不说两遍 */ : x.jiNote ? [calm ? '大事另挑日子' : bigNo(x), ...(/不宜$/.test(x.jiNote) ? [] : wrap(ctx, x.jiNote, colW - 48, 2))] : [];
-  const colH = 150 + Math.max(yiRows.length * 60, jiNote.length * 44 + (jiNote.length && jiRows.length ? 16 : 0) + jiRows.length * 60) + 20;
+  const colH = 150 + Math.max(yiRows.length * 60, jiNote.length * 50 + (jiNote.length && jiRows.length ? 16 : 0) + jiRows.length * 60) + 20;
   // 细线分隔的几行：注、时辰、冲煞、方位、胎神、节气、节俗
   const LW = 150;
   ctx.font = `38px ${SANS}`;
@@ -601,7 +601,7 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
   const infoH = info.reduce((n, r) => n + r.lines.length * 56 + 40, 0);
   canvas.height = yInfo + infoH + 30 + footH(!!qrOf(x.qr)) + PAD;
   const h = canvas.height;
-  paintLeaf(ctx, h, { left: ym, right: x.gz && /^.(.)年/.test(x.gz) ? `${x.gz.slice(0, 2)}${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(x.gz[1])]}年` : '', fest: x.fest }); // 和 App 里那一页一样：年月 · 丙午马年
+  paintLeaf(ctx, h, { left: ym, right: x.gz && /^.(.)年/.test(x.gz) ? `${x.gz.slice(0, 2)}${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(x.gz[1])]}年` : '', fest: redTop(x) }); // 和 App 里那一页一样：年月 · 丙午马年
   paintHero(ctx, yHero, hero);
   caption(ctx, '总评', ySum, tone);
   ctx.textAlign = 'left';
@@ -625,14 +625,13 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     ctx.fillStyle = LEAF;
     ctx.textAlign = 'center';
     ctx.fillText(label, cx + colW / 2, yCols + 78);
-    // 两栏一样高；内容少的一栏上下居中，不在下面空一大块
-    const own = note.length * 44 + (note.length && rows.length ? 16 : 0) + rows.length * 60;
-    let yy = yCols + 150 + (colH - 170 - own) / 2;
-    ctx.font = `30px ${SANS}`;
+    // 两栏一样高，都从圆标底下排起，左右一行对一行
+    let yy = yCols + 150;
+    ctx.font = `36px ${SANS}`;
     ctx.fillStyle = color;
     for (const r of note) {
       ctx.fillText(r, cx + colW / 2, yy);
-      yy += 44;
+      yy += 50;
     }
     if (note.length && rows.length) yy += 16;
     ctx.font = `600 40px ${SERIF}`;
@@ -664,74 +663,78 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     y += r.lines.length * 56 + 40;
   }
   ctx.textAlign = 'center';
-  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', note: '传统择日为民俗文化参考', accent: ZHU }); // 第四轮 O-10
+  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent: ZHU }); // 第四轮 O-10
 }
 
-/** 今日图的 3:4 短版（1080×1440，第十轮 p38-6：长图发小红书、朋友圈封面会被裁）：日期、总评一句、宜忌各三件、二维码。 */
-/** 一行放不下的，在冒号、逗号后断成差不多长的两行，不剩「齐。」一个字单独一行；没有合适的断处再照字数折。 */
-const halves = (ctx: CanvasRenderingContext2D, s: string, width: number) => {
-  const fit = (x: string) => ctx.measureText(x).width <= width;
-  if (fit(s)) return [s];
-  const cut = [...s.matchAll(/[：，；]/g)].map((x) => x.index! + 1).filter((i) => i < s.length && fit(s.slice(0, i)) && fit(s.slice(i))).sort((a, b) => Math.abs(2 * a - s.length) - Math.abs(2 * b - s.length))[0];
-  return cut ? [s.slice(0, cut), s.slice(cut)] : wrap(ctx, s, width, 2);
+/** 过节那天顶上换红（D-0045 第七节第 6 条），只换家里摆酒团圆的那六个节；撕页上写的是短名「元宵」「端午」「中秋」。 */
+const redTop = (x: TodayImageContent) => !!x.fest && x.lunar.split(' · ').some((n) => YANKE_FEST.has(n) || YANKE_FEST.has(`${n}节`));
+/** 一行放不下的，在冒号、逗号后（开括号前）断成差不多长的两行，两行还放不下的三行，不剩「齐。」一个字单独一行；没有合适的断处再照字数折。 */
+export const halves = (ctx: CanvasRenderingContext2D, s: string, width: number): string[] => {
+  const len = (x: string) => ctx.measureText(x).width;
+  const cut = (x: string, n: number): string[] | undefined => {
+    if (n < 2) return len(x) <= width ? [x] : undefined;
+    return [...x.matchAll(/[：，；](?!$)|.(?=（)/gu)].map((m) => m.index! + 1).flatMap((i) => { const rest = len(x.slice(0, i)) <= width && cut(x.slice(i), n - 1); return rest ? [[x.slice(0, i), ...rest]] : []; })
+      .sort((a, b) => Math.max(...a.map(len)) - Math.max(...b.map(len)))[0];
+  };
+  return cut(s, 1) ?? cut(s, 2) ?? cut(s, 3) ?? wrap(ctx, s, width, 3);
 };
+/** 头一句的几行：两行以内 48 号字，要排三行的（「正月初四：民间开工开市的日子（各地不一）……」）小一号。排好以后画笔就是那个字号。 */
+export function leadRows(ctx: CanvasRenderingContext2D, lead: string, width: number) {
+  ctx.font = `600 48px ${SERIF}`;
+  const sum = halves(ctx, lead, width);
+  if (sum.length < 3) return { sum, step: 70 };
+  ctx.font = `600 42px ${SERIF}`;
+  return { sum: halves(ctx, lead, width), step: 60 };
+}
 export const shortSummary = (s: string) => /^.+?[。；]/.exec(s)?.[0].replace(/；$/, '。') ?? s;
+/** 今日图三个样子（撕页、大字、节日当月）说的是同一份话：头一句，宜忌两行。头一句就是今日页那一句（todayShare 的开头）。 */
+export function shortWords(x: TodayImageContent): { lead: string; rows: [label: string, body: string, color: string][] } {
+  const calm = calmDay(x), first = shortSummary(x.summary);
+  const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : bigNo(x)) : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
+  // 头一句就是「上班、出门照常」的，和「宜」那行说的一样，换一句；「忌」那行也说过了，换成好时辰
+  if (calm && (/^这天(?!适合|是)|上班、/.test(first))) {
+    const hr = [...(x.hours ?? '').replace(/（坐车.*$/, '').matchAll(/(\S时)（(\d+–\d+ 点)/g)].slice(0, 2).map((m) => `${m[1]}（${m[2]}）`).join('、');
+    return { lead: '平常的事照常做，大事另挑日子。', rows: [['宜', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] };
+  }
+  return { lead: first, rows: [['宜', (calm ?? x.yi.slice(0, 3)).join('、'), GREEN], ['忌', ji, RED]] };
+}
+/** 今日图的 3:4 短版（1080×1440，第十轮 p38-6：长图发小红书、朋友圈封面会被裁），「撕页」那个样子：日期、头一句、宜忌各三件、二维码。 */
 export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) {
   canvas.width = W;
   canvas.height = 1440;
   const h = canvas.height;
   const ctx = canvas.getContext('2d')!;
-  const IL = PAD + 64, IR = W - PAD - 64;
   const [lunar, gz, ...jie] = x.lunar.split(' · ');
   const { ym, day } = splitDate(x.date);
-  paintLeaf(ctx, h, { left: ym, right: '', fest: x.fest });
-  const y0 = paintHero(ctx, PAD + BAND + 40, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (gz ?? ''), jie: jie.join('、') });
-  ctx.font = `600 46px ${SERIF}`;
-  const calm = calmDay(x);
-  const lead = shortSummary(x.summary);
-  const sum = halves(ctx, !calm ? lead : /^这天(?!适合|是)|上班、/.test(lead) ? '平常的事照常做，大事另挑日子。' : lead, IR - IL);
-  const yFoot = h - PAD - 316;
-  // 总评与宜忌两行合成一块，在日期和撕页线之间上下居中
-  const row = 96;
-  let y = y0 + (yFoot - y0 - sum.length * 66 - 30 - row * 2) / 2 + 48;
+  paintLeaf(ctx, h, { left: ym, right: '', fest: redTop(x) });
+  const { lead, rows } = shortWords(x), row = 96, yFoot = h - PAD - footH(!!qrOf(x.qr));
+  // 头一句已经点了名的节（「元旦：……」）不再另盖一枚小章，说两遍还把下面挤紧
+  const y0 = paintHero(ctx, PAD + BAND + 44, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz: x.gz || (gz ?? ''), jie: jie.filter((n) => !lead.includes(n)).join('、') });
+  // 头一句在日期和表格之间上下居中；宜忌两行是一张小表，细线两头压着左右边线，贴着撕页线往上排
+  const yTab = yFoot - 30 - rows.length * row;
+  const { sum, step } = leadRows(ctx, lead, IR - IL);
+  let y = y0 + (yTab - y0 - sum.length * step) / 2 + step * 0.76;
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
-  for (const r of sum) { ctx.fillText(r, W / 2, y); y += 66; }
-  y += 30;
-  const ji = calm ? '大事另挑日子' : x.jiNote ? (x.jiNote === '诸事不宜' ? '诸事不宜' : bigNo(x)) : x.ji.slice(0, 3).join('、') || '没有特别要避开的大事';
-  const hr = [...(x.hours ?? '').replace(/（坐车.*$/, '').matchAll(/(\S时)（(\d+–\d+ 点)/g)].slice(0, 2).map((m) => `${m[1]}（${m[2]}）`).join('、');
-  const mid: [string, string, string][] = calm && !/^这天(?!适合|是)|上班、/.test(lead) ? [['宜', calm.join('、'), GREEN], ['忌', ji, RED]] : calm ? [['宜', calm.join('、'), GREEN], ...(hr ? [['时', hr, JIN] as [string, string, string]] : [])] : [['宜', x.yi.slice(0, 3).join('、') || YI_NONE, GREEN], ['忌', ji, RED]];
-  for (const [label, body, color] of mid) {
+  for (const r of sum) { ctx.fillText(r, W / 2 + tailHalf(ctx, r) / 2, y); y += step; }
+  rows.forEach(([label, body, color], i) => {
+    const mid = yTab + (i + 0.5) * row;
+    ctx.fillStyle = RULE;
+    ctx.fillRect(IL, yTab + i * row - 1, IR - IL, 2);
     ctx.beginPath();
-    ctx.arc(IL + 40, y, 38, 0, Math.PI * 2);
+    ctx.arc(IL + 36, mid, 36, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.textAlign = 'center';
-    ctx.font = `700 42px ${SERIF}`;
+    ctx.font = `700 40px ${SERIF}`;
     ctx.fillStyle = LEAF;
-    ctx.fillText(label, IL + 40, y + 15);
+    ctx.fillText(label, IL + 36, mid + 14.5);
     ctx.textAlign = 'left';
     ctx.font = `600 44px ${SERIF}`;
     ctx.fillStyle = INK;
-    ctx.fillText(body, IL + 108, y + 15, IR - IL - 108);
-    y += row;
-  }
-  shortFooter(ctx, yFoot, qrOf(x.qr), ZHU);
-}
-/** 两种短版共用的撕页栏。 */
-function shortFooter(ctx: CanvasRenderingContext2D, yFoot: number, qr: string | undefined, ink: string) {
-  const IL = PAD + 64, IR = W - PAD - 64;
-  rule(ctx, yFoot, true);
-  const size = qr ? drawQr(ctx, qr, IL - 20, yFoot + 10, 296) : 0;
-  const tx = IL + (size ? size + 20 : 0);
-  drawBrand(ctx, tx, yFoot + 118, `600 54px ${SERIF}`, ink, 'left');
-  ctx.textAlign = 'left';
-  ctx.font = `600 36px ${SANS}`;
-  ctx.fillStyle = INK;
-  ctx.fillText(qr ? '扫码打开这一天' : BRAND_URL, tx, yFoot + 180, IR - tx);
-  ctx.font = `28px ${SANS}`;
-  ctx.fillStyle = INK3;
-  ctx.fillText('传统择日为民俗文化参考', tx, yFoot + 226, IR - tx);
+    ctx.fillText(body, IL + 104, mid + 16, IR - IL - 104);
+  });
+  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent: ZHU });
 }
 /** 短版先写哪几条：几点办、几部书怎么说、要留意；还有空的，按长图的次序往下填。 */
 export const shortLines = (lines: string[]) => [(x: string) => HOURS_LINE.test(x) || /^不得不这天|开席|^看病的时辰/.test(x), (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */, (x: string) => /部古?书/.test(x) && !x.startsWith('要留意'), (x: string) => x.startsWith('要留意')]
@@ -742,7 +745,6 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
   canvas.height = 1440;
   const h = canvas.height;
   const ctx = canvas.getContext('2d')!;
-  const IL = PAD + 64, IR = W - PAD - 64;
   const accent = x.sang ? SANG : ZHU;
   const [lunar, gz = '', ...jie] = x.lunar.split(' · ');
   const { ym, day } = splitDate(x.date);
@@ -755,30 +757,19 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
   ctx.font = `700 60px ${SERIF}`;
   ctx.fillStyle = INK;
   ctx.fillText(x.event, IL, yTop + 74, IR - IL - 330);
-  ctx.font = `32px ${SANS}`;
+  ctx.font = `36px ${SANS}`;
   ctx.fillStyle = INK2;
-  ctx.fillText(seal.sub, IL, yTop + 130, IR - IL - 330);
+  // 章下那句长的（「古书说可以，但这天前后都没有能用的时辰」）在这儿挤不下：只写等级，整句在长图里
+  ctx.fillText(ctx.measureText(seal.sub).width > IR - IL - 330 ? `等级：${x.tier}` : seal.sub, IL, yTop + 132);
   const y0 = paintHero(ctx, yTop + 160, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
-  const yFoot = h - PAD - 316;
+  const yFoot = h - PAD - footH(!!qrOf(x.qr));
   // 能放几行放几行；放不下的整条不印，不截半句
-  ctx.font = `38px ${SANS}`;
-  const room = Math.floor((yFoot - y0 - 60) / 54);
-  let left = room;
-  const rows = [...(x.note ? [x.note] : []), ...shortLines(x.lines)].map((l) => wrap(ctx, l, IR - IL - 36, 8)).filter((r) => r.length <= left && ((left -= r.length), true));
-  let y = y0 + 50 + (yFoot - y0 - 40 - (room - left) * 54) / 2;
-  ctx.textAlign = 'left';
-  for (const r of rows) {
-    ctx.fillStyle = JIN;
-    ctx.save();
-    ctx.translate(IL + 8, y - 13);
-    ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-6, -6, 12, 12);
-    ctx.restore();
-    ctx.fillStyle = INK;
-    ctx.font = `38px ${SANS}`;
-    for (const t of r) { ctx.fillText(t, IL + 36 - hang(ctx, t), y); y += 54; }
-  }
-  shortFooter(ctx, yFoot, qrOf(x.qr), accent);
+  ctx.font = ROW.font;
+  const room = yFoot - y0 - 72;
+  const items: string[][] = [];
+  for (const l of [...(x.note ? [x.note] : []), ...shortLines(x.lines)]) { const r = wrap(ctx, l, ROW.width, 8); if (rowsH([...items, r]) <= room) items.push(r); }
+  paintRows(ctx, items, y0 + (yFoot - y0 - rowsH(items)) / 2 + 45);
+  paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent });
 }
 
 /**
@@ -831,67 +822,75 @@ export const dayImageFile = (x: ShareImageContent) => withShort(
   renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`)),
   renderPng((c) => drawDayShort(c, x), follow(`问卦黄历-${x.event}-${x.date}-短版.png`)),
 );
-export const todayImageFile = (x: TodayImageContent) => withShort(
-  renderPng(inNight((c) => drawTodayImage(c, x)), follow(`问卦黄历-${x.date}.png`)),
-  renderPng(inNight((c) => drawTodayShort(c, x)), follow(`问卦黄历-${x.date}-短版.png`)),
-);
+/** 今日图：同一份话三个样子（撕页、整张大字、节日当月），先画上回挑的那个，别的预览里翻到、画到了再给；长图点了才画。 */
+export async function todayImageFile(x: TodayImageContent): Promise<File | null> {
+  const more = await import('./shareLooks').catch(() => null); // 断网取不到：只有撕页这一个
+  const names = more ? ['撕页', '大字', more.lookName(x)] : ['撕页'];
+  const paint = [drawTodayShort, more?.drawWord, more?.drawScene];
+  const draw = (i: number) => renderPng((c) => paint[i]!(c, x), follow(`问卦黄历-${x.date}-${names[i]}.png`));
+  const file = await draw(Math.min(lookAt(), names.length - 1));
+  if (file) looksOf.set(file, { names, draw, long: () => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`)) });
+  return file;
+}
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）
 
-/** 客户日课表的图：和手机上的预览一个排法——馆号居中、一件一框、落款带盖章处（N39g-7）。 */
-export interface SheetPic { office: string; title: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; /** 做七：第一条是标题，后面一天一条，两天一行 */ more?: string[]; master: string; shop: string; seal: boolean; basis: string }
-/** plain：有安葬的不用红（第四轮 G-31）。颜色同 pro.css 的 .print-sheet。 */
+/** 客户日课表的图：和手机上的预览一个排法——文武线框、馆号居中、一件一块（事、日子、时辰一条，农历和理由栏名在左）、落款带盖章处（N39g-7；第三十三批 4 跟着单子改版）。 */
+export interface SheetPic { office: string; title: string; /** 「致某某」 */ to: string; meta: string[]; day: string; items: { what: string; day: string; hour: string; rows: [string, string[]][] }[]; /** 做七：第一条是标题，后面一天一条，两天一行 */ more?: string[]; master: string; shop: string; seal: boolean; basis: string }
+/** plain：有安葬的不用红（第四轮 G-31）。颜色同 pro.css 的 .ps-client。 */
 export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = false) {
-  const ctx = canvas.getContext('2d')!, red = plain ? '#333' : '#8a2c22', X = 64, R = W - X, P = 34, MID = X + (R - X) / 2, HX = 584; // 公历那格宽一点，「2026年12月24日（周四）」一行放得下
+  const ctx = canvas.getContext('2d')!, red = plain ? '#333' : '#8a2c22', line = '#b8a98c', X = 76, R = W - X, P = 32, KEY = 92;
   const font = (px: number, bold = false, face = SERIF) => `${bold ? '600 ' : ''}${px}px ${face}`;
   // 先空走一遍量出高度，定了画布再真画（改画布尺寸会清掉字体等设置）
   const paint = (on: boolean) => {
-    let y = 72;
+    let y = 92;
     const say = (text: string, f: string, lh: number, color: string, x = X, w = R - X, mid = false) => {
       ctx.font = f;
       const rows = text ? noWidow(wrapRows((t) => ctx.measureText(t).width, text, w), text) : [];
       if (on) { ctx.fillStyle = color; ctx.textAlign = mid ? 'center' : 'left'; rows.forEach((t, k) => ctx.fillText(t, mid ? x + w / 2 : x - hang(ctx, t), y + k * lh)); }
       y += rows.length * lh;
     };
-    const rule = (color: string, thick: number, x0 = X, x1 = R, dash: number[] = []) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = thick; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); };
-    const box = (color: string, x: number, top: number, w: number, h: number, dash: number[] = []) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash); ctx.strokeRect(x, top, w, h); };
-    const cell = (key: string, lines: string[], f = font(36), x = X + P, w = R - X - 2 * P) => { say(key, font(25, false, SANS), 40, '#777', x, w); for (const t of lines) say(t, f, 54, '#222', x, w); };
-    say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
+    const rule = () => { if (!on) return; ctx.strokeStyle = red; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(R, y); ctx.stroke(); };
+    const box = (color: string, x: number, top: number, w: number, h: number, thick = 2) => { if (!on) return; ctx.strokeStyle = color; ctx.lineWidth = thick; ctx.strokeRect(x, top, w, h); };
+    /** 一块：上面一条米色抬头（几行大字），下面是内容。先空走抬头量高，铺了底色再写字。 */
+    const block = (head: string[], body: () => void) => {
+      const top = y, wasOn = on;
+      const heads = () => { y = top + 20; head.forEach((t, k) => say(t, font(k ? 40 : 42, true), 58, '#111', X + P, R - X - 2 * P)); y += 14; };
+      on = false; heads(); on = wasOn;
+      if (on) { ctx.fillStyle = '#f5efe2'; ctx.fillRect(X, top, R - X, y - top); }
+      heads(); y += 16; body(); y += 16;
+      box(line, X, top, R - X, y - top);
+      y += 26;
+    };
+    if (s.office) say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
     say(s.title, font(66, true), 100, '#111', X, R - X, true);
-    for (const t of s.meta) say(t, font(28, false, SANS), 44, '#444', X, R - X, true);
-    y += 26; rule(red, 4); y += 22;
-    say(s.day, font(25, false, SANS), 40, '#666', X, R - X, true);
-    for (const it of s.items) {
-      y += 18;
-      const top = y, next = () => { y += 16; rule('#ccc', 2, X + 2, R - 2, [3, 6]); y += 16; };
-      y += 22;
-      cell('用事', [it.what], font(42, true));
-      next();
-      // 公历、时辰并排两格，各占一半，高的那格说了算
-      const from = y; cell('公历', [it.day], font(38, true), X + P, HX - X - P - 16); const a = y; y = from; cell('时辰', [it.hour], font(38, true), HX, R - HX - P); y = Math.max(a, y);
-      for (const [k, lines] of it.rows) if (lines.length) { next(); cell(k, lines); }
-      y += 20;
-      box('#999', X, top, R - X, y - top);
-      y += 14;
-    }
+    say(s.to, font(38, true), 58, '#111', X, R - X, true);
+    for (const t of s.meta) say(t, font(29), 46, '#333', X, R - X, true);
+    y += 22; rule(); y += 30;
+    for (const it of s.items) block([it.what, it.day, it.hour], () => it.rows.filter(([, lines]) => lines.length).forEach(([k, lines], n) => {
+      if (n) y += 10;
+      const from = y; say(k, font(28), 52, '#7a6a4f', X + P, KEY); y = from;
+      for (const t of lines) say(t, font(35), 52, '#222', X + P + KEY, R - X - 2 * P - KEY);
+    }));
     if (s.more) {
-      const [head, ...days] = s.more, put = (t: string, x: number) => say(t, font(30, false, SANS), 48, '#444', x, MID - X);
-      y += 18; put(head, X);
-      days.forEach((t, i) => { if (i % 2) { y -= 48; put(t, MID); } else put(t, X); });
+      const [head, ...days] = s.more, half = (R - X - 2 * P) / 2;
+      block([head], () => days.forEach((t, i) => { if (i % 2) y -= 48; say(t, font(30), 48, '#333', X + P + (i % 2) * half, half); }));
     }
-    y += 34; rule('#bbb', 2); y += 30;
-    const from = y, side = s.seal ? 168 : 0;
-    say(s.master, font(36), 58, '#222', X, R - X - side - 40);
-    say(s.shop, font(27, false, SANS), 44, '#555', X, R - X - side - 40);
-    if (side) {
-      const end = y; y = from + side / 2 - 14;
-      box(plain ? '#555' : '#8a2c22', R - side, from, side, side, [9, 7]);
-      say('盖章', font(28, false, SANS), 40, plain ? '#888' : '#b98a84', R - side, side, true);
+    y += 4; rule(); y += 26;
+    const from = y, side = s.seal ? 160 : 0, w = R - X - (side && side + 32);
+    say(s.master, font(38, true), 60, '#111', X, w);
+    say(s.shop, font(29), 46, '#333', X, w);
+    say(s.day, font(29), 46, '#333', X, w);
+    if (side) { // 盖章处：浅浅一方「印」，同单子
+      const end = y; box(plain ? '#aaa' : '#cfa49e', R - side, from, side, side);
+      y = from + side / 2 - 24; say('印', font(48, true), 48, plain ? '#bbb' : '#dcbcb7', R - side, side, true);
       y = Math.max(end, from + side);
     }
-    y += 26;
+    y += 20;
     say(s.basis, font(25, false, SANS), 42, '#555');
-    return y + 60;
+    y += 72;
+    box(red, 30, 30, W - 60, y - 60, 5); box(red, 41, 41, W - 82, y - 82, 2); // 文武线框
+    return y;
   };
   canvas.width = W;
   canvas.height = Math.ceil(paint(false));

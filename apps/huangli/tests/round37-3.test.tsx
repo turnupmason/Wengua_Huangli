@@ -252,7 +252,7 @@ describe('宿曜本命宿', () => {
     expect(todo).toEqual([
       '这一周对你顺的日子：今天、12月26日、28日、29日（落在「安」「成」「友」「亲」位）；今天宜收拾屋子。',
       '12月27日要缓一缓（落在「坏」位）：书上说不宜出远门、搬家、谈生意、谈婚事、做新衣服、理发、剪指甲；已经定好的照常去，不用怕。',
-      '理发、搬家、签约、出远门这些能选日子的事，以「选日子」为准；宿曜多一个参考就好。',
+      '理发、搬家、签约、出远门这些能选日子的事，以选日子为准；宿曜多一个参考就好。',
     ]);
     // 和一周表同一份：表里标「宜」的就是那四天，标「不宜」的就是那一天
     const rows = [...c.querySelectorAll('.dj-tt li')].map((li) => [li.querySelector('b')!.textContent!.replace(/\s.*/, ''), li.firstElementChild!.textContent]);
@@ -267,7 +267,7 @@ describe('宿曜本命宿', () => {
   it('没连上网、还没和黄历对过的：「可以这样用」不点哪天顺哪天缓，只留「以选日子为准」那句', async () => {
     const { container: c } = render(<SuyaoTool />); setDate(c, '1996-06-15'); fireEvent.click(btn(c, /看本命宿/));
     await waitFor(() => expect(text(c)).toContain('没连上网'));
-    expect([...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent)).toEqual(['理发、搬家、签约、出远门这些能选日子的事，以「选日子」为准；宿曜多一个参考就好。']);
+    expect([...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent)).toEqual(['理发、搬家、签约、出远门这些能选日子的事，以选日子为准；宿曜多一个参考就好。']);
   });
   it('本命宿只看农历月日，不看出生时刻和出生地（登记如此）：手算对过', () => {
     // 四月望宿是心：初七往回数 8 宿是星，初八是张；经文例「二月五日生」属毕

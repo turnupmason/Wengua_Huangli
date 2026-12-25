@@ -29,3 +29,14 @@
 .app .pick-exam > small { display: block; margin-top: 0; font-size: var(--fs-sm); line-height: 1.6; }
 .app .pick-exam > small > .dj-inline { display: block; margin: 0 0 -8px; padding: 11px 0; }
 .app .pick-exam > .pick-which label .zh-in { max-width: none; }
+/* 考哪门、哪家面试：和上面「哪天考？」一个样子的一行；定了以后右边带「记下」 */
+.app .pick-this > .pick-name { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.app .pick-name label { flex: 1 1 240px; flex-wrap: nowrap; font: 600 var(--fs-lg)/1.5 var(--sn); }
+.app .pick-name label > span { flex: none; }
+.app .pick-name input { flex: 1 1 0; min-width: 0; width: 100%; }
+.app .pick-name > button { min-height: 48px; padding: 0 18px; border: 1px solid var(--mo); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); }
+/* 同一件定了几天的：一天一行，点了去那天 */
+.app .pick-pins { flex: 1 1 100%; display: flex; gap: 0 12px; margin: -6px 0; color: var(--mo-2); font: var(--fs-md)/1.6 var(--sn); }
+.app .pick-pins > span { flex: none; padding: 10px 0; }
+.app .pick-pins > p { margin: 0; }
+.app .pick-pins a { display: block; padding: 10px 0; color: var(--mo); font-weight: 600; text-decoration: none; }

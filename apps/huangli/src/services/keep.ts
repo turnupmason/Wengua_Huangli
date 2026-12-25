@@ -26,7 +26,7 @@ import { WORK } from './reno';
  * 「从这台设备清掉」清 mine、near、cache，留 device、pro。以 * 结尾的是一类键。
  */
 export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'cache'> = {
-  'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
+  'huangli.jia.v1': 'mine', 'huangli.jia.v2': 'mine', 'huangli.jia.bad': 'cache' /* 读不懂的那份原样放着（jia.ts），清掉这台设备时一起清 */, 'huangli.picked.v1': 'mine', 'huangli.picked.info.v1': 'mine', 'huangli.family.v1': 'mine',
   'huangli.remind.v1': 'mine', 'huangli.qiming.fav.v1': 'mine', 'huangli.asks': 'mine', 'huangli.dreams': 'mine',
   'huangli.wang': 'mine', 'huangli.fen': 'mine', 'huangli.zuoqi': 'mine', 'huangli.couple': 'mine', 'huangli.hunGz': 'mine',
   'huangli.often': 'mine', 'huangli.restDays': 'mine', 'huangli.place': 'mine', 'huangli.after.v1': 'mine', 'huangli.prep.v1': 'mine', 'huangli.hold.v1': 'near', 'huangli.shun.v1': 'mine', 'huangli.ta.v1': 'mine', 'huangli.drive.v1': 'mine', 'huangli.follow.v1': 'mine', 'huangli.gifts.v1': 'mine', 'huangli.hush.v1': 'mine',
@@ -37,8 +37,8 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
   'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.guansha.last': 'near', 'huangli.suyao.last': 'near',
   'huangli.pro.v1': 'pro',
-  'huangli.keep.n': 'device', 'huangli.keep.saved': 'device', 'huangli.fs': 'device', 'huangli.start': 'device', 'huangli.noqr': 'device', 'huangli.fankui': 'near', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.where.event.v1': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.dailycal.v1': 'device', 'huangli.carried': 'device','huangli.askfamily.v1': 'device', 'huangli.askday.v1': 'device', 'huangli.shun.from': 'device', 'huangli.dev-account': 'device',
-  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.leafz.v1': 'cache', 'huangli.digest.v1': 'cache', 'huangli.digest.v2': 'cache', 'huangli.digest.v3': 'cache', 'huangli.digest.v4': 'cache', 'huangli.digest.v5': 'cache',
+  'huangli.keep.n': 'device', 'huangli.keep.saved': 'device', 'huangli.fs': 'device', 'huangli.start': 'device', 'huangli.noqr': 'device', 'huangli.sharelook': 'device', 'huangli.fankui': 'near', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.where.event.v1': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.dailycal.v1': 'device', 'huangli.carried': 'device','huangli.askfamily.v1': 'device', 'huangli.askday.v1': 'device', 'huangli.shun.from': 'device', 'huangli.dev-account': 'device',
+  'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.leafz.v1': 'cache', 'huangli.digest.v1': 'cache', 'huangli.digest.v2': 'cache', 'huangli.digest.v3': 'cache', 'huangli.digest.v4': 'cache', 'huangli.digest.v5': 'cache', 'huangli.digest.v6': 'cache',
   // 照家里的日子、定好的日子算出来的，换了设备会重算
   'huangli.soon.v1': 'cache', 'huangli.talk.v1': 'cache', 'huangli.hour.v1': 'cache',
   'huangli.ent.last': 'cache', 'huangli.trial.used': 'cache', 'huangli.after-sign-in': 'cache', 'huangli.keep.v1': 'cache',

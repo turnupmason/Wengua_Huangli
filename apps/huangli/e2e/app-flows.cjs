@@ -10,7 +10,8 @@ const { open, SIGNED } = require('./screens.cjs'); const { look, chrome, ARGS } 
 const [,, BASE, OUT = '.', only = ''] = process.argv; if (!BASE) throw new Error('用法：node e2e/app-flows.cjs <网址> <输出目录> [名字含]');
 const W = +(process.env.W || 402), H = +(process.env.H || 874);
 const J = (o = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
-const settle = async (page) => { for (let i = 0, last = -1, same = 0; i < 60 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } };
+// 页面的钟走得比真的快三倍：机器忙时页面会先等过头、写「没取到」，按钮就一直不来（「看一周-问了不给」点不到就是这样）。看到「重试」点一次再等。
+const settle = async (page, again = 2) => { for (let i = 0, last = -1, same = 0; i < 240 && same < 3; i++) { await page.clock.runFor(400); await page.waitForTimeout(120); const l = await page.evaluate(() => document.body.innerText.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(document.body.innerText) ? Math.random() * 1e6 : 0)); same = l === last ? same + 1 : 0; last = l; } const retry = page.locator('.alm-state.is-error button', { hasText: '重试' }).first(); if (again && await retry.isVisible().catch(() => false)) { await retry.click(); await settle(page, again - 1); } };
 const tap = (text) => async (page) => { await page.getByRole('button', { name: text }).first().click(); };
 const ME = { 'huangli.jia.v1': { name: '我', single: true, sex: '男', birth: '1998-05-16' } };
 const sheet = '.acct-body, .acct-sheet, [role=dialog]';
@@ -21,7 +22,7 @@ const FLOWS = [
   { name: '账号-没登录', hash: '#/account', in: sheet, must: [/通过 Apple 登录/, /邮箱/], not: [/Google|约合|银行卡|Stripe|网页/] },
   { name: '开通-没登录', hash: '#/today?join=1', in: sheet, must: [/先免费试 7 天/, /提前一天取消不收钱/, /通过 Apple 登录/, /苹果账户/, /提前至少 24 小时/, /试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付|期间取消不收钱|在那之前取消不收钱/] },
   // D-0047 第 80 条：锁卡和开通卡同一句试用的话
-  { name: '锁卡-试用那一句', hash: '#/pick?e=qianyue&d=2026-12-29', free: true, ls: ME, in: '.alm-lock', must: [/试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/在那之前取消不收钱|约合/] },
+  { name: '锁卡-试用那一句', hash: '#/pick?e=qiyue&d=2026-12-29', free: true, ls: ME, run: async (page) => { await page.locator('.pick-benefits > summary').click(); }, in: '.alm-lock', must: [/试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/在那之前取消不收钱|约合/] },
   { name: 'Apple 登录-点了取消', hash: '#/account', native: { apple: 'cancel' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/通过 Apple 登录/], not: [/未完成|请重试|失败/] },
   { name: 'Apple 登录-没成', hash: '#/account', native: { apple: 'fail' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/登录未完成，请重试。/] },
   { name: '账号-免费-查到价', hash: '#/account', signed: true, free: true, in: sheet, must: [/免费版/, /\$29\.99 \/ 年/, /\$5\.99 \/ 月/, /免费试 7 天/, /恢复购买/, /使用条款/, /隐私政策/, /App Store 处理/, /删除账号/], not: [/约合|银行卡|Stripe|网页|官网已选|开发测试/] },
@@ -46,6 +47,12 @@ const FLOWS = [
   { name: '三样的老地址-小六壬', hash: '#/tuisuan/xiaoliuren', must: [/开门、安灶、动工方位/] },
   { name: '三样的老地址-解梦', hash: '#/tuisuan/jiemeng?my=1', must: [/开门、安灶、动工方位/] },
   { name: '三样的老地址-眼跳', hash: '#/tuisuan/zhanyan', must: [/开门、安灶、动工方位/] },
+  // 存储满（full：往本机写一概报错）：点了都得说一声，不装作存下了
+  { name: '存储满-填生日', hash: '#/today', full: true, run: async (page) => { await page.getByRole('button', { name: '填生日，看今天' }).click(); await page.locator('.fm-ask input').first().fill('1998-05-16'); await page.getByRole('button', { name: '看今天对你' }).click(); }, must: [/没能存下来，手机存储空间可能满了/], not: [/无痕|浏览器/] },
+  { name: '存储满-开提醒', hash: '#/tixing', full: true, native: { notify: 'granted' }, run: async (page) => { await page.getByRole('switch').first().click(); }, must: [/没能存下来，手机存储空间可能满了/], not: [/无痕|浏览器/] },
+  { name: '存储满-定日子', hash: '#/pick?e=banjia&d=2027-03-06', full: true, native: { notify: 'granted' }, run: tap(/^就定这天/), must: [/没能存下来|没存/], not: [/无痕|浏览器/] },
+  // 冷启动点通知进来：接口一个都没回，也该已经在那天，不先摆一阵今日页（src/main.tsx 一启动就挂监听）
+  { name: '点通知打开-网慢', hash: '', ls: ME, native: { tap: '#/pick?e=banjia&d=2027-03-06' }, hold: /\/api\//, must: [/搬家入宅/], not: [/看周六/] },
   { name: '反馈', hash: '#/fankui', must: [/[\u4e00-\u9fa5]/] },
   { name: '横屏-今日', hash: '#/today', ls: ME, w: 874, h: 402, safe: '0,21,62,62', must: [/[\u4e00-\u9fa5]/] },
   { name: '横屏-选日子', hash: '#/pick?e=banjia', ls: ME, w: 874, h: 402, safe: '0,21,62,62', must: [/[\u4e00-\u9fa5]/] },
@@ -56,13 +63,14 @@ const FLOWS = [
   fs.mkdirSync(OUT, { recursive: true });
   const b = await webkit.launch(), all = [], tag = `${process.env.FS ? '-' + process.env.FS : ''}${process.env.DARK ? '-深' : ''}`;
   for (const f of FLOWS.filter((x) => x.name.includes(only))) {
-    const w = f.w ?? W, h = f.h ?? H, bad = [];
+    const w = f.w ?? W, h = f.h ?? H, bad = []; let t = '';
     const { page, ctx, errs } = await open(b, 'about:blank#', { name: f.name, hash: '', ls: {}, at: f.at ?? '2026-12-24T10:05' }, { width: w, height: h, fs: process.env.FS, dark: !!process.env.DARK, native: f.native });
     await ctx.addCookies([...(f.free ? [{ name: 'au', value: 'free', url: BASE }] : []), ...(f.safe ? [{ name: 'safe', value: f.safe, url: BASE }] : [])]);
-    await page.addInitScript((o) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); } catch { /* 无痕 */ } }, J({ ...f.ls, ...(f.signed ? SIGNED : {}) }));
+    await page.addInitScript(([o, full]) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); } catch { /* 无痕 */ } if (full) Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; }, [J({ ...f.ls, ...(f.signed ? SIGNED : {}) }), !!f.full]);
     if (f.boot) await page.route(/\/assets\/index-[^/]*\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: '' })); // 回一个空脚本：停在开页那一屏（一直不回的话页面算没载完，截不了图）
-    try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot ? 1500 : 600); if (!f.boot) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
-    const text = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((x) => x.innerText).join('\n'), f.in ?? 'body').catch(() => '');
+    if (f.hold) await page.route(f.hold, () => {}); // 一直不回：慢网
+    try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot ? 1500 : 600); if (f.hold) { for (let i = 0; i < 40 && !f.must.every((re) => re.test(t)); i++) { await page.waitForTimeout(250); t = (await page.evaluate(() => document.body.innerText)).replace(/[\u200b\u2060]/g, ''); } } /* 机器忙时脚本本身就慢：等该有的字出来，最多十秒 */ else if (!f.boot) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
+    const text = (await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((x) => x.innerText).join('\n'), f.in ?? 'body').catch(() => '')).replace(/[\u200b\u2060]/g, '').replace(/\u00a0/g, ' '); // 排版垫的防拆字符、不断行的空格不算字
     if (f.in && !text) bad.push(`没有这一块：${f.in}`);
     for (const re of f.must ?? []) if (!re.test(text)) bad.push(`该有没有：${re}`);
     for (const re of f.not ?? []) { const m = re.exec(text); if (m) bad.push(`不该有：…${text.slice(Math.max(0, m.index - 16), m.index + 24).replace(/\s+/g, ' ')}…`); }

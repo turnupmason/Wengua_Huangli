@@ -101,10 +101,10 @@ function RemindMe({ gods = [], label }: { gods?: string[]; label: string }) {
 }
 
 export default function ShendanTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts();
   // 第十轮 p20-2：今日页点「神诞」带来那一天（?d=），直接出那天的结果
   const [linked] = useState(linkDay);
-  const [form, setForm] = useDraft<F>('shendan', useSaved<F>() ?? { mode: 'day', date: now.date, name: '' }, '', linked ? { mode: 'day', date: linked } : undefined);
+  const [form, setForm] = useDraft<F>('shendan', useSaved<F>() ?? { mode: 'day', date: now.date, name: '' }, '', linked ? { mode: 'day', date: linked } : undefined, { date: now.date });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -307,6 +307,7 @@ export default function ShendanTool() {
                       <>{h.date ? ymdCn(h.date) : '这一年这个月没有三十'}<small>{`${h.ten ? '十殿阎君，' : ''}${h.text}`.replace(/。$/, '').split('。').map((s, i, a) => <span key={i} className="alm-nw">{tidy(i < a.length - 1 ? `${dayName(s)}。` : dayName(s))}</span>) /* 一天几位的，一位一块：放不下整位换行，不把「郝真人」拆在两行 */}</small></>,
                     ] as [ReactNode, ReactNode]))}
                   />
+                  <Todo items={[...(/观音/.test(res.q) ? ['民间一年拜三次观音，多的一次是农历九月十九（出家日）；《玉匣记》只记了上面这两次，所以没列。'] : []), '到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。']} />
                   <div className="dj-share no-print">
                     {godsOf(res.hits).length > 0 && <RemindMe gods={godsOf(res.hits)} label="前一晚提醒我" />}
                     <CalendarButton label="加到日历" name={`${res.q}的日子`} days={() => [...(/财神/.test(res.q) ? [{ title: '迎财神', date: jieCaishen(ran.date), note: '农历正月初五' }] : []), ...res.hits.filter((h) => h.date && h.date >= now.date).map((h) => ({ title: titleOf(h.text, res.q), date: h.date!, note: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : dayCn(h.d)}` }))]} />
@@ -317,7 +318,6 @@ export default function ShendanTool() {
                     const first = cai ? { title: '迎财神', date: jieCaishen(ran.date), lunar: '农历正月初五', src: `民间迎财神的习俗；《玉匣记》另记了 ${res.hits.length} 个财神的日子` } : h && { title: titleOf(h.text, res.q), date: h.date!, lunar: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : dayCn(h.d)}`, src: '出自《玉匣记》' };
                     return first && <ShareBar tool="神诞与斋日" path="shendan" big={`${first.title}：${dayShare(first.date, now.date)}`} lines={[`${weekSay(first.date)}，${first.lunar}`, first.src, awaySay(first.date, now.date), !cai && res.hits.length > 1 ? `一年有 ${res.hits.length} 个日子，这是最近的一个` : ''].filter(Boolean)} />;
                   })()}
-                  <Todo items={[...(/观音/.test(res.q) ? ['民间一年拜三次观音，多的一次是农历九月十九（出家日）；《玉匣记》只记了上面这两次，所以没列。'] : []), ...(/财神/.test(res.q) ? ['民间另有正月初五「迎财神」的习俗，开市、拜财神多选这天；上面是《玉匣记》记的日子。'] : []), '到时去庙里上香或在家敬香；各地日子不全一样，以当地庙里为准。']} />
                   {res.hits.length > 5 && (
                     <More title={`其余 ${res.hits.length - 5} 个日子`}>
                       <ul className="dj-list">

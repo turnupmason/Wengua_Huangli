@@ -1430,8 +1430,9 @@ export function fixDays(c: Commission): Commission {
 }
 // 导入时读取失败不能当作空列表，否则会覆盖原来的委托。
 function readCommissions(): Commission[] {
-  const all: Commission[] = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-  return all.map((c) => fixDays(fixTimes(c)));
+  const all: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+  // 夹着一张空的，别的照列（原来一张都不出来）
+  return (Array.isArray(all) ? all : []).filter((c): c is Commission => !!obj(c)).map((c) => fixDays(fixTimes(c)));
 }
 export function loadCommissions(): Commission[] {
   try {

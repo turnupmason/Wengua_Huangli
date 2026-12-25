@@ -4,9 +4,11 @@
  * 页面（创始人 2026-12-16 小白看得懂）：先答「要动的这一方能不能动」，再一张房子平面九宫格（可以动／有煞要化解／不宜动／吉方），
  * 二十四山总表、各书异说、出游日、制法都收进「展开」。
  */
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Solar } from 'lunar-javascript';
 import { tidy, Zw } from '../../tidy';
+import { CompassGo, canCompass } from '../../CompassGo';
+import { shanOf } from '../../../domain/compass';
 import { expecting, useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
@@ -52,7 +54,7 @@ const short = (xs: Item[], drop: RegExp): ReactNode => {
   const out: ReactNode[] = [];
   for (const k of ['bu', 'zhi', 'xiao', 'ji'] as const) {
     const g = xs.filter((i) => i.kind === k).map((i) => i.name.replace(drop, ''));
-    if (g.length) out.push(<Fragment key={k}>{out.length ? '；' : ''}{`${({ bu: '不宜动', zhi: '有煞', xiao: '小煞', ji: '吉' })[k]}：`}{g.map((n, i) => <span key={n} className="alm-nw">{n}{i < g.length - 1 ? '、' : ''}</span>)}</Fragment>);
+    if (g.length) out.push(<span key={k} style={{ display: 'block' }}>{`${({ bu: '不宜动', zhi: '有煞', xiao: '小煞', ji: '吉' })[k]}：`}{g.map((n, i) => <span key={n} className="alm-nw">{n}{i < g.length - 1 ? '、' : ''}</span>)}</span>); // 一等一行：原来「有煞：伏兵；吉：六白」连着写，折行时标签和名字拆开
   }
   return out.length ? out : '无';
 };
@@ -106,17 +108,17 @@ function chuyouRuns(days: readonly (readonly [string, string])[]): [string, stri
   return out;
 }
 /** 有白话解释的名字带上解释；没有的也点名，不只说「有 1 个凶神」；名字吓人的照 SOFT。 */
-const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
+export const why = (items: Item[], g: Grade, seen = new Set<string>()) => {
   if (g === 'kong') return '没有吉神，也没有凶神';
   const all = [...new Set(items.filter((i) => i.kind === g).map((i) => i.name.replace(/（.*$/, '')))];
   const kind = g === 'ji' ? '吉神' : '凶神';
   // 吉神的名字不吓人，直接点名（原来只说「这里有 2 个吉神」）
-  if (g === 'ji') return `有吉神照到（${all.slice(0, 2).join('、')}${all.length > 2 ? ` 等 ${all.length} 个` : ''}）`;
+  if (g === 'ji') return `有吉神照到（${all.slice(0, 2).join('、')}${all.length > 2 ? `等 ${all.length} 个` : ''}）`;
   const xs = [...new Set(all.map((n) => SOFT[n] ?? n).filter(Boolean))], n = all.length;
   const known = xs.filter((x) => GLOSS[x]).slice(0, 2);
   if (!xs.length) return `这里有 ${n} 个凶神，名字在下面「这一方为什么这样说」里`;
-  if (!known.length) return `这里有${xs.slice(0, 2).join('、')}${n > Math.min(2, xs.length) ? ` 等 ${n} 个` : ''}（${kind}）`;
-  return `这里有${known.map((x) => (seen.has(GLOSS[x]) ? x : (seen.add(GLOSS[x]), `${x}（${GLOSS[x]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${n > known.length ? ` 等 ${n} 个${kind}` : ''}`;
+  if (!known.length) return `这里有${xs.slice(0, 2).join('、')}${n > Math.min(2, xs.length) ? `等 ${n} 个` : ''}（${kind}）`;
+  return `这里有${known.map((x) => (seen.has(GLOSS[x]) ? x : (seen.add(GLOSS[x]), `${x}（${GLOSS[x]}）`))).join('、') /* 同一个名字的解释只在第一次写 */}${n > known.length ? `等 ${n} 个${kind}` : ''}`;
 };
 /** 日期尽量不在中间断行：只在标点和 <wbr /> 处换行，实在放不下（特大字号）才断开。 */
 const Keep = ({ children }: { children: ReactNode }) => <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{children}</span>;
@@ -204,7 +206,7 @@ export default function XiufangTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        note="方位以房子正中为准，用手机指南针量。"
+        note={`方位以房子正中为准${canCompass() ? '' : '，用手机指南针量'}。`}
       >
         <Bad at={at('y')}><label>哪一年
           <input inputMode="numeric" value={form.y} onChange={(e) => { const y = e.target.value.replace(/\D/g, '').slice(0, 4); set({ y, m: y === String(now.y) ? String(now.m) : '' }); }} /* 第十轮 p17-4：改了年份，月份回到「只看全年」，不留着上一年的月份 */ />
@@ -225,7 +227,8 @@ export default function XiufangTool() {
             <option value="">请选择</option>
             {FANG_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
-        </label></Bad>
+        </label>
+        <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => set({ fang: shanOf(d), where: form.where === '中' ? '' : form.where })}>用手机量在哪一方</CompassGo></Bad>
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：

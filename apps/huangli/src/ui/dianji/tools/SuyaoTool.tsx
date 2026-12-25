@@ -110,7 +110,7 @@ function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: bo
 
 export default function SuyaoTool() {
   const [jia] = useJia();
-  const [now] = useState(nowParts);
+  const now = nowParts();
   // 今日页「给你的一句」带来那一天（?d=；两人都有一句时，第二位加 &p=nv），过来直接出那天的结果
   // 搜「这一周哪天对你顺」过来的（?week=1）：存过生日的打开就出结果，先答哪天顺（r25h-3）
   const [week] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').has('week'));
@@ -118,7 +118,7 @@ export default function SuyaoTool() {
   const [who] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('p'));
   // 上次选的那个人先带上；从「我家」「TA」里删掉了的、前任不带
   const [lastB] = useState(() => { try { const x = localStorage.getItem(LAST); return people(jia, now.date).some(([n, b]) => b === x && !/^(前|ex$)/i.test(n)) ? x! : ''; } catch { return ''; } });
-  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : meBirth(jia) ?? lastBirth('me')?.birth ?? '', b: lastB, day: now.date }, jia.name, linked ? { a: (who === 'nv' ? jia.nvBirth : meBirth(jia) ?? (week ? lastBirth('me')?.birth : '')) ?? '', b: week ? lastB : '', day: linked } : undefined);
+  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : meBirth(jia) ?? lastBirth('me')?.birth ?? '', b: lastB, day: now.date }, jia.name, linked ? { a: (who === 'nv' ? jia.nvBirth : meBirth(jia) ?? (week ? lastBirth('me')?.birth : '')) ?? '', b: week ? lastB : '', day: linked } : undefined, { day: now.date });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -158,7 +158,7 @@ export default function SuyaoTool() {
   };
   useReplay(run, !!linked && !!form.a);
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
-  const famRow = (k: 'a' | 'b') => (fam.length > 0 || k === 'b') && (
+  const famRow = (k: 'a' | 'b') => (k === 'b' || fam.length > 1 || (fam.length === 1 && fam[0][1] !== form.a) /* 只有自己、已经填好的，不摆一颗点了没变化的钮 */) && (
     // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
     <p className="dj-chips pro-wide">{tidy([k === 'a' && fam.length > 1 && <b key="who">谁来看：</b>, ...(k === 'a' ? fam : [...fam, ...people(jia, now.date).filter(([, d]) => !fam.some((x) => x[1] === d))].filter((_, i, all) => i !== all.findIndex((x) => x[1] === form.a)) /* 第三十批：「对方」那排不再摆本人自己（原来有一颗「你的生日」）；两口子同一天生的只去掉一颗 */).map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
   );
@@ -238,7 +238,7 @@ export default function SuyaoTool() {
                 rows={first ? [['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`《宿曜经》说这一宿的人${XING[res.a.xiu]}；按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。`)}</small></>], ...rows] : rows}
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
-              <Todo items={[...todo, <>理发、搬家、签约、出远门这些能选日子的事，以「<a className="dj-inline" href="#/pick">选日子</a>」为准；宿曜多一个参考就好。</>]} />
+              <Todo items={[...todo, <>理发、搬家、签约、出远门这些能选日子的事，以<a className="dj-inline" href="#/pick">选日子</a>为准；宿曜多一个参考就好。</>]} />
               <ShareBar tool="宿曜本命宿" path={`suyao?from=1&xiu=${encodeURIComponent(res.a.xiu)}`} big={`我的本命宿是${res.a.xiu}宿`} lines={[`经书说：${XING[res.a.xiu]}`, first && shun.length ? `这一周对我顺：${dayList(shun.map(({ x }) => x.date), '')}` : `${d.date.slice(0, 4) === now.date.slice(0, 4) ? '' : `${Number(d.date.slice(0, 4))}年`}${md(d.date)}：${todaySay.replace(/。$/, '')}` /* 收的人可能第二天才看，写日期不写「今天」（N25g-1）；不在今年的带年份，离了这一页看不出是哪年的 1 月 5 日 */, ...(res.b && rel ? [`两人平日${kin ? '相处' : '来往'}：${rel.jing ? '合得来' : '平常，多体谅'}`] : []), '宿曜是唐代佛经里的一套，办事以黄历为准']} />
               <section>
                 <h3 className="dj-h"><span className="alm-nw">{`${md(res.week[0].date)}起一周，`}</span><span className="alm-nw">宿曜说宜不宜</span></h3>

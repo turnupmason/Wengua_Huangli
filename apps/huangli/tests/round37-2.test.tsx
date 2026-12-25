@@ -334,7 +334,7 @@ describe('修房动土方位、大门与水路', () => {
     click('看方位');
     const main = document.querySelector('.dj-result')!.cloneNode(true) as HTMLElement;
     main.querySelectorAll('details').forEach((d) => d.remove());
-    expect(main.textContent).toContain('北偏东有煞这里有飞天官符 等 2 个凶神'); // 丙午年冬月癸方：大祸、飞天官符
+    expect(main.textContent).toContain('北偏东有煞这里有飞天官符等 2 个凶神'); // 丙午年冬月癸方：大祸、飞天官符
     expect(main.textContent).not.toMatch(/大祸|灾煞|岁刑|官司|冲小孩/);
     expect(fold('这一方为什么这样说')).toContain('大祸');
   });
@@ -353,7 +353,7 @@ describe('修房动土方位、大门与水路', () => {
     render(<Tools id="menshui" />);
     click('看方位');
     expect(result()).toContain('留意东这一方有没有路、河直冲过来');
-    expect(result()).toContain('别朝西北排出去。');
+    expect(result()).toContain('西北：别开门');
   });
 });
 

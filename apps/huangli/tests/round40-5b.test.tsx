@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+/** 第三十三批第 5 组，整页打开看的那几条。资料全是虚构的。 */
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Jia } from '../src/services/jia';
+import { shunSays, shunTitle, type Shuns } from '../src/domain/shun';
+import { dayFacts, readShuns } from '../src/services/shun';
+import { add, see, setup, settle, type Page } from './one-voice/kit';
+process.env.TZ = 'Asia/Shanghai';
+beforeAll(setup);
+
+const ME = (birth: string, x: Partial<Jia> = {}) => ({ name: '我', single: true, birth, ...x }) as never;
+let k = 0;
+const open = (s: { at: string; jia?: never; ls?: Record<string, unknown>; hash?: string; act?: (c: HTMLElement) => Promise<void> | void }) => { vi.setSystemTime(new Date(s.at)); return see(s.hash ?? '#/today', { member: true, tag: `r405b${k++}`, ...s }); };
+const plain = (s = '') => s.replace(/[\u2060\u200b\u00a0\s]/g, '');
+const lead = (p: Page) => plain(p.el.querySelector('.leaf-sum')?.textContent ?? '');
+
+describe('顺不顺：问哪句答哪句，「黄历说」照抄那天首页（L01h-3、r01h-3、N34g-4）', () => {
+  it('首页问哪几天，点进去头一句就答那几天；一天没顺、天数少也照实答', () => {
+    let seed = 7;
+    const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n, seen = new Set<string>();
+    for (let i = 0; i < 4000; i++) {
+      const all = Object.fromEntries(Array.from({ length: 3 + rnd(20) }, (_, j) => [add('2026-12-01', j), { v: ([1, 0, -1] as const)[rnd(3)], j: !rnd(4), ...(rnd(5) ? { f: Array.from({ length: 4 }, () => '11120'[rnd(5)]).join('') } : {}) }])) as Shuns;
+      const title = shunTitle(all), first = shunSays(all)[0], asked = /^黄历(.+)那几天，你过得怎样$/.exec(title)?.[1];
+      seen.add(asked ? '问那几天' : title);
+      expect(first, title).toMatch(asked ? new RegExp(`黄历${asked}`) : title === '看你的规律' ? /^这.天黄历没说哪天特别好/ : /^(对得上|大致对得上|两边差不多|和说的反过来)/);
+      expect(first).not.toMatch(/ 0 天/);
+    }
+    expect([...seen].sort()).toEqual(['看你的规律', '看黄历说的准不准', '问那几天']);
+  });
+  it('大事另挑日子的是哪几天，写出来（35h-7）', () => {
+    const says = (n: number) => shunSays(Object.fromEntries(Array.from({ length: 6 }, (_, i) => [add('2026-12-29', i), { v: i ? 1 : 0, s: i < n ? '冲你；大事另挑日子' : '见面顺' }])) as Shuns).find((s) => /大事另挑/.test(s));
+    expect([says(0), says(1), says(4), says(5)]).toEqual([undefined, '黄历叫大事另挑日子的 1 天（12月29日），没有不顺。', '黄历叫大事另挑日子的 4 天（12月29日、30日、31日、1月1日），没有不顺。', '黄历叫大事另挑日子的 5 天，没有不顺。']);
+  });
+  it('记的那句就是那天首页说的那句：没填生日的、填了的，整整两周', async () => {
+    const bad: string[] = [];
+    for (const jia of [undefined, ME('1996-08-14')]) for (let i = 0; i < 14; i++) {
+      const day = add('2026-12-24', i), p = await open({ at: `${day}T20:10`, jia }), home = lead(p), big = plain(p.el.querySelector('.leaf-body, .leaf')?.textContent ?? '');
+      const said = (await dayFacts(day)).s ?? '';
+      if (!said) bad.push(`${day} 没记下`);
+      for (const x of plain(said).split('；')) if (!home.replace(/今天/g, '').includes(x.replace(/那天/g, '').slice(0, 9)) && !(/大事另挑日子$/.test(x) && /大事/.test(big))) bad.push(`${day}｜首页：${home}｜记下：${said}`);
+      if (/日子吉利/.test(said) !== /日子吉利|日子好|好日子/.test(home) && /日子吉利/.test(said)) bad.push(`${day}｜首页没说吉利：${home}｜${said}`);
+    }
+    expect(bad).toEqual([]);
+  }, 300_000);
+  it('以前记的打开规律页时补上；取的时候说正在取，不说没取到；补上以后一行一行就是那天首页那句', async () => {
+    const day = '2026-12-24', old = Object.fromEntries([0, -1, -2, -3].map((n) => [add(day, n), { v: 1 }]));
+    const p = await open({ at: `${day}T20:10`, jia: ME('1996-08-14'), hash: '#/shun', ls: { 'huangli.shun.v1': old } });
+    await vi.waitFor(() => expect(Object.values(readShuns()).every((x) => x.s)).toBe(true), { timeout: 20_000 });
+    await settle(p.el);
+    const page = plain(p.el.textContent ?? '');
+    expect(page).not.toMatch(/没取到|没特别说/);
+    for (const x of Object.values(readShuns())) expect(page).toContain(plain(x.s!).split('；')[0]);
+  }, 60_000);
+});

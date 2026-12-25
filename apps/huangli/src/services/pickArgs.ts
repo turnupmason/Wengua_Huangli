@@ -57,7 +57,7 @@ export function keepSaid(e: EventId | 'all', q = '', word0 = ''): { said: string
 }
 /** 上一场定的是面试，下一场没说的也按面试（r30-新2）。 */
 export const lastExam = () => (/面试/.test(comingDates('').filter((x) => x.event === 'kaoshi').at(-1)?.name ?? '') ? '面试' : '');
-export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' ? x.w.slice(0, 8) : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
+export const saidOf = (e: EventId | 'all') => ((x) => (x?.e === e && typeof x.w === 'string' ? [...x.w].slice(0, 8).join('') : ''))(readLocal<{ e: string; w: string }>('huangli.said'));
 
 /** 八字合婚最近一次算的两人出生年干支（只有干支，不存生日）。 */
 export const HUN_GZ_KEY = 'huangli.hunGz';

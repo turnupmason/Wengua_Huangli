@@ -4,13 +4,14 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { tidy, tidyWords } from '../../tidy';
+import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaCard';
 import { FANG8, MEN_JI, bestFang, chuxing, dayVerdict, facing, fangTag, goodHours, shiFang, shiSay, type Chuxing, type Fang } from '../../../domain/chuxing';
 import { ZHI, dayGz } from '../../../domain/ganzhi';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
 import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
-import { goodSay, noHourSay, useOften } from '../../common';
+import { goodSay, noHourSay, useNetOnce, useOften } from '../../common';
 import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { bestHour } from '../../../services/homePlan';
@@ -83,10 +84,10 @@ function Compass({ res }: { res: Chuxing }) {
 }
 
 export default function ChuxingTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts();
   // 选日子里定了哪天出门的，自动带入，也不再叫他另挑（r08-31-2）
   const [trips] = useState(() => openDates(now.date).filter((x) => x.event === 'chuxing').map((x) => x.date)), fixedTrip = trips[0];
-  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ?? now.date /* p04-N6：多半就是问今天，一打开就填好；免费的当天随便改，不怕用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' });
+  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ?? now.date /* p04-N6：多半就是问今天，一打开就填好；免费的当天随便改，不怕用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' }, '', undefined, fixedTrip ? undefined : { date: now.date });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Chuxing | null>(null);
@@ -98,6 +99,7 @@ export default function ChuxingTool() {
   const tier = ran ? often.tierOn('chuxing') : undefined;
   // 第三十批：选日子的结论取不到（断网）就说取不到，不拿出行专书的说法顶在大字上
   const off = !tier && often.failed, [again, setAgain] = useState(0);
+  useNetOnce(!!ran && off && Error(), 0); // 结果里说了没连上，页头那句就收着
   // 已经过去的日子不再叫人改期，也不推荐日子
   const past = !!ran && ran.date < now.date;
   // 第十一轮 r22-1：不是好日子的，顺手给往后半个月里最近的好日子（同一份等级），不用一天天试
@@ -203,7 +205,7 @@ export default function ChuxingTool() {
                 rows={[
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
                   // 第八轮 z13-B5：八个方向都不宜时只说一句，不说「其余」
-                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '目的地定了的照常去，不用为方向改行程'].filter(Boolean).join('；'))}</small></> : fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy("目的地定了的照常去，不用为方向改行程")}</small></> : <>不用管方向<small>{tidy(`老书这${res.hour ? '个钟点' : '天'}八个方向都没有好说法，方向这一项今天没有好选择，不用管它`.replace('今天', '这天'))}</small></>],
+                  ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', others.length && `${others.join('、')}也可以`, '目的地定了的照常去，不用为方向改行程'].filter(Boolean).join('；'))}</small><CompassGo title="罗盘" aims={[{ mark: '顺', name: '最顺的一边', at: best, done: '往这边走' }]}>{`打开罗盘，看${best}在哪边`}</CompassGo></> : fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy("目的地定了的照常去，不用为方向改行程")}</small></> : <>不用管方向<small>{tidy(`老书这${res.hour ? '个钟点' : '天'}八个方向都没有好说法，方向这一项今天没有好选择，不用管它`.replace('今天', '这天'))}</small></>],
                   ...(mine && fine.length ? [[`你要往${ran.fang}`, mine.v === '不宜' /* 第十轮 p37-3 p04-5 p07-8：出差、探亲的目的地改不了，不再挂红牌 */ ? <>照常去<small>{tidy('出行专书另有一说，这天不看好这一边，仅供参考；原因见下面「各方向为什么」')}</small></> : <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>] as [string, ReactNode]] : []),
                   // 第十轮回归 p04：填了几点出发的，先答这个钟点好不好（车票、机票改不了的照常走）；和今日页、定日卡同一句（drive.ts goSay）
                   ...(runZhi && hlOk && hl.v !== undefined ? [[`你填的 ${clockOf(ran.time)}`, <>{tidy(goSay(ran.time, hl.v, hl.say).replace(/^你 .*?走，/, ''))}{offH.includes(runZhi) && <small>{tidy(`《玉匣记》另有一说，${runZhi}时不宜往${ran.fang}，仅供参考${alt}`)}</small>}</>] as [string, ReactNode]] : []),

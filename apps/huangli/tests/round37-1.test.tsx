@@ -205,7 +205,6 @@ describe('这一批改的', () => {
   it('关煞（D-0047）：夜里生的鸡飞关不计入个数，另列一行；头一句、对照表同一个数；23 点后生的写明日子按当天', () => {
     const t = look('2026-06-01', '23:30'); // 丙午年子时：落在格里六个，鸡飞关夜生无妨
     expect(t).toContain('对上了 5 个');
-    expect(t).toContain('对上的关5 个');
     expect(t).toContain('书里说可以不算的');
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
     expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
@@ -439,10 +438,10 @@ describe('第四轮：分享图', () => {
     drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近的三天分别是这三天二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）'], file: 'a' });
     // 一行按「次吉」切开几段画：行首那段的 x 最小
     const at = (re: RegExp) => texts.filter((x) => re.test(x.t)).map((x) => x.x);
-    expect(at(/^宜婚/)).toEqual([36 + 120]);
-    expect(Math.min(...at(/^（/))).toBe(36 + 120 - 19); // 折到行首的那个
-    expect(at(/^（/).filter((x) => x < 36 + 120)).toHaveLength(1); // 行中间的不动
-    expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(36 + 120);
+    expect(at(/^宜婚/)).toEqual([36 + 64]);
+    expect(Math.min(...at(/^（/))).toBe(36 + 64 - 19); // 折到行首的那个
+    expect(at(/^（/).filter((x) => x < 36 + 64)).toHaveLength(1); // 行中间的不动
+    expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(36 + 64);
   });
   it('图底那句：给了 note 用给的，没给是各处同一句', () => {
     const a = pen(), b = pen();

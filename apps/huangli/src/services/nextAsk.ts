@@ -7,15 +7,15 @@ import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { uidOf, type IcsDay } from '../domain/ics';
 import { HUSH, isSecret } from '../domain/secret';
 import { hasNativeBridge } from './platform';
-import { nextDays, readAsk } from './homeLine';
-import { comingDates, daysTo, inCal, type Coming, type KeptDate } from './picked';
+import { moreAfter, nextDays, readAsk } from './homeLine';
+import { daysTo, inCal, type Coming, type KeptDate } from './picked';
 
 export { nextDays } from './homeLine';
 /** 网页发不了提醒，办完第二天要记的那条跟着放进手机日历；App 里自己会问，不放。 */
 export function thenOf({ name, date, event }: { name: string; date: string; event?: EventId }): IcsDay | undefined {
-  const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() && !comingDates('').some((y) => y.event === event && y.name === name && daysTo(y.date, date) === 1) /* 连考两天，考完最后一天才问（r06-N1） */ ? nextDays(name, event, today) : [];
+  const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() && !moreAfter({ name, date, event }) /* 连考两天，考完最后一天才问（r06-N1） */ ? nextDays(name, event, today) : [];
   if (!event || !xs.length) return undefined;
-  return { title: `${event === 'kaoshi' ? `${xs[0].what.replace('出', '')}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: `${calUrl(event, date, name)}&jot=1` /* 点进来直接记，不先问顺不顺利（34d-4） */, note: '点下面的链接就能记，首页会倒数。', morning: true };
+  return { ...(event === 'kaoshi' ? { uid: uidOf({ title: `${/面试/.test(name) ? '面试结果' : '考试成绩'}哪天出？记一下`, date: plus(date, 1) }) } : {}) /* 写上是哪一门以后再放一次，还是同一条 */, title: `${event === 'kaoshi' ? `${xs[0].what.replace('出', '')}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: `${calUrl(event, date, name)}&jot=1` /* 点进来直接记，不先问顺不顺利（34d-4） */, note: '点下面的链接就能记，首页会倒数。', morning: true };
 }
 /** 这一天放进过手机日历没有；每月都记的，放过一回就是每个月都有了（N01g-2）。 */
 export const calIn = (x: Pick<Coming, 'name' | 'date' | 'event' | 'every'>): boolean => (x.event ? inCal(x.event, x.date) : Object.keys(readAsk()).some((k) => k === `历|${x.name}|${x.date}` || (!!x.every && k.startsWith(`历|${x.name}|`))));

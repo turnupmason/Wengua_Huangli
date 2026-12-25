@@ -317,6 +317,12 @@ export function workOffset(date: string, zone = chosenZone()) {
 
 const CN_TZ = new Set(['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Chungking', 'Asia/Harbin', 'Asia/Urumqi', 'Asia/Kashgar', 'PRC', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei', 'ROC', '']);
 const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
+/** 手机所在地是不是国内（大陆、港澳台）；认不出、只给 UTC 的当在国内，不说「你在国外」的话。 */
+export const inChina = (tz = deviceTz()): boolean => CN_TZ.has(tz) || /^(UTC|GMT|Etc)/.test(tz);
+/** 过年当地放不放假：大陆、港澳台、新加坡、马来西亚；按办事地，没选的按手机。别处除夕、初一是平常日子，「店早关」「工人放假」「多数人放假」都不说（N36h-5）。 */
+export const nianOff = (tz = chosenZone() ?? deviceTz()): boolean => inChina(tz) || /^Asia\/(Singapore|Kuala_Lumpur|Kuching)$/.test(tz);
+/** 除夕、初一那句旧俗提醒，不放假的地方去掉「多数人放假」。 */
+export const nianSay = (t: string): string => (t.includes('多数人放假、') && !nianOff() ? t.replace('多数人放假、', '多') : t);
 /**
  * 时辰按北京时间排（办事地在国内）还是按手机所在地（D-0024 第 25 点）：当前这一套「我家」记的 where 为准；
  * 这一套没记过（旧数据、还没填我家）照全站开关 huangli.where（第六轮回归 O-02）。存在本机。
