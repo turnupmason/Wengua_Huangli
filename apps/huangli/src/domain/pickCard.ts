@@ -177,12 +177,13 @@ function nearUp(t: Teaser, o: Pick<CardOpts, 'month' | 'today' | 'office'>): Nea
   return good(lead) && good(near) && near!.date < lead!.date && (o.month === o.today.slice(0, 7) || !t.near /* 那个月没有的，往后最近的那天 */ || near!.date.startsWith(o.month)) && (!o.office || (o.office(near!.date) && o.office(lead!.date))) ? { d: near!.date, t: near!.tier, best: { d: lead!.date, t: lead!.tier } } : undefined;
 }
 /** 那天要留意的几句，接在「这是哪一天」后面。哪句说、谁先谁后只在这里定：只有几点能用只说一遍，领证不提接亲（29 批 N02g-3 等）；「三娘煞」「披麻」只在「为什么」里（14g-D）。x 是页面查好的那天的情况。 */
-export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选中那天另查到的「只有几点能用」（L06f-4），那行自己带了钟点的不用 */ only?: string; eve?: boolean; avoid?: string; work?: boolean; bed?: string; pals?: string; hit?: string; sj?: string }): string[] {
+export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选中那天另查到的「只有几点能用」（L06f-4），那行自己带了钟点的不用 */ only?: string; eve?: boolean; avoid?: string; work?: boolean; bed?: string; pals?: string; hit?: string; sj?: string; /** 看病：填了生日等级变好的，说为什么（10-B） */ up?: string }): string[] {
   const late = !x.cert && d.late ? bjLocal(d.late, d.date).replace(/\S时（(\d+–\d+ 点)，[^）]*）/g, '$1') : '';
   return [
     !late && !d.hour && !d.nh && !x.cert && x.only,
     d.nh && !x.cert && !late && '白天的钟点都和新人不太合，要退一步挑',
     late && `但${onlyBest(late, d.hour)}` /* 紧跟「最好的一天」：隔着「调休上班」的「但」接不上（N02g-3） */,
+    x.up,
     x.eve && '这天除夕',
     x.avoid && `逢${x.avoid.slice(0, 3).replace('（', '')}，${x.ev === 'qiuyi' ? '看病打针不碍事' /* N22-8 */ : '老说法大事避开'}`,
     x.work && '这天调休上班',
