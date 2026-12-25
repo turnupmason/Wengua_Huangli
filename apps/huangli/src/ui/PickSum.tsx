@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { MINNAN_ONLY } from '../domain/plain';
 import { tidy, withGo } from './tidy';
 
@@ -9,7 +9,7 @@ export interface SumRow { date: string; pre?: string; day: string; tier: string;
 export function PickSum({ title, note, good, rows, more, wait, say, list, go, next, foot, tail, children }: { title: string; /** 标题旁边的小字 */ note?: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; /** 能用的几天，一颗一天 */ list?: ReactNode; go: (d: string) => void; next?: ReactNode; foot: ReactNode; /** 小字下面另起一行的入口（国庆这几天挨个比） */ tail?: ReactNode; children: ReactNode }) {
   const row = (r: SumRow, first = false) => (
     <button key={r.date} type="button" className={`pick-sum-row${first ? ' is-first' : ''}`} onClick={() => go(r.date)}>
-      <span>{r.pre}<b>{r.day.split(/(?=（)/).map((x) => <span key={x} className="alm-nw">{x}</span>) /* 带年份的在 320 超大字号里一行放不下，括号前可以折 */}</b> <em className={`seal${r.tier === '上吉' ? ' is-top' : ''}`} data-lv={r.tier}>{r.tier}</em></span>
+      <span>{r.pre}<b>{r.day.split(/(?=（)/).map((x) => x[0] === '（' ? <Fragment key={x}><span className="zw zh" /><span className="alm-nw"><span className="pq-l">（</span>{x.slice(1)}</span></Fragment> : <span key={x} className="alm-nw">{x}</span>) /* 带年份的在 320 超大字号里一行放不下，括号前可以折；等级跟着「（周四）」走，不单剩一个「平」 */}</b>{'\u00a0'}<em className={`seal${r.tier === '上吉' ? ' is-top' : ''}`} data-lv={r.tier}>{r.tier}</em></span>
       <small>{tidy(r.say)}</small>
     </button>
   );

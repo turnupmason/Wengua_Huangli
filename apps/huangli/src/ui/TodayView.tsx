@@ -39,7 +39,6 @@ import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf, Books, JieLines } from './AlmanacLeaf';
-import { useStay } from './stay';
 import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import type { Aim } from './Compass';
@@ -741,10 +740,9 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   }, [wideMq]);
   // 过了 23 点就是明天的子时：时辰盘整张换明天的
   const late = eve && clock.h === 23 && zt?.date === tm;
-  const page = useRef<HTMLDivElement>(null); useStay(page); // 往下滑过以后，上面晚到的块不推着内容跳
   // 次序（1.33）：日子牌、自己的事、哪个时辰好、老讲究、分享。桌面（≥1000px）两栏：前两张在左，后三张在右
   return (
-    <div className="today-page" data-direction={direction} ref={page}>
+    <div className="today-page" data-direction={direction}>
       <h1 className="sr" ref={top} tabIndex={-1}>{cnDate(date)} 黄历</h1>
       {/* 今天那句先挑好、记下，明天的才不和它同一格 */}
       {tmLeaf && talk?.d === today && Ls && <Ls leaf={{ ...tmLeaf, tiers: tmLeaf.all }} tiers={tmLeaf.tiers} gone={tmLeaf.gone} onSay={setTmTalk} />}

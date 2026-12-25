@@ -26,6 +26,7 @@ import { PickLeaf } from './PickLeaf';
 import { afterFirstView, backgroundDelay, pageDrawn } from '../services/startup';
 import { useNow } from '../services/now';
 import { tidy } from './tidy';
+import { useStay } from './stay';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
 const PickView = lazyRetry(async () => {
@@ -357,6 +358,7 @@ export function App() {
   const [sheet, setSheet] = useState<AccountReason | null>(joinAsked);
   // fix15 T1（u3）：从官网链接一打开就弹的开通卡不放淡入动画——iPhone WebKit 页面还在加载时动画迟迟不走，开通卡在 DOM 里却几秒都看不见
   const [still, setStill] = useState(() => !!joinAsked());
+  const page = useRef<HTMLElement>(null); useStay(page); // 往下滑过以后，上面晚到的块不推着内容跳（哪一页都一样）
   const sheetPushed = useRef(false);
   const from = useRef(''); // 上一页的地址：「告诉我们」写上是从哪一页来的
   useEffect(() => {
@@ -533,7 +535,7 @@ export function App() {
           </>}
         </a>
       </header>
-      <main className="app-main" id="main" tabIndex={-1}><PageBoundary nav={nav}>
+      <main className="app-main" id="main" tabIndex={-1} ref={page}><PageBoundary nav={nav}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (

@@ -417,6 +417,9 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 @media (max-width: 359px) {
   html[data-fs='3'] .app .alm-cell small { font-size: 16px; }
   html:is([data-fs='2'], [data-fs='3']) .app .alm-grid.is-marking .alm-cell .seal { font-size: 13px; height: 20px; line-height: 18px; }
+  /* 「大凶」跟着字号大到撑满一格，连着两天就成了一串；章不高，格子也不用跟着高出一截空白 */
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-grid.is-marking .alm-cell .seal-x { font-size: 15px; line-height: 18px; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-grid.is-marking:not(.as-list) > .alm-cell { height: 104px; }
 }
 /* 页题统一：出日课原来 600 字重、0.12em 字距，跟选日子、推算、典籍（700、0.04em）不一样；Safari 宋体下字距更显松散 */
 .app .alm-pagehead :is(h1, h2) { font-weight: 600; /* 五个分页标题同一粗细、同一字号（走查 2026-12-22） */ letter-spacing: 0.04em; }
@@ -824,6 +827,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 /* 2026-12-24 各家浏览器同一套：Chrome（安卓、电脑）自己也会挤（text-spacing-trim），可不折行的块打头它不收、和这里收的又会叠在一起，所以关掉它，全照下面的收 */
 html { text-spacing-trim: space-all; }
 .pq-r { margin-inline-end: -0.5em; }
+button.dj-inline > .pq-r:last-child { margin-inline-end: 0; } button.dj-inline:has(> .pq-r:last-child) { margin-inline-end: -0.5em !important; } /* Safari 的按钮按全宽留位，不认末尾的负边距：改由按钮自己收，两家一样 */
 :lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
 .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
 .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
