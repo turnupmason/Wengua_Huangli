@@ -136,8 +136,8 @@ const UNDO = () => { [...document.querySelectorAll('.feel-box button')].find((b)
         if (!quick) continue;
         first = false; must(!(await page.$('.feel-box .feel-pill')), `${where}：点了别处（去掉、撤回）还在`);
         await JUMPTO(page, from); await beat(100); await page.evaluate(JUMP, y); await beat();
-        await page.evaluate(() => window.scrollBy(0, 37)); await page.waitForTimeout(40);
-        must(!(await page.evaluate(LOOK)).on, `${where}：滑着的时候没收`);
+        const hid = await page.evaluate(() => new Promise((done) => { addEventListener('scroll', () => done(!document.querySelector('.feel-box.is-on')), { once: true }); window.scrollBy(0, 37); }));
+        must(hid, `${where}：滑着的时候没收`);
         await beat(); const still = await look(`${where}+37`);
         await pass(3100); if (still) must(!(await page.$('.feel-box .feel-pill')), `${where}：看得见 3 秒没收`);
         await JUMPTO(page, from); await beat(100); await page.evaluate(JUMP, y); await beat();

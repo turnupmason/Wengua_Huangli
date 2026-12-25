@@ -152,7 +152,7 @@ describe('7-13 至 7-16：师傅自己写的字照原样；时辰的写法说清
     expect(pv).toContain('reasonsOf(it).includes(x) ? tidyUser(sayLite(x)) : tidy(x)');
   });
   it('7-14：馆址、电话各成一块，电话号码不从中间折', () => {
-    expect(pv).toContain('{v.phone && <span>电话：{v.phone}</span>}');
+    expect(pv).toContain('{v.phone && <span>电话：{v.phone.split(/(?=（)/)');
     expect(src('src/ui/pro.css')).toContain('.print-sheet .ps-address > span { display: inline-block; max-width: 100%; }');
   });
   it('7-15：同一位新人的两样不合并成一句（第二轮挪到公共的 hourSay，日课单本地那份去掉）', () => {

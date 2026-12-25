@@ -2961,7 +2961,7 @@ export function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle
               {/* 家用版客户单不印择日师、盖章处；核对单写经办人（第四轮 G-05） */}
               {!v.home ? <p className="ps-by">择日师：{tidyUser(v.master)}{kind === 'client' && <span className="ps-line">签名</span>}</p> : kind === 'master' && v.master && <p>谁排的：{tidyUser(v.master)}</p>}
               {/* 第三十批 7-14：馆址、电话各成一块，电话号码不从中间折（「000-0000-000／0 转 1234」） */}
-              {kind === 'client' && (v.addr || v.phone) && <p className="ps-small ps-address">{v.addr && <span>馆址：{tidyUser(v.addr)}</span>} {v.phone && <span>电话：{v.phone}</span>}</p>}
+              {kind === 'client' && (v.addr || v.phone) && <p className="ps-small ps-address">{v.addr && <span>馆址：{tidyUser(v.addr)}</span>} {v.phone && <span>电话：{v.phone.split(/(?=（)/).map((x) => <span key={x} style={{ display: 'inline-block', marginLeft: x[0] === '（' ? '-.5em' : undefined }}>{x[0] === '（' ? x : tidyUser(x)}</span>)}</span>}</p>}
               {kind === 'client' && <p className="ps-date">{tidy(running)}</p>}
             </div>
             {kind === 'client' && !v.home && <span className="ps-seal" role="img" aria-label="盖章处">印</span>}

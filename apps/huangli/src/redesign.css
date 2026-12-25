@@ -831,7 +831,7 @@ button.dj-inline > .pq-r:last-child { margin-inline-end: 0; } button.dj-inline:h
 :lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
 .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
 .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
-:is(p, li, dd, dt, td, th, h1, h2, h3, h4, summary, figcaption, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, dt, td, th, h1, h2, h3, h4, summary, figcaption, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
+:is(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, summary, figcaption, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, summary, figcaption, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
 
 /* 超大字下让「编辑」「全部」并排，避免最后只剩一个入口。长事项仍可自然换行。 */
 @media screen and (max-width: 680px) {
