@@ -2601,7 +2601,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
   };
   // 去掉各自的日干支、日期再比（第三轮 y2：两天都在同一张吉日名单里，「共同理由」却写「无」）
   const key = ([m, x]: [Mark, string]) => m + x.replace(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日/g, '').replace(/\d+月\d+日/g, '');
-  // 补做2（v11-T2）：周堂值翁、值姑（公婆回避）放进比较，紧挨「河上翁杀（对公公不利）」这类讲公婆的一条，不分两处说
+  // 补做2（v11-T2）：周堂值翁、值姑（公婆回避）放进比较，紧挨讲公婆的那一条，不分两处说
   const ztAdd = (d: Judged, r: ReturnType<typeof linesOf>) => {
     const t = event === 'jiaqu' ? zhouTangText(d.date, couple?.noWengGu) : '';
     if (!/^周堂值[翁姑]/.test(t)) return r;

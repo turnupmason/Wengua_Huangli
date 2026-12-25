@@ -146,6 +146,12 @@ describe('9.05 「《某某》说」照原书', () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const d of rows) expect(JSON.stringify(d)).not.toContain('安碓磨忌');
   });
+  it('河上翁杀：《剋择讲义》即「回头贡杀」，伤的是本人；《造命宗镜集》说男家退财、女家穷。没有哪部书说对公公不利', () => {
+    expect(doc('knowledge/zeri/B050-剋择讲义.md').includes('又称**河上翁杀**；犯之大凶，不能制化。理：择日四柱三合全局，回头杀本命')).toBe(true);
+    expect(doc('knowledge/zeri/B089/07-¶9891-10767-卷十一杂用类.md').includes('犯者男家退财、女家穷')).toBe(true);
+    expect(plainLine('《剋择讲义》六十女：年月日午戌寅全，犯丁丑女河上翁杀（三字全凶）')).toContain('对本人不利');
+    expect(say('这天逢属鸡的新郎的「河上翁杀」')).toContain('老书说两家破财');
+  });
   it('猖鬼日：别的书也有，日子不同、只忌上任应试，不说「别的书没这说法」', () => {
     const s = say('这天是《造命宗镜集》说的「猖鬼日」，书说百事不宜，别的书没这说法，只提醒');
     expect(s).toContain('《鳌头通书》等书的猖鬼日是另外几天，只忌上任、应试');
