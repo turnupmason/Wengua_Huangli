@@ -20,7 +20,7 @@ import { FAMILY_EVT, readFamily } from './family';
 import { eventState, feastOf, isSmall, openDates } from './homeLine';
 import { comingDates, daysTo } from './picked';
 import { elderName, jiaDue, jiaNames, loadStore, meBirth, type Jia } from './jia';
-import { hasNativeBridge } from './platform';
+import { hasNativeBridge, saidNoSave } from './platform';
 import { coy, hush, HUSH, hushed, isSecret } from '../domain/secret';
 import { closeTa, type Ta } from './ta';
 import { farOn, myTalks, saveTalks, taiOf } from './talk';
@@ -46,7 +46,7 @@ export function saveRemind(r: RemindSet) {
   const was = readRemind();
   // 和 TA 合适见的日子原来跟着每天一句开的：关掉每天一句，不连它一起关（N17g-4）
   if (was.daily && !r.daily && !was.ta && !r.ta && closeTa()) r = { ...r, ta: true };
-  try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { /* 存不了：这次打开里有效 */ }
+  try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { saidNoSave(); /* 开关不会亮，得说一声为什么 */ }
   window.dispatchEvent(new Event(EVT));
 }
 /** 问过没有（L02-A、N03-4、N14-1：只问一次）：daily 每天一句问的那天、cut 理发、birth 家人生日替他开过或自己关过、fest 立碑或忌日过后问清明、中元；set 初一十五、拜的神刚设好，当晚几点响一次报个到（N15-3）。 */

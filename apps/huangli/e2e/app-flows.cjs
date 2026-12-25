@@ -47,6 +47,12 @@ const FLOWS = [
   { name: '三样的老地址-小六壬', hash: '#/tuisuan/xiaoliuren', must: [/开门、安灶、动工方位/] },
   { name: '三样的老地址-解梦', hash: '#/tuisuan/jiemeng?my=1', must: [/开门、安灶、动工方位/] },
   { name: '三样的老地址-眼跳', hash: '#/tuisuan/zhanyan', must: [/开门、安灶、动工方位/] },
+  // 存储满（full：往本机写一概报错）：点了都得说一声，不装作存下了
+  { name: '存储满-填生日', hash: '#/today', full: true, run: async (page) => { await page.getByRole('button', { name: '填生日，看今天' }).click(); await page.locator('.fm-ask input').first().fill('1998-05-16'); await page.getByRole('button', { name: '看今天对你' }).click(); }, must: [/没能存下来，手机存储空间可能满了/], not: [/无痕|浏览器/] },
+  { name: '存储满-开提醒', hash: '#/tixing', full: true, native: { notify: 'granted' }, run: async (page) => { await page.getByRole('switch').first().click(); }, must: [/没能存下来，手机存储空间可能满了/], not: [/无痕|浏览器/] },
+  { name: '存储满-定日子', hash: '#/pick?e=banjia&d=2027-03-06', full: true, native: { notify: 'granted' }, run: tap(/^就定这天/), must: [/没能存下来|没存/], not: [/无痕|浏览器/] },
+  // 冷启动点通知进来：接口一个都没回，也该已经在那天，不先摆一阵今日页（src/main.tsx 一启动就挂监听）
+  { name: '点通知打开-网慢', hash: '', ls: ME, native: { tap: '#/pick?e=banjia&d=2027-03-06' }, hold: /\/api\//, must: [/搬家入宅/], not: [/看周六/] },
   { name: '反馈', hash: '#/fankui', must: [/[\u4e00-\u9fa5]/] },
   { name: '横屏-今日', hash: '#/today', ls: ME, w: 874, h: 402, safe: '0,21,62,62', must: [/[\u4e00-\u9fa5]/] },
   { name: '横屏-选日子', hash: '#/pick?e=banjia', ls: ME, w: 874, h: 402, safe: '0,21,62,62', must: [/[\u4e00-\u9fa5]/] },
@@ -60,9 +66,10 @@ const FLOWS = [
     const w = f.w ?? W, h = f.h ?? H, bad = [];
     const { page, ctx, errs } = await open(b, 'about:blank#', { name: f.name, hash: '', ls: {}, at: f.at ?? '2026-12-24T10:05' }, { width: w, height: h, fs: process.env.FS, dark: !!process.env.DARK, native: f.native });
     await ctx.addCookies([...(f.free ? [{ name: 'au', value: 'free', url: BASE }] : []), ...(f.safe ? [{ name: 'safe', value: f.safe, url: BASE }] : [])]);
-    await page.addInitScript((o) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); } catch { /* 无痕 */ } }, J({ ...f.ls, ...(f.signed ? SIGNED : {}) }));
+    await page.addInitScript(([o, full]) => { try { for (const [k, v] of Object.entries(o)) localStorage.getItem(k) ?? localStorage.setItem(k, v); } catch { /* 无痕 */ } if (full) Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; }, [J({ ...f.ls, ...(f.signed ? SIGNED : {}) }), !!f.full]);
     if (f.boot) await page.route(/\/assets\/index-[^/]*\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: '' })); // 回一个空脚本：停在开页那一屏（一直不回的话页面算没载完，截不了图）
-    try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot ? 1500 : 600); if (!f.boot) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
+    if (f.hold) await page.route(f.hold, () => {}); // 一直不回：慢网
+    try { await page.goto(`${BASE}/${f.hash}`, f.boot ? { waitUntil: 'commit' } : {}); await page.waitForTimeout(f.boot || f.hold ? 1500 : 600); if (!f.boot && !f.hold) await settle(page); if (f.run) { await f.run(page); await settle(page); } } catch (e) { bad.push('走不到：' + String(e.message).split('\n')[0]); }
     const text = (await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((x) => x.innerText).join('\n'), f.in ?? 'body').catch(() => '')).replace(/[\u200b\u2060]/g, '').replace(/\u00a0/g, ' '); // 排版垫的防拆字符、不断行的空格不算字
     if (f.in && !text) bad.push(`没有这一块：${f.in}`);
     for (const re of f.must ?? []) if (!re.test(text)) bad.push(`该有没有：${re}`);

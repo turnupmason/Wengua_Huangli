@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, ymd, type EventId, type Zhu } from '../domain/almanacShared';
 import { pregnantOn } from '../domain/taishen';
 import { birthGz } from '../domain/lichun';
+import { saidNoSave } from './platform';
 
 /** 生日过公历还是农历（D-0042）。 */
 export type Bd = '公历' | '农历';
@@ -583,6 +584,7 @@ function writeStore(next: JiaStore, persistentOnly = false) {
     if (persistentOnly) return false;
     mem = next;
     memoryOnly = true;
+    saidNoSave();
   }
   listeners.forEach((l) => l(next));
   window.dispatchEvent(new Event('huangli:jia')); // 手机提醒里「冲你」、农历生日跟着改（remind.ts）

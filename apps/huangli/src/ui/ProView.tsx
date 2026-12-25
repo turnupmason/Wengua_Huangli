@@ -36,7 +36,7 @@ import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
 import { comingDates, keepDates, readKept, type Coming } from '../services/picked';
 import { turnOn } from '../services/remind';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { safariWeb } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
 import { CLEARED } from './KeepLine';
@@ -640,7 +640,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     up(proHash());
   };
   // 存不下时输入框会弹回原样：提示固定在屏幕下方，翻到哪里都看得见（2026-12-14 交互自查）
-  const saveErrNote = saveErr && <p className="pro-warn pro-toast no-print" role="alert">没能存到本机，刚才的改动没有存上。请检查存储空间和读写权限后重试。<button type="button" onClick={() => setSaveErr(false)}>知道了</button></p>;
+  const saveErrNote = saveErr && <p className="pro-warn pro-toast no-print" role="alert">{tidy(NO_SAVE)}<button type="button" onClick={() => setSaveErr(false)}>知道了</button></p>;
   // 第五轮 G-65：新建了什么都没填就退出的，不留一份空委托
   useEffect(() => {
     if (route.c) return;
