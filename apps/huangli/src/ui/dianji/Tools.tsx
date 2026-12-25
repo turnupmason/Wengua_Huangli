@@ -33,6 +33,7 @@ import { dayTags } from '../../domain/rank';
 import { bannedHours, bestHours, dayOthers, hourLabel, hourTag, hourWindow, PERIOD, jieTag, orderHours, windowText } from '../../domain/hourSay';
 import { hoursLine, shareBase, xzShort } from '../../domain/share';
 import { eventLabel, levelText, useOften, verdictOf } from '../common';
+import { canCompass } from '../CompassGo';
 import { daysTo, readPicked } from '../../services/picked';
 import { toJian, unpackQiming, ziLib, type ZiLib } from '../../domain/qiming';
 import { Solar } from 'lunar-javascript';
@@ -1128,7 +1129,7 @@ function ZuoxiangTool() {
           <details className="alm-more">
             <summary>{tidy("朝向和生日怎么填")}</summary>
             <ol>
-              <li>{tidy("选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，用手机指南针看。")}</li>
+              <li>{tidy("选是哪一处房子（「我家」里填过的会列出来），或直接选大门朝向。不确定的话，站在大门里、面朝门外，" + (canCompass() ? '点「用手机量」。' : '用手机指南针看。'))}</li>
               <li>{tidy(["生日默认用「我家」填的，用来推出生年；也可以改。", jia.single ? '' : solo ? '「我家」里填了配偶的，也一起看配偶的出生年。' : `「我家」里填了${on}的，也一起看${on}的出生年。`])}</li>
               <li>{tidy("选要办的事和日子，点「测算」。")}</li>
             </ol>

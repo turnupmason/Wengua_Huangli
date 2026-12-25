@@ -48,3 +48,6 @@ for weight, want, name in ((400, text, 'ui-400'), (600, text, 'ui-600'), (900, {
 cmap = font.getBestCmap()
 advances = [font['hmtx'][cmap[ord(ch)]][0] / font['head'].unitsPerEm for ch in '0123456789']
 (out / 'date-widths.json').write_text(json.dumps(advances) + '\n', encoding='utf8')
+
+# 罗盘盘面上四个卦位的字，别处用不到：单放一份，随罗盘下载（src/ui/Compass.css）
+make_serif(source, 600, set(map(ord, '乾坤艮巽'))).save(out / 'compass-600.woff2')

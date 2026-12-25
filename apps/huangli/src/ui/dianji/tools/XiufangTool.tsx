@@ -7,6 +7,8 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Solar } from 'lunar-javascript';
 import { tidy, Zw } from '../../tidy';
+import { CompassGo, canCompass } from '../../CompassGo';
+import { shanOf } from '../../../domain/compass';
 import { expecting, useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
@@ -204,7 +206,7 @@ export default function XiufangTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        note="方位以房子正中为准，用手机指南针量。"
+        note={`方位以房子正中为准${canCompass() ? '' : '，用手机指南针量'}。`}
       >
         <Bad at={at('y')}><label>哪一年
           <input inputMode="numeric" value={form.y} onChange={(e) => { const y = e.target.value.replace(/\D/g, '').slice(0, 4); set({ y, m: y === String(now.y) ? String(now.m) : '' }); }} /* 第十轮 p17-4：改了年份，月份回到「只看全年」，不留着上一年的月份 */ />
@@ -225,7 +227,8 @@ export default function XiufangTool() {
             <option value="">请选择</option>
             {FANG_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
-        </label></Bad>
+        </label>
+        <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => set({ fang: shanOf(d), where: form.where === '中' ? '' : form.where })}>用手机量在哪一方</CompassGo></Bad>
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：
