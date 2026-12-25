@@ -1004,7 +1004,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
   // 第十一轮 r11-1：「2 排期」落在这一页最前面那件没排好的（婚嫁是先定的婚期），不照缺项清单的次序
   const pending = activeItems.map((it) => missing.find((id) => id === `pro-item-${it.id}` || id === `pro-note-${it.id}`)).find(Boolean);
   const scheduled = needsBirth ? 0 : activeItems.filter((it) => dateOf(it.id)).length;
-  const warns = [
+  const warns: { ids: string[]; text: string; pair?: true }[] = [
     ...orderWarnings(c.type, dateOf, !!c.home, c.gongqi),
     ...timeOrderWarnings(c.type, (id) => c.items.includes(id) ? c.choices[id] : undefined),
   ];
