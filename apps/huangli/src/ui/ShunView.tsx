@@ -64,7 +64,7 @@ export function ShunView() {
         {wait && <p role="status">{tidy('正在看那几天黄历怎么说…')}</p>}
         {says.filter((s) => !wait || s.startsWith('记了')).map((s, i) => <p key={s} className={i || wait ? undefined : 'shun-say'}>{cutAfter(s, '，；：').map((x, k) => <span key={k} className="nobr">{tidy(x)}</span>) /* 一小句一小句折行，不把「不顺 9 天」拆成「不｜顺 9 天」 */}</p>)}
         <h3>黄历那天说的，你过得怎样</h3>
-        <ul className="home-rows">{rows.map((r) => <li key={r.d}><span className="shun-row"><b>{md(r.d)}</b><b>{r.me}</b></span><small>{cutAfter(wait && !all[r.d].s ? '正在取…' : r.huang, '，；').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small></li>)}</ul>
+        <ul className="home-rows">{rows.map((r) => <li key={r.d}><span className="shun-row"><b>{md(r.d)}</b><b>{r.me}</b></span><small>{cutAfter(wait && !all[r.d].s ? '正在取…' : r.huang, '，；').map((x, i) => <span key={i} className="nobr">{tidy(x)}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small></li>)}</ul>
         {!birth && <p>{tidy(`${askSide(jia) ? '点一下你是丈夫还是妻子' : '填上生日'}，每天才有哪样顺、哪样缓，才对得出准不准。`)}<a href={askSide(jia) ? '#/today' : '#/today?jia=1'}>{askSide(jia) ? '去今日页点' : '填生日'}<span className="go" aria-hidden="true"> ›</span></a></p> /* N03g-1 */}
       </section>}
       {rows.length > 0 && cal}

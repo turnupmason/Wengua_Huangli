@@ -9,7 +9,7 @@ const measure = () => {
     if (!el.checkVisibility() || el.disabled || el.className === 'app-skip' || el.closest('[hidden], [aria-hidden=true], [inert]') || getComputedStyle(el).pointerEvents === 'none' || getComputedStyle(el).visibility === 'hidden' || +getComputedStyle(el).opacity === 0) continue;
     el.scrollIntoView({ block: 'center', inline: 'nearest' }); const own = el.getBoundingClientRect(), rs = [];
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) rs.push(own); else { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      for (let n; (n = w.nextNode());) if (n.data.trim() && !n.parentElement.closest('.sr') && n.parentElement.checkVisibility()) { const r = document.createRange(); r.selectNodeContents(n); rs.push(...r.getClientRects()); } }
+      for (let n; (n = w.nextNode());) if (/[^\s\u200b\u2060）」』》〉】〕，。、；：]/.test(n.data) /* 单独一个收了半格的标点，正中就是和后一个的交界，不算 */ && !n.parentElement.closest('.sr') && n.parentElement.checkVisibility()) { const r = document.createRange(); r.selectNodeContents(n); rs.push(...r.getClientRects()); } }
     for (const r of rs) { if (r.width < 4 || r.height < 4) continue;
       const x = (Math.max(r.left, own.left) + Math.min(r.right, own.right)) / 2, y = (r.top + r.bottom) / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight || y < own.top || y > own.bottom) continue; // 横着滑出去的、比屏高的、收起来只给读屏念的
       const h = document.elementFromPoint(x, y), hit = h?.closest(SEL);

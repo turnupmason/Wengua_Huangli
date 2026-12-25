@@ -4,7 +4,7 @@
  * 免费：这个月、下个月、每格的依据天天看；再往后的月份给会员。
  */
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Nw, tidy, tidyUser, withGo, Zw } from '../../tidy';
+import { tidy, tidyUser, withGo, Zw } from '../../tidy';
 import { openAccount } from '../../AccountFrame';
 import { Direction } from '../../JiaParts';
 import { BirthInput } from '../../BirthInput';
@@ -235,7 +235,7 @@ export default function WojiaTool() {
           {w.move && !expecting(jia, today) && (
             <section>
               <h3 className="dj-h">挪床的好年份</h3>
-              <p className="wj-p">{tidy([`到${day(w.yearEnd, year)}为止，`, tidyUser(w.move.who), `的「${w.move.star}」`, <Nw key="m">{STAR[w.move.star]}</Nw>, `在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`])}</p>
+              <p className="wj-p">{tidy([`到${day(w.yearEnd, year)}为止，`, tidyUser(w.move.who), `的「${w.move.star}」${STAR[w.move.star]}在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`])}</p>
               <p className="wj-go"><a className="dj-inline" href="#/pick?e=anchuang">{withGo('去挑安床的日子')}</a></p>
             </section>
           )}
