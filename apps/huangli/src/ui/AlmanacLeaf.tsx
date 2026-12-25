@@ -837,7 +837,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, me, dup }: { dup?: boolean;
   const small = newborns(jia, f.date);
   const fam = fam0.filter((h) => !small.has(h.name));
   const baby = fam0.filter((h) => small.has(h.name)).map((h) => h.name).join('、');
-  if (!ppl.length) return <p className="leaf-chong-top is-fill">{tidy([<span>{tidy(`${day}冲属${f.chong}的人，平常过日子没影响。`)}</span>, (onAsk ?? onJia) && <button type="button" onClick={onAsk ?? onJia}>填生日，看{day}对你怎样<span className="go" aria-hidden="true"> ›</span></button>])}</p>;
+  if (!ppl.length) return <p className="leaf-chong-top is-fill">{tidy([<span>{tidy(`${day}冲属${f.chong}的人，平常过日子没影响。`)}</span>, (onAsk ?? onJia) && <button type="button" onClick={onAsk ?? onJia}>填生日，<span className="alm-nw">看{day}对你怎样</span><span className="go" aria-hidden="true"> ›</span></button>])}</p>;
   const yr = day === '今天' ? '今年' : '这一年';
   // D-0022 第 36 点：犯太岁（值太岁＝本命年、冲太岁）；今年出生的孩子不提；民间另说的刑、害、破太岁轻提醒一句
   const ts = fanTaisui(jia, f.yearGanzhi[1], today);

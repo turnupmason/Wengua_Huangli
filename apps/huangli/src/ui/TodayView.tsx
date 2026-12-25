@@ -39,7 +39,6 @@ import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf, Books, JieLines } from './AlmanacLeaf';
-import { useStay } from './stay';
 import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import type { Aim } from './Compass';
@@ -475,9 +474,13 @@ function usePickWord(date: string, today: string) {
 }
 /**
  * 白天没有推荐的时辰那一句。平常日子（好的几个都要避开跑长途）：照常过（D-0042 第二节第 4 条）。
- * 交节当天只说前半句和怎么办：几点交节，日期旁边写着，时辰盘上面也说。原来跟着的「（22:10 才交小寒）」（D-0035 F20）三轮都有人看不懂，还折成三四行（r14-7、r01e-5、N34h-P2）。
+ * 交节当天是创始人定的原句（D-0035 F20「首屏照 A」），不改；后面补一句该怎么办（N12-5）。走查里有人看不懂括号那半句（r14-7、r01e-5、N34h-P2），要改先问创始人。
  */
-export const jieHoursSay = (hours: ZiliaoHour[], day = '今天') => (hours.some(jieClock) ? `${day}白天没有推荐的时辰，照原来的时间就行` : `${day}照常过，上班、出门不用挑时辰`);
+export function jieHoursSay(hours: ZiliaoHour[], day = '今天'): string {
+  const m = hours.map(jieClock).find(Boolean);
+  if (!m) return `${day}照常过，上班、出门不用挑时辰`;
+  return `${day}白天没有推荐的时辰（${m.at.startsWith('次日') || Number(m.at.split(':')[0]) >= 17 ? `${m.at} 才交${m.name}` : `${m.at} 交${m.name}，之前的按上个月算`}），照原来的时间就行`;
+}
 export { hoursFor } from '../services/hours';
 /**
  * 这天宜不宜出远门（今日页「出远门」一行、首屏好时辰、分享同一个判断）：
@@ -737,10 +740,9 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   }, [wideMq]);
   // 过了 23 点就是明天的子时：时辰盘整张换明天的
   const late = eve && clock.h === 23 && zt?.date === tm;
-  const page = useRef<HTMLDivElement>(null); useStay(page); // 往下滑过以后，上面晚到的块不推着内容跳
   // 次序（1.33）：日子牌、自己的事、哪个时辰好、老讲究、分享。桌面（≥1000px）两栏：前两张在左，后三张在右
   return (
-    <div className="today-page" data-direction={direction} ref={page}>
+    <div className="today-page" data-direction={direction}>
       <h1 className="sr" ref={top} tabIndex={-1}>{cnDate(date)} 黄历</h1>
       {/* 今天那句先挑好、记下，明天的才不和它同一格 */}
       {tmLeaf && talk?.d === today && Ls && <Ls leaf={{ ...tmLeaf, tiers: tmLeaf.all }} tiers={tmLeaf.tiers} gone={tmLeaf.gone} onSay={setTmTalk} />}
