@@ -24,7 +24,8 @@ const stare = () => {
     r.disconnect();
     if (el && !el.isConnected) y = (el = pick())?.getBoundingClientRect().top;
     const v = el?.getBoundingClientRect().top;
-    if (Math.abs(v - y) > 1) { window.__m.push(`${Math.round(v - y)}（${el.textContent.trim().slice(0, 12)}）`); y = v; }
+    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 1; // 已经在页底，没得再滚：只记下，不算没过
+    if (Math.abs(v - y) > 1) { window.__m.push((end ? '到底' : '') +`${Math.round(v - y)}（${el.textContent.trim().slice(0, 12)}）`); y = v; }
     next();
   }); r.observe(document.body); });
   next();
@@ -50,8 +51,8 @@ const scrolled = async () => {
     await p.evaluate(stare);
     for (let i = 0; i < 200 && (busy || Date.now() - last < 3000); i++) await p.waitForTimeout(200);
     const m = await p.evaluate(() => window.__m ?? ['页面自己重开了']);
-    if (m.length) bad++;
-    console.log(`${m.length ? '✗' : '✓'} 滑 ${n} 屏 ${t.name()} ${st.name} ${z}${m.length ? `：挪 ${m.join('、')}` : ''}`);
+    const no = m.some((x) => !x.startsWith('到底')); if (no) bad++;
+    console.log(`${no ? '✗' : '✓'} 滑 ${n} 屏 ${t.name()} ${st.name} ${z}${m.length ? `：挪 ${m.join('、')}` : ''}`);
     await ctx.close();
   } }));
   await bs.webkit.close(); await bs.chromium.close();

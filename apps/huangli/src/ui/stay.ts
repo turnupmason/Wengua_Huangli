@@ -9,9 +9,9 @@ export function useStay(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    let rows: Row[] = [], at = 0, touch = false, busy = false, timer = 0, frame = 0, own: Element | null = null;
+    let rows: Row[] = [], at = 0, slid = 0, touch = false, timer = 0, frame = 0, own: Element | null = null;
     const mark = (keep?: Row) => { // keep：接着盯同一行、同一个高低，零头不越攒越多
-      busy = false; rows = keep ? [keep] : []; at = scrollY;
+      rows = keep ? [keep] : []; at = scrollY;
       if (!at) return; // 停在页首的不管：新到的块就在眼前
       const put = (e: Element | null, y: number) => { const top = e?.getBoundingClientRect().top ?? 0; if (e && e !== el && el.contains(e) && top > y - 60 && rows.every(([x]) => x !== e)) rows.push([e, top]); };
       if (own?.isConnected) put(own, 0);
@@ -19,14 +19,21 @@ export function useStay(root: RefObject<HTMLElement | null>) {
       for (let y = mid; y > 0; y -= 14) put(document.elementFromPoint(innerWidth / 2, y), y);
       for (let y = mid; y < innerHeight; y += 14) put(document.elementFromPoint(innerWidth / 2, y), y);
     };
-    const fix = () => {
-      if (busy) return;
-      const still = Math.abs(scrollY - at) <= 1, row = rows.find(([e]) => e.isConnected), d = row ? row[0].getBoundingClientRect().top - row[1] : 0;
-      if (!touch && still && Math.abs(d) >= 1) window.scrollBy({ top: d, behavior: 'instant' });
-      mark(still && row === rows[0] ? row : undefined);
+    const soon = () => { slid = performance.now(); clearTimeout(timer); timer = window.setTimeout(() => mark(), 120); };
+    // 滑的时候只把记着的高低跟着减，不去量；记着的都滑出屏了才重记。手机忙、上面那个钟晚响，也不会没得照
+    const scrolled = () => {
+      const by = scrollY - at;
+      if (Math.abs(by) <= 1) return;
+      own = null; at = scrollY; rows = rows.map(([e, top]): Row => [e, top - by]).filter(([e, top]) => e.isConnected && top > 0 && top < innerHeight);
+      if (!rows.length) mark();
+      soon();
     };
-    const soon = () => { busy = true; clearTimeout(timer); timer = window.setTimeout(() => mark(), 120); };
-    const scrolled = () => { if (Math.abs(scrollY - at) > 1) { own = null; soon(); } };
+    const fix = () => {
+      scrolled();
+      const row = rows.find(([e]) => e.isConnected), d = row ? row[0].getBoundingClientRect().top - row[1] : 0, sliding = touch || performance.now() - slid < 80;
+      if (!sliding && Math.abs(d) >= 1) window.scrollBy({ top: d, behavior: 'instant' });
+      mark(!sliding && row === rows[0] ? row : undefined);
+    };
     const down = () => { touch = true; }, up = () => { touch = false; soon(); };
     const tap = (e: Event) => { own = (e.target as Element).closest?.('button, a, summary') ?? null; if (own) { clearTimeout(timer); mark(); } };
     // 整页高度没变、里头挪了位的，靠 mo；图片、字体这类不动节点的，靠 ro
