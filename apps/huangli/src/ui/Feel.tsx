@@ -21,7 +21,7 @@ const SELECT = '[aria-pressed], [aria-selected], [role=radio], [role=switch]';
 const page = () => { const [p, q] = location.hash.split('?'), s = new URLSearchParams(q); return [p, s.get('e'), s.get('c'), s.get('print')].join(); };
 
 export function Feel() {
-  const [gone, setGone] = useState<{ say: string; undo?: () => void } | null>(null);
+  const [gone, setGone] = useState<{ say: string; undo?: () => void; keys?: string[] } | null>(null);
   const [back, setBack] = useState<{ y: number; at: string } | null>(null);
 
   useEffect(() => {
@@ -37,13 +37,14 @@ export function Feel() {
       setTimeout(() => {
         const now = mine(), keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((k) => was[k] !== now[k]);
         if (!keys.length) return;
-        if (!off) { if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
+        // 又动了同一样东西（取消以后定了新的一天）：旧的「撤回」收掉，点了会把新定的冲掉（r21h-1）
+        if (!off) { setGone((g) => (g?.keys?.some((k) => keys.includes(k)) ? null : g)); if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
         haptic('off');
-        setGone({ say: `已${label}`, undo: () => { for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]); for (const x of EVTS) window.dispatchEvent(new Event(x)); } });
+        setGone({ say: `已${label}`, keys, undo: () => { for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]); for (const x of EVTS) window.dispatchEvent(new Event(x)); } });
       }, 30);
       let n = 0;
       const look = () => {
-        if (own || page() !== at) return;
+        if (own || off /* 去掉的那块没了，回到刚才那儿是空的 */ || page() !== at) return;
         if (Math.abs(scrollY - y) > innerHeight * 0.9) setBack({ y, at }); else if (n++ < 8) setTimeout(look, 120);
       };
       setTimeout(look, 120);

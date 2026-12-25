@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 /** 第 33 批第 10 组「定好以后」：换一天、取消定日、分享给家人、点手机日历那条回来。每条照试用的人原来的日子走一遍。资料全是虚构的。 */
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { handleAlmanacRequest } from '../server/almanac';
 import { appPage } from '../server/sharePage';
@@ -9,7 +10,10 @@ import { calTimes } from '../src/domain/calTimes';
 import { clockSay, shareClock } from '../src/domain/share';
 import { toldOf, toldSay } from '../src/domain/told';
 import { setWhereCn, setZone } from '../src/services/api';
-import { copyOf, see, setup, tap } from './one-voice/kit';
+import { readPicked } from '../src/services/picked';
+import { Feel } from '../src/ui/Feel';
+import { PickThis } from '../src/ui/PickedDays';
+import { copyOf, see, setup, store, tap } from './one-voice/kit';
 
 beforeAll(setup);
 /** 手机所在地和那一刻（芝加哥冬天 -06:00）。 */
@@ -112,4 +116,23 @@ describe('2 人在海外、婚礼在广东：发出去的写「时辰按办事�
     CN();
     expect(shareClock('2027-05-15', '挑酉时（17–19 点，傍晚）。')).toBe('');
   }, 60000);
+});
+
+describe('12 「撤回」只撤最近那一步（r21h-1）', () => {
+  it('误定 23 日 → 取消 → 改定 27 日：旧的撤回条收掉，27 日还在；取消以后没再动的，撤回照旧能用', async () => {
+    CN();
+    store({ ls: picked('titou', '2026-12-23') });
+    const at = (date: string) => <><PickThis event="titou" date={date} label="理发剃头" /><Feel /></>;
+    const r = render(at('2026-12-23'));
+    fireEvent.click(await screen.findByText('取消定日'));
+    expect((await screen.findByText('撤回')).closest('p')!.textContent).toBe('已取消定日撤回');
+    r.rerender(at('2026-12-27'));
+    fireEvent.click(await screen.findByText('就定这天'));
+    await waitFor(() => expect(screen.queryByText('撤回')).toBeNull());
+    expect(readPicked()).toEqual({ titou: ['2026-12-27'] });
+    fireEvent.click(await screen.findByText('取消定日'));
+    fireEvent.click(await screen.findByText('撤回'));
+    expect(readPicked()).toEqual({ titou: ['2026-12-27'] });
+    cleanup();
+  });
 });

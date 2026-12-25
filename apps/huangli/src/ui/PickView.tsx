@@ -39,7 +39,8 @@ import { NEEDS_WORK, workAlt, workSay } from '../domain/altDay';
 import { badNames } from '../domain/noGood';
 import { MINE_MAX, MyDays, WhichDay } from './MyDays';
 import { Partners } from './Partners';
-import { BackBy, askedName, CalBirth, DoneAsk, DoneEarly, DriveAsk, FromCal, openOf, PickChanges, pickedReady, PickThis } from './PickedDays';
+import { BackBy, askedName, CalBirth, DoneAsk, DoneEarly, DriveAsk, Dropped, FromCal, openOf, PickChanges, pickedReady, PickThis } from './PickedDays';
+import type { Gone } from './Dropped';
 import { cleanName, readFamily } from '../services/family';
 import { homeNow, sangOn } from '../services/digest';
 import type { GoodDay } from '../services/goodDays';
@@ -654,11 +655,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const from = start || from0;
   const titouLead = useTitou(todayStr, from, zhu, event === 'titou');
   const sangOk = useRemote(`sang:${event}:${todayStr}`, () => sangReady(todayStr).then(() => 1)).data; // 刚记的忌日、刚定的日子先算进来，再说推哪天（N37g-1）
+  // 「换一天」「换个日子」要让开的那天（事|日期）：不再推它，免得荐来荐去还是原来那天
+  const [awayAt, setAwayAt] = useState(() => `${initial.event}|${/^\d{4}-\d\d-\d\d$/.exec(hashParam('huan') ?? '')?.[0] ?? ''}`);
+  const awayDay = awayAt.startsWith(`${event}|`) ? awayAt.slice(event.length + 1) : '';
   const skip = useMemo(() => {
     if (event === 'all') return undefined;
     const own = skipDays(event, `${month}-01`, jia, todayStr, (d) => !!hol(d) && !hol(d)!.work, bed);
-    return start ? [...Array.from({ length: 31 }, (_, i) => shiftDay(start, i - 31)).filter((d) => d >= `${month}-01`), ...(own ?? [])] : own;
-  }, [event, month, holMod, jia, JSON.stringify(bed?.hit), start, sangOk]);
+    const xs = start ? [...Array.from({ length: 31 }, (_, i) => shiftDay(start, i - 31)).filter((d) => d >= `${month}-01`), ...(own ?? [])] : own;
+    return awayDay ? [...(xs ?? []), awayDay] : xs;
+  }, [event, month, holMod, jia, JSON.stringify(bed?.hit), start, sangOk, awayDay]);
   // 没选事的大日历首句和今日页同一句，自己慢半拍的那天也一样（03-A、N08-2）
   // 还没出生的日子不评等级（第四轮 F-37：出生前标「上吉」）
   const bornOn = KID_EVENTS.has(event) && kid && kid.birth > todayStr ? kid.birth : null;
@@ -692,7 +697,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const asMember = member || (previousMember && entitlement === 'checking'); // 只管版面和占位，内容仍等服务器确认
   const reservePreview = previewMonth && !previousMember && event !== 'kaoshi';
   const offWo = WORK_FIRST.has(event) ? holRegion || 'x' : undefined;
-  const teaserKey = previewMonth && entitlement === 'free' && event !== 'kaoshi' /* 考试的日子是别人定的，不推哪天（D-0042 L01-6） */ ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}:${certWd ?? ''}:${offWo ?? ''}${bed ? `:${bed.to}${Object.keys(bed.hit)}` : ''}` : null;
+  const teaserKey = previewMonth && entitlement === 'free' && event !== 'kaoshi' /* 考试的日子是别人定的，不推哪天（D-0042 L01-6） */ ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}:${certWd ?? ''}:${offWo ?? ''}${bed ? `:${bed.to}${Object.keys(bed.hit)}` : ''}${awayDay && `:${awayDay}`}` : null;
   const skipP = useMemo(() => (event === 'all' || snap ? skip : withPals(skip, event, `${month}-01`, jia, placeName)), [skip, event, month, jia, placeName, snap]);
   const teaser = useRemote<Teaser>(teaserKey, async () => fetchTeaser(month, event, from0, couple, zhu, preg, pDue, 'now', certWd, offWo, skipP, bed?.to));
   // 第十一轮 p35-11：这个月先说；一天都没有时再去问往后 12 个月（原来一起算，手机上要等 5 到 11 秒）
@@ -749,12 +754,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 点了「已经办完了」：记下以后这天就不算「已定」了，接着问顺不顺利、给下一件（和首页、「我的」一样，16-2）
   const [fin, setFin] = useState<Coming | null>(null);
   const finHere = !!fin && fin.event === event && fin.date === selected;
-  const [swapping, setSwapping] = useState(() => (hashParam('huan') ? openDays[0]?.date ?? '' : '')); // 红框、提醒里点「换一天」来的，直接列好日子（N32-4）
+  // 红框、提醒里点「换一天」来的（huan=哪天），直接列好日子（N32-4）；「还有下一场？」带的是 huan=1，那是再记一场，不换掉这一场
+  const [swapping, setSwapping] = useState(() => { const h = hashParam('huan'); return (h && (openDays.find((x) => x.date === h) ?? (h === '1' && /^(chuxing|kaoshi|qiuyi)$/.test(event) ? undefined : openDays[0]))?.date) || ''; });
   const fromCal = !!cal0 && cal0.event === event && cal0.date === selected && selected >= shiftDay(todayStr, -60) && !openDays.length && !finHere && !openOf(event, cert, comingDates(''), saidW).some((x) => x.date === selected);
   const [lostCal] = useState(fromCal); // 点回来时手机上真没存着，才问生日要不要一起填回来（L01-II）
   /** 对方已经定了的那天：和他手机上那张「已定」卡一个样，不再荐别的日子（r12h-1）。 */
   const fromThem = fixedLink && onLink && selected! >= todayStr && !fixedOne && !finHere;
   const calm = ((!!fixedOne || finHere) && !!selected && selected >= todayStr && swapping !== selected && !snap && !li) || fromCal || fromThem;
+  // 点了「换一天」：原来那天还定着，换成别的天才算换。页面换成挑日子的样子时先说清这一句，也给一条回去的路（第三十批：原来点了只见整屏换了样，不知道换没换）
+  const swapOld = swapping && !calm ? openDays.find((x) => x.date === swapping) : undefined;
   // 定了的、一辈子没几次又刚办完的，不再推别的天；点了「换一天」「再挑一天」才推（N01-9、03-D、16-H）
   const [again, setAgain] = useState(() => (hashParam('huan') ? `${initial.event}|${initial.event === 'jiaqu' && lz}` : ''));
   const evKey = `${event}|${cert}`;
@@ -762,11 +770,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const lastDone = doneAll.length ? doneAll[doneAll.length - 1] : undefined;
   // 办过的那件：点回那一天的，或刚办完、没有别的定着的（L01-M、N01-17）。理发照旧从三周后列起（L02-2）
   const doneOne = doneAll.find((x) => x.date === selected) ?? (lastDone && !openDays.length && (doneOnce(lastDone.name, lastDone.sang) ? daysTo(todayStr, lastDone.date) <= 366 : event !== 'titou' && daysTo(todayStr, lastDone.date) < quietDays(event as EventId)) ? lastDone : undefined);
-  const quiet = calm || (!snap && !li && again !== evKey && (!!openDays.length || !!doneOne));
+  // 刚取消定日的那件：先接一句「不办了，还是换个日子？」，不往外推好日子、不摆价钱（N32-22）。撤回了、换了事，就收掉
+  const [dropped, setDropped] = useState<(Gone & { ev: string }) | null>(null);
+  const goneHere = dropped && dropped.ev === evKey && !calm && !snap && !li && !openDays.some((x) => x.date === dropped.date) ? dropped : null;
+  const onDrop = snap || li ? undefined : (x: Gone) => { setDropped({ ...x, ev: evKey }); setSwapping(''); setAgain(''); toFixed(); };
+  const quiet = calm || !!goneHere || (!snap && !li && again !== evKey && (!!openDays.length || !!doneOne));
   const pickAgain = () => { setAgain(evKey); setAutoPick('month'); };
   // 刚点进来、这件事定过或办过、停在今天或过去的：要做的在办完那张卡上（填成绩、下回哪天），那天的日签收起来（L01-R、N01-22、N29-2、N30-7）
   const landing = useRef(true);
-  const settled = calm || doneOne?.date === selected || (landing.current && quiet && !!selected && selected <= todayStr);
+  const settled = calm || goneHere?.date === selected || doneOne?.date === selected || (landing.current && quiet && !!selected && selected <= todayStr);
   /** 自己选上的那天（不是他点的），下面也不劝定、不给出路。 */
   const idle = quiet && !calm && (settled || tapped.current !== selected);
   // 考试、面试：没定以前先问哪天（页面最上面一张卡）；没点「能自己挑哪天的」，月历不盖印、不列好日子
@@ -861,7 +873,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const pt = !taiPrefer && ahead.some(ptWho) ? { of: (d: Judged) => ((p) => (!p ? 2 : p.zheng ? 0 : 1))(ptWho(d)), loss: (d: Judged) => ((p) => (!p ? '' : partnerPrefer(p.name, p.gz, p.zheng).loss as string))(ptWho(d)) } : undefined;
   // 过年那几天让开，合伙人那层照留（开业两样都有）
   /** 让开的那天为什么让开（原来一律写「正逢过年」）。 */
-  const skipWhy = (d: string) => (yearEnd('', d) ? '正逢过年' : hol(d) && !hol(d)!.work ? '正逢放假' : LITTLE.has(event as EventId) ? '挨着定好的正事' : event === 'jiaqu' ? '在订婚前头' : preg ? '赶上生产、坐月子' : ((w) => (w ? `这天冲${w}` : '先让开'))(familyGz(jia, todayStr).find(([, gz]) => gz[1] === CHONG(dayGz(d)[1]))?.[0]));
+  const skipWhy = (d: string) => (d === awayDay ? '' : yearEnd('', d) ? '正逢过年' : hol(d) && !hol(d)!.work ? '正逢放假' : LITTLE.has(event as EventId) ? '挨着定好的正事' : event === 'jiaqu' ? '在订婚前头' : preg ? '赶上生产、坐月子' : ((w) => (w ? `这天冲${w}` : '先让开'))(familyGz(jia, todayStr).find(([, gz]) => gz[1] === CHONG(dayGz(d)[1]))?.[0]));
   const ptPrefer: Prefer | undefined = !taiPrefer && skip?.length ? { of: (d) => (pt?.of(d) ?? 1) + (skip.includes(d.date) ? 0 : 3), jump: (d) => Number(skip.includes(d.date)), loss: (d) => (skip.includes(d.date) ? skipWhy(d.date) : pt?.loss(d as Judged) ?? '') } : pt;
   // 第六轮 A-33（D-0023 第 2 点）：这件事的时段里没有能用的时辰的，不算「可以考虑」
   const allGood = kidRank ? kidOrder(ahead, kidFrom!) : ahead.filter((d) => isGood(d) && !noHourDay(d)).sort(urgent ? (a, b) => (a.date < b.date ? -1 : 1) : compareWith(ptPrefer ?? taiPrefer));
@@ -1298,6 +1310,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     keyboardMonth.current = false;
     explicitDate.current = tapped.current = date;
     setTick((t) => t + 1); // 点的就是正选着的那天，也要重画
+    setDropped(null); // 自己去点别的天了，就是在换日子
     setMonth(date.slice(0, 7));
     setSelected(date);
     setAutoPick(null);
@@ -1482,7 +1495,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const fit = (d: string) => (offWo || cert ? officeDay(d) : isWkend(d)); // 一样好的先给周末（要对方上班的先上班日），和免费卡上那行一样
   const after0 = late0.find((d) => fit(d.date) && !sujiDay(d.cautions)) ?? late0[0] ?? (best0?.date === todayStr ? later0.find((d) => d.date !== todayStr && /吉/.test(tierOf(d))) : undefined);
   // 会员点到凶日，这个月没有好日子的，或者好日子都在点的这天前面、又缺周末（要对方上班的缺上班日）的：往后最近的好日子和免费结论卡同一处取，两种人「换到」的是同一天
-  const mLeadKey = member && !!selJudged && !isGood(selJudged) && !snap && !filtering && !kidFrom && !SANG.has(event) && rowCard(event) && (!best0 || tierOf(best0) === '平' || (best0.date < selected! && !after0 && !cert && !allGood.some((d) => /吉/.test(tierOf(d)) && (d.date === best0.date || !skip?.includes(d.date)) && fit(d.date)))) ? `lead:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}:${certWd ?? ''}:${offWo ?? ''}` : null;
+  const mLeadKey = member && !!selJudged && !isGood(selJudged) && !snap && !filtering && !kidFrom && !SANG.has(event) && rowCard(event) && (!best0 || tierOf(best0) === '平' || (best0.date < selected! && !after0 && !cert && !allGood.some((d) => /吉/.test(tierOf(d)) && (d.date === best0.date || !skip?.includes(d.date)) && fit(d.date)))) ? `lead:${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}:${certWd ?? ''}:${offWo ?? ''}${awayDay && `:${awayDay}`}` : null;
   const mLead = useRemote<Teaser>(mLeadKey, async () => fetchTeaser(month, event, from0, couple, zhu, preg, pDue, 'year', certWd, offWo /* 和免费同一份：签约不指到元旦 */, skipP, bed?.to));
   const mT = mLeadKey && mLead.dataKey === mLeadKey && mLead.data ? { ...mLead.data, days: ahead.filter((d) => tierOf(d) === '平' && !noHourDay(d)).map((d) => ({ date: d.date, tier: tierOf(d) })) /* 这个月的「平」会员手上就有 */ } : undefined, mRows = mT ? cardRows(mT, cardOpts) : [], mFirst = mRows[0]?.day;
   const mPast = !!best0 && tierOf(best0) !== '平', mSoon = mT && !mPast && /凶/.test(tierOf(selJudged!)) ? swapDay(mT, cardOpts, mFirst, selected!) : mFirst;
@@ -1528,7 +1541,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const kaishiSel = event === 'kaiye' && !!pickedJl;
   // 考试还没说是哪天的，不拿今天当考试日去定、去放日历（N29-13）
   const unset = event === 'kaoshi' && !snap && !fixedOne && !(selected && tapped.current === selected);
-  const pickRow = !unset && selected && selected >= todayStr && !selEarly && !li && event !== 'all' && !(event === 'jiaqu' && !couple) && !calm && !idle ? <PickThis event={event} date={selected} label={evL} driveUp={driveUp} /> : null; // D-0042 ①：哪天都能定，凶日先说一句「日子改不了的」
+  const pickRow = !unset && selected && selected >= todayStr && !selEarly && !li && event !== 'all' && !(event === 'jiaqu' && !couple) && !calm && !idle ? <PickThis event={event} date={selected} label={evL} driveUp={driveUp} from={swapOld?.date} onDrop={onDrop} /> : null; // D-0042 ①：哪天都能定，凶日先说一句「日子改不了的」
   const badAnyway = !!pickRow && /凶/.test(pickedTier || '') && !pickedJl && !cert && !['kaoshi', 'qiuyi'].includes(event) && !(selJudged && fixedDay(selJudged.cautions));
   const hourKey = badAnyway && !cert && !NO_HOUR.has(event as EventId) && !(event === 'jiaqu' && !couple) ? `hour:${selected}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const hourR = useRemote<string>(hourKey, () => fetchHour(selected!, { e: event as EventId, couple, zhu }));
@@ -1775,8 +1788,6 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const fixedDays = openDays.map((x) => x.date);
   const doneHere = openOf(event, cert, comingDates(''), saidW).some((x) => x.date === selected && (answerOf(x) ?? (x.date < todayStr ? 'seen' : 'moved')) !== 'moved');
   /** 已定的：等级、几部书怎么说收起来，想看再点开。 */
-  // 点了「换一天」：原来那天还定着，换成别的天才算换。页面换成挑日子的样子时先说清这一句，也给一条回去的路（第三十批：原来点了只见整屏换了样，不知道换没换）
-  const swapOld = swapping && !calm ? openDays.find((x) => x.date === swapping) : undefined;
   const pinSay = calm && !fromCal && !finHere && /^[定换加]好了，/.test(toast) ? toast : ''; // 盖了章的那张卡里说，不另起一条绿的
   const inBooks = (x: ReactNode) => (settled || plain ? <details className="alm-infoline pick-fixed-books" open={why1 || undefined}><summary><span>这天书上怎么说</span></summary>{x}</details> : x);
   // 忌日那天进祭祀、扫墓页：日子是定的，底下那颗也不摆（和 PickThis 同一句话认，N26f-4）
@@ -1790,15 +1801,15 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const qi = QiDay.useChunk(fixedOn || (event === 'jisi' && !!(zqDeath || zqFix0)));
   const canFix = !!pickRow && !snap && !!pickedTier && !doneHere && !fixedHome; // 和结论卡里那颗同一个条件
   // 头一次定直接记下；只定过一天的直接换过来（N32-4）；考两天、回程、复查这类会再加一天的，去下面那张卡上选
-  const swapHere = fixedDays.length === 1 && fixedDays[0] !== selected && !/^(chuxing|kaoshi|qiuyi)$/.test(event);
+  const outDays = swapOld ? [swapOld.date] : fixedDays, swapHere = !!selected && !fixedDays.includes(selected) && (!!swapOld || (fixedDays.length === 1 && !/^(chuxing|kaoshi|qiuyi)$/.test(event)));
   const [sealed, setSealed] = useState('');
   // 这天是照对方链接定下的：他那边的等级、钟点一起记住，往后两台手机一个说法（哪颗按钮定的都算）
   useEffect(() => { if (theirs && fixedOne && toldAt(event as EventId, selected!)?.q !== theirs.q) markTold(event as EventId, selected!, theirs.q); }, [fixedOne?.key, theirs?.q]); // eslint-disable-line react-hooks/exhaustive-deps
   /** add：对方定好的那天，出行、考试这类也直接加上，不用再去下面选。 */
   const fixThis = (as = evL, add = false) => {
-    const oldCal = swapHere && !hasNativeBridge() && inCal(event as EventId, fixedDays[0]) ? '手机日历里旧的那条还会响，要自己删掉。' : ''; // r12-N1
+    const oldCal = swapHere && !hasNativeBridge() && inCal(event as EventId, outDays[0]) ? '手机日历里旧的那条还会响，要自己删掉。' : ''; // r12-N1
     setSealed(selected!); // 刚定的那一下盖个「定」字
-    if (add || !fixedDays.length || swapHere) return void (fixDay(event as EventId, selected!, askedName(event as EventId, as), swapHere ? fixedDays : undefined) ? notify(swapHere ? `换好了，「今日」页会倒数。${oldCal}` : '定好了，「今日」页会倒数。') : notify(NO_SAVE));
+    if (add || !fixedDays.length || swapHere) return void (setAwayAt(''), fixDay(event as EventId, selected!, swapOld ? undefined /* 照原来那天的叫法 */ : askedName(event as EventId, as), swapHere ? outDays : undefined) ? notify(swapHere ? `换好了，「今日」页会倒数。${oldCal}` : '定好了，「今日」页会倒数。') : notify(NO_SAVE));
     const b = document.querySelector<HTMLElement>('.pick-this :is(a, button)');
     b?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
     b?.focus({ preventScroll: true });
@@ -2094,10 +2105,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <p>{((n) => n > 1 && <span className="pick-left">{'还有 '}<b>{n}</b>{' 天。'}</span>)(daysTo(selected!, todayStr))}{tidy([daysTo(selected!, todayStr) > 1 ? '' : leftSay('', daysTo(selected!, todayStr)), cert ? `领证是登记手续，照常去${officeDay(selected!) ? '' : `。${hol(selected!) && !hol(selected!)!.work ? '这天放假' : `周${WEEK[weekday(selected!)]}`}，民政局多半不上班，先打电话问清`}` : pickedJl ? '按习俗当天办' : goSay(/吉/.test(pickedTier ?? '') ? pickedTier! : '') /* 定的那天是吉的照实说「上吉，放心出门」，不拿「行程定了的，照常走」安慰人（N02-10）；不好的照旧不提等级（D-0039） */, !cert && NEEDS_WORK.has(event as EventId) && hol(selected!) && !hol(selected!)!.work && '这天放假，先问好对方上不上班'].filter(Boolean).map((x) => `${x}。`).join(''))}</p>
             {pinSay && <p className="pick-said" role="status">{tidy(pinSay)}</p>}
             {/* 几点、提醒、要备什么、换一天都在这里面，只说一遍（14-2） */}
-            <PickThis event={event as EventId} date={selected!} label={evL} driveUp={driveUp} swapTo={() => { setSwapping(selected!); setAgain(evKey); toTop('.pick-swapping'); /* 卡片很长，「换一天」在一两屏以下；换了样以后回到说明那一句，不停在半中间 */ }} onDone={setFin} />
+            <PickThis event={event as EventId} date={selected!} label={evL} driveUp={driveUp} swapTo={() => { setSwapping(selected!); setAgain(evKey); setAwayAt(`${event}|${selected}`); toTop('.pick-swapping'); /* 卡片很长，「换一天」在一两屏以下；换了样以后回到说明那一句，不停在半中间 */ }} onDone={setFin} onDrop={onDrop} />
             </>}
           </section>
         )}
+        {goneHere && !pickerOpen && <section className="pick-fixed" tabIndex={-1} aria-label="取消了的日子"><Suspense fallback={null}><Dropped key={goneHere.date} x={goneHere} today={todayStr} again={() => { setAwayAt(`${event}|${goneHere.date}`); setDropped(null); pickAgain(); toTop('.alm-picked'); }} /></Suspense></section>}
         {event === 'chuxing' && !pickerOpen && !calm && (driveUp || !pickRow) && <DriveAsk /> /* 没选中哪天，也改得了每周哪几天出车（N12-B）；搜「出车」就是为这个来的，放在答案卡上面：大字号下排在会员那行后头就出了第一屏（N12f-8） */}
         {askDay && <section className="pick-exam" aria-label={mian ? '哪天面试' : '哪天考'}>
           {/* 考试和面试分开叫：倒数、清单、日历上的名字都跟着变（N01-3） */}
@@ -2112,7 +2124,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {asMember && marking && !eventReady && !eventData.error && !pickerOpen && !quiet && !askDay && !plain && !(needKid && !snap) && month >= todayStr.slice(0, 7) && (
           <div className="pick-brief is-wait" role="status"><button type="button" disabled><small className="pb-k">{tidy(`正在看${evL}哪天好…`)}</small><span className="pb-d" aria-hidden="true">&nbsp;</span></button><span aria-hidden="true">&nbsp;</span></div>
         )}
-        {swapOld && !pickerOpen && <p className="alm-state pick-swapping" role="status" tabIndex={-1}><span>{tidy(`${swapOld.name}还定在${md(swapOld.date)}。在下面另挑一天，点「换成这天」才换。`)}</span><button type="button" onClick={() => { goDate(swapOld.date); setSwapping(''); setAgain(''); toFixed(); }}>不换了</button></p>}
+        {swapOld && !pickerOpen && <p className="alm-state pick-swapping" role="status" tabIndex={-1}><span>{tidy(`${swapOld.name}还定在${md(swapOld.date)}。在下面另挑一天，点「换成这天」才换。`)}</span><button type="button" onClick={() => { goDate(swapOld.date); setSwapping(''); setAgain(''); setAwayAt(''); toFixed(); }}>不换了</button></p>}
         {eventReady && selJudged && !selEarly && !pickerOpen && !quiet && !askDay && !(needKid && !snap) && (
           <div className={`pick-brief${/吉/.test(tierOf(selJudged)) && !zang ? ' is-good' : ''}`}>{/* 第十一轮 r17-9：会员也用免费版那张结论卡 */}
             <button type="button" onClick={() => showDay(selJudged.date)}>
