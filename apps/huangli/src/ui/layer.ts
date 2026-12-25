@@ -9,7 +9,7 @@ let going = ''; // 自己退的那一下还没到（后退是异步的）；存�
 let next: (() => void) | undefined; // 等它到了再压的下一条
 let shut: (() => void) | undefined;
 
-window.addEventListener('popstate', () => {
+if (typeof window !== 'undefined') window.addEventListener('popstate', () => {
   landed = on && !!history.state?.under;
   on = false;
   const mine = going, close = shut, then = next;
@@ -30,10 +30,11 @@ export function pushLayer(mark: string, onBack?: () => void) {
   } catch { /* Safari 限制写历史的频率：弹层照开，只是「返回」不先关它 */ }
 }
 
-/** 点「关闭」：退掉压的那一条。 */
-export function popLayer() {
-  next = undefined;
-  if (!on || going) return;
+/** 点「关闭」：退掉压的那一条。then：退完再做的（滚到别处要等退完，不然又被拉回原处）；没压上的当场做。 */
+export function popLayer(then?: () => void) {
+  next = then;
+  if (going) return;
+  if (!on) { next = undefined; return then?.(); }
   going = location.href;
   history.back();
 }

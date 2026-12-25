@@ -1,5 +1,6 @@
 /** 30 天验收第五轮丙组（编号见 liu30/gai5.md）：点进来第一屏就是那一格；推的日子处处同一天；日子改不了的不劝改。 */
 process.env.TZ = 'Asia/Shanghai';
+import { lineItems } from '../src/services/homeLine';
 import { fireEvent } from '@testing-library/react';
 import { baishiJi, dayFacts } from '../server/yuxiaji';
 import { answerTeaser } from '../server/almanac';
@@ -93,8 +94,15 @@ it('D1：成绩日的日历链接带着叫法；资料没了点进来先说这�
   expect(decodeURIComponent(memoIcs({ name: '考试出成绩', date: D0 }).url!)).toMatch(/#\/today\?d=2026-12-23&from=cal&n=考试出成绩$/);
   const h = `#/today?d=${D0}&from=cal&n=${encodeURIComponent('考试出成绩')}`;
   expect(await face(h)).toContain('今天考试出成绩');
-  await see(h, { act: tap(/^记回来$/), tag: '记' });
+  // 到了当天先问出了没有（第 13 组走查：没存着的答「还没出」也记回来，说好三天后再问就真问得到）
+  await see(h, { act: tap(/^还没出$/), tag: '没出' });
   expect(comingDates(D0).map((x) => x.name)).toEqual(['考试出成绩']);
+  expect(lineItems('2026-12-26').some((x) => x.ask === 'pass')).toBe(true);
+  // 前一晚点进来的给「记回来」
+  localStorage.clear(); at('2026-12-22', 20);
+  await see(h, { act: tap(/^记回来$/), tag: '记' });
+  expect(comingDates('2026-12-22').map((x) => x.name)).toEqual(['考试出成绩']);
+  at(D0);
   expect(await face(h, { tag: '旧', ls: { 'huangli.kept.v1': { next: [{ name: '考试成绩', date: D0 }] } } })).not.toContain('记回来');
 });
 it('丙补3、9：月份只写起止节气；「债木」不当名目甩出来', () => {

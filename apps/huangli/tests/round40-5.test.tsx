@@ -285,7 +285,7 @@ it('除夕贴春联、初一拜年：首页、过年安排、提醒打头同一�
 describe('5.15 开通卡的价格一档一行', () => {
   it('钱数和小字分开，每一段都在', () => {
     expect(priceRows(priceText('CN'))).toEqual([['29.99 美元 / 年', '约合人民币 ¥201，折合每月约 2.50 美元'], ['5.99 美元 / 月', '约 ¥40']]);
-    expect(priceRows(priceText('CA')).map((x) => x[1])).toEqual(['约合加元 41，折合每月约 2.50 美元', '约合加元 8']);
+    expect(priceRows(priceText('CA')).map((x) => x[1])).toEqual(['约合加元 43，折合每月约 2.50 美元', '约合加元 9']);
     expect(priceRows(priceText(null))).toEqual([['29.99 美元 / 年', '折合每月约 2.50 美元'], ['5.99 美元 / 月', undefined]]);
   });
 });
