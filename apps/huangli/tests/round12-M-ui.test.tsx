@@ -132,7 +132,7 @@ describe('已定这天（PickThis）', () => {
     fireEvent.click(btn('记下'));
     expect(readPicked().jiaqu).toEqual(['2026-12-20']);
     fireEvent.click(btn('顺利'));
-    expect(text()).toMatch(/恭喜！.*领证一周年.*婚礼/);
+    expect(text()).toMatch(/领完证了，恭喜。.*领证一周年.*婚礼/);
     expect(answerOf({ name: '领证', date: '2026-12-20' })).toBe('ok');
     cleanup();
     addPicked('qiuyi', '2027-01-08', '近视手术');
@@ -156,7 +156,7 @@ describe('「我的」', () => {
     addPicked('titou', '2026-11-08'); addPicked('banjia', '2026-12-10'); addPicked('libei', '2027-02-23');
     setAnswer({ name: '搬家', date: '2026-12-10' }, 'ok');
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/办过的事搬家12月10日周四，顺利去掉理发11月8日周日去掉/);
+    expect(text()).toMatch(/办过的事搬家▾12月10日周四，顺利去掉理发▾11月8日周日去掉/ /* 点开是那件事的单子，多了 ▾ */);
     expect(text()).toMatch(/这个月办过的12月10日搬家（顺利）/);
     expect(screen.getByRole('link', { name: /^立碑/ }).closest('li')!.className).toBe('is-sang');
     cleanup(); localStorage.clear();
@@ -197,7 +197,7 @@ describe('家里的日子', () => {
     fireEvent.change(document.querySelector('.home-form input[type=date]')!, { target: { value: '1996-05-03' } });
     fireEvent.click(btn('记下'));
     expect(readFamily()).toMatchObject([{ name: '小周', m: 5, d: 3, solar: true }]);
-    expect(text()).toMatch(/小周的生日.*记好了，5月3日（周一）。/);
+    expect(text()).toMatch(/小周的生日.*记好了，2027年5月3日（周一）。/ /* 不是今年的带上年份 */);
   });
 });
 
