@@ -3,7 +3,7 @@
  * 家庭用户不必经过这里：「选日子」里直接选婚嫁即可。
  */
 import { sameDays } from './AlsoEvents';
-import { NwFit, Tidy, cutNw, setPageWho, squeeze, tidy, tidyUser, tidyWords, Zw, withGo } from './tidy';
+import { NwFit, Tidy, cutNw, endR, setPageWho, squeeze, tidy, tidyUser, tidyWords, Zw, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { Children, Component, Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
@@ -44,7 +44,7 @@ import { setWorkDays, WORK, workDays } from '../services/ahead';
 import { answerOf } from '../services/homeLine';
 import { tierTrace, upOff, BLACK_OK, DALIYUE_NOTE, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, softJi } from '../domain/plain';
 import './pro.css';
-import { measurePrint, shouldTighten } from './printFit';
+import { clientFit, measurePrint, shouldTighten } from './printFit';
 import { DateBox } from './DateBox';
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
 const LI = /过大礼|下聘|聘礼|彩礼|纳采/; // 订婚、过大礼同一个事项、两件事，各带各的（r11-B10）
@@ -2723,7 +2723,8 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
     if (h && mourn) return '';
     return h ? `${h.name.replace(/，部分州$/, '')}${h.work ? (/调休/.test(h.name) ? '' : '，调休上班') : /，部分州$/.test(h.name) ? '，部分州放假' : '，放假'}` : ''; // 第六轮 R-07
   };
-  const dateText = (d: string) => `${dateLabel(d)}${tw ? `（${minguo(d, true)}）` : ''}${holName(d) ? `，${holName(d)}` : ''}`; // 2026-12-17：不再「（周五）（春节，放假）」两个括号连着
+  const dayNote = (d: string) => `${tw ? `（${minguo(d, true)}）` : ''}${holName(d) ? `${tw ? '，' : ''}${holName(d)}` : ''}`;
+  const dateText = (d: string) => `${dateLabel(d)}${!tw && holName(d) ? '，' : ''}${dayNote(d)}`; // 2026-12-17：不再「（周五）（春节，放假）」两个括号连着
   // 有安葬是丧事：客户单不用红线、红字（第四轮 G-31）；竖排也出，白底（第五轮裁决 38，G-47）；只择竖造（起房）是喜事，照常红单
   const mourn = c.type === 'sangshi' || (c.type === 'zaozang' && v.items.some((x) => x.itemId === 'anzang'));
   const red = kind === 'client' && c.sheet === 'red';
@@ -2768,7 +2769,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
   const shop = [v.addr && `馆址：${v.addr}`, v.phone && `电话：${v.phone}`].filter(Boolean).join('　');
   // 第八轮 F18：丧事日课附做七的日子（不择日，按过世的日子推）
   const qiDays = (v.zuoqi ?? []).map((x) => `${x.label} ${dateLabel(x.date)}`), QI = '做七（过世当天算第一天）';
-  const zuoqiText = qiDays.length ? `${QI}：${qiDays.join('、')}` : '';
+  const redQi = (v.zuoqi ?? []).map((x) => `${x.label}　${cnNums(dateLabel(x.date))}`); // 竖排里隔一格：「头七　二〇二六年……」，连着写成「头七二〇二六年」分不清
   const mid = Number(v.ruleset.split('.')[1] ?? 0);
   // 第十二轮回归 j2-3：1.29.0 起《剋择讲义》三级也改等级，算进依据（八部）
   const basis = `依据：${mid >= 29 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》《剋择讲义》八部古书综合' : mid >= 14 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》《董公选择日要览》《历学会通》七部古书综合' : mid >= 13 ? '《玉匣记》《协纪辨方书》《诹吉便览》《鳌头通书》《臞仙肘后神枢》五部古书综合' : '许真君《玉匣记》'}。冲煞后的岁数是虚岁，按办事那年（立春换年）算。${kind === 'client' ? `${whereSay}择日为传统民俗参考。` : `${v.where ? whereSay : ''}${v.timeBasis.replace(TIME_BASIS.civilDate, '')}`}`;
@@ -2800,14 +2801,15 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
   const people = v.nvLead ? [v.nvGz && `宅主（女主人）${v.nvGz}年生`, v.zhuGz && `${zhuName}${v.zhuGz}年生`] : [v.zhuGz && `${zhuName}${v.zhuGz}年生${due}`, v.nvGz && `女主人${v.nvGz}年生`];
   // 第八轮 K14-13（z7-T5）：写给的就是孩子本人（称呼相同）的，合成「致 二宝（丙午年生）」
   const selfTo = !!(v.print.client && v.client && !v.nvLead && v.zhuGz && v.client === zhuName);
-  const meta = [v.print.client && v.client && `致 ${v.client}${selfTo ? `（${v.zhuGz}年生${due}）` : ''}`, v.print.couple && v.couple && coupleText(v.couple), ...places, ...(selfTo ? people.slice(1) : people), v.wangGz && `${v.wangRole ?? '亡者或主祭'}${v.wangGz}年生`].filter(Boolean).join('　');
+  const metas = [v.print.client && v.client && `致 ${v.client}${selfTo ? `（${v.zhuGz}年生${due}）` : ''}`, v.print.couple && v.couple && coupleText(v.couple), ...places, ...(selfTo ? people.slice(1) : people), v.wangGz && `${v.wangRole ?? '亡者或主祭'}${v.wangGz}年生`].filter((x): x is string => !!x);
+  const meta = metas.join('　');
   // 嫁娶周堂（第五轮裁决 38，只作资料）：核对单都印；客户单只印值翁姑的那句旧俗提醒
   const zt = (it: FinalVersion['items'][number]) => (it.itemId === 'jiaqu' && c.type === 'marriage' ? zhouTangText(it.date, v.couple?.noWengGu) : '');
   // N39-12：勾了「印送亲要避的属相」的，客户单嫁娶那项带一句（核对单本来就有）
   const songqin = (it: FinalVersion['items'][number]) => { const m = v.print.songqin && /^送亲的人：按新娘的生肖（属(\S)）算，属(\S+?)的不去送亲/.exec(it.judged?.cautions.find((x) => x.startsWith('送亲的人：')) ?? ''); return m ? `送亲：属${m[2]}的亲友不去（老规矩，按新娘属${m[1]}算）` : ''; };
   const ztClient = (it: FinalVersion['items'][number]) => [/^周堂值[翁姑]/.test(zt(it)) && zt(it), songqin(it)].filter(Boolean).join('；');
   // 1.29.0（D-0025 第 18 点）：当天回避只在师傅的日课单（专业版）印，家用版不印
-  const huibi = (it: FinalVersion['items'][number]) => ((!home || kind === 'master') /* 第十轮 v10-N2、p19-11：家用的核对单也写出是哪几种人（D-0025 第 18 条：只印在单子上，页面不点名） */ && it.judged?.huibi?.length ? `当天回避：${it.judged.huibi.join('；').replace(/，原书后两数印作[^）]*/, '') /* 第十二轮回归 j1-9：1.29.0 开发中定稿的快照带过校勘话，不印 */}`.replace(/.*/, (x) => (kind === 'client' ? x.replace(/少避片刻/g, '请暂避').replace(/暂?避片刻/g, '暂避') /* 第八轮 K10：「暂避片刻」不再成「暂暂避」 */.replace(/（[^（）]*）/g, '') : x)).replace('七、十六、二十五、三十四、四十三、五十二岁', '7、16、25、34、43、52 岁') /* 第三十批 7-6：同一格里冲煞的岁数是「28、40 岁」，这里也写数字（竖排整张再换回汉字） */ /* 2026-12-17：「的呼」「太岁压」是书里的名目，客户单不印，核对单照印 */ : '');
+  const huibi = (it: FinalVersion['items'][number]) => ((!home || kind === 'master') /* 第十轮 v10-N2、p19-11：家用的核对单也写出是哪几种人（D-0025 第 18 条：只印在单子上，页面不点名） */ && it.judged?.huibi?.length ? `当天回避：${it.judged.huibi.join('；').replace(/，原书后两数印作[^）]*/, '') /* 第十二轮回归 j1-9：1.29.0 开发中定稿的快照带过校勘话，不印 */}`.replace(/.*/, (x) => (kind === 'client' ? x.replace(/少避片刻/g, '请暂避').replace(/暂?避片刻/g, '暂避') /* 第八轮 K10：「暂避片刻」不再成「暂暂避」 */.replace(/（[^（）]*）/g, '') : x)).replace('七、十六、二十五、三十四、四十三、五十二岁', ' 7、16、25、34、43、52 岁') /* 第三十批 7-6：同一格里冲煞的岁数是「28、40 岁」，这里也写数字（竖排整张再换回汉字） */ /* 2026-12-17：「的呼」「太岁压」是书里的名目，客户单不印，核对单照印 */ : '');
   const shown = shownFor(v.shan?.shan);
   // 时辰：认繁体「時」；手填的子时写清是前一晚（第四轮 G-28）；没定的印「时辰另定」（G-22）
   // D-0023 第 15 点：满月酒、百日没定时辰的写「开席不择时」
@@ -2860,7 +2862,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
       ((pt) => pt.length > 0 && `${pt.map((p) => partnerLabel(p.name)).join('、')}的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === '合伙人' && !!it.judged && !chongFamilyOf({ family: [p] }, it.judged.ganzhi).length)),
       place && (cls === '山重' || cls === '葬事') && (rule === 'zhuangxiu' ? '室内装修不按房子坐向查岁破、三煞（破土、动工另看）' : `${place}：${CHECK_NAMES.filter(([n, re]) => (n !== '月三煞' || ['shuzao', 'anzang'].includes(it.itemId)) && !notes.some((x) => re.test(x))).map(([n]) => n).join('、')}都没有犯`),
     ].filter(Boolean);
-    return parts.length ? `✓ 已查${parts.join('；')}` : '';
+    return parts.length ? `已查${parts.join('；')}` : '';
   };
   // 屏幕预览按可用宽度等比缩小整张 A4（--ps-zoom 只在屏幕样式里用，打印不受影响）。
   const wrap = useRef<HTMLDivElement>(null);
@@ -2922,9 +2924,10 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
       .join('　');
   // 客户单每件一框里的话：预览和存成的图同一份（N39g-7）
   const whatOf = (it: FinalVersion['items'][number]) => (kind === 'client' && it.label === '入宅（搬家入宅）' ? '入宅' : it.label);
+  const many = items.length >= 4 || (items.length === 3 && qiDays.length > 0); // 第三十批 7-5：丧事三件再加做七，照三件那样排不进一页（落款独占第二页），用排得紧的那一种
   /** 四柱，和交节那天月柱后面那句（另起一行）。 */
   const zhuOf = (it: FinalVersion['items'][number]) => { const pz = pillars(it), jn = pz.match(/（([^）]*交[^）]*以(?:前|后)为[^）]*)）/)?.[1] ?? ''; return [jn ? pz.replace(`（${jn}）`, '') : pz, jn] as const; };
-  const hourCell = (it: FinalVersion['items'][number]) => (it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${hourOf(it)}（推荐）` : hourOf(it)) : noHourText(it, kind === 'master').replace(/^时辰另定/, '另定') /* 设计复审 g3：栏名已是「时辰」，格里不再重复 */);
+  const hourCell = (it: FinalVersion['items'][number], named = true) => (it.hour ? (kind === 'master' && it.hourSource === '推荐' ? `${hourOf(it)}（推荐）` : hourOf(it)) : noHourText(it, kind === 'master').replace(named ? /^时辰(?=另定)/ : /^$/, '') /* 设计复审 g3：栏名已是「时辰」，格里不再重复；一件一块的没有这一栏的栏名，写全 */);
   // 第四轮 G-20：客户单也印交节；第六轮 G-16：没有能用时辰的直说
   const dayOf = (it: FinalVersion['items'][number]) => [chongNamed(it), tsClient(it), lateClient(it) || jieClientL(it), ztClient(it), huibi(it)].filter(Boolean);
   // 第八轮 R7-3（u2-B4、z11-B1）：先印好处，俗忌（除夕、正月初一……）放在后面，不当第一条。第十二轮回归 j1-7（D-0025 第 16 点）：坐向专忌印在家用版日课单；专业版客户单不印（核对单照印）
@@ -2940,16 +2943,15 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
     if (red) {
       const blocks: RedBlock[] = [
         { text: title, kind: 'title' },
-        ...(meta ? [{ text: cnNums(meta), kind: 'body' as const }] : []),
+        ...metas.map((x, k): RedBlock => ({ text: cnNums(x), kind: /^致 /.test(x) ? 'to' : 'note', join: k > 0 })),
         ...(sequence ? [{ text: sequence, kind: 'small' as const }] : []),
-        ...items.flatMap((it): RedBlock[] => [{ text: it.label, kind: 'head' }, { text: redDay(it), kind: 'day' }, { text: redText(it), kind: 'body' }, { text: sayLite(cnNums(chongNamed(it))), kind: 'small' }]),
-        ...(zuoqiText ? [{ text: '做七', kind: 'head' as const }, { text: cnNums(zuoqiText.replace(/^做七/, '')), kind: 'body' as const }] : []),
-        ...(v.office ? [{ text: v.office, kind: 'head' as const }] : []),
-        ...(v.addr ? [{ text: `馆址：${cnNums(v.addr)}`, kind: 'body' as const }] : []),
-        ...(!home || v.phone ? [{ text: [!home && `择日师：${v.master}`, v.phone && `电话：${v.phone}`].filter(Boolean).join('　'), kind: 'body' as const }] : []),
-        // 第六轮 G-15：图片版也有盖章框
-        ...(!home ? [{ text: '盖章', kind: 'seal' as const }] : []),
-        { text: verNote, kind: 'small' },
+        ...items.flatMap((it): RedBlock[] => [{ text: whatOf(it), kind: 'head' }, { text: redDay(it), kind: 'day' }, { text: redText(it), kind: 'body' }, { text: sayLite(cnNums(chongNamed(it))), kind: 'small' }]),
+        ...(redQi.length ? [{ text: QI, kind: 'head' as const }, ...redQi.map((x, k): RedBlock => ({ text: x, kind: 'body', join: k > 0 }))] : []),
+        // 落款同单子：哪天择的、馆号、择日师、盖章处接成一栏靠下，馆址电话一栏（家用版没有择日师、盖章处）
+        { text: verNote, kind: 'small', end: !home },
+        ...(v.office ? [{ text: v.office, kind: 'head' as const, end: !home, join: true }] : []),
+        ...(!home ? [{ text: `择日师：${v.master}`, kind: 'body' as const, end: true, join: true }, { text: '印', kind: 'seal' as const, end: true, join: true }] : []),
+        ...(v.addr || v.phone ? [{ text: [v.addr && `馆址：${cnNums(v.addr)}`, v.phone && `电话：${v.phone}`].filter(Boolean).join('　'), kind: 'note' as const, end: !home }] : []),
         { text: cnNums(basis), kind: 'small' },
       ];
       // 第六轮 G-25：勾了「不印红底」的，图片也是白底
@@ -2958,10 +2960,10 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
     }
     const said = (xs: string[]) => xs.filter(Boolean).map(sayLite);
     shareSheetImage({
-      office: v.office, title, meta: [meta, sequence, fenjinText].filter(Boolean), day: running,
-      items: items.map((it) => ({ what: whatOf(it), day: dateText(it.date), hour: hourCell(it), rows: [
+      office: v.office, title, to: metas.filter((x) => /^致 /.test(x)).join(''), meta: [metas.filter((x) => !/^致 /.test(x)).join('　'), sequence, fenjinText].filter(Boolean), day: running,
+      items: items.map((it) => ({ what: whatOf(it), day: dateText(it.date), hour: hourCell(it, false), rows: [
         ['农历', said([it.judged ? `${it.judged.lunarLabel}（${it.judged.ganzhi}日）` : '', ...zhuOf(it), ...dayOf(it)])],
-        ['简要理由', [...said([...whyOf(it), it.buyi ? buyiOf(it) : '']), ...(it.note ? [`${noteName(home)}：${it.note}`] : [])]],
+        ['理由', [...said([...whyOf(it), it.buyi ? buyiOf(it) : '']), ...(it.note ? [`${noteName(home)}：${it.note}`] : [])]],
       ] })),
       more: qiDays.length ? [QI, ...qiDays] : undefined,
       // 家用版不印择日师、盖章处（第四轮 G-05）
@@ -2972,12 +2974,12 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
   const [told, setTold] = useState('');
   // 第三轮 4：只比整页多出一点的横排单，打印时收一点行距就少印一页（printFit.ts）。单子上的字变了就重量一次；量不了不收
   const sheetEl = useRef<HTMLElement>(null), fitSeq = useRef(0), fitFor = useRef('');
-  const [fit, setFit] = useState<'' | 'tight' | 'asis'>('');
+  const [fit, setFit] = useState<'' | 'tight' | 'asis' | 'long'>('');
   useEffect(() => {
     const el = sheetEl.current, sig = el ? `${kind}\n${el.textContent}` : '';
     if (sig === fitFor.current) return;
     fitFor.current = sig; const mine = ++fitSeq.current; setFit('');
-    if (el?.offsetHeight /* 没有版面的地方（竖排、测试里）不量 */) void measurePrint(el).then(([a, b]) => shouldTighten(a, b), () => false).then((t) => { if (fitSeq.current === mine) setFit(t ? 'tight' : 'asis'); });
+    if (el?.offsetHeight /* 没有版面的地方（竖排、测试里）不量 */) void measurePrint(el).then(([a, b]) => (kind === 'client' ? clientFit(a, b) : shouldTighten(a, b) ? 'tight' : 'asis'), () => 'asis' as const).then((t) => { if (fitSeq.current === mine) setFit(t); });
   });
   const send = async () => { const say = await copySay(sheetWords(c.type, { client: v.client, items }, ymd(new Date())), '话已复制好，图发过去再粘贴'); setTold(say); saveImage(say); };
   // 竖排里的数字改汉字（第四轮 G-15）
@@ -3003,8 +3005,9 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           </label>
         )}
         {red && <button type="button" className="ps-zoom" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? '查看整页' : '放大阅读'}</button>}
-        {!sample && <span>{tidy(`${kind === 'client' ? '存成的图片可以发微信、WhatsApp。' : ''}${red ? `${sheetLabel}排${two ? '两页' : '一页'} A4${mourn || noBg ? '' : '，红底铺满整页'}。打印时边距选「无」。${mourn ? '' : '用红纸或想省红墨，可选「不印红底」。'}手机上可放大阅读。` : '预览即打印内容；手机上按屏宽排开，打印仍是 A4。'}`)}</span>}
-        {unsaidRows.length > 0 && <div className="pro-why ps-unsaid" role="note"><p>{tidy(`单子上只印好的理由和要避的生肖。下面几条没印，${home ? '家里人' : '客人'}问起时心里有数；完整的看「${home ? '核对单' : '师傅核对单'}」。`)}</p><ul>{unsaidRows.map(([l, xs]) => <li key={l}>{tidy(`${l}：${xs.join('；')}`)}</li>)}</ul></div>}
+        {!sample && <span>{red ? tidy(`打出来是${two ? '两张' : '一张'} A4，打印时边距选「无」。${mourn ? '' : '印在红纸上，或想省墨，勾「不印红底」。'}`) : <><span className="ps-phone">手机上按屏宽排开，</span>{kind === 'client' && fit !== 'long' ? '打出来是一张 A4。' : '打印用 A4 纸。'}</>}</span>}
+        {/* 第三十三批 4：没印的几条收起来，单子自己先露面 */}
+        {unsaidRows.length > 0 && <details className="alm-more ps-unsaid"><summary>{tidy(`有几样没印在单子上，${home ? '家里人' : '客人'}问起时心里有数`)}</summary><ul>{unsaidRows.map(([l, xs]) => <li key={l}>{tidy(`${l}：${xs.join('；')}`)}</li>)}</ul><p>{tidy(`单子上只印好的理由和要避的生肖，完整的看「${home ? '核对单' : '师傅核对单'}」。`)}</p></details>}
         {red && two && !tight && <span className="pro-warn" role="note">内容多，竖排分成两页印；想印成一页的，删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由。</span>}
         {red && tight && <span className="pro-warn" role="alert">内容太多，竖排两页也放不下：请删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由，或改用横排。</span>}
       </div>
@@ -3015,33 +3018,30 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
             <article key={pg} className={`print-sheet ps-red${noBg || mourn ? ' is-nobg' : ''}${mourn ? ' is-mourn' : ''}`} aria-label={two ? `客户日课表 第${pg + 1}页` : '客户日课表'}>
               <div className="ps-red-body" ref={pg ? body2 : body}>
                 {pg === 0 ? <h1>{title}</h1> : <h1 className="ps-red-cont">{title}（续）</h1>}
-                {pg === 0 && meta && <p className="ps-red-meta">{tidyUser(r(meta))}</p>}
+                {pg === 0 && meta && <p className="ps-red-meta">{metas.map((x, k) => <Fragment key={x}>{k ? '　' : ''}{/^致 /.test(x) ? <b className="ps-to">{tidyUser(r(x))}</b> : tidyUser(r(x))}</Fragment>)}</p>}
                 {pg === 0 && sequence && <p className="ps-small">{tidy(sequence)}</p>}
                 {two && <p className="ps-small">{tidy([pg ? '第二页' : '第一页', "　", verNote])}</p>}
                 {pg === 0 && fenjinLine}
                 {(two ? (pg ? items.slice(half) : items.slice(0, half)) : items).map((it) => (
                   <section key={it.itemId} className="ps-red-item">
-                    <h2>{it.label === '入宅（搬家入宅）' ? '入宅' : it.label /* 补做2（m2-B2）：和横排客户单同一叫法 */}</h2>
+                    <h2>{whatOf(it) /* 补做2（m2-B2）：和横排客户单同一叫法 */}</h2>
                     {/* 第四轮 G-40：台湾习惯印民国年；年干支在年月日里。第五轮 G-43：一项的几样接着排，一栏写满再换栏；第六轮 G-15：括号、数字不拆栏 */}
                     <p><b className="ps-red-day">{tidyUser(nobr(redDay(it)))}</b>{'　'}{tidyUser(nobr(redText(it)))}{'　'}<small className="ps-red-chong">{tidyUser(nobr(sayLite(cnNums(chongNamed(it)))))}</small></p>
                   </section>
                 ))}
-                {(!two || pg === 1) && zuoqiText && (
+                {(!two || pg === 1) && redQi.length > 0 && (
                   <section className="ps-red-item">
-                    <h2>做七</h2>
-                    <p>{tidy(nobr(cnNums(zuoqiText.replace(/^做七/, ''))))}</p>
+                    <h2>{QI}</h2>
+                    <p>{redQi.map((x, k) => <Fragment key={x}>{k ? '　' : ''}<span className="ps-nb">{tidyUser(x)}</span></Fragment>)}</p>
                   </section>
                 )}
                 {(!two || pg === 1) && (
                   // 设计复审 g3：家用版没填馆号、电话时没有落款，不推到最左、不画分隔线，日期和依据接在正文后
                   <footer className={home && !v.office && !v.phone ? 'is-bare' : undefined}>
-                    {v.office && <p className="ps-office">{tidyUser(v.office)}</p>}
-                    {v.addr && <p className="ps-address">馆址：{r(v.addr)}</p>}
-                    {/* 第五轮 G-34、G-12：电话保留阿拉伯数字、委托号的字母数字，都整串横躺（竖排里的英文数字通例），不再一字一行 */}
-                    {/* 家用版不印择日师、盖章处（第四轮 G-05）、不印委托编号（第五轮 G-40） */}
-                    {(!home || v.phone) && <p>{home ? '' : <>择日师：{tidyUser(v.master)}</>}{v.phone && <>{home ? '' : '　'}电话：<span className="ps-lat">{v.phone}</span></>}</p>}
-                    {!home && <span className="ps-seal">盖章</span>}
-                    <p className="ps-small">{tidy([verNote, !home && kind !== 'client' && <>　委托编号 <span className="ps-lat">{c.id}</span></>])}</p>
+                    {/* 家用版不印择日师、盖章处（第四轮 G-05） */}
+                    <p className={home ? 'ps-small' : 'ps-by'}><small>{tidy(verNote)}</small>{v.office && <>　<b className="ps-office">{tidyUser(v.office)}</b></>}{!home && <>　择日师：{tidyUser(v.master)}<span className="ps-seal" role="img" aria-label="盖章处">印</span></>}</p>
+                    {/* 第五轮 G-34、G-12：电话保留阿拉伯数字，整串横躺（竖排里的英文数字通例），不再一字一行 */}
+                    {(v.addr || v.phone) && <p className="ps-shop">{v.addr && <span className="ps-address">馆址：{r(v.addr)}</span>}{v.addr && v.phone && '　'}{v.phone && <>电话：<span className="ps-lat">{v.phone}</span></>}</p>}
                     <p className="ps-small">{tidy(nobr(r(basis)))}</p>
                   </footer>
                 )}
@@ -3050,11 +3050,12 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           ))}
         </div>
       ) : (
-      <article className={`print-sheet${kind === 'master' ? ' ps-check' : mourn ? ' ps-mourn' : ''}${items.length >= 4 || (items.length === 3 && qiDays.length > 0) /* 第三十批 7-5：丧事三件再加做七，一件一块排不进一页（落款独占第二页），用表格 */ ? ' ps-many' : ''}${items.length === 1 ? ' ps-one' : ''}${fit === 'tight' ? ' ps-tight' : ''}`} ref={sheetEl} data-fit={fit || undefined} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
+      <article className={`print-sheet${kind === 'master' ? ' ps-check' : ` ps-client ps-card${home ? ' ps-home' : ''}${mourn ? ' ps-mourn' : ''}${fit === 'long' ? ' ps-long' : ''}`}${many ? ' ps-many' : ''}${items.length <= 2 && fit !== 'tight' ? ` ps-big${items.length === 1 ? ' ps-one' : ''}` : ''}${fit === 'tight' ? ' ps-tight' : ''}`} ref={sheetEl} data-fit={fit || undefined} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
         <header>
           <p className="ps-office">{tidyUser(v.office)}</p>
           <h1>{kind === 'client' ? title : `${title}（核对单）`}</h1>
-          {meta && <p className="ps-meta">{tidyUser(meta)}</p>}
+          {/* 第三十三批 4：「致某某」自己一行，后面一块一块排，折行只在块与块之间（原来「新郎属狗（戊戌年／生）」折在括号里） */}
+          {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{tidyUser(x)}</span></Fragment>)}</p>}
           {sequence && <p className="ps-meta">{tidy(sequence)}</p>}
           {fenjinLine}
         </header>
@@ -3062,9 +3063,9 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           <colgroup><col className="ps-c-ev" /><col className="ps-c-day" /><col className="ps-c-lunar" /><col /><col /></colgroup>
           <thead>
             {/* 表头在每一页重复：委托号与版次只印在这里（馆号在抬头，署名在末尾，各印一次）。 */}
-            <tr className="ps-running">
+            {kind === 'master' && <tr className="ps-running">
               <td colSpan={5}>{tidy(running)}</td>
-            </tr>
+            </tr>}
             <tr>
               <th>用事</th>
               <th>公历</th>
@@ -3169,7 +3170,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
                           // 第五轮 G-77：不是吉日的，不利的（✕）放在前面
                           // 第六轮回归 G-40、新发现 2：同一件事（冲、刑、太岁冲同一人）只留最重的一条
                           const ck = ckOn && xz ? checked(it, xz.cls, placeName, notes, false, minorWho.map((w) => w.split('（')[0]), lines.map(([, x]) => x)) : '';
-                          const lines1 = lines.flatMap(([m, x]): [string, string][] => (x === '\u0000ck' ? (ck ? [['', ck]] : []) : [[m, x]]));
+                          const lines1 = lines.flatMap(([m, x]): [string, string][] => (x === '\u0000ck' ? (ck ? [['✓', ck]] : []) : [[m, x]]));
                           const kept0 = dedupeLines(c.type === 'marriage' ? lines1.map(([m, x]): [string, string] => [m, unBuild(x)]) : lines1);
                           const kept = sameTopic(kept0.flatMap(([m, x]) => oneSay([x], kept0.map(([, y]) => y).filter((y) => y !== x)).map((y): [string, string] => [m, y]))); // 第八轮二轮 pro#12：核对单同卡片
                           const order = isGood(j) ? kept : [...kept.filter(([m]) => m === '✕'), ...kept.filter(([m]) => m !== '✕')];
@@ -3178,7 +3179,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
                           const dots = order.filter(([m]) => m === '·');
                           const groups = [0, 1, 2].map((k) => dots.filter(([, x]) => cat(x) === k));
                           const grouped = dots.length >= 6 && groups.filter((g) => g.length).length > 1 ? [...order.filter(([m]) => m !== '·'), ...groups.flatMap((g, k): [string, string][] => (g.length ? [['§', ['书上点名忌这件事的', '提醒', '旧俗、俗例'][k]], ...g] : []))] : order;
-                          return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x}>{tidy([m ? `${m} ` : '', x])}</p>));
+                          return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x} className={m ? 'ps-li' : undefined}>{m && <><i>{m}</i> </>}{tidy(x)}</p>));
                         })()}
                       </>
                     )
@@ -3190,7 +3191,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
               const row = (last: ReactNode, cls?: string) => (
               <tr key={it.itemId} className={cls}>
                 <td data-k="用事">{cutNw(follow(whatOf(it))) /* 第八轮 K14-6（m2-T5）：先整词转繁体再拆，横排竖排同一叫法；「嫁娶」「（迎亲）」各自不拆，窄栏里不剩「嫁」一个字 */}</td>
-                <td data-k="公历">{cutNw(dateText(it.date))}</td>
+                <td data-k="公历">{cutNw(dateLabel(it.date))}{dayNote(it.date) && <> <small className="ps-hol">{tidy(dayNote(it.date), 1)}</small></>}</td>
                 <td data-k="农历">
                   {j ? <><span className="ps-nw">{j.lunarLabel}</span><span className="ps-nw">（{j.ganzhi}日）</span></> : '—'}
                   {/* 四柱、冲煞（第三轮 u2、m2、n3）：时辰没定只写到日，叫「年月日」（第四轮 G-14） */}
@@ -3203,7 +3204,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
                   {(kind === 'client' ? dayOf(it) : [chongLine(it.date), jieText(it.date) && bjLocal(jieText(it.date), it.date, zone)].filter(Boolean)).map((x) => <p key={x}>{tidy(x)}</p>)}
                 </td>
                 <td data-k="时辰">
-                  {cutNw(hourCell(it)) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
+                  {((t) => (kind === 'client' && t.length <= 16 ? endR(t) /* 靠右排：末尾的括号贴着边 */ : cutNw(t)))(hourCell(it, kind === 'master')) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
                   {/* 第四轮 G-39：时辰的等级与原因（相害、相刑、交节前等）印在核对单上 */}
                   {kind === 'master' && it.hourNote && <p className="ps-small">{tidy(it.hourNote)}</p>}
                 </td>
@@ -3233,13 +3234,14 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           <div className="ps-sign">
             <div>
               {/* 家用版客户单不印择日师、盖章处；核对单写经办人（第四轮 G-05） */}
-              {!v.home ? <p>择日师：{tidyUser(v.master)}</p> : kind === 'master' && v.master && <p>谁排的：{tidyUser(v.master)}</p>}
+              {!v.home ? <p className="ps-by">择日师：{tidyUser(v.master)}{kind === 'client' && <span className="ps-line">签名</span>}</p> : kind === 'master' && v.master && <p>谁排的：{tidyUser(v.master)}</p>}
               {/* 第三十批 7-14：馆址、电话各成一块，电话号码不从中间折（「000-0000-000／0 转 1234」） */}
-              {kind === 'client' && (v.addr || v.phone) && <p className="ps-small ps-address">{v.addr && <span>馆址：{v.addr}</span>}{v.addr && v.phone && '　'}{v.phone && <span>电话：{v.phone}</span>}</p>}
+              {kind === 'client' && (v.addr || v.phone) && <p className="ps-small ps-address">{v.addr && <span>馆址：{tidyUser(v.addr)}</span>} {v.phone && <span>电话：{v.phone}</span>}</p>}
+              {kind === 'client' && <p className="ps-date">{tidy(running)}</p>}
             </div>
-            {kind === 'client' && !v.home && <span className="ps-seal">盖章</span>}
+            {kind === 'client' && !v.home && <span className="ps-seal" role="img" aria-label="盖章处">印</span>}
           </div>
-          <p className="ps-small">{tidy(basis)}</p>
+          <p className="ps-small ps-basis">{tidyWords(basis)}</p>
           {note && kind === 'master' && <p className="ps-small">{tidy(note)}</p>}
         </footer>
                     </div></td>
