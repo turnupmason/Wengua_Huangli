@@ -75,7 +75,7 @@ extension Color {
     }
     static let leaf = pair(0xFFFDF9, 0x202A26)
     static let band = pair(0x1D2C28, 0x2B3A34)
-    static let rule = pair(0xDEDCD7, 0x3B443F)
+    static let rule = ink.opacity(0.15) // 用淡墨不用实色：桌面换成透明、带色时系统只认深浅，实色会变成一道亮白线
     static let ink = pair(0x211F1A, 0xF1EBDD)
     static let soft = pair(0x665F52, 0xBBB3A2)
     static let red = pair(0x9E382C, 0xFF9181)
@@ -184,7 +184,8 @@ struct AlmanacView: View {
     }
 
     private var ask: some View {
-        Fit(text: Almanac.ask(data), lines: 3, tries: [(20, .footnote), (9, .footnote), (9, .caption)]).foregroundStyle(Color.soft)
+        Fit(text: Almanac.ask(data), lines: 3, tries: [(20, .footnote), (9, .footnote), (9, .caption), (9, .system(size: 12)), (9, .system(size: 11)), (9, .system(size: 10))])
+            .foregroundStyle(family == .accessoryRectangular ? Color.primary : Color.soft) // 锁屏上深色的字会淡到看不见
     }
 
     private func head(_ day: Almanac.Day) -> some View {
@@ -197,7 +198,7 @@ struct AlmanacView: View {
                 if !day.l.isEmpty { Text(day.l).foregroundStyle(Color.soft) }
                 if !day.n.isEmpty { Text(day.n).fontWeight(.semibold).foregroundStyle(Color.ink) }
             }
-            .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+            .font(.caption).lineLimit(1).minimumScaleFactor(0.55) // 375 宽的手机系统字放大时，0.7 还会截成「12月…」
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
@@ -213,10 +214,10 @@ struct AlmanacView: View {
         return VStack(alignment: .leading, spacing: 0) {
             head(day)
             Spacer(minLength: 4)
-            Fit(text: big, lines: 3, tries: Self.title.map { ($0.0, Serif.font(big, $0.1, .headline)) })
+            Fit(text: big, lines: 3, tries: Self.title.map { ($0.0, Serif.font(big, $0.1, .headline)) } + Self.title.map { ($0.0, Serif.font(big, $0.1)) })
                 .foregroundStyle(Color.ink).layoutPriority(1)
             if let left, left != big {
-                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Text(left).font(.footnote.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.7).truncationMode(.middle) // 起名很长的，截中间，「还有 12 天」要留住
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             } else if hours, !day.h.isEmpty {
                 hour(data, day).padding(.top, 4)
@@ -229,19 +230,40 @@ struct AlmanacView: View {
         ViewThatFits(in: .horizontal) {
             Text("\(data.say.hour) \(day.h)")
             Text("\(data.say.hour) \(day.h)").font(.caption2)
+            Text("\(data.say.hour) \(day.h)").font(.system(size: 12)) // 系统字放大时一步步小，不一下跳到 10
+            Text("\(data.say.hour) \(day.h)").font(.system(size: 11))
             Text("\(data.say.hour) \(day.h)").font(.system(size: 10))
             Text(day.h).minimumScaleFactor(0.7) // 三段钟点小号放不下，去掉前面四个字，不缩成一行蚂蚁字
         }
         .font(.caption).foregroundStyle(Color.soft).lineLimit(1).fixedSize(horizontal: false, vertical: true)
     }
 
-    private func row(_ mark: String, _ text: String, _ color: Color) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Seal(mark: mark, color: color)
-            Fit(text: text, lines: 3, tries: [(10, .footnote), (10, .caption), (8, .footnote), (8, .caption), (10, .caption2), (10, .system(size: 10))])
-                .foregroundStyle(Color.ink).padding(.top, 2)
+    private static let small: [(per: Int, font: Font)] = [(10, .footnote), (10, .caption), (8, .footnote), (8, .caption), (10, .caption2),
+        (10, .system(size: 13)), (10, .system(size: 12)), (10, .system(size: 11)), (10, .system(size: 10))]
+    /// 宜、忌两行一起挑同一个字号，不一大一小。
+    private func rows(_ data: Almanac, _ day: Almanac.Day) -> some View {
+        let all: [(String, String, Color)] = [
+            (data.say.yi, day.yi.isEmpty ? "\(data.say.none)，\(data.say.rest)" : day.yi.prefix(4).joined(separator: "、"), .green),
+            (data.say.ji, day.ji.joined(separator: "、"), .red),
+        ]
+        let xs = all.filter { !$0.1.isEmpty }
+        func table(_ per: Int?, _ font: Font) -> some View {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(xs, id: \.0) { mark, text, color in
+                    HStack(alignment: .top, spacing: 8) {
+                        Seal(mark: mark, color: color)
+                        Text(per.map { fold(text, $0) } ?? text).font(font).foregroundStyle(Color.ink)
+                            .lineLimit(per == nil ? 3 : nil).minimumScaleFactor(per == nil ? 0.7 : 1).padding(.top, 2)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
         }
-        .accessibilityElement(children: .combine)
+        let fits = Self.small.indices.filter { i in xs.allSatisfy { fold($0.1, Self.small[i].per).split(separator: "\n").count <= 3 } }
+        return ViewThatFits {
+            ForEach(fits, id: \.self) { table(Self.small[$0].per, Self.small[$0].font) }
+            table(nil, .system(size: 10))
+        }
     }
 
     private func medium(_ data: Almanac, _ day: Almanac.Day) -> some View {
@@ -260,9 +282,7 @@ struct AlmanacView: View {
 
     private func right(_ data: Almanac, _ day: Almanac.Day, _ n: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            row(data.say.yi, day.yi.isEmpty ? "\(data.say.none)，\(data.say.rest)" : day.yi.prefix(4).joined(separator: "、"), .green)
-                .layoutPriority(1)
-            if !day.ji.isEmpty { row(data.say.ji, day.ji.joined(separator: "、"), .red).layoutPriority(1) }
+            rows(data, day).layoutPriority(1)
             Spacer(minLength: 0)
             if n > 0 {
                 VStack(alignment: .leading, spacing: 3) {
@@ -287,7 +307,14 @@ struct AlmanacView: View {
 
     private func lock(_ data: Almanac, _ day: Almanac.Day) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(data.countdown(date) ?? (day.t.count > 14 ? data.brief(day) : day.t)).font(.headline).lineLimit(1).minimumScaleFactor(0.65) // 一行最多十四个字
+            let big = data.countdown(date) ?? day.t
+            ViewThatFits(in: .horizontal) {
+                Text(big)
+                Text(big).font(.system(size: 14, weight: .semibold))
+                Text(big).font(.system(size: 12, weight: .semibold))
+                Text(data.countdown(date) ?? data.brief(day)).minimumScaleFactor(0.65).truncationMode(.middle)
+            }
+            .font(.headline).lineLimit(1)
             Text([day.l, day.n].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).lineLimit(1).minimumScaleFactor(0.7) // 闰月、节气又勾了财神时十五个字，折成两行会把下面钟点那行挤出去
             // 定好的事明天、今天就办的不给钟点，写该做什么
             if let last = day.o ?? (day.h.isEmpty ? nil : "\(data.say.hour) \(day.h)") { Text(last).font(.caption).lineLimit(1).minimumScaleFactor(0.7) }
