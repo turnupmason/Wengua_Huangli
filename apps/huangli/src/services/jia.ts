@@ -480,7 +480,7 @@ function backupDay(v: unknown): string | undefined {
 export function sanitizeJia(x: unknown): Jia | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const o = x as Record<string, unknown>;
-  const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined);
+  const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? [...v.trim()].slice(0, n).join('') /* 按字数截，表情不截成半个（半个的存账号、放进网址都会出错） */ : undefined);
   const day = backupDay;
   const tz = (v: unknown) => (typeof v === 'string' && TZ_OPTIONS.some(([k]) => k === v) ? v : undefined);
   const shan = (v: unknown) => (typeof v === 'string' && (SHAN_RING as readonly string[]).includes(v) ? v : undefined);

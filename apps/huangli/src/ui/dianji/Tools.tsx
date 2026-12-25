@@ -129,7 +129,7 @@ function DreamTool() {
   const [lib, setLib] = useState<ZiLib | 'net' | null>(null);
   const [zg, setZg] = useState<ZhougongEntry[] | 'net' | null>(null);
   const [baihua, setBaihua] = useState<Record<string, string>>({});
-  const [dreamOn, setDreamDate] = useState(''), dreamDate = dreamOn || nowParts().date; // 没改过的一直是今天：昨晚开着没关，早上记的不会落在昨天
+  const [dreamOn, setDreamDate] = useState<string>(), dreamDate = dreamOn ?? nowParts().date; // 没改过的一直是今天：昨晚开着没关，早上记的不会落在昨天
   const [shared, setShared] = useState('');
   const [zhun, setZhun] = useState<number[]>([]);
   const [pick, setPick] = useState('');

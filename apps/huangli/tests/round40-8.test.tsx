@@ -210,6 +210,15 @@ describe('8.02 存满了、存坏了、两个标签页、撤回', () => {
     expect(JSON.parse(localStorage.getItem('huangli.jia.v2')!).sets[0].birth).toBe('1990-06-15');
     expect(localStorage.getItem('huangli.jia.bad')).toBe(raw || null);
   });
+  it('「就定这天」存到一半满了：说没存下，就真的一样没动；看不懂的日子不算', async () => {
+    const { readPicked, setPicked } = await import('../src/services/picked');
+    localStorage.setItem('huangli.picked.v1', JSON.stringify({ titou: '2027-01-08', banjia: ['2027-13-45', '2027-03-06'], kaiye: 'x' }));
+    expect(readPicked()).toEqual({ titou: ['2027-01-08'], banjia: ['2027-03-06'] });
+    const real = Storage.prototype.setItem, was = localStorage.getItem('huangli.picked.v1');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) { if (k === 'huangli.picked.info.v1') throw new Error('full'); real.call(this, k, v); });
+    expect(setPicked('titou', '2027-02-02')).toBe(false);
+    expect(localStorage.getItem('huangli.picked.v1')).toBe(was);
+  });
   it('日课单里夹了一张空的，别的照列', async () => {
     const { loadCommissions, newCommission, saveCommission } = await import('../src/domain/pro');
     const c = { ...newCommission('marriage', '2027-01'), client: '甲先生、乙女士（虚构）' };
@@ -219,5 +228,19 @@ describe('8.02 存满了、存坏了、两个标签页、撤回', () => {
     localStorage.setItem('huangli.pro.v1', 'null');
     expect(saveCommission(c)).toBe(true);
     expect(loadCommissions()).toHaveLength(1);
+  });
+});
+
+describe('8.06 名字、数目极端的', () => {
+  it('人情账带几角几分的，合计写到分', async () => {
+    const { byWho } = await import('../src/services/gifts');
+    const [x] = byWho({ a: { who: '阿强', in: true, n: 5.2, what: '生日', date: '2026-12-01' }, b: { who: '阿强', in: true, n: 13.14, what: '生日', date: '2026-12-02' }, c: { who: '阿强', n: 88.88, what: '结婚', date: '2026-12-03' } });
+    expect([x.got, x.gave]).toEqual([18.34, 88.88]);
+  });
+  it('名字太长按字截，不把表情截成半个', async () => {
+    const { sanitizeJia } = await import('../src/services/jia');
+    const j = sanitizeJia({ name: '欧阳慕容诸葛司马上官夏👨‍👩‍👧', birth: '1990-06-15', kids: [{ name: '小糯米团子大宝🍡🍡', birth: '2020-01-02' }] })!;
+    expect(j.kids![0].name).toBe('小糯米团子大宝🍡');
+    expect(() => encodeURIComponent(j.name! + j.kids![0].name)).not.toThrow();
   });
 });
