@@ -163,7 +163,7 @@ describe('A05：宜栏下一件事只说一遍、件数一致', () => {
 describe('A06、A28、A10：标签与宜栏空时的说法', () => {
   it('A06：黑道日又逢危日合成一块，不再「不碍事」「凡事小心」并排', () => {
     const t = leafTags({ huangHei: '黑道', jianchu: '危', yi: ['祭祀拜神'], ji: [] });
-    expect(t).toEqual([{ text: '黑道日、危日：大事另挑，宜的几件照办', good: null }]);
+    expect(t).toEqual([{ text: '黑道日、危日：大事另挑', good: null }]); // 第三十三批 r26h：原来 18 个字，月历按钮被挤得只剩图标；宜哪几件下面就列着
     expect(leafTags({ huangHei: '黑道', jianchu: '定', yi: ['祭祀拜神'], ji: [] })[0].text).toBe('黑道日、定日：宜的几件照办'); // 第八轮 D9（x16）：两枚合成一枚
   });
   it('A28：宜 5 项、忌 33 项的黄道日也是「宜少忌多」，不挂「吉利」', () => {
@@ -188,9 +188,9 @@ describe('A13、A14、A15、A18、A23：分享和页面同一句', () => {
   });
   it('A15：宜栏那几件按各件事合看都不算吉，分享照列并注明，不写成「没有特别宜办的大事」', () => {
     // 2026-12-16「没动的都必须处理好」：宜里只列吉的，「平」的也不列
-    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '平' } }))).toBe('没有特别宜办的大事');
+    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '平' } }))).toBe('上班、上学、平常出门'); // 第 33 批第 11 组：没有宜的事，写平常能做的
     // 2026-12-16：合看是凶的不算进宜
-    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '凶' } }))).toBe('没有特别宜办的大事');
+    expect(yiBody(todayShare({ ...base, yi: ['祈福还愿'], ji: [], tiers: { qifu: '凶' } }))).toBe('上班、上学、平常出门');
   });
   it('A23：不看房子的，分享不说「房子朝向调过」', () => {
     expect(todayShare({ ...base, yi: [], ji: [] }, undefined, undefined, true, undefined, { noHouse: true }).mine).toBe('这里的宜忌按我家的出生年调过，和别人手机上看到的可能不一样');

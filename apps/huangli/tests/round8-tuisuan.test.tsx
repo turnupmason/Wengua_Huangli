@@ -56,8 +56,7 @@ describe('P1 出行看日子（F32：大字照选日子，专书作另一说）'
     expect(t).not.toMatch(/不宜出门/);
     expect(t).toMatch(/出行专书另有一说，仅供参考/); // D-0040：别的书说法不同，统一写「另有一说，仅供参考」
     expect(t).toMatch(/黄沙日/);
-    await vi.waitFor(() => expect(box.textContent).toMatch(/和「今日」、定好日子那张卡同一份/) /* 设计复审 g5-19；十七轮 r07-N1：三处同一份 */);
-    expect(box.textContent).toMatch(/几点出发好[^和]*卯/);
+    await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好[^。]*卯/)); // 「和「今日」、定好日子那张卡同一份」这类对内的话不上页面（第三十三批）
     vi.doUnmock('../src/services/api');
   });
 });
@@ -173,7 +172,7 @@ describe('P4 解梦配句', () => {
   });
   it('「怀孕时」是处境，不当梦的内容（z7-T4）', () => {
     expect(dreamText('怀孕时梦见一条白蛇缠在手上')).toBe('梦见一条白蛇缠在手上');
-    expect(dreamText('梦见自己怀孕了')).toBe('梦见自己怀孕了');
+    expect(dreamText('梦见自己怀孕了')).toBe('梦见自己怀孕'); // 三十三批 r21h-5：东西后面的「了」不改意思，对书前去掉；「怀孕」照留
   });
   it('小鱼入怀不把日入怀、星入怀当贴近（x5-B3）', () => {
     const { zg } = run('梦见在海边捡到很多贝壳，一条小鱼跳进怀里');
@@ -270,7 +269,7 @@ describe('P9 起名、P10 本命、P11 古书论日、P13 零碎', () => {
   it('古书论日：大忌日写明《禽星易见》；适合做注明一部书的说法', () => {
     const t = src('src/ui/dianji/Tools.tsx');
     expect(t).toMatch(/《禽星易见》另有一说，书里说诸事不宜，仅供参考/);
-    expect(t).toMatch(/另有一说，仅供参考\$\{yiOk\.length < yi\.length \? '；和「选日子」说反的没有列'/);
+    expect(t).not.toContain('说反的没有列'); // 不解释给自己人听（第三十三批）
   });
   it('宿曜不出「闰闰」；小六壬叫冬月、腊月', () => {
     expect(lunarOf('2009-07-15').text).toBe('闰五月廿三');

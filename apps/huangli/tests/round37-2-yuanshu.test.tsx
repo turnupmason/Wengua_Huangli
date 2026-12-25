@@ -1,7 +1,7 @@
 /**
  * 第三十批第 2 组：四个展开逐格对数据文件——页面渲染出来的每一格，对 docs/sources/data 里的那一格。
  * 修房动土方位：「二十四个细方位总表」对《协纪辨方书》年表（B007-nianbiao.json）六十年；
- *   「各书的不同说法」对各书的表（xiufangData.ts 由 scripts/build-xiufang.ts 从 B012、B013、B014、B078 的表生成）。
+ *   「各书说法不一样的地方」对各书的表（xiufangData.ts 由 scripts/build-xiufang.ts 从 B012、B013、B014、B078 的表生成）。
  * 哪年哪月动工：「吉星凶星细目」里的八节三奇、《永吉通书》月家吉凶星，「《永吉通书》逐年逐月的说法」，对 B078-j04-05.json、B078-24shan.json。
  * 年表、各卦表里的字怎么落到二十四山、十二个月上，这里另写一遍，不用页面自己的推法去核页面。
  * 年表印误（各年 print_notes 记了的）页面照推法，这里放过并数出来；没记的一格也不放。
@@ -94,7 +94,7 @@ function diff(tag: string, y: Year, _m: number, want: Want, got: Record<string, 
   return [bad, noted];
 }
 
-/** 「各书的不同说法」：别的书这一年（这个月）的格和《协纪》年表的格不一样的，才该列。键：书|名|他书所在|协纪所在。 */
+/** 「各书说法不一样的地方」：别的书这一年（这个月）的格和《协纪》年表的格不一样的，才该列。键：书|名|他书所在|协纪所在。 */
 const stripName = (n: string) => n.replace(/(?:煞方)?（[^）]*）$/, '');
 const XJ = new Map([...OTHER, ...OTHER_M].map(([book, name, xj]) => [`${book}|${stripName(name)}`, xj]));
 function otherWant(y: Year, m: number): Set<string> {
@@ -146,8 +146,8 @@ beforeEach(() => {
 });
 afterEach(() => (cleanup(), vi.unstubAllGlobals(), vi.useRealTimers()));
 
-describe('修房动土方位：二十四个细方位总表、各书的不同说法', () => {
-  const cellNames = (td: Element) => { const t = td.textContent!.trim(); return t === '无' ? [] : t.split('；').flatMap((g) => g.slice(g.indexOf('：') + 1).split('、')); };
+describe('修房动土方位：二十四个细方位总表、各书说法不一样的地方', () => {
+  const cellNames = (td: Element) => { return td.textContent!.trim() === '无' ? [] : [...td.children].map((x) => x.textContent!).flatMap((g) => g.slice(g.indexOf('：') + 1).split('、')); /* 一等一行（原来用「；」连成一段） */ };
   /** 页面上的地方话 → 山或宫：「午山（南）、未山（西南）」→ 午未；「北（坎宫，壬子癸三山）」→ 坎；「中宫（屋子正中）」→ 中。 */
   const place = (t: string): [string, boolean] => (/宫/.test(t) ? [/（(.)宫，/.exec(t)?.[1] ?? '中', true] : [[...t.matchAll(/(.)山（/g)].map((x) => x[1]).sort().join(''), false]);
   const page = (yr: number, m: number) => {
@@ -166,7 +166,7 @@ describe('修房动土方位：二十四个细方位总表、各书的不同说�
       yue[s] = cellNames(td[2]);
     }
     const other = new Set<string>();
-    for (const el of more('各书的不同说法')?.querySelectorAll('p, li') ?? []) {
+    for (const el of more('各书说法不一样的地方')?.querySelectorAll('p, li') ?? []) {
       const x = /^((?:《[^》]+》)+)：(.+?)在(.+?)；《协纪辨方书》推?在(.+?)。/.exec(el.textContent!);
       if (!x) continue;
       const [a, isGong] = place(x[3]);
@@ -191,7 +191,7 @@ describe('修房动土方位：二十四个细方位总表、各书的不同说�
     expect([cells, lines, noted.length]).toEqual(PAGE_COUNTS);
   }, 240000);
 
-  it('六十年、每年十二个月全过一遍（页面用的同一份数据，不画页面）：15000 格月神、各书的不同说法', () => {
+  it('六十年、每年十二个月全过一遍（页面用的同一份数据，不画页面）：15000 格月神、各书说法不一样的地方', () => {
     const bad: string[] = [], noted: string[] = [];
     let lines = 0;
     (NB.years as Year[]).forEach((y, i) => {

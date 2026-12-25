@@ -100,10 +100,10 @@ describe('晚上 21 点以后先给明天（D-0042 第二节第 4 条，L02-1）
 });
 
 describe('交节那天（L01-8、r03-6、L02-7、r14-7）', () => {
-  it('白天那句留着创始人定的（D-0035 F20），后面补怎么办；不拿半夜剩下的一段推荐（N12-5）', async () => {
+  it('白天只留一句结论和怎么办，几点交节放在点开的说明里（第三十三批 H4）；不拿半夜剩下的一段推荐（N12-5）', async () => {
     at('2027-01-05', '06:40');
     const c = page('2027-01-05');
-    await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰（22:10才交小寒），钟点不用挑，照原来的时间/), { timeout: 20000 });
+    await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰，照原来的时间就行/), { timeout: 20000 });
     cleanup(); at('2027-01-05', '22:20');
     const n = page('2027-01-05');
     await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/那以前的都不算；小字是按上个月排的/) /* 十七轮 N18-G、二十九批 03-E */, { timeout: 20000 });

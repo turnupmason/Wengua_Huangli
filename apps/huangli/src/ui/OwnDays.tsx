@@ -1,17 +1,19 @@
 /**
- * 书上没有、也不拿别的事来评等级的两件：辞职（N20-1）、老店老厂年后开工（N21-1）。
+ * 书上没有、也不拿别的事来评等级的三件：辞职（N20-1）、老店老厂年后开工（N21-1）、年前放假收工（34h-2）。
  * 只给一张短单子，不进月历、不评上吉大凶；定下来存成自己的一条（不带事项），后面的提醒、倒数、办完都照自己的叫法说。
  */
 import { useEffect, useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
-import { bigAvoid, careOf, lunarMd, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
+import { bigAvoid, careOf, lunarMd, mdOf, occurrences, plus, weekOf, yearOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
+import { guonian } from '../domain/guonian';
 import { nextSpring } from '../domain/nearBest';
 import { zuoqi } from '../domain/zuoqi';
-import { fetchOften } from '../services/api';
+import { fetchMonth, fetchOften } from '../services/api';
 import { FAMILY_HASH, addFamily, cleanName, useFamily } from '../services/family';
-import { answerOf, useOpen } from '../services/homeLine';
+import { answerOf, oldDay, putAsk, useOpen } from '../services/homeLine';
+import { calIn } from '../services/nextAsk';
 import { chongSay, deathDay } from '../services/homePlan';
 import { holidayDefault } from '../services/holidayRegion';
 import { useJia, zhuOf } from '../services/jia';
@@ -21,6 +23,7 @@ import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { turnOn } from '../services/remind';
 import { useRemote } from './common';
 import { DateBox } from './DateBox';
+import { Dropped, type Gone } from './Dropped';
 import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
 import type { Season } from '../domain/season';
 import { tidy, tidyUser } from './tidy';
@@ -37,6 +40,10 @@ export function kaigongRows(days: { date: string; tier: string }[], spring: stri
   return days.filter((x) => !chong(x.date)).sort((a, b) => (ok ? rank(a.tier) - rank(b.tier) : 0) || fav(a.date) - fav(b.date) || a.date.localeCompare(b.date))
     .map((x) => ({ d: x.date, name: `正月初${'四五六七八'[n(x.date) - 4]}`, more: [fav(x.date) ? '' : '老习俗多在这天', /吉/.test(x.tier) ? `黄历开市：${x.tier}` : ''].filter(Boolean).join('，') }));
 }
+/** 年前放假收工：尾牙到小年前后的几天（多在什么时候放是习惯，不是吉凶），冲主事人的去掉；离除夕几天，路远的好打算。 */
+export const shouRows = (today: string, eve: string, chong: (d: string) => boolean): Row[] => Array.from({ length: 15 }, (_, i) => plus(eve, i - 14)).map((d) => ({ d, l: lunarMd(d).d }))
+  .filter(({ d, l }) => [16, 20, 23, 24, 26, 28].includes(l) && d >= today && d < eve && !chong(d))
+  .map(({ d, l }) => ({ d, name: { 16: '尾牙', 23: '北方小年', 24: '南方小年' }[l] ?? `腊月${l === 20 ? '二十' : `廿${'六七八'[l - 26]}`}`, more: [l === 16 ? '收工饭多在这天请' : '', `离除夕 ${daysTo(eve, d)} 天`].filter(Boolean).join('，') }));
 /** 两周里的上班日，去掉冲家里人的，和当天首页会说「大事避开」的（N20-C）。 */
 export const quitRows = (today: string, chong: (d: string) => boolean): Row[] => Array.from({ length: 14 }, (_, i) => plus(today, i + 1))
   .filter((d) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')) && !chong(d) && !bigAvoid(d)).map((d) => ({ d, name: '', more: '' }));
@@ -77,8 +84,8 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
 
 export function OwnDays({ name, today, calDay = '' }: { name: string; today: string; /** 从手机日历点回来的那天：地址在这块载入前就换掉了，由选日子页给（r18c-5） */ calDay?: string }) {
   const [jia] = useJia();
-  const quit = name === '辞职', born = !!zhuOf(jia)?.gz;
-  const spring = quit ? '' : nextSpring(today);
+  const quit = name === '辞职', shut = name === '放假收工', eve = shut ? ((e) => (e > today ? e : guonian(plus(today, 16)).eve /* 过着年的，看下一个年 */))(guonian(today).eve) : '', born = !!zhuOf(jia)?.gz;
+  const spring = quit || shut ? '' : nextSpring(today);
   const mine = useOpen(today).filter((x) => x.name === name && !x.event);
   const past = comingDates('').filter((x) => x.name === name && !x.event && x.date >= plus(today, -60) && (x.date < today || answerOf(x)) && answerOf(x) !== 'moved').pop();
   const [sel, setSel] = useState('');
@@ -90,6 +97,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   const [more, setMore] = useState(false);
   const [fin, setFin] = useState<Coming | null>(null);
   const [err, setErr] = useState('');
+  const [gone, setGone] = useState<Gone | null>(null);
   const [sealed, setSealed] = useState(''); // 刚定的那一下盖个「定」字，和别的事一样
   // 只有冲自己的才去掉；冲家里别人的照列，写明谁避一避（r18c-1：填了妈的生日，初八就悄悄不见了）
   const myZhi = zhuOf(jia)?.gz?.[1], chong = (d: string) => !!myZhi && CHONG(dayGz(d)[1]) === myZhi;
@@ -98,37 +106,45 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
     const { couple, zhu } = pickDefaults('kaiye', jia, today);
     return (await fetchOften(four, 5, [{ e: 'kaiye', couple, zhu }])).days.map((x) => ({ date: x.date, tier: x.tiers[0]?.tier ?? '' }));
   }).data;
-  const rows = quit ? quitRows(today, chong).slice(0, 6) : four ? kaigongRows((tiers ?? Array.from({ length: 5 }, (_, i) => ({ date: plus(four, i), tier: '' }))).filter((x) => x.date >= today), spring, chong) : [];
+  // 首页写「大事都不宜」的那几天和这里同一份月历（r24h-1：这里说都去掉了，头一个推的就是）
+  const month = useRemote(quit ? `quit:${today}` : null, async () => (await Promise.all([...new Set([today, plus(today, 14)].map((d) => d.slice(0, 7)))].map((m) => fetchMonth(m)))).flat().filter((c) => c.baishi).map((c) => c.date)), bad = month.data;
+  const rows = quit ? (!bad && !month.error ? [] /* 还没取到，先不列：列了又抽走一行 */ : quitRows(today, (d) => chong(d) || !!bad?.includes(d))).slice(0, 6) : shut ? shouRows(today, eve, chong) : four ? kaigongRows((tiers ?? Array.from({ length: 5 }, (_, i) => ({ date: plus(four, i), tier: '' }))).filter((x) => x.date >= today), spring, chong) : [];
   const good = anyOpen(tiers ?? []) || !tiers;
   const hit = !!four && Array.from({ length: 5 }, (_, i) => plus(four, i)).some((d) => d >= today && chong(d)); // 一天都没去掉的，不说「去掉了」（N21f-7）
   // 每天几点开门，和过年安排同一处取（N21f-3、N02f-5）
-  const hrs = useRemote<Record<string, string>>(four ? `kaiat:${four}|${JSON.stringify(jia)}` : null, async () => { const [{ dayHours }, { seasonHour }] = await Promise.all([import('../services/homePlan'), import('../domain/season')]); const h = await dayHours(Array.from({ length: 5 }, (_, i) => plus(four, i))); return Object.fromEntries(Object.entries(h).map(([d, v]) => [d, seasonHour({ hour: '开门' } as Season, v)])); }).data;
+  const at = shut ? shouRows(today, eve, () => false).map((x) => x.d) : four ? Array.from({ length: 5 }, (_, i) => plus(four, i)) : [];
+  const hrs = useRemote<Record<string, string>>(at.length ? `kaiat:${at[0]}|${JSON.stringify(jia)}` : null, async () => { const [{ dayHours, OWN_AT }, { seasonHour }] = await Promise.all([import('../services/homePlan'), import('../domain/season')]); const h = await dayHours(at); return Object.fromEntries(Object.entries(h).map(([d, v]) => [d, seasonHour({ hour: OWN_AT[name] } as Season, v)])); }).data;
   const save = (d: string) => {
     if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}&d=${d}` }])) return setErr(NO_SAVE);
+    // 换一天：别处记着的旧那份一起去掉；旧的放进过手机日历的，记着叫他删（34h-1）
+    const was = mine.filter((x) => x.date !== d), left = was.find(calIn)?.date ?? was.map(oldDay).find(Boolean);
+    was.forEach((x) => x.drop());
+    if (left && left !== d) putAsk(`旧|${name}|${d}`, left);
     setErr(''); setSel(''); setSwap(false); setSealed(d);
   };
   if (fin) return <DoneEarly item={fin} today={today} close={() => setFin(null)} />;
   const it = mine[0], left = it ? daysTo(it.date, today) : 0;
+  if (gone && !mine.length) return <section className="pick-fixed" aria-label="取消了的日子"><Dropped x={gone} today={today} again={() => setGone(null)} /></section>;
   if (it && !swap) return (
     <section className="pick-fixed" aria-label="已定的日子">
-      <h3>{tidyUser(`${name}已定 ${mdOf(it.date)}（${weekOf(it.date)}）`)}</h3>
+      <h3>{tidyUser(`${name}已定 ${yearOf(it.date, today)}${mdOf(it.date)}（${weekOf(it.date)}）`)}</h3>
       <i className={`pick-stamp${sealed === it.date ? ' is-new' : ''}`} aria-hidden="true">定</i>
       <p>{left > 1 ? <span className="pick-left">{'还有 '}<b>{left}</b>{' 天。'}</span> : left ? '就是明天。' : '就是今天。'}</p>
       <NextThing name={name} date={it.date} today={today} hash={it.hash} />
-      <p className="pick-small"><button type="button" className="dj-inline" onClick={() => setFin(it)}>{`${name}：已经办完了`}</button><button type="button" className="dj-inline" onClick={() => setSwap(true)}>换一天</button><button type="button" className="dj-inline" onClick={it.drop}>取消定日</button></p>
+      <p className="pick-small"><button type="button" className="dj-inline" onClick={() => setFin(it)}>{`${name}：已经办完了`}</button><button type="button" className="dj-inline" onClick={() => setSwap(true)}>换一天</button><button type="button" className="dj-inline" onClick={() => { setGone({ ...it, cal: calIn(it) && !hasNativeBridge() }); it.drop(); }}>取消定日</button></p>
     </section>
   );
   if (!it && past && !more) return <><DoneAsk item={past} today={today} /><p className="alm-state">{tidy(`${doneOnce(name)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={() => setMore(true)}>再挑一天</button></p></>;
   const pick = sel && <div className="next-thing">
-    <p role="status">{tidyUser(`${rows.some((r) => r.d === sel) ? '' /* 就在那一行底下，日子不再说一遍 */ : `${mdOf(sel)}（${weekOf(sel)}）${chongSay(sel, today) ? `，${chongSay(sel, today)}` : ''}。`}${quit ? '哪天提都行，挑领导不忙的时候当面说。' : '老厂老店复工，书上说的是新开张，不算你这种，这天照开。'}`)}</p>
+    <p role="status">{tidyUser(`${rows.some((r) => r.d === sel) ? '' /* 就在那一行底下，日子不再说一遍 */ : `${mdOf(sel)}（${weekOf(sel)}）${chongSay(sel, today) ? `，${chongSay(sel, today)}` : ''}。`}${quit ? '哪天提都行，挑领导不忙的时候当面说。' : shut ? '定了就早点告诉大家，好买票。' : '老厂老店复工，书上说的是新开张，不算你这种，这天照开。'}`)}</p>
     <div className="home-acts"><button type="button" className="is-main" onClick={() => save(sel)}>就定这天</button></div>
   </div>;
   return (
     <section className="next-thing own-days is-card" aria-label={`${name}挑哪天`}>
       {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${mdOf(cal)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
-      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。${born ? '想图个顺，避开冲你的那天。冲你的、黄历说大事避开的都去掉了，这两周还有这几天：' /* r24-E */ : '想图个顺，挑个你和领导都不忙的上班日，这两周有：'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>
+      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。想图个顺，挑个领导不忙的上班日。${[born && '冲你的', bad && '大事都不宜的'].filter(Boolean).join('、').replace(/.$/, '$&去掉了，')}这两周有：` : shut ? `书上没有放假收工这一条，不分吉凶，看大家哪天走得了。厂里、店里多排在尾牙到小年前后${born ? '，冲你的那天去掉了' : ''}；除夕是 ${mdOf(eve)}（${weekOf(eve)}）。${rows.length ? '' : '离除夕没几天了，哪天放都行。'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
-        <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || hrs?.[r.d] || (!quit && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !i && good && '头一个看这天', r.more, hrs?.[r.d], chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span>
+        <span><b>{tidy([r.name, `${mdOf(r.d)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || hrs?.[r.d] || (!quit && !shut && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !shut && !i && good && '头一个看这天', r.more, hrs?.[r.d], chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span>
         <button type="button" aria-pressed={sel === r.d} onClick={() => setSel(r.d)}>看这天</button>
         {sel === r.d && pick}
       </li>)}</ul>
@@ -136,7 +152,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
       {err && <p role="alert">{tidy(err)}</p>}
       <div className="go-rows">
         {!born && <a href={`#/today?jia=1&back=${encodeURIComponent(location.hash)}`}>{tidy('填上生日，冲你的那天替你去掉')}<span className="go" aria-hidden="true"> ›</span></a>}
-        {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span className="go" aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{tidy('新店头一次开张，另外挑')}<span className="go" aria-hidden="true"> ›</span></a>}
+        {quit ? <a href="#/pick?e=shangren">新工作哪天入职<span className="go" aria-hidden="true"> ›</span></a> : shut ? <a href={`#/pick?e=kaiye&n=${encodeURIComponent('年后开工')}`}>{tidy('年后哪天开工，也先看好')}<span className="go" aria-hidden="true"> ›</span></a> : <a href={`#/pick?e=kaiye&m=${(spring || today).slice(0, 7)}`}>{tidy('新店头一次开张，另外挑')}<span className="go" aria-hidden="true"> ›</span></a>}
       </div>
     </section>
   );

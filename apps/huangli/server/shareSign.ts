@@ -9,8 +9,12 @@
 export const SIGNED_KEYS = ['e', 'd', 'v', 'v0', 'hs', 'w', 'b', 'g', 'wg', 'fm', 'h'] as const;
 export const DEV_SHARE_KEY = 'huangli-dev-share-key';
 
-/** off（海外时差）、r（规则集版本，第八轮 F04 D）、hf（时辰只有次吉的，第十一轮 r27-5）有才签：没有这几项的旧链接照样核对得上。 */
-export const canonical = (q: URLSearchParams) => SIGNED_KEYS.map((k) => `${k}=${q.get(k) ?? ''}`).join('&') + (q.has('off') ? `&off=${q.get('off')}` : '') + (q.has('r') ? `&r=${q.get('r')}` : '') + (q.has('hf') ? `&hf=${q.get('hf')}` : '');
+/**
+ * 有才签的几项（没有这几项的旧链接照样核对得上，先后也不能动）：off 海外时差、r 规则集版本（第八轮 F04 D）、hf 时辰只有次吉的（第十一轮 r27-5）、
+ * bd 按两人生日算的、fx 已经定了的、f 免费发的（r12h-1：核对时只认结论，不给会员才有的理由）。
+ */
+const MAYBE = ['off', 'r', 'hf', 'bd', 'fx', 'f'] as const;
+export const canonical = (q: URLSearchParams) => [...SIGNED_KEYS.map((k) => `${k}=${q.get(k) ?? ''}`), ...MAYBE.filter((k) => q.has(k)).map((k) => `${k}=${q.get(k)}`)].join('&');
 
 const enc = new TextEncoder();
 const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

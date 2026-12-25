@@ -60,10 +60,10 @@ describe('开店单：前面几件定没定，先后一个样', () => {
   it('签约（第一件，D-0036 第 8 条照旧近的在前）：上吉不折起来，点出是哪天、为什么近的在前', async () => {
     const p = await open(KD, '入伙没定');
     expect(count(p, 'qiyue')).toMatch(/近的在前。3月29日是「上吉」，等得起的可以选它/);
-    expect(cards(p, 'qiyue').some((x) => x.startsWith('2027年3月29日'))).toBe(true);
+    expect(cards(p, 'qiyue').some((x) => /^上吉 ?2027年3月29日/.test(x))).toBe(true); // 第三十三批：等级章放日期前面
     expect(item(p, 'qiyue').textContent).toContain('后面几件要跟着它往后排，所以从最近的好日子排起');
     const all = await open(KD, '签约全列', async (el) => { await tap(/^再列其余/)(el); });
-    const top = (q: Page) => cards(q, 'qiyue').filter((x) => /上吉(比较|已)/.test(x)).length;
+    const top = (q: Page) => cards(q, 'qiyue').filter((x) => x.startsWith('上吉')).length;
     expect(top(all)).toBeGreaterThan(0);
     expect(top(p)).toBe(top(all));
   });
@@ -119,7 +119,7 @@ describe('安葬 1月18日坐酉山（N40-13）', () => {
     at('2027-01-01');
     const p = await open(AZ, '安葬', fix);
     const only = '这天只有 11–13 点、17–19 点能用';
-    expect(cards(p, 'anzang').find((x) => x.startsWith('2027年1月18日'))).toContain(only);
+    expect(cards(p, 'anzang').find((x) => x.includes('2027年1月18日'))).toContain(only);
     const h = item(p, 'anzang').querySelector('.pro-hours')!;
     expect(linesOf(h)[0]).toContain(`5–11 点没有合适的时辰，${only}`);
     expect(h.textContent).not.toMatch(/没有好时辰|这天没有合适的时辰/);

@@ -1,8 +1,8 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
-import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { CHONG, dayGz } from './ganzhi';
-import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
+import { LEAF_EVENT, goodYi, laoJi, MONTH_OFF, yearSlow, yiTop } from './plain';
 import { say, sayLite, whoSay, type WhoWords } from './say';
 import { zhengOf } from './leafExplain';
 import { NOON_NOTE, hourLabel, hourTag, zhiRange } from './hourSay';
@@ -154,7 +154,7 @@ export const noDownSay = (t: string) => say(t
 /** up：按分享人家里的情况总的升了（链接 v 好于 v0，第九轮回归 k1-B2）——不利的几条照列，不说「所以差一些」。 */
 export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = '', up = false): string[] {
   return h.split('.').flatMap((c) => {
-    if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
+    if (HEED_CODE[c]) return [noDownSay(nianSay(HEED_CODE[c]))];
     if (HEED_MORE[c]) return [HEED_MORE[c]];
     if (c[0] === 'H') return [swap(c.slice(1), 1)].filter(Boolean);
     for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
@@ -177,7 +177,7 @@ export function heedFromCodes(h: string, couple: { bride?: string; groom?: strin
     const down = up || (y?.[3] ?? /^f[1-4](0?)$/.exec(c)?.[1]) ? '' : /凶/.test(tier) && c[0] === 'f' ? '，所以不宜' /* 和分享文字升降一句同一个字 */ : '，已降一等';
     if (y && yz && ZHI.includes(yz)) { const who = `${y[2] === 'b' ? '新娘' : '新郎'}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(yz)]}）`; return [y[1] === 't' || y[1] === 'k' ? yearSlow('这一') /* 和分享文字同一句 */ : `这天和${who}生肖相害${down}`]; }
     const fy = /^f([1-4])0?$/.exec(c);
-    if (fy) return [`这个月对${['公婆', '新娘的父母', '新郎', '新娘'][Number(fy[1]) - 1]}稍有不利${down}`]; // 和分享升降一句（hunShort）同一说法，落地页另带属相、降没降
+    if (fy) return [`${MONTH_OFF}${down}`]; // 和分享升降一句（hunShort）同一说法：不写对谁不利（r14h-1），落地页另带降没降
     const x = /^x([bg])([xph])$/.exec(c);
     const z = x && (x[1] === 'b' ? couple.bride : couple.groom);
     if (x && z && ZHI.includes(z)) return [`和${x[1] === 'b' ? '新娘' : '新郎'}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)]}）相${Object.keys(XPH_CODE).find((k) => XPH_CODE[k] === x[2])}（只提醒）`];
@@ -262,14 +262,16 @@ export function clockSay(date: string): string {
   if (!zone && overseas(Date.parse(`${date.slice(0, 10)}T12:00:00Z`))) { let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* 取不到时区名说「当地」 */ } const n = tz && tz !== 'Asia/Shanghai' ? cityName(tz) : '当地'; return n === '当地' ? '' /* 说不出是哪里的不写（x17：「当地」收件人不知是哪里） */ : `时辰按${n}时间`; }
   return '';
 }
+/** 选日子那件事的（发出去的字和图、日历备注）：人在海外，事不一定在那边办（r12d-1：人在芝加哥、婚礼在广东，写成了「时辰按芝加哥时间」）；自己选了办事城市的照写那个城市。 */
+export const workClock = (date: string): string => (clockSay(date) && !chosenZone() ? '时辰按办事当地的钟点' : clockSay(date));
 /** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
 export function shareClock(date: string, hours?: string): string {
-  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:不得不这天办的，)?\S{0,4}(?:挑|只有)).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5）、「接亲只有申时……」、凶的那天「不得不这天办的，挑……」 */) ? clockSay(date) : '';
+  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:不得不这天办的，)?\S{0,4}(?:挑|只有)).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5）、「接亲只有申时……」、凶的那天「不得不这天办的，挑……」 */) ? workClock(date) : '';
 }
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
 /** leaf、needCouple：还没有这件事的结论时（婚嫁没选新人生肖、只看黄历），复制文字带这一天通用的宜忌和一句该做什么（fix15 T13，n4：原来只有日期）。 */
-export interface DayShareOpts { /** 只有几点能用、清明（r33-30-1）、接亲几点、备选（N04-13）：图和文字同一份 */ notes?: string[]; /** 照习俗办，不写等级（r33-30-2） */ asIs?: boolean; /** 已经定下的：叫什么（r07-N2：定好的返程不再问「行不行」） */ fixed?: string; /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; /** 家里人的 [称呼, 生年干支]，免费的凶日写冲谁 */ famGz?: [string, string][]; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
+export interface DayShareOpts { /** 只是去领证：大利月、公婆父母那几句不说（r14h-1） */ cert?: boolean; /** 只有几点能用、清明（r33-30-1）、接亲几点、备选（N04-13）：图和文字同一份 */ notes?: string[]; /** 照习俗办，不写等级（r33-30-2） */ asIs?: boolean; /** 已经定下的：叫什么（r07-N2：定好的返程不再问「行不行」） */ fixed?: string; /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; /** 家里人的 [称呼, 生年干支]，免费的凶日写冲谁 */ famGz?: [string, string][]; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
 
 const ANIMAL = (zhi: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi)];
 /** 免费分享（图、文字同一份）末几句：凶的先说冲谁、换到哪天，不问「行不行」；按谁算的照实写，选了两位新人生肖的写两位（N25-1、N25-6）。fam：家里人 [称呼, 生年干支]。 */

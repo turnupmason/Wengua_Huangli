@@ -54,6 +54,8 @@ export interface Home {
   noHair?: boolean;
   /** 一件事都没问过的：「理发改天」只在周六说。 */
   hairRare?: boolean;
+  /** 这件事（显示名）他查过、定过：才点名说「开业另挑日子」。 */
+  asks?: (label: string) => boolean;
 }
 /** 腊月廿三、廿四里不是他家送灶的那天，不提小年（乙 2、N15-5）。 */
 export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^腊月廿[三四]$/.test(lunar) && lunar.endsWith('三') !== (h.zao === '23');

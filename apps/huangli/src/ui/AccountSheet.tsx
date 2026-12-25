@@ -7,7 +7,7 @@
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import './AccountContent.css';
-import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, localRegion, noteTrial, priceText, trialNote, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
@@ -27,6 +27,7 @@ import {
   type CloudUser,
 } from '../services/accounts';
 import { isNative, signInWithAppleNative, signInWithWechatNative, wechatReady } from '../services/native';
+import { TO_BROWSER, inChat } from '../services/platform';
 import { purchaseProvider as store, type Offers } from '../services/store';
 import { useCheckout } from '../services/checkout';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
@@ -35,12 +36,12 @@ import type { IcsDay } from '../domain/ics';
 import { CalendarButton } from './AddToCalendar';
 import { keptParts, stays } from '../services/stays';
 import { lazyRetry } from './common';
-import { tidy } from './tidy';
+import { Nw, tidy, Zw } from './tidy';
 
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
 
 /** 推算页的项数（dianji/DianjiView.tsx TOOLS.length；那边是按需加载的，这里不引它，测试核对两边一致）。 */
-export const TOOL_COUNT = 20 - HIDDEN_TOOLS.length;
+export const TOOL_COUNT = 21 - HIDDEN_TOOLS.length;
 const PERKS = [
   `按事选日：${PICK_COUNT} 件事，本月逐日吉凶与入选理由`,
   '婚嫁按双方生肖推算',
@@ -110,14 +111,18 @@ function requestedProduct() {
   return HUANGLI_PRODUCTS.find(p => p.id === (plan === 'month' ? 'huangli.member.monthly' : plan === 'year' ? 'huangli.member.yearly' : ''));
 }
 
+/** 价格一句拆成一档一行：钱数大字，「约合」「折合每月」小字跟在下面，只在逗号后折（原来一整句大字，「折合每｜月约」拆在两行）。 */
+export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));
 /** 未登录、为开通而来：先说能先试和价钱，再登录。 */
 function Pitch() {
   const requested = requestedProduct();
   return (
     <div className="acct-pitch">
       <TrialHead days={HUANGLI_PRODUCTS[1].trialDays} />
-      <p className="acct-pitch-price">{tidy(requested ? `已选${requested.label}（${requested.price}），登录后确认` : priceText(FX_REGION))}</p>
-      <p className="acct-muted">{tidy('先登录，再选年度或月度；只登录不扣款。')}</p>
+      <div className="acct-pitch-price">{(requested ? [[requested.price, `已选${requested.label}，登录后确认`]] : priceRows(priceText(FX_REGION))).map(([money, note]) => (
+        <p key={money}><b><Nw>{money}</Nw></b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <Fragment key={x}><Nw>{x}</Nw><Zw /></Fragment>)}</small>}</p>
+      ))}</div>
+      <p className="acct-muted">{tidy(isNative() ? '先登录，再选年度或月度，那时写着你当地的价钱；只登录不扣款。' /* App Store 的当地价登录后才取得到（r21h-7） */ : '先登录，再选年度或月度；只登录不扣款。')}</p>
       <TrialSteps days={HUANGLI_PRODUCTS[1].trialDays} />
     </div>
   );
@@ -169,6 +174,7 @@ function PitchMore() {
       <p className="acct-fine">{tidy(trialNote(isNative()))}</p>
       {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
       {!isNative() && <p className="acct-fine">{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
+      <p className="acct-fine">{tidy(RECEIPT())}</p>
       <Refund />
     </div>
   );
@@ -196,13 +202,16 @@ const Refund = ({ note }: { note?: boolean }) => (
   <p className="acct-fine">{tidy([`${note ? refundSay() : ''}退款规则见`, <a href={LEGAL.terms + '#refund'} target="_blank" rel="noreferrer">使用条款</a>, "。"])}</p>
 );
 
+/** 收据从哪来（N37h-4）；和官网同一句。 */
+const RECEIPT = () => (isNative() ? '收据由 Apple 发到你的苹果账户邮箱，要报销的留着。' : '付款后，账单会发到你付款时填的邮箱，要报销的留着。');
 function BillingHelp() {
   return (
     <details className="acct-help">
-      <summary tabIndex={0}>取消续费与申请退款</summary>
+      <summary tabIndex={0}>取消续费、退款和收据</summary>
       <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
       {!isNative() && <p>{tidy([`网页购买可在${cancelAt(false)}取消续费。`, '申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
       <p>{tidy([`App Store 购买请在 ${cancelAt(true)}里取消续费，退款请`, <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
+      <p>{tidy('网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
       <Refund note={!isNative()} />{/* App 里上一句已经说了退款找 Apple，不再说第二遍 */}
     </details>
   );
@@ -313,12 +322,13 @@ function SignIn() {
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg>
           通过 Apple 登录
         </button>
-{!isNative() && (
+{!isNative() && !inChat() /* Google 不许在微信这类软件里登录，点了是一页英文报错 */ && (
         <button type="button" className="acct-google" disabled={busy} onClick={() => social('google')}>
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9C3.9 20.6 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.9z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
           使用 Google 登录
         </button>
         )}
+        {inChat() && <p className="acct-fine">{tidy(`要用 Google 登录的：${TO_BROWSER}。`)}</p>}
       </div>
       {/* 已经是邮箱登录（表单就在下面）时不再放一颗像按钮的「邮箱登录」：点了只是聚焦输入框，看着像还要再点一步 */}
       {!sent && step.via !== 'email' && <button className="acct-email-link" type="button" disabled={busy} onClick={() => {
@@ -485,7 +495,7 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   return (
     <div className="acct-me">
       <div className="acct-who">
-        {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
+        {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>}
         <div>
           <p className="acct-name">{tidy(name)}</p>
           <p className="acct-muted">{tidy([user.email ?? user.phone ?? '', (user.email || user.phone) && '，', PROVIDER[user.provider] ?? '问卦账号'])}</p>

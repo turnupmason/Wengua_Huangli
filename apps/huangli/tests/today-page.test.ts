@@ -40,7 +40,7 @@ describe('撕页标签与九星', () => {
   });
   it('诸事不宜、破日那天黄道标签不写「吉利」、不标绿（第三轮 A-02）', () => {
     expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: ['诸事不宜'] })[0]).toEqual({ text: '大事都不宜', good: null } /* 第十一轮 r04-8、r36-8 */);
-    expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })[0]).toEqual({ text: '逢破日', good: null });
+    expect(leafTags({ huangHei: '黄道', jianchu: '破', ji: [] })).toEqual([{ text: '逢破日：大事不宜', good: false }]); // 第三十三批：原来「逢破日」「破日：大事不宜」两枚挨着说同一件事
     expect(leafTags({ huangHei: '黄道', jianchu: '成', ji: [] })[0]).toEqual({ text: '黄道日：吉利', good: true });
   });
   it('九星写成「立早（凶星）」配白话；煞贡说清是吉星', () => {

@@ -3,10 +3,29 @@ import type { EventId } from './almanacShared';
 
 /** 倒数、提醒里这件事叫什么；没列的用显示名。 */
 const DAY_NAME: Partial<Record<EventId, string>> = {
-  jiaqu: '婚礼', dinghun: '订婚', chuxing: '出远门', banjia: '搬家', kaiye: '开业', qiyue: '签约', maifang: '买房', zhuangxiu: '装修', dongtu: '动工', kaoshi: '考试', shangren: '入职', ruxue: '入学', yanke: '请客', muyu: '洗头', manyue: '满月酒', saomu: '扫墓',
+  jiaqu: '婚礼', dinghun: '订婚', chuxing: '出远门', banjia: '搬家', kaiye: '开业', qiyue: '签约', maifang: '买房', zhuangxiu: '装修', dongtu: '动工', kaoshi: '考试', shangren: '入职', ruxue: '入学', yanke: '请客', shoucai: '收账', muyu: '洗头', manyue: '满月酒', saomu: '扫墓',
 };
 export const dayName = (id: EventId, label: string) => DAY_NAME[id] ?? label;
+/** 考试、面试写了是哪门、哪家的（L01h-1：期末五六门全叫「考试」，手机响「明天：考试」分不出是哪门）：高数 → 高数考试，某某公司 → 某某公司面试。名字存下来就是全称，别处照读；没写给空，照旧叫考试、面试。 */
+export const examName = (what: string, mian = false): string => { const w = what.trim(); return !w || (mian ? /面试$/ : /试$/).test(w) ? w : mian ? `${w}面试` : `${w}${/考$/.test(w) ? '试' : '考试'}`; };
+/** 那一格里放回他写的几个字。 */
+export const examWhat = (name: string): string => name.replace(/(考试|面试)$/, '');
+/** 定日子时写的几个字（店名、考哪门、带谁去）配上这件事，存下来就是全称（p34h-1：两家店各定一天，都叫「开业」分不出）。base：没写时叫什么。求子去庙里的，照他写的叫，别人看见也不知道是什么事（N23）。 */
+export const nameWith = (event: EventId, base: string, what: string): string => {
+  const w = what.trim();
+  if (event === 'kaoshi') return examName(w, base === '面试');
+  if (!w || event === 'qiusi' || w.includes(base)) return w;
+  if (event === 'kaiye') return /开[业张店工]|店庆/.test(w) ? w : `${w}开业`;
+  if (event === 'chuxing') return /[去到回飞游玩差行接送]/.test(w) ? w : `去${w}`;
+  return `${w}${base}`;
+};
+/** 改名字时，那一格里放回他写的几个字。 */
+export const whatIn = (name: string, base: string): string => (name === base ? '' : name.endsWith(base) ? name.slice(0, -base.length) : name);
+/** 这几样的名字别处要认（换下一步、问一声），不给改。 */
+export const FIXED_NAME = /^(领证|婚礼|返程|出车|辞职|放假收工|年后开工|过大礼|下聘|送聘礼|彩礼|纳采|回门)$|^(过户|上牌)/;
 /** 要早办的几件（nextThing.ts Prep.far）提前多少天说一次（30 天验收 r19-2：碑要先定石料、碑文，提前一天才说就晚了）。 */
 export const FAR_DAYS = 45;
+/** 是个日子（生日、头七、除夕），不是一件要去做的事：前面能带「是」。「明天是交物业费」「周二是出差」不像话（5.11）。 */
+export const isDay = (name: string): boolean => !/烧七$/.test(name) && /(日|周年|[头一二三四五六七]七|\d ?天|[满弥]月|周岁|诞|寿|节|除夕|小年|送灶|初[一二三四五六七八九十]|十五|十六|腊八|[尾头]牙|元宵|端午|中秋|重阳|冬至|清明|中元|七夕|龙抬头|拜天公|预产期)$/.test(name);
 /** 「搬家还有 12 天」「明天搬家」「今天是头七」。 */
-export const leftSay = (name: string, n: number, sang = false) => (n <= 1 ? `${n ? '明天' : '今天'}${sang ? '是' : ''}${name}` : `${name}还有 ${n} 天`);
+export const leftSay = (name: string, n: number, sang = false) => (n <= 1 ? `${n ? '明天' : '今天'}${sang && isDay(name) ? '是' : ''}${name}` : `${name}还有 ${n} 天`);

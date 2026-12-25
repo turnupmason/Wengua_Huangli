@@ -56,6 +56,7 @@ async function check(page, template, home, engine) {
     assert(await page.locator('.pro-final').isDisabled());
   }
   const sure = page.locator('.pro-sure input');
+  await page.locator('.pro-sure input, .pro-final:enabled').first().waitFor(); // 资料取完才有得勾、才定得了稿
   if (await sure.count()) await sure.check();
   await page.locator('.pro-final').click();
   await page.locator('.pro-versions button').first().click();
