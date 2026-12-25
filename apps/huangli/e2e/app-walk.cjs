@@ -22,7 +22,7 @@ exports.chrome = chrome;
 /** 这一屏里 App 不该有的东西 */
 const look = ([top, bottom, goneSrc, webSrc, left = 0, right = 0]) => {
   for (const x of document.querySelectorAll('.app-site-foot, .acct-site')) x.remove(); // 「回官网」：仿真时页面在 http://127.0.0.1 才露出来，真 App 是 capacitor://（AccountFrame.tsx 的 ON_SITE），不算
-  const bad = [], t = document.body.innerText, around = (i) => t.slice(Math.max(0, i - 14), i + 16).replace(/\s+/g, ' ');
+  const bad = [], t = document.body.innerText.replace(/[\u200b\u2060]/g, '') /* 排版垫的防拆字符：不去掉，「浏·览·器」这样的词查不出来 */, around = (i) => t.slice(Math.max(0, i - 14), i + 16).replace(/\s+/g, ' ');
   // 典籍里一本书的页面：书里真有「小六壬」这一章（《鳌头通书》卷目），是书的内容，不是入口；通到工具的链接下面另查
   const book = location.hash.startsWith('#/dianji/book');
   for (const m of t.matchAll(new RegExp(goneSrc, 'g'))) if (!(book && m[0] === '小六壬')) bad.push(`露出三样：…${around(m.index)}…`);

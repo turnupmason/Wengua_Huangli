@@ -22,7 +22,7 @@ const FLOWS = [
   { name: '账号-没登录', hash: '#/account', in: sheet, must: [/通过 Apple 登录/, /邮箱/], not: [/Google|约合|银行卡|Stripe|网页/] },
   { name: '开通-没登录', hash: '#/today?join=1', in: sheet, must: [/先免费试 7 天/, /提前一天取消不收钱/, /通过 Apple 登录/, /苹果账户/, /提前至少 24 小时/, /试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/, /使用条款/], not: [/Google|约合|银行或卡组织|Stripe|网页版|微信支付|期间取消不收钱|在那之前取消不收钱/] },
   // D-0047 第 80 条：锁卡和开通卡同一句试用的话
-  { name: '锁卡-试用那一句', hash: '#/pick?e=qianyue&d=2026-12-29', free: true, ls: ME, in: '.alm-lock', must: [/试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/在那之前取消不收钱|约合/] },
+  { name: '锁卡-试用那一句', hash: '#/pick?e=qiyue&d=2026-12-29', free: true, ls: ME, in: '.alm-lock', must: [/试用结束前至少 24 小时取消不收钱，在 iPhone「设置」里苹果账户的「订阅」里取消/], not: [/在那之前取消不收钱|约合/] },
   { name: 'Apple 登录-点了取消', hash: '#/account', native: { apple: 'cancel' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/通过 Apple 登录/], not: [/未完成|请重试|失败/] },
   { name: 'Apple 登录-没成', hash: '#/account', native: { apple: 'fail' }, run: tap(/通过 Apple 登录/), in: sheet, must: [/登录未完成，请重试。/] },
   { name: '账号-免费-查到价', hash: '#/account', signed: true, free: true, in: sheet, must: [/免费版/, /\$29\.99 \/ 年/, /\$5\.99 \/ 月/, /免费试 7 天/, /恢复购买/, /使用条款/, /隐私政策/, /App Store 处理/, /删除账号/], not: [/约合|银行卡|Stripe|网页|官网已选|开发测试/] },
