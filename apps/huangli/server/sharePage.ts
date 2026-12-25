@@ -5,11 +5,11 @@
  * 等级只取现有判定；标题里从不照抄网址里的字。
  */
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, MAX_DAY, MIN_DAY, TIERS, ZODIAC, showLabel, tierOf, type Couple, type EventId, type ZongTier } from '../src/domain/almanacShared';
-import { chongZhi, dateLabel, goAnyway } from '../src/domain/calendarShare';
+import { chongZhi, dateLabel, fixedDay, folkGo, goAnyway } from '../src/domain/calendarShare';
 import { toFanFor } from '../src/domain/fanti';
 import { full } from '../src/domain/shareLink';
 import { WEST, WEST_SAY, todayShare } from '../src/domain/todayShare';
-import { leafAnswer, oftenOf } from './almanac';
+import { basisOf, leafAnswer, oftenOf, openAt } from './almanac';
 import { gengxinPage } from './gengxin';
 import { cardPath } from './shareCard';
 import { LOGO, esc, md, seal, wk } from './zeri';
@@ -37,7 +37,7 @@ export function appPage(url: URL): AppPage | null {
   // 网速慢、没有脚本时看到的这一屏：哪天、什么事、好不好，再给一页不用脚本也能看的（按事看吉日）
   const body = `<h1>朋友发给你的${name ? `日子：${name}` : '黄历'}</h1>
 <p class="day"><b>${dateLabel(date)}</b>${tier ? seal(tier) : ''}</p>
-${name ? '' : `<p class="yi">${esc(title.split('：')[1])}。</p>`}
+${name && (tier || !title.includes('：')) ? '' : `<p class="yi">${esc(title.split('：')[1])}。</p>`}
 <p>${esc(desc)}</p>
 <p><a class="btn" href="${esc(APP + path)}">看这天怎么样 ›</a></p>
 <p><a href="/huangli/zeri/${ev ? ev.id : ''}${hant ? '?lang=zh-Hant' : ''}">${name ? `${name}还有哪几天好` : '搬家、开业、理发，最近哪天好'} ›</a></p>`;
@@ -69,9 +69,13 @@ function eventCard(ev: EventId, date: string, q: URLSearchParams) {
   // 黄道、黑道和这件事的等级不一致时不写，免得「上吉」后面跟着「黑道日」
   const facts = `农历${leaf.lunarLabel}，${leaf.huangHei === '黄道' && !/凶/.test(tier ?? '') ? '黄道日，' : ''}冲${chong}（属${chong}的人避开）`;
   // 对方已经定了的：写「已定」，不报这里只按生肖算的等级，更不叫人换日子（r12h-1：卡片上写「结婚：平」，他那边是次吉）
-  if (fixed) return { title: `${dateLabel(date)}${name}：已定`, desc: `农历${leaf.lunarLabel}，冲${chong}（属${chong}的人避开）。点开看${cert ? '还有几天' : '几点合适、还有几天'}。`, tier: undefined };
+  if (fixed) return { title: `${dateLabel(date)}${name}：已定`, desc: `农历${leaf.lunarLabel}，冲${chong}（属${chong}的人避开）。点开看${cert ? '还有几天' : '几点合适、还有几天'}。`, tier: undefined, name };
+  // 日子是定的（照习俗的、考试看病这些），不拿「大凶」当头一句：先说照办、几点好，标题、小图、印章都不写等级（第三十三批 7.10）
+  const b = basisOf(date, ev, couple, undefined, off), folk = fixedDay(b.judged?.cautions ?? []).slice(3);
+  if (folk) return { title: `${dateLabel(date)}${name}：${folkGo(ev, folk)}`, desc: `${openAt(b.hours, b.judged!.cautions, ev)}。农历${leaf.lunarLabel}，冲${chong}（属${chong}的人避开）。点开看这一天的黄历。`, tier: /吉/.test(tier ?? '') ? tier : undefined, name };
+  if (tier && !/吉/.test(tier) && goAnyway(ev)) return { title: `${dateLabel(date)}${name}：${ev === 'chuxing' ? goAnyway(ev, tier) : goAnyway(ev).split('，').pop()}`, desc: `${facts}。点开看几点合适、要留意什么。`, tier: undefined, name };
   // 第十一轮 r38-1：免费打开的人看得到的才写（各书理由是会员的）
-  const tail = !tier ? '点开看这一天的黄历。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) && goAnyway(ev) ? `${goAnyway(ev, tier)}。点开看几点合适、要留意什么。` /* 日子定死的事，和复制文字第一行同一句，不催人改日子 */ : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : said && !/^(qiuyi|yanke|manyue|bairi)$/.test(ev) ? '点开看几点合适、要留意什么。' : '点开看这一天的黄历。';
+  const tail = !tier ? '点开看这一天的黄历。' : got!.none ? `这天没有合适的时辰，${better(ev, date)}。` : /凶/.test(tier) ? `这天不宜${name}，${better(ev, date)}。` : said && !/^(qiuyi|yanke|manyue|bairi)$/.test(ev) ? '点开看几点合适、要留意什么。' : '点开看这一天的黄历。';
   return { title: `${dateLabel(date)}${name}${tier ? `：${tier}` : ''}`, desc: `${facts}。${tail}`, tier, name };
 }
 
