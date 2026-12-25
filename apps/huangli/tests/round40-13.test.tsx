@@ -394,3 +394,10 @@ describe('r34：放假收工一张卡；一年到头两组', () => {
     await q.sees(/中秋送礼先备好：客户、供货的/);
   }, 60_000);
 });
+
+it('过年安排：一打开就点「放进手机日历」，钟点还没取到的等一等，文件里照样写拜土地公挑几点', async () => {
+  setup();
+  const p = await visit('#/guonian', '2027-01-12T09:00');
+  take(); await p.tap(/^一次放进手机日历$/);
+  expect((await file()).text).toMatch(/拜土地公挑 \d+–\d+/);
+}, 60_000);
