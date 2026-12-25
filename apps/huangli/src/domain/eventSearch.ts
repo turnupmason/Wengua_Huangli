@@ -11,6 +11,7 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
+import { commonAsk } from './commonAsk';
 import { askSearch, WENCHANG } from './searchAsk';
 
 /**
@@ -416,7 +417,7 @@ const TOOL_ALSO: { id: string; label: string; re: RegExp; say: string }[] = [
 /** fix16 E-01：问钟点的（几点出门、什么时辰）另给今日页的好时辰。 */
 const HOUR_RE = /几点|几时|吉时|好时辰|什么时辰|哪个时辰/;
 /** fix16 E-03c：只说挑日子、没说哪件事的。 */
-const GENERIC = ['看日子', '挑日子', '选日子', '择日', '择吉', '好日子', '吉日', '看黄历', '查黄历'];
+const GENERIC = ['看日子', '挑日子', '选日子', '择日', '择吉', '好日子', '吉日', '看黄历', '查黄历', '算日子', '定日子', '哪天好', '哪天吉利', '哪天最好'];
 /** fix16 E-04a：打扫不挑日子。 */
 const CLEAN = ['大扫除', '扫尘', '除尘', '打扫', '搞卫生'];
 /** 第八轮 U12-4（w3-T2）：买喝的、点外卖这类日常小事，不按字面猜到开业。 */
@@ -631,6 +632,9 @@ function search1(q0: string, now: Date): EventSearch {
       more: CALENDAR_ONLY || bet ? [] : [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
     };
   }
+  // 第三十三批 9.06：问黄历本身的（诸事不宜能不能出门、冲了怎么办、几部书听谁的……），答一句；话里还带着一件事的，那件事照列
+  const c = commonAsk(q, now);
+  if (c) return { hits: c.rest.length > 1 ? search0(c.rest, now).hits.slice(0, 2).map((h) => ({ id: h.id, label: h.label })) : [], none: c.say, ...(c.go ? { link: c.go } : {}) };
   // 第十一轮：不是要办的事，是想知道什么（犯太岁、风水、吃斋、占卜……）
   const asked = gone ? null : askSearch(q, now);
   if (asked) return { hits: (asked.hits ?? []).map((h) => ({ ...h, label: labelOf(h.id) })), none: asked.say, link: asked.go[0], ...(asked.go.length > 1 ? { more: asked.go.slice(1) } : {}), ...(asked.meet ? { meet: true as const } : {}) };
@@ -750,7 +754,7 @@ function search0(q0: string, now: Date): EventSearch {
   const today = { href: '#/today', label: '看今日宜忌' };
   // fix16 E-03c：只说「看日子」「挑日子」的，先说要选一件事，给常用几件
   if (HOUR_RE.test(q)) return { hits, link: { href: '#/today', label: '看今天的好时辰' }, none: `「${raw}」：今天的好时辰写在「今日」第一屏；要看哪件事的时辰，先搜那件事（如「出门」「搬家」）。` };
-  if (GENERIC.some((w) => q.includes(w) && !q.replace(w, '').replace(/[看挑选找查个哪天的要怎么什么一]/g, ''))) return { hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id, label: label(id) })), link: today, none: '挑日子要先选一件事：下面是常用的几件，点一件就列出这个月哪天好；别的事也可以在下面分组里找。只想看今天好不好，看今日宜忌。' };
+  if (GENERIC.some((w) => q.includes(w) && !q.replace(w, '').replace(/[看挑选找查算定个哪天的要怎么什么一是最近这下本月周有]/g, ''))) return { hits: EVENT_GROUPS[0].ids.slice(0, 8).map((id) => ({ id, label: label(id) })), link: today, none: '挑日子要先选一件事：下面是常用的几件，点一件就列出这个月哪天好；别的事也可以在下面分组里找。只想看今天好不好，看今日宜忌。' };
   // fix16 E-04a：打扫一类不挑日子
   if (CLEAN.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」不用挑日子，打扫随时可以做；旧俗腊月二十四前后扫尘，照节俗办就行。` };
   if (SHIFT.some((w) => q.includes(w))) return { hits, link: { href: '#/zhou', label: '看这一周怎么安排' }, none: `「${raw}」排的是人手，黄历不管；哪天适合办什么，看这一周。只有几天能办一件事的，先选那件事；会员能在月历上圈出那几天，替你排先后。` };
