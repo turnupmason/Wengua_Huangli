@@ -281,3 +281,27 @@ describe('8.06 名字、数目极端的', () => {
     }
   });
 });
+
+describe('8.16 在微信里打开：存不了文件的，照实说，不当成存好了', () => {
+  const WX = 'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36 MicroMessenger/8.0.49.2600(0x28003133) WeChat/arm64';
+  beforeEach(() => { vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(WX); URL.createObjectURL ??= () => 'blob:x'; URL.revokeObjectURL ??= () => {}; });
+  it('认得微信、QQ、微博里打开的；浏览器自己的不算', async () => {
+    const { inChat } = await import('../src/services/platform');
+    expect(inChat()).toBe(true);
+    for (const [ua, yes] of [['Mozilla/5.0 (iPhone) AppleWebKit Mobile/15E148 QQ/9.1.0.0', true], ['Mozilla/5.0 (iPhone) Weibo (iPhone16,2__weibo__14)', true], ['Mozilla/5.0 (Linux; Android 13) Chrome/109 Mobile Safari/537.36 MQQBrowser/14.9', false], ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1', false]] as const) { vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua); expect(inChat(), ua).toBe(yes); }
+  });
+  it('放日历、存图、存备份：不点下载，不说「已下载」，不记成存过', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}), said: string[] = [], on = (e: Event) => void said.push(String((e as CustomEvent).detail));
+    window.addEventListener('huangli:said', on);
+    const { deliverIcs } = await import('../src/ui/AddToCalendar');
+    expect(await deliverIcs([{ title: '搬家', date: '2027-01-08', url: '' }], '搬家')).toMatch(/^没能放进日历.*在浏览器打开/);
+    const { deliverPng } = await import('../src/domain/shareDelivery');
+    expect(await deliverPng(new File(['x'], 'a.png', { type: 'image/png' }))).toBe('fail');
+    const { saveAll } = await import('../src/ui/KeepPanel');
+    expect(await saveAll()).toBe(false);
+    expect(said).toEqual([expect.stringMatching(/^没能存下来/)]);
+    expect(Object.keys(localStorage).filter((k) => /saved/.test(k))).toEqual([]);
+    expect(click).not.toHaveBeenCalled();
+    window.removeEventListener('huangli:said', on);
+  });
+});

@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { PREVIEW_EVENT, deliverPng, nextOf, noQr, redrawOf, setNoQr, setPreviewReady, shortOf, showPreview, tipOf } from '../domain/shareDelivery';
+import { inChat } from '../services/platform';
 import { tidy, tidyUser } from './tidy';
 
 /** 全站一个分享图预览层（App 里挂一次）。 */
@@ -72,6 +73,16 @@ export function SharePreview() {
     window.addEventListener('popstate', onPop);
     history.back();
   };
+  // 微信里只能长按存图，长按认的是 data: 的图，blob: 的存不下来
+  const [data, setData] = useState('');
+  useEffect(() => {
+    setData('');
+    if (!shot || !inChat()) return;
+    const r = new FileReader();
+    r.onload = () => setData(String(r.result));
+    r.readAsDataURL(shot.file);
+    return () => { r.onload = null; };
+  }, [shot]);
   const canShare = !!shot && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [shot.file] });
   const deliver = async () => {
     if (!shot) return;
@@ -118,10 +129,10 @@ export function SharePreview() {
       }
     }} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="share-preview-box">
-        <img src={shot.url} alt="要分享的图片" />
-        <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(tipOf.get(shot.file) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" onClick={another}>换一句</button>}{redraw && <button type="button" className="dj-inline" onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
+        <img src={data || shot.url} alt="要分享的图片" />
+        <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(canShare || !inChat() ? tipOf.get(shot.file) ?? '手机上长按图片也能存。' : `${tipOf.get(shot.file) ?? ''}长按图片，就能发给朋友、存进相册。`)}{next && <button type="button" className="dj-inline" onClick={another}>换一句</button>}{redraw && <button type="button" className="dj-inline" onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
         <div className="share-preview-btns">
-          <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
+          {(canShare || !inChat()) && <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>}
           {more && <button type="button" className="is-plain" onClick={swap}>{shot.long ? '换长图' : '换短版'}</button>}
           <button type="button" className="is-plain" onClick={close}>关闭</button>
         </div>

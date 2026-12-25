@@ -519,8 +519,7 @@ function ImportPanel({ list, onDone, word }: { word: string; list: Commission[];
       {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
       <p className="pro-why">{tidy('导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
-        saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`);
-        setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已发起下载，共 ${list.length} 份。请确认文件已保存。`);
+        void saveFile(exportText(list), `huangli-weituo-${ymd(new Date())}.json`).then((ok) => ok && setMessage(hasNativeBridge() ? `共 ${list.length} 份。在弹出的单子里选「存储到“文件”」才算存好。` /* App 里没有「下载」，走系统分享 */ : `已发起下载，共 ${list.length} 份。请确认文件已保存。`));
       }}>导出全部{word}</button>}
       <label>
         导入{word}文件
@@ -1724,8 +1723,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         {/* N40-3：定稿以后请人存一份；清掉的原因和「我的」同一句 */}
         {c.finals.length > 0 && !exported && <p className="pro-why">{tidy(`定稿只存在这台设备上，请导出一份存好。${safariWeb() ? `${CLEARED}。` : ''}没了，在「日课单」页底下导入就回来。`)}</p>}
         <button type="button" className="pro-later" onClick={() => {
-          saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`);
-          setExported(true);
+          void saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`).then((ok) => ok && setExported(true));
         }}>{tidy('导出这一份（存到本机）')}</button>
         {/* 同「导出全部委托」：说一声已发起下载 */}
         {exported && <p role="status">{tidy(hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」才算存好。' : '已发起下载。请确认文件已保存。')}</p>}

@@ -17,7 +17,7 @@ import './review-jia.css'; // 复审 g2：「我家」卡的复审样式单放�
 import { COUPLE_EVENTS, KID_EVENTS, shiftDay } from '../services/pickArgs';
 import type { EventId } from '../domain/almanacShared';
 import { EmptyJiaHint } from './EmptyJiaHint';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, inChat } from '../services/platform';
 import { ymd, chosenZone, cityName, SHAN_RING, menXiang, overseas, zhuPlain } from '../domain/almanacShared';
 import { MAX_ELDERS, jiaDue, MAX_SETS, TZ_OPTIONS, dropSet, elderName, exportJia, restoreJia, gzOfYear, partnerLabel, isLichunDay, jiaNames, aliasOf, leadBirth, needsHouse, oneSide, pickSet, putJia, shopHour, toBeijing, badTime, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, LICHUN_NOTE, moveForWho, swapSides, type Jia, type JiaStore } from '../services/jia';
 import { setWhereCn, whereCn } from '../services/api';
@@ -26,11 +26,12 @@ import { DateBox } from './DateBox';
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
 /** 导出的文件存到本机（不上传；日课单导出委托、「我家」导出共用）。 */
-/** 分享那一下取消了给 false。 */
+/** 分享那一下取消了、没存成，给 false。 */
 export async function saveFile(text: string, name: string): Promise<boolean> {
   // iPhone App 的网页内核不认 a.download（点了没反应），主屏幕图标打开的网页也不稳：改用系统分享，可「存储到文件」
   const file = new File([text], name, { type: 'application/json' });
-  if ((hasNativeBridge() || (navigator as { standalone?: boolean }).standalone) && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).then(() => true, () => false);
+  if ((hasNativeBridge() || (navigator as { standalone?: boolean }).standalone || inChat()) && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).then(() => true, () => false);
+  if (inChat()) return (window.dispatchEvent(new CustomEvent('huangli:said', { detail: '没能存下来：在聊天软件里打开的网页存不了文件。要长久记的，换到手机浏览器里用' })), false);
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
@@ -79,7 +80,7 @@ function JiaIO({ editing }: { editing: boolean }) {
       {/* N37-4：写着「换手机」，照着走只带「我家」，妈妈的生日就漏了 */}
       <p><a href="#/cunfen">{withGo('换手机：去「存一份资料」，全部一起带走')}</a></p>
       <p className="alm-jia-small">{tidy([`${stays('home', '「我家」')}。下面两个按钮只带「我家」，家里的日子、定好的日子都不带。`, '文件里有生日和称呼（丧事页填过的过世的人生日、坟的朝向也在内），请妥善保管。导入时保留原资料，跳过重复项，最多 ', MAX_SETS, " 套。"])}</p>
-      {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
+      {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => void saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`).then((ok) => { if (ok) setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); })}>导出我家资料</button>}
       {editing && <p className="alm-jia-small" role="status">有改动尚未保存。备份只包含已保存的资料，请先保存再导入。</p>}
       <label className="alm-jia-add file-pick">{/* 审图 2026-12-21：原生文件框在电脑、iPad 上露出英文「Choose File」，改成中文按钮，框藏起来（键盘仍能点） */}
         导入我家资料（选备份文件）
