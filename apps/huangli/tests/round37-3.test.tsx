@@ -96,8 +96,8 @@ describe('神诞与斋日', () => {
     const dd = [...c.querySelectorAll('.dj-ans-rows dd')].find((x) => /孙真人/.test(x.textContent ?? ''))!;
     expect(dd.querySelector('small')!.textContent).toBe('孙真人圣诞。郝真人圣诞');
     expect([...dd.querySelectorAll('small > .alm-nw')].map((x) => x.textContent)).toEqual(['孙真人圣诞。', '郝真人圣诞']);
-    expect(c.querySelector('.sd-pick.is-3')!.querySelectorAll('button')).toHaveLength(3); // 「查什么」三颗：超大字也三格等分（Shendan.css）
-    expect(root('src/ui/dianji/tools/Shendan.css')).toMatch(/data-fs='3'\] \.app \.dj-tool \.sd-pick\.is-3 \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
+    expect(c.querySelector('.sd-pick.is-3')!.querySelectorAll('button')).toHaveLength(3); // 「查什么」三颗：超大字也三格等分（toolResults.css）
+    expect(root('src/ui/dianji/toolResults.css')).toMatch(/data-fs='3'\] \.app \.dj-tool \.sd-pick\.is-3 \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
   });
   it('点开某一天、某位神，有「分享图片」「复制文字」，复制的字里有那个日子；农历月那页只是列表，不出（D-0047 第 45 条）', async () => {
     const copied: string[] = [];
