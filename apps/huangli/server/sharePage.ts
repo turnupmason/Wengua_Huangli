@@ -8,7 +8,7 @@ import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, MAX_DAY, MIN_DAY, TIERS, ZODIA
 import { chongZhi, dateLabel, fixedDay, folkGo, goAnyway } from '../src/domain/calendarShare';
 import { toFanFor } from '../src/domain/fanti';
 import { full } from '../src/domain/shareLink';
-import { WEST, WEST_SAY, todayShare } from '../src/domain/todayShare';
+import { festOpen, todayShare } from '../src/domain/todayShare';
 import { basisOf, leafAnswer, oftenOf, openAt } from './almanac';
 import { gengxinPage } from './gengxin';
 import { cardPath } from './shareCard';
@@ -46,11 +46,11 @@ ${name && (tier || !title.includes('：')) ? '' : `<p class="yi">${esc(title.spl
 }
 
 function dayCard(date: string) {
-  const leaf = leafAnswer(date), s = todayShare(leaf), west = WEST_SAY[WEST[date.slice(5)] ?? ''];
-  // 过节的先说节日，和发出去的图、文字同一句；说明里就不再说一遍（第三十三批 7.07）
-  const fest = [leaf.festival, leaf.jieqi].filter((n): n is string => !!n).map((n) => new RegExp(`^${n}：([^；。]+)[；。]`).exec(s.summary)).find(Boolean);
-  if (fest || west) return { title: `${dateLabel(date)}黄历：${fest ? fest[0].replace('：', '，').slice(0, -1) : west.slice(0, -1)}`, desc: `${s.lunar.replace(/ · /g, '，')}。${fest ? s.summary.slice(fest[0].length) || s.summary : s.summary}` };
-  return { title: `${dateLabel(date)}黄历：${s.yi.length ? `宜${s.yi.slice(0, 3).join('、')}` : '大事另挑日子，平常事照常'}`, desc: `${s.lunar.replace(/ · /g, '，')}。${s.summary}` };
+  const leaf = leafAnswer(date), s = todayShare(leaf), lunar = s.lunar.replace(/ · /g, '，');
+  // 过节的先说节日，和发出去的图、文字同一句（festOpen）；说明里就不再说一遍（第三十三批 7.07；除夕到初三跟着今日页那句「大年初一：拜年……」）
+  const fest = /^[^；。]+/.exec(festOpen(leaf))?.[0];
+  if (fest) return { title: `${dateLabel(date)}黄历：${fest.replace('：', '，')}`, desc: `${lunar}。${(s.summary.startsWith(fest) && s.summary.slice(fest.length + 1)) || s.summary}` };
+  return { title: `${dateLabel(date)}黄历：${s.yi.length ? `宜${s.yi.slice(0, 3).join('、')}` : '大事另挑日子，平常事照常'}`, desc: `${lunar}。${s.summary}` };
 }
 
 function eventCard(ev: EventId, date: string, q: URLSearchParams) {
