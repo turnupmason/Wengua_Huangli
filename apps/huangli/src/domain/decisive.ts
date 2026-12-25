@@ -3,7 +3,8 @@
  * 第一句直接说压低它的那一条，再说原来几部书合看是什么。只改说法：等级、升降几步都从 tierTrace 来，不另算。
  */
 import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, type AlmanacJudgedData } from './almanacShared';
-import { downWhy, noDownFix, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace } from './plain';
+import { downWhy, hunLax, mildHun, MONTH_OFF, noDownFix, noInlaw, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace, WED_MONTH } from './plain';
+export { noInlaw };
 import { wgSay } from './rank';
 import { isQing } from './altDay';
 import { FLAT } from './calendarShare';
@@ -25,11 +26,15 @@ const strip = (x: string) =>
   x.replace(/，?(降|升)一等成「[^」]+」$|，所以最多只算「[^」]+」$/, '').replace(/^和[^：；]{1,16}?(?:的配合|很合)：/, '').replace(/，古书说稍有不利|，稍有不利|（小有不利）/g, '');
 /** 第十轮 p12-8：「这个月（节气月四月）」写成「立夏到芒种这一段」，免得和公历、农历的四月混在一起。 */
 export const monthSpan = (t: string) => t.replace(/这个月（节气月(正|十[一二]?|[二三四五六七八九])月）/g, (_m, k: string) => `${SPAN[k]}这一段`);
-/** p12-4：第一句不出「妨夫月」这类名目（依据里照写）。 */
-export const softMonth = (t: string) => monthSpan(t).replace(/（按[^（）]*行嫁月表[^（）]*）/, '，这是老讲究，不讲究的照常办')
+/** 第一句不出「妨夫月」这类名目，也不说对谁不利（p12-4、r14h-1；是哪方在「每部书怎么说」里）。 */
+export const softMonth = (t: string) => mildHun(t)
   .replace(/当天值日的九星「[^」]*」是凶星，古书说办大事碰上它不吉/, '值日的星不吉'); // 16-E：「妖星」这类名字只在「各书怎么说」里
-/** 领证只是登记：对公婆、父母好不好那几句不说（r14-B），别的理由照说，等级不动。 */
-export const noInlaw = (t: string) => (t.match(/[^；。]+[；。]?/g) ?? []).filter((x) => !/公婆|父母/.test(x)).join('').replace(/；$/, '');
+/** 「每部书怎么说」《玉匣记》那一格：行嫁月表讲的是哪一方、哪几部书不认（外面只说「不是新娘的大利月」，r14h-1）。 */
+export function monthWho(j: Pick<AlmanacJudgedData, 'zonghe'>): string {
+  const w = j.zonghe?.why.find((x) => /^这个月（节气月/.test(x));
+  const who = /对(公婆|新娘的父母)不利/.exec(w ?? '')?.[1];
+  return w ? `它的行嫁月表说${monthSpan(w).replace(/，降一等$/, '')}${who ? `，${who === '公婆' ? '公婆' : '父母'}已不在的不用避` : ''}。${hunLax(w)}，不讲究的照常办。` : '';
+}
 const words = (n: number) => '零一两三四五六七八九'[n] ?? String(n);
 
 /** 平、凶、大凶的第一句理由；没有升降、又说不出更多的给空（照旧用几部书那一句）。 */
@@ -38,7 +43,8 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
   if (!z || ['上吉', '次吉'].includes(tierOf(j))) return '';
   const t = tierTrace(j, o);
   if (!t.exact) return '';
-  const downs = t.steps.filter((x) => /，降一等成「|，所以最多只算「/.test(x)).map(strip);
+  const all = t.steps.filter((x) => /，降一等成「|，所以最多只算「/.test(x)).map(strip), downs = o.cert ? all.filter((x) => !WED_MONTH.test(x)) : all;
+  if (all.length && !downs.length) return '';
   const ups = t.steps.filter((x) => /，升一等成「/.test(x)).map(strip);
   const [y, n] = [z.yes.length, z.no.length];
   if (!downs.length) {
@@ -55,7 +61,7 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
   const v0 = z.xz ? tierTrace({ ...j, zonghe: { ...z, xz: undefined } }, o).final : '';
   const mid = v0 && v0 !== t.base && v0 !== t.final ? `不看${o.jiaWord ?? '我家'}的情况是「${v0}」，` : '';
   const up = ups[0]?.split('；')[0].replace(/^这天/, '').replace(/（[^（）]*）/g, '');
-  return `${uniq.slice(0, 2).map(softMonth).join('；又')}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看${t.base === '平' && n && y > n ? '，多数说可以，但有书说不宜的最多算「平」' /* 第十轮复测 p07-1：5 比 1 为什么本来是平，说清 */ : `本来是「${t.base}」`}，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
+  return `${uniq.slice(0, 2).map(softMonth).join('；又').replace(MONTH_OFF, `$&（老讲究，不讲究的照常办）`)}${uniq.length > 2 ? '，另外还有别的不利' : ''}。${up && t.base === t.final ? `好在${up}，好坏相抵，还是「${t.final}」` : `几部书合看${t.base === '平' && n && y > n ? '，多数说可以，但有书说不宜的最多算「平」' /* 第十轮复测 p07-1：5 比 1 为什么本来是平，说清 */ : `本来是「${t.base}」`}，${mid}${up ? `虽然${up}，` : ''}${uniq.length > 1 ? '加上这些' : '有了这一条'}就只算「${t.final}」`}`;
 }
 
 /** 候选列表每行那半句（p09-5：八天都写「也有书不太赞成」）：好处一条，谁说不宜、说了什么。 */
@@ -96,7 +102,7 @@ function reasonOf(j: AlmanacJudgedData, o: Opts): string {
     const r = lead.replace(/。(几部书合看|好在).*$/, '').replace(/，所以只算「平」$/, '');
     // 只剩「另有几条旧讲究」：前面先说书里点名的那一条，或哪部书说不宜；都没有就直说有几条，「还有」不接在空里
     if (!z || !/^另有 \d+ 条旧书讲究/.test(r)) return r;
-    const first = named || (z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : '');
+    const first = softMonth(named ?? '') || (z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : '');
     return first ? `${first}；${r}` : r.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好');
   }
   if (!z) return '';
@@ -148,14 +154,17 @@ type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
  */
 /** 白天先说的事（hourLabels.ts「|」），只剩傍晚夜里的好时辰：不叫人那时候去。 */
 export const EVE_ONLY = (win: string | undefined, h: { zhi: string }) => !!win?.split('|')[1]?.includes(h.zhi);
+/** 要对方上班才办得了的：9–17 点里挑（34h-5：客户 9 点才上班；r31h-3：7–9 点没人跟我签）。 */
+const OFFICE = new Set<string>(['qiyue', 'maifang', 'shangren']);
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
-  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯戌亥子丑'.includes(h.zhi)) /* 只剩清早、晚上的，两段都说（r25f-2） */ : ev === 'chuaner' || ev === 'shoucai' || ev === 'titou' ? bs.find((h) => '巳午未申'.includes(h.zhi)) /* 早上七点店还没开门（p05-新4）；染发要三四个钟头，晚上七点去店要关门（r01f-1） */ : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
+  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯戌亥子丑'.includes(h.zhi)) /* 只剩清早、晚上的，两段都说（r25f-2） */ : OFFICE.has(ev) || ev === 'chuaner' || ev === 'shoucai' || ev === 'titou' ? bs.find((h) => '巳午未申'.includes(h.zhi)) /* 早上七点店还没开门（p05-新4）；染发要三四个钟头，晚上七点去店要关门（r01f-1） */ : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
   if (ev === 'kaoshi') { // 几点考由不得自己：上午、下午各说几点出门（原来只给最好的一个，叫上午考的人下午三点出门）
     const [am, pm] = ['辰', '午未'].map((z) => bs.find((h) => z.includes(h.zhi))?.range);
     return { t: '', say: am || pm ? `上午考${am ? `就 ${am}出门` : '的照常走'}，下午考${pm ? `就 ${pm}出门` : '的照常走'}` : '' };
   }
+  if (best && OFFICE.has(ev) && !'巳午未申'.includes(best.zhi)) return { t: '', say: `上班时间没有好钟点，照约好的${ev === 'shangren' ? '报到' : ev === 'qiyue' ? '签' : '办'}就行` };
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
   if (best && ev !== 'chuxing' && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '钟点照约好的，能挑再挑' /* 上面说「挑个好时辰」，这里别成了两个主意（r29-新5）； 钟点别人定的，没有好的就不提（N20-8） */ };
   if (best && win.includes('|') && EVE_ONLY(win, best)) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5

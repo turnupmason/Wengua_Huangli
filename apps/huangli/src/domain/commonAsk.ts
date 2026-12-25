@@ -8,7 +8,7 @@ import { CHONG, dayGz } from './ganzhi';
 import { GUA_NIAN, nearYear } from './guaNian';
 import { lichunDay } from './lichun';
 import { GLOSS, JIANCHU_SAY } from './plain';
-import { iso } from './searchAsk';
+import { iso } from './searchDays';
 import { shenPlain } from './shenPlain';
 
 export interface Go { href: string; label: string }
