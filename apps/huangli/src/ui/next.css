@@ -1,7 +1,7 @@
 /* 家里的日子、接下一件（按需加载，跟着组件走）。字号、颜色用全站变量。 */
 .home-days, .next-thing { display: grid; gap: 10px; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
 .app .home-days:is(.shun-page, .guonian) { gap: 14px; }
-.home-days.is-card { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
+:is(.home-days, .own-days).is-card { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--card); }
 :is(.home-days, .next-thing) :is(h2, h3, p, ul) { margin: 0; }
 :is(.home-days, .next-thing) :is(h2, h3) { font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
 :is(.home-days, .next-thing) h2 { font: 600 var(--fs-lg) / 1.4 var(--hd); } /* 卡片标题比下面每行的标签高一级 */
@@ -13,18 +13,23 @@
 .home-rows li:first-child { border-top: 0; }
 .home-rows li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .home-rows li b { font-weight: 600; }
+.home-rows li > .next-thing { grid-column: 1 / -1; }
 .app .home-rows button, .app .next-thing .is-quiet, .app .next-on .is-quiet { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .home-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .home-acts > small { flex: 1 0 100%; }
 .next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
 .app .next-thing .add-cal > small:first-child { padding-bottom: 8px; } /* 「会放进去 2 条……」和按钮原来贴在一起 */
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.app .home-rows .home-acts button:not(.is-quiet) { text-decoration: none; } /* 列表里的小按钮带下划线，展开出来的大按钮不带 */
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-acts button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 几样里选一样的用实心，能开能关的用浅底 */
 .app .home-days.is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .home-acts button:disabled { opacity: 0.45; cursor: default; }
 .home-form { display: grid; gap: 12px; padding: 12px; border-radius: 10px; background: var(--rule); }
-.is-card > .home-form:first-child { padding: 0; background: none; } /* 整张卡就是一张表的，不再套一层灰底 */
+.is-card > .home-form:first-child, .own-days > .home-form { padding: 0; background: none; } /* 整张卡就是一张表的，不再套一层灰底 */
+.app .own-days > h3 { font: 600 var(--fs-xl)/1.4 var(--hd); }
+.own-days > h3 > small { display: block; font: 400 var(--fs-sm)/1.6 var(--sn); }
+.own-days > .go-rows { margin-bottom: -14px; } /* 最后一行自带上下留白，卡片底不再多留 */
 .home-form > label { display: grid; gap: 4px; }
 .home-form > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
@@ -36,17 +41,17 @@
 .home-names input:not([type='checkbox']) { width: 9em; flex: none; }
 .next-prep label { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }
 .next-prep input:checked + span { color: var(--mo-3); text-decoration: line-through; }
-.next-steps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
+.next-steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .next-steps li:first-child { border-top: 0; }
-.next-steps li > span { display: grid; }
+.next-steps li > span { display: grid; flex: 1 1 7em; min-width: 0; } /* 左边不到七个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
 .next-steps li > :is(time, a, button) { white-space: nowrap; }
 .next-steps li > a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽 */
-.next-steps li > :is(.home-acts, .home-form, p) { grid-column: 1 / -1; margin-block: 6px; }
+.next-steps li > :is(.home-acts, .home-form, p) { flex: 1 0 100%; box-sizing: border-box; margin-block: 6px; }
 .next-steps .is-done b { color: var(--mo-3); font-weight: 400; }
 .alm-pick > .next-thing { margin: 12px 0; } /* 搜「出车」的，每周哪几天放在答案卡下面 */
 .next-prep > .remind-chips, .next-prep > .remind-chips + * { margin-top: 10px; }
 .next-steps.is-trips li { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; min-height: 44px; column-gap: 12px; } /* 短的和日子同一行，长的整句落到下一行 */
-.next-steps.is-trips li > span { display: block; }
+.next-steps.is-trips li > span { display: block; flex: 0 1 auto; }
 .next-steps.is-trips a::after { content: ''; position: absolute; inset: 0; } /* 整行能点 */
 .next-steps.is-trips a:active { scale: none !important; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
@@ -74,8 +79,8 @@
 /* 定好这天以后：先说已定，小字三样在最下面 */
 .app .pick-this > .pick-set { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font: 600 var(--fs-lg) / 1.5 var(--hd); color: var(--mo); }
 .pick-set small { font: 600 var(--fs-md) var(--sn); color: var(--mo-2); }
-.app .pick-this > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
-.app .pick-this > .pick-small :is(a, button) { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
+.app :is(.pick-this, .pick-fixed) > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.app :is(.pick-this, .pick-fixed) > .pick-small :is(a, button) { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
 .next-says { font-weight: 600; }
 .next-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .next-on small { order: 1; flex: 1 0 100%; } /* 说明另起一整行，不挤成三行窄条（31d-3） */

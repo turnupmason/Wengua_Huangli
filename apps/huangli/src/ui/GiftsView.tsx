@@ -38,7 +38,7 @@ export function GiftsView() {
           <div className="home-acts" role="group" aria-label="收的还是送的"><button type="button" aria-pressed={got} onClick={() => setGot(true)}>收到的</button><button type="button" aria-pressed={!got} onClick={() => setGot(false)}>送出的</button></div>
           <label><span>谁</span><input value={who} maxLength={12} placeholder="如：二姨、阿强" onChange={(e) => setWho(e.target.value)} /></label>
           {was && <p>{tidyUser(`上回：${yr(was.date)}${mdOf(was.date)}，${was.what}，${was.in ? '收' : '送'}${was.n ? ` ${was.n} 元` : '了礼'}。`)}</p>}
-          <label><span>多少元（送东西的不用填）</span><input value={n} inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
+          <label><span>{tidy('多少元（送东西的不用填）')}</span><input value={n} inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
           <label><span>什么事</span><select value={what} onChange={(e) => setWhat(e.target.value)}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
           <label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>

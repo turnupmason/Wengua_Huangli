@@ -12,7 +12,9 @@ const ALLOW = {
   btn: /^输入 400 16 圆10 高48$|^(实底|浅底|只框|只字) (400|600) 15 圆10 高44$|^实底 600 17 圆10 高52$|^实底 600 15 圆10 高48$|^只[字框] 400 14 圆10 高34$|^只框 400 14 圆4 高26$|^浅底 400 15 圆12 高5[02]$|^浅底 600 15 圆10 高46$|^浅底 400 14 圆4 高24$/, // 最后一种：句子里的等级小标签（.leaf-yi-tier），跟着那行字走
 };
 const NAME = { fs: '字号', fw: '字重', lh: '折行的字块行距', radius: '圆角', btn: '按钮输入框' };
-const judge = (m) => [...Object.entries(ALLOW).flatMap(([k, rx]) => Object.entries(m[k] ?? {}).filter(([v]) => !rx.test(v)).map(([v, x]) => `${NAME[k]} ${v}：${x.at}`)), ...(m.clip ?? []).map((c) => '切掉出屏 ' + c)];
+// 360 宽以下：事项格子、「今天」按钮字收到 14（15 放不下三个一排），高仍 44
+const NARROW_BTN = +(process.env.W || 402) < 360 ? /^(浅底|只框) (400|600) 14 圆10 高44$/ : /^$/;
+const judge = (m) => [...Object.entries(ALLOW).flatMap(([k, rx]) => Object.entries(m[k] ?? {}).filter(([v]) => !rx.test(v) && !(k === 'btn' && NARROW_BTN.test(v))).map(([v, x]) => `${NAME[k]} ${v}：${x.at}`)), ...(m.clip ?? []).map((c) => '切掉出屏 ' + c)];
 const measure = () => {
   const root = document.querySelector('main') ?? document.body, R = (n, k = 1) => Math.round(n / k) * k;
   const seen = (el) => { const r = el.getBoundingClientRect(), c = getComputedStyle(el); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05 && el.checkVisibility?.() !== false /* 收起来的折叠里的不算 */; };

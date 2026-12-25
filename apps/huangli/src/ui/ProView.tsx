@@ -4,7 +4,7 @@
  */
 import { cutAfter } from '../domain/cutAfter';
 import { sameDays } from './AlsoEvents';
-import { Tidy, setPageWho, tidy, tidyUser, Zw } from './tidy';
+import { NwFit, Tidy, setPageWho, tidy, tidyUser, tidyWords, Zw } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { Children, Component, Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
@@ -35,7 +35,7 @@ import { workAlt, workSay } from '../domain/altDay';
 import { keepShan, noteBirth } from './dianji/toolKit';
 import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
-import { comingDates, keepDates, readKept } from '../services/picked';
+import { comingDates, keepDates, readKept, type Coming } from '../services/picked';
 import { turnOn } from '../services/remind';
 import { hasNativeBridge } from '../services/platform';
 import { safariWeb } from '../services/stays';
@@ -45,15 +45,27 @@ import { setWorkDays, WORK, workDays } from '../services/ahead';
 import { answerOf } from '../services/homeLine';
 import { tierTrace, upOff, BLACK_OK, DALIYUE_NOTE, hunPlain, xingPoHai, isDaliyue, isInternal, plainBooks, plainCaution, plainVotes, plainYxj, plainZonghe, softJi } from '../domain/plain';
 import './pro.css';
+import { measurePrint, shouldTighten } from './printFit';
 import { DateBox } from './DateBox';
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
+const LI = /过大礼|下聘|聘礼|彩礼|纳采/; // 订婚、过大礼同一个事项、两件事，各带各的（r11-B10）
+/** 选日子里定的这一条，和日课单这一项是不是同一件事 */
+const sameThing = (it: Pick<KeItemDef, 'id' | 'ruleEvent'>, x: Coming) => !!x.event && x.event === it.ruleEvent && x.name !== '领证' && (it.id === 'nacai' ? LI.test(x.name) : it.id !== 'dinghun' || !LI.test(x.name));
+/**
+ * 第三轮 2（D-0047 第 68 条）：筛日时，同一件事在选日子里已经定了的那天标一句——只标，不替人定；资料只在本机读。
+ * 选日子里的叫法和这一项对不上的（「装修开工」对选日子的「室内装修」），带上那边的叫法，免得以为是同一个名字。
+ */
+export function pickedNote(it: Pick<KeItemDef, 'id' | 'label' | 'ruleEvent'>, date: string, mine: Coming[] = comingDates('')): string {
+  const x = mine.find((v) => v.date === date && sameThing(it, v));
+  return !x ? '' : it.label.includes(x.name) ? '选日子里定的是这天' : `选日子里「${x.name}」定的是这天`;
+}
 /** 选日子里定过、办过的，自家单子直接带上，不叫人再挑一遍（N24-4）：往后定了的先用，没有就用近两个月办过的；同一件事只带给头一项。丧事日课另有自己的带法。 */
 export function pickedChoices(type: KeTypeId, today: string): Record<string, string> {
   if (type === 'sangshi') return {};
   const mine = comingDates('').filter((x) => x.event && x.name !== '领证' && x.date >= plusDays(today, -60) && (x.date >= today || answerOf(x) !== 'moved'));
-  const used = new Set<string>(), LI = /过大礼|下聘|聘礼|彩礼|纳采/; // 订婚、过大礼同一个事项、两件事，各带各的（r11-B10）
+  const used = new Set<string>();
   return Object.fromEntries(KE_TYPES[type].items.flatMap((it) => {
-    const xs = mine.filter((x) => x.event === it.ruleEvent && (it.id === 'nacai' ? LI.test(x.name) : it.id !== 'dinghun' || !LI.test(x.name))), key = it.id === 'nacai' ? 'nacai' : it.ruleEvent!, at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
+    const xs = mine.filter((x) => sameThing(it, x)), key = it.id === 'nacai' ? 'nacai' : it.ruleEvent!, at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
     return at && !used.has(key) ? (used.add(key), [[it.id, at.date]]) : [];
   }));
 }
@@ -504,7 +516,7 @@ function ImportPanel({ list, onDone, word }: { word: string; list: Commission[];
   };
   return (
     <section className="pro-io" id="pro-io">
-      <h3 aria-level={2}>换手机：导出、导入{word}</h3>
+      <h3 aria-level={2}>{tidyWords(`换手机：导出、导入${word}`)}</h3>
       {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
       <p className="pro-why">{tidy('导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {
@@ -1289,6 +1301,9 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
         {/* fix16 C1-22：过世的人多只记得农历生日，和选日子同一个输入（公历、农历可切） */}
         {k === 'wang' ? (
           <BirthInput label={label} value={b} example="1938-05-07" onChange={(v) => set({ wangBirth: v || undefined })} />
+        ) : c.type !== 'baobao' ? (
+          // 第三轮 1（D-0047 第 69 条）：宅主、女主人、店主也一样，长辈多半只记得农历生日；宝宝的生日照旧（必填，下面跟着满月、百日是哪天）
+          <BirthInput label={label} value={b} onChange={(v) => set({ [`${k}Birth`]: v || undefined })} />
         ) : (
           <label>
             <span>{hint(label)}</span>
@@ -1780,6 +1795,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
   const [all, setAll] = useState(false);
   // 已经过去的日子不当候选（AI 用户 u2）
   const today = ymd(new Date());
+  const pickedMine = useMemo(() => comingDates(''), []); // 选日子里定好的日子：这张卡打开时读一次本机的
   const grave = it.ruleEvent === 'anzang';
   // 1.23.0（F-34，D-0020）：婚嫁日课的纳采、安床也看新人——冲新郎或新娘生肖的日子不列（同嫁娶）
   // 第四轮 G-34、G-27：入宅日课也不列冲宅主、女主人生肖的日子（同婚嫁不列冲新人的；等级不改，师傅自定仍可定）
@@ -2209,7 +2225,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
         {cardNotes.filter((x) => x !== softYr).map((x) => <small key={x}>{tidy([/^(按[《新]|这天对|\S时别用)/.test(x) ? "" : "提醒：", x]) /* 二轮 pro#5：合成的那句自带「按…看」，不再冠「提醒：」 */}</small>)}
         {shanDays?.days[d.date] && (
           <small className={shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? 'pro-shan is-on' : 'pro-shan'}>
-            《永吉通书》卷八{shanText(shanDays)}本月{it.id === 'anzang' ? '安葬' : '竖造'}吉日：{shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}
+            {tidy(`《永吉通书》卷八${shanText(shanDays)}本月${it.id === 'anzang' ? '安葬' : '竖造'}吉日：${shanDays.days[d.date][it.id === 'anzang' ? 'anzang' : 'shuzao'] ? '列入' : '未列'}`)}
           </small>
         )}
       </>
@@ -2219,6 +2235,7 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
         <span className="pro-d">
           <b>{tidy(dateLabel(d.date))}</b>
           <small>{tidy(["农历", d.lunarLabel, "，", d.ganzhi, "日，", d.jianchu, "日"])}</small>
+          {pickedNote(it, d.date, pickedMine) && <small className="pro-good">{tidy(pickedNote(it, d.date, pickedMine))}</small>}
           {/* 第五轮 O-10：海外另注当地时间 */}
           {jieText(d.date) && <small>{tidy(bjLocal(jieText(d.date), d.date))}</small>}
           {/* 第四轮 G-43：标假日；清明是扫墓的日子 */}
@@ -2622,7 +2639,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
         <b>两日比较</b>　＋ 有利　－ 不利　· 留意
         <button type="button" className="pro-later" onClick={onClose}>收起比较</button>
         {common.length > 0 && <details className="pro-minnan">
-          <summary>{tidy(["相同点（", common.length, "）"])}</summary>
+          <summary><span>{tidy(`相同点（${common.length}）`)}</span></summary>{/* 包一层：summary 是弹性盒，散着放每段字各成一格，中间被 gap 撑开 */}
           {/* 第八轮 K13-5（u5-B3）：「这天和宅主相刑」在相同点里写「两天都和宅主相刑」 */}
           {common.map(([m, x], i) => <p key={i}>{tidy([m, " ", x.replace(/^这天(（\S\S日）)?/, '两天都')])}</p>)}
         </details>}
@@ -2651,7 +2668,9 @@ function CmpHours({ date, event, couple, zhu }: { date: string; event: EventId; 
   const { hours, fallback } = bestHours(data.hours.filter((h) => kinds.get(h.zhi) === 'rec'), undefined, win);
   const calm = data.hours.filter((h) => kinds.get(h.zhi) === 'calm');
   const us = usableSay(data.hours, data.judged?.cautions, event); // N40-13
-  return <p className={hours.length && !fallback ? undefined : 'c'}>{tidy(hours.length ? `好时辰${fallback ? '（只有次吉）' : ''}：${hours.map((h) => proHourLabel(h.zhi, h.range, date)).join('、')}` : calm.length ? `没有好时辰，平平的有${calm.map((h) => proHourLabel(h.zhi, h.range, date)).join('、')}` : us ? us : ((xf) => (xf ? `这天 ${xphSay(xf, win)}` : `这天 ${windowText(win)}没有好时辰`))(xphFallback(data.hours.filter((h) => !jieTag(h)), bannedHours(data.judged?.cautions), win)) /* fix16 C2-07：数字前空一格；R-YXJ-2D0-009 婚嫁只剩刑破害新人的退一步列一个 */)}</p>;
+  // 第三轮 5：每个时辰一整块（NwFit），格子窄到放不下才在括号前、逗号后折
+  const list = (hs: typeof hours) => hs.map((h, k) => <NwFit key={h.zhi}>{`${proHourLabel(h.zhi, h.range, date)}${k < hs.length - 1 ? '、' : ''}`}</NwFit>);
+  return <p className={hours.length && !fallback ? undefined : 'c'}>{tidy(hours.length ? [`好时辰${fallback ? '（只有次吉）' : ''}：`, ...list(hours)] : calm.length ? ['没有好时辰，平平的有', ...list(calm)] : us ? us : ((xf) => (xf ? `这天 ${xphSay(xf, win)}` : `这天 ${windowText(win)}没有好时辰`))(xphFallback(data.hours.filter((h) => !jieTag(h)), bannedHours(data.judged?.cautions), win)) /* fix16 C2-07：数字前空一格；R-YXJ-2D0-009 婚嫁只剩刑破害新人的退一步列一个 */)}</p>;
 }
 
 /** 竖排红单正文最小的缩放（12pt × 0.8125 ≈ 13px；第六轮 G-37：老人看得清）。 */
@@ -2662,11 +2681,14 @@ const RED_K_MIN = 0.8125;
  */
 const flatKids = (n: ReactNode): ReactNode[] => Children.toArray(n).flatMap((x) => (isValidElement<{ children?: ReactNode }>(x) && x.type === Fragment ? flatKids(x.props.children) : x === '' ? [] /* {it.note && …} 没写意见时留下的空串，不算一条 */ : [x]));
 const kidLen = (n: ReactNode): number => (typeof n === 'string' || typeof n === 'number' ? String(n).length : Array.isArray(n) ? n.reduce((a: number, x) => a + kidLen(x), 0) : isValidElement<{ children?: ReactNode }>(n) ? kidLen(n.props.children) : 0);
-/** 核对单最后一件拆下几条跟落款走；0 = 不拆，整行跟着走。前面剩的估不到 18 行就不拆：左边几格比它高，拆开中间会空一截（一行约 26 个字）。 */
+/**
+ * 核对单最后一件拆下几条跟落款走；0 = 不拆，整行跟着走。前面剩的估不到 12 行就不拆：左边几格比它高，拆开中间会空一截（一行约 26 个字）。
+ * 第三轮 4：门槛原是 18 行，左边几格其实只有八到十行高；丧事的安葬、入宅那一行估 16 行，整行跟落款去了第二页，第一页下面空四成。
+ */
 export function tailCount(lines: ReactNode[]): number {
   let n = Math.min(2, lines.length - 1);
   while (n > 0 && n < lines.length && isValidElement<{ className?: string }>(lines[lines.length - n - 1]) && (lines[lines.length - n - 1] as { props: { className?: string } }).props.className === 'ps-grp') n++;
-  return n > 0 && lines.slice(0, lines.length - n).reduce((a: number, x) => a + Math.ceil(kidLen(x) / 26), 0) >= 18 ? n : 0;
+  return n > 0 && lines.slice(0, lines.length - n).reduce((a: number, x) => a + Math.ceil(kidLen(x) / 26), 0) >= 12 ? n : 0;
 }
 /** 客户单最后一件的意见有这么多字起，只把意见那一段捆给落款（整行捆住，一页放不下时会连表头一起推到第二页） */
 const LONG_NOTE = 120;
@@ -2949,6 +2971,15 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
   };
   // 「发给客人」（N39）：写好的话先复制好（要在点的那一下里复制，iPhone 才许），再出单子图；微信不收连图带字一起发的，图发过去再粘贴
   const [told, setTold] = useState('');
+  // 第三轮 4：只比整页多出一点的横排单，打印时收一点行距就少印一页（printFit.ts）。单子上的字变了就重量一次；量不了不收
+  const sheetEl = useRef<HTMLElement>(null), fitSeq = useRef(0), fitFor = useRef('');
+  const [fit, setFit] = useState<'' | 'tight' | 'asis'>('');
+  useEffect(() => {
+    const el = sheetEl.current, sig = el ? `${kind}\n${el.textContent}` : '';
+    if (sig === fitFor.current) return;
+    fitFor.current = sig; const mine = ++fitSeq.current; setFit('');
+    if (el?.offsetHeight /* 没有版面的地方（竖排、测试里）不量 */) void measurePrint(el).then(([a, b]) => shouldTighten(a, b), () => false).then((t) => { if (fitSeq.current === mine) setFit(t ? 'tight' : 'asis'); });
+  });
   const send = async () => { const say = await copySay(sheetWords(c.type, { client: v.client, items }, ymd(new Date())), '话已复制好，图发过去再粘贴'); setTold(say); saveImage(say); };
   // 竖排里的数字改汉字（第四轮 G-15）
   const r = red ? cnNums : (s: string) => s;
@@ -3020,7 +3051,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           ))}
         </div>
       ) : (
-      <article className={`print-sheet${kind === 'master' ? ' ps-check' : mourn ? ' ps-mourn' : ''}${items.length >= 4 || (items.length === 3 && qiDays.length > 0) /* 第三十批 7-5：丧事三件再加做七，一件一块排不进一页（落款独占第二页），用表格 */ ? ' ps-many' : ''}${items.length === 1 ? ' ps-one' : ''}`} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
+      <article className={`print-sheet${kind === 'master' ? ' ps-check' : mourn ? ' ps-mourn' : ''}${items.length >= 4 || (items.length === 3 && qiDays.length > 0) /* 第三十批 7-5：丧事三件再加做七，一件一块排不进一页（落款独占第二页），用表格 */ ? ' ps-many' : ''}${items.length === 1 ? ' ps-one' : ''}${fit === 'tight' ? ' ps-tight' : ''}`} ref={sheetEl} data-fit={fit || undefined} aria-label={kind === 'client' ? '客户日课表' : '师傅核对单'}>
         <header>
           <p className="ps-office">{tidyUser(v.office)}</p>
           <h1>{kind === 'client' ? title : `${title}（核对单）`}</h1>

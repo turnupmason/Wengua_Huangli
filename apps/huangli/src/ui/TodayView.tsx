@@ -969,7 +969,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
           <HourClock go={goZhi} hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now && !preJie.includes(h.zhi)))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? squeeze(`标「长途避」的，只管出差、旅行、回老家${noFar ? '' /* 下面那句说了 */ : '，平常出门照常'}。`) : ''}{g.jie && preJie.length ? squeeze(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，那以前的都不算；小字是按上个月排的，留着参考。`) : ''}{tidy('这个盘是平常办事用的；搬家、结婚、开业、理发的钟点不一样，')}<a className="dj-inline" href={`#/pick?d=${date}`}>去「选日子」点那件事看<span className="go" aria-hidden="true"> ›</span></a></small> /* 复审 g1-24、g1-35：去掉「这是通用的时辰」，句子短一行 */} />
           <dl className="zl-sum">
             {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([g.past.length ? '还能用：' : '平常办事挑', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`, away(best)])}</dd></div>
-              : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? '钟点不用挑，照原来的时间。' : '不用挑时辰，照常过。'}{g.past.length > 0 && date < MAX_DAY && <button type="button" className="dj-inline" onClick={() => goTop(addDays(date, 1))}>看明天<span className="go" aria-hidden="true"> ›</span></button>}</dd></div>}
+              : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? tidy('钟点不用挑，照原来的时间。') : '不用挑时辰，照常过。'}{g.past.length > 0 && date < MAX_DAY && <button type="button" className="dj-inline" onClick={() => goTop(addDays(date, 1))}>看明天<span className="go" aria-hidden="true"> ›</span></button>}</dd></div>}
             {g.after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(jieAfterLabel(g.after), 6)}</dd></div>}
             {big?.zhis && <div><dt>{big.name}</dt><dd>{big.zhis.length ? tidy(['挑', showHours(big.zhis), '。']) : big.gone ? '今天的好时辰已过。' : '这天没有合适的时辰。'}<a className="dj-inline" href={`#/pick?e=${big.id}&d=${date}`}>为什么<span className="go" aria-hidden="true"> ›</span></a></dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
@@ -980,7 +980,7 @@ function TodayHours({ date, z, error, go, goTop, clock, big, late = false }: { l
           {/* 第十轮 p02-5：盘上十二格已标好坏，字里只留「最好」的，其余收起，免得一样的钟点念两遍 */}
           {(bad.length > 0 || offNow.length > 0 || okRow) && (
             <details className="zl-rest">
-              <summary>{okRow ? '也可以的、要避开的时辰' : '要避开的时辰'}</summary>
+              <summary>{tidy(okRow ? '也可以的、要避开的时辰' : '要避开的时辰')}</summary>
               <dl className="zl-sum">
                 {okRow}
             {(bad.length > 0 || offNow.length > 0) && <div className="is-xiong"><dt>避开</dt><dd>{tidy([hourText(clockSay([...bad, ...offNow.map((o) => o.zhi)]).join('、')), ...(offNow.length ? ['。其中', ...offNow.flatMap((o, k) => [k ? '，' : '', <span key={o.zhi} className="alm-nw">{`${o.zhi}时冲${o.who}`}</span>]), '。'] : [])])}{/* 复审 g1-33：冲家里人的不塞进括号、不用分号，另起半句，「未时冲丈夫」整块不拆 */}</dd></div>}
@@ -1310,7 +1310,7 @@ function TodayShare({ date: today, zr, next, quick }: { quick?: boolean; date: s
   };
   const notReady = src.loading || leaf?.date !== date;
   if (quick) return <ShareButtons key={date} quick={late ? '分享明天的' : '分享'} disabled={notReady} image={image} text={() => ''} />;
-  return <><p className="alm-src" id="today-share">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>{late ? '分享明天的黄历' : date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</>/* 复审 g1-16 */}</strong>{next && <button type="button" className="dj-inline" onClick={() => setStay(!stay)}>{stay ? '发明天的' : '发今天的'}</button>}{(overseas() || chosenZone() || !!meBirth(jia)) && <br />}{!!meBirth(jia) && '照大家的算，不带你家的生日。'}{(overseas() || chosenZone()) && '对方打开链接，时辰按对方当地的钟点重排。'}</p>
+  return <><p className="alm-src" id="today-share">{/* 2026-12-16 小白通读：时差那两句只对海外、选了办事地的人有用，国内不说 */}<strong>{late ? '分享明天的黄历' : date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</>/* 复审 g1-16 */}</strong>{next && <button type="button" className="dj-inline" onClick={() => setStay(!stay)}>{stay ? '发明天的' : '发今天的'}</button>}{(overseas() || chosenZone() || !!meBirth(jia)) && <br />}{tidy(`${meBirth(jia) ? '照大家的算，不带你家的生日。' : ''}${overseas() || chosenZone() ? '对方打开链接，时辰按对方当地的钟点重排。' : ''}`)}</p>
     <ShareButtons key={date} disabled={notReady} image={image} text={async () => todayShareText(...(await args()).data)} />
     {/* 填了生日的，另有一张只说自己的（N11-6） */}
     {!!meBirth(jia) && meBirth(jia)! <= date && <div className="today-share"><ShareButtons key={`me${date}`} quick={`发「${meDay}对我」的图`} image={meImage} text={() => ''} /></div>}</>;

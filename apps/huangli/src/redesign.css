@@ -882,8 +882,7 @@ html.preview-open { overflow: hidden; }
   .pq-r:not(.pq-x) { margin-inline-end: -0.5em; }
   .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
   .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
-  :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, td, th, h2, h3, h4, summary, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
-  .dj-tt li > span > b > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 推算的标签表：意思那句是 b 起头的一行（小儿关煞「「千日」大约是…」） */
+  :is(p, li, dd, dt, td, th, h1, h2, h3, h4, summary, figcaption, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, dt, td, th, h1, h2, h3, h4, summary, figcaption, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
 }
 @supports (text-spacing-trim: normal) { .app { text-spacing-trim: trim-start; } .pq-x { margin-inline-end: -0.5em; } }
 /* .pq-x：「」（」「：《」这类收尾接开括号，Chrome 不挤，替它收前一个的右半；WebKit 收后一个的左半（.pq-l） */
@@ -1193,7 +1192,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */
 .app .leaf-tags > button { position: relative; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.app .leaf-tags > button > span { display: block; }
+.app .leaf-tags > button > span { display: block; line-height: 1.4; } /* 旧规则 .leaf-tags span 的 font 简写把行距冲成 normal：320 宽折成两行时行距和别处不一样 */
 .app .leaf-tags > button::after { content: ''; position: absolute; inset: -9px 0 -15px; }
 /* 第十轮复测 p40-N1：特大、超大字号，宜忌里的词一条 44 高 */
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji li .leaf-yi-a { display: inline-flex; align-items: center; min-height: 44px; }

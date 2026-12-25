@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanDoc, cleanText, pageHead } from '../src/domain/dianjiClean';
+import { cleanDoc, cleanText, pageHead, registerText } from '../src/domain/dianjiClean';
 import { DIANJI_GUIDES } from '../src/domain/dianji';
 import { backLabel, gzOf, pickOf } from '../src/ui/dianji/DianjiView';
-import { Markdown, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
+import { Markdown, foldSections, foldSub, isFanText, parseMarkdown, readAt } from '../src/ui/dianji/Markdown';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const K = 'knowledge/zeri/x.md';
@@ -257,3 +257,203 @@ describe('全部展开、面包屑、回去', () => {
   });
 });
 
+
+describe('《解梦灵书》卷二逐叶原文放出来（D-0047 第 74 条）', () => {
+  it('一栏原文：接续、换行、行号、位置话去掉；一条一行，逐时一支一行', () => {
+    expect(registerText('标题 債不日　（小字）此日最忌放債　图（八格）：右列「自如」　文：大月從初一起｜爵祿向自如（下接 p40L）')).toBe('債不日　此日最忌放債<br>图（八格）：右列「自如」<br>文：大月從初一起爵祿向自如（接下一叶）');
+    expect(registerText('右段（逐時斷鴉鳴续）酉　主喜信至大吉｜戌　主有貴人大吉　○逐時斷火笑吉凶｜子　主有外面煩惱（下接 p45L）　左段（定節氣续）九回幹食｜支中節氣同')).toBe('右段　酉　主喜信至大吉<br>戌　主有貴人大吉<br>○逐時斷火笑吉凶<br>子　主有外面煩惱（接下一叶）<br>左段　九回幹食支中節氣同');
+    expect(registerText('孫真人調論神云凡夢皆緣夢魂後物（下接 p39L；「調論神」疑「調神論」）')).toBe('孫真人調論神云凡夢皆緣夢魂後物（「調論神」疑「調神論」）（接下一叶）');
+    expect(registerText('午　左主酒食右主凶（下接 p47L？见备注）')).toBe('午　左主酒食右主凶'); // 拿不准接哪儿的不说
+    expect(registerText('送之吉–c9 初二日［符］吞一道｜貼三道手足疼（初十日条）痛')).toBe('送之吉<br>初二日［符］吞一道貼三道手足疼痛');
+    expect(registerText('吉慶之兆也符 鎮床帳怪符［符］書一道｜佩吉')).toBe('吉慶之兆也<br>鎮床帳怪符［符］書一道佩吉');
+    expect(registerText('作客者獲利萬倍（下接 p43R）')).toBe('作客者獲利萬倍（接下一叶）'); // 原文里的「倍」不动
+  });
+  it('整篇：九成以上的字都在，录入记号一个不露', () => {
+    const P = 'knowledge/minsu/B101-解梦灵书-卷二杂占.md';
+    const raw = readFileSync(resolve('../../docs', P), 'utf8');
+    const out = cleanDoc(raw, {}, P);
+    expect(out.split('\n')).toHaveLength(raw.replace(/\r/g, '').split('\n').length); // 行号不变
+    expect(out.match(/^\*\*[上下]栏\*\*<br>/gm)?.length).toBe(99);
+    expect(out).toMatch(/^## 二、逐叶全文\n原书每半叶分上下两栏.*［符］是原书画着符的地方。\n### 上官出行指掌之圖$/m); // 怎么读、记号是什么，先说
+    expect(parseMarkdown(out).filter((b) => b.t === 'h' && b.level === 3)).toHaveLength(48);
+    expect((out.match(/[\u3400-\u9fff]/g) ?? []).length).toBeGreaterThan(14000); // 原先 1 300 多
+    for (const re of [/｜/, /下接|上接/, /续[）)]/, /p\d\d[LR]?/, /\bc\d/, /已看过|核定|盘点|复核/, /\d\s*倍/, /[\ue000-\uefff\u0003]/, /[A-Za-z]{2,}(?<!br)/]) expect(out.split('\n').filter((l) => re.test(l.replace(/<br>/g, ''))).map((l) => l.slice(0, 60))).toEqual([]);
+  });
+});
+
+describe('第三轮：显示上的几处（D-0047 第 75–77 条）', () => {
+  it('「#」栏整栏只有一条（1a、1b 拆两行）的去掉；有几条的照旧', () => {
+    const one = cleanDoc('# x\n\n| # | 原文 | 白话 |\n|---|---|---|\n| 1a | 甲 | 乙 |\n| 1b | 丙 | 丁 |\n', {}, K);
+    expect(one).toContain('| 原文 | 白话 |');
+    expect(one).not.toMatch(/\| # \|/);
+    const two = cleanDoc('# x\n\n| # | 原文 | 白话 |\n|---|---|---|\n| 1a | 甲 | 乙 |\n| 1b | 丙 | 丁 |\n| 2 | 戊 | 己 |\n', {}, K);
+    expect(two).toMatch(/\| # \|/);
+    expect(two).toMatch(/\| ?1 ?\|/);
+  });
+  it('《协纪》月表附录：推算比对、检查结果整节不显示；各月的「补记」标上月份', () => {
+    const P = 'knowledge/zeri/B007/20-31-卷二十至三十一-月表.md';
+    const out = cleanDoc(readFileSync(resolve('../../docs', P), 'utf8'), {}, P);
+    for (const re of [/推算比对|规则比对|检查结果/, /模块/, /印误归一|规则无需改|校印误/, /^#{1,6} 补记\s*$/m, /与推算「成」不合/]) expect(out).not.toMatch(re);
+    expect(out.match(/^## (?:正|[二三四五六七八九十]|十[一二])月补记$/gm)).toHaveLength(12);
+    expect(out).toContain('## 六月与推算不合的几处');
+    const day = 'knowledge/zeri/B007/32-卷三十二-日表.md'; // 「OCR 校正」一节是录入时的改字表，整节不显示
+    expect(cleanDoc(readFileSync(resolve('../../docs', day), 'utf8'), {}, day)).not.toMatch(/印作 \| 改为|77O|页眉，删/);
+  });
+  it('整行是整理时验算的话不显示；句子里带的算例照旧', () => {
+    expect(cleanDoc('# x\n\n- **动物**｜p187：动物象征身体。\n- 正 丁卯｜二 癸卯\n', {}, K)).toBe('\n\n- **动物**：动物象征身体。\n- 正 丁卯｜二 癸卯\n'); // 页码去掉以后不留「｜：」；当分隔用的「｜」照旧
+    expect(cleanDoc('# x\n\n- 略释：表中虚奎毕总在子辰申时。\n  （验：时禽每 4 时辰前进 48 ≡ 20 ≡ −8 宿，相差 8 宿。）\n', {}, K)).not.toMatch(/验：|≡/);
+    expect(cleanDoc('# x\n\n- 推法：月将加亥减贵人支（验：申+10=午）。\n', {}, K)).toContain('申+10=午');
+  });
+  it('一节里小标题多、段数也多的，节里再折一层；小节之前的话、不大的节不折', () => {
+    const big = ['## 甲', '开头的话', ...Array.from({ length: 80 }, (_, i) => `### 条${i}\n\n第${i}条的话`), '## 乙', '### 子', '话', '## 丙', '话'].join('\n\n');
+    const blocks = parseMarkdown(big);
+    const fold = foldSections(blocks)!;
+    const sub = foldSub(blocks, fold);
+    expect(fold.level).toBe(2);
+    expect(sub[0]).toBe(-1); // 节标题
+    expect(sub[1]).toBe(-1); // 小标题之前的话
+    expect(sub[2]).toBe(2); // 头一个小标题管自己
+    expect(sub[3]).toBe(2); // 和它下面的话
+    expect(sub.slice(blocks.findIndex((b) => b.t === 'h' && b.text === '乙'))).toEqual([-1, -1, -1, -1, -1]); // 小的节不再折
+    const { container } = render(<Markdown src={big} path="dianji/x.md" links={{ resolve: () => null }} />);
+    const top = container.querySelector('details.dj-sec')!; // 头一节默认打开
+    expect(top.querySelectorAll(':scope > details.dj-sub')).toHaveLength(80);
+    expect(top.querySelectorAll(':scope > details.dj-sub[open]')).toHaveLength(0);
+    expect(top.textContent).toContain('开头的话');
+    expect(top.textContent).not.toContain('第3条的话');
+    const d = top.querySelectorAll<HTMLDetailsElement>(':scope > details.dj-sub')[3];
+    d.open = true; fireEvent(d, new Event('toggle'));
+    expect(top.textContent).toContain('第3条的话');
+  });
+});
+describe('表格里的干支日：能点的范围撑大（press-audit 报的 4 处）', () => {
+  it('不排成小格的也包一层，撑出来的那一圈垫在所有日子的字下面', () => {
+    const src = '| 月 | 吉日 |\n|--|--|\n| 正月 | 甲子、癸巳 丙寅 |';
+    const { container } = render(<Markdown src={src} path="dianji/B018.md" links={{ resolve: () => null }} gz />);
+    const run = container.querySelector('td > span.dj-gz-run');
+    expect(run?.textContent).toBe('甲子、癸巳 丙寅');
+    expect(run?.querySelectorAll(':scope > a.dj-gzday')).toHaveLength(3);
+    // 那一圈在外面那层自己的叠放次序里垫底（z-index -1），后一个日子的字压在前一个的圈上面
+    expect(css).toMatch(/:is\(\.dj-gz-run, \.dj-day-grid\) \{ isolation: isolate; pointer-events: none; \}/);
+    expect(css).toMatch(/> a\.dj-gzday \{ position: relative; pointer-events: auto; \}/);
+    expect(css).toMatch(/\.dj-gz-run \{ display: block; \}/); // iPhone：行内的一层那一圈点不着
+    expect(css).toMatch(/> a\.dj-gzday::after \{ content: ''; position: absolute; inset: -10px; z-index: -1; \}/);
+  });
+});
+
+describe('行首的开括号顶到左边线、时辰名不拆（line-start 三档查出来的）', () => {
+  const md = (src: string) => render(<Markdown src={src} path="dianji/x.md" links={{ resolve: (p) => `#/x?${p}` }} />).container;
+  it('折起的节标题：开括号前补的半格在不拆的块外面（收进前一块），不跟着括号折到下一行', () => {
+    const big = ['## 三、祈福还愿日期（许真君日期）', ...Array.from({ length: 160 }, (_, i) => `第${i}段`), '## 乙', '话', '## 丙', '话'].join('\n\n');
+    const h = md(big).querySelector('details.dj-sec > summary h3')!;
+    expect(h.textContent).toBe('三、祈福还愿日期（许真君日期）');
+    const open = [...h.querySelectorAll('.pq-l')].find((x) => x.textContent === '（')!;
+    expect(open.parentElement!.className).toBe('alm-nw');
+    expect(open.previousElementSibling).toBeNull(); // 括号是它那一块的头一个，前面没有补的半格
+    const pad = h.querySelector('.zw.zh')!;
+    expect(pad.parentElement).not.toBe(open.parentElement); // 半格在前一块里
+    expect(pad.parentElement!.textContent).toBe('祈福还愿日期');
+  });
+  it('原句『…』：前面是字的补半格再收，半格在原句那一块外面；前面是标点的只收；一段话打头的记段首', () => {
+    const a = md('经文里写作『兩隅相拄而立』，后人改了。\n');
+    const y = a.querySelector('.dj-yuan')!;
+    expect(y.textContent).toBe('『兩隅相拄而立』');
+    expect(y.firstElementChild!.className).toBe('pq-l');
+    // 补的半格和前一个字包成不拆的一小块：不会单独掉到下一行行首
+    const g = y.previousElementSibling!;
+    expect(g.className).toBe('alm-nw');
+    expect(g.textContent).toBe('作');
+    expect(g.lastElementChild!.className).toBe('zw zh');
+    const b = md('受惊恐。『有所驚恐，喘出於肺』是原话。\n').querySelector('.dj-yuan')!;
+    expect(b.firstElementChild!.className).toBe('pq-l');
+    expect(b.parentElement!.querySelector('.zw.zh')).toBeNull();
+    const c = md('『四時五臟，病隨五味所宜也』是这一篇的话。\n').querySelector('.dj-yuan')!;
+    expect(c.firstElementChild!.className).toBe('pq-l pq-0');
+    expect(c.parentElement!.tagName).toBe('P');
+    expect(css).toMatch(/> :is\(\.dj-yuan, a, code\):is\(:first-child, br \+ \*\) > \.pq-0:first-child/);
+  });
+  it('原句、链接里面的开括号同样收（『凝泣（澀）』超大字时「（」折到行首）；检索标亮时字不丢', () => {
+    const y = md('注里说『凝泣（澀）』两个字。\n').querySelector('.dj-yuan')!;
+    expect(y.textContent).toBe('『凝泣（澀）』');
+    expect([...y.querySelectorAll('.pq-l')].map((x) => x.textContent)).toEqual(['『', '（']);
+    expect(y.querySelector('.zw.zh')).not.toBeNull(); // 里面那个「（」前面补半格
+    const link = md('详见[《协纪辨方书》卷五（义例三）](B007.md)一篇。\n').querySelector('a')!;
+    expect(link.textContent).toBe('《协纪辨方书》卷五（义例三）');
+    expect(link.firstElementChild!.className).toBe('pq-l');
+    expect(link.previousElementSibling!.textContent).toBe('见');
+    expect(link.previousElementSibling!.lastElementChild!.className).toBe('zw zh');
+    const hit = render(<Markdown src={'注里说『凝泣（澀）』两个字。\n'} path="dianji/x.md" links={{ resolve: () => null }} terms={['凝泣']} />).container.querySelector('.dj-yuan')!;
+    expect(hit.textContent).toBe('『凝泣（澀）』');
+    expect(hit.querySelector('mark')!.textContent).toBe('凝泣');
+  });
+  it('时辰名连后面一个标点不拆；「时辰」「时候」不算', () => {
+    const c = md('平常办事挑辰时、巳时、未時都可以，子时辰光不算，这个时候也不算。\n');
+    const nw = [...c.querySelectorAll('.alm-nw')].map((x) => x.textContent);
+    expect(nw).toEqual(expect.arrayContaining(['辰时、', '巳时、', '未時']));
+    expect(nw.some((t) => /子时|时候/.test(t ?? ''))).toBe(false);
+    expect(c.textContent).toContain('平常办事挑辰时、巳时、未時都可以，子时辰光不算');
+  });
+  it('数字、时辰名前面紧挨的开括号跟它包在一块（《鳌头通书大全》「「四十七年…」打头的引号顶不到左边线）', () => {
+    const li = md('- 「四十七年」是康熙四十七年。\n').querySelector('li')!;
+    expect(li.textContent).toBe('「四十七年」是康熙四十七年。');
+    const first = li.firstElementChild!;
+    expect(first.className).toBe('alm-nw');
+    expect(first.textContent).toBe('「四十七');
+    expect(first.firstElementChild!.className).toBe('pq-l pq-0'); // 段首：公共样式把这一块顶到左边线
+    expect(li.firstChild).toBe(first); // 前面没有单留一个「「」
+    const mid = md('- 书里写的（十二）是月份，「申时」是时辰。\n').querySelector('li')!;
+    expect(mid.textContent).toBe('书里写的（十二）是月份，「申时」是时辰。');
+    const nw = [...mid.querySelectorAll('.alm-nw')].map((x) => x.textContent);
+    expect(nw).toEqual(expect.arrayContaining(['的', '（十二）', '「申时']));
+    expect([...mid.querySelectorAll('.alm-nw')].find((x) => x.textContent === '的')!.lastElementChild!.className).toBe('zw zh');
+  });
+  it('开括号前面隔着空格的（原文拿空格当句读）、「数字 量词（」：括号到行首也顶得到边', () => {
+    const a = md('與黃道日并行黃道方則不避孤虛 《萬年曆》二月寅日為兵吉。\n').querySelector('p')!;
+    expect(a.textContent).toBe('與黃道日并行黃道方則不避孤虛 《萬年曆》二月寅日為兵吉。'); // 空格还在
+    const nw = [...a.querySelectorAll('.alm-nw')];
+    expect(nw.find((x) => x.textContent === '虛 ')!.lastElementChild!.className).toBe('zw zh'); // 空格、补的半格跟着前一个字
+    expect(nw.find((x) => x.textContent === '《萬年曆》')!.firstElementChild!.className).toBe('pq-l');
+    const b = md('太公 72 局，张良 18 局（阳九、阴九）。\n').querySelector('p')!;
+    expect(b.textContent).toBe('太公 72 局，张良 18 局（阳九、阴九）。');
+    expect([...b.querySelectorAll('.alm-nw')].map((x) => x.textContent)).toContain('18 局（阳'); // 括号在块中间，到不了行首
+  });
+  it('一段话打头就是加粗的书名：记段首、由样式顶格；前面有字的照句中的办', () => {
+    expect(md('- **《鲁班经》**：开门的尺寸。\n').querySelector('li > b .pq-0')).not.toBeNull();
+    const c = md('- 详见 **《鲁班经》**：开门的尺寸。\n').querySelector('li > b')!;
+    expect(c.querySelector('.pq-0')).toBeNull();
+    expect(c.querySelector('.pq-l')).not.toBeNull();
+    expect(css).toMatch(/> b:is\(:first-child, br \+ \*\) > :is\(\.pq-0, \.alm-nw:has\(> \.pq-0:first-child\)\):first-child/);
+    expect(css).toMatch(/\.dj-row-label > :is\(\.pq-0/);
+    // 「十四」：数字块外面又被包了一层
+    const td = md('| 日 | 说 |\n|--|--|\n| 「十四」 | 这一天的话写在这里比较长一些 |\n').querySelector('td')!;
+    expect(td.textContent).toBe('「十四」');
+    expect(td.querySelector('.pq-0')).not.toBeNull();
+    expect(css).toMatch(/> \.alm-nw:is\(:first-child, br \+ \*\) > \.alm-nw:first-child:has\(> \.pq-0:first-child\)/);
+  });
+  it('<br> 后面另起的一行、反引号里的说明、上一篇下一篇的篇名：开括号同样管到', () => {
+    // 表格格子里的 <br>：后一行开括号打头，记行首
+    const td = md('| 名 | 说 |\n|--|--|\n| 甲乙 | 头一行的话<br>「大不宜」是书里的原话，后面还有一些字 |\n').querySelectorAll('td')[1];
+    expect(td.textContent).toBe('头一行的话「大不宜」是书里的原话，后面还有一些字');
+    const head = td.querySelector('br')!.nextElementSibling!;
+    expect(head.className).toBe('pq-l pq-0');
+    expect(head.textContent).toBe('「');
+    // 段落里的换行（一行一次 tidy）：样式认 br 后面那一块
+    expect(css).toMatch(/> br \+ \.tw > :is\(\.pq-0, \.alm-nw:has\(> \.pq-0:first-child\)\):first-child/);
+    expect(css).toMatch(/> br \+ :is\(\.pq-0, \.alm-nw:has\(> \.pq-0:first-child\)\)/);
+    const code = md('忌：`七元大败煞（「大不宜」「凶曜不须为」）`。\n').querySelector('code')!;
+    expect(code.textContent).toBe('七元大败煞（「大不宜」「凶曜不须为」）');
+    expect([...code.querySelectorAll('.pq-l')].map((x) => x.textContent)).toContain('（');
+    expect(view).toContain('{tidy(prev.title, 6, true)');
+    expect(view).toContain('{tidy(next.title, 6, true)}');
+  });
+  it('检索页：总数那句、相关词那句、书名、表格摘要都过折行和标点的那一道；摘要里的时辰名不拆', () => {
+    expect(view).toContain('{tidyUser(`「${q}」${fb || ff ?');
+    expect(view).toContain('{tidyUser(`查「${h.word}」也可试试这些相关词（点一下改搜）：`)}');
+    expect(view).toContain("<span>{tidy('古书里多用两三个字的老说法，"); // 弹性盒里：话外面包一层
+    expect(view).toContain('{squeeze(hits[0].book)');
+    expect(view).toContain('{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}');
+    expect(view).toMatch(/x\.split\(SHI_RUN\)/);
+    expect(view).toContain('{tidyUser(/》$/.test(p.title) ?'); // 首页「按事先读」的篇名
+    expect(css).toMatch(/\.dj-books a > span > \.tw:first-child > :is\(\.pq-0, \.alm-nw:has\(> \.pq-0:first-child\)\):first-child/);
+  });
+});

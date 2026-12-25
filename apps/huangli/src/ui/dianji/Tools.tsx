@@ -515,7 +515,7 @@ function BookEntries({ entries }: { entries: BookEntry[] }) {
     <>
       {entries.map((e) => (
         <section key={e.book} className="pro-card">
-          <h3>{e.book}<small>{tidy(e.title)}</small></h3>
+          <h3>{tidy(e.book)}<small>{tidy(e.title)}</small></h3>
           {e.plain && <p className="dj-lead">{tidy([<b>白话</b>, "：", e.plain])}</p>}
           {e.lines.length > 0 && <details className="dj-about dj-book-lines" open={!e.plain}>
             <summary>{tidy(["看", e.book, "的", foldName(e)])}</summary>

@@ -183,6 +183,16 @@
 | 选日子 | 搜索认老黄历上的用事名（嫁娶、会亲友、订盟、作灶……），结果行先说这个词是什么、在这里看哪一件 | `domain/eventSearch.ts`、`ui/common.tsx` |
 | 今日 | 「今天对你」四格名字固定：和人、办事、花钱、出门；右边的「›」落在同一条线上 | `domain/forMe.ts`、`redesign.css` |
 | 典籍首页 | 「《历学会通》收在《选择》卷五，在这里读」自己一段（`.pro-intro.dj-intro-2`） | `ui/dianji/DianjiView.tsx`、`redesign.css` |
+| 全站 | 新 `tidyWords(text)`：显眼的短句（一两行、字大的）按词不拆，虚字「也、不、就、另」跟着后面的词；长段落别用（行尾会参差）。现在用在今日页头一句、节俗那句。答案卡的大字、推算结果的大字要用就直接换 | `ui/tidy.tsx`、`ui/AlmanacLeaf.tsx` |
+| 全站 | 单个时辰名（子时…亥时）不拆两行，进了 `tidy` 的词表 | `ui/tidy.tsx` |
+| 今日 | 标签（`.leaf-tags > button > span`）行距定 1.4；「月历」小框 `min-height: 26px` | `redesign.css`、`ui/r10-today.css` |
+| 全站 | 行首开括号顶格的规则名单加了 `dt`、`h1`、`figcaption`；自己的特别结构（`.dj-ph`、标签表）写在按需加载的样式里，别往 `redesign.css` 加 | `redesign.css`、`ui/dianji/toolResults.css` |
+| 全站 | 一句话别直接放进弹性盒：每段字、每个排版小块会各成一格，被 gap 撑开。整句外面包一层 `span` | `ui/ProView.tsx`（「相同点（2）」） |
+| 全站 | 新 `NwFit`：带括号的一长块平常不拆，窄到放不下时只在括号前、逗号后折 | `ui/tidy.tsx`、`ui/common.tsx`、`ui/pro.css` |
+| 日课单 | 核对单只多出一点时收行距少印一页：看不见的框里照打印样式量，量不出就不收 | `ui/printFit.ts`、`ui/pro.css` |
+| 选日子 | 做七、忌日专页：底下「看这天的宜忌 ›」；`NextThing` 新可选参数 `noCal` | `ui/OwnDays.tsx`、`ui/PickView.tsx`、`ui/NextThing.tsx` |
+| 检查 | 新脚本 `e2e/word-split.cjs`（词从中间折；`CHECK=1` 时显眼的大字一处不许有）；`e2e/line-start.cjs` 加 `HTML=1`、加查「各成一格」 | `e2e/` |
+| 检查 | `e2e/typo-audit.cjs`：`W<360` 时认 14 号字、高 44 的事项格子和「今天」按钮；320、402 两档现在都「都合规矩」 | `e2e/typo-audit.cjs` |
 | 检查 | 新脚本 `e2e/line-start.cjs`（行首开括号、行中贴字、引号短词拆行）；`e2e/press-audit.cjs` 加 `RESULTS=1` 连结果页的按钮一起量 | `e2e/` |
 | 选日子 | 搜索到得了每一样推算：搜名字或常说的叫法（论日、迎亲、灶口、水路、犯关……）给一条「推算 › ××」；对上了事项的，事在前、推算另给一条 | `domain/eventSearch.ts`、`domain/searchAsk.ts` |
 | 全站 | 排版用的小 span（`.pq-l`、`.pq-r`、`.zw`）一律 `display/font/color` 跟父元素，旧的「后代 span」宽选择器改不到它们（原来「（周日）」的开括号小一号、偏灰；图例里「（」会留在行尾）。新写样式别再用 `某块 span { … }`，写清是哪一层 | `redesign.css`、`almanac.css` |
@@ -197,6 +207,9 @@
 | 今日（App，头一天） | 「要不要每天说一声」收成一行：话＋「好」「不用」，高 36；照来的钟点问早上或晚上那句。按钮样子高 34、能点 44（`::after`） | `ui/TodayExtras.tsx`、`ui/ForMe.css` |
 | 今日 | 「白天的好钟点过了…查看明天」480 宽以下都并排一行（原来 390 以下分两行）；长句里的时辰名连顿号不拆 | `redesign.css`、`ui/TodayView.tsx` |
 | 全站排版 | 括号前的半格收进前一块（`tuck()`）；只带 `alm-nw` 的块和排版小 span 一律跟父元素（防旧的「后代 span」选择器）；叠成两行的清单说明写 `1 / span 2` 不写 `1 / -1` | `ui/tidy.tsx`、`redesign.css`、`ui/pick.css` |
+| 选日子 · 忌日、做七、辞职、年后开工 | 四页的抬头和别的事一样（大标题＋「更换事项」）；忌日、做七的卡里写农历、第几周年、还有几天、备什么；辞职、年后开工定好后用同一张盖「定」字的卡 | `ui/OwnDays.tsx`、`ui/PickView.tsx`（`ownHead`）、`ui/next.css` |
+| 选日子 · 婚嫁 | 没选生肖时头一句先请人选，「去选生肖」带到上面两个框 | `ui/AlmanacLeaf.tsx` |
+| 清单行 | `.next-steps li` 改成可换行的弹性盒：左边不到 7 个字宽，右边的日子落到下一行 | `ui/next.css` |
 | 分享图 | 折行按词（系统分词），不多占行；方位词整块 | `domain/shareImage.ts` |
 | App（iPhone） | 内购取插件的写法改了（别把 Capacitor 插件对象直接从 async 函数返回）；没允许通知的那句带「打开手机设置」；App 里不提约合当地价、不出现三样没上架的推算；推算首页「常用」四项 | `services/store.ts`、`ui/RemindView.tsx`、`ui/DianjiView.tsx` 等，见 `docs/ios/SIM-CHECK.md` 第五节 |
 | 检查 | `e2e/line-start.cjs` 加 `RESULTS=1`（连推算结果页、日课单）和时辰名拆行；`e2e/app-serve.cjs`、`app-walk.cjs`、`app-flows.cjs`（本机仿原生壳走 App 构建）；`e2e/result-share.cjs` | `e2e/` |

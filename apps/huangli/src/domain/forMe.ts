@@ -337,6 +337,8 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
 }
 const BUY = /买|礼物|添/;
 const sameDay = (s: string) => s.replace(/明天|这天/g, '今天');
+/** 这位今天四格会写到的短句，连备的那句：两位里的另一位同一天都不重（N04-9、N03f-3）。 */
+export const saidOf = (f: ForMe | null | undefined): string[] => f?.items.flatMap((x) => [x.say, ...(x.alt ? [x.alt] : [])].map(shortSay)) ?? [];
 /** 小格里写哪一句：同一屏的首句（said，晚上是顶上「明天…」那行）已经一字不差引了这一格的，换备的那句，一屏不写两遍（N03f-3）。 */
 export const cellSay = (x: Item, said = ''): string => (x.alt && sameDay(said).includes(`：${sameDay(shortSay(x.say))}`) ? x.alt : x.say);
 /** 首屏小格里的短句，最多 11 个字；整句和原文点开看。 */

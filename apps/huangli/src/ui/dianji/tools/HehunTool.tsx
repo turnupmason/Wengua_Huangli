@@ -295,7 +295,7 @@ export default function HehunTool() {
         {/* 第十轮 p24-10：男方、女方各一块，标题写在上面，填到一半分得清 */}
         <section className="hh-who pro-wide"><h3>男方</h3>
         <Bad at={at('md')}><BirthInput label="男方出生日期" value={form.md} onChange={(v) => set({ md: v })} /></Bad>
-        <label>男方出生时刻（选填）<DateBox type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /><TimeZh t={form.mt} /></label>
+        <label><span>{tidy('男方出生时刻（选填）')}</span><DateBox type="time" value={form.mt} onChange={(e) => set({ mt: e.target.value })} /><TimeZh t={form.mt} /></label>
         <BadTime t={form.mt} />
         {/* 第九轮 T5（m5-R3）：填的时候就提示立春出生（和「我家」同一句），不等算完 */}
         {isLichunDay(form.md) && !form.mt && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('男方'))}</p>}
@@ -303,7 +303,7 @@ export default function HehunTool() {
         </section>
         <section className="hh-who pro-wide"><h3>女方</h3>
         <Bad at={at('fd')}><BirthInput label="女方出生日期" value={form.fd} onChange={(v) => set({ fd: v })} /></Bad>
-        <label>女方出生时刻（选填）<DateBox type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /><TimeZh t={form.ft} /></label>
+        <label><span>{tidy('女方出生时刻（选填）')}</span><DateBox type="time" value={form.ft} onChange={(e) => set({ ft: e.target.value })} /><TimeZh t={form.ft} /></label>
         <BadTime t={form.ft} />
         {isLichunDay(form.fd) && !form.ft && <p className="dj-lead pro-wide">{tidy(LICHUN_NOTE('女方'))}</p>}
         <BirthPlace again who="女方" date={form.fd} time={form.ft} tz={form.fz} onTz={(v) => set({ fz: v })} />
