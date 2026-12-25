@@ -389,7 +389,6 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 /* 「和你家的配合」各行不再跟着卡片底色变绿或变红（n4 B3：坏消息是绿字；m3：大凶卡里「有利」也是红字）。
    PickView 给各行加上 is-warn／is-good／is-bad 后按下面上色：△ 琥珀，✕ 红，✓ 绿；没加之前一律中性字色。 */
 /* 全年视图「只看周末」：原生 13×13 复选框放大（n4） */
-.alm-year-wk input { width: 22px; height: 22px; accent-color: var(--zhu-bg); }
 /* 放大字号时候选列表改上下排，文字栏不只剩五六个字宽（L-03） */
 html:is([data-fs='2'], [data-fs='3']) .alm-list button { grid-template-columns: 3em minmax(0, 1fr); }
 html:is([data-fs='2'], [data-fs='3']) .alm-list .seals { grid-column: 2; grid-auto-flow: column; justify-content: start; justify-items: start; }
@@ -509,7 +508,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .alm-jia-eight button.none { white-space: normal; line-height: 1.4; padding-top: 6px; padding-bottom: 6px; text-align: center; }
 /* L-15：「家有孕妇」「是店铺」勾选框和文字放一行，框不单独占一行 */
 .app :is(.alm-jia-body label.alm-jia-check, .alm-jia-place label.alm-jia-small) { display: flex; align-items: center; gap: 10px; min-height: 44px; line-height: 1.6; padding-block: 4px; }
-.app :is(.alm-jia-check, .alm-jia-place .alm-jia-small) input[type='checkbox'] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--zhu); }
 /* L-03：下拉框默认按最长选项定宽（「1901年（最早能查）」「12月」），箭头离字远近不一。外面包一层，用看不见的同字号副本按当前这一项撑宽，下拉框铺满 */
 .alm-ymsel { position: relative; display: block; }
 .alm-ymsel > select { position: absolute; inset: 0; width: 100%; }
