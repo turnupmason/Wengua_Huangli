@@ -2,7 +2,7 @@
  * 「把选定日期告诉家人」：分享文字。只用已算出的结果，不另加判断。
  */
 import { noHourDay, tipOnly, yearWide, LATE_RE, isGood, tierWord, menXiang, tierOf, tzDiffSay, type AlmanacJudgedData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
-import { mingSay, FEN_ZUO, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
+import { mingSay, FEN_ZUO, SIXTY, aotouTitou, isDaliyue, isInternal, minnanJi, noDownFix, plainCaution, zangChongSay, plainXz, plainYxj, plainVotes, plainZonghe, tierTrace, titaiNoteShown, oneVoice, taishenPlain } from './plain';
 import { dropSaid, say, sayLite } from './say';
 import { afterLabel, bannedHours, clockGap, bestHours, noRec, xphFallback, xphSay, guSuName, heAlso, hourLabel, isDayHour, jieTag, recLabel, usableWhenNone, windowText } from './hourSay';
 import { bestCaution, dayTags } from './rank';
@@ -207,7 +207,7 @@ export function tierLine(j: AlmanacJudgedData, o: { single?: boolean; owners?: R
     const person = ks.filter((k) => !place.includes(k));
     // fix16 B2-09（r2·x1）：「空亡」朋友看不懂，带半句白话（和详情 plain 同一说法）；第八轮 T1：说成一句人话（「这天是我出生年的空亡日」），不说「和我的配合：」
     const who = o.single || /^(新人|孩子|过世的人|主祭的人)$/.test(jw) ? jw : '家里人';
-    const own: Record<string, (w: string) => string> = { 空亡日: (w) => `这天是${w}出生年的空亡日（古书说办事容易落空）`, '小有不利（四煞日）': (w) => `这天是${w}的四煞日`, 羊刃日: (w) => `这天是${w}的羊刃日`, 正面相冲: (w) => `这天和${w}正面相冲`, 相冲: (w) => `这天和${w}的生肖相冲`, 相刑: (w) => `这天和${w}的生肖相刑`, 这个月相冲: (w) => `这个月和${w}的生肖相冲` };
+    const own: Record<string, (w: string) => string> = { 空亡日: (w) => `这天是${w}出生年的空亡日（老书算小不利）` /* 和详情那句同一说法（plainXz） */, '小有不利（四煞日）': (w) => `这天是${w}的四煞日`, 羊刃日: (w) => `这天是${w}的羊刃日`, 正面相冲: (w) => `这天和${w}正面相冲`, 相冲: (w) => `这天和${w}的生肖相冲`, 相刑: (w) => `这天和${w}的生肖相刑`, 这个月相冲: (w) => `这个月和${w}的生肖相冲` };
     // D-0037 Q8 a（创始人 2026-12-19）：不利的点名是谁（「这天是爸爸出生年的空亡日」），好的仍写「和我家很合」
     const mine = l.flatMap((x) => (own[kOf(x)] ? [own[kOf(x)](who === '家里人' ? personOf(x, o.owners) || who : who)] : []));
     const rest = person.filter((k) => !own[k]);
@@ -431,12 +431,10 @@ export const heedPlain = (t: string, grave = false) => {
  * 「时辰不要选 X 时」几条合成一句（第三轮 F-35；第六轮回归 C-04：同一个时辰只写一次，名目合在括号里）。
  * fix16 B1-15：分享、复制文字和详情同一句（以前分享逐条「按《剋择讲义》……已有丑，时辰不要选巳时……；按《剋择讲义》……已有丑……」）。
  */
-/** 第八轮 R13-1（k14）：六十女时辰的名目，分享、详情里说白话（转给家人看得懂）。 */
-const SIXTY_SAY: Record<string, string> = { 夫星绝墓死: '老书说对丈夫不利', 反目: '老书说夫妻失和', 箭刃: '老书说不吉', 天嗣绝墓死: '老书说对子嗣不利', 河上翁杀: '老书说对公公不利' };
 /** who：安床、安灶看的是女方（女主人），婚嫁看新娘（第八轮 T6.2：几条合成一句，名目只说白话）。 */
 export function hourBanSay(texts: string[], who = '新娘'): string {
   const ms = texts.map((c) => HOUR_BAN.exec(c)).filter((x): x is RegExpExecArray => !!x);
-  return ms.length ? `这天时辰不要选${[...new Set(ms.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(ms.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? guSuName(z) : SIXTY_SAY[x[2]] ?? x[2]) /* fix16 C1-08：说是孤辰还是寡宿；第八轮 R13-1：别的名目说白话 */))].join('、').replace(/、老书说/g, '、') /* 第九轮 X5（z5-A2）：「老书说」只说一次 */}）`).join('、')}（按《剋择讲义》看${who}的出生年）` : '';
+  return ms.length ? `这天时辰不要选${[...new Set(ms.map((x) => x[1]))].map((z) => `${z}时（${[...new Set(ms.filter((x) => x[1] === z).map((x) => (x[2] === '孤辰寡宿' ? guSuName(z) : SIXTY[x[2]] ?? x[2]) /* fix16 C1-08：说是孤辰还是寡宿；第八轮 R13-1（k14）：别的名目说白话，转给家人看得懂 */))].join('、').replace(/、老书说/g, '、') /* 第九轮 X5（z5-A2）：「老书说」只说一次 */}）`).join('、')}（按《剋择讲义》看${who}的出生年）` : '';
 }
 /** 分享的「要留意」一句（旧名，测试与图沿用）。 */
 export function shareHeed(j: AlmanacJudgedData, why: string[], owners?: Record<string, string>, single?: boolean): string {

@@ -20,6 +20,7 @@ import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { guiyueDay, jumpDay, tipKind, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierWord, tierOf, tuiYiBu, type AlmanacBasisAnswer, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { bookHref } from '../domain/dianji';
+import { chunCount, GUA_NIAN, lunarYearOf } from '../domain/guaNian';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { bigAvoid, lunarMd } from '../domain/familyDays';
 import { fewCompare, fewDays, lightest, sharedSpan } from '../domain/fewDays';
@@ -674,6 +675,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   useEffect(() => { if (initial.cert !== undefined) writeLocal('huangli.lingzheng', initial.cert || null); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 首页「接着看」跟着这回开的是哪件
   const setLz = (v: boolean) => { setLz0(v); writeLocal('huangli.lingzheng', v || null); if (v) setWkOnly(false); /* 第十轮复测 p13-N3：和「只看周末」只能选一个 */ };
   const cert = event === 'jiaqu' && lz;
+  const noChun = event === 'jiaqu' && chunCount(lunarYearOf(`${month}-15`)) === 0;
   // 第十轮复测 p13-N1、p24-N1：免费预告、往后最近、全年天数都由服务器按同一条只数工作日
   const certWd = cert ? holRegion || 'x' : undefined;
   // 第十轮复测 p13-2：只是去领证的，页上就叫「领证」
@@ -2144,7 +2146,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {/* D-0021 第 20 点（B-06、F-18）：开业、签约写明时辰按哪一处排 */}
           {/* 第八轮 X2-4（z2、z3）：「我家」没有店铺时不再说「推荐时辰没有按大门朝向排」（签租房、买车合同用不着店门）；开业照旧说一句怎么加店铺 */}
           {event === 'kaiye' && !placeAsk && member && <p className="alm-src">{tidy('要按店铺（分店）的大门排推荐时辰，在「我家」的「另外的地方」加上店铺、勾「是店铺」就行；住家的朝向不用在这里。')}</p>}
-          {event === 'kaiye' && kaishi && <p className="alm-src">{tidy('过年开市：民间习俗正月初四到初八开市，各地不一（有的初五接财神）；这是习俗，不影响等级。')}</p>}
+          {event === 'kaiye' && kaishi && <p className="alm-src">{tidy('过年开市：民间习俗正月初四到初八开市，各地不一（有的初五迎财神）；这是习俗，不影响等级。')}</p>}
           {/* 第四轮 F-25、F-29（k4、k7）、F-27（k15）、F-57（k3）、F-71（k17）：这件事看的是哪一步、和别的事怎么配 */}
           {event === 'banjia' && <p className="alm-src">{tidy('要先装修再入住的，先在「室内装修」（楼房、旧房）或「破土动工」（新建、自建房）里定开工的日子，再挑之后的入宅日子。搬家当天要安床的，安床另看「安床」这件事，两件都合适的日子最好。')}</p>}
           {/* 第五轮 F-20：平常出门不用挑日子 */}
@@ -2204,7 +2206,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第五轮 F-12：页太长，说明折起来，日历往上提；怎么挑、大利月、合婚提示、长辈四块再收进一个折叠，首屏先见日历和结论 */}
             {/* 第十轮 p13-2：只是领证的，不列送亲、大利月这些 */}
             <details hidden={cert} className="alm-infoline alm-hun-more" open={eldersOpen || undefined}>
-            <summary><span>{coupleSame ? '改生肖、' : ''}{songqin.length ? '送亲、' : ''}怎么挑、大利月、合婚提示、<span className="alm-nw">家里长辈</span></span></summary>
+            <summary><span>{coupleSame ? '改生肖、' : ''}{songqin.length ? '送亲、' : ''}怎么挑、大利月、{noChun ? '寡年、' : ''}合婚提示、<span className="alm-nw">家里长辈</span></span></summary>
             {coupleSame && <div className="alm-couple-edit"><p className="alm-src">{tidy(coupleSame)}</p><div className="alm-couple-pick">{couplePicker}</div></div>}
             {/* 补做2（v4-U1、y1-A5）：送亲那句整年一样，收进这一个折叠（标题写明「送亲」），首屏先见日历 */}
             {songqin.map((w) => {
@@ -2226,6 +2228,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <p>{tidy(DALIYUE_NOTE)}</p>
               <p>{tidy("三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌，官修《协纪辨方书》不忌；碰上的好日子旁边标「闽台通书另有忌」。")}</p>
             </details>
+            {/* 第三十三批 9.06：2027、2029 这些农历年里没有立春，长辈会问「寡年能不能结婚」；只说明，不动等级 */}
+            {noChun && (
+              <details className="alm-infoline">
+                <summary><span>{tidy('有人说这一年是「寡年」，能结婚吗')}</span></summary>
+                <p>{tidy(`能。${GUA_NIAN}`)}</p>
+              </details>
+            )}
             {/* 1.23.0（F-06）：《玉匣记》「无翁姑或父母者不忌」；措辞温和、放在折叠里 */}
             <details className="alm-elders" open={eldersOpen || undefined}>
               <summary><span>{tidy('家里长辈的情况（选填）')}</span></summary>
@@ -2718,7 +2727,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                       {/* 2026-12-17：同一等级只在第一行说「可以办，比上吉差一点」，后面的行看右边标签 */}
                       {(lateOf(f) || good.findIndex((g) => tierOf(g) === tierOf(f) && !lateOf(g)) === good.indexOf(f)) && <b className="v">{tidy(lateOf(f) ? `${tierOf(f)}，但${lateOf(f)}` : verdictOf(f))}</b>}
                       {/* 第五轮 A-44：「但另有不利」写出是什么；F-13：杨公忌加一句白话；F-26：台湾连假的周末不写成节日本身 */}
-                      <small>{tidy(["农历", f.lunarLabel, "，", f.ganzhi, "日", hol(f.date) && `，${holText(f.date, hol(f.date)!, holRegion === 'tw')}${event === 'qiyue' && !hol(f.date)!.work ? '，银行、房产局多半不办' : ''}` /* 审图 2026-12-21：假日接在干支后面；原来排在另起一行的书票之后，那一行以「，假日（春节）」开头 */, rowWhy(f, { cert, single: jia.single, owners, grave: zang }) && <><span className="sr">，</span><span className="alm-row">{tidy(yearCut(`${topWin(f)}${oneBook(f.zonghe, rowWhy(f, { cert, single: jia.single, owners, grave: zang }))}`), 6)}</span></>/* 第十轮 p09-5：每一行写自己的好处和谁说不宜，不再八行都是「也有书不太赞成」 *//* 书的票数另起一行：原来接在干支后用「·」连着，窄屏折行时「·」落在行首或行尾 */, f.zonghe?.why.some((w) => w.startsWith('杨公忌日，降一等')) && <b className="is-ygj">{/* 第十轮 p15-8、p40-4：另起一行，前面不留孤零零的句号 */ tidy(noDownFix(f)('杨公忌日（老说法里一年十几个不宜办大事的日子），已降一等'))}</b>])}</small>
+                      <small>{tidy(["农历", f.lunarLabel, "，", f.ganzhi, "日", hol(f.date) && `，${holText(f.date, hol(f.date)!, holRegion === 'tw')}${event === 'qiyue' && !hol(f.date)!.work ? '，银行、房产局多半不办' : ''}` /* 审图 2026-12-21：假日接在干支后面；原来排在另起一行的书票之后，那一行以「，假日（春节）」开头 */, rowWhy(f, { cert, single: jia.single, owners, grave: zang }) && <><span className="sr">，</span><span className="alm-row">{tidy(yearCut(`${topWin(f)}${oneBook(f.zonghe, rowWhy(f, { cert, single: jia.single, owners, grave: zang }))}`), 6)}</span></>/* 第十轮 p09-5：每一行写自己的好处和谁说不宜，不再八行都是「也有书不太赞成」 *//* 书的票数另起一行：原来接在干支后用「·」连着，窄屏折行时「·」落在行首或行尾 */, f.zonghe?.why.some((w) => w.startsWith('杨公忌日，降一等')) && <b className="is-ygj">{/* 第十轮 p15-8、p40-4：另起一行，前面不留孤零零的句号 */ tidy(noDownFix(f)('杨公忌日（老说法里一年十三天，不宜办大事），已降一等'))}</b>])}</small>
                       {/* fix16 B3-15（k6）：上一行已写「只有北京时间X（当地…）以后能用」的，这一行不再把钟点说一遍 */}
                       {KID_BANQUET.has(event) && f.zonghe?.back?.some((x) => x.startsWith('赤口日')) && <small className="is-jj">{tidy('赤口日，老书说不宜请客摆酒')}</small> /* 第十轮复测 p40-N3：和请客最相干的先写 */}
                       {jiaojieOf(f.date) && <small className="is-jj">{tidy(/当地这一整天都在交节以后/.test(jiaojieOf(f.date)) ? '' : /北京时间/.test(lateOf(f)) ? jiaojieOf(f.date).replace(/^(?:当地 ?\d+月\d+日 ?\d+:\d{2}（[^）]*）|(前一天)?北京时间 ?\d+:\d{2}(（[^）]*）)? ?)/, '那时') : jiaojieOf(f.date).replace(/：交节以后才按节气算\S+?，交节以前的时辰仍属\S+$/, '，挑时辰只看这以后的'), 6)}</small>}

@@ -10,6 +10,7 @@ import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, 
 import { pregnantOn, taishenDayHit, taishenHeed, taishenMonthWarn, taishenPrefer, taishenWarn, youshenPreg } from '../domain/taishen';
 import { ownersOf, animal, bySoon, soonSay, tidyHour, lastOffice, orderTitle, proHourLabel, proTime, swapZhu, siZhuClash, suDup, xzGoodTail, joinParen, doorSay, KE_TYPES, NEW_TYPES, chongHead, CHONG_DOWN_RE, OPTIONAL, WED_GAP, freePlan, HUN_YEAR_RE, hunYearOf, plusDays, yearWord, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing, MANY_COMMISSIONS, byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, famFor, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, chongClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText, importText, previewImport, forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, shaWait, shaYears, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText, deleteCommission, finalize, yearGzOf, finalizeProblems, pastKept, loadCommissions, neededInputs, newCommission, reprintNote, saveCommission, sheetTitle, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan, sameAsFinal, newYearDay, ghostMonth, sinkSame, sinkTier, benmingWho, fenjinPlaces, ZHENG_XIANG, topicOf, hasWang, hasFen, chengfuSpan, liChengfu, importDiff, zhengChong } from '../domain/pro';
 import { zuoqi } from '../domain/zuoqi';
+import { chunCount, GUA_NIAN, lunarYearOf } from '../domain/guaNian';
 import { COUPLE_WHO, oneParen, say, sayLite } from '../domain/say';
 import { shiftMonth } from '../domain/selection';
 import { dayGz as dayGzOf, isYang } from '../domain/ganzhi';
@@ -2432,6 +2433,13 @@ function ItemPanel({ freeDays, n, it, c, hourWho, follow: fo, bound, cap, retryP
               <small>{tidy("三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌；官修《协纪辨方书》不忌，只在每天的「留意」里提一句。")}</small>
             </details>
           )}
+          {/* 第三十三批 9.06：候选落在没有立春的农历年里（2027、2029……），「寡年」的说法讲一句；只说明，不动等级 */}
+          {it.ruleEvent === 'jiaqu' && good.some((d) => chunCount(lunarYearOf(d.date)) === 0) && (
+            <details className="pro-minnan">
+              <summary>{tidy('有人说这一年是「寡年」，能结婚吗')}</summary>
+              <small>{tidy(`能。${GUA_NIAN}`)}</small>
+            </details>
+          )}
           {lateBy > 0 && <p className="pro-why">{tidy(["单看「", shortLabel(it.label), "」，最好的是", md(alone!.date), "（", tierOf(alone!), "）；放在「", shortLabel(bound!.label), dated ? "」之后，最近能用的是" : "」之后，排第一的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"])}</p>}
           {hunYears.length > 0 && <p className="pro-why">{tidy(`先说一句：${hunDownSay(hunYears)}。`)}</p>}
           {taisui.length > 0 && <p className="pro-why">{tidy(["整年：", taisui.join('；'), "。"])}</p>}
@@ -2601,7 +2609,7 @@ function Compare({ onClose, choose, selected, a, b, xph, others, shown, tx, xzT,
   };
   // 去掉各自的日干支、日期再比（第三轮 y2：两天都在同一张吉日名单里，「共同理由」却写「无」）
   const key = ([m, x]: [Mark, string]) => m + x.replace(/[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]日/g, '').replace(/\d+月\d+日/g, '');
-  // 补做2（v11-T2）：周堂值翁、值姑（公婆回避）放进比较，紧挨「河上翁杀（对公公不利）」这类讲公婆的一条，不分两处说
+  // 补做2（v11-T2）：周堂值翁、值姑（公婆回避）放进比较，紧挨讲公婆的那一条，不分两处说
   const ztAdd = (d: Judged, r: ReturnType<typeof linesOf>) => {
     const t = event === 'jiaqu' ? zhouTangText(d.date, couple?.noWengGu) : '';
     if (!/^周堂值[翁姑]/.test(t)) return r;

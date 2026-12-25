@@ -11,6 +11,7 @@ import { INTROS } from './toolIntro';
 import { tidy, tidyBook, tidyUser, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { commonAsk } from '../../domain/commonAsk';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
@@ -579,7 +580,7 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   // 每篇里先列正文句子，表格摘要排在后面
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
-  const notes = searchNotes(q);
+  const own = searchNotes(q), notes = own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
   const pick = ff === 'minsu' ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);

@@ -220,8 +220,10 @@ describe('表格', () => {
   });
   it('资料里那几张表每行格数和表头一样；没有只剩表头的空表', () => {
     const cells = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').length;
-    for (const [p, at] of [['dianji/B007-表.md', 6207], ['dianji/B007-表.md', 6241], ['dianji/B013-表.md', 11171], ['dianji/B085-表.md', 4771]] as const) {
-      const L = docs(p).split('\n');
+    // 按表头那一行找，不写死行号：表上面加一句话就会挪位
+    for (const [p, head] of [['dianji/B007-表.md', '| 日 | 部位 | 一云 |'], ['dianji/B007-表.md', '| 时 | 部位 | 一云 |'], ['dianji/B013-表.md', '|生年|10|20|30|40|50|60|70|80|90|'], ['dianji/B085-表.md', '|字|篇|拆法取象|断|']] as const) {
+      const L = docs(p).split('\n'), at = L.findIndex((l) => l.trim() === head) + 1;
+      expect(at, `${p} ${head}`).toBeGreaterThan(0);
       for (let i = at + 1; L[i]?.startsWith('|'); i++) expect(`${p}:${i + 1}:${cells(L[i])}`).toBe(`${p}:${i + 1}:${cells(L[at - 1])}`);
       expect(L[at + 1].trim().endsWith('|')).toBe(true);
     }
