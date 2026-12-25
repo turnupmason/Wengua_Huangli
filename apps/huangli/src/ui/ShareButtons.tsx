@@ -19,16 +19,20 @@ export function SharePreview() {
   const stopClose = useRef(() => {});
   useEffect(() => () => stopClose.current(), []);
   useEffect(() => {
+    // 画图那会儿按钮是灰的，焦点已经掉到页面上：记着最后停过的那一个，关了还给它（只用键盘的人不用从页首再走一遍）
+    let last: EventTarget | null = null;
+    const seen = (e: FocusEvent) => { last = e.target; };
+    document.addEventListener('focusin', seen);
     const on = (e: Event) => {
       const file = (e as CustomEvent<File>).detail;
-      back.current = document.activeElement;
+      back.current = document.activeElement === document.body ? last as Element | null : document.activeElement;
       setMsg('');
       const short = shortOf.get(file); // 第十一轮 r38-3：有短版的先出短版
       setShot({ file: short ?? file, url: URL.createObjectURL(short ?? file), long: short && file });
     };
     window.addEventListener(PREVIEW_EVENT, on);
     setPreviewReady(true);
-    return () => (window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
+    return () => (document.removeEventListener('focusin', seen), window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
   }, []);
   useEffect(() => {
     if (!shot) return;

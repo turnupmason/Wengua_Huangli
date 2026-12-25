@@ -299,8 +299,7 @@ export function BirthInput({ label, value, onChange, required, name, example = '
       ) : (
         <>
           {/* 第五轮 B-44：系统不给日期滚轮、变成文字框时，看得到要怎么填 */}
-          <DateBox type="date" aria-label={label} aria-describedby={zid} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example}`} required={required} onChange={(e) => onChange(e.target.value)} />
-          <ZhDate value={value} id={zid} />
+          <DateBox type="date" aria-label={label} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example}`} required={required} onChange={(e) => onChange(e.target.value)} />
         </>
       )}
     </div>
