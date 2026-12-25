@@ -2,7 +2,7 @@
 /** 第 33 批第 10 组「定好以后」之二：定好那张卡、从手机日历点回来。资料全是虚构的。 */
 import { fireEvent, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { yuxiajiLeaf } from '../server/yuxiaji';
+import { leafAnswer } from '../server/almanac';
 import { dropLabel, plus } from '../src/domain/familyDays';
 import { hourSay } from '../src/services/homePlan';
 import { keptSay } from '../src/ui/NextThing';
@@ -88,7 +88,7 @@ describe('换一天、发出去', () => {
   it('全年每个节：发出去的头一句，和收的人点开顶上那条灰的一样（14）', () => {
     let n = 0;
     for (let d = '2026-12-24'; d < '2027-12-31'; d = plus(d, 1)) {
-      const leaf = yuxiajiLeaf(d), open = festOpen(leaf);
+      const leaf = leafAnswer(d), open = festOpen(leaf);
       if (open) { n++; expect(todayShare(leaf).summary, d).toMatch(new RegExp(`^${open.slice(0, 6)}`)); }
     }
     expect(n).toBeGreaterThan(12);
