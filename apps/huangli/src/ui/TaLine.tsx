@@ -9,7 +9,7 @@ import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { dayGood } from '../domain/goodHours';
 import { sendWords } from '../domain/shareDelivery';
 import { shareBase } from '../domain/calendarShare';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { Together } from './Nexts';
 import { ShareButtons } from './ShareButtons';
@@ -51,7 +51,7 @@ export function TaLine({ on }: { on?: string }) {
   // 从「周日约小林正合适」那条提醒点进来，停在和小林那一块（16g-A）；日历里点回来、没存着的，先看上面那句
   useEffect(() => { if (/[?&]ta=1/.test(location.hash) && (r.data || (!ta && !/from=cal/.test(location.hash)))) document.querySelector('.ta-line, .ta-add')?.scrollIntoView?.({ block: 'center' }); }, [!!r.data]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时
   // 从日历「周末约学长」点回来，存的人被清掉了：说一声，能重新记（05d-2）
-  if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{tidy('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{withGo('日历里约的那位，这台手机上没存着了。再记一下，接着看你们俩')}</button>;
   if (!me || !ISO.test(me) || (!!ta !== !!on && !(just && ta))) return null; // 自己的生日还没填，先填自己的
   const away = outOn(day), mine = ownOn(day);
   if (on && away && !mine && !just) return null; // 人在路上，不叫今天见面（r35c-3）；刚加好的说回来再约（r35d-5）
@@ -79,7 +79,7 @@ export function TaLine({ on }: { on?: string }) {
   const bigCard = async () => { const { toolCardFile } = await import('./dianji/toolShare'), since = bigSince(today); return toolCardFile({ tool: cn(today), big: fest.replace(/^(?!在一起).*(?=在一起)/, '').replace('满 100', ' 100'), sub: /的/.test(fest) ? undefined /* 自己写的「爸妈的周年」，不是我们俩 */ : `${(meSide(jia) ? jia.nvName : jia.nanName)?.trim() || '我'}和${ta!.name}${since && `，从 ${cn(since)}起`}`, lines: ['往后也好好过。'], file: '好日子', qr: { url: `${shareBase()}#/today`, caption: '扫码看今天的日子' } }); };
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (
-    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? '没能存下来，请检查浏览器是否开了无痕模式。' : '写上怎么称呼和生日。'); }}>
+    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? NO_SAVE : '写上怎么称呼和生日。'); }}>
       {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); } }}>{n}</button>)}</div>}
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
@@ -93,7 +93,7 @@ export function TaLine({ on }: { on?: string }) {
   // 网页发不了提醒：往后六个周末各放一条，周四晚上 8 点响（r04）
   const weekends = async () => { const [a, b] = await Promise.all([forMeDays(me, today, 46, jia), forMeDays(ta!.birth, today, 46, {})]); return duoWeekends(a.map((x) => (outOn(x.date) ? { ...x, date: '' } : x)), b, ta!.name, undefined, bigDay).slice(0, 6).map((x) => ({ title: x.title, date: x.date, note: x.body, url: `${shareBase()}#/today?d=${x.date}&from=cal&ta=1`, quiet: true, eve: true as const, ahead: (Date.parse(x.date) - Date.parse(x.d)) / 864e5 })); };
   if (!ta && readAsk()['ta-off'] > plus(today, -30)) return null; // 刚去掉的，一个月内不再问（N31e-3）；「我的」里随时能加
-  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{tidy('看今天合不合适见 TA')}<span className="go" aria-hidden="true"> ›</span></button>;
+  if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{withGo('看今天合不合适见 TA')}</button>;
   // 只记着的收成一行，不占一整块（r21-30-4）
   if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}><b>{tidyUser(ta.name)}</b>只记着<span className="go" aria-hidden="true"> ›</span></button>;
   return (

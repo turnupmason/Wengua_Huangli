@@ -32,7 +32,8 @@ describe('官网新稿与 App 一致（N-02、N-04、N-07、N-11、N-12）', () 
     const kinds = NEW_TYPES.map((t) => KE_TYPES[t].label.replace(/日课$/, ''));
     // 第八轮 F18（D-0035「推荐 B」）：加丧事日课，七种
     expect(kinds).toHaveLength(7);
-    const li = body.match(/<li><b>([^<]+)<\/b>(.)种日课/)!;
+    // 第三轮：「丧事七种日课，」包成不拆的一块（<b>…宝宝、</b><span class="nw"><b>丧事</b>七种日课，</span>），先去掉 b、span 再找
+    const li = body.replace(/<\/?(?:b|span)\b[^>]*>/g, '').match(/<li>([^<]+?)(.)种日课/)!;
     expect(li[2]).toBe('七');
     for (const k of kinds) expect(li[1]).toContain(k);
     expect(body).toContain('家用版');

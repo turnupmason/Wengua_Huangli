@@ -50,8 +50,8 @@
 }
 /* 繁体：自带的两款衬线字体只有简体字形，换成繁体字体 */
 :root:lang(zh-Hant) {
-  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
-  --song-body: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
+  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
+  --song-body: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
   --sans: 'WenguaDot', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }
 /* 省流量、网慢时不下载两份中文字库，用手机自带的宋体（下面脚本定） */
@@ -60,7 +60,7 @@
   --song-body: var(--song);
 }
 :root[data-local-fonts]:lang(zh-Hant) {
-  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
+  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
 }
 
 </style>
@@ -95,6 +95,7 @@ a, button, summary, select { -webkit-tap-highlight-color: transparent; }
 img { display: block; max-width: 100%; height: auto; }
 .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 .nw { display: inline-block; } /* 短语不拆行 */
+#month-estimate > span, #estimate > span { white-space: nowrap; } /* 「约合人民币 ¥40」是脚本换的字，整句不拆 */
 a .nw { display: inline; white-space: nowrap; } /* 链接里的：下划线要连着画 */
 h1, h2, h3 { text-wrap: balance; } /* 标题不留一个字单独一行 */
 p, li, dd, summary { text-wrap-style: pretty; } @supports (font: -apple-system-body) { p, li, dd, summary { text-wrap-style: auto; } } /* 段尾不剩一个字；Safari 的 pretty 整段重排、右边空一截，只在 Chrome 等用 */
@@ -126,7 +127,7 @@ a.ml { display: inline-flex; align-items: center; min-height: 44px; text-decorat
 #move b { color: var(--ji); } #haircut b { color: var(--xiong); }
 /* 标签：会员、免费多少 */
 .chip { justify-self: start; align-self: start; display: inline-block; padding: 0 8px; border: 1px solid var(--rule-2); border-radius: 999px; font: 400 13px/1.6 var(--sans); color: var(--mo-2); white-space: nowrap; }
-.chip.free { border-color: var(--mo); color: var(--mo); font-weight: 600; } /* 绿只给宜、吉；免费用墨色 */
+.chip.free { border-color: var(--mo); color: var(--mo); font-weight: 600; } /* 绿只给宜、吉；免费用墨色。全页只这两种（第三轮定）：不花钱就用得到的（限量写在字上）和省钱的用这一种；要会员的用上面灰框细字那种 */
 /* 折叠：手机上先收起标了 data-mfold 的（页尾脚本），点标题展开；没有脚本时照旧展开 */
 .fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; }
 .fold > summary::-webkit-details-marker { display: none; }
@@ -169,7 +170,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .sn-in { display: flex; align-items: center; gap: 4px; min-height: 60px; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 .sn-brand { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; white-space: nowrap; }
 .sn-brand svg { flex: none; width: 22px; height: 24px; fill: var(--gold); }
-.sn-brand span { display: grid; }
+.sn-brand > span { display: grid; }
 .sn-brand b { font: 400 18px/1.2 var(--song); letter-spacing: .04em; } /* 标志：和公司站同一个，不进字号表 */
 .sn-brand small { font: 600 11px/1.4 var(--sans); letter-spacing: .1em; color: var(--gold); }
 .sn-links { display: flex; align-items: center; font: 15px/1.4 var(--song-body); color: var(--ya-2); white-space: nowrap; }
@@ -177,7 +178,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .sn-menu, .sn-zt { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: none; font: 15px/1.4 var(--sans); color: var(--ya); cursor: pointer; }
 .sn-menu[aria-expanded="true"] { background: #fff2; }
 .sn-zt { color: var(--ya-2); }
-.sn-zt span { display: inline-block; white-space: nowrap; padding: 0 8px; border: 1px solid #fff4; border-radius: 4px; }
+.sn-zt > span { display: inline-block; white-space: nowrap; padding: 0 8px; border: 1px solid #fff4; border-radius: 4px; }
 .sn-th { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ya-2); cursor: pointer; }
 .sn-th svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .sn-go { display: inline-flex; align-items: center; min-height: 44px; margin-left: 4px; padding: 0 16px; border-radius: 10px; background: var(--ya); color: #171f1d; font: 600 15px/1.3 var(--sans); white-space: nowrap; }
@@ -280,7 +281,7 @@ a:active, summary:active, button:active { opacity: .6; }
 .books8 li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .books8 b { font: 400 17px/1.4 var(--song); letter-spacing: .04em; }
 .books8 li > span { grid-column: 1; font: 14px/1.6 var(--sans); color: var(--mo-3); }
-.books8 i { grid-column: 2; grid-row: 1 / 3; max-width: 7em; font: normal 14px/1.5 var(--sans); color: var(--mo-2); text-align: right; }
+.books8 i { grid-column: 2; grid-row: 1 / 3; max-width: 8em; font: normal 14px/1.5 var(--sans); color: var(--mo-2); text-align: right; }
 .steps-box { margin-top: 20px; border-top: 1px solid var(--rule-2); }
 .steps-box .steps { margin-top: 4px; padding-bottom: 8px; }
 /* 三栏小条：上面一道金线，不编号、不套卡片 */
@@ -325,7 +326,7 @@ section.sec :is(.quote, .more a, .baishi, .feat, .tools a, .plan) { background: 
 section.sec.alt :is(.quote, .more a, .baishi, .feat, .tools a, .plan) { background: var(--xuan); }
 
 /* 推算 */
-.freebie { max-width: 34em; margin-top: 20px; border-top: 1px solid var(--rule-2); }
+.freebie { margin-top: 20px; border-top: 1px solid var(--rule-2); } /* 不限宽：单栏时和下面那张卡、上面的八部书名单一样宽，右边线对齐（原来限 34em，640–1023 宽时比卡窄一截） */
 .freebie div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); font: 15px/1.5 var(--sans); }
 .freebie dd { color: var(--mo-2); text-align: right; white-space: nowrap; }
 .feat { margin-top: 24px; padding: 0 16px 16px; border: 1px solid var(--rule-2); border-radius: 16px; }
@@ -360,7 +361,7 @@ section.sec.alt :is(.quote, .more a, .baishi, .feat, .tools a, .plan) { backgrou
 .pro figure { justify-self: center; width: min(100%, 440px); }
 .pro-zoom { position: relative; display: block; }
 .pro .shot { width: 100%; height: 320px; object-fit: none; object-position: right -20px top -24px; border-radius: 12px; border: 1px solid var(--rule-2); filter: saturate(.62) brightness(1.04); } /* 照原大露出右上一截，字才看得清；红降一档；整张点开看 */
-.pro-zoom span { position: absolute; right: 12px; bottom: 12px; padding: 0 16px; border-radius: 10px; background: var(--ya); color: #171f1d; font: 600 15px/44px var(--sans); }
+.pro-zoom > span { position: absolute; right: 12px; bottom: 12px; padding: 0 16px; border-radius: 10px; background: var(--ya); color: #171f1d; font: 600 15px/44px var(--sans); }
 .pro figcaption { margin-top: 8px; font: 13px/1.5 var(--sans); color: var(--mo-3); }
 
 /* 日子定了，替你记着 */
@@ -421,14 +422,13 @@ section.en-sec { padding-block: 8px; }
 .gfoot nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
 
 /* 标点挤压（页尾脚本 squeeze，做法同 App）：相邻两个全角标点收半个字；句中的开括号前补半格再收回，折到行首时顶到左边线。
-   Chrome 等认 text-spacing-trim 的自己会挤，只替它补「收尾标点接开括号」一种；不认的内核（iOS 的 Safari）由脚本包的 span 收 */
-@supports not (text-spacing-trim: normal) {
-  .pq-r:not(.pq-x) { margin-inline-end: -.5em; }
-  .pq-l { margin-inline-start: -.5em; }
-  .zh { padding-inline-start: .5em; }
-  .zh::before { content: '\200B'; }
-}
-@supports (text-spacing-trim: normal) { body { text-spacing-trim: trim-start; } .pq-x { margin-inline-end: -.5em; } }
+   各家浏览器同一套：Chrome 自己也会挤（text-spacing-trim），可不折行的块打头它不收、和这里收的又会叠在一起，所以关掉它 */
+body { text-spacing-trim: space-all; }
+.pq-r { margin-inline-end: -.5em; }
+:lang(zh-Hant) .pq-m { margin-inline-end: -.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
+.pq-l { margin-inline-start: -.5em; }
+.zh { padding-inline-start: .5em; }
+.zh::before { content: '\200B'; }
 
 @media (max-width: 359px) {
   .sn-in { padding: 0 8px; gap: 0; }
@@ -437,6 +437,7 @@ section.en-sec { padding-block: 8px; }
   .sample-day div { padding-left: 12px; }
 }
 @media (max-width: 339px) { .sn-brand { gap: 4px; } .ask-list a, .more a { font-size: 14px; } .ask-d { font-size: 20px; } } /* 一行四格：四个字的格子不顶边 */
+@media (max-width: 339px) { .books8 li { grid-template-columns: minmax(0, 1fr); } .books8 i { grid-column: 1; grid-row: auto; max-width: none; text-align: left; } } /* 《钦定协纪辨方书》和右边「和《诹吉》合一票」一行排不下：小字挪到下面 */
 /* 页面缩放到 150% 的手机（视口 250–299）：格子挨近些、字小一号；免费几项的名字和次数上下排；日期卡上下排。折叠标题旁的小字 320 以下让位给标题。再窄（175% 以上）改两格 */
 @media (max-width: 319px) { .fold-hint { display: none; } }
 @media (max-width: 299px) {
@@ -462,7 +463,10 @@ section.en-sec { padding-block: 8px; }
 }
 @media (min-width: 560px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 720px) {
-  .pro .shot { height: 440px; }
+  /* 两栏时样张占满右栏、和左栏一样高（原来 440 宽居中、440 高：1280 宽右边缩进 38、下面空 64，768 宽下面空 230）；左栏收起时不矮于 440。图照原大露出右上一截，栏高了就多露几行 */
+  .pro figure { justify-self: stretch; align-self: stretch; display: flex; flex-direction: column; width: auto; }
+  .pro-zoom { flex: 1; min-height: 440px; }
+  .pro .shot { position: absolute; inset: 0; height: 100%; }
   .lead { text-wrap: balance; } /* 宽屏上导语只两三行：各行差不多长，末行不剩两三个字 */
   .wrap, .sn-in { padding: 0 24px; }
   section.sec { padding: 64px 0; }
@@ -484,16 +488,26 @@ section.en-sec { padding-block: 8px; }
   .verdict p + p { min-height: 3.2em; }
   .looks-row { max-width: 1120px; margin: 28px auto 0; padding-inline: 24px; grid-auto-columns: minmax(0, 290px); gap: 0 40px; justify-content: space-between; }
   .trust:not(.duo-trust) { grid-template-columns: repeat(2, 1fr); gap: 24px; } /* 两栏：标题和旁边的小标签排得下一行；够宽（1280 起）才三栏 */
+  .trust.steps { grid-template-columns: repeat(3, 1fr); } /* 三步没有小标签，一排三栏：两栏时第三步单独落到第二行，右边空一格 */
   .more { grid-template-columns: repeat(8, 1fr); }
   .tools { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .shelf div:nth-last-child(-n+2) { border-bottom: 0; } /* 最后一排底下就是外框的线，不再各画一条（左半截会叠成粗线） */
   .pro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-  .plans { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; } /* 2:3：会员卡里清单和两种价钱之间不空一大截 */
+  .plans { gap: 16px; }
   .plan { padding: 24px; } .plan.hl { padding: 23px; }
-  .plan.hl .fold ul { columns: 2; column-gap: 32px; }
-  .plan.hl .fold li { break-inside: avoid; }
+  /* 清单分两栏时一行一行排（第三轮）：同一行两格一样高，两栏底边总是齐的；原来按栏排，左四条短、右三条长，左栏下面空一大截。
+     每栏够十六个字（240）才分两栏，最多两栏；最长的那条（.wide）独占一行 */
+  .plan .fold ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(240px, calc(50% - 16px)), 1fr)); column-gap: 32px; }
+  .plan .fold li.wide { grid-column: 1 / -1; }
   .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .opt + .opt { margin-top: 0; }
+  /* 月度、年度两列逐行对齐（第三轮）：名字、价钱、扣款说明、试用说明、按钮各占一行，哪一列的字多，另一列在同一行等它，「包月：」「包年：」一条线起头。不认子网格的旧浏览器照旧各排各的，按钮仍然对齐 */
+  @supports (grid-template-rows: subgrid) {
+    .opts { grid-template-rows: repeat(5, auto); }
+    .opt { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-items: start; }
+    .opt .btn { align-self: end; }
+  }
   .feat { padding: 8px 24px 24px; }
   .quote { padding: 24px; }
   .cmp thead { display: table-header-group; }
@@ -502,7 +516,7 @@ section.en-sec { padding-block: 8px; }
   .cmp thead th.us, .cmp tbody tr:last-child td.us { border-radius: 0; }
   .cmp thead th.us, .cmp tbody th { background: none; }
   .cmp tr { display: table-row; }
-  .cmp th, .cmp td { display: table-cell; padding: 12px 16px; border-top: 1px solid var(--rule); vertical-align: top; }
+  .cmp th, .cmp td { display: table-cell; padding: 12px 16px; border-top: 1px solid var(--rule); vertical-align: baseline; } /* 行名是宋体 17、内容是黑体 15：按基线对，头一行的字才在一条线上 */
   .cmp thead th { border-top: 0; }
   .cmp tbody th { width: 16%; white-space: nowrap; }
   .cmp td { width: 30%; }
@@ -510,7 +524,9 @@ section.en-sec { padding-block: 8px; }
   .gfoot { padding: 28px max(24px, calc((100% - 1120px) / 2 + 24px)); }
 }
 @media (min-width: 1280px) { .trust:not(.duo-trust) { grid-template-columns: repeat(3, 1fr); } }
-@container price-area (max-width: 38em) { .plans { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1024px) { .plans { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } } /* 2:3：会员卡里清单和两种价钱之间不空一大截。窄于 1024 两张卡上下排：720–879 并排的话会员卡里每栏只有十个字宽，880–1023 并排的话免费卡清单和按钮之间空出一百多 */
+@media (max-width: 1023.98px) { details.note { max-width: none; } } /* 两张卡上下排时，下面那条折叠和卡一样宽，「＋」对着卡的右边 */
+@container price-area (max-width: 50em) { .plans { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1024px) {
   h2.sec { font-size: 34px; line-height: 1.3; }
   .sn-in { min-height: 68px; }
@@ -529,11 +545,14 @@ section.en-sec { padding-block: 8px; }
   .why-top .quote blockquote { flex: 1; display: flex; align-items: center; }
   .why-top .books8 { border-top: 0; }
   .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shelf div:nth-last-child(-n+3) { border-bottom: 0; }
   #faq .wrap > *, .en > * { max-width: 892px; }
   /* 推算：左边标题和免费几次，右边起名示例 */
   #tools > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 64px; align-items: start; } /* 右边比左边高时，多出来的落在最后一行，标题、导语、小表照旧挨着 */
   #tools > .wrap > :is(h2, .lead, .freebie) { grid-column: 1; }
   #tools .feat { grid-column: 2; grid-row: 1 / 4; margin-top: 0; }
+  #tools .freebie { align-self: stretch; display: grid; } /* 左栏比右边那张卡矮的一截匀给这四行：小表的底线和卡的底边齐，不在表下面空一块 */
+  #tools .freebie div { align-items: center; }
   #tools .tool-groups { grid-column: 1 / -1; }
 }
 /* 矮屏（横着拿手机）：首屏收紧 */
@@ -747,7 +766,7 @@ section.en-sec { padding-block: 8px; }
     <ol class="trust steps">
       <li><b>先数票</b>说忌的不少于说宜的，先定「凶」；说宜的多、但有书说忌，先定「平」；没有书说忌，一两票宜通常是「次吉」，三票以上通常是「上吉」。</li>
       <li><b>再复核忌日</b>《剋择讲义》按这件事专查忌日：遇到大忌，这天不用；小忌看轻重，降一等或只提醒。</li>
-      <li><b>再看你家</b>填了家人出生年、房子朝向的，和主事那位出生年正冲的日子<span class="nw">不用或降一等，</span>相合的<span class="nw">可能升一等。</span></li>
+      <li><b>再看你家</b>填了家人出生年、房子朝向的，和主事那位出生年正冲的日子<span class="nw">不用或降一等，</span><span class="nw">相合的可能升一等。</span></li>
     </ol>
     </details>
     <p><a class="ml" href="#method">方法与依据 ›</a></p>
@@ -759,11 +778,11 @@ section.en-sec { padding-block: 8px; }
       <thead><tr><th scope="col"></th><th scope="col">纸本通书</th><th scope="col" class="us">问卦•黄历</th></tr></thead>
       <tbody>
         <tr><th scope="row">依据</th><td>一家之书</td><td class="us"><span class="nw">八部古书</span><span class="nw">合看</span></td></tr>
-        <tr><th scope="row">广告</th><td>没有</td><td class="us">没有广告，也不推送<span class="nw">新闻资讯</span></td></tr>
+        <tr><th scope="row">广告</th><td>没有</td><td class="us">没有广告，<span class="nw">也不推送新闻资讯</span></td></tr>
         <tr><th scope="row">讲不讲为什么</th><td>少写出处</td><td class="us">每天写明理由<span class="nw">与出处</span></td></tr>
         <tr><th scope="row">说法不一时</th><td>只有自家说法</td><td class="us">几部说宜、几部说忌，<span class="nw">写明书名</span></td></tr>
-        <tr><th scope="row">逢坏日子</th><td>自己往后翻</td><td class="us">写最近哪天好、平常事<span class="nw">照常能做</span></td></tr>
-        <tr><th scope="row">看不看你家</th><td>看生肖冲煞</td><td class="us">按家人出生年、房子朝向再筛，推荐<span class="nw">时辰（会员）</span></td></tr>
+        <tr><th scope="row">逢坏日子</th><td>自己往后翻</td><td class="us">写最近哪天好、<span class="nw">平常事照常能做</span></td></tr>
+        <tr><th scope="row">看不看你家</th><td>看生肖冲煞</td><td class="us">按家人出生年、房子朝向再筛，<span class="nw">推荐时辰（会员）</span></td></tr>
         <tr><th scope="row">提醒</th><td>自己记</td><td class="us">定好的日子、家里的生日忌日、初一十五，<span class="nw">放进手机日历；</span><span class="nw">默认不开</span></td></tr>
         <tr><th scope="row">免费的部分</th><td>每年买一本</td><td class="us">宜忌、冲煞、月历、吉时，每月最好的一天和理由，每本书的白话讲解，<span class="nw">一直免费</span></td></tr>
       </tbody>
@@ -857,7 +876,7 @@ section.en-sec { padding-block: 8px; }
       <details class="fold tool-group" data-mfold open>
       <summary><h3 class="tools-h">按生日看自己</h3><span>2 项</span></summary>
       <div class="tools">
-        <a href="/huangli/app/#/tuisuan/benming"><b>本命与流年 ›</b>按生日看今年犯不犯太岁、家里哪一边<span class="nw">别动土、</span>哪几天办大事要避开。</a>
+        <a href="/huangli/app/#/tuisuan/benming"><b>本命与流年 ›</b>按生日看今年犯不犯太岁、<span class="nw">家里哪一边别动土、</span>哪几天办大事要避开。</a>
         <a href="/huangli/app/#/tuisuan/suyao"><b>宿曜本命宿 ›</b>按农历生日查本命宿，看两人合不合得来、某一天对自己好不好。</a>
       </div>
       </details>
@@ -890,8 +909,8 @@ section.en-sec { padding-block: 8px; }
     <p class="lead">今天的黄历、一个梦、一课小六壬，点「分享图片」就是一张图；扫图上的码，就能自己算。</p>
   </div>
   <ul class="looks-row" tabindex="0" aria-label="三张分享图，可左右滑动">
-    <li><img data-fan src="/huangli/img/card-xiaoliuren.webp" width="720" height="875" loading="lazy" decoding="async" alt="小六壬分享图（示例）：问钥匙丢哪了，掐到速喜，往南、西南找，路上问问人；下面写书上怎么说、几时起的课"><i class="chip free">每天免费 1&nbsp;次</i><h3><a href="/huangli/app/#/tuisuan/xiaoliuren">起一课小六壬 ›</a></h3><p>丢了东西、在等消息，掐指一算。</p></li>
-    <li><img data-fan src="/huangli/img/card-jiemeng.webp" width="720" height="933" loading="lazy" decoding="async" alt="解梦分享图（示例）：梦见掉牙，多半是压力大，不用怕；下面写为什么会梦见、老书怎么说"><i class="chip free">每天免费 3&nbsp;个梦</i><h3><a href="/huangli/app/#/tuisuan/jiemeng">解一个梦 ›</a></h3><p>先说人话，再看老书。</p></li>
+    <li><img data-fan src="/huangli/img/card-xiaoliuren.webp" width="720" height="862" loading="lazy" decoding="async" alt="小六壬分享图（示例）：问钥匙丢哪了，掐到速喜，往南、西南找，路上问问人；下面写书上怎么说、几时起的课"><i class="chip free">每天免费 1&nbsp;次</i><h3><a href="/huangli/app/#/tuisuan/xiaoliuren">起一课小六壬 ›</a></h3><p>丢了东西、在等消息，掐指一算。</p></li>
+    <li><img data-fan src="/huangli/img/card-jiemeng.webp" width="720" height="941" loading="lazy" decoding="async" alt="解梦分享图（示例）：梦见掉牙，多半是压力大，不用怕；下面写为什么会梦见、老书怎么说"><i class="chip free">每天免费 3&nbsp;个梦</i><h3><a href="/huangli/app/#/tuisuan/jiemeng">解一个梦 ›</a></h3><p>先说人话，再看老书。</p></li>
     <li><img data-fan src="/huangli/img/card-today.webp" width="720" height="960" loading="lazy" decoding="async" alt="今日黄历分享图（示例）：2027 年 4 月 17 日，星期六，农历三月十一；这天日子吉利，宜搬家入宅、出行远行、宴客开席，忌乘船出行、钓鱼捕鱼、祭祀拜神"><i class="chip free">一直免费</i><h3><a href="/huangli/app/#/today">今天的黄历 ›</a></h3><p>先用一句话说这天怎么样，再列宜忌。</p></li>
   </ul>
 </section>
@@ -926,7 +945,7 @@ section.en-sec { padding-block: 8px; }
         <details class="fold" data-mfold open>
         <summary><h3 class="tools-h">能排哪几种，单子上有什么</h3><span class="fold-hint">展开查看</span></summary>
         <ul>
-          <li><b>婚嫁、入宅、装修入伙、建房安葬、开业开店、宝宝、丧事</b>七种日课，几件事分别筛日；客户自带的日子也能自定，照样逐条判。新建时先选自己家用还是替客户出单，自家、公司用的选「家用版」，馆号、署名不必填。</li>
+          <li><b>婚嫁、入宅、装修入伙、建房安葬、开业开店、宝宝、</b><span class="nw"><b>丧事</b>七种日课，</span>几件事分别筛日；客户自带的日子也能自定，照样逐条判。新建时先选自己家用还是替客户出单，自家、公司用的选「家用版」，馆号、署名不必填。</li>
           <li><b>两日比较</b>：并排看两个候选日，连同一天对其他用事的结论。</li>
           <li><b>定稿留档</b>：印四柱、冲煞与「属某几岁者当天宜谨慎」；记下当时的判语，日后重印不变。</li>
           <li><b>客户日课表（横排，或竖排红单；有安葬的为白底）、核对单</b>，A4&nbsp;纸打印或存成电子档，客户单也能存成图片发微信、WhatsApp；客户单和家用版都不印日等级，核对单上可查。</li>
@@ -951,8 +970,8 @@ section.en-sec { padding-block: 8px; }
       <li><b>家里的日子，记一次就行</b><i class="chip free">免费，不限个数</i><span>农历生日、忌日、纪念日，每年替你换成公历；一次放进手机日历，往后&nbsp;5&nbsp;年。</span></li>
       <li id="cal"><b>初一十五、拜的神，<span class="nw">订到日历</span></b><i class="chip free">免费</i><span>苹果日历、Google 日历都能订，前一晚提醒；订一次，以后自己更新。</span></li>
       <li><b>这一周哪天办什么</b><i class="chip free">免费</i><span>常办的几件事，往后 7&nbsp;天各挑哪天，<span class="nw">一屏看完。</span></span></li>
-      <li><b>今天对你</b><i class="chip free">今天、明天免费</i><span>填了生日，和人、办事、花钱、出门<span class="nw">各给一个词，</span>点开看出自《宿曜经》哪一句。</span></li>
-      <li><b>我们家的一年</b><i class="chip">最近的月份免费</i><span>生日、忌日、过节和定好的事<span class="nw">排在一张上，</span>写明哪天过、几点好、冲到家里谁。</span></li>
+      <li><b>今天对你</b><i class="chip free">今天、明天免费</i><span>填了生日，和人、办事、花钱、<span class="nw">出门各给一个词，</span>点开看出自《宿曜经》哪一句。</span></li>
+      <li><b>我们家的一年</b><i class="chip free">最近的月份免费</i><span>生日、忌日、过节和定好的事<span class="nw">排在一张上，</span>写明哪天过、几点好、冲到家里谁。</span></li>
     </ul>
     <p class="links season" data-until="2027-03-07"><span><span>快过年了：腊八到元宵<span class="nw">每天做什么</span></span></span><a href="/huangli/app/#/guonian">看过年安排 ›</a></p>
     <div class="go"><a class="btn" href="/huangli/app/#/wode">去记家里的日子</a><a class="btn" href="/huangli/app/#/tixing">去订日历提醒</a></div>
@@ -962,7 +981,7 @@ section.en-sec { padding-block: 8px; }
 <section class="sec alt" id="price">
   <div class="wrap">
     <h2 class="sec">免费版和会员有什么区别？</h2>
-    <p class="lead">每天的宜忌和选日预告一直免费；会员多看其余日子、几点办和<span class="nw">逐日依据。</span></p>
+    <p class="lead">每天的宜忌和选日预告一直免费；会员多看其余日子、<span class="nw">几点办和逐日依据。</span></p>
     <p class="note fx-row"><label for="currency">月费和年费参考币种<span class="nw">（2026&nbsp;年 12&nbsp;月估算）</span></label>
       <span class="currency-select"><select id="currency"><option value="">美元</option><option value="CN">人民币</option><option value="HK">港币</option><option value="MO">澳门币</option><option value="TW">新台币</option><option value="SG">新币</option><option value="MY">马币</option><option value="CA">加元</option><option value="AU">澳元</option><option value="GB">英镑</option></select></span>
       <output for="currency" id="fx-readout" aria-live="polite"></output>
@@ -977,10 +996,10 @@ section.en-sec { padding-block: 8px; }
           <ul>
             <li>每日宜忌、冲煞、<span class="nw">胎神、月历</span></li>
             <li>今天哪个时辰好<small>照古书排出当天的吉时、凶时和喜神财神方位</small></li>
-            <li>有吉日时，看本月最好的一天，那天每部书怎么说，也完整给你看；本月另有周末好日子的，也给最近的一个。只有「平」时，列出可考虑的日子供参考<small>几点办、其余几天、按你家细算，要会员</small></li>
+            <li class="wide">有吉日时，看本月最好的一天，那天每部书怎么说，也完整给你看；本月另有周末好日子的，也给最近的一个。只有「平」时，列出可考虑的日子供参考<small>几点办、其余几天、按你家细算，要会员</small></li>
             <li>「典籍」里的书目与介绍，每本书的白话讲解都免费</li>
-            <li>推算每项都能先用：解梦每天 3&nbsp;个梦、小六壬每天 1&nbsp;次，五项天天免费，其余每项 1&nbsp;次</li>
-            <li>定好的日子、家里的日子、日历提醒</li>
+            <li>推算每项都能先用：<span class="nw">解梦每天 3&nbsp;个梦、</span><span class="nw">小六壬每天 1&nbsp;次，</span>五项天天免费，其余每项 1&nbsp;次</li>
+            <li>定好的日子、家里的日子、日历提醒<small>家里的日子不限个数</small></li>
             <li>日课单：委托资料可以先填好，已定稿的单子<span class="nw">照常能打印</span><small>筛日、比较、定日与定稿，要会员</small></li>
           </ul>
         </details>
@@ -991,7 +1010,7 @@ section.en-sec { padding-block: 8px; }
         <p class="per">免费版的全部，再加上下面这些。<span class="nw">月付、年付一样。</span></p>
         <details class="fold" data-mfold open>
           <summary>会员包含什么？</summary>
-          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li>婚嫁合双方生肖</li><li>日课单的筛日、两日比较、定日与定稿</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近的月份免费看</small></li><li>典籍其余篇目（各书第二篇起）与全文检索</li><li>推算 20&nbsp;项：八字合婚、起名、解梦、小六壬、出行、文昌位、宿曜本命宿、修房动土方位、哪年哪月动工、大门与水路方位等</li></ul>
+          <ul><li>117&nbsp;件事按事选日，每天写明依据</li><li>按「我家」生年、房子朝向加判，推荐时辰</li><li class="wide">推算 20&nbsp;项：八字合婚、起名、解梦、小六壬、出行、文昌位、宿曜本命宿、修房动土方位、哪年哪月动工、大门与水路方位等</li><li>婚嫁合双方生肖</li><li>日课单的筛日、两日比较、定日与定稿</li><li>我们家的一年：全年家里的生日、忌日、过节和定好的事，带钟点，能打印<small>最近的月份免费看</small></li><li>典籍其余篇目（各书第二篇起）与全文检索<small>每本书的白话讲解免费看</small></li></ul>
         </details>
         <div class="opts">
           <div class="opt">
@@ -1035,7 +1054,7 @@ section.en-sec { padding-block: 8px; }
       <details><summary><span>家里人的生日会上传吗？</span></summary><p>选日查询不会上传完整生日、出生时刻或称呼。「我家」和日课单的完整资料保存在当前设备。</p><p>服务器会按需要收到生年干支、房屋或墓地朝向、生肖、父母是否健在的选项，以及办事地的时区标识或与世界标准时间的时差。勾选「家有孕妇」时，免费选日预告也会发送这个选项。<a class="ul" href="/privacy#almanac">查看隐私说明</a></p></details>
       <details><summary><span>分享给别人时，会带上家人的资料吗？</span></summary><p>图片和文字可能写有家人称呼、生肖或生年干支，发送前请先核对。「今日」的二维码和链接只带日期和时差。选日链接还会带上事项和选日结果，婚嫁等事项可能带双方生肖、父母是否健在的选项。</p></details>
       <details><summary><span>支持哪些设备？需要下载吗？</span></summary><p>不用下载。网页版手机、电脑都能用，安卓手机也用网页版。iPhone 版将先在美区 App Store 上架，其他地区的 Apple 账号装不到，请用网页版。iPhone 版上架后，另有桌面小组件和手机本机的提醒。</p></details>
-      <details><summary><span>iPhone 版什么时候上架？</span></summary><p>还没上架，上架那天会写在<a class="ul" href="/huangli/app/gengxin">更新记录</a>里。现在就能用：在 Safari 里打开黄历，点「分享」再点「添加到主屏幕」，桌面上就有图标，点开<span class="nw">就是黄历。</span></p></details>
+      <details><summary><span>iPhone 版什么时候上架？</span></summary><p>还没上架，上架那天会写在<span class="nw"><a class="ul" href="/huangli/app/gengxin">更新记录</a>里。</span>现在就能用：在 Safari 里打开黄历，点「分享」再点「添加到主屏幕」，桌面上就有图标，点开<span class="nw">就是黄历。</span></p></details>
       <details><summary><span>我已经是<span class="nw">问卦•梅花易数</span><span class="nw">会员了，</span><span class="nw">还要再买吗？</span></span></summary><p>不用。梅花易数会员（含永久会员）用同一个问卦账号登录（右上角「我的」›「登录」），黄历会员功能直接可用。反过来，只买黄历会员的，不含梅花易数的断语。</p></details>
       <details id="method"><summary><span>方法与依据</span></summary>
         <div class="method">
@@ -1059,7 +1078,7 @@ section.en-sec { padding-block: 8px; }
         </div>
       </details>
     </div>
-    <p class="fine">iPhone 版快上架了，先在美区。现在先用网页版，挑日子、看宜忌、推算、典籍都在；<a class="ul" href="/huangli/app/gengxin">上架和每次更新都<span class="nw">写在这里 ›</span></a></p>
+    <p class="fine">iPhone 版快上架了，先在美区。现在先用网页版，挑日子、看宜忌、推算、典籍都在；<span class="nw"><a class="ul" href="/huangli/app/gengxin">上架和每次更新都写在这里 ›</a></span></p>
     <p class="fine">择日是传统民俗文化，结论供参考，<span class="nw">不替代专业意见。</span></p>
   </div>
 </section>
@@ -1135,6 +1154,7 @@ var FWL = [];
     if (window.squeezeUndo) window.squeezeUndo(); // 三样都先并回原文，再整段换字
     if (window.keepWordsUndo) window.keepWordsUndo();
     if (window.keepTailUndo) window.keepTailUndo(); // 先把段尾不断行的小段并回原文字节点，再整段换字
+    if (window.keepItemsUndo) window.keepItemsUndo();
     document.documentElement.lang = fan ? 'zh-Hant' : 'zh-CN';
     list.forEach(function (x) { var v = fan ? fanOf(x[2]) : x[2]; if (x[1]) x[0].setAttribute(x[1], v); else x[0].data = v; });
     document.title = fan ? fanOf(title) : title;
@@ -1150,6 +1170,7 @@ var FWL = [];
     btn.setAttribute('lang', fan ? 'zh-CN' : 'zh-Hant');
     btn.hidden = false;
     cur = l;
+    if (window.keepItemsWrap) window.keepItemsWrap();
     if (window.keepTail) window.keepTail();
     if (window.keepWords) window.keepWords(); // 换字后重新连段尾（原文不带连字符）
     if (window.squeeze) window.squeeze();
@@ -1197,8 +1218,9 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
   function put(t, d, tier, n) {
     el('t').textContent = t; el('d').textContent = d; el('n').textContent = n;
     el('s').textContent = tier; el('s').className = 'ask-s' + (tier === '上吉' ? ' top' : '');
-    // 预告可能在全文排版之后才返回，只处理刚换掉的几行。
+    // 预告可能在全文排版之后才返回，只处理刚换掉的几行：段尾不剩一两个字，词不从中间断（「年后开工，2 月工作日里最好的一｜天」）。
     if (window.keepTail) window.keepTail(out);
+    if (window.keepWords) window.keepWords(out);
   }
   // 从本月起问免费预告，取第一个有上吉、次吉的月份，最多看一年（开业常要等三四个月，坏日子要给出路）
   function limited() {
@@ -1255,8 +1277,11 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     return got[e];
   }
   function wk(d) { return Number(d.slice(5, 7)) + '\u00a0月\u00a0' + Number(d.slice(8)) + '\u00a0日 ' + L[new Date(d + 'T00:00:00Z').getUTCDay()]; }
+  // 卡片下面那条链接里的日子连星期是一块，不在中间折（422 宽末行只剩「周一 ›」）；卡里的大日期放不下时还要能在星期前折，所以那里照旧用 wk
+  function day(d) { return wk(d).replace(' ', '\u00a0'); }
   // 卡片下面另接一句（一条链接），没有就藏起
-  function extra(t, href) { more.hidden = !t; more.textContent = t || ''; if (t) more.href = href; }
+  // 字包一层 span 再包段尾、包词：这条链接是弹性盒，字直接放在里面的话包出来的词会各成一格。原来不包，282 宽折成「民间少办喜｜事」「上｜吉 ›」「排｜好 ›」
+  function extra(t, href) { more.hidden = !t; more.textContent = ''; if (!t) return; more.appendChild(document.createElement('span')).textContent = t; more.href = href; if (window.keepTail) window.keepTail(more); if (window.keepWords) window.keepWords(more); }
   function draw(best) {
     L = out.getAttribute('data-l').split('|');
     var e = cur.dataset.e;
@@ -1277,9 +1302,9 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     put(cur.textContent + '，' + (go ? L[20] : L[WORK[e] ? 29 : 12].replace('#', a[1])), wk(best.date), best.tier,
       (best.late ? (document.documentElement.lang === 'zh-Hant' ? toFan(best.late) : best.late) + '。' : '') + // 只有几点能用，和 App 同一句（r27-9、r20-6）
       (gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : ''));
-    if (go && back) extra(L[21] + ' ' + wk(back.date) + L[27] + back.tier + ' ›', at(back.date));
+    if (go && back) extra(L[21] + ' ' + day(back.date) + L[27] + back.tier + ' ›', at(back.date));
     // 逢清明的：民间少办喜事，另给一天（p34-N1、p34-5，和选日子同一份 qm）
-    if (best.qm) extra(a[1] + '\u00a0月\u00a0' + a[2] + '\u00a0日' + L[19] + ' ' + wk(best.qm) + ' ›', at(best.qm));
+    if (best.qm) extra(a[1] + '\u00a0月\u00a0' + a[2] + '\u00a0日' + L[19] + ' ' + day(best.qm) + ' ›', at(best.qm));
   }
   var L = [], late;
   function pick(a) {
@@ -1465,21 +1490,113 @@ window.addEventListener('hashchange', function () {
 // 手机上（窄于 720）先折起标了 data-mfold 的段落，点标题展开；没有脚本时照旧展开（第三轮 N-04）
 if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.querySelectorAll('details[data-mfold]').forEach(function (d) { d.open = false; });
 </script>
+<script>/* 词不从中间断（第三轮，办法同 App 分享图的 words()）：浏览器自带的分词（Intl.Segmenter）认得的词、下面词表里它不认得的行话和书名、
+   「不」「没」「别」连着后面的词、数字连着量词（「9–11 点」这样的起止也是一块）、一句开头两个字和最后两个字，各算一块不拆（keepRanges → span.kw，不折行）。
+   清单和表格里顿号、逗号分开的一项（八个字以内）整项不拆，正文里用顿号并列的几项（「挑日子、看宜忌、推算」）也一样
+   （keepItems → span.ki.nw，和手工的 .nw 一样是整块挪行；格子比这一项还窄时，块里面照词折）。
+   次序：先包项，再包段尾（keepTail），再包词，最后挤标点；换字前倒着并回原文。没有分词的旧浏览器只按词表。
+   体检 docs/site/intro-audit.cjs 的「词从中间断」读这里的词表，逐个折行点核；不开浏览器的核对在 tests/site-wrap.test.ts。 */
+(function () {
+  var T = '([\\u3400-\\u9fff])[不没]\\1|是好是坏|「[^「」]{1,6}」|《[^《》]{1,8}》|\\d[\\d.,:–—-]*[ \\u00a0]?[\\u3400-\\u9fff]|\\d+[–—]\\d+|[甲乙丙丁戊己庚辛壬癸](?:[子丑寅卯辰巳午未申酉戌亥][年月日时]?|日)|(?:[这那哪某每各][一几两]?|[一二两三四五六七八九十百几头])[部个件天年月日条项张本种类票等位次处篇屏样家边卷岁七方]' +
+    '|钦定协纪辨方书|协纪辨方书|协纪|玉匣记|鳌头通书|鳌头|诹吉便览|诹吉|臞仙肘后神枢|臞仙|董公|历学会通|剋择讲义|剋择|地母经|宿曜经|宿曜|造命宗镜集|周髀算经|开元占经|梦林玄解|滴天髓|罗经解定|择日通书|通书|小六壬|六壬|奇门|许真君|熊宗立|朱权|薛凤祚|洪潮和|沈筠馨|沈桐萱|沈楠媛|问卦|梅花易数|易数|微信|腊八|小年' +
+    '|黄历|宜忌|上吉|次吉|大凶|小凶|大忌|小忌|入宅|合婚|领证|日课单|日课|冲煞|出殡|入殓|扣款|续费|账号|签约|提车|出处|古书|老书|合看|安床|安门|安灶|百日宴|营造|眼跳|神诞|斋日|详解|修房|动土|丧事|白事|筛日|选日|定日|生年|剃头|天贼|拜师|上梁|还愿|丧葬|修坟|寿材|做七|迎亲|属相|婚床|小儿关煞|关煞|太岁|流年|节令|月相|年景|兆头|择日师|择日|馆号|留档|四柱|判语|红单|竖排|横排|写明|约合|为准|说宜|说忌|忌票|吉时|怪梦|建房|开店|起房|纸本|序本|速查本|存成|点开|出单|定出|正冲|朝向|本命宿|文昌位|满月酒|剃胎头|嫁娶|纳采' +
+    '|搬家|安葬|装修|开业|婚嫁|结婚|解梦|典籍|宝宝|白话|日子|时辰|什么|可用|选填|一样|会员|首篇|月历|说法|我们家|你家|人话|书目|月费|年费|月付|年付|月度|年度|包月|包年|本月|年年|天数|神名|定为|标为|传为';
+  // 虚字：分词切出来的单字里，不是这些字的两三个挨在一起，多半是它不认得的一个词（神名、胎神、扣钱、逐卷），也并成一块
+  var F = '的了是和与在也都就还或而及把被对给从到向往按照比跟让叫用有没不别这那哪每各某几一二两三四五六七八九十百千个只先再又才很更最太等时里上下中内外前后看查选挑算填点写说读去来要能会可好多少大小你我他她它们谁吗呢吧为以且所将着请做共事人书日月年天家版';
+  var seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null, rx = {};
+  var H = /[\u3400-\u9fff]/, SEP = /[，。、；：！？（）,;:!?()\n]/, TAIL = /^[，。、；：！？）」』》]+/, PUN = /^[，。、；：！？]$/;
+  function fan(x) { return document.documentElement.lang === 'zh-Hant' ? toFan(x) : x; }
+  function terms() { return fan(T); }
+  window.keepRanges = function (s, before, after) { // before、after：这个文字节点前一个字、后一个字（在别的节点里），只给句头句尾那两条用
+    var src = terms(), R = rx[src] || (rx[src] = new RegExp(src, 'g')), f = fan(F), a = [], out = [], run = null, x, i;
+    if (seg) Array.from(seg.segment(s)).forEach(function (w) {
+      var t = w.segment;
+      if (t.length > 1 && H.test(t)) a.push([w.index, w.index + t.length]);
+      if (t.length !== 1 || !H.test(t) || f.indexOf(t) >= 0) run = null;
+      else if (run && run[1] === w.index && w.index - run[0] < 4) run[1]++; // 最多并四个字
+      else a.push(run = [w.index, w.index + 1]);
+    });
+    R.lastIndex = 0; while ((x = R.exec(s))) a.push([x.index, x.index + x[0].length]);
+    for (i = 0; i < s.length - 1; i++) if (/[不没别沒別]/.test(s[i]) && H.test(s[i + 1])) a.push([i, i + 2]);
+    for (i = 1; i < s.length; i++) if (PUN.test(i + 1 < s.length ? s[i + 1] : after || '') && H.test(s[i]) && H.test(s[i - 1])) a.push([i - 1, i + 1]); // 一句最后一个字不单独甩到下一行（「往后不用再｜翻。」）
+    for (i = 0; i < s.length - 1; i++) if (PUN.test(i ? s[i - 1] : before || '') && H.test(s[i]) && /[\u3400-\u9fff「《（]/.test(s[i + 1])) a.push([i, i + 2]); // 头一个字也不单独留在上一行末（「小六壬，点｜「分享图片」」）
+    a.sort(function (p, q) { return p[0] - q[0] || q[1] - p[1]; });
+    a.forEach(function (r) { // 搭着的并成一块；并起来过长（十个字）的不并，后一块从前一块末尾起
+      var l = out[out.length - 1];
+      if (l && r[0] < l[1]) { if (r[1] <= l[1]) return; if (r[1] - l[0] <= 10) { l[1] = r[1]; return; } r = [l[1], r[1]]; }
+      if (r[1] - r[0] > 1) out.push(r);
+    });
+    out.forEach(function (r) { var m = TAIL.exec(s.slice(r[1])); if (m) r[1] += m[0].length; });
+    return out;
+  };
+  window.keepItems = function (s, list, before, after) { // before、after：这个文字节点前一个字、后一个字（在别的节点里）
+    var a = [], i, j, lo, hi, m;
+    for (i = 0; i < s.length; i = j + 1) { // 两头的空白不算；数字里的逗号、冒号不算分隔；正文里只管挨着顿号的
+      j = i; while (j < s.length && !(SEP.test(s[j]) && !(/[,:]/.test(s[j]) && /\d/.test(s[j + 1] || '')))) j++;
+      lo = i; hi = j; while (lo < hi && /\s/.test(s[lo])) lo++; while (hi > lo && /\s/.test(s[hi - 1])) hi--;
+      if (hi - lo < 2 || hi - lo > 8 || !(list || s[i - 1] === '、' || s[j] === '、')) continue;
+      if (s[lo - 1] === '（') lo--; // 整块挪行的块：前面的开括号、后面的收尾标点都跟着它，不然会落单
+      m = TAIL.exec(s.slice(hi)); if (m) hi += m[0].length;
+      if ((lo === 0 && /[（「『《〈【]/.test(before || '')) || (hi === s.length && TAIL.test(after || ''))) continue; // 那个括号、标点在别的节点里，跟不进来：这一项不包，里面照词
+      a.push([lo, hi]);
+    }
+    return a;
+  };
+  window.keepRanges.terms = terms;
+  window.keepRanges.func = function () { return fan(F); };
+  window.keepRanges.edge = edge; // 包段尾（keepTail）挪起点时也要看前后节点的标点
+  function list(el) { var b = el.closest('p,li,dd,dt,td,th,h1,h2,h3,h4,summary,figcaption,div'); return !!b && /^(LI|DD|DT|TD|TH)$/.test(b.tagName); }
+  // 先读样式挑出要包的文字节点，再一起改 DOM。弹性排版的直接文字（拆开会各成一项）、本来就不折行的、按钮不动
+  function nodes(skip, root) {
+    var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT), a = [], n, e, c;
+    while ((n = w.nextNode())) { e = n.parentElement; if (n.data.trim().length < 2 || e.closest('script,style,noscript,svg,.kt,button,option') || e.closest(skip)) continue; c = getComputedStyle(e); if (!/flex|grid/.test(c.display) && !/nowrap/.test(c.whiteSpace)) a.push(n); }
+    return a;
+  }
+  function wrap(n, ranges, cls, nowrap) {
+    ranges.reverse().forEach(function (q) { n.splitText(q[1]); var t = n.splitText(q[0]), sp = document.createElement('span'); sp.className = cls; if (nowrap) sp.style.whiteSpace = 'nowrap'; t.parentNode.replaceChild(sp, t); sp.appendChild(t); });
+  }
+  function undo(sel) { document.querySelectorAll(sel).forEach(function (sp) { var a = sp.previousSibling, b = sp.nextSibling; a.data += sp.textContent + b.data; b.remove(); sp.remove(); }); }
+  function edge(n, dir) { // 这个文字节点前（后）面紧挨着的那个字：在同一段话的别的节点里
+    var k = dir < 0 ? 'previousSibling' : 'nextSibling', x = n, t;
+    while (x && !x[k] && x.parentNode && /^inline/.test(getComputedStyle(x.parentNode).display)) x = x.parentNode;
+    t = x && x[k] ? x[k].textContent || '' : '';
+    return dir < 0 ? t.slice(-1) : t.charAt(0);
+  }
+  window.keepItemsWrap = function () {
+    var todo = nodes('.ki,.kw,.nw').map(function (n) { return [n, window.keepItems(n.data, list(n.parentElement), edge(n, -1), edge(n, 1))]; });
+    todo.forEach(function (x) { wrap(x[0], x[1], 'ki nw', false); });
+  };
+  window.keepItemsUndo = function () { undo('span.ki'); };
+  window.keepWords = function (root) { // root：只包这一块（首屏答案卡换了字以后）
+    var todo = nodes('.kw', root).map(function (n) { return [n, window.keepRanges(n.data, edge(n, -1), edge(n, 1))]; });
+    todo.forEach(function (x) { wrap(x[0], x[1], 'kw', true); });
+  };
+  window.keepWordsUndo = function () { undo('span.kw'); };
+  window.keepItemsWrap();
+})();</script>
 <script>/* 段尾不剩一两个字：每段最后三个汉字（不足三个时最后两个）包进不断行的 span（第八轮 U11：原来插 U+2060，复制出来带隐形字符；第九轮 U5 ios17-5、n3-U1、z2-U1：父元素是 flex、grid 的不拆，拆开的两段会成两个弹性项、中间多出 gap，「搬　家入宅」「查看今｜日黄历」） */(window.keepTail = function (scope) {
-  var P='[\\s，。、；：！？）」』》”’.,;:!?)]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',T3=new RegExp('[^\\s]('+H+H+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$');
+  var P='[\\s，。、；：！？）」』》”’.,;:!?)›]*',H='[\\u3400-\\u9fff\\uf900-\\ufaff]',Q='[，。、；：！？]?',T3=new RegExp('[^\\s]('+H+Q+H+Q+H+P+')$'),T=new RegExp('[^\\s]('+H+H+P+')$'); // Q：最后一个分句只有一两个字的（「周六，上吉 ›」），连前面一两个字一起算，末行才够三个字
   // 先读样式再一起改 DOM。父子节点可能指向同一段文字，按原顺序只包一次。
   var changes = new Map();
   (scope || document).querySelectorAll('p,li,dd,summary,figcaption,span,b,a,small').forEach(function (el) {
-    if (el.classList.contains('kt') || (el.textContent || '').trim().length < 6) return;
-    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, last;
-    while ((node = walker.nextNode())) if (/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(node.data)) last = node;
-    if (!last || changes.has(last) || last.parentNode.classList.contains('kt')) return;
+    if (el.classList.contains('kt') || (el.textContent || '').trim().length < 6) return; // 包成整块的一项（span.ki）也算一段：格子比它窄时它在里面折，末行一样不剩一两个字
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, last, ends = [];
+    while ((node = walker.nextNode())) if (/[^\s，。、；：！？）」』》”’.,;:!?)]/.test(node.data)) {
+      // 清单一条里正文后面另起一行的小字（small）：正文到这里也是段尾（第三轮：1280 宽「列出可考虑的日子供｜参考」）
+      var sm = node.parentNode.closest('small');
+      if (last && sm && !sm.contains(last) && el.contains(sm) && getComputedStyle(sm).display === 'block') ends.push(last);
+      last = node;
+    }
+    if (last) ends.push(last);
+    ends.forEach(function (last) {
+    if (changes.has(last) || last.parentNode.classList.contains('kt')) return;
     var match = T3.exec(last.data) || T.exec(last.data);
     if (!match || /flex|grid/.test(getComputedStyle(last.parentNode).display)) return;
     var at = last.data.length - match[1].length;
-    // 段尾小段从整词开头算起，不把「日｜子变灰」拆开
-    if (at > 1 && /日子|大凶|小凶|上吉|次吉|开业|開業|搬家|入宅|安葬|装修|裝修|时辰|時辰|什么|什麼|古书|古書|会员|會員/.test(last.data.substr(at - 1, 2))) at--;
+    // 段尾小段从整词开头算起，不把「日｜子变灰」「推｜荐时辰」拆开（清单里的整项先前已经包成一块）
+    if (window.keepRanges) window.keepRanges(last.data, window.keepRanges.edge(last, -1), window.keepRanges.edge(last, 1)).forEach(function (r) { if (r[0] < at && at < r[1]) at = r[0]; }); // 上面那段没跑成也照样包段尾
     changes.set(last, at);
+    });
   });
   changes.forEach(function (at, node) {
     var tail = node.splitText(at), span = document.createElement('span');
@@ -1490,30 +1607,27 @@ if (window.matchMedia && matchMedia('(max-width: 719px)').matches) document.quer
   });
 })();
 window.keepTailUndo=function(){document.querySelectorAll('span.kt').forEach(function(sp){var t=sp.firstChild,pv=sp.previousSibling;if(t&&pv&&pv.nodeType===3){pv.data+=t.data;sp.remove()}else if(t)sp.replaceWith(t);else sp.remove()})};</script>
-<script>/* 常用词不拆两行（2026-12-22，同 App 的 tidy）：连同后面紧跟的标点包起来；换字前先并回原文 */
-window.keepWords=function(){var R=/(「[^「」]{1,5}」|《[^《》]{1,5}》|宝宝|寶寶|每月|每年|白话|白話|黄历|黃曆|小六壬|解梦|解夢|典籍|婚嫁|结婚|結婚|丧事|喪事|上吉|次吉|大凶|小凶|宜忌|开业|開業|搬家|入宅|安葬|装修|裝修|日子|时辰|時辰|什么|什麼|可用|选填|選填|古书|古書|一样|一樣|会员|會員|首篇|月历|月曆|说法|說法|哪天)[，。、；：！？）」』》]*/g,w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT),a=[],n;while((n=w.nextNode())){var e=n.parentElement;if(n.data.trim().length>5&&!e.closest('script,style,.kt,.kw,button,option')&&!/flex|grid/.test(getComputedStyle(e).display)&&!/nowrap/.test(getComputedStyle(e).whiteSpace))a.push(n)}a.forEach(function(n){var m=[],x;R.lastIndex=0;while((x=R.exec(n.data)))m.push([x.index,x[0].length]);m.reverse().forEach(function(q){n.splitText(q[0]+q[1]);var t=n.splitText(q[0]),sp=document.createElement('span');sp.className='kw';sp.style.whiteSpace='nowrap';t.parentNode.replaceChild(sp,t);sp.appendChild(t)})})};
-window.keepWordsUndo=function(){document.querySelectorAll('span.kw').forEach(function(sp){var a=sp.previousSibling,b=sp.nextSibling;a.data+=sp.textContent+b.data;b.remove();sp.remove()})};window.keepWords();</script>
+<script>window.keepWords(); /* 包词：要在包段尾之后（上面那段 keepTail），见 keepRanges 那段开头的说明 */</script>
 <script>/* 标点挤压（做法同 App 的 tidy.tsx sqMarks，D-0046）：相邻两个全角标点收半个字；句中的开括号前补半格再收回，折到行首时顶到左边线。
    只加 span，复制出来的文字不变；换字前先用 squeezeUndo 并回原文。样式见上面 .pq-r、.pq-l、.zh。 */
 window.squeeze = function () {
-  var C = '）」』》〉】，。、；：', O = '（「『《〈【', TRIM = !!(window.CSS && CSS.supports('text-spacing-trim', 'normal'));
-  var BLOCK = 'p,li,dd,dt,td,th,h1,h2,h3,h4,summary,figcaption,blockquote,label,button,div,section,nav,footer,a.btn';
+  var C = '）」』》〉】，。、；：', O = '（「『《〈【';
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), marks = new Map(), n, block = null, pn = null, pi = 0, pc = '';
   function mark(node, i, cls) { var m = marks.get(node); if (!m) marks.set(node, m = {}); m[i] = (m[i] ? m[i] + ' ' : '') + cls; }
   while ((n = walker.nextNode())) {
     var el = n.parentElement;
     if (el.closest('script,style,select,noscript')) continue;
-    var b = el.closest(BLOCK);
+    var b = el;
+    while (/^inline/.test(getComputedStyle(b).display)) b = b.parentElement; // 按画出来的样子认「一段」：小标题 <b> 独占一行时，后面那句也是段首
     if (b !== block) { block = b; pc = ''; }
     for (var i = 0; i < n.data.length; i++) {
       var c = n.data[i], a = pc;
       if (!pc && /\s/.test(c)) continue; // 块开头的空白不算字
-      if (O.indexOf(c) >= 0 && O.indexOf(a) < 0) {
-        if (C.indexOf(a) >= 0) { mark(pn, pi, 'pq-r pq-x'); mark(n, i, 'pq-l'); } // 收尾标点接开括号
-        else if (!a) mark(n, i, 'pq-l'); // 一段话头一个字就是开括号：顶到左边线
-        else if (!TRIM && !/\s/.test(a) && !(c === '（' && i > 2 && /[ \u00a0]/.test(n.data[i - 2]) && /\d/.test(n.data[i - 3]))) mark(n, i, 'h'); // 「3 天（周六）」数字、量词连着括号是一块，不拆
+      if (O.indexOf(c) >= 0 && (!a || O.indexOf(a) < 0)) { // 先看 !a：空字符串的 indexOf 是 0，原来段首那一条从没生效
+        if (!a || C.indexOf(a) >= 0) mark(n, i, 'pq-l'); // 一段话头一个字就是开括号：顶到左边线；收尾标点接开括号：收后一个
+        else if (!/\s/.test(a) && !(c === '（' && i > 2 && /[ \u00a0]/.test(n.data[i - 2]) && /\d/.test(n.data[i - 3]))) mark(n, i, 'h'); // 「3 天（周六）」数字、量词连着括号是一块，不拆
       } else if ((C + O).indexOf(a) >= 0 && a && (C + O).indexOf(c) >= 0) {
-        if (C.indexOf(a) >= 0) mark(pn, pi, 'pq-r'); else if (O.indexOf(c) >= 0) mark(n, i, 'pq-l');
+        if (C.indexOf(a) >= 0) mark(pn, pi, /[，。、；：]/.test(a) ? 'pq-r pq-m' : 'pq-r'); else if (O.indexOf(c) >= 0) mark(n, i, 'pq-l');
       }
       pn = n; pi = i; pc = c;
     }
@@ -1524,7 +1638,7 @@ window.squeeze = function () {
     Object.keys(m).map(Number).sort(function (x, y) { return y - x; }).forEach(function (i) {
       var cls = m[i], pad = null;
       if (cls === 'h') {
-        var box = el.closest('.nw,.kt,.kw'); // 不断行的块：括号在块中间的到不了行首；打头的，半格补在块外面
+        var box = el.closest('.nw') || el.closest('.kt,.kw'); // 整块挪行的（.nw，包了项的也是）在外层，先看它； 不断行的块：括号在块中间的到不了行首；打头的，半格补在块外面
         if (box ? i > 0 || box.textContent.indexOf(node.data) !== 0 || /flex|grid/.test(getComputedStyle(box.parentElement).display) : /nowrap/.test(getComputedStyle(el).whiteSpace)) return;
         pad = document.createElement('span'); pad.className = 'zh'; cls = 'pq-l';
         if (box) box.parentNode.insertBefore(pad, box);

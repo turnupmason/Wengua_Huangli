@@ -12,7 +12,7 @@ import { cutAfter } from '../domain/cutAfter';
 import { deviceTimeZone } from '../services/deviceZone';
 import { PickLeaf as AlmanacLeaf } from './PickLeaf';
 import { swipe, tear } from './swipe';
-import { sayPage, setPageCut, setPageWho, squeeze, tidy, tidyUser, tidyWords } from './tidy';
+import { sayPage, setPageCut, setPageWho, squeeze, tidy, tidyUser, tidyWords, withGo } from './tidy';
 import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior, toBlank } from './motion';
 import { holidayDefault } from '../services/holidayRegion';
@@ -47,7 +47,7 @@ import { isEve, nearSay, nextSpring, springSkip, yearEnd } from '../domain/nearB
 import { CAR, cutDid, doneOnce, finWord, isOwnOne, OWN, STEP_NAME } from '../domain/after';
 import { bedSpan, moveFrom, setWorkDays, skipDays, withPals, WORK, workDays, workText } from '../services/ahead';
 import { readDrive } from '../services/drive';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { readRemind } from '../services/remind';
 import { answerOf, calFrom, eventState, heldDates, slowHold, fixDay, justCut, putAsk, quietDays, readAsk, sangReady, useOpen } from '../services/homeLine';
 import { comingDates, daysTo, inCal, markCal, setLastMonth, whyOf, type Coming } from '../services/picked';
@@ -61,7 +61,7 @@ import { wasMember, type EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import * as holidayTables from '../domain/holidayTables';
 import { isOfficeDay } from '../domain/holidayTables';
-import { TRIAL_NOTE, joinLabel } from '../domain/products';
+import { trialNote, joinLabel } from '../domain/products';
 import { PickJiaCard, BirthInput, jiaReady as jiaCardReady } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzFor, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
@@ -1783,7 +1783,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const fixThis = (as = evL) => {
     const oldCal = swapHere && !hasNativeBridge() && inCal(event as EventId, fixedDays[0]) ? '手机日历里旧的那条还会响，要自己删掉。' : ''; // r12-N1
     setSealed(selected!); // 刚定的那一下盖个「定」字
-    if (!fixedDays.length || swapHere) return void (fixDay(event as EventId, selected!, askedName(event as EventId, as), swapHere ? fixedDays : undefined) ? notify(swapHere ? `换好了，「今日」页会倒数。${oldCal}` : '定好了，「今日」页会倒数。') : notify('没能存下来，请检查浏览器是否开了无痕模式。'));
+    if (!fixedDays.length || swapHere) return void (fixDay(event as EventId, selected!, askedName(event as EventId, as), swapHere ? fixedDays : undefined) ? notify(swapHere ? `换好了，「今日」页会倒数。${oldCal}` : '定好了，「今日」页会倒数。') : notify(NO_SAVE));
     const b = document.querySelector<HTMLElement>('.pick-this :is(a, button)');
     b?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
     b?.focus({ preventScroll: true });
@@ -1871,7 +1871,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const third = zqDeath && zqDeath <= todayStr && shiftDay(zqDeath, 9) >= todayStr ? shiftDay(zqDeath, 2) : '';
   // D-0039 第 7 条：丧事不拿「开通」当答案，会员入口只在页尾留一行小字
   const sangNotice = SANG.has(event) && entitlement === 'free' && (
-    <p className="alm-src pick-sang-foot">想看每天的依据和时辰，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。{TRIAL_NOTE}</p>
+    <p className="alm-src pick-sang-foot">想看每天的依据和时辰，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。{trialNote(hasNativeBridge())}</p>
   );
 
   const toolsOn = marking && !plain && (asMember && !eventReady && !eventData.error && !needCouple /* 还在查的先占好这一行，点不动 */ || member && eventReady && !filteredEmpty && good.length > 0);
@@ -2080,7 +2080,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {/* 能自己挑的，头一屏就给一天（32d-1） */}
           <Suspense fallback={null}><ElseFold label={`${mian ? '面试' : '考试'}能自己挑哪天的，点这里`} say="" event="kaoshi" onToggle={setSelfPick} /></Suspense>
         </section>}
-        {linkPending && <p className="alm-state" role="status">{tidy("地址栏还没更新，请稍后再复制链接。")}</p>}
+        {linkPending && <p className="alm-state" role="status">{tidy(hasNativeBridge() ? '这一页的链接还没更新，请稍后再分享。' : '地址栏还没更新，请稍后再复制链接。')}</p>}
         {needKid && !snap && member && !pickerOpen && <p className="pick-kidask"><b>宝宝哪天出生？</b>{tidy(`填了才知道从哪天起能办；还没出生的填预产期。`)}<button type="button" onClick={() => document.querySelector<HTMLElement>('.alm-pick .alm-jia > summary')?.click()}>填宝宝的生日</button></p> /* 第十轮复测 p23-6：先问生日，不先给最好的一天 */}
         {asMember && marking && !eventReady && !eventData.error && !pickerOpen && !quiet && !askDay && !plain && !(needKid && !snap) && month >= todayStr.slice(0, 7) && (
           <div className="pick-brief is-wait" role="status"><button type="button" disabled><small className="pb-k">{tidy(`正在看${evL}哪天好…`)}</small><span className="pb-d" aria-hidden="true">&nbsp;</span></button><span aria-hidden="true">&nbsp;</span></div>
@@ -2306,14 +2306,14 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {event === 'chuxing' && !snap && !calm && !pickerOpen && <Suspense fallback={null}><BackBy today={todayStr} /></Suspense>}
         {doneOne && !finHere && !pickerOpen && <><section className="pick-fixed" tabIndex={-1} aria-label="办过的"><Suspense fallback={null}><DoneAsk key={doneOne.key} item={doneOne} today={todayStr} jot={jot && doneOne.date === cal0?.date} /></Suspense></section>
           <p className="alm-state">{tidy(`${doneOnce(doneOne.name, doneOne.sang)?.[2] ?? '还要再挑的'}，点`)}<button type="button" className="dj-inline" onClick={pickAgain}>再挑一天</button></p></>}
-        {bed0 && !quiet && !pickerOpen && <p className="alm-state">{bed ? tidy(`婚礼定在${dayLabel(bed.wed)}，这里只给婚礼前一个月里的（${dayLabel(bed.from)}到${dayLabel(bed.to)}）${Object.keys(bed.hit).length ? '，冲新人属相的先让开' : ''}。`) : <>{tidy(`婚礼定在${dayLabel(bed0.wed)}，婚床挑婚礼前那几天。`)}<button type="button" className="dj-inline" onClick={() => goMonth(shiftDay(bed0.wed, -7).slice(0, 7))}>{tidy('看婚礼前的')}<span className="go" aria-hidden="true"> ›</span></button></>}</p>}
+        {bed0 && !quiet && !pickerOpen && <p className="alm-state">{bed ? tidy(`婚礼定在${dayLabel(bed.wed)}，这里只给婚礼前一个月里的（${dayLabel(bed.from)}到${dayLabel(bed.to)}）${Object.keys(bed.hit).length ? '，冲新人属相的先让开' : ''}。`) : <>{tidy(`婚礼定在${dayLabel(bed0.wed)}，婚床挑婚礼前那几天。`)}<button type="button" className="dj-inline" onClick={() => goMonth(shiftDay(bed0.wed, -7).slice(0, 7))}>{withGo('看婚礼前的')}</button></>}</p>}
         {cut && !snap && !quiet && !pickerOpen && <p className="alm-state">{tidy(`上次 ${dayLabel(cut)}${cutDid(eventState('titou', todayStr).name)}，下面是 ${dayLabel(restTo)}以后的好日子。`)}</p>}
         {reno && !snap && !quiet && !pickerOpen && <p className="alm-state"><label className="reno-long">装修大约要<select aria-label="装修大约要多久" value={workDays()} onChange={(e) => { setWorkDays(Number(e.target.value)); goMonth([moveFrom(todayStr), todayStr].sort()[1].slice(0, 7)); setRenoN((n) => n + 1); }}>{WORK.map((n) => <option key={n} value={n}>{workText(n)}</option>)}</select></label>{tidy(`，从${dayLabel(reno)}列起${renoTo.current.of === reno && renoTo.current.at === month ? `，头一个好日子在${Number(month.slice(5))}月` : ''}。`)}<button type="button" className="dj-inline" onClick={sooner}>能早搬的，看近的<span className="go" aria-hidden="true"> ›</span></button></p>}
         {start && !snap && !quiet && !pickerOpen && <p className="alm-state">{tidy(`等前一件办完，从${dayLabel(start)}列起。`)}<button type="button" className="dj-inline" onClick={sooner}>能早办的，看近的<span className="go" aria-hidden="true"> ›</span></button></p> /* 原来不说：页头写 3月27日最好、宜的只有 1 天，月历上 9日却盖着上吉 */}
         {(cutSay || (cutToday && todayR.loading)) && !quiet && !pickerOpen && !((shared || fixedLink) && selected === initial.date) /* 朋友定的那天，不接一句「今天不宜」（38d-4） */ && <p className="alm-state">{cutSay ? tidy(cutSay) : '\u00a0' /* 先占一行 */}</p>}
         {titouLead && !snap && !quiet && !pickerOpen && <TitouLead x={titouLead} go={showDay} />}
         {/* 首页那格指的是下个月的好日子，这个月就要走的也给一句（N18-K） */}
-        {event === 'chuxing' && !snap && !quiet && !pickerOpen && month > todayStr.slice(0, 7) && Number(todayStr.slice(8)) < 28 && <p className="alm-state"><span><button type="button" className="dj-inline" onClick={() => goMonth(todayStr.slice(0, 7))}>{tidy(`${Number(todayStr.slice(5, 7))}月就要走的，看${Number(todayStr.slice(5, 7))}月哪天好些`)}<span className="go" aria-hidden="true"> ›</span></button></span></p>}
+        {event === 'chuxing' && !snap && !quiet && !pickerOpen && month > todayStr.slice(0, 7) && Number(todayStr.slice(8)) < 28 && <p className="alm-state"><span><button type="button" className="dj-inline" onClick={() => goMonth(todayStr.slice(0, 7))}>{withGo(`${Number(todayStr.slice(5, 7))}月就要走的，看${Number(todayStr.slice(5, 7))}月哪天好些`)}</button></span></p>}
         {skipYear && !quiet && !pickerOpen && <p className="alm-state">{tidy(`除夕到初三（${dayLabel(skipYear[0])}到${dayLabel(skipYear[skipYear.length - 1])}）在过年，没算进来。`)}</p>}
         {zheng && !quiet && !pickerOpen /* 免费的也单独一行：夹在那一行里，读成 3月11日 挑 19–21 点（r02f-4） */ && <p className="alm-state">{tidy(`${md(zhengDay)}是${zheng}。`)}</p>}
         {event === 'jizao' && !snap && <JizaoLead today={todayStr} go={showDay} />}
@@ -2528,7 +2528,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <>
                 {/* fix16 B1-12：看的是还没到的月份（好日子没有过去的），不说「剩下的」；能办的几天是时段里没有能用的时辰 */}
                 {tidy(eventData.data!.days.some((d) => isGood(d) && d.date < from) ? `本月剩下的日子没有宜${doL}的了${zhu ? `（已按${jiaWord}的情况算）` : ''}${todayLate ? '；今天本来可以，但好钟点过了' : ''}` : `本月没有宜${doL}的日子${((xs) => (xs.length ? `（${xs.join('；')}）` : ''))([zhu ? `已按${jiaWord}的情况算` : '', eventData.data!.days.some((d) => isGood(d) && d.date >= from && noHourDay(d)) ? `几部书说能办的那几天，${doL}的时段里都没有能用的时辰` : ''].filter(Boolean))}`)}
-                {nearStatus ?? (nextGood ? <>{tidy(sayPage(gapSay)) /* 回归 rg2 w9-B2、v4-B1：「新娘」按这一页的叫法 */}{flatBtn ? <>。{flatBtn}<br /></> : '，'}<span className="alm-nw">{nextWord /* 2026-12-15：按钮自成一行，前面这几个字不拆，末行不只剩「子是」 */}</span><button type="button" onClick={() => goDate(nextGood)}>{tidy(`${nextYr(nextGood)}${ngMd(nextGood)}`)}<span className="go" aria-hidden="true"> ›</span></button>{otherBtn}{zang && nextGood.slice(0, 7) > shiftMonth(month, 5) ? <span className="alm-teaser-sang">{zancuo('到那时前后')}</span> : '' /* 第八轮第二轮 pick#12（x20-B2）：好日子已过的月份也说暂厝 */}</> : month < MAX_MONTH && <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月<span className="go" aria-hidden="true"> ›</span></button>)}{noNearBurial}
+                {nearStatus ?? (nextGood ? <>{tidy(sayPage(gapSay)) /* 回归 rg2 w9-B2、v4-B1：「新娘」按这一页的叫法 */}{flatBtn ? <>。{flatBtn}<br /></> : '，'}<span className="alm-nw">{nextWord /* 2026-12-15：按钮自成一行，前面这几个字不拆，末行不只剩「子是」 */}</span><button type="button" onClick={() => goDate(nextGood)}>{withGo(`${nextYr(nextGood)}${ngMd(nextGood)}`)}</button>{otherBtn}{zang && nextGood.slice(0, 7) > shiftMonth(month, 5) ? <span className="alm-teaser-sang">{zancuo('到那时前后')}</span> : '' /* 第八轮第二轮 pick#12（x20-B2）：好日子已过的月份也说暂厝 */}</> : month < MAX_MONTH && <button type="button" onClick={() => goMonth(shiftMonth(month, 1))}>看下个月<span className="go" aria-hidden="true"> ›</span></button>)}{noNearBurial}
               </>
             ) : (
               <>
@@ -2651,7 +2651,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {event === 'all' && !snap && !pickerOpen && selected !== todayStr && selected?.startsWith(month) && ((c) => c && (
             <div className="pick-now-row">{/* r36f-5：点了一天，月历底下当场有一行 */}
               <p role="status">{tidyUser(`${md(c.date)}：${ownOf(c.date) ? `${ownOf(c.date)}。` : ''}${c.baishi ? '大事另挑日子，平常的事照做' : c.huangdao ? (c.soft ? '黄道日，能办的事不多' : '黄道日，办事多半合适') : '平常日子'}。`)}</p>
-              <button type="button" className="pick-day-details" onClick={() => showDay(c.date)}>{tidy('看这天')}<span className="go" aria-hidden="true"> ›</span></button>
+              <button type="button" className="pick-day-details" onClick={() => showDay(c.date)}>{withGo('看这天')}</button>
             </div>
           ))(cells.find((c) => c.date === selected))}
           {/* 第十一轮 r13-10、r29-4、r29-6：点了哪天，月历下面当场说一句（读屏跟着念），旁边就能定 */}

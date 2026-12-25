@@ -148,7 +148,7 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
               </li>
               </Fragment>
             );
-          })}{full.length > shown.length && <li><button type="button" className="leaf-more" onClick={() => setSang(true)}>{tidy(`丧事 ${full.length - shown.length} 件`)}<span className="go" aria-hidden="true"> ›</span></button></li>}</ul>
+          })}{full.length > shown.length && <li><button type="button" className="leaf-more" onClick={() => setSang(true)}>{withGo(`丧事 ${full.length - shown.length} 件`)}</button></li>}</ul>
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）
           none && <p className="none">{tidy(none)}</p>

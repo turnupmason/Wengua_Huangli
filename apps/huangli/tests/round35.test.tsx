@@ -15,9 +15,10 @@ beforeEach(() => { localStorage.clear(); vi.setSystemTime(new Date('2026-12-24T1
 const JIA = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1996-06-15', single: true }] } };
 const ME = { gz: '丙子', one: '1' as const };
 
-it('书上每个月都先说几句的那些事，和占位的名单一致', () => {
+it('书上每个月都先说几句的那些事，和占位的名单一致', async () => {
   const months = Array.from({ length: 12 }, (_, k) => `2027-${String(k + 1).padStart(2, '0')}`);
-  const n = new Map(EVENT_LIST.filter((e) => e.id !== 'jiaqu').map((e) => [e.id as string, months.filter((m) => monthSaid(eventMonth(m, e.id).days).length).length]));
+  const n = new Map<string, number>();
+  for (const e of EVENT_LIST.filter((e) => e.id !== 'jiaqu')) { n.set(e.id, months.filter((m) => monthSaid(eventMonth(m, e.id).days).length).length); await new Promise((r) => setTimeout(r)); } // 松一下手：几十秒不让出来，机器忙时 vitest 报「Timeout calling "onTaskUpdate"」
   expect([...BOOK_SAID].filter((e) => (n.get(e) ?? 0) < 10), '名单里有、其实多半不说的：白占一行').toEqual([]);
   expect([...n].filter(([e, c]) => c === 12 && !BOOK_SAID.has(e)).map(([e]) => e), '每个月都说、名单里没有的：说明一到就把月历顶下去').toEqual([]);
 }, 240_000);

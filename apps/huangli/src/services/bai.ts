@@ -4,13 +4,14 @@ import { moonDays, shenDays } from '../domain/lunarNext';
 import { readFamily } from './family';
 import { readRemind } from './remind';
 import { yaName } from '../domain/remind';
+import { isYa } from '../domain/ya';
 
 /** 「初一还有 5 天」「明天是三山国王圣诞，香烛果品先备好」；当天的不在这里说。一样都没勾给 null。 */
 export function baiNext(today: string): { say: string; date: string } | null {
   const r = readRemind(), from = plus(today, 1);
   const xs = [
     ...(r.moon ? moonDays(from).slice(0, 2).map((x) => ({ date: x.date, name: x.lunar.slice(-2) })) : []),
-    ...(r.ya ? moonDays(from, [2, 16]).slice(0, 2).map((x) => ({ date: x.date, name: `${x.lunar.slice(-2)}${yaName(x.lunar)}` })) : []),
+    ...(r.ya ? moonDays(from, isYa).slice(0, 2).map((x) => ({ date: x.date, name: `${x.lunar.slice(-2)}${yaName(x.lunar)}` })) : []),
     ...shenDays(r.gods ?? [], from).filter((x) => gap(x.date, today) <= 30 /* 还有 242 天的不天天占一行（p04-新3、r33-4） */).map((x) => ({ date: x.date, name: x.what ?? `${x.name}神诞` })),
     ...readFamily().filter((x) => x.kind === 'god').map((x) => { const [o] = occurrences(x, from); return { date: o.date, name: o.title }; }).filter((x) => gap(x.date, today) <= 30 /* 自己记的神诞也一样（r18c-7） */),
   ].sort((a, b) => (a.date < b.date ? -1 : 1));

@@ -7,7 +7,7 @@
  * 第三轮裁决（D-0020）：可存多套（D-0022 第 24 点起最多 5 套）、可改称呼、身份加「准备结婚」（B-11、B-19）；以谁为主（B-12）；只看人的事不问大门朝向（B-09）；
  * 摘要写「大门朝西（坐卯山）」（B-14）；出生时刻可选出生地时区，先换成北京时间（O-04②）。
  */
-import { tidy } from './tidy';
+import { tidy, withGo } from './tidy';
 import { stays } from '../services/stays';
 import { backIntoView } from './motion';
 import { Fragment, createContext, useContext, useLayoutEffect, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -56,7 +56,7 @@ function JiaIO({ editing }: { editing: boolean }) {
     if (r.same) notes.push(`${r.same} 套和这台设备上的一样，没有重复加`);
     if (r.invalidDates) notes.push(`${r.invalidDates} 个生日无效，已略过，请核对后补填`);
     if (r.over) notes.push(`${r.over} 套没加（最多 ${MAX_SETS} 套，先删去不用的再导入）`);
-    if (r.memoryOnly) notes.push('家庭资料只在本页生效，未存入本机，请保留备份');
+    if (r.memoryOnly) notes.push(hasNativeBridge() ? '家庭资料只在这次打开时有效，没存进手机，请保留备份' : '家庭资料只在本页生效，未存入本机，请保留备份');
     for (const [key, value, label] of [['huangli.wang', r.wang, '过世的人的生日'], ['huangli.fen', r.fen, '坟的朝向']] as const) {
       if (!value) continue;
       try {
@@ -77,7 +77,7 @@ function JiaIO({ editing }: { editing: boolean }) {
     <details className="alm-jia-fine">
       <summary>{tidy("换手机：导出、导入「我家」")}</summary>
       {/* N37-4：写着「换手机」，照着走只带「我家」，妈妈的生日就漏了 */}
-      <p><a href="#/cunfen">{tidy('换手机：去「存一份资料」，全部一起带走')}<span className="go" aria-hidden="true"> ›</span></a></p>
+      <p><a href="#/cunfen">{withGo('换手机：去「存一份资料」，全部一起带走')}</a></p>
       <p className="alm-jia-small">{tidy([`${stays('home', '「我家」')}。下面两个按钮只带「我家」，家里的日子、定好的日子都不带。`, '文件里有生日和称呼（丧事页填过的过世的人生日、坟的朝向也在内），请妥善保管。导入时保留原资料，跳过重复项，最多 ', MAX_SETS, " 套。"])}</p>
       {(store.sets.length > 0 || localGet('huangli.wang') || localGet('huangli.fen')) && <button type="button" className="alm-jia-add" onClick={() => { saveFile(exportJia(store, { wang: localGet('huangli.wang'), fen: localGet('huangli.fen') }), `huangli-wojia-${new Date().toISOString().slice(0, 10)}.json`); setMsg(`已发起下载，共 ${store.sets.length} 套。请确认文件已保存。`); }}>导出我家资料</button>}
       {editing && <p className="alm-jia-small" role="status">有改动尚未保存。备份只包含已保存的资料，请先保存再导入。</p>}
@@ -855,7 +855,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         ) : (
           <EmptyJiaHint born={born} need={need} event={event} liteOn={liteOn} open={open} />
         )}
-        <span role="status">{memoryOnly ? '未存入本机，仅本页有效。请在刷新前导出备份。' : saved ? '已保存' : ''}</span>
+        <span role="status">{memoryOnly ? (hasNativeBridge() ? '未存入手机，只在这次打开时有效。请在关掉 App 前导出备份。' : '未存入本机，仅本页有效。请在刷新前导出备份。') : saved ? '已保存' : ''}</span>
       </summary>
       {formMounted && <div className="alm-jia-body">
         {kidFirst ? (

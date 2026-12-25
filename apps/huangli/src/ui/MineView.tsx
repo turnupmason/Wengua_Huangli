@@ -68,7 +68,7 @@ function Sheets() {
   return xs.length ? <section className="remind-card"><h2>日课单</h2><ul className="mine-list">{xs.map((x) => <Line key={x.id} href={x.hash} name={x.title} say={x.small} />)}{all > xs.length && <li><a href="#/pro"><b>{go(`全部 ${all} 张`)}</b></a></li> /* N39g-3 */}</ul></section> : null;
 }
 
-export function MineView({ user, state }: { user: CloudUser | null | undefined; state: EntitlementState }) {
+export function MineView({ user, state, retry }: { user: CloudUser | null | undefined; state: EntitlementState; /** 会员状态没取到时再问一次（services/entitlement.ts refresh） */ retry?: () => unknown }) {
   const today = nowClock().day;
   const picks = useOpen(today), held = heldDates(today), debts = lineItems(today).filter((x) => x.ask === 'debt'); // 首页正问着的那件，这里也列（N32-17）
   // 点了「办完了」，那一行没有了，要说的话留在原处
@@ -98,7 +98,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
           <ul className="home-rows">{picks.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${year(x.date, today)}${rowDate(x.date)}，${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
-              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${md(x.date)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={calIn(x) ? '已放进，再放一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>
+              <span className="mine-acts">{x.event && <button type="button" aria-label={`${x.name}${md(x.date)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${md(x.date)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={calIn(x) ? '已放进，再放一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : <button type="button" aria-label={`去掉${x.name}${md(x.date)}`} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
           {held.map((x) => (
@@ -124,7 +124,7 @@ export function MineView({ user, state }: { user: CloudUser | null | undefined; 
       <MonthCard today={today} jia={jia} asks={asks} dreams={dreams} />
       <Sheets />
       <DoneCard today={today} />
-      <YearCard today={today} state={state} />
+      <YearCard today={today} state={state} retry={retry} />
 
       {(asks.length > 0 || dreams.length > 0 || names.length > 0) && (
         <section className="remind-card">
@@ -245,12 +245,13 @@ function AskRows({ today, asks }: { today: string; asks: Ask[] }) {
 }
 
 /** 我们家的一年：最近一两个月全给看，后面的只列名字；全年的日子、钟点、冲谁和打印是会员的（D-0040 第六节）。 */
-function YearCard({ today, state }: { today: string; state: EntitlementState }) {
+function YearCard({ today, state, retry }: { today: string; state: EntitlementState; retry?: () => unknown }) {
   useFamily();
   useComing(today);
   const [jia] = useJia();
   const [t, setT] = useState<Awaited<ReturnType<typeof yearHours>> | null>(null);
   const [all, setAll] = useState(false);
+  const [tried, setTried] = useState(false); // 点过重试：正在问的时候说正在重试，还是没连上的说一声（原来写着「点开重试」，点了却是开通会员那张，没再问）
   useEffect(() => { let live = true; void yearHours(today, jia).then((x) => { if (live) setT(x); }, () => { if (live) setT({ hours: {}, picks: {} }); }); return () => { live = false; }; }, [today, jia]);
   const months = homeYear(today, jia, t?.hours, t?.picks);
   const member = looksMember(state);
@@ -271,8 +272,9 @@ function YearCard({ today, state }: { today: string; state: EntitlementState }) 
       <div className="home-acts no-print">
         {open ? <button type="button" className="is-main" disabled={!t} onClick={() => window.print()}>打印或存成 PDF</button>
           : member ? <button type="button" className="is-main" onClick={() => setAll(true)}>展开全年</button>
-            : <button type="button" className="is-main" disabled={state === 'checking'} onClick={() => openAccount('join')}>{joinLabel()}，看全年、能打印</button>}
+            : <button type="button" className="is-main" disabled={state === 'checking'} onClick={() => { if (state === 'error' && retry) { setTried(true); void retry(); } else openAccount('join'); }}>{state === 'error' ? '刚才没连上，点这里重试' /* 没取到会员状态时不叫会员去「免费试」；320 宽也只一行 */ : state === 'checking' && tried ? '正在重试…' : `${joinLabel()}，看全年、能打印`}</button>}
       </div>
+      {!open && !member && state === 'error' && <p className="remind-note no-print" role="status">{tidy(tried ? '还是没连上。上面这个月的照常能看，过一会儿再试。' : '开过会员的，连上就能看全年。')}</p>}
     </section>
   );
 }

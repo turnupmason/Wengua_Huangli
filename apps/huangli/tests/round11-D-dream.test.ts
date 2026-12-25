@@ -40,12 +40,13 @@ describe('拆小前后逐条一样', () => {
     expect(Object.keys(pack).every((n) => MENGLIN_PART.test(n))).toBe(true);
     expect(mlPartOf(`e${ML_PER}`)).toBe('e1');
   });
-  it(`${dreams.length} 句梦、${words.length} 个检索词：对上哪几条、先后、摆哪两条、老书怎么说、甘德图都一样`, () => {
+  it(`${dreams.length} 句梦、${words.length} 个检索词：对上哪几条、先后、摆哪两条、老书怎么说、甘德图都一样`, async () => {
     expect(dreams.length).toBeGreaterThan(300);
     const pos = new Map<object, number>([...whole.entries.map((e, i) => [e, i] as const), ...lite.map((e, i) => [e, i] as const), ...whole.zheng.map((e, i) => [e, i] as const), ...zheng.map((e, i) => [e, i] as const)]);
     const ids = (l: object[]) => l.map((e) => pos.get(e));
-    let hit = 0;
+    let hit = 0, n = 0;
     for (const s of [...dreams, ...words]) {
+      if (++n % 50 === 0) await new Promise((r) => setTimeout(r)); // 松一下手：几十秒不让出来，机器忙时 vitest 报「Timeout calling "onTaskUpdate"」
       const q = dreamText(s), seen = dreamThemes(q), zgHits = matchZhougong(zg, q);
       const run = (all: MenglinEntry[], zs: typeof zheng) => {
         const found = matchMenglin(all, q, 30), { hits, head } = mlOrder(found, q);

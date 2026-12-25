@@ -8,7 +8,7 @@ import { cityName, cityZones, overseas, chosenZone, eventWhere, pageEvent, setEv
 import { OWN } from '../domain/after';
 import { helpKind, isUnsure } from '../domain/qiuzhu';
 import { CrisisHelp } from './CrisisHelp';
-import { NwFit, sayPage, squeeze, tidy, tidyUser } from './tidy';
+import { NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf, fetchOften, peekKeptOften, peekPublicOften, peekTerms, peekLeaf, peekOften, setZone, setWhereCn, whereCn, type OftenAnswer, type OftenItem } from '../services/api';
 import { KID_EVENTS, pickDefaultsFor } from '../services/pickArgs';
@@ -268,7 +268,7 @@ export function jielingOf(event: EventId | 'all', jd?: Pick<AlmanacJudgedData, '
   if (jd || !f || !['saomu', 'jisi', 'qifu'].includes(event)) return '';
   const day = /初一$/.test(f.lunarLabel) ? '农历初一' : /十五$/.test(f.lunarLabel) ? '农历十五' : '';
   if (event === 'qifu') return day;
-  return ['清明', '冬至'].includes(f.jieqi) ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : day || (event === 'jisi' && /初二$|十六$/.test(f.lunarLabel) ? folkFixedOf('jisi', f.lunarLabel.startsWith('腊月') ? 12 : f.lunarLabel.startsWith('二月') ? 2 : 0, f.lunarLabel.endsWith('初二') ? 2 : 16) : '');
+  return ['清明', '冬至'].includes(f.jieqi) ? f.jieqi : f.lunarLabel === '七月十五' ? '中元' : f.lunarLabel === '十月初一' ? '寒衣节' : f.festival === '除夕' ? '除夕' : day || (event === 'jisi' && /初二$|十六$/.test(f.lunarLabel) ? folkFixedOf('jisi', f.lunarLabel.startsWith('腊月') ? 12 : f.lunarLabel.startsWith('二月') ? 2 : /^闰?正月/.test(f.lunarLabel) ? 1 /* 正月不做牙（D-0047） */ : 0, f.lunarLabel.endsWith('初二') ? 2 : 16) : '');
 }
 
 /**
@@ -376,7 +376,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           <p className="alm-hit">
             {found.hits.map((h) => (
               <button key={h.id} type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? h.id === value : undefined} aria-pressed={marked ? isOn(h.id) : undefined} className={`${isOn(h.id) ? 'on' : ''} ${locked ? 'is-locked' : ''}`} onClick={() => choose(h.id)}>
-                {found.hits.length === 1 && !marked ? <>{tidy(`看${hitName(h)}的日子`)}<span className="go" aria-hidden="true"> ›</span></> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
+                {found.hits.length === 1 && !marked ? <>{withGo(`看${hitName(h)}的日子`)}</> /* 第十一轮 r01-10：只有一个框时写清点了去哪 */ : hitName(h)}
               </button>
             ))}
           </p>
@@ -654,7 +654,7 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
           </>
         );
       })()}
-      <p className="alm-lock-price">{tidy(priceLine(hasNativeBridge() ? null /* App 里商店自己显示当地价，不写「约合」 */ : localRegion()))}</p>
+      <p className="alm-lock-price">{tidy(priceLine(hasNativeBridge() ? null /* App 里商店自己显示当地价，不写「约合」 */ : localRegion(), hasNativeBridge() /* App 里试用那句照苹果的规矩说，和开通卡同一句（D-0047 第 80 条） */))}</p>
       {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
     </div>
   );
@@ -820,7 +820,7 @@ export function Opening({ name }: { name: string }) {
   }, []);
   return (
     <p className="alm-state" role="status">
-      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>刷新重试</button></> : tidy(`正在打开${name}…`)}
+      {slow ? <>打开{name}用时较长，可以继续等待或<button type="button" onClick={() => location.reload()}>{hasNativeBridge() ? '再试一次' /* App 里没有「刷新」这个说法 */ : '刷新重试'}</button></> : tidy(`正在打开${name}…`)}
     </p>
   );
 }

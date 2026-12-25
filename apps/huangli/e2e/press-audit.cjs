@@ -31,7 +31,7 @@ const W = +(process.env.W || 402);
         if (got.has(k)) continue; got.add(k);
         el.dataset.pa = String(i);
         const r = el.getBoundingClientRect(), p = el.parentElement;
-        const inline = getComputedStyle(el).display.startsWith('inline') && [...p.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim().length > 1);
+        const inline = getComputedStyle(el).display.startsWith('inline') && [...(p.matches('.alm-nw') ? p.parentElement : p).childNodes].some((c) => c.nodeType === 3 && c.textContent.trim().length > 1); // 链接和后面的句号被 tidy 包成一块不拆的，看外面那句话
         // 一行里只有它、可点的地方靠伪元素撑大的，按点得到的范围算
         const cy = r.top + scrollY, grow = [-1, 1].map((d) => { let g = 0; for (let s = 1; s <= 16; s++) { window.scrollTo(0, cy - 300); const b = el.getBoundingClientRect(); const h = document.elementFromPoint(b.left + b.width / 2, d < 0 ? b.top - s : b.bottom + s); if (h && (h === el || el.contains(h))) g = s; else break; } return g; });
         const wide = [-1, 1].map((d) => { let g = 0; for (let s = 1; s <= 16; s++) { const b = el.getBoundingClientRect(); const h = document.elementFromPoint(d < 0 ? b.left - s : b.right + s, b.top + b.height / 2); if (h && (h === el || el.contains(h))) g = s; else break; } return g; }); // 横着也一样：窄的小圆钮靠伪元素撑宽

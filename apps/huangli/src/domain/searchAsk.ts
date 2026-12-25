@@ -79,7 +79,7 @@ const ASK: [RegExp, (q: string, now: Date) => Asked][] = [
     const two = ([[1, '初一'], [15, '十五']] as const).map(([d, n]) => [nextLunarDay(now, 0, d), n]).filter(([x]) => x).sort((a, b) => a[0].localeCompare(b[0]));
     return { say: `${!two.length ? '' : two[0][0] === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` /* 就是今天（r05-30-5） */ ? `今天就是${two[0][1]}${two[1] ? `；下次是${md(two[1][0])}${two[1][1]}` : ''}。` : `接下来是${two.map(([x, n]) => `${md(x)}${n}`).join('、')}。`}上香、吃斋照初一、十五，不用另挑。`, go: [REMIND, T('shendan', '神诞与斋日：别的斋日、哪位神哪天生日')], hits: [{ id: 'qifu', note: '专门去庙里许愿、还愿的，日子看「祈福还愿」' }] };
   }],
-  [/做牙|作牙|牙祭/, () => ({ say: '做牙是每月初二、十六拜土地公，照这两天办，不用另挑。', go: [], hits: [{ id: 'jisi' }] })],
+  [/做牙|作牙|牙祭/, () => ({ say: '做牙是每月初二、十六拜土地公（正月不做：二月初二头牙起，腊月十六尾牙止），照这两天办，不用另挑。', go: [], hits: [{ id: 'jisi' }] })],
   // App 首版不带小六壬、眼跳耳鸣占（flags.ts），打包时整段去掉
   ...(CALENDAR_ONLY ? [
     [/小六壬|掐指|掷筊|卜杯|眼皮?跳|跳眼皮|耳鸣|耳热|打喷嚏|心惊/, () => ({ say: '这里没有这一样。拿不定的事照实际情况想清楚；想看这一周哪天对你顺，看宿曜。', go: [SUYAO, TODAY] })],

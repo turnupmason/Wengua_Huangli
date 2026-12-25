@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { MINNAN_ONLY } from '../domain/plain';
-import { tidy } from './tidy';
+import { tidy, withGo } from './tidy';
 
 /** 只有闽南、台湾通书才避的：行里不写，这里点开说清（N04-6、r14-G）。 */
-export const LocalSay = ({ day, name }: { day: string; name: string }) => <details><summary>{tidy(`${day}有的地方有讲究`)}<span className="go" aria-hidden="true"> ›</span></summary><p>{tidy(`这天书上叫「${name}」，${MINNAN_ONLY}。`)}</p></details>;
+export const LocalSay = ({ day, name }: { day: string; name: string }) => <details><summary>{withGo(`${day}有的地方有讲究`)}</summary><p>{tidy(`这天书上叫「${name}」，${MINNAN_ONLY}。`)}</p></details>;
 export interface SumRow { date: string; pre?: string; day: string; tier: string; say: string }
 /** 选日子免费结论卡（第十一轮）：标题一句，头两行整行能点，第一行字最大；第三天起、为什么、几部书怎么说收进一行。恒两格一行，和等待时一样高，月历不跳（e2e/pick-stable.cjs）。 */
 export function PickSum({ title, note, good, rows, more, wait, say, go, next, foot, tail, children }: { title: string; /** 标题旁边的小字 */ note?: string; good: boolean; rows: SumRow[]; more: SumRow[]; /** 第一行还在往后找，先占着位置 */ wait?: ReactNode; /** 只有一天可说时，第二格写这句 */ say: string; go: (d: string) => void; next?: ReactNode; foot: string; /** 小字下面另起一行的入口（国庆这几天挨个比） */ tail?: ReactNode; children: ReactNode }) {
