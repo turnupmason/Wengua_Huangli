@@ -3,7 +3,7 @@
  *   1. 量大小：高或宽不到 40 的列「太小」；真按住（不松手）前后各截一次，像素没变的列「按下没反应」（同 press-audit 的两条线，那边只走没填的屏）；
  *   2. 复制文字：读剪贴板，存成 <名>.txt（头一行页面大字，后面是复制到的字）；有内部字样、记号的列出来；
  *   3. 分享图片：把预览里的图存成 <名>.png，改了文案后逐张看（截没截断、日期折没折在中间）；
- *      图上那几条白话：多于五条、哪一条折了两行以上的列出来（D-0047 第 53 条；记下画布上 38px 那几行字的位置来数）。
+ *      图上那几块话（44 号字）：多于三块、哪一块折了五行以上的列出来；逐行的单子（38 号字：做七、过年）行数不限，一条最多三行（r14h-7；记下画布上那几行字的位置来数）。
  * node e2e/result-share.cjs <会员地址> <输出目录> [名字含,…]    环境变量 W（默认 402）。有问题退出码 1。钟是假的，同 result-audit。
  */
 const { webkit } = require('playwright'); const fs = require('fs'), path = require('path'); const { open } = require('./screens.cjs');
@@ -24,7 +24,7 @@ const changed = (page, a, b) => page.evaluate(async ([x, y]) => {
   for (const c of cases) {
     const { page, ctx, errs } = await open(b, BASE, { name: c.name, hash: c.hash, ls: J(c.ls), at: c.at ?? '2026-12-24T10:05' }, { width: +(process.env.W || 402) });
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true });
-      const ft = CanvasRenderingContext2D.prototype.fillText; window.__rows = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (/^38px/.test(this.font)) window.__rows.push([y, x, String(t)]); /* 页脚那句是 600 38px，不算 */ return ft.apply(this, arguments); }; });
+      const ft = CanvasRenderingContext2D.prototype.fillText; window.__rows = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { if (/^(38px|600 44px)/.test(this.font)) { if (y < (window.__rows.at(-1) ?? [0])[0]) window.__rows = []; /* 收字形空画过一遍，从头再画的才算 */ window.__rows.push([y, x, String(t)]); window.__big = /44px/.test(this.font); } /* 页脚那句是 600 38px，不算 */ return ft.apply(this, arguments); }; });
     const why = [], say = [];
     try {
       await c.run(page, { settle }); await settle(page);
@@ -52,11 +52,11 @@ const changed = (page, a, b) => page.evaluate(async ([x, y]) => {
         await page.waitForTimeout(300);
         const data = await page.evaluate(() => { const im = document.querySelector('.share-preview img'); const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); return [cv.toDataURL('image/png'), cv.width, cv.height]; });
         fs.writeFileSync(`${OUT}/${c.name}.png`, Buffer.from(data[0].split(',')[1], 'base64')); say.push(`图 ${data[1]}×${data[2]}`, `复制 ${copied.split('\n').length} 行`);
-        // 同一行的字 y 相同；行距 56，两条之间再空 24
-        const rows = await page.evaluate(() => { const m = new Map(); for (const [y, x, t] of window.__rows) m.set(y, (m.get(y) || new Map()).set(x, t)); /* 图可能画两遍：同一处的字只记一次 */ return [...m].sort((p, q) => p[0] - q[0]).map(([y, r]) => [y, [...r].sort((p, q) => p[0] - q[0]).map((v) => v[1]).join('')]); });
-        const items = []; rows.forEach(([y, t], i) => { if (!i || y - rows[i - 1][0] > 60) items.push([t]); else items.at(-1).push(t); });
-        if (items.length > 5) why.push(`分享图上有 ${items.length} 条，多于五条`);
-        for (const it of items) if (it.length > 2) why.push(`分享图上这一条折了 ${it.length} 行：${it.join('｜')}`);
+        // 同一行的字 y 相同；行距 56、62，两条之间空得更多
+        const [rows, blocks] = await page.evaluate(() => { const m = new Map(); for (const [y, x, t] of window.__rows) m.set(y, (m.get(y) || new Map()).set(x, t)); /* 图可能画两遍：同一处的字只记一次 */ return [[...m].sort((p, q) => p[0] - q[0]).map(([y, r]) => [y, [...r].sort((p, q) => p[0] - q[0]).map((v) => v[1]).join('')]), window.__big]; });
+        const items = []; rows.forEach(([y, t], i) => { if (!i || y - rows[i - 1][0] > 64) items.push([t]); else items.at(-1).push(t); });
+        if (blocks && items.length > 3) why.push(`分享图上有 ${items.length} 块，多于三块`);
+        for (const it of items) if (it.length > (blocks ? 5 : 3)) why.push(`分享图上这一条折了 ${it.length} 行：${it.join('｜')}`);
         say.push(`图上 ${items.length} 条，各 ${items.map((it) => it.length).join('、')} 行`);
       }
     } catch (e) { why.push('走不下去：' + String(e.message).split('\n')[0]); }

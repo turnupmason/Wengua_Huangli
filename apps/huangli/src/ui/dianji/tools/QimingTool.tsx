@@ -527,7 +527,7 @@ export default function QimingTool() {
         {mineFav && (
           <div className="dj-share no-print">
             <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
-            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...verdict.split('。') /* 图上一句一条，不挤成六行一大段 */, mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('；')].filter(Boolean), file: `起名-${mineFav.name}` })}>分享图片</button>
+            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}` })}>分享图片</button>
             <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
             {shared && <span role="status">{shared}</span>}
           </div>

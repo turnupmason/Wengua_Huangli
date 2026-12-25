@@ -64,12 +64,13 @@ export function bigSize(measure: (s: string, size: number) => number, big: strin
   return [84, 76, 68, 64].find((s) => measure(big.slice(0, i - 1), s) <= width && measure(big.slice(i), s) <= width) ?? 0;
 }
 
-/** 一条话分成小标题和话：「工作：有贵人」冒号前短的写在上头一行小字，后面的写大字；没有冒号的整条是话。 */
-const partOf = (s: string): [label: string, body: string] => { const m = /^([^：，。；]{1,14})：(.+)$/su.exec(s); return m ? [m[1], m[2]] : ['', s]; };
-const BODY = 44, LINE = 62, GAP = 64;
+/** 一条话分成小标题和话：「工作：有贵人」冒号前短的写在上头一行小字，后面的写大字；没有冒号的、有几个冒号的整条是话。 */
+const partOf = (s: string): [label: string, body: string] => { const m = /^([^：，。；]{1,14})：([^：]+)$/su.exec(s); return m ? [m[1], m[2]] : ['', s]; };
+/** 三块话的字号、行距、块间空；AIR 是结论上下、话上下最少留的空。 */
+const BODY = 44, LINE = 62, GAP = 64, AIR = 36;
 /**
  * 一张推算图，和今日、选日子的同一页黄历：顶条写工具名，正中大字结论，底下最多三块话，撕页栏。3:4。
- * r14h-7（发给家里人字又小又挤）：放不下就少说一块，不缩字、不截半句；带小标题的是答案，先印，不带的是补充。
+ * r14h-7（发给家里人字又小又挤）：放不下就少说一块，不缩字、不截半句；多于三条的，带小标题的是答案，先印。
  * 逐行的单子（list：做七排期、过年安排、全年一览）行行都要，图随内容加高。
  */
 function draw(canvas: HTMLCanvasElement, x: ToolCard) {
@@ -77,9 +78,9 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const ctx = canvas.getContext('2d')!;
   const m = (s: string) => ctx.measureText(s).width;
   const bigW = W - PAD * 2 - 160;
-  // 结论一行放得下、或冒号前后各一行放得下的，字尽量大；f30-5：放不下的小一号，不在「多半是有／事让你…」的半句处断
+  // 结论一行放得下的，越短字越大（名字三个字 180 号）；f30-5：放不下的小一号，不在「多半是有／事让你…」的半句处断
   const at = (n: number) => { ctx.font = `700 ${n}px ${SERIF}`; return bigCut(x.big) ? 0 : m(x.big); };
-  const size = (x.list ? undefined : [108, 96].find((n) => { const w = at(n); return w > 0 && w <= bigW; })) ?? (bigSize((s, n) => { ctx.font = `700 ${n}px ${SERIF}`; return m(s); }, x.big, bigW) || 84), step = Math.round(size * 100 / 84);
+  const size = (x.list ? undefined : [180, 148, 120, 108, 96].find((n) => { const w = at(n); return w > 0 && w <= (n > 96 ? 760 : bigW); })) ?? (bigSize((s, n) => { ctx.font = `700 ${n}px ${SERIF}`; return m(s); }, x.big, bigW) || 84), step = Math.round(size * 100 / 84);
   ctx.font = `700 ${size}px ${SERIF}`;
   // 大字折两行时，句中有逗号且两半都放得下就在逗号后断（「梦见一条蛇在水里，」「我坐船过河」）
   const fit = wrapRows(m, x.big, bigW, 2);
@@ -100,12 +101,12 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   type Block = { label: string; rows: string[]; h: number };
   const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 10); return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
   const tall = (bs: Block[]) => bs.reduce((n, b) => n + b.h, 0) + GAP * Math.max(0, bs.length - 1);
-  const room = 1440 - PAD - foot - y0 - headH - (headH ? 4 : 2) * 44;
+  const gaps = headH ? 4 : 2, room = 1440 - PAD - foot - y0 - headH - gaps * AIR;
   const all = x.list ? [] : say.filter((l) => !big.length || partOf(l)[1] !== partOf(x.big)[1] /* 和大字说的是同一句的不再说一遍 */).map(block), kept = new Set<Block>();
-  for (const b of [...all.filter((b) => b.label), ...all.filter((b) => !b.label)]) if (kept.size < 3 && tall([...kept, b]) <= room) kept.add(b);
+  for (const b of all.length > 3 ? [...all.filter((b) => b.label), ...all.filter((b) => !b.label)] : all) if (kept.size < 3 && tall([...kept, b]) <= room) kept.add(b);
   const blocks = all.filter((b) => kept.has(b));
   // 单子随内容加高；3:4 的把空处匀成四份：结论上下、虚线到话、话到撕页线
-  const free = x.list ? 0 : (room + (headH ? 4 : 2) * 44 - tall(blocks)) / (headH ? 4 : 2);
+  const free = x.list ? 0 : (room - tall(blocks)) / gaps + AIR;
   const top = y0 + (x.list ? (headH ? 78 + headH + 60 : 26) : headH ? headH + free * 2 : 0); // 虚线（没有大字也没有小字的不画，f30-5）
   canvas.height = x.list ? top + 84 + rowsH(rows) + 12 + foot + PAD : 1440;
   const h = canvas.height;
