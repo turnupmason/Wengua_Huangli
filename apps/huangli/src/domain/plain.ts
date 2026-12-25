@@ -2,7 +2,7 @@
  * 判语的白话（创始人 2026-12-06：「写的东西看不懂，是不是直接古籍抓出来的」）。
  * 服务器给的综合依据与《玉匣记》判语是原文或术语；这里译成一般人看得懂的话，原文另在「看原文」里照列。
  */
-import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
+import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, SHAN_RING, menXiang, nianSay, overseas, showLabel, type AlmanacLeafData, type AlmanacZonghe, type EventId } from './almanacShared';
 import { commonYi } from './digest';
 /** 节气月是哪一段：和屏上的农历月不是一回事，只写起止节气（N25-3）。 */
 export const SPAN: Record<string, string> = { 正: '立春到惊蛰', 二: '惊蛰到清明', 三: '清明到立夏', 四: '立夏到芒种', 五: '芒种到小暑', 六: '小暑到立秋', 七: '立秋到白露', 八: '白露到寒露', 九: '寒露到立冬', 十: '立冬到大雪', 十一: '大雪到小寒', 十二: '小寒到立春' };
@@ -673,7 +673,7 @@ const MARRY_WHO: Record<string, string> = { 父母: '女方的父母', 翁姑: '
 
 /** 判语、留意事项的白话（认不出的去掉内部用语后照原样）。 */
 export function plainLine(s0: string): string {
-  const s = s0.trim().replace(/（只说明）$/, ''); // 走查 2026-12-20：规则里「只说明」是内部标记，页面不露
+  const s = nianSay(s0.trim()).replace(/（只说明）$/, ''); // 走查 2026-12-20：规则里「只说明」是内部标记，页面不露
   // 走查 2026-12-20：冒号套冒号、讲作灶的话出现在搬家页顶，改成一句白话（等级不变）
   if (s.startsWith('正绝烟火：《选择求真》列表后斥为')) return '正绝烟火日：《剋择讲义》忌这天，这里照它算；另一部书《选择求真》认为这一说是以讹传讹，还说有名家专挑这天作灶';
   let m: RegExpExecArray | null;
