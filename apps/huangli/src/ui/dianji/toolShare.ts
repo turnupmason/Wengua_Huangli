@@ -5,7 +5,7 @@
 import { follow } from '../../domain/fanti';
 import { haptic } from '../../services/haptic';
 import { dateLabel, shareBase } from '../../domain/calendarShare';
-import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, footH, noWidow, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, wrapRows as wrapLine } from '../../domain/shareImage';
+import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, footH, noWidow, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, tailHalf, wrapRows as wrapLine } from '../../domain/shareImage';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -100,12 +100,12 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   type Block = { label: string; rows: string[]; h: number };
   const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 10); return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
   const tall = (bs: Block[]) => bs.reduce((n, b) => n + b.h, 0) + GAP * Math.max(0, bs.length - 1);
-  const room = 1440 - PAD - foot - y0 - headH - (headH ? 4 : 2) * 40;
+  const room = 1440 - PAD - foot - y0 - headH - (headH ? 4 : 2) * 44;
   const all = x.list ? [] : say.filter((l) => !big.length || partOf(l)[1] !== partOf(x.big)[1] /* 和大字说的是同一句的不再说一遍 */).map(block), kept = new Set<Block>();
   for (const b of [...all.filter((b) => b.label), ...all.filter((b) => !b.label)]) if (kept.size < 3 && tall([...kept, b]) <= room) kept.add(b);
   const blocks = all.filter((b) => kept.has(b));
   // 单子随内容加高；3:4 的把空处匀成四份：结论上下、虚线到话、话到撕页线
-  const free = x.list ? 0 : (room + (headH ? 160 : 80) - tall(blocks)) / (headH ? 4 : 2);
+  const free = x.list ? 0 : (room + (headH ? 4 : 2) * 44 - tall(blocks)) / (headH ? 4 : 2);
   const top = y0 + (x.list ? (headH ? 78 + headH + 60 : 26) : headH ? headH + free * 2 : 0); // 虚线（没有大字也没有小字的不画，f30-5）
   canvas.height = x.list ? top + 84 + rowsH(rows) + 12 + foot + PAD : 1440;
   const h = canvas.height;
@@ -119,7 +119,7 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const center = (s: string, y: number, font: string, px: number, color: string) => {
     ctx.font = font;
     const segs = squeezed(s);
-    write(s, W / 2 - (segs.reduce((n, t) => n + m(t), 0) - (px / 2) * (segs.length - 1)) / 2, y, px, color);
+    write(s, W / 2 - (segs.reduce((n, t) => n + m(t), 0) - (px / 2) * (segs.length - 1) - tailHalf(ctx, s)) / 2, y, px, color);
   };
   const main = '#1f1c17';
   let y = y0 + (x.list ? 78 : free) + (big.length ? size * 0.86 : -38);

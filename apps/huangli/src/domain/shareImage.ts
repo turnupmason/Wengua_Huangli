@@ -127,8 +127,8 @@ export function rule(ctx: CanvasRenderingContext2D, y: number, edge = false) {
   ctx.lineWidth = 3;
   ctx.setLineDash([14, 12]);
   ctx.beginPath();
-  ctx.moveTo(PAD + (edge ? 44 : 60), y);
-  ctx.lineTo(W - PAD - (edge ? 44 : 60), y);
+  ctx.moveTo(edge ? PAD + 44 : IL, y);
+  ctx.lineTo(edge ? W - PAD - 44 : IR, y);
   ctx.stroke();
   ctx.restore();
   if (!edge) return;
@@ -432,7 +432,9 @@ export function noWidow(rows: string[], text?: string): string[] {
 }
 /** 靠左排的一行，行首是开括号、开引号的往左挪半个字：全角开括号的墨在右半格，不挪看着像缩进了半个字（和页面上、推算的图 toolShare.ts 同一个做法）。 */
 export const hang = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/^[「『（《〈]/.test(r) ? ctx.measureText(r[0]).width / 2 : 0);
-/** 折行；超过 maxRows 行的截断加省略号。 */
+/** 居中的一行，末尾是标点的（「2026年安灶：」）：标点右半格是空的，不算进宽里，不然整行看着偏左。返回那半格。 */
+export const tailHalf = (ctx: Pick<CanvasRenderingContext2D, 'measureText'>, r: string) => (/[，。；：、]$/.test(r) ? ctx.measureText(r.at(-1)!).width / 2 : 0);
+/** 折行，最多几行，多的截断加省略号。 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRows: number): string[] {
   const rows = noWidow(wrapRows((x) => ctx.measureText(x).width, text, width), text);
   if (rows.length > maxRows) {
@@ -716,7 +718,7 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   let y = y0 + (yTab - y0 - sum.length * step) / 2 + step * 0.76;
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
-  for (const r of sum) { ctx.fillText(r, W / 2, y); y += step; }
+  for (const r of sum) { ctx.fillText(r, W / 2 + tailHalf(ctx, r) / 2, y); y += step; }
   rows.forEach(([label, body, color], i) => {
     const mid = yTab + (i + 0.5) * row;
     ctx.fillStyle = RULE;
