@@ -102,7 +102,7 @@ describe('分享链接', () => {
   it('点开进 App 那一天，问号、井号后的参数都带上', () => {
     const run = (html: string, loc: { pathname: string; search: string; hash: string }) => {
       let to = '';
-      new Function('location', /<script>([\s\S]*?)<\/script>/.exec(html)![1])({ ...loc, replace: (u: string) => { to = u; } });
+      new Function('location', 'navigator', /<script>([\s\S]*?)<\/script>/.exec(html)![1])({ ...loc, replace: (u: string) => { to = u; } }, { serviceWorker: { controller: {} } }); // 装过外壳的马上走；头一回的等 App 下齐，见 round40-8-first
       return to;
     };
     const { html } = open('/s/banjia/2027-01-23')!;

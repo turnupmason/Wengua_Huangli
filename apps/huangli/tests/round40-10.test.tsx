@@ -27,7 +27,7 @@ const land = (text: string) => {
   const u = new URL(text.trim().split('\n').pop()!), p = u.pathname.slice(u.pathname.indexOf('/s/'));
   const { html } = appPage(new URL(p + u.search, 'https://x.y'))!;
   let to = '';
-  new Function('location', /<script>([\s\S]*?)<\/script>/.exec(html)![1])({ pathname: u.pathname, search: u.search, hash: u.hash, replace: (x: string) => { to = x; } });
+  new Function('location', 'navigator', /<script>([\s\S]*?)<\/script>/.exec(html)![1])({ pathname: u.pathname, search: u.search, hash: u.hash, replace: (x: string) => { to = x; } }, { serviceWorker: { controller: {} } }); // 装过外壳的马上走；头一回的等 App 下齐，见 round40-8-first
   return { hash: to.slice(to.indexOf('#')), title: /<title>(.*?)<\/title>/.exec(html)![1], desc: /name="description" content="(.*?)"/.exec(html)![1], href: u.href };
 };
 const call = (path: string, body: unknown, member = false) => handleAlmanacRequest({ method: 'POST', path, params: new URLSearchParams(), authorization: null, json: async () => body }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => member, shareKey: 'k' });

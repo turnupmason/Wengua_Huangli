@@ -354,7 +354,7 @@ export const CROSS: Cross[] = [
       if (tier && st && tier !== st) out.push({ at: at(d, nameOf(ev)), a: ['复制文字', tier], b: ['分享页', st] });
       // 朋友落地：免费版、没有我家。照分享页自己那段脚本走（短代号换回原来的字、问号井号后面的都接上），不另拼一份
       let to = '';
-      new Function('location', /<script>([\s\S]*?)<\/script>/.exec(appPage(u)!.html)![1])({ pathname: u.pathname, search: u.search, hash: u.hash, replace: (x: string) => { to = x.slice(x.indexOf('#')); } });
+      new Function('location', 'navigator', /<script>([\s\S]*?)<\/script>/.exec(appPage(u)!.html)![1])({ pathname: u.pathname, search: u.search, hash: u.hash, replace: (x: string) => { to = x.slice(x.indexOf('#')); } }, { serviceWorker: { controller: {} } }); // 装过外壳的马上走；头一回的等 App 下齐，见 round40-8-first
       const f = await see(to, { ls: { 'huangli.couple': null }, tag: '朋友打开' });
       const f2 = f.lines.some((l) => /来说：|来看：|^有人分享给你的日子$/.test(l)) ? f : await see(`#/pick?e=${ev}&m=${d.slice(0, 7)}&d=${d}`, { tag: '朋友打开2' });
       const hrs = txt.split('\n').filter((l) => /时（\d/.test(l));

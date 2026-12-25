@@ -145,7 +145,20 @@ function landing(title: string, desc: string, own: string, path: string, hant: b
   var q = location.search.slice(1).split('&').filter(function (x) { return x && !/^(lang|e|m|d)=/.test(x); }).map(full);
   var h = location.hash.slice(1).split('&').map(full).join('&');
   // 网址前面有没有 /huangli 都回到同一个 App（本机预览没有前缀）
-  location.replace(location.pathname.replace(/\\/s\\/.*$/, '/') + ${JSON.stringify(path)} + (q.length ? '&' + q.join('&') : '') + (h ? '&' + h : ''));
+  var app = location.pathname.replace(/\\/s\\/.*$/, '/'), to = app + ${JSON.stringify(path)} + (q.length ? '&' + q.join('&') : '') + (h ? '&' + h : ''), gone, asked;
+  function go() { if (!gone) { gone = 1; location.replace(to); } }
+  // 头一回来的：这一屏先看着（好不好已经写在上面），App 要的文件下齐了再过去，不对着空架子等十几秒（清单 go.js 由 vite.config.ts 写）。装过离线外壳的、取不到清单的马上过去
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) return go();
+  window.__go = function (files) {
+    var list = files[/#\\/today/.test(to) ? 'today' : 'pick'], left = list.length;
+    asked = 1;
+    function one() { if (!--left) go(); }
+    list.forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = /css$/.test(f) ? 'style' : 'script'; l.crossOrigin = 'anonymous'; l.onload = l.onerror = one; l.href = app + 'assets/' + f; document.head.appendChild(l); });
+  };
+  var s = document.createElement('script');
+  s.src = app + 'go.js'; s.onerror = go; s.onload = function () { if (!asked) go(); };
+  document.head.appendChild(s);
+  setTimeout(go, 25000);
 })();
 </script>
 <style>${CARD_CSS}</style>

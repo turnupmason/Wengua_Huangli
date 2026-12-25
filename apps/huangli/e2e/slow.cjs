@@ -6,6 +6,12 @@ const to = new URL(process.argv[2]), base = `https://127.0.0.1:6584${to.pathname
 const NET = [['4G', 150, 1.6e6, 750e3, 2500], ['3G', 400, 400e3, 200e3, 8000]];
 const TOOLS = 'qiming hehun jiemeng riqi wojia zuoxiang nianjing menshui zuoqi xiaoliuren chuxing benming suyao guansha donggong zhanyan yingqin anzao xiufang shendan wenchang'.split(' ');
 const PAGES = [['今日', '#/today'], ['选日子', '#/pick'], ['选日子-理发', '#/pick?e=titou'], ['选日子-搬家', '#/pick?e=banjia'], ['日课单', '#/pro'], ['典籍', '#/dianji'], ['推算', '#/tuisuan'], ...TOOLS.map((t) => [`推算-${t}`, `#/tuisuan/${t}`])];
+// 没有先摆第一屏的那些门：分享链接、专题页点进来的别的事、繁体、别的时区、平板、电脑、存过资料的
+const DAY = new Date(Date.now() + 4 * 864e5).toISOString().slice(0, 10), M = DAY.slice(0, 7), JIA = { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ id: 'a', name: '我家', birth: '1990-05-06' }] }), 'huangli.fs': '标准' };
+PAGES.push(['门-朋友发的开业', `s/kaiye/${DAY}`], ['门-朋友发的今日', `s/today/${DAY}`], ['门-链接今日', `#/today?d=${DAY}`], ['门-链接搬家', `#/pick?e=banjia&m=${M}&d=${DAY}`], ...['qiyue', 'kaiye', 'chuxing', 'jiaqu', 'zhuangxiu'].map((e) => [`门-${e}`, `#/pick?e=${e}`]),
+  ['门-繁体今日', '#/today', { locale: 'zh-TW', timezoneId: 'Asia/Taipei' }], ['门-东京今日', '#/today', { timezoneId: 'Asia/Tokyo' }], ['门-东京选日子', '#/pick', { timezoneId: 'Asia/Tokyo' }],
+  ['门-平板今日', '#/today', { viewport: { width: 820, height: 1180 } }], ['门-电脑今日', '#/today', { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false }],
+  ['门-有资料今日', '#/today', { ls: JIA }], ['门-有资料开业', '#/pick?e=kaiye', { ls: JIA }]);
 function front() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'slow-')), k = path.join(d, 'k.pem'), c = path.join(d, 'c.pem');
   require('child_process').execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', k, '-out', c, '-days', '2', '-subj', '//CN=127.0.0.1'], { stdio: 'ignore' });
@@ -20,10 +26,11 @@ function front() {
 }
 (async () => {
   const [srv, spki] = await front(), b = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${spki}`] }); let bad = 0;
-  for (const [name, hash] of PAGES.filter(([n]) => only.test(n))) {
+  for (const [name, hash, { ls, ...how } = {}] of PAGES.filter(([n]) => only.test(n))) {
     const out = [];
     for (const [net, latency, down, up, limit] of NET) {
-      const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, timezoneId: 'Asia/Shanghai', locale: 'zh-CN', serviceWorkers: 'block' });
+      const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, timezoneId: 'Asia/Shanghai', locale: 'zh-CN', serviceWorkers: 'block', ...how });
+      if (ls) await ctx.addInitScript((o) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }, ls);
       const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
       await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: down / 8, uploadThroughput: up / 8 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       const rq = {}; let t0 = 0;
@@ -31,6 +38,7 @@ function front() {
       cdp.on('Network.loadingFinished', (e) => { const r = rq[e.requestId]; if (r) { r.e = e.timestamp - t0; r.n = e.encodedDataLength; } });
       await page.addInitScript(() => {
         const see = () => {
+          if (/\/s\//.test(location.pathname) && !window.__land && document.querySelector('.card .day')?.checkVisibility()) console.log(`先看到 ${window.__land = Date.now()}`);
           const m = document.querySelector('.app main');
           if (m && !window.__body) {
             const h = [...m.querySelectorAll('h1, h2')].find((x) => x.checkVisibility() && x.innerText.trim()), text = m.innerText;
@@ -40,12 +48,12 @@ function front() {
         };
         requestAnimationFrame(see);
       });
-      const t = Date.now(); await page.goto(`${base}/${hash}`, { waitUntil: 'commit' });
-      const body = await page.waitForFunction(() => window.__body, null, { timeout: 60000 }).then(async (x) => Math.round(await x.jsonValue()), () => 0);
+      const t = Date.now(); let land = 0; page.on('console', (m) => { land ||= +(/^先看到 (\d+)/.exec(m.text())?.[1] ?? 0); }); await page.goto(`${base}/${hash}`, { waitUntil: 'commit' });
+      const body = await page.waitForFunction(() => window.__body, null, { timeout: 60000 }).then(async (x) => (await x.jsonValue(), land ? land - t : Math.round(await x.jsonValue())), () => 0), app = land && Date.now() - t;
       const done = Object.values(rq).filter((r) => r.e && r.e * 1000 <= body + 50), ok = body && body <= limit; bad += !ok;
-      out.push(`${net} ${(body / 1000).toFixed(1)} 秒${ok ? '' : ' ✗'}（${Math.round(done.reduce((a, r) => a + r.n, 0) / 1024)} KB）`);
+      out.push(`${net} ${(body / 1000).toFixed(1)} 秒${ok ? '' : ' ✗'}${app ? `看到好不好，${(app / 1000).toFixed(1)} 秒进 App` : ''}（${Math.round(done.reduce((a, r) => a + r.n, 0) / 1024)} KB）`);
       if (wf) for (const r of Object.values(rq)) console.log(`   ${net} ${r.s.toFixed(2)}–${r.e?.toFixed(2) ?? '…'}  ${r.n ? Math.round(r.n / 1024) : '-'} KB  ${r.u.slice(0, 90)}`);
-      void t; await ctx.close();
+      await ctx.close();
     }
     console.log(`${/✗/.test(out.join()) ? '✗' : '✓'} ${name}｜${out.join('｜')}`);
   }

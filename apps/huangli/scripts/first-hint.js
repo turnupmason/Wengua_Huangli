@@ -3,10 +3,11 @@
 (function () {
   try {
     var conf = '__FIRST__'.split(','), page = '__PAGES__'[location.hash || '#/today'], html = document.documentElement, i;
-    if (conf.length < 2 || !page || location.search || navigator.onLine === false || innerWidth > 680 || /^zh-(hk|tw|mo|hant)(-|$)/i.test(navigator.language || '')) return;
+    if (conf.length < 2 || !page || location.search || navigator.onLine === false || innerWidth > 680) return;
     for (i = 0; i < localStorage.length; i++) if (/^(huangli\.|wengua\.auth)/.test(localStorage.key(i))) return;
-    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone, now = new Date();
-    if (conf.indexOf(zone) < 1) return;
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone, now = new Date(), fan = /^zh-(hk|tw|mo|hant)(-|$)/i.test(navigator.language || '');
+    // 繁体的手机只认「时区@语言」那几条，别的只认光写时区的；选字按地区，港台各画各的
+    if (conf.indexOf(fan ? zone + '@' + navigator.language : zone) < 1) return;
     var day = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
     var F = window.__first = { hash: location.hash };
     F.ready = new Promise(function (done) {
@@ -36,7 +37,13 @@
           }
           html.dataset.first = 'wait';
         }, true);
+        if (fan) html.lang = 'zh-Hant'; // 字体、标点的位置跟着它走（fanti.ts 也这么设）
         root.after(box);
+        // 日期框上盖的那行字照框的留白和字体（DateBox.tsx 同一套），构建时量不到
+        box.querySelectorAll('.zh-in-show').forEach(function (o) {
+          var c = getComputedStyle(o.previousElementSibling);
+          Object.assign(o.style, { paddingLeft: 'calc(' + c.paddingLeft + ' + ' + c.borderLeftWidth + ')', paddingRight: 'calc(' + c.paddingRight + ' + ' + c.borderRightWidth + ')', fontSize: c.fontSize, fontFamily: c.fontFamily, fontWeight: c.fontWeight });
+        });
         html.dataset.first = document.querySelector('.boot-main p button') ? 'wait' : '';
         F.on = true;
         done(true);
