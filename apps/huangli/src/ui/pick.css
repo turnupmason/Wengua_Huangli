@@ -389,7 +389,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 /* 复审 g1-7：没选事（选事卡展开）时「我家」的 › 也紧跟在字后 */
 @media (min-width: 1000px) {
-  .app .alm-pick > .alm-jia:not([open]) > summary { justify-content: flex-start; }
+  .app .alm-pick > .alm-jia:not([open]) > summary { flex-wrap: nowrap; justify-content: flex-start; }
+  .app .alm-pick > .alm-jia:not([open]) > summary > b { flex: none; }
   .app .alm-pick > .alm-jia:not([open]) > summary::after { margin-left: 4px; }
 }
 /* 复审 g1-50：电脑上「开通会员」和「会员可看……」排在同一行 */
@@ -636,6 +637,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 电脑：右栏先说哪天好，再是那天的牌 */
 .app .pick-answer { display: grid; gap: 12px; margin-bottom: 14px; }
 .app .pick-answer > * { margin: 0; min-width: 0; }
+.app .pick-answer > .alm-couple { width: auto; margin: 0; }
 .app .pick-answer + .pick-outside { padding: 0 16px; border: 0; background: none; }
 .app .pick-sum-foot { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0 12px; font-size: var(--fs-sm); }
 .app .pick-sum-foot > details[open] { flex-basis: 100%; }
@@ -650,5 +652,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 「到时提醒我」和「放进手机日历」之间留缝（r11-B11） */
 .app .alm-rank.is-folds { gap: 0; padding-block: 2px; }
 .app .leaf-wayout > .wayout-note { display: block; font-weight: 400; }
+.app .alm-couple > .alm-why-note { grid-column: 1 / -1; margin: 0; }
 .app .pick-sum .alm-least { font-size: var(--fs-sm); }
 .app .pick-sum .alm-least button { min-height: 0; margin: 0 2px; padding: 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; font-size: inherit; }
