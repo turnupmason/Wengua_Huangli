@@ -59,7 +59,7 @@ it('起名：App 里看名字、收藏的名字两处复制，最后一行都是
   fireEvent.click(document.querySelector('.dj-share > button[aria-pressed]')!); // 结果下面那颗「收藏」
   await waitFor(() => expect(screen.getAllByRole('button', { name: '复制文字' }).length).toBe(2));
   inApp();
-  expect(await copy(0)).toBe(`${APP}qiming`); // 看名字
+  expect(await copy(0)).toBe(`${APP}qiming?from=1`); // 看名字；from=1：朋友点开写着「朋友在这里给孩子起了名」（round40-7b），不带名字和生日
   // 第四轮：分享图上总评一句一条（原来两句挤成六行一大段、末尾单带一个句号）
   fireEvent.click(screen.getAllByRole('button', { name: '分享图片' })[0]);
   const card = vi.mocked(shareCard).mock.calls.at(-1)![0];
@@ -68,7 +68,7 @@ it('起名：App 里看名字、收藏的名字两处复制，最后一行都是
   expect(card.lines.at(-1)).toMatch(/^总的看：/); // 第 33 批第 11 组：图上先说字义，末了一句总的看（原来第二条是「名字好不好，主要还在意思……」，和总评说重了）
   expect(got.at(-1)).toMatch(/^起名：李浩然/);
   expect(got.at(-1)!.split('\n').at(-2)).toBe(`（${CARD_NOTE}）`); // 复制的文字末尾和图底同一句（原来起名两处都没有这句）
-  expect(await copy(1)).toBe(`${APP}qiming`); // 收藏的名字
+  expect(await copy(1)).toBe(`${APP}qiming?from=1`); // 收藏的名字
   expect(got.at(-1)).toMatch(/^起名 · 收藏的名字/);
   expect(got.at(-1)!.split('\n').at(-2)).toBe(`（${CARD_NOTE}）`);
 }, 40000);
