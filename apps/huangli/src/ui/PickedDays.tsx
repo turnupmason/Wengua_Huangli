@@ -1,5 +1,5 @@
 /** 定好的日子：选日子里「就定这天」，今日页倒数；加日历在 AddToCalendar.tsx（2026-12-22：挑完就没了下文，存不下来、也没理由再打开）。 */
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { asks, CAR, finWord, giftHash, sameErrand } from '../domain/after';
 import { dayName } from '../domain/countdown';
@@ -127,6 +127,7 @@ export function PickedDays({ today, off = false, onPick }: { today: string; /** 
   const trip = useRemote<string>(go1 ? `go1:${l!.date}|${go1}` : null, () => import('../services/homePlan').then((m) => m.tripHour(l!.date, go1!))).data;
   const car = useDrive();
   const [tap, setOpen] = useState<boolean | undefined>(() => /[?&]ask=1/.test(location.hash) || undefined); // 点「昨天搬家，顺利吗？」那条提醒进来的
+  useLayoutEffect(() => { if (off) setOpen(undefined); }, [off]); // 自己点开的，翻到别的日子也收起来
   // 出成绩当天直接摊开：接下来有哪件，不点也看得到（L01-Y）
   const [back, setBack] = useState(false);
   const [fin, setFin] = useState('');
