@@ -27,7 +27,7 @@ export function memoOf(x: { name: string; event?: string; sang?: boolean; every?
 }
 /** 「记一下」的那天办完了，按钮怎么写（N38f-2）；出成绩、开学另有下文，不给。 */
 export const memoDone = (name: string): string => (/验收/.test(name) ? '验过了' : /成绩$|结果$|开学|对方还钱/.test(name) ? '' : /付款|还款|尾款|首付|房租|房贷|车贷|月供|信用卡|花呗|水电|学费|物业/.test(name) ? '交了' : /工资/.test(name) ? '到账了' : memoOf({ name }) ? '办好了' : '');
-const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)/, 'open'], [/(提|买).*车$|新车$|二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
+const CHAIN: [RegExp, Chain][] = [[/领证/, 'cert'], [/^(订婚|定亲|文定|提亲|过大礼|下聘|送聘礼|彩礼|纳采)/, 'engage'], [/^(安床|挪床|换床)$/, 'bed'], [/^(婚礼|结婚|嫁娶)/, 'wed'], [/搬家|入宅|入伙/, 'move'], [/^(开业|开张|开市)|开业$/, 'open'], [/(提|买).*车$|新车$|二手车$|^上牌/, 'car'], [/^买房/, 'house'], [/^签(约|合同)|(签约|合同)$/, 'deal'], [/^装修/, 'reno'], [/^辞职$/, 'quit'], [/安葬|出殡|附葬/, 'sang']];
 /** 自己起了名字的（旺角店开业、爸妈家搬家），叫法认不出就照事项的平常叫法认；event 不给就只认叫法。 */
 const PLAIN: Partial<Record<string, string>> = { jiaqu: '婚礼', dinghun: '订婚', banjia: '搬家', kaiye: '开业', zhuangxiu: '装修', maifang: '买房', manyue: '满月酒', bairi: '百日宴', titai: '剃胎头' };
 const known = <T,>(name: string, event: string | undefined, f: (n: string) => T | undefined): T | undefined => f(name) ?? (event && PLAIN[event] ? f(PLAIN[event]!) : undefined);
@@ -90,7 +90,7 @@ export const finWord = (name: string) => (/^(求子|求嗣|祈福|还愿)|[去�
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */
 export type Answer = 'ok' | 'bumpy' | 'moved' | 'seen' | `done:${string}`;
 /** 一辈子没几次的事，办完了不再推下一天（16-H）：[办完怎么说, 还要再办的怎么叫]。 */
-const ONCE: [RegExp, string, string][] = [[/领证/, '领完证了', '还要再挑的'], [/^(婚礼|结婚|嫁娶)/, '婚礼办完了', '还要再挑的'], [/^订婚|^定亲/, '订完婚了', '还要再挑的'], [/^(过大礼|下聘|送聘礼|彩礼|纳采)/, '过完大礼了', '还要再挑的'], [/搬家|入宅|入伙/, '搬完了', '还要再搬的'], [/^(开业|开张|开市)/, '开张了', '还要再开一家的'], [/^买房/, '买好了', '还要再买的'], [/满月酒|百日宴|剃胎头/, '办完了', '还要再挑的']];
+const ONCE: [RegExp, string, string][] = [[/领证/, '领完证了', '还要再挑的'], [/^(婚礼|结婚|嫁娶)/, '婚礼办完了', '还要再挑的'], [/^订婚|^定亲/, '订完婚了', '还要再挑的'], [/^(过大礼|下聘|送聘礼|彩礼|纳采)/, '过完大礼了', '还要再挑的'], [/搬家|入宅|入伙/, '搬完了', '还要再搬的'], [/^(开业|开张|开市)|开业$/, '开张了', '还要再开一家的'], [/^买房/, '买好了', '还要再买的'], [/满月酒|百日宴|剃胎头/, '办完了', '还要再挑的']];
 export const doneOnce = (name: string, sang = false, event?: string) => known(name, event, (n) => ONCE.find(([re]) => re.test(n))) ?? (sang ? [/./, '办完了', '还要再挑的'] as const : undefined);
 /** 顺利的能记成每年的纪念日。 */
 export const ANNIV: Partial<Record<Chain, 'cert' | 'wed' | 'move' | 'open'>> = { cert: 'cert', wed: 'wed', move: 'move', open: 'open' };

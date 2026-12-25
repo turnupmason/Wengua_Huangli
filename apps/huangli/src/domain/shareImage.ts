@@ -295,7 +295,7 @@ export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?:
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
   if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}` };
   if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: tierPlain(tier) };
-  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: `${o.noHour ? `古书说可以，但${o.noHour}` : flatDown ? '古书都说可以，但另有不利' : '古书说法不一'}（平）` };
+  if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: `${o.noHour ? `${flatDown ? '古书说可以，但' : ''}${o.noHour}` : flatDown ? '古书都说可以，但另有不利' : '古书说法不一'}（平）` };
   return { text: '不宜', color: INK3, sub: o.sang ? `等级：${tier}` : o.soft ? '改天就行' /* 小事不写「凶」（r02-5） */ : `能挑的话另选一天（${tier}）` };
 }
 
@@ -751,9 +751,25 @@ export function drawTodayShort(canvas: HTMLCanvasElement, x: TodayImageContent) 
   });
   paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent: ZHU });
 }
-/** 短版先写哪几条：几点办、婚期的备选、几部书怎么说、要留意；还有空的，按长图的次序往下填。 */
-export const shortLines = (lines: string[]) => [(x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|看病的时辰)|开席/.test(x), (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */, (x: string) => /^(还没按|备选)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, (x: string) => /部古?书/.test(x) && !x.startsWith('要留意'), (x: string) => x.startsWith('要留意')]
-  .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
+/** 平、不宜那天为什么：升降一句、没有能用的时辰、冲到新人的（免费）。冲属什么的那行天天都有，不算。 */
+const WHY_DOWN = /^(?!要留意|开席).*(没有(能用的|好)时辰|所以(差一些|不宜)|好坏相抵|出发可以)|^这天冲[^；]*（属.）$/;
+/** 短版先写哪几条：几点办、为什么差一些、婚期的备选、几部书怎么说、要留意；平、不宜的，为什么和换哪天写在最前。还有空的，按长图的次序往下填。 */
+export function shortLines(lines: string[], tier = ''): string[] {
+  const why = (x: string) => WHY_DOWN.test(x), alt = (x: string) => /^(还没按|备选|换到)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, swap = (x: string) => /^(备选|换到|更好的)/.test(x);
+  const hour = (x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|看病的时辰)|开席/.test(x), am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
+  const book = (x: string) => /部古?书|部说[宜忌]/.test(x) && !x.startsWith('要留意');
+  return [...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), hour, am, why, alt, book, (x: string) => x.startsWith('要留意')]
+    .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
+}
+/** 短图上「为什么」那条太长的（连着四五样，一条就占满）：只留前头写得下的几样，整样整样地去，不截半句；没有能用的时辰先说。全的在长图、页面上。 */
+export function briefWhy(l: string): string {
+  const m = [...l].length > 48 && WHY_DOWN.test(l) && /^(.*)，(所以(?:差一些|不宜)|好坏相抵|出发可以)/.exec(l);
+  if (!m) return l;
+  const [first, ...rest] = m[1].split(/；(?![^（]*）)/).sort((x, y) => Number(y.includes('没有能用的时辰')) - Number(x.includes('没有能用的时辰')));
+  let t = [...first].length > 40 ? first.replace(/（[^（）]*）/g, '') : first;
+  for (const x of rest) if ([...t, ...x].length < 40) t += `；${x}`;
+  return `${t}，${m[2]}`;
+}
 /** 选日子的 3:4 短版（第十一轮 r38-3：1080×2168 的长图发小红书、朋友圈封面会裁掉标题或二维码）：事、等级章、日子、三条，底下二维码。 */
 export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
   canvas.width = W;
@@ -775,14 +791,14 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
   ctx.font = `36px ${SANS}`;
   ctx.fillStyle = INK2;
   // 章下那句长的（「古书说可以，但这天前后都没有能用的时辰」）在这儿挤不下：只写等级（日子别人定的，只写是谁定的），整句在长图里
-  ctx.fillText(ctx.measureText(seal.sub).width > IR - IL - 330 ? x.fixed || `等级：${x.tier}` : seal.sub, IL, yTop + 132, IR - IL - 330);
+  ctx.fillText(x.noHour /* 下面头一条就是它 */ || ctx.measureText(seal.sub).width > IR - IL - 330 ? x.fixed || `等级：${x.tier}` : seal.sub, IL, yTop + 132, IR - IL - 330);
   const y0 = paintHero(ctx, yTop + 160, { day, lunar: lunar.replace(/^农历/, ''), week: weekWord(x.week), gz, jie: jie.join('、') });
   const yFoot = h - PAD - footH(!!qrOf(x.qr));
   // 能放几行放几行；放不下的整条不印，不截半句
   ctx.font = ROW.font;
   const room = yFoot - y0 - 72;
   const items: string[][] = [];
-  for (const l of [...(x.note ? [x.note] : []), ...shortLines(x.lines)]) { const r = wrap(ctx, l, ROW.width, 8); if (rowsH([...items, r]) <= room) items.push(r); }
+  for (const l of [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier)]) { const r = wrap(ctx, briefWhy(l), ROW.width, 8); if (rowsH([...items, r]) <= room) items.push(r); }
   paintRows(ctx, items, y0 + (yFoot - y0 - rowsH(items)) / 2 + 45);
   paintFooter(ctx, h, { qr: qrOf(x.qr), caption: '扫码打开这一天', accent });
 }

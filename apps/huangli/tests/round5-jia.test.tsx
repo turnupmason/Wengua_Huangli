@@ -87,17 +87,17 @@ describe('免费用户点某一天：只给一句冲不冲你家（第 24 点）
     await waitFor(() => expect(card.querySelector('.leaf-yiji')).not.toBeNull());
     expect(card.querySelector('.leaf-day')?.textContent).toBe('8');
   });
-  it('冲到长辈就点名，不给理由；不冲也说一声', async () => {
+  it('冲到长辈就点名；不冲也说一声', async () => {
     const leaf = leafOf('2026-12-08');
     const year = 1900 + [...Array(120).keys()].find((k) => gzOfYear(1900 + k)[1] === leaf.chongGanzhi[1] && 1900 + k > 1930)!;
     putJia({ single: true, birth: '1990-06-15', elders: [{ name: '爸爸', year }] });
     const { unmount } = render(<AlmanacLeaf date="2026-12-08" free />);
-    expect(await screen.findByText(new RegExp(`冲爸爸（属${leaf.chong}）`))).toBeTruthy();
+    expect(await screen.findByText(whole(new RegExp(`冲爸爸（属${leaf.chong}[，）]`)))).toBeTruthy(); // 第二十七批「冲煞轻重」起括号里带一句「碰上某日，相冲」，免费也写（D-0039）
     expect(screen.getByText(whole(/为什么、按你另算的宜忌和时辰，会员可看/))).toBeTruthy();
     unmount();
     putJia({ single: true, birth: '1990-06-15' });
     render(<AlmanacLeaf date="2026-12-08" free />);
-    expect(await screen.findByText(/不冲你。|冲你（属/)).toBeTruthy();
+    expect(await screen.findByText(whole(/不冲你。|冲你（属/))).toBeTruthy();
   });
 });
 
