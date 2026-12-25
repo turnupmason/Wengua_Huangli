@@ -350,7 +350,7 @@ describe('过年和这一周，照这一家的情形说', () => {
     expect(own.join('')).not.toMatch(/红包|(?<!不)贴春联/);
     const { talkOf } = await import('../src/domain/talk');
     const d = { d: '2027-02-06', n: '春节', l: '正月初一', t: '', y: [], j: [] } as never;
-    expect(talkOf(d, undefined, { mourn: true }).say).toBe('大年初一：在家陪陪家里人，拜年照家里长辈说的办。');
+    expect(talkOf(d, undefined, { mourn: true }).say).toBe('大年初一：在家陪陪家里人，照家里长辈说的办。');
     expect(talkOf(d, undefined).say).toContain(nianOf({ n: '春节', l: '正月初一' } as never)[1]);
   }, 60_000);
   // 2026-12-24 第 12 组：屠苏酒是药酒，不给了；除夕换成《梦林玄解》那句，名字点开是「古书里的除夕」一屏
