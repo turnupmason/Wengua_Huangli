@@ -400,7 +400,7 @@ export function festive(f: ForMe, h: Now = {}, mournYear = false, second = false
   const all = allSlow(f), nian = key === '除夕' || /^1-[123]$/.test(key), quiet = mournYear && (nian || key === '01-01');
   const say: Partial<Record<Kind, [string, string]>> = !quiet ? FEST_SAY[key] : nian ? { ren: ['陪陪家里人', '和家里人待着就好'] } : {};
   const items = f.items.map((x): Item => {
-    const s = say[x.kind] ?? (all ? FEST_REST[x.kind] : undefined);
+    const s = say[x.kind] ?? (!all ? undefined : quiet && x.kind === 'shi' ? ['过几天再办也不迟', '手头的过几天再说'] : quiet && x.kind === 'qian' ? ['要用的照买', '日常开销照旧'] : FEST_REST[x.kind]);
     if (!s || x.word !== '缓一缓') return x;
     const own = h.yue || h.late || (h.preg && x.kind === 'men');
     const { alt: _, small: __, ...rest } = x;
