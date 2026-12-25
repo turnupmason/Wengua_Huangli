@@ -729,7 +729,7 @@ function MineLine({ tail = [], f, mine, who, detail, hit, day, skip, noChong, wh
   // 第八轮 D5（k9）：句中举例不夹「农事、畜牧：」分组名
   const plainList = (xs: string[]) => (xs.length > 4 ? /* 展开以后前一句已列全，说原因时不再列第二遍 */ `${exampleOf(xs).map(showLabel).join('、')}等 ${xs.length} 项` : xs.map(showLabel).join('、'));
   // 全面检查 2026-12-15：列举的最后一项整块不断行，段尾不只剩「亲。」两个字
-  const listNw = (xs: string[]) => { const t = list(xs); const k = Math.max(t.lastIndexOf('、'), t.lastIndexOf('：')); return <>{tidy(t.slice(0, k + 1))}<Zw /><span className="alm-nw">{t.slice(k + 1)}</span></>; };
+  const listNw = (xs: string[]) => { const t = list(xs); const k = Math.max(t.lastIndexOf('、'), t.lastIndexOf('：')); return <>{tidyWords(t.slice(0, k + 1))}<Zw /><span className="alm-nw">{t.slice(k + 1)}</span></>; };
   // 第七轮 C3（core4，k13）＋J5（jt4）：正冲写这个人自己的生年干支（chongFamily 的 gz），口气同今日页顶上、冲煞栏——一律走 chongSay
   // 第六轮回归 rB 新发现：被冲的家里人（如正冲的外婆）在原因里没提到的，一并说
   // 第五轮 H-15：祭祀、祈福按你家不太合适时，说日常上香不受影响（台湾家里天天拜拜）
