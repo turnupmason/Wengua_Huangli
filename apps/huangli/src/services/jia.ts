@@ -567,15 +567,20 @@ export function useJiaStore(): [JiaStore, (f: (s: JiaStore) => JiaStore) => void
   const [store, setStore] = useState<JiaStore>(read);
   useEffect(() => {
     listeners.add(setStore);
-    return () => void listeners.delete(setStore);
+    // 另一个标签页改了、点了「撤回」：重读。没变的留着原来那个对象，免得全页跟着重排
+    const again = () => setStore((s) => { const x = read(); return JSON.stringify(x) === JSON.stringify(s) ? s : x; });
+    window.addEventListener('storage', again);
+    return () => { listeners.delete(setStore); window.removeEventListener('storage', again); };
   }, []);
   return [store, (f) => writeStore(f(read())), memoryOnly];
 }
+const BAD = 'huangli.jia.bad';
+const readable = (raw: string) => { try { return Array.isArray(JSON.parse(raw)?.sets); } catch { return false; } };
 function writeStore(next: JiaStore, persistentOnly = false) {
   try {
-    // 读取失败时可在本页继续使用，不能用空白回退资料覆盖原档。
+    // 原来那份读不懂的，先原样另存一份再写：不丢，也不会从此回回都存不进
     const raw = localStorage.getItem(KEY2);
-    if (raw !== null && !Array.isArray(JSON.parse(raw)?.sets)) throw new Error('Invalid JiaStore');
+    if (raw && !readable(raw)) localStorage.setItem(BAD, raw);
     localStorage.setItem(KEY2, JSON.stringify(next));
     mem = null; // 持久化成功后以本机为准，换页不能恢复已在其他标签页清除的旧资料。
     memoryOnly = false;
@@ -588,6 +593,8 @@ function writeStore(next: JiaStore, persistentOnly = false) {
   window.dispatchEvent(new Event('huangli:jia')); // 手机提醒里「冲你」、农历生日跟着改（remind.ts）
   return true;
 }
+/** 「我家」刚才那一下存进本机了没有（没有的只在这次打开里有效）。 */
+export const jiaKept = () => !memoryOnly;
 /** 不在组件里存（services/keep.ts）：整份换成 next，同页各处跟着变；本机原档读不懂、存不进时不动，返回 false。 */
 export const putStore = (next: JiaStore): boolean => writeStore(next, true);
 /** 读取文件是异步的。合并时重读本机，保留其他标签页刚保存的资料及当前选择。 */

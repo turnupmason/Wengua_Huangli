@@ -8,7 +8,7 @@ import { careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, occu
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
 import { chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
-import { useJia } from '../services/jia';
+import { jiaKept, useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
@@ -196,11 +196,12 @@ export function FamilyDays() {
   const cal = { label: fresh.length && fresh.length < all.length ? `新记的 ${fresh.length} 个放进手机日历，往后 5 年` : '一次放进手机日历，往后 5 年', name: '家里的日子', days: () => familyIcs(fresh.length ? fresh : all, today), done: () => { const xs = all.map(keyOf); putAsk('历家', xs.join('|')); setHad(xs); } };
   const swap = (x: HomeEntry) => {
     const solar = !x.solar;
-    say(`好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。`, x.id);
-    if (!x.mine) { const md = solar ? { m: Number(x.from!.slice(5, 7)), d: Number(x.from!.slice(8)), solar: true as const } : { ...lunarMd(x.from!), solar: undefined }; putFamily({ ...x, ...md }); return; }
+    const done = (ok: boolean) => say(ok ? `好，${x.name}的生日按${solar ? '公历' : '农历'}提醒。` : NO_SAVE, x.id);
+    if (!x.mine) { const md = solar ? { m: Number(x.from!.slice(5, 7)), d: Number(x.from!.slice(8)), solar: true as const } : { ...lunarMd(x.from!), solar: undefined }; return done(putFamily({ ...x, ...md })); }
     const bd = solar ? '公历' as const : '农历' as const;
     if (typeof x.who === 'number') setJia({ ...jia, kids: jia.kids?.map((k, i) => (i === x.who ? { ...k, bd } : k)) });
     else setJia({ ...jia, [x.who!]: bd });
+    done(jiaKept());
   };
   const acts = (x: HomeEntry) => <>
     {x.kind === 'birth' && x.from && !x.ta && (!x.mine || x.who !== undefined) && <button type="button" aria-label={`${x.name}的生日改过${x.solar ? '农历' : '公历'}`} onClick={() => swap(x)}>{x.solar ? '改过农历' : '改过公历'}</button>}

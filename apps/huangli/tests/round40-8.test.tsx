@@ -133,3 +133,91 @@ describe('8.02 浏览器不让存（阻止所有 Cookie）', () => {
     }
   });
 });
+
+describe('8.02 存满了、存坏了、两个标签页、撤回', () => {
+  it('存满了：先清掉能再取的黄历缓存，自己记的照样存得进；还是满的抛错并喊一声', async () => {
+    const real = Storage.prototype.setItem;
+    let room = false;
+    Storage.prototype.setItem = function (k: string, v: string) { if (!room && Object.keys(this).some((x) => x === 'huangli.days.v2' || x === 'huangli.often.v1')) throw new DOMException('full', 'QuotaExceededError'); real.call(this, k, v); };
+    const heard: string[] = [];
+    const on = (e: Event) => heard.push((e as CustomEvent<string>).detail);
+    window.addEventListener('huangli:full', on);
+    try {
+      room = true;
+      localStorage.setItem('huangli.days.v2', '{"a":1}');
+      localStorage.setItem('huangli.often', '["titou"]');
+      room = false;
+      await import('../src/services/storage');
+      expect(() => localStorage.setItem('huangli.often.v1', '{}')).toThrow(); // 缓存自己存不下，不去挤别的
+      expect(localStorage.getItem('huangli.days.v2')).toBe('{"a":1}');
+      localStorage.setItem('huangli.family.v1', '[]');
+      expect([localStorage.getItem('huangli.family.v1'), localStorage.getItem('huangli.days.v2'), localStorage.getItem('huangli.often')]).toEqual(['[]', null, '["titou"]']);
+      expect(heard).toEqual([]);
+      room = true; localStorage.setItem('huangli.often.v1', '{}'); room = false;
+      const drop = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {});
+      expect(() => localStorage.setItem('huangli.family.v1', '[1]')).toThrow();
+      drop.mockRestore();
+      expect(heard).toEqual(['huangli.family.v1']);
+      expect(localStorage.getItem('huangli.family.v1')).toBe('[]');
+    } finally { Storage.prototype.setItem = real; window.removeEventListener('huangli:full', on); }
+  });
+  it('点了「去掉」没存下、那一处自己没说的：底下说一声没能存下来', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { Feel } = await import('../src/ui/Feel');
+    const full = (k: string) => window.dispatchEvent(new CustomEvent('huangli:full', { detail: k }));
+    const view = render(<><button type="button" onClick={() => full('huangli.family.v1')}>改过公历</button><button type="button" onClick={() => full('huangli.last.v1')}>理发</button><Feel /></>);
+    fireEvent.click(view.getByText('理发')); // 顺手记的那几样存不下，不打扰
+    await new Promise((r) => setTimeout(r, 90));
+    expect(view.container.textContent).not.toContain('没能存下来');
+    fireEvent.click(view.getByText('改过公历'));
+    await waitFor(() => expect(view.getByRole('status').textContent).toContain('没能存下来'));
+  });
+  it('「撤回」只撤刚才那一下：这几秒里又记了别的，不把后来记的盖掉', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { Feel } = await import('../src/ui/Feel');
+    const set = (xs: string[]) => localStorage.setItem('huangli.family.v1', JSON.stringify(xs));
+    set(['外婆', '爸爸']);
+    const view = render(<><button type="button" aria-label="去掉外婆" onClick={() => set(['爸爸'])}>去掉</button><Feel /></>);
+    fireEvent.click(view.getByRole('button', { name: '去掉外婆' }));
+    fireEvent.click(await view.findByRole('button', { name: '撤回' }));
+    expect(localStorage.getItem('huangli.family.v1')).toBe('["外婆","爸爸"]');
+    fireEvent.click(view.getByRole('button', { name: '去掉外婆' }));
+    const undo = await view.findByRole('button', { name: '撤回' });
+    set(['爸爸', '小美']);
+    fireEvent.click(undo);
+    expect(localStorage.getItem('huangli.family.v1')).toBe('["爸爸","小美"]');
+    expect(view.getByRole('status').textContent).toBe('后来又改过，撤不回来了');
+  });
+  it('另一个标签页改了「我家」，这一页跟着变；没变的不重排', async () => {
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1990-06-15' }] }));
+    const { useJia } = await import('../src/services/jia');
+    const { result } = renderHook(() => useJia());
+    const was = result.current[0];
+    act(() => { window.dispatchEvent(new Event('storage')); });
+    expect(result.current[0]).toBe(was);
+    localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1990-06-15', nvBirth: '1992-02-03' }] }));
+    act(() => { window.dispatchEvent(new Event('storage')); });
+    expect(result.current[0].nvBirth).toBe('1992-02-03');
+    act(() => result.current[1]({ ...result.current[0], time: '09:30' }));
+    expect(JSON.parse(localStorage.getItem('huangli.jia.v2')!).sets[0]).toMatchObject({ nvBirth: '1992-02-03', time: '09:30' });
+  });
+  it.each(['{坏', 'undefined', 'null', '{}', ''])('「我家」存坏了（%s）：再填能存进去，读不懂的那份原样留着', async (raw) => {
+    localStorage.setItem('huangli.jia.v2', raw);
+    const { useJia, jiaKept } = await import('../src/services/jia');
+    const { result } = renderHook(() => useJia());
+    act(() => result.current[1]({ birth: '1990-06-15' }));
+    expect(jiaKept()).toBe(true);
+    expect(JSON.parse(localStorage.getItem('huangli.jia.v2')!).sets[0].birth).toBe('1990-06-15');
+    expect(localStorage.getItem('huangli.jia.bad')).toBe(raw || null);
+  });
+  it('日课单里夹了一张空的，别的照列', async () => {
+    const { loadCommissions, newCommission, saveCommission } = await import('../src/domain/pro');
+    const c = { ...newCommission('marriage', '2027-01'), client: '甲先生、乙女士（虚构）' };
+    localStorage.setItem('huangli.pro.v1', JSON.stringify([null, c]));
+    expect(loadCommissions().map((x) => x.client)).toEqual(['甲先生、乙女士（虚构）']);
+    expect(saveCommission({ ...c, client: '丙先生（虚构）' })).toBe(true);
+    localStorage.setItem('huangli.pro.v1', 'null');
+    expect(saveCommission(c)).toBe(true);
+    expect(loadCommissions()).toHaveLength(1);
+  });
+});
