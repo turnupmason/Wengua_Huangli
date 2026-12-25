@@ -4,10 +4,12 @@
  * 2. 点一下跳出去一屏多的：给「回到刚才」。
  * 3. 已经在这一页，再点底栏那一格：回到最上面（和系统自带的 App 一样）。
  * 4. App 里：存下了震一下，没成震另一种（services/haptic.ts）。
+ * 5. 点了没存下（存满了、浏览器不让存），那一处自己没说的，这里说一声（services/storage.ts）。
  */
 import { useEffect, useState } from 'react';
 import { haptic } from '../services/haptic';
 import { kindOfKey } from '../services/keep';
+import { NO_SAVE } from '../services/platform';
 import { tidyUser } from './tidy';
 import './feel-more.css';
 
@@ -21,15 +23,16 @@ const SELECT = '[aria-pressed], [aria-selected], [role=radio], [role=switch]';
 const page = () => { const [p, q] = location.hash.split('?'), s = new URLSearchParams(q); return [p, s.get('e'), s.get('c'), s.get('print')].join(); };
 
 export function Feel() {
-  const [gone, setGone] = useState<{ say: string; undo?: () => void; keys?: string[] } | null>(null);
+  const [gone, setGone] = useState<{ say: string; /** 撤不回来（后来又改过）给 false */ undo?: () => boolean; keys?: string[] } | null>(null);
   const [back, setBack] = useState<{ y: number; at: string } | null>(null);
 
   useEffect(() => {
-    let own = false; // 自己用手划过了，不算跳
+    let own = false, tapped = 0; // 自己用手划过了，不算跳
     const moved = () => { own = true; };
     const on = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a, summary');
       if (!el) return;
+      tapped = Date.now();
       if (el.matches('.app-tabbar a, .app-tabs a')) { if (el.getAttribute('href') === (location.hash || '#/today')) window.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); return; }
       const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
       const was = mine(), y = scrollY, at = page();
@@ -40,7 +43,13 @@ export function Feel() {
         // 又动了同一样东西（取消以后定了新的一天）：旧的「撤回」收掉，点了会把新定的冲掉（r21h-1）
         if (!off) { setGone((g) => (g?.keys?.some((k) => keys.includes(k)) ? null : g)); if (keys.some((k) => kindOfKey(k) === 'mine') && !el.matches(SELECT)) haptic('ok'); return; }
         haptic('off');
-        setGone({ say: `已${label}`, keys, undo: () => { for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]); for (const x of EVTS) window.dispatchEvent(new Event(x)); } });
+        setGone({ say: `已${label}`, keys, undo: () => {
+          // 整份写回：这几秒里又改过的，写回去会把后来改的也盖掉，不撤
+          if (keys.some((k) => (localStorage.getItem(k) ?? undefined) !== now[k])) return false;
+          for (const k of keys) if (was[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, was[k]);
+          for (const x of EVTS) window.dispatchEvent(new Event(x));
+          return true;
+        } });
       }, 30);
       let n = 0;
       const look = () => {
@@ -49,9 +58,15 @@ export function Feel() {
       };
       setTimeout(look, 120);
     };
+    const full = ({ detail: k }: CustomEventInit<string>) => {
+      if (Date.now() - tapped > 1500 || (kindOfKey(k!) !== 'mine' && k !== 'huangli.kept.v1')) return;
+      haptic('bad');
+      setTimeout(() => { if (!/没能存下来/.test(document.body.textContent!.replace(/[\u200b\u2060]/g, ''))) setGone({ say: NO_SAVE }); }, 60); // 那一处自己说了的不再说
+    };
+    window.addEventListener('huangli:full', full as EventListener);
     document.addEventListener('click', on, true);
     for (const x of ['touchmove', 'wheel']) window.addEventListener(x, moved, { passive: true });
-    return () => { own = true; /* 页面收走了，还在等的那几下也停 */ document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
+    return () => { own = true; /* 页面收走了，还在等的那几下也停 */ window.removeEventListener('huangli:full', full as EventListener); document.removeEventListener('click', on, true); for (const x of ['touchmove', 'wheel']) window.removeEventListener(x, moved); };
   }, []);
 
   // 填完一格接着点按钮：格子一失焦，页面多出一行字、按钮挪了位置，这一下就落在空白处。手指没动的，算按下时的那个
@@ -91,7 +106,7 @@ export function Feel() {
 
   return (
     <div className="feel-box no-print">
-      <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}{gone.undo && <button type="button" onClick={() => { gone.undo!(); setGone(null); }}>撤回</button>}</span>}</p>
+      <p role="status">{gone && <span className="feel-pill">{tidyUser(gone.say)}{gone.undo && <button type="button" onClick={() => setGone(gone.undo!() ? null : { say: '后来又改过，撤不回来了' })}>撤回</button>}</span>}</p>
       {back !== null && !gone && <button type="button" className="feel-pill" onClick={() => { window.scrollTo({ top: back.y, behavior: calm() ? 'instant' : 'smooth' }); setBack(null); }}>{back.y < scrollY ? '↑' : '↓'} 回到刚才</button>}
     </div>
   );

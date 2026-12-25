@@ -26,7 +26,7 @@ export function YearImage({ event, name, today, auto = false }: { event: EventId
     setSay('正在排全年的日子…');
     try {
       const rows = await yearRows(event, today);
-      await shareCard({ tool: '全年一览', big: `${y}年${name}`, sub: '每个月最好的一天', lines: [...(event === 'kaiye' ? ['老店年后开门：初四到初八照习俗开，不用另挑'] : []) /* r33d-2 */, ...rows.map((r) => r.line), ...(rows.some((r) => !r.good) ? ['写「平」的月份没有上吉、次吉，也能照常办'] : [])], file: `${y}年${name}全年一览`, qr: { url: `${shareBase()}#/pick?e=${event}`, caption: '扫码看哪天、几点' } });
+      await shareCard({ tool: '全年一览', list: true, big: `${y}年${name}`, sub: '每个月最好的一天', lines: [...(event === 'kaiye' ? ['老店年后开门：初四到初八照习俗开，不用另挑'] : []) /* r33d-2 */, ...rows.map((r) => r.line), ...(rows.some((r) => !r.good) ? ['写「平」的月份没有上吉、次吉，也能照常办'] : [])], file: `${y}年${name}全年一览`, qr: { url: `${shareBase()}#/pick?e=${event}`, caption: '扫码看哪天、几点' } });
       setSay('');
     } catch { setSay(navigator.onLine === false ? '网络断了，连上再点一次。' : '没能排出来，过一会儿再点一次。'); }
   };

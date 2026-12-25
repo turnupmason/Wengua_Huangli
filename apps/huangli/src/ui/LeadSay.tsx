@@ -38,8 +38,9 @@ export function LeadSay({ leaf, tiers: tiers0, gone, home, onSay }: { leaf: Alma
   const f = days?.find((x) => x.date === d), wait = (!!birth && birth <= d && !f && !failed) || (!!tk && !trip.data && !trip.error) || (o.loading && !mine /* 手机上存着的先用 */) || soon.loading || (!!farKey && !farR.data && !farR.error);
   const x0 = mineDay(leaf, tiers, farKey ? homeNow(today) /* 另算的那份刚到，外面传进来的还是旧的 */ : home ?? homeNow(today)), st = sharedTip(d, x0.b), x = st && !birth && !x0.own && !x0.p.k ? { ...x0, p: { ...x0.p, t: st.t, s: st.s } } : x0 /* 朋友发来的那天，先看到他说的那一句（38d-3） */, t = talkOn(x, f, days, wait, trip.data ?? undefined, d === today && nowClock().h >= 17 && !!dueOn(homeNow(today), new Date(Date.parse(`${today}T00:00:00Z`) + 864e5).toISOString().slice(0, 10)) /* 晚上先说明天那件事了，下面今天这句也不拿「冲」吓人（r08-N3；原来 21 点以后会说） */);
   // 说今天宜理发的，几点去也在这一句里（r22e-4、r22f-5：看到就去剪了，钟点写在两屏以下）
-  const hk = d === today && t && x.yi.some((v) => /理发/.test(v)) && /理发/.test(t.say) ? `cutclock:${d}:${JSON.stringify(jia)}` : null;
-  const hr = useRemote(hk, () => import('../services/goodDays').then((m) => m.clockAt('titou', d))).data, key = JSON.stringify([t, hr]);
-  useEffect(() => { if (t) { keepTalk(t, x, f); const say = hk && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say; onSay({ ...t, say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hk = d === today && x.yi.some((v) => /理发/.test(v)) ? `cutclock:${d}:${JSON.stringify(jia)}` : null, hq = useRemote(hk, () => import('../services/goodDays').then((m) => m.clockAt('titou', d)));
+  // 几点去问到了整句一起出：头一句出现以后不再改口（r32h-5）
+  const cut = !!hk && !!t && /理发/.test(t.say), hr = hq.data, held = cut && hq.loading, key = JSON.stringify([t, hr, held]);
+  useEffect(() => { if (t && !held) { keepTalk(t, x, f); const say = cut && hr ? t.say.replace(/[^；。]*理发[^；。]*/, (s) => `${s}，挑 ${hr}`) : t.say; onSay({ ...t, say: d === today ? avoidLeft(say, nowClock().h) : say }); } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

@@ -14,7 +14,7 @@ import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, oldDay, openDates, dropHold, holdLater, markDone, putAsk, readAsk, RESULT, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, holdLater, markDone, putAsk, readAsk, redoTicks, RESULT, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay } from '../services/homePlan';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { clockOf } from '../domain/drive';
@@ -60,17 +60,19 @@ export function PrepList({ name, event, date, today, brief, onTick }: { name: st
   const here = p && (stageAt(p, n) ?? stagesOf(p)[0]); // 还早的，点开也看得到头一段要备什么（r11f-4）
   if (!p || (brief && !here) || (n === 0 && nowClock().h >= 18) /* 当天晚上，该办的早办了（r24d-4） */) return null;
   if (n === 0) p.eve = p.eve.filter((t) => !/早点睡|早点休息/.test(t)); // 当天早上不说早点睡（N29d-3）
+  const redo = redoTicks({ name, date }, done);
   const flip = (t: string) => { const next = done.includes(t) ? done.filter((x) => x !== t) : [...done, t]; setDone(next); setTicked({ name, date }, next); onTick?.(); };
   const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
   // 已经过了那个时候的写「尽快办」（p16-L4：还剩 31 天，写着「提前一个半月」）
   const late = ([h, xs, at]: ReturnType<typeof stagesOf>[number]) => [/^提前/.test(h) && n < at - 7 ? '尽快办' : h, xs] as const;
   const far = n > 7 ? stagesOf(p).slice(0, -2).map(late) : [];
   return (
+    <>{!brief && redo && <p role="status">{tidy(`从 ${mdOf(redo[0])} 改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
     <div className="next-prep">
       {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
         <div key={i}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}</span></label>)}</div>
       ))}
-    </div>
+    </div></>
   );
 }
 
@@ -180,6 +182,7 @@ function askState({ name, event, date, at, today, again }: AskOf): 'ask' | 'off'
     const was = readAsk()[`${name}|${date}`];
     if (event === 'kaoshi' && was?.startsWith('wait|') && was.slice(5) > today) return 'wait'; // 说过还不知道的，再进来还看得到哪天问、还能放日历（r06-32-1）
     if (again) return 'ask'; // 「办过的事」里自己点开补记的
+    if (event === 'kaoshi' && moreAfter({ name, date, event })) return 'off'; // 后面还有几门的，考完最后一场才问（L01h-1）
     return (event === 'titou' ? !hasNativeBridge() && !openDates(today).some((x) => x.event === event && x.date > date) : (event === 'kaoshi' || at === 'done') && nextDays(name, event, today).length > 0) && !(was?.startsWith('wait|') && was.slice(5) > today) && (!was || was === `${at}|${today}` || (event === 'titou' ? was.startsWith('pin|') /* 没放过就一直留着（N16-19） */ : at === 'done' && was !== 'x')) ? 'ask' : 'off';
 }
 /** 记下以后说的那句：照真的说（r26h-4、r31h-7）。三个月以外的首页不倒数（lineItems），「我的」里才有。 */
@@ -370,7 +373,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
   const asked = useMemo(() => askState({ name, event, date, at: 'pin', today }) === 'ask', [name, date, today]); // eslint-disable-line react-hooks/exhaustive-deps -- 打开时定下
   const same = event ? openDates(today).filter((x) => x.event === event) : [], put = same.some((x) => x.date === date) && same.length > 1 ? same : [{ name, date, event, hash }];
   const hush = !sang && !isSecretWord(name, event) && (hasNativeBridge() || date > today) /* 当天没有放日历的按钮，这个勾管不着什么（r02f-6）；紧跟着提醒那行（r15-N10） */ && <HushIt name={name} />;
-  const cal = { label: '放进手机日历，到时提醒', name, says: calSays(put, false, !!hush), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia)), auto: redo, ...(event ? {} : { done: () => putAsk(mark, today) }) };
+  const cal = { label: put.length > 1 ? `${put.length} 天都放进手机日历，到时提醒` : '放进手机日历，到时提醒', name, says: calSays(put, true /* 定了几天的，上面列着 */, !!hush), days: () => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia)), auto: redo, ...(event ? {} : { done: () => putAsk(mark, today) }) };
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says ? <p className="next-says">{tidyUser(`${says}。`)}</p> : hour.loading && <p className="next-says" aria-hidden="true">&nbsp;</p> /* 几点好还在取，先占一行 */}

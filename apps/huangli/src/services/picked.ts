@@ -32,7 +32,7 @@ const infos = () => readJson(INFO) as Record<string, Info>;
 /** 以前一件事存一个日期（字符串），照读。 */
 export function readPicked(): Picked {
   return Object.fromEntries(Object.entries(readJson(KEY)).filter(([e]) => EVENT_LIST.some((v) => v.id === e))
-    .map(([e, v]) => [e, [...new Set((Array.isArray(v) ? v : [v]).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort()]).filter(([, ds]) => ds.length));
+    .map(([e, v]) => [e, [...new Set((Array.isArray(v) ? v : [v]).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d))))].sort()]).filter(([, ds]) => ds.length));
 }
 function save(event: EventId, dates: string[], name?: string): boolean {
   const { [event]: old = [], ...rest } = readPicked();
@@ -41,11 +41,15 @@ function save(event: EventId, dates: string[], name?: string): boolean {
   // 换了一天，旧的那天放进过手机日历：记在新的这天上，说到删了为止（r12-N1）
   const left = old.find((d) => !dates.includes(d) && infos()[`${event}|${d}`]?.c) ?? old.map((d) => infos()[`${event}|${d}`]?.o).find((x) => x && !dates.includes(x));
   for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { ...(name ? { n: name } : {}), a: nowClock().day, ...(left ? { o: left } : {}) };
+  const was = localStorage.getItem(KEY);
   try {
     // 只有一天的仍存成一个日期，旧版也读得懂
     localStorage.setItem(KEY, JSON.stringify(Object.fromEntries((Object.entries(all) as [EventId, string[]][]).map(([e, ds]) => [e, ds.length > 1 ? ds : ds[0]]))));
     localStorage.setItem(INFO, JSON.stringify(info));
-  } catch { return false; }
+  } catch {
+    try { if (was === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, was); } catch { /* 原来就存得下的 */ }
+    return false; // 说没存下，就真的一样没动
+  }
   window.dispatchEvent(new Event(EVT));
   // 定下时就记住等级，以后改了「我家」好对；断网记不下的，下次打开今日页再记
   if (dates.length) void pickChanges().catch(() => {});
@@ -77,6 +81,13 @@ export const setPicked = (event: EventId, date: string | null, name?: string): b
 /** 再加一天，原来的留着。 */
 /** out：换掉的那几天，和新的一次存：分两次存，旧那天放进过手机日历的记号就没了（r12-N1）。没另给叫法的，照原来那天的叫：「回老家」换一天还叫「回老家」。 */
 export const addPicked = (event: EventId, date: string, name?: string, out: string[] = []): boolean => save(event, [...new Set([...(readPicked()[event] ?? []).filter((d) => !out.includes(d)), date])].sort(), name ?? out.map((d) => infos()[`${event}|${d}`]?.n).find(Boolean));
+/** 改这一天的叫法（homeLine.ts renameDay 用），日子和等级不动。手机日历里那条还是旧名字：算没放过，好再放一次换掉。 */
+export function namePicked(e: EventId, d: string, name: string): boolean {
+  const all = infos(), k = `${e}|${d}`;
+  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], n: name, c: undefined, h: undefined, w: undefined } })); } catch { return false; }
+  window.dispatchEvent(new Event(EVT));
+  return true;
+}
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */

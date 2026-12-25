@@ -375,7 +375,7 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     // 注释里的书名不算（那是写给改代码的人看的）
     const code = CODE[id].replace(/\{?\/\*[\s\S]*?\*\/\}?/g, '').replace(/(^|\s)\/\/.*$/gm, '');
     const named = [...code.matchAll(/(.?)《([^《》]{1,14})》/g)];
-    expect(named.length).toBeGreaterThan(0);
+    if (id !== 'zuoxiang') expect(named.length).toBeGreaterThan(0); // 第四十轮起出处只在页底写一处，房子朝向的正文里不再点书名
     for (const [, before, name] of named) {
       const listed = books.includes(ALIAS[name] ?? name);
       expect(listed || before === '引', `${id}：正文点了《${name}》，页脚书目里没有，也没写转引自哪本`).toBe(true);
@@ -389,7 +389,9 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     const t = fold('各书的不同说法');
     expect(t).toContain('太岁：《协纪辨方书》引《选择宗镜》说太岁方带戊己、打头火、金神时必不可修');
     expect(t.match(/《选择宗镜》/g)!.length).toBe(t.match(/《协纪辨方书》引《选择宗镜》/g)!.length);
-    expect(result()).toContain('出处：《协纪辨方书》《永宁通书》《鳌头通书》《选择求真》《永吉通书》。');
+    // 第四十轮：出处只写在页底一处（书名点得开），结果里不再另写一行
+    expect(result()).not.toContain('出处：');
+    for (const b of ['《协纪辨方书》', '《永宁通书》', '《鳌头通书》', '《选择求真》', '《永吉通书》']) expect(TOOLS.find((t) => t.id === 'xiufang')!.books.join('')).toContain(b);
     cleanup();
     jia(TWO);
     render(<Tools id="menshui" />);

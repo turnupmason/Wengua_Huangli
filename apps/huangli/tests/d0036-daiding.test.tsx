@@ -180,9 +180,9 @@ describe('第 15 条：免费合婚「最近能办」按一天天核对过的月
   });
   it('分享、复制文字只说月份，不说哪天', () => {
     const plan = { soon: ['2027年5月5日至6月5日（节气四月，巳月）'], best: [], soonAt: ['2027-05'] } as unknown as HehunResult['plan'];
-    expect(hehunWhen(plan, undefined, '2027-02')).toEqual(['最近能办的月份（选日子 › 婚嫁里有次吉以上日子的）：2027年2月']);
+    expect(hehunWhen(plan, undefined, '2027-02')).toEqual(['最近能办的月份：2027年2月']);
     expect(hehunWhen(plan, undefined, null)).toEqual([]);
-    expect(hehunWhen(plan)).toEqual(['最近能办的月份（未一天天核对）：2027年5月5日至6月5日（节气四月，巳月）']);
+    expect(hehunWhen(plan)).toEqual(['最近能办的月份：2027年5月5日至6月5日'] /* r14h-7：发给新娘的图上不写节气月名和「未一天天核对」 */);
   });
 });
 

@@ -229,7 +229,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
     if (asIs) return card(evL, shareNote);
     // 婚期发给对象拍板：接亲几点、备选哪天一起写上（N04-8）；取不到钟点就不写
     const tail = shareTail({ date, tier: previewTier, couple, mine: previewMine, fam: famGz, out: outSay });
-    return card(evL, [`${cert ? evL : doLabel(ev)}：${tierPlain(previewTier!)}`, ...(await says(/^换到/.test(tail.end))), ...(books ? [bookTally(bookRows(books.duizhao, books.judged, ev, doLabel(ev)))] : []) /* 第十一轮 r33-5：几部书怎么说，最好那天免费也有 */, ...[tail.why, tail.by || '还没按家里人的生肖算，定之前先核对一遍', tail.end].filter(Boolean)]);
+    return card(evL, [`${cert ? evL : word || doLabel(ev) /* 搜「染发」进来的，图头和第一条都叫染发（r38h：第一条写成「理发：很好」） */}：${tierPlain(previewTier!)}`, ...(await says(/^换到/.test(tail.end))), ...(books ? [bookTally(bookRows(books.duizhao, books.judged, ev, doLabel(ev)))] : []) /* 第十一轮 r33-5：几部书怎么说，最好那天免费也有 */, ...[tail.why, tail.by || '还没按家里人的生肖算，定之前先核对一遍', tail.end].filter(Boolean)]);
   } : undefined;
   // 两处分享按钮同一套样式与提示（第三轮 E-07；第四轮 E-25、E-27）
   const shareBtns = (
@@ -348,7 +348,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
           {cert && <p className="alm-why-note">{tidy('领证是登记手续，下面是参考婚嫁的说法；定好的日子照常去领。')}</p>}
           {lateWhy && !cert && <p className={only ? 'alm-why-note' : 'alm-state is-error'}>{tidy(lateSay(lateWhy, levelText(j!)) /* 2026-12-17：凶日下面结论第一句就是「不宜办」，这里不再说「只有 X 以后能用」；第八轮 S3② 分享同一句 */)}</p>}
           {/* 第七轮 C1（x18、x16）：海外按当地钟点的等级和北京不同的，结论下面直说，就近给「改按北京时间」 */}
-          <TzDiffNote text={tzDiffSay(tierOf(j), j.tzDiff)} />
+          {date >= nowClock().day /* 过了那天，在哪儿办都办完了（32h-6） */ && <TzDiffNote text={tzDiffSay(tierOf(j), j.tzDiff)} />}
           {/* 1.30.0（D-0026 第 6 条）：做寿材逢上马杀日（手机上按生日算），标不能用 */}
           {shangma && <p className="alm-why-note">{tidy(shangma)}</p>}
           {/* 第五轮 F-05：考试、看病日子定了的，不劝人另挑 */}

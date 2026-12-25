@@ -40,6 +40,19 @@
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
 .dj-copy button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }
+/* 搜索点进来的那一条：滚到阅读条下面（和一整段的一样）；表里的一行，「复制这一行」就在它下面，左右滑表时停在左边 */
+.app .dj-md li[data-row] { scroll-margin-top: calc(var(--app-safe-top) + 120px); }
+.dj-tail .dj-copy { position: sticky; left: 0; width: max-content; margin: 0; }
+.app .dj-md .dj-table .dj-tail td:first-child { position: static; max-width: none; padding-block: 0; box-shadow: none; }
+.app .dj-md .dj-table.is-short1 tr.dj-hit td:first-child { background: linear-gradient(var(--zhu-soft), var(--zhu-soft)), var(--card); } /* 行名那一格也标上，原来只标了右边几格 */
+.app .dj-md tr.dj-hit { outline: 0; } /* 整行已经标了底色；外框线被固定的行名那一格挡掉一截，像画坏了 */
+/* 从选日子、梦进来停在搜索框（r21h-P10）；相关词一颗颗换了行，每行都从左边起（r21h-P1） */
+.dj-search-page .dj-search { scroll-margin-top: calc(60px + var(--app-safe-top)); }
+.app .dj-hint a { margin: 0 8px 0 0; }
+.app div.dj-hint { gap: 8px; }
+.app div.dj-hint > span:has(a) > a { margin: 0; }
+/* 本篇目录滚动时，搜索框四周垫一圈底色：目录的字不从圆角外、框底下露出半截（r26h 排版-7） */
+.dj-find { box-shadow: 0 0 0 8px var(--card); }
 /* 等着的时候占住一屏：页脚不先露出来、再被推下去（2026-12-24 实测，跳动 0.3–0.5） */
 .dj-wait, .dj-toolpage > .alm-state[role='status']:not(.is-error) { min-height: 80vh; min-height: 80svh; }
 
@@ -56,6 +69,7 @@
 }
 /* 「有原文」和「白话讲解」原来长得一样：有原文的用赭色 */
 .dj-tag.is-free { border-color: var(--amber); color: var(--amber); }
+.app .dj-tag { text-indent: 0; } /* 书名「《」往左收半格是首行缩进，会传给这颗小标签，把字拉到圆框上（r26h 排版-4） */
 /* 『…』里是原书的字句，颜色浅一档，和白话分开 */
 .dj-md .dj-yuan { color: var(--mo-3); white-space: normal; } /* 段尾的原句会和句号一起包进不折行的小块：里面照常折行，不然窄屏、大字顶出屏 */
 /* 从「出处」跳进来的那一节：标题左边一道金线（标题拿了焦点，外框线被焦点样式收掉了） */
@@ -79,6 +93,9 @@
 /* 要左右滑的宽表里，五到十六个字的栏原来挤到三个字宽（「1924、1984」折成三行，顿号单占一行）：至少留五个半字 */
 .dj-table.is-wide:not(.is-compact) td.is-mid, .dj-md .dj-table.is-wide:not(.is-compact) td.is-mid { min-width: 5.5em; } /* 写在后面：要滑的表照旧五个半字 */
 .app .dj-md .dj-table.is-short1 th.is-fit:first-child { white-space: nowrap; }
+/* 大表先出前面一段（D-0047 第 108 条）：「看全部 N 行」接在表下面、连成一张。原来放在表的滚动框里，宽表往右一滑按钮也跟着滑走 */
+.app .dj-md .dj-table:has(+ .dj-more-rows) { margin-bottom: 0; border-radius: 10px 10px 0 0; }
+.app .dj-md .dj-more-rows { margin: 0 0 0.8em; border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 10px 10px; }
 /* 面包屑最后一格是书名：书名号左半格是空的，「›」到书名的缝看着比前面几格宽半个字。收掉这半格（和 redesign.css 标点挤压同一个办法） */
 .app .dj-crumb .dj-q0 { display: inline-block; line-height: normal; margin-inline-start: -0.5em; } /* inline-block：下划线不画到收掉的那半格空白底下去（不然一直伸到「›」跟前）；行高 normal：这一格只有字那么高，不是 44px 一整条（量行距的工具会把它当成另起一行） */
 /* 节里再折的小节（第三十批第三轮）：缩进一点，最后一条不重复画底线 */

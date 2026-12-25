@@ -5,13 +5,14 @@
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
 import { useEffect, useRef, useState } from 'react';
-import { PREVIEW_EVENT, deliverPng, nextOf, noQr, redrawOf, setNoQr, setPreviewReady, shortOf, showPreview, tipOf } from '../domain/shareDelivery';
-import { tidy, tidyUser } from './tidy';
+import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
+import { tidy } from './tidy';
 
-/** 全站一个分享图预览层（App 里挂一次）。 */
+/** 窗里的内容和样式点了分享才取；画图的同时就去取，不多等一趟。 */
+const loadBox = () => import('./SharePreview');
+/** 全站一个分享图预览层（App 里挂一次）。这里只管开、关和浏览器「返回」。 */
 export function SharePreview() {
-  const [shot, setShot] = useState<{ file: File; url: string; long?: File } | null>(null);
-  const [msg, setMsg] = useState('');
+  const [shot, setShot] = useState<{ file: File; Box: Awaited<ReturnType<typeof loadBox>>['default'] } | null>(null);
   const dlg = useRef<HTMLDivElement>(null);
   const back = useRef<Element | null>(null);
   // 关预览时那几个定时器和监听：页面卸载就清掉（原来卸载后还会跑，第十轮 F4 转来）
@@ -21,23 +22,13 @@ export function SharePreview() {
     const on = (e: Event) => {
       const file = (e as CustomEvent<File>).detail;
       back.current = document.activeElement;
-      setMsg('');
-      const short = shortOf.get(file); // 第十一轮 r38-3：有短版的先出短版
-      setShot({ file: short ?? file, url: URL.createObjectURL(short ?? file), long: short && file });
+      // 窗取不到（断网）：直接交给系统分享或下载，不让这一下白点
+      void loadBox().then((m) => setShot({ file, Box: m.default }), () => deliverPng(file));
     };
     window.addEventListener(PREVIEW_EVENT, on);
     setPreviewReady(true);
     return () => (window.removeEventListener(PREVIEW_EVENT, on), setPreviewReady(false));
   }, []);
-  useEffect(() => {
-    if (!shot) return;
-    dlg.current?.focus();
-    document.documentElement.classList.add('preview-open');
-    return () => {
-      document.documentElement.classList.remove('preview-open');
-      URL.revokeObjectURL(shot.url);
-    };
-  }, [shot]);
   const shut = () => {
     setShot(null);
     (back.current as HTMLElement | null)?.focus?.();
@@ -47,10 +38,12 @@ export function SharePreview() {
   const open = !!shot;
   useEffect(() => {
     if (!open) return;
+    dlg.current?.focus();
+    document.documentElement.classList.add('preview-open');
     history.pushState({ ...(history.state ?? {}), sharePreview: 1 }, '', location.href);
     window.addEventListener('popstate', shut);
     window.addEventListener('hashchange', shut);
-    return () => (window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
+    return () => (document.documentElement.classList.remove('preview-open'), window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // 点「关闭」：先关，再退掉打开时压的那一条（不然要多按一次返回）
   // 第九轮 D6（m3-B7、n2-B2、n3-B1、n4-B2、y2-B4）：back 是异步的——关掉后马上改地址打开另一天，晚到的 back 把新地址退回原来那天（还滚到原来的位置）。
@@ -72,39 +65,6 @@ export function SharePreview() {
     window.addEventListener('popstate', onPop);
     history.back();
   };
-  const canShare = !!shot && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [shot.file] });
-  const deliver = async () => {
-    if (!shot) return;
-    const r = await deliverPng(shot.file);
-    if (r === 'shared') return close();
-    // u2：浏览器拦下下载时页面查不到，不说「已保存」，只说交给了浏览器、没看到怎么办；预览留着好长按或右键存
-    const press = window.matchMedia?.('(pointer: coarse)').matches ? '长按' : '右键点'; // 手机说手机的，电脑说电脑的（N13-7）
-    if (r === 'saved') setMsg(`图片已存到「下载」里；没找到的话，${press}上面的图片保存`);
-    if (r === 'fail') setMsg(`没能保存：请${press}上面的图片存下来`);
-  };
-  // 第十轮 p38-6：今日图另有 3:4 短版，发小红书、朋友圈不被裁
-  const more = shot && (shot.long ?? shortOf.get(shot.file));
-  const swap = () => {
-    if (shot && more) setShot({ file: more, url: URL.createObjectURL(more), long: shot.long ? undefined : shot.file });
-  };
-  const redraw = shot && redrawOf.get(shot.file);
-  const next = shot && nextOf.get(shot.long ?? shot.file);
-  const flipQr = async () => {
-    if (!shot || !redraw) return;
-    setNoQr(!noQr());
-    const [a, b] = await Promise.all([redraw(), more ? redrawOf.get(more)?.() ?? more : undefined]);
-    if (!a) return setMsg('没能重画，请再点一次');
-    if (b && !shot.long) shortOf.set(a, b);
-    if (next) nextOf.set((shot.long && b) || a, next);
-    setShot({ file: a, url: URL.createObjectURL(a), long: shot.long && (b ?? undefined) });
-  };
-  // 天天发的，不想每天开头都一样：换成当天别的一句（N13g-3）；看着短版就还给短版
-  const another = async () => {
-    const f = await next!().catch(() => null), short = f && shortOf.get(f);
-    if (!f) return setMsg('没能重画，请再点一次');
-    const file = (shot!.long && short) || f;
-    setShot({ file, url: URL.createObjectURL(file), long: file === f ? undefined : f });
-  };
   if (!shot) return null;
   return (
     <div className="share-preview" role="dialog" aria-modal="true" aria-label="分享图片预览" tabIndex={-1} ref={dlg} onKeyDown={e => {
@@ -117,15 +77,7 @@ export function SharePreview() {
         (e.shiftKey ? last : first).focus();
       }
     }} onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className="share-preview-box">
-        <img src={shot.url} alt="要分享的图片" />
-        <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(tipOf.get(shot.file) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" onClick={another}>换一句</button>}{redraw && <button type="button" className="dj-inline" onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
-        <div className="share-preview-btns">
-          <button type="button" onClick={deliver}>{canShare ? '分享' : '保存图片'}</button>
-          {more && <button type="button" className="is-plain" onClick={swap}>{shot.long ? '换长图' : '换短版'}</button>}
-          <button type="button" className="is-plain" onClick={close}>关闭</button>
-        </div>
-      </div>
+      <shot.Box file={shot.file} close={close} />
     </div>
   );
 }
@@ -145,6 +97,7 @@ export function ShareButtons({ image, text, link, disabled, quick }: { quick?: s
   const [busy, setBusy] = useState(false);
   const onImage = async () => {
     setBusy(true);
+    void loadBox().catch(() => {});
     try {
       const file = await image!();
       if (!file) throw new Error('no-image');

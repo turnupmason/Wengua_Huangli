@@ -53,7 +53,7 @@ export function GuonianView() {
     setMsg(await copyWords(`${text}\n${LINK()}`));
   };
   // 一屏截不下的，给一张长图（r33-30-5）
-  const image = () => shareCard({ tool: '过年安排', big: `${g.spring.slice(0, 4)}年春节`, sub: `大年初一${mdOf(g.spring)}（${weekOf(g.spring)}）`, lines: rows.map((s) => `${mdOf(s.date)} ${weekOf(s.date)}，${s.name}：${rowSay(s, hours[s.date])}`), file: '过年安排', qr: { url: LINK(), caption: '扫码看过年安排' } });
+  const image = () => shareCard({ tool: '过年安排', list: true, big: `${g.spring.slice(0, 4)}年春节`, sub: `大年初一${mdOf(g.spring)}（${weekOf(g.spring)}）`, lines: rows.map((s) => `${mdOf(s.date)} ${weekOf(s.date)}，${s.name}：${rowSay(s, hours[s.date])}`), file: '过年安排', qr: { url: LINK(), caption: '扫码看过年安排' } });
   // 碰上忌日、做七的，那天先说这件（N26-1）
   const sang = new Map(homeAll(today, jia).filter((h) => h.sang).map((h) => [h.date, h.title]));
   const left = gap(g.spring, today);

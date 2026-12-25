@@ -432,7 +432,7 @@ export const heedPlain = (t: string, grave = false) => {
  * fix16 B1-15：分享、复制文字和详情同一句（以前分享逐条「按《剋择讲义》……已有丑，时辰不要选巳时……；按《剋择讲义》……已有丑……」）。
  */
 /** 第八轮 R13-1（k14）：六十女时辰的名目，分享、详情里说白话（转给家人看得懂）。 */
-const SIXTY_SAY: Record<string, string> = { 夫星绝墓死: '老书说对丈夫不利', 反目: '老书说夫妻失和', 箭刃: '老书说不吉', 天嗣绝墓死: '老书说对子嗣不利', 河上翁杀: '老书说对公公不利' };
+const SIXTY_SAY: Record<string, string> = { 夫星绝墓死: '老书说对丈夫不利', 反目: '老书说夫妻失和', 箭刃: '老书说不吉', 天嗣绝墓死: '老书说对子嗣不利', 河上翁杀: '老书说对本人不利' };
 /** who：安床、安灶看的是女方（女主人），婚嫁看新娘（第八轮 T6.2：几条合成一句，名目只说白话）。 */
 export function hourBanSay(texts: string[], who = '新娘'): string {
   const ms = texts.map((c) => HOUR_BAN.exec(c)).filter((x): x is RegExpExecArray => !!x);

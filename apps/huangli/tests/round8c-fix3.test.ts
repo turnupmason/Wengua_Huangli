@@ -73,7 +73,7 @@ describe('H1：免费八字合婚先列最近能办的月份（k11：男 1998 �
   });
   it('分享（还没一天天核对时）先说大利月（2027 年起）', () => {
     const w = hehunWhen(r.plan);
-    expect(w[0]).toMatch(/^按《八字合婚》女方生肖的大利月（未一天天核对）：2027年/);
+    expect(w[0]).toMatch(/^按女方生肖的大利月：2027年/);
   });
   it('页面免费那张表也先列最近能办的（D-0036 第 15 条：核对过的月份；取不到时 p.soon）', () => {
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toMatch(/const bookRows = \[\.\.\.\(near !== undefined \? nearRow : p\.soon\.map/);

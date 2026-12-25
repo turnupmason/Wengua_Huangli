@@ -26,7 +26,8 @@ describe('推荐哪天（altDay）', () => {
       const r = zeriPage(url, false, new Date(`${now}T04:00:00Z`));
       expect(r.status, url).toBe(200);
       const h = r.html.replace(/<\/?span[^>]*>/g, '');
-      const n = h.match(/class="d[^>]*>(<a [^>]*>)?(2027年)?4月5日/g)?.length ?? 0;
+      // 大日期、开工页「出了正月」那行都接；全年一览、按月列表一行一天，只在小字里写「清明」（第三十三批 7.05 改版）
+      const n = h.match(/(class="d">(2027年)?|出了正月<\/b>)4月5日/g)?.length ?? 0;
       expect(h.split(say).length - 1, url + now).toBe(n);
       expect(n, url + now).toBeGreaterThan(0);
     }

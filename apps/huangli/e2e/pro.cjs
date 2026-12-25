@@ -178,7 +178,7 @@ async function freePro(page, ctx) {
   assert(/冲\S（\S\S、\S\S正冲），煞[东南西北]，属\S [\d、]+ 岁者当天宜谨慎/.test(sheet), `日课表印冲某煞某方与岁数（G-06）：${(sheet.match(/冲\S（[^\n]{0,40}/) || [''])[0]}`);
   const whyCells = await page.locator('.ps-table td[data-k="简要理由"]').allTextContents();
   assert(whyCells.every((t) => !/^(上吉|次吉|平|凶|大凶)/.test(t) && !/煞|利月|九星/.test(t)), `客户单不印等级、不印带煞的理由（G-09）：${whyCells.join(' | ')}`);
-  assert(sheet.includes('双方家长都方便（示例）') && sheet.includes('馆址：某某路某号（虚构）') && sheet.includes('盖章'), '客户单印师傅改过的理由、馆址与盖章处（G-09、G-32）');
+  assert(sheet.includes('双方家长都方便（示例）') && sheet.includes('馆址：某某路某号（虚构）') && (await page.locator('.print-sheet [aria-label="盖章处"]').count()) === 1, '客户单印师傅改过的理由、馆址与盖章处（G-09、G-32）');
   assert(sheet.includes('另定') && !sheet.includes('师傅另定'), '客户单空时辰印「另定」');
   // 手机上每一用事排成小卡，栏名写在格子上方，不再一字一行（第三轮 n5）
   const cell = await page.locator('.ps-table tbody td[data-k="农历"]').first().boundingBox();
@@ -376,7 +376,7 @@ async function freePro(page, ctx) {
   await page.waitForSelector('.print-sheet.ps-red');
   // 第六轮 G-15：竖排里数字、短括号字间有不断行的连接符（U+2060），比对文字时去掉
   const redSheet = (await page.textContent('.print-sheet')).replace(/⁠/g, '');
-  assert(redSheet.includes('二〇二七年六月十五日') && redSheet.includes('盖章') && redSheet.includes('择日师：某师傅') && !INTERNAL.test(redSheet), '竖排红单：日期写汉字，有盖章处与署名，不出内部用语');
+  assert(redSheet.includes('二〇二七年六月十五日') && (await page.locator('.print-sheet [aria-label="盖章处"]').count()) === 1 && redSheet.includes('择日师：某师傅') && !INTERNAL.test(redSheet), '竖排红单：日期写汉字，有盖章处与署名，不出内部用语');
   assert(await page.locator('.ps-red-body').evaluate((el) => getComputedStyle(el).writingMode === 'vertical-rl'), '红单竖排');
   assert((await noHScroll(page)) && (await sheetFits(page)), '手机上红单不横向滚动，整张（含最左一列、盖章框）在屏内');
   // 第四轮 G-01：竖排内容整张在红纸里（不往外撑），标题在最右第一栏

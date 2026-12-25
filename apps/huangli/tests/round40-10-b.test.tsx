@@ -2,10 +2,12 @@
 /** 第 33 批第 10 组「定好以后」之二：定好那张卡、从手机日历点回来。资料全是虚构的。 */
 import { fireEvent, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { dropLabel } from '../src/domain/familyDays';
+import { yuxiajiLeaf } from '../server/yuxiaji';
+import { dropLabel, plus } from '../src/domain/familyDays';
 import { hourSay } from '../src/services/homePlan';
 import { keptSay } from '../src/ui/NextThing';
-import { see, setup, tap } from './one-voice/kit';
+import { festOpen, todayShare } from '../src/domain/todayShare';
+import { copyOf, see, setup, tap } from './one-voice/kit';
 
 beforeAll(setup);
 const at = (t: string) => { process.env.TZ = 'Asia/Shanghai'; vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(t)); };
@@ -50,7 +52,7 @@ describe('从手机日历点回来，资料清掉了', () => {
     Element.prototype.scrollIntoView = function () { tops.push((this as Element).className || this.tagName); };
     const a = await see(h, { tag: '回来' });
     expect(a.txt).toMatch(/明天开业/); expect(a.txt).toMatch(/钟点挑.时（\d+–\d+ 点/);
-    const b = await see(h, { tag: '再定', act: async () => { tops.length = 0; await tap(/^再定一次$/)(); } });
+    const b = await see(h, { tag: '再定', act: async (c) => { tops.length = 0; await tap(/^再定一次$/)(c); } });
     expect(b.txt).toMatch(/开业已定/);
     await waitFor(() => expect(tops.at(-1)).toMatch(/pick-fixed/));
   }, 90000);
@@ -64,5 +66,37 @@ describe('从手机日历点回来，资料清掉了', () => {
     expect((await see(`${h}&at=${encodeURIComponent('11–13 点')}`, { tag: '写了几点' })).txt).toContain('手机日历里放的是 1月23日（周六） 11–13 点。');
     const old = (await see(`${h}&at=${encodeURIComponent('<b>乱写的</b>')}`, { tag: '没写几点' })).txt;
     expect(old).toContain('手机日历里放的是 1月23日（周六）。'); expect(old).not.toContain('乱写');
+  }, 90000);
+});
+
+describe('换一天、发出去', () => {
+  it('勾过的跟着新日子走；和人家约过日子的那几样去了勾，说清是哪天改过来的（6）', async () => {
+    at('2026-12-23T10:00:00+08:00');
+    const hotel = '酒店或场地先订下来，好日子订得早', dress = '婚纱照拍好，礼服、西装去试', ls = { ...picked('jiaqu', '2027-05-24'), 'huangli.prep.v1': { '婚礼|2027-05-24': [hotel, dress] } };
+    let prep = '';
+    const x = await see('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&huan=2027-05-24&lz=0', { ls, tag: '换', act: async (c) => { await tap(/^换成这天$/)(c); await waitFor(() => expect(c.textContent).toMatch(/婚礼已定/)); prep = localStorage.getItem('huangli.prep.v1')!; } });
+    expect(JSON.parse(prep)['婚礼|2027-05-15']).toEqual([dress]);
+    expect(JSON.parse(prep)['婚礼|2027-05-24']).toBeUndefined();
+    expect(x.txt).toMatch(/从 5月24日 改过来的：和人家约过日子的 1 样先去了勾，按新日子对好再勾上/);
+  }, 90000);
+  it('定了的不带「备选」；还没定、先问家人的照旧带（5）', async () => {
+    at('2026-12-23T10:00:00+08:00');
+    const h = '#/pick?e=jiaqu&m=2027-05&d=2027-05-15&lz=0', ls = { 'huangli.couple': ['丑', '亥'] };
+    expect(await copyOf(h, { member: true, ls: { ...ls, ...picked('jiaqu', '2027-05-15') } })).not.toContain('备选：');
+    expect(await copyOf(h, { member: true, ls })).toContain('备选：');
+  }, 120000);
+  it('全年每个节：发出去的头一句，和收的人点开顶上那条灰的一样（14）', () => {
+    let n = 0;
+    for (let d = '2026-12-24'; d < '2027-12-31'; d = plus(d, 1)) {
+      const leaf = yuxiajiLeaf(d), open = festOpen(leaf);
+      if (open) { n++; expect(todayShare(leaf).summary, d).toMatch(new RegExp(`^${open.slice(0, 6)}`)); }
+    }
+    expect(n).toBeGreaterThan(12);
+  }, 60000);
+  it('定好以后点「看这天」：打开「这天书上怎么说」（17）', async () => {
+    at('2026-12-23T10:00:00+08:00');
+    let open = false;
+    await see('#/pick?e=banjia&m=2027-03&d=2027-03-06', { ls: picked('banjia', '2027-03-06'), tag: '看这天', act: async (c) => { await waitFor(() => c.querySelector('.pick-day-details') || expect(0).toBe(1)); fireEvent.click(c.querySelector('.pick-day-details')!); open = c.querySelector<HTMLDetailsElement>('.pick-fixed-books')!.open; } });
+    expect(open).toBe(true);
   }, 90000);
 });
