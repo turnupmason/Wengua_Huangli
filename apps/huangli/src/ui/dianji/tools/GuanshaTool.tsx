@@ -91,7 +91,7 @@ export default function GuanshaTool() {
   const run = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
-      return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '请先填孩子的出生日期。');
+      return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '先填孩子的出生日期。');
     }
     if (form.date > now.date) {
       setRes(null);

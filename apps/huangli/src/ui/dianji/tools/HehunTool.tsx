@@ -212,8 +212,8 @@ export default function HehunTool() {
     setAttempt((n) => n + 1);
     setFound(undefined);
     if (!f.md && !f.fd) return fail('md', '男方、女方的出生日期都要填。');
-    if (!f.md) return fail('md', '请填男方的出生日期。');
-    if (!f.fd) return fail('fd', '请填女方的出生日期。');
+    if (!f.md) return fail('md', '先填男方的出生日期。');
+    if (!f.fd) return fail('fd', '先填女方的出生日期。');
     for (const [k, who] of [['md', '男方'], ['fd', '女方']] as const) {
       if (!inRange(f[k])) return fail(k, `${who}出生日期请填 ${RANGE_SAY}。`); // 2100 年也照算的问题（第三轮试用 u5）
       if (f[k] > nowParts().date) return fail(k, `${who}出生日期不能晚于今天，请再看一下填的日子。`); // 第四轮 I-46：直接输入能填到未来

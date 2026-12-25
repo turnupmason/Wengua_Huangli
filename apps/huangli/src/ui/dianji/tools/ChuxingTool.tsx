@@ -140,7 +140,7 @@ export default function ChuxingTool() {
   const run = () => {
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
-      return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '请先选出门的日子。');
+      return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '先选出门的日子。');
     }
     ok();
     setRan(form);

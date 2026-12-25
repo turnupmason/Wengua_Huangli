@@ -70,6 +70,8 @@
 .app .dj-tool .pro-form { grid-template-columns: minmax(0, 1fr); }
 .app .dj-tool .pro-form label { align-content: start; }
 .app .dj-tool .pro-form .zh-in-bad { color: var(--xiong); }
+.app .dj-tool .pro-form .dj-field:has(> .dj-field-err) .alm-jia-eight button { border-color: var(--xiong); } /* 没选朝向：八颗按钮和别的格一样标红 */
+.app .dj-tool .alm-jia-eight button.none[aria-pressed='true'] { background: var(--leaf); color: var(--mo); border-color: var(--zhu); } /* 默认就选着的一整条，涂满会像主按钮 */
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
 .app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }

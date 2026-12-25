@@ -249,7 +249,7 @@ describe('出行（p04-N6）', () => {
     open('chuxing');
     await press('看出行');
     await until(/12月24日/);
-    expect(bare(document.body.textContent!)).not.toContain('请先选出门的日子');
+    expect(bare(document.body.textContent!)).not.toContain('先选出门的日子');
   });
 });
 
@@ -336,5 +336,37 @@ describe('同一类东西说得一样、次序一样（C13、G7）', () => {
   it('小六壬：「办不办」「买不买」和「要不要」一样答', () => {
     for (const q of ['这件事办不办', '这房子买不买', '工作辞不辞']) expect(askKindOf(q), q).toBe('do');
     expect(askKindOf('他来不来')).toBe('wait');
+  });
+});
+
+describe('窄屏、说重的话（第 3 组，看 320 宽超大字和复制文字时改的）', () => {
+  const blocks = (t: string) => { const { container } = render(<div>{tidy(t)}</div>); return [...container.querySelectorAll('.alm-nw')].filter((x) => !x.parentElement!.closest('.alm-nw')).map((x) => bare(x.textContent!)); };
+  it('长块后面的标点跟着长块走，不单独掉到行首；文字一个不少', () => {
+    expect(blocks('巳时（9–11 点，上午）：大凶')[0]).toMatch(/）：$/);
+    const { container } = render(<div>{tidy('头七 2027年12月28日，七七 2028年2月8日')}</div>);
+    expect(container.textContent!.replace(/\u200b/g, '')).toBe('头七 2027年12月28日，七七 2028年2月8日');
+    expect([...container.querySelectorAll('.alm-nw')].some((x) => /^[，：。]/.test(bare(x.textContent!)))).toBe(false);
+  });
+  it('做七：今年的日子不带年份，跨到明年的带', async () => {
+    open('zuoqi');
+    fireEvent.change(screen.getByLabelText('公历日期'), { target: { value: '2026-12-22' } });
+    await press('排日期');
+    await until(/头七/);
+    expect(bare(document.querySelector('.dj-ans-head')!.textContent!)).toBe('头七12月28日，七七2027年2月8日');
+  });
+  it('动工复制的话：同一个日子只说一遍，没有大忌的年份并成一条', async () => {
+    let copied = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { copied = t; } } });
+    jia({ single: true, birth: '1975-08-08', shan: '卯' });
+    open('donggong');
+    await press('看年月');
+    await until(/没有整年的大忌/);
+    await press('复制文字');
+    await waitFor(() => expect(copied).toContain('最近能动工'));
+    expect(copied.match(/最近能动工/g)).toHaveLength(1);
+    expect(copied.match(/没有整年的大忌/g)).toHaveLength(1);
+  });
+  it('合婚「两人生日」相合的，说是哪一样相合', () => {
+    expect(src('src/domain/hehun.ts')).not.toContain('两人的生日相合，是好的');
   });
 });

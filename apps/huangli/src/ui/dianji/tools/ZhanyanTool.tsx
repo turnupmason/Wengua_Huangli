@@ -23,7 +23,7 @@ export default function ZhanyanTool() {
   const run = () => {
     if (!form.sign) {
       setRes(null);
-      return fail('sign', '先选遇到了什么，再点「看看」。');
+      return fail('sign', '先选遇到了什么。');
     }
     ok();
     setRan(form);

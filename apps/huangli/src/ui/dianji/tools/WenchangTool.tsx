@@ -84,7 +84,7 @@ export default function WenchangTool() {
     // 第九轮 T6（x13-T7）：和起名一样能按预产期算（文昌位只看出生那年），不再说「生日不能晚于今天」
     if (!form.birth || form.birth < '1901-01-01' || form.birth > '2099-12-31') {
       setRes(null);
-      return fail('birth', !form.birth ? (desk ? '请先填用这张桌子的人的生日。' : '请先填学生的生日（还没出生的填预产期）。') : `生日请选 ${RANGE_SAY}。`);
+      return fail('birth', !form.birth ? (desk ? '先填用这张桌子的人的生日。' : '先填学生的生日（还没出生的填预产期）。') : `生日请选 ${RANGE_SAY}。`);
     }
     if (form.exam && (form.exam < '1901-01-01' || form.exam > '2099-12-31')) {
       setRes(null);

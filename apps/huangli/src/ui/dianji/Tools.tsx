@@ -356,7 +356,7 @@ function DreamTool() {
     // 校验不过：旧结果收掉，错话写在输入框下面（不滚到结果区）
     if (!t || notChinese(t)) {
       setRan(null);
-      return fail('text', t ? '目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。' : '先写下梦里有什么，再点「解梦」。');
+      return fail('text', t ? '目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。' : '先写下梦里有什么。');
     }
     ok();
     show(t, null);
@@ -601,7 +601,7 @@ function DayTool() {
     // 清空日期、或填到 2100 年也照算的问题（第三轮试用 u5）
     if (!date || !inRange(date)) {
       setRes(null);
-      return fail('date', date ? `日期请选 ${RANGE_SAY}。` : '请先选一个日期。');
+      return fail('date', date ? `日期请选 ${RANGE_SAY}。` : '先选一个日期。');
     }
     ok();
     setBusy(true);
@@ -729,7 +729,7 @@ function ZuoqiTool() {
   const box = useReveal(res);
   const run = () => {
     // 第七轮 C5（x12）：过世的日子不能晚于今天（原来 2030-01-01 也照排，还用掉免费 1 次；校验不过不出结果、不记次数）
-    const why = !date ? '请先选过世的日子。' : !inRange(date) ? `请选 ${RANGE_SAY}。` : date > nowParts().date ? '过世的日子不能晚于今天，请再看一下填的日子。' : '';
+    const why = !date ? '先选过世的日子。' : !inRange(date) ? `请选 ${RANGE_SAY}。` : date > nowParts().date ? '过世的日子不能晚于今天，请再看一下填的日子。' : '';
     if (why) {
       setRes(null);
       return fail('date', why);
@@ -1073,11 +1073,11 @@ function ZuoxiangTool() {
     // 按表单从上到下查，错话写在那一栏下面；校验不过不发请求、不记免费次数
     // 选日子的资料从 MIN_DAY（1901 年 2 月 19 日）起，原来 1901 年 1 月 1 日到 2 月 18 日也能提交
     // 第八轮 P3（k7-T2）：室内装修不看朝向，不要求选
-    const why: [string, string] | null = !form.shan && form.event !== 'zhuangxiu' ? ['shan', '先选房子大门朝向，再点「测算」。']
+    const why: [string, string] | null = !form.shan && form.event !== 'zhuangxiu' ? ['shan', '先选房子大门朝向。']
       : form.birth && !inRange(form.birth) ? ['birth', `${ln}的生日请填 ${RANGE_SAY}。`]
       : form.birth && form.birth > now.date ? ['birth', `${ln}的生日不能晚于今天，请再看一下填的日子（要办事的日子填在下面「日期」里）。`] // 第五轮 I-26
-      : !form.event ? ['event', '先选要办的事，再点「测算」。']
-      : !form.date ? ['date', '请先选要办事的日期。']
+      : !form.event ? ['event', '先选要办的事。']
+      : !form.date ? ['date', '先选要办事的日期。']
       : form.date < MIN_DAY || form.date > MAX_DAY ? ['date', `日期请选 ${ALMANAC_SAY}之间的日子。`]
       : null;
     if (why) {
@@ -1357,7 +1357,7 @@ function MenshuiTool() {
   const run = () => {
     if (!form.shan) {
       setRes(null);
-      return fail('shan', '先选房子大门朝向，再点「看方位」。');
+      return fail('shan', '先选房子大门朝向。');
     }
     ok();
     setRan(form);

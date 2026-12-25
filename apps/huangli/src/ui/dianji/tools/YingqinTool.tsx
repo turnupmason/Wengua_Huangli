@@ -55,7 +55,7 @@ export default function YingqinTool() {
     }
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
-      return fail('date', form.date ? `婚期请选 ${RANGE_SAY}。` : '请先选婚期。');
+      return fail('date', form.date ? `婚期请选 ${RANGE_SAY}。` : '先选婚期。');
     }
     ok();
     setRan(form);
