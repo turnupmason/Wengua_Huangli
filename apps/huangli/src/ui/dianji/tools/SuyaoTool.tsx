@@ -200,9 +200,12 @@ export default function SuyaoTool() {
           // 冲本人的那天和首页同一个判断：首页写着「这天冲你，大事另挑日子」，这里不能还算「对你顺」（r25h-1）
           const hit = CHONG(gzFor(jia, ran.a)?.[1] ?? ''), hits = (x: string) => dayGz(x)[1] === hit;
           const chongSay = POS[d.pos.name].tone === 'ji' && hits(d.date) ? `可黄历说${when === '今天' ? '今天' : '这天'}冲你，要紧的事别放${when === '今天' ? '今天' : '这天'}。` : '';
+          /** 上面那句已经说了宜什么的，小字不再说一遍。 */
+          const said = p.yi.split('、').every((x) => todaySay.includes(x));
+          const tail = wait ? '宜不宜：正在对照黄历…' : `${[said ? '' : p.yi.replace(/^(?!照常|没有)/, '宜'), p.bu.startsWith('没有') ? '' : `不宜${p.bu}`].filter(Boolean).join('；').replace(/.$/, '$&。')}${chongSay}${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '没连上网，还没和黄历对过。' : ''}`;
           const rows: [ReactNode, ReactNode][] = [
             // 来看星宿的先看星宿，黄历的结论收在最后（38-8）；和黄历说反的已经滤掉，不会两个说法（D-0040）。说法、宜、不宜原是三行，说的是同一件事，并成一行
-            [`${when === '今天' ? '今天' : '这天'}宿曜怎么说`, <>{todaySay}<small>{tidy(wait ? '宜不宜：正在对照黄历…' : `${p.yi.replace(/^(?!照常|没有)/, '宜')}${p.bu.startsWith('没有') ? '' : `；不宜${p.bu}`}。${chongSay}${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '没连上网，还没和黄历对过。' : ''}`)}</small></>],
+            [`${when === '今天' ? '今天' : '这天'}宿曜怎么说`, <>{todaySay}{tail && <small>{tidy(tail)}</small>}</>],
             ['黄历怎么说', leaf && talk?.d === d.date ? tidy(huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */)) : '办事以黄历为准。'],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
@@ -233,7 +236,7 @@ export default function SuyaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说。搜「哪天对你顺」来的先答哪天（已和黄历对过）
-                head={first ? (wait ? '这一周哪天对你顺' : shun.length ? `这一周对你顺：${dayList(shun.map(({ x }) => x.date), now.date)}` : '这一周没有特别顺的日子') : <>你的本命宿是{xiuHead(res.a.xiu)}</>}
+                head={first ? (wait ? '这一周哪天对你顺' : shun.length ? `这一周对你顺：${dayList(shun.map(({ x }) => x.date), now.date)}` : '这一周没有特别顺的日子') : <>本命宿：{xiuHead(res.a.xiu)}</>}
                 say={first ? (wait ? '正在对照黄历…' : `${near ? `${near}。` : '照常过就好。'}${noSay}`) : `《宿曜经》说${res.a.xiu}宿的人${XING[res.a.xiu]}。${XING_TIP[res.a.xiu] ? `${XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`}
                 rows={first ? [['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`《宿曜经》说这一宿的人${XING[res.a.xiu]}；按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。`)}</small></>], ...rows] : rows}
               />

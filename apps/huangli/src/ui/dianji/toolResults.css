@@ -79,8 +79,11 @@
 .dj-result .dj-list > li { margin: 4px 0; }
 /* 房子平面九宫格（answer.tsx PlanGrid） */
 .dj-plan9 { margin: 0; }
-.app .dj-result .add-cal > button { border-color: var(--rule-2); background: none; color: var(--mo); } /* 每页的主按钮只有表单上那一颗 */
-.dj-more2-body > p + .dj-plan9 { margin-top: 12px; }
+.app .dj-result .add-cal > button { border-color: var(--zhu); background: var(--card); color: var(--zhu); } /* 每页的主按钮只有表单上那一颗 */
+.app .dj-more2-body > p + :is(.dj-plan9, .dj-cards) { margin-top: 12px; }
+.app .dj-result > .alm-place-pick { margin: 0; }
+.app .dj-ask .alm-jia-eight { max-width: none; } /* 和上下的正文、按钮右边齐 */
+.app .xl-asks { margin-top: 16px; } /* 「我的梦」「我的占问」是另一段，离上面的折叠和别的段一样远（表单和结果之间已有 14px） */
 .dj-plan9-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .dj-plan9-grid > div { display: grid; align-content: start; gap: 4px; min-height: 7.5em; padding: 8px 8px 10px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); }
 .dj-plan9-grid > div > b { font: 600 var(--fs-md)/1.4 var(--hd); color: var(--mo); }

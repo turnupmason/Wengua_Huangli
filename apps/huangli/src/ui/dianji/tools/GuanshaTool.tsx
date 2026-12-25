@@ -165,7 +165,7 @@ export default function GuanshaTool() {
                 <TagTable caption="对上的关和意思" rows={hits.map((r, i) => ({
                   tone: 'ping' as const,
                   tag: topics[i].tag,
-                  main: topics[i].main,
+                  main: topics[i].main.replace(/。$/, ''),
                   // D-0047：书上带条件的，条件就写在结论旁；一部书说不算、另一部照算的也写明
                   sub: [counts(r.a) && counts(r.q) ? '两部老书都有' : counts(r.a) ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》', ...new Set([r.a, r.q].filter((h) => counts(h) && h!.freeSay).map((h) => h!.freeSay!)), ...(r.a?.off ? [`《鳌头通书》也有这一关，${r.a.freeSay}，那一部不算`] : [])].join('；'),
                 }))} />

@@ -178,7 +178,7 @@ export default function ShendanTool() {
               const rows: [ReactNode, ReactNode][] = [
                 ['农历', lunarSay(x.lunar).replace('农历', '')],
                 ...(x.shen.length || x.zhai ? [
-                  [dan || !x.shen.length ? '神佛生日' : '书上记的', x.shen.length ? <>{x.shen.map((s) => <span key={s.text} style={{ display: 'block' }}>{tidy(`${s.range ? `${range(...s.range)}：` : ''}${s.ten ? '十殿阎君，' : ''}${s.text}`)}</span>)}</> : '没有'],
+                  [dan || !x.shen.length ? '神佛生日' : '书上记的', x.shen.length ? <>{x.shen.map((s) => <span key={s.text} style={{ display: 'block' }}>{tidy(`${s.range ? `${range(...s.range)}：` : ''}${s.ten ? '十殿阎君，' : ''}${s.text.replace(/。$/, '')}`)}</span>)}</> : '没有'],
                   ['斋日', x.zhai ? <>是<small>{tidy(isBig(x.lunar.d) ? '初一、十五，吃素上香的人最多' : '十斋日里的一天；只吃初一、十五的，这天不用吃')}</small></> : x.shen.some((s) => /斋/.test(s.text)) ? <>不在十斋日里<small>{tidy('上面那条说这几天吃斋功德大，信的人照着吃素')}</small></> : '不是'],
                   ...(missed.length ? [['记在三十的', <>{missed.join(' ')}<small>{tidy('这个月只有二十九天，没有三十；哪天办以当地庙里为准')}</small></>] as [ReactNode, ReactNode]] : []),
                 ] as [ReactNode, ReactNode][] : []),
@@ -275,7 +275,7 @@ export default function ShendanTool() {
                         tone: 'ji',
                         tag: tagOf(own),
                         main: `${own.some((s) => s.range) ? range(...own.find((s) => s.range)!.range!) : dayCn(d.lunar.d)}，${cn(d.date)}`,
-                        sub: tidy(own.map((s) => `${s.ten ? '十殿阎君，' : ''}${s.text}`).join(' ')),
+                        sub: tidy(own.map((s) => `${s.ten ? '十殿阎君，' : ''}${s.text.replace(/。$/, '')}`).join(' ')),
                       }))} />
                     </section>
                   )}

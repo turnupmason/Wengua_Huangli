@@ -690,7 +690,7 @@ function DayTool() {
               />
               <Todo
                 items={[
-                  tidy(["搬家、开业、结婚这类大事，到", <span key="a" className="nobr">「<a className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>选日子</a>」</span>, "按事挑。"]), /* 设计复审 g4：引号不进下划线；句尾「按事挑。」不拆行 */
+                  tidy(["搬家、开业、结婚这类大事，到", <a key="a" className="dj-inline" href={`#/pick?m=${ran.slice(0, 7)}&d=${ran}`}>选日子</a>, "按事挑。"]), /* 链接有下划线，不再套引号；句尾「按事挑。」不拆行 */
                   // 第十一轮 r09-10：不是好日子的，不说「图个好彩头」
                   score > 0 && heOk.length > 0 && !clash ? '生日、纪念日在这天，图个好彩头。' : '生日、纪念日碰上这天不必在意，老书说的是办大事。',
                 ]}
@@ -772,15 +772,15 @@ function ZuoqiTool() {
               const next = coming[0];
               // 设计复审 g5-24：全都过了的，不在每行写「已过」（原来一页 10 处），表上方说一句
               const allPast = res.every((x) => x.date < today);
-              // 设计复审 g5-26：过世不在今年、或头七七七跨年的，大字带年份
+              // 设计复审 g5-26：不在今年的日子带年份；在今年的不带，320 宽超大字一行放得下
               const passed = !!next && res[0].date < today; // 第十一轮 r19-6：头七过了的，大字写下一次是哪天
-              const withY = [qi[0], qi[6]].some((x) => x.date.slice(0, 4) !== today.slice(0, 4));
+              const day = (x: { date: string }) => (x.date.slice(0, 4) === today.slice(0, 4) ? md : cnDate)(x.date);
               const pick = (x: ZuoqiDay) => `#/pick?e=jisi&m=${x.date.slice(0, 7)}&d=${x.date}&zq=${encodeURIComponent(x.label)}`;
               return (
                 <>
                   {/* 2026-12-16 第二轮：一句话是头七、七七哪天；百日、周年在要点里；七次做七一张表 */}
                   <Answer
-                    head={passed ? `${next.date === today ? '今天是' : '下一次是'}${next.label}：${(next.date.slice(0, 4) === today.slice(0, 4) ? md : cnDate)(next.date)} ${week(next.date)}` : `头七 ${(withY ? cnDate : md)(qi[0].date)}，七七 ${(withY ? cnDate : md)(qi[6].date)}`}
+                    head={passed ? `${next.date === today ? '今天是' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : `头七 ${day(qi[0])}，七七 ${day(qi[6])}`}
                     say={`${passed && next.date !== today ? '可以提前约好家人。' : ''}过世当天（${cnDate(ran)}，${lunar(ran)}）算第一天，每七天一次；日子是定的，不必另挑。` /* 设计复审 g5-22：从出处行挪来 */}
                     rows={res.slice(7).map((x, i, l) => [x.label, <><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note !== l[i - 1]?.note && x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句 */, !allPast && x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
@@ -900,7 +900,7 @@ function YearTool() {
               <Todo
                 items={[
                   tidy([`想看${y}年对自己怎样，到`, <a key="b" className="dj-inline" href="#/tuisuan/benming">本命与流年</a>, '看你的属相和这一年合不合。']),
-                  tidy(["想挑这一年办事的日子，到", <span key="a" className="nobr">「<a className="dj-inline" href="#/pick">选日子</a>」</span>, "按事看。"]) /* 「 不落在行尾，同古书论日 */,
+                  tidy(["想挑这一年办事的日子，到", <a key="a" className="dj-inline" href="#/pick">选日子</a>, "按事看。"]),
                   '过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听，图个热闹。',
                   '种地、出远门请看天气预报。',
                 ]}

@@ -14,6 +14,7 @@ import { onlyBest } from '../src/domain/rank';
 import { fetchOften } from '../src/services/api';
 import { loadStore } from '../src/services/jia';
 import { pickDefaults } from '../src/services/pickArgs';
+import { askKindOf } from '../src/domain/xiaoliuren';
 import { bookLinks } from '../src/ui/dianji/answer';
 import Tools from '../src/ui/dianji/Tools';
 import { drafts } from '../src/ui/dianji/toolKit';
@@ -302,4 +303,38 @@ it('合婚：折叠里各法的叫法、次序和结论表一样', async () => {
   const rows = [...document.querySelectorAll('.dj-ans dt')].map((x) => bare(x.textContent!));
   const heads = [...document.querySelectorAll('.dj-plan-item h4')].map((x) => bare(x.textContent!).split(/[（：]/)[0]);
   expect(heads.slice(0, 5)).toEqual(rows.slice(0, 5));
+});
+
+describe('同一类东西说得一样、次序一样（C13、G7）', () => {
+  it('解梦复制的末句用全站同一句，不另写一份', () => {
+    expect(src('src/ui/dianji/Tools.tsx')).not.toContain('只作民俗文化参考');
+  });
+  it('安灶：大字只说灶口朝哪；放哪边、避开哪边各一行，两边不重', async () => {
+    jia({ ...TWO, shan: '子' });
+    open('anzao');
+    await press('看灶位');
+    await until(/灶放哪边/);
+    expect(bare(document.querySelector('.dj-ans-head')!.textContent!)).toMatch(/^\d{4}年安灶：灶口朝[西南]$/);
+    const row = (k: string) => bare([...document.querySelectorAll('.dj-ans dt')].find((x) => x.textContent === k)!.nextElementSibling!.textContent!);
+    expect(row('灶放哪边')).toMatch(/西北、北、西、南、东南/);
+    expect(row('避开的方位')).toMatch(/^东北、东、西南/);
+  });
+  it('大门：没选来龙时不列没内容的「五鬼运财」一行，大字说过的不再列一行', async () => {
+    jia({ ...TWO, shan: '子' });
+    open('menshui');
+    await press('看方位');
+    await until(/别开门/);
+    expect([...document.querySelectorAll('.dj-ans dt')].map((x) => bare(x.textContent!))).toEqual(['怕路和河冲来', '路和河来得好']);
+  });
+  it('动工：没有大忌的年份并成一行', async () => {
+    jia({ single: true, birth: '1975-08-08', shan: '卯' });
+    open('donggong');
+    await press('看年月');
+    await until(/没有整年的大忌/);
+    expect(document.querySelector('.dj-ans')!.textContent!.match(/没有整年的大忌/g)).toHaveLength(1);
+  });
+  it('小六壬：「办不办」「买不买」和「要不要」一样答', () => {
+    for (const q of ['这件事办不办', '这房子买不买', '工作辞不辞']) expect(askKindOf(q), q).toBe('do');
+    expect(askKindOf('他来不来')).toBe('wait');
+  });
 });

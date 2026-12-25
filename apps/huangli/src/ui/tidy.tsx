@@ -113,7 +113,7 @@ export const squeeze = (s: string, mid = false): ReactNode => sqPiece(s, 0, sqMa
 /** 靠右排的短字（「2月5日（周五）」）：结尾的「）」右半格是空的，收掉，和正文的右边线齐。别的字照 tidy。 */
 export const endR = (s: string): ReactNode => { if (!/[）」』》〉】]$/.test(s)) return tidy(s); const m = sqMarks(s) ?? new Map<number, Sq>(); return <span className="alm-nw">{sqPiece(s, 0, m.set(s.length - 1, 'r'), true)}</span>; };
 /** 句子中间一块不拆的引号、括号（「搬家入宅」）：补的半格放在块外面，折到行首时括号顶到左边线，在行中间不压前一个字。 */
-export const Nw = ({ children }: { children: string }) => { const sm = sqMarks(children, true); return <>{sqPad(sm, 0)}<span className="alm-nw">{sqPiece(children, 0, sm, true)}</span></>; };
+export const Nw = ({ children }: { children: string }) => { const sm = sqMarks(children, true); return <>{sqPad(sm, 0)}<span className="alm-nw">{piece(children, 0, sm)}</span></>; };
 /**
  * 带括号的一长块（「入宅（搬家入宅）」「戌时（19–21 点，晚上）、」）：平常和 Nw 一样整块不拆；
  * 哪一页要在窄屏大字时放开它（样式里给 .alm-nw-fit 写 inline-block、white-space: normal，如 pro.css），也只在括号前、逗号后折，不从词中间断（原来「晚上）」折成「晚／上」）。
@@ -130,6 +130,9 @@ export const cutNw = (t: string, at = 0, sm = sqMarks(t)): ReactNode[] => tuck(c
   const a = at, nw = x.length <= 10; at += x.length;
   return [nw ? sqPad(sm, a) : null, k && x[0] !== '（' ? <Zw key={`w${a}`} /> : null, <span key={`c${a}`} className={nw ? 'alm-nw' : undefined}>{sqPiece(x, a, sm, nw)}</span>];
 }));
+
+/** 不拆的块里头：十二字以上的长块（「申时（15–17 点，下午）」）里面再分段。整块不许折的地方照旧不折；放开了的（推算结果窄屏超大字）只在逗号后、括号前折，不出「下｜午）」。 */
+const piece = (t: string, at: number, sm: Map<number, Sq> | null): ReactNode => (t.length > 11 && !OPEN.test(t[0]) ? cutNw(t, at, sm) : sqPiece(t, at, sm, true));
 
 /** 整页的缩写（选日子页顶已讲清「年克山家」时，详情里只说短称呼）：PickView 渲染时设、卸载时清。shortcut: 模块级状态，同时开两个选日子页会串，现在没有这种页面。 */
 let pageCut: ((t: string) => string) | null = null;
@@ -215,11 +218,14 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
   }
   i = wordStart(toks, i, cacheable); // 2026-12-17：句尾那一块从整词开头算起，不把「适合」拆成「适｜合开工」
   while (i > 0 && OPEN.test(toks[i - 1])) i--; // 前面紧挨的开括号也跟着走，不留在上一行行尾
+  while (i > 0 && i < toks.length - 1 && toks[i - 1].length > 1 && toks[i].length === 1 && PUNCT.test(toks[i]) && !/\s/.test(toks[i])) { toks[i - 1] += toks.splice(i, 1)[0]; } // 句尾那块不以标点打头（「巳时（…）｜：大凶」），标点归前一块
   const sm = toks.join('') === text ? sqMarks(text, mid) : null; // 标点挤压按整句算位置（跨块的「）《」也收）
   // 整句就是一两个不拆的块（「《董公选择日要览》」「头七 2015年5月7日，」）：长块各自包住，块之间仍可换行
   if (i === 0) {
     if (!toks.some((t) => t.length > 3)) return sqPiece(text, 0, sm);
     let at = 0;
+    // 长块后面紧跟的标点归进那一块：单放的话，推算结果里块是行内块，「：大凶」「，」会掉到行首（320 宽超大字）
+    for (let k = 1; k < toks.length;) { if (toks[k - 1].length > 1 && toks[k].length === 1 && PUNCT.test(toks[k]) && !/\s/.test(toks[k])) toks[k - 1] += toks.splice(k, 1)[0]; else k++; }
     // 最后一个长块后面剩两三个散字的合成一块（「12月26日｜装修」不折成「装／修」）
     let end = toks.length; while (end && toks[end - 1].length === 1) end--;
     if (end && toks.length - end > 1) toks.push(toks.splice(end).join(''));
@@ -246,7 +252,7 @@ function tidyStr(text: string, cacheable = true, mid = false): ReactNode { // 20
     buf = '';
     const w = lead + t + trail;
     gap();
-    { const n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key={k} className="alm-nw">{sqPiece(w.slice(n), pos + n, sm, true)}</span>); }
+    { const n = lead0(w); out.push(w.slice(0, n), sqPad(sm, pos + n), <span key={k} className="alm-nw">{piece(w.slice(n), pos + n, sm)}</span>); }
     pos += w.length;
   }
   let pre = ''; // tidyWords：句尾那一块前面紧挨的虚字也跟着走（「也｜适合拍」）

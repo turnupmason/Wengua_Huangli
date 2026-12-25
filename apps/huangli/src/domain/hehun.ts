@@ -245,7 +245,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     `男方八字：${pillars(M)}。女方八字：${pillars(F)}。${rel.length ? `${rel.join('；')}。` : '日干不五合，日支、生月也没有六合、六冲。'}${also.length ? `另外，${also.join('；')}${rel.length ? '' : '；这一项按日干五合、日支和生月的六合六冲算，仍算平常'}。` : rel.length ? '' : '这几处是平常的。'}`,
     // 第九轮 T5（v4-T5）：说清是哪两个月（哪两个日支）相冲、相合的是哪一处，不只说「又冲又合」
     bad ? `${[dayClash && `两人的日支（夫妻宫）${M.day[1]}、${F.day[1]}`, monthClash && `出生月${M.month[1]}月、${F.month[1]}月`].filter(Boolean).join('，')}相冲，书中说不利${((g) => (g.length ? `；${g.join('、')}是相合之处` : ''))([GANHE.some((x) => x.includes(M.day[0]) && x.includes(F.day[0]) && M.day[0] !== F.day[0]) && '日干五合', pair(shx.he, M.day[1], F.day[1]) && '日支六合', ga >> 1 === gb >> 1 && ga !== gb && '日干同五行一阴一阳', !!hb && '日支半合'].filter((x): x is string => !!x))}`
-      : rel.length ? `两人的生日相合，是好的${neg ? '；另有一处小的相冲，不碍事' : ''}`
+      : rel.length ? `两人出生那天的${[GANHE.some((x) => x.includes(M.day[0]) && x.includes(F.day[0]) && M.day[0] !== F.day[0]) && '天干', pair(shx.he, M.day[1], F.day[1]) && '地支'].filter(Boolean).join('、')}相合，书上说是好的${neg ? '；另有一处小的相冲，不碍事' : ''}`
       : pos && neg ? '生日里一处小的相合、一处小的相冲，平常'
       : pos ? `两人的生日有${pos > 1 ? '几处' : '一处'}小的相合，比平常好一点`
       : neg ? '两人生日的天干相冲，只这一处，不算凶'
