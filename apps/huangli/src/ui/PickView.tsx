@@ -27,7 +27,7 @@ import { fewCompare, fewDays, lightest, sharedSpan } from '../domain/fewDays';
 import { LITTLE } from '../domain/homeSay';
 import { noLu } from '../domain/hourSay';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
-import { shareBase, shareYear, slowSay, elseSay, spouseWay, ELSE_FOLD, fixedDay, fixedOf, goAnyway, niangName, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
+import { shareBase, shareYear, slowSay, elseSay, spouseWay, ELSE_FOLD, fixedDay, fixedOf, goAnyway, folkGo, folkElse, niangName, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
 import { hourLabel, hourWindow } from '../domain/hourLabels';
 import { MONTH_OFF, mildHun, xphLine, wgFreeLine, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainXz, plainYxj, plainZonghe, taishenPlain, xzOwners, slowCure } from '../domain/plain';
 import { bookNos, bookRows, bookTally, noShousi } from '../domain/booksSay';
@@ -1076,6 +1076,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     : snap.base || snap.j ? `这是分享的人按自己家里的情况（家里人的出生年${(snap.j ? snap.j === '2' : needsHouse(snap.event)) ? '、房子朝向' : ''}）算的`
     : '这是分享的人那边算好的结论';
   // fix16 B2-05c（r2·x8）：分享文字写了「午时和新娘相破，只作提醒」，落地页按链接里的新人生肖照写（和服务器时辰「刑破害注意」同一认法：婚嫁的相害另算降等，不在这里）
+  // 日子是定的（照习俗的、考试看病这些）：分享卡第一句先说照办、几点好，不盖大印，等级和理由收进一行（D-0039、第三十三批 7.10）
+  const snapFolk = snapVerify.data?.more?.fixed, snapSet = !!snap && !/吉/.test(snap.tier) && !!(snapFolk || goAnyway(snap.event));
+  const snapClock = !!snap && (!snap.offset || Number(snap.offset) === workOffset(snap.date)); // 两地钟点不同的，几点好写在下面那一行，注明是哪边的
   const snapHsHeed = snap && COUPLE_EVENTS.has(snap.event) ? snap.hs.flatMap((z) => { const r = xingPoHai(z, ([['新娘', initial.bride], ['新郎', initial.groom]] as [string, string][]).filter(([, x]) => x && ZHI12.includes(x)), snap.event === 'jiaqu' ? ['害'] : []).map((x) => x.replace(/既六合又(相.)，.*$/, '$1')); return r.length ? [`${z}时${r.join('、')}`] : []; }).join('；') : '';
   const snapSteps = snap?.base ? TIERS5.indexOf(snap.base) - TIERS5.indexOf(snap.tier) : 0;
   // 上一句已说按什么算的，这里只说升降了几等、不看那一条时是哪一等；婚嫁说的是新人生肖，升降来自家里的另说一句
@@ -2478,10 +2481,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <p className="alm-snap-ev">{tidy(eventLabel(snap.event))}</p>
               {(([, d, wk]) => <p className="alm-snap-day"><b className="alm-nw">{d}</b><span>{tidy([Number(snap.date.slice(0, 4)), "年", wk && `，${wk}`])}</span></p>)(/^(.*?日)（(.*)）$/.exec(md(snap.date)) ?? ['', md(snap.date), ''])}
             </div>
-            {snapOk && <em className={`seal ${snap.tier === '上吉' ? 'is-top' : ''}`} data-lv={snap.tier}>{snap.tier}</em>}
+            {snapOk && !snapSet && <em className={`seal ${snap.tier === '上吉' ? 'is-top' : ''}`} data-lv={snap.tier}>{snap.tier}</em>}
           </div>
           {/* fix16 F-10：结论头一小句（「可以办，」）、后一小句（「比上吉差一点」）各自不拆开，不剩「可」「点」单独一个字 */}
-          {snapOk && <p className="alm-snap-say">{cutAfter(goAnyway(snap.event) && !/吉/.test(snap.tier) ? goAnyway(snap.event) /* 和复制文字第一行同一句 */ : verdictOf({ level: '吉', zonghe: { tier: snap.tier, no: ['x'] } } as never), '，').map((x, k) => <span key={k} className="alm-nw">{x}</span>)}</p>}
+          {snapOk && <p className="alm-snap-say">{cutAfter(snapFolk ? `${folkGo(snap.event, snapFolk.day)}${snapClock ? `，${snapFolk.open}` : ''}` : snapSet ? goAnyway(snap.event, snap.tier) /* 和复制文字第一行同一句 */ : verdictOf({ level: '吉', zonghe: { tier: snap.tier, no: ['x'] } } as never), '，').map((x, k) => <span key={k} className="alm-nw">{x}</span>)}</p>}
           {/* fix16 B2-05d（r6·y1）：去掉签名的（复制时少了末尾）和旧版链接分不出，两种都说 */}
           {snapState === 'old' && <p className="alm-src">{tidy('这个链接缺了核对用的末尾一段（可能是旧版链接，或复制时少了一截），不显示分享时的结论；可以请分享人再发一次完整的链接，或在下面自己查这一天。')}</p>}
           {snapState === 'checking' && <p className="alm-src" role="status">{tidy("正在核对分享的内容…")}</p>}
@@ -2492,11 +2495,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {snap.date < todayStr && <p className="alm-state is-error" role="alert">{tidy("这一天已经过去了；要办的话请另挑日子。")}</p>}
           {snapOpen && (
             <>
-              {snapOk && snap.hs.length > 0 && <p>{tidy([snap.hf ? '时辰都一般，挑次吉的' : '好时辰', !snap.offset || Number(snap.offset) === workOffset(snap.date) ? '' : Number(snap.offset) === 480 ? '（北京时间）' : '（分享的人当地的钟点）' /* 第十一轮 r12-5：两地钟点不同时写明是哪边的 */, '：', snap.hs.map((z) => hourLabel({ zhi: z, range: hourRange(z) })).join('、'), snapHsHeed ? `；${snapHsHeed}，只作提醒，不影响推荐` : ''])}</p>}
+              {snapOk && snap.hs.length > 0 && !(snapFolk && snapClock && !snapHsHeed) && <p>{tidy([snap.hf ? '时辰都一般，挑次吉的' : '好时辰', !snap.offset || Number(snap.offset) === workOffset(snap.date) ? '' : Number(snap.offset) === 480 ? '（北京时间）' : '（分享的人当地的钟点）' /* 第十一轮 r12-5：两地钟点不同时写明是哪边的 */, '：', snap.hs.map((z) => hourLabel({ zhi: z, range: hourRange(z) })).join('、'), snapHsHeed ? `；${snapHsHeed}，只作提醒，不影响推荐` : ''])}</p>}
               {snapOk && snap.yes && <p>{tidy(`古书：说到这件事的 ${snap.yes} 部都说可以。`)}</p>}
               {/* D-0022 第 34 点（E-12、E-19）：分享时的「要留意」也带上，长辈看得到 */}
               {snapOk && snap.heed && <p>{tidy(["要留意：", snap.heed])}</p>}
-              {snapOk && <SnapMore more={snapVerify.data?.more} />}
+              {snapOk && <SnapMore more={snapVerify.data?.more} fold={!snapSet ? undefined : snapFolk ? folkElse(snap.event, snap.tier) : elseSay(snap.tier, snap.event) || '古书怎么说'} />}
               {/* 第五轮 E-24：第一屏就说冲谁、为什么（为什么按你这里算，是会员内容） */}
               {/* 第二次回归 s4 新发现 4：安葬、上梁的冲和分享文字的冲煞一句同一说法（share.ts chongRule） */}
                 {snapLeaf?.date === snap.date && snapLeaf.chong && ((t) => <p>{t.slice(0, -5)}<span className="alm-nw">{t.slice(-5)}</span></p>)(snapChongLine(snap.event, snapLeaf.chong, FOR_WHO.has(snap.event) || snap.event === 'chuxing', snapLeaf.chongGanzhi, snapLeaf.ganzhi, snapLeaf.chongGanzhi ? ((fam) => chongSay(fam, snapLeaf.chong!, '', minorOf(jia, fam, leadOfJia(jia)), true))(chongFamily(jia, snapLeaf.chongGanzhi, todayStr, snapLeaf.ganzhi)) : '' /* 第八轮 S5③：收件人家里属这个生肖的人；第九轮 S2：和今日页同一句（正冲不说轻） */)) /* 第十轮回归 g1：句尾「留意即可。」不剩「可。」单独一行 */}

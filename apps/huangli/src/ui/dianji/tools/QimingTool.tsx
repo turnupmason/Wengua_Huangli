@@ -8,7 +8,7 @@ import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf
 import { Solar } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
 import { ZhDate } from '../../JiaCard';
-import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI } from '../toolKit';
+import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
 import { Answer, More, Tag, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
@@ -22,6 +22,8 @@ interface PeiziZi { z: string; wx: string; wxs: string; sex: string | null; lei:
 const WXS: Record<string, string> = { 易经与起名: '《易经与起名》', 五行起名详解: '《五行起名详解》', '五行起名详解·偏旁': '《五行起名详解》看偏旁', '五行起名详解·读音': '《五行起名详解》看读音' };
 interface QmData { lib: ZiLib; t81: Shu81; yy: YinyunData; nannv: NannvData; yitizi: Set<string>; wx: Map<string, readonly [string, string]>; baihua: Record<string, string>; peizi: PeiziZi[]; sancai: SancaiTables; ziyi: Record<string, string>; sx: { b095: Parameters<typeof shengxiaoParts>[1]; b094: Parameters<typeof shengxiaoParts>[2] }; yue: Record<string, string> }
 let qmP: Promise<QmData> | null = null;
+/** 发出去的链接只写「朋友发来的」，不带名字和生日。 */
+const friendUrl = () => `${shareBase()}#/tuisuan/qiming?from=1`;
 const loadQm = () => {
   qmP ??= qmTables().then((t) => {
     const b095 = (t['B095-zidian.json'] as unknown as { entries: B095Zi[] }).entries;
@@ -185,6 +187,7 @@ export default function QimingTool() {
   const favY = useRef(0);
   const [favCopied, setFavCopied] = useState('');
   const [shared, setShared] = useState('');
+  const [friend] = useState(() => !!friendLink());
   // 起名长结果在移动 WebKit 平滑滚动时偶尔停在表单中间。
   const resRef = useReveal(busy || favIn ? null : data === 'net' ? 'net' : ran);
   const set = (p: Partial<QmForm>) => { setFavIn(false); setForm({ ...form, ...p }); };
@@ -533,8 +536,8 @@ export default function QimingTool() {
         {mineFav && (
           <div className="dj-share no-print">
             <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
-            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}` })}>分享图片</button>
-            <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}`, qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
+            <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
             {shared && <span role="status">{shared}</span>}
           </div>
         )}
@@ -701,8 +704,8 @@ export default function QimingTool() {
             ); })}
             </div>
             <div className="dj-share no-print">
-              <button type="button" onClick={() => shareCard({ tool: '起名 · 收藏的名字', list: true, big: fav.map((f) => f.name).join('  '), lines: fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}${f.zis.some((z) => z.yi) ? `；${f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('，')}` : ''}`), file: '起名-收藏' })}>分享图片</button>
-              <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/qiming`].join('\n')))}>复制文字</button>
+              <button type="button" onClick={() => shareCard({ tool: '起名 · 收藏的名字', list: true, big: fav.map((f) => f.name).join('  '), lines: fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}${f.zis.some((z) => z.yi) ? `；${f.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`).join('，')}` : ''}`), file: '起名-收藏', qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
+              <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
               {favCopied && <span role="status">{favCopied}</span>}
             </div>
           </section>
@@ -711,6 +714,7 @@ export default function QimingTool() {
   const sx = shengxiaoOf(form.date, form.time);
   return (
     <div className="dj-tool qm-tool">
+      {friend && <p className="alm-state" role="note">{tidy('朋友在这里给孩子起了名，你也可以试一个。')}</p>}
       <Form
         title="名字"
         onRun={() => run()}
