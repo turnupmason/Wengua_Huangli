@@ -48,7 +48,7 @@
 /* 月历中的三字提示给左右两格留白。列表仍按用户选的字号展示。 */
 .app .alm-grid:not(.as-list) .alm-cell small[data-three] {
   font-size: 12px;
-  font-size: clamp(12px, 4cqi, var(--fs-xs));
+  font-size: min(12px, 4.2cqi);
   letter-spacing: -.04em;
 }
 /* 日本假日写全名，四五个字的字小一号，不出格子（N36-F） */
@@ -429,6 +429,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-mine li { flex-wrap: wrap; }
  /* 两个小入口并排，不叠在结论右边 */
  .app .pick-cal-slot:empty { display: none; }
+.app .pick-cal-slot { margin-bottom: 14px; }
 .app :is(.pick-cal-slot, .alm-manyue-box) .add-cal > button { background: none; color: var(--mo); padding: 0 12px; }
 
 
@@ -625,8 +626,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-sum-title { font: 600 var(--fs-md)/1.5 var(--sn); }
 .app .pick-sum-row { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 44px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--mo); font: var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .pick-sum-row > span { display: block; }
-.app .alm-teaser .pick-sum-row b { color: inherit; font-weight: 600; }
-.app .alm-teaser .pick-sum-row .seal { margin-left: 4px; }
+.app .alm-teaser .pick-sum-row b { margin-right: 4px; color: inherit; font-weight: 600; }
+.app .alm-teaser .pick-sum-row .seal { margin-left: 0; }
 .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 600 var(--fs-xl)/1.4 var(--hd); }
 .app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.5; }
 .app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
