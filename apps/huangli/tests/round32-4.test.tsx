@@ -74,7 +74,7 @@ describe('前一件办完才轮到的，从它第二天起挑', () => {
     expect(asks('上牌')).toBe(true);
     let t = '';
     await page('#/today', '2026-12-27', { ...HOME, ...picked(['qiyue', '2026-12-26', '上牌']) }, { act: async (c) => { await openLine(c); await tap(/^顺利$/)(c); await settle(c); t = c.querySelector('.next-more')!.textContent!; } });
-    expect(t).toContain('上牌办好了，恭喜！');
+    expect(t).toContain('办好了，证件收好') /* 第 14 组：每件事一句 */;
     expect(t).toContain('头一次出远门');
     expect(t).not.toMatch(/付款|交车|过户|哪天交/);
   }, 60_000);

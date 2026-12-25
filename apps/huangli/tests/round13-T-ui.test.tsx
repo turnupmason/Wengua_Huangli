@@ -40,7 +40,7 @@ describe('办完问一句（N02-5）', () => {
     const c = render(<LineMore items={[ask, next]} today="2027-01-15" />).container;
     expect(btn(c, /办完了/)!.textContent).toMatch(/^出远门：已经办完了/);
     fireEvent.click(btn(c, /^顺利$/)!);
-    expect(bare(c.textContent!)).toContain('签约办好了，恭喜！');
+    expect(bare(c.textContent!)).toContain('签好了，合同收在好找的地方') /* 第 14 组：每件事一句 */;
     expect(btn(c, /办完了/)).toBeUndefined();
     expect(bare(c.textContent!)).toContain('出远门'); // 链接仍写名字
   });

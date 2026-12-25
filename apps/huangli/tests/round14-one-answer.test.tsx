@@ -254,8 +254,8 @@ it('理发当天的钟点存下就不改口，傍晚六点后问「剪了吗」�
   expect(await hourSay(x)).toBe(first);
   vi.setSystemTime(new Date('2026-12-27T23:30'));
   expect(await hourSay(x)).toBe(''); // r35e-2：钟点都过了就不说，不叫人夜里再去
-  const f = leafAnswer('2026-12-27') as AlmanacLeafData, t = { say: '今天定好了理发，别忘了去。' };
-  expect([17, 18].map((h) => leadLine(t, f, [], undefined, '今天', { h }))).toEqual(['今天定好了理发，别忘了去。', '今天定好了理发，剪了吗？']);
+  // 第 14 组：过了钟点换哪句，改由 homeSay 当场看钟点（原来 leadLine 事后替换）；「别忘了去」换成对得上理发的
+  expect([17, 18].map((h) => { vi.setSystemTime(new Date(`2026-12-27T${h}:05`)); return homeSay({ days: [{ name: '理发', date: '2026-12-27', event: 'titou' }] } as Home, '2026-12-27', '今天')!.s; })).toEqual(['今天定好了理发，照约的点去，别晚了', '今天定好了理发，剪了吗？']);
   expect([17, 18].map((h) => leadLine({ ...t, say: '今天是考试的日子，证件带好，沉住气。' }, f, [], undefined, '今天', { h }))).toEqual(['今天是考试的日子，证件带好，沉住气。', '今天是考试的日子，辛苦了。']); // L01-U
 });
 it('没说是哪一方的，先问一句，不拿新郎当本人；选了新娘就都是她（N25-4、5）', async () => {
