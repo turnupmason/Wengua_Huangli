@@ -30,10 +30,17 @@ g.Date = Fixed;
 
 const { handleAlmanacRequest } = await import('../server/almanac');
 const BASE = import.meta.env.VITE_API_BASE ?? '';
+// 接口只看今天是哪天（isoDay），不看几点：同一天同一问只算一次，画一遍快一半
+const said = new Map<string, { status: number; body: string }>();
 put('fetch', async (input: string, init?: RequestInit) => {
-  const u = new URL(input, location.href);
-  const a = await handleAlmanacRequest({ method: init?.method ?? 'GET', path: u.pathname.replace(BASE, ''), params: u.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body)), now: new Fixed() }, { supabaseUrl: '', supabaseAnonKey: '' });
-  return new Response(JSON.stringify(a.body), { status: a.status, headers: { 'content-type': 'application/json' } });
+  const u = new URL(input, location.href), key = [new Fixed().toISOString().slice(0, 10), init?.method, u.href, init?.body].join(' ');
+  if (!said.has(key)) {
+    const a = await handleAlmanacRequest({ method: init?.method ?? 'GET', path: u.pathname.replace(BASE, ''), params: u.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body)), now: new Fixed() }, { supabaseUrl: '', supabaseAnonKey: '' });
+    if (said.size > 300) said.clear();
+    said.set(key, { status: a.status, body: JSON.stringify(a.body) });
+  }
+  const a = said.get(key)!;
+  return new Response(a.body, { status: a.status, headers: { 'content-type': 'application/json' } });
 });
 const root = /'__PUBLIC_DAYS__'|var range ?= ?'([^']+)'/.exec(readFileSync('dist/index.html', 'utf8'))?.[1]?.split(',');
 if (!root || root.length < 3) throw Error('先跑 build-daily.ts');
@@ -50,7 +57,8 @@ function cut(page: HTMLElement) {
   app.querySelector('.app-foot')?.remove();
   return app;
 }
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// 不用 setTimeout：Windows 上一等就是 15 毫秒
+const wait = async (ms: number) => { const t = performance.now(); do await new Promise((r) => setImmediate(r)); while (performance.now() - t < ms); };
 
 async function draw(hash: string, date: string, h: number) {
   clock = new Real(`${date}T${String(h).padStart(2, '0')}:20:00`).getTime();

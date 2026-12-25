@@ -38,7 +38,8 @@ describe('U4：离线外壳与加载失败', () => {
     expect(config).toContain('withStyles(today)');
     expect(config).toContain('const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));');
     expect(config).toContain('item.viteMetadata?.importedCss');
-    expect(config).toContain('paths(today)');
+    expect(config).toContain('paths(withStyles(today))'); // 2026-12-25：样式也早要，但用 preload＋as=style，不混成 modulepreload
+    expect(config).toContain("link.rel = css ? 'preload' : 'modulepreload';");
     expect(src('vite.config.ts')).toContain(".replace('const PICK = [];', `const PICK = ${JSON.stringify(pickOnly)};`)");
     expect(src('public/sw.js')).toContain("c.addAll(['./', ...CORE, ...PICK])");
   });

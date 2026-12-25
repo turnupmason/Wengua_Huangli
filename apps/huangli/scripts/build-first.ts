@@ -11,8 +11,8 @@ import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync
 
 // shortcut: 别的时区照旧等脚本；那边头一回来的人多了，在 first-pages.ts 加一条
 const ZONES = process.env.FIRST_ZONES?.split(',') ?? Object.keys(FIRST_ZONES);
-// 最多四个一起画，每个最多 4 分钟：到点就停，画到哪天算哪天。八个时区两轮，整步八分钟出头，不顶着 Cloudflare 20 分钟的上限
-const AT_ONCE = Math.min(4, availableParallelism()), MINUTES = 4;
+// 最多四个一起画。前四个（国内、美国）每个最多 6 分钟，后面的 3 分钟：到点就停，画到哪天算哪天，整步 9 分钟出头，不顶着 Cloudflare 20 分钟的上限
+const AT_ONCE = Math.min(4, availableParallelism()), minutes = (i: number) => (i < 4 ? 6 : 3) * AT_ONCE / 4;
 // shortcut: 从构建那天起画 30 天，超过 30 天没发新版就照旧等脚本；发版变稀了再加长
 const DAYS = Number(process.env.FIRST_DAYS ?? 30);
 const tmp = 'dist/daily/first-tmp';
@@ -20,12 +20,12 @@ const html = readFileSync('dist/index.html', 'utf8');
 if (!html.includes('__FIRST__')) throw Error('官网入口缺少第一屏的位置');
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
-const one = (zone: string) => new Promise<boolean>((done) => {
-  const p = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), String(MINUTES), tmp], { stdio: 'inherit', timeout: (MINUTES + 1) * 60_000 /* 卡住了也不拖住发布 */, env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
+const one = (zone: string, max: number) => new Promise<boolean>((done) => {
+  const p = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', '--mode', 'site', 'scripts/first-draw.ts', zone, String(DAYS), String(max), tmp], { stdio: 'inherit', timeout: (max + 1) * 60_000 /* 卡住了也不拖住发布 */, env: { ...process.env, TZ: zone, NODE_ENV: 'production' } });
   p.on('exit', (code) => done(code === 0));
 });
 const ok: boolean[] = [], queue = ZONES.keys();
-await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (const i of queue) ok[i] = await one(ZONES[i]); }));
+await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (const i of queue) ok[i] = await one(ZONES[i], minutes(i)); }));
 const zones = ZONES.filter((_, i) => ok[i]);
 if (zones.length) {
   const hash = createHash('sha256');
