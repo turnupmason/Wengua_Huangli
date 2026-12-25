@@ -430,7 +430,7 @@
 					"$(inherited)",
 					"-ObjC",
 				);
-				WECHAT_APP_ID = "";
+				WECHAT_APP_ID = "wengua-weixin";
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wengualabs.huangli;
@@ -458,7 +458,7 @@
 					"$(inherited)",
 					"-ObjC",
 				);
-				WECHAT_APP_ID = "";
+				WECHAT_APP_ID = "wengua-weixin";
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wengualabs.huangli;
 				PRODUCT_NAME = "$(TARGET_NAME)";

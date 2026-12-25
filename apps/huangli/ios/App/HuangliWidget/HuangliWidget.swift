@@ -41,7 +41,7 @@ struct HuangliWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "HuangliWidget", provider: Provider()) { EntryView(entry: $0) }
             .configurationDisplayName("今日黄历")
-            .description("今天怎么样、宜什么、几点好；定了日子的，倒数还有几天。")
+            .description("宜什么、几点好，定好的日子还有几天。") // 小组件库里一行二十个字，长了会把「倒数」拆成两行
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }

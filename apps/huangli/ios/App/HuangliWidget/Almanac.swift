@@ -103,10 +103,30 @@ struct AlmanacView: View {
             case .systemMedium: medium(data, day)
             default: page(data, day, hours: true)
             }
+        } else if family == .systemSmall || family == .systemMedium {
+            VStack(alignment: .leading, spacing: 0) {
+                head(blank)
+                Spacer(minLength: 4)
+                ask
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else {
-            Text(data?.say.stale ?? "打开问卦•黄历，这里就有今天的黄历")
-                .font(.footnote).foregroundStyle(Color.soft).multilineTextAlignment(.leading)
+            ask
         }
+    }
+
+    /// 没有这天的资料（没打开过 App，或很久没打开）：说怎么才有。
+    private var ask: some View {
+        Text(keep(data?.say.stale ?? "打开问卦•黄历，这里就有今天的黄历"))
+            .font(.footnote).foregroundStyle(Color.soft).multilineTextAlignment(.leading)
+    }
+
+    /// 没资料也写得出今天几号、周几。
+    private var blank: Almanac.Day {
+        let c = (data?.calendar ?? Calendar(identifier: .gregorian)).dateComponents([.year, .month, .day, .weekday], from: date)
+        let names = ["日", "一", "二", "三", "四", "五", "六"]
+        let zhou = data?.days.first?.w.prefix(1) ?? "周" // 繁体的资料里写「週」
+        return Almanac.Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", yi: [], ji: [])
     }
 
     /// 逗号、顿号后面才换行，「请客吃饭」不拆成两行。
@@ -126,7 +146,7 @@ struct AlmanacView: View {
                 .fixedSize().frame(height: 36).offset(y: -3)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: "\(p[1])月 \(day.w)").foregroundStyle(Color.soft)
-                Text(day.l).foregroundStyle(Color.soft)
+                if !day.l.isEmpty { Text(day.l).foregroundStyle(Color.soft) }
                 if !day.n.isEmpty { Text(day.n).fontWeight(.semibold).foregroundStyle(Color.ink) }
             }
             .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
