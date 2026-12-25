@@ -88,7 +88,7 @@ it('首屏的十一件事都能选；除结婚外，不填资料也取得到免�
   }
 });
 
-/** 「打开就是这个样子」第一、二张图的说明写死了日子，规则改了要重拍（docs/ios/store-shots.cjs）。 */
+/** 「打开就是这个样子」第一、二张图的说明写死了日子，规则改了要重拍（docs/site/site-shots.cjs）。 */
 it('软件画面的说明和现行结论一致：2027 年 4 月搬家', () => {
   const days = eventMonth('2027-04', 'banjia').days;
   const on = (t: string) => days.filter((d) => tierOf(d) === t).map((d) => Number(d.date.slice(8)));
