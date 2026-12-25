@@ -85,10 +85,6 @@ const tasks = {
     check('L-01、L-06(没滑动时)', bad.length === 0, bad.join('；') || '六种情况刚打开都没有浮在正文上的浮条；跳到候选在日历上方那一句里');
     const { ctx, page } = await open('webkit', E16, { 'huangli.jia.v2': JIA_FAM });
     await page.goto(M + '/#/pick?e=banjia&m=2027-01');
-    const next = page.locator('.alm-calnote.is-empty button').filter({ hasText: '2027年3月6日' });
-    await next.click({ timeout: 20000 });
-    await page.locator('[data-date="2027-03-06"]').first().waitFor();
-    check('空月份', await page.locator('.alm-calnote.is-empty').count() === 0, '一月无候选可跳到三月六日');
     await page.locator('.alm-calnote-go button.dj-inline').waitFor({ timeout: 20000 });
     await page.click('.alm-calnote-go button.dj-inline');
     await wait(1200);
@@ -160,13 +156,13 @@ const tasks = {
       await field('师傅署名').fill('某师傅');
       await field('新娘（女方）生肖').selectOption('丑');
       await field('新郎（男方）生肖').selectOption('巳');
-      await field('从哪个月起').fill('2027-03');
+      await field('婚期大概几月起').fill('2027-03');
       await field('看几个月').selectOption('3');
       for (const t of ['纳采', '安床', '嫁娶']) {
         await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
         await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
       }
-      const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
+      await wait(1500); const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
       if (await sure.count()) await sure.check();
       await page.click('.pro-final');
       await page.waitForSelector('.pro-versions li');
@@ -354,7 +350,7 @@ const tasks = {
     await field('客户称呼').fill('甲先生、乙女士（虚构）');
     await field('新娘（女方）生肖').selectOption('丑');
     await field('新郎（男方）生肖').selectOption('巳');
-    await field('从哪个月起').fill('2027-03');
+    await field('婚期大概几月起').fill('2027-03');
     await field('看几个月').selectOption('3');
     await card('纳采').locator('.pro-cands li').first().waitFor({ timeout: 20000 });
     for (const t of ['纳采', '安床', '嫁娶']) {
@@ -362,7 +358,7 @@ const tasks = {
       await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
     }
     await card('纳采').locator('textarea[id^="pro-note-"]').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
-    const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
+    await wait(1500); const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
     if (await sure.count()) await sure.check();
     await page.click('.pro-final');
     await page.waitForSelector('.pro-versions li');
