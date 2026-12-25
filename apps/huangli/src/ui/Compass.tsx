@@ -1,6 +1,6 @@
 /**
  * 跟着手机转的罗盘（2026-12-24，30 天走查 p04）。两种用法一个盘：找方向（财神、文昌……，给 aims）、量方向（大门、灶……，给 onPick）。
- * 盘面是一张不变的图，每帧只改它的 transform；数字只在整数度变了才换。
+ * 盘面是一张不变的图，每帧只改它的 transform；数字和那句话一秒最多换十次。
  * 颜色照 D-0046：绿只给宜吉、红只给忌凶，所以指北、记号、对上都用金和墨。
  */
 import { useEffect, useId, useRef, useState } from 'react';
@@ -83,15 +83,16 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
   const listen = state !== 'ask' && state !== 'no';
   useEffect(() => {
     if (!listen) return;
-    let frame = 0, last = 0, now = -1, to = 0, shown = -1, good = performance.now();
+    let frame = 0, last = 0, now = -1, to = 0, shown = -1, said = 0, good = performance.now();
     const none = setTimeout(() => setState('none'), 1500);
     const turn = (t: number) => {
       now = now < 0 ? to : follow(now, to, t - last);
       last = t;
       if (disc.current) disc.current.style.transform = `rotate(${-now}deg)`;
       // 差过 0.7 度才换数字：停在两度中间时不来回跳
-      if (shown < 0 || Math.abs(turnTo(shown, now)) > 0.7) setDeg((shown = Math.round(now) % 360));
-      frame = Math.abs(turnTo(now, to)) > 0.05 ? requestAnimationFrame(turn) : 0;
+      const stale = shown < 0 || Math.abs(turnTo(shown, now)) > 0.7;
+      if (stale && t - said > 100) { said = t; setDeg((shown = Math.round(now) % 360)); }
+      frame = stale || Math.abs(turnTo(now, to)) > 0.05 ? requestAnimationFrame(turn) : 0;
     };
     const on = (e: Event) => {
       const r = readingOf(e as unknown as Orient, screen.orientation?.angle ?? window.orientation ?? 0);
