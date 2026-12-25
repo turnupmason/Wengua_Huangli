@@ -6,12 +6,8 @@ const [,, BASE, names = 'all', W = '402'] = process.argv;
 const SH = (process.env.SHARD || '1/1').split('/').map(Number);
 const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
 const TIDY = require('fs').readFileSync(require('path').join(__dirname, '../src/ui/tidy.tsx'), 'utf8'), TOKEN = [...TIDY.match(/const TOKEN = \/(.+)\/([a-z]+);/).slice(1, 3), TIDY.match(/SQ_OPEN = '(.+?)'/)[1], TIDY.match(/SQ_CLOSE = '(.+?)'/)[1]];
-(async () => { const b = await engine.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [], loose: [], right: [] };
-  const queue = [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n))).filter((s, i) => i % SH[1] === SH[0] - 1);
-  await Promise.all(Array.from({ length: +(process.env.JOBS || 5) }, async () => { for (let st; (st = queue.shift());) { let o = null; for (let i = 0; i < 2 && !o; i++) o = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; } const { page, ctx } = o;
-    if (st.run) await st.run(page, R).then(() => R.settle(page)).catch(() => {});
-    if (process.env.HTML) await page.evaluate(() => { window.__lsHtml = 1; }); /* HTML=1：没顶格的把那一块的标签打出来，好找是谁排的 */
-    const r = await page.evaluate(([TOK, FLAGS, SQO, SQC]) => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [], loose: [], right: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
+// 在页面里跑的那一段（e2e/safari/ 也拿它到真 Safari 里跑）
+const measure = ([TOK, FLAGS, SQO, SQC]) => { const out = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [], loose: [], right: [] }; const OPEN = '（「『《〈【', PUNCT = /[\s，。、；：？！…—·（）「」『』《》〈〉【】,.;:?!()›‹]/;
       const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT); const rg = document.createRange(), r2 = document.createRange();
       for (let n; (n = w.nextNode());) { const t = n.nodeValue; const el = n.parentElement; if (!el || !el.checkVisibility() || el.closest('.sr, .alm-grid, [aria-hidden=true]')) continue;
         for (const q of t.matchAll(/「[^「」]{1,6}」|[子丑寅卯辰巳午未申酉戌亥]时(?!辰|候|间|刻)/g)) { /* 时辰名「未时」同样不许拆成「未｜时」 */ rg.setStart(n, q.index); rg.setEnd(n, q.index + 1); const a = rg.getBoundingClientRect(); rg.setStart(n, q.index + q[0].length - 1); rg.setEnd(n, q.index + q[0].length); const z = rg.getBoundingClientRect(); if (a.width && z.width && Math.abs(a.top - z.top) > parseFloat(getComputedStyle(el).fontSize) * 0.6) out.split.push(`${q[0]} ${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`); }
@@ -55,7 +51,14 @@ const TIDY = require('fs').readFileSync(require('path').join(__dirname, '../src/
       for (let n; (n = tw2.nextNode());) { const t = n.data.trimEnd(), e = n.parentElement; if (!/[）」』》〉】]$/.test(t) || !e.checkVisibility() || e.closest('.pq-r, button')) continue; let k = e; while (/^inline/.test(getComputedStyle(k).display)) k = k.parentElement;
         const rr = document.createRange(); rr.selectNodeContents(k); if (!rr.toString().trimEnd().endsWith(t)) continue; rr.setStart(n, t.length - 1); rr.setEnd(n, t.length); const q = rr.getBoundingClientRect(), edge = (x) => { const c = getComputedStyle(x), b = x.getBoundingClientRect(); return b.right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth); }, pa = k.parentElement, kb = k.getBoundingClientRect(), pb = pa.getBoundingClientRect();
         if (q.width && Math.abs(q.right - edge(k)) < 1.5 && (/right|end/.test(getComputedStyle(k).textAlign) || (/flex|grid/.test(getComputedStyle(pa).display) && Math.abs(kb.right - edge(pa)) < 1.5 && kb.left > pb.left + 40 && kb.width < pb.width * 0.8))) out.right.push(`${t.slice(-12)} ${k.tagName.toLowerCase()}.${String(k.className).split(' ')[0]}`); }
-      return out; }, TOKEN);
+      return out; };
+module.exports = { measure, TOKEN };
+if (require.main === module) (async () => { const b = await engine.launch(); const tot = { start: 0, flush: 0, mid: 0, bad: [], tight: [], split: [], lone: [], end: [], cell: [], word: [], thin: [], orphan: [], loose: [], right: [] };
+  const queue = [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n))).filter((s, i) => i % SH[1] === SH[0] - 1);
+  await Promise.all(Array.from({ length: +(process.env.JOBS || 5) }, async () => { for (let st; (st = queue.shift());) { let o = null; for (let i = 0; i < 2 && !o; i++) o = await open(b, BASE, st, { width: +W, fs: process.env.FS, dark: !!process.env.DARK }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; } const { page, ctx } = o;
+    if (st.run) await st.run(page, R).then(() => R.settle(page)).catch(() => {});
+    if (process.env.HTML) await page.evaluate(() => { window.__lsHtml = 1; }); /* HTML=1：没顶格的把那一块的标签打出来，好找是谁排的 */
+    const r = await page.evaluate(measure, TOKEN);
     for (const k of ['start', 'flush', 'mid']) tot[k] += r[k];
     for (const k of ['bad', 'tight', 'split', 'lone', 'end', 'cell', 'word', 'thin', 'orphan', 'loose', 'right']) if (r[k].length) tot[k].push(`${st.name}: ${r[k].slice(0, 6).join(' | ')}${r[k].length > 6 ? ` …共${r[k].length}` : ''}`);
     await ctx.close(); } }));
