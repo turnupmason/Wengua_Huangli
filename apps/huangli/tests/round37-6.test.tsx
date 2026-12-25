@@ -741,6 +741,11 @@ describe('第四轮再补：章节摘要、□ 的意思、个时辰、差一点
     const nw = [...render(<p>{tidyBook('就能推出这一天十二个时辰各是什么干支，它不是整个时辰，差半个时辰左右也算，别的照旧看')}</p>).container.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[^\p{Script=Han}]/gu, ''));
     for (const w of ['十二个时辰', '整个时辰', '半个时辰']) expect(nw.some((t) => t.includes(w))).toBe(true);
   });
+  it('典籍正文里「十二个时辰」「哪个时辰」同样整块不拆', () => {
+    const { container: c } = render(<Markdown path="dianji/x.md" links={{ resolve: () => null }} src={'- 就能推出这一天十二个时辰各是什么干支，按当天的天干来定它落在哪个时辰，照书里的排法看。'} />);
+    const nw = [...c.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[^\p{Script=Han}]/gu, ''));
+    for (const w of ['十二个时辰', '哪个时辰']) expect(nw).toContain(w);
+  });
   it('《鳌头》十二支所藏五行，午宫照扫描件：丙丁火七分、己土二分', () => {
     expect(readFileSync(resolve('../../docs/dianji/B013-表.md'), 'utf8')).toContain('|午|丙丁火·七分 ／ 己土·二分 ／ 乙木·初生一分|');
   });
