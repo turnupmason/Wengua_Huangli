@@ -20,12 +20,13 @@ const WAYS = [['拿回来', '#/cunfen', keep, ['#/cunfen', '#/today', '#/wode', 
   ['日课单', '#/pro', pro, ['#/pro', '#/wode', '#/pro?c=20261224-0001', `#/pro?c=${encodeURIComponent(J)}`, '#/pro?c=20261224-0003', '#/pro?c=__proto__', `#/pro?c=${encodeURIComponent(X)}`]]];
 (async () => {
   const b = await webkit.launch(); let bad = 0; const say = (ok, s) => { console.log(ok ? '✓' : '✗', s); bad += !ok; };
-  for (const [name, hash, body, pages] of WAYS) {
+  for (const [name, hash, body, pages] of WAYS.filter((w) => !process.argv[4] || w[0] === process.argv[4])) {
     const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block' }), p = await ctx.newPage(), errs = [];
     p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => { errs.push('弹窗'); void d.dismiss(); });
     p.on('request', (r) => { if (/\/x$|example\.invalid|127\.0\.0\.1:9\//.test(r.url())) errs.push('发了请求 ' + r.url()); });
     await p.addInitScript(() => { window.__blobs = []; const o = URL.createObjectURL; URL.createObjectURL = (x) => { window.__blobs.push(x); return o.call(URL, x); }; });
-    await p.goto(`${base}/${hash}`); if (name === '我家') await p.locator('summary', { hasText: '更多：称呼' }).first().click({ timeout: 30000 }); await p.locator('input[type=file]').first().waitFor({ state: 'attached', timeout: 60000 });
+    if (name === '我家') await p.addInitScript(() => { if (!localStorage.getItem('huangli.jia.v2')) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ single: true, self: '男', birth: '1990-05-05' }] })); }); // 填过一套，才有「换手机：导出、导入」
+    await p.goto(`${base}/${hash}`); await p.locator('input[type=file]').first().waitFor({ state: 'attached', timeout: 60000 });
     await p.locator('input[type=file]').first().setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(raw(body)) }); await p.waitForTimeout(1500);
     const shot = async (n) => { if (out) await p.screenshot({ path: `${out}/${name}-${n}.png`, fullPage: true }); };
     await shot('0核对');

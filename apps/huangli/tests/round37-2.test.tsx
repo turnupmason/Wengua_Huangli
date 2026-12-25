@@ -14,7 +14,6 @@ import { avoidFrom } from '../src/ui/dianji/tools/AnzaoTool';
 import { JING_DUAN, JING_SHEN, ZHENG_WX, jingFang } from '../src/domain/anzao';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { toolsSrc } from './toolsSrc';
 
 const jia = (x: object) => localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', ...x }] }));
 const TWO = { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' };
@@ -383,11 +382,9 @@ describe('修房动土方位、大门与水路', () => {
 
 describe('正文里点了名的书都在这一样的页脚书目里；转引的当场写明「《×》引《×》」（D-0047 第 45 条）', () => {
   const src = (f: string) => readFileSync(path.resolve(__dirname, '..', f), 'utf8');
-  const shell = toolsSrc();
-  const cut = (a: string, b: string) => shell.slice(shell.indexOf(a), shell.indexOf(b));
   const CODE: Record<string, string> = {
-    zuoxiang: cut('function ZuoxiangTool()', 'function MenshuiTool()'),
-    menshui: cut('function MenshuiTool()', 'export default function Tools') + src('src/domain/menshui.ts'),
+    zuoxiang: src('src/ui/dianji/tools/ZuoxiangTool.tsx') + src('src/ui/dianji/tools/zuoxiangWords.ts'),
+    menshui: src('src/ui/dianji/tools/MenshuiTool.tsx') + src('src/domain/menshui.ts'),
     anzao: src('src/ui/dianji/tools/AnzaoTool.tsx') + src('src/domain/anzao.ts'),
     xiufang: src('src/ui/dianji/tools/XiufangTool.tsx') + src('src/domain/xiufang.ts') + src('src/domain/xiufangData.ts'),
     donggong: src('src/ui/dianji/tools/DonggongTool.tsx') + src('server/donggong.ts'),
@@ -398,7 +395,7 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     const books = TOOLS.find((t) => t.id === id)!.books.join('');
     // 注释里的书名不算（那是写给改代码的人看的）
     const code = CODE[id].replace(/\{?\/\*[\s\S]*?\*\/\}?/g, '').replace(/(^|\s)\/\/.*$/gm, '');
-    const named = [...code.matchAll(/(.?)《([^《》]{1,14})》/g)];
+    const named = [...code.matchAll(/(.?)《([^《》[]{1,14})》/g)];
     if (id !== 'zuoxiang') expect(named.length).toBeGreaterThan(0); // 第四十轮起出处只在页底写一处，房子朝向的正文里不再点书名
     for (const [, before, name] of named) {
       const listed = books.includes(ALIAS[name] ?? name);

@@ -168,7 +168,7 @@ describe('「怎么用」折叠里的小标题', () => {
     const css = readFileSync('src/ui/dianji/toolResults.css', 'utf8');
     expect(css).toMatch(/\.app \.dj-tintro h2\.dj-tintro-h \{ font: 600 var\(--fs-md\)\/1\.4 var\(--sn\); \}/);
     expect(css).not.toMatch(/\.dj-tintro-h \{ font-size: var\(--fs-sm\)/);
-    const view = readFileSync('src/ui/dianji/DianjiView.tsx', 'utf8');
+    const view = ['DianjiView.tsx', 'DianjiBook.tsx', 'ToolPage.tsx', 'ToolRun.tsx', 'toolList.ts'].map((f) => readFileSync(`src/ui/dianji/${f}`, 'utf8')).join('\n');
     expect(view.match(/dj-tintro-h">怎么用</g)).toBeNull();
   });
 });
@@ -186,7 +186,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
   const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}(,])\/\/.*$/gm, '$1');
   const names = (s: string) => [...s.matchAll(/《[^》\n[\]^|*]{1,30}》/g)].map((m) => m[0]); // 正则字面量里的「《[^…」不算书名
   const read = (f: string) => readFileSync(f, 'utf8');
-  const view = read('src/ui/dianji/DianjiView.tsx');
+  const view = read('src/ui/dianji/toolList.ts'); // 推算的单子 2026-12-25 挪到这里
   const foot = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[([^\]]+)\] \}/g)].map((m) => [m[1], names(m[2])]));
 
   it('登记的简称是书名里连着的一段、三个字以上（典籍里按书名搜得到）', () => {
@@ -210,10 +210,8 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
     const REGP = (JSON.parse(readFileSync('tests/fixtures/cite-registry.json', 'utf8')) as { pian: Record<string, string> }).pian;
     const idOf = (n: string) => REG[inner(n)] ?? REGP[inner(n)]; // 篇名算它那本书
     const footRaw = Object.fromEntries([...view.matchAll(/\{ id: '([a-z]+)', group: '[a-z]+', label: '[^']+', text: '[^']+', books: \[([^\]]+)\] \}/g)].map((m) => [m[1], m[2]]));
-    const T = toolsSrc().split(/\r?\n/);
-    const cut = (a: RegExp, b: RegExp) => T.slice(T.findIndex((l) => a.test(l)), T.findIndex((l) => b.test(l))).join('\n');
-    // 几项合写在 Tools.tsx 里的，各取自己那一段
-    const SLICE: Record<string, string> = { jiemeng: cut(/^function WestSay/, /^function loadBookTables/), riqi: cut(/^function loadBookTables/, /^function ZuoqiTool/), zuoqi: cut(/^function ZuoqiTool/, /^function YearTool/), nianjing: cut(/^function YearTool/, /^export function spanOf/), zuoxiang: cut(/^export function spanOf/, /^function MenshuiTool/), menshui: cut(/^function MenshuiTool/, /^export function SetPick/) };
+    // 2026-12-25 起一样一个文件；名字对不上的三样列在这里，说法另放的（dayWords、zuoxiangWords……）按开头认，一起查
+    const STEM: Record<string, string> = { jiemeng: 'dream', riqi: 'day', nianjing: 'year' };
     // 各项自己的数据和说法（几项共用的 plain、say、hourSay 不在内；bookDay 是论日、论年合用的，另核）
     const OWN: Record<string, string[]> = { qiming: ['qiming'], hehun: ['hehun'], jiemeng: ['dream', 'dreamPlain', 'menglin'], riqi: ['dayMore'], zuoxiang: [], nianjing: ['yearMore'], menshui: ['menshui', 'menshuiData'], zuoqi: ['zuoqi', 'zuoqiLabels'], xiaoliuren: ['xiaoliuren'], zhanyan: ['zhanyan', 'zhanyanData'], shendan: ['shendan', 'shendanData'], chuxing: ['chuxing'], yingqin: ['yingqin'], wenchang: ['wenchang'], wojia: ['wojia'], suyao: ['suyao'], guansha: ['guansha'], anzao: ['anzao'], xiufang: ['xiufang', 'xiufangData'], donggong: [], benming: ['benming', 'benmingFei'] };
     /** 神诞条目原文里提到要诵的经（「宜诵《救劫章》一遍」），不是出处。 */
@@ -233,10 +231,9 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
       }
     };
     for (const id of Object.keys(footRaw)) {
-      const cap = id[0].toUpperCase() + id.slice(1);
-      if (SLICE[id]) check(id, 'Tools.tsx', SLICE[id], footRaw[id]);
-      else expect(existsSync(`src/ui/dianji/tools/${cap}Tool.tsx`), id).toBe(true);
-      for (const f of [`src/ui/dianji/tools/${cap}Tool.tsx`, `src/ui/dianji/tools/${cap}Intro.ts`, ...OWN[id].map((d) => `src/domain/${d}.ts`)]) if (existsSync(f)) check(id, f, read(f), footRaw[id]);
+      const own = readdirSync('src/ui/dianji/tools').filter((f) => /\.tsx?$/.test(f) && [id, STEM[id] ?? id].some((x) => f.toLowerCase().startsWith(x))).map((f) => `src/ui/dianji/tools/${f}`);
+      expect(own.some((f) => f.endsWith('Tool.tsx')), id).toBe(true);
+      for (const f of [...own, ...OWN[id].map((d) => `src/domain/${d}.ts`)]) if (existsSync(f)) check(id, f, read(f), footRaw[id]);
     }
     check('riqi＋nianjing', 'src/domain/bookDay.ts', read('src/domain/bookDay.ts'), footRaw.riqi + footRaw.nianjing);
     expect([...new Set(bad)]).toEqual([]);

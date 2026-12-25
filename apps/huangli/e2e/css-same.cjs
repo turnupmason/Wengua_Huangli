@@ -7,7 +7,7 @@ const base = process.argv[2].replace(/\/$/, ''), css = fs.readFileSync(process.a
 const jia = { cur: 0, sets: [{ name: '甲', birth: '1990-05-05', nvBirth: '1991-06-06', shan: '子', kids: [{ name: '小乙', birth: '2020-03-03' }] }] };
 const PAGES = ['#/today', '#/today?d=2026-02-17', '#/pick', '#/pick?e=banjia', '#/pick?e=jiaqu&m=2027-01&d=2027-01-08', '#/pick?e=lifa', '#/pro', '#/dianji', '#/tuisuan', '#/tuisuan/qiming', '#/tuisuan/hehun', '#/tuisuan/riqi?d=2026-12-27', '#/tuisuan/wojia', '#/wode', '#/tixing', '#/renqing', '#/cunfen'].filter((h) => only.test(h));
 const snap = () => {
-  const out = [], all = [...document.querySelectorAll('body, body *')];
+  const out = [], all = [...document.querySelectorAll('body, body *')].filter((e) => !/^(SCRIPT|STYLE|LINK)$/.test(e.tagName));
   for (const el of all) for (const ps of [null, '::before', '::after']) { const s = getComputedStyle(el, ps); if (ps && s.content === 'none') { out.push(''); continue; } let t = ''; for (const p of s) t += `${p}:${s.getPropertyValue(p)};`; out.push(t); }
   return { out, who: all.flatMap((e) => ['', '::before', '::after'].map((p) => `${e.tagName.toLowerCase()}.${String(e.getAttribute('class') ?? '').replace(/ /g, '.')}${p}`)) };
 };
@@ -20,12 +20,17 @@ const snap = () => {
       const p = await c.newPage(); await p.goto(`${base}/${hash}`); await p.waitForTimeout(2500);
       await p.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' });
       const a = await p.evaluate(snap), pa = await p.screenshot();
-      await p.evaluate((t) => { const l = [...document.querySelectorAll('link[rel=stylesheet]')].find((x) => /\/index-/.test(x.href)); const s = document.createElement('style'); s.textContent = t.replace(/url\((?!data:|["']?(?:data|http|\/))(["']?)/g, (m, q) => `url(${q}${new URL('.', l.href)}`); l.after(s); l.disabled = true; }, css);
+      await p.evaluate((t) => { const l = [...document.querySelectorAll('link[rel=stylesheet]')].find((x) => /\/index-/.test(x.href)); const s = document.createElement('style'); s.textContent = t.replace(/url\((?!data:|["']?(?:data|http|\/))(["']?)/g, (m, q) => `url(${q}${new URL('.', l.href)}`); l.after(s); l.disabled = true; window.__swap = (on) => { s.disabled = !on; l.disabled = on; }; }, css);
       await p.waitForTimeout(300);
-      const z = await p.evaluate(snap), pz = await p.screenshot(); n++;
-      const diff = a.out.map((x, i) => (x === z.out[i] ? '' : `${a.who[i]} ${x.split(';').filter((y) => !z.out[i]?.includes(y + ';')).slice(0, 2).join(' ')}`)).filter(Boolean);
-      const no = a.out.length !== z.out.length || diff.length || !pa.equals(pz); bad += !!no;
-      if (no) console.log('✗', w, scheme, hash, `${diff.length} 个元素不同`, diff.slice(0, 3).join('｜'), pa.equals(pz) ? '图一样' : '图不同');
+      let z = await p.evaluate(snap), pz = await p.screenshot(), b0 = a, pb = pa; n++;
+      // 不一样的先换回原来的再比一遍：数据晚到、字体晚到自己变的不算
+      const cmp = () => (b0.out.length !== z.out.length ? [`元素 ${b0.out.length} → ${z.out.length}`] : b0.out.map((x, i) => (x === z.out[i] ? '' : `${b0.who[i]} ${x.split(';').filter((y) => !z.out[i]?.includes(y + ';')).slice(0, 2).join(' ')}`)).filter(Boolean));
+      for (let k = 0; k < 3 && (cmp().length || !pb.equals(pz)); k++) {
+        await p.waitForTimeout(1500); await p.evaluate(() => window.__swap(false)); await p.waitForTimeout(200); b0 = await p.evaluate(snap); pb = await p.screenshot();
+        await p.evaluate(() => window.__swap(true)); await p.waitForTimeout(200); z = await p.evaluate(snap); pz = await p.screenshot();
+      }
+      const diff = cmp(), no = diff.length || !pb.equals(pz); bad += !!no;
+      if (no) console.log('✗', w, scheme, hash, `${diff.length} 处不同`, diff.slice(0, 3).join('｜'), pb.equals(pz) ? '图一样' : '图不同');
       await p.close();
     }
     console.log(`${w} ${scheme} 看完`); await c.close();
