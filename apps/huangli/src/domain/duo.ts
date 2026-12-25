@@ -33,7 +33,7 @@ export function duoSay(me: ForMe, ta: ForMe, name: string, day = '今天'): stri
   const say = (xs: string[]) => xs[dayNo(me.date) % xs.length];
   // 过节不叫人别约（r22-C：圣诞那天写「先不约小雨」）
   if ((slow(me) || slow(ta)) && FEST.has(me.date.slice(5))) return `${day}过节，见面照常。话说软一点，别翻旧账`;
-  if (slow(me) && slow(ta)) return say([`${day}都慢半拍，各忙各的，要紧话隔天说`, `${day}都宜歇着，发个消息就好`, `${day}先不约，想聊的先记着`, `见面不急在${day}，往后挪一挪`, `${day}话少一点，早点各自休息`, `${day}各自清静一天，改天再聊`, `${day}见面容易累，歇一歇`, `${day}有话慢慢说，不急着定`, `${day}不约也好，想见的过两天`]);
+  if (slow(me) && slow(ta)) return say([`${day}都慢半拍，各忙各的，要紧话隔天说`, `${day}都宜歇着，发个消息就好`, `${day}先不约，想聊的先记着`, `${day}见面不急，往后挪一挪`, `${day}话少一点，早点各自休息`, `${day}各自清静一天，改天再聊`, `${day}见面容易累，歇一歇`, `${day}有话慢慢说，不急着定`, `${day}不约也好，想见的过两天`]);
   // 只说日子，不替 TA 说心里怎么想（N31-5）
   if (slow(ta)) return say([`${day}对${name}不算顺，发个消息就好，要紧话隔天说`, `${day}不急着约${name}，问候一句就够了`, `${day}先不约${name}，回得慢别催`, `${day}和${name}少说两句，约好了的照去`, `${day}不拉${name}出门，送份点心就好`, `${day}让${name}歇歇，发个表情就好`, `${day}约${name}的事，改成下回`, `${day}找${name}，先问一声有没有空`, `${day}和${name}聊几句就好，别聊太晚`]);
   if (slow(me)) return say([`你${day}先歇歇，${name}约你也不用赶，要紧话隔天说`, `${day}见面缓一缓，跟${name}说一声改天也行`, `${day}先顾好自己，${name}那边回个消息就好`, `${day}先歇一歇，提前跟${name}说一声`, `${day}不见面也行，和${name}通个电话就好`, `${day}在家歇歇，${name}那边晚点回也行`, `你${day}不用赶着见${name}，改天一样`, `${day}先忙完自己的，再找${name}`, `${day}和${name}线上聊聊就好`]);

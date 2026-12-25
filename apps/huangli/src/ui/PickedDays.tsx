@@ -122,7 +122,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   return (
     <section ref={box} className={`pick-this${on ? ' is-set' : ''}`} aria-label="定下这一天">
       {it ? !swapTo && <h3 className="pick-set">{tidyUser(`${it.name}已定这天`)}<small>{tidy(daysTo(date, today) > 0 ? `还有 ${daysTo(date, today)} 天` : '就是今天')}</small></h3>
-        : at.length ? <>{box1 && nameBox}{outs.map((d) => btn(outs.length > 1 ? `${dayOf(d, today)}那天换成这天` : '换成这天', () => fixDay(event, date, box1 && what.trim() ? name : from || at.length > 1 ? undefined /* 照原来那天的叫法（考哪门跟着走） */ : name, [d]), `换好了，「今日」页会倒数。${old([d])}`, from ? 'pick-main' : undefined))}{!from && more(outs.length ? undefined : 'pick-main')}</>
+        : at.length ? <>{box1 && nameBox}{outs.map((d) => btn(outs.length > 1 ? `${dayOf(d, today)}那天换成这天` : '换成这天', () => fixDay(event, date, box1 && what.trim() ? name : from || at.length > 1 || exam ? undefined /* 照原来那天的叫法（考哪门、面试哪家跟着走，L01h-1） */ : name, [d]), `换好了，「今日」页会倒数。${old([d])}`, from ? 'pick-main' : undefined))}{!from && more(outs.length ? undefined : 'pick-main')}</>
           : !fixedHome && <>{box1 && nameBox}<button type="button" className="pick-main" onClick={() => done(fixDay(event, date, name), '定好了，「今日」页会倒数。')}>就定这天</button></>}
       {from && !on && <p className="pick-small">{more('dj-inline')}</p> /* 说了要换的，「换成这天」是主要那颗，再加一天写成小字（35h-5） */}
       {!at.length && !fixedHome && holdOn(date, today) && event !== 'kaoshi' && event !== 'qiuyi' && !isSang(label) && <p className="pick-small">{held
@@ -130,7 +130,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       {home && <p>{tidyUser(home)}</p>}
-      <p role="status">{tidy(say || (!on && at.length && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
+      <p role="status">{tidy(say || (!on && at.length && !from /* 换日子时页顶已说还定在哪天（r31h-2） */ && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
       {on && at.length > 1 && <Pins lead="还定了" xs={mine.filter((x) => x !== it)} />}
       {on && box1 && (writing === 'top' ? nameBox : !writing && it.name === base && <button type="button" onClick={() => write('top')}>{mian ? '写上是哪家' : exam ? '写上考哪门' : '写上是哪家店'}</button>)}
       {on && event === 'chuxing' && at.length < 2 && !car && <Suspense fallback={null}><BackBy today={today} none={it.name === '返程' ? '' : '回程那天也能定：翻到那天，点「再加这天」。'} /></Suspense>}

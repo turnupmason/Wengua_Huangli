@@ -68,7 +68,7 @@ describe('D-0037 Q7 B：日子定死的事先说照常办，等级放后（等�
     const common = src('ui/AlmanacLeaf.tsx');
     expect(common).toMatch(/const go = [^\n]*goAnyway\(event\);/); // 平的考试、入职也只说照常去（N01-4）
     expect(common).toMatch(/\) : go \? \(/);
-    expect(common).toContain('elseSay(tier)');
+    expect(common).toContain('elseSay(tier, event');
     expect(src('ui/TodayView.tsx')).toMatch(/考试的日子是定的，照常去考\$\{member && [^}]*'，点它挑时辰'/ /* 第十轮复测 p01-N2：时辰会员才看得到，免费不说 */) // 第九轮 iOS 终版：收成一行;
     expect(pickSource).not.toMatch(/这天不宜考试、面试；考试、面试的时间多是对方定的/);
     const wc = src('ui/dianji/tools/WenchangTool.tsx');

@@ -741,7 +741,25 @@ describe('第四轮再补：章节摘要、□ 的意思、个时辰、差一点
     const nw = [...render(<p>{tidyBook('就能推出这一天十二个时辰各是什么干支，它不是整个时辰，差半个时辰左右也算，别的照旧看')}</p>).container.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[^\p{Script=Han}]/gu, ''));
     for (const w of ['十二个时辰', '整个时辰', '半个时辰']) expect(nw.some((t) => t.includes(w))).toBe(true);
   });
+  it('典籍正文里「十二个时辰」「哪个时辰」同样整块不拆', () => {
+    const { container: c } = render(<Markdown path="dianji/x.md" links={{ resolve: () => null }} src={'- 就能推出这一天十二个时辰各是什么干支，按当天的天干来定它落在哪个时辰，照书里的排法看。'} />);
+    const nw = [...c.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[^\p{Script=Han}]/gu, ''));
+    for (const w of ['十二个时辰', '哪个时辰']) expect(nw).toContain(w);
+  });
   it('《鳌头》十二支所藏五行，午宫照扫描件：丙丁火七分、己土二分', () => {
     expect(readFileSync(resolve('../../docs/dianji/B013-表.md'), 'utf8')).toContain('|午|丙丁火·七分 ／ 己土·二分 ／ 乙木·初生一分|');
   });
+  it('录入时的旁注「（某疑为某）」「疑作」「印误」全库不上页面；书里自己的疑照留', () => {
+    const walk = (d: string): string[] => readdirSync(resolve(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.md') ? [`${d}/${e.name}`] : []));
+    const bad: string[] = [];
+    for (const f of [...walk('../../docs/dianji'), ...walk('../../docs/knowledge')])
+      cleanDoc(readFileSync(resolve(f), 'utf8'), {}, f.replace('../../docs/', '')).split('\n').forEach((l, i) => {
+        // 留着的：古注（新校正、钟按、四库提要）自己的疑，讲别处已疑当作某的比对，说「不是印误」的
+        if (/新校正|馆臣|不是印误|他医|《考原》|已?疑当作申|已疑当作子/.test(l)) return;
+        const m = /疑为[「“]|（疑[）「]|疑作[「（]|疑当作|疑脱|疑衍|疑误|误印|(?<!排|不是)印误|原书误作|原书如此|，疑）/.exec(l);
+        if (m) bad.push(`${f}:${i + 1} ${l.slice(Math.max(0, m.index - 20), m.index + 20)}`);
+      });
+    expect(bad).toEqual([]);
+    expect(cleanText('敬堂[?敬安]一格。', {}, false)).toBe('敬堂（多半是「敬安」）一格。');
+  }, 90_000);
 });
