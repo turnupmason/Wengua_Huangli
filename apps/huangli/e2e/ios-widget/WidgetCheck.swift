@@ -141,6 +141,29 @@ final class WidgetCheck: XCTestCase {
         shot("14-点撕历打开")
     }
 
+    /// 在日本的（页面的时区换成东京）：「撕历」抬头右端多两个字的六曜，点它进讲六曜那一段，不进今日页。看完换回来，后面几步照旧。
+    /// shortcut: 模拟器自己的时区没换，东京已经是明天的那几个钟头（世界时 15 点以后）跑，桌面会是没资料的样子；要常跑再改成换系统时区。
+    func test4Yao() {
+        let js = ProcessInfo.processInfo.environment["HUANGLI_JS"] ?? ""
+        app.launchEnvironment["HUANGLI_JS"] = js + ";(()=>{const p=Intl.DateTimeFormat.prototype,o=p.resolvedOptions;p.resolvedOptions=function(){return{...o.call(this),timeZone:'Asia/Tokyo'}}})()"
+        app.launch()
+        sleep(20)
+        shot("14-六曜-今日页")
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        XCUIDevice.shared.press(.home)
+        sleep(5)
+        shot("14-六曜-在桌面")
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.128)).tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "点六曜没有打开 App")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '六曜'")).firstMatch.waitForExistence(timeout: 20), "点六曜没进讲六曜那一段")
+        sleep(3)
+        shot("14-六曜-点开")
+        app.terminate()
+        launch()
+        sleep(15)
+    }
+
     /// 桌面两页都留图。
     private func pages(_ name: String) {
         XCUIDevice.shared.press(.home)
