@@ -68,3 +68,15 @@ it('朋友发来的小六壬、宿曜链接：算法没到不白屏', async () =
     cleanup();
   }
 });
+it('我家九宫格填过朝向的：算法没到说正在画，不白屏；没填的先问朝向', async () => {
+  const { default: Tools, ONES } = await import(RUN);
+  await ONES.wojia.preload();
+  const a = render(<Tools id="wojia" />);
+  await act(async () => {});
+  expect(a.container.textContent).toContain('正在画你家的图');
+  cleanup();
+  localStorage.clear();
+  const b = render(<Tools id="wojia" />);
+  expect(b.container.textContent).toContain('你家大门朝哪边');
+  expect(b.container.textContent).not.toContain('正在画');
+});

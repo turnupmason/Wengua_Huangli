@@ -1,7 +1,7 @@
 /** 古书论日、古书论年共用：一条条列各书说法。 */
 import { Fragment } from 'react';
 import { tidy, tidyBook } from '../../tidy';
-import { type BookEntry } from '../../../domain/bookDay';
+import type { BookEntry } from '../../../domain/bookDay';
 
 /** 折叠标题照里面的东西叫：诗、原文、占辞是书上的原话，不叫「推算依据」。 */
 export const foldName = (e: BookEntry): string => (e.lines.some((l) => l.label === '诗') ? '诗和卜辞' : e.book === '《四民月令》' ? '原文' : e.book === '《开元占经》' ? '占辞' : e.lines.some((l) => l.label === '原文') ? '原文和说明' : '推算依据');

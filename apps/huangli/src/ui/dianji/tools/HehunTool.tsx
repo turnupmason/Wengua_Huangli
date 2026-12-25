@@ -16,7 +16,7 @@ import { shiftMonth } from '../../../domain/selection';
 import { shareBase } from '../../../domain/shareBase';
 import { hunDownSay } from '../../../domain/hunSay';
 import { holidayDefault } from '../../../services/holidayRegion';
-import { WX5 } from '../../../domain/qiming';
+import { WX5 } from '../../../domain/ganzhi';
 import { BirthInput, BirthPlace } from '../../BirthInput';
 import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI } from '../toolKit';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';

@@ -147,7 +147,7 @@ describe('登录（开发预览的本机假账号）', () => {
     expect(document.body.textContent).not.toMatch(/新账号|3 天/);
     expect(document.body.textContent!.split('先免费试用 7 天').length - 1).toBe(1);
     expect(document.body.textContent).toContain('退款规则见使用条款');
-    expect(document.body.textContent).toContain('「我家」和定好的日子只存在这台设备上，日课单只在这台设备上'); // D-0041：没打开「存到账号」时说只存在这台
+    expect(document.body.textContent).toContain('「我家」、定好的日子和日课单，都只存在这台设备上。换设备前先存一份'); // D-0041：没打开「存到账号」时说只存在这台
     expect(document.body.textContent).not.toContain('记录随账号保存');
     expect(document.body.textContent).not.toContain('换设备也在'); // 第六轮 B-30
     fireEvent.change(screen.getByPlaceholderText('邮箱地址'), { target: { value: 'not-an-email' } });
