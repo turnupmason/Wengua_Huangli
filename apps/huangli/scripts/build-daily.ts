@@ -88,7 +88,7 @@ for (let shift = -2; shift <= 10; shift++) {
   const data = { rules: RULESET_TAG, month, cells: calCells(month) };
   if (shift === 0 || shift === 1) {
     // 入口只放紧凑的日期格，省去重复字段名。每格保留完整日期，仍能校验错位。
-    initialMonths[month] = { ...data, cells: data.cells.map(c => [c.date, c.sub, c.subKind, c.huangdao, c.baishi]) };
+    initialMonths[month] = { ...data, cells: data.cells.map(c => [c.date, c.sub, c.subKind, c.huangdao, c.baishi, ...(c.soft ? [true] : [])]) };
     for (const { sub } of data.cells) {
       const name = toFan(sub);
       if (name !== sub) bootNames[sub] = name;

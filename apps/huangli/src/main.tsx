@@ -11,6 +11,7 @@ import './almanac.css';
 import './app.css';
 import './account.css';
 import { afterFirstView, backgroundDelay } from './services/startup';
+import { firstShown, takeOver } from './services/first';
 import { ios, iosSafari, keptParts, standalone } from './services/stays';
 import './redesign.css';
 // 手感：按下去的反应、撕页、盖章，压在各处样式之后
@@ -121,9 +122,11 @@ if (!hasNativeBridge() && !iosSafari()) document.head.append(Object.assign(docum
 
 if (!document.documentElement.dataset.styleFailed) void Promise.all([takeFirst().then(prepareFirstPage), bootStyleReady()]).then(([, styled]) => {
   if (!styled || document.documentElement.dataset.styleFailed) return;
-  createRoot(document.getElementById('root')!).render(
+  const first = firstShown(), root = document.getElementById('root')!;
+  createRoot(root).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+  if (first) takeOver(root);
 });
