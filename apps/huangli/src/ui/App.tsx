@@ -24,6 +24,7 @@ import { lazyRetry, Opening, retryAll } from './common';
 import type { PickRoute } from './PickView';
 import { PickLeaf } from './PickLeaf';
 import { afterFirstView, backgroundDelay } from '../services/startup';
+import { useNow } from '../services/now';
 import { tidy } from './tidy';
 
 const AccountContent = lazyRetry(() => import('./AccountSheet').then((m) => m.AccountContent), '账号');
@@ -340,6 +341,7 @@ export function App() {
   });
   // 每次真正的导航（hashchange）都重建页面；页面内改地址用 replaceState，不触发重建。
   const [nav, setNav] = useState(0);
+  useNow('hour');
   const ent = useEntitlement();
   const user = useAccount();
   // 官网价格卡带 join=1 来：直接打开开通页（第四轮 D-16：少走「今日 → 选日子 → 锁卡 → 开通」几步）
@@ -517,7 +519,7 @@ export function App() {
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (
           <Suspense fallback={<Opening name="今日黄历" />}>
-            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
+            <TodayView key={nav} preparePick={sheet ? undefined : preparePick} member={looksMember(ent.state)} free={ent.state === 'free'} date={route.date} bad={route.bad} onDate={(d) => history.pushState(null, '', d === nowClock().day ? '#/today' : `#/today?d=${d}`)} onPick={(e, d) => go(`#/pick?e=${e}${d ? `&d=${d}` : ''}`)} />
           </Suspense>
         )}
         {route.page === 'pick' && (

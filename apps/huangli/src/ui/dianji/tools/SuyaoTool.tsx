@@ -104,11 +104,11 @@ function DayPart({ f, who, again = false }: { f: DayFor; who: string; again?: bo
 
 export default function SuyaoTool() {
   const [jia] = useJia();
-  const [now] = useState(nowParts);
+  const now = nowParts();
   // 今日页「给你的一句」带来那一天（?d=；两人都有一句时，第二位加 &p=nv），过来直接出那天的结果
   const [linked] = useState(linkDay);
   const [who] = useState(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('p'));
-  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : meBirth(jia) ?? lastBirth('me')?.birth ?? '', b: '', day: now.date }, jia.name, linked ? { a: (who === 'nv' ? jia.nvBirth : meBirth(jia)) ?? '', b: '', day: linked } : undefined);
+  const [form, setForm] = useDraft<F>('suyao', useSaved<F>() ?? { a: !jia.single && jia.birth && jia.nvBirth ? '' /* 第十轮 p11-11：家里两个大人的，不替人认定是哪一位，点一下「谁来看」 */ : meBirth(jia) ?? lastBirth('me')?.birth ?? '', b: '', day: now.date }, jia.name, linked ? { a: (who === 'nv' ? jia.nvBirth : meBirth(jia)) ?? '', b: '', day: linked } : undefined, { day: now.date });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);

@@ -84,7 +84,7 @@ function peopleOf(j: Jia, today: string): Person[] {
 const formOf = (p: Person | undefined, year: string): F => ({ who: p?.name ?? '', birth: p?.birth ?? '', time: p?.time ?? '', tz: p?.tz ?? '', byear: p?.year ? String(p.year) : '', sex: p?.sex ?? '', year });
 
 export default function BenmingTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts();
   const [jia] = useJia();
   const people = peopleOf(jia, now.date);
   // 第八轮 P10（k21-B4）：「我家」以妻子为主的，先填妻子

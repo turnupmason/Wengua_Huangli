@@ -20,7 +20,7 @@ export function ShunView() {
   const all = useShuns();
   const [jia] = useJia();
   const birth = meBirth(jia);
-  const [at, setAt] = useState(today);
+  const [own, setAt] = useState(''), at = own || today; // 没点过别的日子的一直是今天（隔天回来也是）
   const [err, setErr] = useState('');
   useEffect(() => void fillBad(), []);
   const from = plus(today, -28 - wd(today));

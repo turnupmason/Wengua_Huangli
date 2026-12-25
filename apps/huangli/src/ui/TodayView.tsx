@@ -42,6 +42,7 @@ import { ShareButtons } from './ShareButtons';
 import { nextOf } from '../domain/shareDelivery';
 import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
+import { useNow } from '../services/now';
 import { goodHours, hourGone, jieAfterSpan, leftSay, nightHours, runs, spanSay, todayHoursPick, type GoodHours } from '../domain/goodHours';
 import type { ZiliaoHour } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
@@ -503,13 +504,10 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   useEffect(() => {
     const was = dayRef.current;
     dayRef.current = clock.day;
-    if (was !== clock.day && date === was) { setDate(clock.day); onDate(clock.day); }
+    // 看着的那天是当时的今天，或者在后台过去了：换到今天。地址也写今天，不写死是哪天（隔天浏览器重新载入，不会停在旧日子上）
+    if (was !== clock.day && (date === was || (date > was && date < clock.day))) { setDate(clock.day); history.replaceState(history.state, '', '#/today'); }
   }, [clock.day]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => tick((x) => x + 1), 60_000);
-    return () => clearInterval(t);
-  }, []);
+  useNow('minute');
   const [region] = useState(holidayDefault);
   // 2026-12-14：「2026-02-30」这种格式对、在范围里却没有的日子，不说「可以查 1901…」
   const noSuch = !!bad && /^\d{4}-\d{2}-\d{2}$/.test(bad) && bad >= '1901-02-19' && bad <= '2099-12-31';

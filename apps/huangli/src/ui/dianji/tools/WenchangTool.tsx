@@ -52,7 +52,7 @@ const zhiSay = (zs: string) => [...zs].map((z) => `${z}位（${dirOf(z)}）`).jo
 const md = (d: string, year: string) => `${d.startsWith(year) ? '' : d.slice(0, 4) + '年'}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 export default function WenchangTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts();
   const [jia] = useJia();
   const kids = (jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date);
   // 第九轮 T6（v9-B3）：「我家」里的大人也能一键带入（只有本人时原来只能手输）

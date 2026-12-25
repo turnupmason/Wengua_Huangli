@@ -81,10 +81,10 @@ function Compass({ res }: { res: Chuxing }) {
 }
 
 export default function ChuxingTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts(), trial = useContext(TrialCtx);
   // 选日子里定了哪天出门的，自动带入，也不再叫他另挑（r08-31-2）
   const [trips] = useState(() => openDates(now.date).filter((x) => x.event === 'chuxing').map((x) => x.date)), fixedTrip = trips[0];
-  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ? fixedTrip : useContext(TrialCtx) ? '' : now.date /* 第十轮 p30-6：免费只有一次，日子空着请人自己选，别一点就用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' });
+  const [form, setForm] = useDraft<F>('chuxing', useSaved<F>() ?? { date: fixedTrip ? fixedTrip : trial ? '' : now.date /* 第十轮 p30-6：免费只有一次，日子空着请人自己选，别一点就用掉在今天 */, time: (fixedTrip && goAt(fixedTrip)) || '' /* 定日卡上填过几点走的一起带来（r07e-4） */, fang: '' }, '', undefined, fixedTrip || trial ? undefined : { date: now.date });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Chuxing | null>(null);

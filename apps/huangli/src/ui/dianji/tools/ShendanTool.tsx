@@ -101,10 +101,10 @@ function RemindMe({ gods = [], label }: { gods?: string[]; label: string }) {
 }
 
 export default function ShendanTool() {
-  const [now] = useState(nowParts);
+  const now = nowParts();
   // 第十轮 p20-2：今日页点「神诞」带来那一天（?d=），直接出那天的结果
   const [linked] = useState(linkDay);
-  const [form, setForm] = useDraft<F>('shendan', useSaved<F>() ?? { mode: 'day', date: now.date, name: '' }, '', linked ? { mode: 'day', date: linked } : undefined);
+  const [form, setForm] = useDraft<F>('shendan', useSaved<F>() ?? { mode: 'day', date: now.date, name: '' }, '', linked ? { mode: 'day', date: linked } : undefined, { date: now.date });
   const set = (p: Partial<F>) => setForm({ ...form, ...p });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Res | null>(null);
