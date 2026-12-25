@@ -1,9 +1,8 @@
 // 今日和已选日期共用日签。未选日期的专题月历无需先下载或执行日签。
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { nowClock, chosenZone, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, type AlmanacJudgedData, type AlmanacLeafData, type EventId, type Zhu } from '../domain/almanacShared';
 import { Nw, Zw, sayPage, tidy, tailUser, tidyUser, tidyUserWords, tidyWords, withGo } from './tidy';
 import dateWidths from '../fonts/date-widths.json';
-import { backIntoView } from './motion';
 import { deviceTimeZone, southern } from '../services/deviceZone';
 import { errText, fetchLeafZhu, fetchWhy, peekLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readFen, saidOf } from '../services/pickArgs';
@@ -133,17 +132,22 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
   const word = kind === 'yi' ? '宜' : '忌';
   const marked = items.filter((x) => mark?.includes(x));
   const many = marked.length >= 4 && !!markAll;
-  return (
-    <div className={kind === 'yi' ? 'is-yi' : 'is-ji'}>
-      {/* 第五轮 H-08：没有宜事时不再另写「宜：」，大字「宜」读屏念一次 */}
-      <i aria-hidden={items.length > 0 || undefined}>{word}</i>
-      <div>
-        {/* 第六轮 H-08：说清单列的是忌 */}
-        {lead && (kind === 'ji' || shown.length > 0) && <p className={`leaf-ji-lead${kind === 'ji' ? ' is-big' : ''}`}><EndWhole s={lead} at="，" /></p>}
-        {/* 老黄历、通胜的叫法小字跟在后面（第四轮 H-14） */}
-        {shown.length > 0 || (items.length > 0 && allBad) ? (
-          shown.length > 0 && <ul aria-label={`${word}（${items.length} 项）`} style={allBad && head.length ? { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 10px' } : undefined}>{allBad && head.length > 0 && <li className="leaf-ji-lead" style={{ margin: 0 }}>{tidy('书上另外点名忌：')}</li> /* 和那一两件排在一行 */}{shown.map((x, i) => {
-            const prayer = x === '祈福还愿';
+  // 点开后多出来的接在钮下面，钮留在手指点的地方；次序照旧（忌栏是书上原序），前几件换了、高低差一点的，这里补上
+  const cut = all && fold ? head.length : shown.length;
+  const btn = useRef<HTMLButtonElement>(null), was = useRef(NaN);
+  const toggle = () => {
+    was.current = btn.current!.getBoundingClientRect().top;
+    const both = [...btn.current!.closest('.leaf-yiji')?.querySelectorAll<HTMLElement>('.leaf-more[aria-expanded]') ?? []], open = !all || both.some((b) => b !== btn.current && b.ariaExpanded === 'true');
+    const gaps = both.map((b) => (open ? getComputedStyle(b).marginTop : '')); // 平时两个钮沉到栏底对齐；一栏拉长了，另一栏的钮不跟着沉下去
+    both.forEach((b, i) => { b.style.marginTop = gaps[i]; });
+    setAll(!all);
+  };
+  useLayoutEffect(() => {
+    const b = btn.current, d = b ? b.getBoundingClientRect().top - was.current : 0;
+    if (d < 0 && all) b!.style.marginTop = `${parseFloat(getComputedStyle(b!).marginTop) - d}px`; else if (d) window.scrollBy({ top: d, behavior: 'instant' });
+  }, [all]);
+  const list = (xs: string[], from: number) => <ul aria-label={from ? `${word}（接着）` : `${word}（${items.length} 项）`} style={allBad && !from && head.length ? { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 10px' } : undefined}>{allBad && !from && head.length > 0 && <li className="leaf-ji-lead" style={{ margin: 0 }}>{tidy('书上另外点名忌：')}</li> /* 和那一两件排在一行 */}{xs.map((x, k) => {
+            const i = from + k, prayer = x === '祈福还愿';
             // 第八轮 D8（x1、x3；F22 按 B）：宜栏里喜事、丧事不挨着——丧事排在后面，前面先标一个「丧事」
             const sangHead = kind === 'yi' && isSang(x) && i > 0 && !isSang(shown[i - 1]);
             return (
@@ -158,17 +162,28 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
               </li>
               </Fragment>
             );
-          })}{full.length > shown.length && <li><button type="button" className="leaf-more" onClick={() => setSang(true)}>{withGo(`丧事 ${full.length - shown.length} 件`)}</button></li>}</ul>
+          })}{from + xs.length === shown.length && full.length > shown.length && <li><button type="button" className="leaf-more" onClick={() => setSang(true)}>{withGo(`丧事 ${full.length - shown.length} 件`)}</button></li>}</ul>;
+  return (
+    <div className={kind === 'yi' ? 'is-yi' : 'is-ji'}>
+      {/* 第五轮 H-08：没有宜事时不再另写「宜：」，大字「宜」读屏念一次 */}
+      <i aria-hidden={items.length > 0 || undefined}>{word}</i>
+      <div>
+        {/* 第六轮 H-08：说清单列的是忌 */}
+        {lead && (kind === 'ji' || shown.length > 0) && <p className={`leaf-ji-lead${kind === 'ji' ? ' is-big' : ''}`}><EndWhole s={lead} at="，" /></p>}
+        {/* 老黄历、通胜的叫法小字跟在后面（第四轮 H-14） */}
+        {shown.length > 0 || (items.length > 0 && allBad) ? (
+          cut > 0 && list(shown.slice(0, cut), 0)
         ) : (
           // 不再写「宜：诸事平平」（第四轮 H-01、L-31：像宜一件叫「诸事平平」的事）
           none && <p className="none"><EndWhole s={none} at="；" /></p>
         )}
         {many && <p className="leaf-ji-note">{tidy(markAll!(marked))}</p>}
         {fold && (
-          <button type="button" className="leaf-more" onClick={(e) => { const box = e.currentTarget.parentElement; setAll(!all); if (all) requestAnimationFrame(() => backIntoView(box)); }} aria-expanded={all}>
+          <button ref={btn} type="button" className="leaf-more" onClick={toggle} aria-expanded={all}>
             {/* fix16 F-19：「展开全部」「33 项」都不拆开（数字和「项」之间用不断行空格），只在两段之间折行 */}{all ? '收起' : kind === 'ji' && allBad && !head.length ? <>看书上<span className="alm-nw">列了哪些<span className="go" aria-hidden="true"> ›</span></span></> /* 箭头跟着字走：字大栏窄时不单独落到下一行 */ : kind === 'ji' && items.length > 20 ? <><span className="alm-nw">别的大事</span><span className="alm-nw">也多半不宜 ›</span></> /* 第十一轮 r05-12、r16-12：「展开全部 74 项」吓人又没用 */ : <><span className="alm-nw">{head.length ? '展开全部' : '看不常办的'}</span> {items.length}{'\u00a0'}项<span className="go" aria-hidden="true"> ›</span></>}
           </button>
         )}
+        {cut < shown.length && list(shown.slice(cut), cut)}
       </div>
     </div>
   );
