@@ -206,7 +206,7 @@ describe('网页上打开看', () => {
     const kept = { next: [{ name: '交房租', date: '2027-01-05', every: true }] };
     await see('#/wode', { jia: ME, ls: { 'huangli.kept.v1': kept }, tag: '每月', act: async (c) => {
       // 每月都记的，先点「去掉」，再问一句
-      fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉交房租/.test(x.getAttribute('aria-label') ?? ''))!); await settle(c);
+      fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉：交房租/.test(x.getAttribute('aria-label') ?? ''))!); await settle(c);
       const b = [...c.querySelectorAll('button')].find((x) => txt(x) === '以后每月都不记了')!;
       expect(b.getAttribute('aria-label')).toBe('去掉每月的交房租');
       fireEvent.click(b); await settle(c);
