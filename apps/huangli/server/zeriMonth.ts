@@ -343,8 +343,10 @@ const openAt = (ev: EventId, d: string) => {
 /** 习俗定的日子一行一天：先写几点好，另择日的等级小字放后（r18-5、r33-3、D-0039）。 */
 const fixedRow = (ev: EventId, d: string, name: string, tier: string, sub = '') => `<li><a href="${pickUrl(ev, d.slice(0, 7))}&d=${d}"><b class="lab">${name}</b><span class="yd">${day(d)}<small class="hrs">${openAt(ev, d)}</small><small>${sub && `${sub}，`}另外择日看：${tier}</small></span><i aria-hidden="true">›</i></a></li>`;
 /** 祭灶页最上面：小年是定的日子，先说照常祭，再给钟点。往后两个月里没有小年的不写。 */
+/** 往后两个月里的小年：北方腊月廿三、南方廿四。 */
+export const xiaonianOf = (today: string) => Array.from({ length: 61 }, (_, i) => plus(today, i)).flatMap((d) => { const m = /腊月廿([三四])$/.exec(dayFacts(d).lunarLabel); return m ? [{ d, n: m[1] === '三' ? '北方小年' : '南方小年' }] : []; });
 export function jizaoCard(today: string): string {
-  const days = Array.from({ length: 61 }, (_, i) => plus(today, i)).flatMap((d) => { const m = /腊月廿([三四])$/.exec(dayFacts(d).lunarLabel); return m ? [{ d, n: m[1] === '三' ? '北方小年' : '南方小年' }] : []; });
+  const days = xiaonianOf(today);
   return days.length ? `<section class="card list ans"><h2>小年祭灶，照习俗来</h2><p>北方多在腊月廿三，南方多在廿四，日子是习俗定的，不用另挑。挑个好时辰就行。</p><ul class="rows">${days.map(({ d, n }) => { const t = oftenOf(d, 1, [{ e: 'jizao' }]).days[0].tiers[0]; return fixedRow('jizao', d, n, t.none ? '平' : t.tier); }).join('')}</ul></section>` : '';
 }
 

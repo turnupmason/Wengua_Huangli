@@ -14,7 +14,7 @@ import { ALIAS, EVENT_TERMS } from '../src/domain/eventSearch';
 import { rowCard } from '../src/domain/pickCard';
 import { goAnyway } from '../src/domain/calendarShare';
 import { cardPath } from './shareCard';
-import { MONTH_TOPICS, SEASON, SLOW_ANSWER, TOP_EVENTS, afterYear, dayCard, dayRow, jizaoCard, judged, lateOf, leadOf, monthOnly, monthPage, monthWindow, nearestGood, officeFirst, seasonPage, soonDay, weddingPage, yearCard, yearShown, type SeasonId } from './zeriMonth';
+import { MONTH_TOPICS, SEASON, SLOW_ANSWER, TOP_EVENTS, afterYear, dayCard, dayRow, jizaoCard, judged, lateOf, leadOf, monthOnly, monthPage, monthWindow, nearestGood, officeFirst, seasonPage, soonDay, weddingPage, xiaonianOf, yearCard, yearShown, type SeasonId } from './zeriMonth';
 
 const SITE = 'https://wengualabs.com';
 export const BASE = '/huangli/zeri';
@@ -50,7 +50,7 @@ export const pickUrl = (e: EventId, m?: string) => `${APP}#/pick?e=${e}${m ? `&m
 export type TopicPreview = {
   day: { tier: ZongTier; none?: true };
   months: ReturnType<typeof teaserOf>[];
-  /** 按事页头一张卡那天；只有 SLOW_ANSWER 里的几件才存，目录页用 */
+  /** 按事页头一张卡那天；三个月预告看不出来的才存，目录页用 */
   ans?: { date: string; tier: ZongTier };
 };
 export const topicEvents = SHOWN.map(e => e.id).filter(id => id !== 'jiaqu');
@@ -190,9 +190,9 @@ function indexMeta(): Meta {
 }
 /** 这件事是什么，照 App 的说明；出处到黄历里看。 */
 const sayOf = (ev: EventId) => EVENT_PLAIN[ev].replace(/（《.*$/, '');
-/** 目录里一件事最近哪天好：和点进去那页头一张卡同一天（三个月里都没有上吉、次吉的不写）。 */
-function nextDay(ev: EventId, p?: TopicPreview): { date: string; tier: ZongTier } | undefined {
-  if (SLOW_ANSWER.has(ev)) return p?.ans;
+/** 目录里一件事最近哪天好：和点进去那页头一张卡同一天。按三个月的预告说不准的给 undefined，快照（build-topics.ts）替它们另算好存在 ans 里。 */
+export function nextDay(ev: EventId, p?: TopicPreview): { date: string; tier: ZongTier } | undefined {
+  if (p?.ans || SLOW_ANSWER.has(ev)) return p?.ans;
   const sang = URGENT_SANG.has(ev), i = p?.months.findIndex((x) => (sang ? x.best : x.top)) ?? -1, r = p?.months[i];
   const lead = r && !sang ? leadOf<{ date: string; tier: ZongTier }>(ev, r) : undefined;
   // 修坟、寿木这类快照里不带「最早那天」：往后那个月不止一天的，点进去先写哪天这里不知道，不写
@@ -202,8 +202,8 @@ function indexBody(today: string, all?: Record<string, TopicPreview>): string {
   const gs = EVENT_GROUPS.filter((g) => g.label !== '常用');
   const row = (x: EventId, k = '') => {
     // 最上面那几件只写头一句
-    const d = nextDay(x, all?.[x]), say = sayOf(x);
-    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : esc(k ? say : say.split(/[；。]/)[0])}</span>${d ? `<span class="at"><span class="nw">${md(d.date)}</span>${seal(d.tier)}</span>` : ''}</a></li>`;
+    const nian = x === 'jizao' && all && xiaonianOf(today)[0], d = nian ? { date: nian.d } : nextDay(x, all?.[x]), say = sayOf(x); // 祭灶照小年，和点进去头一张卡一样
+    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : esc(k ? say : say.split(/[；。]/)[0])}</span>${d ? `<span class="at"><span class="nw">${md(d.date)}</span>${'tier' in d ? seal(d.tier) : '小年'}</span>` : ''}</a></li>`;
   };
   const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));

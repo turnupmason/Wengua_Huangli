@@ -8,7 +8,7 @@ import { duizhaoOf } from '../server/duizhao';
 import { gengxinPage } from '../server/gengxin';
 import { appPage } from '../server/sharePage';
 import { FUNC, TERMS, typeset } from '../server/typeset';
-import { zeriPage } from '../server/zeri';
+import { nextDay, zeriPage } from '../server/zeri';
 import { RATING_BOOKS, TIERS, type AlmanacDuizhao, type AlmanacJudgedData, type EventId } from '../src/domain/almanacShared';
 import { bookRows, bookTally } from '../src/domain/booksSay';
 import { BOOKS } from '../src/domain/dianjiBooks';
@@ -126,5 +126,17 @@ describe('过节那天分享「今日」（7.07，走查 r38h）', () => {
     expect(title('2027-02-06')).toBe('春节，拜年、走亲戚照常');
     expect(title('2027-09-15')).toBe('中秋，赏月、吃月饼、一家团圆');
     expect(title('2026-12-31')).toBe('大事另挑日子，平常事照常');
+  });
+});
+
+describe('按事看吉日目录右边那个日子（7.05）', () => {
+  const T = { tier: '上吉' as const, date: '2027-01-02' }, none = { top: 0, flat: 0 }, day = { tier: '平' as const };
+  it('快照另存的那天先用；三个月里没有好日子又没存的不乱写；祭灶照小年', () => {
+    const months = [none, none, { ...none, flat: 1, best: { date: '2027-02-17', tier: '平' } }] as never;
+    expect(nextDay('dongtu', { day, months, ans: { date: '2027-03-06', tier: '次吉' } })).toEqual({ date: '2027-03-06', tier: '次吉' });
+    const all = { jizao: { day, months, ans: T }, dongtu: { day, months, ans: { date: '2027-03-06', tier: '次吉' as const } } };
+    const t = zeriPage('/zeri/', false, new Date('2026-12-24T04:00:00Z'), undefined, all).html.replace(/<style>[^]*?<\/style>/, '').replace(/<[^>]+>/g, '');
+    expect(t).toMatch(/1月30日小年/);
+    expect(t).toMatch(/3月6日次吉/);
   });
 });
