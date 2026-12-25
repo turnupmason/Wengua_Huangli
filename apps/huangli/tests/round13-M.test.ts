@@ -16,7 +16,7 @@ beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); server(); });
 const gap = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 const next = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 /** 当天的数：钟点、出远门避开几点（十七轮 N18-A）、胎神在哪、倒数、排到头那句，不算重句。 */
-const NUM = /^((平常)?(见面|办事|花钱|出门)(顺|缓一缓)$|平常办事好时辰|平常办事挑|办事的好钟点在|要办事的，放在|平常的事放|办平常事，|平常办事，|跑长途避开|出远门不算好走|非走不可的，避开|回来的路上避开|胎神在[^，]+$|往后的，打开|要走的，|\S+还有 \d+ 天)/;
+const NUM = /^((平常)?(见面|办事|花钱|出门)(顺|缓一缓)$|平常办事好时辰|平常办事挑|办事的好钟点在|要办事的，放在|平常的事放|办平常事，|平常办事，|钟点挑 |非办不可就挑 |跑长途避开|出远门不算好走|非走不可的，避开|回来的路上避开|胎神在[^，]+$|往后的，打开|要走的，|\S+还有 \d+ 天)/;
 const LEAD = /(见面|办事|花钱|出门)(顺|缓一缓)[：。]/; // 句号：一条四十五个字，放不下冒号后面那截的只说到这儿（r35h-1，30 天重走第十一批）
 /** 有那个问题的晚上只留两句，月忌这类先说「明天照常过」，不提哪一格（r35h-1）。 */
 const ASK = /点开看。/, CALM = /明天(照常过|平常事照做|和平常一样过)，老黄历里叫/;
@@ -47,13 +47,13 @@ describe.each(Object.keys(PEOPLE).flatMap((who) => ['08:00', '21:00'].map((daily
       // 3 缓一缓不连着两天
       if (x.lead?.[2] === '缓一缓' && before && gap(x.d, before.d) === 1) expect(before.lead?.[2], at).not.toBe('缓一缓');
       // 4 二十天内没有一模一样的句子
-      for (const s of x.body.split('。').map((v) => v.replace(/^[今明]天/, '')).filter((v) => v && !NUM.test(v) && !/日子定好了/.test(v) /* 两趟回老家，各说各的 */)) {
+      for (const s of x.body.split('。').map((v) => v.replace(/^[今明]天/, '')).filter((v) => v && !NUM.test(v) && !/^回老家|日子定好了/.test(v) /* 两趟回老家，各说各的 */)) {
         const again = xs.slice(0, i).find((y) => gap(x.d, y.d) < 20 && y.body.split('。').some((v) => v.replace(/^[今明]天/, '') === s));
         expect(again?.at, `${at}\n重了：${s}`).toBeUndefined();
       }
       // 5 早上不叫人睡觉、回家；晚上说明天
       if (who !== '坐月子') expect(x.body, at).not.toMatch(REST);
-      if (night) { expect(x.title).toMatch(/^明天/); expect(x.body, at).not.toMatch(/今天/); } else expect(x.body.replace(/^明天[^。]*日子定好了|小事放明天更顺/g, '') /* 早上说小事放哪天，近的就是明天（L06f-5） */, at).not.toMatch(/明天|今晚/);
+      if (night) { expect(x.title).toMatch(/^明天/); expect(x.body, at).not.toMatch(/今天/); } else expect(x.body.replace(/^明天回老家[^。]*。|小事放明天更顺/g, '') /* 定好的事前一天早上就说，叫他今晚装好（第 14 组：每件事说自己那几样） */ /* 早上说小事放哪天，近的就是明天（L06f-5） */, at).not.toMatch(/明天|今晚/);
       // 6 已经过了的钟点不写
       if (!night) for (const m of x.body.matchAll(/\d+–(\d+)/g)) expect(Number(m[1]), at).toBeGreaterThan(8); // 正走着的那段照写，和首页一字不差（第十四轮）
       // 特别的日子

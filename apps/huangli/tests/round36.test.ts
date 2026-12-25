@@ -3,7 +3,6 @@ process.env.TZ = 'Asia/Shanghai';
 import { EVENT_LIST, showLabel, type EventId } from '../src/domain/almanacShared';
 import { homeSay, LITTLE } from '../src/domain/homeSay';
 import { early } from '../src/domain/remind';
-import { leadLine } from '../src/domain/todayLead';
 
 const on = (event: EventId, name: string, d: string) => homeSay({ days: [{ name, date: '2027-03-27', sang: false, event }] }, d, '今天')!.s;
 
@@ -19,6 +18,6 @@ describe('前一天、当天叮嘱哪句', () => {
   });
   it('提前两晚说的，不叫人今晚就备好', () => {
     expect(early('后天装门，门口先清空，墙角、地面盖好')).toBe('后天装门，要备的明天抽空办好');
-    expect(early('后天签约，日子定好了，要带的先备齐')).toBe('后天签约，日子定好了，要带的、要买的，明天备齐');
+    expect(early('后天签约，证件、合同放一起，今晚再看一遍')).toBe('后天签约，要备的明天抽空办好') /* 第 14 组：每件事说自己那几样，提前两晚的一律收成这一句 */;
   });
 });

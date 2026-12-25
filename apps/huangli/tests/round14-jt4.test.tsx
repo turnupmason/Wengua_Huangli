@@ -185,7 +185,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       const r = await today('2027-01-05', { jia });
       const sum = T(r, '.leaf-sum') + fullSum(r);
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
-      if (/理发/.test(sum)) expect(sum).toContain('理发是这天白天没有合适的时辰'); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
+      if (/理发/.test(sum)) expect(sum).toMatch(/理发是(这天白天没有合适的时辰|老书说这天不宜)/); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
       expect(T(r, '.leaf-hours')).toContain('白天没有推荐的时辰，照原来的时间就行'); // 第八轮 D3、F20：首屏先说结论；几点交节、交节以后那段都在时辰卡里（第三十三批 H4）
       expect(T(r, '.today-hours .zl-sum')).toContain('亥时（22:10–23 点，夜里，交节以后）');
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
@@ -258,7 +258,7 @@ describe('J5：冲你一重一轻——同一页同一说法', () => {
     it(`今日页 ${name}：顶上与冲煞一栏同一口径`, async () => {
       const r = await today(d, { jia, free });
       const top = T(r, '.leaf-chong-top');
-      const foot = T(r, '.leaf-foot').split('什么意思')[0]; // 冲煞一栏本身（「什么意思」里是通用解释）
+      const foot = T(r, '.today-lore .zl-item > summary').split('彭祖')[0]; // 冲煞那一行本身（点开以后是通用解释，讲什么叫正冲；第三十三批起那行整段在页面里）
       expect(T(r)).not.toMatch(/办大事宜谨慎|同属相/);
       // 冲煞一栏「天干相克、地支相冲，正冲」⇔ 顶上「正冲……古书说最要避开」；「属相相冲，不是正冲」⇔ 顶上「不是正冲，当天留意即可」
       // 2026-12-17：顶上已说冲谁、正不正冲，冲煞一栏只写冲什么、煞哪方，不再重复
@@ -430,9 +430,9 @@ describe('J4 补（第七轮 k4）：春节 2027-02-06 今日总评、日历牌�
       const tag = T(r, '.leaf-tags');
       expect(/吉利/.test(tag)).toBe(/吉利的一天/.test(sum));
       const share = await shareOf(r);
-      expect(noBig(share.split('\n')[1])).toBe(noBig(T(r, '.leaf-sum'))); // D-0042（L01-5）：页面整句换成首句＋原因，分享和页面比结论，不逐字比
+      expect(noBig(share.split('\n')[1])).toBe(noBig(sum + fullSum(r))); // 过节那天首句说节怎么过，「宜的事少」在「为什么」里（第三十三批）； D-0042（L01-5）：页面整句换成首句＋原因，分享和页面比结论，不逐字比
       if (!/吉利的一天/.test(sum)) expect(share).not.toContain('吉利的一天');
-      expect(sum).toMatch(/大事最好另挑日子/); expect(sum).not.toMatch(/理发/); // 2026-12-23：除夕到初三理发店都关着，首句不提；忌栏、格子照列
+      expect(sum).toMatch(/大年初一：拜年/); expect(share.split('\n')[1]).toMatch(/大年初一：拜年/); expect(sum).not.toMatch(/理发/); // 2026-12-23：除夕到初三理发店都关着，首句不提；忌栏、格子照列
       r.unmount();
     }, 30000);
   }

@@ -63,7 +63,7 @@ describe('一个早上一条', () => {
     const at = (hour: string) => notices({ picked: true }, NOW, { days: [], picked: [pick({ still: true, hour })] });
     const [eve, day] = at('钟点挑卯时（5–7 点，清早）');
     expect(eve.body).toMatch(/要赶早的今晚先定好闹钟/);
-    expect([day.at, day.body]).toEqual(['2027-01-23T06:00', '顺顺利利。挑好的 5–7 点，这会儿正当时。']);
+    expect([day.at, day.body]).toEqual(['2027-01-23T06:00', '不赶，慢慢来。挑好的 5–7 点，这会儿正当时。' /* 当天那句照 domain/errand.ts 一张表 */]);
     expect(at('钟点挑辰时（7–9 点，早上）')[1].at).toBe('2027-01-23T06:00');
     expect(at('钟点挑未时（13–15 点，下午）')[1].at).toBe('2027-01-23T08:00');
   });
@@ -100,7 +100,7 @@ describe('办完以后', () => {
     const at = (r: object) => Object.fromEntries(moreNotices(r, TODAY, []).map((x) => [x.title, x.at.slice(0, 10)]));
     expect(at({ picked: true })).toMatchObject({ 搬家一周了: '2026-12-27', 搬家一个月了: '2027-01-19', 今天是搬家一周年: '2027-12-20', });
     // 手术后的几条照样排，锁屏上不带名字（N20-4）
-    expect(moreNotices({ picked: true }, TODAY, []).filter((x) => x.title.startsWith('你记下的那件事，过去')).map((x) => x.at.slice(0, 10))).toEqual(['2026-12-26', '2027-01-18', '2027-03-19']);
+    expect(moreNotices({ picked: true }, TODAY, []).filter((x) => x.title.startsWith('你记下的那件事，过去')).map((x) => x.at.slice(0, 10))).toEqual(['2026-12-26', '2026-12-29', '2027-01-18', '2027-01-21', '2027-03-19', '2027-03-22'] /* 没理的隔三天再说一次（D-0047 第 126 条） */);
     setAnswer({ name: '搬家', date: '2026-12-20' }, 'moved'); // 改期了，没搬成
     expect(at({ picked: true })).not.toHaveProperty('搬家一周了');
   });

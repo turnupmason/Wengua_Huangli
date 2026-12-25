@@ -1,7 +1,7 @@
 /** 人情账（#/renqing，D-0045）：红包、随礼、谁还没回。按需加载。 */
 import { useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
-import { mdOf } from '../domain/familyDays';
+import { dayOf } from '../domain/familyDays';
 import { giftOf } from '../domain/after';
 import { addGift, byWho, dropGift, useGifts } from '../services/gifts';
 import { giftDue } from '../services/homeLine';
@@ -31,7 +31,6 @@ export function GiftsView() {
     setMsg(`记下了：${name}，${got ? '收' : '送'}${num ? ` ${num} 元` : '了礼'}。`); setWho(''); setN('');
   };
   const say = (x: (typeof rows)[number]) => [x.got && `收 ${x.got} 元`, x.gave && `送 ${x.gave} 元`, x.owe && '还没回'].filter(Boolean).join('，') || '送的是东西';
-  const yr = (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`);
   const was = rows.find((x) => x.who === name)?.list[0][1]; // 名字打出来就看得到上回多少
   return (
     <div className="home-days guonian">
@@ -42,7 +41,7 @@ export function GiftsView() {
         <div className="home-form">
           <div className="home-acts" role="group" aria-label="收的还是送的"><button type="button" aria-pressed={got} onClick={() => setGot(true)}>收到的</button><button type="button" aria-pressed={!got} onClick={() => setGot(false)}>送出的</button></div>
           <label><span>谁</span><input value={who} maxLength={12} placeholder="如：二姨、阿强" onChange={(e) => setWho(e.target.value)} /></label>
-          {was && <p>{tidyUser(`上回：${yr(was.date)}${mdOf(was.date)}，${was.what}，${was.in ? '收' : '送'}${was.n ? ` ${was.n} 元` : '了礼'}。`)}</p>}
+          {was && <p>{tidyUser(`上回：${dayOf(was.date, today)}，${was.what}，${was.in ? '收' : '送'}${was.n ? ` ${was.n} 元` : '了礼'}。`)}</p>}
           <label><span>{tidy('多少元（送\u2060东\u2060西\u2060的\u2060不\u2060用\u2060填）') /* 320 宽超大字：括号里那句整个折下去（不剩「填）」两个字单独一行），括号过 tidy 才顶得到左边线 */}</span><input value={n} inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
           <label><span>什么事</span><select value={what} onChange={(e) => setWhat(e.target.value)}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
           <label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
@@ -56,7 +55,7 @@ export function GiftsView() {
         {!shown.length && <p role="status">{tidyUser(`没有记过「${find.trim()}」。`)}</p>}
         <ul className="home-rows">{shown.map((x) => (
           <li key={x.who}><span><b>{tidyUser(x.who)}</b><small>{tidy(say(x))}</small>
-            {open === x.who && x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${yr(g.date)}${mdOf(g.date)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`删掉${mdOf(g.date)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
+            {open === x.who && x.list.map(([id, g]) => <small key={id}><span>{cutAfter(`${dayOf(g.date, today)}，${g.what}，${g.in ? '收' : '送'}${g.n ? ` ${g.n} 元` : '了礼'}`, '，').map((x, i) => <span key={i} className="nobr">{x}</span>) /* 一样一样折行，不拆成「过年红｜包」 */}</span><button type="button" aria-label={`删掉${dayOf(g.date, today)}${g.what}`} onClick={() => dropGift(id)}>删掉</button></small>)}</span>
             <button type="button" aria-expanded={open === x.who} aria-label={`${open === x.who ? '收起' : '看'}${x.who}的`} onClick={() => setOpen(open === x.who ? '' : x.who)}>{open === x.who ? '收起' : '细看'}</button></li>
         ))}</ul>
         <KeepNote />

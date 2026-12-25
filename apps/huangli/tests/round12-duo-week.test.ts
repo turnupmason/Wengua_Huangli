@@ -32,7 +32,7 @@ describe('今天和 TA', () => {
     const d = ['2026-12-24', '2026-12-25', '2026-12-26'];
     const x = duoDays([f('顺', '照常', d[0]), f('顺', '照常', d[1]), f('顺', '照常', d[2])], [f('缓一缓', '照常', d[0]), f('照常', '照常', d[1]), f('顺', '照常', d[2])]);
     expect(x).toEqual([{ d: d[1], best: false }, { d: d[2], best: true }]);
-    expect(duoAhead(x, (v) => (v === d[1] ? '明天' : '周六'))).toBe('往后几天约，明天也行，周六更好');
+    expect(duoAhead(x, (v) => (v === d[1] ? '明天' : '周六'))).toBe('往后几天约，周六最好，明天也行' /* 好的在前（r14h） */);
     expect(duoDays([f('照常', '照常', d[0])], [f('照常', '照常', d[0])])).toEqual([]);
   });
   it('坏的不认；去掉就没了', () => {
@@ -65,7 +65,7 @@ describe('记的时候那天黄历怎么说', () => {
 it('存一份、拿回来：每天顺不顺按天拼，本机记过的不动；TA 不拼', () => {
   putShun('2026-12-20', { v: 1 }); putShun('2026-12-21', { v: -1, n: '丢了伞' }); putTa({ name: '妈妈', birth: '1965-03-08' });
   const file = readKeepFile(exportAll())!;
-  expect(file.lines).toEqual(expect.arrayContaining(['每天顺不顺', '「今天和 TA」记的人']));
+  expect(file.lines).toEqual(expect.arrayContaining(['每天顺不顺', '「今天和 TA」记的妈妈']));
   localStorage.clear();
   putShun('2026-12-21', { v: 0 }); putTa({ name: '小林', birth: '1998-01-01' });
   expect(takeBack(file).ok).toBe(true);

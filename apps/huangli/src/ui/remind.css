@@ -43,6 +43,10 @@
 .remind-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-page .home-rows small { font-weight: 400; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 .app .remind-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
+/* 字大、屏窄，日子那一小段和按钮并排放不下的，按钮换到下一行靠右，不压着日子 */
+.remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) { display: flex; flex-wrap: wrap; }
+.remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) > a { flex: 1 0 min-content; }
+.remind-page .home-rows li > .mine-acts { margin-left: auto; }
 .remind-page .mine-acts { display: flex; justify-self: end; align-items: center; gap: 4px; }
 /* 办完了、改日子：要点的那颗描个边；「去掉」淡一点，不抢 */
 .app .remind-page .mine-acts :is(button, .add-cal > button) { position: relative; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; white-space: nowrap; } /* 「办完了」「放进日历」一样高、一样的字（r08h-9、r39h） */

@@ -3,7 +3,7 @@
  * 再一张八方图；《玉匣记》出行图与诸忌、鹤神、太白、日游神、日家八门、十二时都收在「展开」里。逻辑在 domain/chuxing.ts。
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { tidy, tidyWords } from '../../tidy';
+import { squeeze, tidy, tidyWords } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
 import { ZhDate } from '../../JiaCard';
 import { FANG8, MEN_JI, bestFang, chuxing, dayVerdict, facing, fangTag, goodHours, shiFang, shiSay, type Chuxing, type Fang } from '../../../domain/chuxing';
@@ -261,7 +261,7 @@ export default function ChuxingTool() {
                 <div className="dj-table">
                   <table>
                     <caption className="sr">这天八门所在方向</caption>
-                    <thead><tr><th>方向</th><th>门</th><th>{tidy('《永宁通书》')}</th></tr></thead>
+                    <thead><tr><th>方向</th><th>门</th><th style={{ whiteSpace: 'nowrap' }}>{squeeze('《永宁通书》')}</th></tr></thead>
                     <tbody>
                       {res.bamen.map((x) => <tr key={x.fang} aria-current={x.fang === ran.fang ? 'true' : undefined}><td>{tidy(x.fang === ran.fang ? <b>{tidy(x.fang)}</b> : x.fang)}</td><td>{tidy([x.men, "门"])}</td><td>{tidy(MEN_JI.has(x.men) ? '吉' : '凶')}</td></tr>)}
                     </tbody>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { icsCalendar, icsText, type IcsDay } from '../domain/ics';
+import { dayOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { tidy, tidyUser } from './tidy';
 import { calSays, hushDay, thenOf } from '../services/nextAsk';
@@ -8,6 +9,7 @@ import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
 import { HUSH, offLock } from '../domain/secret';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
+import { onDesk } from '../services/deviceZone';
 import { loadStore } from '../services/jia';
 import { withBits } from '../services/calBits';
 import { comingDates, markCal } from '../services/picked';
@@ -64,7 +66,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
-      return '在弹出的单子里选「日历」；没有的话先「存储到文件」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
+      return '在弹出的单子里选「日历」；没有的话先「存储到“文件”」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
     }
     if (inChat()) return `没能放进日历：这里打开的网页存不了文件。${TO_BROWSER}，再点一次就好。`; // 原来说「已下载」、还记成放过了，其实什么也没有
     const a = document.createElement('a');
@@ -113,7 +115,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
   return (
     <span className="add-cal">
       {says && <small>{tidyUser(says)}</small>}
-      <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(label)}</button>
+      <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(onDesk() ? label.replace('手机日历', '日历') : label)}</button>
       {msg && <small role="status">{tidy(msg)}{msg === NO_CALENDAR && <SettingsLink />}</small>}
     </span>
   );
@@ -134,7 +136,7 @@ export function keepFromUrl(url = '', name = ''): string {
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   const next = /^该理发了/.test(name); // 下回剪的，不是把这回换掉
   if (at.includes(d) || (next && at.length)) return '';
-  if (at.length) return `「今日」页倒数的还是${at.map((x) => `${Number(x.slice(5, 7))}月${Number(x.slice(8))}日`).join('、')}，要换就点「换成这天」。`;
+  if (at.length) return `「今日」页倒数的还是${at.map((x) => dayOf(x, nowClock().day)).join('、')}，要换就点「换成这天」。`;
   // 日历里叫「领证」，今日页也叫「领证」（第十一轮 r14-6）
   return fixDay(e, d, next ? undefined /* 定的是「理发」，不叫「该理发了」（r02-S、N16-13） */ : name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
 }

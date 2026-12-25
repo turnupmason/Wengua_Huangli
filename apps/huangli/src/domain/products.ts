@@ -61,20 +61,20 @@ export const PRICE_LINE = `会员 ${PRICE_SHORT}。${TRIAL_NOTE}`;
  * 实际按美元扣款，银行或卡组织按当天汇率换算，所以页面写明「以实际扣款为准」。每年核一次，改表要连 FX_DATE 一起改。
  * 汇率（1 美元约合）：人民币、港币、新币、马币、澳门币按中国外汇交易中心 2026-12-04 人民币汇率中间价折算
  * （100 美元 670.5 元；100 港元 85.596 元；100 新元 516.25 元；100 元 62.342 林吉特；100 元 120.39 澳门元）；
- * 新台币没有查到 12 月的数，暂按 2026 年 1 月台北外汇市场收盘约 31.6 元，待核。
+ * 新台币按台北外汇市场 2026-12-24 收盘 33.043（中央社 focustaiwan.tw/business/202612240012）。
  */
 export const FX_DATE = '2026-12-04';
 const FX: Record<string, { name: string; sign: string; rate: number }> = {
   CN: { name: '人民币', sign: '¥', rate: 6.705 },
   HK: { name: '港币', sign: 'HK$', rate: 7.833 },
   MO: { name: '澳门币', sign: 'MOP$', rate: 8.072 },
-  TW: { name: '新台币', sign: 'NT$', rate: 31.6 },
+  TW: { name: '新台币', sign: 'NT$', rate: 33.04 },
   SG: { name: '新币', sign: 'S$', rate: 1.299 },
   MY: { name: '马币（令吉）', sign: 'RM', rate: 4.18 },
-  // 第四轮 D-09（u4）：加元、澳元、英镑。约数，没有查到 2026 年 12 月的数，待核
-  CA: { name: '加元', sign: 'CA$', rate: 1.38 },
-  AU: { name: '澳元', sign: 'A$', rate: 1.53 },
-  GB: { name: '英镑', sign: '£', rate: 0.75 },
+  // 第四轮 D-09（u4）：加元、澳元、英镑，按 x-rates.com 2026-12-25 的市场价 1.434、1.534、0.782
+  CA: { name: '加元', sign: 'CA$', rate: 1.434 },
+  AU: { name: '澳元', sign: 'A$', rate: 1.534 },
+  GB: { name: '英镑', sign: '£', rate: 0.782 },
 };
 /**
  * 第四轮 D-09：先按所在时区认地区（人在厦门用繁体界面也给人民币，k21；住温哥华给加元，u4），认不出再看浏览器语言。

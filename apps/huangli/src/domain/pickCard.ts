@@ -1,7 +1,7 @@
 // 选日子免费结论卡：几行能点的日子，第一行永远是等级最高里最早的一天。只排行，不碰判定；页面和测试同用。
 import { bjLocal } from './almanacShared';
 import { goAnyway, ZANG_EV } from './calendarShare';
-import { bigAvoid, weekOf } from './familyDays';
+import { bigAvoid, weekOf, yearOf } from './familyDays';
 import { LITTLE } from './homeSay';
 import { isEve, yearEnd, type Near } from './nearBest';
 import { MINNAN_ONLY } from './plain';
@@ -148,7 +148,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (o.first) rows.sort((a, b) => Number(b.day.date === o.first) - Number(a.day.date === o.first));
   // 前面有一天因俗忌让开的，在最近那天下面照实说（r11-B1：7 月页说最近是明年 1 月，8 月页又有好日子）
   const v = o.must && isEve(yr?.over?.date ?? '2000-01-01') ? undefined : yr?.over, at = v && !o.kidMark && v.date.slice(0, 7) !== o.month ? rows.find((r) => r.day.date > v.date && good(r.day)) : undefined;
-  if (at) at.note = `更早的 ${v!.date.slice(0, 4) === o.today.slice(0, 4) || v!.date.slice(0, 4) === at.day.date.slice(0, 4) ? '' : `${v!.date.slice(0, 4)}年`}${Number(v!.date.slice(5, 7))}月${Number(v!.date.slice(8))}日（${weekOf(v!.date)}）${v!.tier === at.day.tier ? '也' : ''}是${v!.tier}，${/闽台/.test(v!.sj) ? MINNAN_ONLY /* 「披麻日」这类名字在「为什么」里（14g-D） */ : `逢${v!.sj.replace(/^农历七月（鬼月）$/, '农历七月，民间多不办喜事').replace(/（[^）]*）/g, '')}，不讲究的也能用`}`;
+  if (at) at.note = `更早的 ${yearOf(v!.date, o.today)}${Number(v!.date.slice(5, 7))}月${Number(v!.date.slice(8))}日（${weekOf(v!.date)}）${v!.tier === at.day.tier ? '也' : ''}是${v!.tier}，${/闽台/.test(v!.sj) ? MINNAN_ONLY /* 「披麻日」这类名字在「为什么」里（14g-D） */ : `逢${v!.sj.replace(/^农历七月（鬼月）$/, '农历七月，民间多不办喜事').replace(/（[^）]*）/g, '')}，不讲究的也能用`}`;
   // 这个月更早的好日子没推的（元旦师傅放假、冲他），说一声：天数里算了它，不说就像漏了（N24g-4）
   const p = t.passed, pr = p && o.skipWhy?.(p.date) ? rows.find((r) => r.day.date === t.lead?.date && !r.note) : undefined;
   if (pr) pr.note = `更早的 ${Number(p!.date.slice(5, 7))}月${Number(p!.date.slice(8))}日（${weekOf(p!.date)}）${p!.tier === pr.day.tier ? '也' : ''}是${p!.tier}，${o.skipWhy!(p!.date)}`;

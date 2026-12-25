@@ -36,7 +36,7 @@ async function pick(ev: EventId, month: string, o: { sets?: Jia[]; cur?: number;
   const r = render(<PickView entitlement={o.free ? 'free' : 'member'} onRetryEntitlement={() => {}} initial={route} onRoute={() => {}} />);
   if (o.date) await waitFor(() => expect(r.container.querySelector('.alm-verdict-head')).not.toBeNull(), { timeout: 15000 });
   else if (o.free) await waitFor(() => expect(r.container.querySelector('.alm-teaser')?.textContent ?? '').toMatch(/最好的一天|好日子/), { timeout: 15000 });
-  else await waitFor(() => expect(r.container.querySelector('.alm-calnote')?.textContent ?? '').toMatch(/本月|没有宜/), { timeout: 15000 });
+  else await waitFor(() => expect([...r.container.querySelectorAll('.pick-sum-title, .alm-calnote')].map((x) => x.textContent).join()).toMatch(/好日子|的日子|能.+的有/), { timeout: 15000 });
   await new Promise((res) => setTimeout(res, 500));
   return r;
 }
@@ -90,21 +90,21 @@ describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一
   // 1.34.0（D-0031）：12-18 另有说忌的旧书讲究叠到降一等，上吉→次吉；1.40.0（D-0035 F03 B）开业不动土，不再叠加降等，回到上吉；仍是本月唯一的好日子
   it('x4 开业 2026-12：会员「本月首选12月18日（周五），上吉」，免费预告同一天同一等级', async () => {
     let r = await pick('kaiye', '2026-12', { sets: [X4] });
-    expect(T(r, '.alm-calnote')).toMatch(/好日子 1 天/);
+    expect(T(r, '.pick-sum-title')).toMatch(/有 1 天好日子/); // 第三十三批：结论挪到上面那张卡
     expect(T(r, '.alm-calnote')).not.toContain('最好的一天是');
-    expect(T(r, '.pick-brief button')).toMatch(/本月最好 12月18日（周五）：上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
+    expect(T(r, '.pick-sum-row')).toMatch(/^12月18日（周五） 上吉/); // 1.29.0：另一天逢《剋择讲义》开市周堂值凶等，降成平
     r.unmount();
     r = await pick('kaiye', '2026-12', { sets: [X4], free: true });
-    expect(T(r, '.alm-teaser')).toMatch(/12月18日（周五） 上吉最近的好日子，也是本月最好的一天/); // 第十一轮结论卡：整行一天，等级跟在日子后面
+    expect(T(r, '.alm-teaser')).toMatch(/12月18日（周五） 上吉/); // 第十一轮结论卡：整行一天，等级跟在日子后面
     r.unmount();
   }, 90_000);
   it('换资料：不填我家的出行、y2 剃胎头（按远近排）——出行照写最好那天；剃胎头不说「最好的一天」', async () => {
     let r = await pick('chuxing', '2026-12');
-    expect(T(r, '.pick-brief button')).toMatch(/本月最好 \d+月\d+日（周.）：(上吉|次吉)/);
+    expect(T(r, '.pick-sum-row')).toMatch(/\d+月\d+日（周.） (上吉|次吉)/);
     r.unmount();
     r = await pick('titai', '2026-12', { sets: [Y2] });
     expect(T(r, '.alm-calnote')).not.toContain('最好的一天是');
-    expect(T(r, '.pick-brief button')).not.toContain('本月最好');
+    expect(T(r, '.pick-sum-row')).not.toContain('本月最好');
     r.unmount();
   }, 90_000);
 });

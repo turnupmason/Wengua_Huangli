@@ -151,6 +151,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   else if (pair(shx.chong, mz, fz)) add('属相合婚', BOOK, maleKeFemale ? '中' : '凶', sxAbout, `${both}，两个生肖「六冲」，书中说最不稳定，清代北京的命馆遇到属相冲的一般不给合婚。${maleKeFemale ? '不过男方生肖五行克女方，按书中的补充，这种冲不算忌。' : ''}`, `属${ANIMAL[mz]}配属${ANIMAL[fz]}，生肖相冲${maleKeFemale ? '，但按书中补充不算忌' : ''}`, sxJie);
   else if (pair(shx.hai, mz, fz)) add('属相合婚', BOOK, maleKeFemale ? '中' : '凶', sxAbout, `${both}，两个生肖「六害」，容易互相妨碍，书中列为忌。${maleKeFemale ? '不过男方生肖五行克女方，按书中的补充不算忌。' : ''}`, `属${ANIMAL[mz]}配属${ANIMAL[fz]}，生肖相害${maleKeFemale ? '，但按书中补充不算忌' : ''}`, sxJie);
   else if (pair(['丑戌'], mz, fz)) add('属相合婚', BOOK, '凶', sxAbout, `${both}，牛与狗「相刑」，书中列为忌。`, '属牛配属狗，生肖相刑', sxJie);
+  // 三合（猴鼠龙等）民间说合得来，这部书讲属相合婚没列，只写明，不改这一项的结论
+  else if (mz !== fz && ['申子辰', '亥卯未', '寅午戌', '巳酉丑'].some((x) => x.includes(mz) && x.includes(fz))) add('属相合婚', BOOK, '中', sxAbout, `${both}，两个生肖是「三合」，民间说合得来；这部书讲属相合婚没列三合，这一项按平常算，没有妨碍。`, `属${ANIMAL[mz]}配属${ANIMAL[fz]}，民间说三合，书里没列，算平常`);
   else add('属相合婚', BOOK, '中', sxAbout, `${both}，两个生肖既不相合，也不相冲、相害、相刑，属于平常的配合，这一项没有妨碍。`, `属${ANIMAL[mz]}配属${ANIMAL[fz]}，不合不冲，平常`);
 
   // 3. 吕才九宫
@@ -221,7 +223,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const dayClash = CHONG(M.day[1]) === F.day[1];
   const monthClash = CHONG(M.month[1]) === F.month[1];
   const bad = dayClash || monthClash;
-  if (GANHE.some((s) => s.includes(M.day[0]) && s.includes(F.day[0]) && M.day[0] !== F.day[0])) rel.push(`两人的日干 ${M.day[0]}、${F.day[0]} 正好「五合」，书中称为最理想的日干搭配之一`);
+  if (GANHE.some((s) => s.includes(M.day[0]) && s.includes(F.day[0]) && M.day[0] !== F.day[0])) rel.push(`两人的日干 ${M.day[0]}、${F.day[0]} 正好「五合」，书中排在日干搭配的第二好`);
   if (dayClash) {
     rel.push(`两人的日支 ${M.day[1]}、${F.day[1]} 相冲。日支是「夫妻宫」，相冲表示夫妻宫受冲，书中认为不利`);
   }
@@ -237,7 +239,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   if (GANCHONG.some((s) => s.includes(M.day[0]) && s.includes(F.day[0]) && M.day[0] !== F.day[0])) also.push(`两人的日干 ${M.day[0]}、${F.day[0]} 天干相冲（${GAN_WX[ga]}与${GAN_WX[gb]}相克），书中说两人八字冲克多的，相处容易不愉快；只这一处，不算凶`);
   if (ga >> 1 === gb >> 1 && ga !== gb) also.push(`两人的日干 ${M.day[0]}、${F.day[0]} 同属${GAN_WX[ga]}、一阴一阳，书中说日干这样配机缘最大`);
   const hb = BANHE.find((s) => s.includes(M.day[1]) && s.includes(F.day[1]) && M.day[1] !== F.day[1]);
-  if (hb) also.push(`两人的日支 ${M.day[1]}、${F.day[1]} 是三合里的「半合」（合${BANHE_WX[hb]}），力量比六合弱，也算相合之处`);
+  if (hb) also.push(`两人的日支 ${M.day[1]}、${F.day[1]} 是三合里的「半合」（合${BANHE_WX[hb]}），也算相合之处`);
   const neg = also.filter((x) => x.includes('相冲')).length;
   const pos = also.length - neg;
   add('八字对看', BOOK, bad ? '凶' : rel.length ? '吉' : '中',

@@ -2,10 +2,14 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
+import { docsFiles } from '../scripts/docsFiles';
 import { eventMonth } from '../server/almanac';
+import { buildIndex } from '../server/knowledge';
 import { EVENT_GROUPS, PICK_COUNT, RATING_BOOKS, tierOf, type EventId } from '../src/domain/almanacShared';
+import { ORIGINAL_BOOKS } from '../src/domain/dianji';
 import { toFan } from '../src/domain/fanti';
 import { HUANGLI_PRODUCTS } from '../src/domain/products';
+import { TOOL_COUNT } from '../src/ui/AccountSheet';
 
 /** App Store 商店页（docs/ios/APP_STORE.md）、配图（docs/ios/store-shots.cjs、e2e/ios-store/scenes.cjs）、发帖稿里写死的字数、例子、数字，都要和程序一致。 */
 const read = (f: string) => readFileSync(resolve(__dirname, '../../..', f), 'utf8').replace(/\r\n/g, '\n');
@@ -75,4 +79,15 @@ it('件数、书数、价钱、试用天数照程序；不写不该写的话', (
   expect(posts).toContain(`分 ${EVENT_GROUPS.length} 类`);
   const shown = [...LANGS.flatMap((l) => field(l).map((x) => x.text)), ...COPY.flatMap((c) => c.t)].join('\n');
   for (const w of ['运势', '運勢', '算命', '改运', '灵验', '保证', '第一名', '最准', '必定', '幸运', '底本', '规则集', '●', '◎', '□', '梅花']) expect(shown, w).not.toContain(w);
+});
+
+it('典籍部数、有原文的部数、推算项数照程序', async () => {
+  const books = (await buildIndex(docsFiles)).index.fields.flatMap((f) => f.books), orig = books.filter((b) => ORIGINAL_BOOKS[b.id]).length;
+  expect(field('简体中文')[4].text).toContain(`收了 ${books.length} 部书`);
+  expect(COPY.flatMap((c) => c.t)).toContain(`${books.length} 部书讲给你听`);
+  expect(posts).toContain(`${books.length} 部典籍里 ${orig} 部有原文`);
+  // iPhone 首版比网页少三项（小六壬、眼跳耳鸣占、解梦），文案写「十几样」；多到二十项要改字
+  expect(field('简体中文')[4].text).toContain('十几样推算');
+  expect(TOOL_COUNT - 3).toBeGreaterThan(10);
+  expect(TOOL_COUNT - 3).toBeLessThan(20);
 });
