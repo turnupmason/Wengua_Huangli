@@ -65,7 +65,8 @@ export function PrepList({ name, event, date, today, brief, onTick }: { name: st
   const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
   // 已经过了那个时候的写「尽快办」（p16-L4：还剩 31 天，写着「提前一个半月」）
   const late = ([h, xs, at]: ReturnType<typeof stagesOf>[number]) => [/^提前/.test(h) && n < at - 7 ? '尽快办' : h, xs] as const;
-  const far = n > 7 ? stagesOf(p).slice(0, -2).map(late) : [];
+  // 连着两段都过了时候的，合成一个「尽快办」，不写两遍
+  const far = n > 7 ? stagesOf(p).slice(0, -2).map(late).reduce<(readonly [string, readonly string[]])[]>((a, [h, xs]) => (a.at(-1)?.[0] === h ? [...a.slice(0, -1), [h, [...a.at(-1)![1], ...xs]]] : [...a, [h, xs]]), []) : [];
   return (
     <div className="next-prep">
       {(n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
