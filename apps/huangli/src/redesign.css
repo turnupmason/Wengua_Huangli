@@ -267,11 +267,11 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   list-style: none; display: flex; align-items: center; gap: 0; min-height: 44px; cursor: pointer; /* 2026-12-17：标题文字分成几块时中间不留空（「另外 3 天 为什么」） */
   color: var(--mo); font: 400 var(--fs-md)/1.5 var(--sn);
 }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings, .zl-rest) > summary::-webkit-details-marker { display: none; }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings, .zl-rest) > summary::after {
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .alm-infoline, .dj-tool-head > details, .zone-settings, .zl-rest) > summary::-webkit-details-marker { display: none; }
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .alm-infoline, .dj-tool-head > details, .zone-settings, .zl-rest) > summary::after {
   content: '›'; margin-left: auto; padding-left: 8px; transform-origin: calc(50% + 4px) 50%; /* 绕字转，不绕连内边距的框转，不然展开后低一截 */ color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s;
 }
-.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .dj-tool-head > details, .zone-settings, .zl-rest)[open] > summary::after { transform: rotate(90deg); }
+.app :is(details.dj-about, .alm-more, .zl-hmore, .alm-orig, .alm-rank-rule, .alm-rank-behind, .alm-why-all, .leaf-foot-more, .alm-elders, .alm-infoline, .dj-tool-head > details, .zone-settings, .zl-rest)[open] > summary::after { transform: rotate(90deg); }
 .app .alm-rank > :is(.alm-rank-behind, .alm-rank-rule) { border-top: 1px solid var(--rule); }
 .app .alm-rank-sep { display: none; }
 @media (prefers-reduced-motion: reduce) { .app summary::after { transition: none; } }
@@ -1030,10 +1030,6 @@ html { text-spacing-trim: space-all; }
 @media (min-width: 681px) { .app .alm-couple { grid-template-columns: repeat(2, minmax(0, 15em)); justify-content: start; } }
 /* 婚嫁「怎么挑、大利月…」折叠画成和输入框一样的大框，像文本框：去框，行尾 ›，和别的折叠行一样 */
 .app .alm-couple > details.alm-hun-more { padding: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
-.app .alm-couple > details.alm-hun-more > summary { list-style: none; gap: 8px; }
-.app .alm-couple > details.alm-hun-more > summary::-webkit-details-marker { display: none; }
-.app .alm-couple > details.alm-hun-more > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); transition: transform .15s; }
-.app .alm-couple > details.alm-hun-more[open] > summary::after { transform: rotate(90deg); }
 /* 婚嫁「送亲的人：…」夹在两张卡之间的第三种框：去框成一行提示，上下间距和卡间距一致 */
 .app .alm-pick > p.alm-infoline { margin: 12px 0 0; padding: 0; border: 0; background: none; font-size: var(--fs-sm); }
 /* 「这个月最该避开的一天」排在卡里第一行时，上分隔线贴着卡边成双线 */

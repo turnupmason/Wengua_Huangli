@@ -299,3 +299,31 @@ describe('9.07 繁体：一简对多繁，照意思转', () => {
     for (const [a, b] of [['染发', '染髮'], ['复诊', '複診'], ['周岁', '週歲'], ['剪彩', '剪綵'], ['汤面', '湯麵']]) expect(toJian(b)).toBe(a);
   });
 });
+
+describe('第二轮：D-0047 第 152 条定下的四样', () => {
+  it('腊日补一句《玉匣记》的王侯腊；《玉匣记》稿子上确是十二月初八', () => {
+    expect(src('domain/dayMore.ts')).toContain('《玉匣记》把王侯腊写在十二月初八。');
+    expect(doc('dianji/B018.md')).toMatch(/王侯腊[^\n]*十二月初八|十二月初八[^\n]*王侯腊/);
+  });
+  it('天火、天医、飞廉写明这里按哪部书；说法和那部书的表对得上', () => {
+    for (const n of ['天火', '天医']) expect(shenPlain(n)).toContain('几部书排法不同，这里按《协纪辨方书》');
+    expect(say('这天是飞廉日：原文说忌，只提醒')).toBe('这天是飞廉日，《玉匣记》说不宜（几部书排法不同，这里按《六壬大全》）');
+    const liuren = /\| 飞廉 \| — \| ([^\n]+) \|/.exec(doc('dianji/B045-表.md'))![1].replace(/[ |]/g, '');
+    expect(readFileSync('server/yuxiaji.ts', 'utf8')).toContain(`'${liuren}'[m] === f.zhi && '这天是飞廉日`);
+  });
+  it('四绿不写「平」，写书上没说好坏；皇历来历写明是通行的说法', () => {
+    for (const f of ['src/domain/leafExplain.ts', 'server/today-extra.ts']) expect(readFileSync(f, 'utf8')).not.toMatch(/四绿为平|平星|平常的星/);
+    expect(src('domain/commonAsk.ts')).toContain('通行的说法是：历书从前由朝廷颁发');
+  });
+});
+
+describe('第二轮：典籍页面不说「印错的字」「改正」', () => {
+  const pages = readdirSync('../../docs/dianji').filter((f) => f.endsWith('.md'));
+  it('印误只剩一句「书里……印作……，照……是……」', () => {
+    const bad: string[] = [];
+    // B097 的「（某疑为某）」是 D-0020 定的旁注，不在此列
+    for (const f of pages.filter((x) => !x.startsWith('B097')))
+      doc(`dianji/${f}`).split('\n').forEach((l, i) => { if (/是印错的字|原书[^。；]{0,12}印作|原印|校改|校勘|书漏印|疑为「|照原书[^。]{0,6}改正|书中印作|原文如此/.test(l)) bad.push(`${f}:${i + 1}`); });
+    expect(bad).toEqual([]);
+  });
+});
