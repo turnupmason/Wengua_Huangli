@@ -90,7 +90,7 @@ function lowWhy(z: NonNullable<AlmanacJudgedData['zonghe']>): string {
   const by = z.no.includes('协纪辨方书') ? /^协纪宜忌等第：\S+?（(.+)）$/.exec(z.why.find((w) => w.startsWith('协纪宜忌等第')) ?? '')?.[1] : '';
   if (by === '诸事不宜') return '老黄历把这天排在最末一等，说诸事不宜';
   const hit = by?.split('、').map((n) => [n, shenPlain(n)]).find(([, s]) => s.includes('忌'));
-  return hit ? `这天逢「${hit[0]}」，老说法${hit[1]}` : '';
+  return hit ? `这天逢「${hit[0]}」，老说法${hit[1].replace(/^古书说|（几部书[^）]*）$/g, '')}` : '';
 }
 /** 一天只说一条最要紧的（几天比一比用）。 */
 export const dayReason = (j: AlmanacJudgedData, o: Opts = {}): string => (o.cert ? noInlaw : String)(reasonOf(j, o));

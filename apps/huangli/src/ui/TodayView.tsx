@@ -834,7 +834,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           // 2026-12-17：总评第一句已说的节俗（清明「扫墓祭祖、踏青」）这里不再说一遍，只说别的
           const rest = jiesuRest(s.rows, leafNow?.date === date ? [leafNow.festival ?? '', leafNow.jieqi ?? ''] : [] /* 撕页还没到：整行照说，同 s.now */, mournYear(date));
           const kai = leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '大事多半不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : '';
-          return rest || kai ? <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, rest, kai])}</p> : null;
+          return rest || kai ? <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, rest, rest && !/^圣诞节/.test(rest) && '这是通行的说法，各地不一。' /* D-0047 第 152 条 */, kai])}</p> : null;
         })}
         {leafNow?.date === date && folkLow(home, leafNow.lunarLabel) && <p className="today-jiesu">{tidy([<b>节俗</b>, folkLead(leafNow.lunarLabel)])}</p>}
       </div>

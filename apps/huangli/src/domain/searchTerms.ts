@@ -151,7 +151,7 @@ export function termAnswer(q: string, now: Date): TermAnswer | null {
   if (/^地母经$|^年景诗?$/.test(w)) return { say: '地母经是旧时通书都附的一首诗，每年一首，说这一年庄稼、蚕桑、雨水好不好。', go: [NIAN, link('地母经', 'B064', '《太岁地母经》是什么')] };
   // 「值日的吉神、凶神」名单、理由里用到的神煞名：半句话说清，再到典籍里查
   const known = (x: string) => !shenPlain(x).startsWith('书上只列名字'), n = known(w) ? w : w.replace(/日$/, '');
-  if (!SHEN_OFF.includes(w) && known(n)) return { say: `「${n}」是通书上每天列的神名，书上说：${shenPlain(n)}。只管专门挑日子办的事，平常过日子不用管。`, at: `shen:${n}`, go: [search(n), TODAY] };
+  if (!SHEN_OFF.includes(w) && known(n)) return { say: `「${n}」是通书上每天列的神名，书上说：${shenPlain(n).replace(/^古书说/, '')}。只管专门挑日子办的事，平常过日子不用管。`, at: `shen:${n}`, go: [search(n), TODAY] };
   const gloss = GLOSS[n] ?? (/^长星$|^短星$/.test(n) ? GLOSS.长短星 : '');
   if (gloss) return { say: `「${n}」是老书里的一种日子：${gloss}。只管专门挑日子办的事，平常过日子不用管。`, go: [search(n), TODAY] };
   return null;
