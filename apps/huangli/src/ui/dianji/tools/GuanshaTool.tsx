@@ -156,7 +156,7 @@ export default function GuanshaTool() {
               say={say}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
-                res.bz.tZhi ? ['出生时刻', <>{PERIOD[res.bz.tZhi].split(/(?=（)/).map((x, i) => (i ? <span key={i} className="alm-nw">{x}</span> : x)) /* 括号里的不拆：320 宽超大字折成「下／午）」 */}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
+                res.bz.tZhi ? ['出生时刻', <>{tidy(PERIOD[res.bz.tZhi])}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />
             {hits.length > 0 && (

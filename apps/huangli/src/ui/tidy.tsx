@@ -61,12 +61,19 @@ const stick = (prev: ReactNode, pad: ReactNode): ReactElement | null => {
   const xs = Children.toArray(prev.props.children), z = stick(xs.pop(), pad);
   return z && cloneElement(prev, undefined, xs, z);
 };
+/** 一块打头的那半格，和去掉它以后剩下的（「29日｜（落在…」：后一块是散字，半格包在里头）。 */
+const headPad = (n: ReactNode): [ReactNode, ReactNode] => {
+  if (isSpan(n, 'zw zh')) return [n, null];
+  if (!isValidElement<{ children?: ReactNode }>(n) || n.type !== Fragment) return [null, n];
+  const xs = Children.toArray(n.props.children), [pad, rest] = headPad(xs[0]);
+  return pad ? [pad, cloneElement(n, undefined, rest, ...xs.slice(1))] : [null, n];
+};
 export function tuck(nodes: ReactNode[]): ReactNode[] {
   const out: ReactNode[] = [];
   for (const n of nodes) {
     if (n === '' || n == null) continue;
-    const z = isSpan(n, 'zw zh') ? stick(out[out.length - 1], n) : null;
-    if (z) out[out.length - 1] = z; else out.push(n);
+    const [pad, rest] = headPad(n), z = pad && stick(out[out.length - 1], pad);
+    if (z) { out[out.length - 1] = z; if (rest) out.push(rest); } else out.push(n);
   }
   return out;
 }
@@ -116,7 +123,7 @@ function numNw(t: string, at: number): ReactNode[] {
 /** 句尾带「›」的按钮：箭头和最后三个字不拆开，不单独掉到下一行（N14-新6）。弹性盒里箭头自占一格的（.fm-daily、.keep-line、.go-rows）别用它：一句话会被拆成几格。 */
 /** 末尾三个字；正好切在数字中间的（「还有 10 天」），整个数字一起带上（N15f-1）。 */
 const goTail = (s: string) => { let n = 3; while (/\d/.test(s.at(-n) ?? '') && /[\d–]/.test(s.at(-n - 1) ?? '')) n++; const cut = s.length - n, hit = [...s.matchAll(TOKEN)].find((m) => m.index < cut && cut < m.index + m[0].length && s.length - m.index <= 10); /* 切在「还有 43 天」「日子」中间的，整个词都跟着箭头走 */ return hit ? hit.index - s.length : -n; };
-export const withGo = (s: string): ReactNode => { const k = goTail(s), sm = sqMarks(s.slice(k), s.length > -k); return <>{tidy(s.slice(0, k).replace(/ $/, '\u00a0')) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}{sqPad(sm, 0) /* 「（周三） ›」整块不拆的，补的半格放块外面，同 Nw */}<span className="alm-nw">{sqPiece(s.slice(k), 0, sm, true)}<span className="go" aria-hidden="true"> ›</span></span></>; };
+export const withGo = (s: string): ReactNode => { const k = goTail(s), sm = sqMarks(s.slice(k), s.length > -k); return <>{tidy(s.slice(0, k).replace(/ $/, '\u00a0'), hasWord(s.slice(0, k)) ? 2 : 6) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}{sqPad(sm, 0) /* 「（周三） ›」整块不拆的，补的半格放块外面，同 Nw */}<span className="alm-nw">{sqPiece(s.slice(k), 0, sm, true)}<span className="go" aria-hidden="true"> ›</span></span></>; };
 /** 只收标点、不管断行（短于 min 的字、不过 tidy 断行的地方用）。 */
 /** 不拆的块不以空格打头：块开头的空格留在块外面。推算结果里 `.alm-nw` 是行内块，块首的空格会被吃掉（「还有 12 天」成了「还有12 天」；第三十批第 3 组报）。 */
 const lead0 = (s: string) => s.length - s.trimStart().length;
@@ -192,7 +199,9 @@ export function tidy(text: ReactNode, min = 6, mid: boolean | string = false, ne
   if (Array.isArray(text)) { // 文字夹着链接、加粗等：只处理最后一段连着的文字（2026-12-16）
     const xs = text.filter((x) => x !== null && x !== undefined && typeof x !== 'boolean').map((x) => (typeof x === 'string' ? say1(x) : x))
       // 挨着的文字先并成一段再处理：分开包的话，放在 flex 里会成两块（「办「婚嫁　」挑哪个时辰」）
-      .reduce<ReactNode[]>((a, x) => { const p = a.at(-1), str = (v: ReactNode) => typeof v === 'string' || typeof v === 'number'; if (a.length && str(p) && str(x)) a[a.length - 1] = `${p}${x}`; else a.push(x); return a; }, []);
+      .reduce<ReactNode[]>((a, x) => { const p = a.at(-1), str = (v: ReactNode) => typeof v === 'string' || typeof v === 'number'; if (a.length && str(p) && str(x)) a[a.length - 1] = `${p}${x}`; else a.push(x); return a; }, [])
+      // 链接、按钮的字以「）」收尾，后面紧跟逗号、句号（「1月1日（周五，次吉）」，那天…）：右半格收掉，和写在一句里一样
+      .map((x, k, a) => (isValidElement<{ children?: ReactNode }>(x) && (x.type === 'a' || x.type === 'button') && typeof x.props.children === 'string' && /[）」』》]$/.test(x.props.children) && /^[，。、；：]/.test(edge(a[k + 1]) ?? '') ? cloneElement(x, undefined, <>{x.props.children.slice(0, -1)}<span className="pq-r">{x.props.children.slice(-1)}</span></>) : x));
     let i = xs.length;
     while (i > 0 && (typeof xs[i - 1] === 'string' || typeof xs[i - 1] === 'number')) i--;
     const tail = xs.slice(i).join('');

@@ -18,6 +18,7 @@ import { askKindOf } from '../src/domain/xiaoliuren';
 import { bookLinks } from '../src/ui/dianji/answer';
 import Tools from '../src/ui/dianji/Tools';
 import { drafts } from '../src/ui/dianji/toolKit';
+import { ShunCard } from '../src/ui/ShunCard';
 import { tidy } from '../src/ui/tidy';
 import { menglinRes } from './menglinStub';
 
@@ -393,4 +394,30 @@ describe('从结果点出去再返回（第 3 组：原来填的还在、结果�
     open('anzao');
     expect(document.querySelector('.dj-ans')).toBeNull();
   }, 30000);
+});
+
+it('过得顺不顺点过以后，给一行记梦；停在写梦的框，不跳过它', async () => {
+  at('2026-12-24T20:30');
+  localStorage.setItem('huangli.shun.v1', JSON.stringify({ '2026-12-24': { v: 1 } }));
+  const { container: c } = render(<ShunCard />);
+  const a = [...c.querySelectorAll('a')].find((x) => /昨晚做了梦/.test(x.textContent!))!;
+  expect(a.getAttribute('href')).toBe('#/tuisuan/jiemeng'); // 带 my=1 的会滚到「我的梦」清单，越过写的那一格
+  localStorage.clear();
+  cleanup();
+  expect(render(<ShunCard />).container.textContent).not.toContain('昨晚做了梦');
+});
+
+it('括号前的半格跟着前一块；按钮以「）」收尾、后面接逗号的，右半格也收', () => {
+  const { container: c } = render(<p>{tidy('这一周对你顺的日子：今天、12月26日、28日、29日（落在「安」「成」位）；今天宜收拾屋子。')}<i>{tidy(['最好的是', <button key="b">1月1日（周五，次吉）</button>, '，那天签约挑巳时。'])}</i></p>);
+  const pad = [...c.querySelectorAll('.pq-l')].find((x) => x.textContent === '（')!.previousElementSibling!;
+  expect(pad.className).toBe('alm-nw'); // 单放的话半格折到下一行行首，括号顶不到左边线
+  expect(pad.lastElementChild!.className).toBe('zw zh');
+  expect(c.querySelector('button')!.lastElementChild!.className).toBe('pq-r');
+  expect(c.querySelector('button')!.textContent).toBe('1月1日（周五，次吉）');
+});
+
+it('合婚保存或打印：纸上顺着排，不用格子（Chrome 跨页算错高度，标题盖住上一段）', () => {
+  const print = src('src/ui/dianji/toolResults.css').split('@media print').slice(1).join('');
+  expect(print).toContain('.app :is(.dj-toolpage, .dj-tool, .dj-tool .dj-result) { display: block; }');
+  expect(print).toContain('.app .dj-more2[open] > summary::after { content: none; }');
 });

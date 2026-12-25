@@ -128,6 +128,7 @@ export default function XiaoliurenTool() {
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课。'} />}
+        {(help || unsure) && <Spend free key={JSON.stringify(ran)} input={ran} />}
         {unsure && <>
           <p><b>{tidyUser(`你说的「${unsure}」，是事情太多，还是人很难受？`)}</b></p>
           <CrisisHelp head="要是人很难受，别一个人扛着。" />
