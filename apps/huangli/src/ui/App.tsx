@@ -163,14 +163,14 @@ export function parseRoute(hash: string, today = nowClock().day): Route {
         ...(q.get('lz') && e === 'jiaqu' ? { cert: q.get('lz') === '1' } : {}), // 官网「领证」进来的（r15-11），只列工作日；0 是婚礼（两件都放着的，点哪件开哪件）
         bride: ZHI.has(q.get('b') ?? '') ? q.get('b')! : '',
         groom: ZHI.has(q.get('g') ?? '') ? q.get('g')! : '',
-        ...(q.get('p') ? { place: q.get('p')!.slice(0, 40) } : {}),
+        ...(q.get('p') ? { place: [...q.get('p')!].slice(0, 40).join('') } : {}),
         // 为谁办（第四轮 E-16、B-15、B-23）：孩子的出生年干支，或 self（一个人）、丈夫、妻子；长辈已不在（B-29）。刷新、分享不丢
         // 第五轮 E-32：同一年生的第二个孩子后面带序号（如「丙午2」）
         ...(/^([甲乙丙丁戊己庚辛壬癸]?[子丑寅卯辰巳午未申酉戌亥][2-9]?|self|丈夫|妻子)$/.test(q.get('w') ?? '') ? { who: q.get('w')! } : {}),
         ...(q.get('wg') === '1' ? { noWengGu: true } : {}),
         ...(q.get('fm') === '1' ? { noFumu: true } : {}),
         ...(isDay(q.get('af')) ? { after: q.get('af')! } : {}),
-        ...(q.get('n') ? { name: q.get('n')!.slice(0, 8) } : {}),
+        ...(q.get('n') ? { name: [...q.get('n')!].slice(0, 8).join('') } : {}),
       },
     };
   }
