@@ -157,7 +157,7 @@ describe('第 25 条：「我家」每套各记在国内还是海外', () => {
   });
   it('缓存键：今日资料按时区分开存（切套换钟点不拿错）', () => {
     expect(src('src/services/api.ts')).toContain("once(`ziliao:${date}@${tzOf(date) ?? ''}`");
-    expect(src('src/ui/common.tsx')).toContain('}, [key, tries, where]);');
+    expect(src('src/ui/shell.tsx')).toContain('}, [key, tries, where]);');
   });
 });
 

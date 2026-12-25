@@ -84,7 +84,7 @@ describe('算过的先用', () => {
 });
 
 it('翻一天头一下马上取，连着点才等', () => {
-  const s = readFileSync('src/ui/common.tsx', 'utf8');
+  const s = readFileSync('src/ui/shell.tsx', 'utf8');
   expect(s).toMatch(/quick = switched && Date\.now\(\) - switchedAt\.current < 600/);
 });
 

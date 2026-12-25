@@ -184,7 +184,7 @@ describe('T7 推算其他', () => {
     expect(rows[0].endsWith('…')).toBe(true);
   });
   it('推算介绍卡默认收起（ios17-8）', () => {
-    const src = readFileSync(path.resolve('src/ui/dianji/DianjiView.tsx'), 'utf8');
+    const src = ['DianjiView', 'ToolPage'].map((f) => readFileSync(path.resolve(`src/ui/dianji/${f}.tsx`), 'utf8')).join('');
     expect(src).toContain('<details className="dj-tintro-more">');
     expect(src).not.toContain('open={first}');
   });
