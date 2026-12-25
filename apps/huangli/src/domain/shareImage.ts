@@ -808,17 +808,17 @@ export function drawDayShort(canvas: HTMLCanvasElement, x: ShareImageContent) {
  * 改版：iPhone Safari 的系统分享必须在点按当下调用，中间等了字体、编码、签链接就静默失败；
  * 所以先画好交给预览层，预览里「分享」那一下再调 deliverPng（ShareButtons SharePreview）。
  */
-export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: string): Promise<File | null> {
+export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: string, conv = follow): Promise<File | null> {
   const paint = (canvas: HTMLCanvasElement, seen?: Map<string, string>) => {
     // 繁体设置下图上的字也转繁体（量字宽同样按转后的字）
     const ctx = canvas.getContext('2d')!;
     const fill = ctx.fillText.bind(ctx);
     const measure = ctx.measureText.bind(ctx);
     ctx.fillText = (s, x, y, w) => {
-      seen?.set(ctx.font, (seen.get(ctx.font) ?? '') + follow(s));
-      fill(follow(s), x, y, w);
+      seen?.set(ctx.font, (seen.get(ctx.font) ?? '') + conv(s));
+      fill(conv(s), x, y, w);
     };
-    ctx.measureText = (s) => measure(follow(s));
+    ctx.measureText = (s) => measure(conv(s));
     draw(canvas);
   };
   // 宋体按字分片下载：先空画一遍记下用到的字，把这些字的字形取来再真画（不然图上的字退成别的字体）
@@ -833,11 +833,11 @@ export async function renderPng(draw: (c: HTMLCanvasElement) => void, name: stri
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
   if (!blob) return null;
   const file = new File([blob], name, { type: 'image/png' });
-  if (hasQr) redrawOf.set(file, () => renderPng(draw, name));
+  if (hasQr) redrawOf.set(file, () => renderPng(draw, name, conv));
   return file;
 }
-export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string, say = ''): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
-  const file = await renderPng(draw, name);
+export async function sharePng(draw: (c: HTMLCanvasElement) => void, name: string, say = '', conv = follow): Promise<'shown' | 'shared' | 'saved' | 'fail' | ''> {
+  const file = await renderPng(draw, name, conv);
   if (!file) return '';
   if (say) tipOf.set(file, say);
   return showPreview(file);
@@ -893,7 +893,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
       box(line, X, top, R - X, y - top);
       y += 26;
     };
-    if (s.office) say([...follow(s.office)].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
+    if (s.office) say([...s.office].join('\u2009'), font(38, true), 62, red, X, R - X, true); // 字间空开一点，同预览
     say(s.title, font(66, true), 100, '#111', X, R - X, true);
     say(s.to, font(38, true), 58, '#111', X, R - X, true);
     for (const t of s.meta) say(t, font(34), 52, '#333', X, R - X, true);
@@ -934,5 +934,7 @@ export function drawSheetImage(canvas: HTMLCanvasElement, s: SheetPic, plain = f
 }
 /** say：配这张图的话（「发给客人」），预览里照着说。 */
 export async function shareSheetImage(s: SheetPic, name: string, plain = false, say = ''): Promise<void> {
-  await sharePng((c) => drawSheetImage(c, s, plain), follow(name), say); // 第五轮 E-42：繁体下档名也繁体
+  const fan = <T,>(x: T): T => (typeof x === 'string' ? follow(x) : Array.isArray(x) ? x.map(fan) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fan(v)])) : x) as T;
+  const f = fan(s); // 整句先转好再折行：折了行、字间空开以后，认不出哪几个字是客人的名字
+  await sharePng((c) => drawSheetImage(c, f, plain), follow(name), say, (x) => x); // 第五轮 E-42：繁体下档名也繁体
 }
