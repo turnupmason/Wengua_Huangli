@@ -13,6 +13,7 @@ import { holidayOf, holidayShort, type HolidayRegion } from '../src/domain/holid
 import type { Jia } from '../src/services/jia';
 import { setWhereCn } from '../src/services/api';
 import { wrapRows } from '../src/ui/dianji/toolShare';
+import { Markdown } from '../src/ui/dianji/Markdown';
 import { PickView, type PickRoute } from '../src/ui/PickView';
 import { TodayView } from '../src/ui/TodayView';
 
@@ -182,7 +183,10 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
     ['F-12 特大、超大三个字的假日名不出格', /html:is\(\[data-fs='2'\], \[data-fs='3'\]\) \.app \.alm-cell small\.is-fest\[data-three\] \{ font-size: 13px; \}/],
   ])('%s', (_, re) => expect(css).toMatch(re));
   it('F-24 典籍折起的小节标题按标点分成不折行的小段', () => {
-    expect(src('src/ui/dianji/Markdown.tsx')).toMatch(/tuck\(cutAfter\(t, '：、，；。）」'\)\.flatMap\(\(s\) => s\.split\(\/\(\?=（\)\/\)\)\.flatMap\(\(s, k\) => \{ const nw = s\.length <= 12, p = nw \? sqPad\(m, at\) : null, x = sqPiece\(s, at, m, nw\);[^\n]*className="alm-nw">\{x\}[^\n]*\(headShow\(b\.text\)\)/); // 续十六：小段里相邻标点收半格 // 2026-12-21：标题「——」显示时换括号，「（」前也可折 // 2026-12-24：「（」前补的半格放在小段外面、收进前一段（折到行首时括号顶到左边线）
+    // 照折起后画出来的标题看，不照代码的写法看：每一段到标点为止，段里不折行，「（」打头的另起一段
+    const big = ['## 上朔、反支：四离四绝（月忌同看）', ...Array.from({ length: 160 }, (_, i) => `第${i}段`), '## 乙', '话'].join('\n\n');
+    const h = render(<Markdown src={big} path="dianji/x.md" links={{ resolve: () => null }} />).container.querySelector('details.dj-sec > summary h3')!;
+    expect([...h.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/\u2060/g, ''))).toEqual(['上朔、', '反支：', '四离四绝', '（月忌同看）']);
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<p className="pro-intro dj-intro-2">\{tidy\(\['《历学会通》收在《选择》卷五，'/); // 第三十批：自己一段（行首书名号才顶得到左边线），仍是分开的第二行
