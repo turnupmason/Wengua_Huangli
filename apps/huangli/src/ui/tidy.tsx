@@ -352,7 +352,7 @@ const HAN_W = /^\p{Script=Han}{2,4}$/u;
 const GLUE_END = /[也就还都再才又更很最不没别只先另]\p{Script=Han}?$/u;
 // 各家浏览器的词典不一样（本机 WebKit 不认「签约」）：黄历里天天出现的这些词自己认
 const OURS = /(签约|交易|婚嫁|嫁娶|订婚|出行|理发|祭祀|祈福|动土|装修|提车|考试|面试|搬家|入宅|安床|求医|拜神|扫墓|上任|开工|大事|小事|照常|另挑|见面|办事|花钱|顶着|正冲|[缓歇放比理走记翻聚对避收查清排问静点看想试坐晒聊洗说停擦动练]一[缓歇放比理走记翻聚对避收查清排问静点看想试坐晒聊洗说停擦动练])/u; // 末一段：「晒一晒」「记一记」
-const wordsNw = (t: string, at: number): ReactNode[] => { let k = at; return t.split(OURS).flatMap((x, i) => { const a = k; k += x.length; return !x ? [] : i % 2 ? [<span key={'o' + a} className="alm-nw">{x}</span>] : segNw(x, a); }); };
+const wordsNw = (t: string, at: number): ReactNode[] => { let k = at; return t.split(OURS).flatMap((x, i): ReactNode[] => { const a = k; k += x.length; return !x ? [] : i % 2 ? [<span key={'o' + a} className="alm-nw">{x}</span>] : segNw(x, a); }); };
 function segNw(t: string, at: number): ReactNode[] {
   if (t.length < 2 || typeof Intl === 'undefined' || !Intl.Segmenter) return [t];
   segmenter ??= new Intl.Segmenter('zh', { granularity: 'word' });
