@@ -121,7 +121,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     setPerm(await permission());
   };
   const any = anyOn(r);
-  const [first] = useState(() => [['day', r.daily], ['picked', r.picked], ['picked0', r.picked], ['drive', drive.on], ['cut', r.cut], ['birth', r.birth], ['fest', r.fest], ['week', r.week], ['moon', r.moon], ['ya', r.ya], ['gods', r.gods?.length], ['ta', taOn(r)]].flatMap(([k, v]) => (v ? [k as string] : [])));
+  const [first] = useState(() => [['day', r.daily], ['picked', r.picked], ['picked0', r.picked], ['drive', drive.on], ['cut', r.cut], ['fang', r.fang], ['birth', r.birth], ['fest', r.fest], ['week', r.week], ['moon', r.moon], ['ya', r.ya], ['gods', r.gods?.length], ['ta', taOn(r)]].flatMap(([k, v]) => (v ? [k as string] : [])));
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子">
     <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。立碑、婚礼、搬家、开业、装修要早备，提前 45 天多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>
     {r.picked && <label className="remind-switch"><span>{tidy('锁屏上写明是什么事')}</span><input type="checkbox" role="switch" checked={!!r.full} onChange={(e) => void change({ full: e.target.checked || undefined }, e.target.checked)} /></label> /* 近视手术不怕人看见的，要写全（10g-A） */}
@@ -138,6 +138,9 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
       ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],
       ['cut', (r.cut || doneDates(nowClock().day).some((x) => x.event === 'titou')) /* 剪过一回的，那一问没点也能在这里开（r25d-2） */ && <Row on={!!r.cut} set={(v) => void change({ cut: v }, v)} title="该理发了">
         <p className="remind-note">{tidy('剪完满三周起，头一个合适的日子提前三天说，过年前会早点说，好先约；到四周还没有合适的，就那天说。')}</p>
+      </Row>],
+      ['fang', (r.fang || to === 'fang' || first.includes('fang')) && <Row on={!!r.fang} set={(v) => void change({ fang: v }, v)} title="我家九宫格">
+        <p className="remind-note">{tidy('每个月换的那天上午 10 点说一声：坐着办事换成朝哪边，动工哪边能动、哪边要避。')}<a href="#/tuisuan/wojia">看这个月的图<span className="go" aria-hidden="true"> ›</span></a></p>
       </Row>],
       ['birth', <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">
         <p className="remind-note">{tidy('生日、忌日、做七、纪念日，宝宝满月、百日、周岁，提前几天、前一晚 8 点、当天早上各说一次。')}{TO_MINE}</p>

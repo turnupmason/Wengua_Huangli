@@ -34,7 +34,7 @@ export const bigSay = (x: Pick<DigestDay, 'd' | 'yi' | 'ji' | 'md'>, say: string
   return what ? `${what}${BIG_HOW[n % 5]}，${BIG_REST[Math.floor(n / 5) % 4]}。` : '';
 };
 export const yaName = (lunar: string) => (/^二月初二/.test(lunar) ? '头牙' : /^(腊|十二)月十六/.test(lunar) ? '尾牙' : '做牙');
-export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; /** 初一、十五当天早上也说（r05e-3） */ moonAm?: boolean; /** 初二、十六做牙（r18-30-4） */ ya?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 看病、手术这类锁屏上写明是什么事（10g-A），默认不写 */ full?: boolean; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
+export interface RemindSet { daily?: string; wd?: string; picked?: boolean; moon?: boolean; /** 初一、十五当天早上也说（r05e-3） */ moonAm?: boolean; /** 初二、十六做牙（r18-30-4） */ ya?: boolean; birth?: boolean; fest?: boolean; /** 周日晚上说一句下周（D-0043） */ week?: boolean; /** 理发过四周说一声（N03-4） */ cut?: boolean; /** 我家九宫格：每个月换的那天上午说换到哪边 */ fang?: boolean; gods?: string[]; /** 和 TA 合适见的前一晚说一声（N17-5）：没动过的跟着每天一句，关掉记 off */ ta?: true | 'off'; /** 看病、手术这类锁屏上写明是什么事（10g-A），默认不写 */ full?: boolean; /** 家里哪天送灶：廿三、廿四（N15-5） */ zao?: '23' | '24' }
 /** at 是手机当地的「YYYY-MM-DDTHH:MM」；hash 点开去哪一页；daily 每天一句那条（取不到新的时候留着不清）。 */
 export interface Notice { at: string; title: string; body: string; hash: string; daily?: true; /** 哪天说都行的（婚礼先办什么、谁随了多少、过年安排）：那个早上已有别的就往后挪一天，不并成别人末尾半句；给挪到那天的标题 */ move?: (d: string) => string; /** 往后挪的那条的记号，跟着排进手机（并成一条的一起带着）：隔天重排时手机里已经没有它，就是响过了 */ wait?: string[] }
 export interface LunarDay { name: string; date: string; lunar: string; /** 不叫「神诞」的（初五迎财神） */ what?: string }

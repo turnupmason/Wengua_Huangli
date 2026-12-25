@@ -40,7 +40,7 @@ import { tidy } from './tidy';
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
 
 /** 推算页的项数（dianji/DianjiView.tsx TOOLS.length；那边是按需加载的，这里不引它，测试核对两边一致）。 */
-export const TOOL_COUNT = 20 - HIDDEN_TOOLS.length;
+export const TOOL_COUNT = 21 - HIDDEN_TOOLS.length;
 const PERKS = [
   `按事选日：${PICK_COUNT} 件事，本月逐日吉凶与入选理由`,
   '婚嫁按双方生肖推算',

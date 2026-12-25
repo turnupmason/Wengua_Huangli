@@ -116,6 +116,8 @@ export interface Cell {
   dig: 'no' | 'part' | 'ok';
   /** 家里哪几个大人的出生年这一年飞到这一边（《造命宗镜集》《永吉通书》「年的」，和「本命与流年」页同一个算法）：也别在这边大修、动土 */
   ming: string[];
+  /** 图上不写、点开才说的一句（北边：睡觉头别朝这边） */
+  tip?: Say;
 }
 /** 这一年挪床是好年份：谁的哪颗星，到了大门对面、大门这边还是正中。 */
 export interface Move { who: string; star: string; at: 'back' | 'door' | 'mid'; dir: string }
@@ -178,7 +180,9 @@ export function wojia(home: Home, ym: Ym): Wojia {
     const ming = grown.filter((p) => feiGong(r.gz, p.gz) === g).map((p) => p.name);
     if (dig === 'no') says.push({ key: 'no', short: '动工避开', say: `要砸墙、挖地、大修，先避开${side}。平常住着没事，打孔、挂画、装柜子照常做。`, src: digSrc(parts.flatMap((p) => p.items)) });
     if (dig === 'ok' && !ming.length) says.push({ key: 'ok', short: '动工可以', say: `这个月要砸墙、大修，${side}没有忌，挑个好日子就能动。`, src: [SRC.ok] });
-    return { gong: g, dir, says, parts, dig, ming };
+    // 婚床另有一套（有的属相床头正好靠北），办婚事的不说这句
+    const tip: Say | undefined = bed && dir === '北' ? { key: 'bed', short: '睡觉头别朝这边', say: '睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡，不用硬挪。', why: '《梦林玄解》说得松一些：冬天头可以朝北。', src: [SRC.bed, SRC.bed2] } : undefined;
+    return { gong: g, dir, says, parts, dig, ming, ...(tip && { tip }) };
   };
   // 挪床的好年份：头一个对得上的人；大门对面最先说，其次大门这边、正中
   const move = grown.flatMap((p) => ([['back', back], ['door', door], ['mid', '中']] as const).flatMap(([at, g]) =>
