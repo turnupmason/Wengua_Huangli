@@ -65,7 +65,7 @@ export function ShunCard() {
       {err && <p role="alert">{tidy(err)}</p>}
       {x && !had && <ShunNote key={day} day={day} />}
       {(x || n > 0) && <a href="#/shun">{tidyUser(`记了 ${n} 天，${!birth && !/^黄历/.test(title) ? (askSide(jia) ? '上面点一下你是谁，才对得出准不准' : '填上生日才对得出准不准') /* 头一天就说（N03g-1） */ : title}`)}<span className="go" aria-hidden="true"> ›</span></a>}
-      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk">{withGo('好时辰可以放到桌面，不打开也看得到')}</a>}
+      {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk"><span>{withGo('好时辰可以放到桌面，不打开也看得到')}</span></a>}
     </section>
   );
 }

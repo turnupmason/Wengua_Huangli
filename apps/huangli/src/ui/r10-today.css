@@ -59,7 +59,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 明天、接着看：宜忌正下面第一行，一件一行，44 高（p39-1、p33-N4） */
 /* 晚上 9 点以后先给明天的那张（D-0042，L02-1） */
 .app .today-page .leaf:is(.today-tm, .today-own) { padding: 6px 16px; box-shadow: none; } /* 撕页的叠纸影子只给日子牌 */
-.app .today-page .today-tm { margin-bottom: 14px; }
+.app .today-page .today-tm { margin-bottom: 0; }
 .app .today-tm > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-align: left; cursor: pointer; }
 /* 给你的一句：冲不冲那行正下面，和正文同色，占一行（p01-3、p08-10） */
 /* 胎神那句和「冲属鼠」同字号（p14-N2） */
@@ -117,7 +117,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .today-date .today-caret { align-self: center; font: normal 0.8em/1 var(--sn); color: var(--mo-3); }
 .app .leaf-tags:has(> .leaf-cal) { position: relative; justify-content: flex-start; min-height: 26px; padding-right: calc(var(--fs-sm) * 3.25 + 28px); } /* 月历那颗固定在右上，标签多了自己折行（r26h） */
 .app .leaf-tags .leaf-cal { position: absolute; z-index: 3; top: 0; right: 0; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); text-decoration: none; }
-.app .leaf-tags .leaf-cal > span { padding: 0; border: 0; background: none; }
+.app.app .today-page .leaf-tags .leaf-cal > span { padding: 0; border: 0; background: none; }
 .app .leaf-tags .leaf-cal::after { content: ''; position: absolute; inset: -6px -8px -11px; }
 .app .leaf-tags .leaf-cal { min-height: 26px; }
 .leaf-cal svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }

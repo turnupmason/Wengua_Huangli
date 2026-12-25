@@ -491,7 +491,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-teaser.is-flat { background: var(--zhu-soft); border-color: var(--mo-3); }
 .app .alm-teaser.is-flat :is(b, .alm-teaser-day) { color: var(--mo-2); }
 /* F-14：节气、节日名不从中间拆开（「小／寒」）：只在空格处折行，实在放不下才拆（F-13、F-24 在 common.tsx、Markdown.tsx 按标点分成不折行的小段：WebKit 的 keep-all 不认中文标点处可折） */
-.app .leaf-week-fest { word-break: keep-all; overflow-wrap: anywhere; }
+.app .leaf-week-fest { display: inline-block; max-width: 100%; }
 /* F-16：点按区不上下叠。「关于××，先看这几句」展开后与下面第一行里的链接隔开；典籍首页两句各带链接的分两行 */
 .app .alm-notes[open] > summary { margin-bottom: 10px; }
 .app .pro-intro.dj-intro-2 { margin-top: max(24px, 0.75em); }
@@ -1127,7 +1127,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */
 .app .leaf-tags > button { position: relative; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.app .leaf-tags > button > span { display: block; line-height: 1.4; } /* 旧规则 .leaf-tags span 的 font 简写把行距冲成 normal：320 宽折成两行时行距和别处不一样 */
+.app .leaf-tags > button > span { display: block; line-height: 1.4; text-align: left; } /* 旧规则 .leaf-tags span 的 font 简写把行距冲成 normal：320 宽折成两行时行距和别处不一样 */
 .app .leaf-tags > button::after { content: ''; position: absolute; inset: -9px 0 -15px; }
 /* 第十轮复测 p40-N1：特大、超大字号，宜忌里的词一条 44 高 */
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-yiji li .leaf-yi-a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -66,7 +66,7 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   if (!names.length && !bai) return ahead || null; // 当天就是初一十五、神诞的，只再说明天的；「十五还有 14 天」不多占一行
   // 初二、十六：拜土地公的、开店的才说（r18-30-4）；没订提醒的问一声
   const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神、吃斋的日子`].filter(Boolean).join('；');
-  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{bai1?.say.startsWith('明天') && ahead}</>;
+  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{withGo(text)}</a></p>{bai1?.say.startsWith('明天') && ahead}</>;
 }
 
 /** 一岁以内的宝宝：第几天、离下一个日子还有几天。 */

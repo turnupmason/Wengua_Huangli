@@ -51,7 +51,7 @@
   .app .today-page .leaf-yiji > :is(.is-yi, .is-ji) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 4px; padding: 8px 6px 6px 14px; }
   .app .today-page .leaf-yiji > .is-yi { padding-left: 16px; }
   /* 没有宜的日子上下排：「宜」和那句话并一行，忌的几件排两列 */
-  .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji { padding-left: 16px; }
+  .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji, html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-yiji > .is-ji { padding-left: 16px; } /* 上下叠着的，忌和宜左边对齐 */
   .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app .today-page .leaf-yiji > :is(:has(.none), :has(.none) + :has(.is-big)) { grid-template: auto / auto minmax(0, 1fr); gap: 10px; }
   .app .today-page .leaf-yiji > .is-yi > div > p.none:first-child { padding-top: 4px; } /* 第一行字和「宜」字块对中 */
@@ -60,6 +60,7 @@
   .app .leaf-yiji > :is(.is-yi, .is-ji) > div { display: flex; flex-direction: column; align-items: flex-start; }
   .app .today-page .leaf-yiji .leaf-more.leaf-more { max-width: 100%; align-self: flex-start; margin: auto 0 0; padding: 0 12px 0 0; border: 0; color: var(--mo-2); opacity: 1; text-align: left; }
 }
+.app .leaf-yiji:has(+ .leaf-general) > .leaf-ji-note.is-foot { padding-bottom: 0; }
 .app .leaf-yiji > .leaf-ji-note.is-foot { grid-column: 1 / -1; margin: 0; padding: 10px 16px; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: var(--mo-2); }
 /* 时辰格上的小签（冲你、长途避）和「现在」一样骑在上边线上，格子里不留一截空；交节那天的字长，仍在格子里 */
 .app .zl-clock li:not(.is-pre) { position: relative; }

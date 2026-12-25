@@ -6,9 +6,9 @@
 .app .leaf-foryou > .fm-head > button::after { content: ''; position: absolute; inset: -16px -12px -8px; }
 .app .leaf-foryou > .fm-head > button { z-index: 1; }
 .app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; } /* 每格自己画上边线，中间不留缝，线才是一整条 */
-.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 6px 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
+.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 4px 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
-@media (max-width: 359px) { .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」 */
+@media (max-width: 359px) { html .app.app .fm-four > * { display: flex; flex-direction: column; height: auto; min-height: 3rem; padding-bottom: 6px; } .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」；高跟着字走，第二行不压到下一格 */
 .app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }
 .app .fm-four > [aria-expanded='true'] { border-top-color: var(--mo); }
 .app .fm-w { margin-left: 6px; font-weight: 600; color: var(--mo-3); }
@@ -69,7 +69,7 @@
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * { display: flex; flex-direction: column; justify-content: flex-start; height: auto; min-height: 44px; padding-block: 8px; }
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span:not([data-w='缓一缓']) { display: none; }
 html:is([data-fs='2'], [data-fs='3']) .app .fm-four > * > span + span { white-space: normal; }
-html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: wrap; height: auto; }
+html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head { flex-wrap: wrap; height: auto; padding-bottom: 4px; }
 html:is([data-fs='2'], [data-fs='3']) .app .leaf-foryou > .fm-head > small { flex: 1 0 100%; order: 1; white-space: normal; }
 html[data-fs='3'] .app .fm-four > * > span { white-space: normal; }
 .app .leaf-foryou > .fm-daily { display: flex; align-items: center; min-height: 44px; margin-block: 2px -10px; color: var(--mo-2); font: var(--fs-sm)/1.4 var(--sn); text-decoration: none; }

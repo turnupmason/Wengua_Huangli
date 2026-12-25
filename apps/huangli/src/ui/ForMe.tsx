@@ -55,7 +55,7 @@ function useWho(): { me?: Who; other?: Who; jia: Jia } {
   const [a, b] = adults(jia);
   return s && b ? { me: b, other: a, jia } : { me: a, other: b, jia };
 }
-const Cell = ({ name, word, say }: { name: string; word: string; say: string }) => <><span>{name}<span className="fm-w" data-w={word}>{word}</span></span><span data-w={word}>{say}</span></>;
+const Cell = ({ name, word, say }: { name: string; word: string; say: string }) => <><span>{name}<span className="fm-w" data-w={word}>{word}</span></span><span data-w={word}>{tidy(say)}</span></>;
 /** 点开的整句：两种说法的先给照做的那句，再说各家怎么说。 */
 const full = (x: Item, day: string) => sayOn(x.say.startsWith('两种说法') ? `${shortSay(x.say)}。${x.say.split('；')[0]}` : x.say, day);
 
