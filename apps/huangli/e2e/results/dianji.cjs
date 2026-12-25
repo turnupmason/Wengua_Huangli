@@ -4,7 +4,7 @@ const e = encodeURIComponent;
 const book = (b, d, more = '') => `#/dianji/book?b=${b}${d ? `&d=${e(d)}` : ''}${more}`;
 const search = (q) => `#/dianji/search?q=${e(q)}`;
 const text = (page) => page.evaluate(() => document.querySelector('main')?.innerText ?? document.body.innerText);
-const must = async (page, re, why) => { if (!re.test(await text(page))) throw new Error(why); };
+const must = async (page, re, why) => { for (let i = 0; i < 40; i++) { if (re.test(await text(page))) return; await page.clock.runFor(250); await page.waitForTimeout(250); } throw new Error(why); }; // 书大、机器忙，等它载完
 const mustNot = async (page, re, why) => { if (re.test(await text(page))) throw new Error(why); };
 const found = async (page, { settle }) => { for (let i = 0; i < 20 && !/共 \d+ 处|没找到/.test(await text(page)); i++) await settle(page); };
 module.exports = [
