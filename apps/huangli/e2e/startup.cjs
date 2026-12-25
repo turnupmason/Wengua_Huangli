@@ -49,12 +49,12 @@ const options = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Shang
     await p.goBack();
     await p.locator('.leaf-yiji').waitFor();
     await p.getByRole('button', { name: '分享图片', exact: true }).first().click();
-    const preview = p.locator('.share-preview img');
+    const preview = p.locator('.share-preview img').first();
     await preview.waitFor();
     await preview.evaluate(img => img.decode());
     assert.ok(await preview.evaluate(img => img.naturalWidth > 0 && img.naturalHeight > 0));
     await p.locator('.share-preview').getByRole('button', { name: '关闭' }).click();
-    await preview.waitFor({ state: 'detached' });
+    await p.locator('.share-preview').waitFor({ state: 'detached' });
     assert.deepEqual(errors, []);
     await p.close();
     console.log('首屏资源预算、慢网顺序、预取、进选日子、返回和今日分享图通过', sizes);

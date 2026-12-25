@@ -100,7 +100,7 @@ html[data-fs='3'] { font-size: 150%; }
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
 .app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }
 .app-ent.is-member { border-color: var(--ji); color: var(--ji); }
-.app-ent.is-error { border-color: var(--xiong); color: var(--xiong); }
+.app-ent.is-error { border-color: var(--jin); color: var(--jin); }
 
 /* 触控区域至少 44px（选事项、月历导航、今天） */
 .app .alm-events button { min-height: 44px; height: auto; }
@@ -155,7 +155,6 @@ html[data-fs='3'] { font-size: 150%; }
 .today-nav button:disabled { opacity: .35; cursor: default; }
 .today-nav button { flex: none; min-height: 44px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .today-nav .today-step { width: 44px; padding: 0; font-size: var(--fs-2xl); line-height: 1; }
-.today-nav .today-back { order: 3; padding: 0 14px; border-color: var(--zhu); color: var(--zhu); }
 /* 日期键：字放大时折成两行，不截字（第三轮 L-01：胶囊是 input，宽度随字号变大反而变窄） */
 .today-date { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.5em; min-height: 46px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: 600 var(--fs-lg)/1.4 var(--sn); letter-spacing: 0.02em; cursor: pointer; text-align: center; }
 .today-date > span { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.5em; }
@@ -334,14 +333,6 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .today-share button.is-plain { background: transparent; }
 .today-share button:disabled { opacity: .45; cursor: default; } /* 第五轮 M-18：内容没取到 */
 .today-share p { flex-basis: 100%; margin: 0; font-size: var(--fs-md); color: var(--mo-2); }
-/* 第六轮 E-11：分享图预览层 */
-.share-preview { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55); }
-.share-preview-box { display: flex; flex-direction: column; gap: 10px; max-width: min(480px, 100%); max-height: 100%; padding: 12px; border-radius: 12px; background: var(--card); }
-.share-preview-box img { display: block; width: 100%; min-height: 0; flex: 1 1 auto; object-fit: contain; border-radius: 10px; }
-.share-preview-tip { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--mo-2); }
-.share-preview-btns { display: flex; gap: 8px; }
-.share-preview-btns button { flex: 1; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.share-preview-btns button.is-plain { background: transparent; }
 /* 节俗一句（第三轮 H-05） */
 .today-jiesu { margin: 0; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--rule); background: var(--card); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .today-jiesu b { margin-right: 8px; color: var(--zhu); font-weight: 600; }
@@ -402,8 +393,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-list .seals { grid-column: 2; grid-au
 html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 3.25rem; }
 html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 /* H-04：总评下面的好时辰一行 */
-.leaf-hours { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; margin: 6px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--ji); }
-.leaf-hours button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--jin); font: 600 var(--fs-sm) var(--sn); cursor: pointer; }
+.leaf-hours { margin: 0; }
 /* H-28：「不算吉日，但宜……」用中性的琥珀色，不用绿色 */
 .leaf-sum.is-mid { color: var(--amber); background: var(--amber-bg); }
 /* L-14：干支整组不拆行 */
@@ -425,7 +415,6 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 /* L-21：日期框旁「今天」不把一行挤成两行 */
 .today-nav .today-date { flex: 1 1 8em; }
 .today-nav .today-date span span { white-space: nowrap; }
-.today-nav .today-back { padding: 0 12px; }
 /* L-01、L-19：字放大或很窄时「登录」只留图标；字号按钮一直写当前档（320 宽也写）；L-22 点开列四档 */
 .app-acct-ico { display: none; }
 @media (max-width: 359px) {
@@ -446,9 +435,8 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }
 }
 .app-fs-wrap { position: relative; display: inline-flex; }
-.app-fs-menu { position: absolute; top: calc(100% + 6px); left: 50%; z-index: 50; transform: translateX(-50%); display: grid; gap: 4px; min-width: 7em; padding: 6px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.35); }
+.app-fs-menu { position: absolute; top: calc(100% + 6px); z-index: 50; display: grid; border: 1px solid var(--rule-2); background: var(--card); }
 .app-fs-menu button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: none; color: var(--mo); font: var(--fs-md) var(--sn); text-align: left; white-space: nowrap; cursor: pointer; }
-.app-fs-menu button[aria-pressed='true'] { background: var(--zhu-soft); color: var(--zhu); font-weight: 600; }
 /* L-16：页尾会员状态是一句话，不画圆框（像按钮） */
 .app-ent { padding: 0; border: 0; }
 /* L-20：页脚「回官网」点按区不小于 44px */
@@ -518,7 +506,8 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-17：「八字合婚」等段落里的链接用站内赭红，深色下也看得见 */
 .app a.dj-inline { color: var(--zhu); text-underline-offset: 3px; }
 /* 2026-12-16 小白通读：按钮式的行内链接（今日页胎神「在『我家』里勾…」等）原来是浏览器默认的灰底凸框，叠在上一行字上；和行内链接同一个样子。零特指度，别处另有样式的照旧 */
-:where(.app button.dj-inline) { border: 0; background: none; color: var(--zhu); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+:where(.app button.dj-inline) { margin: 0; padding: 0; border: 0; background: none; color: var(--zhu); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+:where(.app .dj-inline:has(+ .dj-inline)) { margin-right: .9em; } /* 隔开的空放在前一颗的右边：折到下一行的那颗和上一行左边对齐（e2e/today-lines.cjs） */
 /* D-0047 B3：没允许通知、日历那句话后面的「打开手机设置」（ui/NoNotify.tsx），各处一个样子：和话隔开一点，点得着的范围上下各放 12 */
 /* 「打开手机设置」：跟在一句话后面的行内按钮。样子在这里写全，不靠外面那块的按钮样式——做七排期的分享那排把里面的按钮都画成整行带框的大按钮，这颗跟着变样还压住上一行字（2026-12-24 走查） */
 .app button.dj-inline.to-settings { position: relative; width: auto; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--zhu); font: inherit; line-height: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
@@ -587,8 +576,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-page .leaf-top { padding-top: 8px; padding-bottom: 6px; }
   .today-page .leaf-day { font-size: 3.25rem; }
   .today-page .leaf-tags { margin-top: 6px; }
-  .today-page .leaf-hours { margin-top: 2px; }
-  .today-page .leaf-hours button { margin: -10px 0; }
 }
 @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-day { font-size: 2.5rem; } }
 /* H-27：不吉的日子说最近的吉利日子 */
@@ -644,8 +631,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 }
 /* H-03（合并后）：好时辰一行变长（C-02 加了出远门提醒），手机上收小字、「看十二时辰 ›」跟在句尾，宜栏仍回到第一屏 */
 @media (max-width: 680px) {
-  .today-page .leaf-hours { display: block; font-size: var(--fs-sm); line-height: 1.5; }
-  .today-page .leaf-hours button { margin: -12px 0 -12px 4px; }
   .today-page .leaf-sum { padding-top: 4px; padding-bottom: 4px; }
 }
 @media (max-width: 680px) {
@@ -687,8 +672,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-hero p b { display: block; text-align: center; }
 }
 /* 第六轮 H-01、H-41：首屏好时辰一行，整行可点到十二时辰 */
-.app .leaf-cai { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--mo); font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; }
-.app .leaf-hours > button { min-height: 32px; margin: 0; padding: 0 4px; color: var(--ji); font: var(--fs-md)/1.5 var(--sn); text-align: center; }
 /* 第六轮 H-01：手机今日页首屏固定四样（总评、冲不冲你、好时辰、宜第一行）；撕页头、大日子再收一点 */
 @media (max-width: 680px) {
   .today-page .leaf-top { padding-top: 4px; padding-bottom: 3px; font-size: var(--fs-sm); }
@@ -696,8 +679,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-page .leaf-fest { margin-bottom: 0; }
   .today-page .leaf-week, .today-page .leaf-gz { margin-top: 2px; }
   .today-page .leaf-sum { margin-top: 6px; }
-  .today-page .leaf-hours { margin-top: 0; }
-  .app .today-page .leaf-hours > button { margin: -6px 0; min-height: 44px; }
 }
 /* 第六轮今日页：节日写进星期一行、上香一句挪到宜忌下面、宜栏按这件事合看、冲煞长句折起、冲不冲一行里的犯太岁与胎神、只填生日 */
 .leaf-week-fest { font-weight: 600; color: var(--zhu); }
@@ -728,7 +709,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-page .leaf-body > * { grid-column: 1 / -1; }
   .today-page .leaf-body > .leaf-day { grid-column: 1; grid-row: span 2; align-self: center; justify-self: start; margin: 0 0 0 calc(var(--lb-g) - 19px); }
   .today-page .leaf-body > .leaf-week, .today-page .leaf-body > .leaf-gz { grid-column: 2; text-align: left; margin: 0; }
-  .today-page .leaf-hours > button { font-size: var(--fs-sm); }
 }
 @media (max-width: 680px) { .leaf-chong-top .leaf-taisui { font-size: var(--fs-xs); } }
 /* 第六轮 H-01：手机今日页撕页头收成一道红边（年、月在日期条和干支行里都有），首屏多留一行 */
@@ -787,7 +767,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-week { line-height: 1.2; }
   html:is([data-fs='2'], [data-fs='3']) .app .today-page :is(.leaf-tags, .leaf-chong-top) { margin-top: 0; }
   html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-sum { margin-top: 2px; }
-  html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-yiji .is-yi { padding-top: 0; } /* 上面好时辰按钮已留出 44px 点按高，不再另空 6px */
 }
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 /* 第六轮回归 O-02：海外选办事地 */
@@ -823,7 +802,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 /* L-17：特大、超大字的 421–560 宽（17 Pro Max）顶栏也照窄屏收紧，不折两行 */
 @media (max-width: 560px) {
   html:is([data-fs='2'], [data-fs='3']) .app-head { column-gap: 6px; padding-left: 10px; padding-right: 10px; } /* 第九轮 U6（k13-U1）：「字號·超大」「登入」不貼在一起 */
-  html:is([data-fs='2'], [data-fs='3']) :is(.app-fs, .app-zt) { padding: 0 6px; }
+  html:is([data-fs='2'], [data-fs='3']) .app-fs { padding: 0 6px; }
   html:is([data-fs='2'], [data-fs='3']) .app-fs-n { font-size: var(--fs-xs); }
   html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: var(--fs-sm); letter-spacing: 0; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }

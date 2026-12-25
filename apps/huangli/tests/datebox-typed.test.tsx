@@ -87,7 +87,7 @@ describe('已经存坏的单子', () => {
     expect(c.zhuBirth).toBeUndefined();
     expect(c.choices).toEqual({ jiaqu: { hour: '巳时', note: '留着' }, nacai: { date: '2027-02-06' } });
     const view = render(<ProView query={`c=${c.id}`} entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(view.getByRole('heading', { name: c.client })).toBeTruthy();
+    expect(view.container.querySelector('.alm-pagehead h2')!.textContent!.replace(/[\u200b\u2060]/g, '')).toBe(c.client); // 第三十三批：标题按标点折行，里头有看不见的折行点
     localStorage.clear();
   });
   it('导入同样救回来，预览里说改了哪几样', () => {

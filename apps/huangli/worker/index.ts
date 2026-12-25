@@ -17,6 +17,7 @@ import { zeriSitemap } from '../server/zeri';
 import { serveTopic } from './topics';
 import { cardAt } from '../server/shareCard';
 import { appPage } from '../server/sharePage';
+import { typeset } from '../server/typeset';
 import { wechatLogin } from '../server/wechat';
 import { Keep, handleKeep, type KeepEnv } from '../server/keep';
 import { RULESET_TAG, type AlmanacLeafData } from '../src/domain/almanacShared';
@@ -113,7 +114,7 @@ export default {
     const cors = corsOf(request.headers.get('Origin'), env);
     // 小组件、提醒的往后 35 天与日历订阅：逐日现算较费 CPU，按「网址＋世界时日期＋规则版本」存边缘缓存
     if (request.method === 'GET' && (url.pathname === '/api/almanac/digest' || url.pathname === '/api/almanac/cal.ics')) {
-      const q = new URLSearchParams(['d', 'on', 'k', 'g', 'tzn', 'lang'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
+      const q = new URLSearchParams(['d', 'on', 'k', 'g', 'tzn', 'zao', 'lang'].flatMap((k) => (url.searchParams.has(k) ? [[k, url.searchParams.get(k)!]] : [])));
       const key = new Request(`${url.origin}${url.pathname}?${q}&at=${new Date().toISOString().slice(0, 10)}&rules=${encodeURIComponent(RULESET_TAG)}`);
       const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
       const hit = await cache?.match(key).catch(() => undefined);
@@ -157,7 +158,7 @@ export default {
     if (card) return new Response((await card) as BodyInit, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' } });
     const own = appPage(url);
     if (own?.to) return Response.redirect(url.origin + own.to, own.status);
-    if (own) return new Response(own.html, { status: own.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+    if (own) return new Response(typeset(own.html), { status: own.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
     if (url.pathname.startsWith('/kb/')) return new Response('Not found', { status: 404 });
     const asset = await env.ASSETS.fetch(request);

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RULESET_TAG } from '../src/domain/almanacShared';
 import { publicTopicMonth } from '../server/almanac';
 import * as almanac from '../server/almanac';
+import { typeset } from '../server/typeset';
 import { nextMonth, zeriPage } from '../server/zeri';
 import { serveTopic } from '../worker/topics';
 
@@ -22,7 +23,7 @@ describe('公开专题快照', () => {
     clock(date + 'T22:30:00+08:00');
     const row = data(date, id);
     const assets = { fetch: vi.fn(async () => Response.json(row)) };
-    const expected = [false, true].map(hant => zeriPage('/zeri/' + id, hant).html);
+    const expected = [false, true].map(hant => typeset(zeriPage('/zeri/' + id, hant).html)); // 出页时才排字（第三十三批）
     const compute = vi.spyOn(almanac, 'teaserOf');
     for (const [i, path] of [id, id + '?lang=zh-Hant'].entries()) {
       const r = await serveTopic(url(path), assets);
@@ -42,7 +43,7 @@ describe('公开专题快照', () => {
     const first = await serveTopic(url('banjia'), assets);
     expect(first.headers.get('cache-control')).toBe('public, max-age=1');
     vi.setSystemTime(new Date('2026-12-31T16:00:00Z'));
-    const target = zeriPage('/zeri/banjia', false).html;
+    const target = typeset(zeriPage('/zeri/banjia', false).html);
     const fresh = data('2027-01-01', 'banjia');
     const computed = vi.spyOn(almanac, 'teaserOf');
     for (const source of [
@@ -59,7 +60,19 @@ describe('公开专题快照', () => {
     expect(assets.fetch).toHaveBeenCalledTimes(2);
     expect(computed.mock.calls.filter(([m]) => m <= '2027-03')).toHaveLength(7 * 3); // 之后的月份只在找最近好日子时算
   });
-  it('目录、婚嫁、非法路径不读快照，繁体重定向和分享网址保留语言', async () => {
+  it('目录读快照，每件事写最近哪天好；坏掉的那条不写，别的照写（第三十三批 7.05）', async () => {
+    clock('2026-12-31T12:00:00+08:00');
+    const row = data('2026-12-31', 'manyue'), { banjia } = data('2026-12-31', 'banjia').events, { anzang } = data('2026-12-31', 'anzang').events;
+    const events = { ...row.events, banjia: { ...banjia, ans: { date: '2027-01-23', tier: '上吉' } }, qiyue: banjia, anzang: { ...anzang, months: [] } };
+    const best = row.events.manyue.months.find((x) => x.top)!, day = (best.lead ?? best.best)!;
+    const h = await (await serveTopic(url(''), { fetch: async () => Response.json({ ...row, events }) })).text();
+    const at = (id: string) => new RegExp(`<li data-k="[^"]*"><a href="/huangli/zeri/${id}"[\\s\\S]*?</a>`).exec(h)![0].replace(/<[^>]+>/g, ' ');
+    expect(at('manyue')).toMatch(new RegExp(`${Number(day.date.slice(5, 7))}月${Number(day.date.slice(8))}日 +${day.tier}`));
+    expect(at('banjia')).toMatch(/1月23日 +上吉/); // 要整年算过才知道的，照快照里存好的那天
+    expect(at('qiyue')).not.toMatch(/\d月/); // 没存的不猜
+    expect(at('anzang')).not.toMatch(/\d月/);
+  });
+  it('婚嫁、非法路径不读快照，繁体重定向和分享网址保留语言', async () => {
     const assets = { fetch: vi.fn(async () => new Response('404')) };
     expect((await serveTopic(new URL('https://example.test/zeri?lang=zh-Hant'), assets)).headers.get('location')).toBe('https://example.test/huangli/zeri/?lang=zh-Hant');
     for (const id of ['', 'jiaqu']) {
@@ -69,7 +82,7 @@ describe('公开专题快照', () => {
     const bad = await serveTopic(url('missing'), assets);
     expect(bad.status).toBe(404);
     expect(bad.headers.get('cache-control')).toBe('no-store');
-    expect(assets.fetch).not.toHaveBeenCalled();
+    expect(assets.fetch).toHaveBeenCalledOnce(); // 只有目录那一次
   });
   it('缓存写入在后台执行，不阻塞页面；命中后不再渲染', async () => {
     let done!: () => void;

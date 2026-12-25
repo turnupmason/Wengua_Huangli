@@ -37,14 +37,14 @@ describe('周末和 TA（r04）', () => {
   it('周四说周末，和前一晚那句不重说', () => {
     const me = days.map((d) => f(d, d === '2027-01-02' ? '顺' : '照常')), ta = days.map((d) => f(d, '照常'));
     const w = duoWeekends(me, ta, '阿楠', () => '7–9、13–15、19–21 点');
-    expect(w[0]).toEqual({ d: '2026-12-31', date: '2027-01-02', title: '周末约阿楠：周六可以', body: '13–15、19–21 点都好。想去哪儿，今晚先和阿楠商量。' }); // 后半句三周一轮（N23g-5）
+    expect(w[0]).toEqual({ d: '2026-12-31', date: '2027-01-02', title: '周六约阿楠走一走，可以' /* 05h-9：一周换一样去处，锁屏上没有两条一样 */, body: '13–15、19–21 点都好。想去哪儿，今晚先和阿楠商量。' }); // 后半句三周一轮（N23g-5）
     const all = duoNotes(me, ta, '阿楠');
     expect(all.filter((x) => x.d === '2027-01-01')).toEqual([]);
     expect(all.filter((x) => x.d === '2026-12-31')).toHaveLength(1);
   });
   it('都不合适也照说一声', () => {
     const me = days.map((d) => f(d, '照常'));
-    expect(duoWeekends(me, me, '阿楠')[0].title).toMatch(/照常见$|随意就好$|不急着约阿楠$/); // 三句轮着说（N09f-1）
+    expect(duoWeekends(me, me, '阿楠')[0].title).toMatch(/照常见$|随意就好$|不急着约阿楠$|碰个头也行$|约不约阿楠都行$|怎么方便怎么来$/); // 六句轮着说（N09f-1、05h-9）
   });
   it('只留上午 9 点到晚上 9 点', () => expect(meetHour('5–7、9–11、21–23 点')).toBe('9–11'));
 });

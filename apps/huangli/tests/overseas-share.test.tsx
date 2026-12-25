@@ -4,7 +4,8 @@ import { todayZiliao } from '../server/today-extra';
 import { banquetLine, shareClock, shareText, todayShareText } from '../src/domain/share';
 import { shareImageContent, todayImageContent } from '../src/domain/shareImage';
 import { setWhereCn, setZone, tzOf, tzName } from '../src/services/api';
-import { jieHoursSay, nowClock, pastRecommendations } from '../src/ui/TodayView';
+import { nowClock, pastRecommendations } from '../src/ui/TodayView';
+import { jieClock } from '../src/domain/hourSay';
 
 describe('从纽约替北京家人查时辰', () => {
   afterEach(() => {
@@ -45,8 +46,8 @@ describe('从纽约替北京家人查时辰', () => {
 
   it('小寒在纽约上午交节，时辰说明取当地钟点', () => {
     const hours = todayZiliao('2027-01-05', -780).hours;
-    expect(jieHoursSay(hours)).toContain('9:10 交小寒');
-    expect(jieHoursSay(hours)).not.toContain('22:10');
+    expect(hours.map((h) => jieClock(h)?.at).find(Boolean)).toBe('9:10'); // 首屏那句不再写钟点（第三十三批 H4），说明里的钟点从这里来
+    expect(hours.some((h) => /22:10 交/.test((h.notes ?? []).join('').replace(/（[^）]*）/g, '')))).toBe(false);
   });
 });
 

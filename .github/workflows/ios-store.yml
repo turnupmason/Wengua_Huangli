@@ -1,0 +1,56 @@
+# App Store 商店图的原图：在 iPhone 17 Pro Max 模拟器里装上真 App，放虚构资料，逐屏拍；桌面和锁屏上的小组件也真的摆上去拍（docs/ios/APP_STORE.md「配图」）。
+# 只连这台机器上的开发服务器，不登录、不付款、不碰 App Store Connect。
+# 触发：推到 ios-store/** 分支，或在 Actions 页手动运行。拿原图、加标题：node docs/ios/store-shots.cjs（说明在它开头）。
+name: iOS 商店图
+on:
+  push:
+    branches: ['ios-store/**']
+  workflow_dispatch:
+    inputs:
+      os:
+        description: 用哪批 Mac（排不上时换 macos-15、macos-latest）
+        default: macos-26
+jobs:
+  store:
+    runs-on: ${{ github.event.inputs.os || 'macos-26' }}
+    timeout-minutes: 120
+    env:
+      OUT: ${{ github.workspace }}/ios-store
+    defaults: { run: { working-directory: apps/huangli } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 准备
+        run: |
+          mkdir -p "$OUT/过程/free"; sudo systemsetup -settimezone Asia/Shanghai >/dev/null 2>&1 || true
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -v beta | sort -V | tail -1)"
+          git log -1 --format='拍的提交：%H %s' | tee "$OUT/过程/提交.txt"
+          (npm ci > "$OUT/过程/npm.log" 2>&1) & (HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen > "$OUT/过程/brew.log" 2>&1) & wait
+      - name: 开发服务器（会员 5198、免费 5199）
+        run: |
+          HUANGLI_WALK_OUT="$OUT/过程" HUANGLI_DEV_ENTITLEMENT=member nohup npx vite --host 127.0.0.1 --port 5198 --strictPort > "$OUT/过程/dev.log" 2>&1 &
+          HUANGLI_WALK_OUT="$OUT/过程/free" HUANGLI_DEV_ENTITLEMENT=free nohup npx vite --host 127.0.0.1 --port 5199 --strictPort > "$OUT/过程/dev-free.log" 2>&1 &
+          for p in 5198 5199; do for i in $(seq 90); do curl -fs "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" >/dev/null && break; sleep 2; done; curl -fsS "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" | head -c 80; echo; done
+      - name: 编译 App（接口指到这台机器，带小组件）和摆小组件的那段
+        run: |
+          set -o pipefail
+          VITE_API_BASE=http://127.0.0.1:5198 npm run build:app 2>&1 | tail -5
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= AD_HOC_CODE_SIGNING_ALLOWED=YES build > "$OUT/过程/App编译.log" 2>&1 || { grep -E "error:" "$OUT/过程/App编译.log" | head; tail -30 "$OUT/过程/App编译.log"; exit 1; }
+          ls build/Build/Products/Debug-iphonesimulator/App.app/PlugIns/HuangliWidget.appex
+          (cd e2e/ios-store && xcodegen)
+          xcodebuild build-for-testing -project e2e/ios-store/StoreShots.xcodeproj -scheme StoreShots -destination 'generic/platform=iOS Simulator' -derivedDataPath buildtest CODE_SIGN_IDENTITY=- \
+            > "$OUT/过程/检查编译.log" 2>&1 || { grep -E "error:" "$OUT/过程/检查编译.log" | head; tail -30 "$OUT/过程/检查编译.log"; exit 1; }
+      - name: 逐屏拍
+        run: bash e2e/ios-store/shoot.sh app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-store-app, path: ios-store, retention-days: 14 }
+      - name: 拍小组件（要拨钟）
+        if: always()
+        run: bash e2e/ios-store/shoot.sh widget
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-store-widget, path: ios-store, retention-days: 14 }

@@ -161,7 +161,7 @@ describe('「我的」', () => {
     expect(screen.getByRole('link', { name: /^立碑/ }).closest('li')!.className).toBe('is-sang');
     cleanup(); localStorage.clear();
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/这个月还有这些12月22日冬至.*初一十五12月23日十五、1月8日初一/);
+    expect(text()).toMatch(/这个月还有这些12月22日 冬至.*初一十五12月23日 十五、1月8日 初一/);
   });
   it('L06-8：问的什么、掐到什么，当场能答准不准', () => {
     localStorage.setItem('huangli.asks', JSON.stringify([{ q: '店面谈得成吗', date: '2026-12-20', time: '09:00', gong: '大安', head: '安稳，事事顺' }]));
