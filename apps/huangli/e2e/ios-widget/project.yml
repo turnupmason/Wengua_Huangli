@@ -20,7 +20,7 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "17.0"
-    sources: [WidgetCheck.swift]
+    sources: [WidgetCheck.swift, AppCheck.swift]
     dependencies: [{ target: Host }]
     settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
 schemes:

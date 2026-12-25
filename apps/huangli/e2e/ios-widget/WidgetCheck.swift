@@ -6,13 +6,13 @@ final class WidgetCheck: XCTestCase {
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     override func setUp() { continueAfterFailure = false }
-    private func shot(_ name: String) {
+    func shot(_ name: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways
         add(a)
     }
     /// 任意类型、文字含其一的第一个。
-    private func hit(_ root: XCUIApplication, _ words: [String], _ wait: TimeInterval = 10) -> XCUIElement? {
+    func hit(_ root: XCUIApplication, _ words: [String], _ wait: TimeInterval = 10) -> XCUIElement? {
         let p = NSPredicate(format: words.map { _ in "label CONTAINS[c] %@" }.joined(separator: " OR "), argumentArray: words)
         let q = root.descendants(matching: .any).matching(p)
         guard q.firstMatch.waitForExistence(timeout: wait) else { return nil }
