@@ -1,5 +1,5 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
-import { overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
 import { follow } from './fanti';
 import { CHONG, dayGz } from './ganzhi';
 import { LEAF_EVENT, goodYi, laoJi, yearSlow, yiTop } from './plain';
@@ -154,7 +154,7 @@ export const noDownSay = (t: string) => say(t
 /** up：按分享人家里的情况总的升了（链接 v 好于 v0，第九轮回归 k1-B2）——不利的几条照列，不说「所以差一些」。 */
 export function heedFromCodes(h: string, couple: { bride?: string; groom?: string } = {}, tier = '', up = false): string[] {
   return h.split('.').flatMap((c) => {
-    if (HEED_CODE[c]) return [noDownSay(HEED_CODE[c])];
+    if (HEED_CODE[c]) return [noDownSay(nianSay(HEED_CODE[c]))];
     if (HEED_MORE[c]) return [HEED_MORE[c]];
     if (c[0] === 'H') return [swap(c.slice(1), 1)].filter(Boolean);
     for (const [re, f] of HEED_FORM) { const m = re.exec(c), z = m && /^i/.test(c) ? (m[1] === 'b' ? couple.bride : couple.groom) : '子'; if (m && z && ZHI.includes(z)) return [f(m, () => '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(z)])]; }
