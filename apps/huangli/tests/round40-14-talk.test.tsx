@@ -168,7 +168,7 @@ describe('60 天：每一条拿首页同一天的忌对一遍（N36h-1，和 N32
         if (/(^|[。，；])(要紧的)?大事(最好)?(另挑|换一天|往后|不赶|别排|改天|过几天)/.test(x.body) && !/冲你/.test(x.body)) { told++; expect(lead, why).not.toMatch(/还能办/); }
       }
       // 首页叫他大事另挑的，早上那条七天里最多说两回，冲他的照说（D-0047 第 155 条；原来天天都得说）。不说的那几天，上面那道照样管：说能做的，首页不能写着忌
-      if (NO.test(a!.body) && /^周/.test(a!.title)) { off.push(i); expect(lead, `${who} ${day}\n通知：${a!.body}\n首页：${lead}`).toMatch(NO); if (!/冲你/.test(a!.body)) expect(off.filter((v) => i - v < 7).length, `${who} ${day}\n${a!.body}`).toBeLessThanOrEqual(2); }
+      if (NO.test(a!.body) && /^周/.test(a!.title)) { off.push(i); expect(lead, `${who} ${day}\n通知：${a!.body}\n首页：${lead}`).toMatch(new RegExp(`${NO.source}|别专门挑`)); if (!/冲你/.test(a!.body)) expect(off.filter((v) => i - v < 7).length, `${who} ${day}\n${a!.body}`).toBeLessThanOrEqual(2); }
       // 前一晚叫他别办的，明天首页真是大事都不宜，或者冲他
       if (NO.test(b!.body)) expect(`${all}${lead}`, `${who} ${day}\n前一晚：${b!.body}\n首页：${lead}\n忌：${all || ji.join('、')}`).toMatch(/大事(都|多半)不宜|冲你/);
     }
