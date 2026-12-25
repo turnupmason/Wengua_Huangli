@@ -27,7 +27,7 @@
 .app .pick-exam > .pick-sang > button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 .app .pick-exam > .pick-this > button { flex: 1 1 auto; justify-content: center; }
 .app .pick-exam > small { display: block; margin-top: 0; font-size: var(--fs-sm); line-height: 1.6; }
-.app .pick-exam > small > .dj-inline { display: block; margin: 0 0 -8px; padding: 11px 0; }
+.app .pick-exam > small > .dj-inline { display: block; margin: 0 0 -8px; padding: 11px 0; white-space: normal; text-align: left; }
 .app .pick-exam > .pick-which label .zh-in { max-width: none; }
 /* 考哪门、哪家面试：和上面「哪天考？」一个样子的一行；定了以后右边带「记下」 */
 .app .pick-this > .pick-name { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }

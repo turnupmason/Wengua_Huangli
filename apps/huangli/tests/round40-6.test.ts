@@ -34,7 +34,7 @@ let said = [...DAY_TIPS, ...EVE_TIPS].join('');
 describe('6.10 小组件', () => {
   it('手机在日本时区的，多给六曜；别处一天都不给。点开的去处和今日页同一处', async () => {
     const [{ widgetJson }, { liuyao, LIUYAO_HREF }] = await Promise.all([import('../src/services/remind'), import('../src/domain/liuyao')]);
-    const x = { d: '2027-01-21', w: '周四', l: '腊月十四', n: '', t: '宜理发', yi: ['理发'], ji: [], p: { s: '理发' } } as unknown as Parameters<typeof widgetJson>[0][number];
+    const x = { d: '2027-01-21', w: '周四', l: '腊月十四', n: '', t: '宜理发', yi: ['理发'], ji: [], p: { s: '理发', t: '适合理发' } } as unknown as Parameters<typeof widgetJson>[0][number];
     const q = (yao?: typeof liuyao) => JSON.parse(widgetJson([x], '2027-01-21', [], undefined, undefined, [], yao)).days[0].q;
     expect([q(liuyao), q()]).toEqual(['先胜', undefined]);
     expect(readFileSync('ios/App/HuangliWidget/Almanac.swift', 'utf8')).toContain(`"${LIUYAO_HREF}"`);
