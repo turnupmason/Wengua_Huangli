@@ -197,7 +197,7 @@ export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选�
 }
 /** 小字：这是哪一天、是不是周末、还有几天；warn 是要留意的（warnSay）。 */
 export function rowSay(r: CardRow, o: CardOpts, warn: string[] = []): string {
-  const more = r.tags.slice(1), wk = good(r.day) && !o.office /* 入职、签约这类要上班日办的，周末不是好处 */ && o.weekend(r.day.date) && !r.tags.some((x) => x.includes('周末'));
+  const more = r.tags.slice(1), wk = good(r.day) && !o.office /* 入职、签约这类要上班日办的，周末不是好处 */ && o.weekend(r.day.date) && !o.sang?.(r.day.date) /* 家里忌日的周末不当好处说 */ && !r.tags.some((x) => x.includes('周末'));
   const n = daysTo(r.day.date, o.today), yang = warn.some((x) => x.includes('杨公忌')); // 逢老说法要避开的，不叫「最好」（r05-30-1）
   return [`${yang ? r.tags[0].replace('最好的一天', '等级排在前面的一天') : r.tags[0]}${more.length ? `，也是${more.join('、')}` : ''}${wk ? `，${more.length ? '又' : '也'}是周末` : ''}`, ...warn.map((w) => (o.must && /，[35]–\d+ 点最好$/.test(w) ? `${w}，${/(19|21)–\d+ 点能用/.test(w) ? '嫌天没亮的晚上走' : '赶不上的照车票走'}` /* 冬天六七点还没亮，不说「天亮再走」（r03h-5、r25h-8） */ : w)), ...(r.day.hour && !r.day.late /* 整段和最好的一段已经连着说了 */ && !(n === 0 && Number(/–(\d+)/.exec(r.day.hour)?.[1]) <= (o.h ?? 0)) ? [`挑 ${r.day.hour}${o.must && /^[35]–/.test(r.day.hour) ? '，赶不上的照车票走' : ''}`] : []), n ? (n === 1 ? '就是明天' : `还有\u00a0${n} 天` /* 不换行空格：WebKit 在这里断行会把「有」画两遍 */) : '就是今天'].join('，') + (r.note ? `。${r.note}` : '');
 }

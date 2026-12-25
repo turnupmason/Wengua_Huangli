@@ -71,7 +71,7 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
   });
   it('过了的事点回来，不推日子，只问下一样', async () => {
     const t = await face('#/pick?e=kaoshi', { ls: { 'huangli.picked.v1': { kaoshi: '2026-12-22' }, 'huangli.picked.info.v1': { 'kaoshi|2026-12-22': { n: '面试', a: '2026-12-20' } } } });
-    expect(t).toMatch(/面试是 12月22日/);
+    expect(t).toMatch(/面试，12月22日（周二）。/); // 第三十三批：换了说法，紧接着就问结果
     expect(t).toMatch(/结果哪天出？记一下/);
     expect(hit(t, /就定这天|换到|最近的好日子/)).toEqual([]);
   });

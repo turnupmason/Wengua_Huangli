@@ -24,6 +24,7 @@ import { setWhereCn, whereCn } from '../services/api';
 import { DateBox } from './DateBox';
 import { degOf, fangOf, shanFromFacing } from '../domain/compass';
 import { CompassGo } from './CompassGo';
+import { keepChip } from './PickJiaCard';
 
 /** 改版：表单标题拆成两层——问题本身墨色，括号里的说明另起一行小字（原来整句一样灰，读不出要填什么）。 */
 
@@ -839,7 +840,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
       if (currentTarget.open) setFormMounted(true);
     }}>
       {/* 点击、键盘激活时就挂载，避免等浏览器异步派发 toggle 才看到表单。脚本直接设置 open 仍由上面的 onToggle 接住。 */}
-      <summary onClick={() => setFormMounted(true)}>
+      <summary onClick={(e) => { setFormMounted(true); if (!open) keepChip(e.currentTarget); }}>
         {/* 第四轮 B-53：起了名的刚保存就显示 */}
         <b>{tidy(["我家", adding ? '·新的一套（还没保存）' : jia.name && jia.name !== '我家' && (multi || (jia.name !== '我们家' && jia.name !== '我')) /* 第十轮复测 y3-N7：不写「我家·我家」 */ ? `·${jia.name}` : ''])}</b>
         {!open && !adding && dirty && !!store.sets[store.cur] ? (

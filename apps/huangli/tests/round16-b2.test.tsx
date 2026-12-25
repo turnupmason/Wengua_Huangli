@@ -164,10 +164,7 @@ describe('B2-08 免费预告', () => {
     expect(tierOf(day('banjia', '2026-12-26', undefined, { gz: '壬午', shan: '子' }))).toBe('凶');
     expect(pickSource).toContain("是好处；${/^这个月/.test(downWhat) ? '' : '这天'}${downWhat}，是老讲究${evened ? '，好坏相抵' : ''}"); // 第九轮二遍回归 N-C：「这个月…」前不加「这天」 // 第九轮 D5（z7-B2）：只在真回到不看家里那一等时说相抵
   });
-  it('a（w5）：没另给周末的，说最好那天就在周末，或这个月周末没有好日子', () => {
-    expect(pickSource).toContain('周末');
-    expect(pickSource).toContain('周末没有${teaserData.top ? \'好日子\' : \'能办的日子\'}');
-  });
+  // a（w5）「没另给周末的，说最好那天就在周末」：第三十三批改在结论卡那一行写「也是周末」，看页面：round40-2「原来读源码找字样的几条」
   it('b（y3）：出行不写「你家大人」，写是哪两位', () => {
     expect(pickSource).toContain("(zhu.who?.join('、') ?? '我家大人')");
   });

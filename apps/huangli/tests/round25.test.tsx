@@ -197,7 +197,7 @@ describe('到 8 分还差的那一样', () => {
     const { teaserOf } = await import('../server/almanac'), { pickDefaults } = await import('../src/services/pickArgs');
     const { couple, zhu } = pickDefaults('dinghun', { birth: '1996-08-12', nvBirth: '1998-03-25', self: '女', engaged: true } as never, '2026-12-23');
     const t = teaserOf('2027-01', 'dinghun', couple, '2026-12-23', zhu, undefined, false, '2026-12-23');
-    expect(t.best).toMatchObject({ date: '2027-01-23', tier: '平', hour: '7–9 点' });
+    expect(t.best).toMatchObject({ date: '2027-01-23', tier: '平', late: '只有 7–9 点能用' }); // 第三十三批：白天只有一个时辰的「平」，直说只有这几点（原来写 hour）
     const kid = teaserOf('2027-01', 'titai', undefined, '2027-01-08', undefined, undefined, false, '2027-01-01') as { near?: { date: string; late?: string; hour?: string } };
     if (kid.near) expect(kid.near.late ?? kid.near.hour, JSON.stringify(kid.near)).toBeTruthy();
   });

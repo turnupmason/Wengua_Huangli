@@ -70,7 +70,7 @@ describe('「最近」那一句', () => {
 
 describe('选日子首屏、横屏', () => {
   it('v4-U1：婚嫁已用「我家」这一对的，生肖框收进「改生肖、送亲、怎么挑……」一个折叠', () => {
-    expect(pick).toMatch(/\{coupleSame \? '改生肖、' : ''\}\{songqin\.length \? '送亲、' : ''\}/);
+    expect(pick).toMatch(/\{coupleSame \? '改生肖、' : ''\}怎么挑、\{songqin\.length \? '送亲、' : ''\}/); // 第三十三批：「怎么挑」提到「送亲」前面；页面上的字见 round40-2
   });
   it('z5-A6：横屏跳到撕页时留出顶栏的高度', () => {
     expect(src('src/redesign.css')).toMatch(/\.app \.alm-side \{ scroll-margin-top: calc\(var\(--app-safe-top\) \+ 64px\); \}/);

@@ -49,8 +49,8 @@ export function AlsoEvents({ ready, event, month, ahead, jia, today, pick, next 
   const tiers = (days: Day[]) => <span className="t">{days.map((d, i) => <span key={names[i]} className="alm-nw">{eventLabel(names[i])} <em className="seal" data-lv={tierOf(d)}>{tierOf(d)}</em></span>)}</span>;
   return (
     <section className="pick-mine pick-also" aria-label="再加一件">
-      <button type="button" className="pick-mine-go" aria-pressed={open} aria-expanded={open} onClick={() => setOpen(!open)}>{tidy(open ? '收起' : '再加一件事')}</button>
-      {!open && <small>{tidy('几件事想同一天办的，挑几件都合适的日子。')}</small>}
+      {/* 点开以后这一行原样停着，箭头朝下（原来换成一张带框的卡，字往下掉） */}
+      <button type="button" className="pick-also-go" aria-expanded={open} onClick={() => setOpen(!open)}><b>再加一件事</b><small>{tidy('几件事想同一天办的，挑几件都合适的日子。')}</small></button>
       {open && <>
         {ids.map((id) => <button key={id} type="button" className="dj-inline pick-also-off" aria-label={`去掉${eventLabel(id)}`} onClick={() => setMore(ids.filter((x) => x !== id))}>{eventLabel(id)}，去掉</button>)}
         {ids.length < MORE_MAX && <p className="pick-also-often">{[...new Set([...(OFTEN[event] ?? []), ...COMMON])].filter(can).slice(0, 6).map((id) => <button key={id} type="button" onClick={() => setMore([...ids, id])}>{eventLabel(id)}</button>)}</p>}
