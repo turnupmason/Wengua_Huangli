@@ -120,6 +120,12 @@ describe('盖章的那天要有好钟点（主线补充 1）', () => {
   });
 });
 
+it('没有好钟点怎么算：只剩「平」的算；签约只剩 7–9 点（人家没上班）的算；下葬午后有吉时的不算', async () => {
+  const { withHours } = await import('../src/domain/proHours');
+  const nh = (event: string, good: Record<string, string>) => !!withHours({ cautions: [] } as never, [...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi, verdict: good[zhi] ?? '凶', range: '' })) as never, event).nh;
+  expect([nh('banjia', { 巳: '平' }), nh('banjia', { 巳: '次吉' }), nh('qiyue', { 辰: '吉' }), nh('qiyue', { 巳: '吉' }), nh('anzang', { 未: '吉' })]).toEqual([true, false, true, false, false]);
+});
+
 describe('填资料（主线补充 2、3）', () => {
   it('属狗的先看到 1994、2006、1982，1958 和 2018 排最后；替客户出的同一格里也是大人的年份在前', async () => {
     const years = async (home: boolean) => { const p = await open(base('marriage', ['jiaqu'], { home, couple: { groom: '戌', bride: '' } }), `生年${home}`); return [...p.el.querySelector('#pro-groom')!.closest('.pro-pair')!.querySelectorAll('select')[1].options].slice(1).map((o) => o.textContent!.replace(/ 年生.*/, '')); };
@@ -143,7 +149,7 @@ describe('自家开店的店名（34h-1）', () => {
     await open(shop(), '开店定稿', ...FIN, async () => { kept = localStorage.getItem('huangli.kept.v1') ?? ''; const m = await import('../src/services/picked'); names = m.comingDates('').map((x) => x.name); localStorage.setItem('huangli.picked.v1', JSON.stringify({ kaiye: '2027-01-23' })); called = m.calledAs('kaiye', '2027-01-23'); names.push('|', ...m.comingDates('').map((x) => x.name)); ls = { 'huangli.kept.v1': JSON.parse(kept) }; });
     expect(names).toEqual(['签约', '旺角店开业', '|', '签约', '旺角店开业']);
     expect(called).toBe('旺角店开业');
-    expect(flat((await see('#/today', { member: true, ls, tag: '首页' })).el)).toMatch(/旺角店开业/);
+    expect(flat((await see('#/today', { member: true, ls: { 'huangli.kept.v1': { x: (Object.values(ls['huangli.kept.v1'] as object)[0] as { shop?: string }[]).filter((k) => k.shop) } }, tag: '首页' })).el)).toMatch(/旺角店开业/);
     expect(flat((await see('#/wode', { member: true, ls, tag: '我的' })).el)).toMatch(/旺角店开业/);
     const { chainOf } = await import('../src/domain/after');
     expect(chainOf('旺角店开业')).toBe('open');
@@ -154,7 +160,7 @@ describe('自家开店的店名（34h-1）', () => {
     const { keepSheet } = await import('../src/ui/ProView');
     const { finalize } = await import('../src/domain/pro');
     const J = { level: '吉', reasons: [], cautions: [], ji: [], lunarLabel: '', ganzhi: '壬寅', jianchu: '除' } as never;
-    localStorage.clear(); keepSheet(finalize({ ...shop({ home: false, office: '某某堂', client: '陈先生' }) } as never, () => J), true); guest = m.comingDates('').map((x) => x.name);
+    localStorage.clear(); keepSheet(finalize({ ...shop({ home: false, office: '某某堂', master: '某师傅', client: '陈先生' }) } as never, () => J), true); guest = m.comingDates('').map((x) => x.name);
     localStorage.clear(); localStorage.setItem('huangli.picked.v1', JSON.stringify({ kaiye: '2027-01-23' })); localStorage.setItem('huangli.picked.info.v1', JSON.stringify({ 'kaiye|2027-01-23': { n: '二店开张' } }));
     keepSheet(finalize({ ...shop({ office: '' }) } as never, () => J)); own = m.comingDates('').map((x) => x.name);
     expect(guest).toEqual(['陈先生：签约交易', '陈先生：开业开张']);

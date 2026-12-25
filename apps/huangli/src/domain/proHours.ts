@@ -2,7 +2,7 @@
  * 日课单的时辰分类（N39-1、2）：候选卡「能用的钟点」、定日后的推荐与避开、两日比较、定稿前核对、核对单都只问这一处；
  * 服务器排候选（server/almanac.ts，pro）和页面用同一个函数。十二个时辰每个必落一类。
  */
-import { isGood, noHourDay, type AlmanacJudgedData, type ZiliaoHour } from './almanacShared';
+import { URGENT_SANG, isGood, noHourDay, type AlmanacJudgedData, type EventId, type ZiliaoHour } from './almanacShared';
 import { onlyHours } from './rank';
 import { PERIOD, bannedHours, hourWindow, jieTag, noRec, usableWindow, windowText, xphFallback, xphSay } from './hourSay';
 
@@ -62,7 +62,8 @@ export function withHours(d: AlmanacJudgedData, hours: Hour[], event: string): A
   const back = use.find((h) => kinds.get(h.zhi) === 'back');
   const x = back && xphFallback(hours, bannedHours(d.cautions), hourWindow(event));
   const few = x ? `＃${xphSay(x, hourWindow(event))}` : fewOf(use) ? `${fewOf(use)}${event === 'jiaqu' ? '，指接亲出门的时辰，其余流程不受限' : ''}` : '';
-  const nh = !half.length && !use.some((h) => kinds.get(h.zhi) === 'rec' || (kinds.get(h.zhi) === 'late' && h.verdict !== '平'));
+  // 平常时段以外的吉时，只有丧事算（下葬午后照样能办）；签约只剩 7–9 点的，和选日子一样算没有好钟点
+  const nh = !half.length && !use.some((h) => kinds.get(h.zhi) === 'rec' || (kinds.get(h.zhi) === 'late' && h.verdict !== '平' && URGENT_SANG.has(event as EventId)));
   return { ...rest, ...(few ? { few } : {}), ...(nh ? { nh: true } : {}) };
 }
 
