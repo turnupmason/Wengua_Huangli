@@ -104,7 +104,7 @@ describe('U5：官网介绍页', () => {
     const words = page.replace(/<[^>]+>/g, '');
     expect(words).toContain('解梦每天免费 3&nbsp;个梦');
     expect(words).toContain('小六壬每天免费 1&nbsp;次');
-    expect(words).toContain('眼跳耳鸣占、神诞与斋日、古书论日、宿曜本命宿、做七排期天天免费');
+    expect(words).toContain('眼跳耳鸣占、神诞与斋日、古书论日、宿曜本命宿、做七排期、我家九宫格天天免费');
     expect(page).not.toMatch(/解梦、小六壬[^<]*每天免费 1/);
     expect(words).toContain('其余每项免费 1&nbsp;次，当天随便改');
     expect(words).not.toContain('做七排期两天内');

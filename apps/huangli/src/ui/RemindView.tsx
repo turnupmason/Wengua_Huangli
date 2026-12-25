@@ -2,7 +2,7 @@
  * 提醒与小组件（D-0038 第四节，第十轮 p36-6、p20-3）。App 里：四种提醒各自开关、小组件怎么放；网页版：订一份日历，或把定好的日子、家人生日加进手机日历。
  * 全部默认关；打开第一个开关时才向系统要通知权限。
  */
-import { Fragment, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/fanti';
@@ -24,7 +24,7 @@ import { CalendarButton } from './AddToCalendar';
 import { MonthlyCal } from './MonthlyCal';
 import { DateBox } from './DateBox';
 import { dateLabel } from '../domain/calendarShare';
-import { dropLabel } from '../domain/familyDays';
+import { dropLabel, yearOf } from '../domain/familyDays';
 import { copyWords } from './dianji/toolShare';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from '../services/family';
@@ -35,8 +35,7 @@ import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './remind.css';
 
-/** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
-const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
+const short = (d: string) => dateLabel(d).replace(/^\d{4}年/, yearOf(d, nowClock().day));
 /** 家里的日子只在「我的」记和看（D-0040 第六节），这里只管到时说一声。 */
 const TO_MINE = <a className="alm-nw" href="#/wode">去「我的」记和看<span className="go" aria-hidden="true"> ›</span></a>;
 
@@ -91,9 +90,10 @@ const NO_PICK = <>{tidy('还没有定下的日子。')}<a className="alm-nw" hre
 
 /** 题目、一句话、开关在一行；细的、能改的，开了才摊开（新来的原来先看见十张卡的长说明，不知道开哪样）。 */
 function Row({ on, set, title, say, children }: { on: boolean; set: (v: boolean) => void; title: string; say: string; children?: React.ReactNode }) {
+  const id = useId();
   return (
     <section className="remind-card">
-      <label className="remind-switch is-head"><span><b>{tidy(title)}</b><small>{tidy(say)}</small></span><input type="checkbox" role="switch" aria-label={title} checked={on} onChange={(e) => set(e.target.checked)} /></label>
+      <label className="remind-switch is-head"><span><b>{tidy(title)}</b><small id={id}>{tidy(say)}</small></span><input type="checkbox" role="switch" aria-label={title} aria-describedby={id} checked={on} onChange={(e) => set(e.target.checked)} /></label>
       {children}
     </section>
   );

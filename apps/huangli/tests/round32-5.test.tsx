@@ -91,8 +91,8 @@ describe('请客、看病、国庆', () => {
   it('看病 1 月（近视手术，还没填生日）：说「有几天可考虑」，下面就不问「为什么没有好日子」（10g-F）', async () => {
     at('2026-12-23T20:41');
     const r = await see('#/pick?e=qiuyi&m=2027-01', { member: false, tag: 'kb' });
-    expect(r.txt).toMatch(/看病有 9 天可考虑/);
-    expect(r.txt).toMatch(/为什么都是「平」/);
+    expect(r.txt).toMatch(/能去看病的有 9 天/);
+    expect(r.txt).toMatch(/为什么，几部书怎么说/);
     expect(r.txt).not.toMatch(/为什么没有好日子/);
   }, 60000);
   const jj = { birth: '1998-06-12', nvBirth: '2000-09-18', engaged: true } as Jia;
@@ -102,7 +102,7 @@ describe('请客、看病、国庆', () => {
       const r = await see('#/pick?e=jiaqu&m=2027-10', { member, jia: jj, tag: `gq${member}`, act: tap(/国庆这 7 天都不算好，挨个比/) });
       const i = r.lines.indexOf('国庆这 7 天'), seg = r.lines.slice(i, i + 40);
       expect(i, String(member)).toBeGreaterThan(0);
-      expect(seg.join('\n')).toMatch(/国庆这 7 天都在白露到寒露这一段.*都不算好，非办不可的，10月\d日（周.）相对轻一点（凶）：/);
+      expect(seg.join('\n')).toMatch(/国庆这 7 天都不在新娘的大利月里.*都不算好，非办不可的，10月\d日（周.）相对轻一点（凶）：/);
       expect(new Set(seg.join().match(/10月[1-7]日(?=,?周.)/g)).size, seg.join('｜')).toBe(7); // 七天都在
       expect(seg.join()).not.toMatch(/我只有这几天|全部清掉|去掉/); // 不动他自己圈的那几天
     }
@@ -112,8 +112,8 @@ describe('请客、看病、国庆', () => {
     at('2026-12-24T21:07');
     const r = await see('#/pick?e=jiaqu&m=2027-10&d=2027-10-01', { member: false, jia: jj, tag: 'g1' });
     const f = r.face.join('\n');
-    expect(f).toMatch(/白露到寒露这一段对.{2,4}不利/);
-    expect(f).toMatch(/国庆这 7 天都在这一段，都不算好，非办不可的，10月5日（周二）相对轻一点（凶）：5 部书说可以，这天只有 3 部。/);
+    expect(f).toMatch(/不是新娘的大利月/); // r14h-1：外面不写对谁不利
+    expect(f).toMatch(/国庆这 7 天都(?:在这一段|不在新娘的大利月里)，都不算好，非办不可的，10月5日（周二）相对轻一点（凶）：5 部书说可以，这天只有 3 部。/);
   }, 60000);
   it('只按生肖推过一天，存了两人的生日换成别的天：说一句那天怎么了，说过就收（N25f-2）', async () => {
     at('2026-12-24T21:07');
@@ -157,7 +157,7 @@ describe('冲他的日子不推签约、出远门；两处「最近」同一个'
     expect(near.length).toBeGreaterThan(0);
     expect(new Set(near).size).toBe(1);
     expect(home).not.toMatch(/装修 ?1月1日/);
-    expect(page).toMatch(/最近 1月14日（周四）/);
+    expect(page).toMatch(/1月14日（周四） \S+\n1月起最近|1月14日（周四） \S+\n[^\n]*最近/);
     expect(page).toMatch(/更早的 1月1日（周五）也是次吉，元旦放假，先问师傅/);
   }, 60000);
   it('装修完才搬：免费会员都停在头一个好日子那个月（N24f-5）', async () => {

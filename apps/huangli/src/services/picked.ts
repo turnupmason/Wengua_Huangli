@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
 import { springSkip } from '../domain/nearBest';
+import { dayOf } from '../domain/familyDays';
 import { zhiRange } from '../domain/hourSay';
 import { dayName } from '../domain/countdown';
 import { dayReason, softMonth } from '../domain/decisive';
@@ -219,7 +220,7 @@ export interface PickChange { event: EventId; date: string; name: string; from: 
 const TIER = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 自己挑得动日子的几件，才说「有更早的」。 */
 const EARLIER = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'anchuang', 'qiyue']);
-const md = (d: string) => `${daysTo(d, nowClock().day) < 365 ? '' : `${Number(d.slice(0, 4))}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+const md = (d: string) => dayOf(d, nowClock().day);
 /**
  * 定好的日子（给 list，或自己读）按现在的「我家」重算，哪几天和定的时候不一样（D-0039）。头一次见到的一天只记下等级，不算变。
  * 不替人改日子；看过了点「知道了」用 keepChange 记成新的。

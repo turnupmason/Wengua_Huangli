@@ -65,7 +65,7 @@ describe('记的时候那天黄历怎么说', () => {
 it('存一份、拿回来：每天顺不顺按天拼，本机记过的不动；TA 不拼', () => {
   putShun('2026-12-20', { v: 1 }); putShun('2026-12-21', { v: -1, n: '丢了伞' }); putTa({ name: '妈妈', birth: '1965-03-08' });
   const file = readKeepFile(exportAll())!;
-  expect(file.lines).toEqual(expect.arrayContaining(['每天顺不顺', '「今天和 TA」记的人']));
+  expect(file.lines).toEqual(expect.arrayContaining(['每天顺不顺', '「今天和 TA」记的妈妈']));
   localStorage.clear();
   putShun('2026-12-21', { v: 0 }); putTa({ name: '小林', birth: '1998-01-01' });
   expect(takeBack(file).ok).toBe(true);

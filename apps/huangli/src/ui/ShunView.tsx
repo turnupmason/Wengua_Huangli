@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { cutAfter } from '../domain/cutAfter';
 import { shareBase } from '../domain/calendarShare';
+import { dayOf } from '../domain/familyDays';
 import { showPreview } from '../domain/shareDelivery';
 import { FIRST, shunMonth, shunRows, shunSays, SHUN_WORD, yearsAgo, type ShunMonth, type Shuns } from '../domain/shun';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
@@ -68,7 +69,7 @@ export function ShunView() {
       </section>}
       {rows.length > 0 && cal}
       {Object.keys(all).length >= 30 && <Year all={all} today={today} />}
-      {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2><ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`}${md(d)}，${SHUN_WORD[x.v]}`)}</b><small>{tidyUser(x.n!)}</small></span></li>)}</ul></section>}
+      {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2><ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${dayOf(d, today)}，${SHUN_WORD[x.v]}`)}</b><small>{tidyUser(x.n!)}</small></span></li>)}</ul></section>}
       {((m) => m && <MonthImage m={m} now={today.slice(0, 7)} />)(shunMonth(all, today, zhi))}
       <p><small>{tidy('只存在这台设备上，不发给服务器。换手机')}<span className="alm-nw">先<a href="#/cunfen">存一份</a>。</span></small></p>
     </div>

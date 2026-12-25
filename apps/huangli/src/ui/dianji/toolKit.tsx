@@ -72,14 +72,14 @@ export const TrialCtx = createContext<Trial | null>(null);
 const routeId = () => /^#\/(?:tuisuan|dianji\/tool)\/(\w+)/.exec(location.hash)?.[1] ?? '';
 const seen = new Map<string, unknown>();
 const cameBack = () => !!routeId() && history.state?.ran === routeId() && seen.has(routeId());
-/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。 */
-export function Spend({ input }: { input: unknown }) {
+/** 放在有结果的地方：一出结果就记下这一项用过（校验不过、零结果不放）；当天改了重算，留最后一次的输入。free：不算次数、不进「最近用过」，只管返回时还在（求助的话）。 */
+export function Spend({ input, free }: { input: unknown; free?: boolean }) {
   const t = useContext(TrialCtx);
   useEffect(() => {
-    if (t && !t.spent) t.spend(input);
+    if (t && !t.spent && !free) t.spend(input);
     const id = routeId();
     if (!id) return;
-    noteRecent(id);
+    if (!free) noteRecent(id);
     seen.set(id, input);
     try { history.replaceState({ ...(history.state ?? {}), ran: id }, '', location.href); } catch { /* 记不了：返回时再点一次 */ }
   }, [JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps

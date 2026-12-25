@@ -94,14 +94,14 @@ describe('合婚：发出去的和屏上同一句大字、同样几条（N17g-8�
 describe('定了以后「分享这天」和没定时一样全（N04-13）', () => {
   const HASH = '#/pick?e=jiaqu&m=2027-05&d=2027-05-22', jia = { birth: '1999-06-18', self: '男', nvBirth: '2000-04-09', engaged: true } as Who;
   const cp = { 'huangli.couple': null, 'huangli.hunGz': { groom: '己卯', bride: '庚辰' } }, set: Look = { jia, ls: { ...cp, 'huangli.picked.v1': { jiaqu: '2027-05-22' }, 'huangli.picked.info.v1': { 'jiaqu|2027-05-22': { a: '2026-12-22' } } } };
-  it('接亲几点、上午接亲的、备选：两回都有；定了的不问「行不行」', async () => {
+  it('接亲几点、上午接亲的两回都有；定了的不问「行不行」，也不再写备选（N04h-3）', async () => {
     at('2026-12-23T12:00');
     const free = (await copyOf(HASH, { jia, ls: cp, tag: '没定' })).split('\n'), done = (await copyOf(HASH, { ...set, tag: '定了' })).split('\n');
     const same = free.filter((x) => /^接亲|^上午接亲|^备选/.test(x));
     expect(same).toEqual(['接亲只有申时（15–17 点，下午）能用。', '上午接亲的，照当地习惯定时间。', '备选：2027年5月24日（周一），上吉。']);
-    expect(done).toEqual(expect.arrayContaining(same));
+    expect(done).toEqual(expect.arrayContaining(same.filter((x) => !x.startsWith('备选'))));
     expect(done[0]).toMatch(/2027年5月22日（周六），已定$/);
-    expect(done.join()).not.toMatch(/行不行|次吉/);
+    expect(done.join()).not.toMatch(/行不行|次吉|备选/);
   }, 180_000);
   it('凶的那天写了换到哪天，就不再写一遍备选；定都定了的，发出去不写「不宜」', async () => {
     at('2026-12-23T12:00');

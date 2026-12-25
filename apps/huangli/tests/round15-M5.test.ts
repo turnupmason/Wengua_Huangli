@@ -153,7 +153,7 @@ describe('常跑车说到做到', () => {
     for (let i = 0; i < 40; i += 5) {
       vi.setSystemTime(new Date(`${plus(FROM, i)}T12:00`)); phone.notices = []; await syncRemind();
       const cars = plan().filter((x) => /今天出车/.test(x)); expect(cars.length).toBeGreaterThan(1);
-      for (const x of cars) { expect(x).toMatch(/ 05:30 /); expect(/你 6 点走/.test(x), x).toBe(/跑长途避开/.test(x)); /* 没有要避的，不再接一句「照常走就行」 */ expect(x).toMatch(/跑长途(避开|没有)/); expect(x).not.toMatch(/不算好走|不宜/); }
+      for (const x of cars) { expect(x).toMatch(/ 05:30 /); expect(/你 6 点走/.test(x), x).toBe(/跑长途避开/.test(x)); /* 没有要避的，不再接一句「照常走就行」 */ expect(x).toMatch(x.slice(0, 10) < plus(FROM, i + 28) ? /跑长途(避开|没有)/ : /跑长途(避开|没有)|路上顺利/ /* 手机里至少存着 28 天的钟点，再远的下回打开补上 */); expect(x).not.toMatch(/不算好走|不宜/); }
     }
   }, 120_000);
 });

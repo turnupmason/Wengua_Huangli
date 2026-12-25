@@ -10,7 +10,7 @@ import { follow } from '../domain/fanti';
 import { anyOn, MAX_NOTICES, notices, yaName, type RemindSet } from '../domain/remind';
 import { isYa } from '../domain/ya';
 import type { Talk } from '../domain/talk';
-import { plus } from '../domain/familyDays';
+import { dayOf, plus } from '../domain/familyDays';
 import { weekNotes } from '../domain/weekNote';
 import { duoNotes } from '../domain/duo';
 import { bigDay, farElder, meetOf, meetTa, outOn } from './meet';
@@ -95,7 +95,7 @@ function setNote(r: RemindSet, at: string, all: { date: string; what: string; k:
 export async function firstEve(p: Pick<RemindSet, 'moon' | 'ya' | 'gods'>): Promise<string> {
   const now = new Date(), today = ymd(now), m = await import('../domain/lunarNext');
   const eve = (p.gods ? m.shenDays(p.gods, today) : m.moonDays(today, p.ya ? isYa : undefined)).map((x) => ymd(new Date(Date.parse(`${x.date}T12:00:00`) - 864e5))).filter((d) => d > today || (d === today && now.getHours() < 20)).sort()[0] ?? today;
-  return eve === today ? '今晚 8 点' : `${Number(eve.slice(5, 7))}月${Number(eve.slice(8))}日晚上 8 点`;
+  return eve === today ? '今晚 8 点' : `${dayOf(eve, today)}晚上 8 点`;
 }
 /** 已经允许通知、又自己记下家人生日的，默认到日子说一声（N14-1）；只替他开一次，关掉以后不再开。没允许的不动。 */
 export async function birthOn(): Promise<void> {

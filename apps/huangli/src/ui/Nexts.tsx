@@ -6,7 +6,7 @@ import { TEMPLE } from '../domain/after';
 import { clockOf, inHours } from '../domain/drive';
 import { shown } from '../domain/errand';
 import { atHome } from '../domain/duo';
-import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
+import { dayOf, gap, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { isEve } from '../domain/nearBest';
 import { isSecretWord } from '../domain/secret';
@@ -30,7 +30,7 @@ import { useRemote } from './common';
 import { tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 
-const when = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
+const when = (d: string) => `${dayOf(d, nowClock().day)}（${weekOf(d)}）`;
 /** 一回接一回的（去庙里、钓鱼、收账）：下回哪天合适，点一下就定（N23 要什么、r39h-1、p04h-3）；锁屏、首页照旧不写求子。lead：还没点「去过了」，先道一声辛苦。 */
 export function TempleNext({ event, name, date, today, lead = false }: { event: EventId; name: string; date: string; today: string; lead?: boolean }) {
   const [said, setSaid] = useState(''), next = openDates(today).find((x) => x.event === event && x.date > date);

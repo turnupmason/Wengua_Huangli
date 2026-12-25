@@ -311,7 +311,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .ps-fenjin span + span { margin-left: 6mm; }
 .ps-sign { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
 .ps-seal { flex: none; margin-inline-end: 1px; display: inline-flex; align-items: center; justify-content: center; width: 22mm; height: 22mm; border: 1px dashed #8a2c22; color: #b98a84; font: 9pt 'Noto Sans SC', sans-serif; }
-.print-tools .ps-style { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
+.print-tools .ps-style { display: inline-flex; align-items: center; gap: 10px; margin-right: 8px; min-height: 44px; font: var(--fs-md) var(--sn); color: var(--mo); }
 
 /* 竖排红单（第三轮 G-32）：从右往左；红底要「背景图形」才印得出，印红纸的可不勾 */
 /* 第四轮 G-01：竖排块固定在 A4 纸框里（宽高都定死，从右往左排，不再撑出纸外）；字号随 --red-k 缩（ProView 量过放得下为止）；打印时整页无边距、红底铺满 */

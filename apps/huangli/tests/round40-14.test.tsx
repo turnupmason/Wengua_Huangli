@@ -156,7 +156,7 @@ describe('说一次就一次，没人理的隔三天再说一次（第 126 条�
     putAsk('x2', 'x'); expect(twice('x2', '2027-01-10')).toBe(false);
   });
   // 真手机：每天 9:05 打开一次重排，响过的不再排着；一条条记下真响的（r10h-2）
-  const phone = (from: string, n: number, on: (d: string) => void) => { const rang: string[] = []; for (let i = 0; i < n; i++) { const d = new Date(Date.parse(`${from}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10); at(`${d}T09:05:00`); const ns = moreNotices({ picked: true }, d, []).filter((v) => /复查|约了没有/.test(v.title + v.body) && v.at > `${d}T09:05` && v.at <= `${new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10)}T09:05`); rang.push(...ns.map((v) => v.at.slice(0, 10))); on(d); } return rang; };
+  const phone = (from: string, n: number, on: (d: string) => void) => { const rang: string[] = []; for (let i = 0; i < n; i++) { const d = new Date(Date.parse(`${from}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10); at(`${d}T09:05:00`); const ns = moreNotices({ picked: true }, d, []).filter((v) => /复查|约了没有|那件事，过去/ /* 锁屏上不写是什么事 */.test(v.title + v.body) && v.at > `${d}T09:05` && v.at <= `${new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10)}T09:05`); rang.push(...ns.map((v) => v.at.slice(0, 10))); on(d); } return rang; };
   it('点了「过三天再说」真等三天：第二天、第三天不响', () => {
     setPicked('qiuyi', '2027-01-18', '近视手术');
     const rang = phone('2027-01-19', 14, (d) => { if (d === '2027-01-25') keepDates('next', [{ name: '约复查', date: '2027-01-28', hash: '#/wode?fu=2027-01-18' }]); });
