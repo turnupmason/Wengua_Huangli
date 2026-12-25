@@ -18,7 +18,7 @@ import type { Talk } from '../../../domain/talk';
 import type { MyLeaf } from './SuyaoLeaf';
 import type { DayFor, Person } from '../../../domain/suyao';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
-import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
@@ -136,7 +136,7 @@ export default function SuyaoTool() {
     ...(!jia.single && jia.nvBirth ? [[nv, jia.nvBirth] as [string, string]] : []),
     ...(jia.kids ?? []).filter((k) => k.birth && k.birth <= now.date).map((k) => [k.name, k.birth] as [string, string]),
   ];
-  const run = () => {
+  const run = useRun([calc, leafPart], () => {
     const bad = (k: string, msg: string) => {
       setRes(null);
       fail(k, msg);
@@ -155,7 +155,7 @@ export default function SuyaoTool() {
     const b = form.b ? calc.now!.personOf(form.b) : undefined;
     const week = Array.from({ length: 7 }, (_, i) => addDay(form.day, i)).filter(ok).map((d) => calc.now!.dayFor(a.xiu, d));
     setRes({ a, b, day: calc.now!.dayFor(a.xiu, form.day), dayB: b && calc.now!.dayFor(b.xiu, form.day), week });
-  };
+  });
   useReplay(run, !!linked && !!form.a);
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
   const famRow = (k: 'a' | 'b') => (k === 'b' || fam.length > 1 || (fam.length === 1 && fam[0][1] !== form.a) /* 只有自己、已经填好的，不摆一颗点了没变化的钮 */) && (

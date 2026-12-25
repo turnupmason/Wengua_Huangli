@@ -10,7 +10,7 @@ import { eventLabel } from '../../../domain/eventSay';
 import { readPicked } from '../../../services/picked';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,    Todo } from '../answer';
-import { nowParts,   split,  Spend, useSaved, useDraft, useReplay, linkDay,  Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY,    ShareBar } from '../toolKit';
+import { nowParts,   split,  Spend, useSaved, useDraft, useReplay, linkDay,  Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY,    ShareBar, useRun } from '../toolKit';
 import { cnDate, inRange, loadBookTables, late } from '../toolBase';
 import { DateBox } from '../../DateBox';
 import { BookEntries } from './BookEntries';
@@ -53,7 +53,7 @@ export function DayTool() {
   const mine = ran ? (Object.entries(readPicked()) as [EventId, string[]][]).filter(([, ds]) => ds.includes(ran)).map(([e]) => e) : [];
   const mineTier = useOften(ran ?? '', mine, 1);
   const sum = useOften(ran ?? '', ran && words.now ? words.now.DAY_EV : [], 1);
-  const run = async () => {
+  const run = useRun([calc, words], async () => {
     // 清空日期、或填到 2100 年也照算的问题（第三轮试用 u5）
     if (!date || !inRange(date)) {
       setRes(null);
@@ -78,7 +78,7 @@ export function DayTool() {
     } finally {
       setBusy(false);
     }
-  };
+  });
   useReplay(run, !!linked);
   return (
     <div className="dj-tool">

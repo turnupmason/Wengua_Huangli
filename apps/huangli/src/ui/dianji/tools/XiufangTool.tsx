@@ -14,7 +14,7 @@ import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
 import { Answer, AskFang, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
-import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar } from '../toolKit';
+import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
 import './Fang.css';
 import { late, loadLunar } from '../toolBase';
 
@@ -179,7 +179,7 @@ export default function XiufangTool() {
   const box = useReveal(res);
   const yNum = Number(form.y);
   const yOk = Number.isInteger(yNum) && yNum >= 1901 && yNum <= 2099;
-  const run = () => {
+  const run = useRun([calc], () => {
     const form = fix(nowYm(today));
     if (!yOk) {
       setRes(null);
@@ -197,7 +197,7 @@ export default function XiufangTool() {
     ok();
     setRan(form);
     setRes(xiufang(yNum, fang, { m: form.m ? Number(form.m) : undefined, shan: form.shan || undefined, where: form.where }));
-  };
+  });
   useReplay(run);
   const span = res?.m ? monthSpan(res.y, res.m) : undefined;
   const yueOnly = (xs: Item[]) => xs.filter((i) => i.yue);
@@ -208,7 +208,7 @@ export default function XiufangTool() {
   const chuyouDays = span
     ? Array.from({ length: Math.round((Date.parse(span.b) - Date.parse(span.a)) / 864e5) + 1 }, (_, i) => new Date(Date.parse(`${span.a}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10))
         .map((d) => [d, dayGz(d), chuyouOf(dayGz(d))] as const)
-        .filter(([, , f]) => f)
+        .filter(([, f]) => f)
     : [];
   const ue = res?.yue;
   const huanwei = !!ue && ['子午卯酉', '辰戌丑未', '寅申巳亥'].some((g, i) => g.includes(res.gz[1]) && [[1, 7], [8, 9], [11]][i].includes(res.m!));
@@ -399,7 +399,7 @@ export default function XiufangTool() {
                     <li>{tidy(`飞天官符到${gongSay(ue.天官符)}，飞地官符到${gongSay(ue.地官符)}，飞大煞（月打头火）到${gongSay(ue.飞大煞)}。`)}</li>
                     <li>{tidy(`丙丁独火到${ue.丙丁独火.split('/').map(gongSay).join('、')}，月游火到${gongSay(ue.月游火)}。`)}</li>
                   </ul>
-                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouRuns(chuyouDays.map(([d, , f]) => [d, f ?? ''] as const)).map(([a, b, f]) => `${cn(a)}${a === b ? '' : `到${cn(b).replace(/^\d+月/, (m) => (m === cn(a).match(/^\d+月/)?.[0] ? '' : m))}`}游${f === '中' ? '正中' : `${f}方`}`).join('；') : '没有'}。`) /* 2026-12-17：连着几天游同一方的合成一段，不再一天一个干支列十几遍 */}</p>
+                  <p>{tidy(`出游日：书说太岁以下的神逢下面这些日子出去游，游到的那一方仍忌，其余各方可以一起开工。这个月有：${chuyouDays.length ? chuyouRuns(chuyouDays.map(([d, f]) => [d, f ?? ''] as const)).map(([a, b, f]) => `${cn(a)}${a === b ? '' : `到${cn(b).replace(/^\d+月/, (m) => (m === cn(a).match(/^\d+月/)?.[0] ? '' : m))}`}游${f === '中' ? '正中' : `${f}方`}`).join('；') : '没有'}。`) /* 2026-12-17：连着几天游同一方的合成一段，不再一天一个干支列十几遍 */}</p>
                 </More>
               ) : (
                 <More title="「出游日」：哪些日子神不在家">

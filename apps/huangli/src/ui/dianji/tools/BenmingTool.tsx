@@ -12,7 +12,7 @@ import type { Benming } from '../../../domain/benming';
 import { elderName, fanTaisui, gzOfYear, jiaNames, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Benming.css';
-import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth } from '../toolKit';
+import { ANIMALS, Bad, Form, Hint, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, SaveBirth, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import { shareBase } from '../../../domain/shareBase';
 import { animalOf } from '../../../domain/animalOf';
@@ -109,7 +109,7 @@ export default function BenmingTool() {
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
   const gzNow = form.birth ? yearGz(...toBeijing(form.birth, form.time, form.tz)) : /^\d{4}$/.test(form.byear) ? gzOfYear(Number(form.byear)) : undefined;
-  const run = (form: F) => {
+  const run = useRun([calc], (form: F) => {
     const y = Number(form.year);
     const by = Number(form.byear);
     const why: [string, string] | null = !form.birth && !form.byear ? ['birth', '先填生日；不知道的，只填出生年也行。']
@@ -129,7 +129,7 @@ export default function BenmingTool() {
     const lunarYear = form.birth ? calc.now!.Solar.fromYmd(...(form.birth.split('-').map(Number) as [number, number, number])).getLunar().getYear() : by;
     const one: Jia = form.birth ? { single: true, birth: form.birth, time: form.time || undefined, tz: form.tz || undefined, nanName: '你' } : { single: true, elders: [{ name: '你', year: by }] };
     setRes({ r: calc.now!.benming(gz, y, lunarYear, form.sex || undefined), gz, one });
-  };
+  });
   useReplay(() => run(form));
   const r = res?.r;
   const who = ran?.who || '你';

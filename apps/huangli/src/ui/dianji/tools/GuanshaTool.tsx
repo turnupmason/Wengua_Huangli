@@ -7,7 +7,7 @@ import { Fragment, useState } from 'react';
 import { tidy } from '../../tidy';
 import { ZhDate } from '../../JiaParts';
 import { PERIOD } from '../../../domain/hourSay';
-import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI } from '../toolKit';
+import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, useRun } from '../toolKit';
 import { Answer, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
@@ -92,7 +92,7 @@ export default function GuanshaTool() {
   const [res, setRes] = useState<Res | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const run = () => {
+  const run = useRun([calc], () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
       return fail('date', form.date ? `出生日期请选 ${RANGE_SAY}。` : '先填孩子的出生日期。');
@@ -109,7 +109,7 @@ export default function GuanshaTool() {
     // 到今天出生了多少天：百日关、浴盆关书上说过了期限不忌（D-0047）
     const days = Math.round((Date.parse(now.date) - Date.parse(form.date)) / 864e5);
     setRes({ bz, rows: calc.now!.guansha(bz, days) });
-  };
+  });
   useReplay(run);
   // D-0047：书上自带条件说不算的（夜里生的鸡飞关、满月后的浴盆关……）不计入个数，另列一行
   const hits = res?.rows.filter((r) => calc.now!.counts(r.a) || calc.now!.counts(r.q)) ?? [];

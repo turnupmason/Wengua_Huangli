@@ -13,7 +13,7 @@ import { eventLabel } from '../../../domain/eventSay';
 import { daysTo } from '../../../services/picked';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,  TagTable, Todo } from '../answer';
-import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS,  TrialCtx, Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal,  useBad, Bad, RANGE_SAY, ALMANAC_SAY,  ShanPick, lastShan, lastBirth, noteBirth,   TimeZh, ShareBar, SaveBirth, zxOtherSet } from '../toolKit';
+import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS,  TrialCtx, Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal,  useBad, Bad, RANGE_SAY, ALMANAC_SAY,  ShanPick, lastShan, lastBirth, noteBirth,   TimeZh, ShareBar, SaveBirth, zxOtherSet, useRun } from '../toolKit';
 import { SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
 import { DateBox } from '../../DateBox';
 import { nwList } from './nwList';
@@ -131,7 +131,7 @@ export function ZuoxiangTool() {
   const fz = zxZhu(jia, form.shan, form.birth, form.event || undefined);
   // 第五轮 B-01：安床、安灶本来就看女主人、不换位，以妻子为主时 gz 仍是丈夫；按 who 对上名字，生肖不再标反
   const leadFirst = solo || typedBirth(jia, form.birth) || fz.who?.[0] === ln;
-  const run = async () => {
+  const run = useRun([calc, words], async () => {
     // 按表单从上到下查，错话写在那一栏下面；校验不过不发请求、不记免费次数
     // 选日子的资料从 MIN_DAY（1901 年 2 月 19 日）起，原来 1901 年 1 月 1 日到 2 月 18 日也能提交
     // 第八轮 P3（k7-T2）：室内装修不看朝向，不要求选
@@ -165,7 +165,7 @@ export function ZuoxiangTool() {
     } finally {
       setBusy(false);
     }
-  };
+  });
   useReplay(() => { if (!otherSet) void run(); });
   const dir = (s: string) => `大门朝${menXiang(s).dir}`;
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEKDAY[new Date(`${d}T12:00:00`).getDay()]}）`;

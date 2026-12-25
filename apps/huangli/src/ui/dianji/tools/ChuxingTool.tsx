@@ -10,7 +10,7 @@ import type { Chuxing, Fang } from '../../../domain/chuxing';
 import { ZHI, dayGz } from '../../../domain/ganzhi';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
-import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh } from '../toolKit';
+import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, useRun } from '../toolKit';
 import { useNetOnce } from '../../shell';
 import { noHourSay } from '../../../domain/eventSay';
 import { useOften } from '../../useOften';
@@ -142,7 +142,7 @@ export default function ChuxingTool() {
       .then((x) => { if (live) setHl({ date: d, ...x }); });
     return () => { live = false; };
   }, [ran?.date, jia, again]);
-  const run = () => {
+  const run = useRun([hrs, calc, words], () => {
     if (!form.date || form.date < '1901-01-01' || form.date > '2099-12-31') {
       setRes(null);
       return fail('date', form.date ? `日期请选 ${RANGE_SAY}。` : '先选出门的日子。');
@@ -150,7 +150,7 @@ export default function ChuxingTool() {
     ok();
     setRan(form);
     setRes(calc.now!.chuxing(form.date, okTime(form.time) ? zhiOfTime(form.time) : undefined));
-  };
+  });
   useReplay(run);
   return (
     <div className="dj-tool">

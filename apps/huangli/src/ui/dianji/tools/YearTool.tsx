@@ -5,7 +5,7 @@ import { Nw, tidy } from '../../tidy';
 import { ZHI } from '../../../domain/ganzhi';
 import type { BookEntry } from '../../../domain/bookDay';
 import { Answer,  More,    Todo } from '../answer';
-import { ANIMALS,  Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal, Live, useBad, Bad,    ShareBar } from '../toolKit';
+import { ANIMALS,  Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal, Live, useBad, Bad,    ShareBar, useRun } from '../toolKit';
 import { cnDate, loadBookTables, late } from '../toolBase';
 import { BookEntries } from './BookEntries';
 
@@ -20,7 +20,7 @@ export function YearTool() {
   const [busy, setBusy] = useState(false);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
-  const run = async () => {
+  const run = useRun([calc], async () => {
     // 第七轮 C5（x12）：先校验再取资料、再记次数——只收四位整数年份（原来「2027.5」「2.027e3」照收，结果空、还用掉免费 1 次）
     const y = Number(year.trim());
     if (!/^\d{4}$/.test(year.trim()) || y < 1901 || y > 2099) {
@@ -40,7 +40,7 @@ export function YearTool() {
     } finally {
       setBusy(false);
     }
-  };
+  });
   useReplay(run);
   const y = Number(ran ?? year);
   const niu = Array.isArray(res) ? calc.now!.chunNiu(y) : null;
