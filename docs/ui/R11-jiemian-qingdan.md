@@ -221,3 +221,65 @@
 | 今日（App，头一天） | 点了「好」以后收成一行，高 36，下面不往下跳；没点的时候也是 36 | `ui/TodayExtras.tsx`、`ui/ForMe.css` |
 | 行尾的「›」 | 又有 33 处改用 `withGo('…')`，箭头跟着最后一个词走。新写的一律用它，不写 `{tidy('…')}<span className="go"> ›</span>` | 13 个页面文件 |
 | 官网介绍页 | 词不从中间断（`docs/site/intro-audit.cjs` 查）；月度、年度两栏的价格和说明对齐；三个小标签一个样；行首的书名号、括号顶到左边线；繁体的句读不叠 | `site/huangli/index.html` |
+
+## 七、2026-12-25 之后又改了什么（给界面账户）
+
+照第十一批 30 天走查的问题表，分十八个组逐屏改。每屏改前差在哪、改后几分，在 `docs/ui/r11-清单/` 各组的单子里；为什么这样定，在 `docs/decisions/0047-tuisuan-dianji-dingduo.md` 第 115–174 条。改界面前先看下面「公共的写法」，别在自己那一页另写一套。
+
+### 公共的写法（哪一屏都一样）
+
+| 哪一屏 | 改了什么、为什么 | 哪个文件、公共写法 |
+|---|---|---|
+| 全站·圆角 | 只有四档，原来同一种卡片几种圆角：小标签、印章 4；按钮、输入框、提示盒、月历格 10；一行的条、小卡 12；卡片、弹层 16；圆的 999。例外三处：不到 8 高的色条 2，分段选择里面那层 8，左上角图标 7 | D-0046 第七节；`redesign.css` 里那行注释还写着「三档」，以 D-0046 为准。查：`e2e/typo-audit.cjs`（`CHECK=1`）、`e2e/style-census.cjs` |
+| 全站·带「›」的链接 | 箭头跟着最后几个字走，不单独掉到下一行；箭头底下不画下划线 | `ui/tidy.tsx` 的 `withGo('…')`。箭头在弹性盒里自己占一格的那几种行不用它。查：`e2e/go-line.cjs`、`e2e/line-start.cjs` |
+| 全站·折行 | 标点跟着前面那几个字走；长句在窄屏上只在逗号后、括号前折；干支加年月日时、事名、书名、「十二个时辰」这类词不拆 | 一律过 `tidy()`；书里的原文用 `tidyBook()`，只排版不改字；用户自己填的用 `tidyUser()`；大字标题用 `tidyWords()`。新的不拆词加进 `ui/tidy.tsx` 的 `TOKEN`。查：`e2e/word-split.cjs` |
+| 全站·电脑上看 | 「手机日历」自动写成「日历」，「手机上的时间」写成「这台电脑的时间」 | `tidy()` 里一处换，页面照常写「手机日历」就行 |
+| 全站·弹层 | 开着时按返回先关弹层；关了以后停在原处，页面不重建 | `ui/layer.ts`：开用 `pushLayer(名字, 关的函数)`，关用 `popLayer()`。账号页、罗盘、分享预览都走它；新弹层照用，别自己写 `history.pushState`。查：`e2e/layer-back.cjs` |
+| 全站·年份 | 跨了年、又差六十天以上才写「2027年」；原来有的写有的不写 | `domain/familyDays.ts` 的 `yearOf`、`dayOf`；「去掉：某事 某日」用 `dropLabel` |
+| 全站·定好的事叫什么 | 用户写过名字的，处处用那个名字 | `services/picked.ts` 的 `calledAs(事项, 日期)`；名字不进网址 |
+| 全站·同一句结论 | 大事要不要另挑、几点好、照习俗定的日子怎么说，都只在一处算，页面不自己写 | `domain/talk.ts` 的 `bigOff`；`domain/goodHours.ts` 的 `holdBiz`、`hourLead`；`domain/calendarShare.ts` 的 `fixedDay`、`folkGo`；`domain/errand.ts` 的 `errandOf`、`setGo`。`domain/hourSay.ts` 里也有一个叫 `hourLead` 的，是另一个函数，引的时候看清 |
+| 全站·家里有白事 | 一百天内、头一年，两段各自少说什么 | `services/family.ts` 的 `mournYear(日期, 天数)`；新写劝人热闹的话之前先问它 |
+| 全站·「回到刚才」「撤回」 | 只在底栏上面让出的一条里出现，不压字、不压按钮；一滑就收 | `ui/shelf.ts`、`ui/Feel.tsx`。查：`e2e/pill-clear.cjs` |
+| 全站·勾选框 | 一个样子：圆角方框、黑底白勾，和字对齐 | `redesign.css` 一处，各页不再自己画 |
+| 全站·点按区 | 撑大到 44 的时候不许盖到别的字上；不够就把那一行做高 | 查：`e2e/tap-center.cjs` |
+| 全站·晚到的内容 | 往下滑过以后，上面的块晚到、变高，眼前那一行不动 | `ui/stay.ts` 的 `useStay`，现在只有今日页接了。查：`e2e/load-shift.cjs`（`ONLY=scroll`） |
+| 全站·过零点 | 半夜开着的页面自己换到新的一天 | `services/now.ts` 的 `useNow('hour')`、`useNow('minute')`；别在页面里自己存一个「今天」 |
+| 全站·没存下、没允许通知 | 各只有一句话 | `services/platform.ts` 的 `NO_SAVE`、`NO_NOTIFY`；`ui/NoNotify.tsx`；存储出错由 `services/storage.ts` 一处管 |
+| 全站·繁体的宋体 | iPhone、安卓没有繁体宋体，标题原来整行变黑体。选了繁体才下载自带的那两份；省流量、网很慢的不下 | `serif-fan.css`（由 `scripts/build-fan-rare.py` 写出，别手改）、`ui/App.tsx`。字体文件换了名字，这份样式、介绍页 `site/huangli/index.html`、专题页 `server/zeri.ts` 三处要一致，`scripts/build-ui-fonts.py` 会一起改；`tests/round40-7.test.ts`、`tests/ui-fonts.test.ts` 守着 |
+| 全站·首屏样式 | 上限 204,800 字节，2026-12-25 开工时打包量到 195,621（第四节写的 202,262 是前一天的数） | 新样式照旧放各页自己的文件，不往 `redesign.css`、`app.css`、`almanac.css` 里加 |
+
+### 逐屏
+
+| 哪一屏 | 改了什么、为什么 | 哪个文件、公共写法 |
+|---|---|---|
+| 今日 | 六段次序定死：日子牌、接下来的事、时辰、老讲究、分享、要办什么事；宽屏左边放前两块，右边放后三块。原来同一个去处一屏里重复几次 | `ui/TodayView.tsx`；D-0047 第 138 条 |
+| 今日·财神、喜神那行 | 点了开罗盘 | `ui/CompassGo.tsx` |
+| 今日·「古书里的××」 | 过节、交节那几天首页一句，点开是一屏原文，能全部抄走 | `domain/jieQuotes.ts`、`ui/dianji/JieView.tsx`，地址 `#/dianji/jie?k=小年` |
+| 今日·在国外过年 | 过年前七周起，一周一件，可以关掉 | `ui/AbroadYear.tsx`、`domain/abroadYear.ts` |
+| 今日·给家里打电话 | 两边各是几点一起写 | `ui/CallGo.tsx`、`domain/callHome.ts` |
+| 罗盘 | 外圈墨绿描金，里面纸面；指北、记号、对上只用金和墨。点了才下载，下得慢写「正在打开罗盘」；电脑不出 | `ui/CompassGo.tsx`（入口、`canCompass`）、`ui/Compass.tsx`、`domain/compass.ts` |
+| 选日子·结论卡 | 会员、免费同一张，电脑上两栏。点「只是去领证」这类按钮，自己停在原处 | `ui/PickView.tsx`。查：`e2e/pick-stay.cjs` |
+| 选日子·定好以后 | 清单方框和字对中线，宽屏分栏；换一天、取消、撤回各一种说法 | `ui/PickedDays.tsx`、`ui/NextThing.tsx`。查：`e2e/after-pick.cjs` |
+| 办过的事 | 点开是那件事自己的单子，不再跳到那天的黄历 | `ui/DoneSheet.tsx` |
+| 推算·我家九宫格 | 新的一样：九格一张图，点一格看那一边 | `ui/dianji/tools/WojiaTool.tsx`、`ui/dianji/tools/Wojia.css`、`domain/wojia.ts`，地址 `#/tuisuan/wojia` |
+| 日课单 | 客户单一件一块，文武线框，签名、盖章有位置；屏上预览按纸面缩放，不切字 | `ui/ProView.tsx`、`ui/printFit.ts`、`domain/redSheetImage.ts` |
+| 我的·一年到头、每月一条 | 两样都是为一年只来几回的人做的，放进手机日历后点回来有自己的一页 | `ui/YearRound.tsx`、`ui/MonthlyCal.tsx`、`ui/YueView.tsx`，地址 `#/yue?m=2027-01` |
+| 从手机日历点回来 | 日历里写的那句原样摆在最上面 | `ui/CalTa.tsx`、`domain/calLink.ts` |
+| 过年安排 | 从哪条日历点进来，哪条排最上 | `ui/GuonianView.tsx`，地址 `#/guonian?k=chuwu` |
+| 分享预览 | 今日图三个样子，点、左右滑都能换；图不跟深色走 | `ui/SharePreview.tsx`、`domain/shareLooks.ts`、`domain/shareScenes.ts` |
+| 典籍 | 长表先出三屏，点开看全；长篇每三四屏一折；手机上日表一件一块 | `ui/dianji/Markdown.tsx`、`ui/dianji/dianjiPages.css` |
+| 小组件 | 自带宋体的字一律用 `Serif.say(…)` 写：里头写明了按哪种语言排，不写的话中文手机上会截成「…」。新的一款「撕历」 | `ios/App/HuangliWidget/Almanac.swift`、`ios/App/HuangliWidget/Tear.swift` |
+
+### 专题页和官网怎么接
+
+| 哪一屏 | 改了什么、为什么 | 哪个文件、公共写法 |
+|---|---|---|
+| 介绍页 `/huangli` | 「依据」改成拿一个日子从头推一遍 | `site/huangli/index.html`。改了字要重做繁体字表：在 `apps/huangli` 里跑 `MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts` |
+| 按事看吉日 `/huangli/zeri/` | 不用脚本也看得全：服务端直接写出日子和等级；繁体引介绍页同一份宋体 | `server/zeri.ts`、`server/zeriMonth.ts`；上线用的页面由 `npm run build:site` 预先算好（`scripts/build-topics.ts`）。查：`e2e/zeri-scan.cjs` |
+| 接到官网 | 三样都由黄历自己的 Worker 出，官网只转发 | `docs/site/INTEGRATION.md` 第 0–2 节，次序不能颠倒 |
+
+**官网仓库（`Wengua_Meihua`）有三处，等创始人点头才动**，写法在 `docs/site/INTEGRATION.md`「官网三处小毛病」，这里谁都别先改：
+
+1. 首页导航、页脚、两张产品卡的「•」画得小（直径 0.14 字，黄历这边是 0.26 字），要重做那两份小字体。
+2. 首页手机里那张黄历画面是旧版。官网仓库不用改，黄历 Worker 部署以后自动换。
+3. 帮助页一页里有两种大小的点，第 1 条改好就一起好。
