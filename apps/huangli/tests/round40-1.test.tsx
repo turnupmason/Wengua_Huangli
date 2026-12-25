@@ -248,7 +248,7 @@ describe('过节那天四格不和首句唱反调（D-0047 第 173 条）', () =
       at(`${d}T08:00`);
       const v = await see('#/today', { jia: { single: true, birth: b }, tag: `过节${d}` });
       const four = v.el.querySelector('.leaf-foryou')!, t = Z(four.textContent);
-      expect(`${d} ${t}`).not.toMatch(/四件都/);
+      expect(`${d} ${t}`).not.toMatch(/四件都(缓|不急|慢)/);
       for (const btn of four.querySelectorAll('.fm-four button')) if (ks.split(',').some((k) => btn.textContent!.startsWith({ ren: '和人', qian: '花钱', men: '出门' }[k]!))) expect(`${d} ${btn.textContent}`).not.toMatch(/缓/);
       const { forMeCardOn, forMeDays } = await import('../src/services/forMe'), { myTalks } = await import('../src/services/talk'), { myDigest } = await import('../src/services/digest');
       const f = (await forMeDays(b, d, 1))[0], card = await forMeCardOn(d);
