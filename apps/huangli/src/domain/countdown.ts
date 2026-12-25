@@ -1,5 +1,6 @@
 /** 倒数怎么说：事在前（D-0039：「离婚嫁还有 54 天」第一眼读成离婚）。今日页、提醒、宝宝那行、小组件都从这里取。 */
 import type { EventId } from './almanacShared';
+import { byCourt } from './errand';
 
 /** 倒数、提醒里这件事叫什么；没列的用显示名。 */
 const DAY_NAME: Partial<Record<EventId, string>> = {
@@ -15,6 +16,7 @@ export const nameWith = (event: EventId, base: string, what: string): string => 
   const w = what.trim();
   if (event === 'kaoshi') return examName(w, base === '面试');
   if (!w || event === 'qiusi' || w.includes(base)) return w;
+  if (byCourt(event, base)) return `${w}${base}`; // 名字里留着「开庭」，才认得出日子是定的
   if (event === 'kaiye') return /开[业张店工]|店庆/.test(w) ? w : `${w}开业`;
   if (event === 'chuxing') return /[去到回飞游玩差行接送]/.test(w) ? w : `去${w}`;
   return `${w}${base}`;

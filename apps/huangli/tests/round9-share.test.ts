@@ -190,11 +190,13 @@ describe('S6 分享图排版', () => {
 });
 
 describe('S5 免费分享的宜忌和免费页面同一份', () => {
-  it('x3-B2 求医 12/24（按我家凶）：不再下一句「宜求医就诊」', () => {
-    const t = shareText({ date: '2026-12-24', eventLabel: '求医就诊', ev: 'qiuyi', previewTier: '凶', previewMine: true, leaf: { yi: ['求医就诊', '祭祀拜神'], ji: [], lunarLabel: '冬月十六', tiers: {} } });
+  it('x3-B2 12/24（按我家凶）：不再下一句「宜」同一件事；看病的不写凶', () => {
+    // 第三十三批第 11 组：看病的日子是医院定的，发出去只写「照定好的时间去」（D-0042）；「宜」和等级不打架这一条改拿理发来核
+    expect(shareText({ date: '2026-12-24', eventLabel: '求医就诊', ev: 'qiuyi', previewTier: '凶', previewMine: true })).toMatch(/^求医就诊[^凶]*照定好的时间去[^凶]*$/);
+    const t = shareText({ date: '2026-12-24', eventLabel: '理发剃头', ev: 'titou', previewTier: '凶', previewMine: true, leaf: { yi: ['理发剃头', '祭祀拜神'], ji: [], lunarLabel: '冬月十六', tiers: {} } });
     expect(t).toContain('：凶（按我家的情况）' /* 复审：不用「——」 */);
     expect(t).toContain('这天的宜忌（按我家调过）');
-    expect(t).not.toMatch(/宜[^；\n]*求医就诊/);
+    expect(t).not.toMatch(/宜[^；\n]*理发/);
   });
   it('x8-B1 订婚 2027-02-08（赤狗日）：宜里不列喜事，带赤狗日那句', () => {
     const t = shareText({ date: '2027-02-08', eventLabel: '订婚定亲', ev: 'dinghun', leaf: { yi: ['订婚定亲', '宴客开席', '祭祀拜神'], ji: [], lunarLabel: '正月初三', tiers: {} } });

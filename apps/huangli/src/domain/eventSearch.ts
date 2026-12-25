@@ -322,8 +322,12 @@ export const ALIAS: { words: string[]; to: EventId[]; note?: string; /** 定下�
   // 第六轮 Q-10：「借钱」多半是向人借，古书只有借出
   { words: ['借钱', '借款', '还钱', '还款', '还债'], to: ['jiechu'], note: '古书只有「借出钱款」（把钱借给别人）；向别人借钱、还钱古书没有专条，不用挑日子' },
   { words: ['收钱', '收款', '要账'], to: ['shoucai'] },
-  { words: ['打官司', '起诉', '诉讼'], to: ['susong'] },
-  { words: ['开庭', '仲裁', '劳动仲裁', '调解', '律师', '立案', '应诉', '上诉'], to: ['susong'], note: '「{q}」的日子多半由法院、仲裁委排，不用挑；自己定哪天去递材料的，按「诉讼打官司」看' },
+  { words: ['打官司', '起诉', '诉讼'], to: ['susong'], note: '这里挑的是自己去递状子、立案的日子；开庭是法院定的，搜「开庭」记下哪天就好' },
+  { words: ['开庭', '出庭', '应诉'], to: ['susong'], said: '开庭', note: '「{q}」是法院定的日子，照定好的时间去，不用另外挑。记下是哪天，到时提醒你带材料' },
+  { words: ['仲裁', '劳动仲裁'], to: ['susong'], said: '仲裁', note: '「{q}」哪天开庭由仲裁委定，照定好的时间去，不用另外挑。记下是哪天，到时提醒你带材料' },
+  { words: ['调解'], to: ['susong'], said: '调解', note: '「{q}」照约好的时间去，不用另外挑。记下是哪天，到时提醒你带材料' },
+  { words: ['立案', '写诉状', '诉状', '起诉状', '递状子', '递诉状', '申请仲裁', '申请劳动仲裁', '申请调解', '找律师', '请律师', '律师'], to: ['susong'], note: '「{q}」哪天去自己定，想挑个日子，按「诉讼打官司」看' },
+  { words: ['上诉'], to: ['susong'], note: '上诉有期限，判决书上写着，别过了那天；期限里想挑哪天去递，按「诉讼打官司」看' },
   { words: ['种树', '种花', '种菜'], to: ['zaizhong', 'zaihua'] },
   { words: ['种地', '种田', '种麦子', '种麦', '种庄稼', '种玉米', '播种'], to: ['zaizhong', 'xiayang', 'zaihe'] },
   { words: ['割麦', '收麦', '收庄稼', '收稻', '秋收', '收粮'], to: ['gehe'] },
@@ -773,7 +777,7 @@ function search0(q0: string, now: Date): EventSearch {
     const w = a.words.find((x) => (whole(x) && !covered(x)) || (!exact && x.includes(q)));
     if (!w) continue;
     if (a.today) social ||= a.note!.replace('{q}', raw);
-    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 && !a.today ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && !NO_PICK.test(a.note) && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: a.by?.[id] ?? a.said ?? CALL[w] ?? w } : {}) });
+    for (const id of a.to) add({ id, label: label(id), note: q.length > 1 && !a.today ? a.note?.replace('{q}', q.length <= w.length ? raw : w) : undefined, ...(q.length > 1 && a.note && (!NO_PICK.test(a.note) || a.said) && w.length <= 6 && id !== 'jiaqu' && !isSang(label(id)) && !label(id).includes(w) ? { said: a.by?.[id] ?? a.said ?? CALL[w] ?? w } : {}) });
   }
   const direct = plainIndex.get(q);
   if (direct) {

@@ -116,7 +116,7 @@ export function NianNext({ today }: { today: string }) {
       {!eve && hasNativeBridge() && !readRemind().fest && !set && !no && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => (ok ? setSet : setNo)(true))}>过节前说一声</button></div>}
       {no && <p role="alert"><NoNotify /></p>}
       {set && <p role="status">{tidy('好，到时说一声。')}</p>}
-      <p><a href="#/guonian" onClick={done}>{tidy(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}<span className="go" aria-hidden="true"> ›</span></a></p>
+      <p><a href="#/guonian" onClick={done}>{withGo(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}</a></p>
       <button type="button" className="is-quiet" onClick={() => { done(); setOff(true); }}>不用了</button>
     </div>
   );

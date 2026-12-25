@@ -1,5 +1,6 @@
 /** 普通月历和各页共用的分享文字。保持复制离线可用，不加载专项判语。 */
 import { nianSay, overseas, chosenZone, cityName, isGood, showLabel, type AlmanacJudgedData, type Couple, type AlmanacLeafData, type EventId, type ZiliaoHour, ruleOf, sanniangSay } from './almanacShared';
+import { byCourt } from './errand';
 import { follow } from './fanti';
 import { CHONG, dayGz } from './ganzhi';
 import { LEAF_EVENT, goodYi, laoJi, MONTH_OFF, yearSlow, yiTop } from './plain';
@@ -40,11 +41,11 @@ export const fixedOf = (ev: string | undefined, j: Pick<AlmanacJudgedData, 'caut
 export const NIANG = /^初[二三]回娘家$/;
 export const niangName = (word: string, md: { m: number; d: number }): string => (/回娘家|回外家/.test(word) && md.m === 1 && (md.d === 2 || md.d === 3) ? `初${'二三'[md.d - 2]}回娘家` : '');
 /** name：他选的叫法，考试和面试各说各的（N01-21）。 */
-export const goAnyway = (ev?: string, tier = '', name = '') => (({ kaoshi: /面试|见工/.test(name) ? '面试的日子是定的，照常去' : name && name !== '考试面试' ? '考试的日子是定的，照常去考' : '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', shangren: '公司定的日子，照常去报到', chuxing: NIANG.test(name) ? '老习俗就是这天回娘家，照常回' : /吉/.test(tier) ? `${tier}，放心出门` /* 好日子不拿安慰的话说（N02-10） */ : `${/凶/.test(tier) ? '这天不算好，' : tier === '平' ? `${FLAT}，` : ''}行程定了的，照常走` } as Record<string, string>)[ev ?? ''] ?? '');
+export const goAnyway = (ev?: string, tier = '', name = '') => (({ kaoshi: /面试|见工/.test(name) ? '面试的日子是定的，照常去' : name && name !== '考试面试' ? '考试的日子是定的，照常去考' : '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', susong: byCourt(ev, name) ? `${name}的日子是定的，照定好的时间去` : '', shangren: '公司定的日子，照常去报到', chuxing: NIANG.test(name) ? '老习俗就是这天回娘家，照常回' : /吉/.test(tier) ? `${tier}，放心出门` /* 好日子不拿安慰的话说（N02-10） */ : `${/凶/.test(tier) ? '这天不算好，' : tier === '平' ? `${FLAT}，` : ''}行程定了的，照常走` } as Record<string, string>)[ev ?? ''] ?? '');
 /** 出行是「平」的那天，几处同一句（decisive.ts flatGo）。 */
 export const FLAT = '没有大好，也没有大忌';
 /** 日子是别人定的：等级不当面说，收进「还能挑日子的点这里」（N01-2、L01-A）。 */
-export const ELSE_FOLD = new Set<string>(['kaoshi', 'shangren']);
+export const ELSE_FOLD = new Set<string>(['kaoshi', 'shangren', 'susong' /* 只有开庭这类会走到（goAnyway） */]);
 /** 看病、手术的人哪里都不给「凶」字（r10-4），这一句整个不说，给空。 */
 export const elseSay = (tier: string, ev?: string, name = '') => (ev === 'qiuyi' || NIANG.test(name) || (ev === 'chuxing' && tier === '平') /* 前一句已经说了 */ ? '' : ev === 'chuxing' && /凶/.test(tier) ? '还能挑日子的，另挑一天更好' /* 前一句刚叫他照常走，不再甩一个「大凶」（r08-32-5）；等级在「这天书上怎么说」里 */ : `还能挑日子的看这里：这天${tier}`);
 
@@ -276,7 +277,7 @@ export function shareClock(date: string, hours?: string): string {
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
 /** leaf、needCouple：还没有这件事的结论时（婚嫁没选新人生肖、只看黄历），复制文字带这一天通用的宜忌和一句该做什么（fix15 T13，n4：原来只有日期）。 */
-export interface DayShareOpts { /** 只是去领证：大利月、公婆父母那几句不说（r14h-1） */ cert?: boolean; /** 只有几点能用、清明（r33-30-1）、接亲几点、备选（N04-13）：图和文字同一份 */ notes?: string[]; /** 照习俗办，不写等级（r33-30-2） */ asIs?: boolean; /** 已经定下的：叫什么（r07-N2：定好的返程不再问「行不行」） */ fixed?: string; /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; /** 家里人的 [称呼, 生年干支]，免费的凶日写冲谁 */ famGz?: [string, string][]; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
+export interface DayShareOpts { /** 考试的日子自己挑的（errand.ts setGo） */ own?: boolean; /** 只是去领证：大利月、公婆父母那几句不说（r14h-1） */ cert?: boolean; /** 只有几点能用、清明（r33-30-1）、接亲几点、备选（N04-13）：图和文字同一份 */ notes?: string[]; /** 照习俗办，不写等级（r33-30-2） */ asIs?: boolean; /** 已经定下的：叫什么（r07-N2：定好的返程不再问「行不行」） */ fixed?: string; /** 有书说忌时，几部说宜、几部说忌照页面的数写 */ books?: string; /** 坏日子的出路：「本月最好的一天是1月23日（周六），上吉」（第十一轮，D-0038 第五节） */ out?: string; previewTier?: string; previewMine?: boolean; /** 家里人的 [称呼, 生年干支]，免费的凶日写冲谁 */ famGz?: [string, string][]; leaf?: Pick<AlmanacLeafData, 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'lunarLabel' | 'tiers'>> | null; needCouple?: boolean; fam?: string; shop?: boolean; ban?: Set<string>; date: string; eventLabel?: string; judged?: AlmanacJudgedData | null; coupleLine?: string; url?: string; hours?: ZiliaoHour[]; win?: string; placeLine?: string; owners?: Record<string, string>; single?: boolean; note?: string; jiaWord?: string; chong?: { names?: string[]; zheng?: string[]; known?: boolean; small?: boolean; parents?: string[] }; fang?: string; ev?: string; shan?: string; grave?: boolean; couple?: { bride?: string; groom?: string }; xph?: string[]; taishen?: string; topSaid?: Set<string>; /** 第九轮 K1：两位的叫法，同选日子页 */ who?: WhoWords }
 
 const ANIMAL = (zhi: string) => '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi)];
 /** 免费分享（图、文字同一份）末几句：凶的先说冲谁、换到哪天，不问「行不行」；按谁算的照实写，选了两位新人生肖的写两位（N25-1、N25-6）。fam：家里人 [称呼, 生年干支]。 */

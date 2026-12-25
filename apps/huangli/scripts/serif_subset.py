@@ -50,3 +50,16 @@ def make_serif(source, weight, want, flavor='woff2', more=()):
     fb.font.recalcTimestamp = False
     fb.font.flavor = flavor
     return fb.font
+
+
+def add_vertical(font):
+    """书封、日柱这些竖排的字要用：不写竖排的格高，安卓和电脑的 Chrome 按行高（约 1.45 字）排，书名会冲出书封。"""
+    glyf = font['glyf']
+    tall = {}
+    for name in font.getGlyphOrder():
+        glyf[name].recalcBounds(glyf)
+        tall[name] = (1000, 880 - getattr(glyf[name], 'yMax', 880))
+    fb = FontBuilder(font=font)
+    fb.setupVerticalMetrics(tall)
+    fb.setupVerticalHeader(ascent=500, descent=-500, lineGap=0)
+    return font

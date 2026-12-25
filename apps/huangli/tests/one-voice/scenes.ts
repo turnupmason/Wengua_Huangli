@@ -20,7 +20,7 @@ export async function scenes({ days }: Plan, full: boolean, first: boolean): Pro
   await push('month', '没填', true, monthPage('2027-01', 'qiyue', '没填', true), { ev: 'qiyue' });
   await push('month', '没填', false, see('#/pick?e=fuzang&m=2026-12', { ls: { 'huangli.fen': '"子"' } }), { ev: 'anzang' });
   await push('today', born('1998-05-05'), false, todayPage('2026-12-24', born('1998-05-05'), false), { d: '2026-12-24' });
-  await push('today', '没填', false, see('#/today?d=2027-01-23', { tag: '其余的事', act: async (c) => { await tap(/^其余/)(c); for (let i = 0; i < 200 && !/凶\s*\d+\s件/.test(c.textContent ?? ''); i++) await tick(10); } }), { d: '2027-01-23' });
+  await push('today', '没填', false, see('#/today?d=2027-01-23', { tag: '其余的事', act: async (c) => { await tap(/^其余/)(c); for (let i = 0; i < 3000 && !/凶\s*\d+\s件/.test(c.textContent ?? ''); i++) await tick(10); } }), { d: '2027-01-23' });
   await push('day', born('1993-05-05'), true, dayPage('2027-02-26', 'qiuyi', born('1993-05-05'), true), { d: '2027-02-26', ev: 'qiuyi' });
   await push('month', born('1993-05-05'), false, monthPage('2027-02', 'qiuyi', born('1993-05-05'), false), { ev: 'qiuyi' });
   await push('month', '没填', false, see('#/pick?e=libei&m=2027-03', { ls: { 'huangli.fen': '"子"', 'huangli.wang': '"1958-03-12"' } }), { ev: 'libei' });

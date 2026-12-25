@@ -1,11 +1,14 @@
 """在 apps/huangli 下用 fonttools[woff] 重建首页常用字。源为仓库锁定的 Fontsource 字体。
 保留原轮廓、字宽、基线和字重，没收进来的字符仍走原字体。
 """
+from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import re
 import json
 import shutil
-from serif_subset import make_serif
+from fontTools.ttLib import TTFont
+from serif_subset import add_vertical, make_serif
 
 source = Path('node_modules/@fontsource/noto-serif-sc')
 out = Path('src/fonts')
@@ -52,9 +55,13 @@ advances = [font['hmtx'][cmap[ord(ch)]][0] / font['head'].unitsPerEm for ch in '
 (out / 'date-widths.json').write_text(json.dumps(advances) + '\n', encoding='utf8')
 
 # 繁体页面用的一份（src/serif-fan.css，选了繁体才下载）：iPhone、安卓都没有自带繁体宋体，标题会整行变黑体。
+# 官网介绍页、按事看吉日的繁体页用同一份：文件名带内容哈希放在 public/assets，三处一起改名，看过一处别处就不用再下。
+# 那两处的字，照各自简体字体里收了哪些字转繁；价钱、网址里的标点一起收，免得「$5.99」一半一个样。
 # 句读挪到格子正中：台湾、香港的排法，样式里 :lang(zh-Hant) 的标点间距也是照居中定的。
+site = {chr(c) for f in (*Path('public/assets').glob('topic-*.woff2'), *Path('../../site/huangli').glob('heading-*.woff2'), *Path('../../site/huangli').glob('body-*.woff2')) for c in TTFont(f).getBestCmap()}
+site = {c for c in site if not (c.isascii() and c.isalpha())}
 for weight in (400, 600):
-    want = {ord(c) for c in to_fan({chr(c) for c in text}) | set(json.loads(Path('scripts/fan-rare-chars.json').read_text('utf8'))['ui'])}
+    want = {ord(c) for c in to_fan({chr(c) for c in text} | site) | set(json.loads(Path('scripts/fan-rare-chars.json').read_text('utf8'))['ui'])}
     font = make_serif(source, weight, want, more=rare(weight))
     glyf = font['glyf']
     for ch in '，。、；：？！':
@@ -64,8 +71,18 @@ for weight in (400, 600):
         g.coordinates.translate((500 - (g.xMin + g.xMax) // 2, 380 - (g.yMin + g.yMax) // 2 if ch in '，。、' else 0))
         g.recalcBounds(glyf)
         font['hmtx'][name] = (font['hmtx'][name][0], g.xMin)  # 左边距不跟着改，画出来还在原处
-    dest = out / f'fan-{weight}.woff2'
-    font.save(dest)
+    add_vertical(font)
+    buf = BytesIO()
+    font.save(buf)
+    dest = Path(f'public/assets/fan-{weight}-{sha256(buf.getvalue()).hexdigest()[:8]}.woff2')
+    for old in Path('public/assets').glob(f'fan-{weight}-*.woff2'):
+        old.unlink()
+    dest.write_bytes(buf.getvalue())
+    for page in ('src/serif-fan.css', 'server/zeri.ts', '../../site/huangli/index.html'):
+        t = Path(page).read_text('utf8')
+        t, n = re.subn(rf'fan-{weight}-[0-9a-f]{{8}}\.woff2', dest.name, t)
+        assert n == 1 or page.startswith('server') and weight == 400, page  # 专页正文是黑体，只用标题那份
+        Path(page).write_text(t, 'utf8', newline='\n')
     print(dest.name, len(want), dest.stat().st_size)
 
 # 罗盘盘面上四个卦位的字，别处用不到：单放一份，随罗盘下载（src/ui/Compass.css）

@@ -315,6 +315,7 @@ describe('下次给家里打电话（r32）', () => {
     const body = (tz: string) => { go(tz, '2026-12-24T10:00:00'); return moreNotices({ fest: true }, '2026-12-24', []).find((x) => x.title === '离除夕还有 35 天')!.body; };
     expect(body('Europe/London')).toBe('寄回家的东西，现在寄还赶得上；年夜饭约谁、在哪吃，先说好；要回国的看看机票，那几天先请假。一周做一件，点开看这周的。' /* 国外自己一种说法（第 13 组） */);
     expect(body('Asia/Shanghai')).toContain('火车票看好哪天开卖');
+    for (const tz of ['Asia/Tokyo', 'Asia/Bangkok']) expect(body(tz), tz).not.toContain('火车票'); // 只差一小时的也是国外
   });
 });
 
