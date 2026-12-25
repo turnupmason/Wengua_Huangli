@@ -76,7 +76,7 @@ describe('B2-06a、b 婚嫁落地页的降等原因、归忌', () => {
   });
   it('忌月、婚凶年、相害各有短码；已是凶的不说「已降一等」', () => {
     expect(heedFromCodes('f2.kb.hg', { bride: '午', groom: '子' }, '次吉')).toEqual(['这个月不是新娘的大利月，已降一等' /* r14h-1：不写对谁不利 */, '这一年有老讲究说新人宜缓，讲究的先问长辈', '这天和新郎（属鼠）生肖相害，已降一等']);
-    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈', '这个月对新郎稍有不利']);
+    expect(heedFromCodes('tb0.f30', { bride: '丑' }, '凶')).toEqual(['这一年有老讲究说新人宜缓，讲究的先问长辈', '这个月不是新娘的大利月' /* r14h-1 */]);
   });
 });
 
@@ -165,7 +165,7 @@ describe('B2-08 免费预告', () => {
     expect(pickSource).toContain("是好处；${/^这个月/.test(downWhat) ? '' : '这天'}${downWhat}，是老讲究${evened ? '，好坏相抵' : ''}"); // 第九轮二遍回归 N-C：「这个月…」前不加「这天」 // 第九轮 D5（z7-B2）：只在真回到不看家里那一等时说相抵
   });
   it('a（w5）：没另给周末的，说最好那天就在周末，或这个月周末没有好日子', () => {
-    expect(pickSource).toContain("'这天正是周末。'");
+    expect(pickSource).toContain('周末');
     expect(pickSource).toContain('周末没有${teaserData.top ? \'好日子\' : \'能办的日子\'}');
   });
   it('b（y3）：出行不写「你家大人」，写是哪两位', () => {

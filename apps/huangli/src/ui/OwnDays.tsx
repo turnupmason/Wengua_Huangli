@@ -25,7 +25,6 @@ import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { Dropped, type Gone } from './Dropped';
 import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
-import type { Season } from '../domain/season';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
 
@@ -113,7 +112,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
   const hit = !!four && Array.from({ length: 5 }, (_, i) => plus(four, i)).some((d) => d >= today && chong(d)); // 一天都没去掉的，不说「去掉了」（N21f-7）
   // 每天几点开门，和过年安排同一处取（N21f-3、N02f-5）
   const at = shut ? shouRows(today, eve, () => false).map((x) => x.d) : four ? Array.from({ length: 5 }, (_, i) => plus(four, i)) : [];
-  const hrs = useRemote<Record<string, string>>(at.length ? `kaiat:${at[0]}|${JSON.stringify(jia)}` : null, async () => { const [{ dayHours, OWN_AT }, { seasonHour }] = await Promise.all([import('../services/homePlan'), import('../domain/season')]); const h = await dayHours(at); return Object.fromEntries(Object.entries(h).map(([d, v]) => [d, seasonHour({ hour: OWN_AT[name] } as Season, v)])); }).data;
+  const hrs = useRemote<Record<string, string>>(at.length ? `kaiat:${at[0]}|${JSON.stringify(jia)}` : null, async () => { const { hourSay } = await import('../services/homePlan'); return Object.fromEntries(await Promise.all(at.map(async (d) => [d, await hourSay({ name, date: d }).catch(() => '')] as const))); }).data;
   const save = (d: string) => {
     if (!keepDates(name, [{ name, date: d, hash: `#/pick?e=${OWN[name]}&n=${encodeURIComponent(name)}&d=${d}` }])) return setErr(NO_SAVE);
     // 换一天：别处记着的旧那份一起去掉；旧的放进过手机日历的，记着叫他删（34h-1）

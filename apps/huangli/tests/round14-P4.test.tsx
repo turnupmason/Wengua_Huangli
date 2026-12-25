@@ -146,7 +146,7 @@ describe('丙 6、7：图例、叫法、小处', () => {
   });
   it('看病填了生日等级变了，说为什么（10-B）', async () => {
     const jia = { single: true, birth: '1992-03-08' };
-    expect(await face('#/pick?e=qiuyi&m=2027-01', { jia })).toMatch(/1月2日（周六）\s*，次吉[^\n]*按你的出生年算，这天和你很合/);
+    expect(await face('#/pick?e=qiuyi&m=2027-01', { jia })).toMatch(/1月2日（周六） 次吉\n[^\n]*按你的出生年算，和你很合/);
     expect(await face('#/pick?e=qiuyi&m=2027-01&d=2027-01-02', { jia })).toMatch(/按你的出生年算，这天从「平」变成「次吉」/);
   });
   it('宜栏里没有常办的，先说一声；有的不说', () => {

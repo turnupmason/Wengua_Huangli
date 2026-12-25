@@ -278,7 +278,8 @@ export function chongSay(date: string, today: string, sang = false, home = false
 const HOUR = 'huangli.hour.v1';
 export const OWN_AT: Record<string, string> = { 年后开工: '开门', 放假收工: '拜土地公' };
 export async function hourSay(x: { event?: EventId; name: string; date: string }): Promise<string> {
-  // 年后开工：和过年安排同一句「开门挑 9–11 点」（N35-7）
+  // 年后开工：和选日子点开那天、分享出去同一个答案（server openAt）
+  if (!x.event && x.name === '年后开工') return hourSay({ ...x, event: 'kaiye' }).then((t) => t.replace(/^钟点/, '开门'));
   if (!x.event && OWN_AT[x.name]) return dayHours([x.date]).then((h) => seasonHour({ hour: OWN_AT[x.name] } as Season, h[x.date]));
   if (!x.event || NO_HOUR.has(x.event) || x.name === '领证') return '';
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
