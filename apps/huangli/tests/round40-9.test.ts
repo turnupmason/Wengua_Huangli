@@ -338,7 +338,7 @@ describe('第二轮：典籍页面不说「印错的字」「改正」', () => {
 describe('第二轮：推算工具的话逐条对书', () => {
   it('小六壬「留连」照《鳌头通书》「卒未归」说，不再照印错的「妆」字', () => {
     expect(doc('dianji/B013-表.md')).toMatch(/留連[^\n]*卒未归/);
-    expect(src('domain/xiaoliuren.ts')).toContain("xiang: '卒未归时'");
+    expect(src('domain/gongs.ts')).toContain("xiang: '卒未归时'");
     expect(src('ui/dianji/tools/XiaoliurenTool.tsx')).not.toContain('梳妆');
   });
   it('合婚：生肖三合写明是民间的说法，这一项仍算平常；日干五合照书排第二', () => {
