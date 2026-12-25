@@ -85,10 +85,13 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .app-fs-wrap { margin-left: auto; }
 @media (min-width: 681px) { .app .app-fs-wrap { margin-left: 0; order: 3; } .app .app-tabs { order: 2; } .app .app-acct { order: 4; } }
 .app .app-fs-menu {
-  left: auto; right: 0; transform: none; width: min(300px, calc(100vw - 24px)); gap: 6px; padding: 14px; border-radius: 12px;
-  box-shadow: 0 18px 40px -16px rgba(31, 28, 23, 0.45);
+  right: 0; width: min(300px, calc(100vw - 24px)); gap: 6px; padding: 14px; border-radius: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
 }
+.app-fs-menu > * { grid-column: 1 / -1; }
 .app .app-fs-menu > p { margin: 4px 2px 0; font: 600 var(--fs-sm) var(--sn); color: var(--mo-3); }
+.app .app-fs-menu > .is-two { grid-column: auto; margin: 0 6px 0 2px; align-self: center; }
+.is-two + span { grid-column: 2; }
 .app .app-seg-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 3px; border-radius: 10px; background: var(--rule); }
 .app .app-seg-row button { min-height: 40px; padding: 0 6px; border-radius: 8px; text-align: center; color: var(--mo-2); }
 .app .app-seg-row button[aria-pressed='true'] { background: var(--leaf); color: var(--mo); box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); font-weight: 600; }
@@ -1186,7 +1189,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 .app .leaf .leaf-ji-lead.is-big { font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
 .app .leaf .leaf-below { padding-block: 10px; }
 .app .leaf .leaf-below:empty { display: none; }
-.app .app-fs-menu .app-fs-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
+.app-fs-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.app .app-fs-menu .app-fs-link { display: flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */
 .app .leaf-tags > button { position: relative; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .app .leaf-tags > button > span { display: block; line-height: 1.4; } /* 旧规则 .leaf-tags span 的 font 简写把行距冲成 normal：320 宽折成两行时行距和别处不一样 */

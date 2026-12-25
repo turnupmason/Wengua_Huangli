@@ -44,6 +44,7 @@ import { RenoLine } from './RenoLine';
 import { tidy, tidyUser } from './tidy';
 import './remind.css';
 import './next.css';
+import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './mine.css';
 
 const go = (t: string) => <>{t}<span className="go" aria-hidden="true"> ›</span></>;

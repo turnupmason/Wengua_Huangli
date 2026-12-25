@@ -295,7 +295,7 @@ function Display() {
               <button key={t} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{t}</button>
             ))}
           </span>
-          <p>字形</p>
+          <p className="is-two">字形</p>
           <span role="group" aria-label="简繁" className="app-seg-row">
             <button type="button" aria-pressed={l === 'jian'} onClick={() => { setSaved(true); setL('jian'); }}>简体</button>
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
@@ -308,14 +308,16 @@ function Display() {
               ))}
             </span>
           </>}
-          <p>打开先看</p>
+          <p className="is-two">打开先看</p>
           <span role="group" aria-label="打开先看" className="app-seg-row">
             {([['', '今日'], ['month', '整月']] as const).map(([k, t]) => <button key={t} type="button" aria-pressed={start === k} onClick={() => { save('huangli.start', k); setStart(k); }}>{t}</button>)}
           </span>
           <ZoneSelect />
-          <a className="app-fs-link" href="#/tixing">{hasNativeBridge() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
-          <a className="app-fs-link" href="#/cunfen">存一份资料<span className="go" aria-hidden="true"> ›</span></a>
-          <a className="app-fs-link" href="#/fankui">哪里不好，告诉我们<span className="go" aria-hidden="true"> ›</span></a>
+          <span className="app-fs-links">{/* 三个去处摆一行：iPhone 上整张不用滚，「完成」不盖住哪一行（r01h-P2、N34h-P3、p04h-排7） */}
+            <a className="app-fs-link" href="#/tixing">{hasNativeBridge() ? '提醒与小组件' : '日历提醒'}<span className="go" aria-hidden="true"> ›</span></a>
+            <a className="app-fs-link" href="#/cunfen">存一份资料<span className="go" aria-hidden="true"> ›</span></a>
+            <a className="app-fs-link" href="#/fankui">告诉我们<span className="go" aria-hidden="true"> ›</span></a>
+          </span>
           <button type="button" className="app-fs-done" onClick={finish}>完成</button>
         </div>
       )}
