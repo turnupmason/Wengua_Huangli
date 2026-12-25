@@ -203,16 +203,16 @@ a:active, summary:active, button:active { opacity: .6; }
 .ask-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .ask-list a { display: grid; place-items: center; min-height: 44px; border: 1px solid #f1ebdd55; border-radius: 10px; font: 400 15px/1.3 var(--sans); padding: 4px 3px; text-align: center; word-break: keep-all; } /* 四个字的格子放不下时在 <wbr> 处折成两行各两个字（窄屏、调大字号），两个字的不拆 */
 .ask-list a[aria-current="true"] { background: var(--gold); color: #171f1d; border-color: var(--gold); font-weight: 600; }
-.ask-out:not([hidden]), :root[data-ask] .ask-out[hidden] { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 12px; min-height: 108px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); color: var(--mo); }
+.ask-out:not([hidden]), :root[data-ask] .ask-out[hidden] { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; align-content: center; gap: 0 12px; min-height: 131px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); color: var(--mo); }
 :root[data-ask] .ask-out[hidden] { visibility: hidden; } /* 脚本还没跑到时先占着位置 */
-.ask-out::after { content: "›"; grid-column: 3; grid-row: 1 / 4; font: 400 24px/1 var(--sans); color: var(--mo-3); }
-.ask-t, .ask-n { grid-column: 1 / 3; font: 400 14px/1.6 var(--sans); color: var(--mo-2); }
-.ask-t { grid-row: 1; } .ask-n { grid-row: 3; word-break: keep-all; } /* 「还有 30 天」整块折，不在字中间断 */
+.ask-out::after { content: "›"; grid-column: 3; grid-row: 1 / 5; font: 400 24px/1 var(--sans); color: var(--mo-3); }
+.ask-t, .ask-b, .ask-n { grid-column: 1 / 3; font: 400 14px/1.6 var(--sans); color: var(--mo-2); }
+.ask-t { grid-row: 1; } .ask-b { grid-row: 3; color: var(--mo); } .ask-n { grid-row: 4; word-break: keep-all; } /* 「还有 30 天」整块折，不在字中间断 */
 .ask-d { grid-column: 1; grid-row: 2; font: 400 24px/1.4 var(--song); font-variant-numeric: lining-nums; word-break: keep-all; }
 .ask-s { grid-column: 2; grid-row: 2; white-space: nowrap; padding: 0 8px; border: 1px solid var(--ji); border-radius: 4px; color: var(--ji); font: 600 15px/1.6 var(--sans); }
 .ask-s.top { background: var(--ji); color: var(--card); }
 .ask-s:empty { display: none; }
-.ask-more:not([hidden]) { display: flex; align-items: center; min-height: 44px; padding: 0 17px; font: 400 15px/1.5 var(--sans); color: var(--ya); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #f1ebdd66; }
+.ask-more:not([hidden]) { display: flex; align-items: center; min-height: 44px; padding: 8px 17px 0; font: 400 15px/1.5 var(--sans); color: var(--ya); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #f1ebdd66; }
 .ask-season { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 4px; font: 400 15px/1.5 var(--sans); color: var(--ya-2); }
 .ask-season a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #d8bd8666; }
 .hero-note { margin-top: 12px; font: 400 14px/1.6 var(--sans); color: var(--ya-2); }
@@ -650,7 +650,7 @@ body { text-spacing-trim: space-all; }
           <a href="#cal">初一<wbr>十五</a>
         </div>
         <a class="ask-out" href="/huangli/app/#/pick?e=banjia" aria-live="polite" hidden
-          data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好就能看哪天合适|接下来一年没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…|周末也有：|是清明，民间少办喜事，介意的用|年前出门，最好的一天|年后出门看|从开工到入住，五个日子一次排好|还在算，稍等一下|不等了，直接去看|没查到|点这里去看哪天合适|，|急病不用挑日子|# 月工作日里最好的一天|领证要看两人的生肖|填好只列工作日|先看哪天适合的人多|日子已经定好的，照常去"><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-n"></span></a>
+          data-l="周日|周一|周二|周三|周四|周五|周六|今年|明年|就是今天|明天|还有 # 天|# 月里最好的一天|结婚要看两人的生肖|填好就能看哪天合适|接下来一年没有上吉、次吉的日子|打开月历，看看可以考虑的日子|正在查…|周末也有：|这天是清明，介意的用|年前出门，最好的一天|年后出门看|从开工到入住，五个日子一次排好|还在算，稍等一下|不等了，直接去看|没查到|点这里去看哪天合适|，|急病不用挑日子|# 月工作日里最好的一天|领证要看两人的生肖|填好只列工作日|先看哪天适合的人多|日子已经定好的，照常去"><span class="ask-t"></span><b class="ask-d"></b><i class="ask-s"></i><span class="ask-b"></span><span class="ask-n"></span></a>
         <a class="ask-more" href="/huangli/app/#/pick" hidden></a>
         <!-- shortcut: 过年这一行到 2027 年正月过完自动收起，明年入冬改 data-until 再放出来 -->
         <p class="ask-season" data-until="2027-03-07"><span>过年前后：</span><a href="/huangli/zeri/jizao">小年祭灶几点 ›</a><a href="/huangli/zeri/chunjie-chuxing">年前年后哪天出门 ›</a></p>
@@ -659,7 +659,7 @@ body { text-spacing-trim: space-all; }
         <a class="btn zhu" href="/huangli/app/">查看今日黄历</a>
         <a class="btn" href="/huangli/app/#/pick">全部 117&nbsp;件事</a>
       </div>
-      <p class="hero-note">没有广告，不用登录。每天宜忌、每月最好的一天和那天每部书怎么说，都免费。</p>
+      <p class="hero-note">没有广告，不用登录。最好那天每部书怎么说，免费看。</p>
     </div>
     <figure class="shots">
       <picture><source media="(prefers-color-scheme: dark)" srcset="/huangli/img/hero-dark.webp"><img class="phone" data-fan src="/huangli/img/hero.webp" width="390" height="800" fetchpriority="high" decoding="async" alt="问卦•黄历「今日」页：2027 年 4 月 17 日，周六，农历三月十一，黄道日。先用一句话说结论：这天日子吉利，要请客吃饭、出远门的可以办，理发改天；平常办事挑未时，下午 13 到 15 点。下面分宜、忌两栏，宜搬家入宅、出行远行、宴客开席，忌理发、乘船出行"></picture>
@@ -1211,8 +1211,9 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
   var out = document.querySelector('.ask-out'), more = document.querySelector('.ask-more'), links = [].slice.call(document.querySelectorAll('.ask-list a[data-e]')), got = {}, cur = null, WORK = { kaoshi: 1, qiyue: 1 };
   var el = function (c) { return out.querySelector('.ask-' + c); };
   var two = function (n) { return (n < 10 ? '0' : '') + n; };
-  function put(t, d, tier, n) {
-    el('t').textContent = t; el('d').textContent = d; el('n').textContent = n;
+  var fan = function (s) { return document.documentElement.lang === 'zh-Hant' ? toFan(s) : s; };
+  function put(t, d, tier, n, b) { // b：几部书说可以，和 App 同一句（预告的 say）
+    el('t').textContent = t; el('d').textContent = d; el('b').textContent = b || ''; el('n').textContent = n;
     el('s').textContent = tier; el('s').className = 'ask-s' + (tier === '上吉' ? ' top' : '');
     // 预告可能在全文排版之后才返回，只处理刚换掉的几行：段尾不剩一两个字，词不从中间断（「年后开工，2 月工作日里最好的一｜天」）。
     if (window.keepTail) window.keepTail(out);
@@ -1239,7 +1240,7 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
       var m = new Date(now.getFullYear(), now.getMonth() + i, 1), key = m.getFullYear() + '-' + two(m.getMonth() + 1);
       return fetch('/huangli/app/api/almanac/teaser?m=' + key + '&e=' + e + '&from=' + today + tzq + wd + '&scope=month', controller ? { signal: controller.signal } : {})
         .then(function (x) { if (!x.ok) throw Error(x.status); return x.json(); })
-        .then(function (x) { return x.top && x.best ? { date: x.best.date, tier: x.best.tier, wk: x.weekend && x.weekend.tier !== '平' ? x.weekend.date : '', qm: x.best.qm, late: x.best.late, spring: x.spring } : null; });
+        .then(function (x) { return x.top && x.best ? { date: x.best.date, tier: x.best.tier, say: x.best.say, wk: x.weekend && x.weekend.tier !== '平' ? x.weekend.date : '', qm: x.best.qm, late: x.best.late, spring: x.spring } : null; });
     };
     // 先看较早的月份。有结果即显示，不等待下一月，也不让预取失败抹掉有效日期。
     function month(i) {
@@ -1291,16 +1292,16 @@ document.querySelectorAll('[data-until]').forEach(function (x) { x.hidden = new 
     var at = function (d) { return cur.href + '&m=' + d.slice(0, 7) + '&d=' + d; };
     // 有春节的月份，出行分年前、年后（p36-N3，和选日子同一份 spring）
     var sp = best.spring, back = sp && sp.after, go = sp && sp.before && sp.before.tier !== '平' ? sp.before : null;
-    if (go) best = { date: go.date, tier: go.tier, wk: '' };
+    if (go) best = { date: go.date, tier: go.tier, say: go.say, wk: '' };
     var a = best.date.split('-').map(Number), now = new Date();
     var gap = Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     out.href = at(best.date);
     put(cur.textContent + '，' + (go ? L[20] : L[WORK[e] ? 29 : 12].replace('#', a[1])), wk(best.date), best.tier,
-      (best.late ? (document.documentElement.lang === 'zh-Hant' ? toFan(best.late) : best.late) + '。' : '') + // 只有几点能用，和 App 同一句（r27-9、r20-6）
-      (gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : ''));
+      (best.late ? fan(best.late) + '。' : '') + // 只有几点能用，和 App 同一句（r27-9、r20-6）
+      (gap <= 0 ? L[9] : gap === 1 ? L[10] : L[11].replace('#', gap).replace(/ /g, '\u00a0')) + (best.wk ? '。' + L[18] + a[1] + '\u00a0月\u00a0' + Number(best.wk.slice(8)) + '\u00a0日' : '') + (e === 'qiuyi' ? '。' + L[28] : e === 'kaoshi' ? '。' + L[33] : ''), best.say && fan(best.say));
     if (go && back) extra(L[21] + ' ' + day(back.date) + L[27] + back.tier + ' ›', at(back.date));
     // 逢清明的：民间少办喜事，另给一天（p34-N1、p34-5，和选日子同一份 qm）
-    if (best.qm) extra(a[1] + '\u00a0月\u00a0' + a[2] + '\u00a0日' + L[19] + ' ' + day(best.qm) + ' ›', at(best.qm));
+    if (best.qm) extra(L[19] + ' ' + day(best.qm) + ' ›', at(best.qm));
   }
   var L = [], late;
   function pick(a) {
