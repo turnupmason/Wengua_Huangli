@@ -3,9 +3,10 @@
  *   1. 首版不带的三样（小六壬、眼跳耳鸣占、解梦）有没有露出来；推算是不是处处写 17；
  *   2. 网页才有的话（加到主屏幕、Safari、浏览器、网页、无痕、下载、回官网）有没有出现；
  *   3. 页面有没有被撑宽；
- *   4. 贴着屏幕底的东西有没有压进主屏幕横条（下 34），顶栏的字有没有钻到灵动岛下面（上 62）。
+ *   4. 贴着屏幕底的东西有没有压进主屏幕横条（下 34），顶栏的字有没有钻到灵动岛下面（上 62）；
+ *   5. 能打字、能选的格子字够不够 16：小于 16 的，iPhone 点进去会自己把整页放大。
  * node e2e/app-walk.cjs http://127.0.0.1:6443 <输出目录>   先照 e2e/app-serve.cjs 头上的办法起服务
- * 环境变量：ONLY=名字里含的字  W H（默认 402×874）  FS=大|特大|超大  DARK=1  FREE=1（免费）  SHOT=0（不截图）  NOAPI=1|wait（断网、慢网，同 screens.cjs）
+ * 环境变量：ONLY=名字里含的字（几样用逗号隔开，=名字 是正好这一屏）  W H（默认 402×874）  FS=大|特大|超大  DARK=1  FREE=1（免费）  SHOT=0（不截图）  NOAPI=1|wait（断网、慢网，同 screens.cjs）
  *   SAFE=上,下,左,右 配 TOP、BOTTOM（没有刘海的小屏：W=375 H=667 SAFE=20,0,0,0 TOP=20 BOTTOM=0）。有问题退出码 1。
  */
 process.env.APP = '1';
@@ -29,6 +30,7 @@ const look = ([top, bottom, goneSrc, webSrc, left = 0, right = 0]) => {
   for (const m of t.matchAll(new RegExp(webSrc, 'g'))) bad.push(`网页的话：…${around(m.index)}…`);
   for (const a of document.querySelectorAll('a[href]')) { const h = a.getAttribute('href'); if (/jiemeng|xiaoliuren|zhanyan/.test(h)) bad.push(`链接通到三样：${h} «${a.textContent.trim().slice(0, 16)}»`); if (/^\/|^\.\.?\//.test(h) && a.checkVisibility()) bad.push(`站内相对地址（App 里打不开）：${h} «${a.textContent.trim().slice(0, 16)}»`); }
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`页面变宽 ${document.documentElement.scrollWidth}/${innerWidth}`);
+  for (const x of document.querySelectorAll('input:not([type=checkbox], [type=radio], [type=range], [type=file]), select, textarea')) if (x.checkVisibility() && parseFloat(getComputedStyle(x).fontSize) < 16) bad.push(`点进去会放大：${x.className || x.name || x.tagName} 字 ${getComputedStyle(x).fontSize}`);
   // 横屏：字和按钮不该伸到灵动岛那一侧、圆角那一侧里
   if (left || right) { let n = 0; for (const x of document.querySelectorAll('.app a, .app button, .app p, .app h1, .app h2, .app li, .app input, .app summary')) { if (n > 2 || !x.checkVisibility() || !x.textContent.trim()) continue; const q = x.getBoundingClientRect(); if (!q.width || q.bottom < 0 || q.top > innerHeight) continue; if (q.left < left - 1 || q.right > innerWidth - right + 1) { n++; bad.push(`横屏伸进两侧安全区（左 ${Math.round(q.left)} 右 ${Math.round(innerWidth - q.right)}）：${x.tagName.toLowerCase()}.${String(x.className).split(' ')[0]} «${x.textContent.trim().slice(0, 12)}»`); } } }
   // 贴底、贴顶的：能点的字和按钮不该落在横条那 34、灵动岛那 62 里
@@ -44,7 +46,7 @@ exports.look = look; exports.ARGS = [TOP, BOTTOM, GONE.source, WEB.source];
 if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await webkit.launch(), all = [], tag = `${W}${process.env.FS ? '-' + process.env.FS : ''}${process.env.DARK ? '-深' : ''}${process.env.FREE ? '-免费' : ''}`;
-  for (const st of STATES.filter((s) => !process.env.ONLY || s.name.includes(process.env.ONLY))) {
+  for (const st of STATES.filter((s) => !process.env.ONLY || process.env.ONLY.split(',').some((x) => (x[0] === '=' ? s.name === x.slice(1) : s.name.includes(x))))) {
     const { page, ctx, errs } = await open(b, BASE, st, { width: W, height: H, fs: process.env.FS, dark: !!process.env.DARK });
     if (process.env.FREE || process.env.SAFE) { await ctx.addCookies([...(process.env.FREE ? [{ name: 'au', value: 'free', url: BASE }] : []), ...(process.env.SAFE ? [{ name: 'safe', value: process.env.SAFE, url: BASE }] : [])]); await page.reload(); await page.waitForTimeout(600); for (let i = 0; i < 12; i++) { await page.clock.runFor(400); await page.waitForTimeout(150); } }
     const bad = await page.evaluate(look, exports.ARGS).catch((e) => ['量不了 ' + String(e).slice(0, 80)]);

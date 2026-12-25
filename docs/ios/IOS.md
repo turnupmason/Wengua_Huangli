@@ -123,7 +123,7 @@ Xcode 里：
 
 | 项 | 位置 | 说明 |
 |---|---|---|
-| 小组件 | `ios/App/HuangliWidget/`（target `HuangliWidget`，bundle `com.wengualabs.huangli.widget`，iOS 16 起） | 桌面小号、中号，锁屏长条、单行；样子同 App 的日签（宋体大字日子、宜绿忌红，深色一套；倒数用墨色）；不联网，只读 App 写好的文件。照片由 `e2e/ios-widget/WidgetCheck.swift` 在模拟器上拍（GitHub 的 `ios-widget`） |
+| 小组件 | `ios/App/HuangliWidget/`（target `HuangliWidget`，bundle `com.wengualabs.huangli.widget`，iOS 16 起） | 两款。「今日黄历」（kind `HuangliWidget`）：桌面小号、中号，锁屏长条、单行；样子同 App 的日签（宋体大字日子、宜绿忌红，深色一套；倒数用墨色）。「撕历」（kind `HuangliTear`，`Tear.swift`，2026-12-24）：小、中、大三号，长得像分享图的「撕页」：墨色抬头带装订孔、大号日子、竖排农历和星期、干支一行、宜忌各一行，大号底下有撕口；元旦、春节、元宵、端午、中秋、除夕抬头换红，家里那天有忌日的不换。都不联网，只读 App 写好的文件，零点自己换页。照片由 `e2e/ios-widget/WidgetCheck.swift` 在模拟器上拍，`e2e/ios-widget/Host.swift` 用同一份画面代码把四种机型大小、深浅、系统字放大一次画全（GitHub 的 `ios-widget`） |
 | 数据 | `ios/App/App/WidgetData.swift` → App Group `group.com.wengualabs.huangli` 里的 `almanac.json` | App 每次打开、回到前台、定了日子都会重写；往后 35 天，约一周取一次 |
 | 提醒 | `src/domain/remind.ts` 排、`src/services/remind.ts` 发（`@capacitor/local-notifications`） | 全在本机；默认全关，打开第一个开关才问通知权限；最多排 60 条 |
 | 点开 | 小组件走 `huangli://today`；提醒带着要去的页 | |
@@ -135,4 +135,6 @@ Xcode 里：
 
 不需要推送证书（没有服务器推送）。隐私问卷不变：提醒和小组件都不把资料传出手机（登录后自己打开「存到账号」的另算，见 2.3 第 3 条）。
 
-自动检查：`.github/workflows/ios-widget.yml`（推到 `ios-widget/**` 分支）在模拟器里开提醒、等它弹出来、点开，再把小组件加到桌面，截图在 Artifacts。
+自动检查：`.github/workflows/ios-widget.yml`（推到 `ios-widget/**` 分支）在 iPhone 17 模拟器里开提醒、等它弹出来、点开，再把两款小组件加到桌面，深色、透明、带色、锁屏各看一遍；17 Pro、17 Pro Max、SE 各加一遍小组件。截图在 Artifacts「ios-widget」，`画/` 里是用同一份画面代码一次画全的各种大小。
+
+小组件的字：`serif-600.ttf` 只收小组件会写到的字。改了 `src/domain/leafDay.ts`、`digest.ts`、`remind.ts`、`homeSay.ts` 一类会写进小组件的话，跑 `python scripts/build-ui-fonts.py` 重出；漏了字，`tests/round40-6.test.ts` 会报。

@@ -186,9 +186,10 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
         <h2>放到桌面和锁屏</h2>
         <p className="remind-note">{tidy('不用打开 App 就看得到今天怎么样；定了日子的，倒数还有几天。')}</p>
         <ol className="remind-steps">
-          <li>{tidy('桌面：长按空白处，点左上角「编辑」，再点「添加小组件」，搜「黄历」。')}</li>
+          <li>{tidy('桌面：长按空白处，点左上角「编辑」，再点「添加小组件」，搜「黄历」，左右滑着挑一款。')}</li>
           <li>{tidy('锁屏：长按锁屏，点「自定」，选「锁定屏幕」，点时间下面那一栏，找「黄历」。')}</li>
         </ol>
+        <p className="remind-note">{tidy('桌面有两款：「今日黄历」说今天怎么样、几点好；「撕历」像日历上撕下来的一页，每天早上自己换。')}</p>
       </section>],
       ], to === 'picked' && !picks.length ? 'picked0' : to, first)}
       <details className="remind-other"><summary>家里人一起看：订到 Google 日历、苹果日历</summary><CalFeed shen={shen} when={when} /></details>

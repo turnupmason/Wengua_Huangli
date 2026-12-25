@@ -33,7 +33,7 @@ async function addNative(d: IcsDay): Promise<string | null> {
 }
 
 /** 没给日历权限时的一句；后面跟「打开手机设置」（D-0047 交主线 B3）。 */
-export const NO_CALENDAR = '没有日历权限。到手机「设置」里找到「问卦•黄历」，打开「日历」后再点一次。';
+export const NO_CALENDAR = '手机没允许加日历，现在加不进去。到手机「设置」里找到「问卦•黄历」，打开「日历」再点一次。';
 /** 黄历 App 一次加好几天（做七排期）：苹果分享面板里没有「日历」，直接写进系统日历（CalendarPlugin.addMany，只要写入权限）。不是 App 回 null。 */
 async function addMany(days: IcsDay[]): Promise<string | null> {
   if (!hasNativeBridge()) return null;

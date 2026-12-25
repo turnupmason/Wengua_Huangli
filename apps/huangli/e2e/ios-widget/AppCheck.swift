@@ -1,0 +1,130 @@
+import XCTest
+
+/// 假壳（e2e/app-flows.cjs）里看不到、要系统一起动的几样：横屏、键盘、分享存图、断网、系统字号、不允许通知和日历（docs/ios/SIM-CHECK.md 第五节）。每步留图。
+extension WidgetCheck {
+    /// 换一份虚构资料，从头打开到这一页。
+    private func open(_ hash: String, _ js: String = "") {
+        app.terminate()
+        app.launchEnvironment["HUANGLI_JS"] = """
+        if(!sessionStorage.qa){sessionStorage.qa=1;localStorage.clear();localStorage.setItem('huangli.jia.v2','{"cur":0,"sets":[{"name":"我家","birth":"1996-06-15","single":true}]}');localStorage.setItem('huangli.family.v1','[{"id":"a","kind":"birth","name":"妈妈","m":11,"d":28}]');location.hash='\(hash)'}\(js)
+        """
+        app.launch()
+        sleep(9)
+    }
+
+    /// 页面自己在左下角写一行小字：字号第几档、说没说「没允许」。屏上的字拆成好几段，直接按整句找不到。
+    private static let probe = "setInterval(()=>{let e=document.getElementById('qa');if(!e&&document.body){e=document.createElement('p');e.id='qa';e.style.cssText='position:fixed;left:0;bottom:0;margin:0;z-index:9;font-size:9px';document.body.append(e)}if(e)e.textContent='字号第'+document.documentElement.dataset.fs+'档，'+(/没允许通知/.test(document.body.innerText)?'说了通知':/没允许.{0,4}日历/.test(document.body.innerText)?'说了日历':'没话')},500);"
+    private func says(_ words: String, _ wait: TimeInterval = 10) -> Bool {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.waitForExistence(timeout: wait)
+    }
+
+    /// 横过来，两个方向；再竖回去，排版照旧。
+    func testTurn() {
+        for (name, hash) in [("今日", "#/today"), ("选日子", "#/pick?e=titou")] {
+            open(hash)
+            for (way, word) in [(UIDeviceOrientation.landscapeLeft, "左"), (.landscapeRight, "右"), (.portrait, "竖")] {
+                XCUIDevice.shared.orientation = way
+                sleep(3)
+                shot("31-横屏-\(name)-\(word)")
+            }
+        }
+    }
+
+    /// 键盘弹起来，正在打字的那一格要看得见。每页挑最靠下的一格，最容易被挡。
+    func testKeys() {
+        continueAfterFailure = true
+        for (name, hash) in [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("反馈", "#/fankui"), ("典籍", "#/dianji")] {
+            open(hash)
+            let web = app.webViews.firstMatch
+            guard let box = [web.textFields, web.searchFields, web.textViews].flatMap({ $0.allElementsBoundByIndex }).last else { shot("32-键盘-\(name)-没有格子"); XCTFail("\(name)：找不到打字的格子"); continue }
+            box.tap()
+            let keys = app.keyboards.firstMatch
+            guard keys.waitForExistence(timeout: 8) else { shot("32-键盘-\(name)-没弹"); XCTFail("\(name)：键盘没弹"); continue }
+            app.buttons["Continue"].firstMatch.tapIfThere() // 头一回用键盘，系统先教一遍滑动打字
+            sleep(1)
+            shot("32-键盘-\(name)")
+            XCTAssertLessThanOrEqual(box.frame.maxY, keys.frame.minY, "\(name)：正在打字的那一格被键盘盖住")
+        }
+    }
+
+    /// 分享今天的图 → 系统分享面板 → 存进相册（头一次问权限，问的那句写在 Info.plist）。
+    func testShare() {
+        open("#/today")
+        guard let make = hit(app, ["分享图片"], 20) else { shot("33-分享-没按钮"); return XCTFail("找不到「分享图片」") }
+        make.tap()
+        let send = app.buttons["分享"].firstMatch
+        guard send.waitForExistence(timeout: 30) else { shot("33-分享-没预览"); return XCTFail("预览没出来") }
+        sleep(2)
+        shot("33-分享-预览")
+        send.tap()
+        guard let save = hit(app, ["Save Image"], 20) else { shot("33-分享-没面板"); return XCTFail("系统分享面板里没有存图") }
+        shot("33-分享-面板")
+        save.tap()
+        let allow = home.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Allow' OR label == 'OK'")).firstMatch
+        if allow.waitForExistence(timeout: 10) { shot("33-分享-问相册"); allow.tap() }
+        sleep(3)
+        shot("33-分享-存好")
+        XCTAssertEqual(app.state, .runningForeground, "存图时 App 退出了")
+    }
+
+    /// 断网打开：接口一个都不通，页面本身从包里开得出来。
+    func testOffline() {
+        for (name, hash) in [("今日", "#/today"), ("选日子", "#/pick?e=banjia"), ("推算", "#/tuisuan/qiming"), ("典籍", "#/dianji")] {
+            open(hash, "window.fetch=()=>Promise.reject(new TypeError('Load failed'));Object.defineProperty(navigator,'onLine',{get:()=>false});")
+            shot("34-断网-\(name)")
+        }
+    }
+
+    /// 手机「设置」里把字调大（工作流先用 simctl 调好），没在 App 里选过字号的跟着走。
+    func testFonts() {
+        let want = ProcessInfo.processInfo.environment["HUANGLI_FS"] ?? "0"
+        open("#/today", Self.probe)
+        shot("35-系统字号-\(want)")
+        XCTAssertTrue(says("字号第\(want)档"), "手机字调大了，App 没跟到第 \(want) 档")
+    }
+
+    /// 通知、日历都点不允许：照实说，点得到手机设置；在设置里打开通知再回来，那句自己消掉。要一台没问过的手机。
+    func testDenied() {
+        func deny(_ name: String) -> Bool {
+            let no = home.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
+            guard no.waitForExistence(timeout: 15) else { shot("36-\(name)-没问"); XCTFail("\(name)：系统没问"); return false }
+            shot("36-\(name)-系统问")
+            no.tap()
+            sleep(3)
+            shot("36-\(name)-不允许")
+            return true
+        }
+        open("#/tixing", Self.probe)
+        let moon = app.switches.containing(NSPredicate(format: "label CONTAINS %@", "初一")).firstMatch
+        XCTAssertTrue(moon.waitForExistence(timeout: 60), "提醒页没出来")
+        for _ in 0..<4 where moon.frame.maxY > app.frame.height * 0.8 { app.swipeUp(); sleep(1) }
+        moon.tap()
+        guard deny("通知") else { return }
+        XCTAssertTrue(says("说了通知"), "没说手机没允许通知")
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        hit(app, ["打开手机设置"], 5)?.tap()
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 15), "没跳到手机设置")
+        sleep(3)
+        shot("36-通知-手机设置")
+        hit(settings, ["Notifications"], 8)?.tap()
+        sleep(2)
+        settings.switches.firstMatch.tapIfThere()
+        sleep(1)
+        shot("36-通知-在设置里打开")
+        app.activate()
+        sleep(4)
+        shot("36-通知-回到 App")
+        XCTAssertTrue(says("没话"), "通知打开了，那句还在")
+
+        open("#/wode", Self.probe)
+        guard let cal = hit(app, ["一次放进手机日历"], 15) else { shot("36-日历-没按钮"); return XCTFail("找不到「一次放进手机日历」") }
+        for _ in 0..<6 where cal.frame.maxY > app.frame.height * 0.8 { app.swipeUp(); sleep(1) }
+        cal.tap()
+        guard deny("日历") else { return }
+        XCTAssertTrue(says("说了日历"), "没说手机没允许日历")
+    }
+}
+
+private extension XCUIElement {
+    func tapIfThere(_ wait: TimeInterval = 2) { if waitForExistence(timeout: wait) { tap() } }
+}
