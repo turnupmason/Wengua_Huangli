@@ -5,7 +5,10 @@ import { handleAlmanacRequest } from '../server/almanac';
 import { appPage } from '../server/sharePage';
 import { canonical, signShare } from '../server/shareSign';
 import { yearOf } from '../src/domain/familyDays';
+import { calTimes } from '../src/domain/calTimes';
+import { clockSay, shareClock } from '../src/domain/share';
 import { toldOf, toldSay } from '../src/domain/told';
+import { setWhereCn, setZone } from '../src/services/api';
 import { copyOf, see, setup, tap } from './one-voice/kit';
 
 beforeAll(setup);
@@ -94,4 +97,19 @@ describe('1 发给对方的链接，两台手机一个说法（r12h-1）', () =>
     expect(toldOf('v=x')).toBeNull();
     expect([yearOf('2027-05-15', '2026-12-23'), yearOf('2027-01-03', '2026-12-23'), yearOf('2026-12-30', '2026-01-02')]).toEqual(['2027年', '', '']);
   });
+});
+
+describe('2 人在海外、婚礼在广东：发出去的写「时辰按办事当地的钟点」（r12d-1）', () => {
+  it('复制的字、分享图、日历备注都不写「芝加哥时间」；自己选了办事城市的照写城市；今日页照旧写人在哪里', async () => {
+    US();
+    const t = await copyOf('#/pick?e=jiaqu&m=2027-05&d=2027-05-15', { jia: daniel, tag: '2', ls: { ...picked('jiaqu', '2027-05-15'), ...none } });
+    expect(t).toContain('（问卦•黄历；时辰按办事当地的钟点；传统民俗参考）');
+    expect(t).not.toMatch(/芝加哥|美国中部/);
+    expect(shareClock('2027-05-15', '挑酉时（17–19 点，傍晚）。')).toBe('时辰按办事当地的钟点');
+    expect(calTimes('2027-05-15', [{ zhi: '酉', range: '17–19', verdict: '吉' } as never], new Set()).note).toBe('时辰按办事当地的钟点');
+    expect(clockSay('2027-05-15')).toMatch(/^时辰按.+时间$/);
+    try { setZone('America/New_York'); expect(shareClock('2027-05-15', '挑酉时（17–19 点，傍晚）。')).toBe('时辰按纽约时间'); } finally { setZone(''); setWhereCn(false); }
+    CN();
+    expect(shareClock('2027-05-15', '挑酉时（17–19 点，傍晚）。')).toBe('');
+  }, 60000);
 });
