@@ -14,7 +14,7 @@ import { dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, DEBT, doneDates, settle, fixDay, isSmall, openDates, dropHold, holdLater, markDone, putAsk, readAsk, RESULT, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, oldDay, openDates, dropHold, holdLater, markDone, putAsk, readAsk, RESULT, setAnswer, setTicked, ticked, type LineItem } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay } from '../services/homePlan';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { clockOf } from '../domain/drive';
@@ -24,10 +24,11 @@ import { calNote, nextCut } from '../services/goodDays';
 import { calIn, calSays, memoIcs, nextDays } from '../services/nextAsk';
 import { iosSafari } from '../services/stays';
 import { scrollBehavior } from './motion';
-import { clearOldCal, oldCal, comingDates, daysTo, dropPicked, calHour, keepDates, readKept, type Coming, type KeptDate, usePickChanges } from '../services/picked';
+import { comingDates, daysTo, dropPicked, calHour, keepDates, readKept, type Coming, type KeptDate, usePickChanges } from '../services/picked';
 import { asked, NO_NOTIFY, permission, readRemind, ringsOf, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { calSaid, CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
+export { Dropped } from './Dropped';
 import { NextFew } from './NextFew';
 import { KeepNote } from './KeepLine';
 import { DriveAsk, GoClock, Trips } from './DriveAsk';
@@ -336,9 +337,9 @@ function HushIt({ name }: { name: string }) {
 }
 
 /** 换过日子的，手机日历里旧的那条（r12-N1）。 */
-function OldCal({ event, date }: { event: EventId; date: string }) {
-  const [o, setO] = useState(() => oldCal(event, date));
-  return o ? <p role="alert">{tidy(`手机日历里还有原来 ${mdOf(o)} 那条，会照响，记得删掉。`)}<button type="button" className="dj-inline" onClick={() => { clearOldCal(event, date); setO(undefined); }}>删好了</button></p> : null;
+function OldCal(x: { name: string; event?: EventId; date: string }) {
+  const [o, setO] = useState(() => oldDay(x));
+  return o ? <p role="alert">{tidy(`手机日历里还有原来 ${mdOf(o)} 那条，会照响，记得删掉。`)}<button type="button" className="dj-inline" onClick={() => { clearOld(x); setO(undefined); }}>删好了</button></p> : null;
 }
 
 /** 「就定这天」下面这一块：几点好、冲谁、到时提醒、准备、接下来。 */
@@ -370,7 +371,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
       {event === 'chuxing' && date >= today && <GoClock date={date} />}
       {hasNativeBridge() ? <>{remind !== undefined ? remind : <RemindMe kind="picked" how={rings.data ?? ''} />}<AskCut event={event} name={name} at="pin" today={today} />{hush}</> : date === today || noCal ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button>{stale && tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p>{hush}<KeepNote /></> : quick ? <><CalendarButton {...cal} />{hush}</> : <KeepNote cal={cal} under={hush} />}
       {redo && <p>{tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 正要换的时候这句不能没了（r36e-2） */}</p>}
-      {event && !hasNativeBridge() && <OldCal event={event} date={date} />}
+      {!hasNativeBridge() && <OldCal key={`old${name}${date}`} name={name} event={event} date={date} />}
       <NextAsk key={`ask${name}${date}`} name={name} event={event} date={date} at="pin" today={today} />
       <PrepList key={name + date} name={name} event={event} date={date} today={today} onTick={() => setTick((n) => n + 1)} />
       <NextSteps name={name} date={date} today={today} />

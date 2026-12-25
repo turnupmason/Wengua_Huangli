@@ -9,7 +9,7 @@ import { haptic } from '../services/haptic';
 import { HUSH, isSecret } from '../domain/secret';
 import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { loadStore } from '../services/jia';
-import { markCal } from '../services/picked';
+import { comingDates, markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
 /** iPhone、iPad 上只有 Safari 点日历文件会直接弹出系统「添加到日历」（2026-12-22 模拟器 iPhone 17 实测）；App、桌面图标打开的、别的浏览器和微信里不行，走系统分享。 */
@@ -123,7 +123,8 @@ function pickOf(url = '') {
 export function keepFromUrl(url = '', name = ''): string {
   const { ev, d } = pickOf(url);
   const e = ev?.id;
-  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  // 年后开工、辞职记在自己那一格：已经有这一天的不另记一份（34h-1：换一天只换掉一份，旧的那天还在倒数）
+  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d) || comingDates('').some((x) => x.name === name && x.date === d)) return '';
   // 办过的不算；领证和婚礼是两件事
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   const next = /^该理发了/.test(name); // 下回剪的，不是把这回换掉

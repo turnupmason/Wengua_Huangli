@@ -13,7 +13,7 @@ import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
 import { giftBack, giftsOn } from './gifts';
 import { jiaDue, kidMarks, loadStore } from './jia';
-import { addPicked, comingDates, daysTo, dropPicked, markCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
+import { addPicked, clearOldCal, comingDates, daysTo, dropPicked, markCal, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 
 export const AFTER_EVT = 'huangli:after';
@@ -201,6 +201,9 @@ const NEXT_ASK = 'huangli.nextask.v1';
 /** 顺手问的那一句问到哪了：'x' 是点了「不用」，别的是头一回出来的那天。 */
 export const readAsk = (): Record<string, string> => read<string>(NEXT_ASK);
 export const putAsk = (id: string, v: string) => { try { localStorage.setItem(NEXT_ASK, JSON.stringify(Object.fromEntries([...Object.entries(readAsk()).filter(([k]) => k !== id), [id, v]].slice(-40)))); } catch { /* 记不下，下次再问一回 */ } window.dispatchEvent(new Event(AFTER_EVT)); };
+/** 换过日子的，手机日历里还留着的旧那天。年后开工、辞职没有事项，记在这里：「旧|叫法|新的那天」（34h-1）。 */
+export const oldDay = (x: { name: string; date: string; event?: EventId }): string | undefined => (x.event ? oldCal(x.event, x.date) : readAsk()[`旧|${x.name}|${x.date}`]) || undefined;
+export const clearOld = (x: { name: string; date: string; event?: EventId }) => (x.event ? clearOldCal(x.event, x.date) : putAsk(`旧|${x.name}|${x.date}`, ''));
 /** 考完、入职这类不问顺不顺利的，也要有下文（N07-C：考完那晚首页只剩「尾牙还有 2 天」）：当天晚上 6 点起问七天，记了、点了「不用」就收。连考两天的，考完最后一天才问。 */
 export const nextUp = (x: Coming): boolean => (((x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name)) || (VAX.test(x.name) && answerOf(x) === 'seen') /* 接种本不在手边的，回头还能填下一针（N22f-6） */ || (x.event === 'qiyue' && answerOf(x) === 'ok') /* 签完答了「顺利」、付款还没记（r27-D4） */) && answerOf(x) !== 'moved' && !((a) => a === 'x' || (a?.startsWith('wait|') && a.slice(5) > nowClock().day))(readAsk()[dayKey(x)])
   && nextDays(x.name, x.event, x.date).length > 0 && !comingDates('').some((y) => y.event === x.event && y.name === x.name && daysTo(y.date, x.date) === 1);

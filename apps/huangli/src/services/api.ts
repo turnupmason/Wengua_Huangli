@@ -699,8 +699,11 @@ export const fetchYear = (month: string, event: EventId, couple?: Couple, zhu?: 
 export const fetchBasis = (date: string, event?: EventId, couple?: Couple, zhu?: Zhu, pro = false) =>
   once(`m:basis:${date}:${event ?? ''}:${coupleKey(couple)}:${zhuKey(zhu)}:${tzOf(date) ?? ''}${pro ? ':pro' : ''}`, () => post<AlmanacBasisAnswer>({ kind: 'basis', date, ...(event ? { event } : {}), ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...(tzOf(date) === null ? {} : { tz: tzOf(date) }), ...(pro ? { pro } : {}) }));
 
-/** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。 */
-export const signLink = (link: string, couple?: Couple, zhu?: Zhu) => post<{ s: string }>({ kind: 'sign', link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') }).then((x) => x.s);
+/** 给分享链接签名（D-0022 第 33 点）：link 是链接 # 后问号后面那一串；服务器按同样的「我家」、新人重判一次，对得上才签。free：免费发的，只带等级和最好的一段钟点（r12h-1）。 */
+export const signLink = (link: string, couple?: Couple, zhu?: Zhu, free = false) => {
+  const body = { link, ...(couple ? { couple } : {}), zhu: zhuWire(zhu), ...tzBody(new URLSearchParams(link).get('d') ?? '') };
+  return (free ? postFree<{ s: string }>('/api/almanac/sign', body) : post<{ s: string }>({ kind: 'sign', ...body })).then((x) => x.s);
+};
 /** 核对分享链接（免费）：q 同上，带着 s。 */
 /** more：分享卡上的理由和旧俗讲究（第十一轮）。第八轮 F04：服务器另回 ruleChanged（链接里的规则集版本 r 和现行不同）与这天的 change（落地页说「规则更新过」用）。 */
 export const verifyLink = (q: string) => postFree<{ ok: boolean; ruleChanged?: boolean; change?: AlmanacJudgedData['change']; more?: ShareMore }>('/api/almanac/verify', { q });

@@ -1247,8 +1247,9 @@ export function answerTrial(body: unknown, now = new Date()): Answer {
 /**
  * 给分享链接签名（D-0022 第 33 点，E-11）：会员分享时把链接的参数和算这一天用的「我家」、新人一起交来，
  * 服务器自己再判一次这一天，等级对得上才签（不替人签改过的结论）；新人生肖、长辈已不在也要和算等级用的一致。
+ * free：免费的也签（r12h-1：两台手机两个说法），只签免费口本来就给的——等级、最好的一段钟点，要带 f=1（核对时据此不给会员才有的理由）。
  */
-export async function answerSign(body: Record<string, unknown>, key?: string): Promise<Answer> {
+export async function answerSign(body: Record<string, unknown>, key?: string, free = false): Promise<Answer> {
   if (!key) return { status: 503, body: { error: 'not-configured' } };
   const link = typeof body.link === 'string' && body.link.length <= 2000 ? body.link : '';
   const q = new URLSearchParams(link);
@@ -1266,6 +1267,8 @@ export async function answerSign(body: Record<string, unknown>, key?: string): P
   // 第二十轮 H1：做寿材逢上马杀日，分享人手机上按生日把这天封顶「凶」（服务器不收生日，sm=1 只许往下压到凶，不能往上抬）
   const shangma = e === 'shoumu' && q.get('sm') === '1' && q.get('v') === '凶' && TIERS.indexOf(t) < TIERS.indexOf('凶');
   if (!same || (t !== q.get('v') && !shangma)) return { status: 409, body: { error: 'mismatch' } };
+  const hs = q.get('hs') ?? '';
+  if (free && (q.get('f') !== '1' || q.has('h') || (hs && !shichenOf(d, ruleOf(e as EventId), zhuFor(e as EventId, zhu, couple), couple, tz?.(d) ?? 0, e as EventId).hours.some((x) => x.zhi === hs && !/凶/.test(x.verdict))))) return { status: 409, body: { error: 'mismatch' } };
   return { status: 200, body: { s: await signShare(key, q) } };
 }
 
@@ -1279,7 +1282,7 @@ export async function answerVerify(body: unknown, key?: string): Promise<Answer>
   const ruleChanged = q.get('r') !== RULESET.version;
   const e = q.get('e') ?? '', d = q.get('d');
   const change = ok && ruleChanged && EVENTS.has(e) && validDay(d) ? ruleChangeOf(e as EventId, d, e === 'jiaqu' ? { bride: q.get('b') || undefined, groom: q.get('g') || undefined } : undefined) : undefined;
-  const more = ok && EVENTS.has(e) && validDay(d) ? shareMore(q, e as EventId, d) : undefined;
+  const more = ok && q.get('f') !== '1' && EVENTS.has(e) && validDay(d) ? shareMore(q, e as EventId, d) : undefined;
   return { status: 200, body: { ok, ruleChanged, ...(change ? { change } : {}), ...(more ? { more } : {}) } };
 }
 
@@ -1427,6 +1430,7 @@ export async function handleAlmanacRequest(
     if (req.method === 'POST' && req.path === '/api/almanac/often') return answerOften(await req.json().catch(() => null));
     if (req.method === 'POST' && req.path === '/api/almanac/trial') return answerTrial(await req.json().catch(() => null), req.now);
     if (req.method === 'POST' && req.path === '/api/almanac/verify') return answerVerify(await req.json().catch(() => null), env.shareKey);
+    if (req.method === 'POST' && req.path === '/api/almanac/sign') { const b = await req.json().catch(() => null); return isObject(b) ? answerSign(b, env.shareKey, true) : { status: 400, body: { error: 'bad-request' } }; }
     if (req.method !== 'POST' || req.path !== '/api/almanac') return { status: 405, body: { error: 'method' } };
     let member: boolean;
     if (env.member) member = await env.member(req.authorization);
