@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import WidgetKit
 
 /// 照小组件真的代码把每种格子画成图：四种 iPhone 的大小、深浅、系统字放大、过节、怀着、没资料（days.json）。桌面上一次只能看一种，这里一次看全。
@@ -7,7 +8,19 @@ struct Case: Decodable { let name, day: String; let data: Almanac? }
 struct Phone { let name: String; let small, medium, large: CGFloat }
 
 @main struct Host: App {
-    var body: some Scene { WindowGroup { Drawing() } }
+    var body: some Scene { WindowGroup { if let url = ProcessInfo.processInfo.environment["HUANGLI_OPEN"].flatMap(URL.init) { Opening(url: url) } else { Drawing() } } }
+}
+
+/// 对照用：什么都没有的原生 App，照苹果的写法打开手机设置（AppCheck.swift 的 bare）。
+struct Opening: View {
+    let url: URL
+    var body: some View {
+        Text("在打开").task {
+            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
+            try? await Task.sleep(for: .seconds(2))
+            await UIApplication.shared.open(url)
+        }
+    }
 }
 
 struct Drawing: View {

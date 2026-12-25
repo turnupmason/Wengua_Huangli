@@ -118,9 +118,33 @@ extension WidgetCheck {
         guard let go = hit(app, ["打开手机设置"], 5) else { shot("36-\(name)-没按钮"); XCTFail("\(name)：眼前没有「打开手机设置」"); return false }
         go.tap()
         guard settings.wait(for: .runningForeground, timeout: 60) /* 云端机器慢时 20 秒还没起来 */ else { XCTFail("\(name)：没跳到手机设置"); return false }
-        let there = hit(settings, words, 30) != nil
+        let there = hit(settings, words, 20) != nil && hit(settings, ["Apple Account"], 1) == nil // 有「Apple Account」的是设置首页
         shot("36-\(name)-手机设置")
         return there
+    }
+    /// 对照：空壳原生 App（Host.swift）照苹果的写法打开同一个地址，落不落得到。它也停在首页的，是模拟器的毛病，不是我们写错。
+    private func bare(_ name: String, _ url: String, _ words: [String]) -> Bool {
+        settings.terminate()
+        let host = XCUIApplication()
+        host.launchEnvironment["HUANGLI_OPEN"] = url
+        host.launch()
+        home.buttons["Allow"].firstMatch.tapIfThere(8)
+        guard settings.wait(for: .runningForeground, timeout: 60) else { XCTFail("\(name)：空壳 App 没跳到手机设置"); return false }
+        let there = hit(settings, words, 20) != nil && hit(settings, ["Apple Account"], 1) == nil // 有「Apple Account」的是设置首页
+        shot("36-\(name)-空壳 App-手机设置")
+        host.terminate()
+        return there
+    }
+    /// 自己走进去：设置 → Apps → 问卦•黄历。
+    private func walkIn() {
+        settings.terminate()
+        settings.launch()
+        for _ in 0..<8 where hit(settings, ["Apps"], 1) == nil { settings.swipeUp(); sleep(1) }
+        hit(settings, ["Apps"], 3)?.tap()
+        sleep(3)
+        for _ in 0..<4 where hit(settings, ["问卦"], 1) == nil { settings.swipeUp(); sleep(1) }
+        hit(settings, ["问卦"], 3)?.tap()
+        sleep(3)
     }
 
     /// 通知点不允许：照实说，点得到手机设置；在设置里打开再回来，那句自己消掉。要一台没问过的手机。
@@ -133,11 +157,12 @@ extension WidgetCheck {
         moon.tap()
         guard deny("通知") else { return }
         XCTAssertTrue(says("说了通知"), "没说手机没允许通知")
-        // 「设置」没开着时，模拟器起得慢（2026-12-25：白屏 8 秒），会停在首页：头一回只留图；回 App 再点一次，要直接落在通知那一页
-        if !toSettings("通知-设置没开着", ["Allow Notifications"]) {
-            app.activate()
-            sleep(3)
-            guard toSettings("通知-设置开着", ["Allow Notifications"]) else { return XCTFail("设置开着，也没落到通知那一页") }
+        // 要直接落在通知那一页。模拟器上停在设置首页（2026-12-25 三趟都是，设置开没开着都一样）：空壳 App 也这样的不算我们错，自己走进去接着看
+        if !toSettings("通知", ["Allow Notifications"]) {
+            XCTAssertFalse(bare("通知", UIApplication.openNotificationSettingsURLString, ["Allow Notifications"]), "空壳 App 直达得了通知那一页，我们的不行")
+            walkIn()
+            hit(settings, ["Notifications"], 8)?.tap()
+            sleep(2)
         }
         let on = settings.switches.firstMatch
         if on.waitForExistence(timeout: 2) {
@@ -161,8 +186,14 @@ extension WidgetCheck {
         cal.tap()
         guard deny("日历") else { return }
         XCTAssertTrue(says("说了日历"), "没说手机没允许日历")
-        settings.terminate()
-        XCTAssertTrue(toSettings("日历-设置没开着", ["Calendars"]), "没落到本 App 那一页")
+        if !toSettings("日历", ["Calendars"]) {
+            XCTAssertFalse(bare("日历", UIApplication.openSettingsURLString, ["Notifications"]), "空壳 App 直达得了自己那一页，我们的不行")
+            walkIn()
+        }
+        guard let row = hit(settings, ["Calendars"], 8) else { shot("36-日历-没走到"); return XCTFail("设置里本 App 那一页没有「日历」") }
+        row.tap()
+        sleep(2)
+        shot("36-日历-在设置里")
     }
 }
 
