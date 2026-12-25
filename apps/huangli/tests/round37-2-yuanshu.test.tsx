@@ -147,7 +147,7 @@ beforeEach(() => {
 afterEach(() => (cleanup(), vi.unstubAllGlobals(), vi.useRealTimers()));
 
 describe('修房动土方位：二十四个细方位总表、各书说法不一样的地方', () => {
-  const cellNames = (td: Element) => { const t = td.textContent!.trim(); return t === '无' ? [] : t.split('；').flatMap((g) => g.slice(g.indexOf('：') + 1).split('、')); };
+  const cellNames = (td: Element) => { return td.textContent!.trim() === '无' ? [] : [...td.children].map((x) => x.textContent!).flatMap((g) => g.slice(g.indexOf('：') + 1).split('、')); /* 一等一行（原来用「；」连成一段） */ };
   /** 页面上的地方话 → 山或宫：「午山（南）、未山（西南）」→ 午未；「北（坎宫，壬子癸三山）」→ 坎；「中宫（屋子正中）」→ 中。 */
   const place = (t: string): [string, boolean] => (/宫/.test(t) ? [/（(.)宫，/.exec(t)?.[1] ?? '中', true] : [[...t.matchAll(/(.)山（/g)].map((x) => x[1]).sort().join(''), false]);
   const page = (yr: number, m: number) => {

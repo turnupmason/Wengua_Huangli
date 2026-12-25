@@ -321,6 +321,8 @@ const deviceTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().ti
 export const inChina = (tz = deviceTz()): boolean => CN_TZ.has(tz) || /^(UTC|GMT|Etc)/.test(tz);
 /** 过年当地放不放假：大陆、港澳台、新加坡、马来西亚；按办事地，没选的按手机。别处除夕、初一是平常日子，「店早关」「工人放假」「多数人放假」都不说（N36h-5）。 */
 export const nianOff = (tz = chosenZone() ?? deviceTz()): boolean => inChina(tz) || /^Asia\/(Singapore|Kuala_Lumpur|Kuching)$/.test(tz);
+/** 手机在过年放假的地方：新加坡、马来西亚和国内同一个钟、当地也过年，不当「在国外过年」（D-0047 第 149 条）；要那张单子的自己点「不回家过年」。 */
+export const nianLocal = (): boolean => nianOff(deviceTz());
 /** 除夕、初一那句旧俗提醒，不放假的地方去掉「多数人放假」。 */
 export const nianSay = (t: string): string => (t.includes('多数人放假、') && !nianOff() ? t.replace('多数人放假、', '多') : t);
 /**

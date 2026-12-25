@@ -152,7 +152,7 @@ it('这一周：定好那天写那件事的钟点，不出两套（N03-3）；�
   at('2026-12-24');
   localStorage.setItem('huangli.picked.v1', JSON.stringify({ titou: '2026-12-27' }));
   const r = (await weekOfDays('2026-12-24', {})).rows.find((x) => x.date === '2026-12-27')!;
-  expect(r.own[0].name).toMatch(/^理发，钟点挑未时/);
+  expect([r.own[0].name, r.own[0].say]).toEqual(['理发', expect.stringMatching(/^钟点挑未时/)]); // 3b3bfd9a：钟点另放一处，跟在名字后面
   expect([r.hour, r.say]).toEqual([undefined, '']);
   at('2027-01-21', 23);
   expect(await face('#/zhou', { tag: '约人' })).toMatch(/约人吃饭\n?哪天都行/);
