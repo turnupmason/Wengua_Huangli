@@ -34,10 +34,10 @@ export function icsCalendar(days: IcsDay[], now = new Date(), name = ''): string
     const end = new Date(Date.parse(`${d.date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
     const text = icsText(d);
     rows.push(
-      'BEGIN:VEVENT', `UID:${d.uid ?? uidOf(d)}@wengualabs.com`, `DTSTAMP:${stamp}`,
+      'BEGIN:VEVENT', `UID:${(d.uid ?? uidOf(d)).replace(/\s/g, '')}@wengualabs.com`, `DTSTAMP:${stamp}`,
       ...(d.at ? d.at.map((h, i) => `${i ? 'DTEND' : 'DTSTART'}:${compact(d.date)}T${String(h).padStart(2, '0')}0000`) : [`DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(end)}`]),
       ...(d.monthly ? [`RRULE:FREQ=MONTHLY;BYMONTHDAY=${d.monthly > 28 ? [28, 29, 30, 31].filter((n) => n <= d.monthly!).join(',') + ';BYSETPOS=-1' : d.monthly}`] : []),
-      `SUMMARY:${esc(d.title)}`, ...(text ? [`DESCRIPTION:${esc(text)}`] : []), ...(d.url ? [`URL:${d.url}`] : []),
+      `SUMMARY:${esc(d.title)}`, ...(text ? [`DESCRIPTION:${esc(text)}`] : []), ...(d.url ? [`URL:${d.url.replace(/\s/g, '')}`] /* 链接、编号不转义，只去掉空白：换行进来就多出一行字段 */ : []),
       'CLASS:PRIVATE', 'TRANSP:TRANSPARENT',
       ...(d.quiet ? [] : ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`${d.morning || d.late || d.every ? '' : '明天：'}${d.title}`)}`, d.every ? `TRIGGER:PT${d.every === '早上' ? '8H' : '0S'}` : d.morning ? 'TRIGGER:PT10H' : d.late ? (d.at ? 'TRIGGER:-PT2H' : 'TRIGGER:PT8H') : d.eveAt && !d.at ? `TRIGGER:-PT${1440 - Number(d.eveAt.slice(0, 2)) * 60 - Number(d.eveAt.slice(3))}M` : `TRIGGER:-PT${4 + (d.at?.[0] ?? 0)}H`, 'END:VALARM']),
       ...(d.dawn && !d.morning ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`今天：${d.title}`)}`, 'TRIGGER:PT10H', 'END:VALARM'] : []),

@@ -1195,6 +1195,7 @@ export function sanitizeImport(c0: Commission): { c: Commission; dropped: string
   if (typeof c.print.client !== 'boolean' || typeof c.print.couple !== 'boolean') (c.print = { client: c.print.client !== false, couple: c.print.couple !== false }, bad('打印设置'));
   const choices: Record<string, ItemChoice> = {};
   for (const [id, ch0] of Object.entries(c.choices)) {
+    if (id === '__proto__') continue; // 改过的文件：照收会换掉这个对象的原型
     const ch: Loose = { ...ch0 };
     const label = KE_TYPES[c.type].items.find((i) => i.id === id)?.label ?? id;
     if (ch.date !== undefined && !dayOk(ch.date)) (delete ch.date, bad(`${label}定的日子`));

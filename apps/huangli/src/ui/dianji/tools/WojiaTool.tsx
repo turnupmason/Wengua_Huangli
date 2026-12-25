@@ -6,7 +6,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Nw, tidy, tidyUser, withGo, Zw } from '../../tidy';
 import { openAccount } from '../../AccountFrame';
-import { CalendarButton } from '../../AddToCalendar';
 import { Direction } from '../../JiaParts';
 import { BirthInput } from '../../BirthInput';
 import { SettingsLink } from '../../NoNotify';
@@ -24,7 +23,11 @@ import { Live, SaveBirth, Spend, TrialCtx, keepShan, lastBirth, lastShan, noteBi
 import { copyWords } from '../toolShareLazy';
 import { late } from '../toolBase';
 import { why } from './XiufangTool';
+import { lazyRetry } from '../../shell';
 import './Wojia.css';
+
+const CalendarButton = lazyRetry(() => import('../../AddToCalendar').then((m) => m.CalendarButton), undefined, <></>);
+late(() => CalendarButton.preload());
 
 const card = late(() => import('./wojiaCard'));
 const noNet = () => '没弄好：网断了或太慢，连上网再点一次。';
