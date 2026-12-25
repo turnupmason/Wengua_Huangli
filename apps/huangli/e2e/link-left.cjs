@@ -12,7 +12,7 @@ const measure = () => { const out = [], R = document.createRange();
     const c = getComputedStyle(p), edge = p.getBoundingClientRect().left + parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth), er = e.getBoundingClientRect(), mid = er.top + er.height / 2;
     R.setStart(p, 0); R.setEndBefore(e); // 同一行前面还有字的不算行首
     if ([...R.getClientRects()].some((x) => x.width > 1 && x.top < mid && x.bottom > mid && x.left < left)) continue;
-    const off = left - edge; if (Math.abs(off) > 1 && Math.abs(off) < 30) out.push(`差 ${off.toFixed(1)}「${e.textContent.slice(0, 16)}」`); }
+    const off = left - edge; if (Math.abs(off) > 1 && Math.abs(off) < 30 && !(off < 0 && getComputedStyle(e).clipPath !== 'none') /* 书名「《」空着的半格伸在外面，线已裁掉 */) out.push(`差 ${off.toFixed(1)}「${e.textContent.slice(0, 16)}」`); }
   return [...new Set(out)]; };
 (async () => { const b = await webkit.launch(), all = {}; const list = STATES.filter((s) => only.split(',').some((n) => s.name.includes(n)));
   for (const st of list) { const o = await open(b, BASE, st, { width: +W, fs: FS }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; }
