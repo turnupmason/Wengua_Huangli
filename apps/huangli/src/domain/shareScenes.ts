@@ -381,5 +381,5 @@ const MARIA = O(-66, -150, 88) + O(80, -134, 58) + O(150, -44, 72) + O(236, -88,
 /** 当月那款：一轮月亮。 */
 export function moonArt({ f, s }: Pen, m: (typeof MONTHS)[number], day: number) {
   f(m.moon, O(0, 0, 298)); f(`${m.dark}26`, MARIA);
-  f(m.dark, moonDark(day, 298)); s(m.moon, 4, O(0, 0, 298));
+  f(m.dark, moonDark(day, 298)); f(`${m.moon}1c`, MARIA); s(m.moon, 4, O(0, 0, 298)); // 暗的那半也看得见一点月影，初一不是一个空圈
 }

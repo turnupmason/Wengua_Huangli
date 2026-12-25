@@ -3,7 +3,7 @@
  */
 import { NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
-import { YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
+import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
 import { follow } from './fanti';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
@@ -173,7 +173,7 @@ export function sideText(ctx: CanvasRenderingContext2D, text: string, x: number,
   ctx.restore();
 }
 /**
- * 老黄历撕页正中一组：大号日子，左边竖写农历、右边竖写星期，下面一行干支（日干支用金色）；有节日、节气再加一枚小章。
+ * 老黄历撕页正中一组：大号日子，左边竖写农历、右边竖写星期，下面一行干支（日干支用金色）；有节日、节气的，行尾跟一枚小章。
  * yTop 是这一组的顶，返回这一组的底。
  */
 export function paintHero(ctx: CanvasRenderingContext2D, yTop: number, o: { day: string; lunar: string; week: string; gz: string; jie?: string }): number {
@@ -190,32 +190,29 @@ export function paintHero(ctx: CanvasRenderingContext2D, yTop: number, o: { day:
   const top = (n: number) => base - 103 - (n * vs * 1.18 - vs * 0.18) / 2 + 2;
   sideText(ctx, o.lunar, W / 2 - side, top([...follow(o.lunar)].length), vs, INK2);
   sideText(ctx, o.week, W / 2 + side, top([...o.week].length), vs, INK2);
-  // 干支一行：年、月墨二，日金色
-  const parts = o.gz.split(' ').filter(Boolean);
+  // 干支一行：年、月墨二，日金色；小章跟在行尾，有章没章底下那句话都在一个地方
+  const parts = o.gz.split(' ').filter(Boolean), gap = 36;
+  ctx.font = `600 36px ${SANS}`;
+  const seal = o.jie ? ctx.measureText(o.jie).width + 44 : 0;
   ctx.font = `600 42px ${SERIF}`;
-  const gap = 36;
-  const widths = parts.map((t) => ctx.measureText(t).width);
-  let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (parts.length - 1)) / 2;
+  const widths = [...parts.map((t) => ctx.measureText(t).width), ...(seal ? [seal] : [])];
+  let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
   ctx.textAlign = 'left';
   parts.forEach((t, i) => {
     ctx.fillStyle = i === parts.length - 1 ? JIN : INK2;
     ctx.fillText(t, x, base + 84);
     x += widths[i] + gap;
   });
-  ctx.textAlign = 'center';
-  let y = base + 84;
-  if (o.jie) {
+  if (seal) {
     ctx.font = `600 36px ${SANS}`;
-    const w = ctx.measureText(o.jie).width + 52;
-    roundRect(ctx, W / 2 - w / 2, y + 30, w, 56, 28);
-    ctx.strokeStyle = JIN;
+    roundRect(ctx, x, base + 41, seal, 56, 28);
+    ctx.strokeStyle = ctx.fillStyle = JIN;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = JIN;
-    ctx.fillText(o.jie, W / 2, y + 70);
-    y += 86;
+    ctx.fillText(o.jie!, x + 22, base + 82);
   }
-  return y;
+  ctx.textAlign = 'center';
+  return base + 84;
 }
 /** 「周三」写成竖排的「星期三」。 */
 const weekWord = (w: string) => w.replace(/^周/, '星期');
@@ -351,19 +348,21 @@ export function wrapRows(measure: (s: string) => number, text: string, width: nu
  * 它认得的词并成一块，「不」「没」「别」连着后面那个词；只并单个汉字——数字、时辰、括号短注那些小块各有各的规矩，不动。没有分词的环境照旧逐字排。
  */
 let seg: Intl.Segmenter | null | undefined;
+const NAMES = new RegExp(EVENT_LIST.map((e) => e.label).filter((n) => /^[\u4e00-\u9fff]{3,4}$/.test(n)).concat('抛柑').join('|'), 'g');
 const HAN = /^[\u4e00-\u9fff]+$/u;
 function words(text: string, toks: string[]): string[] {
   if (seg === undefined) seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
   if (!seg) return toks;
   const starts = new Set<number>();
   for (const w of seg.segment(text)) starts.add(w.index);
+  for (const m of text.matchAll(NAMES)) for (let i = 1; i < m[0].length; i++) starts.delete(m.index! + i); // 「出行｜远行」是一件事的名字，不拆
   const out: string[] = [];
   let at = 0;
   for (const [i, t] of toks.entries()) {
     const prev = out[out.length - 1], end = prev?.at(-1);
     // 「修修」「聚一聚」叠着说的不拆；「可以安排上，」后面就是标点的那一个字跟着前面，不单独起一行
     const stuck = t === end || (end === '一' && t === prev?.at(-2)) || (t === '一' && toks[i + 1] === end) || /^[，。；：、！？]/.test(toks[i + 1] ?? '');
-    if (prev && t.length === 1 && HAN.test(t) && HAN.test(prev) && prev.length < 4 && (!starts.has(at) || stuck || /^[不没别]$/.test(prev))) out[out.length - 1] = prev + t;
+    if (prev && t.length === 1 && HAN.test(t) && HAN.test(prev) && prev.length < (stuck ? 6 : 4) && (!starts.has(at) || stuck || /^[不没别]$/.test(prev))) out[out.length - 1] = prev + t;
     else out.push(t);
     at += t.length;
   }
@@ -626,9 +625,8 @@ export function drawTodayImage(canvas: HTMLCanvasElement, x: TodayImageContent) 
     ctx.fillStyle = LEAF;
     ctx.textAlign = 'center';
     ctx.fillText(label, cx + colW / 2, yCols + 78);
-    // 两栏一样高；内容少的一栏上下居中，不在下面空一大块
-    const own = note.length * 50 + (note.length && rows.length ? 16 : 0) + rows.length * 60;
-    let yy = yCols + 150 + (colH - 170 - own) / 2;
+    // 两栏一样高，都从圆标底下排起，左右一行对一行
+    let yy = yCols + 150;
     ctx.font = `36px ${SANS}`;
     ctx.fillStyle = color;
     for (const r of note) {
