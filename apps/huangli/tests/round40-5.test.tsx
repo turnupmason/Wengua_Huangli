@@ -116,6 +116,8 @@ describe('5.11 六份资料，60 天里会响的每一条', () => {
       expect(n.body.length, `太长：${s}`).toBeLessThanOrEqual(100);
       expect(s, s).not.toMatch(/是(交|付|还|收|续|出差|回老家|车险)|也有件|日子好，要办事|undefined|NaN|。。|，。/);
       expect(n.body, s).not.toMatch(/^\d+月\d+日（周.）。$/);
+      // 接在别的事后面的「大事换一天」要带「今天」，不像是叫他把忌日换一天；冲他的后面不说「也适合」；「平日」要认得出是黄历的「平」
+      expect(s, s).not.toMatch(/(还有 \d+ 天|一样|可以先安排)。大事(换|往后|另)|(照常|没影响|照做)。也适合|今天是平日|平常办事顺.*平常办事(挑|，|好)/);
     }
     // 十四天里没有一字不差的两条正文（初一十五、做牙一月一回，不算）
     for (const [i, a] of daily.entries()) for (const b of daily.slice(i + 1)) if (Date.parse(b.at.slice(0, 10)) - Date.parse(a.at.slice(0, 10)) < 14 * 864e5) expect(`${a.title}｜${a.body}`, a.at + b.at).not.toBe(`${b.title}｜${b.body}`);

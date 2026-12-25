@@ -229,7 +229,7 @@ function CalFeed({ shen, when, second }: { shen: string[]; when: When; /** 上�
   </>;
   return (
       <section className="remind-card">
-        <h2>订到手机日历里</h2>
+        <h2>{tidy('订到手机日历里')}</h2>
         {!only && <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>}
         {/* 点「想每天看一眼」来的，只给每天一句，别的收起来（r04-30-3：一整屏神名，以为点错了）；按生日的那份在上面单独一块 */}
         {only && <p>{tidy(`${me ? '也可以订' : ''}大家通用的一份，不带${me ? '你的' : ''}生日：每天写今天宜什么、几点好，早上 8 点响。订一次就行，以后自己更新，不想要了在日历里删掉。`)}</p>}

@@ -165,7 +165,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
     // 十二天冲一回，每回换下一句：隔二十四天也不是同一句（r35d-6）
     const small = yi.filter((v) => /理发|吃饭/.test(v));
     put(`${at(o.yue ? WHO_YUE : o.preg ? WHO.slice(1) : WHO, Math.floor(n / 12))(o.who)}${small.length ? `；${small.join('、')}可以` : ''}`);
-    if (o.shop) put(`也${x.p.t}`);
+    if (o.shop) put(x.p.t); // 前面说的是另挑日子，「也」接不上
     return end(`冲${o.who}，大事另挑`, x.yi.length ? undefined : o.yue ? '陪宝宝，照常过' : o.preg ? '平常过日子照常' : '上班、平常出门照常', mute);
   }
   // 有平常人会办的宜，三处都先说它（N09-新2），四格那句接在后面

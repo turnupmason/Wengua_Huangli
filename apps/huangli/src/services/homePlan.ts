@@ -147,7 +147,7 @@ interface Follows { name: string; date: string; lead: number; note: string; /** 
 /** 装修四步各说各的，二十天里没有一句一样；做什么、要看什么在 reno.ts。tip：那天首页大字后半句；tail：提前三天那条的末尾，没有的说怎么估的；ask、eve：前一晚，先问一声、今晚备什么。 */
 const FIT: Record<string, { tip: string; tail?: string; ask: string; eve: string }> = {
   水电验收: { tip: '封墙前把管线拍下来', ask: '跟工长对一下，不对就改日子。', eve: '手机今晚充好电，拍管线要用。' },
-  量门和橱柜: { tip: '先约人上门量', tail: '日子是估的，工地快了慢了点开改。', ask: '先问工长是不是明天。', eve: '门朝哪边开、橱柜要几个抽屉，今晚想好。' },
+  量门和橱柜: { tip: '先约人上门量', tail: '日子是估的，工地有早有晚，点开就能改。', ask: '先问工长是不是明天。', eve: '门朝哪边开、橱柜要几个抽屉，今晚想好。' },
   墙面瓷砖验收: { tip: '看墙平不平，砖有没有空响', tail: '这天也是估的，哪天去看先问工长。', ask: '跟工长约个钟点，没弄完就改日子。', eve: '手电筒今晚找出来，斜着照墙面，平不平一眼看出。' },
   约保洁清垃圾: { tip: '' /* reno.ts 照搬家挑没挑定 */, tail: '收尾常往后拖，日子不对点开改。', ask: '柜子还没装完的，点开改日子。', eve: '擦窗、清垃圾包不包，问价时一起问清。' },
 };
@@ -252,7 +252,7 @@ export async function sangHours(dates: string[]): Promise<Record<string, string 
 /** 这天冲到家里谁，一句；没有给空。填了生日、出生年的都看。home：家里的日子（生日、忌日），不是办事。 */
 /** 一家人一起走，那天冲到谁（37c-3）；没有给空。 */
 export const chongHome = (date: string, today: string): string => { const z = CHONG(dayGz(date)[1]), all = familyGz(jiaNow(), today); return (all.length < 2 ? [] : all).filter(([, gz]) => gz[1] === z).map(([n]) => n).join('、'); };
-export function chongSay(date: string, today: string, sang = false, home = false): string {
+export function chongSay(date: string, today: string, sang = false, home = false, trip = false): string {
   const zhi = CHONG(dayGz(date)[1]);
   const ppl = [...familyGz(jiaNow(), today).map(([n, gz]): [string, string] => [n, gz[1]]), ...readFamily().map((x): [string, string] => [x.name, zhiOf(x)])];
   const names = [...new Set(ppl.filter(([, z]) => z === zhi).map(([n]) => n))];
@@ -260,7 +260,7 @@ export function chongSay(date: string, today: string, sang = false, home = false
   const others = names.filter((n) => n !== '你');
   const who = `属${ANIMAL['子丑寅卯辰巳午未申酉戌亥'.indexOf(zhi)]}的${names.join('、')}`;
   if (home) return `这天冲${who}，平常过日子照常`;
-  return others.length ? `这天冲${who}，${sang ? '入殓、下葬时回避一下' : '老习俗办事那会儿先避一避'}` : `这天冲${who}，不用赶，稳着来`;
+  return others.length ? `这天冲${who}，${sang ? '入殓、下葬时回避一下' : trip ? '一道走的话，路上稳着来' : '老习俗办事那会儿先避一避'}` : `这天冲${who}，不用赶，稳着来`;
 }
 /** 这件事最好的一段钟点，一句（免费只给这一段）；领证、宴席、考试、看病不挑钟点。断网用上次取到的。 */
 const HOUR = 'huangli.hour.v1';
@@ -325,7 +325,7 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const small = isSmall(x);
   const feast = feastOf(x);
   const b = bad.get(`${x.event}|${x.date}`);
-  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: x.guest ? ['跟客人再对一遍日子和钟点'] : left(prep?.week), eve: x.guest ? ['单子再看一眼'] /* 要备的是客人家的事，不叫师傅备（N39g-5） */ : back ? [back] : left(prep?.eve) ?? (x.event === 'titou' ? [`${/理发|剪|剃/.test(x.name) ? '想好剪多短' : '想好做成什么样'}，约了几点再看一眼`] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => (x.hour ? `时辰定在${x.hour}` : hourLine(x))) : {}), chong: act ? chongSay(x.date, today, x.sang) : '' };
+  return { name: x.name, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(isSecret(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: x.guest ? ['跟客人再对一遍日子和钟点'] : left(prep?.week), eve: x.guest ? ['单子再看一眼'] /* 要备的是客人家的事，不叫师傅备（N39g-5） */ : back ? [back] : left(prep?.eve) ?? (x.event === 'titou' ? [`${/理发|剪|剃/.test(x.name) ? '想好剪多短' : '想好做成什么样'}，约了几点再看一眼`] : undefined), ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => (x.hour ? `时辰定在${x.hour}` : hourLine(x))) : {}), chong: act ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : '' };
 }))];
 };
 
