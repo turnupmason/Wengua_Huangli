@@ -321,7 +321,7 @@ export function Direction({ value, onChange, allowNone, none, onNone }: { value?
         {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
         {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>{tidy('不知道朝向、住宿舍或不看房子') /* 复审 g2-60：不用斜杠拼三个选项；租房、住宿舍照样点得到（第四轮 B-45） */}</button>}
       </div>
-      <CompassGo title="量大门朝向" how="站在门里一米左右，面朝门外。公寓量自家入户门，不是楼下大门；铺子量铺门。" say={(d) => `大门朝${menXiang(shanFromFacing(d)).dir}`} onPick={(d) => { onNone?.(false); onChange(shanFromFacing(d)); }}>用手机量大门朝向</CompassGo>
+      <CompassGo title="量大门朝向" how={'站在门里一米左右，面朝门外。\n公寓量自家入户门，铺子量铺门。'} say={(d) => `大门朝${menXiang(shanFromFacing(d)).dir}`} onPick={(d) => { onNone?.(false); onChange(shanFromFacing(d)); }}>用手机量大门朝向</CompassGo>
       <details className="alm-jia-fine">
         <summary>{tidy("更细：24 个方向，或用指南针度数")}</summary>
         <div className="alm-jia-compass">
@@ -878,7 +878,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         {moving && (
           <div className="alm-jia-who" role="group" aria-label="新家大门朝向">
             <span className="alm-jia-label">{hint('新家大门朝哪个方向（不知道可以不选）')}</span>
-            <Direction value={newHome?.shan} onChange={setNewHome} />
+            <div className="alm-jia-body" style={{ flexBasis: '100%', margin: 0, padding: 0, border: 0, gap: 10 }}><Direction value={newHome?.shan} onChange={setNewHome} /></div>
           </div>
         )}
         {/* 第十一轮 r09-9：先填生日，再问一个人还是两个人；用不上的收进「更多」 */}

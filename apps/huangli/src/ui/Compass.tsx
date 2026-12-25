@@ -15,7 +15,7 @@ import './Compass.css';
 export interface Aim { mark: string; name: string; at: string; where?: string; done?: string }
 export interface CompassProps {
   title: string;
-  /** 站在哪、面朝什么：量方向的一定要给 */
+  /** 站在哪、面朝什么：量方向的一定要给；换行照写 */
   how?: string;
   aims?: Aim[];
   /** 量方向：按下「就是这个朝向」时面朝的度数；say 写当时会填成什么 */
@@ -105,7 +105,10 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
       setState(r.shaky ? 'shaky' : 'on');
       if (!frame) { last = t; frame = requestAnimationFrame(turn); }
     };
-    const sync = () => (document.hidden ? window.removeEventListener(type, on) : window.addEventListener(type, on));
+    const sync = () => {
+      good = performance.now(); // 切回来重新算那一秒
+      if (document.hidden) window.removeEventListener(type, on); else window.addEventListener(type, on);
+    };
     sync();
     document.addEventListener('visibilitychange', sync);
     return () => {
@@ -117,20 +120,21 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
   }, [listen]);
 
   useEffect(() => { if (live && aim) setHit((was) => aligned(was, off)); }, [live, aim, off]);
-  useEffect(() => { if (hit) haptic('ok'); }, [hit]);
+  useEffect(() => { if (hit) haptic('off'); }, [hit]); // 'off' 是轻轻一下；'ok' 是两下，留给办成了的事
 
   const where = aim && (aim.where ?? aim.at);
   const done = aim && `这边就是${where}${aim.done ? `，${aim.done}` : ''}`;
   const line = live ? (onPick ? say?.(deg) : hit ? done : aim && `${aim.name}在${where}，${turnSay(off)}`)
-    : state === 'none' ? (aim ? `这台设备读不到方向。小图上北下南，${aim.name}在${where}` : '这台设备读不到方向')
+    : state === 'none' ? (aim ? `这台设备读不到方向，${aim.name}在${where}` : '这台设备读不到方向')
     : state === 'no' ? '没让用方向，罗盘转不了'
     : state === 'lost' ? '还读不准方向' : '正在读方向…';
+  // 读不稳时先说画 8 字，拿平、离铁器远一点那句照旧在
   const tip = state === 'ask' ? '手机会问能不能用「动作与方向」，点「允许」。'
     : state === 'no' ? '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。'
     : state === 'none' ? (onPick ? '用手机自带的指南针量，再点对应的方向。' : '拿手机自带的指南针对一下就知道。')
-    : state === 'shaky' || state === 'lost' ? '读数不稳，拿着手机在空中画几个 8 字。' : '手机拿平，离开铁器一米以上。';
-  // 读不到的给上北下南的小图：盘不转，正中写要找的那一方
-  const still = !live && !!aim;
+    : `${state === 'shaky' || state === 'lost' ? '读数不稳，拿着手机在空中画几个 8 字。' : ''}手机拿平，离开铁器一米以上。`;
+  // 读不到的给上北下南的小图：盘没转过，正中写要找的那一方
+  const still = state === 'none' || state === 'no';
   return createPortal(
     <div className="acct-backdrop" onTouchStart={(e) => e.stopPropagation() /* 别让盘上的滑动传到底下那页去翻天 */} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }} onKeyDown={(e) => {
       e.stopPropagation();
@@ -149,7 +153,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
           {how && <p className="luo-how">{tidy(how)}</p>}
           {aims.length > 1 && (
             <div className="luo-aims" role="group" aria-label="找哪一方">
-              {aims.map((a, i) => <button key={a.name} type="button" aria-pressed={i === which} onClick={() => { setWhich(i); setHit(false); }}>{a.name}{a.where ?? a.at}</button>)}
+              {aims.map((a, i) => <button key={i} type="button" aria-pressed={i === which} onClick={() => { setWhich(i); setHit(false); }}>{a.name}{a.where ?? a.at}</button>)}
             </div>
           )}
           <div className={`luo-dial${live || still ? '' : ' is-off'}${hit && live ? ' is-hit' : ''}`}>
@@ -158,19 +162,21 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
               {DIAL}
               {live && <g className="luo-now" transform={spin(SHAN_RING.indexOf(shanOf(deg)) * 15)}><path d={CELL} /><text y="-126">{shanOf(deg)}</text></g>}
               {aims.map((a, i) => (i === which || degOf(a.at) !== degOf(aim!.at)) && (
-                <g key={a.name} className={i === which ? 'luo-aim is-now' : 'luo-aim'} transform={spin(degOf(a.at))}>
+                <g key={i} className={i === which ? 'luo-aim is-now' : 'luo-aim'} transform={spin(degOf(a.at))}>
                   {i === which && <path d={`M${at(157.5, -8)}${arc(157.5, 8)}`} />}
                   <circle cy="-148.5" r="11" /><text y="-148.5">{a.mark}</text>
                 </g>
               ))}
             </svg>
-            <p className="luo-mid"><b>{live ? fangOf(deg) : still ? where : '…'}</b><span>{live ? `${shanOf(deg)} · ${deg}°` : still ? '上北下南' : ''}</span></p>
+            <p className="luo-mid"><b>{live ? fangOf(deg) : still ? where ?? '上北下南' : '…'}</b><span>{live ? `${shanOf(deg)} · ${deg}°` : still && where ? '上北下南' : ''}</span></p>
           </div>
-          <p className={`luo-say${hit && live ? ' is-hit' : ''}`} aria-hidden={hit && live}>{tidy(line ?? '')}</p>
-          {onPick && <button type="button" className="luo-go" disabled={!live} onClick={() => onPick(deg)}>{pick}</button>}
-          <p className="luo-tip">{tidy(tip)}</p>
-          {/* 读屏：对上时说一次，转的时候不念 */}
-          <p className="sr" role="status">{hit && live ? done : ''}</p>
+          <div className="luo-foot">
+            <p className={`luo-say${hit && live ? ' is-hit' : ''}`} aria-hidden={hit && live}>{tidy(line ?? '')}</p>
+            {onPick && <button type="button" className="luo-go" disabled={!live} onClick={() => onPick(deg)}>{pick}</button>}
+            <p className="luo-tip">{tidy(tip)}</p>
+            {/* 读屏：对上时说一次，转的时候不念 */}
+            <p className="sr" role="status">{hit && live ? done : ''}</p>
+          </div>
         </div>
       </section>
     </div>,

@@ -109,12 +109,12 @@ export default function YingqinTool() {
               <Todo
                 items={[
                   tidy(['接亲前跟司机、伴娘说一声方向，到时', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '喜', name: '上下车面朝的一边', at: res.jiao, done: '新娘面朝这边' }]}>打开罗盘</CompassGo>, '对一下。']),
-                  tidy(['布置婚房、摆拜堂的位置时，站在屋子正中，', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '床', name: '床头', at: res.chuang.zuo, where: dirOf(res.chuang.zuo), done: '床头靠这边' }]}>打开罗盘</CompassGo>, '定方向。']),
+                  tidy(['布置婚房、摆拜堂的位置时，站在屋子正中，', <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '床', name: '床头', at: res.chuang.zuo, where: dirOf(res.chuang.zuo), done: '床头靠这边' }, { mark: '头', name: '天狗头', at: head.zhi, where: dirOf(head.zhi), done: '进门、拜堂别踩这一处' }, { mark: '尾', name: '天狗尾', at: tail.zhi, where: dirOf(tail.zhi), done: '进门、拜堂别踩这一处' }]}>打开罗盘</CompassGo>, '定方向。']),
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
                   ...(tbFang ? [`路只能往${tbFang}走的，照常走，稳稳当当接到人就好。`] : []), // 余项 9
                 ]}
               />
-              <ShareBar key={JSON.stringify(ran)} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
+              <ShareBar key={`s${JSON.stringify(ran)}`} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
               <More title="这些方向是怎么定的（书上的说法）">
                 <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
                 <h4>上车、下车</h4>

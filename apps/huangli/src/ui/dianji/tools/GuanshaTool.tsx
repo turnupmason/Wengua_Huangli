@@ -180,7 +180,7 @@ export default function GuanshaTool() {
                 ...(grown ? [] : ['孩子身体上有什么事，听医生的。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
-            <ShareBar key={JSON.stringify(ran)} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
+            <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
             <More title="书里怎么说">
               {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法，和寿命、健康没有关系。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>

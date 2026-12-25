@@ -1,7 +1,11 @@
 /** 第 15 组：跟着手机转的罗盘（2026-12-24，30 天走查 p04）。 */
-import { describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FANG8, aligned, degOf, fangOf, follow, readingOf, shanOf, turnSay, turnTo, type Orient } from '../src/domain/compass';
 import { SHAN_RING, menXiang } from '../src/domain/almanacShared';
+import { Compass, type Aim } from '../src/ui/Compass';
+import { CompassGo } from '../src/ui/CompassGo';
+import { Direction } from '../src/ui/JiaCard';
 
 const iphone = (h: number, off = 10) => ({ alpha: 0, beta: 0, gamma: 0, absolute: false, webkitCompassHeading: h, webkitCompassAccuracy: off }) as Orient;
 
@@ -72,5 +76,132 @@ describe('度数 → 方位、怎么转', () => {
     expect([turnSay(40), turnSay(-42), turnSay(12), turnSay(179), turnSay(-180)]).toEqual(['往右转 40°', '往左转 40°', '往右转一点', '转过身去', '转过身去']);
     // 进 8° 才算对上，出 12° 才算离开：在 10° 上来回抖，不变
     expect([aligned(false, 10), aligned(false, 8), aligned(true, 10), aligned(true, -12), aligned(true, 13)]).toEqual([false, true, true, true, false]);
+  });
+});
+
+const $ = (q: string) => document.querySelector(q);
+const say = () => $('.luo-say')?.textContent;
+const sr = () => $('.luo [role=status]')?.textContent;
+/** 派一下 iPhone 的读数。 */
+const tilt = (h: number, off = 10) => act(() => void window.dispatchEvent(Object.assign(new Event('deviceorientation'), { webkitCompassHeading: h, webkitCompassAccuracy: off })));
+/** 装成手机：有方向事件、用手指；ask 是点了以后系统怎么回。 */
+const phone = (ask?: 'granted' | 'denied') => {
+  const requestPermission = vi.fn(() => Promise.resolve(ask));
+  vi.stubGlobal('DeviceOrientationEvent', Object.assign(class extends Event {}, ask && { requestPermission }));
+  vi.stubGlobal('matchMedia', (media: string) => ({ media, matches: /pointer: coarse/.test(media), addEventListener() {}, removeEventListener() {} }));
+  return requestPermission;
+};
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe('盘面', () => {
+  const CAI: Aim = { mark: '财', name: '财神', at: '正东', done: '面朝这边坐' };
+  let on = 0, felt: string[] = [];
+  /** 一直朝着 h 站 ms 毫秒，每帧来一次读数。 */
+  const face = (h: number, ms = 900, off?: number) => { for (let t = 0; t < ms; t += 16) { tilt(h, off); act(() => void vi.advanceTimersByTime(16)); } };
+  const open = (p: Partial<Parameters<typeof Compass>[0]> = {}) => render(<Compass title="罗盘" aims={[CAI]} grant={null} onClose={() => {}} {...p} />);
+  beforeEach(() => {
+    vi.useFakeTimers();
+    on = 0; felt = [];
+    const [add, off] = [window.addEventListener.bind(window), window.removeEventListener.bind(window)];
+    vi.spyOn(window, 'addEventListener').mockImplementation((t: string, ...a: never[]) => { if (/orientation/.test(t)) on++; add(t, ...(a as [never])); });
+    vi.spyOn(window, 'removeEventListener').mockImplementation((t: string, ...a: never[]) => { if (/orientation/.test(t)) on--; off(t, ...(a as [never])); });
+    vi.stubGlobal('Capacitor', { nativePromise: (_: string, __: string, o: { kind: string }) => { felt.push(o.kind); return Promise.resolve(); } });
+  });
+
+  it('转着找：说往哪边转多少；对上换成「这边就是」、轻震一下、读屏只说一次；离开 12 度以上才收回', () => {
+    open();
+    face(50);
+    expect([say(), sr(), $('.luo-mid')!.textContent]).toEqual(['财神在正东，往右转 40°', '', '东北艮 · 50°']);
+    face(87);
+    expect([say(), sr(), felt]).toEqual(['这边就是正东，面朝这边坐', '这边就是正东，面朝这边坐', ['off']]);
+    face(100); // 差 10 度：还算对上，不再震
+    expect([say(), felt.length]).toEqual(['这边就是正东，面朝这边坐', 1]);
+    face(104);
+    expect([say(), sr()]).toEqual(['财神在正东，往左转一点', '']);
+  });
+
+  it('350 转到 20：盘一路顺着转，不倒着转一大圈', () => {
+    open();
+    face(350);
+    const at = () => -Number(/rotate\((.*)deg/.exec(($('.luo-dial svg') as SVGSVGElement).style.transform)![1]);
+    let last = turnTo(0, at());
+    expect(last).toBeCloseTo(-10, 1);
+    for (let i = 0; i < 40; i++) { face(20, 16); const x = turnTo(0, at()); expect(x).toBeGreaterThanOrEqual(last); last = x; }
+    expect(Math.abs(last - 20)).toBeLessThan(1);
+  });
+
+  it('没校准：满一秒才说，教画 8 字；「离开铁器」那句一直在；校准好了接着用', () => {
+    open();
+    face(0, 500, -1);
+    expect(say()).toBe('正在读方向…');
+    face(0, 700, -1);
+    expect(say()).toBe('还读不准方向');
+    expect($('.luo-tip')!.textContent).toBe('读数不稳，拿着手机在空中画几个 8 字。手机拿平，离开铁器一米以上。');
+    face(90);
+    expect([say(), $('.luo-tip')!.textContent]).toEqual(['这边就是正东，面朝这边坐', '手机拿平，离开铁器一米以上。']);
+  });
+
+  it('一秒半没读数：说读不到，给上北下南的小图；量方向的不能按「就是这个朝向」', () => {
+    open({ aims: undefined, onPick: vi.fn() });
+    act(() => void vi.advanceTimersByTime(1600));
+    expect([say(), $('.luo-mid')!.textContent]).toEqual(['这台设备读不到方向', '上北下南']);
+    expect($('.luo-go')).toHaveProperty('disabled', true);
+  });
+
+  it('不允许：不听事件，说清怎么再开', async () => {
+    await act(async () => void open({ grant: Promise.resolve(false) }));
+    expect(on).toBe(0);
+    expect([say(), $('.luo-tip')!.textContent]).toEqual(['没让用方向，罗盘转不了', '想再开：把浏览器从后台划掉，重新打开这一页，再点一次，它会再问，选「允许」。']);
+  });
+
+  it('切到后台、关掉都停止监听，回来接着听', () => {
+    const { unmount } = open();
+    const hide = (hidden: boolean) => { vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden); act(() => void document.dispatchEvent(new Event('visibilitychange'))); };
+    expect(on).toBe(1);
+    hide(true); expect(on).toBe(0);
+    hide(false); expect(on).toBe(1);
+    unmount(); expect(on).toBe(0);
+  });
+});
+
+describe('打开罗盘的钮', () => {
+  const link = () => $('button.dj-inline') as HTMLButtonElement;
+
+  it('电脑上不出；写在句子里的换成「用手机指南针」', () => {
+    expect(render(<><CompassGo title="罗盘">打开罗盘</CompassGo>站在正中，<CompassGo title="罗盘" or="用手机指南针">打开罗盘</CompassGo>找。</>).container.textContent).toBe('站在正中，用手机指南针找。');
+    vi.stubGlobal('DeviceOrientationEvent', class extends Event {}); // 桌面 Chrome 有这个事件，没有手指
+    expect(render(<CompassGo title="罗盘">打开罗盘</CompassGo>).container.textContent).toBe('');
+  });
+
+  it('iPhone 的许可在点的那一下里问；按 Esc、按返回都关掉罗盘，不离开这一页', async () => {
+    const ask = phone('granted');
+    render(<CompassGo title="罗盘">打开罗盘</CompassGo>);
+    expect(ask).not.toHaveBeenCalled();
+    for (const shut of [() => fireEvent.keyDown($('.luo')!, { key: 'Escape' }), () => act(() => history.back())]) {
+      ask.mockClear();
+      const here = location.href;
+      fireEvent.click(link());
+      expect(ask).toHaveBeenCalledTimes(1); // 没等下载，也没等别的
+      await waitFor(() => expect($('.luo')).toBeTruthy());
+      shut();
+      await waitFor(() => expect($('.luo')).toBeNull());
+      await waitFor(() => expect(history.state?.luopan).toBeUndefined());
+      expect(location.href).toBe(here);
+    }
+  });
+
+  it('量大门：填进去的是朝向背后那一山，八个大方向里那一方亮着', async () => {
+    phone();
+    const put = vi.fn();
+    const { rerender } = render(<Direction onChange={put} />);
+    fireEvent.click(link());
+    await waitFor(() => expect($('.luo')).toBeTruthy());
+    expect($('.luo-how')!.textContent).toMatch(/面朝门外。\s公寓量自家入户门/);
+    await waitFor(() => { tilt(108); expect(say()).toBe('大门朝东偏南'); }, { timeout: 3000 });
+    fireEvent.click($('.luo-go')!);
+    expect(put).toHaveBeenCalledWith('辛');
+    await waitFor(() => expect($('.luo')).toBeNull());
+    rerender(<Direction value="辛" onChange={put} />);
+    expect($('.alm-jia-eight [aria-pressed=true]')!.textContent).toBe('东');
   });
 });

@@ -34,7 +34,7 @@ export function CompassGo({ children, or, ...p }: CompassProps & { children: str
   };
   return (
     <>
-      <button ref={btn} type="button" className="dj-inline" style={{ paddingInline: 0, marginInline: 0, justifySelf: 'start' } /* 和上一行字对齐 */} onPointerDown={() => void Compass.preload()} onClick={start}>{children}{!or && <span className="go" aria-hidden="true"> ›</span>}</button>
+      <button ref={btn} type="button" className="dj-inline" style={{ paddingInline: 0, marginInline: 0, ...(!or && { display: 'block', minHeight: 44, border: 0, background: 'none', textAlign: 'start' }) } /* 自成一行的：和上一行字对齐，不长成表单里的框钮 */} onPointerDown={() => void Compass.preload()} onClick={start}>{children}{!or && <span className="go" aria-hidden="true"> ›</span>}</button>
       {open && <Compass {...p} grant={open.grant} onPick={p.onPick && ((deg) => { p.onPick!(deg); close(); })} onClose={close} />}
     </>
   );
