@@ -34,11 +34,13 @@
 .home-form > label { display: grid; gap: 4px; }
 :is(.home-form, .next-more > li, .next-steps) > .is-quiet { justify-self: start; margin: -8px 0 -8px -4px; }
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
-.home-form :is(input:not([type='checkbox']), select), .home-names input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
+.home-form :is(input:not([type='checkbox']), select), .home-names input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .home-names label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; } /* 320 宽、超大字：「家里人怎么叫」那一格放不下就折到下一行，不把整页撑宽 */
 .home-names label > span { flex: 1; min-width: 0; }
 .home-names input:not([type='checkbox']) { width: 9em; max-width: 100%; flex: none; }
+@media (max-width: 359px) { .home-names label > input:not([type='checkbox']) { width: calc(100% - 34px); margin-inline-start: 34px; } } /* 窄屏：名字一行、格子一行，名字不挤成竖条 */
+html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc(100% - 34px); margin-inline-start: 34px; }
 .next-prep { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr)); gap: 0 32px; } /* 电脑上两三栏，每段不拆开；手机一栏 */
 .next-prep > * { min-width: 0; }
 :is(.next-prep label, .next-hush, .next-ask > .next-tick) { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }

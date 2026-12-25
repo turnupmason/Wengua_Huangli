@@ -40,7 +40,7 @@ export function FamilyNotice({ tiers }: { tiers: ReturnType<typeof useYiTier> })
   if (tiers.failed && !say) return quiet;
   return tiers.failed
     ? <p className="alm-state is-error" role="alert">暂时没取到我家的宜忌，核对后才能复制。<button type="button" onClick={tiers.retry}>重试</button></p>
-    : <p className="alm-wait" role="status">正在核对我家的宜忌，稍后可复制。</p>;
+    : <p className="alm-wait" role="status">{tidy("正在核对我家的宜忌，稍后可复制。")}</p>;
 }
 
 // 普通月历没有专项判语、图片或签名链接。复用日签与分享格式，不等会员详情分包。
