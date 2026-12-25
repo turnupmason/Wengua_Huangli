@@ -41,7 +41,8 @@ describe('每天一句', () => {
     const xs = notices({ daily: '08:00', wd: '24' }, NOW, { ...src, days: says(14) });
     expect(new Set(xs.map((x) => new Date(`${x.at.slice(0, 10)}T00:00:00Z`).getUTCDay()))).toEqual(new Set([2, 4]));
     const [n] = notices({ daily: '21:00' }, NOW, { ...src, days: says(3) });
-    expect([n.at, n.title.slice(0, 2), n.body.startsWith('明天适合')]).toEqual([`${TODAY}T21:00`, '明天', true]);
+    // 12-23 是月忌，有那个问题的晚上只留两句，没有大宜的先说「平常事照做」（r35h-1）
+    expect([n.at, n.title.slice(0, 2), /^明天(适合|平常事照做)/.test(n.body)], n.body).toEqual([`${TODAY}T21:00`, '明天', true]);
     localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00', wd: '135', kid: true }));
     expect(readRemind()).toEqual({ daily: '08:00', wd: '135', birth: true }); // L05-3：原来宝宝那个开关并进家里的日子
     for (const wd of ['8', '53', '1234567', '']) { localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00', wd })); expect(readRemind()).toEqual({ daily: '08:00' }); }

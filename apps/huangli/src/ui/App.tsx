@@ -19,6 +19,7 @@ import { ZoneSelect } from './common';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
+import { popLayer, pushLayer, samePage } from './layer';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll } from './common';
 import type { PickRoute } from './PickView';
@@ -358,7 +359,7 @@ export function App() {
     // 2026-12-14（交互自查）：按钮打开的账号页，浏览器「返回」（iPhone 右滑）先关它，不退回上一页（同分享预览：压一条同地址记录）
     const on = (e: Event) => {
       setSheet((e as CustomEvent<AccountReason>).detail ?? 'account');
-      if (!sheetPushed.current) { history.pushState({ ...(history.state ?? {}), acctSheet: 1 }, '', location.href); sheetPushed.current = true; }
+      if (!sheetPushed.current) { pushLayer('acctSheet'); sheetPushed.current = true; }
     };
     const pop = () => { if (sheetPushed.current) { sheetPushed.current = false; setSheet(null); setStill(false); } };
     window.addEventListener('huangli:open-account', on);
@@ -383,7 +384,7 @@ export function App() {
   const closeAccount = () => {
     setSheet(null);
     setStill(false);
-    if (sheetPushed.current) { sheetPushed.current = false; if (history.state?.acctSheet) history.back(); return; }
+    if (sheetPushed.current) { sheetPushed.current = false; popLayer(); return; }
     if (ACCOUNT_HASH.test(location.hash)) history.replaceState(null, '', '#/today');
     else if (joinAsked() === 'join') {
       const [path, query] = location.hash.split('?');
@@ -410,6 +411,7 @@ export function App() {
       window.clearTimeout(focusTimer);
     };
     const on = (e: HashChangeEvent) => {
+      if (samePage(e)) return;
       cancelNavigation();
       from.current = e.oldURL.split('#')[1] ?? '';
       const next = parseRoute(location.hash);

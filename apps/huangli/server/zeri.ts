@@ -203,7 +203,7 @@ function indexBody(today: string, all?: Record<string, TopicPreview>): string {
   const row = (x: EventId, k = '') => {
     // 最上面那几件只写头一句
     const nian = x === 'jizao' && all && xiaonianOf(today)[0], d = nian ? { date: nian.d } : nextDay(x, all?.[x]), say = sayOf(x); // 祭灶照小年，和点进去头一张卡一样
-    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : esc(k ? say : say.split(/[；。]/)[0])}</span>${d ? `<span class="at"><span class="nw">${md(d.date)}</span>${'tier' in d ? seal(d.tier) : '小年'}</span>` : ''}</a></li>`;
+    return `<li${k}><a href="${BASE}/${x}"><b class="nm">${esc(labelOf(x))}</b><span class="desc">${x === 'jiaqu' ? '办婚礼或迎亲；只领证的，点「领证」' : esc(k ? say : say.split(/[；。]/)[0])}</span>${d ? `<span class="at"><span class="nw">${md(d.date)}</span>${'tier' in d ? seal(d.tier) : '<span class="desc">小年</span>'}</span>` : ''}</a></li>`;
   };
   const groups = gs.map((g, i) => {
     const ids = g.ids.filter((x) => !HIDDEN_EVENTS.includes(x));

@@ -401,7 +401,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* 第七轮 N5（y2）：「只看周末和假日」钮在候选列表里，不套列表行的三栏网格（字挤进 3em 那一栏，框和字错开） */
 .app .alm-list .alm-year-wk button { display: inline-flex; align-items: center; width: auto; }
 /* 「每部书怎么说」：票数是说明，不是提醒，改墨三；箭头跟在同一行末尾，不单独掉一行 */
-.app .alm-basis .alm-duizhao > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+.app .alm-basis .alm-duizhao > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: 10px; }
 .app .alm-basis .alm-duizhao > details > summary small { grid-column: 1; grid-row: 2; display: block; font-weight: 400; color: var(--mo-3); }
 .app .alm-basis .alm-duizhao > details > summary::after { grid-column: 2; grid-row: 1 / span 2; }
 /* 链接和后面的「」。」连在一起，行首不出现收尾标点 */
@@ -509,7 +509,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 /* F-15：交节日子时「前一天 23–01」折两行时居中，不贴出格子左边 */
 .app .zl-clock li > span { text-align: center; }
 /* F-12：特大、超大字号窄屏时，三个字的假日短名（「可兰经」「直辖区」）比格子宽 2～5px 被截；只把格子里的假日名收到 13px，阴历日、节气不动 */
-html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] { font-size: 13px; }
+html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] { font-size: min(13px, 4cqi); }
 
 /* 频道共用。安全区加在内容内侧，不缩小横屏的可滚区域。 */
 @media screen {
@@ -697,7 +697,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 /* 月历那一栏可以缩到屏宽：假日胶囊横向滚动那一行不撑宽整栏（否则 402 宽的手机整页变 475 宽、顶栏右边空一截） */
 .app .alm-calwrap > * { min-width: 0; }
 /* 「今」角标居中骑在格子上边线上（带纸色底，同时辰盘「现在」的做法），不再压在选中框圆角和数字圆圈上 */
-.app .alm-cell .pick-now { top: -6px; left: 50%; transform: translateX(-50%); padding: 0 2px; background: var(--leaf); font-size: 11px; line-height: 12px; border-radius: 4px; z-index: 1; }
 /* U-6：已过去、相邻月份的日期不再叠透明度（原约 4.1、浅色 3.9），用 --mo-3 本色，对比 4.5 以上，仍比本月未过的日子（--mo）淡一档 */
 .app .alm-cell.is-past :is(b, small) { opacity: 1; }
 /* U-7：宜忌里的别名「（会亲友）」「（据《玉匣记》）」不叠 0.8 透明度（选日子页约 3.9），本色 --mo-3 已比事项名淡 */
@@ -1109,7 +1108,7 @@ html { text-spacing-trim: space-all; }
 .app .today-folds > .today-basis > ul { margin: 0; padding: 0 0 12px 18px; color: var(--mo-2); }
 /* 复审 g2-11：全年卡和别的折叠行一样，箭头在行尾，不在副标题里写「点开看 ›」 */
 .app .alm-year > summary { position: relative; padding-right: 32px; }
-.app .alm-year > summary::after { content: '›'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); transition: transform .15s; }
+.app .alm-year > summary::after { content: '›'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--mo-3); font: 400 var(--fs-lg) var(--sn); transition: transform .15s; }
 .app .alm-year[open] > summary::after { transform: translateY(-50%) rotate(90deg); }
 /* 复审 g2-8：选日子页头「我家」那句不用整句金色（像警告），用次级墨色；填资料的提醒靠箭头和位置 */
 .app .alm-pick > .alm-jia summary .alm-jia-must, .app .alm-pick > .alm-jia.is-need:not([open]) > summary > span { color: var(--mo-2); }

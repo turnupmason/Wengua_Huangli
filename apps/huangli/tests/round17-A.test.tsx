@@ -37,10 +37,10 @@ describe('「该理发了」（r02-R、N16-12）', () => {
     expect(y.later).toBeUndefined();
   });
   it('傍晚六点起问剪了没有，点一下就记（r02-P、N16-8）', async () => {
-    const h = homeSay({ days: [{ name: '理发', date: '2026-12-27', event: 'titou' }] } as never, '2026-12-27', '今天')!;
+    const say = (t: string) => { at('2026-12-27', t); return homeSay({ days: [{ name: '理发', date: '2026-12-27', event: 'titou' }] } as never, '2026-12-27', '今天')!.s; }; // 第 14 组：过没过钟点由 homeSay 当场看
     const f = { date: '2026-12-27', ji: [] } as never;
-    expect(leadLine({ say: h.s }, f, [], {} as never, '今天', { h: 17 })).toMatch(/别忘了去/);
-    expect(leadLine({ say: h.s }, f, [], {} as never, '今天', { h: 18 })).toMatch(/剪了吗？/);
+    expect(leadLine({ say: say('17:00') }, f, [], {} as never, '今天', { h: 17 })).toMatch(/照约的点去/);
+    expect(leadLine({ say: say('18:00') }, f, [], {} as never, '今天', { h: 18 })).toMatch(/剪了吗？/);
     at('2026-12-27', '19:30');
     const t = await face('#/today', { tag: '剪完了', ls: { 'huangli.picked.v1': { titou: ['2026-12-27'] } }, act: async (c) => { await tap(/^今天理发/)(c); await tap(/已经剪完了/)(c); } });
     expect(t).not.toMatch(/理发，哪天办的/); expect(t).toMatch(/去看/);

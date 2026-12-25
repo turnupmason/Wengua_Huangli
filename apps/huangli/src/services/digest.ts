@@ -1,5 +1,5 @@
 /** 往后 35 天每天一句（server/digest.ts）：今日页「明天」一行、手机提醒、小组件共用。单独一份，网页不必带上 App 的插件代码。 */
-import { HUSH, isSecret } from '../domain/secret';
+import { HUSH, offLock } from '../domain/secret';
 import { cutEarly, goneToday } from '../domain/decisive';
 import { southern } from './deviceZone';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
@@ -11,6 +11,7 @@ import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import { awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
 import { readFamily } from './family';
+import { isCare, VAX } from '../domain/after';
 import { answerOf, eventState, healing, jiPast, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
@@ -83,18 +84,20 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
     kid: (d) => { for (const k of j.kids ?? []) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
     preg: (d) => expecting(j, d),
     away: ((xs) => (d: string) => xs.some(([a, b]) => d > a && d < b))(awayDays(own)),
+    homing: ((xs) => (d: string) => xs.some(([a, b]) => d >= a && d < b))(awayDays(own, true)),
     yue: (d) => babies.some((b) => d >= b && gapDays(d, b) < 42),
     open: open?.date,
     did: open && ticked(open),
     // 过世当天算第一天，七七是第四十九天
     sad,
+    rested: (d) => own.some((x) => x.date === d && !!answerOf(x) && answerOf(x) !== 'moved' && isCare(x.name, x.event) && !VAX.test(x.name)),
     mourn: (d) => sang.some((x) => Math.abs(gapDays(d, x)) <= 7),
     shop: ((d) => (kai.some((x) => x.date === d && isAgain(x)) ? undefined : d))(eventState('kaiye', today).last),
     again: kai.find((x) => x.date > today && isAgain(x))?.date,
     fin: (d) => own.find((x) => x.date === d && x.event && !LITTLE.has(x.event) && answerOf(x) && answerOf(x) !== 'moved'),
     off: (d) => { const r = holidayDefault(); const t = r && peekHoliday(d, r); return !!t && t !== '调休上班'; },
     // 刚办完的、已经定了哪天的，别的天都不再说宜做这件（L03-B：一边叫今天去剪，一边说还有 6 天）
-    done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next; },
+    done: (l, d) => { const e = ID.get(l); if (!e) return false; const s = eventState(e, d); return s.rest || !!s.next || (e === 'dinghun' && ((j2) => j2.rest || !!j2.next)(eventState('jiaqu', d))) /* 领了证、定了婚礼的，不再举订婚（r15h-3） */; },
     rest: (l, d) => { const e = ID.get(l); return !!e && (eventState(e, d).rest || (e === 'titou' && sad(d)) /* 做七没完，宜栏不举理发（N26-2） */); },
     zao: r.zao,
     trade: biz() || !!r.ya || !!r.moon || !!r.gods?.length || lastEvent() === 'jisi' || !!j.places?.some((p) => p.shop),
@@ -118,7 +121,7 @@ export async function myDigest(quiet = false, some?: DigestDay[]): Promise<Diges
   const today = nowClock().day;
   await withSoon(today, 35);
   const home = homeNow(today);
-  if (quiet) home.days = home.days.map((x) => (isSecret(x.name, x.event) ? { ...x, name: HUSH } : x)); // 那天还是说有件事，和首页同一句，只是不写名字
+  if (quiet) home.days = home.days.map((x) => (offLock(x.name, x.event) ? { ...x, name: HUSH } : x)); // 那天还是说有件事，和首页同一句，只是不写名字
   // 响的时候、打开的时候好钟点已经过了的，不叫人今天去；理发只有清早能用的，提醒里带上钟点（N36-A）。没填「我家」的只问宜的那几件
   const now = nowClock(), set = quiet ? readRemind().daily ?? '' : '', ring = set && !eveningAt(set) ? Number(set.slice(0, 2)) : 0, all = !!zhuFor(jia);
   const tier = new Map<string, string>(), cut = new Map<string, string>(), mv = new Map<string, string>();

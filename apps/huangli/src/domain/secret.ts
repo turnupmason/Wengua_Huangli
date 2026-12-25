@@ -11,6 +11,9 @@ const hushList = (): string[] => { try { const x: unknown = JSON.parse(localStor
 export const hushed = (name: string) => hushList().includes(name);
 export function setHushed(name: string, on: boolean): boolean { const l = hushList().filter((x) => x !== name); try { localStorage.setItem(HUSH_KEY, JSON.stringify([...(on ? [name] : []), ...l].slice(0, 40))); return true; } catch { return false; } }
 export const isSecret = (name: string, event?: string) => isSecretWord(name, event) || hushed(name);
+/** 只管锁屏、桌面、手机日历：表白、求婚、相亲、复合也不写名字，首页照写（D-0047 第 118 条）。 */
+export const isLockWord = (name: string, event?: string) => isSecretWord(name, event) || /表白|告白|求婚|相亲|复合/.test(name);
+export const offLock = (name: string, event?: string) => isLockWord(name, event) || hushed(name);
 export const HUSH = '你记下的事';
 /** 今天有件你记下的事、明天有件你记下的事、你记下的事还有 7 天。 */
 export const hushLeft = (n: number) => (n <= 1 ? `${n ? '明天' : '今天'}有件${HUSH}` : `${HUSH}还有 ${n} 天`);
