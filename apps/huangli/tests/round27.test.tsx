@@ -124,7 +124,7 @@ describe('第九批之前补的两条', () => {
       for (let i = 0; i < 200 && !/月可选的日子/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 20));
     } } as never)).txt;
     expect(t).toMatch(/和事主（属羊）的生肖不太合[^。]*。?几部书合看本来是「次吉」/); // 第三十三批：「三杀」外面改说「和生肖不太合」（不吓人），两处同一句
-    expect(t).toMatch(/最近(的好日子|能办的一天)是/);
+    expect(t).toMatch(/没有合适的。最近 ?1月1日（周五）/);
   }, 90000);
   it('勾了拜财神的，桌面小组件天天写着财神在哪边（p04d-1）', async () => {
     const { widgetJson } = await import('../src/services/remind');

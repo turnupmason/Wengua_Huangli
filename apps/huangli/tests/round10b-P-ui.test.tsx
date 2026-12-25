@@ -18,7 +18,7 @@ describe('v10-N3：「N 部书里」和下面列出的本数一致', () => {
       // 第三十三批：折叠标题只写「每部书怎么说」，几部宜、几部忌挪到上面结论里
       const sum = r.container.querySelector('.alm-basis')!.textContent!.replace(r.container.querySelector('.alm-duizhao')!.textContent!, '');
       // 第十一轮 r34-6：没有一部说忌的，开头改说「N 部书说可以」「几部书都没提到」，不再报总数
-      if (/没有一部说不好|都没提到/.test(sum)) { cleanup(); continue; }
+      if (/没有一部说不好|都没提到|说到的 \d+ 部古书都说/.test(sum)) { cleanup(); continue; }
       const said = Number(/(\d+) 部书里/.exec(sum)?.[1]);
       const names = new Set([...r.container.querySelectorAll('.alm-books > li')].flatMap((li) => (/没说到/.test(li.querySelector('.alm-tag')?.textContent ?? '') ? li.querySelector('.alm-row-head')!.textContent! : li.textContent!).match(/《[^》]+》/g)?.slice(0, /没说到/.test(li.querySelector('.alm-tag')?.textContent ?? '') ? 99 : 1) ?? [])); // 第十一轮 r02-8：没提到这件事的几部合成一行，一行数几部
       expect(names.size, `${id} ${sum}`).toBe(said);
