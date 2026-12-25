@@ -121,6 +121,14 @@ describe('盘面', () => {
     expect([say(), sr()]).toEqual(['财神在正东，往左转一点', '']);
   });
 
+  it('头一下读数就写对，不先闪「正北 0°」；要找正北时不误报对上、不误震', () => {
+    open({ aims: [{ mark: '财', name: '财神', at: '正北' }] });
+    tilt(180);
+    expect([say(), $('.luo-mid')!.textContent]).toEqual(['财神在正北，转过身去', '正南午 · 180°']);
+    face(180);
+    expect([sr(), felt]).toEqual(['', []]);
+  });
+
   it('350 转到 20：盘一路顺着转，不倒着转一大圈', () => {
     open();
     face(350);

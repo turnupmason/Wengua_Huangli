@@ -86,11 +86,11 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
     let frame = 0, last = 0, now = -1, to = 0, shown = -1, said = 0, good = performance.now();
     const none = setTimeout(() => setState('none'), 1500);
     const turn = (t: number) => {
-      now = now < 0 ? to : follow(now, to, t - last);
+      now = follow(now, to, t - last);
       last = t;
       if (disc.current) disc.current.style.transform = `rotate(${-now}deg)`;
       // 差过 0.7 度才换数字：停在两度中间时不来回跳
-      const stale = shown < 0 || Math.abs(turnTo(shown, now)) > 0.7;
+      const stale = Math.abs(turnTo(shown, now)) > 0.7;
       if (stale && t - said > 100) { said = t; setDeg((shown = Math.round(now) % 360)); }
       frame = stale || Math.abs(turnTo(now, to)) > 0.05 ? requestAnimationFrame(turn) : 0;
     };
@@ -103,6 +103,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
       if (r.deg === null) return void (t - good > 1000 && setState('lost'));
       good = t;
       to = r.deg;
+      if (now < 0) { now = to; setDeg((shown = Math.round(to) % 360)); } // 头一下就写对，不先闪一下 0 度
       setState(r.shaky ? 'shaky' : 'on');
       if (!frame) { last = t; frame = requestAnimationFrame(turn); }
     };
