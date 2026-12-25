@@ -66,14 +66,15 @@ describe('P-04：合婚说明照实写发了什么', () => {
 });
 
 describe('第七轮 R1（原第五轮 L-21）：竖排红单手机预览按屏宽整张缩放，不设下限、不靠容器横滑', () => {
-  it('app.css、pro.css 都没有 0.6 倍下限与 rtl 横滑；pro.css 用 --ps-zoom 缩放', () => {
+  it('app.css、pro.css 都没有 0.6 倍下限与 rtl 横滑；pro.css 按 --ps-zoom 整张缩放，不用 zoom（新 iPhone Safari 里 calc 字号不跟着缩）', () => {
     const css = readFileSync(resolve('src/app.css'), 'utf8');
     const pro = readFileSync(resolve('src/ui/pro.css'), 'utf8');
     for (const c of [css, pro]) {
       expect(c).not.toMatch(/zoom: max\(var\(--ps-zoom/);
       expect(c).not.toMatch(/:has\(\.ps-red\) \{ overflow-x: auto; direction: rtl/);
     }
-    expect(pro).toMatch(/\.pro-print\.print-wrap \.print-sheet\.ps-red \{ width: 210mm; height: 297mm;[^}]*zoom: var\(--ps-zoom, 1\)/);
+    expect(pro).toMatch(/\.pro-print\.print-wrap \.print-sheet\.ps-red \{ width: 210mm; height: 297mm;[^}]*transform: scale\(var\(--ps-zoom, 1\)\)/);
+    expect(pro).not.toMatch(/[ ;{]zoom:/);
   });
 });
 

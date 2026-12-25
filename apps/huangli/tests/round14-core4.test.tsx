@@ -117,19 +117,19 @@ describe('C5（x12）：推算的输入先校验，再算、再记免费次数',
   });
   it('古书论年：2027.5、2.027e3 拦下，不记次数', () => {
     render(<Tools id="nianjing" trial />);
-    const input = document.querySelector('input[type="number"]')!;
+    const input = document.querySelector('input[inputmode="numeric"]')!;
     for (const v of ['2027.5', '2.027e3']) {
       fireEvent.change(input, { target: { value: v } });
       fireEvent.click(screen.getByRole('button', { name: '测算' }));
-      // fix16 E-12：非整数说「请输入整数年份」，整页只说一次
+      // 第三十三批：年份框只收数字（小数点、e 打不进去），几项同一句错话；整页只说一次
       // 2026-12-14：错话移到年份框下、经 tidy() 防段尾单字（拆成几段文字），按整句数
-      expect([...document.querySelectorAll('[role=alert]')].filter((e) => /请输入整数年份/.test(e.textContent!)).length).toBe(1);
-      expect(document.body.textContent!.match(/请输入/g)!.length).toBe(1);
+      expect([...document.querySelectorAll('[role=alert]')].filter((e) => /年份请填 1901 到 2099/.test(e.textContent!)).length).toBe(1);
+      expect(document.body.textContent!.match(/年份请填/g)!.length).toBe(1);
       expect(toolSaved('nianjing')).toBeUndefined();
     }
     fireEvent.change(input, { target: { value: '1800' } });
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
-    expect([...document.querySelectorAll('[role=alert]')].filter((e) => /请输入 1901 到 2099 之间的年份/.test(e.textContent!)).length).toBe(1);
+    expect([...document.querySelectorAll('[role=alert]')].filter((e) => /年份请填 1901 到 2099/.test(e.textContent!)).length).toBe(1);
   });
   it('做七排期：过世的日子晚于今天拦下，不记次数', () => {
     render(<Tools id="zuoqi" trial />);

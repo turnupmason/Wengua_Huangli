@@ -116,7 +116,7 @@ export default function YingqinTool() {
                 ]}
               />
               <ShareBar key={`s${JSON.stringify(ran)}`} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />
-              <More title="这些方向是怎么定的（书上的说法）">
+              <More title="这些方向怎么定出来的">
                 <p>{tidy(`婚期是农历${res.lunarText}，${res.dayGz}日，按节气是${res.season}季。`)}</p>
                 <h4>上车、下车</h4>
                 <p>{tidy(`《诹吉便览》把属相分四组，属${shu}在「${res.group}」这一组，上轿、下轿都面向${res.jiao}，意思是背着本命的方向。现在坐车接亲，照同一个方向就是。书上又说：这一方若正碰上五鬼、死门这类不好的方位，改为面向喜神方也可以；婚期这天喜神在${res.xishen}。`)}</p>

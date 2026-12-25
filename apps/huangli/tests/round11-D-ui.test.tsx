@@ -89,7 +89,7 @@ describe('解梦：我的梦、朋友的链接、孕妇（r21-7、r38-2、r40-2�
 
 describe('小儿关煞（r40-3、r23-10、r13-9）', () => {
   const box = (t: 'date' | 'time') => document.querySelector<HTMLInputElement>(`input[type=${t}]`)!;
-  it('没出生的不查；吓人的旧名字不当标题，收在「书里怎么说」；离开再回来记得', async () => {
+  it('没出生的不查；吓人的旧名字不当标题，收在「两部古书怎么说」；离开再回来记得', async () => {
     const { unmount } = render(<Tools id="guansha" />);
     fireEvent.change(box('date'), { target: { value: '2099-01-01' } });
     fireEvent.click(screen.getByRole('button', { name: '查关煞' }));
