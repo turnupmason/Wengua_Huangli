@@ -17,7 +17,7 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem, waiting } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isOver, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem, waiting } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, OWN_AT } from '../services/homePlan';
 import { anyOn } from '../domain/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -487,7 +487,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says ? <p className="next-says">{tidyUser(`${says}。`)}</p> : hour.loading && <p className="next-says" aria-hidden="true">&nbsp;</p> /* 几点好还在取，先占一行 */}
-      {event === 'chuxing' && date >= today && <GoClock date={date} />}
+      {event === 'chuxing' && date >= today && !isOver({ name, date, event }) /* 晚上早出了门，不再问几点走（r35e-2） */ && <GoClock date={date} />}
       {hasNativeBridge() ? <>{remind !== undefined ? remind : date === today && (!picked || !rings.data) /* 当天的不问要不要提醒（r21-30-5）；都响完了也收起（r35e-2） */ ? null : <RemindMe kind="picked" how={rings.data ?? '\u00a0' /* 还在问排了哪几条，先占一行 */} />}<AskCut event={event} name={name} at="pin" today={today} />{hush}</> : date === today || noCal ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button>{stale && tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p>{hush}<KeepNote /></> : quick ? <><CalendarButton {...cal} />{hush}</> : <KeepNote cal={cal} under={hush} />}
       {redo && <p>{tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 正要换的时候这句不能没了（r36e-2） */}</p>}
       {!hasNativeBridge() && <OldCal key={`old${name}${date}`} name={name} event={event} date={date} />}

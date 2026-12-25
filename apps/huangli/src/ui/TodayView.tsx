@@ -277,7 +277,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
       {/* 第九轮 D9（x17-B3）：几件说法相同的并成一句（原来同一句连说三遍，一行放不下） */}
-      {(() => { const xs = ids.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); const by = new Map<string, string[]>(); for (const [id, t] of xs) { const k = tzDiffSay(t!.tier, t!.tzDiff); by.set(k, [...(by.get(k) ?? []), short(id)]); } return xs.length ? <TzDiffNote events={xs.map(([id]) => id)} text={[...by].map(([k, n]) => `${n.join('、')}：${k}`).join('；')} /> : null; })()}
+      {(() => { const xs = live.filter((id) => id !== 'kaoshi') /* 定了、办完的和写「照常考」的格子不写等级，也不提两边钟点（32h-6） */.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); const by = new Map<string, string[]>(); for (const [id, t] of xs) { const k = tzDiffSay(t!.tier, t!.tzDiff); by.set(k, [...(by.get(k) ?? []), short(id)]); } return xs.length ? <TzDiffNote events={xs.map(([id]) => id)} text={[...by].map(([k, n]) => `${n.join('、')}：${k}`).join('；')} /> : null; })()}
       {((xs) => <EventZoneNote events={xs} names={xs.map(short).join('、')} />)(ids.filter((id) => eventWhere(id) === 'cn'))}
       {/* 第六轮回归 C-11：看病听医院安排，不说挑时辰 */}
       {/* 第七轮 J2：凶日不说「日子定了就照常去」 */}

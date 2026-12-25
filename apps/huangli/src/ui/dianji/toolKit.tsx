@@ -108,7 +108,9 @@ export function noteBirth(p: Typed) {
 export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>, here?: T extends string ? string : Partial<T>) {
   const trial = useContext(TrialCtx);
   const [back] = useState(cameBack);
-  const live = trial?.saved === undefined && !trial?.spent && !back ? here : undefined;
+  // 进页面时定下来：免费的一出结果就记下输入，那一刻再变，没改过的日子会空掉，刚出的结果也跟着收起来
+  const [keep] = useState(() => trial?.saved === undefined && !trial?.spent && !back);
+  const live = keep ? here : undefined;
   const rest = (v: T): T => {
     if (live === undefined || typeof live !== 'object') return v === live ? undefined as T : v;
     return Object.entries(live).every(([k, x]) => v[k as keyof T] === x) ? Object.fromEntries(Object.entries(v as object).filter(([k]) => !(k in live))) as T : v;

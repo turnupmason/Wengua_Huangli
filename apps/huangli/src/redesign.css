@@ -1102,7 +1102,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 /* 第十轮复测 p04-N3、p13-N6：宜忌的词能点；这几条原来只在今日页的样式里，直接打开选日子时变成浏览器默认的蓝下划线 */
 .app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.app .leaf .leaf-ji-lead.is-big { margin-top: 4px; font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
+.app .leaf .leaf-ji-lead.is-big { margin: 4px 10px 0 0; /* 右边和卡片里别的字留一样宽（r35h） */ font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
 .app-fs-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */

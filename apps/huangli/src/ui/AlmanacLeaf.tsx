@@ -51,15 +51,16 @@ const YIJI_FIRST = 8;
 /** 考试、入职的日子是别人定的：这天几等收在一颗按钮里，要看的点开（N01-2、L01-A）。 */
 const ZHI12 = '子丑寅卯辰巳午未申酉戌亥';
 /** 能挑的话，往后最近哪天（上班日）：点开才去查（r30-新3、r22-B）。 */
-function ElseNear({ event }: { event: EventId }) {
+function ElseNear({ event, go }: { event: EventId; go?: (d: string) => void }) {
   const [jia] = useJia(), today = ymd(new Date());
   const r = useRemote(`else:${event}:${today}:${JSON.stringify(jia)}`, async () => { const m = await import('../services/ahead'), x = await m.aheadDay(today, event, jia, undefined, undefined, true), far = x ? (x.best && !x.best.after ? x.best : x) : null; return far && { ...far, soon: Date.parse(far.d) - Date.parse(today) > 14 * 864e5 ? await m.soonFlat(today, event, jia).catch(() => '') : '' }; });
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（周${WEEK[weekday(d)]}）`;
-  return r.data ? tidy(`能挑的话，${r.data.soon ? `这两周里挑${md(r.data.soon)}，不好不坏，比别的强些；` : ''}上班日里最近${r.data.t === '平' ? '能去的' : '的好日子'}是${md(r.data.d)}；太远不用等，哪天都照常去。`) : tidy(r.data === null && r.dataKey ? '往后一年没有更合适的，哪天都照常去。' : r.error ? '没查到，哪天都照常去。' : '正在看往后哪天合适…');
+  // 说的那天点得动：点了就填进上面那格，下一步就是「就定这天」（32d-1）
+  return r.data ? <>{tidy(`能挑的话，${r.data.soon ? `这两周里挑${md(r.data.soon)}，不好不坏，比别的强些；` : ''}上班日里最近${r.data.t === '平' ? '能去的' : '的好日子'}是${md(r.data.d)}；太远不用等，哪天都照常去。`)}{go && <span className="else-go">{[r.data.soon, r.data.d].filter(Boolean).map((d) => <button key={d} type="button" className="dj-inline" onClick={() => go(d)}>{withGo(`就挑${md(d).slice(0, -4)}`)}</button>)}</span>}</> : tidy(r.data === null && r.dataKey ? '往后一年没有更合适的，哪天都照常去。' : r.error ? '没查到，哪天都照常去。' : '正在看往后哪天合适…');
 }
-export function ElseFold({ say, event, label = '还能挑日子的点这里', onToggle }: { say: string; event?: EventId; label?: string; onToggle?: (on: boolean) => void }) {
+export function ElseFold({ say, event, go, label = '还能挑日子的点这里', onToggle }: { say: string; event?: EventId; go?: (d: string) => void; label?: string; onToggle?: (on: boolean) => void }) {
   const [on, setOn] = useState(false);
-  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => { setOn(!on); onToggle?.(!on); }}>{withGo(label)}</button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} />}</small>;
+  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => { setOn(!on); onToggle?.(!on); }}>{withGo(label)}</button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} go={go} />}</small>;
 }
 function keepCareReminder(text: string) {
   // 第八轮 U2（k13、k18、k19、k23、z6）：「真有病」一起不拆，「真」不挂在上一行行尾
@@ -147,7 +148,8 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
     if (d < 0 && all) b!.style.marginTop = `${parseFloat(getComputedStyle(b!).marginTop) - d}px`; else if (d) window.scrollBy({ top: d, behavior: 'instant' });
   }, [all]);
   const list = (xs: string[], from: number) => <ul aria-label={from ? `${word}（接着）` : `${word}（${items.length} 项）`} style={allBad && !from && head.length ? { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 10px' } : undefined}>{allBad && !from && head.length > 0 && <li className="leaf-ji-lead" style={{ margin: 0 }}>{tidy('书上另外点名忌：')}</li> /* 和那一两件排在一行 */}{xs.map((x, k) => {
-            const i = from + k, prayer = x === '祈福还愿';
+            const i = from + k, prayer = x === '祈福还愿', t = tip?.(x);
+            const own = typeof t === 'string' && t.startsWith('（'); // 「（按你算）」跟在事项名后面同一行，行距不忽大忽小（N36h-P3）
             // 第八轮 D8（x1、x3；F22 按 B）：宜栏里喜事、丧事不挨着——丧事排在后面，前面先标一个「丧事」
             const sangHead = kind === 'yi' && isSang(x) && i > 0 && !isSang(shown[i - 1]);
             return (
@@ -155,10 +157,10 @@ function YiJi({ kind, items, none, allBad, mark, markWord, markAll, tip, lead, h
               {sangHead && <li className="leaf-yi-grp" aria-hidden="true">{tidy('丧事：')}</li>}
               <li>
                 {href?.(x) ? <a className="leaf-yi-a" href={href(x)}>{showLabel(x)}</a> : showLabel(x)}
-                {!prayer && OLD_NAME[x] && !(!many && mark?.includes(x)) /* 后面还要标「按你算」的，不再跟老叫法，免得折成两行 */ && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <Nw key={w}>{`${i ? '' : '（'}${w}${i < a.length - 1 ? '、' : '）'}`}</Nw>) /* 字号大了括号落到下一行行首时顶到左边线（Nw 给开括号留半格在上一行行尾） */}</small>}
+                {!prayer && !own && OLD_NAME[x] && !(!many && mark?.includes(x)) /* 后面还要标「按你算」的，不再跟老叫法，免得折成两行 */ && <small>{/* fix16 F-13：只在「、」后折行，不拆成「移／徙」，括号不单独落行 */}{OLD_NAME[x].split('、').map((w, i, a) => <Nw key={w}>{`${i ? '' : '（'}${w}${i < a.length - 1 ? '、' : '）'}`}</Nw>) /* 字号大了括号落到下一行行首时顶到左边线（Nw 给开括号留半格在上一行行尾） */}</small>}
                 {/* fix16 F-06：标签、等级之间给读屏和复制加停顿，不连成「安门对我们家不太合适按这件事合看」 */}{!many && mark?.includes(x) && <><span className="sr">：</span><em className="leaf-yi-mark">{markWord?.(x)}</em></>}
                 {/* 别名紧跟事项名，提醒放在后面，不夹在中间 */}
-                {((t) => t && <small className="leaf-yi-tip">{typeof t === 'string' ? tidy(t) : t}</small>)(tip?.(x))}
+                {own ? <small><Nw>{t}</Nw></small> : t && <small className="leaf-yi-tip">{typeof t === 'string' ? tidy(t) : t}</small>}
               </li>
               </Fragment>
             );
