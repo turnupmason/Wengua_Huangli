@@ -111,6 +111,7 @@ export default function YingqinTool() {
                   '布置婚房、摆拜堂的位置时，站在屋子正中，用手机指南针定方向。',
                   '拜堂的垫子、敬茶的位置，别放在要避开的那两处。',
                   ...(tbFang ? [`路只能往${tbFang}走的，照常走，稳稳当当接到人就好。`] : []), // 余项 9
+                  tidy(['新房里书桌放哪边、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />
               <ShareBar key={JSON.stringify(ran)} tool="迎亲方位" path="yingqin" big={head1} lines={shareLines} />

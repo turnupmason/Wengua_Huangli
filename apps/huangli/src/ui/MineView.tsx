@@ -141,6 +141,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       <section className="remind-card">
         <ul className="mine-list">
           <Line href="#/today?jia=1&back=%23%2Fwode" name="我家" say={jiaReady(jia, false) ? '家里人的生日、房子朝向' : '填上生日、房子，日子按你家重看一遍'} />
+          {jia.shan && <Line href="#/tuisuan/wojia" name="我家九宫格" say="书桌、床头、动工各在哪一边，每个月换" />}
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
           <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />

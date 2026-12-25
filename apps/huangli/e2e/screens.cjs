@@ -7,8 +7,8 @@ const FULL = { ...TWO, 'huangli.picked.v1': { zhuangxiu: ['2026-12-26'], titou: 
 const N = '2026-12-24T10:05';
 const s = (name, hash, ls = {}, at = N) => ({ name, hash, ls: J(ls), at });
 const APP = !!process.env.APP; // 对着 App 那一版（e2e/app-serve.cjs）走：装成 iOS 壳，没有小六壬、眼跳耳鸣占、解梦
-const TOOLS0 = ['qiming', 'hehun', 'yingqin', 'wenchang', 'guansha', 'zuoxiang', 'menshui', 'anzao', 'xiufang', 'donggong', 'suyao', 'benming', 'riqi', 'nianjing', 'zuoqi', 'shendan', 'chuxing', 'jiemeng', 'xiaoliuren', 'zhanyan'];
-const TOOLS = APP ? TOOLS0.slice(0, 17) : TOOLS0;
+const TOOLS0 = ['wojia', 'qiming', 'hehun', 'yingqin', 'wenchang', 'guansha', 'zuoxiang', 'menshui', 'anzao', 'xiufang', 'donggong', 'suyao', 'benming', 'riqi', 'nianjing', 'zuoqi', 'shendan', 'chuxing', 'jiemeng', 'xiaoliuren', 'zhanyan'];
+const TOOLS = APP ? TOOLS0.slice(0, 18) : TOOLS0;
 exports.SEED = { ME, TWO, FULL }; // 别的走查脚本也用这几份虚构资料
 exports.STATES = [
   s('今日-新来', '#/today'), s('今日-填了生日', '#/today', ME), s('今日-有事', '#/today', FULL), s('今日-半夜', '#/today', ME, '2027-01-04T01:15'), s('今日-别的日子', '#/today?d=2027-01-05', ME),

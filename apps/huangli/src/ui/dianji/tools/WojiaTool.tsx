@@ -82,9 +82,9 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
   return (
     <>
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
-      {!c.says.length && <p>{tidy('这边书上没特别说什么，照常住。')}</p>}
+      {!c.says.length && c.dig !== 'part' && <p className="wj-one">{tidy('这边书上没特别说什么，照常住。')}</p>}
       {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
-      {c.tip && <One s={c.tip} />}
+      {c.tip && <One bad s={c.tip} />}
       {dig?.key === 'no' && <One bad s={{ ...dig, why: `${why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早 ${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
       {dig?.key === 'ok' && <One s={{ ...dig, why: `${why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
       {c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
@@ -133,7 +133,8 @@ export default function WojiaTool() {
   const m0 = jieMonthOf(today);
   const [last, now, w, next] = useMemo(() => (home ? [k - 1, 0, k, 1].map((i) => wojia(home, stepMonth(m0, i))) : []), [home, m0.a, k]); // eslint-disable-line react-hooks/exhaustive-deps
   const cell = w?.cells.find((c) => c.gong === open);
-  useEffect(() => { if (open) more.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); }, [open]);
+  // 只滚到头一句看得见：图还留在上面，接着点别的格子不用滚回去
+  useEffect(() => { if (open) more.current?.querySelector('header + *')?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); }, [open]);
 
   const choose = (s: string) => {
     if (!s) return;
@@ -148,7 +149,15 @@ export default function WojiaTool() {
     top.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
   };
   const asking = !shan || ask;
-  const mine = place === '家' || !homes.length;
+  // 看的是哪一处就存回哪一处：家，或者另外的地方
+  const other = homes.length && place !== '家' ? place : '', old = homes.find((h) => h.name === place)?.shan;
+  const keep = () => {
+    save(other ? { ...jia, places: jia.places!.map((p) => (p.name === other ? { ...p, shan } : p)) } : { ...jia, shan, noHouse: undefined });
+    if (!other) setPlace('家');
+    setPick('');
+    setKept('saved');
+  };
+  const wantKeep = shan !== old && !kept;
   return (
     <div className="dj-tool wj">
       <Live say={w ? `图上是${span(w, year)}，大门朝${doorOf(shan)}` : ''} />
@@ -175,18 +184,18 @@ export default function WojiaTool() {
             {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
           </section>
 
-          {mine && shan !== jia.shan && !kept && (
+          {wantKeep && (
             <section className="dj-save no-print" aria-label="把朝向存进「我家」">
-              <p>{tidy(jia.shan ? `「我家」里填的是大门朝${doorOf(jia.shan)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？下回打开就是这张图，挑搬家、安床的日子也会看它。`)}</p>
+              <p>{tidyUser(old ? `${other ? `「${other}」` : '「我家」里'}填的是大门朝${doorOf(old)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？下回打开就是这张图，挑搬家、安床的日子也会看它。`)}</p>
               <div className="dj-share">
-                <button type="button" onClick={() => { save({ ...jia, shan, noHouse: undefined }); setPick(''); setPlace('家'); setKept('saved'); }}>{jia.shan ? '改' : '存'}</button>
+                <button type="button" onClick={keep}>{old ? '改' : '存'}</button>
                 <button type="button" onClick={() => { declined = true; setKept('no'); }}>不用</button>
               </div>
             </section>
           )}
           {kept === 'saved' && <p className="dj-save no-print" role="status">{tidy(`已存进「我家」，${stays('home')}。`)}</p>}
 
-          {!own!.people!.length && (
+          {!wantKeep && !own!.people!.length && (
             <section className="wj-birth">
               <h3 className="dj-h">{tidy('书桌放哪边，看出生那年')}</h3>
               <div className="pro-form"><BirthInput label="你的生日" name="wojia-birth" value={birth} onChange={(v) => { setBirth(v); noteBirth({ birth: v }); }} example="1991-06-15" /></div>
