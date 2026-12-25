@@ -42,7 +42,7 @@
 同一天，这本黄历说宜，那本说忌。问卦•黄历把八部择日古书摆在一起，写明哪部说宜、哪部说忌。点一件要办的事，当场看到这个月哪天最好。每天的宜忌不用登录就能看，没有广告。
 ```
 
-### 描述：1432 字（上限 4000）
+### 描述：1441 字（上限 4000）
 
 ```text
 同一天，这本黄历说宜，那本说忌，听谁的？
@@ -93,7 +93,7 @@
 
 【会员怎么收费】
 月度会员 5.99 美元 / 月，年度会员 29.99 美元 / 年，都是自动续期的订阅，费用从你的 Apple 账户扣。
-符合条件的账号可先免费试用 7 天，每个账号限一次；试用结束前至少 24 小时取消，不收钱。
+符合条件的账号可先免费试用 7 天，每个账号限一次，第 8 天起扣款；试用结束前至少 24 小时取消，不收钱。
 不想续的，到期前至少 24 小时取消：iPhone「设置」› 你的名字 ›「订阅」。
 没有广告，也不推送新闻。
 
@@ -141,7 +141,7 @@
 同一天，這本黃曆說宜，那本說忌。問卦•黃曆把八部擇日古書擺在一起，寫明哪部說宜、哪部說忌。點一件要辦的事，當場看到這個月哪天最好。每天的宜忌不用登入就能看，沒有廣告。
 ```
 
-### 描述：1432 字（上限 4000）
+### 描述：1441 字（上限 4000）
 
 ```text
 同一天，這本黃曆說宜，那本說忌，聽誰的？
@@ -192,7 +192,7 @@
 
 【會員怎麼收費】
 月度會員 5.99 美元 / 月，年度會員 29.99 美元 / 年，都是自動續期的訂閱，費用從你的 Apple 帳戶扣。
-符合條件的帳號可先免費試用 7 天，每個帳號限一次；試用結束前至少 24 小時取消，不收錢。
+符合條件的帳號可先免費試用 7 天，每個帳號限一次，第 8 天起扣款；試用結束前至少 24 小時取消，不收錢。
 不想續的，到期前至少 24 小時取消：iPhone「設定」› 你的名字 ›「訂閱」。
 沒有廣告，也不推送新聞。
 
@@ -242,7 +242,7 @@ huangli,tung shing,lunar calendar,auspicious,wedding date,moving day,zodiac,tear
 One almanac says yes, another says no. See what eight classical books say, and tap an occasion for the best day this month. No sign-in. App is in Chinese.
 ```
 
-### 描述：2887 字（上限 4000）
+### 描述：2912 字（上限 4000）
 
 ```text
 One Chinese almanac says yes, another says no. Which one?
@@ -289,7 +289,7 @@ Every day of the month with reasons, what each book says, hours for your occasio
 
 SUBSCRIPTION
 Monthly membership, US$5.99 per month. Yearly membership, US$29.99 per year. Both renew automatically and are charged to your Apple Account.
-Eligible accounts can start with a 7-day free trial, once per account. Cancel at least 24 hours before the trial ends and you will not be charged.
+Eligible accounts can start with a 7-day free trial, once per account. Billing starts on day 8. Cancel at least 24 hours before the trial ends and you will not be charged.
 To stop a renewal, cancel at least 24 hours before the period ends: iPhone Settings > your name > Subscriptions.
 No ads.
 

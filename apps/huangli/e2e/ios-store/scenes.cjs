@@ -28,7 +28,7 @@ const SCENES = [
   { name: '6-典籍', free: true, hash: '#/today', act: async (h) => { location.hash = '#/dianji'; await h.wait(1500); await h.still(); } }, // App 冷启动一律先进今日页，再转过去
   { name: '7-办事清单', free: true, hash: '#/pick?e=banjia&m=2027-04', jia: FAMILY, picked: PICKED },
   { name: '8-分享图', free: true, hash: '#/today', jia: FAMILY, picked: PICKED, act: async (h) => { await h.tap(/^分享[图圖]片$/); await h.wait(2500); } },
-  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.wait(2500); await h.to('.print-sheet', 140); await h.wait(1500); await h.to('.print-sheet', 140); } },
+  { name: '9-日课单', member: true, hash: `#/pro?c=${SHEET.id}`, sheet: SHEET, act: async (h) => { await h.tap(/^定稿$/); await h.tap('#pro-client-1'); await h.tap(/^[竖豎]排[红紅][单單]$/); await h.wait(2500); await h.to('.ps-paper', 140); await h.wait(1500); } },
   { name: '10-今日深色', free: true, dark: true, hash: '#/today', jia: ELDERS, picked: PICKED },
 ];
 /** 在页面里跑的那一段（整段转成字符串塞进去，不能用外面的变量）。 */
