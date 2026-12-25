@@ -36,7 +36,7 @@ const WAYS = [
   s('走-婚礼', '#/pick?e=jiaqu&m=2027-09&d=2027-09-11', { ...LZ, 'huangli.lingzheng': 'false' }), ['*$就定这天'],
   s('走-挪床', '#/pick?e=anchuang&n=挪床&m=2027-01&d=2027-01-23', SEED.ME), ['*$就定这天', '[data-date="2027-01-01"]', '看这天'],
   s('走-先放着', '#/pick?e=banjia&m=2027-03&d=2027-03-06', SEED.ME), ['*看这天', '$先放着，到时问我'],
-  s('走-看候选', '#/pick?e=banjia&m=2027-03&d=2027-03-06', SEED.ME), ['*看候选', '看全年可办的日子'],
+  s('走-看候选', '#/pick?e=banjia&m=2027-03&d=2027-03-06', SEED.ME), ['*看候选', '看全年'],
   s('走-改我家', '#/today', SEED.ME), ['!改我家'],
   s('走-今日看方位', '#/today', SEED.ME), ['*.leaf-extra .leaf-fang', '*下个初一十五'],
   s('走-去掉一样', '#/wode', SEED.FULL), ['*[aria-label^="去掉"]'],

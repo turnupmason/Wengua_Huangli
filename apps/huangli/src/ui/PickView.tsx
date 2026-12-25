@@ -1506,7 +1506,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const named = new Set([...cards.map((c) => c.day), ...(titouLead?.days ?? [])].filter((d) => d.date.startsWith(month) && /吉/.test(d.tier)).map((d) => d.date));
   const allMarked = !cardOn || named.size >= teaserData!.top;
   // 免费的月历上盖了章的日子：格子和图例同一份（N16-2：图例指着没有的「上面预告」）
-  const stamps = member || snap || needKid || calm ? [] : [...cards.map((c) => c.day), teaserData?.best, teaserData?.lead, teaserData?.passed, teaserData?.near, teaserData?.weekend, teaserData?.office, teaserData?.spring?.before, teaserData?.spring?.after, ...(allMarked ? teaserData?.days ?? [] : []), ...(titouLead?.days ?? [])].filter((d) => !!d);
+  // 说先给几天就圈几天（r05h-1：写「先给 2 天」圈了 3 天、图例又写 3 天）；没列全的月份只圈卡上那几天，跳过的过年几天、逢杨公忌没推的不圈
+  const offMark = (d: string) => !named.has(d) && (!!skipYear?.includes(d) || !!cardOpts.avoid?.(d));
+  const stamps = member || snap || needKid || calm ? [] : cardOn && !allMarked ? [...cards.map((c) => c.day), ...(titouLead?.days ?? [])].filter((d) => named.has(d.date)) : [...cards.map((c) => c.day), teaserData?.best, teaserData?.lead, teaserData?.passed, teaserData?.near, teaserData?.weekend, teaserData?.office, teaserData?.spring?.before, teaserData?.spring?.after, ...(allMarked ? teaserData?.days ?? [] : []), ...(titouLead?.days ?? [])].filter((d): d is TeaserDay => !!d && !offMark(d.date));
   const stamped = new Set(stamps.map((d) => d.date).filter((d) => d.startsWith(month) && d >= todayStr)).size;
   // 最好的那天在点的这天前面：给后面一样好的；最好的就是今天，后面差一点的也行
   const later0 = best0 && selected && best0.date < selected ? allGood.filter((d) => !skip?.includes(d.date)) : [], late0 = later0.filter((d) => d.date > selected! && tierOf(d) === tierOf(best0!));
@@ -1591,7 +1593,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const rough = event === 'jiaqu' && !cert && !!couple && !coupleBorn && !given && !selEarly && pickRow;
   // 除夕到初三：月历上是好日子，却没拿它当「最近的」，点开说一句为什么（N32-9）
   const inYear = event !== 'all' && !!selected && selected >= todayStr && !SANG.has(event) && !!pickedTier && !/凶/.test(pickedTier) && yearEnd(event, selected) && ((d) => !!d && d > selected)(member ? rank.best[0]?.date : cards[0]?.day.date) ? `${((l) => (l.m === 1 ? `正月初${'一二三'[l.d - 1]}` : '除夕'))(lunarMd(selected))}在过年，多数人不挑这几天办，所以上面没拿它当最近的日子。家里不讲究的，照办就好。` : '';
-  const leafNext = <>{noPick && event === 'all' && <p className="leaf-wayout">{tidy('生孩子、备孕不看这个：听医生安排，这天的吉凶不用管。')}</p>}{certSay && <p className="leaf-wayout">{tidy(certSay)}</p>}{inYear && <p className="leaf-wayout">{tidy(inYear)}</p>}{leafNext0}{rough && <p className="leaf-wayout">{tidy('这是只按生肖的粗看，等级和钟点都可能变。定日子前先填两人的出生年：')}<button type="button" className="dj-inline" onClick={toBorn}>去填<span className="go" aria-hidden="true"> ›</span></button></p>}{badAnyway && !(selected === todayStr && goneToday(event, {}, hourNow)) /* 今天已经晚了，不再说「就定这天」（N03-2） */ && <p className="leaf-wayout">{tidy(`日子改不了的，就定这天${hourOfDay && !goHour ? `，${zang ? hourOfDay.replace('钟点', '时辰') : hourOfDay}` : ''}。`)}</p>}{!askDay && pickRow /* 考试、面试的在最上面那张卡里 */}</>;
+  // 签约、过户、报到：上班时间没有好钟点的，挑的时候就说（r31h-3）
+  const offKey = offWo && event !== 'kaoshi' && selected && selected >= todayStr && !snap && /平|吉/.test(pickedTier ?? '') ? `offhr:${selected}:${event}:${zhuKey(zhu)}` : null;
+  const offR = useRemote(offKey, () => fetchHour(selected!, { e: event as EventId, couple, zhu })), offSay = offKey && offR.dataKey === offKey && offR.data?.startsWith('上班时间没有') ? offR.data : '';
+  const leafNext = <>{offSay && <p className="leaf-wayout">{tidy(`${offSay}。`)}</p>}{noPick && event === 'all' && <p className="leaf-wayout">{tidy('生孩子、备孕不看这个：听医生安排，这天的吉凶不用管。')}</p>}{certSay && <p className="leaf-wayout">{tidy(certSay)}</p>}{inYear && <p className="leaf-wayout">{tidy(inYear)}</p>}{leafNext0}{rough && <p className="leaf-wayout">{tidy('这是只按生肖的粗看，等级和钟点都可能变。定日子前先填两人的出生年：')}<button type="button" className="dj-inline" onClick={toBorn}>去填<span className="go" aria-hidden="true"> ›</span></button></p>}{badAnyway && !(selected === todayStr && goneToday(event, {}, hourNow)) /* 今天已经晚了，不再说「就定这天」（N03-2） */ && <p className="leaf-wayout">{tidy(`日子改不了的，就定这天${hourOfDay && !goHour ? `，${zang ? hourOfDay.replace('钟点', '时辰') : hourOfDay}` : ''}。`)}</p>}{!askDay && pickRow /* 考试、面试的在最上面那张卡里 */}</>;
   /** 分享卡「回到分享的那天」：换回分享的事项和日子，算好后滚到那天的详情；新人、长辈没改的，地址也换回原链接。 */
   const backToSnap = () => {
     if (!snap) return;
@@ -2028,7 +2033,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   );
   // 考试、面试：没定以前先问哪天（页面最上面一张卡），能自己挑的点开了才像别的事一样盖印、列好日子
   const askLeft = ((n) => `${n > 1 ? `还有 ${n} 天` : n ? '就是明天' : '就是今天'}，照常去${mian ? '' : '考'}`)(selected ? daysTo(selected, todayStr) : 0);
-  const askWhich = FIXED_ASK[event] && !calm && !doneOne && (askDay || (member ? eventReady : entitlement === 'free')) && <WhichDay ask={askDay ? (mian ? '哪天面试？' : '哪天考？') : carSay ? '哪天提车？' : FIXED_ASK[event][0]} act={carSay ? '提车' : FIXED_ASK[event][1]} value={tapped.current && tapped.current === selected && !swapWait ? selected! : ''} min={todayStr} max={MAX_DAY} go={member && !askDay ? showDay : goDate /* 免费的答话就在框下面，不滑走 */} found={swapWait ? undefined : fixFound} picked={fixPick ?? undefined} loadKey={`${event}:${zhuKey(zhu)}`} load={basisAt} hour={event === 'qiuyi' ? undefined : bestHourOf} extra={springSay} still={askDay ? askLeft : goSay()} free={askDay ? `${askLeft}。` /* 先答这一句，钟点到了再接上 */ : member || !(goAnyway(event) || previewTier) ? undefined : `${hitSay(goSay(previewTier)) || `${previewTier}${swap ? `，最近${swap.tier === '平' ? '能办的' : '的好日子'}是${nearMd(swap.date)}${swap.tier ? `，${swap.tier}` : ''}` : /凶/.test(previewTier!) ? '，能挪的另挑一天' : '，可以签'}`}。${fewLine}` /* 名单只认 goAnyway（D-0039）：签约直接写等级和另挑哪天 */} />;
+  const askWhich = FIXED_ASK[event] && !calm && !doneOne && (askDay || (member ? eventReady : entitlement === 'free')) && <WhichDay ask={askDay ? (mian ? '哪天面试？' : '哪天考？') : carSay ? '哪天提车？' : FIXED_ASK[event][0]} act={carSay ? '提车' : FIXED_ASK[event][1]} value={tapped.current && tapped.current === selected && !swapWait ? selected! : ''} min={todayStr} max={MAX_DAY} go={member && !askDay ? showDay : goDate /* 免费的答话就在框下面，不滑走 */} found={swapWait ? undefined : fixFound} picked={fixPick ?? undefined} loadKey={`${event}:${zhuKey(zhu)}`} load={basisAt} hour={event === 'qiuyi' ? undefined : bestHourOf} extra={cardOn ? undefined /* 上面那张卡列着年前、年后各一天 */ : springSay} still={askDay ? askLeft : goSay()} free={askDay ? `${askLeft}。` /* 先答这一句，钟点到了再接上 */ : member || !(goAnyway(event) || previewTier) ? undefined : `${hitSay(goSay(previewTier)) || `${previewTier}${swap ? `，最近${swap.tier === '平' ? '能办的' : '的好日子'}是${nearMd(swap.date)}${swap.tier ? `，${swap.tier}` : ''}` : /凶/.test(previewTier!) ? '，能挪的另挑一天' : '，可以签'}`}。${fewLine}` /* 名单只认 goAnyway（D-0039）：签约直接写等级和另挑哪天 */} />;
   /** 哪天好：结论卡，免费、会员同一张。 */
   const answer = <>
         {evOn && entitlement === 'checking' && !asMember && !quiet && !plain && (
@@ -2050,7 +2055,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {!teaserData && teaserKey && !teaser.error && !(needKid && !snap) && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", evL, "日期…"])}</p>}
             {/* 第十一轮：一眼能挑的两三行。第一行是等级最高里最早的一天；「本月最好的一天」（会员页、按月页同一天）不是它的，紧跟着列 */}
             {cardOn && (
-              <PickSum note={member ? '' : allMarked ? (cards.slice(0, seen).filter((c) => named.has(c.day.date)).length < teaserData!.top ? '月历上都标着' : '') : named.size ? `先给 ${named.size} 天，月历上标着；一眼看全月是会员的` : ''} title={cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW || dayName(event as EventId, evL), cert) + (nearTwo?.best && !nearTwo.best.work && nearTwo.t !== '平' && nearTwo.d.startsWith(month === todayStr.slice(0, 7) ? '' : month) ? `，${nearSay(nearTwo, md)}` : '')} good={teaserData!.top > 0} rows={cards.slice(0, seen).map(sumRow)} more={[...cards.slice(seen), ...left].map(sumRow)} go={showDay} say={cardSay} foot={footNode} tail={goldBtn}
+              <PickSum note={member ? '' : allMarked ? (cards.slice(0, seen).filter((c) => named.has(c.day.date)).length < teaserData!.top ? '月历上都标着' : '') : named.size ? `先给 ${named.size} 天，月历上标着；一眼看全月是会员的` : ''} title={cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW || dayName(event as EventId, evL), cert) /* 下面两行就是最近的、更好的，标题不再念一遍日子 */} good={teaserData!.top > 0} rows={cards.slice(0, seen).map(sumRow)} more={[...cards.slice(seen), ...left].map(sumRow)} go={showDay} say={cardSay} foot={footNode} tail={goldBtn}
                 wait={teaserData!.top || yearGot || !yearAsk ? undefined : teaserYear.error ? <>往后的日子没查到。<button type="button" className="dj-inline" onClick={teaserYear.retry}>重试</button></> : tidy('正在往后找最近的好日子…')}
                 next={!teaserData!.top && month < MAX_MONTH && !(yearGot && !yearGot.first && !yearGot.next) && <button type="button" className="pick-sum-next" onClick={() => goMonth(nextTo)}>看{nextTo === shiftMonth(month, 1) ? '下个月' : ym(nextTo)}<span className="go" aria-hidden="true"> ›</span></button>}>
                 {!teaserData!.top && teaserData!.flat > 0 && <p>{tidy(`${mWord}还有 ${teaserData!.flat} 天可以考虑（平）。`)}</p>}
@@ -2359,7 +2364,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {!cardOn && springList}
         {/* 首页那格指的是下个月的好日子，这个月就要走的也给一句（N18-K） */}
         {event === 'chuxing' && !snap && !quiet && !pickerOpen && month > todayStr.slice(0, 7) && Number(todayStr.slice(8)) < 28 && <p className="alm-state"><span><button type="button" className="dj-inline" onClick={() => goMonth(todayStr.slice(0, 7))}>{withGo(`${Number(todayStr.slice(5, 7))}月就要走的，看${Number(todayStr.slice(5, 7))}月哪天好些`)}</button></span></p>}
-        {skipYear && !quiet && !pickerOpen && <p className="alm-state">{tidy(`除夕到初三（${dayLabel(skipYear[0])}到${dayLabel(skipYear[skipYear.length - 1])}）在过年，没算进来。`)}</p>}
+        {skipYear && !quiet && !pickerOpen && <p className="alm-state">{tidy(`除夕到初三（${dayLabel(skipYear[0])}到${dayLabel(skipYear[skipYear.length - 1])}）在过年，先不推荐。`)}</p>}
         {zheng && !quiet && !pickerOpen /* 免费的也单独一行：夹在那一行里，读成 3月11日 挑 19–21 点（r02f-4） */ && <p className="alm-state">{tidy(`${md(zhengDay)}是${zheng}。`)}</p>}
         {event === 'jizao' && !snap && <JizaoLead today={todayStr} go={showDay} />}
         {answer}
@@ -2612,7 +2617,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           {toolsOn && !idle && <div className="pick-tools">
             {<>
               <span className="alm-calnote-go"><button type="button" className="dj-inline" disabled={!eventReady} onClick={toCands}>看候选</button></span>{/* 复审 g2-12：不加「↓」 */}
-              <button type="button" disabled={!eventReady} onClick={openYear}>看全年可办的日子</button>{/* 第九轮 X11（ios17pm-7）：两处同一说法 */}
+              <button type="button" disabled={!eventReady} onClick={openYear}>看全年</button>{/* 第九轮 X11（ios17pm-7）：两处同一说法 */}
             </>}
             {layoutBtn}
           </div>}
@@ -2693,7 +2698,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ) : marking ? (
               <>
                 {/* 设计复审 g1-A4：免费选了事，月历不画黄道、百事忌的点，图例也不写 */}
-                {stamped > 0 && !plain && <span><em className="seal-key" data-lv={teaserData?.best?.tier ?? '次吉'}>{teaserData?.best?.tier ?? '次吉'}</em>{tidy(allMarked && cardOn ? (teaserData?.best?.tier === '平' ? '能办的都标着' : '好日子都标着') : `先标 ${stamped} 天，别的点开看`)}</span>}
+                {stamped > 0 && !plain && <span><em className="seal-key" data-lv={teaserData?.best?.tier ?? '次吉'}>{teaserData?.best?.tier ?? '次吉'}</em>{tidy(allMarked && cardOn ? (teaserData?.best?.tier === '平' ? '能办的都标着' : '好日子都标着') : '先标的就是上面这几天，别的点开看')}</span>}
                 <span><i className="sq-today" />今天</span>
               </>
             ) : (

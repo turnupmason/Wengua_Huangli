@@ -351,13 +351,14 @@
 /* 360 宽手机：日历头（上月、年月、下月、今天）原宽 335，放不下；收窄后日历不再撑出屏幕。 */
 @media (max-width: 400px) {
   .alm-cal { min-width: 0; }
-  .alm-ym { margin: 0; }
+  .alm-ym { margin: 0; gap: 0; }
   .alm-ym select, .alm-ymsel::after { font-size: var(--fs-lg); }
   .alm-today-btn { padding: 0 10px; }
 }
 /* 320 宽：上月、下月、今天都保持 44px，放不下时「今天」折到下一行 */
 @media (max-width: 359px) {
   .alm-calhead { flex-wrap: wrap; gap: 2px; row-gap: 6px; }
+  .alm-ym select, .alm-ymsel::after { padding: 0 16px 0 4px; letter-spacing: 0; }
   .alm-today-btn { padding: 0 8px; font-size: var(--fs-sm); }
 }
 

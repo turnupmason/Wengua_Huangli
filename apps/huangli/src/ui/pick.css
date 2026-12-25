@@ -402,9 +402,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-grid:not(.as-list) > .alm-cell { padding-top: 20px; min-height: 82px; /* 第十轮：不选事项时的黄道点原来压在行线上 */ }
   /* 第十轮：上面留了 20px 给「休」，格子没跟着加高，章和 ✕ 就压住农历、节日（p02-2 等 4 人）：20 + 日期 + 农历 + 间距 + 章 + 底边 */
   .app .alm-grid.is-marking:not(.as-list) > .alm-cell { height: calc(4.25rem + 26px); }
-  .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 4px; left: auto; right: 4px; font-size: 11px; }
-  /* 选中的格子有粗边、圆角，「休」往里收，免得压在边框上（第十轮 iPhone 看图） */
-  .app .alm-grid:not(.as-list) > .alm-cell.is-sel > .alm-hol { top: 6px; right: 8px; }
+  .app .alm-grid:not(.as-list) > .alm-cell > .alm-hol { top: 7px; left: auto; right: 8px; font-size: 11px; } /* 选没选中、标没标，「休」都在同一处，离圆角边框 7px（N04h、r17h） */
 }
 /* 窄屏七列日历：日期上方给休、班和升降标记留一行。列表不限制字号。 */
 @container (max-width: 319px) {
@@ -536,6 +534,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-grid > .pick-early { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 /* p08-5：月历左右箭头和别的按钮同一种圆角；「加到日历」「分享这天」同一种样子 */
 .app .alm-nav { border-radius: 10px; }
+@media (max-width: 360px) { .app .alm-calhead { column-gap: 0; } .app .alm-calhead > .alm-nav { width: 40px; } } /* 320 宽「今天」掉到下一行 */
 .app .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); text-decoration: none; }
 /* p23-6：没填宝宝生日，先问 */
 .app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
@@ -570,8 +569,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-grid.is-picking > .alm-cell.is-sel:not(.is-mine)::before { box-shadow: none; outline: 1px dashed var(--mo-3); outline-offset: -2px; background: none; }
 /* p20-10：初一、十五用朱砂色（偏橙，和「凶」的暗红分得开） */
 .app .alm-cell:not(.lv-top) > small:is(.is-month, .is-wang) { color: var(--amber); } /* 初一、十五：用提醒的赭色，不另起一种橙（红只给忌、凶） */
-/* p07-N5：绿格圆角里的「休」「班」往里收 */
-.app .alm-grid:not(.as-list) > .alm-cell.lv-top > .alm-hol { top: 7px; right: 8px; left: auto; }
 /* v10-N2：最近的日子那颗主按钮字多折两行时，上下留够 */
 .app .alm-cal > .alm-calnote.is-empty > button { padding-block: 8px; line-height: 1.5; text-align: left; }
 @media (max-width: 680px) {

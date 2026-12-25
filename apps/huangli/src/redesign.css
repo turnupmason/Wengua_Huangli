@@ -10,7 +10,7 @@
 .app :is(.seal, .seal-key, .seal-inline)[data-lv='次吉'] { border-color: var(--ji); color: var(--ji); background: none; }
 .app :is(.seal, .seal-key, .seal-inline)[data-lv='凶'] { border-color: transparent; color: var(--xiong); background: var(--xiong-bg); }
 .app :is(.seal, .seal-key, .seal-inline)[data-lv='大凶'] { border-color: var(--xiong); color: var(--on-ji); background: var(--xiong); }
-.app :is(.seal, .seal-key) { border-width: 1.5px; }
+.app :is(.seal, .seal-key) { border-width: 1.5px; white-space: nowrap; }
 
 .app .zl-clock li { border-width: 1.5px; }
 .app .zl-clock li[data-lv='大吉'] { background: var(--ji); border-color: var(--ji); }
