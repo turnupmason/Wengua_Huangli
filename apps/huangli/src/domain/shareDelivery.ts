@@ -49,8 +49,8 @@ export const looksOf = new WeakMap<File, Looks>();
 const LOOK = 'huangli.sharelook';
 export const lookAt = () => { try { return Number(localStorage.getItem(LOOK)) || 0; } catch { return 0; } };
 export const setLook = (i: number) => { try { localStorage.setItem(LOOK, String(i)); } catch { /* 记不下：下次还从撕页开始 */ } };
-/** 今日图「换一句」：换成当天别的一句重画（N13g-3）。记在长图上。 */
-export const nextOf = new WeakMap<File, () => Promise<File | null>>();
+/** 同一张图换个内容重画，按钮叫什么：今日图「换一句」（N13g-3）；顺不顺的月图「带上我写的」（r35h）。 */
+export const nextOf = new WeakMap<File, { say: string; go: () => Promise<File | null> }>();
 /** 配这张图的一段话（日课单「发给客人」，N39）：预览里照着说。 */
 export const tipOf = new WeakMap<File, string>();
 let previewReady = false;

@@ -87,8 +87,9 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
   // 天天发的，不想每天开头都一样：换成当天别的一句（N13g-3）
   const next = nextOf.get(src);
   const another = () => redo(looks, async () => {
-    const f = await next!(), l = f && looksOf.get(f);
-    if (!f || !l) return null;
+    const f = await next!.go();
+    if (!f) return null;
+    const l = open(f).looks;
     setSrc(f); setLooks(l);
     return tall ? l.long!() : f;
   });
@@ -113,7 +114,7 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
           </div>
         </>
       ) : <div className="share-one"><Pic file={cur} alt="要分享的图片" /></div>}
-      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(tipOf.get(src) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>换一句</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
+      <p className="share-preview-tip" role="status">{msg ? tidy(msg) : tidyUser(tipOf.get(src) ?? '手机上长按图片也能存。')}{next && <button type="button" className="dj-inline" disabled={busy} onClick={another}>{next.say}</button>}{first.qr && <button type="button" className="dj-inline" disabled={busy} onClick={flipQr}>{noQr() ? '带上二维码' : '不带二维码'}</button>}</p>
       <div className="share-preview-btns">
         <button type="button" onClick={deliver} disabled={!cur}>{canShare ? '分享' : '保存图片'}</button>
         {looks.long && <button type="button" className="is-plain" disabled={busy} onClick={swap}>{tall ? '换短版' : '换长图'}</button>}

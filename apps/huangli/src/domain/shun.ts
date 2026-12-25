@@ -90,6 +90,17 @@ export function shunRows(all: Shuns, zhi = '', n = 7): { d: string; huang: strin
     return { d, huang: [zhi && x.c === zhi ? '冲你' : x.j ? '日子吉利' : '', x.b, ...f].filter(Boolean).join('，') || (x.j === undefined && !x.f ? '那天没取到' : '没特别说'), me: SHUN_WORD[x.v] };
   });
 }
+/** 存成一张图的那个月（r35h）：这个月记满 10 天就是这个月，没满的看上个月；都没满不给。话里说「我」，发出去的是自己。 */
+export interface ShunMonth { month: string; days: Shuns; say: string }
+export function shunMonth(all: Shuns, today: string, zhi = ''): ShunMonth | undefined {
+  const last = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7);
+  for (const month of [today.slice(0, 7), last]) {
+    const days = Object.fromEntries(Object.entries(all).filter(([d]) => d.startsWith(month))), xs = Object.values(days);
+    if (xs.length < 10) continue;
+    const s = sideOf(xs, zhi);
+    return { month, days, say: s ? `${full(s.name)} ${s.on.length} 天，我顺了 ${count(s.on, 1)} 天` : '' };
+  }
+}
 /** 往年同一天写过的那一句。 */
 export function yearsAgo(all: Shuns, today: string): { n: number; note: string } | undefined {
   const x = Object.keys(all).filter((d) => d.slice(5) === today.slice(5) && d < today && all[d].n).pop();
