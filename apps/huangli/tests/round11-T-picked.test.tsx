@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { answerOften } from '../server/almanac';
 import { notices } from '../src/domain/remind';
+import { errandOf } from '../src/domain/errand';
 import { leftSay } from '../src/domain/countdown';
 import { loadStore, putJia } from '../src/services/jia';
 import { addPicked, badPicks, comingDates, dropPicked, keepChange, pickChanges, readPicked, setPicked, whyOf } from '../src/services/picked';
@@ -94,12 +95,15 @@ it('变成凶的：提醒问一句换不换，当天不说「顺顺利利」；�
     if ((ask = (await badPicks(comingDates(TODAY))).get(`banjia|${d}`)?.ask)) break;
   }
   expect(ask, String(t)).toBe(`#/pick?e=banjia&m=2027-02&huan=${d}`);
-  const say = (bad?: { ask?: string }) => notices({ picked: true }, `${TODAY}T09:00`, { days: [], picked: [{ name: '搬家', date: d, hash: '#/today', ...(bad ? { bad } : {}) }] });
+  const say = (bad?: { ask?: string }) => notices({ picked: true }, `${TODAY}T09:00`, { days: [], picked: [{ name: '搬家', event: 'banjia', date: d, hash: '#/today', ...(bad ? { bad } : {}) }] });
   const all = say({ ask });
   expect(all.find((x) => x.body.includes('要换的点开挑一天'))?.hash).toBe(ask);
   expect(all.map((x) => x.body).join()).not.toContain('顺顺利利');
-  expect(say({}).map((x) => x.body).join()).not.toMatch(/顺顺利利|挑一天/);
-  expect(say().map((x) => x.body).join()).toContain('顺顺利利');
+  // 第三十三批：当天不再一律「顺顺利利」，每件事说自己那句（errand.ts）；变成凶的换成「照准备好的来，慢慢办」
+  const good = errandOf('搬家', 'banjia').day, today = (xs: { at: string; body: string }[]) => xs.find((x) => x.at.startsWith(d))!.body;
+  for (const xs of [all, say({})]) { expect(today(xs)).toContain('照准备好的来，慢慢办'); expect(today(xs)).not.toContain(good); }
+  expect(say({}).map((x) => x.body).join()).not.toMatch(/挑一天/);
+  expect(today(say())).toContain(good);
   keepChange((await pickChanges())[0]);
   await pickChanges();
   expect((await badPicks(comingDates(TODAY))).get(`banjia|${d}`)).toEqual({});

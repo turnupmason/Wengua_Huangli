@@ -116,6 +116,11 @@ export const WEEK_TIP = ([
   ['适合出去走走', '附近没去过的街，走一圈看看'], ['适合见见朋友', '好久没见的朋友，约出来坐坐'], ['适合吃顿好的', '想吃好久的那家，去吃一顿'], ['适合逛逛公园', '带点吃的，去公园坐一会儿'],
   ['适合做顿好的', '菜场挑点新鲜的，做个拿手菜'], ['适合逛逛书店', '去书店翻翻新书，坐一下午'], ['适合聚一聚', '叫上朋友或家里人，吃顿热乎的'],
 ] as const).map(([t, s]) => ({ t, s }));
+/** 周末那件碰上要缓的那一格，换同一格里在家做的：还是照第几周轮，二十八天才碰上同一件（round32-2）。 */
+export const HOME_TIP = ([
+  ['适合煮锅热汤', '家里有什么放什么，慢慢炖'], ['适合晒晒被子', '太阳好的话，晒上两三个钟头'], ['适合追两集剧', '攒着没看的那部，今天接着看'], ['适合下两盘棋', '扑克也行，和家里人来两局'],
+  ['适合烤点东西', '红薯、饼干都行，屋里香香的'], ['适合慢慢吃早饭', '豆浆、粥都好，不赶时间'], ['适合拼拼图', '积木、模型也行，坐下来弄一会儿'],
+] as const).map(([t, s]) => ({ t, s }));
 const OUT = /走|逛|约出来|去吃/, MEET = /朋友/, PAY = /去吃|菜场/;
 const WHO: ((w: string) => string)[] = [(w) => `今天冲${w}，${w === '你' ? '' : `${w}的`}大事另挑日子，平常事照常` /* 不提出门：下面那格可能是「缓一缓」（N25-7） */, (w) => `今天冲${w}，大事换一天，平常过日子没影响`, (w) => `今天冲${w}，要紧的事往后放，平常事照做`];
 /** 胎神在哪天天说；怎么避，二十一天说一遍。 */
@@ -213,10 +218,10 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   const slowOnly = !!lead?.slow && !also && !good && !o.yue;
   if (!slowOnly) put(led);
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的，换一件；收拾、清旧东西的两周只说两回，不四天里叫人收拾三回
-  const week = (n + 4) % 7 % 6 || o.preg ? [] : WEEK_TIP.filter((v) => !([[OUT, 'men'], [MEET, 'ren'], [PAY, 'qian']] as [RegExp, Kind][]).some(([re, k]) => re.test(v.t + v.s) && (slow(k) || lead?.k === k)));
+  const wk = Math.floor((n + 4) / 7) * 2 + ((n + 4) % 7 ? 1 : 0), week = (n + 4) % 7 % 6 || o.preg ? undefined : [at<{ readonly t: string; readonly s: string }>(WEEK_TIP, wk), at<{ readonly t: string; readonly s: string }>(HOME_TIP, wk)].find((v) => !([[OUT, 'men'], [MEET, 'ren'], [PAY, 'qian']] as [RegExp, Kind][]).some(([re, k]) => re.test(v.t + v.s) && (slow(k) || lead?.k === k)));
   const p = o.young && !o.sad && !o.preg && !o.yue && !o.shop && (GROWN_TIP.test(x.p.t) || n % 2) ? at(YOUNG_TIP, n) : x.p; // 轮不到他的全换，别的隔天换一件
   const no = !o.shop && !o.yue && (yi.some((v) => p.t.includes(v) || (v === '理发' && p.t.includes('头发'))) /* 前面说了宜理发，不再「也适合理发」 */ || (TIDY.test(p.t) && !tidyDay(d)) || REST.test(p.t + p.s) || TIP_OF.some(([re, k]) => re.test(p.t + p.s) && (slow(k) || lead?.k === k)));
-  const tip = no ? (o.sad ? sadTip(d) : at<{ readonly t: string; readonly s: string }>(week.length ? week : DAY_TIP, week.length ? Math.floor((n + 4) / 7) * 2 + ((n + 4) % 7 ? 1 : 0) : n)) : p;
+  const tip = no ? (o.sad ? sadTip(d) : week ?? at<{ readonly t: string; readonly s: string }>(DAY_TIP, n)) : p;
   const had = parts.length + (slowOnly ? 1 : 0);
   if ((had - bare < 2 && (!o.trip || bare)) || o.yue || o.shop) put(had === bare ? `今天${tip.t}：${tip.s}` : o.yue && !x.yi.length ? tip.s : `${slowOnly ? '今天' : lead?.slow || /生日$/.test(parts[0]) /* 人日那句没说做什么，「也」接不上 */ ? '' : '也'}${tip.t}`);
   if (slowOnly) put(led);
