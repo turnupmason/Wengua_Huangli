@@ -10,6 +10,22 @@ const templates = {
   装修入伙: ['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang'],
   婚嫁: ['nacai', 'anchuang', 'jiaqu'], 建房安葬: ['anzang'], 开业开店: ['kaiye'],
 };
+// 盖章处离最近的字几毫米（按字身算，不算行高的空）；缩进 Letter 要乘 0.94，所以要 4.3 以上。家用版没有盖章处
+const sealGap = () => Math.min(...[...document.querySelectorAll('.print-sheet')].map((p) => {
+  const s = p.querySelector('.ps-seal'); if (!s) return Infinity;
+  const z = p.getBoundingClientRect().width / p.offsetWidth, S = s.getBoundingClientRect(), r = document.createRange(), w = document.createTreeWalker(p, 4); let best = Infinity;
+  for (let n; (n = w.nextNode());) {
+    if (s.contains(n) || n.parentElement.closest('.sr')) continue;
+    const cs = getComputedStyle(n.parentElement), f = parseFloat(cs.fontSize) * z, v = /vertical/.test(cs.writingMode);
+    for (let i = 0; i < n.data.length; i++) {
+      if (!/\S/.test(n.data[i])) continue;
+      r.setStart(n, i); r.setEnd(n, i + 1); const c = r.getBoundingClientRect(); if (!c.width) continue;
+      const x = (c.left + c.right) / 2, y = (c.top + c.bottom) / 2, [l, R, t, b] = v ? [x - f / 2, x + f / 2, c.top, c.bottom] : [c.left, c.right, y - f / 2, y + f / 2];
+      best = Math.min(best, Math.hypot(Math.max(l - S.right, S.left - R, 0), Math.max(t - S.bottom, S.top - b, 0)));
+    }
+  }
+  return best / z / 96 * 25.4;
+}));
 async function check(page, template, home, engine) {
   const tag = [engine, page.viewportSize().width, template, home ? '家用' : '专业'].join('-');
   const panel = (id) => page.locator('#pro-item-' + id);
@@ -69,6 +85,8 @@ async function check(page, template, home, engine) {
   }
   assert.equal((await sheet.innerText()).includes('择日师：某师傅'), !home);
   await fits();
+  const seal = async (style) => { const d = await page.evaluate(sealGap); assert(home || d < Infinity, tag + style + ' 没有盖章处'); assert(d >= 4.3, `${tag} ${style} 盖章处离字只有 ${d.toFixed(1)} 毫米`); };
+  await seal('横排');
   const save = async (style) => {
     if (!out) return;
     const path = out + '/' + tag + '-' + style;
@@ -81,6 +99,7 @@ async function check(page, template, home, engine) {
   assert.equal(!!(await page.locator('.is-mourn').count()), template === '建房安葬');
   assert(await page.locator('.ps-red-body').evaluateAll((els) => els.every((e) => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1)), tag + ' 竖排裁切');
   await fits();
+  await seal('竖排');
   await save('竖排');
   console.log('ok', tag);
 }

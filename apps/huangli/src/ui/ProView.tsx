@@ -2967,7 +2967,10 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
     const put = (k: number) => bs.forEach((b) => b.style.setProperty('--red-k', String(k)));
     // 第五轮 G-04、第六轮 G-60：内容少的从大两档的字起，不再只占半页
     let k = 2, gone = false;
-    const shrink = () => { put((k = 2)); while (over() && k > RED_K_MIN) put((k = Math.max(RED_K_MIN, Math.round((k - 0.05) * 100) / 100))); };
+    const down = () => { put((k = 2)); while (over() && k > RED_K_MIN) put((k = Math.max(RED_K_MIN, Math.round((k - 0.05) * 100) / 100))); return over() ? 0 : k; };
+    // 盖章处左边要空 4 毫米：为这个得缩字的，改把馆址那栏提到框的上沿以上，字能大一点就提
+    const lift = (on: boolean) => bs.forEach((b) => b.classList.toggle('is-lift', on));
+    const shrink = () => { lift(false); const flat = down(); lift(true); if (down() > flat) return; lift(false); put((k = flat || RED_K_MIN)); };
     const fit = () => {
     bs.forEach((b) => b.classList.remove('is-dense'));
     shrink();
