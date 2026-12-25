@@ -198,7 +198,7 @@ export default function HehunTool() {
   const failed = !free && found === false;
   const when = (r: HehunResult) => married || love ? [] : failed
     ? []
-    : [...hehunWhen(r.plan, free ? undefined : found || undefined, free && freeNear !== false ? freeNear : undefined), ...((s) => (s ? [`${s}。`] : []))(hunDownSay(hunDown(r.plan, !free && found ? hunPick(found).shown.slice(0, 3).map((d) => d.date) : freeNear ? [`${freeNear}-28`] : [])))];
+    : [...hehunWhen(r.plan, free ? undefined : found || undefined, free && freeNear !== false ? freeNear : undefined), ...((s) => (s ? [s] : []))(hunDownSay(hunDown(r.plan, !free && found ? hunPick(found).shown.slice(0, 3).map((d) => d.date) : freeNear ? [`${freeNear}-28`] : [])))];
   /** 第十轮 p24-1、p11-1：和「选日子 › 婚嫁」同一份参数（pickArgs），两页同一天才是同一个等级；婚期从两人都能登记那天起（p05-2）。 */
   const hunArgs = (r: HehunResult, f: typeof form) => {
     try { localStorage.setItem(HUN_GZ_KEY, JSON.stringify({ groom: r.male.year, bride: r.female.year })); } catch { /* 存不了：选日子那页只按生肖 */ }
@@ -370,7 +370,7 @@ export default function HehunTool() {
             lines: [...facts.filter((x) => !love || x.v !== '凶').map((x) => `${x.label}${x.v === '吉' || x.v === '凶' ? `（${ROW_SAY[x.v]}）` : ''}：${x.short.replace(/^两人的生日/, '')}`), !love && /相冲|相害|相刑/.test(item('属相合婚')?.short ?? '') && '生肖只看出生年，是合婚里最粗的一层', ...when(res)].filter((x): x is string => !!x),
           };
           /** 复制文字。文字自成一体、带链接（AI 用户 u3）。 */
-          const copyOut = async () => setShared(await copyWords(['八字合婚（问卦•黄历）', out.big, out.sub, ...out.lines, ...(love || married ? [] : ['具体哪一天，还要按两人的生日一天天挑']), `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/hehun`].join('\n')));
+          const copyOut = async () => setShared(await copyWords(['八字合婚（问卦•黄历）', out.big, out.sub, ...out.lines, ...(love || married || out.lines.some((l) => l.startsWith('最近宜婚的日子')) /* 已经按两人生日挑出日子的，不说「还要挑」 */ ? [] : ['具体哪一天，还要按两人的生日一天天挑']), `（${CARD_NOTE}）` /* 和分享图底同一句 */, `${shareBase()}#/tuisuan/hehun`].join('\n')));
           const notes = [
             // fix16 E-21：两人生日一样多半是填错了，先问一句，照常算
             ran.md === ran.fd && `男方、女方填的出生日期一样（${Number(ran.md.slice(0, 4))}年${Number(ran.md.slice(5, 7))}月${Number(ran.md.slice(8, 10))}日），请看看是不是填错了；确实同一天生的，结果照常。`,
