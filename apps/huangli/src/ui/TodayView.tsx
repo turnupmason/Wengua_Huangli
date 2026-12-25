@@ -175,7 +175,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   // 第十轮复测 p15-N1、p23-N2：还没满月的那格不算；p28-N1、p21-N5：等级取到一天就按这一套排，不先画一排「大凶」再换掉
   const live = shown.filter((id) => !early(id) && !settled(id));
   const allOff = live.length > 0 && live.every(off);
-  const soon = useSoon(date, allOff ? live.filter((id) => !DATED[id]) : []);
+  const soon = useSoon(date < today ? today : date /* 翻看过去的日子，也从今天往后找 */, allOff ? live.filter((id) => !DATED[id]) : []);
   const goodDay = soon.at;
   // 次序固定（r02-4：天天按好坏重排，找不着「理发」）：宝宝的、定了的、上次点的、隔够了该再办的在前，其余照他排的
   const at = lastEvent();
