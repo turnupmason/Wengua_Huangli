@@ -3,7 +3,7 @@
  * 头一个对上的算；eventSearch.ts 在对事项之前先问这里。说法都是平常话，去处都是现成的页面。
  */
 import { CALENDAR_ONLY } from './flags';
-import type { EventId } from './almanacShared';
+import { inChina, type EventId } from './almanacShared';
 import years from './lunarYears.json';
 import { kaigongSay } from './nearBest';
 
@@ -120,6 +120,15 @@ const NIAN = /过大?年|春节|新年|新春|除夕|大?年三十|三十晚上?
 const NIAN_REST = /安排|怎么|如何|拜|神|祖先|祭|祖|办|买|置|备|准|要|做|什么|哪些?|天|几号|是|的|吃|礼仪|规矩|习俗|日子|时间|今年|明年|注意|事项|过|好|去|在|[，。？?、\s]/g;
 const GUONIAN: Go = { href: '#/guonian', label: '过年安排：腊八到元宵哪天做什么' };
 const NUM = '一二三四五六七八九十';
+/** 不回家、在国外过年的（N34、r08、N36：那张单子一直没看见）：直接到「一周做一件」。人在国内的，去掉寄东西、时差那几件（solo=1）。 */
+const YEAR = '过(?:大|新|个)?年|春节|新年|除夕|年夜饭', FAR = '国外|海外|异国|外国|他乡|在外|留学|不回[家国去]|没回[家国去]|回不[了去]|(?:自己)?一个人|独自|英国|美国|加拿大|澳洲|澳大利亚|新西兰|日本|韩国|新加坡|欧洲|德国|法国|伦敦|纽约|洛杉矶|多伦多|温哥华|悉尼|墨尔本|东京';
+const AWAY = new RegExp(`(?:${FAR})[^，。]{0,3}(?:${YEAR})|(?:${YEAR})[^，。]{0,3}(?:${FAR})`);
+const weekly = (): Go => (inChina() ? { href: '#/guonian?solo=1', label: '一个人过年：一周做一件' } : { href: '#/guonian', label: '在国外过年：一周做一件' });
+export function away(q: string, now: Date): Asked | null {
+  if (!AWAY.test(q) || /机票|车票|搬家|结婚|旅游|旅行/.test(q)) return null;
+  const eve = nextLunarDay(now, 12, 30);
+  return { say: `${eve ? `除夕是${eve.slice(0, 4)}年${md(eve)}。` : ''}${inChina() ? '年夜饭吃什么、几天的菜、跟家里几点视频，一周做一件，做完点掉。' : '年夜饭约谁、寄东西回家、和家里几点视频，一周做一件，做完点掉。'}`, go: [weekly()] };
+}
 function nian(q: string, now: Date): Asked | null {
   const said = q.match(NIAN);
   if (!said || q.replace(NIAN, '').replace(NIAN_REST, '')) return null;
@@ -129,13 +138,13 @@ function nian(q: string, now: Date): Asked | null {
   const at = nextLunarDay(now, m, d), name = k ? `正月初${k[1]}${k[2]}` : n ? `腊月廿${n[1]}` : eve ? '除夕' : '大年初一';
   return {
     say: `${at ? `${name}是${at.slice(0, 4)}年${md(at)}。` : ''}${eve ? '贴春联、拜祖先、吃团年饭，都照这天办，不用另挑。' : /年货/.test(q) ? '办年货不用挑日子，除夕前买齐就好。' : /拜年/.test(q) ? '拜年从初一起，不用另挑。' : '哪天拜、哪天做什么照老习俗，不用另挑。'}`,
-    go: [GUONIAN, ...(at ? [{ href: `#/today?d=${at}`, label: `${name}那天的宜忌和时辰` }] : [])],
+    go: [inChina() ? GUONIAN : weekly() /* 人在国外的，搜「过年」「除夕」一眼看到那张单子（r32） */, ...(at ? [{ href: `#/today?d=${at}`, label: `${name}那天的宜忌和时辰` }] : [])],
   };
 }
 
 export function askSearch(q: string, now: Date): Asked | null {
   if (KAIGONG.test(q)) return { say: kaigongSay(iso(now)), go: [GUONIAN], hits: [{ id: 'kaiye', note: '初四到初八里先挑哪天', said: '年后开工' }] };
-  const y = nian(q, now);
+  const y = away(q, now) ?? nian(q, now);
   if (y) return y;
   const hit = ASK.find(([re]) => re.test(q));
   if (hit) return hit[1](q, now);

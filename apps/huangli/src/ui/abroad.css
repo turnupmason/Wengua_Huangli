@@ -1,0 +1,17 @@
+/* 在国外过年，一周做一件（AbroadYear.tsx，按需加载）。字号、颜色用全站变量，只写和家里日子那套不一样的。 */
+.app .abroad > h2 { font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); } /* 最大的是这周要做的那件，卡名只当标签 */
+.abroad > h4 { margin: 6px 0 -6px; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
+.abroad-now { display: grid; gap: 10px; justify-items: start; }
+.app .abroad-now > h3 { font: 600 var(--fs-xl) / 1.4 var(--hd); }
+.abroad-now > .home-acts { width: 100%; margin-top: 6px; }
+.app .abroad-now > .home-acts > button { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); }
+.abroad-did { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; border-radius: 10px; background: var(--rule); }
+.abroad-did > button, .abroad-eve button.dj-inline { flex: none; min-width: 44px; min-height: 44px; }
+.abroad-eve { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 12px 0; border-block: 1px solid var(--rule); }
+.abroad-eve > p:first-child { display: grid; }
+.abroad .guonian-day > time { color: var(--mo-3); font-size: var(--fs-sm); }
+.app .abroad .home-open > .guonian-day { display: flex; flex: 1; align-items: baseline; }
+.abroad s { color: var(--mo-3); }
+.app .abroad > .home-rows li { padding: 2px 0; } /* 一行一件，整行 48 高，不用再留上下空 */
+.abroad-off > button { min-height: 44px; padding: 0; color: var(--mo-3); font-size: var(--fs-sm); }
+.app .guonian .home-rows li:has(> .home-open) { grid-template-columns: minmax(0, 1fr); } /* 过年安排页原来给「细看」留的第二格是空的，箭头缩进了一截 */
