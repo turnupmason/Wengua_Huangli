@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { docsFiles } from './scripts/docsFiles';
 import { MAX_DAY, MIN_DAY, RULESET_TAG, WHERE_KEY } from './src/domain/almanacShared';
 
@@ -502,7 +503,7 @@ const swAssets: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets],
+  plugins: [react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
