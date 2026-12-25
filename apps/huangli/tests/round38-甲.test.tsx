@@ -85,7 +85,7 @@ describe('首句引了哪一格，那一格换一句（N03f-3）', () => {
 describe('交小寒那天（10-L、r14-7）', () => {
   it('傍晚说「才到小寒，今天不用挑钟点」；白天只说结论，几点交节在点开的说明里（第三十三批 H4）', async () => {
     at('2027-01-05T19:30'); expect(Z((await see('#/today', { tag: 'e' })).el.querySelector('.leaf-hours')?.textContent)).toMatch(/今晚 ?22:10 ?才到小寒，今天不用挑钟点/);
-    at('2027-01-05T10:10'); expect(Z((await see('#/today', { tag: 'd' })).el.querySelector('.leaf-hours')?.textContent)).toMatch(/^今天白天没有推荐的时辰，照原来的时间就行/);
+    at('2027-01-05T10:10'); expect(Z((await see('#/today', { tag: 'd' })).el.querySelector('.leaf-hours')?.textContent)).toMatch(/^今天白天没有推荐的时辰（22:10 ?才交小寒），照原来的时间就行/);
   }, 90000);
 });
 
