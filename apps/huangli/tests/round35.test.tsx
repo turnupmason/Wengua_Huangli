@@ -31,7 +31,7 @@ it('版面照会员的排：确认了的，或正在核对、上次是会员的�
 
 it('上次是会员的，核对时推算首页不先写「免费几次」', () => {
   const home = () => { const x = render(<DianjiView hash="#/tuisuan" entitlement="checking" onRetryEntitlement={() => {}} />), t = x.container.textContent!; x.unmount(); return t; };
-  expect(home()).toMatch(/八字合婚免费 1 次/);
+  expect(home()).toMatch(/八字合婚看两人合不合得来免费 1 次/);
   localStorage.setItem('huangli.ent.last', 'member');
   expect(home()).toMatch(/八字合婚看两人/);
   expect(home()).not.toMatch(/免费/);
