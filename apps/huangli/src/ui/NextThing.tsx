@@ -372,7 +372,7 @@ function DoneCard({ item: { name, date, event, sang }, today, say, away, focus, 
       {event === 'kaoshi' && !SCHOOL.test(name) && !score && <NextExam name={name} />}
       {event === 'chuxing' && name !== '返程' && <TripNext date={date} today={today} />}
       {event === 'chuxing' && name === '返程' && <TripNext date={trips().filter((x) => x.date <= date).at(-1)?.date ?? date} today={today} />}
-      {(/约会|相亲/.test(name) ? !!closeTa() : LOVE.test(name) && answerOf({ name, date }) === 'ok' /* 「再等等」的不问哪天在一起 */) && <Together name={closeTa()?.name ?? 'TA'} today={today} />}
+      {(/约会|相亲/.test(name) ? !!closeTa() : LOVE.test(name) && answerOf({ name, date }) === 'ok' /* 「再等等」的不问哪天在一起 */) && <Together name={closeTa()?.name ?? 'TA'} today={today} since={LOVE.test(name) ? date : undefined} />}
       {kid ? <NextSteps name={name} date={kid} today={today} chain="baby" /> : <NextSteps name={name} date={date} today={today} event={event} />}
       {baby && <BabyAsk />}
       {!sang && !kid && !temple && event !== 'qiyue' /* 签完约接的是付款、交房，不接理发、约人（N30-5） */ && (VAX.test(name) || !isCare(name, event)) && <NextFew today={today} event={event} />}
@@ -801,7 +801,7 @@ export function LineMore({ items, today, done = '' }: { items: LineItem[]; today
       {rest.map((x) => (
         <li key={x.key} className={`next-thing${x.sang ? ' is-sang' : ''}${x.guest ? ' is-guest' : ''}`}>
           {/* 只有一件的，上面那一行已经说了名字和日期 */}
-          {!(items.length + asked.length === 1 && x.date === today && x.hash.startsWith('#/today')) /* 就在那一天，点了不动（N29e-2） */ && <a href={x.hash}>{items.length + asked.length > 1 ? <><b>{tidyUser(x.run ? x.say! : leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b> <span className="nobr">{!x.run && <small>{tidy(when(x.date, today))}</small>}<span className="go" aria-hidden="true"> ›</span></span></> : <>{x.hash.startsWith('#/wode?fu') ? '约了哪天，记一下' : x.hash.startsWith('#/wode') ? '看家里的日子' : '看那一天'}<span className="go" aria-hidden="true"> ›</span></>}</a>}
+          {!(items.length + asked.length === 1 && x.date === today && x.hash.startsWith('#/today')) /* 就在那一天，点了不动（N29e-2） */ && <a href={x.hash}>{items.length + asked.length > 1 ? <><b>{tidyUser(x.run ? x.say! : x.name === '返程' && items.some((v) => v.event === 'chuxing' && v.name !== '返程' && v.date >= today && v.date < x.date) ? '返程' /* 人还没出发，不倒数回来 */ : leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b> <span className="nobr">{!x.run && <small>{tidy(when(x.date, today))}</small>}<span className="go" aria-hidden="true"> ›</span></span></> : <>{x.hash.startsWith('#/wode?fu') ? '约了哪天，记一下' : x.hash.startsWith('#/wode') ? '看家里的日子' : '看那一天'}<span className="go" aria-hidden="true"> ›</span></>}</a>}
           {RESULT.test(x.name) && !x.event && x.date <= today && <PassAsk item={{ ...x, of: x.name }} today={today} />}
           {x.note ? <p>{tidyUser(/。$/.test(x.note) ? x.note : `${x.note}。`)}</p> : x.date === today && /在一起/.test(x.name) && <p>{tidy('一起吃顿饭，拍张照。发给 TA 的图在下面「今天对你」那块里。') /* 点开是空的（r04f-4） */}</p>}
           {x.todo && <p>{tidy(`${x.todo}。整张单子在过年安排里。`)}</p>}

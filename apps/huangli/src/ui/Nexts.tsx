@@ -136,13 +136,14 @@ const TOGETHER = 'together';
 /** 和 TA 在一起的日子（r04）：满百天、每年那天提前说。记过、说不用的不再问。 */
 /** once：首页上问头一天，没理的隔三天再问一回就收（r01d-3：还没在一起，回回问；05h-2：错过一眼就没了）；约会办完那张卡照问。 */
 const KIN = /[爸妈爹娘爷奶姥舅姨姑叔伯婶嫂哥弟姐妹]|外公|外婆|公公|婆婆|儿子|女儿|闺蜜|朋友|同事|同学|老板|领导|老师/;
-export function Together({ name, today = nowClock().day, once }: { name: string; today?: string; once?: boolean }) {
+/** since：表白成了那天，不问「是不是对象」，日子替他填好 */
+export function Together({ name, today = nowClock().day, once, since }: { name: string; today?: string; once?: boolean; since?: string }) {
   const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || (once && !twice(TOGETHER, today)) || (KIN.test(name) && !isMate(name)) || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
   // 老公、老婆问结婚是哪天（N23f-4）
   const home = atHome(name);
   // 叫得出是对象的直接问哪天在一起；光一个名字的先问是不是，同事、朋友不尴尬（N09f-4、N17f-5）
-  const [sure, setSure] = useState(() => home || isMate(name));
-  const [d, setD] = useState(''), [said, setSaid] = useState(''), hund = d && !home ? plus(d, 99) : '';
+  const [sure, setSure] = useState(() => home || !!since || isMate(name));
+  const [d, setD] = useState(since ?? ''), [said, setSaid] = useState(''), hund = d && !home ? plus(d, 99) : '';
   useEffect(() => { if (st === 'ask') sawTwice(TOGETHER, today); }, [st]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}{!hasNativeBridge() && <KeepNote />}</div>;
   if (st === 'off') return null;

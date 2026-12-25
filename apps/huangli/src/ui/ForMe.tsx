@@ -184,6 +184,7 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
   const old = `${Number(today.slice(0, 4)) - 16}${today.slice(4)}`; // 不到 16 岁的孩子只看和人、出门，句子是对大人说的，只给词和原文
   const all: Who[] = !member ? [me] : [...adults(jia), ...(jia.kids ?? []).filter((k) => ISO.test(k.birth) && k.birth <= today).map((k) => ({ name: k.name?.trim() || '宝宝', birth: k.birth }))];
   const mate = adults(jia).find((x) => x.birth !== me.birth && ISO.test(x.birth)); // 两口子并排看（r15h 要什么）：哪天两个人都顺，不用来回点
+  const seen = useRef(!/[?&]two=1/.test(location.hash)); // 从周四那条提醒点进来的，直接滚到这张表
   const [two, setTwo] = useState(() => !!mate && /[?&]two=1/.test(location.hash));
   const b2 = useDays(two ? mate?.birth : undefined, today, 8, jia).days, a2 = useDays(two ? me.birth : undefined, today, 8, jia).days;
   const [i, setI] = useState(0);
@@ -195,7 +196,7 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
   const days = member ? got : got?.slice(1); // 免费：明天起 7 天
   const word = (d: Day, k: Kind) => d.items.find((x) => x.kind === k)!.word;
   return (
-    <div className="fm-30">
+    <div className="fm-30" ref={(e) => { if (e && two && !seen.current) { seen.current = true; e.scrollIntoView?.({ block: 'center' }); } }}>
       {(all.length > 1 || mate) && <p>{all.map((w, n) => <button key={w.name + w.birth} type="button" aria-pressed={!two && n === i} onClick={() => { setI(n); setAt(''); setTwo(false); }}>{w.name}</button>)}{mate && <button type="button" aria-pressed={two} onClick={() => setTwo(true)}>两个人</button>}</p>}
       {two && mate && !failed ? (
         <table aria-busy={!a2 || !b2}>

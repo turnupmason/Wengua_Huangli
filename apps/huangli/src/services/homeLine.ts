@@ -381,6 +381,9 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
 export function lineOf(xs: LineItem[], today: string): { say: string; date: string; first: LineItem; more: number; soon?: string } | null {
   const a = xs[0];
   if (!a) return null;
+  // 人还没出发，不倒数返程，只写哪天回来（25h-6）
+  const back = a.event === 'chuxing' && a.name !== '返程' ? xs.find((x) => x.name === '返程' && x.date > a.date) : undefined;
+  if (back && xs.length === 2) return { say: leftSay(a.name, daysTo(a.date, today)), date: a.date, first: a, more: 1, soon: `${Number(back.date.slice(5, 7))}月${Number(back.date.slice(8))}日返程` };
   const bigSay = ((x) => (x && !isSecret(x.name, x.event) ? leftSay(x.name, daysTo(x.date, today), x.sang || x.is) : undefined))(xs.find((x) => x.big && x.date !== a.date));
   if (a.ask) return { say: a.name, date: '', first: a, more: xs.length - 1, soon: bigSay };
   const same = xs.filter((x) => !x.ask && x.date === a.date && x.sang === a.sang);
