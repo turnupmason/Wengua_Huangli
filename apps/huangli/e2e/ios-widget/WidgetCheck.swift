@@ -25,7 +25,7 @@ final class WidgetCheck: XCTestCase {
     /// 桌面上没有哪一行截成「…」。
     func whole(_ name: String) {
         guard let image = XCUIScreen.main.screenshot().image.cgImage else { return }
-        XCTAssertEqual(Self.cut(image), [], "\(name)：有字没写完")
+        XCTAssertEqual(Self.cut(image).filter { !$0.contains("Apple Intelligence") } /* 系统自己那条通知 */, [], "\(name)：有字没写完")
     }
     /// 先拿一张真截过字的（商店图第一版）试认字灵不灵：认不出来，后面全绿也不作数。
     func test0Eyes() throws {
@@ -293,6 +293,21 @@ final class WidgetCheck: XCTestCase {
         sleep(5)
         shot("44-锁屏")
         whole("44-锁屏")
+    }
+
+    /// 每天那条到了，锁屏上标题写不写得完（通知要先允许过，test1Remind）。开页脚本把它定在三分钟后。
+    func test9Title() {
+        launch()
+        sleep(25)
+        shot("45-锁屏标题-App")
+        XCUIDevice.shared.press(.home)
+        let lock = NSSelectorFromString("pressLockButton")
+        XCUIDevice.shared.perform(lock)
+        sleep(200)
+        XCUIDevice.shared.perform(lock)
+        sleep(4)
+        shot("45-锁屏标题")
+        whole("45-锁屏标题")
     }
 
     /// 系统深色（工作流边跑边切，测试一开头会把外观改回浅色）：桌面两页，再点开 App。

@@ -203,6 +203,9 @@ export function peekLeaf(date: string): AlmanacLeafData | null {
     Array.isArray(value.yi) && Array.isArray(value.ji) ? value : null;
 }
 
+/** 存过的里头离这天最近的一天：没网时今天的取不到，先给这一天。 */
+export const keptNear = (date: string): string | undefined => Object.keys(kept(LEAF_KEY)).filter((k) => k.startsWith(ruleKey(''))).map((k) => k.slice(-10)).filter((d) => d !== date && storedLeaf(d))
+  .sort((a, b) => Math.abs(Date.parse(a) - Date.parse(date)) - Math.abs(Date.parse(b) - Date.parse(date)))[0];
 const storedLeaf = (date: string) => ofDay(kept<AlmanacLeafData>(LEAF_KEY)[ruleKey(date)], date);
 
 // 已到达的官网快照首帧即可读。时辰、常看按确切时区匹配，未覆盖的时区仍从对应接口取。

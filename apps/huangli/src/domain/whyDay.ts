@@ -14,7 +14,7 @@ export const laoSay = (ji: string[], lunar: string, day: string, /** 这天理�
   ...(laoJi(ji) === '月忌' ? [`月忌是每月初五、十四、廿三，${day}${lunar.slice(-2)}；老说法这三天不办搬家、结婚、开业这类大事，${cut ? '看病不在内' : '理发、看病不在内'}`] : []),
   ...(ji.includes('杨公忌日') ? [`杨公忌一年十三天，${day}是其中一天；老说法不办搬家、结婚、动土这类大事，平常过日子不管`] : []),
 ];
-export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; tip?: DayTip; off?: boolean; /** 首句原话：宜哪几件，先答这几件（N36-J） */ lead?: string; /** 他正在看的那件事：叫法和这天的等级（N19f-2）；不好的不说（N23g-1） */ ask?: { name: string; tier: string }; /** 理发页那条原因，两处同一句（N03-23）；没取到用撕页带的 */ hair?: string; /** 前面刚问过的那一问（whyAsk）：同一件事不再从头说 */ q?: string } = {}): string {
+export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianchu' | 'huangHei' | 'ji' | 'chong'> & Partial<Pick<AlmanacLeafData, 'smallWhy'>>, day: string, tiers: AlmanacLeafData['tiers'], o: { me?: string; tip?: DayTip; /** 首句那件小事不是照书排的：叫法，去掉「适合」 */ small?: string; off?: boolean; /** 首句原话：宜哪几件，先答这几件（N36-J） */ lead?: string; /** 他正在看的那件事：叫法和这天的等级（N19f-2）；不好的不说（N23g-1） */ ask?: { name: string; tier: string }; /** 理发页那条原因，两处同一句（N03-23）；没取到用撕页带的 */ hair?: string; /** 前面刚问过的那一问（whyAsk）：同一件事不再从头说 */ q?: string } = {}): string {
   const out: string[] = [];
   const said = (o.lead ?? '').split('大事')[0], named = [...NICE.keys()].filter((l) => said.includes(l) && /吉/.test(tiers?.[NICE.get(l)!] ?? '')).sort((a, b) => said.indexOf(a) - said.indexOf(b));
   // 首句没说「还能办」的，别的吉的大事一起说；说了的，放在后面单说为什么还能办。叫法只用首句那几样（安床、买房不举）
@@ -48,6 +48,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   }
   const tip = o.tip && (!o.lead || o.lead.includes(o.tip.t.replace('适合', ''))) ? o.tip : undefined;
   if (tip?.book) out.push(`「${tip.t.replace('适合', '')}」照的是《${tip.book}》${day}宜「${tip.q}」`);
+  else if (o.small && o.lead?.includes(o.small)) out.push(`「${o.small}」是平常小事，不是书上排的，哪天做都行`); // N36-C：点开得说凭什么
   else if (tip && f.jianchu !== '破') out.push(`${day}是${f.jianchu}日，${JIANCHU_SAY[f.jianchu]?.split(/[，。]/)[0] ?? ''}，所以说${tip.t}`);
   return `${out.join('。')}。${eve ? '' /* 那一问答的就是「近处走动、上班不管」 */ : '上班、平常出门照常。'}`;
 }

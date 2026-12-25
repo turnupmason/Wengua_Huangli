@@ -292,3 +292,21 @@ it('往下滑过以后，上面的块晚到变高：看着的那一行留在原�
     window.dispatchEvent(new Event('touchstart')); top += 30; fire(); expect(moved).toEqual([48]);
   } finally { vi.unstubAllGlobals(); doc.elementFromPoint = was; window.scrollY = y0; await setup(); }
 });
+
+describe('宜忌「展开全部」（主线追加）', () => {
+  it('点开后多出来的接在钮下面，钮还是那一颗、前几件还在它上面，忌栏次序照书；再点收回', async () => {
+    at('2026-12-24T10:00');
+    store({ jia: '没填' }); history.replaceState(null, '', '#/today');
+    const el = render(<App />).container; await settle(el);
+    for (const k of ['is-yi', 'is-ji']) {
+      const box = el.querySelector(`.leaf-yiji .${k}`)!, b = box.querySelector<HTMLButtonElement>('.leaf-more[aria-expanded]')!, names = () => [...box.querySelectorAll('li a')].map((x) => Z(x.textContent)), n = names().length, was = box.textContent;
+      const above = () => [...box.querySelectorAll('li a')].filter((x) => x.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).length;
+      fireEvent.click(b); await tick(50);
+      expect(box.querySelector('.leaf-more[aria-expanded]')).toBe(b); expect(b.textContent).toBe('收起');
+      expect(above()).toBe(n); expect(names().length).toBeGreaterThan(n);
+      fireEvent.click(b); await tick(50);
+      expect(box.textContent).toBe(was);
+    }
+  }, 60000);
+  it('不用 <wbr>：iPhone 上折行处的字会画两遍（tidy.tsx 开头）', () => { expect(readFileSync('src/ui/AlmanacLeaf.tsx', 'utf8')).not.toContain('<wbr'); });
+});

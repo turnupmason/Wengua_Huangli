@@ -641,7 +641,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 }
 
 /* 弱网时先留出宜忌的位置，避免分享和时辰短暂进入首屏。 */
-.today-main .leaf:is(.is-loading, .is-empty) { min-height: min(100svh, 48rem); } /* D19：出错时也占住位置，恢复后不把下面整页往下推 */
+.today-main .leaf.is-loading { min-height: min(100svh, 48rem); } /* 没连上的不占：一大张白的，定好的日子、明天都推到看不见 */
 .today-quick[aria-busy="true"] .is-often:not(:has(b))::after { content: ''; display: inline-block; width: calc(1.5em + 14px); font-size: var(--fs-xs); }
 .leaf-hours-space { min-height: 38px; margin: 0; }
 /* ---------- 界面会话 2026-12-12：今日卡片对齐、大字号顶栏 ---------- */
@@ -1105,7 +1105,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 /* 第十轮复测 p04-N3、p13-N6：宜忌的词能点；这几条原来只在今日页的样式里，直接打开选日子时变成浏览器默认的蓝下划线 */
 .app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.app .leaf .leaf-ji-lead.is-big { margin-top: 4px; font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
+.app .leaf .leaf-ji-lead.is-big { margin: 4px 10px 0 0; /* 右边和卡片里别的字留一样宽（r35h） */ font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
 .app-fs-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */

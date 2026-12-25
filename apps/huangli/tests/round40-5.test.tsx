@@ -320,11 +320,11 @@ describe('同一条只响一回（r31h-1）', () => {
     expect(rang.filter((x, i) => rang.slice(0, i).some((y) => same(y, x))).map((x) => `${x.at} ${x.title}`)).toEqual([]);
   }, 300_000);
   it('关机过了点、手机里还排着的：不取消、不往后挪一回；一分钟里就响的也不动', async () => {
-    const base = { id: 7, title: '离除夕还有 35 天', body: '…', extra: { hash: '#/guonian', wait: ['2027-01-01|#/guonian'] } };
+    const base = { id: 7, title: '离除夕还有 34 天', body: '…', extra: { hash: '#/guonian', wait: ['2027-01-02|#/guonian'] } };
     const run = async (now: string, at: string) => { localStorage.clear(); localStorage.setItem('huangli.remind.v1', JSON.stringify({ fest: true })); vi.setSystemTime(new Date(now)); phone.notices = [{ ...base, schedule: { at: new Date(at) } }] as never; await syncRemind(); return phone.notices.filter((x) => /离除夕/.test(x.title)).map((x) => `${local(new Date(x.schedule.at))} ${x.title}`); };
-    expect(await run('2027-01-01T12:00', '2027-01-01T10:00')).toEqual(['2027-01-01T10:00 离除夕还有 35 天']);
-    expect(await run('2027-01-01T09:59:40', '2027-01-01T10:00')).toEqual(['2027-01-01T10:00 离除夕还有 35 天']);
-    expect(await run('2027-01-01T08:00', '2027-01-01T10:00')).toHaveLength(1);
+    expect(await run('2027-01-02T12:00', '2027-01-02T10:00')).toEqual(['2027-01-02T10:00 离除夕还有 34 天']);
+    expect(await run('2027-01-02T09:59:40', '2027-01-02T10:00')).toEqual(['2027-01-02T10:00 离除夕还有 34 天']);
+    expect(await run('2027-01-02T08:00', '2027-01-02T10:00')).toHaveLength(1);
   }, 60_000);
 });
 

@@ -1,39 +1,18 @@
-/**
- * 「回到刚才」「撤回」放在哪（ui/Feel.tsx）：底栏往上长出不透明的一条，钮只在那一条的右边，底下的字和按钮不和它叠在一起；
- * 那一条的上沿落在两行中间，不切半行字、半颗按钮（十来个人报过浮钮盖住要点的东西）。
- */
-export interface Box { left: number; top: number; right: number; bottom: number }
+/** 底栏上面冒出来的那一句（ui/Feel.tsx）放在哪、现在能不能出。 */
+const MINE = '.feel-box, .app-tabbar, .app-skip, .sr, script, style';
+/** 贴着屏幕底的几条：保存、完成、没能存下来、一周没来。在的时候不给「回到刚才」。 */
+const BARS = '.alm-jia[open] .alm-jia-bar, .alm-pick-done, .today-often-bar, .pro-toast, .keep-tip';
 
-/** 那一条的上沿：从 from 往上退到两行中间。退了 most 还落不进（碰上一大张图）是 NaN。 */
-export function shelfTop(boxes: Box[], from: number, most = 64): number {
-  let top = from;
-  for (let cut; (cut = boxes.filter((b) => b.top < top - 1 && b.bottom > top + 1)).length;) top = Math.min(...cut.map((b) => b.top));
-  return from - top > most ? NaN : top;
-}
-
-const TAP = 'button, a, summary, label, [role=button]', WHOLE = 'input, select, textarea, img, svg, canvas', MINE = '.feel-box, .app-tabbar, .app-skip, .sr, script, style';
-/** 屏上 top 到 bottom 这一段里看得见的每行字、每颗按钮。没边没底色的、比两行还高的（整张卡能点的）另按里面的字算。 */
-export function boxesIn(root: Element, top: number, bottom: number): Box[] {
-  const out: Box[] = [], range = document.createRange();
-  // 收进省略号、横着滑出去的字不算：只留裁剩看得见的
-  const cut = (r: Box, c: Box): Box => ({ left: Math.max(r.left, c.left), top: Math.max(r.top, c.top), right: Math.min(r.right, c.right), bottom: Math.min(r.bottom, c.bottom) });
-  const hit = (r: Box) => r.bottom > r.top && r.right - r.left > 1;
-  const walk = (el: Element, clip: Box) => {
-    const shut = el instanceof HTMLDetailsElement && !el.open;
-    for (const n of el.childNodes) {
-      if (n instanceof Text) { if (n.data.trim()) { range.selectNodeContents(n); out.push(...[...range.getClientRects?.() ?? []].map((r) => cut(r, clip)).filter(hit)); } continue; }
-      if (!(n instanceof Element) || n.matches(MINE) || (shut && n.tagName !== 'SUMMARY')) continue;
-      const at = n.getBoundingClientRect(), r = cut(at, clip);
-      if (at.width && !hit(r)) continue;
-      const s = getComputedStyle(n);
-      if (s.visibility === 'hidden' || s.display === 'none' || (s.display !== 'contents' && !hit(r))) continue;
-      const box = n.matches(WHOLE) || (n.matches(TAP) && at.height <= 64 && (s.borderBottomWidth !== '0px' || s.backgroundColor !== 'rgba(0, 0, 0, 0)'));
-      if (box) out.push(r); else walk(n, s.overflow === 'visible' || s.display === 'contents' ? clip : r);
-    }
-  };
-  walk(root, { left: 0, right: innerWidth, top, bottom });
-  return out;
-}
+/** 一颗颗的钮和字、要填的格子、月历和时辰的格子；整行的单子两边还点得到，不算。 */
+const solid = (e: Element, x: number, y: number) => {
+  const t = e.closest('button, a, summary, label, [role=button], input, select, textarea, .is-tap > li');
+  if (!t || t.closest(MINE)) return false;
+  const k = t.getBoundingClientRect(), s = getComputedStyle(t);
+  if (k.left > x || k.right < x || k.top > y || k.bottom < y) return false; // 整行都点得到的，框不在这儿
+  return k.width < innerWidth * 0.6 || t.matches('input, select, textarea') || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (s.borderTopWidth !== '0px' && s.borderBottomWidth !== '0px');
+};
+/** 这颗底下空着：没有要点的，也没有别的条。 */
+export const clear = (r: DOMRect) => !document.querySelector(BARS) && ![0, 0.25, 0.5, 0.75, 1].some((w) => [0, 0.5, 1].some((h) => { const x = r.left + r.width * w, y = r.top + r.height * h; return document.elementsFromPoint?.(x, y).some((e) => solid(e, x, y)); }));
 
 /** 这一点上最近的一层浮条、弹层：贴着屏幕底的（fixed，或带 bottom 的 sticky）都算，不列名字。 */
 const barAt = (x: number, y: number): Element | undefined => {

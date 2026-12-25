@@ -43,7 +43,9 @@ export const BIG4 = ['搬家入宅', '签约交易', '开业开张', '订婚定�
 export const bigLeft = (x: Pick<DigestDay, 'yi' | 'ok'> & { bad?: boolean }): string[] | undefined => (!x.bad && x.yi.length ? undefined : x.ok ?? []);
 const plusOne = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 /** 每天那句都按当天写（「今天是入职的日子」「明天签约」），前一晚说、翻到别的日子看的，换成那天的叫法。 */
-export const onDay = (s: string, day: string) => (day === '今天' ? s : s.replace(/去年今天|今天|明天/g, (x) => (x === '去年今天' ? '去年这天' /* 「去年明天在做什么」 */ : x === '今天' ? day : day === '明天' ? '后天' : '第二天')));
+export const onDay = (s: string, day: string) => (day === '今天' ? s : s.replace(/去年今天|今天|明天/g, (x) => (x === '去年今天' ? '去年这天' /* 「去年明天在做什么」 */ : x === '今天' ? day : day === '明天' ? '后天' : '第二天'))
+  .replace(/(后天[^，。]*成绩)，查分要用的账号先找出来/, '$1') /* 前一天自己会说，不连着说（L01-X） */
+  .replace(/(明天[^，。]*成绩)，一时刷不出来别急，过一会儿再看/, '$1，查分要用的账号先找出来') /* 前一晚还没到刷的时候 */);
 /**
  * 填了「我家」的，把每天一句里按我家不算吉的事去掉（第十轮复测 p16-N1：今日页、选日子按我家是「平」，提醒、小组件不能还写宜搬家）；小事按我家是凶的，换成平常事。
  * tier：这天这件事（显示名）按我家合看的等级；没取到的给 undefined，照原样。

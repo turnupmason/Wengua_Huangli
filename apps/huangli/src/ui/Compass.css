@@ -49,7 +49,7 @@
 .luo-tip { min-height: 3.2em; font-size: var(--fs-sm); color: var(--mo-3); } /* 读数一会儿稳一会儿不稳，留着两行的地方，框不忽高忽低 */
 
 @media screen and (prefers-color-scheme: dark) { .luo { --lac: #121917; --gold: #c9a86a; } }
-@media (max-height: 640px) {
+@media (max-height: 680px) {
   .luo .acct-body { gap: 8px; }
   .luo-dial { width: min(100%, 288px); }
   .luo-foot { gap: 8px; }

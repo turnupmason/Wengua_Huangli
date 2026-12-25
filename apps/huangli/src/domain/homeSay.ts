@@ -41,8 +41,8 @@ export interface Home {
   sad?: (d: string) => boolean;
   /** 过世一年以内（services/family.ts mournYear）：元旦只说放假 */
   year?: (d: string) => boolean;
-  /** 看病、手术当天已经办完了：那天首句一直是「好好歇着」，不接家里的小活、记账（r10h-3）。 */
-  rested?: (d: string) => boolean;
+  /** 考试、看病、不写名字的事当天已经办完了：那天首句一直是「好好歇着」「好好放松」，不接家里的小活、记账（r10h-3）。 */
+  rested?: (d: string) => string;
   /** 当地放假：街上冷清，店里的事也歇一天。 */
   /** 当天就办完了的那件（理发、约饭这类小事不算）。 */
   fin?: (d: string) => { event?: EventId } | undefined;
@@ -69,7 +69,7 @@ export const notMyZao = (h: Home | undefined, lunar: string) => !!h?.zao && /^�
 /** 尾牙、头牙、正月开门那几句：没有店、不拜神的不放在头一句，写在下面「节俗」里（N23g-7、N01g-5）。 */
 export const folkLow = (h: Home | undefined, lunar: string) => h?.trade === false && /^(腊月十六|二月初二|正月初[四六八])$/.test(lunar);
 
-const next = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10), next = (d: string) => plus(d, 1);
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 记日子的（忌日、头七、百日、三周年），不是「办」的事。 */
 export const isMemo = (x: { name: string; sang?: boolean; event?: EventId }) => !!x.sang && !x.event && /忌日|七$|百日|周年|对年/.test(x.name);
@@ -106,24 +106,31 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     const e = errandOf(now.name, now.event, now.sang), it = shown(now.name), say = over(now, d) ? e.night : e.day;
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，${over(now, d) ? '辛苦了' : `${quit(now) ? '好好说' : '放宽心'}，慢慢来`}` };
     const m = memoOf(now);
-    if (m) return { t: now.name, s: [`${day}${now.name}`, m.say].filter(Boolean).join('，') };
+    if (m) return { t: now.name, s: [`${day}${now.name}`, m.day ?? m.say] /* 当天另有一句，不把前两天的再说一遍（L01-X） */.filter(Boolean).join('，') };
     if (isMemo(now)) return { t: both(now), s: `${is}${both(now)}，${qi(now.name, 0)}` };
     // 在自家请客的，他是主人，不叫他「去」（16g-G）
     if (now.event === 'yanke' && !/^约|饭|聚/.test(now.name)) return { t: `定好了${it}`, s: `${day}${it}，${say}` };
     if (now.event && LITTLE.has(now.event)) return { t: `定好了${it}`, s: `${day}定好了${it}，${say}` };
     return { t: `${it}的日子`, s: `${is}${it}的日子，${now.guest && !over(now, d) ? '单子带上，时辰看准' : say}` }; // 不说「顺顺利利」：同一屏的忌里可能就有这件事（N02-9）
   }
-  if (h.rested?.(d)) return { t: '好好歇着', s: `${day}辛苦了，好好歇着` };
+  const rest = h.rested?.(d);
+  if (rest) return { t: rest.slice(-4), s: `${day}${rest}` };
   const k = h.kid?.(d);
   if (k) return { t: `${k.who}${k.what}`, s: `${is}${k.who}${k.what}，${k.what === '周岁' ? '恭喜，摆几样东西抓个周' : '恭喜，拍张照留个念'}` }; // r23f-6：百日当天首句还叫他退会员
   const v = h.steps?.find((x) => x.date === d);
   if (v) return { t: v.do, s: `${v.est ? `按估的日子，${day}该${v.do}了` : `${day}${v.do}`}，${v.tip}` };
   const e = next(d), eve = h.days.filter((x) => x.date === e && !(x.event && LITTLE.has(x.event)) && memoOf(x)?.at.includes(1) !== false).sort((a, b) => rank(a) - rank(b))[0];
-  if (!eve) return null;
+  if (!eve) {
+    // 考前两三天也先说考试，不劝他请客、认识新人（r06-32-3，提了两次）
+    const x = [2, 3].flatMap((n) => h.days.filter((v) => v.event === 'kaoshi' && !shy(v) && v.date === plus(d, n)))[0];
+    if (!x || h.sad?.(d)) return null;
+    const it = shown(x.name), talk = /面试|见工/.test(x.name);
+    return { t: `先顾${it}`, s: `${day}先顾${it}，${x.date === plus(d, 2) ? '怎么去、几点到先查好' : talk ? '想问的、要答的，先写几条' : '错过的题再看一遍'}` };
+  }
   const on = day === '今天' ? '明天' : md(e);
   if (shy(eve)) return { t: `${md(e)}${HUSH}` /* 前一天的小组件，不当成今天 */, s: `${on}有件${HUSH}，${quit(eve) ? '先想好怎么说，别熬夜' : '放宽心'}` };
   const m = memoOf(eve);
-  if (m) return { t: `${md(e)}${eve.name}`, s: [`${on}${eve.name}`, m.say].filter(Boolean).join('，') };
+  if (m) return { t: `${md(e)}${eve.name}`, s: [`${on}${eve.name}`, m.eve ?? m.say].filter(Boolean).join('，') };
   if (isMemo(eve)) return { t: `${md(e)}${both(eve)}`, s: `${on}是${both(eve)}，${qi(eve.name, 1)}` };
   return { t: `${md(e)}${shown(eve.name)}`, s: `${on}${shown(eve.name)}，${eve.guest ? '单子再看一眼' /* 要带什么是客人家的事（N39g-5） */ : errandOf(eve.name, eve.event, eve.sang).eve}` };
 }

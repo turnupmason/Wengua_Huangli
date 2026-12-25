@@ -355,17 +355,13 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 设计复审 g2-A5：整月没有好日子时，「最近是…」「看下个月」「看全年周末」原来各占一行、方角，和下面圆角「换成列表」两种样子；
    改成和工具行同一种圆角按钮、在说明后面接着排，第一颗（最近的好日子）做主按钮 */
 .app .alm-cal > .alm-calnote.is-empty > button {
-  display: inline-flex; align-items: center; min-height: 40px; margin: 4px 8px 4px 0; padding: 0 14px;
+  display: inline-flex; align-items: center; min-height: 44px; margin: 4px 8px 4px 0; padding: 0 14px;
   border: 1px solid var(--rule-2); border-radius: 10px; background: transparent; color: var(--mo);
   font: 600 var(--fs-md)/1.2 var(--sn); box-shadow: none; vertical-align: middle; /* 按钮高 44、字 15（D-0046 第七节）；原来 14 */
 }
-.app .alm-cal > .alm-calnote.is-empty > button:first-of-type { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
-@media (max-width: 680px) {
-  .app .alm-cal > .alm-calnote.is-empty > button { min-height: 44px; }
-  /* 第十轮 iPhone 看图：主按钮挤在句子中间——手机上另起一行 */
-  .app .alm-cal > .alm-calnote.is-empty > button:first-of-type { display: flex; width: fit-content; margin-bottom: 4px; }
-  .app .alm-cal > .alm-calnote.is-empty > button:first-of-type + br { display: none; }
-}
+/* 主按钮另起一行，不贴着「最近的好日子是」（横屏、电脑也一样） */
+.app .alm-cal > .alm-calnote.is-empty > button:first-of-type { display: flex; width: fit-content; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.app .alm-cal > .alm-calnote.is-empty > button:first-of-type + br { display: none; }
 /* 设计复审 g2：没填「我家」时那句金色提示用了粗体，比事项名旁的按钮还抢眼——常规字重 */
 .app .alm-pick > .alm-jia:not([open]) > summary > span { font-weight: 400; }
 /* 复审 g1-54、g1-7：电脑上页头「我家」原在右栏最右，离事项名 800px，› 又在更右——左栏只占事项名和「更换事项」的宽，「我家」紧接着排，› 紧跟在字后 */

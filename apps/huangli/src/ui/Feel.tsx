@@ -2,7 +2,7 @@
  * 点了以后的回应，一处管全站（2026-12-23，创始人：使用感觉、反馈也是留人的要紧事）。首屏出完再下载。
  * 1. 「去掉」「删掉」点了就没：底栏上面冒一句，7 秒内能撤回。比对点之前、点之后的本机资料，不用每颗按钮各写一遍。
  * 2. 点一下跳出去一屏多的：给「回到刚才」，看得见 3 秒就收。
- *    两样都在右下角、不压字不压按钮（shelf.ts）；在滑、有别的浮条、弹层、键盘时先收着，停稳了再出来。
+ *    「撤回」是底栏上面贴着的一条；「回到刚才」是当中一颗小的，底下正好有要点的就先不出，空了再出，点别处就收（2026-12-25）。在滑、有弹层、键盘时都先收着。
  * 3. 已经在这一页，再点底栏那一格：回到最上面（和系统自带的 App 一样）。
  * 点开就在下面展开的（填生日、说明、单子）：多半出在底栏后面，自己滚上来（r31h-5）。
  * 4. App 里：存下了震一下，没成震另一种（services/haptic.ts）。
@@ -13,7 +13,7 @@ import { haptic } from '../services/haptic';
 import { kindOfKey } from '../services/keep';
 import { NO_SAVE } from '../services/platform';
 import { tidyUser } from './tidy';
-import { boxesIn, floor, shelfTop } from './shelf';
+import { clear, floor } from './shelf';
 import './feel-more.css';
 
 type Store = Record<string, string>;
@@ -27,15 +27,12 @@ const page = () => { const [p, q] = location.hash.split('?'), s = new URLSearchP
 
 /** 正在打字：键盘多半弹着，底栏也收了。 */
 const typing = () => !!document.activeElement?.matches('input:not([type=checkbox], [type=radio], [type=range], [type=file], [readonly]), textarea, select');
-/** 摆好；现在不该出来的（弹层铺满了、正在打字、有别的浮条）返回 false。「撤回」等不得，有别的浮条时摆在它上面。 */
+/** 摆好；现在不该出来的（弹层铺满了、正在打字、有别的浮条、底下正好有要点的）返回 false。「撤回」等不得，有别的浮条时摆在它上面。 */
 function place(el: HTMLElement, undo: boolean): boolean {
   const { y, base, other } = floor(), it = el.querySelector('.feel-pill');
-  if (!it || y < innerHeight / 2 || typing() || (other && !undo)) return false;
-  const from = y - it.getBoundingClientRect().height - 6 - parseFloat(getComputedStyle(el).paddingBottom || '0');
-  const top = shelfTop(boxesIn(document.querySelector('.app') ?? document.body, from - 160, y), from, undo ? 160 : 64);
-  if (Number.isNaN(top) && !undo) return false;
-  Object.assign(el.style, { bottom: `${base - y}px`, height: `${y - (top || from)}px` }); // 没变的不重写，页面不用重排
-  return true;
+  if (!it || y < innerHeight / 2 || typing()) return false;
+  el.style.bottom = `${base - y}px`; // 没变的不重写，页面不用重排
+  return undo || (!other && clear(it.getBoundingClientRect()));
 }
 
 export function Feel() {
@@ -83,10 +80,11 @@ export function Feel() {
       }, 30);
       const me = ++turn; // 又点了别的，上一下就不再看
       if (el.closest('.feel-box')) return; // 点「回到刚才」滑回去，不再冒一颗反方向的
-      const h = document.documentElement.scrollHeight, top = el.getBoundingClientRect().top;
-      // 选日子页上的按钮点了停在原处（e2e/pick-stay.cjs）；只有贴着底栏、点开一点都看不见的才滚
-      if (top > innerHeight * (at.startsWith('#/pick') ? 0.75 : 0.5)) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
+      const h = document.documentElement.scrollHeight, top = el.getBoundingClientRect().top, near = el.parentElement!, nearTop = near.getBoundingClientRect().top;
+      // 宜忌的「展开全部」一直停在原处；选日子页上的按钮点了停在原处（e2e/pick-stay.cjs），只有贴着底栏、点开一点都看不见的才滚
+      if (top > innerHeight * (el.matches('.leaf-more') ? 1 : at.startsWith('#/pick') ? 0.75 : 0.5)) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到
         if (own || page() !== at || Math.abs(scrollY - y) > 4 || document.documentElement.scrollHeight - h < 80) return;
+        if (near.isConnected && near.getBoundingClientRect().top - nearTop > 60) return; // 新的那块出在它上面（首句旁「剪完了」，回话在页首）：往下滚反而把回话滚没了（r21h-7）
         if (el.isConnected && el.getAttribute('aria-expanded') !== 'true' && !(el.matches('summary') && (el.parentElement as HTMLDetailsElement).open)) return;
         window.scrollBy({ top: top - innerHeight * 0.35, behavior: calm() ? 'instant' : 'smooth' });
       }, ms);
@@ -146,8 +144,9 @@ export function Feel() {
       el.classList.toggle('is-on', on);
       if (on && !el.contains(document.activeElement) && (seen += 100) >= (gone ? 7000 : 3000)) off();
     }, 100);
-    window.addEventListener('scroll', slide, { passive: true });
-    return () => { clearInterval(t); window.removeEventListener('scroll', slide); el.classList.remove('is-on'); };
+    const away = (e: Event) => { if (!gone && !el.contains(e.target as Node)) off(); };
+    window.addEventListener('scroll', slide, { passive: true }); document.addEventListener('click', away);
+    return () => { clearInterval(t); window.removeEventListener('scroll', slide); document.removeEventListener('click', away); el.classList.remove('is-on'); };
   }, [gone, back]);
 
   return (

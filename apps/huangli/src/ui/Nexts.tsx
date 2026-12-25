@@ -144,6 +144,7 @@ export function Together({ name, today = nowClock().day, once, pick, since}: { n
   // 叫得出是对象的直接问哪天在一起；光一个名字的先问是不是，同事、朋友不尴尬（N09f-4、N17f-5）
   const [sure, setSure] = useState(() => home || !!since || isMate(name));
   const [d, setD] = useState(since ?? ''), [said, setSaid] = useState(''), hund = d && !home ? plus(d, 99) : '';
+  useEffect(() => { const t = readTa(); if (since && t?.name === name && !t.mate) putTa({ ...t, mate: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 点了「成了」就是对象，过两天再问时不问「是你对象吗」（05h-2）
   useEffect(() => { if (st === 'ask') sawTwice(TOGETHER, today); }, [st]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}{!hasNativeBridge() && <KeepNote />}</div>;
   if (pick && (st === 'off' ? !home && !readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') : !sure)) return <p><button type="button" className="dj-inline" onClick={() => { setSure(true); setSt('form'); }}>{withGo('在一起了')}</button></p>;

@@ -61,7 +61,7 @@ const FREE_NOTE = `免费照常可用：每日宜忌、冲煞、十二时辰、�
 // 设计复审 g3-30：登录单开头只留会员随账号走一句，本机存储与导出的提醒（S9 的内容不删）挪到单底小字，不把登录按钮往下推
 const SHARED = '会员跟着账号走，换设备登录照样能用。';
 // 2026-12-22（D-0040 第三节、D-0041）：「我家」这些改成一个总的「存一份资料」；存在哪由 stays() 说，打开了「存到账号」的不会还说只在这台
-const localNote = () => `${stays('home', '「我家」和定好的日子')}，日课单只在这台设备上。换设备前请先存一份：右上角「设置」里的「存一份资料」，日课单在「日课单」页底下。`;
+const localNote = () => `${keptParts().includes('home') ? `${stays('home', '「我家」和定好的日子')}，日课单只在这台设备上` : stays('home', '「我家」、定好的日子和日课单，都')}。换设备前先存一份：「设置」里点「存一份资料」，日课单在「日课单」页底下存。`;
 
 const LeaveAsk = lazyRetry(() => import('./KeepPanel').then((m) => m.LeaveAsk), '退出登录');
 
@@ -211,7 +211,7 @@ function BillingHelp() {
       <p>{tidy('取消续费只会停止下期扣款，退款需要另行申请。')}</p>
       {!isNative() && <p>{tidy([`网页购买可在${cancelAt(false)}取消续费。`, '申请退款请把订单号和扣款日期发到客服邮箱，请勿发送卡号或验证码。', <a className="acct-email" href="mailto:support@wengualabs.com?subject=问卦•黄历退款申请">support@wengualabs.com</a>])}</p>}
       <p>{tidy([`App Store 购买请在 ${cancelAt(true)}里取消续费，退款请`, <a href="https://reportaproblem.apple.com/" target="_blank" rel="noreferrer">向 Apple 申请</a>, '。'])}</p>
-      <p>{tidy('网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
+      <p>{tidy(isNative() ? RECEIPT() : '网页付款的，账单发到你付款时填的邮箱；在 App Store 买的，收据由 Apple 发。')}</p>
       <Refund note={!isNative()} />{/* App 里上一句已经说了退款找 Apple，不再说第二遍 */}
     </details>
   );
@@ -383,7 +383,7 @@ function SignIn() {
         {step.via !== 'password' && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'password' })}>{'已设过密码的账号，用密码登录'.replace('用密码登录', (m) => [...m].join('\u2060')) /* 320 宽超大字折两行时「用密码登录」不拆开（字间垫不断行的零宽字，同 ProView 的 nobr） */}</button>}
       </p>
       <p className="acct-fine">
-        首次登录会自动建立问卦账号，不用另设密码。登录即表示同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
+        首次登录会自动建立问卦账号，不用另设密码。登录即表示<span className="alm-nw">同意<a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a></span>与<a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>。
       </p>
       {/* 设计复审 g3-32：「我家」整块不拆（原来「我／家」分两行） */}
       <p className="acct-fine">{tidy(localNote())}</p>

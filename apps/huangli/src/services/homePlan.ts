@@ -9,7 +9,7 @@ import { leftSay } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
 import { goSay, tripLine } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
-import { careOf, dayOf, gap, isChild, lunarMd, mdOf, occurrences, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
+import { careOf, dayOf, gap, isChild, lunarMd, mdOf, occurrences, offNewYear, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
 import { nextLunar } from '../domain/lunarNext';
@@ -204,7 +204,7 @@ export async function cutNote(today: string): Promise<(Notice & { rank: Rank })[
   const first = good?.early ?? good?.date, late = !first || first > plus(cut, 28);
   const at = late ? plus(cut, 28) : [plus(first!, -(good?.rush ? 7 : 3)), plus(cut, 14)].sort()[1];
   if (homeNow(today).sad?.(at)) return []; // 做七没完，不催理发（N26-2）
-  return [{ rank: 1, at: `${at}T10:00`, title: good ? `该理发了：${good.say}合适` : '该理发了', body: `上次是${mdOf(cut)}${cutDid(s.name)}${late ? '，满四周了' : ''}。${good?.early && good.early > at ? `等不到周末的，${mdOf(good.early)}（${weekOf(good.early)}）也行。` : ''}${good?.rush ? `${good.rush}。` : ''}${good?.skip ? `${good.skip}。` : ''}${good ? good.zheng && `${good.zheng}。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}&look=1` /* 提醒说的是哪天，进来先看到哪天（N03f-2） */ : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
+  return [{ rank: 1, at: `${at}T10:00`, title: `${/[染烫]/.test(s.name ?? '') ? '该打理头发了' : '该理发了'}${good ? `：${good.say}合适` : ''}`, body: `上次是${mdOf(cut)}${cutDid(s.name)}${late ? '，满四周了' : ''}。${good?.early && good.early > at ? `等不到周末的，${mdOf(good.early)}（${weekOf(good.early)}）也行。` : ''}${good?.rush ? `${good.rush}。` : ''}${good?.skip ? `${good.skip}。` : ''}${good ? good.zheng && `${good.zheng}。` : '哪天方便哪天剪。'}`, hash: good ? `#/pick?e=titou&m=${good.date.slice(0, 7)}&d=${good.date}&look=1` /* 提醒说的是哪天，进来先看到哪天（N03f-2） */ : `#/pick?e=titou&m=${at.slice(0, 7)}` }];
 }
 const BAG = '待产包、证件先放在一起，要带什么问一下建档的医院。';
 /** 刚过去七天里的忌日、做七。 */
@@ -427,8 +427,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     const eve = s.key === 'chuxi' && eveHome(s.date);
     if (eve) out.push({ rank: 2, at: `${s.date}T${aheadOf(s.date) <= -14 ? '07:00' : '10:00'}`, title: '今天除夕', body: `${eve}。给家里打个电话${s.mourn ? '' : '，拜个年'}。`, hash: `#/today?d=${s.date}` });
     if (s.key === 'chuyi') continue; // 除夕头一天刚提前说过，前一晚又说
-    const at = plus(s.date, -3);
-    out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, 3, true), body: seasonSay(s, at, hourTaken(today).has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
+    const at = offNewYear(plus(s.date, -3));
+    out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, gap(s.date, at), true), body: seasonSay(s, at, hourTaken(today).has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
   }
   // 人在国外的：元宵、端午、中秋，国内天亮了就说一声可以打电话（除夕上面说了，生日跟着家里的日子）
   const call = r.fest ? callNext(today) : undefined;
@@ -436,7 +436,8 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
   const busy = (d: string) => !!r.fest && !mournYear(d, 100); // 过世一百天以内，不催过年要办的（D-0047 第 155 条）
-  if (busy(plus(xi, -EVE_FAR))) out.push({ rank: 2, at: `${plus(xi, -EVE_FAR)}T10:00`, title: far(plus(xi, -EVE_FAR)), move: far, body: `${eveFar(!nianLocal() /* 东京、曼谷和国内只差一小时，也不提火车票（D-0047 第 149 条） */)}${nianLocal() ? '点开看过年安排。' : '一周做一件，点开看这周的。'}` /* 火车票半个月前才开卖 */, hash: '#/guonian' });
+  const at35 = offNewYear(plus(xi, -EVE_FAR));
+  if (busy(at35)) out.push({ rank: 2, at: `${at35}T10:00`, title: far(at35), move: far, body: `${eveFar(!nianLocal() /* 东京、曼谷和国内只差一小时，也不提火车票（D-0047 第 149 条） */)}${nianLocal() ? '点开看过年安排。' : '一周做一件，点开看这周的。'}` /* 火车票半个月前才开卖 */, hash: '#/guonian' });
   // 开了「过节」的，过了腊八说头一次过年安排（腊八当天有节俗那句，错开一天），腊月十九再说一次（N02-7：年前剪头、搬家、开门的日子，一月中就该看）
   if (r.fest) for (const [n, title] of [[9, '过了腊八就是年'], [19, '快过年了']] as const) {
     const at = la(n);

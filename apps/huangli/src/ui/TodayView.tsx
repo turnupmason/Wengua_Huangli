@@ -187,7 +187,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   const at = lastEvent();
   const rank = (id: EventId) => (kidChip && id === kidId ? 0 : st.get(id)!.next ? 1 : id === at && !st.get(id)!.rest ? 2 : st.get(id)!.due ? 3 : 4);
   // 定了哪天的考试、看病，上面倒数已说，不挂在「今天都不合适」底下（N01-7、L02-I）
-  const row = shown.filter((id) => !(allOff && DATED[id] && st.get(id)!.next)).sort((a, b) => rank(a) - rank(b));
+  const row = shown.filter((id) => !(allOff && DATED[id] && (st.get(id)!.next || (id !== 'yanke' && st.get(id)!.last) /* 考过了、手术做完了，隔两个月不再写「考研 照常考」 */))).sort((a, b) => rank(a) - rank(b));
   // 第十一轮 r01-12：「今天都不合适」下面不夹一格「照常考」——日子定了的单独一行
   const dated = allOff && row.some((id) => !DATED[id] && !settled(id)) ? row.filter((id) => (DATED[id] && !settled(id)) || st.get(id)!.next === date) : [];
   const grid = row.filter((id) => !dated.includes(id));
@@ -277,7 +277,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
       {/* 第九轮 D9（x17-B3）：几件说法相同的并成一句（原来同一句连说三遍，一行放不下） */}
-      {(() => { const xs = ids.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); const by = new Map<string, string[]>(); for (const [id, t] of xs) { const k = tzDiffSay(t!.tier, t!.tzDiff); by.set(k, [...(by.get(k) ?? []), short(id)]); } return xs.length ? <TzDiffNote events={xs.map(([id]) => id)} text={[...by].map(([k, n]) => `${n.join('、')}：${k}`).join('；')} /> : null; })()}
+      {(() => { const xs = live.filter((id) => id !== 'kaoshi') /* 定了、办完的和写「照常考」的格子不写等级，也不提两边钟点（32h-6） */.map((id) => [id, tierOn(id)] as const).filter(([, t]) => t?.tzDiff && t.tzDiff.bj !== t.tier); const by = new Map<string, string[]>(); for (const [id, t] of xs) { const k = tzDiffSay(t!.tier, t!.tzDiff); by.set(k, [...(by.get(k) ?? []), short(id)]); } return xs.length ? <TzDiffNote events={xs.map(([id]) => id)} text={[...by].map(([k, n]) => `${n.join('、')}：${k}`).join('；')} /> : null; })()}
       {((xs) => <EventZoneNote events={xs} names={xs.map(short).join('、')} />)(ids.filter((id) => eventWhere(id) === 'cn'))}
       {/* 第六轮回归 C-11：看病听医院安排，不说挑时辰 */}
       {/* 第七轮 J2：凶日不说「日子定了就照常去」 */}
@@ -968,7 +968,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
         </p>
       )}
       {!z && <p className="zl-lead">{tidy(error ? (netShow ? errText(error, '时辰') : '连上网后自动显示。') : '正在排这一天的时辰…')}</p>}
-      {z && calm && <p className="zl-lead">{tidy(`${isSecret(due!.name, due!.event) ? '' : due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="dj-inline" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
+      {z && calm && <p className="zl-lead">{tidy(isOver(due!) ? '这会儿不用看时辰。' /* 考完了，不再说「照定好的时间去」（r06h-5） */ : `${isSecret(due!.name, due!.event) ? '' : due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="dj-inline" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
       {z && !calm && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
@@ -1072,7 +1072,7 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   const x = talk?.d === tm ? talk : undefined;
   if (!f || !x) return [f, setTalk, slow ? head : ''] as const; // 没算好先空着，不先出半句再补全（r32h）；四秒还没到的先写周几
   // 家里的事说整句，别的用小组件明天那行大字
-  const own = !!x.own, t = onDay(own ? x.say.replace(/^(按估的日子，)?今天是?|。$/g, '$1') : x.t, '明天');
+  const own = !!x.own, t = onDay(own ? x.say.replace(/^(按估的日子，)?今天是?|。$/g, '$1') : x.t, '明天').replace(/，一时刷不出来别急.*$/, eve ? '，查分要用的账号先找出来' : '') /* 前面的「今天」已去掉，onDay 换不到；白天首句说过了，这行只说是什么（L01-X） */;
   // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天要备拜神（L04-B）：九点前上面那行（ShenLine）说，九点后它不出，由这里说
   const bai = /(初一|十五)$/.exec(f.lunarLabel)?.[1];
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）

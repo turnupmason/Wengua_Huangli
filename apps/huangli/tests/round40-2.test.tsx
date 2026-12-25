@@ -1,15 +1,17 @@
 /** 第三十三批第 2 组（选日子）：试用里报的、逐屏看出来的，照原步骤复现后改掉的。 */
 process.env.TZ = 'Asia/Shanghai';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { examName, examWhat } from '../src/domain/countdown';
 import { nextUp, putAsk, readAsk, renameDay, setTicked, ticked } from '../src/services/homeLine';
 import { thenOf } from '../src/services/nextAsk';
 import { calledAs, comingDates, inCal, keepDates, markCal, readKept, readPicked } from '../src/services/picked';
 import { pickedIcs } from '../src/services/pickedIcs';
 import { teaserOf } from '../server/almanac';
+import { zeriPage } from '../server/zeri';
 import { NEEDS_WORK, workSay } from '../src/domain/altDay';
 import { cardBase, cardRows } from '../src/domain/pickCard';
 import { WORK_FIRST } from '../src/services/pickArgs';
+import { tidyWords } from '../src/ui/tidy';
 import { copyOf, linesOf, see, setup, tap, tick, type Look } from './one-voice/kit';
 
 beforeAll(setup);
@@ -202,7 +204,7 @@ describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组�
       let n = 0, para = 0;
       const t = await face(`#/pick?e=${e}&m=2026-12`, { tag: `bare${e}`, act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.pick-sum-row'); i++) await tick(10); n = c.querySelectorAll('.pick-sum-row').length; para = c.querySelectorAll('p.alm-teaser:not(.is-waiting)').length; } });
       expect(n, e).toBeGreaterThan(0); expect(para, e).toBe(0);
-      expect(t, e).toMatch(/12月余下的没有(能|宜)/);
+      expect(t, e).toMatch(/这个月往后没有(能|宜)/);
     }
   }, 60000);
   it('一年里都没有好日子的，先给最近能办的「平」，不先摆凶日；旁边不摆隔四个月以上的周末', async () => {
@@ -303,4 +305,28 @@ describe('让开的那天比给的好，要说一声', () => {
     at('2027-02-25T10:05');
     expect(await face('#/pick?e=titou&m=2027-03', { ls: { 'huangli.picked.v1': { kaoshi: '2027-03-06' } } })).toMatch(/3月6日（周六）也?是上吉，那天你定了考试/);
   }, 60_000);
+});
+describe('官网按事页和 App 一样：单位、法院放假递不了的，头一张卡先给上班日', () => {
+  const big = (id: string, day: string) => { const h = zeriPage(`/zeri/${id}`, false, new Date(`${day}T04:00:00Z`)).html; return h.slice(h.indexOf('class="card ans"')).replace(/<[^>]+>/g, '').replace(/\s+/g, '').slice(0, 60); };
+  it('上书陈情不当头给元旦，诉讼不当头给周六；收养照旧（招女婿不看窗口）', () => {
+    expect(big('shangshu', '2026-12-25')).toMatch(/要上班日办的.*3月4日（周四）上吉/);
+    expect(big('susong', '2026-12-25')).toMatch(/要上班日办的.*12月30日（周三）次吉/);
+    expect(big('yangzi', '2026-12-25')).toMatch(/1月1日（周五）上吉/);
+  }, 60_000);
+});
+
+it('大门朝南、今年逢岁破三煞：动工、上梁这些页，「一整年都不宜」只说一遍，叫法另外解释', async () => {
+  for (const e of ['dongtu', 'shangliang']) {
+    const t = await face(`#/pick?e=${e}`, { member: true, jia: { birth: '1994-06-15', nvBirth: '1996-03-03', shan: '子' } });
+    expect(t.split('一整年都不宜').length, e).toBe(2);
+    expect(t, e).toMatch(/「岁破」是当年太岁冲着/);
+  }
+}, 120_000);
+
+it('手机横过来：选日子不出底部那条黑条，「看候选」在月历头上；「办丧事」不拆成两行', async () => {
+  const css = (await import('node:fs')).readFileSync('src/app.css', 'utf8').replace(/\r/g, '');
+  expect(css).toMatch(/@media \(max-width: 680px\), \(max-height: 480px\) \{[^{}]*\.app \.alm-bar \{ display: none; \}/);
+  expect(css).toContain('@media (max-width: 680px), (max-height: 480px) { .alm-calnote-go { display: inline; } }');
+  const { container } = render(<p>{tidyWords('打印或发给家人。办丧事的在最下面。')}</p>);
+  expect([...container.querySelectorAll('.alm-nw')].some((x) => x.textContent === '办丧事')).toBe(true);
 });

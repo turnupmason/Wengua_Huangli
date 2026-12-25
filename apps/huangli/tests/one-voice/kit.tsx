@@ -133,6 +133,7 @@ export function see(hash: string, o: Look = {}): Promise<Page> {
     try {
       await settle(r.container);
       if (o.act) { await o.act(r.container); await settle(r.container); }
+      const dup = [...r.container.querySelectorAll('a, button, summary, p')].find((x) => /›\s*›/.test(x.textContent ?? '')); if (dup) throw Error(`${hash} 箭头印了两个：${dup.textContent!.slice(-30)}`);
       const p = toPage(`${hash}｜${typeof o.jia === 'object' ? `我家 ${JSON.stringify(o.jia)}` : `我家${o.jia ?? '没填'}`}｜${o.member ? '会员' : '免费'}${o.tag ? `｜${o.tag}` : ''}`, r.container.cloneNode(true) as Element);
       // 点进某天的页只比字，不留整棵页面（全套有几千屏，留着会撑爆内存）
       if (/[?&]e=.*&d=/.test(hash)) p.el = document.createElement('div');

@@ -119,8 +119,8 @@ export function TaLine({ on }: { on?: string }) {
       {told && <p role="status"><small>{tidyUser(told)}</small></p>}
       {!ta.quiet && day === today && <>
         {!hasNativeBridge() && !call && (!again ? <p><small>{tidy('往后几个周末已放进手机日历。')}</small><button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p> /* 放过了不天天占一颗大按钮，快用完再提（r04-32-4） */ : <CalendarButton label="周末哪天见，放进手机日历" name={`周末和${ta.name}`} days={weekends} done={() => putAsk(`周末|${ta.name}`, today)} />)}
-        {!big && <Together name={ta.name} today={today} once />}
       </>}
+      {!ta.quiet && !big && (day === today || day === plus(today, 1)) /* 晚上来的看的是明天，也要问得到（05h-2） */ && <Together name={ta.name} today={today} once />}
       <p><button type="button" className="dj-inline" onClick={() => { setName(ta.name); setBirth(ta.birth); setQuiet(!!ta.quiet); setAsk(true); }}>{withGo('换人')}</button></p>
       </>}
     </section>

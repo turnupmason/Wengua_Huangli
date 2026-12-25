@@ -5,6 +5,7 @@
  * 先看这天落在本人三九的哪一位（只管自己的，27 天一轮）；这一位没说到的事，再看当天值日的宿和星期（七曜）；都没说到老实写「照常」。
  * 再用当天黄历过一遍：黄历说忌的不说顺；黄历说吉、书里说不宜的，照实写「两种说法」。不打分、不排名，不写财运桃花，不用「运」字。
  */
+import { isCare, VAX } from './after';
 import type { EventId } from './almanacShared';
 import { CHONG, dayGz } from './ganzhi';
 import { GAY } from './homeSay';
@@ -225,7 +226,7 @@ const JOB = /领导|上级|汇报|报销/;
  * 定好的那件事当天：四格跟着它说，不说「不凑热闹」「出门缓一缓」这类反话（N01-9、N01-15）。
  * 次序照 KINDS：和人、办事、花钱、出门；没列的事用「别的」。
  */
-const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '考前' | '丧' | '别的', [string, string, string, string]>> = {
+const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '考前' | '丧' | '歇着' | '别的', [string, string, string, string]>> = {
   shangren: ['新同事，先打个招呼', '头一天，先听先记', '日常开销照旧', '早点出门，不用赶'],
   kaoshi: ['有话考完再聊', '照复习的来，沉住气', '日常开销照旧', '早点出门，证件带好'],
   考前: ['约人的事，考完再说', '再过一遍，早点睡', '只买明天要用的', '怎么去再查一眼'],
@@ -233,6 +234,7 @@ const FIX_SAY: Partial<Record<EventId | '面试' | '面试完' | '考完' | '考
   考完: ['找人说说话，松口气', '考完先放下，不对答案', '吃顿好的', '回去路上慢一点'],
   面试完: ['找人说说话，松口气', '面完先放下，等消息就好', '吃顿好的', '回去路上慢一点'],
   面试: ['进门先打声招呼', '照准备好的说', '日常开销照旧', '早点出门，证件带好'],
+  歇着: ['有家里人陪着就好', '别的事先放放', '该花的照花', '在家歇着，不急着出门'],
   qiuyi: ['叫家里人陪着去', '别的事先放放', '该花的照花', '照约的点去，不用赶'],
   banjia: ['叫上人搭把手', '一件件搬，不着急', '搬家要用的照买', '照定好的钟点走'],
   kaiye: ['来的客人，招呼好', '照备好的单子来', '进出的账，记一笔', '早点到店里'],
@@ -268,8 +270,9 @@ export function forMe(birth: string, date: string, t: Tiers, h: Now = {}): ForMe
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || birth > date) return null;
   const chong = CHONG(dayGz(date)[1]) === (h.gz ?? birthGz(birth))?.[1];
   const little = h.fix?.event && FIX_LITTLE[h.fix.event];
-  const over = !!h.fix?.over && !h.fix.sang && !little && h.fix.event !== 'kaoshi'; // 当天点了「办完了」：词跟早上一样，话换回平常的
-  const fix = h.fix && !little && !over && ((h.fix.sang ? FIX_SAY.丧 : h.fix.eve ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.考前!.map((s) => s.replace('考完', '面完')) as [string, string, string, string] : FIX_SAY.考前) : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
+  const rest = !!h.fix?.over && isCare(h.fix.name, h.fix.event) && !VAX.test(h.fix.name); // 手术、看病办完了：首句说「好好歇着」，四格也跟着歇（r10h-3）
+  const over = !!h.fix?.over && !h.fix.sang && !little && h.fix.event !== 'kaoshi' && !rest; // 当天点了「办完了」：词跟早上一样，话换回平常的
+  const fix = h.fix && !little && !over && ((h.fix.sang ? FIX_SAY.丧 : h.fix.eve ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.考前!.map((s) => s.replace('考完', '面完')) as [string, string, string, string] : FIX_SAY.考前) : rest ? FIX_SAY.歇着 : h.fix.over ? (/面试|见工/.test(h.fix.name) ? FIX_SAY.面试完 : FIX_SAY.考完) : /面试/.test(h.fix.name) ? FIX_SAY.面试 : h.fix.event && FIX_SAY[h.fix.event]) || FIX_SAY.别的);
   const me = personOf(birth);
   const d = dayFor(me.xiu, date);
   const no = Math.round(Date.parse(date) / 864e5);

@@ -1,21 +1,9 @@
 /**
  * 「回到刚才」「撤回」不盖东西（2026-12-24：十来个人报过它压住「放进手机日历」「换成这天」「放弃修改」……）。
- * 全站一屏一屏量字和按钮的是 e2e/pill-clear.cjs（jsdom 没有版面）；这里管那一条的上沿怎么算、什么时候该收着、什么时候该没。
+ * 全站一屏一屏量字和按钮的是 e2e/pill-clear.cjs（jsdom 没有版面）；这里管什么时候该收着、什么时候该没。
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Feel } from '../src/ui/Feel';
-import { shelfTop, type Box } from '../src/ui/shelf';
-
-const box = (top: number, bottom: number): Box => ({ left: 16, top, right: 380, bottom });
-
-it('那一条的上沿落在两行中间：不切半行字、半颗按钮；一行挨一行的清单只退一行；碰上一大张图的不摆', () => {
-  expect(shelfTop([], 738)).toBe(738);
-  expect(shelfTop([box(700, 720), box(745, 765)], 738)).toBe(738);
-  expect(shelfTop([box(700, 720), box(730, 750)], 738)).toBe(730);
-  expect(shelfTop([box(715, 742), box(690, 718)], 738)).toBe(690); // 退到的那行又挨着上一行
-  expect(shelfTop([box(638, 682), box(682, 726), box(726, 770), box(770, 814)], 738)).toBe(726);
-  expect(shelfTop([box(400, 790)], 738)).toBeNaN();
-});
 
 describe('什么时候出来、什么时候收', () => {
   const shown = () => document.querySelector('.feel-box')!.classList.contains('is-on') && !!document.querySelector('.feel-pill');
@@ -59,9 +47,17 @@ describe('什么时候出来、什么时候收', () => {
   it('慢网上资料回来才跳的（点了一秒多以后），也给', () => {
     slide(2000); fireEvent.click(screen.getByText('等')); pass(1700); slide(100); pass(800); expect(shown()).toBe(true);
   });
-  it('没跳远的那一下还在等，又点了回去：上一下不再冒一颗反方向的', () => {
-    jump(); fireEvent.click(screen.getByText('等')); pass(200); fireEvent.click(screen.getByText(/回到刚才/));
+  it('点别处就收，后面也不再冒', () => {
+    jump(); fireEvent.click(screen.getByText('等')); expect(screen.queryByText(/回到刚才/)).toBeNull();
     pass(3000); expect(screen.queryByText(/回到刚才/)).toBeNull();
+  });
+  it('底下正好是要点的钮、要填的格子：先不出，空了再出，不挪位置', () => {
+    const at = document.querySelector<HTMLElement>('.feel-box')!;
+    for (const el of [screen.getByText('等'), screen.getByLabelText('备注')]) {
+      document.elementsFromPoint = () => [el]; jump(); expect(shown()).toBe(false);
+      document.elementsFromPoint = () => [document.body]; pass(200); expect(shown()).toBe(true); expect(at.style.bottom).toBe('0px');
+      pass(3000);
+    }
   });
   it('有别的浮条时先收着，浮条走了再出来，那 3 秒从看得见算起', () => {
     const leave = bar(640); jump(); expect(shown()).toBe(false);

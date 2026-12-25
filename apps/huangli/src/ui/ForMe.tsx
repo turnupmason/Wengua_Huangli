@@ -11,7 +11,7 @@ import { busyOn, homeNow, noLittle } from '../services/digest';
 import { meetOf } from '../services/meet';
 import { useTa } from '../services/ta';
 import { doneDates, eventState } from '../services/homeLine';
-import { askSide, jiaNames, meSide, realNames, useJia, type Jia } from '../services/jia';
+import { askSide, byLunar, jiaNames, meSide, realNames, useJia, type Bd, type Jia } from '../services/jia';
 import { iosSafari, stays } from '../services/stays';
 import { Books } from './AlmanacLeaf';
 import { AskDaily } from './TodayExtras';
@@ -100,7 +100,7 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
         <div className={`fm-four${!f && !fresh && had.current !== date ? ' is-first' : ''}`} aria-busy={!f}>
           {items ? items.map((x) => (
             <button key={x.kind} type="button" aria-expanded={open === x.kind} aria-label={`${x.name}：${calm ? '' : `${x.word}。`}${full(x, day)}。点开看出自哪一句`} onClick={() => setOpen(open === x.kind ? null : x.kind)}>
-              <Cell name={x.name} word={calm ? '' : x.word} say={sayOn(only ? x.say : shortSay(x.say), day)} />
+              <Cell name={x.name} word={calm ? '' : x.word} say={sayOn(only && !x.say.startsWith('两种说法') /* 单格一行也放不下，切掉的正是能照做的那半句（r01h-P8） */ ? x.say : shortSay(x.say), day)} />
             </button>
           )) : (only ? KINDS.slice(0, 2) : KINDS).map((k) => <div key={k} aria-hidden="true"><span>{KIND_NAME[k]}</span><span>正在算</span></div>)}
           {only && items && <button type="button" onClick={() => openAccount('join')}><span>另外三件</span><span data-w="缓一缓" /* 大字号只留「缓一缓」的小字，这句也留着 */>会员能看 ›</span></button> /* 只剩一格、右边空着，没说为什么（r24h-7） */}
@@ -134,18 +134,18 @@ function AskSide() {
 }
 export function AskBirth({ onDone, onClose, lost }: { onDone: () => void; onClose?: () => void; lost?: boolean }) {
   const [jia, save] = useJia();
-  const [birth, setBirth] = useState('');
+  const [birth, setBirth] = useState(''), [bd, setBd] = useState<{ bd?: Bd }>({});
   const single = jia.single ?? !(jia.kids?.length || jia.engaged);
   const [self, setSelf] = useState(jia.self); // 一家人的先问清是哪一位，不记到对方名下
   const ok = ISO.test(birth) && birth >= '1901-01-01' && birth <= nowClock().day && (single || !!self);
-  const put = () => { save(single ? { ...jia, single, birth } : { ...jia, self, [self === '女' ? 'nvBirth' : 'birth']: birth }); onDone(); };
+  const put = () => { save(single ? { ...jia, single, birth, ...bd } : { ...jia, self, ...(self === '女' ? { nvBirth: birth, ...(bd.bd ? { nvBd: bd.bd } : {}) } : { birth, ...bd }) }); onDone(); };
   return (
     <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label="今天对你">
       <div className="fm-head"><b>今天对你</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
         <form className="fm-ask" onSubmit={(e) => { e.preventDefault(); if (ok) put(); }}>
           {lost && <LostSay />}
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
-          <BirthInput label="你的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
+          <BirthInput label="你的生日" value={birth || undefined} bd={bd.bd} onChange={(v, l) => { setBirth(v); setBd(byLunar(v, l)); }} example="1998-03-15" />
           <button type="submit" disabled={!ok}>看今天对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
           {!lost && <LostSay />}

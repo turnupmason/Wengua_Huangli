@@ -17,7 +17,7 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem, waiting } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isOver, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem, waiting } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, OWN_AT } from '../services/homePlan';
 import { anyOn } from '../domain/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -329,19 +329,21 @@ const NextExam = ({ name }: { name: string }) => <p><a href={/面试/.test(name)
  */
 const LOVE = /表白|告白|求婚|复合/;
 /** 考完那天就问哪天回家、开学哪天（r06h）：原来压在填完成绩后面。高考、中考问志愿哪天填；面试、考公、考证没有这两样，接成绩和下一场。 */
+const NO_TERM = /面试|见工|考公|公务员|教资|证|驾|科目|雅思|托福|资格|职称/;
 function AfterExam({ name, today }: { name: string; today: string }) {
-  const grown = meBirth(useJia()[0]), kept = readKept().next ?? [], [on, setOn] = useState<Record<string, string>>({}), [said, setSaid] = useState('');
+  const [jia] = useJia(), grown = meBirth(jia), kept = readKept().next ?? [], [on, setOn] = useState<Record<string, string>>({}), [said, setSaid] = useState(''), [put, setPut] = useState<Coming[]>([]);
   const [qs] = useState((): [string, string][] => {
-    if (/面试|见工|考公|公务员|教资|证|驾|科目|雅思|托福|资格|职称/.test(name) || (grown && Number(today.slice(0, 4)) - Number(grown.slice(0, 4)) > 26)) return [];
+    if (NO_TERM.test(name) || (grown && Number(today.slice(0, 4)) - Number(grown.slice(0, 4)) > 26)) return [];
     const xs: [string, string][] = /高考|中考/.test(name) ? [['填志愿', '哪天填志愿？']] : [...(openDates(today).some((x) => x.event === 'chuxing') ? [] : [['回家', '哪天回家？'] as [string, string]]), ['开学', '开学哪天？']];
     return xs.filter(([w]) => !kept.some((k) => k.name === w && k.date >= today) && readAsk()[`考完${w}`] !== 'x');
   });
-  if (said) return <div className="next-ask"><p role="status">{tidy(said)}</p>{hasNativeBridge() && <RemindMe kind="picked" how="前一晚、当天说一声" />}</div>;
+  if (said) return <div className="next-ask"><p role="status">{tidy(said)}</p>{put.length > 0 && (hasNativeBridge() ? <RemindMe kind="picked" how="前一晚、当天说一声" /> : <CalendarButton label="放进手机日历" name={put[0].name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia))} />)}</div>;
   if (!qs.length) return null;
   const save = () => {
     const xs = qs.filter(([w]) => (on[w] ?? '') >= today), ks = xs.filter(([w]) => w !== '回家').map(([w]): KeptDate => ({ name: w, date: on[w], hash: `#/today?d=${on[w]}` }));
     if ((on['回家'] ?? '') >= today && !fixDay('chuxing', on['回家'], '回家')) return setSaid(NO_SAVE);
     if (ks.length && !keepDates('next', [...(readKept().next ?? []).filter((k) => !ks.some((x) => x.name === k.name)), ...ks])) return setSaid(NO_SAVE);
+    setPut(comingDates(today).filter((x) => on[x.name] === x.date));
     setSaid(`记下了，${xs.map(([w]) => `${w} ${when(on[w], today)}`).join('，')}，首页会倒数。`);
   };
   return (
@@ -487,7 +489,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says ? <p className="next-says">{tidyUser(`${says}。`)}</p> : hour.loading && <p className="next-says" aria-hidden="true">&nbsp;</p> /* 几点好还在取，先占一行 */}
-      {event === 'chuxing' && date >= today && <GoClock date={date} />}
+      {event === 'chuxing' && date >= today && !isOver({ name, date, event }) /* 晚上早出了门，不再问几点走（r35e-2） */ && <GoClock date={date} />}
       {hasNativeBridge() ? <>{remind !== undefined ? remind : date === today && (!picked || !rings.data) /* 当天的不问要不要提醒（r21-30-5）；都响完了也收起（r35e-2） */ ? null : <RemindMe kind="picked" how={rings.data ?? '\u00a0' /* 还在问排了哪几条，先占一行 */} />}<AskCut event={event} name={name} at="pin" today={today} />{hush}</> : date === today || noCal ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button>{stale && tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p>{hush}<KeepNote /></> : quick ? <><CalendarButton {...cal} />{hush}</> : <KeepNote cal={cal} under={hush} />}
       {redo && <p>{tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 正要换的时候这句不能没了（r36e-2） */}</p>}
       {!hasNativeBridge() && <OldCal key={`old${name}${date}`} name={name} event={event} date={date} />}
@@ -516,7 +518,7 @@ export function DoneEarly({ item, today, close, top }: { item: Pick<LineItem, 'k
   useEffect(() => { const b = box.current?.firstElementChild, r = b?.getBoundingClientRect(); if (r && (r.top < 80 || r.top > innerHeight - 120)) b!.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }); }, []);
   if (ok) {
     if (sang || (!care && asks(name, event))) { const q = askSay(name, on === today ? '今天' : on === plus(today, -1) ? '昨天' : dayOf(on, today), sang, event); return <div ref={box} style={{ display: 'contents' }}><AfterAsk item={{ ...item, date: on, of: name, name: q }} today={today} solo={!sang && q === top} /></div>; }
-    return <DoneCard item={{ ...item, date: on }} today={today} say={`${doneSay(name, sang, event)}。`} />;
+    return <div ref={box} style={{ display: 'contents' }}><DoneCard item={{ ...item, date: on }} today={today} say={`${doneSay(name, sang, event)}。`} /></div>;
   }
   const save = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today || daysTo(today, on) > 366) return setErr('选一下是哪天办的。');
@@ -647,17 +649,13 @@ const NextMian = ({ name }: { name: string }) => SCHOOL.test(name) ? null : !/�
 /** 除夕到初三不去问成绩（N07d-3）：推到初四。 */
 const skipNian = (d: string) => { const { eve } = guonian(d); return d >= eve && d < plus(eve, 4) ? plus(eve, 4) : d; };
 export function NextOn({ of = '' }: { of?: string }) {
-  const grown = meBirth(useJia()[0]);
   const mian = /面试|见工/.test(of); // 找工作的不问开学、下一场考试（r30b-4）
-  const today = nowClock().day;
-  const [d, setD] = useState(''), [x, setX] = useState<KeptDate>(), [kai] = useState(() => (readKept().next ?? []).some((k) => k.name === '开学' && k.date >= today)); // 记过的不再问（L01-HH）
-  const save = () => { const v: KeptDate = { name: '开学', date: d, hash: `#/today?d=${d}` }; if (keepDates('next', [...(readKept().next ?? []).filter((k) => k.name !== '开学'), v])) setX(v); };
   return (
     <div className="next-steps">
       <h3>接下来有哪件？记下来，到时说一声</h3>
-      <ul>{([mian ? ['下一场面试', MIAN] : ['下一场考试', '#/pick?e=kaoshi&huan=1'], ['回家、出去玩', '#/pick?e=chuxing']] as const).map(([t, h]) => <li key={t}><a href={h}><b>{t}</b><span className="go" aria-hidden="true"> ›</span></a></li>)}</ul>
-      {x ? <><p role="status">{tidy(keptSay([x], today))}</p>{hasNativeBridge() ? <RemindMe kind="picked" how="到日子说一声" /> : <CalendarButton label="放进手机日历" name="开学" days={() => [memoIcs(x)]} />}</>
-        : !mian && !kai && !(grown && today.slice(0, 4) && Number(today.slice(0, 4)) - Number(grown.slice(0, 4)) > 26) /* 早毕业的不问开学（N29d-5） */ && <div className="next-ask home-form"><label><span>开学哪天？</span><DateBox type="date" min={today} value={d} onChange={(e) => setD(e.target.value)} /></label><div className="home-acts"><button type="button" disabled={!d || d < today} onClick={save}>记下</button></div></div>}
+      <ul>{([mian ? ['下一场面试', MIAN] : ['下一场考试', '#/pick?e=kaoshi&huan=1'], ...(NO_TERM.test(of) ? [['回家、出去玩', '#/pick?e=chuxing']] : [])]).map(([t, h]) => <li key={t}><a href={h}><b>{t}</b><span className="go" aria-hidden="true"> ›</span></a></li>)}</ul>
+      {/* 票多半早买好了：回家和开学一样当场填，不先去挑日子（L01h-2） */}
+      <AfterExam name={/高考|中考/.test(of) ? '' : of} today={nowClock().day} />
     </div>
   );
 }
