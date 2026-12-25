@@ -1,7 +1,7 @@
 import XCTest
 
 /// 逐屏走一遍之前（e2e/safari/ios-walk.sh）：把 Safari 自己的新手提示（「查看书签、共享菜单和打开标签页」）和系统弹窗点掉，
-/// 再重开 Safari 看还出不出来；连着两回干净才算过。2026-12-25：它盖住了 1443 张图的下半截和底栏。
+/// 再重开 Safari 看还出不出来；重开后连着两回干净才算过。2026-12-25：它盖住了 1443 张图的下半截和底栏。
 /// 借 e2e/ios-store 那个工程编译（project.yml）。
 final class QuietSafari: XCTestCase {
     let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
@@ -21,14 +21,13 @@ final class QuietSafari: XCTestCase {
     func testQuiet() {
         continueAfterFailure = false
         var clean = 0
-        for round in 1...6 {
-            safari.terminate()
-            safari.open(URL(string: "http://127.0.0.1:5198/#/today")!)
-            sleep(round == 1 ? 20 : 12)
+        for round in 1...7 {
+            if round == 1 { safari.activate() } else { safari.terminate(); safari.open(URL(string: "http://127.0.0.1:5198/#/today")!) } // 头一回看热身时弹出来的，先别关 Safari
+            sleep(round == 1 ? 5 : 12)
             note("第\(round)回")
             let found = closers()
             print("第\(round)回：要关的 \(found.count) 个 \(found.map { $0.label })")
-            clean = found.isEmpty ? clean + 1 : 0
+            clean = found.isEmpty && round > 1 ? clean + 1 : 0
             if clean == 2 { return }
             for x in found where x.exists && x.isHittable { x.tap(); sleep(2) }
             if !found.isEmpty { note("第\(round)回-关了") }
