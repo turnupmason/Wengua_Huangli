@@ -50,8 +50,8 @@
 }
 /* 繁体：自带的两款衬线字体只有简体字形，换成繁体字体 */
 :root:lang(zh-Hant) {
-  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
-  --song-body: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
+  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
+  --song-body: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
   --sans: 'WenguaDot', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
 }
 /* 省流量、网慢时不下载两份中文字库，用手机自带的宋体（下面脚本定） */
@@ -60,7 +60,7 @@
   --song-body: var(--song);
 }
 :root[data-local-fonts]:lang(zh-Hant) {
-  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'PMingLiU', serif;
+  --song: 'WenguaDot', 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'MingLiU', 'SimSun', serif;
 }
 
 </style>
@@ -425,6 +425,7 @@ section.en-sec { padding-block: 8px; }
    各家浏览器同一套：Chrome 自己也会挤（text-spacing-trim），可不折行的块打头它不收、和这里收的又会叠在一起，所以关掉它 */
 body { text-spacing-trim: space-all; }
 .pq-r { margin-inline-end: -.5em; }
+:lang(zh-Hant) .pq-m { margin-inline-end: -.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
 .pq-l { margin-inline-start: -.5em; }
 .zh { padding-inline-start: .5em; }
 .zh::before { content: '\200B'; }
@@ -1626,7 +1627,7 @@ window.squeeze = function () {
         if (!a || C.indexOf(a) >= 0) mark(n, i, 'pq-l'); // 一段话头一个字就是开括号：顶到左边线；收尾标点接开括号：收后一个
         else if (!/\s/.test(a) && !(c === '（' && i > 2 && /[ \u00a0]/.test(n.data[i - 2]) && /\d/.test(n.data[i - 3]))) mark(n, i, 'h'); // 「3 天（周六）」数字、量词连着括号是一块，不拆
       } else if ((C + O).indexOf(a) >= 0 && a && (C + O).indexOf(c) >= 0) {
-        if (C.indexOf(a) >= 0) mark(pn, pi, 'pq-r'); else if (O.indexOf(c) >= 0) mark(n, i, 'pq-l');
+        if (C.indexOf(a) >= 0) mark(pn, pi, /[，。、；：]/.test(a) ? 'pq-r pq-m' : 'pq-r'); else if (O.indexOf(c) >= 0) mark(n, i, 'pq-l');
       }
       pn = n; pi = i; pc = c;
     }
