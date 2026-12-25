@@ -34,7 +34,7 @@ const take = () => {
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { const name = this.download, r = new FileReader(); r.onload = () => saved.push({ name, text: String(r.result).replace(/\r\n /g, '') }); r.readAsText(last!); });
 };
 const file = async () => { await vi.waitFor(() => expect(saved.length).toBeGreaterThan(0), { timeout: 20_000 }); return saved.at(-1)!; };
-afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); location.hash = ''; vi.restoreAllMocks(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); history.replaceState(null, '', '#') /* 不发 hashchange：迟一步的那声会把下一条的页面重建 */; vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe('第 8 条：瞒着的事，下载的文件名也不写', () => {
   const day = (title: string, e: string, n = '') => [{ title, date: '2027-01-05', url: `https://x.test/#/pick?e=${e}&d=2027-01-05&from=cal${n && `&n=${encodeURIComponent(n)}`}` }];
@@ -248,6 +248,8 @@ describe('p05：日历那条写着的字，点开原样看得到', () => {
   it('每天一句、记一下的那天：没存着也先把日历那句说出来', async () => {
     let p = await visit(calCarry(`#/today?d=2027-01-12&me=1&from=cal`, { zi: pack('明天适合理发\n也适合陪陪爸妈。') }), '2027-01-11T20:05');
     await p.sees(/明天适合理发也适合陪陪爸妈。这句是按你的生日算的/);
+    p = await visit(location.hash, '2027-01-11T20:40'); // 标签页被手机收掉再重开：照当时的地址，那句还在
+    await p.sees(/明天适合理发也适合陪陪爸妈。/);
     p = await visit(calCarry(`#/today?d=2027-01-14&n=${encodeURIComponent('考试出成绩')}&from=cal`, { zi: pack('考试出成绩\n准考证号找出来。') }), '2027-01-13T20:05');
     await p.sees(/明天考试出成绩准考证号找出来。/);
   }, 60_000);

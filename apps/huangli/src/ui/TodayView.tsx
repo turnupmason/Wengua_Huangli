@@ -510,7 +510,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 晚上从「明天……」那条点进来的（每晚响的、日历里前一晚响的）：不等 9 点，就给明天对你，底下接「今天过得顺不顺」（N11 要什么）
   const [evening] = useState(() => { const q = new URLSearchParams(location.hash.split('?')[1]), c = nowClock(); return c.h >= 18 && (q.has('eve') || (q.get('from') === 'cal' && q.has('me') && !q.has('why') && initial === addDays(c.day, 1))); });
   const [date, setDate] = useState(evening ? nowClock().day : initial);
-  useEffect(() => { if (evening && /[?&]d=/.test(location.hash)) history.replaceState(history.state, '', `#/today${/me=1/.test(location.hash) ? '?me=1' : ''}`); }, [evening]);
+  useEffect(() => { if (evening && /[?&]d=/.test(location.hash) && !/[?&]from=cal/.test(location.hash) /* 日历带来的那句留着：标签页重开、返回还看得到 */) history.replaceState(history.state, '', `#/today${/me=1/.test(location.hash) ? '?me=1' : ''}`); }, [evening]);
   const [direction, setDirection] = useState<'next' | 'prev'>();
   // 日期导航按设备所在地，时辰按所选办事地。跨日时把两个「今天」分清楚。
   const clock = nowClock();

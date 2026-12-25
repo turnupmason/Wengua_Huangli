@@ -139,9 +139,17 @@ describe('按事看吉日目录右边那个日子（7.05）', () => {
     expect(nextDay('dongtu', { day, months, ans: { date: '2027-03-06', tier: '次吉' } })).toEqual({ date: '2027-03-06', tier: '次吉' });
     const all = { jizao: { day, months, ans: T }, dongtu: { day, months, ans: { date: '2027-03-06', tier: '次吉' as const } } };
     const t = zeriPage('/zeri/', false, new Date('2026-12-24T04:00:00Z'), undefined, all).html.replace(/<style>[^]*?<\/style>/, '').replace(/<[^>]+>/g, '');
-    expect(t).toMatch(/1月30日小年/);
-    expect(t).toMatch(/3月6日次吉/);
+    expect(t).toMatch(/1月30日周六小年/);
+    expect(t).toMatch(/3月6日周六次吉/);
   });
+  it('最上面几件标题就写着「最近哪天好」：没有预先算好的也在服务端写出日子、星期和等级，和点进去同一天；北京时间过了零点，昨天的不留', () => {
+    const top = (at: string) => [...zeriPage('/zeri/', false, new Date(at)).html.split('最近哪天好</h2>')[1].split('</ul>')[0].matchAll(/href="[^"]*\/(\w+)">[^]*?<\/li>/g)].map((m) => [m[1], /class="nw">(\d+月\d+日)<\/span><span class="nw"><span class="desc">(周.)<\/span><b class="seal/.exec(m[0])?.slice(1).join('（') + '）'] as const);
+    const before = top('2026-12-27T15:59:00Z'), after = top('2026-12-27T16:01:00Z');
+    expect(before).toHaveLength(6);
+    for (const [e, d] of before) expect(zeriPage(`/zeri/${e}`, false, new Date('2026-12-27T15:59:00Z')).html.replace(/<[^>]+>/g, ''), e).toContain(d);
+    expect(before.find(([e]) => e === 'titou')![1]).toBe('12月27日（周日）');
+    expect(after.map(([, d]) => d).join()).not.toMatch(/undefined|12月27日/);
+  }, 60_000);
 });
 
 describe('官网繁体标题的宋体：和网页版同一份，看简体的不下', () => {
