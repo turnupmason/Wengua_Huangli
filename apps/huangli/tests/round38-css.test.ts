@@ -30,6 +30,6 @@ it('候选清单叠成上下两行时，说明占满两栏（写 span 2：超大
 });
 it('「今天还能用」那行：括号前补的半格放在前一块里面，不单放（单放时前一块占满一行，半格掉到下一行，括号不顶边）', () => {
   const t = css('ui/TodayView.tsx');
-  expect(t).toMatch(/<span className="alm-nw">\{x\}\{pad\}<\/span>/);
+  expect(t).toMatch(/<span className="alm-nw">\{l\}\{squeeze\(body\)\}\{pad\}<\/span>/);
   expect(t).not.toMatch(/\{h && <span className="zw zh" \/>\}/);
 });

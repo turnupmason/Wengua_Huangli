@@ -67,6 +67,13 @@ it('没有相邻标点不加 span；短字也收', () => {
   const { container } = render(<p>{tidy('（甲）、乙')}</p>);
   expect(container.querySelectorAll('.pq-r').length).toBe(1);
 });
+it('繁体字体的句读画在格子正中：「。」」另记 pq-m，繁体只收四分之一，不叠上后面的引号；收尾括号照收半个字', () => {
+  const { container } = render(<p>{tidy('书上说「宜嫁娶。」、「宜移徙」，')}</p>);
+  expect([...container.querySelectorAll('.pq-m')].map((x) => x.textContent)).toEqual(['。']);
+  expect([...container.querySelectorAll('.pq-r:not(.pq-m)')].map((x) => x.textContent).join('')).toMatch(/^」+$/);
+  expect(readFileSync('src/redesign.css', 'utf8')).toMatch(/:lang\(zh-Hant\) \.pq-m \{ margin-inline-end: -0\.25em; \}/);
+  expect(readFileSync('src/app.css', 'utf8')).not.toContain("'PMingLiU'"); // 它的标点只有半格宽
+});
 
 import { cleanText } from '../src/domain/dianjiClean';
 test('段号引注去掉后不留残点', () => {

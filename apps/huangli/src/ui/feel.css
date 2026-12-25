@@ -78,8 +78,8 @@
 @media (max-width: 680px) {
   .app .today-page .leaf-week { min-height: 1.4em; }
   .app .today-page .leaf-week .leaf-wk { display: none; } /* 正上面那排已写周几 */
-  .app .today-nav + .today-night { margin: -13px 0 1px; line-height: 1.3; font-size: var(--fs-xs); } /* 贴着日期，不另占一行 */
-  .app .today-nav:has(+ .today-night) { translate: 0 -7px; }
+  .app .today-nav + .today-night { margin: -15px 0 -2px; line-height: 1.15; font-size: var(--fs-xs); pointer-events: none; } /* 收进日期那行底下的空里，不另占高（D-0047 第 95 条）；压着换日按钮底边的那几像素照样点得到 */
+  .app .today-nav:has(+ .today-night) { translate: 0 -7px; margin-bottom: -5px; } /* 多出来的那一道间距（5px）也收掉：下面的卡和白天在同一个高度 */
   .app .today-page .leaf-yiji > div > i + div { margin-top: 0; }
   .app .today-page .leaf-body { padding-bottom: 1px; }
   .app .today-page .leaf-foryou > .fm-daily { min-height: 36px; margin-block: 0 -6px; }

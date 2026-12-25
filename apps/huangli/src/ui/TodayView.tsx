@@ -31,6 +31,7 @@ import { hoursShort, jieAfterLabel, utcLabel, todayShareText } from '../domain/t
 import { EVE_ONLY, flatGo, goneToday, hourPlan } from '../domain/decisive';
 import { explainWangxiang } from '../domain/leafExplain';
 import { bigBad, folkLead, isSang, laoJi, noTravel, starPlain, jiesuRest, taishenSay } from '../domain/plain';
+import { mournYear } from '../services/family';
 import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
@@ -413,8 +414,9 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   const memo = !own && due && isMemo(due) ? `sang:${date}` : null;
   const xiang = useRemote(memo, () => import('../services/homePlan').then((m) => m.sangHours([date])).then((h) => h[date] ?? '')).data;
   // 除夕：和过年安排、时辰盘同一句（r27e-4）
-  const eveKey = quiet && !home.yue?.(date) && leaf?.date === date && leaf.festival === '除夕' && good.length ? `eve:${date}|${g.h}` : null;
-  const eveAt = useRemote(eveKey, () => import('../domain/season').then((m) => m.seasonHour(m.seasons(date).find((s) => s.name === '除夕')!, g.h))).data;
+  const mourn = mournYear(date); // 家里头一年：只说拜祖先几点，不说贴春联（D-0047 第 92 条）
+  const eveKey = quiet && !home.yue?.(date) && leaf?.date === date && leaf.festival === '除夕' && good.length ? `eve:${date}|${g.h}${mourn ? '|m' : ''}` : null;
+  const eveAt = useRemote(eveKey, () => import('../domain/season').then((m) => m.seasonHour(((s) => (mourn ? m.inMourning(s) : s))(m.seasons(date).find((s) => s.name === '除夕')!), g.h))).data;
   // 傍晚五点以后还没到交节那一刻：只说今晚几点交节（10-L、r14-7、19-I）；白天那句是创始人定的，不动
   const at = jie?.at.split(':').map(Number) ?? [];
   const jieNext = !!jie?.at.startsWith('次日') && date === clock.day && clock.h >= 17; // 北京以东：当地过了零点才交（N33-1）
@@ -808,7 +810,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 节俗一句：节日、节气当天才有，只写民俗（第三轮 H-05） */}
         {z?.sections.filter((s) => s.id === 'jiesu' && !notMyZao(home, leafNow?.date === date ? leafNow.lunarLabel : '')).map((s) => {
           // 2026-12-17：总评第一句已说的节俗（清明「扫墓祭祖、踏青」）这里不再说一遍，只说别的
-          const rest = leafNow?.date === date ? jiesuRest(s.rows, [leafNow.festival ?? '', leafNow.jieqi ?? '']) : s.now;
+          const rest = jiesuRest(s.rows, leafNow?.date === date ? [leafNow.festival ?? '', leafNow.jieqi ?? ''] : [] /* 撕页还没到：整行照说，同 s.now */, mournYear(date));
           const kai = leafNow?.date === date && /开市|开张|迎财神/.test(s.now) && (leafNow.ji.includes('诸事不宜') || laoJi(leafNow.ji)) ? `今年这天${laoJi(leafNow.ji) ? `逢${laoJi(leafNow.ji)}` : '大事多半不宜'}，开市讲究的另挑日子（看「选日子」里的开业开张）。` : '';
           return rest || kai ? <p key={s.id} className="today-jiesu">{tidy([<b>节俗</b>, rest, kai])}</p> : null;
         })}

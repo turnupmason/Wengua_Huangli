@@ -23,7 +23,7 @@ import { apiBase, fetchHour, fetchOften, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, homeNow, mineHours } from './digest';
 import { driveDays, driveSays, goAt, readDrive, trips } from './drive';
-import { FAMILY_HASH, elderly, mournYear, readFamily, zhiOf } from './family';
+import { FAMILY_HASH, elderly, mournYear, readFamily, zhiOf, zuoqiDay } from './family';
 import type { Step } from '../domain/homeSay';
 import { answerOf, DEBT, doneDates, eventState, feastOf, fuSet, heldDates, isSmall, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, kidMarks, loadStore, type Jia } from './jia';
@@ -113,10 +113,7 @@ export function homeOn(event: EventId, date: string, name: string, set: boolean)
 /** 做生意的：定过开业、年后开工。 */
 /** 过世那天：做七排期里填过的，或家里的日子里最近的一位。 */
 export function deathDay(): string | undefined {
-  let d: unknown;
-  try { d = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? 'null'); } catch { /* 坏了当没填 */ }
-  if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
-  return readFamily().flatMap((x) => (x.kind === 'ji' && x.from ? [x.from] : [])).sort().pop();
+  return zuoqiDay() ?? readFamily().flatMap((x) => (x.kind === 'ji' && x.from ? [x.from] : [])).sort().pop();
 }
 /** 丧事办完，下一个要记的日子。 */
 export function nextSang(today: string): { name: string; date: string } | undefined {
@@ -373,10 +370,10 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     if (s.key === 'chujiu') { out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: `${s.what}今晚就备供。`, hash: `#/today?d=${s.date}` }); continue; }
     // 提前三天说完又忘了：腊八、小年、除夕前一晚再说一次（N15-5），只说今晚要备的，三天里不念两遍老习俗
     const eve1 = FEST_EVE[s.key.replace(/\d$/, '')];
-    if (eve1) out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: eve1, hash: `#/today?d=${s.date}` });
+    if (eve1) out.push({ rank: 2, at: `${plus(s.date, -1)}T20:00`, title: leftSay(s.name, 1, true), body: s.mourn ? eve1.replace('春联、红包今晚找出来，', '') /* 家里头一年：只说年夜饭 */ : eve1, hash: `#/today?d=${s.date}` });
     // 人在国外的，除夕当天再说一声国内几点跨年（N33-3）；北美那边早上就跨年了，早些响
     const eve = s.key === 'chuxi' && eveHome(s.date);
-    if (eve) out.push({ rank: 2, at: `${s.date}T${aheadOf(s.date) <= -14 ? '07:00' : '10:00'}`, title: '今天除夕', body: `${eve}。给家里打个电话，拜个年。`, hash: `#/today?d=${s.date}` });
+    if (eve) out.push({ rank: 2, at: `${s.date}T${aheadOf(s.date) <= -14 ? '07:00' : '10:00'}`, title: '今天除夕', body: `${eve}。给家里打个电话${s.mourn ? '' : '，拜个年'}。`, hash: `#/today?d=${s.date}` });
     if (s.key === 'chuyi') continue; // 除夕头一天刚提前说过，前一晚又说
     const at = plus(s.date, -3);
     out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, 3, true), body: seasonSay(s, at, hourTaken(today).has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });

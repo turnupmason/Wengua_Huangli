@@ -32,7 +32,7 @@ export function GuonianView() {
   const [jia] = useJia();
   const g = guonian(today, useRemind().zao);
   // 家里这一年有白事的，贴红、拜年各地讲究不同（N26f-2、N26g-2）
-  const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mourn ? inMourning(s) : s));
+  const mourn = mournYear(g.spring), rows = g.rows.filter((s) => s.date >= today).map((s) => (mournYear(s.date) ? inMourning(s) : s)); // 逐天问，和提醒、今日页同一个算法（services/homePlan.ts myFests）
   const got = useRemote<Record<string, string | undefined>>(`guonian:${today}:${JSON.stringify(jia)}`, () => dayHours(rows.map((s) => s.date))); // 远近的日子同一处算，冲自己的钟点一样扣掉（N21f-1）
   // 自己那天定了事、已经说了钟点的，这里不说另一个（N22-4）
   const taken = hourTaken(today), hours = Object.fromEntries(Object.entries(got.data ?? {}).filter(([d]) => !taken.has(d)));
@@ -61,7 +61,7 @@ export function GuonianView() {
       <section className="home-days is-card">
         <h2>哪天做什么</h2>
         {mourn && <p>{tidy('家里有白事的头一年，有的地方不贴红春联、不出门拜年，先问家里长辈。')}</p>}
-        <p><a href="#/renqing">{tidy('红包记一笔：谁送了、我回了多少')}<span className="go" aria-hidden="true"> ›</span></a></p>
+        <p><a href="#/renqing">{tidy(`${mourn ? '人情' : '红包'}记一笔：谁送了、我回了多少`)}<span className="go" aria-hidden="true"> ›</span></a></p>
         {zao < 0 ? list(rows) : <>{list(rows.slice(0, zao + 1))}<ZaoPick />{list(rows.slice(zao + 1))}</>}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>

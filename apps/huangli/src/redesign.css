@@ -880,6 +880,7 @@ html.preview-open { overflow: hidden; }
 /* 2026-12-24 各家浏览器同一套：Chrome（安卓、电脑）自己也会挤（text-spacing-trim），可不折行的块打头它不收、和这里收的又会叠在一起，所以关掉它，全照下面的收 */
 html { text-spacing-trim: space-all; }
 .pq-r { margin-inline-end: -0.5em; }
+:lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
 .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
 .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
 :is(p, li, dd, dt, td, th, h1, h2, h3, h4, summary, figcaption, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, dt, td, th, h1, h2, h3, h4, summary, figcaption, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
