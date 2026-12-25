@@ -277,5 +277,5 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
   const list = oneEach(out.filter((x) => x.at), rung, names).filter((x) => x.at > now).sort((a, b) => pri(a) - pri(b) || byTime(a, b)).slice(0, MAX_NOTICES).sort(byTime);
   // 手机最多排这么多条：每天一句排到头的那条说明白，不悄悄停（L04-6）
   const last = list.filter((x) => x.say).pop();
-  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x.hash, body: x === last ? `${x.body}往后的，打开一下 App 才接着说。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
+  return list.map((x): Notice => ({ at: x.at, title: x.title, hash: x.hash, body: x === last ? `${fitTo(MAX_BODY, x.body)}往后的，打开一下 App 才接着说。` : x.body, ...(x.daily ? { daily: true as const } : {}), ...(x.wait ? { wait: x.wait } : {}), ...(x.of ? { of: x.of } : {}) }));
 }
