@@ -111,6 +111,7 @@
 
 /* 古书里的××（JieView.tsx）：白话一句，原话另起一行，出处点开就是那一节 */
 .dj-jie .dj-ph { display: inline-block; max-width: 100%; }
+.dj-search-page .dj-search { scroll-margin-top: calc(60px + var(--app-safe-top)); }
 .jie-list { margin: 0; padding: 0; list-style: none; }
 .jie-list li + li { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .jie-list p { margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }

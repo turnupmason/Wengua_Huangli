@@ -539,13 +539,12 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     const go = () => {
       const a = document.activeElement as HTMLElement | null;
       if (!a || a === document.body || a.id === 'main') {
-        const total = document.getElementById('dj-total');
-        total?.focus({ preventScroll: true });
-        // 首次检索优先露出第一条命中。从书中返回时由下方逻辑恢复阅读位置。
+        document.getElementById('dj-total')?.focus({ preventScroll: true });
+        // 首次检索优先露出第一条命中：搜索框顶到屏幕上边，不滚过它（r21h-P10）。从书中返回时由下方逻辑恢复阅读位置。
         const first = document.querySelector('.dj-hits a');
         const bottom = document.querySelector('.app-tabbar')?.getBoundingClientRect().top || innerHeight;
         if (first && first.getBoundingClientRect().bottom > bottom && lastSearch()?.h !== location.hash) {
-          total?.scrollIntoView?.({ block: 'start' });
+          document.querySelector('.dj-search')?.scrollIntoView?.({ block: 'start' });
         }
       }
     };
