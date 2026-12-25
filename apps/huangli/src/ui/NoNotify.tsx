@@ -7,7 +7,7 @@ import { tidy } from './tidy';
 
 /** chip：放在 .remind-chips 里当一颗整按钮（提醒页那块红底提示）；别处是跟在话后面的行内按钮。 */
 export const SettingsLink = ({ chip }: { chip?: boolean }) => (hasNativeBridge()
-  ? <button type="button" className={chip ? undefined : 'dj-inline to-settings'} onClick={() => { location.href = 'app-settings:'; /* 壳把站外地址交给系统打开 */ }}>打开手机设置</button>
+  ? <>{chip ? null : ' ' /* 和前一句隔开用空格、不用左边距：折到行首时空格自己没了，不缩进去一截 */}<button type="button" className={chip ? undefined : 'dj-inline to-settings'} onClick={() => { location.href = 'app-settings:'; /* 壳把站外地址交给系统打开 */ }}>打开手机设置</button></>
   : null);
 /** 没允许通知的那句话＋按钮。 */
 export const NoNotify = () => <>{tidy(NO_NOTIFY)}<SettingsLink /></>;

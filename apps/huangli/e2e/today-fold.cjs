@@ -67,15 +67,16 @@ const four = (p) => p.evaluate(() => {
     if (!(await p.waitForSelector('.leaf-hours', { timeout: 20000 }).then(() => true, () => false))) throw new Error('没载入'); // 本机接口忙，连不上：重开，不当成「看不到」
     // 填了生日的，「今天对你」要真的出来了才量
     if (jia && !(await p.locator('.fm-four button, .fm-slow, .fm-side' /* 四件都不急的那天只有一句；夫妻没说谁拿手机的，先问 */).first().waitFor({ timeout: 8000 }).then(() => true, () => false))) throw new Error('「今天对你」没出来'); // 机器忙没算完：重开再量
-    // HL_SAID=1：头一天那句问话点了「好」以后（那块变成两行）再量
-    if (process.env.HL_SAID && await p.locator('.fm-remind.is-ask .is-main').count()) { await p.click('.fm-remind.is-ask .is-main'); await p.waitForSelector('.fm-remind[role=status]', { timeout: 8000 }); }
+    // HL_SAID=1：头一天那句问话点了「好」以后再量（2026-12-24 起点完和问话一样高，下面不跳）；这一屏没出问话的记一笔
+    let said = '';
+    if (process.env.HL_SAID) { if (await p.locator('.fm-remind.is-ask .is-main').count()) { await p.click('.fm-remind.is-ask .is-main'); await p.waitForSelector('.fm-remind[role=status]', { timeout: 8000 }); said = ' 点了「好」'; } else said = ' 没出问话'; }
     const f = await four(p);
     // J-18：冲煞那块里的小按钮（改我家、还有…的提醒）点按区不压好时辰的点按区
     const lap = await p.evaluate(() => { const h = document.querySelector('.today-page .leaf-hours > button')?.getBoundingClientRect(); if (!h) return 0; return Math.max(0, ...[...document.querySelectorAll('.today-page .leaf-chong-top button')].map((b) => { const r = b.getBoundingClientRect(); return r.left < h.right && r.right > h.left ? Math.round(r.bottom - h.top) : 0; })); });
     if (lap > 0) fails.push(`${dev} ${jn} ${d} ${h} J-18 冲煞小按钮压住好时辰 ${lap}px`);
     // U-13 取舍：标准、大保四样；特大保前三样（总评、冲不冲、好时辰），超大保总评、冲不冲（常看满 5 件可折 3 行），其余往下一滑
     const miss = ['总评', '冲不冲', ...(FS === '超大' ? [] : ['好时辰']), ...(['特大', '超大'].includes(FS) ? [] : ['宜第一行'])].filter((k) => f[k] === null || f[k] > f.H);
-    const line = `${dev} ${jn} ${d} ${h} ${JSON.stringify(f)} ${miss.length ? '✗ 看不到：' + miss.join('、') : '✓'}`;
+    const line = `${dev} ${jn} ${d} ${h}${said} ${JSON.stringify(f)} ${miss.length ? '✗ 看不到：' + miss.join('、') : '✓'}`;
     log.push(line);
     if (miss.length || f.横向 > 0) { fails.push(line); await p.screenshot({ path: `${OUT}/fold-${dev.replace(/ /g, '')}-${jn}-${d}-${h.replace(':', '')}.png` }); }
     // 常看的几件：U-2 起一件不收，四件＋编辑、全部在手机上折成两行；超过两行算错

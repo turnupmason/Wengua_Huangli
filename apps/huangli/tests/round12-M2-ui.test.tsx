@@ -36,6 +36,8 @@ describe('要不要提醒，就地问一次', () => {
     tap('好');
     await waitFor(() => expect(text()).toMatch(/好，每晚9点说明天/));
     expect(readRemind().daily).toBe('21:00');
+    // 点完和问话同一种一行：两个链接包成一组（一行放不下整组折下去），「改钟点」不再带「周几响」
+    expect([...document.querySelectorAll('.fm-remind.is-said > .fm-links > a')].map((a) => [bare(a.textContent!), a.getAttribute('href')])).toEqual([['改钟点›', '#/tixing?to=day'], ['放到桌面上›', '#/tixing?to=desk']]);
     cleanup(); localStorage.clear();
     render(<AskDaily />);
     await waitFor(() => expect(localStorage.getItem('huangli.askremind.v1')).toMatch(TODAY));
@@ -49,7 +51,7 @@ describe('要不要提醒，就地问一次', () => {
     render(<AskDaily />);
     expect(text()).toMatch(/每早8点说一声今天对你怎样？/);
     tap('好');
-    await waitFor(() => expect(text()).toMatch(/好，每天早上8点说今天/));
+    await waitFor(() => expect(text()).toMatch(/好，每早8点说今天。改钟点/)); // 和问话同一个说法，402 宽才放得进一行
     expect(readRemind().daily).toBe('08:00');
     for (const h of [11, 1, 4]) { cleanup(); localStorage.clear(); hour = h; render(<AskDaily />); expect(text(), `${h} 点`).toMatch(/每晚9点说一声明天对你怎样？/); }
     cleanup(); localStorage.clear(); hour = 9;
@@ -60,6 +62,8 @@ describe('要不要提醒，就地问一次', () => {
     perm = 'denied';
     render(<AskDaily />); tap('好');
     await waitFor(() => expect(text()).toMatch(/没允许通知，现在发不出来/));
+    expect(document.querySelector('.fm-remind')!.className).toBe('fm-remind'); // 这句长，照旧多行，不套一行的排法
+    expect(bare(document.querySelector('.fm-remind > p')!.textContent!)).toMatch(/打开「通知」就好。打开手机设置$/); // D-0047 交主线 B3：一下到系统设置
     cleanup(); localStorage.clear(); app = false;
     render(<AskDaily />);
     expect(find('好')).toBeUndefined();

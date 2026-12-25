@@ -32,7 +32,7 @@ import './remind.css';
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
 const short = (d: string) => dateLabel(d).replace(`${nowClock().day.slice(0, 4)}年`, '');
 /** 家里的日子只在「我的」记和看（D-0040 第六节），这里只管到时说一声。 */
-const TO_MINE = <a href="#/wode">去「我的」记和看<span className="go" aria-hidden="true"> ›</span></a>;
+const TO_MINE = <a href="#/wode">{tidy('去「我的」记和看') /* 「我的」不拆在两行（App 里 402 宽正好折在这儿，2026-12-24 line-start） */}<span className="go" aria-hidden="true"> ›</span></a>;
 
 /** 从哪儿点进来的就把那一格放最上面（N08-4、N09-4、N11-5：要「每天说一句」，得滚过十四位神）：day、birth、picked、week、cut、desk。 */
 const useTo = () => {

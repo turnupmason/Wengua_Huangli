@@ -19,6 +19,7 @@ import { memoIcs } from '../services/nextAsk';
 import { comingDates, keepDates, readKept } from '../services/picked';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { readRemind, turnOn } from '../services/remind';
+import { NoNotify } from './NoNotify';
 import { putTa, readTa } from '../services/ta';
 import { CalendarButton } from './AddToCalendar';
 import { KeepNote } from './KeepLine';
@@ -84,12 +85,13 @@ export function BackBy({ today, none = '' }: { today: string; /** 没定哪天�
 /** 宝宝的事办完，问一回后面要不要提醒（r23e-1：打针、百日的提醒早就有，不去「我的」翻就不知道）。 */
 export const babyOn = () => hasNativeBridge() && !readRemind().birth && readAsk().baby !== 'x';
 export function BabyAsk() {
-  const [off, setOff] = useState(() => !babyOn()), [set, setSet] = useState(false);
+  const [off, setOff] = useState(() => !babyOn()), [set, setSet] = useState(false), [no, setNo] = useState(false);
+  if (no) return <p role="alert"><NoNotify /></p>; // 点了不允许的：原来什么也不说，按钮像坏了（2026-12-24 走查）
   if (set) return <p role="status">{tidy('好，到时说一声。')}</p>;
   return off ? null : (
     <div className="next-ask" role="group" aria-label="宝宝的日子">
       <p>{tidy('往后每满一个月翻一下接种本，还有百日、周岁，要不要到时说一声？')}</p>
-      <div className="home-acts"><button type="button" onClick={() => void turnOn({ birth: true }).then((ok) => { if (ok) setSet(true); })}>到时说一声</button><button type="button" className="is-quiet" onClick={() => { putAsk('baby', 'x'); setOff(true); }}>不用了</button></div>
+      <div className="home-acts"><button type="button" onClick={() => void turnOn({ birth: true }).then((ok) => (ok ? setSet : setNo)(true))}>到时说一声</button><button type="button" className="is-quiet" onClick={() => { putAsk('baby', 'x'); setOff(true); }}>不用了</button></div>
     </div>
   );
 }
@@ -101,7 +103,7 @@ export const nianOn = (today: string) => { const g = guonian(today); return toda
 /** 人在国外、和国内差着钟点的，过年头一件是打电话回家（r02）。 */
 export const awayNian = (today: string) => !!eveHome(guonian(today).eve);
 export function NianNext({ today }: { today: string }) {
-  const g = guonian(today, readRemind().zao), [off, setOff] = useState(() => !nianOn(today)), [set, setSet] = useState(false);
+  const g = guonian(today, readRemind().zao), [off, setOff] = useState(() => !nianOn(today)), [set, setSet] = useState(false), [no, setNo] = useState(false);
   const eve = eveHome(g.eve), done = () => putAsk(nianId(today), 'x');
   if (off) return null;
   const small = g.rows.find((x) => x.key.startsWith('xiaonian') && x.date > today);
@@ -109,7 +111,8 @@ export function NianNext({ today }: { today: string }) {
     <div className="next-ask" role="group" aria-label="过年">
       <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>
       {eve && <CalendarButton label="除夕打电话，放进手机日历" name="除夕打电话" days={() => { done(); return [{ title: '除夕：给家里打电话拜年', date: g.eve, note: `${eve}。`, url: `${shareBase()}#/guonian`, ...(aheadOf(g.eve) <= -14 ? { late: true as const } : { morning: true }) }]; }} />}
-      {!eve && hasNativeBridge() && !readRemind().fest && !set && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => { if (ok) setSet(true); })}>过节前说一声</button></div>}
+      {!eve && hasNativeBridge() && !readRemind().fest && !set && !no && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => (ok ? setSet : setNo)(true))}>过节前说一声</button></div>}
+      {no && <p role="alert"><NoNotify /></p>}
       {set && <p role="status">{tidy('好，到时说一声。')}</p>}
       <p><a href="#/guonian" onClick={done}>{tidy(gap(g.eve, today) < 40 /* 和过年安排同一个条件：没到日子那一段还没有（p13-L2） */ ? '哪天做什么、年前哪天宜理发' : '过年哪天做什么')}<span className="go" aria-hidden="true"> ›</span></a></p>
       <button type="button" className="is-quiet" onClick={() => { done(); setOff(true); }}>不用了</button>

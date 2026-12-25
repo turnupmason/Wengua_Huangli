@@ -1,9 +1,9 @@
 /** 「这一周」（#/zhou，D-0043 第四节）：常办的几件挑哪天，往后 7 天每天一行。7 天以内免费，按需加载。 */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { useJia } from '../services/jia';
-import { turnOn, useRemind } from '../services/remind';
+import { permission, turnOn, useRemind } from '../services/remind';
 import { NoNotify } from './NoNotify';
 import { hasNativeBridge } from '../services/platform';
 import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/week';
@@ -48,8 +48,11 @@ export function WeekView() {
 /** 点了就开，不用到提醒页再点一下（N22-9）。 */
 function WeekRemind() {
   const r = useRemind(), [no, setNo] = useState(false);
+  // turnOn 是先存开关再问权限：点了不允许（或以后在系统里关了通知）的，开关是开的却一条发不出来——照实说，不写「好，每周日晚上…」（2026-12-24 走查）
+  useEffect(() => { if (r.week) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [r.week]);
+  if (no) return <p role="alert"><NoNotify /></p>;
   if (r.week) return <p role="status">{tidy('好，每周日晚上 7 点说一声下周。')}<a href="#/tixing?to=week">改<span className="go" aria-hidden="true"> ›</span></a></p>;
-  return no ? <p role="alert"><NoNotify /></p> : <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>每周日晚上提醒我看下周</button></p>;
+  return <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>每周日晚上提醒我看下周</button></p>;
 }
 function Thing({ t }: { t: WeekThing }) {
   const [k, d] = t.state?.split(':') ?? [];

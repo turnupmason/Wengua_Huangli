@@ -163,10 +163,12 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
       <button type="button" className="is-main" onClick={() => on(am ? '08:00' : '21:00')}>好</button><button type="button" className="is-quiet" onClick={() => { void remind().then((m) => { m.setAsked('daily', 'x'); setOther(m.otherAsk()); }, () => {}); setSt(''); }}>不用</button>
     </div>
   );
+  // 点了「好」以后（2026-12-24）：和问话同一种一行、高 36，下面的好时辰、宜不再往下跳 52（原来一句话＋下一行两个链接，高 88）。
+  // 两个链接包成一组：一行放不下（375 宽）整组折到第二行，不让一个单独掉下去。没允许通知那句长，照旧多行（.is-said 不加）
   return (
-    <div className="fm-remind" role="status">
-      <p>{tidy(st === 'no' ? NO_NOTIFY : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每天早上 8 点说今天。')}{st === 'no' && <SettingsLink />}</p>
-      <a href="#/tixing?to=day">{tidy('改钟点、周几响')}<span className="go" aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span className="go" aria-hidden="true"> ›</span></a>
+    <div className={st === 'no' ? 'fm-remind' : 'fm-remind is-said'} role="status">
+      <p>{tidy(st === 'no' ? NO_NOTIFY : st === '21:00' ? '好，每晚 9 点说明天。' : '好，每早 8 点说今天。')}{st === 'no' && <SettingsLink />}</p>
+      <span className="fm-links"><a href="#/tixing?to=day">{tidy('改钟点')}<span className="go" aria-hidden="true"> ›</span></a><a href="#/tixing?to=desk">{tidy('放到桌面上')}<span className="go" aria-hidden="true"> ›</span></a></span>
     </div>
   );
 }

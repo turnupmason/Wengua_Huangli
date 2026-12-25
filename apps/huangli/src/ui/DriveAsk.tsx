@@ -51,7 +51,7 @@ export function DriveAsk({ date, clocked, up, onQuit }: { date?: string; clocked
   const put = (p: Parameters<typeof putDrive>[0]) => setErr(putDrive(p) ? '' : NO_SAVE);
   const r = useRemind();
   // 晚上听「明天怎么样」的，没填几点走的出车日前一晚就说了
-  const day = r.daily && !eveningAt(r.daily) ? r.daily : undefined, rings = hasNativeBridge() && (r.picked || !!r.daily);
+  const day = r.daily && !eveningAt(r.daily) ? r.daily : undefined, rings = hasNativeBridge() && !deny /* 刚点了不允许的：开关存下了，可一条发不出来，不写「早上说一声」，照实说（2026-12-24 走查） */ && (r.picked || !!r.daily);
   return (
     <>
       {!up && bye && !x.on && <p role="status">{tidy(bye)}</p>}
