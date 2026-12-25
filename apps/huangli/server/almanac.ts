@@ -494,7 +494,7 @@ function judgedOf(j0: Judged, event: EventId, zhu?: Zhu, couple?: Couple, tz?: T
     level: j.level,
     reasons: j.reasons,
     cautions: [...j.cautions, ...hourCaution(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)],
-    ...(({ few, till }) => ({ ...(few && (zonghe.tier === '上吉' || zonghe.tier === '次吉') ? { few } : {}), ...(till ? { till } : {}) }))(hourInfo(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)),
+    ...(({ few, till }) => ({ ...(few && !/凶/.test(zonghe.tier) && !(zonghe.tier === '平' && few.startsWith('＃')) /* 「平」只有一两个时辰能用的也写（34d-1：卡上写只有 7–9 点，牌上没写） */ ? { few } : {}), ...(till ? { till } : {}) }))(hourInfo(event, j.date, zhu, couple, zonghe.why.includes(NO_HOUR_WHY) ? '次吉' : zonghe.tier, tz)),
     ji: j.ji,
     lunarLabel: j.facts.lunarLabel,
     ganzhi: j.facts.ganzhi,

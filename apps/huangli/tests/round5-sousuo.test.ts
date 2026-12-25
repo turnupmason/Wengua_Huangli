@@ -14,7 +14,7 @@ describe('D-0021 第 29 条：搜索', () => {
   });
   it('Q-05 剖腹产、备孕不择日，听医生安排', () => {
     for (const q of ['剖腹产', '备孕', '剖宫产']) {
-      expect(ids(q)).toEqual([]);
+      expect(ids(q)).toEqual(q === '备孕' ? ['qiusi'] : []); // 第三十三批 F2（N23h-1）：备孕给「求子」（去庙里求的日子），备孕本身照旧不择日
       expect(searchEvents(q).none).toMatch(/医生/); // 第十一轮 r13-2：话改短
     }
   });
