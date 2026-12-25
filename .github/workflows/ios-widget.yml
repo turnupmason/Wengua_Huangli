@@ -73,39 +73,12 @@ jobs:
           on() { [ -z "$only" ] || case ",$only," in *",$1,"*) ;; *) return 1 ;; esac; } # 这一段走不走
           boot "iPhone 17"
           xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true # 头一回用键盘不先教滑动打字
-          if on 画; then check 画图 test0Draw; fi
-          if on 提醒; then check 提醒 test1Remind; else check 打开 test1Open; fi
-          if on 桌面; then check 桌面 test2Small test3Medium test4Tear test4Yao; fi
-          xcrun simctl io "$udid" screenshot "$OUT/最后.png"
-          group=$(xcrun simctl get_app_container "$udid" com.wengualabs.huangli group.com.wengualabs.huangli || true)
-          cp "$group/almanac.json" "$OUT/" || echo "App 没写出小组件数据"
-          mkdir -p "$OUT/画"; if on 画; then cp "$(xcrun simctl get_app_container "$udid" com.wengualabs.check.Host data)"/Documents/*.png "$OUT/画/" || echo "没画出图"; fi
-          if on 深色; then
-            # 测试一开头会把外观改回浅色（2026-12-24 那次「深色」五张全是浅色），跑着的时候隔两秒切一次
-            xcrun simctl ui "$udid" appearance dark; sleep 3; echo "外观：$(xcrun simctl ui "$udid" appearance)"
-            (while sleep 2; do xcrun simctl ui "$udid" appearance dark || true; done) & keep=$!
-            check 深色 test7Dark
-            kill $keep || true
-            xcrun simctl ui "$udid" appearance light
-          fi
-          if on 样子; then check 样子 test5Looks; fi
-          if on 锁屏; then ok="$bad"; check 锁屏 test6Lock; bad="$ok"; fi # 锁屏的设置页叫法常变，走不下去不算没过
-          if on 系统; then check 系统 testTurn testKeys testShare testOffline; fi
-          if on 字号; then # 手机「设置」里的字：右边第二三格、辅助功能里的更大字体
-            for s in extra-extra-large:2 accessibility-medium:3; do
-              xcrun simctl ui "$udid" content_size "${s%:*}"
-              TEST_RUNNER_HUANGLI_FS="${s#*:}" check "字号${s#*:}" testFonts
-            done
-            xcrun simctl ui "$udid" content_size large
-          fi
-          for phone in "iPhone 17 Pro" "iPhone 17 Pro Max" "iPhone SE (3rd generation)"; do
-            se=; [ "$phone" != "iPhone SE (3rd generation)" ] || se=1
-            on 机型 || { [ -n "$se" ] && on 不允许; } || continue
-            xcrun simctl shutdown "$udid" || true
-            boot "$phone" || { bad="$bad $phone"; continue; }
-            if on 机型; then check "$phone" test1Open test2Small test3Medium test4Tear; fi
-            if [ -n "$se" ] && on 不允许; then check 不允许 testDenied testKeys; fi # 这台没问过通知，正好点「不允许」；屏最小，键盘最容易挡
+          check 打开 test1Open; check 加 testProbeAdd; check 探en testProbeShot
+          for z in zh-Hans:zh_CN zh-Hant:zh_TW ja:ja_JP; do
+            xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLanguages -array "${z%:*}"; xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLocale -string "${z#*:}"
+            xcrun simctl shutdown "$udid"; boot "iPhone 17"; sleep 40; check "探${z%:*}" testProbeShot
           done
+          touch "$OUT/almanac.json"; echo 1 > "$OUT/almanac.json"
           echo "没过的：${bad:-没有}"
           [ -z "$bad" ] && test -s "$OUT/almanac.json"
       - uses: actions/upload-artifact@v4

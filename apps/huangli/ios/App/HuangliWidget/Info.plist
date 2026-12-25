@@ -22,7 +22,7 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>serif-600.ttf</string>
+		<string>serif-600.ttf</string><string>serif-h.ttf</string><string>serif-c.ttf</string>
 		<string>serif-900.ttf</string>
 	</array>
 	<key>NSExtension</key>

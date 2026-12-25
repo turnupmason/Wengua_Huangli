@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import WidgetKit
 
@@ -51,7 +52,7 @@ struct TearView: View {
                 switch family {
                 case .systemSmall: small(day, known != nil, k)
                 case .systemMedium: medium(day, known != nil, k)
-                default: large(day, known != nil, k)
+                default: Probe()
                 }
             }
             .frame(width: g.size.width, height: g.size.height)
@@ -224,5 +225,46 @@ struct TearView: View {
         }
         .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).frame(height: 38 * k)
         .overlay(alignment: .top) { Dashes().stroke(Color.rule, style: StrokeStyle(lineWidth: 1, dash: [5, 4])).frame(height: 1).padding(.horizontal, -20 * k) }
+    }
+}
+
+struct Probe: View {
+    let t = "2027年3月，宜出行、签约"
+    static func w(_ name: String, _ s: String, _ lang: String?) -> String {
+        var a: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName(name as CFString, 14, nil)]
+        if let lang { a[NSAttributedString.Key(kCTLanguageAttributeName as String)] = lang }
+        return String(format: "%.0f", CTLineGetTypographicBounds(CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: a)), nil, nil, nil))
+    }
+    func ws(_ n: String) -> String { [nil, "en", "zh-Hans", "zh-Hant"].map { Self.w(n, t, $0) }.joined(separator: "/") }
+    func f(_ n: String) -> Font { .custom("WenguaUISerif\(n)-SemiBold", fixedSize: 14) }
+    func row(_ a: String, _ x: some View) -> some View {
+        HStack(spacing: 4) { Text(a).font(.system(size: 9)).frame(width: 74, alignment: .leading); x.background(Color.yellow.opacity(0.4)); Spacer(minLength: 0) }.lineLimit(1)
+    }
+    func tagged(_ l: String) -> AttributedString { var s = AttributedString(t); s.languageIdentifier = l; return s }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(Locale.current.identifier) \(Bundle.main.preferredLocalizations.joined()) \(Locale.preferredLanguages.joined(separator: ","))").font(.system(size: 9))
+            Text("原 \(ws("WenguaUISerif-SemiBold")) H \(ws("WenguaUISerifH-SemiBold")) C \(ws("WenguaUISerifC-SemiBold"))").font(.system(size: 9))
+            Group {
+                row("原样", Text(verbatim: t).font(f("")))
+                if #available(iOS 17.0, *) {
+                    row("排版 简", Text(verbatim: t).font(f("")).typesettingLanguage(.explicit(Locale.Language(identifier: "zh-Hans"))))
+                    row("排版 英", Text(verbatim: t).font(f("")).typesettingLanguage(.explicit(Locale.Language(identifier: "en"))))
+                    row("排版 日", Text(verbatim: t).font(f("")).typesettingLanguage(.explicit(Locale.Language(identifier: "ja"))))
+                }
+                row("环境 英", Text(verbatim: t).font(f("")).environment(\.locale, Locale(identifier: "en")))
+                row("字上标 英", Text(tagged("en")).font(f("")))
+                row("字上标 简", Text(tagged("zh-Hans")).font(f("")))
+            }
+            Group {
+                row("不许压", Text(verbatim: t).font(f("")).fixedSize())
+                row("字距 0", Text(verbatim: t).font(f("")).kerning(0))
+                row("H 半宽表", Text(verbatim: t).font(f("H")))
+                row("C 加连排", Text(verbatim: t).font(f("C")))
+                row("系统字", Text(verbatim: t).font(.system(size: 14, weight: .semibold)))
+                row("系统宋", Text(verbatim: t).font(.system(size: 14, weight: .semibold, design: .serif)))
+                if #available(iOS 17.0, *) { row("H 排版 英", Text(verbatim: t).font(f("H")).typesettingLanguage(.explicit(Locale.Language(identifier: "en")))) }
+            }
+        }.padding(.horizontal, 10).foregroundStyle(Color.ink)
     }
 }
