@@ -486,7 +486,7 @@ async function freePro(page, ctx) {
   await my.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
   const br = card(page, '百日');
   await br.locator('.pro-cands li').first().waitFor();
-  assert((await br.textContent()).includes('现在跟着百日（5月20日）那个月起'), '百日从出生第 100 天那个月起看');
+  assert((await br.textContent()).includes('从百日（5月20日）起排'), '百日从出生第 100 天那个月起看');
   const brDs = (await br.locator('.pro-cands li .pro-d b').allTextContents()).map((x) => dates(x)[0]);
   // 第六轮 G-11：百日从第 100 天起、最多 30 天
   assert(brDs.length > 0 && brDs.every((d) => d >= '2027-05-20' && d <= '2027-06-19'), `百日候选在第 100 天（5月20日）起 30 天内：${brDs.slice(0, 3).join(' ')}…`);

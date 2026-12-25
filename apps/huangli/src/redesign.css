@@ -390,8 +390,8 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-state.is-error button { margin-left: 0; }
 
 /* iOS Safari：日期框自带最小宽度会撑出卡片，值默认居中——收回到容器宽、靠左，与其他输入框一致 */
-.app input:is([type='date'], [type='time']) { min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
-.app input:is([type='date'], [type='time'])::-webkit-date-and-time-value { text-align: left; }
+.app input:is([type='date'], [type='time'], [type='month']) { min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+.app input:is([type='date'], [type='time'], [type='month'])::-webkit-date-and-time-value { text-align: left; }
 
 /* 合婚各法的等级是章：方角 4，与日子等级章一致 */
 .app :is(.v-吉, .v-中, .v-凶, .v-资料, .v-参考) > em { border-radius: 4px; }

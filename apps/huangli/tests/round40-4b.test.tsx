@@ -1,0 +1,72 @@
+// @vitest-environment jsdom
+/**
+ * 第三十三批第 4 组：日课单的单子页（真的 App ＋ 真的服务器函数）。不改任何一天的等级。
+ * 定了一天就收起、一句话不说两遍、一屏一个主按钮。资料均为虚构。
+ */
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { linesOf, see, setup, tap } from './one-voice/kit';
+
+beforeAll(async () => { await setup(); vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }); });
+
+const KEY = 'huangli.pro.v1';
+const base = (type: string, items: string[], over: object = {}) => ({ id: '20261222-0001', type, createdAt: '2026-12-22T01:00:00.000Z', office: '', master: '', client: '', couple: null, print: { client: true, couple: true }, from: '2026-12', months: 2, items, choices: {}, finals: [], home: true, ...over });
+const open = async (c: { id: string } & Record<string, unknown>, tag: string, ...acts: ((el: HTMLElement) => Promise<void>)[]) => see(`#/pro?c=${c.id}`, { member: true, ls: { [KEY]: [c] }, tag, act: async (el) => { for (const a of acts) await a(el); } });
+const flat = (el: Element | null) => (el?.textContent ?? '').replace(/[\u200b\u2060]/g, '').replace(/\u00a0/g, ' ');
+const item = (p: { el: Element }, id: string) => p.el.querySelector(`#pro-item-${id}`)!;
+const RU = base('ruzhai', ['banjia']);
+const SET = tap(/^定为此日$/), AGAIN = tap(/^换一天$/), KEEP = tap(/^不换了$/);
+
+describe('每件事一张卡', () => {
+  it('定了一天就只留那一天和时辰；「换一天」列回来，「不换了」再收起', async () => {
+    const before = await open(RU, '没定'), set = await open(RU, '定了', SET), again = await open(RU, '换', SET, AGAIN), kept = await open(RU, '不换', SET, AGAIN, KEEP);
+    const cards = (p: { el: Element }) => item(p, 'banjia').querySelectorAll('.pro-cands > li').length, rank = (p: { el: Element }) => !!item(p, 'banjia').querySelector('.alm-rank');
+    expect(cards(before)).toBeGreaterThan(1);
+    expect([cards(set), rank(set), cards(kept), rank(kept)]).toEqual([1, false, 1, false]);
+    expect([cards(again), rank(again)]).toEqual([cards(before), true]);
+    expect(flat(item(again, 'banjia'))).toMatch(/现在定的是\d{4}年\d+月\d+日（周.）。/);
+  });
+  it('推荐的那天日期、等级、几点能用只写一遍（下面第一张只留读屏听的日期）', async () => {
+    const p = await open(RU, '没定'), li = item(p, 'banjia').querySelector('.pro-cands > li')!;
+    expect(li.className).toContain('is-top');
+    expect(li.querySelector('.pro-d > .sr b')!.textContent).toMatch(/\d+月\d+日/);
+    const both = flat(item(p, 'banjia').querySelector('.alm-rank-row.is-best')) + flat(li);
+    expect((both.match(/这天只有/g) ?? []).length).toBeLessThan(2);
+  });
+  it('跟着前一件排，只说一句；定了以后不再问从哪个月起', async () => {
+    const SHOP = base('kaidian', ['qiyue', 'dongtu', 'kaiye'], { choices: { qiyue: { date: '2026-12-30' }, dongtu: { date: '2027-01-14' } } });
+    const p = await open(SHOP, '开店'), kai = flat(item(p, 'kaiye'));
+    expect(kai).toContain('排在「装修开工」（1月14日）之后。');
+    expect(kai).not.toMatch(/现在跟着|只能排在它之后|往后挑/);
+    expect(kai).toContain('这一项从哪个月起');
+    expect(flat(item(p, 'dongtu'))).not.toContain('这一项从哪个月起');
+  });
+  it('点了的时辰是选中的；要避开的：家用一句钟点，替客户出的列全、按凶大凶归拢', async () => {
+    const HOUR = tap(/^[子丑寅卯辰巳午未申酉戌亥]时（/);
+    const home = item(await open(RU, '家用时辰', SET, HOUR), 'banjia'), pro = item(await open({ ...RU, home: false, office: '某某堂', master: '某师傅' }, '专业时辰', SET), 'banjia');
+    const on = [...home.querySelectorAll('.pro-hours button[aria-pressed="true"]')];
+    expect(on).toHaveLength(1);
+    expect(home.querySelector<HTMLInputElement>('.pro-form input:not([type=checkbox])')!.value[0]).toBe(on[0].textContent![0]);
+    expect(flat(home)).toMatch(/避开：[\d–、]+ 点。/);
+    expect(flat(pro)).toMatch(/避开：[子丑寅卯辰巳午未申酉戌亥、]+时（(大凶|凶)）/);
+  });
+});
+
+it('定稿后按钮变成一句状态，下面说改了怎么办；定稿前只有一个主按钮', async () => {
+  const c = { ...RU, choices: { banjia: { date: '2027-01-08', hour: '巳时（9–11 点，上午）' } } };
+  const sure = async (el: HTMLElement) => { const b = [...el.querySelectorAll<HTMLInputElement>('#pro-review input[type=checkbox]')][0]; b?.click(); };
+  const p = await open(c, '定稿', sure, tap(/^定稿$/)), b = p.el.querySelector<HTMLButtonElement>('.pro-final')!;
+  expect([flat(b), b.disabled]).toEqual(['已定稿（第 1 版）', true]);
+  expect(flat(p.el.querySelector('#pro-review'))).toContain('改完再定稿一次');
+});
+
+describe('几家店分得开（34h-1）', () => {
+  it('填了抬头的，单子列表和单子页标题都写店名；没填的写是哪种单子', async () => {
+    const shops = [base('kaidian', ['kaiye'], { id: '20261222-0011', office: '城东店（虚构）' }), base('kaidian', ['kaiye'], { id: '20261222-0012', office: '城西店（虚构）' }), base('kaidian', ['kaiye'], { id: '20261222-0013' })];
+    const home = await see('#/pro', { member: true, ls: { [KEY]: shops }, tag: '三家店' });
+    const rows = [...home.el.querySelectorAll('.pro-list li')].map((x) => linesOf(x)[0]);
+    expect(rows.join('｜')).toMatch(/城东店（虚构）/);
+    expect(rows.join('｜')).toMatch(/城西店（虚构）/);
+    expect(rows.filter((x) => /开业开店日课/.test(x)).length).toBeGreaterThan(0);
+    expect(flat((await open(shops[0], '店名')).el.querySelector('.pro-page h2'))).toBe('城东店（虚构）');
+  });
+});

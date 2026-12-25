@@ -282,7 +282,7 @@ describe('页面', () => {
     saveCommission(c);
     const v = render(<ProView query={`c=${c.id}`} entitlement="member" onRetryEntitlement={() => {}} />);
     const hs = [...v.container.querySelectorAll('.pro-card h3')].map((h) => h.textContent);
-    expect(hs.slice(1, 4)).toEqual(['二、嫁娶（迎亲）', '三、纳采（过大礼）', '四、安床']);
+    expect(hs.slice(1, 4)).toEqual(['嫁娶（迎亲）', '纳采（过大礼）', '安床'] /* 第三十三批：去掉「二、三、」编号，先后看步骤条 */);
     expect(v.container.textContent).not.toMatch(/建议先定/);
   });
   it('F33 后半（D-0035 A）：竖造挑不出次吉以上时，退一步给到「平」的几天（同安葬口径，实际等级照写）', async () => {

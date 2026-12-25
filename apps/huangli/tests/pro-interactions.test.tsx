@@ -77,6 +77,10 @@ describe('定日', () => {
       const card = async (d: string) => within((await view.findByText((_, el) => el?.id === `cand-banjia-${d}`)) as HTMLElement);
       fireEvent.click((await card('2027-01-23')).getByRole('button', { name: '定为此日' }));
       expect(loadCommissions()[0].choices.banjia.date).toBe('2027-01-23');
+      // 第三十三批：定了就只留定好的那天，别的候选点「换一天」再列出来
+      expect(view.container.querySelector('#cand-banjia-2027-01-25')).toBeNull();
+      fireEvent.click(panel.getByRole('button', { name: '换一天' }));
+      expect(panel.getByRole('button', { name: '不换了' })).toBeTruthy();
       fireEvent.click((await card('2027-01-25')).getByRole('button', { name: '定为此日' }));
       expect(loadCommissions()[0].choices.banjia).toMatchObject({ date: '2027-01-25', note: '某师傅的意见' });
       fireEvent.click(panel.getByRole('button', { name: '已定此日' }));

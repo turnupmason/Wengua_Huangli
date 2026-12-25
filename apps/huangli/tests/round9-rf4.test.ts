@@ -56,11 +56,11 @@ describe('z6-B4：入宅后安床隔得久，定稿区说原因（鬼月）', ()
   const at = (d: Record<string, string>) => (id: string) => d[id];
   it('入宅后头几天进了农历七月：说到哪天为止都在鬼月', () => {
     const w = orderWarnings('zhuangxiu', at({ dongtu: '2027-03-09', anmen: '2027-06-16', anzao: '2027-06-24', banjia: '2027-07-31', anchuang: '2027-09-06' }), true, 60);
-    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在入宅（7月31日）之后 37 天（9月6日）：入宅后到8月31日都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；一般入宅当天或之后几天安床，中间这些天睡哪里，家里先商量好。');
+    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在9月6日，入宅（7月31日）之后 37 天：入宅后到8月31日都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；一般入宅当天或之后几天安床，中间这些天睡哪里，家里先商量好。');
   });
   it('不是鬼月的照旧，不编原因', () => {
     const w = orderWarnings('zhuangxiu', at({ banjia: '2027-03-01', anchuang: '2027-04-01' }), true, 60);
-    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在入宅（3月1日）之后 31 天（4月1日）：一般入宅当天或之后几天安床，中间这些天睡哪里，家里先商量好。');
+    expect(w.find((x) => x.ids.includes('anchuang'))?.text).toBe('安床定在4月1日，入宅（3月1日）之后 31 天：一般入宅当天或之后几天安床，中间这些天睡哪里，家里先商量好。');
   });
 });
 
