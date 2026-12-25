@@ -4,7 +4,7 @@ import { fireEvent, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { leafAnswer } from '../server/almanac';
 import { dropLabel, plus } from '../src/domain/familyDays';
-import { hourSay } from '../src/services/homePlan';
+import { hourSay, moreNotices } from '../src/services/homePlan';
 import { keptSay } from '../src/ui/NextThing';
 import { festOpen, todayShare } from '../src/domain/todayShare';
 import { copyOf, see, setup, tap } from './one-voice/kit';
@@ -99,4 +99,25 @@ describe('换一天、发出去', () => {
     await see('#/pick?e=banjia&m=2027-03&d=2027-03-06', { ls: picked('banjia', '2027-03-06'), tag: '看这天', act: async (c) => { await waitFor(() => c.querySelector('.pick-day-details') || expect(0).toBe(1)); fireEvent.click(c.querySelector('.pick-day-details')!); open = c.querySelector<HTMLDetailsElement>('.pick-fixed-books')!.open; } });
     expect(open).toBe(true);
   }, 90000);
+});
+
+describe('先放着的、签完的', () => {
+  it('先放着的婚礼点进来，先看倒排单子：过了时候的写「现在就办」，别的写最晚哪天；发出去的不带生日（24）', async () => {
+    at('2027-01-21T21:10:00+08:00');
+    const ls = { 'huangli.hold.v1': { 'jiaqu|2027-10-30': { n: '婚礼', at: '2027-02-04' }, 'jiaqu|2027-11-06': { n: '婚礼', at: '2027-02-04' } } };
+    const x = await see('#/pick?e=jiaqu&m=2027-10&d=2027-10-30&lz=0', { jia: { engaged: true, birth: '1995-06-18', nvBirth: '1997-11-02', self: '男', name: '我家' } as never, ls, tag: '放着' });
+    expect(x.txt).toMatch(/婚礼要是定 ?10月30日（周六），这样倒着排/);
+    expect(x.txt).toMatch(/现在就办酒店或场地先订下来.*8月1日以前婚纱照拍好.*9月15日以前请帖发出去.*前一晚/);
+    expect(x.txt).toMatch(/换成看 ?11月6日/);
+    at('2027-08-20T10:00:00+08:00');
+    expect((await see('#/pick?e=jiaqu&m=2027-10&d=2027-10-30&lz=0', { ls, tag: '放到八月' })).txt).toMatch(/现在就办婚纱照拍好/);
+  }, 120000);
+  it('签完一个星期付款还没记：手机上说一次；记了、点过「不用」的不说（32）', () => {
+    at('2027-01-12T10:00:00+08:00');
+    const set = (o: object) => { localStorage.clear(); for (const [k, v] of Object.entries({ ...picked('qiyue', '2027-01-11'), ...o })) localStorage.setItem(k, JSON.stringify(v)); };
+    const say = () => moreNotices({ picked: true } as never, '2027-01-12', []).filter((x) => /付款/.test(x.title));
+    set({}); expect(say().map((x) => [x.at, x.title])).toEqual([['2027-01-18T10:00', '付款是哪天？记一下，到时叫你']]);
+    set({ 'huangli.nextask.v1': { '签约|2027-01-11': 'x' } }); expect(say()).toEqual([]);
+    set({ 'huangli.kept.v1': { next: [{ name: '付款', date: '2027-01-25' }] } }); expect(say()).toEqual([]);
+  });
 });
