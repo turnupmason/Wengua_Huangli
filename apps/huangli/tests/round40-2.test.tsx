@@ -177,3 +177,26 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     expect(got).toEqual(['旺角店开业']);
   });
 });
+describe('结论卡：一天一行，话只说一遍（第三十三批第 2 组逐件看图）', () => {
+  it('整月没有能用日子的丧葬、寿材：也是一天一行，不是一大段字', async () => {
+    for (const e of ['pochou', 'gaizang', 'shigu', 'shoumu', 'shengji']) {
+      let n = 0, para = 0;
+      const t = await face(`#/pick?e=${e}&m=2026-12`, { tag: `bare${e}`, act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.pick-sum-row'); i++) await tick(10); n = c.querySelectorAll('.pick-sum-row').length; para = c.querySelectorAll('p.alm-teaser:not(.is-waiting)').length; } });
+      expect(n, e).toBeGreaterThan(0); expect(para, e).toBe(0);
+      expect(t, e).toMatch(/12月余下的没有(能|宜)/);
+    }
+  }, 60000);
+  it('一年里都没有好日子的，先给最近能办的「平」，不先摆凶日；旁边不摆隔四个月以上的周末', async () => {
+    const { cardRows } = await import('../src/domain/pickCard');
+    const o = { month: '2026-12', today: '2026-12-24', weekend: (d: string) => new Date(d).getUTCDay() % 6 === 0 } as unknown as Parameters<typeof cardRows>[1];
+    const t = { top: 0, flat: 0, part: null, best: null, least: { date: '2026-12-27', tier: '凶' }, year: { top: 0, flat: 25, first: '2027-01', near: { date: '2027-01-11', tier: '平' } } } as unknown as Parameters<typeof cardRows>[0];
+    expect(cardRows(t, o)[0].day.date).toBe('2027-01-11');
+    const far = { ...t, least: undefined, year: { top: 9, flat: 0, first: '2027-04', near: { date: '2027-04-02', tier: '次吉' }, weekend: { date: '2027-10-30', tier: '次吉' } } } as unknown as Parameters<typeof cardRows>[0];
+    expect(cardRows(far, o).map((r) => r.day.date)).toEqual(['2027-04-02']);
+  });
+  it('会员：这个月没有好日子，月历上不再把卡上的话说一遍', async () => {
+    let note = '';
+    await face('#/pick?e=kaiye&m=2026-12', { member: true, tag: 'once', act: async (c) => { for (let i = 0; i < 300 && !c.querySelector('.pick-sum-row'); i++) await tick(10); await tick(200); note = c.querySelector('.alm-calnote')?.textContent ?? ''; } });
+    expect(note).not.toMatch(/没有宜|最近/);
+  });
+});
