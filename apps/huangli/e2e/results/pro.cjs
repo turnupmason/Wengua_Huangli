@@ -26,6 +26,7 @@ const item = (page, name) => page.locator('section.pro-card').filter({ has: page
 const compare = (name, nav) => async (page, { settle }) => {
   if (nav) { await page.getByRole('navigation', { name: '装修工序' }).getByRole('button', { name }).click(); await settle(page); }
   const fold = item(page, name).getByRole('button', { name: '改一下' }); if (await fold.count()) { await fold.click(); await settle(page); }
+  const other = item(page, name).getByRole('button', { name: '换一天', exact: true }); if (await other.count()) { await other.click(); await settle(page); } // 定了的只列那一天
   for (let k = 0; k < 2; k++) { await item(page, name).getByRole('button', { name: '比较', exact: true }).first().click(); await page.clock.runFor(400); } // 点过的那颗变成「取消比较」，头一颗就是下一天
   await settle(page);
   if (!(await item(page, name).getByText('两日比较').count())) throw new Error('没出两日比较');
@@ -33,7 +34,10 @@ const compare = (name, nav) => async (page, { settle }) => {
 /** 定稿：有「已核对」先勾。 */
 const final = async (page, { settle }) => {
   const sure = page.getByRole('checkbox', { name: /^已核对/ }); if (await sure.count()) { await sure.check(); await page.clock.runFor(400); }
-  await page.getByRole('button', { name: '定稿', exact: true }).click(); await settle(page);
+  const go = page.getByRole('button', { name: '定稿', exact: true });
+  for (let i = 0; i < 40 && await go.isDisabled(); i++) await settle(page); // 几件事的资料没取完时是灰的
+  if (await go.isDisabled() && /开通会员/.test(await page.locator('.pro-page').innerText())) throw new Error('免费版定不了稿（本来如此）');
+  await go.click(); await settle(page);
   if (!(await page.getByText('第 1 版').count())) throw new Error('没定成稿');
 };
 const sheet = (btn, red) => async (page, x) => {
@@ -48,7 +52,7 @@ const sheet = (btn, red) => async (page, x) => {
 const wrongOrder = async (page, x) => {
   await x.settle(page);
   const say = await page.locator('#pro-review').innerText();
-  if (!/先后次序/.test(say)) throw new Error('排反了没提醒');
+  if (!/请再核对/.test(say)) throw new Error('排反了没提醒');
   if (!(await page.getByRole('button', { name: '定稿', exact: true }).isDisabled())) throw new Error('排反了、没勾已核对也能定稿');
   await final(page, x);
 };

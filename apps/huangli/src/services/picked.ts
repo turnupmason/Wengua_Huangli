@@ -8,6 +8,7 @@ import { dayName } from '../domain/countdown';
 import { dayReason, softMonth } from '../domain/decisive';
 import { isSang, plainXz, xzOwners } from '../domain/plain';
 import { say } from '../domain/say';
+import { toldOf, type Told } from '../domain/told';
 import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
 import { gzFor, loadStore, meBirth, type Jia, type JiaStore } from './jia';
@@ -19,7 +20,7 @@ const INFO = 'huangli.picked.info.v1';
 const EVT = 'huangli:picked';
 /** 每件事定了哪几天，早的在前。 */
 export type Picked = Partial<Record<EventId, string[]>>;
-interface Info { /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条换过一回 */ w?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
+interface Info { /** 换过日子：手机日历里还留着的旧那天 */ o?: string; /** 放进过手机日历 */ c?: 1; /** 那条换过一回 */ w?: 1; /** 那条里写的钟点（没有钟点是空串），后来算的不一样好叫人换掉（r36-A） */ h?: string; /** 等级变好的那句哪天看过，第二天起不再说（N21-6） */ v?: string; /** 对方发来的那条链接（签过名的一串，只有生肖）：等级、钟点照他那边的说 */ g?: string; n?: string; t?: string; s?: string; j?: string; a?: string }
 
 const readJson = (key: string): Record<string, unknown> => {
   try {
@@ -31,7 +32,7 @@ const infos = () => readJson(INFO) as Record<string, Info>;
 /** 以前一件事存一个日期（字符串），照读。 */
 export function readPicked(): Picked {
   return Object.fromEntries(Object.entries(readJson(KEY)).filter(([e]) => EVENT_LIST.some((v) => v.id === e))
-    .map(([e, v]) => [e, [...new Set((Array.isArray(v) ? v : [v]).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort()]).filter(([, ds]) => ds.length));
+    .map(([e, v]) => [e, [...new Set((Array.isArray(v) ? v : [v]).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d))))].sort()]).filter(([, ds]) => ds.length));
 }
 function save(event: EventId, dates: string[], name?: string): boolean {
   const { [event]: old = [], ...rest } = readPicked();
@@ -40,11 +41,15 @@ function save(event: EventId, dates: string[], name?: string): boolean {
   // 换了一天，旧的那天放进过手机日历：记在新的这天上，说到删了为止（r12-N1）
   const left = old.find((d) => !dates.includes(d) && infos()[`${event}|${d}`]?.c) ?? old.map((d) => infos()[`${event}|${d}`]?.o).find((x) => x && !dates.includes(x));
   for (const d of dates) if (!old.includes(d)) info[`${event}|${d}`] = { ...(name ? { n: name } : {}), a: nowClock().day, ...(left ? { o: left } : {}) };
+  const was = localStorage.getItem(KEY);
   try {
     // 只有一天的仍存成一个日期，旧版也读得懂
     localStorage.setItem(KEY, JSON.stringify(Object.fromEntries((Object.entries(all) as [EventId, string[]][]).map(([e, ds]) => [e, ds.length > 1 ? ds : ds[0]]))));
     localStorage.setItem(INFO, JSON.stringify(info));
-  } catch { return false; }
+  } catch {
+    try { if (was === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, was); } catch { /* 原来就存得下的 */ }
+    return false; // 说没存下，就真的一样没动
+  }
   window.dispatchEvent(new Event(EVT));
   // 定下时就记住等级，以后改了「我家」好对；断网记不下的，下次打开今日页再记
   if (dates.length) void pickChanges().catch(() => {});
@@ -52,6 +57,12 @@ function save(event: EventId, dates: string[], name?: string): boolean {
 }
 /** 放进过手机日历的（或就是从日历点回来的）那一天：不再给「放进手机日历」（r02-M）。没定下的不记。 */
 export const inCal = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.c;
+/** 对方发来、点了「就定这天」的：他那边的等级、钟点，往后两台手机一个说法（r12h-1）。 */
+export const toldAt = (e: EventId, d: string): Told | null => toldOf(infos()[`${e}|${d}`]?.g ?? '');
+export function markTold(e: EventId, d: string, g: string): void {
+  const all = infos(), k = `${e}|${d}`;
+  if (readPicked()[e]?.includes(d)) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], g } })); window.dispatchEvent(new Event(EVT)); } catch { /* 记不下：照自己这边算 */ }
+}
 export const calHour = (e: EventId, d: string): string | undefined => infos()[`${e}|${d}`]?.h;
 /** 日历里那条已经换过一回（r36d-2：刚换好，红框还叫人去换）。 */
 export const calSwapped = (e: EventId, d: string): boolean => !!infos()[`${e}|${d}`]?.w;
@@ -68,8 +79,15 @@ export function markCal(e: EventId, d: string, h?: string): void {
 /** 换成这一天（这件事原来定的都换掉）；date 为 null：这件事不定了。name：页面上的叫法（「领证」），和事项同名的不用给。存不了（无痕、满了）返回 false。 */
 export const setPicked = (event: EventId, date: string | null, name?: string): boolean => save(event, date ? [date] : [], name);
 /** 再加一天，原来的留着。 */
-/** out：换掉的那几天，和新的一次存：分两次存，旧那天放进过手机日历的记号就没了（r12-N1）。 */
-export const addPicked = (event: EventId, date: string, name?: string, out: string[] = []): boolean => save(event, [...new Set([...(readPicked()[event] ?? []).filter((d) => !out.includes(d)), date])].sort(), name);
+/** out：换掉的那几天，和新的一次存：分两次存，旧那天放进过手机日历的记号就没了（r12-N1）。没另给叫法的，照原来那天的叫：「回老家」换一天还叫「回老家」。 */
+export const addPicked = (event: EventId, date: string, name?: string, out: string[] = []): boolean => save(event, [...new Set([...(readPicked()[event] ?? []).filter((d) => !out.includes(d)), date])].sort(), name ?? out.map((d) => infos()[`${event}|${d}`]?.n).find(Boolean));
+/** 改这一天的叫法（homeLine.ts renameDay 用），日子和等级不动。手机日历里那条还是旧名字：算没放过，好再放一次换掉。 */
+export function namePicked(e: EventId, d: string, name: string): boolean {
+  const all = infos(), k = `${e}|${d}`;
+  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], n: name, c: undefined, h: undefined, w: undefined } })); } catch { return false; }
+  window.dispatchEvent(new Event(EVT));
+  return true;
+}
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
@@ -90,6 +108,8 @@ export const lastEvent = (): EventId | undefined => { const { e } = readLast(); 
 export const caresHair = (): boolean => { const { e, n } = readLast(); return !e || e === 'titou' || !!n?.titou || !!readPicked().titou?.length; };
 /** 一件事都没问过、「常看」也没自己留着理发的：理发改天只在周六说，不天天念（N13g-4）；头一天来的照说（L01）。 */
 export const askedNone = (): boolean => (localStorage.getItem('huangli.shun.from') ?? '9') < nowClock().day && !readLast().e && !readPicked().titou?.length && !(localStorage.getItem('huangli.often') ?? '').includes('"titou"');
+/** 他查过、定过、放进「常看」的那几件：点名说「开业另挑日子」的只说这几件（r03h-3：开网约车的，一个月听了十二回开业）。 */
+export const askedOnes = (): ((x: EventId) => boolean) => { const { e, n, b } = readLast(), p = readPicked(), o = localStorage.getItem('huangli.often') ?? ''; return (x) => x === e || !!n?.[x] || !!b?.[x] || !!p[x]?.length || o.includes(`"${x}"`); };
 /** 首页「接着看」说哪件（N02-6、N05-9）：看过的三天以内，一件最多出三天。 */
 export function following(today: string): EventId | undefined {
   const { e, d, n } = readLast(), seen = n?.[e] ?? [];
@@ -108,7 +128,7 @@ export const daysTo = (date: string, today: string) => Math.round((Date.parse(da
  * 别处定下的日子（第十轮复测 y3-N9、z9-N9、p17-N1、p18-N2、p19-13）：日课单定稿的几天、做七排期。
  * 一张单子一组（group），再存一次整组换掉，空的就是删掉；sang：丧事，今日页、提醒用语素净；hash：点了去哪一页。
  */
-export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 每月这一号都记（发工资、还款） */ every?: true }
+export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 每月这一号都记（发工资、还款） */ every?: true; /** 借出去的：谁、多少元。只在「我的」里写，首页、锁屏不写（N32-21） */ who?: string; n?: number }
 const KEPT = 'huangli.kept.v1';
 export function readKept(): Record<string, KeptDate[]> {
   try {
@@ -208,18 +228,20 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
   const seen: Record<string, Info> = {};
   await Promise.all(list.map(async ({ event, date, name }) => {
     if (!event || date < today) return;
-    const was = infos()[`${event}|${date}`];
+    const told = toldAt(event, date), info = infos()[`${event}|${date}`], was = told ? { ...info, t: told.tier } : info;
     // 给爸妈家定的日子，切回「我家」看时仍按爸妈家对
     const jia = store.sets.find((x) => was?.j && x.name === was.j) ?? store.sets[store.cur] ?? {}, alone = jia.single && !jia.kids?.length;
     const { couple, zhu } = pickDefaults(event, jia, today);
     if (event === 'jiaqu' && !couple) return; // 没选新人生肖的没有等级
+    // 照对方链接定下、这台手机上又没有两人（家里人）生日的：等级就是他那边那一等，不拿粗看的去比
+    if (told && !(couple ? couple.brideGz && couple.groomGz : zhu?.gz || zhu?.nv)) return;
     const to = (await fetchOften(date, 1, [{ e: event, couple, zhu }])).days[0]?.tiers[0]?.tier;
     if (!to) return;
     const s = JSON.stringify([couple, zhu?.gz, zhu?.nv, zhu?.shan, zhu?.wang, zhu?.fen]);
     // 填了生日以后，前面冒出一样好、更好的一天，照实告诉他（p13-L1：定了 5月24日，存完生日 3月4日也行，没人说）
     if (was?.t && was.s && was.s !== s && !(was.v && was.v < today) && EARLIER.has(event) && daysTo(date, today) > 30) {
-      const near = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', name === '领证' ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year?.near;
-      if (near && daysTo(date, near.date) > 14 && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
+      const y = (await fetchTeaser(today.slice(0, 7), event, today, couple, zhu, false, undefined, 'year', name === '领证' ? holidayDefault() || 'x' : undefined /* 春节放假的上班日也不算（p13c-1） */, undefined, springSkip('', today, 184)).catch(() => null))?.year, near = y?.lead ?? y?.near; // 和翻到那个月时卡上头一行同一天（r12d-2）
+      if (near && daysTo(date, near.date) > 30 /* 早一个月以上才值得说；同一个月里的，点「换一天」就荐 */ && TIER.indexOf(near.tier) <= TIER.indexOf(to)) return void out.push({ event, date, name, from: was.t, to, worse: false, why: '', say: `${TIER.indexOf(to) > TIER.indexOf(was.t) ? `${name} ${md(date)}从${was.t}变成${to}，照用也行。` : '' /* 降了先说降了（r12-2） */}按${alone ? '你的' : '家里人的'}出生年算，${md(near.date)}也是${near.tier}，比定的${md(date)}早 ${daysTo(date, near.date)} 天。不想换的，照原来的办。`, hash: `#/pick?e=${event}&m=${near.date.slice(0, 7)}&d=${near.date}&look=1`, swap: '' });
     }
     if (!was?.t || was.t === to) return void (seen[`${event}|${date}`] = { t: to, s, ...(jia.name ? { j: jia.name } : {}) });
     const worse = TIER.indexOf(to) > TIER.indexOf(was.t);
@@ -231,7 +253,7 @@ export async function pickChanges(list: Pick<Coming, 'event' | 'date' | 'name'>[
       const owners = xzOwners(zhu, jia.single);
       return !x && worse && j?.zonghe?.why.some((w) => w.includes('没有能用的时辰')) && was.s !== s ? `${chongHour(alone ? gzFor(jia, meBirth(jia)) : undefined)}避开和${alone ? '你' : '家里人'}不合的时辰以后，白天没有能用的了` : x ? ((t) => (event === 'jiaqu' && /女方|男方/.test(x) && !/新[娘郎]|你|妻|丈夫/.test(t) ? `按${/女方/.test(x) ? '新娘' : '新郎'}的出生年推，${t}` /* 问的就是谁的生日（r12-N3） */ : t))(softSay(plainXz(x, jia.single, xz!.cls === '葬事', owners))) : worse && j ? softSay(dayReason(j, { single: jia.single, owners })) : '';
     }).catch(() => '');
-    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=1` });
+    out.push({ event, date, name, from: was.t, to, worse, why, say: `${name} ${md(date)}：${was.s === s ? '重新算过' : alone ? '按你的生日重算' : '按家里人重算'}，从${was.t}变成${to}。`, hash: `#/pick?e=${event}&m=${date.slice(0, 7)}&d=${date}&why=1`, swap: `#/pick?e=${event}&m=${date.slice(0, 7)}&huan=${date}` });
   }));
   if (Object.keys(seen).length) {
     const all = infos();
@@ -259,8 +281,8 @@ export function sawChange({ event, date }: PickChange) {
 export function keepChange({ event, date }: PickChange) {
   const all = infos();
   const k = `${event}|${date}`;
-  const { n, j, c, h, o } = all[k] ?? {}; // h 是日历里那条写的钟点：没换掉以前一直要说（r36c-1）
-  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(c ? { c } : {}), ...(h !== undefined ? { h } : {}), ...(o ? { o } : {}) } })); } catch { return; }
+  const { n, j, c, h, o, g } = all[k] ?? {}; // h 是日历里那条写的钟点：没换掉以前一直要说（r36c-1）
+  try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(c ? { c } : {}), ...(h !== undefined ? { h } : {}), ...(o ? { o } : {}), ...(g ? { g } : {}) } })); } catch { return; }
   window.dispatchEvent(new Event(EVT));
 }
 /** 页面用：定了日子、改了「我家」、换了时区都自己重算。 */
@@ -275,4 +297,4 @@ export function usePickChanges(): PickChange[] {
   return xs;
 }
 /** 做生意的：定过开业、年后开工的；尾牙只跟这些人（和开了「初二、十六做牙」的）说。 */
-export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || x.name === '年后开工');
+export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || /^(年后开工|放假收工)$/.test(x.name));

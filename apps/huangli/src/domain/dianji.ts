@@ -28,14 +28,14 @@ export const dianjiAllowed = (f: DianjiFeature, member: boolean) => DIANJI_ACCES
  * shortcut: 只记在本机（localStorage），无痕窗口、清浏览器数据就能再试；要严格限次得按账号在服务器计次。
  */
 const TRIAL_KEY = 'huangli.toolTrial';
-export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui']);
+export const TRIAL_TOOLS = new Set(['benming', 'donggong', 'xiufang', 'anzao', 'guansha', 'suyao', 'wenchang', 'yingqin', 'chuxing', 'shendan', 'zhanyan', 'xiaoliuren', 'qiming', 'hehun', 'jiemeng', 'riqi', 'nianjing', 'zuoqi', 'zuoxiang', 'menshui', 'wojia']);
 /** 每天能免费用几次（D-0038 第 1 条、D-0039）；不在里面的每项一共 1 次。改次数只改这里，说法跟着变（TOOL_FREE、trialNote、freeTag）。 */
-export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1 };
+export const DAILY_COUNT: Record<string, number> = { jiemeng: 3, xiaoliuren: 1, shendan: 1, zhanyan: 1, riqi: 1, suyao: 1, zuoqi: 1, wojia: 1 };
 export const DAILY_TOOLS = new Set(Object.keys(DAILY_COUNT));
 /** 每天免费的里头，这几样当天可以随便改、随便重看，不再扣（第十轮复测 p02-N3；第十一轮 r01-1：眼跳填错时辰就要付钱；宿曜从今日页点进来不扣）。 */
-export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */]);
+export const REDO_TOOLS = new Set(['riqi', 'shendan', 'zhanyan', 'suyao', 'zuoqi' /* 丧事不限次数、不推会员（N26-9） */, 'wojia' /* 这个月、下个月的图天天看；再往后的月份在页里给会员 */]);
 /** 免费能用几次，一句说全：推算首页、开通页同一句。 */
-export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期天天免费；其余每项免费 1 次，当天随便改`;
+export const TOOL_FREE = `${CALENDAR_ONLY ? '' : `解梦每天 ${DAILY_COUNT.jiemeng} 个梦，小六壬每天 ${DAILY_COUNT.xiaoliuren} 次，眼跳、`}神诞、古书论日、宿曜、做七排期、我家九宫格天天免费；其余每项免费 1 次，当天随便改`;
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function trialMap(): Record<string, number | string> {
   try {
@@ -182,8 +182,11 @@ export const whiteOnly = (b: { era: string; edition?: string }): string =>
 /** 书的通称 → 典籍里那一本（第十轮 p26-6：选日子「每部书怎么说」的书名要能点进典籍）；没收的给 null。 */
 const BOOK_NAMES: [RegExp, string][] = [
   [/玉匣/, 'B018'], [/协纪/, 'B007'], [/诹吉/, 'B066'], [/鳌头/, 'B013'], [/臞仙|肘后/, 'B079'], [/董公/, 'B015'],
-  [/历学会通|^《?选择》?$/, 'B085'], [/宗镜/, 'B089'], [/永吉/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
+  [/历学会通|^《?选择》?$/, 'B085'], [/造命宗镜|^《?宗镜/, 'B089'] /* 《选择宗镜》是《协纪》所录的另一本 */, [/永吉/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
   [/[剋克]择讲义/, 'B050'], [/星历考原/, 'B008'], [/千金歌/, 'B068'], [/宿曜/, 'B056'], [/禽星易见/, 'B043'], [/地母/, 'B064'], [/千金方|千金要方/, 'B052'],
+  // 推算各项的出处行（书名点开就是那本）
+  [/梦林玄解/, 'B102'], [/周公解梦/, 'B097'], [/解梦大全/, 'B086'], [/八字合婚/, 'B080'], [/铅弹子/, 'B091'], [/罗经解定/, 'B090'], [/地理正宗/, 'B049'], [/四民月令/, 'B020'], [/素问/, 'B051'], [/天文训/, 'B026'], [/开元占经/, 'B031'],
+  [/道门定制/, 'B055'], [/中华择吉/, 'B081'], [/择吉通书/, 'B084'], [/五行起名详解/, 'B092'], [/姓名判断术批判/, 'B093'], [/宝宝起名实用宝典/, 'B094'], [/易经与起名/, 'B095'], [/起名指南/, 'B096'],
 ];
 /**
  * 每部书讲这件事的那一节（白话讲解里的标题原文；tests/round10b-D.test.ts 核对都在）。第十轮 p26-6：书名点进去直接到讲它的地方。
@@ -318,6 +321,8 @@ export const SEARCH_NOTES: Record<string, string> = {
   // 第七轮 x18：三娘煞也是民间俗忌，不要拆成「三娘」去配不相干的句子
   三娘煞: '「三娘煞」（农历每月初三、初七、十三、十八、廿二、廿七）是闽南、台湾一带的民间婚嫁俗忌，收录的古书里没有这个说法；这里挑日子不按它算（等级、先后都不变），选纳采、嫁娶的日子碰上这几天会提醒一句，讲究的人家自己避开。',
 };
+/** 查梦的查不到时给的：梦里常见的几样，[按钮上的字, 搜的词]（书里写「死人」）。 */
+export const DREAM_TERMS = [['水', '水'], ['蛇', '蛇'], ['牙齿', '牙齿'], ['考试', '考试'], ['过世的人', '死人']];
 /** 检索 0 处又没有改搜建议时，列出古书里最常见的用事名（点一下改搜）。 */
 export const COMMON_TERMS = ['嫁娶', '入宅', '移徙', '开市', '动土', '安葬', '出行', '纳采', '上官赴任', '应试'];
 export const searchHints = (q: string) => Object.entries(SEARCH_HINTS).filter(([w]) => q.toLowerCase().includes(w)).map(([word, alts]) => ({ word, alts }));

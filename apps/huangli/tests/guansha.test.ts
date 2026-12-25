@@ -40,12 +40,13 @@ describe('小儿关煞 · 《鳌头通书》对照数据', () => {
     for (const [k, ms] of Object.entries(SZ)) for (const m of ms) expect(zhisOf('四柱关', 'a', bz('month', m))).toBe(G['四柱關（月→時）'][k]);
     for (const [k, v] of Object.entries(G['夜啼關']['例二（有驗）'] as Record<string, string>)) expect(zhisOf('夜啼关', 'a', bz('season', k))).toBe(v);
   });
-  it('存疑的格子给出白话说明：短命关寅午戌、鸡飞关乙丙丁戊、急脚关冬、五鬼关申酉', () => {
+  it('存疑的格子给出白话说明：短命关寅午戌、鸡飞关乙丙丁戊、急脚关冬、五鬼关未申（书页 187 看过扫描图：酉年「未」清楚，未、申两格印颠倒）', () => {
     expect(judge(rule('短命关', 'a'), bz('yZhi', '午')).doubt).toBeTruthy();
     expect(judge(rule('短命关', 'a'), bz('yZhi', '子')).doubt).toBeUndefined();
     expect(judge(rule('鸡飞关', 'a'), bz('yGan', '戊')).doubt).toBeTruthy();
     expect(judge(rule('急脚关', 'a'), bz('season', '冬')).doubt).toBeTruthy();
-    expect(judge(rule('五鬼关', 'a'), bz('yZhi', '酉')).doubt).toBeTruthy();
+    for (const z of '未申') expect(judge(rule('五鬼关', 'a'), bz('yZhi', z)).doubt).toMatch(/印颠倒/);
+    expect(judge(rule('五鬼关', 'a'), bz('yZhi', '酉')).doubt).toBeUndefined();
   });
   it('锁铁蛇关：戌宫起子年顺数、正月逆、初一顺、子时逆', () => {
     // 子年正月初一子时：停在戌宫 → 犯

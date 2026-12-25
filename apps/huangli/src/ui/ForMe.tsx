@@ -23,11 +23,11 @@ import { tidy, tidyUser, withGo } from './tidy';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
-/** 网页版填生日那张表里的「以前存过？在这里拿回来 ›」：7 天没来被 Safari 清掉的，什么都没存着才有（App 里不会清）。首屏不放：头一回来的人没有「以前」，看了发慌（r01e-8）。下载不到就不说。 */
+/** 填生日那张表最后一行「拿回来」：换了手机的 App、7 天没来被 Safari 清掉的都是空的，点「填生日」就看得到；什么都没存着才有。不放首页：头一回来的人没有「以前」，看了发慌（r01e-8、r02、N16、L01、r04）。下载不到就不说。 */
 function LostSay() {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
-  useEffect(() => { if (!hasNativeBridge()) void import('./KeepLine').then(setM, () => {}); }, []);
-  return m && <m.LostHome say="以前存过？在这里拿回来" />;
+  useEffect(() => { if (iosSafari() || hasNativeBridge()) void import('./KeepLine').then(setM, () => {}); }, []);
+  return m && <m.LostLine />;
 }
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -168,7 +168,7 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const best = up || !days ? undefined : bestOf(days[0], days);
   const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
   // 头一个合适的，后面有更好的一起说；和「今天和 TA」、提醒同一处（services/meet.ts）
-  const meet = met.dataKey === key ? met.data?.days.find((d) => d > today && !busyOn(today, d)) : undefined, better = met.data?.best.find((d) => d > today && !busyOn(today, d));
+  const meet = met.dataKey === key ? met.data?.days.find((d) => d > today) : undefined, better = met.data?.best.find((d) => d > today); // 自己有事的那天 meetOf 已经去掉，和「今天和 TA」「这一周」同一份（05h-4）
   const week = !days || homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
     <div className="fm-ahead go-rows">

@@ -1,0 +1,21 @@
+# 商店图：摆小组件、拍桌面和锁屏（.github/workflows/ios-store.yml，xcodegen 现生成工程，不进 App 工程）
+name: StoreShots
+options: { bundleIdPrefix: com.wengualabs.store }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Host.swift]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+  StoreShots:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [StoreShots.swift]
+    dependencies: [{ target: Host }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+schemes:
+  StoreShots:
+    build: { targets: { Host: all, StoreShots: [test] } }
+    test: { targets: [StoreShots] }

@@ -81,7 +81,7 @@
   .alm-jia-lunar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alm-jia-lunar > input { grid-column: 1 / -1; }
 }
-.alm-jia-fine > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md)/1.5 var(--sn); color: var(--zhu); }
+.alm-jia-fine > summary { display: flex; flex-wrap: nowrap; align-items: center; min-height: 44px; cursor: pointer; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .alm-jia-fine[open] { display: grid; gap: 10px; }
 .alm-jia-places { display: grid; gap: 8px; }
 .alm-jia-place { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px dashed var(--rule-2); }
@@ -242,7 +242,6 @@
 .alm-rank-rule summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--jin); font-weight: 600; }
 .alm-rank-rule ul { margin: 0; padding-left: 20px; line-height: 1.6; }
 .seals { display: grid; gap: 4px; justify-items: end; align-content: center; }
-.seal.is-best { background: var(--jin); border-color: var(--jin); color: var(--on-ji); }
 .alm-list { padding: 16px 16px 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); }
 .alm-list h3 { margin: 0 4px 8px; font: 600 var(--fs-lg)/1.5 var(--hd); letter-spacing: 0.04em; color: var(--mo); }
 .alm-list h3 small { display: block; margin-top: 2px; font: 400 var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; color: var(--mo-3); }

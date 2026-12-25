@@ -275,8 +275,8 @@ describe('今日页（组件）', () => {
       const box = r.container.querySelector('input[type=date]') as HTMLInputElement;
       fireEvent.change(box, { target: { value: d } });
       fireEvent.click(await waitFor(() => { const b = [...r.container.querySelectorAll('button')].find((x) => /看这天|推算|查看|出行/.test(x.textContent ?? '') && x.type === 'submit') ?? r.container.querySelector('button[type=submit], .dj-go'); expect(b).toBeTruthy(); return b as HTMLButtonElement; }));
-      await waitFor(() => expect(r.container.textContent).toMatch(/定好日子那张卡同一份/), { timeout: 8000 });
-      return /几点出发好(.*?)和「今日」/.exec(r.container.textContent!)!;
+      await waitFor(() => expect(r.container.textContent).toMatch(/几点出发好(?!正在取)/), { timeout: 8000 });
+      return /几点出发好(.*?)可以这样用/.exec(r.container.textContent!)!;
     };
     const today = await go('2027-01-23');
     // 第十一轮 p04-N5：剩下的钟点没有好的，直说过了，不说成「全天没有好时辰」、不叫人挑已经过去的

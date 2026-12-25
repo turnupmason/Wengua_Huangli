@@ -100,7 +100,7 @@ html[data-fs='3'] { font-size: 150%; }
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
 .app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }
 .app-ent.is-member { border-color: var(--ji); color: var(--ji); }
-.app-ent.is-error { border-color: var(--xiong); color: var(--xiong); }
+.app-ent.is-error { border-color: var(--jin); color: var(--jin); }
 
 /* 触控区域至少 44px（选事项、月历导航、今天） */
 .app .alm-events button { min-height: 44px; height: auto; }
@@ -322,14 +322,6 @@ html[data-fs] .alm-calhead { flex-wrap: wrap; row-gap: 6px; }
 .today-share button.is-plain { background: transparent; }
 .today-share button:disabled { opacity: .45; cursor: default; } /* 第五轮 M-18：内容没取到 */
 .today-share p { flex-basis: 100%; margin: 0; font-size: var(--fs-md); color: var(--mo-2); }
-/* 第六轮 E-11：分享图预览层 */
-.share-preview { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55); }
-.share-preview-box { display: flex; flex-direction: column; gap: 10px; max-width: min(480px, 100%); max-height: 100%; padding: 12px; border-radius: 12px; background: var(--card); }
-.share-preview-box img { display: block; width: 100%; min-height: 0; flex: 1 1 auto; object-fit: contain; border-radius: 10px; }
-.share-preview-tip { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--mo-2); }
-.share-preview-btns { display: flex; gap: 8px; }
-.share-preview-btns button { flex: 1; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--ji); background: var(--ji-bg); color: var(--ji); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.share-preview-btns button.is-plain { background: transparent; }
 
 /* 今日页小字收进六档、小标签对比度、窄屏冲煞表上下排（第二轮试用第五节，n4） */
 .zl-clock span { font-size: var(--fs-xs); color: var(--mo-2); }
@@ -426,9 +418,8 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }
 }
 .app-fs-wrap { position: relative; display: inline-flex; }
-.app-fs-menu { position: absolute; top: calc(100% + 6px); left: 50%; z-index: 50; transform: translateX(-50%); display: grid; gap: 4px; min-width: 7em; padding: 6px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.35); }
+.app-fs-menu { position: absolute; top: calc(100% + 6px); z-index: 50; display: grid; border: 1px solid var(--rule-2); background: var(--card); }
 .app-fs-menu button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: none; color: var(--mo); font: var(--fs-md) var(--sn); text-align: left; white-space: nowrap; cursor: pointer; }
-.app-fs-menu button[aria-pressed='true'] { background: var(--zhu-soft); color: var(--zhu); font-weight: 600; }
 /* L-16：页尾会员状态是一句话，不画圆框（像按钮） */
 .app-ent { padding: 0; border: 0; }
 /* L-20：页脚「回官网」点按区不小于 44px */
@@ -794,7 +785,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 /* L-17：特大、超大字的 421–560 宽（17 Pro Max）顶栏也照窄屏收紧，不折两行 */
 @media (max-width: 560px) {
   html:is([data-fs='2'], [data-fs='3']) .app-head { column-gap: 6px; padding-left: 10px; padding-right: 10px; } /* 第九轮 U6（k13-U1）：「字號·超大」「登入」不貼在一起 */
-  html:is([data-fs='2'], [data-fs='3']) :is(.app-fs, .app-zt) { padding: 0 6px; }
+  html:is([data-fs='2'], [data-fs='3']) .app-fs { padding: 0 6px; }
   html:is([data-fs='2'], [data-fs='3']) .app-fs-n { font-size: var(--fs-xs); }
   html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: var(--fs-sm); letter-spacing: 0; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }

@@ -63,7 +63,8 @@ const W = +(process.env.W || 402);
         return [d / (p.length / 4), m];
       }, [a.toString('base64'), b.toString('base64')]).catch(() => [0, 0]);
       // 宜、忌那一列词条一行一个、行距 26：加到 40 首屏就装不下四样东西，按 WCAG 2.5.8 的 24 算（超大字时各 44）
-      const least = /leaf-yi-a/.test(it.k) ? 24 : 40, dead = diff[0] < 0.08, small = !it.inline && (it.h < least || it.w < least);
+      // 典籍表格里密排的干支日（a.dj-gzday）同一条下限：给人读的表，不为它放宽行距（D-0047 第 107 条）
+      const least = /leaf-yi-a|dj-gzday/.test(it.k) ? 24 : 40, dead = diff[0] < 0.08, small = !it.inline && (it.h < least || it.w < least);
       seen.set(key, { ...it, page: st.name, dead, small, diff });
       if (dead && process.env.OUT) { fs.mkdirSync(process.env.OUT, { recursive: true }); fs.writeFileSync(path.join(process.env.OUT, `${n++}.png`), b); }
     }

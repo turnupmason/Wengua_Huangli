@@ -1,6 +1,6 @@
 /** 加到日历那一条的好时辰（第十轮复测 p29-N3、p37-N3；第十一轮 r02-4）：选日子页和提醒页「定好的日子」同一处算。 */
 import { chosenZone, EVENT_LIST, overseas, showLabel, type EventId, type ZiliaoHour } from './almanacShared';
-import { byClock, clockSay, goAnyway, shareBase } from './calendarShare';
+import { byClock, goAnyway, shareBase, workClock } from './calendarShare';
 import { dayName } from './countdown';
 import { amLocal, endedHours, EVE_ONLY } from './decisive';
 import type { IcsDay } from './ics';
@@ -16,7 +16,7 @@ export function calTimes(date: string, hours: ZiliaoHour[] | undefined, ban: Set
   return {
     hours: hs.map((h) => hourLabel(h)).join('、'),
     // 第十一轮 r12-5：人在国外、改按北京时间挑的，日历里写明，不然会按当地钟点赴约
-    note: clockSay(date) || (chosenZone() && overseas(Date.parse(`${date}T12:00:00Z`)) ? '时辰按北京时间' : undefined),
+    note: workClock(date) || (chosenZone() && overseas(Date.parse(`${date}T12:00:00Z`)) ? '时辰按北京时间' : undefined),
     ...(i >= 3 && !jieTag(hs[0]) && !chosenZone() ? { at: [2 * i - 1, 2 * i + 1] as [number, number] } : {}),
   };
 }
@@ -29,7 +29,7 @@ export const calAm = <T extends Pick<IcsDay, 'hours' | 'at' | 'note'>>(d: T, eve
 
 /** 日历里那条带的链接：from=cal 让选日子知道是从日历点回来的，本机没有这一天时照定好的样子说；叫法不同的（面试、领证）带上名字（L01-B、N01-1）。 */
 export const calUrl = (ev: EventId, date: string, name: string) => `${shareBase()}#/pick?e=${ev}&m=${date.slice(0, 7)}&d=${date}${name === '领证' ? '&lz=1' : ''}&from=cal${name === dayName(ev, showLabel(EVENT_LIST.find((e) => e.id === ev)!.label)) ? '' : `&n=${encodeURIComponent(name)}`}`;
-/** 加到日历的那一条：标题「搬家（上吉）」，带好时辰、链接。丧事、凶日和「平」的标题不写等级（前一晚弹出「搬家（大凶）」只添堵）；凶日另给 warn，存的时候说一句（第十一轮 r14-4）；日子改不了的（考试、看病、报到、出行，D-0039）和 set（已定的、节令定死的、只有这几天能办的）不劝改（L01-Q）。链接不带生肖，点开按自己这台设备上的资料算。 */
+/** 加到日历的那一条：标题「搬家（上吉）」，带好时辰、链接。丧事、凶日和「平」的标题不写等级（前一晚弹出「搬家（大凶）」只添堵）；凶日另给 warn，存的时候说一句（第十一轮 r14-4）；日子改不了的（考试、看病、报到、出行，D-0039）和 set（已定的、节令定死的、只有这几天能办的）不劝改（L01-Q）。点开先按自己这台设备上的资料算；放进去时网址另带上日历里写着的字和属相（services/calBits.ts），这里存的清掉了也接得上。 */
 export function calDay(o: { ev: EventId | 'all'; name: string; date: string; tier?: string; zang?: boolean; hours?: ZiliaoHour[]; ban: Set<string>; win?: string; set?: boolean }): IcsDay & { warn?: string; set?: boolean } {
   const bad = !!o.tier && /凶/.test(o.tier);
   return calAm({

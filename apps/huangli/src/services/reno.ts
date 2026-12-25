@@ -2,7 +2,7 @@
  * 装修那条线（N24g-1）：水电 → 量门和橱柜 → 墙面瓷砖 → 装门 → 安灶 → 保洁 → 搬家，哪步大约哪天。首页点开、「我的」、提醒、「接下来」、搬家从哪天挑都从这里取。
  * 日子按工期估：过年停工不算天数，自己定好的几件不动、别的让开它，哪步改了日子后面跟着挪。
  */
-import type { EventId } from '../domain/almanacShared';
+import { nianOff, type EventId } from '../domain/almanacShared';
 import { gap, plus } from '../domain/familyDays';
 import { nextSpring } from '../domain/nearBest';
 import { putFollow, readFollow } from './follow';
@@ -17,7 +17,7 @@ export const setWorkDays = (n: number) => putAsk('工期', String(n));
 export const workText = (n: number) => (n === 180 ? '半年' : `${'一两三四'[n / 30 - 1]}个月`);
 
 /** 过年停工：[哪天起停, 哪天复工]，腊月廿三到正月十五。shortcut: 一律从初一前八天算，腊月只有 29 天的早停一天。 */
-const rest = (d: string): [string, string] => { const s = nextSpring(d, 1); return s ? [plus(s, -8), plus(s, 15)] : ['9999-12-31', '9999-12-31']; };
+const rest = (d: string): [string, string] => { const s = nianOff() /* 人在国外，师傅过年不停工 */ && nextSpring(d, 1); return s ? [plus(s, -8), plus(s, 15)] : ['9999-12-31', '9999-12-31']; };
 /** 从 from 起干 n 天活是哪天。 */
 export function addWork(from: string, n: number): string {
   const [stop, back] = rest(from), left = gap(stop, from);

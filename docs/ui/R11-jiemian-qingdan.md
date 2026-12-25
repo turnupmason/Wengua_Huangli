@@ -74,7 +74,7 @@
 | 典籍复制 | 从搜索点进长的一节，下面是两颗：只复制搜到的那一条、复制整节（写字数） | `ui/dianji/Markdown.tsx`（`CopySection`） |
 | 提醒 | 多一行「初二、十六做牙」；网页订日历多两样 | `ui/RemindView.tsx` |
 | 全年一览 | 出行、搬家、开工等「全年一览」和「过年安排」可存成一张长图 | `ui/YearImage.tsx`、`ui/GuonianView.tsx` |
-| 今日分享图 | 过节那天红顶；手机用深色的，图也是深色（二维码留浅底） | `domain/shareImage.ts` |
+| 今日分享图 | 过节那天红顶；另有「大字」「节日（平常日叫月色）」两种样子，选过的记住；不跟手机变深色（D-0047 第 140 条） | `domain/shareImage.ts` |
 | 定好的日子 | 换过日子的，多一行「手机日历里还有原来那条」和「删好了」；降等先说降了 | `ui/NextThing.tsx`（`OldCal`）、`ui/PickedDays.tsx` |
 | 提醒页 | 多一个开关「带上出远门好不好走」，默认关 | `ui/RemindView.tsx` |
 | 选日子卡片 | 一家人出门写「X日冲…」；婚嫁写「白天的钟点都和新人不太合」 | `ui/PickView.tsx`、`domain/pickCard.ts` |
@@ -88,7 +88,7 @@
 | 日课单列表 | 「先导出存一份」点了直接存文件 | `ui/ProView.tsx` |
 | 首页 | 「3月4日也是次吉，看这天」点了直接带到那天；财神方位和旁边同色、不断行 | `ui/TodayView.tsx`、`app.css`（`.leaf-cai`） |
 | 首页倒数 | 只剩一件的直接写是哪件，不写「另有 1 件」 | `services/homeLine.ts` |
-| 小工具结果 | 手机用深色的，分享图也是深色；「存下，我是男方」「我是女方」并排两颗 | `ui/dianji/toolShare.ts`、`ui/dianji/toolResults.css` |
+| 小工具结果 | 分享图 3:4、最多三块、字不小于 36 号，不分深浅；「存下，我是男方」「我是女方」并排两颗 | `ui/dianji/toolShare.ts`、`ui/dianji/toolResults.css` |
 | 从手机日历点回来 | 资料还在的不问生日；真没了才留一行「以前填过生日的，也填回来 ›」 | `ui/NextThing.tsx`（`CalBirth`） |
 | 定过的日子 | 「过了吗？」多一颗「过了」；换过日子的写「换好看一眼日历」 | `ui/NextThing.tsx` |
 | 过大礼、订婚 | 时辰和婚嫁同一套：和新人不合的列在「不推荐」 | `ui/DayDetail.tsx`、`ui/ProView.tsx` |

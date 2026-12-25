@@ -105,7 +105,7 @@ export function chunNiu(y: number): ChunNiu {
     zhengdan,
     plain,
     same: [
-      ['怎么推', `看${gz}年的年干支、纳音，和立春那天（${cn(lichun)}，${dgz}日，${hz}时交节）的日干支、纳音、时辰；今年正月初一是${cn(zhengdan)}`],
+      ['根据', `${gz}年的年干支、纳音，和立春那天（${cn(lichun)}，${dgz}日，${hz}时交节）的日干支、纳音、时辰；今年正月初一是${cn(zhengdan)}`],
       ['芒神模样', `${age}（看年支${gz[1]}）`],
       ['芒神站前后', `立春${gap === 0 ? '正在正月初一' : `比正月初一${gap < 0 ? '早' : '晚'} ${Math.abs(gap)} 天`}，${pos}`],
       ['芒神衣、腰带', `${COLOR[KE_BY[zx]]}衣、${COLOR[SHENG[zx]]}腰带（看立春日支${dz}）`],
@@ -218,7 +218,7 @@ export function yearMore(y: number, tables: BookTables): BookEntry[] {
       book: '《开元占经》',
       title: `京房论太岁在${zhi}之年`,
       plain: `唐代《开元占经》引汉代京房，按太岁所在说一年的旱涝、蚕麦收成${jf['人民食（升）'] ? `，这一年「人民食${NUM[jf['人民食（升）'] - 1]}升」` : ''}。`, // 推算 C4：参考类的话只在出处行说一次
-      lines: [{ label: '占辞', text: `京房的原话：${toJian(jf['所占（原文）'])}`, fold: true }],
+      lines: [{ label: '京房原话', text: toJian(jf['所占（原文）']) }], // 已经收在「看《开元占经》的占辞」里，不再套一层、不重复「占辞」
     });
   }
   return out;

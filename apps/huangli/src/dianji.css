@@ -174,12 +174,6 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
   .dj-jump { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
   .dj-jump button { flex: none; }
 }
-.dj-guide li a { text-wrap: balance; }
-.dj-guide ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
-.dj-guide a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; color: var(--zhu); font: var(--fs-md)/1.5 var(--sn); text-decoration: none; overflow-wrap: anywhere; }
-@media (hover: hover) { .dj-guide a:hover { text-decoration: underline; } }
-.dj-guide li > a:first-child { text-indent: -0.5em; } /* 各篇都以「《」起头：只有第一行悬出半格；用左边距会把折下来的第二行也拉出去 */
-.dj-guide small { display: block; margin-top: -2px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-field h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.04em; }
 .dj-field h2 small { font: var(--fs-sm)/1.5 var(--sn); letter-spacing: 0; color: var(--mo-3); text-wrap: wrap; } /* 不跟标题一起「两行等长」，免得拆开「天｜将」「七｜政」 */
 /* auto-fit：每门只列 1 部时那张卡占满整行，宽屏不缩在左边一小块（小白通读第三轮） */
@@ -187,7 +181,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 @media (hover: hover) { .dj-books a:hover { border-color: var(--mo-3); } }
 .dj-book > .dj-head h1 { text-indent: -0.5em; }
-.dj-book > .dj-head h1 small { text-indent: 0; }
+.dj-book > .dj-head h1 small { text-indent: 0; } /* 书名下面的门类名（「择日通书」），不是小圈标签：不清掉就比左边线多出 12 */
 .dj-books b { font: 600 var(--fs-lg)/1.4 var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
 .dj-books span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */
@@ -215,7 +209,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-files a { display: inline-block; padding: 6px 0; color: var(--mo); text-decoration: none; }
 .dj-files a:hover, .dj-files a[aria-current='page'] { color: var(--zhu); }
 .dj-files a[aria-current='page'] { font-weight: 600; }
-.dj-tag { display: inline-block; margin-left: 8px; white-space: nowrap; font-weight: 400; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
+.dj-tag { display: inline-block; text-indent: 0; /* 书名往左悬半格用的是首行缩进，会传进这里，把字拉到圈线上 */ margin-left: 8px; white-space: nowrap; font-weight: 400; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rule-2); font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
 .dj-tag.is-free { border-color: var(--rule-2); color: var(--mo-2); }
 .dj-sections { list-style: none; margin: 0 0 4px; padding: 0 0 0 1.2em; border-left: 2px solid var(--rule); }
 .dj-sections a { color: var(--mo-2); font-size: var(--fs-md); }
@@ -501,7 +495,6 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-crumb a { min-height: 44px; line-height: 44px; }
 .dj-jump button, .dj-guide-tabs button, .dj-toc-sheet header button { min-height: 44px; }
 .dj-files > summary { min-height: 44px; line-height: 44px; }
-.dj-guide a { display: inline-flex; align-items: center; min-height: 44px; }
 .dj-hits a { min-height: 44px; }
 .qm-zis select { min-height: 44px; }
 
@@ -557,7 +550,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
   .dj-search-page #dj-total { font-size: var(--fs-sm); line-height: 1.5; }
 }
 
-/* 吉日以整对干支换行，给长日名单独留宽，放大字号后仍可横滑、逐行读。 */
+/* 吉日以整对干支换行。 */
 @media screen and (max-width: 720px) {
   /* 小屏以列间空白分开干支，原标点仍可复制。 */
   .dj-day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4em, 1fr)); gap: 2px 3px; }
@@ -567,20 +560,13 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
   }
   .dj-md .dj-hit .dj-day-grid a.dj-gzday { background: var(--card); }
   .dj-md .dj-day-grid a.dj-gzday:is(:hover, :focus-visible) { text-decoration: underline; }
-  .dj-md .dj-table.is-day-list :is(td, th):nth-child(3) { min-width: 2.5em; }
-  .dj-md .dj-table.is-day-list :is(td, th) { min-width: 0; padding-inline: 3px; }
-  .dj-md .dj-table.is-day-list :is(td, th):first-child { min-width: 4.5em; }
-  .dj-md .dj-table.is-day-list .dj-row-label { max-width: 4em; }
-  .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 49%; min-width: 5.35em; }
-}
-@media screen and (min-width: 375px) and (max-width: 720px) {
-  .dj-md .dj-table.is-day-list :is(td, th):nth-child(2) { width: 47%; }
 }
 
 /* 2026-12-14 交互自查：填错的那一栏，错话紧跟在栏下（包裹层不占版面）；长列表、长折叠块底部的「收起」 */
 .dj-field { display: contents; }
 .app .dj-tool .pro-form .dj-field :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--xiong); box-shadow: 0 0 0 1px var(--xiong); }
-.dj-field-err { margin: 4px 0 0; color: var(--xiong); }
+.dj-field-err { margin: -10px 0 0; color: var(--xiong); } /* 贴着自己那一格（行距 16，隔 6），不悬在两格当中 */
+.app .dj-tool .dj-2col .dj-field-err { order: 1; flex: 1 0 100%; } /* 两格并排的：错话放到两格下面，格子不散开 */
 .dj-fold-end { margin: 12px 0 0; }
 .dj-theme-bar { margin: 0 0 8px; padding-inline: 4px; }
 
@@ -603,8 +589,9 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .dj-tintro-more > .dj-tintro-h { margin-top: 10px; }
 /* 第九轮回归（ios17-8）：说明与出处挪到工具页底 */
 .dj-tintro-foot { margin: 16px 0 0; padding-inline: 4px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-2); }
-/* 2026-12-17：结果出来后底下已写出处和「仅作参考」，顶上介绍卡这一行不再重复 */
-.dj-toolpage:has(.dj-basis) .dj-tintro-foot { display: none; }
+/* 出处里的书名点开就是那本：字色不变，只留一条淡线；上下补到整行高，好点 */
+.dj-tintro-foot a { padding: 4px 0; color: inherit; text-decoration: none; }
+.dj-tintro-foot u { text-decoration-color: var(--mo-3); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 @media print { .dj-tintro { display: none; } }
 /* 小白通读第三轮：说明段末不剩一两个字单独一行 */
 /* 书的介绍：两栏时名目与内容对齐同一行（dd + dt 的上边距只给手机单栏用）；干支说明与上面隔开、一行不太长 */
@@ -637,7 +624,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .app .dj-tool .pro-form .dj-2col:has(input[type='date']) label { flex: 1 1 112px; min-width: 0; }
 .app .dj-tool .pro-form .dj-2col label:has(input[type='date']) { flex: 1.3 1 calc(8.4em + 54px); }
 .app .dj-tool .pro-form .dj-2col .bm-sex { grid-template-columns: 1fr 1fr; }
-.app .dj-tool .pro-form .dj-2col .bm-sex button { flex: 1; }
+.app .dj-tool .pro-form .dj-2col .bm-sex button { flex: 1; min-height: 48px; /* 和左边那格输入框一样高 */ }
 .app .dj-tool .pro-form > details.dj-about:not([open]) { margin-block: -8px; }
 /* 2026-12-23 界面逐屏：解梦的类别一颗一颗；合婚的说明占一整行；出处和正文左边对齐；「谁来看」不贴着上面的框 */
 .app .dj-tool .alm-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; overflow: visible; -webkit-mask: none; mask: none; }

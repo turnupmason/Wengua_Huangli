@@ -80,7 +80,7 @@ describe('安灶方位', () => {
     expect(t).toContain('西偏南、西：按生旺方可以，《剋择讲义》里的袁天罡断说这几方不利，不取。');
     expect(t).not.toMatch(/不宜打井|兑方/); // 西边已经在上一行说了不取，不再说第二遍；原话不在这一段
     expect(t).toContain('井和灶不宜正对。');
-    expect(fold('水井不取的方位，书里怎么说')).toContain('西偏南、西：「穿井不宜兑方」');
+    expect(fold('水井不取的方位，古书怎么说')).toContain('西偏南、西：「穿井不宜兑方」');
   });
   it('坐北的房子：生旺方里袁天罡断点到的（申、子）不当推荐方位；主行只说白话，原话（「子上出颠人」）收在「书里怎么说」', () => {
     jia(TWO);
@@ -91,7 +91,7 @@ describe('安灶方位', () => {
     expect(t).toContain('西南偏西、北：按生旺方可以，《剋择讲义》里的袁天罡断说这几方不利，不取。');
     expect(t).toContain('书上还说西边（兑方）宜静，不宜打井；井和灶不宜正对。');
     for (const [, q] of JING_DUAN) if (!/利$/.test(q)) expect(t).not.toContain(q); // 说不好的原话一句都不在主行
-    const book = fold('水井不取的方位，书里怎么说');
+    const book = fold('水井不取的方位，古书怎么说');
     expect(book).toContain('西南偏西：「申酉先凶后吉」');
     expect(book).toContain('北：「子上出颠人」');
   });
@@ -334,7 +334,7 @@ describe('修房动土方位、大门与水路', () => {
     click('看方位');
     const main = document.querySelector('.dj-result')!.cloneNode(true) as HTMLElement;
     main.querySelectorAll('details').forEach((d) => d.remove());
-    expect(main.textContent).toContain('北偏东有煞这里有飞天官符 等 2 个凶神'); // 丙午年冬月癸方：大祸、飞天官符
+    expect(main.textContent).toContain('北偏东有煞这里有飞天官符等 2 个凶神'); // 丙午年冬月癸方：大祸、飞天官符
     expect(main.textContent).not.toMatch(/大祸|灾煞|岁刑|官司|冲小孩/);
     expect(fold('这一方为什么这样说')).toContain('大祸');
   });
@@ -343,7 +343,7 @@ describe('修房动土方位、大门与水路', () => {
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2028' } }); // 戊申年
     fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
     click('看方位');
-    const t = fold('各书的不同说法');
+    const t = fold('各书说法不一样的地方');
     expect(t).toMatch(/《永宁通书》：破败五鬼在[^。]+。(这一条和你要动的方位有关。)?这一行和别的几部书都不同；别的书说的那一组，这部书列在「隐伏血刃」名下。/);
     expect(t).toMatch(/《永宁通书》：巡山罗睺在[^。]+。(这一条和你要动的方位有关。)?这一格《鳌头通书》《永吉通书》都作「辛」，《永宁通书》印作「申」，照录，不作准。/);
     expect(t).toMatch(/《鳌头通书》《永吉通书》：巡山罗睺在/); // 那两部的「辛」照常列
@@ -353,7 +353,7 @@ describe('修房动土方位、大门与水路', () => {
     render(<Tools id="menshui" />);
     click('看方位');
     expect(result()).toContain('留意东这一方有没有路、河直冲过来');
-    expect(result()).toContain('别朝西北排出去。');
+    expect(result()).toContain('西北：别开门');
   });
 });
 
@@ -375,7 +375,7 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     // 注释里的书名不算（那是写给改代码的人看的）
     const code = CODE[id].replace(/\{?\/\*[\s\S]*?\*\/\}?/g, '').replace(/(^|\s)\/\/.*$/gm, '');
     const named = [...code.matchAll(/(.?)《([^《》]{1,14})》/g)];
-    expect(named.length).toBeGreaterThan(0);
+    if (id !== 'zuoxiang') expect(named.length).toBeGreaterThan(0); // 第四十轮起出处只在页底写一处，房子朝向的正文里不再点书名
     for (const [, before, name] of named) {
       const listed = books.includes(ALIAS[name] ?? name);
       expect(listed || before === '引', `${id}：正文点了《${name}》，页脚书目里没有，也没写转引自哪本`).toBe(true);
@@ -386,10 +386,12 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2026' } });
     fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '离宫' } }); // 丙午年太岁在南
     click('看方位');
-    const t = fold('各书的不同说法');
+    const t = fold('各书说法不一样的地方');
     expect(t).toContain('太岁：《协纪辨方书》引《选择宗镜》说太岁方带戊己、打头火、金神时必不可修');
     expect(t.match(/《选择宗镜》/g)!.length).toBe(t.match(/《协纪辨方书》引《选择宗镜》/g)!.length);
-    expect(result()).toContain('出处：《协纪辨方书》《永宁通书》《鳌头通书》《选择求真》《永吉通书》。');
+    // 第四十轮：出处只写在页底一处（书名点得开），结果里不再另写一行
+    expect(result()).not.toContain('出处：');
+    for (const b of ['《协纪辨方书》', '《永宁通书》', '《鳌头通书》', '《选择求真》', '《永吉通书》']) expect(TOOLS.find((t) => t.id === 'xiufang')!.books.join('')).toContain(b);
     cleanup();
     jia(TWO);
     render(<Tools id="menshui" />);

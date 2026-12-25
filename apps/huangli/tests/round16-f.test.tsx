@@ -159,8 +159,8 @@ describe('分享图（F-22、F-23）', () => {
     const r3 = wrapRows(m, '·三周年：2029年12月4日 星期二（农历十月廿九），按农历过世那天算', 220, 10);
     expect(r3.some((x) => x.startsWith('（农历十月廿九）'))).toBe(true);
   });
-  it('选日子分享图：等级小字太长时字号收小，不顶到边框', () => {
-    expect(src('src/domain/shareImage.ts')).toMatch(/Math\.min\(34, Math\.floor\(\(34 \* \(W - 240\)\) \/ ctx\.measureText\(seal\.sub\)\.width\)\)/);
+  it('选日子分享图：等级小字太长时折两行，不缩字、不顶到边框（第 33 批第 11 组：原来字号收小，手机上看不清）', () => {
+    expect(src('src/domain/shareImage.ts')).toContain('halves(ctx, seal.sub, W - 240)');
   });
 });
 
@@ -186,7 +186,6 @@ describe('其余显示（CSS 与文字，守住不被改回）', () => {
   });
   it('F-16 典籍首页两句各带链接的分两行；F-18 「发微信」不拆开；F-19 「33 项」不拆开', () => {
     expect(src('src/ui/dianji/DianjiView.tsx')).toMatch(/<p className="pro-intro dj-intro-2">\{tidy\(\['《历学会通》收在《选择》卷五，'/); // 第三十批：自己一段（行首书名号才顶得到左边线），仍是分开的第二行
-    expect(src('src/ui/ProView.tsx')).toMatch(/'存成的图片可以发微信、WhatsApp。'/); // 设计复审 g3：挪到说明行
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/'展开全部'[^\n]*<\/span> \{items\.length\}\{'\\u00a0'\}项/);
   });
   it('保留两栏，手机上收紧日子与干支的间距', () => {

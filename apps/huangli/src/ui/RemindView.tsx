@@ -6,9 +6,9 @@ import { Fragment, Suspense, useEffect, useRef, useState, type ReactNode } from 
 import { nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
 import { currentLang } from '../domain/fanti';
-import { anyOn, eveningAt, type LunarDay, type RemindSet } from '../domain/remind';
+import { anyOn, eveningAt, TA_RING, type LunarDay, type RemindSet } from '../domain/remind';
 import { apiBase, tzName } from '../services/api';
-import { meBirth, useJia, type Jia } from '../services/jia';
+import { meBirth, useJia, yearGz, type Jia } from '../services/jia';
 import { hasNativeBridge } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { useTa } from '../services/ta';
@@ -21,14 +21,17 @@ import { myDigest } from '../services/digest';
 import { leftDays } from '../services/homeYear';
 import { nextUp, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
+import { MonthlyCal } from './MonthlyCal';
 import { DateBox } from './DateBox';
 import { dateLabel } from '../domain/calendarShare';
+import { dropLabel } from '../domain/familyDays';
 import { copyWords } from './dianji/toolShare';
 import { guonian } from '../domain/guonian';
-import { mournYear } from '../services/family';
+import { mournYear, readFamily } from '../services/family';
 import { tidy, tidyUser } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
+import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import './remind.css';
 
 /** 今年的不写年份，别的年份写上（第十一轮 r11-6、r12-9：明年的事看着像下礼拜）。 */
@@ -69,7 +72,7 @@ export function RemindView() {
 }
 
 /** 定好的日子：每一天后面能去掉（p37-N2：加到日历自动记下的也能删）。 */
-const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="home-rows">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${short(x.date)}，${leftDays(x.date, nowClock().day)}`)}</small></a><span className="mine-acts"><button type="button" aria-label={`去掉${x.name}${short(x.date)}`} onClick={x.drop}>去掉</button></span></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
+const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="home-rows">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${short(x.date)}，${leftDays(x.date, nowClock().day)}`)}</small></a><span className="mine-acts"><button type="button" aria-label={dropLabel(x.name, x.date, nowClock().day)} onClick={x.drop}>去掉</button></span></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
 /** 我拜的神（p20-3）：App 排提醒、网页写进订阅，记在同一处。 */
 type When = (gods: string[]) => LunarDay[];
 function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾了当场写是哪天（N15-4） */ when: When; set: (v: string[], added: boolean) => void }) {
@@ -77,15 +80,19 @@ function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾�
   return <><div className="remind-chips" role="group" aria-label="我拜的神">
     {shen.map((n) => { const has = on.includes(n); return <button key={n} type="button" aria-pressed={has} onClick={() => set(has ? on.filter((x) => x !== n) : [...on, n], !has)}>{n}</button>; })}
   </div>
+  {on.includes('财神') && <p className="remind-note" role="status">{tidy('以后首页和每天那句都写今天财神在哪边。')}</p> /* p04h-4 */}
   {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.what?.includes(x.name) ? x.what : x.what ? `${x.name}，${x.what}` : x.name}：农历${x.lunar}，${short(x.date)}`)}</a></li>)}</ul>}
   <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，')}<span className="alm-nw">自己记一个<span className="go" aria-hidden="true"> ›</span></span></a></p></>;
 }
+/** 十四位神收着，点开再挑；选过的、冲着它来的先摊开。 */
+const GodsFold = ({ cls, say, to, on, children }: { cls: string; say: string; to: string; on: string[]; children: ReactNode }) => { const [open] = useState(on.length > 0 || to === 'gods'); return <details className={`${cls} remind-fold`} open={open || to === 'gods'}><summary><span><b>我拜的神</b><small>{tidy(on.length ? `${on.slice(0, 3).join('、')}${on.length > 3 ? ` 等 ${on.length} 位` : ''}，${say}` : `观音、关公、财神、妈祖这些，${say}`)}</small></span></summary>{children}</details>; };
 const NO_PICK = <>{tidy('还没有定下的日子。')}<a className="alm-nw" href="#/pick">去选日子<span className="go" aria-hidden="true"> ›</span></a></>;
 
-function Row({ on, set, title, children }: { on: boolean; set: (v: boolean) => void; title: string; children: React.ReactNode }) {
+/** 题目、一句话、开关在一行；细的、能改的，开了才摊开（新来的原来先看见十张卡的长说明，不知道开哪样）。 */
+function Row({ on, set, title, say, children }: { on: boolean; set: (v: boolean) => void; title: string; say: string; children?: React.ReactNode }) {
   return (
     <section className="remind-card">
-      <label className="remind-switch"><span>{tidy(title)}</span><input type="checkbox" role="switch" checked={on} onChange={(e) => set(e.target.checked)} /></label>
+      <label className="remind-switch is-head"><span><b>{tidy(title)}</b><small>{tidy(say)}</small></span><input type="checkbox" role="switch" aria-label={title} checked={on} onChange={(e) => set(e.target.checked)} /></label>
       {children}
     </section>
   );
@@ -120,72 +127,68 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     setPerm(await permission());
   };
   const any = anyOn(r);
-  const [first] = useState(() => [['day', r.daily], ['picked', r.picked], ['picked0', r.picked], ['drive', drive.on], ['cut', r.cut], ['birth', r.birth], ['fest', r.fest], ['week', r.week], ['moon', r.moon], ['ya', r.ya], ['gods', r.gods?.length], ['ta', taOn(r)]].flatMap(([k, v]) => (v ? [k as string] : [])));
-  const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子">
-    <p className="remind-note">{tidy('提前 7 天、前一晚 8 点、当天早上各说一次。立碑、婚礼、搬家、开业、装修要早备，提前 45 天多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>
+  const [first] = useState(() => [['day', r.daily], ['picked', r.picked], ['picked0', r.picked], ['drive', drive.on], ['cut', r.cut], ['fang', r.fang], ['birth', r.birth], ['fest', r.fest], ['week', r.week], ['moon', r.moon], ['ya', r.ya], ['gods', r.gods?.length], ['ta', taOn(r)]].flatMap(([k, v]) => (v ? [k as string] : [])));
+  const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子" say="提前 7 天、前一晚 8 点、当天早上各说一次。">
+    {r.picked && <p className="remind-note">{tidy('立碑、婚礼、搬家、开业、装修要早备，提前 45 天多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>}
     {r.picked && <label className="remind-switch"><span>{tidy('锁屏上写明是什么事')}</span><input type="checkbox" role="switch" checked={!!r.full} onChange={(e) => void change({ full: e.target.checked || undefined }, e.target.checked)} /></label> /* 近视手术不怕人看见的，要写全（10g-A） */}
-    <p className="remind-note">{tidy(r.picked && r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '辞职、看病、备孕这类不想让人看见的，锁屏和桌面上只写「明天有件你记下的事」，点开才看得到是什么。')}</p>
+    {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '辞职、看病、备孕这类不想让人看见的，锁屏和桌面上只写「明天有件你记下的事」，点开才看得到是什么。')}</p>}
     <Picks xs={picks} />
   </Row>;
   return (
     <>
       <p className="remind-note">{tidy('要哪样开哪样，随时能关。一个早上最多一条。')}</p>
       {any && perm === 'denied' && <p className="remind-warn" role="alert">{tidy(NO_NOTIFY)}<span className="remind-chips"><SettingsLink chip />{/* 系统设置里本 App 那一页；回来时上面 see() 会重查 */}</span></p>}
-      {any && perm === 'prompt' && <p className="remind-warn" role="alert">{tidy('手机还没问过要不要允许通知，开着的也不会响。')}<span className="remind-chips"><button type="button" onClick={() => void change({}, true)}>现在就问</button></span></p>}
+      {any && perm === 'prompt' && <p className="remind-warn" role="alert">{tidy('手机还没问过要不要允许通知，开着的也不会响。')}<span className="remind-chips"><button type="button" className="is-main" onClick={() => void change({}, true)}>现在就问</button></span></p>}
       {inOrder([
       ['picked', picks.length > 0 && mine],
       ['drive', car && <section className="remind-card"><h2>出车</h2><DriveAsk /></section>],
-      ['cut', (r.cut || doneDates(nowClock().day).some((x) => x.event === 'titou')) /* 剪过一回的，那一问没点也能在这里开（r25d-2） */ && <Row on={!!r.cut} set={(v) => void change({ cut: v }, v)} title="该理发了">
-        <p className="remind-note">{tidy('剪完满三周起，头一个合适的日子提前三天说，过年前会早点说，好先约；到四周还没有合适的，就那天说。')}</p>
+      ['cut', (r.cut || doneDates(nowClock().day).some((x) => x.event === 'titou')) /* 剪过一回的，那一问没点也能在这里开（r25d-2） */ && <Row on={!!r.cut} set={(v) => void change({ cut: v }, v)} title="该理发了" say="剪完满三周起，头一个合适的日子提前三天说，好先约。">
+        {r.cut && <p className="remind-note">{tidy('过年前会早点说；到四周还没有合适的，就那天说。')}</p>}
       </Row>],
-      ['birth', <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子">
-        <p className="remind-note">{tidy('生日、忌日、做七、纪念日，宝宝满月、百日、周岁，提前几天、前一晚 8 点、当天早上各说一次。')}{TO_MINE}</p>
-      </Row>],
-      ['picked0', !picks.length && mine],
-      ['fest', <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节">
-        <p className="remind-note">{tidy('尾牙、小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么；腊八、小年、除夕前一晚再说一次。正月初九拜天公，前一晚说。除夕前一个多月、腊八过后、腊月十九各说一次过年安排。')}</p>
-        {r.fest && <ZaoPick />}
-      </Row>],
-      ['week', <Row on={!!r.week} set={(v) => void change({ week: v }, v)} title="下周怎么安排">
-        <p className="remind-note">{tidy('周日晚上 7 点说一声：下周家里有什么日子、哪几天吉利。都没有就不响。')}<a href="#/zhou">先看这一周<span className="go" aria-hidden="true"> ›</span></a></p>
-      </Row>],
-      ['moon', <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五">
-        <p className="remind-note">{tidy('前一晚 8 点说一声，要拜神、上香、吃斋的好准备。')}</p>
-        {r.moon && <label className="remind-switch"><span>{tidy('当天早上也说一声')}</span><input type="checkbox" role="switch" checked={!!r.moonAm} onChange={(e) => void change({ moonAm: e.target.checked || undefined }, e.target.checked)} /></label>}
-      </Row>],
-      ['ya', <Row on={!!r.ya} set={(v) => void change({ ya: v }, v)} title="初二、十六做牙">
-        <p className="remind-note">{tidy('做生意拜土地公的：每月初二、十六，前一晚 8 点说一声。正月不做，二月初二头牙起。')}</p>
-      </Row>],
-      ['gods', shen.length > 0 && (
-        <section className="remind-card">
-          <h2>我拜的神</h2>
-          <p className="remind-note">{tidy('点选常拜的，神诞前一晚 8 点提醒。')}</p>
-          <Gods shen={shen} when={when} on={r.gods ?? []} set={(gods, added) => void change({ gods }, added)} />
-        </section>
-      )],
-      ['ta', ta && <Row on={taOn(r)} set={(v) => void change({ ta: v ? true : 'off' }, v)} title={`和${ta.name}合适见的日子`}>
-        <p className="remind-note">{tidyUser('周日说下周哪天合适见，周四说周末哪天见；中间有合适的，前一晚说一声。一周最多三回。')}</p>
-      </Row>],
-      ['day', <Row on={!!r.daily} set={(v) => void change({ daily: v ? '08:00' : undefined }, v)} title="每天说一句">
+      ['day', <Row on={!!r.daily} set={(v) => void change({ daily: v ? '08:00' : undefined }, v)} title="每天说一句" say="这天宜什么、你哪样顺、几点好；不好的日子说能照常做什么。">
         {(r.daily || to === 'day') && <div className="remind-chips" role="group" aria-label="什么时候说">{([['08:00', '早上说今天'], ['21:00', '晚上说明天']] as const).map(([t, s]) => <button key={t} type="button" aria-pressed={!!r.daily && eveningAt(r.daily) === eveningAt(t)} onClick={() => void change({ daily: t }, !r.daily)}>{s}</button>)}</div>}
         {r.daily && <>
           <label className="remind-time">{tidy('几点提醒')}<DateBox type="time" value={turn || r.daily} onChange={(e) => { const v = e.target.value; if (!v) return; const over = eveningAt(v) !== eveningAt(r.daily!); setTurn(over ? v : ''); if (!over) void change({ daily: v }, false); }} /></label>
           {turn && <div className="remind-turn" role="group" aria-label="改成这个钟点"><p role="status">{tidy(`${turn} 响的，说的是${eveningAt(turn) ? '明天' : '今天'}。`)}</p><div className="remind-chips"><button type="button" onClick={() => { void change({ daily: turn }, false); setTurn(''); }}>{tidy(`就 ${turn}，说${eveningAt(turn) ? '明天' : '今天'}`)}</button><button type="button" onClick={() => setTurn('')}>不改了</button></div></div>}
           <div className="remind-chips is-week" role="group" aria-label="周几响">{[...WEEK].map((w, i) => { const all = r.wd ?? '1234567', k = String(i + 1), on = all.includes(k); return <button key={k} type="button" aria-label={`周${w}`} aria-pressed={on} disabled={on && all.length === 1} onClick={() => { const v = [...'1234567'].filter((x) => (x === k ? !on : all.includes(x))).join(''); void change({ wd: v.length < 7 ? v : undefined }, false); }}>{w}</button>; })}</div>
-          <p className="remind-note">{tidy('点掉的那几天不响。晚上 6 点以后响的，说的是明天。')}</p>
+          <p className="remind-note">{tidy('点掉的那几天不响。')}</p>
           {!drive.on && (drive.far || trips().length > 0) && <label className="remind-switch"><span>{tidy('带上跑长途避开几点')}</span><input type="checkbox" role="switch" checked={!!drive.far} onChange={(e) => { putDrive({ far: e.target.checked ? true : undefined }); if (!e.target.checked) putAsk('far', 'x'); /* 关过的不再问（r03g-3） */ }} /></label>}
+          {!drive.on && drive.far && <label className="remind-time">{tidy('平常几点出家门（选填）')}<DateBox type="time" value={drive.t ?? ''} onChange={(e) => putDrive({ t: e.target.value || undefined })} /></label> /* r03 最想要的：避开几点后面接「你 6 点 40 分走，9–11 点找地方歇一歇」 */}
         </>}
-        <p className="remind-note">{tidy('说这天宜什么、你哪样顺、几点好；不好的日子说能照常做什么。同一句话二十天内不重。')}</p>
         {miss && !days.length && <p className="remind-note" role="status">{tidy('没取到往后的日子，过一会儿自动再试。')}</p>}
         {next && <blockquote className="remind-peek"><small>{r.daily ? '下一条会是这样' : '开了以后是这样' /* 没开的时候不说「下一条」 */}</small>{tidy(next)}</blockquote>}
       </Row>],
+      ['fang', (r.fang || to === 'fang' || first.includes('fang')) && <Row on={!!r.fang} set={(v) => void change({ fang: v }, v)} title="我家九宫格" say="每个月换的那天上午 10 点说一声：坐着办事换成朝哪边，动工哪边能动、哪边要避。">
+        <p className="remind-note"><a href="#/tuisuan/wojia">看这个月的图<span className="go" aria-hidden="true"> ›</span></a></p>
+      </Row>],
+      ['birth', <Row on={!!r.birth} set={(v) => void change({ birth: v }, v)} title="家里的日子" say="生日、忌日、纪念日、宝宝满月这些：提前几天、前一晚、当天各说一次。">
+        <p className="remind-note">{TO_MINE}</p>
+      </Row>],
+      ['picked0', !picks.length && mine],
+      ['fest', <Row on={!!r.fest} set={(v) => void change({ fest: v }, v)} title="过节" say="小年、除夕、清明、端午、中秋、冬至这些，提前 3 天说一声照老规矩做什么。">
+        {r.fest && <><p className="remind-note">{tidy('腊八、小年、除夕前一晚再说一次；正月初九拜天公，前一晚说。除夕前一个多月、腊八过后、腊月十九各说一次过年安排。')}</p><ZaoPick /></>}
+      </Row>],
+      ['week', <Row on={!!r.week} set={(v) => void change({ week: v }, v)} title="下周怎么安排" say="周日晚上 7 点说一声：下周家里有什么日子、哪几天吉利。都没有就不响。">
+        <p className="remind-note"><a href="#/zhou">先看这一周<span className="go" aria-hidden="true"> ›</span></a></p>
+      </Row>],
+      ['moon', <Row on={!!r.moon} set={(v) => void change({ moon: v }, v)} title="初一、十五" say={`前一晚${r.moonAt ? ` ${r.moonAt} ` : ' 8 点'}说一声，要拜神、上香、吃斋的好准备。`}>
+        {r.moon && <label className="remind-time">{tidy('前一晚几点')}<DateBox type="time" value={r.moonAt ?? '20:00'} onChange={(e) => { const v = e.target.value; if (v) void change({ moonAt: v === '20:00' ? undefined : v }, false); }} /></label> /* 要改成晚上 11 点半的（r05h） */}
+        {r.moon && <label className="remind-switch"><span>{tidy('当天早上也说一声')}</span><input type="checkbox" role="switch" checked={!!r.moonAm} onChange={(e) => void change({ moonAm: e.target.checked || undefined }, e.target.checked)} /></label>}
+        {r.moon && r.moonAm && <label className="remind-time">{tidy('当天几点')}<DateBox type="time" value={r.moonAmAt ?? (r.daily && !eveningAt(r.daily) ? r.daily : '08:00')} onChange={(e) => { const v = e.target.value; if (v) void change({ moonAmAt: v }, false); }} /></label>}
+      </Row>],
+      ['ya', <Row on={!!r.ya} set={(v) => void change({ ya: v }, v)} title="初二、十六做牙" say="做生意拜土地公的，前一晚 8 点说一声。">{r.ya && <p className="remind-note">{tidy('正月不做，二月初二头牙起。')}</p>}</Row>],
+      ['gods', shen.length > 0 && (
+        <GodsFold cls="remind-card" say="神诞前一晚提醒" to={to} on={r.gods ?? []}><Gods shen={shen} when={when} on={r.gods ?? []} set={(gods, added) => void change({ gods }, added)} /></GodsFold>
+      )],
+      ['ta', ta && <Row on={taOn(r)} set={(v) => void change({ ta: v ? true : 'off' }, v)} title={`和${ta.name}合适见的日子`} say={TA_RING} />],
       ['desk', <section className="remind-card">
         <h2>放到桌面和锁屏</h2>
         <p className="remind-note">{tidy('不用打开 App 就看得到今天怎么样；定了日子的，倒数还有几天。')}</p>
         <ol className="remind-steps">
-          <li>{tidy('桌面：长按空白处，点左上角「编辑」，再点「添加小组件」，搜「黄历」。')}</li>
+          <li>{tidy('桌面：长按空白处，点左上角「编辑」，再点「添加小组件」，搜「黄历」，左右滑着挑一款。')}</li>
           <li>{tidy('锁屏：长按锁屏，点「自定」，选「锁定屏幕」，点时间下面那一栏，找「黄历」。')}</li>
         </ol>
+        <p className="remind-note">{tidy('桌面有两款：「今日黄历」说今天怎么样、几点好；「撕历」像日历上撕下来的一页，每天早上自己换。')}</p>
       </section>],
       ], to === 'picked' && !picks.length ? 'picked0' : to, first)}
       <details className="remind-other"><summary>家里人一起看：订到 Google 日历、苹果日历</summary><CalFeed shen={shen} when={when} /></details>
@@ -195,7 +198,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
 
 const FEEDS: [string, string, string][] = [['moon', '初一、十五', '前一晚提醒'], ['nian', '过年要备的几天', '尾牙、小年送灶、除夕、初五、初八开工、拜天公，前一晚提醒'], ['ya', '初二、十六做牙', '做生意拜土地公的，前一晚提醒'], ['jie', '节气和节日', '只标在日历上，不响'], ['day', '每天一句', '宜什么、几点好']];
 /** 订一份日历：网页和 App 同一份（r37-3：家里日程在 Google 上共用的，App 里也要能订）。 */
-function CalFeed({ shen, when }: { shen: string[]; when: When }) {
+function CalFeed({ shen, when, second }: { shen: string[]; when: When; /** 上面已经有一颗主按钮了 */ second?: boolean }) {
   const [jia] = useJia(), me = !!meBirth(jia);
   const r = useRemind();
   const gods = r.gods ?? [];
@@ -210,6 +213,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const tzn = ks.some((k) => /^(day|nian|jie)$/.test(k)) ? tzName(ymd(new Date())) : null; // 除夕那条要写国内几点跨年（N34f-2）
   if (tzn) base.searchParams.set('tzn', tzn);
   if (currentLang() === 'fan') base.searchParams.set('lang', 'zh-Hant');
+  if (ks.includes('moon') && r.moonAt) base.searchParams.set('mt', r.moonAt);
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
   const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制。上面的地址已经选好，自己复制一下。'); box.current?.select(); };
@@ -220,26 +224,26 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
         <div className="remind-feeds" role="group" aria-label="要订哪几样">
           {FEEDS.map(([k, t, s]) => <label key={k}><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{tidy(s)}</small>}</span></label>)}
         </div>
+        {ks.includes('moon') && <label className="remind-time">{tidy('初一、十五，前一晚几点说')}<DateBox type="time" value={r.moonAt ?? '20:00'} onChange={(e) => { const v = e.target.value; if (v) saveRemind({ ...r, moonAt: v === '20:00' ? undefined : v }); }} /></label>}
         <p className="remind-note">{tidy('家里人的生日、忌日不在这里，也不上传：到「我的」里一次放进手机日历。')}</p>
         {/* 订的这份在服务器上出、不带家里的事，改不成从简的说法：先说明白（D-0047 第 92 条） */}
         {ks.some((k) => /^(day|nian|jie)$/.test(k)) && mournYear(guonian(ymd(new Date())).eve) /* 订了带过年那几天的，下一个年还在头一年里 */ && <p className="remind-note">{tidy('这份是大家通用的，过年那几天照通常的老习俗写；你家今年从简，照家里长辈说的办。')}</p>}
         {shen.length > 0 && <>
-          <p className="remind-note"><b>{tidy('我拜的神')}</b>{tidy('：点选常拜的，神诞前一晚提醒。以后改了要重新订一次。')}</p>
-          <Gods shen={shen} when={when} on={gods} set={(v) => saveRemind({ ...r, gods: v.length ? v : undefined })} />
+          <GodsFold cls="" say="神诞前一晚提醒" to={ask} on={gods}><p className="remind-note">{tidy('以后改了，要重新订一次。')}</p><Gods shen={shen} when={when} on={gods} set={(v) => saveRemind({ ...r, gods: v.length ? v : undefined })} /></GodsFold>
         </>}
   </>;
   return (
       <section className="remind-card">
-        <h2>订到手机日历里</h2>
+        <h2>{tidy('订到手机日历里')}</h2>
         {!only && <p className="remind-note">{tidy('订一次就行，以后自己更新，不想要了在日历里删掉。')}</p>}
         {/* 点「想每天看一眼」来的，只给每天一句，别的收起来（r04-30-3：一整屏神名，以为点错了）；按生日的那份在上面单独一块 */}
         {only && <p>{tidy(`${me ? '也可以订' : ''}大家通用的一份，不带${me ? '你的' : ''}生日：每天写今天宜什么、几点好，早上 8 点响。订一次就行，以后自己更新，不想要了在日历里删掉。`)}</p>}
         {only ? <details className="remind-other"><summary>初一十五、节气、拜的神也要</summary>{feeds}</details> : feeds}
         {ks.length || gods.length ? (
           <>
-            <div className="remind-acts">
-              <a className="is-main" href={webcal} onClick={() => { subbed(); setWent(true); }}>{tidy('苹果手机、电脑：订阅')}</a>
-              <a href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noreferrer" onClick={subbed}>{tidy('用 Google 日历：订阅')}</a>
+            <div className="remind-acts is-two">
+              <a className={second ? undefined : 'is-main'} href={webcal} onClick={() => { subbed(); setWent(true); }}>订到苹果日历</a>
+              <a href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noreferrer" onClick={subbed}>订到 Google 日历</a>
             </div>
             {went && <p role="status">{tidy('跳出来的窗口里点「订阅」就好。没跳出来的，点下面「别的日历」复制地址。')}</p>}
             <details className="remind-other">
@@ -248,8 +252,8 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
               <button type="button" onClick={() => void copy()}>复制</button>
               <p role="status">{tidy(msg)}</p>
             </details>
-            <p className="remind-note">{tidy('苹果手机订阅时会问「移除提醒」，要响一下的，把它关掉：「每天一句」早上 8 点响，别的前一天晚上 8 点响。')}</p>
-            <p className="remind-note">{tidy('Google 日历的提醒要自己开：在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p>
+            <p className="remind-note">{tidy('苹果手机订阅时会问「移除提醒」，要响的把它关掉：「每天一句」早上 8 点响，别的前一晚 8 点响。')}</p>
+            <details className="remind-other"><summary>用 Google 日历，怎么让它响</summary><p>{tidy('在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p></details>
           </>
         ) : <p className="remind-note">{tidy('先勾一样。')}</p>}
       </section>
@@ -262,7 +266,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
 function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
   const today = nowClock().day;
   const [was, setWas] = useState(readDailyCal);
-  const put = useRef<DailyCal | undefined>(undefined);
+  const put = useRef<DailyCal | undefined>(undefined), [jia] = useJia(), z = yearGz(meBirth(jia))?.[1];
   if (!me) return ( // 最后那条「点开再放 30 天」点进来，这个网页里没存着的
     <section className="remind-card">
       <h2><span className="alm-nw">每天一句，</span><span className="alm-nw">按你的生日</span></h2>
@@ -285,6 +289,8 @@ function DailyCard({ picks, me }: { picks: Coming[]; me: boolean }) {
           put.current = { eve, to: xs.at(eve ? -1 : -2)!.date /* 最后一条是「说完了」：前一晚响的，它就在说到的那天 */, picks: picks.map((x) => x.key) };
           return xs;
         }} done={() => { putDailyCal(put.current!); setWas(put.current); setAsked('daily', 'x'); }} />)}</div>
+      {/* 一年挑不了几回日子、不想天天响的（r24） */}
+      {z && <><p className="remind-note">{tidy('嫌天天响太多的，每月 1 号晚上 8 点响一条：这个月哪天冲你，想办事挑哪天。')}</p><div className="remind-acts"><MonthlyCal z={z} /></div></>}
     </section>
   );
 }
@@ -292,23 +298,27 @@ function WebRemind({ jia, picks, shen, when }: { jia: Jia; picks: Coming[]; shen
   const ask = useTo(), to = /^(moon|ya|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
   const me = !!meBirth(jia), [cal] = useState(() => /[?&]from=cal/.test(location.hash));
   const [had] = useState(() => picks.filter(calIn).map((x) => x.key)), rest = picks.filter((x) => !had.includes(x.key)); // 放过的写「已放进」，不再劝他放第二份（L06g-6、N01g-2）
+  const feed: [string, ReactNode] = ['day', <>{(me || cal) && <DailyCard picks={picks} me={me} />}<CalFeed shen={shen} when={when} second={rest.length > 0} /></>];
   const all = picks.length > 0 && !rest.length, put = all ? picks : rest;
-  const mine = <section className="remind-card">
+  const mine = <section className={`remind-card${rest.length ? ' is-got' : ''}`}>
     <h2>定好的日子</h2>
     <Picks xs={picks} />
     {all && <p className="remind-note" role="status">{tidy('都已放进手机日历。')}</p>}
     {picks.length > 0 && <CalendarButton label={all ? '再放一次' : had.length ? `还没放的 ${rest.length} 个，放进手机日历` : '放进手机日历，到时提醒'} name="定好的日子" says={all ? '' : calSays(put, !had.length)} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia))} />}
   </section>;
+  const kept = !!readFamily().length;
   return (
     <>
+      <p className="remind-note">{tidy('网页自己不会响：放进手机日历，到点由日历说一声。')}</p>
       {inOrder([
       ['picked', picks.length > 0 && mine],
+      ...(kept || picks.length ? [] : [feed]),
       ['birth', <section className="remind-card">
         <h2>家里的日子</h2>
         <p className="remind-note">{tidy('生日、忌日、纪念日，能一次放进手机日历，往后 5 年。')}{TO_MINE}</p>
       </section>],
       ['picked0', !picks.length && mine],
-      ['day', <>{(me || cal) && <DailyCard picks={picks} me={me} />}<CalFeed shen={shen} when={when} /></>],
+      ...(kept || picks.length ? [feed] : []),
       ], to, [])}
     </>
   );

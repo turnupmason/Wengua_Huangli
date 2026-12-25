@@ -81,6 +81,15 @@ describe('今日页一张卡只讲一件事（主线定的 1.33 次序）', () =
     for (const a of el.querySelectorAll('.today-page a[href^="#/"]')) if (!a.closest('details:not([open]), [hidden], .leaf-yiji')) seen.set(a.getAttribute('href')!, (seen.get(a.getAttribute('href')!) ?? 0) + 1);
     expect([...seen].filter(([, n]) => n > 1)).toEqual([]);
   }, 60000);
+  it('别组加的都在老讲究里：晚上写明天的财神方，常问的排在日期怎么算前面；过节那几天是古书里的一句，点得进那一屏', async () => {
+    at('2027-02-05T21:30'); // 除夕晚上
+    const { el } = await see('#/today', { jia: '只填生日', tag: '除夕晚' });
+    const t = Z(el.querySelector('.today-lore')!.textContent);
+    expect(t).toMatch(/今天 ?2月5日：求财的事.*明天 ?2月6日财神(还在|换到)正?[东西南北]/);
+    expect(t).toMatch(/古书里的除夕 ?《/); expect(t).not.toContain('五天一候');
+    expect(el.querySelector('.today-lore a[href^="#/dianji/jie?k="]')).toBeTruthy();
+    expect(t.indexOf('常问的')).toBeGreaterThan(0); expect(t.indexOf('日期、时辰怎么算')).toBeGreaterThan(t.indexOf('常问的'));
+  }, 60000);
 });
 
 describe('忌里有理发的那天，讲月忌、杨公忌不再说「理发不在内」（N36）', () => {

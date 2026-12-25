@@ -8,6 +8,7 @@ import { openAccount } from '../AccountFrame';
 import { tidy, tidyUser } from '../tidy';
 import { onDesk } from '../../services/deviceZone';
 import { stays } from '../../services/stays';
+import { retryAll, useNetOnce } from '../common';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaCard';
 import { askSide, meBirth, normTime, useJia, type Jia } from '../../services/jia';
@@ -89,19 +90,27 @@ export function noteBirth(p: Typed) {
   const who = p.birth <= `${Number(today.slice(0, 4)) - 18}${today.slice(4)}` ? 'me' : 'kid';
   typed[who] = { ...(typed[who]?.birth === p.birth ? typed[who] : {}), ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)) } as Typed;
 }
-/** link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。 */
-export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>) {
+/**
+ * link：从今日页带日子过来的（linkDay），盖过草稿和上次的；用完锁住的不带。
+ * here：默认填今天、此刻的那几格。没自己改过的不存，画的时候填当时的：开着过了零点、问到一半走开、隔天再回来，算的都是现在。
+ */
+export function useDraft<T>(id: string, initial: T, scope = '', link?: T extends string ? string : Partial<T>, here?: T extends string ? string : Partial<T>) {
   const trial = useContext(TrialCtx);
+  const live = trial?.saved === undefined && !trial?.spent ? here : undefined;
+  const rest = (v: T): T => {
+    if (live === undefined || typeof live !== 'object') return v === live ? undefined as T : v;
+    return Object.entries(live).every(([k, x]) => v[k as keyof T] === x) ? Object.fromEntries(Object.entries(v as object).filter(([k]) => !(k in live))) as T : v;
+  };
   const [value, setValue] = useState<T>(() => {
     const draft = drafts.get(id);
     const base = trial?.saved !== undefined || trial?.spent || draft?.scope !== scope ? initial : draft.value as T;
-    return !link || trial?.spent ? base : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
+    return !link || trial?.spent ? rest(base) : typeof link === 'string' ? link as T : { ...base, ...(link as Partial<T>) };
   });
   const update = (v: T) => {
-    if (!trial?.spent) drafts.set(id, { value: v, scope });
-    setValue(v);
+    if (!trial?.spent) drafts.set(id, { value: rest(v), scope });
+    setValue(rest(v));
   };
-  return [value, update] as const;
+  return [typeof live === 'object' ? { ...live, ...value } : value ?? live as T, update] as const;
 }
 /** 今日页点过来带着的那一天（#/tuisuan/suyao?d=2026-12-28）；没有就是空。 */
 export const linkDay = () => {
@@ -174,7 +183,8 @@ function BusySay({ busy }: { busy: boolean }) {
 /** 要先取资料的推算，放在结果区里一直挂着：没取到就说是网络，就地重试；重试时也有话（第十一轮 D 组复走退回）。 */
 export function Fetching({ what, busy, net, retry }: { what: string; busy: boolean; net: boolean; retry: () => void }) {
   const [again, setAgain] = useState(false);
-  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); }}>重试</button></p>;
+  useNetOnce(net && !busy && Error(), 0);
+  if (net && !busy) return <p className="alm-state is-error" role="alert">{tidy(`${what}没取到，网络可能断了或太慢。`)}<button type="button" onClick={() => { setAgain(true); retry(); retryAll(); }}>重试</button></p>;
   return busy && again ? <p className="alm-state">正在查…</p> : null;
 }
 
@@ -368,7 +378,7 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
 export function Hint({ children }: { children: string }) {
   return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
 }
-export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。用罗盘量，大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。没有细量过，就选第一项。';
+export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没有细量过，就选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
 /** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */
@@ -392,8 +402,8 @@ export function ShanPick({ at, value, onChange, hint = '', optional }: { at?: Ba
         <b>房子大门朝向{optional && '（选填）'}</b>
         <Hint>{`${hint}站在大门口往外看，门对着哪边就点哪边；住公寓的看自家入户门，不是楼门，也不是窗。`}</Hint>
         <Direction value={value} onChange={pick} allowNone={optional} none={optional && !value} />
-        {/* 与选好后出现的「已选」行等高，避免兼向、来龙和提交按钮突然下移。 */}
-        {!value && <p className="alm-jia-small">{optional ? '未选朝向（选填）' : '还没选大门朝向'}</p>}
+        {/* 与选好后出现的「已选」行等高，避免下面几格突然下移；没填报错时换成红字那一行，选填的「不知道朝向」那颗已经亮着，不另说 */}
+        {!value && !at && !optional && <p className="alm-jia-small">还没选大门朝向</p>}
       </div>
     </Bad>
   );
