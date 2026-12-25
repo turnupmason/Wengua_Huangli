@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { SHAN_RING } from '../domain/almanacShared';
 import { FANG8, aligned, degOf, fangOf, follow, readingOf, shanOf, turnSay, turnTo, type Orient } from '../domain/compass';
 import { haptic } from '../services/haptic';
-import { tidy } from './tidy';
+import { tidy, withGo } from './tidy';
 import './Compass.css';
 
 /** 要找的一方。mark：盘边记号上的一个字；at：「正东」或二十四山的一个字；where：给人看的方向（默认就是 at）；done：对上以后接着说的。 */
@@ -55,7 +55,7 @@ const DIAL = (
 type State = /** 等人点「允许」 */ 'ask' | /** 等第一下读数 */ 'wait' | 'on' | /** 有读数，不太准 */ 'shaky' | /** 没校准，给不出读数 */ 'lost' | /** 没有传感器 */ 'none' | /** 点了不允许 */ 'no';
 
 /** grant：系统答不答应（iPhone 要在点按钮那一下里问，见 CompassGo）；不用问的给 null。 */
-export function Compass({ title, how, aims = [], onPick, say, pick = '就是这个朝向', grant, onClose }: CompassProps & { grant: Promise<boolean> | null; onClose: () => void }) {
+export function Compass({ title, how, aims = [], onPick, say, pick = '就是这个朝向', grant, onClose, onFrom }: CompassProps & { grant: Promise<boolean> | null; onClose: () => void; /** 关掉罗盘，去看方位怎么来的 */ onFrom?: () => void }) {
   const id = useId();
   const box = useRef<HTMLElement>(null);
   const disc = useRef<SVGSVGElement>(null);
@@ -177,6 +177,7 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
             <p className={`luo-say${hit && live ? ' is-hit' : ''}`} aria-hidden={hit && live}>{tidy(line ?? '')}</p>
             {onPick && <button type="button" className="luo-go" disabled={!live} onClick={() => onPick(deg)}>{pick}</button>}
             <p className="luo-tip">{tidy(tip)}</p>
+            {onFrom && <button type="button" className="luo-from" onClick={onFrom}>{withGo('看方位怎么来的')}</button>}
             {/* 读屏：对上时说一次，转的时候不念 */}
             <p className="sr" role="status">{hit && live ? done : ''}</p>
           </div>

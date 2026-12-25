@@ -75,7 +75,17 @@
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
 .app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }
-@media print { .dj-more2 > summary::after { content: none; } }
+/* 打印：折叠的箭头、链接的下划线不上纸；一行日子、一样结论不拆在两页。结果一格格排时 Chrome 跨页算错高度，下一段标题盖住上一段末行（合婚「两人五行各有几个」），纸上改成顺着排 */
+@media print {
+  .app .dj-more2[open] > summary::after { content: none; }
+  .app .dj-page :is(a, a u, button.dj-inline) { color: inherit; text-decoration: none; border: 0; }
+  .dj-tt li, .dj-ans-rows > div { break-inside: avoid; }
+  .app :is(.dj-toolpage, .dj-tool, .dj-tool .dj-result) { display: block; }
+  :where(.dj-toolpage, .dj-tool, .dj-result) > * + * { margin-top: 14px; }
+  .app .dj-toolpage .dj-tintro-foot { margin: 8px 0 0; padding: 0; }
+  .app .dj-toolpage .dj-more2-body :is(p, li) { line-height: 1.65; }
+  .dj-result :is(h3, h4, summary), .dj-result p:has(+ :is(.qm-wx, .dj-tt)) { break-after: avoid; }
+}
 /* 折叠里的单子和「可以这样用」同一个缩进（原来是浏览器自带的 40px） */
 .dj-result .dj-list { margin: 6px 0 0; padding-inline-start: 1.2em; }
 .dj-result .dj-list > li { margin: 4px 0; }

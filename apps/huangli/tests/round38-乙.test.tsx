@@ -212,11 +212,11 @@ describe('第三轮', () => {
       const normal: string[] = [];
       const t = (await see('#/pick?e=jisi&m=2027-01', { jia, member: true, ls, tag, act: async (c) => {
         await new Promise((ok) => setTimeout(ok, 300)); // 整月的忌日是翻到这个月时读的，等它读完
-        const look = () => { const x = c.textContent ?? ''; if (/1月17日（周日）：/.test(x)) normal.push(x.slice(0, 30)); };
+        const look = () => { const x = c.textContent ?? ''; if (/就定这天/.test(x) && /1月17日（周日），/.test(x)) normal.push(x.slice(0, 30)); };
         const mo = new MutationObserver(look);
         mo.observe(c, { subtree: true, childList: true, characterData: true });
         (c.querySelector('[data-date="2027-01-17"]') as HTMLElement).click();
-        await until(/忌日的日子是定的|1月17日（周日）：/)(c);
+        await until(/忌日的日子是定的|1月17日（周日），/)(c);
         await new Promise((ok) => setTimeout(ok, 200));
         look(); mo.disconnect();
       } })).txt;

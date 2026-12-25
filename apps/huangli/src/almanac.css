@@ -517,6 +517,7 @@
 /* 第五轮 F-12：婚嫁「怎么挑……」一个外层折叠，里面几块不再各套一层框 */
 .alm-hun-more .alm-infoline, .alm-hun-more .alm-elders { margin: 0; padding: 0 0 0 4px; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
 .alm-hun-more .alm-infoline summary, .alm-hun-more .alm-elders summary { font-weight: 400; }
+.alm-hun-more > details[open] { padding-bottom: 10px; }
 /* 第六轮 F-12：丧葬的坐山、过世的人的生日折起来 */
 .alm-zang-fen > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--mo-2); font-size: var(--fs-md); line-height: 1.6; }
 .alm-teaser-sang { display: block; margin-top: 6px; }

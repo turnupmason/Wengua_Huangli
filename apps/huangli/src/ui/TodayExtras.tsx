@@ -15,7 +15,7 @@ import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock, type EventId } from '../domain/almanacShared';
 import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
 import { SettingsLink } from './NoNotify';
-import { daysTo, examDays, lastEvent, resultDays } from '../services/picked';
+import { examDays, lastEvent, resultDays } from '../services/picked';
 
 const DAY = 86400000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -66,7 +66,7 @@ export function ShenLine({ date, lunarLabel, eve = false }: { date: string; luna
   if (!names.length && !bai) return ahead || null; // 当天就是初一十五、神诞的，只再说明天的；「十五还有 14 天」不多占一行
   // 初二、十六：拜土地公的、开店的才说（r18-30-4）；没订提醒的问一声
   const text = [names.length && `${names.slice(0, 2).join('、')}${names.length > 2 ? '等' : ''}`, bai && `${bai}，拜神、吃斋的日子`].filter(Boolean).join('；');
-  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{tidy(text)}<span className="go" aria-hidden="true"> ›</span></a></p>{bai1?.say.startsWith('明天') && ahead}</>;
+  return <><p className="leaf-extra"><a href={`#/tuisuan/shendan?d=${date}`}>{withGo(text)}</a></p>{bai1?.say.startsWith('明天') && ahead}</>;
 }
 
 /** 一岁以内的宝宝：第几天、离下一个日子还有几天。 */
@@ -124,8 +124,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   const [other, setOther] = useState<{ say: string; set: Partial<RemindSet>; done?: true }>();
   const [st, setSt] = useState<'' | 'ask' | 'link' | '21:00' | '08:00' | 'no'>(() => {
     if (stored('huangli.remind.v1').daily) return '';
-    const { daily: was, see } = stored('huangli.askremind.v1');
-    if (see && daysTo(today, see) < 30) return ''; // 去那页看过、没开的，一个月不再提（N29e-4）
+    const { daily: was } = stored('huangli.askremind.v1'); // 点进去看了没选就退回来的，这一行留着（r26h；原来藏一个月，回来找不着）
     if (was === 'x') return ''; // 点过「不用」的，原处什么都不留；「我的」里还能开（10-K）
     return hasNativeBridge() && (!was || was === today) ? 'ask' : 'link';
   });

@@ -115,7 +115,6 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
     see();
     document.addEventListener('visibilitychange', see); // 去系统设置里打开回来，提示自己消失
     void myDigest().then(setDays, () => setMiss(true));
-    setAsked('see', nowClock().day);
     return () => document.removeEventListener('visibilitychange', see);
   }, []);
   // 给看一眼真排出来的头一条，不另写示例（D-0047：和排进手机的同一个结果）

@@ -135,11 +135,4 @@ describe('N-E：免费落地页已说「凶，不宜」的，往亡那句不说�
   });
 });
 
-describe('U1：iPhone 17 特大、常看五项、春节那天「宜」第一行回到底栏上方', () => {
-  it('特大、超大手机上撕页头几行收紧', () => {
-    const css = src('src/app.css');
-    expect(css).toContain("html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-week { line-height: 1.2; }");
-    expect(css).toContain("html:is([data-fs='2'], [data-fs='3']) .app .today-page :is(.leaf-tags, .leaf-chong-top) { margin-top: 0; }");
-    expect(css).toContain("html:is([data-fs='2'], [data-fs='3']) .app .today-page .leaf-yiji .is-yi { padding-top: 0; }");
-  });
-});
+// U1（特大、常看五项、春节那天「宜」第一行在底栏上方）：原来只查样式里有没有那几行字；第三十三批起由 e2e/today-fold.cjs 真开页面量，标准、大字号各 120 个首屏。

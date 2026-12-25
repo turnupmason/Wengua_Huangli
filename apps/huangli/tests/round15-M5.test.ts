@@ -175,7 +175,7 @@ describe('约 TA 哪天，一处算（乙补3）', () => {
   }, 240_000);
   it('明天也行、后面更好的一起说；TA 想静一静那天，四格不叫人约 TA（N17-A、B）', async () => {
     const w = (d: string) => ({ a: '明天', b: '周五', c: '周六' })[d]!;
-    expect(duoAhead([{ d: 'a', best: false }, { d: 'b', best: true }], w)).toBe('往后几天约，明天也行，周五更好');
+    expect(duoAhead([{ d: 'a', best: false }, { d: 'b', best: true }], w)).toBe('往后几天约，周五最好，明天也行' /* 好的在前（r14h） */);
     expect(duoAhead([{ d: 'a', best: false }, { d: 'b', best: false }], w)).toBe('往后几天约，明天、周五都行');
     expect(duoAhead([{ d: 'b', best: true }], w)).toBe('往后几天约，挑周五'); expect(duoAhead([], w)).toBe('');
     jia({ single: true, birth: '1998-08-14' });

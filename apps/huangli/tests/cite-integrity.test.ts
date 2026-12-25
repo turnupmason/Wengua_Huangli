@@ -81,8 +81,8 @@ describe('典籍页链接与书目', () => {
     const idx = (await call('/api/knowledge/index')).body as DianjiIndex;
     const books = new Map(idx.fields.flatMap((f) => f.books).map((b) => [b.id, b]));
     const src = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? src(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
-    const links = src('src').flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/dianji\/book\?(b=B\d{3}[^"'`\s]*)/g)].map((m) => ({ at: f, q: new URLSearchParams(m[1]) })));
-    expect(links.length).toBeGreaterThanOrEqual(4);
+    const links = src('src').flatMap((f) => [...readFileSync(f, 'utf8').replace(/\$\{encodeURIComponent\('([^']+)'\)\}/g, (_, t: string) => encodeURIComponent(t)).matchAll(/dianji\/book\?(b=B\d{3}[^"'`\s]*)/g)].map((m) => ({ at: f, q: new URLSearchParams(m[1]) })));
+    expect(links.map(({ q }) => q.get('b')).sort()).toEqual(['B050', 'B081', 'B097']); // 三处：胎神、六曜、搜梦；合婚、解梦页底的书名改走 bookHref（下一条查）
     for (const { at, q } of links) {
       const b = books.get(q.get('b')!);
       expect(b, `${at} ${q}`).toBeTruthy();

@@ -88,6 +88,7 @@ export default function ZhanyanTool() {
                   </table>
                 </div>
                 <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>
+                {/火逸|衣留/.test(res.key) && <p>{tidy(`「${res.key}」书里只有名字，没解释；说成${signLabel(res.key)}，是民间通行的说法。`)}</p>}
                 {/眼/.test(name) && <p>{tidy('俗话「左眼跳财，右眼跳灾」是另一种说法，不分时辰。')}</p>}
               </More>
               {(res.quxian.length > 0 || res.yaming !== undefined) && (

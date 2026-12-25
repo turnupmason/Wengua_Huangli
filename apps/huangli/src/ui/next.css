@@ -57,6 +57,8 @@
 .next-steps.is-trips a::after { content: ''; position: absolute; inset: 0; } /* 整行能点 */
 .next-steps.is-trips a:active { scale: none !important; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
+.app .next-more > .next-thing { gap: 0; }
+.app .next-more > .next-thing > .is-quiet { justify-self: start; padding: 0; text-align: left; }
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
