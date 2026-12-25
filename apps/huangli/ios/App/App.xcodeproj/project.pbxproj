@@ -75,7 +75,9 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		7A11C0DE2F0B000100000020 /* serif-600.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "serif-600.ttf"; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000022 /* serif-900.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "serif-900.ttf"; sourceTree = "<group>"; };
+		7A11C0DE2F0B000100000049 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000040 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		7A11C0DE2F0B00010000004A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000043 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		7A11C0DE2F0B000100000046 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -320,6 +322,7 @@
 		7A11C0DE2F0B000100000041 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				7A11C0DE2F0B000100000049 /* zh-Hans */,
 				7A11C0DE2F0B000100000040 /* zh-Hant */,
 			);
 			name = InfoPlist.strings;
@@ -328,6 +331,7 @@
 		7A11C0DE2F0B000100000044 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				7A11C0DE2F0B00010000004A /* zh-Hans */,
 				7A11C0DE2F0B000100000043 /* zh-Hant */,
 			);
 			name = InfoPlist.strings;

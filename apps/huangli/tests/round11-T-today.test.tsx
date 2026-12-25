@@ -123,6 +123,7 @@ describe('最近的日子', () => {
     jia({ single: true, birth: '1997-05-05', sex: '男', places: [{ name: '新房', shan: '亥', newHome: true }] } as Jia); // 属牛、新房朝东南
     localStorage.setItem('huangli.often', JSON.stringify(['chuxing', 'banjia', 'kaoshi']));
     const r = page(TODAY);
+    await waitFor(() => expect(T(r, '.today-hero')).toMatch(/最近的一天/), { timeout: 8000 }); // 有「照常考」在，标题不说「都不合适」
     await waitFor(() => { const xs = [...r.container.querySelectorAll('.today-quick > div:first-child button')].map((b) => b.textContent!); expect(xs).toHaveLength(2); for (const x of xs) expect(x).toMatch(/日 (上吉|次吉|平)$/); }, { timeout: 20000 });
     expect(T(r, '.today-quick > div + div')).toBe('考试照常考'); // 第三十三批：单独那行也画成一样的格子（原来是一行散字）
   }, 60_000);
