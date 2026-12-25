@@ -1,6 +1,6 @@
 /** 过年安排（#/guonian，D-0042 第六节）：腊八到元宵每天做什么、年前哪几天宜办事；放进手机日历、发给家人。免费，按需加载。 */
 import { useState } from 'react';
-import { nowClock } from '../domain/almanacShared';
+import { inChina, nowClock } from '../domain/almanacShared';
 import { eveHome } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { leftOf } from '../domain/drive';
@@ -8,26 +8,32 @@ import { shareBase } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
+import { jieHash, jieKey, jieNote } from '../domain/jieQuotes';
 import { eveFar, inMourning } from '../domain/season';
 import type { EventId } from '../domain/almanacShared';
 import { topDays, type GoodDay } from '../services/goodDays';
 import { eventState } from '../services/homeLine';
 import { beforeDays, beforeOf, guonianIcs, justCut, nianPut } from '../services/guonian';
+import { abroad, abroadPut } from '../services/abroad';
 import { mournYear } from '../services/family';
 import { dayHours, hourTaken, homeAll } from '../services/homePlan';
 import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
 import { putAsk } from '../services/homeLine';
+import { AbroadYear, Fold, HEAD } from './AbroadYear';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { copyWords, shareCard } from './dianji/toolShare';
-import { endR, tidy, tidyUser } from './tidy';
+import { JieYuan } from './JieMore';
+import { endR, tidy, tidyUser, withGo } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
 
 /** 「7–11」不从中间折行。 */
 const whole = (s: string) => s.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
 const LINK = () => `${shareBase()}#/guonian`;
+/** 国内才用得上的几天：请员工、回娘家、开市、拜天公。人在国外的收成一行（r08h-6：「整张是尾牙、回娘家、开市」）。 */
+const HOME = new Set(['weiya', 'chuer', 'chusan', 'chuwu', 'chuqi', 'kaigong', 'chujiu']);
 
 export function GuonianView() {
   const today = nowClock().day;
@@ -40,6 +46,8 @@ export function GuonianView() {
   const taken = hourTaken(today), hours = Object.fromEntries(Object.entries(got.data ?? {}).filter(([d]) => !taken.has(d)).map(([d, h]) => [d, d === today && h ? leftOf(h, nowClock().h) /* 今天的，过了的钟点不写，和首页一样（32h-4） */ : h]));
   // 从日历哪条点进来的，那件放最上面（34h-3：响的是尾牙，点开先看到理发、搬家）；日历里当然有，手机里存的被清掉了也不再请他放一遍
   const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), cal = q.get('from') === 'cal', top = rows.find((s) => s.key === q.get('k'));
+  // 一周做一件那张：在国外的都有；国内的搜「一个人过年」（?solo=1）进来就记住
+  const y = g.spring.slice(0, 4), [solo] = useState(() => /[?&]solo=1/.test(location.hash) && inChina() && (abroadPut(y, 'solo', 'x'), true)), [, tick] = useState(0), sheet = abroad(today, solo), away = !inChina(), redo = () => tick((n) => n + 1);
   const [msg, setMsg] = useState(''), [had, setHad] = useState(() => { if (cal) putAsk('历年', g.spring.slice(0, 4)); return nianPut(g); }); // 放过的不再放第二份（37f-3）
   const send = async () => {
     const text = follow(guonianText(rows, hours));
@@ -51,11 +59,13 @@ export function GuonianView() {
   // 碰上忌日、做七的，那天先说这件（N26-1）
   const sang = new Map(homeAll(today, jia).filter((h) => h.sang).map((h) => [h.date, h.title]));
   const left = gap(g.spring, today);
-  const rest = rows.filter((s) => s !== top), zao = rest.map((s) => s.key.startsWith('xiaonian')).lastIndexOf(true); // 「家里哪天送灶」紧跟着小年那两行问
+  const rest = rows.filter((s) => s !== top), main = away ? rest.filter((s) => !HOME.has(s.key)) : rest, zao = main.map((s) => s.key.startsWith('xiaonian')).lastIndexOf(true); // 「家里哪天送灶」紧跟着小年那两行问
   const how = (s: (typeof rows)[number]) => (s === top ? s.key.replace('2', '') : s.key); // 南方小年单独放最上面时，摆什么跟着它
+  // 书里那一句（r26、r28：过年前写稿，要的是出处）；小年南北两天只写头一天，家里头一年有白事的除夕、初一不写
+  const book = (s: (typeof rows)[number]) => (s.mourn || (s.key === 'xiaonian2' && s !== top && rows.some((x) => x.key === 'xiaonian')) ? undefined : jieKey(s.name));
   const list = (xs: typeof rows) => (
     <ul className="home-rows">{xs.map((s) => (
-      <li key={s.key}><span>{s === top ? <span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span> : <span className="guonian-day"><b>{tidy(s.name)}</b><span>{endR(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>}{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[how(s)] && <small>{tidy(HOW[how(s)])}</small>}{BOOK[s.key] && <small><a href={`#/dianji/search?q=${encodeURIComponent(BOOK[s.key][0])}`}>{tidy(BOOK[s.key][1])}<span className="go" aria-hidden="true"> ›</span></a></small>}</span></li>
+      <li key={s.key}><span>{s === top ? <span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span> : <span className="guonian-day"><b>{jieKey(s.name) ? <a href={jieHash(jieKey(s.name)!)}>{tidy(s.name)}<span className="sr">，古书里怎么写</span><span className="go" aria-hidden="true"> ›</span></a> : tidy(s.name)}</b><span>{endR(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>}{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{HOW[how(s)] && <small>{tidy(HOW[how(s)])}</small>}{book(s) && <small className="jie-yuan"><JieYuan k={book(s)!} /></small>}</span></li>
     ))}</ul>
   );
   return (
@@ -64,24 +74,24 @@ export function GuonianView() {
       <p>{tidy(left > 0 ? `${g.spring.slice(0, 4)}年大年初一是${mdOf(g.spring)}（${weekOf(g.spring)}），还有 ${left} 天。` : '过年好。元宵以前还有这些日子。')}</p>
       {q.get('k') === 'far' && today < g.eve && <p>{tidy(eveFar(!!eveHome(g.eve)))}</p>}
       {top && <section className="home-days is-card"><h2>{tidy(leftSay(top.name, gap(top.date, today), true))}</h2>{list([top])}{top.key.startsWith('xiaonian') && <ZaoPick />}</section>}
-      {today < g.spring && gap(g.eve, today) < 40 && <Before today={today} eve={g.eve} jia={jia} />}
+      {sheet && !sheet.off && <AbroadYear x={sheet} today={today} redo={redo} />}
+      {today < g.eve /* 除夕当天从日历点进来，先看除夕那段（r08h-4） */ && gap(g.eve, today) < 40 && <Before today={today} eve={g.eve} jia={jia} />}
       <section className="home-days is-card">
         <h2>哪天做什么</h2>
         {mourn && <p>{tidy('家里有白事的头一年，有的地方不贴红春联、不出门拜年，先问家里长辈。')}</p>}
         <p><a href="#/renqing">{mourn ? '人情' : '红包'}记一笔：谁送了、<span className="alm-nw">{/* 超大字折两行时不拆成「我回／了多少」 */}我回了多少<span className="go" aria-hidden="true"> ›</span></span></a></p>
-        {zao < 0 ? list(rest) : <>{list(rest.slice(0, zao + 1))}<ZaoPick />{list(rest.slice(zao + 1))}</>}
+        {zao < 0 ? list(main) : <>{list(main.slice(0, zao + 1))}<ZaoPick />{list(main.slice(zao + 1))}</>}
+        {main.length < rest.length && <Fold label="国内才用得上的几天">{list(rest.filter((s) => HOME.has(s.key)))}</Fold>}
         <p><small>{tidy('做什么照各地老习俗，和你家不一样的，按你家的来。')}</small></p>
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>
-        {had ? <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p> : <CalendarButton label="一次放进手机日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={() => guonianIcs(g, rows, hours, today)} />}
+        {had ? <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p> : <CalendarButton label="一次放进手机日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={() => guonianIcs(g, rows, hours, today, (s) => book(s) && jieNote(book(s)!, shareBase()))} />}
         {msg && <p role="status">{tidy(msg)}</p>}
       </section>
+      {(!sheet || sheet.off) && <p><button type="button" className="dj-inline" onClick={() => { if (abroadPut(y, sheet ? 'off' : 'solo', sheet ? undefined : 'x')) { redo(); document.querySelector('.guonian > h1')?.scrollIntoView?.({ block: 'end' }); } }}>{withGo(sheet ? `${HEAD(sheet.solo)}，一周做一件` : '今年不回家过年，另有一张单子')}</button></p>}
     </div>
   );
 }
 
-/** 点过去看几部书的原文，能带出处复制（r26、r28：过年前写稿，要的是出处）。 */
-/** [搜什么, 怎么写]：除夕和倒数那行同一条，搜「除夕」头一条是修方的口诀（N34f-6）。 */
-const BOOK: Record<string, [string, string]> = { laba: ['腊八', '古书里怎么写「腊八」'], xiaonian: ['祀灶', '古书里怎么写「祀灶」'], chuxi: ['屠苏', '古书里的除夕：喝屠苏酒'] };
 /** 年前办事：理发列全（和选日子同一份），别的最多 4 天，近的在前，点了去选日子看那一天。 */
 function Before({ today, eve, jia }: { today: string; eve: string; jia: Parameters<typeof beforeDays>[2] }) {
   const r = useRemote<Partial<Record<EventId, GoodDay[]>>>(`guonian-before:${today}:${nowClock().h}:${JSON.stringify(jia)}`, () => beforeDays(today, eve, jia));

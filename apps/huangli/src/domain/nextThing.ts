@@ -32,7 +32,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
     ...(/^(订婚|定亲|文定|提亲)/.test(o.name ?? '') ? [{ name: '过大礼', when: '订婚以后、婚礼以前', ...go('dinghun', date, today, '过大礼'), note: '男方把聘礼送到女方家；也有和订婚同一天的，两家商量。' }] : []),
     { name: '婚礼', when: o.wedding ? '已定' : '另挑日子', ...(o.wedding ? { date: o.wedding } : {}), ...go('jiaqu', plus(date, 1), today) }, ...(o.wedding ? [bed(o.wedding)] : [] /* 婚礼没定，安床没有日子可挑 */)];
   // 婚礼用的床：接着看迎亲方位、床怎么摆，不给学生看的书桌（N04f-2）
-  if (chain === 'bed') return o.wedding ? [YING, huimen(o.wedding)] : [{ name: '书桌摆哪边', when: '有空就能挪', hash: '#/tuisuan/wenchang', note: '不用动工，填出生年就看得到。' }];
+  if (chain === 'bed') return o.wedding ? [YING, huimen(o.wedding)] : [{ name: '家里别的地方怎么摆', when: '有空就能挪', hash: '#/tuisuan/wojia', note: '不用动工，点了大门朝向就是一张图。' }];
   if (chain === 'wed') return [bed(date), YING, huimen(date), year('结婚')];
   if (chain === 'baby') {
     const due = date > today;

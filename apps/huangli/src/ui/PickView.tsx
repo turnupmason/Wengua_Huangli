@@ -20,6 +20,7 @@ import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { guiyueDay, nianOff, jumpDay, tipKind, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierWord, tierOf, tuiYiBu, type AlmanacBasisAnswer, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
 import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } from '../domain/selection';
 import { bookHref } from '../domain/dianji';
+import { chunCount, GUA_NIAN, lunarYearOf } from '../domain/guaNian';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { bigAvoid, lunarMd, yearOf } from '../domain/familyDays';
 import { fewCompare, fewDays, lightest, sharedSpan } from '../domain/fewDays';
@@ -682,6 +683,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   useEffect(() => { if (initial.cert !== undefined) writeLocal('huangli.lingzheng', initial.cert || null); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 首页「接着看」跟着这回开的是哪件
   const setLz = (v: boolean) => { setLz0(v); writeLocal('huangli.lingzheng', v || null); if (v) setWkOnly(false); /* 第十轮复测 p13-N3：和「只看周末」只能选一个 */ };
   const cert = event === 'jiaqu' && lz;
+  const noChun = event === 'jiaqu' && chunCount(lunarYearOf(`${month}-15`)) === 0;
   // 第十轮复测 p13-N1、p24-N1：免费预告、往后最近、全年天数都由服务器按同一条只数工作日
   const certWd = cert ? holRegion || 'x' : undefined;
   // 第十轮复测 p13-2：只是去领证的，页上就叫「领证」
@@ -2247,7 +2249,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第五轮 F-12：页太长，说明折起来，日历往上提；怎么挑、大利月、合婚提示、长辈四块再收进一个折叠，首屏先见日历和结论 */}
             {/* 第十轮 p13-2：只是领证的，不列送亲、大利月这些 */}
             <details hidden={cert} className="alm-infoline alm-hun-more" open={eldersOpen || undefined}>
-            <summary><span>{coupleSame ? '改生肖、' : ''}{songqin.length ? '送亲、' : ''}怎么挑、大利月、合婚提示、<span className="alm-nw">家里长辈</span></span></summary>
+            <summary><span>{coupleSame ? '改生肖、' : ''}{songqin.length ? '送亲、' : ''}怎么挑、大利月、{noChun ? '寡年、' : ''}合婚提示、<span className="alm-nw">家里长辈</span></span></summary>
             {coupleSame && <div className="alm-couple-edit"><p className="alm-src">{tidy(coupleSame)}</p><div className="alm-couple-pick">{couplePicker}</div></div>}
             {/* 补做2（v4-U1、y1-A5）：送亲那句整年一样，收进这一个折叠（标题写明「送亲」），首屏先见日历 */}
             {songqin.map((w) => {
@@ -2269,6 +2271,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               <p>{tidy(DALIYUE_NOTE)}</p>
               <p>{tidy("三杀、披麻、天狗、冲天嗣等，是闽台一派的《剋择讲义》列的嫁娶大忌，官修《协纪辨方书》不忌；碰上的好日子旁边标「闽台通书另有忌」。")}</p>
             </details>
+            {/* 第三十三批 9.06：2027、2029 这些农历年里没有立春，长辈会问「寡年能不能结婚」；只说明，不动等级 */}
+            {noChun && (
+              <details className="alm-infoline">
+                <summary><span>{tidy('有人说这一年是「寡年」，能结婚吗')}</span></summary>
+                <p>{tidy(`能。${GUA_NIAN}`)}</p>
+              </details>
+            )}
             {/* 1.23.0（F-06）：《玉匣记》「无翁姑或父母者不忌」；措辞温和、放在折叠里 */}
             <details className="alm-elders" open={eldersOpen || undefined}>
               <summary><span>{tidy('家里长辈的情况（选填）')}</span></summary>

@@ -691,9 +691,9 @@ const tasks = {
         check('N-08', /犯太岁/.test(t), '提到本命年、犯太岁');
         const groups = page.locator('.tool-group');
         const links = page.locator('.tool-group a');
-        check('推算分组', await groups.count() === 5 && await page.locator('.tool-group[open]').count() === 0 && await links.count() === 20, '手机首访收起五组，保留全部 20 项');
+        check('推算分组', await groups.count() === 5 && await page.locator('.tool-group[open]').count() === 0 && await links.count() === 21, '手机首访收起五组，保留全部 21 项');
         for (const summary of await groups.locator('summary').all()) await summary.click();
-        check('N-09', await page.locator('.tool-group a[href*="tuisuan/zuoqi"]').isVisible() && await page.locator('.tool-group a:visible').count() === 20, '五组展开后全部入口可见，包括做七排期');
+        check('N-09', await page.locator('.tool-group a[href*="tuisuan/zuoqi"]').isVisible() && await page.locator('.tool-group a:visible').count() === 21, '五组展开后全部入口可见，包括做七排期');
         check('N-10', /有安葬的为白底/.test(t), (t.match(/客户日课表[^\n，]*/) ?? [''])[0]);
         check('N-11', !/冲到另一位降一等|冲到另一位家人的降一等/.test(t), (t.match(/[^\n]*冲到[^\n]{0,30}/) ?? [''])[0].slice(0, 60));
         const ml = await page.locator('a[href="#method"]').first().boundingBox();

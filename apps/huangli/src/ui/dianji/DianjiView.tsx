@@ -11,6 +11,7 @@ import { INTROS } from './toolIntro';
 import { tidy, tidyUser, squeeze, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { commonAsk } from '../../domain/commonAsk';
 import { CULTURE_LINE, FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess, guideLinks, isTrialDoc, ORIGINAL_BOOKS, TOOL_FREE, freeTag, whiteOnly, TRIAL_TOOLS, REDO_TOOLS, recentTools, toolTried, searchHints, searchNotes, suggestLead, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { AlmanacLocked, errText } from '../../services/api';
@@ -19,11 +20,13 @@ import { fetchDianjiDoc, fetchDianjiIndex, forgetDianji, searchDianji } from '..
 import { AlmanacLock, lazyRetry, useNetOnce, useRemote } from '../common';
 import { Markdown, readingPosition, readAt, nextGzDay, type MdLinks, headShow, SHI_RUN } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
+import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
 import { isCrisis } from '../../domain/qiuzhu';
 import { CrisisHelp } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
 import { bookLinks, phrases } from './answer';
+import { JieFound, JieToday, JieView } from './JieView';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -50,7 +53,7 @@ export const TOOLS = [
   { id: 'hehun', group: 'jia', label: '八字合婚', text: '看两人合不合得来', books: ['《八字合婚》', '《剋择讲义》', '《臞仙肘后神枢》', '《鳌头通书》'] },
   ...(CALENDAR_ONLY ? [] : [{ id: 'jiemeng', group: 'ri', label: '解梦', text: '梦见什么，是什么意思', books: ['《梦林玄解》', '《周公解梦》', '《解梦大全》'] }] as const), // 见 domain/flags.ts
   { id: 'riqi', group: 'ri', label: '古书论日', text: '几部老书怎么说某一天', books: ['《董公选择日要览》', '《诹吉便览》', '《宿曜经》', '《禽星易见》', '《备急千金要方》', '《协纪辨方书》', '《开元占经》', '《臞仙肘后神枢》', '《鳌头通书》', '《四民月令》', '《宝宝起名实用宝典》'] }, // 末一本：数九那句点了名（f30-5：正文点名的书都进页脚）
-  { id: 'wojia', group: 'fang', label: '我家九宫格', text: '哪边放书桌，床头朝哪，哪边先别动工', books: ['《协纪辨方书》', '《备急千金要方》', '《梦林玄解》', '《鳌头通书》', '《永宁通书》', '《选择求真》', '《诹吉便览》', '《造命宗镜集》', '《永吉通书》'] },
+  { id: 'wojia', group: 'fang', label: '我家九宫格', text: '书桌、床头放哪边', books: ['《协纪辨方书》', '《备急千金要方》', '《梦林玄解》', '《鳌头通书》', '《永宁通书》', '《选择求真》', '《诹吉便览》', '《造命宗镜集》', '《永吉通书》'] },
   { id: 'zuoxiang', group: 'fang', label: '房子朝向配日子', text: '某天和我家朝向合不合', books: ['《协纪辨方书》', '《造命宗镜集》', '《剋择讲义》'] },
   { id: 'nianjing', group: 'ri', label: '古书论年', text: '属相、年景、年俗', books: ['《地母经》', '《黄帝内经·素问》', '《协纪辨方书》', '《臞仙肘后神枢》', '《玉匣记》', '《鳌头通书》', '《择吉通书》', '《淮南子·天文训》', '《开元占经》'] },
   { id: 'menshui', group: 'fang', label: '大门与水路方位', text: '大门开哪边、水从哪来', books: ['《铅弹子》', '《永吉通书》', '《罗经解定》', '《地理正宗》'] },
@@ -244,6 +247,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       </header>
       {/* 第三十批：先给「按事先读」，书目数和门类挨着书单放；原来检索框下面隔着五六行才到这张卡，超大字时第一屏看不到 */}
       {idx ? <ContinueReading index={idx} /> : <IndexWait ctx={ctx} />}
+      <JieToday />
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
           <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr">按要办的事先读这几篇</span></h3>
@@ -362,7 +366,7 @@ const NARROW = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 1023
 /** 「回去」那条写回哪儿；典籍里自己翻页的、直接打开的不给。 */
 export function backLabel(from: string): string | null {
   const m = /^#\/(today|pick|tuisuan|pro)\b/.exec(from);
-  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#' || from === '#/' || from.startsWith('#/dianji') ? null : '刚才那页';
+  return m ? { today: '今日', pick: '选日子', tuisuan: '推算', pro: '日课单' }[m[1] as 'today'] : from === '' || from === '#' || from === '#/' || (from.startsWith('#/dianji') && !from.startsWith('#/dianji/jie')) ? null : '刚才那页';
 }
 function useCameFrom(prev: string): { href: string; label: string } | null {
   const [from] = useState(() => (history.state?.djFrom as string | undefined) ?? `#${prev}`);
@@ -376,6 +380,9 @@ function BackFrom({ prev }: { prev: string }) {
   const from = useCameFrom(prev);
   return from ? <a className="dj-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
 }
+
+/** 从外面点进来的给回去的路，从典籍里来的回典籍。 */
+const BackOr = ({ prev }: { prev: string }) => (useCameFrom(prev) ? <BackFrom prev={prev} /> : <Crumbs />);
 
 /** 这一篇上次读到哪：进页面时先取下来（阅读条一动就会改写）。读了个开头、快读完的不提。 */
 function Resume({ book, path }: { book: string; path: string }) {
@@ -589,8 +596,9 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   // 每篇里先列正文句子，表格摘要排在后面
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
-  const notes = searchNotes(q);
-  const pick = ff === 'minsu' ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  const own = searchNotes(q), notes = own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
+  const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
+  const pick = ff === 'minsu' || abroad ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
@@ -619,13 +627,15 @@ function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
       {isCrisis(q) && <CrisisHelp /> /* 查书的照样看得到下面的结果（r28h-1） */}
-      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || gzq) && (
+      <JieFound q={q} />
+      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
           {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，看个意思就好，不用怕。')}</span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
+          {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && <span>{tidy(['要给', pick.label, '挑日子：'])}<a href={`#/pick?e=${pick.id}`}>到选日子看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
           {gzq && <span>{tidy(['下一个', gzq, '日是 ', gzDay.slice(0, 4) === localDate().slice(0, 4) ? '' : `${gzDay.slice(0, 4)} 年 `, Number(gzDay.slice(5, 7)), ' 月 ', Number(gzDay.slice(8)), ' 日：'])}<a href={`#/today?d=${gzDay}&gz=${encodeURIComponent(`下一个${gzq}日`)}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a></span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
@@ -806,7 +816,7 @@ function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
         {/* 2026-12-15 创始人「人们要会用、看得懂」：每一项先说干什么用、怎么用、得到什么、结果怎么看 */}
         <ToolIntroCard id={t.id} text={t.text} books={t.books} />
       </header>
-      {ctx.ent === 'error' && !REDO_TOOLS.has(id) && entNet && (
+      {ctx.ent === 'error' && (!REDO_TOOLS.has(id) || id === 'wojia' /* 往后一年是给会员的 */) && entNet && (
         <p className="alm-state is-error" role="status">
           刚才没连上，先按免费的算；开过会员的，点重试。
           <button type="button" onClick={ctx.retry}>重试</button>
@@ -836,6 +846,7 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
   const sub = path.replace(/^\/dianji\/?/, '');
   if (sub === 'book') return <BookPage ctx={ctx} q={q} />;
   if (sub === 'search') return <SearchPage ctx={ctx} p={q} />;
+  if (sub === 'jie') return <JieView key={q.get('k')} k={q.get('k') ?? ''} member={looksMember(entitlement)} back={<BackOr prev={from} />} />;
   if (sub.startsWith('tool/')) return <ToolPage key={sub} ctx={ctx} id={sub.slice(5)} />;
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
   // 第六轮 I-36：#/tuisuan/（带斜杠）也是推算首页

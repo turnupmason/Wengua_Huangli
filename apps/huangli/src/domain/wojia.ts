@@ -120,7 +120,7 @@ export interface Cell {
   tip?: Say;
 }
 /** 这一年挪床是好年份：谁的哪颗星，到了大门对面、大门这边还是正中。 */
-export interface Move { who: string; star: string; at: 'back' | 'door' | 'mid'; dir: string }
+export interface Move { who: string; star: '真禄' | '真马' | '真贵人'; at: 'back' | 'door' | 'mid'; dir: string }
 export interface Wojia extends JieMonth {
   /** 这一年（立春换年）的干支、末一天 */
   gz: string;
@@ -186,7 +186,7 @@ export function wojia(home: Home, ym: Ym): Wojia {
   };
   // 挪床的好年份：头一个对得上的人；大门对面最先说，其次大门这边、正中
   const move = grown.flatMap((p) => ([['back', back], ['door', door], ['mid', '中']] as const).flatMap(([at, g]) =>
-    zhenLuMaGui(p.gz).filter(([, x]) => feiGong(r.gz, x) === g).map(([star]): Move => ({ who: p.name, star, at, dir: g === '中' ? '房子正中' : full(dirOfGong(g)) }))))[0];
+    zhenLuMaGui(p.gz).filter(([, x]) => feiGong(r.gz, x) === g).map(([star]): Move => ({ who: p.name, star: star as Move['star'], at, dir: g === '中' ? '房子正中' : full(dirOfGong(g)) }))))[0];
   return { ...span, gz: r.gz, yearEnd: jieMonth(y, 12).b, door, back, cells: [...GONG, '中'].map(cell), move, sit, bed, altar };
 }
 

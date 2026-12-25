@@ -4,7 +4,7 @@
  * 免费：这个月、下个月、每格的依据天天看；再往后的月份给会员。
  */
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { tidy, tidyUser, withGo, Zw } from '../../tidy';
+import { Nw, tidy, tidyUser, withGo, Zw } from '../../tidy';
 import { openAccount } from '../../AccountFrame';
 import { CalendarButton } from '../../AddToCalendar';
 import { BirthInput, Direction } from '../../JiaCard';
@@ -36,6 +36,7 @@ const GO: Partial<Record<Key, [string, string]>> = {
   bed: ['#/pick?e=anchuang', '挪床挑个日子'],
   altar: ['#/pick?e=jisi', '上香、祭祖挑个日子'],
 };
+const STAR = { 真禄: '（管福禄）', 真马: '（管奔走）', 真贵人: '（管贵人帮忙）' };
 const doorOf = (shan: string) => menXiang(shan).dir;
 
 /** 平面图：外墙一圈粗线，大门开在朝的那一边。每格都能点。 */
@@ -82,9 +83,9 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
   return (
     <>
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
-      {!c.says.length && <p>{tidy('这边书上没特别说什么，照常住。')}</p>}
+      {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
       {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
-      {c.tip && <One s={c.tip} />}
+      {c.tip && <One bad s={c.tip} />}
       {dig?.key === 'no' && <One bad s={{ ...dig, why: `${why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早 ${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
       {dig?.key === 'ok' && <One s={{ ...dig, why: `${why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
       {c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
@@ -105,7 +106,7 @@ function EachMonth({ home, today, full, next }: { home: Home; today: string; ful
   if (!hasNativeBridge()) return <CalendarButton label="每月换的那天说一声" name="我家九宫格" says={`放进手机日历：往后一年 12 条，换的那天上午 10 点响，头一条是${md(next.a)}。`} days={() => wojiaDays(home, today, full)} />;
   return (
     <span className="add-cal">
-      {r.fang && !say ? null : <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
+      {!r.fang && <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
       {(say || r.fang) && <small role="status">{tidy(say || `已经开了：${md(next.a)}上午 10 点说换到哪边。`)}{say === NO_NOTIFY ? <SettingsLink /> : <a href="#/tixing?to=fang">{withGo('改')}</a>}</small>}
     </span>
   );
@@ -133,7 +134,8 @@ export default function WojiaTool() {
   const m0 = jieMonthOf(today);
   const [last, now, w, next] = useMemo(() => (home ? [k - 1, 0, k, 1].map((i) => wojia(home, stepMonth(m0, i))) : []), [home, m0.a, k]); // eslint-disable-line react-hooks/exhaustive-deps
   const cell = w?.cells.find((c) => c.gong === open);
-  useEffect(() => { if (open) more.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); }, [open]);
+  // 只滚到头一句看得见：图还留在上面，接着点别的格子不用滚回去
+  useEffect(() => { if (open) more.current?.querySelector('header + *')?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); }, [open]);
 
   const choose = (s: string) => {
     if (!s) return;
@@ -148,7 +150,15 @@ export default function WojiaTool() {
     top.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
   };
   const asking = !shan || ask;
-  const mine = place === '家' || !homes.length;
+  // 看的是哪一处就存回哪一处：家，或者另外的地方
+  const other = homes.length && place !== '家' ? place : '', old = homes.find((h) => h.name === place)?.shan;
+  const keep = () => {
+    save(other ? { ...jia, places: jia.places!.map((p) => (p.name === other ? { ...p, shan } : p)) } : { ...jia, shan, noHouse: undefined });
+    if (!other) setPlace('家');
+    setPick('');
+    setKept('saved');
+  };
+  const wantKeep = shan !== old && !kept;
   return (
     <div className="dj-tool wj">
       <Live say={w ? `图上是${span(w, year)}，大门朝${doorOf(shan)}` : ''} />
@@ -165,28 +175,28 @@ export default function WojiaTool() {
           <Spend input={{ shan }} />
           {homes.length > 1 && <p className="alm-place-pick">哪一处：{homes.map((h) => <button key={h.name} type="button" aria-pressed={!pick && place === h.name} onClick={() => { setPlace(h.name); setPick(''); setOpen(''); }}>{h.name}</button>)}</p>}
           <div className="wj-when" role="group" aria-label="看哪个月">
-            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{span(j, year)}</span></button>)}
+            {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{day(j.a, year)}–<Zw />{md(j.b)}</span></button>)}
           </div>
           {k > 1 && <p className="wj-far" role="status">{tidy(`正在看 ${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
-          <Plan w={w} shan={shan} open={open} onOpen={setOpen} />
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
+          <Plan w={w} shan={shan} open={open} onOpen={setOpen} />
           <p className="wj-note">{tidy('上北下南。人站在房子正中看，点一格看怎么用。')}{!asking && <button type="button" className="dj-inline" onClick={() => setAsk(true)}>改大门朝向</button>}</p>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${fang(cell.dir)}，怎么用` : undefined}>
             {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
           </section>
 
-          {mine && shan !== jia.shan && !kept && (
+          {wantKeep && (
             <section className="dj-save no-print" aria-label="把朝向存进「我家」">
-              <p>{tidy(jia.shan ? `「我家」里填的是大门朝${doorOf(jia.shan)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？下回打开就是这张图，挑搬家、安床的日子也会看它。`)}</p>
+              <p>{tidyUser(old ? `${other ? `「${other}」` : '「我家」里'}填的是大门朝${doorOf(old)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？下回打开就是这张图，挑搬家、安床的日子也会看它。`)}</p>
               <div className="dj-share">
-                <button type="button" onClick={() => { save({ ...jia, shan, noHouse: undefined }); setPick(''); setPlace('家'); setKept('saved'); }}>{jia.shan ? '改' : '存'}</button>
+                <button type="button" onClick={keep}>{old ? '改' : '存'}</button>
                 <button type="button" onClick={() => { declined = true; setKept('no'); }}>不用</button>
               </div>
             </section>
           )}
           {kept === 'saved' && <p className="dj-save no-print" role="status">{tidy(`已存进「我家」，${stays('home')}。`)}</p>}
 
-          {!own!.people!.length && (
+          {!wantKeep && !own!.people!.length && (
             <section className="wj-birth">
               <h3 className="dj-h">{tidy('书桌放哪边，看出生那年')}</h3>
               <div className="pro-form"><BirthInput label="你的生日" name="wojia-birth" value={birth} onChange={(v) => { setBirth(v); noteBirth({ birth: v }); }} example="1991-06-15" /></div>
@@ -211,7 +221,7 @@ export default function WojiaTool() {
           {w.move && !expecting(jia, today) && (
             <section>
               <h3 className="dj-h">挪床的好年份</h3>
-              <p className="wj-p">{tidyUser(`到${day(w.yearEnd, year)}为止，${w.move.who}的「${w.move.star}」${{ 真禄: '（管福禄）', 真马: '（管奔走）', 真贵人: '（管贵人相助）' }[w.move.star]}在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`)}</p>
+              <p className="wj-p">{tidy([`到${day(w.yearEnd, year)}为止，`, tidyUser(w.move.who), `的「${w.move.star}」`, <Nw key="m">{STAR[w.move.star]}</Nw>, `在${w.move.dir}${{ back: '，正是房子背靠的那边', door: '，正是大门朝的那边', mid: '' }[w.move.at]}。《协纪辨方书》说这样的年份安床、搬家都大吉。`])}</p>
               <p className="wj-go"><a className="dj-inline" href="#/pick?e=anchuang">{withGo('去挑安床的日子')}</a></p>
             </section>
           )}
