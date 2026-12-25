@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bookHref } from '../domain/dianji';
 import { scrollBehavior } from './motion';
 import { createPortal } from 'react-dom';
-import { EVENT_LIST, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierWord, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
+import { EVENT_LIST, nianOff, URGENT_SANG, NO_YXJ, tipSay, yearWide, workOffset, nowClock, LATE_RE, NO_SHAN, noHourDay, sanniangSay, bjLocal, isGood, tierWord, tierOf, type AlmanacBasisAnswer, type AlmanacDuizhao, tzDiffSay, RULESET, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, zhuKey } from '../domain/almanacShared';
 import { shareHref } from '../domain/shareLink';
 import type { Told } from '../domain/told';
 import { currentLang } from '../domain/fanti';
@@ -355,7 +355,7 @@ export function DayDetail({ unset, goName, hourAlt, topSaid, shangma, date, even
           {/* 第七轮 J14：夫妻家没选「为谁办」（通用结论），这天冲到夫妻一位的 */}
           {whoNote && <p className="alm-why-note">{tidy(whoNote)}</p>}
           {/* fix16 D-24：春节假期里的丧事（除夕、大年初一另有民间习俗一句），只提醒，不改等级 */}
-          {ZANG_EVENTS.has(ev) && /^正月初[二三四五六七]$/.test(j.lunarLabel) && <p className="alm-why-note">{tidy(["这天是", j.lunarLabel, "，还在春节假期：不少人家过年期间避开办丧事，殡葬、工人也多半放假，请和家里人、师傅商量（只作提醒，不影响等级）。"])}</p>}
+          {ZANG_EVENTS.has(ev) && /^正月初[二三四五六七]$/.test(j.lunarLabel) && <p className="alm-why-note">{tidy(["这天是", j.lunarLabel, nianOff() ? "，还在春节假期：不少人家过年期间避开办丧事，殡葬、工人也多半放假，请和家里人、师傅商量（只作提醒，不影响等级）。" : "，还在过年：不少人家这几天避开办丧事，请和家里人商量（只作提醒，不影响等级）。"])}</p>}
           {/* D-0024 第 17 点：纳采、嫁娶逢三娘煞只提醒一句（民间俗忌，不改等级、先后） */}
           {sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">{tidy(sanniangSay(j.lunarLabel, ev))}</p>}
           {/* 第七轮 J2：凶、大凶日（含正冲本人）不说「日子定了就照常去」；时段里没有能用时辰的不叫人「挑下面的好时辰」 */}

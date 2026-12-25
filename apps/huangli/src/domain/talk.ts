@@ -158,7 +158,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   }
   put(x.e?.replace(/。$/, ''));
   put(o.trip);
-  const bare = saidAvoid(o.trip ?? '') && o.trip!.startsWith('今天跑') ? 1 : 0; // 只写了避开几点的不算说过话，后面照旧有一件小事
+  const bare = saidAvoid(o.trip ?? '') && /^今天跑[^。]*$/.test(o.trip!) ? 1 : 0; // 只写了避开几点的不算说过话，后面照旧有一件小事
   // 平常人自己挑日子办的，最多两件；他自己三件以上要缓的，不说日子吉利（首句也这么说，N08-2）
   const yi = o.yue ? [] : nice(x.yi).slice(0, 2);
   if (o.who) {

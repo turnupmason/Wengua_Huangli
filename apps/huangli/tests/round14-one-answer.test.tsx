@@ -139,11 +139,11 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       const w = (JSON.parse(phone.widget) as { days: { d: string; t: string; h: string }[] }).days;
       expect(w[0].d).toBe(d);
       if (!/^胎神在/.test(w[0].t)) expect(w[0].t, at).toBe(wide(t.t));
-      expect(w[0].h, at).toBe(deskHour(who, d, t.mute || t.hold /* 办事要缓的那天，桌面不给钟点（14h-2） */, h));
+      expect(w[0].h, at).toBe(deskHour(who, d, t.mute || (t.hold && who !== '司机') /* 办事要缓的那天，桌面不给钟点（14h-2） */, h));
       // 「明天」那行：和小组件明天那格、今晚要响的那条同一句
       const tm = await sayOf(plus(d, 1));
       if (!/^胎神在/.test(w[1].t)) expect(w[1].t, `${at}\n明天 ${tm.t.say}`).toBe(wide(tm.t.t));
-      expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute || tm.t.hold, goodOf(who, plus(d, 1)).h));
+      expect(w[1].h, at).toBe(deskHour(who, plus(d, 1), tm.t.mute || (tm.t.hold && who !== '司机'), goodOf(who, plus(d, 1)).h));
     }
     expect(bodies).toBeGreaterThan(40);
     expect(hours).toBeGreaterThan(15);

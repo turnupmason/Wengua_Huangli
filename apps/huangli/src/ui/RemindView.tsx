@@ -177,6 +177,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
           <div className="remind-chips is-week" role="group" aria-label="周几响">{[...WEEK].map((w, i) => { const all = r.wd ?? '1234567', k = String(i + 1), on = all.includes(k); return <button key={k} type="button" aria-label={`周${w}`} aria-pressed={on} disabled={on && all.length === 1} onClick={() => { const v = [...'1234567'].filter((x) => (x === k ? !on : all.includes(x))).join(''); void change({ wd: v.length < 7 ? v : undefined }, false); }}>{w}</button>; })}</div>
           <p className="remind-note">{tidy('点掉的那几天不响。晚上 6 点以后响的，说的是明天。')}</p>
           {!drive.on && (drive.far || trips().length > 0) && <label className="remind-switch"><span>{tidy('带上跑长途避开几点')}</span><input type="checkbox" role="switch" checked={!!drive.far} onChange={(e) => { putDrive({ far: e.target.checked ? true : undefined }); if (!e.target.checked) putAsk('far', 'x'); /* 关过的不再问（r03g-3） */ }} /></label>}
+          {!drive.on && drive.far && <label className="remind-time">{tidy('平常几点出家门（选填）')}<DateBox type="time" value={drive.t ?? ''} onChange={(e) => putDrive({ t: e.target.value || undefined })} /></label> /* r03 最想要的：避开几点后面接「你 6 点 40 分走，9–11 点找地方歇一歇」 */}
         </>}
         <p className="remind-note">{tidy('说这天宜什么、你哪样顺、几点好；不好的日子说能照常做什么。同一句话二十天内不重。')}</p>
         {miss && !days.length && <p className="remind-note" role="status">{tidy('没取到往后的日子，过一会儿自动再试。')}</p>}
