@@ -1,4 +1,4 @@
-# 商店图：摆小组件、拍桌面和锁屏（.github/workflows/ios-store.yml，xcodegen 现生成工程，不进 App 工程）
+# 商店图：摆小组件、拍桌面和锁屏（.github/workflows/ios-store.yml，xcodegen 现生成工程，不进 App 工程）；逐屏走一遍之前关 Safari 提示也在这里编译（ios-walk.yml）
 name: StoreShots
 options: { bundleIdPrefix: com.wengualabs.store }
 targets:
@@ -12,7 +12,7 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "17.0"
-    sources: [StoreShots.swift]
+    sources: [StoreShots.swift, ../safari/QuietSafari.swift]
     dependencies: [{ target: Host }]
     settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
 schemes:

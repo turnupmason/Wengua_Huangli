@@ -664,11 +664,12 @@ export function NextOn({ of = '' }: { of?: string }) {
 function PassAsk({ item, today, onWait }: { item: Pick<LineItem, 'name' | 'date' | 'of'>; today: string; /** 从日历点回来、这里没存着的：答了「还没出」就记回来，三天后才真问得到 */ onWait?: () => void }) {
   const [st, setSt] = useState<'' | 'out' | 'not'>(() => (waiting({ name: item.of!, date: item.date }, today) ? 'not' : '')); // 答过「还没出」的，换一处、重开都不再问一遍
   if (st === 'not') return <p role="status">{tidy('好，过三天再问一声。')}<button type="button" className="dj-inline" onClick={() => setSt('')}>现在出了</button></p>;
-  if (st) return <><p role="status">{tidy('好，看过就先歇一歇。')}</p><NextMian name={item.of!} /><AfterExam name={item.of!} today={today} /><NextOn of={item.of} /></>;
+  if (st) return <><p role="status">{tidy('好，看过就先歇一歇。')}</p><NextMian name={item.of!} />{/高考|中考/.test(item.of!) && <AfterExam name={item.of!} today={today} /> /* 填志愿；回家、开学下面那块有，不问两遍 */}<NextOn of={item.of} /></>;
   return (
     <div className="next-thing">
       <p>{tidyUser(`${/成绩|结果/.test(item.of!) ? item.of! : `${item.of}成绩`.replace('出成绩成绩', '出成绩')}`.replace(/出(成绩|结果)$/, '$1') + '出了没有？')}</p>
       <div className="home-acts">{(['out'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setSt(k); }}>出了</button>)}<button type="button" onClick={() => { putAsk(`${item.of}|${item.date}`, `wait|${plus(today, 3)}`); onWait?.(); setSt('not'); }}>还没出</button></div>
+      {/出(成绩|结果)$/.test(item.of!) && <NextOn of={item.of} /> /* 自己记的那天：不点就看得到接下来有哪件（L01-Y） */}
     </div>
   );
 }
@@ -722,7 +723,7 @@ export function FromCal({ c, name, event, date, today, fix, born }: { c: CalBack
       {(s || (t && t !== name)) && <p>{tidyUser(`日历里写的：${[t !== name && t, s].filter(Boolean).join('，')}。`)}</p>}
       {by.length > 0 && !meBirth(jia) && <p>{tidyUser(`按日历里带来的${c.two?.every(Boolean) ? '两个' : ''}属相${look}，补上生日更准。`)}</p>}
       {(hour.loading || hour.data) && <p className="next-says">{hour.data ? tidyUser(hour.data) : '\u00a0'}</p>}
-      <p>{tidyUser(`${n > 1 ? `还有 ${n} 天。` : ''}${goAnyway(event) ? '照常去。' : ''}${away()}`)}</p>
+      <p>{tidyUser(`${n > 1 ? `还有 ${n} 天。` : ''}${goAnyway(event, '', name) ? '照常去。' : ''}${away()}`)}</p>
       <div className="next-thing">
         <div className="home-acts"><button type="button" className="is-main" onClick={fix}>再定一次</button>{n === 0 && <button type="button" onClick={() => setFin(true)}>{tidyUser(`${name}：已经${finWord(name)}`)}</button>}</div>
         <PrepList name={name} event={event} date={date} today={today} />
@@ -803,8 +804,8 @@ export function LineMore({ items, today, done = '' }: { items: LineItem[]; today
         <li key={x.key} className={`next-thing${x.sang ? ' is-sang' : ''}${x.guest ? ' is-guest' : ''}`}>
           {/* 只有一件的，上面那一行已经说了名字和日期 */}
           {!(items.length + asked.length === 1 && x.date === today && x.hash.startsWith('#/today')) /* 就在那一天，点了不动（N29e-2） */ && <a href={x.hash}>{items.length + asked.length > 1 ? <><b>{tidyUser(x.run ? x.say! : x.name === '返程' && items.some((v) => v.event === 'chuxing' && v.name !== '返程' && v.date >= today && v.date < x.date) ? '返程' /* 人还没出发，不倒数回来 */ : leftSay(x.name, daysTo(x.date, today), x.sang || x.is))}</b> <span className="nobr">{!x.run && <small>{tidy(when(x.date, today))}</small>}<span className="go" aria-hidden="true"> ›</span></span></> : <>{x.hash.startsWith('#/wode?fu') ? '约了哪天，记一下' : x.hash.startsWith('#/wode') ? '看家里的日子' : x.date === today ? '看今天' : '看那一天'}<span className="go" aria-hidden="true"> ›</span></>}</a>}
-          {RESULT.test(x.name) && !x.event && x.date <= today && <PassAsk item={{ ...x, of: x.name }} today={today} />}
           {x.note ? <p>{tidyUser(/。$/.test(x.note) ? x.note : `${x.note}。`)}</p> : x.date === today && /在一起/.test(x.name) && <p>{tidy('一起吃顿饭，拍张照。发给 TA 的图在下面「今天对你」那块里。') /* 点开是空的（r04f-4） */}</p>}
+          {RESULT.test(x.name) && !x.event && x.date <= today && <PassAsk item={{ ...x, of: x.name }} today={today} />}
           {x.todo && <p>{tidy(`${x.todo}。整张单子在过年安排里。`)}</p>}
           {!x.event && !x.sang && !x.guest && <JieMore name={x.name} date={x.date} /> /* 过节前三天点开，书里那一句递到手上（r26、h5） */}
           {/* 订了婚、还没定过大礼的，婚礼这一行里一直留着（r11c-1） */}

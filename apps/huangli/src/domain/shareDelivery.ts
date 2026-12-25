@@ -55,6 +55,8 @@ export const setLook = (i: number) => { try { localStorage.setItem(LOOK, String(
 export const nextOf = new WeakMap<File, { say: string; go: () => Promise<File | null> }>();
 /** 配这张图的一段话（日课单「发给客人」，N39）：预览里照着说。 */
 export const tipOf = new WeakMap<File, string>();
+/** 图上说了什么，念给读屏的人听：哪件事、哪天、印上写的、那几条。 */
+export const saidOf = new WeakMap<File, string>();
 let previewReady = false;
 export const setPreviewReady = (on: boolean) => { previewReady = on; };
 /** 预览：把画好的图交给预览层。 */

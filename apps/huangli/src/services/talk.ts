@@ -10,7 +10,7 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import { isYoung, slowTo, type ForMe } from '../domain/forMe';
 import { avoidSay, type Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
-import { DAY_TIP, WEEK_TIP, YOUNG_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
+import { DAY_TIP, HOME_TIP, WEEK_TIP, YOUNG_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
 import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { fetchLeaf } from './api';
@@ -76,7 +76,7 @@ const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
     const who = cal.big && CHONG(dayGz(d)[1]) === cal.z ? (cal.who !== '你' ? cal.who : hit) : '';
     return who && `今天冲${who}（属${ZODIAC.find((v) => v.zhi === cal.z)?.animal}），${cal.big}别排今天`;
   };
-  return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
+  return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), quiet: !!h.mourn?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days.filter((x) => !busyOn(nowClock().day, x.date)) /* 明天动手术、考试的，不叫人把小事都放到明天（r10h-4） */)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
@@ -117,7 +117,7 @@ export async function saidOn(from: string, n: number): Promise<Record<string, st
   return { ...Object.fromEntries(days.map((x, i) => [x.d, saidShort(talks[i], bigLeft(x))])), ...had };
 }
 /** 朋友点开的那一天，用发的人那件小事；存过自己东西的手机照自己的来。b：那天建除的字（「换一句」挑的是那四件里的，号接着往下排）。 */
-export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? [...DAY_TIP, ...jianTips(b), ...WEEK_TIP, ...YOUNG_TIP][Number(m[1])] : undefined; };
+export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:&|$)/.exec(location.hash); return m && location.hash.includes('off=') && location.hash.includes(d) ? [...DAY_TIP, ...jianTips(b), ...WEEK_TIP, ...YOUNG_TIP, ...HOME_TIP][Number(m[1])] : undefined; };
 /**
  * 分享图、分享文字开头那句，头一样和首句同样的宜、同一件小事；怀孕、开店这些家里的事不带，发出去别人看得见。后面是「换一句」能换的（N13g-3）。
  * tp：发出去的链接带上那件小事是第几样，朋友点开先看到同一件（38d-3）；不是这一池里的，两边本来就一样，不带。
@@ -125,7 +125,7 @@ export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:
 export function shareSays(leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): { say: string; tp: string }[] {
   const x = mineDay(leaf, tiers, { days: [] }), had = sharedTip(x.d, x.b) ?? readTalks().find((t) => t.d === x.d)?.tip ?? talkOf(x, undefined).tip;
   const tip = had && homeTip(homeNow(nowClock().day), x.d, x.b ?? '', x.p) === x.p ? had : x.p, jian = jianTips(x.b ?? '');
-  const all = [...DAY_TIP, ...jian, ...WEEK_TIP, ...YOUNG_TIP] /* 链接认第几样，只往后添 */, tp = (t: string) => { const i = t === x.p.t ? -1 : all.findIndex((v) => v.t === t); return i < 0 ? '' : String(i); };
+  const all = [...DAY_TIP, ...jian, ...WEEK_TIP, ...YOUNG_TIP, ...HOME_TIP] /* 链接认第几样，只往后添 */, tp = (t: string) => { const i = t === x.p.t ? -1 : all.findIndex((v) => v.t === t); return i < 0 ? '' : String(i); };
   const main = { say: pubSay(x, tip), tp: tp(tip.t) };
   return nianOf(x) ? [main] : [main, ...[tip, ...jian].map((t) => ({ say: tipSay(t), tp: tp(t.t) }))].filter((v, i, xs) => xs.findIndex((w) => w.say === v.say) === i);
 }

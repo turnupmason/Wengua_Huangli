@@ -6,7 +6,7 @@ import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, typ
 import { downWhy, hunLax, mildHun, MONTH_OFF, noDownFix, noInlaw, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace, WED_MONTH } from './plain';
 export { noInlaw };
 import { wgSay } from './rank';
-import { isQing } from './altDay';
+import { AT_WINDOW, isQing } from './altDay';
 import { FLAT } from './calendarShare';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
 import { SOON_EV } from './pickCard';
@@ -155,7 +155,7 @@ type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
 /** 白天先说的事（hourLabels.ts「|」），只剩傍晚夜里的好时辰：不叫人那时候去。 */
 export const EVE_ONLY = (win: string | undefined, h: { zhi: string }) => !!win?.split('|')[1]?.includes(h.zhi);
 /** 要对方上班才办得了的：9–17 点里挑（34h-5：客户 9 点才上班；r31h-3：7–9 点没人跟我签）。 */
-const OFFICE = new Set<string>(['qiyue', 'maifang', 'shangren']);
+const OFFICE = new Set<string>(['qiyue', 'maifang', 'shangren', ...AT_WINDOW]);
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;

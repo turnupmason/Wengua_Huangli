@@ -140,7 +140,7 @@ const homeOf = async (d: string) => {
 describe('60 天：每一条拿首页同一天的忌对一遍（N36h-1，和 N32-20、N34h-1 同一条）', () => {
   it.each(['只有自己', '有对象', '记着家人'])('%s', async (who) => {
     const w = WHO[who];
-    let told = 0, named = 0;
+    let told = 0, named = 0; const off: number[] = [];
     const ring = async (now: string, daily: string) => {
       localStorage.clear();
       localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我', single: true, birth: w.birth }] }));
@@ -167,12 +167,12 @@ describe('60 天：每一条拿首页同一天的忌对一遍（N36h-1，和 N32
         // 说大事一件都别办的，首页不能写「还能办」
         if (/(^|[。，；])(要紧的)?大事(最好)?(另挑|换一天|往后|不赶|别排|改天|过几天)/.test(x.body) && !/冲你/.test(x.body)) { told++; expect(lead, why).not.toMatch(/还能办/); }
       }
-      // 首页叫他大事另挑的，早上那条是同一个意思，不能只说今天适合做什么；过年四天、家里有事的只说那件事
-      if (/大事(最好)?(别专门挑|另挑)/.test(lead) && /^周/.test(a!.title) && !/除夕|正月初[一二三]/.test(a!.title)) expect(a!.body, `${who} ${day}\n通知：${a!.body}\n首页：${lead}`).toMatch(NO);
+      // 首页叫他大事另挑的，早上那条七天里最多说两回，冲他的照说（D-0047 第 155 条；原来天天都得说）。不说的那几天，上面那道照样管：说能做的，首页不能写着忌
+      if (NO.test(a!.body) && /^周/.test(a!.title)) { off.push(i); expect(lead, `${who} ${day}\n通知：${a!.body}\n首页：${lead}`).toMatch(new RegExp(`${NO.source}|别专门挑`)); if (!/冲你/.test(a!.body)) expect(off.filter((v) => i - v < 7).length, `${who} ${day}\n${a!.body}`).toBeLessThanOrEqual(2); }
       // 前一晚叫他别办的，明天首页真是大事都不宜，或者冲他
       if (NO.test(b!.body)) expect(`${all}${lead}`, `${who} ${day}\n前一晚：${b!.body}\n首页：${lead}\n忌：${all || ji.join('、')}`).toMatch(/大事(都|多半)不宜|冲你/);
     }
-    expect(told).toBeGreaterThan(15); expect(named).toBeGreaterThan(60);
+    expect(told).toBeGreaterThan(4); expect(off.length).toBeGreaterThan(6); expect(named).toBeGreaterThan(60);
   }, 300_000);
 
   it('全库没有那几句了：提醒、订阅的日历、首页都从 talk.ts bigOff 取', () => {

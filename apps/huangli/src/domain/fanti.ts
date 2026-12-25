@@ -250,12 +250,12 @@ let cur: Lang = 'jian';
  * 第六轮 K-02：用户自己填的称呼、人名、店名不转（「阿杰」不显示成「阿傑」）。
  * 从本机「我家」与出日课委托里读出这些字，转换时原样留下；本机记录没变就不重读。
  */
-const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1'];
+const OWN_KEYS = ['huangli.jia.v2', 'huangli.pro.v1', 'huangli.kept.v1', 'huangli.picked.info.v1'];
 let ownRaw = '';
 let own: string[] = [];
-type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; partners?: Named[]; office?: string; master?: string; client?: string };
+type Named = { name?: string; nanName?: string; nvName?: string; kids?: Named[]; elders?: Named[]; places?: (Named & { partner?: Named })[]; partners?: Named[]; office?: string; master?: string; client?: string; addr?: string; family?: (Named & { rel?: string })[]; finals?: Named[] };
 /** 一份本机记录里用户填的名字（只留转了会变的，长的在前）。 */
-export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string[] {
+export function ownNamesIn(jiaRaw: string | null, proRaw: string | null, keptRaw: string | null = null, infoRaw: string | null = null): string[] {
   const out = new Set<string>();
   const add = (v: unknown) => typeof v === 'string' && v.trim() && toFan(v.trim()) !== v.trim() && out.add(v.trim());
   try {
@@ -271,32 +271,57 @@ export function ownNamesIn(jiaRaw: string | null, proRaw: string | null): string
     /* 坏记录：不留 */
   }
   try {
-    for (const c of (JSON.parse(proRaw || '[]') as Named[]) ?? []) [c?.office, c?.master, c?.client].forEach(add);
+    // 定过稿的那几版各存着当时的馆号、称呼、地址，重印要照那时写的
+    for (const c of (JSON.parse(proRaw || '[]') as Named[]) ?? []) {
+      for (const v of [c, ...(c?.finals ?? [])]) [v?.office, v?.master, v?.client, v?.addr].forEach(add);
+      for (const p of c?.family ?? []) if (p?.rel === '合伙人') add(p.name);
+    }
+  } catch {
+    /* 同上 */
+  }
+  try {
+    // 首页倒数、「我的」里的店名：单子上带来的、选日子里自己写的
+    for (const k of Object.values(JSON.parse(keptRaw || '{}') as Record<string, { shop?: string }[]>).flat()) add(k?.shop);
+    for (const i of Object.values(JSON.parse(infoRaw || '{}') as Record<string, { n?: string }>)) add(i?.n);
   } catch {
     /* 同上 */
   }
   return [...out].sort((a, b) => b.length - a.length);
 }
 function ownNames(): string[] {
-  let j: string | null = null;
-  let p: string | null = null;
+  let saved: (string | null)[];
   try {
-    [j, p] = OWN_KEYS.map((k) => localStorage.getItem(k));
+    saved = OWN_KEYS.map((k) => localStorage.getItem(k));
   } catch {
     return own;
   }
-  const raw = `${j?.length ?? -1}:${j ?? ''}${p ?? ''}`;
+  const raw = JSON.stringify(saved);
   if (raw !== ownRaw) {
     ownRaw = raw;
-    own = ownNamesIn(j, p);
+    own = ownNamesIn(saved[0], saved[1], saved[2], saved[3]);
   }
   return own;
 }
 /** 转繁体，但用户填的名字原样。 */
 export function keepOwn(s: string, conv: (x: string) => string = toFan, names = ownNames()): string {
-  const hit = names.find((n) => s.includes(n));
-  if (!hit) return conv(s);
-  return s.split(hit).map((x) => keepOwn(x, conv, names)).join(hit);
+  return keepIn(s, 0, s, conv, names);
+}
+const ownRes = new WeakMap<string[], RegExp>();
+/** 认名字：竖排单字间夹着不断行的记号（U+2060），地址里的「8 号」写成「八号」，都算同一个。 */
+function ownRe(names: string[]): RegExp {
+  let re = ownRes.get(names);
+  if (!re) ownRes.set(names, (re = new RegExp(names.map((n) => (n.match(/\s*\d+\s*|\s+|./gu) ?? []).map((c) => (/\d/.test(c) ? '\\s*[\\d〇零一二三四五六七八九十]+\\s*' : /\s/.test(c) ? '\\s+' : c.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'))).join('\u2060?')).join('|'), 'gu')));
+  return re;
+}
+/** s 是整句 all 里从 at 起的一段：落在名字里的字原样，其余的转。 */
+function keepIn(all: string, at: number, s: string, conv: (x: string) => string, names: string[]): string {
+  if (!names.length) return conv(s);
+  let out = '', i = 0;
+  for (const m of all.matchAll(ownRe(names))) {
+    const a = Math.max(m.index - at, i), b = Math.min(m.index + m[0].length - at, s.length);
+    if (b > a) { out += (a > i ? conv(s.slice(i, a)) : '') + s.slice(a, b); i = b; }
+  }
+  return out + (i < s.length || !i ? conv(s.slice(i)) : '');
 }
 /** 分享文字、分享图等不经过页面的文字：跟随当前设置。 */
 export const follow = (s: string) => (cur === 'fan' ? keepOwn(s) : s);
@@ -327,8 +352,19 @@ function apply(node: Node, key: string, now: string, put: (v: string) => void, c
 }
 // 「周{WEEK[d]}」在 JSX 里是两个文字节点，「周」单独转不出「週」（第三轮 K-04：列表「周四」、详情「週四」混用）
 const WEEK_NEXT = /^[一二三四五六日天末]/;
+const origOf = (t: Text) => { const rec = memo.get(t)?.get(''); return rec && rec[1] === t.data ? rec[0] : t.data; };
+/** 同 keepOwn，但按整句认名字：tidy 把一句拆成好几小段（「陈东风」「（老客）」各在一个 span），单看一段认不出是用户填的。 */
+function keepOwnIn(t: Text, s: string, names: string[]): string {
+  if (!names.length || toFan(s) === s) return toFan(s);
+  let blk = t.parentElement!;
+  while (blk.tagName === 'SPAN' && blk.parentElement) blk = blk.parentElement;
+  let all = '', at = 0;
+  const it = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT);
+  for (let n = it.nextNode(); n; n = it.nextNode()) { if (n === t) at = all.length; all += n === t ? s : origOf(n as Text); }
+  return keepIn(all, at, s, toFan, names);
+}
 const convText = (t: Text, names: string[]) => (s: string) => {
-  const f = keepOwn(s, toFan, names);
+  const f = keepOwnIn(t, s, names);
   const n = t.nextSibling;
   return f.endsWith('周') && n instanceof Text && WEEK_NEXT.test(n.data) ? `${f.slice(0, -1)}週` : f;
 };

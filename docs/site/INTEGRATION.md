@@ -46,7 +46,7 @@
 - 复制本仓库 `site/huangli/img/` 全部文件（today、pick、hunjia、kaiye、qiming、pro 六张截图各有简体与繁体 `-fan` 两版，共 12 张；以及黄历图标 `icon.svg`、`favicon-32.png`、`apple-touch-icon.png`）→ 原仓库 `site/public/huangli/img/`。介绍页的标签页图标与「添加到主屏幕」图标用的是黄历自己的图标（见 `brand/huangli/README.md`），不再用问卦的 `/icon.png`。
 - 页面里的图片、字体都用绝对路径：`/huangli/img/…`、`/fonts/wengua-serif-*.woff2`（字体由 `wengua-app` 提供，已在线上）。`html_handling: auto-trailing-slash` 让 `/huangli` 与 `/huangli/` 都能直接打开。不能改成相对路径：从不带斜杠的 `/huangli` 打开时，`img/…` 会解析到 `/img/…`。
   - 本地用 `file://` 直接打开时这些绝对路径会 404（第三轮 N-06 核实：属实，是本地打开的限制，不是页面错误；y4 见到 pro.webp 不显示也是这个原因）。本地看页面要把 `/huangli/img/` 路由到本地文件，见 `site-shots.cjs` 旁的做法或下面第 5 节；字体只在线上有，本地显示的是后备字体。接入后在线上复核一次字体与图片都加载。
-- 简繁：页尾一段内嵌脚本（无外部依赖），按 App `src/domain/fanti.ts` 的转法逐字转繁体，`<html lang>` 同步改为 `zh-Hant`／`zh-CN`，截图换成 `-fan` 版，繁体时改用繁体字体。和网页版共用本机记录 `huangli.zt`（同一个域名，两边切换互相带上）；没选过时，浏览器语言是 zh-HK、zh-TW、zh-MO、zh-Hant 就默认繁体。字表只收本页用到的字和词：**改了页面文字，要在 `apps/huangli` 下跑 `MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts` 重做**，否则 `npm test` 里这个测试会失败。
+- 简繁：页尾一段内嵌脚本（无外部依赖），按 App `src/domain/fanti.ts` 的转法逐字转繁体，`<html lang>` 同步改为 `zh-Hant`／`zh-CN`，截图换成 `-fan` 版，繁体时改用繁体字体：标题、正文用网页版繁体那两份宋体（`/huangli/app/assets/fan-*.woff2`，随网页版部署，文件名由 `scripts/build-ui-fonts.py` 改），看简体的、省流量的不下。和网页版共用本机记录 `huangli.zt`（同一个域名，两边切换互相带上）；没选过时，浏览器语言是 zh-HK、zh-TW、zh-MO、zh-Hant 就默认繁体。字表只收本页用到的字和词：**改了页面文字，要在 `apps/huangli` 下跑 `MAKE_SITE_FANTI=1 npx vitest run tests/site-fanti.test.ts` 重做**，否则 `npm test` 里这个测试会失败。
 - 页面内所有「打开」按钮都指向 `/huangli/app/`（带尾斜杠）或其 hash 路由。
 - 页面结构：以第 6 节「2026-12-22 第十轮复测」为准（此处原记第四版结构，已过时）。
 

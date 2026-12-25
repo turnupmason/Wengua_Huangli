@@ -48,7 +48,7 @@ describe('排字（iPhone 上同一个字画两遍）', () => {
   it('断行点用零宽字符，不用 <wbr>；复制出来的字不变', async () => {
     at('2026-12-24');
     let n = [0, 0, 0];
-    await see('#/today', { tag: '29-zw', ls: {}, act: async () => { const z = [...document.querySelectorAll('.zw')]; n = [document.querySelectorAll('wbr').length, z.length, z.filter((e) => e.textContent).length]; } });
+    await see('#/today', { tag: '29-zw', ls: {}, act: async () => { const z = [...document.querySelectorAll('.zw')]; n = [[...document.querySelectorAll('wbr')].filter((w) => !w.nextElementSibling?.matches('.alm-nw, .leaf-week-fest') /* 后面整段不折行的两处，Zw 在 Safari 不断行，只能用 wbr */).length, z.length, z.filter((e) => e.textContent).length]; } });
     expect(n[0]).toBe(0);
     expect(n[1]).toBeGreaterThan(5);
     expect(n[2]).toBe(0);

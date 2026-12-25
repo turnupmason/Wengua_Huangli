@@ -22,7 +22,7 @@ export function PickSum({ title, note, good, rows, more, wait, say, list, go, ne
       {list}
       {!!say && rows.length + (wait ? 1 : 0) < 2 && <p className="pick-sum-say">{head && <b>{head}</b>}{tidy(head && says[2] ? says[2] : say)}</p>}
       <div className="pick-sum-foot">
-        <details><summary onClick={(e) => [...e.currentTarget.closest('.pick-sum')!.querySelectorAll<HTMLElement>('.pick-sum-row')].map((x) => [x, x.getBoundingClientRect().height] as const).forEach(([x, h]) => { x.style.minHeight = `${h}px`; }) /* 占位撑高的那几行别因为展开缩回去，这颗钮会往上跳 */}>{tidy(more.length ? ((w) => (w ? `${w.day}也行，为什么` : `另荐 ${more.length} 天，为什么` /* 不写「还有 N 天」：和标题的好日子天数对不上 */))(more.find((r) => /周末/.test(r.say) && !r.day.includes('年') /* 隔年的不提 */)) /* p16-L2；周末的直接写哪天（r05h-2） */ : '为什么，几部书怎么说')}<span className="go" aria-hidden="true"> ›</span></summary>{more.map((r) => row(r))}{children}</details>
+        <details><summary onClick={(e) => [...e.currentTarget.closest('.pick-sum')!.querySelectorAll<HTMLElement>('.pick-sum-row')].map((x) => [x, x.getBoundingClientRect().height] as const).forEach(([x, h]) => { x.style.minHeight = `${h}px`; }) /* 占位撑高的那几行别因为展开缩回去，这颗钮会往上跳 */}><span>{withGo(more.length ? ((w) => (w ? `${w.day}也行，为什么` : `另荐 ${more.length} 天，为什么` /* 不写「还有 N 天」：和标题的好日子天数对不上 */))(more.find((r) => /周末/.test(r.say) && !r.day.includes('年') /* 隔年的不提 */)) /* p16-L2；周末的直接写哪天（r05h-2） */ : '为什么，几部书怎么说')}</span></summary>{more.map((r) => row(r))}{children}</details>
         {next}
       </div>
       {foot && <small>{typeof foot === 'string' ? tidy(foot) : foot}</small>}

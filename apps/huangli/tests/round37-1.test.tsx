@@ -282,7 +282,7 @@ describe('这一批改的', () => {
   it('结论卡左边那条的颜色跟着大字走：合婚全是平常的不用吉色；有相合的才用；要留意的不少于相合的用提醒色', () => {
     for (let n = 0; n <= 6; n++) for (let g = 0; g <= n; g++) for (let b = 0; g + b <= n; b++) for (const noWed of [true, false]) {
       const head = hehunHead(g, n, b, noWed); const tone = hehunTone(g, b);
-      expect(tone, head).toBe(/平常，没有冲克/.test(head) ? undefined : /处得来最要紧$/.test(head) ? 'ping' : 'ji');
+      expect(tone, head).toBe(/平常，没有不合的/.test(head) ? undefined : /处得来最要紧$/.test(head) ? 'ping' : 'ji');
       if (tone === 'ji') expect(head).toMatch(/相合|还不错/);
     }
     expect(src('src/ui/dianji/tools/HehunTool.tsx')).toContain("tone={hehunTone(n('吉'), n('凶'))}");
@@ -296,7 +296,7 @@ describe('这一批改的', () => {
     fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '1996-03-03' } });
     fireEvent.click(screen.getByRole('button', { name: '已经结婚' }));
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
-    await waitFor(() => expect(document.querySelector('.dj-ans-head')!.textContent).toBe('两人八字平常，没有冲克'), { timeout: 15000 });
+    await waitFor(() => expect(document.querySelector('.dj-ans-head')!.textContent).toBe('两人八字平常，没有不合的'), { timeout: 15000 });
     expect(document.querySelector('.dj-ans')!.className).toBe('dj-ans');
   }, 30000);
   it('关煞：要多照看的用提醒色；大人的生日（长大了不论）、没填时刻看不全的不分好坏；一个都没对上的用吉色', () => {

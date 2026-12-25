@@ -15,6 +15,8 @@ import { pickDefaults } from '../../src/services/pickArgs';
 import type { Jia } from '../../src/services/jia';
 import { App } from '../../src/ui/App';
 
+import.meta.glob('../../src/ui/**/*.tsx', { eager: true }); // 按需加载的工具页先装好：电脑忙时现下载，等不到按钮
+
 /** 固定在这一刻看：2026-12-22 上午 9:20（北京）。 */
 export const TODAY = '2026-12-22';
 export const EVENTS: [EventId, string][] = [
@@ -141,7 +143,7 @@ export function see(hash: string, o: Look = {}): Promise<Page> {
 }
 /** 点一个写着这几个字的按钮（工具页是按需加载的，等它出来）。 */
 export const tap = (re: RegExp, nth = 0) => async (c: HTMLElement) => {
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 3000; i++) {
     const b = [...c.querySelectorAll<HTMLElement>('button, a, summary')].filter((x) => re.test(x.textContent ?? '') && !(x as HTMLButtonElement).disabled)[nth];
     if (b) return void fireEvent.click(b);
     await tick(10);
@@ -150,7 +152,7 @@ export const tap = (re: RegExp, nth = 0) => async (c: HTMLElement) => {
 };
 /** 填日期再点。 */
 export const fill = (vals: string[], go: RegExp) => async (c: HTMLElement) => {
-  for (let i = 0; i < 300 && c.querySelectorAll('input[type=date]').length < vals.length; i++) await tick(10);
+  for (let i = 0; i < 3000 && c.querySelectorAll('input[type=date]').length < vals.length; i++) await tick(10);
   [...c.querySelectorAll('input[type=date]')].slice(-vals.length).forEach((x, i) => { if (vals[i]) fireEvent.change(x, { target: { value: vals[i] } }); });
   await tick(20);
   await tap(go)(c);

@@ -2,6 +2,7 @@
  * fix14 pk5：K12（头七、冬至这类日子定了的祭拜不说「另挑」；做七分享图素色）、K14（满月酒、宴客分享带开席一行；搬家等分享带好时辰）、
  * K23（分享图印章只按等级，提醒放正文）。只改说法，不改等级。
  */
+import { folkElse, folkGo } from '../src/domain/calendarShare';
 import { pickSource } from './pickSource';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -69,7 +70,8 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
     expect(c).not.toMatch(/另挑日子[^，；]*$/);
     // 详情不再另写一遍（只在撕页第一句说）
     expect(pickSource).not.toContain('alm-why-note alm-jieling');
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain('jd?.cautions.find((x) => x.startsWith(`这天是${jl}：`))?.replace(');
+    // 撕页那两行：先照习俗祭拜，等级放后（原来找源码里的字样，写法一改就红）
+    expect([folkGo('jisi', '头七'), folkElse('jisi', '凶')]).toEqual(['照习俗祭拜就好', '想另外择日的看这里：这天凶']);
   });
   for (const [name, jia] of [['x9 我们家', X9], ['不填', NONE], ['一个人', ONE], ['以妻子为主', WIFE]] as const) {
     it(`头七 2026-12-14（${name}）：分享第一句照常办，图上印「照常办」，不说另挑、不盖「不宜」，帮着挑时辰`, () => {
@@ -153,6 +155,7 @@ describe('K23 分享图印章只按等级', () => {
           const img = shareImageContent({ date: d.date, eventLabel: id, judged: d, ev: id });
           const seal = sealOf(img.tier, img.flatDown, img.late, img);
           expect(['好日子', '可以办', '照常办']).toContain(seal.text);
+          if (/^(kaoshi|qiuyi|shangren)$/.test(id)) { expect(img.lines[0]).toBe('照定好的时间去'); continue; } // 第三十三批第 11 组：钟点是别人定的，不说几点能用（D-0042）
           expect(img.lines.join('\n')).toMatch(/以后能用|交节|没有能用的时辰|只有[^；\n]+能用/);
           lateN++;
         }
@@ -186,7 +189,7 @@ describe('K12 补（k23）：清明、冬至扫墓——节令当天照常办，
     expect(pv).toContain("ok ? 'lv-yi' : jie ? '' :");
     expect(pv).toContain('按节令照习俗当天办');
     expect(pv).toContain("isGood(j) ? 'is-yi' : jieLing || go ? '' : 'is-ji'"); // 第十一轮 D-0039：考试等照常去的也不用红底
-    expect(src('src/ui/AlmanacLeaf.tsx')).toContain("good ? 'is-yi' : jl || goAnyway(event) ? '' : 'is-ji'");
+    expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/good \? 'is-yi' : jl \|\| goAnyway\(event[^)]*\) \? '' : 'is-ji'/);
   });
 });
 

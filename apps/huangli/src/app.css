@@ -488,7 +488,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-17：「八字合婚」等段落里的链接用站内赭红，深色下也看得见 */
 .app a.dj-inline { color: var(--zhu); text-underline-offset: 3px; }
 /* 2026-12-16 小白通读：按钮式的行内链接（今日页胎神「在『我家』里勾…」等）原来是浏览器默认的灰底凸框，叠在上一行字上；和行内链接同一个样子。零特指度，别处另有样式的照旧 */
-:where(.app button.dj-inline) { margin: 0; padding: 0; border: 0; background: none; color: var(--zhu); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+:where(.app button.dj-inline) { margin: 0; padding: 0; border: 0; background: none; color: var(--zhu); font: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 :where(.app .dj-inline:has(+ .dj-inline)) { margin-right: .9em; } /* 隔开的空放在前一颗的右边：折到下一行的那颗和上一行左边对齐（e2e/today-lines.cjs） */
 /* D-0047 B3：没允许通知、日历那句话后面的「打开手机设置」（ui/NoNotify.tsx），各处一个样子：和话隔开一点，点得着的范围上下各放 12 */
 /* 「打开手机设置」：跟在一句话后面的行内按钮。样子在这里写全，不靠外面那块的按钮样式——做七排期的分享那排把里面的按钮都画成整行带框的大按钮，这颗跟着变样还压住上一行字（2026-12-24 走查） */
@@ -548,7 +548,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 .leaf-yiji li .leaf-yi-tip { display: block; margin: 0; color: var(--amber); font: var(--fs-sm)/1.5 var(--sn); opacity: 1; }
 .leaf-yi-mark { margin-left: 4px; padding: 0 6px; border-radius: 4px; background: var(--amber-bg); color: var(--amber); font: normal 600 var(--fs-xs)/1.6 var(--sn); white-space: nowrap; }
 /* L-44：「点开看全部」点按区仍 44 高，不把那一行撑开 */
-.app .leaf-mine-more { margin: -12px 0 -12px 6px; white-space: nowrap; }
+.app .leaf-mine-more { margin: -12px 0; white-space: nowrap; }
 /* H-14：今日页填「我家」 */
 .today-jia .alm-jia { margin-top: 0; }
 /* H-03：手机今日页再收紧，宜忌第一行回到第一屏 */
@@ -578,6 +578,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-12：「会员」圆章不竖着折成两行；L-34：日期和逗号不拆开（免费绿卡等级章已由别组改成正文字色，不再压句号） */
 .alm-member-tag, .alm-lock-title .alm-lock-badge { white-space: nowrap; }
 .alm-nw { white-space: nowrap; }
+@media (max-width: 300px) { .alm-nw { white-space: normal; } }
 .zw::before { content: '\200B'; }
 /* L-45：「只看周末和假日」按钮不挤成几行 */
 .alm-year-wk { flex-wrap: wrap; }

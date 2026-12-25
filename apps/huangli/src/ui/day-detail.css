@@ -8,6 +8,7 @@
 .app .alm-side .alm-hours > .zl-local { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .app .alm-side .alm-hours > .alm-best-line { color: var(--mo); font-weight: 600; }
 .app .alm-book-go { color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mo-3); }
+.app .alm-book-go:not(:focus-visible) { display: inline-block; clip-path: inset(-6px .45em -6px 0); } /* 《》空着的半格底下不画线，线和字一样宽 */
 .app .alm-share-card { scroll-margin-top: calc(var(--app-safe-top) + 64px); }
 .app .alm-basis:has(> .alm-more:only-child) { padding-top: 4px; }
 .app .alm-basis:has(> .alm-more:only-child:not([open])) { padding-bottom: 4px; } /* 只有一行可点开的，不留半张空卡 */

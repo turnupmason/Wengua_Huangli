@@ -23,7 +23,7 @@ describe('宋体', () => {
 
   it('繁体标题一行都是宋体：事名、推算名、典籍各级标题转成繁体，每个字都在自带的字体里（改了字表照 scripts/fan-rare-chars.ts 头上那行重建）', () => {
     let out = '';
-    try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-X', 'utf8', '-c', "from glob import glob\nfrom fontTools.ttLib import TTFont\nfor g in ('src/fonts/fan-400.woff2','src/fonts/fan-600.woff2','src/fonts/fan-book.woff2','node_modules/@fontsource/noto-serif-sc/files/*-600-normal.woff2'): print(''.join(sorted({chr(c) for f in glob(g) for c in TTFont(f).getBestCmap() if 0x3400<=c<=0x9fff})))"], { encoding: 'utf8', maxBuffer: 1e7 }); } catch { return; }
+    try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-X', 'utf8', '-c', "from glob import glob\nfrom fontTools.ttLib import TTFont\nfor g in ('public/assets/fan-400-*.woff2','public/assets/fan-600-*.woff2','src/fonts/fan-book.woff2','node_modules/@fontsource/noto-serif-sc/files/*-600-normal.woff2'): print(''.join(sorted({chr(c) for f in glob(g) for c in TTFont(f).getBestCmap() if 0x3400<=c<=0x9fff})))"], { encoding: 'utf8', maxBuffer: 1e7 }); } catch { return; }
     const [a, b, book, sc] = out.split(/\r?\n/);
     expect(a).toBe(b);
     const han = (xs: string[]) => [...new Set((['tw', 'hk'] as const).flatMap((r) => xs.flatMap((x) => [...toFanFor(r)(x)])))].filter((c) => /[\u3400-\u4dbf\u4e00-\u9fff]/.test(c));

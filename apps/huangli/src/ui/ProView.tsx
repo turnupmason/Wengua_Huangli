@@ -4,7 +4,7 @@
  */
 import { spanSay } from '../domain/goodHours';
 import { sameDays } from './AlsoEvents';
-import { NwFit, Tidy, cutNw, endR, setPageWho, squeeze, tidy, tidyUser, tidyWords, Zw, withGo } from './tidy';
+import { NwFit, Tidy, cutNw, endR, setPageWho, squeeze, tidy, tidyUser, tidyUserWords, tidyWords, Zw, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { Children, Component, Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
@@ -1382,7 +1382,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {/* 小白通读第三轮：家用版不说「委托」 */}
           {/* 设计复审 g3-27：家用版没填称呼时大标题已是「新的××日课单」，眉题不再重复 */}
           {!(home && !orderWho(c)) && <p className="alm-kicker">{tidy([type.label, home ? '' : `（委托 ${c.id}）`])}</p>}
-          <h2>{tidyUser(orderWho(c)) || (home ? `${started ? '' : '新的'}${type.label}单` : started ? '没填称呼的客户' : '新委托')}</h2>
+          <h2>{(orderWho(c) && tidyUserWords(orderWho(c))) || (home ? `${started ? '' : '新的'}${type.label}单` : started ? '没填称呼的客户' : '新委托')}</h2>
         </div>
         <button type="button" className="pro-back" onClick={onBack}>‹ {home ? '我的单子' : '全部委托'}</button>
       </header>
@@ -1567,7 +1567,7 @@ function CommissionView({ c: c0, onChange, onBack, printing: printRoute, onPrint
           {(c.type === 'marriage' || isZhai(c.type)) && c.pregnant && <label><span>预产期（选填；入宅、安床落在前后一个月内会提醒）</span><DateBox type="date" value={c.due ?? ''} onChange={(e) => set({ due: e.target.value || undefined })} /><ZhDate value={c.due} /></label>}
           {needs.has('couple') && (
             <>
-              <label className="pro-check"><input type="checkbox" checked={c.print.couple} onChange={(e) => set({ print: { ...c.print, couple: e.target.checked } })} />打印双方生肖（已填生年时也打印生年干支）</label>
+              <label className="pro-check"><input type="checkbox" checked={c.print.couple} onChange={(e) => set({ print: { ...c.print, couple: e.target.checked } })} />{tidy('打印双方生肖（已填生年时也打印生年干支）')}</label>
               {c.couple?.bride && <label className="pro-check"><input type="checkbox" checked={!!c.print.songqin} onChange={(e) => set({ print: { ...c.print, songqin: e.target.checked || undefined } })} />{home ? '单子' : '客户单'}印送亲要避的属相<small>{tidy('老规矩，按新娘的生肖算；定稿后印在嫁娶那一项')}</small></label>}
               <p className="pro-why">{tidy('以下两项选填，只用于判断婚嫁习俗中的父母避忌，单子上不列。')}</p>
               {/* 第四轮 G-35：与选日子同一对勾选（《玉匣记》「无翁姑或父母者不忌」） */}
@@ -2967,7 +2967,10 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
     const put = (k: number) => bs.forEach((b) => b.style.setProperty('--red-k', String(k)));
     // 第五轮 G-04、第六轮 G-60：内容少的从大两档的字起，不再只占半页
     let k = 2, gone = false;
-    const shrink = () => { put((k = 2)); while (over() && k > RED_K_MIN) put((k = Math.max(RED_K_MIN, Math.round((k - 0.05) * 100) / 100))); };
+    const down = () => { put((k = 2)); while (over() && k > RED_K_MIN) put((k = Math.max(RED_K_MIN, Math.round((k - 0.05) * 100) / 100))); return over() ? 0 : k; };
+    // 盖章处左边要空 4 毫米：为这个得缩字的，改把馆址那栏提到框的上沿以上，字能大一点就提
+    const lift = (on: boolean) => bs.forEach((b) => b.classList.toggle('is-lift', on));
+    const shrink = () => { lift(false); const flat = down(); lift(true); if (down() > flat) return; lift(false); put((k = flat || RED_K_MIN)); };
     const fit = () => {
     bs.forEach((b) => b.classList.remove('is-dense'));
     shrink();
@@ -3085,7 +3088,7 @@ function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle }: { /
           </label>
         )}
         {red && <button type="button" className="ps-zoom" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? '查看整页' : '放大阅读'}</button>}
-        {!sample && <span>{red ? tidy(`打出来是${two ? '两张' : '一张'} A4，打印时边距选「无」。${mourn ? '' : '印在红纸上，或想省墨，勾「不印红底」。'}`) : <><span className="ps-phone">手机上按屏宽排开，</span>{kind === 'client' && fit !== 'long' ? '打出来是一张 A4。' : '打印用 A4 纸。'}</>}</span>}
+        {!sample && <span>{red ? tidy(`打出来是${two ? '两张' : '一张'} A4，打印时边距选「无」。${mourn ? '' : '印在红纸上，或想省墨，勾「不印红底」。'}`) : <><span className="ps-phone">手机上按屏宽排开，</span><span className="alm-nw">{kind === 'client' && fit !== 'long' ? '打出来是一张 A4。' : '打印用 A4 纸。'}</span></>}</span>}
         {/* 第三十三批 4：没印的几条收起来，单子自己先露面 */}
         {unsaidRows.length > 0 && <details className="alm-more ps-unsaid"><summary>{tidy(`有几样没印在单子上，${home ? '家里人' : '客人'}问起时心里有数`)}</summary><ul>{unsaidRows.map(([l, xs]) => <li key={l}>{tidy(`${l}：${xs.join('；')}`)}</li>)}</ul><p>{tidy(`单子上只印好的理由和要避的生肖，完整的看「${home ? '核对单' : '师傅核对单'}」。`)}</p></details>}
         {red && two && !tight && <span className="pro-warn" role="note">内容多，竖排分成两页印；想印成一页的，删短{noteName(home)}、{home ? '单子上的' : '客户单'}理由。</span>}
@@ -3510,7 +3513,7 @@ function HourPick({ date, event, couple, zhu, who, owners = {}, home = false, sh
     return (
       <li key={h.zhi} className={night ? 'is-night' : undefined}>
         {/* 第六轮 G-39：午时带上「宜取 11 点到 12 点前半段」，单子上也印 */}
-        <button type="button" aria-pressed={h.zhi === tz} onClick={() => onPick(follow(label))}>{label}<em>{h.verdict}</em></button>
+        <button type="button" aria-pressed={h.zhi === tz} onClick={() => onPick(follow(label))}>{((k) => <>{label.slice(0, k)}<span className="alm-nw">{label.slice(k)}<em>{h.verdict}</em></span></>)(Math.max(label.lastIndexOf('，') + 1, label.length - 4)) /* 字大时「凌晨）吉」一起折，不让一个「吉」单独一行 */}</button>
         <small>{tidy(say(h))}</small>
       </li>
     );

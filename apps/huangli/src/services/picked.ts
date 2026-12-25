@@ -1,4 +1,6 @@
 /** 定好的日子（「就定这天」）：一件事可以定几天（考两天、去程回程，D-0039），只存在这台设备；今日页照着倒数。 */
+import { monthly, readLast, setLastEvent, writeLast } from './lastEvent';
+export { monthly, setLastEvent };
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
@@ -93,13 +95,6 @@ export function namePicked(e: EventId, d: string, name: string): boolean {
 export const calledAs = (e: EventId, d: string): string => infos()[`${e}|${d}`]?.n ?? ((k) => k && keptName(k.name, k.shop))(e === 'kaiye' ? Object.values(readKept()).flat().find((x) => x.shop && x.date === d) : undefined) ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
-/** 上次在选日子看的那件事（第十轮 p39-1：回来接着看），今日页给一个入口；只存这台设备。 */
-const LAST = 'huangli.last.v1';
-/** 上次点的那件：d 哪天点的，n 每件「接着看」在首页出过哪几天。以前只存名字的，照样认。 */
-interface Last { e: string; d?: string; /** 最后翻到哪个月 */ m?: string; n?: Record<string, string[]>; /** 婚礼、搬家这类翻到过往后哪个月，各记各的（领证和婚礼分开）：m 哪个月，d 哪天看的 */ b?: Record<string, { m: string; d: string }> }
-const readLast = (): Last => { try { const s = localStorage.getItem(LAST) ?? ''; const x: unknown = s.startsWith('{') ? JSON.parse(s) : { e: s }; return x && typeof (x as Last).e === 'string' ? (x as Last) : { e: '' }; } catch { return { e: '' }; } };
-const writeLast = (x: Last) => { try { localStorage.setItem(LAST, JSON.stringify(x)); } catch { /* 存不了就不记 */ } };
-export const setLastEvent = (e: EventId) => { const x = readLast(); writeLast({ ...x, e, d: nowClock().day, ...(x.e === e ? {} : { m: undefined }), ...(x.b?.[e] ? { b: { ...x.b, [e]: { ...x.b[e], d: nowClock().day } } } : {}) }); };
 /** 在选日子翻到了哪个月：看的是十月的婚期，回来接着看的也是十月（N25f-5）。 */
 /** big：大事记住是哪一件，看别的事、定了领证也不丢（14g-C：挑过十月的婚礼，回首页找不着了）。 */
 export const setLastMonth = (m: string, big?: string) => { const x = readLast(); writeLast({ ...x, m, ...(big ? { b: { ...x.b, [big]: { m, d: nowClock().day } } } : {}) }); };
@@ -153,14 +148,6 @@ export function keepDates(group: string, list: KeptDate[]): boolean {
 /** 日课单里存的是单子上的叫法（搬家入宅、嫁娶），倒数和「就定这天」同一个名字；开业写了店名的也同一个拼法（旺角店开业）。 */
 const keptEvent = (n: string) => EVENT_LIST.find((v) => v.label === (n === '嫁娶' ? '婚嫁' : n));
 const keptName = (n: string, shop?: string): string => { const e = keptEvent(n), base = e ? dayName(e.id, showLabel(e.label)) : n; return e && typeof shop === 'string' && shop ? nameWith(e.id, base, shop) : base; };
-/** 每月都记的，today 起头一回是哪天；那个月没有这一号的取月底。 */
-export function monthly(date: string, today: string): string {
-  const [y, m, d] = date.split('-').map(Number);
-  for (let i = 0; ; i++) {
-    const x = new Date(Date.UTC(y, m - 1 + i, Math.min(d, new Date(Date.UTC(y, m + i, 0)).getUTCDate()))).toISOString().slice(0, 10);
-    if (x >= today) return x;
-  }
-}
 export interface Coming { every?: true; /** 日课单里替客户定的（N39g-5）：备什么是客人家的事，不替师傅列 */ guest?: true; hour?: string; key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; /** 哪天定下的 */ set?: string; drop: () => void }
 export function comingDates(today: string): Coming[] {
   const info = infos();

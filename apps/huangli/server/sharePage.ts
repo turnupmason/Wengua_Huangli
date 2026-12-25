@@ -7,6 +7,7 @@
 import { EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, MAX_DAY, MIN_DAY, TIERS, ZODIAC, showLabel, tierOf, type Couple, type EventId, type ZongTier } from '../src/domain/almanacShared';
 import { chongZhi, dateLabel, fixedDay, folkGo, goAnyway } from '../src/domain/calendarShare';
 import { toFanFor } from '../src/domain/fanti';
+import { setGo } from '../src/domain/errand';
 import { full } from '../src/domain/shareLink';
 import { festOpen, todayShare } from '../src/domain/todayShare';
 import { basisOf, leafAnswer, oftenOf, openAt } from './almanac';
@@ -68,6 +69,9 @@ function eventCard(ev: EventId, date: string, q: URLSearchParams) {
   const chong = ZODIAC.find((z) => z.zhi === chongZhi(leaf.ganzhi))!.animal;
   // 黄道、黑道和这件事的等级不一致时不写，免得「上吉」后面跟着「黑道日」
   const facts = `农历${leaf.lunarLabel}，${leaf.huangHei === '黄道' && !/凶/.test(tier ?? '') ? '黄道日，' : ''}冲${chong}（属${chong}的人避开）`;
+  // 日子别人定的（考试、面试、看病、入职、开庭）：和发出去的图、文字同一句（errand.ts setGo），不写冲谁、不写不宜
+  const word = ({ m: '面试', t: '开庭', z: '仲裁', j: '调解' } as Record<string, string>)[q.get('go') ?? ''] ?? '', go = setGo(ev, word, q.get('go') === '0' && !fixed), good = /吉/.test(tier ?? '');
+  if (go.length) return { title: `${dateLabel(date)}${word || name}：${fixed ? '已定' : good ? tier : (goAnyway(ev, '', word).split('，').pop() || '照常去').replace('照定好的时间去', '照常去') /* 下一行就是这句 */}`, desc: `${go.join('。')}。农历${leaf.lunarLabel}。`, tier: good && !fixed ? tier : undefined, name: word || name };
   // 对方已经定了的：写「已定」，不报这里只按生肖算的等级，更不叫人换日子（r12h-1：卡片上写「结婚：平」，他那边是次吉）
   if (fixed) return { title: `${dateLabel(date)}${name}：已定`, desc: `农历${leaf.lunarLabel}，冲${chong}（属${chong}的人避开）。点开看${cert ? '还有几天' : '几点合适、还有几天'}。`, tier: undefined, name };
   // 日子是定的（照习俗的、考试看病这些），不拿「大凶」当头一句：先说照办、几点好，标题、小图、印章都不写等级（第三十三批 7.10）

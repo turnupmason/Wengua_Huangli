@@ -8,7 +8,7 @@
  * 页面只写出处书名，不写编号、页码、文件、审定说明（创始人 2026-12-06）。
  */
 import { INTROS } from './toolIntro';
-import { tidy, tidyBook, tidyUser, squeeze, Zw } from '../tidy';
+import { tidy, tidyBook, tidyUser, squeeze, withGo, Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
@@ -250,7 +250,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       <JieToday />
       {guides.length > 0 && (
         <section className="pro-card dj-guides" aria-label="先读这几篇">
-          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr">按要办的事先读这几篇</span></h3>
+          <h3 aria-level={2}><span className="nobr">不知从哪读起？</span><Zw /><span className="nobr"><span className="alm-nw">按要办的事</span><Zw /><span className="alm-nw">先读这几篇</span></span></h3>
           {/* 一次只摊开一件事，免得首页更长（手机、平板、桌面一样） */}
           <div className="dj-guide-tabs" role="group" aria-label="要办的事">
             {guides.map((g) => <button key={g.id} type="button" aria-pressed={g.id === (guide ?? guides[0].id)} onClick={(e) => { setGuide(g.id); e.currentTarget.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'nearest' }); }}>{g.label}</button>)}
@@ -385,7 +385,7 @@ const BackOr = ({ prev }: { prev: string }) => (useCameFrom(prev) ? <BackFrom pr
 /** 这一篇上次读到哪：进页面时先取下来（阅读条一动就会改写）。读了个开头、快读完的不提。 */
 function Resume({ book, path }: { book: string; path: string }) {
   const [pos] = useState(() => readAt(path));
-  return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}>{tidy(['上次读到 ', pos.percent, '%，接着读'])}<span className="go" aria-hidden="true"> ›</span></a> : null;
+  return pos && pos.percent >= 3 && pos.percent <= 97 ? <a className="dj-back" href={docHref(book, path, `&l=${pos.line}`)}><span>{withGo(`上次读到 ${pos.percent}%，接着读`)}</span></a> : null;
 }
 
 /** 页名同时写到浏览器标签上（App 换到这一栏时先写「推算」「典籍」，等它写完）。 */
@@ -485,7 +485,7 @@ function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
 /** 梦见认识的人：先说「想梦」那一段（N31-10）。 */
 const MISS = /^前(任|男友|女友|夫|妻)$|梦[见到](前|去世|过世|已故|故去|死去|爸|妈|父|母|爷|奶|外公|外婆|姥|同事|同学|朋友|闺蜜|老板|领导|暗恋|喜欢的人|旧情人|初恋|男友|女友|男朋友|女朋友|老公|老婆|丈夫|妻子)/;
 /** 老书里换了个叫法的，指过去（r26-B3：搜「年俗」没有，「祀灶」有七十九处）。 */
-const ALSO: [RegExp, string[]][] = [[/^(小年|年俗|祭灶|送灶|灶王爷?)$/, ['祀灶', '祭灶']], [/^(过年|春节|年初一)$/, ['元旦', '正月初一']], [/^(理发|剪头发|剪发)$/, ['剃头', '整容']], [/^(搬家|乔迁)$/, ['入宅', '移徙']], [/^(结婚|领证|婚礼)$/, ['嫁娶', '婚姻']], [/^(开业|开张)$/, ['开市', '开店']]];
+const ALSO: [RegExp, string[]][] = [[/^(小年|年俗|[祭祀送谢]灶|灶[神君]|灶王爷?)$/, ['祀灶', '祭灶']], [/^(过年|春节|年初一)$/, ['元旦', '正月初一']], [/^(理发|剪头发|剪发)$/, ['剃头', '整容']], [/^(搬家|乔迁)$/, ['入宅', '移徙']], [/^(结婚|领证|婚礼)$/, ['嫁娶', '婚姻']], [/^(开业|开张)$/, ['开市', '开店']]];
 const alsoOf = (q: string) => (ALSO.find(([re]) => re.test(q.trim()))?.[1] ?? []).filter((w) => w !== q.trim());
 /** 第三十批：搜的是一件要挑日子的事，指到选日子；古书里的叫法（嫁娶、移徙）先换回平常的说法再认。一个字的不猜（「水」「牙」多半是查梦）。 */
 export function pickOf(q: string): { id: string; label: string } | null {

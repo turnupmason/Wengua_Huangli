@@ -60,7 +60,7 @@ function ElseNear({ event }: { event: EventId }) {
 }
 export function ElseFold({ say, event, label = '还能挑日子的点这里', onToggle }: { say: string; event?: EventId; label?: string; onToggle?: (on: boolean) => void }) {
   const [on, setOn] = useState(false);
-  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => { setOn(!on); onToggle?.(!on); }}>{tidy(label)}<span className="go" aria-hidden="true"> ›</span></button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} />}</small>;
+  return <small><button type="button" className="dj-inline" aria-expanded={on} onClick={() => { setOn(!on); onToggle?.(!on); }}>{withGo(label)}</button>{on && tidy(say.replace(/^还能挑日子的看这里：/, ''))}{on && event && !/吉/.test(say) && <ElseNear event={event} />}</small>;
 }
 function keepCareReminder(text: string) {
   // 第八轮 U2（k13、k18、k19、k23、z6）：「真有病」一起不拆，「真」不挂在上一行行尾
@@ -308,7 +308,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   const cut0 = yiOrder(yiDropped.filter(shownItem));
   const fenOnly = yiDropped.filter(shownItem).every((x) => isSang(x) || x === '扫墓祭墓') && !!readFen(); // 只填了坟向的，不说「我家」（19-D）
   // 2026-12-16：通用宜里合看不到吉、拿掉了的，在「其余」里，点开那儿说一句；填了我家、会员的由下面 MineLine 说
-  const off = mine || !cut0.length ? '' : `书上的宜里还有${cut0.slice(0, 4).map(showLabel).join('、')}${cut0.length > 4 ? `等 ${cut0.length} 项` : ''}，${owners?.事主 || zhuFor(jia) ? `按${owners?.事主 ?? (fenOnly ? '坟的朝向' : `${setWho(jia)}的情况`)}` : '几部书合起来看，'}不算吉日。`;
+  const off = mine || !cut0.length ? '' : `书上的宜里还有${cut0.slice(0, 4).map(showLabel).join('、')}${cut0.length > 4 ? `等 ${cut0.length} 项` : ''}，${owners?.事主 || fenOnly || zhuFor(jia) ? `按${owners?.事主 ?? (fenOnly ? '坟的朝向' : `${setWho(jia)}的情况`)}` : '几部书合起来看，'}不算吉日。`;
   const cutDone = !!home?.rest?.('理发', date);
   // 今天能不能剪头发，忌栏一眼看得到（A3）：排在后面收起来的，照书上原序不挪，下面说一声；等级不凶、只是白天没钟点的不进「忌」（理发页写的是「平」，L01-CC）
   const noHair = !!f && brief && !cutDone && !home?.noHair && smallOff(tiers, { night }).includes('理发');
@@ -410,7 +410,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   const dueHit = due && f ? fam.filter((h) => !newborns(jia, f.date).has(h.name)) : [];
   const tags = f && set ? [{ text: `${/道$/.test(f.huangHei) ? `${f.huangHei}日、` : ''}${f.jianchu}日`, good: null }] : f ? leafTags({ ...f, yi: f.yi.filter((x) => !tsOff.includes(x)), tiers }, !!brief && event === 'all' && (!!meHit || !!bigLine(f, yiList, tiers, '', { night, home }) || /大事|要紧的/.test(said?.say ?? '')), !!brief && event === 'all' && !!meBirth(jia)) : [];
   // 2026-12-16 创始人「和纸本黄历会对不上」：一处说清，不逐项说
-  const tail = event === 'all' ? ['宜忌对照了几部择日古书，和纸本黄历偶有不同。', <a className="dj-inline" href="#/fankui?t=0">觉得不对，告诉我们 ›</a>] : [];
+  const tail = event === 'all' ? ['宜忌对照了几部择日古书，和纸本黄历偶有不同。', <a className="dj-inline" href="#/fankui?t=0">{withGo('觉得不对，告诉我们 ›')}</a>] : [];
   return (
     <article className={`leaf ${loading ? 'is-loading' : ''}${!f ? ' is-empty' : ''}`} aria-busy={loading}>
       {talks && LsC && !counting && yiTier?.ready !== false /* 今天的好钟点过没过要等等级到了才知道：早说了，半秒后又改口（r32h-5） */ && <LsC leaf={f} tiers={tiers} gone={yiTier?.gone} home={home} onSay={(t) => { setTalk(t); onTalk?.(t); }} />}
@@ -517,11 +517,11 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 const why = !good && jd?.zonghe ? ((t: string) => softMonth(t))((evName ? noInlaw : String)(say(downWhy(jd.zonghe, { single: jia.single, owners: owners ?? xzOwners(zhu, jia.single), ji: jd.ji })))) /* 第十轮复测 p12-4、p12-8：不说「节气月三月」「妨夫月」，带一句老讲究 */ : ''; // 第八轮 T3.1：撕页这句也过 say（「几部书合看本是「平」，因此降了一等」「几条叠在一起」）
                 // 通用说法不好（黑道日、危日、不算吉日）而这件事可以办：说清以哪个为准（第四轮 A-03）
                 const clash = good && (!s.good || f.huangHei === '黑道' || ['危', '破', '闭'].includes(f.jianchu));
-                const go = (!good || (jt === '平' && ELSE_FOLD.has(event))) && !!goAnyway(event); // D-0039：照常去的，不再接「小事也都不宜」这类通用说法（r32-10）
+                const go = (!good || (jt === '平' && ELSE_FOLD.has(event))) && !!goAnyway(event, '', goName); // D-0039：照常去的，不再接「小事也都不宜」这类通用说法（r32-10）
                 const showGeneral = !go && event !== 'qiuyi' /* 看病的人不看「受死」这类字眼（r10-1） */ && !(foldYiji && ZANG_LEAF.has(event));
                 const jl = jielingOf(event, jd, f);
                 return (
-                  <p className={`leaf-sum ${jt === '平' ? 'is-flat' : good ? 'is-yi' : jl || goAnyway(event) ? '' : 'is-ji'}`}>{/* fix14 K12 补（k23）：节令、做七当天第一句照常办，不配红色凶 */}
+                  <p className={`leaf-sum ${jt === '平' ? 'is-flat' : good ? 'is-yi' : jl || goAnyway(event, '', goName) ? '' : 'is-ji'}`}>{/* fix14 K12 补（k23）：节令、做七当天第一句照常办，不配红色凶 */}
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
                       // 第六轮回归 H-46：只说一次——fix14 K12（x9 冬至、头七）：放在撕页第一句（会员也是），下面详情不再说

@@ -11,7 +11,7 @@ import { syncRemind } from '../src/services/remind';
 export const FROM = '2026-12-23', DAYS = 60;
 /** 第几天开 App：头几天常开，后来隔一两周。 */
 const OPENS = [0, 1, 2, 4, 9, 13, 20, 27, 29, 41, 52, DAYS];
-export interface Rung { at: string; title: string; body: string }
+export interface Rung { at: string; title: string; body: string; hash: string }
 export const phone = { notices: [] as { id: number; title: string; body: string; schedule: { at: Date }; extra: Record<string, unknown> }[], widget: '' };
 export const PEOPLE: Record<string, { jia?: object; ls?: Record<string, unknown> }> = {
   没填生日: {},
@@ -48,7 +48,7 @@ export async function walk(who: string, set: object, each?: (day: string) => voi
   let was = '';
   for (const n of OPENS) {
     const day = plus(FROM, n), now = `${day}T12:30`;
-    rang.push(...phone.notices.map((x) => ({ at: local(x.schedule.at), title: x.title, body: x.body })).filter((x) => x.at > was && x.at <= now).sort((a, b) => a.at.localeCompare(b.at)));
+    rang.push(...phone.notices.map((x) => ({ at: local(x.schedule.at), title: x.title, body: x.body, hash: String(x.extra?.hash ?? '') })).filter((x) => x.at > was && x.at <= now).sort((a, b) => a.at.localeCompare(b.at)));
     was = now;
     vi.setSystemTime(new Date(now));
     await syncRemind();
