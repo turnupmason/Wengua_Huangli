@@ -58,7 +58,7 @@ describe('专项推算 · 家庭用户', () => {
     render(<Tools id="zuoqi" />);
     change(document.querySelector('input[type=date]')!, '2024-12-30');
     submit('排日期');
-    expect(screen.getByText(/2025年1月5日 周日/)).toBeTruthy();
+    expect(document.querySelector('.dj-zuoqi')!.textContent).toMatch(/2025年1月5日\s*周日/);
     expect(document.body.textContent).toMatch(/周年、三周年按农历过世那天算/);
     change(document.querySelector('input[type=date]')!, '2024-12-31');
     for (const name of ['分享图片', '复制文字', '加到日历']) {
@@ -74,17 +74,17 @@ describe('专项推算 · 家庭用户', () => {
     submit('排日期');
     view.unmount();
     render(<Tools id="zuoqi" trial />);
-    expect(screen.getByText(/2025年1月5日 周日/)).toBeTruthy();
+    expect(document.querySelector('.dj-zuoqi')!.textContent).toMatch(/2025年1月5日\s*周日/);
     expect(screen.getByRole('button', { name: '排日期' }).matches(':disabled')).toBe(false);
     change(document.querySelector('input[type=date]')!, '2024-12-31');
     submit('排日期');
-    expect(screen.getByText(/2025年1月6日 周一/)).toBeTruthy();
+    expect(document.querySelector('.dj-zuoqi')!.textContent).toMatch(/2025年1月6日\s*周一/);
     expect(screen.getByRole('button', { name: '排日期' }).matches(':disabled')).toBe(false);
     cleanup();
     localStorage.setItem('huangli.toolTrial', JSON.stringify({ zuoqi: '2024-01-01' })); // 过了两天
     render(<Tools id="zuoqi" trial spent />);
     expect(screen.getByRole('button', { name: '开通会员，继续排日期' /* 丧事不写免费试 */ })).toBeTruthy();
-    expect(screen.getByText(/2025年1月6日 周一/)).toBeTruthy(); // 看到的是最后改的那次
+    expect(document.querySelector('.dj-zuoqi')!.textContent).toMatch(/2025年1月6日\s*周一/); // 看到的是最后改的那次
   });
   it('未提交的姓名只留在当前页内存，切换账号清除', () => {
     const view = render(<Tools id="qiming" trial />);
@@ -107,7 +107,7 @@ describe('专项推算 · 家庭用户', () => {
     change(document.querySelectorAll('input[type=date]')[1], judged.date);
     submit();
     expect(await screen.findByText(byText(/这个月都只是「平」/))).toBeTruthy();
-    expect(document.querySelector('.dj-zx-days')!.textContent).toContain('填了家人生日，可再看合不合');
+    expect(document.querySelector('.dj-tool')!.textContent).toContain('填了家人生日，可再看合不合');
   });
   it('再次测算坐向，等待期间不沿用上次的结果', async () => {
     const judged = { date: '2035-12-20', zonghe: { tier: '平', no: [], why: [] }, cautions: [] };

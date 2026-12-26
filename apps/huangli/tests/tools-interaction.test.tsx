@@ -139,7 +139,7 @@ describe('第 8 条：会员状态取不到时，推算照样能用（按免费�
     const run = await screen.findByRole('button', { name: '排日期' }, { timeout: 10000 });
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2024-12-30' } });
     fireEvent.click(run);
-    expect(await screen.findByText(/2025年1月5日 周日/)).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('.dj-zuoqi')!.textContent).toMatch(/2025年1月5日\s*周日/));
   });
 });
 

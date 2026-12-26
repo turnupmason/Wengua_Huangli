@@ -13,7 +13,6 @@ import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { daySay } from '../../../domain/suyaoDay';
 import { useOften } from '../../useOften';
 import { cnDate, late } from '../toolBase';
-import { dayOf } from '../../../domain/familyDays';
 import { nowClock, type EventId } from '../../../domain/almanacShared';
 import type { MyLeaf } from './SuyaoLeaf';
 import type { DayFor, Person } from '../../../domain/suyao';
@@ -169,7 +168,7 @@ export default function SuyaoTool() {
       <Form
         title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"
-        sum={res && ran && `${cnDate(ran.a)}生${ran.b ? `，对方 ${cnDate(ran.b)}生` : ''}，看${dayOf(ran.day, now.date)}`}
+        sum={res && ran && `${cnDate(ran.a)}生${ran.b ? `，对方 ${cnDate(ran.b)}生` : ''}，看${cnDate(ran.day).slice(ran.day.slice(0, 4) === now.date.slice(0, 4) ? 5 : 0)}`}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
       >
