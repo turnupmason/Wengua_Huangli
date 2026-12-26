@@ -7,22 +7,20 @@ import { mdOf } from '../../domain/familyDays';
 import { daysTo } from '../../services/picked';
 import { shareBase } from '../../domain/shareBase';
 import { CalendarButton } from '../AddToCalendar';
-import { ERA, JIE, SHU, jieDates, jieHash, jieKey, jieNexts, jieNote, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
+import { ERA, JIE, LOOSE, SHU, byAge, jieDates, jieHash, jieKey, jieNexts, jieNote, jieText, jieWhen, notNamed, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
 import { tidy, tidyUser, withGo } from '../tidy';
 import { phrases } from './answer';
 import { JIAN_KEY } from './Markdown';
 import { copyWords } from './toolShareLazy';
 
 const NAMES = Object.keys(JIE), LISTS: [string, string[]][] = [['节日', NAMES.slice(24)], ['二十四节气', NAMES.slice(0, 24)]];
-/** 成书先后（年代照书目 dianjiBooks.ts）。《玉匣记》传为东晋、历代增补，《鳌头》只知明代：定不下来，不排。 */
-const AGE = ['B051', 'B020', 'B031', 'B055', 'B079', 'B053', 'B102', 'B008', 'B007', 'B078'];
 const stored = () => { try { return localStorage.getItem(JIAN_KEY) !== '0'; } catch { return true; } };
 
 export function JieView({ k: asked, member, back }: { k: string; member: boolean; back: ReactNode }) {
   const today = nowClock().day, k = jieKey(asked), qs = k ? JIE[k] : [];
   const day = k && jieDates(k, today).find((d) => d >= today) /* 小年两天，头一天过了放第二天 */, far = !!day && daysTo(day, today) > 10; // 社日两部书算法不同，没有日子可放
   const [jian, setJian] = useState(stored), [said, setSaid] = useState('');
-  const ids = [...new Set(qs.map((q) => SHU[q[0]][0]))], dated = AGE.filter((x) => ids.includes(x)), first = dated.length > 1 ? qs.find((q) => SHU[q[0]][0] === dated[0]) : undefined; // 哪条说法成书最早（r28j）
+  const { dated, loose } = k ? byAge(k) : { dated: [], loose: [] }, first = new Set(dated.map((q) => SHU[q[0]][0])).size > 1 ? dated[0] : undefined; // 哪条说法成书最早（r28j）
   const turns = currentLang() === 'jian' && qs.some((q) => toJian(q[2]) !== q[2]), fan = currentLang() === 'fan' || (turns && !jian);
   return (
     <div className="dj-page dj-jie">
@@ -35,10 +33,11 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
       {k && (
         <section className="pro-card" aria-label={`${k}的原话`}>
           <ol className="jie-list">
-            {qs.map((q) => (
+            {[...dated, ...loose].map((q) => (
               <li key={q[2]}>
-                {q === first && <small className="jie-first">{tidy(`${dated.length < ids.length ? '年代查得到的几部里' : '这几部书里'}，它成书最早`)}</small>}
-                <p>{tidy(q[3])}</p>
+                {q === first && <small className="jie-first">{tidy(`${loose.length ? '年代查得到的几部里' : '这几部书里'}，《${SHU[q[0]][1]}》最早`)}</small>}
+                {dated.length > 0 && q === loose[0] && <small className="jie-first">{LOOSE}</small>}
+                <p>{tidy(q[3])}{((x) => x && tidy(`${x}。`))(notNamed(k, q))}</p>
                 <blockquote>{tidyUser(quoted(q, fan))}</blockquote>
                 <a href={quoteHref(q, member)}><small>{withGo(srcOf(q).replace(/·/g, '\u2060·')) /* 折行时「·」留在上一行 */}</small></a>
                 <small className="jie-era">{tidy(`成书：${ERA[SHU[q[0]][0]]}`)}</small>
@@ -52,7 +51,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
             <button type="button" className="is-main" onClick={() => void copyWords(jieText(k, today, fan)).then(setSaid)}>{qs.length > 1 ? '全部抄走' : '抄走这一条'}</button>
             {turns && <button type="button" onClick={() => { setJian(!jian); setSaid(''); try { localStorage.setItem(JIAN_KEY, jian ? '0' : '1'); } catch { /* 存不了：只管这一次 */ } }}>{jian ? '看繁体原文' : '换成简体看'}</button>}
             <span role="status">{said}</span>
-            {day && <CalendarButton label={far ? '放进手机日历，提前 10 天说' : '放进手机日历'} name={k} days={() => [{ title: k, date: day, note: `${qs.length} 条古书原话，头一条：${jieNote(k, shareBase(), fan)}`, ...(far ? { ahead: 10 } : {}) }]} />}
+            {day && <CalendarButton label={far ? '放进手机日历，提前 10 天说' : '放进手机日历'} name={k} days={() => [{ title: k, date: day, note: `${qs.length} 条古书原话，其中一条：${jieNote(k, shareBase(), fan)}`, ...(far ? { ahead: 10 } : {}) }]} />}
           </div>
         </section>
       )}

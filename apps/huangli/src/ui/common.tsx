@@ -13,7 +13,7 @@ import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN, STEP_NAME } from '../domain/after';
-import { doubt, helpInBook, helpKind, isSentence, isUnsure, isVague } from '../domain/qiuzhu';
+import { aboutWork, doubt, helpInBook, helpKind, isSentence, isUnsure, isVague } from '../domain/qiuzhu';
 import { AskFirst, CrisisHelp, HelpLine } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -257,11 +257,11 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
   const kind0 = searching ? helpKind(q) : null, kind = kind0 === 'debt' ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
-  const crisis = kind === 'life' || kind === 'harm' || kind === 'ill' || kind === 'debt' || kind === 'photo' || kind === 'park'; // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
+  const [things, setThings] = useState(''), [still, setStill] = useState('');
+  const crisis = things !== q && (kind === 'life' || kind === 'meet' || kind === 'harm' || kind === 'ill' || kind === 'debt' || kind === 'photo' || kind === 'park'); // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
   // 说得很重的，和没认出是哪件事、又像在说自己的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」）。后一种等手停下来再问，打到一半不闪
-  const [things, setThings] = useState(''), [still, setStill] = useState('');
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
   const heavy = searching && !crisis && things !== q && (isUnsure(q) || (still === q && q.length > 8 && isSentence(q) && !/梦/.test(q) && /我|被|他|她/.test(q) && doubt(q)) /* 一整句说自己、带着重字眼的，不直接跳到哪件事的吉日（r28j-2） */);
   const lost = searching && !crisis && !heavy && things !== q && !!dictionary?.VAGUE.test(none) && q.trim().length > 3 && /[我想不没别再太走累够好]|算了|了$|吧$|[a-z] [a-z]/i.test(q) && isVague(q);
@@ -302,7 +302,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
         </p>
       )}
       {searching && !crisis && !heavy && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} /> : heavy || (lost && still === q) ? <AskFirst key={q} said={q.trim()} other="说的是事情，照常找" onOther={() => setThings(q)} /> : lost ? <p className="alm-why-note" role="status">正在查找事项…</p> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
+      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : heavy || (lost && still === q) ? <AskFirst key={q} said={q.trim()} other="说的是事情，照常找" onOther={() => setThings(q)} /> : lost ? <p className="alm-why-note" role="status">正在查找事项…</p> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>

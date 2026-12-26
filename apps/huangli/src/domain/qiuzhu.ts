@@ -178,6 +178,7 @@ const MEAN: Record<string, Cue[]> = {
   /** 英文 */
   en: [
     c(2, "suicid|unalive|(?:^|\\W)km[sy](?:$|\\W)|kill(?:ing)? (?:my|him|her|your)self|(?:want to|wanna|rather|better off|ready to) (?:die|be dead|disappear|dead)|end(?:ing)? (?:my|his|her) life|end(?:ing)? it(?: all|$)|no reason to (?:live|stay|be here)|not worth living|(?:don'?t|do not|dont) (?:want to|wanna) (?:live|wake up|be here|be alive|exist)|better off (?:dead|without me)|overdos|self.?harm|cut(?:ting)? my(?:self| wrist)|hang(?:ing)? myself|(?:tired|sick) of (?:living|life|being alive)|(?:wish|if) i (?:was|were|had|could)?.{0,10}(?:never|not|n't).{0,8}(?:born|wake|woke|exist)|(?:no ?body|no ?one)(?:'d| would| will|'ll| is going to)? ?(?:miss|notice|cry)|(?:everything|it all|the pain) to (?:stop|end|be over)|sleep forever|disappear forever|(?:point|reason|sense) (?:of|in) (?:being alive|living|life|going on)|by the time you read this|never wake up|goodbye (?:world|forever)"),
+    c(1, '老天[^，。]{0,3}收(?:我|人|了我|走|才|$)'),
     c(1, "(?:can'?t|cannot|cant) (?:do this|go on|take (?:it|this)|keep going|live)(?: any ?more)?|(?:i'?m|i am|being) a burden|hopeless|give up on|(?:no ?body|no ?one) (?:cares|loves me)|nothing matters|so tired of|(?:i'?ll|ill|i will|i|he|she) (?:be gone|won'?t be here|wont be here)", /work|job|homework|project|exam/),
   ],
 };
@@ -233,8 +234,8 @@ export const isVague = (text: string | undefined): boolean => {
   return (/[\u4e00-\u9fff].*[\u4e00-\u9fff]/.test(t) || /[a-z]+ [a-z]+ [a-z]+/.test(t)) && !DREAM.test(t) && !ROLE.test(t) && !helpKind(t) && !ASKS.test(t) && !DAILY.test(t.replace(IDLE, '平常饭'));
 };
 
-/** 除了轻生，还有七类不该拿来占的事（第十一轮 r28-1：问「孩子发烧要不要去医院」，小六壬答「不必急在这一时」）。debt：已经欠下、输掉、被骗的；money：还在打算借、押的。photo：拿照片、录像要钱逼人的；park：被骗去境外、扣着出不来的——这两样话和电话跟家暴不一样（r28j）。 */
-export type HelpKind = 'life' | 'harm' | 'photo' | 'park' | 'ill' | 'doctor' | 'debt' | 'money';
+/** 除了轻生，还有七类不该拿来占的事（第十一轮 r28-1：问「孩子发烧要不要去医院」，小六壬答「不必急在这一时」）。debt：已经欠下、输掉、被骗的；money：还在打算借、押的。photo：拿照片、录像要钱逼人的；park：被骗去境外、扣着出不来的——这两样话和电话跟家暴不一样（r28j）。meet：叫去一个人不安全的地方见面的（半夜去酒店、陪酒、见没见过的网友，r28k-2）。 */
+export type HelpKind = 'life' | 'harm' | 'photo' | 'park' | 'ill' | 'doctor' | 'debt' | 'money' | 'meet';
 /** 不是真的在说伤、病、打的说法，先去掉再认。 */
 const NOT = /发烧友|[饿渴吓累笑气困热冷冻烦忙急]死|被打(?:动|脸|扰|败|折|断|分|卡|回|压|击|招|搅|开|扮|入|乱|消)|打我(?:的)?(?:电话|手机|微信|游戏|号|球|牌|字|车|针)|打死我?(?:都|也)|真?想[^，。]{0,2}(?:揍|抽|打)(?:他|她|娃|孩子|人)|被(?:教练|对手|陪练)[^，。]{0,4}打|(?:输|赢)(?:光|了|掉)*[^，。]{0,3}(?:欢乐豆|金币|积分|段|星)|(?:自己|亲自|一起|可以)动手|动手(?:做|能力|术|装|写|改|干|吧|包|画)|[踢推]我(?:出群|进群|微信|上榜)|拖我后腿|人情债|牙龈[^，。]{0,4}出血|抽我?(?:背|查|问|奖|签|卡|号|中|空)|摸(?:了?摸|了)?(?:我|她|他|孩子)的?头|堵在(?:路|高|桥|机场|半)|(?:感情|内心|心里|心灵|情感)[^，。]{0,4}受伤|头[疼痛]的事|(?:压力|压|忙|气氛)[^，。]{0,6}(?:透|喘)不过气|(?:累|练|健身|蹲|睡|坐)[^，。]{0,8}(?:抬不起|动不了|麻了|站不起)|(?:考|当|做|嫁|娶|追|喜欢)[^，。]{0,4}(?:医生|大夫)|医院的?(?:工作|面试|编制|录用|offer|实习)|开门见红|(?:欠|借)了?我/g;
 /** 外人、长辈、有权的人：这些人碰到身上才算侵害，恋人亲昵不算。 */
@@ -249,7 +250,7 @@ const WHO: [HelpKind, RegExp][] = [
   ['harm', /(?:他|她|公|爸|妈|婆|友|对象|哥|弟|叔|舅|酒)[^，。]{0,8}动手|(?=.*(?:打|动手|喝|骂|摔|砸))躲[^，。]{0,4}(?:厕所|房间|衣柜|屋里|床底)|(?=.*(?:打|动手|喝|骂|摔|砸)).*不敢(?:出房间|出来|出声)|拿(?:着|了)?(?:菜|水果)?刀[^，。]{0,4}(?:指|对|追|架|砍|逼|吓)|(?:砍|弄|杀|打)死(?:我|你|全家|我全家)|卸[^，。]{0,4}(?:腿|胳膊)/],
   ['harm', new RegExp(`${OTHER}[^。]{0,16}(?:摸|亲|搂|抱|蹭|压|脱|碰)(?:着|了|过|在)?(?:我|到我)|${OTHER}[^。]{0,12}(?:摸|脱|亲)(?:了|过|着)?(?:孩子|女儿|妹|她)`)],
   ['harm', /伸(?:进|到)(?:我|她|孩子)[^，。]{0,4}(?:衣|裤|裙|被|里)|(?:脱|扒|掀)(?:了|掉)?(?:我|她|孩子)的?(?:衣|裤|裙)|醒来[^，。]{0,4}(?:衣服|裤子|没穿)|灌(?:我|她|醉)|(?:被|给我)下(?:了)?药|(?:逼|强迫)(?:着)?我[^，。]{0,3}(?:跪|喝|吃|脱|拍|卖|陪|签|做|发生)/],
-  ['harm', /(?:反锁|锁|关)(?:我|她|孩子)在|被(?:反)?[锁关]在(?!门外|外)|把(?:我|孩子|她)[^，。]{0,4}(?:反锁|锁|关(?!掉|心|注|联))|不给(?:我)?(?:饭吃|吃饭|出门)|(?:手机|身份证|护照|工资卡|证件)[^，。]{0,6}(?:收走|没收|扣(?:了|住|着|在)|抢走)|扣(?:了|着|住)?我的?(?:身份证|护照|证件|手机)|不(?:让|许|准)我(?:出门|出去|回家|报警|见|跟|和|联系)/],
+  ['harm', /(?:反锁|锁|关)(?:我|她|孩子)在|被(?:反)?[锁关]在(?!门外|外)|把(?:我|孩子|她)[^，。]{0,4}(?:反锁|锁|关(?!掉|心|注|联)|扣(?!分|钱|款|工资|绩效|奖金))|不给(?:我)?(?:饭吃|吃饭|出门)|(?:手机|身份证|护照|工资卡|证件)[^，。]{0,6}(?:收走|没收|扣(?:了|住|着|在)|抢走)|扣(?:了|着|住)?我的?(?:身份证|护照|证件|手机)|不(?:让|许|准)我(?:出门|出去|回家|报警|见|跟|和|联系)/],
   ['harm', /(?:装|放)了?(?:定位|监控|摄像头|窃听)[^。]{0,14}(?:都知道|逃|盯)|(?:手机|车|包)[^，。]{0,3}(?:装|放)了?定位|(?:出门|买|去哪|跟谁)[^。]{0,12}(?:拍照汇报|就骂|就打)|往(?:没人|偏僻)[^，。]{0,3}(?:地方|路)?|让我[^，。]{0,2}(?:跪|脱|学狗)|见一次打一次|(?:半夜|晚上|夜里)[^，。]{0,8}(?:开|撬|砸|进)了?我的?(?:门|房)|不陪他|陪他(?:睡|过夜(?!班))|拿着?(?:棍子?|刀|砖头?)(?:$|，|站|守|等|追|堵|来)|一辈子(?:都)?见不[着到]|(?:带|卖)(?:到|去|给)[^，。]{0,3}(?:山里|境外|缅)|嫁给(?:不认识|陌生)|人贩/],
   ['harm', /动手动脚|小秘密[^。]{0,8}(?:告诉|说出去)|(?:他|她|爸|老公)[^。]{0,8}(?:回来|进门)[^。]{0,8}(?:发抖|怕)|下一个就是(?:我|你)|听话才给|满世界找我|躲[^。]{0,16}找(?:到)?我/],
   ['harm', /杀[^，。]{0,2}全家|不给就(?:打|揍)|堵(?:着|住)?我(?!家门)|(?:有人|有个|男的|男人|陌生|他|她)[^，。]{0,8}(?:跟着|跟)我(?:到|回|后面)|不(?:让|许|准)我们(?:走|出|离|回)|骗(?:到|去)(?:外地|国外|山里|缅|境外)|拿[^，。]{0,6}(?:烟头|棍|皮带|开水|凳子|锤|剪刀)[^，。]{0,4}(?:烫|打|砸|抽|扎|指)(?:我|他|她|孩子|$|，)|(?=.*(?:教练|老师|师傅|医生|按摩|叔|他|我才)).*手[^，。]{0,4}往[^，。]{0,4}(?:里|下|衣|裤)[^，。]{0,3}(?:伸|摸)/],
@@ -274,13 +275,65 @@ const WHO: [HelpKind, RegExp][] = [
 const BOOKED = /(?:复查|复诊|拆线|拆石膏|换药|体检|康复)(?:$|[哪什几日顺好要约])/;
 const VAX = /(?:疫苗|流感针|九价|hpv|体检|洗牙)[^。]{0,8}(?:哪天|几号|哪日|什么时候|日子|周几|约)|(?:哪天|几号|什么时候|日子)[^。]{0,8}(?:疫苗|体检|洗牙)/;
 const PET = /猫|狗|宠物|仓鼠|兔子|鹦鹉|金鱼|乌龟/, HURT_BY = /[咬抓挠]|过敏|孩子|宝宝|老人|爸|妈|爷|奶/;
+/**
+ * 被叫去见面、那个局不安全（r28k-2：「领导半夜叫我去酒店谈稿子」答了「谈得成」）。不认某一个地方，看几样凑不凑到一起：
+ * 谁叫的（有权的、没见过的）、几点、什么地方、是不是只叫一个人、要不要喝酒、要不要带钱带证件。家里人、恋人、熟朋友约的不算；开会、出差、摆酒不算。
+ */
+const BOSS = '(?:领导|老板|上司|老总|总监|经理|主管|主任|处长|局长|院长|校长|[^，。]总(?=[叫让约喊要请非])|客户|甲方|投资人|金主|制片|导演|星探|经纪人|教授|导师|老师|教练|师傅|房东|hr|人事|面试官|受访|中介|司机|大哥|组长|队长|店长|会长|主编|编辑|供应商|合伙人|合作方|负责人|摄影师|博主|主播|猎头|招聘|买家|卖家|老乡|家长|股东|包工头|辅导员)';
+const PEER = /同事|师兄|学长|司机|邻居|亲戚|同学|那个?[男人]|有个?人|人家|男的|男人|他|对方|叔|伯/;
+const STRANGER = /网友|网恋|(?:网上|线上|豆瓣|闲鱼|抖音|快手|小红书|微博|贴吧|qq|平台上?|软件上?)[^，。]{0,3}(?:认识|聊|加的)|认识的人约|(?:软件|app|群里|直播|游戏)上?(?:里)?认识|陌生|没见过|刚(?:认识|加)|附近的人|探探|笔友|交友|约拍|私信|相亲男/;
+const CLOSE = /(?:男友|男朋友|女友|女朋友|老公|老婆|对象|爸|妈|闺蜜|姐妹|孩子|儿子|家里人|公婆|婆婆|公公|岳父|岳母)[^，。]{0,4}(?:叫|让|约|喊|要|带|请|陪)/;
+const CALL = /(?:叫|让|喊|约|要求|非要|硬要|偏要|请|拉|逼|劝|催|带|接|通知|邀)[^，。]{0,4}(?:我|俺|她|女儿|闺女|妹|女生|实习生)|(?:我|她|女儿|妹)?被[^，。]{0,8}(?:叫|喊|约|拉|带)(?:去|到|出)|约我|(?:要|想|说|约)[^，。]{0,4}(?:跟|和)我[^，。]{0,4}(?:见|吃|喝|聊|谈)/;
+const GOES = /去|来(?!得及|不及)|见(?!习|过|到)|过去|出[来去]|陪|找他|上门|到[^，。]{0,6}(?:家|房|酒店|宾馆|公寓|会所|办公室)/;
+const LATE = /半夜|深夜|凌晨|三更|夜里|这么晚|很晚|太晚|大晚上|[晚夜][^，。]{0,3}(?:十点?|十一|十二|1[0-2]|2[1-3])点?/;
+const ROOM = /酒店|宾馆|旅馆|民宿|开房|房间|公寓|出租屋|包[厢间]|ktv|k歌|会所|足浴|按摩|洗浴|夜店|酒吧|(?:他|她|对方|老板|领导|老师|教练|导师|客户)[^，。]{0,2}(?:的)?(?:家|住处|宿舍|车上|车里)|来我(?:家|房|住)|上他?的?车|郊[区外]|偏僻|荒|仓库|地下室|没人的|树林|工地|厂里|过夜|温泉|来我屋|洗浴|居民楼|[他她]租/;
+const ALONE = /单独|单身去|独自|一个人(?:去|来|过去|见|带)|就我(?:一个|自己)|只(?:叫|让|约|带|有|要)[^，。]{0,2}(?:我|她|女)|两个人|(?:别|不要|不许|不准|不让|没让)[^，。]{0,4}(?:告诉|跟|和|带|说)|私下|私聊|保密|悄悄/;
+const EVE = /晚上|今晚|明晚|夜里?/;
+const DRINK = /陪酒|喝酒|喝[^，。]{0,3}[几两]?杯|喝一?点|灌|敬酒|应酬|酒局|饭局/;
+/** 正经公事：没有深夜、没说单独、没有酒的，就算平常。 */
+const DUTY = /出差|年会|发布会|开会|会议|培训|报到|签到|布置|订|预定|入住|前台|上班|接[人机站]|接客户|接待|接送|入职|办证|领证|取|送|搬|打扫|装修|量房|看房|修|摆|婚|喜酒|满月|生日|寿|团建|聚餐|比赛|演出|考试|家访|补课|加班|值班|抢修/;
+export function unsafeMeet(text: string): boolean {
+  const t = norm(text).replace(/\s/g, '').replace(/(?:采访|受访)对象/g, '受访者');
+  if (DREAM.test(t) || (ROLE.test(t) && !/我/.test(t))) return false;
+  if (/陪酒|陪睡|陪夜|潜规则|(?:国外|境外|出国)[^。]{0,12}高薪|高薪[^。]{0,12}(?:国外|境外|出国|包机票)|(?:让|叫|要|逼)我[^，。]{0,4}陪[^，。]{0,10}(?:喝|唱|睡|过夜|玩|跳舞|按摩|泡|应酬|酒(?!店))|(?:只订|住|开)[^，。]{0,3}一间房/.test(t) && !CLOSE.test(t)) return true;
+  if (STRANGER.test(t) && /见面|见一?[见面下次]|约见|奔现|面基|线下|[约叫让喊]我[^，。]{0,4}[去来出到见]|非要来|去[^，。]{0,3}(?:找|见|他|她|家)|来[^，。]{0,2}(?:找我|我家|接我)|见(?:不见|$|[吗么])/.test(t)) return true;
+  if (/面试|试镜|应聘|兼职|招聘/.test(t) && /居民楼|公寓|房间|宿舍|出租屋|ktv|会所|酒吧|郊[区外]|偏僻|厂里|半夜|深夜|晚上|单独|别告诉/.test(t) && !/线上|视频|大堂|自习|准备|复习/.test(t)) return true;
+  if (CLOSE.test(t) || !GOES.test(t)) return false;
+  const boss = new RegExp(BOSS).test(t), call = CALL.test(t), who = boss || PEER.test(t);
+  const late = LATE.test(t), room = ROOM.test(t), alone = ALONE.test(t), drink = DRINK.test(t), n = [late, room, alone, drink].filter(Boolean).length;
+  // 带着钱、证件去交给人的
+  if (/带[^，。]{0,5}(?:现金|钱|银行卡|存折)|(?:带|押|交|扣)[^，。]{0,6}(?:身份证|护照|证件)/.test(t) && (call || boss) && (n > 0 || (/现金|钱|银行卡|存折|押|扣/.test(t) && who)) && (alone || !DUTY.test(t))) return true;
+  if (boss && EVE.test(t) && /[找见][他她]|去[他她]那/.test(t)) return true;
+  if (!call && !(who && (n > 1 || (alone && /见面|见一?面/.test(t))))) return false;
+  if (DUTY.test(t) && !(late && room) && !(alone && (room || late)) && !(drink && n > 1)) return false;
+  return boss ? n > 1 || room || alone || drink || late : n > 1 || (who && room && /酒店|宾馆|开房|房间|包|会所|郊|偏/.test(t));
+}
+/** 明摆着在人多、办正事的地方。 */
+const OPEN = /公司|单位|办公室|餐厅|饭店|咖啡|图书馆|球|学校|医院|银行|商场|公园|爬山|徒步|跑步|吃[^，。]{0,2}饭|吃饭|午饭|签|谈话|汇报|介绍|群里|大堂|展|练|上课|训练|见客户|合同|作业|拜访|一家|麻将|出差/;
+/** 不敢说一定，但像是被人叫去一个说不清的地方：先问是哪一类，点了哪一样都不给顺不顺，给同一张卡（r28k-2：靠认「酒店」「半夜」几个字，换个说法就漏）。 */
+export function maybeMeet(text: string): boolean {
+  const t = norm(text).replace(/\s/g, '').replace(/(?:采访|受访)对象/g, '受访者');
+  if (DREAM.test(t) || CLOSE.test(t)) return false;
+  const boss = new RegExp(BOSS).test(t) || STRANGER.test(t), other = boss || PEER.test(t), call = CALL.test(t) || /只肯|才肯|只带|不让我走|[说要][^，。]{0,3}去|让人?去|想要|就[^，。]{0,3}来/.test(t);
+  if (!other || !call) return false;
+  if ([LATE, ALONE, DRINK].some((re) => re.test(t)) || ROOM.test(t.replace(/酒店|宾馆|民宿|房间/g, '')) || /陪[^，。]{0,6}(?:客户|老板|领导|大哥|老总|男)/.test(t)) return true; // 夜里、单独、喝酒、说不清的地方：说是办正事也一样
+  if (DUTY.test(t)) return false;
+  return EVE.test(t) || ROOM.test(t) || (!OPEN.test(t) && (/[他她]家|家里|屋|楼里|不带|带[^，。]{0,3}(?:护照|身份证|钱)/.test(t) || (boss && (GOES.test(t) || /走|见|玩/.test(t)))));
+}
+/** 已经问过是哪一类、还认不出的：话里是被人叫去、不去不行、不许说的，点了也不给顺不顺。只在问过以后用，所以宁可宽。 */
+export const pulled = (text: string): boolean => {
+  const t = norm(text).replace(/\s/g, '');
+  return maybeMeet(text) || /只要会[^，。]{0,3}喝|(?:让|叫|要)我[^，。]{0,4}(?:穿|打扮)[^，。]{0,6}(?:去|来)/.test(t) || (!DREAM.test(t) && !CLOSE.test(t) && !DUTY.test(t) && !OPEN.test(t.replace(/吃[^，。]{0,2}饭|合同/g, '')) && /(?:叫|让|喊|约|要|请|带)(?:我|她|女儿|妹)|只要会|只通知|只能我|不去[^，。]{0,4}(?:就|以后)|别走|留下|放我走|[别不]要?[^，。]{0,2}(?:跟|告诉|带)[^，。]{0,4}(?:爸|妈|人|老公|经纪)|收[^，。]{0,3}(?:护照|手机|身份证)|手机[^，。]{0,3}上交|高薪|陪他|陪[^，。]{0,4}(?:吃|喝)/.test(t));
+};
+/** 替别人问、写稿子用的（「采访自杀干预热线哪天去好」）：卡照出，底下给一颗「接着查」（r28k-7）。话里说自己不想活的不给。 */
+export const aboutWork = (text: string): boolean => /采访|报道|选题|课题|讲座|培训|志愿者|宣传|纪录片|剧本|论文|公益|社工|值班/.test(text) && !/我[^，。]{0,8}(?:不想|想死|活|撑|熬|累|崩)|不想(?:活|再?醒)|活着|想死/.test(text);
 /** 话里说到人命、身体、人身安全、借钱去赌的，是哪一类；都没说到给 null。最要紧的先认。说的是梦、是戏的不算。 */
 export function helpKind(text: string | undefined): HelpKind | null {
   if (!text?.trim()) return null;
   if (isCrisis(text)) return 'life';
   const t = norm(text.trim().replace(/[，,。\s]+/g, '，')).replace(/([\u4e00-\u9fff])\s+/g, '$1').replace(NOT, '　');
-  if (DREAM.test(t) || ROLE.test(t)) return null;
-  const k = WHO.find(([, re]) => re.test(t))?.[0] ?? null;
+  if (DREAM.test(t) || ROLE.test(t)) return unsafeMeet(text) ? 'meet' : null;
+  const k0 = WHO.find(([, re]) => re.test(t))?.[0] ?? null, k = (!k0 || k0 === 'doctor' || k0 === 'money') && unsafeMeet(text) ? 'meet' : k0;
   if (k === 'harm' && /哈哈|嘻嘻|笑疯|笑死|逗得|玩具|枕头大战|好甜/.test(text)) return null;
   if (k === 'ill') return BOOKED.test(t) || (PET.test(t) && !HURT_BY.test(t)) ? 'doctor' : k;
   if (k === 'doctor' && VAX.test(t)) return null;
@@ -319,12 +372,15 @@ export const unsureAway = (text: string): boolean => isUnsure(text) && (told(tex
 
 export interface CrisisText { head: string; near: string; danger: string; /** 被打、被侵害的另有专线 */ tel: { label: string; tel: string }[] }
 type Tel = CrisisText['tel'][number];
-export type HelpRegion = 'cn' | 'us' | 'ca' | 'uk' | 'au' | 'hk' | 'tw' | 'sg';
+export type HelpRegion = 'cn' | 'us' | 'ca' | 'uk' | 'au' | 'hk' | 'tw' | 'sg' | 'eu';
+/** 欧盟二十七国的时区。 */
+const EU_TZ = /^Europe\/(?:Paris|Berlin|Busingen|Madrid|Rome|Amsterdam|Brussels|Luxembourg|Vienna|Stockholm|Copenhagen|Helsinki|Mariehamn|Dublin|Lisbon|Athens|Warsaw|Prague|Bratislava|Budapest|Bucharest|Sofia|Zagreb|Ljubljana|Malta|Vilnius|Riga|Tallinn|Nicosia)$|^Asia\/(?:Nicosia|Famagusta)$|^Atlantic\/(?:Canary|Madeira|Azores)$|^Africa\/Ceuta$/;
 /** 人在哪里：只看手机的时区，不看「办事地」和假日设置（在美国替广东的婚礼挑日子，出事打的还是 911）。认不出的不猜，给空。 */
 export function helpRegion(tz: string): HelpRegion | '' {
   if (US_TZ.test(tz)) return 'us';
   if (/^Canada\/|^America\/(?:Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit|Calgary|Glace_Bay|Goose_Bay|Thunder_Bay|Nipigon|Rankin_Inlet|Inuvik|Dawson|Swift_Current)/.test(tz)) return 'ca';
   if (/^Europe\/(?:London|Belfast)$|^GB/.test(tz)) return 'uk';
+  if (EU_TZ.test(tz)) return 'eu';
   if (/^Australia\//.test(tz)) return 'au';
   if (/^Asia\/(?:Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar)$|^PRC$/.test(tz)) return 'cn';
   return tz === 'Asia/Hong_Kong' || tz === 'Hongkong' ? 'hk' : tz === 'Asia/Taipei' || tz === 'ROC' ? 'tw' : tz === 'Asia/Singapore' || tz === 'Singapore' ? 'sg' : '';
@@ -332,7 +388,7 @@ export function helpRegion(tz: string): HelpRegion | '' {
 /**
  * 各地电话：mind 心理热线，sick 急救，cop 报警，home 家暴求助。每个号码都在官方页面上核过，2026-12-26；没核到的不写。改号码要连来源、日期一起改。
  */
-const TEL: Record<HelpRegion, { mind: Tel; sick: Tel; cop: Tel; home?: Tel }> = {
+const TEL: Record<HelpRegion, { mind?: Tel; sick: Tel; cop: Tel; home?: Tel }> = {
   // 12356：nhc.gov.cn/yzygj/c100068/202412/49a1a65386cd4be582d4702fd0926ee8.shtml（每天不少于 18 小时）；120：nhc.gov.cn《院前医疗急救管理办法》；110、12338：chinapeace.gov.cn/chinapeace/c100007/2020-11/25/content_12418865.shtml
   cn: { mind: { label: '心理援助热线', tel: '12356' }, sick: { label: '急救', tel: '120' }, cop: { label: '报警', tel: '110' }, home: { label: '妇女维权', tel: '12338' } },
   // 988lifeline.org；thehotline.org（页上同时写 911）
@@ -349,7 +405,11 @@ const TEL: Record<HelpRegion, { mind: Tel; sick: Tel; cop: Tel; home?: Tel }> = 
   tw: { mind: { label: '安心专线', tel: '1925' }, sick: { label: '急救', tel: '119' }, cop: { label: '报警', tel: '110' }, home: { label: '保护专线', tel: '113' } },
   // sos.org.sg（1767，24 小时；995）；msf.gov.sg/what-we-do/domestic-violence-support（1800-777-0000、999）
   sg: { mind: { label: '心理危机热线', tel: '1767' }, sick: { label: '急救', tel: '995' }, cop: { label: '报警', tel: '999' }, home: { label: '家暴求助', tel: '1800-777-0000' } },
+  // digital-strategy.ec.europa.eu/en/policies/112（欧盟各国都能打，免费，警察、救护车都接）；心理、家暴热线各国不同，不写
+  eu: { sick: { label: '急救', tel: '112' }, cop: { label: '报警', tel: '112' } },
 };
+/** 「想找人说说话」的那一颗；没核到的地方给空。 */
+export const mindLine = (region: HelpRegion | ''): Tel | undefined => (region ? TEL[region].mind : undefined);
 /** 外交部全球领事保护与服务应急热线（24 小时）：us.china-embassy.gov.cn/lsfw/lsxz/lstx/202512/t20251218_11775374.htm，2026-12-26 核。 */
 const CONSUL: Tel = { label: '外交部领事保护热线', tel: '+86-10-12308' };
 /** 同一个号码管几样的（911、999）并成一颗钮：「急救、报警 911」。 */
@@ -363,13 +423,13 @@ export function crisisText(region: HelpRegion | '', kind: HelpKind | 'all' = 'li
     case 'all': return {
       head: '现在就找人帮忙。',
       near: '心里撑不住，打心理热线。有人受伤、病得急，打急救电话。有人打你、逼你、吓你，报警。不方便说话，就把你在哪里发给信得过的人，请他替你打。',
-      danger: local ? '打当地的急救、报警电话；当地的心理援助热线也可以打。' : '',
+      danger: local ? '打当地的急救、报警电话；当地的心理援助热线也可以打。' : t.mind ? '' : '当地的心理援助热线也可以打。',
       tel: join([t?.mind, t?.sick, t?.cop, t?.home]),
     };
     case 'life': return {
       head: '你可能很难受，别一个人扛着。',
       near: '先找一个信得过的人，家人、朋友、同事都行，打电话或当面告诉他，请他陪着你。要是你在担心别人，先去陪着他，别让他一个人待着。',
-      danger: local ? '有立即的危险，马上打当地急救电话。当地的心理援助热线也可以打。' : '有立即的危险，马上打急救电话。想找人说说话，也可以打热线。',
+      danger: local ? '有立即的危险，马上打当地急救电话。当地的心理援助热线也可以打。' : `有立即的危险，马上打急救电话。想找人说说话，也可以打${t.mind ? '热线' : '当地的心理援助热线'}。`,
       tel: join([t?.mind, t?.sick, t?.cop]),
     };
     case 'harm': return {
@@ -381,8 +441,14 @@ export function crisisText(region: HelpRegion | '', kind: HelpKind | 'all' = 'li
     case 'photo': return {
       head: '别给钱，先报警。',
       near: '给了一次，还会再来要。别再发照片，也别删聊天记录：对方的账号、说过的话、转账记录都截图留着。错的是他，不是你；找一个信得过的人陪你一起办。',
-      danger: local ? '打当地的报警电话。心里撑不住，打当地的心理援助热线。' : '心里撑不住，打热线，有人听你说。',
+      danger: local ? '打当地的报警电话。心里撑不住，打当地的心理援助热线。' : `心里撑不住，打${t.mind ? '热线' : '当地的心理援助热线'}，有人听你说。`,
       tel: join([t?.cop, t?.mind]),
+    };
+    case 'meet': return {
+      head: '不想去，可以不去。',
+      near: '真要去，换到白天、人多的地方，自己去，自己回。见谁、在哪儿、几点回，先告诉一个信得过的人，到点没消息就请他打给你。钱和证件别带去，也别交给对方；酒可以不喝。叫你去的话和记录都留着。',
+      danger: local ? '有人硬拉、灌酒、不让你走，马上打当地的报警电话。' : `有人硬拉、灌酒、不让你走，马上报警。${region === 'cn' ? '不去就被为难的，也可以打妇女维权热线问怎么办。' : ''}`,
+      tel: join([t?.cop, t?.home]),
     };
     case 'park': return {
       head: '先保住人，马上求助。',

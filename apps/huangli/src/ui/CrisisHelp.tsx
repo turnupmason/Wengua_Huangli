@@ -1,6 +1,6 @@
 /** 轻生一类的话：只给关心的话和求助电话（第十一轮 r28-3）。命中与否用 domain/qiuzhu 的 isCrisis 判。r28-1：看病、受伤、被打、借钱去赌的也用它（kind，用 helpKind 判）；lead 是这一页自己的一句。 */
 import { useState, type CSSProperties } from 'react';
-import { crisisText, helpRegion, type HelpKind } from '../domain/qiuzhu';
+import { crisisText, helpRegion, mindLine, type HelpKind } from '../domain/qiuzhu';
 import { deviceTimeZone } from '../services/deviceZone';
 import { tidy, tidyUser } from './tidy';
 
@@ -13,7 +13,7 @@ const here = () => helpRegion(deviceTimeZone(true) ?? '');
 /** 名字加号码半行放不下的（「心理援助热线 12356」、带区号的）自己占一行，不断成两截（r28j-9）。 */
 const Call = ({ x, main }: { x: { label: string; tel: string }; main: boolean }) => <a href={`tel:${x.tel.replace(/-/g, '')}`} style={btn(main, x.label.length + x.tel.length * 0.55 > 6)}><span className="alm-nw">{x.label}</span>{' '}<span className="alm-nw">{x.tel}</span></a>;
 
-export function CrisisHelp({ kind = 'life', lead = '', head }: { kind?: HelpKind | 'all'; lead?: string; /** 先问一声的那种，换个开头 */ head?: string }) {
+export function CrisisHelp({ kind = 'life', lead = '', head, onGo }: { /** 是工作、写稿的事（qiuzhu aboutWork）：给一条接着查的路 */ onGo?: false | (() => void); kind?: HelpKind | 'all'; lead?: string; /** 先问一声的那种，换个开头 */ head?: string }) {
   const t = crisisText(here(), kind);
   return (
     <div className="alm-found" role="alert" style={{ gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
@@ -21,6 +21,7 @@ export function CrisisHelp({ kind = 'life', lead = '', head }: { kind?: HelpKind
       {t.tel.length > 0 && <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={!i && kind !== 'doctor'} />)}</p> /* 电话紧跟着头一句：超大字也不用往下翻 */}
       <p style={{ margin: 0 }}>{tidy(lead + t.near)}</p>
       {t.danger && <p style={{ margin: 0 }}>{tidy(t.danger)}</p>}
+      {onGo && <button type="button" style={btn(false, true)} onClick={onGo}>{whole('是工作、写稿的事，接着查')}</button>}
     </div>
   );
 }
@@ -43,7 +44,7 @@ export function AskFirst({ said, other, onOther, ask = '是事情太多，还是
 }
 /** 「想找人说说话」和一颗心理热线的钮；没核到号码的地方只说一句。 */
 export function TalkTo() {
-  const line = crisisText(here()).tel[0];
+  const line = mindLine(here());
   return line ? <div><p style={{ margin: '0 0 6px' }}><small>{tidy('想找人说说话，可以打：')}</small></p><Call x={line} main={false} /></div> : <p style={{ margin: 0 }}><small>{tidy('想找人说说话，可以打当地的心理援助热线。')}</small></p>;
 }
 /** 小六壬没认出问的是哪类事（r28j-2）：不给吉凶，先问一句是哪一类，点了再出，求助那行就在问句下面。 */

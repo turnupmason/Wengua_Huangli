@@ -1,4 +1,5 @@
 /** 典籍里点进去的几页：一本书、全文检索、节日的原话。首页用不到，另成一包（正文排版、检索词表都在这边）。 */
+import { srcOf, yuanIn } from '../../domain/jieQuotes';
 import { Gate, H1,  type Ctx } from './ToolPage';
 import { TOOLS } from './toolList';
 import { tidyUserWords, tidy, tidyBook, tidyUser, squeeze, withGo } from '../tidy';
@@ -14,7 +15,7 @@ import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from 
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
-import { doubt, helpInBook, isSentence, unsureAway } from '../../domain/qiuzhu';
+import { aboutWork, doubt, helpInBook, isSentence, unsureAway } from '../../domain/qiuzhu';
 import { helpScore } from '../../domain/qiuzhuScore';
 import { AskFirst, CrisisHelp, HelpLine } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
@@ -48,7 +49,7 @@ function Peek({ path }: { path: string }) {
   const { data } = useRemote(`head:${path}`, () => fetchDianjiHead(path));
   return data?.path === path && data.text ? <div className="dj-peek">{data.text.split('\n').map((t, i) => <p key={i}>{tidyBook(t.replace(/[*`]/g, ''))}</p>)}</div> : null;
 }
-function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?: ReactNode; cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
+function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?: ReactNode; cite: (head: string, text?: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const from = useCameFrom(ctx.from);
   const trial = isTrialDoc(ctx.index, path);
   const title = bookOf(ctx.index, path)?.docs.find((d) => d.path === path)?.title; // 正文第一个标题和篇名一样的不再印一遍（《素问》卷七、卷八、卷十四）
@@ -75,10 +76,17 @@ function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?
   </>);
 }
 
-/** 复制一段时带的出处（第十一轮 r26-10）：白话讲解说明是整理的，不当成原书字句。 */
-export const citeOf = (b: Pick<DianjiBook, 'id' | 'title'>, doc: string, head: string) => {
+/** 复制一段时带的出处（第十一轮 r26-10）：白话讲解说明是整理的。里头引着原话的，说明引号里是原书字句，对得上卷次的带上卷次（r28k-1：同一句话，节日页说是原话，抄出来说不是）。 */
+export const citeOf = (b: Pick<DianjiBook, 'id' | 'title'>, doc: string, head: string, text = '') => {
   const white = !ORIGINAL_BOOKS[b.id] || doc === '白话讲解';
   const at = `${doc === b.title || doc === '白话讲解' ? '' : doc.replace(b.title, '').trim()}${head && head !== doc ? `「${head}」` : ''}`;
+  // 有原书全文的那几部，讲解里的引文都从原书抄（tests/round28k 核）；别的书只认逐字对过的节日原话
+  const long = [...text.matchAll(/「((?:[^「」]|「[^「」]*」)*)」/g)].map((m) => m[1]).filter((x) => x.replace(/[^\p{Script=Han}]/gu, '').length > 7), yuan = white && text ? yuanIn(b.id, text) : [];
+  if (yuan.length && (ORIGINAL_BOOKS[b.id] || long.every((x) => yuanIn(b.id, x).length))) {
+    const where = [...new Set(yuan.map(srcOf))];
+    return `出处：${where.length < 3 ? where.join('、') : b.title + at}。引号里是原书字句，其余是问卦•黄历「典籍」的白话整理`;
+  }
+  if (white && long.length) return `出处：${b.title}${at}。${ORIGINAL_BOOKS[b.id] ? '引号里是原书字句，其余是问卦•黄历「典籍」的白话整理' : '问卦•黄历「典籍」的白话整理；引号里的话，引用前请对原书'}`;
   return `出处：${b.title}${at}，${white ? '问卦•黄历「典籍」的白话整理，不是原书字句' : '见问卦•黄历「典籍」'}`;
 };
 /** 手机、平板上目录默认收起（第十一轮 r26-1：点进一本书要划六屏才见正文）；阅读条里另有「目录」。 */
@@ -188,7 +196,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         <article className="pro-card dj-reader" aria-label="全文">
           <h2 tabIndex={-1}>{tidyUserWords(b.docs[at]?.title ?? '')}</h2>
           {!q.get('l') && !q.get('s') && !terms.length && <Resume book={b.id} path={d} />}
-          <Reader cite={(h) => citeOf(b, b.docs[at]?.title ?? '', h)} back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} under={ri && jp.loading ? 'wait' : jp.data ? <p className="alm-state" role="note">{tidy(jp.data)}</p> : null} />
+          <Reader cite={(h, t) => citeOf(b, b.docs[at]?.title ?? '', h, t)} back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} under={ri && jp.loading ? 'wait' : jp.data ? <p className="alm-state" role="note">{tidy(jp.data)}</p> : null} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
               {/* 设计复审 g4-24：一行「下一篇：原书要义 ›」，放在正文列里（dianjiPages.css），不落到右半边分两行 */}
@@ -319,7 +327,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const books = new Map<string, NonNullable<ReturnType<typeof groups.get>>>();
   for (const g of groups.values()) books.set(g[0].book, [...(books.get(g[0].book) ?? []), ...g]);
   const hints = searchHints(q);
-  const own = searchNotes(q), sos = q ? helpInBook(q) : null, talk = isSentence(q), like = talk ? helpScore(q) : -9, heavy = talk && (doubt(q) || like >= 0) && !/梦/.test(q) /* 一整句话、听着像在说自己的 */ /* 求助的话：不叫人挑日子、不指去解梦 */, notes = sos ? [] : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
+  const own = searchNotes(q), sos = q && book !== q ? helpInBook(q) : null, talk = isSentence(q), like = talk ? helpScore(q) : -9, heavy = talk && (doubt(q) || like >= 0) && !/梦/.test(q) /* 一整句话、听着像在说自己的 */ /* 求助的话：不叫人挑日子、不指去解梦 */, notes = sos ? [] : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
   const pick = ff === 'minsu' || abroad || sos || heavy ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
@@ -349,7 +357,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} /> /* 查书的照样看得到下面的结果（r28h-1） */ : q.length > 3 && book !== q && (unsureAway(q) || heavy) && <AskFirst key={q} said={q} other="我在查书" onOther={() => setBook(q)} />}
+      {sos ? <CrisisHelp kind={sos} onGo={aboutWork(q) && (() => setBook(q))} /> /* 查书的照样看得到下面的结果（r28h-1） */ : q.length > 3 && book !== q && (unsureAway(q) || heavy) && <AskFirst key={q} said={q} other="我在查书" onOther={() => setBook(q)} />}
       <HelpLine loud={like > -0.9 && !sos && !(book !== q && (unsureAway(q) || heavy)) /* 整句人话、有点像在求助的，热线直接摆出来；问「闰月能不能结婚」的只有一行；上面已经问着、给着电话的不重复 */} />
       <JieFound q={q} />
       {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (

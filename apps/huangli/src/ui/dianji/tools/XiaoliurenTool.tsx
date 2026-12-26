@@ -12,7 +12,7 @@ import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, p
 import { DateBox } from '../../DateBox';
 import { AskFirst, AskKind as WhichKind, CrisisHelp, HelpLine } from '../../CrisisHelp';
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
-import { helpKind, isDream, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
+import { aboutWork, helpKind, maybeMeet, pulled, isDream, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
 import { lazyRetry } from '../../shell';
 import { late } from '../toolBase';
 
@@ -94,7 +94,7 @@ export default function XiaoliurenTool() {
   const run = useRun([calc], (pick?: F['as']) => {
     setFriend(null);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
-    const sos = helpKind(form.q);
+    const sos = pick === 'any' && aboutWork(form.q ?? '') ? null : helpKind(form.q) ?? (pick && pulled(form.q ?? '') ? 'meet' : null);
     setHelp(sos);
     if (sos) {
       setUnsure('');
@@ -106,7 +106,7 @@ export default function XiaoliurenTool() {
     }
     const as = pick ?? form.as, q = form.q?.trim() ?? '', now1 = { ...form, as };
     if (as !== form.as) setForm(now1);
-    const wait = !as && isUnsure(q), inDream = !as && !wait && isDream(q), ask = !as && !wait && !inDream && !!q && !calc.now!.everyday(q);
+    const wait = !as && isUnsure(q), inDream = !as && !wait && isDream(q), ask = !as && !wait && !inDream && !!q && (!calc.now!.everyday(q) || maybeMeet(q));
     setUnsure(wait ? q : '');
     setDream(inDream ? q : '');
     setWhich(ask ? q : '');
@@ -157,7 +157,7 @@ export default function XiaoliurenTool() {
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {help && <CrisisHelp kind={help} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} />}
+        {help && <CrisisHelp kind={help} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') && (() => run('any'))} />}
         {(help || unsure || which || dream) && <Spend free key={JSON.stringify(ran)} input={ran} />}
         {unsure && <>
           <AskFirst key={unsure} said={unsure} other="说的是事情，起一课" onOther={() => run('any')} />

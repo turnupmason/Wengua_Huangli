@@ -26,7 +26,7 @@ import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { AskFirst, CrisisHelp, HelpLine } from '../../CrisisHelp';
 import { land } from '../../stay';
-import { darkDream, doubt, helpInDream, isCrisis, isDream as saysDream, isSentence, likeDream, unsureAway } from '../../../domain/qiuzhu';
+import { aboutWork, darkDream, doubt, helpInDream, isCrisis, isDream as saysDream, isSentence, likeDream, unsureAway } from '../../../domain/qiuzhu';
 
 // 对梦的白话表也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const hrs = late(() => import('../../../domain/dreamPlain'));
@@ -389,7 +389,7 @@ export function DreamTool() {
       <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream || zhunStopped}>
         {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。')}</p>}
         {!english && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
-        {sos && <><CrisisHelp kind={sos} />{sos !== 'life' && <p><button type="button" className="dj-inline" onClick={() => setIsDream(ran!)}>{withGo('说的是梦里的事，接着解')}</button></p>}<Spend free input={ran} /></>}
+        {sos && <><CrisisHelp kind={sos} onGo={sos === 'life' && aboutWork(ran!) && (() => setIsDream(ran!))} />{sos !== 'life' && <p><button type="button" className="dj-inline" onClick={() => setIsDream(ran!)}>{withGo('说的是梦里的事，接着解')}</button></p>}<Spend free input={ran} /></>}
         {heavy0 && <AskFirst key={ran} said={ran!} ask="是梦见的，还是心里的事？" hard="心里的事" other="梦见的，接着解" onOther={asDream} />}
         {english && !sos && !heavy0 && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}

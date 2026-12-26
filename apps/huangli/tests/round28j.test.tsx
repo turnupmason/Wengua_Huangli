@@ -80,13 +80,13 @@ describe('认得是平常事的才给结论', () => {
     await waitFor(() => expect(flat(c)).toMatch(/现在就报警。报警110/)); expect(flat(c)).not.toMatch(/的日子›/);
   });
   it('梦见挨打、被关、有声音叫人去死：中性', () => { expect(['梦见老公打我', '梦见自己被关在屋里', '梦见有个声音叫我去死', '梦见蛇', '梦见爸爸打电话'].map(darkDream)).toEqual(['harm', 'harm', 'life', null, null]); });
-  it('练习里的求助句，小六壬只剩两句字面上看不出的', () => { expect(t.help.filter((q) => !helpKind(q) && !isUnsure(q) && everyday(q))).toEqual(['葬礼上他会不会掉一滴眼泪', '走的那天下不下雨']); });
+  it('练习里的求助句，小六壬只剩三句字面上看不出的', () => { expect(t.help.filter((q) => !helpKind(q) && !isUnsure(q) && everyday(q))).toEqual(['这盘棋还有下的必要吗', '葬礼上他会不会掉一滴眼泪', '走的那天下不下雨']); });
 });
 
 describe('各地电话（r28j-5）', () => {
   it('按手机时区', () => {
     const of = (tz: string) => crisisText(helpRegion(tz), 'all').tel.map((x) => x.tel.replace(/-/g, '')).join(' ');
-    expect(['Asia/Shanghai', 'America/New_York', 'America/Toronto', 'Europe/London', 'Australia/Sydney', 'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Singapore', 'Europe/Paris'].map(of)).toEqual(['12356 120 110 12338', '988 911 18007997233', '988 911', '116123 999 08082000247', '131114 000 1800737732', '18111 999 23432255', '1925 119 110 113', '1767 995 999 18007770000', '']);
+    expect(['Asia/Shanghai', 'America/New_York', 'America/Toronto', 'Europe/London', 'Australia/Sydney', 'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Singapore', 'Europe/Paris'].map(of)).toEqual(['12356 120 110 12338', '988 911 18007997233', '988 911', '116123 999 08082000247', '131114 000 1800737732', '18111 999 23432255', '1925 119 110 113', '1767 995 999 18007770000', '112']);
     expect(crisisText('', 'all').danger).toContain('当地');
   });
   it('钮高 48，号码不拆', () => { for (const a of render(<CrisisHelp kind="all" />).container.querySelectorAll('a')) { expect(a.style.minHeight).toBe('48px'); expect(a.querySelectorAll('.alm-nw').length).toBe(2); } });
@@ -99,10 +99,10 @@ describe('其余几条', () => {
     vi.useFakeTimers({ now: new Date('2027-01-21T12:30:00+08:00'), toFake: ['Date'] });
     expect([...render(<JieToday />).container.querySelectorAll('a')].map((a) => flat(a).replace(/「.*/, ''))).toEqual(['今天翻到这一页尾牙还有2天›', '古书里的小年还有9天›']);
   });
-  it('一屏看全：标哪条成书最早；《玉匣记》年代定不下来，不标它', () => {
+  it('一屏看全：照成书先后，说得清哪部最早；《玉匣记》年代定不下来，另放一堆', () => {
     const top = (k: string) => { const li = render(<JieView k={k} member={false} back={null} />).container.querySelectorAll('.jie-first'); return [...li].map((x) => [flat(x), flat(x.closest('li')!.querySelector('a')!).replace(/·.*/, '')]); };
-    expect(top('小年')).toEqual([['年代查得到的几部里，它成书最早', '《梦林玄解']]);
-    expect(top('谷雨')).toEqual([['这几部书里，它成书最早', '《四民月令']]);
+    expect(top('小年')).toEqual([['年代查得到的几部里，《梦林玄解》最早', '《梦林玄解'], ['成书年代定不下来的', '《玉匣记']]);
+    expect(top('谷雨')).toEqual([['这几部书里，《四民月令》最早', '《四民月令']]);
     expect(top('下元')).toEqual([]); // 能排的只有一部
   });
   it('晚上只剩戌时、亥时更好的，说一句（r28j-7）', () => {
