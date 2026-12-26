@@ -24,7 +24,7 @@ const JIU = T('wojia', '我家九宫格：书桌、床头、动工各在哪一�
 /** 只问书桌的（租房摆家具，不是学生）：进去先说放哪边，考试的日子收起来（r17h-5）。 */
 const DESK = T('wenchang?desk=1', '书桌放哪边');
 const ROOM = [JIU, DESK, FANG, ZUOXIANG];
-const BED = { id: 'anchuang' as EventId, note: '挪床、换床挑哪天' };
+const BED = { id: 'anchuang' as EventId, note: '挪床、换床挑哪天', said: '挪床' };
 export const JIA: Go = { href: '#/today?jia=1', label: '到「我家」填生日' };
 export const TODAY: Go = { href: '#/today', label: '看今日宜忌' };
 const REMIND: Go = { href: '#/tixing?to=moon', label: '前一晚提醒我' };

@@ -3,9 +3,13 @@ import { useState } from 'react';
 import type { Call } from '../domain/callHome';
 import { readAsk } from '../services/homeLine';
 import { callIcs } from '../services/homePlan';
+import { hasNativeBridge } from '../services/platform';
+import { readRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { tidy } from './tidy';
 
+/** 这一通已经设过到点说一声的（App 里开着，网页放进过手机日历），别处不再问（r17j-5）。 */
+export const callSet = (x: Call) => (hasNativeBridge() ? ((r) => !!r.fest || r.call === x.on)(readRemind()) : !!readAsk()[callIcs(x).mark!]);
 export function CallCal({ x, done, had: old = false }: { x: Call; done?: () => void; /** 从前别处记着放过的 */ had?: boolean }) {
   const day = callIcs(x), [had, setHad] = useState(() => old || !!readAsk()[day.mark!]);
   return had ? <p role="status">{tidy('已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p>

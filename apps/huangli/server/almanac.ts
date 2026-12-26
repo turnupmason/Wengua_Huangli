@@ -911,18 +911,18 @@ export const qingOther = (event: EventId, date: string) => (event === 'jiaqu' ? 
 export type TeaserScope = 'full' | 'now' | 'year' | 'month';
 type DayTier = { date: string; tier: ZongTier; /** 「3 部书说可以，没有一部说不好」，scope=month 才给（介绍页首屏、按事看吉日） */ say?: string };
 /** 最近的那天；qm：正逢清明时，下一个不逢俗忌的好日子（没有给空）；late：只有几点能用（同 best.late）。 */
-type NearDay = DayTier & { qm?: string; late?: string; hour?: string; nh?: true; sn?: string; sj?: string };
+type NearDay = DayTier & { qm?: string; late?: string; hour?: string; nh?: true; nhAt?: string; sn?: string; sj?: string };
 /** 逢几样俗忌的，先说处处都讲究的（鬼月），只有闽台通书才避的放后（r11-B6：只取头一样，鬼月就没说）。 */
 const sjName = (c: string[]): string | undefined => ((xs) => xs.find((x) => !/闽台通书/.test(x)) ?? xs[0])(sujiNames(c));
 /** 三娘煞是农历几日；只管婚嫁、订婚。 */
 const snOf = (event: EventId, lunar?: string) => (ruleOf(event) === 'jiaqu' || ruleOf(event) === 'dinghun' ? SANNIANG_DAYS.find((x) => lunar?.endsWith(x)) : undefined);
 /** 点了名的那一天要一起说的：几点后才能用、冲谁、往亡归忌、逢什么俗忌、清明另挑哪天、胎神、按当地钟点差在哪。 */
-type DayMore = DayTier & { late?: string; hour?: string; nh?: true; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string; sj?: string; qm?: string; books?: BestBooks };
+type DayMore = DayTier & { late?: string; hour?: string; nh?: true; /** 都不太合时退到哪一段：「11–13 点」 */ nhAt?: string; chong?: string; wg?: string[]; up?: true; ts?: string; tzDiff?: { bj: ZongTier; hours: string }; sn?: string; sj?: string; qm?: string; books?: BestBooks };
 /** 点了名的那天挑几点（「9–11 点」），和选中那天、前一晚提醒同一处算（D-0042：免费预告也写钟点）；开席、看病、考试不挑。 */
-const hourAt = (event: EventId, date: string, cautions: string[], zhu?: Zhu, couple?: Couple, tz?: Tz): { hour?: string; nh?: true } => {
+const hourAt = (event: EventId, date: string, cautions: string[], zhu?: Zhu, couple?: Couple, tz?: Tz): { hour?: string; nh?: true; nhAt?: string } => {
   if (NO_HOUR.has(event) || ZANG_EV.has(event)) return {};
   const { t, say } = hourUse(event, { cautions }, shichenOf(date, ruleOf(event), zhuFor(event, zhu, couple), couple, tz?.(date) ?? 0, event).hours, couple);
-  return t ? { hour: /（(\S+ 点)/.exec(t)?.[1] ?? t } : (event === 'jiaqu' || /都和新人/.test(say) /* 订婚、过大礼也先说（r11e-2） */) && couple ? { nh: true } /* 白天没有好钟点，定之前就说（r11-B7） */ : {};
+  return t ? { hour: /（(\S+ 点)/.exec(t)?.[1] ?? t } : (event === 'jiaqu' || /都和新人/.test(say) /* 订婚、过大礼也先说（r11e-2） */) && couple ? { nh: true, ...((x) => (x ? { nhAt: x[1] } : {}))(/退一步用\S时（(\S+ 点)/.exec(say)) /* 定了那张卡写的就是这一段（r12j-2） */ } /* 白天没有好钟点，定之前就说（r11-B7） */ : {};
 };
 /** 往后 12 个月有几天、最近的在哪个月。和 eventYear 同一批日子，只算等级与有没有能用的时辰，不拼判语（第十一轮 p35-11：线上要 3–4 秒，时间都在拼用不到的判语）。 */
 const YEAR_MEMO = new Map<string, (DayTier & { sj?: true; jump?: true; qm?: true })[]>();

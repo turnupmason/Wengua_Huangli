@@ -49,13 +49,12 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-prep > * { min-width: 0; }
 :is(.next-prep label, .next-hush, .next-ask > .next-tick) { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }
 .app :is(.next-prep label, .next-hush, .next-tick) > input[type='checkbox'] { font: inherit; margin-top: calc(0.8em - 11px); } /* 方框对着头一行字的中线，折两行、超大字也是（r03） */
+.next-who { display: inline-block; } /* 不跟着划掉 */
 .next-prep input:checked + span { color: var(--mo-3); text-decoration: line-through; }
 .next-steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .next-steps li:first-child { border-top: 0; }
 .next-steps li:has(> a:first-child) { padding-block: 0; } /* 链接自己就 44 高，不再垫上下（39i-排1） */
 .next-few { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
-.next-steps li > .few-go { display: flex; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
-.few-go > time { margin-left: auto; text-align: end; } /* 日期靠右，箭头在最后（r28j-8） */
 .next-steps li > span { display: grid; flex: 1 1 7.5em; min-width: 0; } /* 左边不到十来个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
 .next-steps li > :not(:first-child):is(a, button) { margin-left: auto; }
 .app .next-steps li > button.is-quiet { padding-right: 0; text-align: right; } /* 「改」和「已经出了」右边对齐（L01j-P2） */

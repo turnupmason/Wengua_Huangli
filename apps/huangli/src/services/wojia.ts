@@ -28,7 +28,8 @@ const KEY = 'huangli.wojia';
 export function readWojia(): Record<string, string> | null {
   try { const x: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, string>) : null; } catch { return null; }
 }
-export function putWojia(place?: string, v?: 'zu' | 'own') {
+/** place 是 > 的那条记的是下一回哪天换月（nowMonth 写的），不是一处房子。 */
+export function putWojia(place?: string, v?: string) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...readWojia(), ...(place && v ? { [place]: v } : {}) })); } catch { /* 无痕窗口：只在本页记着 */ }
 }
 /** place：哪一处，没存进「我家」的算「家」。说了是自己的房子，才写哪边动工要避。 */
@@ -62,14 +63,25 @@ export function bedSoon(today: string): { from: string; say: string } | undefine
   const home = homeOf(j, shan, today), ws = [0, 1, 2, 3].map((k) => wojia(home, stepMonth(jieMonthOf(today), k))), w = ws[0].move ? undefined : ws.find((x) => x.move);
   return w && { from: w.a, say: `${md(w.a)}起是${w.move!.who}挪床的好年份，不急的可以等到那时候。` };
 }
-/** 首页「这个月家里」那行（r17i）：只给看过九宫格、说过大门朝哪的；换月那天说换成什么。 */
-export function monthLine(today: string): string {
+/** 这个月和上个月两张图；只给看过九宫格、说过大门朝哪的。 */
+function nowMonth(today: string) {
   const s = loadStore(), j = s.sets[s.cur] ?? {}, shan = homesOf(j)[0]?.shan || lastPicked();
-  if (!readWojia() || !shan) return '';
-  const home = homeOf(j, shan, today), w = wojia(home, jieMonthOf(today)), was = wojia(home, stepMonth(w, -1));
-  const say = (bed: boolean, sit: boolean) => [w.bed && bed ? `头朝${w.bed}睡` : '', sit ? `坐着朝${w.sit}` : ''].filter(Boolean).join('、');
-  const got = w.a === today ? say(w.bed !== was.bed, w.sit !== was.sit) : '';
-  return got ? `今天起换成${got}` : say(true, true);
+  if (!readWojia() || !shan) return;
+  const home = homeOf(j, shan, today), w = wojia(home, jieMonthOf(today)), next = w.a === today ? today : stepMonth(w, 1).a;
+  if (readWojia()!['>'] !== next) putWojia('>', next); // 首页先照它把最上面那一行的地方留出来，换的那天打开不往下跳
+  return { w, was: wojia(home, stepMonth(w, -1)) };
+}
+/** 首页「这个月家里」那行（r17i）。 */
+export function monthLine(today: string): string {
+  const x = nowMonth(today);
+  return x ? [x.w.bed && `头朝${x.w.bed}睡`, `坐着朝${x.w.sit}`].filter(Boolean).join('、') : '';
+}
+/** 换月、换季那天，首页最上面那行：「头换成朝东睡、坐着朝南」（r17j）；不是换的那天、两样都没换的给空。 */
+export function turnLine(today: string): string {
+  const x = nowMonth(today);
+  if (!x || x.w.a !== today) return '';
+  const bed = x.w.bed && x.w.bed !== x.was.bed, sit = x.w.sit !== x.was.sit;
+  return [bed ? `头换成朝${x.w.bed}睡` : '', sit ? `坐着${bed ? '' : '换成'}朝${x.w.sit}` : ''].filter(Boolean).join('、');
 }
 /** 网页放进手机日历：往后一年十二次换月。full：不是会员的只写下个月变什么，再往后的到那天点开看。 */
 export function wojiaDays(home: Home, today: string, full: boolean): IcsDay[] {

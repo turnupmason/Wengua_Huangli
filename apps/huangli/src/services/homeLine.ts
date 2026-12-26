@@ -35,8 +35,12 @@ function put<T>(key: string, k: string, v: T): boolean {
   return true;
 }
 export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(AFTER, dayKey(x), a);
-export const ticked = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
-export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
+/** 存着的原样：两个人的单子，后面跟着「\t哪天」（自己勾的）或「\t对方」。跟账号同步的、搬到新日子的照这份。 */
+export const rawTicks = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
+const plainTick = (t: string) => t.split('\t')[0];
+export const ticked = (x: { name: string; date: string }): string[] => rawTicks(x).map(plainTick);
+/** by：新勾的这几样记上是谁、哪天（r12j 只加一样）；原来记着的不动。不给就照给的原样存。 */
+export const setTicked = (x: { name: string; date: string }, xs: string[], by?: string) => { const old = by ? rawTicks(x) : []; return put(PREP, dayKey(x), xs.map((t) => old.find((o) => plainTick(o) === t) ?? (by ? `${t}\t${by}` : t))); };
 
 /** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
 /** 这回是从手机日历哪条点进来的（「事|日期」）：日历里已经有了，定下这天不再请他放一遍，也不再问过年（r02-X）。 */
@@ -53,10 +57,10 @@ export function fixDay(event: EventId, date: string, name?: string, out?: string
 const isDated = (t: string) => /酒店|场地|司仪|摄影|请帖|亲友|亲戚|外地来的|接亲的|搬家公司|师傅|石匠|墓园|回程的票|票买好|住处|预约|约好人|约十分|先约好|哪天送|几号送|哪天能到|先送到|位子|请假|婚假|挂好号|碰头|告诉|说一声|工人哪天|几点到，两家|先和领导/.test(t);
 /** 换了一天，勾过的跟着过来；跟人家约过日子的那几样去掉勾、记下是哪几样，单子上说一声（N04h-5：原来全没勾了，也没说）。 */
 function carryTicks(old: Coming, now?: Coming): void {
-  const had = ticked(old);
+  const had = rawTicks(old);
   if (!now || !had.length || ticked(now).length) return;
-  const again = had.filter(isDated);
-  setTicked(now, had.filter((t) => !isDated(t)));
+  const again = had.map(plainTick).filter(isDated);
+  setTicked(now, had.filter((t) => !isDated(plainTick(t))));
   put(PREP, dayKey(old), undefined);
   if (again.length) putAsk(`换|${dayKey(now)}`, [old.date, ...again].join('|'));
 }
@@ -276,6 +280,8 @@ export function settle(x: KeptDate, back?: string): boolean {
 /** 「考试出成绩」「面试出结果」那一条。 */
 export const RESULT = /出?(成绩|结果)$/;
 export const putAsk = (id: string, v: string) => { try { localStorage.setItem(NEXT_ASK, JSON.stringify(Object.fromEntries([...Object.entries(readAsk()).filter(([k]) => k !== id), [id, v]].slice(-40)))); } catch { /* 记不下，下次再问一回 */ } window.dispatchEvent(new Event(AFTER_EVT)); };
+/** 九宫格换月那行点过「换好了」的是哪天。 */
+export const TURN = 'wojia';
 /** 换过日子的，手机日历里还留着的旧那天。年后开工、辞职没有事项，记在这里：「旧|叫法|新的那天」（34h-1）。 */
 export const oldDay = (x: { name: string; date: string; event?: EventId }): string | undefined => (x.event ? oldCal(x.event, x.date) : readAsk()[`旧|${x.name}|${x.date}`]) || undefined;
 export const clearOld = (x: { name: string; date: string; event?: EventId }) => (x.event ? clearOldCal(x.event, x.date) : putAsk(`旧|${x.name}|${x.date}`, ''));

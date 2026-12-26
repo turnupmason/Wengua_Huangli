@@ -7,6 +7,7 @@ import { fullSum } from './leafSum';
 import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { handleAlmanacRequest, leafOf } from '../server/almanac';
+import { feedAnswer } from '../server/ical';
 import { EVENT_LIST, type EventId } from '../src/domain/almanacShared';
 import { leafSummary, leafTags, plainZonghe, smallSay } from '../src/domain/plain';
 import { todayShareText } from '../src/domain/share';
@@ -23,6 +24,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.stubGlobal('fetch', vi.fn(async (u: string, init?: RequestInit) => {
     const url = new URL(u, 'http://x');
+    const feed = feedAnswer(url.pathname, url.searchParams); if (feed) return new Response(feed.body, { status: feed.status });
     const a = await handleAlmanacRequest({ method: init?.method ?? 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body ?? 'null')) }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => member });
     return new Response(JSON.stringify(a.body), { status: a.status });
   }));
@@ -163,7 +165,7 @@ describe('J2：凶、大凶日（含正冲本人）不说「日子定了就照�
       else if (/凶/.test(verdict)) {
         expect(T(r, '.leaf-sum') + T(r, '.alm-why-note')).not.toMatch(/照常去/);
       }
-      if (d === '2027-01-05') await waitFor(() => expect(T(r, '.leaf-sum')).toMatch(/白天没有吉时，.+(可以用|钟点[办走])/));
+      if (d === '2027-01-05') await waitFor(() => expect(T(r, '.leaf-sum')).toMatch(/照常走，(几点上路都行|避开 [\d–、]+ 点)/));
       r.unmount();
     }
   }, 90000);
