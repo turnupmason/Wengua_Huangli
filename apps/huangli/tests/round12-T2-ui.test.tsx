@@ -81,12 +81,20 @@ describe('办完以后', () => {
 });
 
 describe('常看', () => {
-  it('没有好时辰的不说「不合适」，和选日子「平，可以签」一致（L01-C）；除夕到初三不推理发、签约（N03-5），出远门照推', async () => {
+  it('没有好时辰的不说「不合适」，和选日子「平，可以签」一致（L01-C）；除夕到初三不推理发、签约（N03-5）', async () => {
     jia({ birth: '1996-08-17' });
+    localStorage.setItem('huangli.often', JSON.stringify(['titou', 'qiyue']));
     const c = page('2027-01-05');
     await until(() => expect(T(c, '.today-often-head')).toMatch(/^最近的一天/) /* 交节那天上面刚说「照原来的时间就行」，标题不叫人改天（r14-7） */);
     await until(() => { const x = T(c, '.today-quick button'); expect(x).not.toMatch(/…/); expect(x).toMatch(/日(上吉|次吉|平)/); });
-    expect(T(c, '.today-quick button').replace(/出远门[^|]*/, '')).not.toMatch(/2月[5-8]日/);
+    expect(T(c, '.today-quick button')).not.toMatch(/2月[5-8]日/);
+  }, 60_000);
+  it('出远门没有好钟点的「平」照常走：写「平」，不写「另挑」，也不说今天都不合适（32i-2）', async () => {
+    jia({ birth: '1996-08-17' });
+    const c = page('2027-01-05');
+    await until(() => expect(T(c, '.today-quick button')).toMatch(/出远门平/));
+    expect(T(c, '.today-often-head')).toMatch(/^今天常看/);
+    expect(T(c, '.today-quick')).not.toMatch(/出远门这天没有合适的时辰/);
   }, 60_000);
   it('考试就是今天：不挂在「都不合适」底下，首句说（N01-7）', async () => {
     picked({ kaoshi: ['2026-12-25'] });

@@ -14,6 +14,7 @@ import { comingDates } from '../src/services/picked';
 import { pickedIcs } from '../src/services/pickedIcs';
 import { roundIcs } from '../src/services/yearRound';
 import { teaserOf } from '../server/almanac';
+import { pickDefaults } from '../src/services/pickArgs';
 import { readFamily } from '../src/services/family';
 import { App } from '../src/ui/App';
 import { setup, tap } from './one-voice/kit';
@@ -70,7 +71,7 @@ describe('同一天同一句', () => {
     expect(onlyNow('qiyue', { date: '2027-03-01' }, '只有 13–15 点能用')).toBe('只有 13–15 点能用');
   });
   it('出远门：没有好钟点、照常走的「平」月历上也标；头一行不又说「照方便的钟点走」又说「只有几点能用」（32i-2）', () => {
-    const t = teaserOf('2027-01', 'chuxing', undefined, '2027-01-15', undefined, undefined, false, '2027-01-15', undefined, 'now');
+    const a = pickDefaults('chuxing', { birth: '1993-06-15', single: true } as never, '2027-01-15'), t = teaserOf('2027-01', 'chuxing', a.couple, '2027-01-15', a.zhu, Object.assign(() => -960, { zone: 'America/Los_Angeles' }), false, '2027-01-15', undefined, 'now');
     expect(t.go?.length).toBeGreaterThan(0);
     for (const d of t.go!) { expect(d.tier).toMatch(/平|吉/); expect(d.date >= '2027-01-15').toBe(true); expect(t.days?.some((x) => x.date === d.date) ?? false).toBe(false); }
     const say = (warn: string[]) => rowSay({ day: { date: '2027-01-23', tier: '平' }, tags: ['这个月能走的，不好不坏，照方便的钟点走'] }, { today: '2027-01-15', month: '2027-01', weekend: () => false, must: true } as unknown as CardOpts, warn);
