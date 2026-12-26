@@ -1,6 +1,7 @@
 /** 典籍各页共用的小件：取不到时怎么说、检索框、篇目地址。 */
 import { type Ctx } from './ToolPage';
 import { useState } from 'react';
+import { heldQ } from '../../domain/held';
 import { FIELDS,     TOOL_FREE,  type DianjiBook,  type DianjiIndex } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import { AlmanacLock } from '../shell';
@@ -40,7 +41,7 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        if (q.trim()) location.hash = `#/dianji/search?q=${encodeURIComponent(q.trim())}`;
+        if (q.trim()) location.hash = `#/dianji/search?${heldQ(q.trim())}`;
         else e.currentTarget.querySelector('input')?.focus(); // 空着点的，把光标放进去
       }}
     >

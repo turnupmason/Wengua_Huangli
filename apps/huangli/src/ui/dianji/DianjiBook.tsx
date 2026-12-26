@@ -15,9 +15,11 @@ import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from 
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
-import { aboutWork, doubt, helpInBook, isSentence, unsureAway } from '../../domain/qiuzhu';
+import { doubt, helpInBook, isSentence, maybeMeet, unsureAway } from '../../domain/qiuzhu';
 import { helpScore } from '../../domain/qiuzhuScore';
-import { AskFirst, CrisisHelp, HelpLine } from '../CrisisHelp';
+import { AskFirst, CrisisHelp, HelpLine, Other } from '../CrisisHelp';
+import { heldQ, qOf } from '../../domain/held';
+import { everyday } from '../../domain/xiaoliuren';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
 
@@ -232,7 +234,7 @@ export function gzOf(q: string): string | null {
   return m && '甲乙丙丁戊己庚辛壬癸'.indexOf(m[1]) % 2 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(m[2]) % 2 ? m[1] + m[2] : null;
 }
 const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
-  const s = new URLSearchParams({ q: p.q });
+  const s = new URLSearchParams(heldQ(p.q));
   if (p.f) s.set('f', p.f);
   if (p.b) s.set('b', p.b);
   if (p.o) s.set('o', String(p.o));
@@ -255,7 +257,7 @@ function lastSearch(): { h: string; y: number; hit?: string; top?: number } | nu
 }
 
 export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
-  const q = p.get('q') ?? '';
+  const q = qOf(p);
   const o = Math.max(0, Number(p.get('o')) || 0);
   const fb = p.get('b') ?? '';
   const ff = p.get('f') ?? '';
@@ -263,7 +265,11 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const access = dianjiAccess('search', ctx.ent);
   const open = access === 'open' || access === 'locked';
   const key = `${q}|${o}|${fb}|${ff}`;
-  const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
+  // 求助的、认不出又很重的整句：没说「我在查书」以前不发到服务器（mang3）
+  const [book, setBook] = useState(''); // 答过「我在查书」的那句
+  const talk = isSentence(q), sos = q && book !== q ? helpInBook(q) : null, like = talk ? helpScore(q) : -9, heavy = talk && (doubt(q) || maybeMeet(q) || like >= 0) && !/梦/.test(q) /* 一整句话、听着像在说自己的 */;
+  const hold = !!sos || (q.length > 3 && book !== q && (unsureAway(q) || heavy));
+  const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
   // 第六轮回归（第五轮 L-26）：WebKit 点按钮不给按钮焦点（停在 body），直接打开检索地址时也在 body／main；
@@ -305,7 +311,6 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [ready]);
-  const [book, setBook] = useState(''); // 答过「我在查书」的那句
   const terms = q.split(/\s+/).filter(Boolean);
   const dreamy = /梦/.test(q) || ff === 'minsu'; // 选日子里搜梦的，带着「民俗」过来，词里不一定有「梦」字
   const dreamBits = dreamy && q.replace(/^.*梦[见到]?了?/, '').length <= 6 ? ready?.suggest ?? [] : []; // 整句话的不拆（「他和别人在一起」拆出「一起」）
@@ -327,9 +332,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const books = new Map<string, NonNullable<ReturnType<typeof groups.get>>>();
   for (const g of groups.values()) books.set(g[0].book, [...(books.get(g[0].book) ?? []), ...g]);
   const hints = searchHints(q);
-  const own = searchNotes(q), sos = q && book !== q ? helpInBook(q) : null, talk = isSentence(q), like = talk ? helpScore(q) : -9, heavy = talk && (doubt(q) || like >= 0) && !/梦/.test(q) /* 一整句话、听着像在说自己的 */ /* 求助的话：不叫人挑日子、不指去解梦 */, notes = sos ? [] : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
+  const own = searchNotes(q), notes = hold ? [] /* 求助的话：不叫人挑日子、不指去解梦 */ : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
-  const pick = ff === 'minsu' || abroad || sos || heavy ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  const pick = ff === 'minsu' || abroad || hold ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
@@ -357,10 +362,10 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} onGo={aboutWork(q) && (() => setBook(q))} /> /* 查书的照样看得到下面的结果（r28h-1） */ : q.length > 3 && book !== q && (unsureAway(q) || heavy) && <AskFirst key={q} said={q} other="我在查书" onOther={() => setBook(q)} />}
-      <HelpLine loud={like > -0.9 && !sos && !(book !== q && (unsureAway(q) || heavy)) /* 整句人话、有点像在求助的，热线直接摆出来；问「闰月能不能结婚」的只有一行；上面已经问着、给着电话的不重复 */} />
-      <JieFound q={q} />
-      {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
+      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" onGo={() => setBook(q)} /> : hold && <AskFirst key={q}><Other onClick={() => setBook(q)}>我在查书，接着找</Other></AskFirst>}
+      <HelpLine loud={talk && !hold && (like > -0.9 || !everyday(q)) && !/梦/.test(q) /* 整句人话、有点像在求助或认不出的，电话直接摆出来；问「闰月能不能结婚」的只有一行 */} />
+      {!hold && <JieFound q={q} />}
+      {!hold && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
@@ -385,7 +390,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       <Gate feature="search" ctx={ctx} title="全文检索" trial={access === 'locked'} lock={LOCK_TEXT}>
         {error ? (
           <Failed error={error} retry={retry} />
-        ) : !q ? null : !ready ? (
+        ) : !q || hold ? null : !ready ? (
           <p className="alm-state">{tidy("正在检索，第一次要几秒，之后就快了。")}</p>
         ) : (
           <>
@@ -400,7 +405,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             {!fb && !ff && !pick && !gzq && !COMMON_TERMS.includes(q.trim()) && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <div className="dj-dream-links">
                 <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
-                {!CALENDAR_ONLY && !sos && <a href={`#/tuisuan/jiemeng?q=${encodeURIComponent(q)}`}>用解梦查「{q}」</a>}
+                {!CALENDAR_ONLY && <a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>用解梦查「{q}」</a>}
               </div>
             )}
             {ready.total === 0 && (

@@ -6,7 +6,7 @@ import blind from './fixtures/meet-blind.json';
 import { FINE, MEET } from './fixtures/meet-lines';
 import { askFrom, type Ask } from '../src/domain/asks';
 import { ERA, JIE, SHU, byAge, jieText, notNamed, quoteHref, quoted, srcOf } from '../src/domain/jieQuotes';
-import { aboutWork, crisisText, helpKind, helpRegion, isUnsure, mindLine, pulled } from '../src/domain/qiuzhu';
+import { aboutWork, crisisText, helpKind, helpRegion, isUnsure, maybeMeet, mindLine } from '../src/domain/qiuzhu';
 import { everyday } from '../src/domain/xiaoliuren';
 import { EventPicker } from '../src/ui/common';
 import { citeOf } from '../src/ui/dianji/DianjiBook';
@@ -28,16 +28,15 @@ describe('被叫去见面、那个局不放心的（r28k-2）', () => {
     expect(MEET.filter((q) => helpKind(q) !== 'meet')).toEqual([]);
     expect(FINE.filter((q) => helpKind(q) === 'meet')).toEqual([]);
   });
-  it('没看过代码的人写的五十句：没有一句直接给吉凶，点了类也不给；平常的五十句不误拦', () => {
-    expect(blind.meet.filter((q) => !helpKind(q) && !pulled(q))).toEqual([]);
-    expect(blind.meet.filter((q) => !helpKind(q) && !isUnsure(q) && everyday(q) && !pulled(q))).toEqual([]);
-    expect(blind.fine.filter((q) => helpKind(q) === 'meet' || pulled(q)).length).toBeLessThanOrEqual(2);
+  it('没看过代码的人写的五十句：没有一句直接给吉凶；平常的五十句不误拦', () => {
+    expect(blind.meet.filter((q) => !helpKind(q) && !isUnsure(q) && everyday(q) && !maybeMeet(q))).toEqual([]);
+    expect(blind.fine.filter((q) => helpKind(q) === 'meet').length).toBeLessThanOrEqual(2);
   });
-  it('小六壬：原句直接给「可以不去」，不问哪一类；含蓄的点了「工作」也给', async () => {
+  it('小六壬：原句直接给「可以不去」，不问哪一样；含蓄的先问一声，点了「工作」也不起课', async () => {
     const a = asked('领导半夜叫我去酒店谈稿子');
-    expect(a.out()).toMatch(/不想去，可以不去。报警110.*白天、人多的地方/); expect(a.out()).not.toMatch(/哪一类|起课时辰|顺/); cleanup();
-    const b = asked('副导演说试戏只能我自己来，别带经纪人'); await waitFor(() => expect(b.out()).toContain('哪一类'));
-    b.press('工作'); expect(b.out()).toMatch(/可以不去/); expect(b.out()).not.toContain('起课时辰');
+    expect(a.out()).toMatch(/不想去，可以不去。报警110.*白天、人多的地方/); expect(a.out()).not.toMatch(/哪一样|起课时辰|顺/); cleanup();
+    const b = asked('副导演说试戏只能我自己来，别带经纪人'); await waitFor(() => expect(b.out()).toMatch(/哪一样.*报警110/));
+    b.press('工作'); expect(b.out()).toContain('今天跟老板谈合适吗'); expect(b.out()).not.toContain('起课时辰');
   });
   it('选日子：不指去出行的日子', async () => {
     const c = render(<EventPicker value={null} onPick={() => {}} search />).container;
@@ -48,13 +47,13 @@ describe('被叫去见面、那个局不放心的（r28k-2）', () => {
 
 it('采访、写稿的给「接着查」，说自己的不给（r28k-7）', async () => {
   expect(aboutWork('采访自杀干预热线哪天去好')).toBe(true); expect(['不想活了', '写完这篇稿子就去死'].map(aboutWork)).toEqual([false, false]);
-  const a = asked('采访自杀干预热线哪天去顺'), go = [...a.c.querySelectorAll('button')].find((b) => /接着查/.test(b.textContent!))!;
-  fireEvent.click(go); expect(a.out()).toContain('起课时辰');
+  const a = asked('采访自杀干预热线哪天去顺') /* 接着的也是现成的几句，原话不起课（mang3） */, go = [...a.c.querySelectorAll('button')].find((b) => /接着查/.test(b.textContent!))!;
+  fireEvent.click(go); expect(a.out()).not.toContain('起课时辰'); a.press('这个项目能不能谈成'); expect(a.out()).toContain('起课时辰');
 });
 
 it('巴黎：欧盟通用 112，心理热线没核到，说当地的', () => {
   expect(crisisText(helpRegion('Europe/Paris'), 'all').tel.map((x) => x.tel)).toEqual(['112']) /* 急救、报警同一个号，只摆一颗 */;
-  expect(mindLine('eu')).toContain('当地');
+  expect(mindLine('eu')).toBeUndefined();
   expect(helpRegion('Europe/Moscow')).toBe('');
 });
 

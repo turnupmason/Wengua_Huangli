@@ -142,9 +142,9 @@ describe('小六壬先看问法（复走退回 r21-7）', () => {
   const daan = ['01:00', '03:00', '05:00', '07:00', '09:00', '11:00'].find((t) => { const l = lunarOf('2026-12-22', t); return xiaoliuren(l.month, l.day, l.zhi).gong.name === '大安'; })!;
   it('「要不要回他消息」得大安：答能不能做，不答人还没出门；有一条能照做的', () => {
     const { ans, todo } = ask('要不要回他消息', daan);
-    expect(ans).toContain('大安：可以，稳着来');
+    expect(ans).toContain('大安：偏稳，不用赶');
     expect(ans).not.toMatch(/出门|动静/);
-    expect(todo).toEqual([expect.stringContaining('照你原来想的做'), expect.stringContaining('照实际情况拿主意')]);
+    expect(todo).toEqual([expect.stringContaining('拿不准的先问问人'), expect.stringContaining('照实际情况拿主意')]);
   });
   it('分不出类的说这一宫的大意；挑哪天的带去选日子', () => {
     expect(ask('今天运气怎么样', daan).ans).toContain('大安：平稳，照常就好');

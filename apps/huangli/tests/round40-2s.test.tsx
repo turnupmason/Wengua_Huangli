@@ -11,6 +11,7 @@ import { handleAlmanacRequest } from '../server/almanac';
 import { handleKnowledgeRequest } from '../server/knowledge';
 import { EVENT_LIST, HIDDEN_EVENTS, type EventId } from '../src/domain/almanacShared';
 import { EVENT_TERMS, searchEvents, type EventSearch } from '../src/domain/eventSearch';
+import { heldQ } from '../src/domain/held';
 import { dayIn } from '../src/domain/searchCommon';
 import { addDays, isTianshe, lunarMD, md, nextDays, nextLeap, nextLunarDay, nextTerm, TERMS } from '../src/domain/searchDays';
 import { DREAM_KEYS, dreamKey } from '../src/domain/searchDream';
@@ -63,7 +64,7 @@ describe('说到梦的先答梦（r21h-2，C1）', () => {
       expect(r.none, q).not.toMatch(VAGUE);
     }
     for (const q of WHO) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真/); expect(hrefs(r)[0], q).toContain(encodeURIComponent('想梦')); }
-    for (const q of THING) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/不用挑日子/); expect(hrefs(r), q).toEqual([`#/tuisuan/jiemeng?q=${encodeURIComponent(/夢/.test(q) ? '梦见搬家' : q)}`]); }
+    for (const q of THING) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/不用挑日子/); expect(hrefs(r), q).toEqual([`#/tuisuan/jiemeng?${heldQ(/夢/.test(q) ? '梦见搬家' : q)}`]); }
     for (const q of BAD) expect(searchEvents(q, NOW).none, q).toMatch(/不是什么兆头.*去看看医生/);
   });
   it('「梦想」「圆梦」「红楼梦」不是做梦；想开始的事说今天就行', () => {
