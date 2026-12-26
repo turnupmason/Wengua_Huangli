@@ -34,3 +34,8 @@ it('「今天还能用」那行：括号前补的半格放在前一块里面，�
   expect(t).toMatch(/<span className="alm-nw">\{l\}\{squeeze\(body\)\}\{pad\}<\/span>/);
   expect(t).not.toMatch(/\{h && <span className="zw zh" \/>\}/);
 });
+it('五套真 iPhone 走查（2026-12-25）的几处根子：下拉框的长句不把整页撑宽；样单那行字号不等 keep.css；电话后的「（」补半格、不压号码', () => {
+  expect(css('app.css')).toMatch(/select:not\(\[multiple\]\) \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/);
+  expect(css('ui/pro.css')).toMatch(/\.pro-page button\.keep-line \{[^}]*font: var\(--fs-md\)/);
+  expect(css('ui/ProView.tsx')).toMatch(/v\.phone!\.includes\('（'\) && <span className="zw zh" \/>/);
+});

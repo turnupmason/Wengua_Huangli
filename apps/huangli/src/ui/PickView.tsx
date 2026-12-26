@@ -1970,7 +1970,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const third = zqDeath && zqDeath <= todayStr && shiftDay(zqDeath, 9) >= todayStr ? shiftDay(zqDeath, 2) : '';
   // D-0039 第 7 条：丧事不拿「开通」当答案，会员入口只在页尾留一行小字
   const sangNotice = SANG.has(event) && entitlement === 'free' && (
-    <p className="alm-src pick-sang-foot">想看每天的依据和时辰，可以<button type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>。{trialNote(hasNativeBridge())}</p>
+    <p className="alm-src pick-sang-foot">{tidy(['想看每天的依据和时辰，可以', <button key="j" type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>, `。${trialNote(hasNativeBridge())}`])}</p>
   );
 
   // 这个月没有好日子的：最近哪天、这个月就要办哪天，结论卡都说了，月历上不再说一遍；整年、整月犯忌的原因卡里没有，照说

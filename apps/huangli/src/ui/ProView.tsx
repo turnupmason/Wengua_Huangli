@@ -1075,7 +1075,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
                       <select aria-label={`${k === 'bride' ? '女方' : '男方'}生年（选填）`} value={c.couple?.[gzKey] ?? ''} disabled={!z} onChange={(e) => set({ couple: { ...cp, [gzKey]: e.target.value } })}>
                         <option value="">不填</option>
                         {/* 按出生年排、年份写在前面（第四轮 G-55：只看干支容易点错） */}
-                        {z && [...GZ_OF[z]].sort((a, b) => fromThirty(a) - fromThirty(b)).map((gz) => <option key={gz} value={gz}>{(home ? adultYear(gz) : [...new Set([adultYear(gz), ...gzYears(gz).reverse().map(String)])].filter(Boolean).join('、')) || '—'} 年生（{gz}年）</option>)}
+                        {z && [...GZ_OF[z]].sort((a, b) => fromThirty(a) - fromThirty(b)).map((gz) => <option key={gz} value={gz}>{(home ? adultYear(gz) : [...new Set([adultYear(gz), ...gzYears(gz).reverse().map(String)])].filter(Boolean).join('、')) || '—'} {gz}</option>)}
                       </select>
                     </label>
                   </div>
@@ -2780,7 +2780,7 @@ export function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle
           <p className="ps-office">{tidyUser(v.office)}</p>
           <h1><span className="alm-nw">{title}</span>{kind === 'master' && <><wbr /><span className="alm-nw">（核对单）</span></>}</h1>
           {/* 第三十三批 4：「致某某」自己一行，后面一块一块排，折行只在块与块之间（原来「新郎属狗（戊戌年／生）」折在括号里） */}
-          {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{tidyUser(x)}</span></Fragment>)}</p>}
+          {meta && <p className="ps-meta ps-parts">{metas.map((x, k) => <Fragment key={x}>{k ? (/^致 /.test(metas[k - 1]) ? ' ' : '　') : ''}<span className={/^致 /.test(x) ? 'ps-to' : undefined}>{/^致 /.test(x) ? tidyUserWords(x) : tidyUser(x)}</span></Fragment>)}</p>}
           {sequence && <p className="ps-meta">{tidy(sequence)}</p>}
           {fenjinLine}
         </header>
@@ -2929,7 +2929,7 @@ export function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle
                   {(kind === 'client' ? dayOf(it) : [chongLine(it.date), jieText(it.date) && bjLocal(jieText(it.date), it.date, zone)].filter(Boolean)).map((x) => <p key={x}>{tidy(x)}</p>)}
                 </td>
                 <td data-k="时辰">
-                  {((t) => (kind === 'client' && t.length <= 16 ? endR(t) /* 靠右排：末尾的括号贴着边 */ : cutNw(t)))(hourCell(it, kind === 'master')) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
+                  {((t) => (kind === 'client' && t.length <= 16 ? endR(t) /* 靠右排：末尾的括号贴着边 */ : /（/.test(t) ? cutNw(t) : tidyUserWords(t) /* 师傅自己写的一句话：词不从中间折（「得怎｜么样」） */))(hourCell(it, kind === 'master')) /* 第十一轮 r20-13、r27-11：逗号后也能换行，时辰列收窄；「这天 7–21 点的时辰都一般……」这类长句照常折行，不冲出表格 */ /* 「巳时」「（9–11 点）」各自不断，曾断成「（9–11／点）」 */}
                   {/* 第四轮 G-39：时辰的等级与原因（相害、相刑、交节前等）印在核对单上 */}
                   {kind === 'master' && it.hourNote && <p className="ps-small">{tidy(it.hourNote)}</p>}
                 </td>
@@ -2961,7 +2961,7 @@ export function PrintSheet({ sample = false, c: draft, v, kind, onClose, onStyle
               {/* 家用版客户单不印择日师、盖章处；核对单写经办人（第四轮 G-05） */}
               {!v.home ? <p className="ps-by">择日师：{tidyUser(v.master)}{kind === 'client' && <span className="ps-line">签名</span>}</p> : kind === 'master' && v.master && <p>谁排的：{tidyUser(v.master)}</p>}
               {/* 第三十批 7-14：馆址、电话各成一块，电话号码不从中间折（「000-0000-000／0 转 1234」） */}
-              {kind === 'client' && (v.addr || v.phone) && <p className="ps-small ps-address">{v.addr && <span>馆址：{tidyUser(v.addr)}</span>} {v.phone && <span>电话：{v.phone.split(/(?=（)/).map((x) => <span key={x} style={{ display: 'inline-block', marginLeft: x[0] === '（' ? '-.5em' : undefined }}>{x[0] === '（' ? x : tidyUser(x)}</span>)}</span>}</p>}
+              {kind === 'client' && (v.addr || v.phone) && <p className="ps-small ps-address">{v.addr && <span>馆址：{tidyUser(v.addr)}</span>} {v.phone && <span>电话：{v.phone.split(/(?=（)/).map((x) => <span key={x} style={{ display: 'inline-block', marginLeft: x[0] === '（' ? '-.5em' : undefined }}>{x[0] === '（' ? x : tidyUser(x)}{x[0] !== '（' && v.phone!.includes('（') && <span className="zw zh" />}{/* 括号收掉的半格补在号码末尾：同一行不压号码，折下去顶到左边线 */}</span>)}</span>}</p>}
               {kind === 'client' && <p className="ps-date">{tidy(running)}</p>}
             </div>
             {kind === 'client' && !v.home && <span className="ps-seal" role="img" aria-label="盖章处">印</span>}

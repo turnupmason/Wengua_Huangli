@@ -692,7 +692,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 
 /* iOS WebKit：空的日期、时刻框什么都不显示，像一块坏掉的空白——补上与 Chrome 一致的日历／钟表图标（桌面 Safari、Chrome 有自己的，不动）；表单里的 background 简写特异性更高，所以用 !important */
 @supports (-webkit-touch-callout: none) {
-  .app input:is([type='date'], [type='time']) { padding-right: 40px !important; background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 18px !important; }
+  .app input:is([type='date'], [type='time']) { padding-right: 35px !important; background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 18px !important; }
   .app input[type='date'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665f52' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") !important; }
   .app input[type='time'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665f52' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") !important; }
   @media (prefers-color-scheme: dark) {

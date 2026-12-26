@@ -16,7 +16,7 @@ const measure = (HERO) => {
         for (const s of seg.segment(t)) if (s.isWordLike && s.segment.length > 1 && s.segment.length <= 4 && /^\p{Script=Han}+$/u.test(s.segment)) for (let k = 1; k < s.segment.length; k++) inside.add(s.index + k);
         if (!inside.size) continue;
         for (let i = 0; i < t.length; i++) {
-          rg.setStart(n, i); rg.setEnd(n, i + 1); const c = rg.getBoundingClientRect(); if (!c.width) continue;
+          rg.setStart(n, i); rg.setEnd(n, i + 1); const c = [...rg.getClientRects()].filter((q) => q.width > 0 && q.height > 0).pop(); if (!c) continue; // 末一个框：iPhone 的 Safari 把一行头一个字连上一行末尾一起量（同 line-start.cjs）
           if (prev && c.top - prev.top > fs * 0.6 && inside.has(i)) {
             let blk = el; while (blk && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement;
             out.push({ w: t.slice(Math.max(0, i - 2), i) + '｜' + t.slice(i, i + 2), blk: blk.tagName.toLowerCase() + '.' + String(blk.className).split(' ')[0], hero: (!el.closest('small') && HERO.find((h) => el.closest(h))) || (big ? `${Math.round(fs)}px` : '') });

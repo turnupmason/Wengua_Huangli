@@ -128,7 +128,7 @@ it('没有好钟点怎么算：只剩「平」的算；签约只剩 7–9 点（
 
 describe('填资料（主线补充 2、3）', () => {
   it('属狗的先看到 1994、2006、1982，1958 和 2018 排最后；替客户出的同一格里也是大人的年份在前', async () => {
-    const years = async (home: boolean) => { const p = await open(base('marriage', ['jiaqu'], { home, couple: { groom: '戌', bride: '' } }), `生年${home}`); return [...p.el.querySelector('#pro-groom')!.closest('.pro-pair')!.querySelectorAll('select')[1].options].slice(1).map((o) => o.textContent!.replace(/ 年生.*/, '')); };
+    const years = async (home: boolean) => { const p = await open(base('marriage', ['jiaqu'], { home, couple: { groom: '戌', bride: '' } }), `生年${home}`); return [...p.el.querySelector('#pro-groom')!.closest('.pro-pair')!.querySelectorAll('select')[1].options].slice(1).map((o) => o.textContent!.replace(/ [甲乙丙丁戊己庚辛壬癸]\S$/, '')); };
     expect(await years(true)).toEqual(['1994', '2006', '1982', '1970', '1958']);
     expect(await years(false)).toEqual(['1994、1934', '2006、1946', '1982', '1970', '1958、2018']);
   });
