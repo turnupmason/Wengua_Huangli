@@ -18,8 +18,8 @@ describe('剩下的小毛病', () => {
   });
   it('去提醒页看过、没开的，那一行留着，回来还找得到（r26h 改掉 N29e-4：原来藏一个月，回来以为没了）', async () => {
     const ls = (d: string) => ({ 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1996-08-12' }] }), 'huangli.askremind.v1': JSON.stringify({ see: d }) });
-    expect((await see('#/today', { ls: ls('2026-12-20') })).txt).toContain('想每天早上或晚上看一眼');
-    expect((await see('#/today', { ls: ls('2026-11-20') })).txt).toContain('想每天早上或晚上看一眼');
+    expect((await see('#/today', { ls: ls('2026-12-20') })).txt).toContain('每天早上或晚上，提醒我看一句');
+    expect((await see('#/today', { ls: ls('2026-11-20') })).txt).toContain('每天早上或晚上，提醒我看一句');
   }, 60000);
   it('「明天只看不买」一屏只说一遍；不宜出远门那天「平常出门照常」也只说一遍（31d-4）', async () => {
     const ls = { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '2003-06-18', single: true }] }) };

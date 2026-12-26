@@ -46,7 +46,7 @@ describe('跑长途避：盘、文字、「非办不可就挑」只有一份名�
       const hours = todayZiliao(d).hours;
       const far = farAvoid(hours);
       const r = render(<HourClock hours={hours} far={new Set(far)} caption="" />);
-      const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => li.querySelector('.is-far')).map((li) => li.querySelector('b')!.textContent![0]);
+      const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => /跑长途避开/.test(li.textContent!)).map((li) => li.querySelector('b')!.textContent![0]);
       cleanup();
       const row = zhis(farRowSay(far).replace(/(\S)、(?=\S+时)/g, '$1时、'));
       if (clock.join() !== row.join()) off.push(`${d} 盘${clock} 文字${row}`);
@@ -65,7 +65,7 @@ describe('跑长途避：盘、文字、「非办不可就挑」只有一份名�
     const r = page(d);
     await waitFor(() => expect(r.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
     await waitFor(() => expect(T(r, '.today-hours')).toMatch(/出远门.*避开[子丑寅卯辰巳午未申酉戌亥]/), { timeout: 8000 });
-    const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => li.querySelector('.is-far')).map((li) => li.querySelector('b')!.textContent![0]);
+    const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => /跑长途避开/.test(li.textContent!)).map((li) => li.querySelector('b')!.textContent![0]);
     const dd = [...r.container.querySelectorAll('.today-hours dl > div')];
     const row = (dt: RegExp) => dd.filter((x) => dt.test(x.querySelector('dt')!.textContent!)).map((x) => x.querySelector('dd')!.textContent!).join('');
     expect(zhis(/避开(.*?)，标/.exec(row(/出远门/))?.[1] ?? '')).toEqual(clock); // 第三十三批：行头已写「出远门」，那句不再重复「出远门的，」

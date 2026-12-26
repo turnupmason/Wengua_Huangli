@@ -494,7 +494,7 @@ describe('装修那条线（N24g-1、N24g-2、N24g-6）', () => {
       act: async (c) => {
         first = [c.querySelector('.today-picked')!.textContent!];
         await openLine(c); t = c.querySelector('.next-more')!.textContent!;
-        expect([...c.querySelectorAll('.next-more button')].filter((b) => b.textContent === '改日子').length).toBe(4);
+        expect([...c.querySelectorAll('.next-more button')].filter((b) => /^改日子/.test(b.textContent ?? '')).length).toBe(4);
         await tap(/^验过了$/)(c); await settle(c);
         first.push(c.querySelector('.today-picked')?.textContent ?? '', c.querySelector('.next-more')!.textContent!);
       },

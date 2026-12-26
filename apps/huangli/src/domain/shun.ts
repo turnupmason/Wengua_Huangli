@@ -68,7 +68,7 @@ const full = (name: string) => (name.startsWith('黄历') ? name : `黄历${name
 /** 点进去看什么：标题跟着里头那句走（L02-L）。 */
 export function shunTitle(all: Shuns, zhi = ''): string {
   const xs = recs(all), s = sideOf(xs, zhi);
-  if (xs.length < FIRST) return `满 ${FIRST} 天先看一眼`;
+  if (xs.length < FIRST) return `满 ${HALF} 天，和黄历说的对一对`;
   if (!s) return '看你的规律';
   return xs.length >= ENOUGH && Math.min(s.on.length, s.off.length) >= SIDE ? '看黄历说的准不准' : `${full(s.name)}那几天，你过得怎样`;
 }
@@ -83,13 +83,14 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const xs = recs(all), n = xs.length;
   if (!n) return [];
   const gap = (s: Side) => (count(s.on, 1) / s.on.length - count(s.off, 1) / s.off.length) * (s.good ? 1 : -1);
-  const more = n < FIRST ? `再记 ${FIRST - n} 天，先给你看一眼。` : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? `天数还少，准不准先不下结论，记到 ${ENOUGH} 天再对一次。` : '';
+  const more = n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` /* 对外只说「满 7 天」这一个数（026-1） */ : n < ENOUGH ? '天数还少，准不准先不下结论，接着记。' : '';
   if (n < FIRST) return [`记了 ${n} 天。${more}`];
   const out: string[] = [];
   const s = sideOf(xs, zhi);
   const lack = SIDE - Math.min(s?.on.length ?? 0, s?.off.length ?? 0);
   const bad = xs.filter(saidNo);
-  if (!s) out.push(n >= HALF ? '这些天黄历没说哪天特别好，对不出准不准。' : '这几天黄历没说哪天特别好。');
+  const sum = `记了 ${n} 天：${tally(xs)}。`;
+  if (!s) out.push(sum, n >= HALF ? '这些天黄历没说哪天特别好，对不出准不准。' : '这几天黄历没说哪天特别好。'); // 头条先用自己记的数说话（026-1：记满 45 天，头一句是「对不出准不准」）
   else if (n < HALF) out.push(dayByDay(s));
   else out.push(`${n < ENOUGH && s.on.length > 1 && s.off.length > 1 ? ((d) => (d >= 0.3 ? '目前看，对得上一些：' : d > -0.3 ? '目前还看不出差别：' : '目前看，和说的不太一样：'))(gap(s)) : '' /* 先给一句话（L02f-2） */}${full(s.name)} ${s.on.length} 天，${got(s.on)}${s.off.length ? `；别的日子 ${s.off.length} 天，${got(s.off)}` : ''}。`);
   if (n >= ENOUGH && s) {
@@ -100,7 +101,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
       out.unshift(d >= 0.3 ? '对得上，对你说得挺准。' : d >= 0.15 ? '大致对得上。' : d > -0.15 ? '两边差不多，说不上准不准。' : '和说的反过来，对你说得不准。');
     }
   }
-  out.push(`记了 ${n} 天：${tally(xs)}。`);
+  if (s) out.push(sum);
   if (bad.length) out.push(`黄历叫大事另挑日子的 ${bad.length} 天，${count(bad, -1) ? `你不顺 ${count(bad, -1)} 天` : '没有不顺'}${bad.length < 5 ? `：${bad.map((x, i) => md(x.d).slice(i && x.d.slice(0, 7) === bad[i - 1].d.slice(0, 7) ? md(x.d).indexOf('月') + 1 : 0)).join('、')}` : '' /* 哪几天写在末了（35h-7），不把「没有不顺」挤到单独一行（05i-5） */}。`); // 也是黄历说过的（N34g-4）
   const lost = n - (s ? s.on.length + s.off.length : n);
   if (n >= HALF && s && lost > 0) out.push(`另有 ${lost} 天是没填生日时记的，没算进来。`);

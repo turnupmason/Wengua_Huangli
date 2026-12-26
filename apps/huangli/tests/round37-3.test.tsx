@@ -166,7 +166,7 @@ describe('神诞与斋日', () => {
     expect(titleOf('太上老君圣诞，诵《感应篇》一遍，有十千万功德。精忠岳元帅圣诞。', '岳飞')).toBe('精忠岳元帅圣诞');
     expect(titleOf('增福财神圣诞。', '财神')).toBe('增福财神圣诞');
   });
-  it('网页里点「提醒我」：到提醒页勾着的就是刚才要的那一样，不是「每天一句」', async () => {
+  it('网页里点「提醒我」：到提醒页勾着的就是刚才要的那一样，不是「每天宜什」', async () => {
     const boxes = () => Object.fromEntries([...document.querySelectorAll<HTMLInputElement>('.remind-feeds input')].map((x) => [x.parentElement!.textContent!.slice(0, 4), x.checked]));
     const url = () => decodeURIComponent(document.querySelector<HTMLInputElement>('input[aria-label="订阅地址"]')!.value);
     let c = await find('2026-12-24', '关公');
@@ -183,7 +183,7 @@ describe('神诞与斋日', () => {
     expect(location.hash).toBe('#/tixing?to=moon'); expect(readRemind().moon).toBe(true);
     cleanup(); render(<RemindView />);
     await waitFor(() => expect(document.querySelector('.remind-feeds')).toBeTruthy());
-    expect(boxes()).toMatchObject({ '初一、十': true, 每天一句: false });
+    expect(boxes()).toMatchObject({ '初一、十': true, 每天宜什: false });
     expect(url()).toMatch(/[?&]k=moon(&|$)/);
   }, 30000);
   it('「提醒我」「加到日历」各占一行', () => {

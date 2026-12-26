@@ -172,7 +172,6 @@
 .alm-cell b { display: grid; place-items: center; width: min(1.875rem, 100%); height: 1.875rem; border-radius: 50%; font: 600 var(--fs-xl)/1 var(--hd); font-variant-numeric: lining-nums; }
 .alm-cell small { max-width: 100%; overflow: hidden; white-space: nowrap; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
 .alm-cell small.is-fest { color: var(--zhu); font-weight: 600; }
-.alm-list small .is-ygj { color: var(--xiong); font-weight: 600; }
 .alm-cell small.is-jq { color: var(--jin); font-weight: 600; }
 .alm-cell small.is-month { color: var(--mo-2); font-weight: 600; }
 .alm-own { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--mo); transform: rotate(45deg); }
@@ -451,7 +450,7 @@
 .alm-year-wk button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .alm-year-wk small { color: var(--mo-3); font-size: var(--fs-sm); }
 /* 杨公忌红字：比 .alm-list .t b 更具体，不被盖掉（F-22） */
-.alm-list .t small b.is-ygj { display: inline; color: var(--xiong); font: 600 var(--fs-md)/1.6 var(--sn); }
+.alm-list .t small b.is-ygj { display: inline; color: inherit; font: inherit; } /* 只是「平」，不用红粗字（011-4） */
 /* 锁卡正文左对齐（D-12）；价格一行同样左对齐，正文不再只在标点处断行（第四轮 D-24） */
 .alm-lock-text, .alm-lock-price { text-align: left; word-break: normal; }
 /* 桌面：左栏不再固定高度、栏内滚动（F-14：最吉卡、候选、全年被切掉，又没有滚动条） */

@@ -146,13 +146,21 @@ describe('iPhone 的 Safari 只说一次', () => {
       v.unmount(); render(<KeepTip />);
       act(() => { vi.advanceTimersByTime(9000); });
       expect(document.querySelector('.keep-tip')).toBeNull();
-      // 停在今日页顶上的，让他先把第一屏看完：往下翻了、或过了二十秒才说
-      cleanup(); localStorage.removeItem('huangli.keep.told'); location.hash = '#/today'; render(<KeepTip />);
-      act(() => { vi.advanceTimersByTime(12000); });
+      // 以前存过、只是打开来看的：不出（浮条原来每一页都盖着结论，2026-12-25 三份看图单子）
+      cleanup(); localStorage.removeItem('huangli.keep.told'); render(<KeepTip />);
+      act(() => { vi.advanceTimersByTime(30000); });
       expect(document.querySelector('.keep-tip')).toBeNull();
+      // 在看结论、读书、办丧事的页上存的，在今日页顶上存的：也不出；往下翻了、换到别处才说，几秒自己收
+      for (const h of ['#/tuisuan/zuoqi', '#/dianji/book?b=B013', '#/pick?e=anzang', '#/today']) {
+        location.hash = h; set('huangli.picked.v1', { banjia: '2027-01-03', titou: '2027-01-04' });
+        act(() => { vi.advanceTimersByTime(12000); });
+        expect([h, document.querySelector('.keep-tip')]).toEqual([h, null]);
+      }
       Object.defineProperty(window, 'scrollY', { value: 300, configurable: true });
-      act(() => { vi.advanceTimersByTime(3100); });
+      act(() => { vi.advanceTimersByTime(6100); });
       expect(document.querySelector('.keep-tip')).not.toBeNull();
+      act(() => { vi.advanceTimersByTime(7500); });
+      expect(document.querySelector('.keep-tip')).toBeNull();
       Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
       for (const x of ['Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36', IPHONE + ' MicroMessenger/8.0', IPHONE.replace('Version/26.0', 'CriOS/140')]) {
         cleanup(); vi.restoreAllMocks(); ua(x); localStorage.removeItem('huangli.keep.told'); render(<KeepTip />);

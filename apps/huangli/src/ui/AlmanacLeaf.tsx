@@ -592,7 +592,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
               const lead = said ? noJob(home, leadLine(brief && underDate && said.rest ? { ...said, say: said.rest } : underDate && day === '今天' ? { ...said, say: said.say.replace(/^今天有件你记下的事，/, '') } /* 顶上那行刚说过（10i-2） */ : said, f, yiList.filter((x) => !tsOff.includes(x)), tg, day, { night: ng, home, fest: fest || undefined, h: date === nowClock().day ? nowClock().h : undefined, gone: yiTier?.gone, cut: yiTier?.cut, told: tags.some((t) => /^逢|破日/.test(t.text)) })) : '';
               if (talks && !said && !Ls.error) return <p className="leaf-sum is-mid is-wait" role="status">{tidy(`正在看${day}怎么样…`)}{WAIT2}</p>;
               const hair = !!brief && day === '今天' && lead.endsWith('理发改天。'), ask = day === '今天' && /吗？$/.test(lead) ? home?.days.find((x) => x.date === date && !x.sang) : undefined;
-              const mineSay = !!said && (!!said.own || !!home?.yue?.(date) || nian), own = mineSay || !!said?.k, asked = sumWhy ? whyAsk(f.lunarLabel, f.jieqi, /明日(.+?)）/.exec(f.ji.join('|'))?.[1], f.jianchu, { y: f.yearGanzhi, m: f.monthGanzhi }) : undefined;
+              const mineSay = !!said && (!!said.own || !!home?.yue?.(date) || nian), own = mineSay /* 头一句说的是自己定的事才写「今天日子怎样」，别的都叫「为什么」（001-1） */, asked = sumWhy ? whyAsk(f.lunarLabel, f.jieqi, /明日(.+?)）/.exec(f.ji.join('|'))?.[1], f.jianchu, { y: f.yearGanzhi, m: f.monthGanzhi }) : undefined;
               const nc = event === 'jiaqu' && needCouple; // 没选新人生肖：头一句说要选，通用说法降成小字
               // 「不算吉日，但宜……」不用绿色（第四轮 H-28：颜色像在说好）
               return (
@@ -758,8 +758,7 @@ function MineLine({ tail = [], f, mine, who, detail, hit, day, skip, noChong, wh
     // 第二次回归 H-34：同一个次序（plain.ts yiOrder），「定磉立柱础」这类工序术语不打头
     // 第八轮二 today#8（N2）：和顶上「通用宜里的做寿材」同一个叫法（showLabel），不一处「做寿材」一处「合寿木」
     if (!all && xs.length > 4) return `${exampleOf(xs).map(showLabel).join('、')}等 ${xs.length} 项`;
-    const farm = xs.filter((x) => FARM.has(x));
-    return farm.length && farm.length < xs.length ? `${xs.filter((x) => !FARM.has(x)).map(showLabel).join('、')}；农事、畜牧：${farm.map(showLabel).join('、')}` : xs.map(showLabel).join('、');
+    return [...xs.filter((x) => !FARM.has(x)), ...xs.filter((x) => FARM.has(x))].map(showLabel).join('、');
   };
   // 第八轮 D5（k9）：句中举例不夹「农事、畜牧：」分组名
   const plainList = (xs: string[]) => (xs.length > 4 ? /* 展开以后前一句已列全，说原因时不再列第二遍 */ `${exampleOf(xs).map(showLabel).join('、')}等 ${xs.length} 项` : xs.map(showLabel).join('、'));
@@ -809,7 +808,8 @@ function MineLine({ tail = [], f, mine, who, detail, hit, day, skip, noChong, wh
           <>
             对{whoSay}来说，
             {/* fix16 A05：宜栏里的那几项上面已标出、已数过，这里不再列一遍、数一遍；只列宜栏以外另外不合的 */}
-            {clash.length > 0 && <>{listNw(clash)}就不太合适</>}{clash.length > 0 && lessX.length > 0 && '；'}{lessX.length > 0 && <>{clash.length ? '也' : ''}不太适合{listNw(lessX)}</>}{flats.length > 0 && <>{(clash.length > 0 || lessX.length > 0) && '；'}{listNw(flats)}{tidy('只算「平」，可考虑。')}</>}{flats.length ? '' : '。'}
+            {/* 分两句各起头：原来「不太适合甲；农事、畜牧：乙；丙等 5 项只算平」，分不清谁不宜、谁算平（003-2） */}
+            {clash.length + lessX.length > 0 && <>不太适合：{listNw([...clash, ...lessX])}。</>}{flats.length > 0 && <>{tidy('只算「平」：')}{listNw(flats)}。</>}
             {/* 第五轮 H-17：先说为什么（和谁的出生年、房子朝向不合） */}
             {/* 第六轮 F-10：整年朝向的讲究先说对这件事有没有影响，再说术语 */}
             {/* 第六轮回归 H-32：今日页冲不冲那一行已说正冲、最要避开的，这里不再说第三遍 */}

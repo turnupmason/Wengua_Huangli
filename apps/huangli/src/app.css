@@ -1,7 +1,7 @@
 /* scripts/build-ui-fonts.py 从同款思源宋体提取常用字。未收录的字由完整字库补齐。 */
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ui-400.woff2') format('woff2'); }
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/ui-600.woff2') format('woff2'); }
-@font-face { font-family: 'Wengua Date'; font-weight: 900; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+20, U+30-39, U+5B9C, U+5FCC; } /* 大日期、宜忌两个印 */
+@font-face { font-family: 'Wengua Date'; font-weight: 900; font-display: swap; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+20, U+30-39, U+5B9C, U+5FCC; } /* 大日期、宜忌两个印 */
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
 :root { --app-safe-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px)); }
@@ -61,8 +61,10 @@ html[data-fs='1'] { font-size: 112.5%; }
 html[data-fs='2'] { font-size: 125%; }
 html[data-fs='3'] { font-size: 150%; }
 
+/* 顶栏用 fixed，不用 sticky：iOS Safari 里填过字再由脚本滚回页顶，sticky 的那层会留在原来的位置，掉到页面中间压住字（2026-12-25 模拟器五套里三套拍到；同一屏 fixed 的底栏没事）。高由 .app 的上留白让出来 */
+.app { --head-h: 61px; padding-top: calc(var(--app-safe-top) + var(--head-h)); }
 .app-head {
-  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: calc(var(--app-safe-top) + 8px) 16px 8px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: calc(var(--app-safe-top) + 8px) 16px 8px;
   background: color-mix(in srgb, var(--xuan) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule);
 }
 .app-brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mo); text-decoration: none; font: 600 var(--fs-lg) var(--hd); letter-spacing: 0.08em; white-space: nowrap; }
@@ -270,6 +272,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 @page { size: A4; margin: 12mm; }
 @media print {
   html, body, .app { background: #fff !important; }
+  .app { padding-top: 0; }
   .app-head, .app-foot, .no-print, .alm-bar { display: none !important; }
   .app-main { padding: 0; max-width: none; zoom: 1 !important; }
 }
@@ -385,7 +388,6 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 .leaf-yiji li small { margin-left: 2px; font: var(--fs-sm) var(--sn); }
 /* H-02、H-12、L-10：按你家一行；冲到家里人、和上面的宜打架时用琥珀色；小注不小于 14px */
 .leaf-mine p { margin: 0; }
-.leaf-mine.is-warn { background: var(--amber-bg); }
 .leaf-mine-chong { color: var(--amber); font-weight: 600; }
 .leaf-mine small { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--mo-2); }
 /* L-34：档外字号收回六档 */

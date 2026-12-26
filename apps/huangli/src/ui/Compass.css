@@ -1,5 +1,5 @@
 /* 罗盘（Compass.tsx）：随罗盘才下载。外圈墨绿描金，里面米白纸面，和首页日历牌同一种搭法。弹层本身用账号那张的样子（account.css） */
-@font-face { font-family: 'Wengua Compass'; font-weight: 600; src: url('../fonts/compass-600.woff2') format('woff2'); } /* 乾坤艮巽四个字；另起名字，免得 iPhone 拿它去补正文里细一档的同一个字 */
+@font-face { font-family: 'Wengua Compass'; font-weight: 600; font-display: swap; src: url('../fonts/compass-600.woff2') format('woff2'); } /* 乾坤艮巽四个字；另起名字，免得 iPhone 拿它去补正文里细一档的同一个字 */
 
 .luo { --lac: #1d2c28; --cream: #f1ebdd; --gold: #d2b277; }
 .luo .acct-body { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 0; }

@@ -128,7 +128,7 @@ describe('时辰和往后几天', () => {
     expect(w.lines.find((l) => /^周[一二三四五六日]|1月\d+日/.test(l) && !/这一周/.test(l))).not.toMatch(/周四|1月21日/);
   }, 60_000);
   it('交节以前的钟点说清是按上个月排的（03-E）', async () => {
-    expect((await open({ at: '2027-01-05T10:00', jia: ME('1996-08-12') })).txt).toMatch(/小字是按上个月排的，留着参考/);
+    expect((await open({ at: '2027-01-05T10:00', jia: ME('1996-08-12') })).txt).toMatch(/点开看按上个月怎么排/);
   }, 30_000);
 });
 

@@ -201,7 +201,7 @@ export function tidy(text: ReactNode, min = 6, mid: boolean | string = false, ne
       // 挨着的文字先并成一段再处理：分开包的话，放在 flex 里会成两块（「办「婚嫁　」挑哪个时辰」）
       .reduce<ReactNode[]>((a, x) => { const p = a.at(-1), str = (v: ReactNode) => typeof v === 'string' || typeof v === 'number'; if (a.length && str(p) && str(x)) a[a.length - 1] = `${p}${x}`; else a.push(x); return a; }, [])
       // 链接、按钮的字以「）」收尾，后面紧跟逗号、句号（「1月1日（周五，次吉）」，那天…）：右半格收掉，和写在一句里一样
-      .map((x, k, a) => (isValidElement<{ children?: ReactNode }>(x) && (x.type === 'a' || x.type === 'button') && typeof x.props.children === 'string' && /[）」』》]$/.test(x.props.children) && /^[，。、；：]/.test(edge(a[k + 1]) ?? '') ? cloneElement(x, undefined, <>{x.props.children.slice(0, -1)}<span className="pq-r">{x.props.children.slice(-1)}</span></>) : x));
+      .map((x, k, a) => (isValidElement<{ children?: ReactNode }>(x) && (x.type === 'a' || x.type === 'button') && typeof x.props.children === 'string' && /[）」』》]$/.test(x.props.children) && /^[，。、；：]/.test(edge(a[k + 1]) ?? '') ? cloneElement(x, undefined, <>{x.props.children.slice(0, -3)}<span className="alm-nw">{x.props.children.slice(-3, -1)}<span className="pq-r">{x.props.children.slice(-1)}</span></span></>) : x));
     let i = xs.length;
     while (i > 0 && (typeof xs[i - 1] === 'string' || typeof xs[i - 1] === 'number')) i--;
     const tail = xs.slice(i).join('');

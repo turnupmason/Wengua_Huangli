@@ -33,7 +33,7 @@ it('搜「约会」列出的，和「往后 7 天」里约人合适的是同一�
 it('考两天：放进日历说清两天都放（r06-N1）', () => {
   const s = calSays([{ name: '考试', date: '2026-12-26', event: 'kaoshi' }, { name: '考试', date: '2026-12-27', event: 'kaoshi' }]);
   expect(s).toMatch(/12月26日/); expect(s).toMatch(/12月27日/);
-  expect(Number(/会放进去 (\d+) 条/.exec(s)![1])).toBeGreaterThanOrEqual(2);
+  expect(Number(/会放进去 (\d+) 天/.exec(s)![1])).toBeGreaterThanOrEqual(2);
 });
 it('成绩「还不知道」：两周里不问，到了再问（r06-N2）', () => {
   localStorage.setItem('huangli.picked.v1', JSON.stringify({ kaoshi: '2026-12-20' }));

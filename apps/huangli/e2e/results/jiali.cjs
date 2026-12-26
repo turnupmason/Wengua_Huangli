@@ -16,10 +16,10 @@ module.exports = [
   } },
   { name: '结果-人情账-记了两笔再细看', hash: '#/renqing', ls: {}, run: async (page, { settle }) => {
     const put = async (who, n) => { await page.getByLabel('谁').fill(who); await page.getByLabel(/多少元/).fill(n); await B(page, '记下').click(); await settle(page); };
-    await put('二姨', '１０００'); must(/记下了：二姨，收 ?1000 ?元/.test(await text(page, '.home-form [role=status]')), '全角数字没认');
+    await put('二姨', '１０００'); must(/记下了：二姨，收 ?1,000 ?元/.test(await text(page, '.home-form [role=status]')), '全角数字没认');
     await B(page, '送出的').click(); await put('二姨', ''); await put('大学室友王小明同学啊', '200');
     await page.getByRole('button', { name: '看二姨的' }).click(); await settle(page);
-    const t = await text(page); must(/一共 ?2 ?位/.test(t) && /收 ?1000 ?元/.test(t) && /送了礼/.test(t), '两笔没列全');
+    const t = await text(page); must(/一共 ?2 ?位/.test(t) && /收 ?1,000 ?元/.test(t) && /送了礼/.test(t), '两笔没列全');
     // 每一笔：日期、什么事、多少钱各成一小段（不拆成「过年红｜包」），不压到「删掉」；「删掉」两个字不拆成两行
     const segs = await page.locator('.home-rows li small .nobr').evaluateAll((xs) => xs.map((e) => { const b = e.getBoundingClientRect(), btn = e.closest('small').querySelector('button'), k = btn.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(btn); return { t: e.textContent, hit: b.right > k.left + 0.5 && b.bottom > k.top + 0.5 && b.top < k.bottom - 0.5, cut: r.getBoundingClientRect().height > parseFloat(getComputedStyle(btn).fontSize) * 1.9 }; }));
     must(segs.length >= 6 && !segs.some((x) => x.hit), `一笔里的字压到了「删掉」：${segs.filter((x) => x.hit).map((x) => x.t).join('｜')}`); must(!segs.some((x) => x.cut), '「删掉」被拆成了两行');

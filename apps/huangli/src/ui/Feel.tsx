@@ -125,7 +125,9 @@ export function Feel() {
     const line = (t: EventTarget | null) => (t instanceof HTMLInputElement && !/^(checkbox|radio|button|submit|file|range)$/.test(t.type) ? t : null);
     const focus = (e: FocusEvent) => { const i = line(e.target); if (i && !i.enterKeyHint) i.enterKeyHint = i.type === 'search' ? 'search' : 'done'; };
     const enter = (e: KeyboardEvent) => { const i = line(e.target); if (i && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) setTimeout(() => i.blur()); }; // 等表单照常提交完
-    const all = [['mousedown', down], ['click', hit], ['focusin', focus], ['keydown', enter]] as [string, (e: Event) => void][];
+    // iOS 26 收了键盘，看得见的那一窗有时没跟着回来（offsetTop 还大于 0），顶栏、底栏就错开一截：挪一像素再挪回，逼它重算。平常 offsetTop 是 0，什么也不做
+    const shut = () => { setTimeout(() => { const v = window.visualViewport, d = scrollY ? -1 : 1; if (v && v.scale === 1 && v.offsetTop > 0 && !typing()) { window.scrollBy(0, d); window.scrollBy(0, -d); } }, 350); };
+    const all = [['mousedown', down], ['click', hit], ['focusin', focus], ['focusout', shut], ['keydown', enter]] as [string, (e: Event) => void][];
     for (const [t, f] of all) document.addEventListener(t, f, true);
     return () => { for (const [t, f] of all) document.removeEventListener(t, f, true); };
   }, []);

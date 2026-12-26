@@ -75,11 +75,11 @@ describe('N05-1 开提醒的入口都走同一条路', () => {
     saveRemind({ moon: true });
     location.hash = '#/tixing?to=moon';
     render(<RemindView />);
-    await waitFor(() => expect(text()).toContain('手机还没问过要不要允许通知'));
+    await waitFor(() => expect(text()).toContain('还没允许通知，开了也收不到'));
     const sw = document.querySelector('.remind-switch input')!; // 说明写在题目底下（第三十三批 5）：读屏先报题目，说明跟在后面
     expect(sw.getAttribute('aria-label')).toBe('初一、十五');
     expect(document.getElementById(sw.getAttribute('aria-describedby')!)?.textContent).toMatch(/^前一晚/);
-    await tap(/现在就问/);
+    await tap(/去允许/);
     await rows(0);
     await waitFor(() => expect(text()).not.toContain('手机还没问过'));
     expect(readRemind()).toEqual({ moon: true });
@@ -170,7 +170,7 @@ describe('我的', () => {
     holdDay('jiaqu', '2027-02-14', '领证', TODAY);
     render(<MineView user={null} state="free" />);
     expect(text()).toContain('领证2月14日周日，还没定，2月4日问你'.replace(/ /g, ''));
-    await tap(/^去掉$/);
+    await tap(/^去掉哪一件/); await tap(/^去掉$/);
     await waitFor(() => expect(text()).not.toContain('还没定'));
   }, 30000);
   it('N05-7：发给家人的话写明是谁、什么日子、今年哪天，多的只说还有几个', async () => {

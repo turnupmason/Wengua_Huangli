@@ -8,7 +8,7 @@ import { daysTo } from '../services/picked';
 import { NO_SAVE } from '../services/platform';
 import { renoDone, renoGuess, renoLater, renoLeft, renoLine, renoMove, renoStop, type RenoStep } from '../services/reno';
 import { DateBox } from './DateBox';
-import { tidy, tidyUser } from './tidy';
+import { tidy, tidyUser, withGo } from './tidy';
 
 const about = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8)) <= 10 ? '初' : Number(d.slice(8)) <= 20 ? '中' : '底'}`;
 
@@ -27,7 +27,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
   const from = (s: RenoStep) => (!s.set && s.date < today ? s.hash!.replace(/m=[\d-]+&af=[\d-]+/, `m=${today.slice(0, 7)}`) : s.hash); // 估的那天已经过了，从今天挑起
   const past = (s: RenoStep) => !!s.set && s.date < today; // 自己定的那天过了，算办了；没办成的在首页「顺利吗」那里改
   const say = (s: RenoStep): string => {
-    const day = `${dayOf(s.date, today)}（${weekOf(s.date)}）`;
+    const day = `${dayOf(s.date, today)} ${weekOf(s.date)}`; // 和同一张卡上面几行同一个写法
     if (s.done) return `${dayOf(s.date, today)}${s.it}${s.act}`;
     if (past(s)) return `${dayOf(s.date, today)}${/搬/.test(s.name) ? '搬的' : /业/.test(s.name) ? '开的' : '装的'}`;
     if (s.key) return s.date < today ? `${day}${s === now ? `，${s.act}吗？` : ''}` : `${day}${s === now ? `。${s.note}` : ''}`;
@@ -41,7 +41,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
         <li key={s.name} data-at={s.date} className={s.done || past(s) ? 'is-done' : undefined}>
           <span><b>{tidy(s.name)}</b><small role={s.done ? 'status' : undefined}>{tidy(say(s))}</small></span>
           {past(s) ? null : s.hash ? !(said[0] === s.name && !s.set) && <a href={`${from(s)}${s.late ? `&huan=${s.date}` /* 直接列好日子，带「换成」哪天的钮（N24） */ : ''}`} aria-label={`${s.late ? '换一天' : s.set ? '看' : '去挑'}${s.name}`}>{s.late ? '换一天' : s.set ? '去看' : '去挑'}<span className="go" aria-hidden="true"> ›</span></a>
-            : s.date >= plus(today, -7) && <button type="button" className="is-quiet" aria-expanded={at === s.key} aria-label={`改${s.name}的日子`} onClick={() => { setAt(at === s.key ? '' : s.key!); setOn(s.date < today ? today : s.date); }}>改日子</button>}
+            : s.date >= plus(today, -7) && <button type="button" className="dj-inline" aria-expanded={at === s.key} aria-label={`改${s.name}的日子`} onClick={() => { setAt(at === s.key ? '' : s.key!); setOn(s.date < today ? today : s.date); }}>{withGo('改日子')}</button>}
           {said[0] === s.name && !s.done && <p role="status">{tidy(said[1])}</p>}
           {left === s.name && said[0] !== s.name && <div className="home-acts"><button type="button" className="is-quiet" onClick={() => tell(s, renoStop(x), '好，不再提。要挑的时候，去「选日子」。')}>不用挑了</button></div>}
           {at === s.key && s.key ? <div className="home-form">

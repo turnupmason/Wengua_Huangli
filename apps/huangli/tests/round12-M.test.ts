@@ -183,7 +183,8 @@ describe('问过的事', () => {
 it('r02-2、L01-2：iPhone 网页上不写得像保证；加到主屏幕、别的浏览器照旧', () => {
   const ua = (s: string) => vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(s);
   ua('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1');
-  expect(stays('home')).toMatch(/7 天没打开网页可能会被清掉/);
+  expect(stays('home')).toBe('只存在这台设备上，一周没来，Safari 会清掉');
+  localStorage.setItem('huangli.keep.n', '1/1'); expect(stays('home')).toBe('只存在这台设备上'); localStorage.removeItem('huangli.keep.n'); // 灰框里说过了，表单底下不再说
   ua('Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36');
   expect(stays('home')).toBe('只存在这台设备上');
   vi.restoreAllMocks();

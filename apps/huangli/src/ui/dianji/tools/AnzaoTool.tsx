@@ -105,8 +105,8 @@ export default function AnzaoTool() {
           </p>
         )}
         <ShanPick at={at('shan')} value={form.shan} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <Bad at={at('nv')}><label><span>{tidy('女主人出生年份（选填）')}</span><Hint>管做饭的那一位。公历 2 月 4 日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
-        <Bad at={at('year')}><label>哪一年安灶<Hint>{ke && form.year === String(zaoYear(ke)) ? `日课单里安灶定在 ${cnY(ke)}，${ke.startsWith(form.year) ? '先按这一年看' : `还没到立春，按 ${form.year}年看`}。` : '老规矩立春（2 月 4 日前后）才换年：立春前装的，填上一年。'}</Hint><input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('nv')}><label><span>{tidy('女主人出生年份（选填）')}</span><Hint>管做饭的那一位。公历2月4日前后（立春）以前出生的，按老规矩填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('year')}><label>哪一年安灶<Hint>{ke && form.year === String(zaoYear(ke)) ? `日课单里安灶定在 ${cnY(ke)}，${ke.startsWith(form.year) ? '先按这一年看' : `还没到立春，按 ${form.year}年看`}。` : '老规矩立春（2月4日前后）才换年：立春前装的，填上一年。'}</Hint><input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">

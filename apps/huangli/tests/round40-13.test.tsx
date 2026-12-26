@@ -406,7 +406,7 @@ describe('r34：放假收工一张卡；一年到头两组', () => {
   it('「我的」里问一句就换组，记得住；点开那条先看到日历写的', async () => {
     const p = await visit('#/wode', '2027-01-12T09:00');
     await p.tap(/^开店开厂$/);
-    await p.sees(/放假收工还没定，点这里挑/);
+    await p.sees(/放假收工还没定，去挑/);
     expect(localStorage.getItem('huangli.round.v1')).toBe('shop');
     take(); await p.tap(/这一年的都放进手机日历/);
     const f = await file();

@@ -226,7 +226,7 @@ describe('9.04 节俗：各地不一样的照实说，各页说的一样', () =>
     for (const t of [what('duanwu'), JIESU.端午节]) expect(t).toContain('赛龙舟');
     // 小年：两天各自单独看，也都说清北方廿三、南方廿四（日历、提醒里一天一条，看不到另一条）
     for (const t of [what('xiaonian'), day('2027-01-30', '北方小年'), JIESU.祭灶日]) for (const w of [/北方[^。；]*廿三/, /南方多在[^。；]*廿四/]) expect(t).toMatch(w);
-    expect(what('xiaonian2')).toMatch(/广东叫「谢灶」。北方多在前一天（廿三）/);
+    expect(what('xiaonian2')).toMatch(/广东叫「谢灶」。南方多在这天（廿四）/);
   });
   it('除夕是正月初一的前一天（腊月只有廿九的年份也对），各处同一天', () => {
     for (let y = 2025; y <= 2045; y++) {

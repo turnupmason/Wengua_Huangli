@@ -46,7 +46,7 @@ describe('四格站在他那边（D-0042 第二节第 1、2 条）', () => {
     localStorage.setItem('huangli.last.v1', 'titou');
     const c = page('2026-12-29');
     const xs = await quick(c);
-    expect(xs[0]).toMatch(/^搬家1月23日定了$/);
+    expect(xs[0]).toMatch(/^搬家定1月23日$/);
     expect(xs.find((x) => x.startsWith('理发'))).toBe('理发刚剪过');
     await waitFor(() => expect(T(c, '.leaf-ahead')).toMatch(/明天/), { timeout: 20000 });
     await waitFor(() => expect(T(c, '.fm-ahead')).toMatch(/往后几天/), { timeout: 20000 });
@@ -106,7 +106,7 @@ describe('交节那天（L01-8、r03-6、L02-7、r14-7）', () => {
     await waitFor(() => expect(T(c, '.leaf-hours')).toMatch(/^今天白天没有推荐的时辰（22:10 ?才交小寒），照原来的时间就行/), { timeout: 20000 });
     cleanup(); at('2027-01-05', '22:20');
     const n = page('2027-01-05');
-    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/那以前的都不算；小字是按上个月排的/) /* 十七轮 N18-G、二十九批 03-E */, { timeout: 20000 });
+    await waitFor(() => expect(n.textContent!.replace(/\s/g, '')).toMatch(/那以前的都不算；点开看按上个月怎么排/) /* 十七轮 N18-G、二十九批 03-E */, { timeout: 20000 });
     expect(T(n, '.zl-sum') + T(n, '.leaf-hours')).not.toMatch(/22:10至23:00可用|到23点能用/);
   }, 60_000);
 });

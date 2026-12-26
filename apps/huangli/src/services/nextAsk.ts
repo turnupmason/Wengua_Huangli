@@ -31,7 +31,9 @@ export const hushDay = (d: IcsDay, event?: string): IcsDay => {
 };
 /** 放进去之前先写明一共几条、各是哪天；只有一条的不用说。不想让旁人看见的，说一声标题不写。 */
 export function calSays(picks: { name: string; date: string; event?: EventId }[], /** 页面上已经列着这几天 */ listed = false, /** 旁边就有「不写是什么事」那个勾：自己勾的不在这里说，勾一下不把按钮往下顶 */ box = false): string {
-  const then = picks.flatMap((p) => thenOf(p) ?? []), brief = listed && picks.length > 3 /* 上面列着好几天的，不再抄一遍 */, xs = (listed && !then.length) || (picks.length < 2 && !then.length) ? [] : brief ? then : [...picks.map((p) => ({ title: p.name, date: p.date })), ...then].sort((a, b) => a.date.localeCompare(b.date));
+  const then = picks.flatMap((p) => { const t = thenOf(p); return t ? [{ t, xs: nextDays(p.name, p.event, nowClock().day), kao: p.event === 'kaoshi' }] : []; });
+  const lead = picks.length < 2 || (listed && !then.length) ? '' : listed && picks.length > 3 /* 上面列着好几天的，不再抄一遍 */ ? `上面这 ${picks.length} 天都放进去。` : `会放进去 ${picks.length} 天：${picks.map((p) => `${mdOf(p.date)}（${weekOf(p.date)}）${p.name}`).join('；')}。`;
+  // 第二天那条直说提醒他记什么，不抄日历里的标题（「哪天付款、哪天交房、合同到哪天？记一下」像没写完的句子）
   const hid = picks.some((p) => (box ? isLockWord : offLock)(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
-  return (xs.length ? `会放进去 ${picks.length + then.length} 条：${brief ? `上面这 ${picks.length} 天，和 ` : ''}${xs.map((x) => `${mdOf(x.date)}（${weekOf(x.date)}）${x.title}`).join('；')}。` : '') + hid;
+  return lead + then.map(({ t, xs, kao }) => `${mdOf(t.date)}（${weekOf(t.date)}）还会提醒你记下${kao ? `${xs.length > 1 ? '考试成绩' : xs[0].what.replace('出', '')}哪天出` : `${xs.map((x) => x.what).join('、')}的日子`}。`).join('') + hid;
 }

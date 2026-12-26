@@ -17,8 +17,12 @@ export const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macin
 export const iosSafari = () => typeof navigator !== 'undefined' && !hasNativeBridge() && ios() && !standalone() && /Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|GSA\/|MicroMessenger|QQ|Weibo|baidu|UCBrowser/i.test(navigator.userAgent);
 /** N40-3：电脑上的 Safari 也是 7 天没来就清（加到程序坞的不清）。怎么加到主屏幕只跟手机说，仍问 iosSafari。 */
 export const safariWeb = () => iosSafari() || (typeof navigator !== 'undefined' && !hasNativeBridge() && !ios() && !standalone() && /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent) && !/Chrom|Edg|OPR|Firefox|Ddg/.test(navigator.userAgent));
+/** 会被清掉这件事全站只有这一种说法。 */
+const CLEARS = '一周没来，Safari 会清掉';
+/** 灰框、浮条里说过了（KeepLine.tsx 记的），表单底下那行小字就不再说一遍。 */
+const heard = () => { try { return !!(localStorage.getItem('huangli.keep.told') || localStorage.getItem('huangli.keep.n')); } catch { return false; } };
 /** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的地方照实说，不能写得像保证（30 天验收 r02-2、L01-2）。 */
-export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : `只存在这台设备上${iosSafari() ? '，iPhone 上 7 天没打开网页可能会被清掉' : ''}`}`;
+export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : `只存在这台设备上${iosSafari() && !heard() ? `，${CLEARS}` : ''}`}`;
 
 /** 填过生日、定过日子、记过家里人的：这台设备上有没有自己的东西。 */
 export const anyKept = () => ['jia.v2', 'picked.v1', 'family.v1'].some((k) => !!localStorage.getItem(`huangli.${k}`));
@@ -28,4 +32,4 @@ export const anyKept = () => ['jia.v2', 'picked.v1', 'family.v1'].some((k) => !!
 export const wasWiped = () => !hasNativeBridge() && !!(history.state as { mine?: true } | null)?.mine && !anyKept();
 
 /** 「我的」和日课单列表同一句（N40-3）。 */
-export const CLEARED = '一周没来，Safari 会清掉这些';
+export const CLEARED = `${CLEARS}这些`;

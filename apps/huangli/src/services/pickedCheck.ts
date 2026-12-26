@@ -90,6 +90,24 @@ export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]):
   for (const x of own) { const k = `${x.event}|${x.date}`; if (!out.has(k) && /凶/.test(all[k]?.t ?? '')) out.set(k, {}); }
   return out;
 }
+/** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039）；选日子、「我的」同一句。 */
+export const badSay = (tier: string, alone?: boolean) => `这天对${alone ? '你' : '你家'}算${tier}`;
+/** 「我的」那几行用：定好的、还改得了的日子里，现在算凶、大凶的各是哪一等。 */
+export function useBadPicks(): Map<string, string> {
+  const [m, set] = useState(() => new Map<string, string>());
+  const n = useTick(EVT, 'huangli:jia');
+  useEffect(() => {
+    let live = true;
+    const xs = comingDates(nowClock().day).filter((x) => x.event && x.event !== 'chuxing' && !x.sang && !HELD.has(x.event) && !x.name.includes('领证'));
+    void pickChanges(xs).then((cs) => {
+      const all = infos(), out = new Map<string, string>();
+      for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t; if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, t); }
+      if (live) set(out);
+    }, () => {});
+    return () => { live = false; };
+  }, [n]);
+  return m;
+}
 /** 变好的那句摆出来过，记一下哪天；不叫页面重算，当天照留着。 */
 export function sawChange({ event, date }: PickChange) {
   const all = infos(), k = `${event}|${date}`;

@@ -34,7 +34,7 @@ const FLOWS = [
   { name: '恢复购买-没有记录', hash: '#/account', signed: true, free: true, run: tap(/恢复购买/), in: sheet, must: [/没有|未找到|没查到/], not: [/undefined|Error/] },
   { name: '账号-会员', hash: '#/account', signed: true, native: { member: true }, run: async (page) => { await page.getByText('取消续费、退款和收据').click(); }, in: sheet, must: [/会员/, /退出登录/, /删除账号/, /App Store 购买请在 iPhone「设置」里苹果账户的「订阅」里取消续费/], not: [/网页购买|Stripe|银行卡/, /退款由 Apple 处理/ /* 上一句说过退款找 Apple 了 */] },
   { name: '存一份-登录后', hash: '#/cunfen', signed: true, ls: ME, must: [/存成一个文件/], not: [/问过的事|我的梦|换浏览器/] },
-  { name: '提醒-还没问过', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'prompt' }, must: [/手机还没问过要不要允许通知/, /现在就问/] },
+  { name: '提醒-还没问过', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'prompt' }, must: [/还没允许通知，开了也收不到/, /去允许/] },
   { name: '提醒-不允许', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'denied' }, must: [/手机没允许通知/, /打开手机设置/] },
   { name: '提醒-允许了', hash: '#/tixing', ls: { ...ME, 'huangli.remind.v1': { moon: true } }, native: { notify: 'granted' }, must: [/放到桌面和锁屏/], not: [/没允许通知|还没问过/] },
   { name: '提醒-问了不给', hash: '#/tixing', ls: ME, native: { notify: 'prompt', ask: 'denied' }, run: async (page) => { await page.getByRole('switch').first().click(); }, must: [/手机没允许通知/] },

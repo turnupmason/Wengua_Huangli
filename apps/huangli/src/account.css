@@ -6,7 +6,9 @@
 a.app-acct { text-decoration: none; }
 /* 「我的」没登录时和旁边「设置」一样素，红底只留给要办的那一步 */
 .app .app-acct:not(.is-in) { border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-weight: 400; }
-.app .app-acct[aria-current] { color: var(--mo); font-weight: 600; }
+.app .app-acct[aria-current] { color: var(--mo); font-weight: 600; background: var(--rule); }
+.app .app-back { margin: -8px 0 -10px; }
+.app .app-back a { display: inline-block; min-height: 44px; padding-right: 12px; color: var(--mo-2); font: var(--fs-md) / 44px var(--sn); text-decoration: none; }
 .app-acct:disabled { opacity: 0.5; cursor: default; }
 .app-acct.is-in { padding: 0 12px 0 4px; background: none; border: 1px solid var(--rule-2); color: var(--mo-2); font-weight: 400; }
 .app-acct img, .app-acct-i { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
@@ -23,7 +25,7 @@ a.app-acct { text-decoration: none; }
   .app-acct.is-error::after { background: var(--jin); }
 }
 
-html.acct-open { overflow: hidden; }
+html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 .acct-backdrop {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
   background: rgba(23, 21, 17, 0.55); backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
@@ -38,7 +40,7 @@ html.acct-open { overflow: hidden; }
 }
 @keyframes acct-fade { from { opacity: 0; } }
 @keyframes acct-up { from { transform: translateY(24px); opacity: 0; } }
-@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: rgba(0, 0, 0, 0.66); } .acct { border: 1px solid var(--rule-2); } }
+@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: color-mix(in srgb, var(--xuan) 76%, transparent); } /* 和状态栏同一个底色，中间没有色差（s127） */ .acct { border: 1px solid var(--rule-2); } }
 @media (prefers-reduced-motion: reduce) { .acct-backdrop, .acct { animation: none; } }
 /* fix15 T1：官网链接一打开就弹的开通卡不放动画（WebKit 加载中动画不走，看不见） */
 .acct-backdrop.is-still, .acct-backdrop.is-still .acct { animation: none; }

@@ -1,6 +1,7 @@
 /** 「存一份资料」的常驻一行，和 iPhone Safari 上只主动说一次的那句（D-0040 第三节）。规则出处：webkit.org/tracking-prevention「7-Day Cap on All Script-Writeable Storage」。 */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { nowClock } from '../domain/almanacShared';
+import { ZANG_EV } from '../domain/calendarShare';
 import type { IcsDay } from '../domain/ics';
 import { hasNativeBridge } from '../services/platform';
 import { openDates } from '../services/homeLine';
@@ -42,7 +43,7 @@ export function KeepNote({ cal, under, line = false }: { /** 只要一句话的�
   return (<>
     {put}
     <div ref={box} className="keep-note no-print" role="note">
-      <p>{tidy(`${ios() ? 'iPhone 上 7 天没打开网页，这些可能会被清掉。' : 'Safari 里 7 天没打开这个网页，这些可能会被清掉。'}${!ios() ? '存一份在电脑里，随时拿回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。'}`) /* 两句一起排，头一句句尾不先折行（N16i-P2） */}</p>
+      <p>{tidy(`${CLEARED}。${!ios() ? '存一份在电脑里，随时拿回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。'}`) /* 两句一起排，头一句句尾不先折行（N16i-P2） */}</p>
       <div><a href="#/cunfen"><span>{ios() ? '怎么加到主屏幕' : '存一份'}<span className="go" aria-hidden="true"> ›</span></span></a>
         <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>
     </div>
@@ -69,32 +70,45 @@ export const KeepLine = () => { const say = keepSay(); return <Line say={say ===
 export const LostLine = () => (hasMine() ? null : <Line say={hasNativeBridge() ? '换了手机？把以前存的拿回来' : '以前存过的，在这里拿回来'} />);
 
 
-/** 头一次存下东西说一次；刚从主屏幕图标打开、里面空的，说一次怎么拿回来。不挡路，点「知道了」或走开就没。 */
 /** 屏幕下半截正有要填的格子：等填完再弹，不挡着（r40-7）。 */
 const filling = () => [...document.querySelectorAll('main :is(input, select, textarea)')].some((x) => { const r = x.getBoundingClientRect(); return r.height > 0 && r.bottom > window.innerHeight / 2 && r.top < window.innerHeight; });
+/** 浮条会盖住要看的字的地方不出：正在看结论、读书、办丧事的页；今日页停在页顶的，让他先把第一屏看完。 */
+const reading = () => { const h = location.hash; return /^#\/(tuisuan|dianji|pro)/.test(h) || ZANG_EV.has(new URLSearchParams(h.split('?')[1]).get('e') ?? '') || (/^#\/(today|$)|^$/.test(h) && window.scrollY < 60); };
+/** 刚存下东西那一回说一次，几秒、一滑就收（D-0040 第三节「只说一次」）；只是打开来看、以前存过的，不出。刚从主屏幕图标打开、里面空的，说一次怎么拿回来。 */
 export function KeepTip() {
   const [show, setShow] = useState<'safari' | 'home' | ''>(() => (!told() && homeIcon() && !hasMine() ? 'home' : ''));
   useEffect(() => {
-    let hit = 0;
+    let had = markCount(), hit = 0;
     if (told() || times() /* 存下的那一行旁边已经说过，不再弹一遍（N07-2） */ || !iosSafari()) return;
     // 问过的事、梦存下时没有事件，所以隔几秒看一眼；说过就停
-    const look = () => { if (told() || times()) { window.clearInterval(t); return; } if (!document.hidden && hasMine() && !filling() && !seen() /* 存下的那一行旁边已经在说，而且看得见 */ && ++hit > (/^#\/(today|$)|^$/.test(location.hash) && window.scrollY < 60 ? 7 : 1) /* 刚存下那一眼，旁边那句可能还没出来，下一眼再定（N16-14）；停在今日页顶上的，让他先把第一屏看完 */) { window.clearInterval(t); setShow('safari'); } };
+    const look = () => {
+      if (told() || times()) return window.clearInterval(t);
+      const n = markCount();
+      if (n <= had) { had = n; return; } // 没有新存的
+      if (!document.hidden && !reading() && !filling() && !seen() && ++hit > 1 /* 刚存下那一眼，旁边那句可能还没出来，下一眼再定（N16-14） */) { window.clearInterval(t); setShow('safari'); }
+    };
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);
   // 底下压着「加到日历」「分享这天」的先不出，滑到空处才出（05h-8）
-  const box = useRef<HTMLDivElement>(null), [on, setOn] = useState(false);
+  const box = useRef<HTMLDivElement>(null), [on, setOn] = useState(false), shown = useRef(false);
   useEffect(() => {
     if (!show) return;
     if (location.hash.startsWith('#/cunfen')) return setShow(''); // 已经在看怎么办了
     let slid = 0;
-    const off = () => setShow(''), slide = () => { slid = Date.now(); setOn(false); }, look = () => setOn(Date.now() - slid > 250 && !!box.current && bare(box.current.getBoundingClientRect()));
+    const off = () => setShow(''), slide = () => { slid = Date.now(); if (shown.current && show === 'safari') off(); else setOn(false); }, look = () => setOn(Date.now() - slid > 250 && !!box.current && bare(box.current.getBoundingClientRect()));
     look();
     const t = window.setInterval(look, 200);
     window.addEventListener('hashchange', off); window.addEventListener('scroll', slide, { passive: true });
     return () => { window.clearInterval(t); window.removeEventListener('hashchange', off); window.removeEventListener('scroll', slide); };
   }, [show]);
-  useEffect(() => { if (on) try { localStorage.setItem(TOLD, '1'); } catch { /* 下次再说一遍 */ } }, [on]);
+  useEffect(() => {
+    if (!on) return;
+    shown.current = true;
+    try { localStorage.setItem(TOLD, '1'); } catch { /* 下次再说一遍 */ }
+    const t = show === 'safari' ? window.setTimeout(() => { if (!box.current?.contains(document.activeElement)) setShow(''); }, 7000) : 0; // 和「撤回」那颗一样长
+    return () => window.clearTimeout(t);
+  }, [on, show]);
   if (!show) return null;
   return (
     <div ref={box} className="keep-tip no-print" role="status" style={on ? undefined : { visibility: 'hidden' }}>

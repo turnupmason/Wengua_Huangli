@@ -91,7 +91,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       let date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 2000);
       if (date < from) date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 1999);
       const n = x.from ? Number(date.slice(0, 4)) - Number(x.from.slice(0, 4)) : 0;
-      out.push({ date, title: x.kind === 'birth' ? of('生日') : `${who}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有 2 月 29 日，按 28 日算' } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'birth' ? of('生日') : `${who}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有2月29日，按28日算' } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     }
   }
@@ -102,7 +102,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
  * every：「家里的日子」放进去的，叫法认不出的（车险到期）也是每年的。自己的生日给空：那要填哪年生的。
  */
 export function dayFrom(title: string, date: string, note = '', every = false): Omit<FamilyDay, 'id'> | undefined {
-  const moon = /没有三十/.test(note) ? { m: lunarMd(date).m, d: 30 } : lunarMd(date), sun = { m: Number(date.slice(5, 7)), d: /没有 2 月 29 日/.test(note) ? 29 : Number(date.slice(8)) };
+  const moon = /没有三十/.test(note) ? { m: lunarMd(date).m, d: 30 } : lunarMd(date), sun = { m: Number(date.slice(5, 7)), d: /没有 ?2 ?月 ?29 ?日/.test(note) ? 29 : Number(date.slice(8)) };
   const [, who = '', what = ''] = /^(.+?)的?(农历生日|生日|忌日)$/.exec(title) ?? [];
   if (what) return who === '我' || who === '你' ? undefined : what === '忌日' ? { kind: 'ji', name: who, ...moon } : what === '生日' ? { kind: 'birth', name: who, ...sun, solar: true } : { kind: 'birth', name: who, ...moon };
   const qi = /^(.+?)(?:[头二三四五六七]七|百日)$/.exec(title), nth = Number(/这是第 (\d+) 天/.exec(note)?.[1] ?? 0);

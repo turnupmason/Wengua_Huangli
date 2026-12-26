@@ -54,7 +54,7 @@ const WIDE = { gridColumn: '1 / -1' } as const;
 
 const hunQuery = (r: HehunResult, o: { noWengGu: boolean; noFumu: boolean }) => `&b=${encodeURIComponent(r.female.year[1])}&g=${encodeURIComponent(r.male.year[1])}${o.noWengGu ? '&wg=1' : ''}${o.noFumu ? '&fm=1' : ''}`;
 /** 「选日子 › 婚嫁」里的一天和它的等级。 */
-export interface HunNear { date: string; tier: string; /** 选日子里写着的老讲究（这个月对新郎不利、披麻日），这里先提一句（第十轮回归 p24）。 */ heed?: string; /** 好时辰都和新人相害（相刑、相破）的，和选日子同一认法（第十轮复测 p24-N2）。 */ hour?: string }
+export interface HunNear { date: string; tier: string; /** 选日子里写着的老讲究（这个月对新郎不利、披麻日），这里先提一句（第十轮回归 p24）。 */ heed?: string; /** 好时辰都和新人相害（相刑、相破）的，和选日子同一认法（第十轮复测 p24-N2）。 */ hour?: string; /** 那天要办退一步用哪个钟点。 */ back?: string }
 /** 往后看几年（每年一次 fetchYear；找够 HUN_ENOUGH 天上吉、次吉就不再往后取）。改年数时一并改「往后三年」两处说法。 */
 const HUN_YEARS = 3;
 const HUN_ENOUGH = 4;
@@ -65,6 +65,8 @@ export const hunHeed = (x: Parameters<typeof tierOf>[0] & { cautions?: string[] 
 };
 /** 选日子那天写「N 点的好时辰都和新人相害……」（few 以「＃」开头）的，取出是哪一种不合。 */
 export const hunHour = (few?: string) => /^＃.*?的好时辰都和新人(.+?)，实在/.exec(few ?? '')?.[1];
+/** 同一句里退一步能用的钟点：「9–11 点」。 */
+const hunBack = (few?: string) => /可退一步用.时（([^，；）]+)/.exec(few ?? '')?.[1];
 /** 婚期核对结果：days 往后三年里的上吉、次吉（按日期），flat 一天都没有时最近的几天「平」；calm 介意婚凶年的，下一个不犯的年份里没有俗忌、没有上面这些讲究的头一天。 */
 export interface HunFound { days: HunNear[]; flat: HunNear[]; calm?: string }
 const monthHeed = (x: HunNear) => /这个月对/.test(x.heed ?? '');
@@ -277,7 +279,7 @@ export default function HehunTool() {
         const m = addYears(today.slice(0, 7), k);
         if (m > MAX_MONTH) break;
         const y = await fetchYear(m, 'jiaqu', couple, cz);
-        all.push(...y.days.filter((x) => x.date >= today && !noHourDay(x)).map((x) => ({ date: x.date, tier: tierOf(x), heed: hunHeed(x), hour: hunHour(x.few) })));
+        all.push(...y.days.filter((x) => x.date >= today && !noHourDay(x)).map((x) => ({ date: x.date, tier: tierOf(x), heed: hunHeed(x), hour: hunHour(x.few), back: hunBack(x.few) })));
         const top = all.filter((x) => x.tier !== '平');
         if (top.length >= HUN_ENOUGH && top.some((x) => !monthHeed(x))) break; // 第十轮复测 p05-N3：够数了、但月份都对新人不利的，再往后找一年
       }
@@ -401,7 +403,7 @@ export default function HehunTool() {
               !hunDown(p, [d.date]).every((x) => downHit.includes(x)) && `${jieYear(d.date)} 年有老讲究说新人宜缓`,
               guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑',
               ((h) => h && `${h}，是老讲究，介意的另挑`)((d.heed ?? '').split('、').filter((x) => x && x !== picked?.same).join('、')),
-              d.hour && !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : ''}`, // 第十轮复测 p24-N2
+              d.hour && !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : d.back ? `，要办挑 ${d.back}` : ''}`, // 第十轮复测 p24-N2
             ].filter(Boolean).join('；'),
           });
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对

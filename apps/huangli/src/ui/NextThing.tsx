@@ -58,6 +58,7 @@ import { animalOf, lazyRetry, useRemote } from './common';
 import { NoNotify, SettingsLink } from './NoNotify';
 import { endR, tidy, tidyUser, withGo } from './tidy';
 import './next.css';
+import './remind.css';
 
 const when = (d: string, today: string) => `${dayOf(d, today)}（${weekOf(d)}）`;
 export const MON = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'].map((x) => `${x}月`);
@@ -490,7 +491,7 @@ export function QuickFamily({ name, date, today, event, sang, onSaved, row }: { 
 function HushIt({ name, event }: { name: string; event?: EventId }) {
   const [on, setOn] = useState(() => hushed(name));
   if (isLockWord(name, event)) return !hasNativeBridge() || readRemind().full ? null : <p><small>{tidy('锁屏上不写是什么事')}</small> <a href="#/tixing?to=picked">{withGo('要写明')}</a></p>;
-  return <label className="next-hush"><input type="checkbox" checked={on} onChange={() => { if (setHushed(name, !on)) { setOn(!on); window.dispatchEvent(new Event(AFTER_EVT)); } }} /><span>{tidy(hasNativeBridge() ? '这件，锁屏、桌面上不写是什么事' : '手机日历里不写是什么事，点开才看得到')}</span></label>;
+  return <label className="next-hush remind-switch">{/* 开关，不是待办的方框（007-1） */}<span>{tidy(hasNativeBridge() ? '这件，锁屏、桌面上不写是什么事' : '手机日历里不写是什么事，点开才看得到')}</span><input type="checkbox" role="switch" checked={on} onChange={() => { if (setHushed(name, !on)) { setOn(!on); window.dispatchEvent(new Event(AFTER_EVT)); } }} /></label>;
 }
 
 /** 换过日子的，手机日历里旧的那条（r12-N1）。 */

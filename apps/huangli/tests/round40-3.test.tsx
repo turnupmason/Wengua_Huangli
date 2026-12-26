@@ -1,4 +1,5 @@
 /** 第四十轮第 3 组：推算二十样逐样走到结果页时改的，各留一条。 */
+import { onlyBest } from '../src/domain/rank';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -10,7 +11,6 @@ import { XIU27, dayFor, jiaoSay, personOf, relation } from '../src/domain/suyao'
 import { CHONG, dayGz } from '../src/domain/ganzhi';
 import { aheadDay } from '../src/services/ahead';
 import { yearGz } from '../src/services/jia';
-import { onlyBest } from '../src/domain/rank';
 import { fetchOften } from '../src/services/api';
 import { loadStore } from '../src/services/jia';
 import { pickDefaults } from '../src/services/pickArgs';
@@ -413,7 +413,7 @@ it('括号前的半格跟着前一块；按钮以「）」收尾、后面接逗�
   const pad = [...c.querySelectorAll('.pq-l')].find((x) => x.textContent === '（')!.previousElementSibling!;
   expect(pad.className).toBe('alm-nw'); // 单放的话半格折到下一行行首，括号顶不到左边线
   expect(pad.lastElementChild!.className).toBe('zw zh');
-  expect(c.querySelector('button')!.lastElementChild!.className).toBe('pq-r');
+  expect(c.querySelector('button')!.lastElementChild!.lastElementChild!.className).toBe('pq-r');
   expect(c.querySelector('button')!.textContent).toBe('1月1日（周五，次吉）');
 });
 
