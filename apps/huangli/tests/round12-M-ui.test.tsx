@@ -156,17 +156,17 @@ describe('「我的」', () => {
     addPicked('titou', '2026-11-08'); addPicked('banjia', '2026-12-10'); addPicked('libei', '2027-02-23');
     setAnswer({ name: '搬家', date: '2026-12-10' }, 'ok');
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/办过的事搬家▾12月10日周四，顺利去掉理发▾11月8日周日去掉/ /* 点开是那件事的单子，多了 ▾ */);
-    expect(text()).toMatch(/最近办过的12月10日搬家（顺利）/);
+    expect(text()).toMatch(/办过的事搬家▾12月10日（周四），顺利去掉理发▾11月8日（周日）去掉/ /* 点开是那件事的单子，多了 ▾ */);
+    expect(text()).toMatch(/最近办过的12月10日（周四）搬家（顺利）/);
     expect(screen.getByRole('link', { name: /^立碑/ }).closest('li')!.className).toBe('is-sang');
     cleanup(); localStorage.clear();
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/最近初一十五12月23日 ?十五、1月8日 ?初一/);
+    expect(text()).toMatch(/最近初一十五12月23日（周三）十五、1月8日（周五）初一/);
   });
   it('L06-8：问的什么、掐到什么，当场能答准不准', () => {
     localStorage.setItem('huangli.asks', JSON.stringify([{ q: '店面谈得成吗', date: '2026-12-20', time: '09:00', gong: '大安', head: '安稳，事事顺' }]));
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/店面谈得成吗12月20日周日，掐到大安：安稳，事事顺/);
+    expect(text()).toMatch(/店面谈得成吗12月20日（周日），掐到大安：安稳，事事顺/);
     fireEvent.click(btn('准'));
     expect(JSON.parse(localStorage.getItem('huangli.asks')!)[0].hit).toBe(true);
     expect(text()).toMatch(/事事顺。你记的：准/); // N06-8

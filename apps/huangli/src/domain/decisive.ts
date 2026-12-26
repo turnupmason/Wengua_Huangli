@@ -36,7 +36,6 @@ export function monthWho(j: Pick<AlmanacJudgedData, 'zonghe'>): string {
   const who = /对(公婆|新娘的父母)不利/.exec(w ?? '')?.[1];
   return w ? `它的行嫁月表说${monthSpan(w).replace(/，降一等$/, '')}${who ? `，${who === '公婆' ? '公婆' : '父母'}已不在的不用避` : ''}。${hunLax(w)}，不讲究的照常办。` : '';
 }
-const words = (n: number) => '零一两三四五六七八九'[n] ?? String(n);
 
 /** 平、凶、大凶的第一句理由；没有升降、又说不出更多的给空（照旧用几部书那一句）。 */
 export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
@@ -52,7 +51,7 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
     // 只按几部书定的「平」：3 比 1 本来过半，差在有书说不宜
     if (t.final !== '平' || !n || ups.length) return '';
     const books = [...new Set(z.no.map((b) => slotBook(z, b)))].join('');
-    return `${y > n ? `${words(y)}部书说可以，但` : ''}${books === '《玉匣记》' && j.ji.every((x) => x.includes('不在《')) ? '《玉匣记》的吉日名单里没有这天' /* 名单里有、被某一条否掉的（第十轮回归 N2，1/11 开业）说「说不宜」，免得和下面「本在名单里」打架 */ : `${books}说不宜`}，所以只算「平」`;
+    return `${y > n ? `${y} 部书说可以，但` : ''}${books === '《玉匣记》' && j.ji.every((x) => x.includes('不在《')) ? '《玉匣记》的吉日名单里没有这天' /* 名单里有、被某一条否掉的（第十轮回归 N2，1/11 开业）说「说不宜」，免得和下面「本在名单里」打架 */ : `${books}说不宜`}，所以只算「平」`;
   }
   // 说「这天」时由调用处接「不宜办：」「可考虑：」
   const wg = wgFirst(j);
@@ -74,7 +73,7 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
   const no = z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : downWhy(z, { ...o, ji: j.ji });
   const short = (x: string) => x.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好').replace(/^这天(逢|是|有|的)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
   // r31-1、r40-7：推荐的日子不先说坏处——没有别的好处可说的，先说几部书说可以
-  return (o.cert ? noInlaw : String)(softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${words(z.yes.length)}部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；')));
+  return (o.cert ? noInlaw : String)(softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${z.yes.length} 部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；')));
 }
 
 /** 填了生日以后这天的等级变了，一句说清从什么变成什么、为什么（D-0042 r10-6、r16-9）。只有「小不利」的写明是低了一级，免得「小不利」和「凶」对不上；看病不写「凶」。 */
@@ -158,10 +157,12 @@ type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
 export const EVE_ONLY = (win: string | undefined, h: { zhi: string }) => !!win?.split('|')[1]?.includes(h.zhi);
 /** 要对方上班才办得了的：9–17 点里挑（34h-5：客户 9 点才上班；r31h-3：7–9 点没人跟我签）。 */
 const OFFICE = new Set<string>(['qiyue', 'maifang', 'shangren', ...AT_WINDOW]);
+/** 几个都能用时先说哪个：最上面那张卡和下面「按你挑时辰」同一个。出远门的，天没亮的时辰不当首选（r28-新3）；只剩清早、晚上的，两段都说（r25f-2）；早上七点店还没开门（p05-新4）；染发要三四个钟头，晚上七点去店要关门（r01f-1）。 */
+export const leadHour = <T extends { zhi: string }>(ev: EventId, bs: T[]): T | undefined => (ev === 'chuxing' ? bs.find((h) => !'寅卯戌亥子丑'.includes(h.zhi)) : OFFICE.has(ev) || ev === 'chuaner' || ev === 'shoucai' || ev === 'titou' ? bs.find((h) => '巳午未申'.includes(h.zhi)) : undefined) ?? bs[0];
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
-  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯戌亥子丑'.includes(h.zhi)) /* 只剩清早、晚上的，两段都说（r25f-2） */ : OFFICE.has(ev) || ev === 'chuaner' || ev === 'shoucai' || ev === 'titou' ? bs.find((h) => '巳午未申'.includes(h.zhi)) /* 早上七点店还没开门（p05-新4）；染发要三四个钟头，晚上七点去店要关门（r01f-1） */ : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
+  const bs = bestHours(left, ban, win).hours, best = leadHour(ev, bs);
   if (ev === 'kaoshi') { // 几点考由不得自己：上午、下午各说几点出门（原来只给最好的一个，叫上午考的人下午三点出门）
     const [am, pm] = ['辰', '午未'].map((z) => bs.find((h) => z.includes(h.zhi))?.range);
     return { t: '', say: am || pm ? `上午考${am ? `就 ${am}出门` : '的照常走'}，下午考${pm ? `就 ${pm}出门` : '的照常走'}` : '' };

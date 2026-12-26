@@ -11,7 +11,7 @@ import { localRegion } from '../../../domain/products';
 import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
-import { tidy } from '../../tidy';
+import { tidy, toldAs } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
 import { SetPick, cnDate, inRange, qmTables } from '../toolBase';
 import './Qiming.css';
@@ -549,7 +549,7 @@ export default function QimingTool() {
             <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
             <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}`, qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
             <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
-            {shared && <span role="status">{shared}</span>}
+            {shared && <span role={toldAs(shared)}>{shared}</span>}
           </div>
         )}
       </>

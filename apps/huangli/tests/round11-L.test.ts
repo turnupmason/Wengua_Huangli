@@ -68,7 +68,7 @@ describe('一个文件带走，另一台拿回来', () => {
     vi.useFakeTimers({ now: new Date('2026-12-22T10:00:00'), toFake: ['Date'] });
     const f = readKeepFile(text)!;
     vi.useRealTimers();
-    expect(f.lines).toEqual(['我家：我家、爸妈家', '定好的日子 2 个', '办过的事 1 件' /* D-0042 r16-10：和「我的」一样分开数 */, '家里的日子 1 个', '提醒怎么设的', '起名收藏：李安然', '问过的事 1 件', '我的梦 1 个', '过世的人的生日', '办完记下的', '要准备的事打的勾', '常看的几件事']);
+    expect(f.lines).toEqual(['我家：我家、爸妈家', '定好的日子 2 个', '办过的事 1 件' /* D-0042 r16-10：和「我的」一样分开数 */, '家里的日子 1 个', '提醒怎么设的', '起名收藏：李安然', '问过的事 1 件', '我的梦 1 个', '过世的人的生日', '事办得怎么样', '要准备的事打的勾', '常看的几件事']);
     expect(takeBack(f).ok).toBe(true);
     expect([get('huangli.after.v1'), get('huangli.prep.v1')]).toEqual([{ '搬新家|2027-01-03': 'ok', '宝宝出生|2026-12-01': 'seen' }, { '搬家|2027-02-05': ['水、电、燃气过户，网络移机'] }]);
     expect(readLocalItems()).toEqual(before);

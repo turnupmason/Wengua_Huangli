@@ -11,7 +11,7 @@ import { weekFrom, weekOfDays, type Week, type WeekThing } from '../services/wee
 import { noteSay } from '../services/goodDays';
 import { useRemote } from './common';
 import { Phrases } from './DriveAsk';
-import { Nw, tidy, tidyUser } from './tidy';
+import { Nw, tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 import './shun.css';
 
@@ -54,7 +54,7 @@ function WeekRemind() {
   useEffect(() => { if (r.week) void permission().then((p) => setNo(p === 'denied'), () => {}); }, [r.week]);
   if (no) return <p role="alert"><NoNotify /></p>;
   if (r.week) return <p role="status">{tidy('好，每周日晚上 7 点说一声下周。')}<a href="#/tixing?to=week">改<span className="go" aria-hidden="true"> ›</span></a></p>;
-  return <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>每周日晚上提醒我看下周</button></p>;
+  return <p><button type="button" className="dj-inline" onClick={() => void turnOn({ week: true }).then((ok) => setNo(!ok))}>{withGo('每周日晚上提醒我看下周')}</button></p>;
 }
 function Thing({ t }: { t: WeekThing }) {
   const [k, d, did] = t.state?.split(':') ?? [];

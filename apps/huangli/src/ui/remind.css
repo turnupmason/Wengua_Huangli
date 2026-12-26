@@ -13,7 +13,7 @@
 .remind-switch input:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .remind-switch input, .remind-switch input::after { transition: none; } }
 .remind-time { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
-.remind-time > :last-child { flex: 0 1 9em; min-width: 5.5em; margin-left: auto; } /* 大字放不下时钟点框折到下一行，还靠右 */
+.remind-time > :last-child { flex: 1 1 5.5em; } /* 放不下时框折到下一行，占满；一行排得下就把剩的占满 */
 .remind-time input, .remind-other input:not([type='checkbox']) { min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .remind-peek { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-peek small { font-size: var(--fs-sm); color: var(--mo-3); }
@@ -46,13 +46,14 @@
 /* 字大、屏窄，日子那一小段和按钮并排放不下的，按钮换到下一行靠右，不压着日子 */
 .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) { display: flex; flex-wrap: wrap; }
 .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) > a { flex: 1 0 min-content; }
+.remind-page .home-rows li > a:has(+ .mine-acts > :nth-child(2)) { flex-basis: 11em; } /* 两颗按钮的：左边留得下一行日子，不然按钮整排到下面去 */
 @media (max-width: 300px) { .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) > a { flex-basis: 9em; } } /* 280 宽日期准许拆开以后，别被两颗按钮挤成一字一行 */
 .remind-page .home-rows li > .mine-acts { margin-left: auto; }
 .remind-page .mine-acts { display: flex; justify-self: end; align-items: center; gap: 4px; }
 /* 办完了、改日子：要点的那颗描个边；「去掉」淡一点，不抢 */
 .app .remind-page .mine-acts :is(button, .add-cal > button) { position: relative; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; white-space: nowrap; } /* 「办完了」「放进日历」一样高、一样的字（r08h-9、r39h） */
 .app .remind-page .mine-acts > button.is-drop::after { content: ''; position: absolute; inset: -6px -3px; }
-.app .remind-page .mine-acts > button.is-drop { min-height: 34px; margin-right: -7px; padding: 0 6px; border-color: transparent; color: var(--mo-3); font-weight: 400; font-size: var(--fs-sm); }
+.app .remind-page .mine-acts > button.is-drop { min-height: 34px; margin-right: -7px; padding: 0 6px; border-color: transparent; color: var(--mo-3); font-weight: 400; font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 3px; }
 .remind-page .mine-acts:has(.add-cal > small) { grid-column: 1 / -1; } /* 「已下载……」另起一行，不把日子挤成窄条（N29-12） */
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .remind-page .home-rows li:has(> .mine-acts) { grid-template-columns: minmax(0, 1fr); } html:is([data-fs='2'], [data-fs='3']) .remind-page .mine-acts { flex-wrap: wrap; } } /* 320 宽、特大超大字：那排按钮（放进手机日历、去掉、以后每月都不记了）另起一行，不出屏 */
 .app .remind-note > a { position: relative; }
@@ -80,4 +81,6 @@
 .remind-acts.is-two a { padding-inline: 8px; }
 .app .remind-page .is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .remind-fold:not([open]) { gap: 0; }
+.remind-card > .remind-fold, .remind-fold + .remind-acts { margin-top: 8px; }
+.remind-acts > .add-cal:only-child > button { grid-column: 1 / -1; }
 .app .remind-warn .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
