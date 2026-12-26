@@ -10,13 +10,13 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, type AskKind } from './askKind';
-import { askFrame } from './frame';
-import { patient } from './qiuzhu';
-import { TOPICS, outcome, topicOf } from './askTopic';
-export { askKindOf, everyday, type AskKind } from './askKind';
+import { askKindOf, topicOf, type AskKind } from './askKind';
+import { askFrame, easy } from './frame';
+import { bodyAsk } from './qiuzhu';
+export { askKindOf, cool, everyday, plainAsk, type AskKind } from './askKind';
+import { TOPICS, outcome, topicOf as sayTopic } from './askTopic';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
-export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) ? askKindOf(q) : null);
+export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) || easy(q) ? askKindOf(q) : null);
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -66,7 +66,12 @@ export function stepsSay(x: Xlr): string[] {
 }
 
 /** 没认出问的是哪类事时，每类给几句现成的（mang3）：点哪句只答哪句，原话不配吉凶。 */
-export const READY = ['求财顺不顺', '工作顺不顺', '考试能不能过', '感情顺不顺', '东西丢在哪了', '出门顺不顺', '有没有回信', '今天运气怎么样'];
+export const READY = ['求财顺不顺', '工作顺不顺', '考试能不能过', '感情顺不顺', '东西丢在哪了', '出门顺不顺', '有没有回信', '官司顺不顺', '孩子的事顺不顺', '今天运气怎么样'];
+/** 先问那屏上的几句，猜得最像的放第一。 */
+const FIRST: Partial<Record<AskKind, string>> = { money: '求财顺不顺', work: '工作顺不顺', exam: '考试能不能过', love: '感情顺不顺', find: '东西丢在哪了', trip: '出门顺不顺', wait: '有没有回信' };
+export const readyFor = (q: string): string[] => { const t = toJian(q), one = /[被人司].?告|官司|起诉|传票|律师/.test(t) ? '官司顺不顺' : /孩|娃|儿子|女儿|闺女/.test(t) ? '孩子的事顺不顺' : FIRST[topicOf(q) ?? 'other'] ?? '今天运气怎么样'; return [one, ...READY.filter((x) => x !== one)]; };
+/** 从先问那屏点了一项：点的正是照原话猜的那项、原话又分得出细类，就照原话答；不然照点的那句。 */
+export const aim = (q: string, pick: string): string => { const k = askKindOf(q); return pick !== '今天运气怎么样' && readyFor(q)[0] === pick && (!!sayTopic(q, k) || !['which', 'other', 'day'].includes(k)) ? q : pick; };
 /** [大字：答的那半句, 可以照做的一条]。照两部书这一宫的意思说（大安不动、留连拖、速喜快、赤口口舌、小吉和合、空亡音信稀），不加书外的吉凶。 */
 export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | 'other'>, [string, string]>> = {
   大安: {
@@ -155,7 +160,7 @@ export const GONG_SAY: Record<string, string> = {
 };
 /** 问的那件事怎么答：细分得出的用细分的（askTopic.ts），分不出的用这一大类的。plain：不配吉凶颜色（看不出的、身体上的）。 */
 export function sayOf(gong: string, q: string, kind: AskKind): { head: string; todo: string; say: string; plain?: boolean; topic?: string } | null {
-  const t = topicOf(q, kind) ?? (patient(q) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
+  const t = sayTopic(q, kind) ?? (bodyAsk(q) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
   if (t?.none) return { head: t.none[0], todo: t.none[1], say: '这一课只看事情快慢、顺不顺，别的看不出来。', plain: true, topic: t.id };
   if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : GONG_SAY[gong], plain: t.body, topic: t.id };
   const k = t?.id === 'exam' ? 'exam' : kind === 'do' && outcome(q) ? (/财|钱|赚/.test(toJian(q)) ? 'money' : 'ok') : kind;
@@ -168,6 +173,7 @@ export function askTodo(gong: string, q: string, kind: AskKind = askKindOf(q)): 
   const t = toJian(q), a = sayOf(gong, q, kind), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
   if (a?.topic && TOPICS.find((x) => x.id === a.topic)?.body) return [a.todo, /spay|pet/.test(a.topic) ? '吃药、动手术，都听宠物医生的。' : '看病、用药、动手术，都听医生的。'];
   return [
+    /被[^，。]{0,4}(?:告了|起诉)|传票/.test(t) ? '法院通知上写了哪天，就按那天办；拿不准的，早点找律师问。' : '',
     a ? ((big && kind === 'do' && !a.topic) || TABLE.test(t) ? '' : a.todo) : kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : '',
     a?.topic === 'lottery' || TABLE.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : a?.topic === 'stock' ? '涨跌谁也说不准，别照这一课去买卖。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : a?.plain && a.todo ? '' : '要紧的事，照实际情况拿主意。',
   ].filter(Boolean);

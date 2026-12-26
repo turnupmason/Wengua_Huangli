@@ -18,6 +18,7 @@ const ASKED: Record<string, [string[], RegExp?]> = {
   number: [['年终奖能发多少', '年终奖有多少', '这次能考第几']],
   breakup: [['该不该分手', '要不要离婚']],
   cheat: [['老公是不是外面有人了', '他有没有出轨', '他是不是有别人了', '男朋友是不是骗我']],
+  crush: [['儿子会不会早恋', '女儿是不是谈恋爱了']],
   mind: [['领导是不是对我有意见', '同事是不是在背后说我坏话', '他在想什么']],
   spay: [['猫咪绝育手术顺利吗']], pet: [['狗狗生病了会好吗', '猫吐了会好吗']],
   conceive: [['这个月能怀上吗', '试管能成功吗', '今年能怀孕吗', '今年能怀上二胎吗']],
@@ -36,7 +37,7 @@ const ASKED: Record<string, [string[], RegExp?]> = {
   fired: [['会不会被裁员']], suit: [['新工作适合我吗']], raise: [['这份工作能拿到offer吗', '今年能升职吗', '老板会给我涨工资吗', '试用期能过吗']],
   pay: [['这个月能发工资吗', '工资什么时候发']], debt: [['借出去的钱能要回来吗', '朋友欠我钱什么时候还'], /往里投|往[东西南北]/],
   sell: [['房子什么时候能卖出去', '房子能卖掉吗']], buy: [['这个房子能买吗', '这辆二手车能买吗', '现在买房合适吗', '买房好不好', '要不要买手机']],
-  home: [['租的这个房子好不好']], after: [['搬家以后会不会顺一点']], luck: [['最近为什么这么倒霉', '最近怎么这么不顺']],
+  kid: [['孩子的事顺不顺', '孩子最近不听话怎么办', '儿子不肯写作业 怎么劝']], home: [['租的这个房子好不好']], after: [['搬家以后会不会顺一点']], luck: [['最近为什么这么倒霉', '最近怎么这么不顺']],
   again: [['我们还能复合吗', '前任会回来找我吗', '他会不会回头']], heart: [['他还爱我吗', '他是不是喜欢我', '他心里还有我吗', '暧昧对象对我是认真的吗'], /材料|补齐|拍板/],
   match: [['相亲对象靠谱吗', '他是不是我的正缘']], meet: [['今年能遇到正缘吗', '什么时候能脱单', '今年有桃花吗'], /补齐|再办|拍板|争执/],
   confess: [['今晚表白能成功吗', '今天适合表白吗']], last: [['异地恋能走到最后吗', '这段感情能长久吗']],
@@ -62,7 +63,7 @@ it('类 × 宫：不吓人、不讽刺、不串题，标题和下面不打架', 
   }
 });
 it('看不出的（男女、天气、数目、涨跌、对方有没有别人）：六宫都直说看不出，也不拿吉凶的颜色', () => {
-  for (const id of ['sex', 'pregnant', 'grow', 'weather', 'lottery', 'stock', 'invest', 'number', 'breakup', 'cheat', 'mind']) for (const q of ASKED[id][0]) for (const a of all(q)) {
+  for (const id of ['sex', 'pregnant', 'grow', 'weather', 'lottery', 'stock', 'invest', 'number', 'breakup', 'cheat', 'crush', 'mind']) for (const q of ASKED[id][0]) for (const a of all(q)) {
     expect(a.head, q).toMatch(/一课(?:看不出|定不了)/); expect(a.plain, q).toBe(true); expect(a.todo.length, q).toBeGreaterThan(8); expect(a.todo, q).not.toMatch(/偏顺|偏不顺/);
   }
 });

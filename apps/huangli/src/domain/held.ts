@@ -6,8 +6,9 @@ const held: string[] = [];
 const plainDream = (q: string) => /^[梦夢][见見]/.test(q) && q.length < 13 && !darkDream(q) && !doubt(q) && !helpKind(q);
 /** 字少，但像在说自己、在求助，或者中文里夹着字母数字的（「不想活了」「想zs」「好想4一4」）：也不进网址（mang4）。 */
 export const secret = (q: string): boolean => !!helpInBook(q) || isUnsure(q) || /[我想]/.test(q.replace(/^想[梦夢]$/, '')) || (/[\u4e00-\u9fff]/.test(q) && /[a-z0-9]/i.test(q));
-export const heldQ = (q: string): string => {
-  if ((!isSentence(q) && !secret(q)) || plainDream(q)) return `q=${encodeURIComponent(q)}`;
+/** hide：叫的那一处另外判过，拿不准的也别写进去（几个字的「看不到一点亮」）。 */
+export const heldQ = (q: string, hide = false): string => {
+  if (!hide && (!isSentence(q) && !secret(q)) || plainDream(q)) return `q=${encodeURIComponent(q)}`;
   if (!held.includes(q)) held.push(q);
   return `m=${held.indexOf(q) + 1}`;
 };

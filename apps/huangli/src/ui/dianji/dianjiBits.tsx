@@ -2,10 +2,15 @@
 import { type Ctx } from './ToolPage';
 import { useState } from 'react';
 import { heldQ } from '../../domain/held';
+import { RISK, term } from '../../domain/askKind';
+import { toJian } from '../../domain/fanti';
+import { helpScore } from '../../domain/qiuzhuScore';
 import { FIELDS, type DianjiBook, type DianjiIndex } from '../../domain/dianji';
 import { AlmanacLocked, errText } from '../../services/api';
 import { LockLine } from '../shell';
 
+/** 不像书里的名目、又拿不准是不是在说自己的：不写进网址（mang6b：「老人摔倒后叫不醒」留在了浏览记录里）。 */
+export const unsaid = (q: string) => q.trim().length > 4 && !term(q) && (helpScore(q) > -1.3 || RISK.test(toJian(q)));
 export const fieldOf = (id: string) => FIELDS.find((f) => f.id === id);
 export function bookOf(index: DianjiIndex | null, path: string): DianjiBook | undefined {
   for (const f of index?.fields ?? []) for (const b of f.books) if (b.docs.some((d) => d.path === path)) return b;
@@ -41,7 +46,7 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        if (q.trim()) location.hash = `#/dianji/search?${heldQ(q.trim())}`;
+        if (q.trim()) location.hash = `#/dianji/search?${heldQ(q.trim(), unsaid(q))}`;
         else e.currentTarget.querySelector('input')?.focus(); // 空着点的，把光标放进去
       }}
     >

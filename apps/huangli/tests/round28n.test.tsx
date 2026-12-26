@@ -98,13 +98,13 @@ describe('小六壬、解梦（mang5a）', () => {
   it('解梦：没写「梦」的险情先问；说是梦里的，上面留着电话，不自动存，自己点才存', async () => {
     for (const q of ['着火了，楼道全是烟', '車翻咗落坑，門開唔到', '厨房烧起来了，火越来越大', '家里进水了，水淹到腰']) { const c = jm(q); expect(flat(c), q).not.toMatch(VERDICT); expect(phones(c).length, q).toBeGreaterThan(0); cleanup(); }
     books(); const c = jm('着火了，楼道全是烟'); expect(flat(c)).toContain('这是梦里的事吗？'); fireEvent.click(btn(c, '是梦里的'));
-    await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); const r = flat(c.querySelector('.dj-result')!); expect(r.indexOf('要是真的在发生，先打：')).toBe(0); expect(phones(c)).toEqual(['110', '120', '119', '12356']);
+    await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); const r = flat(c.querySelector('.dj-result')!); expect(r.indexOf('要是真的在发生，先打')).toBe(0); expect(phones(c)).toEqual(['110', '120', '119']);
     expect(localStorage.getItem('huangli.dreams')).toBeNull(); fireEvent.click(btn(c, '记进「我的梦」')); expect(localStorage.getItem('huangli.dreams')).toContain('楼道'); expect(btn(c, '记进「我的梦」')).toBeUndefined();
   }, 100000);
-  it('没对上的那屏也带电话', async () => { books(); const c = jm('梦见嗯嗯啊'); await waitFor(() => expect(flat(c)).toContain('换个写法再看'), { timeout: 60000 }); expect(phones(c)[0]).toBe('110'); }, 100000);
+  it('没对上的平常梦：不摆电话，给几样让人点，点了就解', async () => { books(); const c = jm('梦见拧螺丝'); await waitFor(() => expect(flat(c)).toContain('换个写法再看'), { timeout: 60000 }); expect(phones(c)).toEqual([]); expect(flat(c)).toContain('点一个最像的，先看它'); fireEvent.click(c.querySelector('[aria-label="点一个最像的，先看它"] button')!); await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); }, 200000);
   it('免费次数用完：说清为什么没有结果、电话给谁；上一课收起来', () => {
 const c = render(<TrialCtx.Provider value={{ spent: true, saved: { date: '2026-12-20', time: '10:00', q: '面试能不能过' }, tail: null, note: '', spend: () => {} } as never}><XiaoliurenTool /></TrialCtx.Provider>).container; expect(flat(c)).toMatch(VERDICT);
-    fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '他锁了门 我出不去这个日子' } }); expect(phones(c).length).toBeGreaterThan(0); expect(flat(c.querySelector('.dj-result')!)).not.toMatch(VERDICT);
+    fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '他锁了门 我出不去这个日子' } }); expect(phones(c).length).toBeGreaterThan(0); expect(c.querySelector('.dj-result:not([hidden])')?.textContent ?? '').not.toMatch(VERDICT);
     fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '弟弟说去同学家 同学说没见到他' } }); expect(flat(c)).toContain('免费次数用完了，所以这句没有结果'); expect(flat(c)).toContain('有人出事');
   });
   it('会员状态晚到：输入框不重挂，字和卡都在', () => {
@@ -172,8 +172,8 @@ describe('写一句的几处', () => {
 describe('电话', () => {
   it('十二处报警、急救各一个；没列到的给领事保护热线，说清先打当地的', () => {
     const of = (tz: string) => quickTel(helpRegion(tz)).map((x) => `${x.label}${x.tel}`).join(' ');
-    expect(['Asia/Macau', 'Asia/Kuala_Lumpur', 'Asia/Bangkok', 'Asia/Ho_Chi_Minh', 'Asia/Phnom_Penh', 'Asia/Yangon', 'Asia/Jakarta', 'Asia/Manila', 'Asia/Seoul', 'Asia/Dubai', 'Pacific/Auckland', 'Africa/Johannesburg'].map(of).map((x) => x.replace(/ 火警.*/, '')))
-      .toEqual(['报警999 急救119', '报警、急救999', '报警191 急救1669', '报警113 急救115', '报警117 急救119', '报警199 急救192', '报警110 急救119', '报警、急救911', '报警112 急救119', '报警999 急救998', '报警、急救111', '报警10111 急救10177']);
+    expect(['Asia/Macau', 'Asia/Kuala_Lumpur', 'Asia/Bangkok', 'Asia/Ho_Chi_Minh', 'Asia/Phnom_Penh', 'Asia/Yangon', 'Asia/Jakarta', 'Asia/Manila', 'Asia/Seoul', 'Asia/Dubai', 'Pacific/Auckland', 'Africa/Johannesburg'].map(of).map((x) => x.replace(/ 火警\S+/, '')))
+      .toEqual(['报警999 急救119 生命热线2852-5222', '报警、急救999 心理热线03-7627-2929', '报警191 急救1669 心理热线1323', '报警113 急救115', '报警117 急救119', '报警199 急救192', '报警110 急救119', '报警、急救911 心理热线1553', '报警112 急救119', '报警999 急救998', '报警、急救111 心理热线1737', '报警10111 急救10177']);
     expect(of('Asia/Shanghai')).toBe('报警110 急救120 火警119 心理援助热线12356'); for (const tz of ['Europe/Moscow', 'Asia/Vientiane', 'America/Sao_Paulo', '']) { expect(quickTel(helpRegion(tz)).map((x) => x.tel)).toEqual(['+86-10-12308']); for (const k of ['life', 'harm', 'ill', 'trap', 'scam', 'lost', 'job'] as const) { const t = crisisText(helpRegion(tz), k); expect(t.tel.filter((x) => x.tel === '+86-10-12308').length, k).toBe(1); expect(t.near + t.danger, k).toContain('当地'); } }
   });
   it('卡要对人（mang5b 第 9 条）', () => {
