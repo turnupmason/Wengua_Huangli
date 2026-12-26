@@ -4,7 +4,10 @@ import { nowClock } from '../../domain/almanacShared';
 import { currentLang, toJian } from '../../domain/fanti';
 import { HOW } from '../../domain/guonian';
 import { mdOf } from '../../domain/familyDays';
-import { JIE, SHU, jieDates, jieHash, jieKey, jieNext, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
+import { daysTo } from '../../services/picked';
+import { shareBase } from '../../domain/shareBase';
+import { CalendarButton } from '../AddToCalendar';
+import { JIE, SHU, jieDates, jieHash, jieKey, jieNext, jieNote, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
 import { tidy, tidyUser, withGo } from '../tidy';
 import { phrases } from './answer';
 import { JIAN_KEY } from './Markdown';
@@ -15,6 +18,7 @@ const stored = () => { try { return localStorage.getItem(JIAN_KEY) !== '0'; } ca
 
 export function JieView({ k: asked, member, back }: { k: string; member: boolean; back: ReactNode }) {
   const today = nowClock().day, k = jieKey(asked), qs = k ? JIE[k] : [];
+  const day = k && jieDates(k, today).find((d) => d >= today) /* 小年两天，头一天过了放第二天 */, far = !!day && daysTo(day, today) > 10; // 社日两部书算法不同，没有日子可放
   const [jian, setJian] = useState(stored), [said, setSaid] = useState('');
   const turns = currentLang() === 'jian' && qs.some((q) => toJian(q[2]) !== q[2]), fan = currentLang() === 'fan' || (turns && !jian);
   return (
@@ -40,6 +44,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
             <button type="button" className="is-main" onClick={() => void copyWords(jieText(k, today, fan)).then(setSaid)}>{qs.length > 1 ? '全部抄走' : '抄走这一条'}</button>
             {turns && <button type="button" onClick={() => { setJian(!jian); setSaid(''); try { localStorage.setItem(JIAN_KEY, jian ? '0' : '1'); } catch { /* 存不了：只管这一次 */ } }}>{jian ? '看繁体原文' : '换成简体看'}</button>}
             <span role="status">{said}</span>
+            {day && <CalendarButton label={far ? '放进手机日历，提前 10 天说' : '放进手机日历'} name={k} days={() => [{ title: k, date: day, note: `${qs.length} 条古书原话，头一条：${jieNote(k, shareBase(), fan)}`, ...(far ? { ahead: 10 } : {}) }]} />}
           </div>
         </section>
       )}

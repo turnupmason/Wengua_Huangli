@@ -3,6 +3,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { byCourt } from '../domain/errand';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { asks, CAR, finWord, giftHash, sameErrand } from '../domain/after';
+import { isCrisis } from '../domain/qiuzhu';
+import { CrisisHelp } from './CrisisHelp';
 import { dayName, FIXED_NAME, nameWith, whatIn } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { dayOf, yearOf } from '../domain/familyDays';
@@ -76,7 +78,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   // 开业写清是哪家店，别的事定好以后能改叫法（p34h-1）：几件一样的分得出
   const plainName = dayName(event, showLabel(EVENT_LIST.find((x) => x.id === event)!.label)), asked = askedName(event, label);
   const base = mian ? '面试' : asked && !asked.endsWith(plainName) && asked.length < 6 ? asked : plainName, shop = event === 'kaiye' && base === '开业';
-  const nameIt = nameWith(event, base, cleanName(what)), box1 = exam || shop;
+  const nameIt = nameWith(event, base, isCrisis(what) ? '' : cleanName(what)), box1 = exam || shop;
   const name = (box1 && nameIt) || (asked ?? (car ? '出车' : undefined));
   useEffect(() => { if (typed) typed.current = box1 && what.trim() && name ? name : ''; return () => { if (typed) typed.current = ''; }; }, [typed, box1, what, name]);
   const today = nowClock().day;
@@ -107,7 +109,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
     setSay(was && !hasNativeBridge() && to !== it!.name ? `好，首页和「我的」都叫「${to}」了。手机日历里那条还是旧名字，再放一次就换掉。` : `好，首页、「我的」和手机日历都叫「${to}」。`);
   };
   const write = (at: 'top' | 'end') => { setWhat(whatIn(it!.name, base)); setWriting(at); };
-  const nameBox = <div className="pick-which pick-name"><label><span>{mian ? '哪家面试？' : exam ? '考哪门？' : shop ? '哪家店？' : '叫它什么？'}</span><input autoFocus={!!it} value={what} maxLength={10} enterKeyHint="done" placeholder={`选填，如 ${mian ? '某某公司' : exam ? '高数' : shop ? '旺角店' : event === 'chuxing' ? '去看爸妈' : event === 'qiusi' ? '去庙里' : '爸妈家'}`} onChange={(e) => setWhat(e.target.value)} onKeyDown={(e) => { if (it && e.key === 'Enter' && !e.nativeEvent.isComposing) rename(); }} /></label>{it && <button type="button" onClick={rename}>记下</button>}</div>;
+  const nameBox = <div className="pick-which pick-name"><label><span>{mian ? '哪家面试？' : exam ? '考哪门？' : shop ? '哪家店？' : '叫它什么？'}</span><input autoFocus={!!it} value={what} maxLength={10} enterKeyHint="done" placeholder={`选填，如 ${mian ? '某某公司' : exam ? '高数' : shop ? '旺角店' : event === 'chuxing' ? '去看爸妈' : event === 'qiusi' ? '去庙里' : '爸妈家'}`} onChange={(e) => setWhat(e.target.value)} onKeyDown={(e) => { if (it && e.key === 'Enter' && !e.nativeEvent.isComposing) rename(); }} /></label>{it && <button type="button" onClick={rename}>记下</button>}{isCrisis(what) && <CrisisHelp />}</div>;
   const box = useRef<HTMLElement>(null);
   const done = (ok: boolean, msg: string) => {
     setSay(ok ? msg : NO_SAVE);

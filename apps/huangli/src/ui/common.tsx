@@ -12,8 +12,8 @@ import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
-import { helpKind, isUnsure } from '../domain/qiuzhu';
-import { CrisisHelp } from './CrisisHelp';
+import { helpKind, isUnsure, isVague } from '../domain/qiuzhu';
+import { AskFirst, CrisisHelp } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
@@ -255,10 +255,15 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   }, [searching, dictionary, attempt]);
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
-  const kind = searching ? helpKind(q) ?? (isUnsure(q) ? 'life' : null) /* 「不想过了」不给宴客、占问（r28d） */ : null;
-  const crisis = kind === 'life' || kind === 'harm'; // 看病、借钱照常搜得到对应的事
+  const kind = searching ? helpKind(q) : null;
+  const crisis = kind === 'life' || kind === 'harm' || (kind === 'ill' && !/[梦夢]/.test(q)); // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
+  // 说得很重的，和没认出是哪件事、又像在说自己的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」）。后一种等手停下来再问，打到一半不闪
+  const [things, setThings] = useState(''), [still, setStill] = useState('');
+  useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
+  const heavy = searching && !crisis && things !== q && isUnsure(q);
+  const lost = searching && !crisis && !heavy && things !== q && !!dictionary?.VAGUE.test(none) && q.trim().length > 3 && /[我想不没别再太走累够好]|算了|了$|吧$|[a-z] [a-z]/i.test(q) && isVague(q);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
@@ -278,7 +283,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
         <p className="alm-search">
           <input ref={searchBox} type="search" value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => {
             // 第十一轮 r29-9：回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑
-            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !found) return;
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !found || crisis || heavy || lost) return;
             e.preventDefault();
             if (found.hits.length && !found.none) choose(found.hits[0].id);
             else e.currentTarget.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus();
@@ -286,8 +291,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
-      {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <CrisisHelp kind={kind!} /> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
+      {searching && !crisis && !heavy && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
+      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} /> : heavy || (lost && still === q) ? <AskFirst key={q} said={q.trim()} other="说的是事情，照常找" onOther={() => setThings(q)} tel={heavy} /> : lost ? <p className="alm-why-note" role="status">正在查找事项…</p> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>

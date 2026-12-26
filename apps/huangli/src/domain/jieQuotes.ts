@@ -240,8 +240,9 @@ export function jieOf(date: string): string | undefined {
 }
 /** 当天和往后两天里最近的那个。 */
 export const jieSoon = (date: string) => [0, 1, 2].map((n) => jieOf(plus(date, n))).find(Boolean);
-/** 从今天起最近的一个，还有几天（节气半个月一个，总有）。 */
+/** 典籍首页翻到哪一页：当天的先说；十天以内有节日的说节日，写稿、备东西来得及（r28i）；都没有才说最近的节气（半个月一个，总有）。 */
 export function jieNext(today: string): [k: string, n: number] {
+  for (let n = 0; n <= 10; n++) { const k = jieOf(plus(today, n)); if (k && (!n || NONG[k])) return [k, n]; }
   for (let n = 0; ; n++) { const k = jieOf(plus(today, n)); if (k) return [k, n]; }
 }
 /** 首页「当天和前两天」那句：换下平常的七十二候。 */

@@ -13,8 +13,8 @@ import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from 
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
-import { isCrisis } from '../../domain/qiuzhu';
-import { CrisisHelp } from '../CrisisHelp';
+import { isCrisis, isUnsure } from '../../domain/qiuzhu';
+import { AskFirst, CrisisHelp } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
 
@@ -286,6 +286,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [ready]);
+  const [book, setBook] = useState(''); // 答过「我在查书」的那句
   const terms = q.split(/\s+/).filter(Boolean);
   const dreamy = /梦/.test(q) || ff === 'minsu'; // 选日子里搜梦的，带着「民俗」过来，词里不一定有「梦」字
   const dreamBits = dreamy && q.replace(/^.*梦[见到]?了?/, '').length <= 6 ? ready?.suggest ?? [] : []; // 整句话的不拆（「他和别人在一起」拆出「一起」）
@@ -304,9 +305,10 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   // 每篇里先列正文句子，表格摘要排在后面
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
-  const own = searchNotes(q), notes = own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
+  const own = searchNotes(q), notes = isCrisis(q) ? [] : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
-  const pick = ff === 'minsu' || abroad ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  const sos = isCrisis(q); // 求助的话：不叫人挑日子、不指去解梦
+  const pick = ff === 'minsu' || abroad || sos ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
@@ -334,7 +336,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {isCrisis(q) && <CrisisHelp /> /* 查书的照样看得到下面的结果（r28h-1） */}
+      {sos ? <CrisisHelp /> /* 查书的照样看得到下面的结果（r28h-1） */ : q.length > 3 && book !== q && isUnsure(q) && <AskFirst key={q} said={q} other="我在查书" onOther={() => setBook(q)} tel />}
       <JieFound q={q} />
       {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
@@ -376,7 +378,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             {!fb && !ff && !pick && !gzq && !COMMON_TERMS.includes(q.trim()) && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <div className="dj-dream-links">
                 <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
-                {!CALENDAR_ONLY && <a href={`#/tuisuan/jiemeng?q=${encodeURIComponent(q)}`}>用解梦查「{q}」</a>}
+                {!CALENDAR_ONLY && !sos && <a href={`#/tuisuan/jiemeng?q=${encodeURIComponent(q)}`}>用解梦查「{q}」</a>}
               </div>
             )}
             {ready.total === 0 && (

@@ -5,7 +5,7 @@ import { fireEvent } from '@testing-library/react';
 import { see, setup, tap, type Look } from './one-voice/kit';
 import type { Jia } from '../src/services/jia';
 import { isUnsure, helpKind } from '../src/domain/qiuzhu';
-import { askName, readAsks, seenAsk, writeAsks, type Ask } from '../src/domain/asks';
+import { askPrivate, readAsks, seenAsk, writeAsks, type Ask } from '../src/domain/asks';
 import { todayHoursPick } from '../src/domain/goodHours';
 import { farOn } from '../src/services/talk';
 import { fixDay } from '../src/services/homeLine';
@@ -26,8 +26,8 @@ it('两可的话先问，明白说轻生的照旧直接给热线，平常问事�
 });
 it('首页回头问：私话不抄原话，露过三天就收', () => {
   const a: Ask = { q: '我们会不会分手', date: '2026-12-20', time: '09:00', gong: '大安' };
-  expect(askName(a.q)).toBe('一件事');
-  expect(askName('钥匙丢哪了')).toBe('「钥匙丢哪了」');
+  expect(['我们会不会分手', '他是不是外面有人了', '要不要辞职'].filter((q) => !askPrivate(q))).toEqual([]);
+  expect(askPrivate('钥匙丢哪了')).toBe(false);
   writeAsks([a]);
   for (const d of ['2026-12-21', '2026-12-21', '2026-12-22', '2026-12-23']) seenAsk(readAsks()[0], d);
   expect(readAsks()[0].s).toEqual(['2026-12-21', '2026-12-22', '2026-12-23']);

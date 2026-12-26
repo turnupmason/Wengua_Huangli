@@ -11,7 +11,7 @@ import { plus } from '../src/domain/familyDays';
 import { seasons } from '../src/domain/season';
 import { lineOf } from '../src/ui/dianji/DianjiBook';
 import { calendarOf } from '../server/ical';
-import { JIE, SHU, jieDates, jieHash, jieKey, jieNote, jieOf, jieSoon, jieText, jieWu, quoteHref, quoted, srcOf, type Quote } from '../src/domain/jieQuotes';
+import { JIE, SHU, jieDates, jieHash, jieKey, jieNext, jieNote, jieOf, jieSoon, jieText, jieWu, quoteHref, quoted, srcOf, type Quote } from '../src/domain/jieQuotes';
 
 const han = (s: string) => toJian(s).replace(/[^\p{Script=Han}]/gu, '');
 /** 各段照次序都在，别的字不管。 */
@@ -110,4 +110,10 @@ describe('抄走的字、日历里的字', () => {
     expect(ev('k=jie,day')['20270105']).toMatch(/URL:https:\/\/wengualabs\.com\/huangli\/app\/#\/today\?d=2027-01-05/);
     expect(ev('k=jie&lang=zh-Hant')['20270115']).toContain('釋迦如來成佛');
   });
+});
+it('典籍首页：十天以内有节日的先说节日，不被中间的节气挡住（r28i）', () => {
+  const days = Array.from({ length: 366 }, (_, i) => new Date(Date.UTC(2027, 0, 1) + i * 864e5).toISOString().slice(0, 10));
+  for (const d of days) { const [k, n] = jieNext(d); expect(n, d).toBeLessThanOrEqual(16); expect(jieDates(k, d).some((x) => x >= d), `${d}${k}`).toBe(true); }
+  expect(jieNext('2027-01-25')).toEqual(['小年', 5]);
+  expect(jieNext('2027-02-01')[0]).toBe('除夕'); // 中间隔着立春（2月4日）
 });

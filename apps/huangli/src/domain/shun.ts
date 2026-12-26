@@ -2,6 +2,8 @@
  * 「今天顺不顺」（D-0043 第三节）：一天点一下，攒起来看黄历说的和自己过的对不对得上。
  * 只数数、照实说，不说「因为」，不改吉凶。记的时候把那天黄历怎么说一起存下，以后不重算。
  */
+import { isCrisis, isUnsure } from './qiuzhu';
+
 /** v 顺 1、平常 0、不顺 -1；j 黄历那天是不是吉利的一天；c 那天冲的地支；f 那天四格的词（和人、办事、花钱、出门，2 顺 1 照常 0 缓）；b 那天黄历说不宜的（大事都不宜、逢杨公忌），看过没有是空串；s 那天首页头一句，收短了（saidShort）；n 自己写的一句。 */
 export interface Shun { v: 1 | 0 | -1; j?: boolean; c?: string; f?: string; b?: string; s?: string; n?: string }
 export const cellCode = (items: { word: string }[]) => items.map((x) => (x.word === '顺' ? 2 : x.word === '缓一缓' ? 0 : 1)).join('');
@@ -10,6 +12,8 @@ export const SHUN_WORD = { 1: '顺', 0: '平常', [-1]: '不顺' } as Record<num
 /** 满几天先给一句、给对照、说准不准（D-0042 第八节）；写一句最多几个字；最多留几天（两年多）；SIDE：两类各满几天才说准不准（N08-15）。 */
 export const FIRST = 3, HALF = 7, ENOUGH = 14, SIDE = 5, NOTE_MAX = 40, SAID_MAX = 60, KEEP_DAYS = 800;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** 以前写的这一句能不能主动翻出来给他看：说得很重的不翻（「写过的」里还在）。 */
+export const again = (n?: string): boolean => !!n && !isCrisis(n) && !isUnsure(n);
 /** 存下来的、别处拿回来的，逐条核过才认。 */
 export function cleanShuns(x: unknown): Shuns {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
@@ -146,7 +150,7 @@ export function sameNote(all: Shuns, day: string): string | undefined {
     if (!x.s || x.dream !== me.dream || EMPTY_WORD.test(x.s)) return false;
     return a === b || (a.length > 1 && b.includes(a)) || thingsOf(x.s).filter((w) => mine.includes(w)).length >= (me.dream ? 1 : 2);
   };
-  return Object.keys(all).filter((d) => d < day && all[d].n && like(all[d].n!)).sort().pop();
+  return Object.keys(all).filter((d) => d < day && again(all[d].n) && like(all[d].n!)).sort().pop();
 }
 /** 写一句那格的提示字：App 晚上问今天的，说梦也能记；网页另有「昨晚做了梦？记一句」去解梦，不两处问（D-0047 第 172 条）。 */
 export const noteHint = (dream: boolean) => (dream ? '昨晚梦见什么，也能记' : '写一句，明年今天给你看');
@@ -157,6 +161,6 @@ export const sameSay = (all: Shuns, d: string, day: string): string => {
 };
 /** 往年同一天写过的那一句。 */
 export function yearsAgo(all: Shuns, today: string): { n: number; note: string } | undefined {
-  const x = Object.keys(all).filter((d) => d.slice(5) === today.slice(5) && d < today && all[d].n).pop();
+  const x = Object.keys(all).filter((d) => d.slice(5) === today.slice(5) && d < today && again(all[d].n)).pop();
   return x ? { n: Number(today.slice(0, 4)) - Number(x.slice(0, 4)), note: all[x].n! } : undefined;
 }

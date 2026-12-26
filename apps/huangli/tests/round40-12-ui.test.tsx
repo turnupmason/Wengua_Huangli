@@ -30,7 +30,7 @@ describe('古书里的××', () => {
   it('看繁体原文、换回简体：抄走的跟着屏上走，下回还是这样', async () => {
     at('2026-12-24');
     let c = one('冬至');
-    const btn = () => c.querySelectorAll<HTMLElement>('.jie-acts button')[1];
+    const btn = () => [...c.querySelectorAll<HTMLElement>('.jie-acts button')].find((b) => /繁体|简体/.test(b.textContent!))!;
     expect(btn().textContent).toBe('看繁体原文');
     fireEvent.click(btn());
     expect(words(c)).toContain('薦黍、羔');

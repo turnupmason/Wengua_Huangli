@@ -87,6 +87,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   const lunar = isLunar(kind) && ((kind === 'god' ? '农历' : way) ?? (kind === 'ji' || !name.trim() || elderly(cleanName(name)) ? '农历' : '公历')) === '农历';
   const save = () => {
     const n = cleanName(name);
+    if (isCrisis(name)) return; // 不拿求助的话记成日子去倒数，上面已经给了电话
     if (!n && (isLunar(kind) || kind === 'other')) return setErr(kind === 'other' ? '给这个日子起个名字。' : kind === 'god' ? '写一下拜哪位。' : '写一下是谁。');
     if (month) {
       if (!/^20\d{2}-\d{2}-\d{2}$/.test(date)) return setErr('选一下哪天。');
