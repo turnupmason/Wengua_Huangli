@@ -152,7 +152,7 @@ export default function WenchangTool() {
             {people.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '' })}>{k.name}</button>)}
           </div>
         )}
-        <Bad at={at('birth')}><BirthInput label={!desk ? '学生生日' : pickWho ? '生日' : '用桌子的人的生日'} value={form.birth} onChange={(v) => set({ birth: v, who: '', time: '' })} /></Bad>
+        <Bad at={at('birth')}><BirthInput label={!desk ? (pickWho && !kids.length ? '考试的人的生日' : '学生生日') : pickWho ? '生日' : '用桌子的人的生日'} value={form.birth} onChange={(v) => set({ birth: v, who: '', time: '' })} /></Bad>
         {(!desk || form.exam) && <Bad at={at('exam')}><label>考试日子（选填）<DateBox type="date" value={form.exam} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ exam: e.target.value })} /><ZhDate value={form.exam} /></label></Bad>}
       </Form>
       <Live say={res ? '文昌方位已列出' : ''} />

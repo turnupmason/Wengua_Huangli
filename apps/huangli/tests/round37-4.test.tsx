@@ -52,7 +52,7 @@ describe('古书论日：《四民月令》的原文不缺字、不成残片', (
     // 腊月那句治病的话（去猪盍车骨……及腊时祠炙逢、烧饮，治刺入肉中，及树瓜田中四角，去䗣虫）是一句，不把半句列进祭祀、园圃
     const la = Object.values(yueling(2028, 1, 1)).join('｜');
     expect(la).not.toMatch(/及腊时祠炙逢|及树瓜田中四角/);
-    expect(yueling(2028, 1, 1)['祭祀']).toMatch(/^□日，荐稻、雁（腊日）；/); // 辑本此处注「此有脱字」，句首补□，不像录漏了
+    expect(yueling(2028, 1, 1)['祭祀']).toMatch(/^（原书缺字）日，荐稻、雁（腊日）；/); // 辑本此处注「此有脱字」，句首补□，不像录漏了
   });
   it('全年十二个月：没有以标点起头的半句', () => {
     for (let m = 1; m <= 12; m++) for (const [k, v] of Object.entries(yueling(2027, m, 20))) for (const part of v.split('；')) expect(part, `${m}月 ${k}`).not.toMatch(/^[，、。]|^.{0,1}$/);
@@ -98,6 +98,14 @@ describe('做七排期：日子逐天数过，撞七只点出来', () => {
     expect(on('2025-08-10')).toMatchObject({ 百日: '2025-11-17', 周年: '2026-07-30', 三周年: '2028-08-07' }); // 闰六月十七 → 六月十七
     const r = zuoqi('2026-11-08'); // 九月三十
     expect(r.slice(-2).map((x) => [x.date, x.note])).toEqual([['2027-10-28', '按农历过世那天算；那年农历九月只有 29 天，取月底'], ['2029-11-05', '按农历过世那天算；那年农历九月只有 29 天，取月底']]);
+  });
+  it('日子页不摆不雅的字、缺字写明白；撞七在那一行标出来', () => {
+    expect(toolsSrc()).toContain("'，撞七'");
+    const T = Object.fromEntries([...BOOK_DAY_TABLES, ...DAY_MORE_TABLES].map((p) => [p.replace(/^.*\//, ''), JSON.parse(readFileSync(`../../docs/${p}`, 'utf8'))]));
+    for (let d = Date.UTC(2026, 11, 10); d < Date.UTC(2027, 1, 20); d += 864e5) {
+      const x = new Date(d), a = [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()] as const, es = [...bookDay(...a, T), ...dayMore(...a, T)];
+      expect(es.map((e) => e.title + e.plain).join(''), x.toISOString()).not.toMatch(/人神在阴|阴部|屁股|凶狠/); expect(JSON.stringify(es).match(/.{30}[□▢].{10}/)?.[0]).toBeUndefined();
+    }
   });
   it('撞七：做七落在农历初七、十七、廿七的那几次', () => {
     expect(zhuangQi(zuoqi('2026-12-22')).map((x) => x.label)).toEqual(['二七']); // 1 月 4 日，冬月廿七
@@ -315,7 +323,7 @@ describe('古书论日：禽星、人神对着原书逐字对一轮', () => {
       const src = ZHURI[ld - 1], part = /日(.+?)(（.+）)?$/.exec(src)!;
       expect(src.startsWith(`${ld <= 10 ? '一二三四五六七八九十'[ld - 1] : ld < 20 ? `十${'一二三四五六七八九'[ld - 11]}` : ld === 20 ? '二十' : ld < 30 ? `二十${'一二三四五六七八九'[ld - 21]}` : '三十'}日`)).toBe(true);
       expect(m['逐日人神'], `农历${ld}日`).toBe(`农历${l.getDayInChinese()}，在${part[1]}${part[2] ?? ''}`);
-      expect(e.title).toBe(`人神在${part[1]}`);
+      expect(e.title).toBe(`人神在${part[1] === '阴' ? '下身' : part[1]}`);
       expect(m['日干人神']).toBe(GAN.find((x) => x[0] === gz[0])!.replace('日', '日在'));
       const js = JISHI.find((x) => x.slice(0, 2).includes(gz[0]))!.replace('忌', '').replace('时', '时，在');
       expect(m['日干忌时']).toBe(js.replace('，在（阙文）', '')); // 庚辛日申时下原书缺字，不补

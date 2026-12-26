@@ -74,11 +74,11 @@ const PLAIN_ID: [RegExp, EventId[]][] = [
 ];
 const PLAIN_EV = [...new Set(PLAIN_ID.flatMap(([, ids]) => ids))];
 type TierAt = (id: EventId) => string | undefined;
-export function settle(pos: string, tier: TierAt): { yi: string; bu: string } {
+export function settle(pos: string, tier: TierAt, kid = false): { yi: string; bu: string } {
   /** 黄历里这件事是不是这样的等级；选日子里没有的事给 undefined。 */
   const has = (x: string, re: RegExp) => PLAIN_ID.find(([r]) => r.test(x))?.[1].some((id) => re.test(tier(id) ?? ''));
   const p = POS[pos];
-  const keep = (t: string, ok: (x: string) => boolean, none: string) => (/^(没有|照常)/.test(t) ? t : t.split('、').filter(ok).join('、') || none);
+  const keep = (t: string, ok: (x: string) => boolean, none: string) => (/^(没有|照常)/.test(t) ? t : t.split('、').filter((x) => ok(x) && !(kid && x === '谈婚事') /* 孩子的不提婚事 */).join('、') || none);
   return { yi: keep(p.yi, (x) => has(x, /吉/) !== false, '照常过日子'), bu: keep(p.bu, (x) => has(x, /吉|平/) !== true, '没有特别要避的') };
 }
 /** 「今天宿曜怎么说」头一句（suyaoDay.ts daySay）里换了个说法的几样。 */
@@ -192,7 +192,8 @@ export default function SuyaoTool() {
         {res && ran && (() => {
           const d = res.day;
           const tierOf = (k: number): TierAt => (id) => (k === 0 ? leaf?.tiers?.[id] : undefined) ?? weekTiers.tierOn(id, k)?.tier;
-          const p = settle(d.pos.name, tierOf(0));
+          const kid = Number(d.date.slice(0, 4)) - Number(ran.a.slice(0, 4)) < 18;
+          const p = settle(d.pos.name, tierOf(0), kid);
           const todaySay = daySay(d.pos.name, (id) => /吉/.test(tierOf(0)(id) ?? ''));
           const wait = weekTiers.loading;
           // 第三十批：断网又没存过时，下面列的只是经书的说法，不能再说「和黄历对过」
@@ -223,7 +224,7 @@ export default function SuyaoTool() {
           const mineRow: [ReactNode, ReactNode] = ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(mineSay)}</small></>];
           // 一周七天各落在哪一位、和黄历对过以后的宜忌：下面的一周表和「可以这样用」用同一份
           const wk = res.week.map((x, k) => {
-            const q = { ...POS[x.pos.name], ...settle(x.pos.name, tierOf(k)) };
+            const q = { ...POS[x.pos.name], ...settle(x.pos.name, tierOf(k), kid) };
             if (q.tone === 'ji' && hits(x.date)) return { x, q: { ...q, tone: 'ping' as Tone }, chong: true };
             if (q.tone === 'xiong' && q.bu.startsWith('没有')) Object.assign(q, { tone: 'ping' }); // 经里不宜的几件黄历都说好
             return { x, q, chong: false };

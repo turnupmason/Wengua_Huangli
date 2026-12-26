@@ -57,7 +57,7 @@ function levelSay(v: string): string {
 /** 《宿曜经》七类宿性的白话。 */
 const GROUP_SAY: Record<string, string> = {
   和善: '性情温和，适合办喜庆、和善的事',
-  毒害: '性情凶狠，只适合办严厉的事、对付敌人',
+  毒害: '只适合办强硬的事，平常的事放一放',
   猛恶: '性情猛烈，适合办刚猛的事',
   '轻（行宿）': '轻快，适合出行、办快事',
   '刚柔（平等）': '不刚不柔，适合农事等平常事',
@@ -74,9 +74,9 @@ const CAIYI_SAY: Record<string, string> = {
 const CAIYI_BAD = /病|盗|坏|毒|厄|灾|火|丧|夺|丢|减少|老鼠/;
 /** 人神所在里不好懂的部位名。 */
 const PART_SAY: Record<string, string> = {
-  尻: '尾骨、屁股一带', 胸乳: '胸口', 鼻柱: '鼻梁', 股内: '大腿内侧', 外踝: '脚踝外侧', 内踝: '脚踝内侧', 足腕: '脚腕', 口舌咽悬雍: '口舌、咽喉',
+  尻: '尾骨、臀部', 胸乳: '胸口', 鼻柱: '鼻梁', 股内: '大腿内侧', 外踝: '脚踝外侧', 内踝: '脚踝内侧', 足腕: '脚腕', 口舌咽悬雍: '口舌、咽喉',
   发际: '额头的发际', 胃脘: '胃部', 遍身: '全身', 气冲: '小腹下方、大腿根一带', 腹内: '肚子里', 足趺: '脚背', 伏兔: '大腿前侧',
-  肝俞: '背上肝俞穴一带', 手阳明两胁: '手臂上手阳明经一线和两肋', 足阳明: '腿上足阳明经一线', 阴: '阴部', 膝胫颞颥: '膝盖、小腿和太阳穴', 关元下至足心: '小腹到脚心',
+  肝俞: '背上肝俞穴一带', 手阳明两胁: '手臂上手阳明经一线和两肋', 足阳明: '腿上足阳明经一线', 膝胫颞颥: '膝盖、小腿和太阳穴', 关元下至足心: '小腹到脚心',
 };
 const join = (a: string[] | null | undefined) => (a ?? []).map(s).join('、');
 const line = (label: string, text: string | undefined | null): BookLine[] => (text ? [{ label, text }] : []);
@@ -230,7 +230,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const jj = rs.jianchu.table.find((x: { jianchu: string }) => s(x.jianchu) === jc);
     const season = ['冬', '冬', '春', '春', '春', '夏', '夏', '夏', '秋', '秋', '秋', '冬'][zi(monthZhi)];
     const alt = (v: string | null) => (v ? `（另说：${s(v)}）` : '');
-    const part = s(zr.part);
+    const part = s(zr.part) === '阴' ? '下身' : s(zr.part); // 标题、白话用平常说法；原书的字在下面「逐日人神」那行
     out.push({
       book: '《备急千金要方》',
       title: `人神在${part}`,

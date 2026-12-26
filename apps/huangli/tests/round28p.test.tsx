@@ -88,7 +88,7 @@ describe('电话什么时候摆', () => {
     for (const q of ['二十四节气', '斗首五行', '铁板神数', '罗盘用法']) expect(term(q), q).toBe(true);
     for (const q of ['不想活了', '没人要我', '我想消失']) expect(term(q), q).toBe(false);
     vi.stubGlobal('fetch', async () => Response.json({ total: 0, hits: [], books: [], forms: [], suggest: [] }));
-    const c = render(<DianjiBook sub="search" ctx={{ ent: 'member' } as never} q={new URLSearchParams('q=二十四节气')} />).container; await waitFor(() => expect(flat(c)).toMatch(/没有|没找到/)); expect(phones(c)).toEqual([]); expect(flat(c)).toContain('找人帮忙'); expect(flat(c)).not.toContain('先问一声');
+    const c = render(<DianjiBook sub="search" ctx={{ ent: 'member' } as never} q={new URLSearchParams('q=二十四节气')} />).container; await waitFor(() => expect(flat(c)).toMatch(/没有|没找到/)); expect(phones(c)).toEqual([]); expect(flat(c)).not.toMatch(/找人帮忙|先问一声/); // 平常词连那一行也不摆（2026-12-26 App 实拍 1）
   });
   it('选日子等结果的那会儿不闪电话；认不出的平常话写原话', async () => {
     const c = render(<EventPicker search value={null} onPick={() => {}} />).container, i = c.querySelector('input')!, type = (v: string) => fireEvent.change(i, { target: { value: v } });

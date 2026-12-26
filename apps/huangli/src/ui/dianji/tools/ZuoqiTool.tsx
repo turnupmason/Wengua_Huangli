@@ -76,7 +76,7 @@ export function ZuoqiTool() {
             {(() => {
               const today = nowParts().date;
               const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
-              const qi = res.slice(0, 7);
+              const qi = res.slice(0, 7), zhuang = calc.now!.zhuangQi(res);
               // 三周年也过了的：大字写下一个忌日；过了的每行都标「已过」、字淡下去（清单一 69、清单二低 24）
               const allPast = res.every((x) => x.date < today), ji = allPast ? calc.now!.nextJi(ran, today) : null;
               const coming = ji ? [{ label: '忌日', day: 0, date: ji.date }] : res.filter((x) => x.date >= today); // 第十一轮 r19-9：过了的不进日历
@@ -89,7 +89,7 @@ export function ZuoqiTool() {
                 <>
                   {/* 2026-12-16 第二轮：一句话是头七、七七哪天；百日、周年在要点里；七次做七一张表 */}
                   <Answer
-                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : `头七 ${day(qi[0])}，七七 ${day(qi[6])}`}
+                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : `头七：${day(qi[0])} ${week(qi[0].date)}，七七：${day(qi[6])} ${week(qi[6].date)}`}
                     say={ji ? `忌日按农历过世那天算，每年一次。${ji.note.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}过世当天算第一天，每七天一次；日子是定的，不必另挑。` /* 过世是哪天，上面收起的那一行写着 */}
                     rows={res.slice(7).map((x) => [x.label, <><a className={x.date < today ? 'dj-inline is-past' : 'dj-inline'} href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
@@ -102,7 +102,7 @@ export function ZuoqiTool() {
                             <td>{tidy(x.label)}</td>
                             {/* 第六轮 L-19：WebKit 窄屏「第 14」「天」、「（农」「历冬月初七）」不拆开 */}
                             <td><span className="alm-nw">第 {x.day} 天</span></td>
-                            <td><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small className="alm-nw" style={{ display: 'block' }}>{lunar(x.date) /* 第八轮二 share#3（x20-B7）：农历日期整段一个文字块，繁体字表整段换成「十一月十三」（tidy 拆成「冬｜月十三」时漏换） */}{x.date < today && '，已过'}</small></td>
+                            <td><a className="dj-inline" href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small className="alm-nw" style={{ display: 'block' }}>{lunar(x.date) /* 第八轮二 share#3（x20-B7）：农历日期整段一个文字块，繁体字表整段换成「十一月十三」（tidy 拆成「冬｜月十三」时漏换） */}{x.date < today && '，已过'}{zhuang.includes(x) && '，撞七'}</small></td>
                           </tr>
                         ))}
                       </tbody>
