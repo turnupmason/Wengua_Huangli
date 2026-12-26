@@ -49,6 +49,10 @@ export function liuqin(me: string, other: string): '父母' | '子孙' | '官鬼
   return '妻财';
 }
 export const CHONG = (z: string) => zhiAt(zi(z) + 6);
+/** 属相的害、破、刑（生年地支 → 对方）：「我家」犯太岁和典籍里答「犯太岁」同用。 */
+export const SHU_HAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
+export const SHU_PO: Record<string, string> = { 子: '酉', 酉: '子', 丑: '辰', 辰: '丑', 寅: '亥', 亥: '寅', 卯: '午', 午: '卯', 巳: '申', 申: '巳', 未: '戌', 戌: '未' };
+export const SHU_XING: Record<string, string> = { 寅: '巳申', 巳: '寅申', 申: '寅巳', 丑: '戌未', 戌: '丑未', 未: '丑戌', 子: '卯', 卯: '子' };
 /** 公历某天（YYYY-MM-DD）的日干支：2026-12-08 是丙辰日（六十甲子第 53 个），往前往后按天数推。 */
 export const dayGz = (date: string) => JIAZI[((52 + Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse('2026-12-08T00:00:00Z')) / 86400000)) % 60 + 60) % 60];
 /** 财神方位按日干，同今日页「财神」（今通行历书；测试逐日对过 lunar-javascript）。 */

@@ -51,6 +51,8 @@
 .dj-search-page .dj-search { scroll-margin-top: calc(60px + var(--app-safe-top)); }
 .app .dj-hint a { margin: 0 8px 0 0; }
 .app div.dj-hint { gap: 8px; }
+.dj-hint .dj-goes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.app .dj-hint .dj-goes a { margin: 0; }
 .app div.dj-hint > span:has(a) > a { margin: 0; }
 /* 本篇目录滚动时，搜索框四周垫一圈底色：目录的字不从圆角外、框底下露出半截（r26h 排版-7） */
 .dj-find { box-shadow: 0 0 0 8px var(--card); }
