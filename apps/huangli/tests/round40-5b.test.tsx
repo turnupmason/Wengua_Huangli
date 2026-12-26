@@ -35,7 +35,7 @@ describe('顺不顺：问哪句答哪句，「黄历说」照抄那天首页（L
   });
   it('大事另挑日子的是哪几天，写出来（35h-7）', () => {
     const says = (n: number) => shunSays(Object.fromEntries(Array.from({ length: 6 }, (_, i) => [add('2026-12-29', i), { v: i ? 1 : 0, s: i < n ? '冲你；大事另挑日子' : '见面顺' }])) as Shuns).find((s) => /大事另挑/.test(s));
-    expect([says(0), says(1), says(4), says(5)]).toEqual([undefined, '黄历叫大事另挑日子的 1 天（12月29日），没有不顺。', '黄历叫大事另挑日子的 4 天（12月29日、30日、31日、1月1日），没有不顺。', '黄历叫大事另挑日子的 5 天，没有不顺。']);
+    expect([says(0), says(1), says(4), says(5)]).toEqual([undefined, '黄历叫大事另挑日子的有 1 天：12月29日，没有不顺。', '黄历叫大事另挑日子的有 4 天：12月29日、30日、31日、1月1日，没有不顺。', '黄历叫大事另挑日子的 5 天，没有不顺。']);
   });
   it('记的那句就是那天首页说的那句：没填生日的、填了的，整整两周', async () => {
     const bad: string[] = [];

@@ -853,20 +853,30 @@ const withShort = async (long: Promise<File | null>, short: Promise<File | null>
   return a;
 };
 export const cardSaid = (x: ShareImageContent) => [`${x.event}，${x.date}`, sealOf(x.tier, x.flatDown, x.late, x).text, ...(x.note ? [x.note] : []), ...x.lines].join('。');
-export const dayImageFile = (x: ShareImageContent) => withShort(
-  renderPng((c) => drawShareImage(c, x), follow(`问卦黄历-${x.event}-${x.date}.png`)),
-  renderPng((c) => drawDayShort(c, x), follow(`问卦黄历-${x.event}-${x.date}-短版.png`)),
-  follow(cardSaid(x)),
-);
+export const dayImageFile = async (x: ShareImageContent) => {
+  const more = x.sang ? null : await import('./shareLooks').catch(() => null); // 白事只有素的那一张
+  const at = `问卦黄历-${x.event}-${x.date}`;
+  if (more) return withLooks(['撕页', '大字'], [(c) => drawDayShort(c, x), (c) => more.drawDayWord(c, x)], [`${at}-短版.png`, `${at}-大字.png`], follow(cardSaid(x)), () => renderPng((c) => drawShareImage(c, x), follow(`${at}.png`)));
+  return withShort(
+    renderPng((c) => drawShareImage(c, x), follow(`${at}.png`)),
+    renderPng((c) => drawDayShort(c, x), follow(`${at}-短版.png`)),
+    follow(cardSaid(x)),
+  );
+};
+/** 同一份话几个样子：先画上回挑的那个，别的预览里翻到再画。said 念给读屏的人听。 */
+export async function withLooks(names: string[], paint: ((c: HTMLCanvasElement) => void)[], files: string[], said = '', long?: () => Promise<File | null>, first = lookAt()): Promise<File | null> {
+  const read = async (p: Promise<File | null>) => { const f = await p; if (f && said) saidOf.set(f, said); return f; };
+  const draw = (i: number) => read(renderPng(paint[i], follow(files[i])));
+  const at = Math.min(first, names.length - 1), file = await draw(at);
+  if (file) looksOf.set(file, { names, draw, at, ...(long && { long: () => read(long()) }) });
+  return file;
+}
 /** 今日图：同一份话三个样子（撕页、整张大字、节日当月），先画上回挑的那个，别的预览里翻到、画到了再给；长图点了才画。 */
-export async function todayImageFile(x: TodayImageContent): Promise<File | null> {
+export async function todayImageFile(x: TodayImageContent, first = lookAt()): Promise<File | null> {
   const more = await import('./shareLooks').catch(() => null); // 断网取不到：只有撕页这一个
   const names = more ? ['撕页', '大字', more.lookName(x)] : ['撕页'];
   const paint = [drawTodayShort, more?.drawWord, more?.drawScene];
-  const draw = (i: number) => renderPng((c) => paint[i]!(c, x), follow(`问卦黄历-${x.date}-${names[i]}.png`));
-  const file = await draw(Math.min(lookAt(), names.length - 1));
-  if (file) looksOf.set(file, { names, draw, long: () => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`)) });
-  return file;
+  return withLooks(names, names.map((_, i) => (c: HTMLCanvasElement) => paint[i]!(c, x)), names.map((n) => `问卦黄历-${x.date}-${n}.png`), '', () => renderPng((c) => drawTodayImage(c, x), follow(`问卦黄历-${x.date}.png`)), first);
 }
 
 // ---------------------------------------------------------------- 出日课客户单存成图片（第四轮 G-30：发微信）

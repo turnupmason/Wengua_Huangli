@@ -32,7 +32,7 @@ import { AddToCalendar } from './AddToCalendar';
 import { hasNativeBridge } from '../services/platform';
 import { comingDates } from '../services/picked';
 import { dayName } from '../domain/countdown';
-import { isOwnOne } from '../domain/after';
+import { linkName } from '../domain/after';
 import { COUPLE_EVENTS, FEN_NO_EV, FOR_WHO, KID_EVENTS, LIVING_EV, ZANG_EVENTS } from '../services/pickArgs';
 import { say, type WhoWords } from '../domain/say';
 import { type Judged, CN_NUM, animalOf, yxjNoWhy, HOUR_BAN_RE, doLabel, wgFirst, ZHI12, Shut, md, isChong, TAISUI, SIGNED, type WhyLine, splitWhy, suOnce, seenNorm, origLine, listBook, listSummary, noteNoJuan, nightUse } from './PickView';
@@ -78,7 +78,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
   const shareUrl = async (): Promise<string> => {
     const j = shown;
     if (typeof location === 'undefined') return '';
-    const base = shareBase();
+    const base = shareBase(), called = linkName(set?.name, word);
     const q = new URLSearchParams();
     if (event !== 'all') q.set('e', event);
     q.set('m', date.slice(0, 7));
@@ -91,7 +91,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
       // 免费发的（r12-N2：她点开只看到「大事另挑日子」）：说清给哪两位、是不是已经定了；等级、好时辰照旧各看各的
       if (ev && couple?.bride) q.set('b', couple.bride);
       if (ev && couple?.groom) q.set('g', couple.groom);
-      if (cert) q.set('lz', '1'); else if (word && isOwnOne(word)) q.set('n', word);
+      if (cert) q.set('lz', '1'); else if (called) q.set('n', called);
       if (goWord) q.set('go', goWord);
       if (ev && set) q.set('fx', '1'); else if (ev) q.set('sh', opts().previewMine ? '2' : '1');
       // r12h-1（两台手机两个说法）：自己这边算出来的等级、那一段钟点也带上，交服务器签名；签不了（断网）的照旧只带日子。定了的凶日不带（D-0044）
@@ -136,7 +136,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
     if (born) q.set('bd', '1');
     if (goWord) q.set('go', goWord);
     if (set) q.set('fx', '1');
-    if (cert) q.set('lz', '1'); else if (word && isOwnOne(word)) q.set('n', word); // 免费的一直带着；会员发的领证，对方点开成了「婚嫁」
+    if (cert) q.set('lz', '1'); else if (called) q.set('n', called); // 免费的一直带着；会员发的领证，对方点开成了「婚嫁」
     const link = q.toString();
     // 同一条链接只签一次；一进这一天就先签好（下面 useEffect），点按钮时不用等网络（iPhone 上复制、系统分享要在点按后马上调）
     const ck = `${link}|${coupleKey(couple)}|${zhuKey(zhu)}`;

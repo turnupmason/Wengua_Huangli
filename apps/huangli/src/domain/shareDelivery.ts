@@ -46,7 +46,7 @@ export const setNoQr = (off: boolean) => { try { if (off) localStorage.setItem(N
 /** 印了码的图怎么重画（预览里换带码、不带码用）。 */
 export const redrawOf = new WeakMap<File, () => Promise<File | null>>();
 /** 今日图同一份话的几个样子（撕页、大字、节日当月）：叫什么、画第几个、长图。预览里左右翻着挑，挑过的记在这台设备上，下次先出它。 */
-export interface Looks { names: string[]; draw: (i: number) => Promise<File | null>; long?: () => Promise<File | null> }
+export interface Looks { names: string[]; /** 先出第几个；不给照上回挑的 */ at?: number; draw: (i: number) => Promise<File | null>; long?: () => Promise<File | null> }
 export const looksOf = new WeakMap<File, Looks>();
 const LOOK = 'huangli.sharelook';
 export const lookAt = () => { try { return Number(localStorage.getItem(LOOK)) || 0; } catch { return 0; } };

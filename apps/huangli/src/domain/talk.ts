@@ -27,7 +27,7 @@ export interface Lead { k: Kind; slow: boolean; head: string; say: string }
  */
 export interface Talk { d: string; /** 月忌、杨公忌、诸事不宜：通知里数「大事换一天」说过几回用（remind.ts bigDays） */ bad?: true; k?: Kind; slow?: true; say: string; brief: string; t: string; yi?: string; mute?: true; tip?: { t: string; s: string }; /** 平常办事这天要缓（goodHours.ts holdBiz） */ hold?: true; /** 他这几天在挑日子的那件事，这天忌栏正点着它：「签约另挑日子」。只给晚上那条用（r35h-1） */ no?: string; /** 这句说的是家里的事（定好的日子、忌日） */ own?: true; /** 去掉胎神那句剩下的：今日页日期下面已经写着胎神，首句不再说一遍 */ rest?: string; /** 常跑车的，这天出远门是凶（drive.ts roadSay） */ road?: Trip['road']; key: string; /** 首页真说过的那句，收短了（shun.ts saidShort），补记「顺不顺」时照抄 */ said?: string; /** 那天首页那四格（shun.ts cellCode） */ f?: string; /** shortcut: 第二十九批起没有人给这两样了（每天那句只写避开几点），等 domain/remind.ts「要走的，…好些」那半句一起删 */ next?: string; soon?: string }
 /** shop：开店的隔天说一件店里的事（homeSay.ts shopDay，L06-C）；who：这天冲主事的谁；name：四格说的不是拿手机的本人时，是谁；tai：家有孕妇，这天胎神在哪；best：四件全缓的那天，小事放哪天更顺「1月2日（周六）」（forMe.ts slowTo）。 */
-export interface TalkOpt { /** 从日历「小心的日子」、立春那条点进来：首句先说它 */ heed?: string; /** 不满二十五岁（forMe.ts isYoung） */ young?: boolean; /** 这几天在挑日子、还没定的那件事，黄历上的叫法 */ mind?: string; /** 家里有白事的头一年 */ mourn?: boolean; /** 这天轮到哪一格打头（leadPlan）；null 这天不拿四格打头，不给就当场挑一格 */ plan?: Plan | null; preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; /** 做七没完 */ sad?: boolean; /** 忌日前后：周末那件、年轻人那件也不劝热闹 */ quiet?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road'] }
+export interface TalkOpt { /** 从日历「小心的日子」、立春那条点进来：首句先说它 */ heed?: string; /** 不满二十五岁（forMe.ts isYoung） */ young?: boolean; /** 常做的那件事（services/rounds.ts hobbyOf），周末的小事照它说 */ hobby?: Hobby; /** 这几天在挑日子、还没定的那件事，黄历上的叫法 */ mind?: string; /** 家里有白事的头一年 */ mourn?: boolean; /** 这天轮到哪一格打头（leadPlan）；null 这天不拿四格打头，不给就当场挑一格 */ plan?: Plan | null; preg?: boolean; /** 大事当天已经办完的，不说「大事换一天」（N30f-1） */ fin?: boolean; /** 做七没完 */ sad?: boolean; /** 忌日前后：周末那件、年轻人那件也不劝热闹 */ quiet?: boolean; yue?: boolean; far?: boolean; shop?: boolean; who?: string; name?: string; tai?: string; best?: string; /** 常出门的，今天出远门行不行那一句，有它就不再说那件小事（F5）（domain/drive.ts） */ trip?: string; road?: Trip['road'] }
 
 /** 照日子的次序轮着说：二十一种以上的，二十天里不会碰上同一种。 */
 const at = <T,>(xs: readonly T[], n: number): T => xs[((n % xs.length) + xs.length) % xs.length];
@@ -107,9 +107,9 @@ export const DAY_TIP = ([
 /** 不满二十五岁的（35h-6）：修补、打理花草、添家用这类换成下面的。二十三件，照日子轮；次序不挪，发出去的链接认第几样（services/talk.ts sharedTip）。 */
 export const GROWN_TIP = /打扫|拖地|亲戚|收账|结账|修修(补补|家具|坏)|堵漏|墙|桌椅|花|长辈|储物柜|家用|日用品|常用药|冰箱|门窗|屋子|热饭/;
 export const YOUNG_TIP = ([
-  ['适合赶赶作业', '还差一点的那份，写完就提交'], ['适合约顿饭', '食堂、小馆子都行，叫上两三个'], ['适合背背单词', '挑二十个，路上念两遍'], ['适合剪个视频', '手机里攒的片段，拼成一分钟'], ['适合去趟图书馆', '挑个靠窗的位子，坐上两小时'], ['适合换个头像', '挑张最近喜欢的，看着新鲜'], ['适合打打球', '叫上几个人，出一身汗'], ['适合抢课抢票', '闹钟提前定好，到点就点进去'],
-  ['适合学个软件', '剪辑、表格、画图，挑一样试试'], ['适合喝杯奶茶', '挑个没试过的口味，少糖也行'], ['适合刷刷题', '上回错的那几道，再做一遍'], ['适合给家里打电话', '说说最近吃了什么，听听那边的事'], ['适合跑跑步', '操场、江边都行，慢慢来两圈'], ['适合写写简历', '这半年做过的事，先记上两条'], ['适合找找活动', '讲座、市集、比赛，挑一个去'], ['适合唱唱歌', '耳机里循环的那首，跟着哼一遍'],
-  ['适合理理书包', '小票、空瓶掏出来，背着轻点'], ['适合逛逛书店', '翻到喜欢的，先记下书名'], ['适合看看课表', '考试、交东西的日子，标在手机上'], ['适合开两局游戏', '约上朋友，赢一把就收'], ['适合骑骑车', '绕两条没去过的街，吹吹风'], ['适合画两笔', '本子边上随手涂一个，不求像'], ['适合拍拍照', '光线好的时候，给自己也来一张'],
+  ['适合收个尾', '还差一点的那件，做完就交掉'], ['适合约顿饭', '食堂、小馆子都行，叫上两三个'], ['适合学两句外语', '挑几句常用的，路上念两遍'], ['适合剪个视频', '手机里攒的片段，拼成一分钟'], ['适合去趟图书馆', '挑个靠窗的位子，坐上两小时'], ['适合换个头像', '挑张最近喜欢的，看着新鲜'], ['适合打打球', '叫上几个人，出一身汗'], ['适合抢抢票', '闹钟提前定好，到点就点进去'],
+  ['适合学个软件', '剪辑、表格、画图，挑一样试试'], ['适合喝杯奶茶', '挑个没试过的口味，少糖也行'], ['适合听期播客', '路上、洗碗的时候，挑一期听完'], ['适合给家里打电话', '说说最近吃了什么，听听那边的事'], ['适合跑跑步', '操场、江边都行，慢慢来两圈'], ['适合写写简历', '这半年做过的事，先记上两条'], ['适合找找活动', '讲座、市集、比赛，挑一个去'], ['适合唱唱歌', '耳机里循环的那首，跟着哼一遍'],
+  ['适合理理包', '小票、空瓶掏出来，背着轻点'], ['适合逛逛书店', '翻到喜欢的，先记下书名'], ['适合看看日程', '要交的、要约的，标在手机上'], ['适合开两局游戏', '约上朋友，赢一把就收'], ['适合骑骑车', '绕两条没去过的街，吹吹风'], ['适合画两笔', '本子边上随手涂一个，不求像'], ['适合拍拍照', '光线好的时候，给自己也来一张'],
 ] as const).map(([t, s]) => ({ t, s }));
 /** 周六、周日换小事的，从出门、见人、吃饭里挑（r26h：周末叫人翻旧照、理柜子）；哪一格缓一缓就不说那一件。 */
 export const WEEK_TIP = ([
@@ -121,6 +121,14 @@ export const HOME_TIP = ([
   ['适合煮锅热汤', '家里有什么放什么，慢慢炖'], ['适合晒晒被子', '太阳好的话，晒上两三个钟头'], ['适合追两集剧', '攒着没看的那部，今天接着看'], ['适合下两盘棋', '扑克也行，和家里人来两局'],
   ['适合烤点东西', '红薯、饼干都行，屋里香香的'], ['适合慢慢吃早饭', '豆浆、粥都好，不赶时间'], ['适合拼拼图', '积木、模型也行，坐下来弄一会儿'],
 ] as const).map(([t, s]) => ({ t, s }));
+export type Hobby = 'diaoyu' | 'play' | 'yanke' | 'zaihua';
+/** 常做某件事的人，周六说和它有关的，一样四件、二十八天一轮；周日从 WEEK_TIP 里挑（39h-2：对钓鱼的人说「拆拆旧包装」「看看长辈」，没用）。都是坐在家里就能做的，哪一格缓都不打架；只说给他自己听，不带进分享。 */
+export const HOBBY_TIP: Record<Hobby, { t: string; s: string }[]> = {
+  diaoyu: [{ t: '适合理理钓箱', s: '线、钩、漂看一眼，缺的记下来' }, { t: '适合绑副子线', s: '坐下来慢慢绑，到水边就不忙' }, { t: '适合问问钓友', s: '最近哪儿口好，发个消息聊两句' }, { t: '适合挑个钓点', s: '地图上找一处没去过的水边' }],
+  play: [{ t: '适合挑个新地方', s: '地图上找一处没去过的，先存下来' }, { t: '适合看看路线', s: '想走的那条，要多久、车停哪儿，先查好' }, { t: '适合理理背包', s: '雨衣、充电宝、水壶，看看还在不在' }, { t: '适合挑挑照片', s: '上回出去拍的，留几张最好的' }],
+  yanke: [{ t: '适合记几家馆子', s: '想吃的那几家，先存在手机上' }, { t: '适合问问大家', s: '最近想吃什么，群里聊两句' }, { t: '适合学道拿手菜', s: '下回在家里聚，端得出来' }, { t: '适合翻翻合照', s: '上回聚的那张，发给大家看看' }],
+  zaihua: [{ t: '适合看看花叶', s: '有黄的、长虫的，剪一剪' }, { t: '适合松松花土', s: '小铲子翻一翻，土面别结成块' }, { t: '适合挪挪花盆', s: '晒得少的，搬到亮一点的地方' }, { t: '适合认个新品种', s: '想养的那样，先查查好不好养' }],
+};
 const OUT = /走|逛|约出来|去吃/, MEET = /朋友/, PAY = /去吃|菜场/;
 const WHO: ((w: string) => string)[] = [(w) => `今天冲${w}，${w === '你' ? '' : `${w}的`}大事另挑日子，平常事照常` /* 不提出门：下面那格可能是「缓一缓」（N25-7） */, (w) => `今天冲${w}，大事换一天，平常过日子没影响`, (w) => `今天冲${w}，要紧的事往后放，平常事照做`];
 /** 胎神在哪天天说；怎么避，二十一天说一遍。 */
@@ -219,7 +227,8 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   if (!slowOnly) put(led);
   // 小事：前面有话了只带一句「也适合…」；叫人歇着的、和要缓的那格打架的，换一件；收拾、清旧东西的两周只说两回，不四天里叫人收拾三回
   const wk = Math.floor((n + 4) / 7) * 2 + ((n + 4) % 7 ? 1 : 0), week = (n + 4) % 7 % 6 || o.preg ? undefined : [at<{ readonly t: string; readonly s: string }>(WEEK_TIP, wk), at<{ readonly t: string; readonly s: string }>(HOME_TIP, wk)].find((v) => !([[OUT, 'men'], [MEET, 'ren'], [PAY, 'qian']] as [RegExp, Kind][]).some(([re, k]) => re.test(v.t + v.s) && (slow(k) || lead?.k === k)));
-  const p = o.young && !o.sad && !o.preg && !o.yue && !o.shop && (GROWN_TIP.test(x.p.t) || n % 2) ? at(YOUNG_TIP, n) : x.p; // 轮不到他的全换，别的隔天换一件
+  const love = o.hobby && !o.sad && !o.quiet && !o.preg && !o.yue && !o.shop && ((n + 4) % 7 === 6 ? at(HOBBY_TIP[o.hobby], Math.floor((n + 4) / 7)) : (n + 4) % 7 ? undefined : week);
+  const p = love || (o.young && !o.sad && !o.preg && !o.yue && !o.shop && (GROWN_TIP.test(x.p.t) || n % 2) ? at(YOUNG_TIP, n) : x.p); // 轮不到他的全换，别的隔天换一件
   const no = !o.shop && !o.yue && (yi.some((v) => p.t.includes(v) || (v === '理发' && p.t.includes('头发'))) /* 前面说了宜理发，不再「也适合理发」 */ || (TIDY.test(p.t) && !tidyDay(d)) || REST.test(p.t + p.s) || TIP_OF.some(([re, k]) => re.test(p.t + p.s) && (slow(k) || lead?.k === k)));
   const got = no ? (o.sad ? sadTip(d) : week ?? at<{ readonly t: string; readonly s: string }>(DAY_TIP, n)) : p, tip = o.quiet && GAY.test(got.t + got.s) ? sadTip(d) : got;
   const had = parts.length + (slowOnly ? 1 : 0);

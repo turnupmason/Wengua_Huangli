@@ -129,7 +129,7 @@ export const setGo = (event = '', name = '', own = false): string[] =>
   !own && !/路考|驾考|驾照|学车|科目|机考/.test(name) && (/^(kaoshi|qiuyi|shangren)$/.test(event) || byCourt(event, name)) ? ['照定好的时间去', `前一晚：${errandOf(name === '考试面试' ? '' : name, event).eve}`] : [];
 /** 念出来的叫法：去掉括号里的旧名，两个词的只念头一个；存下来的名字不改。 */
 export const shown = (name: string): string => name.replace(/（[^（）]*）$/, '').replace(/^收账纳财$/, '收账').replace(/^钓鱼捕鱼$/, '钓鱼').replace(/^祭祀拜神$/, '拜神');
-/** 前一晚、当天（连晚上那句）说的：提前两晚说时换成「明天抽空办好」（remind.ts early），桌面放不放得下也照这份量。 */
+/** 前一晚、当天（连晚上那句）说的：提前两晚说时换成「明晚抽空办好」（remind.ts early），桌面放不放得下也照这份量。 */
 export const EVE_TIPS: readonly string[] = [...new Set([...ROWS.map((r) => r[1]), OTHER.eve, SANG.eve])];
 export const DAY_TIPS: readonly string[] = [...new Set([...ROWS.flatMap((r) => [r[2], r[3]?.night ?? BASE.night]), OTHER.day, SANG.day])];
 /** 要趁上班时间办的：当天那条八点再响，不提前到六点（D-0047 第 131 条）。 */

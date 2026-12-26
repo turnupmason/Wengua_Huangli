@@ -107,6 +107,11 @@ export const westOf = (date: string): string => {
   const [, m, d] = date.split('-').map(Number);
   return WEST[date.slice(5)] ?? (new Date(`${date}T00:00:00Z`).getUTCDay() ? '' : m === 5 && Math.ceil(d / 7) === 2 ? '母亲节' : m === 6 && Math.ceil(d / 7) === 3 ? '父亲节' : '');
 };
+/** 过节那天首页提一句「今天的圣诞图 ›」，写哪个节；没有的给空（38i-4：图好看，不滑到底不知道有）。 */
+export const festPic = (leaf: { date: string; festival?: string }): string => {
+  const w = westOf(leaf.date), n = westSay(w, leaf.date) ? w : /^(元旦|除夕|春节|元宵|端午|七夕|中秋|重阳)/.exec(leaf.festival ?? '')?.[1] ?? '';
+  return n.replace('圣诞节', '圣诞');
+};
 /** 接在节日名后面那句话。家里记着妈妈（爸爸）忌日的，或一年里送走过人的（排过做七、忌日写了哪年），母亲节、父亲节只留节日名，不写祝福（D-0047 第 156 条）。直接看本机那份，免得服务器也用的这个文件带进页面的代码。 */
 export function westSay(west: string, date: string): string {
   const who = ({ 母亲节: /[妈母娘]/, 父亲节: /[爸父爹]/ } as Record<string, RegExp>)[west];

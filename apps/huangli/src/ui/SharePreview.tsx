@@ -27,7 +27,7 @@ function Pic({ file, alt, hide }: { file: File | null; alt: string; hide?: boole
 const open = (src: File) => {
   const short = shortOf.get(src), one = short ?? src, again = redrawOf.get(one);
   const looks: Looks = looksOf.get(src) ?? { names: [''], draw: async () => (await again?.()) ?? null, ...(short && { long: async () => (await redrawOf.get(src)?.()) ?? null }) };
-  const at = Math.min(looks.names.length - 1, lookAt());
+  const at = Math.min(looks.names.length - 1, looks.at ?? lookAt());
   return { looks, at, qr: !!again, pics: looks.names.map((_, i) => (i === at ? one : null)), long: short ? src : null };
 };
 
@@ -114,7 +114,7 @@ export default function SharePreviewBox({ file, close }: { file: File; close: ()
       {many ? (
         <>
           <div className="share-strip" ref={strip} onScroll={onScroll} onPointerDown={() => { aim.current = -1; }}>
-            {looks.names.map((n, i) => <Pic key={i} file={pics[i]} alt={`要分享的图片，${n}`} hide={i !== at} />)}
+            {looks.names.map((n, i) => <Pic key={i} file={pics[i]} alt={[`要分享的图片，${n}`, pics[i] && saidOf.get(pics[i])].filter(Boolean).join('：')} hide={i !== at} />)}
           </div>
           <div className="share-looks" role="group" aria-label="换个样子">
             {looks.names.map((n, i) => <button key={i} type="button" aria-pressed={i === at} onClick={() => { aim.current = i; pick(i); slide(i, scrollBehavior()); }}>{n}</button>)}

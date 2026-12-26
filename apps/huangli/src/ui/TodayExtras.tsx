@@ -176,12 +176,13 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
 
 const NextOn = lazyRetry(() => import('./NextThing').then((m) => m.NextOn), '下一件');
 /** 昨天问的那一课准不准（第十一轮 r39-2，domain/asks.ts）：一行，点了就记下；看病、轻生这类不会被记。只读这台设备，不联网。 */
-export function AskBack({ today }: { today: string }) {
+export function AskBack({ today, old }: { today: string; /** 头一天放最上面（false），没理的第二天起挪到「我的事」里（true）；不给就不分（38-7：第 3、7 天还挂在最上面） */ old?: boolean }) {
   const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; name: string; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
   const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
   useEffect(() => { let on = true; import('../domain/asks').then((m) => { const back = m.askToReview(today, undefined, examDays(), resultDays()); if (back) m.seenAsk(back.ask, today); if (on) setX({ back, name: back ? m.askName(back.ask.q) : '', mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
-  useAsk('back', !!x?.back && !done);
-  if (!x?.back) return null;
+  const mine = !!x?.back && (old === undefined || old === !!x.back.ask.s?.some((d) => d < today));
+  useAsk('back', mine && !done);
+  if (!x?.back || !mine) return null;
   const { ask, when } = x.back;
   const put = (hit: boolean | null) => { x.mark(ask, hit); setDone(hit === null ? '好，不再问。' : '记下了。'); };
   return (

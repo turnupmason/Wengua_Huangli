@@ -227,13 +227,14 @@ describe('不满二十五岁的：不叫约师傅、打理花草、做家里的�
     for (const [k, xs] of Object.entries(YOUNG_SAY)) { expect(new Set(xs).size, k).toBeGreaterThanOrEqual(21); for (const s of xs) expect(s.length, s).toBeLessThanOrEqual(11); }
     expect([isYoung('2002-01-05', '2027-01-05'), isYoung('2002-01-06', '2027-01-05')]).toEqual([false, true]);
   }, 120_000);
-  it('早晚那句 60 天：没有那几样，隔三差五是作业、抢课、约饭、拍照；三十岁的还是原来那些', async () => {
-    const YOUNG = /作业|单词|抢课|抢票|约个饭|约顿饭|图书馆|视频|打球|球|奶茶|同学|拍|题|歌|课|简历|骑|书包|社团|咖啡|公园|夜市/;
+  it('早晚那句 60 天：没有那几样，隔三差五是约饭、拍照、抢票，不默认在念书；三十岁的还是原来那些', async () => {
+    const YOUNG = /收个尾|外语|播客|日程|抢票|约个饭|约顿饭|图书馆|视频|打球|球|奶茶|同学|拍|题|歌|课|简历|骑|书包|社团|咖啡|公园|夜市/;
     for (const daily of ['08:00', '21:00']) {
       const all = (await rang(WHO.只有自己, daily, 60)).filter((x) => /农历/.test(x.title));
       expect(all.length).toBeGreaterThan(50);
       if (process.env.OUT) for (const x of all) put(`二十岁 ${x.at}｜${x.body}`);
       for (const x of all) expect(x.body, x.at).not.toMatch(OLD);
+      expect([...YOUNG_TIP.map((x) => x.t + x.s), ...Object.values(YOUNG_SAY).flat()].filter((s) => /作业|单词|课|题|约同学|学长|学生|教材|论文/.test(s))).toEqual([]); // 38i-7
       expect(all.filter((x) => YOUNG.test(x.body)).length, daily).toBeGreaterThan(12);
       const tips = new Set(YOUNG_TIP.map((x) => x.t));
       for (const x of (await rang(WHO.三十岁上班的, daily, 60))) expect([...tips].filter((t) => x.body.includes(t)), x.at).toEqual([]);

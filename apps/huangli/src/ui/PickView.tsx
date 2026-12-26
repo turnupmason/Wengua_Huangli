@@ -48,7 +48,7 @@ import { cleanName, readFamily, zuoqiDay } from '../services/family';
 import { homeNow, littleWhy, sangOn } from '../services/digest';
 import type { GoodDay } from '../services/goodDays';
 import { isEve, nextSpring, springSkip, yearEnd } from '../domain/nearBest';
-import { CAR, cutDid, doneOnce, finWord, isOwnOne, OWN, STEP_NAME } from '../domain/after';
+import { CAR, cutDid, doneOnce, finWord, linkName, OWN, STEP_NAME } from '../domain/after';
 import { bedSpan, moveFrom, setWorkDays, skipDays, withPals, WORK, workDays, workText } from '../services/ahead';
 import { readDrive } from '../services/drive';
 import { hasNativeBridge, saidNoSave } from '../services/platform';
@@ -633,7 +633,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [saidW, setSaidW] = useState(() => {
     if (event === 'all') return '';
     // 这两件跟着网址走（n=），存着的叫法只用一次：不然下回点「上任入职」又进了辞职
-    const n = (hashParam('n') ?? '').replace(event === 'kaoshi' ? /^.+(考试|面试)$/ /* 日历里那条叫「高数考试」，页面上只分考试、面试 */ : /$^/, '$1'), w = OWN[n] === event || STEP_NAME[n] === event || isOwnOne(n) || (event === 'kaiye' && n === '开工') || (event === 'kaoshi' && /^(考试|面试)$/.test(n)) || byCourt(event, n) /* 「后面还有面试的」点进来就是面试（N29d-1） */ ? n : saidOf(event) || (event === 'kaoshi' && !snap ? lastExam() : '');
+    const n = (hashParam('n') ?? '').replace(event === 'kaoshi' ? /^.+(考试|面试)$/ /* 日历里那条叫「高数考试」，页面上只分考试、面试 */ : /$^/, '$1'), w = OWN[n] === event || STEP_NAME[n] === event || !!linkName(n) || (event === 'kaiye' && n === '开工') || (event === 'kaoshi' && /^(考试|面试)$/.test(n)) || byCourt(event, n) /* 「后面还有面试的」点进来就是面试（N29d-1） */ ? n : saidOf(event) || (event === 'kaoshi' && !snap ? lastExam() : '');
     if (OWN[w]) keepSaid(event);
     return w;
   });
@@ -1433,6 +1433,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const panelsLoading = monthData.loading || teaser.loading;
   const onTop = useRef<string[]>([]); // 上面那张卡说的是哪几天
   useEffect(() => {
+    if (fromThem && jumpTo.current === selected) return void (jumpTo.current = ''); // 朋友点开的：那张卡就在页顶，停在最上面，不把「染发已定」滚到顶栏底下（38i-1）
     if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toFixed(), window.setTimeout(toFixed, 350) /* 上面几行晚到 */); // 已定、办过的那天，答案在最上面那张卡
     if (jumpTo.current && plain && askDay && !why1) return void (jumpTo.current = ''); // 考试带着日子进来的：答话在最上面「哪天考」那张卡里，不滑到底
     if (!jumpTo.current || !eventReady && member && marking) return;

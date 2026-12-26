@@ -7,7 +7,8 @@ import { cardLine } from './cardLine';
 import { haptic } from '../../services/haptic';
 import { dateLabel } from '../../domain/calendarShare';
 import { shareBase } from '../../domain/shareBase';
-import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, sharePng, tailHalf } from '../../domain/shareImage';
+import { BAND, IL, IR, PAD, ROW, RULE, SANS, SERIF, W, fold, footH, paintFooter, paintLeaf, paintRows, qrOf, renderPng, rowsH, rule, tailHalf, withLooks } from '../../domain/shareImage';
+import { showPreview } from '../../domain/shareDelivery';
 
 export interface ToolCard {
   /** 顶上一行：工具名，如「八字合婚」。 */
@@ -155,11 +156,15 @@ export async function shareCard(x: ToolCard) {
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   x = { ...x, qr: x.qr ?? (id ? { url: `${shareBase()}#/tuisuan/${id}`, caption: x.sang ? '扫码打开这一页' : '扫码自己算一算' } : undefined), sub: x.sub ?? (/今天|今日/.test(`${x.big}${x.lines.join('')}`) ? dateLabel(today) : undefined) };
-  return sharePng(paint(x), `问卦黄历-${x.file}.png`);
+  const file = await toolCardFile(x);
+  return file ? showPreview(file) : '';
 }
 
 /** 只画不送：「今天对我」、满 100 天那两张（按钮自己出预览）。 */
-export const toolCardFile = (x: ToolCard) => renderPng(paint(x), follow(`问卦黄历-${x.file}.png`));
+export async function toolCardFile(x: ToolCard): Promise<File | null> {
+  const more = x.list || x.sang ? null : await import('../../domain/shareLooks').catch(() => null); // 逐行的单子、白事只有一个样子；别的和今日图一样能换大字（38i-3）
+  return more ? withLooks(['撕页', '大字'], [paint(x), (c) => more.drawToolWord(c, x)], [`问卦黄历-${x.file}.png`, `问卦黄历-${x.file}-大字.png`]) : renderPng(paint(x), follow(`问卦黄历-${x.file}.png`));
+}
 
 /** 用户选择的是复制，失败时保留当前页面和原文。 */
 export async function copyWords(text: string): Promise<string> {

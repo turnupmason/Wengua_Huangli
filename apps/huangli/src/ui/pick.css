@@ -551,6 +551,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-swapping > span { flex: 1 1 12em; min-width: 0; } /* 字大、屏窄到一行排不下十二个字时，「不换了」落到字下面，不挤成七个字一行 */
 .app .pick-swapping > button { flex: none; margin-left: 0; }
 .app :is(.pick-fixed, .alm-duizhao, .leaf-sum, .alm-basis) { scroll-margin-top: calc(var(--app-safe-top) + 64px); } /* 停在这儿时不被页头盖住；App 里页头还要加上刘海那一截 */
+.app .pick-fixed-books > :is(.leaf, .alm-basis) ~ * { margin-top: 14px; } /* 日历页、依据、分享各是一张卡，隔开（38i-排5） */
 .app :is(.alm-calwrap, .alm-side) > .alm-infoline { margin-top: 0; border-radius: 16px; }
 .app .pick-fixed > h3 { font: 600 var(--fs-lg)/1.5 var(--hd); }
 .app :is(.pick-li, .pick-fixed) > .dj-inline { display: block; min-height: 44px; }

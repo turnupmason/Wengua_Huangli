@@ -17,7 +17,7 @@ describe('前一天、当天叮嘱哪句', () => {
     for (const e of EVENT_LIST.filter((x) => !LITTLE.has(x.id))) for (const d of ['2027-03-26', '2027-03-27']) expect(on(e.id, showLabel(e.label).slice(0, 4), d).length, e.label).toBeLessThanOrEqual(27);
   });
   it('提前两晚说的，不叫人今晚就备好', () => {
-    expect(early('后天装门，门口先清空，墙角、地面盖好')).toBe('后天装门，要备的明天抽空办好');
-    expect(early('后天签约，证件、合同放一起，今晚再看一遍')).toBe('后天签约，要备的明天抽空办好') /* 第 14 组：每件事说自己那几样，提前两晚的一律收成这一句 */;
+    expect(early('后天装门，门口先清空，墙角、地面盖好')).toBe('后天装门，要备的明晚抽空办好');
+    expect(early('后天签约，证件、合同放一起，今晚再看一遍')).toBe('后天签约，要备的明晚抽空办好') /* 第 14 组：每件事说自己那几样，提前两晚的一律收成这一句 */;
   });
 });
