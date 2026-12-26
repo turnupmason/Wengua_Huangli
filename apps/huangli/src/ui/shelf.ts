@@ -1,5 +1,5 @@
 /** 底栏上面冒出来的那一句（ui/Feel.tsx）放在哪、现在能不能出。 */
-const MINE = '.feel-box, .app-tabbar, .app-skip, .sr, script, style';
+const MINE = '.feel-box, .keep-tip, .app-tabbar, .app-skip, .sr, script, style';
 /** 贴着屏幕底的几条：保存、完成、没能存下来、一周没来。在的时候不给「回到刚才」。 */
 const BARS = '.alm-jia[open] .alm-jia-bar, .alm-pick-done, .today-often-bar, .pro-toast, .keep-tip';
 
@@ -11,8 +11,10 @@ const solid = (e: Element, x: number, y: number) => {
   if (k.left > x || k.right < x || k.top > y || k.bottom < y) return false; // 整行都点得到的，框不在这儿
   return k.width < innerWidth * 0.6 || t.matches('input, select, textarea') || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (s.borderTopWidth !== '0px' && s.borderBottomWidth !== '0px');
 };
+/** 这一块底下没有要点的。 */
+export const bare = (r: DOMRect) => ![0, 0.25, 0.5, 0.75, 1].some((w) => [0, 0.5, 1].some((h) => { const x = r.left + r.width * w, y = r.top + r.height * h; return document.elementsFromPoint?.(x, y).some((e) => solid(e, x, y)); }));
 /** 这颗底下空着：没有要点的，也没有别的条。 */
-export const clear = (r: DOMRect) => !document.querySelector(BARS) && ![0, 0.25, 0.5, 0.75, 1].some((w) => [0, 0.5, 1].some((h) => { const x = r.left + r.width * w, y = r.top + r.height * h; return document.elementsFromPoint?.(x, y).some((e) => solid(e, x, y)); }));
+export const clear = (r: DOMRect) => !document.querySelector(BARS) && bare(r);
 
 /** 这一点上最近的一层浮条、弹层：贴着屏幕底的（fixed，或带 bottom 的 sticky）都算，不列名字。 */
 const barAt = (x: number, y: number): Element | undefined => {

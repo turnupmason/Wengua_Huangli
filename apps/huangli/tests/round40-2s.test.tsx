@@ -327,7 +327,7 @@ describe('入股、六曜、采访（K4、K5、G4）', () => {
   });
   it('采访：那句「只列今天和最近的周末」和别的一样大', async () => {
     const { t, el } = await box('采访');
-    expect(t).toMatch(/只列今天和最近的周末，别的日子在今日页翻到那天看。/);
+    expect(t).toMatch(/只列今天和最近的周末，(还有.+，)?别的日子在今日页翻到那天看。/);
     expect(el.querySelector('.pick-meet small')).toBeNull();
   });
 });

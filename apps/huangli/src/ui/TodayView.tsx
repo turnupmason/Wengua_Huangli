@@ -19,10 +19,12 @@ import { isEve, nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } 
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, hitsZhi, homeNow, noLittle } from '../services/digest';
 import { hasNativeBridge } from '../services/platform';
+import { anyKept, wasWiped } from '../services/stays';
 import { swipe, tear } from './swipe';
 import { Nw, Zw, tidy, tidyUser, sqMarks, sqPiece, squeeze, tuck, withGo } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
+import { land } from './stay';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, fetchLeafZhu, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
@@ -566,18 +568,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 第九轮 D7（w8-B1）：填到一半点了「改按北京时间」（整页重载），表单接着开着、草稿接回来
   const [jiaOpen, setJiaOpen] = useState(() => { try { return !!sessionStorage.getItem(DRAFT_KEY); } catch { return false; } });
   // 提醒页「去填」点过来的。上面几块陆续取回来会把表单推出屏外（第十一轮 r37-3），没动手以前跟着滚回来
-  useEffect(() => {
-    if (!/[?&]jia=1\b/.test(location.hash)) return;
-    openJia();
-    if (typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(() => openJia());
-    const stop = () => ro.disconnect();
-    const evts = ['pointerdown', 'wheel', 'keydown'];
-    ro.observe(document.body);
-    evts.forEach((e) => window.addEventListener(e, stop));
-    const t = window.setTimeout(stop, 8000);
-    return () => { window.clearTimeout(t); stop(); evts.forEach((e) => window.removeEventListener(e, stop)); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) land(openJia); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
   const [saved, setOften] = useState(readOften);
   const dflt = useMemo(() => oftenDefault(jiaNow, today), [jiaNow, today]);
@@ -712,7 +703,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const nowSay = talk?.d === today ? (talk.own ? talk.say.replace(/。$/, '') : `今天${cnDay(today)[1]}${talk.t.includes('：') ? '，' : '：'}${talk.t}`) : '今天';
   // 点了「填生日」就地只问生日（L01-4）；填完留在原处，不挪到上面去。没点过是 undefined
   // 从手机日历点进来、又什么都没存着的：多半是 Safari 清掉了，填生日那张直接开着，头一句是「拿回来」（r12h）
-  const [lost] = useState(() => !hasNativeBridge() && /[?&]from=cal/.test(location.hash) && !/[?&](me|ta)\b/.test(location.hash) /* 那两样上面另有一张（CalMine） */ && !['jia.v2', 'picked.v1', 'family.v1'].some((k) => localStorage.getItem(`huangli.${k}`)));
+  const [lost] = useState(() => !hasNativeBridge() && /[?&]from=cal/.test(location.hash) && !/[?&](me|ta)\b/.test(location.hash) /* 那两样上面另有一张（CalMine） */ && !anyKept()), [wiped] = useState(wasWiped);
   const [askMe, setAskMe] = useState<boolean | undefined>(() => (lost && !/[?&]sx=/.test(location.hash) /* 日历里带着属相的，先照属相说，不急着摊开生日表 */) || undefined);
   const born = !!meBirth(jia) || askSide(jia) /* 生日填了、没说是哪一位的，原处先问一句（ForMe.tsx AskSide） */;
   const meHere = askMe || (born && !eve);
@@ -775,6 +766,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {note && <p className="today-note" role="status">{tidy(note)}</p>}
+        {wiped && !lost && !anyKept() && date === today && <p className="today-note" role="status">{tidy('以前存的，Safari 清掉了。放进过手机日历的，点那条进来还认得。')}<a href="#/cunfen">{withGo('别的怎么拿回来')}</a></p>}
         <PickedDays today={today} off={date !== today} onPick={onPick} />
         {/* 第十一轮 r39-2：昨天问的准不准。倒数那行占着时挪到宜忌下面 */}
         {/* 离得远的倒数让一让，到期要问的那句留在首屏（r22f-1：它是回来看的头一个理由）；今天、明天就有事的还挪下面 */}
@@ -1198,12 +1190,12 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
   useEffect(() => {
     const at = () => {
       if (!ready || !/[?&]to=fang/.test(location.hash)) return;
-      toFang();
+      land(toFang);
       history.replaceState(history.state, '', '#/today');
     };
-    const k = setTimeout(at, 400); // 等上面的日签排好
+    at();
     window.addEventListener('hashchange', at);
-    return () => { clearTimeout(k); window.removeEventListener('hashchange', at); };
+    return () => window.removeEventListener('hashchange', at);
   }, [ready]);
   // 节俗：首句已说过的不再说（2026-12-17）；家里头一年有白事的，过年从简
   const mourn = mournYear(date), js = by('jiesu'), folk = js && !notMyZao(home, f?.lunarLabel ?? '') ? jiesuRest(js.rows, f ? [f.festival ?? '', f.jieqi ?? ''] : [], mourn) : '';

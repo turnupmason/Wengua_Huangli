@@ -16,6 +16,7 @@ import { swipe, tear } from './swipe';
 import { sayPage, setPageCut, setPageWho, squeeze, tidy, tidyUser, tidyWords, withGo } from './tidy';
 import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior, toBlank } from './motion';
+import { land } from './stay';
 import { holidayDefault } from '../services/holidayRegion';
 import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { guiyueDay, nianOff, jumpDay, tipKind, yearWide, workOffset, nowClock, chosenZone, cityName, EVENT_GROUPS, LATE_RE, NO_SHAN, chongWang, noHourDay, sujiDay, sujiNames, SHAN_RING, URGENT_SANG, bjLocal, MAX_DAY, MAX_MONTH, MIN_DAY, MIN_MONTH, ZODIAC, compareZonghe, isGood, tierWord, tierOf, tuiYiBu, type AlmanacBasisAnswer, type AlmanacCellData, tzDiffSay, type AlmanacJudgedData, type AlmanacZiliao, type Couple, type EventId, type Zhu, coupleKey, menXiang, zhuKey } from '../domain/almanacShared';
@@ -1426,15 +1427,19 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // fix15 T10（k19、k7、k22）：从今日「常看的」点进来（带 d、不是分享链接）落在页顶，「这一天对理发来说」在五六屏以下；
   // 那一天的结论出来后滚到它（只滚一次，之后点日历不跳）
   /** at：连上面的事名一起露出来，不切掉半行 */
-  const toTop = (sel: string, at = sel) => requestAnimationFrame(() => { document.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true }); document.querySelector(at)?.scrollIntoView?.({ block: 'start' }); });
-  const toFixed = () => { if (typeof document !== 'undefined') toTop('.pick-fixed'); }; // 晚 350 毫秒的那次，测试环境可能已收掉
+  const toTop = (sel: string, at = sel) => requestAnimationFrame(() => land(() => {
+    const el = document.querySelector<HTMLElement>(sel);
+    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    document.querySelector(at)?.scrollIntoView?.({ block: 'start' });
+  }));
+  const toFixed = () => toTop('.pick-fixed');
   const [look] = useState(() => hashParam('look') === '1'); // 「3月4日也是次吉，看这天」：直接带到那天（p13d-1）
   const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus && !initial.bootFocus && !initial.back ? initial.date : '');
   // 月历和免费预告可能晚于当天的等级返回。等上方内容展开再定位，避免短屏上结论被推到底栏外。
   const panelsLoading = monthData.loading || teaser.loading;
   const onTop = useRef<string[]>([]); // 上面那张卡说的是哪几天
   useEffect(() => {
-    if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toFixed(), window.setTimeout(toFixed, 350) /* 上面几行晚到 */); // 已定、办过的那天，答案在最上面那张卡
+    if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toFixed()); // 已定、办过的那天，答案在最上面那张卡
     if (jumpTo.current && plain && askDay && !why1) return void (jumpTo.current = ''); // 考试带着日子进来的：答话在最上面「哪天考」那张卡里，不滑到底
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
@@ -1445,24 +1450,22 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       if ((panelsLoading && n < 40) || !el || /正在/.test(el.textContent ?? '')) return;
       window.clearInterval(t);
       jumpTo.current = '';
-      if (why1) return void el.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+      if (why1) return land(() => el.scrollIntoView?.({ block: 'start', behavior: 'instant' }));
       if (landing.current && !look && (onTop.current.includes(selected) || (event !== 'all' && rowCard(event) && selected <= shiftDay(todayStr, 1)))) return; // 刚进页，上面那张卡说的就是这天，停在页顶（r02-I）；从首页点「出远门 凶」来的，要看的是最近哪天能走（N18-D）；自己点的照样带到那天
-      sideRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
-      // 短屏或大字时，日签头部可能占满一屏。只补滚到专项等级，避免把通用日评看成所选事项的结论。
-      el.querySelector(':scope > .alm-nw')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+      land(() => {
+        sideRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+        // 短屏或大字时，日签头部可能占满一屏。只补滚到专项等级，避免把通用日评看成所选事项的结论。
+        sideRef.current?.querySelector('.leaf-sum > .alm-nw')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+      });
     }, 150);
     return () => window.clearInterval(t);
   }, [selected, eventReady, member, marking, panelsLoading]); // eslint-disable-line react-hooks/exhaustive-deps
-  // 从首页「月历」点进来的，直接停在月历上（N06-5：落到「要办什么事？」一大片格子）；上面的格子晚到一拍会把月历推下去，再对一次
+  // 从首页「月历」点进来的，直接停在月历上（N06-5：落到「要办什么事？」一大片格子）
   const [toCal] = useState(() => hashParam('to') === 'cal'); // 地址随后会被改写，进来时就记下
-  useEffect(() => {
-    if (!toCal) return;
-    const ts = [60, 500, 1200].map((ms) => window.setTimeout(() => { if (!document.activeElement?.closest('input, .alm-side')) document.querySelector('.alm-calhead')?.scrollIntoView?.({ block: 'start', behavior: 'instant' }); }, ms));
-    return () => ts.forEach((t) => window.clearTimeout(t));
-  }, [toCal]);
+  useEffect(() => { if (toCal) land(() => document.querySelector('.alm-calhead')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }, [toCal]);
   // 刚点了「就定这天」：下面那一大块收起来了，把定好的那张卡带到眼前
   const calmWas = useRef(calm ? selected : '');
-  useEffect(() => { if (calm && calmWas.current !== selected && landed.current !== selected && !jumpTo.current) { toFixed(); window.setTimeout(toFixed, 350); /* 上面几行晚到会把标题挤到顶栏底下（N07-N） */ } if (calm) landed.current = ''; calmWas.current = calm ? selected : ''; }, [calm]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (calm && calmWas.current !== selected && landed.current !== selected && !jumpTo.current) toFixed(); if (calm) landed.current = ''; calmWas.current = calm ? selected : ''; }, [calm]); // eslint-disable-line react-hooks/exhaustive-deps
   /** 第十轮 p18-3：电脑上右栏自己滚动，点「查看依据」把右栏滚到等级和理由那一格。 */
   const sideToBasis = (panel: HTMLElement | null) => {
     const v = panel?.querySelector('.alm-verdict');
@@ -2396,7 +2399,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <button type="button" className="dj-inline" onClick={() => { setLiBook(!liBook); setAutoPick('event'); }}>{withGo(liBook ? '不另挑了，照礼办' : '想另挑一天，看吉日表怎么排')}</button>
         </div>}
         {planHere && <section className="pick-fixed" tabIndex={-1} aria-label="先放着的日子"><Suspense fallback={null}><HoldPlan holds={[planHere, ...holdsHere.filter((x) => x !== planHere)]} today={todayStr} fix={(x) => fixThis(x.name)} /></Suspense></section>}
-        {fromCal && <section className="pick-fixed" tabIndex={-1} aria-label="日历里的日子"><Suspense fallback={null}><FromCal c={calBack!} born={toBorn} name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => { fixThis(cal0!.name || evL); markCal(event as EventId, selected!); toFixed(); window.setTimeout(toFixed, 350); /* 停在定好的那张卡，不停在月历（r12h-2、34h-2） */ }} /></Suspense></section>}
+        {fromCal && <section className="pick-fixed" tabIndex={-1} aria-label="日历里的日子"><Suspense fallback={null}><FromCal c={calBack!} born={toBorn} name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => { fixThis(cal0!.name || evL); markCal(event as EventId, selected!); toFixed(); /* 停在定好的那张卡，不停在月历（r12h-2、34h-2） */ }} /></Suspense></section>}
         {cutDay && cutDay >= todayStr && event === 'titou' && !openDays.length && !fromCal && !lostCal && <p className="alm-why-note" role="status">{tidy(`手机日历里放的是 ${nearMd(cutDay)}${cutAt && ` ${cutAt}`}。`)}{!jia.birth && !jia.nvBirth && tidy('这台设备上没存生日，下面按大家都能用的排。')}</p> /* 38d-5 */}
         {lostCal && !!cal0 && !fromCal && cal0.event === event && cal0.date === selected && <Suspense fallback={null}><CalBirth /></Suspense> /* 点了「再定一次」，生日那格留着（N07d-1） */}
         {/* 定过了又从头进来的：先说定的是哪天（03-D） */}

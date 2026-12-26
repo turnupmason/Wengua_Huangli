@@ -47,6 +47,7 @@ import { Nw, tidy, tidyUser, Zw, withGo } from './tidy';
 import './remind.css';
 import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
+import { land } from './stay';
 import './mine.css';
 
 const YearRound = lazy(() => import('./YearRound').then((m) => ({ default: m.YearRound })));
@@ -233,7 +234,7 @@ function DoneCard({ today }: { today: string }) {
   const [all, setAll] = useState(false);
   const [ask, setAsk] = useState(''), [sheet, setSheet] = useState('');
   const box = useRef<HTMLElement>(null);
-  useEffect(() => { if (/[?&]done=1/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
+  useEffect(() => { if (/[?&]done=1/.test(location.hash)) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
   if (!xs.length && !run.n && !wait) return null;
   return (
     <section ref={box} className="remind-card">

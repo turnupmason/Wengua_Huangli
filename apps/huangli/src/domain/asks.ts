@@ -7,7 +7,7 @@ import { isSecretWord } from './secret';
 import { GONGS } from './gongs';
 
 /** at：哪天问的（早先的记录没有，按起课那天算）；head：当时的一句话结论（早先的没有）；hit：准不准，null 是「不用再问」；next：哪天再来问（「还不知道」、出结果那天的第二天）。 */
-export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string; /** 首页问过哪几天，满三天不再问 */ s?: string[] };
+export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string; /** 首页哪天问过；没答也不再念第二天，答「还不知道」的重新算 */ s?: string[] };
 const KEY = 'huangli.asks';
 export function readAsks(): Ask[] {
   try {
@@ -30,7 +30,7 @@ const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n
 /** 还不知道：过几天再问。 */
 export const LATER_DAYS = 5;
 /** 记下哪天再问，存好，返回新的一份。 */
-export const askLater = (a: Ask, next: string) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, next } : y)));
+export const askLater = (a: Ask, next: string) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, next, s: undefined } : y)));
 /** 要等结果的（考试过不过、录取、面不面得上、体检报告……）：第二天多半还不知道，隔几天再问（30 天验收 L01-1）。「明天面试顺不顺」当天就知道，照旧第二天问。 */
 export const waitsResult = (q: string) => /考(?!虑)|成绩|出分|分数|过不过|能不能过|能过|及格|挂科|录取|录用|面上|面得上|offer|入职|上岸|中标|批下来|审批|签证|摇号|中签|结果|报告|答辩|转正|晋升|升职|加薪|涨薪/i.test(q);
 /** 当天考、过些天才知道的。 */
@@ -66,10 +66,10 @@ const ASK_FOR = 7;
 export const quietExam = (on: string) => writeAsks(readAsks().map((a) => (a.hit === undefined && EXAM.test(a.q) && (a.at ?? a.date) <= on ? { ...a, hit: null } : a)));
 /** 首页怎么称呼这一问：私话不照抄（旁人低头就看见）。 */
 export const askName = (q: string) => (isUnsure(q) || isSecretWord(q) || /分手|离婚|复合|前任|出轨|喜欢我|爱我|怀孕|备孕/.test(q) ? '一件事' : `「${q}」`);
-export const seenAsk = (a: Ask, today: string) => (a.s?.includes(today) ? undefined : writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, s: [...(y.s ?? []), today].slice(-3) } : y))));
+export const seenAsk = (a: Ask, today: string) => (a.s?.includes(today) ? undefined : writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, s: [...(y.s ?? []), today] } : y))));
 /** 今日页用：到了该问的时候、还没标准不准的最近一课；when 是「昨天」「前天」「5 天前」。没有给 null。 */
 export function askToReview(today: string, l: Ask[] = readAsks(), exams: string[] = [], results: string[] = []): { ask: Ask; when: string } | null {
   const ago = (a: Ask) => Math.round((Date.parse(today) - Date.parse(a.at ?? a.date)) / 86400000);
-  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && ((a.s?.length ?? 0) < 3 || a.s!.includes(today)) && today >= askFrom(a, exams, results) && today < plus(askFrom(a, exams, results), ASK_FOR)).sort((a, b) => ago(a) - ago(b))[0];
+  const ask = l.filter((a) => a.hit === undefined && ago(a) >= 1 && (!a.s?.length || a.s.includes(today)) /* 问过一回就收（r06h-4：「掐到空亡……准不准？」一连念几天） */ && today >= askFrom(a, exams, results) && today < plus(askFrom(a, exams, results), ASK_FOR)).sort((a, b) => ago(a) - ago(b))[0];
   return ask ? { ask, when: ['昨天', '前天'][ago(ask) - 1] ?? `${ago(ask)} 天前` } : null;
 }

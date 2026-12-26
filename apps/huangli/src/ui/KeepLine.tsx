@@ -8,6 +8,7 @@ import { addedWhat, hasMine, markCount, sinceSaved } from '../services/keep';
 import { ios, iosSafari, keptParts, safariWeb, standalone, CLEARED } from '../services/stays';
 export { CLEARED };
 import { CalendarButton } from './AddToCalendar';
+import { bare } from './shelf';
 import { tidy, tidyUser, withGo } from './tidy';
 import './keep.css';
 
@@ -81,17 +82,22 @@ export function KeepTip() {
     const t = window.setInterval(look, 3000);
     return () => window.clearInterval(t);
   }, []);
+  // 底下压着「加到日历」「分享这天」的先不出，滑到空处才出（05h-8）
+  const box = useRef<HTMLDivElement>(null), [on, setOn] = useState(false);
   useEffect(() => {
     if (!show) return;
-    try { localStorage.setItem(TOLD, '1'); } catch { /* 下次再说一遍 */ }
     if (location.hash.startsWith('#/cunfen')) return setShow(''); // 已经在看怎么办了
-    const off = () => setShow('');
-    window.addEventListener('hashchange', off);
-    return () => window.removeEventListener('hashchange', off);
+    let slid = 0;
+    const off = () => setShow(''), slide = () => { slid = Date.now(); setOn(false); }, look = () => setOn(Date.now() - slid > 250 && !!box.current && bare(box.current.getBoundingClientRect()));
+    look();
+    const t = window.setInterval(look, 200);
+    window.addEventListener('hashchange', off); window.addEventListener('scroll', slide, { passive: true });
+    return () => { window.clearInterval(t); window.removeEventListener('hashchange', off); window.removeEventListener('scroll', slide); };
   }, [show]);
+  useEffect(() => { if (on) try { localStorage.setItem(TOLD, '1'); } catch { /* 下次再说一遍 */ } }, [on]);
   if (!show) return null;
   return (
-    <div className="keep-tip no-print" role="status">
+    <div ref={box} className="keep-tip no-print" role="status" style={on ? undefined : { visibility: 'hidden' }}>
       <p>{tidy(show === 'safari' ? '一周没来，Safari 会清掉你存的东西。' : '在 Safari 里存过东西？可以拿回来。')}</p>
       <a href="#/cunfen">{show === 'safari' ? '怎么留住' : '拿回来'}</a>
       <button type="button" onClick={() => setShow('')}>知道了</button>

@@ -97,7 +97,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
     }
   }
   out.push(`记了 ${n} 天：${tally(xs)}。`);
-  if (bad.length) out.push(`黄历叫大事另挑日子的 ${bad.length} 天${bad.length < 5 ? `（${bad.map((x, i) => md(x.d).slice(i && x.d.slice(0, 7) === bad[i - 1].d.slice(0, 7) ? md(x.d).indexOf('月') + 1 : 0)).join('、')}）` : '' /* 哪几天写出来（35h-7） */}，${count(bad, -1) ? `你不顺 ${count(bad, -1)} 天` : '没有不顺'}。`); // 也是黄历说过的（N34g-4）
+  if (bad.length) out.push(`黄历叫大事另挑日子的 ${bad.length} 天，${count(bad, -1) ? `你不顺 ${count(bad, -1)} 天` : '没有不顺'}${bad.length < 5 ? `：${bad.map((x, i) => md(x.d).slice(i && x.d.slice(0, 7) === bad[i - 1].d.slice(0, 7) ? md(x.d).indexOf('月') + 1 : 0)).join('、')}` : '' /* 哪几天写在末了（35h-7），不把「没有不顺」挤到单独一行（05i-5） */}。`); // 也是黄历说过的（N34g-4）
   const lost = n - (s ? s.on.length + s.off.length : n);
   if (n >= HALF && s && lost > 0) out.push(`另有 ${lost} 天是没填生日时记的，没算进来。`);
   const chong = zhi ? xs.filter((x) => x.c === zhi) : [];

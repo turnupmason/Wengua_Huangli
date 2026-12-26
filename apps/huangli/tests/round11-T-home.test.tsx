@@ -173,7 +173,12 @@ describe('手势和「去填」', () => {
   it('提醒页「去填」：上面陆续长高，表单滚回来；手一碰就不再动（r37-3）', async () => {
     const on = new Set<() => void>(); const grow = () => on.forEach((f) => f());
     vi.stubGlobal('ResizeObserver', class { constructor(public f: () => void) {} observe(el: Element) { if (el === document.body) on.add(this.f); } unobserve() {} disconnect() { on.delete(this.f); } });
+    const { useStay } = await import('../src/ui/stay'); // 停在哪由 App 外壳的 useStay 管，这里单画今日页，替它挂上
+    const Stay = () => { useStay({ current: document.body }); return null; };
     location.hash = '#/today?jia=1';
+    await new Promise((x) => setTimeout(x, 20)); // 换地址那一下过去了，再画页面
+    render(<Stay />);
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1); // 只留十秒，电脑忙时画一屏就过了
     const r = page(TODAY);
     await waitFor(() => expect(r.container.querySelector('.today-jia')).not.toBeNull());
     const roll = Element.prototype.scrollIntoView as ReturnType<typeof vi.fn>;
@@ -182,8 +187,11 @@ describe('手势和「去填」', () => {
     expect(n).toBeGreaterThan(0);
     await act(async () => { grow(); await new Promise((x) => setTimeout(x, 60)); });
     expect(roll.mock.calls.length).toBeGreaterThan(n);
-    fireEvent(window, new Event('pointerdown'));
-    expect(on.size).toBe(0);
+    fireEvent(window, new Event('touchstart'));
+    const m = roll.mock.calls.length;
+    await act(async () => { grow(); await new Promise((x) => setTimeout(x, 60)); });
+    expect(roll.mock.calls.length).toBe(m);
+    clock.mockRestore();
   }, 15_000);
 });
 describe('首屏那句和分享同一句', () => {

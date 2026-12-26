@@ -58,7 +58,7 @@ export function Feel() {
     const moved = () => { own = true; };
     const on = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a, summary');
-      if (!el) return;
+      if (!el || el.matches('a[download]') /* 存文件时代码自己点的那条，在页面最底下：放进日历后整页滑到了底 */) return;
       tapped = Date.now();
       if (el.matches('.app-tabbar a, .app-tabs a')) { if (el.getAttribute('href') === (location.hash || '#/today')) window.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); return; }
       const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回

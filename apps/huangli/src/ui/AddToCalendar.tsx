@@ -12,6 +12,7 @@ import { fixDay, openDates, putAsk } from '../services/homeLine';
 import { onDesk } from '../services/deviceZone';
 import { loadStore } from '../services/jia';
 import { withBits } from '../services/calBits';
+import { safariWeb } from '../services/stays';
 import { comingDates, markCal } from '../services/picked';
 import { EVENT_LIST, nowClock, showLabel } from '../domain/almanacShared';
 
@@ -57,7 +58,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
   try {
     const say = (d: IcsDay): IcsDay => ({ ...d, title: follow(d.title), hours: d.hours && follow(d.hours), note: d.note && follow(d.note) });
     const hid = days.map((d) => (d.every ? d : hushDay(d, pickOf(d.url).ev?.id)));
-    const list = hid.map((d) => ({ ...withBits(say(d)), ...(isLate(d) ? { late: true as const } : {}) }));
+    const list = hid.map((d) => ({ ...backBy(withBits(say(d))), ...(isLate(d) ? { late: true as const } : {}) }));
     const native = list.length === 1 ? await addNative(list[0]) : await addMany(list);
     if (native !== null) { if (native) haptic(calBad(native) ? 'bad' : 'ok'); return native; }
     // 标题写着「你记下的事」的，下载的文件、那句回话也不写真名（r24h-5：「文件」App 里、下载提示上旁人看得见「辞职.ics」）
@@ -85,6 +86,9 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
   }
 }
 
+/** Safari 里存的一周就可能清掉：日历那条自己写明，点进来还看得到（05i-1）。 */
+const back = (d: IcsDay) => safariWeb() && /[?&]from=cal/.test(d.url ?? '');
+const backBy = (d: IcsDay): IcsDay => (back(d) ? { ...d, note: [d.note?.replace(/。$/, ''), follow('网页里要是没了，点下面这条进来还看得到。')].filter(Boolean).join('。') } : d);
 const bare = (d: IcsDay) => d.title.replace(/（.*$/, '');
 /** 刚放进日历时说的那句，键「事|日期」：月历下面那颗一放就定下、按钮收起，话接到顶上那张卡里说（H4）。 */
 export const calSaid = new Map<string, string>();
@@ -105,7 +109,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       // 不想让旁人看见的，放好了当场说一声（D-0047 第 118 条）
       const mum = ok && list.some((d) => !d.every && offLock(bare(d), pickOf(d.url).ev?.id)) ? '锁屏上不写是什么事。' : '';
       if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said + mum);
-      setMsg((ok ? warn : '') + said + mum + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
+      setMsg((ok ? warn : '') + said + mum + (ok && list.some(back) ? '以后从日历那条点进来，这件事都在。' : '') + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
       if (ok) { did.current = Date.now(); done?.(); }
       if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); if (x.mark) putAsk(x.mark, nowClock().day); }
     } catch {
@@ -135,7 +139,7 @@ export function keepFromUrl(url = '', name = ''): string {
   const { ev, d } = pickOf(url);
   const e = ev?.id;
   // 年后开工、辞职记在自己那一格：已经有这一天的不另记一份（34h-1：换一天只换掉一份，旧的那天还在倒数）
-  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d) || comingDates('').some((x) => x.name === name && x.date === d)) return '';
+  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < nowClock().day /* 「成绩出了没有？」那条连的是考完那天，不是又定了一件 */ || comingDates('').some((x) => x.name === name && x.date === d)) return '';
   // 办过的不算；领证和婚礼是两件事
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   const next = /^该理发了/.test(name); // 下回剪的，不是把这回换掉
