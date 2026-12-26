@@ -12,9 +12,9 @@ import { gzFor, jiaNames, meBirth, useJia } from '../../../services/jia';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { daySay } from '../../../domain/suyaoDay';
 import { useOften } from '../../useOften';
-import { late } from '../toolBase';
+import { cnDate, late } from '../toolBase';
+import { dayOf } from '../../../domain/familyDays';
 import { nowClock, type EventId } from '../../../domain/almanacShared';
-import type { Talk } from '../../../domain/talk';
 import type { MyLeaf } from './SuyaoLeaf';
 import type { DayFor, Person } from '../../../domain/suyao';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
@@ -81,6 +81,8 @@ export function settle(pos: string, tier: TierAt): { yi: string; bu: string } {
   const keep = (t: string, ok: (x: string) => boolean, none: string) => (/^(没有|照常)/.test(t) ? t : t.split('、').filter(ok).join('、') || none);
   return { yi: keep(p.yi, (x) => has(x, /吉/) !== false, '照常过日子'), bu: keep(p.bu, (x) => has(x, /吉|平/) !== true, '没有特别要避的') };
 }
+/** 「今天宿曜怎么说」头一句（suyaoDay.ts daySay）里换了个说法的几样。 */
+const SAID: [RegExp, RegExp][] = [[/收拾/, /收拾/], [/搬家/, /搬家/], [/安放/, /安床/], [/交朋友/, /朋友|聊聊|亲友/], [/聚会/, /聚会/], [/学习/, /学东西/], [/拜师/, /拜师/], [/谈生意/, /谈生意/], [/递交/, /递交/], [/调养/, /调养/]];
 const TAG: Record<Tone, string> = { ji: '宜', xiong: '不宜', ping: '平' }; // 设计复审 g5：成对用「宜／不宜」
 const SPECIAL_SAY: Record<string, string> = { 甘露日: '又逢「甘露日」，经里说宜学道、礼佛', 金刚峰日: '又逢「金刚峰日」，经里说宜做刚猛的事', 罗刹日: '又逢「罗刹日」，经里说少办大事，真要办的看选日子' };
 
@@ -125,7 +127,6 @@ export default function SuyaoTool() {
   const [leaf, setLeaf] = useState<MyLeaf | null>(null);
   const [, drawn] = useState(0);
   useEffect(() => { if (res && !leafPart.now) void leafPart.get().then(() => drawn((n) => n + 1), () => {}); }, [res]);
-  const [talk, setTalk] = useState<Talk>();
   const weekTiers = useOften(ran?.day ?? '', res && ran ? PLAIN_EV : []);
   const { fail, ok: clear, at } = useBad();
   const box = useReveal(res);
@@ -168,6 +169,7 @@ export default function SuyaoTool() {
       <Form
         title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"
+        sum={res && ran && `${cnDate(ran.a)}生${ran.b ? `，对方 ${cnDate(ran.b)}生` : ''}，看${dayOf(ran.day, now.date)}`}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
       >
@@ -181,7 +183,7 @@ export default function SuyaoTool() {
         <Bad at={at('day')}><label>要看的日子（公历）<DateBox type="date" value={form.day} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ day: e.target.value })} /><ZhDate value={form.day} /></label></Bad>
       </Form>
       {/* 第十一轮 r38-2：朋友分享来的，先看朋友是哪一宿；地址里只带宿名，不带生日，看这一眼不扣次数 */}
-      {res && ran && leafPart.now && <leafPart.now.SuyaoLeaf date={ran.day} more={PLAIN_EV} onLeaf={setLeaf} onSay={setTalk} />}
+      {res && ran && leafPart.now && <leafPart.now.SuyaoLeaf date={ran.day} more={PLAIN_EV} onLeaf={setLeaf} />}
       <Live say={res ? `本命宿是${res.a.xiu}宿` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && (() => {
@@ -200,16 +202,20 @@ export default function SuyaoTool() {
           // 冲本人的那天和首页同一个判断：首页写着「这天冲你，大事另挑日子」，这里不能还算「对你顺」（r25h-1）
           const hit = CHONG(gzFor(jia, ran.a)?.[1] ?? ''), hits = (x: string) => dayGz(x)[1] === hit;
           const chongSay = POS[d.pos.name].tone === 'ji' && hits(d.date) ? `可黄历说${when === '今天' ? '今天' : '这天'}冲你，要紧的事别放${when === '今天' ? '今天' : '这天'}。` : '';
-          /** 上面那句已经说了宜什么的，小字不再说一遍。 */
-          const said = p.yi.split('、').every((x) => todaySay.includes(x));
-          const tail = wait ? '宜不宜：正在对照黄历…' : `${[said ? '' : p.yi.replace(/^(?!照常|没有)/, '宜'), p.bu.startsWith('没有') ? '' : `不宜${p.bu}`].filter(Boolean).join('；').replace(/.$/, '$&。')}${chongSay}${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '没连上网，还没和黄历对过。' : ''}`;
+          /** 上面那句已经说了的几样（收拾屋子、会朋友），小字不再说一遍。 */
+          const extra = /^(照常|没有)/.test(p.yi) ? (todaySay.includes('照常') ? [] : [p.yi]) : p.yi.split('、').filter((x) => !SAID.some(([a, b]) => a.test(x) && b.test(todaySay)));
+          const extraSay = extra.length ? `${/^(照常|没有)/.test(p.yi) ? '' : extra.length < p.yi.split('、').length ? '也宜' : '宜'}${extra.join('、')}` : '';
+          const tail = wait ? '宜不宜：正在对照黄历…' : `${[extraSay, p.bu.startsWith('没有') ? '' : `不宜${p.bu}`].filter(Boolean).join('；').replace(/.$/, '$&。')}${chongSay}${d.special ? `${SPECIAL_SAY[d.special.name]}。` : ''}${off ? '没连上网，还没和黄历对过。' : ''}`;
           const rows: [ReactNode, ReactNode][] = [
             // 来看星宿的先看星宿，黄历的结论收在最后（38-8）；和黄历说反的已经滤掉，不会两个说法（D-0040）。说法、宜、不宜原是三行，说的是同一件事，并成一行
             [`${when === '今天' ? '今天' : '这天'}宿曜怎么说`, <>{todaySay}{tail && <small>{tidy(tail)}</small>}</>],
-            ['黄历怎么说', leaf && leafPart.now && talk?.d === d.date ? tidy(leafPart.now.huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], leafPart.now.homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */)) : '办事以黄历为准。'],
+            ['黄历怎么说', leaf && leaf.date === d.date && leafPart.now ? tidy(leafPart.now.huangliSay(leaf, leafPart.now.homeNow(now.date), d.date === now.date ? nowClock().h : 0)) : '办事以黄历为准。'],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
-          if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${calc.now!.XING[res.b.xiu]}。${calc.now!.jiaoSay(rel, kin)}这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准。</span>}</small></>]);
+          const two = res.b && rel && { h: rel.jing ? '合得来' : '平常，多体谅', say: <>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${calc.now!.XING[res.b.xiu]}。${calc.now!.jiaoSay(rel, kin)}这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准。</span>}</> };
+          if (two && week) rows.unshift(['你们两人', <>{two.h}<small>{two.say}</small></>]);
+          const mineSay = `《宿曜经》说这一宿的人${calc.now!.XING[res.a.xiu]}；按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。`;
+          const mineRow: [ReactNode, ReactNode] = ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(mineSay)}</small></>];
           // 一周七天各落在哪一位、和黄历对过以后的宜忌：下面的一周表和「可以这样用」用同一份
           const wk = res.week.map((x, k) => {
             const q = { ...POS[x.pos.name], ...settle(x.pos.name, tierOf(k)) };
@@ -222,13 +228,12 @@ export default function SuyaoTool() {
           const dn = (date: string) => (date === now.date ? '今天' : md(date));
           const no = wk.find((y) => y.chong), noSay = no ? `${dn(no.x.date)}宿曜说顺，可黄历说冲你，要紧的事别放${no.x.date === now.date ? '今天' : '那天'}。` : '';
           const shun = wk.filter(({ x, q }) => q.tone === 'ji' && x.pos.name !== '业' && !/^(照常|没有)/.test(q.yi)), huan = wk.filter(({ q }) => q.tone === 'xiong');
-          const wei = (xs: typeof wk) => `（落在${[...new Set(xs.map(({ x }) => `「${x.pos.name}」`))].join('')}位）`;
           const near = shun[0] && `${shun[0].x.date === now.date || shun.length === 1 ? '' : '最近的'}${dn(shun[0].x.date)}宜${shun[0].q.yi}`;
           const first = week && !off; // 问的是哪天顺：大字先答，下面「可以这样用」不再说一遍
           const todo = wait ? (first ? [] : ['这一周哪天顺、哪天要缓：正在对照黄历…']) : off ? [] : [
-            first ? '' : shun.length === 1 ? `这一周对你顺的日子是${dn(shun[0].x.date)}${wei(shun)}，宜${shun[0].q.yi}，想办的可以挑这天。` : shun.length ? `这一周对你顺的日子：${dayList(shun.map(({ x }) => x.date), now.date)}${wei(shun)}；${near}。` : '',
+            first ? '' : shun.length === 1 ? `这一周对你顺的日子是${dn(shun[0].x.date)}，宜${shun[0].q.yi}，想办的可以挑这天。` : shun.length ? `这一周对你顺的日子：${dayList(shun.map(({ x }) => x.date), now.date)}${near && shun[0].x.date !== d.date /* 上面「今天宿曜怎么说」刚说过 */ ? `；${near}` : ''}。` : '',
             first ? '' : noSay,
-            huan.length === 1 ? `${dn(huan[0].x.date)}要缓一缓${wei(huan)}：书上说不宜${huan[0].q.bu}；已经定好的照常去，不用怕。` : huan.length ? `要缓一缓的日子：${dayList(huan.map(({ x }) => x.date), now.date)}${wei(huan)}；${huan[0].x.date === now.date ? '' : '最近的'}${dn(huan[0].x.date)}书上说不宜${huan[0].q.bu}。已经定好的照常去，不用怕。` : '',
+            huan.length === 1 ? `${dn(huan[0].x.date)}要缓一缓：书上说不宜${huan[0].q.bu}；已经定好的照常去，不用怕。` : huan.length ? `要缓一缓的日子：${dayList(huan.map(({ x }) => x.date), now.date)}；${huan[0].x.date === now.date ? '' : '最近的'}${dn(huan[0].x.date)}书上说不宜${huan[0].q.bu}。已经定好的照常去，不用怕。` : '',
             !first && !no && !shun.length && !huan.length ? '这一周没有特别顺、也没有特别要缓的日子，照常过就好。' : '',
           ];
           return (
@@ -236,9 +241,9 @@ export default function SuyaoTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说。搜「哪天对你顺」来的先答哪天（已和黄历对过）
-                head={first ? (wait ? '这一周哪天对你顺' : shun.length ? `这一周对你顺：${dayList(shun.map(({ x }) => x.date), now.date)}` : '这一周没有特别顺的日子') : <>本命宿：{xiuHead(res.a.xiu)}</>}
-                say={first ? (wait ? '正在对照黄历…' : `${near ? `${near}。` : '照常过就好。'}${noSay}`) : `《宿曜经》说${res.a.xiu}宿的人${calc.now!.XING[res.a.xiu]}。${calc.now!.XING_TIP[res.a.xiu] ? `${calc.now!.XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`}
-                rows={first ? [['你的本命宿', <>{res.a.xiu}宿<small>{tidy(`《宿曜经》说这一宿的人${calc.now!.XING[res.a.xiu]}；按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。`)}</small></>], ...rows] : rows}
+                head={first ? (wait ? '这一周哪天对你顺' : shun.length ? `这一周对你顺：${dayList(shun.map(({ x }) => x.date), now.date)}` : '这一周没有特别顺的日子') : two ? `你们两人：${two.h}` /* 填了对方的，问的就是合不合 */ : <>本命宿：{xiuHead(res.a.xiu)}</>}
+                say={first ? (wait ? '正在对照黄历…' : `${near ? `${near}。` : '照常过就好。'}${noSay}`) : two ? two.say : `《宿曜经》说${res.a.xiu}宿的人${calc.now!.XING[res.a.xiu]}。${calc.now!.XING_TIP[res.a.xiu] ? `${calc.now!.XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`}
+                rows={first || two ? [mineRow, ...rows] : rows}
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
               <Todo items={[...todo, <>理发、搬家、签约、出远门这些能选日子的事，以<a className="dj-inline" href="#/pick">选日子</a>为准；宿曜多一个参考就好。</>]} />

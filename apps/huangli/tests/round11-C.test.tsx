@@ -94,7 +94,7 @@ describe('神诞与斋日', () => {
     expect(findShen('三山国王', 2026)).toEqual([]);
     fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: '三山国王' } });
     fireEvent.click(btn(c, /查一查/));
-    await waitFor(() => expect(c.textContent).toContain('没有记「三山国王」'));
+    await waitFor(() => expect(c.textContent).toContain('书里没收「三山国王」'));
   });
 });
 

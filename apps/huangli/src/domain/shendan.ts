@@ -21,6 +21,8 @@ export interface LunarDay { y: number; m: number; d: number; leap: boolean; days
 export interface DayInfo {
   date: string;
   lunar: LunarDay;
+  /** 这天的农历节日（中秋节、端午节……），没有为空 */
+  fest: string;
   gz: string;
   /** 《玉匣记》当天的圣诞条目（闰月不列） */
   shen: { text: string; ten: boolean; range?: [number, number] }[];
@@ -44,6 +46,12 @@ function lunarOf(date: string) {
   return Solar.fromYmd(y, m, d).getLunar();
 }
 
+/** 节名和首页同一个叫法：龙抬头、中元节；闰月不算节。 */
+const festOf = (l: any, m: number, d: number, leap: boolean): string => {
+  const x = (l.getFestivals() as string[])[0] ?? '';
+  return leap ? '' : m === 7 && d === 15 ? '中元节' : x === '龙头节' ? '龙抬头' : x;
+};
+
 function info(l: any): DayInfo {
   const y = l.getYear() as number, mm = l.getMonth() as number, d = l.getDay() as number;
   const m = Math.abs(mm), leap = mm < 0;
@@ -52,6 +60,7 @@ function info(l: any): DayInfo {
   return {
     date: ymd(l.getSolar()),
     lunar: { y, m, d, leap, days },
+    fest: festOf(l, m, d, leap),
     gz,
     shen: leap ? [] : SHENDAN.filter(([sm, sd, to]) => sm === m && (to ? d >= sd && d <= to : d === sd)).map(([, sd, to, ten, text]) => ({ text, ten: !!ten, ...(to ? { range: [sd, to] as [number, number] } : {}) })),
     zhai: zhaiDays(days).includes(d),

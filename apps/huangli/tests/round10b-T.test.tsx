@@ -207,8 +207,7 @@ describe('带来带去', () => {
 it('p17-N2 修房 2027 年北方：总句不说「没有吉神」又写「有吉神照到」', async () => {
   render(<Tools id="xiufang" />);
   fireEvent.change(screen.getByLabelText(/哪一年/), { target: { value: '2027' } });
-  const fang = screen.getAllByLabelText(/要动工的方位/).find((e) => e.tagName === 'SELECT') as HTMLSelectElement;
-  fireEvent.change(fang, { target: { value: [...fang.options].find((o) => /^(?:正)?北.*整|^北/.test(o.text))!.value } });
+  fireEvent.click(document.querySelector('[aria-label="要动工的方位"]')!.querySelector('button')!); // 北
   fireEvent.click(screen.getByRole('button', { name: '看方位' }));
   await waitFor(() => expect(document.querySelector('.dj-ans')).toBeTruthy(), { timeout: 10000 });
   const t = document.querySelector('.dj-ans')!.textContent!;

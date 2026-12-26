@@ -51,9 +51,17 @@ describe('没有选择器的浏览器', () => {
     fireEvent.blur(box);
     expect(got).toEqual([]);
     expect(box.value).toBe('2026-12');
-    expect(view.getByRole('alert').textContent).toMatch(/没认出来，照\s*2027年3月\s*这样写/);
+    expect(view.getByRole('alert').textContent).toBe('刚才写的没认出来，已改回2026年12月');
+    expect(box.getAttribute('aria-invalid')).not.toBe('true');
     fireEvent.change(box, { target: { value: '2' } });
     expect(view.queryByRole('alert')).toBeNull();
+  });
+  it('原来空着的：没有可改回的，框标红、说怎么写', () => {
+    const { view, box } = mount('month', '');
+    fireEvent.change(box, { target: { value: '2026-' } });
+    fireEvent.blur(box);
+    expect(view.getByRole('alert').textContent).toMatch(/没认出来，照\s*2027年3月\s*这样写/);
+    expect(box.getAttribute('aria-invalid')).toBe('true');
   });
   it('日期、时刻同样；按回车也算打完；清空照报', () => {
     const d = mount('date', '');

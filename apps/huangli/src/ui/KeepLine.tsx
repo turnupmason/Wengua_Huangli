@@ -29,9 +29,9 @@ const times = () => read()[0] ?? 0;
 /** 后来又存了新东西：最舍不得的多半是后来存的，再说一次（p05-新2）。 */
 const grown = () => markCount() > (read()[1] ?? markCount());
 let counted = false; // 一次打开只算一回
-export function KeepNote({ cal, under }: { under?: ReactNode; cal?: { auto?: boolean; label?: string; name: string; says?: string; days: () => IcsDay[] | Promise<IcsDay[]>; done?: () => void } }) {
+export function KeepNote({ cal, under, line = false }: { /** 只要一句话的（小六壬页尾，清单二中 61） */ line?: boolean; under?: ReactNode; cal?: { auto?: boolean; label?: string; name: string; says?: string; days: () => IcsDay[] | Promise<IcsDay[]>; done?: () => void } }) {
   const [on, setOn] = useState(() => { const { day } = nowClock(); return safariWeb() /* 电脑上的 Safari 也会清（p34-L4） */ && told() !== 'ok' && !openDates(day).some((x) => x.date === day); });
-  const [brief] = useState(() => times() >= 2), [more] = useState(grown);
+  const [brief] = useState(() => line || times() >= 2), [more] = useState(grown);
   useEffect(() => { if (!on || counted) return; counted = true; try { localStorage.setItem(TIMES, `${times() + 1}/${markCount()}`); } catch { /* 下次照旧说全 */ } }, [on, brief]);
   // 同一屏上面已经说过的，这里不再说一遍（r22f-6、r04f-9）
   const box = useRef<HTMLDivElement>(null), [dup, setDup] = useState(false);

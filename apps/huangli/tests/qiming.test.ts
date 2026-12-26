@@ -90,9 +90,9 @@ describe('起名：读音与用字（《起名指南》书中例子）', () => {
     expect(has(yongziHints('林', '子涵', '', lib, yitizi, nannv), '用得很多')).toBe(true);
     expect(has(yongziHints('李', '小娟', '', lib, yitizi, nannv), '「小」字开头')).toBe(true);
     expect(has(yongziHints('王', '建国', '', lib, yitizi, nannv), '重名的人会很多')).toBe(true);
-    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '本字库对应的规范简化字「伟」')).toBe(true);
+    expect(has(yongziHints('张', '偉', '', lib, yitizi, nannv), '对应的规范简化字「伟」')).toBe(true);
     expect(has(yongziHints('王', '明', '', lib, yitizi, nannv), '单名')).toBe(true);
-    expect(yongziHints('王', '𠮷', '', lib, yitizi, nannv).join()).toContain('未在本字库中查到');
+    expect(yongziHints('王', '𠮷', '', lib, yitizi, nannv).join()).toContain('字库没有「𠮷」这个字，算不了笔画');
     const yi = [...yitizi].find((c) => !lib.get(c));
     if (yi) expect(has(yongziHints('王', `${yi}明`, '', lib, yitizi, nannv), '异体')).toBe(true);
   });

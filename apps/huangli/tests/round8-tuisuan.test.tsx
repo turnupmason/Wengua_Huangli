@@ -258,7 +258,7 @@ describe('P9 起名、P10 本命、P11 古书论日、P13 零碎', () => {
   it('「儿」有字义；繁体界面藏起的那项连分号一起藏；只有一个孩子时自动带入', () => {
     expect(JSON.parse(readFileSync(resolve(DOCS, 'sources/data/qiming-ziyi.json'), 'utf8')).ziyi['儿']).toBe('儿女、孩子');
     const t = src('src/ui/dianji/tools/QimingTool.tsx');
-    expect(t).toMatch(/prevDalu \? <span className="qm-dalu">；<\/span>/);
+    expect(t).toContain("{b && <span data-nofan>{tidy(b + end)}</span>}"); // 分号跟在前一条末尾，不落到行首；那一条藏起时一起藏
     expect(t).toMatch(/born\.length === 1 \? born\[0\]/);
   });
   it('本命：破害刑太岁轻微不合；小心的日子说清每 12 天一次、这几天最重；以妻为主先填妻子', () => {

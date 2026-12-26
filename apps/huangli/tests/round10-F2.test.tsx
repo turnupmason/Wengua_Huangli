@@ -3,6 +3,7 @@ import { Lunar, Solar } from 'lunar-javascript';
 import { describe, expect, it, vi } from 'vitest';
 import { basisOf, leafOf, calCells } from '../server/almanac';
 import { TIERS, tierOf } from '../src/domain/almanacShared';
+import { say } from '../src/domain/say';
 import { dayReason, leadReason, orderMine, rowWhy } from '../src/domain/decisive';
 import { holidayDefault } from '../src/services/holidayRegion';
 import { notThisYear } from '../src/ui/PickView';
@@ -83,6 +84,7 @@ describe('一天为什么是这个等级（decisive）', () => {
     for (const ev of evs) for (const j of judged(ev, 40)) {
       const m = /只算「([^」]+)」$/.exec(leadReason(j));
       if (m) expect(m[1], `${ev} ${j.date}`).toBe(tierOf(j));
+      if (/凶/.test(tierOf(j))) expect(say(leadReason(j)), `${ev} ${j.date}`).not.toContain('更好'); // 说法整理时把「，所以算「凶」」改成「所以更好」
     }
   });
   it('圈的几天：等级好的在前，同一份数据只排不改', () => {

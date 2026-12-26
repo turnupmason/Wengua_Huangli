@@ -182,6 +182,13 @@ export const BIG_NAME = new Map(BIG.map(([id, l]) => [l, id]));
 export const bigOk = (tiers?: Tiers) => BIG.filter(([id]) => /吉/.test(tiers?.[id] ?? '')).map(([, l]) => l);
 /** 这天按各件事合看是凶的大事（论日第一句用）。 */
 export const bigNo = (tiers?: Tiers) => BIG.filter(([id]) => /凶/.test(tiers?.[id] ?? '')).map(([, l]) => l);
+/** 这天能不能办大事，一句话：古书论日的大字和宿曜「黄历怎么说」同一句，不留半句「没有特别合适的」。ok：按家里的情况去掉不劝的几件以后剩的。 */
+export function bigHead(tiers?: Tiers, ok = bigOk(tiers)): string {
+  const no = bigNo(tiers);
+  if (ok.length) return `${ok.slice(0, 3).join('、')}${ok.length > 3 ? '等' : ''}能办`;
+  if (no.length === BIG.length) return '不宜办大事，平常事照常';
+  return no.length ? `${no.slice(0, 2).join('、')}${no.length > 2 ? '等' : ''}别选这天，平常事照常` : '大事可以考虑，算不上好日子';
+}
 /** 诸事不宜的日子按各件事合看仍吉的大事（选日子同一结论）：总评说「不过签约这天还能办」，宜栏也列出来（第八轮 D7 z8：总评说签约能办、宜栏没有签约）。 */
 /** 「大事都不宜」已经包进去的事（分享「另忌」不再逐件列）。 */
 export const BIG_LABELS = new Set(['嫁娶', ...EVENT_LIST.filter((e) => [...BIG_IDS, 'jiaqu', 'zhuangxiu', 'shangliang', 'gaiwu', 'anmen', 'anzao', 'shangren', 'xingfan', 'xingchuan', 'anzang', 'pochou', 'gaizang', 'chubin', 'fenjia', 'yangzi', 'shoucai', 'jiechu'].includes(e.id)).map((e) => e.label)]);

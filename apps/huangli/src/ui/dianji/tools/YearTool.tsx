@@ -5,7 +5,7 @@ import { Nw, tidy } from '../../tidy';
 import { ZHI } from '../../../domain/ganzhi';
 import type { BookEntry } from '../../../domain/bookDay';
 import { Answer,  More,    Todo } from '../answer';
-import { ANIMALS,  Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal, Live, useBad, Bad,    ShareBar, useRun } from '../toolKit';
+import { ANIMALS,  Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal, Live, useBad, Bad,    ShareBar, useRun, nowParts } from '../toolKit';
 import { cnDate, loadBookTables, late } from '../toolBase';
 import { BookEntries } from './BookEntries';
 
@@ -42,11 +42,11 @@ export function YearTool() {
     }
   });
   useReplay(run);
-  const y = Number(ran ?? year);
+  const y = Number(ran ?? year), thisYear = Number(nowParts().date.slice(0, 4));
   const niu = Array.isArray(res) ? calc.now!.chunNiu(y) : null;
   return (
     <div className="dj-tool">
-      <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} lead={<>看老书说这一年的年景。想看自己的，到<a className="dj-inline" href="#/tuisuan/benming">本命与流年</a>。</>} /* 第十轮 p25-6：先指路，免得用掉一次才发现说的是天时 */>
+      <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} sum={Array.isArray(res) && ran && `${ran}年`} lead={<>老书说这一年的年景。看自己的，到<a className="dj-inline" href="#/tuisuan/benming">本命与流年</a>。</>} /* 第十轮 p25-6：先指路，免得用掉一次才发现说的是天时 */>
         <Bad at={at('year')}><label>公历年份<input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))} /></label></Bad>
       </Form>
       <Live say={Array.isArray(res) ? `${y} 年各书的说法已列出` : ''} />
@@ -75,17 +75,18 @@ export function YearTool() {
                 rows={[
                   ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春", <Nw key="d">{`（${cnDate(sp.lichun)}）`}</Nw>, "算新的一年"])}</small></>],
                   ...(yq ? [['气候（老说法）', <>{yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
-                  ...(long ? [['几龙治水', <>{long.split('、')[0]}<small>{tidy(`${longDay ? `正月${longDay}是第一个龙日（辰日）；` : ''}俗话说龙多反而少雨`)}</small></>] as [string, ReactNode]] : []),
+                  ...(long ? [['几龙治水', <>{long.split('、')[0]}<small>{tidy(`${longDay ? `正月${longDay}是第一个龙日（辰日）；` : ''}俗话说治水的龙越多，雨反而越少`)}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
-              <Todo
+              {/* 过去的年份不给建议；再往后的只留「本命与流年」（清单一 46、清单二中 14） */}
+              {y >= thisYear && <Todo
                 items={[
                   tidy([`想看${y}年对自己怎样，到`, <a key="b" className="dj-inline" href="#/tuisuan/benming">本命与流年</a>, '看你的属相和这一年合不合。']),
-                  tidy(["想挑这一年办事的日子，到", <a key="a" className="dj-inline" href="#/pick">选日子</a>, "按事看。"]),
+                  ...(y > thisYear + 1 ? [] : [tidy(["想挑这一年办事的日子，到", <a key="a" className="dj-inline" href="#/pick">选日子</a>, "按事看。"]),
                   '过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听，图个热闹。',
-                  '种地、出远门请看天气预报。',
+                  '种地、出远门请看天气预报。']),
                 ]}
-              />
+              />}
               <ShareBar key={ran} tool="古书论年" path="nianjing" big={`${y}年：${gz}${shu}年`} lines={[dmHead && `《地母经》说${dmHead.replace(/[，；]$/, '')}`, yq && `气候（老说法）：${yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}` /* 和页面那一行同一句 */, long && `几龙治水：${long.split('、')[0]}`].filter((x): x is string => !!x)} />
               <More title="两部古书的原话">
                 <BookEntries entries={res} />

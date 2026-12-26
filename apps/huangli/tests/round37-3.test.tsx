@@ -76,7 +76,7 @@ describe('神诞与斋日', () => {
   });
   it('连着几天的写明是哪一条，不写「同上」', async () => {
     const t = text(await day('2027-02-10'));
-    expect(t).toContain('显大神通降魔，连着几天'); expect(t).not.toContain('同上');
+    expect(t.match(/显大神通降魔/g)).toHaveLength(1); expect(t).toMatch(/2月13日到2月20日，农历正月初八到十五/); expect(t).not.toContain('同上');
   });
   const find = async (d: string, q: string) => {
     const { container: c } = render(<ShendanTool />);
@@ -94,8 +94,8 @@ describe('神诞与斋日', () => {
   it('找神佛：一天记了几位的，一位一块（放不下整位换行，不把名字拆在两行）；字照旧', async () => {
     const c = await find('2026-06-01', '真人');
     const dd = [...c.querySelectorAll('.dj-ans-rows dd')].find((x) => /孙真人/.test(x.textContent ?? ''))!;
-    expect(dd.querySelector('small')!.textContent).toBe('孙真人圣诞。郝真人圣诞');
-    expect([...dd.querySelectorAll('small > .alm-nw')].map((x) => x.textContent)).toEqual(['孙真人圣诞。', '郝真人圣诞']);
+    expect(dd.querySelector('small')!.textContent).toBe('孙真人圣诞、郝真人圣诞');
+    expect([...dd.querySelectorAll('small > .alm-nw')].map((x) => x.textContent)).toEqual(['孙真人圣诞、', '郝真人圣诞']);
     expect(c.querySelector('.sd-pick.is-3')!.querySelectorAll('button')).toHaveLength(3); // 「查什么」三颗：超大字也三格等分（toolResults.css）
     expect(root('src/ui/dianji/toolResults.css')).toMatch(/data-fs='3'\] \.app \.dj-tool \.sd-pick\.is-3 \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
   });
@@ -115,10 +115,10 @@ describe('神诞与斋日', () => {
     const zhai = await copy(await open(/这一天/, '2026-12-26'));
     expect(zhai.slice(1, 5)).toEqual(['十斋日：12月26日', '周六，农历冬月十八', '出自《玉匣记》', '还有 2 天']);
     cleanup();
-    // 什么都没有的一天也能复制，照实说
+    // 正月初五：和「找财神」说同一件事
     const wu = await open(/这一天/, '2027-02-10'); // 正月初五
-    expect((await copy(wu))[1]).toBe('2027年2月10日：没有神诞，也不是斋日');
-    expect(text(wu)).toContain('民间这天迎财神、店铺开市（习俗，《玉匣记》没记）'); // 和「找财神」说的正月初五对得上
+    expect((await copy(wu))[1]).toBe('正月初五迎财神：2027年2月10日');
+    expect(text(wu)).toContain('是正月初五，民间迎财神');
     cleanup();
     // 找神佛：关公最近的是五月十三，书上那句是「关圣帝君降神」，名目叫「降神日」（和提醒、日历订阅同一个，D-0047 第 55 条）
     const g = await copy(await open(/找神佛/, '2026-12-24', '关公'));
@@ -141,7 +141,7 @@ describe('神诞与斋日', () => {
     const gg = text(await open(/找神佛/, '2026-12-24', '关公')); expect(gg).toContain('关圣帝君降神日'); expect(gg).toContain('关圣帝君圣诞');
     cleanup();
     // 找财神、找关公的页面上也是这个叫法
-    expect(text(await open(/找神佛/, '2026-12-24', '财神'))).toMatch(/财神：正月初五迎财神.*民间迎财神/); expect(document.body.textContent).not.toContain('接财神');
+    expect(text(await open(/找神佛/, '2026-12-24', '财神'))).toMatch(/正月初五，民间迎财神：2027年2月10日/); expect(document.body.textContent).not.toContain('接财神');
     cleanup();
     // 分享图的大字只有两行、一行放九个字上下：写成「名目：日子」，冒号前后各自一行放得下（原来「…在2027年3月26日（周五）」图上被截成「2027年3月…」）
     for (const big of [g[1], cai[1], '观音菩萨圣诞：2027年3月26日']) big.split('：').forEach((half) => expect(half.replace(/\d/g, '').length + (half.match(/\d/g)?.length ?? 0) * 0.55).toBeLessThanOrEqual(9));
@@ -250,8 +250,8 @@ describe('宿曜本命宿', () => {
     const todo = [...c.querySelectorAll('.dj-todo li')].map((x) => x.textContent ?? '');
     // 参宿的人，12 月 24 日起七天落在 安、危、成、坏、友、亲、业（手算：从参数到当天的宿，除以九看余数）
     expect(todo).toEqual([
-      '这一周对你顺的日子：今天、12月26日、28日、29日（落在「安」「成」「友」「亲」位）；今天宜收拾屋子。',
-      '12月27日要缓一缓（落在「坏」位）：书上说不宜出远门、搬家、谈生意、谈婚事、做新衣服、理发、剪指甲；已经定好的照常去，不用怕。',
+      '这一周对你顺的日子：今天、12月26日、28日、29日。', // 今天宜什么，上面「今天宿曜怎么说」刚说过，不再说一遍；「安位」这类词留在原话里（第四十五批）
+      '12月27日要缓一缓：书上说不宜出远门、搬家、谈生意、谈婚事、做新衣服、理发、剪指甲；已经定好的照常去，不用怕。',
       '理发、搬家、签约、出远门这些能选日子的事，以选日子为准；宿曜多一个参考就好。',
     ]);
     // 和一周表同一份：表里标「宜」的就是那四天，标「不宜」的就是那一天
@@ -430,10 +430,10 @@ describe('文昌位与考试', () => {
     expect(copied[0]).toContain('考试那天：2027年1月15日也算文昌日'); expect(copied[0]).not.toContain('文昌日：');
     cleanup(); fake.ruxue = '吉';
     await run('2004-06-01');
-    await waitFor(() => expect(text(document.body)).toContain('（宜入学拜师）'));
+    await waitFor(() => expect(text(document.body)).toMatch(/拜师、开课的日子(\d+年)?\d+月\d+日/));
     fireEvent.click(btn(document.body, /复制文字/));
     await waitFor(() => expect(copied.length).toBe(2));
-    expect(copied[1]).toMatch(/文昌日：.*（宜入学拜师）/);
+    expect(copied[1]).toMatch(/拜师、开课：(\d+年)?\d+月\d+日/);
   });
   it('考试那天逢另一说的文昌支（甲年生逢午日，《永宁通书》也算）：说「也算文昌日」', async () => {
     const t = await run('2004-06-01', '2027-01-15');

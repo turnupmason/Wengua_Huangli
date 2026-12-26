@@ -175,12 +175,12 @@ describe('页面', () => {
       const sel = container.querySelectorAll('select');
       fireEvent.change(container.querySelector('input')!, { target: { value: y } });
       fireEvent.change(sel[0], { target: { value: m } });
-      fireEvent.change(sel[1], { target: { value: fang } });
+      if (fang === '中') fireEvent.click(screen.getByRole('button', { name: '就在房子正中' })); else fireEvent.change(sel[1], { target: { value: fang } });
       fireEvent.change(sel[2], { target: { value: shan } });
       fireEvent.change(sel[3], { target: { value: where } });
       fireEvent.click(screen.getByRole('button', { name: /看方位/ }));
       const text = container.querySelector('.dj-result')!.textContent!;
-      expect(text, `${y} ${fang}`).toMatch(/：(吉方，可以动|可以动|有煞，先化解再动|不宜动)/);
+      expect(text, `${y} ${fang}`).toMatch(/：.*(是吉方，可以动|可以动|能不动就不动|别动)/);
       expect(text).toMatch(/这一方为什么这样说/);
       expect(text.match(BAD), `${y} ${fang}`).toBeNull();
     }

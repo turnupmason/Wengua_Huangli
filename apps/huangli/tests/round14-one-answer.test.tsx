@@ -124,7 +124,7 @@ describe.each(Object.keys(WHO).flatMap((w, i) => (i % 3 ? [[w, '21:00']] : [[w, 
       const at = `${d} ${who}\n首页 ${line}\n提醒 ${rang}`;
       expect(line, at).toContain(t.say);
       expect(line, at).not.toMatch(/诸事不宜|undefined/);
-      expect(huangliSay(t, l, '今天', [], homeNow(d)), at).toContain(t.say);
+      named(huangliSay(l, homeNow(d)).replace(/等?能办/, '').replace('办事以黄历为准：', '宜'), l.tiers, at); // 宿曜页只说大事能不能办，等级还是这一份（第四十五批）
       named(line, l.tiers, at); if (rang) named(rang, l.tiers, at);
       const g = goodOf(who, d), h = t.mute ? '' : g.h;
       if (bad) expect(g.good.map((x) => x.zhi), at).not.toContain(bad);

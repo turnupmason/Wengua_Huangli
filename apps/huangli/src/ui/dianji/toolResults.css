@@ -70,6 +70,13 @@
 .app .dj-tool .pro-form { grid-template-columns: minmax(0, 1fr); }
 .app .dj-tool .pro-form label { align-content: start; }
 .app .dj-tool .pro-form .zh-in-bad { color: var(--xiong); }
+.app .zh-in-bad.zh-in-bad.is-back { color: var(--mo-2); } /* 框里已回到原来填的，是知会，不是报错 */
+/* 出了结果，填的收成一行（toolKit Form 的 sum）：表单只藏不拆 */
+.app .dj-tool .pro-card.is-shut { padding-block: 4px; }
+.pro-card.is-shut > :not(.dj-sum, .alm-state) { display: none; }
+.dj-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.app .dj-sum > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; text-align: end; }
+.dj-tool .pro-form:focus { outline: none; }
 .app .dj-tool .pro-form .dj-field:has(> .dj-field-err) .alm-jia-eight button { border-color: var(--xiong); } /* 没选朝向：八颗按钮和别的格一样标红 */
 .app .dj-tool .alm-jia-eight button.none[aria-pressed='true'] { background: var(--leaf); color: var(--mo); border-color: var(--zhu); } /* 默认就选着的一整条，涂满会像主按钮 */
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
@@ -188,7 +195,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-ans.is-ping { --ans-bar: var(--jin); }
 .dj-ans.is-ji { border-inline-start-color: var(--rule-2); --ans-bar: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--rule-2); --ans-bar: var(--xiong); }
-.dj-ans::before { content: ''; position: absolute; inset-block: 16px; inset-inline-start: -1px; width: 4px; border-radius: 0 4px 4px 0; background: var(--ans-bar); }
+.dj-ans::before { content: ''; position: absolute; inset-block: 18px; inset-inline-start: 7px; width: 3px; border-radius: 3px; background: var(--ans-bar); } /* 整条在卡里、两头圆：贴着边框的在圆角处像断了头 */
 /* 结论表左栏原来按各页最长标签定宽（60–120px 不等），换个工具值列就左右跳：各页一样宽；手机上标签在上、值在下 */
 @supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 6em minmax(0, 1fr); } }
 @media (max-width: 480px) {
@@ -268,7 +275,8 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .xl-asks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
 .app .xl-asks li > p { flex: 1 1 14em; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--mo); }
 .app .xl-asks li small { display: block; font-size: var(--fs-sm); color: var(--mo-2); }
-.app .xl-asks li > span { display: flex; gap: 6px; }
+.app .xl-asks li > span { display: flex; flex: 1 1 auto; gap: 8px; }
+.app .xl-asks li > span > .xl-del { margin-inline-start: auto; border-color: transparent; background: none; color: var(--xiong); } /* 「准」「不准」是一组，「删掉」推到右头、不带框，不和它们挨着 */
 .app .xl-asks button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); }
 .app .xl-asks button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
 /* 第十轮 p22-7：先问在哪一边，答一句 */
@@ -316,8 +324,6 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
     radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--mo) 26%, transparent), transparent) right center / 14px 100% no-repeat scroll;
 }
 @media (max-width: 420px) { .app .dj-tool .dj-table :is(th, td) { padding-inline: 7px; } }
-/* f30-5：日期、时刻框里打了认不出的字（框下已说怎么写，框里回到原来的）——下面的结果标明还是按原来填的算的，不让人当成新填的那个；再打字，那句和这句一起收起。只认表单里的框（结果里「哪天出结果」那种框打错不算） */
-@media screen { .app .dj-tool:has(form.pro-form .zh-in-bad) .dj-result:has(> :not(.sr))::before { content: '上面有一格没认出来，下面还是按原来填的算的'; font: var(--fs-sm)/1.6 var(--sn); color: var(--zhu); } }
 
 /* 一块字头一个字是开括号的顶到左边线（公共规则在 redesign.css；这几处是推算结果自己的结构，放这里不占首屏样式）：
    标签表意思那句是 b 起头的一行（小儿关煞「「千日」大约是…」）；大字结论按标点切成的每一块（.dj-ph，前一块总以标点收尾，不会压字）；

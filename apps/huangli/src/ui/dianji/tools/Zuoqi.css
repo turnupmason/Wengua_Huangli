@@ -1,0 +1,4 @@
+/* 做七排期：过了的日子淡下去；日期可点，星期跟在后面同一行；「记下这些日子」是这页的主按钮 */
+.app .dj-tool .dj-zuoqi a { display: inline-block; }
+.app .dj-tool .dj-zuoqi tr.is-past a, .app .dj-tool .dj-ans-rows a.is-past, .app .dj-tool .dj-ans-rows a.is-past + span { color: var(--mo-3); }
+.app .dj-tool .next-thing .home-acts > .is-main:only-child { flex: 1 0 100%; width: 100%; min-height: 52px; font-size: var(--fs-lg); font-weight: 600; }

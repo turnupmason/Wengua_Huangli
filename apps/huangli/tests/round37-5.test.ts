@@ -239,7 +239,7 @@ describe('推算二十项里的书名：页脚、出处行、折叠标题、正�
     expect([...new Set(bad)]).toEqual([]);
     // 这一轮补进页脚的四处：点名的书在，转引的当场说明录自哪本
     expect(footRaw.menshui).toContain('《地理正宗》');
-    expect(footRaw.riqi).toContain('《宝宝起名实用宝典》');
+    expect(footRaw.riqi).not.toContain('《宝宝起名实用宝典》'); // 第四十五批：数九人人都知道，不拿起名书作证
     expect(footRaw.chuxing).toContain('《碧玉经》（《玉匣记》出行篇所引）');
     expect(footRaw.xiufang).toContain('《选择宗镜》（《协纪辨方书》所录）');
   });
@@ -374,8 +374,8 @@ describe('眼跳耳鸣占：原句带条件的，白话不丢条件', () => {
   });
 });
 
-describe('共用壳：日期框里打了认不出的字，下面的旧结果标明是按原来填的算的', () => {
-  it('做七：出了结果后把日期打成认不出的 → 框下说「没认出来」，结果还在、和它同在一个 .dj-tool 里（样式靠这个结构标一句）', async () => {
+describe('共用壳：日期框里打了认不出的字，说清已改回原来的', () => {
+  it('做七：出了结果后把日期打成认不出的 → 框里回到原来的日子，框下说改回了哪天、不标红，结果还在', async () => {
     Element.prototype.scrollIntoView = vi.fn();
     const view = render(createElement(Tools, { id: 'zuoqi' }));
     const box = view.container.querySelector<HTMLInputElement>('form.pro-form input[type=date]')!;
@@ -386,7 +386,8 @@ describe('共用壳：日期框里打了认不出的字，下面的旧结果标�
     expect(view.container.querySelector('.dj-tool .zh-in-bad')).toBeNull();
     fireEvent.change(box, { target: { value: '0002-01-01' } });
     fireEvent.blur(box);
-    expect(view.container.querySelector('.dj-tool form.pro-form .zh-in-bad')!.textContent).toMatch(/没认出来/);
+    expect(view.container.querySelector('.dj-tool form.pro-form .zh-in-bad')!.textContent).toBe('刚才写的没认出来，已改回2015年5月1日');
+    expect(box.getAttribute('aria-invalid')).not.toBe('true');
     expect(box.value).toBe('2015-05-01'); // 框里回到原来的
     expect(result.textContent).toContain('头七'); // 旧结果不收（收了再点没反应），由样式标一句
     expect(result.querySelector(':scope > :not(.sr)')).toBeTruthy();
@@ -398,10 +399,6 @@ describe('共用壳：日期框里打了认不出的字，下面的旧结果标�
     fireEvent.change(box, { target: { value: '2015-05-02' } }); // 再打字：那句收起，标的那句跟着没了
     expect(view.container.querySelector('.dj-tool .zh-in-bad')).toBeNull();
     view.unmount();
-  });
-  it('样式：只在屏幕上、只在有结果时标；话是这一句', () => {
-    const css = readFileSync('src/ui/dianji/toolResults.css', 'utf8');
-    expect(css).toMatch(/@media screen \{ \.app \.dj-tool:has\(form\.pro-form \.zh-in-bad\) \.dj-result:has\(> :not\(\.sr\)\)::before \{ content: '上面有一格没认出来，下面还是按原来填的算的';/);
   });
 });
 
@@ -464,7 +461,7 @@ describe('眼跳耳鸣占：原句里意思拿不准的几个字不硬译（D-00
     for (const [s, plain, kept] of two) {
       expect(calmOf(s)).toBe(plain);
       expect(calmOf(s)).not.toMatch(/女人|默|亨|退/); // 不硬译
-      expect(keptNote(s)).toBe(`书上原句「${s.slice(0, -1)}」，「${kept}」这几个字照原文，没翻成白话`);
+      expect(keptNote(s)).toBe(`「${kept}」这几个字拿不准意思，照原文摆着，上面只说了拿得准的半句`);
       expect(s).toContain(kept);
       expect(toneOf(s)).toBe('ji');
     }
@@ -478,7 +475,7 @@ describe('眼跳耳鸣占：原句里意思拿不准的几个字不硬译（D-00
     fireEvent.click(view.getByRole('button', { name: '看看' }));
     const result = view.container.querySelector<HTMLElement>('.dj-tool .dj-result')!;
     await waitFor(() => expect(result.textContent).toContain('打喷嚏：有客人来求你办事'));
-    expect(result.textContent!.replace(/\s/g, '')).toContain('书上原句「女人默息，客人求事」，「女人默息」这几个字照原文，没翻成白话。');
+    expect(result.textContent!.replace(/\s/g, '')).toContain('「女人默息」这几个字拿不准意思，照原文摆着，上面只说了拿得准的半句。');
     view.unmount();
   });
 });
