@@ -120,7 +120,7 @@ async function freePro(page, ctx) {
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
   assert(await page.isChecked('label:has-text("打印客户称呼") input'), '新委托默认打印客户称呼（第三轮 u1、u3）');
   await field(page, '新娘（女方）生肖').selectOption('丑');
-  assert((await field(page, '新娘（女方）生年').locator('option').nth(1).textContent()).match(/\d{4} \S\S$/), '生年下拉带公历年份');
+  assert((await page.getByLabel(/^(新娘（女方）|女方)生年/).first().locator('option').nth(1).textContent()).match(/\d{4} \S\S$/), '生年下拉带公历年份');
   await page.uncheck('label:has-text("打印双方生肖") input');
   await field(page, '新郎（男方）生肖').selectOption('巳');
   await field(page, /从哪个月起|婚期大概几月/).fill('2028-03'); // 1.34.0（D-0031）：2027-03 起三个月嫁娶已没有能用的日子

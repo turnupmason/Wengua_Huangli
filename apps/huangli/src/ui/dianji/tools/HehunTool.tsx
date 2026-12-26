@@ -20,7 +20,7 @@ import { WX5 } from '../../../domain/ganzhi';
 import { BirthInput, BirthPlace } from '../../BirthInput';
 import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI, useRun } from '../toolKit';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
-import { SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
+import { bornSum, SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
 import { openDates } from '../../../services/answers';
 import { DateBox } from '../../DateBox';
 
@@ -304,7 +304,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${cnDate(ran.md)}，女 ${cnDate(ran.fd)}，${STAGES.find(([v]) => v === stageOf(ran))![1]}`} note={keptParts().includes('home') ? '合婚只在这台设备上算。' : '生日只在这台设备上计算，不发给服务器。'} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${bornSum(ran.md, ran.mt)}，女 ${bornSum(ran.fd, ran.ft)}，${STAGES.find(([v]) => v === stageOf(ran))![1]}`} note={keptParts().includes('home') ? '合婚只在这台设备上算。' : '生日只在这台设备上计算，不发给服务器。'} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         <p className="alm-place-pick sd-pick pro-wide" role="group" aria-label="两人现在">
           <span>{tidy('两人现在（刚认识的选「恋爱中」）') /* 超大字号「恋爱中」拆在两行：引号里的短词不拆，走 tidy（D-0047 第 40 条） */}</span>
           {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v && (jiaWed || form.stage !== '' || !!ran /* 没选就算的照恋爱中说，亮出来 */)} onClick={() => { set({ stage: v }); if (ran && res) void run({ ...form, stage: v }); /* 结果出来后才说准备结婚的，点了就换，不用再按一次测算 */ }}>{t}</button>)}

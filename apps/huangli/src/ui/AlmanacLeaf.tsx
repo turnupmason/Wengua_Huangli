@@ -848,7 +848,7 @@ function BackLine() {
   const [on, setOn] = useState(() => !hasNativeBridge() && !standalone() && !anyKept() && !wasWiped() && !['kept.v1', 'hold.v1', 'ta.v1'].some((k) => localStorage.getItem(`huangli.${k}`)) && !readAsk()[BACK]);
   const [more, setMore] = useState(() => ((d) => !!d && daysTo(d, ymd(new Date())) > -7)(readAsk()[MORE]) && !readAsk()[BACK]); // 拿回来一件了，别的还没回来（r12l-3）
   if (more) return <p className="leaf-back is-more"><span>还有别的定过的，点日历里那条就回来</span><button type="button" onClick={() => { putAsk(MORE, ''); setMore(false); }}>不用了</button></p>;
-  return on ? <p className="leaf-back"><a href="#/cunfen">以前定过日子的，<span className="is-cal">点日历那条，或</span>在这里拿回来<span className="go" aria-hidden="true"> ›</span></a><button type="button" onClick={() => { putAsk(BACK, 'x'); setOn(false); }}>不用了</button></p> : null;
+  return on ? <p className="leaf-back"><a href="#/cunfen">以前定过日子的，<span className="is-cal">点日历那条，或</span>在这里<span className="alm-nw">拿回来<span className="go" aria-hidden="true"> ›</span></span></a><button type="button" onClick={() => { putAsk(BACK, 'x'); setOn(false); }}>不用了</button></p> : null;
 }
 /** 还没满月的孩子叫什么：冲不冲都照常带，今日页、选日子同一句（L05-10、L05-H）。 */
 const newborns = (jia: Jia, d: string) => new Set((jia.kids ?? []).filter((k) => k.birth <= d && d < manyueDay(k.birth)).map((k) => k.name || '孩子'));

@@ -294,7 +294,7 @@ describe('出行：往后荐的好日子躲开冲你的那天（D-0047 第 130 �
 });
 
 it('真 iPhone 上没填的日期框自己没宽度：小六壬「哪天出结果」那格给了宽（19 项空日期框里只有它靠框撑）', () => {
-  expect(src('src/ui/dianji/toolResults.css')).toMatch(/\.xl-when \.zh-in \{ width: /);
+  expect(src('src/ui/dianji/toolResults.css')).toMatch(/\.xl-when \.zh-in \{ flex: 1 1 calc\(/);
 });
 
 it('合婚：折叠里各法的叫法、次序和结论表一样', async () => {

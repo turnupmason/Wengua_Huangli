@@ -431,7 +431,7 @@ describe('几句话的说法', () => {
     let n = 0;
     for (const e of ['chuxing', 'qiyue', 'kaiye', 'zhuangxiu', 'dongtu']) for (const m of ['2027-01', '2027-02']) {
       const { el } = await see(`#/pick?e=${e}&m=${m}`, { tag: '也可以' });
-      for (const x of el.querySelectorAll('.pick-sum-row')) if (/也可以考虑/.test(x.textContent ?? '')) { n++; expect(x.textContent, `${e} ${m}`).toMatch(/(天|今天|明天)；[^；]*也可以考虑$/); }
+      for (const x of el.querySelectorAll('.pick-sum-row')) if (/也可以考虑/.test(x.textContent ?? '')) { n++; expect(x.textContent, `${e} ${m}`).toMatch(/(天|今天|明天|点|点能用)；[^；]*也可以考虑$/); }
     }
     expect(n).toBeGreaterThan(0);
   }, 60_000);

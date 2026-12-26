@@ -5,7 +5,8 @@
 .dg-cal ol li b { font: 600 var(--fs-sm)/1.3 var(--sn); color: var(--mo); white-space: nowrap; }
 .dg-cal ol li small { font: var(--fs-xs)/1.3 var(--sn); color: var(--mo-2); white-space: nowrap; }
 .dg-cal ol li .dj-t2 { padding: 0 4px; font-size: var(--fs-xs); }
-.dg-cal ol li.is-past { opacity: 0.45; }
+.dg-cal ol li.is-past { background: none; }
+.dg-cal ol li.is-past :is(b, small, .dj-t2) { color: var(--mo-3); }
 .dg-cal ol li.is-now { border: 2px solid var(--mo); }
 .dj-t2.is-ping.dg-shao { color: var(--jin); border: 1px solid var(--jin); background: transparent; }
 @media (max-width: 374px) { html[data-fs='3'] .dg-cal ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

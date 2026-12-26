@@ -67,7 +67,7 @@ describe('问的那几天先答', () => {
 it('首选落在清明、除夕、中元，写明是什么日子', () => {
   const d = (x: object) => ({ date: '2027-04-05', tier: '上吉', ...x }) as TeaserDay;
   expect(warnSay(d({ qm: '2027-05-24' }), { ev: 'kaiye' }).join('，')).toMatch(/清明，民间少办喜事，介意的选 5月24日/);
-  expect(rowSay({ day: d({ qm: '2027-05-24' }), tags: ['最近的好日子'] } as never, { today: '2026-12-27', weekend: () => false } as never, warnSay(d({ qm: '2027-05-24' }), { ev: 'kaiye' }))).toMatch(/还有.99 天。这天是清明，民间少办喜事，介意的选 5月24日$/); // 「还有 99 天」说的是首选那天
+  expect(rowSay({ day: d({ qm: '2027-05-24' }), tags: ['最近的好日子'] } as never, { today: '2026-12-27', weekend: () => false } as never, warnSay(d({ qm: '2027-05-24' }), { ev: 'kaiye' }))).toMatch(/还有.99 天，这天是清明，民间少办喜事，介意的选 5月24日$/); // 「还有 99 天」说的是首选那天
   expect(warnSay(d({}), { ev: 'kaiye', eve: true }).join()).toContain('这天是除夕');
   expect(warnSay(d({}), { ev: 'kaiye', sj: '鬼月' }).join()).toContain('不讲究的照用');
 });
