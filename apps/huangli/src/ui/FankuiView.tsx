@@ -3,9 +3,8 @@ import { useState } from 'react';
 import { EVENT_LIST, showLabel } from '../domain/almanacShared';
 import { mdOf } from '../domain/familyDays';
 import { hasNativeBridge } from '../services/platform';
-import { fieldHelp } from '../domain/fieldHelp';
 import { HelpLine } from './CrisisHelp';
-import { SayHelp } from './Say';
+import { SayHelp, useTone } from './Say';
 import { copyWords } from './dianji/toolShare';
 import { tidy, Zw, toldAs } from './tidy';
 import './next.css';
@@ -37,6 +36,7 @@ export function FankuiView({ from }: { from: string }) {
   const [kind, setKind] = useState(() => Number(new URLSearchParams(location.hash.split('?')[1]).get('t') ?? -1));
   const [text, setText] = useState(kept), [msg, setMsg] = useState(''), [bare, setBare] = useState(false);
   const put = (v: string) => { setText(v); setMsg(''); setBare(false); try { sessionStorage.setItem(DRAFT, v); } catch { /* 存不下就只留在这一页 */ } };
+  const { k: sos } = useTone(text);
   const what = KINDS[kind]?.[0], where = whereSay(from), say = text.trim();
   const body = `${say}\n\n——\n${[what, where && `刚才在：${where}`, device().join('，')].filter(Boolean).join('\n')}`;
   /** 空着就按：话写在那一格底下，光标放进去 */
@@ -52,7 +52,7 @@ export function FankuiView({ from }: { from: string }) {
           <div className="home-acts" role="group" aria-label="哪一类">{KINDS.map(([k], i) => <button key={k} type="button" aria-pressed={kind === i} onClick={() => setKind(kind === i ? -1 : i)}>{k}</button>)}</div>
           <label><span>{tidy('想说的')}</span><textarea id="fankui-say" aria-invalid={bare || undefined} aria-describedby={bare ? 'fankui-err' : undefined} rows={5} maxLength={600} value={text} placeholder={KINDS[kind]?.[1] ?? '写在这里'} onChange={(e) => put(e.target.value)} /></label>
           {bare && <p id="fankui-err" role="alert">先写一句。</p>}
-          {fieldHelp(text) ? <SayHelp text={text} note="这里寄的信不是马上有人看。急的先打上面的电话。" /> : text.trim().length > 3 && <HelpLine />}
+          {sos ? <SayHelp k={sos} text={text} note="这里寄的信不是马上有人看。急的先打上面的电话。" /> : text.trim().length > 3 && <HelpLine />}
           <small>{tidy('信里会写上：')}{[...(where ? where.split('，') : []), ...device().slice(0, -1), 'App 的新旧' /* 那一串只写进信里，屏上不露 */].map((x, i, a) => <span key={x}><Zw /><span className="alm-nw">{x}{i < a.length - 1 ? '，' : '。'}</span></span>)}{tidy('不带生日，也不带记下的日子。')}</small>
           <div className="home-acts"><button type="button" className="is-main" onClick={send}>用邮箱寄出</button><button type="button" onClick={() => void copy()}>复制这段话</button></div>
           {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}

@@ -9,7 +9,7 @@ import { backIntoView, scrollBehavior } from './motion';
 import { Children,  Fragment, Suspense, isValidElement, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { guiyueDay, shuBackOf, tipSay, workOffset, chosenZone, setZoneOverride, zoneOfWhere, validZone, cityName, MAX_DAY, SHAN_RING, TIERS, URGENT_SANG, chongWang, sanniangSay, sujiDay, sujiNames, noHourDay, bjLocal, overseas, TIME_BASIS, ZODIAC, menXiang, ymd, isGood, tierOf, tuiYiBu, coupleKey, zhuKey, type AlmanacBasisAnswer, type Zhu, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacShanAnswer, type Couple, type EventId, type ZiliaoHour } from '../domain/almanacShared';
 import { pregnantOn, taishenDayHit, taishenHeed, taishenMonthWarn, taishenPrefer, taishenWarn, youshenPreg } from '../domain/taishen';
-import { ownersOf, animal,   tidyHour, lastOffice,  orderWho, proHourLabel, proTime, swapZhu, siZhuClash, suDup, xzGoodTail, joinParen, doorSay, KE_TYPES,  chongHead, CHONG_DOWN_RE,  WED_GAP, freePlan, HUN_YEAR_RE, hunYearOf, plusDays, yearWord, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing,  byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, famFor, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, chongClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText,   forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, shaWait, shaYears, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText,  finalize, yearGzOf, finalizeProblems, pastKept,  neededInputs,  reprintNote,  sheetTitle, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan, sameAsFinal, newYearDay, ghostMonth, sinkSame, sinkTier, benmingWho, fenjinPlaces, ZHENG_XIANG, topicOf, hasWang, hasFen, chengfuSpan, liChengfu,  zhengChong } from '../domain/pro';
+import { ownersOf, animal,   tidyHour, lastOffice,  clientOf, orderWho, proHourLabel, proTime, swapZhu, siZhuClash, suDup, xzGoodTail, joinParen, doorSay, KE_TYPES,  chongHead, CHONG_DOWN_RE,  WED_GAP, freePlan, HUN_YEAR_RE, hunYearOf, plusDays, yearWord, deadKnownSay, yearXzLine, softYearNote, xphLine, withDayHours, GONGQI, gongqiText, wedOrder, pushedWhy, HUN_MONTH_RE, yxjMonthOnly, yxjMonthLine, downCause, heidaoOk, setJieShift, dayHits, newlywedChecked, dedupeLines, withJiaZang, hourText, namedKin, chongNamedLine, sheetFile, swapOfItem, zhuOfItemOf, noUseHour, dueNear, candRange, bestTierOf, heXing,  byHour, afterBound, beforeCap, prevBound, babyDays, BABY_SPAN, candBound, candCap, nearOrder, lateDay, buyiAsk, stripNoWork, noWorkTail, yearNoteSay, mainName, preJieHour, isShop, zhaiNames, zhouTangText, buyiOn, buyiText, chongFamilyOf, famFor, coupleOf, defaultReasons, isBlank, mergeNotes, noteName, orderClash, chongClash, suClash, isZhai, placeXz, SHAN_24, SHAN_JIAN, birthGz, gzOfBirth, chongLine, chongNewlywed, chongWho, clientReasons, cnDate, cnNums, jieClient, minguo, peopleOf, wangGzOf, exportText,   forPrint, SHORT_MAX, fenOf, hourSpan, jieText, menSeasonShown, noCandWhy, shaWait, shaYears, orderWarnings, proXz, retainedNotes, sameFinal, siZhu, sortHours, zhuWho, coupleText, shanText,  finalize, yearGzOf, finalizeProblems, pastKept,  neededInputs,  reprintNote,  sheetTitle, type Commission, type FinalVersion, type ItemChoice, type KeItemDef, type KeTypeId, type Shan, sameAsFinal, newYearDay, ghostMonth, sinkSame, sinkTier, benmingWho, fenjinPlaces, ZHENG_XIANG, topicOf, hasWang, hasFen, chengfuSpan, liChengfu,  zhengChong } from '../domain/pro';
 import { zuoqi } from '../domain/zuoqi';
 import { chunCount, GUA_NIAN, lunarYearOf } from '../domain/guaNian';
 import { COUPLE_WHO, oneParen, say, sayLite } from '../domain/say';
@@ -45,6 +45,7 @@ import { comingDates, keepDates, readKept, type Coming } from '../services/picke
 import { fieldHelp } from '../domain/fieldHelp';
 import { Say } from './Say';
 import { turnOn } from '../services/remind';
+import { PrintButton } from './PrintButton';
 import { hasNativeBridge } from '../services/platform';
 import { cutAfter } from '../domain/cutAfter';
 import { safariWeb } from '../services/stays';
@@ -382,7 +383,7 @@ export function keepSheet(c: Commission, ask = false) {
   const f = c.home || ask || readKept()[`pro:${c.id}`] ? c.finals[c.finals.length - 1] : undefined;
   if (!f) return;
   const sang = c.type === 'sangshi';
-  const who = c.home ? '' : fieldHelp(c.client, true) ? '客人' : c.client.trim() || '客人';
+  const who = c.home ? '' : clientOf(c) || '客人';
   keepDates(`pro:${c.id}`, f.items.map((i) => ({ name: `${who && `${who}：`}${i.label.replace(/（.*?）/g, '')}`, date: i.date, ...(i.hour?.trim() ? { hour: i.hour.trim() } : {}), ...(c.home && isShop(c.type) && i.itemId === 'kaiye' && f.office.trim() ? { shop: f.office.trim() } : {}) /* 两家店分得出是哪家（34h-1） */, hash: proHash(c.id, { kind: 'client', v: f.version }) /* 第十一轮 r11-13：点倒数是想看那天，落到成品单，不落到资料表 */, ...(sang || i.itemId === 'anzang' ? { sang: true } : {}) })));
   if (sang && c.death) keepDates('zuoqi', zuoqi(c.death).map((x) => ({ name: x.label, date: x.date, sang: true, hash: '#/tuisuan/zuoqi' })));
 }
@@ -771,7 +772,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
   const next = canSchedule && !problems.length && allLoaded ? withDayHours(finalize(c, judgedOf), dayHoursOf, overseas() || chosenZone() ? (whereCn() ? 'cn' : 'local') : undefined, chosenZone() ?? Intl.DateTimeFormat().resolvedOptions().timeZone) : null;
   const last = c.finals[c.finals.length - 1];
   // 不是会员（免费、还在确认、查不到）取不到判语，没有 next：按存的日子、时辰、意见看有没有改过，不说「待排期」「改动后定稿第 2 版」
-  const unchanged = !!last && (next ? sameFinal(next.finals[next.finals.length - 1], last) : !member && sameAsFinal(c, last));
+  const unchanged = !!last && (next ? sameFinal({ ...next.finals[next.finals.length - 1], ...(c.client.trim() === last.client ? { client: last.client } : {}) /* 只是早先那句求助的话不再印，不算改动 */ }, last) : !member && sameAsFinal(c, last));
   const lockWhen = entitlement === 'free' ? '开通会员后' : entitlement === 'checking' ? '确认会员资格后' : '查到会员资格后';
   const changes = next && last && !unchanged ? type.items.flatMap(({ id, label }) => {
     const was = last.items.find((it) => it.itemId === id);
@@ -1274,7 +1275,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
             </>
           )}
           {/* 第八轮 K5-6（x9-R12）：有安葬的写明是在世的家属；K15-2：补 aria-label */}
-          <Say person max={SHORT_MAX} value={c.client} onValue={(client) => set({ client })}>{(box, help) => <><label><span>{hint(home ? (hasWang(c) ? '写给谁（写在世的家属，不是过世的人，选填）' : '写给谁（选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input {...box} aria-label={home ? '写给谁' : '客户称呼'} placeholder={home ? '例：爸妈' : undefined} /></label>{help}</>}</Say>
+          <Say person max={SHORT_MAX} value={c.client} onValue={(client) => set({ client })} note={fieldHelp(c.client, true) ? '这句是以前写下的：再定新一版就不印了，照没填的算；定过的几版不动。平常的称呼，换个说法就能写。' : undefined}>{(box, help) => <><label><span>{hint(home ? (hasWang(c) ? '写给谁（写在世的家属，不是过世的人，选填）' : '写给谁（选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input {...box} aria-label={home ? '写给谁' : '客户称呼'} placeholder={home ? '例：爸妈' : undefined} /></label>{help}</>}</Say>
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />{home ? '印在单子上' : '打印客户称呼'}</label>
           {/* 第九轮 J9（v9-U2）：一个人那一套带入、单子却写给别人（爸妈），宅主是带入的这个人，说一声 */}
           {home && isZhai(c.type) && c.client.trim() && sets[Number(jiaPick.split(':')[0])]?.single && jiaPick && <p className="pro-why">{tidy(['单子上的', zhaiNames(c)[0], '按带入的「', sets[Number(jiaPick.split(':')[0])].name || '我', '」算；替', c.client.trim(), '排的，先在「我家」加一套', c.client.trim(), '的资料再带入，或者选「不带入」把生日留空。'])}</p>}
@@ -2789,7 +2790,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
     <div className={`print-wrap pro-print${letterPaper() ? ' is-letter' : ''}`} ref={wrap} onCopy={(e) => { const t = window.getSelection()?.toString() ?? ''; if (t.includes('⁠')) { e.clipboardData.setData('text/plain', t.replace(/⁠/g, '')); e.preventDefault(); } } /* 第八轮 U11（x12）：竖排单为不拆列插的 U+2060，复制时去掉 */}>
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
-        {sample ? <p className="pro-why" role="note">{tidy('这是样单，人名、日子都是虚构的。你自己的单子定稿后就是这个样子，可以打印、存成图片。')}</p> : <>{kind === 'client' && <button type="button" className="is-send" onClick={() => void send()}>{home ? '发给家里人' : '发给客人'}</button>}<button type="button" disabled={red && tight} onClick={() => window.print()}>打印或保存</button></>}
+        {sample ? <p className="pro-why" role="note">{tidy('这是样单，人名、日子都是虚构的。你自己的单子定稿后就是这个样子，可以打印、存成图片。')}</p> : <>{kind === 'client' && <button type="button" className="is-send" onClick={() => void send()}>{home ? '发给家里人' : '发给客人'}</button>}<PrintButton disabled={red && tight}>打印或保存</PrintButton></>}
         {/* 设计复审 g3：按钮只写「存成图片」（原来括号一长串在手机上折三行），发微信、WhatsApp 写在下面说明里 */}
         {kind === 'client' && !sample && <button type="button" onClick={() => saveImage()}>存成图片</button>}
         {told && <span role="status">{tidyUser(told)}</span>}

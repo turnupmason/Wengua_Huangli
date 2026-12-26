@@ -81,6 +81,14 @@ export function More({ title, children, open }: { title: string; children: React
   );
 }
 
+/** 正文里说「写在下面」的，点一下就把那一块展开、带过去（iPhone 实拍 App-78）。title：那一块标题的开头。 */
+export const OpenMore = ({ title, children }: { title: string; children: ReactNode }) => (
+  <button type="button" className="dj-inline" onClick={(e) => {
+    const box = [...e.currentTarget.closest('.dj-result')!.querySelectorAll<HTMLDetailsElement>('details.dj-more2')].find((d) => d.firstElementChild!.textContent!.startsWith(title));
+    if (box) { box.open = true; box.scrollIntoView?.({ block: 'start' }); }
+  }}>{children}</button>
+);
+
 /** 大字结论只在标点后断行：每个短语成一块，整块放不下才换行（窄屏不再断成「和和气｜气」）。 */
 export function phrases(t: string): ReactNode[] {
   // 顿号隔开的短并列（「搬家、开业等别选这天，」）连着排，不在「、」后另起；十二字以上的才逐项断

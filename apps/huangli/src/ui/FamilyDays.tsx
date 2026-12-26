@@ -180,7 +180,7 @@ function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; 
       <p><button type="button" className="dj-inline" onClick={() => setOff(off.length ? [] : list.map((x) => x.id))}>{off.length ? '全选' : '全不选'}</button></p>
       {list.map((x) => (
         <Say key={x.id} person max={NAME_MAX} value={nameOf(x)} onValue={(v) => setNames({ ...names, [x.id]: v })}>{(box, help) => <><label data-who={x.id}><input type="checkbox" checked={!off.includes(x.id)} onChange={(e) => setOff(e.target.checked ? off.filter((v) => v !== x.id) : [...off, x.id])} />
-          <span>{tidyUser(occurrences({ ...x, from: undefined }, today)[0].title.replace(/^在一起$/, '在一起的纪念日') /* 和上面那一行同一个叫法，不带第几周年（原来「结婚」记成「结婚结婚」） */)}</span>
+          <span>{tidyUser(occurrences({ ...x, from: undefined }, today)[0].title /* 和上面那一行同一个叫法，不带第几周年（原来「结婚」记成「结婚结婚」） */)}</span>
           {x.mine && <input {...box} aria-label={`${x.name}，家里人怎么叫`} placeholder="家里人怎么叫" aria-invalid={(tried && !off.includes(x.id) && !cleanName(nameOf(x))) || undefined} />}</label>{x.mine && help}</>}</Say>
       ))}
       <p><small>{tidy('链接里有称呼、日期和属相，谁拿到都能看。没有出生年份。')}</small></p>

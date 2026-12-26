@@ -496,7 +496,8 @@ export const isSelfSet = (s: JiaStore, i: number): boolean => {
 
 /** 导出全部几套（存成本机文件，不上传；同日课单「导出全部委托」）。 */
 /** extra：丧事页填的过世的人生日（huangli.wang）、坟的坐山（huangli.fen）也一起导出（第八轮二 today#10，x20-B5：换手机后要重填）。 */
-export const exportJia = (s: JiaStore, extra: { wang?: string | null; fen?: string | null } = {}) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, cur: s.cur, sets: s.sets.map(cleanJia), ...(extra.wang ? { wang: extra.wang } : {}), ...(extra.fen ? { fen: extra.fen } : {}) }, null, 1);
+/** said：像求助的原话，自己勾了才带（keep.ts）。 */
+export const exportJia = (s: JiaStore, extra: { wang?: string | null; fen?: string | null; said?: boolean } = {}) => JSON.stringify({ app: 'huangli', kind: 'jia', v: 2, cur: s.cur, sets: s.sets.map(cleanJia).map((x) => (extra.said ? x : { ...x, said: undefined })), ...(extra.wang ? { wang: extra.wang } : {}), ...(extra.fen ? { fen: extra.fen } : {}) }, null, 1);
 // Date.parse 会把某些不存在的日期进位到下个月，需用 ISO 日历日再核对一次。
 function backupDay(v: unknown): string | undefined {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '1901-01-01' || v > '2100-12-31') return;
@@ -566,7 +567,7 @@ export function importJia(text: string, s: JiaStore): { store: JiaStore; added: 
     const duplicate = sets.findIndex((x) => {
       const name = x.name;
       if (name !== base && !(name?.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length)))) return false;
-      return JSON.stringify(sanitizeJia({ ...x, name: base })) === JSON.stringify(sanitizeJia({ ...g, name: base }));
+      return JSON.stringify(sanitizeJia({ ...x, name: base, said: undefined })) === JSON.stringify(sanitizeJia({ ...g, name: base, said: undefined })); // 文件里多半不带原话（said）
     });
     if (duplicate >= 0) {
       if (!s.sets.length && r.cur === i) cur = duplicate;

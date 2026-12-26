@@ -475,7 +475,7 @@ describe('文昌位与考试', () => {
     const t = await run('1996-06-15');
     expect(t).toContain('《永宁通书》：申位（西南偏西）。书上说修屋用这一方，或用这一支的日子、时辰。'); expect(t).toContain('《选择求真》：也按出生那年，取「申」');
     expect(t).toContain('今年（丙午年）：《协纪辨方书》排在巳位（东南偏南），《鳌头通书》《永吉通书》《选择求真》排在申位（西南偏西）。');
-    expect(t).toContain('书上没说拿来挑日子'); expect(t).not.toContain('借来对照'); expect(t).toContain('书上没列是哪几座山');
+    expect(t).toContain('书上没说拿来挑日子'); expect(t).not.toContain('借来对照'); expect(t).toContain('就是科名山');
   });
   it('书桌那句不写「西南偏西边」', async () => {
     const t = await run('1996-06-15');

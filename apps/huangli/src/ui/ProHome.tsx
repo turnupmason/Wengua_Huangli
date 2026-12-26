@@ -5,7 +5,7 @@ import { Component, Fragment,   useEffect, useLayoutEffect,  useRef, useState,  
 import { MAX_DAY,    ymd } from '../domain/almanacShared';
 import { sameShop } from '../domain/countdown';
 import { cleanName } from '../services/family';
-import { bySoon, soonSay, lastOffice, orderTitle, orderWho, KE_TYPES, NEW_TYPES, OPTIONAL, plusDays, MANY_COMMISSIONS, isShop, isBlank, exportText, deleteCommission, loadCommissions, newCommission, saveCommission, type Commission, type KeItemDef, type KeTypeId } from '../domain/proBase';
+import { bySoon, soonSay, lastOffice, clientOf, orderTitle, orderWho, KE_TYPES, NEW_TYPES, OPTIONAL, plusDays, MANY_COMMISSIONS, isShop, isBlank, exportText, deleteCommission, loadCommissions, newCommission, saveCommission, type Commission, type KeItemDef, type KeTypeId } from '../domain/proBase';
 import { tzOf } from '../services/api';
 import { saveFile } from '../services/saveFile';
 import type { EntitlementState } from '../services/entitlement';
@@ -135,8 +135,8 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
             <b>{tidy(status)}</b> {file && `${orderTitle(file)}（编号 ${file.id}）`} {reason}
             {fixed && <small className="pro-warn">{tidy(["看不懂、导入时略去：", fixed.join('、')])}</small>}
             {status === '冲突' && local && file && <>
-              <div>本机：{local.client || '未填称呼'}，定稿 {local.finals.length} 版</div>
-              <div>文件：{file.client || '未填称呼'}，定稿 {file.finals.length} 版</div>
+              <div>本机：{clientOf(local) || '未填称呼'}，定稿 {local.finals.length} 版</div>
+              <div>文件：{clientOf(file) || '未填称呼'}，定稿 {file.finals.length} 版</div>
               <div>{tidy(['不同的地方：', pro!.importDiff(local, file).join('；')])}</div>
               {local.finals.length > file.finals.length && <p className="pro-warn">{tidy("本机的定稿版本更多，覆盖会丢掉这些定稿。")}</p>}
               <label className="pro-check"><input type="checkbox" checked={replace.includes(file.id)} onChange={(e) => setReplace(e.target.checked ? [...replace, file.id] : replace.filter((id) => id !== file.id))} />覆盖本机 {file.id}</label>

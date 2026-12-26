@@ -14,7 +14,7 @@ import { expecting, useJia, usePlace } from '../../../services/jia';
 import { dayGz } from '../../../domain/ganzhi';
 import { follow } from '../../../domain/fanti';
 import { CHUYOU, GONG, GONG_DIR, GRADE_SAY, SH24, chuyouOf, dirOf, gongShans, gradeOf, xiufang, zhiFa, type Grade, type Item, type Where, type Xiufang } from '../../../domain/xiufang';
-import { Answer, AskFang, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
+import { Answer, AskFang, More, OpenMore, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { Bad, ShanPick, lastShan, Form, Live, Spend, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, Hint, ShareBar, useRun } from '../toolKit';
 import './Fang.css';
 import { late, loadLunar } from '../toolBase';
@@ -91,7 +91,8 @@ const fangName = (s: string) => {
 /** 九宫格上八颗钮的次序（同「大门朝向」）。 */
 const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
 /** 几个常见神煞一句白话；其余只说是凶神、吉神。 */
-const GF = '官符一类的凶神';
+const FROM_CHUN = '这里的一年从立春（约2月4日）算起';
+const GF = '老书说动了容易惹口舌';
 const GLOSS: Record<string, string> = {
   岁破: '正对太岁，书上最忌动土', 天官符: GF, 地官符: GF, 飞天官符: GF, 飞地官符: GF, 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神',
   三煞: '一年里最凶的方向', 月三煞: '这个月最凶的方向', 月破: '正对这个月', 伏兵: '跟着三煞的凶神',
@@ -311,9 +312,9 @@ export default function XiufangTool() {
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
             kong: ((j) => (j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
             ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
-          }[all];
+          }[all] + (!res.m && thisY && /ji|kong/.test(all) ? `这话管到${dayY(monthSpan(res.y, 12).b)}。` : ''); // 看今年全年的，年底看只剩一个来月（App-12）
           const head = part ? `${name}：${when}${okP.join('、')}能动，${noP.join('、')}先别动` : `${name}：${headWhen}${w.head}`;
-          const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}${at ? at.slice(0, -1) : '动'}，就没有这些忌。` : '';
+          const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}${at ? at.slice(0, -1) : '动'}，就没有这些忌${till && okMonth.a > monthSpan(res.y + 1, 1).a ? '；立春以后到那之前，每个月还另有忌' : ''}。` : ''; // 「忌到2月3日」和「4月5日起才行」中间那两个月也要说（App-11）
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
@@ -326,7 +327,7 @@ export default function XiufangTool() {
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : shanDir(res.extra.find((e) => e.grade === res.zhongGrade)?.text ?? why(res.zhong, res.zhongGrade)))}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map((e) => shanDir(e.text)).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
-                  ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy('这里的一年从立春算起')}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约2月4日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
+                  ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
               />
               <Todo
@@ -334,7 +335,7 @@ export default function XiufangTool() {
                   ...(all === 'bu' || all === 'zhi' ? [
                     fix || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : `${at || '这一方'}往后一年里每个月都有忌，能不动就先不动。`),
                     ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修${okFang.length > 1 ? "这几边" : "这一边"}。`] : []),
-                    tidy(['这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，拿着单子请师傅看怎么化解。']),
+                    tidy([allPick.some((i) => i.kind === 'zhi' && zhiFa(i.name)) ? <>这时候非动这一方不可的，先看<OpenMore title="书上说的化解">书上说的化解办法</OpenMore>，再到</> : '这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，给师傅核对。']),
                   ] : []),
                   '只是打孔、挂画、装柜子、换灯、刷墙，不算动土，照常做。',
                   ...(expecting(jia, nowParts().date) ? ['家里有孕妇：打孔、钉钉子避开当天胎神那一处就行，在哪边看「今日」页的「胎神」；是老讲究，没有医学依据。'] : []),
@@ -353,7 +354,7 @@ export default function XiufangTool() {
                 <ul className="fz-key k3">
                   <li><Tag tone="ji">宜动</Tag><span>{tidy("有吉神照到（吉方），书上说宜修")}</span></li>
                   <li><Tag tone="ji" className="xf-kong">可以动</Tag><span>{tidy("没有吉神也没有凶神，挑个好日子就行")}</span></li>
-                  <li><Tag tone="ping">少动</Tag><span>{tidy("有老书说的「煞」：能不动就不动，非动不可的先请师傅看怎么化解")}</span></li>
+                  <li><Tag tone="ping">少动</Tag><span>{tidy("有老书说的「煞」：能不动就不动，非动不可的，看下面「书上说的化解办法」")}</span></li>
                   <li><Tag tone="xiong">别动</Tag><span>{tidy("书上最忌的，换个月份或明年再说")}</span></li>
                 </ul>
               </More>

@@ -118,7 +118,10 @@ const YueView = lazyRetry(() => import('./YueView').then((m) => m.YueView), '这
 const GiftsView = lazyRetry(() => import('./GiftsView').then((m) => m.GiftsView), '人情账');
 const GuonianView = lazyRetry(() => import('./GuonianView').then((m) => m.GuonianView), '过年安排');
 const FankuiView = lazyRetry(() => import('./FankuiView').then((m) => m.FankuiView), '告诉我们');
-const ProView = lazyRetry(() => import('./ProHome').then((m) => m.ProView), '日课单');
+const ProView = lazyRetry(() => {
+  if (/[?&](?:c|sample)=/.test(location.hash)) void import('./ProView').catch(() => {}); // 直接打开一份单子的（日历链接、今日倒数点进来）：两块一起取，不先后等两回；没取到的由 ProHome 那边说
+  return import('./ProHome').then((m) => m.ProView);
+}, '日课单');
 
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' } | { page: 'yue' };
 

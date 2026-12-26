@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { bedDay, stepsOf } from '../src/domain/nextThing';
+import { dayFrom } from '../src/domain/familyDays';
 import { orderWarnings } from '../src/domain/pro';
 import { addFamily } from '../src/services/family';
 import { homeYear } from '../src/services/homeYear';
@@ -42,7 +43,8 @@ it('38：发给家人只勾最近五个，排在前面；空着的称呼点了�
   const by = (t: RegExp) => [...document.querySelectorAll<HTMLElement>('button')].find((b) => t.test(b.textContent ?? ''))!;
   await act(async () => { fireEvent.click(by(/^发给家人/)); });
   const form = await waitFor(() => { const f = document.querySelector('.home-names'); expect(f).toBeTruthy(); return f!; }), box = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
-  expect(box.map((x) => x.checked)).toEqual(box.map((_, i) => i < 5)); expect(form.textContent).toContain('在一起的纪念日');
+  expect(box.map((x) => x.checked)).toEqual(box.map((_, i) => i < 5)); expect(form.textContent).toContain('在一起纪念日'); // 和名单里同一处取
+  expect(dayFrom('在一起纪念日', '2027-05-20', '', true)).toMatchObject({ kind: 'other', name: '在一起' });
   expect(form.querySelector('[aria-invalid=true]')).toBeNull();
 });
 describe('31：「回到刚才」底下有字就不出', () => {
