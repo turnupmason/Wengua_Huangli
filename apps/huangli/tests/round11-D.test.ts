@@ -24,7 +24,8 @@ describe('人命、身体、人身安全的事不占（r28-1）', () => {
     for (const k of ['harm', 'ill', 'doctor', 'money'] as const) for (const r of ['cn', 'us', '', 'hk'] as const) expect(crisisText(r, k).head).toBeTruthy();
     expect(crisisText('cn', 'ill').tel[0].tel).toBe('120');
     expect(crisisText('us', 'harm').tel[0].tel).toBe('911');
-    expect(crisisText('hk', 'ill').danger).toContain('当地急救电话');
+    expect(crisisText('hk', 'ill').tel[0].tel).toBe('999');
+    expect(crisisText('', 'ill').danger).toContain('当地急救电话');
   });
   it('解梦：写的是真事才拦，梦照样解', () => {
     expect(helpInDream('孩子发烧要不要去医院')).toBe('ill');
