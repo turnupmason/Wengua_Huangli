@@ -12,7 +12,7 @@ import { readTa } from '../../../services/ta';
 import { normTime, placeFrom, readPlace, toBeijing, useJia, useJiaStore, LICHUN_NOTE, isLichunDay } from '../../../services/jia';
 import { HUN_GZ_KEY, pickArgs } from '../../../services/pickArgs';
 import { fetchOften, fetchTeaser, fetchYear } from '../../../services/api';
-import { shiftMonth } from '../../../domain/selection';
+import { shiftMonth, weekOf } from '../../../domain/selection';
 import { shareBase } from '../../../domain/shareBase';
 import { hunDownSay } from '../../../domain/hunSay';
 import { holidayDefault } from '../../../services/holidayRegion';
@@ -22,7 +22,6 @@ import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, u
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
 import { openDates } from '../../../services/answers';
-import { weekOf } from '../../../domain/familyDays';
 import { DateBox } from '../../DateBox';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
