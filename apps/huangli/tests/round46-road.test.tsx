@@ -52,7 +52,8 @@ it('屏上：没定的、定了的，时辰盘和选日子那张卡逐天说一�
       const ls = set ? { 'huangli.picked.v1': { chuxing: d } } : {};
       const today = await see(`#/today?d=${d}`, { jia: w, member, ls }), said = row(today);
       if (OLD.test(today.txt)) off.push(`${d} 今日 ${set ? '定了' : '没定'}：${OLD.exec(today.txt)![0]}`);
-      if (set || flat ? !said.includes(want) : v && !said.includes(want)) off.push(`${d} ${t.tier} 时辰盘${set ? '（定了）' : ''}「${said}」应是「${want}」`);
+      const ok = said.includes(want) || (set && new RegExp(`照常走，挑 \\d+–\\d+ 点${v ? `，避开 ${v}` : ''}`).test(said)) /* 有好钟点的，定了以后挑、避一起说（32k-3） */;
+      if ((set || flat || v) && !ok) off.push(`${d} ${t.tier} 时辰盘${set ? '（定了）' : ''}「${said}」应是「${want}」`);
       if (!flat) continue;
       const pick = await see(`#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}`, { jia: w, member, ls });
       if (OLD.test(pick.txt)) off.push(`${d} 选日子${set ? '定了' : '没定'}：${OLD.exec(pick.txt)![0]}`);

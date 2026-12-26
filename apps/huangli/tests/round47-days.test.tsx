@@ -69,10 +69,10 @@ it('钓鱼记的那句：下回定了，前一晚的提醒带出来；没定没�
   expect(eve(undefined)).not.toMatch(/上回/);
 }, 120_000);
 
-it('当月出远门：荐 1月23日，前面照常能走的 15日也说一声（32i-3）', async () => {
-  at(2027, 1, 5, 10);
+it('当月出远门：荐最早能走的 1月15日，23日也说一声（32i-3、32k-1）', async () => {
+  at(2027, 1, 6, 10);
   const p = await see('#/pick?e=chuxing&m=2027-01', { jia: { single: true, birth: '1993-08-16' } as Jia });
-  expect(p.lines.join('\n')).toMatch(/1月15日也能走/);
+  expect(p.lines.join('\n')).toMatch(/1月15日（周五） 平[\s\S]*1月23日也能走/);
 }, 120_000);
 
 it('除夕前一天：签约那格写「17日 平」，下面说除夕签约也合适（32j-6）', async () => {

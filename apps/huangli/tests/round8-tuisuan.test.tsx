@@ -77,7 +77,7 @@ describe('P1 免费版', () => {
     fireEvent.click(screen.getByRole('button', { name: '看出行' }));
     const box = document.querySelector('.dj-result') as HTMLElement;
     await vi.waitFor(() => expect(box.textContent).toMatch(/2月21日：出行凶/));
-    await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好照方便的时间出发就好/)); // 定日卡那句取不到，不另挑一个
+    await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好照常走，几点上路都行/)); // 没有要避的钟点，全站同一句
     expect(box.textContent).toMatch(/还没定的另挑一天.*日子定了、改不了的照常去/) // 第十轮复测 p07-N3：和选日子同口气;
     vi.doUnmock('../src/services/api');
   });
