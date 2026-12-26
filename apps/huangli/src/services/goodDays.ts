@@ -26,9 +26,9 @@ import { openRounds } from './rounds';
 /** note：那天要一起说的，只有几点能用、逢归忌往亡（和选日子同一句）。top：最近、更好的那天。 */
 export interface GoodDay { date: string; tier: string; note: string; top?: true; /** 那天是忌日、做七：「外婆的忌日」，note 里也写着 */ sang?: string }
 /** 接口一次最多 8 天，几段同时取；取不到就抛。 */
-export async function goodDays(from: string, n: number, items: OftenItem[]): Promise<Partial<Record<EventId, GoodDay[]>>> {
+export async function goodDays(from: string, n: number, items: OftenItem[], ready: Promise<void> = sangReady(nowClock().day)): Promise<Partial<Record<EventId, GoodDay[]>>> {
   const now = nowClock();
-  const [, ...parts] = await Promise.all([sangReady(now.day), ...Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items))]);
+  const [, ...parts] = await Promise.all([ready, ...Array.from({ length: Math.ceil(n / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), items))]);
   const days = parts.flatMap((p) => p.days);
   return Object.fromEntries(items.map(({ e }, i) => {
     const hit = e === 'titou' ? '' /* 理发另有 noLittle */ : hitsZhi(e, now.day);
@@ -64,8 +64,8 @@ export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
   const x = x0 ?? await afterZheng(date);
   return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
 }
-/** 从 from 起 n 天里头一个合适理发的日子：除夕店关得早，除夕当天和 noLittle 的不算。没有给 undefined，取不到就抛。 */
-export const firstHair = async (from: string, n: number): Promise<string | undefined> => (await goodDays(from, n, [itemOf('titou')])).titou?.find((v) => !v.sang && !isEve(v.date) && !noLittle(nowClock().day, v.date, 'titou'))?.date;
+/** avoid：忌日由问的人自己给，不等「家里的日子」那份——那份正是它在算，等着就两头卡死，首页一直转圈。从 from 起 n 天里头一个合适理发的日子：除夕店关得早，除夕当天和 noLittle 的不算。没有给 undefined，取不到就抛。 */
+export const firstHair = async (from: string, n: number, avoid?: string[]): Promise<string | undefined> => (await goodDays(from, n, [itemOf('titou')], avoid && Promise.resolve())).titou?.find((v) => !v.sang && !avoid?.includes(v.date) && !isEve(v.date) && !noLittle(nowClock().day, v.date, 'titou'))?.date;
 /** 首页「理发改天」后面跟的那天：「周日可以」「明天可以，周六也行」；半个月里没有、取不到给空（r02-Q）。最近那天和常看、「往后几天」同一处取（N11f-1）、日子写法也同一个（N11g-9、N13g-6）；最近的是「平」，照实说能理，再给更好的那天（N17g-7）；七天内有周末也合适的，后面带上。只有清早能用的写明几点，再给一个白天的（N11g-12：说「明天可以」，到了明天首句却不提，因为九点就过了）。 */
 export async function hairNext(today: string): Promise<string> {
   const s = loadStore(), from = plus(today, 1), say = (d: string) => (d < plus(today, 8) ? weekday(d, today) : mdOf(d));

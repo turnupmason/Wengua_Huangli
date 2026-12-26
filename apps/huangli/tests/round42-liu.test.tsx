@@ -93,14 +93,13 @@ describe('发给朋友、过节、占问（38i）', () => {
     const ls = { 'huangli.shun.from': '2026-12-01' };
     expect((await see('#/today?d=2026-12-24&off=480', { ls })).txt).not.toContain('过得顺不顺');
   }, 120_000);
-  it('占问准不准：头一天在最上面，没理的第二天起挪到下面', async () => {
+  it('占问准不准：只问一天，没理的第二天不再念（38-7、r06h-4）', async () => {
     at('2026-12-24T09:00');
     const ask = { q: '这次约拍顺不顺', date: '2026-12-23', at: '2026-12-23', time: '10:00', gong: '小吉' };
-    const both = async () => { const a = render(<><i data-testid="up"><AskBack today="2026-12-24" old={false} /></i><i data-testid="low"><AskBack today="2026-12-24" old /></i></>); await vi.waitFor(() => expect(a.container.textContent).toMatch(/准不准/)); const t = ['up', 'low'].map((k) => /准不准/.test(a.getByTestId(k).textContent!)); cleanup(); return t; };
     localStorage.setItem('huangli.asks', JSON.stringify([ask]));
-    expect(await both()).toEqual([true, false]);
-    localStorage.setItem('huangli.asks', JSON.stringify([{ ...ask, date: '2026-12-22', at: '2026-12-22', s: ['2026-12-23'] }]));
-    expect(await both()).toEqual([false, true]);
+    const a = render(<AskBack today="2026-12-24" />); await vi.waitFor(() => expect(a.container.textContent).toMatch(/准不准/)); cleanup();
+    const { askToReview } = await import('../src/domain/asks');
+    expect(askToReview('2026-12-25')).toBeNull();
   });
   it('存进日历时程序自己点的下载链接，不带着页面往下滑（38i-2）', async () => {
     const by = vi.fn(); vi.stubGlobal('scrollBy', by); vi.stubGlobal('matchMedia', () => ({ matches: false }));

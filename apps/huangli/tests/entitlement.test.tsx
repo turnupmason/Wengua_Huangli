@@ -48,7 +48,7 @@ describe('useEntitlement', () => {
 describe('婚嫁：会员资格确认前就选好的事项与生肖控件不丢', () => {
   it('checking 时显示生肖选择与「正在确认」，不显示开通锁', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
-    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={{ event: 'jiaqu', month: '2027-03', date: null, bride: '', groom: '' }} onRoute={() => {}} />);
+    render(<PickView entitlement="checking" onRetryEntitlement={() => {}} initial={{ event: 'jiaqu', month: '2027-03', date: null, bride: '子', groom: '丑' }} onRoute={() => {}} />);
     expect(screen.getByLabelText('女方生肖')).toBeTruthy();
     expect(screen.getAllByRole('status').some((e) => e.textContent!.includes('好了就标出婚嫁的日子'))).toBe(true);
     expect(screen.queryByText('为婚嫁选日子')).toBeNull();

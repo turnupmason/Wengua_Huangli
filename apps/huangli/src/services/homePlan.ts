@@ -250,7 +250,7 @@ export async function soonDays(today: string): Promise<Soon[]> {
   const call = callNext(today);
   const taken = hourTaken(today);
   // 尾牙是做生意的人过的：定过开业、开工的才放首页，别人在「我们家的一年」里看（N32、N33、N34 都碰到）
-  const shop = biz(), todo = abroadTodo(today, await abroadHair(today)); // 在国外的，除夕那条从一周做一件那天起就在，点了到那张单子（N34、r08、N36 都说一直没看见）
+  const shop = biz(), todo = abroadTodo(today) && abroadTodo(today, await abroadHair(today, homeDays(familyAll(today), today).filter((h) => h.sang).map((h) => h.date))); // 在国外的，除夕那条从一周做一件那天起就在，点了到那张单子（N34、r08、N36 都说一直没看见）
   const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya') && !(todo && s.key === 'chuxi')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what + (/^chuxi/.test(s.key) && eveHome(s.date) ? `${eveHome(s.date)}。` : call && !call.birth && call.date === s.date ? `给家里打电话：${callWhen(call)}。` : '') /* 当天点开也有国内零点是这边几点（N33f-1） */ }));
   if (todo) fest.push({ name: '除夕', date: plus(nextLunar(1, 1, plus(today, 1)).date, -1), show: today, is: true, fest: true, hash: '#/guonian', todo });
   const next = followRows(today).map((x): Soon => ({ name: x.reno ? x.step!.do : x.name /* 「明天验水电」，不说「明天是量门和橱柜」 */, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: !x.reno, hash: `#/today?d=${x.date}`, note: x.note + (x.guess ?? ''), ...(x.step ? { step: x.step } : {}), ...(x.reno ? { reno: true as const } : {}) }));

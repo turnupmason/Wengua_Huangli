@@ -29,14 +29,14 @@ const optOf = (spring: string, solo: boolean, hair?: string) => ({ hair, back: b
 /** 还没做的几件，跟着过年安排放进手机日历（services/guonian.ts）。 */
 export const abroadCalOf = (today: string, solo = false, hair?: string) => { const { spring } = guonian(today), x = abroad(today, solo); return x ? abroadCal(today, optOf(spring, x.solo, hair), x.done) : []; };
 /** 小年那件里的头发哪天剪：定好的先用；不然小年起（过了小年的从今天起）头一个合适的，和首页「理发改天」、「往后几天」同一处算。刚剪过、年前不用再剪的给空字；取不到、没有合适的给 undefined。 */
-export async function abroadHair(today: string): Promise<string | undefined> {
+export async function abroadHair(today: string, avoid?: string[]): Promise<string | undefined> {
   const { eve, rows } = guonian(today, readRemind().zao), zao = rows.find((x) => x.key.startsWith('xiaonian'))?.date;
   if (!zao || today > eve) return undefined;
   const { next } = eventState('titou', today);
   if (next && next <= eve) return next;
   if (!beforeLeft(today, eve).includes('理发')) return '';
   const from = [zao, today].sort()[1];
-  return (await import('./goodDays')).firstHair(from, gap(eve, from)).catch(() => undefined);
+  return (await import('./goodDays')).firstHair(from, gap(eve, from), avoid).catch(() => undefined);
 }
 /** 该不该有这张：人在国外的都有；国内的，搜「一个人过年」进来（solo）过才有。 */
 export function abroad(today: string, solo = false, hair?: string): Abroad | undefined {

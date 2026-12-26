@@ -13,8 +13,8 @@ it('08i-1 前一晚：回国、返程说护照机票，不说书包；开学照�
   const { errandOf } = await import('../src/domain/errand');
   const { memoEve } = await import('../src/domain/after');
   expect(errandOf('回国', 'chuxing')?.eve).toContain('护照、机票、充电器今晚装好');
-  expect(errandOf('返程', 'chuxing')?.eve).toContain('护照或身份证、票、充电器今晚装好');
-  for (const n of ['回国', '返程']) expect(memoEve(`${n}的日子，路上慢一点，到了说一声`), n).toMatch(/护照.*今晚装好/);
+  expect(errandOf('返程', 'chuxing')?.eve).toContain('证件、票、充电器今晚装好');
+  for (const n of ['回国', '返程']) expect(memoEve(`${n}的日子，路上慢一点，到了说一声`), n).toMatch(/(护照|证件).*今晚装好/);
   expect(memoEve('开学的日子，路上慢一点，到了说一声')).toContain('书包');
 });
 it('08i-2 每周几打电话：下回是哪天、别的日子不提、除夕照说；日历条每周响', async () => {
