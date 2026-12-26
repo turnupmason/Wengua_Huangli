@@ -2,7 +2,12 @@
 import { useState } from 'react';
 import { isCrisis } from '../domain/qiuzhu';
 import { mdOf, weekOf } from '../domain/familyDays';
-import { doneDates, openDates, type DoneItem } from '../services/homeLine';
+import { doneDates, fixDay, graded, openDates, scoreDay, setAnswer, useOpen, type DoneItem } from '../services/homeLine';
+import { useJia } from '../services/jia';
+import { comingDates } from '../services/picked';
+import { hasNativeBridge } from '../services/platform';
+import { CalendarButton } from './AddToCalendar';
+import { DateBox } from './DateBox';
 import { keepNote, NOTE_KEY, NOTE_MAX, readNotes, sameRun } from '../services/doneNote';
 import { CrisisHelp } from './CrisisHelp';
 import { withGo, tidy, tidyUser } from './tidy';
@@ -13,13 +18,38 @@ export function DoneSheet({ x, today }: { x: DoneItem; today: string }) {
   const rows = [x, ...doneDates(today).filter((y) => sameRun(x, y))].sort((a, b) => a.date.localeCompare(b.date)), next = openDates(today).find((y) => sameRun(x, y));
   const keep = (k: string, v: string) => { setErr(!keepNote(k, v)); setNotes({ ...notes, [k]: v }); };
   return (
-    <div className="next-thing"><div className="home-form">
+    <div className="next-thing">{x.event === 'kaoshi' && (!!x.how || (graded(x.name) && ((k) => !!k && k.date <= today)(scoreDay(x)))) && <Grade x={x} today={today} />}<div className="home-form">
       {rows.map((y) => <label key={y.key}><span>{tidyUser(`${mdOf(y.date)}（${weekOf(y.date)}）${y.name}`)}</span><input value={notes[y.key] ?? ''} maxLength={NOTE_MAX} placeholder="写一句，只存在这里" onChange={(e) => keep(y.key, e.target.value)} /></label>)}
       {rows.some((y) => isCrisis(notes[y.key] ?? '')) && <CrisisHelp />}
       {err && <p role="alert">{tidy('没存上，可能存满了。')}</p>}
       <p>{next ? <a href={next.hash}>{tidyUser(`下一回：${mdOf(next.date)}（${weekOf(next.date)}）${next.name}`)}<span className="go" aria-hidden="true"> ›</span></a> : <a href={x.event ? `#/pick?e=${x.event}&m=${today.slice(0, 7)}` : `#/today?d=${x.date}`}>{withGo(x.event ? '还有下一回？记一下哪天' : '看那天')}</a>}</p>
     </div></div>
   );
+}
+
+/** 没过的：补考哪天，填了照考试一样倒数、前一晚响（L01j-3）。一年考一回的那些叫「再考」。 */
+export function Makeup({ x, today }: { x: { name: string; date: string }; today: string }) {
+  useOpen(today);
+  const [jia] = useJia(), [d, setD] = useState(''), [err, setErr] = useState(false);
+  const word = /雅思|托福|考研|初试|考公|公务员|资格|职称|教资/.test(x.name) ? '再考' : '补考', name = `${x.name.replace(/出成绩$/, '').replace(/(考试|补考|再考)$/, '')}${word}`;
+  const had = comingDates('').filter((y) => y.event === 'kaoshi' && y.name === name && y.date > x.date).pop();
+  if (had) return <div className="home-form"><p role="status"><a href={had.hash}>{withGo(`${word} ${mdOf(had.date)}（${weekOf(had.date)}），首页会倒数`)}</a></p>{!hasNativeBridge() && had.date > today && <CalendarButton label="放进手机日历" name={name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs([had], jia))} />}</div>;
+  return (
+    <div className="home-form">
+      <label><span>{word === '补考' ? '补考哪天？' : '哪天再考？'}</span><DateBox type="date" min={today} value={d} onChange={(e) => setD(e.target.value)} /></label>
+      {err && <p role="alert">{tidy('没存上，可能存满了。')}</p>}
+      <div className="home-acts"><button type="button" disabled={d < today} onClick={() => setErr(!fixDay('kaoshi', d, name))}>记下</button></div>
+    </div>
+  );
+}
+/** 考试的过了、没过：点错了随时能改（L01j-6）。 */
+function Grade({ x, today }: { x: DoneItem; today: string }) {
+  const [open, setOpen] = useState(!x.how), say = (a: 'ok' | 'bumpy') => { setAnswer(x, a); setOpen(false); };
+  return <>
+    {open ? <><p>{tidy(x.how ? '过了没有？改一下' : '过了没有？')}</p><div className="home-acts"><button type="button" aria-pressed={x.how === '过了'} onClick={() => say('ok')}>过了</button><button type="button" aria-pressed={x.how === '没过'} onClick={() => say('bumpy')}>没过</button></div></>
+      : <p>{x.how}<button type="button" className="dj-inline" onClick={() => setOpen(true)}>改</button></p>}
+    {!open && x.how === '没过' && <Makeup x={x} today={today} />}
+  </>;
 }
 
 /** 复查、体检办完当场问一句，最记得的就是这时候（10i-3）；「办过的事」里点开还能改。 */

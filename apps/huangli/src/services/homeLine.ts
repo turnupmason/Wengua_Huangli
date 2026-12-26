@@ -225,7 +225,7 @@ export function nextDays(name: string, event: EventId | undefined, today: string
   const moved = comingDates('').some((x) => x.event === 'banjia' && (x.date < now ? answerOf(x) !== 'moved' : !!answerOf(x)) && daysTo(now, x.date) <= 60);
   const give = /车/.test(name) ? '交车' : /厂|仓/.test(name) ? '交厂' : /铺|店/.test(name) ? '交铺' : /房/.test(name) ? '交房' : '交接';
   const xs: NextDay[] = VAX.test(name) ? [{ what: '打疫苗', ask: '下一针哪天' }]
-    : event === 'kaoshi' ? ((run) => { const at = run.find((x) => x.name === name)?.date ?? ''; return run.length ? run.filter((x) => x.date <= at && !/^(ok|bumpy)$/.test(answerOf(x) ?? '') && !scoreDay(x)).map((x) => ({ what: `${x.name}出成绩`, ask: `${x.name}成绩哪天出` })) /* 一门一行（L01i） */ : [{ what: `${name}出${r}`, ask: `${r}哪天出` }]; })(examRun(name))
+    : event === 'kaoshi' ? ((run) => { const at = run.find((x) => x.name === name)?.date ?? ''; return run.length ? run.filter((x) => x.date <= at && !/^(ok|bumpy)$/.test(answerOf(x) ?? '') && !scoreDay(x)).map((x) => ({ what: `${x.name}出成绩`, ask: `${x.name}成绩哪天出` })) /* 一门一行（L01i） */ : /^(ok|bumpy)$/.test(date ? answerOf({ name, date }) ?? '' : '') ? [] : [{ what: `${name}出${r}`, ask: `${r}哪天出` }]; })(examRun(name))
     : name === '辞职' ? (openDates(today).some((x) => x.event === 'shangren') ? [] : [{ what: '入职', ask: '新工作哪天入职' }])
     : event === 'jiechu' ? [{ what: '对方还钱', ask: '说好哪天还' }]
     : event === 'shangren' ? [{ what: '试用期到期', ask: '试用期到哪天' }, { what: '发工资', ask: '哪天发工资', every: true }]
@@ -272,10 +272,12 @@ export const nextUp = (x: Coming): boolean => (((x.event === 'kaoshi' || x.event
 /** 「考过了，成绩哪天出？」 */
 /** 答过「还不知道」、还没到再问那天的（r06-32-1）。 */
 export const waiting = (x: { name: string; date: string }, today: string) => ((w) => !!w?.startsWith('wait|') && w.slice(5) > today)(readAsk()[dayKey(x)]);
+/** 出了成绩有过了、没过的（L01j-4）：面试看录没录，高考、中考看分数，期末考不问过没过（N22f-1）。 */
+export const graded = (name: string): boolean => !SCHOOL.test(name) && !/高考|中考/.test(name) && (/考/.test(name) || !/面试|见工|签|结果/.test(name));
 export const nextSay = (x: { name: string; date: string; event?: EventId }) => isScoreDue(x, nowClock().day) ? `${x.name}${/面试|见工/.test(x.name) ? '结果' : '成绩'}出了吗？` : isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${((qs) => (x.event === 'kaoshi' && qs.length > 1 ? '各门成绩哪天出' : qs[0]?.ask))(nextDays(x.name, x.event, x.date))}？`;
 
 /** 考完两个星期以上、哪天出一直没记的：不再问「成绩哪天出」，问出了没有（r06h）。清过资料、从日历点回来的也一样。 */
-export const isScoreDue = (x: { name: string; date: string; event?: string }, today: string): boolean => x.event === 'kaoshi' && !SCHOOL.test(x.name) && daysTo(today, x.date) >= 14 && !waiting(x, today) && !moreAfter(x as Coming) && (examRun(x.name).length ? nextDays(x.name, 'kaoshi', today).length > 0 : !(readKept().next ?? []).some((k) => RESULT.test(k.name) && k.date >= x.date)) && readAsk()[dayKey(x)] !== 'x';
+export const isScoreDue = (x: { name: string; date: string; event?: string }, today: string): boolean => x.event === 'kaoshi' && !SCHOOL.test(x.name) && daysTo(today, x.date) >= 14 && !waiting(x, today) && !moreAfter(x as Coming) && (examRun(x.name).length ? nextDays(x.name, 'kaoshi', today).length > 0 : !(readKept().next ?? []).some((k) => RESULT.test(k.name) && k.date >= x.date) && !/^(ok|bumpy)$/.test(answerOf(x as Coming) ?? '')) && readAsk()[dayKey(x)] !== 'x';
 /** 问话那一行，首页倒数和选日子同一句。 */
 export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: isSecret(x.name, x.event) ? '那件事，办得怎么样？' /* 和提醒一样不写名字（N23g-1） */ : askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : dayOf(x.date, today), x.sang, x.event), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
 /** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
@@ -353,7 +355,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
     ...(born ? [{ key: 'born', name: '宝宝出生了吗？', date: born.date, sang: false, hash: '#/today?jia=1', ask: 'born' as const, of: '宝宝出生' }] : []),
   ];
   // 出成绩当天就能记面试（那一条点开有），往后三天再问一声（N29-10）
-  const passed = openDates(today).some((x) => x.event === 'kaoshi' || x.event === 'shangren' /* 入职都定了，就是过了（N01f-2） */) ? [] : (readKept().next ?? []).filter((x) => RESULT.test(x.name) && !SCHOOL.test(x.name) /* 期末考不问过没过（N22f-1） */ && x.date < today && ((w) => (w?.startsWith('wait|') ? w.slice(5) <= today && daysTo(today, w.slice(5)) <= 3 : w !== 'x' && daysTo(today, x.date) <= 3))(readAsk()[`${x.name}|${x.date}`]) && daysTo(today, x.date) <= 21);
+  const passed = openDates(today).some((x) => (x.event === 'kaoshi' && !/补考$/.test(x.name) /* 一门没过，别门照问 */) || x.event === 'shangren' /* 入职都定了，就是过了（N01f-2） */) ? [] : (readKept().next ?? []).filter((x) => RESULT.test(x.name) && !SCHOOL.test(x.name) /* 期末考不问过没过（N22f-1） */ && x.date < today && ((w) => (w?.startsWith('wait|') ? w.slice(5) <= today && daysTo(today, w.slice(5)) <= 3 : w !== 'x' && daysTo(today, x.date) <= 3))(readAsk()[`${x.name}|${x.date}`]) && daysTo(today, x.date) <= 21);
   asked.push(...passed.map((x): LineItem => ({ key: `pass|${x.name}|${x.date}`, name: `${x.name}了吗？`, date: x.date, sang: false, hash: '#/pick?e=kaoshi&huan=1', ask: 'pass', of: x.name })));
   asked.push(...owing().filter((x, i, xs) => x.date <= today && daysTo(today, x.date) <= DEBT_DAYS && (x.date < today || nowClock().h >= 18) /* 当天白天还没到问的时候（32i-6） */ && xs.findIndex((y) => y.date === x.date) === i)
     .map((x): LineItem => ({ key: `debt|${x.date}`, name: `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日你记下的事，办了没有？`, date: x.date, sang: false, hash: '#/wode', ask: 'debt', of: x.name })));

@@ -12,7 +12,7 @@ import { awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay
 import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
 import { mournYear, readFamily } from './family';
 import { isCare, VAX } from '../domain/after';
-import { answerOf, eventState, healing, jiPast, soonSaid, ticked, withSoon } from './homeLine';
+import { answerOf, eventState, healing, jiPast, readAsk, RESULT, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
 import { expecting,  kidMarks, loadStore,  zhuFor } from './jia';
@@ -84,7 +84,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const sad = (d: string) => sang.includes(d) || mournYear(d, 100) || own.some((x) => x.sang && Math.abs(gapDays(x.date, d)) <= 7);
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every, guest }) => ({ name, date, sang, event, every, guest }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && !(RESULT.test(x.name) && readAsk()[`${x.name}|${x.date}`] === 'x') /* 都说了过没过，不再叫他慢慢刷（L01j-2） */ && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every, guest }) => ({ name, date, sang, event, every, guest }))],
     steps: memo.flatMap(({ date, step }) => (step ? [{ date, ...step }] : [])),
     kid: (d) => { for (const k of j.kids ?? []) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
     preg: (d) => expecting(j, d),

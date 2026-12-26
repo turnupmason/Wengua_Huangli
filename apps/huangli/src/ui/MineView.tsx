@@ -19,7 +19,7 @@ import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { answerOf, DEBT, debtsOf, doneDates, dropHold, heldDates, lentOn, nextDays, oweSay, owing, paid, setAnswer, settle, useOpen, waiting, type LineItem } from '../services/homeLine';
+import { answerOf, DEBT, debtsOf, doneDates, dropHold, heldDates, lentOn, nextDays, oweSay, owing, paid, scoreDay, setAnswer, settle, useOpen, waiting, type LineItem } from '../services/homeLine';
 import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, shopRows } from '../services/homePlan';
@@ -293,7 +293,7 @@ function DoneCard({ today }: { today: string }) {
           {x.name !== '请客' && giftOf(x.name, x.sang) && <a className="dj-inline" href={giftsOn(x.date) ? '#/renqing' : giftHash(x.name, x.date)}>{tidy(giftsOn(x.date) ? `随礼记了 ${giftsOn(x.date)} 位` : '谁随了多少，记一笔')}<span className="go" aria-hidden="true"> ›</span></a>}
           {!x.sang && /领证|婚|嫁/.test(x.name) && <Anniv name={x.name} date={x.date} mine />}
           {/* 签完当天没填付款、到期的，回头还能补记（r31-30-1） */}
-          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today, x.date).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <div className="next-thing">{/* 占满一行，不和「去掉」挤成两栏（r06h-P1） */}<NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /></div> : <button type="button" className="dj-inline" style={{ justifySelf: 'start', paddingInline: 0 }} onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today, x.date).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
+          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today) && !scoreDay(x)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today, x.date).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <div className="next-thing">{/* 占满一行，不和「去掉」挤成两栏（r06h-P1） */}<NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /></div> : <button type="button" className="dj-inline" style={{ justifySelf: 'start', paddingInline: 0 }} onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today, x.date).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
         </li>
       ))}</ul>
       {!all && xs.length > 6 && <div className="home-acts"><button type="button" onClick={() => setAll(true)}>{`看全部 ${xs.length} 件`}</button></div>}
