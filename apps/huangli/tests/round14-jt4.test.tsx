@@ -130,7 +130,7 @@ describe('J1、J11：月忌日理发、洗澡、看病——月忌不管，这�
       expect(T(r, '.today-often-pick')).not.toContain('月忌本身不管'); // 第八轮 D10（w3、z5）：编辑面板只留怎么用，月忌那句在月忌那天的总评里说
       r.unmount();
       const p = await pick('muyu', d, { jia: Array.isArray(jia) ? jia[1] : (jia as Jia | undefined) });
-      expect(T(p, '.leaf-sum')).not.toMatch(/理发、洗澡/);
+      expect(T(p, '.leaf-sum, .leaf-gen')).not.toMatch(/理发、洗澡/);
       expect(T(p)).not.toMatch(/古书说宜，不算忌/);
       p.unmount();
     }, 60000);
@@ -197,7 +197,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
     expect(T(p, '.alm-state')).toContain('22:10 以后能用');
     expect(T(p, '.alm-hours .zl-cap')).toContain('一个时辰两小时。');
     expect(T(p, '.leaf-jj')).not.toContain('白天（');
-    expect(T(p, '.leaf-sum')).toContain('理发白天没有能用的时辰，不急的改天；看病、考试照常去'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
+    expect(T(p, '.leaf-sum, .leaf-gen')).toContain('理发白天没有能用的时辰，不急的改天；看病、考试照常去'); // D-0042 第二节第 3 条（30 天验收 L02-6）：洗澡天天洗，不当一件忌说
     p.unmount();
   }, 90000);
   it('jieHoursSay：交节以后没有吉的，直说', () => {
@@ -386,7 +386,7 @@ describe('主会话补充（第七轮 x10）', () => {
     // 1.29.0：这天开业另逢《剋择讲义》的忌已不宜，选日子这一句改看同一天次吉的搬家
     const p = await pick('qiyue', '2027-04-29', { jia: X10 }); // 1.34.0（D-0031）：搬家这天成平，改看同一天次吉的签约
     expect(T(p, '.alm-verdict-head')).toMatch(/次吉/);
-    expect(T(p, '.leaf-sum')).toContain('还能办');
+    expect(T(p, '.leaf-sum, .leaf-gen')).toContain('还能办');
     expect(T(p, '.leaf-ji-note')).not.toMatch(/古书说大事都不宜/);
     p.unmount();
   }, 60000);
@@ -510,8 +510,8 @@ describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——
     const v = T(p, '.alm-verdict-head');
     expect(v).toMatch(/次吉/); // 第七轮 k10 复现：和姐姐三合升到次吉
     {
-      expect(T(p, '.leaf-sum') + T(p, '.leaf-ji-note')).not.toContain('大事别办');
-      expect(T(p, '.leaf-sum')).toMatch(/签约[^。]*(还能办|可以办)/); // RF5：签约按为谁办的那一位算，选日子页这句走「对「签约交易」来说：次吉，可以办」
+      expect(T(p, '.leaf-sum, .leaf-gen') + T(p, '.leaf-ji-note')).not.toContain('大事别办');
+      expect(T(p, '.leaf-sum, .leaf-gen')).toMatch(/签约[^。]*(还能办|可以办)/); // RF5：签约按为谁办的那一位算，选日子页这句走「对「签约交易」来说：次吉，可以办」
     }
     p.unmount();
     const r = await today('2027-01-21', { jia: JIE, local: { 'huangli.who:姐姐家:qiyue': JSON.stringify('妻子') } }); // 选日子页选过姐姐，常看跟着按姐姐
