@@ -12,6 +12,10 @@ describe('大字结论断行', () => {
     expect(ph('6月30日：搬家、开业等别选这天，平常事照常')).toEqual(['6月30日：', '搬家、开业等别选这天，', '平常事照常']);
     expect(ph('江东神圣诞、显大神通降魔等诸位神佛')).toEqual(['江东神圣诞、', '显大神通降魔等诸位神佛']);
   });
+  it('不拆的词后面的顿号跟着词走，不掉到行首', () => {
+    const nw = [...render(<p>{phrases('出远门、订婚、安床能办')}</p>).container.querySelectorAll('.alm-nw')].map((x) => x.textContent);
+    expect(nw).toContain('订婚、');
+  });
   it('没有标点的整句一块，空串不炸', () => {
     expect(ph('不宜办大事')).toEqual(['不宜办大事']);
     expect(ph('')).toEqual(['']);

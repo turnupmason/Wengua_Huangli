@@ -73,7 +73,7 @@
 /* 出了结果，填的收成一行（toolKit Form 的 sum）：表单只藏不拆 */
 .app .dj-tool .pro-card.is-shut { padding-block: 4px; }
 .pro-card.is-shut > :not(.dj-sum, .alm-state) { display: none; }
-.dj-sum span { text-wrap: balance; } /* 折成两行的，不剩「考试」两个字单独一行（06j-P2） */
+.dj-sum span:not(.alm-nw, .alm-nw *) { text-wrap: balance; } /* 不拆的词除外：text-wrap 会把它的不折行一起冲掉（「过｜世」） */ /* 折成两行的，不剩「考试」两个字单独一行（06j-P2） */
 .dj-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .dj-sum > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; text-align: end; }
 .dj-tool .pro-card > h2:focus { outline: none; }
@@ -279,7 +279,8 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .xl-asks li > p { flex: 1 1 14em; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--mo); }
 .app .xl-asks li small { display: block; font-size: var(--fs-sm); color: var(--mo-2); }
 .app .xl-asks li > span { display: flex; flex: 1 1 auto; gap: 8px; }
-.app .xl-asks li > span > .xl-del { margin-inline-start: auto; border-color: transparent; background: none; color: var(--xiong); } /* 「准」「不准」是一组，「删掉」推到右头、不带框，不和它们挨着 */
+.app .xl-asks li > span:not([role]) { flex-grow: 0; } /* 解梦「再看」「删掉」：右头和横线齐，不在后面空一截 */
+.app .xl-asks li > span > .xl-del { margin-inline-start: auto; padding-inline: 14px 0; border-color: transparent; background: none; color: var(--xiong); } /* 「准」「不准」是一组，「删掉」推到右头、不带框，不和它们挨着 */
 .app .xl-asks button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); }
 /* 第十轮 p22-7：先问在哪一边，答一句 */
 .dj-ask-a { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; font: var(--fs-lg)/1.6 var(--sn); color: var(--mo); }
@@ -341,3 +342,4 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 html[data-fs='3'] .app .dj-tool .sd-pick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); }
 html[data-fs='3'] .app .dj-tool .sd-pick.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 「这一天／农历月／找神佛」都是三个字，超大字 320 宽也排得下：照常三格等分，不落成 2＋1 */
 @media (max-width: 360px) { .app .dj-tool .sd-pick button { padding-inline: 2px; } }
+html[data-fs='3'] .app .dj-tool .sd-pick.is-3:has(> [aria-pressed='true']) { grid-template-columns: repeat(3, minmax(max-content, 1fr)); } /* 320 宽超大字：选中那颗多一个「✓」，三格等分时「这一天」压到框边，让它自己宽一点 */
