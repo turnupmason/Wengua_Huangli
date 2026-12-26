@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>放好资料</title>
+<script>
+// 只给云端模拟器用（TapWalk.swift）：# 后面是 {"to":"#/pick","ls":{…}}，先放好虚构资料，再开真的页面
+const { to, ls } = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+localStorage.clear(); sessionStorage.clear();
+for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v);
+location.replace('/' + to);
+</script>

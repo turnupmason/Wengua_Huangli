@@ -1,0 +1,21 @@
+# 用手指点系统控件的走查（.github/workflows/ios-tap.yml，xcodegen 现生成工程，不进 App 工程）
+name: TapWalk
+options: { bundleIdPrefix: com.wengualabs.tap }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [../ios-keep/Host.swift]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+  TapWalk:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [TapWalk.swift, ../safari/QuietSafari.swift]
+    dependencies: [{ target: Host }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+schemes:
+  TapWalk:
+    build: { targets: { Host: all, TapWalk: [test] } }
+    test: { targets: [TapWalk] }
