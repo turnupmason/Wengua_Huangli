@@ -171,7 +171,7 @@ describe('E-12～E-22 推算、起名', () => {
     const t = toolsSrc();
     expect(t).toMatch(/const best = ahead\.filter\(\(d\) => !noHourDay\(d\)\)/);
     expect(t).toMatch(/\.\.\.\(hl && good \? \[\['好时辰'/); // 第十轮 p22-4 v10-N7：不宜的日子不再列好时辰，只说换一天
-    expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">\{tidy\("免费试用列前三名/);
+    expect(t).toMatch(/trial && best\.length >= 3 && <p className="dj-scope">\{tidy\("免费看前三名/);
   });
   it('E-20：孤寡后写明只是旧说；在办婚事的不重复', () => {
     const json = (f: string) => JSON.parse(doc(`sources/data/${f}`));

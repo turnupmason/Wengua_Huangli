@@ -445,11 +445,11 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
     draft.birth && draft.birth > today && `${me}的生日晚于今天`,
     wed && draft.nvBirth && draft.nvBirth > today && `${she}的生日晚于今天`,
     // 第五轮 B-42：1901 年以前的推不了
-    [draft.birth, wed && draft.nvBirth, ...kids.map((k) => k.birth)].some((b) => b && b < '1901-01-01') && '生日早于 1901 年（最早能查 1901 年）',
+    [draft.birth, wed && draft.nvBirth, ...kids.map((k) => k.birth)].some((b) => b && b < '1901-01-01') && '生日早于1901年（最早能查1901年）',
     kids.some((k) => k.birth && k.birth > dueMax(today)) && '孩子的生日（预产期）最晚填到一年后',
     names.some((n, i) => n && (n === '家' || names.indexOf(n) !== i)) && '另外的地方不能同名，也不能叫「家」',
-    keptElders.some((e) => e.year && !(e.year >= 1901 && e.year <= thisYear)) && `长辈的出生年要在 1901 到 ${thisYear} 年之间`,
-    keptPlaces.some((p) => p.shop && p.partner?.year && !(p.partner.year >= 1901 && p.partner.year <= thisYear)) && `合伙人的出生年要在 1901 到 ${thisYear} 年之间`,
+    keptElders.some((e) => e.year && !(e.year >= 1901 && e.year <= thisYear)) && `长辈的出生年要在1901到${thisYear}年之间`,
+    keptPlaces.some((p) => p.shop && p.partner?.year && !(p.partner.year >= 1901 && p.partner.year <= thisYear)) && `合伙人的出生年要在1901到${thisYear}年之间`,
   ].filter(Boolean);
   // 第六轮回归 rB 新发现：今日页空表单什么都没填，不算改过（不显示「改好了」、不能存一套空资料）；只点了身份、起了名字也不算
   const blank = (x: Jia) => JSON.stringify({ ...x, single: undefined, engaged: undefined, name: undefined, where: undefined }) === '{}';

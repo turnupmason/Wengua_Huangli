@@ -123,8 +123,8 @@ export default function BenmingTool() {
     const y = Number(form.year);
     const by = Number(form.byear);
     const why: [string, string] | null = !form.birth && !form.byear ? ['birth', '先填生日；不知道的，只填出生年也行。']
-      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzNow) ? ['birth', '生日请填 1901 年到今天之间的日子。']
-      : !form.birth && (!Number.isInteger(by) || by < 1901 || by > Number(now.date.slice(0, 4))) ? ['byear', '出生年请填 1901 年到今年之间的年份。']
+      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzNow) ? ['birth', '生日请填1901年到今天之间的日子。']
+      : !form.birth && (!Number.isInteger(by) || by < 1901 || by > Number(now.date.slice(0, 4))) ? ['byear', '出生年请填1901年到今年之间的年份。']
       : !Number.isInteger(y) || y < 1902 || y > 2098 ? ['year', '看哪一年：请填 1902 到 2098 之间的年份。']
       : y < Number((form.birth || form.byear).slice(0, 4)) ? ['year', '看的年份不能早于出生那一年。']
       : null;
@@ -206,7 +206,7 @@ export default function BenmingTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={ts || light.length /* 第十轮 p32-8：较轻的也不用绿边 */ ? 'ping' : 'ji'}
-                head={`${r.year}年：${who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} /* 第十轮 p13-10：「值计都」没人看得懂，星名放到下面那一行 */
+                head={ts === '值' ? `${r.year}年是${who}的本命年` : `${r.year}年：${who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} /* 第十轮 p13-10：「值计都」没人看得懂，星名放到下面那一行 */
                 say={`${ts ? '老说法里这一年做事宜稳当些，别的照常。' : light.length ? '不用怕，比本命年、冲太岁轻得多，照常过。' : '太岁这一年不用担心，照常过就好。'}`}
                 rows={[
                   ['太岁', ts ? tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年，也叫「值太岁」` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`) : light.length ? <>轻微不合<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」（也叫${light[0].kind}太岁），比值太岁、冲太岁轻`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
@@ -226,7 +226,7 @@ export default function BenmingTool() {
                   ...(ts ? [tidy('犯太岁的，老习俗是年初去庙里拜太岁，求个心安。')] : r.star ? [tidy('值年星可以照老规矩点灯祈福，做法在下面。')] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
               />
-              <ShareBar tool="本命与流年" path="benming" big={`${r.year}年：${who === '你' ? '我' : who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), `小心的日子：${soon.map(ymd).join('、')}`]} />
+              <ShareBar tool="本命与流年" path="benming" big={ts === '值' ? `${r.year}年是${who === '你' ? '我' : who}的本命年` : `${r.year}年：${who === '你' ? '我' : who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), `小心的日子：${soon.map(ymd).join('、')}`]} />
               <More title="要动土大修的：家里哪边先别动">
                 <p>{tidy(`${r.year}年${r.nianDe === '中' ? '房子正中这一处' : `家里${noDig}这一边`}别大修、别动土${r.nianDe === '中' ? '' : '；房子朝着这一边无妨'}。别的方位动工前，先到「修房动土」看这一年能不能动（这页只看${who}的出生年，不看太岁）。`)}</p>
                 <Plan8 year={r.year} who={who} spot={(g) => (g === r.nianDe ? { tone: 'xiong', tag: '别动土' } : zhenGong.has(g) ? { tone: 'ji', tag: '吉星到' } : undefined)} />

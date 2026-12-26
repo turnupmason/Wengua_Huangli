@@ -272,7 +272,7 @@ export function lastSame(before: MyDream[], ran: string, date: string, head = ''
 export function lastSay(x: MyDream, date: string, v?: number): string {
   const what = dreamText(x.q).replace(/^我?梦见/, '');
   const [y, m, d] = x.date.split('-').map(Number);
-  return `上次${what.length <= 8 && !/[，。,；;！!？?\s]/.test(what) ? `梦见${what}` : '做差不多的梦'}是 ${y === Number(date.slice(0, 4)) ? '' : `${y}年`}${m}月${d}日${v === undefined ? '' : `，那天你记的是${SHUN_WORD[v]}`}。`;
+  return `上次${what.length <= 8 && !/[，。,；;！!？?\s]/.test(what) ? `梦见${what}` : '做差不多的梦'}是${y === Number(date.slice(0, 4)) ? '' : `${y}年`}${m}月${d}日${v === undefined ? '' : `，那天你记的是${SHUN_WORD[v]}`}。`;
 }
 export function dreamMissed(q: string, known: string[]): string[] {
   const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;

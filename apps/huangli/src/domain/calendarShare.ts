@@ -241,7 +241,7 @@ export const snapChongLine = (ev: string, a: string, small = false, cg = '', day
 const snapChong0 = (ev: string, a: string, small = false, cg = '', dayGz = '') =>
   cg && !small && ev !== 'anzang' && ev !== 'shangliang' ? `这天冲属${a}的人：${(dayGz ? zhengOf(dayGz) : zhengPair(cg)).map((g) => `${g}年（${gzYears(g)}）`).join('、')}生的是正冲，${ZANG_EV.has(ev) ? '入殓、封棺、下葬那一刻回避一下' /* 第八轮第二轮 pick#6（x20-T3）：丧事和详情「孝子当天留意」同一轻重 */ : '古书说最要避开'}；其余属${a}的当天留意即可。` : ev === 'anzang' ? `这天冲属${a}的人：属${a}的孝子当天留意即可。` /* 第九轮 S2（w6-B3、x3-B5）：不写「过世的人属×的，安葬降一等」假设句；过世的人真被冲时链接带 wc */ : ev === 'shangliang' ? `这天冲属${a}的人：房主属${a}的不要用这天；属${a}的其他家人当天留意即可。` : small ? `这天冲属${a}的人。` : `这天冲属${a}的人；属${a}的家人当天留意即可。`; // 第三次回归 t2（fx3 照实记录①）：和分享文字冲煞一句、选日子详情同一说法（chongLine）
 /** 某个生年干支最近两轮的公历年（立春换年；落地页说正冲用）。第八轮 R12-2：九十岁以上的不列（和今日页冲煞一段同一截断）。 */
-const gzYears = (gz: string) => { const i = [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0; const now = new Date().getFullYear(); const y = 1984 + i + (1984 + i > now ? -60 : 0); return `${[y - 60, y].filter((x) => x >= 1901 && now - x + 1 <= 90).join('、')} 年`; };
+const gzYears = (gz: string) => { const i = [...Array(60).keys()].find((k) => '甲乙丙丁戊己庚辛壬癸'[k % 10] + ZHI[k % 12] === gz) ?? 0; const now = new Date().getFullYear(); const y = 1984 + i + (1984 + i > now ? -60 : 0); return `${[y - 60, y].filter((x) => x >= 1901 && now - x + 1 <= 90).join('、')}年`; };
 /**
  * 第八轮 R12-1：日柱天克地冲的生年有两个（这天的天干克它、它克这天的天干，和今日页 tkdc、分享图同一份）；
  * 落地页只拿到撕页的「日冲」那一个（这天克它的），另一个天干往后数两位（庚申→壬申）。

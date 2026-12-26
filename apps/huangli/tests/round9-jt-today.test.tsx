@@ -118,7 +118,7 @@ describe('冲不冲、犯太岁、胎神（A-21、H-04、H-14、H-24、H-28、H-
     expect(chongFamily(ZHANG, '庚戌', NOW, '丙辰')).toMatchObject([{ name: '丈夫', zheng: true, gz: '壬戌' }]);
     const t = explainChongSha('狗', '庚戌', '南', 2027, '丙辰');
     expect(t).toMatch(/庚戌[^；]*、壬戌[^；]*年生的，出生年正好跟这天顶着，叫正冲/);
-    expect(t).toMatch(/^1970、1982 年出生、属狗的，这天多留意；其他属狗的影响小，照常就好/); // 第十轮 p03-10：先说和谁有关、怎么做
+    expect(t).toMatch(/^1970、1982年出生、属狗的，这天多留意；其他属狗的影响小，照常就好/); // 第十轮 p03-10：先说和谁有关、怎么做
     expect(t).toMatch(/其余属狗的只是属相相冲，不是正冲/);
     const r = await page('2027-02-06', { jia: ZHANG });
     expect(txt(r, '.leaf-chong-top')).toMatch(/^(今天|这天)冲丈夫（属狗），平常过日子没影响。/); // 十七轮 r08-N3：先写看得懂的，为什么冲点一下就有（免费）

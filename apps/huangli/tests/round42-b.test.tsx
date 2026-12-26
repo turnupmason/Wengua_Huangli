@@ -36,7 +36,7 @@ describe('给妈妈打生日电话（N34i-1）', () => {
 
 it('小年那件写的头发哪天剪，和「理发改天」同一天（N34i-2）', () => {
   const zao = (hair?: string) => abroadYear('2026-12-23', { tz: 'Europe/London', hair }).items.find((x) => x.key === '小年')!;
-  expect(zao('2027-02-01').short).toBe('打扫屋子；头发约 2月1日剪');
+  expect(zao('2027-02-01').short).toBe('打扫屋子；头发约2月1日剪');
   expect(zao('2027-02-01').how).toContain('2月1日（周一）');
   expect(`${zao('').short}${zao('').how}`).not.toMatch(/头发/); // 刚剪过、年前不用再剪的
 });
@@ -55,7 +55,7 @@ describe('手机时区在日本的（N36i）', () => {
     expect(flat((await see('#/today', { ls: {}, tag: '小寒' })).txt)).toMatch(/冬月廿八(六曜)?友引，23:10交小寒/);
   }, 60_000);
   it('和国内差一天的那个月，书里那段先说清；不差的不说', () => {
-    expect(jpSay('2027-02-06')).toBe('日本的旧历这个月晚一天，正月初一是 2月7日。2月6日在日本还是腊月三十，所以写「大安」。');
+    expect(jpSay('2027-02-06')).toBe('日本的旧历这个月晚一天，正月初一是2月7日。2月6日在日本还是腊月三十，所以写「大安」。');
     expect(jpSay('2027-02-07')).toContain(`所以写「${liuyao('2027-02-07')}」`);
     expect(jpSay('2027-01-21')).toBe('');
   });

@@ -299,15 +299,16 @@ export default function XiufangTool() {
           // 三段好坏、原因都一样的合成一行
           const same = res.picks.length > 1 && new Set(res.picks.map((p) => p.grade + why(p.items, p.grade))).size === 1;
           const part = mixed && okP.length > 0 && noP.length > 0 && !isZhong && !extraG.length;
+          const at = ran.where === '前' || ran.where === '后' ? `在屋${ran.where}动，` : ''; // 只在屋前、屋后有忌的，写明说的是哪里
           const say = {
             bu: '老书说这段日子这一方最忌动土、修造。',
-            zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : '这一方有老书说的「煞」，往后一年每个月都有忌；不急的先放一放，急的照下面说的办。', // 余项 9：没有干净的月份时不再叫人换月份
+            zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : `这一方有老书说的「煞」，${at}往后一年每个月都有忌；不急的先放一放，急的照下面说的办。`, // 余项 9：没有干净的月份时不再叫人换月份
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
             kong: ((j) => (j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
             ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
           }[all];
           const head = part ? `${name}：${when}${okP.join('、')}能动，${noP.join('、')}先别动` : `${name}：${headWhen}${w.head}`;
-          const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}动，就没有这些忌。` : '';
+          const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}${at ? at.slice(0, -1) : '动'}，就没有这些忌。` : '';
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
@@ -320,13 +321,13 @@ export default function XiufangTool() {
                   ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : shanDir(res.extra.find((e) => e.grade === res.zhongGrade)?.text ?? why(res.zhong, res.zhongGrade)))}</small></>] as [ReactNode, ReactNode]] : []),
                   ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map((e) => shanDir(e.text)).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
-                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2月4日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
+                  ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约2月4日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
               />
               <Todo
                 items={[
                   ...(all === 'bu' || all === 'zhi' ? [
-                    fix || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : '往后一年里这一方每个月都有忌，能不动就先不动。'),
+                    fix || (part ? `${noP.join('、')}往后一年里每个月都有忌，能不动就先不动。` : `${at || '这一方'}往后一年里每个月都有忌，能不动就先不动。`),
                     ...(okFang.length ? [`${when}屋里能动的是${okFang.join('、')}边，急着修的先修${okFang.length > 1 ? "这几边" : "这一边"}。`] : []),
                     tidy(['这时候非动这一方不可的，到', <a key="p" className="dj-inline" href="#/pro">日课单</a>, '排好日子，拿着单子请师傅看怎么化解。']),
                   ] : []),

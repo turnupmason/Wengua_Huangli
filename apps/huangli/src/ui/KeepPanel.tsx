@@ -17,6 +17,8 @@ import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
 import { readLocal } from '../services/pickArgs';
 import { keptParts } from '../services/stays';
 import { saveFile } from './JiaCard';
+import { familyAll, followRows } from '../services/homePlan';
+import { readFamily } from '../services/family';
 import { homeIcon, iosSafari } from './KeepLine';
 import { scrollBehavior } from './motion';
 import { tidy, toldAs } from './tidy';
@@ -54,10 +56,12 @@ function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
   const mine = mineLines(), saved = sinceSaved();
+  // 「我的」里「看全部 19 个」比这里多：那边把照资料算出来的也数上了，写明，不叫人以为少存了（App-26）
+  const today = ymd(new Date()), more = [familyAll(today).length > readFamily().length && '「我家」填的生日', followRows(today).some((x) => !x.reno) && '跟着来的日子（回门、续保这些）'].filter(Boolean);
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是 ${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{more.length > 0 && <p className="remind-note">{tidy(`「我的」里的数还算上了${more.join('、')}，那是照资料算出来的，拿回来会再算。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
         {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `${homeIcon() ? '选「存储到“文件”」' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存在下载文件夹里' /* 电脑、手机浏览器都是直接下载，没有哪一项可选（34j-5） */}。文件叫「黄历资料」，换${homeIcon() || iosSafari() ? '手机' : '电脑、换手机'}、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll().then(onDone); }}>存一份</button>}
         <label className="keep-file">拿回来
@@ -81,7 +85,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
           </div>
         </div>
       )}
-      {msg && <p role={toldAs(msg)}>{tidy(msg)}{msg.endsWith(NO_NOTIFY) && <SettingsLink />}</p>}
+      {msg && <p ref={showAsk} /* 超大字压在底栏下面，没人看见（App-b） */ role={toldAs(msg)}>{tidy(msg)}{msg.endsWith(NO_NOTIFY) && <SettingsLink />}</p>}
       <p className="remind-note">{tidy('文件里有家里人的生日和称呼，自己收好。')}{!!readLocal<unknown[]>('huangli.pro.v1')?.length /* 没有单子的，那里也没有导出（a031-1） */ && tidy('日课单另外导出，在「日课单」页底下。')}</p>
     </section>
   );

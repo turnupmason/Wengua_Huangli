@@ -180,6 +180,10 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   // D-0042 第二节第 1、2 条（r16-7、r02-1）：定了的写定的那天，刚办完的不推；一件事到哪一步只问 eventState
   usePicked();
   const st = new Map(shown.map((id) => [id, eventState(id, today)] as const));
+  // 定在对他家算凶的日子：格子不用绿，下面照实说一句，和「我的」同一处取（D-0042 第二节第 1 条）
+  const nexts = shown.flatMap((id) => { const d = st.get(id)!.next; return d ? [`${id}|${d}`] : []; });
+  const badDay = useRemote(nexts.length ? `badnext:${nexts}|${JSON.stringify(jia)}` : null, () => import('../services/pickedCheck').then((m) => m.badLines())).data;
+  const badNext = nexts.filter((k) => badDay?.has(k));
   const sad = !!homeNow(today).sad?.(date), noCut = (id: EventId) => id === 'titou' && sad && !st.get(id)!.next; // 做七没完，哪儿都不推理发（N26-2）
   const settled = (id: EventId) => { const x = st.get(id)!; return x.next === date || x.nurse || noCut(id) || (date === today && (!!x.next || (x.rest && !doneLong(id, today) && id !== 'chuxing' /* 去过一趟，今天好不好走照说（N18-L） */))); };
   // 四件都不好：不摆一排红牌，每件给一个最近的好日子（七天内没有吉的，给最近的「平」，照实写平）
@@ -242,7 +246,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       const { next, name, rest, nurse, last } = st.get(id)!;
       const did = nurse ? '先养着' : noCut(id) ? '先不理' : id === 'titou' && last && daysTo(date, last) >= 14 ? (/[染烫]/.test(name ?? '') ? '快该打理了' : '快该剪了') /* 手机刚说该理发了，这里还写刚剪过（r01d-1） */ : doneWord(name ?? '', id);
       const n = name && name.length < 5 && !isSecret(name, id) ? name : short(id);
-      return <button key={id} type="button" className="is-often" onClick={() => onPick(id, next ?? date)} aria-description={next ? `${nameOf(id)}：定了${cnDay(next)[0].slice(5)}，点开看那天` : `${nameOf(id)}：${did}，点开看看`}>{n}<b className={rest ? '' : 'is-yi'}>{next === date ? (id === 'kaoshi' && day === '今天' && nowClock().h >= 18 ? (/面试/.test(name ?? '') ? '面过了' : '考过了') /* N07d-2 */ : `就是${day}`) : next ? <>定 <span className="alm-nw">{shortDay(next, date)}</span></> : did}</b></button>;
+      return <button key={id} type="button" className="is-often" onClick={() => onPick(id, next ?? date)} aria-description={next ? `${nameOf(id)}：定了${cnDay(next)[0].slice(5)}，点开看那天` : `${nameOf(id)}：${did}，点开看看`}>{n}<b className={rest || badNext.includes(`${id}|${next}`) ? '' : 'is-yi'}>{next === date ? (id === 'kaoshi' && day === '今天' && nowClock().h >= 18 ? (/面试/.test(name ?? '') ? '面过了' : '考过了') /* N07d-2 */ : `就是${day}`) : next ? <>定 <span className="alm-nw">{shortDay(next, date)}</span></> : did}</b></button>;
     }
     // 日子定死的考试、看病不劝改天（第十轮复测 p01-N2）
     if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}按这件事合看是${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
@@ -276,6 +280,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
         </div>
         {dated.length > 0 && <div data-n={dated.length}>{dated.map(chip)}</div>}
       </div>
+      {badNext.map((k) => { const [e, d] = k.split('|') as [EventId, string]; return <p key={k} className="today-often-tip">{tidyUser(`${short(e)}定在${cnDay(d)[0].slice(5)}，${badDay!.get(k)}。`)}<a className="dj-inline" href={`#/pick?e=${e}&m=${d.slice(0, 7)}&huan=${d}`}>{withGo('改日子')}</a></p>; })}
       {((t) => t && <p className="today-often-tip">{tidyUser(`${t}。`)}</p>)(forTip(ids.filter((id) => FOR_WHO.has(id) || id === 'chuxing'), jia, today))}
       {((d, ids) => d && ids.length > 0 && <p className="today-often-tip">{tidy(`${d === addDays(today, 1) ? '明天' : cnDay(d)[0].slice(5)}除夕，${[ids.includes('chuxing') && '赶着回家的，出门也合适', ...(nianOff() ? [ids.includes('titou') && '理发也合适，店多半早关', ids.includes('qiyue') && '签约也合适，对方多半放假了，先问一声'] : [((xs) => xs.length > 0 && `${xs.join('、')}也合适`)([...(ids.includes('titou') ? ['理发'] : []), ...(ids.includes('qiyue') ? ['签约'] : [])])]) /* 格子里写着「17日 平」，除夕是上吉（32i-3、32j-6） */].filter(Boolean).join('；')}。`) /* 和选日子、过年安排同一天（r09-A1、r27c-3、32i-3） */}</p>)(soon.eve?.d, (soon.eve?.ids ?? []).filter((id) => (soon.at(id)?.d ?? '') > soon.eve!.d))}
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
@@ -976,7 +981,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
       )}
       {differentDay && date === localDay && (
         <p className="zl-local">
-          {cityName(chosenZone()!)}今天是 {cnDay(clock.day, true)[0]}，这里排的是 {cnDay(date, true)[0]}。
+          {cityName(chosenZone()!)}今天是{cnDay(clock.day, true)[0]}，这里排的是{cnDay(date, true)[0]}。
           <button type="button" className="zl-where" onClick={() => go(clock.day)}>看{cityName(chosenZone()!)}今天<span className="go" aria-hidden="true"> ›</span></button>
         </p>
       )}

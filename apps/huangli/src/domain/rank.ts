@@ -403,7 +403,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
     // D-0037 Q4 C：第一张逢俗忌（后面没有一样好、又不逢俗忌的）照排第一，卡上说介意的用哪天
     const alt = opts.sang ?? true ? sujiAltOf(near) : undefined;
     const sn = alt ? sujiNames(near[0].cautions)[0] ?? '' : '';
-    const lead = alt ? `${sn.startsWith('寅日') ? '这天是寅日，老口诀说寅日不祭' : `这天逢${sn.replace(/（.*$/, '') || '民间俗忌'}`}，介意的用 ${Number(alt.date.slice(5, 7))}月${Number(alt.date.slice(8))}日（${tierOf(alt)}）` : '';
+    const lead = alt ? `${sn.startsWith('寅日') ? '这天是寅日，老口诀说寅日不祭' : `这天逢${sn.replace(/（.*$/, '') || '民间俗忌'}`}，介意的用${Number(alt.date.slice(5, 7))}月${Number(alt.date.slice(8))}日（${tierOf(alt)}）` : '';
     return { best: near.slice(0, 1), worst: last ? bad.filter((d) => eq(d, last)) : [], behind: near.slice(1, 4).map((d) => ({ date: d.date, why: why(d) })), byDate: true, ...(lead ? { lead } : {}) };
   }
   // 第七轮 C12（k1）：胎神在床月份的安床有别的好日子（上吉、次吉）时不当第一张、不拿「平」顶；D-0037 Q1、Q2：喜事俗忌、日胎神跨档排后——都在 compareWith（sortTier）里排好，第一个就是

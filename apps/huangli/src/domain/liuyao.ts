@@ -28,7 +28,7 @@ export function jpSay(date: string): string {
   const d = Solar.fromYmd(...(date.split('-').map(Number) as [number, number, number])).getLunar().getDay(), jp = jpLunar(date);
   if (jp[1] === d) return '';
   const first = plus(date, 2 - d);
-  return `日本的旧历这个月晚一天，${lun(jpLunar(first))}是 ${md(first)}。${date === first ? '' : `${md(date)}在日本${d === 1 ? '还' : ''}是${lun(jp)}，`}所以写「${liuyao(date)}」。`;
+  return `日本的旧历这个月晚一天，${lun(jpLunar(first))}是${md(first)}。${date === first ? '' : `${md(date)}在日本${d === 1 ? '还' : ''}是${lun(jp)}，`}所以写「${liuyao(date)}」。`;
 }
 /** 《中华择吉》讲六曜那一段。 */
 export const LIUYAO_HREF = `#/dianji/book?b=B081&s=${encodeURIComponent('五、六曜择吉术')}`;

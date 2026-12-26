@@ -90,20 +90,25 @@ export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]):
   for (const x of own) { const k = `${x.event}|${x.date}`; if (!out.has(k) && /凶/.test(all[k]?.t ?? '')) out.set(k, {}); }
   return out;
 }
-/** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039）；选日子、「我的」同一句。 */
+/** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039、D-0042）；哪一页都是这一句。 */
 export const badSay = (tier: string, alone?: boolean) => `这天对${alone ? '你' : '你家'}算${tier}`;
-/** 「我的」那几行用：定好的、还改得了的日子里，现在算凶、大凶的各是哪一等。 */
+/** 日子还改得了、该照实说的：出远门、丧事、看病、考试、领证不说。 */
+export const canBad = (x: Pick<Coming, 'event' | 'name'> & { sang?: boolean }) => !!x.event && x.event !== 'chuxing' && !x.sang && !HELD.has(x.event) && !x.name.includes('领证');
+/** 定好的日子里现在算凶的，各说一句（「事项|日期」→ 那一句）。首页、我的、提醒、这一周、一年、手机日历、古书论日都从这里取。 */
+export async function badLines(list: Coming[] = comingDates(nowClock().day)): Promise<Map<string, string>> {
+  const xs = list.filter(canBad), out = new Map<string, string>();
+  if (!xs.length) return out;
+  const cs = await pickChanges(xs).catch((): PickChange[] => []), all = infos(), j = jiaNow();
+  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t; if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length)); }
+  return out;
+}
+/** 页面用的同一份。 */
 export function useBadPicks(): Map<string, string> {
   const [m, set] = useState(() => new Map<string, string>());
   const n = useTick(EVT, 'huangli:jia');
   useEffect(() => {
     let live = true;
-    const xs = comingDates(nowClock().day).filter((x) => x.event && x.event !== 'chuxing' && !x.sang && !HELD.has(x.event) && !x.name.includes('领证'));
-    void pickChanges(xs).then((cs) => {
-      const all = infos(), out = new Map<string, string>();
-      for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t; if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, t); }
-      if (live) set(out);
-    }, () => {});
+    void badLines().then((v) => { if (live) set(v); });
     return () => { live = false; };
   }, [n]);
   return m;

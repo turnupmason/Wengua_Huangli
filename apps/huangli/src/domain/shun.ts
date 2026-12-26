@@ -74,7 +74,7 @@ export function shunTitle(all: Shuns, zhi = ''): string {
 }
 const tally = (xs: Shun[]) => [1, 0, -1].filter((v) => count(xs, v)).map((v) => `${SHUN_WORD[v]} ${count(xs, v)} 天`).join('，');
 /** 那几天各过得怎样：一天、两三天的逐天说，多的报数（L01h-3：问了一句，点进去没有答句；一天没顺的也照实答）。 */
-const dayByDay = ({ name, on }: Side) => (on.length === 1 ? `${full(name)}只有 ${md(on[0].d)}，那天你过得${SHUN_WORD[on[0].v]}。`
+const dayByDay = ({ name, on }: Side) => (on.length === 1 ? `${full(name)}只有${md(on[0].d)}，那天你过得${SHUN_WORD[on[0].v]}。`
   : on.every((x) => x.v === on[0].v) ? `${full(name)}有 ${on.length} 天，你都过得${SHUN_WORD[on[0].v]}。`
   : `${full(name)}有 ${on.length} 天：${on.length < 4 ? on.map((x) => `${md(x.d)}${SHUN_WORD[x.v]}`).join('，') : tally(on)}。`);
 const got = (xs: Shun[]) => (count(xs, 1) ? `你顺了 ${count(xs, 1)} 天` : '你一天也没顺');
@@ -117,7 +117,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
 export function shunRows(all: Shuns, zhi = '', n = 7): { d: string; huang: string; me: string }[] {
   return Object.entries(all).slice(-n).reverse().map(([d, x]) => {
     const f = x.f ? CELL.flatMap((c, i) => (x.f![i] === '1' ? [] : [`${c}${x.f![i] === '2' ? '顺' : '缓一缓'}`])) : [];
-    const old = [zhi && x.c === zhi ? '冲你' : x.j ? '日子吉利' : '', x.b, ...f].filter(Boolean).join('，') || (x.j === undefined && !x.f ? '那天没取到' : '平平常常');
+    const old = [zhi && x.c === zhi ? '冲你' : x.j ? '日子吉利' : '', x.b, ...f].filter(Boolean).join('，') || (x.j === undefined && !x.f ? '' /* 没取到：整页说一次，不逐行写（ShunView） */ : '平平常常');
     return { d, huang: x.s ? [`${x.s}${x.b?.startsWith('逢') && !x.s.includes(x.b) ? `（${x.b}）` : ''}`, ...f.filter((v) => !x.s!.includes(v))].join('；') : old, me: SHUN_WORD[x.v] };
   });
 }
@@ -171,7 +171,7 @@ export const noteHint = (dream: boolean) => (dream ? '昨晚梦见什么，也�
 /** 「上回记「梦见他」是 1月5日，那天顺」：长的只引前十二个字，隔年的带上年份。 */
 export const sameSay = (all: Shuns, d: string, day: string): string => {
   const n = [...all[d].n!], [y, m, dd] = d.split('-').map(Number);
-  return `上回记「${n.slice(0, 12).join('')}${n.length > 12 ? '…' : ''}」是 ${y === Number(day.slice(0, 4)) ? '' : `${y}年`}${m}月${dd}日，那天${SHUN_WORD[all[d].v]}`;
+  return `上回记「${n.slice(0, 12).join('')}${n.length > 12 ? '…' : ''}」是${y === Number(day.slice(0, 4)) ? '' : `${y}年`}${m}月${dd}日，那天${SHUN_WORD[all[d].v]}`;
 };
 /** 往年同一天写过的那一句。 */
 export function yearsAgo(all: Shuns, today: string): { n: number; note: string } | undefined {

@@ -42,7 +42,7 @@ export function TempleNext({ event, name, date, today, lead = false }: { event: 
   return (
     <div className="next-ask" role="group" aria-label="下回哪天合适">
       <p>{tidyUser(`${lead ? '辛苦了。' : ''}${it === '下回' ? '下回合适' : it}：${r.say}${r.dark ? `，${r.dark}` : ''}。${r.alt ? `白天能去的，${r.alt.say}。` : ''}${r.skip ? `${r.skip}。` : ''}`)}</p>
-      <div className="home-acts">{[r.date, ...(r.alt ? [r.alt.date] : [])].map((d) => <button key={d} type="button" onClick={() => setSaid(fixDay(event, d, name) ? `记好了，${when(d)}。${hid ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就定 ${mdOf(d)}`}</button>)}</div>
+      <div className="home-acts">{[r.date, ...(r.alt ? [r.alt.date] : [])].map((d) => <button key={d} type="button" onClick={() => setSaid(fixDay(event, d, name) ? `记好了，${when(d)}。${hid ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就定${mdOf(d)}`}</button>)}</div>
     </div>
   );
 }
@@ -68,12 +68,12 @@ export function TripNext({ date, today }: { date: string; today: string }) {
     if (!fixDay('chuxing', d, comingDates('').find((x) => x.event === 'chuxing' && x.date === date && x.name !== '返程')?.name /* 沿用上回的叫法（r25f-6） */)) return setSaid(NO_SAVE);
     if (last.at && same(h)) putDrive({ go: { ...readDrive().go, [d]: last.at } });
     if (back) fixDay('chuxing', back, '返程');
-    setSaid(`定好了，下一趟 ${when(d)}${last.at && same(h) && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(back)}回` : ''}。首页会倒数。`);
+    setSaid(`定好了，下一趟${when(d)}${last.at && same(h) && goAt(d) ? `，${clockOf(last.at)}走` : ''}${back ? `，${when(back)}回` : ''}。首页会倒数。`);
   };
   return (
     <div className="next-ask" role="group" aria-label="下一趟哪天走">
       <p>{tidy(r.data.length ? `下一趟哪天走？${r.data.map((x) => `${when(x.date)}${isEve(x.date) ? '，除夕，' : ''}${/吉/.test(x.tier) ? '合适' : '也走得'}${!x.h || r.data!.every((v) => same(v.h)) ? '' : same(x.h) ? `，照上回 ${clockOf(last.at!)}走` : `，${x.h}`}`).join('；')}${last.at && r.data.every((x) => same(x.h)) ? `，照上回 ${clockOf(last.at)}走` : ''}。` : '往后两个月，没有特别适合出远门的，定了的照常走。')}</p>
-      {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, x.back)}>{tidy(`就定 ${mdOf(x.date)}${x.back ? `，${mdOf(x.back)}回` : ''}`)}</button>)}</div>}
+      {r.data.length > 0 && <div className="home-acts">{r.data.map((x) => <button key={x.date} type="button" onClick={() => fix(x.date, x.h, x.back)}>{tidy(`就定${mdOf(x.date)}${x.back ? `，${mdOf(x.back)}回` : ''}`)}</button>)}</div>}
       <p><a href={`#/pick?e=chuxing&m=${(r.data[0]?.date ?? today).slice(0, 7)}`}>看别的日子<span className="go" aria-hidden="true"> ›</span></a></p>
       {readRemind().daily && !readDrive().far && readAsk().far !== 'x' /* 说过不用、自己关掉的不再问（r03g-3） */ && <p><button type="button" className="dj-inline" onClick={() => setSaid(putDrive({ far: true }) ? '好，每天那句先说跑长途避开几点。' : NO_SAVE)}>每天那句也说跑长途避开几点</button></p>}
     </div>
@@ -91,7 +91,7 @@ export function BackBy({ today, none = '' }: { today: string; /** 没定哪天�
   return (
     <div className="next-thing"><div className="next-ask" role="group" aria-label="回程哪天">
       <p>{tidyUser(r.there ? `${mdOf(r.on)}${r.by}，办完再回：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : x.tier === '平' ? '也走得' : '轻一些'}`).join('，')}${r.days.length ? '；' : ''}有票的照常回。` : `${mdOf(r.on)}${r.by}，${r.days.length && r.days[0].tier !== '凶' ? `赶在前头回来：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}。` : `前头这几天都不算好${r.days.length ? `，${r.days.map((x) => when(x.date)).join('、')}轻一些` : ''}；票买好了的照常回。`}`)}</p>
-      {r.days.length > 0 && <div className="home-acts">{r.days.map((x) => <button key={x.date} type="button" onClick={() => setSaid(fixDay('chuxing', x.date, '返程') ? `记好了，${when(x.date)}回。首页会倒数。` : NO_SAVE)}>{`就定 ${mdOf(x.date)}回`}</button>)}</div>}
+      {r.days.length > 0 && <div className="home-acts">{r.days.map((x) => <button key={x.date} type="button" onClick={() => setSaid(fixDay('chuxing', x.date, '返程') ? `记好了，${when(x.date)}回。首页会倒数。` : NO_SAVE)}>{`就定${mdOf(x.date)}回`}</button>)}</div>}
     </div></div>
   );
 }
@@ -121,11 +121,11 @@ export function NianNext({ today }: { today: string }) {
   const eve = eveHome(g.eve), call = eve ? { ...eveCall(g.eve), ...(mournYear(g.eve) ? { ask: '问问家里几个人一起过。' } : {}) } : undefined, done = () => putAsk(nianId(today), 'x');
   const [was] = useState(() => !!call && callSet(call));
   if (off) return null;
-  if (was) return <p>{tidy(`除夕是 ${when(g.eve)}。${eve}，到时会提醒你。`)}</p>; // 几点打还写着（32h-3），设过了就不再问
+  if (was) return <p>{tidy(`除夕是${when(g.eve)}。${eve}，到时会提醒你。`)}</p>; // 几点打还写着（32h-3），设过了就不再问
   const small = g.rows.find((x) => x.key.startsWith('xiaonian') && x.date > today);
   return (
     <div className="next-ask" role="group" aria-label="过年">
-      <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>
+      <p>{tidy(eve ? `除夕是${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>
       {call && (hasNativeBridge() ? <RemindMe kind="call" day={call.on} /> : <CallCal x={call} done={done} />)}
       {!eve && hasNativeBridge() && !readRemind().fest && !set && !no && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => (ok ? setSet : setNo)(true))}>过节前说一声</button></div>}
       {no && <p role="alert"><NoNotify /></p>}
@@ -168,7 +168,7 @@ export function Together({ name, today = nowClock().day, once, pick, since}: { n
   const save = () => {
     if (!addFamily([{ ...(home ? { kind: 'wed' as const, name: '' } : { kind: 'other' as const, name: '在一起' }), m: Number(d.slice(5, 7)), d: Number(d.slice(8)), from: d }])) return setSaid(NO_SAVE);
     if (hund) keepHund(d, today);
-    setSaid(`记下了。${hund > today ? `满 100 天是 ${when(hund)}，` : ''}每年这天快到了也说一声。`);
+    setSaid(`记下了。${hund > today ? `满 100 天是${when(hund)}，` : ''}每年这天快到了也说一声。`);
   };
   if (!sure) return (
     <div className="next-ask" role="group" aria-label={`${name}是你什么人`}>

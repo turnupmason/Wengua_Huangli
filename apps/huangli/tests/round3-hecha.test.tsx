@@ -34,7 +34,7 @@ describe('O-08 生日框用中文显示日期（不随系统语言成 mm/dd/yyyy
 
 // O-04②：合婚表单自己填的出生时刻可选出生地，先换成北京时间再推
 describe('O-04② 合婚表单出生地', () => {
-  it('纽约 1990-02-03 23:00 出生：换成北京时间是 2月4日 12:00，已过立春，生年算庚午', async () => {
+  it('纽约 1990-02-03 23:00 出生：换成北京时间是2月4日 12:00，已过立春，生年算庚午', async () => {
     Element.prototype.scrollIntoView ??= () => {}; // jsdom 没有；结果出来时会滚过去
     render(<Tools id="hehun" />);
     const [md, fd] = [...document.querySelectorAll('input[type="date"]')];
@@ -45,7 +45,7 @@ describe('O-04② 合婚表单出生地', () => {
     fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     expect(await screen.findByText(whole(/男方属蛇，/))).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: /男方出生地/ }), { target: { value: 'America/New_York' } });
-    expect(document.body.textContent).toContain('换成北京时间是 2月4日 12:00，属马');
+    expect(document.body.textContent).toContain('换成北京时间是2月4日 12:00，属马');
     fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     expect(await screen.findByText(whole(/男方属马，/))).toBeTruthy();
   });

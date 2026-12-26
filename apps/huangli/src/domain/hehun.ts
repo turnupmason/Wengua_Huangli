@@ -69,7 +69,7 @@ const JIE = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋
 function jieStart(y: number, m: number) {
   let d = Solar.fromYmd(m === 12 ? y + 1 : y, m === 12 ? 1 : m === 11 ? 12 : Math.min(m + 1, 12), 1);
   for (let i = 0; i < 40; i++, d = d.next(1)) if (d.getLunar().getJieQi() === JIE[m - 1]) return d;
-  throw new Error(`找不到 ${y} 年${JIE[m - 1]}`);
+  throw new Error(`找不到 ${y}年${JIE[m - 1]}`);
 }
 /** 这一天算哪一年（立春换年）。 */
 export function lichunYear(d: string): number {
@@ -137,7 +137,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const gv: Verdict = g.startsWith('吉') ? '吉' : g.startsWith('中') ? '中' : '凶';
   add('纳音合婚', BOOK, gv,
     '把出生年的干支换成「纳音五行」（六十年各有一个名字，如甲子、乙丑年叫「海中金」），再看男女两人的五行怎么配。书中列了二十五种配法，各判吉凶。这是流传最广的老办法。',
-    `男方 ${M.year} 年生，纳音「${M.nayin}」，五行属${mx}；女方 ${F.year} 年生，纳音「${F.nayin}」，五行属${fx}。按书中的配法，男${mx}配女${fx}为「${g.replace(/（.*）/, '')}」${g.includes('可化') ? '，书中又说双方互相体谅、互相原谅，可以化解' : g.includes('混杂') ? '，书中说吉凶混杂，但终能白头' : ''}。`,
+    `男方${M.year}年生，纳音「${M.nayin}」，五行属${mx}；女方${F.year}年生，纳音「${F.nayin}」，五行属${fx}。按书中的配法，男${mx}配女${fx}为「${g.replace(/（.*）/, '')}」${g.includes('可化') ? '，书中又说双方互相体谅、互相原谅，可以化解' : g.includes('混杂') ? '，书中说吉凶混杂，但终能白头' : ''}。`,
     `出生年的五行男${mx}女${fx}，${{ 吉: '相配', 中: '虽是水克火，书里却说有好有坏、能白头到老，算平常' /* 书里「中」的只有这一组 */, 凶: '不太相配', 参考: '' }[gv]}`,
     `书的作者认为纳音合婚最浅。${WHOLE}`);
 
@@ -184,7 +184,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   const b = pf.includes(M.year);
   add('配婚年表', BOOK, a || b ? '吉' : '中',
     '书末附有两张表：男方每一个出生年份最宜娶哪几个年份的女子，女方每一个出生年份最宜嫁哪几个年份的男子。表里只有「宜配」的年份，不在表上的并不是不合。',
-    `男方 ${M.year} 年生，表上宜配的女方年份是：${pm.join('、') || '无'}。女方 ${F.year} 年生，表上宜配的男方年份是：${pf.join('、') || '无'}。${a && b ? '两张表都把你们列为宜配。' : a ? '男方的表把女方的年份列为宜配。' : b ? '女方的表把男方的年份列为宜配。' : '你们的年份不在两张表的宜配名单里。'}`,
+    `男方${M.year}年生，表上宜配的女方年份是：${pm.join('、') || '无'}。女方${F.year}年生，表上宜配的男方年份是：${pf.join('、') || '无'}。${a && b ? '两张表都把你们列为宜配。' : a ? '男方的表把女方的年份列为宜配。' : b ? '女方的表把男方的年份列为宜配。' : '你们的年份不在两张表的宜配名单里。'}`,
     a || b ? '书中的配婚表说你们相配' : '不在配婚表的名单里，不算不合');
 
   // 5. 婚凶年
@@ -195,7 +195,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
   // D-0039、D-0040：轻重和选日子、日课单一样——有老讲究说宜缓、讲究的先问长辈，不说「不宜出嫁」「先别办」
   add('新人宜缓的年份', `${BOOK}《剋择讲义》`, '参考',
     '按出生年的生肖，推出哪几年新人宜缓（书里叫「婚凶年」）。这是老书另有一说，仅供参考：选日子只提醒，同样等级的日子排在后面。',
-    `男方是${ANIMAL[mx1]}年（如 ${nextYearOf(mx1, thisYear)} 年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)} 年）也是；女方是${ANIMAL[fx1]}年（如 ${nextYearOf(fx1, thisYear)} 年），这年也是她的红鸾年，八字书反说易有婚事。选日子里这几年照常定等级，讲究的先问长辈。年按立春分，立春前的日子还算上一年。`);
+    `男方是${ANIMAL[mx1]}年（如${nextYearOf(mx1, thisYear)}年），《剋择讲义》说${ANIMAL[mx2]}年（${nextYearOf(mx2, thisYear)}年）也是；女方是${ANIMAL[fx1]}年（如${nextYearOf(fx1, thisYear)}年），这年也是她的红鸾年，八字书反说易有婚事。选日子里这几年照常定等级，讲究的先问长辈。年按立春分，立春前的日子还算上一年。`);
 
   // 6. 嫁娶月
   const grp = Object.entries(t.peihun.jiaqu_yue.groups).find(([k]) => k.includes(fz))![1];

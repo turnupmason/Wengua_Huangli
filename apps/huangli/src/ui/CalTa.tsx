@@ -61,7 +61,7 @@ export function CalTa({ c, today }: { c: CalBack; today: string }) {
   };
   return (
     <section className="home-days is-card" aria-label="日历里的那句">
-      {c.t && (!c.d && farElder({ name: name0, birth: '' }) ? <><h2>{tidyUser(callElder(name0, today, '今天', false, nowClock().h).say)}</h2><CallNote /></> /* 每周打电话那条（08i-2）：没有哪一天，照今天说 */ : far < 0 ? <><h2>{tidyUser(c.t)}</h2><p>{tidy(`日历里这条说的是 ${mdOf(c.d)}（${weekOf(c.d)}），已经过了。`)}</p></>
+      {c.t && (!c.d && farElder({ name: name0, birth: '' }) ? <><h2>{tidyUser(callElder(name0, today, '今天', false, nowClock().h).say)}</h2><CallNote /></> /* 每周打电话那条（08i-2）：没有哪一天，照今天说 */ : far < 0 ? <><h2>{tidyUser(c.t)}</h2><p>{tidy(`日历里这条说的是${mdOf(c.d)}（${weekOf(c.d)}），已经过了。`)}</p></>
         : since && since <= today ? <><h2>{tidy(`在一起第 ${gap(today, since) + 1} 天`)}</h2><p>{tidyUser(`${what}。${body}`)}</p>{hund > 0 && <p>{tidy(`满 100 天还有 ${hund} 天，${mdOf(plus(since, 99))}（${weekOf(plus(since, 99))}）。`)}</p>}</>
           : <><h2>{tidyUser(what)}</h2>{body && <p>{tidyUser(body)}</p>}</>)}
       {fit && <div className="home-acts"><button type="button" className="is-main" onClick={send}>{tidyUser(`发给${name0}`)}</button></div>}

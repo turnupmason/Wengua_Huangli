@@ -168,7 +168,7 @@ describe('常跑车的（N12f-8、N12-I、N12-J、N12g-5 复查）', () => {
     const ls = { 'huangli.drive.v1': CAR, 'huangli.picked.v1': { chuxing: ['2026-12-25', '2026-12-29'] } };
     const { el } = await see('#/wode', { jia: me('1997-08-14'), ls, tag: 'done' });
     const card = [...el.querySelectorAll('.remind-card')].find((s) => s.querySelector('h2')?.textContent === '办过的事');
-    expect(Z(card?.textContent)).toMatch(/出车一共 9 趟，最近 1月22日/);
+    expect(Z(card?.textContent)).toMatch(/出车一共 9 趟，最近1月22日/);
     expect(Z(card?.textContent)).not.toContain('出远门');
   }, 90000);
   it('说了不跑车：每天打头那句「跑长途」跟着停，回话里写明', async () => {

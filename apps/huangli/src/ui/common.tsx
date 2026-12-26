@@ -25,8 +25,8 @@ import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyBest, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
-import { AlmanacLock, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline } from './shell';
-export { AlmanacLock, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline };
+import { AlmanacLock, LockLine, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline } from './shell';
+export { AlmanacLock, LockLine, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline };
 export { ZoneSelect } from './shell';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { BIG_IDS, yiOrder } from '../domain/plain';
@@ -407,7 +407,7 @@ export const mineWhysFor = (mine: Pick<AlmanacLeafData, 'xzWhyBy'>, labels: stri
 /** 第八轮 X2-7（z6）：看的日子不在今年（按立春换年）时，「今年」写成那一年。 */
 export const yearSay = (t: string, date: string, yearGz: string) => {
   const ly = (d: string) => Number(d.slice(0, 4)) - (d.slice(5) < '02-04' ? 1 : 0);
-  return yearGz === gzOfYear(ly(ymd(new Date()))) ? t : t.replace(/今年/g, `${ly(date)} 年`);
+  return yearGz === gzOfYear(ly(ymd(new Date()))) ? t : t.replace(/今年/g, `${ly(date)}年`);
 };
 export const FARM = new Set(EVENT_LIST.filter((e) => HIDDEN_EVENTS.includes(e.id) || EVENT_GROUPS.some((g) => (g.label === '农事' || g.label === '畜牧') && g.ids.includes(e.id))).map((e) => e.label));
 
@@ -628,7 +628,7 @@ export function RankCard({ poor, flaw, rank, label, scope, onPick, owners, singl
   const chigou = (d: AlmanacJudgedData) => d.cautions.some((x) => x.startsWith('民间习俗：正月初三')) || !!d.zonghe?.jump?.length || (qing(d) && /开业|婚|嫁|搬家|入宅/.test(label));
   const ghost = (kind: 'best' | 'worst', days: AlmanacJudgedData[]) => kind === 'best' && !rank.byDate && tierOf(days[0]) !== '平' && (guiyueDay(days[0].cautions) || chigou(days[0]));
   // 前面还有更早、一样好的，照实说为什么没排它（N40-18）
-  const soonerSay = (date: string) => { const b = rank.behind.find((x) => x.date < date), why = /更早，但(.+?)，有别的日子/.exec(b?.why ?? '')?.[1]; return b && why ? `更早的 ${md(b.date)}${why.replace(/^这天是?/, '')}，排在后面。` : ''; };
+  const soonerSay = (date: string) => { const b = rank.behind.find((x) => x.date < date), why = /更早，但(.+?)，有别的日子/.exec(b?.why ?? '')?.[1]; return b && why ? `更早的${md(b.date)}${why.replace(/^这天是?/, '')}，排在后面。` : ''; };
   const row = (kind: 'best' | 'worst', days: AlmanacJudgedData[], inFold = false) =>
     days.length > 0 && (
       // 「平」的相对最好用中性样式，不包装成好日子（第三轮 F-11）

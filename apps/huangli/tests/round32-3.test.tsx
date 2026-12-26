@@ -236,7 +236,7 @@ describe('页面：放过、快放完、放完', () => {
   const DC = (to: string, eve = false, picks: string[] = []) => ({ 'huangli.dailycal.v1': { eve, to, picks }, 'huangli.askremind.v1': { daily: 'x' } });
   it('两颗按钮一直在，写着放到哪天；后来定了大事的叫人重放（L06g-1、L06g-3、L06g-5）', async () => {
     expect(await card('2026-12-25T11:08', {})).toMatch(/往后 30 天，每天一句对你怎样[\s\S]*早上 8 点响\n前一晚 8 点响/);
-    expect(await card('2027-01-05T11:08', DC('2027-01-24'))).toMatch(/已放到 1月24日（周日），每天早上 8 点响。想换成前一晚响，点另一颗。/);
+    expect(await card('2027-01-05T11:08', DC('2027-01-24'))).toMatch(/已放到1月24日（周日），每天早上 8 点响。想换成前一晚响，点另一颗。/);
     expect(await card('2027-01-21T11:08', DC('2027-01-24', true))).toMatch(/快说完了，点「前一晚 8 点响」，接着往后放 30 天/);
     expect(await card('2027-01-26T11:08', DC('2027-01-24'))).toMatch(/那 30 天说完了，挑一颗，再放 30 天/);
     expect(await card('2027-01-05T11:09', { ...DC('2027-01-24'), 'huangli.picked.v1': { qiyue: ['2027-01-20'] } })).toMatch(/后来又定了签约，重放一次更准/);
@@ -244,7 +244,7 @@ describe('页面：放过、快放完、放完', () => {
   it('首页：快放完、放完了提一句，平时不提（N11g-4）', async () => {
     const line = /日历里每天那句/;
     expect(await card('2027-01-10T09:08', DC('2027-01-24'), '#/today')).not.toMatch(line);
-    expect(await card('2027-01-22T09:08', DC('2027-01-24'), '#/today')).toMatch(/日历里每天那句放到 1月24日，再放 30 天/);
+    expect(await card('2027-01-22T09:08', DC('2027-01-24'), '#/today')).toMatch(/日历里每天那句放到1月24日，再放 30 天/);
     expect(await card('2027-01-26T09:08', DC('2027-01-24'), '#/today')).toMatch(/日历里每天那句说完了，再放 30 天/);
   }, 120_000);
 });

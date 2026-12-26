@@ -66,6 +66,9 @@ export const ANIMALS = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
  */
 export type Trial = { spent: boolean; spend: (input: unknown) => void; saved?: unknown; note: string; /** 结果后面的空位：结果在屏上时，开通按钮放到那里（r06-31-6） */ tail?: HTMLElement | null };
 export const TrialCtx = createContext<Trial | null>(null);
+/** 这回结果没用到的书，页底「出处」里不列（眼跳耳鸣：另一部没有这一占）。没出结果时照旧列全。 */
+export const UsedBooks = createContext<(xs: string[] | undefined) => void>(() => {});
+export const useUsedBooks = (...xs: string[]) => { const set = useContext(UsedBooks), key = xs.join(); useEffect(() => { set(key ? key.split(',') : undefined); return () => set(undefined); }, [key, set]); };
 /**
  * 从结果里点出去（去挑日子、看原文）再返回，结果和翻到的位置都还在（原来填的还在、结果没了，要再点一次「测算」）：
  * 历史记录上只记「这一条出过结果」，填的内容只留在内存里；改过没重算的不算。
@@ -329,7 +332,7 @@ export function Bad({ at, children }: { at?: BadAt; children: ReactNode }) {
   );
 }
 /** 1901-01-01 起：生日、过世的日子、古书论日在本机算，lunar-javascript 从这天起都算得了；选日子的资料从 MIN_DAY 起。 */
-export const RANGE_SAY = '1901 到 2099 年间的日子';
+export const RANGE_SAY = '1901到2099年间的日子';
 export const ALMANAC_SAY = `${Number(MIN_DAY.slice(0, 4))}年${Number(MIN_DAY.slice(5, 7))}月${Number(MIN_DAY.slice(8))}日到${Number(MAX_DAY.slice(0, 4))}年${Number(MAX_DAY.slice(5, 7))}月${Number(MAX_DAY.slice(8))}日`;
 
 /** 解释一节；fold 为真时默认收起（推算过程想看再点开，页面不至于满屏是字）。 */

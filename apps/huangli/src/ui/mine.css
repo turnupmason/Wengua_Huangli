@@ -12,7 +12,7 @@
 .mine-months { display: grid; gap: 14px; }
 .mine-year h3 { margin: 0 0 2px; font: 600 var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
 .mine-year ul { margin: 0; padding: 0; list-style: none; }
-.mine-year li { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); gap: 5px; padding: 4px 0; border-top: 1px solid var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.mine-year li { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); gap: 5px 10px; padding: 4px 0; border-top: 1px solid var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .mine-year li { position: relative; }
 .mine-year li > a { display: flex; align-items: flex-start; min-height: 44px; box-sizing: border-box; padding-top: 6px; white-space: nowrap; font-weight: 400; text-decoration: none; }
 .mine-year li > a::after { content: ''; position: absolute; inset: 0; } /* 整行都能点 */
