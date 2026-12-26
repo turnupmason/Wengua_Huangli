@@ -20,7 +20,7 @@ it('「最好／最该避开的一天」那行按钮不留浏览器默认灰底'
 });
 it('「财神、喜神」「分享」那行的「›」和前一个词绑在一起，字大了不单独落到下一行', () => {
   const t = css('ui/TodayView.tsx'), s = css('ui/ShareButtons.tsx');
-  expect(t).toMatch(/喜神\{fw\.xi\}<FangMark to=\{fw\.xi\} \/><\/span><\/span><span className="go" aria-hidden="true">›<\/span><\/CompassGo>/); // 第三十三批：整行能点的，箭头单放最右一格，字折行它也不掉下去
+  expect(t).toMatch(/喜神\{fw\.xi\}<FangMark to=\{fw\.xi\} \/><\/span><\/span>\{canCompass\(\) && <small>罗盘<\/small>[^}]*\}<span className="go" aria-hidden="true">›<\/span><\/CompassGo>/); // 第三十三批：整行能点的，箭头单放最右一格，字折行它也不掉下去
   expect(css('ui/r10-today.css') + css('ui/next.css')).toMatch(/\.leaf-fang[^{}]*\{[^}]*display: flex/);
   expect(s).toMatch(/<span className="alm-nw">\{quick\}<span className="go" aria-hidden="true"> ›<\/span><\/span>/);
 });

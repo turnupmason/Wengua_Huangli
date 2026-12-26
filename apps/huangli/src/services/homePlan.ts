@@ -4,7 +4,7 @@
 import { doneWord, ANNIV, ASK_DAYS, asks, askSay, chainOf, cutDid, giftHash, isOp, memoOf, VAX } from '../domain/after';
 import { nianLocal, nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
-import { aheadOf, callHome, eveHome, nextCall, type Call, type CallFor } from '../domain/callHome';
+import { aheadOf, eveHome, nextCall, type Call, type CallFor } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
 import { goSay, tripLine } from '../domain/drive';
@@ -37,7 +37,7 @@ import { renoGuess, renoLeft, renoLine, renoNow } from './reno';
 import { giftBack } from './gifts';
 import { beforeLeft } from './guonian';
 import { familyBirths, readRemind } from './remind';
-import { abroadHair, abroadTodo } from './abroad';
+import { abroad, abroadHair, abroadTodo } from './abroad';
 import { closeTa } from './ta';
 
 /** 他家的应景日子：带上他选的哪天送灶；自己定了尾牙哪天请的，节里那天不再重说（N21-4）。提醒、首页、这一周、我们家的一年都从这里取。 */
@@ -102,8 +102,9 @@ export function callNext(today: string): Call | undefined {
 /** 人在国外的，那位的生日换成哪天几点打电话；到了那天，过没过钟点由 homeLine.ts 照当时的钟点写（N34i-1）。不差钟点的、说过不用列的给空。 */
 function birthSoon(title: string, date: string, today: string): Partial<Soon> {
   if (!aheadOf(date) || readAsk().call === 'x') return {};
-  const who = title.replace(/的(农历)?生日$/, ''), c = nextCall([{ who, why: title, date, birth: true, ask: BIRTH_ASK }], today, 0), on = c?.on ?? date;
-  return { name: `给${who}打生日电话`, date: on, show: plus(on, -14), is: false, hash: c && callNext(today)?.why === title ? `${FAMILY_HASH}?call=1` : `${FAMILY_HASH}?d=${date}`, note: c ? `${c.clock}打。${callSay(c)}` : `${callHome(date)}。`, call: { who, date } };
+  const who = title.replace(/的(农历)?生日$/, ''), c = nextCall([{ who, why: title, date, birth: true, ask: BIRTH_ASK }], today, 0);
+  if (!c) return { call: { who, date } }; // 该打的那天（北美的前一晚）过了：还是说生日，当天怎么联系照钟点写
+  return { name: `给${who}打生日电话`, date: c.on, show: plus(c.on, -14), is: false, hash: callNext(today)?.why === title ? `${FAMILY_HASH}?call=1` : `${FAMILY_HASH}?d=${date}`, note: `${c.clock}打。${callSay(c)}`, call: { who, date } };
 }
 /** 首页「家里的日子」那一行写的：记过家里人的才有（32h，组件 ui/CallGo.tsx）。 */
 export const callHead = (today: string): Call | undefined => (familyAll(today).some((x) => !x.near && !!x.name && !/^[你我]$/.test(x.name)) ? callNext(today) : undefined);
@@ -229,7 +230,7 @@ export async function soonDays(today: string): Promise<Soon[]> {
   const call = callNext(today);
   const taken = hourTaken(today);
   // 尾牙是做生意的人过的：定过开业、开工的才放首页，别人在「我们家的一年」里看（N32、N33、N34 都碰到）
-  const shop = biz(), todo = abroadTodo(today, await abroadHair(today)); // 在国外的，除夕那条从一周做一件那天起就在，点了到那张单子（N34、r08、N36 都说一直没看见）
+  const shop = biz(), todo = abroadTodo(today, abroad(today) && await abroadHair(today)); // 在国外的，除夕那条从一周做一件那天起就在，点了到那张单子（N34、r08、N36 都说一直没看见）
   const fest = myFests(today).filter((s) => gap(s.date, today) <= 40 && (shop || s.key !== 'weiya') && !(todo && s.key === 'chuxi')).map((s): Soon => ({ name: s.name, date: s.date, show: plus(s.date, -3), is: true, fest: true, hash: `#/today?d=${s.date}`, note: seasonSay(s, today, taken.has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what + (/^chuxi/.test(s.key) && eveHome(s.date) ? `${eveHome(s.date)}。` : call && !call.birth && call.date === s.date ? `给家里打电话：${callWhen(call)}。` : '') /* 当天点开也有国内零点是这边几点（N33f-1） */ }));
   if (todo) fest.push({ name: '除夕', date: plus(nextLunar(1, 1, plus(today, 1)).date, -1), show: today, is: true, fest: true, hash: '#/guonian', todo });
   const next = followRows(today).map((x): Soon => ({ name: x.reno ? x.step!.do : x.name /* 「明天验水电」，不说「明天是量门和橱柜」 */, date: x.date, show: plus(x.date, -Math.max(3, x.lead)), is: !x.reno, hash: `#/today?d=${x.date}`, note: x.note + (x.guess ?? ''), ...(x.step ? { step: x.step } : {}), ...(x.reno ? { reno: true as const } : {}) }));

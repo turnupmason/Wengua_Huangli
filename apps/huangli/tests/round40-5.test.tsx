@@ -239,7 +239,7 @@ describe('32h 人在国外的，下次给家里打电话', () => {
   const MOM = { 'huangli.family.v1': [{ id: 'a', kind: 'birth', name: '妈妈', m: 3, d: 8 }] };
   afterEach(() => { process.env.TZ = ''; delete process.env.TZ; });
   it('最近的一件换成这边的钟点；国内、没差钟点的没有；点过不用列的没有', async () => {
-    const { callNext, callSay, callWhen, callIcs, soonDays } = await import('../src/services/homePlan'), { putAsk } = await import('../src/services/homeLine');
+    const { callNext, callSay, callWhen, callIcs, soonDays } = await import('../src/services/homePlan'), { putAsk, lineItems, lineOf } = await import('../src/services/homeLine');
     go('America/Los_Angeles', '2027-01-06T10:00:00', MOM);
     expect([callNext('2027-01-06')!].map((x) => [x.who, callWhen(x), callSay(x)])).toEqual([['家里', '2月5日（周五）早上 8 点', '2月5日是除夕。那时国内正好零点，一起跨年。拜个年，问问年夜饭做了几道菜。']]);
     go('America/Los_Angeles', '2027-03-01T10:00:00', MOM);
@@ -252,6 +252,7 @@ describe('32h 人在国外的，下次给家里打电话', () => {
     expect((await soonDays('2027-04-05')).filter((v) => /妈妈/.test(v.name)).map((v) => [v.name, v.date])).toEqual([['给妈妈打生日电话', '2027-04-13']]);
     go('America/Los_Angeles', '2027-04-14T10:00:00', MOM);
     expect((await soonDays('2027-04-14')).filter((v) => /妈妈/.test(v.name)).map((v) => v.name)).toEqual(['妈妈的农历生日']);
+    expect(lineOf(lineItems('2027-04-14', await soonDays('2027-04-14')), '2027-04-14')?.say).toMatch(/^妈妈生日，那边夜里了/); // 这边上午，国内已是半夜（N34i-1）
     putAsk('call', 'x');
     expect(callNext('2027-04-14')).toBeUndefined();
     for (const tz of ['Asia/Shanghai', 'Asia/Tokyo', 'Asia/Singapore']) { go(tz, '2027-01-06T10:00:00', MOM); expect(callNext('2027-01-06'), tz).toBeUndefined(); }
