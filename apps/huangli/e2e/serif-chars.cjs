@@ -45,7 +45,7 @@ const grab = (page) => page.evaluate(() => {
   });
   for (const st of STATES.filter((s) => s.name !== '典籍-一本' /* 书里的字太杂，用到再下 */)) jobs.push(async () => { const { page, ctx } = await open(b, BASE, st); await grab(page); await ctx.close(); });
   let i = 0;
-  await Promise.all(Array.from({ length: 8 }, async () => { while (i < jobs.length) await jobs[i++](); }));
+  await Promise.all(Array.from({ length: 8 }, async () => { while (i < jobs.length) { const f = jobs[i++]; await f().catch(f) /* 机器忙时一屏超时，再走一次 */; } }));
   await b.close();
   const list = [...got].filter((c) => c.trim() && !/[A-Za-z]/.test(c)).sort().join('');
   fs.writeFileSync(FILE, JSON.stringify(list) + '\n');
