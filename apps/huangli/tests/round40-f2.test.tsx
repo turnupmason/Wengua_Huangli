@@ -15,10 +15,10 @@ it('r24i-2：冲他那天，宜栏里的大事注一声「冲你，另挑」', a
   expect(t).toMatch(/上面宜栏里，[^。]*这天冲你，另挑日子/);
   if (/出远门(上吉|次吉|平)/.test(t)) expect(t).toContain('这天冲你，出远门另挑日子。');
 }, 60_000);
-it('r26i-4：「理发改天，周五可以」和下面常看那一格同一天', async () => {
+it('r26i-4：「理发改天，周四可以」和下面常看那一格同一天', async () => {
   const t = Z((await text('2027-01-12T12:30', '#/today')).textContent);
-  expect(t).toContain('理发改天，周五可以');
-  expect(t).toMatch(/理发15日上吉/);
+  expect(t).toContain('理发改天，周四可以，周五更好');
+  expect(t).toMatch(/理发14日次吉/);
 }, 60_000);
 it('r24i-6：搜拜太岁看过二月的，首页接着看二月，不推立春前的', async () => {
   const t = Z((await text('2026-12-20T08:10', '#/today', { name: '我', birth: '1998-01-15', single: true }, { 'huangli.last.v1': { e: 'qifu', d: '2026-12-20', m: '2027-02' } })).textContent);

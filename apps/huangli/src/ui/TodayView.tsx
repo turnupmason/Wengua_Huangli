@@ -1056,10 +1056,7 @@ export function useSoon(date: string, ids: EventId[], from = 1, week = false): {
   // 装修让开放假和冲家里人的，也照那张卡（N24g-4：首页写 1月1日，点进去最近 1月14日）
   const zx = date >= today && ids.includes('zhuangxiu');
   const reno = useRemote(zx ? `ahead:${today}:${date}:zhuangxiu:false:${JSON.stringify(jia)}` : null, () => aheadDay(today, 'zhuangxiu', jia, date));
-  // 理发和首句「理发改天，周五可以」（goodDays.ts hairNext）、理发那页同一天（r26i-4：下面写周四 14日）
-  const ti = date >= today && ids.includes('titou'), cutFrom = addDays(date, from);
-  const cut = useRemote(ti ? `ahead:${today}:${cutFrom}:titou:false:${JSON.stringify(jia)}` : null, () => aheadDay(today, 'titou', jia, cutFrom));
-  const cardOf = (id: EventId) => (id === 'titou' && ti ? cut : id === 'banjia' && mv ? card : id === 'qiyue' && qy ? deal : id === 'zhuangxiu' && zx ? reno : undefined);
+  const cardOf = (id: EventId) => (id === 'banjia' && mv ? card : id === 'qiyue' && qy ? deal : id === 'zhuangxiu' && zx ? reno : undefined);
   return { at: (id) => { const c = cardOf(id); return c?.data && (id === 'banjia' || !yearEnd(id, c.data.d)) /* 这个月只剩除夕的，不推除夕签合同 */ ? c.data : c?.loading && !c.data ? undefined : !a.ok ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined); }, failed: !!far.error, eve: ((k) => { // 除夕就在这八天里的（32i-3：二月四日只说十四日，第二天就是上吉）
     const near = k === undefined || k < from ? [] : ids.filter((id) => eveOk(id, a.ok!.days[k].date, a.tierOn(id, k)));
     return near.length ? { d: a.ok!.days[k!].date, ids: near } : far.data?.key === key ? far.data!.eve : undefined;
