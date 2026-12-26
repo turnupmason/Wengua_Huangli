@@ -3,8 +3,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fieldHelp } from '../src/domain/fieldHelp';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadScore, tone as fieldHelp } from '../src/domain/fieldHelp';
 import { cleanShuns } from '../src/domain/shun';
 import { keepNote, readNotes } from '../src/services/doneNote';
 import { addGift, readGifts } from '../src/services/gifts';
@@ -18,6 +18,7 @@ const NOTES = ['给爷爷送饭', '记得带身份证', '跟老板谈涨工资',
 const NAMES = Object.values(JSON.parse(readFileSync('tests/fixtures/plain-names.json', 'utf8')) as Record<string, string[]>).flat();
 const tels = () => document.querySelectorAll('a[href^="tel:"]').length;
 
+beforeAll(async () => { await loadScore(); });
 beforeEach(() => { localStorage.clear(); Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(cleanup);
 

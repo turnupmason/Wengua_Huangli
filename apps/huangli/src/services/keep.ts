@@ -6,8 +6,10 @@
  */
 import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Part } from '../domain/keepList';
 import { ymd } from '../domain/almanacShared';
+import { homeDays } from './homePlan';
 import { CALENDAR_ONLY } from '../domain/flags';
-import { isGift } from './gifts';
+import { hushed, quietFamily } from './family';
+import { isGift, SOMEONE } from './gifts';
 import { fieldHelp } from '../domain/fieldHelp';
 import { isHeavy } from '../domain/qiuzhu';
 import type { Answer } from '../domain/after';
@@ -36,7 +38,7 @@ export const STORE_KEYS: Record<string, 'mine' | 'near' | 'device' | 'pro' | 'ca
   // 定好、办完以后顺手问的那一句（四周后剪发、哪天出成绩）问过了没有
   'huangli.nextask.v1': 'device', 'huangli.round.v1': 'near', 'huangli.sx': 'near' /* 从日历点进来带的属相，只记到关页 */,
   'huangli.jia.draft': 'near', 'huangli.last.v1': 'near', 'huangli.who:*': 'near', 'huangli.shareNote.*': 'near', 'huangli.often.nokid': 'near',
-  'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.wojia': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.guansha.last': 'near', 'huangli.suyao.last': 'near',
+  'huangli.toolTrial.last': 'near', 'huangli.toolRecent': 'near', 'huangli.lastShan': 'near', 'huangli.wojia': 'near', 'huangli.lingzheng': 'near', 'huangli.said': 'near', 'huangli.hushed.v1': 'near' /* 判过像求助的那几句的短码（domain/fieldHelp.ts） */, 'huangli.guansha.last': 'near', 'huangli.suyao.last': 'near',
   'huangli.pro.v1': 'pro',
   'huangli.keep.n': 'device', 'huangli.keep.saved': 'device', 'huangli.fs': 'device', 'huangli.start': 'device', 'huangli.noqr': 'device', 'huangli.sharelook': 'device', 'huangli.fankui': 'near', 'huangli.zt': 'device', 'huangli.holiday': 'device', 'huangli.where': 'device', 'huangli.where.event.v1': 'device', 'huangli.noSaveBirth': 'device', 'huangli.toolTrial': 'device', 'huangli.keep.told': 'device', 'huangli.dj.jian': 'device', 'huangli.askremind.v1': 'device', 'huangli.dailycal.v1': 'device', 'huangli.yuecal.v1': 'device', 'huangli.carried': 'device','huangli.askfamily.v1': 'device', 'huangli.askday.v1': 'device', 'huangli.shun.from': 'device', 'huangli.dev-account': 'device',
   'huangli.days.v2': 'cache', 'huangli.ziliao.v*': 'cache', 'huangli.month.v1': 'cache', 'huangli.often.v1': 'cache', 'huangli.event.v2': 'cache', 'huangli.leafz.v1': 'cache', 'huangli.digest.v1': 'cache', 'huangli.digest.v2': 'cache', 'huangli.digest.v3': 'cache', 'huangli.digest.v4': 'cache', 'huangli.digest.v5': 'cache', 'huangli.digest.v6': 'cache',
@@ -165,6 +167,7 @@ const jia: Kind = {
   },
 };
 
+const sos = (t: unknown) => (typeof t === 'string' && fieldHelp(t) ? t : undefined);
 const PICKED = 'huangli.picked.v1', INFO = 'huangli.picked.info.v1';
 /** 打的勾、怎么答的，本机按「叫法|日期」记；跟着自己定的那一天走，日课单定下的不算。 */
 const called = () => new Map<string, Coming>(comingDates('').flatMap((x) => (x.event ? [[`${x.event}|${x.date}`, x] as const] : [])));
@@ -192,7 +195,8 @@ const picked: Kind = {
       all[e] = [...new Set([...(all[e] ?? []).filter((x) => x !== d), ...(v === null ? [] : [d])])].sort();
       // t、s（定的时候的等级、按谁算的）各设备自己算，不传；叫法和按哪一套跟着走
       const { n, j } = (v ?? {}) as Row;
-      if (v === null) delete info[k]; else if (info[k] || n || j) info[k] = { ...(own(info[k]) ? info[k] : {}), n, j };
+      const was = (own(info[k]) ? info[k] : {}) as Row;
+      if (v === null) delete info[k]; else if (info[k] || n || j) info[k] = { ...was, n: n ?? sos(was.n), j: j ?? sos(was.j) }; // 原话没存上去的，回来的那份没有，不当成删了
     }
     const keep = Object.fromEntries(Object.entries(all).filter(([, ds]) => ds.length).map(([e, ds]) => [e, ds.length > 1 ? ds : ds[0]]));
     try { if (Object.keys(info).length || old) localStorage.setItem(INFO, JSON.stringify(info)); } catch { return false; }
@@ -257,12 +261,23 @@ export function healthOf(key: string): 'ok' | 'none' | 'bad' {
   if (!raws.length) return 'none';
   try { return own(JSON.parse(raws[0])) || Array.isArray(JSON.parse(raws[0])) ? 'ok' : 'bad'; } catch { return 'bad'; }
 }
-/** 不进账号的：替客户存的那套和它的日子，还有 homeOnly。 */
-const localOnly = (id: string, v: unknown) => { const { key, path } = parseId(id)!; return homeOnly(id) || (key === 'jia' ? isClient(path[0]) : key === 'picked' && isClient((v as { j?: string }).j)); };
+/** 像求助的原话只留在这台设备（D-0047 第 237 条）：存到账号的、存成文件又没勾「连原话」的，换成这一句或平常叫法。swapped 数换了几句。 */
+export const SAID = '一句话';
+let swapped = 0;
+const plain = (t: string, to: string, name?: boolean) => (t !== to && fieldHelp(t, name) ? (swapped++, to) : t);
+/** 家里的日子，编号里就是那句话：整条不带。 */
+const saidDay = (id: string) => { const { key, path } = parseId(id)!; return key === 'family' && hushed(path[0] as never, path[1]); };
+const muteItem = (id: string, v: unknown): unknown => {
+  if (parseId(id)!.key !== 'picked' || !own(v) || !(sos(v.n) || sos(v.j))) return v;
+  swapped++;
+  return Object.fromEntries(Object.entries(v).filter(([k, x]) => !((k === 'n' || k === 'j') && sos(x))));
+};
+/** 不进账号的：替客户存的那套和它的日子，像求助的那几天，还有 homeOnly。 */
+const localOnly = (id: string, v: unknown) => { const { key, path } = parseId(id)!; return homeOnly(id) || saidDay(id) || (key === 'jia' ? isClient(path[0]) : key === 'picked' && isClient((v as { j?: string }).j)); };
 /** 本机现在有的，全部（存成文件用）；给了 part 是能存到账号的那一份。 */
 export function readLocalItems(part?: Part): Vals {
   const out: Vals = new Map();
-  for (const [key, k] of Object.entries(KINDS)) if (healthOf(key) === 'ok') for (const [id, v] of k.read()) if (!part || (partOf(id) === part && !localOnly(id, v))) out.set(id, v);
+  for (const [key, k] of Object.entries(KINDS)) if (healthOf(key) === 'ok') for (const [id, v] of k.read()) if (!part) out.set(id, v); else if (partOf(id) === part && !localOnly(id, v)) out.set(id, muteItem(id, v));
   return out;
 }
 /** 改几条。哪一样存不进去（满了、坏了），名字放进返回的数组。 */
@@ -331,13 +346,30 @@ const MORE: Record<string, [string | ((v: any) => string), (v: unknown) => boole
 };
 /** 「记一下」的日子：日课单定稿顺手记的跟着日课单走，客户的不进这份文件。 */
 const KEPT = 'huangli.kept.v1';
-const isKept = (v: unknown) => own(v) && JSON.stringify(v).length <= 20000 && Object.entries(v).length > 0 && Object.entries(v).every(([g, xs]) => !/^(pro:|zuoqi$)/.test(g) && Array.isArray(xs) && xs.every((x) => own(x) && typeof x.name === 'string' && x.name.length <= 40 && day(x.date)));
+const isKept = (v: unknown) => own(v) && JSON.stringify(v).length <= 20000 && Object.entries(v).length > 0 && Object.entries(v).every(([g, xs]) => !/^(pro:|zuoqi$)/.test(g) && Array.isArray(xs) && xs.every((x) => own(x) && typeof x.name === 'string' && x.name.length <= 300 /* 求助的整句留着，不截 */ && day(x.date)));
 const ASK = 'huangli.nextask.v1';
 /** 丢了不心疼的：光有这几样不催人存、不算「又添了几样」。 */
 const LIGHT = new Set(['huangli.often', 'huangli.place', ASK]);
 const readMore = (k: string): unknown => { try { const v = json(k); if (k === ASK) return own(v) && v['工期'] !== undefined ? { 工期: v['工期'] } : null; if (k !== KEPT || !own(v)) return v; const mine = Object.entries(v).filter(([g]) => !/^(pro:|zuoqi$)/.test(g)); return mine.length ? Object.fromEntries(mine) : null; } catch { return null; } };
 /** 这一样叫什么；内容坏了叫不出名字的，照存、说「其他记下的」。 */
 const sayMore = (k: string, v: unknown) => { const t = MORE[k][0]; return typeof t === 'string' ? t : MORE[k][1](v) ? t(v) : '其他记下的'; };
+type Kept = Record<string, { name: string; date: string }[]>;
+const each = (v: unknown, f: (x: Row) => Row): Row => Object.fromEntries(Object.entries(v as Record<string, Row>).map(([k, x]) => [k, f(x)]));
+/** 这几样里有自己写的话。内容都验过才来。 */
+const MUTE: Record<string, (v: unknown) => unknown> = {
+  'huangli.shun.v1': (v) => each(v, (x) => (str(x.n) ? { ...x, n: plain(x.n, SAID) } : x)),
+  'huangli.gifts.v1': (v) => each(v, (x) => ({ ...x, who: plain(x.who as string, SOMEONE, true) })),
+  'huangli.ta.v1': (v) => ({ ...(v as Row), name: plain((v as { name: string }).name, 'TA', true) }),
+  [KEPT]: (v) => {
+    const { [QUIET]: quiet = [], ...rest } = v as Kept, hush = (xs: Kept[string]) => xs.map((x) => (x.name === SAID ? x : (swapped++, { name: SAID, date: x.date })));
+    const all = [...hush(quiet), ...hush(Object.values(rest).flat().filter((x) => fieldHelp(x.name)))];
+    const out = Object.fromEntries(Object.entries(rest).map(([g, xs]) => [g, xs.filter((x) => !fieldHelp(x.name))] as const).filter(([, xs]) => xs.length));
+    return all.length ? { ...out, [QUIET]: all } : out;
+  },
+};
+const mute = (k: string, v: unknown): unknown => MUTE[k]?.(v) ?? v;
+/** 「家里的日子」里以前存下的那几天，不带原话的文件里放在 QUIET 那一组。 */
+const saidDays = () => quietFamily().map((x) => ({ name: x.name, date: homeDays([x], ymd(new Date()))[0].date }));
 /** 有没有东西可存。 */
 export const hasMine = () => readLocalItems().size > 0 || Object.keys(MORE).some((k) => !LIGHT.has(k) && !!readMore(k));
 
@@ -349,11 +381,17 @@ export function mineLines(parts?: Part[]): string[] {
   const has = (v: unknown) => v !== null && (!kept.size || !own(v) || !bag(v) || Object.entries(v).some(([k, x]) => !kept.has(k) && (x as string).length > 0));
   return [...describe(items), ...Object.keys(MORE).filter((k) => has(readMore(k))).map((k) => sayMore(k, readMore(k)))];
 }
-export function exportAll(): string {
-  const items = [...readLocalItems()].filter(([id]) => parseId(id)!.key !== 'jia');
-  const more = Object.entries(MORE).flatMap(([k, [, ok]]) => { const v = readMore(k); return v !== null && ok(v) ? [[k, v]] : []; });
-  return JSON.stringify({ app: 'huangli', kind: 'keep', v: 1, at: ymd(new Date()), jia: JSON.parse(exportJia(loadStore())), items: Object.fromEntries(items), more: Object.fromEntries(more) }, null, 1);
+/** 存成文件的那一份。raw：连像求助的原话一起（用户自己勾了才带）。 */
+export function exportAll(raw = false): string {
+  swapped = 0;
+  const { sets } = loadStore(), days = raw ? [] : saidDays();
+  if (!raw) swapped += sets.reduce((n, x) => n + (x.said?.length ?? 0), 0);
+  const items = [...readLocalItems()].filter(([id]) => parseId(id)!.key !== 'jia' && (raw || !saidDay(id))).map(([id, v]) => [id, raw ? v : muteItem(id, v)] as const);
+  const more = Object.entries(MORE).flatMap(([k, [, ok]]) => { let v = readMore(k); if (k === KEPT && days.length) v = { ...(v as Kept | null), [QUIET]: [...((v as Kept | null)?.[QUIET] ?? []), ...days] }; return v !== null && ok(v) ? [[k, raw ? v : mute(k, v)]] : []; });
+  return JSON.stringify({ app: 'huangli', kind: 'keep', v: 1, at: ymd(new Date()), jia: JSON.parse(exportJia(loadStore(), { said: raw })), items: Object.fromEntries(items), more: Object.fromEntries(more) }, null, 1);
 }
+/** 有几句原话，不勾就不进文件。 */
+export const heldBack = (): number => { exportAll(); return swapped; };
 
 // ---------------------------------------------------------------- 上次哪天存的，之后又添了几样（N37-2：存过以后新记的忌日，换手机丢了没人说）
 const SAVED = 'huangli.keep.saved';
@@ -420,10 +458,22 @@ export function takeBack(f: KeepFile): { ok: boolean; notes: string[] } {
   notes.push(...describe([...add].filter(([id]) => now.has(id))).map((x) => `添了${x}`));
   const left = [...add].filter(([id]) => !now.has(id)).length;
   if (left) notes.push(`有 ${left} 条没放进来（${bad.length ? '存储满了，或原来的资料读不出来' : '这台已经放满'}）`);
-  for (const [k, v] of f.more) {
+  for (const [k, v0] of f.more) {
     const mine = readMore(k);
-    const both = k.endsWith('.v1') && k !== 'huangli.ta.v1' /* 一个人，不拼 */ && own(mine) ? { ...(v as Row), ...mine } : Array.isArray(mine) && Array.isArray(v) ? [...new Set([...mine, ...v])] : undefined; // 一条一条记的，添没有的（不写是什么事的那几件是一串叫法）
-    if (mine !== null && (!both || Object.keys(both).length === Object.keys(mine as Row).length)) continue;
+    let v = v0, quiet: Kept | undefined;
+    if (k === KEPT) { // 求助的那几天一条一条合：有原话的用原话，换过的「一句话」不再添一条
+      const { [QUIET]: q = [], ...rest } = v0 as Kept, own1 = (mine as Kept | null)?.[QUIET] ?? [], here = saidDays(), at = (xs: Kept[string]) => new Set(xs.filter((x) => x.name !== SAID).map((x) => x.date));
+      const said = at([...q, ...own1, ...here, ...Object.values((mine ?? {}) as Kept).flat().filter((x) => fieldHelp(x.name))]);
+      const days = [...own1, ...q.filter((x) => !own1.some((y) => y.name === x.name && y.date === x.date))].filter((x) => x.name !== SAID || !said.has(x.date));
+      v = { ...(mine as Kept | null), ...Object.fromEntries(Object.entries(rest).filter(([g]) => !(mine as Kept | null)?.[g])), ...(days.length ? { [QUIET]: days } : {}) };
+      if (JSON.stringify(v) === JSON.stringify(mine ?? {})) continue;
+      if (!days.length) delete (v as Kept)[QUIET];
+      if (!Object.keys(v as Row).length) continue;
+      quiet = v as Kept;
+    }
+    // 本机的为准；只有本机那句是换过的「一句话」、文件里带着原话的，才换回原话
+    const both = quiet ?? (k.endsWith('.v1') && k !== 'huangli.ta.v1' /* 一个人，不拼 */ && own(mine) ? { ...(v as Row), ...mine, ...(MUTE[k] ? Object.fromEntries(Object.entries(v as Row).filter(([d, x]) => mine[d] !== undefined && JSON.stringify((mute(k, { [d]: x }) as Row)[d]) === JSON.stringify(mine[d]))) : {}) } : Array.isArray(mine) && Array.isArray(v) ? [...new Set([...mine, ...v])] : undefined); // 一条一条记的，添没有的（不写是什么事的那几件是一串叫法）
+    if (mine !== null && (!both || (Object.keys(both).length === Object.keys(mine as Row).length && !Object.entries(both).some(([d, x]) => JSON.stringify(x) !== JSON.stringify((mine as Row)[d]))))) continue;
     try { localStorage.setItem(k, JSON.stringify(k === KEPT || k === ASK /* 只带了其中一部分的，添进原来那一袋 */ ? { ...(json(k) as Row | null), ...(both ?? (v as Row)) } : both ?? v)); notes.push(`添了${sayMore(k, v)}`); } catch { ok = false; notes.push(`${MORE[k][0]}没存进去`); }
   }
   window.dispatchEvent(new Event('storage'));

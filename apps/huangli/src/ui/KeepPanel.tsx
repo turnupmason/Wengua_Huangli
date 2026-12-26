@@ -9,7 +9,7 @@ import { CALENDAR_ONLY } from '../domain/flags';
 import type { Part } from '../domain/keepList';
 import { useAccount, type CloudUser } from '../services/accounts';
 import { carry } from '../services/carry';
-import { clearMine, describe, exportAll, hasMine, markSaved, mineLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
+import { clearMine, describe, exportAll, hasMine, heldBack, markSaved, mineLines, readKeepFile, readLocalItems, sinceSaved, takeBack, type KeepFile } from '../services/keep';
 import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved, useKeepState, type Cloud, type KeepState, type Trouble } from '../services/keepSync';
 import { hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
@@ -47,7 +47,7 @@ const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map
 // ---------------------------------------------------------------- 文件
 
 /** App 里名字不变：再存一回，「文件」里问要不要替换，一点就盖掉旧的（N37）。取消了的不算存过。 */
-export const saveAll = async () => { const ok = await saveFile(exportAll(), hasNativeBridge() ? '黄历资料.json' : `黄历资料-${ymd(new Date())}.json`); if (ok) markSaved(); return ok; };
+export const saveAll = async (raw = false) => { const ok = await saveFile(exportAll(raw), hasNativeBridge() ? '黄历资料.json' : `黄历资料-${ymd(new Date())}.json`); if (ok) markSaved(); return ok; };
 /** 换手机的：存完那份以后又在旧手机上记的，不能说成「没有新添的」（N37f-1：外婆的忌日没带过来，到日子不响）。 */
 const OLD_PHONE = '那天以后在旧的那台上记的不在里面；旧的那台还在，就在那边再存一份，拿新的那份来放。';
 /** 选完文件，「里面有……放进来」滚到屏里：原来在屏幕下面，以为已经拿回来了（08i-3）。 */
@@ -55,15 +55,18 @@ const showAsk = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'cente
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
-  const mine = mineLines(), saved = sinceSaved();
+  const mine = mineLines(), saved = sinceSaved(), held = heldBack();
+  const [raw, setRaw] = useState(false);
   // 「我的」里「看全部 19 个」比这里多：那边把照资料算出来的也数上了，写明，不叫人以为少存了（App-26）
   const today = ymd(new Date()), more = [familyAll(today).length > readFamily().length && '「我家」填的生日', followRows(today).some((x) => !x.reno) && '跟着来的日子（回门、续保这些）'].filter(Boolean);
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
       {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{more.length > 0 && <p className="remind-note">{tidy(`${more.join('、')}会自动算回来，不用另存。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {held > 0 && <><div className="remind-feeds"><label><input type="checkbox" checked={raw} onChange={() => setRaw(!raw)} />连原话一起存</label></div>
+        <p className="remind-note">{tidy(raw ? '文件里会有原话，谁拿到这个文件都看得到，自己收好。' : `你写过 ${held} 句像在说难处的话，原话只存在这台设备上，文件里写「一句话」。要带着走，就勾上。`)}</p></>}
       <div className="remind-acts keep-acts">
-        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `${homeIcon() ? '选「存储到“文件”」' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存在下载文件夹里' /* 电脑、手机浏览器都是直接下载，没有哪一项可选（34j-5） */}。文件叫「黄历资料」，换${homeIcon() || iosSafari() ? '手机' : '电脑、换手机'}、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll().then(onDone); }}>存一份</button>}
+        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `${homeIcon() ? '选「存储到“文件”」' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存在下载文件夹里' /* 电脑、手机浏览器都是直接下载，没有哪一项可选（34j-5） */}。文件叫「黄历资料」，换${homeIcon() || iosSafari() ? '手机' : '电脑、换手机'}、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll(raw).then(onDone); }}>存一份</button>}
         <label className="keep-file">拿回来
           <input type="file" aria-label="拿回来：选存过的文件" accept=".json,application/json" onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = '';
@@ -108,7 +111,7 @@ function SafariCard({ user }: { user: boolean }) {
     }, () => setLeft('all'));
   });
   const file = mine && left === 'all';
-  const also = [!CALENDAR_ONLY && left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
+  const also = [!CALENDAR_ONLY && left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', mine && !file && heldBack() > 0 && '像在说难处的原话不带过去，要的话在下面存成文件，勾上「连原话一起存」', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
   return (
     <section className="remind-card" id="safari">
       <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前存过，现在没了？')}</h2>
@@ -229,7 +232,7 @@ function AccountCard({ user }: { user: CloudUser }) {
         <summary>怎么存的、谁能看</summary>
         <p>{tidy('存在问卦•黄历自己的服务器上，传送和存放都加密，只用来还给你，不拿去分析，也不给别人。为了能还给你，服务器读得出来，所以不是「连我们也看不到」的那种加密。')}</p>
         <p>{tidy('定好的日子，连同准备的事打的勾、办完怎么答的，一起存。')}</p>
-        <p>{tidy(`日课单和客户资料永远不存${hasClientSets() ? '，「我家」里名字带「客户」的那套也不存' : ''}。过世的人的生日、坟的朝向、家里有没有孕妇、拜哪几位神，还有字号这些设置，只留在这台设备上。`)}</p>
+        <p>{tidy(`日课单和客户资料永远不存${hasClientSets() ? '，「我家」里名字带「客户」的那套也不存' : ''}。过世的人的生日、坟的朝向、家里有没有孕妇、拜哪几位神，还有字号这些设置，只留在这台设备上。写了像在说难处的话，原话也只留在这台设备上。`)}</p>
         <p>{tidy('删掉以后马上就取不到了；机房防故障的备份最多再留 30 天，到期自动没。注销账号会一起删，一年没有设备来存取过也会自动删。')}</p>
       </details>
     </section>
