@@ -32,10 +32,11 @@ async function check(browser, width, event = 'banjia') {
     const positions = [await top()];
     assert.equal(await first.locator('.alm-hol').count(), 1);
     confirm();
-    await p.locator('.alm-teaser.is-waiting').filter({ hasText: '正在查' }).waitFor();
+    const noKid = event === 'manyue'; // 没填孩子生日，没有哪天可看：先问生日，不摆等待卡
+    await (noKid ? p.waitForTimeout(800) : p.locator('.alm-teaser.is-waiting').filter({ hasText: '正在查' }).waitFor());
     positions.push(await top());
     results();
-    await p.locator('.alm-teaser:not(.is-waiting)').waitFor();
+    await (noKid ? p.waitForTimeout(800) : p.locator('.alm-teaser:not(.is-waiting)').waitFor());
     await p.evaluate(() => document.fonts.ready);
     positions.push(await top());
     assert(Math.max(...positions) - Math.min(...positions) < 1, JSON.stringify({ event, width, positions }));
