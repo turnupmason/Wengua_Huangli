@@ -194,6 +194,6 @@ export function askTodo(gong: string, q: string): string[] {
   const kind = askKindOf(q), t = toJian(q), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
   return [
     kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : kind === 'other' || kind === 'day' || (big && kind === 'do') ? '' : ASK_SAY[gong][kind][1],
-    /彩票|中奖|刮刮乐|麻将|打牌|扑克|斗地主/.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : '要紧的事，照实际情况拿主意。',
+    /彩票|中奖|刮刮乐|麻将|打牌|扑克|斗地主/.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : /股票|股市|炒股|基金|大盘|币圈|炒币|比特币|期货/.test(t) ? '涨跌谁也说不准，别照这一课去买卖。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : '要紧的事，照实际情况拿主意。',
   ].filter(Boolean);
 }

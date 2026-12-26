@@ -5,9 +5,9 @@ import { holidayDefault } from '../services/holidayRegion';
 import { tidy, tidyUser, tidyWords } from './tidy';
 
 /** 电话做成大按钮，一眼能按到（第三十三批：原来是几行带下划线的字）。样式写在这里：哪一页都用得到，又不进首屏样式。 */
-const btn = (main: boolean): CSSProperties => ({ display: 'flex', flex: main ? '1 1 100%' : '1 1 40%', boxSizing: 'border-box', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '4px 12px', border: '1px solid var(--zhu-bg)', borderRadius: 10, background: main ? 'var(--zhu-bg)' : 'none', color: main ? 'var(--on-zhu)' : 'var(--mo)', font: '600 var(--fs-md)/1.4 var(--sn)', textDecoration: 'none' });
+const btn = (main: boolean): CSSProperties => ({ display: 'flex', flex: main ? '1 1 100%' : '1 1 40%', boxSizing: 'border-box', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '4px 12px', border: '1px solid var(--zhu-bg)', borderRadius: 10, background: main ? 'var(--zhu-bg)' : 'none', color: main ? 'var(--on-zhu)' : 'var(--mo)', font: '600 var(--fs-md)/1.4 var(--sn)', textAlign: 'center', textDecoration: 'none' });
 
-export function CrisisHelp({ kind = 'life', lead = '', head }: { kind?: HelpKind; lead?: string; /** 先问一声的那种，换个开头 */ head?: string }) {
+export function CrisisHelp({ kind = 'life', lead = '', head }: { kind?: HelpKind | 'all'; lead?: string; /** 先问一声的那种，换个开头 */ head?: string }) {
   const t = crisisText(holidayDefault(), kind);
   return (
     <div className="alm-found" role="alert" style={{ gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
@@ -20,11 +20,11 @@ export function CrisisHelp({ kind = 'life', lead = '', head }: { kind?: HelpKind
 }
 /** 卡比那句问话长，换上来以后从头看起。写成固定的一个，重画时不会再滚。 */
 const toTop = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'start' });
-/** 说不准的先轻轻问一句（r28i-1）：选「人很难受」出求助的话，选另一样照常走。tel：话里带着很重的难受，热线先写一行小的。换了一句话要重新问，用的地方给 key。 */
-export function AskFirst({ said, other, onOther, tel }: { said: string; other: string; onOther: () => void; tel?: boolean }) {
+/** 说不准的先轻轻问一句（r28i-1）：选「人很难受」出求助的话，选另一样照常走。不管是哪种先问，热线都先写一行小的。换了一句话要重新问，用的地方给 key。 */
+export function AskFirst({ said, other, onOther }: { said: string; other: string; onOther: () => void }) {
   const [hard, setHard] = useState(false);
   if (hard) return <div ref={toTop} style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp head="别一个人扛着。" /></div>;
-  const line = tel ? crisisText(holidayDefault()).tel[0] : undefined;
+  const line = crisisText(holidayDefault()).tel[0];
   return (
     <div role="status" style={{ display: 'grid', gap: 10, margin: '12px 0' }}>
       <p style={{ margin: 0 }}><b>{tidyUser(`你说的「${said}」，是事情太多，还是人很难受？`)}</b></p>
@@ -32,7 +32,19 @@ export function AskFirst({ said, other, onOther, tel }: { said: string; other: s
         <button type="button" style={btn(false)} onClick={() => setHard(true)}>人很难受</button>
         <button type="button" style={btn(false)} onClick={onOther}><span>{other.split('，').map((x, i, a) => <span key={x} className="alm-nw">{i < a.length - 1 ? `${x}，` : x}</span>)}</span></button>
       </p>
-      {line && <p style={{ margin: 0 }}><small>{tidyWords('想找人说说话，可以打')}<a href={`tel:${line.tel}`} style={{ whiteSpace: 'nowrap' }}>{line.label} {line.tel}</a></small></p>}
+      <p style={{ margin: 0 }}><small>{line ? <>{tidyWords('想找人说说话，可以打')}<a href={`tel:${line.tel}`} style={{ whiteSpace: 'nowrap' }}>{line.label} {line.tel}</a></> : tidy('想找人说说话，可以打当地的心理援助热线。')}</small></p>
+    </div>
+  );
+}
+/** 认词总会漏：能随手写字、会回结论的四处，底下常年留这一行，写什么都在，不让人觉得是被判断出来的（r28i 第二轮）。 */
+export function HelpLine() {
+  const [on, setOn] = useState(false);
+  return (
+    <div className="no-print" style={{ margin: '12px 0' }}>
+      <button type="button" aria-expanded={on} onClick={() => setOn(!on)} style={{ minHeight: 44, padding: 0, border: 0, background: 'none', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textAlign: 'left', cursor: 'pointer' }}>
+        <span className="alm-nw">心里撑不住，</span><span className="alm-nw">或者正有危险：</span><span className="alm-nw" style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>找人帮忙</span><span aria-hidden="true"> {on ? '⌃' : '›'}</span>
+      </button>
+      {on && <CrisisHelp kind="all" />}
     </div>
   );
 }

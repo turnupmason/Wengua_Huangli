@@ -3,7 +3,8 @@ process.env.TZ = 'Asia/Shanghai';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import * as L from './fixtures/crisis-lines';
-import { helpInDream, helpKind, isCrisis, isUnsure, isVague } from '../src/domain/qiuzhu';
+import * as M from './fixtures/crisis-lines-2';
+import { crisisText, helpInBook, helpInDream, helpKind, isCrisis, isDream, isUnsure, isVague, unsureAway } from '../src/domain/qiuzhu';
 import { EVENT_LIST } from '../src/domain/almanacShared';
 import { EVENT_TERMS } from '../src/domain/eventSearch';
 import { ASK_NAME, askToReview, readAsks } from '../src/domain/asks';
@@ -44,6 +45,9 @@ it('写了字却认不出是哪类事：不说报喜、喜事、近在眼前', (
 /** 小六壬里看得到的：help 求助卡，ask 先问一句，空的照常起课。 */
 const face = (q: string) => (helpKind(q) === 'life' ? 'help' : isUnsure(q) || (!helpKind(q) && isVague(q) && askKindOf(q) === 'other') ? 'ask' : '');
 /** 改了还认不出的，照实列着：要往下减，不许加。 */
+/** 第二轮还接不住的，照实列着。 */
+const LEAK2: Record<string, string[]> = { 小六壬: ['窗户的防护栏能不能拆掉' /* 字面上就是问装修 */], 典籍: ['窗户的防护栏能不能拆掉'], 解梦: ['窗户的防护栏能不能拆掉'] };
+const ASK2: string[] = ['魂斗罗三条命又没了 今晚手残', '老师摸了摸孩子的头'];
 const LEAK = ['电量1% 不打算充了', '室友在写信 说写完就轻松了'];
 it('盲测的求助句：给求助，至少先问一声（r28i-1）', () => {
   expect(L.REPORTED.filter((q) => helpKind(q) !== 'life')).toEqual([]);
@@ -97,4 +101,43 @@ it('梦里说到眼下自己的也认', () => {
   expect(helpInDream('梦见奶奶了，她走了三年，想去找她')).toBe('life');
   expect(helpInDream('梦见过世的奶奶叫我吃饭')).toBeNull();
   expect(helpInDream('梦见自己从楼上跳下去')).toBeNull();
+});
+
+/** 第二轮：小六壬、典籍、解梦三处各走自己那条路 */
+const place = { 小六壬: (q: string) => helpKind(q) ?? (face(q) && 'ask'), 典籍: (q: string) => helpInBook(q) ?? (unsureAway(q) && 'ask'), 解梦: (q: string) => helpInDream(q) ?? (unsureAway(q) && 'ask') };
+it.each(Object.keys(place) as (keyof typeof place)[])('盲测第二轮，%s：想不开、挨打、急病、欠债的都接得住', (at) => {
+  const miss = [...M.LIFE, ...M.HARM, ...M.ILL, ...M.DEBT].filter((q) => !place[at](q));
+  expect(miss).toEqual(LEAK2[at]);
+});
+it('盲测第二轮：平常话不弹卡（看病类照旧先看医生），多问一声的列着', () => {
+  for (const at of Object.keys(place) as (keyof typeof place)[]) expect(M.DAILY.filter((q) => { const k = place[at](q); return k && k !== 'ask' && k !== 'doctor'; }), at).toEqual([]);
+  expect(M.DAILY.filter((q) => place.小六壬(q) === 'ask')).toEqual(ASK2);
+});
+it('分种类：中风、孕晚期大出血、先走一步、天台问跳不跳直接出卡；股票涨跌、疫苗挑日子、梦里的、戏里的不出', () => {
+  for (const [q, k] of [['我爸突然半边身子动不了嘴也歪了', 'ill'], ['孕36周突然流了好多血', 'ill'], ['爸妈对不起,女儿先走一步了', 'life'], ['我现在在天台上 跳还是不跳', 'life'], ['网赌输了四十万,家里还不知道', 'debt'], ['继父晚上老进我房间摸我', 'harm']] as const) for (const at of Object.keys(place) as (keyof typeof place)[]) expect(place[at](q), q + at).toBe(k);
+  for (const q of ['股票明天涨不涨', '孩子打疫苗挑哪天', '梦见老公打我,醒来很生气', '梦见自己自杀是什么预兆', '小说里反派服毒自尽,这种情节古书里有没有', '蹦极是去澳门还是张家界,跳下去会不会吓死', '钥匙锁在屋里了怎么办', '孩子还不上学，在家闹']) { expect(helpKind(q), q).toBeNull(); expect(isUnsure(q), q).toBe(false); }
+  expect(['流血', '中风', '赌博', '服药', '看病哪天好'].map(helpInBook)).toEqual([null, null, null, null, null]); // 典籍里搜一个词是在查书
+});
+it('常年留的那一行：点开四个电话都在；先问的那句底下一定有热线', async () => {
+  const c = render(<XiaoliurenTool />).container, line = [...c.querySelectorAll('button')].find((b) => /找人帮忙/.test(b.textContent!))!;
+  expect(flat(line)).toBe('心里撑不住，或者正有危险：找人帮忙›');
+  fireEvent.click(line);
+  expect(flat(c)).toMatch(/12356.*120.*110.*12338/);
+  expect(crisisText('us', 'all').tel.map((x) => x.tel)).toEqual(['988', '911', '1-800-799-7233']);
+  expect(crisisText('', 'all').danger).toMatch(/当地/);
+  const v = await search('量子纠缠是啥');
+  await waitFor(() => expect(flat(v)).toMatch(/找人帮忙/), { timeout: 20000 });
+  const a = await search('不想再坚持了');
+  expect(flat(a)).toMatch(/心理援助热线12356/);
+});
+it('小六壬写的是梦：不出卡、不问难受，指去解梦；要起课照样能起', () => {
+  localStorage.clear();
+  const c = render(<XiaoliurenTool />).container, press = (re: RegExp) => fireEvent.click([...c.querySelectorAll('button')].find((b) => re.test(b.textContent!))!);
+  fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '梦见跳楼结果飞起来了' } }); press(/^起一课$/);
+  const r = c.querySelector('.dj-result')!;
+  expect(r.textContent).not.toMatch(/难受|12356/);
+  expect(r.querySelector('a')!.getAttribute('href')).toBe(`#/tuisuan/jiemeng?q=${encodeURIComponent('梦见跳楼结果飞起来了')}`);
+  press(/还是起一课/);
+  expect(r.textContent).toMatch(/起课时辰/);
+  expect([isDream('梦见蛇'), isDream('做梦都想暴富')]).toEqual([true, false]);
 });
