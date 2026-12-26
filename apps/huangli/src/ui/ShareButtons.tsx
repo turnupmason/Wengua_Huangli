@@ -90,13 +90,13 @@ export function SharePreview() {
 /** disabled：要分享的内容还没取到（第五轮 M-18：断网时今日页没数据，按钮仍可按）。image：画好的 PNG 文件。 */
 /** quick：日期卡里那个「分享 ›」，只有一个字样，点了直接出图（第十轮复测 p38-9：原来只是滚下去，还要再点一次）。 */
 export function ShareButtons({ image, text, link, disabled, quick }: { quick?: string; image?: () => Promise<File | null>; text: () => string | Promise<string>; link?: () => Promise<string>; disabled?: boolean }) {
-  // 同一句提示再次出现，也从这次操作重新计时。
   const [notice, setNotice] = useState<{ text: string } | null>(null);
   const flash = (text: string) => setNotice({ text });
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 3500);
-    return () => clearTimeout(timer);
+    const off = () => setNotice(null); // 不自己收：过几秒一收，下面整块往上跳一行，正要点就点错。再点一次、去了别处才收
+    addEventListener('hashchange', off);
+    return () => removeEventListener('hashchange', off);
   }, [notice]);
   // 画图要等字体，按钮先写「正在生成…」，免得以为没点上
   const [busy, setBusy] = useState(false);

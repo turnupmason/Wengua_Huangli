@@ -360,8 +360,6 @@ function revealHoliday(button: HTMLButtonElement | null) {
 /** 地址里的参数（分享快照、越界的月份）：只在打开页面时读一次。 */
 const hashParam = (k: string) => (typeof location === 'undefined' ? null : new URLSearchParams(location.hash.split('?')[1] ?? '').get(k));
 
-/** 刚定下那一句：写在盖了章的卡里。 */
-const SET_SAY = /^[定换加]好了，/;
 export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: { entitlement: EntitlementState; onRetryEntitlement: () => void; initial: PickRoute; onRoute: (r: PickRoute) => void }) {
   const { day: todayStr, h: hourNow } = nowClock();
   const [month, setMonth] = useState(initial.month);
@@ -1368,7 +1366,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     const say1 = (d: Judged) => ((w) => `${md(d.date).replace(/（.*$/, '')}从「${tierOf(was.days.get(d.date)!)}」变成${word(d)}${w ? `，因为${w.replace(/，[升降]了一等$/, '')}` : ''}`)(noHourDay(d) && isGood(d) ? '' : moveWhy(d));
     return moved.length ? `${moved.slice(0, 2).map(say1).join('；')}${moved.length > 2 ? `；另有 ${moved.length - 2} 天也变了，看月历上的箭头` : ''}` : '';
   };
-  useEffect(() => setToast((t) => (SET_SAY.test(t) ? '' : t)), [selected]); // 看别的日子去了，那句「定好了」跟着收
+  // 不过几秒自己收：一收，下面整块往上跳一行，手正要点就点错。看别的日子去了才收；重新算完自己换到最好那天的不算
+  const toastAt = useRef(0);
+  useEffect(() => { if (performance.now() - toastAt.current > 1500) setToast(''); }, [selected, month]);
   const notify = (msg: string) => {
     pending.current = msg;
     setTick((t) => t + 1);
@@ -1380,16 +1380,12 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       return;
     }
     if (!eventReady) return;
+    toastAt.current = performance.now();
     setToast(pending.current.replace('相合的日子更好，相冲、不合的差一些，往下看', jiaDiff() || '这个月能办的日子没有变'));
     // 保存「我家」后焦点落到结果那一句（第四轮 L-24：焦点掉到 body）
     if (pending.current.includes('重新算好（相合')) requestAnimationFrame(() => document.querySelector<HTMLElement>('.alm-calnote')?.focus());
     pending.current = null;
   }, [tick, eventReady, eventKey, marking, member, waitingMember]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!toast || (calm && SET_SAY.test(toast)) /* 写在盖了章的卡里的，不自己收：一收，下面的钮往上挪一行，手正要点就点错 */) return;
-    const t = setTimeout(() => setToast(''), /变成/.test(toast) ? 20000 : 4000);
-    return () => clearTimeout(t);
-  }, [toast, calm]);
 
   const pick = (id: EventId | 'all', q?: string, word?: string) => {
     const s = keepSaid(id, q, word);
@@ -1845,7 +1841,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   /** 已定的：等级、几部书怎么说收起来，想看再点开。 */
   const swapWait = askDay && swapOld?.date === selected; // 考试点了「换一天」、新的日子还没填
   const noSwap = swapOld && <button type="button" onClick={() => { goDate(swapOld.date); setSwapping(''); setAgain(''); setAwayAt(''); toFixed(); }}>不换了</button>;
-  const pinSay = calm && !fromCal && !finHere && SET_SAY.test(toast) ? toast : ''; // 盖了章的那张卡里说，不另起一条绿的
+  const pinSay = calm && !fromCal && !finHere && /^[定换加]好了，/.test(toast) ? toast : ''; // 盖了章的那张卡里说，不另起一条绿的
   const inBooks = (x: ReactNode) => (settled || plain ? <details className="alm-infoline pick-fixed-books" open={why1 || undefined}><summary><span>这天书上怎么说</span></summary>{x}</details> : x);
   // 忌日那天进祭祀、扫墓页：日子是定的，底下那颗也不摆（和 PickThis 同一句话认，N26f-4）
   // 家里记了忌日的：认它的那一块先取好，点到哪天当场知道，不先画一遍普通页再换成专页（D-0047 第 89 条）
