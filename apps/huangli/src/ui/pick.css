@@ -394,7 +394,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-layout-m { display: none; }
 @media (max-width: 680px) {
   .app .alm-calhead .pick-layout { display: none; }
-  .app .pick-layout-m { display: block; float: right; margin: 6px 0 0 8px; }
+  .app .pick-layout-m { display: block; float: right; margin: 6px -6px 0 8px; /* 右边和上面「今天」对齐（r08i-P2） */ }
   .app .pick-layout-m ~ .alm-calnote { margin-top: 15px; }
   .app .pick-layout-m .pick-layout { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: none; cursor: pointer; }
 }
@@ -676,6 +676,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 「到时提醒我」和「放进手机日历」之间留缝（r11-B11） */
 .app .alm-rank.is-folds { gap: 0; padding-block: 2px; }
 .app .leaf-wayout.is-tight button { margin: -11px 0; }
+.app .leaf-wayout.leaf-gen { padding: 0; font: var(--fs-sm)/1.6 var(--sn); }
 .app .leaf-wayout > .wayout-note { display: block; font-weight: 400; }
 .app .alm-couple > .alm-why-note { grid-column: 1 / -1; margin: 0; }
 .app .pick-sum .alm-least { font-size: var(--fs-sm); }
@@ -683,5 +684,5 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-year[open] > .alm-year-wk { margin-top: 10px; }
 /* 选日子卡底下那排小字链接：原来写在 next.css，没点开过「接下来」的人看到的是另一个样（e2e/css-order.cjs） */
 .app :is(.pick-this, .pick-fixed) > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
-@media (max-width: 480px) { .app .pick-fixed > .pick-small:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: minmax(0, max-content) max-content; justify-items: start; gap: 0 24px; } } /* 四个的两个一行，「取消定日」不单掉一行（10i-P2） */
+@media (max-width: 480px) { html:not([data-fs='3']) .app :is(.pick-this, .pick-fixed) > .pick-small:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: minmax(0, max-content) max-content; justify-items: start; gap: 0 24px; } } /* 四个的两个一行，「取消定日」不单掉一行（10i-P2） */
 .app :is(.pick-this, .pick-fixed) > .pick-small :is(a, button) { display: inline-flex; white-space: normal; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }

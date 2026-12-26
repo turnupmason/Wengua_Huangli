@@ -255,6 +255,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   const narrow = useNarrow();
   const { data: raw, error, retry } = useLeaf(date);
   const netShow = useNetOnce(error, 3), local = useRemote(error ? 'offlineMonth' : null, () => import('../domain/offlineMonth')).data;
+  let nextPut = false; // 「就定这天」那段已放在头一句底下
   const [gzWhy, setGzWhy] = useState(false); // 干支、黄道、建日是什么（2026-12-16 小白通读）
   const [tagWhy, setTagWhy] = useState(false);
   const [sumWhy, setSumWhy] = useState(() => /[?&]why=1/.test(location.hash) /* 锁屏上那一问点进来的 */); // 今日页首屏那一句的「为什么」
@@ -538,8 +539,17 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 const go = (!good || (jt === '平' && ELSE_FOLD.has(event))) && !!goAnyway(event, '', goName); // D-0039：照常去的，不再接「小事也都不宜」这类通用说法（r32-10）
                 const showGeneral = !go && event !== 'qiuyi' /* 看病的人不看「受死」这类字眼（r10-1） */ && !(foldYiji && ZANG_LEAF.has(event));
                 const jl = jielingOf(event, jd, f);
-                if (rest) return <p className="leaf-sum is-mid"><b className="leaf-jieling">{tidy('先养着，问过医院再说。')}</b><small>{tidyUser(`${rest}；按黄历，这天「${ev}」是「${tier}」，养好再挑也不迟。`)}</small></p>;
-                return (
+                if (rest) return <p className="leaf-sum is-mid"><b className="leaf-jieling">{tidy('先养着，问过医院再说。')}</b><small>{tidyUser(`${rest}；按黄历，这天「${ev}」是「${tier}」，养好再挑。`)}</small></p>;
+                const gen = showGeneral && (!good && s.text.startsWith('总的来说：吉利的一天，')
+                    ? <>{tidyUser(`别的事：${s.text.slice('总的来说：吉利的一天，'.length)}`)}</>
+                    : good && meLead.test(s.text)
+                    /* 补做2（k19-B5）：这件事可以办、冲主事的人那句是按家里人说的——不再冠「通用说法」「没有特别宜××办的事」，和上面的「上吉」打架 */
+                    ? <>{tidyUser(`别的事：${s.text.replace(meLead, '$1冲$2，别的大事另挑日子；')}`)}</>
+                    : <>{tidyUser(`${clash && !jl ? `通用说法（不论办什么事，「${ev}」看上面那句）：` /* 补做2（v9-T3）：先说是不论办什么事的，免费用户不当成第二个结论 */ : '通用说法：'}${(ZANG_LEAF.has(event) ? noShousi : (t: string) => noZang(noShousi(t)))(s.text).replace(/^总的来说：/, '').replace(/，不过[^；。]*这天还能办/, BIG_IDS.includes(event as EventId) ? '$&' : '')}`) /* 第八轮第二轮 z8：选了理发这类事，通用说法不扯「签约这天还能办」；走查 2026-12-20：句尾不剩两字 */}</>);
+                // 好日子：先说行不行，紧跟着「就定这天」，通用那句放钮的下面（12i-P2：说明把钮挤出屏）
+                const under = good && !jl && !!gen && !!wayOut;
+                if (under) nextPut = true;
+                return (<>
                   <p className={`leaf-sum ${jt === '平' ? 'is-flat' : good ? 'is-yi' : jl || goAnyway(event, '', goName) ? '' : 'is-ji'}`}>{/* fix14 K12 补（k23）：节令、做七当天第一句照常办，不配红色凶 */}
                     {/* 第五轮 F-02、D-0022 第 8 点：清明、冬至、初一十五按节令办的，第一句就是「按节令办，不必另择」，等级照存、不说「另挑日子」 */}
                     {jl ? (
@@ -560,19 +570,15 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                       {!jd && sanniangSay(f.lunarLabel, event)}
                       {!jd && event === 'all' && '各书怎么说、哪个时辰好，会员可看。' /* 选日子页下面「这一天的依据」已说 */}
                       {/* 2026-12-17 第七批：只说一次——通用说法照列，和这件事的等级不同时补半句；不再「以上面的…为准」「下表只列…」「没有单列」绕三遍 */}
-                      {showGeneral && (!good && s.text.startsWith('总的来说：吉利的一天，')
-                        ? <>{tidyUser(`别的事：${s.text.slice('总的来说：吉利的一天，'.length)}`)}</>
-                        : good && meLead.test(s.text)
-                        /* 补做2（k19-B5）：这件事可以办、冲主事的人那句是按家里人说的——不再冠「通用说法」「没有特别宜××办的事」，和上面的「上吉」打架 */
-                        ? <>{tidyUser(`别的事：${s.text.replace(meLead, '$1冲$2，别的大事另挑日子；')}`)}</>
-                        : <>{tidyUser(`${clash && !jl ? `通用说法（不论办什么事，「${ev}」看上面那句）：` /* 补做2（v9-T3）：先说是不论办什么事的，免费用户不当成第二个结论 */ : '通用说法：'}${(ZANG_LEAF.has(event) ? noShousi : (t: string) => noZang(noShousi(t)))(s.text).replace(/^总的来说：/, '').replace(/，不过[^；。]*这天还能办/, BIG_IDS.includes(event as EventId) ? '$&' : '')}`) /* 第八轮第二轮 z8：选了理发这类事，通用说法不扯「签约这天还能办」；走查 2026-12-20：句尾不剩两字 */}</>)}
+                      {!under && gen}
                       {/* 第四轮 A-16：宜栏里有这件事却不宜，要说以上面为准 */}
                       {!good && !go && yiList.includes(ev) ? `下面通用的宜栏里列了「${ev}」，但${by}不宜，照这一句。` : ''}
                       {/* 第五轮 A-35：装修的好日子，忌栏里的「彩画装饰」「泥壁粉刷」是单做那一道工序的另一件事 */}
                       {good && event === 'zhuangxiu' && f.ji.some((x) => x === '彩画装饰' || x === '泥壁粉刷') ? `忌栏里的${f.ji.filter((x) => x === '彩画装饰' || x === '泥壁粉刷').map((x) => `「${x}」`).join('')}是单做那一道工序的另一件事，不改室内装修的结论。` : ''}
                     </small>
                   </p>
-                );
+                  {under && <>{wayOut}<p className="leaf-wayout leaf-gen">{gen}</p></>}
+                </>);
               }
               // 第十一轮 r01-9、r39-1：今日页先说能做的小事，否定只说一次；整句收进「为什么」
               // home：忌日、定好的日子、月子先说（homeSay.ts，和提醒、小组件同一句）；这时点开看的是「今天日子怎样」，不叫「为什么」
@@ -604,7 +610,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                 </p>
               );
             })()}
-            {wayOut}
+            {!nextPut && wayOut}
             {!brief && event !== 'all' && !(judged && noHourDay(judged) && judged.cautions.some((c) => /能用.*才交/.test(c))) /* 下面结论里已写完整的，不说第二遍 */ && jjLines}
             {brief && !(due && dueHit.length) && !(fam.length > 0 && day === '今天' && nowClock().h >= 17 && dueOn(homeNow(date), new Date(Date.parse(`${date}T00:00:00Z`) + 864e5).toISOString().slice(0, 10))) /* 明天有定好的事，前一晚不拿「冲」吓人（r08-N3） */ && <ChongTop dup={/今天冲你/.test(said?.say ?? '') || (fam.length === 1 && (said?.say ?? '').includes(`今天冲${fam[0].name}`)) /* r15-N9 */} f={f} day={day} fam={fam} me={tiers ? meHit : undefined} onJia={onJia} onAsk={onAsk} />}
             {after}

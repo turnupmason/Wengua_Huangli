@@ -345,7 +345,7 @@ const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).fl
   const pad = lead(i + 1) && <span key="p" className="zw zh" />; // 补的半格跟在前一块里面：前一块不拆行又差不多占满一行时（320 宽超大字），半格单放会掉到下一行行首，括号就不顶边了
   // 长的一块（「平常办事挑辰时、巳时、未时」13 个字）原样放，会折成「未｜时」：时辰名连后面的顿号各自不拆
   const long = (s: string) => s.split(/([子丑寅卯辰巳午未申酉戌亥]{1,4}时[、，；]?)/).map((t, j) => (j % 2 ? <span key={j} className="alm-nw">{t}</span> : <Fragment key={j}>{squeeze(t)}</Fragment>));
-  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{l}{squeeze(body)}{pad}</span> : tuck([l, ...long(body), pad])}</Fragment>;
+  return <Fragment key={`${k}-${i}`}>{p.length <= 12 && p[0] === '：' ? <>：<span className="alm-nw">{squeeze(p.slice(1))}{pad}</span></> /* 冒号不能折到行首，整块不拆就伸出右边（320 宽超大字） */ : p.length <= 12 ? <span className="alm-nw">{l}{squeeze(body)}{pad}</span> : tuck([l, ...long(body), pad])}</Fragment>;
 });
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
@@ -746,7 +746,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {/* 字放大时日期、星期折成两行，不截字（第三轮 L-01） */}
           <label className="today-date" onClick={(e) => (e.currentTarget.querySelector('input') as (HTMLInputElement & { showPicker?: () => void }) | null)?.showPicker?.()}>
             {/* 翻到明天写「明天」（第四轮 H-23）；今年的日子不写年份，「今天」按钮不把一行挤成两行（L-21） */}
-            <span aria-hidden="true">{[relative, ...cnDay(date, date.slice(0, 4) === today.slice(0, 4))].filter(Boolean).map((t, i, xs) => (i === xs.length - 1 ? <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}<i className="today-caret"> ▾</i>{/* 第十一轮 r36-5：看得出能点开换日子；和星期连着，不单独掉一行（r14-N） */}</span> : <Fragment key={t}>{t[4] === '年' && <small className="today-y">{t.slice(0, 5)}</small> /* 别的年份：年小字在上，几号周几照旧一行，下面不跟着跳（r24h-P5） */}<span>{t[4] === '年' ? t.slice(5) : t}</span></Fragment>))}</span>
+            <span aria-hidden="true">{[differentDay && date === clock.day ? cityName(chosenZone()!) /* 「北京 12月24日 周四」一行放得下；右边写着「回伦敦今天」（r08h-P4） */ : relative, ...cnDay(date, date.slice(0, 4) === today.slice(0, 4))].filter(Boolean).map((t, i, xs) => (i === xs.length - 1 ? <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}<i className="today-caret"> ▾</i>{/* 第十一轮 r36-5：看得出能点开换日子；和星期连着，不单独掉一行（r14-N） */}</span> : <Fragment key={t}>{t[4] === '年' && <small className="today-y">{t.slice(0, 5)}</small> /* 别的年份：年小字在上，几号周几照旧一行，下面不跟着跳（r24h-P5） */}<span>{t[4] === '年' ? t.slice(5) : t}</span></Fragment>))}</span>
             {/* 第六轮 H-37：手输 2100-01-01 这类越界日期，浏览器把值判为无效（不触发或给空），也要提示 */}
             <input type="date" aria-label="选择日期" value={date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => (e.target.value ? go(e.target.value) : e.target.validity.badInput || e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow ? setNote(RANGE) : undefined)} onBlur={(e) => { if (e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow || e.target.validity.badInput) setNote(RANGE); }} />
           </label>

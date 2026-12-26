@@ -17,6 +17,8 @@ import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf } from '../domain/famil
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
 import { lastNote, SEEN } from '../services/doneNote';
+import { sendWords } from '../domain/shareDelivery';
+import { PAIR, sentTicks, tickHash } from '../domain/tickLink';
 import { SeenNote } from './DoneSheet';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
@@ -68,12 +70,16 @@ export const LunarMd = ({ m, d, set }: { m: string; d: string; set: (m: string, 
 export function PrepList({ name, event, date, today, brief, onTick, back }: { /** 还没定，倒着排：每段写最晚哪天 */ back?: boolean; name: string; event?: EventId; date: string; today: string; brief?: boolean; onTick?: () => void }) {
   const p = prepOf(name, event);
   const [done, setDone] = useState(() => ticked({ name, date }));
+  const [told, setTold] = useState('');
   const n = daysTo(date, today);
   const here = p && (stageAt(p, n) ?? stagesOf(p)[0]); // 还早的，点开也看得到头一段要备什么（r11f-4）
   if (!p || (brief && !here) || (n === 0 && nowClock().h >= 18) /* 当天晚上，该办的早办了（r24d-4） */) return null;
   if (n === 0) p.eve = p.eve.filter((t) => !/早点睡|早点休息/.test(t)); // 当天早上不说早点睡（N29d-3）
   const redo = redoTicks({ name, date }, done), last = lastNote({ name, event, date }, today); // 上回查出来多少（10i-3）
-  const flip = (t: string) => { const next = done.includes(t) ? done.filter((x) => x !== t) : [...done, t]; setDone(next); setTicked({ name, date }, next); onTick?.(); };
+  const put = (next: string[]) => { setDone(next); setTicked({ name, date }, next); onTick?.(); };
+  const flip = (t: string) => put(done.includes(t) ? done.filter((x) => x !== t) : [...done, t]);
+  // 婚礼、订婚：勾好的能发给另一半，点开合到那边（r12i）
+  const pair = !brief && !back && !!event && PAIR.has(event), all = stagesOf(p).flatMap(([, xs]) => xs), mine = all.filter((t) => done.includes(t)), got = pair ? sentTicks(event, date, all).filter((t) => !done.includes(t)) : [];
   const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
   // 已经过了那个时候的写「尽快办」（p16-L4：还剩 31 天，写着「提前一个半月」）
   const late = ([h, xs, at]: ReturnType<typeof stagesOf>[number]) => [/^提前/.test(h) && n < at - 7 ? '尽快办' : h, xs] as const;
@@ -81,12 +87,14 @@ export function PrepList({ name, event, date, today, brief, onTick, back }: { /*
   const far = n > 7 ? stagesOf(p).slice(0, -2).map(late).reduce<(readonly [string, readonly string[]])[]>((a, [h, xs]) => (a.at(-1)?.[0] === h ? [...a.slice(0, -1), [h, [...a.at(-1)![1], ...xs]]] : [...a, [h, xs]]), []) : [];
   return (
     <>{!brief && redo && <p role="status">{tidy(`从 ${dayOf(redo[0], today)} 改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
+    {got.length > 0 && <><p role="status">{tidy(`对方勾好了 ${got.length} 样：${got.join('；')}。`)}</p><div className="home-acts"><button type="button" onClick={() => put([...done, ...got])}>我这边也勾上</button></div></>}
     {last && <p>{tidyUser(`上回 ${mdOf(last.x.date)}：${last.t.replace(/[。，]$/, '')}。`)}</p>}
     <div className="next-prep">
       {(back ? backPlan(p, date, today) : n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
         <div key={i}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}</span></label>)}</div>
       ))}
-    </div></>
+    </div>
+    {pair && mine.length > 0 && <><div className="home-acts"><button type="button" onClick={() => void sendWords(`${name} ${when(date, today)}，要准备的我勾好了 ${mine.length} 样：${mine.join('；')}。\n点开能合到你那边的单子上：\n${shareBase()}${tickHash(event!, date, mine)}`).then(setTold)}>{withGo(`把勾好的 ${mine.length} 样发给另一半`)}</button></div>{told && <p role="status"><small>{tidy(told)}</small></p>}</>}</>
   );
 }
 

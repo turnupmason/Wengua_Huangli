@@ -58,6 +58,7 @@ import { answerOf, calFrom, eventState, healing, heldDates, slowHold, fixDay, ju
 import { comingDates, daysTo, inCal, markCal, markTold, setLastMonth, toldAt, type Coming } from '../services/picked';
 import { whyOf } from '../services/pickedCheck';
 import { toldOf, toldSay } from '../domain/told';
+import { keepSent, sentOn } from '../domain/tickLink';
 import { cardBase, cardRows, cardTitle, cutBefore, laterDay, nearBetter, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName, leftSay } from '../domain/countdown';
 import { LocalSay, PickSum } from './PickSum';
@@ -381,6 +382,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [event, setEvent] = useState<EventId | 'all'>(initial.event);
   // 分享来的结论（第三轮 E-01）：打开分享链接先看到分享时的结论，免费、没登录也看得到
   const [gotLink] = useState(() => {
+    keepSent(location.hash); // 另一半发来的「勾好的几样」（r12i）
     const v = hashParam('v');
     const T = ['上吉', '次吉', '平', '凶', '大凶'];
     const v0 = hashParam('v0');
@@ -1620,7 +1622,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 签约、过户、报到：上班时间没有好钟点的，挑的时候就说（r31h-3）
   const offKey = offWo && !exam && selected && selected >= todayStr && !snap && /平|吉/.test(pickedTier ?? '') ? `offhr:${selected}:${event}:${zhuKey(zhu)}` : null;
   const offR = useRemote(offKey, () => fetchHour(selected!, { e: event as EventId, couple, zhu })), offSay = offKey && offR.dataKey === offKey && offR.data?.startsWith('上班时间没有') ? offR.data : '';
-  const leafNext = <>{offSay && <p className="leaf-wayout">{tidy(`${offSay}。`)}</p>}{noPick && event === 'all' && <p className="leaf-wayout">{tidy('生孩子、备孕不看这个：听医生安排，这天的吉凶不用管。')}</p>}{certSay && <p className="leaf-wayout">{tidy(certSay)}</p>}{inYear && <p className="leaf-wayout">{tidy(inYear)}</p>}{leafNext0}{rough && <p className="leaf-wayout is-tight">{tidy('只按生肖粗看，等级和钟点都可能变。先填两人的出生年再定：')}<button type="button" className="dj-inline" onClick={toBorn}>去填<span className="go" aria-hidden="true"> ›</span></button></p>}{badAnyway && !(selected === todayStr && goneToday(event, {}, hourNow)) /* 今天已经晚了，不再说「就定这天」（N03-2） */ && <p className="leaf-wayout">{tidy(`日子改不了的，就定这天${hourOfDay && !goHour ? `，${zang ? hourOfDay.replace('钟点', '时辰') : hourOfDay}` : ''}。`)}</p>}{!askDay && pickRow /* 考试、面试的在最上面那张卡里 */}</>;
+  const leafNext = <>{offSay && <p className="leaf-wayout">{tidy(`${offSay}。`)}</p>}{noPick && event === 'all' && <p className="leaf-wayout">{tidy('生孩子、备孕不看这个：听医生安排，这天的吉凶不用管。')}</p>}{certSay && <p className="leaf-wayout">{tidy(certSay)}</p>}{inYear && <p className="leaf-wayout">{tidy(inYear)}</p>}{leafNext0}{rough && <p className="leaf-wayout is-tight">{tidy('只按生肖粗看，等级和钟点都可能变。先填两人的出生年再定：')}<button type="button" className="dj-inline" onClick={toBorn}>去填<span className="go" aria-hidden="true"> ›</span></button></p>}{badAnyway && !resting && !(selected === todayStr && goneToday(event, {}, hourNow)) /* 今天已经晚了，不再说「就定这天」（N03-2） */ && <p className="leaf-wayout">{tidy(`日子改不了的，就定这天${hourOfDay && !goHour ? `，${zang ? hourOfDay.replace('钟点', '时辰') : hourOfDay}` : ''}。`)}</p>}{!askDay && pickRow /* 考试、面试的在最上面那张卡里 */}</>;
   /** 分享卡「回到分享的那天」：换回分享的事项和日子，算好后滚到那天的详情；新人、长辈没改的，地址也换回原链接。 */
   const backToSnap = () => {
     if (!snap) return;
@@ -2236,7 +2238,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {theirs && [[toldSay({ ...theirs, hour: '' })], [toldSay({ ...theirs, tier: '', by: '' }, workOffset(selected!)), amLocal(event, evL, theirs.hour)]].map((xs, i) => xs.some(Boolean) && <p key={i}><b>{tidy(xs.filter(Boolean).map((x) => `${x}。`).join(''))}</b></p>) /* 等级、钟点各起一行：钟点那块不断开，接在后面右边空一大截（12i-P1） */}
             {snapState === 'bad' && <p role="alert">{tidy('这条链接里的等级、钟点没通过核对，先不写。请发给你的人再发一次完整的。')}</p>}
             {theirs && !given && pickedTier && pickedTier !== theirs.tier && <p>{tidy('你这里填的生日和对方的不一样，下面书上怎么说会有出入；定好的日子照旧。')}</p>}
-            <p>{tidy(swapHere ? `发给你的人改定了这天。你这里记的还是${nearMd(fixedDays[0])}，点一下就换过来。` : '发给你的人已经定了这天。你也想记着的，点「就定这天」，这里也替你倒数。')}</p>
+            <p>{tidy(swapHere ? `发给你的人改定了这天。你这里记的还是${nearMd(fixedDays[0])}，点一下就换过来。` : '发给你的人已经定了这天。你也想记着的，点「就定这天」，这里也替你倒数' + (sentOn(event, selected!) ? '，对方勾好的那张单子也在' : '') + '。')}</p>
             <div className="pick-this"><button type="button" className="pick-main" onClick={() => fixThis(evL, true)}>{swapHere ? '换成这天' : '就定这天'}</button></div>
           </section>
         )}

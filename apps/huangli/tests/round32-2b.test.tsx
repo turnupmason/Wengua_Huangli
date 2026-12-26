@@ -84,8 +84,8 @@ describe('和对象、自己定的大事', () => {
   it('看病、手术那天，傍晚以后说辛苦了，不再叫他放宽心（N23g-6）；一个字不写是什么事', async () => {
     const ls = P({ qiuyi: ['2027-01-18'] }, { 'qiuyi|2027-01-18': { n: '近视手术', a: '2026-12-23' } });
     const am = lead(await open({ at: '2027-01-18T10:00', jia: ME('1996-08-12'), ls })), pm = lead(await open({ at: '2027-01-18T18:40', jia: ME('1996-08-12'), ls }));
-    expect(am).toMatch(/你记下的事/); expect(am).not.toMatch(/辛苦了/);
-    expect(pm).toMatch(/你记下的事，辛苦了/);
+    expect(am).toMatch(/放宽心/); expect(am).not.toMatch(/辛苦了/);
+    expect(pm).toMatch(/辛苦了/);
     expect(`${am}${pm}`).not.toMatch(/手术|近视/);
   }, 60_000);
   it('签约、订婚那天不劝约会，也不推别的（N17g-2、N25f-4、N25f-7）', async () => {
