@@ -45,11 +45,14 @@ describe('哪家店（34i-1）', () => {
     put(PICKS({ 'qiyue|2026-12-29': '旺角签约', 'kaiye|2027-01-11': '旺角开业' }));
     expect(shopRows('2026-12-23').map((r) => [r.shop, ...r.steps.map((s) => s.xs.length)])).toEqual([['旺角', 1, 0, 1]]);
   });
-  it('签完、还没挑开业的留着；店开了那块散开', () => {
+  it('签完、还没挑开业的留着；店开了的，开业一周、一个月、付款都在那一块里，对完一个月的账才散开（34j-2）', () => {
     put(PICKS({ 'qiyue|2026-12-29': '旺角店签约' }));
     expect([shopRows('2027-02-01').length, shopRows('2027-06-01').length]).toEqual([1, 0]);
     put(PICKS({ 'qiyue|2026-12-29': '旺角店签约', 'kaiye|2027-01-11': '旺角店开业' }));
-    expect([shopRows('2027-01-11').length, shopRows('2027-01-12').length]).toEqual([1, 0]);
+    at('2027-01-12T10:05'); keepDates('next', [{ name: '旺角店付款', date: '2027-01-15' }, { name: '北角店付款', date: '2027-01-20' }]);
+    const [r] = shopRows('2027-01-12');
+    expect([r!.shop, r!.steps.map((s) => s.step), r!.memos.map((x) => x.name), r!.follows.map((x) => x.name)]).toEqual(['旺角店', ['签约', '开业'], ['旺角店付款'], ['旺角店开业一周', '旺角店开业一个月']]);
+    at('2027-02-11T10:05'); expect(shopRows('2027-02-11')).toEqual([]);
   });
   it('「去挑」点进来店名先填好，别家店定的不算已定；定下来就是全称', async () => {
     let was = '', got: string[] = [];

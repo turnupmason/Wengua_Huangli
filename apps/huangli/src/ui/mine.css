@@ -46,8 +46,10 @@
 .remind-page .home-rows .mine-shop > b { font: 600 var(--fs-lg) / 1.5 var(--hd); }
 .mine-shop > ul { margin: 0; padding: 0; list-style: none; }
 .home-rows .mine-shop li { padding: 2px 0; border-top: 0; }
-.app .remind-page .home-rows .mine-shop li > a { display: flex; align-items: center; gap: 0 14px; min-height: 48px; }
+.app .remind-page .home-rows .mine-shop li > a { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 14px; min-height: 48px; }
 .home-rows .mine-shop li b { flex: none; font-weight: 400; }
+.app .mine-shop li > a > small { flex: 1 1 6.5em; } /* 字放大了、名字长的，日子掉到下一行，不伸出卡片 */
+.app .mine-shop li > a > small + small { flex-basis: 100%; }
 .home-rows .mine-shop li > a:only-child { grid-column: 1 / -1; }
 .mine-shop .mine-go { margin-left: auto; font-weight: 600; }
 .mine-shop .mine-go u { text-underline-offset: 3px; }

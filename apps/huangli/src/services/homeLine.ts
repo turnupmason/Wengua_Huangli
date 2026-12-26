@@ -16,7 +16,7 @@ import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
 import { giftBack, giftsOn } from './gifts';
 import { jiaDue, kidMarks, loadStore } from './jia';
-import { addPicked, clearOldCal, comingDates, daysTo, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
+import { addPicked, clearOldCal, comingDates, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { openDates, AFTER, read, dayKey, answerOf } from './answers';
 import { NEXT_ASK, readAsk } from './answers';
@@ -71,6 +71,9 @@ export function renameDay(x: { event: EventId; name: string; date: string }, nam
   if (hushed(x.name)) setHushed(name, true);
   const next = readKept().next ?? [], same = comingDates('').some((y) => y.event === x.event && y.name === x.name);
   if (!same && next.some((k) => k.name.startsWith(x.name) && RESULT.test(k.name))) keepDates('next', next.map((k) => (k.name.startsWith(x.name) && RESULT.test(k.name) ? { ...k, name: name + k.name.slice(x.name.length) } : k)));
+  // 签约写上、改了是哪家店：记下的付款、交铺、合同到期跟着改（34j-3）
+  const [a, b] = [dianOf(x.name), dianOf(name)], deal = new RegExp(`^${a.replace(/[^\p{L}\p{N}]/gu, '\\$&')}(付款|交[铺厂房接]|合同到期)$`, 'u');
+  if (x.event === 'qiyue' && a !== b && !same && next.some((k) => deal.test(k.name))) keepDates('next', next.map((k) => (deal.test(k.name) && k.date >= x.date ? { ...k, name: b + k.name.slice(a.length) } : k)));
   window.dispatchEvent(new Event(AFTER_EVT));
   return true;
 }
@@ -122,7 +125,7 @@ export function heldDates(today: string): Held[] {
 export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: string; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
   const a = answerOf(x);
-  if ((x.date >= today && !a) || a === 'moved' || (memoOf(x) && !(/^(付款|还款|尾款|首付)$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
+  if ((x.date >= today && !a) || a === 'moved' || (memoOf(x) && !(/^(还款|尾款|首付)$|付款$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
   return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: errandOf(x.name, x.event).btn[a === 'ok' ? 0 : 1] /* 他点的那几个字：点「没什么鱼」不记成「有点小插曲」（39i-4） */ } : {}) }];
 }).reverse();
 /** 自家办的酒席、谁随了多少还一笔没记的；只写「请客」的多半是约朋友，不算。首页那行、人情账、第二天那条提醒都问它。 */
@@ -215,22 +218,25 @@ export function examRun(name: string): Coming[] {
 export const scoreDay = (x: { name: string; date: string }): KeptDate | undefined => (readKept().next ?? []).find((k) => (k.name === `${x.name}出成绩` || k.name === '考试出成绩') && k.date >= x.date);
 /** 「高数考试出成绩」是哪个考期的：几门一起考的，给那几门。 */
 export const runOfScore = (what: string): Coming[] => (/出成绩$/.test(what) ? examRun(what.replace(/出成绩$/, '')) : []);
-export interface NextDay { /** 记下以后叫什么 */ what: string; ask: string; /** 能选「每月都记」的：发工资先勾上，付款先不勾（N01-25） */ every?: boolean }
+export interface NextDay { /** 记下以后叫什么 */ what: string; ask: string; /** 能选「每月都记」的：发工资先勾上，付款先不勾（N01-25） */ every?: boolean; /** 开店签的约：what 前面带着哪家店（34j-3） */ shop?: string }
+/** 「旺角店付款、交铺、合同到期」：店名只说一遍；own：这件事的名字，前面已经写着的不再说。 */
+export const whatSay = (xs: NextDay[], own = ''): string => xs.map((x, i) => (x.shop && (i || own.startsWith(x.shop)) ? x.what.slice(x.shop.length) : x.what.replace(own, ''))).join('、');
 /**
  * 办完以后还有哪几天要记：考完的成绩、入职的试用期和发工资、签完约的付款、交房、到期（N30-5）。记过的不再问，去掉了又能重记。定日卡、办完卡、首页、提醒、日历文件都从这里取。
- * shortcut: 同一时候签两份约，付款、交房只记得下一份；真有人两份一起跑再按合同分开叫。
+ * 开店的带着店名记，几家店各记各的；shortcut: 不是店的同一时候签两份约，付款、交房只记得下一份。
  */
 export function nextDays(name: string, event: EventId | undefined, today: string, /** 办的那天：借钱一笔一笔认 */ date?: string): NextDay[] {
   const r = /面试|见工|签/.test(name) && !/考/.test(name) ? '结果' : '成绩', c = chainOf(name, event), now = nowClock().day;
   const moved = comingDates('').some((x) => x.event === 'banjia' && (x.date < now ? answerOf(x) !== 'moved' : !!answerOf(x)) && daysTo(now, x.date) <= 60);
-  const give = /车/.test(name) ? '交车' : /厂|仓/.test(name) ? '交厂' : /铺|店/.test(name) ? '交铺' : /房/.test(name) ? '交房' : '交接';
+  const dian = event === 'qiyue' || event === 'maifang' ? dianOf(name) : '';
+  const give = /车/.test(name) ? '交车' : /厂|仓/.test(name) ? '交厂' : dian || /铺|店/.test(name) ? '交铺' : /房/.test(name) ? '交房' : '交接';
   const xs: NextDay[] = VAX.test(name) ? [{ what: '打疫苗', ask: '下一针哪天' }]
     : event === 'kaoshi' ? ((run) => { const at = run.find((x) => x.name === name)?.date ?? ''; return run.length ? run.filter((x) => x.date <= at && !/^(ok|bumpy)$/.test(answerOf(x) ?? '') && !scoreDay(x)).map((x) => ({ what: `${x.name}出成绩`, ask: `${x.name}成绩哪天出` })) /* 一门一行（L01i） */ : /^(ok|bumpy)$/.test(date ? answerOf({ name, date }) ?? '' : '') ? [] : [{ what: `${name}出${r}`, ask: `${r}哪天出` }]; })(examRun(name))
     : name === '辞职' ? (openDates(today).some((x) => x.event === 'shangren') ? [] : [{ what: '入职', ask: '新工作哪天入职' }])
     : event === 'jiechu' ? [{ what: '对方还钱', ask: '说好哪天还' }]
     : event === 'shangren' ? [{ what: '试用期到期', ask: '试用期到哪天' }, { what: '发工资', ask: '哪天发工资', every: true }]
     : /过户/.test(name) && comingDates('').some((x) => CAR.test(x.name) && x.date <= today && daysTo(today, x.date) < 120) ? [] /* 车的过户，不问交房付款（r09c-2） */
-    : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, ...([{ what: give, ask: give === '交接' ? (/合同|合约/.test(name) ? '哪天交接' : '哪天交房、交车') : `哪天${give}` }]), ...(c === 'house' || /买|定金|过户/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])].filter((x) => !moved || /车|厂|仓|铺|店/.test(name) || x.what === '合同到期') /* 都搬进去了，只剩合同到哪天（16g-E） */
+    : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, ...([{ what: give, ask: give === '交接' ? (/合同|合约/.test(name) ? '哪天交接' : '哪天交房、交车') : `哪天${give}` }]), ...(c === 'house' || /买|定金|过户/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])].filter((x) => !moved || /车|厂|仓|铺|店/.test(name) || dian || x.what === '合同到期') /* 都搬进去了，只剩合同到哪天（16g-E） */.map((x) => (dian ? { ...x, what: dian + x.what, shop: dian } : x))
     : [];
   if (event === 'jiechu' && date && name !== '辞职') return debtsOf(date).length ? [] : xs;
   const kept = (readKept().next ?? []).filter((k) => !k.back);
