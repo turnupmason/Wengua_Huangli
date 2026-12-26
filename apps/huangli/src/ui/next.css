@@ -42,6 +42,7 @@
 .home-form :is(input:not([type='checkbox']), select), .home-names input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .home-names label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; } /* 320 宽、超大字：「家里人怎么叫」那一格放不下就折到下一行，不把整页撑宽 */
+.app .home-names .dj-inline { min-width: 44px; } .app .remind-card > p > button.dj-inline:only-child { min-height: 44px; } /* 自己一行的链接按钮，手指点得准 */
 .app .home-names input[aria-invalid='true'] { border-color: var(--xiong); }
 .home-names label > span { flex: 1; min-width: 0; }
 .home-names input:not([type='checkbox']) { width: 9em; max-width: 100%; flex: none; }

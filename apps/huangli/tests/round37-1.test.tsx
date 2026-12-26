@@ -135,10 +135,10 @@ describe('关煞：书上自带的免除条件（D-0047）', () => {
     expect(r(30)).toMatchObject({ hit: true, off: true, freeSay: '书里说满月以后不忌，已经满月' });
     expect(r(null).off).toBeUndefined(); // 不知道多大：不看期限
   });
-  it('百日关（「俗忌百日……或云忌过周岁，或云止忌百日」）：过了周岁不计入，满百日没到周岁两说、照算并写明，两书同表同样处理', () => {
+  it('百日关（「俗忌百日……或云忌过周岁，或云止忌百日」）：过了周岁不计入，满百日没到周岁两说，也不计入，两书同表同样处理', () => {
     const r = (days: number | null) => row('2026-07-10', '06:00', '百日关', days); // 未月卯时
     expect([r(50).a!.hit, r(50).a!.off, r(50).a!.freeSay]).toEqual([true, undefined, undefined]);
-    expect(r(200).a).toMatchObject({ off: false, freeSay: '书里说只忌出生后一百天，也有说忌到周岁；满了百日的可以不算' });
+    expect(r(200).a).toMatchObject({ off: true, freeSay: '书里说只忌出生后一百天，也有说忌到周岁；已经满了百日，可以放下' });
     expect([counts(r(400).a), counts(r(400).q)]).toEqual([false, false]);
     expect(r(400).q!.freeSay).toContain('已经过了');
   });
@@ -229,7 +229,7 @@ describe('这一批改的', () => {
     expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内犯');
     expect(t).toContain('「不算在内」是落在那一格、书里又说可以不算的');
   });
-  it('关煞：过了周岁的百日关不计入，另列一行；满了百日没到周岁的照算并写明', () => {
+  it('关煞：过了周岁的百日关不计入，另列一行；满了百日没到周岁的也不计入', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-24T10:00:00+08:00'));
     const old = look('2025-07-10', '06:00');
@@ -238,8 +238,8 @@ describe('这一批改的', () => {
     expect(old).toMatch(/对上了\s5\s个/);
     cleanup();
     const mid = look('2026-07-10', '06:00');
-    expect(mid).toContain('两部老书都有；书里说只忌出生后一百天，也有说忌到周岁；满了百日的可以不算');
-    expect(mid).not.toContain('百日关：按生日有这一关');
+    expect(mid).toContain('百日关：按生日有这一关，书里说只忌出生后一百天，也有说忌到周岁；已经满了百日，可以放下，不算在内。');
+    expect(mid).toMatch(new RegExp(`对上了\\s${document.querySelectorAll('.dj-result .dj-tt li').length}\\s个`));
     vi.useRealTimers();
   });
   it('关煞、迎亲能「复制文字」「分享图片」（共用的那一条）：发出去的有结论那一句、要紧的两三句，没有生日', async () => {

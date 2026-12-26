@@ -48,8 +48,8 @@ export const zhuangQi = (days: ZuoqiDay[]): ZuoqiDay[] =>
 export function zuoqiIcs(days: ZuoqiDay[], who = ''): IcsDay[] {
   const name = who.replace(/[\\,;\r\n]/g, '').slice(0, 8);
   return days.map((day) => {
-    const key = ZUOQI_LABELS.indexOf(day.label);
-    if (key < 0) throw new Error('排期格式错误');
+    const key = day.label === '忌日' ? 'ji' /* 三周年过了的，放下一个忌日 */ : ZUOQI_LABELS.indexOf(day.label);
+    if (key === -1) throw new Error('排期格式错误');
     return { title: name + day.label, date: day.date, uid: `zuoqi-${day.date.replace(/-/g, '')}-${key}` };
   });
 }

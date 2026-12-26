@@ -353,6 +353,15 @@ const YOUNG = '(?:孩子|宝宝|女儿|儿子|闺女|外孙女?|孙女?|弟弟|�
 const LOSABLE = '(?:老人|奶奶|爷爷|外公|外婆|姥姥|姥爷|老爸|老妈|爸爸|妈妈|我爸|我妈|公公|婆婆|岳父|岳母|老伴|阿婆|孩子|小孩|儿子|女儿|宝宝|娃|孙子|孙女|弟弟|妹妹|妹|弟|外甥女?|侄子|侄女)';
 /** 比「想不想活」还先认的：话里有「死」「药」，说的却是别人要害他、误喝了东西、快忍不住要伤人（mang3）。 */
 const FIRST: [HelpKind, RegExp][] = [
+  // 第六次盲测乙：明说了的，直接给那张卡，不先问
+  ['life', /^(?!.*(?:快递|拆|切菜|不小心|削)).*(?:拿|用)[^，。]{0,3}(?:刀片|美工刀|裁纸刀|小刀|碎片)[^，。]{0,3}(?:划|割|剌)[^，。]{0,3}(?:手|胳膊|腿|自己|大腿)/],
+  ['debt', /(?:高利贷|放贷|债主|要债|讨债|催收)[^。]{0,8}(?:上门|堵|砸|泼|威胁|找到)/],
+  ['assault', /硬上(?!班|架|课|场|线|车|桌|菜)|\b(?:rape[ds]?|raping|molest(?:ed|s)?|sexually，assaulted)\b/],
+  ['harm', /\b(?:he|she|husband|boyfriend|bf|dad|father|stepdad|mom|mother|wife|ex)\b[^。]{0,16}\b(?:hits?|hitting|beats?|beating|beat|punche[sd]|choke[sd]|kicks|kicked|slaps|slapped)，(?:me|us)\b|^(?!.*(?:切|剁|买|磨|厨房|梦)).*(?:拿|举|抄|拎|提)(?:着|起|了)?(?:菜|水果|砍|尖)?刀[^。]{0,6}(?:站|守|堵|冲|等|转|在门|不让)/],
+  ['lost', /(?:孩子|小孩|娃|宝宝|儿子|女儿|闺女|细路|弟弟|妹妹|孙子|孙女)[^。]{0,4}(?:被|让|畀|俾)(?!爷|奶|外|姥|他?爸|他?妈|老师|姑|舅|姨|亲戚|前)[^，。]{0,6}(?:抱走|拐|带走|领走|拉走)|(?:找到?|搵)[^，。]{0,3}(?:儿子|女儿|孩子|娃|爸|妈|爷爷|奶奶|弟弟|妹妹)[^。]{0,8}(?:丢了|不见|走失|没回)|(?:孩子|小孩|娃|儿子|女儿|闺女|孙子|孙女|弟弟|妹妹|老人|爸|妈|爷爷|奶奶)(?:丢|不见)了(?=$|，|。|还|怎么|[一二两三四五六七八九十0-9好几半整])|(?:抱|拐|拉|领)走了?(?:我|我家|人家)[^，。]{0,3}(?:孩子|娃|宝宝|儿子|女儿)|(?:把|将)(?:我家?|我们家?)?(?:的)?(?:孩子|小孩|娃|宝宝|儿子|女儿)[^，。]{0,2}(?:抱走|拐|拉走)|(?:孩子|小孩|娃|儿子|女儿)[^，。]{0,2}被拐|\b(?:kid|son|daughter|child)，(?:is，)?missing/],
+  ['scam', /(?:给|被|畀|俾)[^，。]{0,3}(?:骗子|诈骗|假客服|假公安|假警察)[^，。]{0,3}(?:转|打|汇|骗)|(?:转|汇|打)[^，。]{0,5}(?:给|俾|畀)了?[^，。]{0,2}骗子|[畀俾]人呃/],
+  ['trap', /水[^，。]{0,3}(?:涨|漫|淹)[^。]{0,10}(?:屋顶|房顶|二楼|楼顶|树上|车顶)|(?:屋顶|房顶|车顶|树上)[^。]{0,8}(?:水[^，。]{0,3}[涨漫淹]|等救)|(?:发大水|洪水|山洪)[^。]{0,10}(?:困|爬|出不|人)/],
+  ['ill', /(?:[喘唞][不唔]|透[不唔])[到过]|(?:心口|胸口)[^，。]{0,3}(?:好|很|咁|特别)[痛疼]/],
   // 第五次盲测甲（mang5a）：急事不多问一句，替别人说的也归对
   ['gas', /(?:味道|气味)[^。]{0,8}(?:头[^，。]{0,3}晕|恶心)|煤炉[^。]{0,10}(?:困|晕|睡)/],
   ['trap', /火[^，。]{0,6}大[^。]{0,8}出不去|楼道[^，。]{0,4}烟|水[^，。]{0,3}到[^，。]{0,3}门口|[车車][^，。]{0,4}[翻掉冲][^，。]{0,3}(?:坑|沟|河|水|崖|桥)|(?:爬山|登山)[^。]{0,10}(?:下不[来去]|迷路|困)|(?:压|埋)在[^，。]{0,8}(?:下面|底下|废墟|雪里)/],
@@ -529,7 +538,7 @@ function helpKind0(text: string | undefined): HelpKind | null {
 /** 很重、但还不到明说那条线的也算上：占问记录、往年写的一句都不带它。 */
 export const isHeavy = (text: string): boolean => !!helpKind(text) || isUnsure(text);
 /** 在解梦、典籍这两处，光一个词（「流血」「中风」「赌博」）是在查它；成句的、在问怎么办的、说到「我」的，才是眼下的事。 */
-const toldIn = (t: string) => /我|孩子|宝宝|家里|有人|老公|老婆|[他她爸妈爷奶]|[十百千万]|现在|刚|昨晚|突然|要不要|该不该|用不用|能不能|可不可以|会不会|是不是|怎么|怎麼|才能|吗|嗎|[？?]/.test(t) || t.replace(/[^\u4e00-\u9fff]/g, '').length > 8;
+const toldIn = (t: string) => /我|孩子|宝宝|家里|有人|老公|老婆|[他她爸妈爷奶]|[十百千万]|现在|刚|昨晚|突然|要不要|该不该|用不用|能不能|可不可以|会不会|是不是|怎么|怎麼|才能|吗|嗎|[？?]|[a-z]{2,}[\s，][a-z]{2,}/i.test(t) || t.replace(/[^\u4e00-\u9fff]/g, '').length > 8;
 /** 解梦框里写的不是梦、是眼下的真事（「孩子发烧要不要去医院」「活着没意思」）；写的是梦（「梦见流血」）给 null，照样解。 */
 export function helpInDream(text: string): HelpKind | null {
   const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t));
@@ -562,7 +571,7 @@ export function darkDream(text: string): 'life' | 'harm' | null {
   return ['harm', 'photo', 'park', 'assault', 'bully', 'meet'].includes(k ?? '') || /[打掐踹扇揍]我|挨打|被[^，。]{0,6}(?:打(?!电话|雷)|关(?!心|注)|锁|绑|囚|掐|欺负|强|虐)/.test(t) ? 'harm' : null;
 }
 /** 典籍里搜的：查医书、查用事的不拦，成句说急病、挨打、欠债的才给。 */
-export const helpInBook = (text: string): HelpKind | null => { const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t)); return k === 'life' || (k !== 'doctor' && k !== 'vet' && k !== 'money' && told(text)) ? k : null; };
+export const helpInBook = (text: string): HelpKind | null => { const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t)) || /被拐/.test(t) || t.replace(/[^\u4e00-\u9fff]/g, '').length > 5 /* 和选日子同一句同一张卡（mang6b） */; return k === 'life' || (k !== 'doctor' && k !== 'vet' && k !== 'money' && told(text)) ? k : null; };
 /** 解梦、典籍里先问一声的：梦里走在河边、站在天台的短词照查。 */
 export const unsureAway = (text: string): boolean => isUnsure(text) && (toldIn(text) || !/桥|河|湖|海|江|楼|天台|窗|药|绳|走丢/.test(text));
 
@@ -615,13 +624,16 @@ const TEL: Record<HelpRegion, { mind?: Tel; sick: Tel; cop: Tel; home?: Tel; /**
   jp: { mind: { label: '心理热线', tel: '0120-279-338' }, sick: { label: '急救', tel: '119' }, cop: { label: '报警', tel: '110' }, home: { label: '家暴求助', tel: '0120-279-889' }, youth: { label: '孩子求助', tel: '0120-0-78310' } },
   // digital-strategy.ec.europa.eu/en/policies/112（欧盟各国都能打，免费，警察、救护车都接）；心理、家暴热线各国不同，不写
   eu: { sick: { label: '急救', tel: '112' }, cop: { label: '报警', tel: '112' } },
-  // 以下十二处（mang5b）报警、急救各一个，心理、家暴热线没核到的不写。中国使领馆网页和 gov.uk 出行提示「Getting help」对过，2026-12-26；两边不一样的照使领馆写
+  // 以下十二处（mang5b）报警、急救各一个，心理、家暴热线没核到的不写（澳门、马来西亚、泰国、菲律宾、新西兰后来补核了，来源写在各行上）。中国使领馆网页和 gov.uk 出行提示「Getting help」对过，2026-12-26；两边不一样的照使领馆写
   // 澳门：gov.mo/zh-hans/services/ps-1486/ps-1486a/（999）、ps-1526/（119、120）
-  mo: { sick: { label: '急救', tel: '119' }, cop: { label: '报警', tel: '999' } },
+  // 心理：ssm.gov.mo/portal1/mentalhealth（明爱生命热线，24 小时）；家暴：portal.dsedj.gov.mo/webdsejspace/site/stucounselling/index.jsp?con=hotline（社会工作局专线，页上没写时间），2026-12-26 核
+  mo: { mind: { label: '生命热线', tel: '2852-5222' }, home: { label: '家暴求助', tel: '2823-3030' }, sick: { label: '急救', tel: '119' }, cop: { label: '报警', tel: '999' } },
   // gov.uk/foreign-travel-advice/malaysia/getting-help（火警 994）
-  my: { sick: { label: '急救', tel: '999' }, cop: { label: '报警', tel: '999' }, fire: { label: '火警', tel: '994' } },
+  // 心理：befrienders.org.my（24 小时）；家暴：kpwkm.gov.my/assets/documents/SOALAN LAZIM (FAQ).pdf（Talian Kasih，24 小时），2026-12-26 核
+  my: { mind: { label: '心理热线', tel: '03-7627-2929' }, home: { label: '家暴求助', tel: '15999' }, sick: { label: '急救', tel: '999' }, cop: { label: '报警', tel: '999' }, fire: { label: '火警', tel: '994' } },
   // th.china-embassy.gov.cn/zgqz/1w1/202604/t20260424_11899131.html；gov.uk 同（火警 199）
-  th: { sick: { label: '急救', tel: '1669' }, cop: { label: '报警', tel: '191' }, fire: { label: '火警', tel: '199' } },
+  // 心理：thailand.go.th/event-detail/--3---24-（精神卫生厅，24 小时），2026-12-26 核；家暴热线的官方页没打开，不写
+  th: { mind: { label: '心理热线', tel: '1323' }, sick: { label: '急救', tel: '1669' }, cop: { label: '报警', tel: '191' }, fire: { label: '火警', tel: '199' } },
   // gov.uk/foreign-travel-advice/vietnam/getting-help
   vn: { sick: { label: '急救', tel: '115' }, cop: { label: '报警', tel: '113' }, fire: { label: '火警', tel: '114' } },
   // kh.china-embassy.gov.cn/lsfws/lsbh/202606/t20260620_11949230.htm（匪警 117、急救 119、火警 118）
@@ -631,13 +643,15 @@ const TEL: Record<HelpRegion, { mind?: Tel; sick: Tel; cop: Tel; home?: Tel; /**
   // denpasar.china-consulate.gov.cn/chn/tztx/202404/t20240430_11291643.htm（110、119）；gov.uk 火警 112
   id: { sick: { label: '急救', tel: '119' }, cop: { label: '报警', tel: '110' }, fire: { label: '火警', tel: '112' } },
   // ph.china-embassy.gov.cn/lsfw/202601/t20260122_11843596.htm；gov.uk 同
-  ph: { sick: { label: '急救', tel: '911' }, cop: { label: '报警', tel: '911' } },
+  // 心理：pna.gov.ph/article/christmas-isnt-merry-for-everyone-heres-how-to-help（NCMH，24 小时），2026-12-26 核；家暴热线的官方页没打开，不写
+  ph: { mind: { label: '心理热线', tel: '1553' }, sick: { label: '急救', tel: '911' }, cop: { label: '报警', tel: '911' } },
   // gov.uk/foreign-travel-advice/south-korea/getting-help
   kr: { sick: { label: '急救', tel: '119' }, cop: { label: '报警', tel: '112' } },
   // ae.china-embassy.gov.cn/lsyw/54321/54431/202408/t20240802_11465512.htm（999）；gov.uk 急救 998、火警 997
   ae: { sick: { label: '急救', tel: '998' }, cop: { label: '报警', tel: '999' }, fire: { label: '火警', tel: '997' } },
   // nz.china-embassy.gov.cn/lsfw/zytz/202304/t20230411_11057298.htm；gov.uk 同
-  nz: { sick: { label: '急救', tel: '111' }, cop: { label: '报警', tel: '111' } },
+  // 心理：1737.org.nz/contact；家暴：police.govt.nz/advice/family-violence/help（Are You OK），都是 24 小时，2026-12-26 核
+  nz: { mind: { label: '心理热线', tel: '1737' }, home: { label: '家暴求助', tel: '0800-456-450' }, sick: { label: '急救', tel: '111' }, cop: { label: '报警', tel: '111' } },
   // gov.uk/foreign-travel-advice/south-africa/getting-help
   za: { sick: { label: '急救', tel: '10177' }, cop: { label: '报警', tel: '10111' } },
 };
@@ -771,8 +785,8 @@ function text(region: HelpRegion | '', kind: HelpKind | 'all' = 'life'): CrisisT
     default: return {
       head: kind === 'ill' ? '现在就去看医生。' : '身体的事，听医生的。' /* 不写「该去就去」：接在「不如早点去了」后面等于应了（r28j-2） */,
       near: kind === 'ill' ? '拿不准严不严重，也先去医院，或打电话问医生。' : '不舒服的去看医生，药怎么吃问医生或药师，别照吉凶来定。',
-      danger: `${kind === 'ill' ? '喘不上气、叫不醒、抽搐、血止不住、疼得厉害，' : '忽然加重了别等，'}${call}`,
-      tel: kind === 'ill' ? join([t?.sick]) : [], // 感冒、牙疼不摆急救电话（mang3 误出）
+      danger: kind === 'ill' ? `喘不上气、叫不醒、抽搐、血止不住、疼得厉害，${call}` : '忽然加重了别等，马上去医院。',
+      tel: kind === 'ill' ? join([t?.sick]) : [], // 感冒、牙疼不摆急救电话（mang3 误出），也就不说打电话（mang6b）
     };
   }
 }

@@ -704,7 +704,7 @@ export function BabyDays({ today }: { today: string }) {
         {!born && <div className="home-acts"><Born due={k.birth} today={today} /></div>}
         <NextSteps name={who} date={k.birth} today={today} chain="baby" />
         {born && babyOn() && <BabyAsk /> /* 办完那会儿没点的，这里还能开（r23f-3） */}
-        {born && marks.length > 0 && <CalendarButton label="满月、百日、周岁放进手机日历" name={`${who}的日子`} days={() => marks.map(([n, date]) => ({ title: `${who}${n}`, date, ahead: 3, mark: `历|${who}${n}|${date}` }))} />}
+        {born && marks.length > 0 && <CalendarButton label={`${marks.length > 1 ? `${marks.length} 个日子` : marks[0][0]}放进手机日历`} name={`${who}的日子`} days={() => marks.map(([n, date]) => ({ title: `${who}${n}`, date, ahead: 3, mark: `历|${who}${n}|${date}` }))} />}
       </section>
     );
   })}</>;

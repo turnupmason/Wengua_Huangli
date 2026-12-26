@@ -60,6 +60,8 @@ import { comingDates, daysTo, inCal, markCal, markTold, noteRaw, setLastMonth, t
 import { badSay, whyOf } from '../services/pickedCheck';
 import { toldOf, toldSay } from '../domain/told';
 import { keepSent, PAIR, sentOn } from '../domain/tickLink';
+import { askSpan, type Span } from '../domain/askSpan';
+import { SpanSay } from './SpanSay';
 import { cardBase, cardRows, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName, leftSay } from '../domain/countdown';
 import { noteKind } from '../domain/qiuzhu';
@@ -1403,7 +1405,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     pending.current = null;
   }, [tick, eventReady, eventKey, marking, member, waitingMember]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** 搜的那句里说了哪几天的（「明年五一前后结婚」）：停到那一段，卡上面先答那几天行不行（SpanSay）。换一件事就收。 */
+  const [span, setSpan] = useState<Span | null>(null);
   const pick = (id: EventId | 'all', q?: string, word?: string) => {
+    const said = id !== 'all' && q ? askSpan(q, todayStr) : null;
+    setSpan(said);
     const s = keepSaid(id, q, word);
     setSaidW(s.said);
     if (id === 'jiaqu') setLz(s.cert); // 从搜「领证」进来的，按领证看
@@ -1422,10 +1428,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     }
     setEvent(id);
     const at = id !== event && comingDates(todayStr).find((x) => x.event === id)?.date;
-    if (at) setMonth(at.slice(0, 7)); // 换到已定过的那件，停在定的那天（N29-7）
+    if (said) setMonth(said.from.slice(0, 7)); else if (at) setMonth(at.slice(0, 7)); // 换到已定过的那件，停在定的那天（N29-7）
     setPickerOpen(id === 'all');
     // 换事项时只更新默认推荐，保留主动指定的日期。
-    if (id !== 'all') setAutoPick((a) => !member && id !== event ? 'month' : a ?? 'event');
+    if (id !== 'all') setAutoPick((a) => said || !member && id !== event ? 'month' : a ?? 'event');
   };
   // 改了新人生肖后重新比较。
   const setCouple = (g: string | undefined, b: string | undefined) => {
@@ -1961,7 +1967,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const left = cardOn && allMarked ? (titouLead?.days ?? []).filter((d) => named.has(d.date) && !cards.some((c) => c.day.date === d.date)).map((day) => ({ day, tags: ['也是好日子'] }) as CardRow) : [];
   const tNone = cert ? teaserData?.none?.replace(`${MONTH_OFF}；`, '') : teaserData?.none; // 只看领证的不说大利月（r14h-1）
   const none = tNone ? `${cards[0] && !cards[0].day.date.startsWith(month) ? `为什么${mWord}没有` : '为什么'}：${tNone}。` : '';
-  const cardT = cardOn ? cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW || dayName(event as EventId, evL), cert) : ''; // 下面两行就是最近的、更好的，标题不再念一遍日子
+  const cardT = cardOn ? cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW ? `适合${saidW}` /* 「没有上幼儿园的好日子」拗口 */ : dayName(event as EventId, evL), cert) : ''; // 下面两行就是最近的、更好的，标题不再念一遍日子
   const cardSay = ((d) => (d ? `${bookTally(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL))}。` : none || '点月历上的日子，就能看到那天的等级和怎么办。'))(cardOn && cards.length ? [teaserData!.lead, teaserData!.best].find((d) => d?.books && d.date === cards[0].day.date) : undefined);
   // 不在卡里的（看病、丧事、考试）：选了哪天就只说哪天，别的日子的话不拿来（r10-2）
   // brief：放月历下面的只说几部宜几部忌，细的点「每部书怎么说」，不在一页里把同一段印两遍（009）
@@ -2127,6 +2133,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <>
             {!teaserData && teaserKey && !teaser.error && !(needKid && !snap) && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", evL, "日期…"])}</p>}
             {/* 第十一轮：一眼能挑的两三行。第一行是等级最高里最早的一天；「本月最好的一天」（会员页、按月页同一天）不是它的，紧跟着列 */}
+            {span && !exam && !needCouple && !needKid && !pickerOpen && <SpanSay span={span} item={{ e: event as EventId, couple, zhu }} loadKey={`${event}:${coupleKey(couple)}:${zhuKey(zhu)}`} doL={doL} zang={zang} ok={(d) => !cert || officeDay(d)} avoid={(d) => !!avoidOf(d) || !!skipP?.includes(d)} warn={(d) => warnOf(d)} name={saidW} go={showDay} />}
             {cardOn && (
               <PickSum note={member ? '' : allMarked ? (cards.slice(0, seen).filter((c) => named.has(c.day.date)).length < teaserData!.top ? '月历上都标着' : '') : named.size ? `${m} 月先标 ${named.size} 天；一眼看全月是会员的` /* 下面列的有别的月份的，不说「月历上标着」（r12k-5） */ : ''} title={cardT} good={teaserData!.top > 0 && !cardT.includes('没有') /* 标题说没有的，不给绿底 */} rows={cards.slice(0, seen).map(sumRow)} more={[...cards.slice(seen), ...left].map(sumRow)} go={showDay} say={cardSay} foot={footNode} tail={goldBtn}
                 wait={teaserData!.top || yearGot || !yearAsk ? undefined : teaserYear.error ? <>往后的日子没查到。<button type="button" className="dj-inline" onClick={teaserYear.retry}>重试</button></> : tidy('正在往后找最近的好日子…')}
@@ -2863,8 +2870,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="d"><b>{tidy(Number(f.date.slice(8)))}</b><small>{tidy(`周${WEEK[weekday(f.date)]}`)}</small></span>
                     <span className="t">
                       {/* 第五轮 F-01：交节以后才能用的，不再说「很好」 */}
-                      {/* 2026-12-17：同一等级只在第一行说「可以办，比上吉差一点」，后面的行看右边标签 */}
-                      {(lateOf(f) || good.findIndex((g) => tierOf(g) === tierOf(f) && !lateOf(g)) === good.indexOf(f)) && <b className="v">{tidy(lateOf(f) && !noHourDay(f) ? `${tierOf(f)}，但${lateOf(f)}` : verdictOf(f))}</b>}
+                      {/* 每一行都写（011-6：同是「平」，一行有「可考虑」一行没有，像是两样） */}
+                      <b className="v">{tidy(lateOf(f) && !noHourDay(f) ? `${tierOf(f)}，但${lateOf(f)}` : verdictOf(f))}</b>
                       {/* 第五轮 A-44：「但另有不利」写出是什么；F-13：杨公忌加一句白话；F-26：台湾连假的周末不写成节日本身 */}
                       <small>{tidy(["农历", f.lunarLabel, "，", f.ganzhi, "日", hol(f.date) && `，${holText(f.date, hol(f.date)!, holRegion === 'tw')}${event === 'qiyue' && !hol(f.date)!.work ? '，银行、房产局多半不办' : ''}` /* 审图 2026-12-21：假日接在干支后面；原来排在另起一行的书票之后，那一行以「，假日（春节）」开头 */, rowWhy(f, { cert, single: jia.single, owners, grave: zang }) && <><span className="sr">，</span><span className="alm-row">{tidy(yearCut(`${topWin(f)}${oneBook(f.zonghe, rowWhy(f, { cert, single: jia.single, owners, grave: zang }))}`), 6)}</span></>/* 第十轮 p09-5：每一行写自己的好处和谁说不宜，不再八行都是「也有书不太赞成」 *//* 书的票数另起一行：原来接在干支后用「·」连着，窄屏折行时「·」落在行首或行尾 */, f.zonghe?.why.some((w) => w.startsWith('杨公忌日，降一等')) && <b className="is-ygj">{/* 第十轮 p15-8、p40-4：另起一行，前面不留孤零零的句号 */ tidy(noDownFix(f)('杨公忌日（老说法里一年十三天，不宜办大事），已降一等'))}</b>])}</small>
                       {/* fix16 B3-15（k6）：上一行已写「只有北京时间X（当地…）以后能用」的，这一行不再把钟点说一遍 */}
@@ -2892,8 +2899,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     <span className="seals">
                       {/* 第四轮 A-31、第五轮 F-72（D-0022）：「最吉」只配上吉；次吉的最好一天写「本月最好」（第六轮 A-32 未改，维持按等级叫） */}
                       {tierBest.has(f.date) && !rank.byDate && !needKid /* 第十轮 z9-N8：按日子先后排的只标一天 */ && tierOf(f) !== '平' && !guiyueDay(f.cautions) /* 第八轮 R8：鬼月的不标「最吉」「本月最好」 */ ? <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : cert ? '工作日里最好' : filtering ? '筛选内最好' : zang ? '优先考虑' : `${mWord}最好`}</em> : bestDates.has(f.date) && rank.byDate && <em className="seal is-best">{urgent ? urgentRank.tag : kidFrom ? `离${kidMark}最近` : '最近能用'}</em>}
-                      {/* 「★ 最吉」就是上吉里头一个，不并排再盖一个「上吉」（006-3） */}
-                      <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}${tierOf(f) === '上吉' && tierBest.has(f.date) && !rank.byDate && !needKid && !guiyueDay(f.cautions) ? ' sr' : ''}`} data-lv={tierOf(f)}>{tierOf(f)}</em>
+                      {/* 「★ 最吉」「★ 优先考虑」旁边都有等级牌，和别的行一样看（标准-006-3） */}
+                      <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(f)}>{tierOf(f)}</em>
                       {!cert && minnanJi(f.cautions) && <><span className="sr">，</span><small className="alm-minnan">闽台通书另有忌</small></>}
                     </span>
                   </button>

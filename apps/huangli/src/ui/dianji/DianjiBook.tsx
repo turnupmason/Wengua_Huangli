@@ -23,7 +23,7 @@ import { heldQ, qOf } from '../../domain/held';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
 
-import { fieldOf, bookOf, docHref,  LOCK_TEXT, TRIAL_LOCK, IndexWait, Failed, SearchBox } from './dianjiBits';
+import { fieldOf, bookOf, docHref,  LOCK_TEXT, TRIAL_LOCK, IndexWait, Failed, SearchBox, unsaid } from './dianjiBits';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -232,7 +232,7 @@ export function gzOf(q: string): string | null {
   return m && '甲乙丙丁戊己庚辛壬癸'.indexOf(m[1]) % 2 === '子丑寅卯辰巳午未申酉戌亥'.indexOf(m[2]) % 2 ? m[1] + m[2] : null;
 }
 const searchHref = (p: { q: string; o?: number; f?: string; b?: string }) => {
-  const s = new URLSearchParams(heldQ(p.q));
+  const s = new URLSearchParams(heldQ(p.q, unsaid(p.q)));
   if (p.f) s.set('f', p.f);
   if (p.b) s.set('b', p.b);
   if (p.o) s.set('o', String(p.o));

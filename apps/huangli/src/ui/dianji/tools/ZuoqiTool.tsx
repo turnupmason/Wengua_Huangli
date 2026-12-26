@@ -76,10 +76,10 @@ export function ZuoqiTool() {
               const today = nowParts().date;
               const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
               const qi = res.slice(0, 7);
-              const coming = res.filter((x) => x.date >= today); // 第十一轮 r19-9：过了的不进日历
-              const next = coming[0];
               // 三周年也过了的：大字写下一个忌日；过了的每行都标「已过」、字淡下去（清单一 69、清单二低 24）
               const allPast = res.every((x) => x.date < today), ji = allPast ? calc.now!.nextJi(ran, today) : null;
+              const coming = ji ? [{ label: '忌日', day: 0, date: ji.date }] : res.filter((x) => x.date >= today); // 第十一轮 r19-9：过了的不进日历
+              const next = ji ? undefined : coming[0];
               // 设计复审 g5-26：不在今年的日子带年份；在今年的不带，320 宽超大字一行放得下
               const passed = !!next && res[0].date < today; // 第十一轮 r19-6：头七过了的，大字写下一次是哪天
               const day = (x: { date: string }) => (x.date.slice(0, 4) === today.slice(0, 4) ? md : cnDate)(x.date);
@@ -117,10 +117,10 @@ export function ZuoqiTool() {
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
                     <button type="button" onClick={() => shareCard({ tool: '做七排期', list: true, big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
                     <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
-                    <button type="button" disabled={!coming.length} onClick={async () => { if (Date.now() - put.current < 1500) return; put.current = Date.now(); /* 手快点两下只下一份 */ setShared(await cal.get().then((m) => m.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`), () => '没弄好：网断了或太慢，连上网再点一次。')); }}>加到日历</button>
+                    <button type="button" onClick={async () => { if (Date.now() - put.current < 1500) return; put.current = Date.now(); /* 手快点两下只下一份 */ setShared(await cal.get().then((m) => m.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`), () => '没弄好：网断了或太慢，连上网再点一次。')); }}>加到日历</button>
                     {shared && <span role={toldAs(shared)}>{shared}{shared === cal.now?.NO_CALENDAR && <SettingsLink cal />}</span>}
                   </fieldset>
-                  <p className="dj-scope">{tidy(coming.length ? `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。` : '这些日子都已过，不用加到日历。')}</p>
+                  <p className="dj-scope">{tidy(ji ? `「加到日历」加的是下一个忌日，${day(ji)}。` : `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。`)}</p>
                   <More title="各地的不同算法">
                     <p>{tidy("这里按最常见的算法排：过世当天算第一天，头七是第七天，七七是第四十九天，百日是第一百天。有的地方从过世第二天起算，都晚一天。")}</p>
                     <p>{tidy("日子按你填的那一天算。夜里十一点以后过世的，有的地方算第二天；照家里长辈或请的师傅的算法，差一天的把日期改成第二天再排一遍。")}</p>

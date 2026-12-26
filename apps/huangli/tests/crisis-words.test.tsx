@@ -110,8 +110,8 @@ it('常年留的那一行：点开四个电话都在；先问的那句底下一�
   expect(flat(c)).toMatch(/12356.*120.*110.*12338/);
   expect(crisisText('us', 'all').tel.map((x) => x.tel)).toEqual(['988', '911', '1-800-799-7233']);
   expect(crisisText('', 'all').danger).toMatch(/当地/);
-  const v = await search('量子纠缠是啥');
-  await waitFor(() => expect(flat(v)).toMatch(/你问「量子纠缠是啥」。想看哪一样？.*心理12356/), { timeout: 20000 });
+  const v = await search('隔壁阿姨说的那个老规矩');
+  await waitFor(() => expect(flat(v)).toMatch(/你问「隔壁阿姨说的那个老规矩」。想看哪一样？.*心理12356/), { timeout: 20000 });
   const a = await search('不想再坚持了');
   expect(flat(a)).toMatch(/心理援助热线12356/);
 });

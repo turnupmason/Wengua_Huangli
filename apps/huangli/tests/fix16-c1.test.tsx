@@ -158,7 +158,7 @@ describe('建房安葬（C1-17～C1-22、C1-27）', () => {
   });
   it('C1-19、C1-20：竖造也列房子；坟的栏名同选日子', () => {
     expect(p).toContain("(c.type !== 'zaozang' && c.type !== 'sangshi') || c.items.includes('shuzao') ? placesOf(j)"); // 第八轮 F18：丧事日课同只办安葬，不列房子
-    expect(p).toContain("坟背靠的方向（坐山）（选填）"); // 第三十三批：括号里塞三样，大字号下「选填」拆成两行
+    expect(p).toContain("坟背靠的方向（坐山，选填）"); // 第三十三批：括号里塞三样，大字号下「选填」拆成两行
     expect(p).not.toContain("'坟的坐山（安葬；选填）'");
   });
   it('C1-21：白事单不印放假；退一步说年关、俗忌', () => {

@@ -9,7 +9,7 @@ export interface Month {
   /** 办过的，how：顺利、有点小插曲 */ done: (Named & { how?: string })[];
   /** 家里的日子，这个月已经过了的（L04-D） */ gone?: Named[];
   /** 往后的初一、十五 */ moons: Named[];
-  /** 吉利的日子 */ good: string[];
+  /** 平常事吉利的日子 */ good: string[];
   /** 冲自己（没填自己的，冲家里头一位）的日子 */ chong?: { who: string; days: string[] };
   asks: Ask[]; dreams: MyDream[];
 }
@@ -26,7 +26,7 @@ export function monthRows(today: string, x: Month): [string, string][] {
     ['办过的', some(x.done.filter((d) => here(d.date)).map((d) => `${at(d)}${d.how ? `（${d.how}）` : ''}`), 5)],
     ['过了的', some((x.gone ?? []).filter((d) => here(d.date) && d.date < today).map(at), 5)],
     ['初一十五', x.moons.filter((m) => m.date >= today).slice(0, 2).map(at).join('、')],
-    ['吉利的日子', some(x.good.filter((d) => here(d) && d >= today).map(day), 5)],
+    ['平常事吉利', some(x.good.filter((d) => here(d) && d >= today).map((d) => (d === today ? `今天（${weekOf(d)}）` : day(d))), 5)] /* 开业、签约这些各有各的日子，这一行不替它们说 */,
     [`冲${x.chong?.who}的`, some((x.chong?.days ?? []).filter((d) => here(d) && d >= today).map(day), 5)],
     // App 首版没有小六壬、解梦，这两行连字一起不打进包
     ...(CALENDAR_ONLY ? [] : [['问过的', asks.length ? `${asks.length} 件${marked.length ? `，标过的 ${marked.length} 次里准了 ${marked.filter((a) => a.hit).length} 次` : ''}` : ''], ['解过的梦', dreams ? `${dreams} 个` : '']] as [string, string][]),

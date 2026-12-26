@@ -57,13 +57,13 @@ describe('选日子', () => {
     type(box, ''); type(box, q); fireEvent.click(c.querySelector('.alm-events button')!); expect(onPick.mock.calls).toEqual([[COMMON[0]]]);
     expect(flat(c)).not.toContain('先问一声');
   });
-  it('从那屏挑了事、收起以后，「找人帮忙」还在；平常挑的没有', async () => {
+  it('从那屏挑了事、收起以后，「找人帮忙」还在；平常挑的也有（六甲：每一屏答案都常驻）', async () => {
     const at = (value: 'banjia' | null, onPick: () => void) => <EventPicker value={value} onPick={onPick} search collapsed={!!value} />;
     const r = render(at(null, () => r.rerender(at('banjia', () => {})))), box = r.container.querySelector<HTMLInputElement>('input[type=search]')!;
     fireEvent.change(box, { target: { value: '搬家' } }); await waitFor(() => expect(flat(r.container)).toContain('看搬家入宅的日子'), { timeout: 60000 });
     vi.useFakeTimers(); type(box, '儿子说死也不去学校 转学哪个月好'); fireEvent.click(r.container.querySelector('.alm-events button')!);
     expect(flat(r.container)).toContain('找人帮忙'); cleanup();
-    const n = render(at(null, () => n.rerender(at('banjia', () => {})))); fireEvent.click(n.container.querySelector('.alm-events button')!); expect(flat(n.container)).toBe('');
+    const n = render(at(null, () => n.rerender(at('banjia', () => {})))); fireEvent.click(n.container.querySelector('.alm-events button')!); expect(flat(n.container)).toContain('找人帮忙');
   });
   it('平常话：误出卡不到 5%，多问不到 25%；入口名、别名、常见问法一句不多问', () => {
     const ask = (q: string) => isUnsure(q) || maybeMeet(q) || (q.length > 3 && !isDream(q) && !sure(q));

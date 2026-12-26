@@ -16,7 +16,7 @@ module.exports = [
     const u = new URL(await page.getByLabel('订阅地址').inputValue());
     must([...u.searchParams.keys()].every((k) => ['k', 'g', 'zao', 'tzn', 'lang'].includes(k)), '订阅地址里多了别的：' + u.search);
     must(u.searchParams.get('g') === '财神' && !/妈妈|爷爷|1990|1992|birth/.test(decodeURIComponent(u.search)), '订阅地址带了家里人的资料');
-    must(/正月初五，(2027年)?2月10日/.test(await page.locator('.remind-lines').innerText()), '财神哪天没列出来');
+    must(/2月10日（周三）[^\n]*正月初五/.test(await page.locator('.remind-lines').innerText()), '财神哪天没列出来');
     await page.getByRole('button', { name: '复制', exact: true }).click(); await settle(page);
   } },
   { name: '结果-提醒-网页一样都没勾', hash: '#/tixing', ls: SEED.TWO, run: async (page, { settle }) => {

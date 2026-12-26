@@ -25,10 +25,10 @@ const pick = (t: Record<string, string>, x: string) => Object.entries(t).find(([
 const by12 = (s: string, x: string, from = ZHI) => s.split(' ')[from.indexOf(x)];
 /** 夜里：戌亥子丑寅（19 点到早上 5 点）一定天黑；酉、卯时（日落、日出前后）看季节，说不准。 */
 const NIGHT = '戌亥子丑寅', DUSK = '酉卯';
-/** 百日关：《鳌头》「俗忌百日不出大門；或云忌過週歲；或云止忌百日」。过了周岁，哪种说法都已过；满百日没到周岁，两说。 */
+/** 百日关：《鳌头》「俗忌百日不出大門；或云忌過週歲；或云止忌百日」。过了周岁，哪种说法都已过；满百日没到周岁，两说，页面写了「可以放下」，就不计入个数。 */
 const BAIRI: Rule['free'] = (_b, days) => (days == null || days < 100 ? undefined : days >= 365
   ? { off: true, say: '书里说的是出生后一百天里别出大门（也有说到周岁），已经过了' }
-  : { off: false, say: '书里说只忌出生后一百天，也有说忌到周岁；满了百日的可以不算' });
+  : { off: true, say: '书里说只忌出生后一百天，也有说忌到周岁；已经满了百日，可以放下' });
 const GAN_CHONG = ['甲庚', '乙辛', '丙壬', '丁癸'];
 /** 四柱里相冲的一对：先找地支六冲，再找天干四冲。 */
 function chongIn(b: Bz): { zhi?: string; gan?: string } {

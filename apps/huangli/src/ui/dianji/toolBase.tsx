@@ -1,12 +1,14 @@
 /** 推算各项共用的：日期范围、日期写法、取古书的表、切「哪一套」。 */
 import type { BookTables } from '../../domain/bookDay';
 import { fetchDianjiData } from '../../services/knowledge';
-import { useJiaStore } from '../../services/jia';
+import { normTime, useJiaStore } from '../../services/jia';
 import { lazyRetry } from '../shell';
 
 /** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
 export const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
 export const cnDate = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+/** 摘要条里的生辰：填了时刻的都带上，几个工具一个写法（「2026年3月5日 09:30生」）。 */
+export const bornSum = (date: string, time?: string) => `${cnDate(date)}${normTime(time) ? ` ${time}` : ''}生`;
 
 /** 取过的表。 */
 const tableCache = new Map<string, Promise<BookTables>>();

@@ -29,11 +29,14 @@ final class TapWalk: XCTestCase {
     func fail(_ name: String, _ say: String) { shot("✗\(name)"); note("✗\(name)-树", app.debugDescription); XCTFail("\(name)：\(say)") }
 
     /// 清掉旧资料，放好虚构的，从头打开这一页。free：问免费那台开发服务器。
-    func open(_ hash: String, _ ls: [String: String] = [:], free: Bool = false) {
-        let json = String(data: try! JSONSerialization.data(withJSONObject: ["to": hash, "ls": ls]), encoding: .utf8)!
+    func open(_ hash: String, _ ls: [String: String] = [:], free: Bool = false, sheet: [Any]? = nil) {
+        var x: [String: Any] = ["to": hash, "ls": ls]; x["单子"] = sheet
+        let json = String(data: try! JSONSerialization.data(withJSONObject: x), encoding: .utf8)!
         if Self.inApp {
             app.terminate()
             app.launchEnvironment["HUANGLI_JS"] = "if(!sessionStorage.tap){sessionStorage.tap=1;localStorage.clear();const x=\(json);for(const k in x.ls)localStorage.setItem(k,x.ls[k]);location.hash=x.to}"
+                // 记下手指点下去以后页面收到了什么，松手三秒后才写进页面（先写会搅动这一下）：点了没反应时看卡在哪一步
+                + "{const L=[],n=(e)=>L.push(Math.round(performance.now()/100)/10+e.type+(e.type==='click'?'「'+(e.target.textContent||'').slice(0,8)+'」':''));for(const k of ['touchstart','touchend','touchcancel','click'])addEventListener(k,n,true);addEventListener('touchend',()=>setTimeout(()=>{let p=document.getElementById('tap-log');if(!p){p=document.createElement('p');p.id='tap-log';p.style.cssText='position:fixed;left:0;top:0;z-index:9;font-size:9px;pointer-events:none';document.body.append(p)}p.textContent='点记 '+L.join(' ')},3000),true);addEventListener('DOMContentLoaded',()=>{const q=window.print;window.print=function(){L.push('print字体'+document.fonts.status);q.call(window)}})}"
                 + (free ? "{const f=window.fetch.bind(window);window.fetch=(u,o)=>f(typeof u==='string'?u.replace(':5198',':5199'):u,o)}" : "")
             app.launch()
         } else {
@@ -161,7 +164,7 @@ final class TapWalk: XCTestCase {
         tap("02-朝向", "房子大门朝向、")
         if let e = find("大门朝向", .any, exact: true, 3) { bring(e); shot("02-朝向"); if let n = find("东南", .switch, exact: true, 3) { bring(n); press(n); sleep(1); shot("02-朝向-选了") } } else { fail("02-朝向", "没有") }
         shot("02-我家-末了")
-        if tap("02-保存", "保存", .button, exact: true, then: 4) { shot("02-保存了"); XCTAssertEqual(head, top, accuracy: 2, "02：存完顶栏不在原处") }
+        if tap("02-保存", "保存", .button, exact: true, then: 4) { shot("02-保存了"); sleep(3) /* 页面还在滚时读到的高度不准，图上顶栏没动（第八趟） */; XCTAssertEqual(head, top, accuracy: 2, "02：存完顶栏不在原处") }
     }
 
     // MARK: 3 别处打字；填错时的红字
@@ -313,12 +316,81 @@ final class TapWalk: XCTestCase {
     }
 
     /// 打印那一屏：拍下、关掉；交回一共几页
+    /// 同一页打印第二回，Safari 自己问「已阻止此网站进行自动打印」；这个框读出来算在网页里面，sys 找不到
+    func allow(_ step: String) {
+        guard app.staticTexts["忽略"].waitForExistence(timeout: 2) else { return }
+        shot("\(step)-Safari问"); app.buttons["允许"].firstMatch.tap(); sleep(6)
+    }
     @discardableResult func pages(_ step: String) -> Int {
-        if let ok = sys(["允许"], 2) { shot("\(step)-Safari问"); ok.tap(); sleep(6) } // 同一页打印第二回，Safari 自己要问一句
+        allow(step)
         shot(step); note("\(step)-树", app.debugDescription)
         let all = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")), n = all.count
         if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
         return max(n, 1)
+    }
+
+    // MARK: 13 美国的手机，两种纸都印得下：美国信纸比 A4 矮 18 毫米。客户单一张纸一页，核对单只留图看分页（sheets.json 是定了稿的虚构委托）
+    func test13Paper() throws {
+        let all = try JSONSerialization.jsonObject(with: Data(contentsOf: Bundle(for: Self.self).url(forResource: "sheets", withExtension: "json")!)) as! [String: [String: Any]]
+        for name in ["婚嫁", "装修入伙", "建房安葬", "长"] { for (kind, red) in [("client", false), ("client", true), ("master", false)] {
+            var c = all[name]!; if red { c["sheet"] = "red" }
+            let hash = "#/pro?c=\(c["id"]!)&print=\(kind)&v=1", step = "13-\(name)-\(kind == "master" ? "核对单" : red ? "竖排" : "横排")"
+            if Self.inApp { open(hash, ["huangli.pro.v1": String(data: try JSONSerialization.data(withJSONObject: [c]), encoding: .utf8)!]) } else { open(hash, sheet: [name, red]) }
+            sleep(3)
+            guard tap(step, "打印或保存", .button, then: 6) else { continue }
+            allow(step)
+            if !paperRow.waitForExistence(timeout: 6) { shot("\(step)-第一下没弹"); note("\(step)-第一下没弹-点记", find("点记", .any, 2)?.label ?? "没有"); tap(step, "打印或保存", .button, then: 6); allow(step) } // 12-26 三十几下里一下：按钮按下去了，预览没出来
+            let want = kind == "master" ? nil : red && name == "装修入伙" ? 2 : 1
+            if name == "婚嫁" { shot("\(step)-默认的纸") }
+            for paper in ["Letter", "A4"] {
+                if !size(paper) { swap(step, paper) }
+                guard size(paper) else { note("✗\(step)-\(paper)-树", app.debugDescription); shot("✗\(step)-\(paper)"); XCTFail("换不了纸：\(step) \(paper)"); continue }
+                sleep(3); let n = total(); shot("\(step)-\(paper)-共\(n)页")
+                if let want { XCTAssertEqual(n, want, "\(step) \(paper)：该 \(want) 页，印了 \(n) 页") }
+                if n > 1 { app.cells.matching(NSPredicate(format: "label CONTAINS '页码'")).firstMatch.swipeLeft(); sleep(2); shot("\(step)-\(paper)-后面几页") }
+            }
+            if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(2) }
+        } }
+    }
+    // MARK: 14 刚打开页面的第一下有没有反应：同一页反复重开，空白页（只有 Safari）、「设置」、打印键各点几十下。只记数，不算没过
+    func test14FirstTap() throws {
+        let all = try JSONSerialization.jsonObject(with: Data(contentsOf: Bundle(for: Self.self).url(forResource: "sheets", withExtension: "json")!)) as! [String: [String: Any]]
+        let c = all["建房安葬"]!, ls = ["huangli.pro.v1": String(data: try JSONSerialization.data(withJSONObject: [c]), encoding: .utf8)!], hash = "#/pro?c=\(c["id"]!)&print=client&v=1"
+        func reopen() { if Self.inApp { open(hash, ls) } else { open(hash, sheet: ["建房安葬", false]) } }
+        var log: [String] = []
+        for i in 1...20 {
+            if !Self.inApp {
+                app.open(URL(string: "http://127.0.0.1:5198/e2e/ios-tap/blank.html?\(i)")!)
+                if let b = find("点我", .button, 15) { sleep(3); press(b); log.append("空白\(i) \(find("点到了", .button, 5) != nil ? "有" : "没反应")") } else { log.append("空白\(i) 没打开") }
+            }
+            reopen()
+            if let b = find("设置", .button, exact: true, 20) { press(b); let ok = find("完成", .button, exact: true, 6) != nil; if !ok { shot("14-设置\(i)-没反应") }; log.append("设置\(i) \(ok ? "有" : "没反应") \(find("touchstart", .any, 1)?.label ?? "")") } else { log.append("设置\(i) 没打开") }
+            reopen()
+            if let b = find("打印或保存", .button, 20) {
+                press(b); let ok = paperRow.waitForExistence(timeout: 12)
+                if !ok { shot("14-打印\(i)-没反应") }
+                log.append("打印\(i) \(ok ? "有" : "没反应 \(find("touchstart", .any, 1)?.label ?? "")")")
+                if ok, let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(1) }
+            } else { log.append("打印\(i) 没打开") }
+            note("14-记到\(i)", log.joined(separator: "\n")); print("第一下 " + log.suffix(3).joined(separator: "｜"))
+        }
+    }
+    static let papers = ["A4": "label == 'A4' OR label BEGINSWITH 'ISO A4'", "Letter": "label CONTAINS[c] 'Letter' OR label CONTAINS '信纸' OR label CONTAINS '信函'"]
+    var paperRow: XCUIElement { app.cells.containing(NSPredicate(format: "label == '纸张大小'")).firstMatch }
+    func size(_ paper: String) -> Bool { paperRow.waitForExistence(timeout: 5) && paperRow.staticTexts.matching(NSPredicate(format: Self.papers[paper]!)).firstMatch.exists }
+    /// 点开「纸张大小」挑一种，再退回来
+    func swap(_ step: String, _ paper: String) {
+        guard paperRow.exists else { return }
+        paperRow.tap(); sleep(2)
+        if step.hasPrefix("13-婚嫁-横排") { shot("\(step)-纸张单子"); note("\(step)-纸张单子-树", app.debugDescription) }
+        let row = app.staticTexts.matching(NSPredicate(format: Self.papers[paper]!)).allElementsBoundByIndex.last { $0.isHittable }
+        row?.tap(); sleep(2)
+        if !paperRow.isHittable, let back = sys(["选项", "返回", "Back", "Options"], 2) { back.tap(); sleep(2) }
+    }
+    /// 「页码：1/2」后面那个数；只有一页时有的版本不写
+    func total() -> Int {
+        let l = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")).firstMatch
+        return l.waitForExistence(timeout: 10) ? Int(l.label.split(whereSeparator: { "/ ".contains($0) }).last ?? "") ?? 1 : 0
     }
 
     // MARK: 12 带着 jia=1 进来：停在「我家」卡上不晃（小组件那趟录到过：十秒里来回滑，手指点到了底栏）

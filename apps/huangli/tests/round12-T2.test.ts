@@ -140,7 +140,7 @@ describe('一处一句', () => {
 describe('宿曜页和今日页同一句', () => {
   it('刚剪过、已定了哪天的，吉利的日子也不说宜理发', () => {
     const f = leafAnswer('2027-01-11');
-    expect(dayLead(f)).toMatch(/日子吉利，[^；。]*理发/);
+    expect(dayLead(f)).toMatch(/平常事吉利，[^；。]*理发/);
     expect(dayLead(f, { home: { days: [], done: (l) => l === '理发' } })).not.toMatch(/理发/);
   });
 });

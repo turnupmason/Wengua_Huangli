@@ -231,7 +231,7 @@ describe('分享、复制的文字和页面同一句', () => {
     const x = await copy();
     expect(x[1]).toBe(head());
     expect(x.slice(2, 5)).toEqual(['北偏西：少动', '正北：别动', '北偏东：少动']);
-    expect(x).toContain('看的是2026年12月7日到2027年1月4日');
+    expect(x).toContain('看的是2026年2月4日到2027年2月3日');
     expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => /动，就没有这些忌/.test(l))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
     clean(x);
   });

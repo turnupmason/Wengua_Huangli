@@ -34,8 +34,8 @@ export function saidShort(t: { say: string; mute?: true }, left?: string[]): str
   const big = t.mute || !left || /大事|另挑|换一天|往后放/.test(main) ? '' : left.length ? `${left.slice(0, 2).join('、')}可以，别的大事另挑日子` : '大事另挑日子';
   return [main, big].filter(Boolean).join('；').slice(0, SAID_MAX);
 }
-/** 存下的那句说没说「吉利」（talk.ts JI_HEAD 的三种开头）：对不对得上只照说过的数。 */
-export const saidJi = (s: string) => /日子吉利|好日子|日子好/.test(s);
+/** 存下的那句说没说「吉利」（talk.ts JI_HEAD、JI_SMALL 的开头）：对不对得上只照说过的数。 */
+export const saidJi = (s: string) => /日子吉利|好日子|日子好|平常事(吉利|好办)|平常小事好/.test(s);
 /** 那天黄历叫大事另挑日子：照存下的那句认，和下面一行行列出来的对得上数；以前记的没有那句，看 b。 */
 const saidNo = (x: Shun) => (x.s ? !!x.b?.startsWith('逢') || (/(大事|要紧的事)[^；]*(另挑|换一天|别排|往后放|不赶|再办)/.test(x.s) && !/还能办|可以，别的大事/.test(x.s)) : !!x.b);
 /** 问哪天：下午五点以前问昨天，以后问今天。23 点以后还是问今天（按日历日，不按子时换日）。 */

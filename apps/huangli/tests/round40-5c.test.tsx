@@ -36,7 +36,7 @@ describe('每天那条通知（D-0047 第 155、159 条）', () => {
         const h = dayGood(x, daily === '08:00' ? 8 : undefined).h;
         if (nice(x.yi).length && h && !talks[i].mute && !talks[i].hold) { timed++; expect(n.body, x.d).toContain(h); }
         expect(n.body.length, `${x.d} ${n.body}`).toBeLessThanOrEqual(60);
-        if (/吉利|好日子|日子好/.test(n.body)) good++;
+        if (/吉利|好日子|日子好|平常事好办|平常小事好/.test(n.body)) good++;
         if (!/大事|要紧的事往后放/.test(n.body)) continue;
         said.push(x.d);
         expect(x.bad || /冲/.test(n.body), `${x.d} ${n.body}`).toBeTruthy();

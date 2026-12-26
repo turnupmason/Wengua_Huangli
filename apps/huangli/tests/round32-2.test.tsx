@@ -51,7 +51,7 @@ const fill = (who: string) => {
   localStorage.setItem('huangli.remind.v1', JSON.stringify({ daily: '08:00', picked: true }));
 };
 /** 分享写「这天」，别的地方写「今天」；吉利的日子他自己要缓三件以上的，首句不说「日子吉利」：去掉这几个字再比。 */
-const bare = (s: string) => s.replace(/今天|这天|日子吉利，|是个好日子，|日子好，/g, '');
+const bare = (s: string) => s.replace(/今天|这天|日子吉利，|是个好日子，|日子好，|平常事吉利，|平常事好办，|平常小事好，/g, '');
 /** 换一部手机：各留各的本机资料。 */
 const keep = () => JSON.stringify(Object.entries(localStorage));
 const swap = (s: string) => { localStorage.clear(); for (const [k, v] of JSON.parse(s) as [string, string][]) localStorage.setItem(k, v); };

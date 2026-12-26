@@ -22,7 +22,7 @@
 .app .qm-pz .qm-go > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
 .app .qm-pz .qm-pair { gap: 8px; }
 .app .qm-pz .qm-pair > div { display: grid; gap: 2px; }
-.app .qm-pz .qm-pair > div + div { margin-inline-end: 4px; padding-top: 8px; border-top: 1px solid var(--rule-2); }
+.app .qm-pz .qm-pair > div + div { padding-top: 8px; border-top: 1px solid var(--rule-2); }
 /* r23-8：男孩、女孩分两栏 */
 .app .qm-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 @media (max-width: 680px) { .app .qm-two .qm-cards > li { padding: 10px; } .app .qm-two .qm-cards dl { grid-template-columns: 1fr; gap: 2px; } .app .qm-two .qm-pz-name { flex-wrap: wrap; } }
@@ -38,6 +38,17 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; 
 html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { white-space: normal; line-height: 1.3; }
 /* 360 以下：拼音放到名字底下一行，不挤成一个字一行 */
 @media (max-width: 360px) { html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { grid-template-columns: auto 1fr auto; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b { grid-area: 1 / 2; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 2 / auto / span 2; padding-bottom: 4px; } html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 1 / 3; } }
+/* 特大、超大字：第几、名字、两颗按钮一行，拼音在名字下面一行（原来「细看 收藏」自己占一行）；360 以下按钮和拼音一行 */
+@media (max-width: 680px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b { grid-area: 1 / 2; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 1 / 3; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 2 / auto / span 2; white-space: normal; line-height: 1.3; }
+}
+@media (max-width: 360px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > .qm-acts { grid-area: 2 / 3; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-rank, .qm-acts) { grid-area: 2 / 1 / auto / span 2; }
+}
 .app .qm-pz .qm-pz-name > .qm-acts { display: flex; margin-left: auto; }
 .app .qm-pz .qm-acts > button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); white-space: nowrap; }
 .app .qm-pz .qm-acts > button[aria-pressed='true'] { background: var(--zhu-soft); font-weight: 600; }
