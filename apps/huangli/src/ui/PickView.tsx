@@ -2078,12 +2078,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const askWhich = fixAsk && !calm && !doneOne && (askDay || (member ? eventReady : entitlement === 'free')) && <WhichDay ask={ting ? fixAsk[0] : askDay ? (mian ? '哪天面试？' : '哪天考？') : carSay ? '哪天提车？' : fixAsk[0]} act={carSay ? '提车' : fixAsk[1]} value={tapped.current && tapped.current === selected && !swapWait ? selected! : ''} min={todayStr} max={MAX_DAY} go={member && !askDay ? showDay : goDate /* 免费的答话就在框下面，不滑走 */} found={swapWait || (cardOn && fixFound?.kind === 'week') /* 还没填哪天的，卡上已给最近能办的，不另说一天 */ ? undefined : fixFound} picked={fixPick ?? undefined} loadKey={`${event}:${zhuKey(zhu)}`} load={basisAt} hour={event === 'qiuyi' || ting ? undefined : bestHourOf} extra={cardOn ? undefined /* 上面那张卡列着年前、年后各一天 */ : springSay} still={askDay ? askLeft : goSay()} free={askDay ? `${askLeft}。` /* 先答这一句，钟点到了再接上 */ : member || !(goSay() || previewTier) ? undefined : `${hitSay(goSay(previewTier)) || `${previewTier}${swap ? `，最近${swap.tier === '平' ? '能办的' : '的好日子'}是${nearMd(swap.date)}${swap.tier ? `，${swap.tier}` : ''}` : /凶/.test(previewTier!) ? '，能挪的另挑一天' : '，可以签'}`}。${fewLine}` /* 名单只认 goAnyway（D-0039）：签约直接写等级和另挑哪天 */} />;
   /** 哪天好：结论卡，免费、会员同一张。 */
   const answer = <>
-        {evOn && entitlement === 'checking' && !asMember && !quiet && !plain && (
+        {evOn && entitlement === 'checking' && !asMember && !quiet && !plain && !needCouple && !needKid && (
           <>
             <p className={reservePreview ? 'alm-teaser is-waiting' : 'pick-summary-space'} role="status">
               {tidy(["正在确认会员资格，好了就标出", evL, "的日子，不用重新选。"])}
             </p>
-            {reservePreview && (!SANG.has(event) && <div className="pick-summary-space" aria-hidden="true" />)}
           </>
         )}
         {evOn && entitlement === 'error' && (
@@ -2091,7 +2090,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 没开会员的看不懂「会员资格」（r08-N7）；日历也没取到的一起说、一起重试 */}{monthData.error && !fetchedSame ? '没连上网，哪天好还标不出来；农历、节气照画。' : '刚才没连上，先看免费的；开过会员的，点重试。'}<button type="button" onClick={() => { onRetryEntitlement(); setRetry((r) => r + 1); retryAll(); }}>重试</button>
           </p>
         )}
-        {evOn && asMember && !member && !quiet && !plain && !needKid && !pickerOpen && <p className="alm-teaser is-waiting" role="status">{tidy(`正在看${evL}哪天好…`)}</p>}
+        {evOn && asMember && !member && !quiet && !plain && !needKid && !needCouple /* 还没选新人，没有哪天可看：摆了又撤，底下跳一截 */ && !pickerOpen && <p className="alm-teaser is-waiting" role="status">{tidy(`正在看${evL}哪天好…`)}</p>}
         {evOn && !quiet && (entitlement === 'free' || member) && (
           <>
             {!teaserData && teaserKey && !teaser.error && !(needKid && !snap) && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", evL, "日期…"])}</p>}

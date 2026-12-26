@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const base = new URL(process.argv[2]);
 if (!['127.0.0.1', 'localhost'].includes(base.hostname)) throw Error('仅供本地测试');
 
+const YEAR = new Date().getFullYear() + 1;
 async function check(browser, width, event = 'banjia') {
   const p = await browser.newPage({
     viewport: { width, height: 820 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai', serviceWorkers: 'block',
@@ -11,9 +12,9 @@ async function check(browser, width, event = 'banjia') {
   const errors = [], files = [];
   p.on('pageerror', e => errors.push(e.message));
   p.on('request', r => files.push(new URL(r.url()).pathname));
-  // 让 2027 年 1 月始终是未来月份。
-  await p.clock.setFixedTime(new Date('2026-12-20T04:00:00Z'));
-  const url = base.href + '#/pick?e=' + event + '&m=2027-01';
+  // 用今天的日子（接口不答过去的日期），看明年 1 月。
+  await p.clock.setFixedTime(new Date());
+  const url = base.href + '#/pick?e=' + event + `&m=${YEAR}-01`;
   const gate = async (glob) => {
     let release;
     const ready = new Promise(r => { release = r; });
@@ -25,7 +26,7 @@ async function check(browser, width, event = 'banjia') {
   const account = await gate('**/assets/AccountSheet-*.js');
   try {
     await p.goto(url, { waitUntil: 'domcontentloaded' });
-    const first = p.locator('.alm-cell[data-date="2027-01-01"]');
+    const first = p.locator(`.alm-cell[data-date="${YEAR}-01-01"]`);
     await first.waitFor();
     const top = () => first.evaluate(el => el.getBoundingClientRect().top + scrollY);
     const positions = [await top()];

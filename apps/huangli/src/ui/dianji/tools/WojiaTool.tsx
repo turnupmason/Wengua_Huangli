@@ -183,7 +183,7 @@ export default function WojiaTool() {
           {shan && <button type="button" className="wj-ok" onClick={() => setAsk(false)}>{tidy(`就按大门朝${doorOf(shan)}看`)}</button>}
         </section>
       )}
-      {shan && !ready && (net ? <Fetching what="你家的图" busy={false} net retry={load} /> : <p className="alm-state" role="status">正在画你家的图…</p>)}
+      {shan && !ready && (net ? <Fetching what="你家的图" busy={false} net retry={load} /> : <p className="alm-state dj-wait" role="status">正在画你家的图…</p>)}
       {w && home && m0 && (
         <div className="dj-result" ref={top}>
           <Spend input={{ shan }} />

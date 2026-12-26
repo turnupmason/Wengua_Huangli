@@ -177,12 +177,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   color: var(--mo-2);
   min-block-size: max(44px, calc(20px + 1.6 * var(--fs-sm)));
 }
-/* 窄屏会员说明和开通按钮分成两行。只为预计展示免费预告的页面占位。 */
-@media (max-width: 999px) {
-  .app .alm-pick > .pick-summary-space[aria-hidden='true'] { min-block-size: calc(44px + max(44px, 20px + 1.6 * var(--fs-sm))); }
-}
-@media (max-width: 680px) { .app .alm-pick > .pick-summary-space[aria-hidden='true'] { min-block-size: calc(12px + 3.2 * var(--fs-sm)); } }
-@media (max-width: 359px) { .app .alm-pick > .pick-summary-space[aria-hidden='true'] { min-block-size: calc(12px + 4.8 * var(--fs-sm)); } }
 @media (max-width: 680px) {
   .app .alm-pick[data-preview] > .alm-teaser { min-block-size: calc(26px + 1.55em * var(--preview-lines) + 1.55 * var(--fs-sm)); }
   .app .alm-pick { --sum-wrap: 1; }
