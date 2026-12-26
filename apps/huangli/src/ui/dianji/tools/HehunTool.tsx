@@ -1,4 +1,5 @@
 /** 推算「八字合婚」：两人生日看几种合婚法，并按女方生肖排宜婚的月份。全部在手机上算（domain/hehun.ts）。 */
+import { PrintButton } from '../../PrintButton';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { endR, tidy, tidyUser, toldAs } from '../../tidy';
 import { keptParts } from '../../../services/stays';
@@ -492,7 +493,7 @@ export default function HehunTool() {
             <div className="dj-share no-print">
               <button type="button" disabled={checking} onClick={() => shareCard({ tool: '八字合婚', ...out, lines: [...new Set([...when(res), ...out.lines])] /* 图上最多三块，对方最要看的是哪个月能办（r14h-7） */, /* 第七轮 k1（fix14 K9）：分享图也不写等级字眼 */ file: '八字合婚', qr: { url: `${shareBase()}#/tuisuan/hehun`, caption: '扫码自己合一合' } })}>分享图片</button>
               <button type="button" disabled={checking} onClick={() => void copyOut()}>复制文字</button>
-              <button type="button" disabled={checking} onClick={() => window.print()}>保存或打印</button>
+              <PrintButton disabled={checking}>保存或打印</PrintButton>
               {shared && <span role={toldAs(shared)}>{shared}</span>}
             </div>
             <More title="各种合婚法怎么说">
