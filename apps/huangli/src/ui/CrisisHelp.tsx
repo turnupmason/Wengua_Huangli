@@ -33,43 +33,44 @@ export function Phones() {
   const t = quickTel(here());
   return <>{!here() && <p style={{ margin: 0 }}>{tidy('有危险、有急病，先打当地的报警、急救电话。拿中国护照的，也可以打：')}</p>}<p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.map((x) => <Call key={x.tel} x={x} main={false} three />)}</p>{!mindLine(here()) && <p style={{ margin: 0 }}><small>{tidy('想找人说说话，可以打当地的心理援助热线。')}</small></p>}</>;
 }
-/** 电话收成一行小字（当地两三个）：看得见、按得到，又不像在疑心人出事。stick：滚到哪都贴在屏底，让开底下的导航。only：只摆哪几样（病着的不摆报警；梦见着火、地震的要摆火警）。 */
-export function PhoneLine({ lead = '急事', stick, only = /^(?!火警)/ }: { lead?: string; stick?: boolean; only?: RegExp }) {
+/** 电话收成一行小字（当地两三个）：看得见、按得到，又不像在疑心人出事。only：只摆哪几样（病着的不摆报警；梦见着火、地震的要摆火警）。 */
+export function PhoneLine({ lead = '急事', only = /^(?!火警)/ }: { lead?: string; only?: RegExp }) {
   const t = quickTel(here()).filter((x) => only.test(x.label)).slice(0, 3);
   return (
-    <p className="no-print" role="group" aria-label="急事打的电话" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: stick ? '0.5em' : '0.7em', margin: 0, font: '400 var(--fs-sm)/1.4 var(--sn)', color: 'var(--mo-2)', ...(stick && { fontSize: 'min(var(--fs-sm), 5vw)' /* 320 超大字也排得成一行，不盖住上面的几项 */, position: 'sticky', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 76px)', zIndex: 2, padding: '0 8px', border: '1px solid var(--rule)', borderRadius: 12, background: 'var(--card)' }) }}>
+    <p className="no-print" role="group" aria-label="急事打的电话" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '0.7em', margin: 0, font: '400 var(--fs-sm)/1.4 var(--sn)', color: 'var(--mo-2)' }}>
       <span>{tidy(here() ? lead : '有危险先打当地的报警、急救电话')}</span>
       {t.map((x) => <a key={x.tel} href={`tel:${x.tel.replace(/-/g, '')}`} className="alm-nw" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--mo)', textUnderlineOffset: 4 }}>{`${x.label.replace(/(?:援助|危机|通)?(?:热线|专线)$/, '')} ${x.tel}`}</a>)}
     </p>
   );
 }
 const STUCK: [HelpKind, string][] = [['harm', '有人伤害我，逼我，不让我走'], ['life', '我很难受，撑不住'], ['ill', '病了、伤了'], ['scam', '被骗了钱'], ['lost', '人走丢了'], ['trap', '被困住了']];
-const SOFT: typeof STUCK = [['life', '我很难受'], ['harm', '有人伤害我'], ['scam', '被骗了钱']];
+const SOFT: typeof STUCK = [['life', '我很难受'], ['harm', '有人伤害我'], ['ill', '病了、伤了'], ['lost', '人走丢了'], ['scam', '被骗了钱']];
 /**
- * 没认全的先问一声。q：不像求助、只是有字不认得的（askKind cool），顶上写他的原话，平常的几样在前（children），求助收成一排，电话收成一行贴在屏底；
- * 没给 q 的是像求助的：不念原话，电话和求助在最前。这一屏没有吉凶。换了一句话要重新问，用的地方给 key。
+ * 没认全的先问一声。q：不像求助、只是有字不认得的（askKind cool），顶上写他的原话，平常的几样在前（children），电话收成一行，求助收在后面；
+ * 没给 q 的是像求助的：电话和求助在最前，原话只留一小行。这一屏没有吉凶。换了一句话要重新问，用的地方给 key。
  */
-export function AskFirst({ q, said = '你问', ask = '想看哪一样？', children }: { q?: string; said?: string; ask?: string; children?: ReactNode }) {
+export function AskFirst({ q, own, said = '你问', ask = '想看哪一样？', children }: { q?: string; /** 像求助的那屏：底下也留他自己写的那句，只给他看，不分享 */ own?: string; said?: string; ask?: string; children?: ReactNode }) {
   const [is, setIs] = useState<HelpKind | null>(null);
   if (is) return <div ref={toTop} style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={is} head={is === 'life' ? '别一个人扛着。' : undefined} /></div>;
   return (
     <div role="status" style={{ display: 'grid', gap: 10, margin: '12px 0' }}>
       <p style={{ margin: 0 }}><b>{q ? <>{tidyUser(`${said}「${q}」。`)}{tidy(ask)}</> : tidy('先问一声，是哪一样？')}</b></p>
-      {q ? children : <Phones />}
+      {!q && own && <p style={{ margin: 0 }}><small>{tidyUser(`你写的：「${own}」`)}</small></p>}
+      {q ? <>{children}<PhoneLine /></> : <Phones />}
       <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>
         {(q ? SOFT : STUCK).map(([k, l]) => <button key={k} type="button" style={{ ...btn(false, true), flex: q ? '1 1 max(28%, 5.5em)' : '1 1 max(40%, 8.5em)' /* 窄屏超大字各占一行，不把「伤害我」拆开 */, ...(q && { padding: '4px 6px', borderColor: 'var(--rule-2)', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.4 var(--sn)' }) }} onClick={() => setIs(k)}><span>{whole(l)}</span></button>)}
       </p>
-      {q ? <PhoneLine stick /> : children}
+      {!q && children}
     </div>
   );
 }
 /** 那屏上接着的一颗（「我在查书」「从下面挑一件事」）。 */
 export const Other = ({ children, onClick }: { children: string; onClick: () => void }) => <button type="button" style={btn(false, true)} onClick={onClick}><span>{whole(children)}</span></button>;
 /** 小六壬没认出问的是哪类事：点一句现成的就出结果。q 同 AskFirst；ready 猜得最像的在头一个；onBody：身体的事另有去处，不起课。 */
-export function AskKind({ q, ready, onPick, onBody, onEdit }: { q?: string; ready: string[]; onPick: (q: string) => void; onBody: (who: 'self' | 'test') => void; onEdit: () => void }) {
+export function AskKind({ q, own, ready, onPick, onBody, onEdit }: { q?: string; own?: string; ready: string[]; onPick: (q: string) => void; onBody: (who: 'self' | 'test') => void; onEdit: () => void }) {
   const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(7.5em, calc(50% - 5px)), 1fr))', gap: 10, margin: 0 };
   return (
-    <AskFirst q={q}>
+    <AskFirst q={q} own={own}>
       {!q && <p style={{ margin: 0 }}><small>{tidy('平常的事，点一句就看这一句的结果：')}</small></p>}
       <p style={grid}>
         {ready.map((x, i) => <button key={x} type="button" style={{ ...btn(!!q && !i, false), textWrap: 'balance' }} onClick={() => onPick(x)}>{x}</button>)}
