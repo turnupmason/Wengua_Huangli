@@ -23,7 +23,7 @@ import { PAIR, sentTicks, tickHash } from '../domain/tickLink';
 import { SeenNote } from './DoneSheet';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, sameDebt, owing, examRun, runOfScore, scoreDay, useOpen, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isOver, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem, waiting } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, sameDebt, owing, examRun, runOfScore, scoreDay, useOpen, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isOver, isScoreDue, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, ticked, twice, type Held, type LineItem, waiting, dayKey, isOut, NO_TERM, outKey, termKey, termOf } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, OWN_AT } from '../services/homePlan';
 import { anyOn } from '../domain/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -360,15 +360,15 @@ const NextExam = ({ name }: { name: string }) => <p><a href={/面试/.test(name)
  * 一句收尾，问一句，给下一件。say 不给就写是哪天；away：这台设备上没存着这一天（从日历点回来的），不说「记在我的里」。children 排在头一句下面（记成纪念日）。
  */
 const LOVE = /表白|告白|求婚|复合/;
-/** 考完那天就问哪天回家、开学哪天（r06h）：原来压在填完成绩后面。高考、中考问志愿哪天填；面试、考公、考证没有这两样，接成绩和下一场。 */
-const NO_TERM = /面试|见工|考公|公务员|教资|证|驾|科目|雅思|托福|资格|职称/;
-function AfterExam({ name, today, late }: { name: string; today: string; /** 成绩都出来了：考研二月才出分，寒假早回过家了（06i-3） */ late?: boolean }) {
+/** 考完那天就问哪天回家、开学哪天（r06h）：原来压在填完成绩后面。高考、中考问志愿哪天填；NO_TERM 的不问。 */
+function AfterExam({ name, today, late, home }: { /** 到家那天问的：没答的留到第二天（homeLine.ts termAsk） */ home?: string; name: string; today: string; /** 成绩都出来了：考研二月才出分，寒假早回过家了（06i-3） */ late?: boolean }) {
   const [jia] = useJia(), grown = meBirth(jia), kept = readKept().next ?? [], [on, setOn] = useState<Record<string, string>>({}), [said, setSaid] = useState(''), [put, setPut] = useState<Coming[]>([]);
   const [qs] = useState((): [string, string][] => {
     if (NO_TERM.test(name) || (grown && Number(today.slice(0, 4)) - Number(grown.slice(0, 4)) > 26)) return [];
     const xs: [string, string][] = /高考|中考/.test(name) ? [['填志愿', '哪天填志愿？']] : [...((late && /考研|初试/.test(name)) || comingDates('').some((x) => x.event === 'chuxing' && (x.date >= today || (HOMING.test(x.name) && daysTo(today, x.date) <= 60)) /* 要出门的、刚回过家的 */) ? [] : [['回家', '哪天回家？'] as [string, string]]), ['开学', '开学哪天？']];
     return xs.filter(([w]) => !kept.some((k) => k.name === w && k.date >= today) && readAsk()[`考完${w}`] !== 'x');
   });
+  useEffect(() => { if (home && qs.length && !readAsk()[home]) putAsk(home, today); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (said) return <div className="next-ask"><p role="status">{tidy(said)}</p>{put.length > 0 && (hasNativeBridge() ? <RemindMe kind="picked" how="前一晚、当天说一声" /> : <CalendarButton label="放进手机日历" name={put[0].name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs(put, jia))} />)}</div>;
   if (!qs.length) return null;
   const save = () => {
@@ -393,23 +393,25 @@ function DoneCard({ item: { name, date, event, sang }, today, say, away, focus, 
   const gift = giftOf(name, sang), temple = TEMPLE.has(event), again = isAgain({ name, event, sang });
   const [baby] = useState(() => !!kid && babyOn());
   const [busy] = useState(() => temple || askState({ name, event, date, at: 'done', today }) === 'ask'); // 正问着付款、成绩的，过年、生日下回再问
-  const [term] = useState(() => (event === 'chuxing' && HOMING.test(name) ? comingDates('').find((x) => x.event === 'kaoshi' && x.date <= date && daysTo(date, x.date) <= 60 && !NO_TERM.test(x.name)) : undefined));
-  const [score] = useState(() => isScoreDue({ name, date, event }, today)), [run] = useState(() => (event === 'kaoshi' ? examRun(name) : []));
+  const [term] = useState(() => termOf({ name, date, event }));
+  const [score] = useState(() => isScoreDue({ name, date, event }, today) || (event === 'kaoshi' && !examRun(name).length && isOut({ name, date }, today))), [run] = useState(() => (event === 'kaoshi' ? examRun(name) : []));
+  const mian = event === 'kaoshi' && !/面试|见工/.test(name) ? openDates(today).find((x) => x.event === 'kaoshi' && /面试/.test(x.name) && x.date > date) : undefined; // 从考研那条日历点回来，复试已经定了的写在头里（06j-1）
   const fill = score ? <Pass item={{ name, date, of: name }} today={today} /> : <><NextAsk name={name} event={event} date={date} at="done" today={today} again={jot} />{run.length > 0 && <Scores run={run} today={today} />}</>;
   useEffect(() => { if (focus) said.current?.focus({ preventScroll: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 按了「顺利」，按钮没了，读屏停到这一句（r29-新2）
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       <h3 tabIndex={-1} ref={said}>{tidyUser((score ? undefined : say) /* 两个月后来问成绩的，不再说「考完就好」（06i-3） */ ?? `${name}，${dayOf(date, today)}（${weekOf(date)}）${isCare(name, event) ? `。${doneSay(name, sang, event)}` : ''}。`)}</h3>
       {children}
+      {away && mian && <p><a href={mian.hash}>{withGo(`${mian.name}已定 ${mdOf(mian.date)}（${weekOf(mian.date)}）`)}</a></p>}
       {!sang && SEEN.test(name) && <SeenNote x={{ name, date }} today={today} />}
       {jot && fill}
       {gift && <p><a href={giftHash(name, date)}><b>{tidy('谁随了多少，记一笔')}</b><span className="go" aria-hidden="true"> ›</span></a> <small>{tidy('下次好还')}</small></p>}
       {again && <TempleNext event={event!} name={name} date={date} today={today} />}
       <AskCut event={event} name={name} at="done" today={today} />
-      {event === 'kaoshi' && !score /* 两个月后先问成绩，出了再问回家、开学 */ && !moreAfter({ name, date, event }) && <AfterExam name={name} today={today} />}
+      {event === 'kaoshi' && !score /* 两个月后先问成绩，出了再问回家、开学 */ && !moreAfter({ name, date, event }) && <AfterExam name={name} today={today} late={daysTo(today, date) > 40} />}
       {!jot && fill}
       {event === 'kaoshi' && !SCHOOL.test(name) && !score && !moreAfter({ name, date, event }) /* 下一场早记好了 */ && <NextExam name={name} />}
-      {term && <AfterExam name={term.name} today={today} /* 考完放假回家的，到家那天接着问哪天开学：一直到出成绩，中间没有一样叫他回来（06i） */ />}
+      {term && <AfterExam home={termKey({ name, date })} name={term.name} today={today} /* 考完放假回家的，到家那天接着问哪天开学：一直到出成绩，中间没有一样叫他回来（06i） */ />}
       {event === 'chuxing' && name !== '返程' && <TripNext date={date} today={today} />}
       {event === 'chuxing' && name === '返程' && <TripNext date={trips().filter((x) => x.date <= date).at(-1)?.date ?? date} today={today} />}
       {(/约会|相亲/.test(name) ? !!closeTa() : LOVE.test(name) && answerOf({ name, date }) === 'ok' /* 「再等等」的不问哪天在一起 */) && <Together name={closeTa()?.name ?? 'TA'} today={today} since={LOVE.test(name) ? date : undefined} />}
@@ -711,13 +713,13 @@ function AskLater({ of, date, d, today }: { of: string; /** 考试那天 */ date
 }
 /** 成绩、结果到日子了：先问出了没有（r06h：成绩还没出，它问「成绩哪天出？」）。出了给下一件，没出过三天再问。 */
 function PassAsk({ item, today, onWait }: { item: Pick<LineItem, 'name' | 'date' | 'of'>; today: string; /** 从日历点回来、这里没存着的：答了「还没出」就记回来，三天后才真问得到 */ onWait?: () => void }) {
-  const [st, setSt] = useState<'' | 'out' | 'not'>(() => (waiting({ name: item.of!, date: item.date }, today) ? 'not' : '')); // 答过「还没出」的，换一处、重开都不再问一遍
+  const [st, setSt] = useState<'' | 'out' | 'not' | 'seen'>(() => ((x) => (waiting(x, today) ? 'not' : isOut(x, today) ? 'seen' : ''))({ name: item.of!, date: item.date })); // 答过「还没出」的，换一处、重开都不再问一遍
   if (st === 'not') { const d = (readAsk()[`${item.of}|${item.date}`] ?? '').slice(5) || plus(today, 3); return <><p role="status">{tidy(`好，${when(d, today)}再问一声。`)}<button type="button" className="dj-inline" onClick={() => setSt('')}>现在出了</button></p><AskLater of={item.of!} date={item.date} d={d} today={today} /></>; }
-  if (st) return <><p role="status">{tidy('好，看过就先歇一歇。')}</p><NextMian name={item.of!} />{/高考|中考/.test(item.of!) && <AfterExam name={item.of!} today={today} /> /* 填志愿；回家、开学下面那块有，不问两遍 */}<NextOn of={item.of} /></>;
+  if (st) return <><p role="status">{tidy(st === 'seen' ? `${scoreOf(item.of!)}出了。` : '好，看过就先歇一歇。')}</p><NextMian name={item.of!} />{/高考|中考/.test(item.of!) && <AfterExam name={item.of!} today={today} /> /* 填志愿；回家、开学下面那块有，不问两遍 */}<NextOn of={item.of} /></>;
   return (
     <div className="next-thing">
       <p>{tidyUser(`${scoreOf(item.of!)}出了没有？`)}</p>
-      <div className="home-acts">{(['out'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(`${x.name}|${x.date}`, 'x'); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setSt(k); }}>出了</button>)}<button type="button" onClick={() => { putAsk(`${item.of}|${item.date}`, `wait|${skipNian(plus(today, 3))}`); onWait?.(); setSt('not'); }}>还没出</button></div>
+      <div className="home-acts">{(['out'] as const).map((k) => <button key={k} type="button" onClick={() => { if (!CALENDAR_ONLY) void import('../domain/asks').then((m) => m.quietExam(item.date)); /* App 首版没有小六壬，不带这一块 */ putAsk(`${item.of}|${item.date}`, 'x'); putAsk(outKey({ name: item.of!, date: item.date }), today); for (const x of comingDates('')) if (x.event === 'kaoshi' && x.date <= item.date && daysTo(item.date, x.date) <= 90) { putAsk(dayKey(x), 'x'); putAsk(outKey(x), today); if (!answerOf(x)) setAnswer(x, 'seen'); } /* 选日子那页别再问结果（r30-新1） */ setSt(k); }}>出了</button>)}<button type="button" onClick={() => { putAsk(`${item.of}|${item.date}`, `wait|${skipNian(plus(today, 3))}`); onWait?.(); setSt('not'); }}>还没出</button></div>
       {/出(成绩|结果)$/.test(item.of!) && <NextOn of={item.of} /> /* 自己记的那天：不点就看得到接下来有哪件（L01-Y） */}
     </div>
   );

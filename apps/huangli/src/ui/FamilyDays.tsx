@@ -28,11 +28,12 @@ import { dropHund, keepHund } from './Nexts';
 import { BabyDays, LunarMd, RemindMe } from './NextThing';
 import { copyWords } from './dianji/toolShare';
 import { tidy, tidyUser, withGo } from './tidy';
+import { CallNote } from './CallNote';
 import './next.css';
 
 const KINDS: [DayKind | 'love', string][] = [['birth', '生日'], ['ji', '忌日'], ['wed', '结婚'], ['cert', '领证'], ['move', '搬家'], ['open', '开业'], ['god', '拜的神'], ['love', '在一起'], ['other', '别的']];
 const TOGETHER = /^(我们)?(在一起|恋爱)/; // 同 services/meet.ts bigDay
-const left = (d: string, today: string) => { const n = gap(d, today); return n <= 0 ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
+const left = (d: string, today: string) => { const n = gap(d, today); return n < 0 ? '已经过了' : !n ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
 
 /** 一行一个日子：下一次是公历哪天、农历几号、第几周年、周末提前过。点开：备什么、几点好、冲谁，能改过公历还是农历（30 天验收 r19-3、L04-2、r14-3）。 */
 function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id?: string }; today: string; act?: React.ReactNode; at?: string; /** 刚记下、刚改过的，话写在这一行底下 */ said?: React.ReactNode }) {
@@ -55,14 +56,6 @@ function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id
       {open && <div className="home-more">{says.map((s) => <p key={s}>{tidyUser(`${s}。`)}</p>)}<div className="home-acts"><a href={`#/today?d=${o.date}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a>{act}</div></div>}
     </li>
   );
-}
-
-/** 打完电话记一行，下次从日历点回来就看得到。只存这台设备，日历里只有链接，不写内容。 */
-const CALL_NOTE = 'huangli.callnote.v1';
-function CallNote() {
-  const [v, setV] = useState(() => { try { return localStorage.getItem(CALL_NOTE) ?? ''; } catch { return ''; } }), [err, setErr] = useState(false);
-  const keep = (x: string) => { setV(x); try { if (x.trim()) localStorage.setItem(CALL_NOTE, x); else localStorage.removeItem(CALL_NOTE); setErr(false); } catch { setErr(true); } };
-  return <div className="home-form is-bare"><label><span>{tidy('说了什么，记一行，下次打之前看得到')}</span><input value={v} maxLength={60} placeholder="如：想吃什么、哪天体检" onChange={(e) => keep(e.target.value)} /></label><small role={err ? 'alert' : undefined}>{tidy(err ? NO_SAVE : '只存在这台设备，不写进日历。')}</small></div>;
 }
 
 /** 人在国外的（32h）：下次给家里打电话是这边哪天几点，点开是国内那时几点、说什么，一点放进手机日历。 */
@@ -126,7 +119,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   };
   return (
     <div className="home-form">
-      <div className="home-acts is-five" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === (kind === 'other' && name === '在一起' ? 'love' : kind) /* 只亮一个（N17g-12） */} onClick={() => { setKind(k === 'love' ? 'other' : k); if (k === 'love') { setName('在一起'); setOften('每年'); } else if (name === '在一起') setName(''); setErr(''); }}>{t}</button>)}</div>
+      <div className="home-acts is-five is-three" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === (kind === 'other' && name === '在一起' ? 'love' : kind) /* 只亮一个（N17g-12） */} onClick={() => { setKind(k === 'love' ? 'other' : k); if (k === 'love') { setName('在一起'); setOften('每年'); } else if (name === '在一起') setName(''); setErr(''); }}>{t}</button>)}</div>
       <label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input value={name} maxLength={NAME_MAX} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} onChange={(e) => setName(e.target.value)} /></label>
       {isCrisis(name) && <CrisisHelp />}
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => setWay(w)}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}

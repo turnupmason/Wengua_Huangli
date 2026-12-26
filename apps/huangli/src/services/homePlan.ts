@@ -40,7 +40,7 @@ import { giftBack } from './gifts';
 import { beforeLeft } from './guonian';
 import { familyBirths, readRemind } from './remind';
 import { abroadHair, abroadTodo } from './abroad';
-import { farElder, nextWd } from './meet';
+import { farElder, homeWeeks, nextWd } from './meet';
 import { closeTa } from './ta';
 
 /** 他家的应景日子：带上他选的哪天送灶；自己定了尾牙哪天请的，节里那天不再重说（N21-4）。提醒、首页、这一周、我们家的一年都从这里取。 */
@@ -450,7 +450,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   if (r.fest && call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   // 说好每周几给家里长辈打电话的，到点说一声，往后三回（08i-2）
   const ta = r.fest || r.call ? closeTa() : null;
-  if (ta?.wd !== undefined && farElder(ta)) for (const n of [0, 7, 14]) { const d = plus(nextWd(today, ta.wd), n), t = talkAt(d); if (t && !yearEnd('', d)) out.push({ rank: 2, at: `${d}T${String(Math.ceil(t.at)).padStart(2, '0')}:00`, title: `给${ta.name}打电话，这会儿正好`, body: `${t.say}。`, hash: '#/today?ta=1' }); }
+  if (ta?.wd !== undefined && farElder(ta)) for (const n of [0, 7, 14]) { const d = plus(nextWd(today, ta.wd), n), t = talkAt(d); if (t && !yearEnd('', d) && !homeWeeks(today, ta.wd).includes(d)) out.push({ rank: 2, at: `${d}T${String(Math.ceil(t.at)).padStart(2, '0')}:00`, title: `给${ta.name}打电话，这会儿正好`, body: `${t.say}。`, hash: '#/today?ta=1' }); }
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
   // 只点了这一通的：到那天那个钟点说一声

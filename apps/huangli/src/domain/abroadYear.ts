@@ -11,7 +11,7 @@ import { isOfficeDay, publishedHoliday, type HolidayRegion } from './holidayTabl
 
 export interface AbroadOpt { solo?: boolean; /** 定了哪天回国（年前的）：那一周不叫他寄快递（08i-4） */ back?: string; /** 家里有白事的头一年：不提春联、拜年、红包 */ mourn?: boolean; /** 记着爸爸、妈妈忌日的：不写「给爸妈买」 */ gone?: boolean; /** 家里哪天送灶，同 guonian() */ zao?: '23' | '24'; tz?: string; /** 那边放哪里的假（services/holidayRegion.ts），给空只看星期几 */ region?: HolidayRegion | ''; /** 小年起头一个合适理发的日子（services/abroad.ts abroadHair）；空的是年前不用再剪，没给是不知道 */ hair?: string }
 /** key 存做没做，改字不改它；on：从哪天起做；title 不过 13 个字，用的字自带宋体里都有（tests/round40-16）；short：首页那一行写的；go：[去处, 叫什么]。 */
-export interface AbroadItem { key: string; on: string; /** 正日子和起始日不是一天的（元宵） */ day?: string; title: string; short: string; how: string; go?: [string, string] }
+export interface AbroadItem { /** 定了哪天回国的，这件自己算做好（r08j-5） */ auto?: true; key: string; on: string; /** 正日子和起始日不是一天的（元宵） */ day?: string; title: string; short: string; how: string; go?: [string, string] }
 export interface AbroadYear { /** 哪一年的年，存做没做用 */ year: string; eve: string; spring: string; items: AbroadItem[] }
 
 const day = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
@@ -58,8 +58,9 @@ export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
   const near = !aheadOf(eve, tz, 0);
   const weekly: (Omit<AbroadItem, 'on'> | false)[] = [
     solo ? { key: '回不回', title: '不回家，先跟家里说一声', short: '跟家里说一声', how: '早点说，爸妈好安排；除夕几点视频，也一起约好。' }
+      : o.back ? { key: '回不回', auto: true, title: '哪天回去，定好了', short: '回去的日子定了', how: `${day(o.back)}走。` }
       : { key: '回不回', title: '今年回不回家，先定下来', short: '回不回家，定下来', how: '回去的，机票这周就看；不回的，先跟家里说一声，往下一周做一件。', go: [`#/pick?e=chuxing&m=${[plus(eve, -10), today].sort()[1].slice(0, 7)}&n=${encodeURIComponent('回国过年')}`, '挑出门的日子'] },
-    !solo && o.back ? { key: '寄件', title: '带回去的东西，先买好', short: '买好带回去的', how: `${mdOf(o.back)}就回去了，不用寄。给家里人带什么，列一张；吃的、液体能不能带上飞机，先查一下。` } : !solo && { key: '寄件', title: '给家里的快递，赶在年前到', short: '寄东西回家', how: '去寄的地方问两句：最迟哪天寄，年前能到？哪些东西不能寄？问清了，这周就打包。' },
+    !solo && o.back ? { key: '寄件', ...(today >= o.back ? { auto: true as const } : {}) /* 人都走了 */, title: '带回去的东西，先买好', short: '买好带回去的', how: `${mdOf(o.back)}就回去了，不用寄。给家里人带什么，列一张；吃的、液体能不能带上飞机，先查一下。` } : !solo && { key: '寄件', title: '给家里的快递，赶在年前到', short: '寄东西回家', how: '去寄的地方问两句：最迟哪天寄，年前能到？哪些东西不能寄？问清了，这周就打包。' },
     !solo && { key: '请假', title: '除夕、初一，先空出来', short: '除夕、初一空出来', how: leave(eve, spring, o.region ?? '') },
     solo ? { key: '年夜饭', title: '年夜饭吃什么，先想好', short: '想好年夜饭吃什么', how: '想下馆子的，先问附近哪家年三十开门；自己做的，挑几样爱吃的，一两个菜也行。' }
       : { key: '年夜饭', title: '年夜饭和谁吃，先约好', short: '约好年夜饭', how: '约上同学、同事、邻居，一人带一个菜；想下馆子的早点订位；一个人过，就做几样自己爱吃的。' },
@@ -73,7 +74,7 @@ export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
   // 哪天剪和首页「理发改天」说同一天（N34i-2：小年叫人剪头发，同屏又说理发改天）
   const { hair: cut } = o, now = !!cut && cut === [zao.date, today].sort()[1];
   const items: (AbroadItem | false)[] = [
-    ...w.map((x, i): AbroadItem => ({ ...x, on: plus(last, -7 * (w.length - 1 - i)) })),
+    ...w.map((x, i): AbroadItem => ({ ...x, on: ((d) => (o.back && i < 2 && d > plus(o.back, -7) ? plus(o.back, -7) /* 带回去的，走以前那一周就买（r08j-3） */ : d))(plus(last, -7 * (w.length - 1 - i))) })),
     { key: '小年', on: zao.date, title: now ? '小年：打扫屋子，剪个头发' : '小年：打扫屋子', short: now ? '打扫、剪头发' : cut ? `打扫屋子；头发约 ${mdOf(cut)}剪` : '打扫屋子', how: `${both ? `${both}，哪天扫都行。` : ''}不要的东西清掉，床单、毛巾换干净的。${now ? '头发这天剪正合适。' : cut ? `头发 ${day(cut)}剪合适。` : cut === '' ? '' : '头发赶在年前剪。'}`, ...(cut === '' ? {} : { go: hair }) },
     !mourn && { key: '红包', on: plus(eve, -4), title: solo ? '红包备好，零钱看看够不够' : '两头的红包，先备好', short: '备好红包', how: solo ? '家里人的用微信发，先看零钱够不够；也给自己留一个。' : '家里人的用微信发，先看零钱够不够；这边孩子的装进红包封，当面给。', go: ['#/renqing', '红包记一笔'] },
     !solo && { key: '约好', on: plus(eve, -2), title: '和家里约好，除夕几点视频', short: '约好除夕几点视频', how: tonight.plan },

@@ -43,7 +43,7 @@ export function abroad(today: string, solo = false, hair?: string): Abroad | und
   const s = read(), { spring } = guonian(today), year = spring.slice(0, 4), away = !nianLocal();
   if (!away && !solo && !s[`${year}|solo`]) return undefined;
   const y = abroadYear(today, optOf(spring, !away, hair));
-  return { y, at: nowAt(y, today), done: (k) => !!s[`${year}|${k}`], solo: !away, off: !!s[`${year}|off`] };
+  return { y, at: nowAt(y, today), done: (k) => !!s[`${year}|${k}`] || !!y.items.find((x) => x.key === k)?.auto, solo: !away, off: !!s[`${year}|off`] };
 }
 /** 除夕那天的今日图，头一句写两边的钟点，发给家里人；人在国内的、家里有白事的给空。 */
 export const eveShare = (date: string): string => { const s = abroad(date); return s && !s.solo && date === s.y.eve && !mournYear(s.y.spring) ? eveTwo(date) : ''; };
