@@ -237,8 +237,8 @@ export const Tidy = ({ children }: { children: ReactNode }) => <>{tidy(Children.
 export const tidyUser = (text: string | undefined, min = 6): ReactNode => (!text ? text : text.length < min ? squeeze(text) : tidyStr(text, false));
 /** 同上，词也不从中间折（今日页「冲不冲」那句：不出「不｜是正冲」）。 */
 export const tidyUserWords = (text: string): ReactNode => { byWord = true; try { return tidyUser(text); } finally { byWord = false; } };
-/** 加粗的词后面接的短尾巴（「平」＋「，可考虑。」）：七个字以内整块不拆，长的同 tidyUser。 */
-export const tailUser = (text: string): ReactNode => (text.length < 8 ? <span className="alm-nw">{squeeze(text)}</span> : tidyUser(text));
+/** 加粗的词后面接的短尾巴（「平」＋「，可考虑。」）：七个字以内整块不拆，长的同 tidyUserWords（超大字不出「可考｜虑」）。 */
+export const tailUser = (text: string): ReactNode => (text.length < 8 ? <span className="alm-nw">{squeeze(text)}</span> : tidyUserWords(text));
 function tidyStr(text: string, cacheable = true, mid: boolean | string = false, next = ''): ReactNode { // 2026-12-17：「只提醒、等级不变」这类内部话，页面上一律不出
   const toks: string[] = text.match(TOKEN) ?? [];
   // 从句尾往前收，收够 3 个字（书名算一整块）
