@@ -195,7 +195,7 @@ describe('排版一套', () => {
     only(collect(/font(?:-weight)?:\s*(?:normal\s+)?(\d{3})\b/g), ['400', '600']);
     only(collect(/font:[^;]*?px\/([\d.]+(?:px)?)/g), ['1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'], { '44px': /\.pro-zoom > span/ });
     only(collect(/line-height:\s*([\d.]+)/g), ['1.3']);
-    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.1em': /\.sn-brand small/, '-.035em': /\.ri b/ });
+    only(collect(/letter-spacing:\s*([^;]+);/g), ['0', '.04em', '.08em'], { '.1em': /\.sn-brand small/, '-.035em': /\.ri b/, '-.5em': /^\.pq-r$/, normal: /^\.shu \.pq-r$/ });
     const radius = new Map<string, string[]>();
     for (const [sel, decl] of rules) for (const m of decl.matchAll(/border-radius:\s*([^;]+);/g)) for (const v of m[1].split(/\s+/)) radius.set(v, [...(radius.get(v) ?? []), sel]);
     only(radius, ['0', '4px', '10px', '12px', '16px', '999px'], { '8px': /\.sample-switch button/, '30px': /\.phone/, '50%': /^$/ });

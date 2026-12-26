@@ -168,7 +168,7 @@ const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) =>
 const Perks = ({ list }: { list: string[] }) => <>
   <ul className="acct-perks">{list.slice(0, 3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
   <details className="acct-help">
-    <summary>还有 {list.length - 3} 样</summary>
+    <summary>另外 {list.length - 3} 样</summary>
     <ul className="acct-perks">{list.slice(3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
   </details>
 </>;
@@ -186,8 +186,8 @@ function PitchMore() {
         {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
         {!isNative() && <p>{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
         <p>{tidy(RECEIPT())}</p>
+        <Refund />
       </details>
-      <Refund />
     </div>
     <div className="acct-bar">
       <p>{[...HUANGLI_PRODUCTS].reverse().map((p) => <span key={p.id} className="alm-nw">{p.price}</span>)}</p>

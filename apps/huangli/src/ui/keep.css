@@ -1,7 +1,7 @@
 /* 存一份资料（#/cunfen）。卡片、开关、按钮用 remind.css 的。 */
 .remind-card > p:not(.remind-note), .keep-ask p:not(.remind-note), div.remind-warn p, .keep-more p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .app .keep-acts button, .app .keep-file, .app .keep-steps button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.app .keep-acts .is-main { flex: 1 0 100%; min-height: 52px; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.app .keep-acts .is-main { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .keep-acts button:disabled { opacity: 0.6; cursor: default; }
 .keep-file { position: relative; }
 .keep-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }

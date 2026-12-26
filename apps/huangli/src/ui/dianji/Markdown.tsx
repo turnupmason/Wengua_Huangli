@@ -179,6 +179,8 @@ function headLine(text: string): ReactNode[] {
   }));
 }
 /** b0、a0：这一段前后的那个字（加粗里头的一段才有）；没有就是一行的开头、结尾。 */
+export const LABS = /^(?:【[^【】]{1,4}】)+(?=.)/;
+export const Labs = ({ s }: { s: string }) => <>{s.slice(1, -1).split('】【').map((t) => <small key={t} className="dj-lab">{t}</small>)}</>;
 function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''): ReactNode {
   const out: ReactNode[] = [];
   // 第三十批：『…』里是原书的字句，换个颜色，和白话分得开；前面紧挨的开括号、后面紧跟的标点带在一起（隔着标签的话标点收不了，iPhone 还会把「。」单折到下一行）。表格格子里的 <br> 是换行，不照字面印出来
@@ -196,15 +198,15 @@ function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''
   };
   // 整块的东西（加粗、原句、代码、链接）打头是开括号、前面是字的：补的半格放在块外面、粘在前一个字上，块里就当前面已经是括号，不再补。返回块前面那个字
   // 打头的「【病机】【时令】」是整理时分的类：放成句首小签，和正文分开（2026-12-25 视觉总监 30）
-  const tags = b0 === undefined ? /^(?:【[^【】]{1,4}】)+(?=.)/.exec(text)?.[0] : undefined;
-  if (tags) { out.push(<Fragment key="tags">{tags.slice(1, -1).split('】【').map((t) => <small key={t} className="dj-lab">{t}</small>)}</Fragment>); re.lastIndex = last = tags.length; }
+  const tags = b0 === undefined ? LABS.exec(text)?.[0] : undefined;
+  if (tags) { out.push(<Labs key="tags" s={tags} />); re.lastIndex = last = tags.length; }
   const lead = (s: string, i: number) => { const p = before(i); if (p === undefined || !SQ_OPEN.includes(s[0]) || nearSq(p)) return p; glue(out, <span key={`zh${k}`} className="zw zh" />, k); return '（'; };
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m[5] !== undefined && /[*\w]/.test(text[m.index - 1] ?? '')) { re.lastIndex = m.index + 1; continue; } // 「3*4*5」不是斜体
     if (m.index > last) run(text.slice(last, m.index), last);
     const s = m[1] ?? m[2] ?? m[3] ?? m[5] ?? m[7] ?? '', p = lead(s, m.index), n = after(re.lastIndex), body = () => tidyBook(s, p ?? false, n);
     if (m[1] !== undefined) out.push(<code key={k++}>{body()}</code>); // 整理者拿它排一行行的说明，里面一样有括号
-    else if (m[2] !== undefined) out.push(<b key={k++}>{tidyBook(inline(m[2], base, links, p, n), p ?? false, n)}</b>);
+    else if (m[2] !== undefined) out.push(<b key={k++} style={!m.index && base.includes('/B102') && /\p{Script=Han}/u.test(n) ? { marginInlineEnd: '0.5em' } /* 《梦林玄解》的小题后面直接接正文，原书没有标点：只空一点，不添字 */ : undefined}>{tidyBook(inline(m[2], base, links, p, n), p ?? false, n)}</b>);
     else if (m[3] !== undefined) {
       const href = m[4];
       const ext = /^https?:\/\//.test(href);
@@ -679,7 +681,11 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
       // 以阅读条的下边为准：跟着眼前最上面那一段走（原来取屏高三分之一，节名比眼前超前两三行）
       const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 8);
       const box = doc.getBoundingClientRect();
-      if ((!activeTable && box.top > edge) || box.bottom < 0 || !els.length) return;
+      if (!activeTable && box.top > edge) { // 回到篇头以上了：阅读条写回「开头 0%」，不留着刚才读到的那一节。接着读的位置照旧记着
+        if (last) { last = 0; setCur(undefined); setPercent(0); setEnd(false); }
+        return;
+      }
+      if (box.bottom < 0 || !els.length) return;
       // 二分查找读到的段落，在整篇展开时也不必每帧测量全部标题。
       let lo = 0, hi = els.length;
       while (lo + 1 < hi) {
@@ -709,7 +715,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
         const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
         if (row) line = Number(row.dataset.row);
       }
-      setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight);
+      setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight && !doc.querySelector('details.dj-sec:not([open])')); // 还有没展开的节，不算读完
       if (line === last && x === lastX && readRow === lastRow && readCol === lastCol) return;
       lastCol = readCol;
       lastRow = readRow;

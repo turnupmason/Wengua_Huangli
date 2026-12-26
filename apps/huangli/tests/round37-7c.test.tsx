@@ -32,7 +32,7 @@ describe('第三轮 5：「晚上）」不折成「晚／上」', () => {
     expect(html).toContain('<span class="alm-nw alm-nw-fit">');
     expect(blocks(html)).toEqual(['戌时', '（19–21 点，', '晚上）、']);
     expect(html).toMatch(/，<\/span><span class="zw"><\/span><span class="alm-nw">晚上/); // 逗号后给一个断点
-    expect(html).toMatch(/戌时<\/span><span class="zw zh"><\/span><span class="alm-nw"><span class="pq-l">（/); // 括号前：补半格带断点，折到行首时括号顶到左边线
+    expect(html).toMatch(/戌时<span class="zw zh"><\/span><\/span><span class="zw"><\/span><span class="alm-nw"><span class="pq-l">（/); // 括号前：补的半格跟着前一段，后面给一个断点；折到行首时括号顶到左边线
   });
   it('带括号的事名同样：「竖造（起房、上梁）」只在括号前折，「上梁」不拆开', () => {
     expect(blocks(renderToStaticMarkup(<NwFit>「竖造（起房、上梁）」</NwFit>))).toEqual(['「竖造', '（起房、上梁）」']);

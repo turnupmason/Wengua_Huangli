@@ -18,9 +18,11 @@ xcrun simctl shutdown "$udid"; start
 xcrun simctl status_bar "$udid" override --time 10:05 --batteryState charged --batteryLevel 100 2>/dev/null
 for k in DidShowContinuousPathIntroduction DidShowGestureKeyboardIntroduction KeyboardDidShowProductivityTutorial; do for d in com.apple.Preferences com.apple.keyboard.preferences; do xcrun simctl spawn "$udid" defaults write "$d" "$k" -bool true; done; done
 bad=''
+# 先叫醒两台开发服务器：头一回算书目、往后的日子要十几秒，别的请求全堵着，页面会说「没连上网」（App 编译完 vite 会重载，所以放在这里）
+for p in 5198 5199; do curl -fs -m 180 -o /dev/null "http://127.0.0.1:$p/api/knowledge/index"; curl -fs -m 180 -o /dev/null "http://127.0.0.1:$p/api/almanac/digest?d=$(TZ=Asia/Shanghai date +%F)"; done
 run() { # $1 这一段的名字，后面是 -only-testing 之类
   local n="$1"; shift
-  TEST_RUNNER_TAP_APP="$([ "$KIND" = app ] && echo 1)" xcodebuild test-without-building -project e2e/ios-tap/TapWalk.xcodeproj -scheme TapWalk "$@" -destination "id=$udid" \
+  TEST_RUNNER_TAP_DARK="${DARK:-}" TEST_RUNNER_TAP_APP="$([ "$KIND" = app ] && echo 1)" xcodebuild test-without-building -project e2e/ios-tap/TapWalk.xcodeproj -scheme TapWalk "$@" -destination "id=$udid" \
     -derivedDataPath buildtest -resultBundlePath "$RUNNER_TEMP/$n.xcresult" > "$OUT/$n.log" 2>&1; local code=$?
   xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$n.xcresult" --output-path "$OUT/图/$n" >/dev/null 2>&1
   grep -aE "error:|Test Case.*(passed|failed)" "$OUT/$n.log" | sed 's/.*TapWalk.swift/TapWalk.swift/' | cut -c1-240; return $code
@@ -35,6 +37,7 @@ if [ "$KIND" = web ]; then
 else
   put() { xcrun simctl uninstall "$udid" "$ID" 2>/dev/null; xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/App.app; }
   put; run App "${ONLY[@]:-"-only-testing:$T"}" "-skip-testing:$T/test11Denied" || bad="$bad App"
+  xcrun simctl ui "$udid" appearance dark; put; DARK=1 run 深色 "-only-testing:$T/test04Settings" || bad="$bad 深色"; xcrun simctl ui "$udid" appearance light # App 跟着系统深浅
   put; run 不允许 "-only-testing:$T/test11Denied" || bad="$bad 不允许" # 重装过，系统才会再问一次
 fi
 echo "没过的：${bad:-没有}"; [ -z "$bad" ]

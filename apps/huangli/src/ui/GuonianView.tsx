@@ -24,7 +24,7 @@ import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { copyWords, shareCard } from './dianji/toolShare';
 import { JieYuan } from './JieMore';
-import { endR, tidy, tidyUser, withGo } from './tidy';
+import { endR, tidy, tidyUser, withGo, toldAs } from './tidy';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
 
@@ -62,8 +62,8 @@ export function GuonianView() {
   const how = (s: (typeof rows)[number]) => (s === top ? s.key.replace('2', '') : s.key); // 南方小年单独放最上面时，摆什么跟着它
   // 书里那一句（r26、r28：过年前写稿，要的是出处）；小年南北两天只写头一天，家里头一年有白事的除夕、初一不写
   const book = (s: (typeof rows)[number]) => (s.mourn || (s.key === 'xiaonian2' && s !== top && rows.some((x) => x.key === 'xiaonian')) ? undefined : jieKey(s.name));
-  const list = (xs: typeof rows) => (
-    <ul className="home-rows">{xs.map((s) => (
+  const list = (xs: typeof rows, on?: boolean) => (
+    <ul className={`home-rows${on ? ' is-on' : ''}`}>{xs.map((s) => (
       <li key={s.key}><span>{s === top ? <span>{tidy(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span> : <span className="guonian-day"><b>{jieKey(s.name) ? <a href={jieHash(jieKey(s.name)!)}>{tidy(s.name)}<span className="sr">，古书里怎么写</span><span className="go" aria-hidden="true"> ›</span></a> : tidy(s.name)}</b><span>{endR(`${mdOf(s.date)}（${weekOf(s.date)}）`)}</span></span>}{sang.has(s.date) && <small>{tidyUser(`这天也是${sang.get(s.date)}，先上香，再过节。`)}</small>}<small>{tidy(whole(rowSay(s, hours[s.date])))}</small>{s.key === 'chuxi' && eveHome(s.date) && <small>{tidy(`${eveHome(s.date)}。`)}</small>}{((say) => (say || book(s)) && <details className="nian-more"><summary>{withGo([say && (/摆什么/.test(say) ? '摆什么' : '老做法'), book(s) && '古书里怎么写'].filter(Boolean).join('、'))}</summary>{say && <small>{tidy(say)}</small>}{book(s) && <small className="jie-yuan"><JieYuan k={book(s)!} /></small>}</details>)(!(mourn && s.key === 'chuwu') /* 家里有白事的不提放鞭炮 */ && HOW[how(s)]) /* 习俗、几点先看见；摆什么、古文点开再看（a039、a111） */}</span></li>
     ))}</ul>
   );
@@ -78,7 +78,7 @@ export function GuonianView() {
       <section className="home-days is-card">
         <h2>哪天做什么</h2>
         {mourn && <p>{tidy('家里有白事的头一年，有的地方不贴红春联、不出门拜年，先问家里长辈。')}</p>}
-        {zao < 0 ? list(main) : <>{list(main.slice(0, zao + 1))}<ZaoPick />{list(main.slice(zao + 1))}</>}
+        {zao < 0 ? list(main) : <>{list(main.slice(0, zao + 1))}<ZaoPick />{list(main.slice(zao + 1), true)}</>}
         {main.length < rest.length && <Fold label="国内才用得上的几天">{list(rest.filter((s) => HOME.has(s.key)))}</Fold>}
         <p><small>{tidy('做什么照各地老习俗；摆什么、先拜谁，收进来的古书大多没写。和你家不一样的，照你家的老规矩来。')}</small></p>
         <p><a href="#/renqing">{mourn ? '人情' : '红包'}记一笔：谁送了、<span className="alm-nw">{/* 超大字折两行时不拆成「我回／了多少」 */}我回了多少<span className="go" aria-hidden="true"> ›</span></span></a></p>
@@ -90,7 +90,7 @@ export function GuonianView() {
           return guonianIcs(g, rows, hoursOf(all), today, sheet && !sheet.off ? abroadCalOf(today, solo, hair) : undefined, (s) => book(s) && jieNote(book(s)!, shareBase()));
         }} />}
         </div>
-        {msg && <p role="status">{tidy(msg)}</p>}
+        {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
       </section>
       {(!sheet || sheet.off) && <p><button type="button" className="dj-inline" onClick={() => { if (abroadPut(y, sheet ? 'off' : 'solo', sheet ? undefined : 'x')) { redo(); document.querySelector('.guonian > h1')?.scrollIntoView?.({ block: 'end' }); } }}>{withGo(sheet ? `${HEAD(sheet.solo)}，一周做一件` : '今年不回家过年，另有一张单子')}</button></p>}
     </div>

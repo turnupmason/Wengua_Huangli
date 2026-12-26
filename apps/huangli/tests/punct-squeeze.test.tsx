@@ -36,7 +36,7 @@ it('「1 部《诹吉便览》」：数字量词后面的书名号照样补半�
   // 2026-12-24：前面紧挨着不拆的块（「1 部」）时，半格收在那一块的尾巴里，后面那一块才是书名号
   const after = (e: Element) => ((e.nextElementSibling ?? e.parentElement!.nextElementSibling)?.textContent ?? '')[0];
   expect([...container.querySelectorAll('.zh')].map(after)).toEqual(['《', '《']);
-  expect(container.querySelector('.alm-nw > .zh:last-child')!.parentElement!.textContent).toBe('1 部');
+  expect(container.querySelector('.alm-nw > .zh:last-child')!.parentElement!.textContent).toBe('另 1 部');
 });
 it('一两个字的引号也整块不拆（「五合」不折成两行）', () => {
   const { container } = render(<p>{tidy('日干相合叫「五合」，书里算吉；合看是「平」的照常办。')}</p>);

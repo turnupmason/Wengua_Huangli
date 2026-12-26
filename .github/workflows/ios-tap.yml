@@ -32,7 +32,7 @@ jobs:
         run: | # HUANGLI_WALK_OUT：装进 App 的页面问接口是跨源，要它加的那几个头（e2e/safari/walk.cjs）
           HUANGLI_WALK_OUT="$OUT" HUANGLI_DEV_ENTITLEMENT=member nohup npx vite --host 127.0.0.1 --port 5198 --strictPort > "$OUT/dev.log" 2>&1 &
           HUANGLI_WALK_OUT="$OUT/free" HUANGLI_DEV_ENTITLEMENT=free nohup npx vite --host 127.0.0.1 --port 5199 --strictPort > "$OUT/dev-free.log" 2>&1 &
-          for p in 5198 5199; do for i in $(seq 90); do curl -fs "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" >/dev/null && break; sleep 2; done; curl -fsS "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" | head -c 80; echo; curl -fs -o /dev/null "http://127.0.0.1:$p/api/knowledge/index"; done
+          for p in 5198 5199; do for i in $(seq 90); do curl -fs "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" >/dev/null && break; sleep 2; done; curl -fsS "http://127.0.0.1:$p/api/almanac/digest?d=2027-03-29" | head -c 80; echo; done
       - name: 编译 App（接口指到这台机器）
         if: matrix.kind == 'app'
         run: |

@@ -27,7 +27,7 @@ import { land } from './stay';
 import { dropHund, keepHund } from './Nexts';
 import { BabyDays, LunarMd, RemindMe } from './NextThing';
 import { copyWords } from './dianji/toolShare';
-import { tidy, tidyUser, withGo } from './tidy';
+import { tidy, tidyUser, withGo, toldAs } from './tidy';
 import { CallNote } from './CallNote';
 import './next.css';
 
@@ -167,7 +167,7 @@ function Share({ list, today, close }: { list: HomeEntry[]; today: string; close
       <p><small>{tidy('链接里有称呼、日期和属相，谁拿到都能看。没有出生年份。')}</small></p>
       {(lack || !on.length) && <p><small>{tidy(lack ? '标红的先写上家里人怎么叫，不然对方看不出是谁。' : '先勾上要发的。')}</small></p>}
       <div className="home-acts"><button type="button" className="is-main" disabled={!on.length || lack} onClick={() => void send()}>发给家人</button><button type="button" disabled={!on.length || lack} onClick={() => void copyWords(link()).then(setMsg)}>复制链接</button><button type="button" onClick={close}>收起</button></div>
-      {msg && <p role="status">{tidy(msg)}</p>}
+      {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
     </div>
   );
 }

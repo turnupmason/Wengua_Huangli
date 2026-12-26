@@ -245,7 +245,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app input[type='checkbox']:not([role='switch']):checked { border-color: var(--zhu-bg); background: var(--zhu-bg); }
 .app input[type='checkbox']:not([role='switch']):checked::before { content: ''; width: 5px; height: 10px; border: solid var(--on-zhu); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .app .alm-jia-body label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; color: var(--mo); }
-.app .alm-jia-body label > input[type='checkbox'] { margin-top: 1px; }
 
 /* ---------- 选日子：选事 ---------- */
 /* 顶上分段已经写了「按事挑日子」，小标题和「选一件要办的事」重复，收掉；说明留着 */
@@ -279,7 +278,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-list .seals { display: grid; justify-items: end; gap: 4px; }
 .app .alm-list .d b { color: var(--mo); }
 .app .alm-list li:has(.seal.is-top) .d b { color: var(--ji); }
-.app .alm-list button.on { background: var(--leaf); box-shadow: inset 0 0 0 2px var(--mo); }
 .app .alm-list .t .v { font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .alm-list .t small { color: var(--mo-3); }
 @media (max-width: 360px) and (max-height: 610px) {
@@ -350,7 +348,7 @@ html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !impor
 .app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 600; }
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }
-.app .pro-form label > input[type='checkbox'] { margin-top: 1px; }
+.app :is(.pro-form, .alm-jia-body) label > input[type='checkbox'] { font: inherit; margin-top: calc((1lh - 22px) / 2); } /* 对着第一行字的正中，字号放大也跟着 */
 /* 特大字：候选清单叠成一栏时，日期和星期并排靠左，与下面的文字对齐 */
 @media (max-width: 680px) {
   html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }
@@ -503,6 +501,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-cell.lv-top :is(.alm-mv, .alm-hol) { color: var(--on-ji); } /* 上吉的绿底格上，「休」「班」原来是深字，看不清 */
 /* F-19：「日常上香……」一行与宜忌两栏的字对齐，不贴着卡片边 */
 .app .leaf-yiji > .leaf-xiang { padding-inline: 16px; }
+.app .leaf-yiji:not(:has(+ .leaf-general, + .leaf-mine-same + .leaf-general)) > .leaf-xiang:last-child { padding-bottom: 10px; }
 /* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
 .app .alm-jia:not([open]) { padding-bottom: 4px; }
 /* F-20：日课单、核对单页窄屏横向多出 2px：网格这一列按最宽按钮撑大到 388px（屏宽 370），改为不超出页面宽 */
@@ -1077,7 +1076,7 @@ html { text-spacing-trim: space-all; }
 .app .go { display: inline-block; margin-left: .3em; text-decoration: none; } /* 复审 g1-48：空格不跟着画下划线——字和 › 之间的空由外边距给 */
 /* 复审 g1-32：「冲丈夫」「冲妻子」是提醒，不用「现在」那种实底胶囊——改成红字描边 */
 .app .zl-clock li .zl-now.is-pre { background: transparent; color: var(--xiong); box-shadow: inset 0 0 0 1px currentColor; }
-.app .zl-clock li .zl-now.is-pre.is-ok { color: var(--ji); } /* 「22:10 后可用」是好话，不用红 */
+.app .zl-clock li .zl-now.is-pre.is-ok { color: var(--ji); }
 /* 复审 g1-38：没选事项的月历（不是 is-marking）今天的圆也顶着选中框，一样往下让 3px */
 @media (min-width: 681px) { .app .alm-grid:not(.is-marking) .alm-cell { padding-top: calc(.5625rem + 3px); } }
 /* 复审 g1-42：电脑上「日历标假日」横滑、第 7 个被渐隐切半——宽屏折行排开，不横滑 */
@@ -1100,6 +1099,7 @@ html { text-spacing-trim: space-all; }
 /* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
 .app .alm-events > .alm-events-more { color: var(--mo-2); background: none; }
 .app .alm-events > .alm-events-more { grid-column: 1 / -1; } /* 整行一颗，不在末行孤零零剩一格（005-1） */
+@media (min-width: 336px) and (max-width: 439px) { html:not([data-fs='2'], [data-fs='3']) .app .alm-events > .alm-events-more:nth-child(3n) { grid-column: auto; } } /* 三栏正好缺一格的，补进去 */
 
 /* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
 .file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }

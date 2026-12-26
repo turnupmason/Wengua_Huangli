@@ -2,7 +2,7 @@
 import { cutAfter } from '../../../domain/cutAfter';
 import { useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { CALENDAR_ONLY } from '../../../domain/flags';
-import { tidy,  tidyUser,  withGo } from '../../tidy';
+import { tidy,  tidyUser,  withGo, toldAs } from '../../tidy';
 import { iosSafari, stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { fetchDreams } from '../../../services/knowledge';
@@ -424,7 +424,7 @@ export function DreamTool() {
               <div className="dj-share no-print">
                 <button type="button" onClick={() => shareCard({ tool: '解梦', big: head, sub: head.startsWith(ran!) ? undefined /* 大字就是这句话 */ : `我的梦：${ran}`, lines: shareLines(seen.length ? hrs.now!.themeSay(seen.slice(0, 1)) /* 图上只讲头一样，留得出地方给老书 */ : say), file: '解梦', qr: { url: shareUrl(), caption: '扫码自己解一解' } /* z13-U2 */ })}>分享图片</button>
                 <button type="button" onClick={async () => setShared(await copyWords(['解梦（问卦•黄历）', `梦：${ran}`, head, ...shareLines(), `（${CARD_NOTE}）`, shareUrl()].join('\n')))}>复制文字</button>
-                {shared && <span role="status">{shared}</span>}
+                {shared && <span role={toldAs(shared)}>{shared}</span>}
               </div>
               <p className="dj-basis no-print">{tidy("分享会带上你写的梦，转发前看一眼。")}</p>
             </>}

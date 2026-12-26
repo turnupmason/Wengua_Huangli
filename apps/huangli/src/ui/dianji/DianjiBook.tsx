@@ -10,10 +10,11 @@ import { looksMember } from '../../services/entitlement';
 import { deviceTimeZone } from '../../services/deviceZone';
 import { fetchDianjiDoc, fetchDianjiHead,   searchDianji } from '../../services/knowledge';
 import { AlmanacLock, useRemote } from '../shell';
-import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
+import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
+import { md } from '../../domain/wojia';
 import { doubt, helpInBook, isSentence, unsureAway } from '../../domain/qiuzhu';
 import { helpScore } from '../../domain/qiuzhuScore';
 import { AskFirst, CrisisHelp, HelpLine } from '../CrisisHelp';
@@ -46,7 +47,7 @@ export const lineOf = (text: string, terms: string[]): number | null => { const 
 /** 要会员的篇目：先露开头几行，越往下越淡，下面接着是开通。 */
 function Peek({ path }: { path: string }) {
   const { data } = useRemote(`head:${path}`, () => fetchDianjiHead(path));
-  return data?.path === path && data.text ? <div className="dj-peek">{data.text.split('\n').map((t, i) => <p key={i}>{tidyBook(t.replace(/[*`]/g, ''))}</p>)}</div> : null;
+  return data?.path === path && data.text ? <div className="dj-peek">{data.text.split('\n').map((x, i) => { const t = x.replace(/[*`]/g, ''), l = LABS.exec(t)?.[0] ?? ''; return <p key={i}>{l && <Labs s={l} />}{tidyBook(t.slice(l.length))}</p>; })}</div> : null;
 }
 function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?: ReactNode; cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const from = useCameFrom(ctx.from);
@@ -140,9 +141,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <small>{tidy(fieldOf(b.field)?.label)}</small>
         </H1>
         {/* p26-1：有没有原文，头一眼就说 */}
-        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? whiteOnly(b))}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}</p>
-        {/* 设计复审 g4-14：「仅作文化参考」页脚已说，书页标题下不再重复；医时类的「不作医疗建议」照留 */}
-        {fieldOf(b.field)?.health && <p className="dj-prov"><span className="dj-warn">{HEALTH_LINE}</span></p>}
+        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? whiteOnly(b))}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}{fieldOf(b.field)?.health && !b.about.includes(HEALTH_LINE) && <span className="alm-nw">{HEALTH_LINE}。</span>}</p>
       </header>
       <section className="pro-card dj-summary">
         <h2>这本书</h2>
@@ -361,7 +360,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
           {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && <span>{tidy(['要给', pick.label, '挑日子：'])}<a href={`#/pick?e=${pick.id}`}>到选日子看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
-          {gzq && <span>{tidy(['下一个', gzq, '日是 ', gzDay.slice(0, 4) === localDate().slice(0, 4) ? '' : `${gzDay.slice(0, 4)} 年 `, Number(gzDay.slice(5, 7)), ' 月 ', Number(gzDay.slice(8)), ' 日：'])}<a href={`#/today?d=${gzDay}&gz=${encodeURIComponent(`下一个${gzq}日`)}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a></span>}
+          {gzq && <span>{tidy(['下一个', gzq, '日是', gzDay.slice(0, 4) === localDate().slice(0, 4) ? md(gzDay) : `${Number(gzDay.slice(0, 4))}年${md(gzDay)}`, '：'])}<a href={`#/today?d=${gzDay}&gz=${encodeURIComponent(`下一个${gzq}日`)}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a></span>}
           {notes.map((n) => <span key={n}>{n}</span>)}
           {!(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);

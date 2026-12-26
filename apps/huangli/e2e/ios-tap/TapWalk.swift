@@ -13,7 +13,7 @@ final class TapWalk: XCTestCase {
     static let two = ["huangli.jia.v2": #"{"cur":0,"sets":[{"name":"我们","birth":"1998-08-20","nvBirth":"2000-06-06","lead":"丈夫","self":"女","engaged":true}]}"#]
     static let family = me.merging(["huangli.family.v1": #"[{"id":"a","kind":"birth","name":"妈妈","m":11,"d":28}]"#]) { a, _ in a }
 
-    override func setUp() { continueAfterFailure = true; XCUIDevice.shared.appearance = .light }
+    override func setUp() { continueAfterFailure = true; if ProcessInfo.processInfo.environment["TAP_DARK"] != "1" { XCUIDevice.shared.appearance = .light } }
 
     // MARK: 工具
     func shot(_ name: String) {
@@ -110,20 +110,11 @@ final class TapWalk: XCTestCase {
         XCTAssertFalse(app.keyboards.firstMatch.exists, "\(step)：键盘没收")
         XCTAssertEqual(head, top, accuracy: 2, "\(step)：收了键盘顶栏不在原处")
     }
-    /// 从左边缘往右滑。模拟器里不是每种手势都认，换着来，到 ok 为止；记下是第几种。
-    @discardableResult func edge(_ step: String, _ ok: () -> Bool) -> Bool {
-        let y = tall * 0.45, w = app.frame.width
-        at(0, y).press(forDuration: 0.1, thenDragTo: at(w * 0.9, y)); sleep(3)
-        if ok() { shot(step); note("\(step)-量", "第 0 种手势成了"); return true }
-        let ways: [(CGFloat, TimeInterval, XCUIGestureVelocity)] = [(0, 0.1, .default), (2, 0.02, .slow), (0, 0.01, .fast), (4, 0.2, 300)]
-        for (i, (x, hold, v)) in ways.enumerated() {
-            at(x, y).press(forDuration: hold, thenDragTo: at(w * 0.92, y), withVelocity: v, thenHoldForDuration: 0)
-            sleep(3)
-            if ok() { shot(step); note("\(step)-量", "第 \(i + 1) 种手势成了"); return true }
-        }
-        fail(step, "右滑没退回去")
-        if let b = sys(["返回", "Back"], 1) { b.tap(); sleep(4); shot("\(step)-改点返回键"); return ok() } // Safari 的返回键走同一条历史
-        return false
+    /// 左缘右滑：XCUITest 在 Safari、App 里都划不出这一下（什么脚本都没有的空白网页也一样，试过五种手势），要真机看。Safari 的「返回」键走同一条历史，拿它代替。
+    func goBack(_ step: String, _ ok: () -> Bool) {
+        if let b = sys(["返回", "Back"], 2) { b.tap() }
+        sleep(4); shot(step)
+        if !ok() { fail(step, "没退回去") }
     }
 
     // MARK: 1 选日子搜索框
@@ -196,15 +187,15 @@ final class TapWalk: XCTestCase {
         guard tap("04-设置", "设置：字号", .button) else { return }
         shot("04-设置-1-打开")
         for (n, w) in [("2-超大", "超大"), ("3-繁体", "繁體")] { if let b = find(w, exact: true) { press(b); sleep(3); shot("04-设置-\(n)") } else { fail("04-设置-\(n)", "没有「\(w)」") } }
-        if let z = find("跟随设备", .any, 2) { press(z); sleep(2); shot("04-设置-时区下拉"); shutPicker() }
-        if let d = find("深色", exact: true, 3) { press(d) } else { XCUIDevice.shared.appearance = .dark }
-        sleep(4); shot("04-设置-4-深色")
+        if let z = find("跟隨裝置", .any, 2) { press(z); sleep(2); shot("04-设置-时区下拉"); shutPicker() }
+        if let d = find("深色", exact: true, 3) { press(d); sleep(4) }
+        shot("04-设置-4-深色")
         let menu = find("完成", .button, exact: true, 3)
         note("04-设置-量", "完成 \(menu?.frame ?? .zero) 去处 \(web.links.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }.suffix(60).joined(separator: "\n"))")
         at(app.frame.width / 2, tall * 0.6).press(forDuration: 0.05, thenDragTo: at(app.frame.width / 2, tall * 0.25), withVelocity: .default, thenHoldForDuration: 0.2); sleep(1)
         shot("04-设置-5-往下拖")
         if let d = find("完成", .button, exact: true, 3) { press(d); sleep(2); shot("04-设置-6-完成"); app.swipeUp(); sleep(1); app.swipeDown(); sleep(2); shot("04-设置-7-滑一下") } else { fail("04-设置", "没有「完成」") }
-        XCUIDevice.shared.appearance = .light
+        if !Self.inApp, let r = sys(["刷新", "Reload"], 2) { r.tap(); sleep(8); shot("04-设置-8-重开一次") }
     }
 
     // MARK: 5 会员页（免费的人）
@@ -282,20 +273,15 @@ final class TapWalk: XCTestCase {
     }
 
     // MARK: 9 左缘右滑
-    func test09Back() {
-        if !Self.inApp { // 对照：一页什么脚本都不带的网页，右滑本身灵不灵
-            app.open(URL(string: "http://127.0.0.1:5198/e2e/ios-tap/plain.html")!); sleep(4)
-            if tap("09-对照", "去第二页", .link) { edge("09-右滑-0-对照") { !web.staticTexts["第二页"].exists } }
-        }
+    func test09Back() throws {
+        try XCTSkipIf(Self.inApp, "App 里没有返回键，右滑要真机")
         open("#/today", Self.me)
         guard let tab = find("选日子", .link, exact: true) else { return fail("09-右滑", "底栏没有「选日子」") }
         press(tab); sleep(5); shot("09-右滑-1-选日子")
-        guard edge("09-右滑-2-回今日", { find("分享图片", .button, 2) != nil }) else { return }
-        if tap("09-右滑", "分享图片", .button, then: 7) { shot("09-右滑-3-预览开着"); edge("09-右滑-4-预览里右滑") { find("换长图", .button, 1) == nil } }
-        open("#/today", Self.me)
-        if tap("09-右滑", "设置：字", .button) { shot("09-右滑-5-设置开着"); edge("09-右滑-6-设置里右滑") { find("打开先看", .any, 1) == nil } }
+        goBack("09-右滑-2-回今日") { find("分享图片", .button, 3) != nil }
+        if tap("09-右滑", "分享图片", .button, then: 7) { goBack("09-右滑-4-预览里返回") { find("换长图", .button, 1) == nil } }
         open("#/pick?e=banjia&m=2027-04", Self.me, free: true)
-        if tap("09-右滑", "免费试 7 天", .button, then: 5) { edge("09-右滑-7-会员页里右滑") { find("开通会员", .any, exact: true, 1) == nil } }
+        if tap("09-右滑", "免费试 7 天", .button, then: 5) { goBack("09-右滑-7-会员页里返回") { find("开通会员", .any, exact: true, 1) == nil } }
     }
 
     // MARK: 10 日课单走到打印
@@ -305,7 +291,7 @@ final class TapWalk: XCTestCase {
         shot("10-日课单-1-建好")
         if let y = find("生年", .any, 3) { let box = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '生年' AND value CONTAINS '19'")).allElementsBoundByIndex.last ?? y; press(box); sleep(2); shot("10-日课单-1-生年下拉"); shutPicker() }
         for i in 1...3 { guard tap("10-日课单-定\(i)", "定为此日", .switch, exact: true, then: 5) else { return }; shot("10-日课单-2-定了\(i)") }
-        if let sure = find("已核对上面", .any, 5) { bring(sure); at(sure.frame.minX + 12, sure.frame.midY).tap(); sleep(2); shot("10-日课单-3-核对") }
+        if let sure = find("日子定稿", .switch, 15) { bring(sure); press(sure); sleep(2); shot("10-日课单-3-核对") }
         guard tap("10-日课单-定稿", "定稿", .button, exact: true, then: 5) else { return }
         shot("10-日课单-4-定稿")
         guard tap("10-日课单-看", "日课单", .button, exact: true, then: 6) else { return }

@@ -5,7 +5,7 @@ import { shareBase } from '../../domain/shareBase';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
-import { tidy, tidyUser } from '../tidy';
+import { tidy, tidyUser, toldAs } from '../tidy';
 import { onDesk } from '../../services/deviceZone';
 import { stays } from '../../services/stays';
 import { lazyRetry, retryAll, useNetOnce } from '../shell';
@@ -402,7 +402,7 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
       {/* 第十一轮 r38-2：地址里带着结果的，图上的二维码也带，扫了先看到这个结果 */}
       <button type="button" onClick={() => shareCard({ tool, big, lines, file: tool, note, qr: path.includes('?') ? { url, caption: '扫码看看，自己也算' } : undefined })}>分享图片</button>
       <button type="button" onClick={async () => setShared(await copyWords([`${tool}（问卦•黄历）`, big, ...lines.map(cardLine), note ? `（${note}）` : `（${CARD_NOTE}）`, url].filter(Boolean).join('\n')))}>复制文字</button>
-      {shared && <span role="status">{shared}</span>}
+      {shared && <span role={toldAs(shared)}>{shared}</span>}
     </div>
   );
 }

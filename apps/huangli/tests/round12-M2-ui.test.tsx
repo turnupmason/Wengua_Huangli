@@ -157,7 +157,7 @@ describe('我家、合婚、我的', () => {
     location.hash = '#/wode';
     addFamily([{ kind: 'ji', name: '爷爷', m: 11, d: 5 }]); // 2026 年冬月初五＝12月13日
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/过了的12月13日爷爷的忌日/);
+    expect(text()).toMatch(/过了的12月13日（周日）爷爷的忌日/);
   });
   it('L01-F：「我的」里问过考试的，写考完第二天再问', () => {
     location.hash = '#/wode'; app = false;

@@ -4,7 +4,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { handleKnowledgeRequest, resetKnowledgeIndex, suggestCandidates, type KnowledgeFiles } from '../server/knowledge';
-import { DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { aboutShort, DIANJI_GUIDES, SEARCH_PAGE, guideLinks, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { foldSections, parseMarkdown } from '../src/ui/dianji/Markdown';
 import { BOOK, deEng } from '../src/domain/dianjiClean';
 
@@ -51,6 +51,13 @@ describe('/api/knowledge', () => {
     const a = await call('/api/knowledge/index', null);
     expect(a.status).toBe(200);
     const idx = a.body as DianjiIndex;
+    // 书单简介收在整句或顿号，不截在半句；括号成对
+    for (const b of idx.fields.flatMap((f) => f.books)) {
+      const x = aboutShort(b.about);
+      expect(x, b.id).toMatch(/[^，、；。]。$/);
+      expect(x.length, b.id).toBeLessThan(80);
+      for (const [l, r] of ['（）', '「」', '《》']) expect(x.split(l).length, x).toBe(x.split(r).length);
+    }
     const liuren = idx.fields.find((f) => f.id === 'liuren')!;
     expect(liuren.books.map((b) => b.id)).toEqual(expect.arrayContaining(['B044', 'B045']));
     const b046 = idx.fields.find((f) => f.id === 'qimen')!.books.find((b) => b.id === 'B046')!;

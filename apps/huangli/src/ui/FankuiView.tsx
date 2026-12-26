@@ -6,7 +6,7 @@ import { isCrisis } from '../domain/qiuzhu';
 import { hasNativeBridge } from '../services/platform';
 import { CrisisHelp } from './CrisisHelp';
 import { copyWords } from './dianji/toolShare';
-import { tidy, Zw } from './tidy';
+import { tidy, Zw, toldAs } from './tidy';
 import './next.css';
 
 const MAIL = 'support@wengualabs.com', DRAFT = 'huangli.fankui';
@@ -54,7 +54,7 @@ export function FankuiView({ from }: { from: string }) {
           {isCrisis(text) && <CrisisHelp />}
           <small>{tidy('信里会写上：')}{[...(where ? where.split('，') : []), ...device().slice(0, -1), '版本号' /* 那一串只写进信里，屏上不露 */].map((x, i, a) => <span key={x}><Zw /><span className="alm-nw">{x}{i < a.length - 1 ? '，' : '。'}</span></span>)}{tidy('不带生日，也不带记下的日子。')}</small>
           <div className="home-acts"><button type="button" className="is-main" onClick={send}>用邮箱寄出</button><button type="button" onClick={() => void copy()}>复制这段话</button></div>
-          {msg && <p role="status">{tidy(msg)}</p>}
+          {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
         </div>
       </section>
       <p><small>寄到 <a href={`mailto:${MAIL}`}>{MAIL}</a>。<br />{tidy('这些字不经过我们的服务器，只从你自己的邮箱寄出。')}<br />{tidy('问卦•黄历由 Wengua Labs LLC 制作。')}</small></p>
