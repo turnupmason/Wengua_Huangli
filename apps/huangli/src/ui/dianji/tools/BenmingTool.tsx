@@ -261,13 +261,13 @@ export default function BenmingTool() {
                   <table>
                     <thead><tr><th>月份</th><th>这个月别修</th></tr></thead>
                     <tbody>
-                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}<br /><small>{tidy([m.jie, "起"])}</small></td><td>{tidy(fangShort(m.zongjing))}</td></tr>)}
+                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}　<small>{tidy([m.jie, "起"])}</small></td><td>{tidy(fangShort(m.zongjing))}</td></tr>)}
                     </tbody>
                   </table>
                 </div>
               </More>
               <More title="吉星这一年、每月到哪">
-                <p>{tidy(`按${who}的生年天干推出带干支的禄（福禄）、马（奔走）、贵人（贵人相助），再用这一年、各月的干支放在正中飞，看落到哪一方。《协纪辨方书》说这几颗星飞到房子坐向的那一方，动土、下葬、安床、入宅都吉。`)}</p>
+                <p>{tidy(`按${who}的生年天干推出带干支的禄（福禄）、马（奔走）、贵人（贵人相助，每人有两位，各看各的），再用这一年、各月的干支放在正中飞，看落到哪一方。《协纪辨方书》说这几颗星飞到房子坐向的那一方，动土、下葬、安床、入宅都吉。`)}</p>
                 <ul className="dj-list">
                   {r.zhen.map((z, i) => <li key={i}>{tidy(`${z.name}（${z.gz}）到${fang(z.gong)}。`)}</li>)}
                 </ul>

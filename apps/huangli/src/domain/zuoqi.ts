@@ -34,9 +34,15 @@ export function zuoqi(death: string): ZuoqiDay[] {
   return [...[...NAMES.map((label, i) => ({ label, day: (i + 1) * 7 })), { label: '百日', day: 100 }].map((x) => ({ ...x, date: at(x.day) })), ...years];
 }
 
-/** 三周年也过了的：下一个忌日（农历过世那天，每年一次）。 */
+/** 下一个忌日（农历过世那天，每年一次）。 */
 export function nextJi(death: string, today: string): { date: string; note: string } {
   for (let n = Math.max(1, Number(today.slice(0, 4)) - Number(death.slice(0, 4)) - 1); ; n++) { const x = lunarYears(death, n); if (x.date >= today) return x; }
+}
+
+/** 还没到的几次。过了周年、没到三周年的，中间那年的忌日也在里头（忌日每年一次）；三周年也过了的只有下一个忌日。 */
+export function zuoqiAhead(days: ZuoqiDay[], death: string, today: string): ZuoqiDay[] {
+  const rest = days.filter((x) => x.date >= today), ji = nextJi(death, today);
+  return rest.some((x) => x.date === ji.date) ? rest : [{ label: '忌日', day: 0, ...ji }, ...rest];
 }
 
 /** 「撞七」：七次做七里，落在农历初七、十七、廿七的那几次（民间说法，各地讲究不一；只点出来，不论好坏）。 */

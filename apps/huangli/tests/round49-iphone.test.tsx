@@ -97,9 +97,10 @@ describe('顺不顺：没取到', () => {
     expect(text(c).match(/没取到/g)).toHaveLength(1);
     expect(c.querySelectorAll('.home-rows small')).toHaveLength(0);
   }, 20000);
-  it('每月 1 号那格带月份，字不缩', () => {
+  it('格子里只写日，几月到几月写在上面那句', () => {
     const { container: c } = render(<ShunView />);
-    expect([...c.querySelectorAll('.shun-cal b')].map((x) => x.textContent)).toContain('12/1');
+    expect([...c.querySelectorAll('.shun-cal b')].every((x) => /^\d{1,2}$/.test(x.textContent!))).toBe(true);
+    expect(text(c)).toMatch(/\d+月\d+日到\d+月\d+日。漏了的/);
     expect(readFileSync('src/ui/shun.css', 'utf8')).not.toMatch(/is-md/);
   });
 });

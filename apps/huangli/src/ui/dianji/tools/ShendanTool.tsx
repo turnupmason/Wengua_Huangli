@@ -17,7 +17,7 @@ import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
 import { SettingsLink } from '../../NoNotify';
 import { firstEve, readRemind, saveRemind, turnOn, useRemind } from '../../../services/remindStore';
 import { lazyRetry } from '../../shell';
-import { cnDate, late } from '../toolBase';
+import { cnDate, dayCn, late } from '../toolBase';
 
 const CalendarButton = lazyRetry(() => import('../../AddToCalendar').then((m) => m.CalendarButton), undefined, <></>);
 late(() => CalendarButton.preload());
@@ -59,10 +59,9 @@ const own = (h: { text: string; ten: boolean }, q: string) => { const s = h.text
 const nextWhy = (hits: { m: number; next?: true; none?: true }[]) => [...new Set(hits.filter((h) => h.next).map((h) => (h.none ? `${monCn(h.m)}没有三十的` : '已过的')))].join('、');
 /** 公历日子带星期；中间用不断行空格：tidy 句尾防孤字的小块（.alm-nw）在结果区是 inline-block（toolResults.css），小块以普通空格开头时空格被吃掉，成「17日周四」。公共件那头由主线改，改好以前这里留着。 */
 /**
- * 分享、复制里的日子：今年的不写年份，跨年的带上。大字写成「名目：日子」——分享图的大字只有两行、一行九个字上下，
+ * 分享的大字写成「名目：日子」（日子用 dayCn）——分享图的大字只有两行、一行九个字上下，
  * 「观音菩萨圣诞在2027年3月26日（周五）」会被截成「…2027年3月…」，日子正好没了；有冒号的图上在冒号后折行，星期挪到下面第一条。
  */
-export const dayShare = (date: string, today: string) => `${date.slice(0, 4) === today.slice(0, 4) ? '' : `${Number(date.slice(0, 4))}年`}${cn(date).replace(/ .*/, '')}`;
 const weekSay = (date: string) => cn(date).replace(/.* /, '');
 /** 离今天还有几天；已经过去的不说。 */
 export const awaySay = (date: string, today: string) => { const n = Math.round((Date.parse(date) - Date.parse(today)) / 864e5); return n === 0 ? '就是今天' : n > 0 ? `还有 ${n} 天` : ''; };
@@ -172,7 +171,7 @@ export default function ShendanTool() {
   useReplay(() => run(), !!linked);
   const stale = !!ran && JSON.stringify(ran) !== JSON.stringify(form);
   const found = res && (res.mode === 'day' || (res.mode === 'month' ? res.days.length > 0 : res.hits.length > 0));
-  const when = (date: string) => (date === now.date ? '今天' : cn(date).replace(/ .*/, ''));
+  const when = (date: string) => (date === now.date ? '今天' : dayCn(date));
   return (
     <div className="dj-tool">
       <Form
@@ -224,7 +223,7 @@ export default function ShendanTool() {
               if (ex.length) rows.push(['另外', tidy(ex.join('；'))]);
               const named = x.shen.length > 0 && !(isBig(x.lunar.d) && !/诞|成道/.test(shortNames(x))); /* 「念经一卷」不是哪位神的生日（N15f-3） */
               const mine = godsOf(x.shen.map((s) => ({ m: x.lunar.m, d: x.lunar.d, text: s.text })));
-              const on = dayShare(x.date, now.date);
+              const on = dayCn(x.date);
               // 节日排在前头：八月十五先是中秋节
               const lead = x.fest || (isBig(x.lunar.d) ? calc.now!.dayCn(x.lunar.d) : '');
               return (
@@ -351,7 +350,7 @@ export default function ShendanTool() {
                     // 分享、复制：说最近的那一个日子（页面头一行）；财神头一行是民间的正月初五
                     const cai = /财神/.test(res.q), h = res.hits.find((x) => x.date);
                     const first = cai ? { title: '迎财神', date: calc.now!.jieCaishen(ran.date), lunar: '农历正月初五', src: `民间迎财神的习俗；《玉匣记》另记了 ${res.hits.length} 个财神的日子` } : h && { title: titleOf(h.text, res.q), date: h.date!, lunar: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : calc.now!.dayCn(h.d)}`, src: '出自《玉匣记》' };
-                    return first && <ShareBar tool="神诞与斋日" path="shendan" big={`${first.title}：${dayShare(first.date, now.date)}`} lines={[`${weekSay(first.date)}，${first.lunar}`, first.src, awaySay(first.date, now.date), !cai && who < 2 && res.hits.length > 1 ? `一年有 ${res.hits.length} 个日子，这是最近的一个` : ''].filter(Boolean)} />;
+                    return first && <ShareBar tool="神诞与斋日" path="shendan" big={`${first.title}：${dayCn(first.date)}`} lines={[`${weekSay(first.date)}，${first.lunar}`, first.src, awaySay(first.date, now.date), !cai && who < 2 && res.hits.length > 1 ? `一年有 ${res.hits.length} 个日子，这是最近的一个` : ''].filter(Boolean)} />;
                   })()}
                   <More title="公历日子怎么来的">
                     <p>{tidy(`神佛的日子按农历算，每年对应的公历日子不同。上面是从${ran.date === now.date ? '今天' : cn(ran.date).replace(/ .*/, '')}起最近的${nextWhy(res.hits) ? `（农历${res.y}年${nextWhy(res.hits)}，给的是下一年的日子）` : ''}。日子出自《玉匣记》。`)}</p>

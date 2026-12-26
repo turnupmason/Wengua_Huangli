@@ -239,10 +239,10 @@ describe('房子朝向配日子：这个月没有的，当场给往后最近的�
     fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2026-12-26' } });
     await press('看结果');
     await until(/12月剩下的日子里没有合适的/);
-    const near = (await aheadDay('2026-12-24', 'anchuang', loadStore().sets[0], '2026-12-24'))!, md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+    const near = (await aheadDay('2026-12-24', 'anchuang', loadStore().sets[0], '2026-12-24'))!, md = (d: string) => `${d < '2027' ? '' : `${d.slice(0, 4)}年`}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
     expect(document.querySelector('.dj-todo a')!.getAttribute('href')).toBe(`#/pick?e=anchuang&m=${near.d.slice(0, 7)}&d=${near.d}`);
     expect(result()).toContain(near.best ? `最近${md(near.d)}` : `最近的好日子是${md(near.d)}`);
-    expect(result()).toContain('这天有三处不合，都在人身上；大门朝南，没有不合');
+    expect(result()).toContain('这天有三处不合，都在人身上，和房子没有不合');
   });
 });
 
