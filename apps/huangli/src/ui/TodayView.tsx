@@ -23,6 +23,7 @@ import { swipe, tear } from './swipe';
 import { Nw, Zw, tidy, tidyUser, sqMarks, sqPiece, squeeze, tuck, withGo } from './tidy';
 import { sayLite } from '../domain/say';
 import { backIntoView, scrollBehavior } from './motion';
+import { land } from './stay';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
 import { RANGE_TEXT as RANGE, errText, fetchBasis, fetchLeaf, fetchLeafZhu, peekZiliao, fetchOften, fetchZiliao, peekHoliday, peekTerms, prefetchDays, whereCn } from '../services/api';
@@ -566,18 +567,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 第九轮 D7（w8-B1）：填到一半点了「改按北京时间」（整页重载），表单接着开着、草稿接回来
   const [jiaOpen, setJiaOpen] = useState(() => { try { return !!sessionStorage.getItem(DRAFT_KEY); } catch { return false; } });
   // 提醒页「去填」点过来的。上面几块陆续取回来会把表单推出屏外（第十一轮 r37-3），没动手以前跟着滚回来
-  useEffect(() => {
-    if (!/[?&]jia=1\b/.test(location.hash)) return;
-    openJia();
-    if (typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(() => openJia());
-    const stop = () => ro.disconnect();
-    const evts = ['pointerdown', 'wheel', 'keydown'];
-    ro.observe(document.body);
-    evts.forEach((e) => window.addEventListener(e, stop));
-    const t = window.setTimeout(stop, 8000);
-    return () => { window.clearTimeout(t); stop(); evts.forEach((e) => window.removeEventListener(e, stop)); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) land(openJia); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
   const [saved, setOften] = useState(readOften);
   const dflt = useMemo(() => oftenDefault(jiaNow, today), [jiaNow, today]);
@@ -1198,12 +1188,12 @@ function TodayLore({ date, z, home, tz, onJia }: { date: string; z: AlmanacZilia
   useEffect(() => {
     const at = () => {
       if (!ready || !/[?&]to=fang/.test(location.hash)) return;
-      toFang();
+      land(toFang);
       history.replaceState(history.state, '', '#/today');
     };
-    const k = setTimeout(at, 400); // 等上面的日签排好
+    at();
     window.addEventListener('hashchange', at);
-    return () => { clearTimeout(k); window.removeEventListener('hashchange', at); };
+    return () => window.removeEventListener('hashchange', at);
   }, [ready]);
   // 节俗：首句已说过的不再说（2026-12-17）；家里头一年有白事的，过年从简
   const mourn = mournYear(date), js = by('jiesu'), folk = js && !notMyZao(home, f?.lunarLabel ?? '') ? jiesuRest(js.rows, f ? [f.festival ?? '', f.jieqi ?? ''] : [], mourn) : '';

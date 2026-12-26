@@ -25,6 +25,7 @@ import { cnDate, loadBookTables, qmTables, late, loadLunar } from '../toolBase';
 import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp } from '../../CrisisHelp';
+import { land } from '../../stay';
 import { helpInDream, isCrisis } from '../../../domain/qiuzhu';
 
 // 对梦的白话表也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
@@ -83,7 +84,7 @@ export function DreamTool() {
   useEffect(() => { const on = () => setMine(readDreams()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []); // 撤回以后重读（Feel.tsx）
   // 从「我的」点「我的梦」来的，停在清单上（p21c-3）
   const myRef = useRef<HTMLElement>(null);
-  useEffect(() => { if (/[?&]my=1/.test(location.hash)) requestAnimationFrame(() => myRef.current?.scrollIntoView?.({ block: 'start' })); }, []);
+  useEffect(() => { if (/[?&]my=1/.test(location.hash)) land(() => myRef.current?.scrollIntoView?.({ block: 'start' })); }, []);
   const [allMine, setAllMine] = useState(false);
   const text = linked ?? draft;
   const [ran, setRan] = useState<string | null>(null);
