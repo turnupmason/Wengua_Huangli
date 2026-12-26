@@ -98,7 +98,7 @@
 .acct-help { margin-top: 12px; border-block: 1px solid var(--rule); font-size: var(--fs-sm); }
 .acct-help summary { display: flex; align-items: center; padding: 10px 0; min-height: 44px; cursor: pointer; color: var(--mo); list-style: none; }
 .acct-help summary::-webkit-details-marker { display: none; }
-.acct-help summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
+.acct-help summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font: 400 var(--fs-lg)/1 var(--sn); width: 1em; text-align: center; overflow: clip; transition: transform .15s; }
 .acct-help[open] summary::after { transform: rotate(90deg); }
 .acct-fine a { white-space: nowrap; }
 /* 只是「免费版」三个字的，不画成像能点的框 */

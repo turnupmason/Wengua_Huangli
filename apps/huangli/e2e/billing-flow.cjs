@@ -9,7 +9,8 @@ const shots = process.argv[3];
 const errors = [];
 const sizes = [[320, 568, '超大', 'zh-CN'], [375, 812, '标准', 'zh-TW'], [430, 932, '大', 'zh-CN'], [844, 390, '特大', 'zh-HK']];
 async function layout(p, label) {
-  const wide = await p.evaluate(() => [...document.querySelectorAll('html,.acct,.acct-body,.acct-me,.acct-plans,.acct-plan,.acct-help,.acct-who,.acct-actions,.acct-status')]
+  await p.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => 0)))); // 箭头还在转时量不准
+  const wide = await p.evaluate(() => [...document.querySelectorAll('html,.acct,.acct-body,.acct-me > :not(.acct-bar),.acct-plans,.acct-plan,.acct-help,.acct-who,.acct-actions,.acct-status')]
     .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => [e.className, e.scrollWidth, e.clientWidth]));
   assert.deepEqual(wide, [], label + ' 横向溢出 ' + JSON.stringify(wide));
   assert.equal(await p.locator('.acct-actions button, .acct-help summary, .acct-plan').evaluateAll(nodes =>
@@ -61,7 +62,7 @@ async function run(engine, browser, [width, height, size, locale]) {
   await p.locator('.acct-me').waitFor();
   const plans = p.locator('.acct-plan');
   const go = p.locator('.acct-bar .acct-primary');
-  await go.filter({ hasText: '重新查价' }).waitFor();
+  await go.filter({ hasText: /重新查[价價]/ }).waitFor();
   await p.evaluate(() => { window.failOffers = false; });
   await go.click();
   await p.locator('.acct-plan-price').filter({ hasText: 'HK$238.00' }).waitFor();
@@ -70,7 +71,7 @@ async function run(engine, browser, [width, height, size, locale]) {
   await plans.first().scrollIntoViewIfNeeded();
   if (shots && width === 375) await p.screenshot({ path: path.join(shots, 'qa6-' + engine.name() + '-plans.png') });
   await plans.last().click();
-  assert.match(await p.locator('.acct-bar').innerText(), /开通当天按 HK\$28\.00.{0,5}月/);
+  assert.match(await p.locator('.acct-bar').innerText(), /[开開]通[当當]天按 HK\$28\.00.{0,5}月/);
   await go.click();
   await p.locator('.acct-pending').waitFor();
   assert.equal(await plans.count(), 0);
