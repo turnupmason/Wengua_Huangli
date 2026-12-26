@@ -13,7 +13,7 @@ import { initialLang, setLang } from '../domain/fanti';
 import { displayName, useAccount } from '../services/accounts';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { hasNativeBridge } from '../services/platform';
-import { ios } from '../services/stays';
+import { anyKept, ios } from '../services/stays';
 import { monthly, setLastEvent } from '../services/lastEvent';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
@@ -480,10 +480,12 @@ export function App() {
     const fold = (e: Event) => { if (!(e.target instanceof HTMLDetailsElement) || !e.target.closest('main')) return; window.clearTimeout(f); f = window.setTimeout(keepOpen, 250); };
     // 一停手就点链接的（250ms 还没到）：换页前先记下，不然返回时停在上一次记的地方（第 3 组：小六壬 30 遍错 15）
     const leave = () => { if (t) keepY(); if (f) keepOpen(); };
+    const away = () => { if (document.hidden) put({ mine: anyKept() || undefined }); }; // 过一周 Safari 清掉了，回来说得出原因（stays.ts wasWiped）
     window.addEventListener('scroll', on, { passive: true });
+    document.addEventListener('visibilitychange', away);
     document.addEventListener('toggle', fold, true);
     document.addEventListener('click', leave, true);
-    return () => (window.clearTimeout(t), window.clearTimeout(f), window.removeEventListener('scroll', on), document.removeEventListener('toggle', fold, true), document.removeEventListener('click', leave, true));
+    return () => (window.clearTimeout(t), window.clearTimeout(f), window.removeEventListener('scroll', on), document.removeEventListener('visibilitychange', away), document.removeEventListener('toggle', fold, true), document.removeEventListener('click', leave, true));
   }, []);
   // 页面内的状态变化只改地址、不触发重新解析（replaceState 不发 hashchange）。
   const quietly = (hash: string) => history.replaceState(history.state, '', hash);

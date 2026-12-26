@@ -11,14 +11,16 @@ import { useRemote, WEEK, weekday } from './common';
 import { hoursFor } from './TodayView';
 import { tidy } from './tidy';
 import { CalendarButton } from './AddToCalendar';
-import { shareBase } from '../domain/calendarShare';
+import { loveDays } from '../domain/eventSearch';
+import { memoIcs } from '../services/nextAsk';
 import { keepDates, readKept } from '../services/picked';
 
 /** 见面多在上午 9 点到晚上 9 点 */
 const MEET = '巳午未申酉戌';
 export function meetDays(today: string): string[] {
   const at = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-  return [0, 1, 2, 3, 4, 5, 6, 7].map(at).filter((d, i) => !i || weekday(d) % 6 === 0).slice(0, 3);
+  const near = [0, 1, 2, 3, 4, 5, 6, 7].map(at).filter((d, i) => !i || weekday(d) % 6 === 0).slice(0, 3);
+  return [...new Set([...near, ...loveDays(today).filter(([d]) => d <= at(10)).map(([d]) => d)])].sort();
 }
 export default function MeetHours({ name }: { name: string }) {
   const [jia] = useJia();
@@ -29,19 +31,20 @@ export default function MeetHours({ name }: { name: string }) {
   const days = mine?.length ? [day, ...mine] : meetDays(day);
   const r = useRemote(`meet:${days.join()}`, async () => ({ days, zl: await Promise.all(days.map((d) => fetchZiliao(d))) }));
   if (!r.data || r.data.days.join() !== days.join()) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
+  const names = new Map(loveDays(day)), fest = mine?.length ? [] : days.flatMap((d) => names.get(d) ?? []);
   return (
     <div className="pick-meet">
-      <p>{tidy(mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : '只列今天和最近的周末，别的日子在今日页翻到那天看。')}</p>
+      <p>{tidy(mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : `只列今天和最近的周末${fest.length ? `，还有${fest.join('、')}` : ''}，别的日子在今日页翻到那天看。`)}</p>
       {days.map((d, i) => {
         // 和首页、时辰盘同一处挑（goodHours.ts），只留上午 9 点以后的
         const x = hoursFor(r.data!.zl[i].hours, jia), g = goodHours(x.hours, new Set(x.off.map((o) => o.zhi)), d === day ? h : undefined);
         const pick = g.good.filter((v) => MEET.includes(v.zhi)).slice(0, 2), lv = pick.length ? g.level : '', left = d !== day || h < 21;
         const hash = `#/today?d=${d}`;
         const i0 = pick[0] ? '子丑寅卯辰巳午未申酉戌亥'.indexOf(pick[0].zhi) : 0;
-        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left ? (g.good.length ? `这天可以见。好时辰是 ${zhiRange(g.good[0].zhi)}，见面不方便，挑两人都有空的钟点就行` /* 首页写着 7–9 点大吉（p05-新3） */ : '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行') : '合适的钟点已经过了'}`)}</p>
+        return <div key={d}><p><a href={hash}>{tidy(`${d === day ? '今天' : `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`}（周${WEEK[weekday(d)]}）${names.get(d) ?? ''}`)}</a>{tidy(`：${lv ? `${pick.map((x) => zhiRange(x.zhi)).join('、')}合适（${lv}）` : left ? (g.good.length ? `这天可以见。好时辰是 ${zhiRange(g.good[0].zhi)}，见面不方便，挑两人都有空的钟点就行` /* 首页写着 7–9 点大吉（p05-新3） */ : '白天到晚上 9 点没有特别好的时辰，挑两人方便的就行') : '合适的钟点已经过了'}`)}</p>
           {left && <CalendarButton label="就这天，加到日历" name={name} days={() => {
             keepDates('meet', [...(readKept().meet ?? []).filter((k) => k.name !== name && k.date >= day), { name, date: d, hash }]);
-            return [{ title: name, date: d, ...(lv ? { hours: pick.map((x) => zhiRange(x.zhi)).join('、'), at: [2 * i0 - 1, 2 * i0 + 1] as [number, number] } : {}), url: `${shareBase()}${hash}` }];
+            return [{ ...memoIcs({ name, date: d }) /* 放过了「我的」认得；清掉了，点回来说得出是哪件（05h-10） */, ...(lv ? { hours: pick.map((x) => zhiRange(x.zhi)).join('、'), at: [2 * i0 - 1, 2 * i0 + 1] as [number, number] } : {}) }];
           }} />}
         </div>;
       })}

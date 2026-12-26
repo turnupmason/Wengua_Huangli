@@ -3,7 +3,7 @@
 (function () {
   try {
     var conf = '__FIRST__'.split(','), page = '__PAGES__'[location.hash || '#/today'], html = document.documentElement, i;
-    if (conf.length < 2 || !page || location.search || navigator.onLine === false || innerWidth > 680) return;
+    if (conf.length < 2 || !page || location.search || navigator.onLine === false || innerWidth > 680 || (history.state && history.state.mine)) return; // 存过、被清掉了的，第一屏要多说一句
     for (i = 0; i < localStorage.length; i++) if (/^(huangli\.|wengua\.auth)/.test(localStorage.key(i))) return;
     var zone = Intl.DateTimeFormat().resolvedOptions().timeZone, now = new Date(), fan = /^zh-(hk|tw|mo|hant)(-|$)/i.test(navigator.language || '');
     // 繁体的手机只认「时区@语言」那几条，别的只认光写时区的；选字按地区，港台各画各的

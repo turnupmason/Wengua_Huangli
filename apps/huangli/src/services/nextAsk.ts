@@ -31,7 +31,7 @@ export const hushDay = (d: IcsDay, event?: string): IcsDay => {
 };
 /** 放进去之前先写明一共几条、各是哪天；只有一条的不用说。不想让旁人看见的，说一声标题不写。 */
 export function calSays(picks: { name: string; date: string; event?: EventId }[], /** 页面上已经列着这几天 */ listed = false, /** 旁边就有「不写是什么事」那个勾：自己勾的不在这里说，勾一下不把按钮往下顶 */ box = false): string {
-  const then = picks.flatMap((p) => thenOf(p) ?? []), xs = listed && picks.length > 1 ? then : then.length || picks.length > 1 ? [...picks.map((p) => ({ title: p.name, date: p.date })), ...then].sort((a, b) => a.date.localeCompare(b.date)) : [];
+  const then = picks.flatMap((p) => thenOf(p) ?? []), brief = listed && picks.length > 3 /* 上面列着好几天的，不再抄一遍 */, xs = (listed && !then.length) || (picks.length < 2 && !then.length) ? [] : brief ? then : [...picks.map((p) => ({ title: p.name, date: p.date })), ...then].sort((a, b) => a.date.localeCompare(b.date));
   const hid = picks.some((p) => (box ? isLockWord : offLock)(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
-  return (xs.length ? `会放进去 ${picks.length + then.length} 条${listed && picks.length > 1 ? '，除了上面列的，还有' : ''}：${xs.map((x) => `${mdOf(x.date)}（${weekOf(x.date)}）${x.title}`).join('；')}。` : '') + hid;
+  return (xs.length ? `会放进去 ${picks.length + then.length} 条：${brief ? `上面这 ${picks.length} 天，和 ` : ''}${xs.map((x) => `${mdOf(x.date)}（${weekOf(x.date)}）${x.title}`).join('；')}。` : '') + hid;
 }

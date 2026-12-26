@@ -483,6 +483,8 @@ const nextQixi = (now: Date) => {
 };
 /** fix16 E-04g：有固定日子的纪念日，链到那一天。 */
 const DAYS: { words: string[]; next: (now: Date) => string }[] = [{ words: ['520'], next: nextSolar(5, 20) }, { words: ['七夕'], next: nextQixi }, { words: ['情人节'], next: nextSolar(2, 14) }];
+/** 约人常挑的几个节，从 today 起各自最近那天（05i-6：后天就是圣诞，没填生日的搜「表白」不见列）。 */
+export const loveDays = (today: string): [string, string][] => { const now = new Date(`${today}T12:00:00`); return [[nextSolar(12, 25)(now), '圣诞节'], [nextSolar(1, 1)(now), '元旦'], [nextSolar(2, 14)(now), '情人节'], [nextSolar(5, 20)(now), '520'], [nextQixi(now), '七夕']]; };
 /** 英文与拼音（第四轮 Q-13）：几个常用词；事项的拼音编号（kaiye、banjia）也认。 */
 /** 第九轮 T9（z3-T2）：拼音先换成汉字再搜，和打汉字同一个结果（原来 tiche 只给签约，提车给签约＋出行）。 */
 const PINYIN: Record<string, string> = { tiche: '提车', kaidian: '开店', jiehun: '结婚', hunli: '婚礼', qiaoqian: '乔迁', lvyou: '旅游', lifa: '理发', banjia: '搬家' };

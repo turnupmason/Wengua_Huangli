@@ -14,7 +14,7 @@ import { shareBase } from '../domain/calendarShare';
 import { goAt, putDrive, readDrive, trips } from '../services/drive';
 import { addFamily, mournYear, readFamily } from '../services/family';
 import { nextAgain } from '../services/goodDays';
-import { fixDay, openDates, putAsk, readAsk, sawTwice, twice } from '../services/homeLine';
+import { answerOf, fixDay, openDates, putAsk, readAsk, sawTwice, twice } from '../services/homeLine';
 import { isMate } from '../services/meet';
 import { backDays, lastTrip, nextTrips } from '../services/nextTrip';
 import { memoIcs } from '../services/nextAsk';
@@ -138,12 +138,14 @@ const TOGETHER = 'together';
 const KIN = /[爸妈爹娘爷奶姥舅姨姑叔伯婶嫂哥弟姐妹]|外公|外婆|公公|婆婆|儿子|女儿|闺蜜|朋友|同事|同学|老板|领导|老师/;
 /** since：表白成了那天，不问「是不是对象」，日子替他填好 */
 export function Together({ name, today = nowClock().day, once, pick, since}: { name: string; today?: string; once?: boolean; /** 「换人」里那一颗「在一起了」：点了才出来（r14h） */ pick?: boolean; since?: string}) {
-  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (readAsk()[TOGETHER] === 'x' || (once && !twice(TOGETHER, today)) || (KIN.test(name) && !isMate(name)) || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
+  // 定了哪天表白的：还没到、没说成了，先不问（05i-2）；成了的，日子替他填好（05i-3）
+  const [love] = useState(() => comingDates('').filter((x) => /表白|告白/.test(x.name) && gap(today, x.date) <= 60).at(-1)), yes = !!love && answerOf(love) === 'ok';
+  const [st, setSt] = useState<'ask' | 'form' | 'off'>(() => (love && !yes ? 'off' : readAsk()[TOGETHER] === 'x' || (once && !twice(TOGETHER, today)) || (KIN.test(name) && !isMate(name)) || readFamily().some((x) => /在一起/.test(x.name) || x.kind === 'cert' || x.kind === 'wed') ? 'off' : 'ask'));
   // 老公、老婆问结婚是哪天（N23f-4）
   const home = atHome(name);
   // 叫得出是对象的直接问哪天在一起；光一个名字的先问是不是，同事、朋友不尴尬（N09f-4、N17f-5）
-  const [sure, setSure] = useState(() => home || !!since || isMate(name));
-  const [d, setD] = useState(since ?? ''), [said, setSaid] = useState(''), hund = d && !home ? plus(d, 99) : '';
+  const [sure, setSure] = useState(() => home || !!since || yes || isMate(name));
+  const [d, setD] = useState(since ?? (yes ? love.date : '')), [said, setSaid] = useState(''), hund = d && !home ? plus(d, 99) : '';
   useEffect(() => { const t = readTa(); if (since && t?.name === name && !t.mate) putTa({ ...t, mate: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 点了「成了」就是对象，过两天再问时不问「是你对象吗」（05h-2）
   useEffect(() => { if (st === 'ask') sawTwice(TOGETHER, today); }, [st]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (said) return <div className="next-ask"><p role="status">{tidyUser(said)}</p>{!hasNativeBridge() && hund > today && <CalendarButton label="满 100 天放进手机日历" name={HUND} days={() => [memoIcs({ name: HUND, date: hund })]} />}{!hasNativeBridge() && <KeepNote />}</div>;

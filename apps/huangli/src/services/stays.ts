@@ -20,5 +20,12 @@ export const safariWeb = () => iosSafari() || (typeof navigator !== 'undefined' 
 /** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的地方照实说，不能写得像保证（30 天验收 r02-2、L01-2）。 */
 export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : `只存在这台设备上${iosSafari() ? '，iPhone 上 7 天没打开网页可能会被清掉' : ''}`}`;
 
+/** 填过生日、定过日子、记过家里人的：这台设备上有没有自己的东西。 */
+export const anyKept = () => ['jia.v2', 'picked.v1', 'family.v1'].some((k) => !!localStorage.getItem(`huangli.${k}`));
+/**
+ * 东西被 Safari 清掉了的（05i-1）：清掉的是本机存储，这个标签页自己的历史记录还在，离开时在上面记了「有过」（App.tsx）。只在这个标签页里，不进网址、不发给服务器；新开的标签页认不出来，就不说。
+ */
+export const wasWiped = () => !hasNativeBridge() && !!(history.state as { mine?: true } | null)?.mine && !anyKept();
+
 /** 「我的」和日课单列表同一句（N40-3）。 */
 export const CLEARED = '一周没来，Safari 会清掉这些';

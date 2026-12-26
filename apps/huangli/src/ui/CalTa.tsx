@@ -35,7 +35,7 @@ function together(from: string, today: string): string {
 export function CalTa({ c, today }: { c: CalBack; today: string }) {
   const name0 = [...c.n].slice(0, 8).join('');
   const [jia, save] = useJia(), [me] = useState(() => meBirth(jia));
-  const nth = Number(/在一起第 (\d+) 天/.exec(c.s)?.[1] ?? 0), since = nth && c.d ? plus(c.d, 1 - nth) : '', far = c.d ? gap(c.d, today) : -1;
+  const nth = Number(/在一起第 (\d+) 天/.exec(c.s)?.[1] ?? 0), since = nth && c.d ? plus(c.d, 1 - nth) : '', far = c.d ? gap(c.d, today) : -1, hund = since ? gap(plus(since, 99), today) : 0;
   const day = far === 0 ? '今天' : far > 7 ? mdOf(c.d) : far > 0 ? weekday(c.d, today) : '';
   const what = c.t.replace(/^周[一二三四五六日]/, day), body = (far ? c.s : c.s.replace(/[^。]*今晚[^。]*。/g, '')).replace(/^那天是在一起第 \d+ 天。/, '');
   const fit = far >= 0 && !!name0 && /(合适|可以|正好)$/.test(c.t);
@@ -58,7 +58,7 @@ export function CalTa({ c, today }: { c: CalBack; today: string }) {
   return (
     <section className="home-days is-card" aria-label="日历里的那句">
       {c.t && (far < 0 ? <><h2>{tidyUser(c.t)}</h2><p>{tidy(`日历里这条说的是 ${mdOf(c.d)}（${weekOf(c.d)}），已经过了。`)}</p></>
-        : since && since <= today ? <><h2>{tidy(`在一起第 ${gap(today, since) + 1} 天`)}</h2><p>{tidyUser(`${what}。${body}`)}</p></>
+        : since && since <= today ? <><h2>{tidy(`在一起第 ${gap(today, since) + 1} 天`)}</h2><p>{tidyUser(`${what}。${body}`)}</p>{hund > 0 && <p>{tidy(`满 100 天还有 ${hund} 天，${mdOf(plus(since, 99))}（${weekOf(plus(since, 99))}）。`)}</p>}</>
           : <><h2>{tidyUser(what)}</h2>{body && <p>{tidyUser(body)}</p>}</>)}
       {fit && <div className="home-acts"><button type="button" className="is-main" onClick={send}>{tidyUser(`发给${name0}`)}</button></div>}
       {told && <p role="status"><small>{tidyUser(told)}</small></p>}

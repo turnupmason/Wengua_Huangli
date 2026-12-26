@@ -22,7 +22,7 @@ export function useStay(root: RefObject<HTMLElement | null>) {
       if (!at) return; // 停在页首的不管：新到的块就在眼前
       const put = (e: Element | null, y: number) => { const top = e?.getBoundingClientRect().top ?? 0; if (e && e !== el && el.contains(e) && top > y - 60 && rows.every(([x]) => x !== e)) rows.push([e, top]); };
       if (own?.isConnected) put(own, 0);
-      const mid = innerHeight / 2;
+      const by = own?.isConnected ? own.getBoundingClientRect().top : 0, mid = by > 0 && by < innerHeight ? by : innerHeight / 2; // 点了就没的（「出了」换成回话）：从它那儿往上找，盯住它上面那行，回话才不会滑到顶栏后面
       for (let y = mid; y > 0; y -= 14) put(document.elementFromPoint(innerWidth / 2, y), y);
       for (let y = mid; y < innerHeight; y += 14) put(document.elementFromPoint(innerWidth / 2, y), y);
     };

@@ -24,7 +24,7 @@ it('两可的话先问，明白说轻生的照旧直接给热线，平常问事�
   expect(isUnsure('不想活了')).toBe(false);
   expect(helpKind('不想活了')).toBe('life');
 });
-it('首页回头问：私话不抄原话，露过三天就收', () => {
+it('首页回头问：私话不抄原话，哪天露过记着', () => {
   const a: Ask = { q: '我们会不会分手', date: '2026-12-20', time: '09:00', gong: '大安' };
   expect(askName(a.q)).toBe('一件事');
   expect(askName('钥匙丢哪了')).toBe('「钥匙丢哪了」');
