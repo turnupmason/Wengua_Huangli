@@ -395,7 +395,7 @@ final class TapWalk: XCTestCase {
             guard let b = find("打印或保存", .button, 30) else { log.append("\(i) 没打开"); bad += 1; continue }
             press(b); if i < 4 { usleep(300_000); shot("15-第\(i)回-刚点") }
             let from = Date(), ok = paperRow.waitForExistence(timeout: 12)
-            if ok { log.append("\(i) 弹了 \(Int(Date().timeIntervalSince(from)))秒内"); shut(); if i < 4 { shot("15-第\(i)回-关掉以后") } } else { bad += 1; shot("15-第\(i)回-没弹"); note("15-第\(i)回-没弹-树", app.debugDescription); log.append("\(i) 没弹 \(find("touchstart", .any, 1)?.label ?? "")") }
+            if ok { log.append("\(i) 弹了 \(Int(Date().timeIntervalSince(from)))秒内"); shut(); if app.staticTexts.matching(NSPredicate(format: "label CONTAINS '自动打印'")).firstMatch.waitForExistence(timeout: 2) { bad += 1; log[log.count - 1] += "，叫了两回"; shot("15-第\(i)回-叫了两回"); sys(["忽略"])?.tap() } } else { bad += 1; shot("15-第\(i)回-没弹"); note("15-第\(i)回-没弹-树", app.debugDescription); log.append("\(i) 没弹 \(find("touchstart", .any, 1)?.label ?? "")") }
         }
         note("15-记到", log.joined(separator: "\n")); for l in log { print("第一下 " + l) }
         XCTAssertEqual(bad, 0, "15：\(bad) 回没弹")

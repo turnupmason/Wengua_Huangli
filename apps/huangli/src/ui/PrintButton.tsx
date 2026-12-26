@@ -3,15 +3,15 @@ import { hasNativeBridge } from '../services/platform';
 import { ios, safariWeb, standalone } from '../services/stays';
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-/** 叫出打印。Safari 在页面还有东西下载时（字体、后台取的栏目）会把 window.print() 悄悄丢掉：先等字体，没动静再叫，最多四秒（再久就不算这一下手指点的了）。叫出来了回 true。 */
+/** 叫出打印。Safari 在页面还有东西下载时（字体、后台取的栏目）会把 window.print() 悄悄丢掉，下载完也不补（2026-12-26 iPhone 模拟器实测）：先等字体，没动静再叫，最多八秒。叫出来了回 true。 */
 export async function printPage(): Promise<boolean> {
   if (!safariWeb() && !(ios() && standalone() && !hasNativeBridge())) { window.print(); return true; }
   let shown = false;
-  const on = () => { shown = true; }, end = Date.now() + 4000;
+  const on = () => { shown = true; }, end = Date.now() + 8000;
   addEventListener('beforeprint', on); addEventListener('blur', on);
   try {
     if (document.fonts?.status === 'loading') await Promise.race([document.fonts.ready, pause(1500)]);
-    do { window.print(); if (!shown) await pause(500); } while (!shown && Date.now() < end);
+    do { window.print(); if (!shown) await pause(1500); /* 弹出来了，beforeprint 会晚到 0.6 秒，别急着叫第二回 */ } while (!shown && Date.now() < end);
   } finally { removeEventListener('beforeprint', on); removeEventListener('blur', on); }
   return shown;
 }
