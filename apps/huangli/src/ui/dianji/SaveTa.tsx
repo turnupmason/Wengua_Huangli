@@ -6,6 +6,7 @@ import { NO_NOTIFY, hasNativeBridge } from '../../services/platform';
 import { stays } from '../../services/stays';
 import { SettingsLink } from '../NoNotify';
 import { readRemind, taOn, turnOn } from '../../services/remindStore';
+import { Say } from '../Say';
 import { tidy, tidyUser } from '../tidy';
 import { NO_SAVE, gapName, putBirth, type Someone } from './toolKit';
 
@@ -36,7 +37,7 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
     <section className="dj-save no-print" aria-label="把对方存下">
       <p>{tidyUser(gapName(`把${name.trim() || call}存下，以后天天看你俩哪天合适见。`))}</p>
       {/* f30-1：这一格原来是没样式的小框（高 30、圆 5），套上表单的类，和别的输入框一个样 */}
-      <div className="pro-form"><label>怎么称呼（选填）<input value={name} maxLength={8} placeholder="如：小林" onChange={(e) => setName(e.target.value)} /></label></div>
+      <Say person max={8} value={name} onValue={setName}>{(box, help) => <><div className="pro-form"><label>怎么称呼（选填）<input {...box} placeholder="如：小林" /></label></div>{help}</>}</Say>
       <div className="dj-share">
         {other ? <><button type="button" onClick={() => put(self!, other)}>存下</button><button type="button" onClick={() => put(self!, other, true)}>只记着，不提醒</button></> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>存下，我是{s}方</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, 'ta'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>

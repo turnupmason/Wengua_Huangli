@@ -7,7 +7,8 @@ import { OWN } from '../domain/after';
 import { dayName, nameWith, shopOf } from '../domain/countdown';
 import { isSang } from '../domain/eventGroup';
 import { goodName } from '../domain/ownName';
-import { helpKind, isUnsure, noteKind, once } from '../domain/qiuzhu';
+import { fieldHelp } from '../domain/fieldHelp';
+import { helpKind, isUnsure, once } from '../domain/qiuzhu';
 import { toldOf, type Told } from '../domain/told';
 
 const KEY = 'huangli.picked.v1';
@@ -91,7 +92,7 @@ export function noteRaw(e: EventId, d: string, r?: string): void {
 }
 /** 以前存下的叫法里有像求助的，也不往外写（mang5b）。同一个名字一屏要问好几回，记着。 */
 const heavy = new Map<string, boolean>();
-const plainOf = (n: string | undefined): string | undefined => { if (!n) return undefined; if (!heavy.has(n)) heavy.set(n, !!noteKind(n)); return heavy.get(n) ? undefined : n; };
+const plainOf = (n: string | undefined): string | undefined => { if (!n) return undefined; if (!heavy.has(n)) heavy.set(n, !!fieldHelp(n)); return heavy.get(n) ? undefined : n; };
 /** 记下的日子里名字像求助的：不倒数、不进提醒（mang5b）。QUIET 那一组是家里的日子写的，另列一行（ui/FamilyDays.tsx）。 */
 export const QUIET = 'quiet';
 const sos = once((n): boolean => { const k = helpKind(n); return k ? /^(?:life|hurt|harm|wound|assault)$/.test(k) : isUnsure(n); });

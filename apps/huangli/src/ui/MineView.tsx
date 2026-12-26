@@ -32,7 +32,7 @@ import { putTa, useTa } from '../services/ta';
 import { hasMine } from '../services/keep';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { calIn, memoIcs } from '../services/nextAsk';
-import { noteKind } from '../domain/qiuzhu';
+import { fieldHelp } from '../domain/fieldHelp';
 import { daysTo, examDays, resultDays, useComing, useTick, type Coming, type KeptDate } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CalendarButton } from './AddToCalendar';
@@ -48,6 +48,7 @@ import { PickChanges } from './PickedDays';
 import { useBadPicks } from '../services/pickedCheck';
 import { RenoLine } from './RenoLine';
 import { cutAfter } from '../domain/cutAfter';
+import { Say } from './Say';
 import { Nw, tidy, tidyUser, Zw, withGo } from './tidy';
 import './remind.css';
 import './next.css';
@@ -131,7 +132,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           ))}{firm.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small>{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a>
-              {x.raw && !noteKind(x.raw) && !bad.has(`${x.event}|${x.date}`) && <small>{tidyUser(`你写的：${x.raw}`)}</small> /* 不和吉凶写在一起（mang5b） */}
+              {x.raw && !fieldHelp(x.raw) && !bad.has(`${x.event}|${x.date}`) && <small>{tidyUser(`你写的：${x.raw}`)}</small> /* 不和吉凶写在一起（mang5b） */}
               {acts(x)}
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
@@ -197,13 +198,13 @@ function CallRow({ today }: { today: string }) {
   const his = jia.self ? jia.self === '女' : ta?.mate && two && ta.birth !== jia.nvBirth, birth = two ? (his ? jia.birth : jia.nvBirth) : ta?.birth, sure = !!jia.self || !!ta?.mate;
   const save = () => {
     const name = n.trim();
-    if (!name) return;
+    if (!name) return setSaid('先写一个称呼。');
     if (two) setJia({ ...jia, engaged: undefined, self: his ? '女' : '男', ...(his ? { nanName: name } : { nvName: name }) });
     const ok = !birth || putTa({ ...(ta?.birth === birth ? ta : {}), name, birth, mate: true });
     setSaid(ok ? `好，往后都叫${name}。` : NO_SAVE); if (ok) { setOn(false); setN(''); }
   };
   return <li><button type="button" className="mine-open" aria-expanded={on} onClick={() => { setOn(!on); setSaid(''); }}><b>{go('改称呼')}</b><small>{tidyUser(`现在叫「${now}」`)}</small></button>
-    {on && (sure ? <form className="shun-note" onSubmit={(e) => { e.preventDefault(); save(); }}><input aria-label="往后叫什么" placeholder="如：老公、老婆" maxLength={8} value={n} onChange={(e) => setN(e.target.value)} /><button type="submit">记下</button></form> : <BeMate today={today} stay />)}
+    {on && (sure ? <form className="shun-note" onSubmit={(e) => { e.preventDefault(); save(); }}><Say person max={8} value={n} onValue={setN} note={`还叫「${now}」，这句不存。平常的称呼，换个写法就行。`}>{(box, help) => <><input {...box} aria-label="往后叫什么" placeholder="如：老公、老婆" /><button type="submit">记下</button>{help}</>}</Say></form> : <BeMate today={today} stay />)}
     {said && <p role="status"><small>{tidyUser(said)}</small></p>}</li>;
 }
 

@@ -8,11 +8,12 @@ import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Pa
 import { ymd } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { isGift } from './gifts';
+import { fieldHelp } from '../domain/fieldHelp';
 import { isHeavy } from '../domain/qiuzhu';
 import type { Answer } from '../domain/after';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
 import { answerOf, dayKey, setAnswer, rawTicks, setTicked } from './homeLine';
-import { comingDates, readPicked, type Coming } from './picked';
+import { comingDates, QUIET, readPicked, type Coming } from './picked';
 import { readRemind, saveRemind } from './remindStore';
 import { cleanShuns } from '../domain/shun';
 import { cleanDrive } from './drive';
@@ -321,7 +322,7 @@ const MORE: Record<string, [string | ((v: any) => string), (v: unknown) => boole
   'huangli.abroad.v1': ['在国外过年那张单子', bag],
   'huangli.hush.v1': ['不写是什么事的几件', (v) => Array.isArray(v) && v.length > 0 && v.length <= 40 && v.every((x) => typeof x === 'string' && x.length <= 20)],
   'huangli.gifts.v1': [(v) => `人情账 ${Object.keys(v).length} 笔`, (v) => own(v) && Object.keys(v).length > 0 && JSON.stringify(v).length <= 100000 && Object.values(v).every(isGift)],
-  'huangli.kept.v1': [(v) => `记着的日子：${names([...new Set((Object.values(v) as { name: string }[][]).flat().map((x) => x.name))])}`, (v) => isKept(v)],
+  'huangli.kept.v1': [(v) => `记着的日子：${names([...new Set(Object.entries(v as Record<string, { name: string }[]>).flatMap(([g, xs]) => xs.map((x) => (g === QUIET || fieldHelp(x.name) ? '一个日子' : x.name))))])}` /* 像求助的原话不列出来 */, (v) => isKept(v)],
   'huangli.often': ['常看的几件事', (v) => Array.isArray(v) && small(v) && v.every((x) => typeof x === 'string')],
   'huangli.restDays': ['圈出来能办的日子', (v) => Array.isArray(v) && v.length <= 200 && v.every(day)],
   // 顺手问的那一袋里只有装修工期跟人走（D-0047 第 66 条：换手机回到两个月）；别的是这台设备问过没有，不带

@@ -3,9 +3,9 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { byCourt } from '../domain/errand';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { asks, CAR, finWord, giftHash, sameErrand } from '../domain/after';
-import { noteKind } from '../domain/qiuzhu';
+import { fieldHelp } from '../domain/fieldHelp';
 import { goodName } from '../domain/ownName';
-import { NoteHelp } from './CrisisHelp';
+import { Say } from './Say';
 import { dayName, FIXED_NAME, FU, forShop, nameWith, shopOf, whatIn } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
 import { dayOf, swapSay, yearOf } from '../domain/familyDays';
@@ -16,7 +16,7 @@ import { readFamily } from '../services/family';
 import { lazyRetry, useRemote } from './common';
 import { driveDay, goAt, useDrive } from '../services/drive';
 import { clockOf } from '../domain/drive';
-import { cleanName } from '../services/family';
+import { cleanName, NAME_MAX } from '../services/family';
 import { parseCal } from '../domain/calLink';
 import { loadStore, meBirth, useJia } from '../services/jia';
 import { readTa } from '../services/ta';
@@ -90,7 +90,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   const base = fu ? FU : mian ? '面试' : asked && !asked.endsWith(plainName) && asked.length < 6 ? asked : plainName, open1 = event === 'kaiye' && base === '开业', shop = open1 || (keeper && (event === 'qiyue' && /^签/.test(base) || (event === 'zhuangxiu' && base === '装修'))) /* 替几家店各挑各的：签约、装修也写得出是哪家（34i-1） */;
   const box1 = exam || shop;
   // 自己起的叫法，认得出是店名、人家、地方、科目的才拿去写；别的各处照原来的事名，原话只在这一格和「我的」那一行（mang5b）
-  const w = cleanName(what), sos = !!noteKind(what), good = !sos && goodName(w, base), raw = good || sos ? undefined : w, nameIt = good ? nameWith(event, base, w) : '';
+  const w = cleanName(what), sos = !!fieldHelp(what), good = !sos && goodName(w, base), raw = good || sos ? undefined : w, nameIt = good ? nameWith(event, base, w) : '';
   const name = (box1 && nameIt) || (fu ? FU : asked ?? (car ? '出车' : undefined));
   useEffect(() => { if (typed) { typed.current = box1 && (what.trim() || fu) ? name ?? (raw ? plainName : '') : ''; typed.raw = box1 ? raw : undefined; } return () => { if (typed) { typed.current = ''; typed.raw = undefined; } }; }, [typed, box1, what, name, fu, raw, plainName]);
   const fix = (n?: string, out?: string[]) => { const ok = fixDay(event, date, n ?? (box1 && raw ? plainName : undefined), out); if (ok && box1) noteRaw(event, date, raw); return ok; };
@@ -115,16 +115,16 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   // 网页放进手机日历的那条自己不会变（r12-N1）
   const old = (ds: string[]) => (!hasNativeBridge() && ds.some((d) => inCal(event, d)) ? '手机日历里旧的那条还会响，要自己删掉。' : '');
   const rename = () => {
-    if (sos) return; // 卡已经出了，话不拿去当名字
     const same = !it!.raw && w === whatIn(it!.name, base), to = same ? it!.name : nameIt || (asked && !asked.endsWith(plainName) ? asked : plainName), was = inCal(event, date);
     if (!renameDay({ event, name: it!.name, date }, to)) return setSay(NO_SAVE);
     noteRaw(event, date, same ? undefined : raw);
+    if (sos) return setSay(`好，这天记着，还叫「${to}」。你写的那句没当名字，也没存。`); // 格子、电话都留着，不收、不挪
     if (writing === 'end') document.querySelector('.pick-fixed')?.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() }); // 在卡底改的，回到顶上看新名字
     setWriting('');
     setSay(raw && !same ? `好。首页、提醒里还叫「${to}」，你写的点「改名字」能看到。` : was && !hasNativeBridge() && to !== it!.name ? `好，首页和「我的」都叫「${to}」了。手机日历里那条还是旧名字，再放一次就换掉。` : `好，首页、「我的」和手机日历都叫「${to}」。`);
   };
   const write = (at: 'top' | 'end') => { setWhat(it!.raw ?? whatIn(it!.name, base)); setWriting(at); };
-  const nameBox = <div className="pick-which pick-name"><label><span>{mian ? (fu ? '哪所学校？' : '哪家面试？') : exam ? '考哪门？' : shop && (open1 || !it) ? '哪家店？' : '叫它什么？'}</span><input autoFocus={!!it} value={what} maxLength={10} enterKeyHint="done" placeholder={`${shop && !open1 && !it ? '开店的填' : '选填'}，如 ${mian ? (fu ? '某某大学' : '某某公司') : exam ? '高数' : shop ? '旺角店' : event === 'chuxing' ? '去看爸妈' : event === 'qiusi' ? '去庙里' : '爸妈家'}`} onChange={(e) => setWhat(e.target.value)} onKeyDown={(e) => { if (it && e.key === 'Enter' && !e.nativeEvent.isComposing) rename(); }} /></label>{it && !sos && <button type="button" onClick={rename}>记下</button>}{!it && raw && <small>{tidy(`首页、提醒里还叫「${name ?? plainName}」，你写的点「改名字」能看到。`)}</small>}<NoteHelp text={good ? '' : what} /></div>;
+  const nameBox = <Say keep line={!good} max={NAME_MAX} value={what} onValue={(v) => { setWhat(v); if (sos) setSay(''); }} note={it ? `这句不当名字，也不存。点「记下」，这天还叫「${plainName}」。` : `这句不当名字，也不存；这天照样能定，叫「${base}」。`}>{(box, help) => <div className="pick-which pick-name"><label><span>{mian ? (fu ? '哪所学校？' : '哪家面试？') : exam ? '考哪门？' : shop && (open1 || !it) ? '哪家店？' : '叫它什么？'}</span><input {...box} autoFocus={!!it} enterKeyHint="done" placeholder={`${shop && !open1 && !it ? '开店的填' : '选填'}，如 ${mian ? (fu ? '某某大学' : '某某公司') : exam ? '高数' : shop ? '旺角店' : event === 'chuxing' ? '去看爸妈' : event === 'qiusi' ? '去庙里' : '爸妈家'}`} onKeyDown={(e) => { if (it && e.key === 'Enter' && !e.nativeEvent.isComposing) rename(); }} /></label>{it && <button type="button" onClick={rename}>记下</button>}{it && sos && say && <small role="status">{tidy(say)}</small>}{!it && raw && <small>{tidy(`首页、提醒里还叫「${name ?? plainName}」，你写的点「改名字」能看到。`)}</small>}{help}</div>}</Say>;
   const box = useRef<HTMLElement>(null);
   const done = (ok: boolean, msg: string) => {
     setSay(ok ? msg : NO_SAVE);
@@ -149,7 +149,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
         : <button type="button" className="dj-inline" onClick={async () => holdDay(event, date, name ?? dayName(event, label), today, await import('../services/remind').then((m) => m.workDay()).catch(() => undefined))}>先放着，到时问我</button>}</p>}
       {held && !at.length && <Suspense fallback={null}><RemindMe kind="picked" how="那天上午手机上也说一声" bare /></Suspense>}
       {home && <p>{tidyUser(home)}</p>}
-      <p role="status">{tidy((on || !say.includes('倒数') /* 点了「已经办完了」就不再倒数 */ ? say : '') || (!on && at.length && !from /* 换日子时页顶已说还定在哪天（r31h-2） */ && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
+      <p role="status">{tidy((it && sos ? '' /* 写在格子底下了 */ : on || !say.includes('倒数') /* 点了「已经办完了」就不再倒数 */ ? say : '') || (!on && at.length && !from /* 换日子时页顶已说还定在哪天（r31h-2） */ && !exam /* 考试那张卡下面紧接着就有「已定」那一行 */ ? `${label}已经定了 ${at.map(dateLabel).join('、')}。` : ''))}{on && at.length < 2 && !car && it.name !== '返程' && MORE[event] && tidy(/面试$/.test(it.name) ? MORE[event].replace('科目', '面试') : MORE[event])}</p>
       {on && at.length > 1 && <Pins lead="还定了" xs={mine.filter((x) => x !== it)} />}
       {on && box1 && (writing === 'top' ? nameBox : !writing && it.name === base && (exam || open1) /* 签约、装修多半不是开店的，只留底下那颗小字「改名字」 */ && <button type="button" onClick={() => write('top')}>{fu ? '写上是哪所学校' : mian ? '写上是哪家' : exam ? '写上考哪门' : '写上是哪家店'}</button>)}
       {on && event === 'chuxing' && at.length < 2 && !car && <Suspense fallback={null}><BackBy today={today} none={it.name === '返程' ? '' : '回程那天也能定：翻到那天，点「再加这天」。'} /></Suspense>}
@@ -203,7 +203,7 @@ export function PickedDays({ today, off = false, onPick }: { today: string; /** 
   const go = () => { if (!l || !plain) return setOpen(!open); if (l.first.event) onPick(l.first.event, l.date); else location.hash = l.first.hash; };
   // 从手机日历点回来的（memoIcs 的链接）；旧叫法「考试成绩」也认
   const [cal] = useState(() => parseCal(location.hash)); // 晚上看明天的那页会改写地址，进来时先记住
-  const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), memo = q.get('from') === 'cal' && !q.has('ta') ? ((n) => (noteKind(n) ? '' : n))(cleanName(q.get('n') ?? '').slice(0, 14)) : '', day = q.get('d') ?? '';
+  const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), memo = q.get('from') === 'cal' && !q.has('ta') ? ((n) => (fieldHelp(n) ? '' : n))(cleanName(q.get('n') ?? '').slice(0, 14)) : '', day = q.get('d') ?? '';
   const lost = !!memo && !(/生日|忌日|周年|诞/.test(memo) && readFamily().length) /* 家里的日子还存着的不用说 */ && /^\d{4}-\d\d-\d\d$/.test(day) && !comingDates('').some((x) => (x.date === day || x.every) && x.name.replace('出', '') === memo.replace('出', '')) && !(/成绩|结果/.test(memo) && comingDates('').some((x) => x.name === memo) /* 说了还没出、隔几天再响的那条 */);
   // 日历里「每天一句」「周末约小林」点回来的，这里没存着生日（N06g-2、N11g-3）；进来时看一眼，填好了那句还在
   const [mine] = useState(() => { const s = loadStore(), j = s.sets[s.cur] ?? {}; return !cal || memo ? '' : cal.ta ? !readTa() && 'ta' : q.has('me') && !meBirth(j) && !j.birth && !j.nvBirth ? 'me' : !q.has('me') && cal.t && !/^(小心的日子|今天立春)/.test(cal.t) /* 这两样首句先说 */ && !openDates(today).some((x) => x.date === cal.d) && 'say'; });

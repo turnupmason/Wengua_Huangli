@@ -7,7 +7,8 @@ import { dayOf } from '../domain/familyDays';
 import { showPreview } from '../domain/shareDelivery';
 import { FIRST, sameNotes, shunMonth, shunRows, shunSays, SHUN_WORD, yearsAgo, type ShunMonth, type Shuns } from '../domain/shun';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
-import { fillSaid, putShun, useShuns } from '../services/shun';
+import { fillSaid, putShun, readShuns, useShuns } from '../services/shun';
+import { Hushed } from './Say';
 import { ShunButtons, ShunNote } from './ShunCard';
 import { tidy, tidyUser } from './tidy';
 import './next.css';
@@ -34,7 +35,7 @@ export function ShunView() {
   const wait = busy && Object.values(all).some((x) => !x.s && x.j === undefined); // 记的时候没连上，正在补：先不下结论
   const miss = !wait && rows.some((r) => !r.huang), again = miss && rows.some((r) => !r.huang && r.d >= plus(today, -34)); // 五周以前的补不了（fillSaid），不给空按的「重试」
   const old = yearsAgo(all, today);
-  const notes = Object.entries(all).filter(([, x]) => x.n).reverse();
+  const raw = readShuns(), notes = Object.entries(all).filter(([d]) => raw[d]?.n).reverse(); // 像求助的那几句 all 里没有：只写「一句话」，点开才看得到
   const same = useMemo(() => sameNotes(all), [all]);
   const can = at <= today && at >= plus(today, -7);
   const name = at === today ? '今天' : md(at);
@@ -73,7 +74,7 @@ export function ShunView() {
       </section>}
       {rows.length > 0 && cal}
       {Object.keys(all).length >= 30 && <Year all={all} today={today} />}
-      {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2>{same.length > 0 && <><h3>差不多的，记过几回</h3><ul className="home-rows">{same.map((g) => <li key={g.days}><span><b>{tidyUser(g.say)}</b><small>{tidy(g.days)}</small></span></li>)}</ul><h3>一天一天的</h3></>}<ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${dayOf(d, today)}，${SHUN_WORD[x.v]}`)}</b><small>{tidyUser(x.n!)}</small></span></li>)}</ul></section>}
+      {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2>{same.length > 0 && <><h3>差不多的，记过几回</h3><ul className="home-rows">{same.map((g) => <li key={g.days}><span><b>{tidyUser(g.say)}</b><small>{tidy(g.days)}</small></span></li>)}</ul><h3>一天一天的</h3></>}<ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${dayOf(d, today)}，${SHUN_WORD[x.v]}`)}</b>{x.n ? <small>{tidyUser(x.n)}</small> : <Hushed label="一句话" text={raw[d].n!} />}</span></li>)}</ul></section>}
       {((m) => m && <MonthImage m={m} now={today.slice(0, 7)} />)(shunMonth(all, today, zhi))}
       <p><small>{tidy('只存在这台设备上，不发给服务器。换手机')}<span className="alm-nw">先<a href="#/cunfen">存一份</a>。</span></small></p>
     </div>

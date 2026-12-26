@@ -32,7 +32,7 @@ describe('我的：家里的日子', () => {
     const r = render(<FamilyDays />);
     tap(r.container, '＋记一个日子');
     const set = (label: string, v: string) => fireEvent.change(r.container.querySelector(`[aria-label="${label}"]`)!, { target: { value: v } });
-    fireEvent.change(r.container.querySelector('input[maxlength="12"]')!, { target: { value: '太奶奶' } });
+    fireEvent.change(r.container.querySelector('input[placeholder="如：奶奶"]')!, { target: { value: '太奶奶' } });
     set('农历几月', '3'); set('农历初几', '8');
     const year = (v: string) => { fireEvent.change(r.container.querySelector('input[maxlength="4"]')!, { target: { value: v } }); tap(r.container, '记下'); return text(r.container.querySelector('[role="alert"]')); };
     expect(year('1846')).toMatch(/1900年以前的换算不了。年份空着就行/);

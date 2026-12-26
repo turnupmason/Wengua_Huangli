@@ -1,4 +1,5 @@
 /** 日课单的第一页：我的单子、新建、导入导出。点进一张单子才下排日子和打印那一大套（ProView.tsx）。 */
+import { Say } from './Say';
 import { squeeze, tidy, tidyUser,  tidyWords, Zw, withGo } from './tidy';
 import { Component, Fragment,   useEffect, useLayoutEffect,  useRef, useState,  type ReactNode } from 'react';
 import { MAX_DAY,    ymd } from '../domain/almanacShared';
@@ -344,7 +345,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       {has && (
         <section className="pro-list">
           <h3 aria-level={2}>我的{word}（{list.length}）</h3>
-          {list.length > 6 && <label className="pro-find"><span className="sr">找单子</span><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="找客人、电话、编号、日子" /></label>}
+          {list.length > 6 && <Say person value={find} onValue={setFind} note="这句不拿去找。">{(box, help) => <><label className="pro-find"><span className="sr">找单子</span><input {...box} type="search" placeholder="找客人、电话、编号、日子" /></label>{help}</>}</Say>}
           {!found.length && <p className="pro-why" role="status">{tidy('没有对得上的。换个称呼，或只打一个字试试。')}</p>}
           {list.length > MANY_COMMISSIONS && <p className="pro-warn">{tidy(["本机已存 ", list.length, ` 份${word}，存满后新的改动会存不下；用不着的旧${word}可以打印存档后删掉。`])}</p>}
           <ul>

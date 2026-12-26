@@ -2,15 +2,15 @@
 import { useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
+import { cutSaid } from '../domain/fieldHelp';
 import { CALENDAR_ONLY } from '../domain/flags';
-import { noteKind } from '../domain/qiuzhu';
 import { again, askDay, NOTE_MAX, noteHint, sameNote, sameSay, SHUN_WORD, shunSays, shunTitle, type Shun } from '../domain/shun';
 import { gap } from '../domain/familyDays';
 import { homeNow } from '../services/digest';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
-import { NoteHelp } from './CrisisHelp';
+import { Say } from './Say';
 import { tidy, tidyUser, withGo } from './tidy';
 import './shun.css';
 
@@ -38,16 +38,14 @@ export function ShunNote({ day }: { day: string }) {
   if (!x) return null;
   const same = n.trim() === (readShuns()[day]?.n ?? ''), like = same && x.n ? sameNote(all, day) : undefined; // 存下以后才说（D-0047 第 172 条）
   const { day: today, h } = nowClock(), now = day === askDay(today, h);
-  const sos = !!noteKind(n);
-  const keep = () => { if (same) return; const { n: _, ...rest } = x; setSaid(putShun(day, { ...rest, ...(n.trim() ? { n: n.trim() } : {}) }) ? (now && day !== today ? '记下了，写在昨天那格' /* 早上记的梦（r21i-2） */ : '记下了') : NO_SAVE); };
+  const keep = () => { if (same) return; const { n: _, ...rest } = x, t = cutSaid(n.trim(), NOTE_MAX); setN(t); setSaid(putShun(day, { ...rest, ...(t ? { n: t } : {}) }) ? (now && day !== today ? '记下了，写在昨天那格' /* 早上记的梦（r21i-2） */ : '记下了') : NO_SAVE); };
   return (<>
-    <form className="shun-note" onSubmit={(e) => { e.preventDefault(); keep(); }}>
-      <input aria-label="写一句（选填）" placeholder={noteHint(CALENDAR_ONLY && now)} maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} onBlur={keep} /* 写完没点「记下」就走开的，替他存下（05h-10） */ />
-      {!same && !sos && <button type="submit">记下</button>}
+    <Say keep max={NOTE_MAX} value={n} onValue={(v) => { setN(v); setSaid(''); }} note="这句留给你自己：别处不翻出来，「写过的」里只写「一句话」，点开才看得到。">{(box, help) => <><form className="shun-note" onSubmit={(e) => { e.preventDefault(); keep(); }}>
+      <input {...box} aria-label="写一句（选填）" placeholder={noteHint(CALENDAR_ONLY && now)} onBlur={() => { box.onBlur(); keep(); }} /* 写完没点「记下」就走开的，替他存下（05h-10） */ />
+      {!same && <button type="submit">记下</button>}
       {said && <small role="status">{said}</small>}
       {was && !n.trim() /* 动笔了就收，不拿不相干的旧话夹在中间（r21i-3） */ && <small>{tidyUser(`${Number(was.slice(5, 7))}月${Number(was.slice(8))}日写的：${all[was].n}`)}</small>}
-    </form>
-    {sos && <><NoteHelp text={n} /><small>{tidy('这句只存在这台设备上，以后不会翻出来。')}</small></>}
+    </form>{help}</>}</Say>
     {like && <a className="shun-same" href={`#/today?d=${like}`}>{((s) => <>{tidyUser(s.slice(0, s.lastIndexOf('那天')))}{withGo(s.slice(s.lastIndexOf('那天')))}</>)(sameSay(all, like, day))}</a>}
   </>);
 }
