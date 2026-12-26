@@ -11,3 +11,4 @@
 html[data-fs='3'] .app .bm-result .dj-table :is(th, td) { padding-inline: 5px; }
 /* 「这几天放进日历」离上面的小字留一口气 */
 .app .bm-result .dj-ans-rows dd .add-cal { margin-top: 8px; }
+.app .bm-result .dj-ans-rows dd .add-cal > small + button { margin-top: 10px; } /* 说明和按钮原来贴在一起（r24i-P1） */

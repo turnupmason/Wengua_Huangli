@@ -7,7 +7,8 @@ const LAST = 'huangli.last.v1';
 export interface Last { e: string; d?: string; /** 最后翻到哪个月 */ m?: string; n?: Record<string, string[]>; /** 婚礼、搬家这类翻到过往后哪个月，各记各的（领证和婚礼分开）：m 哪个月，d 哪天看的 */ b?: Record<string, { m: string; d: string }> }
 export const readLast = (): Last => { try { const s = localStorage.getItem(LAST) ?? ''; const x: unknown = s.startsWith('{') ? JSON.parse(s) : { e: s }; return x && typeof (x as Last).e === 'string' ? (x as Last) : { e: '' }; } catch { return { e: '' }; } };
 export const writeLast = (x: Last) => { try { localStorage.setItem(LAST, JSON.stringify(x)); } catch { /* 存不了就不记 */ } };
-export const setLastEvent = (e: EventId) => { const x = readLast(); writeLast({ ...x, e, d: nowClock().day, ...(x.e === e ? {} : { m: undefined }), ...(x.b?.[e] ? { b: { ...x.b, [e]: { ...x.b[e], d: nowClock().day } } } : {}) }); };
+/** month：看着哪个月。祈福的记下来：拜太岁要等立春，搜「拜太岁」带到二月的，首页别推立春前的（r24i-6）。 */
+export const setLastEvent = (e: EventId, month?: string) => { const x = readLast(); writeLast({ ...x, e, d: nowClock().day, ...(e === 'qifu' && month ? { m: month } : x.e === e ? {} : { m: undefined }), ...(x.b?.[e] ? { b: { ...x.b, [e]: { ...x.b[e], d: nowClock().day } } } : {}) }); };
 /** 每月都记的，today 起头一回是哪天；那个月没有这一号的取月底。 */
 export function monthly(date: string, today: string): string {
   const [y, m, d] = date.split('-').map(Number);

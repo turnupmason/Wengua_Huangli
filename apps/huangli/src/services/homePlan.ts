@@ -22,7 +22,7 @@ import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Seaso
 import { isSang } from '../domain/plain';
 import { hushed, isSecret, offLock } from '../domain/secret';
 import { zuoqi } from '../domain/zuoqi';
-import { apiBase, fetchAgain, fetchHour, fetchOften, readCalendar, tzName } from './api';
+import { fetchHour, fetchOften, readCalendar, tzName } from './api';
 import type { PackedHours } from '../domain/goodHours';
 import { digest, homeNow, mineHours } from './digest';
 import { tripsOf } from './talk';
@@ -273,18 +273,6 @@ export async function dayHours(dates: string[]): Promise<Record<string, string |
   const tzn = tzName(nowClock().day);
   const more = far.length ? await readCalendar<{ days?: Record<string, PackedHours> }>(`/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then((r) => Object.fromEntries(Object.entries(r.days ?? {}).map(([d, x]) => [d, mineHours(x).h ?? '']))).catch(() => ({})) : {};
   return { ...near, ...more };
-}
-/** 这几天里哪几天是「吉利的一天」（和每天一句、撕页同一处判）；断网给 undefined。 */
-export async function goodOf(dates: string[]): Promise<Set<string> | undefined> {
-  const xs = [...new Set(dates)].sort(), out = new Set<string>();
-  try {
-    for (let i = 0; i < xs.length; i += 16) {
-      const r = await fetchAgain(`${apiBase()}/api/almanac/digest?on=${xs.slice(i, i + 16).join(',')}`);
-      if (!r.ok) return undefined;
-      for (const d of ((await r.json()) as { ji?: string[] }).ji ?? []) out.add(d);
-    }
-    return out;
-  } catch { return undefined; }
 }
 /** 忌日、做七那天几点上香：和「选日子」祭祀那天同一个钟点，到处只有这一个答案（N26f-1：排期、提醒、首页三个说法）。没有好钟点的给空，取不到的不给。 */
 export async function sangHours(dates: string[]): Promise<Record<string, string | undefined>> {

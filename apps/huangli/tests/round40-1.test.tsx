@@ -61,7 +61,7 @@ describe('「为什么」里的书名点得进去（r26h）', () => {
     for (const [b, , head] of SAY_IN) expect(readFileSync(`../../docs/dianji/${b}.md`, 'utf8').split('\n').map((l) => l.replace(/^#+\s*/, '').trim()), `${b} ${head}`).toContain(head);
     const s = (n: string, near: string) => new URLSearchParams(sayHref(n, near)!.split('?')[1]).get('s');
     expect(s('《宿曜经》', '「理发」照的是《宿曜经》今天宜「剃头」')).toBe('各曜当值日的宜忌');
-    expect(s('《宿曜经》', '出处：今天落在你的「危」位，《宿曜经》卷上说「宜结交」')).toMatch(/^卷上第三品/);
+    expect(s('《宿曜经》', '出处：今天落在你的「危」位，《宿曜经》卷上说「宜结交」')).toMatch(/^第三步/);
     expect(s('《协纪辨方书》', '《协纪辨方书》把今天排在最末一等')).toMatch(/^宜忌等第/);
     expect(sayHref('《齐东野语》', '')).toBeNull();
     // 锁屏问的那几句，答案里提到《协纪》的都落到讲它的那一节，不落到封面

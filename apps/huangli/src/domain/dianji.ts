@@ -246,7 +246,7 @@ export const bookHref = (name: string, ev?: string, monthZhi?: string): string |
   const s = id === 'B018' ? ev && (at?.[0] ?? '十三、用事吉日总表') : id === 'B013' ? ev && (at?.[1] ?? '十二月逐日宜忌') : id === 'B015' ? m >= 0 && `${DONG_MONTH[m]}：${DONG_JIE[m]}）` : id === 'B050' ? JIANGYI_IN.find(([, evs]) => has(evs))?.[0] : ev && SAID_IN[id];
   return goBook(id, s || '');
 };
-const goBook = (id: string, s: string) => `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}` : ''}`;
+const goBook = (id: string, s: string, h = '') => `#/dianji/book?b=${id}${s ? `&d=${encodeURIComponent(`dianji/${id}.md`)}&s=${encodeURIComponent(s)}${h && `&h=${encodeURIComponent(h)}`}` : ''}`;
 /** 「为什么」「出处」里引到书的那一句，落到书里讲它的那一节：[书, 那一句里有这几个字, 节名]（r26h；标题都在，tests/round40-1 核对）。 */
 export const SAY_IN: [string, RegExp, string][] = [
   ['B007', /四离|四绝|月忌|河图/, '上朔、反支、四离四绝、月忌'],
@@ -256,14 +256,27 @@ export const SAY_IN: [string, RegExp, string][] = [
   ['B007', /纳音/, '纳音'],
   ['B007', /宜「|月表/, '卷二十至三十一：月表——每月六十日的现成答案'],
   ['B007', /[建除满平定执破危成收开闭]日/, '十二神各管什么'],
-  ['B056', /位，/, '卷上第三品：三九秘宿——以本命宿定每天对自己的吉凶'],
+  ['B007', /换月|照节气分/, '几个必须先懂的词'],
+  ['B008', /俗忌/, '节令与月相'],
+  ['B008', /太阳走到/, '天地、历法'],
+  ['B056', /位，/, '第三步：看今天落在哪一位'],
   ['B056', /宿当值/, '各宿当值日宜做什么、忌做什么'],
   ['B056', /宜「|忌「|说「/, '各曜当值日的宜忌'],
 ];
+/** 那一行认得出的字：星期几、哪一宿、哪一位、哪个月哪一日，再加引的原话；停到同时写着它们的那一行（inSection；r26i-1）。 */
+const lineWords = (name: string, near: string): string => [`${/卷[上下]/.exec(near.split(name)[1] ?? '')?.[0] ?? ''}${/星期[日一二三四五六]|.宿当值|「.」位/.exec(near)?.[0] ?? ''}`, ...(/([子-龥])月([子-龥]{2})日宜「/.exec(near)?.slice(1).map((x, i) => (i ? x : `${x}月`)) ?? []), ...(near.split(name)[1]?.match(/「[^「」]+」/g) ?? []).map((x) => x.slice(1, -1).split('、')[0]).filter((x) => x.length > 1).slice(0, 1)].filter(Boolean).join(' ');
 export const sayHref = (name: string, near: string): string | null => {
   const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];
-  return id ? goBook(id, SAY_IN.find(([b, re]) => b === id && re.test(near))?.[2] ?? '') : null;
+  return id ? goBook(id, SAY_IN.find(([b, re]) => b === id && re.test(near))?.[2] ?? '', lineWords(name, near)) : null;
 };
+/** 这一节里写着这几个字的那一行（1 起）：同时有的最好，没有就找写着最后那个的；都没有给空，停在节头。 */
+export function inSection(text: string, head: string, terms: string[]): number | null {
+  const L = text.split('\n'), at = L.findIndex((l) => /^#/.test(l) && l.replace(/^#+\s*/, '').trim() === head);
+  if (at < 0 || !terms.length) return null;
+  const n = L.findIndex((l, i) => i > at && /^#/.test(l)), end = n < 0 ? L.length : n;
+  const find = (ok: (l: string) => boolean) => L.findIndex((l, i) => i > at && i < end && ok(l)) + 1;
+  return find((l) => terms.every((t) => l.includes(t))) || find((l) => l.includes(terms.at(-1)!)) || null;
+}
 
 /** 白话 → 古书常用的说法（检索框下提示，可一键改搜）。 */
 export const SEARCH_HINTS: Record<string, string[]> = {

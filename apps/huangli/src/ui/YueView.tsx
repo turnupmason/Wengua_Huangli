@@ -37,7 +37,7 @@ export function YueView() {
         <section className="home-days is-card">
           <h2>想办事，挑这几天</h2>
           {m.good?.length ? <ul className="home-rows">{m.good.map((d) => row(d, day(d), tidy(m.hours[d] ? `${m.hours[d]!.replace(/ ?点$/, '')} 点好` : '点开看几点好')))}</ul>
-            : <p>{tidy(m.good ? '这个月没有特别突出的日子，要办哪件，按那件事去挑。' : '没连上网，好日子没取到。')}</p>}
+            : m.good ? <p>{tidy('这个月没有特别突出的日子，要办哪件，按那件事去挑。')}</p> : <><p role="status">{tidy('没连上网，好日子没取到。')}</p><div className="home-acts"><button type="button" onClick={r.retry}>再试一次</button></div></>}
           <p><a href={`#/pick?m=${ym}`}>按要办的事挑<span className="go" aria-hidden="true"> ›</span></a></p>
         </section>
         {m.fests.length + m.own.length > 0 && <section className="home-days is-card">

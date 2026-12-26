@@ -119,8 +119,8 @@ export const tipEvent = (leaf: AlmanacLeafData): EventId | undefined => ID.get(l
 /** 手上已有这天撕页的（今日页、宿曜页、分享图）：当场给出和提醒、小组件同一份的料。tiers 按我家合看过的等级。 */
 export const mineDay = (leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers'], home: Home): DigestDay => mineDays([leafDay(leaf)], (_d, l) => tiers?.[ID.get(l)!], home)[0];
 /** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
-/** quiet：给锁屏通知、小组件的，不想让旁人看见的事（domain/secret.ts）不提（N20-4）。some：只要这几天的（连着的），不给就是往后 35 天。 */
-export async function myDigest(quiet = false, some?: DigestDay[]): Promise<DigestDay[]> {
+/** quiet：给锁屏通知、小组件的，不想让旁人看见的事（domain/secret.ts）不提（N20-4）。some：只要这几天的（从早到晚，可以不连着），不给就是往后 35 天。 */
+export async function myDigest(quiet = false, some?: DigestDay[], /** 取不到就报错，不拿通用的充数 */ strict = false): Promise<DigestDay[]> {
   const days = some ?? await digest();
   const s = loadStore();
   const jia = s.sets[s.cur] ?? {};
@@ -132,13 +132,13 @@ export async function myDigest(quiet = false, some?: DigestDay[]): Promise<Diges
   const now = nowClock(), set = quiet ? readRemind().daily ?? '' : '', ring = set && !eveningAt(set) ? Number(set.slice(0, 2)) : 0, all = !!zhuFor(jia);
   const tier = new Map<string, string>(), cut = new Map<string, string>(), mv = new Map<string, string>();
   try {
-    for (let i = 0; i < days.length; i += 8) {
-      const part = days.slice(i, i + 8);
+    for (let i = 0, part: DigestDay[]; i < days.length; i += part.length) {
+      part = days.slice(i).filter((x) => gapDays(x.d, days[i].d) < 8);
       // 接口一次最多 8 天 16 件；没选新人生肖的婚嫁没有结论，不问
       const items = [...new Set(part.flatMap((x) => [...x.yi, ...(all || x.k ? ['理发剃头'] : []), ...(all ? [...BIG4, ...x.ji, ...(x.p.k ? [x.p.k] : [])] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
       for (let k0 = 0; k0 < items.length; k0 += 16) {
         const some = items.slice(k0, k0 + 16);
-        const r = await fetchOften(part[0].d, part.length, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));
+        const r = await fetchOften(part[0].d, gapDays(part[part.length - 1].d, part[0].d) + 1, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));
         for (const d of r.days) d.tiers.forEach((t, k) => {
           const e = some[k].e;
           tier.set(`${d.date}|${some[k].l}`, /吉/.test(t.tier) && goneToday(e, t, d.date === now.day ? Math.max(ring, now.h) : ring) ? '平' : t.tier);
@@ -147,6 +147,6 @@ export async function myDigest(quiet = false, some?: DigestDay[]): Promise<Diges
         });
       }
     }
-  } catch { /* 断网：照通用的，家里的事照说 */ }
+  } catch (e) { if (strict) throw e; /* 断网：照通用的，家里的事照说 */ }
   return mineDays(southern() ? days.map(({ u: _, ...x }) => x) : days, (d, l) => tier.get(`${d}|${l}`), home).map((x) => ({ ...x, ...(cut.has(x.d) ? { cut: cut.get(x.d) } : {}), ...(mv.has(x.d) ? { mv: mv.get(x.d) } : {}) }));
 }

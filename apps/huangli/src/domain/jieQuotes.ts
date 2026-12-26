@@ -230,14 +230,14 @@ const NONG: Record<string, [number, number]> = {
   中秋: [8, 15], 重阳: [9, 9], 寒衣节: [10, 1], 下元: [10, 15], 腊八: [12, 8], 尾牙: [12, 16], 小年: [12, 23], 除夕: [12, 30],
 };
 const lunar = (d: string) => Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
-/** 这天是哪个节日、节气（闰月不算）；碰在一起的，清明、冬至先说，其余先说节日。社日两部书算法不同，不按日子认。 */
-export function jieOf(date: string): string | undefined {
+/** 这天是哪几个节日、节气（闰月不算）；碰在一起的都给，清明、冬至先说，其余先说节日（花朝碰上节气，先说节气）。社日两部书算法不同，不按日子认。 */
+export function jiesOf(date: string): string[] {
   const l = lunar(date), [m, d, qi] = [l.getMonth(), l.getDay(), l.getJieQi()];
-  if (qi === '清明' || qi === '冬至') return qi;
-  if (m === 12 && d === 24) return '小年';
-  if (m === 12 && d > 28 && lunar(plus(date, 1)).getMonth() === 1) return '除夕';
-  return Object.keys(NONG).find((k) => NONG[k][0] === m && NONG[k][1] === d && k !== '除夕' && (k !== '花朝' || !qi) /* 碰上春分先说春分 */) ?? (qi || (date.slice(5, 7) === '07' && sanfu(Number(date.slice(0, 4))).chu === date ? '入伏' : undefined));
+  const nong = m === 12 && d === 24 ? '小年' : m === 12 && d > 28 && lunar(plus(date, 1)).getMonth() === 1 ? '除夕' : Object.keys(NONG).find((k) => NONG[k][0] === m && NONG[k][1] === d && k !== '除夕');
+  const fu = date.slice(5, 7) === '07' && sanfu(Number(date.slice(0, 4))).chu === date ? '入伏' : '';
+  return (/清明|冬至/.test(qi) || nong === '花朝' ? [qi, nong, fu] : [nong, qi, fu]).filter((x): x is string => !!x);
 }
+export const jieOf = (date: string): string | undefined => jiesOf(date)[0];
 /** 当天和往后两天里最近的那个。 */
 export const jieSoon = (date: string) => [0, 1, 2].map((n) => jieOf(plus(date, n))).find(Boolean);
 /** 从今天起最近的一个，还有几天（节气半个月一个，总有）。 */

@@ -1,0 +1,32 @@
+/** 第三十三批第 5 组（r24i、r26i）屏上那几句。资料全是虚构的。 */
+import { cleanup } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { see, settle, setup } from './one-voice/kit';
+process.env.TZ = 'Asia/Shanghai';
+beforeAll(setup);
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); Element.prototype.scrollIntoView = vi.fn(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+const Z = (s?: string | null) => (s ?? '').replace(/[\u2060\u200b\u00a0\s]/g, '');
+let k = 0;
+const text = async (at: string, hash: string, jia?: object, ls: Record<string, unknown> = {}, act?: (c: HTMLElement) => Promise<void>) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(at)); const p = await see(hash, { member: true, tag: `f2${k++}`, ...(jia ? { jia } : {}), ls, act: act ?? settle } as never); await settle(p.el); return p.el; };
+
+it('r24i-2：冲他那天，宜栏里的大事注一声「冲你，另挑」', async () => {
+  const t = Z((await text('2027-01-12T08:10', '#/today?d=2027-02-21&sx=丑&from=cal' /* 从每月一条点进来的 */)).textContent);
+  expect(t).toMatch(/上面宜栏里，[^。]*这天冲你，另挑日子/);
+  if (/出远门(上吉|次吉|平)/.test(t)) expect(t).toContain('这天冲你，出远门另挑日子。');
+}, 60_000);
+it('r26i-4：「理发改天，周五可以」和下面常看那一格同一天', async () => {
+  const t = Z((await text('2027-01-12T12:30', '#/today')).textContent);
+  expect(t).toContain('理发改天，周五可以');
+  expect(t).toMatch(/理发15日上吉/);
+}, 60_000);
+it('r24i-6：搜拜太岁看过二月的，首页接着看二月，不推立春前的', async () => {
+  const t = Z((await text('2026-12-20T08:10', '#/today', { name: '我', birth: '1998-01-15', single: true }, { 'huangli.last.v1': { e: 'qifu', d: '2026-12-20', m: '2027-02' } })).textContent);
+  expect(t).toContain('接着看祈福还愿：2月');
+}, 60_000);
+it('r26i-3：只勾节气，不说「别的前一晚 8 点响」', async () => {
+  const el = await text('2026-12-28T20:10', '#/tixing', undefined, {}, async (c) => { for (const b of [...c.querySelectorAll<HTMLInputElement>('.remind-feeds input')].slice(0, 2)) b.click(); await settle(c); });
+  const t = Z(el.textContent);
+  expect(t).toContain('节气和节日只标在日历上，不响。');
+  expect(t).not.toMatch(/要响的把它关掉/);
+}, 60_000);

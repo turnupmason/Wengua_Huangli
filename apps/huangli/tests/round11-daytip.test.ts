@@ -9,6 +9,7 @@ import { plainTip, XIEJI_SMALL, YAO_SMALL } from '../src/domain/dayTip';
 import { mineDays, type DigestDay } from '../src/domain/digest';
 import { notices } from '../src/domain/remind';
 import { widgetJson } from '../src/services/remind';
+import { toJian } from '../src/domain/fanti';
 
 vi.mock('@capacitor/core', async (o) => ({ ...(await o<object>()), registerPlugin: () => ({ set: async () => {} }) }));
 
@@ -38,7 +39,7 @@ describe('当天能做的一件小事', () => {
       if (book === '协纪辨方书') expect(yue[dayFacts(x.d).monthNo].日[x.g].宜, `${x.d} ${q}`).toContain(q);
       else {
         const day = '日月火水木金土'[new Date(`${x.d}T00:00:00Z`).getUTCDay()];
-        expect(['juanshang_P12_P14', 'juanxia_P27_P30'].some((k) => yao[k][day].yi.some((v: string) => v.includes(q))), `${x.d} ${day} ${q}`).toBe(true);
+        expect(['juanshang_P12_P14', 'juanxia_P27_P30'].some((k) => yao[k][day].yi.some((v: string) => toJian(v).includes(q))), `${x.d} ${day} ${q}`).toBe(true);
       }
     }
     expect([...books].sort()).toEqual(['协纪辨方书', '宿曜经']);

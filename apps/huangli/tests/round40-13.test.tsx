@@ -384,7 +384,7 @@ describe('r34：放假收工一张卡；一年到头两组', () => {
     const p = await visit(`#/pick?e=kaiye&n=${encodeURIComponent('放假收工')}`, '2027-01-12T09:00');
     await p.sees(/书上没有放假收工这一条，不分吉凶/); await p.sees(/尾牙，1月23日（周六）/);
     expect(p.txt()).not.toMatch(/上吉|次吉|大凶/);
-    await p.tap(/^看这天$/); await p.tap(/^就定这天$/);
+    await p.tap(/看这天$/); await p.tap(/^就定这天$/);
     await p.sees(/放假收工已定 1月23日（周六）/); await p.sees(/尾牙饭、收工饭先订位子|工钱、年终结清/);
   }, 60_000);
   it('一年到头：家里用、开店开厂两组；没定的写该定的那天；过年安排放过的不再响第二声', async () => {

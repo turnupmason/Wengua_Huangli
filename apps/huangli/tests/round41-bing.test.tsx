@@ -62,9 +62,9 @@ describe('别的几条', () => {
   it('34h-1：年后开工点「换一天」，先说还定在哪天，按钮写「换成这天」；换完只剩新的一天', async () => {
     const say: string[] = [];
     await open('2027-01-12T10:30', '#/pick?e=kaiye&n=年后开工', {}, async (c) => {
-      await press(c, /^看这天$/); await press(c, /^就定这天$/); say.push(Z(c.textContent));
+      await press(c, /看这天$/); await press(c, /^就定这天$/); say.push(Z(c.textContent));
       await press(c, /^换一天$/); say.push(Z(c.textContent));
-      const all = [...c.querySelectorAll('button')].filter((b) => b.textContent === '看这天'); fireEvent.click(all.at(-1)!); await settle(c);
+      const all = [...c.querySelectorAll('button')].filter((b) => b.textContent!.endsWith('看这天')); fireEvent.click(all.at(-1)!); await settle(c);
       await press(c, /^换成这天$/); say.push(Z(c.textContent));
     });
     const was = /年后开工已定(\d+月\d+日)/.exec(say[0])![1], now = /年后开工已定(\d+月\d+日)/.exec(say[2])![1];

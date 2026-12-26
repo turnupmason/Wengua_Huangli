@@ -167,7 +167,7 @@ describe('丙 8：辞职不是上任', () => {
     expect(hit(t, /上任|报到|大凶|次吉|上吉|没有.*好日子/)).toEqual([]);
   });
   it('搜「辞职」：按钮叫辞职；点进去、定好、办完全是辞职的话，接着问哪天入职', async () => {
-    const quit = await face('#/pick', { act: async (c) => { await type('辞职')(c); await tap(/^看辞职/)(c); await settle(c); await tap(/^看这天/)(c); await settle(c); await tap(/^就定这天/)(c); await settle(c); }, tag: '定辞职' });
+    const quit = await face('#/pick', { act: async (c) => { await type('辞职')(c); await tap(/^看辞职/)(c); await settle(c); await tap(/看这天$/)(c); await settle(c); await tap(/^就定这天/)(c); await settle(c); }, tag: '定辞职' });
     expect(quit).toMatch(/辞职已定 12月24日（周四）/);
     expect(quit).toMatch(/辞职信写好/);
     expect(quit).toMatch(/社保、公积金接上/);
@@ -200,7 +200,7 @@ describe('丙 9：老店老厂年后开工，给先后', () => {
     expect(kaigongRows(bad, spring, () => false).slice(0, 2).map((r) => r.d)).toEqual(['2027-02-11', '2027-02-13']);
   });
   it('页面上没有「大凶」「新店头一次开张：这天」', async () => {
-    const t = await face('#/pick?e=kaiye&n=%E5%B9%B4%E5%90%8E%E5%BC%80%E5%B7%A5', { act: async (c) => { await tap(/^看这天/, 3)(c); }, tag: '开工' });
+    const t = await face('#/pick?e=kaiye&n=%E5%B9%B4%E5%90%8E%E5%BC%80%E5%B7%A5', { act: async (c) => { await tap(/看这天$/, 3)(c); }, tag: '开工' });
     expect(t).toMatch(/老厂复工|老店|书上说的是新开张/);
     expect(hit(t, /大凶|：凶|不宜/)).toEqual([]);
   });
