@@ -157,10 +157,12 @@ type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
 export const EVE_ONLY = (win: string | undefined, h: { zhi: string }) => !!win?.split('|')[1]?.includes(h.zhi);
 /** 要对方上班才办得了的：9–17 点里挑（34h-5：客户 9 点才上班；r31h-3：7–9 点没人跟我签）。 */
 const OFFICE = new Set<string>(['qiyue', 'maifang', 'shangren', ...AT_WINDOW]);
+/** 几个都能用时先说哪个：最上面那张卡和下面「按你挑时辰」同一个。出远门的，天没亮的时辰不当首选（r28-新3）；只剩清早、晚上的，两段都说（r25f-2）；早上七点店还没开门（p05-新4）；染发要三四个钟头，晚上七点去店要关门（r01f-1）。 */
+export const leadHour = <T extends { zhi: string }>(ev: EventId, bs: T[]): T | undefined => (ev === 'chuxing' ? bs.find((h) => !'寅卯戌亥子丑'.includes(h.zhi)) : OFFICE.has(ev) || ev === 'chuaner' || ev === 'shoucai' || ev === 'titou' ? bs.find((h) => '巳午未申'.includes(h.zhi)) : undefined) ?? bs[0];
 export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'cautions'> | null | undefined, hours: T[], couple?: Parameters<typeof hourPlan>[3], win0?: string, passed: Set<string> = new Set()): { t: string; say: string } {
   const { ban, win } = hourPlan(ev, j?.cautions, hours, couple, win0);
   const left = passed.size ? hours.filter((h) => !passed.has(h.zhi)) : hours;
-  const bs = bestHours(left, ban, win).hours, best = (ev === 'chuxing' ? bs.find((h) => !'寅卯戌亥子丑'.includes(h.zhi)) /* 只剩清早、晚上的，两段都说（r25f-2） */ : OFFICE.has(ev) || ev === 'chuaner' || ev === 'shoucai' || ev === 'titou' ? bs.find((h) => '巳午未申'.includes(h.zhi)) /* 早上七点店还没开门（p05-新4）；染发要三四个钟头，晚上七点去店要关门（r01f-1） */ : undefined) ?? bs[0]; // 出远门的，天没亮的时辰不当首选（r28-新3）
+  const bs = bestHours(left, ban, win).hours, best = leadHour(ev, bs);
   if (ev === 'kaoshi') { // 几点考由不得自己：上午、下午各说几点出门（原来只给最好的一个，叫上午考的人下午三点出门）
     const [am, pm] = ['辰', '午未'].map((z) => bs.find((h) => z.includes(h.zhi))?.range);
     return { t: '', say: am || pm ? `上午考${am ? `就 ${am}出门` : '的照常走'}，下午考${pm ? `就 ${pm}出门` : '的照常走'}` : '' };

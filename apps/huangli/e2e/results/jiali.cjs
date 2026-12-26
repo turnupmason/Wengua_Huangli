@@ -30,6 +30,7 @@ module.exports = [
     await B(page, '顺').click(); await settle(page); await page.getByLabel('写一句（选填）').fill('签了合同'); await B(page, '记下').click(); await settle(page);
     const t = await text(page); must(/记了 ?1 ?天/.test(t) && /签了合同/.test(t), '点了顺、写了一句，页面上没有');
     // 「黄历说」那行一样一样折行：「办事顺」不拆成「办事｜顺」
+    await page.locator('.shun-page .home-rows small > .nobr').nth(1).waitFor({ timeout: 8000 }); // 网慢时先是「正在取…」一块
     const cut = await page.locator('.shun-page .home-rows small > .nobr').evaluateAll((xs) => xs.filter((e) => { const cs = getComputedStyle(e); return e.offsetHeight > (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5) * 1.5; }).map((e) => e.textContent));
     must((await page.locator('.shun-page .home-rows small > .nobr').count()) > 1 && !cut.length, `「黄历说」那行有一样被拆成两行：${cut.join('｜')}`);
   } },

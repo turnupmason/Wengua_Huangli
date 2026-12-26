@@ -501,6 +501,7 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-cell.lv-top :is(.alm-mv, .alm-hol) { color: var(--on-ji); } /* 上吉的绿底格上，「休」「班」原来是深字，看不清 */
 /* F-19：「日常上香……」一行与宜忌两栏的字对齐，不贴着卡片边 */
 .app .leaf-yiji > .leaf-xiang { padding-inline: 16px; }
+.app .leaf-yiji:not(:has(+ .leaf-general, + .leaf-mine-same + .leaf-general)) > .leaf-xiang:last-child { padding-bottom: 10px; }
 /* F-11：「我家」卡收起时上下留白一样（原来底下 16px 是给展开后保存键留的，收起后摘要那行偏上、下面空一大块） */
 .app .alm-jia:not([open]) { padding-bottom: 4px; }
 /* F-20：日课单、核对单页窄屏横向多出 2px：网格这一列按最宽按钮撑大到 388px（屏宽 370），改为不超出页面宽 */
@@ -1075,7 +1076,7 @@ html { text-spacing-trim: space-all; }
 .app .go { display: inline-block; margin-left: .3em; text-decoration: none; } /* 复审 g1-48：空格不跟着画下划线——字和 › 之间的空由外边距给 */
 /* 复审 g1-32：「冲丈夫」「冲妻子」是提醒，不用「现在」那种实底胶囊——改成红字描边 */
 .app .zl-clock li .zl-now.is-pre { background: transparent; color: var(--xiong); box-shadow: inset 0 0 0 1px currentColor; }
-.app .zl-clock li .zl-now.is-pre.is-ok { color: var(--ji); } /* 「22:10 后可用」是好话，不用红 */
+.app .zl-clock li .zl-now.is-pre.is-ok { color: var(--ji); }
 /* 复审 g1-38：没选事项的月历（不是 is-marking）今天的圆也顶着选中框，一样往下让 3px */
 @media (min-width: 681px) { .app .alm-grid:not(.is-marking) .alm-cell { padding-top: calc(.5625rem + 3px); } }
 /* 复审 g1-42：电脑上「日历标假日」横滑、第 7 个被渐隐切半——宽屏折行排开，不横滑 */

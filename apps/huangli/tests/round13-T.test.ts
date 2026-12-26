@@ -154,9 +154,8 @@ describe('看得清', () => {
   const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const ji = [...css.matchAll(/--ji: (#[0-9a-f]{6})/g)].map((m) => m[1]);
   it('时辰盘「现在」是大吉的那格、月历今天是上吉的那格，都是浅字压深绿（L01-H、r02-H）', () => {
-    expect(css).toMatch(/li:is\(\[data-lv='大吉'\], \[data-lv='大凶'\]\):not\(\.is-off\) \.zl-ok \{ color: var\(--on-ji\); \}/);
-    // 深色下这两格是暗底，--on-ji 是深字，要换回浅字
-    expect(css).toMatch(/prefers-color-scheme: dark\) \{ \.app \.zl-clock li:is\(\[data-lv='大吉'\], \[data-lv='大凶'\]\):not\(\.is-off\) \.zl-ok \{ color: var\(--mo\); \}/);
+    // 小标骑在下边线上，自带卡片底色，深浅两色都读得清
+    expect(css).toMatch(/\.zl-ok \{ position: absolute;[^}]*background: var\(--leaf\);[^}]*color: var\(--mo-2\)/);
     expect(css).toMatch(/\.alm-cell\.lv-top :is\(b, small\) \{ color: var\(--on-ji\); \}/);
     expect(ratio('#fffaf0', ji[0])).toBeGreaterThan(4.5);
   });

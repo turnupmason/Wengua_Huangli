@@ -20,7 +20,7 @@ import { CrisisHelp } from './CrisisHelp';
 import { MONTH_OFF, upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat } from '../domain/plain';
 import { bookNos, bookRows, bookShare, bookTally, type BestBooks, type BookRow } from '../domain/booksSay';
 import { oneBook, onlyBest, onlyHours } from '../domain/rank';
-import { amLocal, endedHours, hourPlan, leadReason, monthWho, noInlaw, onlyNow, softMonth } from '../domain/decisive';
+import { amLocal, endedHours, hourPlan, leadHour, leadReason, monthWho, noInlaw, onlyNow, softMonth } from '../domain/decisive';
 import { calDay } from '../domain/calTimes';
 import { taishenHeed } from '../domain/taishen';
 import { AlmanacLocked, errText, fetchBasis, fetchHour, fetchZiliao, signLink } from '../services/api';
@@ -934,7 +934,8 @@ function XzHours({ alt, fine, date, hours, owners, ban, hard, win, badDay, ev, g
   const xiong = (h: (typeof hours)[number]) => h.verdict === '凶' || h.verdict === '大凶';
   const { hours: best, fallback } = bestHours(hours, ban, win);
   const ended = endedHours(date, best);
-  const displayHours = ended.size ? [...best].sort((a, b) => Number(ended.has(a.zhi)) - Number(ended.has(b.zhi))) : best;
+  const lead = leadHour(ev, best.filter((h) => !ended.has(h.zhi))), rank = (h: (typeof best)[number]) => (h === lead ? 0 : ended.has(h.zhi) ? 2 : 1); // 卡上推荐的那个排头一个
+  const displayHours = [...best].sort((a, b) => rank(a) - rank(b));
   const night = nightGood(hours, ban, win);
   const span = windowText(win ?? hourWindow());
   const u = usableWhenNone(hours, ban, win ?? hourWindow());
