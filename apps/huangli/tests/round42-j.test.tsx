@@ -60,7 +60,7 @@ describe('放过「每月一条」的，再定一件时请他再放一次（r24j
     expect(await card({}, undefined, 'a')).not.toContain('每月1号那条'); cleanup();
     expect(await card(C(['签约|2027-02-05']), undefined, 'b')).not.toContain('每月1号那条'); cleanup();
     expect(await card(C([], '2027-01'), undefined, 'c')).not.toContain('每月1号那条'); cleanup();
-    expect(await card(C([]), undefined, 'd')).toContain('每月1号那条也带上这件再放一次›');
+    expect(await card(C([]), undefined, 'd')).toContain('每月1号那条还没写上这件把每月那条换新›');
   }, 120_000);
   it('放好就记下放到哪个月、带了哪几件', async () => {
     at('2027-01-10T12:00', { ...PICK, ...C([]) });

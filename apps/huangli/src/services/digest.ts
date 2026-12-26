@@ -16,7 +16,7 @@ import { isCare, VAX } from '../domain/after';
 import { answerOf, eventState, healing, jiPast, outOf, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
-import { expecting,  kidMarks, loadStore,  zhuFor } from './jia';
+import { expecting,  kidMarks, loadStore, zhuFor, type Jia } from './jia';
 import { dayGz } from '../domain/ganzhi';
 import { pickDefaults } from './pickArgs';
 import { askedNone, askedOnes, biz, caresHair, comingDates, lastEvent } from './picked';
@@ -124,10 +124,10 @@ export const tipEvent = (leaf: AlmanacLeafData): EventId | undefined => ID.get(l
 export const mineDay = (leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers'], home: Home): DigestDay => mineDays([leafDay(leaf)], (_d, l) => tiers?.[ID.get(l)!], home)[0];
 /** 提醒、小组件用的每天一句：先按家里的情况改写；填了「我家」的，宜的事、小事按我家再筛一遍（和今日页常看同一个接口），取不到就照通用的。 */
 /** quiet：给锁屏通知、小组件的，不想让旁人看见的事（domain/secret.ts）不提（N20-4）。some：只要这几天的（从早到晚，可以不连着），不给就是往后 35 天。 */
-export async function myDigest(quiet = false, some?: DigestDay[], /** 取不到就报错，不拿通用的充数 */ strict = false): Promise<DigestDay[]> {
+export async function myDigest(quiet = false, some?: DigestDay[], /** 取不到就报错，不拿通用的充数 */ strict = false, /** 按谁算；不给就是「我家」 */ who?: Jia): Promise<DigestDay[]> {
   const days = some ?? await digest();
   const s = loadStore();
-  const jia = s.sets[s.cur] ?? {};
+  const jia = who ?? s.sets[s.cur] ?? {};
   const today = nowClock().day;
   await withSoon(today, 35);
   const home = homeNow(today);

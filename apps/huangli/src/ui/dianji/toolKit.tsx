@@ -12,7 +12,7 @@ import { lazyRetry, retryAll, useNetOnce } from '../shell';
 import { land } from '../stay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaParts';
-import { normTime, useJia, type Jia } from '../../services/jia';
+import { normTime, putBirth, useJia, type Jia, type Someone } from '../../services/jia';
 import { shareCard, copyWords } from './toolShareLazy';
 import { CARD_NOTE } from '../../domain/shareLimit';
 import { cardLine } from './cardLine';
@@ -351,12 +351,7 @@ export function Explain({ title, children, fold }: { title: string; children: Re
 
 /** 「不用」记在本机，以后哪一项都不再问。 */
 export const NO_SAVE = 'huangli.noSaveBirth';
-export type Someone = { birth: string; time?: string; tz?: string; sex?: '男' | '女' | '' };
-export const putBirth = (jia: Jia, p: Someone): Jia => {
-  const single = jia.single ?? !(jia.kids?.length || jia.engaged);
-  const got = { time: p.time || undefined, tz: p.tz || undefined };
-  return !single && p.sex === '女' ? { ...jia, nvBirth: p.birth, nvTime: got.time, nvTz: got.tz } : { ...jia, single, birth: p.birth, ...got, ...(single && p.sex ? { sex: p.sex } : {}) };
-};
+export { putBirth, type Someone };
 /**
  * 第十轮 p36-7：手填了自己的生日、「我家」还没填的，结论下问一句要不要存；点了才存，点「不用」以后不再问。
  * me：一个人；pair：合婚的男女两人（couple：准备结婚、已婚的一起存；恋爱中的问哪位是自己）。

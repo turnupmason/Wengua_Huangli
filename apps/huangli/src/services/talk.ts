@@ -111,8 +111,8 @@ export async function farTalks(sang: { name: string; date: string; sang: true }[
  * f：这天的四格，没填生日、断网没有；days：往后几天的，四件全缓的说小事放哪天更顺；wait：还在取，先给存着的那句，没有就先不说。
  */
 /** calm：这句不拿「冲」打头（明天有定好的事的前一晚，r08-N3）。 */
-export function talkOn(x: DigestDay, f?: ForMe, days: ForMe[] = [], wait = false, trip?: Record<string, Trip>, calm = false): Talk | undefined {
-  const j = jiaNow(), t = talkOf(x, f && cellsOf(f), { ...optOf(j, nowClock().day, trip)(x), best: bestText(f, days), ...(calm ? { who: undefined } : {}) });
+export function talkOn(x: DigestDay, f?: ForMe, days: ForMe[] = [], wait = false, trip?: Record<string, Trip>, calm = false, j = jiaNow()): Talk | undefined {
+  const t = talkOf(x, f && cellsOf(f), { ...optOf(j, nowClock().day, trip)(x), best: bestText(f, days), ...(calm ? { who: undefined } : {}) });
   if (f && !wait) return t;
   const tail = (k: string) => k.slice(k.indexOf('|'));
   return (meBirth(j) ? readTalks().find((v) => v.d === x.d && tail(v.key) === tail(t.key)) : undefined) ?? (wait ? undefined : t);
