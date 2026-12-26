@@ -177,7 +177,7 @@ it('合婚有「要留意」的，结论下说怎么办（余项 9）；存两�
   const [m, f] = [...c.querySelectorAll<HTMLInputElement>('input[type=date]')];
   fireEvent.change(m, { target: { value: '1996-03-02' } });
   fireEvent.change(f, { target: { value: '1998-05-06' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   await waitFor(() => expect(c.querySelector('.dj-todo')).toBeTruthy(), { timeout: 15000 });
   expect(c.textContent).toContain('已经结婚的，照常过日子');
   fireEvent.click(screen.getByRole('button', { name: '存两人的' }));

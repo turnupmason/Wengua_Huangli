@@ -92,10 +92,10 @@ it('p09-9 本命没选性别：直接出不看性别的部分（第十轮复测 
 it('p23-1 p23-5 p15-2 起名：没选男女先提醒；点进一个名字，返回还在名单', async () => {
   render(<Tools id="qiming" />);
   fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   await screen.findByText(/先选男孩还是女孩/);
   fireEvent.change(screen.getByLabelText(/男孩还是女孩/), { target: { value: '女' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   const see = await screen.findAllByRole('button', { name: '看这个名字' }, { timeout: 15000 });
   const ming = see[2].closest('li')!.dataset.ming!;
   fireEvent.click(see[2]);

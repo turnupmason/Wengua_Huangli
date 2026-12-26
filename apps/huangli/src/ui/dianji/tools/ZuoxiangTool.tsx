@@ -14,6 +14,7 @@ import { daysTo } from '../../../services/picked';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,  TagTable, Todo } from '../answer';
 import { nowParts, okTime, BadTime, split, ZHI_HOUR, ANIMALS,  TrialCtx, Spend, useSaved, useDraft, useReplay,   Form, Fetching, useReveal,  useBad, Bad, RANGE_SAY, ALMANAC_SAY,  ShanPick, lastShan, lastBirth, noteBirth,   TimeZh, ShareBar, SaveBirth, zxOtherSet, useRun } from '../toolKit';
+import { BirthInput } from '../../BirthInput';
 import { SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
 import { DateBox } from '../../DateBox';
 import { nwList } from './nwList';
@@ -198,7 +199,7 @@ export function ZuoxiangTool() {
           </p>
         )}
         <ShanPick at={at('shan')} value={form.shan} hint={form.event === 'zhuangxiu' ? '室内装修不看朝向，可以不选。' : form.event === 'kaiye' ? '开业的好坏不看朝向，店门朝向只用来挑时辰。' : ''} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <Bad at={at('birth')}><label><span>{tidy(`${ln}的生日（公历，选填）`)}</span><DateBox type="date" value={form.birth} min="1901-01-01" max={now.date} onChange={(e) => set({ birth: e.target.value })} /><ZhDate value={form.birth} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></label></Bad>
+        <Bad at={at('birth')}><BirthInput label={`${ln}的生日（选填）`} value={form.birth} onChange={(v) => set({ birth: v })} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></Bad>
         <Bad at={at('event')}><label>要办的事
           {/* 第五轮 B-34：换成搬家入宅时，还按「家」的就换到名字带「新」的那一处（和选日子一样） */}
           {/* 第八轮 P2（k7-B2）：动土、修造等也和选日子一样，还按「家」的换到勾了「要搬进的新家」的那一处 */}

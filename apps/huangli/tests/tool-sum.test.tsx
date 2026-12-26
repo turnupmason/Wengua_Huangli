@@ -15,7 +15,7 @@ describe('推算：出结果后填写处收成一行', () => {
     expect(card().querySelector('.dj-sum span')!.textContent).toMatch(/^大门朝南，女主人\s*1996年出生，\d{4}年安灶$/);
     fireEvent.click(view.getByRole('button', { name: /^改房子朝向/ }));
     expect(card().className).not.toContain('is-shut');
-    expect(document.activeElement).toBe(view.container.querySelector('form.pro-form'));
+    expect(document.activeElement).toBe(card().querySelector('h2'));
     fireEvent.click(view.getByRole('button', { name: '看灶位' }));
     expect(card().className).toContain('is-shut');
     fireEvent.click(view.getByRole('button', { name: /^改房子朝向/ }));
@@ -23,5 +23,14 @@ describe('推算：出结果后填写处收成一行', () => {
     fireEvent.click(view.getByRole('button', { name: '看灶位' }));
     await waitFor(() => expect(nv().getAttribute('aria-invalid')).toBe('true'));
     expect(card().className).not.toContain('is-shut');
+  });
+});
+
+describe('推算里的生日都能按农历填', () => {
+  it.each([['guansha', '出生日期'], ['benming', '生日'], ['wenchang', '学生生日'], ['qiming', '出生日期（选填）'], ['donggong', '当家人的生日（选填）']])('%s', (id, label) => {
+    localStorage.clear();
+    const v = render(<Tools id={id} />);
+    expect(v.getByLabelText(label)).toBeTruthy();
+    expect(v.getByRole('group', { name: `${label}按公历还是农历` }).textContent).toBe('公历农历');
   });
 });

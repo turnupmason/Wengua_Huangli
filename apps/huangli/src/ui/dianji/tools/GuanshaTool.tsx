@@ -5,9 +5,9 @@
  */
 import { Fragment, useState } from 'react';
 import { tidy } from '../../tidy';
-import { ZhDate } from '../../JiaParts';
 import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, useRun } from '../toolKit';
+import { BirthInput } from '../../BirthInput';
 import { Answer, More, TagTable, Todo } from '../answer';
 import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
@@ -30,7 +30,7 @@ const PLAIN: Record<string, string> = {
   百日关: '出生头一百天要格外仔细照看，百日内少抱出大门（房门不忌）。打疫苗、体检照常去。',
   千日关: '「千日」大约是三岁以前，这几年多留心别让孩子受惊、着凉。',
   铁蛇关: '小时候带孩子要多费心些，平时多照看。',
-  短命关: '小时候多照看些就好。',
+  短命关: '老书只列了哪年哪个时辰，没说要做什么，平常照看就好。',
   夜啼关: '这样的孩子小时候夜里容易哭闹，哄睡多些耐心。',
   四柱关: '小时候别太早让孩子坐学步车、站在栏车里。',
   鸡飞关: '小时候胆子小、容易受惊；离井边、水边远些。',
@@ -45,7 +45,7 @@ const PLAIN: Record<string, string> = {
   天狗关: '小时候离狗远些，别让狗吓着、咬着。',
   浴盆关: '刚出生时别用洗脚盆给孩子洗澡；满月以后就不讲究了。',
   汤火煞: '小时候离开水、热汤、炉火远些，小心烫着。',
-  四季关: '按出生那天看的关；意思是小时候多照看些。',
+  四季关: '老书只列了哪天哪个时辰，没说要做什么，平常照看就好。',
   急脚关: '孩子小时候，家里尽量别大修房子、动土。',
   急脚煞: '学走路时多扶着，留心别摔着。',
   五鬼关: '小时候少去荒僻的地方。',
@@ -55,11 +55,14 @@ const PLAIN: Record<string, string> = {
   胸关: '小时候多留心胸口别着凉，晚上盖好被子。',
   鬼关: '小时候天黑少带出门。',
 };
-/** 名字听着吓人的关，页面上换成说的是哪样事，旧名只在「两部古书怎么说」里见（第十一轮 r40-3）。 */
+/** 每个关左边写说的是哪样事，书里的旧名写在小字里。 */
 const TOPIC: Record<string, string> = {
-  短命关: '多照看', 阎王关: '多看着', 鬼门关: '出远门', 五鬼关: '去哪儿', 鬼关: '天黑出门', 撞命关: '碰撞', 铁蛇关: '多照看', 锁铁蛇关: '戴的东西', 白虎关: '磕碰',
+  百日关: '头一百天', 千日关: '三岁前', 夜啼关: '夜里哭闹', 四柱关: '学步车', 鸡飞关: '受惊', 浴盆关: '洗澡', 四季关: '平常照看', 急脚关: '家里动土', 金锁关: '戴的东西', 胸关: '胸口着凉',
+  短命关: '平常照看', 阎王关: '多看着', 鬼门关: '出远门', 五鬼关: '去哪儿', 鬼关: '天黑出门', 撞命关: '碰撞', 铁蛇关: '多照看', 锁铁蛇关: '戴的东西', 白虎关: '磕碰',
   雷公关: '大响声', 李广箭: '磕碰', 流霞: '划伤', 天狗关: '遇到狗', 断桥关: '过桥', 落井关: '井边水边', 汤火煞: '烫着', 急脚煞: '学走路',
 };
+/** 旧名听着吓人的：小字里也不写，只在「两部古书怎么说」里见（第十一轮 r40-3）。 */
+const SCARY = ['短命关', '阎王关', '鬼门关', '五鬼关', '鬼关', '撞命关'];
 /** 上次查的那个孩子（只存本机）：离开再回来不用重填（r23-10）。 */
 const LAST = 'huangli.guansha.last';
 const lastForm = (): F | undefined => { try { const v = JSON.parse(localStorage.getItem(LAST) ?? 'null') as F | null; return v && typeof v.date === 'string' && typeof v.time === 'string' ? { ...v, name: String(v.name ?? '') } : undefined; } catch { return undefined; } };
@@ -75,8 +78,11 @@ function cell(h: Hit | undefined) {
 const Line = ({ head, body }: { head: string; body: string }) => <><b>{tidy(head)}</b><br />{tidy(body)}</>;
 function why(h: Hit, book: string) {
   const base = h.say ?? (h.on === '日' ? `生日逢${[...h.zhis!].join('、')}日。` : `生时逢${hours(h.zhis!)}。`);
-  return { head: `${book}「${nm(h.label)}」`, body: `${base}${h.fix ? `书里还说，${h.fix}` : ''}${h.off ? '所以不算在内。' : ''}` };
+  return { head: `${book}「${nm(h.label)}」`, body: `${base}${/「天德」/.test(h.freeSay ?? '') ? `${h.freeSay}。` : h.fix ? `书里还说，${h.fix}` : ''}${h.off ? '所以不算在内。' : ''}` };
 }
+
+/** 天德、月德是哪个字、带在哪一柱，家长看不懂：外面只说带没带，细的在「两部古书怎么说」。 */
+const freeWord = (s: string) => (/「天德」/.test(s) ? `书里说生辰带「天德」「月德」两个吉字的可以化解，这个生辰${/没有这/.test(s) ? '没有' : '带着'}` : s);
 
 export default function GuanshaTool() {
   const [jia] = useJia();
@@ -112,7 +118,9 @@ export default function GuanshaTool() {
   });
   useReplay(run);
   // D-0047：书上自带条件说不算的（夜里生的鸡飞关、满月后的浴盆关……）不计入个数，另列一行
-  const hits = res?.rows.filter((r) => calc.now!.counts(r.a) || calc.now!.counts(r.q)) ?? [];
+  const past = (r: { key: string; a?: Hit }) => r.key === '百日关' && /满了百日/.test(r.a?.freeSay ?? '');
+  // 满了百日的百日关：书里两说（也有忌到周岁的），照算、排到最后，不再教他百天内怎么做
+  const hits = (res?.rows.filter((r) => calc.now!.counts(r.a) || calc.now!.counts(r.q)) ?? []).sort((x, y) => Number(past(x)) - Number(past(y)));
   const freed = res?.rows.filter((r) => !calc.now!.counts(r.a) && !calc.now!.counts(r.q) && (r.a?.off || r.q?.off)) ?? [];
   /** 没填时刻、书上又带条件的：在「两部古书怎么说」里先写一句。 */
   const later = res && !res.bz.tZhi ? res.rows.filter((r) => r.a?.hit === null && r.a.freeSay) : [];
@@ -121,9 +129,9 @@ export default function GuanshaTool() {
   const grown = !!ran && !ran.name && ran.date <= `${Number(now.date.slice(0, 4)) - 16}${now.date.slice(4)}`;
   const who = ran?.name || (grown ? '这个生日' : '孩子');
   const head = !res ? '' : hits.length ? (grown ? `按老书有 ${hits.length} 个关，长大了就不论` : '老书的意思：小时候多照看些就好') /* 第十轮 p28-9：大字先说怎么办，不先报「有 5 个关」吓人 */ : res.bz.tZhi ? (freed.length ? `按老书，${who}没有要算的关` : `按老书，${who}没有关煞`) : `按出生日期看的几个关，${who}都没犯；填上出生时刻才看得全`;
-  const say = !res ? '' : grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论，和健康无关。` : '不用特别做什么，照常带孩子就好。';
+  const say = !res ? '' : grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论。` : '不用特别做什么，照常带孩子就好。';
   // 页面上逐个说的那几行；发出去的只带名目（见下）
-  const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: PLAIN[r.key] ?? '旧时的叫法，意思是小时候多照看些。' }));
+  const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: past(r) ? '孩子已经满了百日，这一条可以放下。' : PLAIN[r.key] ?? '老书只列了时辰，没说要做什么，平常照看就好。' }));
   const freedSay = freed.map((r) => { const h = (r.a?.off ? r.a : r.q)!; return `${short(h.label)}：按生日有这一关，${h.freeSay}，不算在内。`; });
   // 发出去的只带结论和要紧的两三句：对上几个、哪几样、书里说可以不算的；不带生日（D-0047 第 45 条）
   const shareLines = [say, ...(topics.length ? [`对上的：${topics.map((t) => t.tag).join('、')}`] : []), ...freedSay];
@@ -139,13 +147,14 @@ export default function GuanshaTool() {
         sum={res && ran && `${cnDate(ran.date)}${okTime(ran.time) ? ` ${ran.time}` : ''}出生`}
         note="这些都是旧时民俗的说法，和孩子的健康、将来没有关系。"
       >
-        {kids.length > 0 && (
-          <p className="alm-place-pick pro-wide">
-            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? (lastBirth('kid')?.birth === k.birth ? lastBirth('kid')?.time : '') ?? '' /* 起名刚填过时刻的带过来（r23c-1） */, name: k.name })}>{`用${k.name || '孩子'}的生日`}</button>)}
-          </p>
+        {(kids.length > 1 || (kids.length === 1 && form.date !== kids[0].birth)) && (
+          <div className="alm-place-pick sd-pick pro-wide" role="group" aria-labelledby="gs-who">
+            <span id="gs-who">看谁</span>
+            {kids.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.date === k.birth && form.name === k.name} onClick={() => set({ date: k.birth, time: k.time ?? (lastBirth('kid')?.birth === k.birth ? lastBirth('kid')?.time : '') ?? '' /* 起名刚填过时刻的带过来（r23c-1） */, name: k.name })}>{k.name || '孩子'}</button>)}
+          </div>
         )}
         {unborn && <p className="dj-lead pro-wide">{tidy(`${unborn.name || '宝宝'}还没出生，生了再看。`)}</p>}
-        <Bad at={at('date')}><label>出生日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max={now.date} onChange={(e) => set({ date: e.target.value, name: '' })} /><ZhDate value={form.date} /></label></Bad>
+        <Bad at={at('date')}><BirthInput label="出生日期" value={form.date} onChange={(v) => set({ date: v, name: '' })} /></Bad>
         <label>出生时刻（选填）<DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
       </Form>
@@ -157,7 +166,6 @@ export default function GuanshaTool() {
             <Answer
               tone={tone}
               head={head}
-              // 2026-12-17：「和孩子的健康无关」填表处已说，这里不再说
               say={say}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
@@ -172,7 +180,7 @@ export default function GuanshaTool() {
                   tag: topics[i].tag,
                   main: topics[i].main.replace(/。$/, ''),
                   // D-0047：书上带条件的，条件就写在结论旁；一部书说不算、另一部照算的也写明
-                  sub: [calc.now!.counts(r.a) && calc.now!.counts(r.q) ? '两部老书都有' : calc.now!.counts(r.a) ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》', ...new Set([r.a, r.q].filter((h) => calc.now!.counts(h) && h!.freeSay).map((h) => h!.freeSay!)), ...(r.a?.off ? [`《鳌头通书》也有这一关，${r.a.freeSay}，那一部不算`] : [])].join('；'),
+                  sub: [!SCARY.includes(r.key) && `书里叫「${short((r.a?.hit ? r.a : r.q)!.label)}」`, calc.now!.counts(r.a) && calc.now!.counts(r.q) ? '两部老书都有' : calc.now!.counts(r.a) ? '出自《鳌头通书》' : '出自《臞仙肘后神枢》', ...new Set([r.a, r.q].filter((h) => calc.now!.counts(h) && h!.freeSay).map((h) => freeWord(h!.freeSay!))), ...(r.a?.off ? [`《鳌头通书》也有这一关，${r.a.freeSay}，那一部不算`] : [])].filter(Boolean).join('；'),
                 }))} />
               </section>
             )}
@@ -180,19 +188,19 @@ export default function GuanshaTool() {
             <Todo title="书里说可以不算的" items={freedSay} />
             <Todo
               items={[
-                '家里老人问起犯了什么关，可以把这页给他们看，求个心安。', // 不加引号：引号里那几个字不拆，窄屏超大字第一行只剩半行
-                ...(grown ? [] : ['孩子身体上有什么事，听医生的。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
+                ...(hits.length ? ['家里老人问起犯了什么关，可以把这页给他们看，求个心安。'] : []), // 不加引号：引号里那几个字不拆，窄屏超大字第一行只剩半行
+                ...(grown ? [] : ['这些和孩子的健康没有关系；身体上有什么事，听医生的。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
             <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />
             <More title="两部古书怎么说">
               {hits.length > 0 && <p>{tidy('上面的叮嘱，书里写了的照书说，没写的是照这个关的名字说的。')}</p>}
-              {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法，和寿命、健康没有关系。')}</p>}
+              {hits.some((r) => TOPIC[r.key]) && <p>{tidy('下面是书里的旧名字，有的听着吓人，只是从前的叫法。')}</p>}
               <p>{tidy(`${who}是${res.bz.yGan}${res.bz.yZhi}年（属${ANIMALS[ZHI.indexOf(res.bz.yZhi)]}）、${res.bz.mZhi}月、${res.bz.dGan}${res.bz.dZhi}日${res.bz.tZhi ? `${res.bz.tZhi}时` : ''}生（年、月按节气算）。${ran && ran.time >= '23:00' ? LATE_ZI : ''}`)}</p>
               {!hits.length && !freed.length && res.bz.tZhi && <p>{tidy('两部书里都没有犯到的关。')}</p>}
               {/* 推算 B9：犯到的关和「另有推法」的关同在一张列表里，不一条列表、一条段落 */}
               {(hits.length > 0 || freed.length > 0 || later.length > 0 || fixRows.length > 0) && <ul className="dj-list">
-                {[...hits, ...freed].map((r) => <li key={r.key}>{[r.a?.hit && why(r.a, BOOK.a), r.q?.hit && why(r.q, BOOK.q)].filter((w) => !!w).map((w, i) => <Fragment key={w.head}>{i > 0 && <br />}<Line {...w} /></Fragment>)}</li>)}
+                {[...hits, ...freed].map((r) => <li key={r.key}>{[r.a?.hit && why(r.a, BOOK.a), r.q?.hit && why(r.q, BOOK.q)].filter((w) => !!w).map((w, i) => <Fragment key={w.head}>{i > 0 && <br />}<Line head={!i && SCARY.includes(r.key) ? `${w.head}，就是上面的「${TOPIC[r.key]}」` : w.head} body={w.body} /></Fragment>)}</li>)}
                 {later.map((r) => <li key={r.key}><Line head={`${BOOK.a}「${nm(r.a!.label)}」`} body={`生在${[...r.a!.zhis!].join('、')}时才算；${r.a!.freeSay}。`} /></li>)}
                 {fixRows.map((r) => <li key={r.key}><Line head={`${BOOK.a}「${nm(r.a!.label)}」`} body={`${r.a!.say}书里还说，${r.a!.fix}`} /></li>)}
               </ul>}

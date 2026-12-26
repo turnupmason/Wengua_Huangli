@@ -120,7 +120,7 @@ describe('第九批之前补的两条', () => {
       const sel = [...c.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'anchuang'))!;
       fireEvent.change(sel, { target: { value: 'anchuang' } });
       fireEvent.change([...c.querySelectorAll<HTMLInputElement>('.dj-tool input[type=date]')].at(-1)!, { target: { value: '2026-12-26' } });
-      fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent === '测算')!);
+      fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent === '看结果')!);
       for (let i = 0; i < 200 && !/月可选的日子/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 20));
     } } as never)).txt;
     expect(t).toMatch(/和事主（属羊）的生肖不太合[^。]*。?几部书合看本来是「次吉」/); // 第三十三批：「三杀」外面改说「和生肖不太合」（不吓人），两处同一句

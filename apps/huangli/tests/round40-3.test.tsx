@@ -132,8 +132,9 @@ describe('解梦：只记着、上回是哪天（r21）', () => {
 it('解梦：朋友发来的那句在结果框里，点开就滚到它（38h-3：原来在框外，被顶栏切掉半行）', async () => {
   location.hash = '#/tuisuan/jiemeng?from=1&q=%E8%80%83%E8%AF%95';
   open('jiemeng');
-  await until(/朋友分享给你的梦/);
-  expect(document.querySelector('.dj-result [role=note]')!.textContent).toMatch(/朋友分享给你的梦/);
+  await until(/原话写得更细/);
+  expect(document.querySelector('.dj-result [role=note]')!.textContent).toMatch(/原话写得更细/);
+  expect(document.querySelector('.pro-card.is-shut .dj-sum')).toBeTruthy(); // 朋友的那条先看到，空表单收着
 }, 30000);
 
 describe('八字合婚：定好的婚礼按两人的生日说（r12h-4）', () => {
@@ -141,7 +142,7 @@ describe('八字合婚：定好的婚礼按两人的生日说（r12h-4）', () =
     jia({ ...TWO, engaged: true });
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ jiaqu: [date] }));
     open('hehun');
-    await press('测算');
+    await press('看结果');
     await until(/你们的婚礼定在/);
     await until(/按你们两人的生日/);
     return result();
@@ -165,7 +166,7 @@ describe('出行：和「选日子」同一句（除夕那天原来少说「午�
 describe('本命与流年：值年星按岁数排（r24h-3）', () => {
   const see = async (birth: string) => {
     open('benming');
-    fireEvent.change(screen.getByLabelText(/^生日/), { target: { value: birth } });
+    fireEvent.change(screen.getByLabelText('生日'), { target: { value: birth } });
     fireEvent.click(screen.getByRole('button', { name: '男' }));
     await press('看本命');
     await until(/这一年怎么过/);
@@ -237,7 +238,7 @@ describe('房子朝向配日子：这个月没有的，当场给往后最近的�
     open('zuoxiang');
     fireEvent.change(screen.getByLabelText('要办的事'), { target: { value: 'anchuang' } });
     fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2026-12-26' } });
-    await press('测算');
+    await press('看结果');
     await until(/12月剩下的日子里没有合适的/);
     const near = (await aheadDay('2026-12-24', 'anchuang', loadStore().sets[0], '2026-12-24'))!, md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
     expect(document.querySelector('.dj-todo a')!.getAttribute('href')).toBe(`#/pick?e=anchuang&m=${near.d.slice(0, 7)}&d=${near.d}`);
@@ -259,7 +260,7 @@ describe('古书论日：四离、四绝分开说，和今日页同一句（第 
   it.each([['2026-12-21', '冬至的前一天叫「四离」', '四绝'], ['2027-02-03', '立冬的前一天叫「四绝」', '四离']])('%s', async (d, say, no) => {
     open('riqi');
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: d } });
-    await press('测算');
+    await press('看结果');
     await until(/大忌日/);
     const row = [...document.querySelectorAll('.dj-ans dt')].find((x) => x.textContent === '大忌日')!.nextElementSibling!.textContent!;
     expect(bare(row)).toContain(say);
@@ -300,7 +301,7 @@ it('真 iPhone 上没填的日期框自己没宽度：小六壬「哪天出结�
 it('合婚：折叠里各法的叫法、次序和结论表一样', async () => {
   jia({ ...TWO, wed: true });
   open('hehun');
-  await press('测算');
+  await press('看结果');
   await until(/各种合婚法怎么说/);
   const rows = [...document.querySelectorAll('.dj-ans dt')].map((x) => bare(x.textContent!));
   const heads = [...document.querySelectorAll('.dj-plan-item h4')].map((x) => bare(x.textContent!).split(/[（：]/)[0]);
@@ -318,7 +319,7 @@ describe('同一类东西说得一样、次序一样（C13、G7）', () => {
     await until(/灶放哪边/);
     expect(bare(document.querySelector('.dj-ans-head')!.textContent!)).toMatch(/^\d{4}年安灶：灶口朝[西南]$/);
     const row = (k: string) => bare([...document.querySelectorAll('.dj-ans dt')].find((x) => x.textContent === k)!.nextElementSibling!.textContent!);
-    expect(row('灶放哪边')).toMatch(/西北、北、西、南、东南/);
+    expect(row('灶放哪边')).toMatch(/^北、东南、南、西、西北/);
     expect(row('避开的方位')).toMatch(/^东北、东、西南/);
   });
   it('大门：没选来龙时不列没内容的「五鬼运财」一行，大字说过的不再列一行', async () => {

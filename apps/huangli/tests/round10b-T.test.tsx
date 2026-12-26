@@ -165,7 +165,7 @@ describe('起名', () => {
     fireEvent.change(screen.getByLabelText(/男孩还是女孩/), { target: { value: '女' } });
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2026-12-15' } });
     fireEvent.change(screen.getByLabelText(/想要的字/), { target: { value: '婉' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     const less = await screen.findByRole('button', { name: /^去掉「婉」，看 \d+ 个名字$/ }, { timeout: 15000 });
     const n = Number(/看 (\d+) 个/.exec(less.textContent!)![1]);
     expect(document.querySelector('.dj-ans')!.textContent).toContain('带「婉」字的没有配上');

@@ -46,7 +46,6 @@
 .app .wj-go { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
 .app .wj .dj-inline .alm-nw { display: inline; white-space: nowrap; } /* 结果区里不拆的小段是行内块，下划线到那儿就断 */
 .app .wj-more .dj-more2 { margin-top: 14px; border-bottom: 0; }
-.app .wj .add-cal > small + button { margin-top: 10px; }
 .app .wj-p { margin: 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo); }
 .app .wj-birth .pro-form { margin-top: 8px; }
 .app .wj-year { list-style: none; margin: 0; padding: 0; }

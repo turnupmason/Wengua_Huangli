@@ -127,7 +127,7 @@ describe('水井：「宜开生旺方」和袁天罡断两条合看（《剋择�
 });
 
 describe('提示挂成这一栏的说明，不算进名字（读屏原来把整段提示当名字念）', () => {
-  it.each(['anzao', 'donggong', 'xiufang', 'menshui'] as const)('%s：有提示的栏，名字只有那几个字', (id) => {
+  it.each(['anzao', 'xiufang', 'menshui'] as const)('%s：有提示的栏，名字只有那几个字', (id) => {
     jia(TWO);
     render(<Tools id={id} />);
     const hints = [...document.querySelectorAll<HTMLElement>('label small.alm-jia-small')].filter((x) => x.id && x.textContent!.trim());
@@ -139,7 +139,7 @@ describe('提示挂成这一栏的说明，不算进名字（读屏原来把整�
       for (const c of ctl) expect((c.getAttribute('aria-describedby') ?? '').split(' ')).toContain(h.id);
     }
   });
-  it.each([['xiaoliuren', /^即/], ['benming', /属/]] as const)('%s：框下那行（「即 10:05（巳时）」、属相）也不算进名字', (id, re) => {
+  it.each([['xiaoliuren', /^即/]] as const)('%s：框下那行（「即 10:05（巳时）」、属相）也不算进名字', (id, re) => {
     jia(TWO);
     render(<Tools id={id} />);
     const notes = [...document.querySelectorAll<HTMLElement>('label small.alm-zhdate')].filter((x) => re.test(x.textContent ?? ''));
@@ -148,6 +148,12 @@ describe('提示挂成这一栏的说明，不算进名字（读屏原来把整�
       expect(h.getAttribute('aria-hidden')).toBe('true');
       for (const c of h.closest('label')!.querySelectorAll('input, select, textarea')) expect((c.getAttribute('aria-describedby') ?? '').split(' ')).toContain(h.id);
     }
+  });
+  it('生日栏（公历、农历）：说明和属相也不算进名字，挂成说明', () => {
+    jia(TWO);
+    render(<Tools id="donggong" />);
+    const box = screen.getByLabelText('当家人的生日（选填）'), ids = box.getAttribute('aria-describedby')!.split(' ');
+    expect(ids.map((i) => document.getElementById(i)!.textContent)).toEqual([expect.stringMatching(/只发出生年的干支/), expect.stringMatching(/^属/)]);
   });
   it('修房动土：下拉框的名字就是「要动工的方位」', () => {
     render(<Tools id="xiufang" />);
@@ -169,7 +175,7 @@ describe('分享、复制的文字和页面同一句', () => {
     render(<Tools id="zuoxiang" />);
     fireEvent.change(screen.getByLabelText(/要办的事/), { target: { value: 'banjia' } });
     fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2027-01-15' } });
-    click('测算');
+    click('看结果');
     await waitFor(() => expect(result()).toContain('好时辰'), { timeout: 30000 });
     const x = await copy();
     expect(x[0]).toBe('房子朝向配日子（问卦•黄历）');
@@ -186,7 +192,7 @@ describe('分享、复制的文字和页面同一句', () => {
     render(<Tools id="zuoxiang" />);
     fireEvent.change(screen.getByLabelText(/要办的事/), { target: { value: 'dongtu' } });
     fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: '2027-01-15' } });
-    click('测算');
+    click('看结果');
     await waitFor(() => expect(result()).toContain('人和房子合不合'), { timeout: 30000 });
     const x = await copy(), bad = /凶/.test(head());
     expect(x[1]).toMatch(bad ? /^(2027年)?1月15日破土动工：不宜$/ : /^(2027年)?1月15日破土动工：/);
@@ -200,7 +206,7 @@ describe('分享、复制的文字和页面同一句', () => {
       click('起一课');
       await waitFor(() => expect(result()).toMatch(/没认出问的|一课答不了/), { timeout: 30000 });
       const x = await copy();
-      expect(x.join()).toContain(`问：${q}`); expect(x.join()).not.toMatch(/没认出|再问|答不了/); expect(x.join()).toMatch(/时起的课/);
+      expect(x.join()).toContain(`问：${q}`); expect(x.join()).not.toMatch(/没认出|再问|答不了/); expect(x.join()).toMatch(/12月24日（农历冬月十六），.时起/);
       cleanup();
     }
   }, 60000);
@@ -263,8 +269,8 @@ describe('分享、复制的文字和页面同一句', () => {
     await waitFor(() => expect(result()).toContain('每个月为什么这样标'), { timeout: 30000 });
     const x = await copy();
     expect(x[1]).toBe('最好等到：2028年3月5日'); // 图上在冒号后折行，日期、「动工」都不拆
-    expect(head()).toContain(x[1].replace('到：', '')); // 大字是页面头一句里的那个判断
-    expect(x[2]).toBe(head());
+    expect(head()).toContain(x[1].replace('：', '')); // 大字是页面头一句里的那个判断
+    expect(x[2]).toMatch(/^最近只有2027年6月3日能动工起房（稍差）；最好等2028年3月5日/); // 整句留给发出去的，页面大字只留最好的一个日子
     expect(x[3]).toBe('说的是起房（盖整栋、翻建），大门朝南'); // 图上一行放 21 个字：朝向最长的「大门朝东南偏东」也是一行，不再断成「大｜门朝南」
     expect('说的是起房（盖整栋、翻建），大门朝东南偏东'.length).toBeLessThanOrEqual(21);
     expect(x.slice(4, 7)).toEqual(['2026年：整年不宜动工', '2027年：能动，但整年稍差', '2028年：没有整年的大忌']);
@@ -321,7 +327,7 @@ describe('房子朝向配日子', () => {
     fireEvent.change(screen.getByLabelText(/要办的事/), { target: { value: ev } });
     fireEvent.change(document.querySelectorAll('input[type=date]')[1], { target: { value: day } });
     if (time) fireEvent.change(screen.getByLabelText(/^时刻/), { target: { value: time } });
-    click('测算');
+    click('看结果');
     await waitFor(() => expect(result()).toContain('好时辰'), { timeout: 30000 });
     return result();
   };
@@ -426,7 +432,7 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
 // tidy 出来的是几小块，得包成一块，不然每小块各占一行（320 宽「哪个月（选填）」「日期（公历）」）
 describe('五样表单：栏名里的括号不手写', () => {
   const OPEN = /[（「《]/;
-  it.each([['zuoxiang', 3], ['menshui', 2], ['anzao', 1], ['xiufang', 2], ['donggong', 1]] as const)('%s', (id, least) => {
+  it.each([['zuoxiang', 2], ['menshui', 2], ['anzao', 1], ['xiufang', 2]] as const)('%s', (id, least) => {
     jia(TWO);
     render(<Tools id={id} />);
     let n = 0;

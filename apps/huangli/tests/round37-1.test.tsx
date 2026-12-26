@@ -209,7 +209,7 @@ describe('这一批改的', () => {
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
     expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
     expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内不犯');
-    expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午、子相冲');
+    expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰书里叫「李广将军箭」；出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午、子相冲');
     expect(t).toContain(LATE_ZI);
   });
   it('关煞：日落前后（酉时）生的鸡飞关照算，旁边写明；白天生的照算、不提夜生', () => {
@@ -253,15 +253,15 @@ describe('这一批改的', () => {
     expect(head).toBe('老书的意思：小时候多照看些就好');
     expect(got[0].split('\n').slice(0, -1)).toEqual([
       '小儿关煞（问卦•黄历）', head,
-      '老书把「小时候哪样多留心」叫作「关」，孩子对上了 5 个；过了童年就不再论，和健康无关', // 一条只有一句的不带句号（共用壳 cardLine）
-      '对上的：磕碰、大响声、学走路、戴的东西、胸关',
+      '老书把「小时候哪样多留心」叫作「关」，孩子对上了 5 个；过了童年就不再论', // 一条只有一句的不带句号（共用壳 cardLine）
+      '对上的：磕碰、大响声、学走路、戴的东西、胸口着凉',
       '鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内',
       '（旧时民俗，和孩子的健康无关）', // 关煞末句另写（D-0047），图底同一句
     ]);
     expect(got[0].split('\n').at(-1)).toMatch(/#\/tuisuan\/guansha$/); // 地址里不带生日
     expect(got[0]).not.toMatch(/2026|6月1日|06-01|子时|23[:：]30|出生：/); // 家里人的生日不发出去
     expect(got[0]).not.toMatch(/鳌头|臞仙/); // 页面头几句不提书名，复制的也不提
-    for (const tag of ['磕碰', '大响声', '学走路', '戴的东西', '胸关']) expect([...document.querySelectorAll('.dj-tt .dj-t2')].map((x) => x.textContent)).toContain(tag); // 名目就是页面上那几个
+    for (const tag of ['磕碰', '大响声', '学走路', '戴的东西', '胸口着凉']) expect([...document.querySelectorAll('.dj-tt .dj-t2')].map((x) => x.textContent)).toContain(tag); // 名目就是页面上那几个
     cleanup();
     render(<Tools id="yingqin" />);
     fireEvent.change(screen.getByLabelText('新娘属相'), { target: { value: '子' } });
@@ -295,7 +295,7 @@ describe('这一批改的', () => {
     fireEvent.change(screen.getByLabelText('男方出生日期'), { target: { value: '1994-06-15' } });
     fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '1996-03-03' } });
     fireEvent.click(screen.getByRole('button', { name: '已经结婚' }));
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(document.querySelector('.dj-ans-head')!.textContent).toBe('两人八字平常，没有不合的'), { timeout: 15000 });
     expect(document.querySelector('.dj-ans')!.className).toBe('dj-ans');
   }, 30000);
@@ -303,12 +303,12 @@ describe('这一批改的', () => {
     const cls = () => document.querySelector('.dj-ans')!.className;
     look('2026-06-01', '23:30');
     expect([document.querySelector('.dj-ans-head')!.textContent, cls()]).toEqual(['老书的意思：小时候多照看些就好', 'dj-ans is-ping']);
-    expect(document.querySelector('.dj-result')!.textContent).toContain('孩子身体上有什么事，听医生的。');
+    expect(document.querySelector('.dj-result')!.textContent).toContain('这些和孩子的健康没有关系；身体上有什么事，听医生的。');
     cleanup();
     look('1990-07-10', '06:00');
     expect(document.querySelector('.dj-ans-head')!.textContent).toMatch(/长大了就不论$/);
     expect(cls()).toBe('dj-ans');
-    expect(document.querySelector('.dj-result')!.textContent).not.toContain('孩子身体上有什么事'); // 大人的生日不说带孩子的话
+    expect(document.querySelector('.dj-result')!.textContent).not.toContain('身体上有什么事'); // 大人的生日不说带孩子的话
     // 一个都没对上的：往回逐天找一个（带时刻的），不写死日期
     const none = (() => { for (let i = 1; i < 700; i++) { const d = new Date(Date.UTC(2026, 11, 24) - i * 864e5).toISOString().slice(0, 10); for (const t of ['10:30', '14:30', '08:30']) { const rows = guansha(bzOf(d, t), i); if (!rows.some((r) => counts(r.a) || counts(r.q))) return [d, t, rows.some((r) => r.a?.off || r.q?.off)] as const; } } return null; })();
     if (none) { // 两部书六十来条，逐天都对上一两条的也有；找得到才验
@@ -355,11 +355,11 @@ describe('这一批改的', () => {
     fireEvent.change(screen.getByLabelText('男方出生日期'), { target: { value: '1990-07-01' } });
     fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '1996-10-10' } }); // 属鼠：2026 马年太岁冲
     fireEvent.click(screen.getByRole('button', { name: '准备结婚' }));
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(document.querySelector('.dj-result')!.textContent).toContain('2027年1月23日'), { timeout: 15000 });
     const t = document.querySelector('.dj-result')!.textContent!;
     expect(t).toMatch(/2026\s*年有老讲究说新人宜缓/);
-    expect(t).toMatch(/2027年1月23日女方生肖的大利月；还没到立春，算\s*2026\s*年/);
+    expect(t).toMatch(/2027年1月23日（周六）女方生肖的大利月；还没到立春，算\s*2026\s*年/);
     expect(t).not.toMatch(/2027年5月9日[^上次]*还没到立春/);
     expect(t).toContain(MONTH_SAY);
     vi.useRealTimers();
@@ -435,7 +435,7 @@ describe('第四轮：分享图', () => {
   };
   it('条目里折到行首的开括号顶到左边线（合婚「（次吉）」原来缩进半个字），别的行不动', () => {
     const { texts, canvas } = pen();
-    drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近一天是二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）'], file: 'a' });
+    drawToolCard(canvas, { tool: '八字合婚', big: '两人八字还不错', lines: ['宜婚的日子里最近一天是二〇二七年五月九日（次吉）、二〇二七年五月十五日（次吉）', ...['生肖', '年命'].map((k) => `${k}：${'两个人平常过日子就好'.repeat(5)}`)] /* 三块话占满：正文照 44 号，不放大 */, file: 'a' });
     // 一行按「次吉」切开几段画：行首那段的 x 最小
     const at = (re: RegExp) => texts.filter((x) => re.test(x.t)).map((x) => x.x);
     // 第 33 批第 11 组：几块话的左边线就是二维码的左边线（100），话 44 号，不画圆点
@@ -443,6 +443,11 @@ describe('第四轮：分享图', () => {
     expect(Math.min(...at(/^（/))).toBe(100 - 22); // 折到行首的那个
     expect(at(/^（/).filter((x) => x < 100)).toHaveLength(1); // 行中间的不动
     expect(Math.min(...texts.filter((x) => /二〇二七|次吉|、/.test(x.t)).map((x) => x.x))).toBeGreaterThanOrEqual(100);
+  });
+  it('话少的一张：正文放大，不留一大片空；话多的照 44 号', () => {
+    const size = (lines: string[]) => { const p = pen(), ctx = p.canvas.getContext('2d')!; let px = 0; const fill = ctx.fillText; ctx.fillText = ((t: string, x: number, y: number) => { if (t.includes('平常')) px = parseInt(/(\d+)px/.exec(ctx.font)![1], 10); fill(t, x, y); }) as typeof ctx.fillText; drawToolCard(p.canvas, { tool: '小六壬', big: '大安：平稳', lines, file: 'a' }); return px; };
+    expect(size(['平常过日子就好'])).toBe(60);
+    expect(size(['甲', '乙', '丙'].map((k) => `${k}：${'两个人平常过日子就好'.repeat(5)}`))).toBe(44);
   });
   it('图底那句：给了 note 用给的，没给是各处同一句', () => {
     const a = pen(), b = pen();

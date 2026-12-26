@@ -4,7 +4,7 @@ import { tidy } from '../../tidy';
 import { SHAN_RING,    menXiang } from '../../../domain/almanacShared';
 import { useJia,  usePlace } from '../../../services/jia';
 import { menshui, menMain, jianOptions, xiangOf, type Menshui } from '../../../domain/menshui';
-import { Answer, AskFang, GONG8, More, PlanGrid, Tag,  Todo, type Tone } from '../answer';
+import { round, Answer, AskFang, GONG8, More, PlanGrid, Tag,  Todo, type Tone } from '../answer';
 import { Spend, useSaved, useDraft, useReplay,   Form,  useReveal, Live, useBad,   Hint, ShanPick, lastShan,   JIAN_HINT, jianSay,  ShareBar } from '../toolKit';
 import { nwList } from './nwList';
 
@@ -80,7 +80,7 @@ export function MenshuiTool() {
           const main = menMain(res);
           const where = ran.place && ran.place !== '家' ? `「${ran.place}」` : '这所房子';
           // 一方里有忌门忌水的就不算「水从哪来好」（原来「不宜来水：南」「水从哪来好：南」两句打架）
-          const goodG = GONG8.filter(([n, t]) => n && ![...t].some((c) => main.hq.includes(c) || main.sha.includes(c)) && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n);
+          const goodG = round(GONG8.filter(([n, t]) => n && ![...t].some((c) => main.hq.includes(c) || main.sha.includes(c)) && [...t].filter((c) => main.good.includes(c)).length >= 2).map(([n]) => n));
           const w = res.wugui;
           const doorSpot = (c: string): { tone: Tone; tag: string } | undefined => (main.hq.includes(c) ? { tone: 'xiong', tag: '门水都忌' } : main.sha.includes(c) ? { tone: 'xiong', tag: '忌来水' } : main.good.includes(c) ? { tone: 'ji', tag: '来水吉' } : undefined);
           const j8 = hq.j8?.filter((x) => x && !/黄泉宜/.test(x)) ?? [];

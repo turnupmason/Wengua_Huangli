@@ -6,11 +6,11 @@ const fill = async (page, md, fd, { mt, ft, stage } = {}) => {
   await page.getByLabel('男方出生日期', { exact: true }).fill(md); await page.getByLabel('女方出生日期', { exact: true }).fill(fd);
   if (mt) await page.getByLabel('男方出生时刻（选填）').fill(mt); if (ft) await page.getByLabel('女方出生时刻（选填）').fill(ft);
   if (stage) await page.getByRole('button', { name: stage, exact: true }).click();
-  await page.getByRole('button', { name: '测算', exact: true }).click(); await done(page);
+  await page.getByRole('button', { name: '看结果', exact: true }).click(); await done(page);
 };
 const hash = '#/tuisuan/hehun';
 module.exports = [
-  { name: '结果-合婚-我家已婚', hash, ls: SEED.TWO, run: async (page) => { await page.getByRole('button', { name: '测算', exact: true }).click(); await done(page); } },
+  { name: '结果-合婚-我家已婚', hash, ls: SEED.TWO, run: async (page) => { await page.getByRole('button', { name: '看结果', exact: true }).click(); await done(page); } },
   { name: '结果-合婚-准备结婚', hash, run: (page) => fill(page, '1995-08-20', '1997-11-02', { stage: '准备结婚' }) },
   { name: '结果-合婚-恋爱中带时刻', hash, run: (page) => fill(page, '1998-05-06', '1999-09-12', { mt: '08:30', ft: '23:40', stage: '恋爱中' }) },
   { name: '结果-合婚-生肖相冲', hash, run: (page) => fill(page, '1990-07-01', '1996-10-10', { stage: '准备结婚' }) },

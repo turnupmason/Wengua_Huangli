@@ -350,7 +350,7 @@ describe('本命与流年', () => {
     expect(WED_NOTE.金星).toContain('肚腹'); expect(WED_NOTE.金星).not.toContain('肠胃');
     expect(STARS.金星.say + STARS.金星.nv).not.toContain('肠胃');
     const t = text(await run('1997-06-01', /^男$/)); // 2027 年虚岁 31，男命值金星
-    expect(t).toMatch(/想结婚的可以办，挑好日子就行.*；书上说这年办婚事的，要留心肚腹上的毛病；避开下面几天/); expect(t).toContain('老书没说感情、钱'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
+    expect(t).toMatch(/想结婚的可以办，挑好日子就行.*；书上说这年办婚事的，要留心肚腹上的毛病；避开下面几天/); expect(t).not.toContain('老书没说'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
     cleanup();
     expect(text(await run('1998-06-01', /^男$/))).toContain('原话：「男子福禄至，女子口舌侵。名曰福禄星，大人见喜，远行有财，添人进口；女人不利，无灾难，不宜渡河」。');
     cleanup();
@@ -358,7 +358,7 @@ describe('本命与流年', () => {
   });
   it('页面跟着说：水星男有「钱」那一行，不再说钱书里没提到', async () => {
     const t = text(await run('1998-06-01', /^男$/));
-    expect(t).toContain('钱：出远门有财'); expect(t).toMatch(/老书没说工作、感情/);
+    expect(t).toContain('钱：出远门有财'); expect(t).not.toContain('老书没说');
   });
   it('孩子不提「结婚」；大人照旧', async () => {
     const kid = text(await run('2020-03-01', /^男$/));
@@ -368,7 +368,7 @@ describe('本命与流年', () => {
   });
   it('孩子、八十以上的老人：「这一年怎么过」不说办婚事、怀孕；折叠里引书的话照留，也不叠两个「书上」', async () => {
     const kid = text(await run('2015-09-10', /^男$/)); // 2027 年虚岁 13，男命值金星
-    expect(kid).toContain('工作：有贵人，也防小人'); expect(kid).not.toContain('感情：'); expect(kid).toMatch(/；老书没说钱/);
+    expect(kid).toContain('读书、和同学：有人肯帮，也少和人闹别扭'); expect(kid).not.toMatch(/工作：|感情：|钱：/);
     expect(kid).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
     cleanup();
     const girl = text(await run('2013-06-01', /^女$/)); // 虚岁 15，女命值罗睺
@@ -386,17 +386,13 @@ describe('本命与流年', () => {
     const hs = [...c.querySelectorAll('.dj-more2-body h4')].map((h) => h.textContent);
     expect(hs).toEqual(expect.arrayContaining(['丙子日（本命日）', '丙午日（天比地冲）', '壬午日（天克地冲）', '庚午日（天克地冲）']));
   });
-  it('两张逐月表首列都不折行；第一张第三列表头分两行（方位一行、「更要避开」小字一行）；超大字五列也放得下', async () => {
+  it('两张逐月表首列都不折行；「更要避开」不占一列（多是「—」），写成一句月份；超大字五列也放得下', async () => {
     const c = await run('1997-06-01', /^男$/);
     const ts = [...c.querySelectorAll('.dj-result .dj-table')]; expect(ts).toHaveLength(2); ts.forEach((t) => expect(t.className).toContain('is-short1'));
-    const th = [...ts[0].querySelectorAll('th')].at(-1)!; expect(th.querySelector('br')).toBeTruthy(); expect(th.querySelector('small')!.textContent).toBe('更要避开'); expect(th.querySelector('.alm-nw')).toBeNull();
+    expect([...ts[0].querySelectorAll('th')].map((x) => x.textContent)).toEqual(['月份', '这个月别修']);
+    expect(text(c)).toMatch(/更要避开的月份（《永吉通书》）：/);
     expect(root('src/ui/dianji/tools/Benming.css')).toContain("html[data-fs='3'] .app .bm-result .dj-table :is(th, td) { padding-inline: 5px; }");
     expect(c.querySelector('details.dj-about > summary .tw')).toBeNull(); // 填了生日就没有「只填出生年」那格
-  });
-  it('每月动土那张表的第三列表头收短，320 宽不被切在屏外', async () => {
-    const c = await run('1997-06-01', /^男$/);
-    const th = [...c.querySelectorAll('.dj-table th')].map((x) => x.textContent ?? '').find((x) => /更要避开/.test(x))!;
-    expect(th).toMatch(/^.{2}更要避开$/);
   });
   it('月份下的小字是黑体；日历按钮离上面的小字有间距', () => {
     const css = root('src/ui/dianji/tools/Benming.css');

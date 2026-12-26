@@ -30,8 +30,8 @@ describe('推算结果定位', () => {
       fireEvent.change(screen.getByLabelText(/名（选填）/), { target: { value: '昕' } });
     }
     const observations: string[] = [];
-    result.scrollIntoView = vi.fn(() => observations.push(screen.queryByText('免费试 7 天，继续测算') || id === 'riqi' /* 第十轮复测 p02-N3：论日当天随便换，说明不再变 */ || /今天随便改/.test(document.body.textContent!) /* D-0038 第 3 条：起名当天不锁，说明换成「今天随便改」 */ ? '已更新' : '未更新'));
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    result.scrollIntoView = vi.fn(() => observations.push(screen.queryByText('免费试 7 天，继续看结果') || id === 'riqi' /* 第十轮复测 p02-N3：论日当天随便换，说明不再变 */ || /今天随便改/.test(document.body.textContent!) /* D-0038 第 3 条：起名当天不锁，说明换成「今天随便改」 */ ? '已更新' : '未更新'));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(observations.length).toBe(1), { timeout: 10000 });
     expect(observations).toEqual(['已更新']);
     expect(parseFloat(result.style.scrollMarginTop)).toBeGreaterThan(106);
@@ -43,7 +43,7 @@ describe('推算结果定位', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     render(<Tools id="zuoxiang" trial />);
     fireEvent.click(screen.getByRole('button', { name: '南' })); // 第十轮 p17-10：朝向改成按钮，头一个下拉框是「要办的事」
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     const field = await waitFor(() => {
       const el = document.querySelector<HTMLElement>('[aria-invalid=true]');
       expect(el).toBeTruthy();
@@ -54,8 +54,8 @@ describe('推算结果定位', () => {
     expect(field.scrollIntoView).toHaveBeenCalled();
   });
   it.each([
-    ['zuoxiang', '测算', '先选房子大门朝向'],
-    ['qiming', '测算', '姓请填'],
+    ['zuoxiang', '看结果', '先选房子大门朝向'],
+    ['qiming', '看结果', '姓请填'],
     ['jiemeng', '解梦', '先写下梦里有什么'],
   ])('%s 提交空表单后错话写在那一栏下面、焦点移到那一栏，不滚到结果区，不消耗试用', async (id, label, message) => {
     // 2026-12-14 交互自查（第 4 条）：原来焦点移到下面的结果区、页面从输入框滚走（这里按鼠标设备；触屏见下一条）

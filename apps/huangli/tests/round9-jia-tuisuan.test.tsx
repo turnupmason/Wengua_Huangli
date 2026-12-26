@@ -153,7 +153,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
   const fillHehun = () => {
     fireEvent.change(screen.getByLabelText('男方出生日期'), { target: { value: '1998-09-02' } });
     fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '2000-05-18' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   };
   it('M-02、I-12：免费合婚测一次，不去取会员的选日子接口（不再一片 403）；会员照取', async () => {
     const { unmount } = render(<Tools id="hehun" trial spent={false} />);
@@ -255,6 +255,6 @@ describe('坐向免费试用换了一套（I-30、I-31、I-13）', () => {
     expect(ev.value).toBe('');
     fireEvent.click(screen.getByRole('button', { name: '二店' }));
     expect((screen.getByLabelText(/要办的事/) as HTMLSelectElement).value).toBe('kaiye');
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   });
 });

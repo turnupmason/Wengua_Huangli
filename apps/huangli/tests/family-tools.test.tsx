@@ -23,7 +23,7 @@ describe('专项推算 · 家庭用户', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
   const change = (el: Element, value: string) => fireEvent.change(el, { target: { value } });
-  const submit = (name = '测算') => fireEvent.click(screen.getByRole('button', { name }));
+  const submit = (name = '看结果') => fireEvent.click(screen.getByRole('button', { name }));
   it('只填出生日期的复姓宝宝先列候选，详情依据排后，六字不说成八字', async () => {
     render(<Tools id="qiming" />);
     change(screen.getByLabelText('姓'), '欧阳');

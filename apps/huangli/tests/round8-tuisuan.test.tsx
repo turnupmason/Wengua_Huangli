@@ -195,7 +195,7 @@ describe('P5 合婚', () => {
     const t = src('src/ui/dianji/tools/HehunTool.tsx');
     expect(t).toMatch(/i\.method === '生日里的婚姻忌讳' && i\.verdict === '凶'/);
     expect(t).toMatch(/两人八字平常，没有不合的/);
-    expect(t).toMatch(/几种老合婚法看下来都是平常，不冲不克/);
+    expect(t).toMatch(/几种老合婚法看下来都是平常/);
   });
 });
 
@@ -234,7 +234,7 @@ describe('P8 文昌位', () => {
     const { default: WenchangTool } = await import('../src/ui/dianji/tools/WenchangTool');
     HTMLElement.prototype.scrollIntoView = vi.fn();
     const r = render(<WenchangTool />);
-    fireEvent.change(screen.getByLabelText(/学生生日/), { target: { value: birth } });
+    fireEvent.change(screen.getByLabelText('学生生日'), { target: { value: birth } });
     fireEvent.click(screen.getByRole('button', { name: '看文昌' }));
     await screen.findByRole('button', { name: '看文昌' }); // 算法没到时写「正在取…」，到了自己出结果
     const t = (document.querySelector('.dj-result') as HTMLElement).textContent!;

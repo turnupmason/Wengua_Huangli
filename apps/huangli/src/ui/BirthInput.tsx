@@ -5,6 +5,7 @@ import { overseas } from '../domain/almanacShared';
 import { TZ_OPTIONS, toBeijing, yearGz, type Bd } from '../services/jia';
 import { DateBox } from './DateBox';
 import { hint } from './hint';
+import { ZhDate } from './JiaParts';
 import { tidy } from './tidy';
 
 export const MONTH_CN = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
@@ -17,7 +18,7 @@ export const BirthIssues = createContext<((id: string, problem?: string) => void
 const EMPTY_LUNAR = { y: 0, m: 0, d: 0 };
 
 /** onChange 第二个：是按农历选的。自己家里人按农历填的，就按农历提醒（bd；没说过的仍照 D-0042 r14-3），填的地方当场写出来。 */
-export function BirthInput({ label, value, onChange, required, name, bd, example = '1995-08-12' }: { label: string; value?: string; onChange: (v: string, lunar?: boolean) => void; bd?: Bd; required?: boolean; name?: string; example?: string }) {
+export function BirthInput({ label, value, onChange, required, name, bd, note, extra, example = '1995-08-12' }: { /** 栏名下一句说明，不算进名字。 */ note?: string; /** 框下一句：属什么。 */ extra?: string; label: string; value?: string; onChange: (v: string, lunar?: boolean) => void; bd?: Bd; required?: boolean; name?: string; example?: string }) {
   const [lunar, setLunar] = useState(false);
   // 「即 1954年5月20日」连到日期框，读屏停在框上也听得到（第四轮 L-42）
   const zid = useId();
@@ -90,7 +91,7 @@ export function BirthInput({ label, value, onChange, required, name, bd, example
   const lastYear = new Date().getFullYear() + 1; // 孩子可先填预产期，可能在明年
   return (
     <div className="alm-jia-birth">
-      <span className="alm-jia-label">{hint(`${label}${required ? '（必填）' : ''}`)}</span>
+      <span className="alm-jia-label">{hint(`${label}${required ? '（必填）' : ''}`)}{note && <small id={`${zid}n`} className="alm-jia-hint">{tidy(note)}</small>}</span>
       <div className="alm-jia-cal" role="group" aria-label={`${label}按公历还是农历`}>
         <button type="button" aria-pressed={!lunar} onClick={() => { setLunar(false); setProblem(''); setYear(''); setL(EMPTY_LUNAR); }}>公历</button>
         <button type="button" aria-pressed={lunar} onClick={toLunar}>农历</button>
@@ -118,9 +119,10 @@ export function BirthInput({ label, value, onChange, required, name, bd, example
       ) : (
         <>
           {/* 第五轮 B-44：系统不给日期滚轮、变成文字框时，看得到要怎么填 */}
-          <DateBox type="date" aria-label={label} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`} required={required} onChange={(e) => onChange(e.target.value)} />
+          <DateBox type="date" aria-label={label} aria-describedby={[note && `${zid}n`, extra && value && `${zid}x`].filter(Boolean).join(' ') || undefined} name={name} value={value ?? ''} min="1901-01-01" max={`${lastYear}-12-31`} placeholder={`如 ${example.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`} required={required} onChange={(e) => onChange(e.target.value)} />
         </>
       )}
+      {extra !== undefined && <ZhDate id={`${zid}x`} value={value} extra={extra} />}
     </div>
   );
 }

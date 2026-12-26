@@ -4,7 +4,7 @@ const KIDS = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1990
 const openAll = (page) => page.evaluate(() => document.querySelectorAll('.dj-result details').forEach((d) => { d.open = true; }));
 const done = async (page, settle) => { await page.getByRole('button', { name: '看本命', exact: true }).click(); await settle(page); await openAll(page); };
 const go = (birth, sex, year) => async (page, { settle }) => {
-  if (birth) await page.getByLabel(/^生日（公历/).fill(birth);
+  if (birth) await page.getByLabel('生日', { exact: true }).fill(birth);
   if (year) await page.getByLabel('看哪一年', { exact: true }).fill(year);
   if (sex) await page.getByRole('button', { name: sex, exact: true }).first().click();
   await done(page, settle);

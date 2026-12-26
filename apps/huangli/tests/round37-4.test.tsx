@@ -195,7 +195,7 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
   }, 30000);
   it('出发日是明天：往前只找到今天', async () => {
     const r = await go('2026-12-25'); // 今天 12-24 是平
-    await waitFor(() => expect(head(r)).toMatch(/^12月25日：出行大凶，能改就改到12月24日（平）或/), { timeout: 8000 });
+    await waitFor(() => { expect(head(r)).toMatch(/^12月25日：出行大凶，能改就改到/); expect(r.container.querySelector('.dj-ans')!.textContent).toContain('12月24日（平）'); }, { timeout: 8000 });
     noPast(r, '2026-12-25', '2026-12-24');
   }, 30000);
   it('出发日已经过去：照说当天的结论，不劝改期、不推日子', async () => {
@@ -230,7 +230,7 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
   }, 40000);
   it('出发日离今天不到 8 天，也往前找更好的一天（原来只往后找）', async () => {
     const r = await go('2026-12-27', '09:30', '东南');
-    await waitFor(() => expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到12月24日（平）或12月29日（平）'), { timeout: 8000 });
+    await waitFor(() => { expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到12月24日（平）'); expect(r.container.querySelector('.dj-ans-say')!.textContent).toContain('12月29日（平）也可以。'); }, { timeout: 8000 }); // 大字只写一天
     // 巳时往东南：鹤神、太白、《碧玉经》都没有另说，小标题下面不留空
     const h4 = [...r.container.querySelectorAll('h4')].find((h) => h.textContent === '往东南去')!;
     expect(h4.nextElementSibling!.textContent).toBe('鹤神、太白这天都不在这一边，《碧玉经》也没说忌；巳时往这边，书上没有另外的说法。');

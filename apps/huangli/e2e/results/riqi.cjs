@@ -1,9 +1,9 @@
-/** 古书论日：选一天，点「测算」。平常日、立春（交节）、闰月、范围两头、定了事的那天；「逐字核对」三例的干支、建除是手推的（2000-01-01 戊午起数）。 */
+/** 古书论日：选一天，点「看结果」。平常日、立春（交节）、闰月、范围两头、定了事的那天；「逐字核对」三例的干支、建除是手推的（2000-01-01 戊午起数）。 */
 const { SEED } = require('../screens.cjs');
 const txt = (page) => page.evaluate(() => (document.querySelector('.dj-result')?.textContent ?? '').replace(/[\s\u200b\u2060\ufeff]/g, ''));
 const must = async (page, settle, ...want) => { await settle(page); const t = await txt(page); const miss = want.filter((w) => !t.includes(w.replace(/\s/g, ''))); if (miss.length) throw new Error('结果里没有：' + miss.join('｜')); };
 const openAll = async (page, settle) => { await settle(page); await page.evaluate(() => document.querySelectorAll('.dj-result details').forEach((d) => { d.open = true; })); await settle(page); };
-const day = (d, deep, ...want) => async (page, { settle }) => { if (d) await page.getByLabel('日期（公历）').fill(d); await page.getByRole('button', { name: '测算' }).click(); if (deep) await openAll(page, settle); await must(page, settle, ...want); };
+const day = (d, deep, ...want) => async (page, { settle }) => { if (d) await page.getByLabel('日期（公历）').fill(d); await page.getByRole('button', { name: '看结果' }).click(); if (deep) await openAll(page, settle); await must(page, settle, ...want); };
 module.exports = [
   { name: '结果-古书论日-今天', hash: '#/tuisuan/riqi', ls: SEED.ME, run: day('', false, '12月24日：', '《董公选择日要览》说大吉', '大吉', '这天也是一九第 3 天、满月') },
   // 2026-12-24 壬申日、子月成日、冬月十六：董公、诹吉、宿曜逐字对 docs/sources/data 的原始记录

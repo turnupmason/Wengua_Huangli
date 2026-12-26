@@ -1,6 +1,6 @@
 const { SEED } = require('../screens.cjs');
 const Z = '#/tuisuan/zuoxiang';
-const go = (page) => page.getByRole('button', { name: '测算', exact: true }).click();
+const go = (page) => page.getByRole('button', { name: '看结果', exact: true }).click();
 const face = (page, d) => page.getByRole('group', { name: '大门朝向' }).getByRole('button', { name: d, exact: true }).click();
 const fill = async (page, ev, day, time) => {
   await page.getByLabel('要办的事').selectOption(ev);
