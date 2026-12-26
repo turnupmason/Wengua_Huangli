@@ -9,7 +9,7 @@ const face = async (hash: string, o: Look = {}) => (await see(hash, o)).face.joi
 
 it('红框的「换一天」直接列好日子，「换成这天」点了就换', async () => {
   let got: unknown;
-  const t = await face('#/pick?e=jiechu&m=2027-02&huan=1', { ls: { 'huangli.picked.v1': { jiechu: ['2027-01-01'] } }, act: async (c) => { await tap(/^换成这天$/)(c); got = readPicked().jiechu; } });
+  const t = await face('#/pick?e=jiechu&m=2027-02&huan=1', { ls: { 'huangli.picked.v1': { jiechu: ['2027-01-01'] } }, act: async (c) => { await tap(/^换成 /)(c); got = readPicked().jiechu; } });
   expect(got).toEqual(['2027-02-20']);
   expect(t).toMatch(/已定这天|已定 2月20日/);
 });

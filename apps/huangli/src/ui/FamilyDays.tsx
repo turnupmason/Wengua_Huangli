@@ -6,13 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, occurrences, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
-import { callIcs, callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
+import { callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { isCrisis } from '../domain/qiuzhu';
 import { jiaKept, useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { stays } from '../services/stays';
 import { CalendarButton } from './AddToCalendar';
+import { CallCal } from './CallCal';
 import { useRemote } from './common';
 import { keepDates, monthly, readKept } from '../services/picked';
 import { putAsk, readAsk, sangReady } from '../services/homeLine';
@@ -56,6 +57,14 @@ function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id
   );
 }
 
+/** 打完电话记一行，下次从日历点回来就看得到。只存这台设备，日历里只有链接，不写内容。 */
+const CALL_NOTE = 'huangli.callnote.v1';
+function CallNote() {
+  const [v, setV] = useState(() => { try { return localStorage.getItem(CALL_NOTE) ?? ''; } catch { return ''; } }), [err, setErr] = useState(false);
+  const keep = (x: string) => { setV(x); try { if (x.trim()) localStorage.setItem(CALL_NOTE, x); else localStorage.removeItem(CALL_NOTE); setErr(false); } catch { setErr(true); } };
+  return <div className="home-form is-bare"><label><span>{tidy('说了什么，记一行，下次打之前看得到')}</span><input value={v} maxLength={60} placeholder="如：想吃什么、哪天体检" onChange={(e) => keep(e.target.value)} /></label><small role={err ? 'alert' : undefined}>{tidy(err ? NO_SAVE : '只存在这台设备，不写进日历。')}</small></div>;
+}
+
 /** 人在国外的（32h）：下次给家里打电话是这边哪天几点，点开是国内那时几点、说什么，一点放进手机日历。 */
 function CallRow({ today }: { today: string }) {
   const want = /[?&]call=1/.test(location.hash), [open, setOpen] = useState(want), [off, setOff] = useState(false);
@@ -67,7 +76,7 @@ function CallRow({ today }: { today: string }) {
       <button type="button" className="home-open" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span><b>{tidyUser(`下次给${x.who}打电话`)}</b><span>{tidy(`${callWhen(x)}，${x.birth ? '生日' : x.why}`)}</span></span><span className="home-turn" aria-hidden="true">›</span>
       </button>
-      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'call'} day={x.birth ? undefined : x.on} how="到点说一声" /> : <CalendarButton label="放进手机日历，到点响" name="给家里打电话" days={() => [callIcs(x)]} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div></div>}
+      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'call'} day={x.birth ? undefined : x.on} how="到点说一声" /> : <CallCal key={x.on} x={x} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div><CallNote /></div>}
     </li></ul>
   );
 }

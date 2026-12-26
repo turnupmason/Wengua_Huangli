@@ -79,9 +79,9 @@ export function ForMe({ date, member = false, ask = false, lost, onClose, onDay,
   const ta = !!useTa(), Ta = TaChunk.useChunk(ta && (near || taCal)).Component;
   const had = useRef(''); // 这天摆过四格的：改了资料重算时，下面的照旧摆着
   if (askSide(jia)) return <AskSide />;
-  if (!me) return ask ? <AskBirth onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} lost={lost} /> : doneDates(today).length > 0 ? <AskDaily plain /> : null;
-  if (me.birth > date) return null;
   const day = date === today ? '今天' : date === tm ? '明天' : '这天';
+  if (!me) return ask ? <AskBirth day={day} onDone={() => { fresh = true; tell(); onClose?.(); }} onClose={onClose} lost={lost} /> : doneDates(today).length > 0 ? <AskDaily plain /> : null;
+  if (me.birth > date) return null;
   const f = days?.find((x) => x.date === date);
   if (f) had.current = date;
   // 四件全缓的、刚填完生日的，说最近哪天顺（L04-4、L05-12、L06-5、L02-2）
@@ -133,7 +133,7 @@ function AskSide() {
     </section>
   );
 }
-export function AskBirth({ onDone, onClose, lost }: { onDone: () => void; onClose?: () => void; lost?: boolean }) {
+export function AskBirth({ day = '今天', onDone, onClose, lost }: { /** 看的是哪天：翻到明天就问明天（32i-8） */ day?: string; onDone: () => void; onClose?: () => void; lost?: boolean }) {
   const [jia, save] = useJia();
   const [birth, setBirth] = useState(''), [bd, setBd] = useState<{ bd?: Bd }>({});
   const single = jia.single ?? !(jia.kids?.length || jia.engaged);
@@ -141,13 +141,13 @@ export function AskBirth({ onDone, onClose, lost }: { onDone: () => void; onClos
   const ok = ISO.test(birth) && birth >= '1901-01-01' && birth <= nowClock().day && (single || !!self);
   const put = () => { save(single ? { ...jia, single, birth, ...bd } : { ...jia, self, ...(self === '女' ? { nvBirth: birth, ...(bd.bd ? { nvBd: bd.bd } : {}) } : { birth, ...bd }) }); onDone(); };
   return (
-    <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label="今天对你">
-      <div className="fm-head"><b>今天对你</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
+    <section ref={(el) => { if (el && onClose && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } } /* 点「填生日」打开的，读屏停到这里（r29-新3） */} tabIndex={-1} className="leaf-extra leaf-foryou" aria-label={`${day}对你`}>
+      <div className="fm-head"><b>{day}对你</b>{onClose && <button type="button" onClick={onClose}>收起</button>}</div>
         <form className="fm-ask" onSubmit={(e) => { e.preventDefault(); if (ok) put(); }}>
           {lost && <LostSay />}
           {!single && !jia.self && <div className="fm-side" role="group" aria-label="你是哪一位">{realNames(jia).map((n, i) => { const x = i ? '女' : '男'; return <button key={x} type="button" aria-pressed={self === x} onClick={() => setSelf(x)}>我是{n}</button>; })}</div>}
           <BirthInput label="你的生日" value={birth || undefined} bd={bd.bd} onChange={(v, l) => { setBirth(v); setBd(byLunar(v, l)); }} example="1998-03-15" />
-          <button type="submit" disabled={!ok}>看今天对你</button>
+          <button type="submit" disabled={!ok}>看{day}对你</button>
           <p>{tidy(`${stays('home', '生日')}，这里不发给服务器。`)}</p>
           {!lost && <LostSay />}
         </form>
@@ -171,11 +171,11 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
   const said = new Set(best?.items.filter((x) => x.word === '顺').map((x) => ({ ren: '约人', shi: '', qian: '买东西', men: '' })[x.kind]));
   // 头一个合适的，后面有更好的一起说；和「今天和 TA」、提醒同一处（services/meet.ts）
   const meet = met.dataKey === key && !(homeNow(today).sad?.(today) && met.data?.name === '约人') /* 过世一百天以内，不劝约人（D-0047 第 155 条） */ ? met.data?.days.find((d) => d > today) : undefined, better = met.data?.best.find((d) => d > today); // 自己有事的那天 meetOf 已经去掉，和「今天和 TA」「这一周」同一份（05h-4）
-  const week = !days || homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
+  const week = !days || homeNow(today).yue?.(today) || (!met.data && !met.error) ? '' : weekLine([...(meet ? [{ name: met.data!.name === '约人' && days.find((x) => x.date === meet)?.items.find((x) => x.kind === 'ren')?.word !== '顺' ? '请客' /* 那天「和人」写着照常、是黄历宜请客才挑它的：照说请客（31i-4） */ : met.data!.name, date: meet, ...(better && better > meet && !met.data!.best.includes(meet) ? { best: better } : {}) }] : []), ...weekPicks(days.slice(1).filter((x) => !busyOn(today, x.date))).filter((x) => x.name !== '理发'), ...weekPicks(days.slice(1).filter((x) => !noLittle(today, x.date, 'titou'))).filter((x) => x.name === '理发') /* 理发和上面小格、理发页同一天（31d-1） */].filter((x) => !said.has(x.name) && (x.name !== '理发' || !(cut.rest || cut.next || homeNow(today).sad?.(today) /* 做七没完不推理发（N26-2） */))), today);
   return (
     <div className="fm-ahead go-rows">
       {/* 「明天对你」「往后几天」「往后 30 天」「这一周」四行都是往后看，并成这一行（r31h-2、1.33）；没算好先只写行头 */}
-      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}><b>往后几天</b><span>{week || failed || met.data || met.error ? withGo(week || '哪天顺') : <span className="go" aria-hidden="true"> ›</span>}</span></button>
+      <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}><b>往后几天</b><span>{week || failed || met.data || met.error ? withGo((week || '哪天顺').replace(/(最近|更好的|上班日) (?=\d)/g, '$1\u00a0')) /* 「最近 23日」不从中间折（排版-c） */ : <span className="go" aria-hidden="true"> ›</span>}</span></button>
       {open && <a href="#/zhou">{withGo('这一周怎么安排')}</a>}
       {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}
     </div>

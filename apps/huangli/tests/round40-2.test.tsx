@@ -79,11 +79,11 @@ describe('考试写得上是哪一门（L01h-1）', () => {
   });
   it('定了几门，换一天只换那一门；没说换哪门的只给「再加一天」', async () => {
     let got: unknown;
-    const t = await face('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: THREE, act: run(tap(/^换一天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-14"]')!); }, (c) => expect((c.querySelector('.pick-name input') as HTMLInputElement).value).toBe('英语'), tap(/^换成这天$/), () => { got = [readPicked().kaoshi, comingDates('').map((x) => x.name)]; }) });
+    const t = await face('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: THREE, act: run(tap(/^换一天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-14"]')!); }, (c) => expect((c.querySelector('.pick-name input') as HTMLInputElement).value).toBe('英语'), tap(/^换成 /), () => { got = [readPicked().kaoshi, comingDates('').map((x) => x.name)]; }) });
     expect(got).toEqual([['2027-01-06', '2027-01-11', '2027-01-14'], ['高数考试', '概率考试', '英语考试']]);
     expect(t).toMatch(/英语考试已定 1月14日/);
     const u = await face('#/pick?e=kaoshi&m=2027-01&d=2027-01-20', { ls: THREE });
-    expect(u).toMatch(/再加一天/); expect(u).not.toMatch(/换成这天/);
+    expect(u).toMatch(/再加一天/); expect(u).not.toMatch(/换成 \d/);
   });
 });
 

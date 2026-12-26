@@ -117,7 +117,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
             </li>
           ))}{picks.filter((x) => !inShop.has(x.key)).map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
-              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yearOf(x.date, today)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{`${yearOf(x.date, today)}${rowDate(x.date)}`}</small><small>{/* 还有几天单占一行：明年的日子长，排一行把按钮挤到下面去（34i-8） */}{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
               {acts(x)}
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}
@@ -214,7 +214,7 @@ function Follows({ today }: { today: string }) {
     {reno && <div className="next-thing"><RenoLine x={reno} today={today} /></div>}
     {xs.length > 0 && <ul className="home-rows">{xs.map((x) => (
       <li key={x.key} data-at={x.date}>
-        <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidyUser(`${yearOf(x.date, today)}${rowDate(x.date)}，${leftDays(x.date, today)}`)}</small><small>{tidyUser(x.note)}</small></a>
+        <a href={`#/today?d=${x.date}`}><b>{tidyUser(x.name)}</b><small>{tidyUser(`${yearOf(x.date, today)}${rowDate(x.date)}`)}</small><small>{tidyUser(leftDays(x.date, today))}</small><small>{tidyUser(x.note)}</small></a>
         <span className="mine-acts"><button type="button" aria-expanded={at === x.key} aria-label={`改${x.name}的日子`} onClick={() => { setAt(at === x.key ? '' : x.key); setOn(x.date); }}>改日子</button><button type="button" aria-label={dropLabel(x.name, x.date, today)} onClick={() => putFollow(x.key, 'x')}>去掉</button></span>
         {at === x.key && <div className="home-form"><label><span>{tidyUser(`${x.name}是哪天`)}</span><DateBox type="date" min={today} value={on} onChange={(e) => setOn(e.target.value)} /></label>
           <div className="home-acts"><button type="button" className="is-main" disabled={!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < today} onClick={() => { if (putFollow(x.key, on)) setAt(''); }}>改好了</button></div></div>}
@@ -254,15 +254,17 @@ function DoneCard({ today }: { today: string }) {
   useEffect(() => { if (car.on && car.wd && !car.from) putDrive({ from: run.from ?? today }); }, [car, run.from, today]); // 没有起点的旧存档：补一次
   const xs = doneDates(today).filter((x) => !(x.event === 'chuxing' && run.n > 0 /* 一趟都还没数进去的，单独登记的照旧单列 */ && run.from && x.date >= run.from && driveDay(x.date, car)));
   const [all, setAll] = useState(false);
-  const [ask, setAsk] = useState(''), [sheet, setSheet] = useState('');
-  const box = useRef<HTMLElement>(null);
+  // 「付款是哪天？记一下」点进来的，那张表直接打开、停在表上（31i-2）
+  const [jot] = useState(() => (/[?&]jot=1/.test(location.hash) ? xs.find((x) => daysTo(today, x.date) <= 60 && nextDays(x.name, x.event, today).some((v) => v.what === '付款'))?.key : undefined));
+  const [ask, setAsk] = useState(jot ?? ''), [sheet, setSheet] = useState('');
+  const box = useRef<HTMLElement & HTMLLIElement>(null);
   useEffect(() => { if (/[?&]done=1/.test(location.hash)) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
   if (!xs.length && !run.n && !wait) return null;
   return (
-    <section ref={box} className="remind-card">
+    <section ref={jot ? undefined : box} className="remind-card">
       <h2>办过的事</h2>
       <ul className="home-rows">{run.n > 0 && run.last ? <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li> : wait && <li><a href="#/tixing?to=drive"><b>出车</b><small>{tidy(`从 ${rowDate(run.from ?? today)}记起，跑完一趟记一趟`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
-        <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
+        <li key={x.key} ref={x.key === jot ? box : undefined} className={x.sang ? 'is-sang' : undefined}>
           {/* 点开是这件事自己的单子，不再跳到那天的黄历（D-0047 第 132 条） */}
           <a href={`#/today?d=${x.date}`} role="button" aria-expanded={sheet === x.key} onClick={(e) => { e.preventDefault(); setSheet(sheet === x.key ? '' : x.key); }}><b>{tidyUser(x.name)}<span aria-hidden="true"> {sheet === x.key ? '▴' : '▾'}</span></b><small>{tidy(`${yearOf(x.date, today)}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
           <span className="mine-acts"><button type="button" aria-label={dropLabel(x.name, x.date, today)} onClick={x.drop}>去掉</button></span>

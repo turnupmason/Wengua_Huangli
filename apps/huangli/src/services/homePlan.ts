@@ -114,7 +114,7 @@ export const callWhen = (x: Call) => `${mdOf(x.on)}（${weekOf(x.on)}）${x.cloc
 /** 点开看到的：国内那时几点、说什么。 */
 export const callSay = (x: Call) => `${x.there.includes(x.why) ? '' : `${mdOf(x.date)}是${x.why}。`}${x.there}。${x.ask}`;
 /** 放进手机日历的那一条：到这边该打的钟点响。 */
-export const callIcs = (x: Call): IcsDay => ({ title: `给${x.who}打电话：${x.birth ? x.why.replace(`${x.who}的`, '') : x.why}`, date: x.on, at: [Math.ceil(x.at), Math.ceil(x.at) + 1], every: '晚上' /* 到点就响，不提前 */, note: `${x.clock}打。${callSay(x)}`, url: `${shareBase()}#/wode?call=1&from=cal` });
+export const callIcs = (x: Call): IcsDay => { const title = `给${x.who}打电话：${x.birth ? x.why.replace(`${x.who}的`, '') : x.why}`; return { title, date: x.on, mark: `历|${title}|${x.on}`, at: [Math.ceil(x.at), Math.ceil(x.at) + 1], every: '晚上' /* 到点就响，不提前 */, note: `${x.clock}打。${callSay(x)}`, url: `${shareBase()}#/wode?call=1&from=cal` }; };
 const KID: Record<string, string> = { 满月: '老习俗：满月剃胎头、请满月酒，日子可以另挑', 百日: '拍张百日照，和家里人吃顿饭', 周岁: '老习俗抓周：摆上书、笔、算盘，看孩子先抓哪样' };
 /** 公历生日和周岁是同一天，只说周岁。 */
 export const isZhousui = (kids: HomeDay[], x: { date: string; title: string }) => kids.some((k) => k.date === x.date && k.title.slice(0, -2) === x.title.replace(/的(农历)?生日$/, ''));
@@ -397,7 +397,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   // 考完、入职第二天：成绩哪天出、哪天发工资（N07-C）
   if (r.picked) for (const x of past(today, ASK_DAYS)) if (nextUp(x) && x.event !== 'qiyue' && !dark(x)) out.push({ rank: 1, at: `${plus(x.date, 1)}T10:00`, title: nextSay(x), body: '点开记下，到那天说一声。', hash: ASK_HASH });
   // 签完一个星期，付款哪天还没记的，说一次就好（r31-30-1：首页问到第七天就收了，手机一声不响）
-  if (r.picked) for (const x of past(today, 7)) if (x.event && !dark(x) && !x.guest && readAsk()[`${x.name}|${x.date}`] !== 'x' && nextDays(x.name, x.event, today).some((v) => v.what === '付款')) out.push({ rank: 1, at: `${plus(x.date, 7)}T10:00`, title: '付款是哪天？记一下，到时叫你', body: `${mdOf(x.date)}${doneWord(x.name, x.event)}。点开就能记；已经付过的不用管。`, hash: '#/wode?done=1' });
+  if (r.picked) for (const x of past(today, 7)) if (x.event && !dark(x) && !x.guest && readAsk()[`${x.name}|${x.date}`] !== 'x' && nextDays(x.name, x.event, today).some((v) => v.what === '付款')) out.push({ rank: 1, at: `${plus(x.date, 7)}T10:00`, title: '付款是哪天？记一下，到时叫你', body: `${mdOf(x.date)}${doneWord(x.name, x.event)}。点开就能记；已经付过的不用管。`, hash: '#/wode?done=1&jot=1' });
   // 定了请客的，满月、百日、周岁正日子也说一声（N27-3：百日宴定在后面，百日那天一个字没提）；开了「家里的日子」的，那边会说
   if (r.picked && !r.birth) for (const x of openDates(today)) { const f = feastOf(x); if (f && f.date > today) out.push({ rank: 0, at: `${f.date}T08:00`, title: `今天宝宝${f.name}`, body: `恭喜。${KID[f.name]}。`, hash: `${FAMILY_HASH}?d=${f.date}` }); }
   // 剃完胎头到百日，中间两个多月没一句（r23-A）：百日前四周说订桌的事；定了百日宴的不说
@@ -474,6 +474,6 @@ export async function familyIcs(list: FamilyDay[], today: string, years = 5): Pr
   const bad = yanBad();
   return list.map((x) => (x.name === '你' ? { ...x, name: '我' } : x)).flatMap((x) => [...zuoqiAhead(x, today), ...occurrences(x, today, years)].map((o): IcsDay => {
     const early = x.kind === 'birth' ? weekendBefore(o.date, today, zhiOf(x), bad) : undefined;
-    return { title: o.title, date: o.date, note: [o.lunar && `农历${o.lunar}`, o.note, early?.say, ...(x.kind === 'birth' && x.near && o.n === 1 ? [KID.周岁] /* r23f-5 */ : careOf({ title: o.title, note: o.note, sang: x.kind === 'ji', birth: x.kind === 'birth', near: x.near, child: isChild(x, o.n), date: o.date }))].filter(Boolean).join('。'), url: `${shareBase()}#/today?d=${o.date}&n=${encodeURIComponent(o.title)}&yr=1&from=cal` /* 清掉以后点回来认得是谁的日子（32d-2），记回去还是每年来（32h-2） */, ahead: gap(o.date, tellOn(o.date, early)) };
+    return { title: o.title, date: o.date, note: [o.lunar && `农历${o.lunar}`, o.note, early?.say, ...(x.kind === 'birth' && x.near && o.n === 1 ? [KID.周岁] /* r23f-5 */ : careOf({ title: o.title, note: o.note, sang: x.kind === 'ji', birth: x.kind === 'birth', near: x.near, child: isChild(x, o.n), date: o.date }))].filter(Boolean).join('。'), url: `${shareBase()}#/today?d=${o.date}&n=${encodeURIComponent(o.title)}&yr=1&from=cal` /* 清掉以后点回来认得是谁的日子（32d-2），记回去还是每年来（32h-2） */, ahead: gap(o.date, tellOn(o.date, early, x.lead)) };
   })).sort((a, b) => a.date.localeCompare(b.date));
 }

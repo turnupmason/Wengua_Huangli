@@ -108,6 +108,10 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
   .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none):has(> .is-ji) { grid-template-columns: minmax(0, 1fr); }
   .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-yi { padding-bottom: 8px; }
   .app .today-page .leaf-yiji.leaf-yiji:has(> .is-yi .none) > .is-ji { border-left: 0; border-top: 1px solid var(--rule); }
+  /* 宜只有几件、忌一长串的也上下排，两样都排两列（排版-d） */
+  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) { grid-template-columns: minmax(0, 1fr); }
+  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) > .is-ji { padding-left: 16px; border-left: 0; border-top: 1px solid var(--rule); }
+  .app .today-page .leaf-yiji.leaf-yiji:has(> .is-few ~ .is-many) > :is(.is-yi, .is-ji) ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 宜、忌只有一两件时，「展开」不压住印章（r16-11、r39-4） */
 .app .today-page .leaf-yiji ul { min-height: 38px; align-content: start; }
@@ -132,6 +136,8 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 /* 昨天问的准不准（r39-2）：一行高，问的话最多两行小字 */
 .app .today-page .today-ask-back { position: relative; display: flex; flex-wrap: wrap; align-items: center; min-height: 46px; padding: 0 44px 0 16px; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo); }
 .app .today-ask-back > p { flex: 1 1 100%; margin: 6px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.app .today-page .today-own > .today-ask-back { padding: 0 28px 0 0; } /* 卡里已经留了边，不再缩进一截（32h-11） */
+.app .today-own > .today-ask-back > .today-ask-x { right: -16px; }
 .app .today-ask-back a { color: var(--mo); }
 .app .today-ask-back > .shun-btns { padding: 8px 0 10px; }
 .app .today-ask-back > .today-ask-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--mo-3); font: var(--fs-md) var(--sn); cursor: pointer; }

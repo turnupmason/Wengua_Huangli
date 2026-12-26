@@ -135,7 +135,8 @@ export function endedHours(date: string, hours: { zhi: string }[]): Set<string> 
 export const endedBy = (h: number) => new Set([...'丑寅卯辰巳午未申酉戌亥'].filter((_, i) => 2 * i + 3 <= h));
 /** 今天的好钟点过了时，接在「可以办，但」后面；没过的照旧说只有几点能用。 */
 /** 理发只有清早能用的，定之前就说清店没开门怎么办（r02f-3：先说只有 7–9 点，定了又说按店里开门去）。 */
-export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : only))(nowClock());
+export const onlyNow = (ev: string, d: { date?: string; till?: number }, only: string) => ((n) => (d.date === n.day && goneToday(ev, d, n.h) ? GONE : ev === 'titou' && /–[79] 点能用$/.test(only) && !/、/.test(only) ? `${only}，店没开门的按开门时间去` : OFFICE.has(ev) && /^只有 .+点能用$/.test(only) && [...only.matchAll(/(\d+)(?::\d+)?–(\d+)/g)].every(([, a, b]) => +b <= 9 || +a >= 17) ? `${only}，${offHours(ev)}` /* 定了又换一个说法（34i-5） */ : only))(nowClock());
+const offHours = (ev: string) => `上班时间没有好钟点，照约好的${ev === 'shangren' ? '报到' : ev === 'qiyue' ? '签' : '办'}就行`;
 /** 理发只剩清早能剪的：店多半没开门，首句、提醒、小组件都不拿它打头；宜栏和理发页照写几点（N09f-3）。 */
 export const cutEarly = (ev: string, t: { only?: string; till?: number }) => ev === 'titou' && !!t.only && !!t.till && t.till <= 9;
 export const GONE = '今天的好钟点过了';
@@ -164,7 +165,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
     const [am, pm] = ['辰', '午未'].map((z) => bs.find((h) => z.includes(h.zhi))?.range);
     return { t: '', say: am || pm ? `上午考${am ? `就 ${am}出门` : '的照常走'}，下午考${pm ? `就 ${pm}出门` : '的照常走'}` : '' };
   }
-  if (best && OFFICE.has(ev) && !'巳午未申'.includes(best.zhi)) return { t: '', say: `上班时间没有好钟点，照约好的${ev === 'shangren' ? '报到' : ev === 'qiyue' ? '签' : '办'}就行` };
+  if (best && OFFICE.has(ev) && !'巳午未申'.includes(best.zhi)) return { t: '', say: offHours(ev) };
   // 提车、签约这类白天办的，好钟点只在傍晚、夜里，就不叫人挑它（N02-11）
   if (best && ev !== 'chuxing' && SOON_EV.has(ev) && /傍晚|夜|晚|凌晨/.test(hourLabel(best))) return { t: '', say: '钟点照约好的，能挑再挑' /* 上面说「挑个好时辰」，这里别成了两个主意（r29-新5）； 钟点别人定的，没有好的就不提（N20-8） */ };
   if (best && win.includes('|') && EVE_ONLY(win, best)) return { t: '', say: `白天没有好钟点，照常白天${ev === 'banjia' ? '搬' : ev === 'zhuangxiu' ? '开工' : '去'}就行` }; // N24-2、N23-5

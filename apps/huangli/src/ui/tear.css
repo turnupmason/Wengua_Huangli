@@ -1,0 +1,14 @@
+/* 「撕历」小样：颜色照小组件（Almanac.swift 的 band、leaf、onSeal），深色里也照深色那一套。字号不跟系统放大，是一张画。 */
+.tear { flex: none; display: grid; grid-template-rows: 15px 1fr 20px; box-sizing: border-box; width: 84px; height: 84px; overflow: hidden; border: 1px solid var(--rule-2); border-radius: 14px; background: var(--leaf); color: var(--mo); font: 600 9px / 1 var(--hd); text-align: center; }
+.tear > b { padding-top: 4px; box-sizing: border-box; background: radial-gradient(circle, rgba(255, 250, 240, 0.6) 0.8px, transparent 1px) 0 1px / 7px 3px repeat-x, #1d2c28; color: #fffaf0; font-size: 8px; }
+.tear > span { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
+.tear > span > span { display: grid; justify-self: end; color: var(--mo-2); font-size: 8px; line-height: 1.15; }
+.tear > span > strong + span { justify-self: start; }
+.tear i { font-style: normal; }
+.tear strong { font: 900 34px / 1 var(--hd); font-variant-numeric: lining-nums; }
+.tear > em { display: flex; justify-content: center; gap: 4px; font-style: normal; }
+.tear > em > i { width: 13px; height: 13px; border-radius: 3px; background: var(--ji); color: var(--leaf); font-size: 8px; line-height: 13px; }
+.tear > em > i:last-child { background: var(--xiong); }
+.app .tear-go { display: flex; align-items: center; gap: 14px; width: fit-content; max-width: 100%; min-height: 44px; color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); text-decoration: none; }
+.app .tear-go > span:last-child { min-width: 0; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 900px) { .pick-fixed .next-thing > .tear-go { flex-basis: 100%; } }

@@ -6,7 +6,7 @@
 .app .leaf-foryou > .fm-head > button::after { content: ''; position: absolute; inset: -16px -12px -8px; }
 .app .leaf-foryou > .fm-head > button { z-index: 1; }
 .app .fm-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; } /* 每格自己画上边线，中间不留缝，线才是一整条 */
-.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 4px 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
+.app .fm-four > * { display: block; min-width: 0; height: 3rem; margin: 0; padding: 0 6px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: inherit; font: var(--fs-xs)/1.4 var(--sn); text-align: left; cursor: pointer; }
 .app .fm-four > * > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mo-2); }
 @media (max-width: 359px) { .fm-head:has(> button) > small > span { display: none; } html .app.app .fm-four > * { display: flex; flex-direction: column; height: auto; min-height: 3rem; padding-bottom: 6px; } .app .fm-four > * > span { white-space: normal; } } /* 窄屏折成两行，不把最后两个字省成「…」；高跟着字走，第二行不压到下一格 */
 .app .fm-four > * > span:first-child { color: var(--mo); font-size: var(--fs-sm); font-weight: 600; }

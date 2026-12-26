@@ -16,6 +16,8 @@ import type { Jia } from './jia';
 import { pickDefaults } from './pickArgs';
 
 /** 过年安排放过手机日历了没有（按哪一年的春节记）。 */
+/** 开店开厂、家里那张「一年到头」的除夕、尾牙提前几天说：两处放的是同一条，后放的不能把提前那几声抹掉。 */
+export const ROUND_AHEAD: Record<string, number> = { chuxi: 21, weiya: 14 };
 export const nianPut = (g: Pick<Guonian, 'spring'>) => readAsk()['历年'] === g.spring.slice(0, 4);
 /**
  * 过年安排放进手机日历的几条。点回来停在那一件上（k）。除夕前 35 天先说一声，头一声不用等到腊八（N34）。
@@ -28,7 +30,7 @@ export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Recor
   return [
     ...(!weekly && far > today && !mournYear(far, 100) ? [{ title: `离除夕还有 ${gap(g.eve, far)} 天`, date: far, morning: true, note: eveFar(!nianLocal()), url: url('far') }] : []),
     ...jobs.map((x): IcsDay => ({ ...x, morning: true, url: url('week') })),
-    ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: [rowSay(s, hours[s.date], eveHome(s.date)), book(s)].filter(Boolean).join('\n'), url: url(s.key), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
+    ...rows.map((s): IcsDay => ({ title: s.name, date: s.date, note: [rowSay(s, hours[s.date], eveHome(s.date)), book(s)].filter(Boolean).join('\n'), url: url(s.key), mark: `历|${s.name}|${s.date}`, ...(readAsk()[`历|${s.name}|${s.date}`] && gap(s.date, today) > ROUND_AHEAD[s.key] ? { ahead: ROUND_AHEAD[s.key] } : {}), ...(said?.eve && s.date <= said.to ? { quiet: true } : {}) })),
   ];
 }
 export const BEFORE: [EventId, string][] = [['titou', '理发'], ['banjia', '搬家'], ['chuxing', '出远门']];

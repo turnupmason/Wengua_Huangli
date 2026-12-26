@@ -40,7 +40,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
       <ul>{xs.map((s) => (
         <li key={s.name} data-at={s.date} className={s.done || past(s) ? 'is-done' : undefined}>
           <span><b>{tidy(s.name)}</b><small role={s.done ? 'status' : undefined}>{tidy(say(s))}</small></span>
-          {past(s) ? null : s.hash ? !(said[0] === s.name && !s.set) && <a href={`${from(s)}${s.late ? '&huan=1' /* 直接列好日子，带「换成这天」（N24） */ : ''}`} aria-label={`${s.late ? '换一天' : s.set ? '看' : '去挑'}${s.name}`}>{s.late ? '换一天' : s.set ? '去看' : '去挑'}<span className="go" aria-hidden="true"> ›</span></a>
+          {past(s) ? null : s.hash ? !(said[0] === s.name && !s.set) && <a href={`${from(s)}${s.late ? `&huan=${s.date}` /* 直接列好日子，带「换成」哪天的钮（N24） */ : ''}`} aria-label={`${s.late ? '换一天' : s.set ? '看' : '去挑'}${s.name}`}>{s.late ? '换一天' : s.set ? '去看' : '去挑'}<span className="go" aria-hidden="true"> ›</span></a>
             : s.date >= plus(today, -7) && <button type="button" className="is-quiet" aria-expanded={at === s.key} aria-label={`改${s.name}的日子`} onClick={() => { setAt(at === s.key ? '' : s.key!); setOn(s.date < today ? today : s.date); }}>改日子</button>}
           {said[0] === s.name && !s.done && <p role="status">{tidy(said[1])}</p>}
           {left === s.name && said[0] !== s.name && <div className="home-acts"><button type="button" className="is-quiet" onClick={() => tell(s, renoStop(x), '好，不再提。要挑的时候，去「选日子」。')}>不用挑了</button></div>}
