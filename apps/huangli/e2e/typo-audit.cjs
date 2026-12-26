@@ -9,11 +9,7 @@ const { webkit } = require('playwright'); const fs = require('fs'); const { STAT
 // 规矩：字号、字重、行距、圆角、按钮输入框只许这几种（月历格、印章、大日期、底栏在 measure 里已经不算）
 const ALLOW = {
   fs: /^(13|14|15|17) 黑$|^(15|17|20|24) 宋$/, fw: /^(400|600) [黑宋]$|^900 /, lh: /×1\.[0234568]0$/, radius: /^(4|10|12|16|99)$/,
-<<<<<<< HEAD
-  btn: /^输入 400 16 圆10 高4[48]$|^(实底|浅底) (400|600) 15 圆10 高54$|^(浅底|只框) 600 15 圆10 高60$|^浅底 600 17 圆10 高52$|^只框 600 15 圆10 高48$|^(实底|浅底|只框|只字) (400|600) 15 圆10 高44$|^实底 600 17 圆10 高52$|^只框 600 17 圆10 高52$|^实底 600 15 圆10 高48$|^只[字框] 400 14 圆10 高34$|^只框 400 14 圆4 高26$|^浅底 400 15 圆12 高5[02]$|^浅底 600 15 圆10 高46$|^浅底 400 14 圆4 高24$/, // 只框 52：主按钮还不能点时不填色（「发给家人」没选人）；输入高 44：月历卡里「哪天考」那格，和旁边的钮齐；高 54：两行的钮（我家九宫格「这个月」）；高 60：定过日子的常看几件（「理发 1月11日 定了」日期和「定了」各一行）；浅底、只框 17：还不能点的「定稿」（虚线空框）；只框 48：「急救 120」。最后一种：句子里的等级小标签（.leaf-yi-tier），跟着那行字走
-=======
   btn: /^输入 400 16 圆10 高4[48]$|^(实底|浅底) (400|600) 15 圆10 高54$|^(浅底|只框) 600 15 圆10 高60$|^(浅底|只框) 600 17 圆10 高52$|^只框 600 15 圆10 高48$|^(实底|浅底|只框|只字) (400|600) 15 圆10 高44$|^实底 600 17 圆10 高52$|^实底 600 15 圆10 高48$|^只[字框] 400 14 圆10 高34$|^只框 400 14 圆4 高(26|32)$|^浅底 400 15 圆12 高5[02]$|^浅底 600 15 圆10 高46$|^浅底 400 14 圆4 高24$/, // 输入高 44：月历卡里「哪天考」那格，和旁边的钮齐；高 54：两行的钮（我家九宫格「这个月」）；高 60：定过日子的常看几件（「理发 1月11日 定了」日期和「定了」各一行）；浅底、只框 17：还不能点的「定稿」（虚线空框）；只框 48：「急救 120」；圆 4 高 32：典籍吉日表里一格格的干支。最后一种：句子里的等级小标签（.leaf-yi-tier），跟着那行字走
->>>>>>> claude/r11-he
 };
 const NAME = { fs: '字号', fw: '字重', lh: '折行的字块行距', radius: '圆角', btn: '按钮输入框' };
 // 360 宽以下：事项格子、「今天」「看周六」按钮字收到 14（15 放不下三个一排），高仍 44；今日总评那句矮屏也收到 14（第六轮 H-01，四样留在第一屏）
@@ -49,11 +45,7 @@ const measure = () => {
     const box = c.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none' && parseFloat(c.borderLeftWidth) > 0;
     if (box && r.width > 40 && parseFloat(c.borderTopLeftRadius) > 0 && !el.closest('.alm-grid') /* 今天那个圆圈，放大后超过 40 */) add(out.radius, String(Math.min(R(parseFloat(c.borderTopLeftRadius)), 99)), el);
     if (box && r.width > innerWidth * 0.7 && parseFloat(c.borderTopLeftRadius) >= 10) add(out.pad, `左${R(parseFloat(c.paddingLeft))} 上${R(parseFloat(c.paddingTop))}`, el);
-<<<<<<< HEAD
-    if (!slides(el) && el.scrollWidth > el.clientWidth + 2 && /hidden|clip/.test(c.overflowX) && el.textContent.trim()) { /* 伸出去的要是看得见的字、块；把点按区撑大的 ::after 不算（今日卡超大字报过「多出 3」，图上什么也没少） */ const g = document.createRange(), edge = r.right - parseFloat(c.borderRightWidth) + 1, who = [...el.querySelectorAll('*')].find((x) => { if (!x.checkVisibility() || x.closest('.sr') || !x.textContent.trim()) return false; if (x.getBoundingClientRect().right > edge) return true; g.selectNodeContents(x); return [...g.getClientRects()].some((q) => q.width > 0 && q.right > edge); }); g.selectNodeContents(el); if (who || [...g.getClientRects()].some((q) => q.width > 0 && q.right > edge)) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 多出 ${el.scrollWidth - el.clientWidth}${who ? `（${path(who)}）` : ''}`); }
-=======
-    if (!slides(el) && !el.matches('.dj-reading > span') /* 典籍阅读条上的小节名：定好一行，放不下写「…」 */ && el.scrollWidth > el.clientWidth + 2 && /hidden|clip/.test(c.overflowX) && el.textContent.trim()) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 多出 ${el.scrollWidth - el.clientWidth}`);
->>>>>>> claude/r11-he
+    if (!slides(el) && !el.matches('.dj-reading > span') /* 典籍阅读条上的小节名：定好一行，放不下写「…」 */ && el.scrollWidth > el.clientWidth + 2 && /hidden|clip/.test(c.overflowX) && el.textContent.trim()) { /* 伸出去的要是看得见的字、块；把点按区撑大的 ::after 不算（今日卡超大字报过「多出 3」，图上什么也没少） */ const g = document.createRange(), edge = r.right - parseFloat(c.borderRightWidth) + 1, who = [...el.querySelectorAll('*')].find((x) => { if (!x.checkVisibility() || x.closest('.sr') || !x.textContent.trim()) return false; if (x.getBoundingClientRect().right > edge) return true; g.selectNodeContents(x); return [...g.getClientRects()].some((q) => q.width > 0 && q.right > edge); }); g.selectNodeContents(el); if (who || [...g.getClientRects()].some((q) => q.width > 0 && q.right > edge)) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 多出 ${el.scrollWidth - el.clientWidth}${who ? `（${path(who)}）` : ''}`); }
     if (!slides(el) && r.right > innerWidth + 1 && r.width < innerWidth && el.textContent.trim() && !el.children.length) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 出屏 ${Math.round(r.right - innerWidth)}`);
     // 小标签、按钮里的字压在框边上（缩进会从外面那层传进来，2026-12-24 书单「有原文」）
     if (box && parseFloat(c.borderTopLeftRadius) > 0 && r.height < 60 && !slides(el)) for (const t of el.childNodes) { if (t.nodeType !== 3 || !t.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = [...g.getClientRects()].filter((x) => x.width > 2), L = Math.min(...q.map((x) => x.left)) - r.left, E = r.right - Math.max(...q.map((x) => x.right)); if (q.length && (L < 1 || E < 1)) { out.clip.push(`${path(el)} «${t.data.trim().slice(0, 24)}» 字压到框边（左 ${R(L)} 右 ${R(E)}）`); break; } }
