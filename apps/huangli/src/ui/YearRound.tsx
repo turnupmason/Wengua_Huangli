@@ -13,7 +13,7 @@ import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { land } from './stay';
 import { copyWords } from './dianji/toolShare';
-import { tidy, tidyUser, withGo } from './tidy';
+import { tidy, tidyUser, withGo, toldAs } from './tidy';
 
 const NAMES: [Round, string][] = [['home', '家里用'], ['shop', '开店开厂']];
 export function YearRound() {
@@ -41,14 +41,14 @@ export function YearRound() {
       <div className="home-acts" role="group" aria-label="给谁用">{NAMES.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => pick(k)}>{t}</button>)}</div>
       {kind && <>
         <ul className="home-rows">{rows.slice(0, all ? undefined : 3).map((r) => (
-          <li key={r.key}><a href={r.hash}><b>{tidyUser(r.name)}</b><small>{r.date ? tidyUser(`${dayOf(r.date, today)} ${weekOf(r.date)}，${((n) => (n > r.ahead ? `提前 ${r.ahead} 天说一声` : n > 1 ? `还有 ${n} 天，现在就备` : '前一晚说一声'))(gap(r.date, today))}`) : withGo('还没定，去挑')}</small><small>{tidyUser(r.prep)}</small></a></li>
+          <li key={r.key}><a href={r.hash}><b>{tidyUser(r.name)}</b><small>{r.date ? tidyUser(`${dayOf(r.date, today)}（${weekOf(r.date)}），${((n) => (n > r.ahead ? `提前 ${r.ahead} 天说一声` : n > 1 ? `还有 ${n} 天，现在就备` : '前一晚说一声'))(gap(r.date, today))}`) : withGo('还没定，去挑')}</small><small>{tidyUser(r.prep)}</small></a></li>
         ))}</ul>
         {rows.length > 3 && <div className="home-acts"><button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : `看全部 ${rows.length} 件`}</button></div>}
         {deal && <div className="home-form"><label><span>{tidyUser(deal.ask)}</span><DateBox type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} /></label>
           {due >= today && <div className="home-acts"><button type="button" onClick={saveDeal}>记下，提前 30 天说一声</button></div>}{err && <p role="alert">{tidy(err)}</p>}</div>}
         <CalendarButton key={kind} label={rows.every((r) => r.put) ? '已放进手机日历，再放一次' : '这一年的都放进手机日历'} name={kind === 'shop' ? '店里厂里一年到头' : '一年到头'} done={() => setPut((n) => n + 1)} days={() => { if (due >= today) saveDeal(); /* 填了没点「记下」的，一起记上（34i-2） */ return roundIcs(kind); }} />
-        <p><button type="button" className="dj-inline" onClick={() => void send()}>{kind === 'shop' ? '发给一起管店、管厂的人' : '发给家里人'}</button></p>
-        {msg && <p role="status">{tidy(msg)}</p>}
+        <p><button type="button" className="dj-inline" onClick={() => void send()}>{withGo(kind === 'shop' ? '发给一起管店、管厂的人' : '发给家里人')}</button></p>
+        {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
       </>}
     </section>
   );

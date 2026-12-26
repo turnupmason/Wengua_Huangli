@@ -35,7 +35,7 @@ module.exports = [
     must(/结婚纪念日/.test(t) && /财神圣诞/.test(t) && !/结婚结婚/.test(t), '发给家人里的叫法和上面那一行不一样');
   } },
   { name: '结果-我的-十五个日子八件事', hash: '#/wode', ls: HEAVY, run: async (page, { settle }) => {
-    await settle(page); await page.getByRole('button', { name: /^看全部 \d+ 个/ }).click(); await page.locator('.mine-year').getByRole('button', { name: '看这一年' }).click(); await settle(page); const t = await text(page); // 多的先列三个，这一年平常收着
+    await settle(page); await page.getByRole('button', { name: /^看全部 \d+ 个/ }).click(); await page.waitForTimeout(400); /* 程序一眨眼滚过去、点在屏上同一处，会被防连点（Feel.tsx）当成手快 */ await page.locator('.mine-year').getByRole('button', { name: '看这一年' }).click(); await settle(page); const t = await text(page); // 多的先列三个，这一年平常收着
     for (const [who, on] of [['闰月生的堂弟', '5月15日'], ['二月廿九的表姐', '2月28日'], ['妈妈', '1月5日'], ['财神圣诞', '2月10日']]) must(new RegExp(`${who}[\\s\\S]{0,30}${on}`).test(t), `${who}没排到${on}`);
     must(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '长名字把页面撑宽了');
     // 「我们家的一年」每行：这一栏放不下十八个字宽（窄屏，或字调大了）就日期在上、事情在下，不把右边挤成七八个字一行

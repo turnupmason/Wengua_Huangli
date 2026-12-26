@@ -19,7 +19,7 @@ import { keptParts } from '../services/stays';
 import { saveFile } from './JiaCard';
 import { homeIcon, iosSafari } from './KeepLine';
 import { scrollBehavior } from './motion';
-import { tidy } from './tidy';
+import { tidy, toldAs } from './tidy';
 import './remind.css';
 import './keep.css';
 
@@ -81,7 +81,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
           </div>
         </div>
       )}
-      {msg && <p role="status">{tidy(msg)}{msg.endsWith(NO_NOTIFY) && <SettingsLink />}</p>}
+      {msg && <p role={toldAs(msg)}>{tidy(msg)}{msg.endsWith(NO_NOTIFY) && <SettingsLink />}</p>}
       <p className="remind-note">{tidy('文件里有家里人的生日和称呼，自己收好。')}{!!readLocal<unknown[]>('huangli.pro.v1')?.length /* 没有单子的，那里也没有导出（a031-1） */ && tidy('日课单另外导出，在「日课单」页底下。')}</p>
     </section>
   );
@@ -220,7 +220,7 @@ function AccountCard({ user }: { user: CloudUser }) {
       {on.length === 0 && !ask && st?.trouble === 'gone' && <p role="status">{tidy(TROUBLE.gone)}</p>}
       {on.length === 0 && !ask && theirs.length > 0 && <><p>{tidy(`账号里存着一份（${when(Math.max(...EVERY.map((p) => cloud?.parts[p]?.at ?? 0)))}）：`)}</p><Lines xs={theirs} /></>}
       {!ask && (on.length > 0 || theirs.length > 0) && <button type="button" className="keep-link" disabled={busy} onClick={() => setAsk({ kind: 'off', parts: on.length === 1 && theirs.length === 0 ? on : EVERY })}>删掉账号里的那份</button>}
-      {msg && <p role="status">{tidy(msg)}</p>}
+      {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
       <details className="keep-more">
         <summary>怎么存的、谁能看</summary>
         <p>{tidy('存在问卦•黄历自己的服务器上，传送和存放都加密，只用来还给你，不拿去分析，也不给别人。为了能还给你，服务器读得出来，所以不是「连我们也看不到」的那种加密。')}</p>

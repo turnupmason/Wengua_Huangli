@@ -555,7 +555,7 @@ export function App() {
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
-        {inMine && <p className="app-back no-print"><a href="#/wode">‹ 我的</a></p>}
+        {inMine && <p className="app-back no-print"><a className="is-back" href="#/wode">‹ 我的</a></p>}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
         {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={retryAll} /></Suspense>}
         {route.page === 'shun' && <Suspense fallback={<Opening name="顺不顺" />}><ShunView /></Suspense>}

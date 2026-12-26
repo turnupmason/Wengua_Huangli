@@ -28,7 +28,7 @@ import { dropLabel, yearOf } from '../domain/familyDays';
 import { copyWords } from './dianji/toolShare';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from '../services/family';
-import { endR, tidy, tidyUser } from './tidy';
+import { endR, tidy, tidyUser, toldAs } from './tidy';
 import { Tear } from './Tear';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
@@ -263,7 +263,7 @@ function CalFeed({ shen, when, second }: { shen: string[]; when: When; /** 上�
               <summary>别的日历：复制地址</summary>
               <input ref={box} readOnly aria-label="订阅地址" value={url} />
               <button type="button" onClick={() => void copy()}>复制</button>
-              <p role="status">{tidy(msg)}</p>
+              <p role={toldAs(msg)}>{tidy(msg)}</p>
             </details>
             <p className="remind-note">{tidy(`${rings && `苹果手机订阅时会问「移除提醒」，要响的把它关掉：${rings}。`}${jieSay || ''}`)}</p>
             <details className="remind-other"><summary>用 Google 日历，怎么让它响</summary><p>{tidy('在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p></details>

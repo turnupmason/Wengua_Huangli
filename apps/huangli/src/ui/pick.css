@@ -12,7 +12,7 @@
     scroll-margin-block-end: calc(68px + 1.2em + env(safe-area-inset-bottom, 0px));
   }
   .app .alm-page .alm-teaser {
-    padding: 10px 12px;
+    padding: 10px 16px;
     line-height: 1.5;
   }
   .app .alm-page .alm-calnote-go button,
@@ -418,6 +418,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 窄屏七列日历：日期上方给休、班和升降标记留一行。列表不限制字号。 */
 @container (max-width: 319px) {
   .app .alm-grid:not(.as-list) > .alm-cell > b { font-size: min(var(--fs-lg), 8cqi); height: 1.25em; }
+  .app .alm-grid:not(.as-list) > .alm-cell.is-today > b { width: 1.5em; height: 1.5em; margin-block: -.125em; } /* 今天那颗是正圆 */
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small:not([data-three]) { font-size: clamp(12px, 5.4cqi, 14px); }
   .app .alm-grid:not(.as-list) > .alm-cell::before { inset: 1px; border-radius: 10px; }
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small[data-three] {
@@ -543,7 +544,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 时辰盘和月历一样：好的盖墨底，凶的只印字，不出大红格（009-2 对 009-8） */
 .app .alm-page[data-sang] .zl-clock li:is([data-lv='凶'], [data-lv='大凶']) { background: none; border-color: var(--rule); }
 .app .alm-page[data-sang] .zl-clock li:is([data-lv='凶'], [data-lv='大凶']) :is(b, span, em) { color: var(--mo-2); background: none; padding: 0; }
-.app .alm-page[data-sang] .zl-clock li[data-lv='大凶'] em { font-weight: 700; }
 /* 和今日页同一张日签：手机上大日子在左、星期干支在右，不再是另一副居中的样子（42） */
 @media (max-width: 680px) {
   .app .alm-side .leaf-ring { display: none; }
@@ -693,7 +693,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 「到时提醒我」和「放进手机日历」之间留缝（r11-B11） */
 .app .alm-rank.is-folds { gap: 0; padding-block: 2px; }
 .app .leaf-wayout.is-tight button { margin: -11px 0; }
-.app .leaf-wayout.leaf-gen { padding: 0; font: var(--fs-sm)/1.6 var(--sn); }
+.app .leaf-wayout.leaf-gen { margin-top: 10px; padding: 0; font: var(--fs-sm)/1.6 var(--sn); }
 .app .leaf-wayout > .wayout-note { display: block; font-weight: 400; }
 .app .alm-couple > .alm-why-note { grid-column: 1 / -1; margin: 0; }
 .app .pick-sum .alm-least { font-size: var(--fs-sm); }

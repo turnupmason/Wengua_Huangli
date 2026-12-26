@@ -955,7 +955,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
     const avoid = farRowSay(g.v);
     if (noFar) return `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (later ? `非走不可的，${later}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐 */ : `非走不可的，${avoid}`}`;
     if (far?.none) return `${/凶/.test(far.tier) ? '' : `${roadSay(g.v)}。` /* 首屏说的是照常走，盘下不另说一套（r03g-4）；盘上贴着「长途避」的照样说避开（32j-1） */}${wgSay ? `${wgSay.slice(1)}。` : ''}`; // fix15 T7（n2）
-    return `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${avoid}`;
+    return `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${avoid.replace(/。$/, '；平常出门不用避。') /* 「现在」那格写着可出门，这里也说到 */}`;
   };
   return (
     <section className="today-ziliao today-hours" aria-labelledby="today-hours-h">
@@ -988,7 +988,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
           <dl className="zl-sum">
             {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([other ? '别的事挑' : g.past.length ? '还能用：' : word ?? '', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`])}{/* 要避开的只在「出远门」那行说一遍（32j-9） */}</dd></div>
               : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? tidy('钟点不用挑，照原来的时间。') : '不用挑时辰，照常过。'}</dd></div>}
-            {g.after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(jieAfterLabel(g.after), 6)}</dd></div>}
+            {g.after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(jieAfterLabel(g.after).replace('，交节以后', ''), 6)}</dd></div>}
             {cz.length > 0 && <div><dt>理发</dt><dd>{tidy(['挑', showHours(cz), ...cz.flatMap((x) => ((w) => (w && w !== '你' ? [`，冲${w}，你能用`] : []))(off.find((o) => o.zhi === x)?.who))])}</dd></div>}
             {big?.zhis && <div><dt>{big.name}</dt><dd>{big.zhis.length ? tidy(['挑', showHours(big.zhis)]) : big.gone ? '今天的好时辰已过。' : '这天没有合适的时辰。'}</dd></div>}
             {/* 「走陆路」看不懂（第四轮 H-24）：坐车、开车、坐高铁都算 */}
@@ -1340,7 +1340,7 @@ function TodayShare({ date: today, zr, next, pic }: { /** 首页「今天的圣�
   const notReady = src.loading || leaf?.date !== date;
   const say = `${meBirth(jia) ? '照大家的算，不带你家的生日。' : ''}${overseas() || chosenZone() ? '对方打开链接，时辰按对方当地的钟点重排。' : '' /* 2026-12-16 小白通读：时差这句只对海外、选了办事地的人有用 */}`;
   return <section className="today-ziliao" id="today-share" aria-labelledby="today-share-h">
-    <h2 id="today-share-h">{late ? '分享明天的黄历' : date === ymd(new Date()) ? '分享今天的黄历' : <>分享 <span className="alm-nw">{cnDay(date)[0].slice(5)}</span> 的黄历</> /* 复审 g1-16 */}</h2>
+    <h2 id="today-share-h">{late ? '分享明天的黄历' : date === ymd(new Date()) ? '分享今天的黄历' : <>分享<span className="alm-nw">{cnDay(date)[0].slice(5)}</span>的黄历</> /* 复审 g1-16 */}</h2>
     {(say || next) && <p className="zl-lead">{tidy(say)}{next && <button type="button" className="dj-inline" onClick={() => setStay(!stay)}>{withGo(stay ? '发明天的' : '发今天的')}</button>}</p>}
     <ShareButtons key={date} disabled={notReady} image={image} text={async () => todayShareText(...(await args()).data)} />
     {/* 填了生日的，另有一张只说自己的（N11-6） */}

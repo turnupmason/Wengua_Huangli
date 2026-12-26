@@ -40,16 +40,19 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
     <>
       <p className="zl-cap">{tidy(caption)}</p>
       <ol className={`zl-clock${tap ? ' is-tap' : ''}`} aria-label="十二时辰吉凶">
-        {hours.map((h, k) => (
-          <li key={h.zhi} data-on={h.zhi === on || undefined} onClick={tap ? () => setOn(h.zhi === on ? '' : h.zhi) : undefined} data-lv={preOff(h) ? '平' : h.verdict} className={`${verdictClass(preOff(h) || (cut?.includes(h.zhi) && chong?.has(h.zhi)) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${now && k < nowAt ? ' is-gone' : ''}${jieTag(h) ? ' is-pre' : ''}${preOff(h) || (chong?.has(h.zhi) && !cut?.includes(h.zhi)) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
+        {hours.map((h, k) => {
+          const at = jieTag(h) && !preOff(h) ? jieClock(h)?.at ?? '' : '', plain = !chong?.has(h.zhi) && !off?.has(h.zhi) && !/凶/.test(h.verdict);
+          const from = plain && /^\d+:\d\d$/.test(at) ? at : ''; // 跨交节、后半段能用的，钟点直接从交节写起，不另贴标签把整排撑高
+          return (
+          <li key={h.zhi} data-on={h.zhi === on || undefined} onClick={tap ? () => setOn(h.zhi === on ? '' : h.zhi) : undefined} data-lv={preOff(h) ? '平' : h.verdict} className={`${verdictClass(preOff(h) || (cut?.includes(h.zhi) && chong?.has(h.zhi)) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${now && k < nowAt ? ' is-gone' : ''}${jieTag(h) && !preOff(h) && !from && h.zhi !== now && h.zhi !== go ? ' is-pre' : ''}${preOff(h) || (chong?.has(h.zhi) && !cut?.includes(h.zhi)) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === go && h.zhi !== now && <><i className="zl-now is-far" style={{ color: 'var(--mo)' }} aria-hidden="true">你走时</i><span className="sr">（你走的时候）</span></>}
             {h.zhi === now && <i className="zl-now">{h.zhi === go ? '你走时' : '现在'}</i> /* 两样写在一个小标里比格子还宽，压到隔壁；另一样写在格子里（2026-12-24） */}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}
-                        {h.zhi !== now && h.zhi !== go && jieTag(h) && !preOff(h) && <i className={`zl-now is-pre${chong?.has(h.zhi) || off?.has(h.zhi) || /凶/.test(h.verdict) ? '' : ' is-ok'}`} aria-hidden="true">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
+            {h.zhi !== now && h.zhi !== go && jieTag(h) && !preOff(h) && !from && <i className={`zl-now is-pre${chong?.has(h.zhi) || off?.has(h.zhi) || /凶/.test(h.verdict) ? '' : ' is-ok'}`} aria-hidden="true">{chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : <><span className="nobr">{jieClock(h)?.at ?? '交节'}</span>{' '}<span className="nobr">后可用</span></> /* 走查 2026-12-20：窄格里折成「22:10／后可用」两行，不溢出；第九轮 RF5：钟点后留空格 */}</i>}
             {h.zhi !== now && !jieTag(h) && chong?.has(h.zhi) && <i className="zl-now is-pre" style={{ maxWidth: 'calc(100% + 28px)', overflow: 'hidden', textOverflow: 'ellipsis' }} aria-hidden="true">{`冲${chong.get(h.zhi)}`}</i> /* 名字很长的收尾，不横跨两格（f33 8.06）；整个名字读屏和下面「避开」栏里有 */}
             <b>{tidy([h.zhi, "时"])}</b>
             {/* 第六轮 C-19：交节当天的子时是前一天 23 点起 */}
-            <span>{jieTag(h) && h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>
+            <span style={from ? { letterSpacing: '-.04em' } : undefined}>{from ? `${from} 起` : jieTag(h) && h.zhi === '子' ? <>前一天<br />23–1</> /* 一行装不下格子，压到丑时上 */ : h.range.replace(/ ?点/, '')}</span>
             {/* 第六轮 C-20 原写「不用」；第八轮 F20（创始人选 B）：交节前的格子写按上个月重判出来的等级（服务器已按旧月算），仍灰着、不进推荐 */}
             {/* 第九轮 D4（w1-B2）：冲到家里人的时辰格里不再写「大吉」，写「避开」 */}
             <em>{chong?.has(h.zhi) && !preOff(h) && !/凶/.test(h.verdict) ? cut?.includes(h.zhi) ? '可理发' : '避开' : off?.has(h.zhi) && !preOff(h) ? '不推荐' /* 第十轮 p11-5、p12-7、p07-5：这件事不推荐的，格子降色、不再写「大吉」 */ : preOff(h) ? '不算' /* 格里只说不算；按上个月排的等级（D-0035 F20）点开这格就有（004-2：又不算又大吉，看不懂） */ : h.verdict}</em>
@@ -62,7 +65,8 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
             {farTag(h) && <span className="sr">（跑长途避开）</span>}
             {h.zhi !== now && (jieTag(h) || chong?.has(h.zhi)) && <span className="sr">（{jieTag(h) ? (preOff(h) ? '交节前' : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : off?.has(h.zhi) ? '不推荐' : /凶/.test(h.verdict) ? '跨交节' : `${jieClock(h)?.at ?? '交节'} 后可用`) : chong?.has(h.zhi) ? `冲${chong.get(h.zhi)}` : '不推荐'}）</span>}
           </li>
-        ))}
+          );
+        })}
       </ol>
       {hit && <HourList hours={[hit]} off={off} chong={chong} cut={cut} />}
       {/* 第四轮 O-10：时辰几点是当地钟点 */}

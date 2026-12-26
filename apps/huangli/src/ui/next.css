@@ -21,9 +21,12 @@
 .next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); cursor: pointer; } /* 行高 1.3、上下 6：字多、字大折成两行时有行距，字不贴边；一行的照旧 44 高 */
 .app .home-rows .home-acts button:not(.is-quiet) { text-decoration: none; } /* 列表里的小按钮带下划线，展开出来的大按钮不带 */
+.app .home-acts button[aria-pressed='false'] { font-weight: 400; }
+.app .home-acts button[aria-pressed='false'] { font-weight: 400; }
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-days.is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
-.app .home-form > .home-acts > button:is(.is-main, :only-child) { flex: 1 0 100%; min-height: 52px; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 一张表办成的那颗：整宽实底（D-0046 第 7 条），旁边的往下排 */
+.app .home-form > .home-acts > button:is(.is-main, :only-child) { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); }
+.app .home-form > .home-acts > button:only-child:not(:disabled) { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 一张表办成的那颗：整宽实底（D-0046 第 7 条），旁边的往下排 */
 .app .home-acts button.is-more { padding-inline: 0; border: 0; background: none; } /* 展开：字加「›」，不用按钮 */
 .app .home-acts button:disabled { border-color: var(--rule-2); background: none; color: var(--mo-2); cursor: default; } /* 不靠变淡：字还得看得清（a210） */
 .home-form { display: grid; gap: 12px; padding: 12px; border-radius: 10px; background: var(--rule); }
@@ -56,7 +59,6 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-steps li > :not(:first-child):is(a, button) { margin-left: auto; }
 .app .next-steps li > button.is-quiet { padding-right: 0; text-align: right; } /* 「改」和「已经出了」右边对齐（L01j-P2） */
 .next-steps li:has(> time) { display: block; } /* 日期写在下面一行：推到右边，把左边的说明挤成三四行（227-8） */
-.app .mine-page .next-steps h3 { font: 600 var(--fs-lg) / 1.4 var(--hd); }
 .next-steps li > :not(:first-child):is(a, button) { white-space: nowrap; } /* 日子不锁：「1月23日（周六），更好的 1月29日」320 宽超大字一行放不下，锁着会把整张卡撑出屏幕 */ /* 折到下一行的也靠右，和上下几行对齐 */
 .next-steps li > span ~ a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽；一行头一个就是链接的（往后几天、接下来有哪件）和标题左对齐 */
 .next-steps li > :is(.home-acts, .home-form, p) { flex: 1 0 100%; box-sizing: border-box; margin-block: 6px; }
@@ -69,7 +71,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-steps.is-trips a:active { scale: none !important; }
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .app .next-more > .next-thing { gap: 0; }
-.app .next-more > .next-thing > .is-quiet { justify-self: start; text-align: left; }
+.app .next-more > .next-thing > .is-quiet { justify-self: start; margin-left: -4px; text-align: left; }
 .app .next-more > li > p { margin-block: 0; } /* 答完只剩一句的，上下不空一大截（N32i-P4） */
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
@@ -88,14 +90,17 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
 .gift-list { display: grid; grid-column: 1 / -1; }
-.app .guonian > .is-card > .home-form > .home-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
+.app .guonian .home-form > .home-acts:not(:has(> :nth-child(3), > .is-main)) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
 .guonian .home-form > label > span { font-weight: 600; }
 .guonian .home-rows li small:has(> button) > span { min-width: 0; }
 .app .guonian .home-rows li small .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 日期、什么事、多少钱各成一小段；比一行还长才在段内折 */
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
 .guonian .home-rows span:has(> a + small) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .guonian .home-rows span > a:has(+ small) { flex: none; min-width: 8.3em; }
-.guonian .home-rows a + small { flex: 1 1 6em; }
+.guonian .home-rows a + small { flex: 1 1 8em; }
+html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字调大放不下「只有 7–11 点能用」的，整句到日期底下 */
+.home-rows.is-on > li:first-child { border-top: 1px solid var(--rule); } /* 接在「廿三、廿四」那一问后面的那段 */
+.app .guonian .home-rows :is(li, small) > button { padding-right: 0; text-align: right; }
 /* 刚记下的那一行，底下一格写「记好了」 */
 .home-said { display: grid; justify-items: start; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--rule); }
 /* 家里的日子一行点开：备什么、几点好、冲谁 */
@@ -133,6 +138,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .app .next-quick.is-row > .next-link .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; margin: 0; color: var(--mo-3); }
 .next-quick > .home-form { width: 100%; box-sizing: border-box; padding-inline: 0; background: none; }
 .next-quick > .keep-note { padding: 0; background: none; }
+.app .home-rows .next-link { padding: 0; }
 .app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-ask > p { flex: 1 1 12em; margin: 0; }
