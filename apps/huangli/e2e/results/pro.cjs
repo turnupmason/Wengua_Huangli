@@ -22,11 +22,14 @@ C.长 = { ...C.婚嫁, id: '20261224-0010', client: LONG + LONG, office: '某某
 C.家用入宅 = { ...C.入宅, id: '20261224-0008', home: true, office: '', master: '', addr: undefined, phone: undefined };
 const at = (c, more = '') => ({ hash: `#/pro?c=${c.id}${more}`, ls: { 'huangli.pro.v1': [c] } });
 const item = (page, name) => page.locator('section.pro-card').filter({ has: page.getByRole('heading', { name }) });
+/** 免费版挑不了日子、比不了、定不了稿：走到会员那张卡就算到了（（本来如此）收尾的，走查不算 ✗）。 */
+const freeWall = async (page, what) => { if (/开通会员/.test(await page.locator('.pro-page').innerText())) throw new Error(`免费版${what}（本来如此）`); };
 /** 两日比较：某一项里点头两天的「比较」。 */
 const compare = (name, nav) => async (page, { settle }) => {
   if (nav) { await page.getByRole('navigation', { name: '装修工序' }).getByRole('button', { name }).click(); await settle(page); }
   const fold = item(page, name).getByRole('button', { name: '改一下' }); if (await fold.count()) { await fold.click(); await settle(page); }
   const other = item(page, name).getByRole('button', { name: '换一天', exact: true }); if (await other.count()) { await other.click(); await settle(page); } // 定了的只列那一天
+  if (!(await item(page, name).getByRole('button', { name: '比较', exact: true }).count())) await freeWall(page, '没有两日比较');
   for (let k = 0; k < 2; k++) { await item(page, name).getByRole('button', { name: '比较', exact: true }).first().click(); await page.clock.runFor(400); } // 点过的那颗变成「取消比较」，头一颗就是下一天
   await settle(page);
   if (!(await item(page, name).getByText('两日比较').count())) throw new Error('没出两日比较');
@@ -35,8 +38,7 @@ const compare = (name, nav) => async (page, { settle }) => {
 const final = async (page, { settle }) => {
   const sure = page.getByRole('checkbox', { name: /^已核对/ }); if (await sure.count()) { await sure.check(); await page.clock.runFor(400); }
   const go = page.getByRole('button', { name: '定稿', exact: true });
-  for (let i = 0; i < 40 && await go.isDisabled(); i++) await settle(page); // 几件事的资料没取完时是灰的
-  if (await go.isDisabled() && /开通会员/.test(await page.locator('.pro-page').innerText())) throw new Error('免费版定不了稿（本来如此）');
+  for (let i = 0; i < 40 && await go.isDisabled(); i++) { await settle(page); if (i > 1) await freeWall(page, '定不了稿'); } // 几件事的资料没取完时是灰的
   await go.click(); await settle(page);
   if (!(await page.getByText('第 1 版').count())) throw new Error('没定成稿');
 };

@@ -376,7 +376,7 @@ function SignIn() {
         )}
         {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
         {/* 设计复审 g3-33：tidy 把句尾「码填 000000。」粘成一块，「验证／码」被拆开；改成「验证码」起整块不拆 */}
-        {DEV_ACCOUNTS && <p className="acct-dev">开发预览（未配账号服务）：本机假账号，<span className="alm-nw">验证码填 000000。</span></p>}
+        {DEV_ACCOUNTS && <p className="acct-dev">{tidy('开发预览（未配账号服务）：本机假账号，验证码填 000000。')}</p>}
       </form>
       <p className="acct-row acct-alt">
         {step.via === 'phone' && sent && <button type="button" className="acct-link" onClick={() => switchTo({ via: 'email', sent: false })}>邮箱验证码登录</button>}

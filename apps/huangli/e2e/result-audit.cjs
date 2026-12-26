@@ -18,7 +18,7 @@ if (MAIN) (async () => {
   await Promise.all(Array.from({ length: +(process.env.JOBS || 4) }, async () => {
     for (let c; (c = q.shift());) {
       const { page, ctx, errs } = await open(b, BASE, { name: c.name, hash: c.hash, ls: J(c.ls), at: c.at ?? '2026-12-24T10:05' }, { width: +(process.env.W || 402), fs: process.env.FS, dark: !!process.env.DARK });
-      const why = []; try { await c.run(page, { settle }); await settle(page); } catch (e) { why.push('走不到结果：' + String(e.message).split('\n')[0]); }
+      const why = []; try { await c.run(page, { settle }); await settle(page); } catch (e) { if (!/（本来如此）$/.test(e.message)) why.push('走不到结果：' + String(e.message).split('\n')[0]); }
       why.push(...errs.map((e) => '页面报错：' + e), ...judge(await page.evaluate(measure).catch((e) => ({ clip: ['量不了 ' + e.message] }))));
       await page.screenshot({ path: `${OUT}/${c.name}.png`, fullPage: true }).catch(() => {});
       console.log(`${why.length ? '✗' : '✓'} ${c.name}${why.map((x) => '\n   ' + x).join('')}`); bad += why.length; await ctx.close();

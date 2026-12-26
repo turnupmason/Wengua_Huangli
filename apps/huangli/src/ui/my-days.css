@@ -13,7 +13,7 @@
 .app .pick-which label small { font-weight: 400; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .pick-which p .dj-inline { margin: -11px 0; padding: 11px 0; min-height: 44px; }
 @media (max-width: 680px) {
-  .app .pick-which label .zh-in { flex: 1 1 130px; max-width: 200px; }
+  .app .pick-which label .zh-in { flex: 1 1 calc(7.7rem + 46px); max-width: calc(7.8rem + 75px); } /* 日期整句加日历图标的宽；窄机上放不下，「换成列表」就换到下一行，字不压图标 */
   .app .pick-which label .zh-in > input { min-width: 0; padding-right: 10px; }
   .app .pick-which label small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .app .alm-cal.is-askfirst > .pick-which { order: 1; }

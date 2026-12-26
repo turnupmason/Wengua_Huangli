@@ -321,7 +321,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .ps-red-body p { margin: 0; }
 /* 馆址末尾可能是很长的连续字母，允许在纸张下边缘换列。 */
 .print-sheet .ps-address { overflow-wrap: anywhere; word-break: break-all; }
-.print-sheet .ps-address .alm-nw { white-space: normal; }
+.print-sheet .ps-address .alm-nw { display: inline-block; max-width: 100%; white-space: normal; } /* 「（虚构）」这样的短块整块挪行，比一行还长的才在里头折 */
 .print-sheet .ps-address > span { display: inline-block; max-width: 100%; } /* 一块放得下就整块换行，放不下才在里头折 */
 .ps-red-body .ps-small { font-size: max(0.71em, 11px); color: #000; } /* 第六轮 n4：落款、编号、依据、分金说明不小于 11px */
 /* 第五轮 G-21：底色改正红（不偏橙），小字、抬头也用纯黑，对比都在 4.5 以上（原 #3a1a14 只有 4.1） */
@@ -602,7 +602,8 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-card > details.pro-minnan > small + small { margin-top: 6px; }
 .app .pro-page .pro-card > details.pro-minnan[open] { padding-bottom: 12px; }
 /* 从哪个月起、看几个月，新人的生肖、生年：手机上也一行两格 */
-@media (max-width: 680px) { .app .pro-page .pro-form > .pro-pair.is-two { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.6em), 1fr)); gap: 16px 12px; align-items: end; font-size: var(--fs-md); } }
+@media (max-width: 680px) { .app .pro-page .pro-form > .pro-pair.is-two { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px 12px; align-items: end; font-size: var(--fs-md); }
+  .app .pro-page .pro-pair.is-two > label { flex: 1 0 8em; } .app .pro-page .pro-pair.is-two > label + label { flex: 99 0 min(100%, 11.2em); } /* 「属狗」短、「1958、2018 戊戌」长：生年那格宽一点，整句看得全 */ }
 /* 这一项从哪个月起：字在左、框在右，一行；放不下才折 */
 .app .pro-page .pro-from { display: block; margin-top: 4px; }
 .app .pro-page .pro-from > label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
@@ -676,7 +677,7 @@ div.pro-warn li + li { margin-top: 4px; }
 /* N39-9、N40-3：列表上的搜索、存一份那行，定稿后的提醒 */
 .app .pro-find { display: block; margin: 0 0 10px; }
 .app .pro-find input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
-.app .pro-page button.keep-line { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0; border: 0; background: none; text-align: start; text-decoration: none; cursor: pointer; }
+.app .pro-page button.keep-line { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0; border: 0; background: none; color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: start; text-decoration: none; cursor: pointer; } /* 字号写在这里：keep.css 晚到时，iPhone 的按钮先按 11 画一下再跳成 15 */
 .app .pro-page button.keep-line > .tw { text-decoration: underline; text-decoration-thickness: 1px; }
 .app .pro-after { margin-top: 14px; }
 .app .pro-after p { margin: 0 0 4px; }

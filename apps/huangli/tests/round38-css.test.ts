@@ -20,7 +20,7 @@ it('「最好／最该避开的一天」那行按钮不留浏览器默认灰底'
 });
 it('「财神、喜神」「分享」那行的「›」和前一个词绑在一起，字大了不单独落到下一行', () => {
   const t = css('ui/TodayView.tsx'), s = css('ui/ShareButtons.tsx');
-  expect(t).toMatch(/喜神\{fw\.xi\}<FangMark to=\{fw\.xi\} \/><\/span><\/span><span className="go" aria-hidden="true">›<\/span><\/CompassGo>/); // 第三十三批：整行能点的，箭头单放最右一格，字折行它也不掉下去
+  expect(t).toMatch(/喜神\{fw\.xi\}<FangMark to=\{fw\.xi\} \/><\/span><\/span>\{canCompass\(\) && <small>罗盘<\/small>[^}]*\}<span className="go" aria-hidden="true">›<\/span><\/CompassGo>/); // 第三十三批：整行能点的，箭头单放最右一格，字折行它也不掉下去
   expect(css('ui/r10-today.css') + css('ui/next.css')).toMatch(/\.leaf-fang[^{}]*\{[^}]*display: flex/);
   expect(s).toMatch(/<span className="alm-nw">\{quick\}<span className="go" aria-hidden="true"> ›<\/span><\/span>/);
 });
@@ -33,4 +33,9 @@ it('「今天还能用」那行：括号前补的半格放在前一块里面，�
   const t = css('ui/TodayView.tsx');
   expect(t).toMatch(/<span className="alm-nw">\{l\}\{squeeze\(body\)\}\{pad\}<\/span>/);
   expect(t).not.toMatch(/\{h && <span className="zw zh" \/>\}/);
+});
+it('五套真 iPhone 走查（2026-12-25）的几处根子：下拉框的长句不把整页撑宽；样单那行字号不等 keep.css；电话后的「（」补半格、不压号码', () => {
+  expect(css('app.css')).toMatch(/select:not\(\[multiple\]\) \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/);
+  expect(css('ui/pro.css')).toMatch(/\.pro-page button\.keep-line \{[^}]*font: var\(--fs-md\)/);
+  expect(css('ui/ProView.tsx')).toMatch(/v\.phone!\.includes\('（'\) && <span className="zw zh" \/>/);
 });
