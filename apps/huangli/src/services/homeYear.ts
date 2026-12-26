@@ -68,4 +68,4 @@ export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<
 /** 一行日期：「1月27日 周三」。 */
 export const rowDate = (d: string) => `${mdOf(d)} ${weekOf(d)}`;
 export const monthName = (ym: string, today = nowClock().day) => `${ym.slice(0, 4) === today.slice(0, 4) ? '' : `${ym.slice(0, 4)}年`}${Number(ym.slice(5))}月`;
-export const leftDays = (d: string, today: string) => { const n = gap(d, today); return n <= 0 ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
+export const leftDays = (d: string, today: string) => { const n = gap(d, today); return n < 0 ? '已经过了' : !n ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };

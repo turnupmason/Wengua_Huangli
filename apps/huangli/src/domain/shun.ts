@@ -31,13 +31,13 @@ export function cleanShuns(x: unknown): Shuns {
 export function saidShort(t: { say: string; mute?: true }, left?: string[]): string {
   const xs = t.say.replace(/(去年)?今天/g, (x, y) => (y ? x : '那天')).match(/[^。？！]+/g) ?? [];
   const main = (t.mute ? xs.slice(0, 1) : xs.filter((x, i) => !i || !/^也?适合/.test(x)).map((x) => x.split('：')[0])).map((x) => x.replace(/^(那天|也)/, '')).join('；');
-  const big = t.mute || !left || /大事|另挑|换一天|往后放/.test(main) ? '' : left.length ? `${left.slice(0, 2).join('、')}还能办，别的大事另挑日子` : '大事另挑日子';
+  const big = t.mute || !left || /大事|另挑|换一天|往后放/.test(main) ? '' : left.length ? `${left.slice(0, 2).join('、')}可以，别的大事另挑日子` : '大事另挑日子';
   return [main, big].filter(Boolean).join('；').slice(0, SAID_MAX);
 }
 /** 存下的那句说没说「吉利」（talk.ts JI_HEAD 的三种开头）：对不对得上只照说过的数。 */
 export const saidJi = (s: string) => /日子吉利|好日子|日子好/.test(s);
 /** 那天黄历叫大事另挑日子：照存下的那句认，和下面一行行列出来的对得上数；以前记的没有那句，看 b。 */
-const saidNo = (x: Shun) => (x.s ? !!x.b?.startsWith('逢') || (/(大事|要紧的事)[^；]*(另挑|换一天|别排|往后放|不赶|再办)/.test(x.s) && !/还能办/.test(x.s)) : !!x.b);
+const saidNo = (x: Shun) => (x.s ? !!x.b?.startsWith('逢') || (/(大事|要紧的事)[^；]*(另挑|换一天|别排|往后放|不赶|再办)/.test(x.s) && !/还能办|可以，别的大事/.test(x.s)) : !!x.b);
 /** 问哪天：下午五点以前问昨天，以后问今天。23 点以后还是问今天（按日历日，不按子时换日）。 */
 export const askDay = (today: string, hour: number) => (hour >= 17 ? today : new Date(Date.parse(`${today}T00:00:00Z`) - 864e5).toISOString().slice(0, 10));
 
@@ -68,7 +68,7 @@ const full = (name: string) => (name.startsWith('黄历') ? name : `黄历${name
 /** 点进去看什么：标题跟着里头那句走（L02-L）。 */
 export function shunTitle(all: Shuns, zhi = ''): string {
   const xs = recs(all), s = sideOf(xs, zhi);
-  if (xs.length < FIRST) return `满 ${HALF} 天，和黄历说的对一对`;
+  if (xs.length < FIRST) return `满 ${FIRST} 天就能先看一眼`; // 三天就有得看，不叫人等七天（39j-4）
   if (!s) return '看你的规律';
   return xs.length >= ENOUGH && Math.min(s.on.length, s.off.length) >= SIDE ? '看黄历说的准不准' : `${full(s.name)}那几天，你过得怎样`;
 }
@@ -83,7 +83,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const xs = recs(all), n = xs.length;
   if (!n) return [];
   const gap = (s: Side) => (count(s.on, 1) / s.on.length - count(s.off, 1) / s.off.length) * (s.good ? 1 : -1);
-  const more = n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` /* 对外只说「满 7 天」这一个数（026-1） */ : n < ENOUGH ? '天数还少，准不准先不下结论，接着记。' : '';
+  const more = n < FIRST ? `再点 ${FIRST - n} 天就能先看一眼。` /* 还没得看时只说这一个数（026-1、39j-4） */ : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? '天数还少，准不准先不下结论，接着记。' : '';
   if (n < FIRST) return [`记了 ${n} 天。${more}`];
   const out: string[] = [];
   const s = sideOf(xs, zhi);

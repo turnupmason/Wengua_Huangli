@@ -10,10 +10,11 @@ const Z = (s?: string | null) => (s ?? '').replace(/[\u2060\u200b\u00a0\s]/g, ''
 let k = 0;
 const text = async (at: string, hash: string, jia?: object, ls: Record<string, unknown> = {}, act?: (c: HTMLElement) => Promise<void>) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(at)); const p = await see(hash, { member: true, tag: `f2${k++}`, ...(jia ? { jia } : {}), ls, act: act ?? settle } as never); await settle(p.el); return p.el; };
 
-it('r24i-2：冲他那天，宜栏里的大事注一声「冲你，另挑」', async () => {
+it('r24i-2、r24j-3：冲他那天，大事不列在宜栏里，底下一句说清；常看那格写「冲你」，不写「上吉」', async () => {
   const t = Z((await text('2027-01-12T08:10', '#/today?d=2027-02-21&sx=丑&from=cal' /* 从每月一条点进来的 */)).textContent);
-  expect(t).toMatch(/上面宜栏里，[^。]*这天冲你，另挑日子/);
-  if (/出远门(上吉|次吉|平)/.test(t)) expect(t).toContain('这天冲你，出远门另挑日子。');
+  expect(t).toMatch(/出行远行、[^。]*等9项，书上写着宜，这天冲你，另挑日子。/);
+  const yi = /宜祭祀拜神(.*?)忌理发/.exec(t)![1]!; expect(yi).not.toMatch(/出行|装修|修造|上梁|买房/);
+  expect(t).not.toMatch(/出远门(上吉|次吉|平)/); expect(t).toContain('出远门冲你'); expect(t).toContain('这天冲你，出远门另挑日子。');
 }, 60_000);
 it('r26i-4：「理发改天，周四可以」和下面常看那一格同一天', async () => {
   const t = Z((await text('2027-01-12T12:30', '#/today')).textContent);

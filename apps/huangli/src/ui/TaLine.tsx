@@ -14,6 +14,7 @@ import { shareBase } from '../domain/calendarShare';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { Together } from './Nexts';
+import { CallNote } from './CallNote';
 import { CallWeek } from './CallWeek';
 import { ShareButtons } from './ShareButtons';
 import { sayOn, weekday, type ForMe } from '../domain/forMe';
@@ -72,7 +73,8 @@ export function TaLine({ on }: { on?: string }) {
   const i = x ? x.a.findIndex((f) => f.date === day) : -1, when = day === today ? '今天' : day === plus(today, 1) ? '明天' : weekday(day, today);
   // 人在国外、写的是国内的长辈：约不出来，说打电话（r08h-3）。这边几点看手机的钟，选了「按北京时间」的也是
   const ren = (f: ForMe) => f.items.find((v) => v.kind === 'ren')!, clock = new Date(), local = ymd(clock);
-  const call = ta && farElder(ta) && (x || r.error) ? callElder(ta.name, day, when, !!x && [x.a[i], x.b[i]].some((f) => f && ren(f).word === '缓一缓'), local === day ? clock.getHours() : local < day ? -1 : 24) : undefined;
+  const hour = local === day ? clock.getHours() : local < day ? -1 : 24;
+  const call = ta && farElder(ta) && (x || r.error) ? callElder(ta.name, day, when, !!x && [x.a[i], x.b[i]].some((f) => f && ren(f).word === '缓一缓'), hour) : undefined;
   // 只记着的只说这天，不出主意（N31-13）
   const flat = x?.b[i] && ta?.quiet ? aloneSay(x.b[i], ta.name, when) : '';
   // 在一起满 100 天、周年当天，不说「照平常来往」、不劝改天约（r04e-2、r04f-3）；晚上改说明天了，图也还留着（r04f-5）
@@ -122,12 +124,13 @@ export function TaLine({ on }: { on?: string }) {
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
       <button type="button" className="ta-add" aria-expanded={open} aria-busy={!say} onClick={() => setOpen(!open)}>{off || <>{!mine /* 「明天和老公」接「先忙你记下的那件事」会读成两个人一起忙 */ && !say.includes(ta.name) ? <b>{tidyUser(`${when}和${ta.name}`)}</b> : say.startsWith(when) && <b>{tidyUser(say.startsWith(pair) ? pair : when)}</b>}{say ? tidyUser(say.startsWith(pair) ? say.slice(pair.length) : say.replace(new RegExp(`^${when}`), '')) /* 行头说过的不说两遍 */ : tidy(r.error ? '网络断了，连上再看' : '正在算')}<span className="go" aria-hidden="true"> ›</span></>}</button>
       {open && <>
+      {call && !ta.quiet && <CallNote />}
       {(ta.quiet || pick || reason || call) && <p>{tidyUser(ta.quiet ? '只记着，不提醒。' : pick ? `${pick}。` : '')}{reason && <> <button type="button" className="dj-inline" aria-expanded={why} onClick={() => setWhy(!why)}>{why ? '收起' : withGo('为什么')}</button></>}{call && !ta.quiet && <> <button type="button" className="dj-inline" onClick={() => { if (putTa({ ...ta, near: true })) setHere(true); }}>{tidyUser(`${ta.name}也在这边`)}</button></>}</p>}
       {here && ta.near && <p role="status"><small>{tidy('好，以后照约出来见面说。')}</small><button type="button" className="dj-inline" onClick={() => { putTa({ ...ta, near: undefined }); setHere(false); }}>撤回</button></p>}
       {why && reason && <p><small>{tidyUser(reason)}</small></p>}
       {acts && <div className="home-acts">{fest && <ShareButtons quick="发一张图" image={bigCard} text={() => ''} />}{words && <button type="button" onClick={() => void sendWords(words).then(setTold)}>{tidyUser(`跟${ta.name}说一声`)}</button>}{change}</div>}
       {told && <p role="status"><small>{tidyUser(told)}</small></p>}
-      {call && !ta.quiet && <CallWeek ta={ta} today={today} />}
+      {call && !ta.quiet && <CallWeek ta={ta} today={today} hour={day === today ? hour : undefined} />}
       {!ta.quiet && day === today && <>
         {!hasNativeBridge() && !call && (!again ? <p><small>{tidy('往后几个周末已放进手机日历。')}</small><button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p> /* 放过了不天天占一颗大按钮，快用完再提（r04-32-4） */ : <CalendarButton label="周末哪天见，放进手机日历" name={`周末和${ta.name}`} days={weekends} done={() => putAsk(`周末|${ta.name}`, today)} />)}
       </>}

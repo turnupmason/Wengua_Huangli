@@ -191,7 +191,7 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
   }, [open]);
   return (
     <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
-      {shut && <p className="dj-sum"><span>{tidyUser(sum)}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
+      {shut && <p className="dj-sum"><span>{tidyUser(sum && sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */)}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
       <h2 ref={head} tabIndex={-1} className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>

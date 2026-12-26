@@ -10,9 +10,10 @@ import { BIG_NAME } from '../domain/plain';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';
 import { awayDays, dueOn, LITTLE, type Home, type Step } from '../domain/homeSay';
 import { fetchOften, peekHoliday, readCalendar, tzName } from './api';
+import { hasNativeBridge } from './platform';
 import { mournYear, readFamily } from './family';
 import { isCare, VAX } from '../domain/after';
-import { answerOf, eventState, healing, jiPast, soonSaid, ticked, withSoon } from './homeLine';
+import { answerOf, eventState, healing, jiPast, outOf, soonSaid, ticked, withSoon } from './homeLine';
 import { holidayDefault } from './holidayRegion';
 import { hoursFor } from './hours';
 import { expecting,  kidMarks, loadStore,  zhuFor } from './jia';
@@ -30,8 +31,10 @@ export function mineHours<T extends PackedHours>(x: T): T & { h?: string; v?: st
   const s = loadStore(), hours = openHours(x), off = hoursFor(hours, s.sets[s.cur] ?? {}).off.map((o) => o.zhi), g = goodHours(hours, new Set(off));
   return { ...x, h: g.h || undefined, v: g.v || undefined, off };
 }
-/** 往后 35 天每天一句，钟点已按我家；还够 28 天就用手机里存的，约一周取一次。 */
-export const digest = async (): Promise<DigestDay[]> => (await stored()).map(mineHours);
+/** 往后 35 天每天一句，钟点已按我家；用掉七天才再取，约一周取一次。 */
+export const digest = async (): Promise<DigestDay[]> => (await stored()).slice(0, 35).map(mineHours);
+/** 再往后到第 90 天，只有 App 里有，给桌面小组件的：一个多月没打开也接得上（r31j-1）。 */
+export const farDigest = async (): Promise<DigestDay[]> => (await stored()).slice(35).map(mineHours);
 // 同时有几处要的，只问一遍
 let going: { at: string; p: Promise<DigestDay[]> } | undefined;
 function stored(): Promise<DigestDay[]> {
@@ -41,14 +44,15 @@ function stored(): Promise<DigestDay[]> {
 }
 async function load(today: string, tzn: string): Promise<DigestDay[]> {
   let left: DigestDay[] = [];
+  const n = hasNativeBridge() ? 90 : 35;
   try {
     const x = JSON.parse(localStorage.getItem(DIGEST) ?? 'null') as { tzn: string; rules: string; days: DigestDay[] } | null;
     left = x && x.tzn === tzn && x.rules === RULESET_TAG ? x.days.filter((d) => d.d >= today) : [];
-    if (left[0]?.d === today && left.length >= 28) return left;
+    if (left[0]?.d === today && left.length >= n - 7) return left;
   } catch { /* 坏了就重取 */ }
   try { for (const k of ['huangli.digest.v1', 'huangli.digest.v2', 'huangli.digest.v3', 'huangli.digest.v4', 'huangli.digest.v5']) localStorage.removeItem(k); } catch { /* 存不了的也清不了 */ }
   try {
-    const { days } = await readCalendar<{ days: DigestDay[] }>(`/api/almanac/digest?d=${today}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`);
+    const { days } = await readCalendar<{ days: DigestDay[] }>(`/api/almanac/digest?d=${today}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}${n > 35 ? `&n=${n}` : ''}`);
     try { localStorage.setItem(DIGEST, JSON.stringify({ tzn, rules: RULESET_TAG, days })); } catch { /* 存不了下次再取 */ }
     return days;
   } catch (e) {
@@ -84,7 +88,7 @@ export function homeNow(today: string, memo: { name: string; date: string; sang?
   const sad = (d: string) => sang.includes(d) || mournYear(d, 100) || own.some((x) => x.sang && Math.abs(gapDays(x.date, d)) <= 7);
   return {
     born: memo.filter((x) => /生日$/.test(x.name)), // 首句已由倒数那行说了，只用来不说店里的事（r18c-3）
-    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every, guest }) => ({ name, date, sang, event, every, guest }))],
+    days: [...memo.filter((x) => x.sang), ...own.filter((x) => x.date >= today && (!answerOf(x) || (x.date < nowClock().day && answerOf(x) !== 'moved') /* 补记前几天的，当天看到什么就写什么（r04-32-2） */) /* 点了「办完了」的不再叫人别忘了去（L03-D） */).map(({ name, date, sang, event, every, guest }) => ({ name, date, sang, event, every, guest, ...((o) => (o ? { out: o } : {}))(outOf({ name, date }, nowClock().day)) }))],
     steps: memo.flatMap(({ date, step }) => (step ? [{ date, ...step }] : [])),
     kid: (d) => { for (const k of j.kids ?? []) { const m = /^\d{4}-\d{2}-\d{2}$/.test(k.birth) && kidMarks(k.birth).find(([, v]) => v === d); if (m) return { who: k.name?.trim() || '宝宝', what: m[0] }; } return undefined; },
     preg: (d) => expecting(j, d),

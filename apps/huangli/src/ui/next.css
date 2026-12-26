@@ -134,7 +134,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .app .next-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) / 1.5 var(--sn); text-align: left; cursor: pointer; }
 .next-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 12px; border-radius: 10px; background: var(--zhu-soft); }
 .next-ask > p { flex: 1 1 12em; margin: 0; }
-.next-ask.home-form { align-items: end; } /* 「记下」「不用」和日期那格底边齐 */
+.next-ask.home-form { align-items: end; row-gap: 12px; } /* 「记下」「不用」和日期那格底边齐；换到下一行时别贴着上面那格 */
 .remind-card li > .next-thing > .next-ask { margin-top: 8px; }
 .next-ask.home-form > label { flex: 1 1 100%; } /* 日期框占满一行，别的字和它同宽 */
 .app.app .home-rows .call-cal .add-cal > button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; }
@@ -154,6 +154,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .app .guonian > p > .dj-inline { white-space: normal; text-align: start; }
 .home-form.is-bare { padding: 0; background: none; }
 .home-acts.is-five { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4em, 1fr)); font-size: var(--fs-md); } /* 一样宽，末了不落单一颗 */
+.home-acts.is-three { grid-template-columns: repeat(3, 1fr); } /* 九种排三排：一排五颗时「拜的神」顶着格子边，一排四颗末了落单（r08j-P1） */
 .home-acts.is-five > small { grid-column: 1 / -1; }
 .app .home-acts.is-five button { padding-inline: 2px; }
 

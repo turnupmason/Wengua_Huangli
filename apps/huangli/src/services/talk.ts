@@ -3,7 +3,7 @@
  * 算好的记在本机 huangli.talk.v1（能重算，不带走）：只为下次打开、断网时不用等，资料到了一律照当场算的，不拿存着的当准（第二十九批）。
  */
 import { EVENT_LIST, nowClock, showLabel, ZODIAC, type AlmanacLeafData } from '../domain/almanacShared';
-import { bigLeft, type DigestDay } from '../domain/digest';
+import { bigLeft, mineDays, type DigestDay } from '../domain/digest';
 import { leafDay } from '../domain/leafDay';
 import { cellCode, saidShort } from '../domain/shun';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -14,12 +14,12 @@ import { DAY_TIP, HOBBY_TIP, HOME_TIP, WEEK_TIP, YOUNG_TIP, cellsOf, leadPlan, n
 import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { fetchLeaf } from './api';
-import { busyOn, digest, homeNow, mineDay, myDigest } from './digest';
+import { busyOn, digest, farDigest, homeNow, mineDay, myDigest } from './digest';
 import { driveDay, driveSays, goAt, readDrive } from './drive';
 import { calSx, chongFamily, expecting, jiaNames, leadBirth, loadStore, meBirth, meSide, wifeLead, withSx, type Jia } from './jia';
 import { gap as daysTo, plus } from '../domain/familyDays';
 import { mournYear } from './family';
-import { isSecret } from '../domain/secret';
+import { HUSH, isSecret, offLock } from '../domain/secret';
 import { eventState } from './homeLine';
 import { comingDates, following } from './picked';
 import { hobbyOf } from './rounds';
@@ -67,8 +67,8 @@ export const tripsOf = async (today: string, n = 16): Promise<Record<string, Tri
 };
 /** 三天内看过日子、还没定也没办过的那件事，黄历上叫什么：明天忌栏正点着它的，晚上那条说一声（r35h-1）。瞒着的不说；出远门照 farOn，光看过的不说。 */
 const mindOf = (today: string) => (d: string) => { const e = EVENT_LIST.find((v) => v.id === following(d) && v.id !== 'chuxing'), s = e && eventState(e.id, today); return e && !s!.next && !s!.rest && !isSecret(e.label, e.id) ? showLabel(e.label) : undefined; };
-const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
-  const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
+const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}, h = homeNow(today)) => {
+  const far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
   const birth = meBirth(j), cal = calSx(), mind = mindOf(today), hobby = hobbyOf(today);
   // 从手机日历「小心的日子」点进来、正是那天的：首句先说这件（r24h-2）
   const heed = (d: string, hit: string) => {
@@ -92,6 +92,19 @@ export async function myTalks(days: DigestDay[]): Promise<Talk[]> {
   const mine = new Map((birth ? await forMeDays(birth, days[0].d, days.length + 6, j).catch(() => []) : []).map((f) => [f.date, f]));
   const opt = optOf(j, today, await tripsOf(today, days.length));
   return days.map((x) => { const f = mine.get(x.d); return talkOf(x, f && cellsOf(f), { ...opt(x), best: bestText(f, [...mine.values()]) }); });
+}
+/**
+ * 第 36 到 90 天，只给桌面小组件（r31j-1：一个月没打开，桌面上就断了）。冲他的日子、忌日、怀着这些家里的事照说；sang：四十天以外的忌日、做七。
+ * shortcut: 宜的事照通用的，没按坐向等再合看一遍（要多问十几次接口）；一打开 App，近的 35 天就按我家重排。
+ */
+export async function farTalks(sang: { name: string; date: string; sang: true }[]): Promise<{ days: DigestDay[]; talks: Talk[] }> {
+  const all = await farDigest();
+  if (!all.length) return { days: [], talks: [] };
+  const j = jiaNow(), today = nowClock().day, clash = clashOf(j, today), hit = new Set(all.filter((x) => clash(x)).map((x) => x.d));
+  const home = homeNow(today, sang);
+  home.days = home.days.map((x) => (offLock(x.name, x.event) ? { ...x, name: HUSH } : x)); // 桌面上旁人看得见，和 myDigest(quiet) 一样
+  const days = mineDays(all, (d) => (hit.has(d) ? '凶' : undefined), home), opt = optOf(j, today, {}, home);
+  return { days, talks: days.map((x) => talkOf(x, undefined, opt(x))) };
 }
 /**
  * 某一天的那句话，今日页首句、「明天」那行、宿曜页、分享图都问它，和 myTalks 同一个 talkOf，所以同一天是同一句。

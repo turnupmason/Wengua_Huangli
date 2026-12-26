@@ -3,7 +3,7 @@
  *   node e2e/pill-clear.cjs http://127.0.0.1:6521 [只跑名字含这几个字的；「=名字,名字」只跑这几屏；--names 列出名字]
  * 每一屏每隔半屏跳一次让它出来，标准字号、320 宽、超大字号各量一遍；报过的地方再照原路点一遍。量的是：
  *   1. 「回到刚才」：小小一颗（高 40 左右），水平居中，离底栏 12px；底下没有一颗颗的钮、要填的格子、月历的格子；底下空着的也不许不出（2026-12-25）；
- *   2. 「撤回」：贴着底栏的一条，不透着底下的字，钮整颗在里头；
+ *   2. 「撤回」：底栏上面靠右的一颗，自己有实底、不透着底下的字，钮整颗在里头；
  *   3. 和别的浮条、弹层撞没撞上，键盘弹着时出没出来；一滑收没收、停下再量一遍；看得见 3 秒收没收；点了回没回去、又冒没冒出来。
  * 「结果-」那几屏要会员地址（免费的走不到，会报「没量成」）。
  * 环境变量：OUT（留图的目录）、SIZES（只跑其中几种，如「标准」）、PAGES（同时开几页，默认 1）。有一处不对退出码 1。
@@ -39,7 +39,7 @@ const WAYS = [
   s('走-看候选', '#/pick?e=banjia&m=2027-03&d=2027-03-06', SEED.ME), ['*看候选', '看全年'],
   s('走-改我家', '#/today', SEED.ME), ['!改我家'],
   s('走-今日下个初一十五', '#/today', SEED.ME), ['!下个初一十五'],
-  s('走-去掉一样', '#/wode', SEED.FULL), ['*[aria-label^="去掉"]'],
+  s('走-去掉一样', '#/wode', SEED.FULL), ['.home-acts button:text-matches("^(看全部|去掉哪)")', '*[aria-label^="去掉"]'],
 ];
 /** 推算、典籍……算出结果以后的长页（没算的那一屏多半不够跳）：走法用 e2e/results/ 里现成的，每样工具取头一种。 */
 const DONE = fs.readdirSync(`${__dirname}/results`).filter((f) => f.endsWith('.cjs')).map((f) => require(`./results/${f}`)[0]).map((c) => ({ ...s(c.name, c.hash, c.ls, c.at), go: c.run }));
@@ -65,7 +65,7 @@ const LOOK = () => {
   const bars = [...document.querySelectorAll('.app *')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.height || e.closest('.feel-box, .app-tabbar') || r.top >= y - 1 || r.bottom <= b.top + 1) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.pointerEvents !== 'none' && (s.position === 'fixed' || (s.position === 'sticky' && s.bottom !== 'auto')); });
   if (!on) return { on, why: '收着', free: !undo && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !hit.length && !bars.length && !document.querySelector('.alm-jia[open] .alm-jia-bar, .alm-pick-done, .today-often-bar, .pro-toast, .keep-tip') };
   if (p.right > innerWidth - 15 || p.left < 0 || p.top < 0 || p.bottom > y + 0.5) bad.push(`钮出了界 ${[p.left, p.top, p.right, p.bottom].map(Math.round)}`);
-  if (undo) { if (!/^rgb\(/.test(getComputedStyle(box).backgroundColor) || p.top < b.top - 0.5 || p.bottom > b.bottom + 0.5) bad.push('「撤回」那一条透着底下的字'); if (bars.some((e) => { const r = e.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.top + 1; })) bad.push(`撞上浮条「${say(bars[0])}」`); }
+  if (undo) { if (!/^rgb\(/.test(getComputedStyle(pill).backgroundColor) || p.top < b.top - 0.5 || p.bottom > b.bottom + 0.5) bad.push('「撤回」那一条透着底下的字'); if (bars.some((e) => { const r = e.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.top + 1; })) bad.push(`撞上浮条「${say(bars[0])}」`); }
   else {
     for (const h of hit) bad.push(`盖着能点的「${h}」`);
     if (bars.length) bad.push(`有浮条还出来「${say(bars[0])}」`);

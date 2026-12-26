@@ -128,7 +128,7 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
     const D = '2026-12-24'; // 这天轮到「另挑日子」
     expect(bigSay({ d: D, yi: [] }, '今天适合列个计划：给这阵子列个单子，先做头一件。')).toBe('大事另挑日子。');
     expect(bigSay({ d: D, yi: ['理发剃头'], bad: true }, '今天可以安排理发。')).toBe('大事另挑日子。'); // 月忌、杨公忌、诸事不宜：宜理发也照说
-    expect(bigSay({ d: D, yi: [], ok: ['签约'] }, '今天适合泡壶茶。')).toBe('多数大事另挑日子，签约还能办。');
+    expect(bigSay({ d: D, yi: [], ok: ['签约'] }, '今天适合泡壶茶。')).toBe('签约可以，别的大事另挑日子。');
     expect(bigSay({ d: D, yi: [], ok: ['签约'] }, '今天适合泡壶茶。大事换一天。')).toBe('不过签约还能办。');
     expect(bigSay({ d: D, yi: [] }, '今天冲你，大事另挑日子，平常事照常。')).toBe('');
     expect(bigSay({ d: D, yi: ['宴客开席'] }, '今天日子好，想请客吃饭的正好；开业另挑日子。')).toBe('');
@@ -149,7 +149,7 @@ describe('大事不宜的日子，通知也说（D-0047）', () => {
 
   // 60 天 × 三种人：真的接口、真的排法、真的今日页。全年 365 天、没填生日的在 round40-5
   /** 大事说到什么范围：没提、大事另挑、哪几件还能办（N32-20）。 */
-  const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)还能办/.exec(s.replace(/大事里|不过/g, '，'))?.[1]);
+  const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)(?:还能办|可以，别的大事)/.exec(s.replace(/不过/g, '，').replace('、理发可以，别的', '可以，别的'))?.[1]);
   it.each([['没填生日', undefined], ['上班的', { single: true, birth: '1994-07-09' }], ['骑手', { single: true, birth: '1996-08-14' }]] as const)('今日页首句说「大事别专门挑／另挑」的那天，早上那条通知也是这个意思：%s', async (who, jia) => {
     const { syncRemind } = await import('../src/services/remind');
     let keep: Record<string, string> = { 'huangli.remind.v1': JSON.stringify({ daily: '08:00' }) };

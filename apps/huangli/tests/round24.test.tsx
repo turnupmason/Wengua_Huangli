@@ -39,7 +39,8 @@ describe('不推凶日、几处同一句（r22 r27）', () => {
   it('晚上 8 点以后，首页不说签约还能办（r27d-2）', async () => {
     const { bigLine } = await import('../src/domain/todayLead');
     const f = { date: '2027-01-21', ji: ['月忌日'] }, t = { qiyue: '次吉', banjia: '凶', kaiye: '凶' } as never;
-    expect(bigLine(f, [], t, '', { h: 12 })).toContain('还能办');
-    expect(bigLine(f, [], t, '', { h: 20 })).not.toContain('还能办');
+    expect(bigLine(f, [], t, '', { h: 12 })).toBe('签约可以，别的大事另挑（逢月忌）。'); // r31j-2
+    expect(bigLine(f, [], { ...(t as object), titou: '次吉' } as never, '', { h: 12 })).toBe('签约、理发可以，别的大事另挑（逢月忌）。');
+    expect(bigLine(f, [], t, '', { h: 20 })).toBe('大事多半另挑日子（逢月忌）。');
   });
 });

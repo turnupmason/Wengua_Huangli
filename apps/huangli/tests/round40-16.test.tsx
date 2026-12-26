@@ -37,7 +37,7 @@ describe('r08h-3 人在国外，写的是国内的长辈：说打电话，不约
   it('伦敦：明天、今天晚了、除夕；复制好的话写国内的日子和钟点', async () => {
     const { callElder } = await import('../src/services/meet');
     go('Europe/London', '2026-12-23T21:30:00', MOM);
-    expect(callElder('妈妈', '2026-12-24', '明天', false)).toMatchObject({ say: '明天给妈妈打电话，问问晚饭吃了什么：你中午 12 点，那边晚上 8 点', words: '周四晚上 8 点有空吗？给你打个电话。' });
+    expect(callElder('妈妈', '2026-12-24', '明天', false)).toMatchObject({ say: '明天给妈妈打电话，问问这周吃了什么好的：你中午 12 点，那边晚上 8 点', words: '周四晚上 8 点有空吗？给你打个电话。' });
     expect(callElder('奶奶', '2026-12-24', '今天', false, 15)).toMatchObject({ say: '那边已经晚了，明天给奶奶打：你中午 12 点，那边晚上 8 点', words: '周五晚上 8 点有空吗？给您打个电话。' });
     expect(callElder('妈妈', '2027-02-05', '明天', false)).toMatchObject({ say: '明天除夕，给妈妈打电话：国内傍晚 6 点吃年夜饭，是这边上午 10 点；国内零点，是这边除夕下午 4 点', more: '拜个年，问问年夜饭吃了什么', words: '除夕给你打电话，家里几点开饭？' });
     go('Asia/Tokyo', '2026-12-23T21:30:00', MOM); // 只差一小时，不写两个钟点
@@ -57,7 +57,7 @@ describe('r08h-3 人在国外，写的是国内的长辈：说打电话，不约
     const { TaLine } = await import('../src/ui/TaLine');
     go('Europe/London', '2026-12-23T21:30:00', MOM);
     render(createElement(TaLine, { on: '2026-12-24' }));
-    await waitFor(() => expect(text()).toContain('明天给妈妈打电话，问问晚饭吃了什么：你中午 12 点，那边晚上 8 点'), { timeout: 30_000 });
+    await waitFor(() => expect(text()).toContain('明天给妈妈打电话，问问这周吃了什么好的：你中午 12 点，那边晚上 8 点'), { timeout: 30_000 });
     const unfold = () => fireEvent.click(document.querySelector('.ta-line .ta-add')!); // 第三十三批第 1 组：平常收成一行，点开才有按钮
     unfold();
     expect(text()).not.toMatch(/约|出来|见面/);
