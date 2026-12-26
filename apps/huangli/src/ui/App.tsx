@@ -545,7 +545,7 @@ export function App() {
         )}
         {route.page === 'pick' && (
           <Suspense fallback={<Opening name="选日子" />}>
-            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={retryAll} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
+            <PickView key={nav} entitlement={ent.state} onRetryEntitlement={retryAll} initial={route.pick} onRoute={(r) => { if (r.event !== 'all') setLastEvent(r.event, r.month); if (joinAsked() !== 'join') quietly(pickHash(r)); }} />
           </Suspense>
         )}
         {route.page === 'pro' && (

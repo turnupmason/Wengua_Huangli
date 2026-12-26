@@ -10,7 +10,7 @@
  * 7. 除夕到初三只说过年的事，不叫人动身、不列宜忌。
  */
 import { dayNo } from './dayTip';
-import { nice, type DigestDay } from './digest';
+import { bigLeft, nice, type DigestDay } from './digest';
 import { forMe, shortSay, type ForMe, type Kind, type Word } from './forMe';
 import { holdBiz } from './goodHours';
 import { GAY, REST, sadTip } from './homeSay';
@@ -155,6 +155,8 @@ export function pubSay(x: DigestDay, tip: DigestDay['p'] | { t: string; s: strin
 export const tipSay = (tip: { t: string; s: string }) => stop(`${tip.t}：${undated(tip.s)}`);
 /** 小事里的「今天」去掉：「答应今天给的，今天就给到」→「答应这天给的，就给到」。 */
 const undated = (s: string) => s.replace(/(去年|答应)今天/g, '$1这天').replace(/今天/g, '');
+/** 这天能不能推给他办大事（每月一条、那个月的页）：点开那天，首页头一句不能唱反调（r24i-1）。 */
+export const canPush = (x: Pick<DigestDay, 'yi' | 'ok' | 'bad'>, t: Talk): boolean => !bigLeft(x) && !t.hold && !t.mute && !/大事|另挑|换一天|往后放/.test(t.say);
 /** 一天的话。f：四格；没填生日、断网没有。 */
 export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Talk {
   if (o.sad) f = f?.filter((c) => c.k !== 'ren' || c.word !== '顺'); // 过世一百天以内，不拿「见面顺」劝人聚（D-0047 第 155 条）

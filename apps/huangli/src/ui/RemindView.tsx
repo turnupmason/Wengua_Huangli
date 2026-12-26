@@ -209,6 +209,7 @@ function CalFeed({ shen, when, second }: { shen: string[]; when: When; /** 上�
   const gods = r.gods ?? [];
   const ask = useTo(), to = /^(moon|ya|gods|fest)$/.test(ask) ? 'day' : ask; // 网页都在订日历那一格
   const [ks, setKs] = useState(ask === 'ya' ? ['ya', 'nian'] : ask === 'moon' ? ['moon'] : ask === 'gods' ? [] : to === 'day' ? ['day'] : ['moon', 'nian', 'jie']); // 冲着初一十五、拜的神来的，勾的就是那一样，不是「每天一句」（第三十批第 3 组）
+  const [ring, setRing] = useState(false); // 节气和节日也要前一晚响（r26i-3）
   const [msg, setMsg] = useState('');
   const box = useRef<HTMLInputElement>(null);
   const base = new URL(`${apiBase()}/api/almanac/cal.ics`, location.href);
@@ -219,6 +220,11 @@ function CalFeed({ shen, when, second }: { shen: string[]; when: When; /** 上�
   if (tzn) base.searchParams.set('tzn', tzn);
   if (currentLang() === 'fan') base.searchParams.set('lang', 'zh-Hant');
   if (ks.includes('moon') && r.moonAt) base.searchParams.set('mt', r.moonAt);
+  if (ks.includes('jie') && ring) base.searchParams.set('jr', '1');
+  // 几点响，照勾了的几样说
+  const eve = ks.some((k) => k === 'ya' || k === 'nian' || (k === 'moon' && !r.moonAt) || (k === 'jie' && ring)) || gods.length > 0;
+  const rings = [ks.includes('day') && '「每天一句」早上 8 点响', ks.includes('moon') && r.moonAt && `初一、十五前一晚 ${r.moonAt} 响`, eve && `${ks.includes('day') || (ks.includes('moon') && r.moonAt) ? '别的' : ''}前一晚 8 点响`].filter(Boolean).join('，');
+  const jieSay = ks.includes('jie') && !ring && '节气和节日只标在日历上，不响。';
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
   const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制。上面的地址已经选好，自己复制一下。'); box.current?.select(); };
@@ -227,7 +233,7 @@ function CalFeed({ shen, when, second }: { shen: string[]; when: When; /** 上�
   const only = ask === 'day';
   const feeds = <>
         <div className="remind-feeds" role="group" aria-label="要订哪几样">
-          {FEEDS.map(([k, t, s]) => <label key={k}><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{tidy(s)}</small>}</span></label>)}
+          {FEEDS.map(([k, t, s]) => <Fragment key={k}><label><input type="checkbox" checked={ks.includes(k)} onChange={(e) => setKs(e.target.checked ? [...ks, k] : ks.filter((x) => x !== k))} /><span>{t}{s && <small>{tidy(k === 'jie' && ring ? '前一晚提醒' : s)}</small>}</span></label>{k === 'jie' && ks.includes(k) && <label><input type="checkbox" checked={ring} onChange={(e) => setRing(e.target.checked)} /><span>节气和节日，前一晚也响</span></label>}</Fragment>)}
         </div>
         {ks.includes('moon') && <label className="remind-time">{tidy('初一、十五，前一晚几点说')}<DateBox type="time" value={r.moonAt ?? '20:00'} onChange={(e) => { const v = e.target.value; if (v) saveRemind({ ...r, moonAt: v === '20:00' ? undefined : v }); }} /></label>}
         <p className="remind-note">{tidy('家里人的生日、忌日不在这里，也不上传：到「我的」里一次放进手机日历。')}</p>
@@ -257,7 +263,7 @@ function CalFeed({ shen, when, second }: { shen: string[]; when: When; /** 上�
               <button type="button" onClick={() => void copy()}>复制</button>
               <p role="status">{tidy(msg)}</p>
             </details>
-            <p className="remind-note">{tidy('苹果手机订阅时会问「移除提醒」，要响的把它关掉：「每天一句」早上 8 点响，别的前一晚 8 点响。')}</p>
+            <p className="remind-note">{tidy(`${rings && `苹果手机订阅时会问「移除提醒」，要响的把它关掉：${rings}。`}${jieSay || ''}`)}</p>
             <details className="remind-other"><summary>用 Google 日历，怎么让它响</summary><p>{tidy('在电脑上打开 Google 日历，进「设置」，左边点这份日历，在「全天活动通知」里点「添加通知」。')}</p></details>
           </>
         ) : <p className="remind-note">{tidy('先勾一样。')}</p>}

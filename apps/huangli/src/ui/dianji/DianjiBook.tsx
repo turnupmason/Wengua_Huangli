@@ -4,7 +4,7 @@ import { TOOLS } from './toolList';
 import { tidy, tidyBook, tidyUser, squeeze, withGo } from '../tidy';
 import { Fragment,  useEffect, useState } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
-import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess,  isTrialDoc, ORIGINAL_BOOKS,  whiteOnly,    searchHints, searchNotes, suggestLead, type DianjiBook,  type DianjiSearch } from '../../domain/dianji';
+import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess,  inSection, isTrialDoc, ORIGINAL_BOOKS,  whiteOnly,    searchHints, searchNotes, suggestLead, type DianjiBook,  type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { looksMember } from '../../services/entitlement';
 import { fetchDianjiDoc,   searchDianji } from '../../services/knowledge';
@@ -61,7 +61,7 @@ function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: 
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line ?? (section ? null : lineOf(data.text, terms))} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line ?? (section ? inSection(data.text, section, terms) : lineOf(data.text, terms))} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }

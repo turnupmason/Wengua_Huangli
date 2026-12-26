@@ -272,6 +272,8 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
       {/* 第十一轮 r06-10、r12-7：格子里的「平」「次吉」算好算坏，说一句 */}
       {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是可以办、不好不坏', shownT.has('次吉') && '「次吉」是比较好'].filter(Boolean).join('，')}。`)}</p>}
+      {/* 撕页写着「这天冲你，大事另挑」，这里还标着「出远门 上吉」的，注一声（r24i-2） */}
+      {((xs) => xs.length > 0 && <p className="today-often-tip">{tidy(`${day}冲你，${xs.map(short).join('、')}另挑日子。`)}</p>)(live.filter((id) => !LITTLE.has(id) && id !== 'kaoshi' && id !== 'qiuyi' && !allOff && !off(id) && !!tierOn(id) && dayGz(date)[1] === hitsZhi(id, today)))}
       {/* 第十轮 p28-10：大凶是什么意思；格子里真写着才说（L03-10） */}
       {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
@@ -1056,7 +1058,10 @@ export function useSoon(date: string, ids: EventId[], from = 1, week = false): {
   // 装修让开放假和冲家里人的，也照那张卡（N24g-4：首页写 1月1日，点进去最近 1月14日）
   const zx = date >= today && ids.includes('zhuangxiu');
   const reno = useRemote(zx ? `ahead:${today}:${date}:zhuangxiu:false:${JSON.stringify(jia)}` : null, () => aheadDay(today, 'zhuangxiu', jia, date));
-  const cardOf = (id: EventId) => (id === 'banjia' && mv ? card : id === 'qiyue' && qy ? deal : id === 'zhuangxiu' && zx ? reno : undefined);
+  // 理发和首句「理发改天，周五可以」（goodDays.ts hairNext）、理发那页同一天（r26i-4：下面写周四 14日）
+  const ti = date >= today && ids.includes('titou'), cutFrom = addDays(date, from);
+  const cut = useRemote(ti ? `ahead:${today}:${cutFrom}:titou:false:${JSON.stringify(jia)}` : null, () => aheadDay(today, 'titou', jia, cutFrom));
+  const cardOf = (id: EventId) => (id === 'titou' && ti ? cut : id === 'banjia' && mv ? card : id === 'qiyue' && qy ? deal : id === 'zhuangxiu' && zx ? reno : undefined);
   return { at: (id) => { const c = cardOf(id); return c?.data && (id === 'banjia' || !yearEnd(id, c.data.d)) /* 这个月只剩除夕的，不推除夕签合同 */ ? c.data : c?.loading && !c.data ? undefined : !a.ok ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined); }, failed: !!far.error, eve: far.data?.key === key ? far.data!.eve : undefined };
 }
 /**
@@ -1134,8 +1139,8 @@ function Ahead({ today, say, up, onDay, onPick, children }: { today: string; say
   // 推哪天和点进去那张卡同一份预告（services/ahead.ts，P 组 r14-2）
   const s = useRemote(go && on ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
   const hid = !!on && isSecret(labelOf(on), on), name = on && (hid ? '上次那件' /* 求子、看病不写在首页上（N23g-1） */ : certAhead(on) ? '领证' : short(on));
-  // 大事翻到哪个月就接着看哪个月（N25f-5：看的是十月的婚期，它推八天后结婚）
-  const mth = on && ['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu'].includes(on) && lastMonth() > today.slice(0, 7) ? lastMonth() : '';
+  // 大事翻到哪个月就接着看哪个月（N25f-5：看的是十月的婚期，它推八天后结婚）；搜拜太岁带到二月的，不推立春前的（r24i-6）
+  const mth = on && ['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'qifu'].includes(on) && lastMonth() > today.slice(0, 7) ? lastMonth() : '';
   const d = useSoon(today, go && due ? [due] : [], 0).at(due!);
   // 第十一轮 r05-2：下一个初一、十五是哪天（和提醒、小组件同一份）
   const moon = moons?.find((x: DigestDay) => x.d >= tm && /(初一|十五)$/.test(x.l));

@@ -6,10 +6,10 @@ import { festOf, tzFnOf, validDay } from './almanac';
 import { dayFacts } from './yuxiaji';
 import { leafAnswer, oftenOf } from './almanac';
 import { digestOf, hoursOn, type LeafFor } from './digest';
-import { isJiDay, mineDays } from '../src/domain/digest';
+import { mineDays } from '../src/domain/digest';
 import { noBig, talkOf } from '../src/domain/talk';
 import { cutEarly } from '../src/domain/decisive';
-import { todayShare } from '../src/domain/todayShare';
+import { leafDay } from '../src/domain/leafDay';
 import { icsCalendar, type IcsDay } from '../src/domain/ics';
 import { toFanFor } from '../src/domain/fanti';
 import { festLead } from '../src/domain/plain';
@@ -18,7 +18,7 @@ import { bigDays, bigSay, yaName } from '../src/domain/remind';
 import { isYa } from '../src/domain/ya';
 import { eveHome } from '../src/domain/callHome';
 import { SHEN, shenDays } from '../src/domain/lunarNext';
-import { jieNote, jieOf } from '../src/domain/jieQuotes';
+import { jieNote, jiesOf } from '../src/domain/jieQuotes';
 
 const SITE = 'https://wengualabs.com/huangli/app/';
 const KINDS = ['moon', 'ya', 'nian', 'jie', 'day', 'god'] as const;
@@ -58,24 +58,28 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
   if (ks.includes('god') && (!gods.length || gods.some((g) => !SHEN.some(([n]) => n === g)))) return null;
   const mt = params.get('mt') ?? ''; // 初一十五前一晚几点说
   if (mt && !/^([01]\d|2[0-3]):[0-5]\d$/.test(mt)) return null;
+  const ring = params.get('jr') === '1'; // 节气和节日也要前一晚响
   const out: IcsDay[] = [];
   // 古书里的一句、书名、网址；一年一回的节日节气都带
-  const book = (d: string) => { const k = jieOf(d); return k && jieNote(k, SITE, params.get('lang') === 'zh-Hant'); };
+  // 两件撞在一天的都写（r26i-2：2028年1月20日标题是大寒，里面却是小年的话）
+  const book = (d: string) => jiesOf(d).map((k) => jieNote(k, SITE, params.get('lang') === 'zh-Hant')).join('\n');
   // 人在国外的，除夕那条写上国内几点开饭、几点跨年，和一次放进去的那份一样（N34f-2）
   const home = (d: string) => { const s = eveHome(d, params.get('tzn') ?? 'UTC'); return s && `${s}。`; };
   // 从昨天起：各地日子差不到一天
   const t0 = Date.parse(iso(now.getTime() - 864e5));
+  // seasons 每样只给最近一次；开头一个半月里的，四百天内还有第二次（r26i-2：第二年 1 月没有小年）
+  const jies = [...new Map([t0, t0 + 46 * 864e5].flatMap((t) => seasons(iso(t), true, zao)).map((s) => [s.key + s.date, s])).values()].filter((s) => s.date < iso(t0 + 400 * 864e5));
   for (let i = 0; i < 400; i++) {
     const date = iso(t0 + i * 864e5);
     const f = dayFacts(date);
     if (ks.includes('moon') && (f.lunarDay === 1 || f.lunarDay === 15)) out.push({ title: f.lunarLabel, date, note: '拜神、上香、吃斋的，这天是正日子。', uid: `moon-${date}`, ...(mt ? { eveAt: mt } : {}) });
     if (ks.includes('ya') && isYa(f.lunarMonth, f.lunarDay)) out.push({ title: `${f.lunarLabel}${f.lunarLabel.startsWith('腊') && ks.includes('nian') ? '' : `，${yaName(f.lunarLabel)}`}`, date, note: '拜土地公的，香烛供品前一晚备好。', uid: `ya-${date}` });
     const jie = [festOf(f), f.jieqi].filter(Boolean);
-    if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: [festLead(jie, []), jie.includes('除夕') && !ks.includes('nian') && home(date), book(date)].filter(Boolean).join('\n') || undefined, quiet: true, uid: `jie-${date}` });
+    if (ks.includes('jie') && jie.length) out.push({ title: jie.join('、').replace('龙头', '龙抬头'), date, note: [festLead(jie, []), jie.includes('除夕') && !ks.includes('nian') && home(date), book(date)].filter(Boolean).join('\n') || undefined, quiet: !ring, uid: `jie-${date}` });
   }
   // 过年安排里有、日历库没有的：尾牙、小年、初二到初九（N34-5）
-  if (ks.includes('jie')) for (const s of seasons(iso(t0), true, zao)) if (CN_ONLY.test(s.key) && !(ks.includes('nian') && NIAN.test(s.key))) out.push({ title: s.name, date: s.date, note: [`老习俗：${s.what}`, book(s.date)].filter(Boolean).join('\n'), quiet: true, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
-  if (ks.includes('nian')) for (const s of seasons(iso(t0), true, zao)) if (NIAN.test(s.key)) { const at = s.date < iso(t0 + 400 * 864e5) ? seasonHour(s, hoursOn(s.date, tz).h || undefined) : ''; out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}${at && `${at}。`}${s.key === 'chuxi' ? home(s.date) : ''}${book(s.date) ? `\n${book(s.date)}` : ''}`, ...(s.key === 'xiaonian2' ? { quiet: true as const } : {}), uid: `nian-${s.key}-${s.date.slice(0, 4)}` }); }
+  if (ks.includes('jie')) for (const s of jies) if (CN_ONLY.test(s.key) && !(ks.includes('nian') && NIAN.test(s.key))) out.push({ title: s.name, date: s.date, note: [`老习俗：${s.what}`, book(s.date)].filter(Boolean).join('\n'), quiet: !ring, uid: `jie-${s.key}-${s.date.slice(0, 4)}` });
+  if (ks.includes('nian')) for (const s of jies) if (NIAN.test(s.key)) { const at = seasonHour(s, hoursOn(s.date, tz).h || undefined); out.push({ title: s.name, date: s.date, note: `老习俗：${s.what}${at && `${at}。`}${s.key === 'chuxi' ? home(s.date) : ''}${book(s.date) ? `\n${book(s.date)}` : ''}`, ...(s.key === 'xiaonian2' ? { quiet: true as const } : {}), uid: `nian-${s.key}-${s.date.slice(0, 4)}` }); }
   if (ks.includes('god')) for (const x of shenDays(gods, iso(t0))) out.push({ title: x.what ?? `${x.name}神诞` /* 正月初五是迎财神、六月十九是观音成道，不都叫神诞 */, date: x.date, note: `农历${x.lunar}。`, uid: `god-${SHEN.findIndex(([n]) => n === x.name)}-${x.date}` });
   // 每天一句和首页、提醒同一处挑（domain/talk.ts）：没填生日的人打开首页看到哪句，订阅里就写哪句；尾牙、开市那几句订了「初二十六」的才放头一句
   if (ks.includes('day')) {
@@ -89,8 +93,6 @@ export function calendarOf(params: URLSearchParams, now = new Date(), leafFor?: 
 
 /** 小组件、提醒用的往后 35 天（JSON）与日历订阅（text/calendar）。Worker 与开发服务器同走这里；不是这两个网址回 null。 */
 export const DIGEST_DAYS = 35;
-/** 那天黄历算不算「吉利的一天」（「今天顺不顺」记的时候一起存，补记能往前一周）。 */
-const jiOn = (d: string, leafFor: LeafFor = leafAnswer) => isJiDay(todayShare(leafFor(d)));
 export function feedAnswer(path: string, params: URLSearchParams, now = new Date(), leafFor?: LeafFor): { status: number; type: string; body: string } | null {
   const bad = { status: 400, type: 'application/json; charset=utf-8', body: '{"error":"bad-request"}' };
   if (path === '/api/almanac/cal.ics') {
@@ -105,7 +107,9 @@ export function feedAnswer(path: string, params: URLSearchParams, now = new Date
   if (on) {
     if (tz === null || on.length > 16 || on.some((x) => !validDay(x) || Date.parse(x) < now.getTime() - 9 * 864e5 || Date.parse(x) > now.getTime() + 400 * 864e5)) return bad;
     const at = on.map((x) => [x, hoursOn(x, tz)] as const);
-    return { status: 200, type: bad.type, body: JSON.stringify({ hours: Object.fromEntries(at.map(([x, y]) => [x, y.h || undefined])), days: Object.fromEntries(at), ji: on.filter((x) => jiOn(x, leafFor)) }) };
+    // 「吉利的一天」连那天的料一起给：要推给人办事的，按首页那句再筛一遍（services/yue.ts）。宜的全是穿耳洞这类少见的事，首页说「大事另挑日子」，不算（r24i-1）
+    const good = on.map((x) => leafDay((leafFor ?? leafAnswer)(x))).filter((x) => x.j);
+    return { status: 200, type: bad.type, body: JSON.stringify({ hours: Object.fromEntries(at.map(([x, y]) => [x, y.h || undefined])), days: Object.fromEntries(at), ji: good.map((x) => x.d), good }) };
   }
   // 只答今天前后各两天起的：这是给小组件的，不是批量导出
   if (!validDay(d) || tz === null || Math.abs(Date.parse(d) - now.getTime()) > 3 * 864e5) return bad;

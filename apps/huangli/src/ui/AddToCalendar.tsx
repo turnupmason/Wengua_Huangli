@@ -90,16 +90,18 @@ const bare = (d: IcsDay) => d.title.replace(/（.*$/, '');
 export const calSaid = new Map<string, string>();
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
 /** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。says：放进去不止一条的，按之前先写明几条、各是哪天（nextAsk.ts calSays）。 */
-export function CalendarButton({ label = '加到日历，前一晚提醒', name, days, warn = '', says = '', auto = false, done }: { /** 放进去以后 */ done?: () => void;  /** 点「换掉」「再放一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
+export function CalendarButton({ label = '加到日历，前一晚提醒', wait = '正在准备…', name, days, warn = '', says = '', auto = false, done }: { /** 放进去以后 */ done?: () => void;  /** 点「换掉」「再放一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; /** 现算要等的，按钮上写着在做什么（r24i-3） */ wait?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [slow, setSlow] = useState(false);
   const did = useRef(0);
   async function add() {
     if (Date.now() - did.current < 1500) return; // 手快点两下：不下两份、不记成「换过一回」
     setBusy(true);
     setMsg('');
+    const t = setTimeout(() => setSlow(true), 300); // 一下就好的不闪这一行字
     try {
       const list = await days();
+      clearTimeout(t); setSlow(false);
       const said = await deliverIcs(list, name);
       const ok = !!said && !calBad(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
       // 不想让旁人看见的，放好了当场说一声（D-0047 第 118 条）
@@ -112,6 +114,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
       setMsg('暂时无法准备日程，请稍后重试。');
     } finally {
+      clearTimeout(t); setSlow(false);
       setBusy(false);
     }
   }
@@ -119,7 +122,7 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
   return (
     <span className="add-cal">
       {says && <small>{tidyUser(says)}</small>}
-      <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(onDesk() ? label.replace('手机日历', '日历') : label)}</button>
+      <button type="button" disabled={busy} aria-busy={busy} onClick={add}>{tidy(slow ? wait : onDesk() ? label.replace('手机日历', '日历') : label)}</button>
       {msg && <small role="status">{tidy(msg)}{msg === NO_CALENDAR && <SettingsLink cal />}</small>}
     </span>
   );
