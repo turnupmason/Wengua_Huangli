@@ -162,7 +162,7 @@ final class TapWalk: XCTestCase {
         tap("02-朝向", "房子大门朝向、")
         if let e = find("大门朝向", .any, exact: true, 3) { bring(e); shot("02-朝向"); if let n = find("东南", .switch, exact: true, 3) { bring(n); press(n); sleep(1); shot("02-朝向-选了") } } else { fail("02-朝向", "没有") }
         shot("02-我家-末了")
-        if tap("02-保存", "保存", .button, exact: true, then: 4) { shot("02-保存了"); XCTAssertEqual(head, top, accuracy: 2, "02：存完顶栏不在原处") }
+        if tap("02-保存", "保存", .button, exact: true, then: 4) { shot("02-保存了"); sleep(3) /* 页面还在滚时读到的高度不准，图上顶栏没动（第八趟） */; XCTAssertEqual(head, top, accuracy: 2, "02：存完顶栏不在原处") }
     }
 
     // MARK: 3 别处打字；填错时的红字
@@ -314,8 +314,13 @@ final class TapWalk: XCTestCase {
     }
 
     /// 打印那一屏：拍下、关掉；交回一共几页
+    /// 同一页打印第二回，Safari 自己问「已阻止此网站进行自动打印」；这个框读出来算在网页里面，sys 找不到
+    func allow(_ step: String) {
+        guard app.staticTexts["忽略"].waitForExistence(timeout: 2) else { return }
+        shot("\(step)-Safari问"); app.buttons["允许"].firstMatch.tap(); sleep(6)
+    }
     @discardableResult func pages(_ step: String) -> Int {
-        if let ok = sys(["允许"], 2) { shot("\(step)-Safari问"); ok.tap(); sleep(6) } // 同一页打印第二回，Safari 自己要问一句
+        allow(step)
         shot(step); note("\(step)-树", app.debugDescription)
         let all = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")), n = all.count
         if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
@@ -331,7 +336,7 @@ final class TapWalk: XCTestCase {
             if Self.inApp { open(hash, ["huangli.pro.v1": String(data: try JSONSerialization.data(withJSONObject: [c]), encoding: .utf8)!]) } else { open(hash, sheet: [name, red]) }
             sleep(3)
             guard tap(step, "打印或保存", .button, then: 6) else { continue }
-            if let ok = sys(["允许"], 1) { ok.tap(); sleep(5) }
+            allow(step)
             let want = kind == "master" ? nil : red && name == "装修入伙" ? 2 : 1
             for paper in ["A4", "Letter"] {
                 if paper == "Letter" || !size(paper) { swap(step, paper) }
