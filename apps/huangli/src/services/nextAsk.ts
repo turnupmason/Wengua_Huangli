@@ -7,7 +7,7 @@ import { mdOf, plus, weekOf } from '../domain/familyDays';
 import { uidOf, type IcsDay } from '../domain/ics';
 import { HUSH, isLockWord, offLock } from '../domain/secret';
 import { hasNativeBridge } from './platform';
-import { moreAfter, nextDays, readAsk } from './homeLine';
+import { moreAfter, nextDays, readAsk, whatSay } from './homeLine';
 import { daysTo, inCal, type Coming, type KeptDate } from './picked';
 
 export { nextDays } from './homeLine';
@@ -15,7 +15,7 @@ export { nextDays } from './homeLine';
 export function thenOf({ name, date, event }: { name: string; date: string; event?: EventId }): IcsDay | undefined {
   const today = nowClock().day, xs = event && !VAX.test(name) && date >= today && !hasNativeBridge() && !moreAfter({ name, date, event }) /* 连考两天，考完最后一天才问（r06-N1） */ ? nextDays(name, event, today) : [];
   if (!event || !xs.length) return undefined;
-  return { ...(event === 'kaoshi' ? { uid: uidOf({ title: `${/面试/.test(name) ? '面试结果' : '考试成绩'}哪天出？记一下`, date: plus(date, 1) }) } : {}) /* 写上是哪一门以后再放一次，还是同一条 */, title: `${event === 'kaoshi' ? `${xs.length > 1 ? '考试成绩' : xs[0].what.replace('出', '')}哪天出` : xs.map((x) => x.ask).join('、')}？记一下`, date: plus(date, 1), url: `${calUrl(event, date, name)}&jot=1` /* 点进来直接记，不先问顺不顺利（34d-4） */, note: '点下面的链接就能记，首页会倒数。', morning: true };
+  return { ...(event === 'kaoshi' ? { uid: uidOf({ title: `${/面试/.test(name) ? '面试结果' : '考试成绩'}哪天出？记一下`, date: plus(date, 1) }) } : {}) /* 写上是哪一门以后再放一次，还是同一条 */, title: `${event === 'kaoshi' ? `${xs.length > 1 ? '考试成绩' : xs[0].what.replace('出', '')}哪天出` : `${xs[0].shop ?? ''}${xs.map((x) => x.ask).join('、')}`}？记一下`, date: plus(date, 1), url: `${calUrl(event, date, name)}&jot=1` /* 点进来直接记，不先问顺不顺利（34d-4） */, note: '点下面的链接就能记，首页会倒数。', morning: true };
 }
 /** 这一天放进过手机日历没有；每月都记的，放过一回就是每个月都有了（N01g-2）。 */
 export const calIn = (x: Pick<Coming, 'name' | 'date' | 'event' | 'every'>): boolean => (x.event ? inCal(x.event, x.date) : Object.keys(readAsk()).some((k) => k === `历|${x.name}|${x.date}` || (!!x.every && k.startsWith(`历|${x.name}|`))));
@@ -35,5 +35,5 @@ export function calSays(picks: { name: string; date: string; event?: EventId }[]
   const lead = picks.length < 2 || (listed && !then.length) ? '' : listed && picks.length > 3 /* 上面列着好几天的，不再抄一遍 */ ? `上面这 ${picks.length} 天都放进去。` : `会放进去 ${picks.length} 天：${picks.map((p) => `${mdOf(p.date)}（${weekOf(p.date)}）${p.name}`).join('；')}。`;
   // 第二天那条直说提醒他记什么，不抄日历里的标题（「哪天付款、哪天交房、合同到哪天？记一下」像没写完的句子）
   const hid = picks.some((p) => (box ? isLockWord : offLock)(p.name, p.event)) ? '标题不写是什么事，点开才看得到。' : '';
-  return lead + then.map(({ t, xs, kao }) => `${mdOf(t.date)}（${weekOf(t.date)}）还会提醒你记下${kao ? `${xs.length > 1 ? '考试成绩' : xs[0].what.replace('出', '')}哪天出` : `${xs.map((x) => x.what).join('、')}的日子`}。`).join('') + hid;
+  return lead + then.map(({ t, xs, kao }) => `${mdOf(t.date)}（${weekOf(t.date)}）还会提醒你记下${kao ? `${xs.length > 1 ? '考试成绩' : xs[0].what.replace('出', '')}哪天出` : `${whatSay(xs)}的日子`}。`).join('') + hid;
 }

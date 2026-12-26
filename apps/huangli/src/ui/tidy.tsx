@@ -123,13 +123,15 @@ function numNw(t: string, at: number): ReactNode[] {
 /** 句尾带「›」的按钮：箭头和最后三个字不拆开，不单独掉到下一行（N14-新6）。弹性盒里箭头自占一格的（.fm-daily、.keep-line、.go-rows）别用它：一句话会被拆成几格。 */
 /** 末尾三个字；正好切在数字中间的（「还有 10 天」），整个数字一起带上（N15f-1）。 */
 const goTail = (s: string) => { let n = 3; while (/\d/.test(s.at(-n) ?? '') && /[\d–]/.test(s.at(-n - 1) ?? '')) n++; const cut = s.length - n, hit = [...s.matchAll(TOKEN)].find((m) => m.index < cut && cut < m.index + m[0].length && s.length - m.index <= 10); /* 切在「还有 43 天」「日子」中间的，整个词都跟着箭头走 */ return hit ? hit.index - s.length : -n; };
-export const withGo = (s0: string): ReactNode => { const s = s0.replace(/\s*›$/, '') /* 自带箭头的不印两个 */, k = goTail(s), sm = sqMarks(s.slice(k), s.length > -k); return <>{tidy(s.slice(0, k).replace(/ $/, '\u00a0'), hasWord(s.slice(0, k)) ? 2 : 6) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}{sqPad(sm, 0) /* 「（周三） ›」整块不拆的，补的半格放块外面，同 Nw */}<span className="alm-nw">{sqPiece(s.slice(k), 0, sm, true)}<span className="go" aria-hidden="true"> ›</span></span></>; };
+/** 以「）」收尾的：右半格空的也收掉，下划线、右边线到这个字为止。 */
+const endMark = (s: string, m: Map<number, Sq> | null) => (/[）」』》〉】]$/.test(s) ? (m ?? new Map<number, Sq>()).set(s.length - 1, 'r') : m);
+export const withGo = (s0: string): ReactNode => { const s = s0.replace(/\s*›$/, '') /* 自带箭头的不印两个 */, k = goTail(s), sm = endMark(s.slice(k), sqMarks(s.slice(k), s.length > -k)); return <>{tidy(s.slice(0, k).replace(/ $/, '\u00a0'), hasWord(s.slice(0, k)) ? 2 : 6) /* 「还有 3 天」的空格落在两块中间会被收掉（31d-6） */}{sqPad(sm, 0) /* 「（周三） ›」整块不拆的，补的半格放块外面，同 Nw */}<span className="alm-nw">{sqPiece(s.slice(k), 0, sm, true)}<span className="go" aria-hidden="true"> ›</span></span></>; };
 /** 只收标点、不管断行（短于 min 的字、不过 tidy 断行的地方用）。 */
 /** 不拆的块不以空格打头：块开头的空格留在块外面。推算结果里 `.alm-nw` 是行内块，块首的空格会被吃掉（「还有 12 天」成了「还有12 天」；第三十批第 3 组报）。 */
 const lead0 = (s: string) => s.length - s.trimStart().length;
 export const squeeze = (s: string, mid: boolean | string = false, next = ''): ReactNode => sqPiece(s, 0, sqMarks(s, mid, next));
 /** 靠右排的短字（「2月5日（周五）」）：结尾的「）」右半格是空的，收掉，和正文的右边线齐。别的字照 tidy。 */
-export const endR = (s: string): ReactNode => { if (!/[）」』》〉】]$/.test(s)) return tidy(s); const m = sqMarks(s) ?? new Map<number, Sq>(); return <span className="alm-nw">{sqPiece(s, 0, m.set(s.length - 1, 'r'), true)}</span>; };
+export const endR = (s: string): ReactNode => { return /[）」』》〉】]$/.test(s) ? <span className="alm-nw">{sqPiece(s, 0, endMark(s, sqMarks(s)), true)}</span> : tidy(s); };
 /** 句子中间一块不拆的引号、括号（「搬家入宅」）：补的半格放在块外面，折到行首时括号顶到左边线，在行中间不压前一个字。 */
 export const Nw = ({ children }: { children: string }) => { const sm = sqMarks(children, true); return <>{sqPad(sm, 0)}<span className="alm-nw">{piece(children, 0, sm)}</span></>; };
 /**

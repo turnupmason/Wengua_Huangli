@@ -1,10 +1,10 @@
 // 今日页「接着看」推哪天：和点进去「选日子」那张卡同一份预告，不另算（D-0042 r14-2：只领证的只推上班日，推的那天没过之前不变）
 import type { EventId } from '../domain/almanacShared';
-import { plus } from '../domain/familyDays';
+import { gap, plus } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
-import { cardBase, nearBetter, type CardOpts } from '../domain/pickCard';
+import { cardBase, cutBefore, nearBetter, type CardOpts } from '../domain/pickCard';
 import { fetchOften, fetchTeaser, type Teaser } from './api';
 import { springSkip } from '../domain/nearBest';
 import { holidayDefault } from './holidayRegion';
@@ -12,7 +12,9 @@ import { LITTLE } from '../domain/homeSay';
 import { hitsZhi, noLittle } from './digest';
 import { openDates, sangReady } from './homeLine';
 import { expecting, familyGz, jiaDue, PARTNER_EV, partnersHit, type Jia } from './jia';
-import { pickDefaults, readLocal, WORK_FIRST } from './pickArgs';
+import { orderOf } from './order';
+import { addWork, workDays, workText } from './reno';
+import { pickDefaults, readLocal, saidOf, WORK_FIRST } from './pickArgs';
 
 /** 日子是别人定的：只请人记下来，不推哪天（D-0042 L01-6）。 */
 export const WHICH_DAY: Partial<Record<EventId, string>> = { kaoshi: '哪天考？记下来', qiuyi: '哪天去看病？记下来' };
@@ -70,13 +72,17 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   if (e === 'jiaqu' && !couple) return null;
   if (LITTLE.has(e)) await sangReady(today);
   const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, from = bed?.from ?? from0;
+  // 有先后的一串事：开业定了的，装修推在开业以前（34j-1，和选日子页同一处）
+  const { lo, hi } = orderOf(e, certAhead(e) ? '领证' : saidOf(e), '', today), to = bed?.to ?? hi?.to, start = lo && lo.from > from && (!to || lo.from <= to) ? lo.from : '';
+  if (to && to < from) return null;
   const work = WORK_FIRST.has(e) || e === 'kaoshi'; // 能自己约的面试、科目考试都在上班日（r30b-1：推了个周日）
-  const place = holidayDefault() || 'x', month = from.slice(0, 7);
+  const place = holidayDefault() || 'x', month = (start || from).slice(0, 7);
   const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(e); // 同选日子页
   const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
   const hol = (d: string) => publishedHoliday(d, holidayDefault() || 'cn');
-  const skip = withPals(skipDays(e, from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed), e, from, jia);
-  const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, work ? place : undefined, skip, bed?.to);
+  const skip0 = withPals(skipDays(e, from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed), e, from, jia);
+  const skip = start ? [...Array.from({ length: Number(start.slice(8)) - 1 }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`), ...(skip0 ?? [])].slice(0, 62) : skip0;
+  const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, work ? place : undefined, skip, to).then((t) => (start ? cutBefore(t, start) : t));
   let t: Teaser = await get('now');
   const office = work ? (d: string) => isOfficeDay(d, hol(d)) : undefined, weekend = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() % 6 === 0 && !hol(d)?.work;
   const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(skip ? { skip } : {}), ...(office ? { office } : {}), ...(e === 'kaoshi' ? { onlyWork: true } : {}) /* 周日没人面试（r30c-1、r22c-2） */ }, d0 = (t.lead ?? t.best)?.date;
@@ -84,4 +90,24 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   if (!t.top || (office && d0 && !office(d0) && !t.office) || (o.guest && d0 && !weekend(d0) && !t.weekend)) t = { ...t, year: (await get('year')).year };
   return nearBetter(t, o) ?? null;
 }
-
+export interface ShopPlan { /** 还没定的那几步各排哪天 */ days: { e: 'qiyue' | 'zhuangxiu'; date: string; tier: string }[]; /** 排不出、赶不上的，直说 */ late?: string }
+/** 照开业那天倒着排（p34j）：装修按工期往回推，签约在装修前头的上班日；每样挑等级最好的，一样好的挑晚的。已经定了的那步不动。 */
+export async function shopPlan(open: string, had: { sign?: string; fit?: string }, jia: Jia, today: string): Promise<ShopPlan> {
+  const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
+  const hol = (d: string) => publishedHoliday(d, holidayDefault() || 'cn'), say = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+  const n = workDays(), first = plus(had.sign && had.sign > today ? had.sign : today, 1);
+  let last = plus(had.fit ?? open, -1); // 最晚哪天
+  const easy = Array.from({ length: Math.max(0, gap(last, first) + 1) }, (_, i) => plus(last, -i)).find((d) => addWork(d, n) <= open); // 这天开工还来得及
+  if (!had.fit && easy && easy > plus(first, had.sign ? 0 : 1)) last = easy;
+  const from = [first, plus(last, -23)].sort()[1], len = gap(last, from) + 1;
+  const items = (['qiyue', 'zhuangxiu'] as const).map((e) => ({ e, zhu: pickDefaults(e, jia, today).zhu }));
+  const got = len > 0 ? (await Promise.all(Array.from({ length: Math.ceil(len / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, len - i * 8), items)))).flatMap((x) => x.days) : [];
+  const shy = new Set(skipDays('zhuangxiu', from, jia, today, (d) => !!hol(d) && !hol(d)!.work)), RANK = ['上吉', '次吉', '平'];
+  const best = (i: 0 | 1, before: string, ok: (d: string) => boolean) => got.filter((d) => d.date < before && RANK.includes(d.tiers[i]!.tier) && !d.tiers[i]!.none && ok(d.date)).sort((a, b) => RANK.indexOf(a.tiers[i]!.tier) - RANK.indexOf(b.tiers[i]!.tier) || b.date.localeCompare(a.date))[0];
+  const sign = (before: string) => best(0, before, (d) => isOfficeDay(d, hol(d)));
+  const room = (d: string) => !!had.sign || !!sign(d); // 前头还签得了约
+  const fit = had.fit ? undefined : best(1, plus(last, 1), (d) => !shy.has(d) && room(d)) ?? best(1, plus(last, 1), room), deal = had.sign ? undefined : sign(had.fit ?? fit?.date ?? '');
+  const days = [...(deal ? [{ e: 'qiyue' as const, date: deal.date, tier: deal.tiers[0]!.tier }] : []), ...(fit ? [{ e: 'zhuangxiu' as const, date: fit.date, tier: fit.tiers[1]!.tier }] : [])];
+  const start = had.fit ?? fit?.date, end = start && addWork(start, n);
+  return { days, ...((!had.fit && !fit) || (!had.sign && !deal) ? { late: `${say(open)}开业，那以前排不出${had.fit ? '签约' : had.sign ? '装修' : '签约和装修'}的日子，要改开业那天。` } : end && end > open ? { late: `装修按${workText(n)}算赶不上：${say(start)}开工，要到 ${say(end)}才弄完。跟工长说好 ${gap(open, start)} 天能不能装完，装不完就改开业那天。` } : {}) };
+}

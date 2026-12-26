@@ -834,13 +834,11 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 /* 2026-12-21 标点挤压（tidy.tsx sqMarks）：相邻两个全角标点收半个字；用逻辑方向，竖排日课单同样对 */
 /* 2026-12-24 各家浏览器同一套：Chrome（安卓、电脑）自己也会挤（text-spacing-trim），可不折行的块打头它不收、和这里收的又会叠在一起，所以关掉它，全照下面的收 */
 html { text-spacing-trim: space-all; }
-.pq-r { margin-inline-end: -0.5em; }
-/* 链接、按钮以「）」收尾：这个字自己占半格，下划线自己画、画到「）」为止，不拖着右半格空白出去（072、a005、32j-8）；Safari 的按钮不认末尾的负边距，这样两家也一样 */
-.app :is(a, .dj-inline, .pick-early) > .pq-r:last-child,
-.app :is(a, .dj-inline, .pick-early) > .alm-nw:last-child > .pq-r:last-child,
-.app :is(a, .dj-inline) .pq-r:has(+ .go) { display: inline-block !important; width: 0.5em; margin-inline-end: 0; text-indent: 0; text-decoration: inherit; clip-path: inset(-1em 0); }
-.app :is(a, .dj-inline, .pick-early) > .alm-nw:last-child:has(> .pq-r:last-child) { text-decoration: inherit; }
-:lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
+.pq-r { letter-spacing: -0.5em; } /* 用字距收，不用负边距：链接、按钮以「）」收尾的，下划线正好盖住这个字，不少一截也不多一截（34j-P2、072）；Safari 的按钮也认 */
+:lang(zh-Hant) .pq-m { letter-spacing: -0.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
+/* 竖排（日课单红帖）照旧用负边距：Safari 竖排遇到负字距，括号会压到前一个字 */
+.ps-red-body .pq-r { letter-spacing: normal; margin-inline-end: -0.5em; }
+.ps-red-body:lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; }
 .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
 .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
 :is(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, summary, figcaption, blockquote, div, small, button > span) > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child, :is(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, summary, figcaption, blockquote, div, small, button > span) > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 一段话头一个字就是开括号；短句 tidy 不套 .tw 外壳（宜栏「（按你算）」），同样顶到左边线 */
