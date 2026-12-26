@@ -1,7 +1,7 @@
 /** 中文断行（tidy）：书名不拆、句尾 3 个字不单独落行；文字本身不变（复制、读屏照旧）。 */
 import { render } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { cutNw, tidy, withGo } from '../src/ui/tidy';
+import { cutNw, tidy, tidyBook, withGo } from '../src/ui/tidy';
 
 const html = (t: string) => render(<p>{tidy(t)}</p>).container.firstElementChild!;
 
@@ -142,4 +142,15 @@ describe('2026-12-24：连着箭头、日期的几个字不拆', () => {
     expect(last.textContent).toBe('12月30日（周三） ›');
     expect(last.querySelector('.zw.zh')).toBeNull();
   });
+});
+
+it('目录里空一格隔开的几个词各自不拆，字和空格一个不少', () => {
+  const { container } = render(<p>{tidyBook('疾疫　火盜　恩讐　殺鬭　毆詈')}</p>);
+  expect(container.textContent).toBe('疾疫　火盜　恩讐　殺鬭　毆詈');
+  expect([...container.querySelectorAll('.alm-nw')].map((x) => x.textContent)).toEqual(['疾疫', '火盜', '恩讐', '殺鬭', '毆詈']);
+});
+
+it('「12 层 1203 室（虚构）」：层跟着 12，不被句尾那块拉走', () => {
+  const { container } = render(<p>{tidy('某某街道某某路 1234 号某某大厦 12 层 1203 室（虚构）')}</p>);
+  expect([...container.querySelectorAll('.alm-nw')].map((x) => x.textContent)).toEqual(['1234 号', '12 层', '1203 室（虚构）']);
 });

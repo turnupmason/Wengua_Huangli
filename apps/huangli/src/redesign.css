@@ -244,7 +244,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app input[type='checkbox']:not([role='switch']):checked { border-color: var(--zhu-bg); background: var(--zhu-bg); }
 .app input[type='checkbox']:not([role='switch']):checked::before { content: ''; width: 5px; height: 10px; border: solid var(--on-zhu); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .app .alm-jia-body label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; color: var(--mo); }
-.app .alm-jia-body label > input[type='checkbox'] { margin-top: 1px; }
 
 /* ---------- 选日子：选事 ---------- */
 /* 顶上分段已经写了「按事挑日子」，小标题和「选一件要办的事」重复，收掉；说明留着 */
@@ -349,7 +348,7 @@ html[data-ptr] .app :is(button, a, summary):focus-visible { outline: none !impor
 .app .pro-back { min-height: 44px; padding: 0; border: 0; white-space: nowrap; color: var(--mo-2); font-weight: 600; }
 /* 勾选框旁的说明是一句话，不该加粗 */
 .app .pro-form label:has(> input[type='checkbox']) { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; font-weight: 400; color: var(--mo-2); }
-.app .pro-form label > input[type='checkbox'] { margin-top: 1px; }
+.app :is(.pro-form, .alm-jia-body) label > input[type='checkbox'] { font: inherit; margin-top: calc((1lh - 22px) / 2); } /* 对着第一行字的正中，字号放大也跟着 */
 /* 特大字：候选清单叠成一栏时，日期和星期并排靠左，与下面的文字对齐 */
 @media (max-width: 680px) {
   html[data-fs='3'] .app .alm-list .d { justify-content: start; grid-auto-flow: column; align-items: baseline; gap: 8px; }

@@ -1244,7 +1244,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
           {isZhai(c.type) && birthInputs(c.nvLead ? '女主人生日（选填；以女主人为主）' : '女主人生日（选填；安床、安灶以女主人为主，入宅兼看）', 'nv')}
           {/* 第五轮裁决 27、47：以女主人为主时，宅主就是女主人，入宅、安门、装修开工都按她看；从「我家」带入时照「以谁为主」勾好 */}
           {isZhai(c.type) && c.zhuBirth && c.nvBirth && (
-            <label className="pro-check"><input type="checkbox" checked={!!c.nvLead} onChange={(e) => set({ nvLead: e.target.checked || undefined })} />以女主人为主（女主人当宅主，各项按她的出生年看；男主人只避冲）</label>
+            <label className="pro-check"><input type="checkbox" checked={!!c.nvLead} onChange={(e) => set({ nvLead: e.target.checked || undefined })} />{tidy('以女主人为主（女主人当宅主，各项按她的出生年看；男主人只避冲）')}</label>
           )}
           {(c.type === 'marriage' || isZhai(c.type)) && <label className="pro-check"><input type="checkbox" checked={!!c.pregnant} onChange={(e) => set({ pregnant: e.target.checked || undefined })} />家有孕妇<small>{/* 设计复审 g3-29：括号说明太长、手机上拆开「在床」，改成标签下的小字 */}{tidy('安床、安灶碰上这个月胎神在床、在灶时提醒')}</small></label>}
           {/* 第六轮 G-70：预产期前后一个月的入宅、安床提醒一句 */}
@@ -1398,7 +1398,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
             <a className="pro-sample" href="#/pro?sample=1" onClick={(e) => { e.preventDefault(); down('#/pro?sample=1'); }}><img src={samplePic} alt="样单：打印出来的日课单" width={116} height={164} /><span>{withGo('先看一张样单')}</span></a>
           </AlmanacLock>
         ) : <button type="button" className={`pro-final${unchanged ? ' is-done' : ''}`} disabled={!next || unchanged || (!!askSure && sure !== askSure)} onClick={doFinal}>
-          {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : `改动后定稿第 ${c.finals.length + 1} 版`}
+          {!c.finals.length ? '定稿' : unchanged ? `已定稿（第 ${last!.version} 版）` : tidy(`改动后定稿第 ${c.finals.length + 1} 版`)}
         </button>}
         {unchanged && <p className="pro-why">{tidy('日期、时辰、意见还能改，改完再定稿一次，旧的那版照样能印。')}</p>}
         {/* 第五轮 G-30：定稿键灰着，就近说为什么 */}
@@ -2302,7 +2302,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
       {(choice.date || !it.ruleEvent) && (
       <div className="pro-form">
         {/* 第十轮 p17-1：定日后翻到这里，先点推荐时辰，再去下一项 */}
-        {choice.date && ((then) => <p className={`pro-hour-head${settled ? ' sr' : ''}`} id={`pro-hour-${it.id}`} tabIndex={-1}><b>已定 {squeeze(`${dateLabel(choice.date!)}${choice.date! < today ? '（已过）' : ''}${then && '，'}`)}</b>{/^\S时（[^（）]*）$/.test(then) ? <NwFit>{then}</NwFit> : then}</p>)(BANQUET_LABELS.includes(it.label) ? '' : choice.hour?.trim() || (pastKept(choice, today) || !nextUp /* 已定稿 */ ? '' : '再选个时辰：'))}
+        {choice.date && ((then) => <p className={`pro-hour-head${settled ? ' sr' : ''}`} id={`pro-hour-${it.id}`} tabIndex={-1}><b>已定 {whole(`${dateLabel(choice.date!)}${choice.date! < today ? '（已过）' : ''}${then && '，'}`)}</b>{/^\S时（[^（）]*）$/.test(then) ? <NwFit>{then}</NwFit> : then}</p>)(BANQUET_LABELS.includes(it.label) ? '' : choice.hour?.trim() || (pastKept(choice, today) || !nextUp /* 已定稿 */ ? '' : '再选个时辰：'))}
         {choice.date && it.ruleEvent && member && !pastKept(choice, today) && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} owners={owners} home={home} shop={isShop(c.type)} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} wake={`${days ? 'd' : error ? 'e' : ''}:${picked?.day ? 'd' : picked?.error ? 'e' : ''}`} />}
         <label>
           <span>{hint(BANQUET_LABELS.includes(it.label) ? '几点开席（选填，写了印在单子上）' : '时辰（选填，也可以自己写）')}</span>
@@ -2881,7 +2881,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                   {kind === 'master' && it.dateSource === '师傅自定' && <p>{tidy(home ? '自定' : '师傅自定')}</p>}
                   {kind === 'client' ? (
                     // 第三十批 7-13：师傅自己写的理由只过 sayLite，不换称呼（写「男方女方都说好」，横排单印成「新郎新娘」，竖排和图上却照原样）
-                    whyOf(it).map((x, _k, xs) => <p key={x} className={l2 && xs.length > 1 ? 'ps-li' : undefined}>{l2 && xs.length > 1 && <><i>·</i> </>}{reasonsOf(it).includes(x) ? tidyUser(sayLite(x)) : tidy(x)}</p>)
+                    whyOf(it).map((x, _k, xs) => <p key={x} className={l2 && xs.length > 1 ? 'ps-li ps-tuck' : undefined}>{l2 && xs.length > 1 && <><i>·</i> </>}{reasonsOf(it).includes(x) ? tidyUser(sayLite(x)) : tidy(x)}</p>)
                   ) : (
                     j && (
                       <>
@@ -2967,7 +2967,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
                           const dots = order.filter(([m]) => m === '·');
                           const groups = [0, 1, 2].map((k) => dots.filter(([, x]) => cat(x) === k));
                           const grouped = dots.length >= 6 && groups.filter((g) => g.length).length > 1 ? [...order.filter(([m]) => m !== '·'), ...groups.flatMap((g, k): [string, string][] => (g.length ? [['§', ['书上点名忌这件事的', '提醒', '旧俗、俗例'][k]], ...(l2 ? g.map(([m, x]): [string, string] => [m, x.replace(/^提醒：/, '')]) : g)] : []))] : order;
-                          return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x} className={m ? 'ps-li' : undefined}>{m && <><i>{m}</i> </>}{tidy(x)}</p>));
+                          return grouped.map(([m, x]) => (m === '§' ? <p key={m + x} className="ps-grp"><b>{tidy(`${x}：`)}</b></p> : <p key={m + x} className={m ? (l2 ? 'ps-li ps-tuck' : 'ps-li') : undefined}>{m && <><i>{m}</i> </>}{tidy(x)}</p>));
                         })()}
                       </>
                     )

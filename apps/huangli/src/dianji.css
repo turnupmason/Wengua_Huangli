@@ -214,6 +214,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-pager a.is-next { text-align: right; }
 .dj-pager:has(> .dj-page-no) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
 .dj-pager:has(> .dj-page-no) a { min-height: 44px; box-sizing: border-box; align-content: center; padding-inline: 8px; text-align: center; white-space: nowrap; }
+@media (max-width: 360px) { .dj-pager:has(> .dj-page-no) { grid-template-columns: 1fr 1fr; } .dj-pager .dj-page-no { grid-area: 1 / 1 / 2 / 3; } }
 .dj-pager a { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
 @media (hover: hover) { .dj-pager a:hover { border-color: var(--mo-3); } }
 .dj-pager small { font: var(--fs-sm)/1.5 var(--sn); color: var(--zhu); }

@@ -32,6 +32,7 @@
 .ps-grp { margin-top: 1.5mm !important; }
 /* 核对单一条一条的：折下来的字对齐在记号后面，不和下一条的记号混在一起 */
 .ps-table .ps-li { padding-left: 1.1em; text-indent: -1.1em; }
+.ps-tuck > i ~ :is(.pq-0, .alm-nw:has(> .pq-0:first-child)), .ps-tuck > i + .tw > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; } /* 「· 《玉匣记》」书名号左边那半格收掉，和下一条的字对齐 */
 .ps-check td[data-k="公历"] > span { white-space: nowrap; } /* 「2026年12月30日」不折成「30／日」，只在（周三）前换行 */
 .ps-li i { display: inline-block; width: 1.1em; margin-right: -0.25em; font-style: normal; text-indent: 0; }
 .app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
@@ -570,7 +571,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-steps button[aria-current] { box-shadow: inset 0 -2px var(--mo); }
 /* 设计复审 g3-29：勾选框下面的说明小字 */
 .app .pro-page .pro-form .pro-check:has(> small) { flex-wrap: wrap; row-gap: 0; }
-.app .pro-page .pro-form .pro-check > small { flex: 1 0 100%; padding-left: 30px; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.5; } /* 30px＝勾选框 22 + 间距 8，和标签字对齐 */
+.app .pro-page .pro-form .pro-check > small { flex: 1 0 100%; padding-left: 32px; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.5; } /* 32px＝勾选框 22 + 间距 10，和标签字对齐 */
 
 /* 第十轮（F5） */
 /* p17-12：步骤条和顶栏之间不留缝透出正文（顶栏高度随屏高、字号变，往上补一条底色） */
@@ -825,7 +826,7 @@ div.pro-warn li + li { margin-top: 4px; }
 /* 各件的日子：事名一栏、日子一栏，两栏对齐；提醒另起一行 */
 .pro-summary button { display: grid; grid-template-columns: minmax(3.2em, auto) minmax(0, 1fr); }
 .pro-summary { grid-template-columns: minmax(3.2em, auto) minmax(0, 1fr); }
-.pro-summary > button { grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+.pro-summary > button { grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; /* 日期放大折成两行时，按基线对会把上一行顶出去、压到上一件 */ }
 .pro-summary > :not(button) { grid-column: 1 / -1; }
 .pro-summary button > :is(.pro-bad, .pro-warn) { grid-column: 1 / -1; font-size: var(--fs-sm); line-height: 1.6; }
 .pro-summary button > .pro-bad { color: var(--xiong); }
