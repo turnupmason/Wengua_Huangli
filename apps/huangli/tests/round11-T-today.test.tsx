@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { answerOften, handleAlmanacRequest, leafAnswer } from '../server/almanac';
 import { digestOf } from '../server/digest';
+import { spanSay } from '../src/domain/goodHours';
 import { eventHours, todayZiliao } from '../server/today-extra';
 import { farAvoid, farRowSay, hourWhy, jieTag } from '../src/domain/hourSay';
 import { dayLead } from './lead-help';
@@ -18,6 +19,8 @@ import { TodayView } from '../src/ui/TodayView';
 const TODAY = '2026-12-22';
 const add = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const zhis = (t: string) => [...new Set([...t.matchAll(/([子丑寅卯辰巳午未申酉戌亥])时/g)].map((m) => m[1]))];
+/** 「避开 9–11、15–19 点」是哪几个时辰。 */
+const zhiOf = (t: string) => { const xs = [...t.matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m[1]) % 23, Number(m[2])]); return [...'子丑寅卯辰巳午未申酉戌亥'].filter((_, i) => xs.some(([a, b]) => 2 * i >= a && 2 * i < b)); };
 beforeEach(() => {
   localStorage.clear();
   location.hash = '#/today';
@@ -48,7 +51,7 @@ describe('跑长途避：盘、文字、「非办不可就挑」只有一份名�
       const r = render(<HourClock hours={hours} far={new Set(far)} caption="" />);
       const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => /跑长途避开/.test(li.textContent!)).map((li) => li.querySelector('b')!.textContent![0]);
       cleanup();
-      const row = zhis(farRowSay(far).replace(/(\S)、(?=\S+时)/g, '$1时、'));
+      const row = zhiOf(farRowSay(spanSay(far)));
       if (clock.join() !== row.join()) off.push(`${d} 盘${clock} 文字${row}`);
       // 首屏先推盘上不带「避」的；最好那一等全带「避」的照样推（D-0045）
       const { pick } = todayHoursPick(hours);
@@ -64,17 +67,18 @@ describe('跑长途避：盘、文字、「非办不可就挑」只有一份名�
   for (const d of ['2027-01-12', '2027-01-23', '2026-12-23', '2026-12-28']) it(`整页 ${d}`, async () => {
     const r = page(d);
     await waitFor(() => expect(r.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
-    await waitFor(() => expect(T(r, '.today-hours')).toMatch(/出远门.*避开[子丑寅卯辰巳午未申酉戌亥]/), { timeout: 8000 });
+    await waitFor(() => expect(T(r, '.today-hours')).toMatch(/出远门.*避开 \d/), { timeout: 8000 });
     const clock = [...r.container.querySelectorAll('.zl-clock li')].filter((li) => /跑长途避开/.test(li.textContent!)).map((li) => li.querySelector('b')!.textContent![0]);
     const dd = [...r.container.querySelectorAll('.today-hours dl > div')];
     const row = (dt: RegExp) => dd.filter((x) => dt.test(x.querySelector('dt')!.textContent!)).map((x) => x.querySelector('dd')!.textContent!).join('');
-    expect(zhis(/避开(.*?)，标/.exec(row(/出远门/))?.[1] ?? '')).toEqual(clock); // 第三十三批：行头已写「出远门」，那句不再重复「出远门的，」
-    for (const x of [row(/最好/), row(/也可以/), row(/大吉$/)]) {
+    expect(zhiOf(row(/出远门/))).toEqual(clock); // 第三十三批：行头已写「出远门」，那句不再重复「出远门的，」
+    expect(row(/最好/)).not.toMatch(/跑长途/); // 要避开的只在「出远门」那行说（32j-9）
+    for (const x of [row(/也可以/), row(/大吉$/)]) {
       const [list, away = ''] = x.split('；跑长途避开');
       expect(zhis(away)).toEqual(zhis(list).filter((z) => clock.includes(z)));
     }
   }, 30_000);
-  it('一行一句，不重复行头（第三十三批）', () => { expect([farRowSay(['午']), farRowSay([])]).toEqual(['避开午时，标「凶」的也别挑。', '避开标「凶」的时辰就行。']); });
+  it('一行一句，不重复行头（第三十三批）', () => { expect([farRowSay('11–13 点'), farRowSay('')]).toEqual(['避开 11–13 点，标「凶」的也别挑。', '避开标「凶」的时辰就行。']); });
 });
 
 describe('首屏一句（r01-9、r39-1、r39-9）', () => {

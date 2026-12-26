@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { isCrisis } from '../domain/qiuzhu';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { doneDates, openDates, type DoneItem } from '../services/homeLine';
-import { keepNote, NOTE_KEY, NOTE_MAX, readNotes, sameRun } from '../services/doneNote';
+import { hasNativeBridge } from '../services/platform';
+import { isFish, keepNote, NOTE_KEY, NOTE_MAX, readNotes, sameRun } from '../services/doneNote';
 import { CrisisHelp } from './CrisisHelp';
 import { withGo, tidy, tidyUser } from './tidy';
 
@@ -23,13 +24,13 @@ export function DoneSheet({ x, today }: { x: DoneItem; today: string }) {
 }
 
 /** 复查、体检办完当场问一句，最记得的就是这时候（10i-3）；「办过的事」里点开还能改。 */
-export function SeenNote({ x, today }: { x: { name: string; date: string }; today: string }) {
+export function SeenNote({ x, today }: { x: { name: string; date: string; event?: string }; today: string }) {
   const key = () => doneDates(today).find((y) => y.name === x.name && y.date === x.date)?.key ?? ''; // 点「已经办完了」那一下，记下是在这张卡出来以后：用到时再找
   const [v, setV] = useState(() => readNotes()[key()] ?? ''), [ok, setOk] = useState<boolean>();
   return (
     <div className="home-form">
-      <label><span>{tidy('查出来多少？记一句，下回对着看')}</span><input value={v} maxLength={NOTE_MAX} placeholder="只存在这台设备" onChange={(e) => { setV(e.target.value); setOk(((k) => !!k && keepNote(k, e.target.value))(key())); }} /></label>
-      {ok !== undefined && <p role={ok ? 'status' : 'alert'}>{tidy(ok ? '记下了，下回那张单子上会写。' : '没存上，可能存满了。')}</p>}
+      <label><span>{tidy(isFish(x) ? '在哪钓的、钓了几斤？想记就记一句' : '查出来多少？记一句，下回对着看')}</span><input value={v} maxLength={NOTE_MAX} placeholder="只存在这台设备" onChange={(e) => { setV(e.target.value); setOk(((k) => !!k && keepNote(k, e.target.value))(key())); }} /></label>
+      {ok !== undefined && <p role={ok ? 'status' : 'alert'}>{tidy(ok ? isFish(x) && hasNativeBridge() ? '记下了，下回前一晚的提醒带上这一句。' : '记下了，下回那张单子上会写。' : '没存上，可能存满了。')}</p>}
     </div>
   );
 }

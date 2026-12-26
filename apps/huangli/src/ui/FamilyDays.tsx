@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, occurrences, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
 import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
-import { callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
+import { CALL_IN, CALL_NOTE, callIcs, callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
 import { isCrisis } from '../domain/qiuzhu';
 import { jiaKept, useJia } from '../services/jia';
@@ -57,12 +57,14 @@ function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id
   );
 }
 
-/** 打完电话记一行，下次从日历点回来就看得到。只存这台设备，日历里只有链接，不写内容。 */
-const CALL_NOTE = 'huangli.callnote.v1';
-function CallNote() {
+/** 打完电话记一行，下次从日历点回来就看得到。只存这台设备；开了开关的才写进自己手机日历的备注（32j-3：两回电话隔得久，网页里存的早清掉了）。 */
+function CallNote({ put }: { /** 这回那条已经放进日历了 */ put: boolean }) {
+  const [cal, setCal] = useState(() => readAsk()[CALL_IN] === '1');
   const [v, setV] = useState(() => { try { return localStorage.getItem(CALL_NOTE) ?? ''; } catch { return ''; } }), [err, setErr] = useState(false);
   const keep = (x: string) => { setV(x); try { if (x.trim()) localStorage.setItem(CALL_NOTE, x); else localStorage.removeItem(CALL_NOTE); setErr(false); } catch { setErr(true); } };
-  return <div className="home-form is-bare"><label><span>{tidy('说了什么，记一行，下次打之前看得到')}</span><input value={v} maxLength={60} placeholder="如：想吃什么、哪天体检" onChange={(e) => keep(e.target.value)} /></label><small role={err ? 'alert' : undefined}>{tidy(err ? NO_SAVE : '只存在这台设备，不写进日历。')}</small></div>;
+  return <div className="home-form is-bare"><label><span>{tidy('说了什么，记一行，下次打之前看得到')}</span><input value={v} maxLength={60} placeholder="如：想吃什么、哪天体检" onChange={(e) => keep(e.target.value)} /></label>
+    <small role={err ? 'alert' : undefined}>{tidy(err ? NO_SAVE : cal ? `写进你自己手机的日历，翻你日历的人看得到。${put ? '已经放进去的那条，点「再放一次」才带上。' : ''}` : `只存在这台设备，不写进日历。${hasNativeBridge() ? '' : '网页隔久了没开会清掉，怕忘的打开下面这个。'}`)}</small>
+    {!hasNativeBridge() && <label className="next-hush remind-switch"><span>{tidy('下回放进手机日历时，把这一行写进备注')}</span><input type="checkbox" role="switch" checked={cal} onChange={() => { putAsk(CALL_IN, cal ? '' : '1'); setCal(!cal); }} /></label>}</div>;
 }
 
 /** 人在国外的（32h）：下次给家里打电话是这边哪天几点，点开是国内那时几点、说什么，一点放进手机日历。 */
@@ -76,7 +78,7 @@ function CallRow({ today }: { today: string }) {
       <button type="button" className="home-open" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span><b>{tidyUser(`下次给${x.who}打电话`)}</b><span>{tidy(`${callWhen(x)}，${x.birth ? '生日' : x.why}`)}</span></span><span className="home-turn" aria-hidden="true">›</span>
       </button>
-      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'call'} day={x.birth ? undefined : x.on} how="到点说一声" /> : <CallCal key={x.on} x={x} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div><CallNote /></div>}
+      {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'call'} day={x.birth ? undefined : x.on} how="到点说一声" /> : <CallCal key={x.on} x={x} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div><CallNote put={!!readAsk()[callIcs(x).mark!]} /></div>}
     </li></ul>
   );
 }

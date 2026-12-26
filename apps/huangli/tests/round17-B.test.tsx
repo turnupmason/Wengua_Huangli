@@ -36,7 +36,7 @@ describe('出远门凶的那天（N18-A、N18-F、N18-B、N18-C、N18-D、N18-E�
   it('这个月一天好的都没有：头一行先答这个月哪天比别的好些，照实写凶、给钟点；除夕不排第一', async () => {
     const p = await at('2027-01-05T09:07', '#/pick?e=chuxing', { jia: N18, ls: ROAD });
     const t = p.lines.join(' / ');
-    expect(t).toMatch(/1月23日（周六）[^月]*平[^月]*这个月能走的，不好不坏，照方便的钟点走/); // 有「平」、只是白天没有好钟点的，不推凶日（D-0045 第十节）
+    expect(t).toMatch(/1月23日（周六）[^月]*平[^月]*这个月能走的，不好不坏，照常走/); // 有「平」、只是白天没有好钟点的，不推凶日（D-0045 第十节）
     expect(t.indexOf('1月23日（周六）')).toBeLessThan(t.search(/2月14日（周日） 上吉/));
     expect(t).toMatch(/赶着回家的，2月5日除夕也是上吉/); // r09-A1：不当头一个，可也要说
     expect(t).not.toMatch(/逢除夕，不讲究/);

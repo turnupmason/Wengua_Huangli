@@ -68,7 +68,7 @@ const full = (name: string) => (name.startsWith('黄历') ? name : `黄历${name
 /** 点进去看什么：标题跟着里头那句走（L02-L）。 */
 export function shunTitle(all: Shuns, zhi = ''): string {
   const xs = recs(all), s = sideOf(xs, zhi);
-  if (xs.length < FIRST) return `满 ${HALF} 天，和黄历说的对一对`;
+  if (xs.length < FIRST) return `满 ${FIRST} 天就能先看一眼`; // 三天就有得看，不叫人等七天（39j-4）
   if (!s) return '看你的规律';
   return xs.length >= ENOUGH && Math.min(s.on.length, s.off.length) >= SIDE ? '看黄历说的准不准' : `${full(s.name)}那几天，你过得怎样`;
 }
@@ -83,7 +83,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const xs = recs(all), n = xs.length;
   if (!n) return [];
   const gap = (s: Side) => (count(s.on, 1) / s.on.length - count(s.off, 1) / s.off.length) * (s.good ? 1 : -1);
-  const more = n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` /* 对外只说「满 7 天」这一个数（026-1） */ : n < ENOUGH ? '天数还少，准不准先不下结论，接着记。' : '';
+  const more = n < FIRST ? `再点 ${FIRST - n} 天就能先看一眼。` /* 还没得看时只说这一个数（026-1、39j-4） */ : n < HALF ? `再记 ${HALF - n} 天，和黄历说的对一对。` : n < ENOUGH ? '天数还少，准不准先不下结论，接着记。' : '';
   if (n < FIRST) return [`记了 ${n} 天。${more}`];
   const out: string[] = [];
   const s = sideOf(xs, zhi);

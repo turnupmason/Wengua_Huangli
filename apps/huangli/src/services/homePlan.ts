@@ -8,14 +8,15 @@ import { aheadOf, eveHome, nextCall, talkAt, type Call, type CallFor } from '../
 import { forShop, leftSay, shopOf } from '../domain/countdown';
 import { yearEnd } from '../domain/nearBest';
 import { amLocal, NO_HOUR } from '../domain/decisive';
-import { goSay, tripLine } from '../domain/drive';
+import { goSay, leftOf, tripLine } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
 import { careOf, dayOf, gap, isChild, lunarMd, mdOf, occurrences, offNewYear, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
 import { nextLunar } from '../domain/lunarNext';
 import { byCourt } from '../domain/errand';
-import { lastNote } from './doneNote';
+import { isFish, lastNote } from './doneNote';
+import { again } from '../domain/shun';
 import { prepOf, stepsOf } from '../domain/nextThing';
 import { type HomeDay, type Notice, type PickedDay, type Rank, type RemindSet } from '../domain/remind';
 import { EVE_FAR, eveFar, inMourning, seasonHour, seasons, seasonSay, type Season } from '../domain/season';
@@ -114,8 +115,11 @@ export const callHead = (today: string): Call | undefined => (familyAll(today).s
 export const callWhen = (x: Call) => `${mdOf(x.on)}（${weekOf(x.on)}）${x.clock}`;
 /** 点开看到的：国内那时几点、说什么。 */
 export const callSay = (x: Call) => `${x.there.includes(x.why) ? '' : `${mdOf(x.date)}是${x.why}。`}${x.there}。${x.ask}`;
+/** 打完电话记的那一行：只存这台设备；自己开了开关的，才写进下回那条日历的备注（32j-3，默认不带）。 */
+export const CALL_NOTE = 'huangli.callnote.v1', CALL_IN = '话进历';
+export const callSaid = (): string => { try { return localStorage.getItem(CALL_NOTE)?.trim() ?? ''; } catch { return ''; } };
 /** 放进手机日历的那一条：到这边该打的钟点响。 */
-export const callIcs = (x: Call): IcsDay => { const title = `给${x.who}打电话：${x.birth ? x.why.replace(`${x.who}的`, '') : x.why}`; return { title, date: x.on, mark: `历|${title}|${x.on}`, at: [Math.ceil(x.at), Math.ceil(x.at) + 1], every: '晚上' /* 到点就响，不提前 */, note: `${x.clock}打。${callSay(x)}`, url: `${shareBase()}#/wode?call=1&from=cal` }; };
+export const callIcs = (x: Call): IcsDay => { const title = `给${x.who}打电话：${x.birth ? x.why.replace(`${x.who}的`, '') : x.why}`; return { title, date: x.on, mark: `历|${title}|${x.on}`, at: [Math.ceil(x.at), Math.ceil(x.at) + 1], every: '晚上' /* 到点就响，不提前 */, note: `${x.clock}打。${callSay(x)}${callSaid() && readAsk()[CALL_IN] === '1' ? `\n上回说的：${callSaid()}` : ''}`, url: `${shareBase()}#/wode?call=1&from=cal` }; };
 const KID: Record<string, string> = { 满月: '老习俗：满月剃胎头、请满月酒，日子可以另挑', 百日: '拍张百日照，和家里人吃顿饭', 周岁: '老习俗抓周：摆上书、笔、算盘，看孩子先抓哪样' };
 /** 公历生日和周岁是同一天，只说周岁。 */
 export const isZhousui = (kids: HomeDay[], x: { date: string; title: string }) => kids.some((k) => k.date === x.date && k.title.slice(0, -2) === x.title.replace(/的(农历)?生日$/, ''));
@@ -268,11 +272,14 @@ export async function soonDays(today: string): Promise<Soon[]> {
 
 const ANIMAL = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 /** 这几天的好钟点「9–11 点」（和每天一句同一处算）：手机里有的先用，远的问服务器，一次最多 16 天；断网就没有，日子照说。 */
-export async function dayHours(dates: string[]): Promise<Record<string, string | undefined>> {
-  const near = Object.fromEntries((await digest().catch((): DigestDay[] => [])).map((d) => [d.d, d.h ?? '']));
+export const dayHours = async (dates: string[]): Promise<Record<string, string | undefined>> => Object.fromEntries(Object.entries(await dayClocks(dates)).map(([d, x]) => [d, x.h ?? '']));
+/** 那天出远门避开几点，接在 eventSay roadHour 后面：和时辰盘、提醒同一个 v；今天的只留还没过的。取不到给 undefined。 */
+export const roadAt = async (date: string): Promise<string | undefined> => { const x = (await dayClocks([date]))[date], now = nowClock(); return x && (date === now.day ? leftOf(x.v ?? '', now.h) : x.v ?? ''); };
+async function dayClocks(dates: string[]): Promise<Record<string, { h?: string; v?: string }>> {
+  const near = Object.fromEntries((await digest().catch((): DigestDay[] => [])).map((d) => [d.d, d]));
   const far = [...new Set(dates)].filter((d) => !(d in near)).sort().slice(0, 16);
   const tzn = tzName(nowClock().day);
-  const more = far.length ? await readCalendar<{ days?: Record<string, PackedHours> }>(`/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then((r) => Object.fromEntries(Object.entries(r.days ?? {}).map(([d, x]) => [d, mineHours(x).h ?? '']))).catch(() => ({})) : {};
+  const more = far.length ? await readCalendar<{ days?: Record<string, PackedHours> }>(`/api/almanac/digest?on=${far.join(',')}${tzn ? `&tzn=${encodeURIComponent(tzn)}` : ''}`).then((r) => Object.fromEntries(Object.entries(r.days ?? {}).map(([d, x]) => [d, mineHours(x)]))).catch(() => ({})) : {};
   return { ...near, ...more };
 }
 /** 忌日、做七那天几点上香：和「选日子」祭祀那天同一个钟点，到处只有这一个答案（N26f-1：排期、提醒、首页三个说法）。没有好钟点的给空，取不到的不给。 */
@@ -307,7 +314,7 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   // 日子已经定了：只说几点，不再说「都和新人相破」（r11e-1：订婚当天早上锁屏上响这一句）；定以前选日子页说过
   const say = go ? '' : await bestHour(x.event, x.name, x.date);
   if (say && x.date === nowClock().day && hourGone(say, nowClock().h)) return ''; // 钟点都过了就不说（r35e-2：夜里 21:40 人在车上，还叫他挑 15–17 点）
-  return go ? tripHour(x.date, go) : (x.event === 'dinghun' ? say.replace(/^钟点挑/, '上门送礼挑') /* 说清是哪个钟点（N25-9） */ : say).replace(/^白天的吉时都和新人.*退一步用/, '钟点挑').replace(/^白天没有吉时，(?:.*(?:夜|凌晨).*|按方便的钟点办)$/, '') /* 定都定了，当天早上不说「没有吉时、半夜可以用」（N25f-3） */;
+  return go ? tripHour(x.date, go) : (x.event === 'dinghun' ? say.replace(/^钟点挑/, '上门送礼挑') /* 说清是哪个钟点（N25-9） */ : say).replace(/^白天的吉时都和新人.*退一步用/, '钟点挑').replace(/^白天没有吉时，(?:.*(?:夜|凌晨).*|按方便的钟点[办走])$/, '') /* 定都定了，当天早上不说「没有吉时、半夜可以用」（N25f-3） */;
 }
 /** 当天说好的钟点（可能两段）全过了；一开始就没有能用的也算。 */
 const hourGone = (say: string, h: number) => /^今天的好时辰已经过了/.test(say) || ((xs) => xs.length > 0 && xs.every(([, a, b]) => (Number(b) > Number(a) ? Number(b) : 24) <= h))([...say.matchAll(/(\d+)–(\d+) 点/g)]);
@@ -334,7 +341,7 @@ export const hourLine = (x: { event?: EventId; name: string; date: string }): Pr
 export async function tripHour(date: string, at: string): Promise<string> {
   const [ds, best] = await Promise.all([digest().catch((): DigestDay[] => []), bestHour('chuxing', '出远门', date)]);
   const d = ds.find((x) => x.d === date);
-  return goSay(at, d && (d.v ?? ''), best, !!readDrive().on);
+  return goSay(at, d && (d.v ?? ''), /^避开/.test(best) ? '' : best, !!readDrive().on);
 }
 /** 出车那几天，一趟一行：首页点开「今天出车」、这一周，同一份。days 从近到远，钟点只到往后 35 天。 */
 export async function tripLines(today: string, days: string[]): Promise<{ date: string; say: string }[]> {
@@ -364,7 +371,7 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
   const small = isSmall(x);
   const feast = feastOf(x);
   const b = bad.get(`${x.event}|${x.date}`);
-  return { name: x.name, event: x.event, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(offLock(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: x.guest ? ['跟客人再对一遍日子和钟点'] : left(prep?.week), eve: x.guest ? ['单子再看一眼'] /* 要备的是客人家的事，不叫师傅备（N39g-5） */ : back ? [back] : prep && [...left(prep.eve)!, ...(lastNote(x, today) ? ['上回查出来多少，点进来看'] : [])], ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => (x.hour ? `时辰定在${x.hour}` : hourLine(x))) : {}), chong: act ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : '' };
+  return { name: x.name, event: x.event, ...(b ? { bad: b } : {}), ...(feast ? { show: feast.party } : {}), ...(offLock(x.name, x.event) ? { hide: hushed(x.name) ? 'own' as const : true as const } : {}), date: x.date, hash: x.hash, sang: x.sang, ...(act && !small ? {} : { still: true }), ...(small ? { small: true } : {}), ...(x.set ? { set: x.set } : {}), now: left(prep?.now), d90: left(prep?.d90), far: left(prep?.far), d14: left(prep?.d14), week: x.guest ? ['跟客人再对一遍日子和钟点'] : left(prep?.week), eve: x.guest ? ['单子再看一眼'] /* 要备的是客人家的事，不叫师傅备（N39g-5） */ : back ? [back] : prep && [...left(prep.eve)!, ...(lastNote(x, today) && !isFish(x) ? ['上回查出来多少，点进来看'] : [])], ...(i < 10 ? await go(x.event === 'chuxing' ? x.date : '', async () => (x.hour ? `时辰定在${x.hour}` : hourLine(x))) : {}), ...((t) => (t && again(t) ? { last: t.replace(/[。，]$/, '') } : {}))(isFish(x) ? lastNote(x, today)?.t : ''), chong: act ? chongSay(x.date, today, x.sang, false, x.event === 'chuxing') : '' };
 }))];
 };
 

@@ -48,7 +48,7 @@ export const HOW: Record<string, string> = {
   chuwu: '书上写的是一大早烧香、放鞭炮迎财神。',
   chuyi: '《四民月令》写的老做法：先祭祖宗、敬上酒，再按长幼坐好，小辈给长辈敬酒贺寿，喝酒从年纪最小的开始。',
 };
-/** 一天的做法带钟点：「拜年、派红包。出门拜年挑 9–11 点。」 */
+/** 一天的做法带钟点：「拜年、派红包。拜年挑 9–11 点。」 */
 /** away：人在国外的，除夕带上国内零点是这边几点（N34f-2：日历里那条没有）。 */
 export const rowSay = (s: Season, h?: string, away = '') => { const at = seasonHour(s, h); return `${s.what}${at && `${at}。`}${s.key === 'chuxi' && away ? `${away}。` : ''}`; };
 /** 发给家人的文字：还没过的每天一行。 */
