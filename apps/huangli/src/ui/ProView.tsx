@@ -42,6 +42,7 @@ import { keepShan, noteBirth } from './dianji/toolKit';
 import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
 import { comingDates, keepDates, readKept, type Coming } from '../services/picked';
+import { noteKind } from '../domain/qiuzhu';
 import { turnOn } from '../services/remind';
 import { hasNativeBridge } from '../services/platform';
 import { cutAfter } from '../domain/cutAfter';
@@ -379,7 +380,7 @@ export function keepSheet(c: Commission, ask = false) {
   const f = c.home || ask || readKept()[`pro:${c.id}`] ? c.finals[c.finals.length - 1] : undefined;
   if (!f) return;
   const sang = c.type === 'sangshi';
-  const who = c.home ? '' : c.client.trim() || '客人';
+  const who = c.home ? '' : noteKind(c.client) ? '客人' : c.client.trim() || '客人';
   keepDates(`pro:${c.id}`, f.items.map((i) => ({ name: `${who && `${who}：`}${i.label.replace(/（.*?）/g, '')}`, date: i.date, ...(i.hour?.trim() ? { hour: i.hour.trim() } : {}), ...(c.home && isShop(c.type) && i.itemId === 'kaiye' && f.office.trim() ? { shop: f.office.trim() } : {}) /* 两家店分得出是哪家（34h-1） */, hash: proHash(c.id, { kind: 'client', v: f.version }) /* 第十一轮 r11-13：点倒数是想看那天，落到成品单，不落到资料表 */, ...(sang || i.itemId === 'anzang' ? { sang: true } : {}) })));
   if (sang && c.death) keepDates('zuoqi', zuoqi(c.death).map((x) => ({ name: x.label, date: x.date, sang: true, hash: '#/tuisuan/zuoqi' })));
 }

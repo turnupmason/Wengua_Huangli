@@ -11,10 +11,8 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-import { everyday } from './askKind';
-import { plain } from './plainWords';
-import { doubt, helpKind, isUnsure } from './qiuzhu';
-import { helpScore } from './qiuzhuScore';
+import { askFrame, eventFrame, loreFrame } from './frame';
+import { helpKind, isUnsure, ownFuneral } from './qiuzhu';
 import { askSearch, BENMING, WENCHANG, type Asked } from './searchAsk';
 import { commonSearch } from './searchCommon';
 import { dreamAnswer } from './searchDream';
@@ -648,8 +646,8 @@ export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearc
  * 第五轮 Q-01～Q-04：只和事项名、说法共一个字的不猜（「拜拜」的拜→入学拜师、「打疫苗」的打→破土动工），宁可直说古书里没有。
  */
 export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00:00`) /* 选了办事地的，和首页同一个「今天」 */, hidden = HIDDEN_TOOLS): EventSearch => dropTools(search1(q0.trim().slice(0, 60) /* 贴进来一大段的，只看开头 */, now), hidden);
-function search1(q0: string, now: Date): EventSearch {
-  const q = toJian(q0.trim()).toLowerCase();
+function search1(said: string, now: Date): EventSearch {
+  const q0 = said.replace(/(?:头发|頭髮)?染[^\s，。发]{1,3}色的?(?:头发|頭髮|头)?/, '染发').replace(/^笑死[\s，]*(?=.)/, ''), q = toJian(q0.trim()).toLowerCase();
   // 说到梦的先答梦：「梦见前男友结婚」不是要挑婚期，「梦见财神」不是问方位（r21h-2）
   const dream = dreamAnswer(q, q0.trim());
   if (dream) return { hits: [], ...dream };
@@ -728,20 +726,20 @@ function search1(q0: string, now: Date): EventSearch {
 /** 没有对上的那几句（search0 末尾） */
 export const VAGUE = /还没有单独的一条|没有找到|可能是下面这几件/;
 /**
- * 整句每一块都认得，才给日子、才往一件事上配（mang4：「朋友介绍去缅甸做打字员月薪三万 哪天出发好」配成了出行）。认不出的由 EventPicker 先问是哪一样。
+ * 套得上句式才给日子、才往一件事上配、才说「不用挑日子」（frame.ts；mang4、mang5b）。套不上的由 EventPicker、典籍检索先问是哪一样。
  * 只打事名、别名，前后加上哪天、能不能的，照旧直接给。
  */
-/** 问书里的说法、神煞名目的，没提到自己、家里人的，不多问。 */
-const LORE = /古人|古书|老书|哪本书|哪个朝代|传下来|的说法|习俗|怎么来的|出自|推出来|月[建破德煞忌]|[破绝离]日|天[赦医德喜狗]|[寡闰]年|闰月|七[煞杀]|[三劫灾]煞|神煞|病符|贵人登天|青龙|白虎|明堂|不将|周公|六壬|马前课|董公|玉匣|协纪|彭祖|杨公|建除|二十八宿|纳音|初五迎|腊八|风水|本命年|下葬|入殓|棺木|吃素|十二时辰|十二神/, SELF = /[我俺咱你他她]|爸|妈|老公|老婆|孩子|儿子|女儿/;
-let known: Set<string> | undefined;
-export function sure(q0: string, r = searchEvents(q0)): boolean {
+let known: Set<string> | undefined, named: Set<string> | undefined;
+/** 事名、别名里带着重字眼的（流血、走了）不算「认得的事」。 */
+const events = () => (known ??= new Set([...EVENT_LIST.flatMap((e) => [e.label, showLabel(e.label), e.id]), ...ALIAS.flatMap((a) => a.words), ...plainIndex.keys(), ...OLD_TERMS.flatMap((t) => t.w), ...TOOL_WORDS.flatMap((t) => t.words), ...DAYS.flatMap((d) => d.words), ...FOLK.flatMap((f) => f.words), ...CAI, ...DOCTOR, ...TAI, ...DAILY, ...PAPERS, ...SHIFT, ...OTHER_ARTS, ...GENERIC, ...NO_MATCH, ...Object.keys(PINYIN), ...Object.keys(EN).flatMap((x) => [x, ...x.split(' ')])].map((w) => toJian(w).toLowerCase().replace(/（.*/, '')).filter((w) => w.length > 1 && !HEAVY.test(w) && !isUnsure(w) && [null, 'doctor', 'vet', 'money'].includes(helpKind(w)))));
+const HEAVY = /走了|不在了|没了|老了|离开|出走/;
+/** 三个字以内、没有人也没有动作的短词（桃木剑、腊八粥）：当成在查一个词。 */
+const SHORT = /^[^我你他她它别不没了去走跳离割救帮打活死伤怕累想要让被吗吧呢碰摸抱亲]{1,3}$/;
+export function sure(q0: string): boolean {
   const q = toJian(q0.trim()).toLowerCase();
-  known ??= new Set([...EVENT_LIST.flatMap((e) => [e.label, e.id]), ...ALIAS.flatMap((a) => a.words), ...plainIndex.keys(), ...OLD_TERMS.flatMap((t) => t.w), ...TOOL_WORDS.flatMap((t) => t.words), ...DAYS.flatMap((d) => d.words), ...FOLK.flatMap((f) => f.words), ...CAI, ...DOCTOR, ...TAI, ...DAILY, ...PAPERS, ...SHIFT, ...OTHER_ARTS, ...GENERIC, ...NO_MATCH, ...Object.keys(PINYIN), ...Object.keys(EN).flatMap((x) => [x, ...x.split(' ')])].map((w) => toJian(w).toLowerCase()).filter((w) => w.length > 1));
-  if (known.has(q) || (q.length < 7 && KIN_GONE.test(q)) || (q.length < 6 && !/[我他她被想]/.test(q) && !VAGUE.test(r.none ?? ''))) return true;
-  if (LORE.test(q) && !SELF.test(q) && !isUnsure(q)) return true;
-  const word = [...known].filter((w) => q.includes(w) && !/走了|不在了|没了/.test(w)).sort((a, b) => b.length - a.length)[0], rest = word && q.replace(word, ' ');
-  if (rest && rest.trim().length < 9 && !/[我他她你]/.test(rest) && !doubt(rest) && plain(rest, known)) return true;
-  return plain(q, known) && ((helpKind(q) === 'doctor' && /看病|看医生|体检|产检|复[诊查]/.test(q) && !doubt(q.replace(/看病|看医生/g, ''))) /* 「陪我妈看病」 */ || !!everyday(q) || (!doubt(q) && helpScore(q) < -0.3));
+  if (ownFuneral(q)) return false;
+  named ??= new Set([...EVENT_LIST.map((e) => e.label), ...ALIAS.flatMap((a) => a.words)].map((w) => toJian(w).toLowerCase()));
+  return named.has(q) || /^[\d年月日号./-]+$/.test(q) || SHORT.test(q) || (q.length < 7 && KIN_GONE.test(q)) || eventFrame(q, events()) || loreFrame(q, events()) || askFrame(q);
 }
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));

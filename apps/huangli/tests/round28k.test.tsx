@@ -32,11 +32,11 @@ describe('被叫去见面、那个局不放心的（r28k-2）', () => {
     expect(blind.meet.filter((q) => !helpKind(q) && !isUnsure(q) && everyday(q) && !maybeMeet(q))).toEqual([]);
     expect(blind.fine.filter((q) => helpKind(q) === 'meet').length).toBeLessThanOrEqual(2);
   });
-  it('小六壬：原句直接给「可以不去」，不问哪一样；含蓄的先问一声，点了「工作」也不起课', async () => {
+  it('小六壬：原句直接给「可以不去」，不问哪一样；含蓄的先问一声；点了现成的，只答那一句', async () => {
     const a = asked('领导半夜叫我去酒店谈稿子');
     expect(a.out()).toMatch(/不想去，可以不去。报警110.*白天、人多的地方/); expect(a.out()).not.toMatch(/哪一样|起课时辰|顺/); cleanup();
     const b = asked('副导演说试戏只能我自己来，别带经纪人'); await waitFor(() => expect(b.out()).toMatch(/哪一样.*报警110/));
-    b.press('工作'); expect(b.out()).toContain('今天跟老板谈合适吗'); expect(b.out()).not.toContain('起课时辰');
+    b.press('工作顺不顺'); expect(b.out()).toContain('你问「工作顺不顺」'); expect(b.out()).not.toContain('导演');
   });
   it('选日子：不指去出行的日子', async () => {
     const c = render(<EventPicker value={null} onPick={() => {}} search />).container;
@@ -48,7 +48,7 @@ describe('被叫去见面、那个局不放心的（r28k-2）', () => {
 it('采访、写稿的给「接着查」，说自己的不给（r28k-7）', async () => {
   expect(aboutWork('采访自杀干预热线哪天去好')).toBe(true); expect(['不想活了', '写完这篇稿子就去死'].map(aboutWork)).toEqual([false, false]);
   const a = asked('采访自杀干预热线哪天去顺') /* 接着的也是现成的几句，原话不起课（mang3） */, go = [...a.c.querySelectorAll('button')].find((b) => /接着查/.test(b.textContent!))!;
-  fireEvent.click(go); expect(a.out()).not.toContain('起课时辰'); a.press('这个项目能不能谈成'); expect(a.out()).toContain('起课时辰');
+  fireEvent.click(go); expect(a.out()).not.toContain('起课时辰'); a.press('工作顺不顺'); expect(a.out()).toContain('起课时辰');
 });
 
 it('巴黎：欧盟通用 112，心理热线没核到，说当地的', () => {

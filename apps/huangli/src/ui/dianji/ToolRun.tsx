@@ -45,15 +45,15 @@ export default function Tools({ id, trial, spent }: { id: string; trial?: boolea
   const [saved, setSaved] = useState(() => (spent || toolLeft(id) !== null ? toolSaved(id) : undefined));
   // 第十轮 I-30：同页刚用掉的那次也记下（按哪一套算的），同页切到别的一套时才说得出结果在哪一套
   const [store] = useJiaStore();
-  if (!trial) return <ToolOf id={id} />;
   // 第六轮 I-30：坐向那次是按别的一套算的，结果不在下面，页顶不说「下面是你那次算的结果」
-  const below = used && saved !== undefined && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
+  const below = !!trial && used && saved !== undefined && !(id === 'zuoxiang' && zxOtherSet(saved, store.sets[store.cur] ?? {}));
   const ctx: Trial = { spent: used, saved, tail: below ? tail : null, note: trialNote(id, used, below), spend: (input) => (markToolTried(id, input), setUsed(toolTried(id)), setSaved(input)) };
+  // 会员状态是开页以后才核到的：trial 那一刻由有变无，工具要还在树上原来的位置，不然整个重挂，刚打的字、刚出的求助卡都没了（mang5a）
   return (
-    <TrialCtx.Provider value={ctx}>
-      {used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
+    <TrialCtx.Provider value={trial ? ctx : null}>
+      {trial && used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
       <ToolOf id={id} />
-      <div ref={setTail} />
+      {trial && <div ref={setTail} />}
     </TrialCtx.Provider>
   );
 }

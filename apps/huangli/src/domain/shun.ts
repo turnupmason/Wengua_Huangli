@@ -2,7 +2,7 @@
  * 「今天顺不顺」（D-0043 第三节）：一天点一下，攒起来看黄历说的和自己过的对不对得上。
  * 只数数、照实说，不说「因为」，不改吉凶。记的时候把那天黄历怎么说一起存下，以后不重算。
  */
-import { isCrisis, isUnsure } from './qiuzhu';
+import { noteKind } from './qiuzhu';
 
 /** v 顺 1、平常 0、不顺 -1；j 黄历那天是不是吉利的一天；c 那天冲的地支；f 那天四格的词（和人、办事、花钱、出门，2 顺 1 照常 0 缓）；b 那天黄历说不宜的（大事都不宜、逢杨公忌），看过没有是空串；s 那天首页头一句，收短了（saidShort）；n 自己写的一句。 */
 export interface Shun { v: 1 | 0 | -1; j?: boolean; c?: string; f?: string; b?: string; s?: string; n?: string }
@@ -13,7 +13,7 @@ export const SHUN_WORD = { 1: '顺', 0: '平常', [-1]: '不顺' } as Record<num
 export const FIRST = 3, HALF = 7, ENOUGH = 14, SIDE = 5, NOTE_MAX = 40, SAID_MAX = 60, KEEP_DAYS = 800;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** 以前写的这一句能不能主动翻出来给他看：说得很重的不翻（「写过的」里还在）。 */
-export const again = (n?: string): boolean => !!n && !isCrisis(n) && !isUnsure(n);
+export const again = (n?: string): boolean => !!n && !noteKind(n);
 /** 存下来的、别处拿回来的，逐条核过才认。 */
 export function cleanShuns(x: unknown): Shuns {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return {};

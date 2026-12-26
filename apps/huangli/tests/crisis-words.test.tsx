@@ -1,6 +1,6 @@
 /** 想不开的话，换多少种说法都不能答成「有人来报喜」（30 天重走 r28h-1）。左边一列宁可多认；右边一列是平常问事，不拦。 */
 process.env.TZ = 'Asia/Shanghai';
-import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import { cleanup, act, fireEvent, render, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import * as L from './fixtures/crisis-lines';
 import * as M from './fixtures/crisis-lines-2';
@@ -53,7 +53,7 @@ const search = async (q: string) => {
 it('选日子搜索用同一份：求助给电话、不推日子；说不准的先问；说是事情照常找', async () => {
   for (const q of L.REPORTED) { const c = await search(q); expect(flat(c), q).toMatch(/12356/); expect(flat(c), q).not.toMatch(/的日子›|小六壬/); }
   const c = await search('不想再坚持了');
-  expect(flat(c)).toMatch(/先问一声，是哪一样？报警110急救120心理援助热线12356有人伤害我/); // 电话不用点就在（mang3）
+  expect(flat(c)).toMatch(/先问一声，是哪一样？报警110急救120火警119心理援助热线12356有人伤害我/); // 电话不用点就在（mang3）
   fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent!.startsWith('我很难受'))!);
   expect(flat(c)).toMatch(/别一个人扛着。.*12356.*120.*110/);
   const v = await search('把灯关了坐着');
@@ -74,14 +74,14 @@ it('首页回头问不念原话；求助的、说得很重的一条都不回头�
   await waitFor(() => expect(flat(c)).toContain(`昨天问的${ASK_NAME}`));
   expect(flat(c)).not.toContain('外面有人');
 });
-it('「写一句」写了想不开的话：给电话，不存；早先存过的不再翻出来', () => {
+it('「写一句」写了想不开的话：给电话；话留在这台设备上，说清以后不翻出来（mang5b 改）', () => {
   localStorage.setItem('huangli.shun.v1', JSON.stringify({ '2026-12-01': { v: -1, n: '不想活了' }, '2026-12-20': { v: 0 } }));
   const c = render(<ShunNote day="2026-12-20" />).container;
   expect(flat(c)).not.toContain('不想活');
   const i = c.querySelector('input')!;
   fireEvent.change(i, { target: { value: '想把药都吃了' } }); fireEvent.blur(i);
-  expect(flat(c)).toMatch(/12356.*这句没有存/);
-  expect(localStorage.getItem('huangli.shun.v1')).not.toContain('药');
+  expect(flat(c)).toMatch(/12356.*这句只存在这台设备上，以后不会翻出来/);
+  cleanup(); expect(flat(render(<ShunNote day="2026-12-20" />).container)).not.toContain('药');
 });
 it('梦里说到眼下自己的也认', () => {
   expect(helpInDream('梦见奶奶了，她走了三年，想去找她')).toBe('life');
@@ -122,7 +122,7 @@ it('小六壬写的是梦：不出卡、不问难受，指去解梦；想问别�
   const r = c.querySelector('.dj-result')!;
   expect(r.textContent).not.toMatch(/难受|12356/);
   expect(r.querySelector('a')!.getAttribute('href')).toMatch(/^#\/tuisuan\/jiemeng\?m=\d+$/); // 重话不写进网址
-  press(/想问别的事/); press(/^别的事$/); press(/^今天运气怎么样$/); // 梦的原话不配吉凶
+  press(/想问别的事/); press(/^今天运气怎么样$/); // 梦的原话不配吉凶
   expect(r.textContent).toMatch(/起课时辰/);
   expect([isDream('梦见蛇'), isDream('做梦都想暴富')]).toEqual([true, false]);
 });

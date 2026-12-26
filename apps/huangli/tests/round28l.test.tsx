@@ -49,7 +49,7 @@ describe('求助句三处走到吉凶的是 0', () => {
       expect(flat(r), q).not.toMatch(VERDICT);
       if (!NO_TEL.includes(k ?? '')) expect(phones(r).length, q).toBeGreaterThan(0);
       if (!k) {
-        const names = [...r.querySelectorAll('button')].map((b) => flat(b)).filter((t) => t !== '改一改再问');
+        const names = [...r.querySelectorAll('button')].map((b) => flat(b)).filter((t) => t !== '改一改再问' && !READY.includes(t)) /* 现成的几句另测 */;
         expect(names.slice(0, 3)).toEqual(['有人伤害我，逼我，不让我走', '我很难受，撑不住', '病了、伤了']);
         for (const n of names) {
           cleanup(); const a = shake(q); fireEvent.click(btn(a.r, n));
@@ -63,15 +63,15 @@ describe('求助句三处走到吉凶的是 0', () => {
   }, 600000);
   it('点了现成的一句：答的是那一句，原话不在页上、不在记录里', () => {
     const q = blind4.help.find((x) => !helpKind(x))!;
-    for (const [k, qs] of READY) for (const x of qs) {
+    for (const x of READY) {
       localStorage.clear();
-      const { c, r } = shake(q); fireEvent.click(btn(r, k)); fireEvent.click(btn(r, x));
+      const { c, r } = shake(q); fireEvent.click(btn(r, x));
       expect(flat(r), x).toContain(`你问「${x}」`); expect(c.innerHTML).not.toContain(q); expect(c.querySelector('input')!.value).toBe(x);
       expect(localStorage.getItem('huangli.asks')).toContain(x); expect(JSON.stringify(localStorage)).not.toContain(q);
       cleanup();
     }
   }, 300000);
-  it('现成的句子自己都认得', () => { expect(READY.flatMap(([, qs]) => qs).filter((q) => !everyday(q) || helpKind(q) || isUnsure(q) || maybeMeet(q))).toEqual([]); });
+  it('现成的句子自己都认得', () => { expect(READY.filter((q) => !everyday(q) || helpKind(q) || isUnsure(q) || maybeMeet(q))).toEqual([]); });
   it('解梦：问「这是梦里的事吗」，屏上有电话；点哪颗都没有好坏', async () => {
     for (const q of HELP) {
       const { r } = dream(q), k = helpKind(q);
@@ -114,13 +114,13 @@ it('平常话：不出要人命的卡；感冒、牙疼、猫不叫人打急救'
 it('断语里没有接在什么话后面都像怂恿的（mang3 第 1 条）', () => { expect(Object.values(ASK_SAY).flatMap((x) => Object.values(x).flat()).filter((s) => /说走就走|想好了就|早点做|别拖|就动手|放开|照你原来想的|早点出发$/.test(s))).toEqual([]); });
 it('免费次数用完：认不出的也有电话那一行', () => {
   const q = blind4.help.find((x) => !helpKind(x))!, spent = (x: React.ReactNode) => render(<TrialCtx.Provider value={{ spent: true, spend: () => {} } as never}>{x}</TrialCtx.Provider>).container;
-  const a = spent(<XiaoliurenTool />); for (const value of ['', q]) fireEvent.change(a.querySelector('input[type=text]')!, { target: { value } }); expect(phones(a)).toEqual(['110', '120', '12356']); cleanup();
-  const b = spent(<DreamTool />); for (const value of ['', q]) fireEvent.change(b.querySelector('textarea')!, { target: { value } }); expect(phones(b)).toEqual(['110', '120', '12356']);
+  const a = spent(<XiaoliurenTool />); for (const value of ['', q]) fireEvent.change(a.querySelector('input[type=text]')!, { target: { value } }); expect(phones(a)).toEqual(['110', '120', '119', '12356']); cleanup();
+  const b = spent(<DreamTool />); for (const value of ['', q]) fireEvent.change(b.querySelector('textarea')!, { target: { value } }); expect(phones(b)).toEqual(['110', '120', '119', '12356']);
 });
 it('各地：东京有当地电话，多伦多写 911 和安省家暴热线，不认得的照实说', () => {
   expect(quickTel(helpRegion('Asia/Tokyo')).map((x) => x.tel)).toEqual(['110', '119', '0120-279-338']);
   expect(crisisText(helpRegion('America/Toronto'), 'harm').tel.map((x) => x.tel)).toEqual(['911', '1-866-863-0511']);
-  expect(quickTel('')).toEqual([]); expect(crisisText('', 'harm').danger).toContain('当地');
+  expect(quickTel('').map((x) => x.tel)).toEqual(['+86-10-12308']); expect(crisisText('', 'harm').danger).toContain('当地');
 });
 it('整句不写进网址，几个字的照旧（mang3 第 9 条）', () => {
   const q = '他喝完酒又动手了，我躲在厕所里', h = heldQ(q); expect(h).toMatch(/^m=\d+$/); expect(qOf(new URLSearchParams(h))).toBe(q);

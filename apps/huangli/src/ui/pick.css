@@ -703,3 +703,5 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app :is(.pick-this, .pick-fixed) > .pick-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 @media (max-width: 480px) { html:not([data-fs='3']) .app :is(.pick-this, .pick-fixed) > .pick-small:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: minmax(0, max-content) max-content; justify-items: start; gap: 0 24px; } } /* 四个的两个一行，「取消定日」不单掉一行（10i-P2） */
 .app :is(.pick-this, .pick-fixed) > .pick-small :is(a, button) { display: inline-flex; white-space: normal; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--mo-3); font: var(--fs-sm) var(--sn); }
+/* 搜索框里正在先问一声、在给电话：原来那件事的结论、月历先收着（mang5b） */
+.alm-page:has([data-asking]) > :is(.alm-calwrap, .alm-side, .alm-foot), .alm-pick:has(> [data-asking]) > :not([data-asking]) { display: none !important; }

@@ -7,6 +7,7 @@ import { shareBase } from '../domain/shareBase';
 import { tripPick } from '../domain/eventSay';
 import { aheadOf, clock, eveHome, nextCall, talkAt, type Call, type CallFor } from '../domain/callHome';
 import { forShop, leftSay } from '../domain/countdown';
+import { noteKind } from '../domain/qiuzhu';
 import { yearEnd } from '../domain/nearBest';
 import { amLocal, clockSet } from '../domain/decisive';
 import { goSay, leftOf, tripLine } from '../domain/drive';
@@ -117,7 +118,7 @@ export const callWhen = (x: Call) => `${mdOf(x.on)}（${weekOf(x.on)}）${x.cloc
 export const callSay = (x: Call) => `${x.there.includes(x.why) ? '' : `${mdOf(x.date)}是${x.why}。`}${x.there}。${x.ask}`;
 /** 打完电话记的那一行：只存这台设备；自己开了开关的，才写进下回那条日历的备注（32j-3，默认不带）。 */
 export const CALL_NOTE = 'huangli.callnote.v1', CALL_IN = '话进历';
-export const callSaid = (): string => { try { return localStorage.getItem(CALL_NOTE)?.trim() ?? ''; } catch { return ''; } };
+export const callSaid = (): string => { try { const s = localStorage.getItem(CALL_NOTE)?.trim() ?? ''; return noteKind(s) ? '' : s; /* 像求助的不写进日历 */ } catch { return ''; } };
 /** 开了「写进备注」的，那一行跟着日历这一条走：备注里一句，链接的 # 后面也带一份（不发给服务器），Safari 清掉了、从日历点回来，上回那行还在（32k-2）。 */
 const said = () => (readAsk()[CALL_IN] === '1' ? callSaid() : ''), callNote = (s: string) => `${s}${said() && `\n上回说的：${said()}`}`, callUrl = () => `${shareBase()}#/wode?call=1${said() && `&hua=${encodeURIComponent(said())}`}&from=cal`;
 /** 从日历点回来的：这台设备上没有那一行了，照链接里的记回来，开关也还开着。自己又记过新的，听这台设备的。 */

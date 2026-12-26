@@ -266,7 +266,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   // 说得很重的，和整句里有一块认不出的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」；mang4）。后一种等手停下来再问，打到一半不闪；没问之前写「正在看」，不给日子，回车也不走
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
   const heavy = searching && !crisis && things !== q && (isUnsure(q) || maybeMeet(q));
-  const lost = searching && !crisis && !heavy && things !== q && q.trim().length > 3 && (dictionary ? !isDream(q) && !dictionary.sure(q, found!) : failed);
+  const lost = searching && !crisis && !heavy && things !== q && q.trim().length > 3 && (dictionary ? !isDream(q) && !dictionary.sure(q) : failed);
   const asking = crisis || heavy || lost;
   useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 
@@ -282,6 +282,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { setAsked(false); onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   if (collapsed) return asked ? <HelpLine /> : null;
+  const ask1 = crisis || heavy || (lost && still === q); // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
   const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
   const goes = (links.length > 0 || none) && <div className="go-rows">
@@ -292,7 +293,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
     }}>查看全部事项<span className="go" aria-hidden="true"> ›</span></button>}
   </div>;
   return (
-    <>
+    <div data-asking={ask1 || undefined} style={{ display: 'contents' }}>
       {search && (
         <p className="alm-search">
           <input ref={searchBox} type="search" enterKeyHint="search" /* Feel 晚一步才到，一开页就点的也要对 */ value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => { setQ(e.target.value); if (!e.target.value) keepShown(''); }} onKeyDown={(e) => {
@@ -356,8 +357,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
       </div>
       </>
       )}
-      {value && value !== 'all' && <p className="alm-event-plain">{tidy([<b>{tidy(labelOf(value))}</b>, "：", EVENT_PLAIN[value]])}</p>}
-    </>
+      {value && value !== 'all' && !ask1 && <p className="alm-event-plain">{tidy([<b>{tidy(labelOf(value))}</b>, "：", EVENT_PLAIN[value]])}</p>}
+    </div>
   );
 }
 

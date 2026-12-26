@@ -19,7 +19,7 @@ describe('第十一轮 S 组：轻生一类的话（r28-3）', () => {
   it('电话按地区给，认不出的只写当地急救电话', () => {
     expect(crisisText('cn').tel.map((t) => t.tel)).toEqual(['12356', '120', '110']);
     expect(crisisText('us').tel.map((t) => t.tel)).toEqual(['988', '911']);
-    for (const r of [''] as const) { expect(crisisText(r).tel).toEqual([]); expect(crisisText(r).danger).toContain('当地急救电话'); }
+    for (const r of [''] as const) { expect(crisisText(r).tel.map((t) => t.tel)).toEqual(['+86-10-12308']); expect(crisisText(r).danger).toContain('当地急救电话'); }
   });
 });
 
