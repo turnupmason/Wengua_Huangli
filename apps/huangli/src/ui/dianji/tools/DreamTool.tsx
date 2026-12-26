@@ -26,6 +26,7 @@ import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { AskFirst, CrisisHelp, HelpLine, Other, Phones } from '../../CrisisHelp';
 import { everyday } from '../../../domain/askKind';
+import { plain } from '../../../domain/plainWords';
 import { helpScore } from '../../../domain/qiuzhuScore';
 import { qOf } from '../../../domain/held';
 import { land } from '../../stay';
@@ -400,7 +401,7 @@ export function DreamTool() {
         {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。')}</p>}
         {!english && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
         {sos && <><CrisisHelp kind={sos} onGo={sos === 'life' && aboutWork(ran!) && (() => setReal(ran!))} />{sos !== 'life' && <p><button type="button" className="dj-inline" onClick={asDream}>{withGo('说的是梦里的事，接着解')}</button></p>}<Spend free input={ran} /></>}
-        {heavy0 && (everyday(ran!) && !weighty(ran!)
+        {heavy0 && (everyday(ran!) && plain(ran!) && !weighty(ran!)
           ? <div className="go-rows"><p>{tidy('这里只解梦。')}</p><button type="button" onClick={asDream}>是梦里的，接着解<span className="go" aria-hidden="true"> ›</span></button>{elsewhere}</div>
           : <div role="status" style={{ display: 'grid', gap: 10, margin: '12px 0' }}>
               <p style={{ margin: 0 }}><b>{tidy('这是梦里的事吗？')}</b></p>
@@ -467,7 +468,7 @@ export function DreamTool() {
           </>
         )}
       </div>
-      {(!ready || quiet || staleDream || zhunStopped) && <HelpLine /> /* 有结果时在结论上面（r28j） */}
+      {(!ready || quiet || staleDream || zhunStopped) && <HelpLine loud={!!ran && ran.length > 3 && !ready && !english && !saysDream(ran)} /> /* 资料还没到、又没说是梦的：电话先摆着（mang4） */ /* 有结果时在结论上面（r28j） */}
       {mine.length > 0 && (
         <section className="xl-asks no-print" ref={myRef}>
           <h3 className="dj-h">我的梦</h3>

@@ -13,7 +13,8 @@ import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN, STEP_NAME } from '../domain/after';
-import { aboutWork, doubt, helpInBook, helpKind, isSentence, maybeMeet, isUnsure, isVague } from '../domain/qiuzhu';
+import { keepShown, keptShown } from '../domain/held';
+import { aboutWork, helpInBook, helpKind, isDream, isSentence, maybeMeet, isUnsure } from '../domain/qiuzhu';
 import { AskFirst, CrisisHelp, HelpLine, Other } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -236,7 +237,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const focusMore = useRef(false);
   const compact = useNarrow() && group === 0 && !allOn && EVENT_GROUPS[0].ids.length > 9 && !EVENT_GROUPS[0].ids.slice(8).some(isOn);
   const ids = EVENT_GROUPS[group].ids;
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => (search ? keptShown() : ''));
+  const [asked, setAsked] = useState(false); // 从「先问一声」那屏挑的事：接着的一屏还留着「找人帮忙」（mang4）
   const searchBox = useRef<HTMLInputElement>(null);
   const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
   const [dictionary, setDictionary] = useState<Awaited<ReturnType<typeof loadSearch>>>();
@@ -261,10 +263,12 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const crisis = things !== q && !!kind && !['doctor', 'vet', 'money'].includes(kind); // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
-  // 说得很重的，和没认出是哪件事、又像在说自己的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」）。后一种等手停下来再问，打到一半不闪
+  // 说得很重的，和整句里有一块认不出的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」；mang4）。后一种等手停下来再问，打到一半不闪；没问之前写「正在看」，不给日子，回车也不走
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
-  const heavy = searching && !crisis && things !== q && (isUnsure(q) || maybeMeet(q) || (still === q && q.length > 8 && isSentence(q) && !/梦/.test(q) && /我|被|他|她/.test(q) && doubt(q)) /* 一整句说自己、带着重字眼的，不直接跳到哪件事的吉日（r28j-2） */);
-  const lost = searching && !crisis && !heavy && things !== q && !!dictionary?.VAGUE.test(none) && q.trim().length > 3 && /[我想不没别再太走累够好]|算了|了$|吧$|[a-z] [a-z]/i.test(q) && isVague(q);
+  const heavy = searching && !crisis && things !== q && (isUnsure(q) || maybeMeet(q));
+  const lost = searching && !crisis && !heavy && things !== q && q.trim().length > 3 && (dictionary ? !isDream(q) && !dictionary.sure(q, found!) : failed);
+  const asking = crisis || heavy || lost;
+  useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 
   // 选着的那一类排在后面的（婚嫁、出行），进来就滚到眼前
   const groupsBar = useRef<HTMLDivElement>(null);
@@ -276,8 +280,8 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
-  const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
-  if (collapsed) return null;
+  const choose = (id: EventId) => { setAsked(false); onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  if (collapsed) return asked ? <HelpLine /> : null;
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
   const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
   const goes = (links.length > 0 || none) && <div className="go-rows">
@@ -291,18 +295,22 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
     <>
       {search && (
         <p className="alm-search">
-          <input ref={searchBox} type="search" enterKeyHint="search" /* Feel 晚一步才到，一开页就点的也要对 */ value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => {
+          <input ref={searchBox} type="search" enterKeyHint="search" /* Feel 晚一步才到，一开页就点的也要对 */ value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => { setQ(e.target.value); if (!e.target.value) keepShown(''); }} onKeyDown={(e) => {
             // 第十一轮 r29-9：回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑
-            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !found || crisis || heavy || lost) return;
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !found || asking) return;
             e.preventDefault();
             if (found.hits.length && !found.none) choose(found.hits[0].id);
             else e.currentTarget.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus();
           }} placeholder="搜一件事，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
-          {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); searchBox.current?.focus(); }}>清空</button>}
+          {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); keepShown(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
       {searching && !crisis && !heavy && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : heavy || (lost && still === q) ? <AskFirst key={q}><Other onClick={() => { setQ(''); searchBox.current?.focus(); }}>想挑日子，换个说法再搜</Other></AskFirst> : lost ? <p className="alm-why-note" role="status">正在查找事项…</p> : searching && !dictionary && !failed ? <p className="alm-why-note" role="status">正在查找事项…</p> : found ? (
+      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : heavy || (lost && still === q) ? <AskFirst key={q}>
+        <p style={{ margin: 0 }}><small>{tidy('想挑日子的，点一件：')}</small></p>
+        <div className="alm-events">{EVENT_GROUPS[0].ids.slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => { setAsked(true); setQ(''); keepShown(''); onPick(id); }}>{labelOf(id)}</button>)}</div>{/* 只给现成的事名，不从原话里猜 */}
+        <Other onClick={() => { setQ(''); keepShown(''); searchBox.current?.focus(); }}>想挑别的，换个说法再搜</Other>
+      </AskFirst> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{still === q && q.trim().length > 3 && <HelpLine loud />}</> : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>

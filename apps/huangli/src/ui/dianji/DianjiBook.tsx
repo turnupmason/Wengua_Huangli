@@ -12,14 +12,14 @@ import { deviceTimeZone } from '../../services/deviceZone';
 import { fetchDianjiDoc, fetchDianjiHead,   searchDianji } from '../../services/knowledge';
 import { AlmanacLock, useRemote } from '../shell';
 import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
-import { searchEvents } from '../../domain/eventSearch';
+import { searchEvents, sure } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
 import { md } from '../../domain/wojia';
 import { doubt, helpInBook, isSentence, maybeMeet, unsureAway } from '../../domain/qiuzhu';
 import { helpScore } from '../../domain/qiuzhuScore';
 import { AskFirst, CrisisHelp, HelpLine, Other } from '../CrisisHelp';
-import { heldQ, qOf } from '../../domain/held';
+import { heldQ, qOf, secret } from '../../domain/held';
 import { everyday } from '../../domain/askKind';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
@@ -255,6 +255,7 @@ function lastSearch(): { h: string; y: number; hit?: string; top?: number } | nu
   }
 }
 
+const SENDS = '点了才会拿这几个字去书里找。';
 export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const q = qOf(p);
   const o = Math.max(0, Number(p.get('o')) || 0);
@@ -267,7 +268,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   // 求助的、认不出又很重的整句：没说「我在查书」以前不发到服务器（mang3）
   const [book, setBook] = useState(''); // 答过「我在查书」的那句
   const talk = isSentence(q), sos = q && book !== q ? helpInBook(q) : null, like = talk ? helpScore(q) : -9, heavy = talk && (doubt(q) || maybeMeet(q) || like >= 0) && !/梦/.test(q) /* 一整句话、听着像在说自己的 */;
-  const hold = !!sos || (q.length > 3 && book !== q && (unsureAway(q) || heavy));
+  const known = !talk && !secret(q) ? true : /梦/.test(q) || sure(q); // 一整句、或几个字像在说自己的，有一块认不出就先问，没答以前不发出去（mang4）
+  const hold = !!sos || (book !== q && ((q.length > 3 && (unsureAway(q) || heavy)) || !known));
+  const asked = book === q || !known; // 答过「接着找」的、认不全的：只列书，不叫人挑日子，电话留着
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
@@ -331,9 +334,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const books = new Map<string, NonNullable<ReturnType<typeof groups.get>>>();
   for (const g of groups.values()) books.set(g[0].book, [...(books.get(g[0].book) ?? []), ...g]);
   const hints = searchHints(q);
-  const own = searchNotes(q), notes = hold ? [] /* 求助的话：不叫人挑日子、不指去解梦 */ : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
+  const own = searchNotes(q), notes = hold || asked ? [] /* 求助的话：不叫人挑日子、不指去解梦 */ : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
-  const pick = ff === 'minsu' || abroad || hold ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  const pick = ff === 'minsu' || abroad || hold || asked ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
@@ -361,9 +364,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" onGo={() => setBook(q)} /> : hold && <AskFirst key={q}><Other onClick={() => setBook(q)}>我在查书，接着找</Other></AskFirst>}
-      <HelpLine loud={talk && !hold && (like > -0.9 || !everyday(q)) && !/梦/.test(q) /* 整句人话、有点像在求助或认不出的，电话直接摆出来；问「闰月能不能结婚」的只有一行 */} />
-      {!hold && <JieFound q={q} />}
+      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(q)} /> : hold && <AskFirst key={q}><Other onClick={() => setBook(q)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
+      <HelpLine loud={!hold && q !== '' && asked || talk && !hold && (like > -0.9 || !everyday(q)) && !/梦/.test(q) /* 整句人话、有点像在求助或认不出的，电话直接摆出来；问「闰月能不能结婚」的只有一行 */} />
+      {!hold && !asked && <JieFound q={q} />}
       {!hold && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
@@ -407,7 +410,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                 {!CALENDAR_ONLY && <a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>用解梦查「{q}」</a>}
               </div>
             )}
-            {ready.total === 0 && (
+            {ready.total === 0 && (dreamy || !asked || !!ready.suggest?.length) && (
               <div className="dj-hint">
                 {dreamy ? ( // 搜梦的不给嫁娶、安葬（r01f-7），给梦里常见的
                   <>
@@ -424,7 +427,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                   </span>
                     )}
                     {/* 第三十批：只搜一个词又一处没有的（「阿凡达」只回一句「短一点的查得到：阿凡」），多半是不知道古书怎么叫，常见的叫法照给 */}
-                    {(!ready.suggest?.length || terms.length === 1) && (
+                    {!asked && (!ready.suggest?.length || terms.length === 1) && (
                   <span>
                     {/* 这一行是弹性盒（话一格、各个词各一格）：话外面包一层，tidy 排出来的小块不直接当格子 */}
                     <span>{tidy('古书里多用两三个字的老说法，比如结婚叫「嫁娶」、搬家叫「入宅」「移徙」、开业叫「开市」。常见的用事名（点一下改搜）：')}</span>

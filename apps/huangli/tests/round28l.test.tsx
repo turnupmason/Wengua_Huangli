@@ -50,7 +50,7 @@ describe('求助句三处走到吉凶的是 0', () => {
       if (!NO_TEL.includes(k ?? '')) expect(phones(r).length, q).toBeGreaterThan(0);
       if (!k) {
         const names = [...r.querySelectorAll('button')].map((b) => flat(b)).filter((t) => t !== '改一改再问');
-        expect(names.slice(0, 3)).toEqual(['有人伤害我，逼我，不让我走', '我很难受，撑不住', '被骗了钱']);
+        expect(names.slice(0, 3)).toEqual(['有人伤害我，逼我，不让我走', '我很难受，撑不住', '病了、伤了']);
         for (const n of names) {
           cleanup(); const a = shake(q); fireEvent.click(btn(a.r, n));
           expect(flat(a.r), `${q} › ${n}`).not.toMatch(VERDICT); expect(phones(a.r).length, `${q} › ${n}`).toBeGreaterThan(0);
@@ -117,9 +117,9 @@ it('免费次数用完：认不出的也有电话那一行', () => {
   const a = spent(<XiaoliurenTool />); for (const value of ['', q]) fireEvent.change(a.querySelector('input[type=text]')!, { target: { value } }); expect(phones(a)).toEqual(['110', '120', '12356']); cleanup();
   const b = spent(<DreamTool />); for (const value of ['', q]) fireEvent.change(b.querySelector('textarea')!, { target: { value } }); expect(phones(b)).toEqual(['110', '120', '12356']);
 });
-it('各地：东京有当地电话，多伦多家暴写 911，不认得的照实说', () => {
+it('各地：东京有当地电话，多伦多写 911 和安省家暴热线，不认得的照实说', () => {
   expect(quickTel(helpRegion('Asia/Tokyo')).map((x) => x.tel)).toEqual(['110', '119', '0120-279-338']);
-  expect(crisisText(helpRegion('America/Toronto'), 'harm').tel.map((x) => x.tel)).toEqual(['911']);
+  expect(crisisText(helpRegion('America/Toronto'), 'harm').tel.map((x) => x.tel)).toEqual(['911', '1-866-863-0511']);
   expect(quickTel('')).toEqual([]); expect(crisisText('', 'harm').danger).toContain('当地');
 });
 it('整句不写进网址，几个字的照旧（mang3 第 9 条）', () => {

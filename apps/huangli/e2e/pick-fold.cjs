@@ -30,7 +30,7 @@ async function check(browser, width) {
   await collapsed();
   await trigger.click();
   await input.fill('约会');
-  await page.getByText('正在查找事项…').waitFor();
+  await page.getByText('正在看…').waitFor();
   await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true });
   assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
   await input.press('Escape');
