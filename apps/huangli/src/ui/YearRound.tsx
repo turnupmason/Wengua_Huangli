@@ -10,6 +10,7 @@ import { putRound, readRound, roundIcs, roundRows, type Round } from '../service
 import { NO_SAVE } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
+import { land } from './stay';
 import { copyWords } from './dianji/toolShare';
 import { tidy, tidyUser } from './tidy';
 
@@ -24,7 +25,7 @@ export function YearRound() {
   // 叫「厂房店面合同到期」：签完合同那天还会记一件「合同到期」，两件分得开（34i-4）
   const saveDeal = () => { if (addFamily([{ kind: 'other', name: '厂房店面合同到期', m: Number(due.slice(5, 7)), d: Number(due.slice(8)), lead: 30 }])) { setDue(''); setErr(''); } else setErr(NO_SAVE); };
   const box = useRef<HTMLElement>(null), [msg, setMsg] = useState('');
-  useEffect(() => { if (/[?&]to=year/.test(location.hash)) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
+  useEffect(() => { if (/[?&]to=year/.test(location.hash)) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
   const send = async () => {
     const text = `${kind === 'shop' ? '店里厂里' : '家里'}一年到头要提前备的：\n${rows.map((r) => `${r.date ? `${mdOf(r.date)}（${weekOf(r.date)}）${r.name}` : `${r.name}（日子还没定）`}：${r.prep}。`).join('\n')}\n${shareBase()}#/wode?to=year`, said = copyWords(text); // 微信不收光是字的分享，先复制好
     void navigator.share?.({ text: follow(text) }).catch(() => {});
