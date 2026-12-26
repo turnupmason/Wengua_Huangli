@@ -192,6 +192,8 @@ export function termPattern(term: string, v: Map<string, string>): RegExp {
  * 行级检索（在清理后的文字上）：所有词（空格分开）同在一行即命中；附最近的标题。繁简互查。
  * 每次只回一页（SEARCH_PAGE 处，从 offset 起）；book／field 只筛结果，books 总按全部命中计数（给筛选框）。
  */
+/** 检索结果一条的字数：手机上三行上下。 */
+const HIT_CHARS = 52;
 export async function search(
   read: DocReader,
   built0: Built,
@@ -235,11 +237,13 @@ export async function search(
           out.total++;
           for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
           const text = plain(line.replace(/\||<br\s*\/?>/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
-          const at = Math.max(0, text.search(res[0]) - 50);
+          // 只给搜到的那句前后两三行（2026-12-25 视觉总监 31）：从这一句的开头起，句子太长的从前面十六个字起
+          const word = Math.max(0, text.search(res[0])), from = Math.max(0, word - 30), stop = text.slice(from, word).search(/[。；！？][^。；！？]*$/);
+          const at = stop >= 0 ? from + stop + 1 : word <= 30 ? 0 : word - 16;
           const table = line.trim().startsWith('|');
           all.push({
             rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (res.some((r) => r.test(heading) || r.test(d.title)) ? 2 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
-            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + 160).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, 160)) + (text.length > at + 160 ? '…' : ''), ...(table ? { table } : {}) },
+            hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + HIT_CHARS).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, HIT_CHARS)) + (text.length > at + HIT_CHARS ? '…' : ''), ...(table ? { table } : {}) },
           });
         });
       }
@@ -273,17 +277,27 @@ export function suggestCandidates(terms: string[]): string[] {
   const same = (x: string) => [...x.replace(/\s+/g, '')].sort().join('');
   return [...new Set(out)].filter((x) => x && (same(x) !== same(terms.join('')) || x.split(' ').length > terms.length));
 }
+const KNOWN = new Set([...Object.values(SEARCH_HINTS), ...Object.values(ALIASES)].flat());
 /** 只留真有结果的候选（每篇读一次，最多 4 个）；限了门类的只在那一门里找。 */
 async function suggestFor(read: DocReader, built0: Built, terms: string[], v: Map<string, string>, free?: boolean, field?: string): Promise<string[]> {
   const cands = suggestCandidates(terms).slice(0, 12).map((c) => ({ c, res: c.split(' ').map((t) => termPattern(t, v)) }));
   const ok = new Set<string>();
+  // 从一个词里截出来的两个字（「阿凡达」截成「阿凡」）：三部书以上都写着、或小标题里就有，才像个词；不然不提
+  const whole = terms.length === 1 ? terms[0] : '', bit = (c: string) => c.length === 2 && whole.length > 2 && whole.includes(c) && !KNOWN.has(c), seen = new Map<string, Set<string>>();
   for (const f of built0.index.fields.filter((x) => !field || x.id === field))
     for (const b of f.books)
       for (const d of free ? b.docs.slice(0, 1) : b.docs) {
         const left = cands.filter((x) => !ok.has(x.c));
         if (!left.length) break;
         const doc = await read(d.path);
-        for (const x of left) if (x.res[0].test(doc) && doc.split('\n').some((l) => x.res.every((r) => r.test(l)))) ok.add(x.c);
+        for (const x of left) {
+          if (!x.res[0].test(doc)) continue;
+          const at = doc.split('\n').filter((l) => x.res.every((r) => r.test(l)));
+          if (!at.length) continue;
+          const books = seen.get(x.c) ?? new Set<string>();
+          seen.set(x.c, books.add(b.id));
+          if (!bit(x.c) || books.size > 2 || at.some((l) => /^#/.test(l))) ok.add(x.c);
+        }
       }
   return cands.map((x) => x.c).filter((c) => ok.has(c)).slice(0, 4);
 }
@@ -337,6 +351,15 @@ async function memberOfToken(authorization: string | null, env: AccountEnv): Pro
   return (await memberOf(user.sub, env, authorization!)).member;
 }
 
+/** 要会员的篇目先给人看开头几行（2026-12-25 视觉总监 免费 5）：只截这一小段，整篇不发到没开会员的手机上。标题、表格、说明不算。 */
+const HEAD_CHARS = 150;
+export function docHead(text: string): string {
+  const lines = text.split('\n').filter((l) => l.trim() && !/^\s*(?:#|\||```|---|\d+[.)]?\s*$)/.test(l)).map((l) => l.replace(/^\s*(?:[-*+>]|\d+[.)])\s+/, '').replace(/<br\s*\/?>/g, ' '));
+  let out = '';
+  for (const l of lines) { if (out.length >= HEAD_CHARS) break; out += (out && '\n') + l; }
+  return out.slice(0, HEAD_CHARS);
+}
+
 export async function handleKnowledgeRequest(
   req: { method: string; path: string; params: URLSearchParams; authorization: string | null },
   env: AccountEnv & { files: KnowledgeFiles; pre?: Prebuilt; member?: (authorization: string | null) => Promise<boolean> },
@@ -349,7 +372,7 @@ export async function handleKnowledgeRequest(
     const pre = env.pre;
     const read: DocReader = pre ? (p) => pre.cleaned(p, b.bookOf?.[p] ?? '') : (p) => cleanedDoc(env.files, b, p);
     const what = req.path.replace(/^\/api\/knowledge\/?/, '');
-    const need: Record<string, DianjiFeature> = { index: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools', menglin: 'tools' };
+    const need: Record<string, DianjiFeature> = { index: 'index', head: 'index', doc: 'fulltext', search: 'search', data: 'tools', dream: 'tools', menglin: 'tools' };
     if (!need[what]) return { status: 404, body: { error: 'not-found' } };
     // 免费试读：每本书的第一篇按服务器自己的书目判定。
     // 推算每项免费试 1 次（D-0021 第 26 点）：工具用的数据与解梦索引对所有人开放，次数只在用户本机记。
@@ -384,6 +407,7 @@ export async function handleKnowledgeRequest(
     }
     const p = req.params.get('p') ?? '';
     if (what === 'doc' && b.docs.has(p)) return { status: 200, body: { path: p, text: await (pre ? pre.doc(p) : read(p)) } };
+    if (what === 'head' && b.docs.has(p)) return { status: 200, body: { path: p, text: docHead(await read(p)) } };
     if (what === 'data' && b.data.has(p)) return { status: 200, body: { path: p, text: await env.files.read(p) } };
     return { status: 404, body: { error: 'not-found' } };
   } catch (e) {

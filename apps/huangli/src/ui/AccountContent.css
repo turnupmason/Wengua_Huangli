@@ -15,7 +15,6 @@
 .acct-fine { margin-top: 14px !important; color: var(--mo-3); font-size: var(--fs-xs); line-height: 1.6; }
 .acct-fine a, .acct-legal a { color: var(--mo-2); }
 .acct-note { margin-top: 10px !important; padding: 9px 12px; border-radius: 10px; background: var(--ji-bg); color: var(--mo); }
-.acct-note.is-bad { background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); } /* 没办成的话和别页「没取到」同一种底；红只给忌、凶和删除（D-0046 第 2 条） */
 .acct-dev { margin-top: 10px !important; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--jin); color: var(--jin); font-size: var(--fs-xs); }
 
 /* 登录 */
@@ -30,7 +29,6 @@
 .acct-wechat { border: 0; background: #07c160; color: #111; } /* 白字在微信绿上对比度不到 3:1，用深色字 */
 .acct-google { border: 1px solid var(--rule-2); background: #fff; color: #1f1f1f; }
 .acct-phone-btn { border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); }
-.acct-phone-btn[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); }
 @media screen and (prefers-color-scheme: dark) { .acct-apple { background: #fff; color: #000; } }
 .acct-social button:disabled, .acct-primary:disabled { opacity: 0.55; cursor: default; }
 .acct-email-link { width: 100%; min-height: 44px; margin: 10px 0; color: var(--mo); background: var(--card); border: 1px solid var(--mo-3); border-radius: 10px; font: 600 1rem var(--sn); }
@@ -51,8 +49,6 @@
 .acct-pw .acct-link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
 .acct-primary { border: 0; background: var(--zhu); color: var(--on-zhu); }
 @media (hover: hover) { .acct-primary:not(:disabled):hover { background: var(--zhu-2); } }
-/* 设计复审 g3-31：没填邮箱时是描边次按钮 */
-.app .acct-primary.is-idle:not(:disabled), .app .acct-primary.is-idle:not(:disabled):hover { background: none; border: 1px solid var(--rule-2); color: var(--mo); transition: background .2s, color .2s; }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
 .acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -140,3 +136,4 @@
 .acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--leaf); border: 1px solid var(--rule-2); }
 .acct-more .acct-perks { margin: 0; }
 .acct-more-h { margin: 0 0 8px !important; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+.app .acct-form > #acct-said.is-bad { margin-top: 0 !important; padding-block: 0; } /* 紧跟在填错的那一格下面 */

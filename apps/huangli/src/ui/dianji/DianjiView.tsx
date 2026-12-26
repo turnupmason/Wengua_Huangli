@@ -156,7 +156,7 @@ function Home({ ctx }: { ctx: Ctx }) {
       )}
       {idx && (
         <div className="dj-head">
-          <p className="dj-note">{tidy(bookCount(idx))}</p>
+          <p className="dj-note">{tidy(only ? `有原文的 ${fields.reduce((n, f) => n + f.books.length, 0)} 部。` : bookCount(idx))}</p>
           <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>
         </div>
       )}

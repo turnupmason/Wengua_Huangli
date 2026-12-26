@@ -3,6 +3,7 @@
  * 第十轮复测 D 组：典籍里不许有整理时写给自己的话（p26-2、p26-3）；检索书名排第一（p26-N2）；「每部书怎么说」落到对应的篇（p26-6）。
  * 全库扫描走接口（与 App 看到的同一份文字），扫到就红，报书、行、原句。
  */
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { docsFiles } from '../scripts/docsFiles';
 import { handleKnowledgeRequest, resetKnowledgeIndex } from '../server/knowledge';
@@ -34,6 +35,7 @@ const DRAFT: [string, RegExp][] = [
   ['内部说法', /旧录|首轮|首輪|不入软件|知识库|数据文件|入库时|篇已记|\*\*新增\*\*|封底标记|扉页印|：复述|装订错入/],
   ['做产品的打算', /(?:^|流派[^。]*。)\s*可用：|只能提示|不进规则|不作规则|规则库|命中清单|黄历可用|资料可用|可做[「成规查提]|可直接[作编]|若上线|用户|对比卡|知识卡片|需方位功能|可能去向|择时功能|「问卦」/],
   ['残留的编号、出处', /an\.整行|·[〕】]|【白话】\s*起：|》-(?:\*\*|）)|末–）|[（(]下 \d{3}|目录：[^，。]{2,20} \d+；|本片(?!刻)|不重录|（[前上下后]一[段节]）|`[A-Za-z0-9_*-]{4,}`|《[^》]+》-[a-z0-9]|idx|==|&&|无新事实|复述。|（下接）|今人\s*$/],
+  ['整理时的编号、套话', /^#{1,6}\s+\d{1,3}[.、．]\s*(?!\d)|\*\*白话说明|「白话说明」|(?:^|[。\s])查法：|原文如此|疑漏[「字排]|此处不展开|删存说明|按语末尾/], // 2026-12-25 视觉总监 20
   ['日期', /2026-\d\d-\d\d(?!（| [甲乙丙丁戊己庚辛壬癸]| 黄历)/],
 ];
 /** 书里原话或给读者的说明，逐条列；新增要写明出处。 */
@@ -50,9 +52,13 @@ describe('全库没有草稿话', () => {
     const books = idx.fields.flatMap((f) => f.books);
     expect(books.length).toBeGreaterThanOrEqual(58);
     const bad: string[] = [];
+    // iPhone 没有扩展 B 区以后的字形，显示成方框：都要在 scripts/build-zaozi.py 拼的那份字体里（2026-12-25 视觉总监 深色高 8）
+    const made = new Set([.../'WG Zaozi';[^}]*unicode-range: ([^;}]*)/.exec(readFileSync('src/ui/dianji/dianjiPages.css', 'utf8'))![1].matchAll(/U\+([0-9a-f]+)/g)].map((m) => String.fromCodePoint(parseInt(m[1], 16))));
+    const rare = new Set<string>();
     for (const b of books)
       for (const d of b.docs) {
         const { text } = (await call(`/api/knowledge/doc?p=${encodeURIComponent(d.path)}`)) as { text: string };
+        for (const c of text.match(/[\u{20000}-\u{3ffff}]/gu) ?? []) if (!made.has(c)) rare.add(c);
         text.split('\n').forEach((l, i) => {
           const line = l.replace(/\]\([^)]*\)/g, ']').replace(BOOK, '书'); // 书里自己的话先遮掉，和清理时用同一份
           for (const [kind, re] of DRAFT) {
@@ -63,6 +69,7 @@ describe('全库没有草稿话', () => {
       }
     if (process.env.SCAN_OUT) (await import('node:fs')).writeFileSync(process.env.SCAN_OUT, bad.join('\n'));
     expect(bad.slice(0, 30)).toEqual([]);
+    expect([...rare].join('')).toBe('');
   });
 });
 

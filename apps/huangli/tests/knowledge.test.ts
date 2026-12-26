@@ -148,6 +148,20 @@ describe('/api/knowledge', () => {
     }
   });
 
+  it('锁着的篇目：免费的只给开头一小段，拿不到全文；检索一条只给搜到的那句前后', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex;
+    for (const id of ['B102', 'B051', 'B013']) {
+      const p = idx.fields.flatMap((f) => f.books).find((b) => b.id === id)!.docs[1].path, q = encodeURIComponent(p);
+      expect((await call(`/api/knowledge/doc?p=${q}`, false)).status).toBe(403);
+      const head = (await call(`/api/knowledge/head?p=${q}`, null)).body as { text: string }, full = (await call(`/api/knowledge/doc?p=${q}`, true)).body as { text: string };
+      expect(head.text.length).toBeGreaterThan(40);
+      expect(head.text.length).toBeLessThanOrEqual(150);
+      expect(full.text.length).toBeGreaterThan(head.text.length * 10);
+    }
+    expect((await call('/api/knowledge/head?p=sources%2FBOOKS.md', true)).status).toBe(404);
+    const found = (await call('/api/knowledge/search?q=' + encodeURIComponent('太岁'), true)).body as DianjiSearch;
+    expect(found.hits.every((h) => h.text.length <= 60 && /太[岁歲]/.test(h.text))).toBe(true);
+  });
   it('查梦的（N31-1、N31-2）：梦书排前面，搜不到的给古书的说法；会员照旧不带「另外几处」', async () => {
     const find = async (q: string, who: boolean | null) => (await call(`/api/knowledge/search?q=${encodeURIComponent(q)}`, who)).body as DianjiSearch;
     expect((await find('梦', null)).hits[0].path).toBe('dianji/B097.md');
@@ -230,6 +244,11 @@ describe('/api/knowledge', () => {
   });
 
   const find = async (qs: string) => (await call(`/api/knowledge/search?${qs}`, true)).body as DianjiSearch;
+  it('从词里截两个字的不当建议（「阿凡达」不提「阿凡」）', async () => {
+    const r = (await call('/api/knowledge/search?q=' + encodeURIComponent('阿凡达'), true)).body as DianjiSearch;
+    expect(r.total).toBe(0);
+    expect(r.suggest ?? []).not.toContain('阿凡');
+  });
   it('检索繁简通查：搜「開市」与「开市」结果一样', async () => {
     const jian = await find(`q=${encodeURIComponent('开市')}`);
     const fan = await find(`q=${encodeURIComponent('開市')}`);

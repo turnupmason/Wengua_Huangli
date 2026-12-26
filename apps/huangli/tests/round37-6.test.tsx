@@ -40,7 +40,7 @@ describe('清理内部话时不误伤正文', () => {
   });
   it('标题里的「；供核」「程序化」去掉，标题留着；裁决编号不给读者看', () => {
     expect(cleanDoc('#### 番禽／到将的程序化解读（原书只给口诀，无数值例题；供核）\n\n前提：宿与宫照掌位对。', {}, K).split('\n')[0]).toBe('#### 番禽／到将的解读（原书只给口诀，无数值例题）');
-    expect(cleanDoc('- 下册作盈＝十五、虚＝月尾，D-0026 第 3 条已据此定。等级照旧。', {}, K)).toBe('- 下册作盈＝十五、虚＝月尾。等级照旧。');
+    expect(cleanDoc('- 下册作盈＝十五、虚＝月尾，D-0026 第 3 条已据此定。等级照旧。', {}, K)).toBe('- 下册作盈是十五、虚是月尾。等级照旧。');
     expect(cleanDoc('半黑圈左右按像素灰度比对判定。', {}, K)).toBe('半黑圈左右按图判定。');
     expect(cleanDoc('以上读法按 《剋择讲义》 q89 翻禽例推算相合。', {}, K)).not.toMatch(/q89/);
   });
@@ -158,11 +158,11 @@ describe('按页分节的标题显示成小节名', () => {
 describe('机读表拿来当键的标题：原稿不动，显示时收拾', () => {
   it('《择吉术》禽星三条', () => {
     const out = cleanDoc('## 3. 二十八宿名\n\n### 3.1 二十八宿名（宿＋七曜＋禽），按原书四列排印顺序\n\n甲。\n\n### 6.3 算法（可编程）\n\n乙。\n\n### 6.6 年禽、月禽（年上起月）（p.341 首段，书 p.318）\n\n丙。\n', {}, K);
-    expect(out).toContain('### 3.1 二十八宿名（宿＋七曜＋禽）\n');
-    expect(out).toContain('### 6.3 推法\n');
-    expect(out).toContain('### 6.6 年禽、月禽（年上起月）\n');
+    expect(out).toContain('### 二十八宿名（宿＋七曜＋禽）\n');
+    expect(out).toContain('### 推法\n');
+    expect(out).toContain('### 年禽、月禽（年上起月）\n');
     const keep = cleanDoc('## 甲\n\n### 3.1 择吉之法（p3，作者自述的选日步骤）\n\n乙。\n\n### 候气经式章（p1 左 – p6 左）\n\n丙。\n', {}, K);
-    expect(keep).toContain('### 3.1 择吉之法（作者自述的选日步骤）'); // 括注里带着别的话的照旧，只去页码
+    expect(keep).toContain('### 择吉之法（作者自述的选日步骤）'); // 括注里带着别的话的照旧，只去页码
     expect(keep).toContain('### 候气经式章\n');
   });
   it('原稿里这三条标题还是机读表的键', () => {
@@ -459,7 +459,7 @@ describe('行首的开括号顶到左边线、时辰名不拆（line-start 三�
     expect(view).toContain('{tidyUser(`「${q}」${fb || ff ?');
     expect(view).toContain('{tidyUser(`查「${h.word}」也可试试这些相关词（点一下改搜）：`)}');
     expect(view).toContain("<span>{tidy('古书里多用两三个字的老说法，"); // 弹性盒里：话外面包一层
-    expect(view).toContain('{squeeze(hits[0].book)');
+    expect(view).toContain('{squeeze(name)');
     expect(view).toContain('{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}');
     expect(view).toContain('{highlight(tidyBook(h.text), marks)}'); // 先排好再标搜的词
     expect(view).toContain('{tidyUser(/》$/.test(p.title) ?'); // 首页「按事先读」的篇名
@@ -506,7 +506,7 @@ describe('第四轮：被整行去掉的原文放出来（D-0047 第 104 条）'
     for (const f of readdirSync(resolve('../../docs/knowledge'), { recursive: true }) as string[])
       if (f.endsWith('.md') && (doc(`knowledge/${f.replace(/\\/g, '/')}`).match(/^```/gm) ?? []).length % 2) odd.push(f);
     expect(odd).toEqual([]);
-    expect(shown('knowledge/zeri/B083-择吉术-2-吉日与协纪.md')).toContain('### 3.25 成服除服吉日');
+    expect(shown('knowledge/zeri/B083-择吉术-2-吉日与协纪.md')).toContain('### 成服除服吉日');
   });
   it('《武经总要》残卷行里的「／」是原书另起一行：换行，不露记号', () => {
     const out = shown('knowledge/liuren/B099-武经总要-出军择日占候.md');
@@ -567,7 +567,7 @@ describe('第四轮：太高的节、大表（D-0047 第 108 条）', () => {
     cleanup();
     const huge = ['甲', '乙', '丙'].map((x) => `## ${x}\n\n${Array.from({ length: 60 }, () => '字'.repeat(1100)).join('\n\n')}`).join('\n\n'); // 一节六万六千字
     const b2 = render(<Markdown src={huge} path="dianji/y.md" links={links} />).container.querySelector<HTMLButtonElement>('.dj-fold-all button')!;
-    expect(b2.textContent).toBe('再展开 1 节（还有 3 节）'); // 头一节里每三四屏折一次（第四轮补件 6），没全开，也算一节
+    expect(b2.textContent).toBe('再展开 1 节'); // 头一节里每三四屏折一次（第四轮补件 6），没全开，也算一节
   });
   it('节里按哪一级折：下一级够五个、每个不太大就用它；太大的往下一级；都太大用头一个够五个的', () => {
     const at = (md: string) => { const b = parseMarkdown(md), f = foldSections(b)!, s = foldSub(b, f); return new Set(s.flatMap((x) => { const h = b[x]; return h?.t === 'h' ? [h.level] : []; })); };
