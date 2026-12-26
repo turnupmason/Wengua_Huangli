@@ -67,7 +67,7 @@ export function MenshuiTool() {
             {form.shan && jianOptions(form.shan).map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, posOf(xiangOf(j)))}（坐{form.shan}兼{j}）</option>)}
           </select>
         </label>
-        <label><span>{tidy('屋后山势从哪边来（来龙，选填）')}</span><Hint>风水说的「龙」是山脉、高地：房子背后的山或地势是从哪个方向一路延伸过来的。城里楼房一般不论，不知道就不选。</Hint>
+        <label><span>{tidy('屋后山势从哪边来（来龙，选填）')}</span><Hint>风水说的「龙」是山脉、高地：房子背后的山或地势是从哪个方向一路延伸过来的。城里楼房一般不论，不用选。</Hint>
           <select value={form.long} onChange={(e) => set({ long: e.target.value })}>
             <option value="">不知道</option>
             {SHAN_RING.map((s) => <option key={s} value={s}>从{fangOf(s)}来</option>)}

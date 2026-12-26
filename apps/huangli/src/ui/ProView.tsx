@@ -1197,7 +1197,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
             /* 第十轮第五节：先点八个大方向，24 个细分收在「更细」（同「我家」） */
             <div className="pro-door">
               <span>{hint(`${isShop(c.type) ? '店门' : '大门'}朝向（选填）`)}</span>
-              <div className="alm-jia-eight" role="group" aria-label={`${isShop(c.type) ? '店门' : '大门'}朝哪边`}>
+              <div className="alm-jia-eight" data-at={isShop(c.type) ? '店门口' : '大门口'} role="group" aria-label={`${isShop(c.type) ? '店门' : '大门'}朝哪边`}>
                 {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={c.shan?.shan === s} onClick={() => set({ shan: c.shan?.shan === s ? null : { shan: s, jian: '' } })}>{d}</button>)}
               </div>
               {c.shan?.shan && <small>{tidy(`已选：${isShop(c.type) ? '店门' : '大门'}朝${menXiang(c.shan.shan).dir}`)}</small>}

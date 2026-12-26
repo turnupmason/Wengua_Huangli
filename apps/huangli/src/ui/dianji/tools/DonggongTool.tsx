@@ -271,7 +271,7 @@ export default function DonggongTool() {
                 tone={!w0 ? 'xiong' : shao ? 'ping' : 'ji'}
                 head={head}
                 // 第九轮 T3（x12-B1）：一个能用的月都没有时，不说「『平』月也能用」
-                say={`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，标「稍差」的不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
+                say={`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，「稍差」不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
                 rows={[
                   ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 || nOk > 1 ? `到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}为止，` : ''}${win.length > 1 ? `逐日看有 ${nOk} 天「平」以上${nOk <= 6 ? `：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : ''}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}`)}</small></>] as [string, ReactNode]] : []),
                   ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? `到${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}` : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),

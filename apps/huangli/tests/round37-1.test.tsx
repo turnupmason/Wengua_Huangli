@@ -303,7 +303,7 @@ describe('这一批改的', () => {
     const cls = () => document.querySelector('.dj-ans')!.className;
     look('2026-06-01', '23:30');
     expect([document.querySelector('.dj-ans-head')!.textContent, cls()]).toEqual(['老书的意思：小时候多照看些就好', 'dj-ans is-ping']);
-    expect(document.querySelector('.dj-result')!.textContent).toContain('这些和孩子的健康没有关系；身体上有什么事，听医生的。');
+    expect(document.querySelector('.dj-result')!.textContent).toContain('这些和孩子的健康无关；身体不舒服，去看医生。');
     cleanup();
     look('1990-07-10', '06:00');
     expect(document.querySelector('.dj-ans-head')!.textContent).toMatch(/长大了就不论$/);

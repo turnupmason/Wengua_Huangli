@@ -61,12 +61,12 @@ const DAYTIME = '卯辰巳午未申酉戌';
 const hourList = (zs: string[], end = '', avoid?: (z: string) => boolean) => zs.map((z, i) => <span key={z} className="cx-nw">{tidy(`${hrs.now!.PERIOD[z]}${avoid?.(z) ? '（这天要避）' : ''}${i < zs.length - 1 ? '、' : end}`)}</span>);
 /** 方向宜不宜的缘由，白话一句（fangTag 的 why）。 */
 const whySay = (w: string) =>
-  w === '鹤神在这边' ? '鹤神（每天换方位的神）在这边，别迎着走'
-  : w === '太白在这边' ? '太白（每天换方位的神）在这边，别迎着走'
+  w === '鹤神在这边' ? '鹤神（每天换一边）在这边，别迎着走'
+  : w === '太白在这边' ? '太白（每天换一边）在这边，别迎着走'
   : w === '这天忌往这边' ? '《碧玉经》说这天别往这边去'
-  : w === '景门，两说' ? '这天是景门，老书一说顺、一说远行要防盗'
-  : /^.门$/.test(w) ? `这天是${w}，老书算${calc.now!.MEN_JI.has(w[0]) ? '顺' : '不顺'}`
-  : /^.时忌这边$/.test(w) ? `${hrs.now!.PERIOD[w[0]]}出发，老书说不宜往这边`
+  : w === '景门，两说' ? '这天是景门，一说顺，一说要防盗'
+  : /^.门$/.test(w) ? `这天是${w}，${calc.now!.MEN_JI.has(w[0]) ? '顺' : '不顺'}`
+  : /^.时忌这边$/.test(w) ? `${hrs.now!.PERIOD[w[0]]}出发，不宜往这边`
   : w;
 
 /** 八方九宫格（上北下南、左西右东，从出发的地方看）；样式借房子平面图那一套（PlanGrid 是房子二十四山，这里只要八方）。 */
@@ -87,7 +87,7 @@ function Compass({ res }: { res: Chuxing }) {
           );
         })}
       </div>
-      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。${res.hour ? `已按${res.hour}时出发算。` : ''}`)}{/* 通读 A67：八门是什么，上面「结果里的词」和下面「日家八门」已说 */}</figcaption>
+      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。${res.hour ? `按${res.hour}时出发算。` : ''}`)}{/* 通读 A67：八门是什么，上面「结果里的词」和下面「日家八门」已说 */}</figcaption>
     </figure>
   );
 }
@@ -217,7 +217,7 @@ export default function ChuxingTool() {
                 ].join('')}
                 rows={[
                   // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」
-                  ...(past ? [] : [['几点出发好', !hlOk ? <>正在取…</> : hl.say === undefined /* 断网：不说「照方便的时间」，连上网可能是另一句 */ ? <>没取到<small>{tidy('连上网后显示')}</small></> : pickLine ? <>{tidy(tier?.only && !/^最好|今天/.test(pickLine) ? `最好 ${pickLine}` : pickLine)}{side && <small>{tidy(side)}</small>}</> : <>{roadSay(hl.v)}</>]] as [string, ReactNode][]),
+                  ...(past ? [] : [['几点出发好', !hlOk ? <>正在取…</> : hl.say === undefined /* 断网：不说「照方便的时间」，连上网可能是另一句 */ ? <>没取到<small>{tidy('连上网后显示')}</small></> : pickLine ? <>{tidy(tier?.only && !/^最好|今天/.test(pickLine) ? `最好${pickLine}` : pickLine)}{side && <small>{tidy(side)}</small>}</> : <>{roadSay(hl.v)}</>]] as [string, ReactNode][]),
                   // 2026-12-16 第三轮：顺的方向说一次，不另列一行「除了……其余都不太顺」
                   // 第八轮 z13-B5：八个方向都不宜时只说一句，不说「其余」
                   ['往哪边走', best ? <>{best}最顺<small>{tidy([bestMen === '开' ? '老书说远行往这边最好' : '这天这一边没有忌讳', !past && '目的地定了的照常去，不用为方向改行程'].filter(Boolean).join('；')) /* 别的方向看下面那张图，这里不再报一遍 */}</small>{!past && <CompassGo title="罗盘" aims={[{ mark: '顺', name: '最顺的一边', at: best, done: '往这边走' }]}>{`打开罗盘找${best}`}</CompassGo>}</> : fine.length ? <>{`${fine.join('、')}可以走`}{!past && <small>{tidy("目的地定了的照常去，不用为方向改行程")}</small>}</> : <>不用管方向<small>{tidy(`这${res.hour ? '个钟点' : '天'}哪边都一样`)}</small></>],
@@ -263,14 +263,14 @@ export default function ChuxingTool() {
                 </ul>
                 <ul className="dj-list">
                   <li>{tidy(res.hexian.fang
-                    ? `鹤神（民间说的一位游神）在${res.hexian.fang}，出行不宜迎着这一方走（《玉匣记》《协纪辨方书》《鳌头通书》都这样排）。`
+                    ? `鹤神（民间说的一位游神）在${res.hexian.fang}，出行不宜迎着走。《玉匣记》《协纪辨方书》《鳌头通书》说法一致。`
                     : `鹤神（民间说的一位游神）这天「上天」，《玉匣记》说不忌；《鳌头通书》细分在天上${res.hexian.tian}方。`)}</li>
                   <li>{tidy(tb.a === tb.b
                     ? `太白（按农历日子轮方位的神煞，不是金星）在${tb.a}，出行、迎亲不宜迎着它（《协纪辨方书》《诹吉便览》《宿曜经》）。`
                     : `太白（按农历日子轮方位的神煞，不是金星）这天${inPlace(tb.a)}，不在八个方向上（《协纪辨方书》《诹吉便览》《宿曜经》）；另一部书《星历考原》说${inPlace(tb.b)}。`)}</li>
                 </ul>
                 <h4>日家八门</h4>
-                <p>{tidy('《永宁通书》把八个方向配上休、生、伤、杜、景、死、惊、开八个「门」，三天一换：休、生、景、开四门的方向吉，其余四门的方向凶。《诹吉便览》说远行走开门最好；景门《永宁通书》算吉，《诹吉便览》《鳌头通书》却说出行走景门远处要防盗，所以这里算「平」。')}</p>
+                <p>{tidy('《永宁通书》把八个方向配上休、生、伤、杜、景、死、惊、开八个「门」，三天一换：休、生、景、开四门的方向吉，其余四门的方向凶。《诹吉便览》说远行走开门最好；景门《永宁通书》算吉，《诹吉便览》《鳌头通书》却说走景门，到了远处要防盗。两说不一，这里算「平」。')}</p>
                 <div className="dj-table">
                   <table>
                     <caption className="sr">这天八门所在方向</caption>
@@ -290,7 +290,7 @@ export default function ChuxingTool() {
               </More>
               <More title="十二个时辰出门往哪边">
                 <p>{tidy(`《玉匣记》按出门的时辰说哪个方向吉、哪个方向不宜，每天都一样。${no ? '表里写「这天要避」的，是上面「几点出发好」说要避开的钟点，以上面为准。' : ''}`)}</p>
-                {go && <p>{hours.length ? <>{tidy(`往${go}去，白天`)}{hourList(hours, '', (z) => !!no && inAvoid(no, z))}{tidy(mine?.v === '不宜' ? '出发，这本书说顺些（这天往这边本身不太顺）。' : '出发，这本书说顺。')}</> : tidy(`往${go}去，白天没有这本书说顺的时辰。`)}</p>}
+                {go && <p>{hours.length ? <>{tidy(`往${go}去，白天`)}{hourList(hours, '', (z) => !!no && inAvoid(no, z))}{tidy(mine?.v === '不宜' ? '出发顺些（这天往这边本身不太顺）。' : '出发顺。')}</> : tidy(`往${go}去，白天没有这本书说顺的时辰。`)}</p>}
                 <div className="dj-table">
                   <table>
                     <caption className="sr">十二时辰出行方向</caption>

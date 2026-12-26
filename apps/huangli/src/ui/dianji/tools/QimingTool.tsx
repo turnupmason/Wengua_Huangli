@@ -508,7 +508,7 @@ export default function QimingTool() {
               return (
                 <li key={i}>
                   <b>{tidy(c)}</b>
-                  <span className="qm-py">{py.mark[i] ?? ''}{fu > 0 && <span className="dj-cell-src">{i < fu ? '姓' : '名'}</span>}</span>
+                  <span className="qm-py">{py.mark[i] ?? ''}{fu > 0 && ' '}{fu > 0 && <span className="dj-cell-src">{i < fu ? '姓' : '名'}</span>}</span>
                   {e && (multiFan(c, e) || fanOf(c, e) !== c) && (
                     <span>
                       {'繁体 '}
@@ -540,7 +540,7 @@ export default function QimingTool() {
             const multi = all.some((x) => x.includes(' '));
             return <p className="dj-lead qm-yue">{tidy([<b>粤语拼音</b>, "：", yue.join(' '), "；", <b>{tidy("香港证件拼法参考")}</b>, "：", yue.map(hkSpell).join(' '), "（港府拼法没有统一规则，以入境处登记为准", multi ? '；有多音字，请自己确认读法' : '', "）。"])}</p>;
           })()}
-          <p className="dj-lead">{tidy("多音字、姓的特殊读法（如「单」作姓读 shàn）请自己确认。")}</p>
+          <p className="dj-lead">{tidy("多音字、姓的读法（如「单」作姓读 shàn）请自己确认。")}</p>
           {/* D-0047：笔画第一次出现的地方说一句，免得和手写的笔画对不上以为算错 */}
           <p className="dj-lead">{tidy(KX_SAY)}</p>
         </section>
@@ -559,7 +559,7 @@ export default function QimingTool() {
         <Answer
           tone={pz.length || ran.pairs?.length ? 'ji' : 'ping'}
           head={head}
-          say={ran.pairs?.length ? '每对共用一个字，另一个字音不撞，喊起来分得清；笔画算法也都算吉利。' : ran.pairs && !missingXing.length ? (want0 ? `带「${want0}」字的没有成对的，去掉或换一个「想要的字」再看。` : '可以分别选男孩、女孩各配一份名单，自己挑两个配。') : pz.length ? `${pz.length > 1 ? '这些名字按起名书的笔画算法都算' : '这个名字按起名书的笔画算法算'}吉利，读着也顺口${que.length && pz.length > 1 ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo}
+          say={ran.pairs?.length ? '每对共用一个字，另一个字音不撞，喊起来分得清；笔画算法也都算吉利。' : ran.pairs && !missingXing.length ? (want0 ? `带「${want0}」字的没有成对的，去掉或换一个「想要的字」再看。` : '可以分别选男孩、女孩各配一份名单，自己挑两个配。') : pz.length ? `${pz.length > 1 ? '这些名字按起名书的笔画算法都算' : '这个名字按起名书的笔画算法算'}吉利，也顺口${que.length && pz.length > 1 ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo}
           rows={[
             // 来起名的先看到名字：前三个直接写在结论卡里，全部的在下面
             ...(ran.pairs?.length ? [['先看几对', <>{ran.pairs.slice(0, 3).map((x) => <span key={x.a.ming + x.b.ming} style={{ display: 'block' }}>{tidy(`${rf.xing}${x.a.show}、${rf.xing}${x.b.show}`)}</span>)}</>] as [ReactNode, ReactNode]] : pz.length ? [[pz.length > 3 ? '先看三个' : '名字', tidy(pz.slice(0, 3).map((p) => rf.xing + p.show).join('、'))] as [ReactNode, ReactNode]] : []),
@@ -767,10 +767,10 @@ export default function QimingTool() {
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}
         {/* 2026-12-16：哪一套有孩子的生日就一直留这一行，切到没有孩子的那套时按钮变灰，下面不跳 */}
         {store.sets.some((x) => x.kids?.some((k) => k.birth)) && <p className="dj-share pro-wide">{tidy(jia.kids?.some((k) => k.birth) ? jia.kids.filter((k) => k.birth).map((k) => <button key={k.name + k.birth} type="button" style={WIDE} onClick={() => set({ date: k.birth, gender: k.sex || form.gender /* 没填性别的，不动他自己选的（r13-B5） */, time: k.time ?? '' })}>用{k.name}的生日{k.sex || k.time ? `（含${[k.sex && '性别', k.time && '时刻'].filter(Boolean).join('、')}）` : ''}</button>) : <button type="button" style={WIDE} disabled>这一套没有填孩子的生日</button>)}</p>}
-        <label>出生时刻（选填）<Hint>不清楚可以留空；填上，看五行更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
+        <label>出生时刻（选填）<Hint>不清楚可以留空，填了更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}
-        <Bad at={at('want')}><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，名字里用到一个就列出来。</Hint><input value={form.want ?? ''} maxLength={10} placeholder="如：安" onChange={(e) => set({ want: e.target.value })} /></label></Bad>
+        <Bad at={at('want')}><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，用到一个就列。</Hint><input value={form.want ?? ''} maxLength={10} placeholder="如：安" onChange={(e) => set({ want: e.target.value })} /></label></Bad>
         <label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input value={form.avoid ?? ''} maxLength={20} placeholder="如：伟、芳" onChange={(e) => set({ avoid: e.target.value })} /></label>
       </Form>
       <Live say={live} />

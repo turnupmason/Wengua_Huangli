@@ -375,7 +375,7 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
     : [['我是男方', () => putBirth(jia, { ...pair![0], sex: '男' })], ['我是女方', () => putBirth(jia, { ...pair![1], sex: '女' })]];
   return (
     <section className="dj-save no-print" aria-label="存进「我家」">
-      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？以后今日页会告诉你冲不冲。`)}</p>
+      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？每天说冲不冲。`)}</p>
       <div className="dj-share">
         {opts.map(([t, j]) => <button key={t} type="button" onClick={() => put(j())}>{t}</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, '1'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
@@ -415,7 +415,7 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
 export function Hint({ children }: { children: string }) {
   return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
 }
-export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没有细量过，就选第一项。';
+export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没细量过的选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
 /** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */

@@ -159,7 +159,7 @@ export function BirthPlace({ who, time, tz, date, onTz, again }: { who: string; 
   const lackSay = useLackTimeSay(!!tz && !time, who, !!again);
   return (
     <label>
-      <span>{hint(again ? place : `${place}（在海外出生的请选；出生时刻照当地钟点填，这里会自己换算）`)}</span>
+      <span>{hint(again ? place : `${place}（在海外出生的请选，出生时刻照当地钟点填，会自己换算）`)}</span>
       <select aria-label={place} value={ask ? '?' : tz ?? ''} onChange={(e) => onTz(e.target.value)}>
         {ask && <option value="?" disabled>请选出生地</option>}
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}

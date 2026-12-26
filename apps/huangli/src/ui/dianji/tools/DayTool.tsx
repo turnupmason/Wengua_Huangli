@@ -135,7 +135,7 @@ export function DayTool() {
                 tone={own ? (/凶/.test(own.tier) ? 'xiong' : /吉/.test(own.tier) ? 'ji' : 'ping') : heOk.length ? 'ji' : allNo ? 'xiong' : 'ping'}
                 head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${headSay}`}
                 // D-0040「一处一个说法」：第一句先说合看的（和选日子同一份等级），老书各自的说法放后面
-                say={`${lao ? `这天逢${lao}。` : ''}${heSay ? `几部书合起来看：${heSay}。` : '要办哪件事，以「选日子」里那件事的结论为准。'}上班、平常出门照常。${booksSay}`}
+                say={`${lao ? `这天逢${lao}。` : ''}${heSay ? `${sum.own ? '按「我家」和' : ''}几部书合起来看：${heSay}。` : '要办哪件事，以「选日子」里那件事的结论为准。'}上班、平常出门照常。${booksSay}`}
                 rows={[
                   ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${t}，以这个为准` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>看这天的讲究和时辰</a></small></>]; }),
                   // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉

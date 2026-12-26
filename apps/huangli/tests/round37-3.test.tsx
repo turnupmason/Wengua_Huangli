@@ -481,11 +481,11 @@ describe('文昌位与考试', () => {
     const t = await run('1996-06-15');
     expect(t).toContain('用手机指南针找到西南偏西，书桌放在那一边。'); expect(t).not.toMatch(/偏[东南西北]边/);
   });
-  it('「用我家里谁的生日」标签在上，同本命「看谁」', () => {
+  it('「看谁」标签在上，同本命「看谁」', () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1990-05-01', nvBirth: '1991-08-20', kids: [{ name: '小明', birth: '2015-09-10' }] }] }));
     const { container: c } = render(<WenchangTool />);
     const g = c.querySelector('[role=group][aria-labelledby=wc-who]')!;
-    expect(g.className).toContain('sd-pick'); expect(g.querySelector('#wc-who')!.textContent).toBe('用「我家」里谁的生日');
+    expect(g.className).toContain('sd-pick'); expect(g.querySelector('#wc-who')!.textContent).toBe('看谁');
     expect([...g.querySelectorAll('button')].map((b) => b.textContent)).toContain('小明');
   });
 });

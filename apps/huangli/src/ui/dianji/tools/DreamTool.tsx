@@ -239,7 +239,7 @@ export function DreamTool() {
   const say = seen.length ? hrs.now!.themeSay(seen)
     : west1 ? `现代解梦书把「${westWord(west1.name, q) || west1.name}」看作：${westKeep(west1).split(/[；。]/)[0]}。多半反映你最近的心事，不是预告。`
       : top || zgFit.length ? '梦多和白天的经历、心情有关，不是预告。'
-        : `没对上你写的梦。写出梦里具体见到的东西，比如${examples}；也可以在下面按类别浏览。`;
+        : `没对上你写的梦。写出梦里见到的东西，比如${examples}；也可以在下面按类别浏览。`;
   /** 对上了（常见的梦、老书、《解梦大全》任一样）：没对上的不算用掉免费次数，也不出分享（第五轮 D-11、第十轮 p13-9）。 */
   const found = seen.length > 0 || !!top || zgFit.length > 0 || westNames.length > 0;
   /** f30-5：下面说「没对上」时，大字也说没对上，不一句「多和心事有关」一句「没对上」。 */

@@ -80,7 +80,7 @@
 /* 「结果里的词」：词和它的说明挨着，词和词之间拉开 */
 .dj-tintro .dj-tintro-more dl { gap: 2px; }
 .dj-tintro .dj-tintro-more dd + dt { margin-top: 10px; }
-.app .dj-tool .dj-howto > .dj-list { margin: 0; }
+.app .dj-tool .dj-howto > .dj-list { margin: 0; padding-inline-start: 1.2em; }
 .app .dj-tool .pro-form .dj-field:has(> .dj-field-err) .alm-jia-eight button { border-color: var(--xiong); } /* 没选朝向：八颗按钮和别的格一样标红 */
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
@@ -152,8 +152,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 正中一格是一段居中的话（「房子正中／大门朝南」），不按方位格的左右两栏排；方向字不单独掉到右边 */
 .app .dj-plan9-grid > .dj-plan9-c > span { display: block; text-align: center; }
 .app .dj-plan9-grid > .dj-plan9-c > span .dj-t2 { display: inline-block; margin-top: 4px; }
-/* 推算「展开」里的名目表：名目列按最长的名目定宽（最多 9 字宽），「芒神衣、腰带」不再折两行 */
-.app .dj-result .dj-intro { grid-template-columns: fit-content(9em) minmax(0, 1fr); }
+/* 推算「展开」里的名目表：名目列按最长的名目定宽（最多 6 个半字宽，右边才放得下整句），「芒神衣、腰带」不再折两行 */
+.app .dj-result .dj-intro { grid-template-columns: fit-content(6.5em) minmax(0, 1fr); }
 .app .dj-result .dj-intro dt { min-width: 4em; }
 @media (max-width: 360px) { html[data-fs='3'] .app .dj-result .dj-intro { grid-template-columns: minmax(0, 1fr); gap: 2px; } html[data-fs='3'] .app .dj-result .dj-intro dd + dt { margin-top: 8px; } }
 

@@ -240,10 +240,11 @@ export default function XiufangTool() {
         <Bad at={at('fang')}><div className="dj-face pro-wide">
           <b>要动工的方位</b>
           <Hint>站在房子正中，看要动工的地方在哪一边，点一下。</Hint>
-          <div className="alm-jia-eight" role="group" aria-label="要动工的方位">
+          <div className="alm-jia-eight" data-at="房子正中" role="group" aria-label="要动工的方位">
             {EIGHT.map((d) => <button key={d} type="button" aria-pressed={!atMid && !!form.fang && (gongPicked(form.fang) ? GONG_DIR[GONG.indexOf(gongPicked(form.fang) as never)] : dirOf(form.fang)) === d} onClick={() => pickFang(`${GONG[GONG_DIR.indexOf(d as never)]}宫`)}>{d}</button>)}
             <button type="button" className="none" aria-pressed={atMid} onClick={() => pickFang('中')}>就在房子正中</button>
           </div>
+          <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => pickFang(shanOf(d))}>用手机量在哪一方</CompassGo>
           <details className="alm-jia-fine">
             <summary>更细：24 个方向</summary>
             <label><span className="sr">要动工的方位（24 个方向）</span>
@@ -253,8 +254,7 @@ export default function XiufangTool() {
               </select>
             </label>
           </details>
-        </div>
-        <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => pickFang(shanOf(d))}>用手机量在哪一方</CompassGo></Bad>
+        </div></Bad>
         <details className="dj-about pro-wide" open={!!form.where && form.where !== '中' || !!at('shan') || undefined}><summary><span className="tw">{tidy(form.shan ? `再细一点（选填）：大门朝${menXiang(form.shan).dir}，屋前还是屋后` : '再细一点（选填）：大门朝向，屋前还是屋后')}</span></summary>
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">

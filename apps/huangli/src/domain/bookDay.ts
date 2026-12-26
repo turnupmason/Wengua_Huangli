@@ -296,7 +296,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
           label: s(k.step),
           text: `客气${s(k.keqi)}，主气${s(k.zhuqi)}${k.note ? `；${s(k.note)}` : ''}`,
         })),
-        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从大寒起算（注家通说）。' },
+        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从大寒起算，历来注家都这样说。' },
       ],
     });
   }

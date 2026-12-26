@@ -221,7 +221,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   grid-template-areas: 'nw n ne' 'w c e' 'sw s se' 'x x x';
 }
 .app .alm-jia-eight::before {
-  content: '房子正中'; grid-area: c; place-self: center; color: var(--mo-3); font: var(--fs-xs) var(--sn);
+  content: attr(data-at); grid-area: c; place-self: center; color: var(--mo-3); font: var(--fs-xs) var(--sn);
 }
 .app .alm-jia-eight button { min-width: 0; padding: 0 4px; }
 .app .alm-jia-eight button:nth-child(1) { grid-area: n; }

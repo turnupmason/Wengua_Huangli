@@ -145,7 +145,7 @@ export default function GuanshaTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         sum={res && ran && `${cnDate(ran.date)}${okTime(ran.time) ? ` ${ran.time}` : ''}出生`}
-        note="这些都是旧时民俗的说法，和孩子的健康、将来没有关系。"
+        note="这些都是旧时民俗，和孩子的健康、将来无关。"
       >
         {(kids.length > 1 || (kids.length === 1 && form.date !== kids[0].birth)) && (
           <div className="alm-place-pick sd-pick pro-wide" role="group" aria-labelledby="gs-who">
@@ -189,7 +189,7 @@ export default function GuanshaTool() {
             <Todo
               items={[
                 ...(hits.length ? ['家里老人问起犯了什么关，可以把这页给他们看，求个心安。'] : []), // 不加引号：引号里那几个字不拆，窄屏超大字第一行只剩半行
-                ...(grown ? [] : ['这些和孩子的健康没有关系；身体不舒服，去看医生。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
+                ...(grown ? [] : ['这些和孩子的健康无关；身体不舒服，去看医生。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
             <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />

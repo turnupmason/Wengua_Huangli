@@ -94,7 +94,7 @@ export function YearTool() {
               {/* 春牛芒神：默认按《协纪辨方书》，三本书不同的几项列表对照 */}
               {niu && (
                 <More title="春牛的颜色：立春的泥牛和芒神">
-                  <p>{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。立春 ${cnDate(niu.lichun)}，${niu.dayGz}日。${niu.plain}`)}</p>
+                  <p>{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。${cnDate(niu.lichun)}立春，${niu.dayGz}日。${niu.plain}`)}</p>
                   {/* 已在「展开」里，不再套一层折叠（套在 grid 的 details 里，320 宽表格把整块撑出屏幕） */}
                   <h4>怎么推的</h4>
                   <dl className="dj-intro">

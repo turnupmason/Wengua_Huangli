@@ -48,7 +48,7 @@ export function Direction({ value, onChange, allowNone, none, onNone }: { value?
   const ok = /^\d{1,3}(\.\d+)?$/.test(degIn) && Number(degIn) <= 360; // 第八轮 D15（z14）：360° 就是 0°（正北），照收
   return (
     <>
-      <div className="alm-jia-eight" role="group" aria-label="大门朝向">
+      <div className="alm-jia-eight" data-at="大门口" role="group" aria-label="大门朝向">
         {EIGHT.map(([d, s]) => <button key={d} type="button" aria-pressed={!none && !!value && fangOf(degOf(value)) === fangOf(degOf(s)) /* 量出来偏一点的（东偏南），所在的那一方也亮着 */} onClick={() => { onNone?.(false); onChange(s); }}>{d}</button>)}
         {/* 第四轮 B-16、B-45：租房、住宿舍不知道朝向的也能选，不挡结果 */}
         {allowNone && <button type="button" aria-pressed={!!none} className="none" onClick={() => { onNone?.(true); onChange(''); }}>{tidy('不知道朝向、住宿舍或不看房子') /* 复审 g2-60：不用斜杠拼三个选项；租房、住宿舍照样点得到（第四轮 B-45） */}</button>}

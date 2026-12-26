@@ -28,5 +28,5 @@ export function useOften(date: string, ids: EventId[], n = 8) {
     return i < 0 ? undefined : ok ? ok.days[k]?.tiers[i] : k === 0 ? cached?.[i] : undefined;
   };
   // fix15 T6：取不到（断网又没存过）时页面说一句「连上网后显示」
-  return { ok, tierOn, loading: r.loading, failed: !!key && !ok && (!!r.error || r.dataKey === key), retry: r.retry };
+  return { ok, tierOn, /** 算进了「我家」的生年、朝向 */ own: items.some((x) => !!x.couple || !!x.zhu), loading: r.loading, failed: !!key && !ok && (!!r.error || r.dataKey === key), retry: r.retry };
 }

@@ -93,7 +93,7 @@ export function hehunHead(g: number, n: number, b: number, noWed: boolean): stri
 /** 结论卡左边那条的颜色，跟着 hehunHead 的大字走：有相合且多过要留意的用吉色；要留意的不少于相合的用提醒色；全是平常的不分好坏（不用吉色）。 */
 export const hehunTone = (g: number, b: number): Tone | undefined => (!b ? (g ? 'ji' : undefined) : g > b ? 'ji' : 'ping');
 /** 命宫三等各有多常见：男女命宫九宫配九宫 81 种，上等 31、中等 30、下等 20（测试按配婚表数过）。 */
-export const GONG_OFTEN: Record<string, string> = { 上等: '十对里大约四对是这样', 中等: '十对里大约四对是这样', 下等: '四对里大约一对是这样' };
+export const GONG_OFTEN: Record<string, string> = { 上等: '十对里约四对', 中等: '十对里约四对', 下等: '四对里约一对' };
 /** 书里月份的叫法（还没一天天核对时用：免费试用、取不到）。发给对方看的，不写节气月名、「未一天天核对」、站内路径（r14h-7）；没核对这件事页面上说。 */
 export const HUN_BEST = '按女方生肖的大利月';
 const noJie = (x: string) => x.replace(/（[^（）]*）$/, '');
