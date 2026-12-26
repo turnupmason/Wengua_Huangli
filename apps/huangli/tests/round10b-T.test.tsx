@@ -121,7 +121,7 @@ describe('p21-N1～N3 解梦：两段情节都答到', () => {
 
 describe('合婚', () => {
   const tables = { hehun: json('B080-hehun.json'), peihun: json('B080-peihun.json'), nv60: json('B050-60nv.json') } as unknown as HehunTables;
-  it('p24-5 「十对里大约四对」和命宫表对得上：九个命宫配九个命宫数一遍', () => {
+  it('p24-5 「十对里约四对」和命宫表对得上：九个命宫配九个命宫数一遍', () => {
     const n: Record<string, number> = {};
     for (let a = 0; a < 9; a++) for (let b = 0; b < 9; b++) {
       const g = /是.?(上等|中等|下等)婚/.exec(JSON.stringify(hehun({ y: 1984 + a, m: 6, d: 10 }, { y: 1984 + b, m: 6, d: 10 }, tables, 2026, '2026-12-22').items.find((i) => i.method.includes('九宫'))!))![1];
@@ -129,7 +129,7 @@ describe('合婚', () => {
     }
     expect(n).toEqual({ 上等: 31, 中等: 30, 下等: 20 });
     for (const [k, say] of Object.entries(GONG_OFTEN)) {
-      const rate = say.startsWith('十对里大约四对') ? 0.4 : 0.25;
+      const rate = say.startsWith('十对里约四对') ? 0.4 : 0.25;
       expect(Math.abs(n[k] / 81 - rate), k).toBeLessThan(0.05);
     }
   });

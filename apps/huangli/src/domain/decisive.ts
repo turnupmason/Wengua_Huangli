@@ -9,6 +9,7 @@ import { wgSay } from './rank';
 import { ROAD_ANY } from './eventSay';
 import { AT_WINDOW, isQing } from './altDay';
 import { FLAT } from './calendarShare';
+import { byCourt } from './errand';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
 import { SOON_EV } from './pickCard';
 import { shenPlain } from './shenPlain';
@@ -148,6 +149,8 @@ export function goneToday(ev: string, d: { till?: number; tier?: string; zonghe?
 }
 /** 开席、考试、看病不挑钟点：钟点别人定。 */
 export const NO_HOUR = new Set<EventId>(['yanke', 'manyue', 'bairi', 'kaoshi', 'qiuyi']);
+/** 定下以后，几点到是别人说了算的：公司、学校、法院、民政局。已定的卡、首页、提醒、日历都不叫他挑钟点（r24k-2）；还在挑哪天的照列。 */
+export const clockSet = (ev: string, name = '') => NO_HOUR.has(ev as EventId) || /^(shangren|shoufeng)$/.test(ev) || (ev === 'ruxue' && !/^(拜师|学艺)/.test(name)) || name === '领证' || byCourt(ev, name);
 type Hr = Parameters<typeof bestHours>[0][number] & { range: string };
 /**
  * 这天最能用的一个钟点（第十轮复测 p16-N2、p12-N2、p06-N1）：有好时辰给好时辰；没有的给白天不凶的那个，再没有给早晚能用的，都没有就直说。

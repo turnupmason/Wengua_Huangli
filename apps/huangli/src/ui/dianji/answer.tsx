@@ -83,7 +83,8 @@ export function More({ title, children, open }: { title: string; children: React
 
 /** 大字结论只在标点后断行：每个短语成一块，整块放不下才换行（窄屏不再断成「和和气｜气」）。 */
 export function phrases(t: string): ReactNode[] {
-  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{tidyWords(p)}</span>);
+  // 顿号隔开的短并列（「搬家、开业等别选这天，」）连着排，不在「、」后另起；十二字以上的才逐项断
+  return (t.match(/[^：，；。！？]+[：，；。！？]?/g) ?? [t]).flatMap((p) => (p.length > 12 ? p.match(/[^、]+、?/g) ?? [p] : p)).map((p, i) => <span key={i} className="dj-ph">{tidyWords(p)}</span>);
 }
 
 /** 一句话里的书名：书库收了的，点开就是那本（结论有依据可点）；连着前面的开括号、后面的标点不拆。标点按整句收。 */
@@ -160,7 +161,7 @@ export function AskFang({ ask, spot, none }: { ask: string; spot: (c: string) =>
     <section className="dj-ask no-print">
       <h3 className="dj-h">{tidy(ask)}</h3>
       <p className="dj-scope">{tidy(['站在房子正中，', <CompassGo key="c" or="用手机指南针看" title="量它在哪一边" how="站在房子正中，面朝它。" say={(d) => `它在${fangOf(d).replace('正', '')}边`} pick="就是这一边" onPick={(d) => setAt(fangOf(d).replace('正', ''))}>用罗盘量</CompassGo>, '它在哪个方向，点一下：'])}</p>
-      <div className="alm-jia-eight" role="group" aria-label={ask}>
+      <div className="alm-jia-eight" data-at="房子正中" role="group" aria-label={ask}>
         {EIGHT.map((d) => <button key={d} type="button" aria-pressed={at === d} onClick={() => setAt(d)}>{d}</button>)}
       </div>
       {r && <p className="dj-ask-a" role="status"><Tag tone={r.tone}>{r.tag}</Tag><span>{tidy(r.say)}</span></p>}

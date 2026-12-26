@@ -7,7 +7,9 @@ import { deviceTimeZone, southern } from '../services/deviceZone';
 import { errText, fetchLeafZhu, fetchWhy, keptNear, peekLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readFen, saidOf } from '../services/pickArgs';
 import { lastEvent } from '../services/picked';
-import { eventState } from '../services/homeLine';
+import { eventState, putAsk, readAsk } from '../services/homeLine';
+import { anyKept, standalone, wasWiped } from '../services/stays';
+import { hasNativeBridge } from '../services/platform';
 import { isSecret } from '../domain/secret';
 import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, meBirth, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { pregOff, taishenOff, taishenWarn, youshenPreg } from '../domain/taishen';
@@ -838,6 +840,12 @@ function MineLine({ tail = [], f, mine, who, detail, hit, day, skip, noChong, wh
  * 填了「我家」：冲到谁点名，不冲也说一句（H-11、H-29：会员、免费、冲到孩子都说；H-20：一个人用他的称呼）；
  * 没填：说冲哪个属相，给「填生日」入口（H-14、H-34）。免费版只这一句，不给理由（D-0021 第 24 点）。
  */
+/** 网页里什么都没存着的：头一回来，还是 7 天没来被清掉、换了标签页，这里分不出，就都给一行小字指路（r12c-2、r12k，前后四回走查都说首页当 TA 没来过）；存了东西、点过「不用了」就没有。被清掉认得出的，上面那条已经说了。 */
+const BACK = '拿回来';
+function BackLine() {
+  const [on, setOn] = useState(() => !hasNativeBridge() && !standalone() && !anyKept() && !wasWiped() && !['kept.v1', 'hold.v1', 'ta.v1'].some((k) => localStorage.getItem(`huangli.${k}`)) && !readAsk()[BACK]);
+  return on ? <p className="leaf-back"><a href="#/cunfen">以前定过日子的，<span className="is-cal">点日历那条，或</span>在这里拿回来<span className="go" aria-hidden="true"> ›</span></a><button type="button" onClick={() => { putAsk(BACK, 'x'); setOn(false); }}>不用了</button></p> : null;
+}
 /** 还没满月的孩子叫什么：冲不冲都照常带，今日页、选日子同一句（L05-10、L05-H）。 */
 const newborns = (jia: Jia, d: string) => new Set((jia.kids ?? []).filter((k) => k.birth <= d && d < manyueDay(k.birth)).map((k) => k.name || '孩子'));
 function ChongTop({ f, day, fam: fam0, onJia, onAsk, askDay = day, me, dup }: { askDay?: string; dup?: boolean; onAsk?: () => void; f: AlmanacLeafData; day: string; fam: { name: string; zheng: boolean; gz: string }[]; onJia?: () => void; /** 上面那句已说「今天冲你，大事另挑日子」 */ me?: string }) {
@@ -851,7 +859,7 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, askDay = day, me, dup }: { 
   const small = newborns(jia, f.date);
   const fam = fam0.filter((h) => !small.has(h.name));
   const baby = fam0.filter((h) => small.has(h.name)).map((h) => h.name).join('、');
-  if (!ppl.length) return <p className="leaf-chong-top is-fill">{tidy([<span>{tidy(`${day}冲属${f.chong}的人，平常过日子没影响。`)}</span>, (onAsk ?? onJia) && <button type="button" onClick={onAsk ?? onJia}>填生日，<span className="alm-nw">看{askDay}对你怎样</span><span className="go" aria-hidden="true"> ›</span></button>])}</p>;
+  if (!ppl.length) return <><p className="leaf-chong-top is-fill">{tidy([<span>{tidy(`${day}冲属${f.chong}的人，平常过日子没影响。`)}</span>, (onAsk ?? onJia) && <button type="button" onClick={onAsk ?? onJia}>填生日，<span className="alm-nw">看{askDay}对你怎样</span><span className="go" aria-hidden="true"> ›</span></button>])}</p>{onAsk && f.date === today && <BackLine />}</>;
   const yr = day === '今天' ? '今年' : '这一年';
   // D-0022 第 36 点：犯太岁（值太岁＝本命年、冲太岁）；今年出生的孩子不提；民间另说的刑、害、破太岁轻提醒一句
   const ts = fanTaisui(jia, f.yearGanzhi[1], today);

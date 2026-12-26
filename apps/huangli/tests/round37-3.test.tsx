@@ -202,7 +202,7 @@ describe('宿曜本命宿', () => {
     expect(root('../../docs/sources/books/B056.md')).toContain('闰月取望宿法经未说');
     const go = async (birth: string, day?: string) => { const { container: c } = render(<SuyaoTool />); setDate(c, birth); if (day) setDate(c, day, c.querySelectorAll('input[type=date]').length - 1); fireEvent.click(btn(c, /看本命宿/)); await waitFor(() => expect(text(c)).toContain('本命宿：')); return text(c); };
     const leap = await go('2020-06-01'); // 闰四月初十
-    expect(leap).toContain('本命宿按农历生日（闰四月初十）定，不会换；经书没说闰月怎么算，这里按所闰的那个月算；'); expect(leap).toContain('生在闰月：经书没说闰月怎么算');
+    expect(leap).toContain('本命宿按农历生日（闰四月初十）定，不会换；经书没说闰月怎么算，这里按所闰的那个月算'); expect(leap).toContain('生在闰月：经书没说闰月怎么算');
     cleanup();
     const plain = await go('2020-05-02'); // 四月初十，同一宿
     expect(plain).not.toContain('闰月'); expect(/本命宿：(.)宿/.exec(plain)![1]).toBe(/本命宿：(.)宿/.exec(leap)![1]);
@@ -293,7 +293,7 @@ describe('宿曜本命宿', () => {
     cleanup();
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1990-05-01', nvBirth: '1990-05-01' }] }));
     const { container: c } = render(<SuyaoTool />);
-    fireEvent.click(btn(c, /^丈夫的生日$/)); // 本人填了自己那天
+    fireEvent.click(btn(c, /^丈夫$/)); // 本人填了自己那天
     expect([...c.querySelectorAll('details .dj-chips button')].map((b) => b.textContent)).toEqual(['妻子的生日', '小桃的生日', '清空对方']);
     expect(root('src/ui/dianji/toolResults.css')).toMatch(/details > \.dj-chips \{ margin-top: 8px; \}/);
   });
@@ -481,11 +481,11 @@ describe('文昌位与考试', () => {
     const t = await run('1996-06-15');
     expect(t).toContain('用手机指南针找到西南偏西，书桌放在那一边。'); expect(t).not.toMatch(/偏[东南西北]边/);
   });
-  it('「用我家里谁的生日」标签在上，同本命「看谁」', () => {
+  it('「看谁」标签在上，同本命「看谁」', () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1990-05-01', nvBirth: '1991-08-20', kids: [{ name: '小明', birth: '2015-09-10' }] }] }));
     const { container: c } = render(<WenchangTool />);
     const g = c.querySelector('[role=group][aria-labelledby=wc-who]')!;
-    expect(g.className).toContain('sd-pick'); expect(g.querySelector('#wc-who')!.textContent).toBe('用「我家」里谁的生日');
+    expect(g.className).toContain('sd-pick'); expect(g.querySelector('#wc-who')!.textContent).toBe('看谁');
     expect([...g.querySelectorAll('button')].map((b) => b.textContent)).toContain('小明');
   });
 });

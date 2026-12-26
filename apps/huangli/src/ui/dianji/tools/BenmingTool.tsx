@@ -32,7 +32,7 @@ type F = { who: string; birth: string; time: string; tz: string; byear: string; 
 type Person = { name: string; birth?: string; time?: string; tz?: string; year?: number; sex?: '男' | '女' };
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const shu = (gz: string) => `属${ANIMALS[ZHI.indexOf(gz[1])]}`;
-const fang = (g: string) => (g === '中' ? '房子正中（中宫）' : `${calc.now!.GONG_FANG[g]}（${g}宫，${[...calc.now!.GONG_SHAN[g]].join('、')}三山）`);
+const fang = (g: string) => (g === '中' ? '房子正中（中宫）' : `${calc.now!.GONG_FANG[g]}（${g}宫，${[...calc.now!.GONG_SHAN[g]].join('')}三山）`);
 /** 第十一轮 r24-3：立春换年和正月初一换年算出两个属相的（立春前后出生），说清为什么和平常说的不一样。返回平常说的那个年份。 */
 const otherYear = (birth: string, gz?: string): number | undefined => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birth) || !gz || !calc.now) return undefined;
@@ -42,12 +42,14 @@ const otherYear = (birth: string, gz?: string): number | undefined => {
 const lichunSay = (birth: string, gz: string, y: number) => `${gzOfYear(Number(birth.slice(0, 4))) === gz ? '立春后出生，老黄历按立春换年，算新的一年' : '立春前出生，老黄历按立春换年，算上一年'}；平常按正月初一算是${shu(gzOfYear(y))}`;
 /** 孩子上学，不说「工作」「小人」「官司」这些（值年星那几句是照大人写的）。 */
 const KID: Record<string, string> = { '有贵人，也防小人': '有人肯帮，也少和人闹别扭', '守规矩，别惹官司': '守规矩，少惹事', '说话留心，防口舌官司': '说话留心，少拌嘴', 防口舌: '少拌嘴', 少争口舌: '少拌嘴', '办手续、和人讲理占得住': '和人讲理占得住' };
+/** 八十以上的老人：自己就是长辈，也不上班了。 */
+const OLD: Record<string, string> = { 多关心长辈: '凡事宽心些', 防口舌: '少和人争', '说话留心，防口舌官司': '说话留心，少和人争' };
 /** 展开里那句：孩子、八十以上的老人不说婚事和生养。 */
 const noWed = (s: string) => s.replace(/；(?:婚姻和合无妨|这一年办婚事的，[^。；]*|多留心生养)/g, '').replace(/，多留心生养|与生养/g, '');
 /** 奶奶、外公这些称呼一看就知道男女，先替他选好，能改。 */
 const sexOf = (name: string): '男' | '女' | undefined => (/[奶婆妈娘母姑姨婶嫂姐妹姥]$/.test(name) ? '女' : /[爷公爸爹父叔伯舅哥弟丈]$/.test(name) ? '男' : undefined);
 /** 刑、害、破太岁都说成「轻微不合」（r15-5、r36-7：「你害太岁」读着像你害了别人）。 */
-const LIGHT_SAY = '和太岁轻微不合，不用怕';
+const LIGHT_SAY = '和太岁轻微不合';
 /** 第十轮复测 p32-N3：不好认的星名注上读音，同宿曜的宿名。 */
 const starSay = (n: string) => `${n}${n.includes('罗睺') ? '（睺读 hóu）' : ''}`;
 const fangShort = (g: string) => (g === '中' ? '正中' : calc.now!.GONG_FANG[g]);
@@ -55,7 +57,7 @@ const JIRI_SAY = (who: string): Record<Benming['jiri'][number]['kind'], string> 
   本命日: `日子的干支和${who}的生年干支一样。《永宁通书》说也忌，入宅、动工、上任尽量避开。`,
   天比地冲: '天干相同、地支相冲。《永宁通书》《协纪辨方书》说忌，《永吉通书》说不必忌，介意的可避开。',
   天克地冲: `日干克${who}的生年天干、地支相冲。《永宁通书》列为本命忌日，大事都避开。`,
-  '天克地冲（反）': `${who}的生年天干克日干、地支相冲。也是相冲的日子，大事都避开。`,
+  '天克地冲（反）': `${who}的生年天干克日干、地支相冲，大事也避开。`,
 });
 
 /**
@@ -151,8 +153,8 @@ export default function BenmingTool() {
         runLabel="看本命"
         onRun={() => run(form)}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={r && ran && [ran.birth ? `${ran.birth.slice(0, 4)}年${md(ran.birth)}出生` : `${ran.byear}年出生`, ran.sex, `看 ${ran.year}年`].filter(Boolean).join('，')}
-        note={`${stays('home', '生日')}，全部在本机算。`} /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
+        sum={r && ran && [ran.birth ? `${ran.birth.slice(0, 4)}年${md(ran.birth)}出生` : `${ran.byear}年出生`, ran.sex, `看${ran.year}年`].filter(Boolean).join('，')}
+        note={`${stays('home', '生日')}。全部在本机算。`} /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
       >
         {(people.length > 1 || (people.length === 1 && form.who !== people[0].name)) && (
           // 设计复审 g5-6：「看谁：」原是行内带冒号的细字，改成和别的字段一样标签在上、粗体（写法同神诞的「查什么」）
@@ -195,7 +197,7 @@ export default function BenmingTool() {
           const altSay = noHour(ran) ? `${who}生在立春那天，几点出生决定${shu(yearGz(ran.birth, '00:00')!)}还是${shu(yearGz(ran.birth, '23:59')!)}；没填时刻，先按${shu(res.gz)}看。` : !alt ? '' : `${who}在${lichunSay(ran.birth, res.gz, oy!)}。这一页照老黄历按${shu(res.gz)}看；按${shu(gzOfYear(oy!))}看，这一年${fanTaisui(alt, zhi, now.date).length ? '犯太岁' : taisuiLight(alt, zhi, now.date).length ? LIGHT_SAY : '不犯太岁'}。`;
           const adult = r.age === null || (r.age > 19 && r.age < 80), kid = r.age !== null && r.age <= 19;
           // 孩子、八十以上的老人：「办婚事的」「有身孕的」那几句不说（书上是对成年人说的；折叠里引书的原话照留）
-          const life = (r.star ? calc.now!.lifeOf(r.star.name, ran.sex) : []).filter(([k]) => adult || (k !== '感情' && !(kid && k === '钱'))).map(([k, v]) => [kid && k === '工作' ? '读书、和同学' : k, adult ? v : kid && KID[v] ? KID[v] : v.replace(/[；，]?有身孕的.*$/, '')] as [string, string]).filter(([, v]) => v);
+          const life = (r.star ? calc.now!.lifeOf(r.star.name, ran.sex) : []).filter(([k]) => adult || (k !== '感情' && !(kid && k === '钱'))).map(([k, v]) => [k !== '工作' || adult ? k : kid ? '读书、和同学' : '和人来往', adult ? v : kid && KID[v] ? KID[v] : OLD[v] ?? v.replace(/[；，]?有身孕的.*$/, '')] as [string, string]).filter(([, v]) => v);
           // 第三十批：孩子、八十以上的老人不提「结婚」
           const big = adult ? '搬家、动工、结婚' : '搬家、动工';
           const wedM = r.from.slice(0, 7) > now.date.slice(0, 7) ? r.from.slice(0, 7) : now.date.slice(0, 7);
@@ -205,34 +207,35 @@ export default function BenmingTool() {
               <Answer
                 tone={ts || light.length /* 第十轮 p32-8：较轻的也不用绿边 */ ? 'ping' : 'ji'}
                 head={`${r.year}年：${who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} /* 第十轮 p13-10：「值计都」没人看得懂，星名放到下面那一行 */
-                say={`${ts ? '老说法里这一年做事宜稳当些，班照上、日子照过。' : light.length ? '比本命年、冲太岁轻得多，照常过就好。' : '太岁这一年不用担心，照常过就好。'}`}
+                say={`${ts ? '老说法里这一年做事宜稳当些，别的照常。' : light.length ? '不用怕，比本命年、冲太岁轻得多，照常过。' : '太岁这一年不用担心，照常过就好。'}`}
                 rows={[
                   ['太岁', ts ? tidy(ts === '值' ? `${shu(res.gz)}的人逢${shu(r.yearGz)}年，也叫「值太岁」` : `${shu(res.gz)}和${shu(r.yearGz)}年正好相冲`) : light.length ? <>轻微不合<small>{tidy(`${shu(res.gz)}和${shu(r.yearGz)}年民间算「相${light[0].kind}」（也叫${light[0].kind}太岁），比值太岁、冲太岁轻`) /* 第八轮 P10（k22 x6）：和今日页同一说法 */}</small></> : <>不犯<small>{tidy('不值、不冲，也不刑、害、破')}</small></>],
                   ['这一年怎么过', r.star ? <>{life.map(([k, v]) => <span key={k} style={{ display: 'block' }}>{tidy(`${k}：${v}`)}</span>)}<small>{tidy(`这年值年的是${starSay(r.star.name)}（九颗星轮着值年${oy ? `；这一格按岁数排，岁数从正月初一算，虚岁 ${r.age}` : ''}）`)}</small></> : !ran.sex ? <><span className="alm-place-pick sd-pick bm-sex">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => { const f = { ...ran, sex: s }; setForm(f); run(f); } /* 第十一轮 p04-N7：漏选男女的在结果里直接点，不拦（第十轮 p06-N5），也不用回到表单再算一次 */}>{s}</button>)}</span><small>{tidy('点一下，多看这一年要留意什么')}</small></> : <>书里没说<small>{tidy(r.age !== null && r.age < 11 ? '值年星从 11 岁起排' : '值年星排到 99 岁')}</small></>],
                   ...(adult ? [['想结婚的', <>可以办，挑好日子就行<small>{tidy(`${ts === '冲' ? '老说法里冲太岁的年份可以缓一缓，介意的往后放一年；' : ''}${r.star && calc.now!.WED_NOTE[r.star.name] ? `${calc.now!.WED_NOTE[r.star.name]}；` : ''}避开下面几天，`)}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wedM}`}>{withGo('去挑结婚的日子')}</a></small></>] as [string, ReactNode]] : []),
                   // 第八轮 P10（z1-B5）：天克地冲正、反两种各 60 天轮一次，合在一起不是每 60 天一次
-                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`每 12 天有一天冲${who}的属相；${soon.length > 1 ? `这是冲得最重的里最近的 ${soon.length} 天` : '冲得最重的，最近是这天'}，${who === '你' ? '' : `${who}要办的`}${big}避开；平常过日子照常`)}</small><CalendarButton label={soon.length > 1 ? '这几天放进日历' : '这天放进日历'} name={`${who === '你' ? '' : who}小心的日子`} days={() => { const url = (d: string) => `${shareBase()}#/today?d=${d}&sx=${encodeURIComponent(res.gz[1])}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`, sp = calc.now!.springOf(res.gz[1], calc.now!.springYear(now.date), who); return [...soon.filter((d) => d >= now.date).map((d) => ({ title: `小心的日子：${who === '你' ? '' : who}别办${big}`, date: d, note: `这天冲${who}（属${animalOf(res.gz)}）。`, url: url(d) })), { title: sp.title, date: sp.date, note: sp.note, morning: true as const, url: url(sp.date) }]; }} /><MonthlyCal z={res.gz[1]} who={who} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天。`} /></>],
+                  ['小心的日子', <>{soon.map(ymd).join('、')}<small>{tidy(`每 12 天有一天冲${who}的属相，${soon.length > 1 ? `这 ${soon.length} 天` : '这天'}冲得最重、也最近。${who === '你' ? '' : `${who}要办的`}${big}避开，平常照过`)}</small><CalendarButton label={soon.length > 1 ? '这几天放进日历' : '这天放进日历'} name={`${who === '你' ? '' : who}小心的日子`} days={() => { const url = (d: string) => `${shareBase()}#/today?d=${d}&sx=${encodeURIComponent(res.gz[1])}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`, sp = calc.now!.springOf(res.gz[1], calc.now!.springYear(now.date), who); return [...soon.filter((d) => d >= now.date).map((d) => ({ title: `小心的日子：${who === '你' ? '' : who}别办${big}`, date: d, note: `这天冲${who}（属${animalOf(res.gz)}）。`, url: url(d) })), { title: sp.title, date: sp.date, note: sp.note, morning: true as const, url: url(sp.date) }]; }} /></>],
                 ]}
               />
               {altSay && <p className="dj-scope">{tidyUser(altSay)}</p>}
               <SaveBirth me={ran} />
+              <div className="dj-save no-print"><MonthlyCal z={res.gz[1]} who={who} born={ran} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天${ran.birth ? `，都照${who === '你' ? '这个' : `${who}的`}生日算` : ''}。`} /></div>
               <Todo
                 items={[
                   tidy(`${big}这类大事，避开上面列的日子；哪天好，去「选日子」挑。`),
                   tidy('家里要挖地、大修的，才看下面「要动土大修的：家里哪边先别动」；租房、不装修的不用看。'),
-                  ...(ts ? [tidy('犯太岁的，老习俗是年初去拜一拜太岁，求个心安。')] : r.star ? [tidy(`值年星照老规矩可以点灯祈福，图个心安（做法放在结果下方）。`)] : []), // 设计复审 g5-21：不引用控件名「展开」
+                  ...(ts ? [tidy('犯太岁的，老习俗是年初去庙里拜太岁，求个心安。')] : r.star ? [tidy('值年星可以照老规矩点灯祈福，做法在下面。')] : []), // 设计复审 g5-21：不引用控件名「展开」
                 ]}
               />
               <ShareBar tool="本命与流年" path="benming" big={`${r.year}年：${who === '你' ? '我' : who}${ts === '值' ? '是本命年' : ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), `小心的日子：${soon.map(ymd).join('、')}`]} />
               <More title="要动土大修的：家里哪边先别动">
-                <p>{tidy(`${r.year}年${r.nianDe === '中' ? '房子正中这一处' : `家里${noDig}这一边`}别大修、别动土${r.nianDe === '中' ? '' : '；房子朝着这一边无妨'}。别的方位动工前，先到「修房动土」看这一年能不能动（这一页只看${who}的出生年，没算太岁在哪一方）。`)}</p>
+                <p>{tidy(`${r.year}年${r.nianDe === '中' ? '房子正中这一处' : `家里${noDig}这一边`}别大修、别动土${r.nianDe === '中' ? '' : '；房子朝着这一边无妨'}。别的方位动工前，先到「修房动土」看这一年能不能动（这页只看${who}的出生年，不看太岁）。`)}</p>
                 <Plan8 year={r.year} who={who} spot={(g) => (g === r.nianDe ? { tone: 'xiong', tag: '别动土' } : zhenGong.has(g) ? { tone: 'ji', tag: '吉星到' } : undefined)} />
               </More>
               <More title="各部古书怎么说太岁、值年星">
-                <p>{tidy(`${who}：${res.gz}年生，${shu(res.gz)}。${r.year}年（${r.yearGz}年）从${r.year}年${md(r.from)}立春起，到${Number(r.to.slice(0, 4))}年${md(r.to)}。`)}</p>
+                <p>{tidy(`${who}：${res.gz}年生，${shu(res.gz)}。${r.year}年（${r.yearGz}年）从${md(r.from)}立春起，到${Number(r.to.slice(0, 4))}年${md(r.to)}。`)}</p>
                 <h4>太岁</h4>
                 <p>{tidy(`${r.yearGz}年的太岁在${zhi}（${shu(r.yearGz)}），就是这一年的年支。属相和它相同叫值太岁（本命年），正相对叫冲太岁，是犯太岁里较重的；民间另说相刑、相害、相破，比这两种轻。`)}</p>
-                {(heavy.length > 0 || light.length > 0) && <p>{tidy('《永吉通书》讲动土起房、下葬的选年：太岁和当家人生年相刑、相冲、相破、相害，叫「战斗太岁」，书说不宜用。平常过日子，民间多是这一年做事稳当些、去拜一拜太岁求个心安。')}</p>}
+                {(heavy.length > 0 || light.length > 0) && <p>{tidy('《永吉通书》讲动土起房、下葬的选年：太岁和当家人生年相刑、相冲、相破、相害，叫「战斗太岁」，书说不宜用。平常过日子，民间多是这一年做事稳当些，拜一拜太岁，求个心安。')}</p>}
                 <h4>值年星</h4>
                 {r.star ? (
                   <>
@@ -259,9 +262,9 @@ export default function BenmingTool() {
                 </div>
               </More>
               <More title="吉星这一年、每月到哪">
-                <p>{tidy(`按${who}的生年天干推出带干支的禄（福禄）、马（奔走）、贵人（贵人相助），再用这一年、各月的干支放在正中飞，看落到哪一方。《协纪辨方书》说这几颗星飞到房子坐向的那一方，动土起房、下葬、安床、入宅都大吉。`)}</p>
+                <p>{tidy(`按${who}的生年天干推出带干支的禄（福禄）、马（奔走）、贵人（贵人相助），再用这一年、各月的干支放在正中飞，看落到哪一方。《协纪辨方书》说这几颗星飞到房子坐向的那一方，动土、下葬、安床、入宅都吉。`)}</p>
                 <ul className="dj-list">
-                  {r.zhen.map((z, i) => <li key={i}>{tidy(`${z.name}（${z.gz}）：这一年到${fang(z.gong)}。`)}</li>)}
+                  {r.zhen.map((z, i) => <li key={i}>{tidy(`${z.name}（${z.gz}）到${fang(z.gong)}。`)}</li>)}
                 </ul>
                 <div className="dj-table is-short1">{/* 首列不折行：超大字下原来折成「十一／月／大雪／起」 */}
                   <table>

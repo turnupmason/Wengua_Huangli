@@ -3,7 +3,7 @@ const KIDS = { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1990
 const openAll = (page) => page.evaluate(() => document.querySelectorAll('.dj-result details').forEach((d) => { d.open = true; }));
 const done = async (page, settle) => { await page.getByRole('button', { name: '看文昌', exact: true }).click(); await settle(page); await openAll(page); };
 const go = (birth, exam) => async (page, { settle }) => {
-  if (birth) await page.getByLabel(/^学生生日/).fill(birth);
+  if (birth) await page.getByLabel('学生生日', { exact: true }).fill(birth);
   if (exam) await page.getByLabel(/^考试日子/).fill(exam);
   await done(page, settle);
 };

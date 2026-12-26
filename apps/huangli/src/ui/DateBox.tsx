@@ -82,7 +82,7 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
           onChange={(e) => typed(e.target.value)} onBlur={(e) => { settle(); p.onBlur?.(e); }} onKeyDown={(e) => { if (e.key === 'Enter') settle(); p.onKeyDown?.(e); }} />
         <span ref={out} className="zh-in-show" aria-hidden="true">{text || EMPTY[type]}</span>
       </span>
-      {bad === text && <small className={`zh-in-bad${bad ? ' is-back' : ''}`} role="alert">{tidy(bad ? `刚才写的没认出来，已改回${bad}` : `没认出来，照 ${LIKE[type]} 这样写`)}</small>}
+      {bad === text && <small className={`zh-in-bad${bad ? ' is-back' : ''}`} role="alert">{tidy(bad ? `刚才写的没认出来，已改回${bad}` : `没认出来，照 ${p.placeholder?.replace(/^如[：\s]*/, '') || LIKE[type]} 这样写` /* 框里举的是哪个例子就说哪个：生日不举明年 */)}</small>}
     </>
   );
 }

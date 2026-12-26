@@ -33,7 +33,7 @@ const GAN_CHONG = ['甲庚', '乙辛', '丙壬', '丁癸'];
 /** 四柱里相冲的一对：先找地支六冲，再找天干四冲。 */
 function chongIn(b: Bz): { zhi?: string; gan?: string } {
   const zs = [b.yZhi, b.mZhi, b.dZhi, b.tZhi ?? ''].filter(Boolean), gs = [b.yGan, b.mGan ?? '', b.dGan, b.tGan ?? ''].filter(Boolean);
-  for (let i = 0; i < zs.length; i++) for (let j = i + 1; j < zs.length; j++) if ((zi(zs[i]) + 6) % 12 === zi(zs[j])) return { zhi: `${zs[i]}、${zs[j]}` };
+  for (let i = 0; i < zs.length; i++) for (let j = i + 1; j < zs.length; j++) if ((zi(zs[i]) + 6) % 12 === zi(zs[j])) return { zhi: `${zs[i]}${zs[j]}` };
   for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) if (GAN_CHONG.some((p) => p.includes(gs[i]) && p.includes(gs[j]) && gs[i] !== gs[j])) return { gan: `${gs[i]}、${gs[j]}` };
   return {};
 }

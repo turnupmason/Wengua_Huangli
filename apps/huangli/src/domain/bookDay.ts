@@ -184,7 +184,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('裁衣', info.caiyi_song && s(info.caiyi_song)),
         {
           label: '说明',
-          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，与黄历的二十八宿值日是两套，结果一般不同。${(lunar.getMonth() as number) < 0 ? '这天在闰月，按本月推。' : ''}`,
+          text: `这是佛经里的二十七宿（不用牛宿），按农历月日推，与黄历的二十八宿值日是两套，常常不一样。${(lunar.getMonth() as number) < 0 ? '这天在闰月，按本月推。' : ''}`,
         },
       ],
     });
@@ -234,7 +234,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     out.push({
       book: '《备急千金要方》',
       title: `人神在${part}`,
-      plain: `古人认为人身上有「人神」，每天在不同的部位，所在之处不宜针灸。这天在${part}${PART_SAY[part] ? `（${PART_SAY[part]}）` : ''}。这只是旧时针灸的讲究，不作医疗建议，和办事吉凶也无关。`,
+      plain: `古人认为人身上有「人神」，每天在不同的部位，所在之处不宜针灸。这天在${part}${PART_SAY[part] ? `（${PART_SAY[part]}）` : ''}。这只是旧时针灸的讲究，不作医疗建议，也不管办事的吉凶。`,
       lines: [
         { label: '逐日人神', text: `农历${lunar.getDayInChinese()}，在${s(zr.part)}${zr.variant ? `（${s(zr.variant)}）` : ''}` },
         { label: '日干人神', text: `${gan}日在${s(rs.shigan.table[gan])}` },
@@ -296,7 +296,7 @@ export function bookYear(y: number, tables: BookTables): BookEntry[] {
           label: s(k.step),
           text: `客气${s(k.keqi)}，主气${s(k.zhuqi)}${k.note ? `；${s(k.note)}` : ''}`,
         })),
-        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从大寒起算（注家通说）。' },
+        { label: '说明', text: '古人以年干支推一年的气候与易发病候，只作传统文化资料，不作医疗建议。六步从大寒起算，历来注家都这样说。' },
       ],
     });
   }

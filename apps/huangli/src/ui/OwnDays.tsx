@@ -26,7 +26,7 @@ import { useRemote } from './common';
 import { DateBox } from './DateBox';
 import { Dropped, type Gone } from './Dropped';
 import { DoneAsk, DoneEarly, NextThing, RemindMe } from './NextThing';
-import { tidy, tidyUser } from './tidy';
+import { cutNw, tidy, tidyUser } from './tidy';
 import './next.css';
 
 interface Row { d: string; name: string; more: string }
@@ -54,7 +54,7 @@ export function KeepJi({ death, who }: { death: string; who: string }) {
   const [err, setErr] = useState(''), [asked, setAsked] = useState(0);
   if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的${plus(death, 100) > nowClock().day ? '头七到七七、百日、每年的忌日都' : '忌日'}记下了，快到时今日页会提醒。`)}<a className="dj-inline" href="#/wode">去看<span className="go" aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
   const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }).then(() => setAsked((n) => n + 1)); } else setErr(NO_SAVE); };
-  return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，快到时提醒'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
+  return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}><span>{cutNw(hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，快到时提醒')}</span></button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
 }
 
 /** 做七排期点进来的那天：日子是定的，不推别的天、不推会员；几点好、备什么、放日历还是那一套（N26-8）。 */

@@ -64,7 +64,7 @@ function ResultDay({ q, today, onSet }: { q: string; today: string; onSet: (next
   const [d, setD] = useState('');
   if (!waitsResult(q)) return null;
   const next = d >= today ? new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10) : '';
-  return <label className="xl-when"><span>{tidy('哪天出结果？（选填，过了那天再问你准不准）')}</span><DateBox type="date" min={today} value={d} onChange={(e) => { const v = e.target.value; setD(v); if (v >= today) onSet(new Date(Date.parse(`${v}T00:00:00Z`) + 864e5).toISOString().slice(0, 10)); }} />{next && <small role="status">{tidy(`好，${mdOf(next)}再问你。`)}</small>}</label>;
+  return <label className="xl-when"><span>{tidy('哪天出结果（选填）；过了那天再问你准不准')}</span><DateBox type="date" min={today} value={d} onChange={(e) => { const v = e.target.value; setD(v); if (v >= today) onSet(new Date(Date.parse(`${v}T00:00:00Z`) + 864e5).toISOString().slice(0, 10)); }} />{next && <small role="status">{tidy(`好，${mdOf(next)}再问你。`)}</small>}</label>;
 }
 
 export default function XiaoliurenTool() {

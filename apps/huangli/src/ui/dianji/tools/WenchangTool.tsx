@@ -143,7 +143,7 @@ export default function WenchangTool() {
         {pickWho && (
           // 第三十批：原是行内带冒号的细字；改成和本命「看谁」一样标签在上
           <div className="alm-place-pick sd-pick pro-wide bm-who" role="group" aria-labelledby="wc-who">
-            <span id="wc-who">{desk ? '谁用这张桌子' : kids.length && !adults.length ? '哪个孩子' : '用「我家」里谁的生日'}</span>
+            <span id="wc-who">{desk ? '谁用这张桌子' : kids.length && !adults.length ? '哪个孩子' : '看谁'}</span>
             {people.map((k) => <button key={k.name + k.birth} type="button" aria-pressed={form.who === k.name && form.birth === k.birth} onClick={() => set({ who: k.name, birth: k.birth, time: k.time ?? '' })}>{k.name}</button>)}
           </div>
         )}
@@ -173,7 +173,7 @@ export default function WenchangTool() {
           const dir = dirOf(m.zhi), put: ReactNode[] = [`${baby ? '以后上学了，' : ''}站在家里或${adult ? '自己' : '孩子'}房间正中，`, <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '昌', name: '文昌位', at: m.zhi, where: dir, done: '书桌放这一边' }]}>打开罗盘</CompassGo>, `找到${dir}，书桌放在那一边。`];
           // 入学拜师和考试面试各有各的宜忌，分两行写
           const study = days.filter((d) => d.use !== '考试面试').map((d) => d.date), test = [...days.filter((d) => d.use !== '入学拜师').map((d) => d.date), ...(good?.exam ? [good.exam] : [])];
-          const dates = (xs: string[]) => tidy(xs.map((x) => md(x, year)).join('、'));
+          const list = (xs: string[]) => xs.map((x, i) => md(x, (xs[i - 1] ?? year).slice(0, 4))).join('、'), dates = (xs: string[]) => tidy(list(xs)); // 跨年的只头一个带年份
           const pick: [string, ReactNode][] = [
             ...(baby || exam /* 几天后就考的，不推大半年后的文昌日（r06-32-6） */ ? [] : good && days.length ? [
               ['拜师、开课的日子', <>{study.length ? dates(study) : '往后三个月没有合适的'}<small>{tidy('文昌日 12 天一次，黄历说不宜的已经去掉')}</small></>],
@@ -202,11 +202,11 @@ export default function WenchangTool() {
                 items={[
                   tidy(put),
                   ...(days.length && !baby && !exam ? [tidy(`拜师、第一次上课、报名、约面试这类能自己定时间的事，挑上面的日子${good?.hour && !night ? `，${PERIOD[m.zhi]}去办` : '，白天照常的时间去办'}。`)] : []),
-                  baby ? '' : '考试、面试、上课的时间是别人定的，改不了也没关系。',
+                  baby ? '' : '考试、面试、上课的时间是别人定的，照常去就好。',
                   tidy(['床头朝哪、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />}
-              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`} lines={[`书桌放在房间里${dir}那一边`, ...(desk ? [] : exam ? [`考试那天：${examSay}`] : days.length && !baby ? [...(study.length ? [`拜师、开课：${study.map((x) => md(x, year)).join('、')}`] : []), ...(test.length ? [`约考试、面试：${test.map((x) => md(x, year)).join('、')}`] : [])] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}
+              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`} lines={[`书桌放在房间里${dir}那一边`, ...(desk ? [] : exam ? [`考试那天：${examSay}`] : days.length && !baby ? [...(study.length ? [`拜师、开课：${list(study)}`] : []), ...(test.length ? [`约考试、面试：${list(test)}`] : [])] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}
               {desk && !!pick.length && <More title="开学、报名、约考试的好日子">{pick.map(([k, v]) => <div key={k}><h4>{k}</h4><p>{v}</p></div>)}</More>}
               <More title={m.others.length ? '各部古书怎么说（有一处不同）' : '各部古书怎么说'}>
                 <h4>按出生那年排的</h4>
@@ -215,7 +215,7 @@ export default function WenchangTool() {
                   <li>{tidy(`《选择求真》：也按出生那年，取「${by('《选择求真》')}」；用的时候要把修造那年的太岁放进九宫，看它飞到哪一方，是修房子的办法，这里不排。`)}</li>
                 </ul>
                 {m.others.length > 0 && <p>{tidy(`《永宁通书》把甲、乙两年合在一起说「巳午」，${m.others.map((o) => zhiSay(o.zhi)).join('、')}也算文昌位，放那边也行。`)}</p>}
-                <p>{tidy(`老书还说逢「${m.zhi}」的时辰（${PERIOD[m.zhi]}）也是文昌时${night ? '；这个时辰在夜里，一般用不上' : ''}。`)}</p>
+                <p>{tidy(`老书还说逢「${m.zhi}」的时辰（${PERIOD[m.zhi]}）也是文昌时${night ? '，只是在夜里，一般用不上' : ''}。`)}</p>
                 <h4>按当年排的</h4>
                 <p>{tidy(`${exam ? '考试那年' : '今年'}（${res.year.gz}年）：${res.year.wenchang.map((x) => `${x.books.join('')}排在${zhiSay(x.zhis)}`).join('，')}。`)}</p>
                 <p>{tidy(`这几部是按当年的天干排，修房子、动土选方位用的，每年换；书上没说拿来挑日子，和按出生那年的不是一回事。《协纪辨方书》还说这是算命的办法，官方的历书不用。`)}</p>

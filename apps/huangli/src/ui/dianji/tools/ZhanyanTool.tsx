@@ -67,7 +67,7 @@ export default function ZhanyanTool() {
               <Answer
                 tone={tone}
                 // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
-                say={`这是《玉匣记》在${PERIOD[res.zhi]}的说法，换个时辰就不同。老话听听就好。`}
+                say={`《玉匣记》按${res.zhi}时说的，换个时辰就不同。听听就好。`}
                 head={head}
               />
               <Todo
@@ -84,8 +84,8 @@ export default function ZhanyanTool() {
                 <div className="dj-table is-short1 is-time">
                   <table>
                     <caption className="sr">《玉匣记》{res.key}十二时辰</caption>
-                    <thead><tr><th>时辰</th><th>《玉匣记》</th></tr></thead>
-                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{tidy(z === res.zhi ? <b>{tidy(PERIOD[z])}</b> : PERIOD[z])}</td><td>{phrases(t.replace('．', '，'))}</td></tr>)}</tbody>
+                    <thead><tr><th>时辰</th><th>{tidy('《玉匣记》')}</th></tr></thead>
+                    <tbody>{dayRow(res.key).map(([z, t]) => <tr key={z} aria-current={z === res.zhi ? 'true' : undefined}><td>{z === res.zhi ? <b>{z}时</b> : `${z}时`}<span className="dj-cell-src">{/（(.+)，/.exec(PERIOD[z])?.[1] /* 时辰、钟点分两行，右边的原话才放得宽 */}</span></td><td>{phrases(t.replace('．', '，'))}</td></tr>)}</tbody>
                   </table>
                 </div>
                 <p>{tidy('书上的「主」是「预示」的意思，如「主有客至」是说会有客人来。')}</p>

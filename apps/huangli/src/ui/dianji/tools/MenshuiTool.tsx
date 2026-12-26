@@ -67,7 +67,7 @@ export function MenshuiTool() {
             {form.shan && jianOptions(form.shan).map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, posOf(xiangOf(j)))}（坐{form.shan}兼{j}）</option>)}
           </select>
         </label>
-        <label><span>{tidy('屋后山势从哪边来（来龙，选填）')}</span><Hint>风水说的「龙」是山脉、高地：房子背后的山或地势是从哪个方向一路延伸过来的。城里楼房一般不论，不知道就不选。</Hint>
+        <label><span>{tidy('屋后山势从哪边来（来龙，选填）')}</span><Hint>风水说的「龙」是山脉、高地：房子背后的山或地势是从哪个方向一路延伸过来的。城里楼房一般不论，不用选。</Hint>
           <select value={form.long} onChange={(e) => set({ long: e.target.value })}>
             <option value="">不知道</option>
             {SHAN_RING.map((s) => <option key={s} value={s}>从{fangOf(s)}来</option>)}
@@ -91,7 +91,7 @@ export function MenshuiTool() {
               <Spend key={`spend:${JSON.stringify(ran)}`} input={ran} />
               <Answer /* 设计复审 g4：方位讲究不是这天的吉凶，用默认的金色条，红色只留给九宫格里的「门水都忌」 */
                 head={`${poss(main.hq)}：别开门，排水口也别朝这边`}
-                say={`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。门指大门、院门；排水口指阳台、院子往外排水的口，不是水龙头。${near ? `你家大门朝${dir}，不算${near}，照常用。` : ''}`}
+                say={`${where}大门朝${menXiang(res.shan).dir}（古书叫坐${res.shan}山）。门指大门、院门；排水口指阳台、院子往外排水的口，不是水龙头。${near ? `你家大门是${dir}，和${near}不同，照常用。` : ''}`}
                 rows={[
                   ['怕路和河冲来', <>{nwList(poss(main.sha).split('、'))}<small>{tidy("这一方不宜有路、河冲着来，也不宜有高楼压着")}</small></>],
                   ['路和河来得好', <>{goodG.length ? nwList(goodG) : '见「整张方位图」里标「来水吉」的格子'}<small>{tidy(goodG.length ? '河、沟、路从这几方来，书上说好' : '河、沟、路从这些格子的方向来，书上说好')}</small></>],
@@ -101,7 +101,7 @@ export function MenshuiTool() {
               <Todo
                 items={[
                   tidy('装修改门、开侧门、改阳台和院子的下水时，照上面避开；已经开在那边的，不必为此拆改。'),
-                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'), '、', poss(main.sha).includes('、') ? '这几方' : '这一方')}有没有路、河直冲过来。{tidy('已经住在那里的，照常住。')}</>,
+                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'), '、', poss(main.sha).includes('、') ? '这几方' : '这一方')}有没有路或河直冲。{tidy('已经住在那里的，照常住。')}</>,
                   ...(res.jian && !res.jian.ok ? ['门已经这样偏的，照常住，不必为它改门；还没装的，装正就好。'] : []), // 余项 9
                 ]}
               />

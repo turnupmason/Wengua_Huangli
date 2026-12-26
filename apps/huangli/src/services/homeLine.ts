@@ -35,12 +35,15 @@ function put<T>(key: string, k: string, v: T): boolean {
   return true;
 }
 export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(AFTER, dayKey(x), a);
-/** 存着的原样：两个人的单子，后面跟着「\t哪天」（自己勾的）或「\t对方」。跟账号同步的、搬到新日子的照这份。 */
+/** 存着的原样：两个人的单子，后面跟着「\t谁、哪天」（写法见 domain/tickLink.ts）。跟账号同步的、搬到新日子的照这份。 */
 export const rawTicks = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
 const plainTick = (t: string) => t.split('\t')[0];
 export const ticked = (x: { name: string; date: string }): string[] => rawTicks(x).map(plainTick);
-/** by：新勾的这几样记上是谁、哪天（r12j 只加一样）；原来记着的不动。不给就照给的原样存。 */
-export const setTicked = (x: { name: string; date: string }, xs: string[], by?: string) => { const old = by ? rawTicks(x) : []; return put(PREP, dayKey(x), xs.map((t) => old.find((o) => plainTick(o) === t) ?? (by ? `${t}\t${by}` : t))); };
+export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
+/** 从手机日历点回来再定的：勾过的几样日历带不了，这里不当「一样没办」说（r12k-4）；合回来了、说没勾过的收走。 */
+const lostKey = (x: { name: string; date: string }) => `单子|${dayKey(x)}`;
+export const ticksLost = (x: { name: string; date: string }): boolean => readAsk()[lostKey(x)] === 'x';
+export const setTicksLost = (x: { name: string; date: string }, on: boolean) => { if (!on || !readAsk()[lostKey(x)]) putAsk(lostKey(x), on ? 'x' : 'no'); }; // 说过没勾过的不再问
 
 /** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
 /** 这回是从手机日历哪条点进来的（「事|日期」）：日历里已经有了，定下这天不再请他放一遍，也不再问过年（r02-X）。 */
@@ -194,9 +197,9 @@ const DAILY_CAL = 'huangli.dailycal.v1';
 export const readDailyCal = (): DailyCal | undefined => { const x = read<unknown>(DAILY_CAL) as Partial<DailyCal>; return /^\d{4}-\d\d-\d\d$/.test(x.to ?? '') ? { eve: !!x.eve, to: x.to!, picks: Array.isArray(x.picks) ? x.picks : [] } : undefined; };
 export const putDailyCal = (x: DailyCal) => { try { localStorage.setItem(DAILY_CAL, JSON.stringify(x)); } catch { /* 记不下，只是下回不写放到哪天 */ } };
 /** 「每月一条」放到哪个月、放的时候已经定好的是哪几件（只记在这台设备）：后来又定下、记下的，那张卡上请他再放一次（r24j-2）。 */
-export interface YueCal { z: string; who: string; to: string; picks: string[] }
+export interface YueCal { z: string; who: string; to: string; picks: string[]; /** 放进去时推的哪几天：没存生日的再放一次，还是这几天（r24k-1） */ good?: string[] }
 const YUE_CAL = 'huangli.yuecal.v1';
-export const readYueCal = (): YueCal | undefined => { const x = read<unknown>(YUE_CAL) as Partial<YueCal>; return /^\d{4}-\d\d$/.test(x.to ?? '') && /^[子丑寅卯辰巳午未申酉戌亥]$/.test(x.z ?? '') ? { z: x.z!, who: String(x.who || '你'), to: x.to!, picks: Array.isArray(x.picks) ? x.picks.map(String) : [] } : undefined; };
+export const readYueCal = (): YueCal | undefined => { const x = read<unknown>(YUE_CAL) as Partial<YueCal>; return /^\d{4}-\d\d$/.test(x.to ?? '') && /^[子丑寅卯辰巳午未申酉戌亥]$/.test(x.z ?? '') ? { z: x.z!, who: String(x.who || '你'), to: x.to!, picks: Array.isArray(x.picks) ? x.picks.map(String) : [], ...(Array.isArray(x.good) ? { good: x.good.map(String) } : {}) } : undefined; };
 export const putYueCal = (x: YueCal) => { try { localStorage.setItem(YUE_CAL, JSON.stringify(x)); } catch { /* 记不下，只是下回不提 */ } };
 /** 这天定的事，日历里每月那条还没带上的：放过才说，1 号还没到、又在放到的那个月以内。 */
 export const yueLacks = (date: string, today: string): YueCal | undefined => { const c = readYueCal(), m = date.slice(0, 7); return c && m > today.slice(0, 7) && m <= c.to && openDates(today).some((x) => x.date === date && !c.picks.includes(dayKey(x))) ? c : undefined; };

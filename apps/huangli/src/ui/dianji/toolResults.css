@@ -26,7 +26,7 @@
 .dj-ans.is-ji { border-inline-start-color: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--xiong); }
 .dj-ans-head { margin: 0; font: 600 min(var(--fs-2xl), 8vw)/1.4 var(--hd); color: var(--mo); text-wrap: balance; }
-.dj-ans-head .dj-ph { display: inline-block; max-width: 100%; }
+:is(.dj-ans-head, .dj-sum) .dj-ph { display: inline-block; max-width: 100%; }
 .dj-ans-say { margin: 8px 0 0; max-width: 40em; font: var(--fs-lg)/1.8 var(--sn); color: var(--mo); }
 .dj-ans-rows { margin: 14px 0 0; }
 .dj-ans-rows > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
@@ -73,14 +73,14 @@
 /* 出了结果，填的收成一行（toolKit Form 的 sum）：表单只藏不拆 */
 .app .dj-tool .pro-card.is-shut { padding-block: 4px; }
 .pro-card.is-shut > :not(.dj-sum, .alm-state) { display: none; }
-.dj-sum span { text-wrap: balance; } /* 折成两行的，不剩「考试」两个字单独一行（06j-P2） */
+.dj-sum span:not(.alm-nw, .alm-nw *) { text-wrap: balance; } /* 不拆的词除外：text-wrap 会把它的不折行一起冲掉（「过｜世」） */ /* 折成两行的，不剩「考试」两个字单独一行（06j-P2） */
 .dj-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .dj-sum > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; text-align: end; }
 .dj-tool .pro-card > h2:focus { outline: none; }
 /* 「结果里的词」：词和它的说明挨着，词和词之间拉开 */
 .dj-tintro .dj-tintro-more dl { gap: 2px; }
 .dj-tintro .dj-tintro-more dd + dt { margin-top: 10px; }
-.app .dj-tool .dj-howto > .dj-list { margin: 0; }
+.app .dj-tool .dj-howto > .dj-list { margin: 0; padding-inline-start: 1.2em; }
 .app .dj-tool .pro-form .dj-field:has(> .dj-field-err) .alm-jia-eight button { border-color: var(--xiong); } /* 没选朝向：八颗按钮和别的格一样标红 */
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
@@ -152,8 +152,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 正中一格是一段居中的话（「房子正中／大门朝南」），不按方位格的左右两栏排；方向字不单独掉到右边 */
 .app .dj-plan9-grid > .dj-plan9-c > span { display: block; text-align: center; }
 .app .dj-plan9-grid > .dj-plan9-c > span .dj-t2 { display: inline-block; margin-top: 4px; }
-/* 推算「展开」里的名目表：名目列按最长的名目定宽（最多 9 字宽），「芒神衣、腰带」不再折两行 */
-.app .dj-result .dj-intro { grid-template-columns: fit-content(9em) minmax(0, 1fr); }
+/* 推算「展开」里的名目表：名目列按最长的名目定宽（最多 6 个半字宽，右边才放得下整句），「芒神衣、腰带」不再折两行 */
+.app .dj-result .dj-intro { grid-template-columns: fit-content(6.5em) minmax(0, 1fr); }
 .app .dj-result .dj-intro dt { min-width: 4em; }
 @media (max-width: 360px) { html[data-fs='3'] .app .dj-result .dj-intro { grid-template-columns: minmax(0, 1fr); gap: 2px; } html[data-fs='3'] .app .dj-result .dj-intro dd + dt { margin-top: 8px; } }
 
@@ -254,8 +254,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* g4-5、g5-15：手机上三个按钮排成 2+1，最后一个独占一行——三个一排三等分；超大字号放不下时一个一行 */
 @media (max-width: 560px) {
   .app .dj-tool .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .app .dj-tool .dj-share > button:nth-child(3) { grid-column: auto; padding-inline: 8px; }
-  .app .dj-tool .dj-exports > button { padding-inline: 8px; } /* 做七三颗一排：320 宽时前两颗的字不折成两行 */
+  .app .dj-tool .dj-share > button:nth-child(3) { grid-column: auto; }
+  .app .dj-tool .dj-share:has(> button:nth-child(3)) > button { padding-inline: 4px; } /* 三颗一排：320 宽时「分享图片」「保存或打印」不折成两行 */
   .app .dj-tool .dj-save .dj-share { grid-template-columns: 1fr 1fr; }
   .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: 1fr 1fr; } /* 上面三等分那条更具体，两颗只占了左边三分之二（r22f-4） */
   .app .dj-tool .dj-save .dj-share > button { padding-inline: 4px; white-space: nowrap; } /* f30-1：原来缩成 14 号字，和别的按钮不一个样；15 号字 320 宽也放得下 */
@@ -279,7 +279,8 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .xl-asks li > p { flex: 1 1 14em; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--mo); }
 .app .xl-asks li small { display: block; font-size: var(--fs-sm); color: var(--mo-2); }
 .app .xl-asks li > span { display: flex; flex: 1 1 auto; gap: 8px; }
-.app .xl-asks li > span > .xl-del { margin-inline-start: auto; border-color: transparent; background: none; color: var(--xiong); } /* 「准」「不准」是一组，「删掉」推到右头、不带框，不和它们挨着 */
+.app .xl-asks li > span:not([role]) { flex-grow: 0; } /* 解梦「再看」「删掉」：右头和横线齐，不在后面空一截 */
+.app .xl-asks li > span > .xl-del { margin-inline-start: auto; padding-inline: 14px 0; border-color: transparent; background: none; color: var(--xiong); } /* 「准」「不准」是一组，「删掉」推到右头、不带框，不和它们挨着 */
 .app .xl-asks button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); }
 /* 第十轮 p22-7：先问在哪一边，答一句 */
 .dj-ask-a { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; font: var(--fs-lg)/1.6 var(--sn); color: var(--mo); }
@@ -340,5 +341,5 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .dj-tool .sd-pick button { padding: 0 4px; white-space: nowrap; }
 html[data-fs='3'] .app .dj-tool .sd-pick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); }
 html[data-fs='3'] .app .dj-tool .sd-pick.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 「这一天／农历月／找神佛」都是三个字，超大字 320 宽也排得下：照常三格等分，不落成 2＋1 */
-html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .sd-pick button[aria-pressed='true']::before { content: none !important; }
 @media (max-width: 360px) { .app .dj-tool .sd-pick button { padding-inline: 2px; } }
+html[data-fs='3'] .app .dj-tool .sd-pick.is-3:has(> [aria-pressed='true']) { grid-template-columns: repeat(3, minmax(max-content, 1fr)); } /* 320 宽超大字：选中那颗多一个「✓」，三格等分时「这一天」压到框边，让它自己宽一点 */

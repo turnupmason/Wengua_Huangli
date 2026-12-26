@@ -129,7 +129,7 @@ export default function GuanshaTool() {
   const grown = !!ran && !ran.name && ran.date <= `${Number(now.date.slice(0, 4)) - 16}${now.date.slice(4)}`;
   const who = ran?.name || (grown ? '这个生日' : '孩子');
   const head = !res ? '' : hits.length ? (grown ? `按老书有 ${hits.length} 个关，长大了就不论` : '老书的意思：小时候多照看些就好') /* 第十轮 p28-9：大字先说怎么办，不先报「有 5 个关」吓人 */ : res.bz.tZhi ? (freed.length ? `按老书，${who}没有要算的关` : `按老书，${who}没有关煞`) : `按出生日期看的几个关，${who}都没犯；填上出生时刻才看得全`;
-  const say = !res ? '' : grown ? '关煞是旧时看小孩子的说法，过了童年就不再论；这个生日已经长大了，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论。` : '不用特别做什么，照常带孩子就好。';
+  const say = !res ? '' : grown ? '关煞是旧时看小孩子的说法，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论。` : '不用特别做什么，照常带孩子就好。';
   // 页面上逐个说的那几行；发出去的只带名目（见下）
   const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: past(r) ? '孩子已经满了百日，这一条可以放下。' : PLAIN[r.key] ?? '老书只列了时辰，没说要做什么，平常照看就好。' }));
   const freedSay = freed.map((r) => { const h = (r.a?.off ? r.a : r.q)!; return `${short(h.label)}：按生日有这一关，${h.freeSay}，不算在内。`; });
@@ -145,7 +145,7 @@ export default function GuanshaTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         sum={res && ran && `${cnDate(ran.date)}${okTime(ran.time) ? ` ${ran.time}` : ''}出生`}
-        note="这些都是旧时民俗的说法，和孩子的健康、将来没有关系。"
+        note="这些都是旧时民俗，和孩子的健康、将来无关。"
       >
         {(kids.length > 1 || (kids.length === 1 && form.date !== kids[0].birth)) && (
           <div className="alm-place-pick sd-pick pro-wide" role="group" aria-labelledby="gs-who">
@@ -166,7 +166,7 @@ export default function GuanshaTool() {
             <Answer
               tone={tone}
               head={head}
-              say={say}
+              say={say.replace(' 个', '\u00a0个')}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
                 res.bz.tZhi ? ['出生时刻', <>{tidy(PERIOD[res.bz.tZhi])}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
@@ -189,7 +189,7 @@ export default function GuanshaTool() {
             <Todo
               items={[
                 ...(hits.length ? ['家里老人问起犯了什么关，可以把这页给他们看，求个心安。'] : []), // 不加引号：引号里那几个字不拆，窄屏超大字第一行只剩半行
-                ...(grown ? [] : ['这些和孩子的健康没有关系；身体上有什么事，听医生的。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
+                ...(grown ? [] : ['这些和孩子的健康无关；身体不舒服，去看医生。']), // 填的是大人的生日就不说这句（同上面第九轮 T7）
               ]}
             />
             <ShareBar key={`s${JSON.stringify(ran)}`} tool="小儿关煞" path="guansha" big={head} lines={shareLines} note="旧时民俗，和孩子的健康无关" />

@@ -12,13 +12,14 @@ import { lazyRetry, retryAll, useNetOnce } from '../shell';
 import { land } from '../stay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaParts';
-import { normTime, useJia, type Jia } from '../../services/jia';
+import { normTime, putBirth, useJia, type Jia, type Someone } from '../../services/jia';
 import { shareCard, copyWords } from './toolShareLazy';
 import { CARD_NOTE } from '../../domain/shareLimit';
 import { cardLine } from './cardLine';
 import type { Late } from './toolBase';
 import { noteRecent } from '../../domain/dianji';
 import { joinLabel } from '../../domain/products';
+import { cutAfter } from '../../domain/cutAfter';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
 /** 「今天」几号几点：和今日页同一个钟（第九轮 T7，w8-B2）——这一套「我家」选了按北京（或别的办事地）时间的，按那里；没选按手机所在地。 */
@@ -191,7 +192,7 @@ export function Form({ title, showTitle, lead, note, write, children, onRun, sta
   }, [open]);
   return (
     <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
-      {shut && <p className="dj-sum"><span>{tidyUser(sum && sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */)}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
+      {shut && <p className="dj-sum"><span>{sum && cutAfter(sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */, '，').map((x, i) => <span key={i} className="dj-ph">{tidyUser(x)}</span>) /* 折行只在逗号后，「女」不和后面的日期拆开 */}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
       <h2 ref={head} tabIndex={-1} className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
@@ -351,12 +352,7 @@ export function Explain({ title, children, fold }: { title: string; children: Re
 
 /** 「不用」记在本机，以后哪一项都不再问。 */
 export const NO_SAVE = 'huangli.noSaveBirth';
-export type Someone = { birth: string; time?: string; tz?: string; sex?: '男' | '女' | '' };
-export const putBirth = (jia: Jia, p: Someone): Jia => {
-  const single = jia.single ?? !(jia.kids?.length || jia.engaged);
-  const got = { time: p.time || undefined, tz: p.tz || undefined };
-  return !single && p.sex === '女' ? { ...jia, nvBirth: p.birth, nvTime: got.time, nvTz: got.tz } : { ...jia, single, birth: p.birth, ...got, ...(single && p.sex ? { sex: p.sex } : {}) };
-};
+export { putBirth, type Someone };
 /**
  * 第十轮 p36-7：手填了自己的生日、「我家」还没填的，结论下问一句要不要存；点了才存，点「不用」以后不再问。
  * me：一个人；pair：合婚的男女两人（couple：准备结婚、已婚的一起存；恋爱中的问哪位是自己）。
@@ -374,7 +370,7 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
     : [['我是男方', () => putBirth(jia, { ...pair![0], sex: '男' })], ['我是女方', () => putBirth(jia, { ...pair![1], sex: '女' })]];
   return (
     <section className="dj-save no-print" aria-label="存进「我家」">
-      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？以后今日页会告诉你冲不冲。`)}</p>
+      <p>{tidy(`把${couple ? '两人的生日' : pair ? '自己的生日' : '这个生日'}存进「我家」？每天说冲不冲。`)}</p>
       <div className="dj-share">
         {opts.map(([t, j]) => <button key={t} type="button" onClick={() => put(j())}>{t}</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, '1'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>
@@ -414,7 +410,7 @@ export function ShareBar({ tool, big, lines, path, note }: { tool: string; big: 
 export function Hint({ children }: { children: string }) {
   return <small {...useLabelNote()} className="alm-jia-small">{tidy(children)}</small>;
 }
-export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没有细量过，就选第一项。';
+export const JIAN_HINT = '一圈分二十四个朝向，每个占 15 度。大门没有正对这个朝向、往旁边一个朝向偏出去 3 度以上，古书叫「兼」。这要用罗盘细量，手机常差几度，定不了；没细量过的选第一项。';
 const SHAN_KEY = 'huangli.lastShan';
 export const keepShan = (s: string) => { try { if (s) localStorage.setItem(SHAN_KEY, s); } catch { /* 无痕窗口：只在本页记着 */ } };
 /** 上次在推算里选的大门朝向：「我家」没填房子时，别的几项先带上（第十轮 p17-10：每个工具都要重选）。 */
