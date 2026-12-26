@@ -98,7 +98,7 @@ export const isOwnOne = (word: string) => OWN_ONE.test(word);
 /** 发给别人的链接能带上的叫法（网址 n=，在 # 后面，服务器收不到）：都是平常词，对方点开看到的和图上一个名（38i-1：图上写染发，点开是理发）。店名、谁家这类自己起的不带。 */
 export const linkName = (...xs: (string | undefined)[]) => xs.find((w) => !!w && (isOwnOne(w) || /^(染发|烫发|做头发|剪头发|钓鱼|露营|爬山|徒步|旅游|自驾|滑雪|出差|回家|回老家|约饭|聚餐|请客|提新车|提车|买车|拍婚纱照)$/.test(w)));
 /** 「接下来」里带着自己的叫法去挑的（网址 n=）：页面、倒数、日历都照它叫（16g-D：点的是暖房，出来叫约饭摆酒）。 */
-export const STEP_NAME: Record<string, string> = { 头一次出远门: 'chuxing', 暖房: 'yanke', 装门: 'anmen' /* 装修那条线上叫装门，定下来也叫装门 */ };
+export const STEP_NAME: Record<string, string> = { 挪床: 'anchuang', 换床: 'anchuang' /* 自己家里挪一挪，不叫「安床」，像是结婚铺新床（r17j-3） */, 头一次出远门: 'chuxing', 暖房: 'yanke', 装门: 'anmen' /* 装修那条线上叫装门，定下来也叫装门 */ };
 export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));
 export const finWord = (name: string) => (/^(求子|求嗣|祈福|还愿)|[去到].*[庙寺观宫]|上香/.test(name) ? '去过了' : /装修$/.test(name) ? '开工了' : /理发|剪/.test(name) ? '剪完了' : /染发|烫发|做头发/.test(name) ? '做完了' : CAR.test(name) ? '提到了' : '办完了');
 /** done:日期：那天点了「已经办完了」，还没说顺不顺利，接着问三天（16-G）。 */

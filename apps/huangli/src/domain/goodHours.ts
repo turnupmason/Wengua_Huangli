@@ -23,6 +23,9 @@ export function runs(zhis: Iterable<string>, same: (a: string, b: string) => boo
 /** 「9–11、19–23 点」；一个都没有给空。 */
 export const spanSay = (zhis: Iterable<string>) => { const xs = runs(zhis).map((r) => `${(ZHI.indexOf(r[0]) * 2 + 23) % 24}–${ZHI.indexOf(r[r.length - 1]) * 2 + 1}`); return xs.length ? `${xs.join('、')} 点` : ''; };
 
+/** 反过来：「13–15 点」是哪几个时辰（白天的）。 */
+export const zhisIn = (span = ''): string[] => { const [, a, b] = /(\d+)–(\d+) 点/.exec(span) ?? []; return a ? [...ZHI].filter((_, i) => i * 2 - 1 >= Number(a) && i * 2 + 1 <= Number(b)) : []; };
+
 /** 夜里 23 点到清早 5 点还醒着的（上夜班）：眼前到早上 7 点，盘上有大吉的说一句（N10-3）；没有给空。h 此刻几点，23 点起给明天那张盘。short：首屏那行只放得下短的。 */
 export const nightHours = (hours: Hour[], off: { has(zhi: string): boolean } | undefined, h: number, short = false): string => {
   if (h < 23 && h >= 5) return '';

@@ -11,7 +11,7 @@ import { isGift } from './gifts';
 import { isHeavy } from '../domain/qiuzhu';
 import type { Answer } from '../domain/after';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
-import { answerOf, dayKey, setAnswer, setTicked, ticked } from './homeLine';
+import { answerOf, dayKey, setAnswer, rawTicks, setTicked } from './homeLine';
 import { comingDates, readPicked, type Coming } from './picked';
 import { readRemind, saveRemind } from './remindStore';
 import { cleanShuns } from '../domain/shun';
@@ -177,7 +177,7 @@ const picked: Kind = {
       const x = own(info) ? info[`${e}|${d}`] : undefined;
       const { n, j } = (own(x) ? x : {}) as { n?: string; j?: string };
       const at = day.get(`${e}|${d}`);
-      const a = at && answerOf(at), p = at ? ticked(at) : [];
+      const a = at && answerOf(at), p = at ? rawTicks(at) : [];
       out.set(idOf('picked', e, d), { ...(n ? { n } : {}), ...(j ? { j } : {}), ...(a ? { a } : {}), ...(p.length ? { p } : {}) });
     }
     return out;
@@ -201,7 +201,7 @@ const picked: Kind = {
       const at = v === null ? undefined : day.get(parseId(id)!.path.join('|'));
       if (!at) return true;
       const { a, p = [] } = v as { a?: Answer; p?: string[] };
-      return (answerOf(at) === a || setAnswer(at, a!)) && (JSON.stringify(ticked(at)) === JSON.stringify(p) || setTicked(at, p));
+      return (answerOf(at) === a || setAnswer(at, a!)) && (JSON.stringify(rawTicks(at)) === JSON.stringify(p) || setTicked(at, p));
     });
   },
 };

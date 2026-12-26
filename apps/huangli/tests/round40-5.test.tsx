@@ -266,7 +266,7 @@ describe('32h 人在国外的，下次给家里打电话', () => {
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2027-01-12' } });
     fireEvent.click(screen.getByText('记下'));
     expect(text()).toMatch(/记下了，面试出结果 1月12日/);
-    expect(text()).toMatch(/除夕是 2月5日（周五）。国内零点，是这边除夕早上 8 点。给家里打个电话？放进手机日历，到点响/);
+    expect(text()).toMatch(/除夕是 2月5日（周五）。国内零点，是这边除夕早上 8 点。给家里打个电话？到时提醒我/);
     cleanup();
     go('Asia/Shanghai', '2027-01-06T10:05:00', ls);
     page();
