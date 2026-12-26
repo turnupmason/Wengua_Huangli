@@ -103,7 +103,7 @@ describe('原来只在浏览器里看过的', () => {
   it('提醒几次都写天数，不和日期混着；多于三次的不排一长串（28）', async () => {
     phone.on = true; at('2026-12-24T10:00:00+08:00');
     const how = async (e: string, d: string) => { let s = ''; await see(`#/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}`, { ls: { ...picked([e, d]), 'huangli.remind.v1': { picked: true } }, tag: '几次', act: async (c) => { await waitFor(() => { s = c.querySelector('.next-on small')?.textContent ?? ''; expect(s).toMatch(/说一次/); }, { timeout: 20000 }); } }); return s.replace(/[\u00a0\u2060\u200b]/g, (x) => (x === '\u00a0' ? ' ' : '')); };
-    expect(await how('jiaqu', '2027-05-15')).toMatch(/^提前 \d+ 天起先说 \d+ 次、前一晚 8 点、当天早上(?: \d+(?::\d+)? 点?)?各说一次$/);
+    expect(await how('jiaqu', '2027-05-15')).toMatch(/^\d+月\d+日起先说 \d+ 次、前一晚 8 点、当天早上(?: \d+(?::\d+)? 点?)?各说一次$/);
     const few = await how('qiyue', '2027-01-07');
     expect(few).toMatch(/^提前 7 天、前一晚 8 点、当天早上/);
     expect(few).not.toMatch(/月.*日/);

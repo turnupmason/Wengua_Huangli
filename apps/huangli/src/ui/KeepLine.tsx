@@ -42,7 +42,7 @@ export function KeepNote({ cal, under }: { under?: ReactNode; cal?: { auto?: boo
   return (<>
     {put}
     <div ref={box} className="keep-note no-print" role="note">
-      <p>{tidy(ios() ? 'iPhone 上 7 天没打开网页，这些可能会被清掉。' : 'Safari 里 7 天没打开这个网页，这些可能会被清掉。')}{tidy(!ios() ? '存一份在电脑里，随时拿回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。')}</p>
+      <p>{tidy(`${ios() ? 'iPhone 上 7 天没打开网页，这些可能会被清掉。' : 'Safari 里 7 天没打开这个网页，这些可能会被清掉。'}${!ios() ? '存一份在电脑里，随时拿回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。'}`) /* 两句一起排，头一句句尾不先折行（N16i-P2） */}</p>
       <div><a href="#/cunfen"><span>{ios() ? '怎么加到主屏幕' : '存一份'}<span className="go" aria-hidden="true"> ›</span></span></a>
         <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>
     </div>

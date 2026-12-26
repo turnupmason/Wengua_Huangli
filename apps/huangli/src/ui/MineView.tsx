@@ -7,7 +7,7 @@ import { nowClock } from '../domain/almanacShared';
 import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
 import { chainOf, finWord, giftHash, giftOf, memoDone, memoOf } from '../domain/after';
 import { joinLabel } from '../domain/products';
-import { dayOf, dropLabel, plus, yearOf } from '../domain/familyDays';
+import { dayOf, dropLabel, mdOf, plus, yearOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { moonDays } from '../domain/lunarNext';
 import { readDreams } from '../domain/myDreams';
@@ -19,7 +19,7 @@ import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { answerOf, DEBT, doneDates, dropHold, heldDates, nextDays, oweSay, owing, setAnswer, settle, useOpen, waiting, type LineItem } from '../services/homeLine';
+import { answerOf, DEBT, debtsOf, doneDates, dropHold, heldDates, lentOn, nextDays, oweSay, owing, paid, setAnswer, settle, useOpen, waiting, type LineItem } from '../services/homeLine';
 import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests, shopRows } from '../services/homePlan';
@@ -104,7 +104,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       <section className="remind-card">
         <h2>定好的日子</h2>
         {fin && <DoneEarly key={fin.key} item={fin} today={today} close={() => setFin(null)} />}
-        {debts.length > 0 && <ul className="home-rows">{debts.map((x) => <Debt key={x.date} x={x} today={today} />)}</ul>}
+        <Debts today={today} />
         {shops.length + picks.length + held.length ? (
           <ul className="home-rows">{shops.map((s) => (
             <li key={`店|${s.shop}`} className="mine-shop">
@@ -192,12 +192,27 @@ function CallRow({ today }: { today: string }) {
     {said && <p role="status"><small>{tidyUser(said)}</small></p>}</li>;
 }
 
+/** 借出去的钱：没还的一笔一行；还清的收在下面，写哪天借、哪天还清（32i-2）。刚点了「还了」的，那几行跟着摊开。 */
+function Debts({ today }: { today: string }) {
+  const xs = owing(), old = paid(), [on, setOn] = useState(false), md = (d: string) => yearOf(d, today) + mdOf(d);
+  if (!xs.length && !old.length) return null;
+  return <>
+    {xs.length > 0 && <ul className="home-rows">{xs.map((x) => <Debt key={`${x.date}|${x.from}|${x.who}|${x.n}`} x={x} today={today} paid={() => setOn(true)} />)}</ul>}
+    {old.length > 0 && <div className="home-acts"><button type="button" aria-expanded={on} onClick={() => setOn(!on)}>{`还清的 ${old.length} 笔`}</button></div>}
+    {on && old.length > 0 && <ul className="home-rows">{old.map((x, i) => <li key={i}><span><b>{tidyUser(oweSay({ who: x.who, n: x.all ?? x.n }) || '一笔')}</b><small>{tidy([lentOn(x) && `${md(lentOn(x))}借`, `${md(x.back!)}还清`].filter(Boolean).join('、'))}</small></span><span className="mine-acts"><button type="button" aria-label={`去掉还清的这一笔${x.who ? `，${x.who}` : ''}`} onClick={() => settle(x)}>去掉</button></span></li>)}</ul>}
+  </>;
+}
+/** 「办过的事」里借钱那一行：借给谁、多少、还清没有。没记的给空。 */
+const lentSay = (date: string, today: string) => debtsOf(date).map((x) => {
+  const md = (d: string) => yearOf(d, today) + mdOf(d), n = x.back ? x.all ?? x.n : x.n;
+  return `${x.who ? `借给${x.who}` : '借出去'}${n ? ` ${oweSay({ n })}` : ''}${x.back ? `，${md(x.back)}还清` : `，说好 ${md(x.date)}还`}`;
+}).join('；');
 /** 借出去还没还的一笔（N32-21）：还了点掉，没还的改个日子。 */
-function Debt({ x, today }: { x: KeptDate; today: string }) {
+function Debt({ x, today, paid }: { x: KeptDate; today: string; paid: () => void }) {
   const [on, setOn] = useState(false), who = oweSay(x), n = daysTo(x.date, today);
   return <li>
     <span><b>{tidyUser(`还没还的${who ? `：${who}` : '一笔'}`)}</b><small>{tidy(`说好 ${yearOf(x.date, today)}${rowDate(x.date)}，${n < 0 ? `过了 ${-n} 天` : leftDays(x.date, today)}`)}</small></span>
-    <span className="mine-acts"><button type="button" aria-label={`去掉这一笔，${x.who ?? ''}还了`} onClick={() => settle(x.date)}>还了</button><button type="button" aria-expanded={on} onClick={() => setOn(!on)}>改日子</button></span>
+    <span className="mine-acts"><button type="button" aria-label={`还清这一笔${x.who ? `，${x.who}` : ''}`} onClick={() => { if (settle(x, today)) paid(); }}>还了</button><button type="button" aria-expanded={on} onClick={() => setOn(!on)}>改日子</button></span>
     {on && <DebtAsk item={x} today={today} mine={() => setOn(false)} />}
   </li>;
 }
@@ -266,13 +281,13 @@ function DoneCard({ today }: { today: string }) {
       <ul className="home-rows">{run.n > 0 && run.last ? <li><a href={`#/today?d=${run.last}`}><b>出车</b><small>{tidy(`一共 ${run.n} 趟，最近 ${rowDate(run.last)}`)}</small></a></li> : wait && <li><a href="#/tixing?to=drive"><b>出车</b><small>{tidy(`从 ${rowDate(run.from ?? today)}记起，跑完一趟记一趟`)}</small></a></li>}{xs.slice(0, all ? undefined : 6).map((x) => (
         <li key={x.key} ref={x.key === jot ? box : undefined} className={x.sang ? 'is-sang' : undefined}>
           {/* 点开是这件事自己的单子，不再跳到那天的黄历（D-0047 第 132 条） */}
-          <a href={`#/today?d=${x.date}`} role="button" aria-expanded={sheet === x.key} onClick={(e) => { e.preventDefault(); setSheet(sheet === x.key ? '' : x.key); }}><b>{tidyUser(x.name)}<span aria-hidden="true"> {sheet === x.key ? '▴' : '▾'}</span></b><small>{tidy(`${yearOf(x.date, today)}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}`)}</small></a>
+          <a href={`#/today?d=${x.date}`} role="button" aria-expanded={sheet === x.key} onClick={(e) => { e.preventDefault(); setSheet(sheet === x.key ? '' : x.key); }}><b>{tidyUser(x.name)}<span aria-hidden="true"> {sheet === x.key ? '▴' : '▾'}</span></b><small>{tidy(`${yearOf(x.date, today)}${rowDate(x.date)}${x.how ? `，${x.how}` : ''}${x.event === 'jiechu' && lentSay(x.date, today) ? `，${lentSay(x.date, today)}` : ''}`)}</small></a>
           <span className="mine-acts"><button type="button" aria-label={dropLabel(x.name, x.date, today)} onClick={x.drop}>去掉</button></span>
           {sheet === x.key && <DoneSheet x={x} today={today} />}
           {x.name !== '请客' && giftOf(x.name, x.sang) && <a className="dj-inline" href={giftsOn(x.date) ? '#/renqing' : giftHash(x.name, x.date)}>{tidy(giftsOn(x.date) ? `随礼记了 ${giftsOn(x.date)} 位` : '谁随了多少，记一笔')}<span className="go" aria-hidden="true"> ›</span></a>}
           {!x.sang && /领证|婚|嫁/.test(x.name) && <Anniv name={x.name} date={x.date} mine />}
           {/* 签完当天没填付款、到期的，回头还能补记（r31-30-1） */}
-          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <div className="next-thing">{/* 占满一行，不和「去掉」挤成两栏（r06h-P1） */}<NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /></div> : <button type="button" className="dj-inline" style={{ justifySelf: 'start', paddingInline: 0 }} onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
+          {(ask === x.key || (x.event === 'kaoshi' && waiting(x, today)) || x.event !== 'kaoshi' /* 出成绩首页会问 */ && nextDays(x.name, x.event, today, x.date).length > 0 && daysTo(today, x.date) <= 60) && (ask === x.key || x.event === 'kaoshi' ? <div className="next-thing">{/* 占满一行，不和「去掉」挤成两栏（r06h-P1） */}<NextAsk name={x.name} event={x.event} date={x.date} at="done" today={today} again /></div> : <button type="button" className="dj-inline" style={{ justifySelf: 'start', paddingInline: 0 }} onClick={() => setAsk(x.key)}>{tidy(`记${nextDays(x.name, x.event, today, x.date).map((q) => q.what.replace(x.name, '')).join('、')}的日子`)}</button>)}
         </li>
       ))}</ul>
       {!all && xs.length > 6 && <div className="home-acts"><button type="button" onClick={() => setAll(true)}>{`看全部 ${xs.length} 件`}</button></div>}

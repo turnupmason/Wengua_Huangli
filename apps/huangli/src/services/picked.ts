@@ -117,7 +117,7 @@ export const daysTo = (date: string, today: string) => Math.round((Date.parse(da
  * 别处定下的日子（第十轮复测 y3-N9、z9-N9、p17-N1、p18-N2、p19-13）：日课单定稿的几天、做七排期。
  * 一张单子一组（group），再存一次整组换掉，空的就是删掉；sang：丧事，今日页、提醒用语素净；hash：点了去哪一页。
  */
-export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 自家开店那张：哪家店开业（抬头写的店名） */ shop?: string; /** 每月这一号都记（发工资、还款） */ every?: true; /** 借出去的：谁、多少元。只在「我的」里写，首页、锁屏不写（N32-21） */ who?: string; n?: number }
+export interface KeptDate { name: string; date: string; sang?: boolean; hash?: string; /** 日课单上定的时辰，提醒里照写 */ hour?: string; /** 自家开店那张：哪家店开业（抬头写的店名） */ shop?: string; /** 每月这一号都记（发工资、还款） */ every?: true; /** 借出去的：谁、多少元，哪天借的、哪天还清的。只在「我的」里写，首页、锁屏不写（N32-21） */ who?: string; n?: number; /** 还过一部分的，原来借了多少 */ all?: number; from?: string; back?: string }
 const KEPT = 'huangli.kept.v1';
 export function readKept(): Record<string, KeptDate[]> {
   try {
@@ -149,7 +149,7 @@ export function comingDates(today: string): Coming[] {
     const n = info[`${e}|${date}`]?.n, own = !!n && OWN[n] === e; // 以前记在「上任入职」「开业」下面的辞职、年后开工，照自己的叫法认
     return { key: `${e}|${date}`, name: calledAs(e, date), date, sang: isSang(label), hash: own ? `#/pick?e=${e}&n=${encodeURIComponent(n)}` : `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: own ? undefined : e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
   });
-  const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.map((k) => ({ k, shop: shopIn(xs, k), date: k.every ? monthly(k.date, today || nowClock().day) : k.date })).filter((x) => x.date >= today).map(({ k, shop, date }) => ({
+  const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.filter((k) => !k.back /* 还清的不再倒数，「我的」里另列 */).map((k) => ({ k, shop: shopIn(xs, k), date: k.every ? monthly(k.date, today || nowClock().day) : k.date })).filter((x) => x.date >= today).map(({ k, shop, date }) => ({
     key: `${g}|${k.name}|${k.date}`, name: !k.shop && keptEvent(k.name)?.id === 'kaiye' ? calledAs('kaiye', date) /* 单子没写抬头、选日子里写过店名的 */ : keptName(k.name, shop), date, sang: !!k.sang, hash: !k.every && /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${date}`, ...(k.every ? { every: true as const } : {}), ...(g.startsWith('pro:') && k.name.includes('：') ? { guest: true as const } : {}), ...(typeof k.hour === 'string' && k.hour ? { hour: k.hour } : {}),
     drop: () => void keepDates(g, (readKept()[g] ?? []).filter((x) => x.name !== k.name || x.date !== k.date)),
   })));

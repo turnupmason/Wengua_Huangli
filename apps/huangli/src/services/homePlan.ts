@@ -28,7 +28,7 @@ import { digest, homeNow, mineHours } from './digest';
 import { tripsOf } from './talk';
 import { driveDays, driveSays, goAt, ownTrip, readDrive, trips } from './drive';
 import { FAMILY_HASH, elderly, mournYear, readFamily, zhiOf, zuoqiDay } from './family';
-import type { Step } from '../domain/homeSay';
+import { HOMING, type Step } from '../domain/homeSay';
 import { answerOf, DEBT, doneDates, eventState, feastOf, FU_GAP, FU_LATER, fuSet, heldDates, isSmall, nextDays, nextSay, nextUp, openDates, owesGift, readAsk, ticked, type Soon } from './homeLine';
 import { familyGz, jiaDue, kidDays, kidMarks, loadStore, type Jia } from './jia';
 import { pickDefaults } from './pickArgs';
@@ -302,7 +302,7 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   if (!x.event && OWN_AT[x.name]) return dayHours([x.date]).then((h) => seasonHour({ hour: OWN_AT[x.name] } as Season, h[x.date]));
   if (!x.event || NO_HOUR.has(x.event) || x.name === '领证' || byCourt(x.event, x.name)) return '';
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
-  if (x.name === '返程' && !go) return ''; // 票上几点就是几点，不挑钟点；没填的首页问「几点出门」（r08h-5）
+  if ((x.name === '返程' || (x.event === 'chuxing' && HOMING.test(x.name))) && !go) return ''; // 票上几点就是几点，不挑钟点；没填的首页问「几点出门」（r08h-5）；回家一样，页上写着「不用看时辰」（L01i-5）
   // 日子已经定了：只说几点，不再说「都和新人相破」（r11e-1：订婚当天早上锁屏上响这一句）；定以前选日子页说过
   const say = go ? '' : await bestHour(x.event, x.name, x.date);
   if (say && x.date === nowClock().day && hourGone(say, nowClock().h)) return ''; // 钟点都过了就不说（r35e-2：夜里 21:40 人在车上，还叫他挑 15–17 点）
@@ -448,7 +448,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
   const call = r.fest || r.call ? callNext(today) : undefined;
   if (r.fest && call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   // 说好每周几给家里长辈打电话的，到点说一声，往后三回（08i-2）
-  const ta = r.fest ? closeTa() : null;
+  const ta = r.fest || r.call ? closeTa() : null;
   if (ta?.wd !== undefined && farElder(ta)) for (const n of [0, 7, 14]) { const d = plus(nextWd(today, ta.wd), n), t = talkAt(d); if (t && !yearEnd('', d)) out.push({ rank: 2, at: `${d}T${String(Math.ceil(t.at)).padStart(2, '0')}:00`, title: `给${ta.name}打电话，这会儿正好`, body: `${t.say}。`, hash: '#/today?ta=1' }); }
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它

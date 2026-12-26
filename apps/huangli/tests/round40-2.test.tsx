@@ -165,12 +165,14 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
       expect(t, e).not.toMatch(/今天理发：|1月2\d日（.）[^\n]*吉/);
     }
   });
-  it('往后半年的理发：都是周末、都是吉日、隔满三周，正月里没有', async () => {
+  it('往后半年的理发：每月都有一个，隔满三周；不是周末的写明下班后去，正月里的写明（N16h、N16i-1）', async () => {
     const { cutMonths, zhengSay } = await import('../src/services/goodDays'), { lunarMd, weekOf } = await import('../src/domain/familyDays');
     const xs = await cutMonths('2027-01-23', 5);
-    expect(xs.length).toBeGreaterThan(2);
+    expect(xs.map((x) => x.date.slice(0, 7))).toEqual(['2027-02', '2027-03', '2027-04', '2027-05', '2027-06']);
     xs.forEach((x, i) => {
-      expect(weekOf(x.date)).toMatch(/[六日]/); expect(lunarMd(x.date).m).not.toBe(1); expect(x.say).toMatch(/^周[六日] \d+–\d+ 点$/);
+      if (!x.why) { expect(weekOf(x.date)).toMatch(/[六日]/); expect(lunarMd(x.date).m).not.toBe(1); expect(x.say).toMatch(/^周[六日] \d+–\d+ 点$/); }
+      else if (/下班/.test(x.why)) expect(x.say).toMatch(/^周. (17–19|19–21) 点$/);
+      else expect(x.why).toMatch(/正月/);
       expect((Date.parse(x.date) - Date.parse(i ? xs[i - 1].date : '2027-01-23')) / 864e5).toBeGreaterThanOrEqual(21);
     });
     expect(await zhengSay('2027-02-14')).toMatch(/等出正月，3月21日（周日）/);

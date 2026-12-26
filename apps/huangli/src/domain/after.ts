@@ -33,7 +33,7 @@ export const memoEve = (s: string, bare = false): string => {
   // 「回国的日子，路上慢一点」：照那件事自己的前一晚说。先认这个，不然当天那句和「开学」一样的，会换成「书包、要交的东西」（08i-1）
   const it = /(?:^|是)([^，。]*)的日子，/.exec(s)?.[1], e = it ? errandOf(it) : undefined;
   if (e && s.includes(`，${e.day}`)) return s.replace(`，${e.day}`, bare ? '' : `，${e.eve}`);
-  return MEMO.reduce((t, [, , say, eve = say, day]) => (day ? t.replace(new RegExp(`(后天[^，。]*)，${eve.replace('今晚', '[今明]晚')}`), '$1').replace(`，${day}`, bare ? '' : `，${eve}`) : t), s);
+  return MEMO.reduce((t, [re, , say, eve = say, day]) => (day && new RegExp(re.source.replace(/[\^$]/g, '')).test(t) /* 「回家」和「开学」当天那句一样，不拿开学前一晚的顶上（L01i-4） */ ? t.replace(new RegExp(`(后天[^，。]*)，${eve.replace('今晚', '[今明]晚')}`), '$1').replace(`，${day}`, bare ? '' : `，${eve}`) : t), s);
 };
 /** 提前几天点开那天看的：还没到，不叫他「交好了勾一下」，写先备什么（34i-6）。 */
 export const memoAhead = (s: string): string => MEMO.reduce((t, [, , say, , day]) => (day ? t.replace(`，${day}`, `，${say}`) : t), s);

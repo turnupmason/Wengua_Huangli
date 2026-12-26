@@ -3,7 +3,7 @@
 /* 常看：在日期卡里、好时辰下面；标题一行，下面等宽格子，名字在上、等级在下（p31-8、p36-10） */
 .app .today-page .leaf .today-hero { display: block; margin: 0 0 10px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
 .app .today-page .leaf .today-hero:has(> .today-often-pick) { overflow: clip; }
-.app .today-page .leaf .today-hero > .today-often-head { display: flex; align-items: center; gap: 4px; margin: -6px 0 0; }
+.app .today-page .leaf .today-hero > .today-often-head { display: flex; align-items: center; gap: 4px; margin: -6px 0 0; } /* 标题和底下的框空开（L01i-P3、N32i-P3） */
 .app .today-page .leaf .today-hero > .today-often-head > p { flex: 1 1 auto; display: block; min-width: 0; margin: 0; padding: 8px 0; text-align: left; line-height: 1.4; }
 .app .today-page .leaf .today-hero > .today-often-head > p b { display: inline; text-align: left; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); }
 .app .today-page .leaf .today-hero > .today-often-head > p b > span { display: inline; }

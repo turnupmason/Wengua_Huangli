@@ -6,6 +6,7 @@ import type { IcsDay } from '../domain/ics';
 import { shareBase } from '../domain/shareBase';
 import { readAsk } from '../services/homeLine';
 import { nextWd } from '../services/meet';
+import { readRemind } from '../services/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { putTa, type Ta } from '../services/ta';
 import { CalendarButton } from './AddToCalendar';
@@ -27,7 +28,7 @@ export function CallWeek({ ta, today }: { ta: Ta; today: string }) {
       <label><b>每周几打？</b><select value={ta.wd ?? ''} onChange={(e) => { setErr(!putTa({ ...ta, wd: e.target.value === '' ? undefined : Number(e.target.value) })); setAgain(false); }}><option value="">不定</option>{WD.map((w, i) => <option key={w} value={(i + 1) % 7}>每{w}</option>)}</select></label>
       {err && <p role="alert">{tidy(NO_SAVE)}</p>}
       {day && <><p>{tidyUser(`下回 ${mdOf(day.date)}（${weekOf(day.date)}），${day.note}别的日子这里不提。`)}</p>
-        {hasNativeBridge() ? <div className="home-acts"><RemindMe kind="fest" how="到点说一声" /></div> : had ? <p>{tidy('已放进手机日历，每周响一回。')}<button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p>
+        {hasNativeBridge() ? <div className="home-acts"><RemindMe kind="call" day={readRemind().call ?? day.date} how="每周到点说一声" /></div> : had ? <p>{tidy('已放进手机日历，每周响一回。')}<button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p>
           : <div className="home-acts"><CalendarButton key={ta.wd} label="放进手机日历，每周响" name={day.title} days={() => [day]} /></div>}</>}
     </div>
   );

@@ -226,7 +226,7 @@ describe('N32-21 借出去的钱：谁、多少、哪天还', () => {
     expect(owing()).toMatchObject([{ date: '2027-02-20', who: '阿强', n: 12000 }]);
     cleanup();
     // 还了：收走，刚借出去那几天也不再问「说好哪天还」
-    expect(settle('2027-02-20')).toBe(true);
+    expect(settle(owing()[0])).toBe(true);
     expect([owing(), readKept().next ?? []]).toEqual([[], []]);
     expect(nextDays('借出钱款', 'jiechu', '2027-01-30')).toHaveLength(1);
     expect(lineItems('2027-01-06').filter((x) => x.ask === 'next')).toEqual([]);

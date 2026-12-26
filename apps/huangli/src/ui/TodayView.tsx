@@ -15,7 +15,8 @@ import { onDay, type DigestDay } from '../domain/digest';
 import { HUSH, isSecret } from '../domain/secret';
 import { avoidRow } from '../domain/drive';
 import { driveDay, everyDrive, goAt, trips, useDrive } from '../services/drive';
-import { dueOn, folkLow, isMemo, LITTLE, noJob, notMyZao, type Home } from '../domain/homeSay';
+import { errandOf } from '../domain/errand';
+import { dueOn, folkLow, isMemo, LITTLE, nightHome, noJob, notMyZao, type Home } from '../domain/homeSay';
 import { isEve, nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, hitsZhi, homeNow, noLittle } from '../services/digest';
@@ -711,8 +712,8 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const [askMe, setAskMe] = useState<boolean | undefined>(() => (lost && !/[?&]sx=/.test(location.hash) /* 日历里带着属相的，先照属相说，不急着摊开生日表 */) || undefined);
   const born = !!meBirth(jia) || askSide(jia) /* 生日填了、没说是哪一位的，原处先问一句（ForMe.tsx AskSide） */;
   const meHere = askMe || (born && !eve);
-  // 明天的事最上面那张已说，撕页里不再说第二遍
-  const home = ((h) => (eve ? { ...h, days: h.days.filter((x) => x.date !== tm) } : h))(homeNow(today));
+  // 明天的事最上面那张已说，撕页里不再说第二遍（明天考试的除外）
+  const home = ((h) => (eve ? nightHome(h, today) : h))(homeNow(today));
   // 「昨天搬家，顺利吗？」和「昨天问的那一课准不准」一天只问一句：先问事情，另一句明天再问
   const picOf = useRef<(look?: number) => Promise<File | null>>(undefined);
   const asking = line.some((x) => x.ask);
@@ -1079,7 +1080,9 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   const x = talk?.d === tm ? talk : undefined;
   if (!f || !x) return [f, setTalk, slow ? head : ''] as const; // 没算好先空着，不先出半句再补全（r32h）；四秒还没到的先写周几
   // 家里的事说整句，别的用小组件明天那行大字
-  const own = !!x.own, t = onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))((homeNow(today).days.some((v) => v.date === today) ? x.say : x.say.replace(/^今天有件你记下的事，/, '') /* 顶上那行刚说「明天有件你记下的事」（10i-2） */).replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天');
+  // 晚上说明天：换成今晚能动手备的（「车票、证件、充电器今晚装好」）；考试的撕页里已经说了（L01i-4）
+  const due = dueOn(homeNow(today), tm), e = due?.event && due.event !== 'kaoshi' && !due.guest ? errandOf(due.name, due.event, due.sang) : undefined, tonight = (v: string) => (e && eve ? v.replace(e.day, e.eve) : v);
+  const own = !!x.own, t = tonight(onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))((homeNow(today).days.some((v) => v.date === today) ? x.say : x.say.replace(/^今天有件你记下的事，/, '') /* 顶上那行刚说「明天有件你记下的事」（10i-2） */).replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天'));
   // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天要备拜神（L04-B）：九点前上面那行（ShenLine）说，九点后它不出，由这里说
   const bai = /(初一|十五)$/.exec(f.lunarLabel)?.[1];
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）

@@ -66,8 +66,8 @@ describe('人情账（N32）', () => {
   });
   it('页面打得开', async () => { at('2027-02-06'); expect(await face('#/renqing', { tag: 'gift' })).toMatch(/人情账/); });
 });
-it('还钱当天首页就问，不用等第二天（N32）', async () => {
-  at('2027-01-20');
+it('还钱当天晚上首页就问，不用等第二天；白天不问（32i-6）（N32）', async () => {
+  at('2027-01-20', '19:00');
   localStorage.setItem('huangli.kept.v1', JSON.stringify({ next: [{ name: '对方还钱', date: '2027-01-20', hash: '#/today?d=2027-01-20' }] }));
   const { lineItems } = await import('../src/services/homeLine');
   const xs = lineItems('2027-01-20');

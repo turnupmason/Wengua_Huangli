@@ -51,7 +51,8 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-steps li:has(> a:first-child) { padding-block: 0; } /* 链接自己就 44 高，不再垫上下（39i-排1） */
 .next-few { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
 .next-steps li > span { display: grid; flex: 1 1 7.5em; min-width: 0; } /* 左边不到十来个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
-.next-steps li > :not(:first-child):is(time, a, button) { margin-left: auto; white-space: nowrap; } /* 折到下一行的也靠右，和上下几行对齐 */
+.next-steps li > :not(:first-child):is(time, a, button) { margin-left: auto; }
+.next-steps li > :not(:first-child):is(a, button) { white-space: nowrap; } /* 日子不锁：「1月23日（周六），更好的 1月29日」320 宽超大字一行放不下，锁着会把整张卡撑出屏幕 */ /* 折到下一行的也靠右，和上下几行对齐 */
 .next-steps li > span ~ a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽；一行头一个就是链接的（往后几天、接下来有哪件）和标题左对齐 */
 .next-steps li > :is(.home-acts, .home-form, p) { flex: 1 0 100%; box-sizing: border-box; margin-block: 6px; }
 .next-steps .is-done b { color: var(--mo-3); font-weight: 400; }
@@ -64,6 +65,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-more { display: grid; gap: 14px; margin: 0; list-style: none; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); }
 .app .next-more > .next-thing { gap: 0; }
 .app .next-more > .next-thing > .is-quiet { justify-self: start; text-align: left; }
+.app .next-more > li > p { margin-block: 0; } /* 答完只剩一句的，上下不空一大截（N32i-P4） */
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
