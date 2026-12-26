@@ -179,6 +179,8 @@ function headLine(text: string): ReactNode[] {
   }));
 }
 /** b0、a0：这一段前后的那个字（加粗里头的一段才有）；没有就是一行的开头、结尾。 */
+export const LABS = /^(?:【[^【】]{1,4}】)+(?=.)/;
+export const Labs = ({ s }: { s: string }) => <>{s.slice(1, -1).split('】【').map((t) => <small key={t} className="dj-lab">{t}</small>)}</>;
 function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''): ReactNode {
   const out: ReactNode[] = [];
   // 第三十批：『…』里是原书的字句，换个颜色，和白话分得开；前面紧挨的开括号、后面紧跟的标点带在一起（隔着标签的话标点收不了，iPhone 还会把「。」单折到下一行）。表格格子里的 <br> 是换行，不照字面印出来
@@ -196,8 +198,8 @@ function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''
   };
   // 整块的东西（加粗、原句、代码、链接）打头是开括号、前面是字的：补的半格放在块外面、粘在前一个字上，块里就当前面已经是括号，不再补。返回块前面那个字
   // 打头的「【病机】【时令】」是整理时分的类：放成句首小签，和正文分开（2026-12-25 视觉总监 30）
-  const tags = b0 === undefined ? /^(?:【[^【】]{1,4}】)+(?=.)/.exec(text)?.[0] : undefined;
-  if (tags) { out.push(<Fragment key="tags">{tags.slice(1, -1).split('】【').map((t) => <small key={t} className="dj-lab">{t}</small>)}</Fragment>); re.lastIndex = last = tags.length; }
+  const tags = b0 === undefined ? LABS.exec(text)?.[0] : undefined;
+  if (tags) { out.push(<Labs key="tags" s={tags} />); re.lastIndex = last = tags.length; }
   const lead = (s: string, i: number) => { const p = before(i); if (p === undefined || !SQ_OPEN.includes(s[0]) || nearSq(p)) return p; glue(out, <span key={`zh${k}`} className="zw zh" />, k); return '（'; };
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m[5] !== undefined && /[*\w]/.test(text[m.index - 1] ?? '')) { re.lastIndex = m.index + 1; continue; } // 「3*4*5」不是斜体

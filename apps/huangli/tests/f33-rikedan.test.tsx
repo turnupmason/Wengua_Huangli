@@ -94,3 +94,18 @@ describe('免费走到定稿', () => {
     expect(flat(p.el.querySelector('.pro-page'))).not.toMatch(/免费试/);
   });
 });
+
+describe('免费版的日课单', () => {
+  const after = async (jiaqu: object | undefined, tag: string) => {
+    const c = base('marriage', ['nacai', 'anchuang', 'jiaqu'], { from: '2027-01', months: 6, couple: { bride: '子', groom: '戌', groomGz: '戊戌', brideGz: '庚子' }, choices: { nacai: { date: '2026-12-30', hour: '巳时' }, anchuang: { date: '2027-01-14', hour: '戌时' }, ...(jiaqu ? { jiaqu } : {}) } });
+    return flat((await open(c, tag, false, settle)).el);
+  };
+  it('别的几件都定了，不再叫人「先把那件定下来」；还有没定的才叫', async () => {
+    const all = await after({ date: '2027-01-23', hour: '' }, '免费都定了');
+    expect(all).toContain('单看它最好的那天，次序会反');
+    expect(all).not.toContain('先把那件定下来');
+    const some = await after(undefined, '免费还有没定的');
+    expect(some).not.toContain('单看它最好的那天');
+    expect(some).toContain('先把那件定下来');
+  });
+});

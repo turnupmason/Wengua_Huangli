@@ -190,7 +190,7 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 /* 一格几百字的拆成一条条：每条自成一块，条与条之间空一点；差一两个字宽就排得下的表，最窄栏宽放开 */
 .dj-line { display: block; }
 /* 句首的分类（病机、藏象）是小签；段尾的繁体原句另起一行、颜色浅一档，和白话分得开 */
-.dj-md .dj-lab { display: inline-block; margin-inline-end: 6px; padding: 0 6px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--mo-2); font: var(--fs-xs)/1.6 var(--sn); }
+:is(.dj-md, .dj-peek) .dj-lab { display: inline-block; margin-inline-end: 6px; padding: 0 6px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--mo-2); font: var(--fs-xs)/1.6 var(--sn); }
 .dj-md .dj-yuan.is-line { display: block; margin-top: 2px; font-size: var(--fs-md); line-height: 1.6; }
 .dj-md td .dj-yuan.is-line { display: inline; }
 .dj-day-name { display: block; }

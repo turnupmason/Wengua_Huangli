@@ -10,7 +10,7 @@ import { looksMember } from '../../services/entitlement';
 import { deviceTimeZone } from '../../services/deviceZone';
 import { fetchDianjiDoc, fetchDianjiHead,   searchDianji } from '../../services/knowledge';
 import { AlmanacLock, useRemote } from '../shell';
-import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
+import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
@@ -47,7 +47,7 @@ export const lineOf = (text: string, terms: string[]): number | null => { const 
 /** 要会员的篇目：先露开头几行，越往下越淡，下面接着是开通。 */
 function Peek({ path }: { path: string }) {
   const { data } = useRemote(`head:${path}`, () => fetchDianjiHead(path));
-  return data?.path === path && data.text ? <div className="dj-peek">{data.text.split('\n').map((t, i) => <p key={i}>{tidyBook(t.replace(/[*`]/g, ''))}</p>)}</div> : null;
+  return data?.path === path && data.text ? <div className="dj-peek">{data.text.split('\n').map((x, i) => { const t = x.replace(/[*`]/g, ''), l = LABS.exec(t)?.[0] ?? ''; return <p key={i}>{l && <Labs s={l} />}{tidyBook(t.slice(l.length))}</p>; })}</div> : null;
 }
 function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?: ReactNode; cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const from = useCameFrom(ctx.from);
