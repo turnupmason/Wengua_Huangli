@@ -1,7 +1,7 @@
 /** 典籍里点进去的几页：一本书、全文检索、节日的原话。首页用不到，另成一包（正文排版、检索词表都在这边）。 */
 import { Gate, H1,  type Ctx } from './ToolPage';
 import { TOOLS } from './toolList';
-import { tidy, tidyBook, tidyUser, squeeze, withGo } from '../tidy';
+import { tidyUserWords, tidy, tidyBook, tidyUser, squeeze, withGo } from '../tidy';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
 import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess,  inSection, isTrialDoc, ORIGINAL_BOOKS,  whiteOnly,    searchHints, searchNotes, suggestLead, type DianjiBook,  type DianjiSearch } from '../../domain/dianji';
@@ -178,7 +178,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       )}
       {d && (
         <article className="pro-card dj-reader" aria-label="全文">
-          <h2 tabIndex={-1}>{b.docs[at]?.title}</h2>
+          <h2 tabIndex={-1}>{tidyUserWords(b.docs[at]?.title ?? '')}</h2>
           {!q.get('l') && !q.get('s') && !terms.length && <Resume book={b.id} path={d} />}
           <Reader cite={(h) => citeOf(b, b.docs[at]?.title ?? '', h)} back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} under={ri && jp.loading ? 'wait' : jp.data ? <p className="alm-state" role="note">{tidy(jp.data)}</p> : null} />
           {(prev || next) && (

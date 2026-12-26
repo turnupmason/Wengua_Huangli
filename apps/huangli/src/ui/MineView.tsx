@@ -117,7 +117,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
             </li>
           ))}{picks.filter((x) => !inShop.has(x.key)).map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
-              <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{`${yearOf(x.date, today)}${rowDate(x.date)}`}</small><small>{/* 还有几天单占一行：明年的日子长，排一行把按钮挤到下面去（34i-8） */}{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidyUser(`${yearOf(x.date, today)}${rowDate(x.date)}`)}</small><small>{/* 还有几天单占一行：明年的日子长，排一行把按钮挤到下面去（34i-8） */}{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small></a>
               {acts(x)}
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}

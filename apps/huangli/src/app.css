@@ -393,7 +393,7 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 .leaf-sum small { font: var(--fs-sm)/1.6 var(--sn); } /* 小字说明用黑体：宋体不小于 15 */
 .alm-duizhao details > .alm-why-note { font: var(--fs-md)/1.6 var(--sn); }
 .alm-pagehead h1 { margin: 2px 0 0; font: 600 var(--fs-2xl)/1.2 var(--hd); letter-spacing: 0.08em; color: var(--mo); }
-.dj-book .pro-card > h2 { margin: 0 0 8px; font: 600 var(--fs-xl) var(--hd); letter-spacing: 0.04em; }
+.dj-book .pro-card > h2 { margin: 0 0 8px; font: 600 var(--fs-xl)/1.4 var(--hd); letter-spacing: 0.04em; }
 /* L-21：日期框旁「今天」不把一行挤成两行 */
 .today-nav .today-date { flex: 1 1 8em; }
 .today-nav .today-date span span { white-space: nowrap; }
