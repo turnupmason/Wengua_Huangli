@@ -13,7 +13,7 @@ import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
 import { Bits, tidy, toldAs } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
-import { bornSum, SetPick, inRange, qmTables } from '../toolBase';
+import { cnDate, bornSum, SetPick, inRange, qmTables } from '../toolBase';
 import './Qiming.css';
 import { DateBox } from '../../DateBox';
 
