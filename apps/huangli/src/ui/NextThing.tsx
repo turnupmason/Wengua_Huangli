@@ -2,7 +2,7 @@
  * 办完一件，接下一件（D-0040 第二节第 3 条）：要准备的事、后面跟着的几件、办完第二天问一句。全部免费，按需加载。
  * NextThing 放在「就定这天」下面；LineMore 是首页倒数那一行点开看到的；DoneEarly 是「已经办完了」，Born 是「已经生了」，QuickFamily 是「顺手记一个」。
  */
-import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { bornOn, jiaNames, askSide, kidMarks, loadStore, meBirth, useJia, wedSide } from '../services/jia';
 import { ANNIV, asks, askSay, CAR, chainOf, doneOnce, doneSay, finWord, giftHash, giftOf, isCare, memoDone, memoOf, SCHOOL, scoreOf, TEMPLE, VAX, type Chain } from '../domain/after';
 import { nowClock, workOffset, type EventId } from '../domain/almanacShared';
@@ -21,11 +21,11 @@ import { isFish, lastNote, SEEN } from '../services/doneNote';
 import { sendWords } from '../domain/shareDelivery';
 import { currentLang } from '../domain/fanti';
 import { shareHref } from '../domain/shareLink';
-import { byWho, known, PAIR, sentBy, sentTicks, tagOf, tickHash, whoDid } from '../domain/tickLink';
+import { byWho, heard, known, later, PAIR, sentBy, sentOn, sentTicks, spent, tagOf, tickHash, whoDid, whoOff } from '../domain/tickLink';
 import { Makeup, SeenNote } from './DoneSheet';
 import { prepOf, stageAt, stagesOf, stepsAhead, stepsOf, type Prep } from '../domain/nextThing';
 import { NAME_MAX, addFamily, cleanName, readFamily } from '../services/family';
-import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, sameDebt, owing, examRun, runOfScore, scoreDay, useOpen, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isOver, isScoreDue, graded, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, setTicksLost, rawTicks, ticked, ticksLost, twice, type Held, type LineItem, waiting, dayKey, isOut, NO_TERM, outKey, termKey, termOf } from '../services/homeLine';
+import { AFTER_EVT, answerOf, askItem, askList, calFrom, clearOld, DEBT, doneDates, settle, sameDebt, owing, examRun, runOfScore, scoreDay, useOpen, fixDay, isSmall, moreAfter, oldDay, openDates, dropHold, heldDates, holdLater, isOver, isScoreDue, graded, markDone, putAsk, readAsk, redoTicks, RESULT, sawTwice, setAnswer, setTicked, setTicksLost, moreBack, setOff, rawOff, rawTicks, ticked, ticksLost, twice, type Held, type LineItem, waiting, dayKey, isOut, NO_TERM, outKey, termKey, termOf } from '../services/homeLine';
 import { chongSay, deathDay, familyIcs, hourLine, hourSay, nextSangSay, OWN_AT } from '../services/homePlan';
 import { anyOn } from '../domain/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -79,7 +79,8 @@ export function PrepList({ name, event, date, today, brief, onTick, back, lost }
   const p = prepOf(name, event);
   const [done, setDone] = useState(() => ticked({ name, date }));
   const [told, setTold] = useState(''), [jia, save] = useJia(), [gone, setGone] = useState(() => lost || ticksLost({ name, date })), [side, putSide] = useState(() => readAsk()[SIDE] as '男' | '女' | undefined);
-  const n = daysTo(date, today);
+  const n = daysTo(date, today), [from] = useState(done);
+  useLayoutEffect(() => { if (gone && !lost && !brief && !back && event && takeSent(name, event, date)) { setDone(ticked({ name, date })); setGone(false); } }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在点开那一下
   const here = p && (stageAt(p, n) ?? stagesOf(p)[0]); // 还早的，点开也看得到头一段要备什么（r11f-4）
   if (!p || (brief && !here) || (n === 0 && nowClock().h >= 18) /* 当天晚上，该办的早办了（r24d-4） */) return null;
   if (n === 0) p.eve = p.eve.filter((t) => !/早点睡|早点休息/.test(t)); // 当天早上不说早点睡（N29d-3）
@@ -87,18 +88,24 @@ export function PrepList({ name, event, date, today, brief, onTick, back, lost }
   // 两个人的单子，每样记上是谁、哪天勾的（r12k-1）
   const both = !!event && PAIR.has(event), me = both ? wedSide(jia) ?? side : undefined;
   // 婚礼、订婚：勾好的能发给另一半，点开合到那边（r12i）
-  const pair = !brief && !back && both, all = stagesOf(p).flatMap(([, xs]) => xs), mine = all.filter((t) => done.includes(t)), came = both ? sentTicks(event, date, all) : [], got = pair ? came.filter((t) => !done.includes(t)) : [];
-  const left = all.filter((t) => !done.includes(t)), own = new Map(both ? rawTicks({ name, date }).map((x) => ((t, b = '') => [t, /^\d/.test(b) ? tagOf(me, b) : b] as const)(...(x.split('\t') as [string, string?]))) : []);
+  const pair = !brief && !back && both, all = stagesOf(p).flatMap(([, xs]) => xs), mine = all.filter((t) => done.includes(t)), came = both ? sentTicks(event, date, all) : [], tag = (x: string) => ((t, b = '') => [t, /^\d/.test(b) ? tagOf(me, b) : b] as const)(...(x.split('\t') as [string, string?])), offs = new Map(both ? rawOff({ name, date }).map(tag) : []);
+  const got = pair ? came.filter((t) => !done.includes(t) && !(offs.has(t) && spent(sentBy(t), offs.get(t), me))) : [];
+  const left = all.filter((t) => !done.includes(t)), own = new Map(both ? rawTicks({ name, date }).map(tag) : []);
   const by = (t: string) => { const b = own.get(t); return known(b) || !came.includes(t) ? b : sentBy(t); };
-  const put = (next: string[]) => { setTicked({ name, date }, next.map((t) => (both ? `${t}\t${done.includes(t) || got.includes(t) ? by(t) ?? '?' : tagOf(me, today)}` : t))); setDone(next); onTick?.(); };
+  // 对方取消了、我这边还勾着的：先问一句，两边说的才对得上（r12l-1）；我这边后来又勾过的不问
+  const drop = pair ? sentTicks(event, date, all, 'off').filter((t) => done.includes(t) && !later(by(t), sentBy(t, 'off'))) : [], wait = got.length + drop.length > 0;
+  const put = (next: string[], offBy = (_: string): string | undefined => tagOf(me, today)) => { if (both) setOff({ name, date }, all.filter((t) => !next.includes(t) && (done.includes(t) || offs.has(t))).map((t) => `${t}\t${done.includes(t) ? offBy(t) : offs.get(t)}`)); setTicked({ name, date }, next.map((t) => (both ? `${t}\t${done.includes(t) || got.includes(t) ? by(t) ?? '?' : tagOf(me, today)}` : t))); heard(all.filter((t) => next.includes(t) !== done.includes(t))); setDone(next); onTick?.(); };
   const flip = (t: string) => put(done.includes(t) ? done.filter((x) => x !== t) : [...done, t]);
+  const answer = (yes: boolean) => { if (yes) put(done.filter((t) => !drop.includes(t)), (t) => sentBy(t, 'off')); else { const t = new Set(drop); setTicked({ name, date }, done.map((x) => `${x}\t${t.has(x) ? tagOf(me, today) : by(x) ?? '?'}`)); heard(drop); setDone([...done]); } };
   const setSide = (s: '男' | '女') => { if (jia.engaged && askSide(jia)) save({ ...jia, self: s }); putAsk(SIDE, s); putSide(s); };
   const found = () => { setTicksLost({ name, date }, false); setGone(false); };
   // 两个人一起勾：还差几样、先办哪样，写在单子上头，也写进发过去的话里（r12j-3、r12j-6）
   const rest = !left.length ? '都勾好了' : `还差 ${left.length} 样${n > 1 ? `，最急的是${left[0].split(/[，：；]/)[0]}` : ''}`;
   const bits = useRemote<Record<string, string>>(pair && n >= 0 ? `tickbits:${event}|${date}|${name}|${localStorage.getItem('huangli.jia.v2')}` : null, () => import('../services/calBits').then((m) => m.tickBits(event!, date, name))).data ?? {};
   // 和分享那天同一种短网址
-  const link = () => { const q = new URLSearchParams(tickHash(event!, date, mine, by, me).split('?')[1]); if (!mine.length) q.delete('tk'); for (const [k, v] of Object.entries(bits)) q.set(k, v); return shareHref(shareBase(), event!, date, q, currentLang() === 'fan'); };
+  const link = () => { const q = new URLSearchParams(tickHash(event!, date, mine, by, me, all.filter((t) => offs.has(t) && !done.includes(t)), (t) => offs.get(t)).split('?')[1]); for (const [k, v] of Object.entries(bits)) q.set(k, v); return shareHref(shareBase(), event!, date, q, currentLang() === 'fan'); };
+  // 首页只列眼下这一段；都勾完了接着给下一段，刚勾完的那段还在上面，点错了改得回来（r12l-6）
+  const ahead = stagesOf(p).slice(brief ? stagesOf(p).findIndex(([h]) => h === here![0]) : 0), open = (xs: string[]) => ahead.findIndex(([, v]) => v.some((t) => !xs.includes(t))), upTo = open(done), at0 = open(from), soon = ahead.slice(at0 < 0 ? -1 : upTo < 0 ? at0 : Math.min(at0, upTo), upTo < 0 ? undefined : upTo + 1);
   const two = [['提前几天备好', p.week], [n === 0 ? '出门前看一眼' : '前一晚', p.eve]] as const;
   // 已经过了那个时候的写「尽快办」（p16-L4：还剩 31 天，写着「提前一个半月」）
   const late = ([h, xs, at]: ReturnType<typeof stagesOf>[number]) => [/^提前/.test(h) && n < at - 7 ? '尽快办' : h, xs] as const;
@@ -106,24 +113,38 @@ export function PrepList({ name, event, date, today, brief, onTick, back, lost }
   const far = n > 7 ? stagesOf(p).slice(0, -2).map(late).reduce<(readonly [string, readonly string[]])[]>((a, [h, xs]) => (a.at(-1)?.[0] === h ? [...a.slice(0, -1), [h, [...a.at(-1)![1], ...xs]]] : [...a, [h, xs]]), []) : [];
   return (
     <>{!brief && redo && <p role="status">{tidy(`从 ${dayOf(redo[0], today)} 改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
-    {got.length > 0 && <><p role="status">{tidy(sentSay(got, by, me))}</p><div className="home-acts"><button type="button" onClick={() => { put([...done, ...got]); found(); }}>我这边也勾上</button></div></>}
-    {pair && !got.length /* 刚发来的先合上，再说还差哪样（r12k-3） */ && <><p>{tidy(gone ? `勾过的不在这里，点开聊天里最近那条单子就回来。${mine.length ? `这里勾好了 ${mine.length} 样。` : ''}` : `两个人一起勾，TA 点开就合到一起：${mine.length ? `勾好 ${mine.length} 样，` : ''}${rest}。`)}</p><div className="home-acts">{gone && <button type="button" onClick={found}>没勾过</button>}{(!gone || mine.length > 0) && <button type="button" onClick={() => { const q = { e: event!, d: date, ...bits }, t = bits.v ? toldOf(String(new URLSearchParams(q))) : null; void sendWords(`${name} ${when(date, today)}。${t ? `${toldSay(t)}。` : ''}\n要准备的，${mine.length ? `${whoDid(mine, by, '我', me)}。` : '我们俩一起勾。'}${gone ? '' : `${rest}。`}\n点开能合到你那边的单子上：\n${link()}`).then((s) => setTold(s.replace(/^(已复制[^：]*)：「[^]*$/, '$1。') /* 网址长，抄好了的不在页上再写一遍 */)); }}>{withGo(mine.length ? `把勾好的 ${mine.length} 样发给 TA` : '发给 TA')}</button>}</div>{told && <p role="status" style={{ overflowWrap: 'anywhere' }}><small>{tidy(told)}</small></p>}</>}
-    {pair && !me && mine.some((t) => /^\d/.test(by(t) ?? '')) && <><p>{tidy('你是哪一位？写上是谁勾的，两个人都看得清。')}</p><div className="home-acts">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => setSide(s)}>{`我是${s === '男' ? '新郎' : '新娘'}`}</button>)}</div></>}
+    {got.length > 0 && <><Lines s={sentSay(got, by, me)} /><div className="home-acts"><button type="button" onClick={() => { put([...done, ...got]); found(); }}>我这边也勾上</button></div></>}
+    {drop.length > 0 && <><Lines s={whoOff(drop, (t) => sentBy(t, 'off'), me)} /><div className="home-acts"><button type="button" onClick={() => answer(true)}>我这边也取消</button><button type="button" className="is-quiet" onClick={() => answer(false)}>还留着</button></div></>}
+    {pair && !wait /* 刚发来的先合上，再说还差哪样（r12k-3） */ && <p className="next-sent">{tidy(gone ? `勾过的不在这里，点开聊天里最近那条单子就回来。${mine.length ? `这里勾好了 ${mine.length} 样。` : ''}` : `两个人一起勾，TA 点开就合到一起：${mine.length ? `勾好 ${mine.length} 样，` : ''}${rest}。`)}</p>}
+    {pair && !me && [...mine.map(by), ...offs.values()].some((b) => /^\d/.test(b ?? '')) /* 先问再发：先发了，那几样就一直没写是谁勾的（r12l-2） */ && <><p>{tidy('你是哪一位？写上是谁勾的，两个人都看得清。')}</p><div className="home-acts">{(['男', '女'] as const).map((s) => <button key={s} type="button" onClick={() => setSide(s)}>{`我是${s === '男' ? '新郎' : '新娘'}`}</button>)}</div></>}
+    {pair && !wait && <><div className="home-acts">{gone && <button type="button" onClick={found}>没勾过</button>}{(!gone || mine.length > 0) && <button type="button" onClick={() => { const q = { e: event!, d: date, ...bits }, t = bits.v ? toldOf(String(new URLSearchParams(q))) : null; void sendWords(`${name} ${when(date, today)}。${t ? `${toldSay(t)}。` : ''}\n要准备的，${mine.length ? whoDid(mine, by, '我', me) : '我们俩一起勾。'}${gone ? '' : `${/\n/.test(whoDid(mine, by, '我', me)) ? '\n' : ''}${rest}。`}\n点开能合到你那边的单子上：\n${link()}`).then((s) => setTold(s.replace(/^(已复制[^：]*)：「[^]*$/, '$1。') /* 网址长，抄好了的不在页上再写一遍 */)); }}>{withGo(mine.length ? `把勾好的 ${mine.length} 样发给 TA` : '发给 TA')}</button>}</div>{told && <p role="status" style={{ overflowWrap: 'anywhere' }}><small>{tidy(told)}</small></p>}</>}
     {last && <p>{tidyUser(`上回 ${mdOf(last.x.date)}：${last.t.replace(/[。，]$/, '')}。`)}</p>}
     <div className="next-prep">
-      {(back ? backPlan(p, date, today) : n <= 1 ? [two[1], two[0]] : brief && n > 7 ? [late(here!)] : [...far, ...two]).map(([h, xs], i) => (
-        <div key={i}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}{((w) => w && <>{' '}<small className="next-who">{tidy(w)}</small></>)(pair && done.includes(t) && byWho(by(t), me, mdOf))}</span></label>)}</div>
+      {(back ? backPlan(p, date, today) : n <= 1 ? [two[1], two[0]] : brief && n > 7 ? soon.map(late) : [...far, ...two]).map(([h, xs], i) => (
+        <div key={i}><h3>{h}</h3>{xs.map((t) => <label key={t}><input type="checkbox" checked={done.includes(t)} onChange={() => flip(t)} /><span>{tidy(t)}{((w) => w && <small className="next-who">{tidy(w)}</small>)(both && !back && done.includes(t) && byWho(by(t), me, mdOf))}</span></label>)}</div>
       ))}
     </div></>
   );
 }
 
 const SIDE = '新人'; // 拿手机的是新郎还是新娘：没填「我家」的，单子上答过的记在这儿
-const sentSay = (xs: string[], by: (t: string) => string | undefined, me?: '男' | '女') => `${whoDid(xs, by, '你', me).replace(/^勾/, '发来的单子上，勾')}。`;
-/** 对方发来的单子，这边还没定的：先看得到勾好了哪几样（r12j-3：原来点了「就定这天」才有）。 */
-export function SentTicks({ name, event, date }: { name: string; event: EventId; date: string }) {
-  const [jia] = useJia(), p = prepOf(name, event), xs = p ? sentTicks(event, date, stagesOf(p).flatMap(([, v]) => v)) : [];
-  return xs.length ? <p>{tidy(sentSay(xs, sentBy, wedSide(jia)))}</p> : null;
+const sentSay = (xs: string[], by: (t: string) => string | undefined, me?: '男' | '女') => whoDid(xs, by, '你', me).replace(/^勾/, '发来的单子上，勾');
+/** 一人一行（r12l-P2）。 */
+const Lines = ({ s }: { s: string }) => <p role="status" className="next-sent">{s.split('\n').map((x, i) => <Fragment key={i}>{i > 0 && <br />}{tidy(x)}</Fragment>)}</p>;
+const allOf = (name: string, event: EventId) => ((p) => (p ? stagesOf(p).flatMap(([, v]) => v) : []))(prepOf(name, event));
+/** 对方发来的单子，这边还没定的：先看得到勾好了哪几样（r12j-3：原来点了「就定这天」才有）。top：抬头底下先说一句有几样（r12l-4）。 */
+export function SentTicks({ name, event, date, top }: { name: string; event: EventId; date: string; top?: boolean }) {
+  const [jia] = useJia(), all = allOf(name, event), xs = sentTicks(event, date, all);
+  if (top) return all.length && PAIR.has(event) && sentOn(event, date) ? <p>{tidy(xs.length ? `要准备的单子勾好 ${xs.length} 样，还差 ${all.length - xs.length} 样。` : `要准备的单子有 ${all.length} 样，还没勾。`)}</p> : null;
+  return xs.length ? <Lines s={sentSay(xs, sentBy, wedSide(jia))} /> : null;
+}
+/** 这边一样都没勾的（头一回点开、被清掉了）：就定的时候把发来的直接带上，不用再点一次（r12l-4）。 */
+export function takeSent(name: string, event: EventId, date: string): number {
+  const x = { name, date }, all = allOf(name, event), xs = PAIR.has(event) && !ticked(x).length ? sentTicks(event, date, all) : [];
+  if (!xs.length) return 0;
+  setTicked(x, xs.map((t) => `${t}\t${sentBy(t) ?? '?'}`)); setOff(x, sentTicks(event, date, all, 'off').map((t) => `${t}\t${sentBy(t, 'off') ?? '?'}`));
+  setTicksLost(x, false); heard(all);
+  return xs.length;
 }
 
 const NO_WED = 'nowed';
@@ -838,7 +859,7 @@ export function CalMine({ c, today, plain }: { c: CalBack; today: string; plain?
 export function CalMemo({ c, name, date, today, back }: { c: CalBack; name: string; date: string; today: string; back?: () => void }) {
   const n = daysTo(date, today), own = dayFrom(name, date, c.s, /[?&]yr=1/.test(location.hash)), s = calNow(c, today)[1];
   const put = () => keepDates('next', [...(readKept().next ?? []).filter((k) => fresh(k, today)), { name, date, hash: `#/today?d=${date}` }]);
-  const keep = () => { back?.(); if (own) addFamily([own]); else put(); };
+  const keep = () => { moreBack(); back?.(); if (own) addFamily([own]); else put(); };
   return (
     <section className="home-days is-card" aria-label="日历里的日子">
       <h2>{tidyUser((n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n, !!own)).replace('我的生日', '你的生日'))}</h2>

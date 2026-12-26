@@ -7,7 +7,8 @@ import { deviceTimeZone, southern } from '../services/deviceZone';
 import { errText, fetchLeafZhu, fetchWhy, keptNear, peekLeafZhu, peekTerms, whereCn } from '../services/api';
 import { COUPLE_EVENTS, FOR_WHO, readFen, saidOf } from '../services/pickArgs';
 import { lastEvent } from '../services/picked';
-import { eventState, putAsk, readAsk } from '../services/homeLine';
+import { daysTo } from '../services/picked';
+import { eventState, MORE, putAsk, readAsk } from '../services/homeLine';
 import { anyKept, standalone, wasWiped } from '../services/stays';
 import { hasNativeBridge } from '../services/platform';
 import { isSecret } from '../domain/secret';
@@ -844,6 +845,8 @@ function MineLine({ tail = [], f, mine, who, detail, hit, day, skip, noChong, wh
 const BACK = '拿回来';
 function BackLine() {
   const [on, setOn] = useState(() => !hasNativeBridge() && !standalone() && !anyKept() && !wasWiped() && !['kept.v1', 'hold.v1', 'ta.v1'].some((k) => localStorage.getItem(`huangli.${k}`)) && !readAsk()[BACK]);
+  const [more, setMore] = useState(() => ((d) => !!d && daysTo(d, ymd(new Date())) > -7)(readAsk()[MORE]) && !readAsk()[BACK]); // 拿回来一件了，别的还没回来（r12l-3）
+  if (more) return <p className="leaf-back is-more"><span>还有别的定过的，点日历里那条就回来</span><button type="button" onClick={() => { putAsk(MORE, ''); setMore(false); }}>不用了</button></p>;
   return on ? <p className="leaf-back"><a href="#/cunfen">以前定过日子的，<span className="is-cal">点日历那条，或</span>在这里拿回来<span className="go" aria-hidden="true"> ›</span></a><button type="button" onClick={() => { putAsk(BACK, 'x'); setOn(false); }}>不用了</button></p> : null;
 }
 /** 还没满月的孩子叫什么：冲不冲都照常带，今日页、选日子同一句（L05-10、L05-H）。 */
@@ -893,18 +896,19 @@ function ChongTop({ f, day, fam: fam0, onJia, onAsk, askDay = day, me, dup }: { 
     {/* 空格放在钮的外面：放不下时从空格那里换行（夹在不折行的小段里头，Safari 不断，右边被切掉）；两颗一起换行，不剩「改我家 ›」一个占一行（12h-8） */}{(moreBtn || onJia) && <>{gap}<span className="alm-nw">{moreBtn}{moreBtn && onJia && <span className="sp"> </span>}{onJia && <button type="button" className="leaf-chong-edit" onClick={onJia}>改我家<span className="go" aria-hidden="true"> ›</span></button>}</span></>}
   </>;
   // 第六轮 D-0023 第 13 点（A-21）：正冲只指天克地冲，才说大事另挑；只是同属相写「当天留意即可」。干支放进原因那半句，不说两遍
-  if (mine && dup && !onAsk && !sui && !kid && !bm.length) return null; // 上面那句都说了，不剩孤零零一个「改我家」（r04-32-8）；「我的」里能改
+  const back = day === '今天' && f.date === today && <BackLine />;
+  if (mine && dup && !onAsk && !sui && !kid && !bm.length) return back || null; // 上面那句都说了，不剩孤零零一个「改我家」（r04-32-8）；「我的」里能改
   // 首句刚说了「今天冲你」、你又不是正冲的（没有「为什么顶着」可补）：这里只说另外几位，不写两遍（r04-31-6 的同类；三个孩子那屏少一行，D-0047 第 71 条）
   const rest = dup && fam.length > 1 && fam.some((h) => h.name === '你' && !h.zheng) ? fam.filter((h) => h.name !== '你') : fam;
   const said = oneSay(coupleWay(chongSay(rest.map(({ gz: _gz, ...h }) => h), f.chong, day, minorOf(jia, rest, leadOfJia(jia)), true), jia), jia);
-  return (
+  return <>
     <p className={`leaf-chong-top${fam.length && !kidOnly && !mine ? ' is-warn' : ''}${mine && dup && !kidOnly ? ' is-bare' : ''}`}>
       {kidOnly ? tidyUserWords(`${day}冲${names(fam)}（属${f.chong}）：照常喂、照常睡，大事换一天办。`) /* 新手妈妈看的，说清当天怎么做（N27-7） */ : fam.length ? tidyUserWords(mine ? dup ? '' /* 首句刚说过（r04-31-6） */ : `${day}冲${fam[0].name}（属${f.chong}），平常过日子没影响。` : `${said.replace(`（属${f.chong}）`, `（属${f.chong}，${why}）`)}${zm && festOk ? `；${festOk}照常` : ''}。`) : baby ? tidyUserWords(`${day}冲属${f.chong}的，${baby}照常带，不用管。`) : <span className="alm-nw">{tidyUserWords(`${day}不冲${noChongWho(jia)}。`)}</span> /* 「（属鼠）。」两个标点也要收半格 */}
       {acts}
       {/* 本命日收进来（r16-4：签约前一晚，首屏挂着「大事避开」） */}
       {more && <small className="leaf-taisui">{tidyUser(mine ? `为什么冲：属${f.chong}，${why}${fam[0].zheng ? '，叫正冲' : ''}。` : '')}{tidy(`${kid}${bm.length ? `${day}是${bm.join('、')}的本命日，有的通书说大事避开。` : ''}${sui}`)}</small>}
-    </p>
-  );
+    </p>{back}
+  </>;
 }
 /** 彭祖百忌先说白话（第六轮 H-35：「未不服药，毒气入肠」先入眼吓人；第十轮 p10-9：两句白话直接写出来，原话再点一层）。 */
 const pengzuShort = (gz: string) => explainPengzu(gz).split('。')[0];

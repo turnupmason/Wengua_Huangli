@@ -55,11 +55,11 @@ import { inShop, leftDaysIn, orderOf, orderSay } from '../services/order';
 import { readDrive } from '../services/drive';
 import { hasNativeBridge, saidNoSave } from '../services/platform';
 import { readRemind } from '../services/remind';
-import { answerOf, calFrom, eventState, healing, heldDates, slowHold, fixDay, justCut, putAsk, quietDays, readAsk, sangReady, useOpen } from '../services/homeLine';
+import { answerOf, calFrom, eventState, healing, heldDates, slowHold, fixDay, justCut, moreBack, putAsk, quietDays, readAsk, sangReady, useOpen } from '../services/homeLine';
 import { comingDates, daysTo, inCal, markCal, markTold, setLastMonth, toldAt, type Coming } from '../services/picked';
 import { badSay, whyOf } from '../services/pickedCheck';
 import { toldOf, toldSay } from '../domain/told';
-import { keepSent, sentOn } from '../domain/tickLink';
+import { keepSent, PAIR, sentOn } from '../domain/tickLink';
 import { cardBase, cardRows, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName, leftSay } from '../domain/countdown';
 import { LocalSay, PickSum } from './PickSum';
@@ -1450,6 +1450,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     document.querySelector(at)?.scrollIntoView?.({ block: 'start' });
   }));
   const toFixed = () => toTop('.pick-fixed');
+  /** 另一半发来的单子：停在单子那几句上，不用自己往下找（r12l-4）；单子是按需加载的，最多等两秒。 */
+  const toSent = (n = 0): void => { if (!sentOn(event, selected!) || !PAIR.has(event) || n > 20) toFixed(); else if (document.querySelector('.next-sent')) toTop('.pick-fixed', '.next-sent'); else window.setTimeout(() => toSent(n + 1), 100); };
   const [look] = useState(() => hashParam('look') === '1'); // 「3月4日也是次吉，看这天」：直接带到那天（p13d-1）
   const jumpTo = useRef(initial.event !== 'all' && initial.date && !snap && !initial.restoreFocus && !initial.bootFocus && !initial.back ? initial.date : '');
   // 月历和免费预告可能晚于当天的等级返回。等上方内容展开再定位，避免短屏上结论被推到底栏外。
@@ -1457,7 +1459,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const onTop = useRef<string[]>([]); // 上面那张卡说的是哪几天
   useEffect(() => {
     if (fromThem && jumpTo.current === selected) return void (jumpTo.current = ''); // 朋友点开的：那张卡就在页顶，停在最上面，不把「染发已定」滚到顶栏底下（38i-1）
-    if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toFixed()); // 已定、办过的那天，答案在最上面那张卡
+    if ((settled || planHere) && jumpTo.current === selected && !why1) return void (jumpTo.current = '', toSent()); // 已定、办过的那天，答案在最上面那张卡
     if (jumpTo.current && plain && askDay && !why1) return void (jumpTo.current = ''); // 考试带着日子进来的：答话在最上面「哪天考」那张卡里，不滑到底
     if (!jumpTo.current || !eventReady && member && marking) return;
     let n = 0;
@@ -2257,12 +2259,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {fixedHead(dayName(event as EventId, evL), selected!)}
             <i className="pick-stamp" aria-hidden="true">定</i>
             <p>{((n) => (n > 1 ? <span className="pick-left">{'还有 '}<b>{n}</b>{' 天。'}</span> : tidy(`${leftSay('', n)}。`)))(daysTo(selected!, todayStr))}</p>
+            <Suspense fallback={null}><SentTicks top name={dayName(event as EventId, evL)} event={event as EventId} date={selected!} /></Suspense>
             {theirs && [[toldSay({ ...theirs, hour: '' })], [toldSay({ ...theirs, tier: '', by: '' }, workOffset(selected!)), amLocal(event, evL, theirs.hour)]].map((xs, i) => xs.some(Boolean) && <p key={i}><b>{tidy(xs.filter(Boolean).map((x) => `${x}。`).join(''))}</b></p>) /* 等级、钟点各起一行：钟点那块不断开，接在后面右边空一大截（12i-P1） */}
             {snapState === 'bad' && <p role="alert">{tidy('这条链接里的等级、钟点没通过核对，先不写。请发给你的人再发一次完整的。')}</p>}
             {theirs && !given && pickedTier && pickedTier !== theirs.tier && <p>{tidy('你这里填的生日和对方的不一样，下面书上怎么说会有出入；定好的日子照旧。')}</p>}
+            <p>{tidy(swapHere ? `发给你的人改定了这天。你这里记的还是${nearMd(fixedDays[0])}，点一下就换过来。` : PAIR.has(event) && sentOn(event, selected!) ? '发给你的人已经定了这天。点「就定这天」，单子就在下面，也替你倒数。' : '发给你的人已经定了这天。你也想记着的，点「就定这天」，这里也替你倒数。')}</p>
+            <div className="pick-this"><button type="button" className="pick-main" onClick={() => { moreBack(); if (swapHere || !PAIR.has(event) || !sentOn(event, selected!)) return fixThis(evL, true); void import('./NextThing').then((m) => m.takeSent(dayName(event as EventId, evL), event as EventId, selected!)).catch(() => 0).then(() => fixThis(evL, true)); }}>{swapHere ? swapSay(selected!, todayStr) : '就定这天'}</button></div>
             <Suspense fallback={null}><SentTicks name={dayName(event as EventId, evL)} event={event as EventId} date={selected!} /></Suspense>
-            <p>{tidy(swapHere ? `发给你的人改定了这天。你这里记的还是${nearMd(fixedDays[0])}，点一下就换过来。` : '发给你的人已经定了这天。你也想记着的，点「就定这天」，这里也替你倒数' + (sentOn(event, selected!) ? '，勾好的那张单子也在' : '') + '。')}</p>
-            <div className="pick-this"><button type="button" className="pick-main" onClick={() => fixThis(evL, true)}>{swapHere ? swapSay(selected!, todayStr) : '就定这天'}</button></div>
           </section>
         )}
         {calm && !fromCal && !fromThem && (
@@ -2426,7 +2429,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <button type="button" className="dj-inline" onClick={() => { setLiBook(!liBook); setAutoPick('event'); }}>{withGo(liBook ? '不另挑了，照礼办' : '想另挑一天，看吉日表怎么排')}</button>
         </div>}
         {planHere && <section className="pick-fixed" tabIndex={-1} aria-label="先放着的日子"><Suspense fallback={null}><HoldPlan holds={[planHere, ...holdsHere.filter((x) => x !== planHere)]} today={todayStr} fix={(x) => fixThis(x.name)} /></Suspense></section>}
-        {fromCal && <section className="pick-fixed" tabIndex={-1} aria-label="日历里的日子"><Suspense fallback={null}><FromCal c={calBack!} told={theirs} wait={!!calBack!.told && !snapVerify.data && !snapVerify.error} born={toBorn} name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => { fixThis(cal0!.name || evL); markCal(event as EventId, selected!); }} /></Suspense></section>}
+        {fromCal && <section className="pick-fixed" tabIndex={-1} aria-label="日历里的日子"><Suspense fallback={null}><FromCal c={calBack!} told={theirs} wait={!!calBack!.told && !snapVerify.data && !snapVerify.error} born={toBorn} name={cal0!.name || dayName(event as EventId, evL)} event={event as EventId} date={selected!} today={todayStr} fix={() => { moreBack(); fixThis(cal0!.name || evL); markCal(event as EventId, selected!); }} /></Suspense></section>}
         {cutDay && cutDay >= todayStr && event === 'titou' && !openDays.length && !fromCal && !lostCal && <p className="alm-why-note" role="status">{tidy(`手机日历里放的是 ${nearMd(cutDay)}${cutAt && ` ${cutAt}`}。`)}{!jia.birth && !jia.nvBirth && tidy('这台设备上没存生日，下面按大家都能用的排。')}</p> /* 38d-5 */}
         {lostCal && !!cal0 && !fromCal && cal0.event === event && cal0.date === selected && <Suspense fallback={null}><CalBirth /></Suspense> /* 点了「再定一次」，生日那格留着（N07d-1） */}
         {/* 定过了又从头进来的：先说定的是哪天（03-D） */}

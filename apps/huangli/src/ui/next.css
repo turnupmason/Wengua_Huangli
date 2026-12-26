@@ -51,7 +51,8 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-prep > * { min-width: 0; }
 :is(.next-prep label, .next-hush, .next-ask > .next-tick) { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }
 .app :is(.next-prep label, .next-hush, .next-tick) > input[type='checkbox'] { font: inherit; margin-top: calc(0.8em - 11px); } /* 方框对着头一行字的中线，折两行、超大字也是（r03） */
-.next-who { display: inline-block; } /* 不跟着划掉 */
+.app .pick-fixed > .pick-this + p { margin-top: 12px; } /* 发来的单子接在钮下面 */
+.next-who { display: inline-block; width: 100%; } /* 一律另起一行，不跟着划掉（r12l-P1） */
 .next-prep input:checked + span { color: var(--mo-3); text-decoration: line-through; }
 .next-steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .next-steps li:first-child { border-top: 0; }
@@ -160,7 +161,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .app .home-two > .home-acts ~ .home-acts > button:only-child, .app .home-two > .home-acts ~ .home-acts ~ .add-cal > button { grid-column: auto; }
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .home-two { grid-template-columns: minmax(0, 1fr); } }
 /* 从首页、提醒点到这一块的，标题不压在顶栏底下（r39h-排3） */
-.home-days { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
+:is(.home-days, .next-sent) { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
 .app .guonian > p > .dj-inline { white-space: normal; text-align: start; }
 .home-form.is-bare { padding: 0; background: none; }
 .home-acts.is-five { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4em, 1fr)); font-size: var(--fs-md); } /* 一样宽，末了不落单一颗 */

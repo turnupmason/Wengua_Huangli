@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { handleAlmanacRequest } from '../server/almanac';
 import { keepSent, tickHash } from '../src/domain/tickLink';
 import { prepOf, stagesOf } from '../src/domain/nextThing';
-import { fixDay } from '../src/services/homeLine';
-import { FromCal, PrepList, SentTicks } from '../src/ui/NextThing';
+import { fixDay, moreBack, rawOff } from '../src/services/homeLine';
+import { FromCal, PrepList, SentTicks, takeSent } from '../src/ui/NextThing';
 import { TodayView } from '../src/ui/TodayView';
 import { tidyUser } from '../src/ui/tidy';
 
@@ -46,7 +46,7 @@ it('来回传三轮、清掉再点回：谁勾的、哪天勾的一直对（r12k
   fireEvent.click(btn(/我这边也勾上/)!); expect(row(HUN)).toBe('新娘12月28日勾的');
   vi.setSystemTime(new Date('2027-01-05T12:00')); const his0 = saved(); open(his0, '2027-01-05'); tick(JIU);
   const b = await send(); expect(row(JIU)).toBe('你1月5日勾的');
-  expect(words).toMatch(/勾好了 2 样。我：酒店或场地先订下来。新娘：婚庆/); expect(words).not.toMatch(/我勾好了/);
+  expect(words).toMatch(/勾好了 2 样。\n我：酒店或场地先订下来。\n新娘：婚庆[^\n]*。\n还差 14 样/); expect(words).not.toMatch(/我勾好了/);
   // 二：她那边还在，点开合上，又勾名单，发回去
   open(her, '2027-01-05', b); fireEvent.click(btn(/我这边也勾上/)!);
   expect([row(JIU), row(HUN)]).toEqual(['新郎1月5日勾的', '你12月28日勾的']);
@@ -88,7 +88,7 @@ it('从手机日历点回来、勾过的不在这里：不说还差几样；定�
   render(<PrepList name="婚礼" event="jiaqu" date={D} today="2027-01-12" />);
   expect(flat(document.body.textContent)).not.toMatch(/还差|最急/); expect(btn(/发给TA/)).toBeUndefined(); cleanup();
   keepSent(tickHash('jiaqu', D, [JIU], () => '男2027-01-05')); render(<PrepList name="婚礼" event="jiaqu" date={D} today="2027-01-12" />);
-  fireEvent.click(btn(/我这边也勾上/)!); expect(flat(document.body.textContent)).toMatch(/TA点开就合到一起：勾好1样，还差\d+样，最急的是婚庆/);
+  expect(btn(/我这边也勾上/)).toBeUndefined(); /* 这边一样都没有，直接合上（r12l-4） */ expect(flat(document.body.textContent)).toMatch(/TA点开就合到一起：勾好1样，还差\d+样，最急的是婚庆/);
 });
 
 it('说过「没勾过」的，再定一次也不再问', () => {
@@ -115,3 +115,64 @@ it('首页「填生日」底下一行小字指去拿回来：什么都没存的�
   localStorage.clear(); fixDay('titou', '2027-01-20', '理发'); expect(await home()).not.toContain('以前定过日子的');
   cleanup(); await new Promise((r) => setTimeout(r, 300)); vi.unstubAllGlobals();
 }, 60_000);
+
+const text = () => flat(document.body.textContent);
+it('一方取消某样再发：另一方点开说得出来，点一下两边对得上（r12l-1）', async () => {
+  open(SHE, '2027-01-06'); tick(JIU); tick(KE); const a = await send(), her = saved(); expect(a).not.toContain('tx=');
+  open(HE, '2027-01-07', a); fireEvent.click(btn(/我这边也勾上/)!); const his = saved();
+  open(her, '2027-01-15'); tick(KE); const b = await send(); expect(b).toMatch(/&tx=\w+&ty=b/); expect(words).toMatch(/还差 15 样，最急的是婚庆/); const her2 = saved();
+  // 他点开：先说取消了哪样，还差几样等答了再说；没勾过的不算取消
+  open(his, '2027-01-16', b);
+  expect(text()).toContain('新娘把「客人名单两家先写一份」的勾取消了。'); expect(text()).not.toMatch(/还差|最急/); expect(btn(/发给TA/)).toBeUndefined();
+  fireEvent.click(btn(/我这边也取消/)!); expect(text()).toMatch(/还差15样，最急的是婚庆/); expect(row(KE)).toBe(''); expect(btn(/我这边也取消/)).toBeUndefined();
+  // 发回去也带着；她那边没有要问的
+  const c = await send(); expect(c).toContain('&tx='); open(her2, '2027-01-16', c); expect(text()).toMatch(/还差15样/); expect(btn(/我这边也/)).toBeUndefined();
+  // 他没理、又把旧勾发回来：她早取消了，不当新勾的
+  open(her2, '2027-01-16', a); expect(btn(/我这边也勾上/)).toBeUndefined();
+  // 还留着：记成他今天勾的，发过去她那边看得到是新勾的
+  open(his, '2027-01-16', b); fireEvent.click(btn(/还留着/)!); expect(row(KE)).toBe('你1月16日勾的'); expect(text()).toMatch(/还差14样/); const d = await send(); expect(d).not.toContain('tx=');
+  open(saved(), '2027-01-17', b); expect(btn(/我这边也取消/)).toBeUndefined();
+  open(her2, '2027-01-17', d); expect(text()).toContain('新郎勾好了1样：客人名单'); fireEvent.click(btn(/我这边也勾上/)!); expect(rawOff({ name: '婚礼', date: D })).toEqual([]);
+});
+
+it('全取消光了也带得过去；取消以后又勾上就不算取消；旧链接里没有「取消」的不问', async () => {
+  open(SHE, '2027-01-06'); tick(KE); const old = await send(); tick(KE); const a = await send(); expect(a).toMatch(/tk=0&tx=/);
+  open({ ...HE, [KEY]: JSON.stringify({ [`婚礼|${D}`]: [`${KE}\t女2027-01-06`, `${JIU}\t男2027-01-05`] }) }, '2027-01-07', a); expect(text()).toContain('的勾取消了'); const his = saved();
+  open(his, '2027-01-07', `#/pick?e=jiaqu&d=${D}&fx=1&tk=${old.split('tk=')[1].split('&')[0]}`); expect(text()).not.toContain('取消');
+  open(SHE, '2027-01-06'); tick(KE); tick(KE); tick(KE); expect(await send()).not.toContain('tx=');
+});
+
+it('先问是哪一位，再给发送钮（r12l-2）', () => {
+  open(EMPTY, '2027-01-06'); tick(JIU);
+  expect(btn(/我是新娘/)!.compareDocumentPosition(btn(/发给TA/)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it('头一回点开：先说单子有几样；就定的时候一起勾上（r12l-4）', () => {
+  vi.setSystemTime(new Date('2027-01-07T12:00')); const top = () => { cleanup(); return flat(render(<SentTicks top name="婚礼" event="jiaqu" date={D} />).container.textContent); };
+  keepSent(tickHash('jiaqu', D, [])); expect(top()).toBe('要准备的单子有16样，还没勾。'); expect(takeSent('婚礼', 'jiaqu', D)).toBe(0);
+  keepSent(tickHash('jiaqu', D, [JIU, KE], (t) => (t === JIU ? '男2027-01-05' : '女2027-01-06'))); expect(top()).toBe('要准备的单子勾好2样，还差14样。');
+  expect(takeSent('婚礼', 'jiaqu', D)).toBe(2); cleanup(); render(<PrepList name="婚礼" event="jiaqu" date={D} today="2027-01-07" />);
+  expect(btn(/我这边也勾上/)).toBeUndefined(); expect([row(JIU), row(KE)]).toEqual(['新郎1月5日勾的', '新娘1月6日勾的']);
+});
+
+it('首页展开的：这一段都勾完，接着给下一段；勾过的写谁勾的（r12l-6）', () => {
+  const heads = () => [...document.querySelectorAll('.next-prep h3')].map((h) => flat(h.textContent)), brief = () => { cleanup(); render(<PrepList brief name="婚礼" event="jiaqu" date={D} today="2027-01-12" />); };
+  vi.setSystemTime(new Date('2027-01-12T12:00')); keepSent('#/pick?e=x&d=x&tk=0'); brief(); expect(heads()).toEqual(['现在就能办的']);
+  tick(JIU); tick(HUN); expect(heads()).toHaveLength(1); tick(KE); expect(heads()).toEqual(['现在就能办的', '提前三个月']); expect(row(KE)).toBe('你1月12日勾的');
+  brief(); expect(heads()).toEqual(['提前三个月']);
+});
+
+it('拿回一件以后，首页留一句「还有别的定过的」，七天或点「不用了」就收（r12l-3）', async () => {
+  vi.stubGlobal('fetch', async (u: string) => { const url = new URL(u, 'http://x'), a = await handleAlmanacRequest({ method: 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => null }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => false }); return new Response(JSON.stringify(a.body), { status: a.status }); });
+  const home = async (d: string) => { cleanup(); vi.setSystemTime(new Date(`${d}T10:00`)); const c = render(<TodayView date={d} onDate={() => {}} onPick={() => {}} free />).container; await waitFor(() => expect(flat(c.textContent)).toMatch(/填生日，看今天对你怎样/), { timeout: 15000 }); return flat(c.textContent); };
+  vi.setSystemTime(new Date('2027-01-21T10:00')); moreBack(); fixDay('jiaqu', D, '婚礼');
+  expect(await home('2027-01-21')).toContain('还有别的定过的，点日历里那条就回来不用了'); expect(await home('2027-01-28')).not.toContain('还有别的定过的'); await home('2027-01-22');
+  fireEvent.click(btn(/^不用了$/)!); expect(await home('2027-01-22')).not.toContain('还有别的定过的');
+  // 本来就有东西的，不写
+  localStorage.clear(); fixDay('titou', '2027-02-20', '理发'); moreBack(); fixDay('jiaqu', D, '婚礼'); expect(await home('2027-01-22')).not.toContain('还有别的定过的');
+  cleanup(); await new Promise((r) => setTimeout(r, 300)); vi.unstubAllGlobals();
+}, 60_000);
+
+it('「（跟新人不算最合）」不拆成两行（r12l-P3）', () => {
+  expect([...render(<p>{tidyUser('2月最好的一天，钟点挑 11–13 点（跟新人不算最合），还有 50 天')}</p>).container.querySelectorAll('.alm-nw')].some((x) => flat(x.textContent).includes('（跟新人不算最合）'))).toBe(true);
+});

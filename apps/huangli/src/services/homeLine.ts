@@ -16,6 +16,8 @@ import { DRIVE_EVT, driveDay, readDrive } from './drive';
 import { FAMILY_EVT, readFamily } from './family';
 import { giftBack, giftsOn } from './gifts';
 import { jiaDue, kidMarks, loadStore } from './jia';
+import { hasNativeBridge } from './platform';
+import { anyKept } from './stays';
 import { addPicked, clearOldCal, comingDates, daysTo, dianOf, dropPicked, markCal, namePicked, oldCal, readKept, readPicked, type Coming, keepDates, type KeptDate } from './picked';
 import { ZUOQI_LABELS } from '../domain/zuoqiLabels';
 import { openDates, AFTER, read, dayKey, answerOf } from './answers';
@@ -40,6 +42,12 @@ export const rawTicks = (x: { name: string; date: string }): string[] => { const
 const plainTick = (t: string) => t.split('\t')[0];
 export const ticked = (x: { name: string; date: string }): string[] => rawTicks(x).map(plainTick);
 export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
+/** 两个人的单子上勾过又取消的，写法和上面一样（r12l-1）：发给对方时带着，没勾过的不算。 */
+export const rawOff = (x: { name: string; date: string }): string[] => (readAsk()[`取消|${dayKey(x)}`] ?? '').split('\n').filter(Boolean);
+export const setOff = (x: { name: string; date: string }, xs: string[]) => { if (xs.length || rawOff(x).length) putAsk(`取消|${dayKey(x)}`, xs.join('\n')); };
+/** 清掉以后从日历、对方的链接拿回一件的：首页那行「拿回来」再留 7 天，别的定过的也找得到（r12l-3）。拿回来以前调用。 */
+export const MORE = '还有别的';
+export const moreBack = () => { if (!hasNativeBridge() && !anyKept()) putAsk(MORE, nowClock().day); };
 /** 从手机日历点回来再定的：勾过的几样日历带不了，这里不当「一样没办」说（r12k-4）；合回来了、说没勾过的收走。 */
 const lostKey = (x: { name: string; date: string }) => `单子|${dayKey(x)}`;
 export const ticksLost = (x: { name: string; date: string }): boolean => readAsk()[lostKey(x)] === 'x';
@@ -64,6 +72,7 @@ function carryTicks(old: Coming, now?: Coming): void {
   if (!now || !had.length || ticked(now).length) return;
   const again = had.map(plainTick).filter(isDated);
   setTicked(now, had.filter((t) => !isDated(plainTick(t))));
+  setOff(now, rawOff(old)); setOff(old, []);
   put(PREP, dayKey(old), undefined);
   if (again.length) putAsk(`换|${dayKey(now)}`, [old.date, ...again].join('|'));
 }
