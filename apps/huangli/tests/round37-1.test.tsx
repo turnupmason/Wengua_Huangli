@@ -144,7 +144,7 @@ describe('关煞：书上自带的免除条件（D-0047）', () => {
   });
   it('李广箭（「弓：八字有相冲则凶」）：地支有冲照算并写明哪两支；四柱没有相冲不计入', () => {
     const hit = row('2026-06-01', '23:30', '李广箭').a!; // 午、子相冲
-    expect([hit.off, hit.freeSay]).toEqual([false, '书里说八字里有相冲才算；这个生辰午、子相冲']);
+    expect([hit.off, hit.freeSay]).toEqual([false, '书里说八字里有相冲才算；这个生辰午子相冲']);
     let found = ''; // 找一个落在格里、四柱地支天干都不冲的生辰
     for (let day = 1; day <= 28 && !found; day++) for (const t of ['06:00', '14:00', '00:30']) { const h = row(`2026-06-${String(day).padStart(2, '0')}`, t, '李广箭').a!; if (h.hit && h.off) { found = `${day} ${t}`; expect(h.freeSay).toBe('书里说八字里有相冲才算（有箭无弓不算），这个生辰四柱没有相冲'); break; } }
     expect(found).not.toBe('');
@@ -204,12 +204,12 @@ describe('这一批改的', () => {
   };
   it('关煞（D-0047）：夜里生的鸡飞关不计入个数，另列一行；头一句、对照表同一个数；23 点后生的写明日子按当天', () => {
     const t = look('2026-06-01', '23:30'); // 丙午年子时：落在格里六个，鸡飞关夜生无妨
-    expect(t).toContain('对上了 5 个');
+    expect(t).toMatch(/对上了\s5\s个/);
     expect(t).toContain('书里说可以不算的');
     expect(t).toContain('鸡飞关：按生日有这一关，书里说夜里出生的无妨，不算在内。');
     expect(t).toContain('《鳌头通书》「鸡飞关」生时逢子时（23–1 点，半夜）。书里还说，夜里出生的无妨。所以不算在内。'); // 原文照旧点得开
     expect([...document.querySelectorAll('.dj-result table tr')].find((r) => r.textContent!.startsWith('鸡飞关'))!.textContent).toBe('鸡飞关不算在内不犯');
-    expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰书里叫「李广将军箭」；出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午、子相冲');
+    expect(t).toContain('借汉朝名将李广射箭作比；三、六、九、十二岁这几年多留心磕碰书里叫「李广将军箭」；出自《鳌头通书》；书里说八字里有相冲才算；这个生辰午子相冲');
     expect(t).toContain(LATE_ZI);
   });
   it('关煞：日落前后（酉时）生的鸡飞关照算，旁边写明；白天生的照算、不提夜生', () => {
@@ -235,7 +235,7 @@ describe('这一批改的', () => {
     const old = look('2025-07-10', '06:00');
     expect(old).toContain('百日关：按生日有这一关，书里说的是出生后一百天里别出大门（也有说到周岁），已经过了，不算在内。');
     expect(old).toContain('李广将军箭：按生日有这一关，书里说八字里有相冲才算（有箭无弓不算），这个生辰四柱没有相冲，不算在内。');
-    expect(old).toContain('对上了 5 个');
+    expect(old).toMatch(/对上了\s5\s个/);
     cleanup();
     const mid = look('2026-07-10', '06:00');
     expect(mid).toContain('两部老书都有；书里说只忌出生后一百天，也有说忌到周岁；满了百日的可以不算');

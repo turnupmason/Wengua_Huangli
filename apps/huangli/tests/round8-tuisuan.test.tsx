@@ -77,7 +77,7 @@ describe('P1 免费版', () => {
     fireEvent.click(screen.getByRole('button', { name: '看出行' }));
     const box = document.querySelector('.dj-result') as HTMLElement;
     await vi.waitFor(() => expect(box.textContent).toMatch(/2月21日：出行凶/));
-    await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好照方便的时间出发就好/)); // 定日卡那句取不到，不另挑一个
+    await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好照常走/)); // 定日卡那句取不到，不另挑一个
     expect(box.textContent).toMatch(/还没定的另挑一天.*日子定了、改不了的照常去/) // 第十轮复测 p07-N3：和选日子同口气;
     vi.doUnmock('../src/services/api');
   });
@@ -244,7 +244,7 @@ describe('P8 文昌位', () => {
   it('文昌时辰在夜里（2021 年生，子时）：不叫人半夜去办（n2-B2 x5-B4）', async () => {
     const t = await go('2021-06-01');
     expect(t).toMatch(/子时/);
-    expect(t).toMatch(/这个时辰在夜里，一般用不上/);
+    expect(t).toMatch(/只是在夜里，一般用不上/);
     expect(t).not.toMatch(/23–1 ?点去办/);
   });
   it('成年考生自己填：不叫「孩子」（k16-B3 z1-T4）', async () => {

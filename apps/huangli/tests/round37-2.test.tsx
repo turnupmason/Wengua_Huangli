@@ -69,7 +69,7 @@ describe('安灶方位', () => {
     jia(TWO);
     render(<Tools id="anzao" />);
     expect((screen.getByLabelText(/^哪一年安灶/) as HTMLInputElement).value).toBe('2026');
-    expect(document.body.textContent).toContain('日课单里安灶定在 2027年1月20日，还没到立春，按 2026年看');
+    expect(document.body.textContent).toContain('日课单里安灶定在2027年1月20日，还没到立春，按2026年看');
   });
   it('坐西的房子：水井不说「宜在西」又「不宜在正西」（书说兑方宜静），和别的朝向同一套写法', () => {
     jia({ birth: '1990-05-05', nvBirth: '1992-08-08', shan: '酉' });
@@ -232,7 +232,7 @@ describe('分享、复制的文字和页面同一句', () => {
     expect(x[1]).toBe(head());
     expect(x.slice(2, 5)).toEqual(['北偏西：少动', '正北：别动', '北偏东：少动']);
     expect(x).toContain('看的是2026年12月7日到2027年1月4日');
-    expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => l.startsWith('改到'))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
+    expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => /动，就没有这些忌/.test(l))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
     clean(x);
   });
   it('分享的几句话最多五条（D-0047 第 53 条）：修房动土选了一整方、屋后，十二个月挨个看', async () => {
@@ -342,7 +342,7 @@ describe('房子朝向配日子', () => {
   it('填了时刻，也列出要避开的是哪几个时辰', async () => {
     const t = await run('banjia', '2027-01-15', '09:30');
     expect(t).toContain('你填的时辰');
-    expect(t).toMatch(/另有 5 个时辰要避开，原因见下面逐项/);
+    expect(t).toMatch(/另有 5 个时辰要避开，哪几个、为什么写在下面/);
     expect(t).toMatch(/避开：辰时（7–9 点，早上），和丈夫（属狗）的生肖相冲/);
   }, 60000);
 });
@@ -382,7 +382,7 @@ describe('修房动土方位、大门与水路', () => {
     jia({ shan: '乙' });
     render(<Tools id="menshui" />);
     click('看方位');
-    expect(result()).toContain('留意东这一方有没有路、河直冲过来');
+    expect(result()).toContain('留意东这一方有没有路或河直冲');
     expect(result()).toContain('西北：别开门');
   });
 });
