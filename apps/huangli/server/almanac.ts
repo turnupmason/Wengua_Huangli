@@ -888,7 +888,7 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const h = Number(get('h') ?? 0);
   if (!Number.isInteger(h) || h < 0 || h > 23) return { status: 400, body: { error: 'bad-request' } };
   // skip：不当「最好」「最近」的几天（理发按生日不宜剪的，客户端算好只带日子）；天数照数，只剩这几天时照给
-  const skip = new Set((get('skip') ?? '').split(',').filter((d) => validDay(d)).slice(0, 62));
+  const skip = new Set((get('skip') ?? '').split(',').filter((d) => validDay(d)).slice(0, 400));
   // to：最晚哪天（婚床只看婚礼以前的，N04-4）
   const to = get('to') || undefined;
   if (to && !validDay(to)) return { status: 400, body: { error: 'bad-request' } };
@@ -993,11 +993,13 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   if (scope !== 'now') return r;
   const ahead = shown.filter((d) => !from || d.date >= from);
   const ok = ahead.filter((d) => isGood(d) && canUse(event, d));
+  // 说了只看周末、避开哪几天的：为什么没有、等不及的那天，也只在剩下的日子里说
+  const open = ((x) => (x.length ? x : ahead))(ahead.filter((d) => !skip?.has(d.date)));
   const day = (d: AlmanacJudgedData): DayTier => ({ date: d.date, tier: tierOf(d) });
   const late = (d: (typeof ok)[number]) => ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz));
-  const least = !ok.length && event !== 'jiaqu' ? leastDay(ahead) : undefined; // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
+  const least = !ok.length && event !== 'jiaqu' ? leastDay(open) : undefined; // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
   const off = office && r.best && [r.lead, r.best].some((d) => d && !office(d.date)) ? ok.filter((d) => office(d.date) && tierOf(d) !== '平' && !sujiDay(d.cautions)).sort((a, b) => compareTier(a, b, 0, 0) || compareZonghe(a, b))[0] : undefined;
-  return { ...r, ...(r.top ? {} : { none: noneWhy(ahead.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, ok.length ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
+  return { ...r, ...(r.top ? {} : { none: noneWhy(open.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, open.some((d) => ok.includes(d)) ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
 }
 
 /** 仅供构建公开专题。每个事项每月只判一次，仍须按每个北京日期重排（包括丧事的就近规则）。 */
