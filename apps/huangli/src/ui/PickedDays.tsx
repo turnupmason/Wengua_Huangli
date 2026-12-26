@@ -91,7 +91,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   const [say, setSay] = useState('');
   const [fin, setFin] = useState<Coming | null>(null);
   const was = box1 && from ? mine.find((x) => x.date === from)?.name : undefined; // 换一天的，科目跟着过去
-  useEffect(() => { setSay(''); setFin(null); setWhat(whatIn(was ?? base, base) || (shop ? dian : '')); setWriting(''); }, [event, date, was, shop, dian]);
+  useEffect(() => { setSay(''); setFin(null); setWhat(shop && !open1 ? shopOf(was ?? '') || dian /* 换一天的是签合同、过户，不当店名填 */ : whatIn(was ?? base, base) || dian); setWriting(''); }, [event, date, was, shop, open1, dian]);
   const it = mine.find((x) => x.date === date);
   const on = !!it;
   // 那天家里正好有什么（N37g-1）；一个日子都没记、我家也没填的不取

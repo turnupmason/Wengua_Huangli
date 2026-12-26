@@ -17,6 +17,7 @@ export const nameWith = (event: EventId, base: string, what: string): string => 
   if (event === 'kaoshi') return examName(w, base === '面试');
   if (!w || event === 'qiusi' || w.includes(base)) return w;
   if (byCourt(event, base)) return `${w}${base}`; // 名字里留着「开庭」，才认得出日子是定的
+  if (event === 'qiyue' && /签(合同|租约)$/.test(w)) return w; // 不写成「签合同签约」
   if (event === 'kaiye') return /开[业张店工]|店庆/.test(w) ? w : `${w}开业`;
   if (event === 'chuxing') return /[去到回飞游玩差行接送]/.test(w) ? w : `去${w}`;
   return `${w}${base}`;

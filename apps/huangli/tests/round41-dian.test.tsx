@@ -1,6 +1,6 @@
 /** 替几家店挑日子（p34i）：签约、装修、开业写同一家店名，「我的」收成一块，缺的那步带着店名去挑。 */
 process.env.TZ = 'Asia/Shanghai';
-import { forShop, sameShop, shopOf } from '../src/domain/countdown';
+import { forShop, nameWith, sameShop, shopOf } from '../src/domain/countdown';
 import { followRows, moreNotices, shopRows } from '../src/services/homePlan';
 import { renoLine } from '../src/services/reno';
 import { pickedChoices } from '../src/ui/ProHome';
@@ -28,6 +28,7 @@ describe('哪家店（34i-1）', () => {
     expect(shopOf('旺角开业')).toBe('旺角');
     for (const n of ['签约', '开业', '装修', '老张签约', '爸妈家装修', '和平酒店签约', '重新开业', '过户', '年后开工']) expect(shopOf(n), n).toBe('');
     expect([sameShop('旺角店签约', '北角店开业'), sameShop('旺角店签约', '开业'), sameShop('旺角店签约', '旺角店开业')]).toEqual([false, true, true]);
+    expect([nameWith('qiyue', '签约', '旺角店'), nameWith('qiyue', '签约', '签合同')]).toEqual(['旺角店签约', '签合同']);
     expect(forShop('#/pick?e=kaiye', '')).toBe('#/pick?e=kaiye');
   });
   it('「我的」一家一块，缺的那步带店名、从前一件以后挑；没写店名的照旧一行', async () => {
