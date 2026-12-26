@@ -268,7 +268,7 @@ describe('32h-2：生日、忌日、周年记回「家里的日子」；随礼�
     const { familyIcs } = await import('../src/services/homePlan'), { withBits } = await import('../src/services/calBits');
     at('2026-12-24T10:00');
     const [x] = await familyIcs([{ id: 'm', kind: 'birth', name: '妈妈', m: 12, d: 12 }], '2026-12-24');
-    const p = await visit(hashOf(withBits(x).url!), '2027-01-18T20:05');
+    const p = await visit(hashOf((await withBits(x)).url!), '2027-01-18T20:05');
     await p.sees(/明天是妈妈的农历生日/);
     await p.tap(/^记回来，每年都有$/);
     expect(kept('huangli.family.v1')).toMatchObject([{ kind: 'birth', name: '妈妈', m: 12, d: 12 }]);
@@ -284,16 +284,21 @@ describe('r12-N5：婚礼那条带两个人的属相，清空后点回来框里�
   const link = async (e: string, d: string, ls: Record<string, unknown> = PAIR) => {
     const { pickedIcs } = await import('../src/services/pickedIcs'), { withBits } = await import('../src/services/calBits');
     at('2026-12-26T10:00', ls);
-    return withBits((await pickedIcs([{ name: e === 'jiaqu' ? '婚礼' : e === 'anchuang' ? '安床' : '搬家', date: d, event: e as never, hash: '' }], (ls['huangli.jia.v2'] as { sets: never[] }).sets[0]))[0]).url!;
+    return (await withBits((await pickedIcs([{ name: e === 'jiaqu' ? '婚礼' : e === 'anchuang' ? '安床' : '搬家', date: d, event: e as never, hash: '' }], (ls['huangli.jia.v2'] as { sets: never[] }).sets[0]))[0])).url!;
   };
   it('婚礼：两个框选好、说清按什么算；这里还存着的照存的', async () => {
     const h = hashOf(await link('jiaqu', '2027-05-15'));
-    expect(decodeURIComponent(h)).toMatch(/&g=亥&b=丑&from=cal/); expect(decodeURIComponent(h)).not.toMatch(/199[57]|乙亥|丁丑/);
+    expect(decodeURIComponent(h)).toMatch(/&g=亥&b=丑&v=2&hs=j.*&bd=1&.*&fx=1&s=[\w-]{22}&from=cal/); expect(decodeURIComponent(h)).not.toMatch(/199[57]|乙亥|丁丑/);
     let p = await visit(h, '2027-04-20T20:05');
-    await p.sees(/按日历里带来的两个属相算，补上生日更准。/);
+    await p.sees(/按两人生日算过：次吉/); // 12i-1：原来只按属相粗看，变成「平，可考虑」
     const two = () => ['男方生肖', '女方生肖'].map((x) => p.c.querySelector<HTMLSelectElement>(`select[aria-label="${x}"]`)?.value);
     expect(two()).toEqual(['亥', '丑']);
     expect(p.card('日历里的日子')).toMatch(/日历里写的：.*点/);
+    await p.tap(/^再定一次$/);
+    await p.sees(/婚礼已定/);
+    expect(JSON.parse(localStorage.getItem('huangli.picked.info.v1')!)['jiaqu|2027-05-15'].g).toContain('bd=1');
+    p = await visit(h.replace('&v=2', '&v=1'), '2027-04-20T20:05'); // 改过的核不过，照旧只按属相
+    await p.sees(/按日历里带来的两个属相算，补上生日更准。/);
     p = await visit(h, '2027-04-20T20:05', { 'huangli.couple': { bride: '寅', groom: '子' } });
     await p.sees(/婚礼定在/);
     expect(two()).toEqual(['子', '寅']);

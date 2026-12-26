@@ -118,7 +118,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
     expect(s).not.toMatch(/出行远行|祭祀拜神|宴客开席/);
     r.unmount();
     const p = await pick('qiuyi', '2027-02-05', { jia: WIFE });
-    expect(sumOf(T(p, '.leaf-sum'))).toBe(s);
+    expect(sumOf(T(p, '.leaf-sum, .leaf-gen'))).toBe(s);
     p.unmount();
   }, 60_000);
   it('换资料：不填、一个人（阿凯）12/12、有孩子 2/5、准备结婚 2/5，今日与选日子总评同一句，且不举同屏标凶的', async () => {
@@ -134,7 +134,7 @@ describe('A-07、新发现 5：总评举例只举按这套我家合看不凶的�
       const p = await pick(ev, d, { jia });
       // 该事项判凶时，不重复通用的「吉利的一天」。具体宜忌例子及就医提醒仍须逐字一致。
       const conflict = !!p.container.querySelector('.leaf-sum.is-ji') && s.startsWith('吉利的一天，');
-      const picked = T(p, '.leaf-sum');
+      const picked = T(p, '.leaf-sum, .leaf-gen');
       if (conflict) {
         expect(picked).toContain('别的事：');
         expect(picked).not.toContain('吉利的一天');

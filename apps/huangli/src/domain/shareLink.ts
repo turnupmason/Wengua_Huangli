@@ -8,7 +8,7 @@ import type { EventId } from './almanacShared';
 export const TITLE_KEYS = ['v', 'off', 'b', 'g', 'fx', 'lz', 'go'];
 const Z = '子丑寅卯辰巳午未申酉戌亥', L = 'abcdefghijkl', T = ['', '上吉', '次吉', '平', '凶', '大凶'];
 /** 中文在网址里一个字占九个字符，二维码密到微信压过以后扫不出：等级、时辰、生肖写短代号。落地页换回来（full，和 server/sharePage.ts 里那段脚本同一套），签的仍是原来那一串，旧链接照样认。 */
-const short = (k: string, v: string) => (/^v0?$/.test(k) && T.indexOf(v) > 0 ? String(T.indexOf(v)) : /^(hs|b|g|w)$/.test(k) && /^[子丑寅卯辰巳午未申酉戌亥]+[2-9]?$/.test(v) ? v.replace(/[^2-9]/g, (c) => L[Z.indexOf(c)]) : v);
+export const short = (k: string, v: string) => (/^v0?$/.test(k) && T.indexOf(v) > 0 ? String(T.indexOf(v)) : /^(hs|b|g|w)$/.test(k) && /^[子丑寅卯辰巳午未申酉戌亥]+[2-9]?$/.test(v) ? v.replace(/[^2-9]/g, (c) => L[Z.indexOf(c)]) : v);
 export const full = (k: string, v: string) => (/^v0?$/.test(k) && T[Number(v)] ? T[Number(v)] : /^(hs|b|g|w)$/.test(k) && /^[a-l]+[2-9]?$/.test(v) && v !== 'self' ? v.replace(/[a-l]/g, (c) => Z[L.indexOf(c)]) : v);
 /**
  * base：shareBase() 的结果；kind：事项，或 today（今日页）、all（选日子的普通月历）。

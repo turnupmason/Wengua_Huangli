@@ -346,7 +346,7 @@ const keepParen0 = (t: string, k: number) => t.split(/(\d+–\d+(?: ?点)?)/).fl
   const pad = lead(i + 1) && <span key="p" className="zw zh" />; // 补的半格跟在前一块里面：前一块不拆行又差不多占满一行时（320 宽超大字），半格单放会掉到下一行行首，括号就不顶边了
   // 长的一块（「平常办事挑辰时、巳时、未时」13 个字）原样放，会折成「未｜时」：时辰名连后面的顿号各自不拆
   const long = (s: string) => s.split(/([子丑寅卯辰巳午未申酉戌亥]{1,4}时[、，；]?)/).map((t, j) => (j % 2 ? <span key={j} className="alm-nw">{t}</span> : <Fragment key={j}>{squeeze(t)}</Fragment>));
-  return <Fragment key={`${k}-${i}`}>{p.length <= 12 ? <span className="alm-nw">{l}{squeeze(body)}{pad}</span> : tuck([l, ...long(body), pad])}</Fragment>;
+  return <Fragment key={`${k}-${i}`}>{p.length <= 12 && p[0] === '：' ? <>：<span className="alm-nw">{squeeze(p.slice(1))}{pad}</span></> /* 冒号不能折到行首，整块不拆就伸出右边（320 宽超大字） */ : p.length <= 12 ? <span className="alm-nw">{l}{squeeze(body)}{pad}</span> : tuck([l, ...long(body), pad])}</Fragment>;
 });
 // 允许在时段之间换行，但不拆开「13–15」或「寅时」，也不改复制、朗读的文字。
 function hourText(text: string) {
@@ -459,7 +459,7 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   const over = !!due && !isMemo(due) && !own && isOver(due); // 首句已经说「辛苦了」，不再叫他照时间来（r06h-5、p04h-5）
   if (over && !cai) return null;
   if (word === null) return <p className="leaf-hours-space" aria-hidden="true" />; // 四格还没到：先空着，不说完又改口（14h-4）
-  return <p className="leaf-hours">{!over && <button type="button" className={next ? 'is-next' : undefined} onClick={() => (askGo ? (location.hash = `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`) : pre ? go(date) : next ? go(addDays(date, 1)) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{keepParen(noJob(home, ((zone) => (!zone || !/\d/.test(line) ? line : /（(?=\d)/.test(line) ? line.replace(/（(?=\d)/, `（${zone} `) : `${line}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}<span className="go">{next && '看明天'}<span aria-hidden="true"> ›</span></span></button>}
+  return <p className="leaf-hours">{!over && <button type="button" className={next ? 'is-next' : undefined} onClick={() => (askGo ? (location.hash = `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`) : pre ? go(date) : next ? go(addDays(date, 1)) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{((s) => { const t = due?.event === 'chuxing' ? /你 (\d+ 点半?)走，(.+)$/.exec(s) : null; return t ? <>{keepParen(`${day} ${t[1]}出门。`)}<br />{keepParen(t[2])}</> : keepParen(s); })(noJob(home, ((zone) => (!zone || !/\d/.test(line) ? line : /（(?=\d)/.test(line) ? line.replace(/（(?=\d)/, `（${zone} `) : `${line}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}<span className="go">{next && '看明天'}<span aria-hidden="true"> ›</span></span></button>}
     {cai && <CompassGo title="罗盘" aims={!pre ? fangAims(z) : caiFang(clock.day) === caiFang(date) ? [{ mark: '财', name: '财神', at: caiFang(date), done: '面朝这边坐' }] /* 夜里只说财神：两天的喜神常不在一边 */ : [{ mark: '今', name: '今晚财神', at: caiFang(clock.day), done: '面朝这边坐' }, { mark: '明', name: '明天财神', at: caiFang(date), done: '明天面朝这边坐' }]} from={toFang}>{tidy(cai)}<span className="go" aria-hidden="true"> ›</span></CompassGo>}
   </p>;
 }
@@ -747,7 +747,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
           {/* 字放大时日期、星期折成两行，不截字（第三轮 L-01） */}
           <label className="today-date" onClick={(e) => (e.currentTarget.querySelector('input') as (HTMLInputElement & { showPicker?: () => void }) | null)?.showPicker?.()}>
             {/* 翻到明天写「明天」（第四轮 H-23）；今年的日子不写年份，「今天」按钮不把一行挤成两行（L-21） */}
-            <span aria-hidden="true">{[relative, ...cnDay(date, date.slice(0, 4) === today.slice(0, 4))].filter(Boolean).map((t, i, xs) => (i === xs.length - 1 ? <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}<i className="today-caret"> ▾</i>{/* 第十一轮 r36-5：看得出能点开换日子；和星期连着，不单独掉一行（r14-N） */}</span> : <Fragment key={t}>{t[4] === '年' && <small className="today-y">{t.slice(0, 5)}</small> /* 别的年份：年小字在上，几号周几照旧一行，下面不跟着跳（r24h-P5） */}<span>{t[4] === '年' ? t.slice(5) : t}</span></Fragment>))}</span>
+            <span aria-hidden="true">{[differentDay && date === clock.day ? cityName(chosenZone()!) /* 「北京 12月24日 周四」一行放得下；右边写着「回伦敦今天」（r08h-P4） */ : relative, ...cnDay(date, date.slice(0, 4) === today.slice(0, 4))].filter(Boolean).map((t, i, xs) => (i === xs.length - 1 ? <span key={t} style={{ whiteSpace: 'nowrap' }}>{t}<i className="today-caret"> ▾</i>{/* 第十一轮 r36-5：看得出能点开换日子；和星期连着，不单独掉一行（r14-N） */}</span> : <Fragment key={t}>{t[4] === '年' && <small className="today-y">{t.slice(0, 5)}</small> /* 别的年份：年小字在上，几号周几照旧一行，下面不跟着跳（r24h-P5） */}<span>{t[4] === '年' ? t.slice(5) : t}</span></Fragment>))}</span>
             {/* 第六轮 H-37：手输 2100-01-01 这类越界日期，浏览器把值判为无效（不触发或给空），也要提示 */}
             <input type="date" aria-label="选择日期" value={date} min={MIN_DAY} max={MAX_DAY} onChange={(e) => (e.target.value ? go(e.target.value) : e.target.validity.badInput || e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow ? setNote(RANGE) : undefined)} onBlur={(e) => { if (e.target.validity.rangeOverflow || e.target.validity.rangeUnderflow || e.target.validity.badInput) setNote(RANGE); }} />
           </label>
@@ -1066,7 +1066,7 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   const x = talk?.d === tm ? talk : undefined;
   if (!f || !x) return [f, setTalk, slow ? head : ''] as const; // 没算好先空着，不先出半句再补全（r32h）；四秒还没到的先写周几
   // 家里的事说整句，别的用小组件明天那行大字
-  const own = !!x.own, t = onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))(x.say.replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天');
+  const own = !!x.own, t = onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))((homeNow(today).days.some((v) => v.date === today) ? x.say : x.say.replace(/^今天有件你记下的事，/, '') /* 顶上那行刚说「明天有件你记下的事」（10i-2） */).replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天');
   // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天要备拜神（L04-B）：九点前上面那行（ShenLine）说，九点后它不出，由这里说
   const bai = /(初一|十五)$/.exec(f.lunarLabel)?.[1];
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）

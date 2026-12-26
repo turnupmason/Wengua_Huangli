@@ -17,6 +17,7 @@ import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
 import { keptParts } from '../services/stays';
 import { saveFile } from './JiaCard';
 import { homeIcon, iosSafari } from './KeepLine';
+import { scrollBehavior } from './motion';
 import { tidy } from './tidy';
 import './remind.css';
 import './keep.css';
@@ -46,6 +47,8 @@ const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map
 export const saveAll = async () => { const ok = await saveFile(exportAll(), hasNativeBridge() ? '黄历资料.json' : `黄历资料-${ymd(new Date())}.json`); if (ok) markSaved(); return ok; };
 /** 换手机的：存完那份以后又在旧手机上记的，不能说成「没有新添的」（N37f-1：外婆的忌日没带过来，到日子不响）。 */
 const OLD_PHONE = '那天以后在旧的那台上记的不在里面；旧的那台还在，就在那边再存一份，拿新的那份来放。';
+/** 选完文件，「里面有……放进来」滚到屏里：原来在屏幕下面，以为已经拿回来了（08i-3）。 */
+const showAsk = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);
@@ -67,7 +70,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
         </label>
       </div>
       {found && (
-        <div className="keep-ask" role="group" aria-label="文件里有什么">
+        <div className="keep-ask" role="group" aria-label="文件里有什么" ref={showAsk}>
           <p>{tidy(found.at ? `${dateLabel(found.at)}存的，里面有：` : '文件里有：')}</p>
           <Lines xs={found.lines} />
           <p className="remind-note">{tidy(`这台设备上已经有的不动，只添没有的。${found.at && found.at < ymd(new Date()) ? OLD_PHONE : ''}`)}</p>

@@ -16,7 +16,7 @@ import { addFamily, mournYear, readFamily } from '../services/family';
 import { nextAgain } from '../services/goodDays';
 import { answerOf, fixDay, openDates, putAsk, readAsk, sawTwice, twice } from '../services/homeLine';
 import { isMate } from '../services/meet';
-import { backDays, lastTrip, nextTrips } from '../services/nextTrip';
+import { answerGo, backDays, lastTrip, nextTrips } from '../services/nextTrip';
 import { memoIcs } from '../services/nextAsk';
 import { comingDates, keepDates, readKept } from '../services/picked';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -72,13 +72,15 @@ export function TripNext({ date, today }: { date: string; today: string }) {
 
 /** 定了哪天走、哪天开工的：回程挑中间哪天，不用一天天点（N02g-5）。选日子「出远门」、定好那天的卡上都用它。 */
 export function BackBy({ today, none = '' }: { today: string; /** 没定哪天得回来的，写这一句 */ none?: string }) {
-  const [said, setSaid] = useState(''), xs = comingDates(today);
-  const { data: r, loading } = useRemote(`back:${today}|${xs.map((x) => `${x.name}${x.date}`).join()}`, () => backDays(today));
+  const [said, setSaid] = useState(''), [n, again] = useState(0), xs = comingDates(today);
+  const { data: r, loading } = useRemote(`back:${today}|${n}|${xs.map((x) => `${x.name}${x.date}`).join()}`, () => backDays(today));
   if (said) return <div className="next-thing"><p role="status">{tidy(said)}</p></div>;
   if (!r || readDrive().on) return none && !loading ? <p role="status">{tidy(none)}</p> : null;
+  const ans = (there: boolean) => { answerGo(r.go, r.on, there); again(n + 1); };
+  if (r.ask) return <div className="next-thing"><div className="next-ask" role="group" aria-label="回程哪天"><p>{tidyUser(`${mdOf(r.on)}${r.by}，这趟是去办这件事的吗？`)}</p><div className="home-acts"><button type="button" onClick={() => ans(true)}>是，办完再回</button><button type="button" onClick={() => ans(false)}>不是，得赶回来</button></div></div></div>;
   return (
     <div className="next-thing"><div className="next-ask" role="group" aria-label="回程哪天">
-      <p>{tidyUser(`${mdOf(r.on)}${r.by}，${r.days.length && r.days[0].tier !== '凶' ? `赶在前头回来：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}。` : `前头这几天都不算好${r.days.length ? `，${r.days.map((x) => when(x.date)).join('、')}轻一些` : ''}；票买好了的照常回。`}`)}</p>
+      <p>{tidyUser(r.there ? `${mdOf(r.on)}${r.by}，办完再回：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : x.tier === '平' ? '也走得' : '轻一些'}`).join('，')}${r.days.length ? '；' : ''}票买好了的照常回。` : `${mdOf(r.on)}${r.by}，${r.days.length && r.days[0].tier !== '凶' ? `赶在前头回来：${r.days.map((x) => `${when(x.date)}${/吉/.test(x.tier) ? '合适' : '也走得'}`).join('，')}。` : `前头这几天都不算好${r.days.length ? `，${r.days.map((x) => when(x.date)).join('、')}轻一些` : ''}；票买好了的照常回。`}`)}</p>
       {r.days.length > 0 && <div className="home-acts">{r.days.map((x) => <button key={x.date} type="button" onClick={() => setSaid(fixDay('chuxing', x.date, '返程') ? `记好了，${when(x.date)}回。首页会倒数。` : NO_SAVE)}>{`就定 ${mdOf(x.date)}回`}</button>)}</div>}
     </div></div>
   );
