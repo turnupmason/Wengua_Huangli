@@ -25,7 +25,7 @@ import { cnDate, loadBookTables, qmTables, late, loadLunar } from '../toolBase';
 import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { AskFirst, CrisisHelp, HelpLine, Other, Phones } from '../../CrisisHelp';
-import { everyday } from '../../../domain/xiaoliuren';
+import { everyday } from '../../../domain/askKind';
 import { helpScore } from '../../../domain/qiuzhuScore';
 import { qOf } from '../../../domain/held';
 import { land } from '../../stay';

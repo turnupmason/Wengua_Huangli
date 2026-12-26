@@ -21,14 +21,13 @@ import { nowClock } from '../../../domain/almanacShared';
 import { openDates } from '../../../services/answers';
 import { FANG8 } from '../../../domain/compass';
 import { goAt } from '../../../services/drive';
-import { aheadDay, busyDays } from '../../../services/ahead';
 import { hitsZhi } from '../../../services/hitsZhi';
 import { clockOf, goSay } from '../../../domain/drive';
 import { hoursFor } from '../../../services/hours';
 import { DateBox } from '../../DateBox';
 
 // 时辰、过年前后这些说法也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
-const hrs = late(() => Promise.all([import('../../../domain/nearBest'), import('../../../domain/goodHours'), import('../../../domain/hourSay')]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
+const hrs = late(() => Promise.all([import('../../../domain/nearBest'), import('../../../domain/goodHours'), import('../../../domain/hourSay'), import('../../../services/ahead') /* 带历法库，出结果再下 */]).then(([a, b, c, { aheadDay, busyDays }]) => ({ ...a, ...b, ...c, aheadDay, busyDays })));
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/chuxing'));
@@ -117,9 +116,9 @@ export default function ChuxingTool() {
   const next1 = useOften(more ? addDay(ran.date, 1) : '', more ? ['chuxing'] : []);
   const next2 = useOften(more ? addDay(ran.date, 9) : '', more ? ['chuxing'] : []);
   // 除夕到初三、冲「你」的那天不叫人改过去：和选日子、首页推的同一天（D-0047 第 130 条）
-  const hit = hitsZhi('chuxing', now.date), busy = busyDays(now.date) /* 已经定了面试、签约的那天也不叫人改过去（32k-1） */, skip = (d: string) => hrs.now!.yearEnd('', d) || dayGz(d)[1] === hit || busy.includes(d);
+  const hit = hitsZhi('chuxing', now.date), busy = more ? hrs.now!.busyDays(now.date) : [] /* 已经定了面试、签约的那天也不叫人改过去（32k-1） */, skip = (d: string) => hrs.now!.yearEnd('', d) || dayGz(d)[1] === hit || busy.includes(d);
   // 往后哪天：和首页小格、选日子那张卡同一处（32k-1）；凶日给最近能走的，「平」的只给好日子
-  const aheadR = useRemote(more ? `tripahead:${ran.date}:${busy}:${JSON.stringify(jia)}` : null, () => aheadDay(now.date, 'chuxing', jia, addDay(ran!.date, 1))).data;
+  const aheadR = useRemote(more ? `tripahead:${ran.date}:${busy}:${JSON.stringify(jia)}` : null, () => hrs.now!.aheadDay(now.date, 'chuxing', jia, addDay(ran!.date, 1))).data;
   const x0 = aheadR?.best?.after ? aheadR.best : aheadR, x1 = x0 && !/吉/.test(x0.t) && !/凶/.test(tier?.tier ?? '') ? aheadR?.best : x0, n1 = x1 ? (Date.parse(x1.d) - Date.parse(ran!.date)) / 864e5 : 99;
   const [after1, afterN]: [string, number] = more && x1 && (n1 <= 16 || /凶/.test(tier!.tier)) /* 「平」的照常走，太远的好日子不提 */ ? [`${md(x1.d)}（${x1.t}）`, n1] : ['', 99];
   // 赶着走的，前面最近的一天也给（r22-A）

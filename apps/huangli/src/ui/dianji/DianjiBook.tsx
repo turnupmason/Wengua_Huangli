@@ -20,7 +20,7 @@ import { doubt, helpInBook, isSentence, maybeMeet, unsureAway } from '../../doma
 import { helpScore } from '../../domain/qiuzhuScore';
 import { AskFirst, CrisisHelp, HelpLine, Other } from '../CrisisHelp';
 import { heldQ, qOf } from '../../domain/held';
-import { everyday } from '../../domain/xiaoliuren';
+import { everyday } from '../../domain/askKind';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
 

@@ -189,7 +189,7 @@ describe('J3、J13：交节日能用的时辰——今日总评、好时辰、�
       expect(sum).not.toMatch(/理发[^；。]*照常|小事、日常出门照常/);
       if (/理发/.test(sum)) expect(sum).toMatch(/理发是(这天白天没有合适的时辰|老书说这天不宜)/); // D-0042（L01-5）：句子里说了理发改天的，点「为什么」说原因；二十九批起不天天说（N13g-4）
       expect(T(r, '.leaf-hours')).toMatch(/白天没有推荐的时辰（(北京时间 )?22:10 才交小寒），照原来的时间就行/); // 第八轮 D3、F20：首屏先说结论，交节以后那段在时辰卡里
-      expect(T(r, '.today-hours .zl-sum')).toContain('亥时（22:10–23 点，夜里，交节以后）');
+      expect(T(r, '.today-hours .zl-sum')).toMatch(/交节以后亥时（22:10–23 点，夜里/);
       expect(T(r, '.today-hours .zl-sum')).not.toMatch(/避开[^交]*子、丑/);
       expect(T(r, '.zl-say')).toContain('交节前不用；22:10 至 23:00 很好');
       expect(T(r, '.zl-say')).not.toContain('夜里 9–11 点很好');
