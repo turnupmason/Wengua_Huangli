@@ -4,6 +4,7 @@ import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { askDay, NOTE_MAX, noteHint, sameNote, sameSay, SHUN_WORD, shunSays, shunTitle, type Shun } from '../domain/shun';
+import { gap } from '../domain/familyDays';
 import { homeNow } from '../services/digest';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
@@ -70,7 +71,7 @@ export function ShunCard() {
       {err && <p role="alert">{tidy(err)}</p>}
       {x && !had && <ShunNote key={day} day={day} />}
       {x && !had && !CALENDAR_ONLY && <a href="#/tuisuan/jiemeng">{withGo('昨晚做了梦？记一句')}</a>}
-      {(x || n > 0) && <a href="#/shun">{withGo(`记了 ${n} 天，${!birth && /^满|^看你/.test(title) ? (askSide(jia) ? '上面点一下你是谁，才对得出准不准' : '填上生日才对得出准不准') /* 头一天就说（N03g-1） */ : title}`)}</a>}
+      {(x || (n > 0 && gap(today, Object.keys(all).sort().pop()!) <= 7) /* 一周没记的收起来，不天天挂着同一句（39i-5）；「我的」里还能进去 */) && <a href="#/shun">{withGo(`记了 ${n} 天，${!birth && /^满|^看你/.test(title) ? (askSide(jia) ? '上面点一下你是谁，才对得出准不准' : '填上生日才对得出准不准') /* 头一天就说（N03g-1） */ : title}`)}</a>}
       {x && n === 3 && hasNativeBridge() && <a href="#/tixing?to=desk"><span>{withGo('好时辰可以放到桌面，不打开也看得到')}</span></a>}
     </section>
   );

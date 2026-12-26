@@ -38,8 +38,8 @@
 .app .leaf-hours > .is-next { padding-right: calc(var(--fs-sm) * 3 + 24px); }
 
 /* 分享那几颗排满一行，剩下的一颗自己占一行 */
-@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-main > .leaf ~ *, .app .today-page > .today-side { margin-top: 4px; } }
-@media (max-width: 680px) and (max-height: 770px) { .app .today-main > .leaf ~ * { margin-top: 9px; } .app .today-page > .today-side { margin-top: 8px; } }
+@media (max-width: 680px) { .app .today-share > button { flex: 1 1 auto; } .app .today-main > :is(.leaf ~ *, :is(.today-picked, .next-more) ~ .leaf), .app .today-page > .today-side { margin-top: 4px; } }
+@media (max-width: 680px) and (max-height: 770px) { .app .today-main > :is(.leaf ~ *, :is(.today-picked, .next-more) ~ .leaf) { margin-top: 9px; } .app .today-page > .today-side { margin-top: 8px; } }
 
 /* 日期一行：左右箭头、几号周几、「看周六」 */
 @media (max-width: 680px) {

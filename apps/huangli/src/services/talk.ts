@@ -10,7 +10,7 @@ import { CHONG, dayGz } from '../domain/ganzhi';
 import { isYoung, slowTo, type ForMe } from '../domain/forMe';
 import { avoidSay, type Trip } from '../domain/drive';
 import { taishenTop } from '../domain/taishen';
-import { DAY_TIP, HOME_TIP, WEEK_TIP, YOUNG_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
+import { DAY_TIP, HOBBY_TIP, HOME_TIP, WEEK_TIP, YOUNG_TIP, cellsOf, leadPlan, nianOf, pubSay, talkOf, tipSay, type Talk } from '../domain/talk';
 import { jianTips } from '../domain/dayTip';
 import { homeTip, shopDay } from '../domain/homeSay';
 import { fetchLeaf } from './api';
@@ -22,6 +22,7 @@ import { mournYear } from './family';
 import { isSecret } from '../domain/secret';
 import { eventState } from './homeLine';
 import { comingDates, following } from './picked';
+import { hobbyOf } from './rounds';
 
 const TALK = 'huangli.talk.v1';
 const jiaNow = (): Jia => { const s = loadStore(); return withSx(s.sets[s.cur] ?? {}); };
@@ -68,7 +69,7 @@ export const tripsOf = async (today: string, n = 16): Promise<Record<string, Tri
 const mindOf = (today: string) => (d: string) => { const e = EVENT_LIST.find((v) => v.id === following(d) && v.id !== 'chuxing'), s = e && eventState(e.id, today); return e && !s!.next && !s!.rest && !isSecret(e.label, e.id) ? showLabel(e.label) : undefined; };
 const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
   const h = homeNow(today), far = farOn(today), clash = clashOf(j, today), tai = taiOf(j), name = meBirth(j) ? jiaNames(j)[meSide(j)] : '';
-  const birth = meBirth(j), cal = calSx(), mind = mindOf(today);
+  const birth = meBirth(j), cal = calSx(), mind = mindOf(today), hobby = hobbyOf(today);
   // 从手机日历「小心的日子」点进来、正是那天的：首句先说这件（r24h-2）
   const heed = (d: string, hit: string) => {
     if (!cal || cal.d !== d) return '';
@@ -76,7 +77,7 @@ const optOf = (j: Jia, today: string, trip: Record<string, Trip> = {}) => {
     const who = cal.big && CHONG(dayGz(d)[1]) === cal.z ? (cal.who !== '你' ? cal.who : hit) : '';
     return who && `今天冲${who}（属${ZODIAC.find((v) => v.zhi === cal.z)?.animal}），${cal.big}别排今天`;
   };
-  return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), quiet: !!h.mourn?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
+  return (x: DigestDay) => ({ ...((h) => (h ? { heed: h } : {}))(heed(x.d, clash(x))), ...(birth ? { plan: leadPlan(birth, x.d), young: isYoung(birth, x.d) } : {}), ...(hobby ? { hobby } : {}), mind: mind(x.d), mourn: mournYear(x.d), preg: h.preg?.(x.d), fin: !!h.fin?.(x.d), sad: !!h.sad?.(x.d), quiet: !!h.mourn?.(x.d), yue: h.yue?.(x.d), shop: shopDay(h, x.d), far: far(x.d), who: clash(x), tai: tai(x.d), name, trip: trip[x.d]?.s, road: trip[x.d]?.road });
 };
 
 const bestText = (f: ForMe | undefined, days: ForMe[]) => { const b = f && slowTo(f, days.filter((x) => !busyOn(nowClock().day, x.date)) /* 明天动手术、考试的，不叫人把小事都放到明天（r10h-4） */)?.date; return b && b === plus(f.date, 1) ? '明天' /* N11f-5 */ : b && `${Number(b.slice(5, 7))}月${Number(b.slice(8))}日（周${'日一二三四五六'[new Date(`${b}T00:00:00Z`).getUTCDay()]}）`; };
@@ -123,7 +124,7 @@ export const sharedTip = (d: string, b = '') => { const m = /[?&]tp=(\d{1,2})(?:
  * tp：发出去的链接带上那件小事是第几样，朋友点开先看到同一件（38d-3）；不是这一池里的，两边本来就一样，不带。
  */
 export function shareSays(leaf: AlmanacLeafData, tiers: AlmanacLeafData['tiers']): { say: string; tp: string }[] {
-  const x = mineDay(leaf, tiers, { days: [] }), had = sharedTip(x.d, x.b) ?? readTalks().find((t) => t.d === x.d)?.tip ?? talkOf(x, undefined).tip;
+  const x = mineDay(leaf, tiers, { days: [] }), mine = readTalks().find((t) => t.d === x.d)?.tip, had = sharedTip(x.d, x.b) ?? (Object.values(HOBBY_TIP).flat().some((v) => v.t === mine?.t) ? undefined /* 钓鱼那几句只说给他自己听 */ : mine) ?? talkOf(x, undefined).tip;
   const tip = had && homeTip(homeNow(nowClock().day), x.d, x.b ?? '', x.p) === x.p ? had : x.p, jian = jianTips(x.b ?? '');
   const all = [...DAY_TIP, ...jian, ...WEEK_TIP, ...YOUNG_TIP, ...HOME_TIP] /* 链接认第几样，只往后添 */, tp = (t: string) => { const i = t === x.p.t ? -1 : all.findIndex((v) => v.t === t); return i < 0 ? '' : String(i); };
   const main = { say: pubSay(x, tip), tp: tp(tip.t) };

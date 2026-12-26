@@ -115,6 +115,8 @@ async function fitDays(today: string, j: Jia): Promise<Record<string, string>> {
     const open = (await meetOf(await forMeDays(me, new Date((n - back) * 864e5).toISOString().slice(0, 10), back + 8, j))).days;
     open.forEach((d, i) => { if (d > today && (!i || week(d) !== week(open[i - 1]))) add(d, ['约人见面', '见朋友', '约人吃饭', '找人聊聊'][week(d) % 4]); });
   }
+  // 常做的事下回哪天，首页「接下来」写着，前一晚也提一句（39i-1）；理发有自己的提醒的不重说
+  for (const x of await import('./goodDays').then((m) => m.nextRounds(today)).catch(() => [])) if (!x.hid && !(x.event === 'titou' && (readRemind().cut || xs.some(([e]) => e === 'titou')))) add(x.date, `${x.name}${((h) => h && `（${h}）`)(/\d+–\d+ 点/.exec(x.say)?.[0])}`);
   if (!xs.length) return out;
   const { aheadDay } = await import('./ahead');
   for (const [e, n] of xs) { const x = await aheadDay(today, e, j).catch(() => null); if (x && /吉/.test(x.t)) add(x.d, n); }

@@ -33,7 +33,7 @@ export const memoEve = (s: string, bare = false): string => {
   // 「回国的日子，路上慢一点」：照那件事自己的前一晚说。先认这个，不然当天那句和「开学」一样的，会换成「书包、要交的东西」（08i-1）
   const it = /(?:^|是)([^，。]*)的日子，/.exec(s)?.[1], e = it ? errandOf(it) : undefined;
   if (e && s.includes(`，${e.day}`)) return s.replace(`，${e.day}`, bare ? '' : `，${e.eve}`);
-  return MEMO.reduce((t, [, , say, eve = say, day]) => (day ? t.replace(new RegExp(`(后天[^，。]*)，${eve}`), '$1').replace(`，${day}`, bare ? '' : `，${eve}`) : t), s);
+  return MEMO.reduce((t, [, , say, eve = say, day]) => (day ? t.replace(new RegExp(`(后天[^，。]*)，${eve.replace('今晚', '[今明]晚')}`), '$1').replace(`，${day}`, bare ? '' : `，${eve}`) : t), s);
 };
 /** 「记一下」的那天办完了，按钮怎么写（N38f-2）；出成绩、开学另有下文，不给。 */
 export const memoDone = (name: string): string => (/验收/.test(name) ? '验过了' : /成绩$|结果$|开学|对方还钱/.test(name) ? '' : /付款|还款|尾款|首付|房租|房贷|车贷|月供|信用卡|花呗|水电|学费|物业/.test(name) ? '交了' : /工资/.test(name) ? '到账了' : memoOf({ name }) ? '办好了' : '');
@@ -93,6 +93,8 @@ export function doneWord(name: string, event?: string): string {
 export const CAR = /[提买](?!前).{0,4}车(?!位|库|票|站)|^新车$/;
 const OWN_ONE = /^(过大礼|下聘|送聘礼|彩礼|纳采)$|^(过户|上牌)/;
 export const isOwnOne = (word: string) => OWN_ONE.test(word);
+/** 发给别人的链接能带上的叫法（网址 n=，在 # 后面，服务器收不到）：都是平常词，对方点开看到的和图上一个名（38i-1：图上写染发，点开是理发）。店名、谁家这类自己起的不带。 */
+export const linkName = (...xs: (string | undefined)[]) => xs.find((w) => !!w && (isOwnOne(w) || /^(染发|烫发|做头发|剪头发|钓鱼|露营|爬山|徒步|旅游|自驾|滑雪|出差|回家|回老家|约饭|聚餐|请客|提新车|提车|买车|拍婚纱照)$/.test(w)));
 /** 「接下来」里带着自己的叫法去挑的（网址 n=）：页面、倒数、日历都照它叫（16g-D：点的是暖房，出来叫约饭摆酒）。 */
 export const STEP_NAME: Record<string, string> = { 头一次出远门: 'chuxing', 暖房: 'yanke', 装门: 'anmen' /* 装修那条线上叫装门，定下来也叫装门 */ };
 export const sameErrand = (word: string, name: string) => !word || word === name || (!isOwnOne(word) && !isOwnOne(name));

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, VAX, type Answer } from '../domain/after';
 import { nianLocal, nowClock, type EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
-import { overAt } from '../domain/errand';
+import { errandOf, overAt } from '../domain/errand';
 import { dayOf } from '../domain/familyDays';
 import { LITTLE, type Step } from '../domain/homeSay';
 import { nextSpring, yearEnd } from '../domain/nearBest';
@@ -118,11 +118,11 @@ export function heldDates(today: string): Held[] {
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** 办过的事，最近的在前；改期的、做七这些不是「办」的不算。how：点过顺不顺利的才有。 */
-export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: '顺利' | '有点小插曲'; drop: () => void }
+export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: string; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
   const a = answerOf(x);
   if ((x.date >= today && !a) || a === 'moved' || (memoOf(x) && !(/^(付款|还款|尾款|首付)$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
-  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: a === 'ok' ? '顺利' as const : '有点小插曲' as const } : {}) }];
+  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: errandOf(x.name, x.event).btn[a === 'ok' ? 0 : 1] /* 他点的那几个字：点「没什么鱼」不记成「有点小插曲」（39i-4） */ } : {}) }];
 }).reverse();
 /** 自家办的酒席、谁随了多少还一笔没记的；只写「请客」的多半是约朋友，不算。首页那行、人情账、第二天那条提醒都问它。 */
 export const owesGift = (x: { name: string; date: string; sang?: boolean }): boolean => x.name !== '请客' && !!giftOf(x.name, x.sang) && !giftsOn(x.date);

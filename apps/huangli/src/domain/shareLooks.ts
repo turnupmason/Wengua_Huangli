@@ -2,8 +2,9 @@
  * 今日图另外两个样子（shareImage.ts todayImageFile 画到才取）：整张一句大字；节日、节气、当月的底色配一扇圆窗小景。
  * 话、宜忌和撕页那张同一处取（shortWords），这里只管排版。
  */
-import { CARD_NOTE, SANS, SERIF, W, drawBrand, drawQr, halves, hang, leadRows, noWidow, qrOf, qrSize, renderPng, roundRect, shortWords, sideText, wrapRows, type TodayImageContent } from './shareImage';
+import { CARD_NOTE, SANS, SERIF, W, drawBrand, drawQr, halves, hang, leadRows, noWidow, qrOf, qrSize, renderPng, roundRect, sealOf, shortLines, briefWhy, shortWords, sideText, wrapRows, type ShareImageContent, type TodayImageContent } from './shareImage';
 import { nextOf } from './shareDelivery';
+import { nowClock } from './almanacShared';
 import { MONTHS, SCENES, lunarNo, moonArt, type Scene } from './shareScenes';
 import { follow } from './fanti';
 import { BRAND_URL } from './share';
@@ -29,7 +30,7 @@ const start = (canvas: HTMLCanvasElement, bg: string) => {
   return ctx;
 };
 /** 顶上一小行：几月几号星期几，右边农历（节日、节气那天写上名字）。今年的不写年份，跨年的写（D-0047 第 36 条）。 */
-function dateRow(ctx: CanvasRenderingContext2D, x: TodayImageContent, right: string) {
+function dateRow(ctx: CanvasRenderingContext2D, x: Pick<TodayImageContent, 'date' | 'week'>, right: string) {
   ctx.font = `600 38px ${SANS}`;
   ctx.fillText(`${x.date.replace(`${new Date().getFullYear()}年`, '')} ${x.week.replace(/^周/, '星期')}`, L, 122);
   ctx.textAlign = 'right'; ctx.fillText(right, R, 122); ctx.textAlign = 'left';
@@ -60,19 +61,47 @@ export function verse(measure: (s: string) => number, text: string, width: numbe
   });
   return bad && whole ? [] : out;
 }
+const wordInk = (day: string) => WORDS[Math.floor(Date.parse(day) / 864e5) % WORDS.length];
 /** 整张一句大字。 */
 export function drawWord(canvas: HTMLCanvasElement, x: TodayImageContent) {
-  const s = sceneOf(x)?.scene, [bg, ink] = s ? [s.bg, s.ink] : WORDS[Math.floor(Date.parse(x.day) / 864e5) % WORDS.length];
-  const ctx = start(canvas, bg), { lead } = shortWords(x), top = 190, room = H - 84 - FOOT - 60 - top;
+  const s = sceneOf(x)?.scene, [bg, ink] = s ? [s.bg, s.ink] : wordInk(x.day);
+  const ctx = start(canvas, bg);
   ctx.fillStyle = ink;
   dateRow(ctx, x, [x.lunar.split(' · ')[0].replace(/^农历/, ''), ...names(x)].join(' · '));
+  bigLead(ctx, shortWords(x).lead);
+  foot(ctx, x.qr, ink);
+}
+/** 选日子那张的大字（38i-3）：什么事、哪天、盖的什么章，底下两条小字。 */
+export function drawDayWord(canvas: HTMLCanvasElement, x: ShareImageContent) {
+  const name = x.event.replace(/（已定）$/, ''), fixed = name !== x.event || x.tier === '已定', day = x.date.replace(`${new Date().getFullYear()}年`, '');
+  const [bg, ink] = wordInk(x.date.replace(/^(\d+)年(\d+)月(\d+)日$/, (_, y, m, d) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)), ctx = start(canvas, bg);
+  ctx.fillStyle = ink;
+  dateRow(ctx, x, x.lunar.split(' · ')[0].replace(/^农历/, ''));
+  bigLead(ctx, fixed ? `${name}，就定${day}。` : `${name}，${day}，${sealOf(x.tier, x.flatDown, x.late, x).text}。`, [...(x.note ? [x.note] : []), ...shortLines(x.lines, x.fixed ? '' : x.tier).map(briefWhy)].slice(0, 2));
+  foot(ctx, x.qr, ink);
+}
+/** 推算那张的大字：工具名、那句结论，底下是自己写的那句。 */
+export function drawToolWord(canvas: HTMLCanvasElement, x: { tool: string; big: string; sub?: string; qr?: { url: string; caption: string } }) {
+  const [bg, ink] = wordInk(nowClock().day), ctx = start(canvas, bg);
+  ctx.fillStyle = ink; ctx.font = `600 38px ${SANS}`; ctx.fillText(x.tool, L, 122);
+  bigLead(ctx, x.big, x.sub ? [x.sub] : []);
+  foot(ctx, x.qr?.url, ink, x.qr?.caption);
+}
+/** 中间那句大字；small 是底下的小字，两行放不下的整条不印。 */
+function bigLead(ctx: CanvasRenderingContext2D, lead: string, small: string[] = []) {
+  ctx.font = `42px ${SANS}`;
+  const under = small.map((s) => wrapRows((t) => ctx.measureText(t).width, s, R - L)).filter((r) => r.length < 3).flat(), extra = under.length && 30 + under.length * 62;
+  const top = 190, room = H - 84 - FOOT - 60 - top - extra;
   // 能多大就多大：一个停顿一行、谁也不拆的，字不小于 104 就这么排；只从顿号、括号断的不小于 96；不行再让长的那半句按词拆成两行
   const fit = (from: number, to: number, whole = 0) => { for (let size = from; size >= to; size -= 4) { ctx.font = `900 ${size}px ${SERIF}`; const rows = verse((t) => ctx.measureText(t).width, lead, R - L, whole); if (rows.length && rows.length < 7 && rows.length * size * 1.42 <= room) return { size, rows }; } };
   const { size, rows } = fit(136, 104, 1) ?? fit(136, 96, 2) ?? fit(136, 60)!;
   const lh = Math.round(size * 1.42);
   let y = top + (room - rows.length * lh) / 2 + size * 1.06;
   for (const r of rows) { ctx.fillText(r, L - hang(ctx, r), y); y += lh; }
-  foot(ctx, x.qr, ink);
+  if (!under.length) return;
+  y += 30 + 42 - size * 1.06 + (lh - size) / 2;
+  ctx.font = `42px ${SANS}`;
+  for (const r of under) { ctx.fillText(r, L - hang(ctx, r), y); y += 62; }
 }
 /** 圆窗的顶和半径。 */
 const TOP = 172, ROUND = 284;

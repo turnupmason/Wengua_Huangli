@@ -2,10 +2,11 @@
  * 往后几天，几件事各有哪几天是吉日：「这一周」、过年安排、选日子的理发都从这里取（D-0042 第八节 3，N09-2），等级和常看、选日子同一个接口。
  * 白天没有能用时辰的、今天好钟点已经过了的、大年初一到初三不算，除夕写明是除夕（N03-5）；理发标出最近的一天和更好的一天（domain/nearBest.ts，和今日页同一处）。
  */
-import { nianOff, nowClock, type EventId } from '../domain/almanacShared';
+import { EVENT_LIST, nianOff, nowClock, showLabel, type EventId } from '../domain/almanacShared';
+import { dayName } from '../domain/countdown';
 import { AGAIN } from '../domain/after';
 import { goneToday } from '../domain/decisive';
-import { atDesk } from '../domain/errand';
+import { atDesk, shown } from '../domain/errand';
 import { lunarMd, mdOf, plus, weekOf } from '../domain/familyDays';
 import { dayGz } from '../domain/ganzhi';
 import { guonian } from '../domain/guonian';
@@ -14,10 +15,12 @@ import { weekday } from '../domain/forMe';
 import { isEve, nearBest, yearEnd } from '../domain/nearBest';
 import { fetchHour, fetchOften, fetchTeaser, type OftenItem } from './api';
 import { holidayDefault } from './holidayRegion';
+import { isSecret } from '../domain/secret';
 import { hitsZhi, noLittle, sangOn } from './digest';
 import { healing, openDates, sangReady } from './homeLine';
 import { loadStore } from './jia';
 import { pickDefaults } from './pickArgs';
+import { openRounds } from './rounds';
 
 /** note：那天要一起说的，只有几点能用、逢归忌往亡（和选日子同一句）。top：最近、更好的那天。 */
 export interface GoodDay { date: string; tier: string; note: string; top?: true; /** 那天是忌日、做七：「外婆的忌日」，note 里也写着 */ sang?: string }
@@ -114,10 +117,20 @@ export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | 
 }
 /** 办完了下回哪天合适：隔够天数（domain/after.ts AGAIN）以后头一个吉日，那以后二十天里有周末也合适的给周末（3月4日周四、3月21日周日，上班的人要后一天）（N23 要什么、N23h-7）；收账这类上班办的不挑周末。两个月里没有给 undefined，取不到就抛。 */
 export async function nextAgain(e: EventId, date: string): Promise<{ date: string; say: string } | undefined> {
-  const xs = ((await goodDays(plus(date, AGAIN[e] ?? 14), 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 20) && off(v.date))) ?? xs[0];
+  const xs = ((await goodDays([plus(date, AGAIN[e] ?? 14), nowClock().day /* 那天过了还没去的，从今天往后找 */].sort()[1], 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 20) && off(v.date))) ?? xs[0];
   if (!x) return undefined;
   const h = await clockAt(e, x.date);
   return { date: x.date, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}` };
+}
+/** 下回哪天：和办完那张卡上写的同一天。首页「接下来」留一行，前一晚那条也提一句（services/remind.ts）。hid：求子这类不写名字，提醒里也不说。 */
+export interface Round { event: EventId; name: string; date: string; say: string; hid: boolean; hash: string }
+export async function nextRounds(today: string): Promise<Round[]> {
+  const xs = await Promise.all(openRounds(today).map(async ({ event, name, date }): Promise<Round[]> => {
+    const x = event === 'titou' ? await nextCut(date, today) : event === 'chuxing' ? await import('./nextTrip').then((m) => m.nextTrips(today)).then(([v]) => v && { date: v.date, say: `${mdOf(v.date)}（${weekOf(v.date)}）${v.h && ` ${v.h}`}` }) : await nextAgain(event, date);
+    const own = name !== dayName(event, showLabel(EVENT_LIST.find((v) => v.id === event)!.label)); // 自己起了名字的，点开还叫那个名字
+    return x ? [{ event, name: event === 'chuxing' ? '出门' : shown(name), date: x.date, say: x.say, hid: isSecret(name, event), hash: `#/pick?e=${event}&m=${x.date.slice(0, 7)}&d=${x.date}${own && event !== 'chuxing' ? `&n=${encodeURIComponent(name)}` : ''}` }] : [];
+  }));
+  return xs.flat().sort((a, b) => a.date.localeCompare(b.date));
 }
 /** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。这天去不了的话，1月23日（周六）11–13 点也可以」。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {

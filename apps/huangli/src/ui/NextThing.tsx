@@ -4,7 +4,7 @@
  */
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { bornOn, jiaNames, kidMarks, loadStore, meBirth, useJia } from '../services/jia';
-import { AGAIN, ANNIV, asks, askSay, CAR, chainOf, doneOnce, doneSay, finWord, giftHash, giftOf, isCare, memoDone, memoOf, SCHOOL, TEMPLE, VAX, type Chain } from '../domain/after';
+import { ANNIV, asks, askSay, CAR, chainOf, doneOnce, doneSay, finWord, giftHash, giftOf, isCare, memoDone, memoOf, SCHOOL, TEMPLE, VAX, type Chain } from '../domain/after';
 import { nowClock, workOffset, type EventId } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { goAnyway, shareBase } from '../domain/calendarShare';
@@ -31,6 +31,7 @@ import { clockOf } from '../domain/drive';
 import { hushed, isLockWord, isSecret, setHushed } from '../domain/secret';
 import { goAt, trips, useDrive } from '../services/drive';
 import { calNote, cutMonths, nextCut } from '../services/goodDays';
+import { isAgain } from '../services/rounds';
 import { calIn, calSays, memoIcs, nextDays } from '../services/nextAsk';
 import { iosSafari } from '../services/stays';
 import { scrollBehavior } from './motion';
@@ -284,9 +285,10 @@ export function keptSay(xs: KeptDate[], today: string): string {
   return `记下了，${[near.length > 0 && `${near.map(one).join('，')}，首页会倒数`, ...xs.filter(far).map((x) => `${one(x)}，在「我的」里倒数${at(x) > 1 ? `，${hasNativeBridge() ? '' : '放进手机日历，'}${/到期$/.test(x.name) ? '到期前' : '提前'} ${at(x)} 天说一声` : ''}`)].filter(Boolean).join('；')}。`;
 }
 export function NextAsk(p: AskOf) {
-  const { name, event, date, at, today } = p, id = `${name}|${date}`;
+  const { name, event, date, at, today, again } = p, id = `${name}|${date}`;
   const [st, setSt] = useState(() => askState(p));
   const put = (v: string) => putAsk(id, v);
+  const [inCal] = useState(() => (event === 'titou' && !again && /^历\|(.+)/.exec(readAsk()[id] ?? '')?.[1]) || ''), six = useRef(''), [sixSay, setSixSay] = useState(''); // 下回那天放过日历的，做完了说一声（38i-8）
   const [jia] = useJia();
   const cut = useRemote(event === 'titou' && st === 'ask' ? `cut:${date}|${today}|${JSON.stringify(jia)}` : null, async () => (await nextCut(date, today)) ?? null).data;
   const qs = nextDays(name, event, today), waitN = /考研|初试/.test(name) ? 56 /* 二月下旬才出分 */ : 14;
@@ -300,14 +302,15 @@ export function NextAsk(p: AskOf) {
   useEffect(() => { if (show && !readAsk()[id]?.startsWith('wait|') /* 说过还不知道的，看一眼不算答了 */) put(`${at}|${today}`); }, [show]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   // 网页 7 天没开就清掉，光说「再问」问不到人（r06-31-1）：给一条放进手机日历的
   if (st === 'wait') { const w = readAsk()[id] ?? '', d = skipNian(w.startsWith('wait|') ? w.slice(5) : plus(today, waitN)); return <><p role="status">{tidy(`好，${when(d, today)}再问一声。`)}<button type="button" className="dj-inline" onClick={() => setSt('ask')}>现在就记</button></p><AskLater of={name} date={date} d={d} today={today} /></>; }
+  if (inCal) return <p role="status">{tidy(`下回 ${inCal}，已经在手机日历里了。`)}</p>;
   if (!show) return null;
   // 当天晚上先记了成绩、点了不用的，这件就算办完了
   const over = () => { if (at === 'done' && !answerOf({ name, date }) && comingDates('').some((x) => x.event === event && x.name === name && x.date === date)) setAnswer({ name, date }, 'seen'); };
   const no = <button type="button" className="is-quiet" onClick={() => { put('x'); over(); setSt('off'); }}>不用</button>;
-  const cal = (title: string, xs: KeptDate[], label = cut ? `${mdOf(xs[0].date)}放进手机日历` /* 上面那颗是这一回的，写清是哪天（N16-19） */ : '放进手机日历') => <CalendarButton label={label} name={title} days={async () => { if (cut) put('x'); const note = cut ? [await calNote('titou', '理发', xs[0].date), ...(xs[0].date === cut.date ? [cut.rush, cut.dark, cut.zheng] : [])].filter(Boolean).join('。') : ''; return xs.map((x) => (x.hash?.startsWith('#/pick') ? { title: x.name, date: x.date, url: `${shareBase()}${x.hash}`, ...(note ? { note } : {}), ...(cut && daysTo(x.date, today) > (cut.rush ? 7 : 3) ? { ahead: cut.rush ? 7 : 3 } : {}) /* 要先约的（r02、N16） */ } : memoIcs(x))); }} done={cut ? undefined : () => xs.forEach((x) => putAsk(`历|${x.name}|${x.date}`, today)) /* 「我的」那边写「已放进」（N01f-4） */} />;
+  const cal = (title: string, xs: KeptDate[], label = cut ? `${mdOf(xs[0].date)}放进手机日历` /* 上面那颗是这一回的，写清是哪天（N16-19） */ : '放进手机日历') => <CalendarButton label={label} name={title} days={async () => { const note = cut ? [await calNote('titou', '理发', xs[0].date), ...(xs[0].date === cut.date ? [cut.rush, cut.dark, cut.zheng] : [])].filter(Boolean).join('。') : ''; return xs.map((x) => (x.hash?.startsWith('#/pick') ? { title: x.name, date: x.date, url: `${shareBase()}${x.hash}`, ...(note ? { note } : {}), ...(cut && daysTo(x.date, today) > (cut.rush ? 7 : 3) ? { ahead: cut.rush ? 7 : 3 } : {}) /* 要先约的（r02、N16） */ } : memoIcs(x))); }} done={cut ? () => put(`历|${xs[0].date === cut.date ? cut.say : cut.later!.say}`) : () => xs.forEach((x) => putAsk(`历|${x.name}|${x.date}`, today)) /* 「我的」那边写「已放进」（N01f-4） */} />;
   const cutHash = (d: string, say: string) => `#/pick?e=titou&m=${d.slice(0, 7)}&d=${d}&n=${encodeURIComponent('该理发了')}&from=cal${/\d 点/.test(say) ? `&at=${encodeURIComponent(say.replace(/^.*[）六日]\s*/, ''))}` : ''}`; // 日历里写的是几点，资料清掉了也说得出（38h-7）
-  const half = async () => { const x = cut!.later ?? cut!, xs = [{ date: x.date, say: x.say.replace(/^.*?（(.+?)）/, '$1') }, ...await cutMonths(x.date, 5)]; put('x'); return xs.map((y) => ({ title: `该理发了：${y.say}合适`, date: y.date, url: `${shareBase()}${cutHash(y.date, y.say)}`, ahead: 7 })); };
-  if (cut) return <div className="next-ask" role="group" aria-label="下回哪天剪"><p>{tidy(`下回 ${cut.say}剪合适${cut.dark ? `，${cut.dark}` : ''}${cut.rush ? `。${cut.rush}` : ''}${cut.skip ? `。${cut.skip}` : ''}${cut.zheng ? `。${cut.zheng}` : ''}。只放这一条，还是往后半年每月一个周末，提前一周说？`)}</p><div className="home-acts">{[cut, ...(cut.later ? [cut.later] : [])].map((x) => <Fragment key={x.date}>{cal('该理发了', [{ name: `该理发了：${x.say.replace(/^.*?（(.+?)）/, '$1')}合适`, date: x.date, hash: cutHash(x.date, x.say) }], cut.later && `${mdOf(x.date)}放进手机日历`)}</Fragment>)}<CalendarButton label="半年的一起放" name="往后半年理发" days={half} />{no}</div></div>;
+  const half = async () => { const x = cut!.later ?? cut!, xs = [{ date: x.date, say: x.say.replace(/^.*?（(.+?)）/, '$1') }, ...await cutMonths(x.date, 5)]; const m = (d: string) => Number(d.slice(5, 7)), none = Array.from({ length: 5 }, (_, i) => (m(x.date) + i) % 12 + 1).filter((n) => !xs.some((y) => m(y.date) === n) && !openDates(today).some((y) => y.event === 'titou' && m(y.date) === n)); six.current = `半年里放了 ${xs.length} 天：${xs.map((y) => mdOf(y.date)).join('、')}。${none.length ? `${none.map((n) => `${n}月`).join('、')}没有合适的周末，空着。` : ''}`; /* 说好每月一个，只有四条，写明哪几个月没有（38i-5） */ return xs.map((y) => ({ title: `该理发了：${y.say}合适`, date: y.date, url: `${shareBase()}${cutHash(y.date, y.say)}`, ahead: 7 })); };
+  if (cut) return <div className="next-ask" role="group" aria-label="下回哪天剪"><p>{tidy(`下回 ${cut.say}剪合适${cut.dark ? `，${cut.dark}` : ''}${cut.rush ? `。${cut.rush}` : ''}${cut.skip ? `。${cut.skip}` : ''}${cut.zheng ? `。${cut.zheng}` : ''}。只放这一条，还是往后半年每月一个周末，提前一周说？`)}</p><div className="home-acts">{[cut, ...(cut.later ? [cut.later] : [])].map((x) => <Fragment key={x.date}>{cal('该理发了', [{ name: `该理发了：${x.say.replace(/^.*?（(.+?)）/, '$1')}合适`, date: x.date, hash: cutHash(x.date, x.say) }], cut.later && `${mdOf(x.date)}放进手机日历`)}</Fragment>)}<CalendarButton label="半年的一起放" name="往后半年理发" days={half} done={() => { put(`历|${(cut.later ?? cut).say}`); setSixSay(six.current); }} />{no}</div>{sixSay && <p role="status">{tidy(sixSay)}</p>}</div>;
   const got = said.length > 0 && <><p role="status">{tidyUser(keptSay(said, today))}</p>{hasNativeBridge() ? <RemindMe kind="picked" how="到日子说一声" /> : <div className="home-acts">{cal(said[0].name, said)}</div>}</>;
   if (!qs.length) return got ? <div className="next-ask">{got}</div> : null;
   const save = () => {
@@ -372,7 +375,7 @@ const kidOf = (name: string, date: string) => { const s = loadStore(); return /�
 function DoneCard({ item: { name, date, event, sang }, today, say, away, focus, bare, children }: { focus?: boolean; /** 同一张单子里后面还有一件办完的，收尾的话留给它说（16g-H） */ bare?: boolean; item: Pick<LineItem, 'name' | 'date' | 'event' | 'sang'>; today: string; say?: string; away?: boolean; children?: ReactNode }) {
   const kid = kidOf(name, date), said = useRef<HTMLHeadingElement>(null);
   // 自家办的酒席，办完头一条先记谁随了多少，事由、日期替他填好（N19f-1）
-  const gift = giftOf(name, sang), temple = TEMPLE.has(event), again = !!event && event in AGAIN && !sang && !gift /* 办酒席的一年没几回 */ && !/约会|相亲|见家长/.test(name);
+  const gift = giftOf(name, sang), temple = TEMPLE.has(event), again = isAgain({ name, event, sang });
   const [baby] = useState(() => !!kid && babyOn());
   const [busy] = useState(() => temple || askState({ name, event, date, at: 'done', today }) === 'ask'); // 正问着付款、成绩的，过年、生日下回再问
   const [score] = useState(() => isScoreDue({ name, date, event }, today));
@@ -551,7 +554,7 @@ export function DoneEarly({ item, today, close, top }: { item: Pick<LineItem, 'k
     </div>
   );
 }
-const InMine = () => <p><small>{tidy('记在「我的」里了，以后想看是哪天办的，翻得到。')}</small> <a href="#/wode?done=1">去看<span className="go" aria-hidden="true"> ›</span></a></p>;
+const InMine = () => <p><small>{tidy('记在「我的」里了，以后想看，翻得到。')}</small> <a href="#/wode?done=1">去看<span className="go" aria-hidden="true"> ›</span></a></p>;
 
 /** 选日子里打开一件办过的：还没答顺不顺利的接着问（16-G），答了留在原处；别的直接给办完那张卡。 */
 export function DoneAsk({ item, today, jot }: { item: Coming; today: string; /** 从日历「哪天付款？记一下」点进来的：不问顺不顺利，直接给要记的那几格（34d-4） */ jot?: boolean }) {
@@ -582,11 +585,12 @@ export function AfterAsk({ item, today, onAns, jot, bare, solo }: { item: LineIt
   );
   if (a === 'moved') {
     const go = item.event ? `#/pick?e=${item.event}&m=${today.slice(0, 7)}` : item.hash;
+    const more = isAgain({ name: real, event: item.event });
     return <div className="next-thing"><p>{tidyUser(vax ? '改天打也行，重新定一天。' : odd ? '没关系，想去了再定一天。' : `${shown(real)}改期了，没关系，重新定一天。`)}<a href={go} onClick={() => {
       if (!item.event) return;
       dropPicked(item.event, item.date);
       if (real === '领证') try { localStorage.setItem('huangli.lingzheng', 'true'); } catch { /* 记不下就算了 */ }
-    }}>{tidyUser(item.event ? `再挑一天${shown(real)}` : '去改')}<span className="go" aria-hidden="true"> ›</span></a></p></div>;
+    }}>{tidyUser(item.event ? `再挑一天${shown(real)}` : '去改')}<span className="go" aria-hidden="true"> ›</span></a></p>{more && <TempleNext event={item.event!} name={real} date={item.date} today={today} /> /* 没去成的更要下回哪天（39i-3） */}</div>;
   }
   return (
     <DoneCard focus bare={bare} item={{ ...item, name: real }} today={today} say={`${a === 'seen' ? doneSay(real, false, item.event) : e[a === 'ok' ? 'ok' : 'meh'] /* 每件事一句，都在 domain/errand.ts */}。`}>
@@ -655,8 +659,8 @@ function BornAsk({ item, today, done, solo }: { item: LineItem; today: string; d
 /** 定好的那件：明天、今天的说钟点和冲谁；7 天以内的给准备清单。 */
 function PickMore({ item, today }: { item: LineItem; today: string }) {
   const n = daysTo(item.date, today);
-  const hour = useRemote<string>(n <= 1 && (item.event || OWN_AT[item.name]) ? `eve:${item.key}` : null, () => hourLine(item));
-  const say = n <= 1 ? [hour.data, chongSay(item.date, today, item.sang)].filter(Boolean).join('。') : '';
+  const hour = useRemote<string>((n <= 1 || !prepOf(item.name, item.event) /* 没有要备的（理发、染发），先说几点去，不剩一张只有「看那一天」的空卡（38i-排4） */) && (item.event || OWN_AT[item.name]) ? `eve:${item.key}` : null, () => hourLine(item));
+  const say = [hour.data, n <= 1 && chongSay(item.date, today, item.sang)].filter(Boolean).join('。');
   return <>{say && <p>{tidy(`${say}。`)}</p>}<PrepList key={item.key} name={item.name} event={item.event} date={item.date} today={today} brief /></>;
 }
 
