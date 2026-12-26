@@ -5,7 +5,6 @@ import { shareBase } from '../../domain/shareBase';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
-import { land } from '../stay';
 import { tidy, tidyUser } from '../tidy';
 import { onDesk } from '../../services/deviceZone';
 import { stays } from '../../services/stays';
@@ -200,8 +199,6 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
       {lead && !used && <div className="dj-howto">{tidy(lead)}</div>}
       <form
         className="pro-form"
-        ref={formBox}
-        tabIndex={-1}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
