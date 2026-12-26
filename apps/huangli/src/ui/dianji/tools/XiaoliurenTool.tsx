@@ -14,6 +14,7 @@ import { AskKind as WhichKind, CrisisHelp, HelpLine, Missing, PhoneLine, Spent }
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
 import { aboutWork, bodyAsk, helpKind, maybeMeet, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
 import { lazyRetry } from '../../shell';
+import { payoff } from '../../../domain/askPlain';
 import { heldQ, keepShown, keptShown } from '../../../domain/held';
 import { late } from '../toolBase';
 
@@ -55,7 +56,7 @@ function answerOf(gong: string, q: string): { head: string; say: string; kind: A
 }
 /** 猫狗绝育是约好的平常事，没说不舒服的照常起课，不当急病拦（301 句新测：答成「不吃不喝，今天就带去看」）。 */
 const SPAY = /^(?:我家?|家里)?的?(?:猫|狗|貓|兔子|宠物|寵物|毛孩子)[咪狗儿兒子]?(?:今天|明天|后天|後天|这周|下周|周末)?(?:去|要|做)*(?:绝育|絕育)(?:手术|手術)?(?:会不会|能不能|会|能|會)?(?:顺不顺利?|顺利|順利|没事|好不好)?[吗么呢嗎？?]*$/;
-const sosOf = (q: string) => (SPAY.test(q.replace(/\s+/g, '')) ? null : helpKind(q));
+const sosOf = (q: string) => (SPAY.test(q.replace(/\s+/g, '')) || (payoff(q) && helpKind(q) === 'money') /* 只问几时还清的，照问答回 */ ? null : helpKind(q));
 /** 两回填的是同一课（同一天同一个时辰）；没填好的不算。 */
 const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(calc.now!.lunarOf(x.date, x.time), calc.now!.lunarOf(y.date, y.time));
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${calc.now!.MON_CN[r.month - 1]}月${calc.now!.dayCn(r.day)}，${r.zhi}时`;
@@ -72,18 +73,21 @@ function ResultDay({ q, today, onSet }: { q: string; today: string; onSet: (next
 }
 
 /** 身体上的事不起课：先体谅一句，再给做得到的（吉凶说好说坏都只会添心事）。 */
-const CARE: Record<BodyAsk, { head: string; todo: string[]; links: [string, string][] }> = {
+/** 只是在等报告的，不说「身上不舒服」（mang7c） */
+const REPORT = /(?:结果|报告|片子|化验单)[^，。]*(?:时候|几天|多久|哪天|出|拿)/;
+const CARE: Record<BodyAsk | 'report', { head: string; todo: string[]; links: [string, string][] }> = {
   self: { head: '身上不舒服，心里也跟着累', todo: ['哪里不舒服、从哪天起、吃着什么药，先记下来，看医生时照着说。', '一直不见好的，早点去看。'], links: [['#/today', '约好了手术、复查的，看那天的黄历']] },
   kin: { head: '家里有人病着，你也辛苦了', todo: ['想问医生的先一条条记下来，查房、复诊时照着问。', '陪着的人轮着来，自己也吃好睡好。'], links: [['#/pick?e=chuxing', '挑哪天去探望'], ['#/today', '手术、复查定了日子，看那天的黄历']] },
+  report: { head: '等报告的这几天，不好熬', todo: ['报告一般写着取的日子，也可以在医院公众号上查；过了日子没出，打电话问。', '拿到了给医生看，有不明白的当面问。'], links: [['#/today', '约好了复诊的，看那天的黄历']] },
   test: { head: '想确认，就用验孕棒', todo: ['月经晚了几天再测更准，早上起来测。', '测出来有，或者肚子疼、出血，去医院看。'], links: [] },
   hope: { head: '盼孩子的日子不好等，辛苦了', todo: ['试了一年还没怀上，过了 35 岁的试了半年，两个人一起去医院查一查。', '月经哪天来的，记下来，看医生时用得上。'], links: [['#/today', '约好了检查的，看那天的黄历']] },
 };
-const Care = ({ who, tel = who === 'self' || who === 'kin' }: { who: BodyAsk; tel?: boolean }) => <>
+const Care = ({ who: who0, q = '', tel }: { who: BodyAsk; q?: string; tel?: boolean }) => ((who: BodyAsk | 'report') => <>
   <Answer head={CARE[who].head} say={who === 'test' ? '有没有怀上，一课说不准，所以不起课。' : '这一类不起课，结果准不准都只会添心事。'} />
   <Todo title="这几样做得到" items={CARE[who].todo} />
   {CARE[who].links.length > 0 && <div className="go-rows">{CARE[who].links.map(([h, l]) => <a key={l} href={h}>{withGo(l)}</a>)}</div>}
-  {tel && <PhoneLine lead="忽然加重了别等" only={/急救|心理|情绪|安心/} />}
-</>;
+  {(tel ?? (who === 'self' || who === 'kin')) && <PhoneLine lead="忽然加重了别等" only={/急救|心理|情绪|安心/} />}
+</>)(who0 !== 'test' && who0 !== 'hope' && REPORT.test(q) ? 'report' : who0);
 
 export default function XiaoliurenTool() {
   const now = phoneNow();
@@ -164,7 +168,7 @@ export default function XiaoliurenTool() {
         runLabel="起一课"
         onRun={() => run()}
         stale={stale}
-        write={<><label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input ref={box0} type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value, as: undefined })} /></label>{other && form.q && (bodyAsk(form.q) ? <Care who={bodyAsk(form.q)!} /> : helpKind(form.q) ? <CrisisHelp kind={helpKind(form.q)!} /> : form.q.trim().length > 3 && (isUnsure(form.q) || !calc.now?.calm(form.q)) && <Spent soft={calc.now?.cool(form.q)} />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>}
+        write={<><label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input ref={box0} type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value, as: undefined })} /></label>{other && form.q && (bodyAsk(form.q) ? <Care who={bodyAsk(form.q)!} q={form.q} /> : helpKind(form.q) ? <CrisisHelp kind={helpKind(form.q)!} /> : form.q.trim().length > 3 && (isUnsure(form.q) || !calc.now?.calm(form.q)) && <Spent soft={calc.now?.cool(form.q)} />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>}
       >
         <div className="dj-2col pro-wide">
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
@@ -176,8 +180,8 @@ export default function XiaoliurenTool() {
       <Live say={g && !stale ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
         {help && <CrisisHelp kind={help} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') && (() => { setHelp(null); setWhich(true); })} />}
-        {care && <Care who={care} tel={care === 'self' || care === 'kin' || !calc.now?.cool(ran?.q ?? '') && !bodyAsk(ran?.q ?? '') /* 从像求助的那屏点过来的，电话跟着 */} />}
-        {which && <WhichKind key={ran?.q} q={calc.now?.cool(ran?.q ?? '') ? ran!.q!.trim() : undefined} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => run(x)} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
+        {care && <Care who={care} q={ran?.q} tel={care === 'self' || care === 'kin' || !calc.now?.plainAsk(ran?.q ?? '') && !bodyAsk(ran?.q ?? '') /* 原话有一点求助样子的，从先问那屏点过来，电话跟着 */} />}
+        {which && <WhichKind key={ran?.q} q={calc.now?.cool(ran?.q ?? '') ? ran!.q!.trim() : undefined} own={ran?.q?.trim()} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => run(x)} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
         {dream && <div className="go-rows">
           <p>{tidy('写的是做的梦，到解梦里查，老书一样一样有说法。')}</p>
           <a href={`#/tuisuan/jiemeng?${heldQ(dream)}`}>去解梦查<span className="go" aria-hidden="true"> ›</span></a>
@@ -186,24 +190,24 @@ export default function XiaoliurenTool() {
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', by = ran.as ? calc.now!.aim(q, ran.as) : q, a = answerOf(g.name, by);
           const rest: [string, string, string][] = [['ok', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];
-          const share = `${g.name}：${a.head}`;
+          const share = `${g.name}：${a.head}`, unpicked = /^pick/.test(a.topic ?? ''); // 选哪个：这一课没答
           return (
             <>
               {!friend && <Spend key={JSON.stringify(ran)} input={ran} />}
-              <div style={{ margin: '-12px 0 -16px' }}><HelpLine /></div>{/* 摆在结论上面：窄屏、超大字也在屏内，和解梦一样 */}
               <Answer
                 tone={a.plain ? 'ping' : r.tone}
                 head={share}
-                say={`${friend ? '朋友的结果。' : q ? `你问「${q}」。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`}
+                say={`${friend ? '朋友的结果。' : q ? `你问「${q}」${ran.as && by !== q ? `，按「${ran.as}」看` : ''}。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`}
                 rows={[
                   ...(q ? [] : rest.map(([, l, t]) => [l, t] as [string, ReactNode])),
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
+              <div style={{ margin: '-16px 0' }}><HelpLine /></div>{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
               <Todo items={[a.kind === 'other' && !a.topic ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {(ran.as ?? q) === '有没有回信' && <Missing />}
-              {!friend && q && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
-              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q && !askPrivate(q) /* 私话不印在发出去的图上（r28i-2） */ ? [`问：${ran.as ?? q}`] : []), ...(q && ['other', 'day', 'which'].includes(a.kind) && a.head === MILD[g.name] ? [] /* 「没认出」「一课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
+              {!friend && q && !unpicked /* 没答的不问准不准 */ && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
+              {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={unpicked ? `${g.name}：${MILD[g.name]}` : share} lines={[...(q && !askPrivate(q) /* 私话不印在发出去的图上（r28i-2） */ ? [`问：${ran.as ?? q}`] : []), ...(q && (unpicked || (['other', 'day', 'which'].includes(a.kind) && a.head === MILD[g.name])) ? [] /* 「没认出」「一课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>
                   <dl className="dj-ans-rows">{rest.filter(([k]) => k !== a.kind && !(k === 'ok' && a.kind === 'do')).map(([k, l, t]) => <div key={k}><dt>{l}</dt><dd>{tidy(t)}</dd></div>)}</dl>

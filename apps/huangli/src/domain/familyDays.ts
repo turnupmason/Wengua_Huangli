@@ -74,6 +74,8 @@ const WORD: Record<DayKind, string> = { birth: '农历生日', ji: '忌日', wed
 const godTitle = (n: string, x?: { m: number; d: number }) => (x?.m === 1 && x.d === 5 && /财神/.test(n) ? '迎财神' : /[诞生]$|生日$/.test(n) ? n : `${n}圣诞`);
 /** 自己把「生日」「结婚纪念日」也写进名字里的，不重说一遍（「结婚结婚纪念日」）。 */
 const bare = (x: FamilyDay) => x.name.replace(x.kind === 'birth' ? /的?(农历|公历)?生日$/ : x.kind === 'ji' ? /的?忌日$/ : x.kind === 'other' ? /$^/ : new RegExp(`(${WORD[x.kind]})?(纪念日|周年)?$`), '');
+/** 只写「在一起」是半句话，叫「在一起纪念日」；名单、发给家人、日历同一个叫法。 */
+const TOGETHER = /^(我们)?(在一起|恋爱)$/;
 /** 往后 count 次。从 today 起（当天也算）；那件事本身那天不算。 */
 export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
   const out: Occ[] = [];
@@ -93,7 +95,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       let date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 2000);
       if (date < from) date = yearsOn(`2000${md}`, Number(from.slice(0, 4)) - 1999);
       const n = x.from ? Number(date.slice(0, 4)) - Number(x.from.slice(0, 4)) : 0;
-      out.push({ date, title: x.kind === 'birth' ? of('生日') : `${who}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有2月29日，按28日算' } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'birth' ? of('生日') : `${who}${WORD[x.kind]}${x.kind === 'other' && !/那天|认识|相识|在一起|恋爱|纪念/.test(x.name) ? '' /* 车险到期没有周年（N38-2） */ : n > 0 ? `${cnNum(n)}周年` : x.kind === 'other' && !TOGETHER.test(x.name) ? '' : '纪念日'}`, ...(date.slice(4) !== md ? { note: '那年没有2月29日，按28日算' } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     }
   }
@@ -114,7 +116,7 @@ export function dayFrom(title: string, date: string, note = '', every = false): 
   const n = Array.from({ length: 99 }, (_, i) => 99 - i).find((i) => title.endsWith(`${cnNum(i)}周年`)), from = n ? { from: yearsOn(date, -n) } : {}; // 从大往小找：「十一周年」不当成「一周年」
   const [, own = '', kind = ''] = /^(.*?)(结婚|领证|搬家|开业)(?:.+周年|纪念日)$/.exec(title) ?? [];
   if (kind) return { kind: ({ 结婚: 'wed', 领证: 'cert', 搬家: 'move', 开业: 'open' } as const)[kind as '结婚'], name: own, ...sun, ...from };
-  return n || every ? { kind: 'other', name: n ? title.slice(0, -`${cnNum(n)}周年`.length) : title, ...sun, ...from } : undefined;
+  return n || every ? { kind: 'other', name: n ? title.slice(0, -`${cnNum(n)}周年`.length) : TOGETHER.test(title.replace(/纪念日$/, '')) ? title.slice(0, -3) : title, ...sun, ...from } : undefined;
 }
 /** 过世还不到百日的：往后的做七、百日（同做七排期）。 */
 export const zuoqiAhead = (x: FamilyDay, today: string): Occ[] =>

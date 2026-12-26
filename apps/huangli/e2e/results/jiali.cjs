@@ -74,8 +74,11 @@ module.exports = [
     if (path) { const used = path.filter((r) => /「我的」›|「我的账号」›|「管理订阅」/.test(r)).length; must(used <= 2, `取消续费的路径占了 ${used} 行：${path.join('／')}`); }
     must(await page.getByRole('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1), '开通卡被撑宽');
     // 两张卡（先试 7 天、会员有什么）里的字都在卡片里面：320 宽超大字「本月逐日吉凶与入选理由」把那一列撑宽过，七处伸到边框外
-    const out = await page.getByRole('dialog').evaluate((d) => { const bad = []; const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const card = n.parentElement.closest('.acct-pitch, .acct-more'); if (!card || !n.nodeValue.trim() || !n.parentElement.checkVisibility()) continue; const cs = getComputedStyle(card), inner = card.getBoundingClientRect().right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some((b) => b.width > 0 && b.right > inner + 0.5)) bad.push(n.nodeValue.trim().slice(0, 12)); } return bad; });
+    const out = await page.getByRole('dialog').evaluate((d) => { const bad = []; const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const card = n.parentElement.closest('.acct-steps, .acct-plan'); if (!card || !n.nodeValue.trim() || !n.parentElement.checkVisibility()) continue; const cs = getComputedStyle(card), inner = card.getBoundingClientRect().right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some((b) => b.width > 0 && b.right > inner + 0.5)) bad.push(n.nodeValue.trim().slice(0, 12)); } return bad; });
     must(out.length === 0, `开通卡里有字伸到卡片外：${out.join('、')}`);
-    must((await page.locator('.acct-more .acct-perks li').count()) >= 5, '开通卡没出「会员有什么」');
+    must((await page.locator('.acct-pitch > .acct-perks li').count()) === 3, '开通卡头一眼没出三样好处');
+    // 从顶上开；头一眼就有价钱、怎么试、一颗实底；登录要点了才来（大屏 2）
+    const top = await page.getByRole('dialog').evaluate((d) => { const b = d.querySelector('.acct-body').getBoundingClientRect(), y = (q) => d.querySelector(q).getBoundingClientRect(); return { at: d.querySelector('.acct-body').scrollTop, ask: y('.acct-ask').top >= b.top, go: y('.acct-primary').bottom <= innerHeight, price: y('.acct-plan-price').top < y('.acct-bar').top, solid: d.querySelectorAll('.acct-primary').length, form: !!d.querySelector('input') }; });
+    must(top.at === 0 && top.ask && top.go && top.price && top.solid === 1 && !top.form, `开通卡头一眼不对：${JSON.stringify(top)}`);
   } },
 ];

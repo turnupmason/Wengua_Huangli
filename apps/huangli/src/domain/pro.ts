@@ -20,6 +20,7 @@ export { suDup };
 import { birthGz } from './lichun';
 import { dayGz } from './ganzhi';
 import { zuoqi } from './zuoqi';
+import { bedDay } from './nextThing';
 import { manyueDay,  partnerLabel, toBeijing } from '../services/jia';
 import { zhengOf } from './leafExplain';
 import { BIZ_EV } from './share';
@@ -737,7 +738,7 @@ const ORDER: Record<KeTypeId, [string, string, boolean, string][]> = {
     ['qianyue', 'anchuang', false, '先签约，再安床'],
     ['jiaofang', 'banjia', true, '先交房（拿到钥匙），再入宅'],
     ['jiaofang', 'anchuang', true, '先交房（拿到钥匙），再安床'],
-    ['banjia', 'anchuang', true, '一般入宅当天或之后安床（闽粤也有先安床后入宅的，按当地习惯由师傅定）'],
+    ['banjia', 'anchuang', true, `安床和${bedDay()}（按当地习惯由师傅定）`],
   ], // 家用版「由师傅定」→「自己定」（第六轮回归 G-01，见 orderWarnings）
   zaozang: [],
   sangshi: [], // 第八轮 F18：按 KE_TYPES 的次序两两比（成服、出殡、安葬，同一天可以）
@@ -1057,7 +1058,7 @@ export function orderWarnings(type: KeTypeId, dateOf: (itemId: string) => string
   // 第九轮二遍回归 z6-B4：入宅后头几天就进了农历七月的，说清为什么隔这么久（鬼月同级排后，D-0037 口径不变）
   const ghost = isZhai(type) && after > 7 ? Array.from({ length: after - 1 }, (_, i) => plusDays(bj!, i + 1)).filter(ghostMonth) : [];
   const ghostWhy = ghost.length && ghost[0] <= plusDays(bj!, 7) ? `入宅后到${md(ghost[ghost.length - 1])}都在农历七月（鬼月，民间多不办喜事），这些天的好日子排在后面，所以隔得久；` : '';
-  if (isZhai(type) && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在${md(ac2!)}，入宅（${md(bj!)}）之后 ${after} 天：${ghostWhy}一般入宅当天或之后几天安床，中间这些天睡哪里${home ? '，家里先商量好' : '请和客户说清'}。` });
+  if (isZhai(type) && after > 7) out.push({ ids: ['banjia', 'anchuang'], text: `安床定在${md(ac2!)}，入宅（${md(bj!)}）之后 ${after} 天：${ghostWhy}安床和${bedDay()}；中间这些天睡哪里${home ? '，家里先商量好' : '请和客户说清'}。` });
   const [qy, ky] = [dateOf('qiyue'), dateOf('kaiye')];
   const lead = qy && ky ? (Date.parse(ky) - Date.parse(qy)) / 86400000 : -1;
   if (isShop(type) && lead > 0 && lead < 7) out.push({ ids: ['qiyue', 'kaiye'], text: `签约（${md(qy!)}）到开业（${md(ky!)}）只隔 ${lead} 天：签的若是租铺、买铺的约，中间要留出收铺、装修的时间。` });

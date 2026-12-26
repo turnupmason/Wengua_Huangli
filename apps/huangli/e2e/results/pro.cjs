@@ -78,6 +78,7 @@ const pickedMark = (date) => async (page, x) => {
   if (!(await page.locator(`#cand-banjia-${date}`).count())) return;
   const say = await page.locator(`#cand-banjia-${date} .pro-d`).innerText();
   if (!say.includes('选日子里定的是这天')) throw new Error(`选日子里定过的 ${date}，候选卡上没标`);
+  if (/本命日/.test(say) && !/介意本命日的，下一个是/.test(say) || /排在后面/.test(say)) throw new Error('标着最好的本命日，没说清下一个是哪天，或又说排在后面'); // 大屏 3
   if ((await page.getByText('选日子里定的是这天').count()) !== 1) throw new Error('「选日子里定的是这天」不止标了一处');
   const c = await page.evaluate(() => JSON.parse(localStorage.getItem('huangli.pro.v1'))[0].choices);
   if (c.banjia?.date) throw new Error('替客户出的单子，选日子里定的日子被自动定上了');

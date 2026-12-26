@@ -645,7 +645,12 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
     // 第十轮 p17-N5：五件都定了，从定稿那节点「入宅 ›」回去选时辰，步骤条还亮着「3 定稿」——去哪一节就亮哪一步，自己滚动后再按位置认
     const hold: { top?: number } = {};
     stepHold.current = hold;
-    setTimeout(() => { hold.top = document.getElementById('pro-review')?.getBoundingClientRect().top; }, 1200); // 等滚动停下
+    setTimeout(() => { // 等滚动停下
+      const at = document.getElementById(id)?.getBoundingClientRect();
+      // 没停在要去的那一节（半路回了顶）：不按住，照位置认（App 实拍 130-1）
+      if (at && (at.bottom < 0 || at.top > innerHeight) && stepHold.current === hold) { stepHold.current = null; document.dispatchEvent(new Event('scroll')); return; }
+      hold.top = document.getElementById('pro-review')?.getBoundingClientRect().top;
+    }, 1200);
     setStepAt(/^pro-(review|versions)$/.test(id) ? 2 : /^pro-(item|note|hour)-/.test(id) ? 1 : 0);
     const item = /^pro-(?:item|note|hour)-(.+)$/.exec(id)?.[1];
     if (item && !openIds.includes(item)) setOpenIds((xs) => [...xs, item]);
@@ -784,7 +789,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
   const tierNow = (it: KeItemDef) => { const j = liChengfu(c, it.id) ? undefined : judgedNow(it); return j?.zonghe ? tierOf(j) : undefined; };
   const tierTag = (it: KeItemDef) => { const t = tierNow(it); return t && <em className={`seal${t === '上吉' ? ' is-top' : ''}`} data-lv={t}>{t}</em>; };
   /** 照规矩该在它前面办的，日子反而定在它后面。定了稿也标着：单子重开时还看得见。 */
-  const reversed = (it: KeItemDef) => { const at = (id: string) => type.items.findIndex((y) => y.id === id); return !!dateOf(it.id) && warns.some((w) => w.pair && w.ids.includes(it.id) && w.ids.some((p) => at(p) < at(it.id) && (dateOf(p) ?? '') > dateOf(it.id)!)) && <em>先后反了</em>; };
+  const reversed = (it: KeItemDef) => { const at = (id: string) => type.items.findIndex((y) => y.id === id); return !!dateOf(it.id) && warns.some((w) => w.pair && w.ids.includes(it.id) && w.ids.some((p) => at(p) < at(it.id) && (dateOf(p) ?? '') > dateOf(it.id)!)) && <em className="is-back">先后反了</em>; };
   const hourTag = (it: KeItemDef) => ((h) => <span className="pro-at">{h && !/^\S时（[^（）]*）$/.test(h) /* 自己写的一长句，照常折行 */ ? h : <NwFit>{h || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}</NwFit>}</span>)(c.choices[it.id]?.hour?.trim());
   // 一项的手写意见可能提及另一项的时辰。排期变动后，所有沿用的意见都要核对。
   const retained = draft && last && !unchanged ? retainedNotes(last.items, draft.items) : [];
@@ -808,7 +813,9 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
     return isZhai(c.type) ? [...ps.filter((p) => p === nw), ...ps.filter((p) => p !== nw)] : ps;
   };
   // 第十轮 p11-14：家用版同一干支只列成年的那个年份（不把 1936 和 1996 并在一起）
-  const adultYear = (gz: string) => String(Math.max(0, ...gzYears(gz).filter((y) => y <= Number(ymd(new Date()).slice(0, 4)) - 18)) || '');
+  /** 办婚事、合伙的都是成年人：不满十八岁的年份不列（大屏 13：原来「1958、2018 戊戌」）。近的在前。 */
+  const adultYears = (gz: string) => gzYears(gz).filter((y) => y <= Number(ymd(new Date()).slice(0, 4)) - 18).reverse();
+  const adultYear = (gz: string) => String(adultYears(gz)[0] ?? '');
   /** 办婚事的多在三十上下：生年离这个岁数近的排前，小孩、老人的年份排后（属狗先看到 1994、2006、1982）。 */
   const fromThirty = (gz: string) => Math.abs(Number(adultYear(gz)) - (Number(ymd(new Date()).slice(0, 4)) - 30));
   const animalOf = (gz?: string) => ZODIAC.find((z) => z.zhi === gz?.[1])?.animal;
@@ -1125,7 +1132,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
                       <select aria-label={`${k === 'bride' ? '女方' : '男方'}生年（选填）`} value={c.couple?.[gzKey] ?? ''} disabled={!z} onChange={(e) => set({ couple: { ...cp, [gzKey]: e.target.value } })}>
                         <option value="">不填</option>
                         {/* 按出生年排、年份写在前面（第四轮 G-55：只看干支容易点错） */}
-                        {z && [...GZ_OF[z]].sort((a, b) => fromThirty(a) - fromThirty(b)).map((gz) => <option key={gz} value={gz}>{(home ? adultYear(gz) : [...new Set([adultYear(gz), ...gzYears(gz).reverse().map(String)])].filter(Boolean).join('、')) || '—'} {gz}</option>)}
+                        {z && [...GZ_OF[z]].sort((a, b) => fromThirty(a) - fromThirty(b)).map((gz) => <option key={gz} value={gz}>{(home ? adultYears(gz)[0] : adultYears(gz).join('、')) || '—'} {gz}</option>)}
                       </select>
                     </label>
                   </div>
@@ -1434,7 +1441,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
         {c.type === 'sangshi' && c.finals.length > 0 && <p><a className="pro-later pro-export" href="#/tuisuan/zuoqi" onClick={() => { if (c.death) try { localStorage.setItem('huangli.zuoqi', JSON.stringify(c.death)); } catch { /* 存不了就到那边再填 */ } }}>接着排做七、百日 ›</a></p>}
         {/* 第四轮 G-26：只导出这一份（给同行或换机） */}
         {/* N40-3：定稿以后请人存一份；清掉的原因和「我的」同一句 */}
-        {c.finals.length > 0 && !exported && <p className="pro-why">{tidy(`定稿只存在这台设备上，请导出一份存好。${safariWeb() ? `${CLEARED}。` : ''}没了，在「日课单」页底下导入就回来。`)}</p>}
+        {c.finals.length > 0 && !exported && <p className="pro-why">{tidy(`定稿只存在这台设备上，请导出一份存好。${safariWeb() ? `${CLEARED}。` : ''}万一丢了，在「日课单」页底下导入就能找回。`)}</p>}
         <button type="button" className={`pro-later ${c.finals.length ? 'pro-export' : 'is-quiet'}`} onClick={() => {
           void saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`).then((ok) => ok && setExported(true));
         }}><NwFit>导出这一份</NwFit><wbr /><NwFit>（存到本机）</NwFit></button>
@@ -1968,7 +1975,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
     return (
       <li key={d.date} id={acts ? `cand-${it.id}-${d.date}` : undefined} className={`${choice.date === d.date ? 'on' : ''}${kind && ` is-${kind}`}`.trim()}>
         <span className="pro-d">
-          <span className={top ? 'sr' : 'pro-dh'}>
+          <span className={top && choice.date !== d.date ? 'sr' : 'pro-dh'}>
             <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(d)}>{tierOf(d)}</em> <b>{tidy(dateLabel(d.date))}</b>
             {acts && (/* 第十轮 z9-N8、p19-N4：按远近排的，原来另给等级第一的那天盖「最好」，同一列两个章；只标最上面那张同一天 */ bestDates.has(d.date) && !((guiyueDay(d.cautions) || !!d.zonghe?.jump?.length || /正月初三|清明/.test(sujiNames(d.cautions).join())) /* 赤狗、清明也不盖「最吉」（N40-5、N40-19） */ && /^最[吉好]$/.test(bestSeal)) /* 第八轮 R8（n2、w10、x8）：鬼月的不标「最好」，卡头只用一个叫法 */ && (clash.length ? <em className="seal is-best is-flat">先后反了</em> : <em className={`seal is-best${tierOf(d) === '平' ? ' is-flat' : ''}`}>{topSeal}</em>))}
           </span>
@@ -1992,7 +1999,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
           {/* D-0023 第 5、15 点：冲不主事的家人（合伙人）只作提醒；宝宝日课只印在核对单 */}
           {fam.length > 0 && c.type !== 'baobao' && !(top && !grave) && <small className="c">{tidy(famZheng ? ["这天正冲", fam.map(shuOf).join('、'), "（天克地冲），介意的可以另挑"] : ["这天冲", fam.map(shuOf).join('、'), "，留意即可"])}</small>}
           {/* 第八轮 F30、K12-2（z12-B5）：本命日卡上标出（同级排在后面） */}
-          {benmingWho(c, it.id, d.ganzhi).length > 0 && <small className="c">{tidy(["这天是", benmingWho(c, it.id, d.ganzhi).join('、'), "的本命日（", d.ganzhi, `日，和出生年同一个干支）：老说法本命日不宜${it.id === 'dongtu' || it.id === 'shuzao' ? '动土' : '办大事'}，${top ? '介意的换下面的' : '同样好的日子里排在后面'}` /* 第九轮 J5（w2-T3） */])}</small>}
+          {benmingWho(c, it.id, d.ganzhi).length > 0 && <small className="c">{tidy(["这天是", benmingWho(c, it.id, d.ganzhi).join('、'), "的本命日（", d.ganzhi, `日，和出生年同一个干支）：老说法本命日不宜${it.id === 'dongtu' || it.id === 'shuzao' ? '动土' : '办大事'}${top || bestDates.has(d.date) ? `${top || rank.byDate ? '' : '。这几天里它等级最高，所以排第一'}${((n) => n ? `；介意本命日的，下一个是${md(n.date)}（${tierOf(n)}）` : '')(good.find((x) => x.date !== d.date && !benmingWho(c, it.id, x.ganzhi).length))}` : '，同样好的日子里排在后面'}` /* 第九轮 J5（w2-T3）；大屏 3：标着「最好」的不能又说「排在后面」 */])}</small>}
           {/* 第九轮 J10（v5-B2）：入宅那天不宜安床（今日页、选日子会说），入宅卡也说一句，安床另排在哪天 */}
           {it.id === 'banjia' && ((ac) => !!ac && !isGood(ac) && dateOf('anchuang') !== d.date)(others.find((o) => o.it.id === 'anchuang')?.days?.find((x) => x.date === d.date)) && <small className="c">{tidy(`这天不宜安床${dateOf('anchuang') ? `，安床另排在${md(dateOf('anchuang')!)}` : '，安床另挑一天'}`)}</small>}
           {/* 第八轮 F06：除夕、正月初一（服务器没给俗忌提醒的事也说） */}
@@ -2215,9 +2222,11 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
           <p className="pro-why">{tidy([ li.third ? (li.third < today ? `第三天已过，下面从今天起列 ${good.length} 天` : `下面从第三天起列 ${good.length} 天`) : `没填过世的日子，下面从今天起列 ${good.length} 天（在上面填了过世的日子，就从过世后第三天排起）`, '，按日子先后，等级照通书成服吉日表写。', ((t) => ((ds) => `要讲究吉日表的，这几天里相对${TIERS.indexOf(t) <= 2 ? '最好' : '最不坏'}的是${ds.map((d) => md(d.date)).join('、')}（${ds.length > 1 ? '都是' : ''}「${t}」）。`)(good.filter((d) => tierOf(d) === t).slice(0, 3)))(TIERS[Math.min(...good.map((d) => TIERS.indexOf(tierOf(d))))]) /* 第八轮 F17（D-0035 A）：照礼排之外，给吉日表上相对最不坏的几天 */])}</p>
           <ul className="pro-cands">{good.map((d) => dayCard(d, true, d.date !== choice.date))}</ul>
           </details>}
-          {!li && (good.length <= 2 || poor) && later && !capShut && <button type="button" className="pro-later" onClick={() => onLater(shiftMonth(months[months.length - 1], 1))}>{poor ? `再往后看 ${c.months} 个月 ›` : `这一项往后看 ${c.months} 个月`}</button>}
+          {!li && (good.length <= 2 || poor || bestTier === '平') && <div className="pro-laters">
+          {(good.length <= 2 || poor) && later && !capShut && <button type="button" className="pro-later" onClick={() => onLater(shiftMonth(months[months.length - 1], 1))}>{poor ? `再往后看 ${c.months} 个月 ›` : `这一项往后看 ${c.months} 个月`}</button>}
           {/* 第八轮 F31、K16-2（u5-T3）：好日子少或都只是「平」，整份多看几个月 */}
-          {!li && (good.length <= 2 || bestTier === '平') && onMore && !choice.from && <button type="button" className="pro-later" onClick={onMore}>整份改看 6 个月</button>}
+          {(good.length <= 2 || bestTier === '平') && onMore && !choice.from && <button type="button" className="pro-later" onClick={onMore}>整份改看 6 个月</button>}
+          </div>}
           {lateBy > 0 && <p className="pro-why">{tidy(["单看「", shortLabel(it.label), "」，最好的是", md(alone!.date), "（", tierOf(alone!), "）；放在「", shortLabel(bound!.label), dated ? "」之后，最近能用的是" : "」之后，排第一的是", md(nearDay!.date), "（", tierOf(nearDay!), "），晚了 ", lateBy, " 天。"])}</p>}
           {hunYears.length > 0 && <p className="pro-why">{tidy(`先说一句：${hunDownSay(hunYears)}。`)}</p>}
           {taisui.length > 0 && <p className="pro-why">{tidy(["整年：", taisui.join('；'), "。"])}</p>}
@@ -3055,7 +3064,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
       {/* 2026-12-14 交互自查：放大阅读时整页很长，底下也给「返回」「查看整页」，不用翻回顶上 */}
       <div className="pro-print-end no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
-        {sample && <button type="button" onClick={sample.go}>{sample.label}</button>}
+        {sample && <button type="button" className="is-go" onClick={sample.go}>{sample.label}</button>}
         {red && zoom && <button type="button" className="ps-zoom" onClick={() => { setZoom(false); wrap.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }); }}>查看整页</button>}
       </div>
     </div>

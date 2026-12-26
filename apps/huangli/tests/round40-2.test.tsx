@@ -292,7 +292,7 @@ describe('让开的那天比给的好，要说一声', () => {
   }, 60_000);
   it('安葬：1月11日是上吉，白天只有辰时，冲属狗的主祭人才没列——免费、会员都说清', async () => {
     const jia = { birth: '1994-06-15', nvBirth: '1996-03-03', head: '丈夫' } as never;
-    for (const member of [false, true]) expect(await face('#/pick?e=anzang', { jia, member })).toMatch(/1月11日.{0,8}上吉，但白天只有 7–9 点能用，冲主祭的\S{1,4}（属狗），没列。换人主祭，那天照用/);
+    for (const member of [false, true]) expect(await face('#/pick?e=anzang', { jia, member })).toMatch(/1月11日.{0,8}上吉，但白天只有 7–9 点能用，冲主祭（\S{1,4}，属狗），没列。换人主祭，那天照用/);
     expect(await face('#/pick?e=anzang')).not.toMatch(/换人主祭/); // 没填资料的，11日本来就列着
   }, 60_000);
   it('让开的那天排在后面、等级更高：拍照 3月6日上吉定了考试，给次吉时写明', () => {

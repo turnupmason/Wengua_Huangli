@@ -445,7 +445,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 
 
 
-.app .pick-now-row + .pick-cal-slot { margin-top: 10px; }
+.app .pick-now-row ~ .pick-cal-slot { margin-top: 10px; }
 .app .pick-cal-slot.is-minor :is(.add-cal > button, button) { color: var(--mo-2); font-weight: 400; } /* 凶日退到后面：字轻一点，框和别处一样 */
 .app .pick-cal-slot .leaf-fang .go { display: none; }
 

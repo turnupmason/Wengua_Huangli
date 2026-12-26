@@ -4,6 +4,7 @@
  * 第六轮 E-11：「分享图片」先出预览（电脑上点了直接下载、发之前看不到图），预览里再点「分享」或「保存图片」；手机上也可以长按图片存相册。
  * 第六轮回归 E-11：预览层 SharePreview 挂在 App 上，全站的分享图（选日子、今日、合婚、解梦、起名、日课单图）都走它。
  */
+import { dimBar } from './AccountFrame';
 import { useEffect, useRef, useState } from 'react';
 import { PREVIEW_EVENT, deliverPng, setPreviewReady, showPreview } from '../domain/shareDelivery';
 import { pushLayer } from './layer';
@@ -45,10 +46,11 @@ export function SharePreview() {
     if (!open) return;
     dlg.current?.focus();
     document.documentElement.classList.add('preview-open');
+    const lit = dimBar();
     pushLayer('sharePreview');
     window.addEventListener('popstate', shut);
     window.addEventListener('hashchange', shut);
-    return () => (document.documentElement.classList.remove('preview-open'), window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
+    return () => (lit(), document.documentElement.classList.remove('preview-open'), window.removeEventListener('popstate', shut), window.removeEventListener('hashchange', shut));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // 点「关闭」：先关，再退掉打开时压的那一条（不然要多按一次返回）
   // 第九轮 D6（m3-B7、n2-B2、n3-B1、n4-B2、y2-B4）：back 是异步的——关掉后马上改地址打开另一天，晚到的 back 把新地址退回原来那天（还滚到原来的位置）。

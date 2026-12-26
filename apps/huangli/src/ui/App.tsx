@@ -18,6 +18,7 @@ import { monthly, setLastEvent } from '../services/lastEvent';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
 import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
+import { LEGAL } from '../services/cloud';
 import { popLayer, pushLayer, samePage } from './layer';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
@@ -599,8 +600,8 @@ export function App() {
         <span className="app-site-foot">Wengua Labs LLC</span>
         <a className="app-site-foot" href="#/fankui">联系我们</a>
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
-        {/* 第四轮 L-16：页尾会员状态是一句话，不画成像按钮的圆章 */}
-        <span className={`app-ent is-${ent.state}`}>{{ checking: '正在确认会员…', free: '现在是免费版', member: '现在是会员', error: '网络不好，会员状态没取到' }[ent.state]}</span>
+        <a className="app-site-foot" href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>
+        <a className="app-site-foot" href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>
       </footer>
     </div>
   );

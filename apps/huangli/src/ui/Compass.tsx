@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SHAN_RING } from '../domain/almanacShared';
 import { FANG8, aligned, degOf, fangOf, follow, readingOf, shanOf, turnSay, turnTo, type Orient } from '../domain/compass';
+import { dimBar } from './AccountFrame';
 import { haptic } from '../services/haptic';
 import { tidy, withGo } from './tidy';
 import './Compass.css';
@@ -70,7 +71,8 @@ export function Compass({ title, how, aims = [], onPick, say, pick = '就是这�
   useEffect(() => {
     box.current?.focus();
     document.documentElement.classList.add('acct-open');
-    return () => document.documentElement.classList.remove('acct-open');
+    const lit = dimBar();
+    return () => { lit(); document.documentElement.classList.remove('acct-open'); };
   }, []);
   useEffect(() => {
     let here = true;

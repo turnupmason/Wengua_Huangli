@@ -170,7 +170,8 @@ describe('我的', () => {
     holdDay('jiaqu', '2027-02-14', '领证', TODAY);
     render(<MineView user={null} state="free" />);
     expect(text()).toContain('领证2月14日（周日），还没定，2月4日问你'.replace(/ /g, ''));
-    await tap(/^去掉哪一件/); await tap(/^去掉$/);
+    expect(document.querySelector('[aria-expanded][aria-label], .home-acts [aria-expanded]')?.textContent ?? '').not.toMatch(/去掉哪一件|收起/); // 只有一件：直接能去掉（App 实拍 73）
+    await tap(/^去掉$/);
     await waitFor(() => expect(text()).not.toContain('还没定'));
   }, 30000);
   it('N05-7：发给家人的话写明是谁、什么日子、今年哪天，多的只说还有几个', async () => {
@@ -180,6 +181,7 @@ describe('我的', () => {
     render(<FamilyDays />);
     await tap(/^发给家人/);
     await waitFor(() => expect(document.querySelector('.home-names')).toBeTruthy());
+    fireEvent.click([...document.querySelectorAll<HTMLElement>('.home-names button')].find((b) => b.textContent === '全选')!); // 默认只勾最近五个
     fireEvent.click([...document.querySelectorAll<HTMLElement>('.home-names button')].find((b) => /发给家人/.test(b.textContent!))!);
     await waitFor(() => expect(sent.url).toContain('#/wode?f='));
     expect(sent.text.split('\n')[0]).toBe('妈妈的农历生日，腊月十二，1月19日 周二');

@@ -5,7 +5,7 @@
 .app .feel-box.is-on .feel-pill { pointer-events: auto; }
 .app .feel-box:not(.is-on) button { visibility: hidden; }
 .app .feel-box p { margin: 0; min-width: 0; }
-.app .feel-box:has(> button) { justify-content: center; padding-top: 24px; background: linear-gradient(transparent, var(--xuan) 22px); } /* 「回到刚才」底下那两行字淡下去，不切掉半行（排版-14） */
+.app .feel-box:has(> button) { justify-content: center; }
 .app .feel-pill { display: flex; align-items: center; gap: 4px; min-height: 44px; box-sizing: border-box; padding: 6px 18px; border: 1px solid var(--mo-3); border-radius: 22px /* 两三行的也像样 */; background: var(--card); color: var(--mo); font: var(--fs-md)/1.4 var(--sn); box-shadow: 0 2px 10px rgb(0 0 0 / .1); }
 .app button.feel-pill { position: relative; min-height: 40px; cursor: pointer; }
 .app button.feel-pill::after { content: ''; position: absolute; height: 44px; width: 100%; left: 0; top: -2px; } /* 看着 40，点得到 44 */

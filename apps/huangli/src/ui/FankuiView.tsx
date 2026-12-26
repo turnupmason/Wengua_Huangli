@@ -53,7 +53,7 @@ export function FankuiView({ from }: { from: string }) {
           <label><span>{tidy('想说的')}</span><textarea id="fankui-say" aria-invalid={bare || undefined} aria-describedby={bare ? 'fankui-err' : undefined} rows={5} maxLength={600} value={text} placeholder={KINDS[kind]?.[1] ?? '写在这里'} onChange={(e) => put(e.target.value)} /></label>
           {bare && <p id="fankui-err" role="alert">先写一句。</p>}
           {sos ? <SayHelp k={sos} text={text} note="这里寄的信不是马上有人看。急的先打上面的电话。" /> : text.trim().length > 3 && <HelpLine />}
-          <small>{tidy('信里会写上：')}{[...(where ? where.split('，') : []), ...device().slice(0, -1), '版本号' /* 那一串只写进信里，屏上不露 */].map((x, i, a) => <span key={x}><Zw /><span className="alm-nw">{x}{i < a.length - 1 ? '，' : '。'}</span></span>)}{tidy('不带生日，也不带记下的日子。')}</small>
+          <small>{tidy('信里会写上：')}{[...(where ? where.split('，') : []), ...device().slice(0, -1), 'App 的新旧' /* 那一串只写进信里，屏上不露 */].map((x, i, a) => <span key={x}><Zw /><span className="alm-nw">{x}{i < a.length - 1 ? '，' : '。'}</span></span>)}{tidy('不带生日，也不带记下的日子。')}</small>
           <div className="home-acts"><button type="button" className="is-main" onClick={send}>用邮箱寄出</button><button type="button" onClick={() => void copy()}>复制这段话</button></div>
           {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
         </div>

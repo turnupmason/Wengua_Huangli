@@ -15,6 +15,9 @@ const user = () => ({ id: 'bill-' + ++counter, name: '测试', phone: null, emai
 const sheet = (u: ReturnType<typeof user>, refresh = vi.fn(async (): Promise<EntitlementAnswer | null> => free), detail = free, close = vi.fn()) =>
   <AccountSheet reason="join" user={u} onClose={close} entitlement={{ state: detail.status === 'member' ? 'member' : 'free', detail, refresh }} />;
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
+/** 挑一档，再按底下那一颗。 */
+const GO = /^(免费试 7 天|开通会员|请稍候…)$/;
+const buy = async (name: RegExp) => { await click(name); await click(GO); };
 const click = async (name: string | RegExp) => { await act(async () => { fireEvent.click(button(name)); }); };
 
 beforeEach(() => {
@@ -42,16 +45,16 @@ it('两种周期同批查价，未收到当地价格不允许付款，失败可�
   expect(offers).toHaveBeenCalledTimes(2);
   expect(document.body.textContent).not.toContain('按美元扣款');
   expect(button(/年度会员/).textContent).toContain('HK$239.00');
-  expect(button(/年度会员/).textContent).toContain('免费试 7 天');
+  expect(button('免费试 7 天').hasAttribute('disabled')).toBe(false);
   expect(button(/月度会员/).hasAttribute('disabled')).toBe(true);
-  await click(/年度会员/);
+  await buy(/年度会员/);
   expect(store.buy).toHaveBeenCalledWith(yearly);
 });
 it.each([product, yearly])('%s：商店受理后等待服务端确认，不能二次购买，到账后撤下待核对提示', async id => {
   const u = user();
   const refresh = vi.fn(async (): Promise<EntitlementAnswer | null> => free);
   const v = render(sheet(u, refresh));
-  await click(id === yearly ? /年度会员/ : /月度会员/);
+  await buy(id === yearly ? /年度会员/ : /月度会员/);
   expect(store.buy).toHaveBeenCalledWith(id);
   expect(refresh).toHaveBeenCalledOnce();
   expect(document.body.textContent).toContain('已收到订阅记录');
@@ -69,16 +72,16 @@ it('付款中关闭重开、切换账号、重复点击，原账号只有一次�
   let resolve!: (x: PurchaseResult) => void;
   store.buy = vi.fn(() => new Promise<PurchaseResult>(ok => { resolve = ok; }));
   const v = render(sheet(u));
-  fireEvent.click(button(/月度会员/));
-  fireEvent.click(button(/年度会员/));
+  await buy(/月度会员/);
+  fireEvent.click(button(GO));
   v.unmount();
   const other = render(sheet(user()));
-  expect(button(/月度会员/).hasAttribute('disabled')).toBe(false);
+  expect(button(GO).hasAttribute('disabled')).toBe(false);
   other.rerender(sheet(u));
-  expect(button(/月度会员/).hasAttribute('disabled')).toBe(true);
+  expect(button(GO).hasAttribute('disabled')).toBe(true);
   expect(store.buy).toHaveBeenCalledOnce();
   await act(async () => resolve({ ok: false, cancelled: true }));
-  expect(button(/月度会员/).hasAttribute('disabled')).toBe(false);
+  expect(button(GO).hasAttribute('disabled')).toBe(false);
   expect(screen.queryByRole('alert')).toBeNull();
 });
 it('商店结果未知先核账，不循环扣款，商店确认但服务端未确认也不说已恢复', async () => {
@@ -86,7 +89,7 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
   store.restore = vi.fn(async () => true);
   const u = user();
   const v = render(sheet(u));
-  await click(/月度会员/);
+  await buy(/月度会员/);
   expect(document.body.textContent).toContain('请先核对订阅记录');
   await click('恢复购买');
   expect(document.body.textContent).toContain('正在同步会员状态');
@@ -101,7 +104,7 @@ it('商店结果未知先核账，不循环扣款，商店确认但服务端未�
 it('商品缺失、查不到订单和恢复异常分别给出可执行提示', async () => {
   store.buy = vi.fn(async () => ({ ok: false, error: 'product-not-found' }));
   const v = render(sheet(user()));
-  await click(/年度会员/);
+  await buy(/年度会员/);
   expect(screen.getByRole('alert').textContent).toContain('未扣款');
   await click('恢复购买');
   expect(screen.getByRole('alert').textContent).toContain('没有找到可恢复的购买');
@@ -114,7 +117,7 @@ it('已受理仅在两次自动复查中读权益，不会再次下单', async (
   vi.useFakeTimers();
   const refresh = vi.fn(async (): Promise<EntitlementAnswer | null> => null);
   render(sheet(user(), refresh));
-  await click(/月度会员/);
+  await buy(/月度会员/);
   await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
   expect(refresh).toHaveBeenCalledTimes(3);
   expect(store.buy).toHaveBeenCalledOnce();

@@ -174,7 +174,7 @@ describe('iPhone 的 Safari 只说一次', () => {
     try { render(<KeepTip />); expect(document.querySelector('.keep-tip a')!.textContent).toBe('拿回来'); } finally { delete (navigator as { standalone?: boolean }).standalone; }
   });
   it('常驻的一行：Safari 上说会清掉，别处说存一份', () => {
-    render(<KeepLine />); expect(main()).toMatch(/存一份、拿回来/); cleanup();
+    render(<KeepLine />); expect(main()).toMatch(/存一份资料/); cleanup();
     ua(IPHONE); render(<KeepLine />); expect(main()).toMatch(/Safari 会清掉这些/);
   });
 });

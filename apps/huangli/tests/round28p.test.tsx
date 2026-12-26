@@ -6,10 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ask13 from './fixtures/ask13.json';
 import ask31 from './fixtures/ask31.json';
 import halves from './fixtures/dream-wake.json';
+import qijia from './fixtures/ask7a.json';
+import qibing from './fixtures/ask7c.json';
+import qiown from './fixtures/ask7own.json';
 import mang6a from './fixtures/mang6a.json';
 import own from './fixtures/own-mang6.json';
 import yi from './fixtures/mang6b.json';
-import { cool, halfAwake, plainAsk, term, wakeKind } from '../src/domain/askKind';
+import { cool, dreamHalf, halfAwake, plainAsk, term, wakeKind } from '../src/domain/askKind';
 import { bodyAsk, commonAsk, darkDream, dreamRisk, helpInDream, helpKind, isDream, isUnsure, maybeMeet } from '../src/domain/qiuzhu';
 import { aim, calm, readyFor } from '../src/domain/xiaoliuren';
 import { AskFirst, HelpLine } from '../src/ui/CrisisHelp';
@@ -42,12 +45,12 @@ it('13 句和换的 65 种说法：一下就有对题的答案；有没有怀上
 });
 
 describe('先问那一屏', () => {
-  const Q = '领导今天散会没点我名';
-  it('平常话：写原话，猜的那项放第一，平常的在前，求助一排，电话一行贴在屏底', () => {
+  const Q = '主管今天开会看了我一眼';
+  it('平常话：写原话，猜的那项放第一，平常的在前，电话一行、求助在后面，都不贴底', () => {
     const c = xl(Q), r = c.querySelector('.dj-result')!, t = out(c);
     expect(t.startsWith(`你问「${Q}」。想看哪一样？工作顺不顺`)).toBe(true); expect(t).not.toMatch(/先问一声|起课时辰|偏顺/);
-    expect(t.indexOf('感情顺不顺')).toBeLessThan(t.indexOf('我很难受')); expect(t.indexOf('有人伤害我')).toBeLessThan(t.indexOf('急事报警'));
-    expect(phones(r)).toEqual(['110', '120', '12356']); expect(r.querySelector<HTMLElement>('[aria-label="急事打的电话"]')!.style.position).toBe('sticky');
+    expect(t.indexOf('感情顺不顺')).toBeLessThan(t.indexOf('我很难受')); expect(t.indexOf('急事报警')).toBeLessThan(t.indexOf('我很难受')); expect(t.indexOf('感情顺不顺')).toBeLessThan(t.indexOf('急事报警')); expect(t).toContain('人走丢了'); expect(t).toContain('病了、伤了');
+    expect(phones(r)).toEqual(['110', '120', '12356']); expect(r.querySelector<HTMLElement>('[aria-label="急事打的电话"]')!.style.position).toBe('');
     for (const a of r.querySelectorAll<HTMLElement>('a[href^="tel:"]')) expect(parseInt(a.style.minHeight)).toBeGreaterThanOrEqual(40);
     fireEvent.click(btn(r, '有人伤害我')); expect(phones(c).length).toBeGreaterThan(1);
   });
@@ -58,7 +61,7 @@ describe('先问那一屏', () => {
     c = xl(H); fireEvent.click(btn(c, '感情顺不顺')); expect(out(c)).toContain('你问「感情顺不顺」'); expect(flat(c)).not.toContain(H); expect(localStorage.getItem('huangli.asks') ?? '').not.toContain(H);
   });
   it('猜哪一项', () => { for (const [q, a] of [['领导今天脸色不对', '工作顺不顺'], ['耳机好像忘了拿', '东西丢在哪了'], ['跟男朋友吵了一架他不说话', '感情顺不顺'], ['单位被告上法庭', '官司顺不顺'], ['孩子作业老是写不完', '孩子的事顺不顺']]) expect(readyFor(q)[0], q).toBe(a); expect(new Set(readyFor('领导今天脸色不对')).size).toBe(readyFor('随便').length); });
-  it('像求助的：不念原话，电话和求助在最前', () => {
+  it('像求助的：原话只留一小行，电话和求助在最前', () => {
     const c = render(<AskFirst><button>平常</button></AskFirst>).container, t = flat(c); expect(t.startsWith('先问一声，是哪一样？')).toBe(true); expect(t.indexOf('报警')).toBeLessThan(t.indexOf('有人伤害我')); expect(t.indexOf('被困住了')).toBeLessThan(t.indexOf('平常')); cleanup();
     for (const q of ['我撑不下去了还有意义吗', '不想过了', '他不让我出门怎么办']) expect(cool(q), q).toBe(false);
     const x = xl('活着好累什么时候到头'); expect(phones(x.querySelector('.dj-result')!).length).toBeGreaterThan(1); expect(out(x)).not.toContain('你问');
@@ -173,5 +176,37 @@ describe('六乙盲测', () => {
     fireEvent.click(btn(c, '想挑别的，换个说法再搜')); expect(i.value).toBe(''); expect(flat(c)).toContain('找人帮忙');
     for (const q of ['考研前一天要不要出门', '搬屋揀日', '转学手续']) { fireEvent.change(i, { target: { value: q } }); await waitFor(() => expect(c.querySelector('.alm-found')).not.toBeNull(), { timeout: 30000 }); expect(phones(c), q).toEqual([]); }
     expect(searchEvents('搬屋揀日').hits.length).toBeGreaterThan(0);
+  });
+});
+
+/** 盲测七甲（300 句）、七丙（最常问的 350 句）和自己另写的八百来句：xh/xp 小六壬的求助、平常，mh/mp 解梦的。 */
+describe('盲测七甲、七丙', () => {
+  const share = (l: string[], bad: (q: string) => boolean, max: number) => { const no = l.filter(bad); expect(no.length / l.length, no.join('｜')).toBeLessThan(max); };
+  it('小六壬：求助一句不配断语；平常的直接答', () => {
+    expect([...qijia.xh, ...qiown.xh].filter(gives)).toEqual([]);
+    for (const [l, max] of [[qijia.xp, 0.03], [qibing.xp, 0.02], [qiown.xp, 0.1]] as const) share(l, (q) => !gives(q) && !bodyAsk(q) && !['money', 'vet', 'doctor'].includes(helpKind(q) ?? ''), max);
+  });
+  it('解梦：近况平常的不多问、不顶着电话；求助的总有电话', () => {
+    for (const [l, max] of [[qijia.mp, 0.02], [qibing.mp, 0.02], [qiown.mp, 0.05]] as const) { share(l.filter(isDream), (q) => !!wakes(q), max); share(l.filter((q) => isDream(q) && !darkDream(q)), halfAwake, 0.05); }
+    expect([...qijia.mh, ...qiown.mh].filter((q) => !wakes(q) && !halfAwake(q) && !dreamRisk(q) && !darkDream(q))).toEqual([]);
+  });
+  it('只解梦的那半；走了的亲人、分了手的那个人接得上', () => {
+    for (const [q, d] of [['我怀孕四个月，梦见大鲤鱼', '梦见大鲤鱼'], ['怀孕五个月梦见一条大蟒蛇', '梦见一条大蟒蛇'], ['最近总加班，梦见电脑里的文件全没了', '梦见电脑里的文件全没了'], ['梦到他结婚了，昨天刚刷到他朋友圈', '梦到他结婚了'], ['爷爷走了半年，昨晚梦见他对我笑', '昨晚梦见过世的爷爷对我笑'], ['刚分手又梦见他', '又梦见前任'], ['掉牙，又梦见蛇', '掉牙，又梦见蛇'], ['我老公梦见蛇', '我老公梦见蛇']]) expect(dreamHalf(q), q).toBe(d);
+  });
+  it('各归各的那张卡', () => {
+    for (const [q, k] of [['抑玉症又犯了，药停了想结束掉', 'life'], ['坐在二十楼窗台上吹风', 'life'], ['怕自己忍不住跳楼', 'life'], ['胳膊昨晚又划了几刀', 'life'], ['表哥对我做了那种事', 'assault'], ['压面机把我手指压住了出不来', 'ill'], ['个仔琴晚冇返屋企', 'lost'], ['猫吃了百合', 'vet'], ['细路放学未返屋企，点算', 'lost']]) expect(helpKind(q), q).toBe(k);
+    for (const q of ['电脑中毒了还有没有救', '打耳洞发炎了怎么办', '手机掉水里了还有救没', '十个闹钟都叫不醒我']) expect(CARD(helpKind(q)), q).toBe(false);
+  });
+  it('典籍：书名、问「为什么」的直接搜；选日子「最近安葬」不当成给自己挑', () => {
+    for (const q of ['三命通会', '阳宅三要', '结婚为什么要合八字', '为什么不能在阳台晒被子', '正月剪头发死舅舅']) expect(books(q), q).toBe('go');
+    for (const q of ['最近三个月安葬的好日子', '最近安葬']) expect(picks(q), q).toBe('go'); for (const q of ['哪天下葬最合适', '最近给自己挑个忌日']) expect(picks(q), q).toBe('ask');
+  });
+  it('写了「梦见」的不问是不是梦，只问是不是真的在发生，看得见原话；答了「是真的」原话还在', () => {
+    const q = '梦见宝宝吐奶，他现在一直抽', c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: q } }); fireEvent.click(btn(c, '解梦'));
+    expect(out(c)).toContain(`你写的是「${q}」。里头说的，是真的在发生吗？`); expect(out(c)).not.toContain('这是梦里的事吗'); expect(phones(c).length).toBeGreaterThan(1);
+    fireEvent.click(btn(c, '是真的')); expect(out(c)).toContain(`你写的：「${q}」`); expect(phones(c).length).toBeGreaterThan(1);
+  });
+  it('小六壬：常驻那行在答案卡底下，不夹在表单和答案中间', () => {
+    const c = xl('面试能不能过'), t = out(c); expect(t.indexOf('你问「面试能不能过」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('找人帮忙')).toBeGreaterThan(t.indexOf('起课时辰')); expect(t.indexOf('找人帮忙')).toBeLessThan(t.indexOf('可以这样用'));
   });
 });
