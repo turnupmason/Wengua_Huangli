@@ -47,8 +47,11 @@ describe('家里的日子', () => {
     render(<FamilyDays />);
     fireEvent.click(btn('发给家人'));
     expect(text()).toMatch(/链接里有称呼、日期和属相，谁拿到都能看。没有出生年份。/);
-    expect((btn('复制链接') as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('你，家里人怎么叫'), { target: { value: '小周' } });
+    const own = () => screen.getByLabelText('你，家里人怎么叫');
+    expect(own().getAttribute('aria-invalid')).toBeNull(); // 没点过先不标红（App 实拍 38）
+    fireEvent.click(btn('复制链接'));
+    expect(own().getAttribute('aria-invalid')).toBe('true'); expect(document.activeElement).toBe(own()); expect(write).not.toHaveBeenCalled();
+    fireEvent.change(own(), { target: { value: '小周' } });
     fireEvent.click(btn('复制链接'));
     await waitFor(() => expect(write).toHaveBeenCalled());
     expect(decodeURIComponent(write.mock.calls[0][0])).toMatch(/#\/wode\?f=s,5,3,小周,亥$/); // D-0042 r14-3、L04-1：自己的过公历；带属相（不带年份），两边说的是同一天

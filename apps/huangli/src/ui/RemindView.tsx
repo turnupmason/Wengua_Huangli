@@ -73,7 +73,7 @@ export function RemindView() {
 }
 
 /** 定好的日子：每一天后面能去掉（p37-N2：加到日历自动记下的也能删）。 */
-const Picks = ({ xs }: { xs: Coming[] }) => { const bad = useBadPicks(), short = shortIn(xs); return xs.length ? <ul className="home-rows">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${short(x.date)}，${dueSay(x, nowClock().day)}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small className="is-heed">{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a><span className="mine-acts">{bad.has(`${x.event}|${x.date}`) && <button type="button" aria-label={`${x.name}，改日子`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>改日子</button>}<button type="button" aria-label={dropLabel(x.name, x.date, nowClock().day)} onClick={x.drop}>去掉</button></span></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>; };
+const Picks = ({ xs }: { xs: Coming[] }) => { const bad = useBadPicks(), short = shortIn(xs); return xs.length ? <ul className="home-rows">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${short(x.date)}，${dueSay(x, nowClock().day)}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small className="is-heed">{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a><span className="mine-acts">{bad.has(`${x.event}|${x.date}`) && <button type="button" aria-label={`${x.name}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button>}<button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, nowClock().day)} onClick={x.drop}>去掉</button></span></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>; };
 /** 我拜的神（p20-3）：App 排提醒、网页写进订阅，记在同一处。 */
 type When = (gods: string[]) => LunarDay[];
 function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾了当场写是哪天（N15-4） */ when: When; set: (v: string[], added: boolean) => void }) {
@@ -213,7 +213,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const [ks, setKs] = useState(ask === 'ya' ? ['ya', 'nian'] : ask === 'moon' ? ['moon'] : ask === 'gods' ? [] : to === 'day' ? ['day'] : ['moon', 'nian', 'jie']); // 冲着初一十五、拜的神来的，勾的就是那一样，不是「每天一句」（第三十批第 3 组）
   const [ring, setRing] = useState(false); // 节气和节日也要前一晚响（r26i-3）
   const [msg, setMsg] = useState('');
-  const box = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
   const base = new URL(`${apiBase()}/api/almanac/cal.ics`, location.href);
   base.searchParams.set('k', [...FEEDS.map(([k]) => k).filter((k) => ks.includes(k)), ...(gods.length ? ['god'] : [])].join(','));
   if (gods.length) base.searchParams.set('g', gods.join(','));
@@ -229,7 +229,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
   const jieSay = ks.includes('jie') && !ring && '节气和节日只标在日历上，不响。';
   const url = base.href.replace(/%2C/g, ',');
   const webcal = base.href.replace(/^https?:/, 'webcal:');
-  const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制。上面的地址已经选好，自己复制一下。'); box.current?.select(); };
+  const copy = async () => { const s = await copyWords(url); setMsg(/^已复制/.test(s) ? '地址复制好了，贴到日历的「添加订阅」里。' : '没能复制。上面的地址已经选好，长按它，点「拷贝」。'); if (!/^已复制/.test(s)) { box.current?.focus(); box.current?.setSelectionRange(0, url.length); /* iPhone 上只读的框 select() 选不中 */ } };
   const [went, setWent] = useState(false);
   const subbed = () => { if (ks.includes('day')) setAsked('daily', 'x'); }; // 订了每天一句的，首页不再天天问（r04f-10）
   const only = ask === 'day';
@@ -262,7 +262,7 @@ function CalFeed({ shen, when }: { shen: string[]; when: When }) {
             {went && <p role="status">{tidy('跳出来的窗口里点「订阅」就好。没跳出来的，点下面「别的日历」复制地址。')}</p>}
             <details className="remind-other">
               <summary>别的日历：复制地址</summary>
-              <input ref={box} readOnly aria-label="订阅地址" value={url} />
+              <textarea ref={box} readOnly rows={3} aria-label="订阅地址" value={url} />
               <button type="button" onClick={() => void copy()}>复制</button>
               <p role={toldAs(msg)}>{tidy(msg)}</p>
             </details>

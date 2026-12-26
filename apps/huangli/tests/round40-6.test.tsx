@@ -69,7 +69,7 @@ describe('6.08 恢复购买', () => {
     let alert = screen.getByRole('alert');
     expect(alert.textContent).toMatch(/没有找到可恢复的购买。请换回开通时用的问卦账号再试。/);
     expect([after(plans, alert), alert.nextElementSibling === acts]).toEqual([true, true]);
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /年度会员/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '开通会员' })); });
     alert = screen.getByRole('alert');
     expect([alert.textContent, after(alert, plans)]).toEqual([expect.stringContaining('未扣款'), true]);
     expect(src('src/ui/AccountContent.css')).not.toMatch(/is-(bad|error)[^{]*\{[^}]*--xiong/);

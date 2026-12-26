@@ -37,7 +37,7 @@
 /* 第十一轮 r26-9、r26-10：原文的记号说明、简体对照、复制这一段 */
 .dj-signs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-signs button, .dj-only { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.dj-only { margin-top: 8px; }
+.app .dj-head:has(> .dj-only) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .dj-head > .dj-note:has(+ .dj-only) { flex: 1 1 12em; margin: 0; }
 .dj-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 8px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-3); }
 .dj-copy button { min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--mo-2); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media print { .dj-copy, .dj-signs button { display: none; } }

@@ -90,7 +90,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const lack = SIDE - Math.min(s?.on.length ?? 0, s?.off.length ?? 0);
   const bad = xs.filter(saidNo);
   const sum = `记了 ${n} 天：${tally(xs)}。`;
-  if (!s) out.push(sum, n >= HALF ? '这些天黄历没说哪天特别好，对不出准不准。' : '这几天黄历没说哪天特别好。'); // 头条先用自己记的数说话（026-1：记满 45 天，头一句是「对不出准不准」）
+  if (!s) out.push(sum, n >= HALF ? '这些天黄历没说哪天特别好，看不出说得准不准。' : '这几天黄历没说哪天特别好。'); // 头条先用自己记的数说话（026-1：记满 45 天，头一句是「看不出准不准」）
   else if (n < HALF) out.push(dayByDay(s));
   else out.push(`${n < ENOUGH && s.on.length > 1 && s.off.length > 1 ? ((d) => (d >= 0.3 ? '目前看，对得上一些：' : d > -0.3 ? '目前还看不出差别：' : '目前看，和说的不太一样：'))(gap(s)) : '' /* 先给一句话（L02f-2） */}${full(s.name)} ${s.on.length} 天，${got(s.on)}${s.off.length ? `；别的日子 ${s.off.length} 天，${got(s.off)}` : ''}。`);
   if (n >= ENOUGH && s) {
@@ -102,7 +102,8 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
     }
   }
   if (s) out.push(sum);
-  if (bad.length) out.push(`黄历叫大事另挑日子的 ${bad.length} 天，${count(bad, -1) ? `你不顺 ${count(bad, -1)} 天` : '没有不顺'}${bad.length < 5 ? `：${bad.map((x, i) => md(x.d).slice(i && x.d.slice(0, 7) === bad[i - 1].d.slice(0, 7) ? md(x.d).indexOf('月') + 1 : 0)).join('、')}` : '' /* 哪几天写在末了（35h-7），不把「没有不顺」挤到单独一行（05i-5） */}。`); // 也是黄历说过的（N34g-4）
+  const bads = bad.length < 5 ? bad.map((x, i) => md(x.d).slice(i && x.d.slice(0, 7) === bad[i - 1].d.slice(0, 7) ? md(x.d).indexOf('月') + 1 : 0)).join('、') : '', off = count(bad, -1); // 哪几天也写出来（35h-7）
+  if (bad.length) out.push(`黄历叫大事另挑日子的有 ${bad.length} 天${off ? `${bads && `：${bads}`}${bads ? '；' : '，'}其中 ${off} 天你不顺` : `，没有不顺${bads && `：${bads}`}`}。`); // 也是黄历说过的（N34g-4）；没有不顺的，哪几天写在末了，不把这四个字挤到单独一行（05i-5）
   const lost = n - (s ? s.on.length + s.off.length : n);
   if (n >= HALF && s && lost > 0) out.push(`另有 ${lost} 天是没填生日时记的，没算进来。`);
   const chong = zhi ? xs.filter((x) => x.c === zhi) : [];

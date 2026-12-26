@@ -162,7 +162,7 @@ const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北
 /** 几个方位一起说时，从北起顺着转一圈排。 */
 export const round = (xs: string[]) => EIGHT.filter((d) => xs.includes(d));
 /** 第十轮 p22-7、p17-9：二十四个小格手机上看不进去——先问东西在哪一边，只答这一边；整张图折在下面。 */
-export function AskFang({ ask, spot, none }: { ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
+export function AskFang({ ask, spot, none, now }: { /** 上面正在看的那一边，按钮上标出来 */ now?: string; ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
   const [at, setAt] = useState('');
   const r = at ? fangSay(at, spot, none) : undefined;
   return (
@@ -170,7 +170,7 @@ export function AskFang({ ask, spot, none }: { ask: string; spot: (c: string) =>
       <h3 className="dj-h">{tidy(ask)}</h3>
       <p className="dj-scope">{tidy(['站在房子正中，', <CompassGo key="c" or="用手机指南针看" title="量它在哪一边" how="站在房子正中，面朝它。" say={(d) => `它在${fangOf(d).replace('正', '')}边`} pick="就是这一边" onPick={(d) => setAt(fangOf(d).replace('正', ''))}>用罗盘量</CompassGo>, '它在哪个方向，点一下：'])}</p>
       <div className="alm-jia-eight" data-at="房子正中" role="group" aria-label={ask}>
-        {EIGHT.map((d) => <button key={d} type="button" aria-pressed={at === d} onClick={() => setAt(d)}>{d}</button>)}
+        {EIGHT.map((d) => <button key={d} type="button" aria-pressed={at === d} onClick={() => setAt(d)}>{d}{d === now && <small>正在看</small>}</button>)}
       </div>
       {r && <p className="dj-ask-a" role="status"><Tag tone={r.tone}>{r.tag}</Tag><span>{tidy(r.say)}</span></p>}
     </section>

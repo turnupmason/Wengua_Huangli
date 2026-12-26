@@ -42,7 +42,8 @@
 .home-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-lg) / 1.6 var(--sn); resize: vertical; }
 .home-form :is(input:not([type='checkbox']), select), .home-names input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.home-names label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; } /* 320 宽、超大字：「家里人怎么叫」那一格放不下就折到下一行，不把整页撑宽 */
+.home-names label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; } /* 320 宽、超大字：「家里人怎么叫」那一格放不下就折到下一行，不把整页撑宽 */
+.home-names { row-gap: 2px; }
 .app .home-names .dj-inline { min-width: 44px; } .app .remind-card > p > button.dj-inline:only-child { min-height: 44px; } /* 自己一行的链接按钮，手指点得准 */
 .app .home-names input[aria-invalid='true'] { border-color: var(--xiong); }
 .home-names label > span { flex: 1; min-width: 0; }
@@ -95,7 +96,9 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
-.gift-list { display: grid; grid-column: 1 / -1; }
+.app .guonian .home-rows :is(li, small) > button { min-height: 34px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; color: var(--mo-2); text-align: center; text-decoration: none; position: relative; }
+.app .guonian .home-rows :is(li, small) > button::after { content: ''; position: absolute; inset: -5px -4px; } /* 手指点得准：看着 34 高，点得到 44 */
+.gift-list { display: grid; row-gap: 10px; grid-column: 1 / -1; }
 .app .guonian .home-form > .home-acts:not(:has(> :nth-child(3), > .is-main)) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
 .guonian .home-form > label > span { font-weight: 600; }
 .guonian .home-rows li small:has(> button) > span { min-width: 0; }
@@ -106,7 +109,6 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .guonian .home-rows a + small { flex: 1 1 8em; }
 html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字调大放不下「只有 7–11 点能用」的，整句到日期底下 */
 .home-rows.is-on > li:first-child { border-top: 1px solid var(--rule); } /* 接在「廿三、廿四」那一问后面的那段 */
-.app .guonian .home-rows :is(li, small) > button { padding-right: 0; text-align: right; }
 /* 刚记下的那一行，底下一格写「记好了」 */
 .home-said { display: grid; justify-items: start; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--rule); }
 /* 家里的日子一行点开：备什么、几点好、冲谁 */

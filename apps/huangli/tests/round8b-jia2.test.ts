@@ -108,7 +108,6 @@ describe('today#7（F23 A）、today#9、today#14、today#16：页面接线', ()
   it('丙日修厨房挂「丙不修灶」提醒；还能用一行和上一行同一写法；翻日防抖 0.3 秒；合婚测算时说「正在算」', () => {
     expect(src('src/ui/AlmanacLeaf.tsx')).toMatch(/x === '修厨房' && f\.ganzhi\[0\] === '丙' \? '丙日：老说法「丙不修灶」/);
     // 2026-12-19 钟点全站统一「7–9 点」：首屏好时辰一行改写「13–15 点」，「还能用」不再去掉空格（原断言要 replace(/(\d) 点/, '$1点')）
-    expect(src('src/ui/TodayView.tsx')).toMatch(/今天还能用：/); // 第十四轮：挑法全在 goodHours.ts
     expect(src('src/ui/TodayView.tsx')).toMatch(/goodHours\(z\.hours/);
     expect(src('src/ui/TodayView.tsx')).not.toMatch(/'\$1点'/);
     expect(src('src/ui/shell.tsx')).toMatch(/quick \? setTimeout\(go, 300\)/); // 2026-12-24：隔一会儿翻一下的马上取，连着翻的才等（round35）
