@@ -33,7 +33,7 @@
 .app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 0 30px 0 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }
 .app .leaf-chong-top.is-fill > button .go { position: absolute; right: 13px; top: 50%; translate: 0 -50%; }
 /* 好时辰、财神各一行：整行能点，左边和上下几行对齐，箭头靠最右。44 高的点按区下沿往宜忌栏让 6px（那里没有可点的）；一行、两行、三行，字离上一行和下面虚线都一样远（e2e/today-lines.cjs） */
-.app .leaf-hours > button { position: relative; width: calc(100% + 8px); min-height: 44px; margin: 0 0 0 -4px; padding: 6px 18px 11px 4px; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: left; text-wrap: balance; cursor: pointer; }
+.app .leaf-hours > button { position: relative; width: calc(100% + 8px); min-height: 44px; margin: 0 0 0 -4px; padding: 6px 18px 11px 4px; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: left; cursor: pointer; }
 .app .leaf-hours > button .go { position: absolute; right: 7px; top: calc(50% - 4px); translate: 0 -50%; color: var(--mo-3); }
 .app .leaf-hours > .is-next { padding-right: calc(var(--fs-sm) * 3 + 24px); }
 
@@ -119,7 +119,6 @@
 .app .alm-state .dj-inline { min-height: 0; margin-left: 0; padding: 0; border: 0; }
 .app .alm-state > .dj-inline + .dj-inline { margin-left: 14px; }
 .app .alm-state .pick-sang button { margin: 0; }
-.app .alm-state .pick-sang button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 @media (max-width: 680px) {
   /* 页顶一列一个起点：结论一整张卡，说明一整行；「我家」和「更换事项」并排 */
   
@@ -140,7 +139,7 @@
 .app .alm-list h3 { margin-inline: 0; }
 .app .alm-list > ul { margin-inline: -10px; }
 .app .alm-list li button { padding: 12px 10px; }
-.app .alm-list button.on { background: var(--zhu-soft); box-shadow: inset 3px 0 0 var(--mo); }
+.app .alm-list button.on { background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--zhu-soft); }
 .app .alm-list li:has(> button.on), .app .alm-list li:has(> button.on) + li { border-top-color: transparent; }
 /* 已定的那天：名目、还有几天，右边盖一个「定」；刚点「就定这天」时看着它盖下去 */
 .app .pick-fixed { position: relative; }

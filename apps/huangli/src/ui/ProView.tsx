@@ -1300,7 +1300,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
               const j = draft?.items.find((item) => item.itemId === it.id)?.judged;
               const reminder = j && it.ruleEvent !== 'anzang' && xphLine(xphOf(c, it.id, it.ruleEvent, j.ganzhi[1], j.zonghe?.xz?.good));
               return <button type="button" key={it.id} onClick={() => goTo(`pro-item-${it.id}`)}>
-                <b>{tidy(it.label)}</b>
+                <b>{endR(it.label)}</b>
                 <span>{ch?.date ? tidyUser(`${dateLabel(ch.date)}${ch.date < today0 ? '，已过' : ''}${liChengfu(c, it.id) ? '，照礼办' : j?.zonghe ? `，${tierOf(j)}` /* 第十轮 v12-N2：定稿前看得出哪天是「平」 */ : ''}，${ch.hour?.trim() || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}`) : '去定日'}</span>
                 {reminder && <span className="pro-warn">{tidy(proSay(reminder)) /* 第八轮二轮 pro#4：过一遍说法清理（同候选卡），不露「这件事升等只看主事的那一位」 */}</span>}
               </button>;

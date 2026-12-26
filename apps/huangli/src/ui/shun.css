@@ -8,7 +8,6 @@
 .app .shun-ask > button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo-3); font: var(--fs-sm) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
 .app .shun-btns { display: flex; gap: 8px; }
 .app .shun-btns button { min-width: 56px; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); }
-.app .shun-btns button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .shun-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .app .shun-note input { flex: 1 1 12em; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: max(16px, var(--fs-md)) var(--sn); }
 .app .shun-note button { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); }

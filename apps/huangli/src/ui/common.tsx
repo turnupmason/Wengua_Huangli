@@ -259,6 +259,14 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const crisis = kind === 'life' || kind === 'harm'; // 看病、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
+  // 选着的那一类排在后面的（婚嫁、出行），进来就滚到眼前
+  const groupsBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = groupsBar.current, on = bar?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (!bar || !on) return;
+    const l = on.offsetLeft - bar.offsetLeft;
+    if (l < bar.scrollLeft + 24 || l + on.offsetWidth > bar.scrollLeft + bar.clientWidth - 32) bar.scrollLeft = l - 40;
+  }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
@@ -309,7 +317,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
         </div>
       ) : (
       <>
-      <div className="alm-groups" aria-label="事项分组">
+      <div className="alm-groups" aria-label="事项分组" ref={groupsBar}>
         {EVENT_GROUPS.map((g, i) => (
           <button key={g.label} type="button" aria-pressed={i === group} onClick={() => setGroup(i)}>
             {g.label}

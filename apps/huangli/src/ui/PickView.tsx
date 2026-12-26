@@ -13,7 +13,7 @@ import { cutAfter } from '../domain/cutAfter';
 import { deviceTimeZone } from '../services/deviceZone';
 import { PickLeaf as AlmanacLeaf } from './PickLeaf';
 import { swipe, tear } from './swipe';
-import { sayPage, setPageCut, setPageWho, squeeze, tidy, tidyUser, tidyWords, withGo } from './tidy';
+import { endR, sayPage, setPageCut, setPageWho, squeeze, tidy, tidyUser, tidyWords, withGo } from './tidy';
 import { syncPickHistory } from './pickHistory';
 import { backIntoView, scrollBehavior, toBlank } from './motion';
 import { land } from './stay';
@@ -2727,7 +2727,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           }}>
             {/* 未取得服务器月历时，明确本机能显示的内容。 */}
             {!fetchedSame && (calNet || (slowMonth === monthKey && !monthData.error)) && <p role="status" className="alm-wait alm-grid-wait">{tidy(monthData.error ? <>{errText(monthData.error, marking && member && eventData.error ? '日历和择日' : '日历')}{localCalendar ? '农历、节气照画，吉凶等连上网再标。' : '可先选公历日期。'}{retryBtn}</> : `正在查 ${m} 月的${event === 'all' ? '黄历' : evL + '日期'}…`)}</p>}
-            {foldTo && <button type="button" className="pick-early" onClick={() => setEarlier(true)}>{tidy(`看 1–${Number(shiftDay(foldTo, -1).slice(8))}日（已过）`)}</button>}
+            {foldTo && <button type="button" className="pick-early" onClick={() => setEarlier(true)}>{endR(`看 1–${Number(shiftDay(foldTo, -1).slice(8))}日（已过）`)}</button>}
             {'一二三四五六日'.split('').map((w, i) => <span key={w} className={`alm-wk ${i >= 5 ? 'is-weekend' : ''}`}>{w}</span>)}
             {publicDays ?? renderDays()}
           </div>

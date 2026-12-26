@@ -247,7 +247,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 
 /* 窄栏的时辰短评与月度排名常只剩一两个字另起一行。仅平衡这三类短句。 */
-.app .alm-side .zl-yi, .app .alm-side .zl-say, .app .alm-rank-head { text-wrap: balance; }
 
 /* ===== 2026-12-20 版式重整（创始人：「电脑上这样很乱，手机上也是」） =====
    页头原来是「要办的事」「当前某日」「我家」三个底色、边框、高矮都不同的盒子挤在一起。
@@ -294,7 +293,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   font: 600 var(--fs-md)/1.2 var(--sn); text-decoration: none; white-space: nowrap; cursor: pointer;
 }
 @media (hover: hover) { .app .alm-cal > .pick-tools button:hover { border-color: var(--mo-3); } }
-.app .alm-cal > .pick-tools button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: none; }
 /* 出行、签约那句提醒是说明，不是标题：不用绿色粗体 */
 .app .alm-calnote .alm-fixed-lead { color: var(--mo-2); font-weight: 400; font-size: var(--fs-sm); }
 @media (max-width: 680px) {
@@ -327,7 +325,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 /* 候选列表上方的筛选（只看周末、只看我点选的……）和月历上方同一种胶囊按钮 */
 .app .alm-list .alm-year-wk button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); }
-.app .alm-list .alm-year-wk button[aria-pressed='true'] { border-color: var(--mo); background: var(--zhu-soft); box-shadow: none; }
 /* 当天详情的时辰一块：先给答案（几点出门、推荐哪几个），时区说明和「更换办事地时区」放在这一块最后，不夹在时辰盘和答案中间 */
 /* 今日页时辰卡同理：时辰盘下面先是「最好、也可以、避开」，时区说明和「更换办事地时区」放卡片最后 */
 .app .today-hours { display: flex; flex-direction: column; }
@@ -460,7 +457,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-mine { margin: 12px 0; padding: 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .pick-mine > .pick-mine-go { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); cursor: pointer; }
 .app .pick-mine > .pick-mine-go[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); }
-.app .pick-mine > small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); text-wrap: balance; }
+.app .pick-mine > small { display: block; margin-top: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .pick-mine h3 { margin: 12px 0 0; font: 600 var(--fs-md)/1.5 var(--sn); }
 .app .pick-mine h3 small { margin-left: 8px; color: var(--mo-2); font-weight: 400; font-size: var(--fs-sm); }
 .app .pick-mine-say { margin: 4px 0 0; }

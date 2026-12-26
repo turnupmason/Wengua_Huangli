@@ -7,7 +7,7 @@
 .app .wj-when button { min-height: 52px; padding: 6px 8px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); text-align: center; cursor: pointer; }
 .app .wj-when b { display: block; font: 600 var(--fs-md)/1.4 var(--sn); }
 .app .wj-when span { display: block; font: var(--fs-xs)/1.4 var(--sn); color: inherit; word-break: keep-all; } /* 折只在「–」后面折 */
-.app .wj-when button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
+.app .wj-when button[aria-pressed='true'] > b::before { content: '✓ '; }
 .app .wj-far { margin: 10px 0 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 
 .app .wj-plan { position: relative; border: 3px solid var(--mo); border-radius: 4px; background: var(--card); }

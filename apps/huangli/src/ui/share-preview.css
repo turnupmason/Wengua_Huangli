@@ -22,7 +22,6 @@ html.preview-open { overflow: hidden; }
 .share-pic-wait { display: block; border-radius: 10px; background: var(--paper-2, rgba(120, 110, 90, 0.14)); }
 .share-looks { display: flex; justify-content: center; gap: 8px; margin-top: -10px; }
 .app .share-looks button { min-width: 84px; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.app .share-looks button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .share-preview-tip { margin: 0; text-align: center; font: var(--fs-sm) var(--sn); color: var(--mo-3); }
 /* 字下面的横线不变，点得到的地方上下各多 12px */
 .share-preview-tip > button.dj-inline { position: relative; }
