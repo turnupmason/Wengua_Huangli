@@ -17,12 +17,26 @@ const RU = base('ruzhai', ['banjia'], { choices: { banjia: { date: '2026-12-24',
 describe('定过稿再打开', () => {
   it('最上面能打开单子；资料和各件收成一行，带等级和时辰；点「改一下」才摊开', async () => {
     const p = await open(RU, '定稿', true, SURE, tap(/^定稿$/));
-    expect(flat(p.el.querySelector('.pro-ready'))).toBe('✓ 已定稿（第 1 版）打开单子');
+    expect(flat(p.el.querySelector('.pro-ready'))).toBe('已定稿（第 1 版）打开单子');
     expect(flat(p.el.querySelector('#pro-info'))).toContain('改资料');
     expect(p.el.querySelectorAll('.pro-form')).toHaveLength(0);
     expect(flat(p.el.querySelector('#pro-item-banjia'))).toMatch(/2026年12月24日（周四）(上吉|次吉|平).*未时（13–15 点，下午）/);
     const again = await open({ ...RU, finals: saved() }, '再改', true, tap(/^改一下$/));
     expect(again.el.querySelector('#pro-item-banjia .pro-form')).not.toBeNull();
+  });
+});
+
+describe('定稿后还看得见先后反了', () => {
+  it('入宅定在装修开工前：清单上带等级、标「先后反了」；安床离婚期远不算反', async () => {
+    const d = (date: string, hour: string) => ({ date, hour });
+    const z = base('zhuangxiu', ['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang'], { months: 6, shan: { shan: '乾', jian: '' }, zhuBirth: '1988-02-04', nvBirth: '1990-11-20', choices: { dongtu: d('2027-01-14', '辰时'), anmen: d('2027-02-23', '酉时'), anzao: d('2027-03-06', '辰时'), banjia: d('2027-01-10', '辰时'), anchuang: d('2027-03-27', '午时') } });
+    const p = await open(z, '反了定稿', true, SURE, tap(/^定稿$/));
+    const row = [...p.el.querySelectorAll('.pro-stages .pro-summary button')].map(flat);
+    expect(row.find((x) => /^入宅/.test(x))).toMatch(/2027年1月10日.*(吉|平|凶).*先后反了/);
+    expect(row.find((x) => /装修开工/.test(x))).not.toContain('先后反了');
+    const h = base('marriage', ['nacai', 'anchuang', 'jiaqu'], { from: '2027-01', months: 6, couple: { bride: '子', groom: '戌', groomGz: '戊戌', brideGz: '庚子' }, choices: { nacai: d('2026-12-30', '巳时'), anchuang: d('2027-01-14', '戌时'), jiaqu: { date: '2027-01-23' } } });
+    const q = await open(h, '婚嫁定稿', true, SURE, tap(/^定稿$/));
+    expect(flat(q.el.querySelector('#pro-item-anchuang'))).not.toContain('先后反了');
   });
 });
 

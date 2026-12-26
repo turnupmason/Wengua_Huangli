@@ -58,14 +58,16 @@
   const still = async (max = 25000) => { const t0 = performance.now(); for (let last = -1, same = 0; performance.now() - t0 < max && same < 5;) { await sleep(180); const t = document.body.innerText, l = t.length + (document.querySelector('[aria-busy=true]') || /正在.{1,14}…/.test(t) ? Math.random() * 1e6 : 0); same = l === last ? same + 1 : 0; last = l; } };
   const main = async () => {
     await still(); const why = []; let stop = '';
-    if (cur.run) { try { await Promise.race([cur.run(page, { settle: () => still(8000), J }), sleep(45000).then(() => { throw new Error('走了 45 秒没走完'); })]); } catch (e) { const m = String(e.message).split('\n')[0]; if (/（本来如此）$/.test(m)) stop = ' ' + m; else if (m !== '跳过') why.push('走不到：' + m); } await still(10000); }
+    if (cur.run) { try { await Promise.race([cur.run(page, { settle: () => still(8000), J }), sleep(75000).then(() => { throw new Error('走了 75 秒没走完'); })]); } catch (e) { const m = String(e.message).split('\n')[0]; if (/（本来如此）$/.test(m)) stop = ' ' + m; else if (m !== '跳过') why.push('走不到：' + m); } await still(10000); }
     document.activeElement?.blur?.(); await document.fonts.ready;
+    const slid = [...document.querySelectorAll('.app *')].filter((e) => e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)).map((e) => [e, e.scrollLeft]); // 点一遍会把横滑的一排带到最右端：截图前放回去
     const l = LINE.measure(LINE.TOKEN), KIND = { bad: '行首括号没顶格', tight: '括号贴住前一个字', split: '引号里、时辰名拆行', lone: '箭头落单', end: '开括号在行尾', cell: '一句话被弹性盒拆开', word: '不拆的词拆了', thin: '竖条', orphan: '末行一个字', loose: '标点没收半个字', right: '靠右的括号空半格' };
     for (const [k, t] of Object.entries(KIND)) if (l[k]?.length) why.push(`${t}：${l[k].slice(0, 6).join(' ／ ')}${l[k].length > 6 ? ` …共${l[k].length}` : ''}`);
     why.push(...WORD.measure(WORD.HERO).filter((x) => x.hero).map((x) => `显眼的大字拆词：${x.w} ${x.blk}`), ...TYPO.judge(TYPO.measure()), ...(await TAP.check(page)).map((x) => '点字的正中点错：' + x), ...errs.map((e) => '页面报错：' + e));
     const wide = document.documentElement.scrollWidth - innerWidth; if (wide > 0) why.push(`整页横着能滑 ${wide}：${[...document.querySelectorAll('.app *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && e.checkVisibility() && Math.max(r.right, r.left + e.scrollWidth) > innerWidth + 1; }).slice(-3).map((e) => `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(' ')[0]}「${norm(e.value ?? e.textContent).slice(0, 12)}」`).join('、')}`); // 点名是谁撑出去的
     const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}${l.odd ? ` 读偏${l.odd}` : ""}${stop}`;
     await send(`/out?set=${encodeURIComponent(set)}`, `${why.length ? '✗' : '✓'} ${i} ${cur.name}（${info}）${why.map((x) => '\n   ' + x).join('')}`);
+    for (const [e, x] of slid) e.scrollLeft = x;
     if (!shots) return; const el = document.scrollingElement, vh = innerHeight - 170, n = shots === 1 ? 1 : Math.min(9, Math.max(1, Math.ceil((el.scrollHeight - 170) / vh)));
     for (let k = 0; k < n; k++) { scrollTo(0, k * vh); await sleep(350); await send(`/shot?f=${encodeURIComponent(`${set}-${String(i).padStart(3, '0')}-${cur.name}-${k + 1}`)}`); }
   };

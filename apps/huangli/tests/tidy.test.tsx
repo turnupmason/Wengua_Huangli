@@ -33,7 +33,7 @@ it('文字夹着链接：只把最后一段文字的句尾包起来，前面的�
 it('数组里全是文字和数字：拼起来照常处理；空值、false 跳过', () => {
   const p = render(<p>{tidy(['共 ', 57, ' 部典籍，都能读原文', false, null])}</p>).container.firstElementChild!;
   expect(p.textContent).toBe('共 57 部典籍，都能读原文');
-  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('读原文');
+  expect([...p.querySelectorAll('.alm-nw')].at(-1)!.textContent).toBe('都能读原文');
 });
 it('开引号不算字：句尾「平」前面再带一个字', () => {
   const p = render(<p>{tidy('出行走景门远处要防盗，所以上图算「平」。')}</p>).container.firstElementChild!;
@@ -77,16 +77,23 @@ it('书名前的开括号、后面的标点跟书名一起不拆（不出行尾�
 });
 
 it.each([
-  ['关于「搬家」，先看这几句', '这几句'],
-  ['搬家的日子，不用重新选。', '重新选。'],
+  ['关于「搬家」，先看这几句', '先看这几句'],
+  ['搬家的日子，不用重新选。', '不用重新选。'],
   ['正在找这个月的候选日…', '候选日…'],
-  ['择日是传统民俗，只供参考。', '供参考。'],
+  ['择日是传统民俗，只供参考。', '只供参考。'],
   ['选合适的日子最好', '日子最好'],
   ['办事地时区 · 东京时间', '东京时间'],
 ])('专题固定说明保留整词和标点 %s', (text, tail) => {
   const p = html(text);
   expect(p.textContent).toBe(text);
   expect([...p.querySelectorAll('.alm-nw')].at(-1)?.textContent).toBe(tail);
+});
+
+it('标点后面只剩一两个散字的，不吊在上一行行尾', () => {
+  const last = (x: string) => [...html(x).querySelectorAll('.alm-nw')].at(-1)!.textContent;
+  expect(last('故曰：血之餘为汗，汗出于肾。')).toBe('汗出于肾。');
+  expect(last('这份单子上写的是甲先生、乙女士（虚构）')).toBe('乙女士（虚构）');
+  expect([...html('书名旁边，标「有原文」的书，点开就能逐字对照着看').querySelectorAll('.alm-nw')].map((x) => x.textContent)).toContain('标「有原文」');
 });
 
 it('单个时辰名整块不拆（超大字今日页折成「亥｜时」）；「时辰」「时候」不误并', () => {

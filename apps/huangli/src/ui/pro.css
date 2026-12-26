@@ -474,7 +474,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app p.pro-toast.pro-warn { background: linear-gradient(var(--jin), var(--jin)) 0 0 / 3px 100% no-repeat var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); }
 /* 收起比较、收起候选后翻回候选列表开头，不被顶栏和步骤条盖住 */
 .pro-page .pro-count { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
-.pro-cmp caption .pro-later { margin-inline-start: 8px; }
+.pro-cmp caption .pro-later { margin: 0; }
 .app .pro-page .pro-form .pro-delask { grid-column: 1 / -1; }
 /* 预览底下的「返回」「查看整页」 */
 .pro-print-end { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 210mm; margin-top: 12px; }
@@ -519,7 +519,7 @@ div.pro-warn li + li { margin-top: 4px; }
   .app .pro-page .pro-form > .pro-pair + .pro-pair + .pro-check { grid-column: 1 / -1; }
 }
 /* 一件件要排的事是各自一张卡，卡与卡之间留空（原来上下贴在一起） */
-.app .pro-page .pro-card + .pro-card { margin-top: 14px; }
+.app .pro-page > div > .pro-card + .pro-card { margin-top: 14px; }
 /* 设计复审 g3-A2：电脑上勾选框（家有孕妇、印在单子上……）跟着输入框排，夹进「从哪个月起、看几个月、抬头」那一排，经办人被挤到下一行——勾选框一律自成一行 */
 @media (min-width: 681px) { .app .pro-page .pro-form > .pro-check { grid-column: 1 / -1; } }
 /* 设计复审 g3：删除另起一行，左缘和卡片内容齐（原来多缩进 12px） */
@@ -528,7 +528,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page details.pro-minnan.pro-why { max-width: none; }
 .app .pro-page :is(details.pro-minnan, .pro-more) > summary { padding-block: 8px; }
 .app .pro-page .pro-card.is-set { position: relative; } .app .pro-page .pro-card.is-set > h3 { padding-inline-end: 3.6em; } /* 收起的一项：「改一下」在标题那一行的右边，不跟着日期折到下一行 */
-.app .pro-page .pro-card.is-set > .pro-why > button.pro-redo { position: absolute; top: 8px; right: 10px; min-height: 44px; margin: 0; }
+.app .pro-page .pro-card.is-set > .pro-why > button.pro-redo { position: absolute; top: 8px; right: 16px; min-height: 44px; margin: 0; }
 .app .pro-page details.pro-minnan.pro-why > small { max-width: 46em; }
 /* 自己定日期的输入框在电脑上拉满整卡只放一个日期；「再列其余几天」按钮和下面标签挤在一起 */
 @media (min-width: 681px) { .app .pro-page .pro-card input[type='date'] { max-width: 16em; } }
@@ -832,12 +832,12 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-when { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
 .pro-when .seal { margin: 0; }
 .pro-when em, .pro-stages .pro-summary em { font-style: normal; }
-.pro-when em:not(.seal), .pro-stages .pro-summary em { color: var(--mo-2); font-size: var(--fs-sm); }
-.pro-stages .pro-summary em { color: var(--jin); }
+.pro-when em:not(.seal), .pro-stages .pro-summary em:not(.seal) { color: var(--mo-2); font-size: var(--fs-sm); }
+.pro-stages .pro-summary em:not(.seal) { color: var(--jin); }
 .pro-at { color: var(--mo-2); }
 .pro-stages .pro-summary .pro-at { display: block; }
 /* 定过稿再打开：最上面一张「已定稿」，资料收成一行 */
-.app .pro-page .pro-ready { display: grid; gap: 10px; }
+.app .pro-page .pro-ready { display: grid; gap: 14px; }
 .app .pro-page .pro-ready > * { margin: 0; }
 .app .pro-page .pro-card.is-set { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
 .app .pro-page .pro-card.is-set > .pro-why { color: var(--mo-2); font-size: var(--fs-md); }

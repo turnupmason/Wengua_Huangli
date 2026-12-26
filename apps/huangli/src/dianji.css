@@ -66,7 +66,6 @@ s a:active { background: var(--rule); }
 .app .dj-crumb + .dj-head { margin-top: 0; }
 .app .dj-head h1 { flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px; font-weight: 600; letter-spacing: 0.04em; } /* 同上：工具页、典籍页标题 600 */
 .app .dj-head h1 small { font-size: var(--fs-md); line-height: 1.6; color: var(--mo-2); }
-.app .dj-prov { gap: 2px 10px; margin-top: 0; }
 /* 起名逐字卡：内容从上往下排，间距一致（原来内容少的卡被拉开） */
 .app .qm-zis li { align-content: start; gap: 2px; }
 .app .qm-zis li b { font: 600 var(--fs-2xl)/1.2 var(--hd); color: var(--mo); }
@@ -131,8 +130,6 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-head h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; font: 600 var(--fs-2xl) var(--hd); letter-spacing: 0.04em; }
 .dj-head h1 small, .pro-card h3 small { font: var(--fs-sm)/1.6 var(--sn); letter-spacing: 0; color: var(--mo-3); }
 .pro-card h3 small { display: block; margin: 2px 0 0; }
-.dj-prov { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
-.dj-prov a { color: inherit; }
 .dj-warn { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); color: var(--zhu); }
 .dj-crumb { font: var(--fs-md)/1.5 var(--sn); color: var(--mo-3); }
 .dj-crumb a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--mo-2); }
@@ -214,11 +211,11 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 /* 篇末「上一篇／下一篇」，检索结果翻页 */
 .dj-pager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 20px; }
+.dj-pager a.is-next { text-align: right; }
 .dj-pager:has(> .dj-page-no) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
-.dj-pager:has(> .dj-page-no) a { min-height: 44px; box-sizing: border-box; align-content: center; padding-inline: 8px; text-align: center; }
+.dj-pager:has(> .dj-page-no) a { min-height: 44px; box-sizing: border-box; align-content: center; padding-inline: 8px; text-align: center; white-space: nowrap; }
 .dj-pager a { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
 @media (hover: hover) { .dj-pager a:hover { border-color: var(--mo-3); } }
-.dj-pager a.is-next { text-align: right; }
 .dj-pager small { font: var(--fs-sm)/1.5 var(--sn); color: var(--zhu); }
 
 /* 本篇目录：桌面在正文右侧；手机、平板点正文顶栏拉出 */
@@ -306,7 +303,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
   border: 1px solid var(--mo-3); border-radius: 10px; font: var(--fs-md) var(--sn);
 }
 .dj-find, .dj-row-read select { margin: 10px 0; width: 100%; }
-.dj-row-read select { background-color: var(--card); box-shadow: 0 0 0 10px var(--card), 0 11px 0 var(--rule-2); clip-path: inset(-10px 0 -11px); } /* 吸顶时有底、有边：正文从它底下过去，不叠在一起 */
+.dj-row-read select { background-color: var(--card); box-shadow: 0 0 0 10px var(--card); clip-path: inset(-10px 0); } /* 吸顶时有底：正文从它底下过去，不叠在一起 */
 .dj-toc .dj-find { position: sticky; top: 0; z-index: 1; padding-bottom: 6px; background: var(--xuan); } /* 审图 2026-12-21：目录滚到搜索框底下时字透出来叠在一起 */
 .dj-toc-sheet .dj-find { position: sticky; top: 64px; }
 .dj-reader > h2 { scroll-margin-top: calc(76px + var(--app-safe-top)); }
@@ -376,7 +373,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-sec > summary::-webkit-details-marker { display: none; }
 .dj-sec > summary::after { content: '展开 ›'; flex: none; margin-left: auto; font: var(--fs-sm) var(--sn); color: var(--jin); }
 .dj-sec[open] > summary::after { content: '收起'; }
-.dj-sec > summary > :is(h2, h3, h4) { min-width: 0; margin: 0.6em 0; }
+.dj-sec > summary > :is(h2, h3, h4, h5, h6) { min-width: 0; margin: 0.6em 0; }
 .dj-sec > summary .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
 
 .dj-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
@@ -439,7 +436,6 @@ details.dj-fold[open] > summary::after { content: '收起'; }
 .dj-zx td:last-child { color: var(--mo-2); }
 .dj-warn { color: var(--xiong); font-weight: 600; }
 /* 出处行的「仅作文化参考」「不作医疗建议」：灰色小字，不用红胶囊（AI 用户 n4：像报错） */
-.dj-prov .dj-warn { padding: 0; border: 0; color: var(--mo-3); font-weight: 400; }
 details.dj-about ul { margin: 6px 0 0; padding-left: 1.3em; }
 .dj-howto { margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--leaf); font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .dj-howto ol { margin: 4px 0 0; padding-left: 1.4em; }
@@ -503,8 +499,6 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .app .dj-tool .pro-form :is(.alm-elders > label, label:has(> input[type='checkbox']):not(.dj-zhun-q *)) { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: var(--mo); }
 :lang(zh-Hans) .qm-yue { display: none; }
 .qm-pz .qm-yue { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); margin: 0; }
-/* 第四轮 J-18：手机上书目摘要只露两行，首页不至于 7000 多像素长（点进书看全文介绍） */
-@media (max-width: 600px) { .dj-books a > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } }
 /* 第五轮 J-11：吉日表里的干支点了看下一个这天的黄历；J-03：门类里其余的书点开再列 */
 .dj-md a.dj-gzday { white-space: nowrap; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 .dj-more-books { margin: 8px 0 0; }

@@ -204,7 +204,7 @@ function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''
     if (m.index > last) run(text.slice(last, m.index), last);
     const s = m[1] ?? m[2] ?? m[3] ?? m[5] ?? m[7] ?? '', p = lead(s, m.index), n = after(re.lastIndex), body = () => tidyBook(s, p ?? false, n);
     if (m[1] !== undefined) out.push(<code key={k++}>{body()}</code>); // 整理者拿它排一行行的说明，里面一样有括号
-    else if (m[2] !== undefined) out.push(<b key={k++}>{tidyBook(inline(m[2], base, links, p, n), p ?? false, n)}</b>);
+    else if (m[2] !== undefined) out.push(<b key={k++} style={!m.index && base.includes('/B102') && /\p{Script=Han}/u.test(n) ? { marginInlineEnd: '0.5em' } /* 《梦林玄解》的小题后面直接接正文，原书没有标点：只空一点，不添字 */ : undefined}>{tidyBook(inline(m[2], base, links, p, n), p ?? false, n)}</b>);
     else if (m[3] !== undefined) {
       const href = m[4];
       const ext = /^https?:\/\//.test(href);
@@ -679,7 +679,11 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
       // 以阅读条的下边为准：跟着眼前最上面那一段走（原来取屏高三分之一，节名比眼前超前两三行）
       const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 8);
       const box = doc.getBoundingClientRect();
-      if ((!activeTable && box.top > edge) || box.bottom < 0 || !els.length) return;
+      if (!activeTable && box.top > edge) { // 回到篇头以上了：阅读条写回「开头 0%」，不留着刚才读到的那一节。接着读的位置照旧记着
+        if (last) { last = 0; setCur(undefined); setPercent(0); setEnd(false); }
+        return;
+      }
+      if (box.bottom < 0 || !els.length) return;
       // 二分查找读到的段落，在整篇展开时也不必每帧测量全部标题。
       let lo = 0, hi = els.length;
       while (lo + 1 < hi) {
@@ -709,7 +713,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
         const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
         if (row) line = Number(row.dataset.row);
       }
-      setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight);
+      setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight && !doc.querySelector('details.dj-sec:not([open])')); // 还有没展开的节，不算读完
       if (line === last && x === lastX && readRow === lastRow && readCol === lastCol) return;
       lastCol = readCol;
       lastRow = readRow;
