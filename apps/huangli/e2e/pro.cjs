@@ -21,7 +21,7 @@ const TODAY = '2026-12-24';
 const hash = (page) => page.evaluate(() => location.hash);
 // 有先后次序、冲新人主事人的提醒时，定稿前要先勾「已核对」（第四轮 G-13、G-08）
 // 第六轮 G-74：「已核对」紧挨定稿键
-const final = async (page) => { const sure = page.locator('label.pro-sure input'); if (await sure.count()) await sure.check(); await page.click('.pro-final'); };
+const final = async (page) => { const sure = page.locator('label.pro-sure input'); if (await sure.count()) await sure.check(); await page.click('#pro-review .pro-final'); };
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 // 第七轮 R1（n3 x12 k19）：竖排单整张在屏内，最左一列与盖章框不被切（只看文档不横滚不够：原来容器自己溢出、左边被切）
 const sheetFits = (page) => page.evaluate(() => [...document.querySelectorAll('.print-sheet, .print-sheet .ps-seal, .print-sheet footer')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }));
@@ -45,17 +45,14 @@ async function freePro(page, ctx) {
   await page.getByRole('group', { name: '大门朝哪边' }).getByRole('button', { name: '南', exact: true }).click();
   await field(page, '宅主生日').fill('1990-05-01');
   const lock = page.locator('.pro-page .alm-lock');
-  assert((await lock.count()) === 1 && (await lock.getByRole('button', { name: '免费试 7 天' }).isVisible()), '免费：委托页有开通卡和「免费试 7 天」按钮');
+  assert((await lock.count()) === 1 && (await lock.getByRole('button', { name: '免费试 7 天，定稿打印' }).isVisible()) && (await lock.locator('.pro-sample').count()) === 1, '免费：定稿的地方是一张开通卡：样单小图、「免费试 7 天，定稿打印」');
   for (const t of ['入宅', '安床']) {
     const c = card(page, t);
     await c.waitFor();
-    assert((t === '安床' || /开通会员后，每件都列其余候选/ /* D-0038：免费先给一天，其余要会员；这句只在头一张卡说 */.test(await c.textContent())) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
+    assert((t === '安床' || /其余候选、定日子、打印，在这页最下面/ /* D-0038：免费先给一天，其余要会员；这句只在头一张卡说 */.test(await c.textContent())) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
     assert(((await c.textContent()).match(/上吉|次吉|大凶/g) ?? []).length <= 1, `免费：「${t}」最多给一天的等级，不出逐日等级`);
   }
-  const fin = page.locator('.pro-final');
-  if (!(await fin.isDisabled())) await fin.click();
-  await page.waitForTimeout(500);
-  assert((await page.locator('.pro-versions li').count()) === 0 && /入宅（搬家入宅）还没有定日/.test(await page.textContent('.pro-problems')), '免费：没定日不能定稿，列出「还没有定日」');
+  assert((await page.locator('.pro-versions li, .pro-final').count()) === 0 && !(await page.textContent('#pro-review')).includes('还没有定日'), '免费：没有按不动的定稿键，也不催「还没有定日」');
   assert(!INTERNAL.test(await page.textContent('.pro-page')), '免费：委托页不出内部用语');
   assert((await page.getByRole('button', { name: /导出这一份/ }).count()) === 1, '免费：能导出这一份');
   await page.click('text=改成自己家用');
@@ -86,7 +83,7 @@ async function freePro(page, ctx) {
   await page.goto(base + `/#/pro?c=${c}`);
   await page.reload();
   await page.waitForSelector('.pro-versions li');
-  assert((await page.locator('.pro-page .alm-lock').count()) === 1, '免费：会员时定稿的委托打开仍有开通卡');
+  assert((await page.locator('#pro-open').count()) === 1, '免费：会员时定稿的委托，页首能打开单子');
   await page.click('text=客户日课表');
   await page.waitForSelector('.print-sheet');
   const sheet = await page.textContent('.print-sheet');
@@ -123,7 +120,7 @@ async function freePro(page, ctx) {
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
   assert(await page.isChecked('label:has-text("打印客户称呼") input'), '新委托默认打印客户称呼（第三轮 u1、u3）');
   await field(page, '新娘（女方）生肖').selectOption('丑');
-  assert((await field(page, '新娘（女方）生年').locator('option').nth(1).textContent()).includes('年生'), '生年下拉带公历年份');
+  assert((await field(page, '新娘（女方）生年').locator('option').nth(1).textContent()).match(/\d{4} \S\S$/), '生年下拉带公历年份');
   await page.uncheck('label:has-text("打印双方生肖") input');
   await field(page, '新郎（男方）生肖').selectOption('巳');
   await field(page, /从哪个月起|婚期大概几月/).fill('2028-03'); // 1.34.0（D-0031）：2027-03 起三个月嫁娶已没有能用的日子
@@ -133,7 +130,7 @@ async function freePro(page, ctx) {
   const nacai = card(page, '纳采');
   await nacai.locator('.pro-cands li').first().waitFor();
   await nacai.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
-  await nacai.locator('textarea:not(.pro-reason)').fill('师傅补充：女方家另择吉时（示例）');
+  await nacai.locator('textarea[id^="pro-note-"]').fill('师傅补充：女方家另择吉时（示例）');
   // 安床：比较头两个候选，看同日对嫁娶的结论
   const anchuang = card(page, '安床');
   await anchuang.locator('.pro-cands li').first().waitFor();
@@ -144,7 +141,7 @@ async function freePro(page, ctx) {
   const cmp = await anchuang.locator('.pro-cmp').textContent();
   assert(cmp.includes('同日对「嫁娶（迎亲）」'), '比较表列出同日对嫁娶的结论');
   const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp td').nth(i).boundingBox()));
-  assert(c2.y >= c1.y + c1.height - 1 && (await noHScroll(page)), '390 宽：两日比较上下排');
+  assert(Math.abs(c2.y - c1.y) < 2 && c2.x > c1.x && (await noHScroll(page)), '390 宽：两日比较左右两栏');
   await page.screenshot({ path: `${out}/pro-compare-390.png`, fullPage: false });
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '定为此日' }).click();
   assert((await anchuang.locator('.pro-cands li').count()) === 1 && (await anchuang.getByRole('button', { name: '换一天' }).count()) === 1, '定了日子只留那一天，另有「换一天」');
@@ -156,7 +153,7 @@ async function freePro(page, ctx) {
   const jqDates = (await jiaqu.locator('.pro-cands li .pro-d b').allTextContents()).map((x) => dates(x)[0]);
   assert(jqDates.every((d) => d > dates(aDay)[0]), `嫁娶候选都在安床（${aDay}）之后：${jqDates.slice(0, 3).join(' ')}…`);
   await jiaqu.locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
-  await jiaqu.locator('label:has-text("时辰") input').fill('巳时（9–11 点）');
+  await jiaqu.locator('textarea[aria-label="时辰（选填）"]').fill('巳时（9–11 点）');
   // G-09：客户单理由预填建议，师傅可改可删
   const why1 = jiaqu.locator('label:has-text("客户单理由 1") textarea');
   assert(!/煞|利月|九星/.test(await why1.inputValue()), `客户单理由建议不带煞、大利月、九星：${await why1.inputValue()}`);
@@ -173,7 +170,7 @@ async function freePro(page, ctx) {
   const sheet = await page.textContent('.print-sheet');
   for (const s of ['某某堂', '某师傅', '甲先生、乙女士（虚构）', '纳采', '安床', '嫁娶', aDay, '巳时（9–11 点，上午）']) assert(sheet.includes(s), `日课表含「${s}」`);
   assert(!sheet.includes('新娘属') && !sheet.includes('女方属'), '未勾选打印生肖时，日课表不印生肖');
-  assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /年月日：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时；没定的叫「年月日」，到日为止）');
+  assert(/四柱：\S+年 \S+月 \S+日 \S+时/.test(sheet) && /干支：\S+年 \S+月 \S+日(?! \S+时)/.test(sheet), '日课表印四柱（定了时辰的到时；没定的叫「干支」，到日为止）');
   // 第五轮 G-69：「回避」改「当天宜谨慎」，与选日子、分享一致
   // 第八轮 K13-4、R12：和今日页同一套正冲名单（两个干支），九十岁以上不列
   assert(/冲\S（\S\S、\S\S正冲），煞[东南西北]，属\S [\d、]+ 岁者当天宜谨慎/.test(sheet), `日课表印冲某煞某方与岁数（G-06）：${(sheet.match(/冲\S（[^\n]{0,40}/) || [''])[0]}`);
@@ -212,7 +209,8 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 返回');
   await page.waitForSelector('.pro-versions li');
   // 换页检查：把纳采补充意见写长，逼出第二页，再看每页是否都有馆号与署名。
-  await nacai.locator('textarea:not(.pro-reason)').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试换页用的长段说明文字，'.repeat(160));
+  await nacai.getByRole('button', { name: '改一下' }).click(); // 定过稿的各项收成一行
+  await nacai.locator('textarea[id^="pro-note-"]').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试换页用的长段说明文字，'.repeat(160));
   await final(page);
   await page.locator('.pro-versions li').first().getByRole('button', { name: '师傅核对单' }).click();
   await page.waitForSelector('.print-sheet');
@@ -296,7 +294,7 @@ async function freePro(page, ctx) {
   assert(amHours.every((t) => /。$/.test(t) && !t.includes('你家')), '每个推荐时辰带一句理由，不说「你家」');
   assert(!(await card(page, '安门').textContent()).includes('不宜造'), '没选店门朝向时，不提醒「某季不宜造某方门」');
   await hourBtn.click();
-  const picked = await kyCard.locator('label:has-text("时辰") input').inputValue();
+  const picked = await kyCard.locator('textarea[aria-label="时辰（选填）"]').inputValue();
   await final(page);
   await page.click('text=客户日课表');
   const kySheet = await page.textContent('.print-sheet');
@@ -325,7 +323,7 @@ async function freePro(page, ctx) {
   await page.click('text=‹ 返回');
   await page.waitForSelector('.pro-versions li');
   // 内容没改：不再出新版
-  assert(await page.locator('.pro-final').isDisabled(), '刚定稿、内容没改时不能再定稿');
+  assert(await page.locator('#pro-review .pro-final').isDisabled(), '刚定稿、内容没改时不能再定稿');
   // 删除：先确认，删后可撤销
   await page.click('text=删除这份委托');
   assert((await page.locator('.pro-delask').textContent()).includes('已定稿的 1 版也会一起删掉'), '删除前确认，并说明已定稿的版本也会删');
@@ -368,7 +366,7 @@ async function freePro(page, ctx) {
   const ownCard = await own.locator('.pro-custom li').textContent();
   assert(ownCard.includes('2027年6月15日') && ownCard.includes('师傅自定') && /上吉|次吉|平|凶/.test(ownCard), `自定日期（6 月，不在所看月份）照样显示判语：${ownCard.slice(0, 60)}…`);
   assert((await page.locator('.pro-problems').textContent()).includes('须写明意见'), '自定日期没写意见不能定稿');
-  await own.locator('textarea:not(.pro-reason)').fill('宅主另有安排，取此日（示例）');
+  await own.locator('textarea[id^="pro-note-"]').fill('宅主另有安排，取此日（示例）');
   await final(page);
   await page.click('text=客户日课表');
   const ownSheet = await page.textContent('.print-sheet');
@@ -379,6 +377,8 @@ async function freePro(page, ctx) {
   const redSheet = (await page.textContent('.print-sheet')).replace(/⁠/g, '');
   assert(redSheet.includes('二〇二七年六月十五日') && (await page.locator('.print-sheet [aria-label="盖章处"]').count()) === 1 && redSheet.includes('择日师：某师傅') && !INTERNAL.test(redSheet), '竖排红单：日期写汉字，有盖章处与署名，不出内部用语');
   assert(await page.locator('.ps-red-body').evaluate((el) => getComputedStyle(el).writingMode === 'vertical-rl'), '红单竖排');
+  assert(await noHScroll(page), '手机上竖排先放大给看，左右划的只是单子，页面不横滑');
+  await page.click('.print-sheet');
   assert((await noHScroll(page)) && (await sheetFits(page)), '手机上红单不横向滚动，整张（含最左一列、盖章框）在屏内');
   // 第四轮 G-01：竖排内容整张在红纸里（不往外撑），标题在最右第一栏
   assert(await page.locator('.ps-red-body').evaluate((el) => el.scrollWidth <= el.clientWidth + 1), '红单内容不溢出纸框');
@@ -436,6 +436,7 @@ async function freePro(page, ctx) {
   await page.check('label:has-text("竖排白底单") input');
   await page.waitForSelector('.print-sheet.ps-red.is-mourn');
   assert((await page.locator('.print-sheet').evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgb(255, 255, 255)' && !(await page.locator('label:has-text("不印红底")').count()), '安葬的竖排单白底，没有「不印红底」（本来就不印红）');
+  await page.click('.print-sheet'); // 点一下看整页
   assert(!INTERNAL.test(await page.textContent('.print-sheet')) && (await noHScroll(page)) && (await sheetFits(page)), '白底竖排单不出内部用语，手机上不横向滚动、整张在屏内');
   await page.screenshot({ path: `${out}/pro-zang-white-mobile.png`, fullPage: true });
   await page.click('text=‹ 返回');

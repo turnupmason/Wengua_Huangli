@@ -176,7 +176,7 @@ describe('R17（w2）：自定凶、大凶日进「定稿前请再核对」，�
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // 第八轮 K7-7：当天的不利先说，整年的讲究（yearXzLine，veto、minor 合看）放后面
     expect(pro).toMatch(/是自己定的日子，几部古书合看是「\$\{tierOf\(j\)\}」\$\{dayBad\.length/);
-    expect(pro).toContain("(yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
+    expect(pro).toContain("yearXzLine(xzAll(j), it.id === 'anzang' ? '坟'");
   });
 });
 

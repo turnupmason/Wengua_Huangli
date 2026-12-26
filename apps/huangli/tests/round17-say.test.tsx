@@ -40,7 +40,7 @@ describe('第 8 条：宝宝日课客户单家用版印冲家里人与胎神，�
     expect(p).toContain("const tsClient = (it: FinalVersion['items'][number]) => (home ? tsWarn(it) : '');");
     expect(p).toContain('tsClient(it) && cnNums(tsClient(it)),'); // redText：竖排红单、白底单与竖排图同一份
     expect(p).toContain('[chongNamed(it), tsClient(it), '); // 横排的图、网页、打印同一份 dayOf（N39g-7）
-    expect(p.match(/dayOf\(it\)/g)).toHaveLength(2);
+    expect(p.match(/dayOf\(it\)/g)).toHaveLength(3); // 第三处是 lunarRows（分行标「冲」的新排法）
   });
 });
 

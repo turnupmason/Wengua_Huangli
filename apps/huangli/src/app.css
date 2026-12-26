@@ -274,7 +274,6 @@ ul.zl-explain li + li { margin-top: 4px; }
   .app-main { padding: 0; max-width: none; zoom: 1 !important; }
 }
 
-.alm-lock-price { margin: 8px auto 0; max-width: 28em; font: 600 var(--fs-md)/1.6 var(--sn); color: var(--jin); }
 .zl-hmore summary, .alm-orig summary, .alm-rank-rule summary { color: var(--jin); font-weight: 600; }
 .zl-hmore > summary::before, .alm-orig summary::before, .alm-more summary::before { content: '▸ '; }
 .zl-hmore[open] > summary::before, .alm-orig[open] summary::before, .alm-more[open] summary::before { content: '▾ '; }
@@ -814,6 +813,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   appearance: none;
   min-height: max(48px, 2.2em);
   padding-inline-end: 30px;
+  overflow: hidden; /* 真 Safari：不写这句，放不下的那句既不出省略号，还把整页撑宽（日课单「1958、2018 年生（戊戌年）」，402 宽多 22，2026-12-25） */
   text-overflow: ellipsis;
   background-image: linear-gradient(45deg, transparent 50%, var(--mo-2) 50%),
                     linear-gradient(135deg, var(--mo-2) 50%, transparent 50%);

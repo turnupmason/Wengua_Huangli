@@ -9,7 +9,7 @@
 import './AccountContent.css';
 import { Fragment, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, localRegion, noteTrial, priceText, trialNote, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, joinLabel, localRegion, noteTrial, priceRows, priceText, trialNote, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -31,7 +31,7 @@ import { TO_BROWSER, inChat } from '../services/platform';
 import { purchaseProvider as store, type Offers } from '../services/store';
 import { useCheckout } from '../services/checkout';
 import { CALENDAR_ONLY, HIDDEN_TOOLS } from '../domain/flags';
-import { TOOL_FREE } from '../domain/dianji';
+import { REDO_TOOLS, TOOL_FREE } from '../domain/dianji';
 import type { IcsDay } from '../domain/ics';
 import { CalendarButton } from './AddToCalendar';
 import { keptParts, stays } from '../services/stays';
@@ -42,13 +42,16 @@ import { AccountFrame, type AccountProps as Props } from './AccountFrame';
 
 /** 推算页的项数（dianji/DianjiView.tsx TOOLS.length；那边是按需加载的，这里不引它，测试核对两边一致）。 */
 export const TOOL_COUNT = 21 - HIDDEN_TOOLS.length;
+/** 开通后不限次数的几项：天天免费、随便看的（神诞、古书论日、宿曜、做七……）不算进来。 */
+export const TOOL_LOCKED = TOOL_COUNT - [...REDO_TOOLS].filter((x) => !HIDDEN_TOOLS.includes(x)).length;
+/** 只写真锁着的；免费就有的在 FREE_NOTE。 */
 const PERKS = [
-  `按事选日：${PICK_COUNT} 件事，本月逐日吉凶与入选理由`,
+  `选日子：${PICK_COUNT} 件事，整月每一天的等级、好时辰和理由`,
+  '日课单：挑候选、比较两天、定稿、打印、存成图片',
+  // 第八轮 S8：TOOL_COUNT 和推算页 TOOLS 对数（tests/round8-share），常用的放前面
+  `推算 ${TOOL_LOCKED} 项不限次数：八字合婚、起名、${CALENDAR_ONLY ? '' : '解梦、小六壬、'}文昌位与考试、出行看日子、本命与流年等`,
   '婚嫁按双方生肖推算',
   '每一天为什么宜、为什么忌，逐条列出原文',
-  '日课单：按用事筛日、比较候选',
-  // 第八轮 S8：推算已有 TOOL_COUNT 项（推算页 TOOLS，tests/round8-share 核对数目），常用的放前面
-  `推算 ${TOOL_COUNT} 项：八字合婚、起名、${CALENDAR_ONLY ? '' : '解梦、小六壬、'}文昌位与考试、出行看日子、本命与流年、做七排期等`,
   // fix16 E-24b：各书第一篇白话讲解免费试读，不算会员内容
   '典籍全文、全文检索与数据表',
 ];
@@ -85,7 +88,7 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
         <>
           {/* 第十轮 p10-5、p13-6、p04-9、p30-7：先说能先试、不收钱和价钱，接着就是登录按钮；会员有什么、付款细则放下面，一句不少 */}
           {reason === 'join' && <Pitch />}
-          <SignIn />
+          <div className="acct-signin"><SignIn /></div>
           {reason === 'join' && <PitchMore />}
         </>
       )}
@@ -111,8 +114,6 @@ function requestedProduct() {
   return HUANGLI_PRODUCTS.find(p => p.id === (plan === 'month' ? 'huangli.member.monthly' : plan === 'year' ? 'huangli.member.yearly' : ''));
 }
 
-/** 价格一句拆成一档一行：钱数大字，「约合」「折合每月」小字跟在下面，只在逗号后折（原来一整句大字，「折合每｜月约」拆在两行）。 */
-export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));
 /** 未登录、为开通而来：先说能先试和价钱，再登录。 */
 function Pitch() {
   const requested = requestedProduct();
@@ -163,21 +164,36 @@ const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) =>
       : <p>{tidy('怕忘的，开通时可以把「试用到期」加到手机日历，会提前一天提醒。')}</p>}
   </div>
 );
-/** 会员有什么、付款细则：放在登录按钮下面。 */
+/** 会员有什么：先摆三条，其余点开看。 */
+const Perks = ({ list }: { list: string[] }) => <>
+  <ul className="acct-perks">{list.slice(0, 3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+  <details className="acct-help">
+    <summary>还有 {list.length - 3} 样</summary>
+    <ul className="acct-perks">{list.slice(3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
+  </details>
+</>;
+/** 会员有什么、付款细则：放在登录按钮下面。底下一条一直在：价钱和「免费试 7 天」，点了回到上面登录。 */
 function PitchMore() {
   const label = askedEvent();
-  return (
+  return (<>
     <div className="acct-more">
       <p className="acct-more-h">{tidy(label ? `为「${label}」挑\u2060日\u2060子，开通后能看` /* 「挑日子」连着：320 宽超大字折成过「挑｜日子」 */ : '会员有什么')}</p>
-      <ul className="acct-perks">{(label ? [...forEvent, PERKS[0], ...PERKS.slice(3)] : PERKS).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
-      <p className="acct-fine">{tidy(FREE_NOTE)}</p>
-      <p className="acct-fine">{tidy(trialNote(isNative()))}</p>
-      {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
-      {!isNative() && <p className="acct-fine">{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
-      <p className="acct-fine">{tidy(RECEIPT())}</p>
+      <Perks list={label ? [...forEvent, ...PERKS.slice(0, 3), PERKS[5]] : PERKS} />
+      <details className="acct-help">
+        <summary>哪些免费、怎么扣款、怎么退款</summary>
+        <p>{tidy(FREE_NOTE)}</p>
+        <p>{tidy(trialNote(isNative()))}</p>
+        {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
+        {!isNative() && <p>{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
+        <p>{tidy(RECEIPT())}</p>
+      </details>
       <Refund />
     </div>
-  );
+    <div className="acct-bar">
+      <p>{[...HUANGLI_PRODUCTS].reverse().map((p) => <span key={p.id} className="alm-nw">{p.price}</span>)}</p>
+      <button type="button" className="acct-primary" onClick={(e) => { const at = e.currentTarget.closest('.acct-body')!.querySelector<HTMLElement>('.acct-signin'); at?.scrollIntoView({ block: 'start' }); at?.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true }); }}>{joinLabel()}</button>
+    </div>
+  </>);
 }
 
 // ---------------------------------------------------------------- 登录
@@ -551,11 +567,14 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
           {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? `订阅按所选周期自动续费，可在${isNative() ? ` ${cancelAt()}里` /* App 里没有「订阅管理页」 */ : '订阅管理页'}取消。` : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${whole('huangli.member.yearly')} 或 ${whole('huangli.member.monthly')}，按所选周期自动续费。${tryDays > 0 ? '' : `有免费试用的，试用结束那天扣款；没有的，开通当天扣款。随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消。`}付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
           {store.available && (!needsOffers || offers) && tryDays <= 0 && <Refund note />}
-          <ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
-          <p className="acct-fine">{tidy(FREE_NOTE)}</p>
-          {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p className="acct-fine">{tidy(APPROX_NOTE)}</p>}
-          <p className="acct-fine">{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
-          {!isNative() && <p className="acct-fine">{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
+          <Perks list={PERKS} />
+          <details className="acct-help">
+            <summary>哪些免费、怎么付款</summary>
+            <p>{tidy(FREE_NOTE)}</p>
+            {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
+            <p>{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
+            {!isNative() && <p>{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
+          </details>
         </>
       )}
 

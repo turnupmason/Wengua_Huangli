@@ -45,7 +45,7 @@ async function check(page, template, home, engine) {
   }
   if (template === '宝宝') {
     assert.equal(await page.locator('.pro-cands').count(), 0);
-    assert(await page.locator('.pro-final').isDisabled());
+    assert(await page.locator('#pro-review .pro-final').isDisabled());
     await page.locator('#pro-baby').fill('2027-02-10');
     assert.match(await page.locator('#pro-info').innerText(), /3月11日.*5月20日/);
   }
@@ -69,19 +69,19 @@ async function check(page, template, home, engine) {
   const review = page.locator('#pro-review');
   if (template === '入宅') {
     assert.match(await review.innerText(), /安床（辰时）早于入宅（午时）/);
-    assert(await page.locator('.pro-final').isDisabled());
+    assert(await page.locator('#pro-review .pro-final').isDisabled());
   }
   const sure = page.locator('.pro-sure input');
   await page.locator('.pro-sure input, .pro-final:enabled').first().waitFor(); // 资料取完才有得勾、才定得了稿
   if (await sure.count()) await sure.check();
-  await page.locator('.pro-final').click();
+  await page.locator('#pro-review .pro-final').click();
   await page.locator('.pro-versions button').first().click();
   await page.waitForSelector('.print-sheet');
   const sheet = page.locator('.print-sheet');
   assert.equal(await sheet.locator('tbody tr:not(.ps-end):not(.ps-tail)').count(), templates[template].length); // 第三十批 7-8：落款行、拆下跟落款走的尾巴行不算一件事
   if (template === '入宅') {
     assert.deepEqual(await sheet.locator('td[data-k="用事"]').allTextContents(), ['安床', '入宅']);
-    if (home) assert(!(await sheet.innerText()).includes('原项目顺序')); else assert.match(await sheet.innerText(), /原项目顺序为入宅、安床/);
+    assert(!(await sheet.innerText()).includes('原项目顺序')); // 给客人的不印，师傅核对单照印
   }
   assert.equal((await sheet.innerText()).includes('择日师：某师傅'), !home);
   await fits();

@@ -1572,7 +1572,7 @@ export const EVENTS: EventRule[] = [
   },
   {
     id: 'chubin', label: '出殡（移柩）', section: `行丧发引（${YONGJI}）`, ji: '破平收',
-    match: () => ({ top: false, reason: `${YONGJI}行丧发引只列要避开的日子（破、平、收日，重丧，巳亥重复，入座日，冲过世的人），这天不犯日子上的那几条` }),
+    match: () => ({ top: false, reason: `${YONGJI}行丧发引只列要避开的日子（破、平、收日，重丧，巳亥重复，入座日），这天都不犯` }),
     listQuote: `${YONGJI}卷十三「行丧发引」：忌破、平、收日，重丧日，亥巳重复日，入座日，亡人本命冲尅日。八座（入座）日：子年癸酉、丑年甲戌、寅年丁亥、卯年甲子、辰年乙丑、巳年甲寅、午年丁卯、未年甲辰、申年己巳、酉年甲午、戌年丁未、亥年甲申。`,
     extraJi: (f) => [
       ZHONGSANG[f.monthNo - 1] === f.gan && `重丧日（${MONTH_CN[f.monthNo]}月${f.gan}日）：行丧发引所忌`,

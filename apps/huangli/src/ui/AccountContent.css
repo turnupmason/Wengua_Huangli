@@ -140,3 +140,11 @@
 .acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--leaf); border: 1px solid var(--rule-2); }
 .acct-more .acct-perks { margin: 0; }
 .acct-more-h { margin: 0 0 8px !important; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
+/* 免费的人滚到底也看得到价钱和按钮；正在打字时收起，不和键盘抢地方 */
+.acct-bar { position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); z-index: 1; display: flex; align-items: center; gap: 12px; margin: 16px -20px calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 10px); border-top: 1px solid var(--rule-2); background: var(--card); }
+.acct-bar p { flex: 1; display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--mo); font: 600 var(--fs-sm)/1.5 var(--sn); }
+.acct-bar .acct-primary { flex: none; width: auto; padding: 0 18px; }
+.acct-body:has(.acct-signin :is(input, select):focus) .acct-bar { display: none; }
+.acct-help .acct-perks { margin: 0 0 10px; }
+.acct-more .acct-perks + .acct-help + .acct-help, .acct-me .acct-perks + .acct-help + .acct-help { margin-top: 0; border-top: 0; }
+@media (max-width: 340px) { .acct-bar { gap: 8px; } .acct-bar p { font-size: var(--fs-xs); } .acct-bar .acct-primary { padding: 0 10px; } }

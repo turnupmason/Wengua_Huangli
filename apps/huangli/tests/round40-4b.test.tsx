@@ -54,7 +54,7 @@ describe('每件事一张卡', () => {
     const home = item(await open(RU, '家用时辰', SET, HOUR), 'banjia'), pro = item(await open({ ...RU, home: false, office: '某某堂', master: '某师傅' }, '专业时辰', SET), 'banjia');
     const on = [...home.querySelectorAll('.pro-hours button[aria-pressed="true"]')];
     expect(on).toHaveLength(1);
-    expect(home.querySelector<HTMLInputElement>('.pro-form input:not([type=checkbox])')!.value[0]).toBe(on[0].textContent![0]);
+    expect(home.querySelector<HTMLTextAreaElement>('.pro-form textarea[aria-label="时辰（选填）"]')!.value[0]).toBe(on[0].textContent![0]);
     expect(flat(home)).toMatch(/避开：[\d–、]+ 点。/);
     expect(flat(pro)).toMatch(/避开：[子丑寅卯辰巳午未申酉戌亥、]+时（(大凶|凶)）/);
   });
@@ -63,7 +63,7 @@ describe('每件事一张卡', () => {
 it('定稿后按钮变成一句状态，下面说改了怎么办；定稿前只有一个主按钮', async () => {
   const c = { ...RU, choices: { banjia: { date: '2027-01-08', hour: '巳时（9–11 点，上午）' } } };
   const sure = async (el: HTMLElement) => { const b = [...el.querySelectorAll<HTMLInputElement>('#pro-review input[type=checkbox]')][0]; b?.click(); };
-  const p = await open(c, '定稿', sure, tap(/^定稿$/)), b = p.el.querySelector<HTMLButtonElement>('.pro-final')!;
+  const p = await open(c, '定稿', sure, tap(/^定稿$/)), b = p.el.querySelector<HTMLButtonElement>('#pro-review .pro-final')!;
   expect([flat(b), b.disabled]).toEqual(['已定稿（第 1 版）', true]);
   expect(flat(p.el.querySelector('#pro-review'))).toContain('改完再定稿一次');
 });
@@ -104,7 +104,7 @@ describe('盖章的那天要有好钟点（主线补充 1）', () => {
   const head = (p: { el: Element }, id: string) => flat(item(p, id).querySelector('.alm-rank-row.is-best .alm-rank-head')), day = (p: { el: Element }, id: string) => flat(item(p, id).querySelector('.alm-rank-row.is-best b'));
   it('同是上吉：1月23日的好时辰都和新人相刑，「最吉」给时辰没毛病的 2月26日；23日等级不变，照列', async () => {
     const p = await open(wed('戌', '子'), '最吉有钟点');
-    expect(head(p, 'jiaqu')).toMatch(/最吉：.*最好的一天$/);
+    expect(head(p, 'jiaqu')).toBe('候选里最好：等级最高，仍排第一');
     expect(day(p, 'jiaqu')).toMatch(/^2月26日/);
     expect([...item(p, 'jiaqu').querySelectorAll('.pro-cands > li')].map(flat).find((x) => x.includes('2027年1月23日'))).toMatch(/^上吉.*好时辰都和新人相刑/);
     const set = await open(wed('戌', '子', { choices: { jiaqu: { date: '2027-01-23' } } }), '老单子定了 23 日');
@@ -112,7 +112,7 @@ describe('盖章的那天要有好钟点（主线补充 1）', () => {
   });
   it('同一等级里哪天都没有好钟点：章照给，当场说「这天没有好钟点」；定了以后也写着', async () => {
     const p = await open(wed('午', '卯'), '都没好钟点');
-    expect(head(p, 'jiaqu')).toContain('最好的一天。这天没有好钟点');
+    expect(head(p, 'jiaqu')).toContain('仍排第一。这天没有好钟点');
     expect(head(await open(wed('戌', '子'), '过大礼'), 'nacai')).toMatch(/最近的好日子：.*这天没有好钟点$/);
     const set = item(await open(wed('午', '卯'), '定了', async (el) => { [...el.querySelectorAll<HTMLElement>('#pro-item-jiaqu button')].find((b) => /定为此日/.test(flat(b)))!.click(); }), 'jiaqu');
     expect(set.querySelector('.seal.is-best')).toBeTruthy();
@@ -128,7 +128,7 @@ it('没有好钟点怎么算：只剩「平」的算；签约只剩 7–9 点（
 
 describe('填资料（主线补充 2、3）', () => {
   it('属狗的先看到 1994、2006、1982，1958 和 2018 排最后；替客户出的同一格里也是大人的年份在前', async () => {
-    const years = async (home: boolean) => { const p = await open(base('marriage', ['jiaqu'], { home, couple: { groom: '戌', bride: '' } }), `生年${home}`); return [...p.el.querySelector('#pro-groom')!.closest('.pro-pair')!.querySelectorAll('select')[1].options].slice(1).map((o) => o.textContent!.replace(/ 年生.*/, '')); };
+    const years = async (home: boolean) => { const p = await open(base('marriage', ['jiaqu'], { home, couple: { groom: '戌', bride: '' } }), `生年${home}`); return [...p.el.querySelector('#pro-groom')!.closest('.pro-pair')!.querySelectorAll('select')[1].options].slice(1).map((o) => o.textContent!.replace(/ \S\S(?=、|$)/g, '')); };
     expect(await years(true)).toEqual(['1994', '2006', '1982', '1970', '1958']);
     expect(await years(false)).toEqual(['1994、1934', '2006、1946', '1982', '1970', '1958、2018']);
   });

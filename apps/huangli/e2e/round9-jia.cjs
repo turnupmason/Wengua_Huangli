@@ -52,7 +52,7 @@ const S = [
     const page = await p.locator('main').innerText();
     const sure = p.locator('label.pro-sure input');
     if (await sure.count()) await sure.check();
-    await p.click('.pro-final');
+    await p.click('#pro-review .pro-final');
     await p.waitForTimeout(2000);
     await p.locator('.pro-versions li').first().getByRole('button').nth(1).click();
     await p.waitForTimeout(2500);

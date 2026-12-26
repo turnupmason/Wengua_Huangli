@@ -24,7 +24,7 @@ import { askOut, duoWeekends, duoSay } from '../src/domain/duo';
 import { seasons } from '../src/domain/season';
 import { weekNotes } from '../src/domain/weekNote';
 import { exportAll, mineLines, readKeepFile } from '../src/services/keep';
-import { priceRows } from '../src/ui/AccountSheet';
+import { priceRows } from '../src/domain/products';
 import { leadLine } from '../src/domain/todayLead';
 import { dayLead } from './lead-help';
 import { phone, server } from './round13-M-walk';

@@ -164,13 +164,13 @@ const tasks = {
       }
       await wait(1500); const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
       if (await sure.count()) await sure.check();
-      await page.click('.pro-final');
+      await page.click('#pro-review .pro-final');
       await page.waitForSelector('.pro-versions li');
       await page.click('text=客户日课表');
       await page.waitForSelector('.print-sheet');
       await page.locator('.ps-style', { hasText: '竖排' }).locator('input').check();
       await page.waitForSelector('.ps-red');
-      await wait(500);
+      await wait(500); await page.click('.print-sheet'); await wait(300); // 手机上先放大，点一下看整页
       r.push({ name, fit: await page.evaluate(() => [...document.querySelectorAll('.ps-red, .ps-red .ps-seal, .ps-red footer')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })), sw: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), back: await page.evaluate(() => Math.round(document.querySelector('.print-tools button').getBoundingClientRect().left)) });
       await shot(page, `red2-${name}`);
       await ctx.close();
@@ -360,7 +360,7 @@ const tasks = {
     await card('纳采').locator('textarea[id^="pro-note-"]').fill('师傅补充：女方家另择吉时（示例）。' + '此处为测试缩字用的长段说明文字，'.repeat(12)); // L-23：内容多、要缩字（定了日子才有补充意见框）
     await wait(1500); const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
     if (await sure.count()) await sure.check();
-    await page.click('.pro-final');
+    await page.click('#pro-review .pro-final');
     await page.waitForSelector('.pro-versions li');
     await page.click('text=客户日课表');
     await page.waitForSelector('.print-sheet');

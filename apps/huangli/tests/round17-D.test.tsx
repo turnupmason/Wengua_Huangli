@@ -38,7 +38,7 @@ describe('开店单：前面几件定没定，先后一个样', () => {
     for (const [tag, choices] of [['没定', {}], ['定签约', Q], ['定装修', D]] as const) {
       const p = await open({ ...KD, choices }, `入伙${tag}`);
       expect(day(topOf(p, 'banjia')), tag).toBe('4月17日');
-      expect(topOf(p, 'banjia'), tag).toContain('最吉');
+      expect(topOf(p, 'banjia'), tag).toContain('候选里最好');
       expect(day(cards(p, 'banjia')[0]), tag).toBe('4月17日');
       expect(count(p, 'banjia'), tag).toContain('好的在前');
       expect(p.txt, tag).not.toContain('另有讲究');
@@ -62,7 +62,7 @@ describe('开店单：前面几件定没定，先后一个样', () => {
     expect(count(p, 'qiyue')).toMatch(/近的在前。3月29日是「上吉」，等得起的可以选它/);
     expect(cards(p, 'qiyue').some((x) => /^上吉 ?2027年3月29日/.test(x))).toBe(true); // 第三十三批：等级章放日期前面
     expect(item(p, 'qiyue').textContent).toContain('后面几件要跟着它往后排，所以从最近的好日子排起');
-    const all = await open(KD, '签约全列', async (el) => { await tap(/^再列其余/)(el); });
+    const all = await open(KD, '签约全列', async (el) => { await tap(/^看剩下的/)(el); });
     const top = (q: Page) => cards(q, 'qiyue').filter((x) => x.startsWith('上吉')).length;
     expect(top(all)).toBeGreaterThan(0);
     expect(top(p)).toBe(top(all));
@@ -85,7 +85,7 @@ describe('已经过去的一件（N40-12）', () => {
     expect(v1.finals).toHaveLength(1);
     at('2027-01-22');
     const p = await open({ ...v1, office: '某某堂二店' }, '婚嫁改馆号');
-    expect(p.txt).toMatch(/已定 2027年1月14日（周四）：这天已过，照原定保留，不用改/);
+    expect(item(p, 'nacai').textContent).toMatch(/2027年1月14日（周四）.*已过 改一下$/); // 定过稿的收成一行
     expect(p.txt).not.toMatch(/不在候选里，算自定|须写明意见/);
     expect(kept().choices.nacai).toEqual(v1.choices.nacai);
     await open({ ...v1, office: '某某堂二店' }, '婚嫁再定', fix);
@@ -117,7 +117,7 @@ describe('已经过去的一件（N40-12）', () => {
 describe('安葬 1月18日坐酉山（N40-13）', () => {
   it('日子卡、时辰栏、核对单同一句；能用的两个直接列出来，凌晨夜里的另收', async () => {
     at('2027-01-01');
-    const p = await open(AZ, '安葬', fix);
+    const p = await open(AZ, '安葬', async (el) => { await fix(el); await tap(/^改一下$/)(el); await tap(/^换一天$/)(el); });
     const only = '这天只有 11–13 点、17–19 点能用';
     expect(cards(p, 'anzang').find((x) => x.includes('2027年1月18日'))).toContain(only);
     const h = item(p, 'anzang').querySelector('.pro-hours')!;

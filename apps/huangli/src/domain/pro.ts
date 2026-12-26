@@ -160,6 +160,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     ...(isZhai(c.type) && gzOfBirth(c, 'nv') ? { nvGz: gzOfBirth(c, 'nv') } : {}),
     print: { ...c.print },
     ...(c.home ? { home: true as const } : {}),
+    layout: 2,
     ...(isZhai(c.type) && c.nvLead && gzOfBirth(c, 'zhu') && gzOfBirth(c, 'nv') ? { nvLead: true as const } : {}),
     ...(fenjinOf(c).length ? { fenjin: fenjinOf(c) } : {}),
     items,
@@ -181,8 +182,10 @@ export function defaultReasons(c: Commission, itemId: string, ch: ItemChoice, j:
   // 第三十批 7-7：好处不到两条的（几部书的名单里没有这天），拿和事主相合的那几条（六合、贵人、禄……候选卡、核对单上本来就有）补上，客户单不再整格空着；寅亥、巳申既六合又相破，不拿来印
   const base = clientReasons(j);
   const fit = base.length < 2 && isGood(j) ? (j.zonghe?.xz?.good ?? []).filter((x) => !/日支[寅亥巳申]与本命[寅亥巳申]六合/.test(x)).map((x) => proXz(x, { type: c.type, grave: itemId === 'anzang', shan: (itemId === 'anzang' ? c.fen ?? c.shan : c.shan)?.shan, date: j.date, owners: ownersOf(c, itemId, swapOfItem(c, itemId)) })) : [];
-  return [...base, ...fit.filter((x) => !base.includes(x))].slice(0, 2);
+  return [...base, ...fit.filter((x) => !base.includes(x))].slice(0, 2).map(listSay);
 }
+/** 客户单上「这天（癸卯日）在《玉匣记》「安床吉日」的名单里」读着绕：写成「《玉匣记》「安床吉日」列了这天」。没有名单那句的原样还回来。 */
+export const listSay = (s: string) => s.replace(/^这天(?:（\S\S日）)?在(《[^；]+?)的名单里(?=$|；)/, '$1列了这天');
 /** 相主的话里「事主」「女主人」换成这张单子上的称呼（原在 ProView）。 */
 export function ownersOf(c: Commission, itemId: string, swap = false): Record<string, string> {
   const ps = peopleOf(c, itemId).map(([w, g]) => [w, g.replace('?', '')] as [string, string]);
@@ -204,7 +207,8 @@ export const buyiAsk = (ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'z
 export const buyiOn = (c: Pick<Commission, 'home'>, ch: ItemChoice, j: (Pick<AlmanacJudgedData, 'level' | 'zonghe'> & Partial<Pick<AlmanacJudgedData, 'cautions'>>) | null) => buyiAsk(ch, j) && (ch.buyi ?? (!!c.home && !!j && (!isGood(j) || (!!ch.custom && oddDay(j)))));
 
 /** 两版定稿内容一样（不看版次与时间）：不再出新版（第三轮 u1、m2）。 */
-const cmpOf = (v: FinalVersion) => JSON.stringify({ ...v, version: 0, at: '', items: v.items.map((i) => ({ ...i, hour: tidyHour(i.hour, i.itemId), zhu: undefined })) }); // N39-13：只是时辰写法换了，不算改动；四柱由日子、时辰定，旧定稿没存
+// 只是我们换了说法或排法的（layout、名单那句、出殡那句），也不算改动：老稿不因此冒出「改动后定稿第 2 版」
+const cmpOf = (v: FinalVersion) => JSON.stringify({ ...v, version: 0, at: '', layout: undefined, items: v.items.map((i) => ({ ...i, hour: tidyHour(i.hour, i.itemId), zhu: undefined, ...(i.clientReasons ? { clientReasons: i.clientReasons.map(listSay) } : {}) })) }).replaceAll('入座日，冲过世的人），这天不犯日子上的那几条', '入座日），这天都不犯'); // N39-13：只是时辰写法换了，不算改动；四柱由日子、时辰定，旧定稿没存
 export const sameFinal = (a: FinalVersion, b: FinalVersion) => cmpOf(a) === cmpOf(b);
 /**
  * 不取判语也能看出的「和这一版一样」（会员资格还没确认、免费版时用，2026-12-14 交互自查）：用事、日子、时辰、意见、改过的理由与抬头署名都没动。

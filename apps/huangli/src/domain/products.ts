@@ -51,6 +51,10 @@ export function joinLabel(about = ''): string {
 export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 Apple Pay、Google Pay 付款，按美元扣款；具体哪些卡能付，以付款页和发卡行为准；暂时不能用微信支付、支付宝。';
 /** 退款一句（第十一轮 r34-2）：照使用条款第五条，介绍页、开通页同一说法。 */
 export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内写信到 support@wengualabs.com，核实后原路退。';
+/** 价钱底下那一句：先试、哪天扣、怎么不扣。没试过的才说；完整的条件在 trialNote（同一张卡里点开看）。 */
+export const trialLine = (native: boolean) => `先免费试 ${YEARLY.trialDays} 天，第 ${YEARLY.trialDays + 1} 天才扣款${native ? '；至少提前 24 小时取消，不收钱' : '，之前取消不收钱'}。`;
+/** 价格一句拆成一档一行：[钱数, 「约合」「折合每月」]。锁卡、开通卡都这样排。 */
+export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));
 /** 锁上的一句价格说明。 */
 export const PRICE_LINE = `会员 ${PRICE_SHORT}。${TRIAL_NOTE}`;
 
