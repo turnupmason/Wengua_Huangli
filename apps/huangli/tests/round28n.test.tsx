@@ -105,7 +105,7 @@ describe('小六壬、解梦（mang5a）', () => {
   it('免费次数用完：说清为什么没有结果、电话给谁；上一课收起来', () => {
 const c = render(<TrialCtx.Provider value={{ spent: true, saved: { date: '2026-12-20', time: '10:00', q: '面试能不能过' }, tail: null, note: '', spend: () => {} } as never}><XiaoliurenTool /></TrialCtx.Provider>).container; expect(flat(c)).toMatch(VERDICT);
     fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '他锁了门 我出不去这个日子' } }); expect(phones(c).length).toBeGreaterThan(0); expect(c.querySelector('.dj-result:not([hidden])')?.textContent ?? '').not.toMatch(VERDICT);
-    fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '弟弟说去同学家 同学说没见到他' } }); expect(flat(c)).toContain('免费次数用完了，所以这句没有结果'); expect(flat(c)).toContain('有人出事');
+    fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '我撑不下去了还有意义吗' } }); expect(flat(c)).toContain('免费次数用完了，所以这句没有结果'); expect(flat(c)).toContain('有人出事');
   });
   it('会员状态晚到：输入框不重挂，字和卡都在', () => {
     const at = (trial: boolean) => <ToolRun id="jiemeng" trial={trial} />, r = render(at(true)), box = r.container.querySelector('textarea')!; for (const value of ['', '我想去找我妈了']) fireEvent.change(box, { target: { value } }); fireEvent.click(btn(r.container, '解梦')); expect(phones(r.container).length).toBeGreaterThan(0);

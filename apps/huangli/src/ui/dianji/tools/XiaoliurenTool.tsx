@@ -176,8 +176,8 @@ export default function XiaoliurenTool() {
       <Live say={g && !stale ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
         {help && <CrisisHelp kind={help} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') && (() => { setHelp(null); setWhich(true); })} />}
-        {care && <Care who={care} tel={care === 'self' || care === 'kin' || !calc.now?.cool(ran?.q ?? '') && !bodyAsk(ran?.q ?? '') /* 从像求助的那屏点过来的，电话跟着 */} />}
-        {which && <WhichKind key={ran?.q} q={calc.now?.cool(ran?.q ?? '') ? ran!.q!.trim() : undefined} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => run(x)} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
+        {care && <Care who={care} tel={care === 'self' || care === 'kin' || !calc.now?.plainAsk(ran?.q ?? '') && !bodyAsk(ran?.q ?? '') /* 原话有一点求助样子的，从先问那屏点过来，电话跟着 */} />}
+        {which && <WhichKind key={ran?.q} q={calc.now?.cool(ran?.q ?? '') ? ran!.q!.trim() : undefined} own={ran?.q?.trim()} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => run(x)} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
         {dream && <div className="go-rows">
           <p>{tidy('写的是做的梦，到解梦里查，老书一样一样有说法。')}</p>
           <a href={`#/tuisuan/jiemeng?${heldQ(dream)}`}>去解梦查<span className="go" aria-hidden="true"> ›</span></a>
@@ -190,16 +190,16 @@ export default function XiaoliurenTool() {
           return (
             <>
               {!friend && <Spend key={JSON.stringify(ran)} input={ran} />}
-              <div style={{ margin: '-12px 0 -16px' }}><HelpLine /></div>{/* 摆在结论上面：窄屏、超大字也在屏内，和解梦一样 */}
               <Answer
                 tone={a.plain ? 'ping' : r.tone}
                 head={share}
-                say={`${friend ? '朋友的结果。' : q ? `你问「${q}」。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`}
+                say={`${friend ? '朋友的结果。' : q ? `你问「${q}」${ran.as && by !== q ? `，按「${ran.as}」看` : ''}。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`}
                 rows={[
                   ...(q ? [] : rest.map(([, l, t]) => [l, t] as [string, ReactNode])),
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
+              <div style={{ margin: '-16px 0' }}><HelpLine /></div>{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
               <Todo items={[a.kind === 'other' && !a.topic ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {(ran.as ?? q) === '有没有回信' && <Missing />}
               {!friend && q && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
