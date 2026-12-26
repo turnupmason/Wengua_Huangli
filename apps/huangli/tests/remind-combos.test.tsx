@@ -8,7 +8,7 @@ beforeAll(setup);
 beforeEach(() => localStorage.clear());
 afterEach(() => { vi.restoreAllMocks(); });
 
-const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, moonAt: '23:30', moonAmAt: '06:30', ya: true, birth: true, fest: true, week: true, cut: true, fang: true, gods: ['观音'], ta: true, zao: '23', full: true };
+const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, moonAt: '23:30', moonAmAt: '06:30', ya: true, birth: true, fest: true, call: '2027-02-05', week: true, cut: true, fang: true, gods: ['观音'], ta: true, zao: '23', full: true };
 it('每个开关存了都读得回来（r05f-1）：新加一个，这里不写就编译不过', async () => {
   const { readRemind, saveRemind } = await import('../src/services/remind');
   saveRemind(ALL);

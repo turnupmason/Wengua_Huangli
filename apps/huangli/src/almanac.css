@@ -482,7 +482,7 @@
 .alm-hit button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 .alm-hit button.on { border-color: var(--zhu); color: var(--zhu); font-weight: 600; }
 .alm-hit small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.alm-found .alm-why-note:has(> a) { margin: 0; }
+.alm-found :is(.alm-why-note:has(> a), .alm-hit + .alm-why-note) { margin: 0; }
 .alm-found .alm-why-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--zhu); font-weight: 600; }
 .alm-search input::-webkit-search-cancel-button { display: none; } /* 旁边有「清空」 */
 /* 第七轮 N12（y1）：只在手机、平板（选事区收成一行时）藏；桌面选事区一直摊开，搜索框照留 */

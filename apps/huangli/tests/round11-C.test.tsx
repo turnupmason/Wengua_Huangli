@@ -47,7 +47,8 @@ describe('宿曜', () => {
   });
   it('二十七宿都有一句性情；两人互看给得出话', () => {
     for (const x of XIU27) expect(XING[x], x).toBeTruthy();
-    for (const x of XIU27) expect(jiaoSay({ bInA: posOf('角', x), aInB: posOf(x, '角') })).toMatch(/在你这边，对方是「.」位：.+在对方那边/);
+    expect(jiaoSay({ bInA: posOf('角', '角'), aInB: posOf('角', '角') })).toMatch(/^你们俩是同一宿：.+。$/); // r21i-6
+    for (const x of [...XIU27].filter((v) => v !== '角')) expect(jiaoSay({ bInA: posOf('角', x), aInB: posOf(x, '角') })).toMatch(/在你这边，对方是「.」位：.+在对方那边/);
   });
 });
 

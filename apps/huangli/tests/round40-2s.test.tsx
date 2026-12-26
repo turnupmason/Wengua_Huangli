@@ -208,7 +208,7 @@ describe('过年做的事写出公历哪天，带到过年安排（H2）', () =>
   });
   it('屏上：有公历哪天、有过年安排', async () => {
     const { t } = await box('大扫除');
-    expect(t).toMatch(/腊月二十四前后，是2027年1月31日（周日）/); expect(t).toMatch(/过年安排：腊八到元宵哪天做什么 ›/);
+    expect(t).toMatch(/旧俗在小年，是2027年1月30日（周六）或1月31日（周日）/); expect(t).toMatch(/过年安排：腊八到元宵哪天做什么 ›/);
   });
   it('搬家、结婚这些还是答那件事', () => {
     for (const [q, id] of [['过年搬家', 'banjia'], ['元宵结婚', 'jiaqu'], ['小年开业', 'kaiye']] as const) expect(ids(searchEvents(q, NOW)), q).toContain(id);

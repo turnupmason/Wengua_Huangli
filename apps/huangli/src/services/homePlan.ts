@@ -431,10 +431,13 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     out.push({ rank: 2, at: `${at}T10:00`, title: leftSay(s.name, gap(s.date, at), true), body: seasonSay(s, at, hourTaken(today).has(s.date) ? undefined : days.find((x) => x.d === s.date)?.h).what, hash: `#/today?d=${s.date}` });
   }
   // 人在国外的：元宵、端午、中秋，国内天亮了就说一声可以打电话（除夕上面说了，生日跟着家里的日子）
-  const call = r.fest ? callNext(today) : undefined;
-  if (call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
+  const call = r.fest || r.call ? callNext(today) : undefined;
+  if (r.fest && call && !call.birth && !call.eve) out.push({ rank: 2, at: `${call.on}T${String(Math.ceil(call.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(call).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   // 除夕前三十五天说一声：寄东西、订年夜饭、买票，这会儿定还来得及（N34）
   const xi = plus(nextLunar(1, 1, today).date, -1), far = (d: string) => `离除夕还有 ${gap(xi, d)} 天`, la = (n: number) => nextLunar(12, n, plus(xi, -35)).date; // 这个除夕前的腊月，过了那天也还是它
+  // 只点了这一通的：到那天那个钟点说一声
+  const one = r.fest || !r.call || r.call < today ? undefined : [call, nextCall([{ who: '家里', why: '除夕', date: xi, eve: true, ask: '拜个年，问问年夜饭做了几道菜。' }], '', 0, undefined, -1)].find((x) => !!x && x.on === r.call && !x.birth);
+  if (one) out.push({ rank: 1, at: `${one.on}T${String(Math.ceil(one.at)).padStart(2, '0')}:00`, title: '给家里打电话，这会儿正好', body: callSay(one).replace('那时', '现在'), hash: `${FAMILY_HASH}?call=1` });
   const busy = (d: string) => !!r.fest && !mournYear(d, 100); // 过世一百天以内，不催过年要办的（D-0047 第 155 条）
   const at35 = offNewYear(plus(xi, -EVE_FAR));
   if (busy(at35)) out.push({ rank: 2, at: `${at35}T10:00`, title: far(at35), move: far, body: `${eveFar(!nianLocal() /* 东京、曼谷和国内只差一小时，也不提火车票（D-0047 第 149 条） */)}${nianLocal() ? '点开看过年安排。' : '一周做一件，点开看这周的。'}` /* 火车票半个月前才开卖 */, hash: '#/guonian' });

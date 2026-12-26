@@ -436,7 +436,7 @@ export function DreamTool() {
       {mine.length > 0 && (
         <section className="xl-asks no-print" ref={myRef}>
           <h3 className="dj-h">我的梦</h3>
-          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{withGo('存一份，清掉了也拿得回来')}</a> /* r08-31-3 */}</p>
+          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{withGo(mine.length > 1 ? '放到主屏幕就不会清' : '存一份，清掉了也拿得回来')}</a> /* r08-31-3 */}</p>
           <ul>
             {(allMine ? mine : mine.slice(0, 5)).map((x) => (
               <li key={`${x.date}${x.q}`}>

@@ -39,7 +39,7 @@ const day = (d: string, year: string) => `${d.slice(0, 4) === year ? '' : `${d.s
 const span = (j: JieMonth, year: string) => `${day(j.a, year)}–${calc.now!.md(j.b)}`;
 /** 一句话往哪儿接着做。 */
 const GO: Partial<Record<Key, [string, string]>> = {
-  desk: ['#/tuisuan/wenchang', '哪天挪书桌好，看文昌位'],
+  desk: ['#/tuisuan/wenchang?desk=1', '屋里哪一边，拿罗盘对准'],
   hun: ['#/tuisuan/yingqin', '婚床怎么摆，看迎亲方位'],
   bed: ['#/pick?e=anchuang', '挪床挑个日子'],
   altar: ['#/pick?e=jisi', '上香、祭祖挑个日子'],
@@ -54,11 +54,11 @@ function Plan({ w, shan, open, onOpen }: { w: Wojia; shan: string; open: string;
     <div className="wj-plan" data-door={GONG8.find(([n]) => n === w.cells.find((c) => c.gong === w.door)!.dir)![2]}>
       <div className="wj-grid" role="group" aria-label={`家里的平面图，上北下南，左西右东。大门朝${door}`}>
         {GONG8.map(([name, , k]) => {
-          const c = w.cells.find((x) => x.dir === (name || '正中'))!, good = c.says.some((s) => s.key !== 'no');
+          const c = w.cells.find((x) => x.dir === (name || '正中'))!, good = c.says.some((s) => !s.no);
           return (
             <button key={k} type="button" className={`${name ? '' : 'is-mid'}${good ? ' is-good' : ''}`} aria-expanded={open === c.gong} aria-controls="wj-more" onClick={() => onOpen(open === c.gong ? '' : c.gong)}>
               <b>{name || <>大门<Zw />朝{door}</>}</b>
-              {c.says.map((s) => <span key={s.key} className={s.key === 'no' ? 'is-no' : 'is-ji'}>{tidyUser(s.short)}</span>)}
+              {c.says.map((s) => <span key={s.key} className={s.no ? 'is-no' : 'is-ji'}>{tidyUser(s.short)}</span>)}
               {!c.says.length && <span>照常住</span>}
             </button>
           );
@@ -87,17 +87,16 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
   const dig = c.says.find((s) => s.key === 'no' || s.key === 'ok');
   const fine: [string, string] = ['#/tuisuan/xiufang', '修房动土方位里看得更细'];
   const pick = (d: string): [string, string] => [`#/pick?e=dongtu&m=${d.slice(0, 7)}`, '去挑破土动工的日子'];
-  const src = [...new Map([...c.says, ...(c.tip ? [c.tip] : [])].flatMap((s) => s.src).map((x) => [x.text, x])).values()];
+  const src = [...new Map(c.says.flatMap((s) => s.src).map((x) => [x.text, x])).values()];
   return (
     <>
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
       {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
-      {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
-      {c.tip && <One bad s={c.tip} />}
+      {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} bad={s.no} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
       {dig?.key === 'no' && <One bad s={{ ...dig, why: `${calc.now!.why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早 ${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
       {dig?.key === 'ok' && <One s={{ ...dig, why: `${calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
-      {c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
-      {c.dig !== 'no' && c.ming.length > 0 && <One s={{ short: '大修、动土先不选这边', say: `${c.ming.join('、')}的出生年，这一年正好落在这边，书上叫「年的」。到${day(w.yearEnd, year)}，别在这边大修、动土；大门朝着这边没关系。`, why: '出自《造命宗镜集》《永吉通书》。', go: [['#/tuisuan/benming', '看本命与流年']] }} />}
+      {!w.rent && c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
+      {!w.rent && c.dig !== 'no' && c.ming.length > 0 && <One s={{ short: '大修、动土先不选这边', say: `${c.ming.join('、')}的出生年，这一年正好落在这边，书上叫「年的」。到${day(w.yearEnd, year)}，别在这边大修、动土；大门朝着这边没关系。`, why: '出自《造命宗镜集》《永吉通书》。', go: [['#/tuisuan/benming', '看本命与流年']] }} />}
       {src.length > 0 && (
         <More title={`书上原话（${src.length} 条）`}>
           <ul className="dj-list">{src.map((x) => <li key={x.text}>{tidy(`${x.book}${x.juan}：${x.text}`)}</li>)}</ul>
@@ -142,7 +141,10 @@ export default function WojiaTool() {
   const load = () => { setNet(false); void calc.get().then(() => again((n) => n + 1), () => setNet(true)); };
   useEffect(() => { if (shan && !ready) load(); }, [!shan]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const own = useMemo(() => (shan && ready ? calc.now!.homeOf(jia, shan, today) : undefined), [jia, shan, today, ready]);
+  // 租的不动工：说了是自己的，图上才标哪边先别动工（r17i-1）；看过这张图的，首页留一行「这个月家里」
+  const [house, setHouse] = useState<Record<string, string>>(() => calc.now?.readWojia() ?? {}), spot = place || '家', mine = house[spot];
+  useEffect(() => { if (shan && ready) { calc.now!.putWojia(); setHouse(calc.now!.readWojia() ?? {}); } }, [!shan, ready]);
+  const own = useMemo(() => (shan && ready ? calc.now!.homeOf(jia, shan, today, spot) : undefined), [jia, shan, today, ready, spot, mine]);
   const home = useMemo<Home | undefined>(() => (own && !own.people!.length && birth && birth <= today ? { ...own, people: [{ name: '你', gz: gzFor(jia, birth)! }] } : own), [own, birth, today, jia]);
   const m0 = home && calc.now!.jieMonthOf(today);
   const [last, now, w, next] = useMemo(() => (home && m0 ? [k - 1, 0, k, 1].map((i) => calc.now!.wojia(home, calc.now!.stepMonth(m0, i))) : []), [home, m0?.a, k]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -195,6 +197,7 @@ export default function WojiaTool() {
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} shan={shan} open={open} onOpen={setOpen} />
           <p className="wj-note">{tidy('上北下南。人站在房子正中看，点一格看怎么用。')}{!asking && <button type="button" className="dj-inline" onClick={() => setAsk(true)}>改大门朝向</button>}</p>
+          <div className="alm-place-pick wj-own" role="group" aria-label="这房子是租的还是自己的">这房子是：{([['zu', '租的'], ['own', '自己的']] as const).map(([v, t]) => <button key={v} type="button" aria-pressed={mine === v} onClick={() => { calc.now!.putWojia(spot, v); setHouse({ ...house, [spot]: v }); }}>{t}</button>)}{mine !== 'own' && <small>{tidy('自己的，图上多标哪边先别动工。')}</small>}</div>
           <section id="wj-more" className="wj-more" ref={more} hidden={!cell} aria-label={cell ? `${calc.now!.full(cell.dir)}，怎么用` : undefined}>
             {cell && <CellMore c={cell} w={w} home={home} year={year} onClose={() => setOpen('')} />}
           </section>

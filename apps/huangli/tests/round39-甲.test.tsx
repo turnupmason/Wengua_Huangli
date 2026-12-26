@@ -17,7 +17,7 @@ beforeAll(setup);
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const Z = (s?: string | null) => (s ?? '').replace(/[\u200b\u2060]/g, '');
 const at = (t: string) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(`${t}:00+08:00`)); };
-const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, moonAt: '23:30', moonAmAt: '06:30', ya: true, birth: true, fest: true, week: true, cut: true, fang: true, gods: ['观音'], ta: true, zao: '23', full: true };
+const ALL: Required<RemindSet> = { daily: '21:00', wd: '12345', picked: true, moon: true, moonAm: true, moonAt: '23:30', moonAmAt: '06:30', ya: true, birth: true, fest: true, call: '2027-02-05', week: true, cut: true, fang: true, gods: ['观音'], ta: true, zao: '23', full: true };
 const JIA = { single: true, birth: '1995-08-14', name: '我' } as Jia;
 const l = Solar.fromYmd(2026, 6, 10).getLunar();
 const JI = { 'huangli.family.v1': [{ id: 'a', kind: 'ji', name: '外公', m: Math.abs(l.getMonth()), d: l.getDay(), from: '2026-06-10' }] };
