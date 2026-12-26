@@ -11,7 +11,7 @@ import { ZHI, dayGz } from '../../../domain/ganzhi';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
 import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, useRun } from '../toolKit';
-import { useNetOnce } from '../../shell';
+import { useNetOnce, useRemote } from '../../shell';
 import { noHourSay, roadHour, roadSay } from '../../../domain/eventSay';
 import { useOften } from '../../useOften';
 import { cnDate, late } from '../toolBase';
@@ -21,6 +21,7 @@ import { nowClock } from '../../../domain/almanacShared';
 import { openDates } from '../../../services/answers';
 import { FANG8 } from '../../../domain/compass';
 import { goAt } from '../../../services/drive';
+import { aheadDay, busyDays } from '../../../services/ahead';
 import { hitsZhi } from '../../../services/hitsZhi';
 import { clockOf, goSay } from '../../../domain/drive';
 import { hoursFor } from '../../../services/hours';
@@ -116,12 +117,11 @@ export default function ChuxingTool() {
   const next1 = useOften(more ? addDay(ran.date, 1) : '', more ? ['chuxing'] : []);
   const next2 = useOften(more ? addDay(ran.date, 9) : '', more ? ['chuxing'] : []);
   // 除夕到初三、冲「你」的那天不叫人改过去：和选日子、首页推的同一天（D-0047 第 130 条）
-  const hit = hitsZhi('chuxing', now.date), skip = (d: string) => hrs.now!.yearEnd('', d) || dayGz(d)[1] === hit;
-  const [after1, afterN] = ((): [string, number] => {
-    // 半个月里没有吉的，凶日先改到「平」的那天
-    for (const re of [/吉/, ...(tier && /凶/.test(tier.tier) ? [/平/] : [])]) for (let k = 0; more && k < 16; k++) { const t = (k < 8 ? next1 : next2).tierOn('chuxing', k % 8); if (t && (!t.none || t.tier === '平') /* 出远门的「平」没有好钟点也照常走（D-0045、32j-5） */ && !skip(addDay(ran.date, k + 1)) && re.test(t.tier)) return [`${md(addDay(ran.date, k + 1))}（${t.tier}）`, k + 1]; }
-    return ['', 99];
-  })();
+  const hit = hitsZhi('chuxing', now.date), busy = busyDays(now.date) /* 已经定了面试、签约的那天也不叫人改过去（32k-1） */, skip = (d: string) => hrs.now!.yearEnd('', d) || dayGz(d)[1] === hit || busy.includes(d);
+  // 往后哪天：和首页小格、选日子那张卡同一处（32k-1）；凶日给最近能走的，「平」的只给好日子
+  const aheadR = useRemote(more ? `tripahead:${ran.date}:${busy}:${JSON.stringify(jia)}` : null, () => aheadDay(now.date, 'chuxing', jia, addDay(ran!.date, 1))).data;
+  const x0 = aheadR?.best?.after ? aheadR.best : aheadR, x1 = x0 && !/吉/.test(x0.t) && !/凶/.test(tier?.tier ?? '') ? aheadR?.best : x0, n1 = x1 ? (Date.parse(x1.d) - Date.parse(ran!.date)) / 864e5 : 99;
+  const [after1, afterN]: [string, number] = more && x1 && (n1 <= 16 || /凶/.test(tier!.tier)) /* 「平」的照常走，太远的好日子不提 */ ? [`${md(x1.d)}（${x1.t}）`, n1] : ['', 99];
   // 赶着走的，前面最近的一天也给（r22-A）
   const back0 = ran ? [addDay(ran.date, -8), now.date].sort()[1] /* 离今天不到 8 天的，从今天找起 */ : '', canBack = more && !!ran && back0 < ran.date, back = useOften(canBack ? back0 : '', canBack ? ['chuxing'] : []);
   const [before1, beforeN] = ((): [string, number] => { for (const re of [/吉/, ...(tier && /凶/.test(tier.tier) ? [/平/] : [])] /* 凶日前一天是「平」的也给（32d-6） */) for (let k = 7; canBack && k >= 0; k--) { const t = back.tierOn('chuxing', k); if (t && addDay(back0, k) < ran!.date && (!t.none || t.tier === '平') && re.test(t.tier) && !skip(addDay(back0, k))) return [`${md(addDay(back0, k))}（${t.tier}）`, (Date.parse(ran!.date) - Date.parse(addDay(back0, k))) / 864e5]; } return ['', 99]; })();

@@ -18,7 +18,7 @@ import type { Coming } from '../services/picked';
 import { CalBirth, DriveAsk, PickChanges } from './PickedDays';
 import { putDrive, trips, useDrive } from '../services/drive';
 import { myDigest } from '../services/digest';
-import { leftDays } from '../services/homeYear';
+import { dueSay } from '../services/homeYear';
 import { nextUp, NO_NOTIFY, permission, readRemind, saveRemind, setAsked, taOn, turnOn, useRemind } from '../services/remind';
 import { CalendarButton } from './AddToCalendar';
 import { MonthlyCal } from './MonthlyCal';
@@ -72,7 +72,7 @@ export function RemindView() {
 }
 
 /** 定好的日子：每一天后面能去掉（p37-N2：加到日历自动记下的也能删）。 */
-const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="home-rows">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${short(x.date)}，${leftDays(x.date, nowClock().day)}`)}</small></a><span className="mine-acts"><button type="button" aria-label={dropLabel(x.name, x.date, nowClock().day)} onClick={x.drop}>去掉</button></span></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
+const Picks = ({ xs }: { xs: Coming[] }) => xs.length ? <ul className="home-rows">{xs.map((x) => <li key={x.key} className={x.sang ? 'is-sang' : undefined}><a href={x.hash}><b>{tidyUser(x.name)}</b><small>{tidy(`${short(x.date)}，${dueSay(x, nowClock().day)}`)}</small></a><span className="mine-acts"><button type="button" aria-label={dropLabel(x.name, x.date, nowClock().day)} onClick={x.drop}>去掉</button></span></li>)}</ul> : <p className="remind-note">{NO_PICK}</p>;
 /** 我拜的神（p20-3）：App 排提醒、网页写进订阅，记在同一处。 */
 type When = (gods: string[]) => LunarDay[];
 function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾了当场写是哪天（N15-4） */ when: When; set: (v: string[], added: boolean) => void }) {
