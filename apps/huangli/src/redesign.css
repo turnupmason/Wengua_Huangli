@@ -181,7 +181,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 /* ---------- 页脚：只在有底部候选条的页面留大空白；会员状态用墨色小字（绿只给吉） ---------- */
 @media (max-width: 680px) {
   .app .app-main { padding-bottom: 40px; }
-  .app:has(.alm-bar) .app-main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); }
+  .app:has(.alm-bar) .app-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); } /* 给浮着的操作栏让位放在页尾底下：放在正文底下，它一来一去页尾就上下跳 110 */
 }
 .app .app-foot { align-items: center; padding-top: 18px; border-top: 1px solid var(--rule); }
 .app .app-foot > span:first-child { flex: 1 1 100%; }
