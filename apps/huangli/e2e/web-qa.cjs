@@ -25,7 +25,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5198';
         await year.fill('2023');
         await month.selectOption('-2');
         await day.selectOption('29');
-        assert(await page.getByText(/换成公历是 2023年4月19日/).first().isVisible());
+        assert(await page.getByText(/换成公历是2023年4月19日/).first().isVisible());
         const fits = await month.evaluate((sel) => {
           const style = getComputedStyle(sel);
           const ctx = document.createElement('canvas').getContext('2d');

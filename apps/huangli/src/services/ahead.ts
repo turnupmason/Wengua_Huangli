@@ -112,5 +112,5 @@ export async function shopPlan(open: string, had: { sign?: string; fit?: string 
   const fit = had.fit ? undefined : best(1, plus(last, 1), (d) => !shy.has(d) && room(d)) ?? best(1, plus(last, 1), room), deal = had.sign ? undefined : sign(had.fit ?? fit?.date ?? '');
   const days = [...(deal ? [{ e: 'qiyue' as const, date: deal.date, tier: deal.tiers[0]!.tier }] : []), ...(fit ? [{ e: 'zhuangxiu' as const, date: fit.date, tier: fit.tiers[1]!.tier }] : [])];
   const start = had.fit ?? fit?.date, end = start && addWork(start, n);
-  return { days, ...((!had.fit && !fit) || (!had.sign && !deal) ? { late: `${say(open)}开业，那以前排不出${had.fit ? '签约' : had.sign ? '装修' : '签约和装修'}的日子，要改开业那天。` } : end && end > open ? { late: `装修按${workText(n)}算赶不上：${say(start)}开工，要到 ${say(end)}才弄完。跟工长说好 ${gap(open, start)} 天能不能装完，装不完就改开业那天。` } : {}) };
+  return { days, ...((!had.fit && !fit) || (!had.sign && !deal) ? { late: `${say(open)}开业，那以前排不出${had.fit ? '签约' : had.sign ? '装修' : '签约和装修'}的日子，要改开业那天。` } : end && end > open ? { late: `装修按${workText(n)}算赶不上：${say(start)}开工，要到${say(end)}才弄完。跟工长说好 ${gap(open, start)} 天能不能装完，装不完就改开业那天。` } : {}) };
 }

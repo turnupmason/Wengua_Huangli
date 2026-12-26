@@ -110,11 +110,11 @@ describe('「我家」表单（B-23、B-25、B-26、B-42）', () => {
     fireEvent.click(screen.getByRole('button', { name: '＋ 加一个孩子' }));
     expect(save().disabled).toBe(false);
   });
-  it('1901 年以前的生日不能存', () => {
+  it('1901年以前的生日不能存', () => {
     render(<JiaCard />);
     fireEvent.change(document.querySelector('input[name="birth"]')!, { target: { value: '1850-01-01' } });
     expect(save().disabled).toBe(true);
-    expect(screen.getByText(/生日早于 1901 年/)).toBeTruthy();
+    expect(screen.getByText(/生日早于1901年/)).toBeTruthy();
   });
   it('准备结婚两人都填了，不用选以谁为主', () => {
     render(<JiaCard />);

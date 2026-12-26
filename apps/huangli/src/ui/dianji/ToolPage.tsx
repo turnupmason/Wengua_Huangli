@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { CULTURE_LINE, REDO_TOOLS, TRIAL_TOOLS, dianjiAccess, toolTried, type DianjiFeature, type DianjiIndex } from '../../domain/dianji';
 import { looksMember, wasMember, type EntitlementState } from '../../services/entitlement';
-import { AlmanacLock, lazyRetry, useNetOnce } from '../shell';
+import { LockLine, lazyRetry, useNetOnce } from '../shell';
 import { tidy } from '../tidy';
 import { bookLinks } from './answer';
 import '../../dianji.css';
@@ -14,6 +14,7 @@ import './dianjiPages.css'; // 设计复审 g4：典籍首页、书页的版式�
 import { INTROS } from './toolIntro';
 import { TOOLS } from './toolList';
 import ToolRun from './ToolRun';
+import { UsedBooks } from './toolKit';
 
 export interface Ctx { ent: EntitlementState; retry: () => void; index: DianjiIndex | null; indexError?: unknown; retryIndex?: () => void; /** 上一页的地址（不带 #） */ from: string }
 
@@ -32,7 +33,7 @@ export function Gate({ feature, ctx, title, children, trial, lock }: { feature: 
         <button type="button" onClick={ctx.retry}>重试</button>
       </p>
     );
-  return <AlmanacLock title={title} text={lock ?? TOOL_LOCK} />;
+  return <LockLine say={lock ?? TOOL_LOCK} />;
 }
 
 /** 页名同时写到浏览器标签上（App 换到这一栏时先写「推算」「典籍」，等它写完）。 */
@@ -90,7 +91,7 @@ export function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const t = TOOLS.find((x) => x.id === id);
   // 推算每项免费试 1 次（D-0021 第 26 点）。第五轮 D-06、I-04、I-19：试过的也照样打开这一项，只把「测算」换成开通的一句，
   // 那次的结果、解梦的分类浏览和读书入口都留着
-  const [tried] = useState(() => toolTried(id));
+  const [tried] = useState(() => toolTried(id)), [used, setUsed] = useState<string[]>();
   // 2026-12-14：会员状态没取到（断网、服务器忙）时不整页挡住，先按免费试用算（工具要的资料对所有人开放，做七整个在本机算）；
   // 已开通会员的点「重试」取到状态后就不限次数
   // 2026-12-24：还在核对的，没用过免费的先开着，不等那一下（核对完是会员的，那句「免费 1 次」自己收掉）；上次是会员的也先开着，要服务器给的那几步照旧由服务器核
@@ -114,9 +115,9 @@ export function ToolPage({ ctx, id }: { ctx: Ctx; id: string }) {
       )}
       <Gate feature="tools" ctx={ctx} title={t.label} trial={trial || looksMember(ctx.ent)}>
         {/* 第六轮 I-05：试用说明随用没用过换掉，放进工具里（domain/dianji.ts trialNote），只说一次 */}
-                <ToolRun id={t.id} trial={trial} spent={tried} />
+                <UsedBooks.Provider value={setUsed}><ToolRun id={t.id} trial={trial} spent={tried} /></UsedBooks.Provider>
       </Gate>
-      <ToolFoot id={t.id} books={t.books} />
+      <ToolFoot id={t.id} books={used ?? t.books} />
       {/* 第十轮 p40-9：返回只在左上角，单手够不着 */}
       <p className="dj-tool-back no-print"><a href="#/tuisuan" onClick={() => { homeAt.back = true; }}>‹ 回推算，看别的</a></p>
     </div>

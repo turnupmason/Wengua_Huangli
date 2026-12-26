@@ -57,7 +57,7 @@ it('屏上：首页小格、接着看、选日子头两行、出行看日子叫�
   for (const [who, jia, ls] of WHO.slice(0, 2)) for (const d of DAYS.filter((_, i) => i % 5 === 4)) {
     set(d);
     const look = { jia, ls: { ...ls, 'huangli.often': '["chuxing"]', 'huangli.last.v1': { e: 'chuxing' } }, tag: `${who}${d}` }, t = truth(d, jia, ls);
-    const home = (await see('#/today', look)).txt, k = /(?:最近的一天|改挑这几天)[\s\S]{0,60}?出远门(?:(\d+)月)?(\d+)日/.exec(home)?.[2], on = /接着看出远门：(?:最近 )?(\d+月\d+日|今天|明天)/.exec(home)?.[1];
+    const home = (await see('#/today', look)).txt, k = /(?:最近的一天|改挑这几天)[\s\S]{0,60}?出远门(?:(\d+)月)?(\d+)日/.exec(home)?.[2], on = /接着看出远门：(?:最近 ?)?(\d+月\d+日|今天|明天)/.exec(home)?.[1];
     if (k) { cells++; if (Number(k) !== Number(t.d.slice(8))) off.push(`${who} ${d} 小格 ${k} 该 ${t.d}`); }
     if (on) ons++;
     if (on && ![md(t.d), ...(t.d === d ? ['今天'] : t.d === add(d, 1) ? ['明天'] : [])].includes(on) && !isEve(add(d, 1))) off.push(`${who} ${d} 接着看 ${on} 该 ${t.d}`);

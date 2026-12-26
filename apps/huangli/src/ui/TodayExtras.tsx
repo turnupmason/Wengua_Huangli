@@ -146,7 +146,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
     return () => window.removeEventListener('hashchange', at);
   }, []);
   const cal = !plain && !hasNativeBridge() ? readDailyCal() : undefined, left = cal ? dailyLeft(cal, today) : 99;
-  if (cal && left < 4 && left > -15) return <a className="fm-daily" href="#/tixing?to=day">{tidy(left < 0 ? '日历里每天那句说完了，再放 30 天' : `日历里每天那句放到 ${Number(cal.to.slice(5, 7))}月${Number(cal.to.slice(8))}日，再放 30 天`)}<span className="go" aria-hidden="true"> ›</span></a>;
+  if (cal && left < 4 && left > -15) return <a className="fm-daily" href="#/tixing?to=day">{tidy(left < 0 ? '日历里每天那句说完了，再放 30 天' : `日历里每天那句放到${Number(cal.to.slice(5, 7))}月${Number(cal.to.slice(8))}日，再放 30 天`)}<span className="go" aria-hidden="true"> ›</span></a>;
   if (other) return (
     <div className="fm-remind" role={other.done ? 'status' : 'group'} aria-label={other.done ? undefined : '另外说一声'}>
       <p>{tidyUser(other.done ? other.say : `好，每天那句不说。${other.say}，到时说一声？`)}{other.done && other.say === NO_NOTIFY && <SettingsLink />}</p>

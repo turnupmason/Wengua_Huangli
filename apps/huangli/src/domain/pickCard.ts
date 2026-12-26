@@ -157,11 +157,11 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (o.first) rows.sort((a, b) => Number(b.day.date === o.first) - Number(a.day.date === o.first));
   // 前面有一天因俗忌让开的，在最近那天下面照实说（r11-B1：7 月页说最近是明年 1 月，8 月页又有好日子）
   const v = o.must && isEve(yr?.over?.date ?? '2000-01-01') ? undefined : yr?.over, at = v && !o.kidMark && v.date.slice(0, 7) !== o.month ? rows.find((r) => r.day.date > v.date && good(r.day)) : undefined;
-  if (at) at.note = `更早的 ${yearOf(v!.date, o.today)}${Number(v!.date.slice(5, 7))}月${Number(v!.date.slice(8))}日（${weekOf(v!.date)}）${v!.tier === at.day.tier ? '也' : ''}是${v!.tier}，${/闽台/.test(v!.sj) ? MINNAN_ONLY /* 「披麻日」这类名字在「为什么」里（14g-D） */ : `逢${v!.sj.replace(/^农历七月（鬼月）$/, '农历七月，民间多不办喜事').replace(/（[^）]*）/g, '')}，不讲究的也能用`}`;
+  if (at) at.note = `更早的${yearOf(v!.date, o.today)}${Number(v!.date.slice(5, 7))}月${Number(v!.date.slice(8))}日（${weekOf(v!.date)}）${v!.tier === at.day.tier ? '也' : ''}是${v!.tier}，${/闽台/.test(v!.sj) ? MINNAN_ONLY /* 「披麻日」这类名字在「为什么」里（14g-D） */ : `逢${v!.sj.replace(/^农历七月（鬼月）$/, '农历七月，民间多不办喜事').replace(/（[^）]*）/g, '')}，不讲究的也能用`}`;
   // 这个月更早的好日子没推的（元旦师傅放假、冲他），说一声：天数里算了它，不说就像漏了（N24g-4）
   // 排在后面、可等级更高的也说（2026-12-25：定了考试的 3月6日上吉让开了，下面只见 3月4日次吉）
   const p = t.passed ?? yr?.passed, top = (t.lead ?? yr?.lead ?? t.best)?.date, pr = p && o.skipWhy?.(p.date) && !rows.some((r) => r.day.date === p.date) ? [rows.find((r) => r.day.date === top), rows[0]].find((r) => r && !r.note) : undefined;
-  if (pr) pr.note = `${p!.date < pr.day.date ? '更早的 ' : ''}${yearOf(p!.date, o.today)}${Number(p!.date.slice(5, 7))}月${Number(p!.date.slice(8))}日（${weekOf(p!.date)}）${p!.tier === pr.day.tier ? '也' : ''}是${p!.tier}，${o.skipWhy!(p!.date)}`;
+  if (pr) pr.note = `${p!.date < pr.day.date ? '更早的' : ''}${yearOf(p!.date, o.today)}${Number(p!.date.slice(5, 7))}月${Number(p!.date.slice(8))}日（${weekOf(p!.date)}）${p!.tier === pr.day.tier ? '也' : ''}是${p!.tier}，${o.skipWhy!(p!.date)}`;
   // 排到头一行了还叫「更好的一天」，上面没有可比的（16g-C）
   if (rows[0]?.tags[0] === '更好的一天' && rows[0].tags.length > 1) rows[0] = { ...rows[0], tags: rows[0].tags.slice(1) };
   // 翻到后面的月份：更早的月份也许就有，只说「2月以后最近的」（N35-4）

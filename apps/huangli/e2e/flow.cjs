@@ -70,7 +70,7 @@ async function freeFlow(page, name) {
   await page.waitForFunction(() => document.querySelectorAll('.alm-cell').length >= 28, null, { timeout: 15000 }).catch(() => {});
   assert((await count(page, '.alm-cell')) >= 28, `${name}: 免费：月历照常有`);
   await noMemberOnly(page, `${name}: 免费本月`);
-  assert(/会员可看/.test(await page.textContent('.alm-basis')), `${name}: 免费：「这一天的依据」说会员可看`);
+  assert(/要会员/.test(await page.textContent('.alm-basis')), `${name}: 免费：「这一天的依据」写明要会员`);
   // 点预告里的日子：月历、详情、地址同步，只给这天的通用宜忌
   const dayBtn = page.locator('.alm-teaser :is(.alm-teaser-day, .pick-sum-row)', { hasText: /\d+月\d+日/ }).first();
   if (await dayBtn.count()) {

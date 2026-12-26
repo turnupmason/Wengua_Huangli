@@ -378,11 +378,11 @@ describe('修房动土方位、大门与水路', () => {
     expect(t).toMatch(/《永宁通书》：巡山罗睺在[^。]+。(这一条和你要动的方位有关。)?这一格《鳌头通书》《永吉通书》都作「辛」，《永宁通书》印作「申」，照录，不作准。/);
     expect(t).toMatch(/《鳌头通书》《永吉通书》：巡山罗睺在/); // 那两部的「辛」照常列
   });
-  it('只有一个方向要留意时，说「这一方」', () => {
+  it('只有一个方向要留意时，说「东边」（原「留意东这一方」，iPhone 标-27）', () => {
     jia({ shan: '乙' });
     render(<Tools id="menshui" />);
     click('看方位');
-    expect(result()).toContain('留意东这一方有没有路或河直冲');
+    expect(result()).toContain('留意东边有没有路或河直冲');
     expect(result()).toContain('西北：别开门');
   });
 });

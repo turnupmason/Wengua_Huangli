@@ -142,7 +142,7 @@ export default function DonggongTool() {
   const run = async () => {
     const y = Number(form.year);
     const why: [string, string] | null = !form.shan ? ['shan', '先选房子大门朝向。']
-      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzFor(jia, form.birth)) ? ['birth', '当家人的生日请填 1901 年到今天之间的日子，或者空着。']
+      : form.birth && (form.birth < '1901-01-01' || form.birth > now.date || !gzFor(jia, form.birth)) ? ['birth', '当家人的生日请填1901年到今天之间的日子，或者空着。']
       : !Number.isInteger(y) || y < 1902 || y > 2096 ? ['year', '从哪一年看起：请填 1902 到 2096 之间的年份。']
       : null;
     if (why) {
@@ -185,7 +185,7 @@ export default function DonggongTool() {
         onRun={run}
         busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={a && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.birth && `当家人 ${ran.birth.slice(0, 4)}年出生`, `从 ${ran.year}年看起`].filter(Boolean).join('，')}
+        sum={a && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.birth && `当家人${ran.birth.slice(0, 4)}年出生`, `从${ran.year}年看起`].filter(Boolean).join('，')}
         /* 设计复审 g5-20：隐私一句挪到生日框下，和别的推算同一说法 */
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (

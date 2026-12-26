@@ -119,7 +119,7 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 /* 宜、忌只有一两件时，「展开」不压住印章（r16-11、r39-4） */
 .app .today-page .leaf-yiji ul { min-height: 38px; align-content: start; }
 /* 时辰盘：「现在」是大凶的，格里写一句平常事照常；要避开出门的「现在」那格两件事一起写（r03-7） */
-.app .zl-clock li .zl-ok { position: absolute; bottom: -.95em; left: 50%; translate: -50%; max-width: calc(100% + 4px); margin-inline: -2px; padding: 0 5px; overflow: hidden; border-radius: 999px; background: var(--leaf); box-shadow: inset 0 0 0 1px currentColor; color: var(--mo-2); font: var(--fs-xs)/1.3 var(--sn); white-space: nowrap; text-overflow: ellipsis; } /* 骑在下边线上，和「现在」一上一下；写在格里会把整排撑高 */
+.app .zl-clock li .zl-ok { position: absolute; bottom: -.95em; left: 50%; translate: -50%; max-width: calc(100% + 4px); margin-inline: -2px; padding: 0 5px; overflow: hidden; border-radius: 999px; background: var(--leaf); box-shadow: inset 0 0 0 1px currentColor; color: var(--mo-2); font: var(--fs-xs)/1.3 var(--sn); white-space: nowrap; } /* 骑在下边线上，和「现在」一上一下；写在格里会把整排撑高 */
 .app .zl-clock li .zl-ok:has(+ .zl-ok) { position: static; translate: none; }
 .app .zl-clock li.is-now .zl-ok, html[data-fs='3'] .app .zl-clock li .zl-ok { padding-inline: 1px; letter-spacing: -.02em; } /* 「小事照常」四个字放得下，不截成「小事…」 */
 .app .zl-clock li.is-now .zl-ok { max-width: calc(100% + 10px); } /* 现在那一格边框粗，里头窄 */

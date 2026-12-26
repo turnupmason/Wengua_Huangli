@@ -81,7 +81,7 @@ const listOf = (t: string) => { const s = t.replace(/。$/, '').split('。'); re
 /** 正月初八到十五那句，书上没写是哪一位显神通：照引原话，不替它补名字。 */
 const spanSay = (t: string) => (t.startsWith('显大神通') ? '书上记「显大神通降魔」（没写是哪一位），这几天吃斋功德大' : t.replace(/。$/, ''));
 const shortNames = (x: DayInfo) => {
-  const all = x.shen.flatMap((s) => namesOf(s.text));
+  const one = x.shen.filter((s) => !s.range), all = (one.length ? one : x.shen).flatMap((s) => namesOf(s.text)); // 连着几天的那句（「显大神通降魔」）没有神名，这天另有圣诞的只列在下面
   return all.slice(0, 2).join('、') + (all.length > 2 ? '等' : '');
 };
 /** 神诞以外的几样，白话一句一项。 */
@@ -98,6 +98,7 @@ function extras(x: DayInfo): string[] {
 const isBig = (d: number) => d === 1 || d === 15;
 const ZHAI_SAY = '只吃初一、十五的，吃这两天就好；吃十斋的，每月有十天。两样都行。';
 const NEXT_SAY = '「神诞」是神佛的生日；「神佛」是成道、降神这类日子；「十斋」只有吃十斋的人才吃素。';
+const moonOf = (d: DayInfo) => `${d.lunar.leap ? '闰' : ''}${monCn(d.lunar.m)}`;
 /** 接下来的日子：连着几天的同一条（「初八到十五」）只列一次，连着的十斋日也并成一行；从看的那天就开始的不再列。 */
 function nextRows(next: DayInfo[], x0: DayInfo) {
   const seen = new Set(x0.shen.filter((s) => s.range).map((s) => s.text));
@@ -107,13 +108,13 @@ function nextRows(next: DayInfo[], x0: DayInfo) {
     for (const s of d.shen) if (s.range && !seen.has(s.text)) {
       seen.add(s.text);
       const n = Math.max(0, s.range[1] - d.lunar.d);
-      out.push({ tone: 'ping', tag: '神佛', main: n ? `${md(d)}到${cn(shiftDay(d.date, n)).replace(/ .*/, '')}，农历${monCn(d.lunar.m)}${range(d.lunar.d, s.range[1])}` : `${cn(d.date)}，${lunarSay(d.lunar)}`, sub: tidy(spanSay(s.text)) });
+      out.push({ tone: 'ping', tag: '神佛', main: n ? `${md(d)}到${cn(shiftDay(d.date, n)).replace(/ .*/, '')}，农历${moonOf(d)}${range(d.lunar.d, s.range[1])}` : `${cn(d.date)}，${lunarSay(d.lunar)}`, sub: tidy(spanSay(s.text)) });
     }
     const own = { ...d, shen: d.shen.filter((s) => !s.range) }, big = isBig(d.lunar.d), names = own.shen.length ? shortNames(own) : '', born = /诞|成道/.test(names);
     const last = out[out.length - 1];
     if (big || d.fest) out.push({ tone: 'ping', tag: d.fest && d.fest.length < 4 ? d.fest : calc.now!.dayCn(d.lunar.d), main: `${cn(d.date)}，${lunarSay(d.lunar)}`, sub: tidy([big && '上香、吃素的人最多', (big ? born : names) && names].filter(Boolean).join('；')) });
     else if (own.shen.length) out.push({ tone: 'ping', tag: tagOf(own.shen), main: `${cn(d.date)}，${lunarSay(d.lunar)}`, sub: tidy(`${names}${d.zhai ? '；也是斋日' : ''}`) });
-    else if (d.zhai && last?.run && shiftDay(last.run[last.run.length - 1].date, 1) === d.date) { last.run.push(d); last.main = `${md(last.run[0])}到${md(d)}，农历${monCn(d.lunar.m)}${last.run.map((r) => calc.now!.dayCn(r.lunar.d)).join('、')}`; }
+    else if (d.zhai && last?.run && shiftDay(last.run[last.run.length - 1].date, 1) === d.date) { last.run.push(d); last.main = `${md(last.run[0])}到${md(d)}，农历${moonOf(d)}${last.run.map((r) => calc.now!.dayCn(r.lunar.d)).join('、')}`; }
     else if (d.zhai) out.push({ tone: 'ping', tag: '十斋', main: `${cn(d.date)}，${lunarSay(d.lunar)}`, sub: '', run: [d] });
   }
   return out;

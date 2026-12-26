@@ -23,7 +23,7 @@ export function callHome(date: string, tz?: string, hide?: number): string {
 }
 /** 下次给家里打电话（32h：人在国外的一位说只能加一样，就要这个）。who：给谁；why：为的哪天；eve：除夕，照年夜饭、零点挑钟点。 */
 export interface CallFor { who: string; why: string; date: string; ask: string; eve?: true; birth?: true }
-export interface Call extends CallFor { /** 这边哪天、几点起 */ on: string; at: number; /** 「下午 5 点以后」 */ clock: string; /** 「那时国内是 4月14日早上 8 点，妈妈的农历生日」 */ there: string }
+export interface Call extends CallFor { /** 这边哪天、几点起 */ on: string; at: number; /** 「下午 5 点以后」 */ clock: string; /** 「那时国内是4月14日早上 8 点，妈妈的农历生日」 */ there: string }
 /** 几件里最近的一件，换成这边的钟点；这边和国内不差钟点的没有（hide 给 -1 的照给）。hour：这边现在几点，今天已经打晚了的不算。 */
 export function nextCall(xs: CallFor[], today: string, hour: number, tz?: string, hide = 1): Call | undefined {
   return xs.flatMap((x): (Call & { end: number })[] => {
@@ -32,7 +32,7 @@ export function nextCall(xs: CallFor[], today: string, hour: number, tz?: string
     const meal = 18 + h, mid = 24 + h, s = slot(h);
     const eve = !x.eve ? undefined : meal >= 7 && meal < 23 ? { at: meal, end: 24, clock: `${clock(meal)}以后`, there: '那时国内是除夕傍晚 6 点，正吃年夜饭' } : mid >= 7 && mid < 24 ? { at: mid, end: mid + 2, clock: clock(mid), there: '那时国内正好零点，一起跨年' } : undefined;
     const on = new Date(Date.parse(x.date) + (eve ? 0 : s.n) * 864e5).toISOString().slice(0, 10), md = `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日`;
-    return [{ ...x, on, ...(eve ?? { at: s.at, end: s.end, clock: s.say, there: s.end < 24 ? `${gapSay(h)}，再晚那边就睡了` : `那时国内是 ${md}早上 8 点，${x.why}` }) }];
+    return [{ ...x, on, ...(eve ?? { at: s.at, end: s.end, clock: s.say, there: s.end < 24 ? `${gapSay(h)}，再晚那边就睡了` : `那时国内是${md}早上 8 点，${x.why}` }) }];
   }).filter((x) => x.on > today || (x.on === today && hour < x.end)).sort((a, b) => a.on.localeCompare(b.on) || a.at - b.at)[0];
 }
 /** 生日当天，那边已经夜里了的：先发条消息，想说话的几点再打；国内天亮了的（北美晚上）补一个。还来得及打的、不差钟点的给空。hour：这边现在几点。 */

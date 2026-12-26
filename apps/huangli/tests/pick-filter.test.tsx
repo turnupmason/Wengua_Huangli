@@ -252,7 +252,7 @@ it('平日预告和周末候选均标注实际等级，卡片不套用吉日底�
 it('出生第 30 天和农历满月相邻，丁日说明要指明哪一天', async () => {
   const { node } = setup('titai', null, true, '2026-12', undefined, undefined, '2026-11-20');
   const notes = () => node('.alm-manyue-box')?.textContent;
-  await waitFor(() => expect(notes()).toContain('按农历满一个月是 12月20日'), { timeout: WAIT });
+  await waitFor(() => expect(notes()).toContain('按农历满一个月是12月20日'), { timeout: WAIT });
   await waitFor(() => expect(notes()).toContain('12月19日（出生第 30 天）是丁日'), { timeout: WAIT });
   expect(notes()).not.toContain('能剃的是下面列的日子');
 });

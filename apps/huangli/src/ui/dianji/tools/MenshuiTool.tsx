@@ -101,7 +101,7 @@ export function MenshuiTool() {
               <Todo
                 items={[
                   tidy('装修改门、开侧门、改阳台和院子的下水时，照上面避开；已经开在那边的，不必为此拆改。'),
-                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'), '、', poss(main.sha).includes('、') ? '这几方' : '这一方')}有没有路或河直冲。{tidy('已经住在那里的，照常住。')}</>,
+                  <>买房、看房时，留意{nwList(poss(main.sha).split('、'), '、', poss(main.sha).includes('、') ? '这几边' : '边')}有没有路或河直冲。{tidy('已经住在那里的，照常住。')}</>,
                   ...(res.jian && !res.jian.ok ? ['门已经这样偏的，照常住，不必为它改门；还没装的，装正就好。'] : []), // 余项 9
                 ]}
               />

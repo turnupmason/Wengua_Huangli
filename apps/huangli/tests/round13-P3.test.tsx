@@ -123,7 +123,7 @@ describe('等不了的事、年后开工、过年（N02-1、N02-2、N02-4、N05-
   it('点到凶日，换到后面最近能办的那天', async () => {
     at('2026-12-23', 8);
     const t = await face('#/pick?e=qiyue&m=2026-12&d=2026-12-25', { ls: { 'huangli.said': { e: 'qiyue', w: '提新车' } } });
-    expect(t).toMatch(/换到 12月30日（周三），平/);
+    expect(t).toMatch(/换到12月30日（周三），平/);
   });
   it('年后开工：先答初四到初八，点进去从正月初一起，不推清明', async () => {
     const now = new Date('2027-01-05T04:00:00Z');
@@ -191,7 +191,7 @@ describe('首页「接着看」和点进去的卡（16-K、N01-11、N02-1）', (
     }
     expect(two).toBeGreaterThan(0);
   }, 120_000);
-  it('屏上那句也一样：首页说 1月14日，点进去就是 1月14日', async () => {
+  it('屏上那句也一样：首页说 1月14日，点进去就是1月14日', async () => {
     at('2027-01-05', 7);
     const jia = { single: true as const, birth: '2004-08-12' };
     const ls = { 'huangli.last.v1': 'shangren' };
@@ -222,7 +222,7 @@ describe('定了的、办完的不再推别的天（N01-9、03-D、16-G、16-H�
     at('2027-01-05', 7);
     const ls = { 'huangli.picked.v1': { chuxing: '2027-02-05' }, 'huangli.picked.info.v1': { 'chuxing|2027-02-05': { n: '回老家' } } };
     const swap = await face('#/pick?e=chuxing', { ls, act: tap(/^换一天$/) });
-    expect(swap).toMatch(/回老家还定在 2月5日（周五）。在下面另挑一天，点了「换成」才换。/);
+    expect(swap).toMatch(/回老家还定在2月5日（周五）。在下面另挑一天，点了「换成」才换。/);
     expect(swap).toMatch(/不换了/);
     expect(swap).not.toMatch(/回老家已定 2月5日/); // 盖章那张卡收起来了，日子没动
     expect(JSON.parse(localStorage.getItem('huangli.picked.v1')!)).toEqual({ chuxing: '2027-02-05' });

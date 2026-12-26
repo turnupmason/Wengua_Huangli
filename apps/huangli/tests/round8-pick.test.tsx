@@ -183,13 +183,13 @@ describe('R5：冲到家里人、合伙人一种轻重，不说「不主事」',
 });
 
 describe('R12：落地页正冲名单和今日页同一套，不列九十岁以上', () => {
-  it('天干互克两个方向都算；1923 年（103 岁）不列', () => {
+  it('天干互克两个方向都算；1923年（103 岁）不列', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-18T04:00:00Z'));
     // 2026-12-18 丙寅日：冲申；丙克庚、壬克丙 → 庚申、壬申（x4：原来漏了壬申 1992）；1920、1932 年生的九十岁以上不列
     const t = snapChongLine('qiyue', '猴', false, '庚申', '丙寅');
-    expect(t).toMatch(/庚申年（1980 年）/);
-    expect(t).toMatch(/壬申年（1992 年）/);
+    expect(t).toMatch(/庚申年（1980年）/);
+    expect(t).toMatch(/壬申年（1992年）/);
     expect(t).not.toMatch(/1920|1932/);
     vi.useRealTimers();
   });
@@ -210,7 +210,7 @@ describe('R14、X2-7：「按我家另算」的理由', () => {
   it('看的是别的年份不说「今年」', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-18T04:00:00Z'));
-    expect(yearSay('今年犯三煞', '2027-03-01', '丁未')).toBe('2027 年犯三煞');
+    expect(yearSay('今年犯三煞', '2027-03-01', '丁未')).toBe('2027年犯三煞');
     expect(yearSay('今年犯三煞', '2026-12-20', '丙午')).toBe('今年犯三煞');
     vi.useRealTimers();
   });

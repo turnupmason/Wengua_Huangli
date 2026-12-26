@@ -94,7 +94,7 @@ export function trialNote(id: string, used: boolean, saved = false): string {
   if (REDO_TOOLS.has(id)) return `每天免费，当天随便${id === 'riqi' || id === 'shendan' ? '换日期' : '改'}。`;
   const left = toolLeft(id);
   if (!CALENDAR_ONLY && id === 'jiemeng') return used ? `今天 ${DAILY_COUNT[id]} 个梦都解过了，明天再来。开通会员随时能用。` : `${left ? `今天还能再解 ${left} 个梦` : `每天免费解 ${DAILY_COUNT[id]} 个梦`}，没对上的不算。`;
-  if (DAILY_TOOLS.has(id)) return used ? '今天的已用，明天再来。开通会员随时能用。' : `每天免费 ${DAILY_COUNT[id]} 次，算出结果才算用掉。`;
+  if (DAILY_TOOLS.has(id)) return used ? '今天免费的一次用过了，明天再来。开通会员随时能用。' : `每天免费 ${DAILY_COUNT[id]} 次，算出结果才算用掉。`;
   if (used) return `免费 1 次已用完${saved ? '，下面是最后那次的结果' : ''}。开通会员不限次数。`;
   if (left) return '今天随便改，之后再算要开通会员。';
   return '免费 1 次，当天随便改，之后要开通会员。';
@@ -185,7 +185,7 @@ export const ORIGINAL_BOOKS: Record<string, string> = {
 };
 /** 只有白话的书，进门头一眼就说明白、说为什么（p26-1）：今人的书、今人整理的本子有版权；影印旧本是没逐字转录。 */
 export const whiteOnly = (b: { era: string; edition?: string }): string =>
-  `这本给白话讲解和要点，没有收全书原文：${/当代/.test(b.era) ? '它是今人写的书，有版权' : /出版社|书局|书社|注解本|整理本|校本/.test(b.edition ?? '') ? `所用底本是 ${/(?:出版社|书局).{0,4}?(1[89]\d\d|20\d\d) ?年/.exec(b.edition ?? '')?.[1]?.concat(' 年') ?? '近现代'}的${/影/.test(b.edition ?? '') ? '影印本' : '排印本'}，不便整本照搬` /* 第十一轮 r26-6：「近现代出版社印的本子」和版本栏「四库全书本」像自相矛盾 */ : `${b.edition ? '所用的是旧本，' : ''}只整理了要点，没有逐字转录`}。`;
+  `这本给白话讲解和要点，没有收全书原文：${/当代/.test(b.era) ? '它是今人写的书，有版权' : /出版社|书局|书社|注解本|整理本|校本/.test(b.edition ?? '') ? `所用底本是${/(?:出版社|书局).{0,4}?(1[89]\d\d|20\d\d) ?年/.exec(b.edition ?? '')?.[1]?.concat('年') ?? '近现代'}的${/影/.test(b.edition ?? '') ? '影印本' : '排印本'}，不便整本照搬` /* 第十一轮 r26-6：「近现代出版社印的本子」和版本栏「四库全书本」像自相矛盾 */ : `${b.edition ? '所用的是旧本，' : ''}只整理了要点，没有逐字转录`}。`;
 
 /** 书的通称 → 典籍里那一本（第十轮 p26-6：选日子「每部书怎么说」的书名要能点进典籍）；没收的给 null。 */
 const BOOK_NAMES: [RegExp, string][] = [

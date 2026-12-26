@@ -142,7 +142,7 @@ describe('自己起的名字', () => {
     const typed: Typed = { current: '' }, c = render(<PickThis typed={typed} event="kaiye" date={plus(9)} label="开业" />).container;
     fireEvent.change(c.querySelector('.pick-name input') ?? (setPicked('kaiye', plus(5), '旺角店开业'), cleanup(), render(<PickThis typed={typed} event="kaiye" date={plus(9)} label="开业" />).container.querySelector('.pick-name input')!), { target: { value: '他笑得很奇怪' } });
     expect(typed).toEqual({ current: '开业', raw: '他笑得很奇怪' }); cleanup(); setPicked('kaiye', plus(9)); noteRaw('kaiye', plus(9), '他笑得很奇怪');
-    const d = render(<PickThis event="kaiye" date={plus(12)} label="开业" from={plus(9)} />).container; fireEvent.click([...d.querySelectorAll('button')].find((b) => /^换成/.test(flat(b)))!);
+    const d = render(<PickThis event="kaiye" date={plus(12)} label="开业" from={plus(9)} />).container; fireEvent.click([...d.querySelectorAll('button')].find((b) => /^换成\d/.test(flat(b)))!);
     expect(readPicked().kaiye).toEqual([plus(12)]); expect(comingDates('')[0]).toMatchObject({ name: '开业', raw: '他笑得很奇怪' });
   });
   it('以前存下的：像求助的名字不再往外写', () => { setPicked('banjia', plus(9), '不想活了搬家'); expect(comingDates('')[0].name).toBe('搬家'); });

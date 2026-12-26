@@ -158,7 +158,7 @@ describe('冲他的日子不推签约、出远门；两处「最近」同一个'
     expect(new Set(near).size).toBe(1);
     expect(home).not.toMatch(/装修 ?1月1日/);
     expect(page).toMatch(/1月14日（周四） \S+\n1月最好的一天/);
-    expect(page).toMatch(/更早的 1月1日（周五）也是次吉，元旦放假，先问师傅/);
+    expect(page).toMatch(/更早的1月1日（周五）也是次吉，元旦放假，先问师傅/);
   }, 60000);
   it('装修完才搬：免费会员都停在头一个好日子那个月（N24f-5）', async () => {
     for (const member of [false, true]) {
@@ -237,7 +237,7 @@ describe('日课单：带进来、排先后、替客人的只列一行', () => {
     const { all, rows } = recentSheets();
     expect(all).toBe(4);
     expect(rows.map((x) => x.id.slice(-1))).toEqual(['4', '1', '3']);
-    expect(rows[0].small).toMatch(/^最近 1月23日纳采，/);
+    expect(rows[0].small).toMatch(/^最近1月23日纳采，/);
     expect(rows[1].small).not.toMatch(/最近/);
     localStorage.clear();
   });
@@ -262,7 +262,7 @@ describe('日课单：带进来、排先后、替客人的只列一行', () => {
 /** 周二、周五出车，6 点出家门（N12）。 */
 const CAR = { on: true, wd: '25', t: '06:00' }, N12 = { single: true, birth: '1997-08-14', where: 'local', name: '我' } as Jia;
 const N19 = { birth: '1993-08-16', self: '男', nvBirth: '1994-05-20', lead: '丈夫', kids: [{ name: '宝宝', birth: '2026-01-02', sex: '男' }], where: 'local', name: '我家' } as Jia;
-const strip = (r: { lines: string[] }) => r.lines.join('\n').match(/换到 (?:\d+年)?(\d+月\d+日)[^\n›]*/) /* 隔年的写年份 */?.[1] ?? '—';
+const strip = (r: { lines: string[] }) => r.lines.join('\n').match(/换到(?:\d+年)?(\d+月\d+日)[^\n›]*/) /* 隔年的写年份 */?.[1] ?? '—';
 const waitFor = (sel: string) => async (c: HTMLElement) => { for (let i = 0; i < 1500 && !c.querySelector(sel); i++) await new Promise((ok) => setTimeout(ok, 10)); };
 describe('出车：每天只写跑长途避开几点（r03g-1、r03 要什么、N12g-1、N12g-4、N12g-5、N12f-8）', () => {
   it('过了的钟点不写，过到一半的从眼下写起；23–1 点是这天清早的，不当成晚上', () => {
@@ -447,7 +447,7 @@ describe('点开的那天：停在原因那儿，换到同一天（N19-3、N19-9
     for (const member of [false, true]) {
       at('2026-12-24T09:20');
       const t = (await see('#/pick?e=yanke&m=2027-01&d=2027-01-03', { member, jia: N19, tag: `yd${member}`, act: waitFor('.pick-now-row') })).txt;
-      const to = t.match(/换到 (\d+月\d+日)/)?.[1], few = t.match(/相对好的是 ?(\d+月\d+日)/)?.[1];
+      const to = t.match(/换到(\d+月\d+日)/)?.[1], few = t.match(/相对好的是 ?(\d+月\d+日)/)?.[1];
       expect(to).toBeTruthy();
       if (few) expect(few).toBe(to);
     }

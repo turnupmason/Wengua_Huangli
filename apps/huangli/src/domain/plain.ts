@@ -604,7 +604,7 @@ function yearOfZhi(w: string, now: Date): string {
   const y = y0 + ((ZHI.indexOf(m[1]) - (((y0 - 4) % 12) + 12) % 12 + 12) % 12);
   // 小白不认得「午年」，写成生肖年（马年）
   const an = '鼠牛虎兔龙蛇马羊猴鸡狗猪'[ZHI.indexOf(m[1])];
-  return w.replace(m[0], y === y0 ? `今年（${an}年）` : `${y} 年（${an}年）`);
+  return w.replace(m[0], y === y0 ? `今年（${an}年）` : `${y}年（${an}年）`);
 }
 
 /** 只给程序与师傅看的说明（某某未计、请复核），不放进白话。 */

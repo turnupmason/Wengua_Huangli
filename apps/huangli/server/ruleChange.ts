@@ -42,7 +42,7 @@ export function ruleChangeOf(event: EventId, date: string, couple?: Couple, zhu?
   const who = general ? '不按我家算时' : '';
   if (steps.length === 1) {
     const [y, m] = at.split('-').map(Number);
-    return { at, from, to, why: steps[0].why, ...(general ? { general: true as const } : {}), say: `${y} 年 ${m} 月黄历更新后，这天${who}从「${from}」改成「${to}」：${steps[0].why.join('；')}` };
+    return { at, from, to, why: steps[0].why, ...(general ? { general: true as const } : {}), say: `${y}年${m}月黄历更新后，这天${who}从「${from}」改成「${to}」：${steps[0].why.join('；')}` };
   }
   // 几次更新：主因取往净变化那一边动得最多的那一次（同样多取后一次）
   const sgn = Math.sign(RANK.indexOf(v[1]) - RANK.indexOf(v[0]));

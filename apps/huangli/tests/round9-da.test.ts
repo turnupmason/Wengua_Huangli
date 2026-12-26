@@ -115,7 +115,7 @@ describe('Q4 C：丧事俗忌只同级排后，次吉一定在平前', () => {
     expect(nearFirst(xs, '2027-01-01').map((d) => d.date)).toEqual(['2027-01-23', '2027-02-23']);
     expect(sujiAltOf(nearFirst(xs, '2027-01-01'))?.date).toBe('2027-02-23');
     const r = rankMonth(xs, false, undefined, { byDate: true, today: '2027-01-01' });
-    expect(r.lead).toBe('这天是寅日，老口诀说寅日不祭，介意的用 2月23日（平）');
+    expect(r.lead).toBe('这天是寅日，老口诀说寅日不祭，介意的用2月23日（平）');
   });
   it('x20-B2：上吉寅日在前、后面有平有次吉——上吉照排第一', () => {
     const xs = [mk('2027-01-11', '上吉', [YIN]), mk('2027-01-17', '平'), mk('2027-01-23', '次吉')];
@@ -136,12 +136,12 @@ describe('Q5 B＋A：偏冲天嗣（1.41.0，R-YXJ-2E0-001）', () => {
   it('规则集 1.41.0 起', () => expect(RULESET.version >= '1.41.0').toBe(true));
   it('女方办事那年满 50 周岁（立春起算）以上不看；不到 18 的按再大一个甲子算', () => {
     const f = dayFacts('2027-03-01'); // 丁未年
-    expect(tianSiOld('丁巳', f)).toBe(true); // 1977 年生，50
-    expect(tianSiOld('戊午', f)).toBe(false); // 1978 年生，49
-    expect(tianSiOld('乙巳', f)).toBe(true); // 1965 年生，62（差 2 年，按 62）
-    expect(tianSiOld('乙亥', f)).toBe(false); // 1995 年生，32
+    expect(tianSiOld('丁巳', f)).toBe(true); // 1977年生，50
+    expect(tianSiOld('戊午', f)).toBe(false); // 1978年生，49
+    expect(tianSiOld('乙巳', f)).toBe(true); // 1965年生，62（差 2 年，按 62）
+    expect(tianSiOld('乙亥', f)).toBe(false); // 1995年生，32
   });
-  it('v5-B1：1965 年生的妈妈安床不再因天嗣降等、不说；1995 年生的照降', () => {
+  it('v5-B1：1965年生的妈妈安床不再因天嗣降等、不说；1995年生的照降', () => {
     const lines = (nv: string) => ['2027-01', '2027-03'].flatMap((m) => eventMonth(m, 'anchuang', undefined, { gz: '甲戌', nv }).days).flatMap((d) => d.zonghe?.why ?? []).filter((w) => /天嗣/.test(w));
     expect(lines('乙巳')).toEqual([]);
     expect(lines('乙亥').length).toBeGreaterThan(0);
@@ -170,7 +170,7 @@ describe('Q6 B：规则变化说明覆盖 1.27.0 以来各版', () => {
     expect(Object.keys(T.days).every((k) => Object.keys(T.days[k]).every((d) => d >= '2026-12-01'))).toBe(true);
   });
   it('k6、k7、k18：搬家 1/14 更早一版是次吉、现在是凶，有说明', () => {
-    expect(ruleChangeOf('banjia', '2027-01-14')?.say).toMatch(/^2026 年 12 月黄历更新后，这天从「次吉」改成「凶」：/);
+    expect(ruleChangeOf('banjia', '2027-01-14')?.say).toMatch(/^2026年12月黄历更新后，这天从「次吉」改成「凶」：/);
   });
   it('几次更新的合成一句：「这天在 12 月 X 日以前的版本是 A，几次更新后是 B：主因是……」', () => {
     const c = ruleChangeOf('zhuangxiu', '2027-01-14');

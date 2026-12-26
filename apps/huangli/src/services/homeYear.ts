@@ -13,6 +13,7 @@ import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken,
 import { readRemind } from './remindStore';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
 import { openDates, outOf } from './homeLine';
+import { badLines } from './pickedCheck';
 
 export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; /** 拜的神：哪天是公开的，免费也写几号（N15f-2） */ god?: true; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
 export interface YearMonth { ym: string; rows: YearRow[] }
@@ -47,7 +48,7 @@ export function taisuiSay(today: string, j: Jia): string[] {
   const out = [y0, y0 + 1].map((y) => {
     const zhi = yearGz(`${y}-06-01`)![1];
     const at = y === y0 ? today : from(y);
-    const all = [...fanTaisui(j, zhi, at).map((x) => `${x.name}${x.kind === '值' ? '是本命年' : '冲太岁'}`), ...taisuiLight(j, zhi, at).map((x) => `${x.name}和太岁轻微不合（${x.kind}）` /* 「刑、破太岁」两个字吓人（r01-30-7） */)];
+    const all = [...fanTaisui(j, zhi, at).map((x) => x.kind === '值' ? `${y === y0 ? '今年' : ''}是${x.name}的本命年` : `${x.name}冲太岁`), ...taisuiLight(j, zhi, at).map((x) => `${x.name}和太岁轻微不合（${x.kind}）` /* 「刑、破太岁」两个字吓人（r01-30-7） */)];
     return all.join('，');
   });
   // 两段都有的，后一段不再写一遍是哪天
@@ -61,7 +62,9 @@ export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<
   const upTo = (xs: string[]) => xs.filter((d) => d <= yearEnd(today));
   const [fest, sang] = await Promise.all([dayHours(upTo(myFests(today, true).filter((s) => s.hour).map((s) => s.date))), sangHours(upTo(ji))]);
   const hours = { ...fest, ...sang };
-  const own = await Promise.all(openDates(today).slice(0, 10).map(async (x) => [x.key, await hourSay(x).catch(() => '')] as const));
+  const mine = openDates(today), bad = await badLines(mine);
+  // 对他家算凶的先照实说，再说挑几点（和「我的」同一句）
+  const own = await Promise.all(mine.map(async (x, i) => [x.key, [bad.get(`${x.event}|${x.date}`), i < 10 && await hourSay(x).catch(() => '')].filter(Boolean).join('，')] as const));
   return { hours, picks: Object.fromEntries(own) };
 }
 

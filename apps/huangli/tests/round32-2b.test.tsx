@@ -98,7 +98,7 @@ describe('和对象、自己定的大事', () => {
   it('中间有一天自己签约，后面更好的那天照样算得出：「今天和 TA」「往后几天」同一个答案', async () => {
     const p = await open({ ...N17, at: '2027-01-18T20:00', ls: { ...N17.ls, ...QY }, act: tap(/^今天.*小雅/) });
     expect(p.txt).toMatch(/往后几天约，周日最好，明天也行/); // 先说最好的（第三十三批第 1 组）
-    expect(p.lines.find((l) => /^往后几天.*约小雅/.test(l)) ?? p.txt).toMatch(/约小雅最近 19日，更好的 24日/);
+    expect(p.lines.find((l) => /^往后几天.*约小雅/.test(l)) ?? p.txt).toMatch(/约小雅最近19日，更好的24日/);
   }, 30_000);
   it('出门缓的那天在家过（N23g-2）；花钱缓的那天出门那格不叫去买（N12g-2）', async () => {
     const a = await open(N23);

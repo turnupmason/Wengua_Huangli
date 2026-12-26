@@ -2,23 +2,21 @@ import type { ReactNode } from 'react';
 import { currentLang } from '../domain/fanti';
 import { shareHref } from '../domain/shareLink';
 import { shareBase, previewShareText } from '../domain/calendarShare';
-import { AlmanacLock, useLeaf, useNetOnce, type useYiTier } from './common';
+import { LockLine, useLeaf, useNetOnce, type useYiTier } from './common';
 import { EVENT_LIST } from '../domain/almanacShared';
 import { ShareButtons } from './ShareButtons';
 import { tidy } from './tidy';
-import { openAccount } from './AccountFrame';
 
-type Status = { checking: boolean; entError?: boolean; lockShown?: boolean };
+type Status = { checking: boolean; entError?: boolean };
 
-export function PublicBasis({ checking, entError, lockShown, what, sang, children }: Status & { /** 丧事：不在正文里叫人开通，会员入口只在页尾一行小字（D-0039 第 7 条） */ sang?: boolean; /** 选了哪件事：免费说清下面通用宜忌不是按它看的（第十一轮） */ what?: string; children: ReactNode }) {
+export function PublicBasis({ checking, entError, what, sang, children }: Status & { /** 丧事：不在正文里叫人开通，会员入口只在页尾一行小字（D-0039 第 7 条） */ sang?: boolean; /** 选了哪件事：免费说清下面通用宜忌不是按它看的（第十一轮） */ what?: string; children: ReactNode }) {
   const general = what ? `上面的「通用宜忌」是不论办什么事的说法，不是按「${what}」看的。` : '';
   if (sang && !checking && !entError) return <>{general && <p className="alm-why-note">{tidy(general)}</p>}{children}</>;
   return (
     <section className="alm-basis">
       <h3 className="alm-basis-title">这一天的依据</h3>
-      {/* 上面已有一张开通卡时不再放第二张（第三轮 D-11：同一页三张一样的卡） */}
       {/* 会员资格查不到时不放开通卡（第四轮 D-25：已是会员的人看了心里一紧） */}
-      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : lockShown ? <p className="alm-why-note">{tidy(`${general}这天各书怎么说、哪个时辰好、每一条出自哪部书，会员可看。`)}{/* 复审 g1-51（创始人 2026-12-21）：说会员可看就给开通键，不再整张卡 */}<button type="button" className="pick-join" onClick={() => openAccount('join')}>开通会员</button></p> : <AlmanacLock title="为什么宜、为什么忌" text="这一天每一条宜忌的理由，和它出自哪部古书的原话，一条条写明。" />}
+      {checking ? <p className="alm-why-note" role="status">正在确认会员资格…</p> : entError ? <p className="alm-why-note">{tidy('会员资格暂时查不到；查到后，这一天每一条宜忌的依据会在这里列出。')}</p> : <LockLine about={what} say={`${general}这天各书怎么说、哪个时辰好、每一条出自哪部书，要会员；每天的宜忌、冲煞免费。`} />}
       {children}
     </section>
   );
@@ -52,10 +50,13 @@ export function CalendarBasis({ date, mine, tiers: yiT, ...status }: Status & { 
   const needsFamily = !!mine && !yiT.matched;
   const text = async () => previewShareText({ date, leaf, previewMine: mine, url: shareHref(shareBase(), 'all', date, undefined, currentLang() === 'fan') });
   return (
-    <PublicBasis {...status}>
-      {!leaf && <LeafNotice day={day} />}
-      {leaf && needsFamily && <FamilyNotice tiers={yiT} />}
-      <ShareButtons key={date} disabled={!leaf || needsFamily} text={text} />
-    </PublicBasis>
+    <>
+      <PublicBasis {...status}>{null}</PublicBasis>
+      <section className="alm-share-card" aria-label="分享这一天">
+        {!leaf && <LeafNotice day={day} />}
+        {leaf && needsFamily && <FamilyNotice tiers={yiT} />}
+        <ShareButtons key={date} disabled={!leaf || needsFamily} text={text} />
+      </section>
+    </>
   );
 }

@@ -32,7 +32,7 @@ function Fu({ x, today }: { x: Coming; today: string }) {
   if (no) return <section className="remind-card"><p role="status">{tidy('好，不问了。')}</p></section>;
   if (set) return (
     <section className="remind-card">
-      <p role="status">{tidy(`记下了，${set.name === FU_LATER ? `${day(set.date)}再说一声` : `复查 ${day(set.date)}，首页会倒数`}。`)}</p>
+      <p role="status">{tidy(`记下了，${set.name === FU_LATER ? `${day(set.date)}再说一声` : `复查${day(set.date)}，首页会倒数`}。`)}</p>
       {hasNativeBridge() ? <RemindMe kind="picked" how="到时说一声" /> : <CalendarButton label="放进手机日历，到时提醒" name={set.name} days={() => import('../services/pickedIcs').then((m) => m.pickedIcs([{ ...set, hash: `#/wode?fu=${x.date}`, ...(set.name === FU_LATER ? {} : { event: 'qiuyi' as const }) }], jia))} />}
     </section>
   );
