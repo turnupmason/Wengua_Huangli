@@ -8,6 +8,8 @@ import { MINNAN_ONLY } from './plain';
 import { onlyBest } from './rank';
 import type { Teaser, TeaserDay } from '../services/api';
 
+export const qingSay = (alt?: string | null, year = '') => `这天是清明，民间少办喜事${alt ? `，介意的用${alt.slice(0, 4) === year ? '' : `${alt.slice(0, 4)}年`}${Number(alt.slice(5, 7))}月${Number(alt.slice(8))}日（周${'日一二三四五六'[new Date(`${alt}T12:00:00Z`).getUTCDay()]}）` : ''}`;
+
 /** 单位、法院放假递不了的：放假、周末的好日子不推，先给上班日（官网按事页同一份）。 */
 export const ONLY_WORK: ReadonlySet<string> = new Set(['shangren', 'shangshu', 'susong']);
 /** 哪些事用这张卡。丧事、日子改不了的（考试、看病）照原来的说法。 */
@@ -202,7 +204,7 @@ export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选�
     x.bed && `冲${x.bed}`,
     x.pals && `冲${x.pals}，都要到场的看不冲的那天`,
     !x.bed && x.hit && `冲${x.hit}${x.ev === 'banjia' ? '，先看主事的人，照用' : ''}`,
-    d.qm !== undefined ? `这天是清明，民间少办喜事，${d.qm ? `介意的选 ${d.qm.slice(0, 4) === d.date.slice(0, 4) ? '' : `${d.qm.slice(0, 4)}年`}${Number(d.qm.slice(5, 7))}月${Number(d.qm.slice(8))}日` : '不讲究的照用'}` : !d.sn && x.sj && `逢${x.sj}${/鬼月|中元|寒衣|除夕/.test(x.sj) ? '，老辈人多避开，不讲究的照用' : ''}`,
+    d.qm !== undefined ? `${qingSay(d.qm, d.date.slice(0, 4))}${d.qm ? '' : '，不讲究的照用'}` : !d.sn && x.sj && `逢${x.sj}${/鬼月|中元|寒衣|除夕/.test(x.sj) ? '，老辈人多避开，不讲究的照用' : ''}`,
     d.wg?.length && `逢${d.wg.join('、')}`,
     d.ts && '家有孕妇的看「为什么」',
   ].filter((s): s is string => !!s);
