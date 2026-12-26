@@ -36,7 +36,7 @@ final class TapWalk: XCTestCase {
             app.terminate()
             app.launchEnvironment["HUANGLI_JS"] = "if(!sessionStorage.tap){sessionStorage.tap=1;localStorage.clear();const x=\(json);for(const k in x.ls)localStorage.setItem(k,x.ls[k]);location.hash=x.to}"
                 // 记下手指点下去以后页面收到了什么，松手三秒后才写进页面（先写会搅动这一下）：点了没反应时看卡在哪一步
-                + "{const L=[],n=(e)=>L.push(e.type+(e.type==='click'?'「'+(e.target.textContent||'').slice(0,8)+'」':''));for(const k of ['touchstart','touchend','touchcancel','click'])addEventListener(k,n,true);addEventListener('touchend',()=>setTimeout(()=>{let p=document.getElementById('tap-log');if(!p){p=document.createElement('p');p.id='tap-log';p.style.cssText='position:fixed;left:0;top:0;font-size:1px;opacity:.02;pointer-events:none';document.body.append(p)}p.textContent='点记 '+L.join(' ')},3000),true);addEventListener('DOMContentLoaded',()=>{const q=window.print;window.print=function(){L.push('print');q.call(window)}})}"
+                + "{const L=[],n=(e)=>L.push(Math.round(performance.now()/100)/10+e.type+(e.type==='click'?'「'+(e.target.textContent||'').slice(0,8)+'」':''));for(const k of ['touchstart','touchend','touchcancel','click'])addEventListener(k,n,true);addEventListener('touchend',()=>setTimeout(()=>{let p=document.getElementById('tap-log');if(!p){p=document.createElement('p');p.id='tap-log';p.style.cssText='position:fixed;left:0;top:0;z-index:9;font-size:9px;pointer-events:none';document.body.append(p)}p.textContent='点记 '+L.join(' ')},3000),true);addEventListener('DOMContentLoaded',()=>{const q=window.print;window.print=function(){L.push('print字体'+document.fonts.status);q.call(window)}})}"
                 + (free ? "{const f=window.fetch.bind(window);window.fetch=(u,o)=>f(typeof u==='string'?u.replace(':5198',':5199'):u,o)}" : "")
             app.launch()
         } else {
@@ -351,6 +351,29 @@ final class TapWalk: XCTestCase {
             }
             if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(2) }
         } }
+    }
+    // MARK: 14 刚打开页面的第一下有没有反应：同一页反复重开，空白页（只有 Safari）、「设置」、打印键各点几十下。只记数，不算没过
+    func test14FirstTap() throws {
+        let all = try JSONSerialization.jsonObject(with: Data(contentsOf: Bundle(for: Self.self).url(forResource: "sheets", withExtension: "json")!)) as! [String: [String: Any]]
+        let c = all["建房安葬"]!, ls = ["huangli.pro.v1": String(data: try JSONSerialization.data(withJSONObject: [c]), encoding: .utf8)!], hash = "#/pro?c=\(c["id"]!)&print=client&v=1"
+        func reopen() { if Self.inApp { open(hash, ls) } else { open(hash, sheet: ["建房安葬", false]) } }
+        var log: [String] = []
+        for i in 1...20 {
+            if !Self.inApp {
+                app.open(URL(string: "http://127.0.0.1:5198/e2e/ios-tap/blank.html?\(i)")!)
+                if let b = find("点我", .button, 15) { sleep(3); press(b); log.append("空白\(i) \(find("点到了", .button, 5) != nil ? "有" : "没反应")") } else { log.append("空白\(i) 没打开") }
+            }
+            reopen()
+            if let b = find("设置", .button, exact: true, 20) { press(b); let ok = find("完成", .button, exact: true, 6) != nil; if !ok { shot("14-设置\(i)-没反应") }; log.append("设置\(i) \(ok ? "有" : "没反应") \(find("touchstart", .any, 1)?.label ?? "")") } else { log.append("设置\(i) 没打开") }
+            reopen()
+            if let b = find("打印或保存", .button, 20) {
+                press(b); let ok = paperRow.waitForExistence(timeout: 12)
+                if !ok { shot("14-打印\(i)-没反应") }
+                log.append("打印\(i) \(ok ? "有" : "没反应 \(find("touchstart", .any, 1)?.label ?? "")")")
+                if ok, let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(1) }
+            } else { log.append("打印\(i) 没打开") }
+            note("14-记到\(i)", log.joined(separator: "\n")); print("第一下 " + log.suffix(3).joined(separator: "｜"))
+        }
     }
     static let papers = ["A4": "label == 'A4' OR label BEGINSWITH 'ISO A4'", "Letter": "label CONTAINS[c] 'Letter' OR label CONTAINS '信纸' OR label CONTAINS '信函'"]
     var paperRow: XCUIElement { app.cells.containing(NSPredicate(format: "label == '纸张大小'")).firstMatch }
