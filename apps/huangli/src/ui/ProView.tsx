@@ -659,7 +659,9 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
     for (let d = el.closest('details:not([open])'); d; d = d.parentElement?.closest('details:not([open])') ?? null) (d as HTMLDetailsElement).open = true; // 收起的选填项里的也翻得到
     // iPhone 上聚焦下拉框、日期框会直接弹出选择轮，盖住提示：触屏上这两种只翻过去，不聚焦
     if (!(el.matches('select, input[type=date]') && window.matchMedia?.('(pointer: coarse)').matches)) el.focus({ preventScroll: true });
-    el.scrollIntoView?.({ block: el.matches('section, .pro-hour-head') ? 'start' : 'center' });
+    // 刚定稿的停在「定稿与打印」那张卡的头上，不把上一张卡半截压在顶栏下
+    const at = id === 'pro-versions' ? el.closest('section') ?? el : el;
+    at.scrollIntoView?.({ block: at.matches('section, .pro-hour-head') ? 'start' : 'center' });
   };
   const missing = problems.map(jumpOf);
   // 第十轮 p30-9：家用版一栏都没填也能排，写「可以不填」，不写「已齐」

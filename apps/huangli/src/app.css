@@ -285,6 +285,12 @@ ul.zl-explain li + li { margin-top: 4px; }
 
 /* 字号：见上面「根字号四档」。打印时一律原尺寸（日课表 A4 用 pt） */
 @media print { html[data-fs] { font-size: 100%; } }
+/* iPhone、iPad 打印把 1px 当 1pt，整张放大三分之一（写着一张 A4 的单子印成两张）：缩回来，页边也照这个数写。竖排单的页边是 0，不用改 */
+@supports (-webkit-touch-callout: none) {
+  @page { margin: 9mm; }
+  @page hedui { margin: 9mm; }
+  @media print { html { zoom: .75; } }
+}
 .app-fs { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 窄屏：简／繁两个字都显示、当前那个加粗，与桌面一致（第三轮 K-07）；「字」后面的档名收小，320 宽只留「字」 */
 @media (max-width: 420px) {

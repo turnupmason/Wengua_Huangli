@@ -112,7 +112,9 @@ final class TapWalk: XCTestCase {
     }
     /// 左缘右滑：XCUITest 在 Safari、App 里都划不出这一下（什么脚本都没有的空白网页也一样，试过五种手势），要真机看。Safari 的「返回」键走同一条历史，拿它代替。
     func goBack(_ step: String, _ ok: () -> Bool) {
-        if let b = sys(["返回", "Back"], 2) { b.tap() }
+        var b = sys(["返回", "Back"], 2)
+        if b == nil { at(app.frame.width / 2, tall - 30).tap(); sleep(2); b = sys(["返回", "Back"], 2) } // 往下滑过，Safari 底栏收成一小条，点一下才展开
+        b?.tap()
         sleep(4); shot(step)
         if !ok() { fail(step, "没退回去") }
     }
@@ -136,6 +138,7 @@ final class TapWalk: XCTestCase {
         let top = head
         let box = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '你的生日' AND NOT label CONTAINS '公历'")).allElementsBoundByIndex.last ?? birth
         bring(box); shot("02-生日-之前"); press(box); sleep(3)
+        if !app.otherElements["PopoverDismissRegion"].exists && app.datePickers.count == 0 { shot("02-生日-第一下没弹"); press(box); sleep(3) } // 刚开的 App 偶尔吞掉头一下（12-26 五趟里一趟），第二下还不弹才算没过
         shot("02-生日-1-点开"); note("02-生日-1-树", app.debugDescription)
         let year = app.buttons.matching(NSPredicate(format: "label CONTAINS '年' AND (label CONTAINS '月' OR label CONTAINS '选择器')")).allElementsBoundByIndex.first { $0.isHittable && $0.frame.width < 200 }
         if app.pickerWheels.count == 0 { year?.tap(); sleep(2) }
@@ -297,9 +300,24 @@ final class TapWalk: XCTestCase {
         guard tap("10-日课单-看", "日课单", .button, exact: true, then: 6) else { return }
         shot("10-日课单-5-单子")
         guard tap("10-日课单-打印", "打印或保存", .button, then: 8) else { return }
-        shot("10-日课单-6-打印预览"); note("10-日课单-打印-树", app.debugDescription)
-        if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
+        XCTAssertEqual(pages("10-日课单-6-打印预览"), 1, "10：写着一张 A4，印出来不止一张")
         shot("10-日课单-7-回来")
+        for (n, words) in [("8-竖排", "竖排红单"), ("9-核对单", "核对单")] {
+            if n == "8-竖排" { guard tap("10-日课单-\(n)", words, .switch, then: 4) else { return } } else {
+                guard tap("10-日课单-\(n)", "返回", .button), tap("10-日课单-\(n)", words, .button, exact: true, then: 6) else { return }
+            }
+            guard tap("10-日课单-\(n)", "打印或保存", .button, then: 8) else { return }
+            pages("10-日课单-\(n)-打印预览")
+        }
+    }
+
+    /// 打印那一屏：先拍，点第一页放大再拍，关掉；交回一共几页
+    @discardableResult func pages(_ step: String) -> Int {
+        shot(step); note("\(step)-树", app.debugDescription)
+        let all = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")), n = all.count
+        if n > 0 { all.firstMatch.tap(); sleep(3); shot("\(step)-放大") }
+        for _ in 0..<2 where !(find("打印或保存", .button, 1)?.isHittable ?? false) { if let x = sys(["取消", "关闭", "Cancel", "Close", "完成", "Done"], 2) { x.tap(); sleep(3) } }
+        return max(n, 1)
     }
 
     // MARK: 12 带着 jia=1 进来：停在「我家」卡上不晃（小组件那趟录到过：十秒里来回滑，手指点到了底栏）
