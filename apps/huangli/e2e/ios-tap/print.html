@@ -1,7 +1,10 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>打印对照</title>
 <!-- 「在下载」：先挂住一张取不到的图（不通的内网地址），再叫 window.print()；八秒后不取了，看会不会自己补弹（TapWalk.swift test15PrintNow） -->
-<button style="margin:160px 40px 20px;padding:20px 60px;font-size:20px" onclick="go()">空着</button><br>
+<button style="margin:60px 40px 20px;padding:20px 60px;font-size:20px" onclick="go()">空着</button><br>
 <button style="margin:0 40px;padding:20px 60px;font-size:20px" onclick="const i=new Image;i.src='http://10.255.255.1/x.png';document.body.append(i);setTimeout(()=>go(),100);setTimeout(()=>{L.push(s()+'不取了');i.src='';i.remove();say()},8000)">在下载</button>
+<br><button style="margin:16px 40px 0;padding:12px 60px;font-size:20px" onclick="setTimeout(go,1000)">晚1秒</button>
+<br><button style="margin:16px 40px 0;padding:12px 60px;font-size:20px" onclick="setTimeout(go,3000)">晚3秒</button>
+<br><button style="margin:16px 40px 0;padding:12px 60px;font-size:20px" onclick="setTimeout(go,8000)">晚8秒</button>
 <p id="log">记：</p>
 <script>
 const L = [], t0 = performance.now(), s = () => Math.round((performance.now() - t0) / 100) / 10 + '秒';

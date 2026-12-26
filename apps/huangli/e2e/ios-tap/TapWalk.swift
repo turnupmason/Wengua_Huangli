@@ -382,10 +382,10 @@ final class TapWalk: XCTestCase {
         func shut() { if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(1) } }
         var log: [String] = [], bad = 0
         if !Self.inApp {
-            for (i, way) in ["空着", "在下载", "空着", "在下载"].enumerated() {
+            for (i, way) in ["空着", "在下载", "晚1秒", "晚3秒", "晚8秒"].enumerated() {
                 app.open(URL(string: "http://127.0.0.1:5198/e2e/ios-tap/print.html?\(i)")!)
                 guard let b = find(way, .button, exact: true, 20) else { log.append("\(way) 没打开"); continue }
-                sleep(3); press(b); let now = paperRow.waitForExistence(timeout: 5); shot("15-\(i)-\(way)")
+                sleep(3); press(b); let now = paperRow.waitForExistence(timeout: way.hasPrefix("晚") ? 13 : 5); shot("15-\(i)-\(way)")
                 let late = !now && paperRow.waitForExistence(timeout: 12); if now || late { shut() } // 八秒时那张图不取了，看它会不会自己补弹
                 log.append("\(way)：\(now ? "马上弹" : late ? "下载完才弹" : "没弹") \(find("记：", .any, 3)?.label ?? "")")
             }
@@ -395,7 +395,7 @@ final class TapWalk: XCTestCase {
             guard let b = find("打印或保存", .button, 30) else { log.append("\(i) 没打开"); bad += 1; continue }
             press(b); if i < 4 { usleep(300_000); shot("15-第\(i)回-刚点") }
             let from = Date(), ok = paperRow.waitForExistence(timeout: 12)
-            if ok { log.append("\(i) 弹了 \(Int(Date().timeIntervalSince(from)))秒内"); shut(); if i < 4 { shot("15-第\(i)回-关掉以后") } } else { bad += 1; shot("15-第\(i)回-没弹"); log.append("\(i) 没弹 \(find("touchstart", .any, 1)?.label ?? "")") }
+            if ok { log.append("\(i) 弹了 \(Int(Date().timeIntervalSince(from)))秒内"); shut(); if i < 4 { shot("15-第\(i)回-关掉以后") } } else { bad += 1; shot("15-第\(i)回-没弹"); note("15-第\(i)回-没弹-树", app.debugDescription); log.append("\(i) 没弹 \(find("touchstart", .any, 1)?.label ?? "")") }
         }
         note("15-记到", log.joined(separator: "\n")); for l in log { print("第一下 " + l) }
         XCTAssertEqual(bad, 0, "15：\(bad) 回没弹")
