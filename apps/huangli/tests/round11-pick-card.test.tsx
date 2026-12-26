@@ -88,7 +88,7 @@ it('搬家 2026-12：标题先说结论，第一行是一月的上吉，第二�
   await waitFor(() => expect(c.querySelectorAll('.pick-sum-row').length).toBeGreaterThan(1), { timeout: 30000 });
   expect(c.querySelector('.pick-sum-title')!.textContent).toBe('这个月往后没有搬家的好日子');
   const [a, b] = c.querySelectorAll('.pick-sum-row');
-  expect(a.textContent).toContain('1月23日（周六） 上吉最近的好日子，也是周末，但只有 11–13 点能用，还有\u00a031 天'); // 不换行空格：WebKit 断在这里会把「有」画两遍
+  expect(a.textContent).toContain('1月23日（周六） 上吉最近的好日子，也是周末，还有\u00a031 天，但只有 11–13 点能用'); // 不换行空格：WebKit 断在这里会把「有」画两遍
   expect(b.textContent).toContain('这个月就要搬：12月24日（周四） 平古书说法不一');
   fireEvent.click(a);
   await waitFor(() => expect(go.mock.calls.at(-1)![0]).toMatchObject({ date: '2027-01-23' }), { timeout: 30000 });
@@ -98,7 +98,7 @@ it.each([['免费', false], ['会员', true]] as const)('%s点到大凶那天：
   const { container: c } = open({ event: 'banjia', month: '2026-12', date: '2026-12-28' }, member);
   await waitFor(() => { expect(c.querySelector('.is-swap')).toBeTruthy(); expect(c.querySelector('.pick-now-row small')).toBeTruthy(); }, { timeout: 30000 });
   expect(c.querySelector('.pick-now-row p')!.textContent).toMatch(/^12月28日（周一），搬家入宅：大凶.{4,}。$/);
-  expect(c.querySelector('.is-swap')!.textContent).toBe('换到 1月23日（周六），上吉 ›');
+  expect(c.querySelector('.is-swap')!.textContent).toBe('换到1月23日（周六），上吉 ›');
   // D-0042 ①（r16-5）：哪天都能定，凶的也能，附「日子改不了的，挑几点」（原来凶日不给「就定这天」）
   expect(c.querySelector('.pick-now-row .is-fix')!.textContent).toBe('就定这天');
   await waitFor(() => expect(c.textContent).toMatch(/日子改不了的，就定这天，(钟点挑|白天没有吉时)/), { timeout: 30000 });

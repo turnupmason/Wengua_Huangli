@@ -11,7 +11,7 @@ import { fetchOften, fetchTeaser, fetchWhy } from './api';
 import { holidayDefault } from './holidayRegion';
 import { gzFor, loadStore, meBirth, type Jia, type JiaStore } from './jia';
 import { pickDefaults } from './pickArgs';
-import { EVT, INFO, comingDates, daysTo, infos, readPicked, toldAt, useTick, type Coming, type Info } from './picked';
+import { EVT, HELD, INFO, badSay, canBad, comingDates, daysTo, infos, readPicked, toldAt, useTick, type Coming, type Info } from './picked';
 
 const jiaNow = (): Jia => { const s = loadStore(); return s.sets[s.cur] ?? {}; };
 /** 「11–13 点每天都冲属鼠的，」：是哪一段不能用，说出来（r36-C：点「看看原因」没有原因）。 */
@@ -33,8 +33,6 @@ export interface PickChange { event: EventId; date: string; name: string; from: 
 const TIER = ['上吉', '次吉', '平', '凶', '大凶'];
 /** 自己挑得动日子的几件，才说「有更早的」。 */
 const EARLIER = new Set<EventId>(['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'anchuang', 'qiyue']);
-/** 日子由不得自己挑的：等级变了也不叫人换。 */
-const HELD = new Set<EventId>(['qiuyi', 'qiusi', 'kaoshi']);
 const md = (d: string) => dayOf(d, nowClock().day);
 /**
  * 定好的日子（给 list，或自己读）按现在的「我家」重算，哪几天和定的时候不一样（D-0039）。头一次见到的一天只记下等级，不算变。
@@ -90,20 +88,21 @@ export async function badPicks(list: Pick<Coming, 'event' | 'date' | 'name'>[]):
   for (const x of own) { const k = `${x.event}|${x.date}`; if (!out.has(k) && /凶/.test(all[k]?.t ?? '')) out.set(k, {}); }
   return out;
 }
-/** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039）；选日子、「我的」同一句。 */
-export const badSay = (tier: string, alone?: boolean) => `这天对${alone ? '你' : '你家'}算${tier}`;
-/** 「我的」那几行用：定好的、还改得了的日子里，现在算凶、大凶的各是哪一等。 */
+/** 定好的日子里现在算凶的，各说一句（「事项|日期」→ 那一句）。首页、我的、提醒、这一周、一年、手机日历、古书论日都从这里取。 */
+export async function badLines(list: Coming[] = comingDates(nowClock().day)): Promise<Map<string, string>> {
+  const xs = list.filter(canBad), out = new Map<string, string>();
+  if (!xs.length) return out;
+  const cs = await pickChanges(xs).catch((): PickChange[] => []), all = infos(), j = jiaNow();
+  for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t; if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, badSay(t, j.single && !j.kids?.length)); }
+  return out;
+}
+/** 页面用的同一份。 */
 export function useBadPicks(): Map<string, string> {
   const [m, set] = useState(() => new Map<string, string>());
   const n = useTick(EVT, 'huangli:jia');
   useEffect(() => {
     let live = true;
-    const xs = comingDates(nowClock().day).filter((x) => x.event && x.event !== 'chuxing' && !x.sang && !HELD.has(x.event) && !x.name.includes('领证'));
-    void pickChanges(xs).then((cs) => {
-      const all = infos(), out = new Map<string, string>();
-      for (const x of xs) { const t = cs.find((c) => c.event === x.event && c.date === x.date)?.to ?? all[`${x.event}|${x.date}`]?.t; if (t?.includes('凶')) out.set(`${x.event}|${x.date}`, t); }
-      if (live) set(out);
-    }, () => {});
+    void badLines().then((v) => { if (live) set(v); });
     return () => { live = false; };
   }, [n]);
   return m;

@@ -324,7 +324,7 @@ export function lastSame(before: MyDream[], ran: string, date: string, head = ''
 export function lastSay(x: MyDream, date: string, v?: number): string {
   const what = dreamText(x.q).replace(/^我?梦见/, '');
   const [y, m, d] = x.date.split('-').map(Number);
-  return `上次${what.length <= 8 && !/[，。,；;！!？?\s]/.test(what) ? `梦见${what}` : '做差不多的梦'}是 ${y === Number(date.slice(0, 4)) ? '' : `${y}年`}${m}月${d}日${v === undefined ? '' : `，那天你记的是${SHUN_WORD[v]}`}。`;
+  return `上次${what.length <= 8 && !/[，。,；;！!？?\s]/.test(what) ? `梦见${what}` : '做差不多的梦'}是${y === Number(date.slice(0, 4)) ? '' : `${y}年`}${m}月${d}日${v === undefined ? '' : `，那天你记的是${SHUN_WORD[v]}`}。`;
 }
 /** 梦里写了、三部书和常见的梦都没单独说法的几样（r08-10、r31-12、r21-8：不说一声，人家以为没看完）。known：已经答到的字。 */
 export function dreamMissed(q: string, known: string[]): string[] {

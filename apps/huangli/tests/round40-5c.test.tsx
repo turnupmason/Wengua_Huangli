@@ -36,7 +36,7 @@ describe('每天那条通知（D-0047 第 155、159 条）', () => {
         const h = dayGood(x, daily === '08:00' ? 8 : undefined).h;
         if (nice(x.yi).length && h && !talks[i].mute && !talks[i].hold) { timed++; expect(n.body, x.d).toContain(h); }
         expect(n.body.length, `${x.d} ${n.body}`).toBeLessThanOrEqual(60);
-        if (/吉利|好日子|日子好/.test(n.body)) good++;
+        if (/吉利|好日子|日子好|平常事好办|平常小事好/.test(n.body)) good++;
         if (!/大事|要紧的事往后放/.test(n.body)) continue;
         said.push(x.d);
         expect(x.bad || /冲/.test(n.body), `${x.d} ${n.body}`).toBeTruthy();
@@ -195,7 +195,7 @@ it('过年安排：除夕以前没有好日子的，给年后最近那天，点�
   expect(Z(li.textContent)).toMatch(/^搬家除夕以前没有好日子，已定好的照常搬。年后最近的是\d+月\d+日（周.）›$/);
   const d = /d=(\d{4}-\d{2}-\d{2})/.exec(li.querySelector('a')!.getAttribute('href')!)![1];
   expect(d > '2027-02-08').toBe(true); // 除夕到初三不推
-  expect(oftenOf(d, 1, [{ e: 'banjia', zhu: { gz: '乙亥', one: '1' } }]).days[0].tiers[0].tier).toMatch(/吉/); // 1995 年的是乙亥
+  expect(oftenOf(d, 1, [{ e: 'banjia', zhu: { gz: '乙亥', one: '1' } }]).days[0].tiers[0].tier).toMatch(/吉/); // 1995年的是乙亥
 }, 120_000);
 
 it('除夕只引「除旧布新」；喜庆的节，头一句原话和白话都没有伤感、丧事的字', () => {
@@ -212,9 +212,9 @@ describe('「顺不顺」那句话记过差不多的（D-0047 第 172 条）', (
   it('只说以前的、最近一回；长的引前十二个字，隔年带年份', () => {
     const all = N({ '2026-12-20': ['梦见他', -1], '2027-01-05': ['梦见他', 1], '2027-01-08': ['又梦见他', 0], '2027-01-10': ['梦见他', 0] });
     expect(sameNote(all, '2027-01-08')).toBe('2027-01-05');
-    expect(sameSay(all, '2027-01-05', '2027-01-08')).toBe('上回记「梦见他」是 1月5日，那天顺');
-    expect(sameSay(all, '2026-12-20', '2027-01-08')).toBe('上回记「梦见他」是 2026年12月20日，那天不顺');
-    expect(sameSay(N({ '2027-01-05': ['梦见外婆在老房子里给我煮面吃', 0] }), '2027-01-05', '2027-01-08')).toBe('上回记「梦见外婆在老房子里给我煮…」是 1月5日，那天平常');
+    expect(sameSay(all, '2027-01-05', '2027-01-08')).toBe('上回记「梦见他」是1月5日，那天顺');
+    expect(sameSay(all, '2026-12-20', '2027-01-08')).toBe('上回记「梦见他」是2026年12月20日，那天不顺');
+    expect(sameSay(N({ '2027-01-05': ['梦见外婆在老房子里给我煮面吃', 0] }), '2027-01-05', '2027-01-08')).toBe('上回记「梦见外婆在老房子里给我煮…」是1月5日，那天平常');
   });
   it('存下以后才说上回哪天，点了去那天；没有差不多的不说；梦也能记的提示字只在 App 晚上', async () => {
     let done = 0;

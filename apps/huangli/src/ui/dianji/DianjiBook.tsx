@@ -10,7 +10,7 @@ import { CALENDAR_ONLY } from '../../domain/flags';
 import { looksMember } from '../../services/entitlement';
 import { deviceTimeZone } from '../../services/deviceZone';
 import { fetchDianjiDoc, fetchDianjiHead,   searchDianji } from '../../services/knowledge';
-import { AlmanacLock, useRemote } from '../shell';
+import { LockLine, useRemote } from '../shell';
 import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents, sure } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
@@ -27,7 +27,7 @@ import { heldQ, qOf } from '../../domain/held';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
 
-import { fieldOf, bookOf, docHref,  LOCK_TEXT, TRIAL_LOCK, IndexWait, Failed, SearchBox } from './dianjiBits';
+import { fieldOf, bookOf, docHref, FREE_DOCS, LOCK_TEXT, TRIAL_LOCK, IndexWait, Failed, SearchBox } from './dianjiBits';
 
 /** 本机的今天（YYYY-MM-DD）。 */
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -167,7 +167,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           {b.edition && <><dt>版本</dt><dd>{tidy(b.edition)}</dd></>}
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}{tidy(`书里的吉日多用干支写，今天是${dayGz(localDate())}日；表里带框、带虚线的干支点得开，看下一个这天的黄历。`)}</p>}
+        {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}{tidy(`书里的吉日多用干支写，今天是${dayGz(localDate())}日；表里带框、带虚线的干支点得开，能看下一次轮到这个干支那天的黄历。`)}</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
@@ -408,8 +408,8 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <>
             <p className="pro-intro" id="dj-total" tabIndex={-1}>
               {/* 整句走 tidyUser（只管折行和标点，不改用户搜的字）：打头的「「」顶到左边线，书名号折到行首也顶格 */}
-              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && (/梦/.test(q) || !ready.total) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : told.length || oldName ? '在老书里没有这个写法' : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
-              {pages > 1 && <span className="dj-note alm-nw">第 {Math.floor(o / SEARCH_PAGE) + 1} / {pages} 页</span>}
+              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && (/梦/.test(q) || !ready.total) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : told.length || oldName ? `${fb || ff || access === 'locked' ? '' : '在老书里'}没有这个写法` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
+              {pages > 1 && <span className="dj-note alm-nw">第 {Math.floor(o / SEARCH_PAGE) + 1} 页，共 {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {/* 第三十批：上面「相关词」已经给过的不再说一遍；搜的是用事、干支的，不拿「只看梦书」「用解梦查」打头 */}
@@ -492,7 +492,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
               );
             })}
             {pager}
-            {!!ready.locked && <AlmanacLock title="全文检索" text={`另外 ${ready.locked} 处在会员的篇目里。${LOCK_TEXT}`} />}
+            {!!ready.locked && <LockLine say={`另外 ${ready.locked} 处在会员的篇目里。${FREE_DOCS}，开通会员可读全部。`} />}
           </>
         )}
       </Gate>

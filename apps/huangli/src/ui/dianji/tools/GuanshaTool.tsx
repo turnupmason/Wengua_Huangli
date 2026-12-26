@@ -13,7 +13,7 @@ import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
 import type { guansha, Bz, Hit } from '../../../domain/guansha';
 import { DateBox } from '../../DateBox';
-import { cnDate, late } from '../toolBase';
+import { bornSum, late } from '../toolBase';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/guansha'));
@@ -82,7 +82,7 @@ function why(h: Hit, book: string) {
 }
 
 /** 天德、月德是哪个字、带在哪一柱，家长看不懂：外面只说带没带，细的在「两部古书怎么说」。 */
-const freeWord = (s: string) => (/「天德」/.test(s) ? `书里说生辰带「天德」「月德」两个吉字的可以化解，这个生辰${/没有这/.test(s) ? '没有' : '带着'}` : s);
+const freeWord = (s: string) => (/「天德」/.test(s) ? `书里说生辰带「天德」「月德」两个吉字的可以化解，这个生辰${/没有这/.test(s) ? '没有' : '带着；能不能全解，书里没说死，这里照算'}` : s);
 
 export default function GuanshaTool() {
   const [jia] = useJia();
@@ -118,9 +118,7 @@ export default function GuanshaTool() {
   });
   useReplay(run);
   // D-0047：书上自带条件说不算的（夜里生的鸡飞关、满月后的浴盆关……）不计入个数，另列一行
-  const past = (r: { key: string; a?: Hit }) => r.key === '百日关' && /满了百日/.test(r.a?.freeSay ?? '');
-  // 满了百日的百日关：书里两说（也有忌到周岁的），照算、排到最后，不再教他百天内怎么做
-  const hits = (res?.rows.filter((r) => calc.now!.counts(r.a) || calc.now!.counts(r.q)) ?? []).sort((x, y) => Number(past(x)) - Number(past(y)));
+  const hits = res?.rows.filter((r) => calc.now!.counts(r.a) || calc.now!.counts(r.q)) ?? [];
   const freed = res?.rows.filter((r) => !calc.now!.counts(r.a) && !calc.now!.counts(r.q) && (r.a?.off || r.q?.off)) ?? [];
   /** 没填时刻、书上又带条件的：在「两部古书怎么说」里先写一句。 */
   const later = res && !res.bz.tZhi ? res.rows.filter((r) => r.a?.hit === null && r.a.freeSay) : [];
@@ -131,7 +129,7 @@ export default function GuanshaTool() {
   const head = !res ? '' : hits.length ? (grown ? `按老书有 ${hits.length} 个关，长大了就不论` : '老书的意思：小时候多照看些就好') /* 第十轮 p28-9：大字先说怎么办，不先报「有 5 个关」吓人 */ : res.bz.tZhi ? (freed.length ? `按老书，${who}没有要算的关` : `按老书，${who}没有关煞`) : `按出生日期看的几个关，${who}都没犯；填上出生时刻才看得全`;
   const say = !res ? '' : grown ? '关煞是旧时看小孩子的说法，不用放在心上。' : hits.length ? `老书把「小时候哪样多留心」叫作「关」，${who}对上了 ${hits.length} 个；过了童年就不再论。` : '不用特别做什么，照常带孩子就好。';
   // 页面上逐个说的那几行；发出去的只带名目（见下）
-  const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: past(r) ? '孩子已经满了百日，这一条可以放下。' : PLAIN[r.key] ?? '老书只列了时辰，没说要做什么，平常照看就好。' }));
+  const topics = hits.map((r) => ({ key: r.key, tag: TOPIC[r.key] ?? short((r.a?.hit ? r.a : r.q)!.label), main: PLAIN[r.key] ?? '老书只列了时辰，没说要做什么，平常照看就好。' }));
   const freedSay = freed.map((r) => { const h = (r.a?.off ? r.a : r.q)!; return `${short(h.label)}：按生日有这一关，${h.freeSay}，不算在内。`; });
   // 发出去的只带结论和要紧的两三句：对上几个、哪几样、书里说可以不算的；不带生日（D-0047 第 45 条）
   const shareLines = [say, ...(topics.length ? [`对上的：${topics.map((t) => t.tag).join('、')}`] : []), ...freedSay];
@@ -144,7 +142,7 @@ export default function GuanshaTool() {
         runLabel="查关煞"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={res && ran && `${cnDate(ran.date)}${okTime(ran.time) ? ` ${ran.time}` : ''}出生`}
+        sum={res && ran && bornSum(ran.date, ran.time)}
         note="这些都是旧时民俗，和孩子的健康、将来无关。"
       >
         {(kids.length > 1 || (kids.length === 1 && form.date !== kids[0].birth)) && (

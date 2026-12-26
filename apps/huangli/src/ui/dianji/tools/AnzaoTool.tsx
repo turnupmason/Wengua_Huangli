@@ -157,7 +157,7 @@ export default function AnzaoTool() {
               <Todo
                 items={[
                   '灶已经装在不宜那一边的，照常做饭；等下次翻修厨房，再挪到宜的一边。', // 余项 9：结果不好也有出路
-                  ke && ran.year !== String(zaoYear(ke)) ? `日课单里安灶定在${cnY(ke)}，灶口要按${zaoYear(ke)}年的看：点最上面的「改」，年份填 ${zaoYear(ke)}。` : `灶口朝哪边每年轮换：不在${ran.year}年装的，点最上面的「改」，换成装灶那一年再看。`,
+                  ke && ran.year !== String(zaoYear(ke)) ? `日课单里安灶定在${cnY(ke)}，灶口要按${zaoYear(ke)}年的看：点最上面的「改」，年份填${zaoYear(ke)}。` : `灶口朝哪边每年轮换：不在${ran.year}年装的，点最上面的「改」，换成装灶那一年再看。`,
                   <>哪天安灶，<a className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</a>{z ? '，避开上面那几天。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />

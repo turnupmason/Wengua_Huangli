@@ -90,8 +90,9 @@ describe('第六轮 Q 区：常见说法补上、说明对路', () => {
   });
   it('Q-09、Q-10、Q-11 进货、借钱方向、买三轮车', () => {
     expect(ids('进货')).toEqual(['qiyue', 'chuxing']);
-    expect(note('借钱')).toMatch(/向别人借钱、还钱古书没有专条/);
-    expect(note('还钱')).toMatch(/借出钱款/);
+    // 301 句新测第 20 条：借钱先问是哪头，不直接进「借出钱款」；还钱直说不用挑
+    expect(searchEvents('借钱').none).toMatch(/借给别人，还是向别人借/);
+    expect(searchEvents('还钱').none).toMatch(/不用挑日子/);
     expect(ids('买三轮车')).toEqual(['qiyue', 'chuxing']);
     expect(ids('买三轮车')).not.toContain('maifang');
   });

@@ -49,7 +49,7 @@ async function freePro(page, ctx) {
   for (const t of ['入宅', '安床']) {
     const c = card(page, t);
     await c.waitFor();
-    assert((t === '安床' || /其余候选、定日子、打印，在这页最下面/ /* D-0038：免费先给一天，其余要会员；这句只在头一张卡说 */.test(await c.textContent())) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
+    assert((t === '安床' || /其余候选、定日子、打印要会员，在这页最下面/ /* D-0038：免费先给一天，其余要会员；这句只在头一张卡说 */.test(await c.textContent())) && (await c.locator('.pro-cands li, .pro-cmp').count()) === 0 && (await c.getByRole('button', { name: '定为此日' }).count()) === 0, `免费：「${t}」只见开通提示，没有候选、比较、定日`);
     assert(((await c.textContent()).match(/上吉|次吉|大凶/g) ?? []).length <= 1, `免费：「${t}」最多给一天的等级，不出逐日等级`);
   }
   assert((await page.locator('.pro-versions li, .pro-final').count()) === 0 && !(await page.textContent('#pro-review')).includes('还没有定日'), '免费：没有按不动的定稿键，也不催「还没有定日」');
@@ -120,7 +120,7 @@ async function freePro(page, ctx) {
   await field(page, '客户称呼').fill('甲先生、乙女士（虚构）');
   assert(await page.isChecked('label:has-text("打印客户称呼") input'), '新委托默认打印客户称呼（第三轮 u1、u3）');
   await field(page, '新娘（女方）生肖').selectOption('丑');
-  assert((await field(page, '新娘（女方）生年').locator('option').nth(1).textContent()).match(/\d{4} \S\S$/), '生年下拉带公历年份');
+  assert((await page.getByLabel(/^(新娘（女方）|女方)生年/).first().locator('option').nth(1).textContent()).match(/\d{4} \S\S$/), '生年下拉带公历年份');
   await page.uncheck('label:has-text("打印双方生肖") input');
   await field(page, '新郎（男方）生肖').selectOption('巳');
   await field(page, /从哪个月起|婚期大概几月/).fill('2028-03'); // 1.34.0（D-0031）：2027-03 起三个月嫁娶已没有能用的日子
@@ -561,7 +561,7 @@ async function freePro(page, ctx) {
   await field(page, '看几个月').selectOption('3');
   await card(page, '入宅').locator('.pro-count').waitFor();
   const edge = await page.textContent('.pro-page');
-  assert(edge.includes('可查到 2099 年 12 月') && !edge.includes('连不上'), '2099-12 起看 3 个月：截到 2099-12，提示可查范围，不说连不上');
+  assert(edge.includes('可查到2099年12月') && !edge.includes('连不上'), '2099-12 起看 3 个月：截到 2099-12，提示可查范围，不说连不上');
   assert(errors.length === 0, '页面无脚本错误 ' + errors.join(' | '));
   await browser.close();
 })().catch((e) => { console.error(e.message || e); process.exit(1); });

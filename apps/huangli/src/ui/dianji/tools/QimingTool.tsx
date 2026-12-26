@@ -11,9 +11,9 @@ import { localRegion } from '../../../domain/products';
 import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
-import { tidy, toldAs } from '../../tidy';
+import { Bits, tidy, toldAs } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
-import { SetPick, cnDate, inRange, qmTables } from '../toolBase';
+import { cnDate, bornSum, SetPick, inRange, qmTables } from '../toolBase';
 import './Qiming.css';
 import { DateBox } from '../../DateBox';
 
@@ -396,7 +396,7 @@ export default function QimingTool() {
           {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
           {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{tidy(yueLine([...rf.xing, ...p.ming], p.mark.split(' ')))}</p>}
           {p.jin && <p className="dj-lead">{tidy(["读音和知名人物「", p.jin, "」相同或相近，叫起来容易被联想到。"])}</p>}
-          <p className="qm-yi">{tidy([...p.ming].map((c, k) => `${zs[k]}：${data.ziyi[c] ?? ''}`).join('；'))}{(lean || byZi.length + byGe.length > 0) && <>{' '}<span className="qm-tags">{lean && <Tag tone="ping">{lean}</Tag>}{byZi.map((x) => <Tag key={x} tone="ji">{x}</Tag>)}{byGe.length > 0 && <Tag tone="ping">{`笔画补${byGe.join('、')}`}</Tag>}</span></>}</p>
+          <p className="qm-yi"><Bits>{[...p.ming].map((c, k) => `${zs[k]}：${data.ziyi[c] ?? ''}`).join('；')}</Bits>{(lean || byZi.length + byGe.length > 0) && <>{' '}<span className="qm-tags">{lean && <Tag tone="ping">{lean}</Tag>}{byZi.map((x) => <Tag key={x} tone="ji">{x}</Tag>)}{byGe.length > 0 && <Tag tone="ping">{`笔画补${byGe.join('、')}`}</Tag>}</span></>}</p>
           {isFav(name) && <p className="qm-go no-print"><button type="button" onClick={() => document.getElementById('qm-fav')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>已收藏 {fav.length} 个，去比较</button></p>}
         </>
       );
@@ -443,7 +443,7 @@ export default function QimingTool() {
     const sxParts = sxr ? shengxiaoParts(sxr, data.sx.b095, data.sx.b094) : [];
     const queSay = partial ? '出生年月日里没有' : '缺';
     // fix16 E-14：「我家」有孩子的生日、这次没带入的，提醒一句
-    const kidTodo = !rf.date && jia.kids?.some((k) => k.birth) ? [<>还没用{jia.kids.filter((k) => k.birth).map((k) => k.name).join('、')}的生日：点上面「用{jia.kids.find((k) => k.birth)!.name}的生日」，会按出生日期{jia.kids.some((k) => k.birth && k.sex) ? '、按男孩女孩' : ''}配名字。</>] : !rf.date ? [tidy(hasMing ? '填上出生日期再看，能看这个名字补不补五行。' : '填上出生日期再看，能补五行的名字会排在前面。')] : [];
+    const kidTodo = !rf.date && jia.kids?.some((k) => k.birth) ? [<>还没用{jia.kids.filter((k) => k.birth).map((k) => k.name).join('、')}的生日：点上面「用{jia.kids.find((k) => k.birth)!.name}的生日」，会按出生日期{jia.kids.some((k) => k.birth && k.sex) ? '、按男孩女孩' : ''}配名字。</>] : !rf.date ? hasMing && missing.length ? [] /* 字库没有的字，填了生日也看不了五行 */ : [tidy(hasMing ? '填上出生日期再看，能看这个名字补不补五行。' : '填上出生日期再看，能补五行的名字会排在前面。')] : [];
     const wxRow: [ReactNode, ReactNode] | null = bazi && [
       '五行',
       que.length
@@ -522,9 +522,9 @@ export default function QimingTool() {
                       ) : fanOf(c, e)}
                     </span>
                   )}
-                  {e && <span>{strokes[i]} 画</span>}
+                  {e ? <span>{strokes[i]} 画</span> : <span>{tidy('字库里没有这个字的笔画')}</span>}
                   {e && wx && <span>五行属{wx}</span>}
-                  {i >= fu && yi && <span className="qm-yi">{tidy(yi)}</span> /* 设计复审 g4：查不到字义不再印「字义请查字典」占位 */}
+                  {i >= fu && yi && <span className="qm-yi"><Bits>{yi}</Bits></span> /* 设计复审 g4：查不到字义不再印「字义请查字典」占位 */}
                 </li>
               );
             })}
@@ -736,11 +736,11 @@ export default function QimingTool() {
         busy={busy}
         busyLabel={ready ? undefined : '正在取字…'}
         stale={stale}
-        sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.date && `${cnDate(ran.form.date)}生`].filter(Boolean).join('，'))}
+        sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.date && (ran.form.date > nowParts().date ? `预产期${cnDate(ran.form.date)}` : bornSum(ran.form.date, ran.form.time))].filter(Boolean).join('，'))}
         note={keptParts().includes('home') ? '只在这台设备上计算。收藏的名字，你的账号里也有一份。' : '只在这台设备上计算，姓名和生日都不上传。'}
       >
         <Bad at={at('xing')}><label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label></Bad>
-        <Bad at={at('ming')}><label>名（选填）<Hint>想帮着起名的空着；看已有的名字才填。</Hint><input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label></Bad>
+        <Bad at={at('ming')}><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label></Bad>
         <div className="dj-2col pro-wide">
         <Bad at={at('gender')}><label>男孩还是女孩
           <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>

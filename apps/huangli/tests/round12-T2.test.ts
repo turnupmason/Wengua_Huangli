@@ -21,7 +21,7 @@ const day = (d: string) => `${Number(d.slice(8))}日`;
 describe('L02-D：哪天理发只有一个答案', () => {
   it('最近一天和更好的一天写在一起', () => {
     const xs = [['2027-01-22', '凶'], ['2027-01-23', '次吉'], ['2027-01-25', '平'], ['2027-01-26', '上吉']].map(([d, tier]) => ({ d, tier }));
-    expect(nearSay(nearBest(xs)!, day)).toBe('最近 23日，更好的 26日');
+    expect(nearSay(nearBest(xs)!, day)).toBe('最近23日，更好的26日');
     expect(nearSay(nearBest(xs.slice(2))!, day)).toBe('26日');
     expect(nearBest([{ d: '2026-12-27', tier: '上吉' }, { d: '2026-12-28', tier: '次吉' }, { d: '2026-12-30', tier: '上吉' }])).toEqual({ d: '2026-12-27', t: '上吉' }); // 最近那天已是最好的，不另给
     expect(nearBest([{ d: '2027-01-05', tier: '上吉', none: true }])).toBeNull();
@@ -140,7 +140,7 @@ describe('一处一句', () => {
 describe('宿曜页和今日页同一句', () => {
   it('刚剪过、已定了哪天的，吉利的日子也不说宜理发', () => {
     const f = leafAnswer('2027-01-11');
-    expect(dayLead(f)).toMatch(/日子吉利，[^；。]*理发/);
+    expect(dayLead(f)).toMatch(/平常事吉利，[^；。]*理发/);
     expect(dayLead(f, { home: { days: [], done: (l) => l === '理发' } })).not.toMatch(/理发/);
   });
 });

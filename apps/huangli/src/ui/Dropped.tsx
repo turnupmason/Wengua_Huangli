@@ -23,7 +23,7 @@ export function Dropped({ x, today, again }: { x: Gone; today: string; again: ()
   useEffect(() => { if (no) said.current?.focus({ preventScroll: true }); }, [no]); // 按的那颗没了，读屏停到这一句
   return (
     <>
-      <h3>{tidyUser(`${x.name} ${dayOf(x.date, today)} 取消了`)}</h3>
+      <h3>{tidyUser(`${x.name} ${dayOf(x.date, today)}取消了`)}</h3>
       {x.cal && <p>{tidy('手机日历里那条还会响，记得删掉。')}</p>}
       <div className="next-thing">
         {no ? <><p role="status" tabIndex={-1} ref={said}>好，收起来了。</p>{go && <p><a href={go[1]}>{withGo(go[0])}</a></p>}</> : <>

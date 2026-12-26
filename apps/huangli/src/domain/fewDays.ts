@@ -44,5 +44,5 @@ export function fewCompare(say: string, list: Day[], first: string, sel: string,
   const day = `${mdOf(best.date)}（${weekOf(best.date)}）`, bad = /凶/.test(tierOf(best)), shared = bad ? sharedSpan(list) : '';
   const other = list.find((d) => d.date === (sel && sel !== best.date ? sel : first)), vs = other && other !== best && tierOf(other) === tierOf(best) ? versus(best, other, other.date === sel ? '这天' : undefined) : '';
   const tail = vs || why;
-  return `${bad ? `${say}${shared && !lead.includes(shared.slice(0, 8)) ? '都不在新娘的大利月里，' : ''}都不算好，非办不可的，${day}相对轻一点（${tierOf(best)}）` : `${say}里相对好的是 ${day}，${tierOf(best)}`}${tail ? `：${tail}` : ''}。`;
+  return `${bad ? `${say}${shared && !lead.includes(shared.slice(0, 8)) ? '都不在新娘的大利月里，' : ''}都不算好，非办不可的，${day}相对轻一点（${tierOf(best)}）` : `${say}里相对好的是${day}，${tierOf(best)}`}${tail ? `：${tail}` : ''}。`;
 }

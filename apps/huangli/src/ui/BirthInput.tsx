@@ -46,7 +46,7 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
     const d = month && next.d <= month.n ? next.d : 0;
     setYear(raw);
     setL({ y: next.y, m, d });
-    let error = !next.y ? `请填写 1901 到 ${lastYear} 年之间的四位年份`
+    let error = !next.y ? `请填写1901到${lastYear}年之间的四位年份`
       : !m ? (next.m ? '这一年没有这个闰月，请重新选择月、日' : '请选择农历月和日')
       : !d ? (next.d ? '这个月没有三十，请重新选择日期' : '请选择农历日') : '';
     let iso = '';
@@ -114,7 +114,7 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
             {Array.from({ length: dayCount }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{DAY_CN(d)}</option>)}
           </select>
           {/* 和公历时「即……」那一行同高，切换公历／农历时下面的框不跳 */}
-          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是 ${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日${bd === '农历' ? '，每年按农历提醒' : ''}` : '\u00a0')}</small>
+          <small className="alm-jia-small alm-zhdate" id={zid} role="status">{problem || tidy(value && !!l.y ? `换成公历是${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8))}日${bd === '农历' ? '，每年按农历提醒' : ''}` : '\u00a0')}</small>
         </div>
       ) : (
         <>
@@ -165,7 +165,7 @@ export function BirthPlace({ who, time, tz, date, onTz, again }: { who: string; 
         {TZ_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       {/* 第五轮 B-41：换算后直接说属什么。选了海外的，这一行固定占位，填时刻时下面的框不跳；在国内的不留空行 */}
-      {(tz || lackSay) && <small className="alm-jia-small alm-zhdate">{tidy(tz && bd && bt ? <>换成北京时间是 {Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animalOf(yearGz(bd, bt)!)}` : ''}</> : lackSay || '\u00a0' /* 复审 g4-36 */)}</small>}
+      {(tz || lackSay) && <small className="alm-jia-small alm-zhdate">{tidy(tz && bd && bt ? <>换成北京时间是{Number(bd.slice(5, 7))}月{Number(bd.slice(8))}日 {bt}{yearGz(bd, bt) ? `，属${animalOf(yearGz(bd, bt)!)}` : ''}</> : lackSay || '\u00a0' /* 复审 g4-36 */)}</small>}
     </label>
   );
 }

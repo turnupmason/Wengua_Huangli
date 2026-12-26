@@ -50,9 +50,9 @@ export async function leftDaysIn(from: string, to: string, item: OftenItem, ok: 
 const day = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 选日子页上那一句：前后各是哪天，中间只剩一两天的只写到「只有」，一天也没有的说改哪件。days 没数的（还在问、太长）不说几天。 */
 export function orderSay({ lo, hi }: Order, days?: string[] | null): string {
-  if (!hi) return lo ? (lo.x.event === 'zhuangxiu' && lo.from > plus(lo.x.date, 1) ? `${inShop(lo.x.name)} ${day(lo.x.date)}开工，从弄完的 ${day(lo.from)}列起。` : `${inShop(lo.x.name)}定在 ${day(lo.x.date)}，从 ${day(lo.from)}列起。`) : '';
+  if (!hi) return lo ? (lo.x.event === 'zhuangxiu' && lo.from > plus(lo.x.date, 1) ? `${inShop(lo.x.name)} ${day(lo.x.date)}开工，从弄完的${day(lo.from)}列起。` : `${inShop(lo.x.name)}定在${day(lo.x.date)}，从${day(lo.from)}列起。`) : '';
   const at = `${day(hi.x.date)}${inShop(hi.x.name)}`;
   if (days && !days.length) return `${at}，那以前没有能办的日子了。`;
   if (days && days.length < 4) return `${at}前只有 `; // 哪几天接在后面，点得开
-  return lo ? `${inShop(lo.x.name)} ${day(lo.x.date)}、${inShop(hi.x.name)} ${day(hi.x.date)}都定了，这里只给中间的。` : `${inShop(hi.x.name)}定在 ${day(hi.x.date)}，这里只给那以前的。`;
+  return lo ? `${inShop(lo.x.name)} ${day(lo.x.date)}、${inShop(hi.x.name)} ${day(hi.x.date)}都定了，这里只给中间的。` : `${inShop(hi.x.name)}定在${day(hi.x.date)}，这里只给那以前的。`;
 }

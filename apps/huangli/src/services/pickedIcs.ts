@@ -23,6 +23,7 @@ import { pickDefaults } from './pickArgs';
 import { readAsk } from './homeLine';
 import { readRemind } from './remindStore';
 import { hourSay } from './homePlan';
+import { badLines } from './pickedCheck';
 import { comingDates, daysTo, toldAt, type Coming } from './picked';
 
 /**
@@ -52,8 +53,11 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   const today = nowClock().day;
   const ahead = aheadOf(name, event, daysTo(date, today));
   const day: IcsDay = { title: name, date, url: event ? calUrl(event, date, name) : `${shareBase()}${hash}${/[?&]d=/.test(hash) ? '&from=cal' : ''}`, ...(ahead.length ? { ahead } : {}), ...(event === 'kaoshi' ? { eve: true as const, uid: uidOf({ title: /面试/.test(name) ? '面试' : '考试', date }) } : {}) /* 编号不跟着科目变：写上哪一门再放一次，是换掉那条，不多一条 */, then: thenOf({ name, date, event }) };
+  // 对他家算凶的，备注头一句照实说（和「我的」同一句）；点开就能换
+  const bad = (await badLines([{ name, date, event } as Coming]).catch(() => undefined))?.get(`${event}|${date}`);
   // 备注里除了网址，写一句用得上的：日子改不了的写要带什么，能改的写还有哪天也行
   if (event && !ZANG_EV.has(event) && !ZUOQI_LABELS.includes(name) && !isSang(EVENT_LIST.find((x) => x.id === event)!.label)) day.note = goAnyway(event, '', name) ? prepOf(name, event)?.eve[0] : name === '领证' ? undefined : await import('./goodDays').then((m) => m.calNote(event, name, date)).catch(() => '') || undefined;
+  if (bad) day.note = [`${bad}，要换的点开挑一天`, day.note].filter(Boolean).join('。\n');
   // 响了要知道做什么：把要备的写进备注（r34-B）
   const p = prepOf(name, event), left = daysTo(date, today), list = p && !ZANG_EV.has(event as never) ? [...(left > 14 ? p.far ?? [] : []), ...p.week] : [];
   if (list.length) day.note = [day.note, `先备好：${list.join('；')}`].filter(Boolean).join('。\n');

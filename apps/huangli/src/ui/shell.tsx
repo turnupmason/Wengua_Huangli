@@ -96,7 +96,6 @@ export function useNetOnce(error: unknown, rank: number): boolean {
   }
   return !first || first === force;
 }
-/** 免费用户看到的锁：说明会员能看什么。 */
 /** 会员锁。不给 action 时按钮写「免费试 7 天」（joinLabel），打开账号页（未登录先登录）。 */
 export function AlmanacLock({ title, text, action = { label: joinLabel(title), onClick: () => openAccount('join') }, children }: { title: string; text: string; action?: { label: string; onClick: () => void }; children?: ReactNode }) {
   const native = hasNativeBridge(); // App 里商店自己显示当地价，不写「约合」；试用照苹果的规矩说（D-0047 第 80 条）
@@ -123,6 +122,10 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
       {action && <button type="button" onClick={action.onClick}>{cutNw(action.label) /* 「免费试 7 天，定稿打印」大字号时只在逗号后折 */}</button>}
     </div>
   );
+}
+/** 页面里锁着的一块，处处一个样：一句话（锁的是什么、免费看得到什么）＋同一颗钮；价钱、怎么扣款点进去看。整张价钱卡只留给选日子的折叠、出日课的定稿。 */
+export function LockLine({ say, about }: { say: string; /** 哪件事：丧事不说「免费试」 */ about?: string }) {
+  return <p className="alm-why-note">{tidy(say)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>{joinLabel(about)}</button></p>;
 }
 const zones = cityZones();
 export function ZoneSelect() {

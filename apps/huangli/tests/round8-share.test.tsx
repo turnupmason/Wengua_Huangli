@@ -81,7 +81,7 @@ describe('S2、T1 分享升降一句：不逐级报等级，和落地页同一�
 });
 
 describe('S3 分享理由与详情说法一致', () => {
-  it('① 求医 12/31（2000 年生）：不写「月忌日……古书说诸事不宜」', () => {
+  it('① 求医 12/31（2000年生）：不写「月忌日……古书说诸事不宜」', () => {
     const t = shareText(opts('qiuyi', '2026-12-31', undefined, { gz: '庚辰' }, { jiaWord: '阿杰', single: true }));
     expect(t).not.toMatch(/月忌日|诸事不宜/);
   });
@@ -136,7 +136,7 @@ describe('S4、S5 今日分享、称呼', () => {
 });
 
 describe('S6、S7 条数、图上的说法、免费预告', () => {
-  it('S6① 签约 12/18（2000 年生）：分享「另有 N 条旧俗讲究」和详情折叠同一认法', () => {
+  it('S6① 签约 12/18（2000年生）：分享「另有 N 条旧俗讲究」和详情折叠同一认法', () => {
     const o = opts('qiyue', '2026-12-18', undefined, { gz: '庚辰' }, { jiaWord: '阿杰', single: true, fam: '阿杰' });
     const n = Number(/另有 (\d+) 条旧俗讲究/.exec(shareText(o))?.[1] ?? 0);
     const detail = detailCautions(o.judged, 'qiyue').map((c) => c.text).filter((t) => !/时辰不要选\S时，否则/.test(t)).filter(isOldTip).length;
@@ -181,7 +181,7 @@ describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
   it('S12 做七排期开头就说能改；解梦用过说「明天再来」（D-0038 第 1、3 条改了说法）', () => {
     localStorage.clear();
     expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');
-    expect(trialNote('xiaoliuren', true, true)).toMatch(/^今天的已用，明天再来。/);
+    expect(trialNote('xiaoliuren', true, true)).toMatch(/^今天免费的一次用过了，明天再来。/);
   });
   it('S14① F38 免费填了我家：今日页也说一句「按你另算」（只列名）', () => {
     expect(src('ui/AlmanacLeaf.tsx')).toContain('第八轮 F38（创始人选 a）'); // 今日页组 D 同条已做，合并时用那一份
@@ -360,7 +360,7 @@ describe('今日页两处（组 D 转来）', () => {
 describe('F04 落地页：规则更新过（组件）', () => {
   it('会员打开 1.40.0 以前的链接，等级对不上：说规则更新过，这天怎么变的只在结论旁说一次', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '爸妈家', birth: '1962-03-15', nvBirth: '1964-08-20', shan: '酉' }] }));
-    vi.stubGlobal('fetch', vi.fn((u: string) => (String(u).includes('/verify') ? Promise.resolve(new Response(JSON.stringify({ ok: true, ruleChanged: true, change: { at: '2026-12-19', from: '凶', to: '平', why: ['x'], say: '这天在 2026 年 12 月黄历更新后从「凶」改成「平」' } }), { headers: { 'content-type': 'application/json' } })) : new Promise(() => {}))));
+    vi.stubGlobal('fetch', vi.fn((u: string) => (String(u).includes('/verify') ? Promise.resolve(new Response(JSON.stringify({ ok: true, ruleChanged: true, change: { at: '2026-12-19', from: '凶', to: '平', why: ['x'], say: '这天在 2026年12月黄历更新后从「凶」改成「平」' } }), { headers: { 'content-type': 'application/json' } })) : new Promise(() => {}))));
     history.replaceState(null, '', '#/pick?e=banjia&m=2027-01&d=2027-01-15&v=%E5%87%B6&s=abc');
     render(<StrictMode><PickView entitlement="free" onRetryEntitlement={() => {}} initial={route({ event: 'banjia', month: '2027-01', date: '2027-01-15' })} onRoute={vi.fn()} /></StrictMode>);
     expect(await screen.findByText(whole(/这是分享的人那边算好的结论/))).toBeTruthy();

@@ -244,7 +244,7 @@ describe('32h 人在国外的，下次给家里打电话', () => {
     expect([callNext('2027-01-06')!].map((x) => [x.who, callWhen(x), callSay(x)])).toEqual([['家里', '2月5日（周五）早上 8 点', '2月5日是除夕。那时国内正好零点，一起跨年。拜个年，问问年夜饭做了几道菜。']]);
     go('America/Los_Angeles', '2027-03-01T10:00:00', MOM);
     const x = callNext('2027-03-01')!;
-    expect([x.who, callWhen(x), callSay(x)]).toEqual(['妈妈', '4月13日（周二）下午 5 点以后', '那时国内是 4月14日早上 8 点，妈妈的农历生日。说句生日快乐，问问长寿面吃了没。']);
+    expect([x.who, callWhen(x), callSay(x)]).toEqual(['妈妈', '4月13日（周二）下午 5 点以后', '那时国内是4月14日早上 8 点，妈妈的农历生日。说句生日快乐，问问长寿面吃了没。']);
     expect(callIcs(x)).toMatchObject({ title: '给妈妈打电话：农历生日', date: '2027-04-13', at: [17, 18] });
     expect(icsCalendar([callIcs(x)])).toMatch(/DTSTART:20270413T170000[\s\S]*TRIGGER:PT0S/); // 到点响，不提前
     // 首页倒数：生日那条换成打电话，不两条都列；打完了，生日当天还是说生日
@@ -266,7 +266,7 @@ describe('32h 人在国外的，下次给家里打电话', () => {
     fireEvent.change(document.querySelector('input[type=date]')!, { target: { value: '2027-01-12' } });
     fireEvent.click(screen.getByText('记下'));
     expect(text()).toMatch(/记下了，面试出结果 1月12日/);
-    expect(text()).toMatch(/除夕是 2月5日（周五）。国内零点，是这边除夕早上 8 点。给家里打个电话？到时提醒我/);
+    expect(text()).toMatch(/除夕是2月5日（周五）。国内零点，是这边除夕早上 8 点。给家里打个电话？到时提醒我/);
     cleanup();
     go('Asia/Shanghai', '2027-01-06T10:05:00', ls);
     page();

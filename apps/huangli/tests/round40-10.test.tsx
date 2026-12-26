@@ -146,8 +146,8 @@ describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
   const T = () => at('Asia/Shanghai', '2027-01-05T19:20:00+08:00');
   it('停在这件事最上面：取消了、日历那条要自己删、不借了还是换个日子；不摆价钱，不往外推日子', async () => {
     T();
-    const p = await see(H, { ...o, tag: '取消', act: then() }), k = p.face.indexOf('借出钱款 2月20日 取消了');
-    expect(p.face.slice(k, k + 5)).toEqual(['借出钱款 2月20日 取消了', '手机日历里那条还会响，记得删掉。', '不借了，还是换个日子？', '换个日子', '不借了']);
+    const p = await see(H, { ...o, tag: '取消', act: then() }), k = p.face.indexOf('借出钱款 2月20日取消了');
+    expect(p.face.slice(k, k + 5)).toEqual(['借出钱款 2月20日取消了', '手机日历里那条还会响，记得删掉。', '不借了，还是换个日子？', '换个日子', '不借了']);
     expect(p.txt).not.toMatch(/会员多看什么|免费试 7 天|天好日子|去看 ›/);
   }, 90000);
   it('「不借了」给一样对得上的：年前红包、随礼', async () => {
@@ -182,7 +182,7 @@ describe('8 换日子只荐一天，几处同一天（r12d-2）；换一天那�
   it('婚礼 5月24日换一天：免费、会员都只荐 5月21日；原来那天不算在「还有几天」里', async () => {
     US();
     const [a, b] = [await swap('jiaqu', '2027-05-24', daniel, false), await swap('jiaqu', '2027-05-24', daniel, true)];
-    expect(a.face.join('\n')).toMatch(/婚礼还定在 2027年5月24日（周一）[\s\S]*2027年5月还有 3 天好日子[\s\S]*5月最好的一天/);
+    expect(a.face.join('\n')).toMatch(/婚礼还定在2027年5月24日（周一）[\s\S]*2027年5月还有 3 天好日子[\s\S]*5月最好的一天/);
     expect([lead(a), lead(b)]).toEqual(['5月21日', '5月21日']);
     for (const p of [a, b]) expect(p.txt).not.toMatch(/更好的一天，|去看 ›|也是次吉，比定的/);
   }, 90000);

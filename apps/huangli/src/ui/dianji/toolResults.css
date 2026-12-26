@@ -75,6 +75,7 @@
 .pro-card.is-shut > :not(.dj-sum, .alm-state) { display: none; }
 .dj-sum span:not(.alm-nw, .alm-nw *) { text-wrap: balance; } /* 不拆的词除外：text-wrap 会把它的不折行一起冲掉（「过｜世」） */ /* 折成两行的，不剩「考试」两个字单独一行（06j-P2） */
 .dj-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+.dj-sum > span { padding-block: 10px; } /* 折成两三行的，上下留白和一行的一样 */
 .app .dj-sum > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; text-align: end; }
 .dj-tool .pro-card > h2:focus { outline: none; }
 /* 「结果里的词」：词和它的说明挨着，词和词之间拉开 */
@@ -133,7 +134,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div > span { display: gri
 html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8px; }
 .dj-share button:only-child { grid-column: 1 / -1; }
 /* 超大字号的窄屏：结论大字小一号，两行放得下 */
-@media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: var(--fs-xl); } html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
+@media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: var(--fs-lg); } /* 超大字：大节那一档会折成四行 */ html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
 /* 电脑上：推算页一栏居中（表单、结论、平面图同宽对齐，不靠左留一大片空） */
 /* 设计复审 g4-13：外框和推算首页同宽（980px），从首页点进来 H1 左缘不再横跳；内容仍是一栏 46rem，靠左 */
 .app .dj-page.dj-toolpage { max-width: 46rem; margin-inline: auto; } /* 审图 2026-12-21：电脑上内容只占 980 宽版心的左边 46rem，右边空一大块；版心就是 46rem、居中 */
@@ -154,8 +155,9 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .app .dj-plan9-grid > .dj-plan9-c > span .dj-t2 { display: inline-block; margin-top: 4px; }
 /* 推算「展开」里的名目表：名目列按最长的名目定宽（最多 6 个半字宽，右边才放得下整句），「芒神衣、腰带」不再折两行 */
 .app .dj-result .dj-intro { grid-template-columns: fit-content(6.5em) minmax(0, 1fr); }
+.app .dj-result .dj-intro.is-wide { grid-template-columns: fit-content(8em) minmax(0, 1fr); } /* 「芒神罨耳（护耳）」一行 */
 .app .dj-result .dj-intro dt { min-width: 4em; }
-@media (max-width: 360px) { html[data-fs='3'] .app .dj-result .dj-intro { grid-template-columns: minmax(0, 1fr); gap: 2px; } html[data-fs='3'] .app .dj-result .dj-intro dd + dt { margin-top: 8px; } }
+@media (max-width: 520px) { .app .dj-result .dj-intro { row-gap: 12px; } .app .dj-result .dj-intro dd { margin: 0; } html[data-fs='3'] .app .dj-result .dj-intro { grid-template-columns: minmax(0, 1fr); row-gap: 2px; } html[data-fs='3'] .app .dj-result .dj-intro dd + dt { margin-top: 12px; } } /* 超大字：名目放正文上面 */
 
 .app .dj-result[hidden] { display: none; }
 /* 解梦《梦林玄解》：原文与白话（2026-12-18） */
@@ -178,7 +180,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 @media (max-width: 520px) { .app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 1fr; row-gap: 0; } .app .dj-result .dj-book-lines .dj-intro dd { margin: 0; } .app .dj-result .dj-book-lines .dj-intro dd + dt { margin-top: 12px; } }
 /* 左名右文的单子（春牛怎么推的）：名和文同一条线，原来名低半行 */
 .app .dj-result .dj-more2-body > .dj-intro { align-items: baseline; }
-.app .dj-result .dj-more2-body > .dj-intro dd + dt { margin-top: 0; }
+@media (min-width: 521px) { .app .dj-result .dj-more2-body > .dj-intro dd + dt { margin-top: 0; } }
+@media (max-width: 520px) { html:not([data-fs='3']) .app .dj-result .dj-more2-body > .dj-intro dd + dt { margin-top: 0; } }
 /* 推算 B11：格子里再折叠的一段（「占辞」「应验之说」），点开标题和左边标签同一行高，不往下掉 */
 .app .dj-book-lines dd > details.dj-about { margin-top: 0; }
 /* 看着还是一行高，能按的地方留足 44：多出来的上下各收回去，不把下面顶开 */
@@ -186,6 +189,17 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 推算 B5：春牛三书对照表，「苎麻绳」「三尺六寸」「立春日干」这类短词不在中间折开（放不下时表格横滑） */
 .dj-niu td { word-break: keep-all; }
 .dj-niu td .dj-cell-src { white-space: nowrap; }
+/* 手机超大字：四栏放不下，每个部位一段，三部书上下排（报告 C） */
+@media (max-width: 520px) {
+  html[data-fs='3'] .dj-niu thead { display: none; }
+  html[data-fs='3'] .dj-niu :is(table, tbody) { display: block; }
+  html[data-fs='3'] .dj-niu tr { display: grid; gap: 4px; padding: 10px 12px; }
+  html[data-fs='3'] .dj-niu tr + tr { border-top: 1px solid var(--rule); }
+  html[data-fs='3'] .app .dj-niu td { display: block; position: relative; padding: 0; border: 0; background: none; }
+  html[data-fs='3'] .app .dj-niu td[data-l] { padding-left: 4em; }
+  html[data-fs='3'] .app .dj-niu td .dj-cell-src { display: inline; margin-left: 0.5em; }
+  html[data-fs='3'] .dj-niu td[data-l]::before { content: attr(data-l); position: absolute; left: 0; color: var(--mo-3); }
+}
 /* 合婚表单（推算 B2）：「家里长辈的情况」和别的折叠标题一样加粗；三个复选框间距一样 */
 .app .dj-tool .alm-elders > summary { font-weight: 600; }
 .app .dj-tool .alm-elders > label + label { margin-top: 16px; }
@@ -271,7 +285,7 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 @media (max-width: 374px) { html:is([data-fs='1'], [data-fs='2']) .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):not(:has(> button:nth-child(4))) { grid-template-columns: minmax(0, 1fr); } }
 /* 第十轮 p25-2：小六壬「我的占问」 */
 .app .xl-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); }
-.app .xl-when .zh-in { width: calc(8.4em + 54px); } /* 真 iPhone 的日期框没填时自己没有宽度，格子会缩成一小条，占位字露在外面 */
+.app .xl-when .zh-in { flex: 1 1 calc(8.4em + 54px); max-width: 22em; } /* 真 iPhone 的日期框没填时自己没有宽度，格子会缩成一小条，占位字露在外面 */
 .app .xl-when input { box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .app .xl-asks > .dj-basis { margin: 0 0 12px; } /* 句子里的下划线不贴着下面那条横线（L01h） */
 .app .xl-asks ul { list-style: none; margin: 0; padding: 0; }

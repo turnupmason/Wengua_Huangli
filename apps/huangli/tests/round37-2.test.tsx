@@ -231,7 +231,7 @@ describe('分享、复制的文字和页面同一句', () => {
     const x = await copy();
     expect(x[1]).toBe(head());
     expect(x.slice(2, 5)).toEqual(['北偏西：少动', '正北：别动', '北偏东：少动']);
-    expect(x).toContain('看的是2026年12月7日到2027年1月4日');
+    expect(x).toContain('看的是2026年2月4日到2027年2月3日');
     expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => /动，就没有这些忌/.test(l))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
     clean(x);
   });
@@ -378,11 +378,11 @@ describe('修房动土方位、大门与水路', () => {
     expect(t).toMatch(/《永宁通书》：巡山罗睺在[^。]+。(这一条和你要动的方位有关。)?这一格《鳌头通书》《永吉通书》都作「辛」，《永宁通书》印作「申」，照录，不作准。/);
     expect(t).toMatch(/《鳌头通书》《永吉通书》：巡山罗睺在/); // 那两部的「辛」照常列
   });
-  it('只有一个方向要留意时，说「这一方」', () => {
+  it('只有一个方向要留意时，说「东边」（原「留意东这一方」，iPhone 标-27）', () => {
     jia({ shan: '乙' });
     render(<Tools id="menshui" />);
     click('看方位');
-    expect(result()).toContain('留意东这一方有没有路或河直冲');
+    expect(result()).toContain('留意东边有没有路或河直冲');
     expect(result()).toContain('西北：别开门');
   });
 });

@@ -27,13 +27,14 @@ describe('定过稿再打开', () => {
 });
 
 describe('定稿后还看得见先后反了', () => {
-  it('入宅定在装修开工前：清单上带等级、标「先后反了」；安床离婚期远不算反', async () => {
+  it('入宅定在装修开工前：卡片上带等级、标「先后反了」；安床离婚期远不算反', async () => {
     const d = (date: string, hour: string) => ({ date, hour });
     const z = base('zhuangxiu', ['dongtu', 'anmen', 'anzao', 'banjia', 'anchuang'], { months: 6, shan: { shan: '乾', jian: '' }, zhuBirth: '1988-02-04', nvBirth: '1990-11-20', choices: { dongtu: d('2027-01-14', '辰时'), anmen: d('2027-02-23', '酉时'), anzao: d('2027-03-06', '辰时'), banjia: d('2027-01-10', '辰时'), anchuang: d('2027-03-27', '午时') } });
     const p = await open(z, '反了定稿', true, SURE, tap(/^定稿$/));
-    const row = [...p.el.querySelectorAll('.pro-stages .pro-summary button')].map(flat);
-    expect(row.find((x) => /^入宅/.test(x))).toMatch(/2027年1月10日.*(吉|平|凶).*先后反了/);
-    expect(row.find((x) => /装修开工/.test(x))).not.toContain('先后反了');
+    const card = (id: string) => flat(p.el.querySelector(`#pro-item-${id}`));
+    expect(card('banjia')).toMatch(/2027年1月10日.*(吉|平|凶).*先后反了/);
+    expect(card('dongtu')).toContain('2027年1月14日');
+    expect(card('dongtu')).not.toContain('先后反了');
     const h = base('marriage', ['nacai', 'anchuang', 'jiaqu'], { from: '2027-01', months: 6, couple: { bride: '子', groom: '戌', groomGz: '戊戌', brideGz: '庚子' }, choices: { nacai: d('2026-12-30', '巳时'), anchuang: d('2027-01-14', '戌时'), jiaqu: { date: '2027-01-23' } } });
     const q = await open(h, '婚嫁定稿', true, SURE, tap(/^定稿$/));
     expect(flat(q.el.querySelector('#pro-item-anchuang'))).not.toContain('先后反了');

@@ -112,7 +112,7 @@ export function PrepList({ name, event, date, today, brief, onTick, back, lost }
   // 连着两段都过了时候的，合成一个「尽快办」，不写两遍
   const far = n > 7 ? stagesOf(p).slice(0, -2).map(late).reduce<(readonly [string, readonly string[]])[]>((a, [h, xs]) => (a.at(-1)?.[0] === h ? [...a.slice(0, -1), [h, [...a.at(-1)![1], ...xs]]] : [...a, [h, xs]]), []) : [];
   return (
-    <>{!brief && redo && <p role="status">{tidy(`从 ${dayOf(redo[0], today)} 改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
+    <>{!brief && redo && <p role="status">{tidy(`从${dayOf(redo[0], today)}改过来的：和人家约过日子的 ${redo[1].length} 样先去了勾，按新日子对好再勾上。别的照旧。`)}</p>}
     {got.length > 0 && <><Lines s={sentSay(got, by, me)} /><div className="home-acts"><button type="button" onClick={() => { put([...done, ...got]); found(); }}>我这边也勾上</button></div></>}
     {drop.length > 0 && <><Lines s={whoOff(drop, (t) => sentBy(t, 'off'), me)} /><div className="home-acts"><button type="button" onClick={() => answer(true)}>我这边也取消</button><button type="button" className="is-quiet" onClick={() => answer(false)}>还留着</button></div></>}
     {pair && !wait /* 刚发来的先合上，再说还差哪样（r12k-3） */ && <p className="next-sent">{tidy(gone ? `勾过的不在这里，点开聊天里最近那条单子就回来。${mine.length ? `这里勾好了 ${mine.length} 样。` : ''}` : `两个人一起勾，TA 点开就合到一起：${mine.length ? `勾好 ${mine.length} 样，` : ''}${rest}。`)}</p>}
@@ -154,11 +154,11 @@ const backPlan = (p: Prep, date: string, today: string) => stagesOf(p).map(([h, 
 export function HoldPlan({ holds, today, fix }: { holds: Held[]; today: string; fix: (x: Held) => void }) {
   const x = holds[0], p = prepOf(x.name, x.event);
   if (!p) return null;
-  const words = () => { const done = ticked(x); return [`${x.name}要是定 ${when(x.date, today)}，这样倒着排：`, ...backPlan(p, x.date, today).flatMap(([h, xs]) => ((left) => (left.length ? [`${h}：${left.join('；')}`] : []))(xs.filter((t) => !done.includes(t)))), done.length ? '办好的没有列。' : '', `${shareBase()}${x.hash}&sh=1`].filter(Boolean).join('\n'); };
+  const words = () => { const done = ticked(x); return [`${x.name}要是定${when(x.date, today)}，这样倒着排：`, ...backPlan(p, x.date, today).flatMap(([h, xs]) => ((left) => (left.length ? [`${h}：${left.join('；')}`] : []))(xs.filter((t) => !done.includes(t)))), done.length ? '办好的没有列。' : '', `${shareBase()}${x.hash}&sh=1`].filter(Boolean).join('\n'); };
   return (
     <>
       <h3>{tidyUser(`${x.name}要是定`)} <span className="alm-nw">{when(x.date, today)}</span>{tidy('，这样倒着排')}</h3>
-      <p>{tidy(`还没定，先放着。还有 ${daysTo(x.date, today)} 天。`)}{holds.slice(1).map((v) => <a key={v.date} className="dj-inline" href={v.hash}>{withGo(`换成看 ${dayOf(v.date, today)}`)}</a>)}</p>
+      <p>{tidy(`还没定，先放着。还有 ${daysTo(x.date, today)} 天。`)}{holds.slice(1).map((v) => <a key={v.date} className="dj-inline" href={v.hash}>{withGo(`换成看${dayOf(v.date, today)}`)}</a>)}</p>
       <div className="next-thing">
         <PrepList back name={x.name} event={x.event} date={x.date} today={today} />
         <div className="home-acts"><button type="button" className="is-main" onClick={() => fix(x)}>就定这天</button></div>
@@ -239,7 +239,7 @@ export function NextSteps({ name, date, today, event, chain = chainOf(name, even
         <li key={s.name}>
           <span><b>{tidy(s.name)}</b><small>{tidy([s.src === '老习俗' ? `老习俗：${s.when}` : s.when, s.note].filter(Boolean).join('。').replace(/。。/g, '。'))}</small></span>
           {s.date ? <time dateTime={s.date}>{endR(when(s.date, today))}</time>
-            : s.name === '婚礼' && held ? <a href={held.hash}>{withGo(`放着 ${dayOf(held.date, today)}，就定这天`)}</a>
+            : s.name === '婚礼' && held ? <a href={held.hash}>{withGo(`放着${dayOf(held.date, today)}，就定这天`)}</a>
             // 从领证去挑婚礼：选日子记着「只是去领证」，先放开
             : s.hash && <a href={s.hash} onClick={() => { if (s.e === 'jiaqu') try { localStorage.removeItem('huangli.lingzheng'); } catch { /* 记不下就算了 */ } }}>{s.e ? '去挑' : '去看'}<span className="go" aria-hidden="true"> ›</span></a>}
         </li>
@@ -543,7 +543,7 @@ function HushIt({ name, event }: { name: string; event?: EventId }) {
 /** 换过日子的，手机日历里旧的那条（r12-N1）。 */
 function OldCal(x: { name: string; event?: EventId; date: string }) {
   const [o, setO] = useState(() => oldDay(x));
-  return o ? <p role="alert">{tidy(`手机日历里还有原来 ${dayOf(o, nowClock().day)} 那条，会照响，记得删掉。`)}<button type="button" className="dj-inline" onClick={() => { clearOld(x); setO(undefined); }}>删好了</button></p> : null;
+  return o ? <p role="alert">{tidy(`手机日历里还有原来${dayOf(o, nowClock().day)}那条，会照响，记得删掉。`)}<button type="button" className="dj-inline" onClick={() => { clearOld(x); setO(undefined); }}>删好了</button></p> : null;
 }
 
 /** 「就定这天」下面这一块：几点好、冲谁、到时提醒、准备、接下来。 */
@@ -700,11 +700,11 @@ export function BabyDays({ today }: { today: string }) {
     return (
       <section key={who + k.birth} className="home-days is-card" data-at={kidMarks(k.birth).map(([, d]) => d).join(' ')}>
         <h2>{tidy(`${who}的日子`)}</h2>
-        <p><small>{tidy(born ? `${mdOf(k.birth)}出生。` : `预产期 ${when(k.birth, today)}，还有 ${daysTo(k.birth, today)} 天。`)}</small></p>
+        <p><small>{tidy(born ? `${mdOf(k.birth)}出生。` : `预产期${when(k.birth, today)}，还有 ${daysTo(k.birth, today)} 天。`)}</small></p>
         {!born && <div className="home-acts"><Born due={k.birth} today={today} /></div>}
         <NextSteps name={who} date={k.birth} today={today} chain="baby" />
         {born && babyOn() && <BabyAsk /> /* 办完那会儿没点的，这里还能开（r23f-3） */}
-        {born && marks.length > 0 && <CalendarButton label="满月、百日、周岁放进手机日历" name={`${who}的日子`} days={() => marks.map(([n, date]) => ({ title: `${who}${n}`, date, ahead: 3, mark: `历|${who}${n}|${date}` }))} />}
+        {born && marks.length > 0 && <CalendarButton label={`${marks.length > 1 ? `${marks.length} 个日子` : marks[0][0]}放进手机日历`} name={`${who}的日子`} days={() => marks.map(([n, date]) => ({ title: `${who}${n}`, date, ahead: 3, mark: `历|${who}${n}|${date}` }))} />}
       </section>
     );
   })}</>;
@@ -717,7 +717,7 @@ function BornAsk({ item, today, done, solo }: { item: LineItem; today: string; d
   return (
     <div className="next-thing">
       <h3 className={solo ? 'sr' : undefined}>宝宝出生了吗？</h3>
-      <p><small>{tidy(`现在记的是预产期 ${dayOf(item.date, today)}。换成真实的生日，满月、百日才算得准。`)}</small></p>
+      <p><small>{tidy(`现在记的是预产期${dayOf(item.date, today)}。换成真实的生日，满月、百日才算得准。`)}</small></p>
       <div className="home-acts"><button type="button" onClick={() => { seen(); setJia(bornOn(jia, item.date, item.date)); done(bornSay(item.date)); }}>就是这天生的</button><Born due={item.date} today={today} label="别的日子生的" done={done} /><button type="button" onClick={() => { seen(); done('好，生了再到「我的」里点「已经生了」。'); }}>还没生</button></div>
     </div>
   );
@@ -818,7 +818,7 @@ export function FromCal({ c, told, wait, name, event, date, today, fix, born }: 
   if (fin) return <DoneCard item={{ name, event, date, sang: false }} today={today} say={n < 0 ? undefined : `${doneSay(name, false, event)}。`} away>{n < 0 && <p>{tidy(hasNativeBridge() ? '这台手机上没存着这件事，可能清掉了。' : '这个网页里没存着这件事。加过主屏幕的，从图标打开再记，都在那边。') /* L06g-2：直接给空格，填了图标里没有 */}</p>}</DoneCard>;
   return (
     <>
-      <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在 ${dayOf(date, today)}（${weekOf(date)}）` /* 年份和已定那张卡同一个写法 */)}</h3>
+      <h3>{tidyUser(n <= 1 ? leftSay(name, n) : `${name}定在${dayOf(date, today)}（${weekOf(date)}）` /* 年份和已定那张卡同一个写法 */)}</h3>
       {(s || (t && t !== name)) && <p>{tidyUser(`日历里写的：${[t !== name && t, s].filter(Boolean).join('，')}。`)}</p>}
       {told ? <p><b>{tidy(`${toldSay({ ...told, hour: /\d 点/.test(s) ? '' : told.hour }, workOffset(date))}。`)}</b></p> : wait ? <p aria-hidden="true">{'\u00a0'}</p> /* 核好以前先空着，不先说「按属相算，补上生日更准」再改口（r12j-4） */ : by.length > 0 && !meBirth(jia) && <p>{tidyUser(`按日历里带来的${c.two?.every(Boolean) ? '两个' : ''}属相${look}，补上生日更准。`)}</p>}
       {!told?.hour && (hour.loading || hour.data) && <p className="next-says">{hour.data ? tidyUser(hour.data) : '\u00a0'}</p>}
@@ -862,7 +862,7 @@ export function CalMemo({ c, name, date, today, back }: { c: CalBack; name: stri
   const keep = () => { moreBack(); back?.(); if (own) addFamily([own]); else put(); };
   return (
     <section className="home-days is-card" aria-label="日历里的日子">
-      <h2>{tidyUser((n < 0 ? `${name}是 ${when(date, today)}` : leftSay(name, n, !!own)).replace('我的生日', '你的生日'))}</h2>
+      <h2>{tidyUser((n < 0 ? `${name}是${when(date, today)}` : leftSay(name, n, !!own)).replace('我的生日', '你的生日'))}</h2>
       {n > 1 && <p>{tidy(when(date, today))}</p>}
       {s && n >= 0 && <p>{tidyUser(s)}</p>}
       <p><small>{tidy(n < 0 && !own ? '已经过了。' : `${n < 0 ? '今年的过了。' : ''}${away()}`)}</small></p>

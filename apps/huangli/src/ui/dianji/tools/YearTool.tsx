@@ -49,7 +49,7 @@ export function YearTool() {
       <Form title="选一个年份" onRun={run} busy={busy} stale={!!ran && ran !== year} sum={Array.isArray(res) && ran && `${ran}年`} lead={<>老书说这一年的年景。看自己的，到<a className="dj-inline" href="#/tuisuan/benming">本命与流年</a>。</>} /* 第十轮 p25-6：先指路，免得用掉一次才发现说的是天时 */>
         <Bad at={at('year')}><label>公历年份<input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))} /></label></Bad>
       </Form>
-      <Live say={Array.isArray(res) ? `${y} 年各书的说法已列出` : ''} />
+      <Live say={Array.isArray(res) ? `${y}年各书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         <Fetching what="古书的资料" busy={busy} net={res === 'net'} retry={run} />
         {Array.isArray(res) && (() => {
@@ -97,7 +97,7 @@ export function YearTool() {
                   <p>{tidy(`旧时立春前造泥牛和赶牛的芒神，按年份和立春的日子定颜色、模样，看一眼就知道这年农事早晚。${cnDate(niu.lichun)}立春，${niu.dayGz}日。${niu.plain}`)}</p>
                   {/* 已在「展开」里，不再套一层折叠（套在 grid 的 details 里，320 宽表格把整块撑出屏幕） */}
                   <h4>怎么推的</h4>
-                  <dl className="dj-intro">
+                  <dl className="dj-intro is-wide">
                     {niu.same.map(([k, v]) => <Fragment key={k}><dt>{tidy(k)}</dt><dd>{tidy(v)}</dd></Fragment>)}
                   </dl>
                   <p className="pro-why">{tidy('下表几项各书不同；上面的春牛按清代官修的《协纪辨方书》，《鳌头通书》与它相同。')}</p>
@@ -105,7 +105,7 @@ export function YearTool() {
                   <div className="dj-table is-short1 dj-niu">
                     <table>
                       <thead><tr><th>部位</th><th>协纪</th><th>臞仙</th><th>玉匣记</th></tr></thead>
-                      <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{tidy(r.part)}</td>{[r.xieji, r.quxian, r.yuxia].map((v, k) => <td key={k}>{((m) => (m ? <>{m[1]}<small className="dj-cell-src">{m[2]}</small></> : tidy(v)))(/^([^（]+)（(.+)）$/.exec(v))}</td>)}</tr>)}</tbody>
+                      <tbody>{niu.diff.map((r) => <tr key={r.part}><td>{tidy(r.part)}</td>{[r.xieji, r.quxian, r.yuxia].map((v, k) => <td key={k} data-l={['协纪', '臞仙', '玉匣记'][k]}>{((m) => (m ? <>{m[1]}<small className="dj-cell-src">{m[2]}</small></> : tidy(v)))(/^([^（]+)（(.+)）$/.exec(v))}</td>)}</tr>)}</tbody>
                     </table>
                   </div>
                 </More>

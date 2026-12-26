@@ -81,7 +81,7 @@ describe('P3 x8、k7、k11：婚嫁安床按婚期往前挑', () => {
   it('婚期没定时提示先定婚期；婚期已定时安床的候选只到婚期为止', () => {
     // 第八轮 F25（D-0035 A）、K2-2：嫁娶卡放第一张，纳采、安床按婚期往前排，「建议先定下面的嫁娶」不再每张卡说一遍
     expect(src('ui/ProView.tsx')).not.toContain('建议先定下面的「嫁娶（迎亲）」（婚期）');
-    expect(src('ui/ProView.tsx')).toContain("sort((a, b) => Number(b.id === 'jiaqu') - Number(a.id === 'jiaqu'))");
+    expect(src('ui/ProView.tsx')).toContain("Number(b.id === 'jiaqu') - Number(a.id === 'jiaqu')");
     const c: Commission = { ...newCommission('marriage', '2027-05'), choices: { nacai: { date: '2027-06-16' }, jiaqu: { date: '2027-09-11' } } };
     expect(candBound(c, 'anchuang', (id) => c.choices[id]?.date)?.date).toBe('2027-06-16');
   });

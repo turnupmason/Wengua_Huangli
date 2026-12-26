@@ -140,7 +140,6 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 /* 示例、清除键与两侧留白要能同时放下，窄屏大字时检索键另起一行。 */
 .dj-search { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .dj-search input { flex: 100 1 9em; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: var(--fs-lg) var(--sn); }
-.dj-search input::placeholder { color: var(--mo-3); opacity: 1; }
 .dj-search button { flex: 1 0 auto; max-width: 100%; min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 
 .dj-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
@@ -215,6 +214,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-pager:has(> .dj-page-no) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
 .dj-pager:has(> .dj-page-no) a { min-height: 44px; box-sizing: border-box; align-content: center; padding-inline: 8px; text-align: center; white-space: nowrap; }
 @media (max-width: 360px) { .dj-pager:has(> .dj-page-no) { grid-template-columns: 1fr 1fr; } .dj-pager .dj-page-no { grid-area: 1 / 1 / 2 / 3; } }
+@media (max-width: 480px) { html:is([data-fs='2'], [data-fs='3']) .dj-pager:has(> .dj-page-no) { grid-template-columns: 1fr 1fr; } html:is([data-fs='2'], [data-fs='3']) .dj-pager .dj-page-no { grid-area: 1 / 1 / 2 / 3; } } /* 大字：页码另起一行，「下一页 ›」不贴右边框 */
 .dj-pager a { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
 @media (hover: hover) { .dj-pager a:hover { border-color: var(--mo-3); } }
 .dj-pager small { font: var(--fs-sm)/1.5 var(--sn); color: var(--zhu); }

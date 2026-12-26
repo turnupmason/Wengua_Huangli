@@ -292,7 +292,7 @@ describe('下次给家里打电话（r32）', () => {
     expect(at('2027-06-21')).toBe('给家里打电话：9月14日（周二）下午 5 点以后'); // 中秋 9月15日
     expect(at('2027-12-01', KIN, 'Europe/London')).toBe('给家里打电话：1月25日（周二）上午 10 点以后');
     const x = (at('2027-04-20'), callHead('2027-04-20')!);
-    expect([callSay(x), callIcs(x).title]).toEqual(['那时国内是 5月9日早上 8 点，母亲节。说句母亲节快乐，问问最近身体怎么样。', '给妈妈打电话：母亲节']);
+    expect([callSay(x), callIcs(x).title]).toEqual(['那时国内是5月9日早上 8 点，母亲节。说句母亲节快乐，问问最近身体怎么样。', '给妈妈打电话：母亲节']);
     expect(at('2027-04-20', { 'huangli.family.v1': [...KIN['huangli.family.v1'], { id: 'b', kind: 'ji', name: '妈妈', m: 1, d: 2 }] })).not.toMatch(/妈妈/);
     expect([at('2027-03-01', {}), at('2027-03-01', KIN, 'Asia/Shanghai'), at('2027-03-01', KIN, 'Asia/Tokyo')]).toEqual([undefined, undefined, undefined]);
   });

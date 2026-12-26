@@ -83,6 +83,8 @@ const YI: ((x: string) => string)[] = [
 ];
 /** 日子吉利的那天：三个开头、七个说法，各轮各的，二十一天才碰上同一句。 */
 const JI_HEAD = ['今天日子吉利，', '今天是个好日子，', '今天日子好，'];
+/** 开业、签约这些大事不宜、宜的只有小事的吉日：写明说的是平常事（报告 10：这里说「今天日子吉利」，「古书论日」说「开业、签约别选这天」）。 */
+const JI_SMALL = ['今天平常事吉利，', '今天平常事好办，', '今天平常小事好，'], SMALL = /^(理发|请客吃饭|收账|报名上课|出远门)$/;
 const JI_DAY: ((x: string) => string)[] = [(x) => `宜${x}`, (x) => `${x}正合适`, (x) => `要${x}的可以办`, (x) => `${x}可以安排上`, (x) => `适合${x}`, (x) => `想${x}的正好`, (x) => `可以${x}`];
 /**
  * 大事不宜的日子换着说：三种叫法、七种说法各轮各的，二十一天才碰上同一句；首句、提醒、订阅的日历都从这里取。
@@ -153,11 +155,11 @@ const NIAN_MOURN: typeof NIAN = {
 export const nianOf = (x: Pick<DigestDay, 'n' | 'l'>) => NIAN[x.n === '除夕' ? '除夕' : x.l];
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
 /** 宜哪几件：首句、提醒、分享同一个说法。plain：他自己三件以上要缓的，只去掉「日子吉利」那半句，后面一字不差。 */
-const goodSay = (d: string, names: string, ji?: boolean, plain?: boolean) => (ji ? `${plain ? '今天' : at(JI_HEAD, dayNo(d))}${at(JI_DAY, dayNo(d))(names)}` : at(YI, dayNo(d))(names));
+const goodSay = (d: string, names: string, ji?: boolean, small?: boolean, plain?: boolean) => (ji ? `${plain ? '今天' : at(small && names.split('、').every((v) => SMALL.test(v)) ? JI_SMALL : JI_HEAD, dayNo(d))}${at(JI_DAY, dayNo(d))(names)}` : at(YI, dayNo(d))(names));
 /** 发给别人看的那句：和首句同一个说法、同样的宜、同一件小事，不带他自己的四格和家里的事；「今天」写成「这天」，收的人可能第二天早上才看（N25g-1）。宜的后面带上小事，都宜请客的几天也不是同一句（N13g-3）。 */
 export function pubSay(x: DigestDay, tip: DigestDay['p'] | { t: string; s: string; k?: string } = x.p): string {
   const yi = nice(x.yi).slice(0, 2).join('、') || (x.k && !x.e ? '理发' : '');
-  return stop(nianOf(x)?.[1] ?? (yi ? `${goodSay(x.d, yi, x.j).replace(/今天/g, '这天')}${tip.k && x.yi.includes(tip.k) ? '' : `，也${tip.t}`}` : tipSay(tip)));
+  return stop(nianOf(x)?.[1] ?? (yi ? `${goodSay(x.d, yi, x.j, x.sm).replace(/今天/g, '这天')}${tip.k && x.yi.includes(tip.k) ? '' : `，也${tip.t}`}` : tipSay(tip)));
 }
 /** 只说一件小事：「适合泡壶茶：忙完手头的，坐下慢慢喝。」 */
 export const tipSay = (tip: { t: string; s: string }) => stop(`${tip.t}：${undated(tip.s)}`);
@@ -213,7 +215,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   const all = !o.yue && !!f?.length && f.every((c) => c.word === '缓一缓'), lead = f && !all ? pickLead(d, f, o) : undefined;
   const whose = o.name && o.name !== '你' ? o.name : '';
   const names = yi.join('、');
-  const good = names && goodSay(d, names, x.j, (f?.filter((c) => c.word === '缓一缓').length ?? 0) > 2);
+  const good = names && goodSay(d, names, x.j, x.sm, (f?.filter((c) => c.word === '缓一缓').length ?? 0) > 2);
   const bad = x.ji.some((v) => v.endsWith('大事'));
   put(good && `${good}${bad && !o.yue && !lead && !all ? '；大事另挑日子' : ''}`);
   put(x.k && !yi.length && !o.yue && parts.length === bare ? at(YI, n)('理发') : undefined);

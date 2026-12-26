@@ -103,7 +103,7 @@ describe('整页', () => {
     const t = await face('#/pick?e=kaiye&m=2027-02&d=2027-02-13');
     expect(t).toMatch(/老店年后开门，照习俗开工就好/);
     expect(t).toMatch(/新店头一次开张看这里：这天大凶/);
-    expect(t).toMatch(/新店挑 /);
+    expect(t).toMatch(/新店挑\d/);
   }, 60_000);
 });
 

@@ -74,6 +74,8 @@ export const LostLine = () => (hasMine() ? null : <Line say={hasNativeBridge() ?
 const filling = () => [...document.querySelectorAll('main :is(input, select, textarea)')].some((x) => { const r = x.getBoundingClientRect(); return r.height > 0 && r.bottom > window.innerHeight / 2 && r.top < window.innerHeight; });
 /** 浮条会盖住要看的字的地方不出：正在看结论、读书、办丧事的页；今日页停在页顶的，让他先把第一屏看完。 */
 const reading = () => { const h = location.hash; return /^#\/(tuisuan|dianji|pro)/.test(h) || ZANG_EV.has(new URLSearchParams(h.split('?')[1]).get('e') ?? '') || (/^#\/(today|$)|^$/.test(h) && window.scrollY < 60); };
+/** 底下压着一行行的单子：等滑到空处再出，不盖住人家定好的日子。 */
+const onRows = (r: DOMRect) => r.height > 0 && [...document.querySelectorAll('main li')].some((x) => { const k = x.getBoundingClientRect(); return k.height > 0 && k.top < r.bottom && k.bottom > r.top; });
 /** 刚存下东西那一回说一次，几秒、一滑就收（D-0040 第三节「只说一次」）；只是打开来看、以前存过的，不出。刚从主屏幕图标打开、里面空的，说一次怎么拿回来。 */
 export function KeepTip() {
   const [show, setShow] = useState<'safari' | 'home' | ''>(() => (!told() && homeIcon() && !hasMine() ? 'home' : ''));
@@ -96,7 +98,7 @@ export function KeepTip() {
     if (!show) return;
     if (location.hash.startsWith('#/cunfen')) return setShow(''); // 已经在看怎么办了
     let slid = 0;
-    const off = () => setShow(''), slide = () => { slid = Date.now(); if (shown.current && show === 'safari') off(); else setOn(false); }, look = () => setOn(Date.now() - slid > 250 && !!box.current && bare(box.current.getBoundingClientRect()));
+    const off = () => setShow(''), slide = () => { slid = Date.now(); if (shown.current && show === 'safari') off(); else setOn(false); }, look = () => setOn(Date.now() - slid > 250 && !!box.current && bare(box.current.getBoundingClientRect()) && !onRows(box.current.getBoundingClientRect()));
     look();
     const t = window.setInterval(look, 200);
     window.addEventListener('hashchange', off); window.addEventListener('scroll', slide, { passive: true });
