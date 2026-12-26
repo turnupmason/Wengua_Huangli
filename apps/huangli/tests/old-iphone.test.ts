@@ -25,7 +25,8 @@ it('老 iPhone 上解梦照样能查：认不得的规则去掉「前面不能�
   const Real = RegExp;
   vi.stubGlobal('RegExp', new Proxy(Real, { construct(T, [p, f]: [string, string?]) { if (/\(\?<[!=]/.test(String(p))) throw new SyntaxError('invalid group specifier name'); return new T(p, f); } }));
   vi.resetModules();
-  const { dreamThemes } = await import('../src/domain/dreamPlain');
+  const { dreamHead, dreamThemes, knownGone, themeSay } = await import('../src/domain/dreamPlain');
   const top = (q: string) => dreamThemes(q)[0]?.word;
   expect([top('梦见牙掉了'), top('梦见自己飞起来了'), top('梦见外婆去世'), top('梦见找到了钥匙'), top('梦见一只猫')]).toEqual(['掉牙', '飞起来', '外婆去世', '找到了', '猫']);
+  for (const q of ['梦见妈妈和爸爸吵架', '梦见朋友结婚', '梦见着火', '梦见爷爷对我笑']) { const l = dreamThemes(q); expect(dreamHead(q, l), q).toMatch(/^梦见/); themeSay(l); knownGone(q, ['梦见去世的爷爷']); }
 });
