@@ -417,10 +417,11 @@ it('过年安排：一打开就点「放进手机日历」，钟点还没取到�
   expect((await file()).text).toMatch(/拜土地公挑 \d+–\d+/);
 }, 60_000);
 
-it('在国外的过年安排：一周做一件那几条也放进去，读的是同一张单子；一天只一条，和「离除夕还有几天」同一天的并进去', async () => {
+it('在国外的过年安排：一周做一件那几条也放进去，读的是同一张单子；一天只一条，不再另放「离除夕还有几天」（N34i）', async () => {
   const { guonianIcs } = await import('../src/services/guonian'), { abroadCal } = await import('../src/domain/abroadYear');
   at('2026-12-23T21:35');
   const g = guonian('2026-12-23'), jobs = abroadCal('2026-12-23', { tz: 'Europe/London' }), xs = guonianIcs(g, g.rows, {}, '2026-12-23', jobs), ds = xs.map((x) => x.date);
+  expect(xs.some((x) => /离除夕还有/.test(x.title))).toBe(false); expect(guonianIcs(g, g.rows, {}, '2026-12-23').some((x) => /离除夕还有/.test(x.title))).toBe(true);
   expect(new Set(ds).size).toBe(ds.length);
   for (const j of jobs.filter((x) => x.date > '2026-12-23' && !g.rows.some((r) => r.date === x.date))) expect(xs.some((x) => x.date === j.date && `${x.title}。${x.note}`.includes(j.title) && x.note!.includes(j.note)), j.title).toBe(true);
   for (const x of xs) expect(x.url).toMatch(/#\/guonian\?k=\w+&from=cal$/);

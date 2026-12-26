@@ -249,7 +249,7 @@ describe('32h 人在国外的，下次给家里打电话', () => {
     expect(icsCalendar([callIcs(x)])).toMatch(/DTSTART:20270413T170000[\s\S]*TRIGGER:PT0S/); // 到点响，不提前
     // 首页倒数：生日那条换成打电话，不两条都列；打完了，生日当天还是说生日
     go('America/Los_Angeles', '2027-04-05T10:00:00', MOM);
-    expect((await soonDays('2027-04-05')).filter((v) => /妈妈/.test(v.name)).map((v) => [v.name, v.date])).toEqual([['给妈妈打电话', '2027-04-13']]);
+    expect((await soonDays('2027-04-05')).filter((v) => /妈妈/.test(v.name)).map((v) => [v.name, v.date])).toEqual([['给妈妈打生日电话', '2027-04-13']]);
     go('America/Los_Angeles', '2027-04-14T10:00:00', MOM);
     expect((await soonDays('2027-04-14')).filter((v) => /妈妈/.test(v.name)).map((v) => v.name)).toEqual(['妈妈的农历生日']);
     putAsk('call', 'x');

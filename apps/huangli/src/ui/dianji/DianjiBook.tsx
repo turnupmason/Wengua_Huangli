@@ -2,11 +2,12 @@
 import { Gate, H1,  type Ctx } from './ToolPage';
 import { TOOLS } from './toolList';
 import { tidy, tidyBook, tidyUser, squeeze, withGo } from '../tidy';
-import { Fragment,  useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
 import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess,  isTrialDoc, ORIGINAL_BOOKS,  whiteOnly,    searchHints, searchNotes, suggestLead, type DianjiBook,  type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { looksMember } from '../../services/entitlement';
+import { deviceTimeZone } from '../../services/deviceZone';
 import { fetchDianjiDoc,   searchDianji } from '../../services/knowledge';
 import { AlmanacLock, useRemote } from '../shell';
 import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
@@ -41,7 +42,7 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
 
 /** 地址里只给了词、没给行的（节气节日的原话，jieQuotes.ts）：照词的先后，停在头一处写着它的那一行，篇里增减几行也不会落错。 */
 export const lineOf = (text: string, terms: string[]): number | null => { const L = text.split('\n'); return terms.map((t) => L.findIndex((s) => s.includes(t)) + 1).find(Boolean) ?? null; };
-function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
+function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?: ReactNode; cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const from = useCameFrom(ctx.from);
   const trial = isTrialDoc(ctx.index, path);
   const title = bookOf(ctx.index, path)?.docs.find((d) => d.path === path)?.title; // 正文第一个标题和篇名一样的不再印一遍（《素问》卷七、卷八、卷十四）
@@ -61,7 +62,7 @@ function Reader({ cite, path, ctx, terms, line, section, back }: { cite: (head: 
   };
   return (
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
-      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line ?? (section ? null : lineOf(data.text, terms))} section={section} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
+      {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path || under === 'wait' /* 要放的那句先到，免得跳到了那一节又被顶上去 */ ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line ?? (section ? null : lineOf(data.text, terms))} section={section} under={under} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
   );
 }
@@ -105,6 +106,8 @@ function Resume({ book, path }: { book: string; path: string }) {
 
 export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const b = ctx.index?.fields.flatMap((f) => f.books).find((x) => x.id === q.get('b'));
+  // 在日本点六曜进来的：日本的初一和这里差一天的月份，那一节标题下面先说一声（N36i-2）
+  const ri = /六曜/.test(q.get('s') ?? '') && deviceTimeZone() === 'Asia/Tokyo' ? /^\d{4}-\d\d-\d\d$/.exec(q.get('ri') ?? '')?.[0] ?? localDate() : '', jp = useRemote(ri ? `jp:${ri}` : null, () => import('../../domain/liuyao').then((m) => m.jpSay(ri)));
   if (!ctx.index) return <IndexWait ctx={ctx} />;
   if (!b) return <p className="alm-state">书目里没有这本书。<a href="#/dianji">回典籍</a></p>;
   const d = b.docs.find((x) => x.path === q.get('d'))?.path ?? b.docs[0]?.path;
@@ -177,7 +180,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         <article className="pro-card dj-reader" aria-label="全文">
           <h2 tabIndex={-1}>{b.docs[at]?.title}</h2>
           {!q.get('l') && !q.get('s') && !terms.length && <Resume book={b.id} path={d} />}
-          <Reader cite={(h) => citeOf(b, b.docs[at]?.title ?? '', h)} back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} />
+          <Reader cite={(h) => citeOf(b, b.docs[at]?.title ?? '', h)} back={back?.h} path={d} ctx={ctx} terms={terms} line={Number(q.get('l')) || null} section={q.get('s')} under={ri && jp.loading ? 'wait' : jp.data ? <p className="alm-state" role="note">{tidy(jp.data)}</p> : null} />
           {(prev || next) && (
             <nav className="dj-pager" aria-label="上一篇、下一篇">
               {/* 设计复审 g4-24：一行「下一篇：原书要义 ›」，放在正文列里（dianjiPages.css），不落到右半边分两行 */}

@@ -135,7 +135,7 @@ export async function myDigest(quiet = false, some?: DigestDay[]): Promise<Diges
     for (let i = 0; i < days.length; i += 8) {
       const part = days.slice(i, i + 8);
       // 接口一次最多 8 天 16 件；没选新人生肖的婚嫁没有结论，不问
-      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(x.k ? ['理发剃头'] : []), ...(all ? [...BIG4, ...x.ji, ...(x.p.k ? [x.p.k] : [])] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
+      const items = [...new Set(part.flatMap((x) => [...x.yi, ...(all || x.k ? ['理发剃头'] : []), ...(all ? [...BIG4, ...x.ji, ...(x.p.k ? [x.p.k] : [])] : [])]))].flatMap((l) => { const e = ID.get(l); if (!e) return []; const a = pickDefaults(e, jia, today); return e === 'jiaqu' && !a.couple ? [] : [{ l, e: e as EventId, couple: a.couple, zhu: a.zhu }]; });
       for (let k0 = 0; k0 < items.length; k0 += 16) {
         const some = items.slice(k0, k0 + 16);
         const r = await fetchOften(part[0].d, part.length, some.map(({ e, couple, zhu }) => ({ e, couple, zhu })));

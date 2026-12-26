@@ -120,7 +120,7 @@ export function westSay(west: string, date: string): string {
 const festSay = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'lunarLabel' | 'ji'>) => { const nian = nianOf({ n: leaf.festival, l: leaf.lunarLabel }); return nian ? `${nian[1]}。` : festLead([leaf.festival ?? '', leaf.jieqi ?? ''], leaf.ji) || folkLead(leaf.lunarLabel); };
 /** 过节那天发出去的头一句；平常日子给空。收的人点开，顶上那条灰的也写这一句（38h-1）。 */
 export const festOpen = (leaf: Partial<Pick<AlmanacLeafData, 'festival' | 'jieqi'>> & Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ji'>, west = westOf(leaf.date)): string => festSay(leaf) || westSay(west, leaf.date);
-export type TodayMore = { /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; /** 那天那句话（services/talk.ts shareSay） */ say?: string };
+export type TodayMore = { /** 除夕在国外的：两边各几点（abroad.ts eveShare），换掉节日那句 */ two?: string; /** 圣诞节、情人节：历书里没有的，写进日期那行（r38-4） */ west?: string; okTail?: string; jiesu?: string; jiaojie?: string; url?: string; night?: EventId[]; chong?: string; wg?: string; noHouse?: boolean; me?: string; own?: SmallOpt['own']; single?: boolean; /** 那天那句话（services/talk.ts shareSay） */ say?: string };
 export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | 'ganzhi' | 'huangHei' | 'yi' | 'ji'> & Partial<Pick<AlmanacLeafData, 'chong' | 'chongGanzhi' | 'sha' | 'festival' | 'jieqi' | 'jianchu' | 'tiers' | 'smallWhy' | 'xiao'>>, hours?: ZiliaoHour[], taishen?: string, mine = false, fang?: string, more: TodayMore = {}): TodayShare {
   const [, day, week] = /^(.*?)（(.*)）$/.exec(dateLabel(leaf.date))!;
   // 第九轮 S4（x18-B2）：分享人口吻，「按你的出生年」写「按我的」
@@ -191,7 +191,7 @@ export function todayShare(leaf: Pick<AlmanacLeafData, 'date' | 'lunarLabel' | '
   // 第十轮 p33-11：没点名看病的，分享里不接「真有病照常看医生」（冬至祝福后面接这句扫兴）；点了名的照留
   if (!/看病|求医/.test(out.summary)) out.summary = out.summary.replace(/；真有病照常看医生/g, '');
   const first = fl || west;
-  return first && !out.summary.startsWith(first) ? { ...out, summary: `${first}${out.summary}` } : out;
+  return first ? { ...out, summary: `${more.two || first}${out.summary.startsWith(first) ? out.summary.slice(first.length) : out.summary}` } : out;
 }
 /**
  * 黑道日的分享总评（D-0022 第 34 点，H-39：「不太吉利」的图不会发）：先说宜什么。宜栏有事说那几件，没有就说平常的事；

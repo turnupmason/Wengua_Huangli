@@ -796,7 +796,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
 }
 
 /** gz：择日书的吉日表，只写干支的格子可点到日历。 */
-export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, from, cite }: { from?: { href: string; label: string } | null; /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
+export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, from, cite, under }: { /** 跳进来的那一节，标题下面先放一句 */ under?: ReactNode; from?: { href: string; label: string } | null; /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
   const fan = useMemo(() => !!toc && currentLang() === 'jian' && isFanText(src), [src, toc]);
   const [jian, setJian] = useState(() => { try { return localStorage.getItem(JIAN_KEY) === '1'; } catch { return false; } });
   const turn = fan && jian;
@@ -931,7 +931,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           switch (b.t) {
             case 'h': {
               const H = `h${Math.min(6, b.level + 1)}` as 'h2';
-              return <H key={i} {...at} className={i === secAt ? 'dj-hit' : undefined}>{show(il(headShow(b.text)))}</H>; // 从「出处」跳进来的那一节框出来
+              return <Fragment key={i}><H {...at} className={i === secAt ? 'dj-hit' : undefined}>{show(il(headShow(b.text)))}</H>{i === secAt && under}</Fragment>; // 从「出处」跳进来的那一节框出来
             }
             case 'p':
               return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{show(il(s))}</Fragment>)}</p>;

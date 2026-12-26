@@ -270,7 +270,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 }
 .app .alm-pick > .alm-jia:not([open]) > summary { min-height: 44px; }
 .app .alm-pick > .alm-jia:not([open]) > summary > b { font: 600 var(--fs-md) var(--sn); }
-.app .alm-pick > .alm-jia:not([open]) > summary::after { content: '›'; margin-left: auto; color: var(--mo-3); font-size: var(--fs-lg); }
+.app .alm-pick > .alm-jia:not([open]) > summary::after { content: '›'; margin: 0 3px 0 auto; color: var(--mo-3); font: 400 var(--fs-md) var(--sn); } /* 和下面「查看全部事项 ›」一样粗、同一条右边线（p04 排5） */
 .app .alm-pick > .alm-jia.is-need:not([open]) > summary > span { color: var(--jin); }
 /* 收着、点开，「我家」那行一样高 */
 @media (max-width: 999px) {
