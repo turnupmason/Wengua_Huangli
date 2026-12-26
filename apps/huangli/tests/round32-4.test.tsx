@@ -92,6 +92,18 @@ describe('前一件办完才轮到的，从它第二天起挑', () => {
     expect(await backDays('2027-01-25')).toBeNull();
     put({ ...ls, 'huangli.kept.v1': {} });
     expect(await backDays('2027-01-25')).toBeNull();
+    // 12i-2：飞过去就是为了 17 号订婚，原来叫他 16 号飞回来
+    put({ ...HOME, ...picked(['chuxing', '2027-02-14', '出远门'], ['dinghun', '2027-02-17', '订婚']) });
+    expect(await backDays('2027-01-01')).toMatchObject({ by: '订婚', on: '2027-02-17', ask: true, days: [] });
+    const { answerGo } = await import('../src/services/nextTrip');
+    answerGo('2027-02-14', '2027-02-17', true);
+    const y = (await backDays('2027-01-01'))!;
+    expect(y).toMatchObject({ by: '订婚', there: true });
+    expect(y.days.length > 0 && y.days.every((v) => v.date > '2027-02-17')).toBe(true);
+    answerGo('2027-02-14', '2027-02-17', false);
+    expect((await backDays('2027-01-01'))!.days.every((v) => v.date < '2027-02-17')).toBe(true);
+    put({ ...HOME, ...picked(['chuxing', '2027-02-16', '出远门'], ['dinghun', '2027-02-17', '订婚']) }); // 第二天就办的不用问
+    expect(await backDays('2027-01-01')).toMatchObject({ by: '订婚', there: true });
   }, 60_000);
 });
 

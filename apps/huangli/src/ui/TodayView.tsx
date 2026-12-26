@@ -458,7 +458,7 @@ function TopHours({ z, date, clock, go, big, pre = '' }: { /** 晚上先给明�
   const over = !!due && !isMemo(due) && !own && isOver(due); // 首句已经说「辛苦了」，不再叫他照时间来（r06h-5、p04h-5）
   if (over && !cai) return null;
   if (word === null) return <p className="leaf-hours-space" aria-hidden="true" />; // 四格还没到：先空着，不说完又改口（14h-4）
-  return <p className="leaf-hours">{!over && <button type="button" className={next ? 'is-next' : undefined} onClick={() => (askGo ? (location.hash = `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`) : pre ? go(date) : next ? go(addDays(date, 1)) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{keepParen(noJob(home, ((zone) => (!zone || !/\d/.test(line) ? line : /（(?=\d)/.test(line) ? line.replace(/（(?=\d)/, `（${zone} `) : `${line}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}<span className="go">{next && '看明天'}<span aria-hidden="true"> ›</span></span></button>}
+  return <p className="leaf-hours">{!over && <button type="button" className={next ? 'is-next' : undefined} onClick={() => (askGo ? (location.hash = `#/pick?e=chuxing&m=${date.slice(0, 7)}&d=${date}`) : pre ? go(date) : next ? go(addDays(date, 1)) : document.getElementById('today-hours-h')?.scrollIntoView({ behavior: scrollBehavior() }))}>{((s) => { const t = due?.event === 'chuxing' ? /你 (\d+ 点半?)走，(.+)$/.exec(s) : null; return t ? <>{keepParen(`${day} ${t[1]}出门。`)}<br />{keepParen(t[2])}</> : keepParen(s); })(noJob(home, ((zone) => (!zone || !/\d/.test(line) ? line : /（(?=\d)/.test(line) ? line.replace(/（(?=\d)/, `（${zone} `) : `${line}（${zone}）`))(chosenZone() ? `${cityName(chosenZone()!)}时间` : overseas() ? '当地时间' : '') /* 2026-12-21：时区放进时刻括号里（「未戌时（当地时间 13–15、19–21 点，大吉）」），不再两个括号并排 */))}<span className="go">{next && '看明天'}<span aria-hidden="true"> ›</span></span></button>}
     {cai && <CompassGo title="罗盘" aims={!pre ? fangAims(z) : caiFang(clock.day) === caiFang(date) ? [{ mark: '财', name: '财神', at: caiFang(date), done: '面朝这边坐' }] /* 夜里只说财神：两天的喜神常不在一边 */ : [{ mark: '今', name: '今晚财神', at: caiFang(clock.day), done: '面朝这边坐' }, { mark: '明', name: '明天财神', at: caiFang(date), done: '明天面朝这边坐' }]} from={toFang}>{tidy(cai)}<span className="go" aria-hidden="true"> ›</span></CompassGo>}
   </p>;
 }
@@ -1064,7 +1064,7 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   const x = talk?.d === tm ? talk : undefined;
   if (!f || !x) return [f, setTalk, slow ? head : ''] as const; // 没算好先空着，不先出半句再补全（r32h）；四秒还没到的先写周几
   // 家里的事说整句，别的用小组件明天那行大字
-  const own = !!x.own, t = onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))(x.say.replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天');
+  const own = !!x.own, t = onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))((homeNow(today).days.some((v) => v.date === today) ? x.say : x.say.replace(/^今天有件你记下的事，/, '') /* 顶上那行刚说「明天有件你记下的事」（10i-2） */).replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天');
   // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天要备拜神（L04-B）：九点前上面那行（ShenLine）说，九点后它不出，由这里说
   const bai = /(初一|十五)$/.exec(f.lunarLabel)?.[1];
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）

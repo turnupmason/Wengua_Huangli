@@ -4,7 +4,10 @@
  */
 import { abroadCal, abroadYear, eveShort, nowAt, spanSay, type AbroadYear } from '../domain/abroadYear';
 import { nianLocal, nowClock } from '../domain/almanacShared';
-import { gap, mdOf } from '../domain/familyDays';
+import { gap, mdOf, plus } from '../domain/familyDays';
+import { HOMING } from '../domain/homeSay';
+import { answerOf } from './homeLine';
+import { comingDates } from './picked';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from './family';
 import { holidayDefault } from './holidayRegion';
@@ -18,7 +21,9 @@ export function abroadPut(year: string, k: string, v?: string): boolean {
   try { localStorage.setItem(KEY, JSON.stringify(v ? { ...rest, [`${year}|${k}`]: v } : rest)); return true; } catch { return false; }
 }
 export interface Abroad { y: AbroadYear; /** 眼下是第几件 */ at: number; done: (key: string) => boolean; solo: boolean; /** 今年点过「不用这张」 */ off: boolean }
-const optOf = (spring: string, solo: boolean) => ({ solo, mourn: mournYear(spring), gone: readFamily().some((x) => x.kind === 'ji' && /[爸妈父母]/.test(x.name)), zao: readRemind().zao, region: holidayDefault() });
+/** 年前定好的那趟回家，哪天走。 */
+const backOn = (spring: string) => comingDates('').find((x) => x.event === 'chuxing' && HOMING.test(x.name) && x.date < spring && x.date > plus(spring, -60) && answerOf(x) !== 'moved')?.date;
+const optOf = (spring: string, solo: boolean) => ({ back: backOn(spring), solo, mourn: mournYear(spring), gone: readFamily().some((x) => x.kind === 'ji' && /[爸妈父母]/.test(x.name)), zao: readRemind().zao, region: holidayDefault() });
 /** 还没做的几件，跟着过年安排放进手机日历（services/guonian.ts）。 */
 export const abroadCalOf = (today: string, solo = false) => { const { spring } = guonian(today), x = abroad(today, solo); return x ? abroadCal(today, optOf(spring, x.solo), x.done) : []; };
 /** 该不该有这张：人在国外的都有；国内的，搜「一个人过年」进来（solo）过才有。 */

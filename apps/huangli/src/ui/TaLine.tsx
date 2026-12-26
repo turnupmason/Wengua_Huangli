@@ -13,6 +13,7 @@ import { shareBase } from '../domain/calendarShare';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { Together } from './Nexts';
+import { CallWeek } from './CallWeek';
 import { ShareButtons } from './ShareButtons';
 import { sayOn, weekday, type ForMe } from '../domain/forMe';
 import { forMeDays } from '../services/forMe';
@@ -20,7 +21,7 @@ import { digest } from '../services/digest';
 import { meBirth, meSide, useJia } from '../services/jia';
 import { onDesk } from '../services/deviceZone';
 import { stays } from '../services/stays';
-import { bigDay, bigSince, callElder, farElder, outOn, ownOn, sangOn, together } from '../services/meet';
+import { bigDay, bigSince, callElder, farElder, notCallDay, outOn, ownOn, sangOn, together } from '../services/meet';
 import { exName, people, putTa, readTa, useTa } from '../services/ta';
 import { taOn } from '../services/remind';
 import { TA_RING } from '../domain/remind';
@@ -109,6 +110,7 @@ export function TaLine({ on }: { on?: string }) {
   if (!ta) return <button type="button" className="ta-add" onClick={() => setAsk(true)}><b>加一个人</b>{withGo('看今天合不合适见 TA')}</button>;
   // 只记着的收成一行，不占一整块（r21-30-4）
   if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}><b>{tidyUser(ta.name)}</b>只记着<span className="go" aria-hidden="true"> ›</span></button>;
+  if (call && !open && !big && notCallDay(ta, day)) return <button type="button" className="ta-add" onClick={() => setOpen(true)}><b>{tidyUser(ta.name)}</b>{withGo(`每周${'日一二三四五六'[ta.wd!]}打电话`)}</button>;
   return (
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
       <button type="button" className="ta-add" aria-expanded={open} aria-busy={!say} onClick={() => setOpen(!open)}>{!mine /* 「明天和老公」接「先忙你记下的那件事」会读成两个人一起忙 */ && !say.includes(ta.name) ? <b>{tidyUser(`${when}和${ta.name}`)}</b> : say.startsWith(when) && <b>{when}</b>}{say ? tidyUser(say.replace(new RegExp(`^${when}`), '')) /* 行头说过的不说两遍 */ : tidy(r.error ? '网络断了，连上再看' : '正在算')}<span className="go" aria-hidden="true"> ›</span></button>
@@ -118,6 +120,7 @@ export function TaLine({ on }: { on?: string }) {
       {why && reason && <p><small>{tidyUser(reason)}</small></p>}
       {x && !ta.quiet && (fest || words) && <div className="home-acts">{fest && <ShareButtons quick="发一张图" image={bigCard} text={() => ''} />}{words && <button type="button" onClick={() => void sendWords(words).then(setTold)}>{tidyUser(`跟${ta.name}说一声`)}</button>}</div>}
       {told && <p role="status"><small>{tidyUser(told)}</small></p>}
+      {call && !ta.quiet && <CallWeek ta={ta} today={today} />}
       {!ta.quiet && day === today && <>
         {!hasNativeBridge() && !call && (!again ? <p><small>{tidy('往后几个周末已放进手机日历。')}</small><button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p> /* 放过了不天天占一颗大按钮，快用完再提（r04-32-4） */ : <CalendarButton label="周末哪天见，放进手机日历" name={`周末和${ta.name}`} days={weekends} done={() => putAsk(`周末|${ta.name}`, today)} />)}
       </>}
