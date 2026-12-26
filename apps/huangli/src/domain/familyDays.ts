@@ -32,9 +32,11 @@ export { weekOf };
 export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 日子写不写年份，全站只这一条（D-0047 第 154 条）：跨了年、又在两个月以外才写。「婚礼已定 5月15日」看不出是哪年（r12-N7）；岁末说「1月3日」谁都不会看错。往前也一样：上个月办的不写，前年的写。 */
 export const yearOf = (d: string, today: string) => (Math.abs(gap(d, today)) > 60 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
+/** 同一张单子里有一行要写年份，明年的就都写，不一行有一行没有。 */
+export const yearsIn = (ds: string[], today: string) => (ds.some((d) => yearOf(d, today)) ? (d: string) => (d.slice(0, 4) === today.slice(0, 4) ? '' : `${d.slice(0, 4)}年`) : () => '');
 export const dayOf = (d: string, today: string) => `${yearOf(d, today)}${mdOf(d)}`;
 /** 换日子的那颗钮：写明换成哪天（D-0047 第 139 条）。选日子、已定卡、年后开工几处同一句。 */
-export const swapSay = (d: string, today: string) => `换成 ${dayOf(d, today)}`;
+export const swapSay = (d: string, today: string) => `换成${dayOf(d, today)}`;
 /** 「去掉」那颗按钮读出来的，也是撤回条上的话：「已去掉：交接 2028年1月10日」（34h-9、r26h-5）。 */
 export const dropLabel = (name: string, d: string, today: string) => `去掉：${name} ${dayOf(d, today)}`;
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -68,8 +70,8 @@ export function lunarToSolar(y: number, m: number, d: number): string {
 /** 某一年的那一次。title 整句叫法；lunar 那年农历几月初几；note 为什么是这天、第几周年；n 第几年。 */
 export interface Occ { date: string; title: string; lunar?: string; note?: string; n?: number }
 const WORD: Record<DayKind, string> = { birth: '农历生日', ji: '忌日', wed: '结婚', cert: '领证', move: '搬家', open: '开业', other: '', god: '圣诞' };
-/** 「三山国王圣诞」；自己写了「天公生」「妈祖诞」的不再加。 */
-const godTitle = (n: string) => (/[诞生]$|生日$/.test(n) ? n : `${n}圣诞`);
+/** 「三山国王圣诞」；自己写了「天公生」「妈祖诞」的不再加；正月初五的财神，民间叫「迎财神」（书里的财神圣诞是另一天）。 */
+const godTitle = (n: string, x?: { m: number; d: number }) => (x?.m === 1 && x.d === 5 && /财神/.test(n) ? '迎财神' : /[诞生]$|生日$/.test(n) ? n : `${n}圣诞`);
 /** 自己把「生日」「结婚纪念日」也写进名字里的，不重说一遍（「结婚结婚纪念日」）。 */
 const bare = (x: FamilyDay) => x.name.replace(x.kind === 'birth' ? /的?(农历|公历)?生日$/ : x.kind === 'ji' ? /的?忌日$/ : x.kind === 'other' ? /$^/ : new RegExp(`(${WORD[x.kind]})?(纪念日|周年)?$`), '');
 /** 往后 count 次。从 today 起（当天也算）；那件事本身那天不算。 */
@@ -84,7 +86,7 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
       const short = x.d === 30 && !lunar.endsWith('三十');
       const leap = x.from && lunarOf(x.from).getMonth() < 0;
       const note = [x.kind === 'ji' && n > 0 && `${cnNum(n)}周年`, short && `那年${MON[x.m]}月没有三十，按${lunar.slice(-2)}过`, leap && `闰${MON[x.m]}月的，按${MON[x.m]}月过`].filter(Boolean).join('，');
-      out.push({ date, title: x.kind === 'god' ? godTitle(x.name) : of(WORD[x.kind]), lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
+      out.push({ date, title: x.kind === 'god' ? godTitle(x.name, x) : of(WORD[x.kind]), lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);
     } else {
       const md = `-${pad(x.m)}-${pad(x.d)}`;
@@ -107,6 +109,7 @@ export function dayFrom(title: string, date: string, note = '', every = false): 
   if (what) return who === '我' || who === '你' ? undefined : what === '忌日' ? { kind: 'ji', name: who, ...moon } : what === '生日' ? { kind: 'birth', name: who, ...sun, solar: true } : { kind: 'birth', name: who, ...moon };
   const qi = /^(.+?)(?:[头二三四五六七]七|百日)$/.exec(title), nth = Number(/这是第 (\d+) 天/.exec(note)?.[1] ?? 0);
   if (qi && nth) { const from = plus(date, 1 - nth); return { kind: 'ji', name: qi[1], ...lunarMd(from), from }; }
+  if (title === '迎财神') return { kind: 'god', name: '财神', m: 1, d: 5 };
   if (/^农历/.test(note) || (!every && /.圣诞$/.test(title))) return { kind: 'god', name: title.replace(/圣诞$/, ''), ...moon };
   const n = Array.from({ length: 99 }, (_, i) => 99 - i).find((i) => title.endsWith(`${cnNum(i)}周年`)), from = n ? { from: yearsOn(date, -n) } : {}; // 从大往小找：「十一周年」不当成「一周年」
   const [, own = '', kind = ''] = /^(.*?)(结婚|领证|搬家|开业)(?:.+周年|纪念日)$/.exec(title) ?? [];

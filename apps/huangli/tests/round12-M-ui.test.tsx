@@ -146,7 +146,7 @@ describe('已定这天（PickThis）', () => {
   it('换日子不动办过的', async () => {
     addPicked('titou', '2026-12-01'); addPicked('titou', '2027-01-03');
     render(<PickThis event="titou" date="2027-01-06" label="理发" />);
-    fireEvent.click(btn(/^换成/));
+    fireEvent.click(btn(/^换成\d/));
     expect(readPicked().titou).toEqual(['2026-12-01', '2027-01-06']);
   });
 });

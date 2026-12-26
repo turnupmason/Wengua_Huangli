@@ -99,7 +99,7 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
       <header><h3>{here}</h3><button type="button" className="dj-inline" onClick={onClose}>收起</button></header>
       {!c.says.length && <p className="wj-one">{tidy('书桌、床头、坐向，书上都没说到这边，照常住。')}</p>}
       {c.says.filter((s) => s !== dig).map((s) => <One key={s.key} bad={s.no} s={{ ...s, go: GO[s.key] && [GO[s.key]!] }} />)}
-      {dig?.key === 'no' && <One bad s={{ ...dig, why: `${calc.now!.why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早 ${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
+      {dig?.key === 'no' && <One bad s={{ ...dig, why: `${calc.now!.why(items, has('bu') ? 'bu' : 'zhi')}。${free ? `急着动的，最早${span(free, year)}这边能动。` : '往后一年每个月都有忌，不急的先放一放。'}`, go: free ? [pick(free.a), fine] : [fine] }} />}
       {dig?.key === 'ok' && <One s={{ ...dig, why: `${calc.now!.why(items, has('ji') ? 'ji' : 'kong')}。`, go: [pick(w.a)] }} />}
       {!w.rent && c.dig === 'part' && <One s={{ short: '动工要分着看', say: `${calc.now!.partSay(c)}。`, why: '罗盘上一边分三段，这个月三段不一样。平常住着没事，打孔、挂画、装柜子照常做。', go: [fine] }} />}
       {!w.rent && c.dig !== 'no' && c.ming.length > 0 && <One s={{ short: '大修、动土先不选这边', say: `${c.ming.join('、')}的出生年，这一年正好落在这边，书上叫「年的」。到${day(w.yearEnd, year)}，别在这边大修、动土；大门朝着这边没关系。`, why: '出自《造命宗镜集》《永吉通书》。', go: [['#/tuisuan/benming', '看本命与流年']] }} />}
@@ -199,7 +199,7 @@ export default function WojiaTool() {
           <div className="wj-when" role="group" aria-label="看哪个月">
             {([['这个月', now, 0], ['下个月', next, 1]] as const).map(([t, j, n]) => <button key={t} type="button" aria-pressed={k === n} onClick={() => { setK(n); setOpen(''); }}><b>{t}</b><span>{day(j.a, year)}–<Zw />{calc.now!.md(j.b)}</span></button>)}
           </div>
-          {k > 1 && <p className="wj-far" role="status">{tidy(`正在看 ${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
+          {k > 1 && <p className="wj-far" role="status">{tidy(`正在看${span(w, year)}。`)}<button type="button" className="dj-inline" onClick={() => show(0)}>回到这个月</button></p>}
           {/* 第 15 组的罗盘「拿罗盘对一下」放在这一行 */}
           <Plan w={w} old={justMoved ? last : undefined} shan={shan} open={open} onOpen={setOpen} />
           <p className="wj-note">{tidy(`上北下南。人站在房子正中看，点一格看怎么用。${justMoved ? '实线框是这个月新换的，虚线框是原来的。' : ''}`)}{!asking && <button type="button" className="dj-inline" onClick={() => setAsk(true)}>改大门朝向</button>}</p>

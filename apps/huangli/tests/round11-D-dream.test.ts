@@ -70,7 +70,7 @@ describe('拆小前后逐条一样', () => {
 });
 
 it('梦见猫头鹰，不当梦见猫（走查时撞见）', () => {
-  for (const q of ['一只猫头鹰飞进房间', '被猫头鹰追']) expect(dreamThemes(q).map((x) => x.word).join(), q).not.toContain('猫');
+  for (const q of ['一只猫头鹰飞进房间', '被猫头鹰追']) expect(dreamThemes(q).map((x) => x.word), q).not.toContain('猫');
   expect(dreamThemes('一只猫进了房间').map((x) => x.word)).toContain('猫');
 });
 

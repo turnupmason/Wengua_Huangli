@@ -2,7 +2,7 @@
  * 第九轮修2（选日子页与排序）：只改说法与同级先后，不改任何一天的等级。
  * X1 室内装修不借《玉匣记》动土篇；X2 规则变化说明；X4 钟点一种写法；X5 退一步时辰；X7 同级排后合在一起数；X9、X11 若干说法。
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pickSource } from './pickSource';
 import { basisOf, eventMonth } from '../server/almanac';
 import { ruleChangeOf } from '../server/ruleChange';
@@ -57,7 +57,7 @@ describe('X2 规则变化说明', () => {
     expect(all.length).toBeGreaterThan(0);
     expect(all.join('\n')).not.toMatch(/排在同样等级的后面|排在后面|只给家里有孕妇|不看家里的情况时/);
     const g = ruleChangeOf('zhuangxiu', '2027-03-06', undefined, { gz: '甲子' });
-    if (g) expect(g.say).toMatch(/^(2026 年 12 月黄历更新后，这天不按你家算时从|这天不按你家算时在 12 月)/); // D-0037 Q6：几次更新的合成一句
+    if (g) expect(g.say).toMatch(/^(2026年12月黄历更新后，这天不按你家算时从|这天不按你家算时在 12 月)/); // D-0037 Q6：几次更新的合成一句
   });
   it('详情里收进「这天和以前不一样？」折叠', () => {
     expect(pick).toMatch(/<Shut t="这天和以前不一样？" \/>/);

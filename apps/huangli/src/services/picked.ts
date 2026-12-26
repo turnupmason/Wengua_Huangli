@@ -200,3 +200,10 @@ export function usePicked(): Picked {
 
 /** 做生意的：定过开业、年后开工的；尾牙只跟这些人（和开了「初二、十六做牙」的）说。 */
 export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || /^(年后开工|放假收工)$/.test(x.name));
+
+/** 日子由不得自己挑的：等级变了也不叫人换。 */
+export const HELD = new Set<EventId>(['qiuyi', 'qiusi', 'kaoshi']);
+/** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039、D-0042）；哪一页都是这一句。 */
+export const badSay = (tier: string, alone?: boolean) => `这天对${alone ? '你' : '你家'}算${tier}`;
+/** 日子还改得了、该照实说的：出远门、丧事、看病、考试、领证不说。 */
+export const canBad = (x: Pick<Coming, 'event' | 'name'> & { sang?: boolean }) => !!x.event && x.event !== 'chuxing' && !x.sang && !HELD.has(x.event) && !x.name.includes('领证');

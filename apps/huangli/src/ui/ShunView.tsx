@@ -26,11 +26,13 @@ export function ShunView() {
   const [own, setAt] = useState(''), at = own || today; // 没点过别的日子的一直是今天（隔天回来也是）
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(true);
-  useEffect(() => void fillSaid(today).finally(() => setBusy(false)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const fill = () => { setBusy(true); void fillSaid(today).catch(() => {}).finally(() => setBusy(false)); };
+  useEffect(fill, []); // eslint-disable-line react-hooks/exhaustive-deps
   const from = plus(today, -28 - wd(today));
   const days = Array.from({ length: 35 }, (_, i) => plus(from, i));
   const zhi = birth ? gzFor(jia, birth)?.[1] ?? '' : '', says = shunSays(all, zhi), rows = shunRows(all, zhi);
   const wait = busy && Object.values(all).some((x) => !x.s && x.j === undefined); // 记的时候没连上，正在补：先不下结论
+  const miss = !wait && rows.some((r) => !r.huang), again = miss && rows.some((r) => !r.huang && r.d >= plus(today, -34)); // 五周以前的补不了（fillSaid），不给空按的「重试」
   const old = yearsAgo(all, today);
   const notes = Object.entries(all).filter(([, x]) => x.n).reverse();
   const same = useMemo(() => sameNotes(all), [all]);
@@ -44,7 +46,7 @@ export function ShunView() {
           {[...WEEK].map((w) => <span key={w} aria-hidden="true">{w}</span>)}
           {days.map((d, i) => {
             const x = all[d], off = d > today || (!x && d < plus(today, -7)); // 补不了的那几格压暗，不像能点
-            return <button key={d} type="button" disabled={off} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : off ? '没记，过了 7 天补不了' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}>{i && !d.endsWith('-01') ? <b>{Number(d.slice(8))}</b> : <b className="is-md">{`${Number(d.slice(5, 7))}/${Number(d.slice(8))}`}</b> /* 头一格、每月 1 号带上月份 */}<small>{x ? SHUN_WORD[x.v] : ''}</small></button>;
+            return <button key={d} type="button" disabled={off} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : off ? '没记，过了 7 天补不了' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}>{i && !d.endsWith('-01') ? <b>{Number(d.slice(8))}</b> : <b>{Number(d.slice(5, 7))}/<br />{Number(d.slice(8))}</b> /* 头一格、每月 1 号带上月份：分两行，字不用缩（App超大-041） */}<small>{x ? SHUN_WORD[x.v] : ''}</small></button>;
           })}
         </div>
         <div className="shun-ask"><b>{name}{all[at] ? '' : '还没记'}</b>{can ? <ShunButtons day={at} name={name} onErr={setErr} /> : <span>{all[at] ? SHUN_WORD[all[at].v] : tidy('过了 7 天，不补了')}</span>}</div>
@@ -63,9 +65,10 @@ export function ShunView() {
       {rows.length > 0 && <section className="home-days is-card">
         <h2>你的规律</h2>
         {wait && <p role="status">{tidy('正在看那几天黄历怎么说…')}</p>}
+        {miss && <p className="alm-state is-error" role="status">{tidy('有几天黄历怎么说，没取到。')}{again && <button type="button" onClick={fill}>重试</button>}</p>}
         {says.filter((s) => !wait || s.startsWith('记了')).map((s, i) => <p key={s} className={i || wait ? undefined : 'shun-say'}>{cutAfter(s, '，；：').map((x, k) => (/（.*、/.test(x) ? tidy(x) /* 括号里一串日子接着排，不另起一块（r21i-8） */ : <span key={k} className="nobr">{tidy(x)}</span>)) /* 一小句一小句折行，不把「不顺 9 天」拆成「不｜顺 9 天」 */}</p>)}
         <h3>黄历那天说的，你过得怎样</h3>
-        <ul className="home-rows">{rows.map((r) => <li key={r.d}><span className="shun-row"><b>{md(r.d)}</b><b>{r.me}</b></span><small>{cutAfter(wait && !all[r.d].s ? '正在取…' : r.huang, '，；').map((x, i) => <span key={i} className="nobr">{tidy(x)}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small></li>)}</ul>
+        <ul className="home-rows">{rows.map((r) => <li key={r.d}><span className="shun-row"><b>{md(r.d)}</b><b>{r.me}</b></span>{(wait || r.huang) && <small>{cutAfter(wait && !all[r.d].s ? '正在取…' : r.huang, '，；').map((x, i) => <span key={i} className="nobr">{tidy(x)}</span>) /* 一样一样折行，不拆成「办事｜顺」 */}</small>}</li>)}</ul>
         {!birth && <p>{tidy(`${askSide(jia) ? '点一下你是丈夫还是妻子' : '填上生日'}，每天才有哪样顺、哪样缓，才对得出准不准。`)}<a href={askSide(jia) ? '#/today' : '#/today?jia=1'}>{askSide(jia) ? '去今日页点' : '填生日'}<span className="go" aria-hidden="true"> ›</span></a></p> /* N03g-1 */}
       </section>}
       {rows.length > 0 && cal}

@@ -12,7 +12,9 @@ const solid = (e: Element, x: number, y: number) => {
   return k.width < innerWidth * 0.6 || t.matches('input, select, textarea') || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (s.borderTopWidth !== '0px' && s.borderBottomWidth !== '0px');
 };
 /** 这一块底下没有要点的。 */
-export const bare = (r: DOMRect) => ![0, 0.25, 0.5, 0.75, 1].some((w) => [0, 0.5, 1].some((h) => { const x = r.left + r.width * w, y = r.top + r.height * h; return document.elementsFromPoint?.(x, y).some((e) => solid(e, x, y)); }));
+/** 横着每 40 点看一处：一颗钮最窄 44 点，只看五处会从中间漏过去（「去掉」那一列）。 */
+const steps = (w: number) => { const n = Math.max(4, Math.ceil(w / 40)); return Array.from({ length: n + 1 }, (_, i) => i / n); };
+export const bare = (r: DOMRect) => !steps(r.width).some((w) => [0, 0.5, 1].some((h) => { const x = r.left + r.width * w, y = r.top + r.height * h; return document.elementsFromPoint?.(x, y).some((e) => solid(e, x, y)); }));
 /** 这颗底下空着：没有要点的，也没有别的条。 */
 export const clear = (r: DOMRect) => !document.querySelector(BARS) && bare(r);
 

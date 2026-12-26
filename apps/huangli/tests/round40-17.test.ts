@@ -160,7 +160,7 @@ describe('每一句都有书可查，没有书外的东西', () => {
   });
 });
 
-describe('大门朝南那户（1991 年生，一个人住）两张图', () => {
+describe('大门朝南那户（1991年生，一个人住）两张图', () => {
   const [dec, jan, feb] = ['2026-12-24', '2027-01-20', '2027-02-04'].map((d) => wojia(R17, jieMonthOf(d)));
   it('2027 年 1月5日–2月3日', () => {
     expect(Object.fromEntries(jan.cells.map((c) => [c.dir, c.says.map((s) => s.short)]))).toEqual({

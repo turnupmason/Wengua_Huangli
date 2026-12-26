@@ -142,7 +142,7 @@ export default function WenchangTool() {
         runLabel={desk ? '看放哪边' : '看文昌'}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${cnDate(ran.birth)}生${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
+        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${ran.birth > now.date ? `预产期${cnDate(ran.birth)}` : `${cnDate(ran.birth)}生`}${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
         note={`${desk ? '书桌放哪边按用的人' : '文昌位按学生'}出生那年定，立春前出生的算上一年。`}
       >
         {pickWho && (
@@ -200,7 +200,7 @@ export default function WenchangTool() {
                   ...(desk ? [] : pick),
                 ]}
               />
-              {ran.birth > now.date && <p className="dj-scope">{tidy(`${who}还没出生，按预产期（${ran.birth.slice(0, 4)}年）算；立春前后出生属相会差一年，生了以后按真实生日再看一次。`)}</p>}
+              {ran.birth > now.date && <p className="dj-scope">{tidy(`孩子还没出生，按预产期（${ran.birth.slice(0, 4)}年）算；${/-0[12]-/.test(ran.birth) ? '立春前后出生属相会差一年，' : ''}生了以后按真实生日再看一次。`)}</p>}
               {isLichunDay(ran.birth) && !ran.time && <p className="dj-scope">{tidy(`${who}生在立春那天，属相要看几点出生，现按立春后算；在「我家」填上出生时刻会更准。`)}</p>}
               {adult && <SaveBirth me={ran} />}
               {!desk && <Todo

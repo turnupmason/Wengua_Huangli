@@ -65,7 +65,7 @@ describe('别的几条', () => {
       await press(c, /看这天$/); await press(c, /^就定这天$/); say.push(Z(c.textContent));
       await press(c, /^换一天$/); say.push(Z(c.textContent));
       const all = [...c.querySelectorAll('button')].filter((b) => b.textContent!.endsWith('看这天')); fireEvent.click(all.at(-1)!); await settle(c);
-      await press(c, /^换成/); say.push(Z(c.textContent));
+      await press(c, /^换成\d/); say.push(Z(c.textContent));
     });
     const was = /年后开工已定(\d+月\d+日)/.exec(say[0])![1], now = /年后开工已定(\d+月\d+日)/.exec(say[2])![1];
     expect(say[1]).toContain(`年后开工还定在${was}`);

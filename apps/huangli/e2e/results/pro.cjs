@@ -91,7 +91,7 @@ const lunarBirth = async (page, x) => {
   await box.getByLabel(/^农历年/).fill('1990'); await page.clock.runFor(200);
   await box.getByLabel('农历月').selectOption({ label: '闰五月' }); await page.clock.runFor(200);
   await box.getByLabel('农历日').selectOption({ label: '初三' }); await x.settle(page);
-  if (!(await box.locator('.alm-zhdate').innerText()).includes('换成公历是 1990年6月25日')) throw new Error('农历闰五月初三没换成 1990年6月25日');
+  if (!(await box.locator('.alm-zhdate').innerText()).includes('换成公历是1990年6月25日')) throw new Error('农历闰五月初三没换成1990年6月25日');
   await box.scrollIntoViewIfNeeded();
 };
 module.exports = [

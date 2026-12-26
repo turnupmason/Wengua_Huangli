@@ -6,7 +6,7 @@ import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, keptNote, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, More, Todo, phrases, type Tone } from '../answer';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved, useUsedBooks } from '../toolKit';
 
 type F = { sign: string; zhi: string };
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -20,6 +20,7 @@ export default function ZhanyanTool() {
   const [res, setRes] = useState<Zhan | null>(null);
   const { fail, ok, at } = useBad();
   const box = useReveal(res);
+  useUsedBooks(...(res && !res.quxian.length && res.yaming === undefined ? ['《玉匣记》'] : []));
   const run = () => {
     if (!form.sign) {
       setRes(null);

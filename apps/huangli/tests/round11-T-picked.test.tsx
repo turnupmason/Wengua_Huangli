@@ -44,7 +44,7 @@ describe('一件事定几天', () => {
     r.unmount();
     render(<PickThis event="jiaqu" date="2027-02-22" label="领证" />);
     expect(screen.getByText('再加一天')).toBeTruthy();
-    fireEvent.click(screen.getByText(/^换成 /));
+    fireEvent.click(screen.getByText(/^换成\d/));
     expect(comingDates(TODAY).map((x) => [x.name, x.date])).toEqual([['婚礼', '2027-02-14'], ['领证', '2027-02-22']]);
   });
   it('手术用搜的词，后加的一天叫复查，不反过来（30 天验收 10-1）', () => {

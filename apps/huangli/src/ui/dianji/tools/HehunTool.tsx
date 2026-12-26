@@ -346,7 +346,7 @@ export default function HehunTool() {
       {/* 等的时候按钮下面已有一句（「正在查，几秒就好」，久了改口「网络有点慢」）；这里原来另有一句「正在算…几秒就好」，两句叠着、久了还互相打架，收掉 */}
       {!busy && <Fetching what="合婚用的资料" busy={false} net={res === 'net'} retry={run} />}
       {res === 'net' ? null : res === 'bad' ? (
-        <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个 1901–2099 年间的日期。")}</p>
+        <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个1901–2099年间的日期。")}</p>
       ) : (
         res && ran && (() => {
           const checking = !free && !noDays && found === undefined;
@@ -445,7 +445,7 @@ export default function HehunTool() {
           const plan = (
             <section className="dj-plan">
               <h3 className="dj-h">宜婚的日子</h3>
-              {late && <p className="dj-lead">{tidy(`内地登记结婚要男满 22、女满 20 周岁，你们从 ${cnDate(start)}起才够，日子从那天往后列；在别的地方登记，按当地规定。`)}</p>}
+              {late && <p className="dj-lead">{tidy(`内地登记结婚要男满 22、女满 20 周岁，你们从${cnDate(start)}起才够，日子从那天往后列；在别的地方登记，按当地规定。`)}</p>}
               {!checking && downHit.length > 0 && <p className="dj-lead hh-down">{tidy(`${hunDownSay(downHit)}，照下面挑就好。`)}</p>}
               {planHead && <p className="dj-lead" role="status">{tidy(planHead)}</p>}
               {shown.length > 0 && <div hidden={checking}><TagTable caption="宜婚的日子" rows={shown} /></div>}
@@ -480,7 +480,7 @@ export default function HehunTool() {
                 // 第十轮余项 9：有「要留意」的，先说怎么办（老书自己说单凭一项不能下结论）
                 ...(n('凶') ? [tidy(`标「要留意」的不用破解：老书也说单凭一项不能说不合。${married ? '已经结婚的，照常过日子。' : love ? '照常相处就好。' : '想结婚照常结，婚期挑个好日子就行。'}`)] : []),
                 ...(love ? [<>{tidy('先处着，合得来最要紧。到谈婚事时，')}<button type="button" className="dj-inline" onClick={() => { const f = { ...form, stage: '结婚' as Stage }; setForm(f); void run(f); }}>按准备结婚看，列出宜婚的日子</button></>] : []),
-                ...(wed && !married && !love ? [<>{tidy(`你们的婚礼定在 ${cnDate(wed)}，${p.bestMonths.includes(jieMonth(wed)) ? '正好在大利月里' : p.okMonths.includes(jieMonth(wed)) ? '月份合适' : '不在大利月里，这是老讲究，不讲究的照常办'}${WED_SAY[wedTier] ? `；按你们两人的生日，这天是${wedTier}，${WED_SAY[wedTier]}` : ''}。`)}{/凶/.test(wedTier) && <><a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&huan=${wed}`}>换一天</a>　</>}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&d=${wed}`}>看那天的时辰</a></>] : []) /* 定过的先说定的那天（N04f-4） */,
+                ...(wed && !married && !love ? [<>{tidy(`你们的婚礼定在${cnDate(wed)}，${p.bestMonths.includes(jieMonth(wed)) ? '正好在大利月里' : p.okMonths.includes(jieMonth(wed)) ? '月份合适' : '不在大利月里，这是老讲究，不讲究的照常办'}${WED_SAY[wedTier] ? `；按你们两人的生日，这天是${wedTier}，${WED_SAY[wedTier]}` : ''}。`)}{/凶/.test(wedTier) && <><a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&huan=${wed}`}>换一天</a>　</>}<a className="dj-inline" href={`#/pick?e=jiaqu&m=${wed.slice(0, 7)}&d=${wed}`}>看那天的时辰</a></>] : []) /* 定过的先说定的那天（N04f-4） */,
                 ...(married || love || wed ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : near || (p.soon.length && near !== null) ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
                 // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 ...(love || married ? [] : [tidy('只去领证的，在「选日子 › 婚嫁」里点「只是去领证」，只列工作日。')]),
@@ -521,7 +521,7 @@ export default function HehunTool() {
               {moreDays.length > 0 && <TagTable caption="更多宜婚的日子" rows={moreDays} />}
               <h4 className="dj-h4">书里按女方生肖排的月份</h4>
               <p>{tidy([p.months, "。", MONTH_SAY])}</p>
-              {p.down.length > 0 && <><h4 className="dj-h4">老书说新人宜缓的年份</h4><p className="dj-lead">{tidy('只当参考：选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{slowRule && <p>{tidy(slowRule.text)}</p>}{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{tidy(f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1} 年的日子`) /* 折行时日期不拆 */}</a></p>}</>}
+              {p.down.length > 0 && <><h4 className="dj-h4">老书说新人宜缓的年份</h4><p className="dj-lead">{tidy('只当参考：选日子不因此降等，只是同样等级的日子排在后面。')}</p><ul className="dj-list">{p.down.map((x) => <li key={x}>{tidy(x.replace(/，降一等$/, ''))}</li>)}</ul>{slowRule && <p>{tidy(slowRule.text)}</p>}{!checking && free1 && <p><a className="dj-inline no-print" href={`#/pick?e=jiaqu&m=${f?.calm ? `${f.calm.slice(0, 7)}&d=${f.calm}` : `${free1}-02`}${hunQuery(res, ran)}`}>{tidy(f?.calm ? `长辈实在介意的，看${cnDate(f.calm)}` : `长辈实在介意的，看 ${free1}年的日子`) /* 折行时日期不拆 */}</a></p>}</>}
               {p.avoidMonths && <><h4 className="dj-h4">每年差一些的月份</h4><p>{tidy([p.avoidMonths, "（古书说对", [!ran.noWengGu && '公婆', !ran.noFumu && '女方父母', '丈夫或新娘自己'].filter(Boolean).join('、'), "不利，这些月份的日子降一等，不是不能办）"])}</p></>}
               <p>{tidy('挑具体哪一天还要看两人的生肖和当天的宜忌，所以大利月里不一定有好日子，别的月份也可能有。')}</p>
               {res.items.filter((i) => i.verdict === '参考' && i.method !== '适合出嫁的月份' && i !== slowRule /* 2026-12-17：上面「书里按女方生肖排的月份」「每年要避开的月份」已说 */).map((it) => (

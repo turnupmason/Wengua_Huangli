@@ -140,7 +140,7 @@ describe('今日图三个样子', () => {
 });
 
 describe('选日子的图', () => {
-  const open = (p: object) => { render(<DayDetail date="2027-01-15" event="titou" member={false} judged={null as never} lockShown={false} checking={false} owners={{} as never} previewTier="上吉" {...(p as object)} />); };
+  const open = (p: object) => { render(<DayDetail date="2027-01-15" event="titou" member={false} judged={null as never} checking={false} owners={{} as never} previewTier="上吉" {...(p as object)} />); };
   const image = async () => { const btn = await screen.findByRole('button', { name: '分享图片' }); await waitFor(() => expect((btn as HTMLButtonElement).disabled).toBe(false)); fireEvent.click(btn); await waitFor(() => expect(cards.length).toBe(1)); return cards[0]; };
   it('染发、美甲、提新车：图头是自己选的名字，图上不再出现「理发」「签约交易」；没按生肖算的先说', async () => {
     for (const [event, word] of [['titou', '染发'], ['titou', '美甲'], ['qiyue', '提新车'], ['yanke', '见家长']]) {
@@ -286,7 +286,7 @@ describe('日子别人定的（考试、面试、看病、手术、体检、打�
     expect(shareText({ date: j.date, eventLabel: '打官司', judged: eventMonth('2027-01', 'susong').days[0], ev: 'susong' } as never)).not.toContain('照定好的时间去'); // 自己去递材料的
   });
   it('页面上点出来的：会员、免费、已定的三份图都是这两句', async () => {
-    const j = eventMonth('2027-01', 'kaoshi').days.find((d) => d.date === '2027-01-05')!, open = (p: object) => render(<DayDetail date="2027-01-05" event="kaoshi" word="考试" member={false} judged={null as never} lockShown={false} checking={false} owners={{} as never} {...(p as object)} />);
+    const j = eventMonth('2027-01', 'kaoshi').days.find((d) => d.date === '2027-01-05')!, open = (p: object) => render(<DayDetail date="2027-01-05" event="kaoshi" word="考试" member={false} judged={null as never} checking={false} owners={{} as never} {...(p as object)} />);
     const image = async () => { const b = await screen.findByRole('button', { name: '分享图片' }); await waitFor(() => expect((b as HTMLButtonElement).disabled).toBe(false)); fireEvent.click(b); await waitFor(() => expect(cards.length).toBe(1)); return cards[0]; };
     const want = ['照定好的时间去', '前一晚：证件、文具先放进包里，别熬夜'];
     for (const [p, tier] of [[{ member: true, judged: j }, '照常去'], [{ previewTier: '凶' }, '照常去'], [{}, '照常去'], [{ previewTier: '次吉' }, '次吉']] as const) { cards.length = 0; open(p); const x = await image(); expect([x.tier, x.lines]).toEqual([tier, want]); if (tier === '照常去') expect(x.qr).not.toMatch(/[?&#](v|h|hs)=/); /* 扫开也不会又看到「另挑日子」 */ cleanup(); }

@@ -687,7 +687,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
     // 第八轮二轮 pick#10（R9-2）：换年后又犯的，前面已按那一年说过的（「丁未年年克山家」）不再说第二遍
     const nGz = o.nextDown ? yearGzOf(`${o.nextDown.year}-06-01`) : '';
     const nx = [...new Set((o.nextDown?.why ?? []).map((w) => (/今年逢(.+?)（/.exec(w)?.[1] ?? '').replace(/^坐三煞$/, '三煞')))].filter((x) => x && !items.some((y) => y.includes(`${nGz}年`) && y.includes(x)));
-    const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year} 年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : (o.nextDown?.why ?? []).some((w) => /今年逢/.test(w)) ? '；最早能办的日子见下面' /* 换年后犯的前面已说过 */ : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
+    const after = o.later && o.later >= lc ? (nx.length ? `；${o.nextDown!.year}年（立春起）又犯${nx.join('、')}${o.grave ? '' : '（差一些）'}，最早能办的日子见下面` : (o.nextDown?.why ?? []).some((w) => /今年逢/.test(w)) ? '；最早能办的日子见下面' /* 换年后犯的前面已说过 */ : '；换年后仍有讲究，最早能办的日子见下面') : o.later ? '；最早能办的日子见下面' : yearly ? `；到${yearGzOf(lc)}年立春（${Number(lc.slice(0, 4))}年${md(lc)}）换年后再看，那时可能另有讲究` : '，可以再往后看';
     return `${inSpan}里，${said}：这是整年的讲究，不是这些天本身不好，只是按它挑不出日子${after}。${hourNote}`;
   }
   const n = (t: string) => future.filter((d) => d.zonghe?.tier === t).length;
@@ -703,7 +703,7 @@ export function noCandWhy(days: DayLike[], today: string, o: { type: KeTypeId; g
 export const shaYears = (date: string, today: string): [string, string, string] => {
   if (yearGzOf(date) === yearGzOf(today)) return ['今年', '明年', '明年'];
   const y = Number(date.slice(0, 4));
-  return [`${yearGzOf(date)}年`, ` ${date >= lcOf(y) ? y + 1 : y} 年立春以后`, '到那时'];
+  return [`${yearGzOf(date)}年`, `${date >= lcOf(y) ? y + 1 : y}年立春以后`, '到那时'];
 };
 export function shaWait(days: DayLike[], today: string, o: { shop?: boolean; ruzhai?: boolean } = {}): string {
   const fut = days.filter((d) => d.date >= today);
@@ -1261,7 +1261,7 @@ export function importDiff(local: Commission, file: Commission): string[] {
   for (const it of KE_TYPES[file.type]?.items ?? []) {
     const [a, b] = [local.choices[it.id], file.choices[it.id]];
     const lab = it.label.replace(/（.*?）/g, '');
-    if ((a?.date ?? '') !== (b?.date ?? '')) out.push(`${lab}：本机 ${md(a?.date)}，文件 ${md(b?.date)}`);
+    if ((a?.date ?? '') !== (b?.date ?? '')) out.push(`${lab}：本机${md(a?.date)}，文件${md(b?.date)}`);
     else if ((a?.hour ?? '') !== (b?.hour ?? '')) out.push(`${lab}时辰：本机 ${a?.hour || '没定'}，文件 ${b?.hour || '没定'}`);
     else if ((a?.note ?? '') !== (b?.note ?? '')) out.push(`${lab}的意见不同`);
   }

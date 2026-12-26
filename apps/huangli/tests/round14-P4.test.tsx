@@ -209,7 +209,7 @@ describe('丙 9：老店老厂年后开工，给先后', () => {
 describe('丙 10、17：换日子、推荐、看看原因', () => {
   const jia = { birth: '1995-05-20', nvBirth: '1994-05-02' };
   it('点的是周日、那天不好，先推同一个周末的周六', async () => {
-    for (const member of [false, true]) expect(await face('#/pick?e=yanke&m=2026-12&d=2026-12-27', { jia, member }), String(member)).toMatch(/换到 12月26日（周六），次吉/);
+    for (const member of [false, true]) expect(await face('#/pick?e=yanke&m=2026-12&d=2026-12-27', { jia, member }), String(member)).toMatch(/换到12月26日（周六），次吉/);
   });
   it('推荐的那天冲家里谁，卡上写明', async () => {
     const t = (await see('#/pick?e=yanke&m=2027-01', { jia })).txt;
@@ -298,7 +298,7 @@ describe('丙 15：求子、回娘家不吓人', () => {
     for (const member of [false, true]) for (const d of [D0, '2027-01-03']) {
       const t = await face(`#/pick?e=qiusi&m=${d.slice(0, 7)}&d=${d}`, { member });
       expect(t).toMatch(/这天去庙里不算好/);
-      expect(t).toMatch(/换到 \d+月/);
+      expect(t).toMatch(/换到\d+月/);
       expect(hit(t, /求子[^。]*凶|很不宜|另挑日子。多数|^(大)?凶\s*(不宜|要避开)$/), `${member} ${d}`).toEqual([]);
     }
   });

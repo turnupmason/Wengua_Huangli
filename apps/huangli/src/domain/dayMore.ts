@@ -161,7 +161,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
   const end = ymd(Solar.fromYmd(...(f.mo.split('-').map(Number) as [number, number, number])).next(9));
   if (date >= f.chu && date <= end) {
     const [name, from] = date < f.zhong ? ['初伏', f.chu] : date < f.mo ? ['中伏', f.zhong] : ['末伏', f.mo];
-    out.push({ name: '三伏', text: `这天是${name}第 ${diff(from, date) + 1} 天。《协纪辨方书》《臞仙肘后神枢》：夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后第一个庚日入末伏；今年初伏 ${cn(f.chu)}、中伏 ${cn(f.zhong)}、末伏 ${cn(f.mo)} 起，中伏${diff(f.zhong, f.mo) === 20 ? '有二十天' : '十天'}。` });
+    out.push({ name: '三伏', text: `这天是${name}第 ${diff(from, date) + 1} 天。《协纪辨方书》《臞仙肘后神枢》：夏至后第三个庚日入初伏，第四个庚日入中伏，立秋后第一个庚日入末伏；今年初伏${cn(f.chu)}、中伏${cn(f.zhong)}、末伏${cn(f.mo)}起，中伏${diff(f.zhong, f.mo) === 20 ? '有二十天' : '十天'}。` });
   }
 
   for (const dz of [table(y)['冬至'], table(y)['DONG_ZHI']]) {
@@ -178,7 +178,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
       const lead = date === a && b.includes(date) ? `这天是${k}，两种算法都落在这天。` : date === a ? `按《臞仙肘后神枢》《鳌头通书》的算法，这天是${k}；按《协纪辨方书》的算法不是这天。` : `按《协纪辨方书》的算法，这天是${k}；按《臞仙肘后神枢》《鳌头通书》的算法不是这天。`;
       out.push({
         name: k,
-        text: `${lead}《臞仙肘后神枢》《鳌头通书》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是 ${cn(a)}。《协纪辨方书》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
+        text: `${lead}《臞仙肘后神枢》《鳌头通书》：立春、立秋后第五个戊日（交节在午后，当天不算），今年是${cn(a)}。《协纪辨方书》引《历例》：春分、秋分前后最近的戊日，今年是 ${both}。`,
       });
     }
   }
@@ -194,7 +194,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
   if (date === m.suijin[0]) say.push('按《碎金》（芒种后逢壬日入霉）这天入梅');
   if (date === m.suijin[1]) say.push('按《碎金》（夏至后逢庚日出霉）这天出梅');
   if (say.length)
-    out.push({ name: '入梅出梅', text: `${say.join('；')}。《协纪辨方书》两说都录、没有定论：《神枢经》今年 ${cn(m.shenshu[0])} 入梅、${cn(m.shenshu[1])} 出梅；《碎金》${cn(m.suijin[0])} 入梅、${cn(m.suijin[1])} 出梅。《鳌头通书》按语说芒种后逢丙一说较近实。入梅到出梅之间叫「霉天」。` });
+    out.push({ name: '入梅出梅', text: `${say.join('；')}。《协纪辨方书》两说都录、没有定论：《神枢经》今年${cn(m.shenshu[0])}入梅、${cn(m.shenshu[1])}出梅；《碎金》${cn(m.suijin[0])}入梅、${cn(m.suijin[1])}出梅。《鳌头通书》按语说芒种后逢丙一说较近实。入梅到出梅之间叫「霉天」。` });
 
   const [yy, mm, dd] = date.split('-').map(Number);
   const p = Solar.fromYmd(yy, mm, dd).getLunar().getDay() === 1 ? 0 : phaseOn(date);

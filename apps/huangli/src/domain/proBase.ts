@@ -357,7 +357,7 @@ export const soonest = (c: Commission, today: string) => KE_TYPES[c.type].items.
 /** 最近要办的排前（N39g-3：后天就要纳采的那张沉在最底下），没有要办的照原来的次序接在后面。 */
 export const bySoon = (xs: Commission[], today = ymd(new Date())): Commission[] => [...xs].sort((a, b) => (soonest(a, today)?.d ?? '9').localeCompare(soonest(b, today)?.d ?? '9'));
 /** 单子名字里写的是主要那件，最近要办的是别的，补一句（不然看不出为什么排在前面）。 */
-export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近 ${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
+export const soonSay = (c: Commission, today = ymd(new Date())): string => { const x = soonest(c, today); return x && !orderTitle(c).endsWith(`${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}`) ? `最近${md(x.d)}${x.it.label.replace(/（.*?）/g, '')}` : ''; };
 export type Office = Partial<Pick<Commission, 'office' | 'master' | 'addr' | 'phone'>>;
 /** 上一张替客户出的单子上的馆号、署名、馆址、电话（N39-7）：新单子照着带，在新单子上改了、清了，再下一张就跟着新的。 */
 export function lastOffice(but?: string, list = loadCommissions()): Office {

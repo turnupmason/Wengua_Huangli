@@ -51,5 +51,5 @@ export const springSkip = (e: string, from: string, n: number) => Array.from({ l
 export const isEve = (d: string) => nextSpring(d) === new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
 /** 同一个月写「23日」，别的月写「1月23日」。 */
 export const shortDay = (d: string, at: string) => `${d.slice(0, 7) === at.slice(0, 7) ? '' : `${Number(d.slice(5, 7))}月`}${Number(d.slice(8))}日`;
-/** 「最近 23日，更好的 26日」；只有一天的给「23日」。day：那一页怎么写日子。 */
-export const nearSay = (x: Near, day0: (d: string) => string) => { const day = (d: string) => `${day0(d)}${isEve(d) ? '除夕' : ''}`; return x.best?.after ? `${day(x.d)}，年后 ${day(x.best.d)}` : x.best ? `最近 ${day(x.d)}，${x.best.work ? '上班日' : '更好的'} ${day(x.best.d)}` : day(x.d); };
+/** 「最近23日，更好的26日」；只有一天的给「23日」。day：那一页怎么写日子。 */
+export const nearSay = (x: Near, day0: (d: string) => string) => { const day = (d: string) => `${day0(d)}${isEve(d) ? '除夕' : ''}`; return x.best?.after ? `${day(x.d)}，年后${day(x.best.d)}` : x.best ? `最近${day(x.d)}，${x.best.work ? '上班日' : '更好的'}${day(x.best.d)}` : day(x.d); };

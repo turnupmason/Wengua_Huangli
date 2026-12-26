@@ -102,7 +102,7 @@ describe('这一页', () => {
     const rows = c.querySelectorAll('.wj-year button');
     expect(rows).toHaveLength(12);
     fireEvent.click(rows[3]);
-    expect(Z(c.querySelector('.wj-far')?.textContent)).toBe('正在看 4月5日–5月5日。回到这个月');
+    expect(Z(c.querySelector('.wj-far')?.textContent)).toBe('正在看4月5日–5月5日。回到这个月');
   });
   it('「我家」有另外的地方：两处换着看，店铺不列', async () => {
     put({ ...R17, places: [{ name: '爸妈家', shan: '卯' }, { name: '小店', shan: '午', shop: true }] } as Jia);

@@ -35,7 +35,7 @@ export function NextFew({ today, event }: { today: string; event?: string }) {
       {!!xs?.length && <div className="next-steps">
         <div className="next-few"><h3>往后几天</h3><a href="#/zhou">看这一周<span className="go" aria-hidden="true"> ›</span></a></div>
         {/* 和首页那几行一个样：箭头在行尾，不夹在事和日子中间（r17j-6） */}
-        <div className="go-rows">{xs.map((x) => <a key={x.name + x.date} href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b>{withGo(`${dayOf(x.date, today)}（${weekOf(x.date)}）${x.more ? `，更好的 ${dayOf(x.more, today)}` : ''}`)}</a>)}</div>
+        <div className="go-rows">{xs.map((x) => <a key={x.name + x.date} href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b>{withGo(`${dayOf(x.date, today)}（${weekOf(x.date)}）${x.more ? `，更好的${dayOf(x.more, today)}` : ''}`)}</a>)}</div>
       </div>}
     </>
   );

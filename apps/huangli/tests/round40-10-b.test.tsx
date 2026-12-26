@@ -64,9 +64,9 @@ describe('从手机日历点回来，资料清掉了', () => {
   it('「该理发了」那条：顶上说日历里放的是哪天几点；链接里没写几点的只说哪天（18）', async () => {
     at('2027-01-16T20:05:00+08:00');
     const h = `#/pick?e=titou&m=2027-01&d=2027-01-23&n=${encodeURIComponent('该理发了')}&from=cal`;
-    expect((await see(`${h}&at=${encodeURIComponent('11–13 点')}`, { tag: '写了几点' })).txt).toContain('手机日历里放的是 1月23日（周六） 11–13 点。');
+    expect((await see(`${h}&at=${encodeURIComponent('11–13 点')}`, { tag: '写了几点' })).txt).toContain('手机日历里放的是1月23日（周六） 11–13 点。');
     const old = (await see(`${h}&at=${encodeURIComponent('<b>乱写的</b>')}`, { tag: '没写几点' })).txt;
-    expect(old).toContain('手机日历里放的是 1月23日（周六）。'); expect(old).not.toContain('乱写');
+    expect(old).toContain('手机日历里放的是1月23日（周六）。'); expect(old).not.toContain('乱写');
   }, 90000);
 });
 
@@ -75,10 +75,10 @@ describe('换一天、发出去', () => {
     at('2026-12-23T10:00:00+08:00');
     const hotel = '酒店或场地先订下来，好日子订得早', dress = '婚纱照拍好，礼服、西装去试', ls = { ...picked('jiaqu', '2027-05-24'), 'huangli.prep.v1': { '婚礼|2027-05-24': [hotel, dress] } };
     let prep = '';
-    const x = await see('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&huan=2027-05-24&lz=0', { ls, tag: '换', act: async (c) => { await tap(/^换成 /)(c); await waitFor(() => expect(c.textContent).toMatch(/婚礼已定/)); prep = localStorage.getItem('huangli.prep.v1')!; } });
+    const x = await see('#/pick?e=jiaqu&m=2027-05&d=2027-05-15&huan=2027-05-24&lz=0', { ls, tag: '换', act: async (c) => { await tap(/^换成\d/)(c); await waitFor(() => expect(c.textContent).toMatch(/婚礼已定/)); prep = localStorage.getItem('huangli.prep.v1')!; } });
     expect(JSON.parse(prep)['婚礼|2027-05-15']).toEqual([dress]);
     expect(JSON.parse(prep)['婚礼|2027-05-24']).toBeUndefined();
-    expect(x.txt).toMatch(/从 2027年5月24日 改过来的：和人家约过日子的 1 样先去了勾，按新日子对好再勾上/);
+    expect(x.txt).toMatch(/从2027年5月24日改过来的：和人家约过日子的 1 样先去了勾，按新日子对好再勾上/);
   }, 90000);
   it('定了的不带「备选」；还没定、先问家人的照旧带（5）', async () => {
     at('2026-12-23T10:00:00+08:00');
@@ -129,12 +129,12 @@ it('写过名字的：已定卡、换日子、取消、发出去的字都是同�
   const n = { 'huangli.picked.v1': { kaiye: ['2027-01-11'] }, 'huangli.picked.info.v1': { 'kaiye|2027-01-11': { a: '2026-12-24', n: '旺角店开业' } } }, h = '#/pick?e=kaiye&m=2027-01&d=2027-01-11';
   expect((await see(h, { member: true, ls: n, tag: '店名' })).txt).toMatch(/旺角店开业已定 ?1月11日/);
   expect(await copyOf(h, { member: true, ls: n })).toMatch(/^旺角店开业（已定）：2027年1月11日/);
-  const x = await see('#/pick?e=kaiye&m=2027-01&d=2027-01-23&huan=2027-01-11', { member: true, ls: n, tag: '店名换', act: async (c) => { expect(c.textContent).toMatch(/旺角店开业还定在/); expect(c.textContent).not.toMatch(/已经定了/); /* 只说一遍（合并时丢过） */ await tap(/^换成 /)(c); await waitFor(() => expect(c.textContent).toMatch(/旺角店开业已定/)); await tap(/^取消定日$/)(c); } });
+  const x = await see('#/pick?e=kaiye&m=2027-01&d=2027-01-23&huan=2027-01-11', { member: true, ls: n, tag: '店名换', act: async (c) => { expect(c.textContent).toMatch(/旺角店开业还定在/); expect(c.textContent).not.toMatch(/已经定了/); /* 只说一遍（合并时丢过） */ await tap(/^换成\d/)(c); await waitFor(() => expect(c.textContent).toMatch(/旺角店开业已定/)); await tap(/^取消定日$/)(c); } });
   expect(x.txt).toMatch(/旺角店开业 ?1月23日 ?取消了/);
   const m = { 'huangli.picked.v1': { kaoshi: ['2027-01-08'] }, 'huangli.picked.info.v1': { 'kaoshi|2027-01-08': { a: '2026-12-24', n: '某某公司面试' } } };
   expect((await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: m, tag: '哪家', act: async (c) => { await tap(/^取消定日$/)(c); await tap(/^不去了$/)(c); } })).txt).toMatch(/还有别家的，面试约在哪天/);
   // 没点「换一天」、直接去另一天换的，哪家公司也跟着走（L01h-1，合并时丢过）
-  let info = ''; await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-20', { ls: m, tag: '直接换', act: async (c) => { await tap(/^换成 /)(c); await waitFor(() => expect(localStorage.getItem('huangli.picked.v1')).toMatch(/2027-01-20/)); info = localStorage.getItem('huangli.picked.info.v1')!; } });
+  let info = ''; await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-20', { ls: m, tag: '直接换', act: async (c) => { await tap(/^换成\d/)(c); await waitFor(() => expect(localStorage.getItem('huangli.picked.v1')).toMatch(/2027-01-20/)); info = localStorage.getItem('huangli.picked.info.v1')!; } });
   expect(JSON.parse(info)['kaoshi|2027-01-20'].n).toBe('某某公司面试');
 }, 120000);
 

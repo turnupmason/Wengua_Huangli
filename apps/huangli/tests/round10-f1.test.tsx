@@ -72,10 +72,10 @@ describe('分享（p38-8、p38-9）', () => {
   it('同一时区打开朋友的链接不写时区，不同才说明', async () => {
     const here = workOffset('2026-12-22');
     location.hash = `#/today?d=2026-12-22&off=${here}`;
-    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你 12月22日 的黄历。冬至：做冬、拜祖先照常，一家团圆。'); // 过节那天带上节日那句（38h-1）
+    expect((await page('2026-12-22')).querySelector('.today-note')!.textContent).toBe('朋友分享给你12月22日的黄历。冬至：做冬、拜祖先照常，一家团圆。'); // 过节那天带上节日那句（38h-1）
     location.hash = `#/today?d=2026-12-22&off=${here - 60}`;
     const t = (await page('2026-12-22')).querySelector('.today-note')!.textContent!;
-    expect(t).toMatch(/^朋友分享给你 12月22日 的黄历。冬至.*分享的人那边.*重排，结果可能不同/);
+    expect(t).toMatch(/^朋友分享给你12月22日的黄历。冬至.*分享的人那边.*重排，结果可能不同/);
     expect(t).toContain('改办事地时区');
   });
   it('分享只有一处，在老讲究后面（1.33：同一个去处只出现一次）', async () => {

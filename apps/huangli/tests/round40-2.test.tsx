@@ -79,11 +79,11 @@ describe('考试写得上是哪一门（L01h-1）', () => {
   });
   it('定了几门，换一天只换那一门；没说换哪门的只给「再加一天」', async () => {
     let got: unknown;
-    const t = await face('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: THREE, act: run(tap(/^换一天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-14"]')!); }, (c) => expect((c.querySelector('.pick-name input') as HTMLInputElement).value).toBe('英语'), tap(/^换成 /), () => { got = [readPicked().kaoshi, comingDates('').map((x) => x.name)]; }) });
+    const t = await face('#/pick?e=kaoshi&m=2027-01&d=2027-01-08', { ls: THREE, act: run(tap(/^换一天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-14"]')!); }, (c) => expect((c.querySelector('.pick-name input') as HTMLInputElement).value).toBe('英语'), tap(/^换成\d/), () => { got = [readPicked().kaoshi, comingDates('').map((x) => x.name)]; }) });
     expect(got).toEqual([['2027-01-06', '2027-01-11', '2027-01-14'], ['高数考试', '概率考试', '英语考试']]);
     expect(t).toMatch(/英语考试已定 1月14日/);
     const u = await face('#/pick?e=kaoshi&m=2027-01&d=2027-01-20', { ls: THREE });
-    expect(u).toMatch(/再加一天/); expect(u).not.toMatch(/换成 \d/);
+    expect(u).toMatch(/再加一天/); expect(u).not.toMatch(/换成\d/);
   });
 });
 
@@ -161,7 +161,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     const ls = { 'huangli.picked.v1': { qiuyi: '2027-01-18' }, 'huangli.picked.info.v1': { 'qiuyi|2027-01-18': { n: '近视手术', a: '2026-12-24' } } };
     for (const e of ['titou', 'muyu']) {
       const t = await face(`#/pick?e=${e}&m=2027-01`, { ls, tag: e });
-      expect(t, e).toMatch(/近视手术刚过，先养着，哪天能洗头问医院。下面是 2月2日以后的好日子/);
+      expect(t, e).toMatch(/近视手术刚过，先养着，哪天能洗头问医院。下面是2月2日以后的好日子/);
       expect(t, e).not.toMatch(/今天理发：|1月2\d日（.）[^\n]*吉/);
     }
   });
@@ -185,7 +185,7 @@ describe('30 天重走里报的（r24h-1、r10h-1、N16h、L01h-4）', () => {
     at('2027-01-13T10:07');
     const ls = (n: string) => ({ 'huangli.picked.v1': { titou: '2026-12-27' }, 'huangli.picked.info.v1': { 'titou|2026-12-27': { n } }, 'huangli.after.v1': { [`${n}|2026-12-27`]: 'done' }, 'huangli.said': { e: 'titou', w: '染发' } });
     const hash = '#/pick?e=titou&m=2027-01'; // 搜「染发」点进来的，叫法记在 huangli.said
-    expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月1[3-6]日/); // 上回 12月27日染的，满三周是 1月17日
+    expect((await face(hash, { ls: ls('染发'), tag: '染' })).split('为什么')[0]).not.toMatch(/1月1[3-6]日/); // 上回 12月27日染的，满三周是1月17日
     expect((await face(hash, { ls: ls('理发'), tag: '剪' })).split('为什么')[0]).toMatch(/1月15日/);
   });
   it('返程那天问「我几点往回走」，去的那天问几点出家门（r25h-7）', async () => {

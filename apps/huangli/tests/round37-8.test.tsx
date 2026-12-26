@@ -18,14 +18,14 @@ const text = (el: Element | null = document.body) => el!.textContent!.replace(/[
 const tap = (c: Element, t: string) => fireEvent.click([...c.querySelectorAll('button')].find((b) => text(b) === t.replace(/\s/g, ''))!);
 
 describe('我的：家里的日子', () => {
-  it('发给家人：每个日子和上面那一行同一个叫法（原来「结婚」写成「结婚结婚」、「财神圣诞」写成「财神」）', () => {
+  it('发给家人：每个日子和上面那一行同一个叫法（原来「结婚」写成「结婚结婚」、「财神圣诞」写成「财神」；正月初五叫「迎财神」）', () => {
     addFamily([{ kind: 'wed', name: '结婚', m: 5, d: 20, from: '2020-05-20' }, { kind: 'cert', name: '', m: 9, d: 9, from: '2019-09-09' }, { kind: 'god', name: '财神', m: 1, d: 5 }, { kind: 'birth', name: '妈妈', m: 11, d: 28 }, { kind: 'ji', name: '爷爷', m: 11, d: 10, from: '2026-12-18' }]);
     const r = render(<FamilyDays />);
     tap(r.container, '发给家人');
     const said = [...r.container.querySelectorAll('.home-form label > span')].map((x) => text(x));
     // 行上的叫法（不带第几周年）就是发出去时看到的叫法
     for (const x of readFamily()) expect(said).toContain(occurrences({ ...x, from: undefined }, TODAY)[0].title);
-    expect(said).toEqual(expect.arrayContaining(['结婚纪念日', '领证纪念日', '财神圣诞', '妈妈的农历生日', '爷爷的忌日']));
+    expect(said).toEqual(expect.arrayContaining(['结婚纪念日', '领证纪念日', '迎财神', '妈妈的农历生日', '爷爷的忌日']));
     expect(said.join()).not.toMatch(/结婚结婚|周年/);
   });
   it('农历生日的年份：太早、还没到、不是四位数，各说各的', () => {

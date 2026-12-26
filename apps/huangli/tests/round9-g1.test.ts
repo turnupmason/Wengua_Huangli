@@ -110,7 +110,7 @@ describe('J7：宝宝日课长辈不叫成「爸爸」和孩子爸爸混', () =>
 describe('J9、J10：导入差异、核对单同一件事不两说', () => {
   it('导入冲突列出哪里不同', () => {
     const a = { ...newCommission('marriage', '2027-01'), id: 'x', choices: { jiaqu: { date: '2027-02-26' } } } as Commission;
-    expect(importDiff(a, { ...a, choices: { jiaqu: { date: '2027-03-05' } } })).toEqual(['嫁娶：本机 2月26日，文件 3月5日']);
+    expect(importDiff(a, { ...a, choices: { jiaqu: { date: '2027-03-05' } } })).toEqual(['嫁娶：本机2月26日，文件3月5日']);
     expect(importDiff(a, { ...a, client: '乙女士（虚构）' })).toEqual(['称呼不同']);
   });
   it('✕ 已说的杨公忌、值日星宿不再在「·」「✓」里说；月德说一次；当天另有 ✕ 时整年那句不说「不是这天本身不好」', () => {

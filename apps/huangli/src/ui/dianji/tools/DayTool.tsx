@@ -7,7 +7,9 @@ import { fetchLeaf } from '../../../services/api';
 import { laoJi } from '../../../domain/laoJi';
 import { useOften } from '../../useOften';
 import { eventLabel } from '../../../domain/eventSay';
-import { readPicked } from '../../../services/picked';
+import { badSay, canBad, comingDates, readPicked } from '../../../services/picked';
+import { elseSay } from '../../../domain/calendarShare';
+import { useJia } from '../../../services/jia';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,    Todo } from '../answer';
 import { nowParts,   split,  Spend, useSaved, useDraft, useReplay, linkDay,  Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY,    ShareBar, useRun } from '../toolKit';
@@ -51,7 +53,7 @@ export function DayTool() {
   const box = useReveal(res);
   // 第十一轮 r19-3：这天已定下要办的事，先说那件事的等级（和选日子同一份），老书的说法只作参考
   const mine = ran ? (Object.entries(readPicked()) as [EventId, string[]][]).filter(([, ds]) => ds.includes(ran)).map(([e]) => e) : [];
-  const mineTier = useOften(ran ?? '', mine, 1);
+  const mineTier = useOften(ran ?? '', mine, 1), [jia] = useJia(), picks = mine.length ? comingDates('') : [];
   const sum = useOften(ran ?? '', ran && words.now ? words.now.DAY_EV : [], 1);
   const run = useRun([calc, words], async () => {
     // 清空日期、或填到 2100 年也照算的问题（第三轮试用 u5）
@@ -88,7 +90,7 @@ export function DayTool() {
       <Live say={Array.isArray(res) ? `${res.length} 本古书的说法已列出` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         <Fetching what="古书的资料" busy={busy} net={res === 'net'} retry={run} />
-        {res === 'net' ? null : res === 'bad' ? <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个 1901–2099 年间的日期。")}</p> : Array.isArray(res) && ran && words.now && (() => {
+        {res === 'net' ? null : res === 'bad' ? <p className="alm-state is-error" role="alert">{tidy("这个日期推算不了，请换一个1901–2099年间的日期。")}</p> : Array.isArray(res) && ran && words.now && (() => {
           const { BIG_IDS, DAY_EV, bigHead, bigNo, bigOk, daySum, leafSummary, liJueSay } = words.now;
           const dong = res.find((e) => e.book === '《董公选择日要览》');
           const zj = res.find((e) => e.book === '《诹吉便览》');
@@ -127,17 +129,19 @@ export function DayTool() {
           const allNo = heNo.length === BIG_IDS.length;
           // 你定的事最先说：这天凶的排前面，不让「买房能办」盖过「你定的搬家，这天凶」
           const own = mine.flatMap((e) => ((t) => (t ? [{ e, tier: t.none ? '没有合适的时辰' : t.tier }] : []))(mineTier.tierOn(e))).sort((a, b) => Number(/凶/.test(b.tier)) - Number(/凶/.test(a.tier)))[0];
-          const headSay = own ? `你定的${eventLabel(own.e)}，这天${own.tier}` : heSay ? bigHead(heT as never) : sum.loading ? '正在看这天的等级…' : '能不能办，看「选日子」';
+          // 算凶的和「我的」、提醒页同一句；日子改不了的那几件只说照常（D-0039、D-0042）
+          const saidOf = (e: EventId, tier: string) => (!/凶/.test(tier) ? '' : canBad({ event: e, name: picks.find((x) => x.event === e && x.date === ran)?.name ?? '' }) ? badSay(tier, jia.single && !jia.kids?.length) : e === 'chuxing' ? elseSay(tier, e) : '日子定了的照常');
+          const headSay = own ? `你定的${eventLabel(own.e)}，${saidOf(own.e, own.tier) || `这天${own.tier}`}` : heSay ? bigHead(heT as never) : sum.loading ? '正在看这天的等级…' : '能不能办，看「选日子」';
           return (
             <>
               {res.length > 0 && <Spend input={ran} />}
               <Answer
-                tone={own ? (/凶/.test(own.tier) ? 'xiong' : /吉/.test(own.tier) ? 'ji' : 'ping') : heOk.length ? 'ji' : allNo ? 'xiong' : 'ping'}
+                tone={own ? (/凶/.test(own.tier) ? (saidOf(own.e, own.tier).startsWith('这天对') ? 'xiong' : 'ping') : /吉/.test(own.tier) ? 'ji' : 'ping') : heOk.length ? 'ji' : allNo ? 'xiong' : 'ping'}
                 head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${headSay}`}
                 // D-0040「一处一个说法」：第一句先说合看的（和选日子同一份等级），老书各自的说法放后面
                 say={`${lao ? `这天逢${lao}。` : ''}${heSay ? `${sum.own ? '按「我家」和' : ''}几部书合起来看：${heSay}。` : '要办哪件事，以「选日子」里那件事的结论为准。'}上班、平常出门照常。${booksSay}`}
                 rows={[
-                  ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${t}，以这个为准` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>看这天的讲究和时辰</a></small></>]; }),
+                  ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${saidOf(e, t) || t}${/凶/.test(t) && !saidOf(e, t).startsWith('这天对') ? '' : '，以这个为准'}` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>看这天的讲究和时辰</a></small></>]; }),
                   // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉
                   ...(dong ? [['《董公选择日要览》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}{dongV === 0 && /要谨慎/.test(dong.plain) && <small>{tidy('书里又说要谨慎')}</small>}</>] as [string, ReactNode]] : []),
                   // 推算 C12、第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名；v9-B2、v10-B4：总评偏凶的不列宜做的事

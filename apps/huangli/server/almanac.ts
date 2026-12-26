@@ -619,15 +619,15 @@ export function hunNoteOf(month: string, couple: Couple): string {
     const ys = all.filter((y) => minorOf(y).some((x) => x.includes('婚凶年') && x.includes(who)));
     // 出处：《剋择讲义》另说的那一年注明（AI 用户 n3：2031 没注出处）
     const ke = ys.filter((y) => minorOf(y).some((x) => x.includes('婚凶年') && x.includes(who) && x.includes('《剋择讲义》')));
-    if (ys.length) years.push(`${ys.join('、')} 年，老讲究说${who}（属${animal(z)}）宜缓${ke.length && ke.length < ys.length ? `（其中 ${ke.join('、')} 年出自《剋择讲义》）` : ''}`);
+    if (ys.length) years.push(`${ys.join('、')}年，老讲究说${who}（属${animal(z)}）宜缓${ke.length && ke.length < ys.length ? `（其中 ${ke.join('、')}年出自《剋择讲义》）` : ''}`);
     // 当年太岁冲新人生肖（AI 用户 y3：2027 太岁冲新娘，全年降一等，顶部没写）
     const ts = all.filter((y) => minorOf(y).some((x) => x.includes('太岁冲') && x.includes(who)));
-    if (ts.length) years.push(`${ts.join('、')} 年太岁冲${who}（属${animal(z)}）`);
+    if (ts.length) years.push(`${ts.join('、')}年太岁冲${who}（属${animal(z)}）`);
   }
   // 第五轮 F-99：直接说哪一年起不再逢婚凶年、太岁冲新人
   const allMinor = (y: number) => coupleChecks({ ...f0, yearZhi: ZHI12[(((y - 4) % 12) + 12) % 12] }, couple).tips;
   const clear = years.length ? Array.from({ length: 12 }, (_, k) => y0 + k).find((y) => !allMinor(y).some((x) => x.includes('婚凶年') || x.includes('太岁冲'))) : undefined;
-  if (clear) years.push(`往后最近一个宜缓、太岁冲都不逢的是 ${clear} 年`);
+  if (clear) years.push(`往后最近一个宜缓、太岁冲都不逢的是${clear}年`);
   const byWho = new Map<string, number[]>();
   for (let n = 1; n <= 12; n++)
     for (const x of coupleChecks({ ...f0, monthNo: n }, couple).minor) {

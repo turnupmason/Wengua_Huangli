@@ -18,6 +18,7 @@ import { forMeDays } from './forMe';
 import { onDay } from '../domain/digest';
 import { meetOf } from './meet';
 import { biz } from './picked';
+import { badLines } from './pickedCheck';
 import { readRemind } from './remindStore';
 import { pickDefaults } from './pickArgs';
 
@@ -66,7 +67,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   // 理发多看几天：下周有更好的一天也说（nearBest 往后看 7 天）
   const now = nowClock(), to = plus(from, 7);
   const own = openDates(from).filter((x) => x.event && x.date < to);
-  const [digest, often, hours, trips, me] = await Promise.all([myDigest(), goodDays(from, 14, items), Promise.all(own.map(hourSay)), tripLines(from, cars).then((xs) => xs.map((x) => ({ date: x.date, name: '出车', trip: x.say, hash: `#/pick?e=chuxing&m=${x.date.slice(0, 7)}&d=${x.date}` }))), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, today, 8, jia).then(meetOf) : undefined]);
+  const [digest, often, hours, trips, me] = await Promise.all([myDigest(), goodDays(from, 14, items), Promise.all([badLines(own), Promise.all(own.map(hourSay))]).then(([bad, hs]) => own.map((x, i) => [bad.get(`${x.event}|${x.date}`), hs[i]].filter(Boolean).join('，')) /* 对他家算凶的先照实说，和「我的」同一句 */), tripLines(from, cars).then((xs) => xs.map((x) => ({ date: x.date, name: '出车', trip: x.say, hash: `#/pick?e=chuxing&m=${x.date.slice(0, 7)}&d=${x.date}` }))), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, today, 8, jia).then(meetOf) : undefined]);
   const mineDays: (ReturnType<typeof weekOwn>[number] & { trip?: string })[] = [...weekOwn(from, jia), ...trips], talks = await myTalks(digest.slice(0, 8)); // 每天那句和首页、提醒同一份
   const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
     const date = plus(from, i), d = digest.find((x) => x.d === date), k = talks.find((x) => x.d === date), mine = mineDays.filter((x) => x.date === date);
@@ -78,7 +79,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     const g = d && dayGood(d, date === now.day ? now.h : undefined), gone = at.length ? '' : g ? leftSay(g) : '';
     return { date, own: mine.map(({ name, what, hash, trip }) => ((say) => ({ name, hash, ...(say ? { say } : {}) }))([what, trip ?? at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'))), say: gone || (mine.some((x) => x.what) /* 过节那行已经写了做什么 */ || /^(办事挑|定好了)/.test(t) || mine.some((x) => (x.name === t || `${x.name}的日子` === t)) /* 上面已写（r22d-3、r27d-6）；「装修」底下不再跟一行「装修的日子」 */ ? '' : t), /* 钟点右边、定的事上面已写 */ ...(g?.h && !at.length ? { hour: g.h, ...(k?.hold ? { hold: true as const } : {}) } : {}) };
   });
-  await Promise.all(rows.map(async (r) => { const say = !r.own.length && await yiClock(r.say, r.date).catch(() => ''); if (say) { r.say = say; delete r.hour; delete r.hold; } }));
+  await Promise.all(rows.map(async (r) => { const say = !r.own.length && await yiClock(r.say, r.date).catch(() => ''); if (say) { r.say = say; delete r.hour; delete r.hold; } else if (!r.own.length && !r.say && r.hour) r.say = '平常事照常'; /* 右边只有钟点的那行，补一句 */ }));
   if (now.h >= 21 && rows[0].date === now.day && rows.length > 1) rows.shift(); // 晚上 9 点后不列快过完的今天（N10f-2）
   const things = events.map((event): WeekThing => {
     const st = eventState(event, today);

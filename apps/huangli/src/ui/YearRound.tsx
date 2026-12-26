@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
-import { dayOf, gap, mdOf, weekOf } from '../domain/familyDays';
+import { gap, mdOf, weekOf, yearsIn } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { useFamily } from '../services/family';
 import { useOpen } from '../services/homeLine';
@@ -22,7 +22,7 @@ export function YearRound() {
   useFamily();
   const [kind, setKind] = useState(readRound), [due, setDue] = useState(''), [err, setErr] = useState(''), [, setPut] = useState(0); // 放好了，按钮上的字跟着换
   const pick = (k: Round) => { putRound(k); setKind(k); };
-  const rows = kind ? roundRows(kind, today) : [];
+  const rows = kind ? roundRows(kind, today) : [], yr = yearsIn(rows.flatMap((r) => r.date ?? []), today);
   // 和签完约记的「合同到期」存在一处：哪边记了都只问一回、日历里只有一条（34j-4）
   const deal = kind === 'shop' ? dealAsk(today) : undefined;
   const saveDeal = () => { if (deal && keepDates('next', [...(readKept().next ?? []), { name: deal.name, date: due, hash: `#/today?d=${due}` }])) { setDue(''); setErr(''); } else setErr(NO_SAVE); };
@@ -41,7 +41,7 @@ export function YearRound() {
       <div className="home-acts" role="group" aria-label="给谁用">{NAMES.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => pick(k)}>{t}</button>)}</div>
       {kind && <>
         <ul className="home-rows">{rows.slice(0, all ? undefined : 3).map((r) => (
-          <li key={r.key}><a href={r.hash}><b>{tidyUser(r.name)}</b><small>{r.date ? tidyUser(`${dayOf(r.date, today)}（${weekOf(r.date)}），${((n) => (n > r.ahead ? `提前 ${r.ahead} 天说一声` : n > 1 ? `还有 ${n} 天，现在就备` : '前一晚说一声'))(gap(r.date, today))}`) : withGo('还没定，去挑')}</small><small>{tidyUser(r.prep)}</small></a></li>
+          <li key={r.key}><a href={r.hash}><b>{tidyUser(r.name)}</b><small>{r.date ? tidyUser(`${yr(r.date)}${mdOf(r.date)}（${weekOf(r.date)}），${((n) => (n > r.ahead ? `提前 ${r.ahead} 天说一声` : n > 1 ? `还有 ${n} 天，现在就备` : '前一晚说一声'))(gap(r.date, today))}`) : withGo('还没定，去挑')}</small><small>{tidyUser(r.prep)}</small></a></li>
         ))}</ul>
         {rows.length > 3 && <div className="home-acts"><button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : `看全部 ${rows.length} 件`}</button></div>}
         {deal && <div className="home-form"><label><span>{tidyUser(deal.ask)}</span><DateBox type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} /></label>

@@ -61,7 +61,7 @@ describe('第三轮 1：宅主、女主人、店主的生日能按农历填', ()
   };
   it('入宅日课的宅主：农历 1990 年闰五月初三 → 存下 1990-06-25，表单写出换成公历是哪天', async () => {
     const view = open('ruzhai');
-    expect(await lunar(view, /^宅主生日.*按公历还是农历$/, '1990', '闰五月', '初三')).toBe('换成公历是 1990年6月25日');
+    expect(await lunar(view, /^宅主生日.*按公历还是农历$/, '1990', '闰五月', '初三')).toBe('换成公历是1990年6月25日');
     expect(loadCommissions()[0].zhuBirth).toBe('1990-06-25');
   });
   it('入宅日课的女主人、开店日课的店主也一样', async () => {

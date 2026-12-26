@@ -46,7 +46,7 @@ describe('一串事按先后挑（34j-1）', () => {
     expect(orderSay(o, ['2027-01-01'])).toBe('1月11日开业前只有 ');
     expect(orderSay(o, [])).toBe('1月11日开业，那以前没有能办的日子了。');
     expect(orderSay(o)).toBe('签约 12月30日、开业 1月11日都定了，这里只给中间的。');
-    expect(orderSay({ lo: o.lo })).toBe('签约定在 12月30日，从 12月31日列起。');
+    expect(orderSay({ lo: o.lo })).toBe('签约定在12月30日，从12月31日列起。');
   });
   it('屏上：只推开业以前的那一天，点「都看」才往后', async () => {
     const hash = `#/pick?e=zhuangxiu&m=2026-12&dian=${encodeURIComponent('旺角店')}`;
@@ -72,7 +72,7 @@ describe('照开业那天倒着排', () => {
   it('来不及的直说；一天也排不出的叫改开业', async () => {
     const p = await shopPlan('2027-01-11', { sign: '2026-12-30' }, {}, NOW);
     expect(p.days).toEqual([{ e: 'zhuangxiu', date: '2027-01-01', tier: '次吉' }]);
-    expect(p.late).toMatch(/赶不上：1月1日开工，要到 3月\d+日才弄完/);
+    expect(p.late).toMatch(/赶不上：1月1日开工，要到3月\d+日才弄完/);
     expect((await shopPlan('2026-12-27', {}, {}, NOW)).late).toMatch(/^12月27日开业，那以前排不出签约和装修/);
   }, 60_000);
 });

@@ -46,10 +46,11 @@ export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<
   // 做七的日子、手术后养着的那半个月不列（N26g-3、10g-C）；忌日照列，旁边写一声
   const left = await Promise.all(BEFORE.filter(([e]) => all[e]?.some((x) => x.date === today)).map(async ([e]) => [e, leftOf(await clockAt(e, today), nowClock().h)] as const));
   const { aheadDay } = await import('./ahead');
-  const aheadOf = async (e: EventId, from: string) => { const x = await aheadDay(today, e, jia, from, undefined, true).catch(() => null); return [x, x?.best].find((n) => n && /吉/.test(n.t))?.d ?? ''; /* 头一天只是平平的，给后面头一个吉的 */ };
+  // 先照选日子那一页的问法（从今天起往后找）：那边让开元宵这类俗忌，两处才是同一天（iPhone 免-18）；落在年前、初五以前的再从后面找
+  const aheadOf = async (e: EventId, from: string) => { for (const at of [today, from]) { const x = await aheadDay(today, e, jia, at, undefined, true).catch(() => null), n = [x, x?.best].find((n) => n && n.d >= from && /吉/.test(n.t)); /* 头一天只是平平的，给后面头一个吉的 */ if (n) return n.d; } return ''; };
   const after = await Promise.all((['banjia', 'chuxing'] as const).filter((e) => all[e] && !all[e]!.length).map(async (e) => {
     const d = await aheadOf(e, plus(eve, e === 'banjia' ? 6 : 1)); // 初一到初五搬家公司不上班，家里也不兴搬
-    return [e, d, d && gap(d, eve) < 6 ? await aheadOf(e, plus(eve, 6)) : ''] as const; // 「年后最近的是 2月6日」就是大年初一，多半走不开（099-3）
+    return [e, d, d && gap(d, eve) < 6 ? await aheadOf(e, plus(eve, 6)) : ''] as const; // 「年后最近的是2月6日」就是大年初一，多半走不开（099-3）
   }));
   const of = (i: 1 | 2) => Object.fromEntries(after.flatMap((x) => (x[i] ? [[x[0], x[i]]] : [])));
   return { after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `今天还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
