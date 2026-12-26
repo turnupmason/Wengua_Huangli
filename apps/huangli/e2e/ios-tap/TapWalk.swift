@@ -327,7 +327,7 @@ final class TapWalk: XCTestCase {
         return max(n, 1)
     }
 
-    // MARK: 13 两种纸都印得下：美国信纸比 A4 矮 18 毫米。客户单一张纸一页，核对单只留图看分页（sheets.json 是定了稿的虚构委托）
+    // MARK: 13 美国的手机，两种纸都印得下：美国信纸比 A4 矮 18 毫米。客户单一张纸一页，核对单只留图看分页（sheets.json 是定了稿的虚构委托）
     func test13Paper() throws {
         let all = try JSONSerialization.jsonObject(with: Data(contentsOf: Bundle(for: Self.self).url(forResource: "sheets", withExtension: "json")!)) as! [String: [String: Any]]
         for name in ["婚嫁", "装修入伙", "建房安葬", "长"] { for (kind, red) in [("client", false), ("client", true), ("master", false)] {
@@ -338,8 +338,9 @@ final class TapWalk: XCTestCase {
             guard tap(step, "打印或保存", .button, then: 6) else { continue }
             allow(step)
             let want = kind == "master" ? nil : red && name == "装修入伙" ? 2 : 1
-            for paper in ["A4", "Letter"] {
-                if paper == "Letter" || !size(paper) { swap(step, paper) }
+            if name == "婚嫁" { shot("\(step)-默认的纸") }
+            for paper in ["Letter", "A4"] {
+                if !size(paper) { swap(step, paper) }
                 guard size(paper) else { note("✗\(step)-\(paper)-树", app.debugDescription); shot("✗\(step)-\(paper)"); XCTFail("换不了纸：\(step) \(paper)"); continue }
                 sleep(3); let n = total(); shot("\(step)-\(paper)-共\(n)页")
                 if let want { XCTAssertEqual(n, want, "\(step) \(paper)：该 \(want) 页，印了 \(n) 页") }

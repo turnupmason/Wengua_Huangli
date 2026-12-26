@@ -53,6 +53,7 @@ import { tierTrace, upOff, BLACK_OK, DALIYUE_NOTE, hunPlain, xingPoHai, isDaliyu
 import './pro.css';
 import { clientFit, measurePrint, shouldTighten } from './printFit';
 import { DateBox } from './DateBox';
+import { letterPaper } from '../services/deviceZone';
 import { sameThing, proShift, pickedChoices, type PrintKind, proHash, down } from './ProHome';
 export { pickedChoices, proHash, parseProQuery, ProView } from './ProHome';
 const RemindMe = lazy(() => import('./NextThing').then((m) => ({ default: m.RemindMe })));
@@ -2774,7 +2775,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
   // 竖排里的数字改汉字（第四轮 G-15）
   const r = red ? cnNums : (s: string) => s;
   return (
-    <div className="print-wrap pro-print" ref={wrap} onCopy={(e) => { const t = window.getSelection()?.toString() ?? ''; if (t.includes('⁠')) { e.clipboardData.setData('text/plain', t.replace(/⁠/g, '')); e.preventDefault(); } } /* 第八轮 U11（x12）：竖排单为不拆列插的 U+2060，复制时去掉 */}>
+    <div className={`print-wrap pro-print${letterPaper() ? ' is-letter' : ''}`} ref={wrap} onCopy={(e) => { const t = window.getSelection()?.toString() ?? ''; if (t.includes('⁠')) { e.clipboardData.setData('text/plain', t.replace(/⁠/g, '')); e.preventDefault(); } } /* 第八轮 U11（x12）：竖排单为不拆列插的 U+2060，复制时去掉 */}>
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
         {sample ? <p className="pro-why" role="note">{tidy('这是样单，人名、日子都是虚构的。你自己的单子定稿后就是这个样子，可以打印、存成图片。')}</p> : <>{kind === 'client' && <button type="button" className="is-send" onClick={() => void send()}>{home ? '发给家里人' : '发给客人'}</button>}<button type="button" disabled={red && tight} onClick={() => window.print()}>打印或保存</button></>}
