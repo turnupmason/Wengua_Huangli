@@ -97,7 +97,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .app-seg-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 3px; border-radius: 10px; background: var(--rule); }
 .app .app-seg-row button { min-height: 40px; padding: 0 6px; border-radius: 8px; text-align: center; color: var(--mo-2); }
 .app .app-seg-row button[aria-pressed='true'] { background: var(--leaf); color: var(--mo); box-shadow: 0 1px 2px rgba(31, 28, 23, 0.18); font-weight: 600; }
-.app .app-fs-menu .app-fs-done { position: sticky; bottom: 0; margin-top: 4px; box-shadow: 0 0 0 14px var(--card); text-align: center; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
+.app .app-fs-menu .app-fs-done::before { content: ''; position: absolute; inset: auto -14px calc(100% + 14px); height: 14px; background: linear-gradient(transparent, var(--card)); } /* 放不下要滑的（超大字）：上面那行淡下去，不切成半截 */
+.app .app-fs-menu .app-fs-done { position: sticky; bottom: 0; margin-top: 16px; box-shadow: 0 0 0 14px var(--card); text-align: center; background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 
 
 
