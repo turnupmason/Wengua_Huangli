@@ -355,8 +355,7 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
       {!open && !member && state === 'free' && months.length > free && <p className="remind-note no-print">{tidy('后面这些月份也像上面这样写全：每天几点好、冲到家里谁；还能打印贴在家里。')}</p>}
       <div className="home-acts no-print">
         {open ? <button type="button" className="is-main" disabled={!t} onClick={() => window.print()}>打印或存成 PDF</button>
-          : member ? <button type="button" className="is-more" onClick={() => setAll(true)}>展开全年<span className="go" aria-hidden="true"> ›</span></button>
-            : <button type="button" className="is-main" disabled={state === 'checking'} onClick={() => { if (state === 'error' && retry) { setTried(true); void retry(); } else openAccount('join'); }}>{state === 'error' ? '刚才没连上，点这里重试' /* 没取到会员状态时不叫会员去「免费试」；320 宽也只一行 */ : state === 'checking' && tried ? '正在重试…' : `${joinLabel()}，看全年`}</button>}
+          : member ? null : <button type="button" className="is-main" disabled={state === 'checking'} onClick={() => { if (state === 'error' && retry) { setTried(true); void retry(); } else openAccount('join'); }}>{state === 'error' ? '刚才没连上，点这里重试' /* 没取到会员状态时不叫会员去「免费试」；320 宽也只一行 */ : state === 'checking' && tried ? '正在重试…' : `${joinLabel()}，看全年`}</button>}
       </div>
       {!open && !member && state === 'error' && <p className="remind-note no-print" role="status">{tidy(tried ? '还是没连上。上面这个月的照常能看，过一会儿再试。' : '开过会员的，连上就能看全年。')}</p>}
     </section>
