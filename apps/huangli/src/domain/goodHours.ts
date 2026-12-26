@@ -23,6 +23,9 @@ export function runs(zhis: Iterable<string>, same: (a: string, b: string) => boo
 /** 「9–11、19–23 点」；一个都没有给空。 */
 export const spanSay = (zhis: Iterable<string>) => { const xs = runs(zhis).map((r) => `${(ZHI.indexOf(r[0]) * 2 + 23) % 24}–${ZHI.indexOf(r[r.length - 1]) * 2 + 1}`); return xs.length ? `${xs.join('、')} 点` : ''; };
 
+/** 反过来：「13–15 点」是哪几个时辰（白天的）。 */
+export const zhisIn = (span = ''): string[] => { const [, a, b] = /(\d+)–(\d+) 点/.exec(span) ?? []; return a ? [...ZHI].filter((_, i) => i * 2 - 1 >= Number(a) && i * 2 + 1 <= Number(b)) : []; };
+
 /** 夜里 23 点到清早 5 点还醒着的（上夜班）：眼前到早上 7 点，盘上有大吉的说一句（N10-3）；没有给空。h 此刻几点，23 点起给明天那张盘。short：首屏那行只放得下短的。 */
 export const nightHours = (hours: Hour[], off: { has(zhi: string): boolean } | undefined, h: number, short = false): string => {
   if (h < 23 && h >= 5) return '';
@@ -79,6 +82,11 @@ export function goodHours<T extends Hour>(all: T[], off?: { has(zhi: string): bo
   return { good, level, past, jh, after, far, h: jh ? jieAfterSpan(jh) : spanSay(good.map((x) => x.zhi)), v: spanSay(far), jie };
 }
 
+/** 白天的只剩一个傍晚的，夜里还有更好的：句尾补一句，免得和盘上的「大吉」对不上（r28j-7）。23 点以后的算明天，不提。 */
+export const nightMore = (g: GoodHours, all: Hour[], off?: { has(zhi: string): boolean }): string => {
+  const hai = all.find((x) => x.zhi === '亥');
+  return hai?.verdict === '大吉' && g.level !== '大吉' && g.good.length && g.good.every((x) => x.zhi === '戌') && !off?.has('亥') && !jieTag(hai) ? '；不嫌晚的，亥时（21–23 点）更好' : '';
+};
 /** 看的是今天，好的几个都过了：首页那行、时辰盘、「这一周」同一句（N17-2：三处三个说法）。还有好的给空。 */
 export const leftSay = (g: GoodHours): string => (g.good.length || g.jh || !g.past.length ? '' : '白天的好钟点过了，平常事照常' /* 晚上九点，盘上亥时标着大吉（r27b-D1） */);
 /** 每天一句带着的一天十二个时辰（server/digest.ts 出）：等级，出远门要避开的带「*」；jn 交节那天各时辰的注意。 */

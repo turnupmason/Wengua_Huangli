@@ -10,7 +10,7 @@ import { laoSay } from '../src/domain/whyDay';
 import { guonianIcs } from '../src/services/guonian';
 import { hairNext } from '../src/services/goodDays';
 import { callHead, callIcs, familyIcs } from '../src/services/homePlan';
-import { comingDates } from '../src/services/picked';
+import { comingDates, readKept } from '../src/services/picked';
 import { pickedIcs } from '../src/services/pickedIcs';
 import { roundIcs } from '../src/services/yearRound';
 import { teaserOf } from '../server/almanac';
@@ -51,7 +51,7 @@ describe('放进手机日历', () => {
     URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     await tap(/这一年的都放进手机日历/)(c);
-    await vi.waitFor(() => expect(readFamily()).toMatchObject([{ name: '厂房店面合同到期', m: 8, d: 31, lead: 30 }]), { timeout: 20_000 });
+    await vi.waitFor(() => expect(readKept().next).toMatchObject([{ name: '厂房店面合同到期', date: '2027-08-31' }]), { timeout: 20_000 });
     await vi.waitFor(() => expect(c.textContent).toMatch(/已放进手机日历，再放一次/), { timeout: 20_000 });
   }, 60_000);
 });

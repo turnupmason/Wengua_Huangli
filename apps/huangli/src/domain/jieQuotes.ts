@@ -10,6 +10,21 @@ import { lunarToSolar, mdOf, plus, weekOf } from './familyDays';
 import { toJian } from './fanti';
 
 /** 书 → [台账编号, 书名, 原书那一篇（会员）]；没有第三项的，原文就写在免费的讲解篇里。 */
+/** 这几部书的成书年代，和书目（dianjiBooks.ts）一字不差，测试对着；书目整份太大，也有首版 App 不带的解梦几部，不为这一行全带上。 */
+export const ERA: Record<string, string> = {
+  B007: '清乾隆四年（1739）',
+  B008: '清康熙年间',
+  B013: '明代',
+  B018: '传为东晋，后世屡有增补',
+  B020: '东汉',
+  B031: '唐代',
+  B051: '先秦至汉，唐代补入',
+  B053: '明万历十九年（1591）序',
+  B055: '南宋',
+  B078: '清乾隆三十六年（1771）序',
+  B079: '明成化八年（1472）刊',
+  B102: '明崇祯九年（1636）重辑',
+};
 export const SHU: Record<string, [id: string, name: string, doc?: string]> = {
   玉匣: ['B018', '玉匣记'],
   月令: ['B020', '四民月令', 'knowledge/suishi/B020-四民月令.md'],
@@ -244,6 +259,12 @@ export const jieSoon = (date: string) => [0, 1, 2].map((n) => jieOf(plus(date, n
 export function jieNext(today: string): [k: string, n: number] {
   for (let n = 0; n <= 10; n++) { const k = jieOf(plus(today, n)); if (k && (!n || NONG[k])) return [k, n]; }
   for (let n = 0; ; n++) { const k = jieOf(plus(today, n)); if (k) return [k, n]; }
+}
+/** 典籍首页头一条：往后十天里的节都给（尾牙还有 2 天、小年还有 9 天，r28j-6）；一个都没有的，给离得最近的那个。 */
+export function jieNexts(today: string): [k: string, n: number][] {
+  const xs: [string, number][] = [];
+  for (let n = 0; n <= 10; n++) for (const k of jiesOf(plus(today, n))) if (JIE[k] && !xs.some(([x]) => x === k)) xs.push([k, n]);
+  return xs.length ? xs : [jieNext(today)];
 }
 /** 首页「当天和前两天」那句：换下平常的七十二候。 */
 export const jieWu = (date: string): { say: string; k: string } | undefined => {

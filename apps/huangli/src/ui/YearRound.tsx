@@ -4,9 +4,10 @@ import { nowClock } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
 import { dayOf, gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
-import { addFamily, useFamily } from '../services/family';
+import { useFamily } from '../services/family';
 import { useOpen } from '../services/homeLine';
-import { putRound, readRound, roundIcs, roundRows, type Round } from '../services/yearRound';
+import { keepDates, readKept } from '../services/picked';
+import { dealAsk, putRound, readRound, roundIcs, roundRows, type Round } from '../services/yearRound';
 import { NO_SAVE } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
@@ -18,12 +19,13 @@ const NAMES: [Round, string][] = [['home', '家里用'], ['shop', '开店开厂'
 export function YearRound() {
   const today = nowClock().day;
   useOpen(today); // 定了放假收工、年后开工，跟着换
-  const fam = useFamily();
+  useFamily();
   const [kind, setKind] = useState(readRound), [due, setDue] = useState(''), [err, setErr] = useState(''), [, setPut] = useState(0); // 放好了，按钮上的字跟着换
   const pick = (k: Round) => { putRound(k); setKind(k); };
   const rows = kind ? roundRows(kind, today) : [];
-  // 叫「厂房店面合同到期」：签完合同那天还会记一件「合同到期」，两件分得开（34i-4）
-  const saveDeal = () => { if (addFamily([{ kind: 'other', name: '厂房店面合同到期', m: Number(due.slice(5, 7)), d: Number(due.slice(8)), lead: 30 }])) { setDue(''); setErr(''); } else setErr(NO_SAVE); };
+  // 和签完约记的「合同到期」存在一处：哪边记了都只问一回、日历里只有一条（34j-4）
+  const deal = kind === 'shop' ? dealAsk(today) : undefined;
+  const saveDeal = () => { if (deal && keepDates('next', [...(readKept().next ?? []), { name: deal.name, date: due, hash: `#/today?d=${due}` }])) { setDue(''); setErr(''); } else setErr(NO_SAVE); };
   const [all, setAll] = useState(() => /[?&]to=year/.test(location.hash));
   const box = useRef<HTMLElement>(null), [msg, setMsg] = useState('');
   useEffect(() => { if (/[?&]to=year/.test(location.hash)) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
@@ -42,7 +44,7 @@ export function YearRound() {
           <li key={r.key}><a href={r.hash}><b>{tidyUser(r.name)}</b><small>{r.date ? tidyUser(`${dayOf(r.date, today)} ${weekOf(r.date)}，${((n) => (n > r.ahead ? `提前 ${r.ahead} 天说一声` : n > 1 ? `还有 ${n} 天，现在就备` : '前一晚说一声'))(gap(r.date, today))}`) : withGo('还没定，去挑')}</small><small>{tidyUser(r.prep)}</small></a></li>
         ))}</ul>
         {rows.length > 3 && <div className="home-acts"><button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : `看全部 ${rows.length} 件`}</button></div>}
-        {kind === 'shop' && !fam.some((x) => /合同/.test(x.name)) && <div className="home-form"><label><span>{tidy('厂房、店面的合同哪天到期（选填）')}</span><DateBox type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} /></label>
+        {deal && <div className="home-form"><label><span>{tidyUser(deal.ask)}</span><DateBox type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} /></label>
           {due >= today && <div className="home-acts"><button type="button" onClick={saveDeal}>记下，提前 30 天说一声</button></div>}{err && <p role="alert">{tidy(err)}</p>}</div>}
         <CalendarButton key={kind} label={rows.every((r) => r.put) ? '已放进手机日历，再放一次' : '这一年的都放进手机日历'} name={kind === 'shop' ? '店里厂里一年到头' : '一年到头'} done={() => setPut((n) => n + 1)} days={() => { if (due >= today) saveDeal(); /* 填了没点「记下」的，一起记上（34i-2） */ return roundIcs(kind); }} />
         <p><button type="button" className="dj-inline" onClick={() => void send()}>{kind === 'shop' ? '发给一起管店、管厂的人' : '发给家里人'}</button></p>

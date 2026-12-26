@@ -76,6 +76,8 @@ export const renoLine = (x: { name: string; date: string }): RenoStep[] => plan(
 export const renoGuess = (x: { name: string; date: string }): string => `按${workText(workDays())}工期估的${rest(x.date)[0] < plan(x).end ? '，过年停工不算' : ''}，哪天跟工长对一下，不对就改日子。`;
 /** 装修开工（或定了哪天开工）的，搬家从全弄完那天算起：首页常看、「接着看」、选日子同一处（N24-A）。 */
 export const moveFrom = (today: string): string => ((s) => (s.next ?? s.last ? plan({ name: s.name ?? '', date: (s.next ?? s.last)! }).end : ''))(eventState('zhuangxiu', today));
+/** 装修哪天弄完。 */
+export const renoEnd = (x: { name: string; date: string }): string => plan(x).end;
 /** 正在装的那一处：一直留到搬家（开业）那天；那天还没挑的，留到估的日子后一个月，点了「不用挑了」就收。 */
 export const renoNow = (today: string): Coming | undefined => comingDates(plus(today, -400)).filter((x) => x.event === 'zhuangxiu' && answerOf(x) !== 'moved' && ((l) => (l.set ? l.date >= today : readFollow()[`${l.name}|${x.date}`] !== 'x' && today <= plus(l.date, 30)))(renoLine(x).at(-1)!)).pop();
 /** 工地上的都办完了，搬家（开业）还没挑：给那一步和最后办完的是哪天。保洁一约好整条线就收走，正好断在最该挑日子的时候。 */

@@ -12,8 +12,8 @@ import { byCourt } from '../domain/errand';
 import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
-import { OWN } from '../domain/after';
-import { helpInBook, helpKind, isUnsure, isVague } from '../domain/qiuzhu';
+import { OWN, STEP_NAME } from '../domain/after';
+import { doubt, helpInBook, helpKind, isSentence, isUnsure, isVague } from '../domain/qiuzhu';
 import { AskFirst, CrisisHelp, HelpLine } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -171,7 +171,7 @@ export const FIXED_BAD = '；日子已定改不了的，挑个好时辰';
 // 第七轮 J2：凶、大凶日不说「日子定了就照常去」（D-0023 第 13 点：正冲古书说最要避开），说「日子已定改不了的」再挑时辰
 export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' || ev === 'bairi') && /凶/.test(t) ? '不适合摆酒，家里自己过照常' /* 和上面那句同一个说法（r13-B3） */ : tierWord(t, ev) !== t ? '改天就行' /* r02-5 */ : ev && FIXED_DAY.has(ev) ? VERDICT[t]?.replace('，另挑日子', ev === 'qiuyi' ? '，看病听医院安排，急病照常去' : FIXED_BAD) : VERDICT[t]) ?? '';
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
-export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
+export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all', /** 出远门避开几点（homePlan roadAt） */ road?: string) =>
   tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
@@ -257,13 +257,13 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
   const kind0 = searching ? helpKind(q) : null, kind = kind0 === 'debt' ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
-  const crisis = kind === 'life' || kind === 'harm' || kind === 'ill' || kind === 'debt'; // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
+  const crisis = kind === 'life' || kind === 'harm' || kind === 'ill' || kind === 'debt' || kind === 'photo' || kind === 'park'; // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
   // 说得很重的，和没认出是哪件事、又像在说自己的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」）。后一种等手停下来再问，打到一半不闪
   const [things, setThings] = useState(''), [still, setStill] = useState('');
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
-  const heavy = searching && !crisis && things !== q && isUnsure(q);
+  const heavy = searching && !crisis && things !== q && (isUnsure(q) || (still === q && q.length > 8 && isSentence(q) && !/梦/.test(q) && /我|被|他|她/.test(q) && doubt(q)) /* 一整句说自己、带着重字眼的，不直接跳到哪件事的吉日（r28j-2） */);
   const lost = searching && !crisis && !heavy && things !== q && !!dictionary?.VAGUE.test(none) && q.trim().length > 3 && /[我想不没别再太走累够好]|算了|了$|吧$|[a-z] [a-z]/i.test(q) && isVague(q);
 
   // 选着的那一类排在后面的（婚嫁、出行），进来就滚到眼前
@@ -275,7 +275,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
     if (l < bar.scrollLeft + 24 || l + on.offsetWidth > bar.scrollLeft + bar.clientWidth - 32) bar.scrollLeft = l - 40;
   }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
+  const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   if (collapsed) return null;
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
@@ -321,7 +321,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
           </p>
           {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part)) /* 六个字以内的引号 tidy 自己整块不拆，连着的标点也收得对（「嫁娶」：后面不多出半格）；这里只补七个字的 */}</p>)}
           {(found.none || found.tail) && goes}
-          {(found.none || !found.hits.length) && <HelpLine />}
+          {(found.none || !found.hits.length) && !dictionary?.homely(q, found) && <HelpLine />}
         </div>
       ) : (
       <>

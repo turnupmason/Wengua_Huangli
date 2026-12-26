@@ -117,7 +117,7 @@
 .app :is(.alm-state, .leaf-sum) > * > button.dj-inline { position: relative; }
 .app :is(.alm-state, .leaf-sum) > * > button.dj-inline::after { content: ''; position: absolute; inset: -12px -4px; }
 .app .alm-state .dj-inline { min-height: 0; margin-left: 0; padding: 0; border: 0; }
-.app .alm-state > .dj-inline + .dj-inline { margin-left: 14px; }
+.app .alm-state > .dj-inline:has(+ .dj-inline) { margin-right: 14px; } /* 空在前一个后面：折到下一行的靠左边线 */
 .app .alm-state .pick-sang button { margin: 0; }
 @media (max-width: 680px) {
   /* 页顶一列一个起点：结论一整张卡，说明一整行；「我家」和「更换事项」并排 */

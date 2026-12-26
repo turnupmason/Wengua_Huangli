@@ -122,7 +122,7 @@ describe('丙 6、7：图例、叫法、小处', () => {
     const t = await face('#/pick?e=qiusi&m=2027-02');
     expect(t).toMatch(/2月14日（周日）[\s\S]{0,60}这天调休上班/);
     expect(hit(t, /调休上班.*周末|周末.*调休上班/)).toEqual([]);
-    expect(t).toMatch(/好日子都标着|先标上了上面这/);
+    expect(t).toMatch(/好日子都标着|本月先标 \d+ 天/);
   });
   it('面试当天只叫面试', async () => {
     expect(goAnyway('kaoshi', '', '面试')).toBe('面试的日子是定的，照常去');
