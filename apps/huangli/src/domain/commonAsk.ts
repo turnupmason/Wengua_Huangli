@@ -132,7 +132,7 @@ export function commonAsk(q0: string, now = new Date(), lib = false): { say: str
   const norm = (s: string) => s.replace(/[\s？?。！!，,、「」]/g, '').toLowerCase(), q = norm(q0);
   if (!q || /太岁/.test(q)) return null;
   const asks = ASKS.filter((c) => !(lib && c.page)), x = asks.find((c) => norm(c.q) === q) ?? asks.find((c) => c.re.test(q));
-  if (x) return { say: /能|可以|吗|行不|怎么/.test(q) ? answerOf(x, now) : answerOf(x, now).replace(/^能[。，]/, '') /* 只搜「闰月」的，没问能不能 */, ...(x.go && x.go.href !== '#/pick' ? { go: x.go } : {}), rest: x.drop ? q.replace(x.drop, '') : '' };
+  if (x) return { say: /能|可以|吗|行不|怎么|一回事|区别|一样/.test(q) ? answerOf(x, now) : answerOf(x, now).replace(/^能[。，]|^是一回事。/, '') /* 只搜「闰月」「黄历」的，没问能不能、是不是 */, ...(x.go && x.go.href !== '#/pick' ? { go: x.go } : {}), rest: x.drop ? q.replace(x.drop, '') : '' };
   const w = WORDS.find(([re]) => re.test(q));
   if (w) return { say: typeof w[1] === 'function' ? w[1](q, now) : w[1], go: typeof w[2] === 'function' ? w[2](q, now) : w[2] ?? TODAY, rest: '' };
   const href = !lib && !/^(?:选择$|八字合婚$|宿曜(?!经$)|地母经?$)/.test(q) /* 这几样有推算工具，或是平常话 */ && /^《?[^《》]{2,9}》?$/.test(q) && bookHref(q);
