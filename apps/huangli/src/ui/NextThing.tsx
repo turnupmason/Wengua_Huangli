@@ -37,7 +37,7 @@ import type { NextDay } from '../services/homeLine';
 import { iosSafari } from '../services/stays';
 import { scrollBehavior } from './motion';
 import { comingDates, daysTo, dropPicked, calHour, keepDates, readKept, type Coming, type KeptDate } from '../services/picked';
-import { usePickChanges } from '../services/pickedCheck';
+import { usePickChanges, whyOf } from '../services/pickedCheck';
 import { asked, NO_NOTIFY, permission, readRemind, ringsOf, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { calSaid, CalendarButton } from './AddToCalendar';
 import { YueAgain } from './MonthlyCal';
@@ -512,8 +512,8 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
   const mark = `历|${name}|${date}`, had = useMemo(() => calIn({ name, date, event }) /* 年后开工这类没有事项的，也记着放过了（34d-5） */, [event, date]) && !redo;
   // 放进日历以后又填了生日、改了家里的，钟点变了：日历里那条不会自己改（r36-A：日历叫他 11 点搬，正好冲他）
   const was = had && event && date !== today ? calHour(event, date) : undefined;
-  const now = useRemote<string>(was !== undefined ? `calhour:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)).then((x) => x[0]?.hours ?? '')).data;
-  const stale = was !== undefined && now !== undefined && now !== was;
+  const now = useRemote<string>(was !== undefined ? `calhour:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)).then(async (x) => x[0]?.hours ?? (await whyOf(event!, date, jia) /* 网断了这里会报错，不当成「没有钟点」 */, ''))).data;
+  const stale = was !== undefined && now !== null /* 还没取回来：不比（r28j-1） */ && now !== was;
   const car = useDrive(), { daily, picked } = useRemind();
   const bed = useMemo(() => (chainOf(name, event) === 'bed' && date > today && !comingDates(today).some((x) => x.event === 'jiaqu') ? bedSoon(today) : undefined), [name, event, date, today]);
   const redBox = usePickChanges().some((x) => x.worse && x.event === event && x.date === date); // 红框已说冲谁、最好换，这里不再说「不用赶」（N32-6）

@@ -34,7 +34,7 @@ export function NextFew({ today, event }: { today: string; event?: string }) {
       {event === 'chuxing' && <DriveAsk />}
       {!!xs?.length && <div className="next-steps">
         <div className="next-few"><h3>往后几天</h3><a href="#/zhou">看这一周<span className="go" aria-hidden="true"> ›</span></a></div>
-        <ul>{xs.map((x) => <li key={x.name + x.date}><a href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b><span className="go" aria-hidden="true"> ›</span></a><time dateTime={x.date}>{endR(`${dayOf(x.date, today)}（${weekOf(x.date)}）${x.more ? `，更好的 ${dayOf(x.more, today)}` : ''}`)}</time></li>)}</ul>
+        <ul>{xs.map((x) => <li key={x.name + x.date}><a className="few-go" href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b><time dateTime={x.date}>{endR(`${dayOf(x.date, today)}（${weekOf(x.date)}）${x.more ? `，更好的 ${dayOf(x.more, today)}` : ''}`)}<span className="go" aria-hidden="true"> ›</span></time></a></li>)}</ul>
       </div>}
     </>
   );
