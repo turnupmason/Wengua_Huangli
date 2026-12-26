@@ -78,6 +78,6 @@ it('以前存进家里的日子的：像求助的不倒数、不提醒、不发�
   const raw = [{ id: 'a', kind: 'other', name: '我要去找妈妈了', m: 1, d: 5, from: '2026-01-05' }, { id: 'b', kind: 'ji', name: '自己', m: 3, d: 1 }, { id: 'c', kind: 'birth', name: '奶奶', m: 12, d: 20 }];
   localStorage.setItem('huangli.family.v1', JSON.stringify(raw)); const today = nowClock().day;
   expect(readFamily().map((x) => x.id)).toEqual(['c']); expect(familyAll(today).map((x) => x.id)).toEqual(['c']); expect(JSON.stringify(familyIcs(familyAll(today), today))).not.toContain('找妈妈'); expect(decodeURIComponent(familyLink(readFamily()))).not.toContain('找妈妈');
-  const c = render(<FamilyDays />).container, row = [...c.querySelectorAll('li')].find((x) => flat(x).includes('我要去找妈妈了'))!; expect(flat(row)).toBe('我要去找妈妈了2026年1月5日去掉'); expect(JSON.parse(localStorage.getItem('huangli.family.v1')!)).toHaveLength(3);
+  const c = render(<FamilyDays />).container, row = [...c.querySelectorAll('li')].find((x) => flat(x).includes('2026年1月5日'))!; expect(flat(row)).toBe('2026年1月5日一个日子›去掉'); expect(flat(c)).not.toContain('找妈妈'); fireEvent.click(btn(row, '一个日子›')); expect(flat(row)).toContain('我要去找妈妈了'); expect(row.querySelector('a[href^="tel:"]')).not.toBeNull(); expect(JSON.parse(localStorage.getItem('huangli.family.v1')!)).toHaveLength(3);
   fireEvent.click(btn(row, '去掉')); expect(JSON.parse(localStorage.getItem('huangli.family.v1')!).map((x: { id: string }) => x.id)).toEqual(['b', 'c']);
 });

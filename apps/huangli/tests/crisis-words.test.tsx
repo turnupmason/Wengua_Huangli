@@ -80,7 +80,7 @@ it('「写一句」写了想不开的话：给电话；话留在这台设备上�
   expect(flat(c)).not.toContain('不想活');
   const i = c.querySelector('input')!;
   fireEvent.change(i, { target: { value: '想把药都吃了' } }); fireEvent.blur(i);
-  expect(flat(c)).toMatch(/12356.*这句只存在这台设备上，以后不会翻出来/);
+  expect(flat(c)).toMatch(/12356.*这句留给你自己：别处不翻出来/);
   cleanup(); expect(flat(render(<ShunNote day="2026-12-20" />).container)).not.toContain('药');
 });
 it('梦里说到眼下自己的也认', () => {

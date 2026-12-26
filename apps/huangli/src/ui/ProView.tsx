@@ -42,7 +42,8 @@ import { keepShan, noteBirth } from './dianji/toolKit';
 import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
 import { comingDates, keepDates, readKept, type Coming } from '../services/picked';
-import { noteKind } from '../domain/qiuzhu';
+import { fieldHelp } from '../domain/fieldHelp';
+import { Say } from './Say';
 import { turnOn } from '../services/remind';
 import { hasNativeBridge } from '../services/platform';
 import { cutAfter } from '../domain/cutAfter';
@@ -381,7 +382,7 @@ export function keepSheet(c: Commission, ask = false) {
   const f = c.home || ask || readKept()[`pro:${c.id}`] ? c.finals[c.finals.length - 1] : undefined;
   if (!f) return;
   const sang = c.type === 'sangshi';
-  const who = c.home ? '' : noteKind(c.client) ? '客人' : c.client.trim() || '客人';
+  const who = c.home ? '' : fieldHelp(c.client, true) ? '客人' : c.client.trim() || '客人';
   keepDates(`pro:${c.id}`, f.items.map((i) => ({ name: `${who && `${who}：`}${i.label.replace(/（.*?）/g, '')}`, date: i.date, ...(i.hour?.trim() ? { hour: i.hour.trim() } : {}), ...(c.home && isShop(c.type) && i.itemId === 'kaiye' && f.office.trim() ? { shop: f.office.trim() } : {}) /* 两家店分得出是哪家（34h-1） */, hash: proHash(c.id, { kind: 'client', v: f.version }) /* 第十一轮 r11-13：点倒数是想看那天，落到成品单，不落到资料表 */, ...(sang || i.itemId === 'anzang' ? { sang: true } : {}) })));
   if (sang && c.death) keepDates('zuoqi', zuoqi(c.death).map((x) => ({ name: x.label, date: x.date, sang: true, hash: '#/tuisuan/zuoqi' })));
 }
@@ -1047,8 +1048,8 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
   // 第六轮 G-01、G-14（D-0023 第 21 点）：家用版不先摆馆号、署名，不问馆址、电话；「客户称呼」叫「单子写给谁」
   const officeFields = (
     <>
-      <label><span>{hint(home ? '抬头（选填）' : '馆号（必填）')}</span><input id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} maxLength={SHORT_MAX} value={c.office} onChange={(e) => set({ office: e.target.value })} placeholder={home ? '例：某家' : '例：某某堂'} /></label>
-      <label><span>{hint(home ? '谁排的（选填）' : '师傅署名（必填）')}</span><input id="pro-master" aria-label={home ? '谁排的' : '师傅署名'} required={!home} maxLength={SHORT_MAX} value={c.master} onChange={(e) => set({ master: e.target.value })} placeholder={home ? '只印在核对单上' : '例：某师傅'} /></label>
+      <Say person max={SHORT_MAX} value={c.office} onValue={(office) => set({ office })}>{(box, help) => <><label><span>{hint(home ? '抬头（选填）' : '馆号（必填）')}</span><input {...box} id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} placeholder={home ? '例：某家' : '例：某某堂'} /></label>{help}</>}</Say>
+      <Say person max={SHORT_MAX} value={c.master} onValue={(master) => set({ master })}>{(box, help) => <><label><span>{hint(home ? '谁排的（选填）' : '师傅署名（必填）')}</span><input {...box} id="pro-master" aria-label={home ? '谁排的' : '师傅署名'} required={!home} placeholder={home ? '只印在核对单上' : '例：某师傅'} /></label>{help}</>}</Say>
     </>
   );
   if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} onStyle={(red) => set({ sheet: red ? 'red' : undefined })} />;
@@ -1222,7 +1223,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
               <legend>{hint('合伙人（选填，最多三位）')}</legend>
               {(partners.length < 3 ? [...partners, null] : partners).map((p, k) => (
                 <div key={k}>
-                  <input aria-label={`第 ${k + 1} 位合伙人的称呼`} placeholder="称呼，如：老王" maxLength={8} value={p ? (p.name === '合伙人' ? '' : p.name) : mateName} onChange={(e) => (p ? putPartners(partners.map((x) => (x === p ? { ...x, name: e.target.value || '合伙人' } : x))) : setMateName(e.target.value))} />
+                  <Say person max={8} value={p ? (p.name === '合伙人' ? '' : p.name) : mateName} onValue={(v) => (p ? putPartners(partners.map((x) => (x === p ? { ...x, name: v || '合伙人' } : x))) : setMateName(v))}>{(box, help) => <><input {...box} aria-label={`第 ${k + 1} 位合伙人的称呼`} placeholder="称呼，如：老王" />{help}</>}</Say>
                   <select aria-label={`第 ${k + 1} 位合伙人的出生年`} value={p ? adultYear(p.gz) : ''} onChange={(e) => { const y = Number(e.target.value); const mate = { name: mateName.trim() || '合伙人', gz: gzOfYear(y), rel: '合伙人' }; putPartners(p ? partners.flatMap((x) => (x !== p ? [x] : y ? [{ ...x, gz: gzOfYear(y) }] : [])) : [...partners, mate]); if (!p) setMateName(''); }}>
                     <option value="">{p ? '删掉这位' : '出生年'}</option>
                     {Array.from({ length: 60 }, (_, i) => thisYear - 18 - i).map((y) => <option key={y} value={y}>{y}年（属{animalOf(gzOfYear(y))}）</option>)}
@@ -1268,12 +1269,12 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
             </>
           )}
           {/* 第八轮 K5-6（x9-R12）：有安葬的写明是在世的家属；K15-2：补 aria-label */}
-          <label><span>{hint(home ? (hasWang(c) ? '写给谁（写在世的家属，不是过世的人，选填）' : '写给谁（选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input aria-label={home ? '写给谁' : '客户称呼'} maxLength={SHORT_MAX} value={c.client} onChange={(e) => set({ client: e.target.value })} placeholder={home ? '例：爸妈' : undefined} /></label>
+          <Say person max={SHORT_MAX} value={c.client} onValue={(client) => set({ client })}>{(box, help) => <><label><span>{hint(home ? (hasWang(c) ? '写给谁（写在世的家属，不是过世的人，选填）' : '写给谁（选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input {...box} aria-label={home ? '写给谁' : '客户称呼'} placeholder={home ? '例：爸妈' : undefined} /></label>{help}</>}</Say>
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />{home ? '印在单子上' : '打印客户称呼'}</label>
           {/* 第九轮 J9（v9-U2）：一个人那一套带入、单子却写给别人（爸妈），宅主是带入的这个人，说一声 */}
           {home && isZhai(c.type) && c.client.trim() && sets[Number(jiaPick.split(':')[0])]?.single && jiaPick && <p className="pro-why">{tidy(['单子上的', zhaiNames(c)[0], '按带入的「', sets[Number(jiaPick.split(':')[0])].name || '我', '」算；替', c.client.trim(), '排的，先在「我家」加一套', c.client.trim(), '的资料再带入，或者选「不带入」把生日留空。'])}</p>}
-          {!home && <label><span>{hint('馆址（选填，印在客户单上）')}</span><input aria-label="馆址" maxLength={SHORT_MAX} value={c.addr ?? ''} onChange={(e) => set({ addr: e.target.value })} placeholder="如：某某路某号" /></label>}
-          {!home && <label><span>{hint('电话（选填，印在客户单上）')}</span><input type="tel" aria-label="电话" maxLength={SHORT_MAX} value={c.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} /></label>}
+          {!home && <Say person max={SHORT_MAX} value={c.addr ?? ''} onValue={(addr) => set({ addr })}>{(box, help) => <><label><span>{hint('馆址（选填，印在客户单上）')}</span><input {...box} aria-label="馆址" placeholder="如：某某路某号" /></label>{help}</>}</Say>}
+          {!home && <Say max={SHORT_MAX} value={c.phone ?? ''} onValue={(phone) => set({ phone })}>{(box, help) => <><label><span>{hint('电话（选填，印在客户单上）')}</span><input {...box} type="tel" aria-label="电话" /></label>{help}</>}</Say>}
           {/* 第八轮 K3：这份单子的办事地（带入时跟那一套；海外出单的可以改） */}
           {(overseas() || !!c.where) && (
             <label>
@@ -1288,7 +1289,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
           )}
           {/* 第八轮 F28（D-0035 C）：分金选填，填了才印在客户单上（原来客户单留一行空栏） */}
           {!home && fenjinPlaces(c).map((pl) => (
-            <label key={pl}><span>{hint(`${pl}分金（选填，填了才印）`)}</span><input aria-label={`${pl}分金`} maxLength={SHORT_MAX} value={c.fenjin?.[pl] ?? ''} onChange={(e) => set({ fenjin: { ...c.fenjin, [pl]: e.target.value } })} placeholder="现场定好再填也可以" /></label>
+            <Say key={pl} max={SHORT_MAX} value={c.fenjin?.[pl] ?? ''} onValue={(v) => set({ fenjin: { ...c.fenjin, [pl]: v } })}>{(box, help) => <><label><span>{hint(`${pl}分金（选填，填了才印）`)}</span><input {...box} aria-label={`${pl}分金`} placeholder="现场定好再填也可以" /></label>{help}</>}</Say>
           ))}
           {home && officeFields}
             </div>
@@ -2051,6 +2052,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
   // 第五轮 G-08 u2：输入框里的默认理由和定稿同一个（自定的凶日、冲人的默认留空）
   const pj = picked?.day && choice.date ? byHour(picked.day, choice.date, choice.hour) : picked?.day ?? null;
   const rs = choice.reasons ?? defaultReasons(c, it.id, choice, pj);
+  const own = defaultReasons(c, it.id, { ...choice, reasons: undefined }, pj).map((r) => follow(sayLite(r ?? ''))); // App 自己写的理由不拿去认求助
   // 第六轮 G-05：先列 3 张（第一张展开、其余理由折起），其余点开再列
   const keepShown = (d: Judged, k: number) => k < 3 || d.date === choice.date || tierOf(d) === '上吉';
   const shownCands = all ? good : good.filter(keepShown); // N40-11：上吉不折起来
@@ -2109,17 +2111,17 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
       {it.ruleEvent && choice.date && picked?.day && (
         <>
           {[0, 1].map((k) => (
-            <label key={k} className="pro-wide">
+            <Say key={k} skip={(t) => own.includes(t)} value={choice.reasons ? rs[k] ?? '' : follow(sayLite(rs[k] ?? '')) /* 和单子上印的同一句 */} onValue={(v) => (setUndo(null), onChoice({ reasons: [0, 1].map((i) => (i === k ? v.replace(/\n/g, '') : follow(sayLite(rs[i] ?? '')))) }))}>{(box, help) => <><label className="pro-wide">
               <span>{hint(`${home ? '单子上的理由' : '客户单理由'} ${k + 1}（可改可删）`)}</span>
               {/* 第五轮 G-25：繁体界面预填的也是繁体 */}
-              <Grow className="pro-reason" value={choice.reasons ? rs[k] ?? '' : follow(sayLite(rs[k] ?? '')) /* 和单子上印的同一句 */} onChange={(e) => (setUndo(null), onChoice({ reasons: [0, 1].map((i) => (i === k ? e.target.value.replace(/\n/g, '') : follow(sayLite(rs[i] ?? '')))) }))} />{/* 审图 2026-12-21：单行框把长理由截成「…「入宅移」」看不全；改成会长高的多行框（理由是一句话，不收换行） */}
-            </label>
+              <Grow {...box} className="pro-reason" />{/* 审图 2026-12-21：单行框把长理由截成「…「入宅移」」看不全；改成会长高的多行框（理由是一句话，不收换行） */}
+            </label>{help}</>}</Say>
           ))}
           {choice.reasons && <button type="button" className="pro-later" onClick={() => (setUndo(null), onChoice({ reasons: undefined }))}>用回建议的理由</button>}
         </>
       )}
       {it.ruleEvent && (
-        <label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（选填）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><Grow id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>
+        <Say value={choice.note ?? ''} onValue={(note) => onChoice({ note })}>{(box, help) => <><label className="pro-wide"><span>{hint(home ? (choice.custom ? '备注（选填，写了印在单子上）' : '补充说明（选填）') : choice.custom ? '师傅意见（自定的日子必填，印在日课表上）' : '师傅补充意见（可留空）')}</span><Grow {...box} id={`pro-note-${it.id}`} placeholder={choice.custom ? (home ? '例：家里人商量后定这天' : '写明为何定这一天、所据何书何法') : undefined} /></label>{help}</>}</Say>
       )}
     </>
   );
@@ -2141,7 +2143,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
       {!it.ruleEvent ? (
         <div className="pro-form">
           <label><span>{tidy('师傅自定日期')}</span><DateBox type="date" value={choice.date ?? ''} onChange={(e) => onChoice({ date: e.target.value || undefined })} /><ZhDate value={choice.date} /></label>
-          <label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><Grow id={`pro-note-${it.id}`} value={choice.note ?? ''} onChange={(e) => onChoice({ note: e.target.value })} placeholder="写明所据何书何法" /></label>
+          <Say value={choice.note ?? ''} onValue={(note) => onChoice({ note })}>{(box, help) => <><label className="pro-wide"><span>{hint('师傅意见（必填，署名印在日课表上）')}</span><Grow {...box} id={`pro-note-${it.id}`} placeholder="写明所据何书何法" /></label>{help}</>}</Say>
         </div>
       ) : needCouple ? (
         <p className="alm-state">{tidy("先在资料里选男方或女方生肖，至少选一方。")}</p>
@@ -2309,10 +2311,10 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
         {/* 第十轮 p17-1：定日后翻到这里，先点推荐时辰，再去下一项 */}
         {choice.date && ((then) => <p className={`pro-hour-head${settled ? ' sr' : ''}`} id={`pro-hour-${it.id}`} tabIndex={-1}><b>已定 {whole(`${dateLabel(choice.date!)}${choice.date! < today ? '（已过）' : ''}${then && '，'}`)}</b>{/^\S时（[^（）]*）$/.test(then) ? <NwFit>{then}</NwFit> : then}</p>)(BANQUET_LABELS.includes(it.label) ? '' : choice.hour?.trim() || (pastKept(choice, today) || !nextUp /* 已定稿 */ ? '' : '再选个时辰：'))}
         {choice.date && it.ruleEvent && member && !pastKept(choice, today) && <HourPick date={choice.date} event={it.ruleEvent} couple={couple ?? undefined} zhu={zhu} who={hourWho} owners={owners} home={home} shop={isShop(c.type)} typed={choice.hour ?? ''} note={choice.hourNote} onNote={(hourNote) => onChoice({ hourNote })} onPick={(h) => onChoice({ hour: h, hourFrom: 'pick' })} wake={`${days ? 'd' : error ? 'e' : ''}:${picked?.day ? 'd' : picked?.error ? 'e' : ''}`} />}
-        <label>
+        <Say value={choice.hour ?? ''} onValue={(v) => onChoice({ hour: v.replace(/\n/g, ''), hourFrom: 'hand' })}>{(box, help) => <><label>
           <span>{hint(BANQUET_LABELS.includes(it.label) ? '几点开席（选填，写了印在单子上）' : '时辰（选填，也可以自己写）')}</span>
-          <Grow aria-label="时辰（选填）" value={choice.hour ?? ''} onChange={(e) => onChoice({ hour: e.target.value.replace(/\n/g, ''), hourFrom: 'hand' })} onBlur={(e) => { const h = tidyHour(e.target.value, it.id); if (h !== e.target.value) onChoice({ hour: h }); }} placeholder={BANQUET_LABELS.includes(it.label) ? '如：中午 11:30' : '如：巳时，或 9:30'} />
-        </label>
+          <Grow {...box} aria-label="时辰（选填）" onBlur={() => { box.onBlur(); const v = choice.hour ?? '', h = tidyHour(v, it.id); if (h !== v) onChoice({ hour: h }); }} placeholder={BANQUET_LABELS.includes(it.label) ? '如：中午 11:30' : '如：巳时，或 9:30'} />
+        </label>{help}</>}</Say>
         {choice.hour?.trim() && !proTime(choice.hour) && <p className="pro-warn" role="note">{tidy('看不出是几点。请写成「早上八点」或「08:00」，或点上面推荐的时辰。')}</p>}
         {choice.date && nextUp && <button type="button" className={`pro-next${skipHour ? ' is-skip' : ''}`} onClick={nextUp.go}>{`${skipHour ? '先不选时辰，' : ''}${nextUp.label ? `下一项：${nextUp.label}` : '去定稿'} ›`}</button>}
         {/* 2026-12-17：定稿区已说没定时辰的印什么，每张卡不再挂这一句 */}

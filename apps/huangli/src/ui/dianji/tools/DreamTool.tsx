@@ -2,6 +2,7 @@
 import { cutAfter } from '../../../domain/cutAfter';
 import { useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { CALENDAR_ONLY } from '../../../domain/flags';
+import { Say } from '../../Say';
 import { tidy,  tidyUser,  withGo, toldAs } from '../../tidy';
 import { iosSafari, stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
@@ -509,7 +510,7 @@ export function DreamTool() {
       {Array.isArray(all) && (
         <section className="pro-card">
           <h3 ref={browse} tabIndex={-1}>按类别浏览<small>{tidy(["《解梦大全》", list.length, " 个梦中象征"])}</small></h3>
-          <div className="pro-form"><label className="pro-wide">找一样东西<input type="search" value={find} maxLength={10} placeholder="如：桥、楼梯" onChange={(e) => setFind(e.target.value)} /></label></div>
+          <Say max={10} value={find} onValue={setFind} skip={(t) => list.some((d) => d.name === t.trim())} note="这里只找梦里的东西，这句不拿去找。">{(box, help) => <><div className="pro-form"><label className="pro-wide">找一样东西<input {...box} type="search" placeholder="如：桥、楼梯" /></label></div>{help}</>}</Say>
           {find.trim() && (found1.length ? <ul className="dj-cards dj-found">{found1.map((d) => card(d))}</ul> : <p className="dj-basis">{tidy(`没有「${find.trim()}」这一条，换个近的说法，或把整个梦写在上面解。`)}</p>)}
           {!find.trim() && <div className="alm-groups">{themes.map((t) => <button key={t} type="button" aria-pressed={t === theme} onClick={() => setTheme(t === theme ? '' : t)}>{t}</button>)}</div>}
           {theme && !find.trim() && (

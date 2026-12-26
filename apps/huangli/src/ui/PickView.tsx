@@ -64,7 +64,7 @@ import { askSpan, type Span } from '../domain/askSpan';
 import { SpanSay } from './SpanSay';
 import { cardBase, cardRows, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName, leftSay } from '../domain/countdown';
-import { noteKind } from '../domain/qiuzhu';
+import { fieldHelp } from '../domain/fieldHelp';
 import { LocalSay, PickSum } from './PickSum';
 import { dueNear, pregnantOn, taishenDayHit, taishenHeed, taishenPrefer, youshenPreg } from '../domain/taishen';
 import { firstViewReady } from '../services/startup';
@@ -415,7 +415,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 第九轮 X11（w6-B2）：不是从做七排期点进来的，按排期存下的过世日子认（头七到七七、百日），和排期同一说法
   const zqDeath = useMemo(zuoqiDay, []);
   // 从手机日历里那条点回来：这台设备上没有这一天（多半被清掉了），照定好的样子说，能再定一次（L01-B、N01-1）
-  const [cal0] = useState(() => (hashParam('from') === 'cal' && initial.date && initial.event !== 'all' && !/^该理发了/.test(hashParam('n') ?? '') /* 只是提醒该剪了，没定过：照平常列那天和前后的好日子（r02-R、N16-12） */ ? { date: initial.date, event: initial.event, name: ((n) => (noteKind(n) ? '' : n))(cleanName(hashParam('n') ?? '')) } : null));
+  const [cal0] = useState(() => (hashParam('from') === 'cal' && initial.date && initial.event !== 'all' && !/^该理发了/.test(hashParam('n') ?? '') /* 只是提醒该剪了，没定过：照平常列那天和前后的好日子（r02-R、N16-12） */ ? { date: initial.date, event: initial.event, name: ((n) => (fieldHelp(n) ? '' : n))(cleanName(hashParam('n') ?? '')) } : null));
   const [jot] = useState(() => hashParam('jot') === '1'), [calBack] = useState(() => parseCal(location.hash)); // 地址马上会改写，进来时先记住
   const [toldDay] = useState(() => (hashParam('look') === '1' && initial.event === 'titou' ? initial.date : undefined) ?? undefined); // 从「该理发了：1月23日合适」点进来的，绿框也先给那天（r01h-2）
   const [cutDay] = useState(() => (hashParam('from') === 'cal' && initial.event === 'titou' ? initial.date : undefined) ?? undefined);
@@ -647,7 +647,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (OWN[w]) keepSaid(event);
     return w;
   });
-  const [dian0] = useState(() => ((s) => (noteKind(s) ? '' : s))(cleanName(hashParam('dian') ?? '').slice(0, 10))), dian = event === initial.event && !openOf(event, false).some((x) => x.date === selected && !x.name.startsWith(dian0)) ? dian0 : ''; // 「我的」里替哪家店去挑的（34i-1）；停在别家店定的那天、店名改掉了的，照平常看
+  const [dian0] = useState(() => ((s) => (fieldHelp(s) ? '' : s))(cleanName(hashParam('dian') ?? '').slice(0, 10))), dian = event === initial.event && !openOf(event, false).some((x) => x.date === selected && !x.name.startsWith(dian0)) ? dian0 : ''; // 「我的」里替哪家店去挑的（34i-1）；停在别家店定的那天、店名改掉了的，照平常看
   const [hadCar] = useState(() => !!readDrive().on), driveUp = event === 'chuxing' && !snap && !hadCar && /车|货|长途|带团/.test(saidW);
   // 刚剪过头发：好日子从三周后列起（L02-2），上面先说一句哪天剪的。这回搜的是染、烫的不接：多半是替家里人看，年前那几天不能收走（r02f-5）；上回染的、烫的就是自己，照接（r01h-2：提醒叫 23 日去，点进来叫他明天）
   const cut = event === 'titou' && !kid && (!/[染烫]/.test(saidW) || /[染烫]/.test(eventState('titou', todayStr).name ?? '')) ? justCut(todayStr) : '';

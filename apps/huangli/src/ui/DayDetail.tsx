@@ -15,8 +15,8 @@ import { fixedDay, dateLabel, babyDayHours, shareBase, workClock, HOURS_LINE, ho
 import { afterLabel, bannedHours, jieTag, bestHours, dayOthers, noRec, mindOf, recMind, hourBads, hourLabel, hourWhy, hourWindow, jieSay, nightGood, recLabel, usableWhenNone, windowText, xphFallback, xphSay, type HourPeople } from '../domain/hourSay';
 import { shareTail } from '../domain/calendarShare';
 import { noteEg, NOTE_MAX } from '../domain/shareLimit';
-import { noteKind } from '../domain/qiuzhu';
-import { NoteHelp } from './CrisisHelp';
+import { fieldHelp } from '../domain/fieldHelp';
+import { Say } from './Say';
 import { MONTH_OFF, upOff, xphLine, withShu, aotouTitou, bookVote, dayScope, downWhy, hunPlain, noDownFix, titaiJi, isDaliyue, minnanJi, plainBooks, plainLead, plainXz, plainYxj, plainZonghe, taishenOnly, tierTrace, tierWhy, titaiNoteShown, xzFixWhat } from '../domain/plain';
 import { bookNos, bookRows, bookShare, bookTally, type BestBooks, type BookRow } from '../domain/booksSay';
 import { oneBook, onlyBest, onlyHours } from '../domain/rank';
@@ -205,7 +205,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
   const needsFamily = !j && previewMine && !yiT.matched;
   const bRows = j && ev && data?.duizhao ? bookRows(data.duizhao, j, ev, doLabel(ev)) : null;
   const famGz = famOff ? [] : familyGz(jia, today);
-  const opts = () => ({ cert: !!cert, previewTier, previewMine, famGz, leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? evL : undefined, judged: j, coupleLine, hours: cert ? undefined : data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: (!noteKind(note) && note.trim()) || undefined /* 像求助的不印到带吉凶的图上 */, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, own, shop: !!shop, topSaid, who: share?.who, out: outSay || undefined, books: bRows ? bookShare(bRows) || undefined : undefined, asIs });
+  const opts = () => ({ cert: !!cert, previewTier, previewMine, famGz, leaf: leafMine, needCouple: event === 'jiaqu' && !couple, ban: new Set([...coupleBan, ...xphBan]), date, eventLabel: event !== 'all' ? evL : undefined, judged: j, coupleLine, hours: cert ? undefined : data?.hours, win, placeLine: whoLine, owners: share?.owners ?? owners, jiaWord: share?.jiaWord, single: jia.single, note: (!fieldHelp(note) && note.trim()) || undefined /* 像求助的不印到带吉凶的图上 */, chong, fang, ev, shan: zhu?.shan, grave: share?.grave, couple, xph: share?.xph, taishen, fam: share?.fam, own, shop: !!shop, topSaid, who: share?.who, out: outSay || undefined, books: bRows ? bookShare(bRows) || undefined : undefined, asIs });
   // 已经定下的：图和文字写事名、已定、几点，不再问「行不行」（r07-N2）
   const set = ev ? comingDates('').find((x) => x.event === ev && x.date === date) : undefined;
   const saidL = set?.name ?? evL; // 定的是「周岁」，这里不写「宴客开席」
@@ -250,14 +250,13 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
   const shareBtns = (
     <>
       {j && ev && (
-        <label className="alm-share-note">
+        <Say line value={note} onValue={keepNote} note="这句不印在图上，也不发出去。平常的话，换个说法就能写。">{(box, help) => <><label className="alm-share-note">
           <span>{tidy('图上加一行字（选填）') /* 复审 g2-28：举例挪进输入框，标签不再拖一串 */}</span>
           {/* 第六轮 E-34：粘贴超长不再悄悄截掉——照收，超出时说清图上只印得下前 24 个字 */}
-          <input value={note} onChange={(e) => keepNote(e.target.value)} placeholder={ev && URGENT_SANG.has(ev) ? '如：某府治丧' : ev && ZANG_EVENTS.has(ev) ? '' /* 第十轮 p19-N2、v10-N6 */ : noteEg(ev)} /* 复审 g2-28：「不填就不加」是废话，换成举例（第四轮 E-07 店名、电话照举） */ aria-label="图上加一行字（选填）" aria-invalid={note.length > NOTE_MAX} />
+          <input {...box} placeholder={ev && URGENT_SANG.has(ev) ? '如：某府治丧' : ev && ZANG_EVENTS.has(ev) ? '' /* 第十轮 p19-N2、v10-N6 */ : noteEg(ev)} /* 复审 g2-28：「不填就不加」是废话，换成举例（第四轮 E-07 店名、电话照举） */ aria-label="图上加一行字（选填）" aria-invalid={note.length > NOTE_MAX} />
           {note && <small role={note.length > NOTE_MAX ? 'alert' : undefined} className={note.length > NOTE_MAX ? 'is-over' : undefined}>{tidy(note.length > NOTE_MAX ? `超出 ${note.length - NOTE_MAX} 个字：图上只印得下 ${NOTE_MAX} 个字，请删短一些` : `还能写 ${NOTE_MAX - note.length} 个字`)}</small>}
-        </label>
+        </label>{help}</>}</Say>
       )}
-      <NoteHelp text={note} />
       {j && ev && <p className="alm-src">{tidy(`${date.slice(0, 4)}年${md(date)}「${evL}」${goAnyway(ev, '', saidL) && ev !== 'chuxing' && !isGood(j) ? '' : `：${tierWord(levelText(j), ev)}`}。`)}{workClock(date) && `${workClock(date)}。`}
         {/* 复审 g2-29：隐私说明缩成一句（原四行比按钮还显眼）；称呼、生肖会发出去这一点照说；第九轮 X11：加的那行字只印在图上，复制文字不带 */}
         {tidy(`发出去的图文会带称呼、生肖${note.trim() ? '和图上你加的那行字' : ''}，不带生日和朝向。`, 6)}</p>}

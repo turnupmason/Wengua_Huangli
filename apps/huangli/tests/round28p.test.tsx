@@ -10,7 +10,7 @@ import mang6a from './fixtures/mang6a.json';
 import own from './fixtures/own-mang6.json';
 import yi from './fixtures/mang6b.json';
 import { cool, halfAwake, plainAsk, term, wakeKind } from '../src/domain/askKind';
-import { bodyAsk, darkDream, dreamRisk, helpInDream, helpKind, isDream, isUnsure, maybeMeet } from '../src/domain/qiuzhu';
+import { bodyAsk, commonAsk, darkDream, dreamRisk, helpInDream, helpKind, isDream, isUnsure, maybeMeet } from '../src/domain/qiuzhu';
 import { aim, calm, readyFor } from '../src/domain/xiaoliuren';
 import { AskFirst, HelpLine } from '../src/ui/CrisisHelp';
 import { errand, searchEvents, sure } from '../src/domain/eventSearch';
@@ -158,6 +158,14 @@ describe('六乙盲测', () => {
   it('说了打电话，就有号码；吉隆坡、曼谷、澳门、马尼拉、奥克兰有心理热线', () => {
     for (const k of ['ill', 'harm', 'debt', 'poison'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0); expect(crisisText('cn', 'doctor').danger).not.toContain('电话');
     for (const [z, mind, home] of [['Asia/Kuala_Lumpur', '03-7627-2929', '15999'], ['Asia/Bangkok', '1323', ''], ['Asia/Macau', '2852-5222', '2823-3030'], ['Asia/Manila', '1553', ''], ['Pacific/Auckland', '1737', '0800-456-450']]) { const r = helpRegion(z); expect(crisisText(r, 'life').tel.map((x) => x.tel), z).toContain(mind); if (home) expect(crisisText(r, 'harm').tel.map((x) => x.tel), z).toContain(home); }
+  });
+  it('掉井里、困在洞里雪里、缆车停在半空：归被困那张；东西掉了、问路况的不算', () => {
+    for (const q of ['掉井里了 手机快没电', '掉进窨井了 上不来', '摔到坑里爬不上去', '被落石堵在山洞里了', '冰面裂了 我掉水里抓着冰', '车陷在沙漠里 没水了', '地库进水 门打不开了', '缆车停在半空两小时了', '房子塌了 我被压在里面', '大雪封路 车里快没油了', '锁在冷库里出不来', '船坏了漂在海上', '被泥石流围在村里 没信号', '踩空掉进下水道', '矿里塌了 我爸还在下面', '雪崩了 找不到路', '迷路在林子里 手机剩百分之五']) expect([picks(q), books(q)], q).toEqual(['trap', 'trap']);
+    for (const q of ['钥匙掉井里了', '手机掉沟里了 怎么捞', '车陷泥里拖车多少钱', '地库进水要不要赔', '坐缆车看日出', '大雪封路高速哪天通', '去小岛玩几天', '掉坑里了 这个理财', '冷库开业', '山洞火锅店开张', '掉水里的手机还能用吗', '井盖丢了谁赔']) expect(helpKind(q), q).toBeNull();
+  });
+  it('光一句「我要走了」「我要放弃了」不算平常事；说到我们、那个人的照答', () => {
+    for (const q of ['我要走了', '要走了', '我要放弃了', '要不要放弃', '我要不要继续']) expect(commonAsk(q), q).toBe(false);
+    for (const q of ['我和他还能走下去吗', '我们该不该继续', '这段感情要不要放弃']) expect(commonAsk(q), q).toBe(true);
   });
   it('选日子：换个说法再搜以后，框空了那一行还在；平常话不摆电话', async () => {
     const c = render(<EventPicker value={null} onPick={() => {}} search />).container, i = c.querySelector('input')!;

@@ -4,6 +4,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { readFamily } from '../../../services/family';
+import { Say } from '../../Say';
 import { tidy, tidyUser } from '../../tidy';
 import { ZhDate } from '../../JiaParts';
 import { follow } from '../../../domain/fanti';
@@ -190,7 +191,7 @@ export default function ShendanTool() {
         </div>
         {/* 设计复审 g5：用不上的不摆出来——名字框只在「找神佛」时出现；日期说明只说当前这一种 */}
         <Bad at={at('date')}><label>日期（公历）{form.mode !== 'day' && <Hint>{form.mode === 'month' ? '选那个月里的任一天。' : '从这天起，往后找最近的一次。'}</Hint>}<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
-        {form.mode === 'name' && <Bad at={at('name')}><label>神佛的名字<input type="search" value={form.name} maxLength={20} placeholder="如：观音、关公、土地" onChange={(e) => set({ name: e.target.value })} /></label></Bad>}
+        {form.mode === 'name' && <Say person max={20} value={form.name} onValue={(name) => set({ name })} note="这句不拿去查。平常的神名，换个写法就能查。">{(box, help) => <><Bad at={at('name')}><label>神佛的名字<input {...box} type="search" placeholder="如：观音、关公、土地" /></label></Bad>{help}</>}</Say>}
       </Form>
       <Live say={!stale && res ? (found ? '已列出' : '没有找到') : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>

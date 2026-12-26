@@ -2,7 +2,7 @@
  * 「今天顺不顺」（D-0043 第三节）：一天点一下，攒起来看黄历说的和自己过的对不对得上。
  * 只数数、照实说，不说「因为」，不改吉凶。记的时候把那天黄历怎么说一起存下，以后不重算。
  */
-import { noteKind } from './qiuzhu';
+import { cutSaid, fieldHelp } from './fieldHelp';
 
 /** v 顺 1、平常 0、不顺 -1；j 黄历那天是不是吉利的一天；c 那天冲的地支；f 那天四格的词（和人、办事、花钱、出门，2 顺 1 照常 0 缓）；b 那天黄历说不宜的（大事都不宜、逢杨公忌），看过没有是空串；s 那天首页头一句，收短了（saidShort）；n 自己写的一句。 */
 export interface Shun { v: 1 | 0 | -1; j?: boolean; c?: string; f?: string; b?: string; s?: string; n?: string }
@@ -13,14 +13,14 @@ export const SHUN_WORD = { 1: '顺', 0: '平常', [-1]: '不顺' } as Record<num
 export const FIRST = 3, HALF = 7, ENOUGH = 14, SIDE = 5, NOTE_MAX = 40, SAID_MAX = 60, KEEP_DAYS = 800;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** 以前写的这一句能不能主动翻出来给他看：说得很重的不翻（「写过的」里还在）。 */
-export const again = (n?: string): boolean => !!n && !noteKind(n);
+export const again = (n?: string): boolean => !!n && !fieldHelp(n);
 /** 存下来的、别处拿回来的，逐条核过才认。 */
 export function cleanShuns(x: unknown): Shuns {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
   const ok = Object.entries(x as Record<string, unknown>).flatMap(([d, s]): [string, Shun][] => {
     const { v, j, c, f, b, s: said, n } = (s ?? {}) as Record<string, unknown>;
     if (!DAY.test(d) || (v !== 1 && v !== 0 && v !== -1)) return [];
-    return [[d, { v, ...(typeof j === 'boolean' ? { j } : {}), ...(typeof c === 'string' && /^[子丑寅卯辰巳午未申酉戌亥]$/.test(c) ? { c } : {}), ...(typeof f === 'string' && /^[012]{4}$/.test(f) ? { f } : {}), ...(typeof b === 'string' && /^[\u4e00-\u9fa5]{0,8}$/.test(b) ? { b } : {}), ...(typeof said === 'string' && said.trim() ? { s: said.trim().slice(0, SAID_MAX) } : {}), ...(typeof n === 'string' && n.trim() ? { n: n.trim().slice(0, NOTE_MAX) } : {}) }]];
+    return [[d, { v, ...(typeof j === 'boolean' ? { j } : {}), ...(typeof c === 'string' && /^[子丑寅卯辰巳午未申酉戌亥]$/.test(c) ? { c } : {}), ...(typeof f === 'string' && /^[012]{4}$/.test(f) ? { f } : {}), ...(typeof b === 'string' && /^[\u4e00-\u9fa5]{0,8}$/.test(b) ? { b } : {}), ...(typeof said === 'string' && said.trim() ? { s: said.trim().slice(0, SAID_MAX) } : {}), ...(typeof n === 'string' && n.trim() ? { n: cutSaid(n.trim(), NOTE_MAX) } : {}) }]];
   });
   return Object.fromEntries(ok.sort(([a], [b]) => a.localeCompare(b)).slice(-KEEP_DAYS));
 }

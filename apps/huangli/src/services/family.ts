@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { DayKind, FamilyDay } from '../domain/familyDays';
-import { nameHelp, noteKind } from '../domain/qiuzhu';
+import { fieldHelp } from '../domain/fieldHelp';
 import { shareBase } from '../domain/shareBase';
 import { gzOfYear, loadStore, yearGz } from './jia';
 
@@ -35,7 +35,7 @@ const goodMd = (k: DayKind, m: number, d: number, solar?: boolean) => Number.isI
 const goodName = (k: DayKind, name: string) => !!name || !(lunarKind(k) || k === 'other');
 
 /** 名字像在求助的、给自己记忌日的：不倒数、不提醒、不发给家人（mang5b、mang5c）。 */
-export const hushed = (k: DayKind, name: string): boolean => !!name.trim() && (k === 'other' ? !!noteKind(name) : !!nameHelp(name) || (k === 'ji' && /^(?:我|俺|咱)?(?:自己|本人)?$/.test(name.trim())));
+export const hushed = (k: DayKind, name: string): boolean => !!name.trim() && (!!fieldHelp(name, k !== 'other') || (k === 'ji' && /^(?:我|俺|咱)?(?:自己|本人)?$/.test(name.trim())));
 /** 页面、提醒、日历都只看这份；以前存下的像求助的在 quietFamily 里，只列一行，不删。 */
 export const readFamily = (): FamilyDay[] => readAll().filter((x) => !hushed(x.kind, x.name));
 export const quietFamily = (): FamilyDay[] => readAll().filter((x) => hushed(x.kind, x.name));

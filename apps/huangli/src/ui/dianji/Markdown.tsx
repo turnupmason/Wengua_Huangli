@@ -11,6 +11,7 @@ import { currentLang, toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
 import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRead';
 export { headShow, readAt, readingPosition };
+import { Say } from '../Say';
 import { SQ_OPEN, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tuck } from '../tidy';
 
 type Block =
@@ -779,7 +780,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
   const matches = term ? heads.filter(h => toJian(h.text).includes(term)) : heads;
   const list = (
     <>
-    {heads.length > 8 && <input type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" value={filter} onChange={e => setFilter(e.target.value)} />}
+    {heads.length > 8 && <Say value={filter} onValue={setFilter} skip={(t) => heads.some((h) => toJian(h.text).includes(toJian(t.trim())))} note="这里只找这一篇的标题，这句不拿去找。">{(box, help) => <><input {...box} type="search" className="dj-find" aria-label="查找章节或表名" placeholder="查找章节或表名" />{help}</>}</Say>}
     {!matches.length && <p role="status">{tidy("本篇没有相符的标题。")}</p>}
     <ol>
       {matches.map((h) => (

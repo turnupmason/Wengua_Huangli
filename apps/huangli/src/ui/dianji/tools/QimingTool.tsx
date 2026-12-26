@@ -11,6 +11,7 @@ import { localRegion } from '../../../domain/products';
 import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
+import { Say } from '../../Say';
 import { Bits, tidy, toldAs } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
 import { cnDate, bornSum, SetPick, inRange, qmTables } from '../toolBase';
@@ -67,6 +68,8 @@ const isHan = (s: string) => /^\p{Script=Han}+$/u.test(s); // 含扩展区（如
 /** 字的声母（姓、名比较开头的音用；没有声母的返回空串）。 */
 const iniOf = (py: string) => parsePinyin(py)[0];
 type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
+/** 想要、不要的字：一个字、一个词（「安、宁」「平安」），整句的不拆开配名字。 */
+const badZi = (t?: string) => ((xs) => !xs.length ? undefined : !isHan(xs.join('')) ? '请填汉字。' : xs.some((x) => [...x].length > 4) ? '一个字一个字写，隔开，如「安、宁」。' : undefined)((t ?? '').split(/[\s、，,。；;/]+/).filter(Boolean));
 /** gender '都'＝还不知道，男女都看（第十轮 p15-2：不再默认「不分」，先问一声再算）；want、avoid＝想要、不要的字。 */
 interface QmForm { xing: string; ming: string; gender: string; len: string; date: string; time: string; want?: string; avoid?: string }
 /** 双胞胎（D-0039）：两个孩子各按男、女取字。 */
@@ -255,7 +258,7 @@ export default function QimingTool() {
       : f.ming && (!isHan(f.ming) || mn > 3) ? ['ming', '名请填一到三个汉字；不填名，就只帮你配名字。']
       : fu === 2 && mn === 3 ? ['ming', '复姓的名字，名请填一到两个字。']
       : !f.ming && !f.gender ? ['gender', '先选男孩还是女孩；还不知道的，选「还不知道」。']
-      : f.want && !isHan(f.want.replace(/[\s、，,]/g, '')) || f.avoid && !isHan(f.avoid.replace(/[\s、，,]/g, '')) ? ['want', '想要、不要的字请填汉字。']
+      : badZi(f.want) ? ['want', badZi(f.want)!] : badZi(f.avoid) ? ['avoid', badZi(f.avoid)!]
       : f.date && !inRange(f.date) ? ['date', `出生日期请填 ${RANGE_SAY}。`]
       : null;
     if (why) {
@@ -739,8 +742,8 @@ export default function QimingTool() {
         sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.date && (ran.form.date > nowParts().date ? `预产期${cnDate(ran.form.date)}` : bornSum(ran.form.date, ran.form.time))].filter(Boolean).join('，'))}
         note={keptParts().includes('home') ? '只在这台设备上计算。收藏的名字，你的账号里也有一份。' : '只在这台设备上计算，姓名和生日都不上传。'}
       >
-        <Bad at={at('xing')}><label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label></Bad>
-        <Bad at={at('ming')}><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input value={form.ming} onChange={(e) => set({ ming: e.target.value })} placeholder="如：浩然" maxLength={6} /></label></Bad>
+        <Bad at={at('xing')}><Say person max={6} value={form.xing} onValue={(xing) => set({ xing })}>{(box, help) => <><label>姓<input {...box} placeholder="如：张、欧阳" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('ming')}><Say person max={6} value={form.ming} onValue={(ming) => set({ ming })}>{(box, help) => <><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input {...box} placeholder="如：浩然" /></label>{help}</>}</Say></Bad>
         <div className="dj-2col pro-wide">
         <Bad at={at('gender')}><label>男孩还是女孩
           <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
@@ -770,8 +773,8 @@ export default function QimingTool() {
         <label>出生时刻（选填）<Hint>不清楚可以留空，填了更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}
-        <Bad at={at('want')}><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，用到一个就列。</Hint><input value={form.want ?? ''} maxLength={10} placeholder="如：安" onChange={(e) => set({ want: e.target.value })} /></label></Bad>
-        <label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input value={form.avoid ?? ''} maxLength={20} placeholder="如：伟、芳" onChange={(e) => set({ avoid: e.target.value })} /></label>
+        <Bad at={at('want')}><Say person max={10} value={form.want ?? ''} onValue={(want) => set({ want })}>{(box, help) => <><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，用到一个就列。</Hint><input {...box} placeholder="如：安" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('avoid')}><Say person max={20} value={form.avoid ?? ''} onValue={(avoid) => set({ avoid })}>{(box, help) => <><label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input {...box} placeholder="如：伟、芳" /></label>{help}</>}</Say></Bad>
       </Form>
       <Live say={live} />
       <div ref={resRef} tabIndex={-1} className="dj-result">

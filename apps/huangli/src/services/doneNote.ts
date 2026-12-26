@@ -1,6 +1,6 @@
 /** 办过的事一回写一句（查出来多少、做了什么）：只存本机（keep.ts 标着 near），不进网址；只有钓鱼那句，下回前一晚的提醒带出来（r39j 只加一样）。 */
 import { isOp } from '../domain/after';
-import { noteKind } from '../domain/qiuzhu';
+import { cutSaid, fieldHelp } from '../domain/fieldHelp';
 import { doneDates, type DoneItem } from './homeLine';
 import { daysTo } from './picked';
 
@@ -10,7 +10,7 @@ export const readNotes = (): Record<string, string> => { try { const x: unknown 
 /** 写一句；清空就去掉。存不上给 false。 */
 export const keepNote = (k: string, v: string): boolean => {
   const { [k]: _, ...rest } = readNotes();
-  try { localStorage.setItem(NOTE_KEY, JSON.stringify(v.trim() ? { ...rest, [k]: v.slice(0, NOTE_MAX) } : rest)); return true; } catch { return false; }
+  try { localStorage.setItem(NOTE_KEY, JSON.stringify(v.trim() ? { ...rest, [k]: cutSaid(v, NOTE_MAX) } : rest)); return true; } catch { return false; }
 };
 const RENO = /^(zhuangxiu|anmen|anzao)$/;
 /** 和它是一串的：手术后的复查、同一样看了几回的、装修后面装门安灶。 */
@@ -23,6 +23,6 @@ export const isFish = (x: { event?: string }) => x.event === 'diaoyu';
 /** 这回之前写过的最近一句（10i-3：下回复查对着看）。 */
 export const lastNote = (x: Run, today: string): { x: DoneItem; t: string } | undefined => {
   if (!SEEN.test(x.name) && !isFish(x)) return undefined;
-  const notes = readNotes(), y = doneDates(today).find((v) => v.date < x.date && sameRun(v, x) && !!notes[v.key] && !noteKind(notes[v.key]) /* 像求助的不进单子、提醒 */);
+  const notes = readNotes(), y = doneDates(today).find((v) => v.date < x.date && sameRun(v, x) && !!notes[v.key] && !fieldHelp(notes[v.key]) /* 像求助的不进单子、提醒 */);
   return y && { x: y, t: notes[y.key] };
 };
