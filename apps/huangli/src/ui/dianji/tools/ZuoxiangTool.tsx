@@ -331,7 +331,7 @@ export function ZuoxiangTool() {
               items={[
                 ...(best.length ? (isGood(j) ? [] : [`换成${md(best[0].date)}（${levelText(best[0])}）${best.length > 1 ? '，或下面列的别的日子' : ''}。`])
                   : ran.date.slice(0, 7) < today.slice(0, 7) ? ['这个月已过，请选本月或之后的月份。']
-                  : [<>{tidy(`${Number(ran.date.slice(5, 7))}月剩下的日子里没有合适的${res.near ? '。' : '，可以换下个月再看。'}`)}{res.near && <>{res.near.best ? '最近' : `最近${res.near.t === '平' ? '能办的一天' : '的好日子'}是`}{nearA(res.near.d)}{res.near.best && <>，更好的 {nearA(res.near.best.d)}</>}。</>}</>]),
+                  : [<>{tidy(`${Number(ran.date.slice(5, 7))}月剩下的日子里没有合适的${res.near ? '。' : '，可以换下个月再看。'}`)}{res.near && <>{res.near.best ? '最近' : `最近${res.near.t === '平' ? '能办的一天' : '的好日子'}是`}{nearA(res.near.d)}{res.near.best && <>，更好的{nearA(res.near.best.d)}</>}。</>}</>]),
                 // 第四轮 I-34：避开的时辰写出钟点（如开业的店避开午时 11–13 点）
                 // 设计复审 g4-50：要避开的比好时辰多时，不列一长串避开的，直说挑哪几个好时辰
                 ...(!good ? [] : avoidH.length && recH.length && recH.length < avoidH.length ? [`${ran.event === 'kaiye' ? '开门、剪彩这一刻' : ''}挑上面的好时辰最稳妥；另有 ${avoidH.length} 个时辰要避开，哪几个、为什么写在下面。`]

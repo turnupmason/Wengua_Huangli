@@ -110,7 +110,7 @@ describe('第 10 条：安床同级都排后时，除夕排在冲夫妻一方那
     const r = rankMonth(days.filter((d) => isGood(d) && tierOf(d) === tierOf(cx) && ['2027-02-05', '2027-02-26'].includes(d.date)));
     expect(r.best[0].date).toBe('2027-02-26');
     expect(r.behind[0]).toMatchObject({ date: '2027-02-05' });
-    expect(r.behind[0].why).toMatch(/比 2月26日要避开的更多，同级排在后面/);
+    expect(r.behind[0].why).toMatch(/比2月26日要避开的更多，同级排在后面/);
   });
 });
 

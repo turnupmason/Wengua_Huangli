@@ -5,7 +5,7 @@ import { byWho, giftSum, yuan } from '../src/services/gifts';
 import { noteSay } from '../src/services/goodDays';
 import type { Jia } from '../src/services/jia';
 import { stepsOf } from '../src/domain/nextThing';
-import { badSay } from '../src/services/pickedCheck';
+import { badSay } from '../src/services/picked';
 import { FamilyDays } from '../src/ui/FamilyDays';
 import { endR, tidy } from '../src/ui/tidy';
 import { see, setup } from './one-voice/kit';

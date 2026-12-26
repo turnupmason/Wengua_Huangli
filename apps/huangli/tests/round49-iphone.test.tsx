@@ -21,6 +21,7 @@ import ShendanTool from '../src/ui/dianji/tools/ShendanTool';
 import { ToolPage } from '../src/ui/dianji/ToolPage';
 
 process.env.TZ = 'Asia/Shanghai';
+HTMLElement.prototype.scrollIntoView = () => {}; // jsdom 没有
 const text = (el: Element | null = document.body) => el!.textContent!.replace(/[\u2060\u200b\ufeff\s]/g, '');
 const btn = (c: Element, re: RegExp) => [...c.querySelectorAll('button')].find((b) => re.test(text(b)))!;
 let net = true;
@@ -43,7 +44,7 @@ const hits = (re: RegExp) => SRC.flatMap(([f, s]) => (s.match(new RegExp(re, 'g'
 describe('全站一句话', () => {
   it('病句和两样写法不再出现', () => {
     expect(hits(/离婚(期|礼)|列前三名|算你是本命年|你是本命年|那天没取到|已用过，明天可再用|学生还没出生|来求你问事|留意[^，。`]{0,8}这一方|看下一个这天/)).toEqual([]);
-    expect(hits(/这天对\$\{?[^`]{0,20}算|这天对你家算/)).toHaveLength(1); // 只有 pickedCheck 里 badSay 那一处
+    expect(hits(/这天对\$\{?[^`]{0,20}算|这天对你家算/)).toHaveLength(1); // 只有 picked 里 badSay 那一处
   });
   it('年份、日期前后不空格', () => {
     expect(hits(/[\u4e00-\u9fff] \$\{(?:rowDate|mdOf|dayOf|dateLabel|nearMd|when)\(/).filter((x) => !/[定回年七世期] \$/.test(x))).toEqual([]);

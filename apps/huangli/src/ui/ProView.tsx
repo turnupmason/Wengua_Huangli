@@ -996,7 +996,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
             <span>{hint(label)}</span>
             <DateBox id={c.type === 'baobao' ? 'pro-baby' : undefined} required={c.type === 'baobao'} type="date" value={b ?? ''} onChange={(e) => set({ [`${k}Birth`]: e.target.value || undefined })} />
             <ZhDate value={b} />
-            {milestones && <small role="status">{tidy(["出生当天算第 1 天。满月（第 30 天）为 ", dateLabel(milestones.manyue), "，百日为 ", dateLabel(milestones.bairi), "。"])}</small>}
+            {milestones && <small role="status">{tidy(["出生当天算第 1 天。满月（第 30 天）为", dateLabel(milestones.manyue), "，百日为", dateLabel(milestones.bairi), "。"])}</small>}
           </label>
         )}
         <label>

@@ -56,8 +56,8 @@ import { readDrive } from '../services/drive';
 import { hasNativeBridge, saidNoSave } from '../services/platform';
 import { readRemind } from '../services/remind';
 import { answerOf, calFrom, eventState, healing, heldDates, slowHold, fixDay, justCut, moreBack, putAsk, quietDays, readAsk, sangReady, useOpen } from '../services/homeLine';
-import { comingDates, daysTo, inCal, markCal, markTold, noteRaw, setLastMonth, toldAt, type Coming } from '../services/picked';
-import { badSay, whyOf } from '../services/pickedCheck';
+import { badSay, comingDates, daysTo, inCal, markCal, markTold, noteRaw, setLastMonth, toldAt, type Coming } from '../services/picked';
+import { whyOf } from '../services/pickedCheck';
 import { toldOf, toldSay } from '../domain/told';
 import { keepSent, PAIR, sentOn } from '../domain/tickLink';
 import { cardBase, cardRows, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
@@ -3081,7 +3081,7 @@ function YearDownNote({ items, label, single, owners, place, shan, blocked, grav
   if (next)
     return (
       <div className="alm-infoline alm-yeardown" role="note">
-        <p>{tidy([<b>{tidy(["从 ", next, " 年立春（约2月4日）起整年降一等："])}</b>, lines.join('；').replace(/今年/g, `${next}年`), gloss, "。到时候", label, "本来是「平」的日子会降成「凶」，可选的日子可能减少；想赶在这之前办的，立春前的日子不受影响。", jin ? `${JIN_KE_SAY}。` : '' /* 第八轮 X2-1（k4）：原来两段说同一件事 */])}</p>
+        <p>{tidy([<b>{tidy(["从", next, "年立春（约2月4日）起整年降一等："])}</b>, lines.join('；').replace(/今年/g, `${next}年`), gloss, "。到时候", label, "本来是「平」的日子会降成「凶」，可选的日子可能减少；想赶在这之前办的，立春前的日子不受影响。", jin ? `${JIN_KE_SAY}。` : '' /* 第八轮 X2-1（k4）：原来两段说同一件事 */])}</p>
       </div>
     );
   if (blocked)

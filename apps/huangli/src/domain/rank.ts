@@ -271,7 +271,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
   const b = best[0];
   const bd = `${Number(b.date.slice(5, 7))}月${Number(b.date.slice(8))}日`;
   const loss = (i: number, d: AlmanacJudgedData) =>
-    i === -1 ? TIP_LOSS : i === 0 ? `${backWhy(d, opts.owners, b) || '这天逢月忌'}，${(b.zonghe?.key?.[0] ?? 0) < 0 ? `比 ${bd}要避开的更多，` /* D-0036 第 10 条：两天都排后时说清为什么那天在前 */ : ''}同级排在后面` : i === 1 ? `有古书不赞成（${bd}说到的书都说可以）` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : KEY_LOSS[i];
+    i === -1 ? TIP_LOSS : i === 0 ? `${backWhy(d, opts.owners, b) || '这天逢月忌'}，${(b.zonghe?.key?.[0] ?? 0) < 0 ? `比${bd}要避开的更多，` /* D-0036 第 10 条：两天都排后时说清为什么那天在前 */ : ''}同级排在后面` : i === 1 ? `有古书不赞成（${bd}说到的书都说可以）` : i === 2 ? `和出生年${shan ? '、门的朝向' : ''}的配合不如 ${bd}` : KEY_LOSS[i];
   return sorted
     .filter((d) => !best.includes(d))
     .slice(0, 3)
@@ -389,7 +389,7 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
     const near = kidOrder(good, opts.kidFrom);
     const last = bad[bad.length - 1];
     const md0 = near[0] ? `${Number(near[0].date.slice(5, 7))}月${Number(near[0].date.slice(8))}日` : '';
-    return { best: near.slice(0, 1), worst: last ? bad.filter((d) => eq(d, last)) : [], behind: near.slice(1, 4).map((d) => ({ date: d.date, why: `「${tierOf(d)}」，${tierOf(d) === '平' && tierOf(near[0]) !== '平' ? '排在上吉、次吉之后' : d.date < near[0].date ? `比 ${md0}早，但这天逢${sujiNames(d.cautions)[0] ?? '俗忌'}，不排第一` : `比 ${md0}离${opts.kidLabel ?? '满月'}远`}` })), byDate: true };
+    return { best: near.slice(0, 1), worst: last ? bad.filter((d) => eq(d, last)) : [], behind: near.slice(1, 4).map((d) => ({ date: d.date, why: `「${tierOf(d)}」，${tierOf(d) === '平' && tierOf(near[0]) !== '平' ? '排在上吉、次吉之后' : d.date < near[0].date ? `比${md0}早，但这天逢${sujiNames(d.cautions)[0] ?? '俗忌'}，不排第一` : `比${md0}离${opts.kidLabel ?? '满月'}远`}` })), byDate: true };
   }
   if (opts.byDate) {
     // 1.27.0（D-0023 第 6、11 点）：冲过世的人、逢俗忌（除夕初一、辰日、寅日）的，有别的日子时不当第一张
@@ -398,8 +398,8 @@ export function rankMonth(days: AlmanacJudgedData[], shan = true, first?: Prefer
     const md0 = near[0] ? `${Number(near[0].date.slice(5, 7))}月${Number(near[0].date.slice(8))}日` : '';
     const why = (d: AlmanacJudgedData) =>
       d.date < near[0].date
-        ? `「${tierOf(d)}」，比 ${md0}早，但${chongWang(d) ? '这天冲过世的人的生肖（已降一等）' : `这天逢俗忌（${backWhy(d, opts.owners).replace(/^这天逢/, '') || '民间习俗'}）`}，不排第一`
-        : `「${tierOf(d)}」，比 ${md0}晚${tierOf(d) !== tierOf(near[0]) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(near[0])) ? '（等级更好，时间来得及的可以等这天）' : ''}`;
+        ? `「${tierOf(d)}」，比${md0}早，但${chongWang(d) ? '这天冲过世的人的生肖（已降一等）' : `这天逢俗忌（${backWhy(d, opts.owners).replace(/^这天逢/, '') || '民间习俗'}）`}，不排第一`
+        : `「${tierOf(d)}」，比${md0}晚${tierOf(d) !== tierOf(near[0]) && TIERS.indexOf(tierOf(d)) < TIERS.indexOf(tierOf(near[0])) ? '（等级更好，时间来得及的可以等这天）' : ''}`;
     // D-0037 Q4 C：第一张逢俗忌（后面没有一样好、又不逢俗忌的）照排第一，卡上说介意的用哪天
     const alt = opts.sang ?? true ? sujiAltOf(near) : undefined;
     const sn = alt ? sujiNames(near[0].cautions)[0] ?? '' : '';

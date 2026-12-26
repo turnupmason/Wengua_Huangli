@@ -30,7 +30,7 @@ it('年前没有搬家的好日子：往后给的那天从初六起，不给初�
     return Response.json(r);
   }));
   const { after } = await beforeDays('2027-01-22' /* 和上一条错开，不用它存着的 */, '2027-02-05', {});
-  expect(from.banjia).toBe('2027-02-11');
+  expect(from.banjia).toBe('2027-01-22'); // 搬家也改成从今天问起、早于初六的跳过，和选日子那页是同一天（iPhone 免-18）
   expect(after!.chuxing! >= '2027-02-06', after!.chuxing).toBe(true); // 出远门改成从今天问起、早于初一的跳过（32k-1），看给出来的是哪天
   expect(after!.banjia! >= '2027-02-11', after!.banjia).toBe(true);
 });

@@ -40,8 +40,7 @@ describe('年份只有一条规矩：跨了年、又在两个月以外才写', (
     for (const [e, d, say] of [['banjia', '2027-05-21', '搬家已定2027年5月21日'], ['titou', '2027-01-10', '理发已定1月10日']]) expect(flat((await see(`#/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}`, { ls, tag: '年份' })).txt), e).toContain(say);
     const mine = flat((await see('#/wode', { ls, tag: '年份' })).txt);
     expect(mine).toContain('2027年5月21日');
-    expect(mine).toContain('1月10日');
-    expect(mine).not.toContain('2027年1月10日');
+    expect(mine).toContain('2027年1月10日'); // 同一张单子里有一行写了年份的，明年的都写，不一行有一行没有（iPhone 免-28）
     put(ls);
     const say = notices({ picked: true } as never, '2026-12-24T10:00', { days: [], picked: await pickedPlan('2026-12-24'), home: [], moons: [], yas: [], gods: [] } as never);
     const move = say.filter((x) => x.of?.some((k) => k.startsWith('搬家|')));
@@ -57,7 +56,7 @@ describe('年份只有一条规矩：跨了年、又在两个月以外才写', (
   it('别处不自己算年份（只到月份的抬头不算）', () => {
     const own = /slice\(0, 4\)(\)|) ?(===|!==)[^;\n]{0,80}\? '' : `\$\{[^`]{0,40}slice\(0, 4\)\}年`/;
     const bad = ['src/domain', 'src/services', 'src/ui'].flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => readFileSync(`${d}/${f}`, 'utf8').split('\n').filter((x) => own.test(x)).map(() => `${d}/${f}`)));
-    expect(bad.sort()).toEqual(['src/domain/decisive.ts' /* 清明那句：和正看的那天比，不是和今天比 */, 'src/domain/pickCard.ts', 'src/services/homeYear.ts' /* 这两处是「2027年1月」这样的月份 */]);
+    expect(bad.sort()).toEqual(['src/domain/decisive.ts' /* 清明那句：和正看的那天比，不是和今天比 */, 'src/domain/familyDays.ts' /* yearsIn：一张单子一起写不写，就在 yearOf 旁边 */, 'src/domain/pickCard.ts', 'src/services/homeYear.ts' /* 这两处是「2027年1月」这样的月份 */]);
   });
 });
 

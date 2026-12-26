@@ -167,7 +167,7 @@ describe('办过的事', () => {
       h: 19, act: async (c) => {
         first = c.querySelector('.today-picked')!.textContent!;
         await openLine(c); expect(c.textContent).toMatch(/辛苦了。下回/);
-        await tap(/^就定 /) /* 「下回」几处同一个词（第 14 组） */(c); await settle(c); said = c.querySelector('.next-more')!.textContent!;
+        await tap(/^就定\d/) /* 「下回」几处同一个词（第 14 组） */(c); await settle(c); said = c.querySelector('.next-more')!.textContent!;
         expect((JSON.parse(localStorage.getItem('huangli.picked.v1')!) as Record<string, string[]>).qiusi).toHaveLength(2);
       },
     });
