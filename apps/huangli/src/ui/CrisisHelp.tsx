@@ -21,7 +21,7 @@ export function CrisisHelp({ kind = 'life', lead = '', head, onGo, go = '是工�
       {t.tel.length > 0 && <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.tel.map((x, i) => <Call key={x.tel} x={x} main={!i && kind !== 'doctor'} />)}</p> /* 电话紧跟着头一句：超大字也不用往下翻 */}
       <p style={{ margin: 0 }}>{tidy(lead + t.near)}</p>
       {t.danger && <p style={{ margin: 0 }}>{tidy(t.danger)}</p>}
-      {onGo && <button type="button" style={btn(false, true)} onClick={onGo}>{whole(go)}</button>}
+      {onGo && <button type="button" style={btn(false, true)} onClick={onGo}><span>{whole(go)}</span></button>}
     </div>
   );
 }
