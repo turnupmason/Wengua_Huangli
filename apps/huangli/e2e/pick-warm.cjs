@@ -78,7 +78,7 @@ async function test(engine) {
       await p.goto(base + '#/pick?m=2027-01');
       const box = p.locator('.alm-search input:visible').first();
       await box.fill('约会');
-      await p.getByText('正在查找事项…').waitFor();
+      await p.getByText('正在看…').waitFor();
       await p.locator('.alm-search button:visible').first().click();
       assert.equal(await box.inputValue(), '');
       await box.fill('搬家');

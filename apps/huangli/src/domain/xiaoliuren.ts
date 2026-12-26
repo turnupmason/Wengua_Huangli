@@ -11,7 +11,11 @@ import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
 import { askKindOf, type AskKind } from './askKind';
+import { everyday } from './askKind';
+import { plain } from './plainWords';
 export { askKindOf, everyday, type AskKind } from './askKind';
+/** 整句每一块都认得、又是平常事，才拿原话去配这一课（和选日子 eventSearch sure 同一条规矩，mang4）。 */
+export const calm = (q: string): AskKind | null => (plain(q) ? everyday(q) : null);
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 

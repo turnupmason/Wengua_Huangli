@@ -69,7 +69,7 @@ describe('认得是平常事的才给结论', () => {
 describe('各地电话（r28j-5）', () => {
   it('按手机时区', () => {
     const of = (tz: string) => crisisText(helpRegion(tz), 'all').tel.map((x) => x.tel.replace(/-/g, '')).join(' ');
-    expect(['Asia/Shanghai', 'America/New_York', 'America/Toronto', 'Europe/London', 'Australia/Sydney', 'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Singapore', 'Europe/Paris'].map(of)).toEqual(['12356 120 110 12338', '988 911 18007997233', '988 911', '116123 999 08082000247', '131114 000 1800737732', '18111 999 23432255', '1925 119 110 113', '1767 995 999 18007770000', '112']);
+    expect(['Asia/Shanghai', 'America/New_York', 'America/Toronto', 'Europe/London', 'Australia/Sydney', 'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Singapore', 'Europe/Paris'].map(of)).toEqual(['12356 120 110 12338', '988 911 18007997233', '988 911 18668630511', '116123 999 08082000247', '131114 000 1800737732', '18111 999 23432255', '1925 119 110 113', '1767 995 999 18007770000', '112']);
     expect(crisisText('', 'all').danger).toContain('当地');
   });
   it('钮高 48，号码不拆', () => { for (const a of render(<CrisisHelp kind="all" />).container.querySelectorAll('a')) { expect(a.style.minHeight).toBe('48px'); expect(a.querySelectorAll('.alm-nw').length).toBe(2); } });
