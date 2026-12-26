@@ -12,6 +12,7 @@ import { pregnantOn } from '../domain/taishen';
 import { birthGz } from '../domain/lichun';
 import { saidNoSave } from './platform';
 import { parseCal } from '../domain/calLink';
+import { nameHelp } from '../domain/qiuzhu';
 
 /** 生日过公历还是农历（D-0042）。 */
 export type Bd = '公历' | '农历';
@@ -70,6 +71,8 @@ export interface Jia {
   yet?: true;
   /** 不存：没填生日、从手机日历点回来的，链接里带着属相（calLink.ts）——z 地支，who 是谁（本人是「你」）。useJia 读出时补上，存的时候去掉。 */
   sx?: { z: string; who: string };
+  /** 称呼格里写过、像在求助的话：不当名字用（不进「冲谁」「属什么」那些句子），原话留在这台设备上（mang5c）。 */
+  said?: string[];
   /** 这一套的人在哪里办事（D-0024 第 25 点）：'cn' 在国内，时辰按北京时间；'local' 按手机所在地的钟点；也可指定 IANA 时区。不记照全站开关（huangli.where）。 */
   where?: string;
 }
@@ -119,8 +122,18 @@ function fixTimes<T extends { time?: string; nvTime?: string }>(o: T): T {
 }
 // fix16 D-02：旧版「再加一套」点「朋友」「客户」「子女」会把快捷身份预填成称呼（已婚叫「丈夫（客户）」、准备结婚叫「新郎（朋友）」）：读出、存时去掉这种预填
 const preset = (j: Jia) => !j.nvName && ((j.nanName === j.name && (j.name === '朋友' || j.name === '客户')) || (j.nanName === '孩子' && j.name === '子女家'));
-export const cleanJia = (j0: Jia): Jia => {
-  const { alias: _a, sx: _s, ...j } = preset(j0) ? { ...j0, nanName: undefined } : j0; // eslint-disable-line @typescript-eslint/no-unused-vars
+/** 像求助的称呼换回默认叫法，原话收进 said。没有这种称呼的原样返回。 */
+function hushNames(j: Jia): Jia {
+  const said = new Set(j.said);
+  const ok = <T extends string | undefined>(n: string | undefined, plain: T) => (typeof n === 'string' && nameHelp(n) ? (said.add(n), plain) : n) as T;
+  const row = <T extends { name: string }>(xs: T[], plain: string) => xs.map((x) => (x && typeof x === 'object' ? { ...x, name: ok(x.name, plain) } : x));
+  const out: Jia = { ...j, name: ok(j.name, undefined), nanName: ok(j.nanName, undefined), nvName: ok(j.nvName, undefined),
+    ...(Array.isArray(j.kids) ? { kids: row(j.kids, '宝宝') } : {}), ...(Array.isArray(j.elders) ? { elders: row(j.elders, '长辈') } : {}), ...(Array.isArray(j.partners) ? { partners: row(j.partners, '合伙人') } : {}),
+    ...(Array.isArray(j.places) ? { places: row(j.places, '另一处').map((p) => (p?.partner ? { ...p, partner: row([p.partner], '合伙人')[0] } : p)) } : {}) };
+  return said.size > (j.said?.length ?? 0) ? { ...out, said: [...said] } : j;
+}
+export const cleanJia = (j1: Jia): Jia => {
+  const j0 = hushNames(j1), { alias: _a, sx: _s, ...j } = preset(j0) ? { ...j0, nanName: undefined } : j0; // eslint-disable-line @typescript-eslint/no-unused-vars
   return fixTimes(j.kids ? { ...j, kids: kidNames(j.kids.map((k) => (k && typeof k === 'object' ? fixTimes(k) : k))) } : j);
 };
 /** 第八轮二 today#11（y1-B3、y3-B2）：两个以上没起称呼（或都叫「宝宝」）的孩子按排行叫「大宝」「二宝」……，不一律「宝宝」（摘要成「宝宝属羊、宝宝属羊」分不清）。 */
@@ -450,7 +463,8 @@ const newWhere = (i: number): 'cn' | 'local' => {
   return i === 0 && g === 'cn' ? 'cn' : 'local';
 };
 /** 存当前这一套（还没有就新建）；name 空着按原名或「我们家」「第 N 套」；第一套没自己起名的，一个人叫「我」（第四轮 B-02）。 */
-export function putJia(s: JiaStore, j: Jia): JiaStore {
+export function putJia(s: JiaStore, j0: Jia): JiaStore {
+  const j = hushNames(j0);
   const sets = [...s.sets];
   const i = sets[s.cur] ? s.cur : sets.length;
   const typed = j.name?.trim();
@@ -518,7 +532,7 @@ export function sanitizeJia(x: unknown): Jia | null {
     self: o.single !== true && (o.self === '男' || o.self === '女') ? o.self : undefined, yet: o.single !== true && !o.self ? yes(o.yet) : undefined,
     lead: o.lead === '妻子' || o.lead === '丈夫' ? o.lead : undefined, sex: o.sex === '男' || o.sex === '女' ? o.sex : undefined,
     shan: shan(o.shan), noHouse: yes(o.noHouse), places: places.length ? places : undefined, kids: kids.length ? kids : undefined, elders: elders.length ? elders : undefined,
-    pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,
+    said: Array.isArray(o.said) ? o.said.filter((x) => typeof x === 'string').slice(0, 20) : undefined, pregnant: yes(o.pregnant), noWengGu: yes(o.noWengGu), noFumu: yes(o.noFumu), where: o.where === 'cn' || o.where === 'local' || (typeof o.where === 'string' && validZone(o.where)) ? o.where : undefined,
   };
   const out = cleanJia(JSON.parse(JSON.stringify(j)) as Jia);
   return Object.keys(out).some((k) => k !== 'name') ? out : null;

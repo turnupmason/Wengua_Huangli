@@ -1,6 +1,6 @@
 /** 轻生一类的话：只给关心的话和求助电话（第十一轮 r28-3）。命中与否用 domain/qiuzhu 的 isCrisis 判。r28-1：看病、受伤、被打、借钱去赌的也用它（kind，用 helpKind 判）；lead 是这一页自己的一句。 */
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { crisisText, helpRegion, mindLine, noteKind, quickTel, type HelpKind } from '../domain/qiuzhu';
+import { crisisText, helpRegion, mindLine, nameHelp, noteKind, quickTel, type HelpKind } from '../domain/qiuzhu';
 import { deviceTimeZone } from '../services/deviceZone';
 import { tidy } from './tidy';
 
@@ -53,9 +53,10 @@ export function AskFirst({ ask = '先问一声，是哪一样？', children }: {
   );
 }
 /** 自己写的一句像求助的（叫法、顺不顺、办过的事、家里的日子、反馈）：说得出是哪一样的给那张，拿不准的先问（mang5b）。没认出来的，底下留一行「找人帮忙」：认词总会漏，写了一句的都有路走。 */
-export function NoteHelp({ text }: { text: string }) {
-  const k = noteKind(text);
-  return !k ? text.trim().length > 3 && <HelpLine /> : (k === 'ask' ? <AskFirst key={text} /> : <CrisisHelp kind={k} />);
+/** person：称呼格，平常的名字底下什么都不加。 */
+export function NoteHelp({ text, person }: { text: string; person?: true }) {
+  const k = person ? nameHelp(text) : noteKind(text);
+  return !k ? !person && text.trim().length > 3 && <HelpLine /> : (k === 'ask' ? <AskFirst key={text} /> : <CrisisHelp kind={k} />);
 }
 /** 那屏上接着的一颗（「我在查书」「从下面挑一件事」）。 */
 export const Other = ({ children, onClick }: { children: string; onClick: () => void }) => <button type="button" style={btn(false, true)} onClick={onClick}><span>{whole(children)}</span></button>;
