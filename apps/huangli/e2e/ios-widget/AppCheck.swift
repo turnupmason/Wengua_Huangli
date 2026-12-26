@@ -40,9 +40,9 @@ extension WidgetCheck {
         }
     }
 
-    /// 键盘弹起来，正在打字的那一格要看得见。每页挑最靠下的一格，最容易被挡。
+    /// 键盘弹起来，正在打字的那一格要看得见。每页挑最靠下的一格，最容易被挡。「我家」只有日期格，点了出日历、不出键盘，在 e2e/ios-tap 里走。
     func testKeys() {
-        keys("32-键盘", [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("反馈", "#/fankui"), ("典籍", "#/dianji"), ("店名", "#/pick?e=kaiye"), ("我家", "#/today?jia=1"), ("人情账", "#/renqing")])
+        keys("32-键盘", [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("反馈", "#/fankui"), ("典籍", "#/dianji"), ("店名", "#/pick?e=kaiye"), ("人情账", "#/renqing")])
     }
     /// 深色再看几页（工作流边跑边切成深色）：盖在状态栏底下那条也要是深的。
     func testKeysDark() {

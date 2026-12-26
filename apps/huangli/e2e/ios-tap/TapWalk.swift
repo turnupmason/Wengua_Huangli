@@ -301,4 +301,22 @@ final class TapWalk: XCTestCase {
         if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
         shot("10-日课单-7-回来")
     }
+
+    // MARK: 12 带着 jia=1 进来：停在「我家」卡上不晃（小组件那趟录到过：十秒里来回滑，手指点到了底栏）
+    func test12Land() {
+        open("#/today?jia=1", Self.me)
+        settle("12-直接开", [3, 8, 15])
+        open("#/wode", Self.me)
+        if tap("12-我的", "家里人的生日", .link, then: 0) { settle("12-我的去改", [3, 8]) }
+    }
+    /// 过几秒各拍一张，生日那格要在屏当中、几张都在一个高度
+    func settle(_ step: String, _ secs: [Double]) {
+        let from = Date(); var ys: [CGFloat] = []
+        for s in secs {
+            usleep(UInt32(max(0, s - Date().timeIntervalSince(from)) * 1_000_000)); shot("\(step)-\(Int(s))秒")
+            ys.append(web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '你的生日' AND NOT label CONTAINS '公历'")).allElementsBoundByIndex.last?.frame.midY ?? -1)
+        }
+        note("\(step)-量", "\(ys)")
+        XCTAssertTrue(ys.allSatisfy { $0 > 120 && $0 < tall * 0.8 && abs($0 - ys[0]) < 2 }, "\(step)：没停在「我家」上 \(ys)")
+    }
 }

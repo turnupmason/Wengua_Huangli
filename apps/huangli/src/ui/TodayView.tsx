@@ -575,12 +575,12 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   // 第九轮 D7（w8-B1）：填到一半点了「改按北京时间」（整页重载），表单接着开着、草稿接回来
   const [jiaOpen, setJiaOpen] = useState(() => { try { return !!sessionStorage.getItem(DRAFT_KEY); } catch { return false; } });
   // 提醒页「去填」点过来的。上面几块陆续取回来会把表单推出屏外（第十一轮 r37-3），没动手以前跟着滚回来
-  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) land(openJia); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (/[?&]jia=1\b/.test(location.hash)) land(() => openJia(undefined, 'instant')); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 常看的几件：顶上一排和「最近的好日子」用同一份，编辑后两处一起变
   const [saved, setOften] = useState(readOften);
   const dflt = useMemo(() => oftenDefault(jiaNow, today), [jiaNow, today]);
   const often = saved ?? dflt;
-  const openJia = (focus?: 'pregnant') => {
+  const openJia = (focus?: 'pregnant', behavior = scrollBehavior()) => { // 进页就停在这张卡的：内容一变要再停一次，慢慢滚会一直重来，直接到
     setJiaOpen(true);
     requestAnimationFrame(() => {
       const d = document.querySelector<HTMLDetailsElement>('.today-jia details.alm-jia');
@@ -593,13 +593,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         return;
       }
       const el = d ?? document.querySelector('.today-jia');
-      el?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'start' });
-      // fix16 F-07：只填生日的小表单，生日框和「保存」一起留在底栏以上（填了日期下面多一行「即…」，多留 40px）；整张表单放不下一屏的（改我家）照旧从头看
-      const bar = document.querySelector('.app-tabbar');
-      const lim = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
-      const b = el?.querySelector('input[name=birth]')?.getBoundingClientRect();
-      const s = el?.querySelector('.alm-jia-save')?.getBoundingClientRect();
-      if (el && b && s && s.bottom - b.top + 40 < lim - 84) document.scrollingElement?.scrollTo?.({ top: Math.max(scrollY + el.getBoundingClientRect().top - 84, scrollY + s.bottom + 40 - lim), behavior: scrollBehavior() });
+      el?.scrollIntoView?.({ behavior, block: 'start' });
       focusBox(el?.querySelector<HTMLInputElement>('.alm-jia-birth .zh-in.is-empty input')); // 光标放进头一格空的（N25g-2）
     });
   };
