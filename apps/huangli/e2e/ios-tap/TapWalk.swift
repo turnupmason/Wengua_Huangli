@@ -29,7 +29,7 @@ final class TapWalk: XCTestCase {
     func fail(_ name: String, _ say: String) { shot("✗\(name)"); note("✗\(name)-树", app.debugDescription); XCTFail("\(name)：\(say)") }
 
     /// 清掉旧资料，放好虚构的，从头打开这一页。free：问免费那台开发服务器。
-    func open(_ hash: String, _ ls: [String: String] = [:], free: Bool = false, sheet: [Any]? = nil) {
+    func open(_ hash: String, _ ls: [String: String] = [:], free: Bool = false, sheet: [Any]? = nil, rest: UInt32 = 4) {
         var x: [String: Any] = ["to": hash, "ls": ls]; x["单子"] = sheet
         let json = String(data: try! JSONSerialization.data(withJSONObject: x), encoding: .utf8)!
         if Self.inApp {
@@ -43,7 +43,7 @@ final class TapWalk: XCTestCase {
             app.open(URL(string: "http://127.0.0.1:\(free ? 5199 : 5198)/e2e/ios-tap/seed.html#\(json.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)")!)
         }
         _ = web.links.matching(NSPredicate(format: "label CONTAINS %@", "问卦")).firstMatch.waitForExistence(timeout: 25)
-        sleep(4)
+        sleep(rest)
     }
     func find(_ words: String, _ type: XCUIElement.ElementType = .any, exact: Bool = false, _ wait: TimeInterval = 10) -> XCUIElement? {
         let q = web.descendants(matching: type).matching(NSPredicate(format: exact ? "label == %@" : "label CONTAINS %@", words))
@@ -374,6 +374,31 @@ final class TapWalk: XCTestCase {
             } else { log.append("打印\(i) 没打开") }
             note("14-记到\(i)", log.joined(separator: "\n")); print("第一下 " + log.suffix(3).joined(separator: "｜"))
         }
+    }
+    // MARK: 15 单子一露面就点「打印或保存」（不等那四秒），十回。Safari 再拿一页最简单的（print.html）看：有东西在下载时 window.print() 是不是真的不出声就作罢
+    func test15PrintNow() throws {
+        let all = try JSONSerialization.jsonObject(with: Data(contentsOf: Bundle(for: Self.self).url(forResource: "sheets", withExtension: "json")!)) as! [String: [String: Any]]
+        let c = all["建房安葬"]!, ls = ["huangli.pro.v1": String(data: try JSONSerialization.data(withJSONObject: [c]), encoding: .utf8)!], hash = "#/pro?c=\(c["id"]!)&print=client&v=1"
+        func shut() { if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(1) } }
+        var log: [String] = [], bad = 0
+        if !Self.inApp {
+            for (i, way) in ["空着", "在下载", "空着", "在下载"].enumerated() {
+                app.open(URL(string: "http://127.0.0.1:5198/e2e/ios-tap/print.html?\(i)")!)
+                guard let b = find(way, .button, exact: true, 20) else { log.append("\(way) 没打开"); continue }
+                sleep(3); press(b); let now = paperRow.waitForExistence(timeout: 5); shot("15-\(i)-\(way)")
+                let late = !now && paperRow.waitForExistence(timeout: 12); if now || late { shut() } // 八秒时那张图不取了，看它会不会自己补弹
+                log.append("\(way)：\(now ? "马上弹" : late ? "下载完才弹" : "没弹") \(find("记：", .any, 3)?.label ?? "")")
+            }
+        }
+        for i in 1...10 {
+            open(hash, ls, sheet: Self.inApp ? nil : ["建房安葬", false], rest: 0)
+            guard let b = find("打印或保存", .button, 30) else { log.append("\(i) 没打开"); bad += 1; continue }
+            press(b); if i < 4 { usleep(300_000); shot("15-第\(i)回-刚点") }
+            let from = Date(), ok = paperRow.waitForExistence(timeout: 12)
+            if ok { log.append("\(i) 弹了 \(Int(Date().timeIntervalSince(from)))秒内"); shut(); if i < 4 { shot("15-第\(i)回-关掉以后") } } else { bad += 1; shot("15-第\(i)回-没弹"); log.append("\(i) 没弹 \(find("touchstart", .any, 1)?.label ?? "")") }
+        }
+        note("15-记到", log.joined(separator: "\n")); for l in log { print("第一下 " + l) }
+        XCTAssertEqual(bad, 0, "15：\(bad) 回没弹")
     }
     static let papers = ["A4": "label == 'A4' OR label BEGINSWITH 'ISO A4'", "Letter": "label CONTAINS[c] 'Letter' OR label CONTAINS '信纸' OR label CONTAINS '信函'"]
     var paperRow: XCUIElement { app.cells.containing(NSPredicate(format: "label == '纸张大小'")).firstMatch }

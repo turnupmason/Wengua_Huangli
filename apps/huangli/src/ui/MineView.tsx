@@ -2,6 +2,7 @@
  * 「我的」（D-0040 第六节）：定好的日子、家里的日子、我们家的一年、问过的事、我的梦、起名收藏、提醒、存一份。
  * 不登录也能用：账号只占第一行。东西都读这台设备上记着的，这里不另存。
  */
+import { PrintButton } from './PrintButton';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
@@ -375,7 +376,7 @@ function YearCard({ today, state, retry }: { today: string; state: EntitlementSt
       {!t && <p className="remind-note" role="status">{tidy('正在取每天的好时辰…')}</p>}
       {!open && !member && state === 'free' && months.length > free && <p className="remind-note no-print">{tidy('后面这些月份也像上面这样写全：每天几点好、冲到家里谁；还能打印贴在家里。')}</p>}
       <div className="home-acts no-print">
-        {open ? <button type="button" className="is-main" disabled={!t} onClick={() => window.print()}>打印或存成 PDF</button>
+        {open ? <PrintButton className="is-main" disabled={!t}>打印或存成 PDF</PrintButton>
           : member ? null : <button type="button" className="is-main" disabled={state === 'checking'} onClick={() => { if (state === 'error' && retry) { setTried(true); void retry(); } else openAccount('join'); }}>{state === 'error' ? '刚才没连上，点这里重试' /* 没取到会员状态时不叫会员去「免费试」；320 宽也只一行 */ : state === 'checking' && tried ? '正在重试…' : `${joinLabel()}，看全年`}</button>}
       </div>
       {!open && !member && state === 'error' && <p className="remind-note no-print" role="status">{tidy(tried ? '还是没连上。上面这个月的照常能看，过一会儿再试。' : '开过会员的，连上就能看全年。')}</p>}

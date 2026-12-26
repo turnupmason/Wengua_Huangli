@@ -148,11 +148,14 @@ export function ZoneSelect() {
 /** 按需加载的那块没下载下来（断网、弱网）：说清楚，给「重试」（第三轮 M-05：整页白屏）。重试要重新载入页面，lazy 不会再下第二次。 */
 // 分包连接一直挂起时，入口骨架已经移除，原有的加载失败处理也不会触发。
 // 保留原请求，迟到的响应仍能直接打开。只有用户主动重试才刷新当前地址。
+// 一页要接连等两块的（日课单、再到单子），从头一块算起，不到第二块又从头数。等过 5 秒就给重试。
+let since = 0, left = 0;
 export function Opening({ name }: { name: string }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setSlow(true), 10000);
-    return () => window.clearTimeout(timer);
+    if (Date.now() - left > 300) since = Date.now();
+    const timer = window.setTimeout(() => setSlow(true), since + 5000 - Date.now());
+    return () => { window.clearTimeout(timer); left = Date.now(); };
   }, []);
   return (
     <p className="alm-state" role="status">

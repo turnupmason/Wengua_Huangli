@@ -43,6 +43,7 @@ import { bookNos, bookRows, bookTally } from '../domain/booksSay';
 import { isOldTip } from '../domain/share';
 import { comingDates, keepDates, readKept, type Coming } from '../services/picked';
 import { turnOn } from '../services/remind';
+import { PrintButton } from './PrintButton';
 import { hasNativeBridge } from '../services/platform';
 import { cutAfter } from '../domain/cutAfter';
 import { safariWeb } from '../services/stays';
@@ -2778,7 +2779,7 @@ export function PrintSheet({ sample, c: draft, v, kind, onClose, onStyle }: { /*
     <div className={`print-wrap pro-print${letterPaper() ? ' is-letter' : ''}`} ref={wrap} onCopy={(e) => { const t = window.getSelection()?.toString() ?? ''; if (t.includes('⁠')) { e.clipboardData.setData('text/plain', t.replace(/⁠/g, '')); e.preventDefault(); } } /* 第八轮 U11（x12）：竖排单为不拆列插的 U+2060，复制时去掉 */}>
       <div className="print-tools no-print">
         <button type="button" onClick={onClose}>‹ 返回</button>
-        {sample ? <p className="pro-why" role="note">{tidy('这是样单，人名、日子都是虚构的。你自己的单子定稿后就是这个样子，可以打印、存成图片。')}</p> : <>{kind === 'client' && <button type="button" className="is-send" onClick={() => void send()}>{home ? '发给家里人' : '发给客人'}</button>}<button type="button" disabled={red && tight} onClick={() => window.print()}>打印或保存</button></>}
+        {sample ? <p className="pro-why" role="note">{tidy('这是样单，人名、日子都是虚构的。你自己的单子定稿后就是这个样子，可以打印、存成图片。')}</p> : <>{kind === 'client' && <button type="button" className="is-send" onClick={() => void send()}>{home ? '发给家里人' : '发给客人'}</button>}<PrintButton disabled={red && tight}>打印或保存</PrintButton></>}
         {/* 设计复审 g3：按钮只写「存成图片」（原来括号一长串在手机上折三行），发微信、WhatsApp 写在下面说明里 */}
         {kind === 'client' && !sample && <button type="button" onClick={() => saveImage()}>存成图片</button>}
         {told && <span role="status">{tidyUser(told)}</span>}

@@ -29,7 +29,7 @@ run() { # $1 这一段的名字，后面是 -only-testing 之类
 }
 TAP_ONLY="${TAP_ONLY:-$(git log -1 --format=%B | sed -n 's/^只走：//p')}" # 推上来的提交里写一行「只走：test13Paper」就只走那几段
 T=TapWalk/TapWalk; ONLY=(); for t in ${TAP_ONLY//test13Paper/}; do ONLY+=("-only-testing:$T/$t"); done
-SKIP14="-skip-testing:$T/test14FirstTap"; [[ "$TAP_ONLY" == *test14* ]] && SKIP14='' # 也要十几分钟，点名才走
+SKIP14="-skip-testing:$T/test14FirstTap"; [[ "$TAP_ONLY" == *test14* ]] && SKIP14=''; [[ "$TAP_ONLY" == *test15* ]] || SKIP14="$SKIP14 -skip-testing:$T/test15PrintNow" # 也要十几分钟，点名才走
 if [ "$KIND" = web ]; then
   xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8; xcrun simctl openurl "$udid" "http://127.0.0.1:5198/#/dianji" & op=$!; sleep 25; kill "$op" 2>/dev/null
   run 关提示 "-only-testing:TapWalk/QuietSafari/testQuiet" || echo '✗ Safari 的提示没关干净，接着走'

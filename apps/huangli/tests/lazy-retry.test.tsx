@@ -68,3 +68,17 @@ it('预取失败不影响首次进入，关闭页面后迟到的错误不刷新�
   expect(await screen.findByText('已重新打开')).toBeTruthy();
   expect(calls).toBe(3);
 });
+
+it('连着等两块（日课单、再到单子）：从头一块算起，一共等过五秒就给重试，不从头再数', async () => {
+  vi.useFakeTimers();
+  try {
+    let first!: () => void;
+    const Inner = lazyRetry(() => new Promise<() => null>(() => {}), '单子'); // 连接挂住，一直不回
+    const Outer = lazyRetry(() => new Promise<typeof Inner>((ok) => { first = () => ok(Inner); }), '日课单');
+    render(<Outer />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); first(); });
+    expect(screen.getByRole('status').textContent).toBe('正在打开单子…');
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(screen.getByRole('button', { name: '刷新重试' })).toBeTruthy();
+  } finally { vi.useRealTimers(); }
+});
