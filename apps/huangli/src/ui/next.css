@@ -22,7 +22,7 @@
 .yue-again { display: grid; gap: 8px; margin-block: 12px 4px; } /* 和上面「放进手机日历」隔开，不两颗挨着（r24k-6） */
 .app .yue-again .add-cal > button { border-color: var(--rule-2); background: var(--leaf); color: var(--mo); }
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); cursor: pointer; } /* 行高 1.3、上下 6：字多、字大折成两行时有行距，字不贴边；一行的照旧 44 高 */
-.app .home-rows .home-acts button:not(.is-quiet) { text-decoration: none; } /* 列表里的小按钮带下划线，展开出来的大按钮不带 */
+.app .home-rows .home-acts button:not(.is-quiet, .dj-inline) { text-decoration: none; } /* 列表里的小按钮带下划线，展开出来的大按钮不带 */
 .app .home-acts button[aria-pressed='false'] { font-weight: 400; }
 .app .home-acts button[aria-pressed='false'] { font-weight: 400; }
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
@@ -76,6 +76,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .app .next-more > .next-thing > .is-quiet { justify-self: start; margin-left: -4px; text-align: left; }
 .app .next-more > li > p { margin-block: 0; } /* 答完只剩一句的，上下不空一大截（N32i-P4） */
 .next-more > li + li { padding-top: 12px; border-top: 1px solid var(--rule); }
+.next-more > li:is(:has(> a:only-child), :has(.next-steps:last-child)) + li:has(> a:only-child) { margin-top: -14px; padding-top: 0; } /* 只有一行字的几件，和上面「接下来」几行一样高（32k-7） */
 .next-more > .is-guest + .is-guest { margin-top: -14px; padding-top: 0; } /* 替客户定的一件只有一行，排紧（N39g-5） */
 /* 过年安排（#/guonian）：名字和日期一行，窄屏或大字自动折到下一行。 */
 @media (min-width: 681px) { .app .app-main > .home-days { width: 100%; max-width: 680px; margin-inline: auto; } } /* 电脑上和「提醒」「我的」一样宽，不拉满 */
@@ -116,6 +117,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .next-hush + div > .keep-line, .next-hush + .keep-line { margin-top: -10px; } /* 勾和「一周没来」两行各高 44，再隔 10 就空一大截（34i-9） */
 .home-more { display: grid; gap: 6px; padding: 4px 0 8px; }
 .home-more .home-acts { align-items: center; gap: 0 16px; }
+.app .home-more .home-acts > .is-quiet { margin-left: -4px; } /* 折到下一行也和左边对齐（32k-7） */
 .app .home-rows .home-more .home-acts button { padding: 0 4px; border: 0; background: none; color: var(--mo-2); font: var(--fs-sm) var(--sn); }
 /* 电脑上：几点好、放日历、不写是什么事排成一行，要备的在下面分栏 */
 @media (min-width: 900px) {

@@ -4,7 +4,7 @@ import { setImmediate as yieldToRunner } from 'node:timers/promises';
 import { resolve } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { answerFree, answerMember, basisOf, eventMonth, handleAlmanacRequest, leafAnswer, leafOf, oftenOf, teaserOf, tzFnOf } from '../server/almanac';
-import { compareZonghe, isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
+import { canUse, compareZonghe, isGood, noHourDay, tierOf, tzDiffSay, URGENT_SANG, type AlmanacEventAnswer, type AlmanacJudgedData } from '../src/domain/almanacShared';
 import { fetchTeaser, zhuWire } from '../src/services/api';
 import { pickDefaults } from '../src/services/pickArgs';
 import { baziOf, hehun, type HehunTables } from '../src/domain/hehun';
@@ -280,7 +280,7 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
           const from = TODAY; // 选日子页免费预告的 from 是今天（满月等另算）
           const t = await fetchTeaser(month, ev, from, a.couple, a.zhu);
           const m = (answerMember(JSON.parse(JSON.stringify({ kind: 'event', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as AlmanacEventAnswer).days;
-          const good = m.filter((d) => d.date >= from && isGood(d) && !noHourDay(d));
+          const good = m.filter((d) => d.date >= from && isGood(d) && canUse(ev, d));
           const c = cnt(good);
           if (t.top !== c.top || t.flat !== c.flat) off.push(`${ev} ${month} 天数 免费 ${t.top}+${t.flat} 会员 ${c.top}+${c.flat}`);
           if (t.best) {
@@ -289,7 +289,7 @@ describe('C14（k1）：免费预告与会员同一套资料、同一等级与�
             if (!best || tierOf(best) !== t.best.tier || (!URGENT_SANG.has(ev) && t.best.tier !== topTier)) off.push(`${ev} ${month} 最好 免费 ${t.best.date} ${t.best.tier} 会员 ${best ? tierOf(best) : '无'}/${topTier}`);
           }
           if (t.year) {
-            const y = (answerMember(JSON.parse(JSON.stringify({ kind: 'year', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as { days: AlmanacJudgedData[] }).days.filter((d) => d.date >= from && !noHourDay(d));
+            const y = (answerMember(JSON.parse(JSON.stringify({ kind: 'year', month, event: ev, ...(a.couple ? { couple: a.couple } : {}), ...(zhuWire(a.zhu) ? { zhu: zhuWire(a.zhu) } : {}) }))).body as { days: AlmanacJudgedData[] }).days.filter((d) => d.date >= from && canUse(ev, d));
             const yc = cnt(y);
             if (t.year.top !== yc.top || t.year.flat !== yc.flat) off.push(`${ev} ${month} 全年 免费 ${t.year.top}+${t.year.flat} 会员 ${yc.top}+${yc.flat}`);
           }

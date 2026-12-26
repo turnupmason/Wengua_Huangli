@@ -716,6 +716,8 @@ export const LATE_RE = /^(只有[^：]+能用|这天没有能用的时辰)：/;
 export const SMALL_SOFT = new Set<string>(['titou', 'titai', 'muyu', 'caiyi', 'yanke' /* D-0042（L03-3）：约饭 */]);
 export const tierWord = (tier: string, ev?: string) => (!/凶/.test(tier) ? tier : ev === 'qiusi' ? '不算好' /* 求子的人不看「凶」（N23-4） */ : SMALL_SOFT.has(ev ?? '') ? '不宜' : tier);
 export const noHourDay = (d: Pick<AlmanacJudgedData, 'cautions'>) => d.cautions.some((c) => LATE_RE.test(c) && c.includes('没有能用的时辰'));
+/** 这天能不能用：白天没有好钟点的不算；出远门逢「平」的照常走，算（D-0045、32k-1：首页、选日子、出行看日子数的是同一批）。 */
+export const canUse = (event: EventId | 'all', d: Parameters<typeof tierOf>[0] & Parameters<typeof noHourDay>[0]) => !noHourDay(d) || (event === 'chuxing' && tierOf(d) === '平');
 /**
  * 跨档排后（D-0037 Q1、Q2 B；等级不变，只排先后）：j 2＝按低一档排、排在那一档不跨档的日子后面；1＝同上但不拿「平」顶（胎神月，D-0023 第 10 点）；0 不跨。
  * 只管能用的日子（上吉、次吉、平）。zonghe.jump（服务器给的喜事俗忌）算 2。返回 [排序用的档, 跨档的轻重 0/1/2]。

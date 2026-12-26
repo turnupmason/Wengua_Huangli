@@ -89,7 +89,7 @@ describe('还钱那天（N32-14、15）', () => {
 });
 it('都不好的几天里，不推冲本人的，不说大凶「比别的好些」（N18-J、N32-13）', async () => {
   const { teaserOf } = await import('../server/almanac');
-  const least = (gz: string) => (teaserOf('2027-01', 'chuxing', undefined, '2027-01-22', { gz }, undefined, false, '2027-01-22', undefined, 'now') as { least?: { date: string; tier: string } }).least;
+  const least = (gz: string) => { const t = teaserOf('2027-01', 'chuxing', undefined, '2027-01-22', { gz }, undefined, false, '2027-01-22', undefined, 'now') as { best?: { date: string; tier: string }; least?: { date: string; tier: string } }; return t.best ?? t.least; };
   // 有「平」、只是白天没有好钟点的，先给「平」（D-0045 第十节）；属子的不推丙午日，属申的不推壬寅日
   expect(least('丙子')).toMatchObject({ date: '2027-01-23', tier: '平' });
   expect(least('壬申')).toMatchObject({ date: '2027-01-27', tier: '凶' });

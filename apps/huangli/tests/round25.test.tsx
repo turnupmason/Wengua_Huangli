@@ -66,11 +66,11 @@ describe('第六批重走', () => {
   it('出远门：先推「平」的那天，不推凶日；点那天写照常走（N18-X）', async () => {
     const { teaserOf } = await import('../server/almanac'), { pickDefaults } = await import('../src/services/pickArgs');
     vi.setSystemTime(new Date('2027-01-21T09:30:00+08:00'));
-    const least = (birth: string) => { const a = pickDefaults('chuxing', { birth, single: true } as never, '2027-01-21'); return teaserOf('2027-01', 'chuxing', a.couple, '2027-01-21', a.zhu, undefined, false, '2027-01-21', undefined, 'now').least; };
-    expect(least('1984-06-01')).toEqual({ date: '2027-01-23', tier: '平' }); // 原来推 1月22日「凶」
-    expect(least('1992-05-05')!.tier).toBe('凶'); // 一天「平」都没有的，照旧说相对好的那天
+    const near = (birth: string) => { const a = pickDefaults('chuxing', { birth, single: true } as never, '2027-01-21'); return teaserOf('2027-01', 'chuxing', a.couple, '2027-01-21', a.zhu, undefined, false, '2027-01-21', undefined, 'now'); };
+    expect(near('1984-06-01')).toMatchObject({ flat: 1, days: [{ date: '2027-01-23', tier: '平' }] }); // 原来推 1月22日「凶」
+    expect(near('1992-05-05').least!.tier).toBe('凶'); // 一天「平」都没有的，照旧说相对好的那天
     const f = (await see('#/pick?e=chuxing&m=2027-01&d=2027-01-23', { ls: { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1984-06-01', single: true }] }) }, tag: 'r25-ping' })).face.join('\n');
-    expect(f).toMatch(/这个月能走的，不好不坏/); expect(f).toMatch(/照常走/); expect(f).not.toMatch(/没约的另挑一天/); expect(f).not.toMatch(/1月22日（周五）[^\n]*非走不可/);
+    expect(f).toMatch(/最近能走的，不好不坏/); expect(f).toMatch(/照常走/); expect(f).not.toMatch(/没约的另挑一天/); expect(f).not.toMatch(/1月22日（周五）[^\n]*非走不可/);
   }, 60000);
   it('同住的不叫打越洋电话（r37d-1）；定好「好不好走」的，平日子出门不写缓（N18-F）', async () => {
     const { familyAll } = await import('../src/services/homePlan'), { forMe } = await import('../src/domain/forMe');

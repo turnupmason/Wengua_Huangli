@@ -15,3 +15,5 @@ export const roadIn = (say: string, v?: string) => (say.endsWith(ROAD_ANY) ? say
 export const roadSay = (v?: string) => ['照常走', roadHour(v)].filter(Boolean).join('，');
 /** 出远门的不叫人另挑：早上那句说「照常走」（N18-X）。 */
 export const noHourSay = (ev?: string, road?: string) => (ev === 'chuxing' ? roadSay(road) : NO_HOUR_SAY);
+/** 有好钟点的出远门，挑几点、避开几点一起说（32k-3：定日卡只说挑，时辰盘只说避开）。say：「钟点挑卯时（5–7 点，清早）；天没亮……」。 */
+export const tripPick = (say: string, v?: string) => (v ? say.replace(/^钟点挑[^；]*/, (x) => `${x}，避开 ${v}`) : say);
