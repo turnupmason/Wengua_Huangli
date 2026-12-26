@@ -21,6 +21,8 @@ import { dreamAnswer } from './searchDream';
 import { iso as dayIso, md, nextTerm, ymdSay } from './searchDays';
 import { termAnswer } from './searchTerms';
 import { commonAsk } from './commonAsk';
+import { askSpan, splitOff } from './askSpan';
+import { plainSay } from './eventWays';
 
 /**
  * 现代说法 → 古书里最接近的事；note 写在结果旁边，{q} 换成用户打的词（第四轮 Q-07：提示里的词要和输入一样）。
@@ -657,6 +659,9 @@ function search1(said: string, now: Date): EventSearch {
   // 首页、日历上印着的老词（月忌、黑道日、冲煞……）：先说是什么（r25h-5）
   const term = termAnswer(q, now);
   if (term) return { hits: (term.hits ?? []).map((h) => ({ ...h, label: labelOf(h.id) })), none: term.say, link: term.go[0], ...(term.go.length > 1 ? { more: term.go.slice(1) } : {}), ...(term.taishen ? { taishen: true as const } : {}), ...(term.at ? { extra: { at: term.at } } : {}) };
+  // 「避开清明祭祖」要找的是祭祖，不是清明：要让开的那半句先拿掉
+  const cut = splitOff(q, dayIso(now));
+  if (cut.off && cut.rest !== q && cut.rest.length > 1) return search1(cut.rest, now);
   const gone = KIN_GONE.test(q);
   // 「本命年结婚」问的是结婚：给那件事，本命年另有一页
   const bm = /本命年|[犯冲值]太岁/;
@@ -664,6 +669,8 @@ function search1(said: string, now: Date): EventSearch {
     const rest = core(q.replace(bm, '')), s = rest.length > 1 ? search1(rest, now) : { hits: [] };
     if (s.hits.length && !s.none) return { hits: s.hits, none: '填了生日，每个日子对你好不好都会写出来；这一年要留意哪几天，看「本命与流年」。', link: BENMING };
   }
+  // 去掉他说的那几天、要避开的那几天，剩下的换成词典里的说法（eventWays.ts）
+  const bare = bareOf(q, dayIso(now)), said1 = events().has(q) ? '' : plainSay(bare)?.[0], own = said1 ? search0(said1, now) : null;
   // 接财神是正月初五，不是今天的方位（p04d-3）
   if (/[接迎]财神/.test(q)) {
     const one = nextSpring(iso(now.getFullYear(), now.getMonth() + 1, now.getDate()), 5);
@@ -671,7 +678,7 @@ function search1(said: string, now: Date): EventSearch {
     if (d) return { hits: [], none: `「${toJian(q0.trim())}」在正月初五，今年是${+d.slice(5, 7)}月${+d.slice(8)}日（${WEEK[new Date(`${d}T12:00:00`).getDay()]}）。`.replace('今年是', d.slice(0, 4) === String(now.getFullYear()) ? '今年是' : '下一回是'), link: { href: '#/guonian', label: '过年安排里看那天几点好' } };
   }
   // 第十轮 p04-1、p04-4、p39-7：财位、手气一类，直接写出今天财神在哪边
-  if ((CAI.some((w) => q.includes(w)) && !/生日|诞|[招发]财(?:猫|树|鱼|摆件|貔貅)/.test(q)) || /^(?:今[天日])?的?(?:方位|喜神|贵神)/.test(q)) {
+  if (own?.hits[0]?.id !== 'chuhuo' && (CAI.some((w) => q.includes(w)) && !/生日|诞|[招发]财(?:猫|树|鱼|摆件|貔貅)/.test(q)) || /^(?:今[天日])?的?(?:方位|喜神|贵神)/.test(q)) {
     const corner = /财位/.test(q); // 说的多半是家里哪个角（r17h-1）
     const fang = caiFang(iso(now.getFullYear(), now.getMonth() + 1, now.getDate()));
     const bet = BET.test(q); // 第十一轮 r28-6：买彩票、打牌不推占问
@@ -682,12 +689,14 @@ function search1(said: string, now: Date): EventSearch {
       more: corner ? [WENCHANG] : CALENDAR_ONLY || bet ? [] : [{ href: '#/tuisuan/xiaoliuren', label: '掐一课小六壬，看求财' }],
     };
   }
+  // 「农历二月订婚」问的是订婚那个月，不是问农历怎么换（两件都有的，先给事）
+  if (bare !== q && /农历|阴历|旧历/.test(q)) { const r = own ?? search1(bare, now); if (r.hits.length && !r.none) return r; }
   // 第三十三批 9.06：问黄历本身的（诸事不宜能不能出门、冲了怎么办、几部书听谁的……），答一句；话里还带着一件事的，那件事照列
   const c = commonAsk(q, now);
   if (c) return { hits: c.rest.length > 1 ? search0(c.rest, now).hits.slice(0, 2).map((h) => ({ id: h.id, label: h.label })) : [], none: c.say, ...(c.go ? { link: c.go } : {}) };
   // 第十一轮：不是要办的事，是想知道什么（犯太岁、风水、吃斋、占卜……）
   const asked = gone ? null : commonSearch(q, now) ?? askSearch(q, now);
-  if (asked) return { hits: (asked.hits ?? []).map((h) => ({ ...h, label: labelOf(h.id) })), none: asked.say, link: asked.go[0], ...(asked.go.length > 1 ? { more: asked.go.slice(1) } : {}), ...(asked.meet ? { meet: asked.meet } : {}), ...(asked.cal ? { extra: { cal: asked.cal } } : {}) };
+  if (asked && !(own && !INFO.test(bare))) return { hits: (asked.hits ?? []).map((h) => ({ ...h, label: labelOf(h.id) })), none: asked.say, link: asked.go[0], ...(asked.go.length > 1 ? { more: asked.go.slice(1) } : {}), ...(asked.meet ? { meet: asked.meet } : {}), ...(asked.cal ? { extra: { cal: asked.cal } } : {}) };
   // 只说了哪个月的，和「挑日子」一样，先请选一件事
   if (/^(?:20\d\d年)?(?:1[0-2]|[1-9])月份?(?:的?(?:好日子|日子|宜忌|黄历))?$|^(?:这个?|本|下个?)月(?:的?(?:好日子|日子|宜忌|黄历))?$/.test(q)) return search0('挑日子', now);
   // 问「该不该」的：先说黄历只管哪天办，再给那件事（N32-3）
@@ -699,10 +708,11 @@ function search1(said: string, now: Date): EventSearch {
     };
   }
   // 「今天能搬家吗」「哪天改卫生间好」：去掉日子、问法，剩下的正好是一件事的就当那件答；整句没对上的，也拿剩下的再认一回
-  const rest = gone ? q : core(q), left = rest.length > 1 && rest !== q;
+  const rest = gone ? q : core(bare), left = rest.length > 1 && rest !== q;
   if (left && plainIndex.has(rest)) return search1(rest, now);
   let r = search0(gone ? '过世' : q0, now);
   if (left && VAGUE.test(r.none ?? '')) { const s = search1(rest, now); if (!VAGUE.test(s.none ?? '')) r = s; }
+  if (own && !gone && own.hits[0] && (r.none || r.hits[0]?.id !== own.hits[0].id)) r = own;
   const top = r.hits[0];
   // 按小年、清明、冬至办的，写出公历哪天（r17h-2）
   if (top?.id === 'jizao' && !r.none) { const a = askSearch('小年', now)!; return { ...r, hits: [{ ...top, note: a.say }, ...r.hits.slice(1)], link: a.go[0] }; }
@@ -738,7 +748,18 @@ const events = () => (known ??= new Set([...EVENT_LIST.flatMap((e) => [e.label, 
 const HEAVY = /走了|不在了|没了|老了|离开|出走/;
 /** 三个字以内、没有人也没有动作的短词（桃木剑、腊八粥）：当成在查一个词。 */
 const SHORT = /^[^我你他她它别不没了去走跳离割救帮打活死伤怕累想要让被吗吧呢碰摸抱亲]{1,3}$/;
+/** 说到别人、说到走和最后的（「他出差几天 我哪天搬走才来得及」）：换说法、剪掉时间会把要紧的那半句弄没，照原话判。 */
+const TOLD = /[他她它]|不在|出差|[来赶]得及|瞒|偷|悄|躲(?![开过])|逃|离|走(?!亲)|最后(?!一?[天周个])|不[到了]|结束|再也|没人|告别|一个人|安静/;
 export function sure(q0: string): boolean {
+  if (sure0(q0)) return true;
+  if (TOLD.test(toJian(q0))) return false;
+  const bare = bareOf(q0, nowClock().day), said = plainSay(bare), s = said?.[1] ?? bare;
+  if (s === q0 || s.length < 2 || ownFuneral(q0) || !sure0(s)) return false;
+  if (said) return true;
+  const r = search0(s, new Date(`${nowClock().day}T12:00:00`)); // 剩下的得真是一件认得的事
+  return !r.none && r.hits.length > 0;
+}
+function sure0(q0: string): boolean {
   const q = toJian(q0.trim()).toLowerCase();
   if (ownFuneral(q)) return false;
   named ??= new Set([...EVENT_LIST.map((e) => e.label), ...ALIAS.flatMap((a) => a.words)].map((w) => toJian(w).toLowerCase()));
@@ -748,6 +769,13 @@ export function sure(q0: string): boolean {
 export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */
 const TERM = /^(?:[今明][年天日]|本周|每[天日]|我的)?(?:[犯冲值安拜]?太岁|流年|本命年|运势|运程|年运|生肖|属相|宿曜|神诞|吃斋|初一|十五|黄道吉日|黄道日|黑道日|月忌|冲煞|诸事不宜|财位|财神|喜神|胎神|罗盘|坐向|五行|八字|合婚|起名|取名|节气|立春|农历|阴历|公历|吉时|时辰|宜忌|黄历|端午节?|中秋节?|重阳节?|七夕|情人节|圣诞节?|元旦|国庆节?)$/;
+/** 问讲究、问怎么办的，照问答回；其余说得出是哪件事的，给那件事 */
+const INFO = /孕|预产|为什么|为啥|多久|讲究|注意|怎么|什么(?!时候)|准备|多少|禁忌|规矩|习俗|风俗/;
+/** 拿掉要避开的那半句和他说的那几天，剩下的才是事；拿完没剩什么的照原话 */
+const bareOf = (q: string, today: string): string => {
+  const { rest, off } = splitOff(q, today), sp = askSpan(rest, today)?.say, b = (sp && rest.includes(sp) ? rest.replace(sp, '') : off ? rest : q).replace(/^(?:的|，|、|里|在|再|去)+/, '');
+  return b.length > 1 ? b : q;
+};
 /** 去掉哪天、能不能、好不好这些问法，剩下要办的事 */
 const core = (q: string) => q.replace(/[？?！!。，,\s]/g, '')
   .replace(/([出远旅送]行)[吗么不]$/, '$1') // 「能出行吗」去掉的是「吗」，不是「行吗」
@@ -858,5 +886,5 @@ function search0(q0: string, now: Date): EventSearch {
     ? { hits: near, none: `「${raw}」可能是下面这几件，点开看看；都不是的话，也可以在下面分组里找。` }
     // 第十一轮 r28-9、r40-13：不说冷话，给几个能去的地方；第十四轮 N18-2：按说的是哪一类给最近的一件
     // 哪一类都不是的，老实说没有（r17i-5、r21i-4：搜「公寓」「删微信」硬给了出行、签约）
-    : ((g) => ({ hits: g ? [{ id: g[1], label: label(g[1]) }] : [], link: today, more: [LUCK, { href: '#/tuisuan', label: '起名、合婚、书桌方位这些，到推算里挑' }], none: `「${raw}」还没有单独的一条，${g ? `最近的是「${label(g[1])}」` : '不用挑日子，照自己的安排来就好'}。想知道今天顺不顺，看下面几处。` }))(CLOSEST.find(([re]) => re.test(q)));
+    : ((g) => ({ hits: g.map((id) => ({ id, label: label(id) })), link: today, more: [LUCK, { href: '#/tuisuan', label: '起名、合婚、书桌方位这些，到推算里挑' }], none: `「${raw}」还没有单独的一条，${g.length ? `最近的是${g.map((id) => `「${label(id)}」`).join('')}` : '不用挑日子，照自己的安排来就好'}。想知道今天顺不顺，看下面几处。` }))([...new Set(CLOSEST.filter(([re]) => re.test(q)).map(([, id]) => id))].slice(0, 3)) /* 几类都沾的都摆出来，让人自己点 */;
 }
