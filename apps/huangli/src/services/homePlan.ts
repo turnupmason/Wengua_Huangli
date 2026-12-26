@@ -5,7 +5,7 @@ import { doneWord, ANNIV, ASK_DAYS, asks, askSay, chainOf, cutDid, giftHash, isO
 import { nianLocal, nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
 import { aheadOf, eveHome, nextCall, type Call, type CallFor } from '../domain/callHome';
-import { leftSay } from '../domain/countdown';
+import { forShop, leftSay, shopOf } from '../domain/countdown';
 import { amLocal, NO_HOUR } from '../domain/decisive';
 import { goSay, tripLine } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
@@ -145,7 +145,7 @@ export function nextSang(today: string): { name: string; date: string } | undefi
 export const nextSangSay = (today: string) => { const x = nextSang(today); return x ? `下一个要记的是${x.name}，${dayOf(x.date, today)}（${weekOf(x.date)}）` : ''; };
 
 /** 定好的日子后面跟着的、算得出哪天的几件里要提醒的：回门、车险。周年由家里的日子记，做七、宝宝另有。自己改过哪天的照改的，去掉的不给（N02-13）。 */
-interface Follows { name: string; date: string; lead: number; note: string; /** 前一晚写今晚备什么 */ eve?: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; /** 日子是估的：提前三天那条末尾、前一晚头一句（FIT） */ tail?: string; ask?: string; /** 那天首页大字说的（homeSay.ts） */ step?: Step; /** 装修那条线上的 */ reno?: true; key: string; of: string }
+interface Follows { name: string; date: string; lead: number; note: string; /** 前一晚写今晚备什么 */ eve?: string; /** 日子是估的，怎么估的：单说一件时跟在后面，一串列出来时只说一次 */ guess?: string; /** 日子是估的：提前三天那条末尾、前一晚头一句（FIT） */ tail?: string; ask?: string; /** 那天首页大字说的（homeSay.ts） */ step?: Step; /** 装修那条线上的 */ reno?: true; /** 只写在首页、「我的」，不响 */ quiet?: true; key: string; of: string }
 /** 装修四步各说各的，二十天里没有一句一样；做什么、要看什么在 reno.ts。tip：那天首页大字后半句；tail：提前三天那条的末尾，没有的说怎么估的；ask、eve：前一晚，先问一声、今晚备什么。 */
 const FIT: Record<string, { tip: string; tail?: string; ask: string; eve: string }> = {
   水电验收: { tip: '封墙前把管线拍下来', ask: '跟工长对一下，不对就改日子。', eve: '手机今晚充好电，拍管线要用。' },
@@ -163,12 +163,30 @@ function follows(x: Coming): Follows[] {
   const own = readFollow();
   return followsOf(x).flatMap((f) => { const key = `${f.name}|${x.date}`, v = own[key]; return v === 'x' ? [] : [{ ...f, key, of: x.name, ...(v ? { date: v } : {}) }]; });
 }
+/** 写了店名的签约、装修、开业，同一家收成一块（「我的」，34i-1）；缺的那步带着店名去挑。店开了就散开，签完、装着还没挑开业的留四个月。 */
+export interface ShopRow { shop: string; steps: { step: string; xs: Coming[]; go: string }[] }
+export function shopRows(today: string): ShopRow[] {
+  const all = comingDates('').filter((x) => !x.guest && answerOf(x) !== 'moved');
+  return [...new Set(all.map((x) => shopOf(x.name)))].filter(Boolean).map((shop) => {
+    const of = (re: RegExp) => all.filter((x) => x.name.startsWith(shop) && re.test(x.name.slice(shop.length))); // 只写「旺角」的，有了旺角开业，旺角签约也认得出
+    const sign = of(/^签(约|合同|租约)$/), fit = of(/^装修$/), open = of(/^开[业张店]$/);
+    const go = (e: EventId, from = '') => forShop(`#/pick?e=${e}&m=${(from > today ? from : today).slice(0, 7)}${from > today ? `&af=${from}` : ''}`, shop);
+    const on = [...sign, ...fit, ...open].map((x) => x.date).sort();
+    return { shop, live: open.length ? on.some((d) => d >= today) : on.at(-1)! >= plus(today, -120), first: on.find((d) => d >= today) ?? '9', steps: [
+      { step: '签约', xs: sign, go: go('qiyue') }, { step: '装修', xs: fit, go: go('zhuangxiu', sign.at(-1)?.date) },
+      { step: '开业', xs: open, go: (fit.length ? renoLine(fit.at(-1)!).at(-1)!.hash : undefined) ?? go('kaiye', sign.at(-1)?.date) }] };
+  }).filter((x) => x.live).sort((a, b) => a.first.localeCompare(b.first));
+}
 /** 往后还没到的那几件：「我的」列出来，能改能删；我们家的一年也有。 */
 export const followRows = (today: string): Follows[] => past(today, 400).flatMap(follows).filter((x) => x.date >= today).sort((a, b) => a.date.localeCompare(b.date));
 function followsOf(x: Coming): Omit<Follows, 'key' | 'of'>[] {
   const c = chainOf(x.name, x.event);
   if (c === 'wed') return stepsOf(c, x.date, x.date).filter((s) => s.name === '回门').map((s) => ({ name: s.name, date: s.date!, lead: 1, note: s.note! }));
   if (c === 'car') return stepsOf(c, x.date, x.date, { name: x.name }).filter((s) => s.name === '车险续保').map((s) => ({ name: s.name, date: s.date!, lead: 14, note: '多是一年一续，看一眼保单上写的是哪天到期。', eve: '还没续的，今晚就办；新保单收好。' }));
+  // 开了业的：一周、一个月各对一次账。只在首页、「我的」里写，手机不多响（quiet）
+  if (c === 'open' && !x.guest && x.date <= nowClock().day) return [
+    { name: `${x.name}一周`, date: plus(x.date, 7), lead: 3, quiet: true, note: '头一周的进账和开销对一遍，哪天客多、哪样好卖，记下来。' },
+    { name: `${x.name}一个月`, date: plus(x.date, 30), lead: 3, quiet: true, note: '头一个月的账对一遍：房租、工钱、货款各多少，剩下的够不够下个月周转。' }];
   return [];
 }
 /** 往回 n 天到往后定好的，去掉改期的。 */
@@ -398,7 +416,7 @@ export function moreNotices(r: RemindSet, today: string, days: DigestDay[]): (No
     for (const [at, x] of ms) out.push({ rank: 1, at: `${at}T10:00`, title: `${x.who.join('、')}满${x.n}个月了`, body: '翻一下接种本，这个月有针要打的先约好；没有的，量量身高体重，写在本子上。', hash: `${FAMILY_HASH}?d=${x.to}` /* 落在「宝宝的日子」那张卡 */ });
   }
   // 提前几天说一次，前一晚 8 点一定再说一次（N24g-7）；点开落在「我的」那一行，日子不对就地改
-  if (r.picked) for (const f of followRows(today)) {
+  if (r.picked) for (const f of followRows(today)) if (!f.quiet) {
     const hash = `#/wode?d=${f.date}`, eve = f.lead > 1;
     if (eve) out.push({ rank: 1, at: `${plus(f.date, -f.lead)}T10:00`, title: leftSay(f.name, f.lead, true), body: `${dayOf(f.date, plus(f.date, -f.lead))}。${f.note}${f.tail || f.guess || ''}`, hash });
     out.push({ rank: eve ? 1 : 0, at: `${plus(f.date, -1)}T20:00`, ...(f.guess ? { title: `按估的日子，明天该${f.step!.do}了`, body: `${f.ask}${f.eve}` } : { title: leftSay(f.name, 1), body: `${mdOf(f.date)}。${f.eve ?? f.note}` }), hash });

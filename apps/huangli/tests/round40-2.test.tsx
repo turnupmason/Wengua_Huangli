@@ -139,7 +139,7 @@ describe('定日子能写名字（p34h-1、N23）', () => {
     await face('#/pick?e=kaiye&m=2027-01&d=2027-01-11', { act: run(type(shop, '旺角店'), tap(/^就定这天$/), (c) => { fireEvent.click(c.querySelector('[data-date="2027-01-29"]')!); }, until((c) => /1月29日（周五），开业/.test(c.querySelector('.pick-now-row')?.textContent ?? '') && c.querySelector<HTMLInputElement>(shop)?.value === ''), type(shop, '沙田店'), tap(/^再加一天$/), () => { got = comingDates('').map((x) => [x.date, x.name, calledAs(x.event!, x.date)]); }) });
     expect(got).toEqual([['2027-01-11', '旺角店开业', '旺角店开业'], ['2027-01-29', '沙田店开业', '沙田店开业']]);
     const ls = { 'huangli.picked.v1': { kaiye: ['2027-01-11', '2027-01-29'] }, 'huangli.picked.info.v1': { 'kaiye|2027-01-11': { n: '旺角店开业', a: '2026-12-24' }, 'kaiye|2027-01-29': { n: '沙田店开业', a: '2026-12-24' } } };
-    expect(await face('#/wode', { ls })).toMatch(/旺角店开业[\s\S]*沙田店开业/);
+    expect(await face('#/wode', { ls })).toMatch(/旺角店\n签约[\s\S]*沙田店\n签约/); // 一家店一块（34i-1）
     expect(await face('#/today', { ls })).toMatch(/旺角店开业还有 18 天/);
   });
   it('别的事定好以后点「改名字」；领证、返程这类不给改', async () => {

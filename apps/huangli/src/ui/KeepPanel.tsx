@@ -45,7 +45,7 @@ const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map
 /** App 里名字不变：再存一回，「文件」里问要不要替换，一点就盖掉旧的（N37）。取消了的不算存过。 */
 export const saveAll = async () => { const ok = await saveFile(exportAll(), hasNativeBridge() ? '黄历资料.json' : `黄历资料-${ymd(new Date())}.json`); if (ok) markSaved(); return ok; };
 /** 换手机的：存完那份以后又在旧手机上记的，不能说成「没有新添的」（N37f-1：外婆的忌日没带过来，到日子不响）。 */
-const OLD_PHONE = '那天以后在旧手机上记的不在里面；旧手机还在，就在那边再存一份，拿新的那份来放。';
+const OLD_PHONE = '那天以后在旧的那台上记的不在里面；旧的那台还在，就在那边再存一份，拿新的那份来放。';
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [found, setFound] = useState<KeepFile | null>(null);

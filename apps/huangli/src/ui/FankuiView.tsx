@@ -54,7 +54,7 @@ export function FankuiView({ from }: { from: string }) {
           {msg && <p role="status">{tidy(msg)}</p>}
         </div>
       </section>
-      <p><small>寄到 <a href={`mailto:${MAIL}`}>{MAIL}</a>。<br />{tidy('这些字不经过我们的服务器，只从你自己的邮箱寄出。')}</small></p>
+      <p><small>寄到 <a href={`mailto:${MAIL}`}>{MAIL}</a>。<br />{tidy('这些字不经过我们的服务器，只从你自己的邮箱寄出。')}<br />{tidy('问卦•黄历由 Wengua Labs LLC 制作。')}</small></p>
     </div>
   );
 }

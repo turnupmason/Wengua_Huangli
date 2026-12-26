@@ -147,7 +147,7 @@ describe('自家开店的店名（34h-1）', () => {
   it('定稿后倒数、「我的」写「旺角店开业」，和选日子里自己写店名同一个叫法；同一天两处定的只列一次', async () => {
     let kept = '', names: string[] = [], called = '', ls: Record<string, unknown> = {};
     await open(shop(), '开店定稿', ...FIN, async () => { kept = localStorage.getItem('huangli.kept.v1') ?? ''; const m = await import('../src/services/picked'); names = m.comingDates('').map((x) => x.name); localStorage.setItem('huangli.picked.v1', JSON.stringify({ kaiye: '2027-01-23' })); called = m.calledAs('kaiye', '2027-01-23'); names.push('|', ...m.comingDates('').map((x) => x.name)); ls = { 'huangli.kept.v1': JSON.parse(kept) }; });
-    expect(names).toEqual(['签约', '旺角店开业', '|', '签约', '旺角店开业']);
+    expect(names).toEqual(['旺角店签约', '旺角店开业', '|', '旺角店签约', '旺角店开业']); // 同一张单子是同一家店（34i-1）
     expect(called).toBe('旺角店开业');
     expect(flat((await see('#/today', { member: true, ls: { 'huangli.kept.v1': { x: (Object.values(ls['huangli.kept.v1'] as object)[0] as { shop?: string }[]).filter((k) => k.shop) } }, tag: '首页' })).el)).toMatch(/旺角店开业/);
     expect(flat((await see('#/wode', { member: true, ls, tag: '我的' })).el)).toMatch(/旺角店开业/);

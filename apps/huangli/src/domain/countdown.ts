@@ -23,6 +23,15 @@ export const nameWith = (event: EventId, base: string, what: string): string => 
 };
 /** 改名字时，那一格里放回他写的几个字。 */
 export const whatIn = (name: string, base: string): string => (name === base ? '' : name.endsWith(base) ? name.slice(0, -base.length) : name);
+/**
+ * 名字里写的是哪家店：旺角店签约、旺角店装修、旺角店开业 → 旺角店；没写的、认不出是店的（爸妈家装修、和平酒店签约）给空。
+ * shortcut: 签约、装修只认带「店、铺、馆」的店名，别的叫法（「旺角」）要等有了旺角开业才收成一块（shopRows）；常有人这样写时把店名另存一格。
+ */
+export const shopOf = (name: string): string => { const [, w = '', what = ''] = /^(.+?)(签约|签合同|签租约|装修|开业|开张|开店)$/.exec(name) ?? []; return /^(重新|再次?|二次|正式|试|新)$/.test(w) || !(/^开/.test(what) || (/店|铺|馆/.test(w) && !/酒店|宾馆|婚|殡|4s/i.test(w))) ? '' : w; };
+/** 两件都写了店名、又不是同一家的，不拿这一件顶那一件。 */
+export const sameShop = (a: string, b: string): boolean => { const x = shopOf(a), y = shopOf(b); return !x || !y || x === y; };
+/** 替这家店去挑：店名写在网址里，选日子那页先填好（ui/PickView.tsx）。 */
+export const forShop = (hash: string, shop: string): string => (shop ? `${hash}&dian=${encodeURIComponent(shop)}` : hash);
 /** 这几样的名字别处要认（换下一步、问一声），不给改。 */
 export const FIXED_NAME = /^(领证|婚礼|返程|出车|辞职|放假收工|年后开工|过大礼|下聘|送聘礼|彩礼|纳采|回门)$|^(过户|上牌)/;
 /** 要早办的几件（nextThing.ts Prep.far）提前多少天说一次（30 天验收 r19-2：碑要先定石料、碑文，提前一天才说就晚了）。 */

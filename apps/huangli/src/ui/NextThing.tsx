@@ -9,7 +9,7 @@ import { nowClock, type EventId } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { goAnyway, shareBase } from '../domain/calendarShare';
 import { calNow, type CalBack } from '../domain/calLink';
-import { leftSay } from '../domain/countdown';
+import { forShop, leftSay, sameShop, shopOf } from '../domain/countdown';
 import { errandOf, shown } from '../domain/errand';
 import { amLocal } from '../domain/decisive';
 import { dayFrom, dayOf, mdOf, occurrences, plus, weekOf } from '../domain/familyDays';
@@ -114,10 +114,11 @@ function leftSteps(name: string, date: string, today: string, chain: Chain, noWe
   const coming = comingDates(today);
   const wedding = chain === 'cert' || chain === 'engage' ? coming.find((x) => x.name === '婚礼')?.date : chain === 'bed' ? coming.find((x) => x.event === 'jiaqu' && x.name !== '领证')?.date : undefined;
   // 办过的不再叫人「去挑」（N27-2）
-  const gone = doneDates(today), did = gone.filter((x) => (x.date >= date || (chain === 'deal' && x.event === 'banjia' && daysTo(today, x.date) <= 60)) && x.name !== '领证').map((x) => x.event);
+  const gone = doneDates(today), did = gone.filter((x) => (x.date >= date || (chain === 'deal' && x.event === 'banjia' && daysTo(today, x.date) <= 60)) && x.name !== '领证' && sameShop(name, x.name)).map((x) => x.event);
   // 和朋友约顿饭，不算请过暖房
-  const fits = (s: { name: string; e?: EventId }, x: { name: string; event?: EventId }) => x.event === s.e && x.name !== '领证' && (!twin(s) || s.name.startsWith(x.name)) && !(s.name === '暖房' && isSmall(x));
-  const xs = stepsAhead(stepsOf(chain, date, today, { wedding, death: chain === 'sang' ? deathDay() : undefined, name, noWed, moved: did.includes('banjia') || coming.some((x) => x.event === 'banjia'), shop: chain === 'deal' && !/房|车/.test(name) && ((s) => !!s.sets[s.cur]?.places?.some((p) => p.shop))(loadStore()) }), today).filter((s) => !s.e || !(twin(s) || s.name === '暖房' ? gone.some((x) => fits(s, x) && (twin(s) || x.date >= date)) : did.includes(s.e))).map((s) => ({ ...s, date: s.date ?? (s.e && coming.find((x) => fits(s, x))?.date) }));
+  const dian = shopOf(name), shopStep = (e?: string) => !!dian && /^(zhuangxiu|kaiye)$/.test(e ?? ''); // 这家店的下一步，不拿别家店的来顶
+  const fits = (s: { name: string; e?: EventId }, x: { name: string; event?: EventId }) => x.event === s.e && sameShop(name, x.name) && x.name !== '领证' && (!twin(s) || s.name.startsWith(x.name)) && !(s.name === '暖房' && isSmall(x));
+  const xs = stepsAhead(stepsOf(chain, date, today, { wedding, death: chain === 'sang' ? deathDay() : undefined, name, noWed, moved: did.includes('banjia') || coming.some((x) => x.event === 'banjia'), shop: chain === 'deal' && !/房|车/.test(name) && (!!dian || ((s) => !!s.sets[s.cur]?.places?.some((p) => p.shop))(loadStore())) }), today).filter((s) => !s.e || !(twin(s) || s.name === '暖房' ? gone.some((x) => fits(s, x) && (twin(s) || x.date >= date)) : did.includes(s.e))).map((s) => ({ ...s, ...(s.hash && shopStep(s.e) ? { hash: forShop(s.hash, dian) } : {}), date: s.date ?? (s.e && coming.find((x) => fits(s, x))?.date) }));
   // 知道他哪年生的，书桌放哪边直接写，不叫他自己去算（r17h-3）
   const desk = chain === 'bed' && !wedding ? deskFang(today) : '';
   return { wedding, xs: desk ? [{ name: `书桌放${desk}那一边`, when: '有空就能挪', hash: '#/tuisuan/wenchang?desk=1', note: '照你的出生年看的，坐着学习、办公都用得上。' } as (typeof xs)[number], ...xs] : xs };

@@ -446,7 +446,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 
 
 .app .pick-now-row + .pick-cal-slot { margin-top: 10px; }
-.app .pick-cal-slot.is-minor :is(.add-cal > button, .share-go, button) { border: 0; padding: 0 8px; color: var(--mo-2); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.app .pick-cal-slot.is-minor :is(.add-cal > button, .share-go, button) { border: 0; padding: 0; color: var(--mo-2); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 
 /* —— 第十轮 F2 —— */
 /* 凶、大凶直接写字（第十一轮 r02-6、r40-9：浅红点、✕ 看不懂，深色里看不清）；丧事用墨色；「没吉时」＝平但白天没有能用的时辰（p16-3） */

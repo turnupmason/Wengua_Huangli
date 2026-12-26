@@ -3,6 +3,7 @@
  * 日子按工期估：过年停工不算天数，自己定好的几件不动、别的让开它，哪步改了日子后面跟着挪。
  */
 import { nianOff, type EventId } from '../domain/almanacShared';
+import { forShop, sameShop, shopOf } from '../domain/countdown';
 import { gap, plus } from '../domain/familyDays';
 import { nextSpring } from '../domain/nearBest';
 import { putFollow, readFollow } from './follow';
@@ -43,9 +44,9 @@ export interface RenoStep {
 export const renoShop = (name: string): boolean => { const s = loadStore(), j = s.sets[s.cur] ?? {}; return /店|铺|办公|公司/.test(name) || !!j.places?.find((p) => p.name === placeFrom(readPlace(), j, 'zhuangxiu'))?.shop; };
 
 function plan(x: { name: string; date: string }): { steps: RenoStep[]; end: string } {
-  const n = workDays(), shop = renoShop(x.name), own = readFollow(), D = (d: string) => workGap(d, x.date);
+  const n = workDays(), shop = renoShop(x.name), dian = shopOf(x.name), own = readFollow(), D = (d: string) => workGap(d, x.date);
   // 刚开工就换的入户门、先搬出去住的，不是这条线后头的那几件
-  const pick = (e: EventId) => comingDates(x.date).find((v) => v.event === e && answerOf(v) !== 'moved' && D(v.date) >= 0.25 * n);
+  const pick = (e: EventId) => comingDates(x.date).find((v) => v.event === e && sameShop(x.name, v.name) && answerOf(v) !== 'moved' && D(v.date) >= 0.25 * n);
   const door = pick('anmen'), stove = shop ? undefined : pick('anzao'), move = pick(shop ? 'kaiye' : 'banjia');
   const mid = [door, stove].flatMap((v) => (v ? [D(v.date)] : []));
   // 自己定得早的，前面几步按比例往前收
@@ -63,7 +64,8 @@ function plan(x: { name: string; date: string }): { steps: RenoStep[]; end: stri
   const clean = site.find((s) => s.name === STEPS[3][0]), before = site.filter((s) => s !== clean && !s.done).at(-1)?.date ?? '';
   // 搬家（开业）自己定得比估的早：前面几步已经跟着往前收了，「弄完」也以定的那天为准——不然选日子把那天以前的日子都当「还轮不到」，连定好的那天都不标等级
   const end = ((e) => (move && move.date < e ? move.date : e))(addWork(x.date, Math.max(n + slip, clean ? D(clean.date) + 3 : 0)));
-  const other = (name: string, e: EventId, v: Coming | undefined, at: string, wall: string): RenoStep => (v ? { name, date: v.date, hash: v.hash, set: true, ...(wall >= v.date ? { late: true as const, hash: go(e, wall) } : {}) } : { name, date: at, hash: go(e, at) });
+  const to = (e: EventId, from: string) => (e === 'kaiye' ? forShop(go(e, from), dian) : go(e, from));
+  const other = (name: string, e: EventId, v: Coming | undefined, at: string, wall: string): RenoStep => (v ? { name, date: v.date, hash: v.hash, set: true, ...(wall >= v.date ? { late: true as const, hash: to(e, wall) } : {}) } : { name, date: at, hash: to(e, at) });
   const mid1 = other('装门', 'anmen', door, addWork(x.date, Math.round(Math.max(0.75 * k3 * n, 0) + slip)), before);
   const mid2 = shop ? [] : [other('安灶', 'anzao', stove, addWork(x.date, Math.round(Math.max(0.85 * k * n, ...(door ? [D(door.date) + 1] : [])) + slip)), before)];
   return { steps: [...site.filter((s) => s !== clean), ...[mid1, ...mid2].sort((a, b) => a.date.localeCompare(b.date)), ...(clean ? [clean] : []), other(go2, shop ? 'kaiye' : 'banjia', move, end, clean && !clean.done ? clean.date : before)], end };
