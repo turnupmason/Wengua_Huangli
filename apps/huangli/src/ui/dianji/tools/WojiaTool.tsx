@@ -4,7 +4,7 @@
  * 免费：这个月、下个月、每格的依据天天看；再往后的月份给会员。
  */
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { tidy, tidyUser, withGo, Zw } from '../../tidy';
+import { tidy, tidyUser, withGo, Zw, toldAs } from '../../tidy';
 import { openAccount } from '../../AccountFrame';
 import { Direction } from '../../JiaParts';
 import { BirthInput } from '../../BirthInput';
@@ -261,7 +261,7 @@ export default function WojiaTool() {
           <div className="dj-share no-print">
             <button type="button" onClick={() => void (card.now ? card.now.shareWojia(w, shan, year) : card.get().then((c) => c.shareWojia(w, shan, year)).catch(() => setCopied(noNet())))}>分享图片</button>
             <button type="button" onClick={async () => setCopied(await (card.now ? copyWords(card.now.wojiaText(w, shan, span(w, year))) : card.get().then((c) => copyWords(c.wojiaText(w, shan, span(w, year)))).catch(noNet)))}>复制文字</button>
-            {copied && <span role="status">{copied}</span>}
+            {copied && <span role={toldAs(copied)}>{copied}</span>}
           </div>
         </div>
       )}

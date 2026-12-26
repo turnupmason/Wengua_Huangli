@@ -36,7 +36,6 @@ export function monthWho(j: Pick<AlmanacJudgedData, 'zonghe'>): string {
   const who = /对(公婆|新娘的父母)不利/.exec(w ?? '')?.[1];
   return w ? `它的行嫁月表说${monthSpan(w).replace(/，降一等$/, '')}${who ? `，${who === '公婆' ? '公婆' : '父母'}已不在的不用避` : ''}。${hunLax(w)}，不讲究的照常办。` : '';
 }
-const words = (n: number) => '零一两三四五六七八九'[n] ?? String(n);
 
 /** 平、凶、大凶的第一句理由；没有升降、又说不出更多的给空（照旧用几部书那一句）。 */
 export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
@@ -52,7 +51,7 @@ export function leadReason(j: AlmanacJudgedData, o: Opts = {}): string {
     // 只按几部书定的「平」：3 比 1 本来过半，差在有书说不宜
     if (t.final !== '平' || !n || ups.length) return '';
     const books = [...new Set(z.no.map((b) => slotBook(z, b)))].join('');
-    return `${y > n ? `${words(y)}部书说可以，但` : ''}${books === '《玉匣记》' && j.ji.every((x) => x.includes('不在《')) ? '《玉匣记》的吉日名单里没有这天' /* 名单里有、被某一条否掉的（第十轮回归 N2，1/11 开业）说「说不宜」，免得和下面「本在名单里」打架 */ : `${books}说不宜`}，所以只算「平」`;
+    return `${y > n ? `${y} 部书说可以，但` : ''}${books === '《玉匣记》' && j.ji.every((x) => x.includes('不在《')) ? '《玉匣记》的吉日名单里没有这天' /* 名单里有、被某一条否掉的（第十轮回归 N2，1/11 开业）说「说不宜」，免得和下面「本在名单里」打架 */ : `${books}说不宜`}，所以只算「平」`;
   }
   // 说「这天」时由调用处接「不宜办：」「可考虑：」
   const wg = wgFirst(j);
@@ -74,7 +73,7 @@ export function rowWhy(j: AlmanacJudgedData, o: Opts = {}): string {
   const no = z.no.length ? `${[...new Set(z.no.map((b) => slotBook(z, b)))].join('')}说不宜` : downWhy(z, { ...o, ji: j.ji });
   const short = (x: string) => x.replace(/^另有 (\d+) 条旧书讲究说这天不宜/, '有 $1 条旧讲究说这天不太好').replace(/^这天(逢|是|有|的)?/, '').replace(/（[^）]*）/g, '').replace(/，?古书说(能化解不吉|吉利?)|，能化解不吉/, '').replace(/。$/, '');
   // r31-1、r40-7：推荐的日子不先说坏处——没有别的好处可说的，先说几部书说可以
-  return (o.cert ? noInlaw : String)(softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${words(z.yes.length)}部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；')));
+  return (o.cert ? noInlaw : String)(softMonth([good ? `好在${short(good)}` : no && isGood(j) && z.yes.length > z.no.length ? `${z.yes.length} 部书说可以` : '', no && `差在${short(no).replace(/，(古书说.*|所以差一些)$/, '')}`].filter(Boolean).join('；')));
 }
 
 /** 填了生日以后这天的等级变了，一句说清从什么变成什么、为什么（D-0042 r10-6、r16-9）。只有「小不利」的写明是低了一级，免得「小不利」和「凶」对不上；看病不写「凶」。 */

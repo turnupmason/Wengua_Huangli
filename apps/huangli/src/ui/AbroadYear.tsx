@@ -10,7 +10,7 @@ import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { CallCal } from './CallCal';
 import { copyWords } from './dianji/toolShare';
 import { RemindMe } from './NextThing';
-import { tidy, tidyWords, withGo } from './tidy';
+import { tidy, tidyWords, withGo, toldAs } from './tidy';
 import './next.css';
 import './abroad.css';
 
@@ -75,7 +75,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
       {after.length > 0 && <><h4 aria-level={3}>{tidy(far ? '整张单子' : items[at + 1]?.on >= y.items.find((i) => i.key === '小年')!.on ? '往后几件' : '往后每周一件')}</h4>{rows(after)}</>}
       {did.length > 0 && <Fold label={`做好的 ${did.length} 件`}><ul className="home-rows abroad-done">{did.map((i) => <li key={i.key}><s>{tidy(i.title)}</s>{!i.auto && <button type="button" onClick={() => undo(i)} aria-label={`撤回：${i.title}`}>撤回</button>}</li>)}</ul></Fold>}
       <div className="home-acts"><button type="button" onClick={() => void send()}>发给一起过年的人</button></div>
-      {msg && <p role="status">{tidy(msg)}</p>}
+      {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
       <p className="abroad-off"><button type="button" className="dj-inline" onClick={() => put('off', 'x')}>{solo ? '今年回家过，不用这张' : '今年回去过，不用这张'}</button></p>
     </section>
   );

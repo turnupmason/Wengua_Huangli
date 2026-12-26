@@ -52,5 +52,5 @@ export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<
     return [e, d, d && gap(d, eve) < 6 ? await aheadOf(e, plus(eve, 6)) : ''] as const; // 「年后最近的是 2月6日」就是大年初一，多半走不开（099-3）
   }));
   const of = (i: 1 | 2) => Object.fromEntries(after.flatMap((x) => (x[i] ? [[x[0], x[i]]] : [])));
-  return { after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
+  return { after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `今天还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
 };

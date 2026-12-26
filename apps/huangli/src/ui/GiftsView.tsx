@@ -46,7 +46,7 @@ export function GiftsView() {
           <label><span>什么事</span><select value={what} onChange={(e) => setWhat(e.target.value)}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
           <label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>
-          {msg && <p role="status">{tidyUser(msg)}</p>}
+          {msg && <p role={/^记下/.test(msg) ? 'status' : 'alert'}>{tidyUser(msg)}</p>}
         </div>
       </section>}
       {rows.length > 0 && <section className="home-days is-card">
