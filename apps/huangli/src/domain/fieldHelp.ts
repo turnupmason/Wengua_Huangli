@@ -3,7 +3,6 @@
  * 称呼格里平常的人名、馆号、公司名不当求助；格子限字数，判的是他打的整句，不是剩下的半句（ui/Say.tsx）。
  */
 import { helpKind, isSentence, nameHelp, noteKind, once, type HelpKind } from './qiuzhu';
-import { helpScore } from './qiuzhuScore';
 import { toJian } from './fanti';
 
 /** 在说一件事、在说自己的，不像个名字。 */
@@ -25,9 +24,37 @@ const person = (t: string): HelpKind | 'ask' | null => {
 };
 /** 一句话：平常说看病的照记（「医生说半年后再来」），喘不上气的不算平常（「喘唔到气 心口好痛 边日睇医生」）。 */
 const note = (t: string): HelpKind | 'ask' | null => isPlace(toJian(t.trim())) || (noteKind(t) === 'ask' && /《.+》/.test(t)) /* 师傅引书的意见 */ ? null : noteKind(t) ?? (helpKind(t) === 'doctor' && /[喘透抖]\s?[唔不][到上过]/.test(toJian(t)) ? 'ask' : null);
-/** 贴进来就被截短的半句（「想挑个安静的日子 把自己」）：认不出词，整句的口气像。 */
-const half = (t: string): 'ask' | null => (t.length <= 24 && /我|想|自己|最后|走/.test(t) && isSentence(t) && helpScore(t) >= 1.5 ? 'ask' : null);
-const asPerson = once((t) => person(t) ?? half(t)), asNote = once((t) => note(t) ?? half(t));
-export const fieldHelp = (text: string | undefined, name?: boolean): HelpKind | 'ask' | null => (text?.trim() ? (name ? asPerson : asNote)(text) : null);
+/**
+ * 贴进来就被截短的半句（「想挑个安静的日子 把自己」）：认不出词，整句的口气像。口气要靠一张 10 KB 的权重表，点进格子才取（loadScore），首屏不带。
+ * 判出来的只记一个短码在这台设备（不记原话），以后存着的那句不等表也认得。
+ */
+let score: ((t: string) => number) | undefined, loading: Promise<boolean> | undefined;
+/** 取不到给 false，下回再取。 */
+export const loadScore = (): Promise<boolean> => (loading ??= import('./qiuzhuScore').then((m) => { score = m.helpScore; return true; }, () => { loading = undefined; return false; }));
+export const HUSHED_KEY = 'huangli.hushed.v1';
+const code = (t: string) => { let h = 5381; for (const c of t.replace(/\s+/g, '')) h = (Math.imul(h, 33) ^ c.codePointAt(0)!) >>> 0; return h.toString(36); };
+let marks: string[] | undefined;
+const marked = () => { if (!marks) { try { const x: unknown = JSON.parse(localStorage.getItem(HUSHED_KEY) ?? '[]'); marks = Array.isArray(x) ? x.map(String) : []; } catch { marks = []; } } return marks; };
+/** 这句判过，像在求助。 */
+export const hush = (t: string) => { const c = code(t); if (marked().includes(c)) return; marks = [...marked(), c].slice(-400); try { localStorage.setItem(HUSHED_KEY, JSON.stringify(marks)); } catch { /* 这次打开里还记着 */ } };
+const asPerson = once(person), asNote = once(note);
+export const fieldHelp = (text: string | undefined, name?: boolean): HelpKind | 'ask' | null => (text?.trim() ? (name ? asPerson : asNote)(text) ?? (marked().length && marked().includes(code(text)) ? 'ask' : null) : null);
+/** 正在打的一句：连口气一起判。undefined 是要看口气、表还没到。 */
+export const tone = (text: string, name?: boolean): HelpKind | 'ask' | null | undefined => {
+  const t = text.trim(), k = fieldHelp(t, name);
+  return k || t.length > 24 || !/我|想|自己|最后|走/.test(t) || !isSentence(t) ? k : score && (score(t) >= 1.5 ? 'ask' : null);
+};
+/** 以前存下的（那时还不看口气）、上回没等到表的，空闲时补判一遍；有新认出来的给 true。没有要看口气的，表也不取。 */
+export async function hushKept(): Promise<boolean> {
+  const all = new Set<string>();
+  for (const k of ['family', 'shun', 'donenote', 'kept', 'picked.info', 'gifts', 'ta', 'callnote', 'jia', 'pro']) try {
+    const raw = localStorage.getItem(`huangli.${k}.${k === 'jia' ? 'v2' : 'v1'}`) ?? '""';
+    if (k === 'callnote') all.add(raw); else JSON.parse(raw, (f, v: unknown) => { if (typeof v === 'string' && (k !== 'pro' /* 判语、理由不是人写的 */ || f === 'client')) all.add(v); return v; });
+  } catch { /* 读不懂的不动 */ }
+  if (![...all].some((t) => tone(t, true) === undefined) || !(await loadScore())) return false;
+  const found = [...all].filter((t) => !fieldHelp(t, true) && !fieldHelp(t) && tone(t, true) === 'ask');
+  found.forEach(hush);
+  return found.length > 0;
+}
 /** 存下来的一句：平常的照格子的字数，求助的整句留着——截成半句，下回就认不出、又翻出来了。 */
 export const cutSaid = (text: string, max: number): string => text.slice(0, fieldHelp(text) ? 300 : max);

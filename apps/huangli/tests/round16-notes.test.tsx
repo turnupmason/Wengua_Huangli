@@ -42,7 +42,7 @@ describe('「别的」记还没到的日子（N38）', () => {
     const r = render(<FamilyDays />);
     const tap = (t: string) => fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent!.replace(/[\u2060\s]/g, '') === t.replace(/\s/g, ''))!);
     tap('＋记一个日子'); tap('别的');
-    fireEvent.change(r.container.querySelector('input[maxlength="12"]')!, { target: { value: '车险到期' } });
+    fireEvent.change(r.container.querySelector('input[maxlength="300"]')!, { target: { value: '车险到期' } });
     fireEvent.change(r.container.querySelector('input[type="date"]')!, { target: { value: at } });
     expect(r.container.querySelector('[aria-label="提前几天说"] [aria-pressed="true"]')!.textContent).toBe('14 天');
     tap('30 天'); tap('记下');

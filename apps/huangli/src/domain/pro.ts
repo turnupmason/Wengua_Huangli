@@ -24,8 +24,8 @@ import { manyueDay,  partnerLabel, toBeijing } from '../services/jia';
 import { zhengOf } from './leafExplain';
 import { BIZ_EV } from './share';
 import { shareYear, yearSlow } from './calendarShare';
-import { type KeTypeId, isShop, isZhai, type Shan, type KeItemDef, KE_TYPES, type ItemChoice, type FinalItem, type FinalVersion, type Commission, md, plusDays, fixTimes, ymOk, dayOk, readCommissions, writeCommissions, loadCommissions, orderTitle, bySoon, soonSay, isStr, type Loose, obj, realDay, isBlank } from './proBase';
-export { type KeTypeId, isShop, isZhai, type Shan, type KeItemDef, type KeTypeDef, KE_TYPES, OPTIONAL, NEW_TYPES, type ItemChoice, type FinalItem, type FinalVersion, type Commission, newCommission, plusDays, fixTimes, fixDays, loadCommissions, orderWho, orderTitle, bySoon, soonSay, lastOffice, MANY_COMMISSIONS, saveCommission, exportText, isBlank, deleteCommission } from './proBase';
+import { type KeTypeId, isShop, isZhai, type Shan, type KeItemDef, KE_TYPES, type ItemChoice, type FinalItem, type FinalVersion, type Commission, md, plusDays, fixTimes, ymOk, dayOk, readCommissions, writeCommissions, loadCommissions, clientOf, orderTitle, bySoon, soonSay, isStr, type Loose, obj, realDay, isBlank } from './proBase';
+export { type KeTypeId, isShop, isZhai, type Shan, type KeItemDef, type KeTypeDef, KE_TYPES, OPTIONAL, NEW_TYPES, type ItemChoice, type FinalItem, type FinalVersion, type Commission, newCommission, plusDays, fixTimes, fixDays, loadCommissions, clientOf, orderWho, orderTitle, bySoon, soonSay, lastOffice, MANY_COMMISSIONS, saveCommission, exportText, isBlank, deleteCommission } from './proBase';
 /** 几件事有先后、后一件的候选只列前一件定的日子之后的（第五轮裁决 37，G-07）：装修入伙、开店按 KE_TYPES 的次序两两都比。 */
 const SEQ = new Set<KeTypeId>(['zhuangxiu', 'kaidian', 'kaiye', 'sangshi']);
 /** 有过世的人的日课（第八轮 F18）：建房安葬日课勾了安葬的，丧事日课。过世的人、主祭的生日都填在 wangBirth。 */
@@ -148,7 +148,7 @@ export function finalize(c: Commission, judgedOf: (itemId: string, date: string)
     timeBasis: TIME_BASIS.monthBuild,
     office: c.office.trim(),
     master: c.master.trim(),
-    client: c.client.trim(),
+    client: clientOf(c),
     ...(c.addr?.trim() ? { addr: c.addr.trim() } : {}),
     ...(c.phone?.trim() ? { phone: c.phone.trim() } : {}),
     couple: neededInputs(c).has('couple') ? c.couple : null,
@@ -220,7 +220,7 @@ export function sameAsFinal(c: Commission, v: FinalVersion): boolean {
     const ch = c.choices[it.id] ?? {};
     const f = v.items[i];
     return f.itemId === it.id && f.date === ch.date && tidyHour(f.hour, it.id) === tidyHour(ch.hour?.trim() ?? '', it.id) && f.note === (ch.note?.trim() ?? '') && (!ch.reasons || JSON.stringify(ch.reasons.map((r) => r.trim()).filter(Boolean).slice(0, 2)) === JSON.stringify(f.clientReasons));
-  }) && v.office === c.office.trim() && v.master === c.master.trim() && v.client === c.client.trim() && !!v.home === !!c.home && JSON.stringify(v.print) === JSON.stringify(c.print);
+  }) && v.office === c.office.trim() && v.master === c.master.trim() && [c.client.trim(), clientOf(c)].includes(v.client) && !!v.home === !!c.home && JSON.stringify(v.print) === JSON.stringify(c.print);
 }
 
 type ScheduleNote = Pick<FinalItem, 'itemId' | 'date' | 'hour' | 'note'>;

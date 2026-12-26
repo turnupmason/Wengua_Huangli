@@ -90,9 +90,8 @@ export function noteRaw(e: EventId, d: string, r?: string): void {
   const all = infos(), k = `${e}|${d}`;
   if (readPicked()[e]?.includes(d) && (all[k]?.r ?? '') !== (r ?? '')) try { localStorage.setItem(INFO, JSON.stringify({ ...all, [k]: { ...all[k], r: r || undefined } })); window.dispatchEvent(new Event(EVT)); } catch { /* 记不下：只少那一小行 */ }
 }
-/** 以前存下的叫法里有像求助的，也不往外写（mang5b）。同一个名字一屏要问好几回，记着。 */
-const heavy = new Map<string, boolean>();
-const plainOf = (n: string | undefined): string | undefined => { if (!n) return undefined; if (!heavy.has(n)) heavy.set(n, !!fieldHelp(n)); return heavy.get(n) ? undefined : n; };
+/** 以前存下的叫法里有像求助的，也不往外写（mang5b）。 */
+const plainOf = (n: string | undefined): string | undefined => (n && !fieldHelp(n) ? n : undefined);
 /** 记下的日子里名字像求助的：不倒数、不进提醒（mang5b）。QUIET 那一组是家里的日子写的，另列一行（ui/FamilyDays.tsx）。 */
 export const QUIET = 'quiet';
 const sos = once((n): boolean => { const k = helpKind(n); return k ? /^(?:life|hurt|harm|wound|assault)$/.test(k) : isUnsure(n); });
