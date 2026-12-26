@@ -437,9 +437,9 @@ describe('几句话的说法', () => {
   }, 60_000);
   it('N05-6、N05-10 过年安排：初三带「赤口」，初一有书上的做法，书上没有的照实说，一页只说一遍（r06h-5）', async () => {
     at('2027-01-21');
-    const t = await face('#/guonian');
+    const { el, face: f } = await see('#/guonian'), t = f.join('\n');
     expect(t).toMatch(/广东叫「赤口」/);
-    expect(t).toMatch(/四民月令/);
+    expect([...el.querySelectorAll('.nian-more')].map((x) => x.textContent).join()).toMatch(/四民月令/); // 收在「老做法」里，点开看
     expect(t.match(/老规矩/g)).toHaveLength(1);
   });
 });

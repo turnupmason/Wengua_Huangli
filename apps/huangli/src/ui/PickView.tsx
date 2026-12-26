@@ -1460,7 +1460,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       land(() => {
         sideRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
         // 短屏或大字时，日签头部可能占满一屏。只补滚到专项等级，避免把通用日评看成所选事项的结论。
-        sideRef.current?.querySelector('.leaf-sum > .alm-nw')?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+        sideRef.current?.querySelector('.leaf-sum > .alm-nw + .alm-nw' /* 「来说：」后面那格才是等级 */)?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
       });
     }, 150);
     return () => window.clearInterval(t);

@@ -183,7 +183,7 @@ it('开业好日子与通用日评不同，先明确开业以专项结果为准'
   await waitFor(() => expect(node('.alm-side .leaf-gen')?.textContent)
     .toContain('通用说法（不论办什么事，「开业开张」看上面那句）：宜'), { // 第十一轮 r01-9：通用那句不再用「不算吉日」开头
      timeout: WAIT });
-  expect(node('.alm-side .leaf-sum > .alm-nw')?.textContent).toBe('上吉');
+  expect(node('.alm-side .leaf-sum > .alm-nw + .alm-nw')?.textContent).toBe('上吉');
   // 2026-12-17 第七批：不再「以上面的「次吉」为准」绕一遍；补做2（v9-T3）：「不论办什么事」放在通用说法前头
   expect(node('.alm-side .leaf-gen')?.textContent).toContain('通用说法（不论办什么事，「开业开张」看上面那句）：');
   expect(node('.alm-side')?.querySelector('.leaf-gen')?.textContent).not.toMatch(/为准/);
