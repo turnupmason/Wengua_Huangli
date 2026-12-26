@@ -18,7 +18,6 @@
 .mine-year li > a::after { content: ''; position: absolute; inset: 0; } /* 整行都能点 */
 .mine-year li > a:active { scale: none !important; }
 .mine-year li > span { display: grid; padding: 6px 0; overflow-wrap: anywhere; }
-.mine-year li.is-fest b { font-weight: 400; }
 .mine-year .home-acts { margin-top: 6px; }
 .mine-rest { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 6px 12px; margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo-2); }
 .mine-rest dt { overflow-wrap: anywhere; color: var(--mo-3); } /* 名字长的折行，最多占四成半，右边的日子留得下（f33 8.06） */
@@ -54,6 +53,7 @@
 
 .remind-page .mine-plan p { margin: 0 0 6px; }
 .mine-plan .home-acts > a { align-self: center; }
-.mine-shop .mine-go { margin-left: auto; font-weight: 600; }
-.mine-shop .mine-go u { text-underline-offset: 3px; }
+.home-rows .mine-go { color: var(--mo); font-weight: 600; }
+.mine-shop .mine-go { margin-left: auto; }
+.home-rows .mine-go u { text-underline-offset: 3px; }
 .app .mine-list .shun-note { margin: 0; padding-bottom: 14px; }

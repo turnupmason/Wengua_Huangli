@@ -16,6 +16,7 @@ import { beforeDays, beforeOf, guonianIcs, justCut, nianPut } from '../services/
 import { abroad, abroadCalOf, abroadHair, abroadPut } from '../services/abroad';
 import { mournYear } from '../services/family';
 import { dayHours, hourTaken, homeAll } from '../services/homePlan';
+import { hoursFor } from '../services/hours';
 import { useJia } from '../services/jia';
 import { useRemind } from '../services/remind';
 import { putAsk } from '../services/homeLine';
@@ -81,6 +82,7 @@ export function GuonianView() {
         {zao < 0 ? list(main) : <>{list(main.slice(0, zao + 1))}<ZaoPick />{list(main.slice(zao + 1), true)}</>}
         {main.length < rest.length && <Fold label="国内才用得上的几天">{list(rest.filter((s) => HOME.has(s.key)))}</Fold>}
         <p><small>{tidy('做什么照各地老习俗；摆什么、先拜谁，收进来的古书大多没写。和你家不一样的，照你家的老规矩来。')}</small></p>
+        {(({ off }) => off.length > 0 && <p><small>{tidyUser(`上面的钟点避开了${off.map((o) => `冲${o.who}的${o.zhi}时`).join('、')}。`)}</small></p>)(hoursFor([...'子丑寅卯辰巳午未申酉戌亥'].map((zhi) => ({ zhi })), jia)) /* 和没填这位的手机上写的不一样，说清为什么（App 实拍 19） */}
         <p><a href="#/renqing">{mourn ? '人情' : '红包'}记一笔<span className="go" aria-hidden="true"> ›</span></a>{tidy(' 谁送了、我回了多少')}</p>
         <div className="home-two">
         <div className="home-acts"><button type="button" className="is-main" onClick={() => void send()}>发给家人</button><button type="button" onClick={() => void image()}>存成图片</button></div>

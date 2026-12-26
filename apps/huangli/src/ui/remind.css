@@ -19,7 +19,7 @@
 .remind-peek small { font-size: var(--fs-sm); color: var(--mo-3); }
 .remind-warn { margin: 0; padding: 12px 16px; border: 1px solid var(--mo); border-radius: 12px; background: var(--card); color: var(--mo); font: var(--fs-md) / 1.6 var(--sn); }
 .remind-lines a { display: inline-block; padding-block: 8px; font-weight: 400; } /* 一串日期不个个加粗 */
-.remind-lines, .remind-steps { margin: 0; padding-left: 1.2em; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); } /* 15 的字行距 1.6，和正文一样（D-0046 第七节）；加小组件那几步折成两三行也是它 */
+.remind-lines, .remind-steps { margin: 0; padding-left: 1.5em; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); } /* 15 的字行距 1.6，和正文一样（D-0046 第七节）；加小组件那几步折成两三行也是它 */
 .remind-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .remind-warn > .remind-chips { margin-top: 8px; }
 .remind-chips button, .remind-other button, .remind-page .add-cal button, .remind-acts a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; cursor: pointer; } /* 行高 1.3、上下 6：同 next.css，折成两行时有行距、字不贴边；一行的照旧 44 高 */
@@ -36,7 +36,9 @@
 .remind-other summary { display: flex; align-items: center; min-height: 44px; font: var(--fs-md)/1.4 var(--sn); color: var(--mo-2); cursor: pointer; } /* 320 宽、大字时折两行，行距定下来 */
 .remind-other summary::after { content: '›'; margin-left: 6px; color: var(--mo-3); transition: transform .15s; }
 .remind-other[open] summary::after { transform: rotate(90deg); }
-.remind-other input:not([type='checkbox']) { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+.app .remind-card > .add-cal > button { width: 100%; } /* 主按钮和下面两颗一样宽 */
+.remind-other textarea { padding: 10px 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); overflow-wrap: anywhere; resize: none; field-sizing: content; }
+.remind-other :is(textarea, input:not([type='checkbox'])) { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
 .remind-other p { margin: 6px 0 0; font: var(--fs-sm) / 1.6 var(--sn); color: var(--mo-2); }
 /* 定好的日子、家里的日子一行一件：「提醒」「我的」同一个样子（行的格子在 next.css） */
 .remind-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
@@ -46,7 +48,8 @@
 /* 字大、屏窄，日子那一小段和按钮并排放不下的，按钮换到下一行靠右，不压着日子 */
 .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) { display: flex; flex-wrap: wrap; }
 .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) > a { flex: 1 0 min-content; }
-.remind-page .home-rows li > a:has(+ .mine-acts > :nth-child(2)) { flex-basis: 11em; } /* 两颗按钮的：左边留得下一行日子，不然按钮整排到下面去 */
+.remind-page .home-rows li > a:has(+ .mine-acts > .add-cal:not(:last-child)) { flex-basis: 100%; } /* 「放进手机日历」长：按钮移到下一行，日期不折（大屏 15） */
+.remind-page .home-rows li > a:has(+ .mine-acts > :nth-child(2)):not(:has(+ .mine-acts > .add-cal)) { flex-basis: 11em; } /* 两颗按钮的：左边留得下一行日子，不然按钮整排到下面去 */
 @media (max-width: 300px) { .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) > a { flex-basis: 9em; } } /* 280 宽日期准许拆开以后，别被两颗按钮挤成一字一行 */
 .remind-page .home-rows li > .mine-acts { margin-left: auto; }
 .remind-page .mine-acts { display: flex; justify-self: end; align-items: center; gap: 4px; }

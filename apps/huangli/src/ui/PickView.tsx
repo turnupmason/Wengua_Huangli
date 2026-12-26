@@ -1959,7 +1959,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const soloCard = !!teaserData?.best && !cardOn && event !== 'jizao' && !snap && !needKid;
   /** 丧事照列，不因为那天有别的事就跳过，只写一声；书上更好、因为钟点冲主祭的人没列的，说清楚。 */
   const sangTail = teaserData?.sang?.length ? [
-    ...((x) => (x ? [`${dayLabel(x.date)}几部书合看是${x.tier}，${x.hit && zhu?.gz ? `但白天${x.late}，冲${wangGz ? '过世的人' : `主祭的${owners[zhu.gz[1]] ?? '人'}`}（属${animalOf(zhu.gz[1])}），没列${wangGz ? '' : '。换人主祭，那天照用'}` : '但按填的资料算，白天没有合适的钟点，没列'}。`] : []))(teaserData.noHr),
+    ...((x) => (x ? [`${dayLabel(x.date)}几部书合看是${x.tier}，${x.hit && zhu?.gz ? `但白天${x.late}，冲${wangGz ? '过世的人' : `主祭${owners[zhu.gz[1]] ? '' : '的人'}`}（${wangGz || !owners[zhu.gz[1]] ? '' : `${owners[zhu.gz[1]]}，`}属${animalOf(zhu.gz[1])}），没列${wangGz ? '' : '。换人主祭，那天照用'}` : '但按填的资料算，白天没有合适的钟点，没列'}。`] : []))(teaserData.noHr),
     ...comingDates(todayStr).filter((x) => x.event && x.event !== event && !x.sang && teaserData.sang!.includes(x.date)).map((x) => `${dayLabel(x.date)}你还定了${x.name}。`),
   ].map((t) => <small key={t}>{tidy(t)}</small>) : null;
   /** 上面那张卡说过有几天、哪天好了，月历上那一行不再说。 */

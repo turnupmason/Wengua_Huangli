@@ -2,7 +2,7 @@
  * 「回到刚才」「撤回」不盖东西（2026-12-24：十来个人报过它压住「放进手机日历」「保存」「换成这天」「放弃修改」……）。
  *   node e2e/pill-clear.cjs http://127.0.0.1:6521 [只跑名字含这几个字的；「=名字,名字」只跑这几屏；--names 列出名字]
  * 每一屏每隔半屏跳一次让它出来，标准字号、320 宽、超大字号各量一遍；报过的地方再照原路点一遍。量的是：
- *   1. 「回到刚才」：小小一颗（高 40 左右），水平居中，离底栏 12px；底下没有一颗颗的钮、要填的格子、月历的格子；底下空着的也不许不出（2026-12-25）；
+ *   1. 「回到刚才」：小小一颗（高 40 左右），水平居中，离底栏 12px；底下没有一颗颗的钮、要填的格子、月历的格子，也没有字；底下空着的也不许不出（2026-12-25）；
  *   2. 「撤回」：底栏上面靠右的一颗，自己有实底、不透着底下的字，钮整颗在里头；
  *   3. 和别的浮条、弹层撞没撞上，键盘弹着时出没出来；一滑收没收、停下再量一遍；看得见 3 秒收没收；点了回没回去、又冒没冒出来。
  * 「结果-」那几屏要会员地址（免费的走不到，会报「没量成」）。
@@ -62,12 +62,14 @@ const LOOK = () => {
     const r = e.getBoundingClientRect(); if (!r.width || ![...e.getClientRects()].some(over) || !seen(e, r)) continue; const s = getComputedStyle(e);
     if (/INPUT|SELECT|TEXTAREA/.test(e.tagName) || r.width < innerWidth * 0.6 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (s.borderTopWidth !== '0px' && s.borderBottomWidth !== '0px')) hit.push(say(e));
   }
+  // 底下也不许有字（App 实拍 31）
+  for (const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT); w.nextNode();) { const n = w.currentNode; if (!n.nodeValue.trim() || !n.parentElement) continue; const t = document.createRange(); t.selectNodeContents(n); const r = [...t.getClientRects()].find(over); if (r && seen(n.parentElement, r)) hit.push(`字：${n.nodeValue.trim().slice(0, 12)}`); }
   const bars = [...document.querySelectorAll('.app *')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.height || e.closest('.feel-box, .app-tabbar') || r.top >= y - 1 || r.bottom <= b.top + 1) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.pointerEvents !== 'none' && (s.position === 'fixed' || (s.position === 'sticky' && s.bottom !== 'auto')); });
   if (!on) return { on, why: '收着', free: !undo && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !hit.length && !bars.length && !document.querySelector('.alm-jia[open] .alm-jia-bar, .alm-pick-done, .today-often-bar, .pro-toast, .keep-tip') };
   if (p.right > innerWidth - 15 || p.left < 0 || p.top < 0 || p.bottom > y + 0.5) bad.push(`钮出了界 ${[p.left, p.top, p.right, p.bottom].map(Math.round)}`);
   if (undo) { if (!/^rgb\(/.test(getComputedStyle(pill).backgroundColor) || p.top < b.top - 0.5 || p.bottom > b.bottom + 0.5) bad.push('「撤回」那一条透着底下的字'); if (bars.some((e) => { const r = e.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.top + 1; })) bad.push(`撞上浮条「${say(bars[0])}」`); }
   else {
-    for (const h of hit) bad.push(`盖着能点的「${h}」`);
+    for (const h of hit) bad.push(`盖着「${h}」`);
     if (bars.length) bad.push(`有浮条还出来「${say(bars[0])}」`);
     if (Math.abs(p.left + p.right - document.documentElement.clientWidth) > 3) bad.push('没居中'); if (Math.abs(y - p.bottom - 12) > 1) bad.push(`离底栏 ${y - p.bottom}`); if (p.height > 48 || p.width > innerWidth * 0.6) bad.push(`太大 ${Math.round(p.width)}×${Math.round(p.height)}`);
   }
@@ -169,7 +171,7 @@ const UNDO = () => { [...document.querySelectorAll('.feel-box button')].find((b)
     for (const [name, css] of Object.entries(BARS)) { await put(css); await jump(); must(!(await look('规矩')), `规矩：有${name}还出来`); await take(); await beat(); must(await look('规矩'), `规矩：${name}走了没出来`); await pass(3100); }
     await page.evaluate(() => { const i = document.createElement('input'); i.id = 'qa-bar'; i.style.cssText = 'position:fixed;top:90px;left:9px;width:90px'; document.querySelector('.app').append(i); i.focus({ preventScroll: true }); });
     await jump(); must(!(await look('规矩')), '规矩：正在打字还出来'); await take(); await beat(); must(await look('规矩'), '规矩：打完字没出来');
-    await put(BARS.浮条); await page.getByRole('button', { name: '去掉哪一件' }).first().evaluate((e) => e.click()); await beat(); await page.locator('[aria-label^="去掉"]').first().evaluate((e) => e.click()); await beat(); must(await look('规矩'), '规矩：有浮条时「撤回」没出来'); await shot('规矩-撤回和浮条'); await take();
+    await put(BARS.浮条); await page.getByRole('button', { name: /^(去掉哪一件|看全部 \d+ 件)/ }).first().evaluate((e) => e.click()); await beat(); await page.locator('[aria-label^="去掉"]').first().evaluate((e) => e.click()); await beat(); must(await look('规矩'), '规矩：有浮条时「撤回」没出来'); await shot('规矩-撤回和浮条'); await take();
   });
 
   await br.close();

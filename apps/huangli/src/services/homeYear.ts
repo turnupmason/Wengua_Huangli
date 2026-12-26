@@ -13,6 +13,7 @@ import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken,
 import { readRemind } from './remindStore';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
 import { openDates, outOf } from './homeLine';
+import { badHour } from './picked';
 import { badLines } from './pickedCheck';
 
 export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; /** 拜的神：哪天是公开的，免费也写几号（N15f-2） */ god?: true; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
@@ -21,6 +22,7 @@ export interface YearMonth { ym: string; rows: YearRow[] }
 /** 明年这个月的最后一天：年底打印出来，正好盖住下一整年。 */
 export const yearEnd = (today: string) => { const [y, m] = today.split('-').map(Number); return new Date(Date.UTC(y + 1, m, 0)).toISOString().slice(0, 10); };
 
+const FROM_DAY = '过世当天算第一天，';
 /** 按月排好，近的在前；没有日子的月份不列。hours：那天的好时辰「9–11 点」；picks：定好的日子要说的钟点。 */
 export function homeYear(today: string, j: Jia, hours: Record<string, string | undefined> = {}, picks: Record<string, string> = {}): YearMonth[] {
   const end = yearEnd(today), bad = yanBad(); // 没查到宜不宜请客的先不写提前过（N05-2）
@@ -36,8 +38,10 @@ export function homeYear(today: string, j: Jia, hours: Record<string, string | u
   const gods = shenDays(readRemind().gods ?? [], today).filter((g) => !(g.name === '玉皇上帝' && fest.some((f) => f.date === g.date))).map((g): YearRow => ({ date: g.date, title: g.what ?? `${g.name}神诞`, kind: 'home', god: true, lunar: g.lunar, says: ['香烛果品前一晚备好'] }));
   // 车险续保这类替他排好的（N02-13）
   const follow = followRows(today).map((f): YearRow => ({ date: f.date, title: f.name, kind: 'pick', says: [f.note.replace(/。$/, '')] }));
+  // 「过世当天算第一天」一位老人只说一回（App 实拍 72）
+  const told = new Set<string>(), once = (r: YearRow): YearRow => { const k = r.title.replace(/([头二三四五六七]七|百日)$/, ''), on = r.says.some((s) => s.startsWith(FROM_DAY)); if (!on) return r; if (!told.has(k)) { told.add(k); return r; } return { ...r, says: r.says.map((s) => s.replace(FROM_DAY, '')) }; };
   const by = new Map<string, YearRow[]>();
-  for (const r of [...pick, ...follow, ...home, ...gods, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), r]);
+  for (const r of [...pick, ...follow, ...home, ...gods, ...fest].filter((x) => x.date <= end).sort((a, b) => a.date.localeCompare(b.date))) by.set(r.date.slice(0, 7), [...(by.get(r.date.slice(0, 7)) ?? []), once(r)]);
   return [...by].map(([ym, rows]) => ({ ym, rows }));
 }
 
@@ -64,7 +68,7 @@ export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<
   const hours = { ...fest, ...sang };
   const mine = openDates(today), bad = await badLines(mine);
   // 对他家算凶的先照实说，再说挑几点（和「我的」同一句）
-  const own = await Promise.all(mine.map(async (x, i) => [x.key, [bad.get(`${x.event}|${x.date}`), i < 10 && await hourSay(x).catch(() => '')].filter(Boolean).join('，')] as const));
+  const own = await Promise.all(mine.map(async (x, i) => [x.key, badHour(bad.get(`${x.event}|${x.date}`), i < 10 ? await hourSay(x).catch(() => '') : '')] as const));
   return { hours, picks: Object.fromEntries(own) };
 }
 

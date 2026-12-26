@@ -1,7 +1,7 @@
 /* 只有日课单用的几条，从首屏样式里挪来 */
 /* 原在 src/ui/pick.css */
 .app .pro-after .pro-later { margin-top: 0; }
-.app .pro-page .pro-after .add-cal > small + button { margin-top: 10px; }
+.app .pro-after .add-cal > small { margin: 0 0 10px; }
 /* 原在 src/almanac.css */
 .alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.08em; color: var(--jin); }
 /* 原在 src/app.css */
@@ -80,7 +80,7 @@
 .pro-cands { list-style: none; margin: 0; padding: 0; }
 .pro-cands > li { display: grid; align-content: start; gap: 2px; padding: 14px 0; border-top: 1px solid var(--rule); }
 .pro-cands > li.on { padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--zhu-soft); } /* 定好的一天不用绿（绿只给宜、吉；这天可能只是「平」） */
-.pro-cands > li.is-top { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
+.pro-cands > li.is-top:not(.on) { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
 .pro-d { display: grid; gap: 2px; min-width: 0; }
 .pro-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .pro-d b { font: 600 var(--fs-lg)/1.5 var(--bd); }
@@ -553,6 +553,7 @@ div.pro-warn li + li { margin-top: 4px; }
   .print-tools > .ps-style { flex: 0 1 auto; justify-content: flex-start; padding: 0; }
   .print-tools > button.ps-zoom { flex: 0 0 auto; margin-inline-start: auto; }
 }
+.app .pro-print-end .is-go { flex: 1 0 100%; order: -1; min-height: 48px; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 .app .pro-print-end button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); }
 .ps-table td p.ps-sub { font-size: 0.85em; color: #666; }
 .ps-table .ps-hol { display: inline-block; font-size: 0.72em; font-weight: 400; } /* 日期后面跟着的民国年、假日 */
@@ -595,6 +596,9 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-count.is-none b { color: var(--mo-3); }
 .app .pro-page .pro-card > button.pro-later { display: block; }
 .app .pro-page .pro-card > button.pro-later:has(+ details) { margin-bottom: 8px; }
+.pro-laters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5em, 100%), 1fr)); gap: 8px; margin: 8px 0; }
+.pro-laters:empty { display: none; }
+.app .pro-page .pro-laters > .pro-later { margin: 0; padding-inline: 8px; }
 .app .pro-page a.pro-later { display: inline-flex; align-items: center; text-decoration: none; }
 /* p17-1：定日后的时辰、下一项 */
 .app .pro-page .pro-hour-head { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
@@ -848,13 +852,14 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-when em, .pro-stages .pro-summary em { font-style: normal; }
 .pro-when em:not(.seal), .pro-stages .pro-summary em:not(.seal) { color: var(--mo-2); font-size: var(--fs-sm); }
 .pro-stages .pro-summary em:not(.seal) { color: var(--jin); }
+.app .pro-when em.is-back { flex-basis: 100%; color: var(--xiong); font-weight: 600; } /* 先后反了：单独一行，看得见 */
 .pro-at { color: var(--mo-2); }
 .pro-stages .pro-summary .pro-at { display: block; }
 /* 定过稿再打开：最上面一张「已定稿」，资料收成一行 */
 .app .pro-page .pro-ready { display: grid; gap: 14px; }
 .app .pro-page .pro-ready > * { margin: 0; }
 .app .pro-page .pro-card.is-set { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
-.app .pro-page .pro-card.is-set > .pro-why { color: var(--mo-2); font-size: var(--fs-md); }
+.app .pro-page .pro-card.is-set > .pro-why { margin-bottom: 0; color: var(--mo-2); font-size: var(--fs-md); }
 /* 免费走到定稿：样单小图 */
 .app .pro-page .pro-sample { display: flex; align-items: center; gap: 14px; min-height: 44px; margin: 12px 0 4px; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); text-decoration: none; }
 .app .pro-page .pro-sample > img { flex: none; width: 116px; height: 164px; border: 1px solid var(--rule-2); border-radius: 4px; background: #fff; }

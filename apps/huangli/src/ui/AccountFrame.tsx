@@ -22,14 +22,21 @@ export interface AccountProps {
 }
 
 // 外框与关闭操作同步挂载。登录表单和购买逻辑尚未下载时，键盘和返回键也可用。
-export function AccountFrame({ reason, user, onClose, still, children }: AccountProps & { children: ReactNode }) {
+/** 弹层开着时，手机顶上状态栏那一条跟遮罩一个色（深色本来就同色）；还原时调返回的那个。 */
+export function dimBar() {
+  const m = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'), was = m?.content;
+  if (m) m.content = '#7c7a74'; // 遮罩（23,21,17 的 55%）盖在 #f8f5ec 上
+  return () => { if (m) m.content = was!; };
+}
+
+export function AccountFrame({ reason, user, entitlement, onClose, still, children }: AccountProps & { children: ReactNode }) {
   const title = useId();
   const box = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    box.current?.focus();
+    box.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       // 商店在账号面板外挂载收银台，键盘操作由最上层弹窗处理。
       if (e.defaultPrevented || (e.target instanceof Element && e.target !== document.body && !box.current?.contains(e.target))) return;
@@ -48,7 +55,9 @@ export function AccountFrame({ reason, user, onClose, still, children }: Account
     };
     window.addEventListener('keydown', key);
     document.documentElement.classList.add('acct-open');
+    const lit = dimBar();
     return () => {
+      lit();
       window.removeEventListener('keydown', key);
       document.documentElement.classList.remove('acct-open');
       prev?.focus?.({ preventScroll: true });
@@ -58,13 +67,13 @@ export function AccountFrame({ reason, user, onClose, still, children }: Account
     <div className={`acct-backdrop${still ? ' is-still' : ''}`} onClick={onClose}>
       <section ref={box} tabIndex={-1} className="acct" role="dialog" aria-modal="true" aria-labelledby={title} onClick={(e) => e.stopPropagation()}>
         <header className="acct-head">
-          <h2 id={title}>{user ? '我的账号' : reason === 'join' ? '开通会员' : '登录问卦'}</h2>
+          <h2 id={title}>{reason === 'join' && entitlement.state !== 'member' ? '开通会员' : user ? '我的账号' : '登录问卦'}</h2>
           <button type="button" className="acct-x" onClick={onClose} aria-label="关闭">✕</button>
         </header>
         <div className="acct-body">
           {children}
           {/* 设计复审 g3-34：登录单（未登录）不放离开网站的链接，页脚已有；账号页保留 */}
-          {ON_SITE && user && <p className="acct-site"><a href="/">回官网</a></p>}
+          {ON_SITE && user && entitlement.state !== 'free' /* 底下是开通那一条，页脚已有这个链接 */ && <p className="acct-site"><a href="/">回官网</a></p>}
         </div>
       </section>
     </div>

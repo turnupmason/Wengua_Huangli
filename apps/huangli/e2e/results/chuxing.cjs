@@ -17,7 +17,7 @@ const go = (d, t, f, ...want) => async (page, { settle }) => {
   const m = RE.exec(pick), tier = /：出行(大凶|凶|平|次吉|上吉)/.exec(head)?.[1], but = /照常走.+$/.exec(m?.[2] ?? '')?.[0];
   if (m && (tier !== m[1] || (but && !head.includes(but)))) throw new Error(`和选日子不一样：这里「${head}」，选日子「${m[1]}，${m[2]}」`);
   if (!m && /这天不算好/.test(pick) && !/凶/.test(tier ?? '')) throw new Error(`和选日子不一样：这里「${head}」，选日子说这天不算好`);
-  if (!m && !/这天不算好/.test(pick) && /现在是会员/.test(pick)) throw new Error('选日子没读到这天出行的结论');
+  if (!m && !/这天不算好/.test(pick) && !/开通会员|免费试/.test(pick)) throw new Error('选日子没读到这天出行的结论');
 };
 module.exports = [
   { name: '结果-出行看日子-今天', hash: '#/tuisuan/chuxing', ls: SEED.ME, run: go('2026-12-24') },

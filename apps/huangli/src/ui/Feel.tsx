@@ -2,7 +2,7 @@
  * 点了以后的回应，一处管全站（2026-12-23，创始人：使用感觉、反馈也是留人的要紧事）。首屏出完再下载。
  * 1. 「去掉」「删掉」点了就没：底栏上面冒一句，7 秒内能撤回。比对点之前、点之后的本机资料，不用每颗按钮各写一遍。
  * 2. 点一下跳出去一屏多的：给「回到刚才」，看得见 3 秒就收。
- *    「撤回」是底栏上面靠右的一颗；「回到刚才」是当中一颗小的，底下正好有要点的就先不出，空了再出，点别处就收（2026-12-25）。在滑、有弹层、键盘时都先收着。
+ *    「撤回」是底栏上面靠右的一颗；「回到刚才」是当中一颗小的，底下正好有要点的、有字就先不出，空了再出，点别处就收（2026-12-25）。在滑、有弹层、键盘时都先收着。
  * 3. 已经在这一页，再点底栏那一格：回到最上面（和系统自带的 App 一样）。
  * 点开就在下面展开的（填生日、说明、单子）：多半出在底栏后面，自己滚上来（r31h-5）。
  * 4. App 里：存下了震一下，没成震另一种（services/haptic.ts）。
@@ -27,7 +27,7 @@ const page = () => { const [p, q] = location.hash.split('?'), s = new URLSearchP
 
 /** 正在打字：键盘多半弹着，底栏也收了。 */
 const typing = () => !!document.activeElement?.matches('input:not([type=checkbox], [type=radio], [type=range], [type=file], [readonly]), textarea, select');
-/** 摆好；现在不该出来的（弹层铺满了、正在打字、有别的浮条、底下正好有要点的）返回 false。「撤回」等不得，有别的浮条时摆在它上面。 */
+/** 摆好；现在不该出来的（弹层铺满了、正在打字、有别的浮条、底下正好有要点的、有字）返回 false。「撤回」等不得，有别的浮条时摆在它上面。 */
 function place(el: HTMLElement, undo: boolean): boolean {
   const { y, base, other } = floor(), it = el.querySelector('.feel-pill');
   if (!it || y < innerHeight / 2 || typing()) return false;

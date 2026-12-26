@@ -41,7 +41,7 @@ html[data-local-fonts] .app .app-brand .nm-dot { font-family: var(--hd); }
   --sn: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', 'WG Zaozi', sans-serif;
 }
 /* 别处（顶栏登录、撕页页眉、今日页按钮）用 var(--zhu) 作实底配白字：在这些元素里 --zhu 取实底色，深色模式白字才够清楚 */
-.app :is(.app-acct:not(.is-in), .acct-primary, .acct-plan-tag, .today-hero button:not(.more), .leaf-top, .leaf-fest:not(.is-jq)) { --zhu: var(--zhu-bg); }
+.app :is(.app-acct:not(.is-in), .acct-primary, .today-hero button:not(.more), .leaf-top, .leaf-fest:not(.is-jq)) { --zhu: var(--zhu-bg); }
 /* 绿、红、金实底上的字：浅色白字，深色深字（宜忌圆章、等级章、会员章） */
 .app :is(.leaf-yiji i, .acct-status .acct-badge) { color: var(--on-ji); }
 html, body { margin: 0; background: #f8f5ec; }
@@ -100,9 +100,6 @@ html[data-fs='3'] { font-size: 150%; }
   .app-main > .alm-state[role="status"] { min-height: 100vh; min-height: 100svh; }
 }
 .app-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font: var(--fs-xs)/1.6 var(--sn); color: var(--mo-3); }
-.app-ent { padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-2); }
-.app-ent.is-member { border-color: var(--ji); color: var(--ji); }
-.app-ent.is-error { border-color: var(--jin); color: var(--jin); }
 
 /* 触控区域至少 44px（选事项、月历导航、今天） */
 .app .alm-events button { min-height: 44px; height: auto; }
@@ -427,8 +424,6 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 .app-fs-wrap { position: relative; display: inline-flex; }
 .app-fs-menu { position: absolute; top: calc(100% + 6px); z-index: 50; display: grid; border: 1px solid var(--rule-2); background: var(--card); }
 .app-fs-menu button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: none; color: var(--mo); font: var(--fs-md) var(--sn); text-align: left; white-space: nowrap; cursor: pointer; }
-/* L-16：页尾会员状态是一句话，不画圆框（像按钮） */
-.app-ent { padding: 0; border: 0; }
 /* L-20：页脚「回官网」点按区不小于 44px */
 .app-site-foot { min-width: 44px; justify-content: center; padding: 0 6px; }
 /* L-07：窄屏或放大字号时左右两栏改上下排，正文不只剩一行六七个字 */

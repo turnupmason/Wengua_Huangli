@@ -111,7 +111,7 @@ function RestTiers({ f, tiers, skip, kid, note }: { f: AlmanacLeafData; tiers?: 
       <summary><span>{tidy(`其余 ${rest.length} 件事，${bad ? `${bad} 件不宜` /* 忌栏只列书上点名的，别的不宜的也说有几件（r27-8） */ : '这天怎么样'}`)}</span></summary>
       {/* 第十轮 p28-10：凶、大凶是什么意思，说一句 */}
       {opened && <p className="leaf-xiang">{tidy('「凶」「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
-      {opened && go && <p className="leaf-xiang">{tidy(`${go}不在里面，照常去。`)}</p>}
+      {opened && go && <p className="leaf-xiang">{tidy(`${go}没数在这几个数里，照常去。`)}</p>}
       {opened && note && <p className="leaf-xiang">{tidy(note)}</p>}
       {opened && rest.some((e) => e.id === 'jiaqu') && <p className="leaf-xiang">{tidy('婚嫁要看双方生肖，点进去再选。') /* F-91：今日页不按生肖列婚嫁 */}</p>}
       {opened && plain.length > 0 && byTier(plain)}

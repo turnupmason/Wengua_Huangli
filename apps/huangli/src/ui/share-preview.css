@@ -1,12 +1,13 @@
 /* 分享图预览窗（全站一个，第六轮 E-11）：手机从底部升起，电脑居中；先看到图再发。点了分享才取，不占首屏样式。 */
 html.preview-open { overflow: hidden; }
 html:has(.share-preview) { overflow: hidden; } /* 后面那页不跟着滚（a119） */
-@media screen and (prefers-color-scheme: dark) { .app .share-preview, .share-preview.share-preview { background: color-mix(in srgb, var(--xuan) 76%, transparent); } } /* 和状态栏同一个底色（s093） */
-.share-preview { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 21, 17, 0.55); }
+@media screen and (prefers-color-scheme: dark) { .app .share-preview, .share-preview.share-preview { background: color-mix(in srgb, var(--xuan) 76%, transparent); box-shadow: none; } } /* 和状态栏同一个底色（s093） */
+.share-preview { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 21, 17, 0.55); box-shadow: 0 0 0 200px rgba(23, 21, 17, 0.55); }
 .share-preview-box {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-sizing: border-box; width: min(440px, 100%); max-height: 96vh; overflow-y: auto; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
   border-radius: 16px 16px 0 0; background: var(--xuan); box-shadow: 0 -12px 40px -16px rgba(0, 0, 0, 0.5);
 }
+@media (max-width: 680px) { .share-preview-box { box-shadow: 0 200px 0 var(--xuan), 0 -12px 40px -16px rgba(0, 0, 0, 0.5); } }
 @media (min-width: 681px) { .share-preview { align-items: center; padding: 16px; } .share-preview-box { border-radius: 16px; } }
 /* 图多高框就多宽，不左右留白条；图本身带淡影，像一张纸 */
 .share-one { display: grid; justify-items: center; }

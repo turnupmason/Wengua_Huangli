@@ -124,7 +124,7 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 .app .zl-clock li.is-now .zl-ok, html[data-fs='3'] .app .zl-clock li .zl-ok { padding-inline: 1px; letter-spacing: -.02em; } /* 「小事照常」四个字放得下，不截成「小事…」 */
 .app .zl-clock li.is-now .zl-ok { max-width: calc(100% + 10px); } /* 现在那一格边框粗，里头窄 */
 @media (max-width: 374px) { html[data-fs='3'] .app .zl-clock li .zl-ok { font-size: 15px; } }
-.app .zl-clock:has(.zl-ok) { row-gap: 1.4rem; }
+.app .zl-clock:has(.zl-ok) { row-gap: 1.9rem; } /* 上一格底下的「小事行」和下一格顶上的「冲你」不挤在一起 */
 .app .zl-clock:has(br) { grid-auto-rows: auto; } /* 子时多一行「前一天」，只那一排高 */
 .app .zl-clock li { grid-template-columns: minmax(0, 1fr); } /* 名字很长的（冲Christina）收在格子里，不把整格字挤到隔壁 */
 /* 有一格多出一两行时，各格的时辰名照样在一条线上；交节那天小标在名字上面，才从下面对齐 */
