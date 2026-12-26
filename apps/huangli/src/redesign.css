@@ -965,6 +965,8 @@ button.dj-inline > .pq-r:last-child { margin-inline-end: 0; } button.dj-inline:h
 /* 「现在」签骑在格子边上又套一圈 2px 外框，和邻格挤：去外框，用格内墨色细框；各行格子一样高（带「冲丈夫」签的那行不再更高） */
 .app .zl-clock { grid-auto-rows: 1fr; }
 .app .zl-clock li.is-now { outline: none; box-shadow: inset 0 0 0 2px var(--mo); }
+.app .zl-clock li.is-gone[data-lv] { background: transparent; border-color: var(--rule-2); }
+.app .zl-clock li.is-gone[data-lv] :is(b, span, em) { color: var(--mo-3); }
 /* 月历：选中框、今天的圆贴着格子上沿——数字往下让 3px */
 @media (min-width: 681px) { .app .alm-grid.is-marking .alm-cell { padding-top: calc(.5625rem + 3px); } }
 @media (min-width: 681px) and (max-width: 999px) { .app .alm-grid.is-marking:not(.as-list) .alm-cell { height: 5.875rem; } } /* 高一点，印章不贴着农历那行 */
@@ -1066,6 +1068,7 @@ button.dj-inline > .pq-r:last-child { margin-inline-end: 0; } button.dj-inline:h
 .app .go { display: inline-block; margin-left: .3em; text-decoration: none; } /* 复审 g1-48：空格不跟着画下划线——字和 › 之间的空由外边距给 */
 /* 复审 g1-32：「冲丈夫」「冲妻子」是提醒，不用「现在」那种实底胶囊——改成红字描边 */
 .app .zl-clock li .zl-now.is-pre { background: transparent; color: var(--xiong); box-shadow: inset 0 0 0 1px currentColor; }
+.app .zl-clock li .zl-now.is-pre.is-ok { color: var(--ji); } /* 「22:10 后可用」是好话，不用红 */
 /* 复审 g1-38：没选事项的月历（不是 is-marking）今天的圆也顶着选中框，一样往下让 3px */
 @media (min-width: 681px) { .app .alm-grid:not(.is-marking) .alm-cell { padding-top: calc(.5625rem + 3px); } }
 /* 复审 g1-42：电脑上「日历标假日」横滑、第 7 个被渐隐切半——宽屏折行排开，不横滑 */

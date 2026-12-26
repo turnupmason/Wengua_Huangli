@@ -38,6 +38,7 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], wh
   const [ka, kb] = [best.zonghe.key, peers[0].zonghe.key];
   // 第九轮 X7（z7-B1、z15-B4）：同级排后的几项（冲夫妻、俗忌、胎神……）和「要留意的事」合在第一项比，赢在这里的说清另几天逢了什么，不笼统说「要留意的事更少」
   const merged = !!first?.pen && penHead(best, first) !== penHead(peers[0], first);
+  const byFirst = !!first && !first.pen && first.of(peers[0]) < first.of(best) ? lossOf(first, peers[0]).replace(/（[^）]*）/g, '').replace(/，同级排在后面$/, '').replace(/^这天/, '') : ''; // 赢在页面另加的那一项（杨公忌、冲合伙人）：照它说，不说成「配合更好」
   const i0 = merged ? 0 : ka.findIndex((x, j) => x !== kb[j] && !(j === 0 && first?.pen));
   const i = i0 < 0 ? i0 : keyAt(ka, i0);
   // 第六轮回归 A-03（第五轮）：不看朝向的事（室内装修等）只说出生年
@@ -48,6 +49,7 @@ export function leadWhy(best: AlmanacJudgedData, sorted: AlmanacJudgedData[], wh
   // D-0035 F40（a）：写出另外几天是哪几天、排前的是哪一天，不说指不清的「这天」
   const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   const others = peers.slice(0, 3).map((d) => md(d.date)).join('、') + (peers.length > 3 ? '等' : '');
+  if (byFirst) return `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(peers[0].date)}${byFirst}，同级排后，所以${md(best.date)}排在前面`;
   if (i0 >= 0 && back0) return `另有 ${peers.length} 天也是${tierOf(best)}（${others}），${md(peers[0].date)}${back0.replace(/^这天/, '')}，同级排后，所以${md(best.date)}排在前面`;
   // 第十一轮 r31-1：同级里有说不宜的书更少、却排在后面的，说清输在哪（不然看着像排反了）
   const n = best.zonghe.no.length;
@@ -108,7 +110,7 @@ const isXph = (d: { few?: string }) => !!d.few?.startsWith('＃') && /介意的�
 export function hourAltDay<T extends AlmanacJudgedData & { few?: string }>(d: T, pool: T[]): T | undefined {
   const far = (x: T) => Math.abs(Date.parse(x.date) - Date.parse(d.date));
   const ok = pool.filter((x) => x.date !== d.date && isGood(x) && tierOf(x) !== '平' && !x.few?.startsWith('＃')).sort((a, b) => far(a) - far(b));
-  return ok.find((x) => !sujiDay(x.cautions)) ?? ok[0]; // 碰上俗忌的排后，只有它时也给（那天自己会写俗忌）
+  return ok.find((x) => !sujiDay(x.cautions)); // 只剩碰上俗忌的就不指过去：那天自己又写「介意的另挑」，两头绕
 }
 export const hourAltSay = (t: string, x: AlmanacJudgedData | undefined, md: (d: string) => string) => (x ? t.replace('介意的另挑一天', `时辰介意的看${md(x.date).replace(/）$/, `，${tierOf(x)}）`)}`) : t);
 export function fewSay<T extends AlmanacJudgedData & { few?: string }>(d: T, pool: T[], md: (d: string) => string): string {
@@ -347,6 +349,11 @@ const penHead = (d: AlmanacJudgedData, first?: Prefer) => (d.zonghe?.key[0] ?? 0
  * 选日子开业、签约把它当 rankMonth 的 first 传进来。gz：合伙人出生年干支。
  */
 export const partnerPrefer = (name: string, gz: string, zheng = true): Prefer => ({ of: (d) => (zhengOf(d.ganzhi).includes(gz) ? 0 : 1), loss: `这天${zheng ? '正' : ''}冲${!name ? '合伙人' : name.startsWith('合伙人') ? name : `合伙人${name}`}（属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(gz[1])]}），同级排在后面` });
+/** 逢杨公忌这类老说法大事都避开的，同级排后（等级不变）：和顶上那张卡不先推它是同一个 avoid（pickCard.ts cardBase），一页不推两个日子。 */
+export const avoidPrefer = (first: Prefer | undefined, avoid?: (d: string) => boolean): Prefer | undefined => (!avoid ? first : {
+  ...first, of: (d) => (first?.of(d) ?? 1) - (avoid(d.date) ? 0.5 : 0), ...(first?.pen ? { pen: (d: AlmanacJudgedData) => first.pen!(d) + Number(avoid(d.date)) } : {}),
+  loss: (d) => (avoid(d.date) ? '这天逢杨公忌（老说法大事都避开），同级排在后面' : first ? lossOf(first, d) : ''),
+});
 const lossOf = (p: Prefer, d: AlmanacJudgedData) => (typeof p.loss === 'string' ? p.loss : p.loss(d));
 /** 先比等级，同级先比 first，再逐项比较排序键。 */
 export const compareWith = (first?: Prefer) => (a: AlmanacJudgedData, b: AlmanacJudgedData) =>

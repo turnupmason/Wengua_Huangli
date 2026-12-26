@@ -389,7 +389,6 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
 .leaf-yiji li small { margin-left: 2px; font: var(--fs-sm) var(--sn); }
 /* H-02、H-12、L-10：按你家一行；冲到家里人、和上面的宜打架时用琥珀色；小注不小于 14px */
 .leaf-mine p { margin: 0; }
-.leaf-mine.is-warn { background: var(--amber-bg); }
 .leaf-mine-chong { color: var(--amber); font-weight: 600; }
 .leaf-mine small { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--mo-2); }
 /* L-34：档外字号收回六档 */

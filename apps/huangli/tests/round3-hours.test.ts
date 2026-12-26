@@ -51,8 +51,8 @@ describe('F-18 理由第一行说人话', () => {
   const z = (y: number, n: number) => ({ yes: Array(y).fill('x'), no: Array(n).fill('y') });
   it('先说能不能办，再说有没有书反对；不出书名', () => {
     expect(plainLead(z(3, 1), '次吉')).toBe('可以办，也有书不太赞成'); // 2026-12-17：不报部数
-    expect(plainLead(z(4, 2), '上吉')).toBe('很好，可以办，也有书不太赞成');
-    expect(plainLead(z(5, 0), '上吉')).toBe('很好，可以办，说到的 5 部古书都说可以'); // 第六轮回归 E-15：全站一种说法 // 第四轮 F-86：写上几部
+    expect(plainLead(z(4, 2), '上吉')).toBe('可以办，很好，也有书不太赞成');
+    expect(plainLead(z(5, 0), '上吉')).toBe('可以办，很好，说到的 5 部古书都说可以'); // 第六轮回归 E-15：全站一种说法 // 第四轮 F-86：写上几部
     expect(plainLead(z(1, 5), '大凶')).toBe('很不宜办，多数书说不宜');
     expect(plainLead(z(0, 4), '凶')).toBe('不宜办，说到的古书都说不宜');
   });

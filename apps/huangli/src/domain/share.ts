@@ -514,7 +514,7 @@ export function chongRule(cautions: string[], dead = false): { lead?: string; wh
   return m[2] === '宅主' ? { lead: `房主属${m[1]}的不要用这天`, who: '其他家人' } : { lead: dead ? undefined : `过世的人属${m[1]}的，安葬降一等`, who: '孝子' };
 }
 /** 等级后面的白话（第四轮 E-28：复制文字第一行只写「—— 次吉」，长辈看不懂）。 */
-const TIER_SAY: Record<string, string> = { 上吉: '很好，可以办', 次吉: '可以办', 平: '可考虑', 凶: '不宜', 大凶: '很不宜' };
+const TIER_SAY: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '可考虑', 凶: '不宜', 大凶: '很不宜' };
 /** 图上写等级先说白话：「可以办（次吉）」（第十一轮 r38-6：朋友看图没处点「次吉」是什么意思）。 */
 export const tierPlain = (t: string) => (TIER_SAY[t] ? `${TIER_SAY[t]}（${t}）` : t);
 /** 看病的时辰一句（分享文字用；页面上页顶已说）。 */

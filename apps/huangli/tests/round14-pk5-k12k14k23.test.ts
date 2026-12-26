@@ -100,7 +100,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
   it('普通日子（不从做七进来、不是节令）照旧按等级', () => {
     const o = build('jisi', '2026-12-14', X9);
     expect(fixedDay(o.judged.cautions)).toBe('');
-    expect(shareText(o).split('\n')[0]).toMatch(/日，(凶（不宜）|平（可考虑）|大凶（很不宜）|上吉（很好，可以办）|次吉（可以办）)$/);
+    expect(shareText(o).split('\n')[0]).toMatch(/日，(凶（不宜）|平（可考虑）|大凶（很不宜）|上吉（可以办，很好）|次吉（可以办）)$/);
   });
   it('做七分享图素色：灰墨框字、白底，不用红', () => {
     expect(cardInk({ sang: true })).toEqual({ ink: '#4a4a46', bg: '#fafaf8' });
@@ -140,7 +140,7 @@ describe('K23 分享图印章只按等级', () => {
       const { seal, img } = imgText(o);
       const late = lateHead(o.judged.cautions);
       const t = tierOf(o.judged);
-      if (t === '上吉' || t === '次吉') expect(seal).toEqual({ text: '好日子', color: '#276a3f', sub: t === '上吉' ? '很好，可以办（上吉）' : '可以办（次吉）' }); // 第十一轮 r38-6：先说白话
+      if (t === '上吉' || t === '次吉') expect(seal).toEqual({ text: '好日子', color: '#276a3f', sub: t === '上吉' ? '可以办，很好（上吉）' : '可以办（次吉）' }); // 第十一轮 r38-6：先说白话
       expect(seal.text).not.toBe('留意');
       if (late && isGood(o.judged)) expect(img.lines.join('\n')).toMatch(/3:40|只有[^；\n]+能用/); // fix16 B3-23：凌晨交节、时段整段在交节以后的，正文说时段里能用的是哪几个
     });

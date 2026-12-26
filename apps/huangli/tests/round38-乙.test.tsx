@@ -78,11 +78,11 @@ describe('答案卡', () => {
 });
 
 describe('装修那条线、约人、分享的字', () => {
-  it('装门赶不上的，「换一天」点进去直接列好日子（带 huan=1）', async () => {
+  it('装门赶不上的，「换一天」点进去直接列好日子（带 huan=那天）', async () => {
     at('2027-01-06T12:20');
     const ls = { 'huangli.picked.v1': { zhuangxiu: '2026-12-25', anmen: '2027-02-17', banjia: '2027-04-02' }, 'huangli.after.v1': { '装修|2026-12-25': 'ok' }, 'huangli.picked.info.v1': { 'anmen|2027-02-17': { n: '装门', a: '2026-12-29', t: '次吉', j: '我家' } }, 'huangli.follow.v1': { '水电验收|2026-12-25': '2027-01-13' } };
     const a = (await see('#/wode', { jia: HOME, ls, tag: 'reno' })).el.querySelector('a[aria-label="换一天装门"]');
-    expect(a?.getAttribute('href')).toMatch(/e=anmen.*&huan=1$/);
+    expect(a?.getAttribute('href')).toMatch(/e=anmen.*&huan=2027-02-17$/);
   }, 90000);
   it('黄历说宜请客、自己那格又不是「缓一缓」的周六，约人算得上（N37-7）', async () => {
     at('2026-12-25T20:30');

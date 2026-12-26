@@ -63,7 +63,7 @@ it('句子自己带了箭头的，withGo 不再印第二个', () => {
 });
 it('一行末尾的箭头都用 withGo：分开写「{tidy(…)}<span className="go"」会让箭头单独掉到下一行', () => {
   // 这几行的箭头钉在行的最右边（.go-rows、.fm-daily、首页财神那行），不跟着字走，不会掉行
-  const OWN = ['这天另外拜神、祈福的，看这天的宜忌', '填上生日，冲你的那天替你去掉', '年后哪天开工，也先看好', '新店头一次开张，另外挑'].map((t) => `OwnDays.tsx：tidy('${t}')`).concat('common.tsx：tidy(l.label)', "TodayExtras.tsx：tidy('想每天早上或晚上看一眼')", 'TodayView.tsx：tidy(cai)');
+  const OWN = ['这天另外拜神、祈福的，看这天的宜忌', '填上生日，冲你的那天替你去掉', '年后哪天开工，也先看好', '新店头一次开张，另外挑'].map((t) => `OwnDays.tsx：tidy('${t}')`).concat('common.tsx：tidy(l.label)', "TodayExtras.tsx：tidy('每天早上或晚上，提醒我看一句')", 'TodayView.tsx：tidy(cai)');
   const src = `${process.cwd()}/src/`, bad: string[] = [];
   for (const f of readdirSync(src, { recursive: true }) as string[]) if (f.endsWith('.tsx') && f !== 'ui/tidy.tsx' && f !== 'ui\\tidy.tsx' /* withGo 自己 */) for (const m of readFileSync(src + f, 'utf8').matchAll(/\{(tidy\((?:(?!\)\}).)*\))\}<span className="go"/g)) {
     const at = `${f.replace(/^.*[\\/]/, '')}：${m[1]}`; if (!OWN.includes(at)) bad.push(at);

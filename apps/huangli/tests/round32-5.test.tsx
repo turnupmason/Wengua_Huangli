@@ -144,7 +144,7 @@ describe('冲他的日子不推签约、出远门；两处「最近」同一个'
       at(t);
       const { el } = await see(`#/pick?e=${e}`, { member, jia: N24, tag: `yin${t}${e}${member}`, act: async (c) => { for (let i = 0; i < 1500 && !c.querySelector('.pick-now-row'); i++) await new Promise((ok) => setTimeout(ok, 10)); } });
       // 答案卡、会员页顶那行、月历下面「就定这天」那条：叫人去的都算（全月的明细照列）
-      const rows = [...el.querySelectorAll('.pick-sum, .pick-brief, .pick-now-row')].map((x) => x.textContent!.replace(/[\u200b\u2060]/g, '').split('会放进去')[0] /* 日历里第二天那条「记一下」不是推荐 */);
+      const rows = [...el.querySelectorAll('.pick-sum, .pick-brief, .pick-now-row')].map((x) => x.textContent!.replace(/[\u200b\u2060]/g, '').replace(/会放进去.*$|\d+月\d+日（周.）还会提醒.*$/, '') /* 日历里第二天那条「记一下」不是推荐 */);
       expect(rows.length, `${t} ${e} ${member}`).toBeGreaterThan(1);
       for (const l of rows) for (const [w] of l.matchAll(/\d+月\d+日（周.）/g)) { const d = `${mdOf(w) >= '12' ? '2026' : '2027'}-${mdOf(w)}`; if (months.includes(d.slice(5, 7) as never)) expect(dayGz(d)[1], `${e}：${l}`).not.toBe('寅'); if (e === 'qiyue') expect(new Date(d).getUTCDay(), `${e}：${l}`).not.toBe(0); }
     }

@@ -37,7 +37,7 @@ describe('F-01、O-01、O-09：交节当天能用的时辰（等级不变，只�
     const d = day('chuanjing', '2027-01-05'); // 1.34.0：室内装修这天已是凶，换穿井修井
     expect(bestCaution(d)).toMatch(/^这天没有能用的时辰：/);
     expect(shareCaution(d)).toMatch(/^这天没有能用的时辰：/);
-    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '好日子', color: '#276a3f', sub: '很好，可以办（上吉）' }); // 第十一轮 r38-6：先说白话，等级放括号；fix14 K23：印章只按等级，提醒在正文
+    expect(sealOf('上吉', false, '这天没有能用的时辰')).toEqual({ text: '好日子', color: '#276a3f', sub: '可以办，很好（上吉）' }); // 第十一轮 r38-6：先说白话，等级放括号；fix14 K23：印章只按等级，提醒在正文
     expect(sealOf('上吉').text).toBe('好日子');
   });
   it('客户单：交节以后也没有能用的时辰，不印「时辰请定在交节以后」', () => {

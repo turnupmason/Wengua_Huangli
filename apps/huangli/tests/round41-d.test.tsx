@@ -30,9 +30,9 @@ it('放进日历前说有几条：三天以内一条条写，不让人对着「�
   const pick = (ds: string[]) => { localStorage.clear(); localStorage.setItem('huangli.picked.v1', JSON.stringify({ kaoshi: ds })); localStorage.setItem('huangli.picked.info.v1', JSON.stringify(Object.fromEntries(ds.map((d) => [`kaoshi|${d}`, { n: '考研' }])))); };
   pick(['2026-12-26', '2026-12-27']);
   const at = (d: string) => ({ name: '考研', date: d, event: 'kaoshi' as const });
-  expect(plain(calSays([at('2026-12-26'), at('2026-12-27')], true))).toMatch(/^会放进去3条：12月26日（周六）考研；12月27日（周日）考研；12月28日（周一）/);
+  expect(plain(calSays([at('2026-12-26'), at('2026-12-27')], true))).toMatch(/^会放进去2天：12月26日（周六）考研；12月27日（周日）考研。12月28日（周一）还会提醒/);
   pick([26, 27, 28, 29].map((d) => `2026-12-${d}`));
-  expect(plain(calSays([26, 27, 28, 29].map((d) => at(`2026-12-${d}`)), true))).toMatch(/^会放进去5条：上面这4天，和12月30日/);
+  expect(plain(calSays([26, 27, 28, 29].map((d) => at(`2026-12-${d}`)), true))).toMatch(/^上面这4天都放进去。12月30日（周三）还会提醒/);
 });
 
 describe('从日历点「考研」那条进来', () => {

@@ -380,10 +380,10 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
           {/* 第五轮 F-43：面试按「考试面试」看 */}
           {ev === 'shangren' && <p className="alm-why-note">{tidy(["去面试的，按", <a className="dj-inline" href={`#/pick?e=kaoshi&m=${date.slice(0, 7)}&d=${date}`}>「考试面试」</a>, "看这一天；", tidy('这里看的是上任、入职报到。')])}</p>}
             {/* 第八轮 X4-8（z1）：上面撕页「——说可以和说不宜的书一样多……」已说的原因，这里不再说一遍 */}
-            {!(ev === 'qiuyi' && !isGood(j)) /* 看病不出「凶」字，几部书怎么说在下面（D-0042 r10-4） */ && ((t) => t && <p className="alm-verdict-sum">{tidy(`${jieLing && !t.includes('另外择日') ? ev === 'kaiye' ? '新店头一次开张：' : '另外择日办的：' /* 照习俗办的日子，这句是给另外择日的人看的 */ : ''}${t}`)}</p>)(!isGood(j) && j.zonghe && /^不宜办，/.test(sumText) && ((w) => !!w && seenNorm([w])(sumText.replace(/^不宜办，|。$/g, '')))(downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji })) ? '' /* 等级那行刚说过不宜 */ : go ? sumText.replace(/^(很)?不宜办[：，]/, '这天的不利：') : sumText)}
+            {!(ev === 'qiuyi' && !isGood(j)) /* 看病不出「凶」字，几部书怎么说在下面（D-0042 r10-4） */ && ((t) => t && <p className="alm-verdict-sum">{tidy(`${jieLing && !t.includes('另外择日') ? ev === 'kaiye' ? '新店头一次开张：' : '另外择日办的：' /* 照习俗办的日子，这句是给另外择日的人看的 */ : ''}${t}`)}</p>)(!isGood(j) && j.zonghe && /^不宜办，/.test(sumText) && ((w) => !!w && seenNorm([w])(sumText.replace(/^不宜办，|。$/g, '')))(downWhy(j.zonghe, { single: jia.single, owners, ji: j.ji })) ? '' /* 等级那行刚说过不宜 */ : go ? sumText.replace(/^(很)?不宜办[：，]/, '这天的不利：') : sumText.replace(/^可考虑[：，]/, '') /* 上面日签刚说过「平，可考虑」，这里只写理由 */)}
             {banquet && j && tierOf(j) === '平' && weekday(date) % 6 === 0 && <p className="alm-why-note">{tidy('亲友只有周末能来的，照办不妨。')}</p> /* 第十轮复测 p40-6 */}
             {/* D-0038 第五节：书上说法不一的，几部说宜、几部说忌、忌的那部说了什么，照实写（和免费预告同一句） */}
-            {split && <p className="alm-why-note pick-books-say">{tidy(`${bookTally(bRows!)}。${bookNos(bRows!)}。${isGood(j) ? `合起来${tierOf(j) === '平' ? '可以考虑' : '可以办'}${ev === 'qiuyi' ? '；急病不看日子' : ''}。` : ''}` /* r40-7、r10-2：写了说忌的，接一句合起来怎样 */)}</p>}
+            {split && <p className="alm-why-note pick-books-say">{tidy(`${bookTally(bRows!)}。${(ygj ? bookNos(bRows!).replace(/杨公忌（[^（）]*）/g, '杨公忌') /* 是什么在下面「不利」里写 */ : bookNos(bRows!))}。${isGood(j) ? `合起来${tierOf(j) === '平' ? '可以考虑' : '可以办'}${ev === 'qiuyi' ? '；急病不看日子' : ''}。` : ''}` /* r40-7、r10-2：写了说忌的，接一句合起来怎样 */)}</p>}
             {/* 第十轮 p11-2：填了出生年的，说清这天比只按生肖多看了哪一条 */}
             {ev === 'jiaqu' && (couple?.groomGz || couple?.brideGz) && <p className="alm-why-note">{tidy(((xs) => (xs.length ? `按两人出生年算，这天比只按生肖多看到：${xs.join('；')}。等级以这里的为准。` : '已按两人出生年算，比只按生肖细；这天没有另外加减，等级以这里的为准。'))([...(j.zonghe?.xz?.good ?? []), ...(j.zonghe?.xz?.minor ?? [])].filter((x) => !/冲|刑|害/.test(x)).map((x) => plainXz(x, jia.single, false, { [couple.groom ?? '']: '新郎', [couple.bride ?? '']: '新娘', ...owners }).replace(/^这天(是|有)?/, ''))))}</p>}
             {/* D-0035 F04：规则更新后这天的等级变了（服务器 change.say，不出版本号） */}
@@ -503,7 +503,7 @@ export function DayDetail({ own, unset, goName, hourAlt, topSaid, shangma, date,
       {ev && general && (
         <div className="alm-scope">
           {/* 黄黑道只用青龙起例这一套，与撕页同（第三轮 A-01）；百事忌写「逢某某」（A-08 病句） */}
-          {(warns.length > 0 || ygj) /* 2026-12-17：只说黄道、建除的，上面撕页已有，不重复 */ && <p>{tidy([<b>{tidy("这一天本身怎么样")}</b>, "（不论办什么事）：", tidy(`${dayScope(dao?.tag?.[0] ?? '', general.v.replace(/日$/, ''), warns.map((w) => w.v), dao?.v.replace(/[黄黑]道$/, '') ?? '', !j || ygj)}。`)])}</p>}
+          {warns.some((w) => !(ygj && w.v.includes('杨公忌'))) /* 2026-12-17：只说黄道、建除的，上面撕页已有，不重复 */ && <p>{tidy([<b>{tidy("这一天本身怎么样")}</b>, "（不论办什么事）：", tidy(`${dayScope(dao?.tag?.[0] ?? '', general.v.replace(/日$/, ''), warns.map((w) => w.v).filter((w) => !(ygj && w.includes('杨公忌'))) /* 「不利」里已写全，不说第二遍 */, dao?.v.replace(/[黄黑]道$/, '') ?? '', !j || ygj)}。`)])}</p>}
           {/* 只有一部书说凶、结论仍可办、又不是杨公忌这类老说法的凶日时才宽慰（AI 用户 u1、n5；第三轮 A-08） */}
           {/* 第四轮 A-12：只在次吉以上说，免得「1 比 1 判凶」的日子也读成不用担心 */}
           {/* 第五轮 A-49：只有一部说不宜本来只到「平」，到次吉以上都是靠「我家」升的，不再说「不必太担心」（和「这一条很严」打架） */}

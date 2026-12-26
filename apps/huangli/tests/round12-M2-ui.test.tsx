@@ -67,7 +67,7 @@ describe('要不要提醒，就地问一次', () => {
     cleanup(); localStorage.clear(); app = false;
     render(<AskDaily />);
     expect(find('好')).toBeUndefined();
-    expect(text()).toMatch(/想每天早上或晚上看一眼/);
+    expect(text()).toMatch(/每天早上或晚上，提醒我看一句/);
   });
   it('N14-3：从提醒点进来（me=1）先停在「今天对你」，地址收干净', () => {
     const roll = vi.fn(); Element.prototype.scrollIntoView = roll;

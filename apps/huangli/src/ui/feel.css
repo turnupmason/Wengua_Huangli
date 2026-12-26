@@ -138,8 +138,8 @@
 }
 /* 候选：选中的那天铺一层底色，左边一道，字不贴框；字和标题左边对齐 */
 .app .alm-list h3 { margin-inline: 0; }
-.app .alm-list > ul { margin-inline: -10px; }
-.app .alm-list li button { padding: 12px 10px; }
+.app .alm-list > ul { margin-inline: -16px; } /* 选中那行铺到卡边，字和别的行对齐（原来只伸出去 10，左右各露一道） */
+.app .alm-list li button { padding: 12px 16px; border-radius: 0; }
 .app .alm-list button.on { background: var(--zhu-soft); box-shadow: inset 3px 0 0 var(--mo); }
 .app .alm-list li:has(> button.on), .app .alm-list li:has(> button.on) + li { border-top-color: transparent; }
 /* 已定的那天：名目、还有几天，右边盖一个「定」；刚点「就定这天」时看着它盖下去 */

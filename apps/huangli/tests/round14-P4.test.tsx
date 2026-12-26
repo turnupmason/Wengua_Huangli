@@ -54,10 +54,10 @@ describe('丙 1、2：过了的事、日历里跟着的那条', () => {
       expect(x.tier).toMatch(/吉/);
     }
   });
-  it('考试、面试、入职：放进去之前写明两条、各是哪天；第二天那条当天上午响', () => {
+  it('考试、面试、入职：放进去之前写明第二天还会提醒记什么；第二天那条当天上午响', () => {
     const says = calSays([{ name: '面试', date: '2026-12-24', event: 'kaoshi' }]);
-    expect(says).toBe('会放进去 2 条：12月24日（周四）面试；12月25日（周五）面试结果哪天出？记一下。');
-    expect(calSays([{ name: '入职', date: '2027-01-04', event: 'shangren' }])).toContain('1月5日（周二）试用期到哪天、哪天发工资？记一下');
+    expect(says).toBe('12月25日（周五）还会提醒你记下面试结果哪天出。');
+    expect(calSays([{ name: '入职', date: '2027-01-04', event: 'shangren' }])).toContain('1月5日（周二）还会提醒你记下试用期到期、发工资的日子');
     expect(calSays([{ name: '请客', date: '2026-12-26', event: 'yanke' }])).toBe('');
     const t = icsCalendar([{ title: '面试', date: '2026-12-24' }, thenOf({ name: '面试', date: '2026-12-24', event: 'kaoshi' })!]);
     expect(t.match(/BEGIN:VEVENT/g)).toHaveLength(2);
@@ -122,7 +122,7 @@ describe('丙 6、7：图例、叫法、小处', () => {
     const t = await face('#/pick?e=qiusi&m=2027-02');
     expect(t).toMatch(/2月14日（周日）[\s\S]{0,60}这天调休上班/);
     expect(hit(t, /调休上班.*周末|周末.*调休上班/)).toEqual([]);
-    expect(t).toMatch(/好日子都标着|先标的就是上面这几天，别的点开看/);
+    expect(t).toMatch(/好日子都标着|先标上了上面这/);
   });
   it('面试当天只叫面试', async () => {
     expect(goAnyway('kaoshi', '', '面试')).toBe('面试的日子是定的，照常去');

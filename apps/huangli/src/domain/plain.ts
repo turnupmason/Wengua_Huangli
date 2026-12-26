@@ -885,7 +885,7 @@ export const ALL_SEVEN = allYes(6);
  * tier 是综合等级；赞成、不赞成按 plainVotes 同一数法。
  */
 // 第五轮 F-113：「平」和列表、日历同叫「可考虑」
-const LEAD_WORD: Record<string, string> = { 上吉: '很好，可以办', 次吉: '可以办', 平: '可考虑', 凶: '不宜办', 大凶: '很不宜办' };
+const LEAD_WORD: Record<string, string> = { 上吉: '可以办，很好', 次吉: '可以办', 平: '可考虑', 凶: '不宜办', 大凶: '很不宜办' };
 /** 后半句：书里有没有反对的（选日子列表每行也用这半句）。 */
 export function plainBooks(z: Votes, tier: string): string {
   const [y, n] = [z.yes.length, z.no.length];
@@ -910,11 +910,12 @@ export function plainBooks(z: Votes, tier: string): string {
 /** first：最要紧的降等原因（第六轮 F-53：出行逢归忌、往亡），紧跟几部书那一句说，不等「另 3 条」展开。 */
 export function plainLead(z: Votes, tier: string, o: { why?: string; bad?: number; up?: string; pros?: number; first?: string } = {}): string {
   let b = plainBooks(z, tier);
-  if (o.up) b += `（${o.up}）`;
+  const up = o.up && /^(.+?)，所以更好$/.exec(o.up)?.[1];
+  if (o.up) b += !up ? `（${o.up}）` : /^\S{0,8}出生年的「/.test(up) ? `，又逢${up}` : `；${up}，更好`; // 括号套括号读不顺（006-6）
   if (o.first) return `${LEAD_WORD[tier] ?? tier}，${b}；${o.first}`;
   if (o.why && b.endsWith('但另有不利')) b = b.replace(/另有不利$/, o.why);
   // 第六轮 A-15：「都赞成」紧跟「另有不利」读着打架：改说「都说可以」，小不利另见下面逐条
-  else if (o.bad && /^(说到的 \d+ 部古书都说可以|古书说可以)/.test(b)) b = `${b}；只是有几条小讲究不太好`; // 2026-12-17：不报数（和下面列的条数对不上）
+  else if (o.bad && /^(说到的 \d+ 部古书都说可以|古书说可以)/.test(b)) b = `${b}；小讲究见下面`; // 2026-12-17：不报数（和下面列的条数对不上）
   // 2026-12-17：不宜的日子不再说「（另有一处小有利，抵不过，见下）」——下面「✓ 有利」照列
   return `${LEAD_WORD[tier] ?? tier}，${b}`;
 }

@@ -152,11 +152,11 @@ describe('A05：宜栏下一件事只说一遍、件数一致', () => {
     await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/对我们俩来说/) /* 第九轮 D5：套名不带引号 */, { timeout: 5000 });
     // 宜栏件数等「按我家另算」之后才出来（负载高时偶尔晚一拍），先等它
     // 2026-12-16 创始人「两处都改」「没动的都必须处理好」：宜栏按我家只列吉的；通用宜里拿掉的在「按我家另算」一句点名，不另起一句
-    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/[^。]*等 \d+ 项就不太合适/), { timeout: 5000 });
+    await waitFor(() => expect(txt(r, '.leaf-mine')).toMatch(/不太适合：[^。]*等 \d+ 项/), { timeout: 5000 });
     expect(txt(r, '.leaf-yiji .is-yi')).not.toMatch(/合看：/);
     expect(txt(r, '.leaf-yiji')).not.toMatch(/通用的宜里还有|老黄历这天还写着/);
     expect(txt(r, '.leaf-mine')).not.toMatch(/上面的宜里，/);
-    expect(txt(r, '.leaf-mine')).not.toMatch(/不太适合[^。]*等 \d+ 项/);
+    expect(txt(r, '.leaf-mine').match(/不太适合/g)).toHaveLength(1);
   });
 });
 
