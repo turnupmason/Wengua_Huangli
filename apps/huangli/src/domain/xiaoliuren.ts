@@ -13,10 +13,11 @@ import { GONGS, type Gong } from './gongs';
 import { askKindOf, topicOf, type AskKind } from './askKind';
 import { askFrame, easy } from './frame';
 import { bodyAsk } from './qiuzhu';
+import { plainOne } from './askPlain';
 export { askKindOf, cool, everyday, plainAsk, type AskKind } from './askKind';
 import { TOPICS, outcome, topicOf as sayTopic } from './askTopic';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
-export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) || easy(q) ? askKindOf(q) : null);
+export const calm = (q: string): AskKind | null => (askFrame(q) || plainOne(q) || READY.includes(q) || easy(q) ? askKindOf(q) : null);
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -161,12 +162,15 @@ export const GONG_SAY: Record<string, string> = {
 /** 问的那件事怎么答：细分得出的用细分的（askTopic.ts），分不出的用这一大类的。plain：不配吉凶颜色（看不出的、身体上的）。 */
 export function sayOf(gong: string, q: string, kind: AskKind): { head: string; todo: string; say: string; plain?: boolean; topic?: string } | null {
   const t = sayTopic(q, kind) ?? (bodyAsk(q) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
+  const said = (kind === 'bad' || /^(?:apart|last|laid)$/.test(t?.id ?? '')) && gong === '速喜' ? '书上比作「人就要到」：很快就有准信。' : GONG_SAY[gong]; // 问「会不会被裁」的，「来得快」听着像坏事来得快；问走不走得下去的也不对题
   if (t?.none) return { head: t.none[0], todo: t.none[1], say: '这一课只看事情快慢、顺不顺，别的看不出来。', plain: true, topic: t.id };
-  if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : GONG_SAY[gong], plain: t.body, topic: t.id };
+  if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : said, plain: t.body, topic: t.id };
   const k = t?.id === 'exam' ? 'exam' : kind === 'do' && outcome(q) ? (/财|钱|赚/.test(toJian(q)) ? 'money' : 'ok') : kind;
-  return k === 'day' || k === 'which' || k === 'other' ? null : { head: ASK_SAY[gong][k][0], todo: ASK_SAY[gong][k][1], say: GONG_SAY[gong], topic: t?.id };
+  return k === 'day' || k === 'which' || k === 'other' ? null : { head: ASK_SAY[gong][k][0], todo: ASK_SAY[gong][k][1], say: said, topic: t?.id };
 }
 const TABLE = /麻将|打牌|扑克|斗地主/;
+/** 钱、官司、身体、一住几年的：才说「照实际情况拿主意」（mang7c：90 课里写了 72 次，问游戏上分也写） */
+const GRAVE = /钱(?!包)|财|债|贷|欠|工资|押金|投资|理财|生意|开店|[开盘].{0,5}店|创业|房|合同|签约|官司|起诉|仲裁|律师|传票|被[^，。]{0,3}告|病|药|医院|手术|结婚|离婚/;
 const BIG = /分手|离婚|退婚|结婚|领证|绝交|断绝|辞职|裸辞|跳槽|退学|休学|[买卖]房|借钱|钱借|贷款|投资|创业|移民|要孩子|怀上|官司|起诉|仲裁/;
 /** 「可以这样用」：每一课至少一条能照做的（other 用这一宫自己那条、day 去选日子，在 XiaoliurenTool 里加）。大事不催人「今天就开个头」，只请他和人商量；靠运气的劝一句。 */
 export function askTodo(gong: string, q: string, kind: AskKind = askKindOf(q)): string[] {
@@ -174,7 +178,7 @@ export function askTodo(gong: string, q: string, kind: AskKind = askKindOf(q)): 
   if (a?.topic && TOPICS.find((x) => x.id === a.topic)?.body) return [a.todo, /spay|pet/.test(a.topic) ? '吃药、动手术，都听宠物医生的。' : '看病、用药、动手术，都听医生的。'];
   return [
     /被[^，。]{0,4}(?:告了|起诉)|传票/.test(t) ? '法院通知上写了哪天，就按那天办；拿不准的，早点找律师问。' : '',
-    a ? ((big && kind === 'do' && !a.topic) || TABLE.test(t) ? '' : a.todo) : kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : '',
-    a?.topic === 'lottery' || TABLE.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : a?.topic === 'stock' ? '涨跌谁也说不准，别照这一课去买卖。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : a?.plain && a.todo ? '' : '要紧的事，照实际情况拿主意。',
+    a ? ((big && kind === 'do' && !a.topic) || TABLE.test(t) || (/被[^，。]{0,4}(?:告了|起诉)|传票/.test(t) && /律师/.test(a.todo)) /* 上面那句说过律师了 */ ? '' : a.todo) : kind === 'which' ? (/怎么办|咋办|咋整/.test(t) ? ASK_SAY[gong].bad[1] : '改成「要不要……」「能不能……」再问，答得更具体。') : '',
+    a?.topic === 'lottery' || TABLE.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : a?.topic === 'stock' ? '涨跌谁也说不准，别照这一课去买卖。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : a?.plain && a.todo ? '' : GRAVE.test(t) || !(a?.todo || kind === 'which' || kind === 'day' || kind === 'other') ? '要紧的事，照实际情况拿主意。' : '',
   ].filter(Boolean);
 }

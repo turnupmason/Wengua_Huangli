@@ -12,7 +12,7 @@ import { tidy } from './tidy';
 const RANK = ['上吉', '次吉', '平', '凶', '大凶'];
 const MOST = 16, CHUNK = 8; // often 一次最多八天
 
-export function SpanSay({ span, item, loadKey, doL, zang, ok, avoid, warn, name, go }: { span: Span; item: OftenItem; loadKey: string; doL: string; zang?: boolean; /** 只列工作日的（领证） */ ok: (d: string) => boolean; avoid: (d: string) => boolean; warn: (d: { date: string; tier: string; wg?: string[] }) => string[]; /** 他选的叫法（面试、开庭） */ name: string; go: (d: string) => void }) {
+export function SpanSay({ span, item, loadKey, doL, zang, ok, none, tip, avoid, warn, name, go }: { span: Span; item: OftenItem; loadKey: string; doL: string; zang?: boolean; /** 只列工作日的（领证） */ ok: (d: string) => boolean; /** 一天都不剩时怎么说（他自己要避开的） */ none?: string; /** 只问一天的，先说这一句（调休那天领证） */ tip?: string; avoid: (d: string) => boolean; warn: (d: { date: string; tier: string; wg?: string[] }) => string[]; /** 他选的叫法（面试、开庭） */ name: string; go: (d: string) => void }) {
   const n = Math.round((Date.parse(span.to) - Date.parse(span.from)) / 864e5) + 1, near = n <= MOST;
   const r = useRemote(near ? `span:${span.from}:${n}:${loadKey}` : null, async () => (await Promise.all(Array.from({ length: Math.ceil(n / CHUNK) }, (_, i) => fetchOften(addDays(span.from, i * CHUNK), Math.min(CHUNK, n - i * CHUNK), [item])))).flatMap((x) => x.days));
   // 只问一天的，看看是不是照习俗定的日子（清明扫墓、腊月廿三祭灶）：先说照办，不说「不适合」
@@ -22,7 +22,7 @@ export function SpanSay({ span, item, loadKey, doL, zang, ok, avoid, warn, name,
   if (!r.data || (n === 1 && fix === undefined)) return r.error ? null : <p className="alm-teaser is-waiting" role="status">{tidy(`正在看${span.say}…`)}</p>;
   const days = r.data.filter((d) => ok(d.date)).map((d) => ({ date: d.date, ...d.tiers[0], wg: d.tiers[0].wg?.split('、'), tier: d.tiers[0].none && /吉/.test(d.tiers[0].tier) ? '平' : d.tiers[0].tier as string }));
   const one = n === 1, when = one ? `${short(span.from) === span.say.replace('号', '日') ? '' : `${span.say}，`}${md(span.from)}` : `${span.say}（${short(span.from)}–${short(span.to)}）`;
-  if (!days.length) return <p className="alm-teaser is-flat" role="status">{tidy(`你问的${when}：不是上班日，办不了${doL}，看下面的日子。`)}</p>;
+  if (!days.length) return <p className="alm-teaser is-flat" role="status">{tidy(`你问的${when}：${none ?? (one && tip ? tip : `不是上班日，办不了${doL}`)}，看下面的日子。`)}</p>;
   const best = [...days].sort((a, b) => RANK.indexOf(a.tier) - RANK.indexOf(b.tier) || Number(avoid(a.date)) - Number(avoid(b.date)) || a.date.localeCompare(b.date))[0];
   const top = days.filter((d) => /吉/.test(d.tier)).length, flat = days.filter((d) => d.tier === '平').length, bad = !top && !flat, worst = days.filter((d) => d.tier === '大凶');
   const w = warn(best), qm = nextTerm(span.from, '清明');
@@ -32,7 +32,7 @@ export function SpanSay({ span, item, loadKey, doL, zang, ok, avoid, warn, name,
     : item.e === 'saomu' && qm <= span.to && bad ? `你问的${when}：清明当天（${short(qm)}）照习俗扫墓就好。想错开的，这几天都不算好，看下面的日子。` : `${item.e === 'saomu' && qm <= span.to ? `清明当天（${short(qm)}）照习俗扫墓就好。想错开的，` : ''}${top ? `你问的${when}有 ${top} 天好日子，先看` : flat ? `你问的${when}没有好日子，不好不坏能办的有 ${flat} 天，先看` : `你问的${when}没有适合${doL}的日子。${worst.length && worst.length < days.length ? `${item.e === 'chuxing' ? '行程定了的照常走，能挑的' : '非这几天不可的，'}避开大凶的${worst.map((d) => md(d.date).replace(/（.*/, '')).join('、')}。` : ''}`}`;
   return (
     <p className={`alm-teaser${top ? '' : ' is-flat'}`} role="status">
-      {tidy(say)}{!one && !bad && <> <button type="button" className="dj-inline" onClick={() => go(best.date)}>{tidy(`${md(best.date)}，${best.tier}`)}<span className="go" aria-hidden="true"> ›</span></button>{notes && tidy(`；${notes}`)}。</>}
+      {tidy(one && tip ? say.replace('：', `：${tip}。这天`) : say)}{!one && !bad && <> <button type="button" className="dj-inline" onClick={() => go(best.date)}>{tidy(`${md(best.date)}，${best.tier}`)}<span className="go" aria-hidden="true"> ›</span></button>{notes && tidy(`；${notes}`)}。</>}
     </p>
   );
 }

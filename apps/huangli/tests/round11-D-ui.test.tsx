@@ -144,7 +144,7 @@ describe('小六壬先看问法（复走退回 r21-7）', () => {
     const { ans, todo } = ask('要不要回他消息', daan);
     expect(ans).toContain('大安：偏稳，不用赶');
     expect(ans).not.toMatch(/出门|动静/);
-    expect(todo).toEqual([expect.stringContaining('拿不准的先问问人'), expect.stringContaining('照实际情况拿主意')]);
+    expect(todo).toEqual([expect.stringContaining('拿不准的先问问人')] /* 套话只在钱、官司、身体上写（mang7c） */);
   });
   it('分不出类的说这一宫的大意；挑哪天的带去选日子', () => {
     expect(ask('今天运气怎么样', daan).ans).toContain('大安：平稳，照常就好');
