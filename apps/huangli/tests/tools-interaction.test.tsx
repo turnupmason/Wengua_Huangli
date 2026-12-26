@@ -54,7 +54,7 @@ describe('第 6 条：起名免费用完后，名单里的「看这个名字」�
     render(<Tools id="qiming" trial />);
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
     fireEvent.change(screen.getByLabelText(/男孩还是女孩/), { target: { value: '男' } }); // 第十轮 p15-2：配名先选男孩女孩
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await screen.findByText(/帮你配名字/, undefined, { timeout: 15000 });
     await waitFor(() => expect(screen.queryAllByRole('button', { name: '看这个名字' }).length).toBeGreaterThan(0));
     cleanup();
@@ -67,7 +67,7 @@ describe('第 6 条：起名免费用完后，名单里的「看这个名字」�
     render(<Tools id="qiming" />);
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
     fireEvent.change(screen.getByLabelText(/男孩还是女孩/), { target: { value: '男' } }); // 第十轮 p15-2：配名先选男孩女孩
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(screen.queryAllByRole('button', { name: '看这个名字' }).length).toBeGreaterThan(0), { timeout: 15000 });
   }, 20000);
 });
@@ -77,10 +77,10 @@ describe('第 4、5 条：错话写在那一栏下面、点名是哪一栏；校
     render(<Tools id="qiming" />);
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: '林' } });
     fireEvent.change(screen.getByLabelText(/名（选填）/), { target: { value: '昕' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await screen.findByText(/每个字的读音/, undefined, { timeout: 15000 });
     fireEvent.change(screen.getByLabelText('姓'), { target: { value: 'Li' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(invalid()).toBe(screen.getByLabelText('姓')));
     expect(document.activeElement).toBe(screen.getByLabelText('姓'));
     expect(tipOf(invalid()!).textContent).toContain('姓请填');
@@ -91,7 +91,7 @@ describe('第 4、5 条：错话写在那一栏下面、点名是哪一栏；校
     const [m, f] = document.querySelectorAll<HTMLInputElement>('input[type=date]');
     fireEvent.change(m, { target: { value: '1990-05-01' } });
     fireEvent.change(f, { target: { value: `${new Date().getFullYear() + 1}-01-01` } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(invalid()).toBe(f));
     expect(document.activeElement).toBe(f);
     expect(tipOf(f).textContent).toMatch(/^女方出生日期不能晚于今天/);
@@ -99,7 +99,7 @@ describe('第 4、5 条：错话写在那一栏下面、点名是哪一栏；校
     expect(m.getAttribute('aria-invalid')).toBeNull();
     // 改对后错话和标记都去掉
     fireEvent.change(f, { target: { value: '1991-06-01' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(invalid()).toBeNull());
     expect(f.getAttribute('aria-describedby') ?? '').not.toMatch(/\s/);
   });
@@ -117,7 +117,7 @@ describe('第 7 条：房子朝向配日子的日期从 1901 年 2 月 19 日起
     const day = dates[dates.length - 1];
     expect(day.min).toBe(MIN_DAY);
     fireEvent.change(day, { target: { value: '1901-01-10' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await waitFor(() => expect(invalid()).toBe(day));
     expect(tipOf(day).textContent).toContain('1901年2月19日到2099年12月31日');
     expect(fetch).not.toHaveBeenCalled();

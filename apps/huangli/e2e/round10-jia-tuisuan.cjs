@@ -14,8 +14,8 @@ const bama = { name: '爸妈家', nanName: '爸爸', nvName: '妈妈', birth: '1
     p.on('pageerror', (e) => errs.push(e.message));
     for (const [hash, act] of [
       ['/tuisuan/jiemeng', async () => { await p.locator('textarea').fill('梦见自己开新车撞到了墙，车没事'); await p.getByRole('button', { name: '解梦', exact: true }).click(); }],
-      ['/tuisuan/hehun', async () => { await p.getByRole('button', { name: '测算', exact: true }).click(); }],
-      ['/tuisuan/zuoxiang', async () => { await p.getByRole('button', { name: '爸妈家', exact: true }).click(); await p.waitForTimeout(500); await p.getByLabel(/^要办的事/).and(p.locator('select')).selectOption({ label: '安床' }); await p.getByRole('button', { name: '测算', exact: true }).click(); }],
+      ['/tuisuan/hehun', async () => { await p.getByRole('button', { name: '看结果', exact: true }).click(); }],
+      ['/tuisuan/zuoxiang', async () => { await p.getByRole('button', { name: '爸妈家', exact: true }).click(); await p.waitForTimeout(500); await p.getByLabel(/^要办的事/).and(p.locator('select')).selectOption({ label: '安床' }); await p.getByRole('button', { name: '看结果', exact: true }).click(); }],
     ]) {
       await p.goto(`${M}/#${hash}`); await p.waitForTimeout(3000);
       try { await act(); } catch (e) { errs.push(`动作 ${hash} ${String(e).slice(0, 80)}`); }

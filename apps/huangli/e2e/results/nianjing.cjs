@@ -1,9 +1,9 @@
-/** 古书论年：填年份，点「测算」。默认年、范围两头、甲子年；几龙治水等是按正月初一的干支手数的。 */
+/** 古书论年：填年份，点「看结果」。默认年、范围两头、甲子年；几龙治水等是按正月初一的干支手数的。 */
 const { SEED } = require('../screens.cjs');
 const txt = (page) => page.evaluate(() => (document.querySelector('.dj-result')?.textContent ?? '').replace(/[\s\u200b\u2060\ufeff]/g, ''));
 const must = async (page, settle, ...want) => { await settle(page); const t = await txt(page); const miss = want.filter((w) => !t.includes(w.replace(/\s/g, ''))); if (miss.length) throw new Error('结果里没有：' + miss.join('｜')); };
 const openAll = async (page, settle) => { await settle(page); await page.evaluate(() => document.querySelectorAll('.dj-result details').forEach((d) => { d.open = true; })); await settle(page); };
-const year = (y, deep, ...want) => async (page, { settle }) => { if (y) await page.getByLabel('公历年份').fill(y); await page.getByRole('button', { name: '测算' }).click(); if (deep) await openAll(page, settle); await must(page, settle, ...want); };
+const year = (y, deep, ...want) => async (page, { settle }) => { if (y) await page.getByLabel('公历年份').fill(y); await page.getByRole('button', { name: '看结果' }).click(); if (deep) await openAll(page, settle); await must(page, settle, ...want); };
 module.exports = [
   // 2027 丁未：正月初一丙辰日 → 一龙治水、六日得辛、十牛耕地；丁年木运不及，丑未年太阴湿土司天、太阳寒水在泉
   { name: '结果-古书论年-默认明年', hash: '#/tuisuan/nianjing', ls: SEED.ME, run: year('', false, '2027年：丁未羊年', '一龙治水', '上半年偏湿，下半年偏寒') },

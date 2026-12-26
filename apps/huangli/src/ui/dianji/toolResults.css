@@ -75,7 +75,11 @@
 .pro-card.is-shut > :not(.dj-sum, .alm-state) { display: none; }
 .dj-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .dj-sum > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; text-align: end; }
-.dj-tool .pro-form:focus { outline: none; }
+.dj-tool .pro-card > h2:focus { outline: none; }
+/* 「结果里的词」：词和它的说明挨着，词和词之间拉开 */
+.dj-tintro .dj-tintro-more dl { gap: 2px; }
+.dj-tintro .dj-tintro-more dd + dt { margin-top: 10px; }
+.app .dj-tool .dj-howto > .dj-list { margin: 0; }
 .app .dj-tool .pro-form .dj-field:has(> .dj-field-err) .alm-jia-eight button { border-color: var(--xiong); } /* 没选朝向：八颗按钮和别的格一样标红 */
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
@@ -226,6 +230,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 @media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }
 /* 设计复审 g4：结论表里「要留意」「没有完全补上」这类提醒用琥珀色（不用凶红） */
 .dj-ans-rows dd .dj-heed { color: var(--amber); }
+.dj-ans-rows dd .dj-good { color: var(--ji); }
 
 /* ===== 设计复审 2026-12-20 第二轮（g4、g5 逐条） ===== */
 /* g5-10：结论表右栏一律 600 粗体，没有重点——主值改常规偏粗，真正的结论另有标签或大字 */
@@ -320,6 +325,7 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
     radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--mo) 26%, transparent), transparent) right center / 14px 100% no-repeat scroll;
 }
 @media (max-width: 420px) { .app .dj-tool .dj-table :is(th, td) { padding-inline: 7px; } }
+.app .dj-tool .dj-table table { border-collapse: separate; border-spacing: 0; } /* 表头吸顶时合并边框会左深右浅；和典籍正文的表同一写法 */
 
 /* 一块字头一个字是开括号的顶到左边线（公共规则在 redesign.css；这几处是推算结果自己的结构，放这里不占首屏样式）：
    标签表意思那句是 b 起头的一行（小儿关煞「「千日」大约是…」）；大字结论按标点切成的每一块（.dj-ph，前一块总以标点收尾，不会压字）；

@@ -39,7 +39,7 @@ it('合婚：App 里复制的最后一行、分享图二维码都是 wengualabs.
   render(<Tools id="hehun" />);
   fireEvent.change(screen.getByLabelText('男方出生日期'), { target: { value: '1990-07-01' } });
   fireEvent.change(screen.getByLabelText('女方出生日期'), { target: { value: '1996-10-10' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   const card = await screen.findByRole('button', { name: '分享图片' }, { timeout: 15000 });
   await waitFor(() => expect((card as HTMLButtonElement).disabled).toBe(false), { timeout: 15000 });
   expect(await copy(0)).toMatch(/^http:\/\/localhost.*#\/tuisuan\/hehun$/); // 网页上照当前地址
@@ -54,7 +54,7 @@ it('起名：App 里看名字、收藏的名字两处复制，最后一行都是
   render(<Tools id="qiming" />);
   fireEvent.change(screen.getByLabelText('姓'), { target: { value: '李' } });
   fireEvent.change(screen.getByLabelText(/^名（选填）/), { target: { value: '浩然' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
   await waitFor(() => expect(document.querySelector('.dj-share > button[aria-pressed]')).toBeTruthy(), { timeout: 15000 });
   fireEvent.click(document.querySelector('.dj-share > button[aria-pressed]')!); // 结果下面那颗「收藏」
   await waitFor(() => expect(screen.getAllByRole('button', { name: '复制文字' }).length).toBe(2));

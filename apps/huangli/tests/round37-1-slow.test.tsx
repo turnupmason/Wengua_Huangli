@@ -26,7 +26,7 @@ const start = () => {
   render(<Tools id="qiming" />);
   fireEvent.change(screen.getByLabelText('姓'), { target: { value: '李' } });
   fireEvent.change(screen.getByLabelText('男孩还是女孩'), { target: { value: '男' } });
-  fireEvent.click(screen.getByRole('button', { name: '测算' }));
+  fireEvent.click(screen.getByRole('button', { name: '看结果' }));
 };
 const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const said = () => document.querySelector('.dj-result')!.textContent!;

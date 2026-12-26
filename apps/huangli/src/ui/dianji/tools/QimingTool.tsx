@@ -8,8 +8,8 @@ import { jiaDue, useJia, useJiaStore, isLichunDay } from '../../../services/jia'
 import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import type { Solar as SolarType } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
-import { ZhDate } from '../../JiaParts';
 import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
+import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
@@ -411,7 +411,7 @@ export default function QimingTool() {
         ) : (
           <p className="dj-lead">{tidy([pz.length > 1 ? `${pz.length} 个都列在这里了。` : '合适的只有这一个。', rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面「自己挑字的建议」。'])}</p>
         )}
-        {stale && <p className="dj-lead" role="status">{tidy("填的内容改了，重新点「测算」再看名字。")}</p>}
+        {stale && <p className="dj-lead" role="status">{tidy("填的内容改了，再点一次「看结果」。")}</p>}
       </>
     ) : null;
     const pickHow = <p>{tidy(`用字取自《易经与起名》《起名指南》的起名用字和现在常用的起名字，去掉生僻、老气、字义不宜作名和不合性别的字；笔画按康熙字典算，只留人格、地格、总格三个数都吉、三才也不凶的，名字的字不和姓同一个声母，读音没有《起名指南》说的毛病${que.length ? '；用字能补上所缺五行的排在前面（标着哪个字属什么），靠笔画数补的在后（标「笔画补」），再加上已经过多的那样五行的往后排' : ''}${rf.gender ? '' : '；没选男孩女孩，男名、女名和中性名轮流排'}。每个字后附五行和常用字义；五行大体按读音定，和按偏旁定的常不一样（如「峰」按读音属水，按山字旁是土）。`)}</p>;
@@ -430,7 +430,7 @@ export default function QimingTool() {
         {ran.pairs.length > (page + 1) * 6
           ? <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看几对<span className="alm-nw">（还有 {ran.pairs.length - (page + 1) * 6} 对）</span></button></p>
           : <p className="dj-lead">{tidy(`${ran.pairs.length > 1 ? `${ran.pairs.length} 对都列在这里了` : '成对的只有这一对'}。想多看，可以在「想要的字」里填一个字再测。`)}</p>}
-        {stale && <p className="dj-lead" role="status">{tidy('填的内容改了，重新点「测算」再看名字。')}</p>}
+        {stale && <p className="dj-lead" role="status">{tidy('填的内容改了，再点一次「看结果」。')}</p>}
       </>
     ) : null;
     /** 三才一行的小字：天格、人格、地格的五行连起来怎么生克（相同的不写）。 */
@@ -453,7 +453,7 @@ export default function QimingTool() {
     ];
     const notes = [
       // 2026-12-16 从表单挪来（表单里一填时刻就冒出来，下面整块跳）
-      rf.time && !rf.date && '只填了出生时刻：要看五行，请补上出生日期再点「测算」。',
+      rf.time && !rf.date && '只填了出生时刻：要看五行，请补上出生日期再点「看结果」。',
       bazi && rf.date > nowParts().date && '按预产期试算，出生后请用实际生日核对。',
       bazi && partial && '没填出生时刻，五行只按年、月、日算；补上时刻，缺的那一样可能就有了。',
     ].filter(Boolean) as string[];
@@ -762,7 +762,7 @@ export default function QimingTool() {
           </select>
         </label>
         </div>
-        <Bad at={at('date')}><label>出生日期（公历，选填）<Hint>生肖按立春分，立春前出生的算上一年的生肖。</Hint><DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} extra={sx ? `，属${sx}` : ''} /></label></Bad>
+        <Bad at={at('date')}><BirthInput label="出生日期（选填）" note="生肖按立春分，立春前出生的算上一年的生肖。" value={form.date} onChange={(v) => set({ date: v })} extra={sx ? `，属${sx}` : ''} /></Bad>
         {/* 存了几套「我家」：可以切到有孩子的那一套（第四轮 I-51） */}
         <SetPick />
         {/* 「我家」填了孩子生日：一键带入（D-0019 第 13 条） */}

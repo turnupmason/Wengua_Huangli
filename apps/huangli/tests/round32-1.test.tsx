@@ -80,7 +80,7 @@ describe('「对我」的图和发给 TA 的图（N11g-8、N17g-14）', () => {
 describe('合婚：发出去的和屏上同一句大字、同样几条（N17g-8）', () => {
   it('准备结婚、已经结婚：复制文字头一句就是屏上那句，每一条都在屏上找得到', async () => {
     for (const mode of [/^准备结婚/, /^已经结婚/]) {
-      const act = async (c: HTMLElement) => { await tap(mode)(c); await fill(['1996-08-12', '1998-03-25'], /^测算/)(c); };
+      const act = async (c: HTMLElement) => { await tap(mode)(c); await fill(['1996-08-12', '1998-03-25'], /^看结果/)(c); };
       const p = await see('#/tuisuan/hehun', { act, tag: `看${mode}` }), txt = p.txt.replace(/\s/g, '');
       const got = (await copyOf('#/tuisuan/hehun', { act, tag: String(mode) })).split('\n');
       expect(txt, got[1]).toContain(got[1].replace(/\s/g, ''));

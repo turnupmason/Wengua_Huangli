@@ -150,6 +150,8 @@ export function fangSay(name: string, spot: (c: string) => { tone: Tone; tag: st
   return hit ? { tone: hit.tone, tag: `多半${hit.tag}`, say: `${name}边分三段，${each}。` } : { tone: 'ping', tag: '三段不同', say: `${name}边分三段，${each}。` };
 }
 const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+/** 几个方位一起说时，从北起顺着转一圈排。 */
+export const round = (xs: string[]) => EIGHT.filter((d) => xs.includes(d));
 /** 第十轮 p22-7、p17-9：二十四个小格手机上看不进去——先问东西在哪一边，只答这一边；整张图折在下面。 */
 export function AskFang({ ask, spot, none }: { ask: string; spot: (c: string) => { tone: Tone; tag: string } | undefined; none?: string }) {
   const [at, setAt] = useState('');

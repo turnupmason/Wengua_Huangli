@@ -3,6 +3,7 @@
  * 农历的闰月、没有三十的，和 lunarNext.ts、做七排期（zuoqi.ts）同一规则：闰月按平月，没有三十取月底；页面写明那年按哪天。
  * 带历法库，只在用到时按需加载。存取、发给家人在 services/family.ts。
  */
+import { weekOf } from './selection';
 import { callHome, lateCall } from './callHome';
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 import './lunarCache';
@@ -27,7 +28,7 @@ export const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00
 /** 哪天说都行的几条不占元旦，让到 1月2日：那天早上先说新年好（D-0047 第 179 条）。 */
 export const offNewYear = (d: string) => (d.endsWith('-01-01') ? plus(d, 1) : d);
 export const gap = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
-export const weekOf = (d: string) => `周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}`;
+export { weekOf };
 export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 /** 日子写不写年份，全站只这一条（D-0047 第 154 条）：跨了年、又在两个月以外才写。「婚礼已定 5月15日」看不出是哪年（r12-N7）；岁末说「1月3日」谁都不会看错。往前也一样：上个月办的不写，前年的写。 */
 export const yearOf = (d: string, today: string) => (Math.abs(gap(d, today)) > 60 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');

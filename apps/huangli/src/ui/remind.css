@@ -55,7 +55,6 @@
 .app .remind-page .mine-acts > button:last-child { min-height: 34px; margin-right: -7px; padding: 0 6px; border-color: transparent; color: var(--mo-3); font-weight: 400; font-size: var(--fs-sm); }
 .remind-page .mine-acts:has(.add-cal > small) { grid-column: 1 / -1; } /* 「已下载……」另起一行，不把日子挤成窄条（N29-12） */
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .remind-page .home-rows li:has(> .mine-acts) { grid-template-columns: minmax(0, 1fr); } html:is([data-fs='2'], [data-fs='3']) .remind-page .mine-acts { flex-wrap: wrap; } } /* 320 宽、特大超大字：那排按钮（放进手机日历、去掉、以后每月都不记了）另起一行，不出屏 */
-.app .remind-page .add-cal > small:first-child { padding-bottom: 8px; }
 .app .remind-note > a { position: relative; }
 .app .remind-note > a::after { content: ''; position: absolute; inset: -12px -6px; }
 .remind-chips.is-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }

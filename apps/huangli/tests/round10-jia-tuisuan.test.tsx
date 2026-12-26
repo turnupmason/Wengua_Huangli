@@ -128,7 +128,7 @@ describe('I-23 与合婚切套（回归新发现）', () => {
   it('I-23：用「我家」准备结婚两人的生日合婚，数选日子里的天数时带两人的生年（和选日子同一口径）', async () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [w1] }));
     render(<Tools id="hehun" />);
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     await screen.findByText(/几种老合婚法里/, undefined, { timeout: 8000 });
     await waitFor(() => expect(bodies.some((b) => b.includes('/api/almanac') && b.includes('"brideGz":"辛巳"') && b.includes('"groomGz":"庚午"'))).toBe(true));
   });

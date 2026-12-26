@@ -5,6 +5,7 @@ import { shareBase } from '../../domain/shareBase';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
+import { land } from '../stay';
 import { tidy, tidyUser } from '../tidy';
 import { onDesk } from '../../services/deviceZone';
 import { stays } from '../../services/stays';
@@ -175,26 +176,26 @@ export function useRun<A extends unknown[]>(need: Late[], run: (...a: A) => unkn
  * 输入区 + 「看结果」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。
  * sum：出了结果后填的收成这一行（「大门朝南，2026年安灶　改」），结论提到第一屏；点「改」展开。没结果、不想收的不给。
  */
-export function Form({ title, showTitle, lead, note, children, onRun, stale, busy: busy0, runLabel = '测算', busyLabel = '正在查…', sum }: { sum?: string | false | null; title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
+export function Form({ title, showTitle, lead, note, children, onRun, stale, busy: busy0, runLabel = '看结果', busyLabel = '正在查…', sum }: { sum?: string | false | null; title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
   const trial = useContext(TrialCtx);
   const used = !!trial?.spent;
   const { s: w, again } = useWait(), busy = busy0 || w === 'busy';
   /** 已经为它拦过一次的那句「没认出来」：不改、再点一次，就当这一格没填。 */
   const toldBad = useRef<Element | null>(null);
-  const [open, setOpen] = useState(false), formBox = useRef<HTMLFormElement>(null);
+  const [open, setOpen] = useState(false), head = useRef<HTMLHeadingElement>(null);
   // 只藏不拆：农历公历的选择、展开的「更细」都还在；用掉的开通按钮不在页尾时（trial.tail）留着表单
   const shut = !!sum && !stale && !busy && !w && !open && (!used || !!trial?.tail);
   useEffect(() => {
     if (!open) return;
-    formBox.current?.focus({ preventScroll: true });
-    formBox.current?.parentElement?.scrollIntoView?.({ block: 'start', behavior: 'instant' }); // 展开的表单从头看起（页面会按下面的结果对齐，停在按钮那里）
+    head.current?.focus({ preventScroll: true }); // 焦点给标题，不给整张表单：Safari 点按钮不聚焦，焦点会落到能聚焦的外层，页面一滚这一下就点空了
+    head.current?.parentElement?.scrollIntoView?.({ block: 'start', behavior: 'instant' }); // 展开的表单从头看起（页面会按下面的结果对齐，停在按钮那里）
   }, [open]);
   return (
     <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
       {shut && <p className="dj-sum"><span>{tidyUser(sum)}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
-      <h2 className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
+      <h2 ref={head} tabIndex={-1} className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
       {/* fix16 E-15：免费用过、输入已锁，不再教「改一下日期再点测算」 */}
       {lead && !used && <div className="dj-howto">{tidy(lead)}</div>}
       <form
@@ -270,10 +271,12 @@ export function useReveal(key: unknown) {
       el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
       el.focus({ preventScroll: true });
       // 表单收起、软键盘退出时，避免 WebKit 的平滑滚动停在旧位置。
-      // 填的收成了一行的，连那一行一起放在顶上
-      const sum = el.closest('.dj-tool')?.querySelector<HTMLElement>('.is-shut') ?? el;
-      sum.style.scrollMarginTop = el.style.scrollMarginTop;
-      land(() => sum.scrollIntoView({ block: 'start', behavior: 'instant' })); // 黄历那几行晚到，屏还停在结论上，手一碰就放开
+      // 填的收成了一行的，连那一行一起放在顶上；结果里晚到的几行把页面撑长时照这儿再停一次（land），手一碰就放开
+      land(() => {
+        const sum = el.closest('.dj-tool')?.querySelector<HTMLElement>('.is-shut') ?? el;
+        sum.style.scrollMarginTop = el.style.scrollMarginTop;
+        sum.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
     });
     return () => cancelAnimationFrame(frame);
   }, [key, spent]);

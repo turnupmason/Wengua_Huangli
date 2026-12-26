@@ -1,6 +1,6 @@
 /**
  * 第三十三批 8-12：推算的表单先出来，算法和历法库后到（toolBase late、toolKit useRun）。
- * 每一样都在算法没到的时候画出来、把表单上能点的点一遍、点「测算」：不报错、按钮说「正在取…」；到了自己出结果；断网说清、能重试。
+ * 每一样都在算法没到的时候画出来、把表单上能点的点一遍、点「看结果」：不报错、按钮说「正在取…」；到了自己出结果；断网说清、能重试。
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -62,7 +62,7 @@ for (const id of ids) it(`${id}：算法没到就点，不报错；到了自己�
 }, 30000);
 
 const NEED = { guansha: '关', shendan: '神', wenchang: '文昌', yingqin: '方', suyao: '宿', zuoqi: '七' };
-it('没到时点「测算」：按钮说正在取；断网照实说、点重试接着等；到了就出结果，等的时候连点也只算一次', async () => {
+it('没到时点「看结果」：按钮说正在取；断网照实说、点重试接着等；到了就出结果，等的时候连点也只算一次', async () => {
   const { default: Tools, ONES } = await import(RUN);
   for (const id of Object.keys(NEED) as (keyof typeof NEED)[]) {
     net.s = 'hold'; net.all.forEach((x) => { x.now = undefined; });

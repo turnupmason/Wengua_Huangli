@@ -2,9 +2,9 @@
 const go = (o) => async (page) => {
   await page.getByLabel('姓', { exact: true }).fill(o.xing); if (o.ming) await page.getByLabel(/^名（选填）/).fill(o.ming);
   if (o.gender) await page.getByLabel('男孩还是女孩').selectOption(o.gender); if (o.len) await page.getByLabel('名取几个字').selectOption(o.len);
-  if (o.date) await page.getByLabel(/^出生日期（公历，选填）/).fill(o.date); if (o.time) await page.getByLabel(/^出生时刻（选填）/).fill(o.time);
+  if (o.date) await page.getByRole('textbox', { name: /^出生日期（选填/ }).fill(o.date); if (o.time) await page.getByLabel(/^出生时刻（选填）/).fill(o.time);
   if (o.want) await page.getByLabel(/^想要的字（选填）/).fill(o.want);
-  await page.getByRole('button', { name: '测算', exact: true }).click();
+  await page.getByRole('button', { name: '看结果', exact: true }).click();
 };
 const hash = '#/tuisuan/qiming';
 module.exports = [

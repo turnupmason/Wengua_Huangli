@@ -9,7 +9,7 @@ import { gzOfYear, usePlace, useJia, yearGz } from '../../../services/jia';
 import { menXiang } from '../../../domain/almanacShared';
 import { xiangOf } from '../../../domain/menshui';
 import { JING_SHEN, TAIWEI, anzao, jingFang, type Anzao } from '../../../domain/anzao';
-import { Answer, AskFang, GONG8, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
+import { round, Answer, AskFang, GONG8, More, PlanGrid, Tag, Todo, type Tone } from '../answer';
 import { JIAZI, dayGz } from '../../../domain/ganzhi';
 import { lichunDay, lichunYear as zaoYear } from '../../../domain/lichun'; // 灶口朝哪边跟着立春年走
 import { readLocal } from '../../../services/pickArgs';
@@ -95,6 +95,7 @@ export default function AnzaoTool() {
         runLabel="看灶位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.nv && `女主人 ${ran.nv}年出生`, `${ran.year}年安灶`].filter(Boolean).join('，')}
         /* 设计复审 g5-20：按钮下的注不是写给填表人的（挑日子结果里有链接），删去 */
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
@@ -119,9 +120,9 @@ export default function AnzaoTool() {
           const words = (cs: string[]) => cs.map(dirOf).join('、');
           // 按八方说：一方三个位置里至少两个只吉（或只凶），这一方就算宜（不宜）
           const gongs = (cs: string[]) => GONG8.filter(([n, t]) => n && [...t].filter((c) => cs.includes(c)).length >= 2).map(([n]) => n);
-          const goodG = gongs(goodOnly);
+          const goodG = round(gongs(goodOnly));
           // 一句话结论只列短的一边：宜放的方位，或其余要避开的方位（含两说的）
-          const avoidG = GONG8.map(([n]) => n).filter((n) => n && !goodG.includes(n));
+          const avoidG = round(GONG8.map(([n]) => n).filter((n) => n && !goodG.includes(n)));
           // 通读 A56：标题只说宜放哪几方（「避开西」会盖住西边偏南那格宜安灶）；灶口和灶位用分号隔开
           const sayGood = goodG.length > 0;
           // 第十一轮 r18-7：图里标「宜」、标题没列到的零散几格，也说一声
@@ -147,8 +148,8 @@ export default function AnzaoTool() {
                 say={`${String(zaoYear(nowParts().date)) === ran.year && !nowParts().date.startsWith(ran.year) ? `还没到立春（${cn(lichunDay(res.year + 1))}），眼下装灶还算${ran.year}年。` : ''}灶口朝哪边每年轮换；灶放哪一方只看房子朝向（${ran.place && ran.place !== '家' ? `「${ran.place}」` : ''}大门朝${menXiang(res.shan).dir}），年年一样。`}
                 rows={[
                   ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small><CompassGo title="罗盘" aims={[{ mark: '灶', name: '灶口朝的一边', at: kou, where: `正${kou}`, done: '灶口朝这边' }]}>{`打开罗盘找正${kou}`}</CompassGo></>],
-                  ['灶放哪边', <>{nw(sayGood ? goodG : goodOnly.map(dirOf))}{sayGood && extra.length > 0 && <small>{nw(extra.map(dirOf))}<span className="alm-nw">也可以</span></small>}</>],
-                  ['避开的方位', <>{nw(avoidG)}<small>{tidy("大多不宜，有的地方宜忌不一，在下面点一下方位看")}</small></>],
+                  ['灶放哪边', <>{nw(sayGood ? goodG : goodOnly.map(dirOf))}</>],
+                  ['避开的方位', <>{nw(avoidG)}<small>{tidy(`${sayGood && extra.length ? `大多不宜，只有交界处${extra.map(dirOf).join('、')}一小段可以` : '大多不宜，有的地方宜忌不一'}；在下面点一下方位看`) /* r18-7 */}</small></>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
                   ['避开的日子', <>{nw(cnDays(avoid, nowParts().date))}<small>{tidy(`从${from.slice(0, 4) === nowParts().date.slice(0, 4) ? cn(from) : cnY(from)}起两个月里的${z ? '，含冲女主人的日子' : '；填上女主人出生年，还能列出冲她的日子'}`)}</small></>],
                 ]}
@@ -156,7 +157,7 @@ export default function AnzaoTool() {
               <Todo
                 items={[
                   '灶已经装在不宜那一边的，照常做饭；等下次翻修厨房，再挪到宜的一边。', // 余项 9：结果不好也有出路
-                  ke && ran.year !== String(zaoYear(ke)) ? `日课单里安灶定在 ${cnY(ke)}，灶口要按 ${zaoYear(ke)}年的看：把上面的年份改成 ${zaoYear(ke)}。` : `灶口朝哪边每年轮换：不在 ${ran.year}年装的，把上面的年份改成装灶那一年再看。`,
+                  ke && ran.year !== String(zaoYear(ke)) ? `日课单里安灶定在 ${cnY(ke)}，灶口要按 ${zaoYear(ke)}年的看：点最上面的「改」，年份填 ${zaoYear(ke)}。` : `灶口朝哪边每年轮换：不在 ${ran.year}年装的，点最上面的「改」，换成装灶那一年再看。`,
                   <>哪天安灶，<a className="dj-inline" href="#/pick?e=anzao">去挑安灶的日子</a>{z ? '；挑的时候避开上面说的日子。' : '。'}</> /* 设计复审 g5-19：链接说去做什么，不写「选日子 › 安灶」界面路径 */,
                 ]}
               />

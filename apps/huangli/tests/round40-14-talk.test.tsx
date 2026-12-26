@@ -266,7 +266,7 @@ describe('老黄历小问题：写明哪本书、分段、接着能看老书（N
     expect(ps[2]).toBe('老黄历交节那天整天写新的月，所以上面已经是辛丑月；挑时辰才分前后。');
     expect(ps.at(-1)).toBe('几本老书各自怎么说这天›');
     expect(bare(el)).toContain('丙午年辛丑月');
-    // 前一晚从锁屏点进来，看的是第二天：过去还是第二天的，不用再点「测算」。工具页是按需加载的，先取好
+    // 前一晚从锁屏点进来，看的是第二天：过去还是第二天的，不用再点「看结果」。工具页是按需加载的，先取好
     await Promise.all([import('../src/ui/dianji/DianjiView'), import('../src/ui/dianji/Tools')]);
     vi.setSystemTime(new Date('2027-01-04T21:20'));
     let hash = '';

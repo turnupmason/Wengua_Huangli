@@ -239,7 +239,10 @@ export function oldBooks(q: string, themes: Theme[], ml: MenglinEntry[], zg: Zho
     ...zgFits.filter((e) => e.jx !== '凶' && !zgHeavy(e, q)).map((e) => { const t = zgRead(e).xiang.replace(/者$/, ''); return { t, s: zgPlain(e, baihua).replace(/^(?!.*梦见)/, `梦见${t}，`) }; }),
   ].filter((x) => x.s && !HARSH.test(x.s));
   const acts = themes.map((x) => x.t.act).filter((a): a is RegExp => !!a);
-  const one = (soft.find((x) => acts.some((a) => a.test(x.t))) ?? soft[0])?.s;
+  // 写了两样（蛇、水）的，先说头一样；头一样只有说得重的话就不拿后一样的顶上
+  const w0 = themes.length > 1 ? themes[0].word : '';
+  const lead0 = w0 ? soft.filter((x) => x.t.includes(w0)) : soft;
+  const one = (lead0.find((x) => acts.some((a) => a.test(x.t))) ?? lead0[0] ?? soft.find((x) => acts.some((a) => a.test(x.t))) ?? soft[0])?.s;
   // 第十一轮 p21-N8：「上天又掉下来」，老书说好的是「上天」，没说到掉下来，不能说「老书说好」
   if (tone === '吉' && !calm && !own && themes[0].t.act && soft.length && !soft.some((x) => (/掉/.test(themes[0].word) ? [themes[0].t.act!] : acts).some((a) => a.test(x.t) || a.test(x.s)))) return { tone: '', good: '说不上好坏，多半只是心事', say: '老书里没有正好说到这个情形的。' };
   if (tone === '吉' && !calm) return { tone: '两说', good: own ? '老话听听就好，不用怕' : '老书说好，不用怕' /* 第十一轮 p21-N8 */, say: own ?? one ?? '说好的，原话收在下面。' };

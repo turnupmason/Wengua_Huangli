@@ -111,7 +111,7 @@ describe('丙 4、17：搜得到', () => {
 
 describe('丙 5：合婚标题和下面不打架', () => {
   it('只有个人提示的：标题说没有不合，下面写「老说法，看看就好」', async () => {
-    const t = (await see('#/tuisuan/hehun', { act: async (c) => { await tap(/^恋爱中/)(c); await fill(['1998-03-05', '1999-12-26'], /^测算/)(c); await settle(c); c.querySelectorAll('details').forEach((d) => { d.open = true; }); } })).txt;
+    const t = (await see('#/tuisuan/hehun', { act: async (c) => { await tap(/^恋爱中/)(c); await fill(['1998-03-05', '1999-12-26'], /^看结果/)(c); await settle(c); c.querySelectorAll('details').forEach((d) => { d.open = true; }); } })).txt;
     expect(t).toMatch(/孤辰寡宿：个人提示/);
     expect(hit(t, /平常偏好|个人提示，要留意|婚姻较难|家人不睦/)).toEqual([]);
   });

@@ -120,7 +120,7 @@ describe('C5（x12）：推算的输入先校验，再算、再记免费次数',
     const input = document.querySelector('input[inputmode="numeric"]')!;
     for (const v of ['2027.5', '2.027e3']) {
       fireEvent.change(input, { target: { value: v } });
-      fireEvent.click(screen.getByRole('button', { name: '测算' }));
+      fireEvent.click(screen.getByRole('button', { name: '看结果' }));
       // 第三十三批：年份框只收数字（小数点、e 打不进去），几项同一句错话；整页只说一次
       // 2026-12-14：错话移到年份框下、经 tidy() 防段尾单字（拆成几段文字），按整句数
       expect([...document.querySelectorAll('[role=alert]')].filter((e) => /年份请填 1901 到 2099/.test(e.textContent!)).length).toBe(1);
@@ -128,7 +128,7 @@ describe('C5（x12）：推算的输入先校验，再算、再记免费次数',
       expect(toolSaved('nianjing')).toBeUndefined();
     }
     fireEvent.change(input, { target: { value: '1800' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     expect([...document.querySelectorAll('[role=alert]')].filter((e) => /年份请填 1901 到 2099/.test(e.textContent!)).length).toBe(1);
   });
   it('做七排期：过世的日子晚于今天拦下，不记次数', () => {

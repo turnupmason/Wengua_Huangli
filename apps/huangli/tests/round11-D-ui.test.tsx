@@ -111,7 +111,7 @@ describe('同一屏不说两样（说法总检查归 D 的两条）', () => {
     render(<Tools id="qiming" />);
     fireEvent.change(screen.getByPlaceholderText('如：张、欧阳'), { target: { value: '林' } });
     fireEvent.change(screen.getByLabelText(/^名（选填）/), { target: { value: '知远' } });
-    fireEvent.click(screen.getByRole('button', { name: '测算' }));
+    fireEvent.click(screen.getByRole('button', { name: '看结果' }));
     const t = (await waitFor(() => { const el = document.querySelector('.dj-ans'); expect(el).toBeTruthy(); return el!; }, { timeout: 15000 })).textContent!;
     expect(t).toMatch(/笔画数都吉，三才（这三个数的五行搭配）配得不好，书里算凶。有两本起名书说三才不如笔画数要紧，不必为它改名/);
     expect(t).not.toContain('都是吉数');
@@ -165,7 +165,7 @@ describe('第一次要取资料：点下去马上有话，没取到能重试（�
       fireEvent.change(screen.getByLabelText(/^名（选填）/), { target: { value: '小明' } });
     },
   };
-  it.each([['jiemeng', '解梦'], ['riqi', '测算'], ['nianjing', '测算'], ['qiming', '测算']])('%s：慢的时候说正在查、按钮点不动；断网说是网络，重试后出结果', async (id, label) => {
+  it.each([['jiemeng', '解梦'], ['riqi', '看结果'], ['nianjing', '看结果'], ['qiming', '看结果']])('%s：慢的时候说正在查、按钮点不动；断网说是网络，重试后出结果', async (id, label) => {
     vi.resetModules();
     const { default: Fresh } = await import('../src/ui/dianji/Tools'); // 资料取过会记住，另起一份
     const good = globalThis.fetch;

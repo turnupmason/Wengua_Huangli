@@ -101,12 +101,14 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   const rows = x.list ? say.map((l) => wrapRows(m, l, ROW.width, 10)) : []; // 末行孤字 wrapRows 里已管
   // 三块话：先量，放得下才印
   type Block = { label: string; rows: string[]; h: number };
-  const block = (l: string): Block => { const [label, body] = partOf(l); ctx.font = `600 ${BODY}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 99) /* 不截：放不下的整块不印 */; return { label, rows: r, h: (label ? 90 : 38) + (r.length - 1) * LINE + 10 }; };
+  const block = (l: string, k = 1): Block => { const [label, body] = partOf(l); ctx.font = `600 ${Math.round(BODY * k)}px ${SERIF}`; const r = wrapRows(m, body, IR - IL, 99) /* 不截：放不下的整块不印 */; return { label, rows: r, h: ((label ? 90 : 38) + (r.length - 1) * LINE + 10) * k }; };
   const tall = (bs: Block[]) => bs.reduce((n, b) => n + b.h, 0) + GAP * Math.max(0, bs.length - 1);
   const gaps = headH ? 4 : 2, room = 1440 - PAD - foot - y0 - headH - gaps * AIR;
-  const all = x.list ? [] : say.filter((l) => !big.length || partOf(l)[1] !== partOf(x.big)[1] /* 和大字说的是同一句的不再说一遍 */).map(block), kept = new Set<Block>();
+  const all = x.list ? [] : say.filter((l) => !big.length || partOf(l)[1] !== partOf(x.big)[1] /* 和大字说的是同一句的不再说一遍 */).map((l) => ({ l, ...block(l) })), kept = new Set<Block>();
   for (const b of all.length > 3 ? [...all.filter((b) => b.label), ...all.filter((b) => !b.label)] : all) if (kept.size < 3 && tall([...kept, b]) <= room) kept.add(b);
-  const blocks = all.filter((b) => kept.has(b));
+  // 话少、中间空出一大片的，正文放大
+  const say3 = all.filter((b) => kept.has(b)), K = [1.36, 1.18].find((k) => tall(say3.map((b) => block(b.l, k))) <= room - gaps * AIR) ?? 1;
+  const blocks = say3.map((b) => block(b.l, K)), px = Math.round(BODY * K);
   // 单子随内容加高；3:4 的把空处匀成四份：结论上下、虚线到话、话到撕页线
   const free = x.list ? 0 : (room - tall(blocks)) / gaps + AIR;
   const top = y0 + (x.list ? (headH ? 78 + headH + 60 : 26) : headH ? headH + free * 2 : 0); // 虚线（没有大字也没有小字的不画，f30-5）
@@ -136,10 +138,10 @@ function draw(canvas: HTMLCanvasElement, x: ToolCard) {
   y = top + free;
   blocks.forEach((b, i) => {
     if (i) { ctx.fillStyle = RULE; ctx.fillRect(IL, y - GAP / 2 - 1, IR - IL, 2); }
-    if (b.label) { ctx.font = `36px ${SANS}`; ctx.fillStyle = '#6e675b'; ctx.textAlign = 'left'; ctx.fillText(b.label, IL, y + 32); }
-    ctx.font = `600 ${BODY}px ${SERIF}`;
-    if (blocks.length === 1 && !b.label && b.rows.length === 1) center(b.rows[0], y + 38, `600 ${BODY}px ${SERIF}`, BODY, main); // 只有一句的跟着大字居中（「往后也好好过」）
-    else b.rows.forEach((r, k) => line(r, IL, y + (b.label ? 90 : 38) + k * LINE, BODY));
+    if (b.label) { ctx.font = `${Math.round(36 * K)}px ${SANS}`; ctx.fillStyle = '#6e675b'; ctx.textAlign = 'left'; ctx.fillText(b.label, IL, y + 32 * K); }
+    ctx.font = `600 ${px}px ${SERIF}`;
+    if (blocks.length === 1 && !b.label && b.rows.length === 1) center(b.rows[0], y + 38 * K, `600 ${px}px ${SERIF}`, px, main); // 只有一句的跟着大字居中（「往后也好好过」）
+    else b.rows.forEach((r, k) => line(r, IL, y + ((b.label ? 90 : 38) + k * LINE) * K, px));
     y += b.h + GAP;
   });
   paintFooter(ctx, h, { qr: qrOf(x.qr?.url), caption: x.qr?.caption ?? '', note: x.note, accent: cardInk(x).ink });

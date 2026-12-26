@@ -236,7 +236,7 @@ export const CROSS: Cross[] = [
     return out;
   } },
   { id: '合婚最近能办×领证没有', say: '合婚说某月最近能办，去看领证那月一天好日子都没有', group: 'C/P', samples: ['p13-N8'], run: async () => {
-    const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^测算/), tag: '合婚' });
+    const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^看结果/), tag: '合婚' });
     const l = line(h, /^最近能办\d{4}年\d+月$/);
     if (!l) return miss('合婚页的「最近能办X年X月」');
     const [, y, m] = /(\d{4})年(\d+)月/.exec(l)!;
@@ -529,7 +529,7 @@ export const CROSS: Cross[] = [
     return out;
   } },
   { id: '婚凶年说得一重一轻', say: '合婚把婚凶年说得很重，选日子首屏、日课单收在折叠里', group: 'C/J/P', samples: ['r11-7', 'r15-4'], run: async () => {
-    const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^测算/), tag: '合婚' });
+    const h = await see('#/tuisuan/hehun', { act: fill(['1996-08-12', '1998-03-25'], /^看结果/), tag: '合婚' });
     // 2026-12-22 起各处统一说「有老讲究说新人宜缓」（calendarShare yearSlow），页面首屏都要有这一句，也不再直接写「婚凶年」
     const SLOW = /年有老讲究说新人宜缓/;
     const a = line(h, SLOW);
@@ -675,12 +675,12 @@ export function dayScenes(days: string[], full: boolean): DayScene[] {
   if (full) return days.flatMap((d) => EVENTS.flatMap(([ev]) => JW.flatMap((jia) => [true, false].map((member) => ({ d, ev, jia: jia!, member })))));
   return EVENTS.flatMap(([ev], k) => (k % 2 ? [0] : [0, 1]).map((n) => ({ d: days[(k * 2 + n * 5) % days.length], ev, jia: JW[(k + n) % 3]!, member: (k + n) % 2 === 0 })));
 }
-export const riqiPage = (d: string) => see('#/tuisuan/riqi', { member: true, tag: d, act: async (c) => { await fill([d], /^测算/)(c); for (let i = 0; i < 3000 && !/本古书的说法已列出/.test(c.textContent ?? ''); i++) await tick(10); } });
+export const riqiPage = (d: string) => see('#/tuisuan/riqi', { member: true, tag: d, act: async (c) => { await fill([d], /^看结果/)(c); for (let i = 0; i < 3000 && !/本古书的说法已列出/.test(c.textContent ?? ''); i++) await tick(10); } });
 export const zuoxiangPage = (label: string, d: string, jia: Who = '一家人') => see('#/tuisuan/zuoxiang', { jia, member: true, tag: `${label}${d}`, act: async (c) => {
   let s: HTMLSelectElement | undefined;
   for (let i = 0; i < 3000 && !s; i++) { await tick(10); s = [...c.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.text.startsWith(label))); }
   fireEvent.change(s!, { target: { value: [...s!.options].find((o) => o.text.startsWith(label))!.value } });
-  await fill([d], /^测算/)(c);
+  await fill([d], /^看结果/)(c);
   for (let i = 0; i < 6000 && !/月可选的日子|没有更好/.test(c.textContent ?? ''); i++) await tick(10);
 } });
 export function proPage(type: 'marriage' | 'ruzhai', from: string, pick?: string) {
@@ -698,6 +698,6 @@ export const namePage = (xing: string, ming: string) => see('#/tuisuan/qiming', 
   let xs: HTMLInputElement[] = [];
   for (let i = 0; i < 3000 && xs.length < 2; i++) { await tick(10); xs = [...c.querySelectorAll<HTMLInputElement>('main form input:not([type]), main form input[type=text]')]; }
   fireEvent.change(xs[0], { target: { value: xing } }); fireEvent.change(xs[1], { target: { value: ming } });
-  await tick(20); await tap(/^测算/)(c);
+  await tick(20); await tap(/^看结果/)(c);
 } });
 export { uniq };

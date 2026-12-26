@@ -19,7 +19,6 @@
 .home-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .home-acts > small { flex: 1 0 100%; }
 .next-ask + .add-cal, .add-cal + .next-ask { margin-top: 12px; }
-.app .next-thing .add-cal > small:first-child { padding-bottom: 8px; } /* 「会放进去 2 条……」和按钮原来贴在一起 */
 .app .home-acts button, .app .home-days .add-cal button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); cursor: pointer; } /* 行高 1.3、上下 6：字多、字大折成两行时有行距，字不贴边；一行的照旧 44 高 */
 .app .home-rows .home-acts button:not(.is-quiet) { text-decoration: none; } /* 列表里的小按钮带下划线，展开出来的大按钮不带 */
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }

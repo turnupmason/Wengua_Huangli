@@ -31,6 +31,11 @@ const words = [...new Set(raw.entries.flatMap((e) => e.k))].filter((_, i) => i %
 const days: DreamDay[] = [{ season: '冬', term: '冬至', gan: '甲', zhi: '子' }, { season: '春', term: '', gan: '丙', zhi: '寅' }, { season: '夏', term: '夏至', gan: '己', zhi: '酉' }, { season: '秋', term: '', gan: '壬', zhi: '辰' }];
 
 describe('拆小前后逐条一样', () => {
+  it('写了两样的，老书那行先说头一样（蛇在水里，说蛇，不说过河）', () => {
+    const q = dreamText('梦见一条蛇在水里，我坐船过河');
+    const say = oldBooks(q, dreamThemes(q), mlOrder(matchMenglin(whole.entries, q, 30), q).hits, matchZhougong(zg, q), baihua).say;
+    expect(say).toContain('梦见蛇'); expect(say).not.toContain('过河');
+  });
   it('每条梦象、梦徵、化解法、甘德图、自查：补齐以后和整份一个字不差', () => {
     const at = new Map(whole.entries.map((e, i) => [e, i]));
     expect(at.size).toBe(lite.length);

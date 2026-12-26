@@ -272,8 +272,8 @@ export function DreamTool() {
       <ul className="dj-cards">{mlFold.map((e) => <MlItem key={e.id} e={fill(e)} />)}{zgFold.map(zgLi)}</ul>
     </More>
   );
-  const farMore = ready && mlData?.soft && mlFar.length + zgFar.length > 0 && (
-    <More title={old.bare ? `老书里说「${old.bare}」的另外 ${mlFar.length + zgFar.length} 条` : `只沾到几个字的 ${mlFar.length + zgFar.length} 条，说的是别的梦`}>
+  const farMore = ready && mlData?.soft && old.bare /* 只沾到几个字、说的是别的梦的，不列 */ && mlFar.length + zgFar.length > 0 && (
+    <More title={`老书里说「${old.bare}」的另外 ${mlFar.length + zgFar.length} 条`}>
       <ul className="dj-cards">{mlFar.map((e) => <MlItem key={e.id} e={fill(e)} />)}{zgFar.map(zgLi)}</ul>
     </More>
   );
@@ -372,7 +372,7 @@ export function DreamTool() {
   return (
     <div className="dj-tool">
       {/* 第十轮 p01-6 p08-8 p21-5 p38-10 p14-12：先写梦，按「解梦」就能看；情形、日子收成一行选填 */}
-      <Form title="你梦见了什么" showTitle runLabel="解梦" onRun={() => (setKept(''), go())} busy={loading && !!ran && !english} stale={staleDream} note={!locked && <><button type="button" className="dj-inline" onClick={keepOnly}>{withGo('先不解，只记着')}</button><span role="status">{kept && tidyUser(kept)}</span></>}>
+      <Form title="你梦见了什么" sum={look === 'friend' && ready && found && ran && `朋友分享给你的梦：${ran}`} showTitle runLabel="解梦" onRun={() => (setKept(''), go())} busy={loading && !!ran && !english} stale={staleDream} note={!locked && <><button type="button" className="dj-inline" onClick={keepOnly}>{withGo('先不解，只记着')}</button><span role="status">{kept && tidyUser(kept)}</span></>}>
         <Bad at={at('text')}><label className="pro-wide"><span className="sr">梦的内容</span><textarea rows={3} value={text} maxLength={200} onChange={(e) => (setLinked(undefined), setText(e.target.value))} placeholder="梦见……" /><span className="dj-charcount">{text.length} / 200</span></label></Bad>
         <details className="dj-about pro-wide dj-dream-more">
           <summary>选填：哪天做的梦、当时的情形</summary>
@@ -384,7 +384,7 @@ export function DreamTool() {
       {staleDream && <p className="dj-lead" role="status">已收起上一次的解梦结果。重新解梦后可分享新结果。</p>}
       <Live say={staleDream || zhunStopped ? '' : sos || heavy0 ? '' : english ? '目前只支持中文' : ready ? '解梦结果已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result" hidden={staleDream || zhunStopped}>
-        {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('朋友分享给你的梦。原话写得更细，这里只按这几个字看，说法会差一点。想解自己的，往上写。')}</p>}
+        {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。')}</p>}
         {!english && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
         {sos && <><CrisisHelp kind={sos} />{sos !== 'life' && <p><button type="button" className="dj-inline" onClick={() => setIsDream(ran!)}>{withGo('说的是梦里的事，接着解')}</button></p>}<Spend free input={ran} /></>}
         {heavy0 && <AskFirst key={ran} said={ran!} other="是梦里的事，接着解" onOther={() => setIsDream(ran!)} />}

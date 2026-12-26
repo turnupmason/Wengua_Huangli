@@ -55,8 +55,8 @@ function answerOf(gong: string, q: string): { head: string; say: string; kind: R
 /** 两回填的是同一课（同一天同一个时辰）；没填好的不算。 */
 const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(calc.now!.lunarOf(x.date, x.time), calc.now!.lunarOf(y.date, y.time));
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${calc.now!.MON_CN[r.month - 1]}月${calc.now!.dayCn(r.day)}，${r.zhi}时`;
-/** 分享图、复制文字上「哪天起的课」：不是今年的日子带上公历年月日（f30-5：跨年的只写农历月日，分不清是哪一年）。 */
-export const whenLine = (r: Xlr, date: string, today: string) => (date.slice(0, 4) === today.slice(0, 4) ? `${when(r)}起的课` : `${mdOf(date)}（${when(r).split('，')[0]}），${r.zhi}时起的课`);
+/** 分享图、复制文字上「哪天起的」：一律带公历，不是今年的再带年份（f30-5：跨年的只写农历月日，分不清是哪一年）。 */
+export const whenLine = (r: Xlr, date: string, today: string) => `${date.slice(0, 4) === today.slice(0, 4) ? mdOf(date).replace(/^\d+年/, '') : mdOf(date)}（${when(r).split('，')[0]}），${r.zhi}时起`;
 const mdOf = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 /** 问的是要等结果的（考试、面试、体检报告）：选填哪天出结果，过了那天再问准不准（30 天验收 L01-1）。 */
