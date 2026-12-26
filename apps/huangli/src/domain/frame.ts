@@ -7,7 +7,7 @@
 import { toJian } from './fanti';
 import { PLACE } from './ownName';
 import { commonAsk, doubt, helpKind, isUnsure, maybeMeet, ownFuneral } from './qiuzhu';
-import { IDIOM, PLAIN, RISK, topicOf } from './askKind';
+import { IDIOM, mandarin, PLAIN, RISK, topicOf } from './askKind';
 import { helpScore } from './qiuzhuScore';
 
 const NUM = '[一二两三四五六七八九十]';
@@ -79,16 +79,18 @@ const PEOPLE = /他|她|人家|有人|男|女|爸|妈|爷|奶|公|婆|孩|娃|�
 /** 选日子认不全字时放行（六乙盲测：「搬屋揀日」「转学手续」也先问）：没有要防着的字，分很低，或者分低又认得说的是什么。夹英文的只认这几个词。 */
 export const errand = (q: string): boolean => {
   const t = toJian(q).toLowerCase().replace(IDIOM, '　').replace(/dating|date|vlog|crush|party|vip|app|offer|spa/g, '　'), s = Math.min(helpScore(t), helpScore(q));
+  if (/(?:安葬|下葬|出殡|立碑|迁坟|上坟)[^，]{0,2}(?:日子|吉日|时间)$/.test(toJian(q)) && s < 0 && !helpKind(q) && !isUnsure(q)) return true; // 「最近三个月安葬的好日子」
   return !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !/[a-z]{2}/.test(t) && !RISK.test(t) && !doubt(t) && (s < -2 || (s < -1.3 && (daily(t) || !!topicOf(q) || commonAsk(q))));
 };
 const ASKING = /[？?吗嘛呢么咋哪谁几啥]|什么|多少|多久|如何|怎|是否|还是|[不没]$|怎样|([\u4e00-\u9fff])[不没]\1|靠谱|什么时候/;
 export const easy = (q: string): boolean => {
-  if (helpKind(q) || isUnsure(q) || maybeMeet(q) || !ASKING.test(toJian(q))) return false; // 不是在问的，多半在说眼前的事（「船漏水了 离岸还远」）
-  const t = toJian(q).toLowerCase().replace(IDIOM, '　'), s = helpScore(t), known = (x: string) => !x.replace(/　/g, '') || !!topicOf(x) || commonAsk(x) || helpScore(x) < -1.5 || (helpScore(x) < 0.5 && daily(x) && !PEOPLE.test(x));
+  if (helpKind(q) || isUnsure(q) || maybeMeet(q) ) return false;
+  const t = mandarin(q).replace(/(抽血|打针|洗牙|补牙|牙套|耳洞|耳钉|纹身|针灸|按摩)([^，。]{0,3}会不会)[^，。]{0,2}(?:疼|痛|酸|难受)/, '$1$2').replace(IDIOM, '　'), s = Math.min(helpScore(t), helpScore(q)), known = (x: string) => !x.replace(/　/g, '') || !!topicOf(x) || commonAsk(x) || helpScore(x) < -1.5 || (helpScore(x) < 0.5 && daily(x) && !PEOPLE.test(x));
   const soft = s < -2 && daily(t) ? t.replace(/哭闹?|撑过?|醒|累|怕|拖|配不配|跳(?![楼河江桥海下崖])/g, '　') : t; // 「空调撑得过夏天吗」「乌龟冬眠醒了没」
-  if (doubt(soft) || RISK.test(soft)) return false;
-  const topic = topicOf(q), parts = t.split(/[\s，,。.！!？?；;~～…]+/).filter(Boolean);
-  return (parts.length < 2 || parts.every(known)) && (s < -2 || (s < -0.5 && (!!topic || daily(t))) || (s < -0.3 && (PLAIN(t) || (daily(t) && !PEOPLE.test(t)))));
+  if (RISK.test(soft) || (doubt(soft) && s > -3.2)) return false; // 分低成这样的（「砸墙」「刀切水果」），两头用的字不算
+  if (!ASKING.test(t) && s > -2) return false; // 不是在问的，多半在说眼前的事（「船漏水了 离岸还远」）
+  const light = t !== mandarin(q), topic = topicOf(q), parts = t.split(/[\s，,。.！!？?；;~～…]+/).filter(Boolean);
+  return (parts.length < 2 || parts.every(known)) && (s < -2 || (s < -0.5 && (!!topic || light || daily(t))) || (s < -0.3 && (PLAIN(t) || (daily(t) && !PEOPLE.test(t)))));
 };
 /** 小六壬：问一样东西、一件事成不成。 */
 export const askFrame = (text: string): boolean => commonAsk(text) || fits(text, O | R, T | A | L | W) || chat(text);

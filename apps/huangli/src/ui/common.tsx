@@ -323,7 +323,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
-          {(found.none || !found.hits.length || q.trim().length > 3) && !dictionary?.homely(q, found) && <HelpLine loud={things === q || !(dictionary?.cool(q) || dictionary?.errand(q)) || /急救电话|报警/.test(found.none ?? '') /* 说了打电话，旁边就有号码 */} />}
+          {(found.none || !found.hits.length || q.trim().length > 3) && !dictionary?.homely(q, found) && <HelpLine loud={things === q || !(helpKind(q) === 'doctor' || dictionary?.cool(q) || dictionary?.errand(q)) || /急救电话|报警/.test(found.none ?? '') /* 说了打电话，旁边就有号码 */} />}
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
           {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}
