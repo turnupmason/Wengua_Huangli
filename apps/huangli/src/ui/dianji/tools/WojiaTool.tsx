@@ -13,7 +13,7 @@ import { scrollBehavior } from '../../motion';
 import { menXiang } from '../../../domain/almanacShared';
 import { joinLabel } from '../../../domain/products';
 import type { Cell, Home, JieMonth, Key, Say, Wojia } from '../../../domain/wojia';
-import { plus } from '../../../domain/familyDays';
+import { addDays as plus } from '../../../domain/searchDays';
 import { expecting, gzFor, homesOf, useJia } from '../../../services/jia';
 import { NO_NOTIFY, hasNativeBridge } from '../../../services/platform';
 import { turnOn, useRemind } from '../../../services/remindStore';

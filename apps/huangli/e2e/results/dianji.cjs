@@ -52,7 +52,7 @@ module.exports = [
     await mustNot(page, /只看梦书|用解梦查/, '搜用事还拿梦书打头');
   } },
   { name: '典籍-检索干支', hash: search('甲子'), ls: SEED.ME, run: async (page, x) => {
-    await found(page, x); await must(page, /下一个甲子日是 2027 年 2 月 14 日/, '搜干支没有给下一个这样的日子'); await must(page, /共 \d+ 处/, '搜「甲子」没有结果');
+    await found(page, x); await must(page, /下一个甲子日是2027年2月14日/, '搜干支没有给下一个这样的日子'); await must(page, /共 \d+ 处/, '搜「甲子」没有结果');
   } },
   { name: '典籍-检索不到', hash: search('阿凡达'), ls: SEED.ME, run: async (page, x) => {
     await found(page, x); await must(page, /没找到/, '应当没找到'); await must(page, /常见的用事名[\s\S]*嫁娶/, '搜不到时没有给常见的叫法');

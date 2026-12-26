@@ -12,12 +12,12 @@ const measure = (HERO) => {
       while ((n = w.nextNode())) {
         const t = n.data; if (t.trim().length < 2) continue; const el = n.parentElement; if (!el.checkVisibility || !el.checkVisibility() || el.closest('.sr, [aria-hidden=true], .dj-doc' /* 典籍正文是整段读的书，照中文排版常规按字折 */)) continue;
         rg.selectNodeContents(n); if (rg.getClientRects().length < 2) continue; // 没折行的不用逐字量
-        const fs = parseFloat(getComputedStyle(el).fontSize), big = fs >= parseFloat(getComputedStyle(root).fontSize) * 1.1; let prev = null; const inside = new Set();
+        const fs = parseFloat(getComputedStyle(el).fontSize), big = fs >= parseFloat(getComputedStyle(root).fontSize) * 1.1, v = /vertical/.test(getComputedStyle(el).writingMode); /* 竖排的单子：换了栏才是折行 */ let prev = null; const inside = new Set();
         for (const s of seg.segment(t)) if (s.isWordLike && s.segment.length > 1 && s.segment.length <= 4 && /^\p{Script=Han}+$/u.test(s.segment)) for (let k = 1; k < s.segment.length; k++) inside.add(s.index + k);
         if (!inside.size) continue;
         for (let i = 0; i < t.length; i++) {
           rg.setStart(n, i); rg.setEnd(n, i + 1); const c = [...rg.getClientRects()].filter((q) => q.width > 0 && q.height > 0).pop(); if (!c) continue; // 末一个框：iPhone 的 Safari 把一行头一个字连上一行末尾一起量（同 line-start.cjs）
-          if (prev && c.top - prev.top > fs * 0.6 && inside.has(i)) {
+          if (prev && (v ? prev.left - c.left : c.top - prev.top) > fs * 0.6 && inside.has(i)) {
             let blk = el; while (blk && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement;
             out.push({ w: t.slice(Math.max(0, i - 2), i) + '｜' + t.slice(i, i + 2), blk: blk.tagName.toLowerCase() + '.' + String(blk.className).split(' ')[0], hero: (!el.closest('small') && HERO.find((h) => el.closest(h))) || (big ? `${Math.round(fs)}px` : '') });
           }
