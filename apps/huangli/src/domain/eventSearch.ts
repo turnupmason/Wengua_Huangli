@@ -722,7 +722,7 @@ function search1(q0: string, now: Date): EventSearch {
   return r;
 }
 /** 没有对上的那几句（search0 末尾） */
-const VAGUE = /还没有单独的一条|没有找到|可能是下面这几件/;
+export const VAGUE = /还没有单独的一条|没有找到|可能是下面这几件/;
 /** 去掉哪天、能不能、好不好这些问法，剩下要办的事 */
 const core = (q: string) => q.replace(/[？?！!。，,\s]/g, '')
   .replace(/([出远旅送]行)[吗么不]$/, '$1') // 「能出行吗」去掉的是「吗」，不是「行吗」

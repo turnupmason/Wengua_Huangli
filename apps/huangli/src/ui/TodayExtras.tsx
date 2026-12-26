@@ -180,7 +180,7 @@ const NextOn = lazyRetry(() => import('./NextThing').then((m) => m.NextOn), '下
 export function AskBack({ today }: { today: string }) {
   const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; name: string; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
   const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
-  useEffect(() => { let on = true; import('../domain/asks').then((m) => { const back = m.askToReview(today, undefined, examDays(), resultDays()); if (back) m.seenAsk(back.ask, today); if (on) setX({ back, name: back ? m.askName(back.ask.q) : '', mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  useEffect(() => { let on = true; import('../domain/asks').then((m) => { const back = m.askToReview(today, undefined, examDays(), resultDays()); if (back) m.seenAsk(back.ask, today); if (on) setX({ back, name: m.ASK_NAME, mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
   useAsk('back', !!x?.back && !done);
   if (!x?.back) return null;
   const { ask, when } = x.back;
@@ -188,7 +188,7 @@ export function AskBack({ today }: { today: string }) {
   return (
     <div className="today-ask-back" role="status">
       {done ? <><p>{done}<a href="#/tuisuan/xiaoliuren">去看我的占问<span className="go" aria-hidden="true"> ›</span></a></p>{done === '记下了。' && !resultDays().includes(today) /* 倒数那一行已经摊开问了 */ && /考(?!虑)|成绩|及格|挂科/.test(ask.q) && <Suspense fallback={null}><NextOn /></Suspense>}</> : <>
-        <p>{tidyUser(`${when}问的${x.name}，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}</p>
+        <p>{tidyUser(`${when}问的${x.name}，掐到${ask.gong}${ask.head ? `（${ask.head}）` : ''}。准不准？`)}<a href="#/tuisuan/xiaoliuren?my=1">{withGo('看是哪件')}</a></p>
         <div className="shun-btns" role="group" aria-label="准不准"><button type="button" onClick={() => put(true)}>准</button><button type="button" onClick={() => put(false)}>不准</button><button type="button" onClick={() => { x.later(ask); setDone('好，过几天再问你。'); }}>还不知道</button></div>
         <button type="button" className="today-ask-x" aria-label="这一课不用再问" onClick={() => put(null)}>×</button>
       </>}

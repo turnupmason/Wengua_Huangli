@@ -8,7 +8,7 @@ import { homeOnly, idOf, okItem, parseId, partOf, JIA_FIELDS, JIA_LISTS, type Pa
 import { ymd } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { isGift } from './gifts';
-import { helpKind } from '../domain/qiuzhu';
+import { isHeavy } from '../domain/qiuzhu';
 import type { Answer } from '../domain/after';
 import { exportJia, loadStore, putStore, restoreJia, sanitizeJia, MAX_ELDERS, MAX_SETS, type Jia } from './jia';
 import { answerOf, dayKey, setAnswer, setTicked, ticked } from './homeLine';
@@ -236,7 +236,7 @@ function list(key: string, raw: string, evt: string, o: { path: (x: Row) => stri
 }
 const str = (v: unknown): v is string => typeof v === 'string' && !!v;
 /** 看病、出事、不想活这类话（domain/qiuzhu.ts）本来就不该记；万一早先记下过，也不带走。 */
-const fine = (x: Row) => str(x.q) && str(x.date) && !helpKind(x.q);
+const fine = (x: Row) => str(x.q) && str(x.date) && !isHeavy(x.q);
 
 export const KINDS: Record<string, Kind> = {
   jia, picked, remind,

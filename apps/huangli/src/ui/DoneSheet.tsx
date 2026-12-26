@@ -1,8 +1,10 @@
 /** 「办过的事」点开：那件事自己的一张单（D-0047 第 132 条）。哪天办的、后面几回复查一回一行，每行能写一句，只存本机；最底下写下一回哪天。产检、疫苗、复诊、装修同一套。 */
 import { useState } from 'react';
+import { isCrisis } from '../domain/qiuzhu';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { doneDates, openDates, type DoneItem } from '../services/homeLine';
 import { keepNote, NOTE_KEY, NOTE_MAX, readNotes, sameRun } from '../services/doneNote';
+import { CrisisHelp } from './CrisisHelp';
 import { withGo, tidy, tidyUser } from './tidy';
 
 export { NOTE_KEY, NOTE_MAX };
@@ -13,6 +15,7 @@ export function DoneSheet({ x, today }: { x: DoneItem; today: string }) {
   return (
     <div className="next-thing"><div className="home-form">
       {rows.map((y) => <label key={y.key}><span>{tidyUser(`${mdOf(y.date)}（${weekOf(y.date)}）${y.name}`)}</span><input value={notes[y.key] ?? ''} maxLength={NOTE_MAX} placeholder="写一句，只存在这里" onChange={(e) => keep(y.key, e.target.value)} /></label>)}
+      {rows.some((y) => isCrisis(notes[y.key] ?? '')) && <CrisisHelp />}
       {err && <p role="alert">{tidy('没存上，可能存满了。')}</p>}
       <p>{next ? <a href={next.hash}>{tidyUser(`下一回：${mdOf(next.date)}（${weekOf(next.date)}）${next.name}`)}<span className="go" aria-hidden="true"> ›</span></a> : <a href={x.event ? `#/pick?e=${x.event}&m=${today.slice(0, 7)}` : `#/today?d=${x.date}`}>{withGo(x.event ? '还有下一回？记一下哪天' : '看那天')}</a>}</p>
     </div></div>

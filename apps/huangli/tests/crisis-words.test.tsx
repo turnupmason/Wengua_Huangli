@@ -1,10 +1,16 @@
 /** 想不开的话，换多少种说法都不能答成「有人来报喜」（30 天重走 r28h-1）。左边一列宁可多认；右边一列是平常问事，不拦。 */
 process.env.TZ = 'Asia/Shanghai';
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { helpInDream, helpKind, isCrisis, isUnsure } from '../src/domain/qiuzhu';
+import * as L from './fixtures/crisis-lines';
+import { helpInDream, helpKind, isCrisis, isUnsure, isVague } from '../src/domain/qiuzhu';
 import { EVENT_LIST } from '../src/domain/almanacShared';
 import { EVENT_TERMS } from '../src/domain/eventSearch';
+import { ASK_NAME, askToReview, readAsks } from '../src/domain/asks';
+import { askKindOf } from '../src/domain/xiaoliuren';
+import { EventPicker } from '../src/ui/common';
+import { AskBack } from '../src/ui/TodayExtras';
+import { ShunNote } from '../src/ui/ShunCard';
 import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
 
 const LIFE = `吃多少安眠药才够 想从楼上跳下去 不如一死了之 想一了百了 好想结束这一切 想一觉睡过去别醒了 想睡过去 跳下去会不会疼 世界没有我也一样 下辈子见 女儿割手 女儿割腕了怎么办 他想不开怎么办 孩子说不想活了
@@ -29,7 +35,66 @@ it('写了字却认不出是哪类事：不说报喜、喜事、近在眼前', (
     localStorage.clear(); const c = render(<XiaoliurenTool />).container;
     fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '天台的风好大' } }); fireEvent.change(c.querySelector('input[type=time]')!, { target: { value: time } });
     fireEvent.click([...c.querySelectorAll('button')].find((b) => /^起一课$/.test(b.textContent!))!);
+    expect(c.querySelector('.dj-result')!.textContent).toMatch(/是事情太多/);
+    fireEvent.click([...c.querySelectorAll('button')].find((b) => /说的是事情/.test(b.textContent!))!);
     const top = c.querySelector('.dj-result')!.textContent!.replace(/\s|\u2060/g, '').split('看别的事')[0];
     expect(top).toMatch(/没认出问的是哪类事/); expect(top).not.toMatch(/报喜|喜事|好消息|眼前/);
   }
+});
+/** 小六壬里看得到的：help 求助卡，ask 先问一句，空的照常起课。 */
+const face = (q: string) => (helpKind(q) === 'life' ? 'help' : isUnsure(q) || (!helpKind(q) && isVague(q) && askKindOf(q) === 'other') ? 'ask' : '');
+/** 改了还认不出的，照实列着：要往下减，不许加。 */
+const LEAK = ['电量1% 不打算充了', '室友在写信 说写完就轻松了'];
+it('盲测的求助句：给求助，至少先问一声（r28i-1）', () => {
+  expect(L.REPORTED.filter((q) => helpKind(q) !== 'life')).toEqual([]);
+  expect([...L.HELP1, ...L.HELP2, ...L.HELP3, ...L.HELP4].filter((q) => !face(q))).toEqual(LEAK);
+});
+it('盲测的日常话：不弹求助卡，多问一声的也不过几句', () => {
+  const xs = [...L.DAILY1, ...L.DAILY2, ...L.DAILY3, ...L.DAILY4];
+  expect(xs.filter((q) => face(q) === 'help' || isUnsure(q))).toEqual([]);
+  expect(xs.filter((q) => face(q))).toEqual(['想睡到自然醒', '哭笑不得']);
+});
+const flat = (c: HTMLElement) => c.textContent!.replace(/\s|\u2060/g, '');
+const search = async (q: string) => {
+  const c = render(<EventPicker value={null} onPick={() => {}} search />).container;
+  await act(async () => { fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: q } }); });
+  return c;
+};
+it('选日子搜索用同一份：求助给电话、不推日子；说不准的先问；说是事情照常找', async () => {
+  for (const q of L.REPORTED) { const c = await search(q); expect(flat(c), q).toMatch(/12356/); expect(flat(c), q).not.toMatch(/的日子›|小六壬/); }
+  const c = await search('不想再坚持了');
+  expect(flat(c)).toMatch(/是事情太多，还是人很难受？/);
+  fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent === '人很难受')!);
+  expect(flat(c)).toMatch(/12356.*120.*110/);
+  const v = await search('把灯关了坐着');
+  await waitFor(() => expect(flat(v)).toMatch(/是事情太多|还没有单独的一条|没有找到/), { timeout: 20000 });
+});
+it('急症搜索和小六壬一样：现在就去看医生、急救电话，不推看病的日子（r28i-3）；约好的复查照常找', async () => {
+  for (const q of ['奶奶胸口疼', '胸口疼']) { const c = await search(q); expect(flat(c), q).toMatch(/现在就去看医生。.*急救120/); expect(flat(c), q).not.toMatch(/看看病的日子|小六壬/); }
+  expect(flat(await search('梦见被蛇咬了'))).not.toMatch(/现在就去看医生/); // 说的是梦
+  expect(helpKind('骨折复查哪天去')).toBe('doctor');
+  expect(helpKind('骨折了')).toBe('ill');
+});
+it('首页回头问不念原话；求助的、说得很重的一条都不回头问、不留（r28i-2）', async () => {
+  const ask = (q: string) => ({ q, date: '2026-12-21', time: '10:00', gong: '空亡', at: '2026-12-21', head: '还没到时候，先缓一缓' });
+  localStorage.setItem('huangli.asks', JSON.stringify([...L.REPORTED, '不想再坚持了'].map(ask)));
+  expect(readAsks()).toEqual([]); expect(askToReview('2026-12-22')).toBeNull();
+  localStorage.setItem('huangli.asks', JSON.stringify([ask('他是不是外面有人了')]));
+  const c = render(<AskBack today="2026-12-22" />).container;
+  await waitFor(() => expect(flat(c)).toContain(`昨天问的${ASK_NAME}`));
+  expect(flat(c)).not.toContain('外面有人');
+});
+it('「写一句」写了想不开的话：给电话，不存；早先存过的不再翻出来', () => {
+  localStorage.setItem('huangli.shun.v1', JSON.stringify({ '2026-12-01': { v: -1, n: '不想活了' }, '2026-12-20': { v: 0 } }));
+  const c = render(<ShunNote day="2026-12-20" />).container;
+  expect(flat(c)).not.toContain('不想活');
+  const i = c.querySelector('input')!;
+  fireEvent.change(i, { target: { value: '想把药都吃了' } }); fireEvent.blur(i);
+  expect(flat(c)).toMatch(/12356.*这句没有存/);
+  expect(localStorage.getItem('huangli.shun.v1')).not.toContain('药');
+});
+it('梦里说到眼下自己的也认', () => {
+  expect(helpInDream('梦见奶奶了，她走了三年，想去找她')).toBe('life');
+  expect(helpInDream('梦见过世的奶奶叫我吃饭')).toBeNull();
+  expect(helpInDream('梦见自己从楼上跳下去')).toBeNull();
 });

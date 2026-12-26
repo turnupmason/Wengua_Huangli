@@ -1,8 +1,8 @@
 /**
  * 小六壬「我的占问」：写了想问什么的记下来，过后回来标准不准（第十轮 p25-2）；第二天今日页问一句（第十一轮 r39-2）。
- * 只存这台设备，最多 50 条。看病、轻生这类不记（domain/qiuzhu.ts）；早先记下的也不再列。
+ * 只存这台设备，最多 50 条。看病、轻生、说自己很难受的不记（domain/qiuzhu.ts）；早先记下的也不再列。
  */
-import { helpKind, isUnsure } from './qiuzhu';
+import { isHeavy } from './qiuzhu';
 import { isSecretWord } from './secret';
 import { GONGS } from './gongs';
 
@@ -12,7 +12,7 @@ const KEY = 'huangli.asks';
 export function readAsks(): Ask[] {
   try {
     const l = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(l) ? l.filter((x) => x && typeof x.q === 'string' && typeof x.date === 'string' && GONGS.some((g) => g.name === x.gong) && !helpKind(x.q)) : [];
+    return Array.isArray(l) ? l.filter((x) => x && typeof x.q === 'string' && typeof x.date === 'string' && GONGS.some((g) => g.name === x.gong) && !isHeavy(x.q)) : [];
   } catch {
     return [];
   }
@@ -64,8 +64,10 @@ export const askScore = (l: Ask[]) => ({ marked: l.filter((x) => typeof x.hit ==
 const ASK_FOR = 7;
 /** 说了「没过」：同一场的那几问不再追着问准不准（r30b-3）。 */
 export const quietExam = (on: string) => writeAsks(readAsks().map((a) => (a.hit === undefined && EXAM.test(a.q) && (a.at ?? a.date) <= on ? { ...a, hit: null } : a)));
-/** 首页怎么称呼这一问：私话不照抄（旁人低头就看见）。 */
-export const askName = (q: string) => (isUnsure(q) || isSecretWord(q) || /分手|离婚|复合|前任|出轨|喜欢我|爱我|怀孕|备孕/.test(q) ? '一件事' : `「${q}」`);
+/** 首页回头问时一律这么叫，不念原话：旁人低头就看见（D-0045 第 1 条；r28i-2）。原来只挡「分手、辞职」这几个词，「他是不是外面有人了」就漏出来了。 */
+export const ASK_NAME = '一件事';
+/** 私话：发出去的图和字上不带。 */
+export const askPrivate = (q: string) => isSecretWord(q) || /分手|离婚|复合|前任|出轨|外面有人|小三|暧昧|喜欢|爱我|爱上|[他她]|怀孕|备孕/.test(q);
 export const seenAsk = (a: Ask, today: string) => (a.s?.includes(today) ? undefined : writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, s: [...(y.s ?? []), today] } : y))));
 /** 今日页用：到了该问的时候、还没标准不准的最近一课；when 是「昨天」「前天」「5 天前」。没有给 null。 */
 export function askToReview(today: string, l: Ask[] = readAsks(), exams: string[] = [], results: string[] = []): { ask: Ask; when: string } | null {

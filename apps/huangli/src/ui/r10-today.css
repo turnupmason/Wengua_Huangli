@@ -135,7 +135,7 @@ html[data-fs='2'] .app .today-page .leaf .today-hero > .today-often-head > p b {
 .app .leaf-tags > button::after { inset: -11px -3px; }
 /* 昨天问的准不准（r39-2）：一行高，问的话最多两行小字 */
 .app .today-page .today-ask-back { position: relative; display: flex; flex-wrap: wrap; align-items: center; min-height: 46px; padding: 0 44px 0 16px; font: var(--fs-sm)/1.4 var(--sn); color: var(--mo); }
-.app .today-ask-back > p { flex: 1 1 100%; margin: 6px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.app .today-ask-back > p { flex: 1 1 100%; margin: 6px 0 0; }
 .app .today-page .today-own > .today-ask-back { padding: 0 28px 0 0; } /* 卡里已经留了边，不再缩进一截（32h-11） */
 .app .today-own > .today-ask-back > .today-ask-x { right: -16px; }
 .app .today-ask-back a { color: var(--mo); }

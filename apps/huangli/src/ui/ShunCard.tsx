@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { useAsk } from './TodayExtras';
 import { nowClock } from '../domain/almanacShared';
 import { CALENDAR_ONLY } from '../domain/flags';
-import { askDay, NOTE_MAX, noteHint, sameNote, sameSay, SHUN_WORD, shunSays, shunTitle, type Shun } from '../domain/shun';
+import { isCrisis } from '../domain/qiuzhu';
+import { again, askDay, NOTE_MAX, noteHint, sameNote, sameSay, SHUN_WORD, shunSays, shunTitle, type Shun } from '../domain/shun';
 import { gap } from '../domain/familyDays';
 import { homeNow } from '../services/digest';
 import { askSide, gzFor, meBirth, useJia } from '../services/jia';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { askYesterday, dayFacts, putShun, readShuns, useShuns } from '../services/shun';
+import { CrisisHelp } from './CrisisHelp';
 import { tidy, tidyUser, withGo } from './tidy';
 import './shun.css';
 
@@ -30,20 +32,22 @@ export function ShunButtons({ day, name, onErr }: { day: string; name: string; o
 export function ShunNote({ day }: { day: string }) {
   const all = useShuns(), x = all[day];
   // 上回写的那句放在格子上面：写了有人给他看（N31e-2）
-  const was = Object.keys(all).filter((d) => d < day && all[d].n).sort().pop();
+  const was = Object.keys(all).filter((d) => d < day && again(all[d].n)).sort().pop();
   const [n, setN] = useState(x?.n ?? '');
   const [said, setSaid] = useState('');
   if (!x) return null;
   const same = n.trim() === (x.n ?? ''), like = same && x.n ? sameNote(all, day) : undefined; // 存下以后才说（D-0047 第 172 条）
   const { day: today, h } = nowClock(), now = day === askDay(today, h);
-  const keep = () => { if (same) return; const { n: _, ...rest } = x; setSaid(putShun(day, { ...rest, ...(n.trim() ? { n: n.trim() } : {}) }) ? (now && day !== today ? '记下了，写在昨天那格' /* 早上记的梦（r21i-2） */ : '记下了') : NO_SAVE); };
+  const sos = isCrisis(n);
+  const keep = () => { if (same || sos) return; const { n: _, ...rest } = x; setSaid(putShun(day, { ...rest, ...(n.trim() ? { n: n.trim() } : {}) }) ? (now && day !== today ? '记下了，写在昨天那格' /* 早上记的梦（r21i-2） */ : '记下了') : NO_SAVE); };
   return (<>
     <form className="shun-note" onSubmit={(e) => { e.preventDefault(); keep(); }}>
       <input aria-label="写一句（选填）" placeholder={noteHint(CALENDAR_ONLY && now)} maxLength={NOTE_MAX} value={n} onChange={(e) => { setN(e.target.value); setSaid(''); }} onBlur={keep} /* 写完没点「记下」就走开的，替他存下（05h-10） */ />
-      {!same && <button type="submit">记下</button>}
+      {!same && !sos && <button type="submit">记下</button>}
       {said && <small role="status">{said}</small>}
       {was && !n.trim() /* 动笔了就收，不拿不相干的旧话夹在中间（r21i-3） */ && <small>{tidyUser(`${Number(was.slice(5, 7))}月${Number(was.slice(8))}日写的：${all[was].n}`)}</small>}
     </form>
+    {sos && <><CrisisHelp /><small>{tidy('这句没有存，以后也不会翻出来。')}</small></>}
     {like && <a className="shun-same" href={`#/today?d=${like}`}>{((s) => <>{tidyUser(s.slice(0, s.lastIndexOf('那天')))}{withGo(s.slice(s.lastIndexOf('那天')))}</>)(sameSay(all, like, day))}</a>}
   </>);
 }
