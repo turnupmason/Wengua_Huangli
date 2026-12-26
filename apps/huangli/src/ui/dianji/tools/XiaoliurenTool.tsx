@@ -2,7 +2,7 @@
  * 推算「小六壬」：填公历日期、时刻（默认此刻），换成农历月日与时辰，掐指数六宫；先答问的那件事，再说这一宫，别的几样和两部书原话收起。逻辑在 domain/xiaoliuren.ts。
  */
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { tidy } from '../../tidy';
+import { tidy, withGo } from '../../tidy';
 import { keptParts } from '../../../services/stays';
 import { ZhDate } from '../../JiaParts';
 import type { AskKind, Xlr } from '../../../domain/xiaoliuren';
@@ -81,7 +81,7 @@ const CARE: Record<BodyAsk, { head: string; todo: string[]; links: [string, stri
 const Care = ({ who, tel = who === 'self' || who === 'kin' }: { who: BodyAsk; tel?: boolean }) => <>
   <Answer head={CARE[who].head} say={who === 'test' ? '有没有怀上，一课说不准，所以不起课。' : '这一类不起课，结果准不准都只会添心事。'} />
   <Todo title="这几样做得到" items={CARE[who].todo} />
-  {CARE[who].links.length > 0 && <div className="go-rows">{CARE[who].links.map(([h, l]) => <a key={l} href={h}>{tidy(l)}<span className="go" aria-hidden="true"> ›</span></a>)}</div>}
+  {CARE[who].links.length > 0 && <div className="go-rows">{CARE[who].links.map(([h, l]) => <a key={l} href={h}>{withGo(l)}</a>)}</div>}
   {tel && <PhoneLine lead="忽然加重了别等" only={/急救|心理|情绪|安心/} />}
 </>;
 
