@@ -4,7 +4,7 @@
 import { doneWord, ANNIV, ASK_DAYS, asks, askSay, chainOf, cutDid, giftHash, isOp, memoOf, VAX } from '../domain/after';
 import { nianLocal, nowClock, type EventId } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
-import { aheadOf, callHome, eveHome, nextCall, talkAt, type Call, type CallFor } from '../domain/callHome';
+import { aheadOf, eveHome, nextCall, talkAt, type Call, type CallFor } from '../domain/callHome';
 import { forShop, leftSay, shopOf } from '../domain/countdown';
 import { yearEnd } from '../domain/nearBest';
 import { amLocal, NO_HOUR } from '../domain/decisive';
@@ -105,8 +105,9 @@ export function callNext(today: string): Call | undefined {
 /** 人在国外的，那位的生日换成哪天几点打电话；到了那天，过没过钟点由 homeLine.ts 照当时的钟点写（N34i-1）。不差钟点的、说过不用列的给空。 */
 function birthSoon(title: string, date: string, today: string): Partial<Soon> {
   if (!aheadOf(date) || readAsk().call === 'x') return {};
-  const who = title.replace(/的(农历)?生日$/, ''), c = nextCall([{ who, why: title, date, birth: true, ask: BIRTH_ASK }], today, 0), on = c?.on ?? date;
-  return { name: `给${who}打生日电话`, date: on, show: plus(on, -14), is: false, hash: c && callNext(today)?.why === title ? `${FAMILY_HASH}?call=1` : `${FAMILY_HASH}?d=${date}`, note: c ? `${c.clock}打。${callSay(c)}` : `${callHome(date)}。`, call: { who, date } };
+  const who = title.replace(/的(农历)?生日$/, ''), c = nextCall([{ who, why: title, date, birth: true, ask: BIRTH_ASK }], today, 0);
+  if (!c) return { call: { who, date } }; // 该打的那天（北美的前一晚）过了：还是说生日，当天怎么联系照钟点写
+  return { name: `给${who}打生日电话`, date: c.on, show: plus(c.on, -14), is: false, hash: callNext(today)?.why === title ? `${FAMILY_HASH}?call=1` : `${FAMILY_HASH}?d=${date}`, note: `${c.clock}打。${callSay(c)}`, call: { who, date } };
 }
 /** 首页「家里的日子」那一行写的：记过家里人的才有（32h，组件 ui/CallGo.tsx）。 */
 export const callHead = (today: string): Call | undefined => (familyAll(today).some((x) => !x.near && !!x.name && !/^[你我]$/.test(x.name)) ? callNext(today) : undefined);
