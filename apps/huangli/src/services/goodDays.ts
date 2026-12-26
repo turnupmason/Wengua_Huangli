@@ -64,11 +64,15 @@ export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
 export async function hairNext(today: string): Promise<string> {
   const s = loadStore(), from = plus(today, 1), say = (d: string) => (d < plus(today, 8) ? weekday(d, today) : mdOf(d));
   const [near, cut, xs] = await Promise.all([import('./ahead').then((m) => m.aheadDay(today, 'titou', s.sets[s.cur] ?? {}, from)).catch(() => null), firstCut(from, 14).catch(() => undefined), goodDays(from, 14, [itemOf('titou')]).then((r) => r.titou ?? [], (): GoodDay[] => [])]);
+  const am = (v?: GoodDay) => /只有 ?([5-9]–[79] 点)能用/.exec(v?.note ?? '')?.[1];
+  // 最近的、更好的不是同一天，两天都说：下面常看那格、「这一周」写的是最近的那天（r26i-4：这里说周五，下面写 14日周四）
+  const [w, up] = ['最近的', '更好的'].map((k) => xs.find((x) => x.note.startsWith(k)));
+  if (w && up) return `${say(w.date)}${am(w) ? ` ${am(w)}` : ''}可以，${say(up.date)}更好`;
   const at = near && near.d < plus(today, 15) ? near : undefined;
   if (at && !/吉/.test(at.t)) { const up = at.best?.d ?? cut?.date; return `${say(at.d)}能理${up ? `，${say(up)}更好` : ''}`; }
   const d = at?.d ?? cut?.date;
   if (!d) return '';
-  const am = (v?: GoodDay) => /只有 ?([5-9]–[79] 点)能用/.exec(v?.note ?? '')?.[1], early = am(xs.find((v) => v.date === d));
+  const early = am(xs.find((v) => v.date === d));
   const more = early ? xs.find((v) => v.date > d && !am(v) && !noLittle(today, v.date))?.date : cut && cut.date > d && cut.date < plus(today, 7) ? cut.date : '';
   return `${say(d)}${early ? ` ${early}` : ''}可以${more ? `，${say(more)}也行` : ''}`;
 }
