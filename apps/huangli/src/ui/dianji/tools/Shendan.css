@@ -1,7 +1,8 @@
 /* 「神诞与斋日」表单：「查什么」「常查的神」两组按钮，标题单占一行（同其他字段），按钮等宽排齐 */
-/* 审图 2026-12-21：超大字号 320 宽时三格放不下「✓ 这一天」，字被截成「这一ヲ」；这一档选中的不加勾（深底已表示选中） */
+/* 「接下来的日子」下面那行小字，和单子的头一条线隔开一点 */
+.app .dj-tool .dj-result h3.dj-h + .alm-src { margin-bottom: 8px; }
 /* 「提醒我」「加到日历」各占一行：半宽放不下「初一、十五前一晚提醒我」，折成两行 */
 .app .dj-tool .dj-result .dj-share:has(> .add-cal) > button { grid-column: 1 / -1; }
 .app .dj-tool .dj-result .dj-share > .add-cal { line-height: 1.6; } /* 外面那层按「按钮旁的回话」取了小字，没带行距 */
 /* 「提醒我」是这页最要紧的一步：实底；「加到日历」「分享」照旧描边（四颗一样重分不出先按哪颗） */
-.app .dj-tool .dj-result .dj-share:has(> .add-cal) > button:first-child { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.app .dj-tool .dj-result .dj-share > .sd-remind { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }

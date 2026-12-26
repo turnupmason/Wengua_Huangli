@@ -1,7 +1,7 @@
 /** 推算「古书论年」。 */
 import { cutAfter } from '../../../domain/cutAfter';
 import { Fragment,   useState, type ReactNode } from 'react';
-import { Nw, tidy } from '../../tidy';
+import { tidy } from '../../tidy';
 import { ZHI } from '../../../domain/ganzhi';
 import type { BookEntry } from '../../../domain/bookDay';
 import { Answer,  More,    Todo } from '../answer';
@@ -73,9 +73,9 @@ export function YearTool() {
                 // 第十轮 p26-5：「总体寒气偏重」和下一行「上半年偏热」摆在一起自相矛盾，只留上下半年那一句（总体的收在原话里）
                 say="老书说的是一年的天时、收成，不是天气预报，也不是说哪个人。"
                 rows={[
-                  ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(["从立春", <Nw key="d">{`（${cnDate(sp.lichun)}）`}</Nw>, "算新的一年"])}</small></>],
+                  ['属相', <>{`${gz}年，属${shu}`}<small>{tidy(`${cnDate(sp.lichun)}立春起换年`)}</small></>],
                   ...(yq ? [['气候（老说法）', <>{yqM ? yqM[2] : yq.plain.replace(/下面的术语.*$/, '').replace(/。$/, '')}<small>从大寒算起：<span className="alm-nw">{cnDate(sp.daHan)}</span>到<span className="alm-nw">{cnDate(sp.nextDaHan)}</span></small></>] as [string, ReactNode]] : []),
-                  ...(long ? [['几龙治水', <>{long.split('、')[0]}<small>{tidy(`${longDay ? `正月${longDay}是第一个龙日（辰日）；` : ''}俗话说治水的龙越多，雨反而越少`)}</small></>] as [string, ReactNode]] : []),
+                  ...(long ? [['几龙治水', <>{long.split('、')[0]}<small>{tidy(`${longDay ? `正月${longDay}是第一个龙日（辰日）；` : ''}俗话说龙越多，雨越少`)}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
               {/* 过去的年份不给建议；再往后的只留「本命与流年」（清单一 46、清单二中 14） */}
@@ -83,7 +83,7 @@ export function YearTool() {
                 items={[
                   tidy([`想看${y}年对自己怎样，到`, <a key="b" className="dj-inline" href="#/tuisuan/benming">本命与流年</a>, '看你的属相和这一年合不合。']),
                   ...(y > thisYear + 1 ? [] : [tidy(["想挑这一年办事的日子，到", <a key="a" className="dj-inline" href="#/pick">选日子</a>, "按事看。"]),
-                  '过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听，图个热闹。',
+                  '过年时把「几龙治水」、春牛颜色这些老风俗讲给家里人听听。',
                   '种地、出远门请看天气预报。']),
                 ]}
               />}

@@ -220,7 +220,7 @@ export default function XiufangTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         sum={res && ran && [ran.fang === '中' || ran.where === '中' ? '房子正中' : gongPicked(ran.fang) ? `${GONG_DIR[GONG.indexOf(gongPicked(ran.fang) as never)]}边` : fangName(ran.fang), ran.where && ran.where !== '中' && `在屋${ran.where}动`, `${ran.y}年${ran.m ? monSay(Number(ran.m) - 1) : '全年'}`, ran.shan && `大门朝${menXiang(ran.shan).dir}`].filter(Boolean).join('，')}
-        note={`方位以房子正中为准${canCompass() ? '' : '，用手机指南针量'}。`}
+        note={canCompass() ? undefined : '方位用手机指南针量。'}
       >
         <Bad at={at('y')}><label>哪一年
           <input inputMode="numeric" value={form.y} onChange={(e) => { const y = e.target.value.replace(/\D/g, '').slice(0, 4); set({ y, m: y === String(now.y) ? NOW : '' }); }} /* 第十轮 p17-4：改了年份，月份回到「只看全年」，不留着上一年的月份 */ />
@@ -300,14 +300,14 @@ export default function XiufangTool() {
           const same = res.picks.length > 1 && new Set(res.picks.map((p) => p.grade + why(p.items, p.grade))).size === 1;
           const part = mixed && okP.length > 0 && noP.length > 0 && !isZhong && !extraG.length;
           const say = {
-            bu: `老书说${headWhen}这一方最忌动土、修造。`,
+            bu: '老书说这段日子这一方最忌动土、修造。',
             zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : '这一方有老书说的「煞」，往后一年每个月都有忌；不急的先放一放，急的照下面说的办。', // 余项 9：没有干净的月份时不再叫人换月份
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
             kong: ((j) => (j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
             ji: '这一方有吉神照到，老书说宜修造，挑个好日子就可以动。',
           }[all];
           const head = part ? `${name}：${when}${okP.join('、')}能动，${noP.join('、')}先别动` : `${name}：${headWhen}${w.head}`;
-          const fix = okMonth ? `改到 ${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}至${cn(okMonth.b)}动，这一方就没有这些忌。` : '';
+          const fix = okMonth ? `${okMonth.a.slice(0, 4)}年${cn(okMonth.a)}到${cn(okMonth.b)}动，就没有这些忌。` : '';
           return (
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />

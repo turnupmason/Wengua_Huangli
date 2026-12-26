@@ -102,6 +102,6 @@ describe('D7 我家', () => {
   });
   it('「妻子（妈妈）的出生地」不拆成两截（v5-T3）；「（选填）」照样拆成提示', () => {
     expect(hint('妻子（妈妈）的出生地')).toBe('妻子（妈妈）的出生地');
-    expect(renderToStaticMarkup(<>{hint('妻子（妈妈）的出生时刻（选填）')}</>)).toContain('alm-jia-hint');
+    expect(renderToStaticMarkup(<>{hint('妻子（妈妈）的出生时刻（选填）')}</>)).toBe('妻子（妈妈）的出生时刻（选填）'); // 2026-12-26：选填全站一种写法，不拆成小字
   });
 });

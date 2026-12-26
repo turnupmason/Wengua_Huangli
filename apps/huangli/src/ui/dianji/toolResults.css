@@ -26,7 +26,7 @@
 .dj-ans.is-ji { border-inline-start-color: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--xiong); }
 .dj-ans-head { margin: 0; font: 600 min(var(--fs-2xl), 8vw)/1.4 var(--hd); color: var(--mo); text-wrap: balance; }
-.dj-ans-head .dj-ph { display: inline-block; max-width: 100%; }
+:is(.dj-ans-head, .dj-sum) .dj-ph { display: inline-block; max-width: 100%; }
 .dj-ans-say { margin: 8px 0 0; max-width: 40em; font: var(--fs-lg)/1.8 var(--sn); color: var(--mo); }
 .dj-ans-rows { margin: 14px 0 0; }
 .dj-ans-rows > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
@@ -340,5 +340,4 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .dj-tool .sd-pick button { padding: 0 4px; white-space: nowrap; }
 html[data-fs='3'] .app .dj-tool .sd-pick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); }
 html[data-fs='3'] .app .dj-tool .sd-pick.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 「这一天／农历月／找神佛」都是三个字，超大字 320 宽也排得下：照常三格等分，不落成 2＋1 */
-html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .sd-pick button[aria-pressed='true']::before { content: none !important; }
 @media (max-width: 360px) { .app .dj-tool .sd-pick button { padding-inline: 2px; } }

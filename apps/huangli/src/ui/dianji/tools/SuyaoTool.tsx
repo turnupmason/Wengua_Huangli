@@ -19,6 +19,7 @@ import type { DayFor, Person } from '../../../domain/suyao';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { Bad, Form, Live, ShareBar, Spend, friendLink, lastBirth, linkDay, noteBirth, nowParts, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, SaveBirth, SaveTa, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
+import './Benming.css';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/suyao'));
@@ -160,7 +161,7 @@ export default function SuyaoTool() {
   // 推算 B7：「清空对方」和对方那一行家人按钮放在同一行，不另起一段留大空
   const famRow = (k: 'a' | 'b') => (k === 'b' || fam.length > 1 || (fam.length === 1 && fam[0][1] !== form.a) /* 只有自己、已经填好的，不摆一颗点了没变化的钮 */) && (
     // 设计复审 g5-36：原用分享按钮的样式、上下各空约 30px——改小号胶囊，紧贴上面的生日框
-    <p className="dj-chips pro-wide">{tidy([k === 'a' && fam.length > 1 && <b key="who">谁来看：</b>, ...(k === 'a' ? fam : [...fam, ...people(jia, now.date).filter(([, d]) => !fam.some((x) => x[1] === d))].filter((_, i, all) => i !== all.findIndex((x) => x[1] === form.a)) /* 第三十批：「对方」那排不再摆本人自己（原来有一颗「你的生日」）；两口子同一天生的只去掉一颗 */).map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>), k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
+    <p className="dj-chips pro-wide">{tidy([...(k === 'a' ? fam : [...fam, ...people(jia, now.date).filter(([, d]) => !fam.some((x) => x[1] === d))].filter((_, i, all) => i !== all.findIndex((x) => x[1] === form.a)) /* 第三十批：「对方」那排不再摆本人自己（原来有一颗「你的生日」）；两口子同一天生的只去掉一颗 */).map(([n, d]) => <button key={n + d} type="button" onClick={() => set({ [k]: d })}>{n}的生日</button>) , k === 'b' && <button key="clear" type="button" disabled={!form.b} onClick={() => set({ b: '' })}>清空对方</button>].filter(Boolean))}</p>
   );
   return (
     <div className="dj-tool">
@@ -168,12 +169,15 @@ export default function SuyaoTool() {
       <Form
         title="生日和要看的日子" /* 第九轮 T7 表单标题（合主线后取主线；复审 g5-4 只要求不和 H1 同字） */
         runLabel="看本命宿"
-        sum={res && ran && `${cnDate(ran.a)}生${ran.b ? `，对方 ${cnDate(ran.b)}生` : ''}，看${cnDate(ran.day).slice(ran.day.slice(0, 4) === now.date.slice(0, 4) ? 5 : 0)}`}
+        sum={res && ran && `${cnDate(ran.a)}生${ran.b ? `，对方${cnDate(ran.b)}生` : ''}，看${cnDate(ran.day).slice(ran.day.slice(0, 4) === now.date.slice(0, 4) ? 5 : 0)}`}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
       >
+        {fam.length > 1 ? <div className="alm-place-pick sd-pick pro-wide bm-who" role="group" aria-labelledby="sy-who">{/* 和本命、文昌「看谁」一样放在生日上面 */}
+          <span id="sy-who">看谁</span>
+          {fam.map(([n, d]) => <button key={n + d} type="button" aria-pressed={form.a === d} onClick={() => set({ a: d })}>{n}</button>)}
+        </div> : famRow('a')}
         <Bad at={at('a')}><BirthInput label="本人生日" value={form.a} onChange={(v) => set({ a: v })} /* 设计复审 g5-35：别的推算都不标「必填」，没填时点「看本命宿」会提示 */ /></Bad>
-        {famRow('a')}
         {/* 第十轮复测 p32-5：看一个人的最多，对方那一格收起来，按钮靠上 */}
         <details className="dj-about pro-wide" open={!!form.b || !!at('b') || undefined}><summary><span className="tw">{tidy('再看和另一个人合不合（选填）') /* 320 宽＋超大字时「（选填）」折到下一行：过 tidy，行首的开括号才顶到左边线；summary 是 flex，包成一项 */}</span></summary>
         <Bad at={at('b')}><BirthInput label="对方生日" /* 设计复审 g5-35：标签只写「选填」，何时填在表单导语里已说 */ value={form.b} onChange={(v) => set({ b: v })} /></Bad>
@@ -211,7 +215,9 @@ export default function SuyaoTool() {
             ['黄历怎么说', leaf && leaf.date === d.date && leafPart.now ? tidy(leafPart.now.huangliSay(leaf, leafPart.now.homeNow(now.date), d.date === now.date ? nowClock().h : 0)) : '办事以黄历为准。'],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
-          const two = res.b && rel && { h: rel.jing ? '合得来' : '平常，多体谅', say: <>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${calc.now!.XING[res.b.xiu]}。${calc.now!.jiaoSay(rel, kin)}这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准。</span>}</> };
+          const two = res.b && rel && { h: rel.jing ? '合得来' : '平常，多体谅', say: <>{tidy(`这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准。</span>}</> };
+          // 对方是哪一宿、互相落在哪一位，单列在「你的本命宿」下面，不堆在大字里
+          const taRow: [ReactNode, ReactNode][] = res.b && rel ? [['对方的本命宿', <>{xiuHead(res.b.xiu)}<small>{tidy(`《宿曜经》说这一宿的人${calc.now!.XING[res.b.xiu]}。`)}</small></>], ['互相怎么看', <small>{tidy(calc.now!.jiaoSay(rel, kin))}</small>]] : [];
           if (two && week) rows.unshift(['你们两人', <>{two.h}<small>{two.say}</small></>]);
           const mineSay = `《宿曜经》说这一宿的人${calc.now!.XING[res.a.xiu]}；按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。`;
           const mineRow: [ReactNode, ReactNode] = ['你的本命宿', <>{res.a.xiu}宿<small>{tidy(mineSay)}</small></>];
@@ -241,8 +247,8 @@ export default function SuyaoTool() {
               <Answer
                 // 第十一轮 r22-3、r20-12：先答「我是什么宿、什么性情」；大字不说这天好坏，免得和黄历对着说。搜「哪天对你顺」来的先答哪天（已和黄历对过）
                 head={first ? (wait ? '这一周哪天对你顺' : shun.length ? `这一周对你顺：${dayList(shun.map(({ x }) => x.date), now.date)}` : '这一周没有特别顺的日子') : two ? `你们两人：${two.h}` /* 填了对方的，问的就是合不合 */ : <>本命宿：{xiuHead(res.a.xiu)}</>}
-                say={first ? (wait ? '正在对照黄历…' : `${near ? `${near}。` : '照常过就好。'}${noSay}`) : two ? two.say : `《宿曜经》说${res.a.xiu}宿的人${calc.now!.XING[res.a.xiu]}。${calc.now!.XING_TIP[res.a.xiu] ? `${calc.now!.XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}；性情只是书里的说法。`}
-                rows={first || two ? [mineRow, ...rows] : rows}
+                say={first ? (wait ? '正在对照黄历…' : `${near ? `${near}。` : '照常过就好。'}${noSay}`) : two ? two.say : `《宿曜经》说${res.a.xiu}宿的人${calc.now!.XING[res.a.xiu]}。${calc.now!.XING_TIP[res.a.xiu] ? `${calc.now!.XING_TIP[res.a.xiu]}。` : ''}本命宿按农历生日（${res.a.text}）定，不会换${res.a.leap ? `；${LEAP_SAY}` : ''}。性情是书里说的，看看就好。`}
+                rows={first || two ? [mineRow, ...taRow, ...rows] : rows}
               />
               {ran.b ? <SaveTa me={{ birth: ran.a }} ta={{ birth: ran.b }} call="TA" /> : <SaveBirth me={{ birth: ran.a }} />}
               <Todo items={[...todo, <>理发、搬家、签约、出远门这些能选日子的事，以<a className="dj-inline" href="#/pick">选日子</a>为准；宿曜多一个参考就好。</>]} />

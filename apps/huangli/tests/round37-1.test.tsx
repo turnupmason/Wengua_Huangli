@@ -389,7 +389,7 @@ describe('这一批改的', () => {
   });
   it('合婚宜婚的日子：还没到立春的日子行里写明算上一年；「介意的看」先找一点讲究都没有的那天', () => {
     const s = src('src/ui/dianji/tools/HehunTool.tsx');
-    expect(s).toContain('jieYear(d.date) !== Number(d.date.slice(0, 4)) && `还没到立春，算 ${jieYear(d.date)} 年`');
+    expect(s).toContain('jieYear(d.date) !== Number(d.date.slice(0, 4)) && `还没到立春，算${jieYear(d.date)}年`');
     expect(s).toMatch(/noClash = list\.find\(\(d\) => !d\.hour && !monthHeed\(d\) && !d\.heed && !guiyueOf\(d\.date\)\)/);
   });
   it('合婚：「新人宜缓的年份」只留一个小标题，书上怎么定的并在年份单子下面', () => {

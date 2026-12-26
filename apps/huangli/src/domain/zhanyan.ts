@@ -119,7 +119,7 @@ const WHOLE: Record<string, string> = {
 };
 /** 原句里意思拿不准的几个字不硬译（D-0047 第 73 条）：白话只说拿得准的半句，这几个字照原文摆出来并写明；吉凶仍照原句。 */
 const KEPT: Record<string, string> = { '女人默息，客人求事。': '女人默息', '主得财帛、亨退之兆。': '亨退之兆' };
-export const keptNote = (s: string) => (KEPT[s] ? `「${KEPT[s]}」这几个字拿不准意思，照原文摆着，上面只说了拿得准的半句` : '');
+export const keptNote = (s: string) => (KEPT[s] ? `「${KEPT[s]}」这几个字拿不准意思，照原文摆着，上面只说拿得准的` : '');
 export function calmOf(s: string) {
   if (WHOLE[s]) return WHOLE[s];
   const t = plainOf(s);

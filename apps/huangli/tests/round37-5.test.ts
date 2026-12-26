@@ -461,7 +461,7 @@ describe('眼跳耳鸣占：原句里意思拿不准的几个字不硬译（D-00
     for (const [s, plain, kept] of two) {
       expect(calmOf(s)).toBe(plain);
       expect(calmOf(s)).not.toMatch(/女人|默|亨|退/); // 不硬译
-      expect(keptNote(s)).toBe(`「${kept}」这几个字拿不准意思，照原文摆着，上面只说了拿得准的半句`);
+      expect(keptNote(s)).toBe(`「${kept}」这几个字拿不准意思，照原文摆着，上面只说拿得准的`);
       expect(s).toContain(kept);
       expect(toneOf(s)).toBe('ji');
     }
@@ -475,7 +475,7 @@ describe('眼跳耳鸣占：原句里意思拿不准的几个字不硬译（D-00
     fireEvent.click(view.getByRole('button', { name: '看看' }));
     const result = view.container.querySelector<HTMLElement>('.dj-tool .dj-result')!;
     await waitFor(() => expect(result.textContent).toContain('打喷嚏：有客人来求你办事'));
-    expect(result.textContent!.replace(/\s/g, '')).toContain('「女人默息」这几个字拿不准意思，照原文摆着，上面只说了拿得准的半句。');
+    expect(result.textContent!.replace(/\s/g, '')).toContain('「女人默息」这几个字拿不准意思，照原文摆着，上面只说拿得准的。');
     view.unmount();
   });
 });

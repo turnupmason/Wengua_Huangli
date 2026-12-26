@@ -83,7 +83,8 @@ export function More({ title, children, open }: { title: string; children: React
 
 /** 大字结论只在标点后断行：每个短语成一块，整块放不下才换行（窄屏不再断成「和和气｜气」）。 */
 export function phrases(t: string): ReactNode[] {
-  return (t.match(/[^：，、；。！？]+[：，、；。！？]?/g) ?? [t]).map((p, i) => <span key={i} className="dj-ph">{tidyWords(p)}</span>);
+  // 顿号隔开的短并列（「搬家、开业等别选这天，」）连着排，不在「、」后另起；十二字以上的才逐项断
+  return (t.match(/[^：，；。！？]+[：，；。！？]?/g) ?? [t]).flatMap((p) => (p.length > 12 ? p.match(/[^、]+、?/g) ?? [p] : p)).map((p, i) => <span key={i} className="dj-ph">{tidyWords(p)}</span>);
 }
 
 /** 一句话里的书名：书库收了的，点开就是那本（结论有依据可点）；连着前面的开括号、后面的标点不拆。标点按整句收。 */
