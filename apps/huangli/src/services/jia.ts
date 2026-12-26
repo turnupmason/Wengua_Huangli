@@ -355,6 +355,13 @@ export const askSide = (j: Jia) => !j.single && !j.self && !j.yet && !!j.nvBirth
  * shortcut: 两口子同一天生、时刻分在交节两边的认成丈夫那一位；要分开得让调用的地方传是谁。
  */
 export const gzFor = (j: Jia, birth?: string) => (birth && birth === j.birth ? yearGz(...bjOf(j)) : birth && birth === j.nvBirth ? yearGz(...bjOf(j, true)) : yearGz(birth, (j.kids ?? []).find((k) => k.birth === birth)?.time));
+export type Someone = { birth: string; time?: string; tz?: string; sex?: '男' | '女' | '' };
+/** 把推算里手填的自己的生日放进「我家」；只是算一算、还没存的（每月一条）也照这个样子。 */
+export const putBirth = (jia: Jia, p: Someone): Jia => {
+  const single = jia.single ?? !(jia.kids?.length || jia.engaged);
+  const got = { time: p.time || undefined, tz: p.tz || undefined };
+  return !single && p.sex === '女' ? { ...jia, nvBirth: p.birth, nvTime: got.time, nvTz: got.tz } : { ...jia, single, birth: p.birth, ...got, ...(single && p.sex ? { sex: p.sex } : {}) };
+};
 export const meBirth = (j: Jia) => (askSide(j) ? undefined : (meSide(j) ? j.nvBirth : j.birth) || leadBirth(j));
 
 /** 按事选日要用的是否已填（D-0021 第 21 点起没填也能先看通用结论，这里只决定要不要提示「填了更准」）。house：这件事要不要看房子；只看人的事传 false，只要生日。 */

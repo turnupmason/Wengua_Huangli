@@ -4,7 +4,7 @@ import { chosenZone, EVENT_LIST, nowClock } from '../domain/almanacShared';
 import { goAnyway, shareBase, ZANG_EV } from '../domain/calendarShare';
 import { isSang } from '../domain/plain';
 import { calAm, calTimes, calUrl } from '../domain/calTimes';
-import { hourPlan, NO_HOUR } from '../domain/decisive';
+import { clockSet, hourPlan } from '../domain/decisive';
 import { uidOf, type IcsDay } from '../domain/ics';
 import { HOMING } from '../domain/homeSay';
 import { memoOf } from '../domain/after';
@@ -57,7 +57,7 @@ export const pickedIcs = (picks: Pick<Coming, 'name' | 'date' | 'event' | 'hash'
   // 响了要知道做什么：把要备的写进备注（r34-B）
   const p = prepOf(name, event), left = daysTo(date, today), list = p && !ZANG_EV.has(event as never) ? [...(left > 14 ? p.far ?? [] : []), ...p.week] : [];
   if (list.length) day.note = [day.note, `先备好：${list.join('；')}`].filter(Boolean).join('。\n');
-  if (!event || name === '领证' || NO_HOUR.has(event)) return day;
+  if (!event || clockSet(event, name)) return day;
   if ((name === '返程' || (event === 'chuxing' && HOMING.test(name))) && !goAt(date)) return day; // 票早定了，没填几点的放成全天，不写时辰（r08-32-1）
   const go = event === 'chuxing' && goAt(date); // 自己定了几点走的，日历里就写那个点
   if (go) return { ...day, note: `${clockOf(go)}出发`, ...(go.endsWith(':00') && go < '23' ? { at: [+go.slice(0, 2), +go.slice(0, 2) + 1] as [number, number] } : {}) };

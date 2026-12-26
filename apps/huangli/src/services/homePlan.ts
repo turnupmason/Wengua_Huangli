@@ -7,14 +7,13 @@ import { shareBase } from '../domain/shareBase';
 import { aheadOf, eveHome, nextCall, talkAt, type Call, type CallFor } from '../domain/callHome';
 import { forShop, leftSay } from '../domain/countdown';
 import { yearEnd } from '../domain/nearBest';
-import { amLocal, NO_HOUR } from '../domain/decisive';
+import { amLocal, clockSet } from '../domain/decisive';
 import { goSay, leftOf, tripLine } from '../domain/drive';
 import type { DigestDay } from '../domain/digest';
 import { careOf, dayOf, gap, isChild, lunarMd, mdOf, occurrences, offNewYear, plus, tellOn, weekendBefore, weekendOf, weekOf, zuoqiAhead, type FamilyDay } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { IcsDay } from '../domain/ics';
 import { nextLunar } from '../domain/lunarNext';
-import { byCourt } from '../domain/errand';
 import { isFish, lastNote } from './doneNote';
 import { again } from '../domain/shun';
 import { prepOf, stepsOf } from '../domain/nextThing';
@@ -309,7 +308,7 @@ export async function hourSay(x: { event?: EventId; name: string; date: string }
   // 年后开工：和选日子点开那天、分享出去同一个答案（server openAt）
   if (!x.event && x.name === '年后开工') return hourSay({ ...x, event: 'kaiye' }).then((t) => t.replace(/^钟点/, '开门'));
   if (!x.event && OWN_AT[x.name]) return dayHours([x.date]).then((h) => seasonHour({ hour: OWN_AT[x.name] } as Season, h[x.date]));
-  if (!x.event || NO_HOUR.has(x.event) || x.name === '领证' || byCourt(x.event, x.name)) return '';
+  if (!x.event || clockSet(x.event, x.name)) return '';
   const go = x.event === 'chuxing' && goAt(x.date); // 自己定了几点走的，不再劝他换个钟点（N12-G）
   if ((x.name === '返程' || (x.event === 'chuxing' && HOMING.test(x.name))) && !go) return ''; // 票上几点就是几点，不挑钟点；没填的首页问「几点出门」（r08h-5）；回家一样，页上写着「不用看时辰」（L01i-5）
   // 日子已经定了：只说几点，不再说「都和新人相破」（r11e-1：订婚当天早上锁屏上响这一句）；定以前选日子页说过
@@ -377,7 +376,7 @@ export const pickedPlan = async (today: string): Promise<PickedDay[]> => {
 };
 
 /** 自己定的那件已经说了钟点的日子：同一天的节日那行不再说另一个（N22-4）。 */
-export const hourTaken = (today: string) => new Set(openDates(today).filter((x) => x.event && !NO_HOUR.has(x.event) && x.name !== '领证').map((x) => x.date));
+export const hourTaken = (today: string) => new Set(openDates(today).filter((x) => x.event && !clockSet(x.event, x.name)).map((x) => x.date));
 /** 满 n 个月的那天；那个月没有这一号的取月底（1/31 → 2/28）。 */
 const monthsOn = (d: string, n: number) => { const [y, m, day] = d.split('-').map(Number), last = new Date(Date.UTC(y, m - 1 + n + 1, 0)); return `${last.toISOString().slice(0, 8)}${String(Math.min(day, last.getUTCDate())).padStart(2, '0')}`; };
 /** 过节前一晚：今晚先备什么。 */
