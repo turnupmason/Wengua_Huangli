@@ -39,7 +39,7 @@ export function TempleNext({ event, name, date, today, lead = false }: { event: 
   if (next || !r) return lead ? <p>{tidy(`辛苦了，早点歇着。${next ? `下回${when(next.date)}，已经记着了。` : ''}`)}</p> : null;
   return (
     <div className="next-ask" role="group" aria-label="下回哪天合适">
-      <p>{tidyUser(`${lead ? '辛苦了。' : ''}${it === '下回' ? '下回合适' : it}：${r.say}。`)}</p>
+      <p>{tidyUser(`${lead ? '辛苦了。' : ''}${it === '下回' ? '下回合适' : it}：${r.say}。${r.skip ? `${r.skip}。` : ''}`)}</p>
       <div className="home-acts"><button type="button" onClick={() => setSaid(fixDay(event, r.date, name) ? `记好了，${when(r.date)}。${hid ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就定 ${mdOf(r.date)}`}</button></div>
     </div>
   );

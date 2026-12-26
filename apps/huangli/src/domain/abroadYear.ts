@@ -9,7 +9,7 @@ import { gap, mdOf, plus, weekOf } from './familyDays';
 import { guonian } from './guonian';
 import { isOfficeDay, publishedHoliday, type HolidayRegion } from './holidayTables';
 
-export interface AbroadOpt { solo?: boolean; /** 定了哪天回国（年前的）：那一周不叫他寄快递（08i-4） */ back?: string; /** 家里有白事的头一年：不提春联、拜年、红包 */ mourn?: boolean; /** 记着爸爸、妈妈忌日的：不写「给爸妈买」 */ gone?: boolean; /** 家里哪天送灶，同 guonian() */ zao?: '23' | '24'; tz?: string; /** 那边放哪里的假（services/holidayRegion.ts），给空只看星期几 */ region?: HolidayRegion | '' }
+export interface AbroadOpt { solo?: boolean; /** 定了哪天回国（年前的）：那一周不叫他寄快递（08i-4） */ back?: string; /** 家里有白事的头一年：不提春联、拜年、红包 */ mourn?: boolean; /** 记着爸爸、妈妈忌日的：不写「给爸妈买」 */ gone?: boolean; /** 家里哪天送灶，同 guonian() */ zao?: '23' | '24'; tz?: string; /** 那边放哪里的假（services/holidayRegion.ts），给空只看星期几 */ region?: HolidayRegion | ''; /** 小年起头一个合适理发的日子（services/abroad.ts abroadHair）；空的是年前不用再剪，没给是不知道 */ hair?: string }
 /** key 存做没做，改字不改它；on：从哪天起做；title 不过 13 个字，用的字自带宋体里都有（tests/round40-16）；short：首页那一行写的；go：[去处, 叫什么]。 */
 export interface AbroadItem { key: string; on: string; /** 正日子和起始日不是一天的（元宵） */ day?: string; title: string; short: string; how: string; go?: [string, string] }
 export interface AbroadYear { /** 哪一年的年，存做没做用 */ year: string; eve: string; spring: string; items: AbroadItem[] }
@@ -35,6 +35,8 @@ export function eveShort(eve: string, tz?: string, hour = 0): string {
   if (h < 0 && hour > 24 + h && 24 + h >= 7) return h < -11 ? (hour < 32 + h ? `${clock(32 + h)}以后，国内就天亮了` : '国内已经是初一白天') : '国内已经是初一，明天再打';
   return !h ? '吃年夜饭，和家里视频' : 24 + h >= 7 && h < 0 ? `国内零点是这边${clock(24 + h)}` : h > 0 && 18 + h < 23 ? `国内开饭是这边${clock(18 + h)}` : h > 0 ? `这边${eveCall(eve, tz).clock}给家里打电话` : `${clock(32 + h)}以后给家里打电话`;
 }
+/** 除夕发给家里的图上那一句：国内零点落在这边白天、傍晚的才写（N34i 要什么）。 */
+export const eveTwo = (eve: string, tz?: string): string => { const h = aheadOf(eve, tz, 0); return h < 0 && 24 + h >= 7 ? `除夕：我这边${clock(24 + h)}，是家里的零点，新年好。` : ''; };
 /** 初一拜年：国内的初一早上落在这边除夕傍晚的（北美），头天晚上打，当天要打也等到晚上。 */
 function firstSay(first: string, tz?: string): string {
   const h = aheadOf(first, tz, 0);
@@ -67,9 +69,11 @@ export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
   const w = weekly.filter((x) => !!x);
   const from = plus(zao.date, -3), last = plus(from, -((new Date(`${from}T00:00:00Z`).getUTCDay() + 6) % 7)); // 小年前最后那个整周的周一
   const hair: [string, string] = [`#/pick?e=titou&m=${zao.date.slice(0, 7)}`, '看哪天宜理发'];
+  // 哪天剪和首页「理发改天」说同一天（N34i-2：小年叫人剪头发，同屏又说理发改天）
+  const { hair: cut } = o, now = !!cut && cut === [zao.date, today].sort()[1];
   const items: (AbroadItem | false)[] = [
     ...w.map((x, i): AbroadItem => ({ ...x, on: plus(last, -7 * (w.length - 1 - i)) })),
-    { key: '小年', on: zao.date, title: '小年：打扫屋子，剪个头发', short: '打扫、剪头发', how: '不要的东西清掉，床单、毛巾换干净的。头发赶在年前剪。', go: hair },
+    { key: '小年', on: zao.date, title: now ? '小年：打扫屋子，剪个头发' : '小年：打扫屋子', short: now ? '打扫、剪头发' : cut ? `打扫屋子；头发约 ${mdOf(cut)}剪` : '打扫屋子', how: `不要的东西清掉，床单、毛巾换干净的。${now ? '头发这天剪正合适。' : cut ? `头发 ${day(cut)}剪合适。` : cut === '' ? '' : '头发赶在年前剪。'}`, ...(cut === '' ? {} : { go: hair }) },
     !mourn && { key: '红包', on: plus(eve, -4), title: solo ? '红包备好，零钱看看够不够' : '两头的红包，先备好', short: '备好红包', how: solo ? '家里人的用微信发，先看零钱够不够；也给自己留一个。' : '家里人的用微信发，先看零钱够不够；这边孩子的装进红包封，当面给。', go: ['#/renqing', '红包记一笔'] },
     !solo && { key: '约好', on: plus(eve, -2), title: '和家里约好，除夕几点视频', short: '约好除夕几点视频', how: tonight.plan },
     { key: '除夕', on: eve, title: solo ? '除夕：吃顿好的，和家里视频' : '除夕：吃年夜饭，和家里视频', short: '吃年夜饭，和家里视频', how: solo ? '家里开饭那会儿打过去，隔着屏幕一起吃；零点再说一声新年好。' : tonight.on },

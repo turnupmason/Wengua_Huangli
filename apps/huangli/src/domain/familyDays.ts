@@ -3,7 +3,7 @@
  * 农历的闰月、没有三十的，和 lunarNext.ts、做七排期（zuoqi.ts）同一规则：闰月按平月，没有三十取月底；页面写明那年按哪天。
  * 带历法库，只在用到时按需加载。存取、发给家人在 services/family.ts。
  */
-import { callHome } from './callHome';
+import { callHome, lateCall } from './callHome';
 import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
 import './lunarCache';
 import { CHONG, dayGz } from './ganzhi';
@@ -141,12 +141,12 @@ const QI: Record<string, string> = {
 };
 /**
  * 忌日、做七、生日这天做什么：只写各地通行的老习俗，标明「老习俗」；各家不同的说先问长辈（30 天验收 r19-3、L04-2）。hour：那天平常办事的好钟点「9–11 点」，空的是没有，没给是还没算到，不说。
- * on：就是这天。几点上香要说死，请不请亲戚早几天就该问了，不再说（N28-1）。
+ * on：就是这天。now：这边现在几点，给了的，过了合适的钟点不再写「下午 1 点前打」。几点上香要说死，请不请亲戚早几天就该问了，不再说（N28-1）。
  * 生日吃面见《鳌极》下卷「耆老延龄会」（docs/dianji/B079.md 540：备寿星图、香、面、酒）。每句不带句号。
  */
-export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near?: boolean; /** 不满 18 岁的孩子（N22f-2） */ child?: boolean; title: string; note?: string; date?: string }, hour?: string, on = false): string[] {
+export function careOf(x: { sang?: boolean; birth?: boolean; god?: boolean; near?: boolean; /** 不满 18 岁的孩子（N22f-2） */ child?: boolean; title: string; note?: string; date?: string }, hour?: string, on = false, now?: number): string[] {
   if (x.birth && x.child) return ['老习俗：煮碗长寿面', '蛋糕、蜡烛先备好，拍张照'];
-  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : [`老习俗：煮碗长寿面${x.near ? '' : '，不在身边的打个电话'}`, ...(!x.near && x.date && callHome(x.date) ? [callHome(x.date)] : [])];
+  if (x.birth) return /^[你我]的/.test(x.title) ? ['老习俗：吃碗长寿面'] : [`老习俗：煮碗长寿面${x.near ? '' : '，不在身边的打个电话'}`, ...(!x.near && x.date && callHome(x.date) ? [(on && now !== undefined && lateCall(x.date, now)?.note) || callHome(x.date)] : [])];
   if (x.god) return ['香烛果品前一晚备好'];
   if (!x.sang) return [];
   const qi = QI[/([二三四五六七])七$/.exec(x.title)?.[1] ?? ''];

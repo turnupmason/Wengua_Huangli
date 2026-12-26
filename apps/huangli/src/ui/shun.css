@@ -58,8 +58,8 @@
 .app .shun-thing > span { flex: 1 1 11em; min-width: 0; } /* 放不下就整块到名字下面，日期不拆成两行（320 宽超大字，压到标题上） */
 .app .shun-slow { flex: 1 0 100%; padding-bottom: 6px; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .shun-picks { display: flex; flex-wrap: wrap; column-gap: 18px; }
-.app .shun-picks > span:has(> a + small) { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: baseline; column-gap: 8px; } /* 半句话折行就折在日期右边，太窄整句到下一行，不掉一截像另一条（N34h-P5） */
-.app .shun-picks a + small { flex: 1 1 7em; }
+.app .shun-picks > span:has(> a + small) { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: baseline; column-gap: 8px; } /* 日期右边放不下的，整句到日期底下一行，不从中间断开（N34h-P5、p04 排3） */
+.app .shun-picks a + small { flex: 0 1 auto; }
 .app .shun-page .shun-row { display: flex; justify-content: space-between; gap: 12px; } /* 日期和过得怎样同一行，黄历说的在下面 */
 .app .shun-page .shun-say { margin-top: 2px; color: var(--mo); font: 600 var(--fs-xl) / 1.4 var(--hd); } /* 首页问的那句的答话 */
 .shun-page > p[role=status]:not(.alm-state) { min-height: 80vh; min-height: 80svh; }

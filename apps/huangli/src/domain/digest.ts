@@ -52,8 +52,9 @@ export const onDay = (s: string, day: string) => (day === '今天' ? s : (day ==
  */
 export function mineDays(days: DigestDay[], tier: (d: string, l: string) => string | undefined, home?: Home): DigestDay[] {
   return days.map((x000) => {
-    // 理发按我家算、刚剪过或定了别天的、家里有事的，都不提
-    const x00 = x000.k && (!/吉/.test(tier(x000.d, '理发剃头') ?? tier(x000.d, '理发') ?? '吉') || home?.done?.('理发', x000.d) || home?.sad?.(x000.d)) ? { ...x000, k: undefined } : x000;
+    // 理发按我家算（通用的是平、按他算是吉的也提：首页写「理发可以」，锁屏只叫看本书，N36-G）；刚剪过或定了别天的、家里有事的，都不提
+    const hair = tier(x000.d, '理发剃头') ?? tier(x000.d, '理发') ?? (x000.k ? '吉' : ''), k = (/吉/.test(hair) && !x000.yi.some((v) => /^理发/.test(v)) && !home?.done?.('理发', x000.d) && !home?.sad?.(x000.d)) || undefined;
+    const x00 = k === x000.k ? x000 : { ...x000, k };
     // 大事里哪几件还能办，也按我家、照家里的情况（签过的不再提）
     const can = nice(homeYi(home, x00.d, BIG4.filter((b) => /吉/.test(tier(x00.d, b) ?? (x00.ok?.includes(nice([b])[0]) ? '吉' : ''))))), ok = can.length ? can : undefined, all = x00.md || x00.ji[0] === '大事';
     // 点了名叫人另挑的，按我家得真是凶（A1），也得是他查过的（r03h-3）；有一两件大事还能办的，小组件的忌也写「多数大事」（r27-C7）

@@ -45,7 +45,7 @@ import { AlmanacLeaf, Books, JieLines } from './AlmanacLeaf';
 import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import type { Aim } from './Compass';
-import { CompassGo } from './CompassGo';
+import { canCompass, CompassGo } from './CompassGo';
 import { ShareButtons } from './ShareButtons';
 import { nextOf } from '../domain/shareDelivery';
 import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
@@ -381,7 +381,7 @@ const toFang = () => {
 /** 「其余几件事」下面一行（第十轮 p04-2）：手机上点了开罗盘，电脑上到方位那行（D-0047 第 150 条）。 */
 function FangLine({ z }: { z: AlmanacZiliao }) {
   const fw = fangOf(z);
-  return fw && <CompassGo title="罗盘" aims={fangAims(z)} from={toFang} className="leaf-fang"><span><span className="alm-nw">财神{fw.cai}<FangMark to={fw.cai} />，</span><Zw /><span className="alm-nw">喜神{fw.xi}<FangMark to={fw.xi} /></span></span><span className="go" aria-hidden="true">›</span></CompassGo>;
+  return fw && <CompassGo title="罗盘" aims={fangAims(z)} from={toFang} className="leaf-fang"><span><span className="alm-nw">财神{fw.cai}<FangMark to={fw.cai} />，</span><Zw /><span className="alm-nw">喜神{fw.xi}<FangMark to={fw.xi} /></span></span>{canCompass() && <small>罗盘</small> /* 头一天看不出点了是罗盘（p04i-2） */}<span className="go" aria-hidden="true">›</span></CompassGo>;
 }
 /** 小方向图：上北下南，箭头指过去（第十轮复测 p04-3、p04-N2：「正东」在哪边想半天）。 */
 function FangMark({ to }: { to: string }) {
@@ -1289,7 +1289,7 @@ function TodayShare({ date: today, zr, next, pic }: { /** 首页「今天的圣�
   // 发出去是给别人看的，一律照大家的算，不带自己家的生日（30 天验收 N13f-1）；只说自己的另有「今天对我」那张
   // 只看那一天，不看现在几点：好钟点过了、晚上了，发的还是那天的宜忌，中午发和晚上发一字不差（N25g-1）
   // ts：哪几件小事白天没有能用的时辰、出行逢不逢归忌（fix15 T5），照大家的算
-  const args = async () => { const [f, ts] = await Promise.all([fetchLeaf(date), fetchOften(date, 1, [...SMALL_IDS, 'chuxing' as const].map((e) => ({ e }))).then((r) => r.days[0]?.tiers ?? [], () => [])]), says = await import('../services/talk').then((m) => m.shareSays(f, f.tiers), () => [{ say: '', tp: '' }]), { say, tp } = says[(saidAt.get(date) ?? 0) % says.length]; const jj = (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? ''; return { more: says.length > 1 && say, data: [f, z?.hours, sec('taishen'), false, sec('fangwei'), { night: SMALL_IDS.filter((_, i) => ts[i]?.none), say, okTail: f.jieqi && jj && overseas(Date.parse(`${date}T12:00:00Z`)) && !chosenZone() ? '（按当地钟点，交节以后的时辰能用）' : '' /* 第九轮回归 k22-R5：同页面总评 */, wg: ts[SMALL_IDS.length]?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote(jj) || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : shareHref(shareBase(), 'today', date, new URLSearchParams({ off: String(workOffset(date)), ...(tp ? { tp } : {}) }), currentLang() === 'fan') }] as const }; };
+  const args = async () => { const [f, ts] = await Promise.all([fetchLeaf(date), fetchOften(date, 1, [...SMALL_IDS, 'chuxing' as const].map((e) => ({ e }))).then((r) => r.days[0]?.tiers ?? [], () => [])]), says = await import('../services/talk').then((m) => m.shareSays(f, f.tiers), () => [{ say: '', tp: '' }]), { say, tp } = says[(saidAt.get(date) ?? 0) % says.length]; const jj = (await import('../domain/jiaojie').catch(() => null))?.jiaojieOf(date, true) ?? '', two = f.festival === '除夕' ? await import('../services/abroad').then((m) => m.eveShare(date), () => '') : ''; return { more: says.length > 1 && say, data: [f, z?.hours, sec('taishen'), false, sec('fangwei'), { night: SMALL_IDS.filter((_, i) => ts[i]?.none), say, ...(two ? { two } : {}), okTail: f.jieqi && jj && overseas(Date.parse(`${date}T12:00:00Z`)) && !chosenZone() ? '（按当地钟点，交节以后的时辰能用）' : '' /* 第九轮回归 k22-R5：同页面总评 */, wg: ts[SMALL_IDS.length]?.wg, jiesu: ((js) => (js ? jiesuRest(js.rows, [f.festival ?? '', f.jieqi ?? '']) : undefined))(z?.sections.find((x) => x.id === 'jiesu')), /* 2026-12-17：总评已说的节俗分享里不再说第二遍 */ jiaojie: sameTimeNote(jj) || undefined, /* 第八轮二 F49：港澳台注同一时间 */ url: typeof location === 'undefined' ? undefined : shareHref(shareBase(), 'today', date, new URLSearchParams({ off: String(workOffset(date)), ...(tp ? { tp } : {}) }), currentLang() === 'fan') }] as const }; };
   const leaf = useLeaf(date).data;
   const image = async (look?: number): Promise<File | null> => {
     const [{ todayImageContent, todayImageFile }, { data, more }] = await Promise.all([import('../domain/shareImage'), args()]);

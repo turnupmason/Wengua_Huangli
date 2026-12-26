@@ -13,7 +13,7 @@ import { eveFar, inMourning } from '../domain/season';
 import { topDays } from '../services/goodDays';
 import { eventState } from '../services/homeLine';
 import { beforeDays, beforeOf, guonianIcs, justCut, nianPut } from '../services/guonian';
-import { abroad, abroadCalOf, abroadPut } from '../services/abroad';
+import { abroad, abroadCalOf, abroadHair, abroadPut } from '../services/abroad';
 import { mournYear } from '../services/family';
 import { dayHours, hourTaken, homeAll } from '../services/homePlan';
 import { useJia } from '../services/jia';
@@ -46,7 +46,7 @@ export function GuonianView() {
   // 从日历哪条点进来的，那件放最上面（34h-3：响的是尾牙，点开先看到理发、搬家）；日历里当然有，手机里存的被清掉了也不再请他放一遍
   const q = new URLSearchParams(location.hash.split('?')[1] ?? ''), cal = q.get('from') === 'cal', top = rows.find((s) => s.key === q.get('k'));
   // 一周做一件那张：在国外的都有；国内的搜「一个人过年」（?solo=1）进来就记住
-  const y = g.spring.slice(0, 4), [solo] = useState(() => /[?&]solo=1/.test(location.hash) && nianLocal() && (abroadPut(y, 'solo', 'x'), true)), [, tick] = useState(0), sheet = abroad(today, solo), away = !nianLocal(), redo = () => tick((n) => n + 1);
+  const y = g.spring.slice(0, 4), [solo] = useState(() => /[?&]solo=1/.test(location.hash) && nianLocal() && (abroadPut(y, 'solo', 'x'), true)), [, tick] = useState(0), hair = useRemote<{ d?: string }>(`nianhair:${today}:${JSON.stringify(jia)}`, async () => ({ d: abroad(today, solo) && await abroadHair(today) })).data?.d, sheet = abroad(today, solo, hair), away = !nianLocal(), redo = () => tick((n) => n + 1);
   const [msg, setMsg] = useState(''), [had, setHad] = useState(() => { if (cal) putAsk('历年', g.spring.slice(0, 4)); return nianPut(g); }); // 放过的不再放第二份（37f-3）
   const send = async () => {
     const text = follow(guonianText(rows, hours));
@@ -87,7 +87,7 @@ export function GuonianView() {
         {had ? <p><small>{tidy('都放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => setHad(false)}>再放一次</button></p> : <CalendarButton label="一次放进手机日历" name="过年安排" done={() => { putAsk('历年', g.spring.slice(0, 4)); }} days={async () => {
           // 点得快、钟点还没取到的，等一等再出文件，不然「拜土地公挑 7–9 点」就漏了。shortcut: 最多等 2.5 秒，再慢就不带钟点；文件漏钟点还有人提再改成先问
           const all = got.data ?? await Promise.race([dayHours(rows.map((s) => s.date)).catch(() => ({})), new Promise<Record<string, string | undefined>>((ok) => setTimeout(() => ok({}), 2500))]);
-          return guonianIcs(g, rows, hoursOf(all), today, sheet && !sheet.off ? abroadCalOf(today, solo) : [], (s) => book(s) && jieNote(book(s)!, shareBase()));
+          return guonianIcs(g, rows, hoursOf(all), today, sheet && !sheet.off ? abroadCalOf(today, solo, hair) : undefined, (s) => book(s) && jieNote(book(s)!, shareBase()));
         }} />}
         </div>
         {msg && <p role="status">{tidy(msg)}</p>}

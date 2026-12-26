@@ -17,3 +17,4 @@
 .app .abroad > .home-rows li { padding: 2px 0; } /* 一行一件，整行 48 高，不用再留上下空 */
 .abroad-off > button { min-height: 44px; padding: 0; color: var(--mo-3); font-size: var(--fs-sm); }
 .app .guonian .home-rows li:has(> .home-open) { grid-template-columns: minmax(0, 1fr); } /* 过年安排页原来给「细看」留的第二格是空的，箭头缩进了一截 */
+.app .abroad .home-rows .home-more .home-acts button { padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); } /* 往后几件的「做好了」也是一颗钮（N34i） */

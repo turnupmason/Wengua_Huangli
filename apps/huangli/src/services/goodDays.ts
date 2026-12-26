@@ -63,13 +63,15 @@ export async function zhengSay(date: string, x0?: GoodDay): Promise<string> {
   const x = x0 ?? await afterZheng(date);
   return `正月${d <= 10 ? '初' : d < 20 ? '十' : d === 20 ? '二' : d < 30 ? '廿' : '三'}${'十一二三四五六七八九'[d % 10]}，家里讲究的等出正月${x ? `，${mdOf(x.date)}（${weekOf(x.date)}）` : ''}`;
 }
+/** 从 from 起 n 天里头一个合适理发的日子：除夕店关得早，除夕当天和 noLittle 的不算。没有给 undefined，取不到就抛。 */
+export const firstHair = async (from: string, n: number): Promise<string | undefined> => (await goodDays(from, n, [itemOf('titou')])).titou?.find((v) => !v.sang && !isEve(v.date) && !noLittle(nowClock().day, v.date, 'titou'))?.date;
 /** 首页「理发改天」后面跟的那天：「周日可以」「明天可以，周六也行」；半个月里没有、取不到给空（r02-Q）。最近那天和常看、「往后几天」同一处取（N11f-1）、日子写法也同一个（N11g-9、N13g-6）；最近的是「平」，照实说能理，再给更好的那天（N17g-7）；七天内有周末也合适的，后面带上。只有清早能用的写明几点，再给一个白天的（N11g-12：说「明天可以」，到了明天首句却不提，因为九点就过了）。 */
 export async function hairNext(today: string): Promise<string> {
   const s = loadStore(), from = plus(today, 1), say = (d: string) => (d < plus(today, 8) ? weekday(d, today) : mdOf(d));
   const [near, cut, xs] = await Promise.all([import('./ahead').then((m) => m.aheadDay(today, 'titou', s.sets[s.cur] ?? {}, from)).catch(() => null), firstCut(from, 14).catch(() => undefined), goodDays(from, 14, [itemOf('titou')]).then((r) => r.titou ?? [], (): GoodDay[] => [])]);
   const at = near && near.d < plus(today, 15) ? near : undefined;
   if (at && !/吉/.test(at.t)) { const up = at.best?.d ?? cut?.date; return `${say(at.d)}能理${up ? `，${say(up)}更好` : ''}`; }
-  const d = at?.d ?? cut?.date;
+  const d = [at?.d, xs.find((v) => !v.sang && !isEve(v.date) && !noLittle(today, v.date, 'titou'))?.date /* 预告跨了月只给最好的那天，近一天的次吉漏了，和「往后几天」对不上（N34i-2） */].filter(Boolean).sort()[0] ?? cut?.date;
   if (!d) return '';
   const am = (v?: GoodDay) => /只有 ?([5-9]–[79] 点)能用/.exec(v?.note ?? '')?.[1], early = am(xs.find((v) => v.date === d));
   const more = early ? xs.find((v) => v.date > d && !am(v) && !noLittle(today, v.date))?.date : cut && cut.date > d && cut.date < plus(today, 7) ? cut.date : '';
@@ -116,11 +118,12 @@ export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | 
   return { ...x, say, zheng, ...(say.includes('、') ? {} /* 不止一段的，早晚都行 */ : / (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
 /** 办完了下回哪天合适：隔够天数（domain/after.ts AGAIN）以后头一个吉日，那以后二十天里有周末也合适的给周末（3月4日周四、3月21日周日，上班的人要后一天）（N23 要什么、N23h-7）；收账这类上班办的不挑周末。两个月里没有给 undefined，取不到就抛。 */
-export async function nextAgain(e: EventId, date: string): Promise<{ date: string; say: string } | undefined> {
-  const xs = ((await goodDays([plus(date, AGAIN[e] ?? 14), nowClock().day /* 那天过了还没去的，从今天往后找 */].sort()[1], 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 20) && off(v.date))) ?? xs[0];
+export async function nextAgain(e: EventId, date: string): Promise<{ date: string; say: string; /** 中间空了两个多星期的，说清那一段没有（p04i-1：收账一下跳到七周后） */ skip?: string } | undefined> {
+  const from = [plus(date, AGAIN[e] ?? 14), nowClock().day /* 那天过了还没去的，从今天往后找 */].sort()[1];
+  const xs = ((await goodDays(from, 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 20) && off(v.date))) ?? xs[0];
   if (!x) return undefined;
   const h = await clockAt(e, x.date);
-  return { date: x.date, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}` };
+  return { date: x.date, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}`, ...(xs[0].date > plus(from, 14) ? { skip: `${mdOf(from)}到${mdOf(plus(xs[0].date, -1))}没有合适的日子，等不及的照常办` } : {}) };
 }
 /** 下回哪天：和办完那张卡上写的同一天。首页「接下来」留一行，前一晚那条也提一句（services/remind.ts）。hid：求子这类不写名字，提醒里也不说。 */
 export interface Round { event: EventId; name: string; date: string; say: string; hid: boolean; hash: string }

@@ -175,7 +175,7 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   const end = (t: string, yi?: string, more: Partial<Talk> = {}): Talk => {
     const [, tai = '', how = ''] = /^(胎神在[^：，]+)[：，]?(.*)$/.exec(o.tai ?? '') ?? [];
     // 只有头一句带「今天」
-    const oneToday = (xs: string[]) => xs.map((v, i) => (xs.slice(0, i).some((u) => u.startsWith('今天')) ? v.replace(/^今天/, '') : v)).map(stop);
+    const oneToday = (xs: string[]) => xs.map((v, i) => (xs.slice(0, i).some((u) => u.includes('今天')) ? v.replace(/^今天/, '') : v)).map(stop);
     const lines = oneToday([...(tai ? [`今天${tai}${how && WARN(d) ? `，${how}` : ''}`] : []), ...parts]);
     const key = [f?.map((c) => c.word[0]).join('') ?? '', o.heed && 'h', o.preg && 'p', o.yue && 'y', o.far && 'f', o.who, x.t, o.trip && 'c', year && o.mourn && 'm'].map((v) => v || '').join('|') + (o.name && o.name !== '你' ? '|n' : '') /* 说清自己是哪一方以后重挑（N25-5） */ + (o.young ? '|u' : '');
     return { d, say: lines.join(''), ...(tai && parts.length ? { rest: oneToday(parts).join('') } : {}), brief: lines.slice(0, tai ? 2 : 1).join(''), t, ...(yi ? { yi } : {}), ...(o.road ? { road: o.road } : {}), key, ...more };
@@ -237,5 +237,5 @@ export function talkOf(x: DigestDay, f: Cell[] | undefined, o: TalkOpt = {}): Ta
   // 末尾一句：按他算一件大事都不宜的，四天说一回；只是出行、开业不宜的不说「大事」（N11g-1：签约页说今天最好，这里叫他别排今天）
   put(!o.yue && !o.fin && !yi.length && n % 4 === 0 && bad && !parts.some((v) => v.includes('大事')) /* 四格那句已经说了大事，不说两遍（p16d-1） */ ? bigOff(d, !!x.ok?.length) : undefined);
   const t = all && !yi.length ? easy : lead ? (yi.length ? `宜${yi[0]}，${whose}${head}` : `${whose}${head}：${lead.say}`) : x.yi.length ? x.t.replace(x.p.t, tip.t) : tip.t;
-  return end(t, x.yi.length ? undefined : tip.s, { ...mute, tip: { t: tip.t, s: tip.s }, ...(o.mind && x.ji.includes(o.mind) ? { no: oneOff(nice([o.mind])[0] ?? o.mind, d) } : {}), ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
+  return end(t, x.yi.length || (x.k && !o.yue) ? undefined : tip.s, { ...mute, tip: { t: tip.t, s: tip.s }, ...(o.mind && x.ji.includes(o.mind) ? { no: oneOff(nice([o.mind])[0] ?? o.mind, d) } : {}), ...(lead ? { k: lead.k, ...(lead.slow ? { slow: true as const } : {}) } : {}) });
 }

@@ -42,7 +42,7 @@ function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id
   const [tap, setTap] = useState<boolean>();
   const open = tap ?? at === o.date;
   const hour = useRemote<string>(open && o.sang ? `home:${o.date}` : null, () => sangHours([o.date]).then((h) => { if (h[o.date] === undefined) throw new Error('net'); return h[o.date]!; }));
-  const says = open ? [...careOf(o, hour.data ?? undefined, o.date === today), chongSay(o.date, today, false, true)].filter(Boolean) : [];
+  const says = open ? [...careOf(o, hour.data ?? undefined, o.date === today, nowClock().h), chongSay(o.date, today, false, true)].filter(Boolean) : [];
   return (
     <li className={o.sang ? 'is-sang' : undefined} data-at={o.date}>
       <button type="button" className="home-open" aria-expanded={open} onClick={() => setTap(!open)}>
@@ -65,7 +65,7 @@ function CallRow({ today }: { today: string }) {
   return (
     <ul ref={box} className="home-rows"><li>
       <button type="button" className="home-open" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span><b>{tidyUser(`下次给${x.who}打电话`)}</b><span>{tidy(`${callWhen(x)}${x.birth ? '' : `，${x.why}`}`)}</span></span><span className="home-turn" aria-hidden="true">›</span>
+        <span><b>{tidyUser(`下次给${x.who}打电话`)}</b><span>{tidy(`${callWhen(x)}，${x.birth ? '生日' : x.why}`)}</span></span><span className="home-turn" aria-hidden="true">›</span>
       </button>
       {open && <div className="home-more"><p>{tidyUser(callSay(x))}</p><div className="home-acts">{hasNativeBridge() ? <RemindMe kind={x.birth ? 'birth' : 'fest'} how="到点说一声" /> : <CalendarButton label="放进手机日历，到点响" name="给家里打电话" days={() => [callIcs(x)]} />}<button type="button" className="is-quiet" onClick={() => { putAsk('call', 'x'); setOff(true); }}>不用列</button></div></div>}
     </li></ul>

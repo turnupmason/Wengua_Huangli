@@ -35,6 +35,19 @@ export function nextCall(xs: CallFor[], today: string, hour: number, tz?: string
     return [{ ...x, on, ...(eve ?? { at: s.at, end: s.end, clock: s.say, there: s.end < 24 ? `${gapSay(h)}，再晚那边就睡了` : `那时国内是 ${md}早上 8 点，${x.why}` }) }];
   }).filter((x) => x.on > today || (x.on === today && hour < x.end)).sort((a, b) => a.on.localeCompare(b.on) || a.at - b.at)[0];
 }
+/** 生日当天，那边已经夜里了的：先发条消息，想说话的几点再打；国内天亮了的（北美晚上）补一个。还来得及打的、不差钟点的给空。hour：这边现在几点。 */
+export function lateCall(date: string, hour: number, tz?: string): { say: string; note: string } | undefined {
+  const h = aheadOf(date, tz), dawn = 32 + h;
+  if (h >= 0 || hour < 21 + h) return undefined;
+  if (dawn <= 21 && hour >= dawn) return { say: '那边天亮了，补个电话', note: '国内已经是第二天早上，昨晚没打的，现在打正好' };
+  return { say: '那边夜里了，先发条消息', note: `国内已经夜里了，先发条消息说句生日快乐；想说话的，${dawn <= 21 ? `今天${clock(dawn)}以后` : `明天${slot(h).say}`}打` };
+}
+/** 生日那通电话，当天首页那行怎么写（N34i-1：过了合适的钟点还叫人「下午 1 点前打」）。today 是该打的那天，或者就是生日。 */
+export function birthLine(x: { who: string; date: string }, today: string, hour: number, tz?: string): { say: string; note?: string } {
+  const s = slot(aheadOf(x.date, tz)), late = today === x.date ? lateCall(x.date, hour, tz) : undefined;
+  if (today < x.date) return { say: `给${x.who}打生日电话，${hour >= s.at ? '现在正好' : s.say}` }; // 北美：国内已经是正日子，这边还是前一天
+  return late ? { say: `${x.who}生日，${late.say}`, note: `${late.note}。` } : { say: `${x.who}生日，${s.n ? `${clock(21 + aheadOf(x.date, tz))}前` : s.say}打电话` };
+}
 /** 除夕：国内开饭、跨年是这边几点。 */
 export function eveHome(date: string, tz?: string, hide?: number): string {
   const h = aheadOf(date, tz, hide);
