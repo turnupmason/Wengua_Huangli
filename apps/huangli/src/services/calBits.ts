@@ -4,6 +4,7 @@ import { goAnyway, ZANG_EV } from '../domain/calendarShare';
 import { calCarry, pack } from '../domain/calLink';
 import type { IcsDay } from '../domain/ics';
 import { short } from '../domain/shareLink';
+import { toldOf, toldSay } from '../domain/told';
 import { fetchOften, signLink } from './api';
 import { gzFor, jiaNames, loadStore, meBirth, meSide, needsHouse, withAlias, zhuOf } from './jia';
 import { COUPLE_EVENTS, pickDefaults } from './pickArgs';
@@ -41,5 +42,7 @@ export async function withBits(d: IcsDay): Promise<IcsDay> {
   const z = zhuOf(jia), [g, b] = couple ? [couple.groom, couple.bride] : zhu?.gz && zhu.nv && !jia.single ? [z?.gz?.[1], z?.nv?.[1]] : [];
   const at = new URLSearchParams(d.url.split('?')[1]), w = !(g || b) && kidGz ? kidGz[1] : undefined;
   const bits = await Promise.race([toldBits(ev, at.get('d') ?? '', at.get('lz') ? '领证' : at.get('n') || d.title.replace(/（.*$/, ''), w, couple, zhu).catch((): Record<string, string> => ({})), new Promise<Record<string, string>>((r) => { setTimeout(r, 4000, {}); })]); // 网慢不叫人等：iPhone 上点了以后隔太久，系统不让弹分享
-  return { ...d, url: calCarry(d.url, { zi, ...(g || b ? { g, b } : w ? { w } : one(zhu?.gz, zhu?.who?.[0])), ...Object.fromEntries(KEYS.flatMap((k) => (bits[k] ? [[k, short(k, bits[k])]] : []))) }) };
+  // 等级写在那条自己的头一句，不用点回来才看得到（r12l-5）；凶的、没按生日算的本来就不带
+  const told = bits.v ? toldOf(String(new URLSearchParams(bits))) : null, say = told && /吉/.test(told.tier) ? `${toldSay({ ...told, hour: '' })}。` : '';
+  return { ...d, ...(say ? { note: [say, d.note].filter(Boolean).join('\n') } : {}), url: calCarry(d.url, { zi, ...(g || b ? { g, b } : w ? { w } : one(zhu?.gz, zhu?.who?.[0])), ...Object.fromEntries(KEYS.flatMap((k) => (bits[k] ? [[k, short(k, bits[k])]] : []))) }) };
 }

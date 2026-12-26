@@ -12,6 +12,7 @@ import { dayGood } from '../domain/goodHours';
 import { sendWords } from '../domain/shareDelivery';
 import { digest } from '../services/digest';
 import { addFamily, readFamily } from '../services/family';
+import { moreBack } from '../services/homeLine';
 import { meBirth, useJia } from '../services/jia';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { stays } from '../services/stays';
@@ -52,6 +53,7 @@ export function CalTa({ c, today }: { c: CalBack; today: string }) {
   };
   const put = () => {
     if ((!me && !born(mine)) || !name.trim() || !born(birth)) return setErr(`${!me && !born(mine) ? '你的生日' : !name.trim() ? '怎么称呼 TA' : 'TA 的生日'}还没填好。`);
+    moreBack();
     if (!putTa({ name: [...name.trim()].slice(0, 8).join(''), birth, ...(from ? { mate: true as const } : {}) })) return setErr(NO_SAVE);
     if (!me) save({ ...jia, single: jia.single ?? !(jia.kids?.length || jia.engaged), birth: mine });
     together(from, today);
