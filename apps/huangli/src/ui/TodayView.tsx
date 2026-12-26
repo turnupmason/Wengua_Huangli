@@ -602,7 +602,8 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const [jiaBack] = useState(() => ((b) => (b && /^#\/(?!today)/.test(b) ? b : ''))(shared.get('jia') && shared.get('back')));
   const savedJia = () => jiaBack ? (location.replace(jiaBack), window.dispatchEvent(new CustomEvent('huangli:said', { detail: '存好了' }))) : setTimeout(() => {
     const el = document.querySelector('.leaf-chong-top'), y = el ? el.getBoundingClientRect().top + scrollY : 0;
-    if (el) window.scrollTo({ top: y < innerHeight * 0.7 ? 0 : y - innerHeight / 2, behavior: scrollBehavior() }); // 一屏看得到的回到最上面，日期那行不半截压在顶栏下
+    if (!el) window.dispatchEvent(new CustomEvent('huangli:said', { detail: '存好了' })); // 只填了朝向、没填生日的，没有那一句：说一声，也回到最上面，不留在页底
+    window.scrollTo({ top: y < innerHeight * 0.7 ? 0 : y - innerHeight / 2, behavior: scrollBehavior() }); // 一屏看得到的回到最上面，日期那行不半截压在顶栏下
   }, 60);
   const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date), () => peekZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;

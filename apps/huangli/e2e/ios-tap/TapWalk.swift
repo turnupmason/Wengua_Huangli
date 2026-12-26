@@ -307,16 +307,16 @@ final class TapWalk: XCTestCase {
                 guard tap("10-日课单-\(n)", "返回", .button), tap("10-日课单-\(n)", words, .button, exact: true, then: 6) else { return }
             }
             guard tap("10-日课单-\(n)", "打印或保存", .button, then: 8) else { return }
-            pages("10-日课单-\(n)-打印预览")
+            let got = pages("10-日课单-\(n)-打印预览")
+            if n == "8-竖排" { XCTAssertEqual(got, 1, "10：竖排单印出来不止一张") }
         }
     }
 
-    /// 打印那一屏：先拍，点第一页放大再拍，关掉；交回一共几页
+    /// 打印那一屏：拍下、关掉；交回一共几页
     @discardableResult func pages(_ step: String) -> Int {
         shot(step); note("\(step)-树", app.debugDescription)
         let all = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")), n = all.count
-        if n > 0 { all.firstMatch.tap(); sleep(3); shot("\(step)-放大") }
-        for _ in 0..<2 where !(find("打印或保存", .button, 1)?.isHittable ?? false) { if let x = sys(["取消", "关闭", "Cancel", "Close", "完成", "Done"], 2) { x.tap(); sleep(3) } }
+        if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
         return max(n, 1)
     }
 
@@ -326,6 +326,10 @@ final class TapWalk: XCTestCase {
         settle("12-直接开", [3, 8, 15])
         open("#/wode", Self.me)
         if tap("12-我的", "家里人的生日", .link, then: 0) { settle("12-我的去改", [3, 8]) }
+        open("#/today?jia=1") // 只填朝向就存：要回到最上面、说「存好了」，不留在页底
+        if tap("12-只填朝向", "更多："), tap("12-只填朝向", "房子大门朝向、"), tap("12-只填朝向", "东南", .switch, exact: true), tap("12-只填朝向", "保存", .button, exact: true, then: 2) {
+            shot("12-只填朝向-存了"); XCTAssertTrue((find("月历", .any, 2)?.frame.minY ?? -1) > 0, "12：存完没回到最上面")
+        }
     }
     /// 过几秒各拍一张，生日那格要在屏当中、几张都在一个高度
     func settle(_ step: String, _ secs: [Double]) {

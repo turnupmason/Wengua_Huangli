@@ -43,7 +43,7 @@ export async function measurePrint(sheet: HTMLElement): Promise<[number, number]
     // html、body 上样式要认的属性照搬（字号档等）
     for (const [from, to] of [[document.documentElement, d.documentElement], [document.body, d.body]] as const) for (const a of Array.from(from.attributes)) to.setAttribute(a.name, a.value);
     d.body.style.margin = '0';
-    d.documentElement.style.zoom = '1'; // iPhone 打印时整页缩的那一档（app.css）不算进来，这里已经是纸的大小
+    d.documentElement.style.minWidth = '0'; // iPhone 打印时撑宽的那一档（app.css）不算进来，这里已经是纸的大小
     const css = Array.from(document.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('link[rel~="stylesheet"], style')).map((n) => d.head.appendChild(d.importNode(n, true)));
     await Promise.race([wait(3000), Promise.all(css.map((n) => (n.sheet ? null : new Promise<void>((ok) => { n.addEventListener('load', () => ok()); n.addEventListener('error', () => ok()); }))))]);
     for (const s of Array.from(d.styleSheets)) try { asPrint(s.cssRules); } catch { /* 读不了的样式表（别的站点的）跳过 */ }
