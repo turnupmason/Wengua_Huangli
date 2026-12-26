@@ -142,7 +142,7 @@ html[data-fs='3'] .app .today-page .leaf .today-hero > .today-often-head > butto
 .app .today-ask-back > p { flex: 1 1 100%; margin: 6px 0 0; }
 .app .today-page .today-own > .today-ask-back { padding: 0 28px 0 0; } /* 卡里已经留了边，不再缩进一截（32h-11） */
 .app .today-own > .today-ask-back > .today-ask-x { right: -16px; }
-.app .today-ask-back a { color: var(--mo); }
+.app .today-ask-back a { color: var(--mo); white-space: nowrap; }
 .app .today-ask-back > .shun-btns { padding: 8px 0 10px; }
 .app .today-ask-back > .today-ask-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--mo-3); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 393 宽「2027年12月22日」差半个像素，年份单掉一行；全年排法一致（r14-N） */

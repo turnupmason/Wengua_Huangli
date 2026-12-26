@@ -2,6 +2,7 @@
  * 搜索里说到梦的，先答梦，不去对要办的事（r21h-2：搜「梦见前男友结婚」给了「看婚嫁的日子」）。
  * 梦见认识的人，答书里的「想梦」；梦见东西的，到梦书里查那样东西——挑免费篇目里查得到的那个字，不拿整句去查（整句查不到）。
  */
+import { heldQ } from './held';
 import { CALENDAR_ONLY } from './flags';
 
 export interface DreamAnswer { none: string; link: { href: string; label: string }; more?: { href: string; label: string }[] }
@@ -35,7 +36,7 @@ const BOOK = { href: '#/dianji/book?b=B097', label: '典籍 › 《周公解梦�
 /** App 首版没有解梦工具，梦书在典籍里（N31-9）；网页版把整句带过去，不用再写一遍（p21-7）。 */
 const lookUp = (q: string, bare: boolean) => {
   const k = CALENDAR_ONLY && !bare ? dreamKey(q) : '';
-  return CALENDAR_ONLY ? (k ? { href: `#/dianji/search?q=${encodeURIComponent(k)}&f=minsu`, label: `到典籍的梦书里查「${k}」` } : BOOK) : bare ? TOOL : { ...TOOL, href: `${TOOL.href}?q=${encodeURIComponent(q)}` };
+  return CALENDAR_ONLY ? (k ? { href: `#/dianji/search?q=${encodeURIComponent(k)}&f=minsu`, label: `到典籍的梦书里查「${k}」` } : BOOK) : bare ? TOOL : { ...TOOL, href: `${TOOL.href}?${heldQ(q)}` };
 };
 /** q：转成简体、小写的；raw：他打的原字。不是说梦的给空。 */
 export function dreamAnswer(q: string, raw: string): DreamAnswer | null {

@@ -65,10 +65,10 @@ describe('屏上看得到', () => {
       await vi.waitFor(() => { q = c.querySelector('.dj-tool textarea, .dj-tool input:not([type=date]):not([type=time])'); expect(q).toBeTruthy(); }, { timeout: 20_000 });
       fireEvent.change(q!, { target: { value: '撑不住了' } });
       await tap(/起一课|看结果|掐/)(c);
-      await vi.waitFor(() => expect(c.textContent).toContain('说的是事情，起一课'), { timeout: 5000 });
+      await vi.waitFor(() => expect(c.textContent).toContain('改一改再问'), { timeout: 5000 });
       kept = readAsks().length;
     } });
-    expect(s).toMatch(/是事情太多，还是人很难受/);
+    expect(s).toMatch(/先问一声，是哪一样/);
     expect(s).toMatch(/12356/);
     expect(kept).toBe(0);
   });

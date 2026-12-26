@@ -634,11 +634,11 @@ export function sectionEnds(blocks: Block[]): Map<number, { from: number; head: 
   if (last >= from) out.set(last, { from, head });
   return out;
 }
-function CopySection({ text, cite, hit }: { text: () => string; cite: string; /** 搜索点进来的那一条（表里是一行），按钮跟在它后面 */ hit?: '条' | '行' }) {
+function CopySection({ text, cite, hit }: { text: () => string; cite: (text?: string) => string; /** 搜索点进来的那一条（表里是一行），按钮跟在它后面 */ hit?: '条' | '行' }) {
   const [said, setSaid] = useState('');
-  const put = (t: string) => void import('./toolShare').then((m) => m.copyWords(`${t}\n${cite}`)).then(setSaid);
+  const put = (t: string) => void import('./toolShare').then((m) => m.copyWords(`${t}\n${cite(t)}`)).then(setSaid);
   if (hit) return <p className="dj-copy no-print"><button type="button" onClick={() => put(text())}>{tidy(`复制这一${hit}，带出处`)}</button><span role="status">{said}</span></p>;
-  return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite}`} onClick={() => put(text())}>{tidy(text().length > 600 ? `复制整节（${text().length} 字），带出处` : '复制这一段，带出处')}</button><span role="status">{said}</span></p>;
+  return <p className="dj-copy no-print"><button type="button" aria-label={`复制这一段，带出处：${cite()}`} onClick={() => put(text())}>{tidy(text().length > 600 ? `复制整节（${text().length} 字），带出处` : '复制这一段，带出处')}</button><span role="status">{said}</span></p>;
 }
 /** 第十一轮 r26-9：原文里的记号，这一篇有哪种就说哪种。 */
 // □ 不都是缺字：姓名学的书里是「半吉」的记号，年表里是「没有」，有的是说字形、填名字的空；书里自己交代过的也不再说
@@ -815,7 +815,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
 }
 
 /** gz：择日书的吉日表，只写干支的格子可点到日历。 */
-export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, from, cite, under }: { /** 跳进来的那一节，标题下面先放一句 */ under?: ReactNode; from?: { href: string; label: string } | null; /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
+export function Markdown({ src, path, links, terms = [], line, section, toc, gz, back, from, cite, under }: { /** 跳进来的那一节，标题下面先放一句 */ under?: ReactNode; from?: { href: string; label: string } | null; /** 出处一句（带上小标题）；给了才有「复制这一段」 */ cite?: (head: string, text?: string) => string; src: string; path: string; links: MdLinks; terms?: string[]; line?: number | null; section?: string | null; toc?: boolean; gz?: boolean; back?: string }) {
   const fan = useMemo(() => !!toc && currentLang() === 'jian' && isFanText(src), [src, toc]);
   const [jian, setJian] = useState(() => { try { return localStorage.getItem(JIAN_KEY) === '1'; } catch { return false; } });
   const turn = fan && jian;
@@ -941,9 +941,9 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     const found = at && hitText(blocks, at[1].from, at[0], line ?? undefined);
     // 按钮跟在真抄的那一条后面：列表进那一条里头，表格在那一行下面（r26h-3：原来在整张列表底下，抄的却是头一条）
     const inside = b.t === 'list' || b.t === 'table';
-    const copy = cite && found ? <CopySection hit={b.t === 'table' ? '行' : '条'} text={() => found} cite={cite(at[1].head)} /> : null;
+    const copy = cite && found ? <CopySection hit={b.t === 'table' ? '行' : '条'} text={() => found} cite={(t) => cite(at[1].head, t)} /> : null;
     const body = plain(b, i, inside ? copy : null);
-    return cite && (e || copy) ? <Fragment key={i}>{body}{!inside && copy}{e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={cite(e.head)} />}</Fragment> : body;
+    return cite && (e || copy) ? <Fragment key={i}>{body}{!inside && copy}{e && <CopySection text={() => sectionText(blocks, e.from, i)} cite={(t) => cite(e.head, t)} />}</Fragment> : body;
   };
   const plain = (b: Block, i: number, copy: ReactNode = null): ReactNode => {
           const at = { 'data-line': b.line };
@@ -983,7 +983,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
         if (t.length < 15) return;
         e.preventDefault();
         e.stopPropagation(); // main.tsx 的复制处理会把这里写的盖掉
-        e.clipboardData.setData('text/plain', `${t}\n${cite('')}`);
+        e.clipboardData.setData('text/plain', `${t}\n${cite('', t)}`);
       })}>
         {toc && (signNote(src) || fan) && (
           <div className="dj-signs">

@@ -92,12 +92,13 @@ describe('名字和日子', () => {
 describe('抄走的字、日历里的字', () => {
   it('简体、繁体各按屏上那句', () => {
     const t = jieText('小年', '2026-12-24');
-    expect(t.split('\n').slice(0, 3)).toEqual(['小年', '2027年1月30日（周六），农历腊月廿三；南方多在第二天，腊月廿四', '「廿四日：司命灶君上天朝玉帝，奏人善恶；二十三日夜，天下人民焚香祀送」《玉匣记·三元五腊圣诞日期》']);
-    expect(t.split('\n')).toHaveLength(2 + JIE.小年.length);
-    expect(jieText('七夕', '2026-12-24', true)).toContain('「七夕夜，陳香筵祈于織女……曰：『願工巧耳。』乃遺一金針」《梦林玄解·卷五·神鬼类》');
+    expect(t.split('\n').slice(0, 2)).toEqual(['小年', '2027年1月30日（周六），农历腊月廿三；南方多在第二天，腊月廿四']);
+    expect(t).toContain('\n「廿四日：司命灶君上天朝玉帝，奏人善恶；二十三日夜，天下人民焚香祀送」——《玉匣记·三元五腊圣诞日期》，');
+    expect(t.split('\n')).toHaveLength(3 /* 节名、日子、「定不下来的」那一行 */ + JIE.小年.length);
+    expect(jieText('七夕', '2026-12-24', true)).toContain('「七夕夜，陳香筵祈于織女……曰：『願工巧耳。』乃遺一金針」——《梦林玄解·卷五·神鬼类》');
     for (const [, q] of all) expect(quoted(q)).not.toMatch(/[複製薑罈弔綵厠脩懃煖乾爲]/u);
   });
-  it('手机日历：原话、出处、白话、网址', () => expect(jieNote('小寒', 'https://a.test/')).toBe(`「遂合耦田器，养耕牛，选任田者，以俟农事之起」${srcOf(JIE.小寒[0])}\n${JIE.小寒[0][3]}\n古书里的小寒：https://a.test/#/dianji/jie?k=%E5%B0%8F%E5%AF%92`));
+  it('手机日历：原话、出处、白话、网址', () => expect(jieNote('小寒', 'https://a.test/')).toBe(`「遂合耦田器，养耕牛，选任田者，以俟农事之起」${srcOf(JIE.小寒[0])}\n${JIE.小寒[0][3]}原书写的是十二月，没单说小寒。\n古书里的小寒：https://a.test/#/dianji/jie?k=%E5%B0%8F%E5%AF%92`));
   it('订阅：节气、节日、过年要备的都带这一句；同一天并成一条不说两遍，每天一句的网址不顶掉', () => {
     const ev = (q: string) => Object.fromEntries(calendarOf(new URLSearchParams(q), new Date('2026-12-24T02:00:00Z'))!.replace(/\r\n /g, '').split('BEGIN:VEVENT').slice(1).map((x) => [/DTSTART;VALUE=DATE:(\d+)/.exec(x)?.[1] ?? /DTSTART:(\d+)/.exec(x)![1], x]));
     for (const q of ['k=jie', 'k=nian', 'k=jie,nian,moon']) for (const [d, k] of [['20270115', '腊八'], ['20270130', '小年'], ['20270205', '除夕'], ['20270204', '立春']]) {

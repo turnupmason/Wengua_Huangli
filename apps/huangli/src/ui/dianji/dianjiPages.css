@@ -175,6 +175,9 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .jie-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .jie-acts button { min-height: 48px; padding: 0 18px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .jie-acts [role='status']:not(:empty) { flex: 1 0 100%; order: 1; }
+.jie-acts [role='status']:empty { position: absolute; } /* 空着的不占一道空隙，不然单独一颗钮窄一截 */
+.jie-acts > button { flex: 1 1 calc(50% - 5px); } .jie-acts > .add-cal { flex: 1 1 100%; } /* 几颗钮一样高一样宽（r28k-8） */
+.app .jie-acts > .add-cal > button { width: 100%; min-height: 48px; margin: 0; border-radius: 10px; font: 600 var(--fs-md) var(--sn); }
 .jie-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .jie-all { display: grid; gap: 14px; }
 .jie-all h2 { margin: 0 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }

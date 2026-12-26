@@ -37,8 +37,20 @@ export const waitsResult = (q: string) => /考(?!虑)|成绩|出分|分数|过�
 /** 当天考、过些天才知道的。 */
 const EXAM_WAIT = /考(?!虑)|成绩|出分|分数|录取|录用|报告|审批|签证/;
 /** 问里说了是哪天的事（「周二转正答辩」「后天面谈」）：那天过了才问准不准（r22b-4：答辩当天早上八点就问）。 */
+const cn = (s: string) => Number(s) || [...s.replace(/^十/, '一十')].reduce((n, c) => (c === '十' ? n * 10 : n + ' 一二三四五六七八九'.indexOf(c)), 0);
+/** 「1月4日去贵阳」「4号面试」「二月三号」：写了几月几号的。早已过去的不算（问的是结果）。 */
+const saidDate = (q: string, d: string): string | undefined => {
+  const m = /(?:(\d{1,2}|[一二三四五六七八九十]{1,2})月(?:份)?)?(\d{1,2}|[一二三四五六七八九十]{1,3})(?:[日号](?![楼线店院门铺机房厅桌馆球床])|(?=去|到|走|出发))/.exec(q);
+  if (!m || (!m[1] && !/[日号]/.test(m[0]))) return undefined;
+  const [y, mo] = d.split('-').map(Number), day = cn(m[2]), M = m[1] ? cn(m[1]) : mo;
+  if (!(M >= 1 && M <= 12 && day >= 1 && day <= 31)) return undefined;
+  const at = (n: number) => new Date(Date.UTC(m[1] ? y + n : y, m[1] ? M - 1 : mo - 1 + n, day)).toISOString().slice(0, 10), x = at(0) >= d ? at(0) : at(1);
+  return (Date.parse(x) - Date.parse(d)) / 864e5 > (m[1] ? 200 : 20) ? undefined : x;
+};
 const saidDay = (a: Ask): string | undefined => {
-  const d = a.at ?? a.date, m = /(下?)(?:周|星期|礼拜)([一二三四五六日天])/.exec(a.q);
+  const d = a.at ?? a.date, on = saidDate(a.q, d);
+  if (on) return on;
+  const m = /(下?)(?:周|星期|礼拜)([一二三四五六日天])/.exec(a.q);
   if (/大后天/.test(a.q)) return plus(d, 3);
   if (/后天/.test(a.q)) return plus(d, 2);
   if (/明[天早晚]/.test(a.q)) return plus(d, 1);
