@@ -39,7 +39,8 @@ final class TapWalk: XCTestCase {
         } else {
             app.open(URL(string: "http://127.0.0.1:\(free ? 5199 : 5198)/e2e/ios-tap/seed.html#\(json.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)")!)
         }
-        sleep(10)
+        _ = web.links.matching(NSPredicate(format: "label CONTAINS %@", "问卦")).firstMatch.waitForExistence(timeout: 25)
+        sleep(4)
     }
     func find(_ words: String, _ type: XCUIElement.ElementType = .any, exact: Bool = false, _ wait: TimeInterval = 10) -> XCUIElement? {
         let q = web.descendants(matching: type).matching(NSPredicate(format: exact ? "label == %@" : "label CONTAINS %@", words))
@@ -77,7 +78,13 @@ final class TapWalk: XCTestCase {
         bring(e); press(e); sleep(then)
         return true
     }
-    var head: CGFloat { web.links.matching(NSPredicate(format: "label CONTAINS %@", "问卦")).firstMatch.frame.minY }
+    /// 顶栏的高度；有弹层盖着时读不到，给 -1
+    var head: CGFloat { let e = web.links.matching(NSPredicate(format: "label CONTAINS %@", "问卦")).firstMatch; return e.exists ? e.frame.minY : -1 }
+    /// 收起日历、时间滚轮（点「✓」）、下拉菜单（点旁边）
+    func shutPicker() {
+        if let ok = sys(["完成", "Done"], 1) { ok.tap() } else { let out = app.otherElements["PopoverDismissRegion"]; if out.exists { at(8, tall * 0.55).tap() } else { at(8, 130).tap() } }
+        sleep(2)
+    }
     /// 点进一格打字：键盘要弹、不盖住这一格
     @discardableResult func type(_ step: String, _ box: XCUIElement, _ words: String, shotFirst: Bool = false) -> Bool {
         guard box.waitForExistence(timeout: 20) else { fail(step, "没有打字的格子"); return false }
@@ -103,24 +110,29 @@ final class TapWalk: XCTestCase {
         XCTAssertFalse(app.keyboards.firstMatch.exists, "\(step)：键盘没收")
         XCTAssertEqual(head, top, accuracy: 2, "\(step)：收了键盘顶栏不在原处")
     }
-    /// 从左边缘往右滑
-    func edge(_ step: String) {
-        at(1, tall * 0.5).press(forDuration: 0.05, thenDragTo: at(app.frame.width * 0.85, tall * 0.5), withVelocity: .fast, thenHoldForDuration: 0)
-        sleep(4)
-        shot(step)
+    /// 从左边缘往右滑。模拟器里不是每种手势都认，换着来，到 ok 为止；记下是第几种。
+    @discardableResult func edge(_ step: String, _ ok: () -> Bool) -> Bool {
+        let y = tall * 0.45, w = app.frame.width
+        let ways: [(CGFloat, TimeInterval, XCUIGestureVelocity)] = [(0, 0.1, .default), (2, 0.02, .slow), (0, 0.01, .fast), (4, 0.2, 300)]
+        for (i, (x, hold, v)) in ways.enumerated() {
+            at(x, y).press(forDuration: hold, thenDragTo: at(w * 0.92, y), withVelocity: v, thenHoldForDuration: 0)
+            sleep(3)
+            if ok() { shot(step); note("\(step)-量", "第 \(i + 1) 种手势成了"); return true }
+        }
+        fail(step, "右滑没退回去"); return false
     }
 
     // MARK: 1 选日子搜索框
     func test01Search() {
         open("#/pick")
         let top = head, box = web.searchFields.firstMatch
-        if type("01-搜索", box, "领证", shotFirst: true) { hide("01-搜索", top) }
+        if type("01-搜索", box, "领证", shotFirst: true) {
+            hide("01-搜索", top)
+            if tap("01-搜索-点候选", "看领证的日子", then: 5) { shot("01-搜索-点了候选") }
+            if let m = find("月", .any, exact: true, 3) { bring(m); press(m); sleep(2); shot("01-月份下拉"); shutPicker() }
+        }
         open("#/pick")
         if type("01-搜索-没有的", web.searchFields.firstMatch, "xyz") { hide("01-搜索-没有的", top, bar: true) }
-        open("#/pick")
-        guard type("01-搜索-点候选", web.searchFields.firstMatch, "提车") else { return }
-        if let c = find("提车", .button, 3) ?? find("提车", .link, 3) { press(c); sleep(4); shot("01-搜索-点了候选") } else { fail("01-搜索-点候选", "没有候选") }
-        if let m = find("月", .any, exact: true, 3) { bring(m); press(m); sleep(2); shot("01-月份下拉"); at(20, 100).tap(); sleep(1) }
     }
 
     // MARK: 2 「我家」：日期、时间滚轮、系统下拉
@@ -136,25 +148,20 @@ final class TapWalk: XCTestCase {
         shot("02-生日-2-滚轮")
         let wheels = app.pickerWheels.allElementsBoundByIndex
         if wheels.count >= 2 { wheels[0].adjust(toPickerWheelValue: "1996年"); wheels[1].adjust(toPickerWheelValue: "6月"); sleep(1); shot("02-生日-3-滚好") } else { fail("02-生日", "没有滚轮") }
-        at(app.frame.width / 2, 90).tap(); sleep(2)
-        if app.pickerWheels.count > 0 || app.datePickers.count > 0 { at(app.frame.width / 2, 90).tap(); sleep(2) }
-        shot("02-生日-4-收了")
-        tap("02-更多", "更多：称呼")
+        shutPicker(); shot("02-生日-4-收了")
+        tap("02-更多", "更多：")
         shot("02-更多")
-        if let t = find("出生时刻", .any, 3) {
-            let boxes = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '出生时刻' AND NOT label CONTAINS '更多'")).allElementsBoundByIndex
-            let e = boxes.last { $0.frame.height >= 40 && $0.frame.height < 70 } ?? t
-            bring(e); press(e); sleep(3); shot("02-时刻-1-滚轮"); note("02-时刻-树", app.debugDescription)
+        tap("02-时刻", "你的出生时刻、")
+        if let t = web.descendants(matching: .any).matching(NSPredicate(format: "label == '你的出生时刻'")).allElementsBoundByIndex.last(where: { $0.frame.height >= 36 }) {
+            bring(t); press(t); sleep(3); shot("02-时刻-1-滚轮"); note("02-时刻-树", app.debugDescription)
             let w = app.pickerWheels.allElementsBoundByIndex
             if w.count >= 2 { w[0].swipeUp(); sleep(1); shot("02-时刻-2-滚好") } else { fail("02-时刻", "没有滚轮") }
-            at(app.frame.width / 2, 90).tap(); sleep(2); shot("02-时刻-3-收了")
+            shutPicker(); shot("02-时刻-3-收了")
         } else { fail("02-时刻", "没有格子") }
-        for (n, words) in [("出生地", "出生地"), ("坐向", "朝")] {
-            let all = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND value != nil AND value != ''", words)).allElementsBoundByIndex
-            guard let e = all.last(where: { $0.frame.height >= 40 && $0.frame.height < 70 }) else { fail("02-\(n)", "没有下拉"); continue }
-            bring(e); press(e); sleep(3); shot("02-\(n)-下拉"); note("02-\(n)-树", app.debugDescription)
-            at(app.frame.width / 2, 90).tap(); sleep(2)
-        }
+        if let e = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '出生地' AND NOT label CONTAINS '出生时刻'")).allElementsBoundByIndex.last(where: { $0.frame.height >= 36 && $0.frame.height < 70 }) {
+            bring(e); press(e); sleep(3); shot("02-出生地-下拉"); shutPicker()
+        } else { fail("02-出生地", "没有下拉") }
+        if let e = find("大门朝向", .any, 3) { bring(e); shot("02-朝向"); if let n = find("东南", .any, exact: true, 3) { press(n); sleep(1); shot("02-朝向-选了") } } else { fail("02-朝向", "没有") }
         shot("02-我家-末了")
         if tap("02-保存", "保存", .button, exact: true, then: 4) { shot("02-保存了"); XCTAssertEqual(head, top, accuracy: 2, "02：存完顶栏不在原处") }
     }
@@ -166,13 +173,13 @@ final class TapWalk: XCTestCase {
         for (name, hash, words) in pages {
             open(hash)
             let top = head, kinds = [XCUIElement.ElementType.textField, .searchField, .textView].map { $0.rawValue }
-            let box = web.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", kinds)).firstMatch
+            let box = ["解梦", "意见"].contains(name) ? web.textViews.firstMatch : web.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", kinds)).firstMatch
             if type("03-\(name)", box, words) { hide("03-\(name)", top, bar: box.elementType == .textView) }
         }
         if let s = web.buttons.matching(NSPredicate(format: "label CONTAINS '复制这段话'")).firstMatch as XCUIElement?, s.exists { bring(s); press(s); sleep(2); shot("03-意见-复制了") }
         // 填错：农历年写 1857，红字、红框要在键盘上面
         open("#/today?jia=1")
-        guard tap("03-填错", "农历", .button, exact: true, then: 4) else { return }
+        guard tap("03-填错", "农历", exact: true, then: 4) else { return }
         if type("03-填错-农历年", web.textFields.matching(NSPredicate(format: "label CONTAINS '农历年'")).firstMatch, "1857") {
             if let red = find("1901", .any, 3) { XCTAssertLessThan(red.frame.maxY, app.keyboards.firstMatch.frame.minY, "03：红字在键盘底下") } else { fail("03-填错", "没有红字") }
             if let d = sys(["完成", "Done"], 2) { d.tap(); sleep(2); shot("03-填错-收了键盘") }
@@ -184,9 +191,10 @@ final class TapWalk: XCTestCase {
         open("#/today", Self.me)
         guard tap("04-设置", "设置：字号", .button) else { return }
         shot("04-设置-1-打开")
-        for (n, w) in [("2-超大", "超大"), ("3-繁体", "繁體")] { if let b = find(w, .button, exact: true) { press(b); sleep(3); shot("04-设置-\(n)") } else { fail("04-设置-\(n)", "没有「\(w)」") } }
-        XCUIDevice.shared.appearance = .dark; sleep(3)
-        shot("04-设置-4-深色")
+        for (n, w) in [("2-超大", "超大"), ("3-繁体", "繁體")] { if let b = find(w, exact: true) { press(b); sleep(3); shot("04-设置-\(n)") } else { fail("04-设置-\(n)", "没有「\(w)」") } }
+        if let z = find("跟随设备", .any, 2) { press(z); sleep(2); shot("04-设置-时区下拉"); shutPicker() }
+        if let d = find("深色", exact: true, 3) { press(d) } else { XCUIDevice.shared.appearance = .dark }
+        sleep(4); shot("04-设置-4-深色")
         let menu = find("完成", .button, exact: true, 3)
         note("04-设置-量", "完成 \(menu?.frame ?? .zero) 去处 \(web.links.allElementsBoundByIndex.map { "\($0.label) \($0.frame)" }.suffix(60).joined(separator: "\n"))")
         at(app.frame.width / 2, tall * 0.6).press(forDuration: 0.05, thenDragTo: at(app.frame.width / 2, tall * 0.25), withVelocity: .default, thenHoldForDuration: 0.2); sleep(1)
@@ -237,7 +245,7 @@ final class TapWalk: XCTestCase {
         if tap("07-复制", "复制文字", .button) { shot("07-复制-提示") }
         guard tap("07-分享", "分享图片", .button, then: 7) else { return }
         shot("07-分享-1-预览")
-        for (n, w) in [("2-大字", "大字"), ("3-月色", "月色")] { if let b = find(w, .button, exact: true, 3) { press(b); sleep(4); shot("07-分享-\(n)") } }
+        for (n, w) in [("2-大字", "大字"), ("3-月色", "月色")] { if let b = find(w, exact: true, 3) { press(b); sleep(4); shot("07-分享-\(n)") } }
         guard let go = find("分享", .button, exact: true, 5) else { return fail("07-分享", "预览里没有「分享」") }
         press(go); sleep(6)
         shot("07-分享-4-系统单子"); note("07-分享-树", app.debugDescription)
@@ -252,13 +260,13 @@ final class TapWalk: XCTestCase {
         open("#/pick?e=banjia&m=2027-04", Self.me)
         if tap("08-日历", "加到日历", .button, then: 7) {
             shot("08-日历-1-加到日历"); note("08-日历-树", app.debugDescription)
-            if let x = sys(["添加", "全部添加", "加入", "Add", "完成"]) { x.tap(); sleep(4); shot("08-日历-2-点了添加"); if let y = sys(["完成", "Done", "关闭"], 2) { y.tap(); sleep(3) } } else { fail("08-日历", "系统那页没有「添加」") }
+            if let x = sys(["添加到日历", "添加", "Add"]) ?? sys(["完成"]) { x.tap(); sleep(4); shot("08-日历-2-点了添加"); sleep(2); shot("08-日历-2-过一会"); if let y = sys(["完成", "Done", "关闭"], 2) { y.tap(); sleep(3) } } else { fail("08-日历", "系统那页没有「添加」") }
             app.activate(); sleep(3); shot("08-日历-3-回来")
         }
         open("#/wode", Self.family)
         if tap("08-日历-我的", "放进手机日历", .button, then: 6) {
             shot("08-日历-4-我的"); note("08-日历-我的-树", app.debugDescription)
-            if let x = sys(["允许", "好", "添加", "全部添加", "继续", "OK"]) { x.tap(); sleep(4); shot("08-日历-5-我的-点了"); if let y = sys(["添加", "全部添加", "完成", "关闭"], 3) { y.tap(); sleep(3) } }
+            if let x = sys(["允许", "添加全部", "添加", "好", "OK"]) { x.tap(); sleep(4); shot("08-日历-5-我的-点了"); if let y = sys(["添加", "全部添加", "完成", "关闭"], 3) { y.tap(); sleep(3) } }
             app.activate(); sleep(3); shot("08-日历-6-我的-回来")
         }
         open("#/tixing", Self.family)
@@ -274,12 +282,12 @@ final class TapWalk: XCTestCase {
         open("#/today", Self.me)
         guard let tab = find("选日子", .link, exact: true) else { return fail("09-右滑", "底栏没有「选日子」") }
         press(tab); sleep(5); shot("09-右滑-1-选日子")
-        edge("09-右滑-2-回今日")
-        if tap("09-右滑", "分享图片", .button, then: 7) { shot("09-右滑-3-预览开着"); edge("09-右滑-4-预览里右滑"); XCTAssertNil(find("换长图", .button, 1), "09：右滑没关掉预览") }
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); sleep(2)
-        if tap("09-右滑", "设置：字号", .button) { shot("09-右滑-5-设置开着"); edge("09-右滑-6-设置里右滑") }
+        guard edge("09-右滑-2-回今日", { find("分享图片", .button, 2) != nil }) else { return }
+        if tap("09-右滑", "分享图片", .button, then: 7) { shot("09-右滑-3-预览开着"); edge("09-右滑-4-预览里右滑") { find("换长图", .button, 1) == nil } }
+        open("#/today", Self.me)
+        if tap("09-右滑", "设置：字", .button) { shot("09-右滑-5-设置开着"); edge("09-右滑-6-设置里右滑") { find("打开先看", .any, 1) == nil } }
         open("#/pick?e=banjia&m=2027-04", Self.me, free: true)
-        if tap("09-右滑", "免费试 7 天", .button, then: 5) { edge("09-右滑-7-会员页里右滑") }
+        if tap("09-右滑", "免费试 7 天", .button, then: 5) { edge("09-右滑-7-会员页里右滑") { find("开通会员", .any, exact: true, 1) == nil } }
     }
 
     // MARK: 10 日课单走到打印
@@ -287,13 +295,14 @@ final class TapWalk: XCTestCase {
         open("#/pro", Self.two)
         guard tap("10-日课单", "自己家用"), tap("10-日课单", "婚嫁日课", .button, then: 12) else { return }
         shot("10-日课单-1-建好")
-        for i in 1...3 { guard tap("10-日课单-定\(i)", "定为此日", .button, then: 5) else { return }; shot("10-日课单-2-定了\(i)") }
+        if let y = find("生年", .any, 3) { let box = web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '生年' AND value CONTAINS '19'")).allElementsBoundByIndex.last ?? y; press(box); sleep(2); shot("10-日课单-1-生年下拉"); shutPicker() }
+        for i in 1...3 { guard tap("10-日课单-定\(i)", "定为此日", then: 5) else { return }; shot("10-日课单-2-定了\(i)") }
         if let sure = find("已核对上面", .any, 5) { bring(sure); at(sure.frame.minX + 12, sure.frame.midY).tap(); sleep(2); shot("10-日课单-3-核对") }
         guard tap("10-日课单-定稿", "定稿", .button, exact: true, then: 5) else { return }
         shot("10-日课单-4-定稿")
         guard tap("10-日课单-看", "日课单", .button, exact: true, then: 6) else { return }
         shot("10-日课单-5-单子")
-        guard tap("10-日课单-打印", "打印", .button, then: 8) else { return }
+        guard tap("10-日课单-打印", "打印或保存", .button, then: 8) else { return }
         shot("10-日课单-6-打印预览"); note("10-日课单-打印-树", app.debugDescription)
         if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
         shot("10-日课单-7-回来")

@@ -1072,7 +1072,7 @@ html { text-spacing-trim: space-all; }
 }
 .app .zh-in-show { position: absolute; inset: 0 0 0 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; pointer-events: none; color: var(--mo); font-variant-numeric: tabular-nums; }
 .app .zh-in.is-empty .zh-in-show { color: var(--mo-3); }
-.app .zh-in:has(input:focus) .zh-in-show { visibility: hidden; }
+@supports not (-webkit-touch-callout: none) { .app .zh-in:has(input:focus) .zh-in-show { visibility: hidden; } } /* iPhone 弹着滚轮时盖的字照留：框里原来的字已藏，再藏这层就是空框 */
 .app .zh-in:has(input:disabled) .zh-in-show { opacity: .5; }
 /* 复审 g1-6：链接末尾的 › 是去向记号，不跟着画下划线（行内块不继承父元素的下划线） */
 .app .go { display: inline-block; margin-left: .3em; text-decoration: none; } /* 复审 g1-48：空格不跟着画下划线——字和 › 之间的空由外边距给 */

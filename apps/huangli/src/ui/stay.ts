@@ -10,19 +10,21 @@ export function land(go: () => void) { goal = go; goalEnd = performance.now() + 
 const FREE = ['wheel', 'keydown', 'mousedown', 'hashchange'] as const;
 /**
  * 往下滑过以后，上面的块晚到、变高：屏上正看着的那一行留在原处。Safari 旧版没有滚动锚定，Chromium 的会挑到屏外那行去，所以一律由这里来。
- * 内容一变，画出来之前就把差的补上。盯屏幕中间那行，换掉了就往上找、再往下找；点了哪颗，盯那颗。手指按着、正在滑的时候不动，不和人抢。
+ * 内容一变，画出来之前就把差的补上。盯屏幕中间那行，换掉了就往上找、再往下找；点了哪颗、在哪格打字，盯那个。手指按着、正在滑的时候不动，不和人抢。
  */
 export function useStay(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     let rows: Row[] = [], at = 0, slid = 0, touch = false, timer = 0, frame = 0, own: Element | null = null;
+    const box = () => { const a = document.activeElement; return a?.matches('input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea') && el.contains(a) ? a : null; };
     const mark = (keep?: Row) => { // keep：接着盯同一行、同一个高低，零头不越攒越多
       rows = keep ? [keep] : []; at = scrollY;
       if (!at) return; // 停在页首的不管：新到的块就在眼前
       const put = (e: Element | null, y: number) => { const top = e?.getBoundingClientRect().top ?? 0; if (e && e !== el && el.contains(e) && top > y - 60 && rows.every(([x]) => x !== e)) rows.push([e, top]); };
-      if (own?.isConnected) put(own, 0);
-      const by = own?.isConnected ? own.getBoundingClientRect().top : 0, mid = by > 0 && by < innerHeight ? by : innerHeight / 2; // 点了就没的（「出了」换成回话）：从它那儿往上找，盯住它上面那行，回话才不会滑到顶栏后面
+      const hold = own?.isConnected ? own : box(); // 正在打字的盯住那一格：键盘把页面推上去一截后，搜出来的变长，别把格子推到顶栏后面
+      if (hold) put(hold, 0);
+      const by = hold ? hold.getBoundingClientRect().top : 0, mid = by > 0 && by < innerHeight ? by : innerHeight / 2; // 点了就没的（「出了」换成回话）：从它那儿往上找，盯住它上面那行，回话才不会滑到顶栏后面
       for (let y = mid; y > 0; y -= 14) put(document.elementFromPoint(innerWidth / 2, y), y);
       for (let y = mid; y < innerHeight; y += 14) put(document.elementFromPoint(innerWidth / 2, y), y);
     };
@@ -47,7 +49,7 @@ export function useStay(root: RefObject<HTMLElement | null>) {
     };
     const free = () => { goal = null; };
     const down = () => { touch = true; free(); }, up = () => { touch = false; soon(); };
-    const tap = (e: Event) => { free(); own = (e.target as Element).closest?.('button, a, summary') ?? null; if (own) { clearTimeout(timer); mark(); } };
+    const tap = (e: Event) => { free(); own = (e.target as Element).closest?.('button, a, summary, input, textarea') ?? null; if (own) { clearTimeout(timer); mark(); } };
     const shown = () => { if (!rows.length) mark(); }; // 刚开的卡先藏一会儿（feel.css 的 hold），藏着时点不中字，露出来补记
     // 整页高度没变、里头挪了位的，靠 mo；图片、字体这类不动节点的，靠 ro
     const ro = new ResizeObserver(fix), mo = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fix); });

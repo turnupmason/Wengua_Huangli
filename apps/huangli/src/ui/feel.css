@@ -55,7 +55,7 @@
   .app .today-page .leaf-yiji:has(> .is-yi .none) > .is-ji ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app .today-page .leaf-yiji > :is(:has(.none), :has(.none) + :has(.is-big)) { grid-template: auto / auto minmax(0, 1fr); gap: 10px; }
   .app .today-page .leaf-yiji > .is-yi > div > p.none:first-child { padding-top: 4px; } /* 第一行字和「宜」字块对中 */
-  .today-page .is-yi>div>.leaf-ji-lead{margin:-30px 0 8px 38px}
+  .today-page .is-yi>div>.leaf-ji-lead.is-by{margin:-30px 0 8px 38px}
   .app .today-page .leaf-yiji > :is(.is-yi, .is-ji) > i { width: 30px; height: 30px; font-size: 18px; }
   .app .leaf-yiji > :is(.is-yi, .is-ji) > div { display: flex; flex-direction: column; align-items: flex-start; }
   .app .today-page .leaf-yiji .leaf-more.leaf-more { max-width: 100%; align-self: flex-start; margin: auto 0 0; padding: 0 12px 0 0; border: 0; color: var(--mo-2); opacity: 1; text-align: left; }

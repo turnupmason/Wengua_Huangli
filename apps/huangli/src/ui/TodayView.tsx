@@ -26,7 +26,7 @@ import { anyKept, wasWiped } from '../services/stays';
 import { swipe, tear } from './swipe';
 import { Nw, Zw, tidy, tidyUser, sqMarks, sqPiece, squeeze, tuck, withGo } from './tidy';
 import { sayLite } from '../domain/say';
-import { backIntoView, scrollBehavior } from './motion';
+import { backIntoView, focusBox, scrollBehavior } from './motion';
 import { land } from './stay';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { workOffset, nianOff, nowClock, chosenZone, eventWhere, cityName, EVENT_LIST, showLabel, tierWord, zhuKey, MAX_DAY, MIN_DAY, TIME_BASIS, overseas, ruleOf, sameTimeNote, tzDiffSay, ymd, type AlmanacLeafData, type AlmanacZiliao, type EventId } from '../domain/almanacShared';
@@ -599,13 +599,16 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
       const b = el?.querySelector('input[name=birth]')?.getBoundingClientRect();
       const s = el?.querySelector('.alm-jia-save')?.getBoundingClientRect();
       if (el && b && s && s.bottom - b.top + 40 < lim - 84) document.scrollingElement?.scrollTo?.({ top: Math.max(scrollY + el.getBoundingClientRect().top - 84, scrollY + s.bottom + 40 - lim), behavior: scrollBehavior() });
-      el?.querySelector<HTMLInputElement>('.alm-jia-birth .zh-in.is-empty input')?.focus({ preventScroll: true }); // 光标放进头一格空的（N25g-2）
+      focusBox(el?.querySelector<HTMLInputElement>('.alm-jia-birth .zh-in.is-empty input')); // 光标放进头一格空的（N25g-2）
     });
   };
   // fix16 F-08：保存后回到「今天冲不冲你」那一句，看得到结果（原来停在表单处，那一句在屏幕上方看不见）
   // 从别的页点「填上生日」来的（back=），存完回那一页（N20-A）
   const [jiaBack] = useState(() => ((b) => (b && /^#\/(?!today)/.test(b) ? b : ''))(shared.get('jia') && shared.get('back')));
-  const savedJia = () => jiaBack ? (location.replace(jiaBack), window.dispatchEvent(new CustomEvent('huangli:said', { detail: '存好了' }))) : setTimeout(() => document.querySelector('.leaf-chong-top')?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' }), 60);
+  const savedJia = () => jiaBack ? (location.replace(jiaBack), window.dispatchEvent(new CustomEvent('huangli:said', { detail: '存好了' }))) : setTimeout(() => {
+    const el = document.querySelector('.leaf-chong-top'), y = el ? el.getBoundingClientRect().top + scrollY : 0;
+    if (el) window.scrollTo({ top: y < innerHeight * 0.7 ? 0 : y - innerHeight / 2, behavior: scrollBehavior() }); // 一屏看得到的回到最上面，日期那行不半截压在顶栏下
+  }, 60);
   const zr = useRemote<AlmanacZiliao>(`ziliao:${date}`, () => fetchZiliao(date), () => peekZiliao(date));
   const z = zr.data?.date === date ? zr.data : null;
   // 第一次打开偶尔没取到：两秒半后自己再试一次，还不行才说连不上（L02-E）

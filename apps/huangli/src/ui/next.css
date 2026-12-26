@@ -86,7 +86,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
 .gift-list { display: grid; grid-column: 1 / -1; }
-.app .guonian > .is-card > .home-form > .home-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
+.app .guonian > .is-card > .home-form > .home-acts:not(:has(> :nth-child(4))) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样；四颗往上的（意见页那五样）照旧换行，不挤成竖条 */
 .guonian .home-form > label > span { font-weight: 600; }
 .guonian .home-rows li small:has(> button) > span { min-width: 0; }
 .app .guonian .home-rows li small .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 日期、什么事、多少钱各成一小段；比一行还长才在段内折 */

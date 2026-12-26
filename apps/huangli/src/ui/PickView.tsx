@@ -16,7 +16,7 @@ import { PickLeaf as AlmanacLeaf } from './PickLeaf';
 import { swipe, tear } from './swipe';
 import { endR, sayPage, setPageCut, setPageWho, squeeze, tidy, tidyUser, tidyWords, withGo } from './tidy';
 import { syncPickHistory } from './pickHistory';
-import { backIntoView, scrollBehavior, toBlank } from './motion';
+import { backIntoView, focusBox, scrollBehavior, toBlank } from './motion';
 import { land } from './stay';
 import { holidayDefault } from '../services/holidayRegion';
 import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -558,7 +558,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const shareWord = kidGz ? '孩子' : coupleEv ? '新人' : wangGz ? '过世的人' : zang ? '主祭的人' : jia.single ? fam : oneWho || fam;
   const needCouple = event === 'jiaqu' && !couple;
   /** 撕页上「去选生肖」：滚到上面头一个没选的框 */
-  const toCouple = () => { const s = [...document.querySelectorAll<HTMLSelectElement>('.alm-couple select')].find((x) => !x.value); s?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() }); s?.focus({ preventScroll: true }); };
+  const toCouple = () => { const s = [...document.querySelectorAll<HTMLSelectElement>('.alm-couple select')].find((x) => !x.value); s?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() }); focusBox(s); };
   // 第八轮三 H5（z4）：婚嫁、订婚的免费预告说「和新人很合」，和会员详情「和新人的生肖六合」同一个说法（不说「你家」）
   const teaserWho = coupleEv ? '新人' : jiaWord;
   // 第八轮 X6-1（k8）：婚嫁、订婚在下面选的是别人家的新人（不是「我家」那一对）时，不拿「我家」的长辈说冲
