@@ -8,7 +8,7 @@ import { DriveAsk } from './DriveAsk';
 import { dayOf, weekOf } from '../domain/familyDays';
 import { LITTLE } from '../domain/homeSay';
 import { openDates } from '../services/homeLine';
-import { endR, tidyUser } from './tidy';
+import { tidyUser, withGo } from './tidy';
 import './next.css';
 
 export interface Few { name: string; date: string; hash: string; /** 后面还有更好的一天 */ more?: string }
@@ -34,7 +34,8 @@ export function NextFew({ today, event }: { today: string; event?: string }) {
       {event === 'chuxing' && <DriveAsk />}
       {!!xs?.length && <div className="next-steps">
         <div className="next-few"><h3>往后几天</h3><a href="#/zhou">看这一周<span className="go" aria-hidden="true"> ›</span></a></div>
-        <ul>{xs.map((x) => <li key={x.name + x.date}><a className="few-go" href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b><time dateTime={x.date}>{endR(`${dayOf(x.date, today)}（${weekOf(x.date)}）${x.more ? `，更好的 ${dayOf(x.more, today)}` : ''}`)}<span className="go" aria-hidden="true"> ›</span></time></a></li>)}</ul>
+        {/* 和首页那几行一个样：箭头在行尾，不夹在事和日子中间（r17j-6） */}
+        <div className="go-rows">{xs.map((x) => <a key={x.name + x.date} href={x.hash}><b>{tidyUser(x.hash.includes('=chuxing&') && car ? '出车' : x.name)}</b>{withGo(`${dayOf(x.date, today)}（${weekOf(x.date)}）${x.more ? `，更好的 ${dayOf(x.more, today)}` : ''}`)}</a>)}</div>
       </div>}
     </>
   );

@@ -723,6 +723,8 @@ function search1(q0: string, now: Date): EventSearch {
 }
 /** 没有对上的那几句（search0 末尾） */
 export const VAGUE = /还没有单独的一条|没有找到|可能是下面这几件/;
+/** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
+export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none));
 /** 去掉哪天、能不能、好不好这些问法，剩下要办的事 */
 const core = (q: string) => q.replace(/[？?！!。，,\s]/g, '')
   .replace(/([出远旅送]行)[吗么不]$/, '$1') // 「能出行吗」去掉的是「吗」，不是「行吗」

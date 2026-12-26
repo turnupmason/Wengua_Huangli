@@ -23,6 +23,9 @@
 .app .wj-grid .is-ji, .app .wj-grid .is-ji span { font-weight: 600; color: var(--ji); }
 .app .wj-grid .is-no, .app .wj-grid .is-no span { color: var(--xiong); }
 
+.app .wj-grid :is(.wj-new, .wj-old) { margin: 1px 0; padding: 1px 4px; border: 1px dashed var(--mo-3); border-radius: 6px; }
+.app .wj-grid .wj-new { border: 1.5px solid var(--ji); }
+
 /* 门：底色盖住那一截墙，两头各一根门柱 */
 .app .wj-door { position: absolute; padding: 0 8px; border: solid var(--mo); border-width: 0 3px; background: var(--xuan); color: var(--mo); font: 600 var(--fs-xs)/20px var(--sn); }
 .app .wj-plan:is([data-door='n'], [data-door='s']) > .wj-door { left: 50%; transform: translateX(-50%); }

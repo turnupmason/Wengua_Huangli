@@ -270,7 +270,7 @@ export function clockSay(date: string): string {
 export const workClock = (date: string): string => (clockSay(date) && !chosenZone() ? '时辰按办事当地的钟点' : clockSay(date));
 /** 只给写了钟点的分享标时区。开席有时会写午宴、晚宴的时段，看病听医院安排则不标。 */
 export function shareClock(date: string, hours?: string): string {
-  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:不得不这天办的，)?\S{0,4}(?:挑|只有)).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5）、「接亲只有申时……」、凶的那天「不得不这天办的，挑……」 */) ? workClock(date) : '';
+  return hours && (HOURS_LINE.test(hours) || /^(?:开席不择时：|(?:不得不这天办的，)?\S{0,4}(?:挑|只有)|书上挑的).*\d+–\d+ 点/.test(hours) /* 已定的那天「挑卯时（5–7 点）」（r12-5）、「接亲只有申时……」、凶的那天「不得不这天办的，挑……」 */) ? workClock(date) : '';
 }
 /** placeLine：按谁、按哪一处算（第四轮 E-04，不带自己起的处所名）；note：分享人自己加的一行（店名、队名电话，第四轮 E-07）。 */
 /** 选日子分享的选项。jiaWord：「和你家很合」的「你家」（分享人口吻）；chong：冲到谁（chongLine）；fang：出行、婚嫁、开业的喜神财神方位（第五轮 E-38）。 */
@@ -291,7 +291,7 @@ export function shareTail(o: { date: string; tier?: string; couple?: { groom?: s
 
 /** 只复制日签或免费预告时，不依赖会员判语和专项时辰的生成逻辑。 */
 export function previewShareText(opts: DayShareOpts): string {
-  const { date, eventLabel } = opts, notes = (opts.notes ?? []).map((x) => `${x}。`), hour = notes.find((x) => /(?:挑|只有)\S时（/.test(x));
+  const { date, eventLabel } = opts, notes = (opts.notes ?? []).map((x) => `${x}。`), hour = notes.find((x) => /(?:挑|只有|钟点是)\S时（/.test(x));
   if (opts.fixed) return formatShare([`${opts.fixed}：${dateLabel(date)}，已定`, ...notes], opts, hour);
   if (opts.asIs) return formatShare([`${eventLabel}，${dateLabel(date)}`, ...notes], opts);
   const lines: string[] = [];

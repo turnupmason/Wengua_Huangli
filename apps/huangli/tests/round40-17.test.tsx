@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Tools from '../src/ui/dianji/Tools';
 import { wojia } from '../src/domain/wojia';
-import { bedSoon, homeOf, homesOf, familyOf, monthLine, wojiaDays, wojiaNotes } from '../src/services/wojia';
+import { bedSoon, homeOf, homesOf, familyOf, monthLine, turnLine, wojiaDays, wojiaNotes } from '../src/services/wojia';
 import { wojiaText } from '../src/ui/dianji/tools/wojiaCard';
 import type { Jia } from '../src/services/jia';
 
@@ -51,7 +51,7 @@ describe('这一页', () => {
     expect(cells(c)).toEqual({
       西北: ['动工避开'], 北: ['书桌放这边', '头别朝这边', '动工避开'], 东北: ['照常住'],
       西: ['睡觉头朝这边', '坐着朝这边', '动工避开'], 大门朝南: ['动工避开'], 东: ['照常住'],
-      西南: ['照常住'], 南: ['动工避开'], 东南: ['上香挂画选这边'],
+      西南: ['照常住'], 南: ['动工避开'], 东南: ['上香挂画选这边', '原来坐着朝这边'] /* 换月头一个星期画着原来的（r17j） */,
     });
     const west = btn(c, /^西睡觉/);
     fireEvent.click(west);
@@ -60,7 +60,7 @@ describe('这一页', () => {
     expect(Z(more.textContent)).toContain('秋天、冬天睡觉，头朝西。');
     expect(Z(more.textContent)).toContain('平常住着没事，打孔、挂画、装柜子照常做。');
     expect(Z(more.textContent)).toMatch(/书上原话（\d 条）/);
-    expect([...more.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['#/pick?e=anchuang', '#/tuisuan/xiufang']);
+    expect([...more.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([`#/pick?e=anchuang&n=${encodeURIComponent('挪床')}`, '#/tuisuan/xiufang']);
     fireEvent.click(west);
     expect(more.hasAttribute('hidden')).toBe(true);
   });
@@ -125,8 +125,10 @@ describe('首页那一行、挪床的好年份（r17i）', () => {
   it('看过九宫格、说过大门朝向的才有；换月那天写换成什么；租的提醒里也不提动工', () => {
     put(R17);
     expect(monthLine('2027-01-06')).toBe('头朝西睡、坐着朝西');
-    expect(monthLine('2027-02-04')).toBe('今天起换成头朝东睡、坐着朝南');
-    expect(monthLine('2027-03-06')).toMatch(/^今天起换成坐着朝/);
+    expect(turnLine('2027-01-06')).toBe('');
+    expect(turnLine('2027-02-04')).toBe('头换成朝东睡、坐着朝南');
+    expect(turnLine('2027-03-06')).toMatch(/^坐着换成朝/);
+    expect(monthLine('2027-02-04')).toBe('头朝东睡、坐着朝南');
     localStorage.setItem('huangli.wojia', '{"家":"zu"}');
     expect(JSON.stringify(wojiaNotes('2027-01-06'))).not.toMatch(/动工/);
     localStorage.removeItem('huangli.wojia');

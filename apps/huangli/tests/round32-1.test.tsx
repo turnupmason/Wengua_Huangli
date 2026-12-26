@@ -97,8 +97,8 @@ describe('定了以后「分享这天」和没定时一样全（N04-13）', () =
   it('接亲几点、上午接亲的两回都有；定了的不问「行不行」，也不再写备选（N04h-3）', async () => {
     at('2026-12-23T12:00');
     const free = (await copyOf(HASH, { jia, ls: cp, tag: '没定' })).split('\n'), done = (await copyOf(HASH, { ...set, tag: '定了' })).split('\n');
-    const same = free.filter((x) => /^接亲|^上午接亲|^备选/.test(x));
-    expect(same).toEqual(['接亲只有申时（15–17 点，下午）能用。', '上午接亲的，照当地习惯定时间。', '备选：2027年5月24日（周一），上吉。']);
+    const same = free.filter((x) => /^接亲|^书上挑|^上午接亲|^备选/.test(x));
+    expect(same).toEqual(['书上挑的接亲钟点是申时（15–17 点，下午）；上午接亲的，照当地习惯定时间就行。', '备选：2027年5月24日（周一），上吉。']);
     expect(done).toEqual(expect.arrayContaining(same.filter((x) => !x.startsWith('备选'))));
     expect(done[0]).toMatch(/2027年5月22日（周六），已定$/);
     expect(done.join()).not.toMatch(/行不行|次吉|备选/);
@@ -115,7 +115,7 @@ describe('定了以后「分享这天」和没定时一样全（N04-13）', () =
       expect(t).not.toMatch(/不宜|凶/);
     }
     setZone('America/New_York'); // 人在外地发的，写了几点就写哪里的时间
-    for (const x of ['不得不这天办的，挑未时（13–15 点，下午）', '接亲只有申时（15–17 点，下午）能用。']) expect(shareClock('2027-05-23', x), x).toBe('时辰按纽约时间');
+    for (const x of ['不得不这天办的，挑未时（13–15 点，下午）', '书上挑的接亲钟点是申时（15–17 点，下午）；上午接亲的，照当地习惯定时间就行。']) expect(shareClock('2027-05-23', x), x).toBe('时辰按纽约时间');
     setZone('');
   }, 180_000);
 });

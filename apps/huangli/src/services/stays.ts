@@ -29,7 +29,9 @@ export const anyKept = () => ['jia.v2', 'picked.v1', 'family.v1'].some((k) => !!
 /**
  * 东西被 Safari 清掉了的（05i-1）：清掉的是本机存储，这个标签页自己的历史记录还在，离开时在上面记了「有过」（App.tsx）。只在这个标签页里，不进网址、不发给服务器；新开的标签页认不出来，就不说。
  */
-export const wasWiped = () => !hasNativeBridge() && !!(history.state as { mine?: true } | null)?.mine && !anyKept();
+const had = () => !!(history.state as { mine?: true } | null)?.mine;
+const came = typeof history !== 'undefined' && had(); // 回来时停在别的页上，再点到「今日」也认得
+export const wasWiped = () => !hasNativeBridge() && (came || had()) && !anyKept();
 
 /** 「我的」和日课单列表同一句（N40-3）。 */
 export const CLEARED = `${CLEARS}这些`;

@@ -7,8 +7,7 @@ import { mdOf } from '../../domain/familyDays';
 import { daysTo } from '../../services/picked';
 import { shareBase } from '../../domain/shareBase';
 import { CalendarButton } from '../AddToCalendar';
-import { JIE, SHU, jieDates, jieHash, jieKey, jieNexts, jieNote, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
-import { BOOKS } from '../../domain/dianjiBooks';
+import { ERA, JIE, SHU, jieDates, jieHash, jieKey, jieNexts, jieNote, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
 import { tidy, tidyUser, withGo } from '../tidy';
 import { phrases } from './answer';
 import { JIAN_KEY } from './Markdown';
@@ -42,7 +41,7 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
                 <p>{tidy(q[3])}</p>
                 <blockquote>{tidyUser(quoted(q, fan))}</blockquote>
                 <a href={quoteHref(q, member)}><small>{withGo(srcOf(q).replace(/·/g, '\u2060·')) /* 折行时「·」留在上一行 */}</small></a>
-                <small className="jie-era">{tidy(`成书：${BOOKS[SHU[q[0]][0]].era}`)}</small>
+                <small className="jie-era">{tidy(`成书：${ERA[SHU[q[0]][0]]}`)}</small>
               </li>
             ))}
           </ol>

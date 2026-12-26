@@ -17,10 +17,10 @@ import { driveDay, goAt, useDrive } from '../services/drive';
 import { clockOf } from '../domain/drive';
 import { cleanName } from '../services/family';
 import { parseCal } from '../domain/calLink';
-import { loadStore, meBirth } from '../services/jia';
+import { loadStore, meBirth, useJia } from '../services/jia';
 import { readTa } from '../services/ta';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
-import { doneDates, dropHold, giftDue, putAsk, readAsk, heldDates, holdDay, holdOn, slowHold, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, renameDay, useLine } from '../services/homeLine';
+import { doneDates, dropHold, giftDue, putAsk, readAsk, heldDates, holdDay, holdOn, slowHold, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, renameDay, TURN, useLine } from '../services/homeLine';
 import { askedOnes, biz, calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, type Coming } from '../services/picked';
 import { keepChange, sawChange, usePickChanges } from '../services/pickedCheck';
 import { tidy, tidyUser, withGo } from './tidy';
@@ -37,6 +37,7 @@ export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: 
 export const CalBirth = lazy(() => import('./NextThing').then((m) => ({ default: m.CalBirth })));
 const CalMine = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMine })));
 export const HoldPlan = lazy(() => import('./NextThing').then((m) => ({ default: m.HoldPlan })));
+export const SentTicks = lazy(() => import('./NextThing').then((m) => ({ default: m.SentTicks })));
 export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
 export const BackBy = lazy(() => import('./Nexts').then((m) => ({ default: m.BackBy })));
 const CalTa = lazy(() => import('./CalTa').then((m) => ({ default: m.CalTa })));
@@ -170,6 +171,7 @@ export function PickChanges({ event, hide = false }: { event?: EventId; /** 正�
 export function PickedDays({ today, off = false, onPick }: { today: string; /** 正翻着别的日子：那张卡先收着，不挡着那天（r32h） */ off?: boolean; onPick: (e: EventId, date?: string) => void }) {
   const xs = useLine(today);
   const l = lineOf(xs, today);
+  const turn = useTurn(today);
   // 今天、明天要出车的，几点走、避开几点直接写在这一行，不用点开（N12f-2）
   const go1 = l && !l.first.ask /* 走都走了，不再写几点走 */ && daysTo(l.date || today, today) <= 1 && (l.first.key.startsWith('drive|') || l.first.event === 'chuxing') ? goAt(l.date) : undefined;
   const trip = useRemote<string>(go1 ? `go1:${l!.date}|${go1}` : null, () => import('../services/homePlan').then((m) => m.tripHour(l!.date, go1!))).data;
@@ -201,6 +203,7 @@ export function PickedDays({ today, off = false, onPick }: { today: string; /** 
     <>
       {mine && <Suspense fallback={null}>{mine === 'ta' ? <CalTa c={cal!} today={today} /> : <CalMine c={cal!} today={today} plain={mine === 'say'} />}</Suspense>}
       {lost ? <Suspense fallback={null}><CalMemo c={cal!} name={memo} date={day} today={today} back={() => setBack(true)} /></Suspense> : back && <Suspense fallback={null}><CalBirth /></Suspense> /* 记回来了，生日也没了的，接着能填（N29d-2） */}
+      {turn.row}
       {l && <p className="today-next today-picked">
         <button type="button" className={l.first.sang ? 'is-sang' : undefined} aria-expanded={plain ? undefined : !!open} onClick={go}><b>{was ? tidyUser(isSecret(was.of!, was.event) ? '你记下的事' : was.of!) : bigN(l.say)}</b> <small>{tidy(was ? dayShort(was.date) : go1 && !l.first.key.startsWith('drive|') && !car.on ? `${clockOf(go1)}走，照定好的走` /* 票改不了：要避开的钟点只在点开以后说，配着「有票的照原来的点走」（r08h-1）；天天出车的照写避开几点 */ : trip ? trip.replace(/^你 /, '').replace('照常走就行，', '').replace(/点：.*$/, '点') : mid /* 人在国外过除夕的，几点跨年不用点开，比「明天是大年初一」要紧（N34h） */ ? mid : l.soon ? `${l.soon}${l.more > 1 ? `，还有 ${l.more - 1} 件` : ''}` /* 中间的不悄悄略过（r12c-3） */ : l.more > 0 ? `另有 ${l.more} 件` : l.first.todo ? l.first.todo : l.date === today ? '' /* 就是今天，日期上面写着 */ : l.date && dayShort(l.date)) /* 一行放得下：有别的事就不写日子，点开看 */}<span aria-hidden="true"> {plain ? '›' : open ? '▴' : '▾'}</span></small></button>
       </p>}
@@ -208,7 +211,7 @@ export function PickedDays({ today, off = false, onPick }: { today: string; /** 
       <Owed today={today} />
       <OwedGift today={today} />
       {Object.keys(readAsk()).some((k) => k.startsWith('历|每周打电话')) && <Suspense fallback={null}><CallOwed today={today} /></Suspense>}
-      {next && <Suspense fallback={null}><OwedNext today={today} /></Suspense>}
+      {next && !turn.row /* 换月那天只留要紧的那一行，明天再说 */ && <Suspense fallback={null}><OwedNext today={today} /></Suspense>}
       <PickChanges />
     </>
   );
@@ -216,7 +219,15 @@ export function PickedDays({ today, off = false, onPick }: { today: string; /** 
 /** 「搬家还有 12 天」：那个数字用宋体放大，一眼看见（29批-界面 H）；行高不变。 */
 const bigN = (s: string) => { const m = /^(.*)还有 (\d+) 天$/.exec(s); return m ? <>{tidy(m[1])}<span className="alm-nw">还有 <i>{m[2]}</i> 天</span></> : tidy(s); };
 /** 还欠一步的那一行：点了去办，「不用了」就收。箭头和字包在一起，窄屏断行不落单。 */
-export const OwedRow = ({ href, say, no, yes }: { href: string; say: string; no: () => void; yes?: () => void }) => <p className="today-next today-picked"><a href={href}><span>{tidyUser(say)}<span className="go" aria-hidden="true"> ›</span></span></a> {yes && <button type="button" className="is-quiet" style={{ flex: 'none', marginLeft: 'auto', marginRight: 16 }} onClick={yes}>放好了</button>}<button type="button" className="is-quiet" style={{ flex: 'none', border: 0, color: 'var(--mo-3)', fontWeight: 400 }} onClick={no}>不用了</button></p>;
+export const OwedRow = ({ href, say, no, yes, did = '放好了' }: { href: string; say: string; no?: () => void; yes?: () => void; did?: string }) => <p className="today-next today-picked"><a href={href}><span>{tidyUser(say)}<span className="go" aria-hidden="true"> ›</span></span></a> {yes && <button type="button" className="is-quiet" style={{ flex: 'none', marginLeft: 'auto', marginRight: no ? 16 : 0 }} onClick={yes}>{did}</button>}{no && <button type="button" className="is-quiet" style={{ flex: 'none', border: 0, color: 'var(--mo-3)', fontWeight: 400 }} onClick={no}>不用了</button>}</p>;
+/** 看过「我家九宫格」的，换月、换季那天最上面一行：头、坐换成朝哪边（r17j）。点「换好了」收走，「这个月家里」回到下面原来那行。 */
+function useTurn(today: string) {
+  const [jia] = useJia(), [no, setNo] = useState(() => readAsk()[TURN] === today), seen = no ? '' : localStorage.getItem('huangli.wojia') ?? '';
+  const say = useRemote(seen ? `turn:${today}:${JSON.stringify(jia)}` : null, () => import('../services/wojia').then((m) => m.turnLine(today))).data;
+  const row = say ? <OwedRow href="#/tuisuan/wojia" say={`今天起：${say.replace(/坐着(换成)?朝./, (s) => [...s].join('\u2060') /* 窄屏折行不拆在「坐」后面 */)}`} yes={() => { putAsk(TURN, today); setNo(true); }} did="换好了" />
+    : say === undefined && seen.includes(`">":"${today}"`) ? <p className="today-next today-picked" style={{ minHeight: 44 }} aria-hidden="true" /> : null;
+  return { row };
+}
 /** 自家办完酒席，三天内留一行：谁随了多少，记一笔（N19g-1：请客那天没空开手机，过后一个字不提）。刚在上面答「顺利」的那张卡里有同一句，这回先不出。 */
 function OwedGift({ today }: { today: string }) {
   const [x, set] = useState(() => { const v = giftDue(today, 3); return v && readAsk().gift !== v.date && !(asks(v.name) && !v.how) ? v : undefined; });
