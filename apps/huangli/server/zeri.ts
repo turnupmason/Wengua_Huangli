@@ -339,7 +339,7 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(
 a:active,summary:active{opacity:.6}
 [hidden]{display:none!important}
 .w,.nw{white-space:nowrap}
-.pq-r{margin-inline-end:-.5em}
+.pq-r{letter-spacing:-.5em}.shu .pq-r{letter-spacing:normal;margin-inline-end:-.5em}
 :lang(zh-Hant) .pq-m{margin-inline-end:-.25em}
 .pq-l{margin-inline-start:-.5em}
 .zh{padding-inline-start:.5em}.zh::before{content:'\\200B'}

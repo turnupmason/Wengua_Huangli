@@ -10,7 +10,7 @@ import { laoSay } from '../src/domain/whyDay';
 import { guonianIcs } from '../src/services/guonian';
 import { hairNext } from '../src/services/goodDays';
 import { callHead, callIcs, familyIcs } from '../src/services/homePlan';
-import { comingDates } from '../src/services/picked';
+import { comingDates, readKept } from '../src/services/picked';
 import { pickedIcs } from '../src/services/pickedIcs';
 import { roundIcs } from '../src/services/yearRound';
 import { teaserOf } from '../server/almanac';
@@ -51,7 +51,7 @@ describe('放进手机日历', () => {
     URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     await tap(/这一年的都放进手机日历/)(c);
-    await vi.waitFor(() => expect(readFamily()).toMatchObject([{ name: '厂房店面合同到期', m: 8, d: 31, lead: 30 }]), { timeout: 20_000 });
+    await vi.waitFor(() => expect(readKept().next).toMatchObject([{ name: '厂房店面合同到期', date: '2027-08-31' }]), { timeout: 20_000 });
     await vi.waitFor(() => expect(c.textContent).toMatch(/已放进手机日历，再放一次/), { timeout: 20_000 });
   }, 60_000);
 });
@@ -70,12 +70,12 @@ describe('同一天同一句', () => {
     expect(onlyNow('qiyue', { date: '2027-03-01' }, '只有 7–9 点能用')).toMatch(/照约好的签就行$/);
     expect(onlyNow('qiyue', { date: '2027-03-01' }, '只有 13–15 点能用')).toBe('只有 13–15 点能用');
   });
-  it('出远门：没有好钟点、照常走的「平」月历上也标；头一行不又说「照方便的钟点走」又说「只有几点能用」（32i-2）', () => {
+  it('出远门：没有好钟点、照常走的「平」月历上也标；头一行不又说「照常走」又说「只有几点能用」（32i-2）', () => {
     const a = pickDefaults('chuxing', { birth: '1993-06-15', single: true } as never, '2027-01-15'), t = teaserOf('2027-01', 'chuxing', a.couple, '2027-01-15', a.zhu, Object.assign(() => -960, { zone: 'America/Los_Angeles' }), false, '2027-01-15', undefined, 'now');
     expect(t.go?.length).toBeGreaterThan(0);
     for (const d of t.go!) { expect(d.tier).toMatch(/平|吉/); expect(d.date >= '2027-01-15').toBe(true); expect(t.days?.some((x) => x.date === d.date) ?? false).toBe(false); }
-    const say = (warn: string[]) => rowSay({ day: { date: '2027-01-23', tier: '平' }, tags: ['这个月能走的，不好不坏，照方便的钟点走'] }, { today: '2027-01-15', month: '2027-01', weekend: () => false, must: true } as unknown as CardOpts, warn);
-    expect(say([])).toMatch(/照方便的钟点走/);
-    expect(say(['只有 11–13 点能用'])).not.toMatch(/照方便的钟点走/);
+    const say = (warn: string[]) => rowSay({ day: { date: '2027-01-23', tier: '平' }, tags: ['这个月能走的，不好不坏，照常走'] }, { today: '2027-01-15', month: '2027-01', weekend: () => false, must: true } as unknown as CardOpts, warn);
+    expect(say([])).toMatch(/照常走/);
+    expect(say(['只有 11–13 点能用'])).not.toMatch(/照常走/);
   });
 });

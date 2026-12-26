@@ -205,7 +205,6 @@ describe('分享、复制的文字和页面同一句', () => {
       render(<Tools id="xiaoliuren" />); copied = '';
       fireEvent.change(screen.getByLabelText(/^想问什么（选填）/), { target: { value: q } });
       click('起一课');
-      if (q === '蓝色的盒子') { await waitFor(() => expect(result()).toMatch(/是事情太多/), { timeout: 30000 }); click(/说的是事情/); } // 认不出的先问一声（r28i-1）
       await waitFor(() => expect(result()).toMatch(/没认出问的|一课答不了/), { timeout: 30000 });
       const x = await copy();
       expect(x.join()).toContain(`问：${q}`); expect(x.join()).not.toMatch(/没认出|再问|答不了/); expect(x.join()).toMatch(/12月24日（农历冬月十六），.时起/);

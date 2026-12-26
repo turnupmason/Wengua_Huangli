@@ -75,6 +75,7 @@
 .remind-acts > .add-cal { display: contents; }
 .app .remind-page .remind-acts > .add-cal > button { padding-inline: 8px; }
 .remind-acts > .add-cal > small { grid-column: 1 / -1; order: 1; }
+.app .remind-acts > .add-cal > small + button { margin-top: 0; }
 .remind-acts.is-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5em, 100%), 1fr)); }
 .remind-acts.is-two a { padding-inline: 8px; }
 .app .remind-page .is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }

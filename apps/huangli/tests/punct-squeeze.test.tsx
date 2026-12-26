@@ -72,7 +72,7 @@ it('繁体字体的句读画在格子正中：「。」」另记 pq-m，繁体�
   const { container } = render(<p>{tidy('书上说「宜嫁娶。」、「宜移徙」，')}</p>);
   expect([...container.querySelectorAll('.pq-m')].map((x) => x.textContent)).toEqual(['。']);
   expect([...container.querySelectorAll('.pq-r:not(.pq-m)')].map((x) => x.textContent).join('')).toMatch(/^」+$/);
-  expect(readFileSync('src/redesign.css', 'utf8')).toMatch(/:lang\(zh-Hant\) \.pq-m \{ margin-inline-end: -0\.25em; \}/);
+  expect(readFileSync('src/redesign.css', 'utf8')).toMatch(/:lang\(zh-Hant\) \.pq-m \{ letter-spacing: -0\.25em; \}/);
   expect(readFileSync('src/app.css', 'utf8')).not.toContain("'PMingLiU'"); // 它的标点只有半格宽
 });
 

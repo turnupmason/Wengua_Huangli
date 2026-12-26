@@ -69,7 +69,7 @@ it('没说哪天考：不摆空月历', async () => {
   expect(x.el.querySelector<HTMLElement>('.alm-cal')!.hidden).toBe(true);
 }, 60_000);
 
-it('链接以「）」收尾：括号单独包一格，下划线只画到字；后面的逗号不掉到行首', () => {
+it('链接以「）」收尾：括号单独包一格，下划线画到括号为止；后面的逗号不掉到行首', () => {
   const a = render(<a href="#x">{endR('2月5日（周五）')}</a>).container.querySelector('a')!;
   expect([a.textContent, a.querySelector('.alm-nw > .pq-r:last-child')?.textContent]).toEqual(['2月5日（周五）', '）']);
   const p = render(<p>{tidy(['最好的是', <button key="b" type="button">1月1日（周五，次吉）</button>, '，那天签约'])}</p>).container;

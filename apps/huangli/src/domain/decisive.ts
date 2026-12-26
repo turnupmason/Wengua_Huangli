@@ -6,6 +6,7 @@ import { compareZonghe, isGood, noHourDay, nowClock, sujiDay, tierOf, TIERS, typ
 import { downWhy, hunLax, mildHun, MONTH_OFF, noDownFix, noInlaw, SPAN, plainBooks, plainXz, plainYxj, plainZonghe, slotBook, softJi, tierTrace, WED_MONTH } from './plain';
 export { noInlaw };
 import { wgSay } from './rank';
+import { ROAD_ANY } from './eventSay';
 import { AT_WINDOW, isQing } from './altDay';
 import { FLAT } from './calendarShare';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
@@ -178,7 +179,7 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
   if (ev === 'shangren' && !orderHours(u.calm, win).length) return { t: '', say: '' }; // 报到几点公司定，白天没有合适的就不提，不说夜里（N01-4）
   // 出远门白天没有吉时的，不叫人半夜走（r37-4：带两个孩子，写「子时 23–1 点可以用」）
   const calm = orderHours(u.calm, win)[0];
-  if (ev === 'chuxing' && (!had || !calm || /夜|晚|凌晨/.test(hourLabel(calm)))) return { t: '', say: `${none}，按方便的钟点走` };
+  if (ev === 'chuxing' && (!had || !calm || /夜|晚|凌晨/.test(hourLabel(calm)))) return { t: '', say: `${none}，${ROAD_ANY}` };
   if (calm) return { t: '', say: `${none}，${hourLabel(calm)}不凶，可以用` };
   const x = xphFallback(left, ban, win, bannedHours(j?.cautions));
   if (x) return { t: '', say: `白天的吉时都和新人${x.all || x.kinds || '不合'}，要用这天可以退一步用${hourLabel(x.h)}` };
