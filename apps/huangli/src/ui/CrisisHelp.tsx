@@ -13,7 +13,7 @@ const here = () => helpRegion(deviceTimeZone(true) ?? '');
 /** 名字加号码半行放不下的（「心理援助热线 12356」、带区号的）自己占一行，不断成两截（r28j-9）。 */
 const Call = ({ x, main }: { x: { label: string; tel: string }; main: boolean }) => <a href={`tel:${x.tel.replace(/-/g, '')}`} style={btn(main, x.label.length + x.tel.length * 0.55 > 6)}><span className="alm-nw">{x.label}</span>{' '}<span className="alm-nw">{x.tel}</span></a>;
 
-export function CrisisHelp({ kind = 'life', lead = '', head, onGo, go = '是工作、写稿的事，接着查' }: { /** 是工作、写稿的事（qiuzhu aboutWork），或在查书的：给一条接着查的路 */ onGo?: false | (() => void); go?: string; kind?: HelpKind | 'all'; lead?: string; /** 先问一声的那种，换个开头 */ head?: string }) {
+export function CrisisHelp({ kind = 'life', lead = '', head, onGo, go = '是工作、写稿的事，接着查', goNote }: { /** 按钮底下一句：点了会拿这几个字去做什么 */ goNote?: string; /** 是工作、写稿的事（qiuzhu aboutWork），或在查书的：给一条接着查的路 */ onGo?: false | (() => void); go?: string; kind?: HelpKind | 'all'; lead?: string; /** 先问一声的那种，换个开头 */ head?: string }) {
   const t = crisisText(here(), kind);
   return (
     <div className="alm-found" role="alert" style={{ gap: 10, margin: '12px 0', padding: 16, border: '1px solid var(--rule-2)', borderRadius: 16, background: 'var(--card)' }}>
@@ -22,6 +22,7 @@ export function CrisisHelp({ kind = 'life', lead = '', head, onGo, go = '是工�
       <p style={{ margin: 0 }}>{tidy(lead + t.near)}</p>
       {t.danger && <p style={{ margin: 0 }}>{tidy(t.danger)}</p>}
       {onGo && <button type="button" style={btn(false, true)} onClick={onGo}><span>{whole(go)}</span></button>}
+      {onGo && goNote && <p style={{ margin: 0 }}><small>{tidy(goNote)}</small></p>}
     </div>
   );
 }
@@ -34,9 +35,9 @@ export function Phones() {
     ? <><p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.map((x) => <Call key={x.tel} x={x} main={false} />)}</p>{!mindLine(here()) && <p style={{ margin: 0 }}><small>{tidy('想找人说说话，可以打当地的心理援助热线。')}</small></p>}</>
     : <p style={{ margin: 0 }}>{tidy('有危险、有急病，打当地的报警、急救电话；心里撑不住，打当地的心理援助热线。')}</p>;
 }
-const STUCK: [HelpKind, string][] = [['harm', '有人伤害我，逼我，不让我走'], ['life', '我很难受，撑不住'], ['scam', '被骗了钱']];
+const STUCK: [HelpKind, string][] = [['harm', '有人伤害我，逼我，不让我走'], ['life', '我很难受，撑不住'], ['ill', '病了、伤了'], ['scam', '被骗了钱']];
 /**
- * 没认出来的先问一声（r28i-1、r28j-2，mang3 改）：电话一打开就在；前两颗并排是「有人伤害我」「我很难受」，再是「被骗了钱」，平常的几样在后面（children）。
+ * 没认出来的先问一声（r28i-1、r28j-2，mang3 改）：电话一打开就在；前两颗并排是「有人伤害我」「我很难受」，再是「病了、伤了」「被骗了钱」，平常的几样在后面（children）。
  * 不念他写的原话，不问「是事情多还是人难受」。换了一句话要重新问，用的地方给 key。
  */
 export function AskFirst({ ask = '先问一声，是哪一样？', children }: { ask?: string; children?: ReactNode }) {
@@ -47,7 +48,7 @@ export function AskFirst({ ask = '先问一声，是哪一样？', children }: {
       <p style={{ margin: 0 }}><b>{tidy(ask)}</b></p>
       <Phones />
       <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>
-        {STUCK.map(([k, l]) => <button key={k} type="button" style={{ ...btn(false, true), ...(k === 'scam' ? {} : { flex: '1 1 max(40%, 8.5em)' }) /* 窄屏超大字各占一行，不把「伤害我」拆开 */ }} onClick={() => setIs(k)}><span>{whole(l)}</span></button>)}
+        {STUCK.map(([k, l]) => <button key={k} type="button" style={{ ...btn(false, true), flex: '1 1 max(40%, 8.5em)' /* 窄屏超大字各占一行，不把「伤害我」拆开 */ }} onClick={() => setIs(k)}><span>{whole(l)}</span></button>)}
       </p>
       {children}
     </div>

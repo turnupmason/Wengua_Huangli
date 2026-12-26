@@ -169,7 +169,7 @@ const UNDO = () => { [...document.querySelectorAll('.feel-box button')].find((b)
     for (const [name, css] of Object.entries(BARS)) { await put(css); await jump(); must(!(await look('规矩')), `规矩：有${name}还出来`); await take(); await beat(); must(await look('规矩'), `规矩：${name}走了没出来`); await pass(3100); }
     await page.evaluate(() => { const i = document.createElement('input'); i.id = 'qa-bar'; i.style.cssText = 'position:fixed;top:90px;left:9px;width:90px'; document.querySelector('.app').append(i); i.focus({ preventScroll: true }); });
     await jump(); must(!(await look('规矩')), '规矩：正在打字还出来'); await take(); await beat(); must(await look('规矩'), '规矩：打完字没出来');
-    await put(BARS.浮条); await page.locator('[aria-label^="去掉"]').first().evaluate((e) => e.click()); await beat(); must(await look('规矩'), '规矩：有浮条时「撤回」没出来'); await shot('规矩-撤回和浮条'); await take();
+    await put(BARS.浮条); await page.getByRole('button', { name: '去掉哪一件' }).first().evaluate((e) => e.click()); await beat(); await page.locator('[aria-label^="去掉"]').first().evaluate((e) => e.click()); await beat(); must(await look('规矩'), '规矩：有浮条时「撤回」没出来'); await shot('规矩-撤回和浮条'); await take();
   });
 
   await br.close();

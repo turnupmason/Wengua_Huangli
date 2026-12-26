@@ -14,7 +14,7 @@ import { AskKind as WhichKind, CrisisHelp, HelpLine, Phones } from '../../Crisis
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
 import { aboutWork, helpKind, maybeMeet, isDream, isUnsure, type HelpKind } from '../../../domain/qiuzhu';
 import { lazyRetry } from '../../shell';
-import { heldQ } from '../../../domain/held';
+import { heldQ, keepShown, keptShown } from '../../../domain/held';
 import { late } from '../toolBase';
 
 const KeepNote = lazyRetry(() => import('../../KeepLine').then((m) => m.KeepNote), undefined, <></>);
@@ -74,14 +74,16 @@ export default function XiaoliurenTool() {
   useEffect(() => { const on = () => setAsks(readAsks()); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, []); // 撤回以后重读（Feel.tsx）
   // 首页「看是哪件」点来的，停在问过的那张单子上
   useEffect(() => { if (/[?&]my=1/.test(location.hash)) requestAnimationFrame(() => document.querySelector('.xl-asks')?.scrollIntoView?.({ block: 'start' })); }, []);
-  const [ran, setRan] = useState<F | null>(friend);
+  /** 返回再前进：求助、先问一声那屏还在（mang4） */
+  const [kept] = useState(() => (friend ? '' : keptShown()));
+  const [ran, setRan] = useState<F | null>(friend ?? (kept ? { ...form, q: kept } : null));
   const cast = (f: F) => { const l = calc.now!.lunarOf(f.date, f.time); return calc.now!.xiaoliuren(l.month, l.day, l.zhi, l.leap); };
   const [res, setRes] = useState<Xlr | null>(() => (friend && calc.now ? cast(friend) : null));
   const seeFriend = useRun([calc], () => { if (friend) setRes(cast(friend)); });
   useEffect(() => { if (friend && !res) seeFriend(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [help, setHelp] = useState<HelpKind | null>(null);
+  const [help, setHelp] = useState<HelpKind | null>(() => helpKind(kept));
   /** 没认出问的是哪类平常事，或话里人很难受：原话不配吉凶，先问是哪一样（r28j-2、mang3）。work：写稿采访的，一上来停在「工作」 */
-  const [which, setWhich] = useState<'' | 'any' | 'work'>('');
+  const [which, setWhich] = useState<'' | 'any' | 'work'>(kept && !helpKind(kept) ? 'any' : '');
   const locked = !!useContext(TrialCtx)?.spent;
   /** 写的是梦：这里答不了，指去解梦 */
   const [dream, setDream] = useState('');
@@ -94,10 +96,11 @@ export default function XiaoliurenTool() {
     const f = pick ? { ...form, q: pick } : form, q = f.q?.trim() ?? '';
     if (pick) setForm(f);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
-    const sos = helpKind(q), inDream = !sos && !isUnsure(q) && isDream(q), ask = !sos && !inDream && !!q && (isUnsure(q) || maybeMeet(q) || !calc.now!.everyday(q));
+    const sos = helpKind(q), inDream = !sos && !isUnsure(q) && isDream(q), ask = !sos && !inDream && !!q && (isUnsure(q) || maybeMeet(q) || !calc.now!.calm(q));
     setHelp(sos);
     setDream(inDream ? q : '');
     setWhich(ask ? 'any' : '');
+    keepShown(sos || ask ? q : '');
     if (sos || inDream || ask) {
       ok();
       setRan(f);
@@ -135,7 +138,7 @@ export default function XiaoliurenTool() {
         runLabel="起一课"
         onRun={() => run()}
         stale={!!ran && !friend && (ran.q !== form.q || !sameHour(ran, form))}
-        write={<><label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input ref={box0} type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>{locked && form.q?.trim() && form.q !== ran?.q && (helpKind(form.q) ? <CrisisHelp kind={helpKind(form.q)!} /> : form.q.trim().length > 3 && (isUnsure(form.q) || !calc.now?.everyday(form.q)) && <Phones />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>}
+        write={<><label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input ref={box0} type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value })} /></label>{locked && form.q?.trim() && form.q !== ran?.q && (helpKind(form.q) ? <CrisisHelp kind={helpKind(form.q)!} /> : form.q.trim().length > 3 && (isUnsure(form.q) || !calc.now?.calm(form.q)) && <Phones />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>}
       >
         <div className="dj-2col pro-wide">
         <Bad at={at('date')}><label>日期（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => setForm({ ...form, date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>

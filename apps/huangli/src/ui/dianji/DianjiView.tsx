@@ -13,6 +13,7 @@ export { TOOLS, TOOL_GROUPS, TOOL_TOP };
 import { tidy,  tidyUser, squeeze,  Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { useEffect, useState } from 'react';
+import { HelpLine } from '../CrisisHelp';
 import { aboutShort, guideLinks,  ORIGINAL_BOOKS,  freeTag,  TRIAL_TOOLS,  recentTools,  type DianjiBook,  type DianjiIndex } from '../../domain/dianji';
 import { looksMember,  type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiIndex, forgetDianji } from '../../services/knowledge';
@@ -106,6 +107,7 @@ function Home({ ctx }: { ctx: Ctx }) {
   const lixue = idx && lixueNote(idx);
   const guides = guideLinks(idx);
   const [guide, setGuide] = useState<string | null>(null);
+  useEffect(() => { void DianjiBook.preload(); }, []); // 断了网，从这一页点检索也打得开（mang4）
   const [deepOpen, setDeepOpen] = useState(() => opened().includes('deep'));
   const [only, setOnly] = useState(() => opened().includes('orig')); // 第十一轮 r26-5：只看有原文的
   const fields = only ? (idx?.fields ?? []).map((f) => ({ ...f, books: f.books.filter((b) => ORIGINAL_BOOKS[b.id]) })).filter((f) => f.books.length) : idx?.fields ?? [];
@@ -207,7 +209,8 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
   const q = new URLSearchParams(query);
   const ctx: Ctx = { ent: entitlement, retry: onRetryEntitlement, index, indexError, retryIndex, from };
   const sub = path.replace(/^\/dianji\/?/, '');
-  if (sub === 'book' || sub === 'search' || sub === 'jie') return <DianjiBook sub={sub} ctx={ctx} q={q} />;
+  if (sub === 'search') return <Search ctx={ctx} q={q} />;
+  if (sub === 'book' || sub === 'jie') return <DianjiBook sub={sub} ctx={ctx} q={q} />;
   if (sub.startsWith('tool/')) return <ToolPage key={sub} ctx={ctx} id={sub.slice(5)} />;
   // 推算频道（#/tuisuan、#/tuisuan/<工具>）：与典籍共用会员门与工具页
   // 第六轮 I-36：#/tuisuan/（带斜杠）也是推算首页
@@ -217,6 +220,11 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
   return <Home ctx={ctx} />;
 }
 
+/** 检索页那一包没取到（断网、太慢）：还没法看写的是什么，电话先摆着（mang4）。 */
+function Search({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
+  const { Component, error } = DianjiBook.useChunk();
+  return Component ? <Component sub="search" ctx={ctx} q={q} /> : <>{error ?? <p className="alm-state" role="status">正在打开…</p>}<HelpLine loud={!!error} /></>;
+}
 /** 书页、节日原话那两包：测试里一画就要有。 */
 export const readyBook = () => Promise.all([DianjiBook.preload(), JieToday.preload()]);
 /** 推算首页每项的小标签：和工具页里的试用说明同一处出（domain/dianji.ts）。 */
