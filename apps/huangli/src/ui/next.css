@@ -154,6 +154,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .app .guonian > p > .dj-inline { white-space: normal; text-align: start; }
 .home-form.is-bare { padding: 0; background: none; }
 .home-acts.is-five { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4em, 1fr)); font-size: var(--fs-md); } /* 一样宽，末了不落单一颗 */
+.home-acts.is-three { grid-template-columns: repeat(3, 1fr); } /* 九种排三排：一排五颗时「拜的神」顶着格子边，一排四颗末了落单（r08j-P1） */
 .home-acts.is-five > small { grid-column: 1 / -1; }
 .app .home-acts.is-five button { padding-inline: 2px; }
 

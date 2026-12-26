@@ -59,14 +59,17 @@ export const meetTa = (): Ta | null => { const t = closeTa(); return t && farEld
 export const nextWd = (from: string, wd: number): string => plus(from, ((wd - dayNo(from) - 4) % 7 + 7) % 7);
 /** 说好每周几打的，别的日子不提；除夕到初三照说（08i-2）。 */
 export const notCallDay = (t: Ta, day: string): boolean => t.wd !== undefined && farElder(t) && nextWd(day, t.wd) !== day && !yearEnd('', day);
-const ASK_HOME = ['问问晚饭吃了什么', '说说你这几天忙什么', '问问家里天气怎么样', '问问这几天睡得好不好', '问问家里有什么新鲜事', '拍张今天吃的发过去', '多听几句，不急着挂'];
+/** 人回家住着的那些周几：人就在跟前，不打电话（r08j-2）。去、回那两天也算。 */
+export const homeWeeks = (today: string, wd: number): string[] => [...new Set(awayDays(comingDates('').filter((x) => answerOf(x) !== 'moved'), true).flatMap(([a, b]) => { const out: string[] = []; for (let d = nextWd(a, wd); d <= b; d = plus(d, 7)) if (d >= today) out.push(d); return out; }))].sort();
+const ASK_HOME = ['问问晚饭吃了什么', '问问最近忙什么，也说说你的', '问问家里天气怎么样', '问问这几天睡得好不好', '问问家里有什么新鲜事', '问问这周吃了什么好的', '问问有什么要你帮着办的'];
 /** 给国内那位打电话：say 哪天、两边几点；more 打通了说什么；words 发过去约钟点的一句，写国内的钟点。slow：那天和人缓一缓。after：那天这边已经过了几点，还没到的给 -1。 */
 export function callElder(name: string, day: string, when: string, slow: boolean, after = -1): { say: string; more: string; words: string } {
-  const now = talkAt(day, after), at = now ?? (after >= 0 ? talkAt(plus(day, 1)) : undefined);
-  const next = lunarMd(plus(day, 1)), eve = next.m === 1 && next.d === 1, you = /[爸妈爹娘]/.test(name) ? '你' : '您', ask = ASK_HOME[dayNo(day) % ASK_HOME.length];
+  const now = talkAt(day, after - 0.01) /* 正在约好的那个钟头里也算，不叫人再等一个钟头（r08j-1） */, at = now ?? (after >= 0 ? talkAt(plus(day, 1)) : undefined);
+  const next = lunarMd(plus(day, 1)), eve = next.m === 1 && next.d === 1, you = /[爸妈爹娘]/.test(name) ? '你' : '您', ask = ASK_HOME[(dayNo(day) + Math.floor(dayNo(day) / 7)) % ASK_HOME.length] /* 每周同一天打的，也一周换一句（r08j-4） */;
+  const on = !!now && Math.floor(now.at) === after, hour = on ? now.say.replace(/^[^，]*/, now.there === '晚上 9 点' ? '现在打还来得及' : '现在打正好') : now?.say;
   return {
-    say: eve && eveHome(day) ? `${when}除夕，给${name}打电话：${eveHome(day)}` : now ? `${when}给${name}打电话${yearEnd('', day) || slow ? '' : `，${ask}` /* 天天一字不差，看三天就当没看见（08i-2） */}：${now.say}` : at ? `${after >= 21 ? '今天不早了' : '那边已经晚了'}，明天给${name}打：${at.say}` : `${when}给${name}打个电话，说说话`,
-    more: yearEnd('', day) ? mournYear(day) ? '问问家里都好不好' : '拜个年，问问年夜饭吃了什么' : slow ? '话说软一点，要紧事隔天再商量' : now ? '' : ask,
+    say: eve && eveHome(day) ? `${when}除夕，给${name}打电话：${eveHome(day)}` : now ? `${when}给${name}打电话${yearEnd('', day) ? '' : `，${ask}` /* 天天一字不差，看三天就当没看见（08i-2） */}：${hour}` : at ? `${after >= 21 ? '今天不早了' : '那边已经晚了'}，明天给${name}打：${at.say}` : `${when}给${name}打个电话，说说话`,
+    more: yearEnd('', day) ? mournYear(day) ? '问问家里都好不好' : '拜个年，问问年夜饭吃了什么' : [now ? '' : ask, slow && '话说软一点，要紧事隔天再商量'].filter(Boolean).join('。'),
     words: eve ? `除夕给${you}打电话，家里几点开饭？` : `${weekOf(at?.date ?? day)}${at?.there ?? '晚上'}有空吗？给${you}打个电话。`,
   };
 }

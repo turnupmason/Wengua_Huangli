@@ -9,7 +9,7 @@ import { birthLine } from '../domain/callHome';
 import { leftSay } from '../domain/countdown';
 import { errandOf, overAt } from '../domain/errand';
 import { dayOf } from '../domain/familyDays';
-import { LITTLE, type Step } from '../domain/homeSay';
+import { HOMING, LITTLE, type Step } from '../domain/homeSay';
 import { nextSpring, yearEnd } from '../domain/nearBest';
 import { hushed, hushLeft, isSecret, setHushed } from '../domain/secret';
 import { DRIVE_EVT, driveDay, readDrive } from './drive';
@@ -276,6 +276,16 @@ export const nextSay = (x: { name: string; date: string; event?: EventId }) => i
 
 /** 考完两个星期以上、哪天出一直没记的：不再问「成绩哪天出」，问出了没有（r06h）。清过资料、从日历点回来的也一样。 */
 export const isScoreDue = (x: { name: string; date: string; event?: string }, today: string): boolean => x.event === 'kaoshi' && !SCHOOL.test(x.name) && daysTo(today, x.date) >= 14 && !waiting(x, today) && !moreAfter(x as Coming) && (examRun(x.name).length ? nextDays(x.name, 'kaoshi', today).length > 0 : !(readKept().next ?? []).some((k) => RESULT.test(k.name) && k.date >= x.date)) && readAsk()[dayKey(x)] !== 'x';
+/** 面试、考公、考证没有「哪天回家、开学」这两样，接成绩和下一场。 */
+export const NO_TERM = /面试|见工|考公|公务员|教资|证|驾|科目|雅思|托福|资格|职称/;
+/** 考完放假回家的那场考试：到家以后接着问哪天开学。 */
+export const termOf = (x: { name: string; date: string; event?: string }): Coming | undefined => (x.event === 'chuxing' && HOMING.test(x.name) ? comingDates('').find((y) => y.event === 'kaoshi' && y.date <= x.date && daysTo(x.date, y.date) <= 60 && !NO_TERM.test(y.name)) : undefined);
+/** 到家那张问过「开学哪天」，没填、也没点「不用」的，留到第二天（06j-3）。头一回问是哪天，记在「开学|回家|那天」。 */
+export const termKey = (x: { name: string; date: string }) => `开学|${dayKey(x)}`;
+const termAsk = (today: string): Coming[] => (readAsk()['考完开学'] === 'x' || (readKept().next ?? []).some((k) => k.name === '开学' && k.date >= today) ? [] : comingDates('').filter((x) => ((d) => !!d && daysTo(today, d) <= 1)(readAsk()[termKey(x)]) && !!termOf(x)));
+/** 点了「出了」那天（06j-2）：一个月里从日历再点进来，后面还有面试的那一行还在。 */
+export const outKey = (x: { name: string; date: string }) => `出了|${dayKey(x)}`;
+export const isOut = (x: { name: string; date: string }, today: string): boolean => ((d) => !!d && daysTo(today, d) <= 30)(readAsk()[outKey(x)]);
 /** 问话那一行，首页倒数和选日子同一句。 */
 export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: isSecret(x.name, x.event) ? '那件事，办得怎么样？' /* 和提醒一样不写名字（N23g-1） */ : askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : dayOf(x.date, today), x.sang, x.event), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
 /** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
@@ -359,6 +369,7 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
     .map((x): LineItem => ({ key: `debt|${x.date}`, name: `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日你记下的事，办了没有？`, date: x.date, sang: false, hash: '#/wode', ask: 'debt', of: x.name })));
   const after = comingDates('').filter((x) => x.date <= today && (daysTo(today, x.date) <= ASK_DAYS || ((a) => a?.startsWith('wait|') && a.slice(5) <= today && daysTo(today, a.slice(5)) <= ASK_DAYS)(readAsk()[dayKey(x)])) && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
+  asked.push(...termAsk(today).map((x): LineItem => ({ key: `term|${x.key}`, name: '开学哪天？', date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
   asked.push(...soon.filter((x) => x.ask).map(({ show: _, ...x }): LineItem => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: false })));
   // 连着考几天的同一场，写成一条（r06h-2：「还有 3 天」「还有 4 天」一样的单子列两遍）
   const open = openDates(today), runOn = (x: Coming): Coming[] => { const y = x.event === 'kaoshi' && !/面试|见工/.test(x.name) && open.find((v) => v.event === x.event && v.name === x.name && v.date === shift(x.date, 1)); return y ? [x, ...runOn(y)] : [x]; };
