@@ -35,6 +35,8 @@ final class TapWalk: XCTestCase {
         if Self.inApp {
             app.terminate()
             app.launchEnvironment["HUANGLI_JS"] = "if(!sessionStorage.tap){sessionStorage.tap=1;localStorage.clear();const x=\(json);for(const k in x.ls)localStorage.setItem(k,x.ls[k]);location.hash=x.to}"
+                // 记下手指点下去以后页面收到了什么，松手三秒后才写进页面（先写会搅动这一下）：点了没反应时看卡在哪一步
+                + "{const L=[],n=(e)=>L.push(e.type+(e.type==='click'?'「'+(e.target.textContent||'').slice(0,8)+'」':''));for(const k of ['touchstart','touchend','touchcancel','click'])addEventListener(k,n,true);addEventListener('touchend',()=>setTimeout(()=>{let p=document.getElementById('tap-log');if(!p){p=document.createElement('p');p.id='tap-log';p.style.cssText='position:fixed;left:0;top:0;font-size:1px;opacity:.02;pointer-events:none';document.body.append(p)}p.textContent='点记 '+L.join(' ')},3000),true);addEventListener('DOMContentLoaded',()=>{const q=window.print;window.print=function(){L.push('print');q.call(window)}})}"
                 + (free ? "{const f=window.fetch.bind(window);window.fetch=(u,o)=>f(typeof u==='string'?u.replace(':5198',':5199'):u,o)}" : "")
             app.launch()
         } else {
@@ -337,6 +339,7 @@ final class TapWalk: XCTestCase {
             sleep(3)
             guard tap(step, "打印或保存", .button, then: 6) else { continue }
             allow(step)
+            if !paperRow.waitForExistence(timeout: 6) { shot("\(step)-第一下没弹"); note("\(step)-第一下没弹-点记", find("点记", .any, 2)?.label ?? "没有"); tap(step, "打印或保存", .button, then: 6); allow(step) } // 12-26 三十几下里一下：按钮按下去了，预览没出来
             let want = kind == "master" ? nil : red && name == "装修入伙" ? 2 : 1
             if name == "婚嫁" { shot("\(step)-默认的纸") }
             for paper in ["Letter", "A4"] {
