@@ -23,7 +23,7 @@ C.家用入宅 = { ...C.入宅, id: '20261224-0008', home: true, office: '', mas
 const at = (c, more = '') => ({ hash: `#/pro?c=${c.id}${more}`, ls: { 'huangli.pro.v1': [c] } });
 const item = (page, name) => page.locator('section.pro-card').filter({ has: page.getByRole('heading', { name }) });
 /** 免费版挑不了日子、比不了、定不了稿：走到会员那张卡就算到了（（本来如此）收尾的，走查不算 ✗）。 */
-const freeWall = async (page, what) => { if (/开通会员/.test(await page.locator('.pro-page').innerText())) throw new Error(`免费版${what}（本来如此）`); };
+const freeWall = async (page, what) => { if (/开通会员|免费试 \d+ 天/.test(await page.locator('.pro-page').innerText())) throw new Error(`免费版${what}（本来如此）`); };
 /** 两日比较：某一项里点头两天的「比较」。 */
 const compare = (name, nav) => async (page, { settle }) => {
   if (nav) { await page.getByRole('navigation', { name: '装修工序' }).getByRole('button', { name }).click(); await settle(page); }
@@ -56,6 +56,7 @@ const wrongOrder = async (page, x) => {
   await x.settle(page);
   const say = await page.locator('#pro-review').innerText();
   if (!/请再核对/.test(say)) throw new Error('排反了没提醒');
+  if (!(await page.getByRole('button', { name: '定稿', exact: true }).count())) await freeWall(page, '定不了稿');
   if (!(await page.getByRole('button', { name: '定稿', exact: true }).isDisabled())) throw new Error('排反了、没勾已核对也能定稿');
   await final(page, x);
 };
