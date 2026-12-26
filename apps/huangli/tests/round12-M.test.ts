@@ -160,7 +160,7 @@ describe('小组件', () => {
     addPicked('libei', '2027-02-23');
     const w = JSON.parse(widgetJson([x], TODAY, [{ title: '爷爷的忌日', date: '2027-01-01' }], () => '胎神在厨房：别打孔、别搬重物'));
     expect(w.picks.map((p: { name: string }) => p.name)).toEqual(['爷爷的忌日', '立碑']);
-    expect(w.days[0].yi).toEqual([x.p.s]);
+    expect(w.days[0].yi).toEqual([x.p.t.replace(/^适合/, '')]); // 大字说胎神，宜那行写单看能懂的短句（39j-3）
     expect([w.days[0].t, w.days[0].ji[0]]).toEqual(['胎神在厨房', '动厨房（胎神）']);
     expect(JSON.parse(widgetJson([x], TODAY)).days[0].t).toBe(x.t);
   });

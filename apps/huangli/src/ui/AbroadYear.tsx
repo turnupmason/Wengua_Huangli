@@ -55,7 +55,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
   return (
     <section ref={box} className="home-days is-card abroad">
       <h2>{tidy(`${HEAD(solo)}，${early || !big || now.on > today ? '一周' : spanSay(y, at, today)}做一件`)}</h2>
-      {early && <p role="status" className="abroad-did"><span>{tidy(`${last && last !== now ? '记下了' : `${spanSay(y, at, today)}的做好了`}：${(last ?? now).title}。`)}</span><button type="button" data-undo="" className="dj-inline" onClick={() => undo(last ?? now)}>撤回</button></p>}
+      {early && <p role="status" className="abroad-did"><span>{tidy(`${last && last !== now ? '记下了' : `${spanSay(y, at, today)}的做好了`}：${(last ?? now).title}。`)}</span>{!(last ?? now).auto && <button type="button" data-undo="" className="dj-inline" onClick={() => undo(last ?? now)}>撤回</button>}</p>}
       {big ? <div key={big.key} className="abroad-now">
         {(early || now.on > today) && <p><small>{tidy(`${early ? '下一件，' : ''}${spanSay(y, items.indexOf(big), today)}`)}</small></p>}
         <h3>{tidyWords(big.title)}</h3>
@@ -73,7 +73,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
       </div>}
       {before.length > 0 && <><h4 aria-level={3}>{tidy('前面的，来得及就补上')}</h4>{rows(before)}</>}
       {after.length > 0 && <><h4 aria-level={3}>{tidy(far ? '整张单子' : items[at + 1]?.on >= y.items.find((i) => i.key === '小年')!.on ? '往后几件' : '往后每周一件')}</h4>{rows(after)}</>}
-      {did.length > 0 && <Fold label={`做好的 ${did.length} 件`}><ul className="home-rows abroad-done">{did.map((i) => <li key={i.key}><s>{tidy(i.title)}</s><button type="button" onClick={() => undo(i)} aria-label={`撤回：${i.title}`}>撤回</button></li>)}</ul></Fold>}
+      {did.length > 0 && <Fold label={`做好的 ${did.length} 件`}><ul className="home-rows abroad-done">{did.map((i) => <li key={i.key}><s>{tidy(i.title)}</s>{!i.auto && <button type="button" onClick={() => undo(i)} aria-label={`撤回：${i.title}`}>撤回</button>}</li>)}</ul></Fold>}
       <div className="home-acts"><button type="button" onClick={() => void send()}>发给一起过年的人</button></div>
       {msg && <p role="status">{tidy(msg)}</p>}
       <p className="abroad-off"><button type="button" className="dj-inline" onClick={() => put('off', 'x')}>{solo ? '今年回家过，不用这张' : '今年回去过，不用这张'}</button></p>

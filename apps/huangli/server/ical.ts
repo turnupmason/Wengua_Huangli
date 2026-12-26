@@ -113,5 +113,6 @@ export function feedAnswer(path: string, params: URLSearchParams, now = new Date
   }
   // 只答今天前后各两天起的：这是给小组件的，不是批量导出
   if (!validDay(d) || tz === null || Math.abs(Date.parse(d) - now.getTime()) > 3 * 864e5) return bad;
-  return { status: 200, type: bad.type, body: JSON.stringify({ days: digestOf(d, DIGEST_DAYS, tz, leafFor) }) };
+  // App 里的小组件要存三个月（r31j-1）；只有 35、90 两种，别的数不认，免得同一天存出几十份
+  return { status: 200, type: bad.type, body: JSON.stringify({ days: digestOf(d, params.get('n') === '90' ? 90 : DIGEST_DAYS, tz, leafFor) }) };
 }

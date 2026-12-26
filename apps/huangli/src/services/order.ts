@@ -1,0 +1,58 @@
+/**
+ * 有先后的一串事（34j-1：开业定了 1月11日，装修还推 1月14日）：开店是签约、装修、开业，安家是买房、装修、搬家，结婚是订婚、过大礼、婚礼。
+ * 挑其中一件，只给前一件之后、后一件之前的。选日子、首页「接着看」、「我的」那家店都从这里问，各处同一个头尾。
+ */
+import { dayName, sameShop } from '../domain/countdown';
+import type { EventId } from '../domain/almanacShared';
+import { gap, plus } from '../domain/familyDays';
+import { fetchOften, type OftenItem } from './api';
+import { answerOf } from './answers';
+import { comingDates, dianOf as shopIn, type Coming } from './picked';
+import { renoEnd, renoShop } from './reno';
+
+type Thing = { name: string; event?: EventId };
+/** 在哪一串里、排第几。只写「签约」的不知道签的是什么，不算。 */
+const placeOf = ({ name: n, event: e }: Thing): [line: string, no: number][] =>
+  e === 'dinghun' ? [['婚', /^(订婚|定亲|文定|提亲)/.test(n) ? 1 : 2]]
+  : e === 'jiaqu' ? (n === '领证' ? [['证', 1]] : [['婚', 3], ['证', 2]])
+  : e === 'xiezhen' ? (/婚/.test(n) ? [['证', 1]] : [])
+  : e === 'qiyue' ? (!/签(约|合同|租约)$/.test(n) ? [] : shopIn(n) ? [['店', 1]] : /房|租/.test(n) ? [['家', 1]] : [])
+  : e === 'maifang' ? [['家', 1]] : e === 'dongtu' ? [['家', 2]] : e === 'shangliang' ? [['家', 3]]
+  : e === 'zhuangxiu' ? [shopIn(n) || renoShop(n) ? ['店', 2] : ['家', 4]]
+  : e === 'anmen' ? [shopIn(n) ? ['店', 3] : ['家', 5]] : e === 'anzao' ? [['家', 5]]
+  : e === 'kaiye' ? (/开工|收工|年后|复工/.test(n) ? [] : [['店', 4]])
+  : e === 'banjia' ? [['家', 6]] : e === 'yanke' && /暖房|乔迁/.test(n) ? [['家', 7]] : [];
+
+export interface Order { /** 前一件，和从哪天起能办 */ lo?: { x: Coming; from: string }; /** 后一件，和最晚哪天 */ hi?: { x: Coming; to: string } }
+export function orderOf(event: EventId, word: string, shop: string, today: string): Order {
+  const me: Thing = { event, name: shop ? `${shop}${dayName(event, word)}` : word || dayName(event, '') }, out: Order = {};
+  for (const [line, no] of placeOf(me)) {
+    const xs = comingDates(plus(today, -200)).flatMap((x) => (x.guest || !x.event || answerOf(x) === 'moved' ? [] : placeOf(x).filter(([l]) => l === line).map(([, n]) => ({ x, n })))).filter(({ x }) => sameShop(me.name, x.name));
+    if (!shopIn(me.name) && new Set(xs.map(({ x }) => shopIn(x.name)).filter(Boolean)).size > 1) continue; // 几家店都在办，没说是哪家
+    for (const { x, n } of xs) {
+      // 装修是一段日子：开业、搬家等它弄完，装门、安灶在当中
+      const from = x.event === 'zhuangxiu' && /^(kaiye|banjia)$/.test(event) ? renoEnd(x) : plus(x.date, 1), to = no === 5 && line === '家' ? x.date : plus(x.date, -1); // 安灶、装门多有搬进去当天办的
+      if (n < no && from > today && from > (out.lo?.from ?? '')) out.lo = { x, from };
+      if (n > no && x.date >= today && !answerOf(x) && to < (out.hi?.to ?? '9')) out.hi = { x, to };
+    }
+  }
+  return out;
+}
+/** 「旺角店开业」在这家店里只叫「开业」。 */
+export const inShop = (name: string): string => name.slice(shopIn(name).length);
+/** 夹在中间的不到三星期，数一数还剩哪几天能办（凶的、没有钟点的不算）；太长的不数，给空。 */
+export async function leftDaysIn(from: string, to: string, item: OftenItem, ok: (d: string) => boolean): Promise<string[] | null> {
+  const n = gap(to, from) + 1;
+  if (n > 24) return null;
+  const parts = await Promise.all(Array.from({ length: Math.ceil(Math.max(0, n) / 8) }, (_, i) => fetchOften(plus(from, i * 8), Math.min(8, n - i * 8), [item])));
+  return parts.flatMap((x) => x.days).filter((d) => !/凶/.test(d.tiers[0]!.tier) && !d.tiers[0]!.none && ok(d.date)).map((d) => d.date);
+}
+const day = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+/** 选日子页上那一句：前后各是哪天，中间只剩一两天的只写到「只有」，一天也没有的说改哪件。days 没数的（还在问、太长）不说几天。 */
+export function orderSay({ lo, hi }: Order, days?: string[] | null): string {
+  if (!hi) return lo ? (lo.x.event === 'zhuangxiu' && lo.from > plus(lo.x.date, 1) ? `${inShop(lo.x.name)} ${day(lo.x.date)}开工，从弄完的 ${day(lo.from)}列起。` : `${inShop(lo.x.name)}定在 ${day(lo.x.date)}，从 ${day(lo.from)}列起。`) : '';
+  const at = `${day(hi.x.date)}${inShop(hi.x.name)}`;
+  if (days && !days.length) return `${at}，那以前没有能办的日子了。`;
+  if (days && days.length < 4) return `${at}前只有 `; // 哪几天接在后面，点得开
+  return lo ? `${inShop(lo.x.name)} ${day(lo.x.date)}、${inShop(hi.x.name)} ${day(hi.x.date)}都定了，这里只给中间的。` : `${inShop(hi.x.name)}定在 ${day(hi.x.date)}，这里只给那以前的。`;
+}

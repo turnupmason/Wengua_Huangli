@@ -245,6 +245,12 @@ export function jieNext(today: string): [k: string, n: number] {
   for (let n = 0; n <= 10; n++) { const k = jieOf(plus(today, n)); if (k && (!n || NONG[k])) return [k, n]; }
   for (let n = 0; ; n++) { const k = jieOf(plus(today, n)); if (k) return [k, n]; }
 }
+/** 典籍首页头一条：往后十天里的节都给（尾牙还有 2 天、小年还有 9 天，r28j-6）；一个都没有的，给离得最近的那个。 */
+export function jieNexts(today: string): [k: string, n: number][] {
+  const xs: [string, number][] = [];
+  for (let n = 0; n <= 10; n++) for (const k of jiesOf(plus(today, n))) if (JIE[k] && !xs.some(([x]) => x === k)) xs.push([k, n]);
+  return xs.length ? xs : [jieNext(today)];
+}
 /** 首页「当天和前两天」那句：换下平常的七十二候。 */
 export const jieWu = (date: string): { say: string; k: string } | undefined => {
   const k = jieSoon(date);

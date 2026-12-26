@@ -71,7 +71,7 @@ export function leafTags(f0: { huangHei: string; jianchu: string; yi?: string[];
   // 30 天验收 L02-9：黑道又没有宜办的，合成一枚，只留一个结论（原来「黑道日：不太吉利」旁边挂「建日：万事起头」）
   if (f.huangHei === '黑道' && f.yi && !f.yi.length) return [{ text: `黑道日、${f.jianchu}日：大事另挑`, good: null }];
   // fix16 A06（x11、x14、x16）：「黑道日，但对下面几件事不碍事」和「危日 · 凡事小心」并排读成一句、一个说不碍一个说小心：危日、闭日合成一块说清；和没有宜的那种同一句，一行放得下（r26h）
-  if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日：大事另挑`, good: null }];
+  if (but === '黑道日，宜的几件照办' && (f.jianchu === '危' || f.jianchu === '闭')) return [{ text: `黑道日、${f.jianchu}日${f.yi!.some((x) => /^(签约|搬家|开业|订婚)/.test(x)) ? '' /* 下一句就说签约可以（r31j-2） */ : '：大事另挑'}`, good: null }];
   // 第八轮 D9（x16）：黑道日宜的几件照办，和建除那一枚合成一枚，不再两枚标签各说各的
   if (but === '黑道日，宜的几件照办') return [{ text: `黑道日、${f.jianchu}日：宜的几件照办`, good: null }];
   if (but === '逢破日') return [{ text: '逢破日：大事不宜', good: false }]; // 原来「逢破日」「破日：大事不宜」两枚挨着说同一件事

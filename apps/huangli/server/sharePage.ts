@@ -111,7 +111,7 @@ h1{font-size:15px;font-weight:400;color:var(--mo-2)}
 .top{background:var(--ji);border-color:var(--ji);color:var(--card)}.worst{background:var(--xiong);border-color:var(--xiong);color:var(--card)}
 .btn{display:block;padding:13px 16px;border-radius:10px;background:var(--zhu);color:var(--on);font-size:17px;line-height:1.5;font-weight:600;text-align:center;text-decoration:none}
 .card p:last-child a{display:inline-block;padding:10px 0}
-.w,.nw{white-space:nowrap}.pq-r{margin-inline-end:-.5em}:lang(zh-Hant) .pq-m{margin-inline-end:-.25em}.pq-l{margin-inline-start:-.5em}.zh{padding-inline-start:.5em}.zh::before{content:'\\200B'}`;
+.w,.nw{white-space:nowrap}.pq-r{letter-spacing:-.5em}:lang(zh-Hant) .pq-m{letter-spacing:-.25em}.pq-l{margin-inline-start:-.5em}.zh{padding-inline-start:.5em}.zh::before{content:'\\200B'}`;
 function landing(title: string, desc: string, own: string, path: string, hant: boolean, image: string, body: string): string {
   return `<!doctype html>
 <html lang="${hant ? 'zh-Hant' : 'zh-CN'}">

@@ -39,6 +39,9 @@ export const NIANG = /^初[二三]回娘家$/;
 export const niangName = (word: string, md: { m: number; d: number }): string => (/回娘家|回外家/.test(word) && md.m === 1 && (md.d === 2 || md.d === 3) ? `初${'二三'[md.d - 2]}回娘家` : '');
 /** name：他选的叫法，考试和面试各说各的（N01-21）。 */
 export const goAnyway = (ev?: string, tier = '', name = '') => (({ kaoshi: /面试|见工/.test(name) ? '面试的日子是定的，照常去' : name && name !== '考试面试' ? '考试的日子是定的，照常去考' : '考试、面试的日子是定的，照常去考', qiuyi: '看病、手术听医院安排，照常去', susong: byCourt(ev, name) ? `${name}的日子是定的，照定好的时间去` : '', shangren: '公司定的日子，照常去报到', chuxing: NIANG.test(name) ? '老习俗就是这天回娘家，照常回' : /吉/.test(tier) ? `${tier}，放心出门` /* 好日子不拿安慰的话说（N02-10） */ : `${/凶/.test(tier) ? '这天不算好，' : tier === '平' ? `${FLAT}，` : ''}行程定了的，照常走` } as Record<string, string>)[ev ?? ''] ?? '');
+/** 从手机日历点回来的那天是他自己定下的：照常开、照常搬，不是谁都「照常去」（34j-6）。 */
+const STILL: Partial<Record<string, string>> = { kaiye: '开', banjia: '搬', zhuangxiu: '动工', dongtu: '动工', shangliang: '上梁', titou: '剪', kaoshi: '去', shangren: '去', qiuyi: '去', chuxing: '去', yanke: '去', diaoyu: '去', susong: '去' };
+export const stillGo = (ev: string, name: string): string => `照常${/收工|放假/.test(name) ? '收工' : /签/.test(name) ? '签' : /[提买].*车/.test(name) ? '去' : STILL[ev] ?? '办'}`;
 /** 出行是「平」的那天，几处同一句（decisive.ts flatGo）。 */
 export const FLAT = '没有大好，也没有大忌';
 /** 日子是别人定的：等级不当面说，收进「还能挑日子的点这里」（N01-2、L01-A）。 */

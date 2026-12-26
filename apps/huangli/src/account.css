@@ -7,7 +7,7 @@ a.app-acct { text-decoration: none; }
 /* 「我的」没登录时和旁边「设置」一样素，红底只留给要办的那一步 */
 .app .app-acct:not(.is-in) { border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font-weight: 400; }
 .app .app-acct[aria-current] { color: var(--mo); font-weight: 600; background: var(--rule); }
-.app .app-back { margin: -8px 0 -10px; }
+.app .app-back { max-width: 680px; margin: -8px auto -10px; } /* 和下面的标题、卡片同一条左边线（34j-P3） */
 .app .app-back a { display: inline-block; min-height: 44px; padding-right: 12px; color: var(--mo-2); font: var(--fs-md) / 44px var(--sn); text-decoration: none; }
 .app-acct:disabled { opacity: 0.5; cursor: default; }
 .app-acct.is-in { padding: 0 12px 0 4px; background: none; border: 1px solid var(--rule-2); color: var(--mo-2); font-weight: 400; }

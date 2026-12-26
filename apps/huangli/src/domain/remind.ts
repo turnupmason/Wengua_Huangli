@@ -12,7 +12,7 @@ import { dayOf, offNewYear } from './familyDays';
 import { caiFang } from './ganzhi';
 import { bigLeft, nice, onDay, type DigestDay } from './digest';
 import { crossHours, dayGood, hourLead, nightHours, openHours } from './goodHours';
-import { bigOff, nianOf, noBig, talkOf, type Talk } from './talk';
+import { bigOff, howOff, nianOf, noBig, talkOf, type Talk } from './talk';
 import { whyAsk } from './whyAsk';
 
 /** daily：每天早上几点（HH:MM），没有就是不要。gods：要提醒的神诞（SHEN 的名字）。birth：家里的日子（生日、忌日、周年；原来只有农历生日，名字不改，旧设置照认）。fest：应景的日子。 */
@@ -24,9 +24,9 @@ import { whyAsk } from './whyAsk';
  * 说法在 talk.ts bigOff 一处轮，不说「凶」（D-0038）。say：前面那句，已经说到大事的不说两遍，只补能办的。
  */
 export const bigSay = (x: Pick<DigestDay, 'd' | 'yi' | 'bad' | 'ok'>, say: string): string => {
-  const left = bigLeft(x), can = left?.length ? `${left.slice(0, 2).join('、')}还能办。` : '';
-  if (/大事|另挑|换一天|往后放/.test(say)) return can && /大事/.test(say) && !/冲/.test(say) ? `不过${can}` : '';
-  return left ? `${bigOff(x.d, !!can)}${can ? `，${can}` : '。'}` : '';
+  const left = bigLeft(x), can = left?.length ? left.slice(0, 2).join('、') : '';
+  if (/大事|另挑|换一天|往后放/.test(say)) return can && /大事/.test(say) && !/冲/.test(say) ? `不过${can}还能办。` : '';
+  return left ? `${can ? `${can}可以，别的大事${howOff(x.d)}` : bigOff(x.d)}。` : ''; // 和首页首句一个次序：先说能办的（r31j-2）
 };
 /**
  * 通知里「大事换一天」那半句任七天最多两回（D-0047 第 155 条：17 天说了 15 天，天天泼冷水）：冲他的那天在头一句里，照说；
@@ -92,7 +92,7 @@ export const MAX_NOTICES = 60;
  * picked 的 week、eve：前 7 天、前一晚要备的事；hour：最好的一段钟点（空的＝这件事不挑钟点，没有＝没去问），chong：冲到家里谁，都是不带句号的一句。more：办完以后、下一件、应景（services/homePlan.ts）。
  */
 /** far：要早办的几件，提前 FAR_DAYS 天说一次；still：做七这类只记日子的、理发这类小事，不用提前 7 天说；set：哪天定下的，定下当天不催（N14-4）。 */
-export interface PickedDay { /** 按他家算这天是凶（services/picked.ts badPicks）：不说「顺顺利利」；ask：问换不换，点开去哪 */ bad?: { ask?: string }; /** 只是记着哪天的（出成绩、发工资、付款）：提前几天、说哪句（after.ts memoOf） */ memo?: Memo; /** 屏上怎么叫：给宝宝办周岁请客的，和周岁那天分开（N19-4） */ show?: string; /** 不想让旁人看见的（domain/secret.ts）；own：自己勾的「不写是什么事」，开了「写明」也照样不写 */ hide?: true | 'own'; name: string; event?: string; date: string; hash: string; sang?: boolean; still?: boolean; small?: boolean; set?: string; /** 三个月以前就要办的：定下三天后说，还远的每两个月再说一次（N04-1）；d90：提前三个月 */ now?: string[]; d90?: string[]; far?: string[]; d14?: string[]; week?: string[]; eve?: string[]; hour?: string; chong?: string; /** 自己填的几点走（N12-6） */ go?: string; /** 常跑车的出车日：避开几点那一句（N12-2、r03h-2），只当天早上说 */ drive?: string }
+export interface PickedDay { /** 上回记的那句（钓鱼：在哪、几斤），前一晚带出来；自己勾了不写是什么事的不带 */ last?: string; /** 按他家算这天是凶（services/picked.ts badPicks）：不说「顺顺利利」；ask：问换不换，点开去哪 */ bad?: { ask?: string }; /** 只是记着哪天的（出成绩、发工资、付款）：提前几天、说哪句（after.ts memoOf） */ memo?: Memo; /** 屏上怎么叫：给宝宝办周岁请客的，和周岁那天分开（N19-4） */ show?: string; /** 不想让旁人看见的（domain/secret.ts）；own：自己勾的「不写是什么事」，开了「写明」也照样不写 */ hide?: true | 'own'; name: string; event?: string; date: string; hash: string; sang?: boolean; still?: boolean; small?: boolean; set?: string; /** 三个月以前就要办的：定下三天后说，还远的每两个月再说一次（N04-1）；d90：提前三个月 */ now?: string[]; d90?: string[]; far?: string[]; d14?: string[]; week?: string[]; eve?: string[]; hour?: string; chong?: string; /** 自己填的几点走（N12-6） */ go?: string; /** 常跑车的出车日：避开几点那一句（N12-2、r03h-2），只当天早上说 */ drive?: string }
 /** 几点以后响的算晚上，说的是明天（D-0042 第六条）。 */
 /** 和 TA 合适见的日子怎么说：加 TA 的那页、提醒页同一句（35h-3）；真的不超三回见 domain/duo.ts duoNotes。 */
 export const TA_RING = '合适的前一晚说一声，一周最多三回。';
@@ -200,7 +200,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     }
     if (p.drive === undefined) bigDay.add(p.date);
     // 挑好的钟点几点开始；当天那条赶在它前一小时，最早 6 点，比这还早的前一晚就说（03-H：06:30 才说 5–7 点）
-    const from = p.go ? Number(p.go.slice(0, 2)) : Number(/(\d+)–\d+ 点/.exec(p.hour ?? '')?.[1] ?? 24);
+    const from = p.go ? Number(p.go.slice(0, 2)) : Number(/^避开/.test(p.hour ?? '') ? 24 /* 那是要避的，不是挑的（32j-1） */ : /(\d+)–\d+ 点/.exec(p.hour ?? '')?.[1] ?? 24);
     const dayAt = /天没亮/.test(p.hour ?? '') && !p.go ? morning /* 几点走没说的，不拿 5–7 点把人叫醒（r25-A2） */ : p.go ? ringAt(p.go, night ? undefined : r.daily) : atDesk(p.name, p.event) ? morning /* 人家八九点才上班（D-0047 第 131 条） */ : [morning, `${String(Math.max(6, from - 1)).padStart(2, '0')}:00`].sort()[0];
     if (p.drive !== undefined) continue; // 出车的在下面说
     const cai = /收账|要账|买彩票/.test(p.name) ? `财神在${caiFang(p.date)}。` : ''; // p04d-2
@@ -234,7 +234,7 @@ export function notices(r: RemindSet, now: string, src: { days: DigestDay[]; pic
     }
     const small = !!p.small, e = errandOf(p.name, p.event);
     // 没有单子的说这件事今晚能动手做的那句；都勾好了的不再叫他备（errand.ts）
-    put(0, { at: `${plus(p.date, -1)}T20:00`, title: leftSay(shown(p.name), 1), body: `${swap}${best}${todo(p.eve) || (p.eve ? '单子都勾好了，早点休息。' : `${e.eve}。`)}`, hash, small });
+    put(0, { at: `${plus(p.date, -1)}T20:00`, title: leftSay(shown(p.name), 1), body: `${swap}${best}${p.last && !dark(p) ? `上回：${p.last}。` : ''}${todo(p.eve) || (p.eve ? '单子都勾好了，早点休息。' : `${e.eve}。`)}`, hash, small });
     put(0, { at: `${p.date}T${dayAt}`, title: leftSay(shown(p.name), 0), body: `${taiSay(p.date)}${p.bad ? '照准备好的来，慢慢办' : e.day}。${p.hour && (p.go || from >= 7) ? `${p.hour}。` : from === 5 && dayAt < '07' && !/天没亮/.test(p.hour ?? '') ? '挑好的 5–7 点，这会儿正当时。' : ''}${cai}`, hash, small });
   }
   // 常跑车的，出车那天早上说跑长途避开几点、他那个钟点怎样（N12-2、r03h-2），和首页头一句同一句；代替每天一句

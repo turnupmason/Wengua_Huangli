@@ -136,7 +136,8 @@ describe('常跑车的（N12f-8、N12-I、N12-J、N12g-5 复查）', () => {
     for (const h of ['20:05', '21:05']) {
       at(`2026-12-27T${h}`); const p = await see('#/today', { jia: me('2001-06-10'), ls, tag: h });
       expect(p.el.querySelector('.today-tm'), h).toBeTruthy();
-      expect(Z(p.txt), h).not.toMatch(/今天冲你|都相冲/);
+      expect(Z(p.el.querySelector('.leaf-sum')?.textContent), h).not.toMatch(/冲/); expect(Z(p.txt), h).not.toMatch(/都相冲/);
+      expect(Z(p.el.querySelector('.leaf-chong-top')?.textContent), h).toMatch(/^今天冲你（属.），平常过日子没影响。/); // 中午那句晚上也在（r24j-5）
     }
   }, 120000);
   it('每周那几天过了就算办完：换了周几、不跑了，以前的都还数着', () => {

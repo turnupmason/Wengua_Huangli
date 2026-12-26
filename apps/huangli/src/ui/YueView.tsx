@@ -4,7 +4,7 @@ import { nowClock, ZODIAC } from '../domain/almanacShared';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { calSx, familyGz, meBirth, useJia, yearGz } from '../services/jia';
 import { dayHours } from '../services/homePlan';
-import { yueOf } from '../services/yue';
+import { haoOf, keepHao, yueOf } from '../services/yue';
 import { useRemote } from './common';
 import { MonthlyCal } from './MonthlyCal';
 import { CalBirth } from './NextThing';
@@ -19,7 +19,8 @@ export function YueView() {
   const [ym, setYm] = useState(() => { const m = /[?&]m=(\d{4}-(?:0[1-9]|1[0-2]))/.exec(location.hash)?.[1] ?? now; return m < now ? now : m > step(now, 12) ? step(now, 12) : m; });
   const me = meBirth(jia), [z, setZ] = useState(() => cal?.z ?? yearGz(me)?.[1] ?? familyGz(jia, today)[0]?.[1][1] ?? '');
   const who = cal?.who ?? '你', an = ZODIAC.find((x) => x.zhi === z)?.animal;
-  const r = useRemote(`yue:${ym}:${z}:${today}`, () => (z ? yueOf(z, [ym], who, today).then(async ([m]) => ({ ...m, hours: await dayHours(m.good ?? []).catch(() => ({} as Record<string, string | undefined>)) })) : Promise.resolve(undefined)));
+  const [hao] = useState(() => (cal ? haoOf(location.hash, ym) : [])), mine = hao[0]?.startsWith(ym) ? hao : [];
+  const r = useRemote(`yue:${ym}:${z}:${today}:${mine}:${me}`, () => (z ? yueOf(z, [ym], who, today).then(([m]) => keepHao(m, mine, today, !!me)).then(async (m) => ({ ...m, hours: await dayHours(m.good ?? []).catch(() => ({} as Record<string, string | undefined>)) })) : Promise.resolve(undefined)));
   const m = r.data, link = (d: string) => `#/today?d=${d}${z ? `&sx=${encodeURIComponent(z)}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal` : ''}`;
   const day = (d: string) => tidy(`${mdOf(d)} ${weekOf(d)}`), row = (d: string, name: ReactNode, small?: ReactNode) => <li key={d + String(name)}><a className="home-open" href={link(d)}><span>{name}</span><small>{small}<span className="go" aria-hidden="true"> ›</span></small></a></li>;
   return (
@@ -36,6 +37,7 @@ export function YueView() {
         </section>
         <section className="home-days is-card">
           <h2>想办事，挑这几天</h2>
+          {m.was && <p>{tidy(m.was)}</p>}
           {m.good?.length ? <ul className="home-rows">{m.good.map((d) => row(d, day(d), tidy(m.hours[d] ? `${m.hours[d]!.replace(/ ?点$/, '')} 点好` : '点开看几点好')))}</ul>
             : m.good ? <p>{tidy('这个月没有特别突出的日子，要办哪件，按那件事去挑。')}</p> : <><p role="status">{tidy('没连上网，好日子没取到。')}</p><div className="home-acts"><button type="button" onClick={r.retry}>再试一次</button></div></>}
           <p><a href={`#/pick?m=${ym}`}>按要办的事挑<span className="go" aria-hidden="true"> ›</span></a></p>

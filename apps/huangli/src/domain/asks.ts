@@ -5,6 +5,7 @@
 import { isHeavy } from './qiuzhu';
 import { isSecretWord } from './secret';
 import { GONGS } from './gongs';
+import type { AskKind } from './xiaoliuren';
 
 /** at：哪天问的（早先的记录没有，按起课那天算）；head：当时的一句话结论（早先的没有）；hit：准不准，null 是「不用再问」；next：哪天再来问（「还不知道」、出结果那天的第二天）。 */
 export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string; /** 首页哪天问过；没答也不再念第二天，答「还不知道」的重新算 */ s?: string[] };
@@ -66,6 +67,9 @@ const ASK_FOR = 7;
 export const quietExam = (on: string) => writeAsks(readAsks().map((a) => (a.hit === undefined && EXAM.test(a.q) && (a.at ?? a.date) <= on ? { ...a, hit: null } : a)));
 /** 首页回头问时一律这么叫，不念原话：旁人低头就看见（D-0045 第 1 条；r28i-2）。原来只挡「分手、辞职」这几个词，「他是不是外面有人了」就漏出来了。 */
 export const ASK_NAME = '一件事';
+/** 说得出是哪一类事，不说是哪一件（r06h-4：隔了几天只写「一件事」，想不起来）。感情、私话，和分不出的照旧叫一件事。 */
+const KIND_SAY: Partial<Record<AskKind, string>> = { exam: '考试', work: '工作', win: '输赢', trip: '出门的事', find: '找东西的事', wait: '等消息的事', money: '钱的事', do: '拿主意的事', bad: '担心的事', ok: '能不能成的事' };
+export const askNameOf = (q: string, kind: AskKind): string => (!askPrivate(q) && KIND_SAY[kind]) || ASK_NAME;
 /** 私话：发出去的图和字上不带。 */
 export const askPrivate = (q: string) => isSecretWord(q) || /分手|离婚|复合|前任|出轨|外面有人|小三|暧昧|喜欢|爱我|爱上|[他她]|怀孕|备孕/.test(q);
 export const seenAsk = (a: Ask, today: string) => (a.s?.includes(today) ? undefined : writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, s: [...(y.s ?? []), today] } : y))));

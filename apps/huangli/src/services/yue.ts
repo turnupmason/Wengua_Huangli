@@ -40,6 +40,17 @@ export async function goodOf(dates: string[]): Promise<Set<string> | undefined> 
     return new Set(mine.filter((x) => nice(x.yi).some((v) => !/理发|吃饭/.test(v)) && canPush(x, talkOn(x, (me && forMe(me, x.d, {})) || undefined)!)).map((x) => x.d));
   } catch { return undefined; }
 }
+/** 日历那条网址里带的推的那几天（&hao=11.14）：资料被清了，点开还是标题上写的这几天（r24j-1）。只认这个月真有的日子，最多三天。 */
+export const haoOf = (hash: string, ym: string): string[] => [...new Set((/[?&]hao=([\d.]{1,8})(?:&|$)/.exec(hash)?.[1] ?? '').split('.').map((n) => `${ym}-${n.padStart(2, '0')}`))].filter((d) => daysOf(ym).includes(d)).slice(0, 3).sort();
+/** 那个月的页照网址列的几天说：没过的照列，过了的只提一句；都过了、后来填的生日对不上的，换成现算的。 */
+export async function keepHao(m: YueMonth, hao: string[], today: string, birth: boolean): Promise<YueMonth & { was?: string }> {
+  if (!hao.length) return m;
+  const left = hao.filter((d) => d >= today), gone = hao.filter((d) => d < today), days = `${gone.map((d) => Number(d.slice(8))).join('、')}日`;
+  const ok = birth && left.length ? await goodOf(left) : undefined, keep = left.filter((d) => !ok || ok.has(d));
+  if (!left.length) return { ...m, was: m.good?.length ? `日历上写的 ${days}过了，这个月还有：` : `日历上写的 ${days}过了。` };
+  if (!keep.length) return { ...m, was: '照你现在填的生日重新排过，和日历上写的不一样。' };
+  return { ...m, good: keep, ...(gone.length ? { was: `日历上写的 ${days}过了，还剩：` } : {}) };
+}
 const weekend = (d: string) => /[六日]/.test(weekOf(d));
 export async function yueOf(z: string, months: string[], who = '你', from = nowClock().day): Promise<YueMonth[]> {
   const s = loadStore(), rows = homeYear(from, s.sets[s.cur] ?? {}).flatMap((x) => x.rows), shy = openDates(from).filter((x) => offLock(x.name, x.event)).map((x) => x.name);
@@ -66,13 +77,14 @@ const day = (d: string) => `${Number(d.slice(8))}日`, wd = (d: string) => `${da
 const BIG = /除夕|清明|端午|中秋|元宵|冬至|重阳|七夕|腊八|元旦/;
 /** 这个月他自己定好的事，最多写两件。 */
 const mineOf = (m: YueMonth) => m.own.filter((x) => x.mine);
+const NONE = '没有特别突出的日子，办事按事挑';
 /** 一条的标题：「2月：4日立春，从这天起你冲太岁；9日、21日冲你，办事挑 14日（周日）」。十二条轮三种说法。有自己定好的事的那个月，先说它（r24i）；不想让人看见的只写「你记下的事」。 */
 export function yueTitle(m: YueMonth, who = '你'): string {
   const n = Number(m.ym.slice(5)), fest = m.fests.find((f) => BIG.test(f.name)) ?? m.fests[0] ?? m.jq, c = m.chong, g = (m.good ?? []).slice(0, 2);
   const head = m.spring ? `${day(m.spring.date)}立春，${m.spring.say ? `从这天起${m.spring.say.replace(/，.*$/, '')}` : `${who}今年不犯太岁`}；` : fest ? `${day(fest.date)}${fest.name}；` : '';
   const own = mineOf(m);
-  if (own.length) return `${n}月：${[own.slice(0, 2).map((x) => `${day(x.date)}${x.name}`).join('、') + (own.length > 2 ? `等 ${own.length} 件` : ''), m.spring?.say ? `${day(m.spring.date)}立春起${m.spring.say.replace(/，.*$/, '')}` : c.length ? `${list(c)}冲${who}` : '', g.length ? `办事挑 ${list(g)}` : m.good ? '' : '办事挑哪天，点开看'].filter(Boolean).join('；')}`;
-  const no = m.good ? '想办事的，点开看' : '想办事挑哪天，点开看';
+  if (own.length) return `${n}月：${[own.slice(0, 2).map((x) => `${day(x.date)}${x.name}`).join('、') + (own.length > 2 ? `等 ${own.length} 件` : ''), m.spring?.say ? `${day(m.spring.date)}立春起${m.spring.say.replace(/，.*$/, '')}` : c.length ? `${list(c)}冲${who}` : '', g.length ? `办事挑 ${list(g)}` : m.good ? NONE : '办事挑哪天，点开看'].filter(Boolean).join('；')}`;
+  const no = m.good ? NONE /* 原来「想办事的，点开看」，点开也没有（r24j-4） */ : '想办事挑哪天，点开看';
   const says = [
     `冲${who}的是 ${list(c)}；${g.length ? `想办事挑 ${list(g, wd)}` : no}`,
     `${list(c)}冲${who}，大事避开；${g.length ? `要办事，${list(g, wd)}好` : no}`,
@@ -88,7 +100,7 @@ export async function yueIcs(z: string, who = '你'): Promise<IcsDay[]> {
     return {
       uid: `${m.ym}-${z}-yue`, date: `${m.ym}-01`, at: [20, 21], every: '晚上', title: yueTitle(m, who),
       note: [m.fests.length && `这个月：${m.fests.map(said).join('、')}。`, mineOf(m).length && m.spring?.say && m.chong.length && `${list(m.chong)}冲${who}，大事避开。` /* 标题那句让给自己的事了 */, m.own.length && `家里和定好的：${m.own.slice(0, 8).map(said).join('、')}。`, m.spring?.note, i === xs.length - 1 && '这是最后一条，点开能接着放往后 12 个月。'].filter(Boolean).join('\n'),
-      url: `${shareBase()}#/yue?m=${m.ym}&sx=${encodeURIComponent(z)}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}&from=cal`,
+      url: `${shareBase()}#/yue?m=${m.ym}&sx=${encodeURIComponent(z)}${who === '你' ? '' : `&ren=${encodeURIComponent(who)}`}${m.good!.length ? `&hao=${m.good!.map((d) => Number(d.slice(8))).join('.')}` : ''}&from=cal`,
     };
   });
 }

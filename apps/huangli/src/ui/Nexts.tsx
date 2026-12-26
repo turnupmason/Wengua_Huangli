@@ -28,7 +28,7 @@ import { CalendarButton } from './AddToCalendar';
 import { CallCal, callSet } from './CallCal';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
-import { useRemote } from './common';
+import { useRemote, useRounds } from './common';
 import { tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 
@@ -41,10 +41,18 @@ export function TempleNext({ event, name, date, today, lead = false }: { event: 
   if (next || !r) return lead ? <p>{tidy(`辛苦了，早点歇着。${next ? `下回${when(next.date)}，已经记着了。` : ''}`)}</p> : null;
   return (
     <div className="next-ask" role="group" aria-label="下回哪天合适">
-      <p>{tidyUser(`${lead ? '辛苦了。' : ''}${it === '下回' ? '下回合适' : it}：${r.say}。${r.skip ? `${r.skip}。` : ''}`)}</p>
-      <div className="home-acts"><button type="button" onClick={() => setSaid(fixDay(event, r.date, name) ? `记好了，${when(r.date)}。${hid ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就定 ${mdOf(r.date)}`}</button></div>
+      <p>{tidyUser(`${lead ? '辛苦了。' : ''}${it === '下回' ? '下回合适' : it}：${r.say}${r.dark ? `，${r.dark}` : ''}。${r.alt ? `白天能去的，${r.alt.say}。` : ''}${r.skip ? `${r.skip}。` : ''}`)}</p>
+      <div className="home-acts">{[r.date, ...(r.alt ? [r.alt.date] : [])].map((d) => <button key={d} type="button" onClick={() => setSaid(fixDay(event, d, name) ? `记好了，${when(d)}。${hid ? '到时候只说「你记下的事」，不写是什么。' : '首页会倒数。'}` : NO_SAVE)}>{`就定 ${mdOf(d)}`}</button>)}</div>
     </div>
   );
+}
+/** 前一晚提醒说了「明天钓鱼（7–9 点）也合适」，点进来头一句底下接着说，当场能定（39j-1）；理发首句自己说，不在这儿。 */
+export function RoundDay({ date, today, className }: { date: string; today: string; className?: string }) {
+  const xs = useRounds(today, true)?.filter((x) => x.date === date && !x.hid && x.event !== 'titou') ?? [], [said, setSaid] = useState('');
+  if (said) return <p className={className} role="status">{tidy(said)}</p>;
+  if (!xs.length) return null;
+  const x = xs[0], h = /\d+–(\d+) 点/.exec(x.say), day = date === today ? '今天' : date === plus(today, 1) ? '明天' : '这天';
+  return <p className={className}>{tidyUser(`${day}${x.name}${h && !(date === today && Number(h[1]) <= nowClock().h) ? `（${h[0]}）` : ''}也合适。`)}<button type="button" className="dj-inline" onClick={() => setSaid(fixDay(x.event, date, x.own) ? `${x.name}定好了。` : NO_SAVE)}>{`就定${day}`}</button></p>;
 }
 /** 出过门的：下一趟哪天。头一趟的先收成一行，不是人人都常跑（r08 一年两趟）。 */
 export function TripNext({ date, today }: { date: string; today: string }) {

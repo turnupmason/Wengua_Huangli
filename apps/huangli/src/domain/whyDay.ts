@@ -18,7 +18,7 @@ export function whyDay(f: Pick<AlmanacLeafData, 'lunarLabel' | 'ganzhi' | 'jianc
   const out: string[] = [];
   const said = (o.lead ?? '').split('大事')[0], named = [...NICE.keys()].filter((l) => said.includes(l) && /吉/.test(tiers?.[NICE.get(l)!] ?? '')).sort((a, b) => said.indexOf(a) - said.indexOf(b));
   // 首句没说「还能办」的，别的吉的大事一起说；说了的，放在后面单说为什么还能办。叫法只用首句那几样（安床、买房不举）
-  const can = /还能办/.test(o.lead ?? ''), ok = nice(bigOk(tiers)).filter((l) => !named.includes(l)).slice(0, 2), good = can ? named : [...named, ...ok];
+  const can = /还能办|可以，别的大事/.test(o.lead ?? ''), ok = nice(bigOk(tiers)).filter((l) => !named.includes(l)).slice(0, 2), good = can ? named : [...named, ...ok];
   if (good.length) out.push(`${good.join('、')}${day}几部书合起来看是吉的`);
   if (o.me) out.push(`${day}是${f.ganzhi[1]}日，正好冲属${f.chong}的，${o.me}属${f.chong}，所以大事另挑`);
   // 后面另说理发逢什么的，这里不先说「理发不在内」（r33e-4）

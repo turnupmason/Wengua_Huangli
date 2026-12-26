@@ -45,19 +45,28 @@ describe('哪家店（34i-1）', () => {
     put(PICKS({ 'qiyue|2026-12-29': '旺角签约', 'kaiye|2027-01-11': '旺角开业' }));
     expect(shopRows('2026-12-23').map((r) => [r.shop, ...r.steps.map((s) => s.xs.length)])).toEqual([['旺角', 1, 0, 1]]);
   });
-  it('签完、还没挑开业的留着；店开了那块散开', () => {
+  it('签完、还没挑开业的留着；店开了的，开业一周、一个月、付款都在那一块里，对完一个月的账才散开（34j-2）', () => {
     put(PICKS({ 'qiyue|2026-12-29': '旺角店签约' }));
     expect([shopRows('2027-02-01').length, shopRows('2027-06-01').length]).toEqual([1, 0]);
     put(PICKS({ 'qiyue|2026-12-29': '旺角店签约', 'kaiye|2027-01-11': '旺角店开业' }));
-    expect([shopRows('2027-01-11').length, shopRows('2027-01-12').length]).toEqual([1, 0]);
+    at('2027-01-12T10:05'); keepDates('next', [{ name: '旺角店付款', date: '2027-01-15' }, { name: '北角店付款', date: '2027-01-20' }]);
+    const [r] = shopRows('2027-01-12');
+    expect([r!.shop, r!.steps.map((s) => s.step), r!.memos.map((x) => x.name), r!.follows.map((x) => x.name)]).toEqual(['旺角店', ['签约', '开业'], ['旺角店付款'], ['旺角店开业一周', '旺角店开业一个月']]);
+    at('2027-02-11T10:05'); expect(shopRows('2027-02-11')).toEqual([]);
   });
   it('「去挑」点进来店名先填好，别家店定的不算已定；定下来就是全称', async () => {
     let was = '', got: string[] = [];
     await face(`#/pick?e=qiyue&m=2027-01&d=2027-01-08&dian=${encodeURIComponent('北角店')}`, { ls: TWO, act: run(until((c) => c.querySelector('.pick-name input')), (c) => { was = c.querySelector<HTMLInputElement>('.pick-name input')!.value; }, tap(/^就定这天$/), () => { got = comingDates('').filter((x) => x.date === '2027-01-08').map((x) => x.name); }) });
     expect([was, got]).toEqual(['北角店', ['北角店签约']]);
   });
+  it('签自己的合同、装自己的房子，不问哪家店（r31j-4）', async () => {
+    for (const e of ['qiyue', 'zhuangxiu']) {
+      const t = await see(`#/pick?e=${e}&m=2027-01&d=2027-01-14`, { tag: `self${e}`, act: run(until((c) => /就定这天/.test(c.textContent!)), tap(/^就定这天$/)) });
+      expect(t.face.join('\n')).not.toContain('哪家店'); expect(t.face.join('\n')).toContain('改名字');
+    }
+  });
   it('装修定的时候也问哪家店；没写的不催', async () => {
-    const t = await see('#/pick?e=zhuangxiu&m=2027-01&d=2027-01-14', { act: run(until((c) => c.querySelector('.pick-name input')), async (c) => { expect(c.querySelector('.pick-name')!.textContent).toContain('哪家店？'); await tap(/^就定这天$/)(c); }) });
+    const t = await see('#/pick?e=zhuangxiu&m=2027-01&d=2027-01-14', { ls: PICKS({ 'kaiye|2027-04-05': '' }), act: run(until((c) => c.querySelector('.pick-name input')), async (c) => { expect(c.querySelector('.pick-name')!.textContent).toContain('哪家店？'); await tap(/^就定这天$/)(c); }) });
     expect(t.face.join('\n')).not.toContain('写上是哪家店');
     expect(t.face.join('\n')).toContain('改名字');
   });

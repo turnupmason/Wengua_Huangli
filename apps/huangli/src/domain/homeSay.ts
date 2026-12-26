@@ -3,7 +3,7 @@
  * 只此一处：今日页首句、「明天」那行、提醒、小组件都从这里取，不各说各的。
  */
 import { HUSH, isSecretWord } from './secret';
-import { memoOf } from './after';
+import { memoOf, scoreOf } from './after';
 import { errandOf, overAt, shown } from './errand';
 import { nowClock, type EventId } from './almanacShared';
 import { dayNo, plainTip, type DayTip } from './dayTip';
@@ -12,7 +12,7 @@ import { dayNo, plainTip, type DayTip } from './dayTip';
 export interface Step { do: string; tip: string; est?: true }
 export interface Home {
   /** 忌日、做七、定好的日子。sang：素净的说法。 */
-  days: { name: string; date: string; sang?: boolean; event?: EventId; every?: true; /** 替客人定的 */ guest?: true }[];
+  days: { name: string; date: string; sang?: boolean; event?: EventId; every?: true; /** 替客人定的 */ guest?: true; /** 成绩、结果当天答过的（services/homeLine.ts outOf） */ out?: '出了' | '还没出' }[];
   /** 装修中间那几步，正好是哪天（homePlan.ts，N24g-7：明天要去工地，大字叫人挑照片） */
   steps?: ({ date: string } & Step)[];
   /** 家里人的生日：倒数那行已经说了，不另起一句。 */
@@ -106,6 +106,7 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
     const e = errandOf(now.name, now.event, now.sang), it = shown(now.name), say = over(now, d) ? e.night : e.day;
     if (shy(now)) return { t: HUSH, s: `${day}有件${HUSH}，${over(now, d) ? '辛苦了' : `${quit(now) ? '好好说' : '放宽心'}，慢慢来`}` };
     const m = memoOf(now);
+    if (now.out) return { t: scoreOf(now.name) + now.out, s: `${day}${scoreOf(now.name)}${now.out}，${now.out === '出了' ? '辛苦了' : '再等等，先忙别的'}` };
     if (m) return { t: now.name, s: [`${day}${now.name}`, m.day ?? m.say] /* 当天另有一句，不把前两天的再说一遍（L01-X） */.filter(Boolean).join('，') };
     if (isMemo(now)) return { t: both(now), s: `${is}${both(now)}，${qi(now.name, 0)}` };
     // 在自家请客的，他是主人，不叫他「去」（16g-G）

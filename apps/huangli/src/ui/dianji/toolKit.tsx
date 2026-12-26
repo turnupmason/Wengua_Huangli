@@ -175,7 +175,7 @@ export function useRun<A extends unknown[]>(need: Late[], run: (...a: A) => unkn
  * 输入区 + 「看结果」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。
  * sum：出了结果后填的收成这一行（「大门朝南，2026年安灶　改」），结论提到第一屏；点「改」展开。没结果、不想收的不给。
  */
-export function Form({ title, showTitle, lead, note, children, onRun, stale, busy: busy0, runLabel = '看结果', busyLabel = '正在查…', sum }: { sum?: string | false | null; title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
+export function Form({ title, showTitle, lead, note, write, children, onRun, stale, busy: busy0, runLabel = '看结果', busyLabel = '正在查…', sum }: { sum?: string | false | null; title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; /** 随手写字的那一格：免费次数用完也照样能打，打到求助的话才接得住（r28j-4） */ write?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
   const trial = useContext(TrialCtx);
   const used = !!trial?.spent;
   const { s: w, again } = useWait(), busy = busy0 || w === 'busy';
@@ -191,7 +191,7 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
   }, [open]);
   return (
     <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
-      {shut && <p className="dj-sum"><span>{tidyUser(sum)}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
+      {shut && <p className="dj-sum"><span>{tidyUser(sum && sum.replace(/\d+月\d+日生/g, (x) => [...x].join('\u2060')) /* 「生」不单独折到下一行 */)}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
       <h2 ref={head} tabIndex={-1} className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
@@ -210,6 +210,7 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
         }}
       >
         {/* 第六轮 I-02：用过免费试用后输入框锁住（留着那次填的），免得改了日子、下面还是上次的结果 */}
+        {write}
         <fieldset className="dj-lockset" disabled={used || busy}>{children}</fieldset>
         {trial && !used && <p className="dj-lead pro-wide" role="note">{tidy(trial.note)}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}

@@ -137,7 +137,7 @@ export default function WenchangTool() {
         runLabel={desk ? '看放哪边' : '看文昌'}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${cnDate(ran.birth)}生${ran.exam ? `，${cnDate(ran.exam)}考试` : ''}` : undefined}
+        sum={ran ? `${ran.who ? `${ran.who}，` : ''}${cnDate(ran.birth)}生${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
         note={`${desk ? '书桌放哪边按用的人' : '文昌位按学生'}出生那年定，立春前出生的算上一年。`}
       >
         {pickWho && (

@@ -7,19 +7,23 @@ import { mdOf } from '../../domain/familyDays';
 import { daysTo } from '../../services/picked';
 import { shareBase } from '../../domain/shareBase';
 import { CalendarButton } from '../AddToCalendar';
-import { JIE, SHU, jieDates, jieHash, jieKey, jieNext, jieNote, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
+import { JIE, SHU, jieDates, jieHash, jieKey, jieNexts, jieNote, jieText, jieWhen, quoteHref, quoted, srcOf } from '../../domain/jieQuotes';
+import { BOOKS } from '../../domain/dianjiBooks';
 import { tidy, tidyUser, withGo } from '../tidy';
 import { phrases } from './answer';
 import { JIAN_KEY } from './Markdown';
 import { copyWords } from './toolShareLazy';
 
 const NAMES = Object.keys(JIE), LISTS: [string, string[]][] = [['节日', NAMES.slice(24)], ['二十四节气', NAMES.slice(0, 24)]];
+/** 成书先后（年代照书目 dianjiBooks.ts）。《玉匣记》传为东晋、历代增补，《鳌头》只知明代：定不下来，不排。 */
+const AGE = ['B051', 'B020', 'B031', 'B055', 'B079', 'B053', 'B102', 'B008', 'B007', 'B078'];
 const stored = () => { try { return localStorage.getItem(JIAN_KEY) !== '0'; } catch { return true; } };
 
 export function JieView({ k: asked, member, back }: { k: string; member: boolean; back: ReactNode }) {
   const today = nowClock().day, k = jieKey(asked), qs = k ? JIE[k] : [];
   const day = k && jieDates(k, today).find((d) => d >= today) /* 小年两天，头一天过了放第二天 */, far = !!day && daysTo(day, today) > 10; // 社日两部书算法不同，没有日子可放
   const [jian, setJian] = useState(stored), [said, setSaid] = useState('');
+  const ids = [...new Set(qs.map((q) => SHU[q[0]][0]))], dated = AGE.filter((x) => ids.includes(x)), first = dated.length > 1 ? qs.find((q) => SHU[q[0]][0] === dated[0]) : undefined; // 哪条说法成书最早（r28j）
   const turns = currentLang() === 'jian' && qs.some((q) => toJian(q[2]) !== q[2]), fan = currentLang() === 'fan' || (turns && !jian);
   return (
     <div className="dj-page dj-jie">
@@ -34,9 +38,11 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
           <ol className="jie-list">
             {qs.map((q) => (
               <li key={q[2]}>
+                {q === first && <small className="jie-first">{tidy(`${dated.length < ids.length ? '年代查得到的几部里' : '这几部书里'}，它成书最早`)}</small>}
                 <p>{tidy(q[3])}</p>
                 <blockquote>{tidyUser(quoted(q, fan))}</blockquote>
                 <a href={quoteHref(q, member)}><small>{withGo(srcOf(q).replace(/·/g, '\u2060·')) /* 折行时「·」留在上一行 */}</small></a>
+                <small className="jie-era">{tidy(`成书：${BOOKS[SHU[q[0]][0]].era}`)}</small>
               </li>
             ))}
           </ol>
@@ -58,15 +64,16 @@ export function JieView({ k: asked, member, back }: { k: string; member: boolean
   );
 }
 
-/** 典籍首页那一行：离得最近的节日、节气，点开就是那一屏。 */
+/** 典籍首页那几行：往后十天里的节日、节气，头一个带一句原话，点开就是那一屏。 */
 export function JieToday() {
-  const [k, n] = jieNext(nowClock().day), [q] = JIE[k];
-  return (
+  const [[k, n], ...more] = jieNexts(nowClock().day), [q] = JIE[k];
+  return (<div>
     <a className="jie-today" href={jieHash(k)}>
       <b>今天翻到这一页</b><small>{n ? `${k}还有 ${n} 天` : `今天${k}`}<span className="go" aria-hidden="true"> ›</span></small>
       <div>{tidyUser(`${quoted(q)}《${SHU[q[0]][1]}》`)}</div>
     </a>
-  );
+    {more.map(([x, d]) => <a key={x} className="jie-today" href={jieHash(x)}><b>古书里的{x}</b><small>{d ? `还有 ${d} 天` : '就是今天'}<span className="go" aria-hidden="true"> ›</span></small></a>)}
+  </div>);
 }
 
 /** 检索的是节日、节气：结果上面先给那一屏。 */
