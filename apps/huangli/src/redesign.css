@@ -794,6 +794,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 .app details.alm-jia[open] .alm-jia-bar { position: sticky; bottom: 0; z-index: 2; margin-inline: -16px; padding: 10px 16px; background: var(--card); box-shadow: 0 -6px 14px rgb(0 0 0 / .08); }
 @media (max-width: 680px) { .app details.alm-jia[open] .alm-jia-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); } }
 .app .alm-jia-bar .alm-jia-fold { margin-left: auto; }
+/* 求助的电话出来时，跟着屏幕走的那条不许盖住它，退回原处（盲测七乙） */
+.app :is(.alm-jia, .alm-pick, .today-often-pick):has(a[href^="tel:"]) :is(.alm-jia-bar, .alm-pick-done, .today-often-bar) { position: static; }
 /* 2026-12-16 小白通读：干支一行后的「?」——点了在标签下面说干支、黄道、建日是什么；圆圈小、点按区 44px，不多占一行 */
 .app .leaf-gz .leaf-gz-q { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin: 0 0 0 .3em; padding: 0; border: 1px solid var(--rule-2); border-radius: 50%; background: none; color: var(--mo-3); font: 600 var(--fs-xs)/1 var(--sn); vertical-align: .12em; cursor: pointer; }
 .app .leaf-gz .leaf-gz-q::after { content: ''; position: absolute; inset: -15px -13px -10px; } /* 下面紧挨着「月历」，两个的点按区各够 40：重叠的 1px 归月历 */ /* 第九轮 U6（n4-R6）：点按区 44×44 */

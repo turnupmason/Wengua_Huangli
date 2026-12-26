@@ -742,8 +742,8 @@ export default function QimingTool() {
         sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.len === '1' && '单名', ran.form.want && `想要「${ran.form.want}」`, ran.form.date && (ran.form.date > nowParts().date ? `预产期${cnDate(ran.form.date)}` : bornSum(ran.form.date, ran.form.time))].filter(Boolean).join('，'))}
         note={keptParts().includes('home') ? '只在这台设备上计算。收藏的名字，你的账号里也有一份。' : '只在这台设备上计算，姓名和生日都不上传。'}
       >
-        <Bad at={at('xing')}><Say person max={6} value={form.xing} onValue={(xing) => set({ xing })}>{(box, help) => <><label>姓<input {...box} placeholder="如：张、欧阳" /></label>{help}</>}</Say></Bad>
-        <Bad at={at('ming')}><Say person max={6} value={form.ming} onValue={(ming) => set({ ming })}>{(box, help) => <><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input {...box} placeholder="如：浩然" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('xing')}><Say max={6} value={form.xing} onValue={(xing) => set({ xing })}>{(box, help) => <><label>姓<input {...box} placeholder="如：张、欧阳" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('ming')}><Say max={6} value={form.ming} onValue={(ming) => set({ ming })}>{(box, help) => <><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input {...box} placeholder="如：浩然" /></label>{help}</>}</Say></Bad>
         <div className="dj-2col pro-wide">
         <Bad at={at('gender')}><label>男孩还是女孩
           <select value={form.gender} onChange={(e) => set({ gender: e.target.value })}>
@@ -773,8 +773,8 @@ export default function QimingTool() {
         <label>出生时刻（选填）<Hint>不清楚可以留空，填了更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}
-        <Bad at={at('want')}><Say person max={10} value={form.want ?? ''} onValue={(want) => set({ want })}>{(box, help) => <><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，用到一个就列。</Hint><input {...box} placeholder="如：安" /></label>{help}</>}</Say></Bad>
-        <Bad at={at('avoid')}><Say person max={20} value={form.avoid ?? ''} onValue={(avoid) => set({ avoid })}>{(box, help) => <><label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input {...box} placeholder="如：伟、芳" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('want')}><Say max={10} value={form.want ?? ''} onValue={(want) => set({ want })}>{(box, help) => <><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，用到一个就列。</Hint><input {...box} placeholder="如：安" /></label>{help}</>}</Say></Bad>
+        <Bad at={at('avoid')}><Say max={20} value={form.avoid ?? ''} onValue={(avoid) => set({ avoid })}>{(box, help) => <><label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input {...box} placeholder="如：伟、芳" /></label>{help}</>}</Say></Bad>
       </Form>
       <Live say={live} />
       <div ref={resRef} tabIndex={-1} className="dj-result">

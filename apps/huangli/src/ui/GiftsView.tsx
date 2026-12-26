@@ -8,7 +8,7 @@ import { giftDue } from '../services/homeLine';
 import { NO_SAVE } from '../services/platform';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
-import { Say } from './Say';
+import { Heard, Say } from './Say';
 import { tidy, tidyUser } from './tidy';
 import { cutAfter } from '../domain/cutAfter';
 import './next.css';
@@ -41,9 +41,9 @@ export function GiftsView() {
       {form && <section className="home-days is-card">
         <div className="home-form">
           <div className="home-acts" role="group" aria-label="收的还是送的"><button type="button" aria-pressed={got} onClick={() => setGot(true)}>收到的</button><button type="button" aria-pressed={!got} onClick={() => setGot(false)}>送出的</button></div>
-          <Say person max={12} plain={SOMEONE} value={who} onValue={setWho}>{(box, help) => <><label><span>谁</span><input {...box} placeholder="如：二姨、阿强" /></label>{help}</>}</Say>
+          <Say max={12} plain={SOMEONE} value={who} onValue={setWho}>{(box, help) => <><label><span>谁</span><input {...box} placeholder="如：二姨、阿强" /></label>{help}</>}</Say>
           {was && <p>{tidyUser(`上回：${dayOf(was.date, today)}，${was.what}，${was.in ? '收' : '送'}${was.n ? ` ${yuan(was.n)}` : '了礼'}。`)}</p>}
-          <label><span>{tidy('多少元（送\u2060东\u2060西\u2060的\u2060不\u2060用\u2060填）') /* 320 宽超大字：括号里那句整个折下去（不剩「填）」两个字单独一行），括号过 tidy 才顶得到左边线 */}</span><input value={n} placeholder="如：500" inputMode="numeric" maxLength={9} onChange={(e) => setN(e.target.value)} /></label>
+          <label><span>{tidy('多少元（送\u2060东\u2060西\u2060的\u2060不\u2060用\u2060填）') /* 320 宽超大字：括号里那句整个折下去（不剩「填）」两个字单独一行），括号过 tidy 才顶得到左边线 */}</span><input value={n} placeholder="如：500" inputMode="numeric" maxLength={30} onChange={(e) => setN(e.target.value)} /></label><Heard text={n} />
           <label><span>什么事</span><select value={what} onChange={(e) => setWhat(e.target.value)}>{WHAT.map((w) => <option key={w}>{w}</option>)}</select></label>
           <label><span>哪天</span><DateBox type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>
@@ -52,7 +52,7 @@ export function GiftsView() {
       </section>}
       {rows.length > 0 && <section className="home-days is-card">
         <h2>{tidy(`一共 ${rows.length} 位${owes ? `，${owes} 位还没回` : ''}`)}</h2>
-        {rows.length > 8 && <Say person max={12} value={find} onValue={setFind}>{(box, help) => <div className="home-form is-bare"><label><span>找一个人</span><input {...box} placeholder="打名字，如：二姨" /></label>{help}</div>}</Say>}
+        {rows.length > 8 && <Say max={12} value={find} onValue={setFind}>{(box, help) => <div className="home-form is-bare"><label><span>找一个人</span><input {...box} placeholder="打名字，如：二姨" /></label>{help}</div>}</Say>}
         {!shown.length && <p role="status">{tidyUser(`没有记过「${find.trim()}」。`)}</p>}
         <ul className="home-rows">{shown.map((x) => (
           <li key={x.who}><span><b>{tidyUser(x.who)}</b><small>{tidy(say(x))}</small></span>

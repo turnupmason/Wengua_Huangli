@@ -8,25 +8,27 @@ import { AskFirst, CrisisHelp, HelpLine, Phones } from './CrisisHelp';
 import { tidy, tidyUser, withGo } from './tidy';
 
 export interface Box { value: string; maxLength: number; onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void; onFocus: () => void; onBlur: () => void }
-/** 电话一出来就看得见，不用往下翻；只挪到电话那一行，正在打字的格子不离开屏幕。 */
-const seen = (el: HTMLElement | null) => el?.querySelector('a[href^="tel:"]')?.parentElement?.scrollIntoView?.({ block: 'nearest' });
+/** 电话一出来就看得全，不用往下翻：先让整张卡露出来，再保证电话那几颗在屏上（卡比屏高的）；都是能不挪就不挪，正在打字的格子不离开屏幕。 */
+const seen = (el: HTMLElement | null) => { const tel = el?.querySelector('a[href^="tel:"]')?.parentElement; [tel?.parentElement, tel].forEach((x) => x?.scrollIntoView?.({ block: 'nearest' })); };
+/** 以前写下的（那时照存），再打开还在格子里。 */
+export const OLD = '这句是以前写下的，只存在这台设备上，别处不翻出来。清空就去掉。';
 type Kind = NonNullable<ReturnType<typeof tone>>;
 /** 像不像求助。要看口气、表还没到的先等着（wait），到了再判；取不到的当求助给电话（lost），打的字不动。late：等到了，是不是。 */
-export function useTone(text: string, person?: boolean, skip?: (t: string) => boolean, late?: (sos: boolean) => void): { k: Kind | null; wait: boolean; lost: boolean } {
+export function useTone(text: string, skip?: (t: string) => boolean, late?: (sos: boolean) => void): { k: Kind | null; wait: boolean; lost: boolean } {
   const [, again] = useState(0), [miss, setMiss] = useState('');
-  const got = skip?.(text) ? null : tone(text, person), lost = got === undefined && !!miss, done = useRef(late);
+  const got = skip?.(text) ? null : tone(text), lost = got === undefined && !!miss, done = useRef(late);
   done.current = late;
   useEffect(() => {
     if (got !== undefined) return;
     let on = true;
     void loadScore().then((ok) => {
-      const sos = ok && !!tone(text, person);
+      const sos = ok && !!tone(text);
       if (sos) hush(text); // 等的时候走开了的，也记着
       if (!on) return;
       if (ok) { setMiss(''); again((n) => n + 1); done.current?.(sos); } else setMiss(text);
     });
     return () => { on = false; };
-  }, [got, text, person]);
+  }, [got, text]);
   return { k: got ?? (lost ? 'ask' : null), wait: got === undefined && !lost, lost };
 }
 /** 一屏几个格子的（日课单的理由），也能只要底下这一块。 */
@@ -45,19 +47,24 @@ const holdPress = (box: HTMLElement | null, keep: boolean, sos: () => boolean) =
   document.addEventListener('click', on, true);
   return () => document.removeEventListener('click', on, true);
 };
-export function Say({ value, onValue, max = 300, person, plain = '', keep, skip, note, line, children }: {
-  value: string; onValue: (v: string) => void; max?: number; /** 称呼、名字、店名 */ person?: boolean; /** 像求助的，交给外面的是这个叫法 */ plain?: string;
+export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, line, children }: {
+  value: string; onValue: (v: string) => void; max?: number; /** 像求助的，交给外面的是这个叫法 */ plain?: string;
   /** 打了什么都整句交给外面（长的也不截），外面自己判、自己截、自己收好 */ keep?: boolean; /** 明知是平常的不判：App 自己写好的理由、书里就有的那一条 */ skip?: (t: string) => boolean; note?: string; /** 没认出来的，底下也留一行「找人帮忙」 */ line?: boolean; children: (box: Box, help: ReactNode) => ReactNode;
 }) {
   const [typed, setTyped] = useState<{ t: string; out: string } | null>(null); // 屏上的和交出去的不一样时才有；外面换了值就作废
-  const text = typed && typed.out === value ? typed.t : value, judge = (t: string) => (skip?.(t) ? null : tone(t, person)), box = useRef<HTMLElement>(null);
+  const text = typed && typed.out === value ? typed.t : value, judge = (t: string) => (skip?.(t) ? null : tone(t)), box = useRef<HTMLElement>(null);
   const put = (t: string) => { const sos = judge(t), out = keep ? t : sos ? plain : t.slice(0, max); if (keep && sos) hush(t); setTyped(out === t ? null : { t, out }); onValue(out); };
-  const { k, wait, lost } = useTone(text, person, skip, (sos) => { if (sos) { put(text); window.dispatchEvent(new Event('storage')); /* 先照原样存下的，各处重读 */ } });
+  const { k, wait, lost } = useTone(text, skip, (sos) => { if (sos) { if (box.current) put(text); /* 一开页就在的旧话不动，他动过的才改 */ window.dispatchEvent(new Event('storage')); /* 先照原样存下的，各处重读 */ } });
   useEffect(() => (wait ? holdPress(box.current, !!keep, () => !!judge(text)) : undefined)); // eslint-disable-line react-hooks/exhaustive-deps
   return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); } }, <>
     {k ? <SayHelp k={k} text={text} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : line && text.trim().length > 3 && <HelpLine />}
     {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
   </>)}</>;
+}
+/** 只收日期、数字的格子：写进来的是求助的话，也在底下给电话。 */
+export function Heard({ text }: { text: string }) {
+  const { k } = useTone(text);
+  return k ? <SayHelp k={k} text={text} note="这一格只收日期、数字，这句没有存。" /> : null;
 }
 /** 只存在这台设备上的原话：名单里写个平常叫法，点开才看得到，旁边就是电话。 */
 export function Hushed({ label, text }: { label: string; text: string }) {

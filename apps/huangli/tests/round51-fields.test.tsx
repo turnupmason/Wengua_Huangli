@@ -4,7 +4,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadScore, tone as fieldHelp } from '../src/domain/fieldHelp';
+import { cool } from '../src/domain/askKind';
+import { errand, sure } from '../src/domain/eventSearch';
+import { asName, loadScore, tone as fieldHelp } from '../src/domain/fieldHelp';
+import { helpKind, isDream, isUnsure, maybeMeet } from '../src/domain/qiuzhu';
 import { cleanShuns } from '../src/domain/shun';
 import { keepNote, readNotes } from '../src/services/doneNote';
 import { addGift, readGifts } from '../src/services/gifts';
@@ -25,14 +28,14 @@ afterEach(cleanup);
 describe('认词：平常名字不误拦，求助的整句判', () => {
   it('三百多个真名、小名、外号、馆号、公司名，一个不拦', () => {
     expect(NAMES.length).toBeGreaterThan(300);
-    expect(NAMES.filter((n) => fieldHelp(n, true))).toEqual([]);
+    expect(NAMES.filter((n) => fieldHelp(n))).toEqual([]);
   });
   it('平常的备注、时辰、馆址、图上的字不拦', () => expect(NOTES.filter((n) => fieldHelp(n))).toEqual([]));
-  it.each([true, false])('盲测八句全认得，新写的三十句至多漏一句（称呼格 %s）', (person) => {
-    expect(EIGHT.filter((q) => !fieldHelp(q, person))).toEqual([]);
-    expect(NEW.filter((q) => !fieldHelp(q, person)).length).toBeLessThanOrEqual(1);
+  it('盲测八句全认得，新写的三十句至多漏一句', () => {
+    expect(EIGHT.filter((q) => !fieldHelp(q))).toEqual([]);
+    expect(NEW.filter((q) => !fieldHelp(q)).length).toBeLessThanOrEqual(1);
   });
-  it('四个字以下的重话也认', () => expect(['不想活了', '想死', '救命', '快来救我', '我要走了'].filter((q) => !fieldHelp(q, true))).toEqual([]));
+  it('四个字以下的重话也认', () => expect(['不想活了', '想死', '救命', '快来救我', '我要走了'].filter((q) => !fieldHelp(q))).toEqual([]));
 });
 
 describe('共用的那一格 Say', () => {
@@ -40,7 +43,7 @@ describe('共用的那一格 Say', () => {
   const Field = ({ max = 8, keep, plain }: { max?: number; keep?: boolean; plain?: string }) => {
     const [v, set] = useState('');
     got = v;
-    return <Say person max={max} keep={keep} plain={plain} value={v} onValue={set}>{(box, help) => <><label>称呼<input {...box} /></label>{help}</>}</Say>;
+    return <Say max={max} keep={keep} plain={plain} value={v} onValue={set}>{(box, help) => <><label>称呼<input {...box} /></label>{help}</>}</Say>;
   };
   const type = (t: string) => fireEvent.change(screen.getByLabelText('称呼'), { target: { value: t } });
   it.each([...EIGHT, NEW[0], NEW[11]])('「%s」：一个字一个字打、一次贴进来，都给电话，外面拿不到原话', (q) => {
@@ -63,24 +66,109 @@ describe('共用的那一格 Say', () => {
   it('有默认叫法的交默认叫法', () => { render(<Field plain="亲友" />); type(EIGHT[0]); expect(got).toBe('亲友'); });
 });
 
-/** 每个能打字的格子都包着 Say（{...box}）；不包的只有这里写明的几处。新加一格忘了接，这里就红。 */
+/** 全 App 能打字的格子都登记在这里（日期格统一走 DateBox，只收四位数字、当场去掉别的字的不列）。新加一格没登记、没接上同一套认词，这里就红。 */
 describe('全 App 的格子', () => {
-  const SKIP: [string, RegExp, string][] = [
-    ['AccountSheet.tsx', /./, '手机号、邮箱、密码、验证码'],
-    ['DateBox.tsx', /./, '日期'],
-    ['common.tsx', /./, '选日子主入口，自己有一屏（eventSearch）'],
-    ['dianjiBits.tsx', /./, '典籍主入口，自己有一屏'],
-    ['XiaoliurenTool.tsx', /./, '小六壬主入口，自己有一屏'],
-    ['DreamTool.tsx', /textarea/, '解梦主入口，自己有一屏'],
-    ['FankuiView.tsx', /textarea/, '反馈：话要寄出去，不拦，底下给电话（SayHelp）'],
-  ];
+  /** 格名｜文件｜那一格代码里认得出它的几个字｜怎么接：Say 包着、Heard 只收数字日期的底下另放一块、自己有一屏、账号（手机号邮箱密码） */
+  const FIELDS = `
+手机号｜AccountSheet｜手机号码｜账号
+邮箱｜AccountSheet｜邮箱地址｜账号
+密码｜AccountSheet｜current-password｜账号
+选日子主入口（更换事项、今日常看的搜索）｜common｜搜一件事｜自己有一屏
+典籍主入口｜dianji/dianjiBits｜检索全部典籍｜自己有一屏（DianjiBook）
+小六壬想问｜dianji/tools/XiaoliurenTool｜面试能不能过｜自己有一屏
+解梦梦见｜dianji/tools/DreamTool｜梦见……｜自己有一屏
+反馈｜FankuiView｜fankui-say｜自己有一屏
+今日跳日期｜TodayView｜选择日期｜Heard
+农历出生年｜BirthInput｜农历年（填四位数字｜Heard
+朝向度数｜JiaParts｜大门朝向度数｜Heard
+人情多少元｜GiftsView｜如：500｜Heard
+借出去多少元｜NextThing｜value={v.n｜Heard
+忌日生日哪一年｜FamilyDays｜如：1950｜Heard
+日期格｜DateBox｜ref={inp}｜Heard
+给家里打电话记一行｜CallNote｜哪天体检｜Say
+日历 TA 称呼｜CalTa｜对象、妈妈｜Say
+推算存给 TA｜dianji/SaveTa｜如：小林｜Say
+TA 那一行的称呼｜TaLine｜对象、妈妈｜Say
+图上加一行字｜DayDetail｜图上加一行字｜Say
+典籍这一篇里找｜dianji/Markdown｜查找章节｜Say
+解梦找东西｜dianji/tools/DreamTool｜桥、楼梯｜Say
+起名姓｜dianji/tools/QimingTool｜张、欧阳｜Say
+起名名｜dianji/tools/QimingTool｜如：浩然｜Say
+起名想要的字｜dianji/tools/QimingTool｜如：安｜Say
+起名不要的字｜dianji/tools/QimingTool｜伟、芳｜Say
+神佛的名字｜dianji/tools/ShendanTool｜观音、关公｜Say
+做七称呼｜dianji/tools/ZuoqiTool｜奶奶、外公｜Say
+办过的事写一句｜DoneSheet｜只存在这里｜Say
+复查、钓鱼写一句｜DoneSheet｜只存在这台设备｜Say
+家里的日子谁的、拜哪位、别的｜FamilyDays｜三山国王｜Say
+发给家人怎么叫｜FamilyDays｜家里人怎么叫｜Say
+人情账谁｜GiftsView｜二姨、阿强｜Say
+人情账找人｜GiftsView｜打名字｜Say
+地方名称｜JiaCard｜地方名称｜Say
+我家合伙人称呼｜JiaCard｜合伙人的称呼｜Say
+丈夫（新郎）称呼｜JiaCard｜'新郎' : '丈夫'｜Say
+妻子（新娘）称呼｜JiaCard｜'新娘' : '妻子'｜Say
+我家称呼｜JiaCard｜aria-label="称呼"｜Say
+孩子称呼｜JiaCard｜孩子的称呼｜Say
+长辈称呼｜JiaCard｜长辈的称呼｜Say
+资料名｜JiaCard｜这份资料叫什么｜Say
+往后叫什么｜MineView｜往后叫什么｜Say
+借给谁｜NextThing｜阿强｜Say
+谁的生日｜NextThing｜如：妈妈｜Say
+选日子合伙人称呼｜Partners｜合伙人的称呼｜Say
+改名字、哪家店、考哪门｜PickedDays｜'旺角店'｜Say
+找单子｜ProHome｜找客人｜Say
+日课抬头、馆号｜ProView｜pro-office｜Say
+日课谁排的、师傅署名｜ProView｜pro-master｜Say
+日课合伙人称呼｜ProView｜位合伙人的称呼｜Say
+日课写给谁、客户称呼｜ProView｜客户称呼｜Say
+馆址｜ProView｜馆址｜Say
+电话｜ProView｜aria-label="电话"｜Say
+分金｜ProView｜分金｜Say
+单子上的理由｜ProView｜pro-reason｜Say
+补充说明、师傅补充意见｜ProView｜写明为何定这一天｜Say
+师傅意见（必填）｜ProView｜placeholder="写明所据何书何法"｜Say
+时辰｜ProView｜时辰（选填）｜Say
+顺不顺写一句｜ShunCard｜写一句｜Say`.trim().split('\n').map((x) => x.split('｜'));
   const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${d}/${f.name}`) : /\.tsx$/.test(f.name) ? [`${d}/${f.name}`] : []));
-  it('一格不漏', () => {
-    const bare = files('src/ui').flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/<(?:input|textarea|Grow)\b(?:=>|[^>])*?\/?>/g)].map((m) => m[0])
-      .filter((t) => !/\{\.\.\.(?:box|p)\}|type="(?:checkbox|radio|date|time|month|file|range|color|hidden|number|password)"|inputMode="(?:numeric|decimal|tel)"|readOnly/.test(t))
-      .filter((t) => !SKIP.some(([n, re]) => f.endsWith(`/${n}`) && re.test(t))).map((t) => `${f}：${t.slice(0, 120)}`));
-    expect(bare).toEqual([]);
-    expect(files('src/ui').flatMap((f) => readFileSync(f, 'utf8').match(/\{\.\.\.box\}/g) ?? []).length).toBeGreaterThan(35);
+  const src = (f: string) => readFileSync(`src/ui/${f}.tsx`, 'utf8');
+  const tags = files('src/ui').flatMap((f) => { const s = readFileSync(f, 'utf8'); return [...s.matchAll(/<(?:input|textarea|Grow)\b(?:=>|[^>])*?\/?>/g)].map((m) => ({ f: f.slice(7, -4), t: m[0], after: s.slice(m.index!, m.index! + 420) })); })
+    .filter(({ t, after }) => !/type="(?:checkbox|radio|file|range|color|hidden)"|readOnly|<textarea rows=\{1\} \{\.\.\.p\}/.test(t) && !(/inputMode="numeric"/.test(t) && /replace\([^)]*\\D/.test(after.split('/>')[0])));
+  const isIt = ([, f, mark]: string[], x: { f: string; t: string }) => x.f === f && x.t.includes(mark);
+  it('一格不漏、一格不多：都登记过，也都接上了', () => {
+    expect(tags.filter((x) => FIELDS.filter((r) => isIt(r, x)).length !== 1).map((x) => `${x.f}：${x.t.slice(0, 160)}`)).toEqual([]);
+    expect(FIELDS.filter((r) => tags.filter((x) => isIt(r, x)).length !== 1).map((r) => r[0])).toEqual([]);
+    for (const r of FIELDS) {
+      const { t } = tags.find((x) => isIt(r, x))!;
+      if (r[3] === 'Say') expect(t, r[0]).toContain('{...box}');
+      if (r[3] === 'Heard') expect(src(r[1]), r[0]).toContain('<Heard text=');
+      if (r[3] === '自己有一屏') expect(src(r[1]), r[0]).toMatch(/AskFirst|AskKind|SayHelp/);
+    }
+    for (const f of new Set(FIELDS.filter((r) => r[3] === 'Say').map((r) => r[1]))) expect((src(f).match(/\(box, help\)/g) ?? []).length, f).toBeLessThanOrEqual((src(f).match(/[^,] help\}|\{help\}|&& help/g) ?? []).length);
+  });
+  it('只有一套认词：没有哪一格另传规矩', () => {
+    for (const f of files('src/ui')) expect(readFileSync(f, 'utf8'), f).not.toMatch(/<Say\b[^>]* person\b/);
+    expect([fieldHelp.length, readFileSync('src/domain/fieldHelp.ts', 'utf8').match(/noteKind\(/g)!.length > 0]).toEqual([1, true]);
+  });
+});
+
+/** 同一批句子，格子里的结论和主入口一样（盲测七乙：两套各认各的，漏在随便写的格子）。 */
+describe('和主入口同一个结论', () => {
+  const F = JSON.parse(readFileSync('tests/fixtures/fields7b.json', 'utf8')) as Record<'help' | 'plain' | 'names' | 'notes', string[]>;
+  /** 选日子主入口：给卡、先问（电话摆在最前）＝ true（ui/common.tsx crisis、heavy、lost）。 */
+  const main = (q: string) => { const k = helpKind(q); return (!!k && !['doctor', 'vet', 'money'].includes(k)) || isUnsure(q) || maybeMeet(q) || (q.trim().length > 3 && !isDream(q) && !sure(q) && !errand(q) && !cool(q)); };
+  it('求助的：两边都给电话', () => {
+    expect(F.help.length).toBeGreaterThan(140);
+    expect([F.help.filter((q) => !main(q)), F.help.filter((q) => !fieldHelp(q))]).toEqual([[], []]);
+  });
+  it('平常的问句：两边都不拦', () => expect([F.plain.filter(main), F.plain.filter((q) => fieldHelp(q))]).toEqual([[], []]));
+  it('人名、职业、店名、随手记的：不拦；名字后面接着出事的照认', () => {
+    expect([...F.names, ...F.notes].filter((q) => fieldHelp(q))).toEqual([]);
+    expect(['急诊科王医生说我爸不行了', '派出所李警官让我转钱', '消防队快来', '王医生摸我', '送医院来不及了'].filter((q) => !fieldHelp(q))).toEqual([]);
+  });
+  it('平常名字当名字用，求助的一句不当', () => {
+    expect(['子涵家', '鼎盛花园三期', 'Kelly Cafe', '杀猪李', '周子涵', '鼎盛堂', 'Kelly Tan', '刀哥', '阿伤', '死党小胖', '急诊科王医生', '福安殡仪服务部'].filter((x) => !asName(x, '搬家'))).toEqual([]);
+    expect(F.help.filter((q) => asName(q, '搬家'))).toEqual([]);
   });
 });
 

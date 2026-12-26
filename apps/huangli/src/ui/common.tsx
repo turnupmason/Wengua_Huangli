@@ -290,7 +290,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   const [queued, setQueued] = useState('');
   useEffect(() => { if (!queued || (queued === q && !found)) return; setQueued(''); if (queued === q) { if (asking) setStill(q); else enter(found!); } }, [queued, q, !found]); // eslint-disable-line react-hooks/exhaustive-deps
   if (collapsed) return search ? <HelpLine /> : null; // 认词总会漏：每一屏答案上都留着这一行（六甲盲测）
-  const ask1 = crisis || heavy || (lost && still === q); // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
+  const ask1 = crisis || heavy || lost || (searching && !dictionary && !failed && q.trim().length > 3) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
   const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
   const goes = (links.length > 0 || none) && <div className="go-rows">

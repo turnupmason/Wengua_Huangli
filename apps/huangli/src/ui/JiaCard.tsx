@@ -522,7 +522,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         <span className="alm-jia-label">{hint(`另外的地方（选填）：店铺、公司、新房等另有大门朝向的，加在这里。`) /* 走查 2026-12-20：一句太长、缺句号；复审 g2-66：开业、签约、新家各按哪一处，下面勾选框旁已写，这里不再说一遍 */}</span>
         {places.map((p, i) => (
           <div key={i} className="alm-jia-place">
-            <Say person max={12} value={p.name} onValue={(name) => setPlace(i, { name })}>{(box, help) => <><input {...box} aria-label="地方名称" placeholder="如：新房、新店、厂房" />{help}</>}</Say>
+            <Say max={12} value={p.name} onValue={(name) => setPlace(i, { name })}>{(box, help) => <><input {...box} aria-label="地方名称" placeholder="如：新房、新店、厂房" />{help}</>}</Say>
             <Direction value={p.shan} onChange={(s) => setPlace(i, { shan: s })} />
             {/* D-0021 第 20 点：开业、签约按店铺（分店）的大门朝向排时辰 */}
             <label className="alm-jia-small"><input type="checkbox" checked={!!p.shop} onChange={(e) => setPlace(i, { shop: e.target.checked || undefined })} />是店铺（分店）、公司：开业按它的大门朝向排时辰；签约在签约页点店名才按</label>
@@ -530,7 +530,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
             {p.shop && (
               <div className="alm-jia-partner">
                 <span className="alm-jia-small">{p.name.trim() ? `「${p.name.trim()}」的` : ''}合伙人（选填，1 位，只填出生年）：开业、签约时提醒这天冲不冲他，不影响日子好坏</span>
-                <Say person max={8} value={p.partner?.name ?? ''} onValue={(name) => setPlace(i, { partner: { name, year: p.partner?.year ?? 0 } })}>{(box, help) => <><input {...box} aria-label={`${p.name.trim() ? `「${p.name.trim()}」的` : ''}合伙人的称呼` /* 第八轮 D15（u5）：两个店的合伙人框写明哪家店 */} placeholder="如：老王" />{help}</>}</Say>
+                <Say max={8} value={p.partner?.name ?? ''} onValue={(name) => setPlace(i, { partner: { name, year: p.partner?.year ?? 0 } })}>{(box, help) => <><input {...box} aria-label={`${p.name.trim() ? `「${p.name.trim()}」的` : ''}合伙人的称呼` /* 第八轮 D15（u5）：两个店的合伙人框写明哪家店 */} placeholder="如：老王" />{help}</>}</Say>
                 <input aria-label={`${p.name.trim() ? `「${p.name.trim()}」的` : ''}合伙人的出生年（四位数字）`} inputMode="numeric" placeholder="出生年，如 1985" maxLength={4} value={p.partner?.year || ''} onChange={(x) => setPlace(i, { partner: { name: p.partner?.name ?? '', year: Number(x.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, '')) || 0 } })} />
                 {!!p.partner && p.partner.year >= 1901 && p.partner.year <= thisYear && <small className="alm-jia-small">{tidy(["属", animal(gzOfYear(p.partner.year)), "（立春前出生的算上一年的生肖）"])}</small>}
               </div>
@@ -560,13 +560,13 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
   const nameBlock = wed ? (
           <div className="alm-jia-who">
             <span className="alm-jia-label">{hint(`称呼（选填；替家人看时可改，如「儿子」「儿媳」）`) /* 复审 g2-63：例子留两个 */}</span>
-            <Say person max={10} value={draft.nanName ?? ''} onValue={(v) => setDraft((d) => ({ ...d, nanName: v }))}>{(box, help) => <><input {...box} aria-label={`${who === '准备结婚' ? '新郎' : '丈夫'}的称呼`} placeholder={who === '准备结婚' ? '新郎' : '丈夫'} />{help}</>}</Say>
-            <Say person max={10} value={draft.nvName ?? ''} onValue={(v) => setDraft((d) => ({ ...d, nvName: v }))}>{(box, help) => <><input {...box} aria-label={`${who === '准备结婚' ? '新娘' : '妻子'}的称呼`} placeholder={who === '准备结婚' ? '新娘' : '妻子'} />{help}</>}</Say>
+            <Say max={10} value={draft.nanName ?? ''} onValue={(v) => setDraft((d) => ({ ...d, nanName: v }))}>{(box, help) => <><input {...box} aria-label={`${who === '准备结婚' ? '新郎' : '丈夫'}的称呼`} placeholder={who === '准备结婚' ? '新郎' : '丈夫'} />{help}</>}</Say>
+            <Say max={10} value={draft.nvName ?? ''} onValue={(v) => setDraft((d) => ({ ...d, nvName: v }))}>{(box, help) => <><input {...box} aria-label={`${who === '准备结婚' ? '新娘' : '妻子'}的称呼`} placeholder={who === '准备结婚' ? '新娘' : '妻子'} />{help}</>}</Say>
           </div>
         ) : (
           <div className="alm-jia-who">
             <span className="alm-jia-label">{hint(`称呼（选填；替别人看时填，如「妈妈」）`) /* 复审 g2-63：分号串句缩短；不填叫什么，框里灰字已写 */}</span>
-            <Say person max={10} value={draft.nanName ?? ''} onValue={(v) => setDraft((d) => ({ ...d, nanName: v }))}>{(box, help) => <><input {...box} aria-label="称呼" placeholder={jia.alias && !adding ? jia.alias : '你'} />{help}</>}</Say>
+            <Say max={10} value={draft.nanName ?? ''} onValue={(v) => setDraft((d) => ({ ...d, nanName: v }))}>{(box, help) => <><input {...box} aria-label="称呼" placeholder={jia.alias && !adding ? jia.alias : '你'} />{help}</>}</Say>
           </div>
         );
   const time1 = <TimeTz who={meR} date={draft.birth} time={draft.time} tz={draft.tz} onTime={(v) => set('time', v)} onTz={(v) => setDraft((d) => ({ ...d, tz: v }))} />;
@@ -677,7 +677,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
           {isBorn && <p className="alm-jia-small" role="status">{tidy('恭喜！存下后记成孩子的生日，「家有孕妇」替你去掉。')}</p>}
           {kids.map((k, i) => (dueHere && i === dueAt ? null : (
             <div key={i} className="alm-jia-place">
-              <Say person max={8} value={k.name} onValue={(name) => (setKidRow(true), setKid(i, { name }))}>{(box, help) => <><input {...box} aria-label="孩子的称呼（可不填）" placeholder="称呼可不填，不填就叫「宝宝」" />{help}</>}</Say>
+              <Say max={8} value={k.name} onValue={(name) => (setKidRow(true), setKid(i, { name }))}>{(box, help) => <><input {...box} aria-label="孩子的称呼（可不填）" placeholder="称呼可不填，不填就叫「宝宝」" />{help}</>}</Say>
               {kidBirth(i)}
               {/* 第五轮 B-18：性别、出生时刻选填，起名时一起带入 */}
               <label className="alm-jia-small">
@@ -730,7 +730,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
               const setLunar = (m: string, d: string) => setElder(i, { lunar: m || d ? `${m}-${d}` : undefined });
               return (
               <div key={i} className="alm-jia-place">
-                <Say person max={8} value={e.name} onValue={(name) => setElder(i, { name })}>{(box, help) => <><input {...box} aria-label="长辈的称呼" placeholder="如：爸爸、婆婆" />{help}</>}</Say>
+                <Say max={8} value={e.name} onValue={(name) => setElder(i, { name })}>{(box, help) => <><input {...box} aria-label="长辈的称呼" placeholder="如：爸爸、婆婆" />{help}</>}</Say>
                 <input aria-label="长辈的出生年（四位数字）" inputMode="numeric" placeholder="出生年，如 1956" maxLength={4} value={e.year || ''} onChange={(x) => setElder(i, { year: Number(x.target.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, '')) || 0 })} />
                 {e.year >= 1901 && e.year <= thisYear && <small className="alm-jia-small">{tidy(["属", animal(gzOfYear(e.year)), "（立春前出生的算上一年的生肖）"])}</small>}
                 {/* 第十一轮 r37-1：过农历生日的正是长辈 */}
@@ -760,7 +760,7 @@ export function JiaCard({ born, need, onSaved, event, fold, lite, deferForm, ini
         {kidFirst && <button type="button" className="alm-jia-add" onClick={() => setMore(true)}>更多资料（孩子称呼、家人、房子等）</button>}
         {/* 第四轮 B-34：起名放到后面，老人先填生日；B-52：再加一套就在旁边。今日页的简表只问生日，这些都不摆（2026-12-14） */}
         {!liteOn && <>
-        <Say person max={12} value={draft.name ?? ''} onValue={(v) => setDraft((d) => ({ ...d, name: v }))}>{(box, help) => <><label>
+        <Say max={12} value={draft.name ?? ''} onValue={(v) => setDraft((d) => ({ ...d, name: v }))}>{(box, help) => <><label>
           <span>{tidy('这份资料叫什么（选填）') /* 复审 g2-67：不再括号套引号、不说抽象的「一套」；不填时的默认名保存后页头、切换钮上看得到 */}</span>
           {/* 第五轮 B-46：店铺、公司也是常见的一套；B-08：放宽到 12 个字，到上限说一声 */}
           <input {...box} aria-label="这份资料叫什么" placeholder="如：爸妈家、公司" />

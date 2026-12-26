@@ -264,7 +264,7 @@ export function healthOf(key: string): 'ok' | 'none' | 'bad' {
 /** 像求助的原话只留在这台设备（D-0047 第 237 条）：存到账号的、存成文件又没勾「连原话」的，换成这一句或平常叫法。swapped 数换了几句。 */
 export const SAID = '一句话';
 let swapped = 0;
-const plain = (t: string, to: string, name?: boolean) => (t !== to && fieldHelp(t, name) ? (swapped++, to) : t);
+const plain = (t: string, to: string) => (t !== to && fieldHelp(t) ? (swapped++, to) : t);
 /** 家里的日子，编号里就是那句话：整条不带。 */
 const saidDay = (id: string) => { const { key, path } = parseId(id)!; return key === 'family' && hushed(path[0] as never, path[1]); };
 const muteItem = (id: string, v: unknown): unknown => {
@@ -358,8 +358,8 @@ const each = (v: unknown, f: (x: Row) => Row): Row => Object.fromEntries(Object.
 /** 这几样里有自己写的话。内容都验过才来。 */
 const MUTE: Record<string, (v: unknown) => unknown> = {
   'huangli.shun.v1': (v) => each(v, (x) => (str(x.n) ? { ...x, n: plain(x.n, SAID) } : x)),
-  'huangli.gifts.v1': (v) => each(v, (x) => ({ ...x, who: plain(x.who as string, SOMEONE, true) })),
-  'huangli.ta.v1': (v) => ({ ...(v as Row), name: plain((v as { name: string }).name, 'TA', true) }),
+  'huangli.gifts.v1': (v) => each(v, (x) => ({ ...x, who: plain(x.who as string, SOMEONE) })),
+  'huangli.ta.v1': (v) => ({ ...(v as Row), name: plain((v as { name: string }).name, 'TA') }),
   [KEPT]: (v) => {
     const { [QUIET]: quiet = [], ...rest } = v as Kept, hush = (xs: Kept[string]) => xs.map((x) => (x.name === SAID ? x : (swapped++, { name: SAID, date: x.date })));
     const all = [...hush(quiet), ...hush(Object.values(rest).flat().filter((x) => fieldHelp(x.name)))];

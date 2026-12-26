@@ -10,7 +10,7 @@ export const SOMEONE = '亲友';
 export interface Gift { who: string; in?: true; n?: number; what: string; date: string }
 export const isGift = (x: unknown): x is Gift => { const v = x as Gift | null; return !!v && typeof v === 'object' && typeof v.who === 'string' && !!v.who && v.who.length <= 12 && typeof v.what === 'string' && v.what.length <= 20 && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && (v.n === undefined || (typeof v.n === 'number' && v.n > 0 && v.n < 1e8)); };
 export function readGifts(): Record<string, Gift> {
-  try { const x: unknown = JSON.parse(localStorage.getItem(GIFT_KEY) ?? '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => isGift(v)).map(([k, v]) => [k, fieldHelp(v.who, true) ? { ...v, who: SOMEONE } : v])) : {}; } catch { return {}; }
+  try { const x: unknown = JSON.parse(localStorage.getItem(GIFT_KEY) ?? '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => isGift(v)).map(([k, v]) => [k, fieldHelp(v.who) ? { ...v, who: SOMEONE } : v])) : {}; } catch { return {}; }
 }
 function save(x: Record<string, Gift>): boolean {
   try { localStorage.setItem(GIFT_KEY, JSON.stringify(x)); } catch { return false; }

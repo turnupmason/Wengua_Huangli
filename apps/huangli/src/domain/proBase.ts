@@ -344,7 +344,7 @@ export function loadCommissions(): Commission[] {
 /** 这一类日课里大家说「哪天办」指的那一件。 */
 export const MAIN_ITEM: Record<KeTypeId, string> = { marriage: 'jiaqu', ruzhai: 'banjia', zhuangxiu: 'banjia', kaidian: 'kaiye', kaiye: 'kaiye', zaozang: 'anzang', sangshi: 'anzang', baobao: 'manyue' };
 /** 客户称呼格里写的是求助的话（多半是早先存下的）：当没填，原话不进单子的名字、不印。 */
-export const clientOf = (c: Pick<Commission, 'client'>): string => (fieldHelp(c.client, true) ? '' : c.client.trim());
+export const clientOf = (c: Pick<Commission, 'client'>): string => (fieldHelp(c.client) ? '' : c.client.trim());
 /** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */
 export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || clientOf(c) || (c.home ? c.office.trim() : '');
 /** 单子叫什么（N39-9）：写客人和哪天办；主要那件没定的说别的已定的那件，都没定就说还没定。 */

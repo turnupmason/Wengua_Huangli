@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type InputHTMLAttributes } from 'react';
+import { Heard } from './Say';
 import { tidy } from './tidy';
 
 /**
@@ -40,12 +41,13 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
   const [bare] = useState(() => lacks(type));
   const [draft, setDraft] = useState<string | null>(null); // 还没报给页面的那几个字
   const [bad, setBad] = useState<string | null>(null); // 认不出时框里回到的那个日子；原来就空着的是 ''，才标红
+  const [odd, setOdd] = useState(''); // 打进来的原话：不是日期、像求助的，底下给电话，离开这格也还在
   const text = show(type, v);
   const inp = useRef<HTMLInputElement>(null);
   const out = useRef<HTMLSpanElement>(null);
   const tell = (x: string) => { setOwn(x); if (x !== v) onChange?.({ target: { value: x } }); };
   const typed = (raw: string) => {
-    setBad(null);
+    setBad(null); setOdd(raw);
     if (bare) {
       setDraft(raw);
       const r = readTyped(type, raw);
@@ -82,6 +84,7 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
           onChange={(e) => typed(e.target.value)} onBlur={(e) => { settle(); p.onBlur?.(e); }} onKeyDown={(e) => { if (e.key === 'Enter') settle(); p.onKeyDown?.(e); }} />
         <span ref={out} className="zh-in-show" aria-hidden="true">{text || EMPTY[type]}</span>
       </span>
+      <Heard text={odd} />
       {bad === text && <small className={`zh-in-bad${bad ? ' is-back' : ''}`} role="alert">{tidy(bad ? `刚才写的没认出来，已改回${bad}` : `没认出来，照 ${p.placeholder?.replace(/^如[：\s]*/, '') || LIKE[type]} 这样写` /* 框里举的是哪个例子就说哪个：生日不举明年 */)}</small>}
     </>
   );

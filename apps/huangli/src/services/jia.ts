@@ -126,7 +126,7 @@ const preset = (j: Jia) => !j.nvName && ((j.nanName === j.name && (j.name === '�
 /** 像求助的称呼换回默认叫法，原话收进 said。没有这种称呼的原样返回。 */
 function hushNames(j: Jia): Jia {
   const said = new Set(j.said);
-  const ok = <T extends string | undefined>(n: string | undefined, plain: T) => (typeof n === 'string' && fieldHelp(n, true) ? (said.add(n), plain) : n) as T;
+  const ok = <T extends string | undefined>(n: string | undefined, plain: T) => (typeof n === 'string' && fieldHelp(n) ? (said.add(n), plain) : n) as T;
   const row = <T extends { name: string }>(xs: T[], plain: string) => xs.map((x) => (x && typeof x === 'object' ? { ...x, name: ok(x.name, plain) } : x));
   const out: Jia = { ...j, name: ok(j.name, undefined), nanName: ok(j.nanName, undefined), nvName: ok(j.nvName, undefined),
     ...(Array.isArray(j.kids) ? { kids: row(j.kids, '宝宝') } : {}), ...(Array.isArray(j.elders) ? { elders: row(j.elders, '长辈') } : {}), ...(Array.isArray(j.partners) ? { partners: row(j.partners, '合伙人') } : {}),

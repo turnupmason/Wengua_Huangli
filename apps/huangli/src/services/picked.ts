@@ -6,8 +6,7 @@ import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanac
 import { OWN } from '../domain/after';
 import { dayName, nameWith, shopOf } from '../domain/countdown';
 import { isSang } from '../domain/eventGroup';
-import { goodName } from '../domain/ownName';
-import { fieldHelp } from '../domain/fieldHelp';
+import { asName, fieldHelp } from '../domain/fieldHelp';
 import { helpKind, isUnsure, once } from '../domain/qiuzhu';
 import { toldOf, type Told } from '../domain/told';
 
@@ -153,7 +152,7 @@ export function keepDates(group: string, list: KeptDate[]): boolean {
 const keptEvent = (n: string) => EVENT_LIST.find((v) => v.label === (n === '嫁娶' ? '婚嫁' : n));
 /** 一张自家开店单子上，签约、装修开工和开业是同一家店；老单子只有开业那条写着店名，读的时候补上。 */
 const shopIn = (xs: KeptDate[], k: KeptDate): string | undefined => k.shop ?? (/^(签约交易|装修开工)$/.test(k.name) ? xs.find((x) => x.shop)?.shop : undefined);
-const keptName = (n: string, shop?: string): string => { const e = keptEvent(n), base = e ? dayName(e.id, showLabel(e.label)) : n; return typeof shop !== 'string' || !shop || !goodName(shop, '') ? base : e ? nameWith(e.id, base, shop) : n === '装修开工' ? nameWith('zhuangxiu', '装修', shop) /* 和选日子里定的同一个叫法 */ : base; };
+const keptName = (n: string, shop?: string): string => { const e = keptEvent(n), base = e ? dayName(e.id, showLabel(e.label)) : n; return typeof shop !== 'string' || !shop || !asName(shop, '') ? base : e ? nameWith(e.id, base, shop) : n === '装修开工' ? nameWith('zhuangxiu', '装修', shop) /* 和选日子里定的同一个叫法 */ : base; };
 /** 替自己开的店定过日子的，有哪几家。 */
 export const shopNames = (): string[] => [...new Set(comingDates('').flatMap((x) => (x.guest ? [] : shopOf(x.name) || [])))];
 /** 名字里写的是哪家店；「旺角签约」没带「店」字的，有了旺角开业也认得。 */
