@@ -11,7 +11,7 @@ extension WidgetCheck {
         let from = Date()
         app.launch()
         // 云端头一回开得慢，等底栏「今日」出来再走；等满一分钟还在转圈，才是页面毛病
-        let up = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == '今日'")).firstMatch.waitForExistence(timeout: 60)
+        let up = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", hash == "#/account" ? "获取验证码" : "今日") /* 账号那一页盖住底栏 */).firstMatch.waitForExistence(timeout: 60)
         print("开 \(hash) 等了 \(Int(Date().timeIntervalSince(from))) 秒\(up ? "" : "，底栏没出来")")
         if !up { shot("30-没开出来-\(hash.filter { $0.isLetter })"); XCTFail("\(hash)：等满 60 秒底栏还没出来") }
         sleep(2)

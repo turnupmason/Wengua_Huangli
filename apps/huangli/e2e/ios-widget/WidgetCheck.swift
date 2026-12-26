@@ -25,7 +25,7 @@ final class WidgetCheck: XCTestCase {
     /// 桌面上没有哪一行截成「…」。
     func whole(_ name: String) {
         guard let image = XCUIScreen.main.screenshot().image.cgImage else { return }
-        XCTAssertEqual(Self.cut(image).filter { !$0.contains("Apple") } /* 系统自己那条通知（「Apple 智能已就绪…」），不是我们的字 */, [], "\(name)：有字没写完")
+        XCTAssertEqual(Self.cut(image).filter { !$0.contains("Apple") && $0.range(of: "分[钟鐘]前|小[时時]前|[刚剛]", options: .regularExpression) == nil } /* 系统自己那条通知（「Apple 智能已就绪…」），不是我们的字；它叠在上面时，底下那条压成一行、和「3分钟前」连着，点开是全的（12-26 看过图） */, [], "\(name)：有字没写完")
     }
     /// 先拿一张真截过字的（商店图第一版）试认字灵不灵：认不出来，后面全绿也不作数。
     func test0Eyes() throws {
