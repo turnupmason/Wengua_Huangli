@@ -51,6 +51,9 @@
 .app .mine-shop li > a > small { flex: 1 1 6.5em; } /* 字放大了、名字长的，日子掉到下一行，不伸出卡片 */
 .app .mine-shop li > a > small + small { flex-basis: 100%; }
 .home-rows .mine-shop li > a:only-child { grid-column: 1 / -1; }
+
+.remind-page .mine-plan p { margin: 0 0 6px; }
+.mine-plan .home-acts > a { align-self: center; }
 .mine-shop .mine-go { margin-left: auto; font-weight: 600; }
 .mine-shop .mine-go u { text-underline-offset: 3px; }
 .app .mine-list .shun-note { margin: 0; padding-bottom: 14px; }

@@ -433,6 +433,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-cal-slot, .app .alm-add-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .app :is(.pick-cal-slot, .alm-add-cal, .pick-mine-acts) .add-cal { display: contents; } /* 第十一轮 r36-9：提示排在两颗按钮下面，不挤开「分享这天」 */
 .app :is(.pick-cal-slot, .alm-add-cal, .pick-mine-acts) .add-cal > small { order: 9; flex-basis: 100%; }
+.app :is(.pick-cal-slot, .alm-add-cal, .pick-mine-acts) .add-cal > small + button { margin-top: 0; } /* 说明排到下面去了，这颗和「分享这天」一样高（34j-P1） */
 .app .pick-mine li { flex-wrap: wrap; }
  /* 两个小入口并排，不叠在结论右边 */
  .app .pick-cal-slot:empty { display: none; }

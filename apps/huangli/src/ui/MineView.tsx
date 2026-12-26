@@ -19,11 +19,13 @@ import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { answerOf, DEBT, debtsOf, doneDates, dropHold, heldDates, lentOn, nextDays, oweSay, owing, paid, scoreDay, setAnswer, settle, useOpen, waiting, whatSay, type LineItem } from '../services/homeLine';
+import { answerOf, DEBT, debtsOf, doneDates, dropHold, fixDay, heldDates, lentOn, nextDays, oweSay, owing, paid, scoreDay, setAnswer, settle, useOpen, waiting, whatSay, type LineItem } from '../services/homeLine';
 import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, shopRows } from '../services/homePlan';
 import { renoNow } from '../services/reno';
+import { shopPlan, type ShopPlan } from '../services/ahead';
+import { useRemote } from './common';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
 import { jiaNames, familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
@@ -122,6 +124,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
                   {x.date >= today && !answerOf(x) && acts(x)}
                 </li>)) : <li key={step}><a href={to} aria-label={`${s.shop}${step}还没定，去挑`}><b>{step}</b><small>还没定</small><span className="mine-go"><u>去挑</u><span className="go" aria-hidden="true"> ›</span></span></a></li>))}
                 {[...s.memos, ...s.follows].sort((a, b) => a.date.localeCompare(b.date)).map((x) => ('note' in x ? <FollowRow key={x.key} x={x} today={today} name={x.name.slice(s.shop.length)} /> : <li key={x.key}><a href={x.hash} aria-label={x.name}><b>{tidyUser(x.name.slice(s.shop.length))}</b><small><Nw>{`${yearOf(x.date, today)}${rowDate(x.date)}，`}</Nw>{tidy(leftDays(x.date, today))}</small></a>{acts(x)}</li>))}</ul>
+              <PlanBack s={s} today={today} jia={jia} />
             </li>
           ))}{firm.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
@@ -224,6 +227,24 @@ function Debt({ x, today, paid }: { x: KeptDate; today: string; paid: () => void
     <span className="mine-acts"><button type="button" aria-label={`还清这一笔${x.who ? `，${x.who}` : ''}`} onClick={() => { if (settle(x, today)) paid(); }}>还了</button><button type="button" aria-expanded={on} onClick={() => setOn(!on)}>改日子</button></span>
     {on && <DebtAsk item={x} today={today} mine={() => setOn(false)} />}
   </li>;
+}
+
+/** 开业定了，签约、装修还缺着的：照开业那天倒着排，一次给一套（p34j）。 */
+function PlanBack({ s, today, jia }: { s: ReturnType<typeof shopRows>[number]; today: string; jia: Jia }) {
+  const day = (step: string) => s.steps.find((x) => x.step === step)?.xs.find((x) => !answerOf(x))?.date, had = (step: string) => s.steps.find((x) => x.step === step)?.xs.at(-1)?.date;
+  const open = day('开业'), sign = had('签约'), fit = had('装修'), [on, setOn] = useState(false), [bad, setBad] = useState(false);
+  const r = useRemote(on && open ? `shop:${s.shop}:${open}:${sign}:${fit}:${today}:${JSON.stringify(jia)}` : null, () => shopPlan(open!, { sign, fit }, jia, today));
+  if (!open || open <= today || (sign && fit) || (fit && fit <= plus(today, 1)) /* 都动工了，不再替他排签约 */) return null;
+  if (!on) return <button type="button" className="dj-inline" onClick={() => setOn(true)}>{withGo('照开业那天倒着排一套')}</button>;
+  if (!r.data) return <p role="status">{r.error ? <>{tidy('没排出来，网络断了或太慢。')}<button type="button" className="dj-inline" onClick={r.retry}>重试</button></> : '正在排…'}</p>;
+  const NAME = { qiyue: '签约', zhuangxiu: '装修' }, fix = (xs: ShopPlan['days']) => setBad(!xs.every((d) => fixDay(d.e, d.date, `${s.shop}${NAME[d.e]}`)));
+  return <div className="mine-plan" role="status">
+    {r.data.days.map((d) => <p key={d.e}><b>{NAME[d.e]}</b> <Nw>{`${rowDate(d.date)}，${d.tier}`}</Nw></p>)}
+    {r.data.late && <p>{tidy(r.data.late)}</p>}
+    <div className="home-acts">{r.data.days.length > 0 && <button type="button" className="is-main" onClick={() => fix(r.data!.days)}>{r.data.days.length > 1 ? '就定这两天' : '就定这天'}</button>}{r.data.days.length > 1 && <button type="button" onClick={() => fix(r.data!.days.slice(1))}>签过了，只定装修</button>}
+      {r.data.late && <a className="dj-inline" href={`#/pick?e=kaiye&m=${open.slice(0, 7)}&huan=${open}`}>{withGo('改开业的日子')}</a>}<button type="button" onClick={() => setOn(false)}>先不排</button></div>
+    {bad && <p role="alert">{tidy(NO_SAVE)}</p>}
+  </div>;
 }
 
 /** 办完一件替他排好的（车险续保、回门）：看得到、改得了日子、去得掉（N02-13）。 */
