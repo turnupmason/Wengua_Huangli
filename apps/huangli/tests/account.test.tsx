@@ -133,6 +133,21 @@ const ent = (state: 'checking' | 'free' | 'member' | 'error', detail: object | n
 const sheet = (user: CloudUser | null, e = ent('free'), reason: 'account' | 'join' = 'account') => render(<AccountSheet reason={reason} user={user} entitlement={e} onClose={() => {}} />);
 const USER: CloudUser = { id: 'u', email: 'jia@example.com', phone: null, name: '', avatar: null, anonymous: false, provider: 'email' };
 
+it('开通页标题带正在看的月份，剩不到一周的不带；超大字时登录、条款不压在底下那条里，好处先摆一条', () => {
+  const now = new Date(), ym = (n: number) => { const d = new Date(now.getFullYear(), now.getMonth() + n, 1); return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, d.getMonth() + 1] as const; };
+  const head = (hash: string) => { location.hash = hash; const { unmount } = sheet(null, ent('free'), 'join'); const s = document.querySelector('.acct-ask')!.textContent!.replace(/[\u2060\s]/g, ''); unmount(); return s; };
+  expect(head(`#/pick?e=banjia&m=${ym(2)[0]}`)).toBe(`看搬家入宅${ym(2)[1]}月哪几天能用`);
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 26, 10) });
+  expect(head('#/pick?e=banjia&m=2026-12')).toBe('看搬家入宅哪几天能用');
+  expect(head('#/pick?e=banjia&m=2027-01')).toBe('看搬家入宅1月哪几天能用');
+  vi.useRealTimers(); location.hash = '';
+  document.documentElement.dataset.fs = '3';
+  sheet(null, ent('free'), 'join');
+  expect(document.querySelectorAll('.acct-pitch > .acct-perks > li')).toHaveLength(1);
+  expect(document.querySelector('.acct-bar .acct-foot')).toBeNull(); expect(document.querySelector('.acct-pitch > .acct-foot')).toBeTruthy();
+  delete document.documentElement.dataset.fs;
+});
+
 describe('登录（开发预览的本机假账号）', () => {
   afterEach(() => localStorage.clear());
   it('邮箱 → 验证码 → 登录，发出登录状态变化', async () => {

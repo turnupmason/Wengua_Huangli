@@ -283,7 +283,7 @@ export default function BenmingTool() {
               <More title="这一年全部要小心的日子">
                 <p>{tidy(`这一年里（立春到下一年立春前），干支和${who}的生年相同或相冲的几种日子，每 60 天轮一次：`)}</p>
                 {/* 第三十批：原来一条里日期、名目、说明挤成一段；改成小标题＋说明＋日期，和上面「太岁、值年星」同一种写法 */}
-                {r.jiri.map((j) => <Fragment key={j.kind}><h4>{tidy(`${j.gz}日（${j.kind.replace('（反）', '')}）`)}</h4><p>{tidy(JIRI_SAY(who)[j.kind])}</p><p>{tidy(((ds) => (ds.length ? `${ds.map(ymd).join('、')}。${ds.length < j.dates.length ? '过了的不列。' : ''}` : `${j.dates.map(ymd).join('、')}，都过了。`))(j.dates.filter((d) => d >= now.date)))}</p></Fragment>)}
+                {r.jiri.map((j) => <Fragment key={j.kind}><h4>{tidy(`${j.gz}日（${j.kind.replace('（反）', '')}）`)}</h4><p>{tidy(JIRI_SAY(who)[j.kind])}</p><p>{tidy(((ds) => (ds.length ? `${ds.map(ymd).join('、')}。${ds.length < j.dates.length ? '过了的不列。' : ''}` : '这一年的都过了。'))(j.dates.filter((d) => d >= now.date)))}</p></Fragment>)}
               </More>
             </>
           );

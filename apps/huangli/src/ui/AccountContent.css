@@ -71,10 +71,10 @@
 
 .acct-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .acct-plan {
-  position: relative; display: grid; gap: 2px; justify-items: start; padding: 16px 14px 14px; border-radius: 12px; border: 1.5px solid var(--rule-2);
-  background: var(--leaf); color: var(--mo); text-align: left; cursor: pointer;
+  position: relative; display: grid; gap: 2px; justify-items: start; padding: 16px 14px 14px; border-radius: 12px; border: 1px solid var(--rule);
+  background: none; color: var(--mo); text-align: left; cursor: pointer;
 }
-@media (hover: hover) { .acct-plan:not(:disabled):hover { border-color: var(--zhu-2); } }
+@media (hover: hover) { .acct-plan[aria-pressed='false']:not(:disabled):hover { border-color: var(--rule-2); } }
 .acct-plan:disabled { opacity: 0.6; cursor: default; }
 .acct-plan-name { font: 600 var(--fs-md) var(--hd); }
 .acct-plan-price { font: 600 var(--fs-lg) var(--sn); font-variant-numeric: tabular-nums; }
@@ -124,7 +124,7 @@
 /* 开通：头一眼是能多得什么、两档价钱、怎么试；一颗实底的按钮一直在底下 */
 .acct-ask { margin: 0 0 10px; font: 600 var(--fs-2xl)/1.35 var(--hd); color: var(--mo); }
 .acct-ask + .acct-perks { margin-top: 0; }
-.acct-plan[aria-pressed='true'] { border-color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); }
+.acct-plan[aria-pressed='true'] { border-color: var(--zhu); box-shadow: inset 0 0 0 1.5px var(--zhu); background: var(--leaf); }
 .acct-plan[aria-pressed='true'] .acct-plan-name::after { content: '✓'; position: absolute; top: 12px; right: 12px; color: var(--zhu); font: 600 var(--fs-md)/1.4 var(--sn); }
 .acct-plan-save { color: var(--ji); font: 600 var(--fs-xs)/1.5 var(--sn); }
 .acct-steps { padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
@@ -135,8 +135,8 @@
 .acct-pitch, .acct-me { display: flow-root; }
 .acct-back { margin-top: -6px; padding: 0; text-decoration: none; }
 .acct-bar { position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); z-index: 1; margin: 18px -20px calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 6px); border-top: 1px solid var(--rule-2); background: var(--card); }
-.acct-me > .acct-bar { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
 .acct-bar > p:first-child { margin-bottom: 8px; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: center; }
+.acct-bar > .acct-primary:last-child { margin-bottom: 8px; }
 .acct-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
 .acct-foot > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-xs) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-@media (max-width: 340px) { .acct-foot { gap: 0 12px; } html[data-fs='3'] .acct-foot span { display: none; } html[data-fs='3'] .acct-steps { padding-inline: 8px; } html[data-fs='3'] .acct-steps ol { padding-inline-start: 1.2em; } }
+@media (max-width: 340px) { .acct-foot { gap: 0 12px; } html[data-fs='3'] .acct-steps { padding-inline: 8px; } html[data-fs='3'] .acct-steps ol { padding-inline-start: 1.2em; } }
