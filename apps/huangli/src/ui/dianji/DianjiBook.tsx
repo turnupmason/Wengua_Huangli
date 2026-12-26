@@ -14,9 +14,9 @@ import { LockLine, useRemote } from '../shell';
 import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents, sure } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
-import { libAnswer } from '../../domain/searchTerms';
+import { askedWord, libAnswer } from '../../domain/searchTerms';
 import { EVENT_PLAIN } from '../../domain/eventPlain';
-import type { EventId } from '../../domain/almanacShared';
+import { EVENT_LIST, type EventId } from '../../domain/almanacShared';
 import { cutAfter } from '../../domain/cutAfter';
 import { currentLang, toJian } from '../../domain/fanti';
 import { dayGz } from '../../domain/ganzhi';
@@ -261,7 +261,9 @@ function lastSearch(): { h: string; y: number; hit?: string; top?: number } | nu
 
 const SENDS = '点了才会拿这几个字去书里找。';
 export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
-  const q = qOf(p);
+  const raw = qOf(p);
+  // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的、心里不好的整句照旧先问（下面都看原话 raw）
+  const q = useMemo(() => (raw && !helpInBook(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw, [raw]);
   const o = Math.max(0, Number(p.get('o')) || 0);
   const fb = p.get('b') ?? '';
   const ff = p.get('f') ?? '';
@@ -271,14 +273,14 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const key = `${q}|${o}|${fb}|${ff}`;
   // 求助的、认不出又很重的整句：没说「我在查书」以前不发到服务器（mang3）
   const [book, setBook] = useState(''); // 答过「我在查书」的那句
-  const sos = q && book !== q ? helpInBook(q) : null, core = q.replace(/[《》\s]/g, '');
+  const sos = q && book !== raw ? helpInBook(raw) : null, core = q.replace(/[《》\s]/g, '');
   const all0 = (ctx.index?.fields ?? []).flatMap((f) => f.books), byName = all0.filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   const alias = byName.length ? '' : bookIdOf(core), named = alias ? all0.filter((b) => b.id === alias) : byName; // 俗称、简称（董公选日）也找得到
   /** 常见的词先一句白话、给个去处，下面才是原文（常问的话六丙，低·典籍）。 */
   const lib = useMemo(() => (q ? libAnswer(toJian(core)) : null), [q]); // eslint-disable-line react-hooks/exhaustive-deps
   // 直接去搜的只有书名、书里的名目、写到梦的，和选日子套得上句式的（同一个 sure，mang5b）；别的先问，没答以前不发出去（mang3）
-  const known = /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q), asked = book === q && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
-  const hold = !!sos || (!asked && q !== '' && (!known || (q.length > 3 && (unsureAway(q) || maybeMeet(q)))));
+  const known = /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q), asked = book === raw && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
+  const hold = !!sos || (!asked && q !== '' && (!known || (raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))));
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
@@ -375,10 +377,10 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       <Crumbs />
       <header className="dj-head">
         <H1 name="检索典籍">检索</H1>
-        <SearchBox initial={q} />
+        <SearchBox initial={raw} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(q)} /> : hold && <AskFirst key={q} q={cool(q) ? q.trim() : undefined}><Other onClick={() => setBook(q)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
+      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <AskFirst key={raw} q={cool(raw) ? raw.trim() : undefined}><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
       {/* 搜的是书名、书里的名目、平常词（cool，和选日子、解梦同一把尺）的不摆这一行；认不准的、先问过的照旧 */}
       {q && (hold || asked || !(lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || cool(q))) && <HelpLine loud={!hold && asked /* 先问过、答了「接着找」的，电话还留一行 */} />}
       {!hold && !asked && <JieFound q={q} />}

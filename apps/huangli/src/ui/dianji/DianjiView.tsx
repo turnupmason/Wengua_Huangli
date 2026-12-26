@@ -159,9 +159,11 @@ function Home({ ctx }: { ctx: Ctx }) {
       {idx && (
         <div className="dj-head">
           <p className="dj-note">{tidy(only ? `有原文的 ${fields.reduce((n, f) => n + f.books.length, 0)} 部。` : bookCount(idx))}</p>
-          <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>
         </div>
       )}
+      {/* 「只看有原文的」和门类排一行：放不下（超大字）才各占一行（大屏 23） */}
+      <div className="dj-narrow">
+      {idx && <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>}
       {fields.length > 1 && (
         <nav className="dj-jump" aria-label="门类">
           {[...common, ...deep].map((f) => (
@@ -180,6 +182,7 @@ function Home({ ctx }: { ctx: Ctx }) {
           ))}
         </nav>
       )}
+      </div>
       {common.map(field)}
       {deep.length > 0 && (
         <details className="pro-card dj-deep" open={deepOpen} onToggle={(e) => (setDeepOpen(e.currentTarget.open), keepOpened('deep', e.currentTarget.open))}>

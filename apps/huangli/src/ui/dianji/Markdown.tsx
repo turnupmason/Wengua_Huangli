@@ -589,7 +589,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
           {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行：{r[0]}</option>)}
         </select>
-        <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
+        <dl className={rows[row].every((c) => [...c].length <= 8) ? 'is-even' /* 都是短字：两栏对半分，不挤在左边（大屏 20） */ : undefined}>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
       {/* 逐行读着，原表收起，不把同一张表列两遍（2026-12-25 视觉总监 77） */}
       <div ref={ref} hidden={wide && row !== null} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${tight ? ' is-tight' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>

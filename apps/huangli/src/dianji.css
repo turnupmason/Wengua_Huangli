@@ -309,6 +309,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-toc-sheet .dj-find { position: sticky; top: 64px; }
 .dj-reader > h2 { scroll-margin-top: calc(76px + var(--app-safe-top)); }
 .dj-row-read dl { display: grid; grid-template-columns: minmax(3em, 1fr) 2fr; gap: 8px; margin: 0; }
+.dj-row-read dl.is-even { grid-template-columns: 1fr 1fr; }
 .dj-row-read dt { color: var(--mo-2); }
 .dj-row-read dd { margin: 0; }
 .dj-tool-head details { color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); }
