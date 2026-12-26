@@ -12,7 +12,7 @@ import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { gzFor, isLichunDay, jiaNames, useJia } from '../../../services/jia';
 import { examDays } from '../../../services/picked';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
-import { plus } from '../../../domain/familyDays';
+import { addDays } from '../../../domain/searchDays';
 import { CHONG, dayGz } from '../../../domain/ganzhi';
 import { laoJi } from '../../../domain/laoJi';
 import { PERIOD } from '../../../domain/hourSay';
@@ -124,7 +124,7 @@ export default function WenchangTool() {
       if (latest.current === key) setGood(x);
       if (!x?.days.length) return;
       const first = x.days.find((d) => d.use !== '入学拜师')?.date;
-      if (first && first <= plus(now.date, 14)) return;
+      if (first && first <= addDays(now.date, 14)) return;
       const exam = first ? undefined : await examDay(calc.now!.nextZhiDays(z, now.date, 28).slice(8));
       const d = await import('../../../services/ahead') /* 带历法库，用到再下 */.then((m) => m.soonFlat(now.date, 'kaoshi', jia)).catch(() => '');
       const soon = d && CHONG(dayGz(d)[1]) !== gzFor(jia, form.birth)?.[1] ? d : '';
