@@ -11,8 +11,8 @@ import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync
 
 // shortcut: 别的时区照旧等脚本；那边头一回来的人多了，在 first-pages.ts 加一条
 const ZONES = process.env.FIRST_ZONES?.split(',') ?? Object.keys(FIRST_ZONES);
-// 最多四个一起画。前四个（国内、美国）每个最多 4 分钟，后面的 2 分钟：到点就停，画到哪天算哪天，整步约 6 分钟，不顶着 Cloudflare 20 分钟的上限
-const AT_ONCE = Math.min(4, availableParallelism()), minutes = (i: number) => (i < 4 ? 4 : 2) * AT_ONCE / 4;
+// 最多四个一起画。前四个（国内、美国）每个最多 6 分钟，后面的 3 分钟：到点就停，画到哪天算哪天，整步 9 分钟出头；线上别的步骤一共 3 分多钟（2026-12-23 那次），不顶着 Cloudflare 20 分钟的上限
+const AT_ONCE = Math.min(4, availableParallelism()), minutes = (i: number) => (i < 4 ? 6 : 3) * AT_ONCE / 4;
 // shortcut: 从构建那天起画 30 天，超过 30 天没发新版就照旧等脚本；发版变稀了再加长
 const DAYS = Number(process.env.FIRST_DAYS ?? 30);
 const tmp = 'dist/daily/first-tmp';

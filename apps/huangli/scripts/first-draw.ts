@@ -87,8 +87,9 @@ const start = new Real(); // 从构建这天的前一天起：别的时区可能
 // 先各画一遍不要：分包头一次才下，那一遍可能少半句
 for (const hash of Object.keys(FIRST_PAGES)) await draw(hash, [start.getFullYear(), String(start.getMonth() + 1).padStart(2, '0'), String(start.getDate()).padStart(2, '0')].join('-'), 12);
 const upto: number[] = [], all = Object.entries(FIRST_PAGES);
-// 今日、选日子、理发、搬家先画满日子，时间有余再画按事的
-for (const pages of [all.slice(0, MAIN), all.slice(MAIN)]) for (let i = -1; i < Number(days) && performance.now() - t0 < Number(minutes) * 60_000; upto[+(pages.length > MAIN)] = ++i) {
+// 头 10 天每一页都先画齐（发版勤，用到的多半是这几天），再把今日、选日子、理发、搬家画满，时间有余才往后画按事的
+const main = all.slice(0, MAIN), rest = all.slice(MAIN), N = Number(days);
+for (const [pages, a, b] of [[main, -1, 9], [rest, -1, 9], [main, 9, N], [rest, 9, N]] as const) for (let i = a; i < b && performance.now() - t0 < Number(minutes) * 60_000; upto[+(pages === rest)] = ++i) {
   const d = new Real(start.getFullYear(), start.getMonth(), start.getDate() + i, 12), date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   // 换时辰的钟点（夜里 0 点换日子），晚上 8 点（今天做不成了，「还有几天」从明天数起），加上北京换日子的那个钟点：那时起多写一句「（北京已是 X 日）」
   const HOURS = [...new Set([0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 20, 21, 23, new Real(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 16)).getHours()])].sort((a, b) => a - b);
