@@ -11,6 +11,7 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
+export { cool } from './askKind';
 import { askFrame, eventFrame, loreFrame } from './frame';
 import { helpKind, isUnsure, ownFuneral } from './qiuzhu';
 import { askSearch, BENMING, WENCHANG, type Asked } from './searchAsk';

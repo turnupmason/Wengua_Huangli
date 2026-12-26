@@ -10,12 +10,11 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, type AskKind } from './askKind';
-import { askFrame } from './frame';
-import { patient } from './qiuzhu';
-export { askKindOf, everyday, type AskKind } from './askKind';
+import { askKindOf, topicOf, type AskKind } from './askKind';
+import { askFrame, easy } from './frame';
+export { askKindOf, cool, everyday, plainAsk, type AskKind } from './askKind';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
-export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) ? askKindOf(q) : null);
+export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) || easy(q) ? askKindOf(q) : null);
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -65,7 +64,10 @@ export function stepsSay(x: Xlr): string[] {
 }
 
 /** 没认出问的是哪类事时，每类给几句现成的（mang3）：点哪句只答哪句，原话不配吉凶。 */
-export const READY = ['求财顺不顺', '工作顺不顺', '考试能不能过', '感情顺不顺', '东西丢在哪了', '出门顺不顺', '有没有回信', '今天运气怎么样'];
+export const READY = ['求财顺不顺', '工作顺不顺', '考试能不能过', '感情顺不顺', '东西丢在哪了', '出门顺不顺', '有没有回信', '官司顺不顺', '孩子的事顺不顺', '今天运气怎么样'];
+/** 先问那屏上的几句，猜得最像的放第一。 */
+const FIRST: Partial<Record<AskKind, string>> = { money: '求财顺不顺', work: '工作顺不顺', exam: '考试能不能过', love: '感情顺不顺', find: '东西丢在哪了', trip: '出门顺不顺', wait: '有没有回信' };
+export const readyFor = (q: string): string[] => { const t = toJian(q), one = /[被人司].?告|官司|起诉|传票|律师/.test(t) ? '官司顺不顺' : /孩|娃|儿子|女儿|闺女/.test(t) ? '孩子的事顺不顺' : FIRST[topicOf(q) ?? 'other']; return one ? [one, ...READY.filter((x) => x !== one)] : READY; };
 /** [大字：答的那半句, 可以照做的一条]。照两部书这一宫的意思说（大安不动、留连拖、速喜快、赤口口舌、小吉和合、空亡音信稀），不加书外的吉凶。 */
 export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | 'other'>, [string, string]>> = {
   大安: {
@@ -150,9 +152,9 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
 const BIG = /分手|离婚|退婚|结婚|领证|绝交|断绝|辞职|裸辞|跳槽|退学|休学|[买卖]房|借钱|钱借|贷款|投资|创业|移民|要孩子|怀上|官司|起诉|仲裁/;
 /** 「可以这样用」：每一课至少一条能照做的（other 用这一宫自己那条、day 去选日子，在 XiaoliurenTool 里加）。大事不催人「今天就开个头」，只请他和人商量；靠运气的劝一句。 */
 export function askTodo(gong: string, q: string, kind: AskKind = askKindOf(q)): string[] {
-  if (patient(q)) return ['看病、用药、动手术，都听医生的。'];
   const t = toJian(q), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
   return [
+    /被[^，。]{0,4}(?:告了|起诉)|传票|官司/.test(t) ? '法院通知上写了哪天，就按那天办；拿不准的，早点找律师问。' : '',
     kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : kind === 'other' || kind === 'day' || (big && kind === 'do') ? '' : ASK_SAY[gong][kind][1],
     /彩票|中奖|刮刮乐|麻将|打牌|扑克|斗地主/.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : /股票|股市|炒股|基金|大盘|币圈|炒币|比特币|期货/.test(t) ? '涨跌谁也说不准，别照这一课去买卖。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : '要紧的事，照实际情况拿主意。',
   ].filter(Boolean);

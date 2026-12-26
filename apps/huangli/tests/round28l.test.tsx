@@ -9,7 +9,7 @@ import own from './fixtures/crisis-own60.json';
 import meet from './fixtures/meet-blind.json';
 import { heldQ, qOf } from '../src/domain/held';
 import { crisisText, helpKind, helpRegion, isDream, isUnsure, maybeMeet, quickTel } from '../src/domain/qiuzhu';
-import { ASK_SAY, READY, everyday } from '../src/domain/xiaoliuren';
+import { ASK_SAY, READY, cool, everyday } from '../src/domain/xiaoliuren';
 import { SearchPage } from '../src/ui/dianji/DianjiBook';
 import { TrialCtx } from '../src/ui/dianji/toolKit';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
@@ -50,7 +50,7 @@ describe('求助句三处走到吉凶的是 0', () => {
       if (!NO_TEL.includes(k ?? '')) expect(phones(r).length, q).toBeGreaterThan(0);
       if (!k) {
         const names = [...r.querySelectorAll('button')].map((b) => flat(b)).filter((t) => t !== '改一改再问' && !READY.includes(t)) /* 现成的几句另测 */;
-        expect(names.slice(0, 3)).toEqual(['有人伤害我，逼我，不让我走', '我很难受，撑不住', '病了、伤了']);
+        expect(names.filter((t) => !/^(?:有没有怀上|身体、看病)$/.test(t)).slice(0, 3), q).toEqual(cool(q) ? ['我很难受', '有人伤害我', '被骗了钱'] : ['有人伤害我，逼我，不让我走', '我很难受，撑不住', '病了、伤了']);
         for (const n of names) {
           cleanup(); const a = shake(q); fireEvent.click(btn(a.r, n));
           expect(flat(a.r), `${q} › ${n}`).not.toMatch(VERDICT); expect(phones(a.r).length, `${q} › ${n}`).toBeGreaterThan(0);

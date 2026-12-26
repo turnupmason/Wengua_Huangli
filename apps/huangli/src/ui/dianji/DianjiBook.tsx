@@ -16,6 +16,7 @@ import { searchEvents, sure } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
 import { md } from '../../domain/wojia';
+import { cool, term } from '../../domain/askKind';
 import { helpInBook, maybeMeet, unsureAway } from '../../domain/qiuzhu';
 import { AskFirst, CrisisHelp, HelpLine, Other } from '../CrisisHelp';
 import { heldQ, qOf } from '../../domain/held';
@@ -268,7 +269,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const sos = q && book !== q ? helpInBook(q) : null, core = q.replace(/[《》\s]/g, '');
   const named = (ctx.index?.fields ?? []).flatMap((f) => f.books).filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   // 直接去搜的只有书名、书里的名目、写到梦的，和选日子套得上句式的（同一个 sure，mang5b）；别的先问，没答以前不发出去（mang3）
-  const known = /梦/.test(q) || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q), asked = book === q && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
+  const known = /梦/.test(q) || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q), asked = book === q && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
   const hold = !!sos || (!asked && q !== '' && (!known || (q.length > 3 && (unsureAway(q) || maybeMeet(q)))));
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
@@ -361,8 +362,8 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(q)} /> : hold && <AskFirst key={q}><Other onClick={() => setBook(q)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
-      <HelpLine loud={!hold && (asked || (ready?.total === 0 && !/梦/.test(q))) /* 没找到、答过「接着找」的，电话直接摆出来 */} />
+      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(q)} /> : hold && <AskFirst key={q} q={cool(q) ? q.trim() : undefined}><Other onClick={() => setBook(q)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
+      <HelpLine loud={!hold && asked /* 先问过、答了「接着找」的，电话还留一行 */} />
       {!hold && !asked && <JieFound q={q} />}
       {!hold && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">

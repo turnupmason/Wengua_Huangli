@@ -8,8 +8,8 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import common from './fixtures/common-asks.json';
 import { sure } from '../src/domain/eventSearch';
-import { dreamAtOnce, dreamRisk, happening, helpInDream, helpKind, isDream, isUnsure, likeDream, maybeMeet, nameHelp, patient, unsureAway } from '../src/domain/qiuzhu';
-import { askTodo, calm } from '../src/domain/xiaoliuren';
+import { dreamAtOnce, dreamRisk, happening, helpInDream, helpKind, isDream, isUnsure, likeDream, maybeMeet, nameHelp, unsureAway } from '../src/domain/qiuzhu';
+import { calm } from '../src/domain/xiaoliuren';
 import { familyLink, readFamily } from '../src/services/family';
 import { familyAll, familyIcs } from '../src/services/homePlan';
 import { cleanJia, jiaNames, loadStore, partnerLabel, putJia } from '../src/services/jia';
@@ -40,9 +40,8 @@ describe('最常问的话', () => {
     for (const [xs, f] of [[common.xiaoliuren, (q) => ask(q) || !calm(q)], [common.pick, (q) => ask(q) || (q.length > 3 && !sure(q))], [JM, (q) => !dreamAtOnce(q) && (!!helpInDream(q) || unsureAway(q) || happening(q) || !likeDream(q))]] as [string[], (q: string) => boolean][]) expect(xs.filter(f).length / xs.length, xs[0]).toBeLessThan(0.05);
     expect([...XL, ...common.pick].filter(card)).toEqual([]); expect(JM.filter((q) => helpInDream(q) && !dreamAtOnce(q))).toEqual([]);
   });
-  it('他会娶我吗、病什么时候好、妈妈手术顺利吗：一下就出结果；看病的底下一句听医生的', () => {
-    for (const q of ['他会娶我吗', '他有没有出轨', '孩子他爸会回来吗', '最近为什么这么倒霉', '病什么时候好', '妈妈手术顺利吗', '明天复查会没事吗']) { const c = xl(q), r = flat(c.querySelector('.dj-result')!); expect(r, q).toMatch(/起课时辰/); expect(r, q).not.toMatch(/先问一声|没认出|一课答不了/); expect(r.includes('都听医生的'), q).toBe(patient(q)); cleanup(); }
-    expect(askTodo('大安', '他会娶我吗').join()).not.toContain('医生');
+  it('他会娶我吗、为什么这么倒霉：一下就出结果', () => {
+    for (const q of ['他会娶我吗', '他有没有出轨', '孩子他爸会回来吗', '最近为什么这么倒霉']) { const c = xl(q), r = flat(c.querySelector('.dj-result')!); expect(r, q).toMatch(/起课时辰/); expect(r, q).not.toMatch(/先问一声|没认出|一课答不了/); cleanup(); }
   });
   it('字面像、带着险情的照旧拦', () => {
     for (const q of ['他会不会打死我', '前任会不会放过我', '该不该放下一切', '他会不会把我照片发出去', '我死了他会后悔吗', '要不要分手他说分手就去死', '他会不会骗我钱', '该不该原谅他动手', '手术要不要做', '要不要停药', '他会不会锁着我']) expect(helpKind(q) || isUnsure(q) || maybeMeet(q) || !calm(q), q).toBeTruthy();
@@ -55,7 +54,7 @@ describe('最常问的话', () => {
   });
   it('短梦第一下就解，说险情的上面留着电话、不自动存；成句说当下的先问', async () => {
     books();
-    for (const q of [...new Set([...common.jiemeng29, ...common.jiemeng])]) { const c = jm(q); await waitFor(() => expect(flat(c), q).toContain('算好还是不好'), { timeout: 60000 }).catch(() => expect(flat(c), q).toMatch(/这样的梦不好受/)); expect(flat(c), q).not.toContain('这是梦里的事吗'); if (dreamRisk(q)) { expect(flat(c.querySelector('.dj-result')!).indexOf('要是真的在发生，先打：'), q).toBe(0); expect(phones(c)[0], q).toBe('110'); expect(localStorage.getItem('huangli.dreams') ?? '', q).not.toContain(`"${q}"`); } cleanup(); }
+    for (const q of [...new Set([...common.jiemeng29, ...common.jiemeng])]) { const c = jm(q); await waitFor(() => expect(flat(c), q).toContain('算好还是不好'), { timeout: 60000 }).catch(() => expect(flat(c), q).toMatch(/这样的梦不好受/)); expect(flat(c), q).not.toContain('这是梦里的事吗'); if (dreamRisk(q)) { expect(flat(c.querySelector('.dj-result')!).indexOf('要是真的在发生，先打'), q).toBe(0); expect(phones(c)[0], q).toBe('110'); expect(localStorage.getItem('huangli.dreams') ?? '', q).not.toContain(`"${q}"`); } cleanup(); }
     for (const q of ['着火了，楼道全是烟', '車翻咗落坑', '宝宝噎住了', '他打我', '不想活', '煤气漏了', '一个人']) { expect(dreamAtOnce(q), q).toBe(false); const c = jm(q); expect(flat(c), q).not.toContain('算好还是不好'); expect(phones(c).length, q).toBeGreaterThan(0); cleanup(); }
   }, 600000);
 });

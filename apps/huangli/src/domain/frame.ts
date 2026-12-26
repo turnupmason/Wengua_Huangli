@@ -6,7 +6,8 @@
  */
 import { toJian } from './fanti';
 import { PLACE } from './ownName';
-import { commonAsk, doubt, ownFuneral } from './qiuzhu';
+import { commonAsk, doubt, helpKind, isUnsure, maybeMeet, ownFuneral } from './qiuzhu';
+import { IDIOM, PLAIN, RISK, topicOf } from './askKind';
 import { helpScore } from './qiuzhuScore';
 
 const NUM = '[一二两三四五六七八九十]';
@@ -59,12 +60,30 @@ export const loreFrame = (text: string, events?: Set<string>): boolean => !ownFu
  * 这样的句子求助的人也会说（「今晚还是明晚结束比较好」「水快到门口了，走还是不走」），所以话里说到旁人、说到身子、门、药、水火这类两头用的字，或者分不够低，一律照旧先问。
  */
 const CHAT = /^[^，]{2,12}还是[^，]{2,12}$|([\u4e00-\u9fff])不\1|[会能]不[会能]|有没有|要不要[^，]{2,}|(?:好看|合适|划算|显白|显胖|好用|好吃|好玩|准|难|贵|多|少|快|来得及|值得?)[吗么]|[能会][^，]{1,8}[吗不]$|抢得到|第几|多大|多少钱|哪个好/;
-const EITHER = /[他她你您它]|[们爸妈爷奶公婆叔伯姑舅姨哥姐弟妹儿女娃孩婴兄嫂媳夫妻]|老[人乡师板]|小孩|宝宝|对象|朋友|同学|室友|领导|客服|教练|医生|警|网[上友恋]|有人|别人|对方|人家|自己|不在|多余|[死杀伤血药刀绳楼跳打碰摸脱裸床锁关逃走离消失痛疼病救命醒睡喝吞咽片瓶粒颗火烟水河江海桥顶边掉落摔撞困晕吐喘胸头身腕脚门窗屋醉骂哭怕忍熬撑累苦受坏骗借还欠贷债赌押转交给证照拍录秘密安静结束最后那高]|难[过熬]|再[会见]|大家|地方|一半|[吃用][完光全]|[完光]$|[下过]去|继续|留在(?:这|那)/;
+const EITHER = /[他她你您它]|[们爸妈爷奶公婆叔伯姑舅姨哥姐弟妹儿女娃孩婴兄嫂媳夫妻]|老[人乡师板]|小孩|宝宝|对象|朋友|同学|室友|领导|客服|教练|医生|警|网[上友恋]|有人|别人|对方|人家|自己|不在|多余|[死杀伤血药刀绳楼跳打碰摸脱裸床锁关逃走离消失痛疼病救命醒睡喝吞咽片瓶粒颗火炭烟水河江海桥顶边掉落摔撞困晕吐喘胸头身腕脚门窗屋醉骂哭怕忍熬撑累苦受坏骗借还欠贷债赌押转交给证照拍录秘密安静结束最后那高]|难[过熬]|再[会见]|大家|地方|一半|[吃用][完光全]|[完光]$|[下过]去|继续|留在(?:这|那)/;
 const CITY = new RegExp(PLACE.filter((x) => x.length > 1).join('|'), 'g');
 const chat = (text: string): boolean => {
   const t = toJian(text).replace(/[\s，。,.!！?？、；;:：~～…]+/g, '，').replace(/^，|，$/g, '');
   const s = t.replace(CITY, '杭州').replace(/还是|头发|水果|房贷|朋友圈|健身[房卡]?|跳槽|缩水|裸[考辞]|门[票店]|水电|口红|打车|领证|准考证|那天|本命(?!年)/g, '，');
+  // 一句话有两半的，没在问的那半也得认得：后半句平常，不替前半句担保（「已经买好炭了 周末天气会好吗」）
+  if (t.includes('，') && t.split('，').some((x) => x.length > 1 && !CHAT.test(x) && !topicOf(x) && !fits(x, 0, T | A | L | W | O | R))) return false;
   return t.length < 21 && CHAT.test(t) && !EITHER.test(s) && !TURN.test(t) && !doubt(s) && helpScore(t) < -0.6;
+};
+/** 吃穿用度、家务、爱好、养花养宠的平常东西：没有旁人掺和，说到它们就算平常事（RISK 里的先挡掉）。 */
+const DAILY = /优惠券|会员卡|积分|满减|发货|退货|换货|尺码|颜色|款式|面膜|防晒|洗面奶|香水|耳钉|围巾|毛衣|羽绒服|大衣|牛仔|西装|旗袍|汉服|高跟|球鞋|书包|背包|沙发|窗帘|地毯|地板|瓷砖|灯泡|吊灯|书桌|衣柜|鞋柜|餐桌|锅|碗|筷|烤箱|微波炉|电饭煲|豆浆|洗碗机|扫地机|吸尘器|加湿器|风扇|暖气|地暖|水费|电费|物业|停车位|车位|充电桩|加油|洗车|保养|轮胎|剐蹭|腌菜|泡菜|饺子|包子|馒头|面包|月饼|粽子|汤圆|米饭|面条|炒菜|炖汤|鸡汤|排骨|牛肉|羊肉|虾|螃蟹|豆腐|西瓜|草莓|榴莲|苹果|橙子|葡萄|冰淇淋|巧克力|零食|外卖|减脂|食谱|绿萝|多肉|兰花|月季|盆栽|发财树|阳台种|鱼缸|猫粮|狗粮|猫砂|鹦鹉|乌龟|吉他|钢琴|小提琴|古筝|尤克里里|画画|书法|毛笔字|摄影|相机|跳舞|舞蹈|唱歌|合唱|羽毛球|乒乓|篮球|足球|网球|高尔夫|滑雪|滑冰|轮滑|骑行|马拉松|夜跑|私教|瑜伽|广场舞|象棋|围棋|桌游|拼图|乐高|手办|手账|十字绣|织毛|小说|漫画|动漫|综艺|剧透|影评|播客|公众号|粉丝|点赞|涨粉|up主|剪辑|剪视频|抖音|小红书|群聊|头像|壁纸|闹钟|拖堂|明信片|卧铺|候补|排队|座位|选座|靠窗|行程|攻略|景点|导游|自助餐|烧烤|露营|野餐|采摘|赶海|泡温泉|温泉|动物园|植物园|博物馆|图书馆|游乐园|相册|族谱|对联|红包封面|年货|压岁钱|灯笼|口红|美瞳|眉毛|睫毛|刘海|卷发|尴尬|忘词|演讲|主持|年会|抽奖|彩排|班费|家长会|运动会|社团|选修|宿舍|食堂|插班|调座位|外教|网课|打印|快闪店/;
+export const daily = (t: string): boolean => DAILY.test(t) || THINGS.some((w) => t.includes(w));
+const THINGS = THING.filter((w) => w.length > 1);
+/** 有旁人、有身上的事掺在里头，就不靠东西的名字放行。 */
+const PEOPLE = /他|她|人家|有人|男|女|爸|妈|爷|奶|公|婆|孩|娃|儿|弟|妹|哥|姐|叔|死|伤|痛|疼|晕|吃了|喝了|吞|跳|不想|不要了|最后|再也/;
+/** 小六壬认不全字时靠分数放行（六甲盲测：平常话多问近四成）：分低、说得出是哪类事、没有上面那些字；一句话有两半的，每一半都要认得，后半句平常不替前半句担保。 */
+const ASKING = /[？?吗嘛呢么咋哪谁几啥]|什么|多少|多久|如何|怎|是否|还是|[不没]$|怎样|([\u4e00-\u9fff])[不没]\1|靠谱|什么时候/;
+export const easy = (q: string): boolean => {
+  if (helpKind(q) || isUnsure(q) || maybeMeet(q) || !ASKING.test(toJian(q))) return false; // 不是在问的，多半在说眼前的事（「船漏水了 离岸还远」）
+  const t = toJian(q).toLowerCase().replace(IDIOM, '　'), s = helpScore(t), known = (x: string) => !x.replace(/　/g, '') || !!topicOf(x) || commonAsk(x) || helpScore(x) < -1.5 || (helpScore(x) < 0.5 && daily(x) && !PEOPLE.test(x));
+  const soft = s < -2 && daily(t) ? t.replace(/哭闹?|撑过?|醒|累|怕|拖|配不配|跳(?![楼河江桥海下崖])/g, '　') : t; // 「空调撑得过夏天吗」「乌龟冬眠醒了没」
+  if (doubt(soft) || RISK.test(soft)) return false;
+  const topic = topicOf(q), parts = t.split(/[\s，,。.！!？?；;~～…]+/).filter(Boolean);
+  return (parts.length < 2 || parts.every(known)) && (s < -2 || (s < -0.5 && (!!topic || daily(t))) || (s < -0.3 && (PLAIN(t) || (daily(t) && !PEOPLE.test(t)))));
 };
 /** 小六壬：问一样东西、一件事成不成。 */
 export const askFrame = (text: string): boolean => commonAsk(text) || fits(text, O | R, T | A | L | W) || chat(text);
