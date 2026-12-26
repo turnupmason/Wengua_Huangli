@@ -57,7 +57,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是 ${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是 ${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       <div className="remind-acts keep-acts">
         {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `${homeIcon() ? '选「存储到“文件”」' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存在下载文件夹里' /* 电脑、手机浏览器都是直接下载，没有哪一项可选（34j-5） */}。文件叫「黄历资料」，换${homeIcon() || iosSafari() ? '手机' : '电脑、换手机'}、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll().then(onDone); }}>存一份</button>}
         <label className="keep-file">拿回来
@@ -110,7 +110,7 @@ function SafariCard({ user }: { user: boolean }) {
       <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前存过，现在没了？')}</h2>
       <p className="remind-note">{tidy(mine
         ? `一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。主屏幕上的不会清，${file ? '以后从图标打开就行' : '存的一起带过去'}：`
-        : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面拿回来；手机日历里放过的，点开那条里的网址就能再定一次；都没有的再填一次，加到主屏幕就不会丢：')}</p>
+        : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面拿回来；手机日历里放过的，点开那条里的网址就能再定一次；发给过 TA 的单子，点聊天里那条也行；都没有的再填一次，加到主屏幕就不会丢：')}</p>
       <ol className="keep-steps">
         {file && <li><span>{tidy('存的东西太多，这次要自己带：先存一份，加好以后从图标打开，再拿回来。')}</span><button type="button" onClick={() => void saveAll()}>存一份</button></li>}
         <li><ShareIcon /><span>{tidy('就在这一页，点 Safari 的分享按钮；没看到，先点「⋯」。')}</span></li>

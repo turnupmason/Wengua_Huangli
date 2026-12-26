@@ -1796,7 +1796,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   </>);
   // 补做2（v4-U1、y1-A5）：婚嫁已用「我家」这一对的生肖，两个生肖框收进下面「怎么挑……」那一个折叠，首屏先见日历
   const coupleSame = (() => {
-    if (event !== 'jiaqu' || !jia.engaged) return '';
+    if (!/^(jiaqu|dinghun)$/.test(event) || !jia.engaged) return '';
     const z = zhuOf(jia);
     const g = jia.single ? (jia.sex === '男' ? z?.gz : undefined) : z?.gz;
     const b = jia.single ? (jia.sex === '女' ? z?.gz : undefined) : z?.nv;
@@ -2124,7 +2124,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {!teaserData && teaserKey && !teaser.error && !(needKid && !snap) && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", evL, "日期…"])}</p>}
             {/* 第十一轮：一眼能挑的两三行。第一行是等级最高里最早的一天；「本月最好的一天」（会员页、按月页同一天）不是它的，紧跟着列 */}
             {cardOn && (
-              <PickSum note={member ? '' : allMarked ? (cards.slice(0, seen).filter((c) => named.has(c.day.date)).length < teaserData!.top ? '月历上都标着' : '') : named.size ? `先给 ${named.size} 天，月历上标着；一眼看全月是会员的` : ''} title={cardT} good={teaserData!.top > 0 && !cardT.includes('没有') /* 标题说没有的，不给绿底 */} rows={cards.slice(0, seen).map(sumRow)} more={[...cards.slice(seen), ...left].map(sumRow)} go={showDay} say={cardSay} foot={footNode} tail={goldBtn}
+              <PickSum note={member ? '' : allMarked ? (cards.slice(0, seen).filter((c) => named.has(c.day.date)).length < teaserData!.top ? '月历上都标着' : '') : named.size ? `${m} 月先标 ${named.size} 天；一眼看全月是会员的` /* 下面列的有别的月份的，不说「月历上标着」（r12k-5） */ : ''} title={cardT} good={teaserData!.top > 0 && !cardT.includes('没有') /* 标题说没有的，不给绿底 */} rows={cards.slice(0, seen).map(sumRow)} more={[...cards.slice(seen), ...left].map(sumRow)} go={showDay} say={cardSay} foot={footNode} tail={goldBtn}
                 wait={teaserData!.top || yearGot || !yearAsk ? undefined : teaserYear.error ? <>往后的日子没查到。<button type="button" className="dj-inline" onClick={teaserYear.retry}>重试</button></> : tidy('正在往后找最近的好日子…')}
                 next={!teaserData!.top && month < MAX_MONTH && !(yearGot && !yearGot.first && !yearGot.next) && <button type="button" className="pick-sum-next" onClick={() => goMonth(nextTo)}>看{nextTo === shiftMonth(month, 1) ? '下个月' : ym(nextTo)}<span className="go" aria-hidden="true"> ›</span></button>}>
                 {!teaserData!.top && teaserData!.flat > 0 && <p>{tidy(`${mWord}还有 ${teaserData!.flat} 天可以考虑（平）。`)}</p>}
@@ -2261,7 +2261,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {snapState === 'bad' && <p role="alert">{tidy('这条链接里的等级、钟点没通过核对，先不写。请发给你的人再发一次完整的。')}</p>}
             {theirs && !given && pickedTier && pickedTier !== theirs.tier && <p>{tidy('你这里填的生日和对方的不一样，下面书上怎么说会有出入；定好的日子照旧。')}</p>}
             <Suspense fallback={null}><SentTicks name={dayName(event as EventId, evL)} event={event as EventId} date={selected!} /></Suspense>
-            <p>{tidy(swapHere ? `发给你的人改定了这天。你这里记的还是${nearMd(fixedDays[0])}，点一下就换过来。` : '发给你的人已经定了这天。你也想记着的，点「就定这天」，这里也替你倒数' + (sentOn(event, selected!) ? '，对方勾好的那张单子也在' : '') + '。')}</p>
+            <p>{tidy(swapHere ? `发给你的人改定了这天。你这里记的还是${nearMd(fixedDays[0])}，点一下就换过来。` : '发给你的人已经定了这天。你也想记着的，点「就定这天」，这里也替你倒数' + (sentOn(event, selected!) ? '，勾好的那张单子也在' : '') + '。')}</p>
             <div className="pick-this"><button type="button" className="pick-main" onClick={() => fixThis(evL, true)}>{swapHere ? swapSay(selected!, todayStr) : '就定这天'}</button></div>
           </section>
         )}
@@ -2341,7 +2341,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
             {/* 第五轮 F-16：会员在每天的结论下面已写「只按新郎（属X）一方算」，顶上不再说一遍 */}
             {event === 'jiaqu' && !member && couple && !(couple.bride && couple.groom) && <p className="alm-why-note">{tidy(((x) => `只按一方算：${x}生肖还没选，和${x}冲的日子${couple.groom ? '、大利月' : ''}都没算进来。知道了再选上，会重挑一遍。`)(couple.groom ? '女方' : '男方'))}</p>}
-            {event === 'dinghun' && <p className="alm-src">{tidy('按双方生肖看：和男女双方生肖相冲、相刑的日子不选。选了生肖就按新人看（只知道一方也行），不选就按「我家」看。')}</p>}
+            {event === 'dinghun' && ((say) => (coupleSame ? <details className="alm-infoline alm-hun-more"><summary><span>{tidyUser([groom, bride].flatMap((z, i) => (z ? [`${jiaNames(jia)[i]}属${animalOf(z)}`] : [])).join('，'))}{'\u3000'}改</span></summary><div className="alm-couple-edit"><p className="alm-src">{tidy(coupleSame)}</p><div className="alm-couple-pick">{couplePicker}</div></div>{say}</details> /* 填好的和婚嫁那页一样收起来，结论不压到半屏以下（r12k-P2） */ : say))(<p className="alm-src">{tidy('按双方生肖看：和男女双方生肖相冲、相刑的日子不选。选了生肖就按新人看（只知道一方也行），不选就按「我家」看。')}</p>)}
             {event === 'jiaqu' && <>
             {/* 第五轮 F-12：页太长，说明折起来，日历往上提；怎么挑、大利月、合婚提示、长辈四块再收进一个折叠，首屏先见日历和结论 */}
             {/* 第十轮 p13-2：只是领证的，不列送亲、大利月这些 */}

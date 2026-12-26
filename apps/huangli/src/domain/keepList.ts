@@ -40,7 +40,7 @@ const RULES: Record<string, Rule> = {
   picked: { part: 'home', ok: (p, v) => {
     if (p.length !== 2 || !/^[a-z0-9]{2,20}$/i.test(p[0]) || p[0] in {} /* 改过的文件写 constructor：按名字取会取到自带的函数 */ || !DAY.test(p[1]) || !v || typeof v !== 'object') return false;
     const { p: ticks, ...rest } = v as { p?: unknown };
-    return obj(rest, ['n', 'j', 'a'], 40) && (ticks === undefined || (Array.isArray(ticks) && ticks.length <= 12 && ticks.every((x) => text(x, 60))));
+    return obj(rest, ['n', 'j', 'a'], 40) && (ticks === undefined || (Array.isArray(ticks) && ticks.length <= 30 /* 婚礼那张有 16 样 */ && ticks.every((x) => text(x, 60))));
   } },
   /** [哪一种, 称呼, 月-日]：from 那一天的公历；solar 过公历的生日；zhi 家人发来的属相；lead 「别的」提前几天说。 */
   family: { part: 'home', ok: (p, v) => p.length === 3 && /^[a-z]{2,8}$/.test(p[0]) && p[1].length <= 20 && /^\d{1,2}-\d{1,2}$/.test(p[2]) && obj(v, ['from', 'solar', 'zhi', 'lead'], 10) },

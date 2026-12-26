@@ -35,12 +35,15 @@ function put<T>(key: string, k: string, v: T): boolean {
   return true;
 }
 export const setAnswer = (x: { name: string; date: string }, a: Answer) => put(AFTER, dayKey(x), a);
-/** 存着的原样：两个人的单子，后面跟着「\t哪天」（自己勾的）或「\t对方」。跟账号同步的、搬到新日子的照这份。 */
+/** 存着的原样：两个人的单子，后面跟着「\t谁、哪天」（写法见 domain/tickLink.ts）。跟账号同步的、搬到新日子的照这份。 */
 export const rawTicks = (x: { name: string; date: string }): string[] => { const v = read<string[]>(PREP)[dayKey(x)]; return Array.isArray(v) ? v : []; };
 const plainTick = (t: string) => t.split('\t')[0];
 export const ticked = (x: { name: string; date: string }): string[] => rawTicks(x).map(plainTick);
-/** by：新勾的这几样记上是谁、哪天（r12j 只加一样）；原来记着的不动。不给就照给的原样存。 */
-export const setTicked = (x: { name: string; date: string }, xs: string[], by?: string) => { const old = by ? rawTicks(x) : []; return put(PREP, dayKey(x), xs.map((t) => old.find((o) => plainTick(o) === t) ?? (by ? `${t}\t${by}` : t))); };
+export const setTicked = (x: { name: string; date: string }, xs: string[]) => put(PREP, dayKey(x), xs);
+/** 从手机日历点回来再定的：勾过的几样日历带不了，这里不当「一样没办」说（r12k-4）；合回来了、说没勾过的收走。 */
+const lostKey = (x: { name: string; date: string }) => `单子|${dayKey(x)}`;
+export const ticksLost = (x: { name: string; date: string }): boolean => readAsk()[lostKey(x)] === 'x';
+export const setTicksLost = (x: { name: string; date: string }, on: boolean) => { if (!on || !readAsk()[lostKey(x)]) putAsk(lostKey(x), on ? 'x' : 'no'); }; // 说过没勾过的不再问
 
 /** 「就定这天」：加上这一天；原来答过「改期了」的又定回同一天，照样倒数。 */
 /** 这回是从手机日历哪条点进来的（「事|日期」）：日历里已经有了，定下这天不再请他放一遍，也不再问过年（r02-X）。 */

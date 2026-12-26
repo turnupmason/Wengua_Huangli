@@ -6,7 +6,7 @@ import * as A from './fixtures/crisis-lines';
 import * as B from './fixtures/crisis-lines-2';
 import { nhSay } from '../src/domain/pickCard';
 import { homely, searchEvents } from '../src/domain/eventSearch';
-import { fixDay, readAsk, setTicked, ticked, TURN } from '../src/services/homeLine';
+import { fixDay, readAsk, ticked, TURN } from '../src/services/homeLine';
 import { NianNext } from '../src/ui/Nexts';
 import { PrepList } from '../src/ui/NextThing';
 import { NextFew } from '../src/ui/NextFew';
@@ -27,15 +27,13 @@ it('退一步用的，直接说是几点（j-2）', () => {
 it('两个人的单子：谁勾的写在后面；没勾也能发，写着还差几样、先办哪样（j-3、j-6）', () => {
   at('2027-01-05T10:00'); fixDay('jiaqu', '2027-05-15', '婚礼');
   const x = { name: '婚礼', date: '2027-05-15' }, c = render(<PrepList name="婚礼" event="jiaqu" date={x.date} today="2027-01-05" />).container;
-  expect(plain(c.textContent)).toMatch(/可以两个人一起勾：还差\d+样，最急的是[^。]+。发给另一半/);
+  expect(plain(c.textContent)).toMatch(/两个人一起勾，TA点开就合到一起：还差\d+样，最急的是[^。]+。发给TA/);
   const box = c.querySelectorAll('input')[0], word = plain(box.closest('label')!.textContent);
   fireEvent.click(box);
   expect(plain(box.closest('label')!.textContent)).toBe(`${word}你1月5日勾的`);
-  // 记号跟在后面，别处读到的还是那几个字；对方勾的不改已经勾过的
+  // 记号跟在后面，别处读到的还是那几个字
   const mine = ticked(x); expect(mine.join()).not.toMatch(/\t|2027/);
-  setTicked(x, [...mine, '酒店'], '对方');
-  expect(ticked(x)).toEqual([...mine, '酒店']);
-  expect(JSON.parse(localStorage.getItem('huangli.prep.v1')!)['婚礼|2027-05-15']).toEqual([`${mine[0]}\t2027-01-05`, '酒店\t对方']);
+  expect(JSON.parse(localStorage.getItem('huangli.prep.v1')!)['婚礼|2027-05-15']).toEqual([`${mine[0]}\t2027-01-05`]);
 });
 
 it('换月那天首页最上面一行，点「换好了」收走；不是那天没有（17j-1）', async () => {
