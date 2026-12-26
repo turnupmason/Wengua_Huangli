@@ -42,7 +42,7 @@ import { DateBox } from './DateBox';
 import { FamilyDays } from './FamilyDays';
 import { DoneSheet } from './DoneSheet';
 import { FromNote } from './FromNote';
-import { iosSafari, keepSay, LostLine } from './KeepLine';
+import { CLEARED, iosSafari, keepSay, LostLine } from './KeepLine';
 import { Anniv, BeMate, DebtAsk, DoneEarly, NextAsk } from './NextThing';
 import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
@@ -61,7 +61,7 @@ import './mine.css';
 const YearRound = lazy(() => import('./YearRound').then((m) => ({ default: m.YearRound })));
 const go = (t: string) => <>{t}<span className="go" aria-hidden="true"> ›</span></>;
 /** 一行一个去处，整行都能点。 */
-const Line = ({ href, name, say }: { href: string; name: string; say: string }) => <li><a href={href}><b>{go(name)}</b><small>{tidyUser(say)}</small></a></li>;
+const Line = ({ href, name, say, cls }: { cls?: string; href: string; name: string; say: string }) => <li className={cls}><a href={href}><b>{go(name)}</b><small>{tidyUser(say)}</small></a></li>;
 const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 const favNames = (): string[] => {
   try {
@@ -132,7 +132,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
             </li>
           ))}{firm.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
-              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small>{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yr(x.date)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small className="is-heed">{tidy(bad.get(`${x.event}|${x.date}`)!)}</small>}</a>
               {x.raw && !fieldHelp(x.raw) && !bad.has(`${x.event}|${x.date}`) && <small>{tidyUser(`你写的：${x.raw}`)}</small> /* 不和吉凶写在一起（mang5b） */}
               {acts(x)}
             </li>
@@ -182,7 +182,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           <CallRow today={today} />
           {jia.shan && <Line href="#/tuisuan/wojia" name="我家九宫格" say="书桌、床头、动工各在哪一边，每个月换" />}
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
-          <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
+          <Line href="#/cunfen" name="存一份、拿回来" cls={keepSay() === CLEARED ? 'is-clears' : undefined /* 上面那几张卡说过的，这行小字收起 */} say={(keepSay() === CLEARED && iosSafari() ? `${CLEARED}，加到主屏幕就不会` : keepSay()) || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
         </ul>
       </section>

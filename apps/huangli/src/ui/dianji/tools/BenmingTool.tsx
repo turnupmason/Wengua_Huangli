@@ -271,7 +271,7 @@ export default function BenmingTool() {
                 <ul className="dj-list">
                   {r.zhen.map((z, i) => <li key={i}>{tidy(`${z.name}（${z.gz}）到${fang(z.gong)}。`)}</li>)}
                 </ul>
-                <div className="dj-table is-short1">{/* 首列不折行：超大字下原来折成「十一／月／大雪／起」 */}
+                <div className="dj-table is-short1 is-even">{/* 首列不折行：超大字下原来折成「十一／月／大雪／起」 */}
                   <table>
                     <thead><tr><th>月份</th>{r.zhen.map((z, i) => <th key={i}>{tidy(z.name)}<br /><small>{tidy(z.gz)}</small></th>)}</tr></thead>
                     <tbody>

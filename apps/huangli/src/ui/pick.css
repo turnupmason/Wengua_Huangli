@@ -65,11 +65,10 @@ html .app .alm-grid:not(.as-list) > .alm-cell > small[data-three='5'] { font-siz
 .app .alm-grid.as-list .alm-cell > .alm-mv { grid-column: 4; }
 .app .alm-grid.as-list .alm-cell > .alm-hol { grid-column: 5; }
 .app .alm-grid.as-list .alm-cell > :is(.alm-row-lv, .seal, .dot) { grid-column: 6; justify-self: end; }
-.alm-row-lv { font: 600 1rem/1.5 var(--sn); color: var(--mo); white-space: nowrap; }
-.alm-row-lv:is([data-lv='上吉'], [data-lv='次吉']) { color: var(--ji); }
-.alm-row-lv:is([data-lv='凶'], [data-lv='大凶']) { color: var(--xiong); }
+.app.app .alm-grid.as-list .alm-cell.alm-cell > .alm-row-lv { position: static; width: auto; height: auto; padding: 0 6px; font: 600 1rem/1.5 var(--sn); letter-spacing: 0; transform: none; }
+@media screen and (max-width: 360px) { html[data-fs='3'] .app.app .alm-grid.as-list .alm-cell.alm-cell > .alm-row-lv { padding: 0 4px; font-size: .8rem; } }
 .app .is-sang .alm-row-lv { color: var(--mo); }
-.app .alm-grid.as-list .alm-cell.lv-top > .alm-row-lv { color: var(--on-ji); }
+.app .is-sang .alm-row-lv[data-lv*='凶'] { border-color: transparent; background: var(--rule-2); }
 .app .alm-grid.as-list .alm-cell:has(> [data-lv='平'])::before { background: none; }
 .app .alm-grid.as-list button.alm-cell small { height: auto; line-height: 1.5; white-space: normal; font-size: 1rem; }
 .app .alm-grid.as-list .alm-cell.lv-top > span { color: var(--on-ji); }
@@ -453,8 +452,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 凶、大凶直接写字（第十一轮 r02-6、r40-9：浅红点、✕ 看不懂，深色里看不清）；丧事用墨色；「没吉时」＝平但白天没有能用的时辰（p16-3） */
 .app :is(.alm-cell .seal-x, .seal-x-key) { color: var(--xiong); font: 400 var(--fs-xs)/1rem var(--sn); white-space: nowrap; }
 .app .alm-cell .seal-x { bottom: .5rem; }
-.app :is(.lv-dx .seal-x, .seal-x-key.is-dx) { font-weight: 600; }
+.app :is(.lv-dx .seal-x, .seal-x-key.is-dx) { padding: 0 3px; border-radius: 4px; color: var(--on-dx); background: var(--dx); font-weight: 600; }
 .app .is-sang :is(.seal-x, .seal-x-key) { color: var(--mo-2); }
+@media screen and (max-width: 360px) { html:is([data-fs='2'], [data-fs='3']) .app .alm-grid:not(.as-list) .lv-dx .seal-x { padding-inline: 0; letter-spacing: -.04em; } } /* 相邻两块不粘在一起 */
+.app .is-sang :is(.lv-dx .seal-x, .seal-x-key.is-dx) { background: var(--rule-2); }
 .app :is(.seal, .seal-key).is-nohr { border-style: dashed; color: var(--mo-3); }
 /* 圈出来能办的日子 */
 .app .alm-cell.is-mine { box-shadow: inset 0 0 0 2px var(--zhu); border-radius: 10px; }
@@ -669,8 +670,9 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .pick-sum-row > span { display: block; }
 .app .alm-teaser .pick-sum-row b:not(.alm-nw) { margin-right: 4px; } .app .alm-teaser .pick-sum-row b { color: inherit; font-weight: 600; }
 .app .alm-teaser .pick-sum-row .seal { margin-left: 0; }
+.app .alm-teaser .seal[data-lv] { display: inline-block; padding: 0 .3em; border: 1.5px solid; border-radius: 4px; font-size: .8em; line-height: 1.4; } /* 和月历同一块牌子；边、底的颜色照 redesign.css（那里只写颜色） */
 .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font: 600 var(--fs-xl)/1.4 var(--hd); }
-@media (max-width: 359px) { html[data-fs='3'] .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font-size: 1rem; } } /* 日期、周几、等级一行放得下 */
+@media (max-width: 359px) { html[data-fs='3'] .app .alm-teaser .pick-sum-row.is-first :is(b, .seal) { font-size: 1rem; } html[data-fs='3'] .app.app .alm-teaser .pick-sum-row.is-first .seal { padding: 0 3px; font-size: .75rem; } } /* 日期、周几、等级一行放得下 */
 .app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.5; }
 .app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
 .app .pick-sum > .pick-sum-wait { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; }

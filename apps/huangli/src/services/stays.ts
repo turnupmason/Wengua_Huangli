@@ -19,10 +19,8 @@ export const iosSafari = () => typeof navigator !== 'undefined' && !hasNativeBri
 export const safariWeb = () => iosSafari() || (typeof navigator !== 'undefined' && !hasNativeBridge() && !ios() && !standalone() && /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent) && !/Chrom|Edg|OPR|Firefox|Ddg/.test(navigator.userAgent));
 /** 会被清掉这件事全站只有这一种说法。 */
 const CLEARS = '一周没来，Safari 会清掉';
-/** 灰框、浮条里说过了（KeepLine.tsx 记的），表单底下那行小字就不再说一遍。 */
-const heard = () => { try { return !!(localStorage.getItem('huangli.keep.told') || localStorage.getItem('huangli.keep.n')); } catch { return false; } };
-/** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的地方照实说，不能写得像保证（30 天验收 r02-2、L01-2）。 */
-export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : `只存在这台设备上${iosSafari() && !heard() ? `，${CLEARS}` : ''}`}`;
+/** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的事不在这里说：一页好几张表各说一遍（深色 15、大屏 30），只在存下东西的那一行旁边说（KeepLine.tsx 的 KeepNote，带「加到主屏幕」）。 */
+export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : '只存在这台设备上'}`;
 
 /** 填过生日、定过日子、记过家里人的：这台设备上有没有自己的东西。 */
 export const anyKept = () => ['jia.v2', 'picked.v1', 'family.v1'].some((k) => !!localStorage.getItem(`huangli.${k}`));

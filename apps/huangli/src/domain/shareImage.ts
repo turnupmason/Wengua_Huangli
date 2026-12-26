@@ -289,14 +289,14 @@ export function shareImageContent(opts: DayShareOpts & { eventLabel: string; jud
 }
 
 /** 印章（第三轮 E-04）：好日子写「好日子」（「次吉」不喜庆），等级小字写在章下；「平」不用红章；凶日写「不宜」。 */
-export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; soft?: boolean } = {}): { text: string; color: string; sub: string } {
+export function sealOf(tier: string, flatDown = false, _late = '', o: { noHour?: string; sang?: boolean; fixed?: string; soft?: boolean } = {}): { text: string; color: string; sub: string; /** 上吉实底，次吉空心：和页面的等级牌同一套 */ hollow?: boolean } {
   // fix14 K12（x9）：头七、冬至这类日子定了的，不盖「不宜」，写「照常办」，等级写明是给另外择日的
   if (!/[吉平凶]/.test(tier)) return { text: tier, color: INK2, sub: '' }; // 免费的：已定、照习俗，不写等级
   if (o.fixed) return { text: /^考试/.test(o.fixed) ? '照常去' /* 自己挑日子考的（fixedOf），也和页面同一个说法 */ : '照常办', color: INK2, sub: `${o.fixed}；另外择日办的：${tier}` };
   // fix14 K23（k13）：印章只按等级盖（本月最好的一天印「留意」客户当成警告）；交节以后才能用这类提醒照旧在正文「要留意」里（第五轮 F-01 不丢，只说一次）
   // 第六轮 E-25：丧事发到家族群里不用「好日子」章，素色写「可以办」
-  if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}` };
-  if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: tierPlain(tier) };
+  if (o.sang && (tier === '上吉' || tier === '次吉')) return { text: '可以办', color: SANG, sub: `等级：${tier}`, hollow: tier === '次吉' };
+  if (tier === '上吉' || tier === '次吉') return { text: '好日子', color: GREEN, sub: tierPlain(tier), hollow: tier === '次吉' };
   if (tier === '平') return { text: '可考虑', color: o.sang ? SANG : INK2, sub: `${o.noHour ? `${flatDown ? '古书说可以，但' : ''}${o.noHour}` : flatDown ? '古书都说可以，但另有不利' : '古书说法不一'}（平）` };
   return { text: '不宜', color: INK3, sub: o.sang ? `等级：${tier}` : o.soft ? '改天就行' /* 小事不写「凶」（r02-5） */ : `能挑的话另选一天（${tier}）` };
 }
@@ -461,12 +461,12 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxRow
 }
 
 /** 等级章：以 (cx, cy) 为中心，好日子实心、其余空心，略斜。 */
-function paintSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, sw: number, sh: number, seal: { text: string; color: string }) {
+function paintSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, sw: number, sh: number, seal: ReturnType<typeof sealOf>) {
   const k = sh / 168;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(-0.045);
-  const solid = seal.text === '好日子' || seal.text === '可以办';
+  const solid = (seal.text === '好日子' || seal.text === '可以办') && !seal.hollow;
   roundRect(ctx, -sw / 2, -sh / 2, sw, sh, 16 * k);
   if (solid) {
     ctx.fillStyle = seal.color;

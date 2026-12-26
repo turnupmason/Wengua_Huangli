@@ -57,3 +57,4 @@
 .mine-shop .mine-go { margin-left: auto; font-weight: 600; }
 .mine-shop .mine-go u { text-underline-offset: 3px; }
 .app .mine-list .shun-note { margin: 0; padding-bottom: 14px; }
+.app .remind-page:has(:is(.keep-note, .keep-line)) .mine-list .is-clears small { display: none; } /* 一页只说一次「Safari 会清掉」 */

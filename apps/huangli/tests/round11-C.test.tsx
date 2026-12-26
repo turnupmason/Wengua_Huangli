@@ -24,7 +24,7 @@ const TIER: Record<string, string> = { '2027-03-01': '凶', '2027-03-13': '大�
 vi.mock('../src/services/api', async (orig) => ({
   ...(await orig<typeof import('../src/services/api')>()),
   fetchLeaf: async (d: string) => {
-    if (d === '2027-05-01') throw new Error('net');
+    if (d === '2027-05-12') throw new Error('net');
     return { date: d, yi: [], ji: [], hours: [], tiers: { kaoshi: TIER[d] ?? '凶', ruxue: '次吉' } };
   },
 }));
@@ -102,7 +102,7 @@ describe('文昌', () => {
   it('往后找第一个考试不凶的文昌日；没有给空，断网给 undefined', async () => {
     expect(await examDay(['2027-03-01', '2027-03-13', '2027-03-25'])).toBe('2027-03-25');
     expect(await examDay(['2027-03-01'])).toBe('');
-    expect(await examDay(['2027-05-01'])).toBeUndefined();
+    expect(await examDay(['2027-05-12'])).toBeUndefined();
   });
   it('三岁以下只讲书桌，不列日子、不提约面试', async () => {
     const { container: c } = render(<WenchangTool />);

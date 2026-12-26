@@ -100,7 +100,7 @@ function Year({ all, today }: { all: Shuns; today: string }) {
   return (
     <section className="home-days is-card">
       <h2>这一年</h2>
-      <p className="shun-key">{([1, 0, -1] as const).map((v) => <span key={v}><i data-v={v} aria-hidden="true" />{`${SHUN_WORD[v]} ${n(v)} 天`}</span>)}</p>
+      <p className="shun-key">{([1, 0, -1] as const).map((v) => <span key={v}><i data-v={v} aria-hidden="true" />{`${SHUN_WORD[v]} ${n(v)} 天`}</span>)}<span><i data-v="none" aria-hidden="true" />没记</span></p>
       <div className="shun-year">{months.map((m) => (
         <div key={m} role="img" aria-label={`${Number(m.slice(5))}月：${([1, 0, -1] as const).map((v) => `${SHUN_WORD[v]} ${n(v, m)} 天`).join('，')}`}>
           <span>{Number(m.slice(5))}月</span>

@@ -571,9 +571,9 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-new > .pro-edition { margin-top: 10px; }
 /* 设计复审 g3-18：同一组的勾选（男方、女方父母）和它上面那句说明挨紧，组与组之间仍留原来的间距 */
 .app .pro-page .pro-form > .pro-check + .pro-check, .app .pro-page .pro-form > p.pro-why + .pro-check { margin-top: -12px; }
-/* 设计复审 g3-23：步骤条的小字都能点（跳到那一节），加下划线；正看到的那一步底下一道线 */
-.app .pro-page .pro-steps small { text-decoration: underline var(--rule-2); text-underline-offset: 3px; }
-.app .pro-page .pro-steps button[aria-current] { box-shadow: inset 0 -2px var(--mo); }
+/* 正看到的那一步浅底加一道线，别的两步字淡一档；三格本来就是按钮，小字不加下划线（深色 4：原来像三个链接，看不出在哪一步） */
+.app .pro-page .pro-steps button[aria-current] { background: var(--zhu-soft); box-shadow: inset 0 -2px var(--mo); }
+.app .pro-page .pro-steps button:not([aria-current]), .app .pro-page .pro-steps button:not([aria-current]) small { color: var(--mo-3); font-weight: 400; }
 /* 设计复审 g3-29：勾选框下面的说明小字 */
 .app .pro-page .pro-form .pro-check:has(> small) { flex-wrap: wrap; row-gap: 0; }
 .app .pro-page .pro-form .pro-check > small { flex: 1 0 100%; padding-left: 32px; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.5; } /* 32px＝勾选框 22 + 间距 10，和标签字对齐 */

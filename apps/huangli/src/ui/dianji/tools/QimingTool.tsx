@@ -8,7 +8,7 @@ import { jiaDue, useJia, useJiaStore, isLichunDay } from '../../../services/jia'
 import { SANCAI_RANK, WX5, baziCount, famousOf, buSay, buWx, goodCombos, gradeOf, nameVerdict, norm81, parsePinyin, peizi, relWord, sancaiOf, shapeWx, twins, shengxiaoParts, hkSpell, twPassport, zhuyin, shu81, soundWx, strokesOf, toJian, wuge, wugeB094, wxOfNum, yinyunHints, yongziHints, ziLib, type NannvData, type Peizi, type PoolZi, type SancaiTables, type Shu81, type YinyunData, type ZiLib } from '../../../domain/qiming';
 import type { Solar as SolarType } from 'lunar-javascript';
 import { localRegion } from '../../../domain/products';
-import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
+import { KeepNote, nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, Hint, TimeZh, LATE_ZI, friendLink } from '../toolKit';
 import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
 import { Say } from '../../Say';
@@ -386,6 +386,7 @@ export default function QimingTool() {
       const zs = [...p.show];
       const byZi = zs.flatMap((z, k) => (p.fill.includes(p.wx[k]) ? [`${z}属${p.wx[k]}`] : [])); // 第十轮复测 y3-N10：哪个字带哪样
       const byGe = p.fill.filter((q) => !p.wx.includes(q));
+      const none = que.length > 0 && !p.fill.length && `没补${que.join('、')}`; // 别的名字都有「某属木」，这个没有的说明白（大屏 16）
       const name = rf.xing + p.show;
       const lean = !rf.gender && !ran.pairs && LEAN[p.sex]; // 还不知道男女的，和五行标签放一行；挤在拼音后面拼音就要折行
       return (
@@ -400,7 +401,7 @@ export default function QimingTool() {
           {/* 第四轮 I-12：粤拼与证件拼法只在繁体（多是港澳）显示，简体不显示 */}
           {yueLine([...rf.xing, ...p.ming], p.mark.split(' ')) && <p className="qm-yue">{tidy(yueLine([...rf.xing, ...p.ming], p.mark.split(' ')))}</p>}
           {p.jin && <p className="dj-lead">{tidy(["读音和知名人物「", p.jin, "」相同或相近，叫起来容易被联想到。"])}</p>}
-          <p className="qm-yi"><Bits>{[...p.ming].map((c, k) => `${zs[k]}：${data.ziyi[c] ?? ''}`).join('；')}</Bits>{(lean || byZi.length + byGe.length > 0) && <>{' '}<span className="qm-tags">{lean && <Tag tone="ping">{lean}</Tag>}{byZi.map((x) => <Tag key={x} tone="ji">{x}</Tag>)}{byGe.length > 0 && <Tag tone="ping">{`笔画补${byGe.join('、')}`}</Tag>}</span></>}</p>
+          <p className="qm-yi"><Bits>{[...p.ming].map((c, k) => `${zs[k]}：${data.ziyi[c] ?? ''}`).join('；')}</Bits>{(lean || none || byZi.length + byGe.length > 0) && <>{' '}<span className="qm-tags">{lean && <Tag tone="ping">{lean}</Tag>}{byZi.map((x) => <Tag key={x} tone="ji">{x}</Tag>)}{byGe.length > 0 && <Tag tone="ping">{`笔画补${byGe.join('、')}`}</Tag>}{none && <Tag tone="ping">{none}</Tag>}</span></>}</p>
           {isFav(name) && <p className="qm-go no-print"><button type="button" onClick={() => document.getElementById('qm-fav')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>已收藏 {fav.length} 个，去比较</button></p>}
         </>
       );
@@ -489,8 +490,8 @@ export default function QimingTool() {
             ['读音', yinRow],
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
-            ...(w ? [['笔画吉凶', <>{bad ? <span className="dj-heed">{bad} 个数可斟酌</span> : allJi ? '三个数都吉' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
-            ...(sc && w ? [['三才', <>{sancaiBad ? <span className="dj-heed">{sc.grade}</span> : sc.grade}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : allJi ? '三个数都吉' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(sc && w ? [['三才', <>{sancaiBad ? `配得不好，书里算${sc.grade}` : sc.grade /* 名字的事不上提醒色（D-0047 第 60 条），也不单摆一个「凶」字 */}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
@@ -726,6 +727,7 @@ export default function QimingTool() {
               <button type="button" onClick={async () => setFavCopied(await copyWords(['起名 · 收藏的名字', ...fav.map((f) => `${f.name}（${f.mark}）：人格 ${f.ren}、地格 ${f.di}、总格 ${f.zong}，三才${f.sancai}`), `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
               {favCopied && <span role="status">{favCopied}</span>}
             </div>
+            <KeepNote line />
           </section>
         
   );

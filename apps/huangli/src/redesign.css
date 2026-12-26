@@ -5,11 +5,16 @@
  */
 
 /* ---------- 吉凶分等：实心最重，浅底次之，描边最轻；平不着色 ----------
-   时辰六级：大吉 吉 次吉 平 凶 大凶；日子五级：上吉 次吉 平 凶 大凶。等级的字一直写出来（分不清红绿也看得懂）。 */
-.app :is(.seal, .seal-key, .seal-inline)[data-lv='平'] { border-color: var(--mo-3); color: var(--mo-2); background: none; }
-.app :is(.seal, .seal-key, .seal-inline)[data-lv='次吉'] { border-color: var(--ji); color: var(--ji); background: none; }
-.app :is(.seal, .seal-key, .seal-inline)[data-lv='凶'] { border-color: transparent; color: var(--xiong); background: var(--xiong-bg); }
-.app :is(.seal, .seal-key, .seal-inline)[data-lv='大凶'] { border-color: var(--xiong); color: var(--on-ji); background: var(--xiong); }
+   时辰六级：大吉 吉 次吉 平 凶 大凶；日子五级：上吉 次吉 平 凶 大凶。等级的字一直写出来（分不清红绿也看得懂）。
+   全站同一套：上吉、大凶实底，次吉、平空心，凶浅底；月历、时辰盘格子密，凶只写红字（g1-B5）。大凶深色用深红实底（J-03），不用亮红。 */
+.app { --dx: var(--xiong); --on-dx: var(--on-ji); }
+@media screen and (prefers-color-scheme: dark) { .app { --dx: #74261f; --on-dx: #f1ebdd; } }
+.app :is(.seal, .seal-key, .seal-inline, .dj-t2):is([data-lv='上吉'], [data-lv='大吉']) { border-color: var(--ji); color: var(--on-ji); background: var(--ji); }
+.app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='平'] { border-color: var(--mo-3); color: var(--mo-2); background: none; }
+.app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='次吉'] { border-color: var(--ji); color: var(--ji); background: none; }
+.app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='凶'] { border-color: transparent; color: var(--xiong); background: var(--xiong-bg); }
+.app :is(.seal, .seal-key, .seal-inline, .dj-t2)[data-lv='大凶'] { border-color: var(--dx); color: var(--on-dx); background: var(--dx); }
+.app .dj-t2:is([data-lv='上吉'], [data-lv='大吉'], [data-lv='次吉'], [data-lv='平'], [data-lv='凶'], [data-lv='大凶']) { border: 1.5px solid; padding-block: 0; }
 .app :is(.seal, .seal-key) { border-width: 1.5px; white-space: nowrap; }
 
 .app .zl-clock li { border-width: 1.5px; }
@@ -21,8 +26,10 @@
 .app .zl-clock li[data-lv='次吉'] > em { color: var(--ji); }
 .app .zl-clock li[data-lv='平'] { background: transparent; border-color: var(--rule-2); }
 .app .zl-clock li[data-lv='凶'] { background: var(--xiong-bg); border-color: transparent; }
-.app .zl-clock li[data-lv='大凶'] { background: var(--xiong); border-color: var(--xiong); }
-.app .zl-clock li[data-lv='大凶'] :is(b, span, em) { color: var(--on-ji); background: none; padding: 0; }
+.app .zl-clock li[data-lv='大凶'] { background: var(--dx); border-color: var(--dx); }
+.app .zl-clock li[data-lv='大凶'] :is(b, span, em) { color: var(--on-dx); background: none; padding: 0; }
+/* 冲你的那格：红框，等级照画；不许比别人的淡 */
+.app .zl-clock li.is-chong:not(.is-gone) { border-color: var(--xiong); }
 /* 当前时辰：墨色外框，和等级的底色分开 */
 .app .zl-clock li.is-now { box-shadow: none; outline: 2px solid var(--mo); outline-offset: 2px; }
 /* 第七轮 N6（w9）：交节前写「不用」的格子不带吉凶底色（盘上看着像能用、又像不能用） */
@@ -560,6 +567,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 }
 .app .today-quick b[data-tier] { display: inline-block; line-height: 1.4; padding-block: 1px; }
 .app .today-quick b.is-yi { background: var(--ji-bg); }
+.app .today-quick b.is-yi[data-tier='上吉'] { background: var(--ji); color: var(--on-ji); }
+.app .today-quick b.is-yi[data-tier='次吉'] { background: none; box-shadow: inset 0 0 0 1.5px var(--ji); }
 .app .today-quick b:is([data-tier='凶'], [data-tier='大凶']) { color: var(--xiong); background: var(--xiong-bg); }
 @media screen and (max-width: 680px) {
   .app .today-quick button { flex: 1 0 auto; }
@@ -678,7 +687,6 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
    和「次吉」（暗底绿框绿字）、「凶」（淡红底无框）仍一眼分得开 */
 @media screen and (prefers-color-scheme: dark) {
   .app .zl-clock li[data-lv='大吉'] { background: color-mix(in srgb, var(--ji) 34%, var(--leaf)); border-color: var(--ji); }
-  .app .zl-clock li[data-lv='大凶'] { background: #74261f; border-color: #74261f; } /* 第十一轮 r04-9、r35-2：只有红边时比「凶」还轻；实心深红（不混色，第十轮 p35-7 说混出来发灰褐） */
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) :is(b, em) { color: var(--mo); }
   .app .zl-clock li:is([data-lv='大吉'], [data-lv='大凶']) span { color: var(--mo-2); }
 }

@@ -24,6 +24,9 @@
 .remind-warn > .remind-chips { margin-top: 8px; }
 .remind-chips button, .remind-other button, .remind-page .add-cal button, .remind-acts a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) / 1.3 var(--sn); text-decoration: none; cursor: pointer; } /* 行高 1.3、上下 6：同 next.css，折成两行时有行距、字不贴边；一行的照旧 44 高 */
 .remind-chips button { font-weight: 400; }
+html:not([data-fs='2'], [data-fs='3']) .remind-chips.is-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.remind-chips.is-3 button { padding-inline: 4px; }
+@media (max-width: 360px) { html[data-fs='3'] .remind-lines .alm-nw { white-space: normal; } } /* 「2027年2月10日（周三）：」比一行长，撑出卡片 */
 .remind-feeds { display: grid; }
 .remind-feeds label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding-block: 7px; box-sizing: border-box; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo); cursor: pointer; }
 .remind-feeds input { flex: none; width: 22px; height: 22px; margin: 0; }
@@ -42,6 +45,7 @@
 .remind-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-page .home-rows li { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
 .remind-page .home-rows small { font-weight: 400; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
+.remind-page .home-rows small.is-heed { color: var(--xiong); } /* 「这天对你家算凶」：比日期看得见（D-0042 说一句，不催） */
 .app .remind-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
 /* 字大、屏窄，日子那一小段和按钮并排放不下的，按钮换到下一行靠右，不压着日子 */
 .remind-page .home-rows li:has(> a:first-child + .mine-acts:last-child) { display: flex; flex-wrap: wrap; }
