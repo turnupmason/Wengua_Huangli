@@ -2,7 +2,7 @@
  * 点了以后的回应，一处管全站（2026-12-23，创始人：使用感觉、反馈也是留人的要紧事）。首屏出完再下载。
  * 1. 「去掉」「删掉」点了就没：底栏上面冒一句，7 秒内能撤回。比对点之前、点之后的本机资料，不用每颗按钮各写一遍。
  * 2. 点一下跳出去一屏多的：给「回到刚才」，看得见 3 秒就收。
- *    「撤回」是底栏上面贴着的一条；「回到刚才」是当中一颗小的，底下正好有要点的就先不出，空了再出，点别处就收（2026-12-25）。在滑、有弹层、键盘时都先收着。
+ *    「撤回」是底栏上面靠右的一颗；「回到刚才」是当中一颗小的，底下正好有要点的就先不出，空了再出，点别处就收（2026-12-25）。在滑、有弹层、键盘时都先收着。
  * 3. 已经在这一页，再点底栏那一格：回到最上面（和系统自带的 App 一样）。
  * 点开就在下面展开的（填生日、说明、单子）：多半出在底栏后面，自己滚上来（r31h-5）。
  * 4. App 里：存下了震一下，没成震另一种（services/haptic.ts）。
@@ -61,7 +61,7 @@ export function Feel() {
       if (!el) return;
       tapped = Date.now();
       if (el.matches('.app-tabbar a, .app-tabs a')) { if (el.getAttribute('href') === (location.hash || '#/today')) window.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); return; }
-      const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
+      const label = el.getAttribute('aria-label') || (el.textContent === '取消定日' ? '取消定日' : ''), off = /^([去删]掉|取消定日|还清)/.test(label) && !el.closest('.today-often'); // 「取消定日」和「去掉」一样：点了就没，要能撤回
       const was = mine(), y = scrollY, at = page();
       own = false;
       setTimeout(() => {

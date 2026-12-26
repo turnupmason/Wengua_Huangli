@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ASK_DAYS, asks, askSay, CAR, chainOf, doneWord, giftOf, HEAL, isOp, memoOf, SCHOOL, VAX, type Answer } from '../domain/after';
 import { nianLocal, nowClock, type EventId } from '../domain/almanacShared';
 import { leftSay } from '../domain/countdown';
-import { overAt } from '../domain/errand';
+import { errandOf, overAt } from '../domain/errand';
 import { dayOf } from '../domain/familyDays';
 import { LITTLE, type Step } from '../domain/homeSay';
 import { nextSpring, yearEnd } from '../domain/nearBest';
@@ -118,11 +118,11 @@ export function heldDates(today: string): Held[] {
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
 /** 办过的事，最近的在前；改期的、做七这些不是「办」的不算。how：点过顺不顺利的才有。 */
-export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: '顺利' | '有点小插曲'; drop: () => void }
+export interface DoneItem { key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; how?: string; drop: () => void }
 export const doneDates = (today: string): DoneItem[] => comingDates('').flatMap((x): DoneItem[] => {
   const a = answerOf(x);
   if ((x.date >= today && !a) || a === 'moved' || (memoOf(x) && !(/^(付款|还款|尾款|首付)$/.test(x.name) && !x.every) /* 付过的款留个底（r27d-4） */) /* 只是记一下的（对方还钱、出成绩）不是他办的事（N32-14） */ || ZUOQI_LABELS.includes(x.name)) return [];
-  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: a === 'ok' ? '顺利' as const : '有点小插曲' as const } : {}) }];
+  return [{ key: x.key, name: x.name, date: x.date, sang: x.sang, hash: x.hash, event: x.event, drop: x.drop, ...(!x.sang && (a === 'ok' || a === 'bumpy') ? { how: errandOf(x.name, x.event).btn[a === 'ok' ? 0 : 1] /* 他点的那几个字：点「没什么鱼」不记成「有点小插曲」（39i-4） */ } : {}) }];
 }).reverse();
 /** 自家办的酒席、谁随了多少还一笔没记的；只写「请客」的多半是约朋友，不算。首页那行、人情账、第二天那条提醒都问它。 */
 export const owesGift = (x: { name: string; date: string; sang?: boolean }): boolean => x.name !== '请客' && !!giftOf(x.name, x.sang) && !giftsOn(x.date);
@@ -198,42 +198,65 @@ export const isOver = (x: { name: string; date: string; event?: string }): boole
 export const twice = (id: string, today: string): boolean => { const v = readAsk()[id]; return !v || (v !== 'x' && (v.startsWith('2|') ? v.slice(2) === today : v === today || daysTo(today, v) >= 3)); };
 export const sawTwice = (id: string, today: string) => { const v = readAsk()[id]; if (!v) putAsk(id, today); else if (v !== 'x' && !v.startsWith('2|') && v !== today && daysTo(today, v) >= 3) putAsk(id, `2|${today}`); };
 /** 一星期里接着考下一场的（连考两天、期末一考几门）：考完最后一场才问成绩，不一门一问；面试各家问各家的，只有同一家连着两天的才并。 */
-const nextTo = (a: Coming, b: Coming) => a.event === b.event && ((n) => n > 0 && n <= (a.event === 'kaoshi' && !/面试|见工/.test(a.name + b.name) ? 7 : a.name === b.name ? 1 : 0))(daysTo(b.date, a.date));
+const nextTo = (a: Coming, b: Coming) => a.event === b.event && a.event !== 'jiechu' /* 借钱一笔问一笔（32i-1） */ && ((n) => n > 0 && n <= (a.event === 'kaoshi' && !/面试|见工/.test(a.name + b.name) ? 7 : a.name === b.name ? 1 : 0))(daysTo(b.date, a.date));
 export const moreAfter = (x: Pick<Coming, 'name' | 'date' | 'event'>): boolean => comingDates('').some((y) => nextTo(x as Coming, y));
-/** 这场前头还有别的几门的，记下来只叫「考试出成绩」，不单挂最后那一门的名字。 */
-const runOf = (name: string): boolean => { const xs = comingDates(''), a = xs.find((x) => x.event === 'kaoshi' && x.name === name); return !!a && xs.some((y) => y.name !== name && nextTo(y, a)); };
+/** 同一个考期里的几门（高数、英语、概率），早的在前；同一门连考两天的只算一门。只有一门的、面试，给空：照单独一场问。 */
+export function examRun(name: string): Coming[] {
+  const xs = comingDates('').filter((x) => x.event === 'kaoshi' && answerOf(x) !== 'moved'), i = xs.map((x) => x.name).lastIndexOf(name);
+  if (i < 0) return [];
+  let a = i, b = i;
+  while (a > 0 && nextTo(xs[a - 1], xs[a])) a--;
+  while (b < xs.length - 1 && nextTo(xs[b], xs[b + 1])) b++;
+  const run = xs.slice(a, b + 1).filter((x, k, l) => !l.slice(k + 1).some((y) => y.name === x.name));
+  return run.length > 1 ? run : [];
+}
+/** 这一门记下的出成绩那天；以前几门合着记的「考试出成绩」也算。 */
+export const scoreDay = (x: { name: string; date: string }): KeptDate | undefined => (readKept().next ?? []).find((k) => (k.name === `${x.name}出成绩` || k.name === '考试出成绩') && k.date >= x.date);
+/** 「高数考试出成绩」是哪个考期的：几门一起考的，给那几门。 */
+export const runOfScore = (what: string): Coming[] => (/出成绩$/.test(what) ? examRun(what.replace(/出成绩$/, '')) : []);
 export interface NextDay { /** 记下以后叫什么 */ what: string; ask: string; /** 能选「每月都记」的：发工资先勾上，付款先不勾（N01-25） */ every?: boolean }
 /**
  * 办完以后还有哪几天要记：考完的成绩、入职的试用期和发工资、签完约的付款、交房、到期（N30-5）。记过的不再问，去掉了又能重记。定日卡、办完卡、首页、提醒、日历文件都从这里取。
  * shortcut: 同一时候签两份约，付款、交房只记得下一份；真有人两份一起跑再按合同分开叫。
  */
-export function nextDays(name: string, event: EventId | undefined, today: string): NextDay[] {
+export function nextDays(name: string, event: EventId | undefined, today: string, /** 办的那天：借钱一笔一笔认 */ date?: string): NextDay[] {
   const r = /面试|见工|签/.test(name) && !/考/.test(name) ? '结果' : '成绩', c = chainOf(name, event), now = nowClock().day;
   const moved = comingDates('').some((x) => x.event === 'banjia' && (x.date < now ? answerOf(x) !== 'moved' : !!answerOf(x)) && daysTo(now, x.date) <= 60);
   const give = /车/.test(name) ? '交车' : /厂|仓/.test(name) ? '交厂' : /铺|店/.test(name) ? '交铺' : /房/.test(name) ? '交房' : '交接';
   const xs: NextDay[] = VAX.test(name) ? [{ what: '打疫苗', ask: '下一针哪天' }]
-    : event === 'kaoshi' ? [{ what: `${runOf(name) ? '考试' : name}出${r}`, ask: `${r}哪天出` }]
+    : event === 'kaoshi' ? ((run) => { const at = run.find((x) => x.name === name)?.date ?? ''; return run.length ? run.filter((x) => x.date <= at && !/^(ok|bumpy)$/.test(answerOf(x) ?? '') && !scoreDay(x)).map((x) => ({ what: `${x.name}出成绩`, ask: `${x.name}成绩哪天出` })) /* 一门一行（L01i） */ : [{ what: `${name}出${r}`, ask: `${r}哪天出` }]; })(examRun(name))
     : name === '辞职' ? (openDates(today).some((x) => x.event === 'shangren') ? [] : [{ what: '入职', ask: '新工作哪天入职' }])
     : event === 'jiechu' ? [{ what: '对方还钱', ask: '说好哪天还' }]
     : event === 'shangren' ? [{ what: '试用期到期', ask: '试用期到哪天' }, { what: '发工资', ask: '哪天发工资', every: true }]
     : /过户/.test(name) && comingDates('').some((x) => CAR.test(x.name) && x.date <= today && daysTo(today, x.date) < 120) ? [] /* 车的过户，不问交房付款（r09c-2） */
     : c === 'deal' || c === 'house' || (event === 'qiyue' && c !== 'car') ? [{ what: '付款', ask: '哪天付款', every: false }, ...([{ what: give, ask: give === '交接' ? (/合同|合约/.test(name) ? '哪天交接' : '哪天交房、交车') : `哪天${give}` }]), ...(c === 'house' || /买|定金|过户/.test(name) ? [] : [{ what: '合同到期', ask: '合同到哪天' }])].filter((x) => !moved || /车|厂|仓|铺|店/.test(name) || x.what === '合同到期') /* 都搬进去了，只剩合同到哪天（16g-E） */
     : [];
-  const kept = readKept().next ?? [];
+  if (event === 'jiechu' && date && name !== '辞职') return debtsOf(date).length ? [] : xs;
+  const kept = (readKept().next ?? []).filter((k) => !k.back);
   // 说好还钱的那天过了，首页在问「还了没」，这里不再当没记过（N32-14）
   return xs.filter((x) => !kept.some((k) => k.name === x.what && (k.every || k.date >= today || (k.name !== DEBT && daysTo(today, k.date) <= 30) /* 刚过的那笔不当没记过（r27c-1） */ || (k.name === DEBT && daysTo(today, k.date) <= DEBT_DAYS))));
 }
 /** 说好哪天还的那一条；过了一星期内问还了没。 */
 export const DEBT = '对方还钱', DEBT_DAYS = 7;
+const debts = (): KeptDate[] => (readKept().next ?? []).filter((x) => x.name === DEBT).sort((a, b) => a.date.localeCompare(b.date));
 /** 还没还的（N32-21）：说好的那天过了多久都列在「我的」，答了才收。 */
-export const owing = (): KeptDate[] => (readKept().next ?? []).filter((x) => x.name === DEBT && readAsk()[`${x.name}|${x.date}`] !== 'x').sort((a, b) => a.date.localeCompare(b.date));
+export const owing = (): KeptDate[] => debts().filter((x) => !x.back);
+/** 还清的，刚还的在前。 */
+export const paid = (): KeptDate[] => debts().filter((x) => x.back).sort((a, b) => b.back!.localeCompare(a.back!));
+/** 以前记的没写是哪天借的：照先后对到还没对上的那几次借钱。 */
+const lent = (): [string, KeptDate][] => { const xs = debts(), old = xs.filter((x) => !x.from), days = (readPicked().jiechu ?? []).filter((d) => !xs.some((x) => x.from === d)); return [...xs.flatMap((x): [string, KeptDate][] => (x.from ? [[x.from, x]] : [])), ...days.flatMap((d, i): [string, KeptDate][] => (old[i] ? [[d, old[i]]] : []))]; };
+/** 那天借出去的是哪几笔。 */
+export const debtsOf = (date: string): KeptDate[] => lent().filter(([d]) => d === date).map(([, x]) => x);
+/** 这一笔是哪天借的；对不上的给空。 */
+export const lentOn = (x: KeptDate): string => lent().find(([, y]) => sameDebt(x, y))?.[0] ?? '';
+export const sameDebt = (a: Omit<KeptDate, 'name'>, b: Omit<KeptDate, 'name'>) => a.date === b.date && a.from === b.from && a.who === b.who && a.n === b.n && a.back === b.back;
 /** 「阿强，3 万元」；都没填的是空的。 */
 export const oweSay = (x: Pick<KeptDate, 'who' | 'n'>) => [x.who, x.n && (x.n >= 1e4 && x.n % 1000 === 0 ? `${x.n / 1e4} 万元` : `${x.n} 元`)].filter(Boolean).join('，');
-/** 还了、不用再问了：这一笔收走；刚借出去那几天也不再问「说好哪天还」。 */
-export function settle(date: string): boolean {
-  if (!keepDates('next', (readKept().next ?? []).filter((k) => k.name !== DEBT || k.date !== date))) return false;
-  putAsk(`${DEBT}|${date}`, 'x');
-  for (const x of comingDates('')) if (x.event === 'jiechu' && x.date <= date) putAsk(dayKey(x), 'x');
+/** back 是还清那天：这一笔挪到「还清的」；不给就是不用再问了，整笔去掉。那次借钱也不再问「说好哪天还」。 */
+export function settle(x: KeptDate, back?: string): boolean {
+  const on = lentOn(x), all = readKept().next ?? [], i = all.findIndex((k) => k.name === DEBT && sameDebt(k, x));
+  if (i < 0 || !keepDates('next', all.flatMap((k, j) => (j !== i ? [k] : back ? [{ ...k, ...(on ? { from: on } : {}), back }] : [])))) return false;
+  for (const y of comingDates('')) if (y.event === 'jiechu' && y.date === on) putAsk(dayKey(y), 'x');
   return true;
 }
 /** 「考试出成绩」「面试出结果」那一条。 */
@@ -244,14 +267,14 @@ export const oldDay = (x: { name: string; date: string; event?: EventId }): stri
 export const clearOld = (x: { name: string; date: string; event?: EventId }) => (x.event ? clearOldCal(x.event, x.date) : putAsk(`旧|${x.name}|${x.date}`, ''));
 /** 考完、入职这类不问顺不顺利的，也要有下文（N07-C：考完那晚首页只剩「尾牙还有 2 天」）：当天晚上 6 点起问七天，记了、点了「不用」就收。连考两天的，考完最后一天才问。 */
 export const nextUp = (x: Coming): boolean => (((x.event === 'kaoshi' || x.event === 'shangren' || x.event === 'jiechu') && !asks(x.name, x.event)) || (VAX.test(x.name) && answerOf(x) === 'seen') /* 接种本不在手边的，回头还能填下一针（N22f-6） */ || (x.event === 'qiyue' && answerOf(x) === 'ok') /* 签完答了「顺利」、付款还没记（r27-D4） */) && answerOf(x) !== 'moved' && !((a) => a === 'x' || (a?.startsWith('wait|') && a.slice(5) > nowClock().day))(readAsk()[dayKey(x)])
-  && nextDays(x.name, x.event, x.date).length > 0 && !moreAfter(x);
+  && nextDays(x.name, x.event, x.date, x.date).length > 0 && !moreAfter(x);
 /** 「考过了，成绩哪天出？」 */
 /** 答过「还不知道」、还没到再问那天的（r06-32-1）。 */
 export const waiting = (x: { name: string; date: string }, today: string) => ((w) => !!w?.startsWith('wait|') && w.slice(5) > today)(readAsk()[dayKey(x)]);
-export const nextSay = (x: { name: string; date: string; event?: EventId }) => isScoreDue(x, nowClock().day) ? `${x.name}${/面试|见工/.test(x.name) ? '结果' : '成绩'}出了吗？` : isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${nextDays(x.name, x.event, x.date)[0]?.ask}？`;
+export const nextSay = (x: { name: string; date: string; event?: EventId }) => isScoreDue(x, nowClock().day) ? `${x.name}${/面试|见工/.test(x.name) ? '结果' : '成绩'}出了吗？` : isSecret(x.name, x.event) ? '你记下的事办过了，还有哪天要记？' /* 首页最上面那行不写是什么（N23-2） */ : `${doneWord(x.name, x.event)}，${((qs) => (x.event === 'kaoshi' && qs.length > 1 ? '各门成绩哪天出' : qs[0]?.ask))(nextDays(x.name, x.event, x.date))}？`;
 
 /** 考完两个星期以上、哪天出一直没记的：不再问「成绩哪天出」，问出了没有（r06h）。清过资料、从日历点回来的也一样。 */
-export const isScoreDue = (x: { name: string; date: string; event?: string }, today: string): boolean => x.event === 'kaoshi' && !SCHOOL.test(x.name) && daysTo(today, x.date) >= 14 && !waiting(x, today) && !(readKept().next ?? []).some((k) => RESULT.test(k.name) && k.date >= x.date) && readAsk()[dayKey(x)] !== 'x';
+export const isScoreDue = (x: { name: string; date: string; event?: string }, today: string): boolean => x.event === 'kaoshi' && !SCHOOL.test(x.name) && daysTo(today, x.date) >= 14 && !waiting(x, today) && !moreAfter(x as Coming) && (examRun(x.name).length ? nextDays(x.name, 'kaoshi', today).length > 0 : !(readKept().next ?? []).some((k) => RESULT.test(k.name) && k.date >= x.date)) && readAsk()[dayKey(x)] !== 'x';
 /** 问话那一行，首页倒数和选日子同一句。 */
 export const askItem = (x: Coming, today: string): LineItem => ({ key: `ask|${x.key}`, name: isSecret(x.name, x.event) ? '那件事，办得怎么样？' /* 和提醒一样不写名字（N23g-1） */ : askSay(x.name, x.date === today ? '今天' : x.date === shift(today, -1) ? '昨天' : dayOf(x.date, today), x.sang, x.event), date: x.date, sang: x.sang, hash: x.hash, event: x.event, ask: 'after', of: x.name });
 /** 填的是预产期、日子已经到了还没改的：满月、百日都照它算，要问一声。 */
@@ -329,14 +352,14 @@ export function lineItems(today: string, soon: Soon[] = []): LineItem[] {
   // 出成绩当天就能记面试（那一条点开有），往后三天再问一声（N29-10）
   const passed = openDates(today).some((x) => x.event === 'kaoshi' || x.event === 'shangren' /* 入职都定了，就是过了（N01f-2） */) ? [] : (readKept().next ?? []).filter((x) => RESULT.test(x.name) && !SCHOOL.test(x.name) /* 期末考不问过没过（N22f-1） */ && x.date < today && ((w) => (w?.startsWith('wait|') ? w.slice(5) <= today && daysTo(today, w.slice(5)) <= 3 : w !== 'x' && daysTo(today, x.date) <= 3))(readAsk()[`${x.name}|${x.date}`]) && daysTo(today, x.date) <= 21);
   asked.push(...passed.map((x): LineItem => ({ key: `pass|${x.name}|${x.date}`, name: `${x.name}了吗？`, date: x.date, sang: false, hash: '#/pick?e=kaoshi&huan=1', ask: 'pass', of: x.name })));
-  asked.push(...(readKept().next ?? []).filter((x) => x.name === DEBT && x.date <= today && daysTo(today, x.date) <= DEBT_DAYS && readAsk()[`${x.name}|${x.date}`] !== 'x')
+  asked.push(...owing().filter((x, i, xs) => x.date <= today && daysTo(today, x.date) <= DEBT_DAYS && (x.date < today || nowClock().h >= 18) /* 当天白天还没到问的时候（32i-6） */ && xs.findIndex((y) => y.date === x.date) === i)
     .map((x): LineItem => ({ key: `debt|${x.date}`, name: `${Number(x.date.slice(5, 7))}月${Number(x.date.slice(8))}日你记下的事，办了没有？`, date: x.date, sang: false, hash: '#/wode', ask: 'debt', of: x.name })));
   const after = comingDates('').filter((x) => x.date <= today && (daysTo(today, x.date) <= ASK_DAYS || ((a) => a?.startsWith('wait|') && a.slice(5) <= today && daysTo(today, a.slice(5)) <= ASK_DAYS)(readAsk()[dayKey(x)])) && (x.date < today || !!answerOf(x) || nowClock().h >= 18) && nextUp(x)).reverse();
   asked.push(...after.map((x): LineItem => ({ key: `next|${x.key}`, name: nextSay(x), date: x.date, sang: false, hash: x.hash, event: x.event, ask: 'next', of: x.name })));
   asked.push(...soon.filter((x) => x.ask).map(({ show: _, ...x }): LineItem => ({ ...x, key: `soon|${x.name}|${x.date}`, sang: false })));
   // 连着考几天的同一场，写成一条（r06h-2：「还有 3 天」「还有 4 天」一样的单子列两遍）
   const open = openDates(today), runOn = (x: Coming): Coming[] => { const y = x.event === 'kaoshi' && !/面试|见工/.test(x.name) && open.find((v) => v.event === x.event && v.name === x.name && v.date === shift(x.date, 1)); return y ? [x, ...runOn(y)] : [x]; };
-  const own = open.filter((x) => !(x.event === 'kaoshi' && open.some((v) => v.date === shift(x.date, -1) && runOn(v).length > 1)) && !after.some((y) => y.key === x.key) && !asked.some((y) => y.ask === 'after' && y.key === `ask|${x.key}`) && !(x.name === DEBT && x.date === today) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
+  const own = open.filter((x) => !(x.event === 'kaoshi' && open.some((v) => v.date === shift(x.date, -1) && runOn(v).length > 1)) && !after.some((y) => y.key === x.key) && !asked.some((y) => y.ask === 'after' && y.key === `ask|${x.key}`) && !asked.some((y) => y.ask === 'debt' && x.name === DEBT && y.date === x.date) /* 上面已经在问 */ && !(memoOf(x) && daysTo(x.date, today) > 90) /* 合同五年后到期，不天天占着头一行，「我的」里照样在（r26d-2） */);
   // 每周都出车的，今天、明天有就写一行，不用一趟趟登记（N12-3）
   const cars = [today, shift(today, 1)].filter((d) => driveDay(d) && !own.some((x) => x.event === 'chuxing' && x.date === d)).map((d): LineItem => ({ key: `drive|${d}`, name: '出车', date: d, sang: false, hash: `#/pick?e=chuxing&m=${d.slice(0, 7)}&d=${d}` })); // 点开就能改每周哪几天、几点走（N12-B）
   // 同一件事不说两遍（N19-4）：生日记在家里、又定了哪天请客的，并成一句

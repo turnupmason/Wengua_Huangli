@@ -135,6 +135,15 @@ export function homeSay(h: Home | undefined, d: string, day = ''): { t: string; 
   return { t: `${md(e)}${shown(eve.name)}`, s: `${on}${shown(eve.name)}，${eve.guest ? '单子再看一眼' /* 要带什么是客人家的事（N39g-5） */ : errandOf(eve.name, eve.event, eve.sang).eve}` };
 }
 
+/**
+ * 晚上最上面那张先给了明天，撕页里明天的事不再说第二遍；明天就考试的照旧说它，后面几天的考试等明天过了再说。
+ * 不然明天考高数，晚上 8 点反倒写「今天先顾英语考试」（01i-1）。
+ */
+export const nightHome = (h: Home, d: string): Home => {
+  const due = dueOn(h, next(d));
+  return { ...h, days: h.days.filter((x) => (x.date === next(d) ? x.event === 'kaoshi' : !(due && x.event === 'kaoshi' && x.date > d))) };
+};
+
 /** 忌日前后不说的：穿新衣、逛街、玩乐；四格也照它。 */
 export const GAY = /新衣|花衣服|外套|帽子|打扮|逛|热闹|乐一乐|凑个局|会会朋友|老朋友见个面|喜事|约人|约朋友|约个|约饭|约顿|今天约|那顿饭|聚|叫上|请客|出去吃/;
 /** 叫人歇着、睡觉、回家的：早上六点看见触霉头（N08-12、D-0044）；提醒、小组件（talk.ts）和首句都照它。 */

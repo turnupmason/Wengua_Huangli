@@ -175,8 +175,8 @@ export function ForMeAhead({ member = false, onDay, up = false }: { member?: boo
     <div className="fm-ahead go-rows">
       {/* 「明天对你」「往后几天」「往后 30 天」「这一周」四行都是往后看，并成这一行（r31h-2、1.33）；没算好先只写行头 */}
       <button type="button" className="fm-more" aria-expanded={open} onClick={() => setOpen(!open)}><b>往后几天</b><span>{week || failed || met.data || met.error ? withGo(week || '哪天顺') : <span className="go" aria-hidden="true"> ›</span>}</span></button>
+      {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} /> /* 表紧跟着点开它的那一行（N32i-P2） */}
       {open && <a href="#/zhou">{withGo('这一周怎么安排')}</a>}
-      {open && <Month jia={jia} me={me} member={member} today={today} onDay={onDay} onClose={() => setOpen(false)} />}
     </div>
   );
 }

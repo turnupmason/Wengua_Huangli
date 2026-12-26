@@ -21,5 +21,5 @@ export function dayLead(f: AlmanacLeafData, o: { tiers?: AlmanacLeafData['tiers'
  */
 export const rungSame = (body: string, t: Pick<Talk, 'brief'>, day: string): boolean => {
   const head = /^[^。？！]+[。？！]/.exec(onDay(t.brief, day))?.[0] ?? '', short = headShort(head);
-  return body.includes(head) || body.includes(short) || body.includes(head.replace('；大事另挑日子', '')) || (day === '明天' && /明天(照常过|平常事照做|和平常一样过)，/.test(body)) || body.length + short.length > LINE;
+  return body.includes(head) || body.includes(short) || body.includes(head.replace('；大事另挑日子', '')) || (day === '明天' && /明天(照常过|平常事照做|平常日子照过)，/.test(body)) || body.length + short.length > LINE;
 };

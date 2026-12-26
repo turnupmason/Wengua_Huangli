@@ -14,7 +14,8 @@ import { onDay, type DigestDay } from '../domain/digest';
 import { HUSH, isSecret } from '../domain/secret';
 import { avoidRow } from '../domain/drive';
 import { driveDay, everyDrive, goAt, trips, useDrive } from '../services/drive';
-import { dueOn, folkLow, isMemo, LITTLE, noJob, notMyZao, type Home } from '../domain/homeSay';
+import { errandOf } from '../domain/errand';
+import { dueOn, folkLow, isMemo, LITTLE, nightHome, noJob, notMyZao, type Home } from '../domain/homeSay';
 import { isEve, nearBest, nearSay, shortDay, yearEnd, type Near, type NearDay } from '../domain/nearBest';
 import { CALENDAR_ONLY } from '../domain/flags';
 import { digest, hitsZhi, homeNow, noLittle } from '../services/digest';
@@ -716,8 +717,8 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const [askMe, setAskMe] = useState<boolean | undefined>(() => (lost && !/[?&]sx=/.test(location.hash) /* 日历里带着属相的，先照属相说，不急着摊开生日表 */) || undefined);
   const born = !!meBirth(jia) || askSide(jia) /* 生日填了、没说是哪一位的，原处先问一句（ForMe.tsx AskSide） */;
   const meHere = askMe || (born && !eve);
-  // 明天的事最上面那张已说，撕页里不再说第二遍
-  const home = ((h) => (eve ? { ...h, days: h.days.filter((x) => x.date !== tm) } : h))(homeNow(today));
+  // 明天的事最上面那张已说，撕页里不再说第二遍（明天考试的除外）
+  const home = ((h) => (eve ? nightHome(h, today) : h))(homeNow(today));
   // 「昨天搬家，顺利吗？」和「昨天问的那一课准不准」一天只问一句：先问事情，另一句明天再问
   const asking = line.some((x) => x.ask);
   useAsk('picked', asking);
@@ -974,7 +975,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false }: { late?: b
       {z && !calm && (
         <>
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
-          <HourClock key={date} tap go={goZhi} hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? tidy(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now && !preJie.includes(h.zhi)))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? tidy(`标「长途避」的，只管出差、旅行、回老家${noFar ? '' /* 下面那句说了 */ : '，平常出门照常'}。`) : ''}{g.jie && preJie.length ? tidy(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，那以前的都不算；小字是按上个月排的，留着参考。`) : ''}{tidy('平常办事看这个盘，点一格看原因；搬家、结婚、开业、理发另有钟点，')}<span className="alm-nw">点那件事看。</span></small>} />
+          <HourClock key={date} tap go={goZhi} hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{((h) => (!h ? '' : offZhi.has(h.zhi) ? squeeze(`${h.zhi}时每天都冲属${'鼠牛虎兔龙蛇马羊猴鸡狗猪'[(ZHI.indexOf(h.zhi) + 6) % 12]}的，${noJob(homeNow(date), '上班、出门')}照常，只是别拿来签字、搬家。`) /* 夜班天天碰上的，说句宽心话（N10-2） */ : due && !isMemo(due) && /凶/.test(h.verdict) ? squeeze(`现在是${h.zhi}时（${h.verdict}）：定好的照定好的时间来，不用避。`) : /凶/.test(h.verdict) ? tidy(`现在是${h.zhi}时（${h.verdict}）：只是说办大事别挑这个时辰，${noJob(homeNow(date), '上班、出门')}这些平常事照常。`) : ''))(z.hours.find((h) => h.zhi === now && !preJie.includes(h.zhi)))}{offNow.some((o) => o.zhi !== now) ? '冲家里人的已标出。' /* 复审 g1-9 */ : ''}{farZhi.size ? tidy(`标「长途避」的，只管出差、旅行、回老家${noFar ? '' /* 下面那句说了 */ : '，平常出门照常'}。`) : ''}{g.jie && preJie.length ? tidy(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，那以前的都不算；小字是按上个月排的，留着参考。`) : ''}{tidy('平常办事看这个盘，点一格看原因；搬家、结婚、开业、理发另有钟点，点那件事看。')}</small>} />
           <dl className="zl-sum">
             {best.length > 0 ? <div className="is-ji"><dt>{g.past.length ? '今天' : '最好'}</dt><dd>{tidy([g.past.length ? '还能用：' : word ?? '', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`, away(best)])}</dd></div>
               : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? tidy('钟点不用挑，照原来的时间。') : '不用挑时辰，照常过。'}</dd></div>}
@@ -1074,7 +1075,9 @@ function useTomorrow(today: string, on: boolean, hol?: string, eve = false) {
   const x = talk?.d === tm ? talk : undefined;
   if (!f || !x) return [f, setTalk, slow ? head : ''] as const; // 没算好先空着，不先出半句再补全（r32h）；四秒还没到的先写周几
   // 家里的事说整句，别的用小组件明天那行大字
-  const own = !!x.own, t = onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))(x.say.replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天');
+  // 晚上说明天：换成今晚能动手备的（「车票、证件、充电器今晚装好」）；考试的撕页里已经说了（L01i-4）
+  const due = dueOn(homeNow(today), tm), e = due?.event && due.event !== 'kaoshi' && !due.guest ? errandOf(due.name, due.event, due.sang) : undefined, tonight = (v: string) => (e && eve ? v.replace(e.day, e.eve) : v);
+  const own = !!x.own, t = tonight(onDay(own ? ((v) => (eve ? v : memoEve(v, true) /* 白天首句说过了 */))(x.say.replace(/^(按估的日子，)?今天是?|。$/g, '$1')) : x.t, '明天'));
   // 放假、节日、初一十五、神诞先写（p20-N3）；初一十五前一天要备拜神（L04-B）：九点前上面那行（ShenLine）说，九点后它不出，由这里说
   const bai = /(初一|十五)$/.exec(f.lunarLabel)?.[1];
   // 有节日的只留节日，神诞不和它并排（N04-11）；和后面那件小事分成两句（N03-15）
