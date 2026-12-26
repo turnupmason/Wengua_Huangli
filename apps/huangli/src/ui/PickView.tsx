@@ -1221,7 +1221,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const roadKey = event === 'chuxing' && selected && selected >= todayStr ? `road:${selected}:${JSON.stringify(jia)}` : null, roadR = useRemote(roadKey, () => import('../services/homePlan').then((m) => m.roadAt(selected!))), road = roadKey && roadR.dataKey === roadKey ? roadR.data ?? undefined : undefined;
   const goKey = goSay() && event !== 'qiuyi' && !ting /* 几点开庭是定的 */ && member && selJudged && !isGood(selJudged) && !fixedDay(selJudged.cautions) ? `go:${selJudged.date}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}` : null;
   const goR = useRemote<AlmanacBasisAnswer>(goKey, () => basisAt(selJudged!.date));
-  const goHour = goKey && goR.dataKey === goKey && goR.data ? ((h) => (ELSE_FOLD.has(event) && /傍晚|夜|晚|凌晨/.test(h.t || h.say) /* 考试、报到不在夜里（N01-4） */ ? '' : h.t ? `，${FIXED_ASK[event]?.[1] ?? '报到'}挑${h.t}` : ((s) => s && `；${s}`)(roadIn(h.say, road))))(bestHourOf(goR.data)) : '';
+  const goHour = goKey && goR.dataKey === goKey && goR.data ? ((h) => (ELSE_FOLD.has(event) && /傍晚|夜|晚|凌晨/.test(h.t || h.say) /* 考试、报到不在夜里（N01-4） */ ? '' : h.t ? `，${FIXED_ASK[event]?.[1] ?? '报到'}挑${h.t}` : ((s) => s && `${/^(避开|几点上路)/.test(s) ? '，' : '；'}${s}`)(roadIn(h.say, road))))(bestHourOf(goR.data)) : '';
   // 第十轮 p36-3：有春节的月份，出行分年前、年后各说一天
   const cny = event === 'chuxing' && member && eventReady ? eventData.data!.days.find((d) => d.lunarLabel === '正月初一')?.date : undefined;
   const springDays = cny ? ([['年前', good.filter((d) => d.date < cny)], ['年后', good.filter((d) => d.date > cny)]] as [string, Judged[]][]).filter(([, l]) => l.length) : [];
