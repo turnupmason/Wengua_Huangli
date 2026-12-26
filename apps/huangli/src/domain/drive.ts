@@ -28,18 +28,20 @@ export const clockOf = (at: string) => `${Number(at.slice(0, 2))} 点${at.endsWi
 export const ringAt = (go: string, set?: string) => (set && set <= go ? set : [set ?? '08:00', `${String(Math.max(0, Number(go.slice(0, 2)) - 1)).padStart(2, '0')}:${go.slice(3)}`].sort()[0]);
 /** 「23–1」是这天清早的那一个时辰（goodHours.ts hourGone），起点记成 -1，不当成夜里 11 点。 */
 const spans = (h = '') => [...h.matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]).map(([a, b]) => [a > b ? a - 24 : a, b]);
-const span = ([a, b]: number[]) => `${(a + 24) % 24}–${b}`;
+const span = ([a, b]: number[]) => `${(a + 24) % 24}–${b % 24}`;
 /** 过到一半的那段，从眼下这个时辰写起：6 点看「3–7」是「5–7」。 */
 const cut = ([a, b]: number[], h: number) => [Math.max(a, a + 2 * Math.floor((h - a) / 2)), b];
 const clockH = (at: string) => Number(at.slice(0, 2)) + Number(at.slice(3)) / 60;
 /** 这个钟点在不在「5–7 点、19–21 点」里头；没给钟点的不算。 */
 export const inHours = (at: string, h: string): boolean => { const v = clockH(at); return spans(h).some(([a, b]) => v >= a && v < b); };
+/** 23 点以后走的，算第二天的子时：看第二天那张盘清早那一段避不避（next 第二天要避开的），写成当晚的钟点；别的照当天的。 */
+export const lateBad = (at: string, v: string | undefined, next?: string): string | undefined => { if (at < '23:00' || next === undefined) return v; const z = spans(next).find(([a]) => a < 0); return z ? `23–${z[1] + 24} 点` : ''; };
 /** 「我 6 点走」那个钟点怎样。at「06:00」；bad 要避开的「5–7、15–19 点」；best 挑好的那段「…（15–17 点，下午）」。不带句号。bad 给 undefined 是还没算到那天。 */
 export function goSay(at: string, bad: string | undefined, best = '', car = false): string {
   const h = clockH(at), clock = clockOf(at);
   const inside = (xs: number[][]) => xs.find(([a, b]) => h >= a && h < b);
   const no = inside(spans(bad)), yes = inside(spans(best));
-  if (no) return `你 ${clock}走，正赶上要避开的 ${span(cut(no, h))} 点：${car ? '挪不了的照走，头一段慢一点；' /* 常跑车的不说票（N12f-7） */ : '有票的照原来的点走，头一段慢一点；自己开车'}不赶的，过了 ${no[1]} 点再走`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
+  if (no) return `你 ${clock}走，正赶上要避开的 ${span(cut(no, h))} 点：${car ? '挪不了的照走，头一段慢一点；' /* 常跑车的不说票（N12f-7） */ : '有票的照原来的点走，头一段慢一点；自己开车'}不赶的，过了 ${no[1] % 24} 点再走`; // 不叫人推迟：21:30 的飞机，过了 19 点才出门就误机（r08-31-1）
   if (yes) return `你 ${clock}走，正在好钟点里`;
   if (bad === undefined) return `你 ${clock}走，近了再说要不要避开`;
   const next = spans(bad).filter(([a]) => a > h).sort((a, b) => a[0] - b[0])[0];
