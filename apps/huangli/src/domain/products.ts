@@ -55,6 +55,13 @@ export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余�
 export const trialLine = (native: boolean) => `先免费试 ${YEARLY.trialDays} 天，第 ${YEARLY.trialDays + 1} 天才扣款${native ? '；至少提前 24 小时取消，不收钱' : '，之前取消不收钱'}。`;
 /** 价格一句拆成一档一行：[钱数, 「约合」「折合每月」]。锁卡、开通卡都这样排。 */
 export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));
+/** 年付比按月付十二个月少花多少，照两个标价实算；币种写法不一样、算不出的给 null。 */
+export function yearSave(year: string, month: string): string | null {
+  const num = /\d[\d,]*(?:\.\d+)?/, a = num.exec(year)?.[0], b = num.exec(month)?.[0], unit = (s: string) => s.replace(num, '#').replace(/\s*\/.*$/, '');
+  if (!a || !b || unit(year) !== unit(month) || [a, b].some((x) => /,\d{1,2}$/.test(x) /* 「29,99 €」：逗号当小数点的 */)) return null;
+  const n = (x: string) => Number(x.replace(/,/g, '')), less = n(b) * 12 - n(a);
+  return less > 0 ? unit(year).replace('#', less.toFixed((a.split('.')[1] ?? '').length)) : null;
+}
 /** 锁上的一句价格说明。 */
 export const PRICE_LINE = `会员 ${PRICE_SHORT}。${TRIAL_NOTE}`;
 

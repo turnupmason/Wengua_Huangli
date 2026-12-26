@@ -7,9 +7,9 @@
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import './AccountContent.css';
-import { Fragment, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
-import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, joinLabel, localRegion, noteTrial, priceRows, priceText, trialNote, type HuangliProductId } from '../domain/products';
+import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, joinLabel, localRegion, noteTrial, trialNote, yearSave, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
 import {
   DEV_ACCOUNTS,
@@ -35,8 +35,9 @@ import { REDO_TOOLS, TOOL_FREE } from '../domain/dianji';
 import type { IcsDay } from '../domain/ics';
 import { CalendarButton } from './AddToCalendar';
 import { keptParts, stays } from '../services/stays';
+import { TOOLS } from './dianji/toolList';
 import { lazyRetry } from './common';
-import { Nw, tidy, Zw } from './tidy';
+import { tidy } from './tidy';
 
 import { AccountFrame, type AccountProps as Props } from './AccountFrame';
 
@@ -78,34 +79,40 @@ export function AccountSheet(props: Props) {
 }
 
 export function AccountContent({ reason, user, entitlement, onClose }: Props) {
-  return (
-    <>
-      {user === undefined ? (
-        <p className="acct-muted">正在读取账号…</p>
-      ) : user ? (
-        <Account key={user.id} user={user} entitlement={entitlement} onDone={onClose} />
-      ) : (
-        <>
-          {/* 第十轮 p10-5、p13-6、p04-9、p30-7：先说能先试、不收钱和价钱；App 实拍 3：再说会员有什么，然后登录；付款细则放下面。登录按钮离得远了，底下那一条一直在，点了就到 */}
-          {reason === 'join' && <><Pitch /><Gains /></>}
-          <div className="acct-signin"><SignIn /></div>
-          {reason === 'join' && <PitchMore />}
-        </>
-      )}
-    </>
-  );
+  // 登录前挑的那一档，登录后还是它
+  const [plan, setPlan] = useState<HuangliProductId>(() => requestedProduct()?.id ?? IDS[0]);
+  const [signing, setSigning] = useState(reason !== 'join');
+  const turn = (on: boolean) => { setSigning(on); const box = document.querySelector<HTMLElement>('.acct'), body = box?.querySelector('.acct-body'); box?.focus({ preventScroll: true }); if (body) body.scrollTop = 0; };
+  return user === undefined ? <p className="acct-muted">正在读取账号…</p>
+    : user ? <Account key={user.id} user={user} entitlement={entitlement} onDone={onClose} join={reason === 'join'} plan={plan} pick={setPlan} />
+    : !signing ? <Pitch plan={plan} pick={setPlan} go={() => turn(true)} />
+    : <>
+      {reason === 'join' && <><button type="button" className="acct-link acct-back" onClick={() => turn(false)}>‹ 会员有什么</button><p className="acct-lede">{tidy('先登录，再确认付款；只登录不扣款。')}</p></>}
+      <SignIn />
+    </>;
 }
 
-/** 从某件事的选日子页点来的：会员有什么里先说这件事能多看到什么。 */
-function askedEvent() {
-  const id = location.hash.startsWith('#/pick') ? new URLSearchParams(location.hash.split('?')[1]).get('e') : null;
-  return showLabel(EVENT_LIST.find((x) => x.id === id)?.label ?? '') || undefined;
-}
+const IDS = ['huangli.member.yearly', 'huangli.member.monthly'] as const;
+const planOf = (id: HuangliProductId) => HUANGLI_PRODUCTS.find((x) => x.id === id)!;
 const forEvent = [
   '一次列出全年能办的日子，标好等级、排好先后', // 第十轮 p30-3：月历本来就逐日看得到，会员多的是这张全年单子
   '每一天哪部书说宜、哪部说忌，原话摆给你看',
   '当天几点办好；填了我家，再按家里人的生肖筛一遍',
 ];
+/** 第一行说他刚才想看的那件事，那件事能多得什么也排最前。 */
+function asked(): { head: string; list: string[] } {
+  const [path, q] = location.hash.split('?'), query = new URLSearchParams(q);
+  if (path === '#/pick') {
+    const label = showLabel(EVENT_LIST.find((x) => x.id === query.get('e'))?.label ?? '');
+    const month = /^\d{4}-(\d\d)/.exec(query.get('m') ?? query.get('d') ?? '')?.[1];
+    if (label) return { head: `看${label}${month ? `${Number(month)}月` : ''}哪几天能用`, list: [...forEvent, ...PERKS.slice(0, 3), PERKS[5]] };
+  }
+  const tool = path.startsWith('#/tuisuan/') && TOOLS.find((t) => t.id === path.slice(10));
+  const first = (i: number) => [PERKS[i], ...PERKS.filter((_, k) => k !== i)];
+  if (tool) return { head: tool.id === 'wojia' ? '看我家九宫格往后一年' : `${tool.label}想看几次看几次`, list: first(2) };
+  if (path === '#/pro') return { head: '定稿、打印你的日课单', list: first(1) };
+  return { head: '哪天好、几\u2060点\u2060办，一次看全', list: PERKS };
+}
 
 function requestedProduct() {
   const query = new URLSearchParams(location.hash.split('?')[1]);
@@ -114,22 +121,65 @@ function requestedProduct() {
   return HUANGLI_PRODUCTS.find(p => p.id === (plan === 'month' ? 'huangli.member.monthly' : plan === 'year' ? 'huangli.member.yearly' : ''));
 }
 
-/** 未登录、为开通而来：先说能先试和价钱，再登录。 */
-function Pitch() {
-  const requested = requestedProduct();
+/** 开了能多得什么：一行大字、三条。 */
+function Gains() {
+  const { head, list } = asked();
+  return <><h3 className="acct-ask">{tidy(head)}</h3><ul className="acct-perks">{list.slice(0, 3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></>;
+}
+const MoreGains = () => {
+  const { list } = asked();
+  return <details className="acct-help"><summary>另外 {list.length - 3} 样</summary><ul className="acct-perks">{list.slice(3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>;
+};
+/** 两档并排：点哪档就选哪档，不扣钱；开通按底下那一颗。 */
+function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, wait = '' }: { on: HuangliProductId; pick: (id: HuangliProductId) => void; money?: (id: HuangliProductId) => string; off?: (id: HuangliProductId) => boolean; wait?: string }) {
+  const save = wait || IDS.some(off) ? null : yearSave(money(IDS[0]), money(IDS[1]));
+  return (
+    <div className="acct-plans" role="group" aria-label="选一档">{IDS.map((id) => {
+      const p = planOf(id), gone = off(id), local = !gone && approxLocal(money(id), FX_REGION);
+      return (
+        <button key={id} type="button" className="acct-plan" aria-pressed={on === id && !gone} disabled={gone || !!wait} onClick={() => pick(id)}>
+          <span className="acct-plan-name">{p.label}</span>
+          <span className="acct-plan-price">{gone ? wait || '暂不可用' : tidy(money(id))}</span>
+          {save && id === IDS[0] && <span className="acct-plan-save">{tidy(`比按月付省 ${save}`)}</span>}
+          {local && <span className="acct-plan-sub">{tidy(local.replace(/ \/ .*$/, ''))}</span>}
+          {!gone && p.perMonth && money(id) === p.price && <span className="acct-plan-sub">{tidy(p.perMonth)}</span>}
+        </button>
+      );
+    })}</div>
+  );
+}
+/** 底下一直在的那一条：先试几天、第几天按哪一档扣、随时可取消，和全页唯一一颗实底的。 */
+const Bar = ({ say, children }: { say: string; children: ReactNode }) => <div className="acct-bar">{say && <p>{tidy(say)}</p>}{children}</div>;
+const chargeSay = (money: string, days: number) => { const m = money.replace(/ /g, '\u00a0'); return days > 0 ? `先免费试 ${days} 天，第 ${days + 1} 天起按 ${m} 扣\u2060款，随时可取消。` : `开通当天按 ${m} 扣\u2060款，随时可取消。`; };
+
+/** 未登录、为开通而来：能多得什么、多少钱、怎么试；点了「免费试」才登录。 */
+function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliProductId) => void; go: () => void }) {
+  const label = joinLabel(), days = /试/.test(label) ? planOf(plan).trialDays : 0;
   return (
     <div className="acct-pitch">
-      <TrialHead days={HUANGLI_PRODUCTS[1].trialDays} />
-      <div className="acct-pitch-price">{(requested ? [[requested.price, `已选${requested.label}，登录后确认`]] : priceRows(priceText(FX_REGION))).map(([money, note]) => (
-        <p key={money}><b><Nw>{money}</Nw></b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <Fragment key={x}><Nw>{x}</Nw><Zw /></Fragment>)}</small>}</p>
-      ))}</div>
-      <p className="acct-muted">{tidy(isNative() ? '先登录，再选年度或月度，那时写着你当地的价钱；只登录不扣款。' /* App Store 的当地价登录后才取得到（r21h-7） */ : '先登录，再选年度或月度；只登录不扣款。')}</p>
-      <TrialSteps days={HUANGLI_PRODUCTS[1].trialDays} />
+      <Gains />
+      <Plans on={plan} pick={pick} />
+      {isNative() && <p className="acct-fine">{tidy('登录后写着你当地的价钱。') /* App Store 的当地价登录后才取得到（r21h-7） */}</p>}
+      {days > 0 && <TrialSteps days={days} />}
+      <div className="acct-folds">
+        <MoreGains />
+        <details className="acct-help">
+          <summary>哪些免费、怎么扣款、怎么退款</summary>
+          <p>{tidy(FREE_NOTE)}</p>
+          <p>{tidy(trialNote(isNative()))}</p>
+          {approxLocal(planOf(plan).price, FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
+          {!isNative() && <p>{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
+          <p>{tidy(RECEIPT())}</p>
+          <Refund />
+        </details>
+      </div>
+      <Bar say={chargeSay(planOf(plan).price, days)}>
+        <button type="button" className="acct-primary" onClick={go}>{label}</button>
+        <p className="acct-foot"><button type="button" onClick={go}><span>已有账号，</span>登录</button><a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a><a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a></p>
+      </Bar>
     </div>
   );
 }
-/** 能试用时的第一行大字（第十轮）。取消不收钱指试用期内；资格与扣款日的完整说法在下面 TRIAL_NOTE。 */
-const TrialHead = ({ days }: { days: number }) => <p className="acct-trial"><span className="alm-nw">先免费试 {days} 天，</span><span className="alm-nw">{isNative() ? '提前一天取消不收钱' /* 苹果要至少提前 24 小时（D-0047 第 80 条） */ : '期间取消不收钱'}</span></p>;
 /** 在哪取消续费，页面各处和官网同一句。 */
 const cancelAt = (native = isNative()) => (native ? APPLE_SUBS : '「我的」›「我的账号」›「管理订阅」');
 const refundSay = (native = isNative()) => (native ? 'App Store 购买的退款由 Apple 处理。' : REFUND_NOTE);
@@ -158,59 +208,13 @@ export const stepLine = (x: string): ReactNode => {
 };
 const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) => (
   <div className="acct-steps">
+    <p className="acct-more-h">怎么试、怎么扣</p>
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{stepLine(x)}</li>)}</ol>
     {calendar
       ? <CalendarButton label="怕忘：把试用到期加到日历" name="问卦黄历-试用到期" days={() => [dueDay(after(days - 1))]} />
       : <p>{tidy('怕忘的，开通时可以把「试用到期」加到手机日历，会提前一天提醒。')}</p>}
   </div>
 );
-/** 会员有什么：先摆三条，其余点开看。 */
-const Perks = ({ list }: { list: string[] }) => <>
-  <ul className="acct-perks">{list.slice(0, 3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
-  <details className="acct-help">
-    <summary>另外 {list.length - 3} 样</summary>
-    <ul className="acct-perks">{list.slice(3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
-  </details>
-</>;
-/** 会员有什么：放在登录前面。 */
-function Gains() {
-  const label = askedEvent();
-  return (
-    <div className="acct-more is-gains">
-      <p className="acct-more-h">{tidy(label ? `为「${label}」挑\u2060日\u2060子，开通后能看` /* 「挑日子」连着：320 宽超大字折成过「挑｜日子」 */ : '会员有什么')}</p>
-      <Perks list={label ? [...forEvent, ...PERKS.slice(0, 3), PERKS[5]] : PERKS} />
-    </div>
-  );
-}
-/** 付款细则。底下一条：价钱、哪天按哪一档扣、「免费试 7 天」，点了去登录；登录那一块已经在眼前就收着，一屏只有一颗实底的。 */
-function PitchMore() {
-  const [here, setHere] = useState(false), go = joinLabel(), bar = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const at = bar.current?.closest('.acct-body')?.querySelector('.acct-signin');
-    if (!at || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setHere(e.isIntersecting), { rootMargin: '0px 0px -25% 0px' });
-    io.observe(at);
-    return () => io.disconnect();
-  }, []);
-  return (<>
-    <div className="acct-more">
-      <details className="acct-help">
-        <summary>哪些免费、怎么扣款、怎么退款</summary>
-        <p>{tidy(FREE_NOTE)}</p>
-        <p>{tidy(trialNote(isNative()))}</p>
-        {approxLocal(HUANGLI_PRODUCTS[1].price, FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
-        {!isNative() && <p>{tidy(PAY_NOTE)}</p>} {/* App 里走苹果内购，不提网页怎么付（30 天验收 L04-9） */}
-        <p>{tidy(RECEIPT())}</p>
-        <Refund />
-      </details>
-    </div>
-    <div ref={bar} className={`acct-bar${here ? ' is-away' : ''}`}>
-      <p>{[...HUANGLI_PRODUCTS].reverse().map((p) => <span key={p.id} className="alm-nw">{p.price}</span>)}<small>{tidy(/试/.test(go) ? `第 ${HUANGLI_PRODUCTS[1].trialDays + 1} 天起按你选的那一档扣，随时可取消` : '按你选的那一档续费，随时可取消')}</small></p>
-      <button type="button" className="acct-primary" onClick={(e) => { const at = e.currentTarget.closest('.acct-body')!.querySelector<HTMLElement>('.acct-signin'); at?.scrollIntoView({ block: 'start' }); at?.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true }); }}>{go}</button>
-    </div>
-  </>);
-}
-
 // ---------------------------------------------------------------- 登录
 
 type Step = { via: 'email'; sent: boolean } | { via: 'password' } | { via: 'phone'; sent: boolean };
@@ -429,7 +433,7 @@ function SignIn() {
 
 const PROVIDER: Record<string, string> = { wechat: '微信登录', apple: '通过 Apple 登录', google: 'Google 账号', email: '邮箱账号', phone: '手机号账号' };
 
-function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: Props['entitlement']; onDone: () => void }) {
+function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: CloudUser; entitlement: Props['entitlement']; onDone: () => void; /** 为开通来的：先说能多得什么，账号放后面 */ join: boolean; plan: HuangliProductId; pick: (id: HuangliProductId) => void }) {
   const { state, detail, refresh } = entitlement;
   const member = state === 'member';
   const checkout = useCheckout(user.id, member, refresh);
@@ -468,7 +472,6 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
   const missing = needsOffers && offers !== null && HUANGLI_PRODUCTS.some(p => !offers[p.id]);
   // 官网标价为美元，拿到商店当地报价后，只按它的币种说明扣款。
   const usd = !needsOffers || (!!offers && Object.values(offers).length > 0 && Object.values(offers).every(o => o?.currency === 'USD'));
-  const preferred = requestedProduct();
   const plan = detail?.plan ?? null;
   const price = (id: HuangliProductId) => {
     const own = offers?.[id]?.price;
@@ -476,12 +479,12 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     if (!own) return p.price;
     return own.includes('/') ? own : `${own} / ${id.endsWith('yearly') ? '年' : '月'}`;
   };
-  /** 细则那句里的价钱整个不拆（320 宽超大字折成过「$5.99｜/ 月」）：空格换成不断行的空格。 */
-  const whole = (id: HuangliProductId) => price(id).replace(/ /g, '\u00a0');
   // 未取得账号资格时，不承诺试用。
   const trial = (id: HuangliProductId) => offers?.[id]?.trialDays ?? 0;
-  /** 两种套餐都确认能试用的天数；没确认的不承诺。 */
-  const tryDays = Math.min(trial('huangli.member.yearly'), trial('huangli.member.monthly'));
+  /** 挑的那档没货就换有的那档；两档都没有，按钮改成重新查价。 */
+  const chosen = unavailable(want) ? IDS.find((id) => !unavailable(id)) ?? want : want;
+  const none = needsOffers && offers !== null && IDS.every(unavailable), waiting = needsOffers && offers === null;
+  const tryDays = trial(chosen), offer = state === 'free' && !checkout.pending;
   const perform = async (action: () => Promise<string | null>, failed: string) => {
     if (busy) return;
     setBusy(true);
@@ -526,8 +529,8 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
     </>
   );
 
-  return (
-    <div className="acct-me">
+  const card = (
+    <>
       <div className="acct-who">
         {user.avatar ? <img className="acct-avatar" src={user.avatar} alt="" /> : <span className="acct-avatar" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>}
         <div>
@@ -552,7 +555,12 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           </p>
         )}
       </div>
-
+    </>
+  );
+  return (
+    <div className="acct-me">
+      {!(join && offer) && card}
+      {join && offer && <Gains />}
       {!low && said}
       {!member && checkout.pending && (
         <div className="acct-pending">
@@ -562,37 +570,25 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
           <button type="button" className="acct-link" disabled={busy} onClick={checkout.dismiss}>已核对无有效订阅，返回套餐</button>
         </div>
       )}
-      {state === 'free' && !checkout.pending && (
+      {offer && (
         <>
-          {/* 第十轮：商店确认这个账号能试用时，先大字说；套餐按钮在上，会员有什么、付款细则在下 */}
-          {tryDays > 0 && <><TrialHead days={tryDays} /><TrialSteps calendar days={tryDays} /></>}
-          <div className="acct-plans">
-            {(['huangli.member.yearly', 'huangli.member.monthly'] as const).map((id) => {
-              const p = HUANGLI_PRODUCTS.find((x) => x.id === id)!;
-              return (
-                <button key={id} type="button" className={`acct-plan${preferred?.id === id ? ' is-best' : ''}`} disabled={busy || !store.available || unavailable(id)} onClick={() => { setNote(null); setLow(false); void checkout.buy(id); }}>
-                  {preferred?.id === id && <span className="acct-plan-tag">官网已选</span>}
-                  <span className="acct-plan-name">{p.label}</span>
-                  <span className="acct-plan-price">{unavailable(id) ? offers ? '暂不可用' : '正在查价…' : price(id)}</span>
-                  {!unavailable(id) && approxLocal(price(id), FX_REGION) && <span className="acct-plan-sub">{approxLocal(price(id), FX_REGION)}</span>}
-                  {!unavailable(id) && <span className={trial(id) > 0 ? 'acct-plan-go' : 'acct-plan-sub'}>{trial(id) > 0 ? `免费试 ${trial(id)} 天` : id.endsWith('yearly') ? '按年续费' : '按月续费'}</span>}
-
-                </button>
-              );
-            })}
-          </div>
-          {missing && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
+          <Plans on={chosen} pick={pick} money={price} off={unavailable} wait={waiting ? '正在查价…' : ''} />
+          {missing && !none && <p className="acct-muted" role="status">部分套餐暂时无法加载。<button className="acct-link" type="button" disabled={busy} onClick={() => setAttempt(n => n + 1)}>重新查价</button></p>}
           {!store.available && <p className="acct-note">{tidy(isNative() ? '暂时还不能开通，请稍后再来。' : '网页付款尚未接入，请稍后再来。')}</p>}
-          {store.available && (!needsOffers || offers) && <p className="acct-fine">{tidy(missing ? `订阅按所选周期自动续费，可在${isNative() ? ` ${cancelAt()}里` /* App 里没有「订阅管理页」 */ : '订阅管理页'}取消。` : store.isTest ? '开发测试购买，不会扣款。' : `续费金额为 ${whole('huangli.member.yearly')} 或 ${whole('huangli.member.monthly')}，按所选周期自动续费。${tryDays > 0 ? '' : `有免费试用的，试用结束那天扣款；没有的，开通当天扣款。随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消。`}付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
-          {store.available && (!needsOffers || offers) && tryDays <= 0 && <Refund note />}
-          <Perks list={PERKS} />
-          <details className="acct-help">
-            <summary>哪些免费、怎么付款</summary>
-            <p>{tidy(FREE_NOTE)}</p>
-            {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
-            <p>{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
-            {!isNative() && <p>{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
-          </details>
+          {store.available && !waiting && <p className="acct-fine">{tidy(missing ? `订阅按所选周期自动续费，可在${isNative() ? ` ${cancelAt()}里` /* App 里没有「订阅管理页」 */ : '订阅管理页'}取消。` : store.isTest ? '开发测试购买，不会扣款。' : `按所选的年度或月度自动续费${tryDays > 0 ? '' : `，随时可在${isNative() ? ' ' : ''}${cancelAt()}里取消`}。付款由 ${isNative() ? 'App Store 处理。' : 'Stripe 处理，我们看不到你的卡号。'}`)}</p>}
+          {store.available && !waiting && !none && tryDays <= 0 && <Refund note />}
+          {tryDays > 0 && <TrialSteps calendar days={tryDays} />}
+          <div className="acct-folds">
+            {join ? <MoreGains /> : <details className="acct-help"><summary>会员有什么</summary><ul className="acct-perks">{PERKS.map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>}
+            <details className="acct-help">
+              <summary>哪些免费、怎么付款</summary>
+              <p>{tidy(FREE_NOTE)}</p>
+              {!isNative() && (!needsOffers || (offers && !missing)) && approxLocal(price('huangli.member.yearly'), FX_REGION) && <p>{tidy(APPROX_NOTE)}</p>}
+              <p>{tidy("确认付款前请核对周期、币种、试用资格和首次扣款日，以付款确认页为准。")}</p>
+              {!isNative() && <p>{tidy(usd ? PAY_NOTE : '网页版可用银行卡、Apple Pay 或 Google Pay。付款方式和扣款币种以付款确认页为准，暂不支持微信支付和支付宝。')}</p>}
+            </details>
+          </div>
+          {join && card}
         </>
       )}
 
@@ -624,6 +620,12 @@ function Account({ user, entitlement, onDone }: { user: CloudUser; entitlement: 
             <button type="button" className="acct-ghost" onClick={() => setConfirmDelete(false)}>取消</button>
           </p>
         </div>
+      )}
+      {offer && (
+        <Bar say={none ? '价钱没取到，连上网再试一次。' : waiting ? '' : chargeSay(price(chosen), tryDays)}>
+          {none ? <button type="button" className="acct-primary" disabled={busy} onClick={() => setAttempt((n) => n + 1)}>重新查价</button>
+            : <button type="button" className="acct-primary" disabled={busy || waiting || !store.available} onClick={() => { setNote(null); setLow(false); void checkout.buy(chosen); }}>{waiting ? '正在查价…' : tryDays > 0 ? `免费试 ${tryDays} 天` : '开通会员'}</button>}
+        </Bar>
       )}
     </div>
   );

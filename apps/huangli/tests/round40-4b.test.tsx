@@ -104,7 +104,7 @@ describe('盖章的那天要有好钟点（主线补充 1）', () => {
   const head = (p: { el: Element }, id: string) => flat(item(p, id).querySelector('.alm-rank-row.is-best .alm-rank-head')), day = (p: { el: Element }, id: string) => flat(item(p, id).querySelector('.alm-rank-row.is-best b'));
   it('同是上吉：1月23日的好时辰都和新人相刑，「最吉」给时辰没毛病的 2月26日；23日等级不变，照列', async () => {
     const p = await open(wed('戌', '子'), '最吉有钟点');
-    expect(head(p, 'jiaqu')).toBe('候选里最好：等级最高，仍排第一');
+    expect(head(p, 'jiaqu')).toBe('候选里最好：等级最高，所以排第一');
     expect(day(p, 'jiaqu')).toMatch(/^2月26日/);
     expect([...item(p, 'jiaqu').querySelectorAll('.pro-cands > li')].map(flat).find((x) => x.includes('2027年1月23日'))).toMatch(/^上吉.*好时辰都和新人相刑/);
     const set = await open(wed('戌', '子', { choices: { jiaqu: { date: '2027-01-23' } } }), '老单子定了 23 日');
@@ -112,7 +112,7 @@ describe('盖章的那天要有好钟点（主线补充 1）', () => {
   });
   it('同一等级里哪天都没有好钟点：章照给，当场说「这天没有好钟点」；定了以后也写着', async () => {
     const p = await open(wed('午', '卯'), '都没好钟点');
-    expect(head(p, 'jiaqu')).toContain('仍排第一。这天没有好钟点');
+    expect(head(p, 'jiaqu')).toContain('所以排第一。这天没有好钟点');
     expect(head(await open(wed('戌', '子'), '过大礼'), 'nacai')).toMatch(/最近的好日子：.*这天没有好钟点$/);
     const set = item(await open(wed('午', '卯'), '定了', async (el) => { [...el.querySelectorAll<HTMLElement>('#pro-item-jiaqu button')].find((b) => /定为此日/.test(flat(b)))!.click(); }), 'jiaqu');
     expect(set.querySelector('.seal.is-best')).toBeTruthy();

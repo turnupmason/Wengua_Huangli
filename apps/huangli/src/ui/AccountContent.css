@@ -1,8 +1,3 @@
-/* 开通会员页：价格是全页唯一的重点——宋体、墨色、上下分隔；底色改成纸白实色（原来赭色渐变） */
-.app .acct-pitch { background: var(--leaf); border-color: var(--rule-2); }
-.app .acct-pitch-price { display: grid; gap: 8px; margin: 14px 0 8px; padding: 12px 0; border-block: 1px solid var(--rule); }
-.app .acct-pitch-price :is(p, small) { display: block; margin: 0; color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
-.app .acct-pitch-price b { color: var(--mo); font: 600 var(--fs-lg)/1.5 var(--hd); }
 .app .acct-status.is-member { border-color: var(--rule-2); background: var(--leaf); }
 .app .acct-status.is-member .acct-badge { background: var(--zhu-bg); color: var(--on-zhu); }
 .app .acct-status.is-free .acct-badge { background: var(--rule-2); color: var(--mo); }
@@ -51,15 +46,12 @@
 @media (hover: hover) { .acct-primary:not(:disabled, .is-line):hover { background: var(--zhu-2); } }
 .app .acct-primary.is-line { border: 1px solid var(--mo-3); background: var(--card); color: var(--mo); }
 .acct-signin:has(.acct-primary:not(.is-line)) .acct-apple { border: 1px solid var(--mo); background: var(--card); color: var(--mo); } /* 轮到「登录」是实底了，Apple 换成描边的那一种 */
-.acct-signin { scroll-margin-top: 12px; }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
 .acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .acct-link:disabled { color: var(--mo-3); text-decoration: none; cursor: default; }
 .acct-link.is-danger { min-height: 0; padding: 0; color: var(--mo-3); font-size: var(--fs-xs); }
 
-/* 为开通而来 */
-.acct-pitch { margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(180deg, rgba(160, 135, 87, 0.12), rgba(160, 135, 87, 0.03)); border: 1px solid var(--rule); }
 
 /* 已登录 */
 .acct-who { display: flex; align-items: center; gap: 12px; padding: 6px 0 14px; }
@@ -74,7 +66,6 @@
 .acct-status.is-free .acct-badge { background: var(--jin); color: var(--on-ji); }
 
 .acct-perks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.acct-pitch .acct-perks { margin: 0; }
 .acct-perks li { position: relative; min-width: 0; padding-left: 1.6em; color: var(--mo-2); word-break: keep-all; overflow-wrap: break-word; } /* 只在标点处折行，不拆「文昌位」。min-width: 0：一句没标点的长词组（「本月逐日吉凶与入选理由」）比格子宽时，网格会把整列撑到它那么宽，320 宽超大字七处伸到卡片外（最多 26px，出了边框）；不许撑宽，它自己在句尾那几个字前折 */
 .acct-perks li::before { content: '✓'; position: absolute; left: 2px; top: 0; color: var(--mo); font-weight: 600; }
 
@@ -83,14 +74,11 @@
   position: relative; display: grid; gap: 2px; justify-items: start; padding: 16px 14px 14px; border-radius: 12px; border: 1.5px solid var(--rule-2);
   background: var(--leaf); color: var(--mo); text-align: left; cursor: pointer;
 }
-.acct-plan.is-best { border-color: var(--zhu); box-shadow: 0 10px 24px -18px var(--zhu); }
 @media (hover: hover) { .acct-plan:not(:disabled):hover { border-color: var(--zhu-2); } }
 .acct-plan:disabled { opacity: 0.6; cursor: default; }
-.acct-plan-tag { position: absolute; top: -10px; right: 10px; padding: 0 8px; border-radius: 999px; background: var(--zhu); color: var(--on-zhu); font: 600 var(--fs-xs)/1.8 var(--sn); }
 .acct-plan-name { font: 600 var(--fs-md) var(--hd); }
 .acct-plan-price { font: 600 var(--fs-lg) var(--sn); font-variant-numeric: tabular-nums; }
 .acct-plan-sub { color: var(--mo-3); font-size: var(--fs-xs); }
-.acct-plan.is-best .acct-plan-sub:first-of-type { color: var(--zhu); font-weight: 600; }
 @media (max-width: 340px) { .acct-plans { grid-template-columns: 1fr; } }
 
 .acct-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
@@ -104,7 +92,7 @@
 /* 小屏、长邮箱、当地币种与放大字号不撑出账号面板。 */
 .acct-me, .acct-who > div, .acct-plan { min-width: 0; overflow-wrap: anywhere; }
 .acct-plans { row-gap: 20px; }
-.acct-plan { grid-template-columns: minmax(0, 1fr); }
+.acct-plan { grid-template-columns: minmax(0, 1fr); align-content: start; }
 .acct-plan-price { max-width: 100%; }
 .acct-badge { flex-shrink: 0; }
 .acct-help { margin-top: 12px; border-block: 1px solid var(--rule); font-size: var(--fs-sm); }
@@ -124,30 +112,31 @@
   html:is([data-fs='2'], [data-fs='3']) .acct-plans { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 第十轮 F5：能先试的第一行大字；会员有什么、付款细则挪到登录按钮下面 */
-.acct-trial { margin: 0 !important; font: 600 var(--fs-2xl)/1.4 var(--hd); color: var(--mo); }
-.acct-me .acct-trial { margin-top: 16px !important; }
 /* 第十一轮 r28-4：试用怎么收钱，三句 */
 .acct-steps { margin-top: 12px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .acct-steps ol { display: grid; gap: 4px; margin: 0; padding-inline-start: 1.4em; }
 .acct-steps p { margin: 6px 0 0; }
 .acct-steps .add-cal { margin-top: 8px; }
 .app .acct-steps .add-cal > button { background: none; border-color: var(--rule-2); color: var(--mo); }
-/* 320 宽＋超大字，卡里一行只放十个字：取消那一步的路径「我的」›「我的账号」›「管理订阅」原来占三行。卡片左右各让 8px、序号缩进收一点，「我的」›「我的账号」›并得上一行，路径两行排完（D-0047 追加）。下面「会员有什么」那张卡一样让，两张卡的字左边对齐 */
-@media (max-width: 340px) { html[data-fs='3'] :is(.acct-pitch, .acct-more) { padding-inline: 8px; } html[data-fs='3'] .acct-steps ol { padding-inline-start: 1.2em; } }
-.acct-plan-go { justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 10px; background: var(--zhu-bg); color: var(--on-zhu); font: 600 var(--fs-sm)/1.5 var(--sn); }
-.acct-more { margin: 20px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--leaf); border: 1px solid var(--rule-2); }
-.acct-more .acct-perks { margin: 0; }
 .acct-more-h { margin: 0 0 8px !important; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }
 .app .acct-form > #acct-said.is-bad { margin-top: 0 !important; padding-block: 0; } /* 紧跟在填错的那一格下面 */
-/* 免费的人滚到底也看得到价钱和按钮；正在打字时收起，不和键盘抢地方 */
-.acct-bar { position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); z-index: 1; display: flex; align-items: center; gap: 12px; margin: 16px -20px calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 10px); border-top: 1px solid var(--rule-2); background: var(--card); }
-.acct-bar p { flex: 1; display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--mo); font: 600 var(--fs-sm)/1.5 var(--sn); }
-.acct-bar p small { flex-basis: 100%; color: var(--mo-2); font: var(--fs-xs)/1.5 var(--sn); }
-.acct-bar.is-away { visibility: hidden; }
-.acct-more.is-gains { margin: 0 0 18px; }
-.acct-bar .acct-primary { flex: none; width: auto; padding: 0 18px; }
-.acct-body:has(.acct-signin :is(input, select):focus) .acct-bar { display: none; }
 .acct-help .acct-perks { margin: 0 0 10px; }
-.acct-more .acct-perks + .acct-help + .acct-help, .acct-me .acct-perks + .acct-help + .acct-help { margin-top: 0; border-top: 0; }
-@media (max-width: 340px) { .acct-bar { gap: 8px; } .acct-bar p { font-size: var(--fs-xs); } .acct-bar .acct-primary { padding: 0 10px; } }
+/* 开通：头一眼是能多得什么、两档价钱、怎么试；一颗实底的按钮一直在底下 */
+.acct-ask { margin: 0 0 10px; font: 600 var(--fs-2xl)/1.35 var(--hd); color: var(--mo); }
+.acct-ask + .acct-perks { margin-top: 0; }
+.acct-plan[aria-pressed='true'] { border-color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); }
+.acct-plan[aria-pressed='true'] .acct-plan-name::after { content: '✓'; position: absolute; top: 12px; right: 12px; color: var(--zhu); font: 600 var(--fs-md)/1.4 var(--sn); }
+.acct-plan-save { color: var(--ji); font: 600 var(--fs-xs)/1.5 var(--sn); }
+.acct-steps { padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--leaf); }
+.acct-folds { margin-top: 16px; }
+.app .acct-folds + .acct-actions { margin-top: 4px; border-top: 0; }
+.acct-folds > .acct-help { margin: 0; }
+.acct-folds > .acct-help + .acct-help { border-top: 0; }
+.acct-pitch, .acct-me { display: flow-root; }
+.acct-back { margin-top: -6px; padding: 0; text-decoration: none; }
+.acct-bar { position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); z-index: 1; margin: 18px -20px calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 6px); border-top: 1px solid var(--rule-2); background: var(--card); }
+.acct-me > .acct-bar { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+.acct-bar > p:first-child { margin-bottom: 8px; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: center; }
+.acct-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
+.acct-foot > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mo-2); font: var(--fs-xs) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 340px) { .acct-foot { gap: 0 12px; } html[data-fs='3'] .acct-foot span { display: none; } html[data-fs='3'] .acct-steps { padding-inline: 8px; } html[data-fs='3'] .acct-steps ol { padding-inline-start: 1.2em; } }

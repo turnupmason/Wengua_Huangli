@@ -8,7 +8,6 @@ import { AccountSheet } from '../src/ui/AccountSheet';
 import { AlmanacLock } from '../src/ui/common';
 import type { CloudUser } from '../src/services/accounts';
 import type { Package } from '@revenuecat/purchases-js';
-import { whole } from './whole';
 
 const reply = (rows: unknown, user: unknown, comp: unknown = []) =>
   (async (url: string) => new Response(JSON.stringify(url.includes('/comp_members') ? comp : url.includes('/rest/') ? rows : user))) as unknown as typeof fetch;
@@ -147,6 +146,14 @@ describe('登录（开发预览的本机假账号）', () => {
     expect(document.body.textContent).not.toMatch(/新账号|3 天/);
     expect(document.body.textContent!.split('先免费试用 7 天').length - 1).toBe(1);
     expect(document.body.textContent).toContain('退款规则见使用条款');
+    // 头一屏不放登录：能多得什么、两档价钱、怎么试，一颗按钮；点了才登录（大屏 2）
+    expect(document.body.textContent).toMatch(/比按月付省 41\.89 美元/);
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('先免费试 7 天，第 8 天起按 29.99 美元 / 年 扣款，随时可取消');
+    fireEvent.click(screen.getByRole('button', { name: /月度会员/ }));
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ').replace(/\u2060/g, '')).toContain('第 8 天起按 5.99 美元 / 月 扣款');
+    expect(screen.queryByPlaceholderText('邮箱地址')).toBeNull();
+    expect([...document.querySelectorAll('.acct-primary')]).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: '免费试 7 天' }));
     expect(document.body.textContent).toContain('「我家」、定好的日子和日课单，都只存在这台设备上。换设备前先存一份'); // D-0041：没打开「存到账号」时说只存在这台
     expect(document.body.textContent).not.toContain('记录随账号保存');
     expect(document.body.textContent).not.toContain('换设备也在'); // 第六轮 B-30
@@ -241,10 +248,11 @@ it.each([['month', '月度会员'], ['year', '年度会员']])('官网 %s 选择
   try {
     history.replaceState(null, '', '#/pick?join=1&plan=' + plan);
     const guest = sheet(null, ent('free'), 'join');
-    expect(screen.getByText(whole(/登录后确认/)).closest('.acct-pitch-price')!.textContent).toContain(label); // 价格改成一档一行，小字按逗号分块（第三十三批）
+    const on = () => [...document.querySelectorAll('.acct-plan[aria-pressed=true]')].map((x) => x.textContent).join('｜');
+    expect(on()).toMatch(new RegExp(`^${label}[^｜]*$`));
     guest.unmount();
     sheet(USER, ent('free'), 'join');
-    expect(screen.getByText('官网已选').closest('button')?.textContent).toContain(label);
+    expect(on()).toMatch(new RegExp(`^${label}[^｜]*$`));
     expect(document.body.textContent).not.toContain('先免费试用');
   } finally { history.replaceState(null, '', before); }
 });

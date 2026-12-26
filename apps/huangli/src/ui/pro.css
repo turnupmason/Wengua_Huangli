@@ -1,7 +1,7 @@
 /* 只有日课单用的几条，从首屏样式里挪来 */
 /* 原在 src/ui/pick.css */
 .app .pro-after .pro-later { margin-top: 0; }
-.app .pro-page .pro-after .add-cal > small + button { margin-top: 10px; }
+.app .pro-after .add-cal > small { margin: 0 0 10px; }
 /* 原在 src/almanac.css */
 .alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.08em; color: var(--jin); }
 /* 原在 src/app.css */
@@ -553,6 +553,7 @@ div.pro-warn li + li { margin-top: 4px; }
   .print-tools > .ps-style { flex: 0 1 auto; justify-content: flex-start; padding: 0; }
   .print-tools > button.ps-zoom { flex: 0 0 auto; margin-inline-start: auto; }
 }
+.app .pro-print-end .is-go { flex: 1 0 100%; order: -1; min-height: 48px; border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 .app .pro-print-end button:first-child { border: 0; background: none; padding-left: 0; color: var(--mo-2); }
 .ps-table td p.ps-sub { font-size: 0.85em; color: #666; }
 .ps-table .ps-hol { display: inline-block; font-size: 0.72em; font-weight: 400; } /* 日期后面跟着的民国年、假日 */
@@ -595,6 +596,9 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-count.is-none b { color: var(--mo-3); }
 .app .pro-page .pro-card > button.pro-later { display: block; }
 .app .pro-page .pro-card > button.pro-later:has(+ details) { margin-bottom: 8px; }
+.pro-laters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5em, 100%), 1fr)); gap: 8px; margin: 8px 0; }
+.pro-laters:empty { display: none; }
+.app .pro-page .pro-laters > .pro-later { margin: 0; padding-inline: 8px; }
 .app .pro-page a.pro-later { display: inline-flex; align-items: center; text-decoration: none; }
 /* p17-1：定日后的时辰、下一项 */
 .app .pro-page .pro-hour-head { grid-column: 1 / -1; margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }

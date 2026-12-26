@@ -266,12 +266,13 @@ const tasks = {
     await page.locator('.acct-pitch').waitFor({ timeout: 15000 });
     await wait(800);
     const t = await txt(page, '.acct');
-    check('D-16', /29\.99 美元 \/ 年\s*约合人民币 ¥201，\s*折合每月约 2\.50 美元\s*5\.99 美元 \/ 月\s*约 ¥40/.test(t), (t.match(/29\.99 美元[^\n]*/) ?? [''])[0]);
+    check('D-16', /29\.99 美元 \/ 年[\s\S]*约合人民币 ¥201[\s\S]*折合每月约 2\.50 美元[\s\S]*5\.99 美元 \/ 月[\s\S]*¥40/.test(t), (t.match(/29\.99 美元[^\n]*/) ?? [''])[0]);
     const trial = !/新账号|3 天/.test(t) && (t.match(/先免费试用 7\s天/g) ?? []).length === 1;
     check('D-10', trial, (t.match(/[^\n]*(试用|3 天)[^\n]*/g) ?? []).join(' / '));
     check('D-15', trial, '开通卡只有一句试用');
     check('D-05', trial, 'App 试用说法：符合条件的账号可先免费试用 7 天，每个账号限一次');
-    check('D-11', !/记录随账号保存/.test(t) && /日课单[^。]*只[在存][^。]*这台设备上/.test(t), (t.match(/[^\n]*日课单[^\n]*/) ?? [''])[0]);
+    await page.locator('.acct-bar .acct-primary').click(); await wait(300); const t2 = await txt(page, '.acct');
+    check('D-11', !/记录随账号保存/.test(t2) && /日课单[^。]*只[在存][^。]*这台设备上/.test(t2), (t2.match(/[^\n]*日课单[^\n]*/) ?? [''])[0]);
     check('D-21', /退款规则见使用条款/.test(t), '开通卡退款一行');
     await shot(page, 'join-i17');
     await ctx.close();
