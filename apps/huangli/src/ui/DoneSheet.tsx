@@ -1,6 +1,6 @@
 /** 「办过的事」点开：那件事自己的一张单（D-0047 第 132 条）。哪天办的、后面几回复查一回一行，每行能写一句，只存本机；最底下写下一回哪天。产检、疫苗、复诊、装修同一套。 */
 import { useState } from 'react';
-import { isCrisis } from '../domain/qiuzhu';
+import { noteKind } from '../domain/qiuzhu';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { doneDates, fixDay, graded, openDates, scoreDay, setAnswer, useOpen, type DoneItem } from '../services/homeLine';
 import { useJia } from '../services/jia';
@@ -9,7 +9,7 @@ import { hasNativeBridge } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { isFish, keepNote, NOTE_KEY, NOTE_MAX, readNotes, sameRun } from '../services/doneNote';
-import { CrisisHelp } from './CrisisHelp';
+import { NoteHelp } from './CrisisHelp';
 import { withGo, tidy, tidyUser } from './tidy';
 
 export { NOTE_KEY, NOTE_MAX };
@@ -20,7 +20,7 @@ export function DoneSheet({ x, today }: { x: DoneItem; today: string }) {
   return (
     <div className="next-thing">{x.event === 'kaoshi' && (!!x.how || (graded(x.name) && ((k) => !!k && k.date <= today)(scoreDay(x)))) && <Grade x={x} today={today} />}<div className="home-form">
       {rows.map((y) => <label key={y.key}><span>{tidyUser(`${mdOf(y.date)}（${weekOf(y.date)}）${y.name}`)}</span><input value={notes[y.key] ?? ''} maxLength={NOTE_MAX} placeholder="写一句，只存在这里" onChange={(e) => keep(y.key, e.target.value)} /></label>)}
-      {rows.some((y) => isCrisis(notes[y.key] ?? '')) && <CrisisHelp />}
+      <NoteHelp text={rows.map((y) => notes[y.key] ?? '').find((t) => noteKind(t)) ?? ''} />
       {err && <p role="alert">{tidy('没存上，可能存满了。')}</p>}
       <p>{next ? <a href={next.hash}>{tidyUser(`下一回：${mdOf(next.date)}（${weekOf(next.date)}）${next.name}`)}<span className="go" aria-hidden="true"> ›</span></a> : <a href={x.event ? `#/pick?e=${x.event}&m=${today.slice(0, 7)}` : `#/today?d=${x.date}`}>{withGo(x.event ? '还有下一回？记一下哪天' : '看那天')}</a>}</p>
     </div></div>
@@ -59,7 +59,8 @@ export function SeenNote({ x, today }: { x: { name: string; date: string; event?
   return (
     <div className="home-form">
       <label><span>{tidy(isFish(x) ? '在哪钓的、钓了几斤？想记就记一句' : '查出来多少？记一句，下回对着看')}</span><input value={v} maxLength={NOTE_MAX} placeholder="只存在这台设备" onChange={(e) => { setV(e.target.value); setOk(((k) => !!k && keepNote(k, e.target.value))(key())); }} /></label>
-      {ok !== undefined && <p role={ok ? 'status' : 'alert'}>{tidy(ok ? isFish(x) && hasNativeBridge() ? '记下了，下回前一晚的提醒带上这一句。' : '记下了，下回那张单子上会写。' : '没存上，可能存满了。')}</p>}
+      <NoteHelp text={v} />
+      {ok !== undefined && <p role={ok ? 'status' : 'alert'}>{tidy(ok ? noteKind(v) ? '只存在这台设备，以后不会翻出来。' : isFish(x) && hasNativeBridge() ? '记下了，下回前一晚的提醒带上这一句。' : '记下了，下回那张单子上会写。' : '没存上，可能存满了。')}</p>}
     </div>
   );
 }

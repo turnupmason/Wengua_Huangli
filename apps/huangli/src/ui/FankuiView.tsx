@@ -2,9 +2,8 @@
 import { useState } from 'react';
 import { EVENT_LIST, showLabel } from '../domain/almanacShared';
 import { mdOf } from '../domain/familyDays';
-import { isCrisis } from '../domain/qiuzhu';
 import { hasNativeBridge } from '../services/platform';
-import { CrisisHelp } from './CrisisHelp';
+import { NoteHelp } from './CrisisHelp';
 import { copyWords } from './dianji/toolShare';
 import { tidy, Zw, toldAs } from './tidy';
 import './next.css';
@@ -51,7 +50,7 @@ export function FankuiView({ from }: { from: string }) {
           <div className="home-acts" role="group" aria-label="哪一类">{KINDS.map(([k], i) => <button key={k} type="button" aria-pressed={kind === i} onClick={() => setKind(kind === i ? -1 : i)}>{k}</button>)}</div>
           <label><span>{tidy('想说的')}</span><textarea id="fankui-say" aria-invalid={bare || undefined} aria-describedby={bare ? 'fankui-err' : undefined} rows={5} maxLength={600} value={text} placeholder={KINDS[kind]?.[1] ?? '写在这里'} onChange={(e) => put(e.target.value)} /></label>
           {bare && <p id="fankui-err" role="alert">先写一句。</p>}
-          {isCrisis(text) && <CrisisHelp />}
+          <NoteHelp text={text} />
           <small>{tidy('信里会写上：')}{[...(where ? where.split('，') : []), ...device().slice(0, -1), '版本号' /* 那一串只写进信里，屏上不露 */].map((x, i, a) => <span key={x}><Zw /><span className="alm-nw">{x}{i < a.length - 1 ? '，' : '。'}</span></span>)}{tidy('不带生日，也不带记下的日子。')}</small>
           <div className="home-acts"><button type="button" className="is-main" onClick={send}>用邮箱寄出</button><button type="button" onClick={() => void copy()}>复制这段话</button></div>
           {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}

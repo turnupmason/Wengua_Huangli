@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { bigBad, laoJi } from '../domain/laoJi';
-import { isCrisis } from '../domain/qiuzhu';
+import { noteKind } from '../domain/qiuzhu';
 import { cellCode, cleanShuns, saidJi, type Shun, type Shuns } from '../domain/shun';
 import { fetchLeaf } from './api';
 import { meBirth, loadStore } from './jia';
@@ -52,8 +52,8 @@ export function askYesterday(today: string): boolean {
     return !!from && from < today;
   } catch { return true; }
 }
-/** 给页面看的：早先写过想不开的话，不再翻出来（r28i-2）；存着的那份不动。 */
-const shown = (): Shuns => Object.fromEntries(Object.entries(readShuns()).map(([d, { n, ...x }]) => [d, n && !isCrisis(n) ? { ...x, n } : x]));
+/** 给页面看的：写过求助的话，不再翻出来（r28i-2、mang5b）；存着的那份不动。 */
+const shown = (): Shuns => Object.fromEntries(Object.entries(readShuns()).map(([d, { n, ...x }]) => [d, n && !noteKind(n) ? { ...x, n } : x]));
 export function useShuns(): Shuns {
   const [x, set] = useState(shown);
   useEffect(() => {

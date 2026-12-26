@@ -11,11 +11,10 @@ import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
 import { askKindOf, type AskKind } from './askKind';
-import { everyday } from './askKind';
-import { plain } from './plainWords';
+import { askFrame } from './frame';
 export { askKindOf, everyday, type AskKind } from './askKind';
-/** 整句每一块都认得、又是平常事，才拿原话去配这一课（和选日子 eventSearch sure 同一条规矩，mang4）。 */
-export const calm = (q: string): AskKind | null => (plain(q) ? everyday(q) : null);
+/** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
+export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) ? askKindOf(q) : null);
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -65,16 +64,7 @@ export function stepsSay(x: Xlr): string[] {
 }
 
 /** 没认出问的是哪类事时，每类给几句现成的（mang3）：点哪句只答哪句，原话不配吉凶。 */
-export const READY: [string, string[]][] = [
-  ['钱', ['这笔钱今天能不能到账', '今天谈价钱顺不顺', '押金能不能退回来', '今天摆摊生意好不好']],
-  ['工作', ['今天跟老板谈合适吗', '这个项目能不能谈成', '请假能不能批下来', '今天上班顺不顺']],
-  ['考试、面试', ['今天去面试顺不顺', '这次考试能不能过', '成绩这几天能不能出来']],
-  ['感情', ['今天约会顺不顺', '这次相亲有没有戏', '今天表白合适吗']],
-  ['找东西', ['钥匙丢在哪了', '手机还能不能找回来', '身份证落在哪了']],
-  ['出门', ['今天出门顺不顺', '航班会不会晚点', '周末去玩会不会下雨']],
-  ['等人、等信', ['快递今天能不能到', '朋友今天会不会来', '今天会不会有回信']],
-  ['别的事', ['今天运气怎么样', '今天要不要去理发', '要不要换个手机', '这场比赛能不能赢']],
-];
+export const READY = ['求财顺不顺', '工作顺不顺', '考试能不能过', '感情顺不顺', '东西丢在哪了', '出门顺不顺', '有没有回信', '今天运气怎么样'];
 /** [大字：答的那半句, 可以照做的一条]。照两部书这一宫的意思说（大安不动、留连拖、速喜快、赤口口舌、小吉和合、空亡音信稀），不加书外的吉凶。 */
 export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | 'other'>, [string, string]>> = {
   大安: {

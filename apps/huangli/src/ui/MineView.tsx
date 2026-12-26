@@ -32,6 +32,7 @@ import { putTa, useTa } from '../services/ta';
 import { hasMine } from '../services/keep';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { calIn, memoIcs } from '../services/nextAsk';
+import { noteKind } from '../domain/qiuzhu';
 import { daysTo, examDays, resultDays, useComing, useTick, type Coming, type KeptDate } from '../services/picked';
 import { openAccount } from './AccountFrame';
 import { CalendarButton } from './AddToCalendar';
@@ -129,6 +130,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           ))}{firm.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
               <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yearOf(x.date, today)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small>{tidy(badSay(bad.get(`${x.event}|${x.date}`)!, jia.single && !jia.kids?.length))}</small>}</a>
+              {x.raw && !noteKind(x.raw) && !bad.has(`${x.event}|${x.date}`) && <small>{tidyUser(`你写的：${x.raw}`)}</small> /* 不和吉凶写在一起（mang5b） */}
               {acts(x)}
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}

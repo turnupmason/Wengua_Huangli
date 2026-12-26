@@ -21,8 +21,6 @@ it('先问一声，原话怎么点都不起课、不记', () => {
   expect(flat()).toMatch(/12356/);
   expect(flat()).not.toMatch(/报喜|大安|速喜|小吉|空亡|赤口|留连/);
   expect(localStorage.getItem('huangli.asks')).toBeNull();
-  press(/^别的事$/);
-  expect(flat()).not.toMatch(/大安|速喜|小吉|空亡|赤口|留连/);
   press(/^今天运气怎么样$/); // 点的是现成的一句，才起课
   expect(flat()).toMatch(/你问「今天运气怎么样」/); expect(localStorage.getItem('huangli.asks')).not.toContain('不想过了');
 });
