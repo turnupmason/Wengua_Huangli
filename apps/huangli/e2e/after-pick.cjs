@@ -52,11 +52,11 @@ const bad = [], check = (ok, say) => { console.log(ok ? '好' : '不对', say); 
     await p.context().close();
   }
 
-  // 34：宽屏清单分两栏、每段不拆开；手机一栏；电脑上超大字也不撑出卡片
+  // 34：宽屏清单放得下才分两栏（一栏不到十六个字的排一栏，next.css）、每段不拆开；手机一栏；电脑上超大字也不撑出卡片
   for (const [w, h, fs = ''] of [[402, 675], [1024, 768], [1280, 800], [1440, 900], [1280, 800, '超大']]) {
     const p = await open(MOVE, { w, h, fs });
     const r = await p.evaluate(() => { const ls = [...document.querySelectorAll('.next-prep label')].map((l) => l.getBoundingClientRect()), box = document.querySelector('.next-prep').getBoundingClientRect(); return { cols: new Set(ls.map((x) => Math.round(x.left))).size, used: (Math.max(...ls.map((x) => x.right)) - box.left) / box.width, out: [...document.querySelectorAll('.pick-fixed .next-thing :is(p, div, ul, li, label, button)')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > document.querySelector('.pick-fixed').getBoundingClientRect().right - 10).map((e) => e.className + e.textContent.slice(0, 10)).slice(0, 3), over: document.documentElement.scrollWidth - innerWidth }; });
-    check((w < 900 || fs ? r.cols === 1 : r.cols === 2 && r.used > 0.6) && r.over <= 0 && !r.out.length, `34 ${w} 宽${fs}：${r.cols} 栏，用到 ${Math.round(r.used * 100)}% ${r.out}`);
+    check((w < 900 || fs ? r.cols === 1 : r.cols <= 2 && r.used > 0.6) && r.over <= 0 && !r.out.length, `34 ${w} 宽${fs}：${r.cols} 栏，用到 ${Math.round(r.used * 100)}% ${r.out}`);
     await p.context().close();
   }
   await b.close();
