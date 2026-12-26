@@ -8,7 +8,7 @@ import { TO_BROWSER, hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { haptic } from '../services/haptic';
 import { HUSH, offLock } from '../domain/secret';
-import { fixDay, openDates, putAsk } from '../services/homeLine';
+import { fixDay, openDates, putAsk, readAsk } from '../services/homeLine';
 import { onDesk } from '../services/deviceZone';
 import { loadStore } from '../services/jia';
 import { withBits } from '../services/calBits';
@@ -99,15 +99,16 @@ export function CalendarButton({ label = '加到日历，前一晚提醒', name,
     setBusy(true);
     setMsg('');
     try {
-      const list = await days();
+      const all = await days(), fresh = hasNativeBridge() ? all.filter((d) => !d.mark || !readAsk()[d.mark]) : all;
+      const list = fresh.length ? fresh : all; // App 直接写进系统日历，认不出旧的那条：别处放过的不再放（网页的编号一样，再放是换掉）
       const said = await deliverIcs(list, name);
       const ok = !!said && !calBad(said), one = list.length === 1 ? pickOf(list[0].url) : undefined;
       // 不想让旁人看见的，放好了当场说一声（D-0047 第 118 条）
       const mum = ok && list.some((d) => !d.every && offLock(bare(d), pickOf(d.url).ev?.id)) ? '锁屏上不写是什么事。' : '';
       if (ok && one?.ev) calSaid.set(`${one.ev.id}|${one.d}`, said + mum);
       setMsg((ok ? warn : '') + said + mum + (ok && one ? keepFromUrl(list[0].url, list[0].title.replace(/（.*$/, '')) : ''));
-      if (ok) { did.current = Date.now(); done?.(); }
       if (ok) for (const x of list) { const { ev, d } = pickOf(x.url); if (ev) markCal(ev.id, d, x.hours ?? ''); if (x.mark) putAsk(x.mark, nowClock().day); }
+      if (ok) { did.current = Date.now(); done?.(); }
     } catch {
       // 批量日期由按需加载的历法模块生成，断网时可能还没进入 deliverIcs 就失败。
       setMsg('暂时无法准备日程，请稍后重试。');
@@ -140,7 +141,7 @@ export function keepFromUrl(url = '', name = ''): string {
   const at = openDates(nowClock().day).filter((x) => x.event === e && (e !== 'jiaqu' || (x.name === '领证') === (name === '领证'))).map((x) => x.date);
   const next = /^该理发了/.test(name); // 下回剪的，不是把这回换掉
   if (at.includes(d) || (next && at.length)) return '';
-  if (at.length) return `「今日」页倒数的还是${at.map((x) => dayOf(x, nowClock().day)).join('、')}，要换就点「换成这天」。`;
+  if (at.length) return `「今日」页倒数的还是${at.map((x) => dayOf(x, nowClock().day)).join('、')}，要换就点「换成」。`;
   // 日历里叫「领证」，今日页也叫「领证」（第十一轮 r14-6）
   return fixDay(e, d, next ? undefined /* 定的是「理发」，不叫「该理发了」（r02-S、N16-13） */ : name && name !== showLabel(ev!.label) ? name : undefined) ? '「今日」页也会倒数。' : '';
 }

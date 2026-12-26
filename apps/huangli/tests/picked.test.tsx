@@ -16,7 +16,7 @@ describe('定好的日子', () => {
     rerender(<PickThis event="banjia" date="2027-04-02" label="搬家入宅" />);
     // 第十一轮（D-0039）：已定过的再定，给「换成这天」「再加一天」两个按钮
     expect(screen.queryByText('再加一天')).toBeTruthy();
-    fireEvent.click(screen.getByText('换成这天'));
+    fireEvent.click(screen.getByText(/^换成 /));
     expect(JSON.parse(localStorage.getItem('huangli.picked.v1')!)).toEqual({ banjia: '2027-04-02' });
     const t = render(<PickedDays today="2027-04-01" onPick={() => undefined} />);
     expect(t.container.textContent).toContain('明天搬家'); // D-0039：倒数的叫法只在 domain/countdown.ts 一处

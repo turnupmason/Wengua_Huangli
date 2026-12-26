@@ -23,7 +23,7 @@ import { calStep, keepsSelection, selectionForMonth, shiftMonth, yearWindow } fr
 import { bookHref } from '../domain/dianji';
 import { chunCount, GUA_NIAN, lunarYearOf } from '../domain/guaNian';
 import { CHONG, dayGz } from '../domain/ganzhi';
-import { bigAvoid, lunarMd, yearOf } from '../domain/familyDays';
+import { bigAvoid, lunarMd, swapSay, yearOf } from '../domain/familyDays';
 import { fewCompare, fewDays, lightest, sharedSpan } from '../domain/fewDays';
 import { LITTLE } from '../domain/homeSay';
 import { noLu } from '../domain/hourSay';
@@ -1244,8 +1244,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (followPreview && (teaser.loading || (teaserYear.loading && !!cardOpts.office) /* 要对方上班的，等往后那段也到了，和卡上头一行同一天（N24f-2：卡上周四，下面「就定这天」是周日） */)) return;
     // 要对方上班的，默认选中的就是上面大字推的那天（34d-1：大字写周一，月历、「就定这天」却是周六）
     const lead = awayDay ? cards[0]?.day.date : (teaserData?.lead ?? teaserData?.best)?.date, off = !!lead && !!skip?.includes(lead); // 冲他的、放假的上面没推，这里也不默认停在那天、给「就定这天」（N24f-2）
-    const previewDate = followPreview ? ((cardOpts.office || off) && nearTwo?.d.startsWith(month) ? nearTwo.d : off ? null : lead) : null;
-    const free = exam ? [] : [...rank.best, ...good].filter((d) => !skip?.includes(d.date));
+    const previewDate = followPreview ? (awayDay ? lead /* 换一天的，圈的就是卡上推的那天（31i-1：卡上 21 日、月历圈 9 日） */ : (cardOpts.office || off) && nearTwo?.d.startsWith(month) ? nearTwo.d : off ? null : lead) : null;
+    const free = exam ? [] : [...rank.best, ...good].filter((d) => !skip?.includes(d.date) && d.date !== awayDay /* 正要换掉的那天不再停回去 */);
     const candidates = (offWo ? [...free.filter((d) => tierOf(d) === tierOf(free[0]) && officeDay(d.date)) /* 同一等级里先停在上班日，和免费那张卡同一天 */, ...free] : free).map((d) => d.date);
     const why = jumpWhy.current;
     jumpWhy.current = '';
@@ -1524,7 +1524,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 免费的月历上盖了章的日子：格子和图例同一份（N16-2：图例指着没有的「上面预告」）
   // 说先给几天就圈几天（r05h-1：写「先给 2 天」圈了 3 天、图例又写 3 天）；没列全的月份只圈卡上那几天，跳过的过年几天、逢杨公忌没推的不圈
   const offMark = (d: string) => !named.has(d) && (!!skipYear?.includes(d) || !!cardOpts.avoid?.(d));
-  const stamps = member || snap || needKid || calm ? [] : cardOn && !allMarked ? [...cards.map((c) => c.day), ...(titouLead?.days ?? [])].filter((d) => named.has(d.date)) : [...cards.map((c) => c.day), teaserData?.best, teaserData?.lead, teaserData?.passed, teaserData?.near, teaserData?.weekend, teaserData?.office, teaserData?.spring?.before, teaserData?.spring?.after, ...(allMarked ? teaserData?.days ?? [] : []), ...(titouLead?.days ?? [])].filter((d): d is TeaserDay => !!d && !offMark(d.date));
+  const stamps = member || snap || needKid || calm ? [] : cardOn && !allMarked ? [...cards.map((c) => c.day), ...(titouLead?.days ?? [])].filter((d) => named.has(d.date)) : [...cards.map((c) => c.day), teaserData?.best, teaserData?.lead, teaserData?.passed, teaserData?.near, teaserData?.weekend, teaserData?.office, teaserData?.spring?.before, teaserData?.spring?.after, ...(allMarked ? [...(teaserData?.days ?? []), ...(teaserData?.go ?? [])] : []), ...(titouLead?.days ?? [])].filter((d): d is TeaserDay => !!d && !offMark(d.date));
   const stamped = new Set(stamps.map((d) => d.date).filter((d) => d.startsWith(month) && d >= todayStr)).size;
   // 最好的那天在点的这天前面：给后面一样好的；最好的就是今天，后面差一点的也行
   const later0 = best0 && selected && best0.date < selected ? allGood.filter((d) => !skip?.includes(d.date)) : [], late0 = later0.filter((d) => d.date > selected! && tierOf(d) === tierOf(best0!));
@@ -2233,7 +2233,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {snapState === 'bad' && <p role="alert">{tidy('这条链接里的等级、钟点没通过核对，先不写。请发给你的人再发一次完整的。')}</p>}
             {theirs && !given && pickedTier && pickedTier !== theirs.tier && <p>{tidy('你这里填的生日和对方的不一样，下面书上怎么说会有出入；定好的日子照旧。')}</p>}
             <p>{tidy(swapHere ? `发给你的人改定了这天。你这里记的还是${nearMd(fixedDays[0])}，点一下就换过来。` : '发给你的人已经定了这天。你也想记着的，点「就定这天」，这里也替你倒数。')}</p>
-            <div className="pick-this"><button type="button" className="pick-main" onClick={() => fixThis(evL, true)}>{swapHere ? '换成这天' : '就定这天'}</button></div>
+            <div className="pick-this"><button type="button" className="pick-main" onClick={() => fixThis(evL, true)}>{swapHere ? swapSay(selected!, todayStr) : '就定这天'}</button></div>
           </section>
         )}
         {calm && !fromCal && !fromThem && (
@@ -2260,7 +2260,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         </section>}
         {linkPending && <p className="alm-state" role="status">{tidy(hasNativeBridge() ? '这一页的链接还没更新，请稍后再分享。' : '地址栏还没更新，请稍后再复制链接。')}</p>}
         {needKid && !snap && !pickerOpen && <p className="pick-kidask"><b>宝宝哪天出生？</b>{tidy(`填了才知道从哪天起能办；还没出生的填预产期。`)}<button type="button" onClick={() => document.querySelector<HTMLElement>('.alm-pick .alm-jia > summary')?.click()}>填宝宝的生日</button></p> /* 第十轮复测 p23-6：先问生日，不先给最好的一天 */}
-        {swapOld && !pickerOpen && !askDay && <p className="alm-state pick-swapping" role="status" tabIndex={-1}><span>{tidyUser(`${swapOld.name}还定在 ${nearMd(swapOld.date)}。在下面另挑一天，点「换成这天」才换。`)}</span>{noSwap}</p>}
+        {swapOld && !pickerOpen && !askDay && <p className="alm-state pick-swapping" role="status" tabIndex={-1}><span>{tidyUser(`${swapOld.name}还定在 ${nearMd(swapOld.date)}。在下面另挑一天，点了「换成」才换。`)}</span>{noSwap}</p>}
   </>;
   const restPart = <>
         {/* 第五轮 A-21：换了一处就重选最好的一天（不停在「本月没有候选」）；C-23：切回「家」不说「不按朝向」 */}
@@ -2769,7 +2769,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               {fewLine && !pickedJl && !fixAsk /* 有「哪天签？」那格的，那里说了 */ && <p className="alm-why-note">{tidy(cert ? noInlaw(fewLine) : fewLine)}</p>}
               {swap && !kaishiSel && !calm && !idle && !doneHere && <button type="button" className="pick-day-details is-swap" onClick={() => showDay(swap.date)}>{tidy(`换到 ${nearMd(swap.date)}${swap.tier ? `，${swap.tier}` : ''}`)}<span className="go" aria-hidden="true"> ›</span></button>}
               <button type="button" className="pick-day-details" onClick={openBooks}>{tidy(pickedSay ? '看这天' : `看${md(selected)}的通用宜忌`)}<span className="go" aria-hidden="true"> ›</span></button>
-              {canFix && <button type="button" className="pick-day-details is-fix" aria-pressed={fixedDays.includes(selected)} onClick={() => fixThis()}>{fixedDays.includes(selected) ? '✓ 已定这天' : swapHere ? '换成这天' : fixSay}</button>}
+              {canFix && <button type="button" className="pick-day-details is-fix" aria-pressed={fixedDays.includes(selected)} onClick={() => fixThis()}>{fixedDays.includes(selected) ? '✓ 已定这天' : swapHere ? swapSay(selected, todayStr) : fixSay}</button>}
               {swap && kaishiSel && !calm && !idle && !doneHere && <button type="button" className="dj-inline is-xin" onClick={() => showDay(swap.date)}>{withGo(`新店挑 ${nearMd(swap.date)}`)}</button>}
             </div>
           )}
@@ -3332,7 +3332,7 @@ function ManyueLine({ name, date, birth, time, event, member, free: isFree, toda
       )}
       {notes.map((n) => <p key={n} className="alm-src">{tidy([n, "。"])}</p>)}
       {/* 第十轮 p15-10：满月、百日一次放进手机日历 */}
-      {event !== 'bairi' && <CalendarButton label="满月、百日加到日历" name={`${name}满月百日`} days={() => { /* 第十一轮 r40-8：预产期估的写明，生了要重加 */ const est = birth > today; return [['满月', date, 30], ['百日', shiftDay(birth, 99), 100]].map(([n, at, k]) => ({ title: `${name}${n}${est ? '（按预产期估）' : ''}`, date: String(at), note: `出生当天算第 1 天，这是第 ${k} 天。${est ? '按预产期算的；宝宝生了，把「我家」里的预产期改成生日，再加一次。' : ''}` })); }} />}{birth > today && event !== 'bairi' && <p className="alm-src">{tidy('现在是按预产期估的；宝宝生了改成真正的生日，再加一次日历。')}</p>}
+      {event !== 'bairi' && <CalendarButton label="满月、百日加到日历" name={`${name}满月百日`} days={() => { /* 第十一轮 r40-8：预产期估的写明，生了要重加 */ const est = birth > today; return [['满月', date, 30], ['百日', shiftDay(birth, 99), 100]].map(([n, at, k]) => ({ title: `${name}${n}${est ? '（按预产期估）' : ''}`, date: String(at), ahead: 3, mark: `历|${name}${n}|${at}`, note: `出生当天算第 1 天，这是第 ${k} 天。${est ? '按预产期算的；宝宝生了，把「我家」里的预产期改成生日，再加一次。' : ''}` })); }} />}{birth > today && event !== 'bairi' && <p className="alm-src">{tidy('现在是按预产期估的；宝宝生了改成真正的生日，再加一次日历。')}</p>}
     </div>
   );
 }

@@ -32,6 +32,8 @@ export const mdOf = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(
 /** 日子写不写年份，全站只这一条（D-0047 第 154 条）：跨了年、又在两个月以外才写。「婚礼已定 5月15日」看不出是哪年（r12-N7）；岁末说「1月3日」谁都不会看错。往前也一样：上个月办的不写，前年的写。 */
 export const yearOf = (d: string, today: string) => (Math.abs(gap(d, today)) > 60 && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(0, 4)}年` : '');
 export const dayOf = (d: string, today: string) => `${yearOf(d, today)}${mdOf(d)}`;
+/** 换日子的那颗钮：写明换成哪天（D-0047 第 139 条）。选日子、已定卡、年后开工几处同一句。 */
+export const swapSay = (d: string, today: string) => `换成 ${dayOf(d, today)}`;
 /** 「去掉」那颗按钮读出来的，也是撤回条上的话：「已去掉：交接 2028年1月10日」（34h-9、r26h-5）。 */
 export const dropLabel = (name: string, d: string, today: string) => `去掉：${name} ${dayOf(d, today)}`;
 const pad = (n: number) => String(n).padStart(2, '0');

@@ -41,6 +41,7 @@
 .remind-other p { margin: 6px 0 0; font: var(--fs-sm) / 1.6 var(--sn); color: var(--mo-2); }
 /* 定好的日子、家里的日子一行一件：「提醒」「我的」同一个样子（行的格子在 next.css） */
 .remind-page .home-rows { margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
+.remind-page .home-rows li { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
 .remind-page .home-rows small { font-weight: 400; color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 .app .remind-page .home-rows li > a:first-child { display: grid; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
 /* 字大、屏窄，日子那一小段和按钮并排放不下的，按钮换到下一行靠右，不压着日子 */

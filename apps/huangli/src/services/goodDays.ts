@@ -32,7 +32,7 @@ export async function goodDays(from: string, n: number, items: OftenItem[]): Pro
     const hair = e === 'titou', good = all.filter((d) => /吉/.test(d.tier) && !d.none); // 除夕当天也列，写明店关得早：理发页写「今天上吉」，这里又说年前没有，是两个答案（r02f-1）
     const x = hair ? nearBest(all.filter((d) => !isEve(d.d) && !noLittle(now.day, d.d, e))) : null;
     return [e, good.map((d): GoodDay => {
-      const mark = d.d === x?.best?.d ? '更好的' : d.d !== x?.d ? '' : x.best ? '最近的' : '';
+      const mark = d.d === x?.best?.d ? '更好的' : d.d !== x?.d ? '' : !x.best ? '' : good.some((v) => v.d < d.d && v.only) ? '最近、钟点好挑的' /* 前头列着一天更近、只有清早能用的（34i-7） */ : '最近的';
       const sang = sangOn(now.day, d.d);
       return { date: d.d, tier: d.tier, ...(mark ? { top: true } : {}), ...(sang ? { sang } : {}), note: [mark, sang, hair && healing(d.d) && '先养着', isEve(d.d) && (hair && nianOff() /* 不放春节假的地方，那天是平常日子（N34g-5、N36h-5） */ ? '除夕，店多半早关' : '除夕'), d.only, d.wg && `逢${d.wg}`].filter(Boolean).join('，') };
     })];
@@ -70,6 +70,8 @@ export async function hairNext(today: string): Promise<string> {
   if (!d) return '';
   const am = (v?: GoodDay) => /只有 ?([5-9]–[79] 点)能用/.exec(v?.note ?? '')?.[1], early = am(xs.find((v) => v.date === d));
   const more = early ? xs.find((v) => v.date > d && !am(v) && !noLittle(today, v.date))?.date : cut && cut.date > d && cut.date < plus(today, 7) ? cut.date : '';
+  const eve = xs.find((v) => v.date < d && isEve(v.date) && !noLittle(today, v.date, 'titou'));
+  if (eve) return `${say(eve.date)}除夕可以${nianOff() ? '，店多半早关' : ''}，${say(d)}也行`; // 除夕也是好日子，不叫人白等到年后（32i-3）
   return `${say(d)}${early ? ` ${early}` : ''}可以${more ? `，${say(more)}也行` : ''}`;
 }
 /** 落在正月的，出了正月头一个合适的；不在正月、取不到给 undefined。 */

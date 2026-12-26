@@ -1,7 +1,8 @@
 /** 手头那件办完、定好以后，把下一件摆出来（D-0045）：下一趟、除夕打电话、在一起的日子。NextThing、TaLine 里用。 */
 import { useEffect, useState } from 'react';
 import { nowClock, type EventId } from '../domain/almanacShared';
-import { aheadOf, eveHome } from '../domain/callHome';
+import { eveCall } from '../domain/abroadYear';
+import { eveHome } from '../domain/callHome';
 import { TEMPLE } from '../domain/after';
 import { clockOf, inHours } from '../domain/drive';
 import { shown } from '../domain/errand';
@@ -10,7 +11,6 @@ import { dayOf, gap, mdOf, plus, weekOf } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { isEve } from '../domain/nearBest';
 import { isSecretWord } from '../domain/secret';
-import { shareBase } from '../domain/calendarShare';
 import { goAt, putDrive, readDrive, trips } from '../services/drive';
 import { addFamily, mournYear, readFamily } from '../services/family';
 import { nextAgain } from '../services/goodDays';
@@ -24,6 +24,7 @@ import { readRemind, turnOn } from '../services/remind';
 import { NoNotify } from './NoNotify';
 import { putTa, readTa } from '../services/ta';
 import { CalendarButton } from './AddToCalendar';
+import { CallCal } from './CallCal';
 import { KeepNote } from './KeepLine';
 import { DateBox } from './DateBox';
 import { useRemote } from './common';
@@ -112,7 +113,7 @@ export function NianNext({ today }: { today: string }) {
   return (
     <div className="next-ask" role="group" aria-label="过年">
       <p>{tidy(eve ? `除夕是 ${when(g.eve)}。${eve}。给家里打个电话？` : `除夕还有 ${gap(g.eve, today)} 天，${when(g.eve)}${small ? `；小年 ${when(small.date)}` : ''}。`)}</p>
-      {eve && <CalendarButton label="除夕打电话，放进手机日历" name="除夕打电话" days={() => { done(); return [{ title: mournYear(g.eve) ? '除夕：给家里打电话' : '除夕：给家里打电话拜年', date: g.eve, note: `${eve}。`, url: `${shareBase()}#/guonian`, ...(aheadOf(g.eve) <= -14 ? { late: true as const } : { morning: true }) }]; }} />}
+      {eve && <CallCal x={{ ...eveCall(g.eve), ...(mournYear(g.eve) ? { ask: '问问家里几个人一起过。' } : {}) }} done={done} />}
       {!eve && hasNativeBridge() && !readRemind().fest && !set && !no && <div className="home-acts"><button type="button" onClick={() => void turnOn({ fest: true }).then((ok) => (ok ? setSet : setNo)(true))}>过节前说一声</button></div>}
       {no && <p role="alert"><NoNotify /></p>}
       {set && <p role="status">{tidy('好，到时说一声。')}</p>}

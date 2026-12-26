@@ -25,7 +25,7 @@ describe('考试、面试', () => {
   it('定了一天，翻到另一天就能再加，不用找', async () => {
     let card = '';
     await see('#/pick?e=kaoshi&m=2027-01&d=2027-01-10', { member: true, ls: { ...JIA, 'huangli.picked.v1': { kaoshi: ['2027-01-09'] } }, tag: '再加', act: (c) => { card = c.querySelector('.pick-exam')?.textContent ?? ''; } });
-    expect(card).toMatch(/换成这天.*再加一天/);
+    expect(card).toMatch(/换成 .*再加一天/);
   }, 60_000);
   it('钟点分上午、下午说，下午三点以后的不提', () => {
     const hs = (good: string) => [...'子丑寅卯辰巳午未申酉戌亥'].map((zhi, i) => ({ zhi, tier: '', verdict: good.includes(zhi) ? '吉' : '凶', range: `${(2 * i + 23) % 24}–${(2 * i + 1) % 24} 点` })) as never;

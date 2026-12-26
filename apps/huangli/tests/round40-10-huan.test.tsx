@@ -28,7 +28,7 @@ describe('选日子里每件事各换一回', () => {
     const label = showLabel(EVENT_LIST.find((x) => x.id === e)!.label), name = dayName(e, label);
     setPicked(e, A); markCal(e, A, '');
     const r = render(<PickThis event={e} date={B} label={label} />);
-    fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '换成这天')!);
+    fireEvent.click([...r.container.querySelectorAll('button')].find((b) => /^换成 /.test(b.textContent ?? ''))!);
     cleanup();
     expect(now()).toEqual([`${name} ${B}`]);
     expect(oldDay({ name, event: e, date: B })).toBe(A);
@@ -41,7 +41,7 @@ const swap = (to: string) => async (c: HTMLElement) => {
   await tap(/^换一天$/)(c);
   for (let i = 0; i < 300 && !c.querySelector(`[data-date="${to}"]`); i++) await tick();
   fireEvent.click(c.querySelector(`[data-date="${to}"]`)!);
-  await tap(/^换成这天$/)(c);
+  await tap(/^换成 /)(c);
 };
 describe('走自己那套的，从卡片点「换一天」走到底', () => {
   /** [叫法, 事项]：搜这几个字进来定的。 */
@@ -87,7 +87,7 @@ describe('年后开工、辞职：记在自己那一格', () => {
         for (let i = 0; i < 300 && !/初八/.test(c.querySelector('.own-days li:nth-child(1)')?.textContent ?? '') && !/初八/.test(c.textContent ?? ''); i++) await tick();
         const row = [...c.querySelectorAll('.own-days li')].find((x) => /2月13日/.test(x.textContent ?? ''))!;
         fireEvent.click(row.querySelector('button')!);
-        await tap(/^换成这天$/)(c); // 34h-1：换日子时钮叫「换成这天」，和别的事一样
+        await tap(/^换成 /)(c); // 34h-1：换日子时钮叫「换成这天」，和别的事一样
         got = [now(), comingDates(T).map((x) => calIn(x)), await out()];
       },
     });

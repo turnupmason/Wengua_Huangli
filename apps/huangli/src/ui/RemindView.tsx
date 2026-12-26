@@ -29,6 +29,7 @@ import { copyWords } from './dianji/toolShare';
 import { guonian } from '../domain/guonian';
 import { mournYear, readFamily } from '../services/family';
 import { tidy, tidyUser } from './tidy';
+import { Tear } from './Tear';
 import { ZaoPick } from './ZaoPick';
 import './next.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
@@ -135,8 +136,8 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
   const [first] = useState(() => [['day', r.daily], ['picked', r.picked], ['picked0', r.picked], ['drive', drive.on], ['cut', r.cut], ['fang', r.fang], ['birth', r.birth], ['fest', r.fest], ['week', r.week], ['moon', r.moon], ['ya', r.ya], ['gods', r.gods?.length], ['ta', taOn(r)]].flatMap(([k, v]) => (v ? [k as string] : [])));
   const mine = <Row on={!!r.picked} set={(v) => void change({ picked: v }, v)} title="定好的日子" say="提前 7 天、前一晚 8 点、当天早上各说一次。">
     {r.picked && <p className="remind-note">{tidy('立碑、婚礼、搬家、开业、装修要早备，提前 45 天多说一次；理发、约饭只说前一晚和当天。搬完家、做完手术的，过一阵再问一声。')}</p>}
-    {r.picked && <label className="remind-switch"><span>{tidy('锁屏上写明是什么事')}</span><input type="checkbox" role="switch" checked={!!r.full} onChange={(e) => void change({ full: e.target.checked || undefined }, e.target.checked)} /></label> /* 近视手术不怕人看见的，要写全（10g-A） */}
-    {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '辞职、看病、备孕这类不想让人看见的，锁屏和桌面上只写「明天有件你记下的事」，点开才看得到是什么。')}</p>}
+    {r.picked && <label className="remind-switch"><span>{tidy('辞职、看病这类，锁屏上不写是什么事')}</span><input type="checkbox" role="switch" checked={!r.full} onChange={(e) => void change({ full: e.target.checked ? undefined : true }, !e.target.checked)} /></label> /* 近视手术不怕人看见的，关掉就写全（10g-A）；和定日卡上那个勾同一个方向，不一正一反（31i-5） */}
+    {r.picked && <p className="remind-note">{tidy(r.full ? '辞职、看病、手术这类也写全，要备什么一起说。桌面和首页上照旧不写；自己勾了「不写是什么事」的，锁屏上也不写。' : '只写「明天有件你记下的事」，点开才看得到是什么。别的事照写名字；哪件也不想写，在那件的卡片上勾「不写是什么事」。')}</p>}
     <Picks xs={picks} />
   </Row>;
   return (
@@ -193,7 +194,7 @@ function AppRemind({ picks, shen, when }: { picks: Coming[]; shen: string[]; whe
           <li>{tidy('桌面：长按空白处，点左上角「编辑」，再点「添加小组件」，搜「黄历」，左右滑着挑一款。')}</li>
           <li>{tidy('锁屏：长按锁屏，点「自定」，选「锁定屏幕」，点时间下面那一栏，找「黄历」。')}</li>
         </ol>
-        <p className="remind-note">{tidy('桌面有两款：「今日黄历」说今天怎么样、几点好；「撕历」像日历上撕下来的一页，每天早上自己换。')}</p>
+        <div className="tear-go"><Tear /><p className="remind-note">{tidy('桌面有两款：「撕历」是这样，像日历上撕下来的一页，每天早上自己换；「今日黄历」说今天怎么样、几点好。')}</p></div>
       </section>],
       ], to === 'picked' && !picks.length ? 'picked0' : to, first)}
       <details className="remind-other"><summary>家里人一起看：订到 Google 日历、苹果日历</summary><CalFeed shen={shen} when={when} /></details>

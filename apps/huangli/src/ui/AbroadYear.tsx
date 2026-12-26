@@ -6,9 +6,8 @@ import { gap, mdOf, weekOf } from '../domain/familyDays';
 import { follow } from '../domain/fanti';
 import { abroadPut, type Abroad } from '../services/abroad';
 import { loadSoon } from '../services/homeLine';
-import { callIcs } from '../services/homePlan';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
-import { CalendarButton } from './AddToCalendar';
+import { CallCal } from './CallCal';
 import { copyWords } from './dianji/toolShare';
 import { RemindMe } from './NextThing';
 import { tidy, tidyWords, withGo } from './tidy';
@@ -70,8 +69,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
       {!solo && today < call.on && <div className="abroad-eve">
         <p><b>{tidy('除夕给家里打电话')}</b><span>{tidy(`${mdOf(call.on)}（${weekOf(call.on)}）${call.clock}`)}</span></p>
         {hasNativeBridge() ? <RemindMe kind="fest" how="过节前说一声，除夕当天也说" />
-          : rang ? <p><small>{tidy('放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => put('日历')}>再放一次</button></p>
-            : <CalendarButton label="放进手机日历" name="除夕给家里打电话" done={() => void abroadPut(y.year, '日历', today)} days={() => [callIcs(call)]} />}
+          : <CallCal x={call} had={rang} done={() => void abroadPut(y.year, '日历', today)} />}
       </div>}
       {before.length > 0 && <><h4 aria-level={3}>{tidy('前面的，来得及就补上')}</h4>{rows(before)}</>}
       {after.length > 0 && <><h4 aria-level={3}>{tidy(far ? '整张单子' : items[at + 1]?.on >= y.items.find((i) => i.key === '小年')!.on ? '往后几件' : '往后每周一件')}</h4>{rows(after)}</>}

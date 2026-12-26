@@ -47,8 +47,13 @@
       .boot { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); min-height: 100vh; color: #211f1a; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif; }
       /* 主样式中的全局 border-box 不应在等待时改变顶栏和占位卡的高度。 */
       .boot *, .boot *::before, .boot *::after { box-sizing: border-box; }
-      .boot-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-bottom: 1px solid rgba(31, 28, 23, 0.1); font: 600 1.0625rem 'Noto Serif SC', 'Songti SC', serif; letter-spacing: 0.08em; }
+      .boot-head { display: flex; align-items: center; gap: 8px; height: 51px; padding: 3px 16px; border-bottom: 1px solid rgba(31, 28, 23, 0.1); font: 600 min(18px, 1.0625rem) 'Noto Serif SC', 'Songti SC', serif; letter-spacing: 0.08em; }
       .boot-head img { border-radius: 7px; }
+      /* 名字、点、顶栏高和出来以后的一样（31i-6）：app.css .app-brand、redesign.css .nm-dot */
+      .boot-head b { display: inline-block; position: relative; width: .5em; letter-spacing: 0; -webkit-text-fill-color: transparent; }
+      .boot-head b::before { content: ''; position: absolute; left: 50%; top: 50%; width: .26em; height: .26em; margin: -.13em 0 0 -.13em; border-radius: 50%; background: currentColor; }
+      @media (max-width: 359px) { .boot-head { gap: 5px; font-size: .9375rem; letter-spacing: .02em; } .boot-head img { width: 24px; height: 24px; } }
+      @media (max-width: 680px) { html:is([data-fs='2'], [data-fs='3']) .boot-head { gap: 4px; padding-inline: 10px; font-size: .875rem; letter-spacing: 0; } html:is([data-fs='2'], [data-fs='3']) .boot-head img { width: 24px; height: 24px; } }
       .boot-main { max-width: 560px; margin: 0 auto; padding: 16px; }
       .boot-leaf { height: 300px; border-radius: 18px; border: 1px solid rgba(31, 28, 23, 0.1); background: #fffdf9; overflow: hidden; }
       .boot-leaf i { display: block; height: 8px; background: #1e302a; }
@@ -159,7 +164,7 @@
   <body>
     <div id="root">
       <div class="boot">
-        <div class="boot-head"><img src="./icon.svg" alt="" width="28" height="28" />问卦•黄历</div>
+        <div class="boot-head"><img src="./icon.svg" alt="" width="28" height="28" /><span>问卦<b>•</b>黄历</span></div>
         <div class="boot-main">
           <div class="boot-leaf" aria-hidden="true"><i></i><div class="boot-lines"><span></span><span></span><span></span><span></span><span></span></div></div>
           <p role="status">正在加载黄历…</p>
@@ -171,7 +176,7 @@
       (function () {
         if (document.documentElement.dataset.zt === 'fan') {
           var brand = document.querySelector('#root .boot-head');
-          if (brand && brand.lastChild) brand.lastChild.textContent = '問卦•黃曆';
+          if (brand && brand.lastChild) brand.lastChild.innerHTML = '問卦<b>•</b>黃曆';
           var s0 = document.querySelector('#root .boot-main p[role=status]');
           if (s0) s0.textContent = '正在載入黃曆…';
         }
