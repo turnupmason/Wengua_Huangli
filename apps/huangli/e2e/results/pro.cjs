@@ -37,6 +37,7 @@ const compare = (name, nav) => async (page, { settle }) => {
 /** 定稿：有「已核对」先勾。 */
 const final = async (page, { settle }) => {
   const sure = page.getByRole('checkbox', { name: /^已核对/ }); if (await sure.count()) { await sure.check(); await page.clock.runFor(400); }
+  if (await page.locator('#pro-review .alm-lock').count()) throw new Error('免费版定不了稿（本来如此）');
   const go = page.getByRole('button', { name: '定稿', exact: true });
   for (let i = 0; i < 40 && await go.isDisabled(); i++) { await settle(page); if (i > 1) await freeWall(page, '定不了稿'); } // 几件事的资料没取完时是灰的
   await go.click(); await settle(page);
@@ -63,6 +64,7 @@ const reprint = async (page, x) => {
   await final(page, x);
   const read = async () => { await page.locator('#pro-client-1').click(); await x.settle(page); const t = await page.locator('.print-sheet').innerText(); await page.getByRole('button', { name: '‹ 返回' }).first().click(); await x.settle(page); return t; };
   const a = await read();
+  await item(page, /入宅/).getByRole('button', { name: '改一下' }).click(); await x.settle(page); // 定了稿，各项收成一行
   const hour = item(page, /入宅/).getByLabel('时辰（选填）'); await hour.fill('酉时'); await hour.blur(); await page.clock.runFor(400); await x.settle(page);
   if (!(await page.locator('#pro-review').innerText()).includes('改动后定稿第 2 版')) throw new Error('改了时辰，定稿键没变成「改动后定稿第 2 版」');
   const b = await read();
@@ -95,7 +97,7 @@ module.exports = [
   { name: '结果-日课单-装修入伙-排反了', ...at(C.排反), run: wrongOrder },
   { name: '结果-日课单-入宅-改后重印第一版', ...at(C.入宅), run: reprint },
   { name: '结果-日课单-婚嫁-比较', ...at(C.婚嫁), run: compare(/安床/) },
-  { name: '结果-日课单-装修入伙-比较', ...at(C.装修入伙), run: compare(/入宅/, true) },
+  { name: '结果-日课单-装修入伙-比较', ...at(C.装修入伙), run: compare(/安门/, true) }, // 入宅夹在安灶和安床之间只剩一天，没得比
   { name: '结果-日课单-丧事-比较', ...at(C.丧事), run: compare(/出殡/) },
   ...Object.entries(C).map(([k, c]) => ({ name: `结果-日课单-${k}-定稿后`, ...at(c), run: final })),
   { name: '结果-日课单-婚嫁-客户单', ...at(C.婚嫁), run: sheet('客户日课表') },

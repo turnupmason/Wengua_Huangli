@@ -6,11 +6,11 @@
 import { chunkLoading } from '../services/startup';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { chosenZone, cityName, cityZones, overseas } from '../domain/almanacShared';
-import { joinLabel, localRegion, priceLine } from '../domain/products';
+import { joinLabel, localRegion, priceRows, priceText, trialLine, trialNote } from '../domain/products';
 import { setZone } from '../services/api';
 import { hasNativeBridge } from '../services/platform';
 import { openAccount } from './AccountFrame';
-import { tidy } from './tidy';
+import { cutNw, tidy } from './tidy';
 
 /** 点了哪一处的「重试」，同一页别的没取到的也一起再取，不用一处处点。 */
 const AGAIN = 'huangli:again';
@@ -98,7 +98,8 @@ export function useNetOnce(error: unknown, rank: number): boolean {
 }
 /** 免费用户看到的锁：说明会员能看什么。 */
 /** 会员锁。不给 action 时按钮写「免费试 7 天」（joinLabel），打开账号页（未登录先登录）。 */
-export function AlmanacLock({ title, text, action = { label: joinLabel(title), onClick: () => openAccount('join') } }: { title: string; text: string; action?: { label: string; onClick: () => void } }) {
+export function AlmanacLock({ title, text, action = { label: joinLabel(title), onClick: () => openAccount('join') }, children }: { title: string; text: string; action?: { label: string; onClick: () => void }; children?: ReactNode }) {
+  const native = hasNativeBridge(); // App 里商店自己显示当地价，不写「约合」；试用照苹果的规矩说（D-0047 第 80 条）
   return (
     <div className="alm-lock">
       <p className="alm-lock-title"><span className="alm-lock-badge">会员</span>{tidy(title)}</p>{/* 徽标不交给 tidy：tidy 的不断行 span 也被徽标样式选中，「还能看」画成黑块（走查 2026-12-20） */}
@@ -113,8 +114,13 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
           </>
         );
       })()}
-      <p className="alm-lock-price">{tidy(priceLine(hasNativeBridge() ? null /* App 里商店自己显示当地价，不写「约合」 */ : localRegion(), hasNativeBridge() /* App 里试用那句照苹果的规矩说，和开通卡同一句（D-0047 第 80 条） */))}</p>
-      {action && <button type="button" onClick={action.onClick}>{action.label}</button>}
+      {children}
+      <div className="alm-lock-price">
+        {priceRows(priceText(native ? null : localRegion())).map(([money, note]) => <p key={money}><b>{money}</b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <span key={x} className="alm-nw">{x}</span>)}</small>}</p>)}
+        <p>{tidy(joinLabel(title) === '开通会员' ? '按年或按月自动续费，随时可以取消。' /* 试过的、丧事的，不说「免费试」 */ : trialLine(native))}</p>
+        <details className="alm-more"><summary>{joinLabel(title) === '开通会员' ? '怎么扣款' : '怎么试用、怎么扣款'}</summary><small>{tidy(joinLabel(title) === '开通会员' ? '按美元扣款，扣款日以付款确认页为准。' : `${trialNote(native)}试用完按年或按月自动续费，随时可以取消。按美元扣款。`)}</small></details>
+      </div>
+      {action && <button type="button" onClick={action.onClick}>{cutNw(action.label) /* 「免费试 7 天，定稿打印」大字号时只在逗号后折 */}</button>}
     </div>
   );
 }

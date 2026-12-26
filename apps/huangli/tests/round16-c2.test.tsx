@@ -19,7 +19,7 @@ describe('C2-32、C2-33（回退优先）', () => {
   it('C2-32：定的日子和前一件同一天，卡头说「同一天」，不说「你自己定的，早于」', () => {
     const s = src('ui/ProView.tsx');
     expect(s).not.toContain('你自己定的，早于');
-    expect(s).toContain("d.date === bound!.date ? `和${bound!.label}同一天` : `早于${bound!.label}`");
+    expect(s).toContain("`${choice.date === bound!.date ? '和' : '早于'}${bound!.label}${choice.date === bound!.date ? '同一天' : ''}`");
   });
   it('C2-33：定稿前核对「自己定的凶日」点名整年的讲究，veto、minor 合看（阴府太岁在 minor 里，同候选卡）', () => {
     const s = src('ui/ProView.tsx');
@@ -164,7 +164,7 @@ describe('C2-31、C2-34：自定日的认法', () => {
     expect(s).toContain("const inRange = (d: Pick<Judged, 'date'>) => afterBound(d.date, bound) && beforeCap(d.date, cap);");
     expect(s).toContain('custom: !good0.some((d) => d.date === v && inRange(d))');
     expect(s).toContain('if (choice.custom ? inGood && inRange({ date: choice.date }) : !inGood)');
-    expect(s).toContain("(d.date === choice.date && !choice.custom)");
+    expect(s).toContain('const inBound = (d: Pick<Judged, \'date\'>) => inRange(d) &&'); // 深色清单 14：不在前后之间的那天不进列表、不进推荐卡，单写一句「你自己定的」
   });
   it('C2-34：资料改了以后候选里没有原定的日子，定稿区说清', () => {
     const c: Commission = { ...newCommission('zhuangxiu', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'], choices: { banjia: { date: '2027-03-21', custom: true, fell: true } } };
@@ -176,7 +176,7 @@ describe('其余几条（源码）', () => {
   const s = src('ui/ProView.tsx');
   it('C2-02：重印旧版按那一版的「以谁为主」称呼', () => expect(s).toContain('const cpl = { ...c, couple: v.couple ?? c.couple, nvLead: v.nvLead };'));
   // 2026-12-14 交互自查：免费「开通会员后」、确认中「确认会员资格后」、查不到「查到会员资格后」（lockWhen）
-  it('C2-05：免费版勾了用事不留白', () => (expect(s).toContain("lockWhen, free && it.id === 'chengfu'"), expect(s).toContain("entitlement === 'free' ? '开通会员后'")));
+  it('C2-05：免费版勾了用事不留白', () => (expect(s).toContain("[lockWhen, '，这里列这一项的候选日子"), expect(s).toContain("entitlement === 'free' ? '开通会员后'")));
   it('C2-09：核对单「已查」写合伙人', () => expect(s).toContain('的生肖：没有冲`)((c.family ?? []).filter((p) => p.rel === \'合伙人\''));
   it('C2-12：整年的提醒按年份先后', () => expect(s).toContain('const yearNotes = [...noteDays.keys()].sort((a, b) => firstDay(a).localeCompare(firstDay(b)));'));
   it('C2-14：自定改候选，意见不跟过来', () => expect(s).toContain('...(choice.custom && choice.date !== d.date ? { note: undefined, buyi: undefined } : {})'));

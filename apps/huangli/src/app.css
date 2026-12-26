@@ -274,7 +274,6 @@ ul.zl-explain li + li { margin-top: 4px; }
   .app-main { padding: 0; max-width: none; zoom: 1 !important; }
 }
 
-.alm-lock-price { margin: 8px auto 0; max-width: 28em; font: 600 var(--fs-md)/1.6 var(--sn); color: var(--jin); }
 .zl-hmore summary, .alm-orig summary, .alm-rank-rule summary { color: var(--jin); font-weight: 600; }
 .zl-hmore > summary::before, .alm-orig summary::before, .alm-more summary::before { content: '▸ '; }
 .zl-hmore[open] > summary::before, .alm-orig[open] summary::before, .alm-more[open] summary::before { content: '▾ '; }

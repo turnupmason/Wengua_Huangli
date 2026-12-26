@@ -308,7 +308,12 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
       />
       </OrderGuard>
     );
-  if (route.sample && sample) return <PrintSheet sample c={{ ...sample, sheet: sampleRed ? 'red' : undefined }} v={sample.finals[0]} kind="client" onClose={back} onStyle={setSampleRed} />;
+  if (route.sample && sample) {
+    // 从哪里点进来的回哪里：自己那张单子，或日课单首页
+    const from = (history.state as { proUp?: string } | null)?.proUp ?? '', mine = from.startsWith(`${proHash()}?c=`);
+    const close = () => (mine ? up(from) : back());
+    return <PrintSheet sample={{ label: mine ? '接着排我的' : '我也排一张', go: () => { close(); if (!mine) setTimeout(() => document.querySelector('.pro-start, .pro-edition')?.scrollIntoView({ block: 'start' }), 300); } }} c={{ ...sample, sheet: sampleRed ? 'red' : undefined }} v={sample.finals[0]} kind="client" onClose={close} onStyle={setSampleRed} />;
+  }
   // 第十轮 p17-11、p11-14、p30-9：自己家用的叫「单子」，有替客户出的才叫「委托」
   const word = list.some((c) => !c.home) || (!list.length && startHome === false) ? '委托' : '单子';
   // N39-9：多于 6 张给一格搜索，认客人、电话、编号、哪一类、哪天办；第三十三批 4-01：先列最近要办的 6 张，不把「新建」挤到两屏以后

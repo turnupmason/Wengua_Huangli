@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { eventMonth } from '../server/almanac';
-import { KE_TYPES, clientReasons, defaultReasons, hourText, newCommission, noCandWhy, proTime, shaWait, shaYears, zhuOfItemOf, type Commission } from '../src/domain/pro';
+import { KE_TYPES, clientReasons, defaultReasons, listSay, hourText, newCommission, noCandWhy, proTime, shaWait, shaYears, zhuOfItemOf, type Commission } from '../src/domain/pro';
 import { hourBads } from '../src/domain/hourSay';
 import { KEEP, cellsOf, unitsOf } from '../src/domain/redSheetImage';
 import { zhuWire } from '../src/services/api';
@@ -110,7 +110,7 @@ describe('7-7：客户单理由不到两条的，拿和事主相合的好处补�
   it('本来就有两条的不动', () => {
     const k = eventMonth('2027-05', 'kaiye', undefined, zhu).days.find((d) => d.date === '2027-05-24')!;
     expect(clientReasons(k)).toHaveLength(2);
-    expect(defaultReasons(c, 'kaiye', { date: k.date }, k)).toEqual(clientReasons(k));
+    expect(defaultReasons(c, 'kaiye', { date: k.date }, k)).toEqual(clientReasons(k).map(listSay));
   });
 });
 

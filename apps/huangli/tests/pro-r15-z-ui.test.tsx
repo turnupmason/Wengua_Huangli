@@ -33,7 +33,7 @@ it('安床卡头写周堂、只说一遍；孤辰写算法和书名；手打的�
   for (const x of zt) { expect(x.match(/安床周堂/g)).toHaveLength(1); expect(x).toMatch(/安床周堂值「[疾凶倒病]」，不太好/); }
   expect(cards.join('')).toMatch(/这天只有[^。]*点能用/);
   expect(el.querySelector('#pro-item-jiaqu .pro-hours')!.textContent).toMatch(/逢孤辰（婚嫁忌：寅日「开」在子，《臞仙肘后神枢》《鳌头通书》）/);
-  const box = el.querySelector<HTMLInputElement>('#pro-item-jiaqu input[aria-label="时辰（选填）"]')!;
+  const box = el.querySelector<HTMLTextAreaElement>('#pro-item-jiaqu textarea[aria-label="时辰（选填）"]')!;
   fireEvent.change(box, { target: { value: '未时' } });
   fireEvent.blur(box);
   await waitFor(() => expect(box.value).toBe('未时（13–15 点，下午）'));

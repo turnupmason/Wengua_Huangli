@@ -3,7 +3,7 @@
  */
 import { eventMonth } from '../server/almanac';
 import { isGood, type AlmanacJudgedData } from '../src/domain/almanacShared';
-import { chongLine, clientReasons, cnDate, exportText, finalize, finalizeProblems, importText, loadCommissions, newCommission, orderWarnings, saveCommission, type Commission } from '../src/domain/pro';
+import { chongLine, clientReasons, cnDate, exportText, finalize, finalizeProblems, importText, listSay, loadCommissions, newCommission, orderWarnings, saveCommission, type Commission } from '../src/domain/pro';
 
 const base = (): Commission => ({ ...newCommission('ruzhai', '2026-12'), office: '某某堂', master: '某师傅', items: ['banjia'] });
 
@@ -59,7 +59,7 @@ describe('G-09 客户单理由', () => {
     const edited = finalize({ ...base(), choices: { banjia: { date: good.date, reasons: [' 宅主喜欢这天（示例） ', ''] } } }, () => good).finals[0];
     expect(edited.items[0].clientReasons).toEqual(['宅主喜欢这天（示例）']);
     const dflt = finalize({ ...base(), choices: { banjia: { date: good.date } } }, () => good).finals[0];
-    expect(dflt.items[0].clientReasons).toEqual(clientReasons(good));
+    expect(dflt.items[0].clientReasons).toEqual(clientReasons(good).map(listSay));
   });
 });
 

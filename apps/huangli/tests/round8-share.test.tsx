@@ -160,7 +160,7 @@ describe('S6、S7 条数、图上的说法、免费预告', () => {
 describe('S8、S9、S10、S12 开通卡、登录卡、试用', () => {
   it('S8 开通卡推算项数跟推算页一致', () => {
     expect(TOOL_COUNT).toBe(TOOLS.length);
-    expect(src('ui/AccountSheet.tsx')).toContain('`推算 ${TOOL_COUNT} 项：');
+    expect(src('ui/AccountSheet.tsx')).toContain('`推算 ${TOOL_LOCKED} 项');
   });
   it('S9① 说清「我家」、日课委托在哪导出', () => {
     expect(src('ui/AccountSheet.tsx')).toContain('换设备前先存一份：「设置」里点「存一份资料」，日课单在「日课单」页底下存') /* D-0040 第三节：我家、定好的日子等合成一个文件，入口在「存一份资料」 */;

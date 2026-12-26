@@ -107,7 +107,7 @@ describe('日课单', () => {
     expect(pro).not.toMatch(/shortcut: 以女主人为主时服务器的「事主」是女主人/);
   });
   it('J11：开店三项起、别的四项起已定的收起', () => {
-    expect(pro).toMatch(/const foldOf = \(it: KeItemDef\) => !stages && activeItems\.length >= \(isShop\(c\.type\) \? 3 : 4\)/);
+    expect(pro).toMatch(/const foldOf = \(it: KeItemDef\) => .+\(settled \|\| \(!stages && activeItems\.length >= \(isShop\(c\.type\) \? 3 : 4\)/);
   });
   it('m2-B2：竖排红单和横排一样叫「入宅」', () => {
     expect(pro).toMatch(/const whatOf = .*it\.label === '入宅（搬家入宅）' \? '入宅' : it\.label/); // 第三十三批 4：预览、竖排、存成的图同一个 whatOf

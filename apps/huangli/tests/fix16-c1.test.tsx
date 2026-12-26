@@ -127,7 +127,7 @@ describe('宝宝日课（C1-10～C1-16）', () => {
   it('C1-13：百日早于第 100 天提醒；不说「在候选里」', () => {
     const p = src('ui/ProView.tsx');
     expect(p).toContain("还没到百日");
-    expect(p).toContain('这一天本不在候选里');
+    expect(p).toContain('不在这几个月的候选里');
   });
   it('C1-12：比较里还没到的百日不给等级', () => {
     expect(src('ui/ProView.tsx')).toContain('这天还没到", from!.label, "，不比');
