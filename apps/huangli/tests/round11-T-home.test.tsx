@@ -133,7 +133,7 @@ describe('一天只问一句（r39-2）', () => {
   it('没有事情要问：问昨天那一课；标了就记下、不再问', async () => {
     localStorage.setItem('huangli.asks', asks);
     const r = page(TODAY);
-    await waitFor(() => expect(r.container.querySelector('.today-ask-back')?.textContent).toMatch(/昨天问的一件事/), { timeout: 8000 });
+    await waitFor(() => expect(r.container.querySelector('.today-ask-back')?.textContent).toMatch(/昨天问的考试/), { timeout: 8000 });
     fireEvent.click([...r.container.querySelectorAll('.today-ask-back button')].find((b) => b.textContent === '准')!);
     expect(JSON.parse(localStorage.getItem('huangli.asks')!)[0].hit).toBe(true);
   }, 15_000);

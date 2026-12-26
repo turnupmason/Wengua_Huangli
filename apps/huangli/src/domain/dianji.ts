@@ -142,6 +142,14 @@ export const HEALTH_LINE = '不作医疗建议';
 
 export interface DianjiDoc { path: string; title: string }
 /** id 只用于地址，不显示；书名、摘要、目录都已清理。 */
+/** 书单上的一句简介（四十个字上下，手机上两三行）：收在一句的句号，或中间的顿号、逗号；一长串没列完的补「等」。全文在书页「讲什么」。 */
+export function aboutShort(about: string): string {
+  const s = about.replace(/（[^（）]{13,}）/g, ''), one = s.split('。')[0];
+  if (one.length <= 42) return `${one}。`;
+  let cut = 0, deep = 0;
+  for (let k = 0; k < 42; k++) { if ('（「《'.includes(one[k])) deep++; else if ('）」》'.includes(one[k])) deep--; else if (!deep && '，、；'.includes(one[k])) cut = k; }
+  return cut > 8 ? `${one.slice(0, cut)}${one[cut] === '、' ? '等' : ''}。` : `${one}。`;
+}
 export interface DianjiBook { id: string; title: string; field: string; author: string; era: string; edition?: string; about: string; method: string; toc: string[]; docs: DianjiDoc[] }
 export interface DianjiIndex { fields: { id: string; books: DianjiBook[] }[]; docCount: number }
 /** table：命中的是表格的一行（界面把同一张表的几行收成一行摘要）。 */

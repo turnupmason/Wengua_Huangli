@@ -13,7 +13,7 @@ export { TOOLS, TOOL_GROUPS, TOOL_TOP };
 import { tidy,  tidyUser, squeeze,  Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { useEffect, useState } from 'react';
-import { guideLinks,  ORIGINAL_BOOKS,  freeTag,  TRIAL_TOOLS,  recentTools,  type DianjiBook,  type DianjiIndex } from '../../domain/dianji';
+import { aboutShort, guideLinks,  ORIGINAL_BOOKS,  freeTag,  TRIAL_TOOLS,  recentTools,  type DianjiBook,  type DianjiIndex } from '../../domain/dianji';
 import { looksMember,  type EntitlementState } from '../../services/entitlement';
 import { fetchDianjiIndex, forgetDianji } from '../../services/knowledge';
 import { lazyRetry, useRemote } from '../shell';
@@ -74,7 +74,7 @@ function BookList({ id, books, full }: { id: string; books: DianjiBook[]; full?:
               <b>{tidy(b.title)}{ORIGINAL_BOOKS[b.id] ? <small className="dj-tag is-free">有原文</small> : <small className="dj-tag">白话讲解</small>}</b>
               {/* 小白通读第三轮：作者、年代分两块排，折行时行尾不留「·」 */}
               <small className="dj-by">{b.author === '不详' ? '作者不详' : b.author}<span className="sr">，</span><span className="dj-era">{b.era.length <= 16 ? <span className="alm-nw">{b.era}</span> /* 第二十轮 M6：年代整块不拆行 */ : tidy(b.era, 6)}</span></small>
-              <span>{tidy(b.about)}</span>
+              <span>{tidy(aboutShort(b.about))}</span>
             </a>
           </li>
         ))}

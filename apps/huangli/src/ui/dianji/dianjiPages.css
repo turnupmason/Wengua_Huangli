@@ -81,9 +81,8 @@
 .dj-tag.is-free { border-color: var(--amber); color: var(--amber); }
 /* 『…』里是原书的字句，颜色浅一档，和白话分开 */
 .dj-md .dj-yuan { color: var(--mo-3); white-space: normal; } /* 段尾的原句会和句号一起包进不折行的小块：里面照常折行，不然窄屏、大字顶出屏 */
-/* 从「出处」跳进来的那一节：标题左边一道金线（标题拿了焦点，外框线被焦点样式收掉了） */
-.app .dj-md .dj-hit:is(summary, h2, h3, h4, h5, h6) { box-shadow: inset 3px 0 0 var(--jin); padding-left: 10px; }
-.app .dj-md summary.dj-hit:focus-visible { box-shadow: none; } /* 键盘走到折叠标题上有焦点框，不再叠一道金线 */
+/* 从「出处」跳进来的那一节：标题左边一道金线，不再画外框 */
+.app .dj-md .dj-hit:is(summary, h2, h3, h4, h5, h6) { outline: 0; box-shadow: inset 3px 0 0 var(--jin); padding-left: 10px; }
 /* 排版一套表：宋体只有 400、600（正文里的四级以下小标题原是 700）；标黄的圆角 4 */
 .dj-md h4, .dj-md h5, .dj-md h6 { font-weight: 600; }
 .dj-md mark, .dj-hits mark { border-radius: 4px; padding: 0 2px; margin: 0 -2px; } /* 底色比字宽一线，字的位置不动 */
@@ -104,7 +103,7 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .dj-peek p { margin: 0 0 8px; overflow-wrap: anywhere; }
 /* 表下「怎么读」那句折了行，行距照正文 1.6 */
 .dj-table-how { line-height: 1.6; }
-/* 吉日表里一格格的干支（点了看那天的黄历）：照小标签那一套（只框、14、高 26），格子之间留 4，不容易点错 */
+/* 吉日表里一格格的干支（点了看那天的黄历）：照小标签那一套（只框、14），高 32、格子之间留 4，不容易点错 */
 @media screen and (max-width: 720px) {
   .dj-md .dj-day-grid { gap: 4px; }
   .dj-md .dj-day-grid a.dj-gzday, .dj-md .dj-hit .dj-day-grid a.dj-gzday { display: grid; place-items: center; box-sizing: border-box; min-height: 32px; border: 1px solid var(--rule-2); background: none; font-size: var(--fs-sm); line-height: 1.5; }
@@ -190,9 +189,9 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 @media print { .jie-acts, .jie-all { display: none; } }
 /* 一格几百字的拆成一条条：每条自成一块，条与条之间空一点；差一两个字宽就排得下的表，最窄栏宽放开 */
 .dj-line { display: block; }
-/* 句首的分类（病机、藏象）是小签；段尾的繁体原句另起一行、小一号，和白话分得开 */
-.dj-md .dj-lab { display: inline-block; margin-inline-end: 6px; padding: 0 6px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--mo-2); font: var(--fs-xs)/1.6 var(--sn); }
-.dj-md .dj-yuan.is-line { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: 1.7; }
+/* 句首的分类（病机、藏象）是小签；段尾的繁体原句另起一行、颜色浅一档，和白话分得开 */
+:is(.dj-md, .dj-peek) .dj-lab { display: inline-block; margin-inline-end: 6px; padding: 0 6px; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--mo-2); font: var(--fs-xs)/1.6 var(--sn); }
+.dj-md .dj-yuan.is-line { display: block; margin-top: 2px; font-size: var(--fs-md); line-height: 1.6; }
 .dj-md td .dj-yuan.is-line { display: inline; }
 .dj-day-name { display: block; }
 .dj-line + .dj-line { margin-top: 6px; }
