@@ -11,6 +11,7 @@ import { backgroundDelay } from './startup';
 import { holidayLine, isGuessYear, publishedHoliday, type HolidayRegion } from '../domain/holidayTables';
 import { setCurWhere } from './jia';
 import type { DonggongAnswer } from '../../server/donggong';
+import { ROAD_ANY, roadIn } from '../domain/eventSay';
 import type { BestBooks } from '../domain/booksSay';
 import { RULESET_TAG, WHERE_KEY, chosenZone, nowClock, pageEvent, setEventWhere, validZone, workOffset, coupleKey, zhuKey, type AlmanacBasisAnswer, type AlmanacCellData, type AlmanacEventAnswer, type AlmanacJudgedData, type AlmanacLeafData, type AlmanacShanAnswer, type AlmanacYearAnswer, type AlmanacZiliao, type Couple, type EntitlementAnswer, type EventId, type Zhu } from '../domain/almanacShared';
 import type { ShareMore } from '../domain/calendarShare';
@@ -456,7 +457,7 @@ const whyTier = (date: string, { e, couple, zhu }: OftenItem) => {
   return once(`why:${JSON.stringify(body)}`, () => postFree<{ days: { tiers: { j?: AlmanacJudgedData; hour?: string }[] }[] }>('/api/almanac/often', body).then((x) => x.days[0]?.tiers[0]));
 };
 export const fetchWhy = (date: string, item: OftenItem) => whyTier(date, item).then((x) => x?.j);
-export const fetchHour = (date: string, item: OftenItem) => whyTier(date, item).then((x) => x?.hour ?? '');
+export const fetchHour = (date: string, item: OftenItem): Promise<string> => whyTier(date, item).then(async (x) => (x?.hour?.endsWith(ROAD_ANY) ? roadIn(x.hour, await import('./homePlan').then((m) => m.roadAt(date))) : x?.hour ?? '')); // 出远门避开几点，照那天的时辰盘（32j-1）
 export function peekPublicOften(date: string, n: number, items: OftenItem[]) {
   const x = peekDay(date);
   const zone = tzName(date);

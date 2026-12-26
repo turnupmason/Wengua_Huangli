@@ -2,6 +2,7 @@
  * 共用部件（迁自 Wengua_Meihua@1549c7c apps/mobile/src/ui/AlmanacSheet.tsx：useRemote、AlmanacLeaf、AlmanacLock）。
  * 改动：撕页加时间基准说明入口；吉凶除颜色外都带文字。
  */
+import { openRounds } from '../services/rounds';
 import { animalOf } from '../domain/animalOf';
 import { hint } from './hint';
 import { oftenItems, useOften } from './useOften';
@@ -12,13 +13,13 @@ import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN } from '../domain/after';
-import { helpInBook, helpKind, isUnsure, isVague } from '../domain/qiuzhu';
+import { doubt, helpInBook, helpKind, isSentence, isUnsure, isVague } from '../domain/qiuzhu';
 import { AskFirst, CrisisHelp, HelpLine } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
 import { KID_EVENTS } from '../services/pickArgs';
-import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho,  useJiaStore, zhuFor, type Jia } from '../services/jia';
+import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
@@ -172,8 +173,8 @@ export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' ||
 /** 第十一轮 r20-6：好日子只有一两个时辰能用的，和等级写在同一句（「可以办，但只有 13–15 点能用」）；免费、会员同一句。 */
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}，但${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
-export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all') =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all', /** 出远门避开几点（homePlan roadAt） */ road?: string) =>
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**
@@ -256,13 +257,13 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
   const kind0 = searching ? helpKind(q) : null, kind = kind0 === 'debt' ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
-  const crisis = kind === 'life' || kind === 'harm' || kind === 'ill' || kind === 'debt'; // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
+  const crisis = kind === 'life' || kind === 'harm' || kind === 'ill' || kind === 'debt' || kind === 'photo' || kind === 'park'; // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
   // 说得很重的，和没认出是哪件事、又像在说自己的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」）。后一种等手停下来再问，打到一半不闪
   const [things, setThings] = useState(''), [still, setStill] = useState('');
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
-  const heavy = searching && !crisis && things !== q && isUnsure(q);
+  const heavy = searching && !crisis && things !== q && (isUnsure(q) || (still === q && q.length > 8 && isSentence(q) && !/梦/.test(q) && /我|被|他|她/.test(q) && doubt(q)) /* 一整句说自己、带着重字眼的，不直接跳到哪件事的吉日（r28j-2） */);
   const lost = searching && !crisis && !heavy && things !== q && !!dictionary?.VAGUE.test(none) && q.trim().length > 3 && /[我想不没别再太走累够好]|算了|了$|吧$|[a-z] [a-z]/i.test(q) && isVague(q);
 
   // 选着的那一类排在后面的（婚嫁、出行），进来就滚到眼前
@@ -674,4 +675,5 @@ export function RankCard({ poor, flaw, rank, label, scope, onPick, owners, singl
     </div>
   );
 }
-
+/** 常做的事下回哪天：首页「接下来」那几行、首句底下那句同一份。 */
+export const useRounds = (today: string, go: boolean) => { const [jia] = useJia(), open = openRounds(today); return useRemote(go && open.length ? `round:${today}|${JSON.stringify([open, jia])}` : null, () => import('../services/goodDays').then((m) => m.nextRounds(today))).data; };
