@@ -12,7 +12,7 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "17.0"
-    sources: [TapWalk.swift, ../safari/QuietSafari.swift]
+    sources: [TapWalk.swift, ../safari/QuietSafari.swift, { path: sheets.json, buildPhase: resources }]
     dependencies: [{ target: Host }]
     settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
 schemes:

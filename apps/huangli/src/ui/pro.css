@@ -46,6 +46,7 @@
 @media print {
   .ps-check .ps-table .ps-hour { width: 4.5em; }
   .ps-check .ps-table td { font-size: 9pt; line-height: 1.55; }
+  .ps-check .ps-table .ps-hol { font-size: 8.5pt; } /* 原来照 0.72 算只有 6.5pt，印出来看不清 */
 }
 
 /* 日课单专用样式随栏目加载。典籍与推算也用到的表单和卡片仍在 app.css。 */
@@ -776,6 +777,8 @@ div.pro-warn li + li { margin-top: 4px; }
   .pro-print .print-sheet.ps-client.ps-long { min-height: 0; }
 }
 @media print and (max-aspect-ratio: 73/100) { .pro-print .print-sheet.ps-client:not(.ps-long) { min-height: 269mm; } } /* A4；别的纸（美国信纸矮 18mm）按上面的，不多出一页 */
+/* iPhone 的 Safari 按缩小以前的页高分页，单子当中会空出一行、「理由」两字低半行（12-26 信纸上看到）。放得下一张的整块不拆：行内块里面不分页 */
+@supports (-webkit-touch-callout: none) { @media print { .pro-print .print-sheet.ps-client:not(.ps-long) { display: inline-flex; width: 100%; box-sizing: border-box; vertical-align: top; } } }
 
 /* 第三十批（第 7 组） */
 /* 7-9：折成两行的标签、小字、时辰那句、预览上方的说明，行距同全站 1.6（原来没写，跟着浏览器） */
