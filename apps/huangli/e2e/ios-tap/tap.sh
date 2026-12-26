@@ -27,6 +27,7 @@ run() { # $1 这一段的名字，后面是 -only-testing 之类
   xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$n.xcresult" --output-path "$OUT/图/$n" >/dev/null 2>&1
   grep -aE "error:|Test Case.*(passed|failed)" "$OUT/$n.log" | sed 's/.*TapWalk.swift/TapWalk.swift/' | cut -c1-240; return $code
 }
+TAP_ONLY="${TAP_ONLY:-$(git log -1 --format=%B | sed -n 's/^只走：//p')}" # 推上来的提交里写一行「只走：test13Paper」就只走那几段
 T=TapWalk/TapWalk; ONLY=(); for t in ${TAP_ONLY:-}; do ONLY+=("-only-testing:$T/$t"); done
 if [ "$KIND" = web ]; then
   xcrun simctl launch "$udid" com.apple.mobilesafari >/dev/null 2>&1; sleep 8; xcrun simctl openurl "$udid" "http://127.0.0.1:5198/#/dianji" & op=$!; sleep 25; kill "$op" 2>/dev/null
@@ -37,7 +38,13 @@ if [ "$KIND" = web ]; then
 else
   put() { xcrun simctl uninstall "$udid" "$ID" 2>/dev/null; xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/App.app; }
   put; run App "${ONLY[@]:-"-only-testing:$T"}" "-skip-testing:$T/test11Denied" || bad="$bad App"
+  if [ -z "$TAP_ONLY" ]; then
   xcrun simctl ui "$udid" appearance dark; put; DARK=1 run 深色 "-only-testing:$T/test04Settings" || bad="$bad 深色"; xcrun simctl ui "$udid" appearance light # App 跟着系统深浅
   put; run 不允许 "-only-testing:$T/test11Denied" || bad="$bad 不允许" # 重装过，系统才会再问一次
+  fi
+fi
+if grep -qs 换不了纸 "$OUT/网页.log" "$OUT/App.log"; then # 预览里挑不了纸：系统地区换成美国，默认就是信纸
+  xcrun simctl spawn "$udid" defaults write 'Apple Global Domain' AppleLocale -string en_US; xcrun simctl shutdown "$udid"; start
+  run 美国地区 "-only-testing:$T/test13Paper" || true
 fi
 echo "没过的：${bad:-没有}"; [ -z "$bad" ]

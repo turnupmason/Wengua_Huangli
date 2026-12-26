@@ -29,8 +29,9 @@ final class TapWalk: XCTestCase {
     func fail(_ name: String, _ say: String) { shot("✗\(name)"); note("✗\(name)-树", app.debugDescription); XCTFail("\(name)：\(say)") }
 
     /// 清掉旧资料，放好虚构的，从头打开这一页。free：问免费那台开发服务器。
-    func open(_ hash: String, _ ls: [String: String] = [:], free: Bool = false) {
-        let json = String(data: try! JSONSerialization.data(withJSONObject: ["to": hash, "ls": ls]), encoding: .utf8)!
+    func open(_ hash: String, _ ls: [String: String] = [:], free: Bool = false, sheet: [Any]? = nil) {
+        var x: [String: Any] = ["to": hash, "ls": ls]; x["单子"] = sheet
+        let json = String(data: try! JSONSerialization.data(withJSONObject: x), encoding: .utf8)!
         if Self.inApp {
             app.terminate()
             app.launchEnvironment["HUANGLI_JS"] = "if(!sessionStorage.tap){sessionStorage.tap=1;localStorage.clear();const x=\(json);for(const k in x.ls)localStorage.setItem(k,x.ls[k]);location.hash=x.to}"
@@ -319,6 +320,45 @@ final class TapWalk: XCTestCase {
         let all = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")), n = all.count
         if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
         return max(n, 1)
+    }
+
+    // MARK: 13 两种纸都印得下：美国信纸比 A4 矮 18 毫米。客户单一张纸一页，核对单只留图看分页（sheets.json 是定了稿的虚构委托）
+    func test13Paper() throws {
+        let all = try JSONSerialization.jsonObject(with: Data(contentsOf: Bundle(for: Self.self).url(forResource: "sheets", withExtension: "json")!)) as! [String: [String: Any]]
+        for name in ["婚嫁", "装修入伙", "建房安葬", "长"] { for (kind, red) in [("client", false), ("client", true), ("master", false)] {
+            var c = all[name]!; if red { c["sheet"] = "red" }
+            let hash = "#/pro?c=\(c["id"]!)&print=\(kind)&v=1", step = "13-\(name)-\(kind == "master" ? "核对单" : red ? "竖排" : "横排")"
+            if Self.inApp { open(hash, ["huangli.pro.v1": String(data: try JSONSerialization.data(withJSONObject: [c]), encoding: .utf8)!]) } else { open(hash, sheet: [name, red]) }
+            sleep(3)
+            guard tap(step, "打印或保存", .button, then: 6) else { continue }
+            if let ok = sys(["允许"], 1) { ok.tap(); sleep(5) }
+            let want = kind == "master" ? nil : red && name == "装修入伙" ? 2 : 1
+            for paper in ["A4", "Letter"] {
+                if paper == "Letter" || !size(paper) { swap(step, paper) }
+                guard size(paper) else { note("✗\(step)-\(paper)-树", app.debugDescription); shot("✗\(step)-\(paper)"); XCTFail("换不了纸：\(step) \(paper)"); continue }
+                sleep(3); let n = total(); shot("\(step)-\(paper)-共\(n)页")
+                if let want { XCTAssertEqual(n, want, "\(step) \(paper)：该 \(want) 页，印了 \(n) 页") }
+                if n > 1 { app.cells.matching(NSPredicate(format: "label CONTAINS '页码'")).firstMatch.swipeLeft(); sleep(2); shot("\(step)-\(paper)-后面几页") }
+            }
+            if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(2) }
+        } }
+    }
+    static let papers = ["A4": "label == 'A4' OR label BEGINSWITH 'ISO A4'", "Letter": "label CONTAINS[c] 'Letter' OR label CONTAINS '信纸' OR label CONTAINS '信函'"]
+    var paperRow: XCUIElement { app.cells.containing(NSPredicate(format: "label == '纸张大小'")).firstMatch }
+    func size(_ paper: String) -> Bool { paperRow.waitForExistence(timeout: 5) && paperRow.staticTexts.matching(NSPredicate(format: Self.papers[paper]!)).firstMatch.exists }
+    /// 点开「纸张大小」挑一种，再退回来
+    func swap(_ step: String, _ paper: String) {
+        guard paperRow.exists else { return }
+        paperRow.tap(); sleep(2)
+        if step.hasPrefix("13-婚嫁-横排") { shot("\(step)-纸张单子"); note("\(step)-纸张单子-树", app.debugDescription) }
+        let row = app.staticTexts.matching(NSPredicate(format: Self.papers[paper]!)).allElementsBoundByIndex.last { $0.isHittable }
+        row?.tap(); sleep(2)
+        if !paperRow.isHittable, let back = sys(["选项", "返回", "Back", "Options"], 2) { back.tap(); sleep(2) }
+    }
+    /// 「页码：1/2」后面那个数；只有一页时有的版本不写
+    func total() -> Int {
+        let l = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")).firstMatch
+        return l.waitForExistence(timeout: 10) ? Int(l.label.split(whereSeparator: { "/ ".contains($0) }).last ?? "") ?? 1 : 0
     }
 
     // MARK: 12 带着 jia=1 进来：停在「我家」卡上不晃（小组件那趟录到过：十秒里来回滑，手指点到了底栏）

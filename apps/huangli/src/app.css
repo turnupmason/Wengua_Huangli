@@ -286,9 +286,12 @@ ul.zl-explain li + li { margin-top: 4px; }
 /* 字号：见上面「根字号四档」。打印时一律原尺寸（日课表 A4 用 pt） */
 @media print { html[data-fs] { font-size: 100%; } }
 /* iPhone、iPad 打印不认 @page 的页边，纸上只留 174×248mm，字还大一成（写着一张 A4 的单子印成两张）。
-   页面排得比纸宽，它会整页等比缩小，就靠这个缩到放得下；不用 zoom，字和 max() 不跟着缩（12-26 印出来看过） */
+   页面排得比纸宽，它会整页等比缩小，就靠这个缩到放得下；不用 zoom，字和 max() 不跟着缩（12-26 印出来看过）。
+   美国信纸（版心宽比高 ≥ 0.76）矮一截，再多缩一点；App 的页边比 Safari 窄、版心更扁（≥ 0.8），竖排单还要多一点。最小的字在纸上都不小于约 7pt */
 @supports (-webkit-touch-callout: none) {
   @media print { html:has(.print-sheet) { min-width: 196mm; } html:has(.ps-red) { min-width: 225mm; } .print-sheet.ps-red { margin-inline: auto; } }
+  @media print and (min-aspect-ratio: 76/100) { html:has(.print-sheet) { min-width: 217mm; } html:has(.ps-red) { min-width: 236mm; } }
+  @media print and (min-aspect-ratio: 80/100) { html:has(.ps-red) { min-width: 246mm; } }
 }
 .app-fs { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rule-2); background: transparent; color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 /* 窄屏：简／繁两个字都显示、当前那个加粗，与桌面一致（第三轮 K-07）；「字」后面的档名收小，320 宽只留「字」 */

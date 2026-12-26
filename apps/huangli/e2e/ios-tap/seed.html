@@ -1,8 +1,10 @@
 <!doctype html><meta charset="utf-8"><title>放好资料</title>
 <script>
 // 只给云端模拟器用（TapWalk.swift）：# 后面是 {"to":"#/pick","ls":{…}}，先放好虚构资料，再开真的页面
-const { to, ls } = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const { to, ls, 单子: sheet } = JSON.parse(decodeURIComponent(location.hash.slice(1)));
 localStorage.clear(); sessionStorage.clear();
 for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v);
-location.replace('/' + to);
+const go = () => location.replace('/' + to);
+// {"单子":["装修入伙",true]}：从 sheets.json 拿那一份定了稿的委托，true 是竖排（太长，不放在地址里）
+if (!sheet) go(); else fetch('sheets.json').then((r) => r.json()).then((all) => { localStorage.setItem('huangli.pro.v1', JSON.stringify([{ ...all[sheet[0]], ...(sheet[1] ? { sheet: 'red' } : {}) }])); go(); });
 </script>

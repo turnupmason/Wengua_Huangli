@@ -46,6 +46,7 @@
 @media print {
   .ps-check .ps-table .ps-hour { width: 4.5em; }
   .ps-check .ps-table td { font-size: 9pt; line-height: 1.55; }
+  .ps-check .ps-table .ps-hol { font-size: 8.5pt; } /* 原来照 0.72 算只有 6.5pt，印出来看不清 */
 }
 
 /* 日课单专用样式随栏目加载。典籍与推算也用到的表单和卡片仍在 app.css。 */
