@@ -20,7 +20,7 @@ import { holidayDefault } from '../../../services/holidayRegion';
 import { WX5 } from '../../../domain/ganzhi';
 import { BirthInput, BirthPlace } from '../../BirthInput';
 import { nowParts, okTime, BadTime, split, ANIMALS, TrialCtx, Spend, useSaved, useDraft, useReplay, Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY, TimeZh, SaveBirth, SaveTa, LATE_ZI, useRun } from '../toolKit';
-import { Answer, More, TagTable, Todo, type Tone } from '../answer';
+import { Answer, More, OpenMore, TagTable, Todo, type Tone } from '../answer';
 import { bornSum, SetPick, cnDate, inRange, late, loadLunar } from '../toolBase';
 import { openDates } from '../../../services/answers';
 import { DateBox } from '../../DateBox';
@@ -94,7 +94,7 @@ export function hehunHead(g: number, n: number, b: number, noWed: boolean): stri
 /** 结论卡左边那条的颜色，跟着 hehunHead 的大字走：有相合且多过要留意的用吉色；要留意的不少于相合的用提醒色；全是平常的不分好坏（不用吉色）。 */
 export const hehunTone = (g: number, b: number): Tone | undefined => (!b ? (g ? 'ji' : undefined) : g > b ? 'ji' : 'ping');
 /** 命宫三等各有多常见：男女命宫九宫配九宫 81 种，上等 31、中等 30、下等 20（测试按配婚表数过）。 */
-export const GONG_OFTEN: Record<string, string> = { 上等: '十对里约四对', 中等: '十对里约四对', 下等: '四对里约一对' };
+export const GONG_OFTEN: Record<string, string> = { 上等: '十对里约有四对是这样', 中等: '十对里约有四对是这样', 下等: '四对里约有一对是这样' };
 /** 书里月份的叫法（还没一天天核对时用：免费试用、取不到）。发给对方看的，不写节气月名、「未一天天核对」、站内路径（r14h-7）；没核对这件事页面上说。 */
 export const HUN_BEST = '按女方生肖的大利月';
 const noJie = (x: string) => x.replace(/（[^（）]*）$/, '');
@@ -440,7 +440,7 @@ export default function HehunTool() {
             : !f ? (near ? '最近能办的月份已按两人的生肖和出生年一天天核对；大利月是按女方生肖推的，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。' : `${p.soon.length && near !== null ? '最近能办的月份和' : ''}按女方生肖推的大利月，还没一天天核对；具体哪天能办请到「选日子 › 婚嫁」看。`)
             // 第八轮 R1-4（k11、x11、k14、x1）：合婚好不好和婚期是两回事，先说清；只找到一天的照实说；看的那一段和「选日子 › 婚嫁」从这个月看同一段（这个月起 36 个月）
             : f.days.length === 1 ? `按两人的生肖和出生年一天天细看，${since}三年里只找到这一天上吉、次吉：`
-            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先列讲究少的上吉、次吉日子' : '最近的上吉、次吉日子'}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，时辰请师傅再斟酌` : ''}：`
+            : f.days.length ? `按两人的生肖和出生年一天天细看，${picked!.calmFirst ? '先列讲究少的上吉、次吉日子' : '最近的上吉、次吉日子'}${picked!.same ? `；这几天都逢「${picked!.same}」，是老讲究，不介意就照挑` : ''}${picked!.sameHour ? `；这几天白天的好时辰都和新人${picked!.sameHour}，介意的，点进那天挑别的时辰` : ''}：`
             : `合婚看的是两人合不合，婚期另要一天天挑：${since}三年没有上吉、次吉的日子。婚嫁要同时照顾两人的生肖、出生年和对新人不利的月份，都能避开的日子本来就少。${f.flat.length ? '下面是离现在最近的几个「平」日子，不得不办时可以考虑。' : '请到「选日子 › 婚嫁」看退一步的日子。'}`;
           const firstAt = (picked?.shown[0]?.date ?? (f ? undefined : near ?? (near === null ? undefined : p.soonAt[0])) ?? p.bestAt[0] ?? '').slice(0, 7);
           const plan = (
@@ -485,7 +485,7 @@ export default function HehunTool() {
                 ...(married || love || wed ? [] : [<>{tidy(f ? '先看下面宜婚的日子，再到' : near || (p.soon.length && near !== null) ? '先看下面最近能办的月份和大利月，再到' : '先看下面的大利月，再到')}<a className="dj-inline" href={`#/pick?e=jiaqu${firstAt ? `&m=${firstAt}` : ''}${hunQuery(res, ran)}`}>选日子 › 婚嫁</a>{tidy(f ? '看那一天的时辰和讲究。' : '挑具体哪一天。')}</>]),
                 // 通读 A89：没填出生时刻那句在下面「两人五行各有几个」里说一次
                 ...(love || married ? [] : [tidy('只去领证的，在「选日子 › 婚嫁」里点「只是去领证」，只列工作日。')]),
-                tidy('想看得更细，请懂行的先生看两人完整的八字，看各自缺哪样五行。'),
+                <>想看各自多哪样、缺哪样五行，<OpenMore title="两人五行">看两人五行各有几个</OpenMore>。</>,
               ]}
             />
             {!noDays && plan}

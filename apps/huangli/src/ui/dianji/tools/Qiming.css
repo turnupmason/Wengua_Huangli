@@ -30,6 +30,8 @@
 
 /* 第十轮复测 y3-N4：名单一张卡两三行，按钮收在名字那行右边（点按仍有 44px 高） */
 .app .qm-pz li { padding: 6px 8px 10px 12px; gap: 2px; }
+.app .qm-pz li.qm-pair { padding-right: 12px; } /* 两个名字中间那条线，左右和字对齐 */
+.app .qm-pz .qm-pair .qm-acts { margin-right: -8px; }
 .app .qm-pz p { margin: 0; } /* 名单放在折叠里时，折叠正文的段距不进来，和直接列出来的一样高 */
 .app .qm-pz .qm-pz-name { align-items: center; flex-wrap: wrap; row-gap: 0; }
 .app .qm-pz .qm-pz-name > * { white-space: nowrap; }

@@ -129,7 +129,7 @@ describe('合婚', () => {
     }
     expect(n).toEqual({ 上等: 31, 中等: 30, 下等: 20 });
     for (const [k, say] of Object.entries(GONG_OFTEN)) {
-      const rate = say.startsWith('十对里约四对') ? 0.4 : 0.25;
+      const rate = say.startsWith('十对里约有四对') ? 0.4 : 0.25;
       expect(Math.abs(n[k] / 81 - rate), k).toBeLessThan(0.05);
     }
   });

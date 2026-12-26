@@ -185,7 +185,7 @@ export default function DonggongTool() {
         onRun={run}
         busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={a && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.birth && `当家人${ran.birth.slice(0, 4)}年出生`, `从${ran.year}年看起`].filter(Boolean).join('，')}
+        sum={a && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.jian && `门往${jianDir(ran.jian)}偏一点`, ran.birth && `当家人${ran.birth.slice(0, 4)}年出生`, `从${ran.year}年看起`].filter(Boolean).join('，')}
         /* 设计复审 g5-20：隐私一句挪到生日框下，和别的推算同一说法 */
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
@@ -273,7 +273,7 @@ export default function DonggongTool() {
                 // 第九轮 T3（x12-B1）：一个能用的月都没有时，不说「『平』月也能用」
                 say={`说的是起房：立柱上梁、盖起整栋、翻建。${where}${live ? '接下来的月份里' : '这三年里'}${count('好') ? '有书上看好的月份，下面标「好」' : count('平') ? '没有「好」月，「平」月也能用' : count('稍差') ? '没有「好」「平」月，「稍差」不算大忌' : '每个月都不宜动工，原因见下面各年'}。` /* 2026-12-17：不报各等几个月 */}
                 rows={[
-                  ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `连着 ${new Set(win.map((x) => x.m.monthGz)).size} 个月都能用` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 || nOk > 1 ? `到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}为止，` : ''}${win.length > 1 ? `逐日看有 ${nOk} 天「平」以上${nOk <= 6 ? `：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : ''}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}`)}</small></>] as [string, ReactNode]] : []),
+                  ...(w0 ? [[e0 && e0 < w0 ? `${ymd(w0)}起` : '这段时间', <>{win.length > 1 ? `${new Set(win.map((x) => x.m.monthGz)).size} 个月里${nOk <= 6 ? `只有 ${nOk} 天能用` : '都有能用的日子'}` : shao ? `${monthName(win[0].m)}稍差，不算大忌` : `${monthName(win[0].m)}能用`}{/* 审图 2026-12-21：「这个月」说的是最早能用的那个月，不一定是本月（本月格子标「不宜」，读着前后矛盾）；写出月名 */}<small>{tidy(`${win.length > 1 || nOk > 1 ? `到${w1.slice(0, 4) === w0.slice(0, 4) ? md(w1) : ymd(w1)}为止，` : ''}${win.length > 1 ? `${nOk <= 6 ? `逐日看「平」以上的：${win.flatMap((x) => (x.m.okDays ?? []).filter((d) => d >= cut)).map(md).join('、')}` : `逐日看有 ${nOk} 天「平」以上`}${shao ? '，但都稍差' : ''}` : `逐日看有 ${nOk} 天「平」以上，下个月${up[up.indexOf(win[0]) + 1]?.lv ?? ''}`}`)}</small></>] as [string, ReactNode]] : []),
                   ...(e0 && w0 && e0 < w0 ? [['等不及的', <><Ymd d={e0} />{eRun.length > 1 ? `到${eEnd.slice(0, 4) === e0.slice(0, 4) ? md(eEnd) : ymd(eEnd)}` : ''}（稍差）<small>{tidy(`${eRun.length > 1 ? `这一段有 ${eRun.length} 天` : '只有这一天'}；有小的不利，不算大忌`)}</small></>] as [string, ReactNode]] : []),
                   ...(best && best !== win[0] ? [['书上最看好', <><Ymd d={okFrom(best.m, cut) ?? best.m.from} />到{md(best.m.to)}<small>{tidy(`${monthName(best.m)}里，有吉星照到房子的朝向，又没有忌`) /* 格子里写的是这个月头一天，这里写的是头一个能动工的日子 */}</small></>] as [string, ReactNode]] : []),
                   ...a.years.filter((y) => !flatYears.includes(y) || y === flatYears[0]).map(yearRow),
@@ -283,8 +283,8 @@ export default function DonggongTool() {
               <Todo
                 items={[
                   // 第十轮 p22-11：没有「好」「平」月时不再叫人挑「好」「平」
-                  ...(jianTip ? ['没选门偏哪边（兼向），这里只按正向看。门要是往三煞那边偏，那一年就不宜动工，先请师傅定兼向。'] : []),
-                  !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，拿着单子请师傅看。' : count('好') + count('平') ? `开工、上梁这类大事，放在下面标${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份；标「不宜」的月份不开工。` : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
+                  ...(jianTip ? ['没选门偏哪边（兼向），这里只按正向看。门要是往三煞那边偏，那一年就不宜动工；拿罗盘量一下，在上面点「改」选好再看。'] : []),
+                  !w0 ? '这三年都先不开工；能等的，过后再来看。等不了的，到「日课单」排好日子，给师傅核对。' : count('好') + count('平') ? `开工、上梁这类大事，放在下面标${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份；标「不宜」的月份不开工。` : '开工、上梁放在下面标「稍差」的月份，不算大忌；标「不宜」的月份不开工。',
                   tidy(["月份定了，再看具体哪一天：", <a className="dj-inline" href={`#/pick?e=xiuzao&m=${(w0 && w0 > today ? w0 : today).slice(0, 7)}${w0 ? `&d=${w0}` : ''}`}>去挑修造起房的日子</a>, "。"]), /* 设计复审 g5-19：链接说去做什么 */
                   ...(count('好') + count('平') && up.some((x) => x.lv === '稍差') ? [`标「稍差」的月份不算大忌，实在要用也可以；能等的，用${(['好', '平'] as const).filter((l) => count(l)).map((l) => `「${l}」`).join('')}的月份更稳。`] : []),
                 ]}

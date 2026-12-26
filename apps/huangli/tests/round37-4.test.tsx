@@ -173,7 +173,7 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
   const go = async (d: string, t = '', f = '', re = /：出行(大凶|凶|平|次吉|上吉)/) => {
     const r = render(<ChuxingTool />);
     fireEvent.change(r.container.querySelector('input[type=date]')!, { target: { value: d } });
-    if (t) fireEvent.change(r.container.querySelector('input[type=time]')!, { target: { value: t } });
+    fireEvent.change(r.container.querySelector('input[type=time]')!, { target: { value: t } }); // 前一条填的还记着，空的也要清
     fireEvent.change(r.container.querySelector('select')!, { target: { value: f } });
     fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '看出行')!);
     await waitFor(() => expect(r.container.querySelector('.dj-ans-head')?.textContent).toMatch(re), { timeout: 8000 });
@@ -193,10 +193,10 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     expect(noPast(r, '2026-12-25', '2026-12-25').length).toBeGreaterThan(0);
     expect(head(r)).not.toContain('12月24日');
   }, 30000);
-  it('出发日是明天：往前只找到今天', async () => {
+  it('出发日是明天：不叫人改到今天，来不及（iPhone 实拍 App-8）', async () => {
     const r = await go('2026-12-25'); // 今天 12-24 是平
-    await waitFor(() => { expect(head(r)).toMatch(/^12月25日：出行大凶，能改就改到/); expect(r.container.querySelector('.dj-ans')!.textContent).toContain('12月24日（平）'); }, { timeout: 8000 });
-    noPast(r, '2026-12-25', '2026-12-24');
+    await waitFor(() => { expect(head(r)).toMatch(/^12月25日：出行大凶，能改就改到/); expect(r.container.querySelector('.dj-ans')!.textContent).not.toContain('12月24日'); }, { timeout: 8000 });
+    noPast(r, '2026-12-25', '2026-12-25');
   }, 30000);
   it('出发日已经过去：照说当天的结论，不劝改期、不推日子', async () => {
     vi.setSystemTime(new Date(2026, 11, 28, 10, 5));
@@ -228,9 +228,9 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     await waitFor(() => expect(head(r)).toMatch(/^2027年3月10日：出行大凶/), { timeout: 8000 });
     await waitFor(() => expect(card.querySelector('.dj-ans-rows > div')!.textContent).toMatch(/^几点出发好(最好 ?)?.时（/), { timeout: 8000 });
   }, 40000);
-  it('出发日离今天不到 8 天，前后都找，先给近的；近的那天逢杨公忌，就先给一样好、不逢的（12月24日差三天，12月29日差两天，32j-5）', async () => {
+  it('出发日离今天不到 8 天，前后都找，先给近的；不推当天（12月24日就是今天，iPhone 实拍 App-8）', async () => {
     const r = await go('2026-12-27', '09:30', '东南');
-    await waitFor(() => { expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到12月24日（平）'); expect(r.container.querySelector('.dj-ans-say')!.textContent).toContain('12月29日（平，逢杨公忌）也可以。'); }, { timeout: 8000 }); // 大字只写一天
+    await waitFor(() => { expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到12月29日（平，逢杨公忌）'); }, { timeout: 8000 }); // 大字只写一天
     // 巳时往东南：鹤神、太白、《碧玉经》都没有另说，小标题下面不留空
     const h4 = [...r.container.querySelectorAll('h4')].find((h) => h.textContent === '往东南去')!;
     expect(h4.nextElementSibling!.textContent).toBe('鹤神、太白这天都不在这一边，《碧玉经》也没说忌；巳时往这边，书上没有另外的说法。');

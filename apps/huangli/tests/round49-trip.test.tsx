@@ -75,7 +75,7 @@ describe('页面上每一处同一份', () => {
     const { ans, all, c } = await go(d, '', f);
     const z = /几点出发好(?:最好)?(.)时/.exec(ans)?.[1], best = f || /往哪边走(.{2})最顺/.exec(ans)?.[1];
     if (z && best) expect(shiFang(z, best as never), ans).not.toBe('凶');
-    if (z && c.querySelector('.cx-plan')) expect(all).toContain(`按${z}时`); // 图也按这个钟点
+    if (z && c.querySelector('.cx-plan')) expect(all).toMatch(new RegExp(`${z}时[^。]{0,8}出发，八个方向`)); // 图也按这个钟点
     const on = [...c.querySelectorAll('tr[aria-current]')].map((x) => x.textContent!.trim()[0]);
     if (z) expect(on).toContain(z); // 表里加粗的就是它
     expect(ans.includes('最顺') && !!f).toBe(false);

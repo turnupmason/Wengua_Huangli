@@ -78,9 +78,10 @@ export function ZuoqiTool() {
               const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
               const qi = res.slice(0, 7);
               // 三周年也过了的：大字写下一个忌日；过了的每行都标「已过」、字淡下去（清单一 69、清单二低 24）
-              const allPast = res.every((x) => x.date < today), ji = allPast ? calc.now!.nextJi(ran, today) : null;
-              const coming = ji ? [{ label: '忌日', day: 0, date: ji.date }] : res.filter((x) => x.date >= today); // 第十一轮 r19-9：过了的不进日历
-              const next = ji ? undefined : coming[0];
+              const coming = calc.now!.zuoqiAhead(res, ran, today); // 第十一轮 r19-9：过了的不进日历
+              const allPast = res.every((x) => x.date < today), ji = allPast ? coming[0] : null, next = ji ? undefined : coming[0];
+              // 周年和三周年中间那年的忌日也列出来（iPhone 实拍 App-5）
+              const list = next?.label === '忌日' ? [...res.slice(0, 9), next, ...res.slice(9)] : res;
               // 设计复审 g5-26：不在今年的日子带年份；在今年的不带，320 宽超大字一行放得下
               const passed = !!next && res[0].date < today; // 第十一轮 r19-6：头七过了的，大字写下一次是哪天
               const day = (x: { date: string }) => (x.date.slice(0, 4) === today.slice(0, 4) ? md : cnDate)(x.date);
@@ -89,9 +90,9 @@ export function ZuoqiTool() {
                 <>
                   {/* 2026-12-16 第二轮：一句话是头七、七七哪天；百日、周年在要点里；七次做七一张表 */}
                   <Answer
-                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : `头七 ${day(qi[0])}，七七 ${day(qi[6])}`}
-                    say={ji ? `忌日按农历过世那天算，每年一次。${ji.note.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}过世当天算第一天，每七天一次；日子是定的，不必另挑。` /* 过世是哪天，上面收起的那一行写着 */}
-                    rows={res.slice(7).map((x) => [x.label, <><a className={x.date < today ? 'dj-inline is-past' : 'dj-inline'} href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
+                    head={ji ? `${ji.date === today ? '今天是忌日' : '下一个忌日'}：${day(ji)} ${week(ji.date)}` : passed ? `${next.date === today ? '今天是' : next.label === '忌日' ? '下一个' : '下一次是'}${next.label}：${day(next)} ${week(next.date)}` : `头七 ${day(qi[0])}，七七 ${day(qi[6])}`}
+                    say={ji ? `忌日按农历过世那天算，每年一次。${ji.note?.split('；')[1] ? `${ji.note.split('；')[1]}。` : ''}头七到三周年都已过，日期列在下面。` : `${passed && next.date !== today ? '可以提前约好家人。' : ''}${qi[6].date >= today ? '过世当天算第一天，每七天一次' : next?.label === '百日' ? '过世当天算第一天，数到第一百天' : '忌日按农历过世那天算，每年一次'}；日子是定的，不必另挑。` /* 过世是哪天，上面收起的那一行写着 */}
+                    rows={list.slice(7).map((x) => [x.label, <><a className={x.date < today ? 'dj-inline is-past' : 'dj-inline'} href={pick(x)}>{cnDate(x.date)}</a> <span className="alm-nw">{week(x.date)}</span><small><span className="alm-nw">{lunar(x.date)}</span>{((rest) => (rest ? tidy(`，${rest}`) : null))([x.note?.replace(/^按农历过世那天算；?/, '') /* 2026-12-17：下面「各地的不同算法」已说按农历，只留取月底那半句；周年、三周年各说各的 */, x.date < today && '已过'].filter(Boolean).join('，'))}</small></>] as [string, ReactNode])}
                   />
                   <div className="dj-table is-short1 dj-zuoqi">
                     <table>
@@ -111,17 +112,17 @@ export function ZuoqiTool() {
                   <Todo
                     items={[
                       ...(next && !passed ? [tidy(next.date === today ? `今天就是${next.label}。` : `下一次是${next.label}：${md(next.date)} ${week(next.date)}，可以提前约好家人。`)] : []),
-                      tidy('点日期，看那天祭祀拜神的宜忌和时辰。'), /* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */
+                      tidy('日子不用另挑；点日期，看那天几点祭拜合适。'), /* 第六轮 I-38：每一次都能点到选日子看那天祭祀拜神 */
                     ]}
                   />
                   <KeepJi death={ran} who={who} />
                   <fieldset className="dj-share dj-exports no-print" disabled={ran !== date} aria-label="分享排期">
-                    <button type="button" onClick={() => shareCard({ tool: '做七排期', list: true, big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(res), file: '做七排期', sang: true })}>分享图片</button>
-                    <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(res), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
+                    <button type="button" onClick={() => shareCard({ tool: '做七排期', list: true, big: `${who ? `${who}：` : ''}过世 ${cnDate(ran)}` /* 第九轮 T7（x9-RUI1）：两行时在「：」后断，不从年份中间断 */, sub: `${lunar(ran)}，过世当天算第一天`, lines: imgLines(list), file: '做七排期', sang: true })}>分享图片</button>
+                    <button type="button" onClick={async () => setShared(await copyWords([`${who ? `${who}的` : ''}做七排期（问卦•黄历）`, `过世的日子：${cnDate(ran)}（${lunar(ran)}）`, ...lines(list), '过世当天算第一天，各地算法不同，请按家乡习惯', `${shareBase()}#/tuisuan/zuoqi` /* App 里 location 不是网址，发出去的写官网，和别的推算一样 */].join('\n')))}>复制文字</button>
                     <button type="button" onClick={async () => { if (Date.now() - put.current < 1500) return; put.current = Date.now(); /* 手快点两下只下一份 */ setShared(await cal.get().then((m) => m.deliverIcs(calc.now!.zuoqiIcs(coming, who), `${who ? `${who}的` : ''}做七排期`), () => '没弄好：网断了或太慢，连上网再点一次。')); }}>加到日历</button>
                     {shared && <span role={toldAs(shared)}>{shared}{shared === cal.now?.NO_CALENDAR && <SettingsLink cal />}</span>}
                   </fieldset>
-                  <p className="dj-scope">{tidy(ji ? `「加到日历」加的是下一个忌日，${day(ji)}。` : `「加到日历」只加还没到的 ${coming.length} 个日期，加一次就好。`)}</p>
+                  <p className="dj-scope">{tidy(ji ? `「加到日历」加的是下一个忌日，${day(ji)}。` : `「加到日历」只加还没到的 ${coming.length} 个日期${coming.length < 4 ? `：${coming.map((x) => x.label).join('、')}` : ''}，加一次就好。`)}</p>
                   <More title="各地的不同算法">
                     <p>{tidy("这里按最常见的算法排：过世当天算第一天，头七是第七天，七七是第四十九天，百日是第一百天。有的地方从过世第二天起算，都晚一天。")}</p>
                     <p>{tidy("日子按你填的那一天算。夜里十一点以后过世的，有的地方算第二天；照家里长辈或请的师傅的算法，差一天的把日期改成第二天再排一遍。")}</p>

@@ -61,7 +61,7 @@ describe('K12 头七、冬至：日子定了的祭拜，照常办，不说「另
   it('做七排期点进来的每一次都带上叫法；只认这几个名字', () => {
     expect(toolsSrc()).toContain('&zq=${encodeURIComponent(x.label)}');
     expect(zuoqi('2026-12-08').map((x) => x.label).every((l) => ZUOQI_LABELS.includes(l))).toBe(true);
-    expect(pickSource).toMatch(/ZUOQI_LABELS\.includes\(z\) && initial\.date && initial\.event === 'jisi'/);
+    expect(pickSource).toMatch(/\[\.\.\.ZUOQI_LABELS, '忌日'\]\.includes\(z\) && initial\.date && initial\.event === 'jisi'/);
   });
   it('撕页、详情、分享认同一句（头七与冬至、清明同一口径）', () => {
     const c = zuoqiCaution('头七');
