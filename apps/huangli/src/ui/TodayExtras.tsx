@@ -2,6 +2,7 @@
  * 今日页日期卡里的几行小字（第十轮）：神诞（p20-2）、宝宝第几天（p40-7）、昨天问的准不准（r39-2）；宿曜页的一句 daySay 也在这里。
  * 都是有才显示；要算历法的按需加载，不进首屏主包。
  */
+import { guonian } from '../domain/guonian';
 import { daySay } from '../domain/suyaoDay';
 export { daySay };
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -153,7 +154,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
     </div>
   );
   if (!st) return null;
-  if (plain && (st === 'link' || (st === 'ask' && !may))) return null;
+  if ((st === 'link' || (st === 'ask' && !may)) && (plain || guonian(today).spring === today /* 大年初一不请人开提醒，让出一行给「宜」 */)) return null;
   if (st === 'link' || (st === 'ask' && !may)) return <a className="fm-daily" href="#/tixing?to=day">{tidy('每天早上或晚上，提醒我看一句')}<span className="go" aria-hidden="true"> ›</span></a>;
   const on = (daily: '21:00' | '08:00') => void remind().then(async (m) => { m.setAsked('daily', 'on'); setSt((await m.turnOn({ daily })) ? daily : 'no'); }, () => {});
   // D-0047 第 78 条：头一天这一块原来高 93（一句话、三颗按钮两行），iPhone 17 上把首屏四样里的「宜」挤到底栏下面（创始人第七轮定过首屏四样优先）。
