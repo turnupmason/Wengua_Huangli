@@ -143,6 +143,7 @@ export default function BenmingTool() {
         runLabel="看本命"
         onRun={() => run(form)}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={r && ran && [ran.birth ? `${ran.birth.slice(0, 4)}年${md(ran.birth)}出生` : `${ran.byear}年出生`, ran.sex, `看 ${ran.year}年`].filter(Boolean).join('，')}
         note={`${stays('home', '生日')}，全部在本机算。`} /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
       >
         {people.length > 0 && (

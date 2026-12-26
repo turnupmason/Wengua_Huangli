@@ -72,6 +72,7 @@ export default function YingqinTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && `新娘属${ANIMALS[ZHI.indexOf(ran.zhi)]}，${cnDate(ran.date)}结婚`}
       >
         <Bad at={at('zhi')}><label>新娘属相{nv && form.zhi === nv && <Hint>{`已按${mine ? '「我家」' : known.from}带入。`}</Hint> /* 设计复审 g5-33：真的带入了才说 */}
           <select value={form.zhi} onChange={(e) => set({ zhi: e.target.value })}>

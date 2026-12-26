@@ -95,6 +95,7 @@ export default function AnzaoTool() {
         runLabel="看灶位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.nv && `女主人 ${ran.nv}年出生`, `${ran.year}年安灶`].filter(Boolean).join('，')}
         /* 设计复审 g5-20：按钮下的注不是写给填表人的（挑日子结果里有链接），删去 */
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (

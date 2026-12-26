@@ -187,6 +187,7 @@ export default function DonggongTool() {
         onRun={run}
         busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={a && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.birth && `当家人 ${ran.birth.slice(0, 4)}年出生`, `从 ${ran.year}年看起`].filter(Boolean).join('，')}
         /* 设计复审 g5-20：隐私一句挪到生日框下，和别的推算同一说法 */
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (

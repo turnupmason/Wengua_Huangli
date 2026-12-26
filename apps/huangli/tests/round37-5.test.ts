@@ -374,8 +374,8 @@ describe('眼跳耳鸣占：原句带条件的，白话不丢条件', () => {
   });
 });
 
-describe('共用壳：日期框里打了认不出的字，下面的旧结果标明是按原来填的算的', () => {
-  it('做七：出了结果后把日期打成认不出的 → 框下说「没认出来」，结果还在、和它同在一个 .dj-tool 里（样式靠这个结构标一句）', async () => {
+describe('共用壳：日期框里打了认不出的字，说清已改回原来的', () => {
+  it('做七：出了结果后把日期打成认不出的 → 框里回到原来的日子，框下说改回了哪天、不标红，结果还在', async () => {
     Element.prototype.scrollIntoView = vi.fn();
     const view = render(createElement(Tools, { id: 'zuoqi' }));
     const box = view.container.querySelector<HTMLInputElement>('form.pro-form input[type=date]')!;
@@ -386,7 +386,8 @@ describe('共用壳：日期框里打了认不出的字，下面的旧结果标�
     expect(view.container.querySelector('.dj-tool .zh-in-bad')).toBeNull();
     fireEvent.change(box, { target: { value: '0002-01-01' } });
     fireEvent.blur(box);
-    expect(view.container.querySelector('.dj-tool form.pro-form .zh-in-bad')!.textContent).toMatch(/没认出来/);
+    expect(view.container.querySelector('.dj-tool form.pro-form .zh-in-bad')!.textContent).toBe('刚才写的没认出来，已改回2015年5月1日');
+    expect(box.getAttribute('aria-invalid')).not.toBe('true');
     expect(box.value).toBe('2015-05-01'); // 框里回到原来的
     expect(result.textContent).toContain('头七'); // 旧结果不收（收了再点没反应），由样式标一句
     expect(result.querySelector(':scope > :not(.sr)')).toBeTruthy();
@@ -398,10 +399,6 @@ describe('共用壳：日期框里打了认不出的字，下面的旧结果标�
     fireEvent.change(box, { target: { value: '2015-05-02' } }); // 再打字：那句收起，标的那句跟着没了
     expect(view.container.querySelector('.dj-tool .zh-in-bad')).toBeNull();
     view.unmount();
-  });
-  it('样式：只在屏幕上、只在有结果时标；话是这一句', () => {
-    const css = readFileSync('src/ui/dianji/toolResults.css', 'utf8');
-    expect(css).toMatch(/@media screen \{ \.app \.dj-tool:has\(form\.pro-form \.zh-in-bad\) \.dj-result:has\(> :not\(\.sr\)\)::before \{ content: '上面有一格没认出来，下面还是按原来填的算的';/);
   });
 });
 

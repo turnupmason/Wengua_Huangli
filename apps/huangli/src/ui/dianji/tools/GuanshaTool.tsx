@@ -13,7 +13,7 @@ import { normTime, useJia } from '../../../services/jia';
 import { ZHI } from '../../../domain/ganzhi';
 import type { guansha, Bz, Hit } from '../../../domain/guansha';
 import { DateBox } from '../../DateBox';
-import { late } from '../toolBase';
+import { cnDate, late } from '../toolBase';
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/guansha'));
@@ -136,6 +136,7 @@ export default function GuanshaTool() {
         runLabel="查关煞"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && `${cnDate(ran.date)}${okTime(ran.time) ? ` ${ran.time}` : ''}出生`}
         note="这些都是旧时民俗的说法，和孩子的健康、将来没有关系。"
       >
         {kids.length > 0 && (

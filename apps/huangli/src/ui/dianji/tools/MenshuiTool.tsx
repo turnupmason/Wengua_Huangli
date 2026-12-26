@@ -51,6 +51,7 @@ export function MenshuiTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.long && `山势从${fangOf(ran.long)}来`].filter(Boolean).join('，')}
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">

@@ -14,7 +14,7 @@ import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, 
 import { useNetOnce } from '../../shell';
 import { noHourSay } from '../../../domain/eventSay';
 import { useOften } from '../../useOften';
-import { late } from '../toolBase';
+import { cnDate, late } from '../toolBase';
 import { useJia } from '../../../services/jia';
 import { fetchLeaf, fetchZiliao } from '../../../services/api';
 import { nowClock } from '../../../domain/almanacShared';
@@ -159,6 +159,7 @@ export default function ChuxingTool() {
         runLabel="看出行"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && [cnDate(ran.date), okTime(ran.time) && `${ran.time} 出发`, ran.fang && `往${ran.fang}`].filter(Boolean).join('，')}
         /* 设计复审 g5-20：按钮下的注是写给做页面的人看的（大字和哪里同一等级），结果里已说，删去 */
       >
         <Bad at={at('date')}><label>出门日子（公历）<DateBox type="date" value={form.date} min="1901-01-01" max="2099-12-31" onChange={(e) => set({ date: e.target.value })} /><ZhDate value={form.date} /></label></Bad>
