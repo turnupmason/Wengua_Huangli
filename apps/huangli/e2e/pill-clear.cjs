@@ -39,7 +39,7 @@ const WAYS = [
   s('走-看候选', '#/pick?e=banjia&m=2027-03&d=2027-03-06', SEED.ME), ['*看候选', '看全年'],
   s('走-改我家', '#/today', SEED.ME), ['!改我家'],
   s('走-今日下个初一十五', '#/today', SEED.ME), ['!下个初一十五'],
-  s('走-去掉一样', '#/wode', SEED.FULL), ['*[aria-label^="去掉"]'],
+  s('走-去掉一样', '#/wode', SEED.FULL), ['.home-acts button:text-matches("^(看全部|去掉哪)")', '*[aria-label^="去掉"]'],
 ];
 /** 推算、典籍……算出结果以后的长页（没算的那一屏多半不够跳）：走法用 e2e/results/ 里现成的，每样工具取头一种。 */
 const DONE = fs.readdirSync(`${__dirname}/results`).filter((f) => f.endsWith('.cjs')).map((f) => require(`./results/${f}`)[0]).map((c) => ({ ...s(c.name, c.hash, c.ls, c.at), go: c.run }));
