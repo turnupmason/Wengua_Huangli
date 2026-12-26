@@ -290,6 +290,10 @@ it('往下滑过以后，上面的块晚到变高：看着的那一行留在原�
     await scroll(0); fire(); top += 48; fire(); expect(moved).toEqual([]);
     await scroll(1400); top += 48; fire(); expect(moved).toEqual([48]);
     window.dispatchEvent(new Event('touchstart')); top += 30; fire(); expect(moved).toEqual([48]);
+    // 正在打字：下面那行再怎么变，盯的是打字的那一格（iPhone 键盘把页面推上去一截以后）
+    window.dispatchEvent(new Event('touchend')); moved.length = 0;
+    const box = row.parentElement!.appendChild(document.createElement('input')); box.getBoundingClientRect = () => ({ top: 60 }) as DOMRect; box.focus();
+    await scroll(1500); top += 90; fire(); expect(moved).toEqual([]);
   } finally { vi.unstubAllGlobals(); doc.elementFromPoint = was; window.scrollY = y0; await setup(); }
 });
 

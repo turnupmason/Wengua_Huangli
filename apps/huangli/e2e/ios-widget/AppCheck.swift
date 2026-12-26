@@ -8,8 +8,13 @@ extension WidgetCheck {
         app.launchEnvironment["HUANGLI_JS"] = """
         if(!sessionStorage.qa){sessionStorage.qa=1;localStorage.clear();localStorage.setItem('huangli.jia.v2','{"cur":0,"sets":[{"name":"我家","birth":"1996-06-15","single":true}]}');localStorage.setItem('huangli.family.v1','[{"id":"a","kind":"birth","name":"妈妈","m":11,"d":28}]');location.hash='\(hash)'}\(js)
         """
+        let from = Date()
         app.launch()
-        sleep(9)
+        // 云端头一回开得慢，等底栏「今日」出来再走；等满一分钟还在转圈，才是页面毛病
+        let up = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == '今日'")).firstMatch.waitForExistence(timeout: 60)
+        print("开 \(hash) 等了 \(Int(Date().timeIntervalSince(from))) 秒\(up ? "" : "，底栏没出来")")
+        if !up { shot("30-没开出来-\(hash.filter { $0.isLetter })"); XCTFail("\(hash)：等满 60 秒底栏还没出来") }
+        sleep(2)
     }
 
     /// 页面自己在左下角写一行小字：字号第几档、说没说「没允许」。屏上的字拆成好几段，直接按整句找不到。
@@ -40,9 +45,9 @@ extension WidgetCheck {
         }
     }
 
-    /// 键盘弹起来，正在打字的那一格要看得见。每页挑最靠下的一格，最容易被挡。
+    /// 键盘弹起来，正在打字的那一格要看得见。每页挑最靠下的一格，最容易被挡。「我家」只有日期格，点了出日历、不出键盘，在 e2e/ios-tap 里走。
     func testKeys() {
-        keys("32-键盘", [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("反馈", "#/fankui"), ("典籍", "#/dianji"), ("店名", "#/pick?e=kaiye"), ("我家", "#/today?jia=1"), ("人情账", "#/renqing")])
+        keys("32-键盘", [("账号", "#/account"), ("起名", "#/tuisuan/qiming"), ("反馈", "#/fankui"), ("典籍", "#/dianji"), ("店名", "#/pick?e=kaiye"), ("人情账", "#/renqing")])
     }
     /// 深色再看几页（工作流边跑边切成深色）：盖在状态栏底下那条也要是深的。
     func testKeysDark() {
@@ -90,7 +95,9 @@ extension WidgetCheck {
     func testOffline() {
         for (name, hash) in [("今日", "#/today"), ("选日子", "#/pick?e=banjia"), ("推算", "#/tuisuan/qiming"), ("典籍", "#/dianji")] {
             open(hash, "window.fetch=()=>Promise.reject(new TypeError('Load failed'));Object.defineProperty(navigator,'onLine',{get:()=>false});")
+            let retry = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS '重试'")).firstMatch.waitForExistence(timeout: 20)
             shot("34-断网-\(name)")
+            XCTAssertTrue(retry, "断网开\(name)：屏上没有「重试」")
         }
     }
 

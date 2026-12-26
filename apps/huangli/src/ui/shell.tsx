@@ -205,7 +205,11 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
       if (R || !active) return;
       let live = true;
       if (ready) refresh();
-      else void request().then(() => { if (live) refresh(); }, () => {
+      // 点「加到日历」「用邮箱寄出」这一下，iPhone 会把正在取的一起掐断：不到一秒自己再取一回，还不行才说
+      else void request().catch((e) => {
+        if (!live || !navigator.onLine) throw e;
+        return new Promise((r) => setTimeout(r, 600)).then(() => { if (live) return request(); });
+      }).then(() => { if (live) refresh(); }, () => {
         if (!live) return;
         const offline = !navigator.onLine;
         if (!offline && attempt) reload();

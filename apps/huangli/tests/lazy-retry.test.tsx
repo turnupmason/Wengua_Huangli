@@ -22,14 +22,14 @@ it('联网时单个分包请求失败，点重试先重取分包并保留日期'
   try {
     let calls = 0;
     const Page = lazyRetry(async () => {
-      if (++calls === 1) throw new Error('connection reset');
+      if (++calls <= 2) throw new Error('connection reset'); // 头一回自己再取一次
       return ({ date }: { date: string }) => <p>日期 {date}</p>;
     });
     render(<Suspense fallback={<p>正在打开…</p>}><Page date="2027-01-05" /></Suspense>);
     const retry = await screen.findByRole('button', { name: '重试' });
     await act(async () => { retry.click(); });
     expect(await screen.findByText('日期 2027-01-05')).toBeTruthy();
-    expect(calls).toBe(2);
+    expect(calls).toBe(3);
   } finally {
     spy.mockRestore();
   }

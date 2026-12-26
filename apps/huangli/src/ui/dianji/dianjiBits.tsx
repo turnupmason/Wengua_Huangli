@@ -44,7 +44,7 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
         else e.currentTarget.querySelector('input')?.focus(); // 空着点的，把光标放进去
       }}
     >
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如嫁娶、入宅" aria-label="检索全部典籍" maxLength={40} />
+      <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="如嫁娶、入宅" aria-label="检索全部典籍" maxLength={40} />
       <button type="submit">检索</button>
     </form>
   );

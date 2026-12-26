@@ -73,6 +73,7 @@ describe('键盘', () => {
     const sent = vi.fn((e: Event) => e.preventDefault());
     render(<><input aria-label="称呼" /><input type="search" aria-label="搜" /><form onSubmit={(e) => sent(e.nativeEvent)}><input aria-label="姓" /><button>算</button></form><Feel /></>);
     const a = screen.getByLabelText('称呼') as HTMLInputElement, s = screen.getByLabelText('搜') as HTMLInputElement, f = screen.getByLabelText('姓') as HTMLInputElement;
+    fireEvent.touchStart(f); expect(f.enterKeyHint).toBe('done'); // iPhone 等到 focusin 再写就晚了
     a.focus(); expect(a.enterKeyHint).toBe('done');
     fireEvent.keyDown(a, { key: 'Enter', isComposing: true }); fireEvent.keyDown(a, { key: 'Enter', keyCode: 229 });
     await new Promise((r) => setTimeout(r, 10)); expect(document.activeElement).toBe(a);
