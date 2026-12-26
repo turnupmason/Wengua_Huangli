@@ -121,3 +121,8 @@ describe('其余几条', () => {
     vi.unstubAllGlobals();
   });
 });
+
+it('节日页写的成书年代和书目一字不差', async () => {
+  const { ERA, SHU } = await import('../src/domain/jieQuotes'), { BOOKS } = await import('../src/domain/dianjiBooks');
+  for (const [id] of Object.values(SHU)) expect(ERA[id]).toBe(BOOKS[id].era);
+});

@@ -14,9 +14,8 @@ import { toldAt } from './picked';
  * 只带等级和签名，不带生日。没按谁算的、凶日、日子由不得自己的、丧事不带；断网、签不下来的照旧只带属相。
  */
 async function toldBits(e: EventId, d: string, name: string, w: string | undefined, couple?: Couple, zhu?: Zhu): Promise<Record<string, string>> {
-  const keys = ['v', 'hs', 'off', 'wg', 'fm', 'bd', 'j', 'r', 'f', 'fx', 's'], out = (q: URLSearchParams) => Object.fromEntries(keys.flatMap((k) => (q.get(k) ? [[k, short(k, q.get(k)!)]] : [])));
   const told = toldAt(e, d);
-  if (told) return out(new URLSearchParams(told.q)); // 对方算好的，原样带着
+  if (told) return Object.fromEntries(['b', 'g', ...KEYS].flatMap((k) => ((v) => (v ? [[k, v]] : []))(new URLSearchParams(told.q).get(k)))); // 对方算好的，原样带着
   if ((!couple && !zhu) || d < nowClock().day || name === '领证' || ZANG_EV.has(e) || (e !== 'chuxing' && goAnyway(e, '', name))) return {};
   const v = (await fetchOften(d, 1, [{ e, couple, zhu }])).days.find((x) => x.date === d)?.tiers[0]?.tier;
   if (!v || /凶/.test(v)) return {};
@@ -25,8 +24,11 @@ async function toldBits(e: EventId, d: string, name: string, w: string | undefin
   const q = new URLSearchParams({ e, d, v, off: String(workOffset(d)), r: RULESET.version, f: '1', fx: '1' });
   for (const [k, x] of Object.entries({ b: couple?.bride, g: couple?.groom, w, hs, wg: couple?.noWengGu && '1', fm: couple?.noFumu && '1', bd: born && '1', j: !COUPLE_EVENTS.has(e) && !w && zhu && (zhu.shan && needsHouse(e) ? '2' : '1') })) if (x) q.set(k, x);
   q.set('s', await signLink(q.toString(), couple, zhu, true));
-  return out(q);
+  return Object.fromEntries(q);
 }
+const KEYS = ['v', 'hs', 'off', 'wg', 'fm', 'bd', 'j', 'r', 'f', 'fx', 's'];
+/** 发给另一半的那张单子，链接也带上等级、钟点（r12j-3：TA 那边定下来，卡上没有钟点）。和日历那条同一份、同一个签名；签不下来给空，照旧只带日子。 */
+export const tickBits = (e: EventId, d: string, name: string): Promise<Record<string, string>> => toldBits(e, d, name, undefined, pickDefaults(e, loadJia(), nowClock().day).couple).catch(() => ({}));
 const loadJia = () => { const s = loadStore(); return withAlias(s, s.cur) ?? {}; };
 
 export async function withBits(d: IcsDay): Promise<IcsDay> {
@@ -38,6 +40,6 @@ export async function withBits(d: IcsDay): Promise<IcsDay> {
   const { couple, kidGz, zhu } = pickDefaults(ev, jia, nowClock().day);
   const z = zhuOf(jia), [g, b] = couple ? [couple.groom, couple.bride] : zhu?.gz && zhu.nv && !jia.single ? [z?.gz?.[1], z?.nv?.[1]] : [];
   const at = new URLSearchParams(d.url.split('?')[1]), w = !(g || b) && kidGz ? kidGz[1] : undefined;
-  const bits = await Promise.race([toldBits(ev, at.get('d') ?? '', at.get('lz') ? '领证' : at.get('n') || d.title.replace(/（.*$/, ''), w, couple, zhu).catch(() => ({})), new Promise<Record<string, string>>((r) => { setTimeout(r, 4000, {}); })]); // 网慢不叫人等：iPhone 上点了以后隔太久，系统不让弹分享
-  return { ...d, url: calCarry(d.url, { zi, ...(g || b ? { g, b } : w ? { w } : one(zhu?.gz, zhu?.who?.[0])), ...bits }) };
+  const bits = await Promise.race([toldBits(ev, at.get('d') ?? '', at.get('lz') ? '领证' : at.get('n') || d.title.replace(/（.*$/, ''), w, couple, zhu).catch((): Record<string, string> => ({})), new Promise<Record<string, string>>((r) => { setTimeout(r, 4000, {}); })]); // 网慢不叫人等：iPhone 上点了以后隔太久，系统不让弹分享
+  return { ...d, url: calCarry(d.url, { zi, ...(g || b ? { g, b } : w ? { w } : one(zhu?.gz, zhu?.who?.[0])), ...Object.fromEntries(KEYS.flatMap((k) => (bits[k] ? [[k, short(k, bits[k])]] : []))) }) };
 }

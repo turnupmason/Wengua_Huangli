@@ -758,7 +758,7 @@ const WHY_DOWN = /^(?!要留意|开席).*(没有(能用的|好)时辰|所以(差
 /** 短版先写哪几条：几点办、为什么差一些、婚期的备选、几部书怎么说、要留意；平、不宜的，为什么和换哪天写在最前。还有空的，按长图的次序往下填。 */
 export function shortLines(lines: string[], tier = ''): string[] {
   const why = (x: string) => WHY_DOWN.test(x), alt = (x: string) => /^(还没按|备选|换到)/.test(x) /* 发给人看的，没按生肖算要说在前头；婚期另有一天可换（N04-8） */, swap = (x: string) => /^(备选|换到|更好的)/.test(x);
-  const hour = (x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|看病的时辰)|开席/.test(x), am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
+  const hour = (x: string) => HOURS_LINE.test(x) || /^(不得不这天|只有|接亲|书上挑|看病的时辰)|开席/.test(x), am = (x: string) => x.startsWith('上午接亲') /* 只有下午钟点的，紧跟着说（N04-13） */;
   const book = (x: string) => /部古?书|部说[宜忌]/.test(x) && !x.startsWith('要留意');
   return [(x: string) => /^照定好的/.test(x), (x: string) => x.startsWith('前一晚：'), ...(/平|凶/.test(tier) ? [lines.some(why) ? why : book /* 没降过、本来就是书上说不宜的 */, swap] : []), hour, am, why, alt, book, (x: string) => x.startsWith('要留意')]
     .flatMap((ok) => lines.find(ok) ?? []).concat(lines).filter((x, i, all) => all.indexOf(x) === i);
