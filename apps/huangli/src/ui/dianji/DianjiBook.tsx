@@ -14,8 +14,8 @@ import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from 
 import { searchEvents } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { dayGz } from '../../domain/ganzhi';
-import { isCrisis, isUnsure } from '../../domain/qiuzhu';
-import { AskFirst, CrisisHelp } from '../CrisisHelp';
+import { helpInBook, unsureAway } from '../../domain/qiuzhu';
+import { AskFirst, CrisisHelp, HelpLine } from '../CrisisHelp';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
 
@@ -308,9 +308,8 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   // 每篇里先列正文句子，表格摘要排在后面
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
   const hints = searchHints(q);
-  const own = searchNotes(q), notes = isCrisis(q) ? [] : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
+  const own = searchNotes(q), sos = q ? helpInBook(q) : null /* 求助的话：不叫人挑日子、不指去解梦 */, notes = sos ? [] : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
-  const sos = isCrisis(q); // 求助的话：不叫人挑日子、不指去解梦
   const pick = ff === 'minsu' || abroad || sos ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   const gzq = gzOf(q);
@@ -339,7 +338,8 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={q} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp /> /* 查书的照样看得到下面的结果（r28h-1） */ : q.length > 3 && book !== q && isUnsure(q) && <AskFirst key={q} said={q} other="我在查书" onOther={() => setBook(q)} tel />}
+      {sos ? <CrisisHelp kind={sos} /> /* 查书的照样看得到下面的结果（r28h-1） */ : q.length > 3 && book !== q && unsureAway(q) && <AskFirst key={q} said={q} other="我在查书" onOther={() => setBook(q)} />}
+      <HelpLine />
       <JieFound q={q} />
       {((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || notes.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">

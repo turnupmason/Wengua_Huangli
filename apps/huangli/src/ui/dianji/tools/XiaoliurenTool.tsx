@@ -10,9 +10,9 @@ import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
 import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
-import { AskFirst, CrisisHelp } from '../../CrisisHelp';
+import { AskFirst, CrisisHelp, HelpLine } from '../../CrisisHelp';
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
-import { helpKind, isUnsure, isVague, type HelpKind } from '../../../domain/qiuzhu';
+import { helpKind, isDream, isUnsure, isVague, type HelpKind } from '../../../domain/qiuzhu';
 import { lazyRetry } from '../../shell';
 import { late } from '../toolBase';
 
@@ -81,21 +81,27 @@ export default function XiaoliurenTool() {
   const [help, setHelp] = useState<HelpKind | null>(null);
   /** 「撑不住了」：先问是事情上的，还是人很难受（r28-新1） */
   const [unsure, setUnsure] = useState('');
+  /** 写的是梦：这里答不了，指去解梦 */
+  const [dream, setDream] = useState('');
   const { fail, ok, at } = useBad();
-  const box = useReveal(help ?? (unsure || (friend ? null : res)));
+  const box = useReveal(help ?? (unsure || dream || (friend ? null : res)));
   const run = useRun([calc], (sure = false) => {
     setFriend(null);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
     const sos = helpKind(form.q);
     setHelp(sos);
     if (sos) {
+      setUnsure('');
+      setDream('');
       ok();
       setRan(form);
       return setRes(null);
     }
     const wait = !sure && askFirst(form.q);
     setUnsure(wait ? form.q!.trim() : '');
-    if (wait) {
+    const inDream = !sure && !wait && isDream(form.q);
+    setDream(inDream ? form.q!.trim() : '');
+    if (wait || inDream) {
       ok();
       setRan(form);
       return setRes(null);
@@ -143,11 +149,16 @@ export default function XiaoliurenTool() {
       </Form>
       <Live say={g ? `落在${g.name}` : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
-        {help && <CrisisHelp kind={help} lead={help === 'life' || help === 'money' ? '' : '这种事别等一课。'} />}
-        {(help || unsure) && <Spend free key={JSON.stringify(ran)} input={ran} />}
+        {help && <CrisisHelp kind={help} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} />}
+        {(help || unsure || dream) && <Spend free key={JSON.stringify(ran)} input={ran} />}
         {unsure && <>
-          <AskFirst key={unsure} said={unsure} other="说的是事情，起一课" onOther={() => run(true)} tel={isUnsure(unsure)} />
+          <AskFirst key={unsure} said={unsure} other="说的是事情，起一课" onOther={() => run(true)} />
         </>}
+        {dream && <div className="go-rows">
+          <p>{tidy('写的是做的梦，到解梦里查，老书一样一样有说法。')}</p>
+          <a href={`#/tuisuan/jiemeng?q=${encodeURIComponent(dream)}`}>去解梦查<span className="go" aria-hidden="true"> ›</span></a>
+          <button type="button" onClick={() => run(true)}>还是起一课<span className="go" aria-hidden="true"> ›</span></button>
+        </div>}
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', a = answerOf(g.name, q);
           const rest: [string, string, string][] = [['ok', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];
@@ -196,6 +207,7 @@ export default function XiaoliurenTool() {
           );
         })()}
       </div>
+      <HelpLine />
       {groups.length > 0 && (
         <section className="xl-asks no-print">
           <h3 className="dj-h">我的占问{score.marked > 0 && tidy(`（标过 ${score.marked} 次，准 ${score.hit} 次）`)}</h3>
