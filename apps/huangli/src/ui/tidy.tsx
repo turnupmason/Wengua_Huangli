@@ -161,7 +161,7 @@ export const cutNw = (t: string, at = 0, sm = sqMarks(t)): ReactNode[] => tuck(c
 
 /** 句子里一个不拆的词：十个字以上的，准许在逗号、顿号后面断开（报告 34：整块不许拆，前一行右边空一大截），别处照旧不拆。 */
 const wordNw = (w: string, at: number, sm: Map<number, Sq> | null, key: string): ReactNode[] => {
-  const xs = w.length < 10 || OPEN.test(w[0]) ? [w] : cutAfter(w, '，、');
+  const xs = w.length < 10 || OPEN.test(w[0]) || /（[^）]*[，、]/.test(w) /* 「巳时（9–11 点，上午）」 */ ? [w] : cutAfter(w, '，、');
   return xs.flatMap((x, k) => { const a = at; at += x.length; return [k ? <Zw key={`${key}w${k}`} /> : null, sqPad(sm, a), <span key={key + k} className="alm-nw">{piece(x, a, sm)}</span>]; });
 };
 

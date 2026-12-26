@@ -44,8 +44,11 @@ it('吉日忌里有开业、签约的：首页和分享都说「平常事」，�
   }
   expect(n).toBeGreaterThan(10);
 });
-it('断行：字义按「；，、」分短语；十个字以上的整块能在年份、逗号后断开', () => {
+it('断行：字义按「；，、」分短语；十个字以上的整块在顿号后断开，日期、带钟点的括号不拆', () => {
   const nw = (el: HTMLElement) => [...el.querySelectorAll('.alm-nw')].map((x) => x.textContent);
   expect(nw(render(<Bits>朝廷；宫廷，庭院</Bits>).container)).toEqual(['朝廷；', '宫廷，', '庭院']);
-  expect(nw(render(<p>{tidy('这一处不宜动，要忌到2027年12月24日（周四）那天才行，别的地方照常')}</p>).container).some((x) => x!.length > 11)).toBe(false);
+  const p = (t: string) => nw(render(<p>{tidy(t)}</p>).container);
+  expect(p('12月24日、12月26日、12月28日都行')[0]).toBe('12月24日、');
+  expect(p('修造，忌到2027年2月3日。这一方').some((x) => x!.includes('2027年2月3日'))).toBe(true);
+  expect(p('巳时（9–11 点，上午）：大凶')[0]).toMatch(/）：$/);
 });

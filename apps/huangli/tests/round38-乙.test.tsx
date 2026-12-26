@@ -35,7 +35,7 @@ describe('钟点一个说法（N09f-5、N37g-3）', () => {
     const t = teaser('titou', '2027-01', '2027-01-18'), d = [t.lead, t.best, t.near].find((x) => x?.date === '2027-01-21')!;
     expect(d).toMatchObject({ late: '只有 15–19 点能用', hour: '15–17 点' });
     const say = rowSay({ day: d, tags: ['最近的好日子'] }, { month: '2027-01', today: '2027-01-18', weekend }, warnSay(d, { ev: 'titou' }));
-    expect(say).toBe('最近的好日子，但只有 15–19 点能用，15–17 点最好，还有\u00a03 天');
+    expect(say).toBe('最近的好日子，还有\u00a03 天，但只有 15–19 点能用，15–17 点最好');
     at('2027-01-18T10:00');
     expect(await clockAt('titou', '2027-01-21')).toBe('15–17 点');
     const cut = (await nextCut('2027-01-18'))!.say, [, mm, dd, h] = /^(\d+)月(\d+)日（周.） (.+)$/.exec(cut)!;
@@ -129,7 +129,7 @@ describe('第二轮', () => {
   }, 120000);
   it('出远门只有清早、晚上两段能用的：「5–7 点最好」后面说晚上也能走，不说「天亮再走」（r03h-5：二月七点才亮）', () => {
     const d = { date: '2027-02-05', tier: '上吉', late: '只有 5–7 点、19–21 点能用', hour: '5–7 点' } as TeaserDay, o: CardOpts = { month: '2027-02', today: '2027-01-14', weekend, ...cardBase('chuxing', '2027-01-14') };
-    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, o, warnSay(d, { ev: 'chuxing' }))).toBe('2月最好的一天，但只有 5–7 点、19–21 点能用，5–7 点最好，嫌天没亮的晚上走，还有\u00a022 天');
+    expect(rowSay({ day: d, tags: ['2月最好的一天'] }, o, warnSay(d, { ev: 'chuxing' }))).toBe('2月最好的一天，还有\u00a022 天，但只有 5–7 点、19–21 点能用，5–7 点最好，嫌天没亮的晚上走');
     expect(rowSay({ day: d, tags: ['2月最好的一天'] }, { ...o, must: false }, warnSay(d, { ev: 'banjia' }))).not.toMatch(/天没亮|天亮/);
   });
   it('会员：卡片那句、日详情等级旁那句都接上「15–17 点最好」（N09f-5）', async () => {

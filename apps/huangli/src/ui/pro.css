@@ -876,6 +876,7 @@ div.pro-warn li + li { margin-top: 4px; }
   .pro-print .print-sheet.ps-client .ps-qi ul { padding: 2mm 3mm; }
 }
 
+html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { font-size: var(--fs-lg); line-height: 1.35; } /* 名字很长的占四五行，大字时降一档（159-1） */
 /* 第三轮 4：只比整页多出一点的横排单（ProView 在看不见的框里照打印样式量过、收紧后会少一页才挂 ps-tight，见 printFit.ts）：
    收行距、格子和抬头落款的上下留白，字号不动、不切字。只在打印时生效，屏幕预览不变 */
 @media print {
@@ -898,4 +899,3 @@ div.pro-warn li + li { margin-top: 4px; }
   .pro-print .print-sheet.ps-check.ps-many.ps-tight, .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table td { line-height: 1.25; }
   .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table :is(th, td) { padding-block: .6mm; }
 }
-html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { font-size: var(--fs-lg); line-height: 1.35; } /* 名字很长的占四五行，大字时降一档（159-1） */
