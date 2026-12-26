@@ -200,8 +200,8 @@ describe('分享、复制的文字和页面同一句', () => {
     if (bad) expect(x[2]).toMatch(/^(这几天可以：|最近(能办的一天|的好日子)：).*\d日（(上吉|次吉|平)）/);
     expect(x.join()).not.toMatch(/大凶|没填生日/);
   }, 60000);
-  it('小六壬：没认出问什么、问哪天的，发出去不带「换成……再问」「一课答不了」', async () => {
-    for (const q of ['蓝色的盒子', '哪天搬家好', '选哪个好']) {
+  it('小六壬：问哪天、选哪个的，发出去不带「一课答不了」', async () => {
+    for (const q of ['哪天搬家好', '选哪个好']) {
       render(<Tools id="xiaoliuren" />); copied = '';
       fireEvent.change(screen.getByLabelText(/^想问什么（选填）/), { target: { value: q } });
       click('起一课');

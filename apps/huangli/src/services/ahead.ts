@@ -1,12 +1,13 @@
 // 今日页「接着看」推哪天：和点进去「选日子」那张卡同一份预告，不另算（D-0042 r14-2：只领证的只推上班日，推的那天没过之前不变）
-import type { EventId } from '../domain/almanacShared';
-import { gap, plus } from '../domain/familyDays';
+import { nowClock, type EventId } from '../domain/almanacShared';
+import { gap, occurrences, plus } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
 import { cardBase, cutBefore, nearBetter, type CardOpts } from '../domain/pickCard';
 import { fetchOften, fetchTeaser, type Teaser } from './api';
 import { springSkip } from '../domain/nearBest';
+import { readFamily } from './family';
 import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
 import { hitsZhi, noLittle } from './digest';
@@ -33,6 +34,8 @@ export function bedSpan(jia: Jia, today: string): BedSpan | undefined {
 }
 
 export { moveFrom, setWorkDays, WORK, workDays, workText } from './reno';
+/** 已经定了大事的那几天（面试、签约；理发这类小事不算）、记了「别的」日子的（店里满房），不荐出远门。 */
+export const busyDays = (today: string): string[] => [...openDates(today).filter((x) => x.event && x.event !== 'chuxing' && !LITTLE.has(x.event)).map((x) => x.date), ...readFamily().filter((x) => x.kind === 'other').map((x) => occurrences(x, today)[0].date)];
 /** 不当「最好」「最近」推的几天（天数照数，等级不动），首页、选日子同一份：除夕到初三让开（过年办的、丧事除外），婚床躲开冲新人的，装修躲开放假天（邻居在家）和冲家里人的（N24-5）。off：那天放不放假。 */
 export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off: (d: string) => boolean, bed?: BedSpan): string[] | undefined => {
   if (bed) return Object.keys(bed.hit);
@@ -46,7 +49,7 @@ export const skipDays = (e: EventId, from: string, jia: Jia, today: string, off:
     const big = LITTLE.has(e) ? [...openDates(today).flatMap((x) => [plus(x.date, -1), x.date]), ...Array.from({ length: 62 }, (_, i) => plus(from, i))].filter((d, i, all) => d >= from && all.indexOf(d) === i && noLittle(today, d, e)) : [];
     const hit = LITTLE.has(e) ? '' : hitsZhi(e, today); // 签约、出远门：冲「你」的那天，首页写着「大事另挑」（N24f-2）
     if (hit) big.push(...Array.from({ length: 400 }, (_, i) => plus(from, i)).filter((d) => dayGz(d)[1] === hit));
-    if (e === 'chuxing') big.unshift(...openDates(today).filter((x) => x.event && x.event !== e && x.date >= from).map((x) => x.date)); // 那天已经定了面试、签约，不荐出远门（32j-4）
+    if (e === 'chuxing') big.unshift(...busyDays(today).filter((d) => d >= from)); // 那天已经定了面试、签约，不荐出远门（32j-4）
     if (ding && ding >= from) big.push(...Array.from({ length: 58 }, (_, i) => plus(from, i)).filter((d) => d <= ding));
     return big.length ? [...new Set([...(spring ?? []), ...big])] : spring;
   }
@@ -71,16 +74,16 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const { couple, zhu } = pickDefaults(e, jia, today);
   if (e === 'jiaqu' && !couple) return null;
   if (LITTLE.has(e)) await sangReady(today);
-  const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, from = bed?.from ?? from0;
+  const bed = e === 'anchuang' ? bedSpan(jia, today) : undefined, clock = nowClock(), far = e === 'chuxing' && from0 > plus(today, 2) ? from0 : '' /* 看以后某一天的：接口只收从今天算起的，早的当跳过（32k-1） */, from = far ? today : bed?.from ?? (from0 === today && clock.day === today && clock.h >= 20 ? plus(today, 1) : from0) /* 晚上 8 点起不算今天，和选日子同一条 */;
   // 有先后的一串事：开业定了的，装修推在开业以前（34j-1，和选日子页同一处）
-  const { lo, hi } = orderOf(e, certAhead(e) ? '领证' : saidOf(e), '', today), to = bed?.to ?? hi?.to, start = lo && lo.from > from && (!to || lo.from <= to) ? lo.from : '';
+  const { lo, hi } = orderOf(e, certAhead(e) ? '领证' : saidOf(e), '', today), to = bed?.to ?? hi?.to, start = lo && lo.from > from && (!to || lo.from <= to) ? lo.from : far;
   if (to && to < from) return null;
   const work = WORK_FIRST.has(e) || e === 'kaoshi'; // 能自己约的面试、科目考试都在上班日（r30b-1：推了个周日）
   const place = holidayDefault() || 'x', month = (start || from).slice(0, 7);
   const preg = expecting(jia, `${month}-01`) && ['anchuang', 'anzao', 'banjia'].includes(e); // 同选日子页
   const { isOfficeDay, publishedHoliday } = await import('../domain/holidayTables');
   const hol = (d: string) => publishedHoliday(d, holidayDefault() || 'cn');
-  const skip0 = withPals(skipDays(e, from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed), e, from, jia);
+  const skip0 = withPals(skipDays(e, far || from, jia, today, (d) => !!hol(d) && !hol(d)!.work, bed), e, from, jia);
   const skip = start ? [...Array.from({ length: Number(start.slice(8)) - 1 }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`), ...(skip0 ?? [])].slice(0, 62) : skip0;
   const get = (scope: 'now' | 'year') => ask(month, e, from, couple, zhu, preg, preg ? jiaDue(jia) : undefined, scope, certAhead(e) ? place : undefined, work ? place : undefined, skip, to).then((t) => (start ? cutBefore(t, start) : t));
   let t: Teaser = await get('now');

@@ -22,7 +22,7 @@ describe('古书里的××', () => {
     at('2026-12-24');
     const c = one(k), li = [...c.querySelectorAll('.jie-list li')];
     fireEvent.click(c.querySelector('.jie-acts .is-main')!); await tick();
-    expect(copied).toBe([k, words(c.querySelector('.pro-intro')), ...li.map((x) => words(x.querySelector('blockquote')) + words(x.querySelector('a')).replace(' ›', ''))].join('\n'));
+    for (const x of li) expect(copied).toContain(`${words(x.querySelector('blockquote'))}——${words(x.querySelector('a')).replace(' ›', '')}`);
     expect(copied).toBe(jieText(k, '2026-12-24'));
     expect(words(c.querySelector('h1'))).toBe(`古书里的${k}`);
     expect(words(c)).not.toMatch(/会员|免费|B\d{3}|整理|校勘|底本/); // 免费的人也看全，不放编号和校勘的话
@@ -46,8 +46,9 @@ describe('古书里的××', () => {
     for (const k of ['七夕', '小年', '端午']) {
       const c = one(k); await tick(20);
       fireEvent.click(c.querySelector('.is-main')!); await tick();
-      expect(words(c.querySelector('blockquote'))).toBe(toFan(quoted(JIE[k][0], true)));
-      expect(copied.split('\n').slice(2)).toEqual([...c.querySelectorAll('.jie-list li')].map((x) => words(x.querySelector('blockquote')) + words(x.querySelector('a')).replace(' ›', '')));
+      const all = [...c.querySelectorAll('.jie-list li')], says = all.map((x) => words(x.querySelector('blockquote')));
+      expect([...says].sort()).toEqual(JIE[k].map((q) => toFan(quoted(q, true))).sort()); // 次序照成书先后（r28k）
+      for (const x of all) expect(copied).toContain(`${words(x.querySelector('blockquote'))}——${words(x.querySelector('a')).replace(' ›', '')}`);
       cleanup();
     }
   });
@@ -77,7 +78,7 @@ describe('真页面', () => {
     expect([a.getAttribute('href'), words(a)]).toEqual([jieHash('腊八'), `今天翻到这一页腊八还有 3 天 ›${quoted(JIE.腊八[0])}《玉匣记》`]);
     expect((await see('#/dianji/search?q=小年', { tag: '40-12' })).el.querySelector('.dj-continue')?.getAttribute('href')).toBe(jieHash('小年'));
     const page = (await see(jieHash('寒食'), { tag: '40-12' })).el, src = page.querySelector<HTMLAnchorElement>('.jie-list a')!;
-    expect(words(src)).toBe(`${srcOf(JIE.清明[0])} ›`);
+    expect(JIE.清明.map((q) => `${srcOf(q)} ›`)).toContain(words(src));
     const book = (await see(src.getAttribute('href')!, { tag: '40-12' })).el;
     expect(book.querySelector('.dj-hit mark')?.textContent).toBeTruthy();
   }, 120_000);

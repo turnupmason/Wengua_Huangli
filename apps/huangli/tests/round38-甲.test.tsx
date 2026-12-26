@@ -157,7 +157,7 @@ describe('常跑车的（N12f-8、N12-I、N12-J、N12g-5 复查）', () => {
     at('2027-01-20T10:00'); // 周三，不是出车日
     const { el } = await see('#/wode', { jia: me('1997-08-14'), ls: { 'huangli.drive.v1': CAR }, tag: 'old' });
     const card = [...el.querySelectorAll('.remind-card')].find((s) => s.querySelector('h2')?.textContent === '办过的事');
-    expect(Z(card?.textContent).replace(/\s/g, '')).toContain('出车从1月20日周三记起，跑完一趟记一趟');
+    expect(Z(card?.textContent).replace(/\s/g, '')).toContain('出车从1月20日（周三）记起，跑完一趟记一趟');
     expect(Z(card?.textContent)).not.toMatch(/0 ?趟/);
     expect(card?.querySelector('a')?.getAttribute('href')).toBe('#/tixing?to=drive');
     expect(readDrive().from).toBe('2027-01-20'); // 起点补上了，往后数得出

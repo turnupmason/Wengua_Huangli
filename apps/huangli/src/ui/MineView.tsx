@@ -19,14 +19,14 @@ import { giftsOn } from '../services/gifts';
 import { useShuns } from '../services/shun';
 import { weekFrom } from '../services/week';
 import { myDigest } from '../services/digest';
-import { answerOf, DEBT, debtsOf, doneDates, dropHold, fixDay, heldDates, lentOn, nextDays, oweSay, owing, paid, scoreDay, setAnswer, settle, useOpen, waiting, whatSay, type LineItem } from '../services/homeLine';
+import { answerOf, DEBT, debtsOf, doneDates, dropHold, fixDay, heldDates, lentOn, nextDays, outOf, oweSay, owing, paid, scoreDay, setAnswer, settle, useOpen, waiting, whatSay, type LineItem } from '../services/homeLine';
 import { driveDay, driveRuns, putDrive, useDrive } from '../services/drive';
 import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, shopRows } from '../services/homePlan';
 import { renoNow } from '../services/reno';
 import { shopPlan, type ShopPlan } from '../services/ahead';
 import { useRemote } from './common';
-import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
+import { dueSay, homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
 import { jiaNames, familyGz, jiaReady, useJia, type Jia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { hasMine } from '../services/keep';
@@ -91,7 +91,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
   const firm = mine.slice(0, all ? undefined : Math.max(0, 3 - shops.length)), kept = held.slice(0, all ? undefined : Math.max(0, 3 - shops.length - mine.length));
   const rest = `${n + follows > 3 || follows ? `看全部 ${n + follows} 件` : '去掉哪一件'}`;
   const [sure, setSure] = useState(''); // 每月都记的，去掉前问一声（N38f-2）
-  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && <CalendarButton label={calIn(x) ? '已放进，再放一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
+  const acts = (x: Coming) => <span className="mine-acts">{x.event && (x.date > today /* 还没到的先给「换一天」；提前办完的，点进那天有「已经办完了」（D-0047 第 158 条） */ ? <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}，换一天`} onClick={() => { location.hash = `#/pick?e=${x.event}&m=${x.date.slice(0, 7)}&huan=${x.date}`; }}>换一天</button> : <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}已经${finWord(x.name)}`} onClick={() => setFin(x)}>{finWord(x.name)}</button>)}{!x.event && !x.sang && memoDone(x.name) && daysTo(x.date, today) <= Math.min(30, memoOf(x)?.at[0] ?? 0) && <button type="button" aria-label={`${x.name}${dayOf(x.date, today)}${memoDone(x.name)}`} onClick={() => setAnswer(x, 'seen')}>{memoDone(x.name)}</button>}{!x.event && !x.sang && !hasNativeBridge() && outOf(x, today) !== '出了' && <CalendarButton label={calIn(x) ? '已放进，再放一次' /* r04f-10；每月都记的放过一回就算（N01g-2） */ : '放进手机日历'} name={x.name} days={() => [memoIcs(x)]} />}{sure === x.key ? <><button type="button" aria-label={`去掉每月的${x.name}`} onClick={() => { setSure(''); x.drop(); }}>以后每月都不记了</button><button type="button" onClick={() => setSure('')}>留着</button></> : all && <button type="button" className="is-drop" aria-label={dropLabel(x.name, x.date, today)} onClick={x.every ? () => setSure(x.key) : x.drop}>去掉</button>}</span>;
   const [jia] = useJia(), bad = useBadPicks();
   const asks = CALENDAR_ONLY ? [] : readAsks(); // App 首版没有小六壬、解梦
   const dreams = CALENDAR_ONLY ? [] : readDreams();
@@ -128,7 +128,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
             </li>
           ))}{firm.map((x) => (
             <li key={x.key} className={x.sang ? 'is-sang' : undefined}>
-              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yearOf(x.date, today)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : leftDays(x.date, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small>{tidy(badSay(bad.get(`${x.event}|${x.date}`)!, jia.single && !jia.kids?.length))}</small>}</a>
+              <a href={x.hash}><b>{tidyUser(x.name)}</b><small><Nw>{`${yearOf(x.date, today)}${rowDate(x.date)}，`}</Nw>{tidy(`${x.event === 'kaoshi' && x.date === today && nowClock().h >= 18 ? '考完了' /* N07d-2 */ : dueSay(x, today)}${x.every ? '，每月都记' : ''}`)}</small>{bad.has(`${x.event}|${x.date}`) && <small>{tidy(badSay(bad.get(`${x.event}|${x.date}`)!, jia.single && !jia.kids?.length))}</small>}</a>
               {acts(x)}
             </li>
           ))}{/* 先放着的那天也列出来，不然以为没存上（r14-I） */}

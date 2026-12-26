@@ -12,7 +12,7 @@ import { zhiOf } from './family';
 import { chongSay, dayHours, familyAll, followRows, homeAll, hourSay, hourTaken, isZhousui, loadYan, myFests, sangHours, yanBad } from './homePlan';
 import { readRemind } from './remindStore';
 import { fanTaisui, taisuiLight, yearGz, type Jia } from './jia';
-import { openDates } from './homeLine';
+import { openDates, outOf } from './homeLine';
 
 export interface YearRow { date: string; title: string; kind: 'home' | 'fest' | 'pick'; sang?: boolean; /** 拜的神：哪天是公开的，免费也写几号（N15f-2） */ god?: true; lunar?: string; /** 哪天过、习俗、冲谁，一句一条 */ says: string[]; /** 这天几点好（定好的日子、有事要挑钟点的节） */ hour?: string }
 export interface YearMonth { ym: string; rows: YearRow[] }
@@ -69,3 +69,5 @@ export async function yearHours(today: string, j: Jia): Promise<{ hours: Record<
 export const rowDate = (d: string) => `${mdOf(d)}（${weekOf(d)}）`;
 export const monthName = (ym: string, today = nowClock().day) => `${ym.slice(0, 4) === today.slice(0, 4) ? '' : `${ym.slice(0, 4)}年`}${Number(ym.slice(5))}月`;
 export const leftDays = (d: string, today: string) => { const n = gap(d, today); return n < 0 ? '已经过了' : !n ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
+/** 结果当天答过「出了」的，「我的」、提醒里也写出了，不再写「就是今天」（32k-6）。 */
+export const dueSay = (x: { name: string; date: string }, today: string) => (outOf(x, today) === '出了' ? '已经出了' : leftDays(x.date, today));

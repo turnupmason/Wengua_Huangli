@@ -62,7 +62,7 @@ import { KID_SPAN } from '../domain/rank';
 import { FOR_WHO, forName, KID_EVENTS, keepSaid, pickDefaults, saidOf } from '../services/pickArgs';
 import type { Talk } from '../domain/talk';
 import { nianOf } from '../domain/talk';
-import { aheadDay, certAhead, moveFrom, WHICH_DAY, workDays, workText } from '../services/ahead';
+import { aheadDay, busyDays, certAhead, moveFrom, WHICH_DAY, workDays, workText } from '../services/ahead';
 import { DRAFT_KEY, JiaCard, SetSwitch } from './JiaCard';
 
 const cnDay = (date: string, noYear = false) => {
@@ -419,11 +419,11 @@ function useOwnHour(date: string, clock: ReturnType<typeof nowClock>): string {
   usePicked();
   const xs = openDates(date).filter((v) => v.date === date && v.event);
   const got = useRemote(xs.length ? `ownhour:${xs.map((x) => x.key).join()}` : null, async () => {
-    const { hourSay } = await import('../services/homePlan');
-    for (const x of xs) { const say = await hourSay(x); if (say && !say.startsWith('今天的好时辰已经过了') /* 日子定在今天，多半办完了，不叫人晚上再去 */) return `${isSecret(x.name, x.event) ? HUSH : x.name}${say}`; }
+    const { hourAll } = await import('../services/homePlan');
+    for (const x of xs) { const say = await hourAll(x); if (say && !say.startsWith('今天的好时辰已经过了') /* 日子定在今天，多半办完了，不叫人晚上再去 */) return `${isSecret(x.name, x.event) ? HUSH : x.name}${say}`; }
     return '';
   }).data ?? '';
-  const ends = [...got.matchAll(/–(\d+)(?= ?点|、)/g)].map((m) => Number(m[1]));
+  const ends = [...got.replace(/，避开[^；]*/, '').matchAll(/–(\d+)(?= ?点|、)/g)].map((m) => Number(m[1]));
   return ends.length && (date !== clock.day || Math.max(...ends) > clock.h) ? got : '';
 }
 /**
@@ -942,10 +942,12 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
   const gone = leftSay(g);
   const okRow = ok.length > 0 && <div><dt>也可以</dt><dd>{tidy([showHours(ok), away(ok)])}</dd></div>;
   const tripSay = useRemote(at ? `go:${date}|${at}|${JSON.stringify(jia)}` : null, () => import('../services/homePlan').then((m) => m.tripHour(date, at!))).data;
+  // 定了还没填几点走的：挑几点也说，和定日卡同一个（32k-3）
+  const pickSay = useRemote(at === '' ? `gopick:${date}|${JSON.stringify(jia)}` : null, () => import('../services/homePlan').then((m) => m.hourSay({ event: 'chuxing', name: '出远门', date }))).data, pickAt = /^钟点挑.时（(\d+–\d+ 点)/.exec(pickSay ?? '')?.[1];
   const farSay = () => {
     if (!z) return '';
     // 常跑车的、今天定了出远门的：和首句、「今天对你」同一个说法，不再劝别走（F1）
-    if (at !== undefined) return tripSay ? `${tripSay}。` : `定了的${roadSay(g.v)}。`;
+    if (at !== undefined) return tripSay ? `${tripSay}。` : `定了的${pickAt ? `照常走，挑 ${pickAt}${g.v ? `，避开 ${g.v}` : ''}` : roadSay(g.v)}。`;
     // 交节以后能用的那个时辰本身要避开出门的、夜里的，不拿来当「非走不可」的出路（N12-5：叫人 22:10 上路）
     const later = g.after && !farHour(g.after) && isDayHour(g.after.zhi) ? `${jieAfterLabel(g.after)}能用` : '';
     if (everyDrive(drive)) return avoidRow(goodHours(z.hours, offZhi).v, isToday ? clock.h : undefined); // 天天说跑长途避开几点的：和首句、提醒同一句（r03h-1）
@@ -1030,6 +1032,7 @@ const DATED: Partial<Record<EventId, string>> = { kaoshi: '照常考', qiuyi: '�
  * （第十一轮 r04-4、r16-3：只找三周，写「近期没有」，点进去却是 1 月 15 日次吉，差一天结论就反）。
  * at：undefined 还在取，null 半年内没有。from：从第几天看起。week：只看这八天，不往后找。
  */
+const aheadKey = (today: string, from: string, e: EventId, jia: Jia) => `ahead:${today}:${from}:${e}:${certAhead(e)}:${JSON.stringify(jia)}${e === 'chuxing' ? `:${busyDays(today)}:${nowClock().h >= 20}` : ''}`;
 export function useSoon(date: string, ids: EventId[], from = 1, week = false): { at: (id: EventId) => Near | null | undefined; failed: boolean; /** 没推的那个除夕，出远门、理发、签约也是好日子的 */ eve?: { d: string; ids: EventId[] } } {
   const [jia] = useJia();
   const today = ymd(new Date()), now = nowClock();
@@ -1058,14 +1061,17 @@ export function useSoon(date: string, ids: EventId[], from = 1, week = false): {
   // 搬家和「接着看」、选日子那张卡同一天：同一份预告（services/ahead.ts），取不到才用上面找的
   // 看明天、后天那页也照这一处，不然隔一晚「最近的一天」就换了（L02f-1）
   const mv = date >= today && ids.includes('banjia'), start = [moveFrom(today), date].sort()[1];
-  const card = useRemote(mv ? `ahead:${today}:${start}:banjia:false:${JSON.stringify(jia)}` : null, () => aheadDay(today, 'banjia', jia, start));
+  const card = useRemote(mv ? aheadKey(today, start, 'banjia', jia) : null, () => aheadDay(today, 'banjia', jia, start));
   // 签约要对方上班的，也照那张卡：原来小格写周六、卡上写周一（34d-1）
   const qy = date >= today && ids.includes('qiyue');
-  const deal = useRemote(qy ? `ahead:${today}:${date}:qiyue:false:${JSON.stringify(jia)}` : null, () => aheadDay(today, 'qiyue', jia, date));
+  const deal = useRemote(qy ? aheadKey(today, date, 'qiyue', jia) : null, () => aheadDay(today, 'qiyue', jia, date));
   // 装修让开放假和冲家里人的，也照那张卡（N24g-4：首页写 1月1日，点进去最近 1月14日）
   const zx = date >= today && ids.includes('zhuangxiu');
-  const reno = useRemote(zx ? `ahead:${today}:${date}:zhuangxiu:false:${JSON.stringify(jia)}` : null, () => aheadDay(today, 'zhuangxiu', jia, date));
-  const cardOf = (id: EventId) => (id === 'banjia' && mv ? card : id === 'qiyue' && qy ? deal : id === 'zhuangxiu' && zx ? reno : undefined);
+  const reno = useRemote(zx ? aheadKey(today, date, 'zhuangxiu', jia) : null, () => aheadDay(today, 'zhuangxiu', jia, date));
+  // 出远门跳过已经定了面试、签约的那天，能走的取最早，也照那张卡（32k-1：小格 5日、下面 23日、点进去又一天）
+  const cx = date >= today && ids.includes('chuxing');
+  const trip = useRemote(cx ? aheadKey(today, date, 'chuxing', jia) : null, () => aheadDay(today, 'chuxing', jia, date).then((x) => (x?.best?.after ? { d: x.best.d, t: x.best.t } /* 除夕那天下面另有一句 */ : x)));
+  const cardOf = (id: EventId) => (id === 'chuxing' && cx ? trip : id === 'banjia' && mv ? card : id === 'qiyue' && qy ? deal : id === 'zhuangxiu' && zx ? reno : undefined);
   return { at: (id) => { const c = cardOf(id); return c?.data && (id === 'banjia' || !yearEnd(id, c.data.d)) /* 这个月只剩除夕的，不推除夕签合同 */ ? c.data : c?.loading && !c.data ? undefined : !a.ok ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined); }, failed: !!far.error, eve: ((k) => { // 除夕就在这八天里的（32i-3：二月四日只说十四日，第二天就是上吉）
     const near = k === undefined || k < from ? [] : ids.filter((id) => eveOk(id, a.ok!.days[k].date, a.tierOn(id, k)));
     return near.length ? { d: a.ok!.days[k!].date, ids: near } : far.data?.key === key ? far.data!.eve : undefined;
@@ -1154,7 +1160,7 @@ function Ahead({ today, say, up, onDay, onPick, children }: { today: string; say
   const zx = on === 'banjia' ? moveFrom(today) : '';
   const start = kid && /^\d{4}-\d{2}-\d{2}$/.test(kid) ? [on === 'bairi' ? addDays(kid, 99) : manyueDay(kid), today].sort()[1] : zx > today ? zx : today;
   // 推哪天和点进去那张卡同一份预告（services/ahead.ts，P 组 r14-2）
-  const s = useRemote(go && on ? `ahead:${today}:${start}:${on}:${certAhead(on)}:${JSON.stringify(jia)}` : null, () => aheadDay(today, on!, jia, start)).data;
+  const s = useRemote(go && on ? aheadKey(today, start, on, jia) : null, () => aheadDay(today, on!, jia, start)).data;
   const hid = !!on && isSecret(labelOf(on), on), name = on && (hid ? '上次那件' /* 求子、看病不写在首页上（N23g-1） */ : certAhead(on) ? '领证' : short(on));
   // 大事翻到哪个月就接着看哪个月（N25f-5：看的是十月的婚期，它推八天后结婚）；搜拜太岁带到二月的，不推立春前的（r24i-6）
   const mth = on && ['jiaqu', 'dinghun', 'banjia', 'kaiye', 'zhuangxiu', 'qifu'].includes(on) && lastMonth() > today.slice(0, 7) ? lastMonth() : '';

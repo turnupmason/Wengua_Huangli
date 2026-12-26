@@ -1,13 +1,13 @@
 /** 打完电话记一行，下次从日历点回来先看得到上回说了什么（r08j）。只存这台设备；开了开关的才写进自己手机日历的备注（32j-3：两回电话隔得久，网页里存的早清掉了）。 */
 import { useState } from 'react';
-import { CALL_IN, CALL_NOTE } from '../services/homePlan';
+import { callBack, CALL_IN, CALL_NOTE } from '../services/homePlan';
 import { putAsk, readAsk } from '../services/homeLine';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { tidy, tidyUser } from './tidy';
 
 /** put：旁边就有「放进手机日历」的才给，true 是这回那条已经放进去了；没给的只在开着时露出开关，好关掉 */
 export function CallNote({ put }: { put?: boolean }) {
-  const [last, setLast] = useState(() => { try { return localStorage.getItem(CALL_NOTE) ?? ''; } catch { return ''; } }), [v, setV] = useState(''), [err, setErr] = useState(false);
+  const [last, setLast] = useState(() => { callBack(location.hash); try { return localStorage.getItem(CALL_NOTE) ?? ''; } catch { return ''; } }), [v, setV] = useState(''), [err, setErr] = useState(false);
   const [cal, setCal] = useState(() => !hasNativeBridge() && readAsk()[CALL_IN] === '1');
   const keep = (x: string) => { setV(x); const to = x.trim() ? x : last; try { if (to) localStorage.setItem(CALL_NOTE, to); else localStorage.removeItem(CALL_NOTE); setErr(false); } catch { setErr(true); } };
   return (

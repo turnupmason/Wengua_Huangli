@@ -224,10 +224,24 @@ export const srcOf = ([shu, at]: Quote) => `《${SHU[shu][1]}·${at}》`;
 /** 屏上、日历、复制的都是这一句：外面套「」，里头的引号换『』。fan 给繁体原文，不给就是简体读法。 */
 export const quoted = ([, , yuan]: Quote, fan = false) => `「${(fan ? yuan : toJian(yuan)).replace(/「/g, '『').replace(/」/g, '』')}」`;
 export const jieHash = (k: string) => `#/dianji/jie?k=${encodeURIComponent(k)}`;
+const YI = ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '小寒', '大寒'];
+/** 原书写的是整个月、整个季节，没点名这个节气的，照实说一句（r28k-5）。冬至那条原书就写在冬至日下面，不用说。 */
+export const notNamed = (k: string, [shu, at, yuan]: Quote): string => (!YI.includes(k) || toJian(yuan).includes(k) ? '' : shu === '月令' ? `原书写的是${at}，没单说${k}` : shu === '素问' ? `原书写的是整个${{ 春: '春天', 夏: '夏天', 秋: '秋天', 冬: '冬天' }[toJian(yuan)[0]]}，没单说${k}` : '');
+/** 成书先后（年代照 ERA）。《玉匣记》传为东晋、历代增补，《鳌头》只知明代：定不下来，不排。 */
+const AGE = ['B051', 'B020', 'B031', 'B055', 'B079', 'B053', 'B102', 'B008', 'B007', 'B078'];
+/** 这个节的几条，从早到晚；年代定不下来的另放一堆。页面、抄走的字同一个次序（r28k-3）。 */
+export function byAge(k: string): { dated: Quote[]; loose: Quote[] } {
+  const n = (q: Quote) => AGE.indexOf(SHU[q[0]][0]);
+  return { dated: JIE[k].filter((q) => n(q) >= 0).sort((a, b) => n(a) - n(b)), loose: JIE[k].filter((q) => n(q) < 0) };
+}
+export const LOOSE = '成书年代定不下来的';
+const han = (s: string) => toJian(s).replace(/[^\p{Script=Han}]/gu, '');
+/** 这段字里引着这部书的哪几句原话（逐字对过的那些）。 */
+export const yuanIn = (id: string, text: string): Quote[] => { const t = han(text); return Object.values(JIE).flat().filter((q) => SHU[q[0]][0] === id && q[2].split('……').every((p) => t.includes(han(p)))); };
 /** 落到书里那一行：会员去原书那一篇，免费的去讲解篇。读书页（DianjiView lineOf）照先后找：先连标点的一长段，原书分条写、对不上的再找其中一小段；繁简都给，换了简体也标得黄。 */
 export function quoteHref([shu, , yuan]: Quote, member: boolean): string {
-  const [id, , doc] = SHU[shu], seg = yuan.split('……').find((x) => x.length > 4)!, parts = seg.split(/[^\p{Script=Han}]+/u);
-  const w = [seg.slice(0, 12), parts.find((x) => x.length > 3) ?? parts.reduce((a, b) => (b.length > a.length ? b : a))];
+  const [id, , doc] = SHU[shu], segs = yuan.split('……').filter((x) => x.length > 4), seg = segs[0], parts = seg.split(/[^\p{Script=Han}]+/u);
+  const w = [...segs /* 整句标黄，不只标头几个字（r28k-8） */, seg.slice(0, 12), parts.find((x) => x.length > 3) ?? parts.reduce((a, b) => (b.length > a.length ? b : a))];
   return `#/dianji/book?b=${id}&d=${encodeURIComponent((member && doc) || `dianji/${id}.md`)}&h=${encodeURIComponent([...new Set(w.flatMap((x) => [x, toJian(x)]))].join(' '))}`;
 }
 
@@ -287,6 +301,9 @@ export function jieWhen(k: string, today: string): string {
   return `${d.slice(0, 4)}年${mdOf(d)}（${weekOf(d)}），农历${l.getMonthInChinese()}月${l.getDayInChinese()}${k === '小年' ? '；南方多在第二天，腊月廿四' : ''}`;
 }
 /** 「全部抄走」：节名、日子、每句原话带出处，和屏上一字不差。 */
-export const jieText = (k: string, today: string, fan = false) => [k, jieWhen(k, today), ...JIE[k].map((q) => quoted(q, fan) + srcOf(q))].join('\n');
+export const jieText = (k: string, today: string, fan = false) => {
+  const { dated, loose } = byAge(k), line = (q: Quote) => `${quoted(q, fan)}——${srcOf(q)}，${ERA[SHU[q[0]][0]]}${((x) => x && `（${x}）`)(notNamed(k, q))}`;
+  return [k, jieWhen(k, today), ...dated.map(line), ...(dated.length && loose.length ? [`${LOOSE}：`] : []), ...loose.map(line)].join('\n');
+};
 /** 手机日历的备注：原话带出处、白话、一屏看全的网址（base 带结尾的「/」）。 */
-export const jieNote = (k: string, base: string, fan = false) => `${quoted(JIE[k][0], fan)}${srcOf(JIE[k][0])}\n${JIE[k][0][3]}\n古书里的${k}：${base}${jieHash(k)}`;
+export const jieNote = (k: string, base: string, fan = false) => `${quoted(JIE[k][0], fan)}${srcOf(JIE[k][0])}\n${JIE[k][0][3]}${((x) => x && `${x}。`)(notNamed(k, JIE[k][0]))}\n古书里的${k}：${base}${jieHash(k)}`;

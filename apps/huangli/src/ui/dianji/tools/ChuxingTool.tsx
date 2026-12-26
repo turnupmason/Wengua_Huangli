@@ -11,7 +11,7 @@ import { ZHI, dayGz } from '../../../domain/ganzhi';
 import { Answer, More, Tag, Todo, type Tone } from '../answer';
 import './Chuxing.css';
 import { Bad, BadTime, Form, Live, ShareBar, Spend, ZHI_HOUR, nowParts, okTime, split, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, useRun } from '../toolKit';
-import { useNetOnce } from '../../shell';
+import { useNetOnce, useRemote } from '../../shell';
 import { noHourSay, roadHour, roadSay } from '../../../domain/eventSay';
 import { useOften } from '../../useOften';
 import { cnDate, late } from '../toolBase';
@@ -27,7 +27,7 @@ import { hoursFor } from '../../../services/hours';
 import { DateBox } from '../../DateBox';
 
 // 时辰、过年前后这些说法也是出结果才用：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
-const hrs = late(() => Promise.all([import('../../../domain/nearBest'), import('../../../domain/goodHours'), import('../../../domain/hourSay')]).then(([a, b, c]) => ({ ...a, ...b, ...c })));
+const hrs = late(() => Promise.all([import('../../../domain/nearBest'), import('../../../domain/goodHours'), import('../../../domain/hourSay'), import('../../../services/ahead') /* 带历法库，出结果再下 */]).then(([a, b, c, { aheadDay, busyDays }]) => ({ ...a, ...b, ...c, aheadDay, busyDays })));
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
 const calc = late(() => import('../../../domain/chuxing'));
@@ -116,18 +116,19 @@ export default function ChuxingTool() {
   const next1 = useOften(more ? addDay(ran.date, 1) : '', more ? ['chuxing'] : []);
   const next2 = useOften(more ? addDay(ran.date, 9) : '', more ? ['chuxing'] : []);
   // 除夕到初三、冲「你」的那天不叫人改过去：和选日子、首页推的同一天（D-0047 第 130 条）
-  const hit = hitsZhi('chuxing', now.date), skip = (d: string) => hrs.now!.yearEnd('', d) || dayGz(d)[1] === hit;
-  const [after1, afterN] = ((): [string, number] => {
-    // 半个月里没有吉的，凶日先改到「平」的那天
-    for (const re of [/吉/, ...(tier && /凶/.test(tier.tier) ? [/平/] : [])]) for (let k = 0; more && k < 16; k++) { const t = (k < 8 ? next1 : next2).tierOn('chuxing', k % 8); if (t && (!t.none || t.tier === '平') /* 出远门的「平」没有好钟点也照常走（D-0045、32j-5） */ && !skip(addDay(ran.date, k + 1)) && re.test(t.tier)) return [`${md(addDay(ran.date, k + 1))}（${t.tier}）`, k + 1]; }
-    return ['', 99];
-  })();
+  const hit = hitsZhi('chuxing', now.date), busy = more ? hrs.now!.busyDays(now.date) : [] /* 已经定了面试、签约的那天也不叫人改过去（32k-1） */, skip = (d: string) => hrs.now!.yearEnd('', d) || dayGz(d)[1] === hit || busy.includes(d);
+  // 往后哪天：和首页小格、选日子那张卡同一处（32k-1）；凶日给最近能走的，「平」的只给好日子
+  const aheadR = useRemote(more ? `tripahead:${ran.date}:${busy}:${JSON.stringify(jia)}` : null, () => hrs.now!.aheadDay(now.date, 'chuxing', jia, addDay(ran!.date, 1))).data;
+  const x0 = aheadR?.best?.after ? aheadR.best : aheadR, x1 = x0 && !/吉/.test(x0.t) && !/凶/.test(tier?.tier ?? '') ? aheadR?.best : x0, n1 = x1 ? (Date.parse(x1.d) - Date.parse(ran!.date)) / 864e5 : 99;
+  const [after1, afterN]: [string, number] = more && x1 && (n1 <= 16 || /凶/.test(tier!.tier)) /* 「平」的照常走，太远的好日子不提 */ ? [`${md(x1.d)}（${x1.t}）`, n1] : ['', 99];
   // 赶着走的，前面最近的一天也给（r22-A）
   const back0 = ran ? [addDay(ran.date, -8), now.date].sort()[1] /* 离今天不到 8 天的，从今天找起 */ : '', canBack = more && !!ran && back0 < ran.date, back = useOften(canBack ? back0 : '', canBack ? ['chuxing'] : []);
   const [before1, beforeN] = ((): [string, number] => { for (const re of [/吉/, ...(tier && /凶/.test(tier.tier) ? [/平/] : [])] /* 凶日前一天是「平」的也给（32d-6） */) for (let k = 7; canBack && k >= 0; k--) { const t = back.tierOn('chuxing', k); if (t && addDay(back0, k) < ran!.date && (!t.none || t.tier === '平') && re.test(t.tier) && !skip(addDay(back0, k))) return [`${md(addDay(back0, k))}（${t.tier}）`, (Date.parse(ran!.date) - Date.parse(addDay(back0, k))) / 864e5]; } return ['', 99]; })();
   // 凶日大字只叫人改到一天（吉的在先，同样的挑近的那边），另一天放下一行
   const two = !!before1 && !!after1, up = (s: string) => /吉/.test(s), front = two && (up(before1) === up(after1) ? beforeN <= afterN /* 一样好的给近的那天（32j-5） */ : up(before1));
   const better = front ? '' : after1, before = two && !front ? '' : before1, other = two ? (front ? after1 : before1) : '';
+  // 叫人改到的是「平」的，半个月里还有好日子的也说（和首页「最近……更好的……」同一对，32k-1）
+  const good1 = better && x1 && /平/.test(x1.t) && aheadR?.best && !aheadR.best.after && (Date.parse(aheadR.best.d) - Date.parse(ran!.date)) / 864e5 <= 16 ? `更好的是${md(aheadR.best.d)}（${aheadR.best.t}）。` : '';
   // 除夕本身能走的，单说一句：赶着回家的走那天，和选日子同一句（r22b-1）
   const eve = (() => { for (let k = 0; more && k < 16; k++) { const d = addDay(ran.date, k + 1), t = (k < 8 ? next1 : next2).tierOn('chuxing', k % 8); if (t && !t.none && /吉/.test(t.tier) && hrs.now!.yearEnd('', d) && !hrs.now!.yearEnd('', addDay(d, -1))) return dayGz(d)[1] === hit ? '' : md(d); /* 除夕正好冲你的不说「也是好日子」 */ } return ''; })();
   // 几点出门：和定好日子那张卡、前一晚的提醒同一句（homePlan bestHour），避开几点和今日页时辰盘「长途避」同一份（goodHours v），这里不另挑（r07-N1、r08-N1）
@@ -213,7 +214,7 @@ export default function ChuxingTool() {
                 tone={!tier || (v === '不宜' && trips.includes(res.date)) ? 'ping' : TONE[v]}
                 head={v === '不宜' && tier && trips.includes(res.date) ? `${dayOfYear(res.date)}：定了的，照常去` : !tier ? `${dayOfYear(res.date)}：${off ? '出行的结论没取到' : '正在看这天出行的等级…'}` : `${dayOfYear(res.date)}：出行${tier.tier}${v === '不宜' ? past ? '' : better || before ? `，能改就改到${[before, better].filter(Boolean).join('或')}` : '，还没定的另挑一天' /* 第十一轮 p04-N4、r32-6：「大凶」和「照常去也行」不塞进一句；定了的怎么办放下一行 */ : tier?.none ? `，${noHourSay('chuxing', hlOk ? hl.v : undefined)}` /* 出行没有吉时也照常走：和选日子这天同一句 */ : v === '宜' ? '，适合出门' : `，${goodSay(tier?.tier ?? '平', '', 'chuxing')}` /* 好时辰少的，钟点写在下一行「几点出发好」，大字不写「只有 9–11 点能用」——和「照常出门就好」打架 */ /* r07-4、D-0040：「平」和选日子、今日同一个词，全站一种说法 */}`}
                 say={off ? <>{tidyWords('网络可能断了或太慢，连上网后这里显示「选日子」里「出行」这一天的结论。方向和老书的说法不用联网，下面照列，仅供参考。')}<button type="button" className="dj-inline" onClick={() => { often.retry(); setAgain((n) => n + 1); }}>重试</button></> : !tier ? undefined : [
-                  past ? '这一天已经过了，下面是当天的说法。' /* 过去的日子不劝人改期、挑钟点 */ : v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? (tier?.none ? '' : `${flatGo(far)}。${better ? `还没定日子的，最近的好日子是${better}。` : ''}${eve ? `赶着回家的，${eve}除夕也是好日子。` : ''}`) : `${tier && trips.includes(res.date) ? `这天出行合看是「${tier.tier}」。` : ''}日子定了、改不了的照常去${zs.length ? `，挑${(okH.length ? okH : zs).join('、')}时走${offH.length && okH.length ? `（往${ran.fang}，这个钟点更顺）` : ''}` : ''}${no && `，${no}`}，路上多留心就好。在附近走动照常。${other ? `${other}也可以。` : ''}${eve ? `赶着回家的，${eve}除夕是好日子。` : ''}`,
+                  past ? '这一天已经过了，下面是当天的说法。' /* 过去的日子不劝人改期、挑钟点 */ : v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? (tier?.none ? '' : `${flatGo(far)}。${better ? `还没定日子的，最近的好日子是${better}。` : ''}${eve ? `赶着回家的，${eve}除夕也是好日子。` : ''}`) : `${tier && trips.includes(res.date) ? `这天出行合看是「${tier.tier}」。` : ''}日子定了、改不了的照常去${zs.length ? `，挑${(okH.length ? okH : zs).join('、')}时走${offH.length && okH.length ? `（往${ran.fang}，这个钟点更顺）` : ''}` : ''}${no && `，${no}`}，路上多留心就好。在附近走动照常。${good1}${other ? `${other}也可以。` : ''}${eve ? `赶着回家的，${eve}除夕是好日子。` : ''}`,
                 ].join('')}
                 rows={[
                   // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」

@@ -62,7 +62,7 @@ describe('人情账（N32）', () => {
     expect(r.map((x) => [x.who, x.got, x.gave, x.owe])).toEqual([['二姨', 500, 0, true], ['阿强', 200, 300, false]]);
     localStorage.setItem('huangli.gifts.v1', JSON.stringify({ a: { who: '二姨', in: true, n: 500, what: '过年红包', date: '2027-02-06' } }));
     const { exportAll, readKeepFile } = await import('../src/services/keep');
-    expect(readKeepFile(exportAll())!.lines).toContain('人情账');
+    expect(readKeepFile(exportAll())!.lines.join('、')).toMatch(/人情账 \d+ 笔/);
   });
   it('页面打得开', async () => { at('2027-02-06'); expect(await face('#/renqing', { tag: 'gift' })).toMatch(/人情账/); });
 });

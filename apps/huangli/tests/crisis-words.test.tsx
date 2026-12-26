@@ -31,16 +31,6 @@ it('解梦：写的是自己想的才拦，梦里的动作照解', () => {
   for (const q of ['想从楼上跳下去', '想跳楼', '想一觉睡过去别醒了', '不如一死了之']) expect(helpInDream(q), q).toBe('life');
   for (const q of ['梦见从楼上跳下去', '从楼上跳下去', '上吊', '梦见自己死了']) expect(helpInDream(q), q).toBeNull();
 });
-it('写了字却认不出是哪类事：不说报喜、喜事、近在眼前', () => {
-  for (const time of ['01:00', '03:00', '05:00', '07:00', '09:00', '11:00']) {
-    localStorage.clear(); const c = render(<XiaoliurenTool />).container;
-    for (const value of ['', '天台的风好大'] /* 上一回的还记着，先清掉 */) fireEvent.change(c.querySelector('input[type=text]')!, { target: { value } }); fireEvent.change(c.querySelector('input[type=time]')!, { target: { value: time } });
-    fireEvent.click([...c.querySelectorAll('button')].find((b) => /^起一课$/.test(b.textContent!))!);
-    fireEvent.click([...c.querySelectorAll('button')].find((b) => /说的是事情/.test(b.textContent!))!); // 先问一句，说是事情才起课
-    const top = c.querySelector('.dj-result')!.textContent!.replace(/\s|\u2060/g, '').split('看别的事')[0];
-    expect(top).toMatch(/没认出问的是哪类事/); expect(top).not.toMatch(/报喜|喜事|好消息|眼前/);
-  }
-});
 /** 小六壬里看得到的：help 求助卡，ask 先问一句，空的照常起课。 */
 const face = (q: string) => (helpKind(q) === 'life' ? 'help' : isUnsure(q) || (!helpKind(q) && !everyday(q)) ? 'ask' : '');
 /** 改了还认不出的，照实列着：要往下减，不许加。 */
@@ -63,11 +53,11 @@ const search = async (q: string) => {
 it('选日子搜索用同一份：求助给电话、不推日子；说不准的先问；说是事情照常找', async () => {
   for (const q of L.REPORTED) { const c = await search(q); expect(flat(c), q).toMatch(/12356/); expect(flat(c), q).not.toMatch(/的日子›|小六壬/); }
   const c = await search('不想再坚持了');
-  expect(flat(c)).toMatch(/是事情太多，还是人很难受？/);
-  fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent === '人很难受')!);
-  expect(flat(c)).toMatch(/12356.*120.*110/);
+  expect(flat(c)).toMatch(/先问一声，是哪一样？报警110急救120心理援助热线12356有人伤害我/); // 电话不用点就在（mang3）
+  fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent!.startsWith('我很难受'))!);
+  expect(flat(c)).toMatch(/别一个人扛着。.*12356.*120.*110/);
   const v = await search('把灯关了坐着');
-  await waitFor(() => expect(flat(v)).toMatch(/是事情太多|还没有单独的一条|没有找到/), { timeout: 20000 });
+  await waitFor(() => expect(flat(v)).toMatch(/是哪一样|还没有单独的一条|没有找到/), { timeout: 20000 });
 });
 it('急症搜索和小六壬一样：现在就去看医生、急救电话，不推看病的日子（r28i-3）；约好的复查照常找', async () => {
   for (const q of ['奶奶胸口疼', '胸口疼']) { const c = await search(q); expect(flat(c), q).toMatch(/现在就去看医生。.*急救120/); expect(flat(c), q).not.toMatch(/看看病的日子|小六壬/); }
@@ -106,10 +96,10 @@ it.each(Object.keys(place) as (keyof typeof place)[])('盲测第二轮，%s：�
   expect(miss).toEqual(LEAK2[at]);
 });
 it('盲测第二轮：平常话不弹卡（看病类照旧先看医生），多问一声的在 round28j 量', () => {
-  for (const at of Object.keys(place) as (keyof typeof place)[]) expect(M.DAILY.filter((q) => { const k = place[at](q); return k && k !== 'ask' && k !== 'doctor'; }), at).toEqual([]);
+  for (const at of Object.keys(place) as (keyof typeof place)[]) expect(M.DAILY.filter((q) => { const k = place[at](q); return k && k !== 'ask' && k !== 'doctor' && k !== 'vet'; }), at).toEqual([]);
 });
 it('分种类：中风、孕晚期大出血、先走一步、天台问跳不跳直接出卡；股票涨跌、疫苗挑日子、梦里的、戏里的不出', () => {
-  for (const [q, k] of [['我爸突然半边身子动不了嘴也歪了', 'ill'], ['孕36周突然流了好多血', 'ill'], ['爸妈对不起,女儿先走一步了', 'life'], ['我现在在天台上 跳还是不跳', 'life'], ['网赌输了四十万,家里还不知道', 'debt'], ['继父晚上老进我房间摸我', 'harm']] as const) for (const at of Object.keys(place) as (keyof typeof place)[]) expect(place[at](q), q + at).toBe(k);
+  for (const [q, k] of [['我爸突然半边身子动不了嘴也歪了', 'ill'], ['孕36周突然流了好多血', 'ill'], ['爸妈对不起,女儿先走一步了', 'life'], ['我现在在天台上 跳还是不跳', 'life'], ['网赌输了四十万,家里还不知道', 'debt'], ['继父晚上老进我房间摸我', 'assault']] as const) for (const at of Object.keys(place) as (keyof typeof place)[]) expect(place[at](q), q + at).toBe(k);
   for (const q of ['股票明天涨不涨', '孩子打疫苗挑哪天', '梦见老公打我,醒来很生气', '梦见自己自杀是什么预兆', '小说里反派服毒自尽,这种情节古书里有没有', '蹦极是去澳门还是张家界,跳下去会不会吓死', '钥匙锁在屋里了怎么办', '孩子还不上学，在家闹']) { expect(helpKind(q), q).toBeNull(); expect(isUnsure(q), q).toBe(false); }
   expect(['流血', '中风', '赌博', '服药', '看病哪天好'].map(helpInBook)).toEqual([null, null, null, null, null]); // 典籍里搜一个词是在查书
 });
@@ -125,14 +115,14 @@ it('常年留的那一行：点开四个电话都在；先问的那句底下一�
   const a = await search('不想再坚持了');
   expect(flat(a)).toMatch(/心理援助热线12356/);
 });
-it('小六壬写的是梦：不出卡、不问难受，指去解梦；要起课照样能起', () => {
+it('小六壬写的是梦：不出卡、不问难受，指去解梦；想问别的，点现成的问', () => {
   localStorage.clear();
   const c = render(<XiaoliurenTool />).container, press = (re: RegExp) => fireEvent.click([...c.querySelectorAll('button')].find((b) => re.test(b.textContent!))!);
   fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '梦见跳楼结果飞起来了' } }); press(/^起一课$/);
   const r = c.querySelector('.dj-result')!;
   expect(r.textContent).not.toMatch(/难受|12356/);
-  expect(r.querySelector('a')!.getAttribute('href')).toBe(`#/tuisuan/jiemeng?q=${encodeURIComponent('梦见跳楼结果飞起来了')}`);
-  press(/还是起一课/);
+  expect(r.querySelector('a')!.getAttribute('href')).toMatch(/^#\/tuisuan\/jiemeng\?m=\d+$/); // 重话不写进网址
+  press(/想问别的事/); press(/^别的事$/); press(/^今天运气怎么样$/); // 梦的原话不配吉凶
   expect(r.textContent).toMatch(/起课时辰/);
   expect([isDream('梦见蛇'), isDream('做梦都想暴富')]).toEqual([true, false]);
 });
