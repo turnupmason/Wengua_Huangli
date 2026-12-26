@@ -25,7 +25,7 @@ import { land } from './stay';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
-/** 填生日那张表最后一行「拿回来」：换了手机的 App、7 天没来被 Safari 清掉的都是空的，点「填生日」就看得到；什么都没存着才有。不放首页：头一回来的人没有「以前」，看了发慌（r01e-8、r02、N16、L01、r04）。下载不到就不说。 */
+/** 填生日那张表最后一行「拿回来」：换了手机的 App、7 天没来被 Safari 清掉的都是空的，点「填生日」就看得到；什么都没存着才有。首页「填生日」底下另有一行小字（AlmanacLeaf.tsx BackLine）。下载不到就不说。 */
 function LostSay() {
   const [m, setM] = useState<typeof import('./KeepLine') | null>(null);
   useEffect(() => { if (iosSafari() || hasNativeBridge()) void import('./KeepLine').then(setM, () => {}); }, []);

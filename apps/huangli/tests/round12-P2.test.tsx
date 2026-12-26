@@ -134,7 +134,7 @@ describe('理发', () => {
     const lead = [...p.el.querySelectorAll('.pick-sang button')].map((b) => /^1月(\d+)日/.exec(b.textContent ?? '')?.[1]).filter(Boolean);
     expect(lead.length).toBeGreaterThan(2);
     for (const d of lead) expect(p.el.querySelector(`.alm-cell[data-date="2027-01-${d}"]`)?.textContent, d).toMatch(/吉/);
-    expect(p.face.join('\n')).toMatch(/月历上都标着|先给 \d+ 天，月历上标着/);
+    expect(p.face.join('\n')).toMatch(/月历上都标着|\d+ 月先标 \d+ 天/);
   });
   it('哪天理发：这一周、过年安排、选日子同一份，标出最近的和更好的（N09-2、L02-D）', async () => {
     at('2027-01-21', 9);

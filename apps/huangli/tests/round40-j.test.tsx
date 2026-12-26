@@ -56,8 +56,8 @@ it('12i 婚礼单子两个人看：勾好的发过去，点开能合到自己那
   keepSent(hash); keepSent('#/pick?e=jiaqu'); // 换了一页，记着的还在
   expect(sentTicks('jiaqu', '2027-05-16', all)).toEqual([]);
   render(createElement(PrepList, { name: '婚礼', event: 'jiaqu', date: '2027-05-15', today: '2026-12-29' }));
-  expect(text()).toContain('对方勾好了 2 样'); expect(text()).not.toContain('发给另一半');
+  expect(text()).toContain('发来的单子上，勾好了 2 样'); expect(text()).not.toContain('发给 TA');
   fireEvent.click([...document.querySelectorAll('button')].find((b) => /我这边也勾上/.test(b.textContent!))!);
   expect(document.querySelectorAll('input:checked')).toHaveLength(2);
-  expect(text()).not.toContain('对方勾好了'); expect(text()).toContain('把勾好的 2 样发给另一半');
+  expect(text()).not.toContain('发来的单子上'); expect(text()).toContain('把勾好的 2 样发给 TA');
 });

@@ -178,7 +178,7 @@ describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
 describe('8 换日子只荐一天，几处同一天（r12d-2）；换一天那屏只说一遍（r31h-2）', () => {
   const swap = (e: string, d: string, jia: never, member: boolean, info: object = {}) => see(`#/pick?e=${e}&m=${d.slice(0, 7)}&d=${d}`, { jia, member, ls: { ...picked(e, d, info), ...none }, tag: `换${e}${d}${member}${JSON.stringify(info)}`, act: tap(/^换一天$/) });
   /** 绿框里大字那天（跨年又在两个月以外的写年份，D-0047 第 154 条）：免费的卡是标题下面头一行，会员的卡是「1月最好」下面那行。 */
-  const lead = (p: Awaited<ReturnType<typeof see>>) => /(?:好日子[^\n]*|最好)\n(?:(?:先给|月历上都标着)[^\n]*\n)?(?:\d{4}年)?(\d+月\d+日)（周.）/.exec(p.face.join('\n'))?.[1];
+  const lead = (p: Awaited<ReturnType<typeof see>>) => /(?:好日子[^\n]*|最好)\n(?:(?:\d+ 月先标|月历上都标着)[^\n]*\n)?(?:\d{4}年)?(\d+月\d+日)（周.）/.exec(p.face.join('\n'))?.[1];
   it('婚礼 5月24日换一天：免费、会员都只荐 5月21日；原来那天不算在「还有几天」里', async () => {
     US();
     const [a, b] = [await swap('jiaqu', '2027-05-24', daniel, false), await swap('jiaqu', '2027-05-24', daniel, true)];
