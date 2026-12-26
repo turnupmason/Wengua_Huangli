@@ -12,6 +12,7 @@ import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
 import { askKindOf, type AskKind } from './askKind';
 import { askFrame } from './frame';
+import { patient } from './qiuzhu';
 export { askKindOf, everyday, type AskKind } from './askKind';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
 export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) ? askKindOf(q) : null);
@@ -149,6 +150,7 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
 const BIG = /分手|离婚|退婚|结婚|领证|绝交|断绝|辞职|裸辞|跳槽|退学|休学|[买卖]房|借钱|钱借|贷款|投资|创业|移民|要孩子|怀上|官司|起诉|仲裁/;
 /** 「可以这样用」：每一课至少一条能照做的（other 用这一宫自己那条、day 去选日子，在 XiaoliurenTool 里加）。大事不催人「今天就开个头」，只请他和人商量；靠运气的劝一句。 */
 export function askTodo(gong: string, q: string, kind: AskKind = askKindOf(q)): string[] {
+  if (patient(q)) return ['看病、用药、动手术，都听医生的。'];
   const t = toJian(q), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
   return [
     kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : kind === 'other' || kind === 'day' || (big && kind === 'do') ? '' : ASK_SAY[gong][kind][1],

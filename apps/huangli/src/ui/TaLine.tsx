@@ -8,6 +8,7 @@ import { nowClock, ymd } from '../domain/almanacShared';
 import { aloneSay, askOut, atHome, doOf, duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
 import { parseCal } from '../domain/calLink';
 import { gap, mdOf, plus, weekOf } from '../domain/familyDays';
+import { NoteHelp } from './CrisisHelp';
 import { dayGood } from '../domain/goodHours';
 import { sendWords } from '../domain/shareDelivery';
 import { shareBase } from '../domain/calendarShare';
@@ -99,7 +100,7 @@ export function TaLine({ on }: { on?: string }) {
   if (ask) return (<>
     <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ ...(ta?.birth === birth ? { ...(ta.out ? { out: ta.out } : {}), ...(ta.wd === undefined ? {} : { wd: ta.wd }) } : {}), name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); setOpen(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? NO_SAVE : '写上怎么称呼和生日。'); }}>
       {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); setOpen(true); } }}>{n}</button>)}</div>}
-      <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
+      <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label><NoteHelp person text={name} />
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
       <label className="ta-quiet"><input type="checkbox" checked={quiet ?? exName(name)} onChange={(e) => setQuiet(e.target.checked)} /><span>{tidy('只记着，不劝约、不提醒')}</span></label>
       {!(quiet ?? exName(name)) && !farElder({ name, birth }) && hasNativeBridge() && taOn() && <p><small>{tidy(`不勾的话，${TA_RING}`)}</small></p>}

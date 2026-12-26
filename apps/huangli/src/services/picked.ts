@@ -7,7 +7,7 @@ import { OWN } from '../domain/after';
 import { dayName, nameWith, shopOf } from '../domain/countdown';
 import { isSang } from '../domain/eventGroup';
 import { goodName } from '../domain/ownName';
-import { helpKind, isUnsure, noteKind } from '../domain/qiuzhu';
+import { helpKind, isUnsure, noteKind, once } from '../domain/qiuzhu';
 import { toldOf, type Told } from '../domain/told';
 
 const KEY = 'huangli.picked.v1';
@@ -94,7 +94,7 @@ const heavy = new Map<string, boolean>();
 const plainOf = (n: string | undefined): string | undefined => { if (!n) return undefined; if (!heavy.has(n)) heavy.set(n, !!noteKind(n)); return heavy.get(n) ? undefined : n; };
 /** 记下的日子里名字像求助的：不倒数、不进提醒（mang5b）。QUIET 那一组是家里的日子写的，另列一行（ui/FamilyDays.tsx）。 */
 export const QUIET = 'quiet';
-const sos = (n: string): boolean => { const k = helpKind(n); return k ? /^(?:life|hurt|harm|wound|assault)$/.test(k) : isUnsure(n); };
+const sos = once((n): boolean => { const k = helpKind(n); return k ? /^(?:life|hurt|harm|wound|assault)$/.test(k) : isUnsure(n); });
 /** 定好的这一天叫什么：他写的（旺角店开业、高数考试），没写就是这件事平常的叫法。首页、我的、提醒、手机日历、单子都读这一个。没写、自家开店的日课单上有店名的，照单子叫（34h-1）。 */
 export const calledAs = (e: EventId, d: string): string => plainOf(infos()[`${e}|${d}`]?.n) ?? Object.values(readKept()).flatMap((xs) => xs.filter((x) => x.date === d && (keptEvent(x.name)?.id ?? (x.name === '装修开工' ? 'zhuangxiu' : '')) === e && shopIn(xs, x)).map((x) => keptName(x.name, shopIn(xs, x))))[0] ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
 /** 去掉其中一天。 */

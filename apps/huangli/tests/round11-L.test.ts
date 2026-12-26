@@ -53,7 +53,7 @@ describe('存储键都归了类', () => {
     const body = t.slice(t.indexOf('export interface Jia {'), t.indexOf('\n}', t.indexOf('export interface Jia {')));
     const names = [...body.matchAll(/^ {2}(\w+)\??:/gm)].map((m) => m[1]);
     expect(names.length).toBeGreaterThan(10);
-    const STAY = ['self', 'yet' /* 还没说自己是哪一方，只对这台手机上的人 */, 'pregnant', 'alias' /* 现算的，从不存 */, 'sx' /* 日历带来的属相，只在这次打开里，存时去掉（cleanJia） */];
+    const STAY = ['self', 'yet' /* 还没说自己是哪一方，只对这台手机上的人 */, 'pregnant', 'alias' /* 现算的，从不存 */, 'said' /* 称呼格里写的求助话，原话只留在本机 */, 'sx' /* 日历带来的属相，只在这次打开里，存时去掉（cleanJia） */];
     expect(names.filter((n) => n !== 'name' && !STAY.includes(n) && !([...JIA_FIELDS, ...JIA_LISTS] as string[]).includes(n))).toEqual([]);
   });
 });

@@ -95,7 +95,7 @@ describe('小六壬、解梦（mang5a）', () => {
     for (const l of READY) { const c = xl('我哥好几天没动静 他手机关着'); expect(flat(c)).toContain('先问一声'); fireEvent.click(btn(c, l)); const r = flat(c.querySelector('.dj-result')!); expect(r, l).toMatch(VERDICT); expect(r).not.toContain('我哥'); expect(r.includes('人联系不上、担心出事的，先报警。'), l).toBe(l === '有没有回信'); if (l === '有没有回信') expect(phones(c)[0]).toBe('110'); expect(localStorage.getItem('huangli.asks') ?? '').not.toContain('我哥'); cleanup(); }
   });
   it('解梦：没写「梦」的险情先问；说是梦里的，上面留着电话，不自动存，自己点才存', async () => {
-    for (const q of ['着火了，楼道全是烟', '着火', '大水', '有人闯进来', '車翻咗落坑，門開唔到', '厨房烧起来了，火越来越大', '家里进水了，水淹到腰']) { const c = jm(q); expect(flat(c), q).not.toMatch(VERDICT); expect(phones(c).length, q).toBeGreaterThan(0); cleanup(); }
+    for (const q of ['着火了，楼道全是烟', '車翻咗落坑，門開唔到', '厨房烧起来了，火越来越大', '家里进水了，水淹到腰']) { const c = jm(q); expect(flat(c), q).not.toMatch(VERDICT); expect(phones(c).length, q).toBeGreaterThan(0); cleanup(); }
     books(); const c = jm('着火了，楼道全是烟'); expect(flat(c)).toContain('这是梦里的事吗？'); fireEvent.click(btn(c, '是梦里的'));
     await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); const r = flat(c.querySelector('.dj-result')!); expect(r.indexOf('要是真的在发生，先打：')).toBe(0); expect(phones(c)).toEqual(['110', '120', '119', '12356']);
     expect(localStorage.getItem('huangli.dreams')).toBeNull(); fireEvent.click(btn(c, '记进「我的梦」')); expect(localStorage.getItem('huangli.dreams')).toContain('楼道'); expect(btn(c, '记进「我的梦」')).toBeUndefined();

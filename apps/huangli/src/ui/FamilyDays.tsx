@@ -5,10 +5,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { careOf, dayOf, gap, isLunar, LEADS, leadOf, lunarMd, lunarToSolar, occurrences, weekOf, type DayKind, type FamilyDay } from '../domain/familyDays';
-import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, putFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
+import { NAME_MAX, FAMILY_HASH, addFamily, cleanName, dropFamily, elderly, familyLink, hushed, putFamily, quietFamily, readFamily, sharedDays, useFamily, zhiOf } from '../services/family';
 import { callIcs, callNext, callSay, callWhen, chongSay, familyAll, familyIcs, homeDays, loadYan, sangHours, type HomeEntry } from '../services/homePlan';
 import { follow } from '../domain/fanti';
-import { noteKind } from '../domain/qiuzhu';
 import { jiaKept, useJia } from '../services/jia';
 import { putTa, useTa } from '../services/ta';
 import { stays } from '../services/stays';
@@ -19,6 +18,7 @@ import { keepDates, EVT, monthly, QUIET, readKept, useTick } from '../services/p
 import { putAsk, readAsk, sangReady } from '../services/homeLine';
 import { readRemind } from '../services/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
+import { nameHelp } from '../domain/qiuzhu';
 import { AskFirst, NoteHelp, Other } from './CrisisHelp';
 import { askFrame } from '../domain/frame';
 import { goodName } from '../domain/ownName';
@@ -89,7 +89,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   const [often, setOften] = useState<'每年' | '每月' | '只这一回'>('每年'); // 别的：每月一回的（交房租、还款）、只一回的，记进「定好的日子」
   const [lead, setLead] = useState(0); // 没选过按名字猜
   const month = kind === 'other' && often !== '每年';
-  const self = kind === 'ji' && /^(?:我|俺|咱)?(?:自己|本人)?$/.test(name.trim()) && !!name.trim(), sos = self || !!noteKind(name); // 给自己记忌日，也先问（mang5b）
+  const sos = hushed(kind, name), self = sos && kind === 'ji' && !nameHelp(name); // 给自己记忌日，也先问（mang5b）
   const [quiet, setQuiet] = useState(false), [usual, setUsual] = useState('');
   // 「别的」里写了一长句、套不上平常句式的，也先问一声，说了是平常的日子再照记（mang5b）
   const long = kind === 'other' && !sos && usual !== name && name.trim().length > 5 && !askFrame(name) && !goodName(name.trim(), '');
@@ -130,7 +130,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
     <div className="home-form">
       <div className="home-acts is-five is-three" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === (kind === 'other' && name === '在一起' ? 'love' : kind) /* 只亮一个（N17g-12） */} onClick={() => { setKind(k === 'love' ? 'other' : k); if (k === 'love') { setName('在一起'); setOften('每年'); } else if (name === '在一起') setName(''); setErr(''); }}>{t}</button>)}</div>
       <label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input value={name} maxLength={NAME_MAX} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} onChange={(e) => { setName(e.target.value); setQuiet(false); }} /></label>
-      {self ? <AskFirst /> : long ? <AskFirst key={name}><Other onClick={() => setUsual(name)}>就是个平常的日子</Other></AskFirst> : <NoteHelp text={kind === 'other' || sos ? name : ''} />}
+      {self ? <AskFirst /> : long ? <AskFirst key={name}><Other onClick={() => setUsual(name)}>就是个平常的日子</Other></AskFirst> : <NoteHelp text={kind === 'other' || sos ? name : ''} person={kind === 'other' ? undefined : true} />}
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => setWay(w)}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}
       {kind === 'other' && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => { setOften(w); setErr(''); }}>{w}</button>)}</div>}
       {kind === 'other' && !month && <div className="home-acts is-five" role="group" aria-label="提前几天说"><small>{tidy('提前几天说')}</small>{LEADS.map((v) => <button key={v} type="button" aria-pressed={(lead || leadOf(name)) === v} onClick={() => setLead(v)}>{v} 天</button>)}</div>}
@@ -209,7 +209,9 @@ export function FamilyDays() {
   useTa();
   const [jia, setJia] = useJia();
   useTick(EVT);
-  const quiets = readKept()[QUIET] ?? [];
+  const drop = (k: { name: string }) => keepDates(QUIET, (readKept()[QUIET] ?? []).filter((v) => v.name !== k.name));
+  const quiets = [...(readKept()[QUIET] ?? []).map((k) => ({ key: k.name, name: k.name, on: `${k.date.slice(0, 4)}年${Number(k.date.slice(5, 7))}月${Number(k.date.slice(8))}日`, drop: () => { drop(k); } })),
+    ...quietFamily().map((x) => ({ key: x.id, name: x.name, on: x.from ? `${x.from.slice(0, 4)}年${Number(x.from.slice(5, 7))}月${Number(x.from.slice(8))}日` : `${x.m}月${x.d}日`, drop: () => { dropFamily(x.id); } }))];
   const [got, setGot] = useState(() => sharedDays());
   // 从提醒、首页点进来的，翻到那一天、摊开（#/wode?d=日期）
   const [at, setAt] = useState(askedDay);
@@ -255,7 +257,7 @@ export function FamilyDays() {
         <p><small>{tidy(`${list.length ? '' : '老人的农历生日、忌日、结婚纪念日、拜的神，记一次，每年告诉你是公历哪天，记多少个都行。'}${stays('home')}。`)}</small></p>
         <CallRow today={today} />
         {list.length > 0 && <ul className="home-rows">{near.map((x) => <Row key={x.id} x={x} today={today} at={at} act={acts(x)} said={said && on === x.id && <div ref={sayAt} className="home-said"><p role="status">{tidyUser(said)}</p><KeepAgain what={homeDays([x], today)[0].title} /></div>} />)}</ul>}
-        {quiets.length > 0 && <ul className="home-rows">{quiets.map((k) => <li key={k.name}><span><b>{tidyUser(k.name)}</b><small>{tidy(`${k.date.slice(0, 4)}年${Number(k.date.slice(5, 7))}月${Number(k.date.slice(8))}日`)}</small></span><span className="mine-acts"><button type="button" className="is-drop" aria-label={`去掉${k.name}`} onClick={() => keepDates(QUIET, quiets.filter((v) => v !== k))}>去掉</button></span></li>)}</ul> /* 只写记的是哪天，不写还有几天（mang5b） */}
+        {quiets.length > 0 && <ul className="home-rows">{quiets.map((k) => <li key={k.key}><span><b>{tidyUser(k.name)}</b><small>{tidy(k.on)}</small></span><span className="mine-acts"><button type="button" className="is-drop" aria-label={`去掉${k.name}`} onClick={k.drop}>去掉</button></span></li>)}</ul> /* 只写记的是哪天，不写还有几天（mang5b） */}
         {!full && <p><button type="button" className="dj-inline" onClick={() => setMore(true)}>{withGo(`看全部 ${list.length} 个`)}</button></p>}
         <div className="home-two">
         {open === 'share' ? <Share list={list} today={today} close={() => setOpen('')} /> /* 只摆这一块，不插在几颗按钮中间（a210） */ : open === 'add' ? <AddForm today={today} done={(s, p, x) => { setOpen(''); setPicked(!!p); say(s, x && readFamily().find((v) => v.kind === x.kind && v.name === x.name && v.m === x.m && v.d === x.d && !v.solar === !x.solar)?.id); }} /> : <div className="home-acts"><button type="button" className={list.length ? undefined : 'is-main'} onClick={() => { setOpen('add'); say(''); }}>＋ 记一个日子</button>{list.length > 0 && <button type="button" onClick={() => { setOpen('share'); say(''); }}>发给家人</button>}</div>}
