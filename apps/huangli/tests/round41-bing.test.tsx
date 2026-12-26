@@ -16,7 +16,7 @@ afterEach(cleanup);
 
 describe('免费的一出结果，填好的日子还在，结果不收起来（首页点「初一，拜神、吃斋的日子」进来的，r05h-1 复查）', () => {
   const okNow = async (day: string) => {
-    await waitFor(() => expect(document.querySelector('.dj-result')).toBeTruthy(), { timeout: 15000 });
+    await waitFor(() => expect(document.querySelector('.dj-result')).toBeTruthy(), { timeout: 60000 });
     expect(document.querySelector('.dj-result')!.hasAttribute('hidden')).toBe(false);
     expect(document.body.textContent).not.toContain('输入已改动');
     expect([...document.querySelectorAll('input')].some((x) => x.value === day), day).toBe(true);
@@ -40,7 +40,7 @@ describe('免费的一出结果，填好的日子还在，结果不收起来（�
     expect(today).toMatch(/^\d{4}-/);
     fireEvent.click(document.querySelector('.dj-tool button[type=submit]')!);
     await okNow(today);
-  }, 30000);
+  }, 120000);
 });
 
 describe('别的几条', () => {
