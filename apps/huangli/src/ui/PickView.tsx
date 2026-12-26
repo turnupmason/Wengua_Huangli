@@ -60,6 +60,8 @@ import { comingDates, daysTo, inCal, markCal, markTold, noteRaw, setLastMonth, t
 import { badSay, whyOf } from '../services/pickedCheck';
 import { toldOf, toldSay } from '../domain/told';
 import { keepSent, PAIR, sentOn } from '../domain/tickLink';
+import { askSpan, type Span } from '../domain/askSpan';
+import { SpanSay } from './SpanSay';
 import { cardBase, cardRows, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName, leftSay } from '../domain/countdown';
 import { noteKind } from '../domain/qiuzhu';
@@ -1403,7 +1405,11 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     pending.current = null;
   }, [tick, eventReady, eventKey, marking, member, waitingMember]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** 搜的那句里说了哪几天的（「明年五一前后结婚」）：停到那一段，卡上面先答那几天行不行（SpanSay）。换一件事就收。 */
+  const [span, setSpan] = useState<Span | null>(null);
   const pick = (id: EventId | 'all', q?: string, word?: string) => {
+    const said = id !== 'all' && q ? askSpan(q, todayStr) : null;
+    setSpan(said);
     const s = keepSaid(id, q, word);
     setSaidW(s.said);
     if (id === 'jiaqu') setLz(s.cert); // 从搜「领证」进来的，按领证看
@@ -1422,10 +1428,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     }
     setEvent(id);
     const at = id !== event && comingDates(todayStr).find((x) => x.event === id)?.date;
-    if (at) setMonth(at.slice(0, 7)); // 换到已定过的那件，停在定的那天（N29-7）
+    if (said) setMonth(said.from.slice(0, 7)); else if (at) setMonth(at.slice(0, 7)); // 换到已定过的那件，停在定的那天（N29-7）
     setPickerOpen(id === 'all');
     // 换事项时只更新默认推荐，保留主动指定的日期。
-    if (id !== 'all') setAutoPick((a) => !member && id !== event ? 'month' : a ?? 'event');
+    if (id !== 'all') setAutoPick((a) => said || !member && id !== event ? 'month' : a ?? 'event');
   };
   // 改了新人生肖后重新比较。
   const setCouple = (g: string | undefined, b: string | undefined) => {
@@ -1961,7 +1967,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const left = cardOn && allMarked ? (titouLead?.days ?? []).filter((d) => named.has(d.date) && !cards.some((c) => c.day.date === d.date)).map((day) => ({ day, tags: ['也是好日子'] }) as CardRow) : [];
   const tNone = cert ? teaserData?.none?.replace(`${MONTH_OFF}；`, '') : teaserData?.none; // 只看领证的不说大利月（r14h-1）
   const none = tNone ? `${cards[0] && !cards[0].day.date.startsWith(month) ? `为什么${mWord}没有` : '为什么'}：${tNone}。` : '';
-  const cardT = cardOn ? cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW || dayName(event as EventId, evL), cert) : ''; // 下面两行就是最近的、更好的，标题不再念一遍日子
+  const cardT = cardOn ? cardTitle(teaserData!, cardOpts, cert ? '领证' : saidW ? `适合${saidW}` /* 「没有上幼儿园的好日子」拗口 */ : dayName(event as EventId, evL), cert) : ''; // 下面两行就是最近的、更好的，标题不再念一遍日子
   const cardSay = ((d) => (d ? `${bookTally(bookRows(d.books!.duizhao, d.books!.judged, event as EventId, doL))}。` : none || '点月历上的日子，就能看到那天的等级和怎么办。'))(cardOn && cards.length ? [teaserData!.lead, teaserData!.best].find((d) => d?.books && d.date === cards[0].day.date) : undefined);
   // 不在卡里的（看病、丧事、考试）：选了哪天就只说哪天，别的日子的话不拿来（r10-2）
   // brief：放月历下面的只说几部宜几部忌，细的点「每部书怎么说」，不在一页里把同一段印两遍（009）
@@ -2127,6 +2133,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <>
             {!teaserData && teaserKey && !teaser.error && !(needKid && !snap) && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", evL, "日期…"])}</p>}
             {/* 第十一轮：一眼能挑的两三行。第一行是等级最高里最早的一天；「本月最好的一天」（会员页、按月页同一天）不是它的，紧跟着列 */}
+            {span && !exam && !needCouple && !needKid && !pickerOpen && <SpanSay span={span} item={{ e: event as EventId, couple, zhu }} loadKey={`${event}:${coupleKey(couple)}:${zhuKey(zhu)}`} doL={doL} zang={zang} ok={(d) => !cert || officeDay(d)} avoid={(d) => !!avoidOf(d) || !!skipP?.includes(d)} warn={(d) => warnOf(d)} name={saidW} go={showDay} />}
             {cardOn && (
               <PickSum note={member ? '' : allMarked ? (cards.slice(0, seen).filter((c) => named.has(c.day.date)).length < teaserData!.top ? '月历上都标着' : '') : named.size ? `${m} 月先标 ${named.size} 天；一眼看全月是会员的` /* 下面列的有别的月份的，不说「月历上标着」（r12k-5） */ : ''} title={cardT} good={teaserData!.top > 0 && !cardT.includes('没有') /* 标题说没有的，不给绿底 */} rows={cards.slice(0, seen).map(sumRow)} more={[...cards.slice(seen), ...left].map(sumRow)} go={showDay} say={cardSay} foot={footNode} tail={goldBtn}
                 wait={teaserData!.top || yearGot || !yearAsk ? undefined : teaserYear.error ? <>往后的日子没查到。<button type="button" className="dj-inline" onClick={teaserYear.retry}>重试</button></> : tidy('正在往后找最近的好日子…')}

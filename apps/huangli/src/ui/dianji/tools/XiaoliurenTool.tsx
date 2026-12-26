@@ -43,13 +43,18 @@ const FOUND: Record<string, string> = { 大安: '书上说丢的东西没走远�
 const LUCK = /运[气势程]|顺不顺|[今这]一?[天会].{0,4}(?:怎么样|怎样|如何|好不好|顺利)/;
 
 /** 大字和接着的一句：写了问什么的先答那件事，没写的说这一宫。 */
-function answerOf(gong: string, q: string): { head: string; say: string; kind: AskKind } {
+function answerOf(gong: string, q: string): { head: string; say: string; kind: AskKind; plain?: boolean; topic?: string } {
   const r = READ[gong], kind = !q ? 'other' : calc.now!.everyday(q) ?? calc.now!.askKindOf(q);
+  const a = q ? calc.now!.sayOf(gong, q, kind) : null;
+  if (a) return { ...a, say: kind === 'find' ? FOUND[gong] ?? '方向是书上写的，先从那边找起。' : a.say, kind };
   // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
   if (kind === 'other') return q && !LUCK.test(q) ? { head: MILD[gong], say: '没认出问的是哪类事，只说这一课本身。换成「要不要……」「能不能……」再问，答得更具体。', kind } : { head: r.head, say: r.say, kind };
   if (kind === 'day' || kind === 'which') return { head: MILD[gong], say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。`, kind };
-  return { head: calc.now!.ASK_SAY[gong][kind][0], say: kind === 'find' ? FOUND[gong] ?? '方向是书上写的，先从那边找起。' : r.say, kind };
+  return { head: r.head, say: r.say, kind };
 }
+/** 猫狗绝育是约好的平常事，没说不舒服的照常起课，不当急病拦（301 句新测：答成「不吃不喝，今天就带去看」）。 */
+const SPAY = /^(?:我家?|家里)?的?(?:猫|狗|貓|兔子|宠物|寵物|毛孩子)[咪狗儿兒子]?(?:今天|明天|后天|後天|这周|下周|周末)?(?:去|要|做)*(?:绝育|絕育)(?:手术|手術)?(?:会不会|能不能|会|能|會)?(?:顺不顺利?|顺利|順利|没事|好不好)?[吗么呢嗎？?]*$/;
+const sosOf = (q: string) => (SPAY.test(q.replace(/\s+/g, '')) ? null : helpKind(q));
 /** 两回填的是同一课（同一天同一个时辰）；没填好的不算。 */
 const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(calc.now!.lunarOf(x.date, x.time), calc.now!.lunarOf(y.date, y.time));
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${calc.now!.MON_CN[r.month - 1]}月${calc.now!.dayCn(r.day)}，${r.zhi}时`;
@@ -98,7 +103,7 @@ export default function XiaoliurenTool() {
     const f = pick ? { ...form, q: pick } : form, q = f.q?.trim() ?? '';
     if (pick) setForm(f);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
-    const sos = helpKind(q), inDream = !sos && !isUnsure(q) && isDream(q), ask = !sos && !inDream && !!q && (isUnsure(q) || maybeMeet(q) || !calc.now!.calm(q));
+    const cut = SPAY.test(q.replace(/\s+/g, '')), sos = sosOf(q), inDream = !sos && !isUnsure(q) && isDream(q), ask = !sos && !cut && !inDream && !!q && (isUnsure(q) || maybeMeet(q) || !calc.now!.calm(q));
     setHelp(sos);
     setDream(inDream ? q : '');
     setWhich(ask);
@@ -121,7 +126,7 @@ export default function XiaoliurenTool() {
     const r = cast(f);
     setRes(r);
     if (q) setAsks(writeAsks(addAsk(readAsks(), { q, date: form.date, time: form.time, gong: r.gong.name, at: phoneNow().date, head: answerOf(r.gong.name, q).head })));
-  }, () => !!helpKind(form.q) || isUnsure(form.q) /* 求助的话不等，马上给电话 */);
+  }, () => !!sosOf(form.q ?? '') || isUnsure(form.q) /* 求助的话不等，马上给电话 */);
   const replay = !friend;
   useReplay(() => { if (replay) run(); });
   const g = res?.gong;
@@ -166,7 +171,7 @@ export default function XiaoliurenTool() {
               {!friend && <Spend key={JSON.stringify(ran)} input={ran} />}
               <div style={{ margin: '-12px 0 -16px' }}><HelpLine /></div>{/* 摆在结论上面：窄屏、超大字也在屏内，和解梦一样 */}
               <Answer
-                tone={r.tone}
+                tone={a.plain ? 'ping' : r.tone}
                 head={share}
                 say={`${friend ? '朋友的结果。' : q ? `你问「${q}」。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`}
                 rows={[
@@ -174,7 +179,7 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
-              <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, q, a.kind), q && a.kind === 'money' && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
+              <Todo items={[a.kind === 'other' && !a.topic ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, q, a.kind), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {q === '有没有回信' && <Missing />}
               {!friend && q && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
               {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q && !askPrivate(q) /* 私话不印在发出去的图上（r28i-2） */ ? [`问：${q}`] : []), ...(q && ['other', 'day', 'which'].includes(a.kind) && a.head === MILD[g.name] ? [] /* 「没认出」「一课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
