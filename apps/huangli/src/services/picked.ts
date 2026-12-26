@@ -83,7 +83,7 @@ export function namePicked(e: EventId, d: string, name: string): boolean {
   return true;
 }
 /** 定好的这一天叫什么：他写的（旺角店开业、高数考试），没写就是这件事平常的叫法。首页、我的、提醒、手机日历、单子都读这一个。没写、自家开店的日课单上有店名的，照单子叫（34h-1）。 */
-export const calledAs = (e: EventId, d: string): string => infos()[`${e}|${d}`]?.n ?? ((k) => k && keptName(k.name, k.shop))(e === 'kaiye' ? Object.values(readKept()).flat().find((x) => x.shop && x.date === d) : undefined) ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
+export const calledAs = (e: EventId, d: string): string => infos()[`${e}|${d}`]?.n ?? Object.values(readKept()).flatMap((xs) => xs.filter((x) => x.date === d && (keptEvent(x.name)?.id ?? (x.name === '装修开工' ? 'zhuangxiu' : '')) === e && shopIn(xs, x)).map((x) => keptName(x.name, shopIn(xs, x))))[0] ?? dayName(e, showLabel(EVENT_LIST.find((x) => x.id === e)!.label));
 /** 去掉其中一天。 */
 export const dropPicked = (event: EventId, date: string): boolean => save(event, (readPicked()[event] ?? []).filter((d) => d !== date));
 /** 在选日子翻到了哪个月：看的是十月的婚期，回来接着看的也是十月（N25f-5）。 */
@@ -138,7 +138,9 @@ export function keepDates(group: string, list: KeptDate[]): boolean {
 /** 今天和往后定下的每一天（「就定这天」、加到日历、日课单、做七），近的在前；同名同一天只列一次。今日页倒数、提醒页、小组件同一份。 */
 /** 日课单里存的是单子上的叫法（搬家入宅、嫁娶），倒数和「就定这天」同一个名字；开业写了店名的也同一个拼法（旺角店开业）。 */
 const keptEvent = (n: string) => EVENT_LIST.find((v) => v.label === (n === '嫁娶' ? '婚嫁' : n));
-const keptName = (n: string, shop?: string): string => { const e = keptEvent(n), base = e ? dayName(e.id, showLabel(e.label)) : n; return e && typeof shop === 'string' && shop ? nameWith(e.id, base, shop) : base; };
+/** 一张自家开店单子上，签约、装修开工和开业是同一家店；老单子只有开业那条写着店名，读的时候补上。 */
+const shopIn = (xs: KeptDate[], k: KeptDate): string | undefined => k.shop ?? (/^(签约交易|装修开工)$/.test(k.name) ? xs.find((x) => x.shop)?.shop : undefined);
+const keptName = (n: string, shop?: string): string => { const e = keptEvent(n), base = e ? dayName(e.id, showLabel(e.label)) : n; return typeof shop !== 'string' || !shop ? base : e ? nameWith(e.id, base, shop) : n === '装修开工' ? nameWith('zhuangxiu', '装修', shop) /* 和选日子里定的同一个叫法 */ : base; };
 export interface Coming { every?: true; /** 日课单里替客户定的（N39g-5）：备什么是客人家的事，不替师傅列 */ guest?: true; hour?: string; key: string; name: string; date: string; sang: boolean; hash: string; event?: EventId; /** 哪天定下的 */ set?: string; drop: () => void }
 export function comingDates(today: string): Coming[] {
   const info = infos();
@@ -147,8 +149,8 @@ export function comingDates(today: string): Coming[] {
     const n = info[`${e}|${date}`]?.n, own = !!n && OWN[n] === e; // 以前记在「上任入职」「开业」下面的辞职、年后开工，照自己的叫法认
     return { key: `${e}|${date}`, name: calledAs(e, date), date, sang: isSang(label), hash: own ? `#/pick?e=${e}&n=${encodeURIComponent(n)}` : `#/pick?e=${e}&m=${date.slice(0, 7)}&d=${date}`, event: own ? undefined : e, set: info[`${e}|${date}`]?.a, drop: () => void dropPicked(e, date) };
   });
-  const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.map((k) => ({ k, date: k.every ? monthly(k.date, today || nowClock().day) : k.date })).filter((x) => x.date >= today).map(({ k, date }) => ({
-    key: `${g}|${k.name}|${k.date}`, name: !k.shop && keptEvent(k.name)?.id === 'kaiye' ? calledAs('kaiye', date) /* 单子没写抬头、选日子里写过店名的 */ : keptName(k.name, k.shop), date, sang: !!k.sang, hash: !k.every && /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${date}`, ...(k.every ? { every: true as const } : {}), ...(g.startsWith('pro:') && k.name.includes('：') ? { guest: true as const } : {}), ...(typeof k.hour === 'string' && k.hour ? { hour: k.hour } : {}),
+  const kept: Coming[] = Object.entries(readKept()).flatMap(([g, xs]) => xs.map((k) => ({ k, shop: shopIn(xs, k), date: k.every ? monthly(k.date, today || nowClock().day) : k.date })).filter((x) => x.date >= today).map(({ k, shop, date }) => ({
+    key: `${g}|${k.name}|${k.date}`, name: !k.shop && keptEvent(k.name)?.id === 'kaiye' ? calledAs('kaiye', date) /* 单子没写抬头、选日子里写过店名的 */ : keptName(k.name, shop), date, sang: !!k.sang, hash: !k.every && /^#\//.test(k.hash ?? '') ? k.hash! : `#/today?d=${date}`, ...(k.every ? { every: true as const } : {}), ...(g.startsWith('pro:') && k.name.includes('：') ? { guest: true as const } : {}), ...(typeof k.hour === 'string' && k.hour ? { hour: k.hour } : {}),
     drop: () => void keepDates(g, (readKept()[g] ?? []).filter((x) => x.name !== k.name || x.date !== k.date)),
   })));
   const all = [...own, ...kept].sort((a, b) => a.date.localeCompare(b.date));

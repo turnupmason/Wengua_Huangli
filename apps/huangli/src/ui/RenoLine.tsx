@@ -1,5 +1,6 @@
 /** 装修到哪了（N24 要什么）：整条线一眼看完，工地上的几步能说「验过了」「拖了一周」、能改日子，后面跟着挪。首页倒数点开、开工以后那张卡、「我的」同一份。 */
 import { useEffect, useState } from 'react';
+import { shopOf } from '../domain/countdown';
 import { dayOf, plus, weekOf } from '../domain/familyDays';
 import { FOLLOW_EVT, putFollow, readFollow } from '../services/follow';
 import { AFTER_EVT } from '../services/homeLine';
@@ -7,7 +8,7 @@ import { daysTo } from '../services/picked';
 import { NO_SAVE } from '../services/platform';
 import { renoDone, renoGuess, renoLater, renoLeft, renoLine, renoMove, renoStop, type RenoStep } from '../services/reno';
 import { DateBox } from './DateBox';
-import { tidy } from './tidy';
+import { tidy, tidyUser } from './tidy';
 
 const about = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8)) <= 10 ? '初' : Number(d.slice(8)) <= 20 ? '中' : '底'}`;
 
@@ -34,7 +35,7 @@ export function RenoLine({ x, today }: { x: { name: string; date: string }; toda
   };
   return (
     <div className="next-steps">
-      <h3>装修到哪了</h3>
+      <h3>{tidyUser(`${shopOf(x.name)}装修到哪了`)}</h3>
       {xs.some((s) => s.est && !s.done && s.date >= today) && <p><small>{tidy(`${xs.some((s) => s.key && !s.est) ? '还没到的' : '这几步'}是${renoGuess(x)}`)}</small></p>}
       <ul>{xs.map((s) => (
         <li key={s.name} data-at={s.date} className={s.done || past(s) ? 'is-done' : undefined}>

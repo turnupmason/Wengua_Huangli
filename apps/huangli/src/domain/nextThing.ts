@@ -70,6 +70,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
   // 说了是房是车的，或者搬家都定了、搬完了的，另一样不列（16g-E）
   if (chain === 'deal') return [
     ...(/车/.test(o.name ?? '') ? [] : [{ name: '搬家', when: '买房、租房的', ...go('banjia', plus(date, 1), today) }]),
+    ...(o.moved || /房|车/.test(o.name ?? '') ? [] : [{ name: '开业', when: '开店的', ...go('kaiye', plus(date, 1), today) }]),
     ...(o.moved || /房|租/.test(o.name ?? '') ? [] : [{ name: '头一次出远门', when: '买车的', ...go('chuxing', plus(date, 1), today, '头一次出远门') }])];
   if (chain === 'house') return [
     { name: '装修开工', when: '收房以后', ...go('zhuangxiu', plus(date, 1), today) },

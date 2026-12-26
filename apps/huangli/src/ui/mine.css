@@ -40,3 +40,13 @@
 .mine-month .mine-rest { color: var(--mo); }
 .mine-asks li { grid-template-columns: minmax(0, 1fr); }
 .remind-card > .mine-list:only-child { margin-block: -8px; } /* 每行自己有上下留白，卡片不再多留一道 */
+/* 同一家店的签约、装修、开业收成一块：店名一行，三步各一行（34i-1） */
+.home-rows > .mine-shop { display: block; padding: 12px 0; }
+.remind-page .home-rows .mine-shop > b { font: 600 var(--fs-lg) / 1.5 var(--hd); }
+.mine-shop > ul { margin: 0; padding: 0; list-style: none; }
+.home-rows .mine-shop li { padding: 2px 0; border-top: 0; }
+.app .remind-page .home-rows .mine-shop li > a { display: flex; align-items: center; gap: 0 14px; min-height: 48px; }
+.home-rows .mine-shop li b { flex: none; font-weight: 400; }
+.home-rows .mine-shop li > a:only-child { grid-column: 1 / -1; }
+.mine-shop .mine-go { margin-left: auto; font-weight: 600; }
+.mine-shop .mine-go u { text-underline-offset: 3px; }

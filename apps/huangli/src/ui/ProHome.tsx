@@ -2,6 +2,8 @@
 import { squeeze, tidy, tidyUser,  tidyWords, Zw, withGo } from './tidy';
 import { Component, Fragment,   useEffect, useLayoutEffect,  useRef, useState,  type ReactNode } from 'react';
 import { MAX_DAY,    ymd } from '../domain/almanacShared';
+import { sameShop } from '../domain/countdown';
+import { cleanName } from '../services/family';
 import { bySoon, soonSay, lastOffice, orderTitle, orderWho, KE_TYPES, NEW_TYPES, OPTIONAL, plusDays, MANY_COMMISSIONS, isShop, isBlank, exportText, deleteCommission, loadCommissions, newCommission, saveCommission, type Commission, type KeItemDef, type KeTypeId } from '../domain/proBase';
 import { tzOf } from '../services/api';
 import { saveFile } from '../services/saveFile';
@@ -19,10 +21,11 @@ import type { previewImport as PreviewImport } from '../domain/pro';
 export const LI = /过大礼|下聘|聘礼|彩礼|纳采/; // 订婚、过大礼同一个事项、两件事，各带各的（r11-B10）
 /** 选日子里定的这一条，和日课单这一项是不是同一件事 */
 export const sameThing = (it: Pick<KeItemDef, 'id' | 'ruleEvent'>, x: Coming) => !!x.event && x.event === it.ruleEvent && x.name !== '领证' && (it.id === 'nacai' ? LI.test(x.name) : it.id !== 'dinghun' || !LI.test(x.name));
+/** shop：单子抬头写的店名，别家店的不带（34i-2）。 */
 /** 选日子里定过、办过的，自家单子直接带上，不叫人再挑一遍（N24-4）：往后定了的先用，没有就用近两个月办过的；同一件事只带给头一项。丧事日课另有自己的带法。 */
-export function pickedChoices(type: KeTypeId, today: string): Record<string, string> {
+export function pickedChoices(type: KeTypeId, today: string, shop = ''): Record<string, string> {
   if (type === 'sangshi') return {};
-  const mine = comingDates('').filter((x) => x.event && x.name !== '领证' && x.date >= plusDays(today, -60) && (x.date >= today || answerOf(x) !== 'moved'));
+  const mine = comingDates('').filter((x) => x.event && x.name !== '领证' && (!isShop(type) || sameShop(x.name, `${shop}开业`)) && x.date >= plusDays(today, -60) && (x.date >= today || answerOf(x) !== 'moved'));
   const used = new Set<string>();
   return Object.fromEntries(KE_TYPES[type].items.flatMap((it) => {
     const xs = mine.filter((x) => sameThing(it, x)), key = it.id === 'nacai' ? 'nacai' : it.ruleEvent!, at = xs.find((x) => x.date >= today) ?? xs[xs.length - 1];
@@ -272,11 +275,16 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     freshed.current = query;
     const now = new Date();
     const q = new URLSearchParams(query);
+    // 开业定好以后点来的：同一家店的自家单子有了就接着用（还没定稿的换成这天），不多出一张（34i-2）
+    const shop = cleanName(q.get('dian') ?? ''), kai = q.get('kaiye');
+    const had = fresh === 'kaidian' && okDate(kai) && loadCommissions().find((c) => c.home && isShop(c.type) && c.office.trim() === shop && (c.choices.kaiye?.date === kai || (!!shop && !c.finals.length)));
+    if (had && (had.choices.kaiye?.date === kai || update({ ...had, items: [...new Set([...had.items, 'kaiye'])], choices: { ...had.choices, kaiye: { date: kai! } } }))) return location.replace(proHash(had.id));
     const base = newCommission(fresh as KeTypeId, ymd(now).slice(0, 7), now);
-    const choices = Object.fromEntries(KE_TYPES[base.type].items.flatMap((i) => (okDate(q.get(i.id)) ? [[i.id, { date: q.get(i.id)! }]] : [])));
+    const got = fresh === 'kaidian' ? pickedChoices('kaidian', ymd(now), shop) : {};
+    const choices = Object.fromEntries(KE_TYPES[base.type].items.flatMap((i) => ((d) => (okDate(d) ? [[i.id, { date: d }]] : []))(q.get(i.id) ?? got[i.id])));
     let death: unknown;
     try { death = fresh === 'sangshi' ? JSON.parse(localStorage.getItem('huangli.zuoqi') ?? 'null') : null; } catch { /* 读不到就自己填 */ }
-    const c: Commission = { ...base, home: true, ...(Object.keys(choices).length ? { choices, items: [...new Set([...base.items, ...Object.keys(choices)])] } : {}), ...(okDate(death) ? { death } : {}) };
+    const c: Commission = { ...base, home: true, ...(shop ? { office: shop } : {}), ...(Object.keys(got).length ? { fromPick: got } : {}), ...(Object.keys(choices).length ? { choices, items: [...new Set([...base.items, ...Object.keys(choices)])] } : {}), ...(okDate(death) ? { death } : {}) };
     if (update(c)) location.replace(proHash(c.id));
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const back = () => {

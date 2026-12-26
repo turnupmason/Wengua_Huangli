@@ -892,7 +892,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
   // N24-4：单子先建、日子后定的，打开时把「选日子」里定的补进还空着的那几项；带过又自己去掉的那天不再塞回来
   useEffect(() => {
     if (!c0.home || c0.noJia || c0.finals.length) return;
-    const got = Object.fromEntries(Object.entries(pickedChoices(c0.type, ymd(new Date()))).filter(([id, d]) => !c0.choices[id]?.date && c0.fromPick?.[id] !== d));
+    const got = Object.fromEntries(Object.entries(pickedChoices(c0.type, ymd(new Date()), c0.office.trim())).filter(([id, d]) => !c0.choices[id]?.date && c0.fromPick?.[id] !== d));
     if (Object.keys(got).length) set((x) => ({ fromPick: { ...x.fromPick, ...got }, choices: { ...x.choices, ...Object.fromEntries(Object.entries(got).map(([id, date]) => [id, { ...x.choices[id], date }])) }, ...(x.jiaAuto ? { jiaAuto: x.jiaAuto } : {}) }));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // 第九轮二遍回归 x3-B6：家用版存着的四维山没有兼向（旧单子、带入时没带兼向）的，按不兼（正向）补上，定稿不卡在「请再选兼向」
