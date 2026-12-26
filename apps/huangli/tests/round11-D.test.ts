@@ -79,7 +79,7 @@ describe('小六壬答所问（r01-5、r06-7、r39-7、r25-2）', () => {
   it('六宫每类都有话、都有一条能照做的；问输赢的说得出赢面', () => {
     for (const g of GONGS) for (const [k, l] of Object.entries(ASKED)) {
       const todo = askTodo(g.name, l[0]);
-      expect(todo.length, `${g.name}${k}`).toBeGreaterThanOrEqual(k === 'other' || k === 'day' ? 1 : 2); // 这两类的那一条在页面上加
+      expect(todo.length, `${g.name}${k}`).toBeGreaterThanOrEqual(k === 'other' || k === 'day' ? 0 : 1); // 这两类的那一条在页面上加；「照实际情况拿主意」只在钱、官司、身体上写（mang7c）
       if (!['day', 'which', 'other'].includes(k)) expect(ASK_SAY[g.name][k as 'do'].every(Boolean), `${g.name}${k}`).toBe(true);
     }
     for (const g of GONGS) expect(ASK_SAY[g.name].win[0]).toMatch(/赢面|输面|输赢/);
