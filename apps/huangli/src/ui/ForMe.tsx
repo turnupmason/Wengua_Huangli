@@ -21,6 +21,7 @@ import { useDays } from './LeadSay';
 import { hasNativeBridge } from '../services/platform';
 import { BirthInput } from './PickJiaCard';
 import { tidy, tidyUser, withGo } from './tidy';
+import { land } from './stay';
 import './ForMe.css';
 
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
@@ -198,7 +199,7 @@ function Month({ jia, me, member, today, onDay, onClose }: { jia: Jia; me: Who; 
   const days = member ? got : got?.slice(1); // 免费：明天起 7 天
   const word = (d: Day, k: Kind) => d.items.find((x) => x.kind === k)!.word;
   return (
-    <div className="fm-30" ref={(e) => { if (e && two && !seen.current) { seen.current = true; e.scrollIntoView?.({ block: 'center' }); } }}>
+    <div className="fm-30" ref={(e) => { if (e && two && !seen.current) { seen.current = true; land(() => e.scrollIntoView?.({ block: 'center' })); } }}>
       {(all.length > 1 || mate) && <p>{all.map((w, n) => <button key={w.name + w.birth} type="button" aria-pressed={!two && n === i} onClick={() => { setI(n); setAt(''); setTwo(false); }}>{w.name}</button>)}{mate && <button type="button" aria-pressed={two} onClick={() => setTwo(true)}>两个人</button>}</p>}
       {two && mate && !failed ? (
         <table aria-busy={!a2 || !b2}>

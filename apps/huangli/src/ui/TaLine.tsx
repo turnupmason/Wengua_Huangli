@@ -29,6 +29,7 @@ import { BirthInput } from './PickJiaCard';
 import { openDates, putAsk, readAsk } from '../services/homeLine';
 import { tidy, tidyUser, withGo } from './tidy';
 import './next.css'; // 表单按钮和别处一样大（N08-10）
+import { land } from './stay';
 import './shun.css';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,7 +55,7 @@ export function TaLine({ on }: { on?: string }) {
   const key = me && ISO.test(me) && ta && (on || just) ? `ta:${me}:${ta.birth}:${from}` : null;
   const r = useRemote(key, () => Promise.all([forMeDays(me!, from, 8, jia), forMeDays(ta!.birth, from, 8, {}) /* TA 不套我家的生肖、坐向 */, digest().catch(() => [])]).then(([a, b, ds]) => ({ a, b, ds, key })));
   // 从「周日约小林正合适」那条提醒点进来，停在和小林那一块（16g-A）；日历里点回来、没存着的，先看上面那句
-  useEffect(() => { if (/[?&]ta=1/.test(location.hash) && (r.data || (!ta && !/from=cal/.test(location.hash)))) document.querySelector('.ta-line, .ta-add')?.scrollIntoView?.({ block: 'center' }); }, [!!r.data]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时
+  useEffect(() => { if (/[?&]ta=1/.test(location.hash) && (r.data || (!ta && !/from=cal/.test(location.hash)))) land(() => document.querySelector('.ta-line, .ta-add')?.scrollIntoView?.({ block: 'center' })); }, [!!r.data]); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时
   // 从日历「周末约学长」点回来，存的人被清掉了：页面最上面那张卡说（CalTa.tsx）；别处来的说一声，能重新记（05d-2）
   if (!ta && !ask && cal?.ta) return null;
   if (!ta && !on && !ask && /[?&]ta=1/.test(location.hash)) return <button type="button" className="ta-add" onClick={() => { if (me) setAsk(true); else location.hash = '#/today?jia=1'; }}>{withGo(`日历里约的那位，这台${onDesk() ? '电脑' : '手机'}上没存着了。再记一下，接着看你们俩`)}</button>;

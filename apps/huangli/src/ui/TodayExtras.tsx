@@ -7,6 +7,7 @@ export { daySay };
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { tidy, tidyUser, withGo, Zw } from './tidy';
 import { scrollBehavior } from './motion';
+import { land } from './stay';
 import { lazyRetry, useRemote } from './common';
 import { digest } from '../services/digest';
 import { leftSay } from '../domain/countdown';
@@ -135,7 +136,7 @@ export function AskDaily({ plain = false }: { /** 没填生日、刚办完一件
   useEffect(() => {
     const at = () => {
       if (!/^#\/today\?(.*&)?me=1/.test(location.hash)) return;
-      document.querySelector('.leaf-foryou')?.scrollIntoView?.({ block: 'center' });
+      land(() => document.querySelector('.leaf-foryou')?.scrollIntoView?.({ block: 'center' }));
       const d = /[?&](d=\d{4}-\d\d-\d\d)/.exec(location.hash)?.[1]; // 日历里点进来看的是那天，重开还在那天
       history.replaceState(history.state, '', `#/today${d ? `?${d}` : ''}`);
     };

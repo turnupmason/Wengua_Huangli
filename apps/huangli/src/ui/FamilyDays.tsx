@@ -22,6 +22,7 @@ import { CrisisHelp } from './CrisisHelp';
 import { DateBox } from './DateBox';
 import { KeepAgain, KeepNote } from './KeepLine';
 import { scrollBehavior } from './motion';
+import { land } from './stay';
 import { dropHund, keepHund } from './Nexts';
 import { BabyDays, LunarMd, RemindMe } from './NextThing';
 import { copyWords } from './dianji/toolShare';
@@ -59,7 +60,7 @@ function Row({ x, today, act, at = '', said }: { x: Omit<FamilyDay, 'id'> & { id
 function CallRow({ today }: { today: string }) {
   const want = /[?&]call=1/.test(location.hash), [open, setOpen] = useState(want), [off, setOff] = useState(false);
   const x = callNext(today), box = useRef<HTMLUListElement>(null);
-  useEffect(() => { if (want) setTimeout(() => box.current?.scrollIntoView?.({ block: 'center' }), 80); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 从日历、首页点进来那一下
+  useEffect(() => { if (want) land(() => box.current?.scrollIntoView?.({ block: 'center' })); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 从日历、首页点进来那一下
   if (off || !x) return off ? <p role="status">{tidy('好，不列了。')}<button type="button" className="dj-inline" onClick={() => { putAsk('call', ''); setOff(false); }}>撤回</button></p> : null;
   return (
     <ul ref={box} className="home-rows"><li>
@@ -195,12 +196,12 @@ export function FamilyDays() {
   const [got, setGot] = useState(() => sharedDays());
   // 从提醒、首页点进来的，翻到那一天、摊开（#/wode?d=日期）
   const [at, setAt] = useState(askedDay);
-  useEffect(() => { if (at) setTimeout(() => document.querySelector(`[data-at~="${at}"]`)?.scrollIntoView?.({ block: 'center' }), 80); }, [at]);
+  useEffect(() => { if (at) land(() => document.querySelector(`[data-at~="${at}"]`)?.scrollIntoView?.({ block: 'center' })); }, [at]);
   // 页面开着时又点了一条家人发来的
   useEffect(() => { const on = () => { setGot(sharedDays()); setAt(askedDay()); }; window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on); }, []);
   const [open, setOpen] = useState<'' | 'add' | 'share'>(wantJi() || wantShen() !== null ? 'add' : '');
   const box = useRef<HTMLElement>(null);
-  useEffect(() => { if (wantJi() || wantShen() !== null) setTimeout(() => box.current?.scrollIntoView?.({ block: 'start' }), 80); }, []);
+  useEffect(() => { if (wantJi() || wantShen() !== null) land(() => box.current?.scrollIntoView?.({ block: 'start' })); }, []);
   const [said, setSaid] = useState('');
   const [on, setOn] = useState(''); // 说的是哪一行；空的写在按钮底下
   const say = (s: string, id = '') => { setSaid(s); setOn(id); };

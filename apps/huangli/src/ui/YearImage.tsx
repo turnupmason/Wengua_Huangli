@@ -5,6 +5,7 @@ import { shareBase } from '../domain/calendarShare';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { fetchTeaser } from '../services/api';
 import { shareCard } from './dianji/toolShare';
+import { land } from './stay';
 import { tidy } from './tidy';
 
 /** 十月起看明年，同按事页。 */
@@ -21,7 +22,7 @@ export async function yearRows(event: EventId, today: string, zhu?: Zhu): Promis
 
 export function YearImage({ event, name, today, zhu, auto = false }: { event: EventId; name: string; today: string; zhu?: Zhu; /** 从按事页「存成长图」点进来的，停在这里 */ auto?: boolean }) {
   const [say, setSay] = useState(''), box = useRef<HTMLElement>(null), y = yearOfTable(today);
-  useEffect(() => { if (auto) box.current?.scrollIntoView({ block: 'center' }); }, [auto]);
+  useEffect(() => { if (auto) land(() => box.current?.scrollIntoView({ block: 'center' })); }, [auto]);
   const go = async () => {
     setSay('正在排全年的日子…');
     try {
