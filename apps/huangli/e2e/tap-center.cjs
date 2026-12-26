@@ -21,10 +21,10 @@ const measure = ({ aim, again } = {}) => {
   if (again !== undefined) return out[0]; scrollTo(0, keep); return out; };
 /** 一口气滑着量，浮条（一滑就收、停下才出）和真 Safari 的粘顶栏都来不及跟上：可疑的一个个滑过去、停稳了再量，还点不中的才算（2026-12-25 五套走查：「联系我们」「回官网」「北」「收到的」都是这样误报的）。 */
 const check = async (page) => {
-  const rest = async () => { for (let i = 0; i < 2; i++) { await page.waitForTimeout(300); await page.clock.runFor(300); } }, keep = await page.evaluate(() => scrollY), out = [];
+  const rest = async () => { for (let i = 0; i < 2; i++) { await page.waitForTimeout(300); await page.clock.runFor(300); } }, keep = await page.evaluate(() => { window.__tapX = [...document.querySelectorAll('*')].filter((e) => e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)).map((e) => [e, e.scrollLeft]); return scrollY; }), out = []; // 横着滑的一排（选日子的分类）量完滑回原处，后面还要截图
   await page.evaluate(() => scrollTo(0, 0)); await rest(); const n = (await page.evaluate(measure)).length;
   for (let i = 0; i < n; i++) { await page.evaluate(measure, { aim: i }); await rest(); const x = await page.evaluate(measure, { again: i }); if (x) out.push(x); }
-  await page.evaluate((y) => scrollTo(0, y), keep); return [...new Set(out)]; };
+  await page.evaluate((y) => { for (const [e, x] of window.__tapX) e.scrollLeft = x; scrollTo(0, y); }, keep); return [...new Set(out)]; };
 module.exports = { measure, check };
 if (require.main === module) (async () => { const b = await webkit.launch(), all = {}, W = +(process.env.W || 402);
   const queue = [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n))); const n = queue.length;

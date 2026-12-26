@@ -34,7 +34,10 @@ const measure = ([TOK, FLAGS, SQO, SQC]) => { const out = { start: 0, odd: 0, fl
         if (any && !has) out.lone.push(`${(blk.innerText || '').replace(/\s+/g, ' ').slice(-12)} ${blk.tagName.toLowerCase()}.${String(blk.className).split(' ')[0]}`); }
       // 一句话直接放在弹性盒、网格里：每段字、每个排版小块各成一格，中间被 gap 撑开（日课单「相同点 （ 2）」）。整句外面要包一层
       for (const g of document.querySelectorAll('.app :is(.pq-l, .pq-r, .zw, .tw, span[class="alm-nw"])')) { const p = g.parentElement; if (!g.checkVisibility() || !/flex|grid/.test(getComputedStyle(p).display)) continue;
-        /* 只数「字」：裸的字、排版的小块；箭头、按钮、印章各占一格是本来就要的 */ if ([...p.childNodes].filter((x) => (x.nodeType === 3 ? x.nodeValue.trim() : x.nodeType === 1 && x.matches('.pq-l, .pq-r, .tw, span[class="alm-nw"]'))).length > 1 && !out.cell.includes(p)) out.cell.push(p); }
+        /* 只数「字」：裸的字、排版的小块；箭头、按钮、印章各占一格是本来就要的。开通卡底下「一年多少、一月多少」本来就是两样 */ const parts = [...p.childNodes].filter((x) => (x.nodeType === 3 ? x.nodeValue.trim() : x.nodeType === 1 && x.matches('.pq-l, .pq-r, .tw, span[class="alm-nw"]'))); if (parts.length < 2 || out.cell.includes(p) || p.matches('.acct-bar p')) continue;
+        // 格与格不隔开、都在一行、头尾没有会被收掉的空格：看着就是一句整话，不算
+        const mid = parts.map((x) => { r2.selectNode(x); const c = r2.getBoundingClientRect(); return (c.top + c.bottom) / 2; }), line = parseFloat(getComputedStyle(p).fontSize) / 2;
+        if (parseFloat(getComputedStyle(p).columnGap) > 0 || Math.max(...mid) - Math.min(...mid) > line || parts.some((x) => x.nodeType === 3 && /^[ \n]|[ \n]$/.test(x.data))) out.cell.push(p); }
       out.cell = out.cell.map((p) => `${p.tagName.toLowerCase()}.${String(p.className).split(' ')[0]}「${p.textContent.trim().slice(0, 14)}」`);
       // 排版说好不拆的词（tidy.tsx 的 TOKEN）拆成了两行：按块把字接起来找词，再看头尾两个字是不是同一行
       const seen = new Set(), re = new RegExp(TOK, FLAGS); const w5 = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT);

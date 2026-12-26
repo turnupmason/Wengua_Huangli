@@ -53,14 +53,14 @@ module.exports = [
     must(/这个文件认不出来/.test(await text(page)), '坏文件没说认不出来'); must(/定好的日子 ?3 ?个/.test(await text(page)), '坏文件把原来的弄没了');
   } },
   { name: '结果-反馈-写了一句再复制', hash: '#/fankui', ls: SEED.ME, run: async (page, { settle }) => {
-    await B(page, '复制这段话').click(); await settle(page); must(/先写一句/.test(await text(page, '.home-form [role=status]')), '空着没拦');
+    await B(page, '复制这段话').click(); await settle(page); must(/先写一句/.test(await text(page, '.home-form [role=alert]')), '空着没拦');
     await page.context().grantPermissions(['clipboard-write']).catch(() => {}); // 按压自查用的 Chromium 无头时不让写剪贴板，先给上；WebKit 不认这一项，照旧
     await B(page, '看不懂').click(); await page.getByLabel('想说的').fill('今天这句看不懂'); await B(page, '复制这段话').click(); await settle(page);
     const t = await text(page); must(/复制好了/.test(t) && /不带生日/.test(t), '复制以后没说复制好了');
   } },
   { name: '结果-账号-点开登录', hash: '#/wode', ls: SEED.FULL, run: async (page, { settle }) => {
     await page.locator('.mine-acct').click(); await settle(page); await page.getByRole('button', { name: '获取验证码' }).click(); await settle(page);
-    const t = await page.getByRole('dialog').innerText(); must(/邮箱地址好像不对/.test(t) && /换设备前先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
+    const t = await page.getByRole('dialog').innerText(); must(/先填邮箱/.test(t) && /换设备前先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
   } },
   { name: '结果-账号-开通卡收钱那几步', hash: '#/wode?join=1', ls: SEED.FULL, run: async (page, { settle }) => {
     // 没登录、没开会员的人点「开通」：试用怎么收钱那几步，逐字量落在哪一行。路径「我的」›「我的账号」›「管理订阅」两行以内、每一段不拆；几个短词、邮箱不从中间断
