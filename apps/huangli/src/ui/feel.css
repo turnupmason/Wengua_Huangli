@@ -33,7 +33,7 @@
 .app .today-page .leaf-body .leaf-chong-top.is-fill > button:not(.leaf-chong-edit) { position: relative; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 0 30px 0 12px; font: inherit; border-radius: 10px; background: var(--zhu-soft); text-align: left; text-decoration: none; }
 .app .leaf-chong-top.is-fill > button .go { position: absolute; right: 13px; top: 50%; translate: 0 -50%; }
 /* 好时辰、财神各一行：整行能点，左边和上下几行对齐，箭头靠最右。44 高的点按区下沿往宜忌栏让 6px（那里没有可点的）；一行、两行、三行，字离上一行和下面虚线都一样远（e2e/today-lines.cjs） */
-.app .leaf-hours > button { position: relative; width: calc(100% + 8px); min-height: 44px; margin: 0 0 0 -4px; padding: 6px 18px 11px 4px; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: left; cursor: pointer; }
+.app .leaf-hours > button { position: relative; width: calc(100% + 8px); min-height: 44px; margin: 0 0 0 -4px; padding: 6px 18px 11px 4px; border: 0; background: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); text-align: left; text-wrap: balance; cursor: pointer; }
 .app .leaf-hours > button .go { position: absolute; right: 7px; top: calc(50% - 4px); translate: 0 -50%; color: var(--mo-3); }
 .app .leaf-hours > .is-next { padding-right: calc(var(--fs-sm) * 3 + 24px); }
 
