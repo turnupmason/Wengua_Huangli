@@ -170,9 +170,12 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .jie-list p { margin: 0; font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 .jie-list blockquote { margin: 4px 0 0; font: var(--fs-lg)/1.8 var(--bd); color: var(--mo); }
 .jie-list a { display: inline-block; padding: 11px 0; color: var(--mo-3); text-decoration: none; }
+.jie-list .jie-first { color: var(--mo); font-weight: 600; }
 .jie-list small { display: block; font: var(--fs-sm)/1.6 var(--sn); }
+.jie-list .jie-era { margin: -8px 0 4px; color: var(--mo-3); }
 .jie-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; font: var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .jie-acts button { min-height: 48px; padding: 0 18px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.jie-acts [role='status']:not(:empty) { flex: 1 0 100%; order: 1; }
 .jie-acts .is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .jie-all { display: grid; gap: 14px; }
 .jie-all h2 { margin: 0 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
@@ -181,6 +184,7 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .jie-all a[aria-current] { color: var(--mo); font-weight: 600; }
 /* 典籍首页「今天翻到这一页」 */
 .jie-today { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; padding: 12px 0; border-block: 1px solid var(--rule-2); color: var(--mo); text-decoration: none; font: var(--fs-sm)/1.5 var(--sn); }
+.jie-today + .jie-today { border-top: 0; }
 .jie-today small { font-size: var(--fs-sm); color: var(--mo-2); }
 .jie-today > div { flex: 1 0 100%; font: var(--fs-md)/1.8 var(--bd); }
 @media print { .jie-acts, .jie-all { display: none; } }

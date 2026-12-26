@@ -51,8 +51,11 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-steps li:first-child { border-top: 0; }
 .next-steps li:has(> a:first-child) { padding-block: 0; } /* 链接自己就 44 高，不再垫上下（39i-排1） */
 .next-few { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
+.next-steps li > .few-go { display: flex; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.few-go > time { margin-left: auto; text-align: end; } /* 日期靠右，箭头在最后（r28j-8） */
 .next-steps li > span { display: grid; flex: 1 1 7.5em; min-width: 0; } /* 左边不到十来个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
 .next-steps li > :not(:first-child):is(a, button) { margin-left: auto; }
+.app .next-steps li > button.is-quiet { padding-right: 0; text-align: right; } /* 「改」和「已经出了」右边对齐（L01j-P2） */
 .next-steps li:has(> time) { display: block; } /* 日期写在下面一行：推到右边，把左边的说明挤成三四行（227-8） */
 .app .mine-page .next-steps h3 { font: 600 var(--fs-lg) / 1.4 var(--hd); }
 .next-steps li > :not(:first-child):is(a, button) { white-space: nowrap; } /* 日子不锁：「1月23日（周六），更好的 1月29日」320 宽超大字一行放不下，锁着会把整张卡撑出屏幕 */ /* 折到下一行的也靠右，和上下几行对齐 */

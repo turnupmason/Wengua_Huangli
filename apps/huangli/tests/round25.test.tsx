@@ -70,7 +70,7 @@ describe('第六批重走', () => {
     expect(least('1984-06-01')).toEqual({ date: '2027-01-23', tier: '平' }); // 原来推 1月22日「凶」
     expect(least('1992-05-05')!.tier).toBe('凶'); // 一天「平」都没有的，照旧说相对好的那天
     const f = (await see('#/pick?e=chuxing&m=2027-01&d=2027-01-23', { ls: { 'huangli.jia.v2': JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1984-06-01', single: true }] }) }, tag: 'r25-ping' })).face.join('\n');
-    expect(f).toMatch(/这个月能走的，不好不坏/); expect(f).toMatch(/照方便的钟点/); expect(f).not.toMatch(/没约的另挑一天/); expect(f).not.toMatch(/1月22日（周五）[^\n]*非走不可/);
+    expect(f).toMatch(/这个月能走的，不好不坏/); expect(f).toMatch(/照常走/); expect(f).not.toMatch(/没约的另挑一天/); expect(f).not.toMatch(/1月22日（周五）[^\n]*非走不可/);
   }, 60000);
   it('同住的不叫打越洋电话（r37d-1）；定好「好不好走」的，平日子出门不写缓（N18-F）', async () => {
     const { familyAll } = await import('../src/services/homePlan'), { forMe } = await import('../src/domain/forMe');

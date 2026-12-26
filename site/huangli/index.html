@@ -428,7 +428,8 @@ section.en-sec { padding-block: 8px; }
 /* 标点挤压（页尾脚本 squeeze，做法同 App）：相邻两个全角标点收半个字；句中的开括号前补半格再收回，折到行首时顶到左边线。
    各家浏览器同一套：Chrome 自己也会挤（text-spacing-trim），可不折行的块打头它不收、和这里收的又会叠在一起，所以关掉它 */
 body { text-spacing-trim: space-all; }
-.pq-r { margin-inline-end: -.5em; }
+.pq-r { letter-spacing: -.5em; }
+.shu .pq-r { letter-spacing: normal; margin-inline-end: -.5em; } /* 竖排：Safari 里负字距会让括号压到前一个字 */
 :lang(zh-Hant) .pq-m { margin-inline-end: -.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
 .pq-l { margin-inline-start: -.5em; }
 .zh { padding-inline-start: .5em; }

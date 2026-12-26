@@ -228,9 +228,9 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     await waitFor(() => expect(head(r)).toMatch(/^2027年3月10日：出行大凶/), { timeout: 8000 });
     await waitFor(() => expect(card.querySelector('.dj-ans-rows > div')!.textContent).toMatch(/^几点出发好(最好 ?)?.时（/), { timeout: 8000 });
   }, 40000);
-  it('出发日离今天不到 8 天，也往前找更好的一天（原来只往后找）', async () => {
+  it('出发日离今天不到 8 天，前后都找，先给近的（12月24日差三天，12月29日差两天；32j-5）', async () => {
     const r = await go('2026-12-27', '09:30', '东南');
-    await waitFor(() => { expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到12月24日（平）'); expect(r.container.querySelector('.dj-ans-say')!.textContent).toContain('12月29日（平）也可以。'); }, { timeout: 8000 }); // 大字只写一天
+    await waitFor(() => { expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到12月29日（平）'); expect(r.container.querySelector('.dj-ans-say')!.textContent).toContain('12月24日（平）也可以。'); }, { timeout: 8000 }); // 大字只写一天
     // 巳时往东南：鹤神、太白、《碧玉经》都没有另说，小标题下面不留空
     const h4 = [...r.container.querySelectorAll('h4')].find((h) => h.textContent === '往东南去')!;
     expect(h4.nextElementSibling!.textContent).toBe('鹤神、太白这天都不在这一边，《碧玉经》也没说忌；巳时往这边，书上没有另外的说法。');
@@ -240,9 +240,9 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2027年2月5日：出行上吉，适合出门');
     await waitFor(() => expect(r.container.querySelector('.dj-ans-rows > div')!.textContent!.replace(/[\s\u200b\u2060]/g, '')).toMatch(/^几点出发好最好卯时（5–7点.*19–21点/), { timeout: 8000 });
   }, 30000);
-  it('白天没有能用的时辰的那天，和选日子同一句「照常走，照方便的钟点出门就行」', async () => {
+  it('白天没有能用的时辰的那天，和选日子同一句「照常走」，钟点照时辰盘', async () => {
     const r = await go('2027-01-05'); // 小寒 22:10 才交节
-    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2027年1月5日：出行平，照常走，照方便的钟点出门就行');
+    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2027年1月5日：出行平，照常走，几点上路都行');
   }, 30000);
 });
 

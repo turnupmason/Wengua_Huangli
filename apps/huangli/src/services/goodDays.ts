@@ -46,7 +46,7 @@ export async function goodDays(from: string, n: number, items: OftenItem[], read
 }
 const itemOf = (e: EventId): OftenItem => { const s = loadStore(), { couple, zhu } = pickDefaults(e, s.sets[s.cur] ?? {}, nowClock().day); return { e, couple, zhu }; };
 /** 那天挑几点，「11–13 点」；不挑钟点的、取不到的给空。 */
-export const clockAt = async (e: EventId, date: string) => /\d+–\d+ 点/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[0] ?? '';
+export const clockAt = async (e: EventId, date: string) => /^(?!避开).*?(\d+–\d+ 点)/.exec(await fetchHour(date, itemOf(e)).catch(() => ''))?.[1] ?? '';
 /** 同上，那天只有几点能用的照那几点说：理发页写「只有 15–19 点能用」，提醒里不另说 15–17 点（N37g-3）。 */
 const clockOf = (e: EventId, { date }: GoodDay) => clockAt(e, date); // 只说一个钟点的，处处说最好的那段，和首句、提醒同一个（N09f-5）
 const weekendOff = async () => { const { publishedHoliday } = await import('../domain/holidayTables'); return (d: string) => /[六日]/.test(weekOf(d)) && !publishedHoliday(d, holidayDefault() || 'cn')?.work; };
@@ -148,20 +148,25 @@ export async function nextCut(cut: string, from = plus(cut, 21)): Promise<Cut | 
   return { ...x, say, zheng, ...(/[六日]/.test(weekOf(x.date)) && !off(x.date) ? { work: `那天调休上班${/ (17|19)–/.test(say) ? '，下班去' : ''}` } : {}), ...(say.includes('、') ? {} /* 不止一段的，早晚都行 */ : / (19|21)–/.test(say) ? { dark: '只有晚上这段好，先问店里几点关门' } : / (5–7|5–9|7–9) 点/.test(say) ? { dark: '只有早上这段好，先问店里几点开门' } : {}), ...(out && late ? { later: { date: out.date, say: late } } : {}) };
 }
 /** 办完了下回哪天合适：隔够天数（domain/after.ts AGAIN）以后头一个吉日，那以后二十天里有周末也合适的给周末（3月4日周四、3月21日周日，上班的人要后一天）（N23 要什么、N23h-7）；收账这类上班办的不挑周末。两个月里没有给 undefined，取不到就抛。 */
-export async function nextAgain(e: EventId, date: string): Promise<{ date: string; say: string; /** 中间空了两个多星期的，说清那一段没有（p04i-1：收账一下跳到七周后） */ skip?: string } | undefined> {
+export async function nextAgain(e: EventId, date: string): Promise<{ date: string; say: string; /** 只有晚上那段好的：说清楚；白天能去的另给一天（39j-2：冬天周日晚上 7 点去岸边） */ dark?: string; alt?: { date: string; say: string }; /** 中间空了两个多星期的，说清那一段没有（p04i-1：收账一下跳到七周后） */ skip?: string } | undefined> {
   const from = [plus(date, AGAIN[e] ?? 14), nowClock().day /* 那天过了还没去的，从今天往后找 */].sort()[1];
-  const xs = ((await goodDays(from, 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff(), x = (atDesk('', e) ? undefined : xs.find((v) => v.date <= plus(xs[0].date, 20) && off(v.date))) ?? xs[0];
-  if (!x) return undefined;
-  const h = await clockAt(e, x.date);
-  return { date: x.date, say: `${mdOf(x.date)}（${weekOf(x.date)}）${h && ` ${h}`}`, ...(xs[0].date > plus(from, 14) ? { skip: `${mdOf(from)}到${mdOf(plus(xs[0].date, -1))}没有合适的日子，等不及的照常办` } : {}) };
+  const xs = ((await goodDays(from, 64, [itemOf(e)]))[e] ?? []).filter((v) => !v.sang && !isEve(v.date)), off = await weekendOff();
+  if (!xs[0]) return undefined;
+  // 约饭晚上正好；钓鱼、种花、去庙里这些先给白天有好钟点的周末，都在晚上的照给，另给一个白天的
+  const desk = atDesk('', e), day = !desk && e !== 'yanke', ws = desk ? [] : xs.filter((v) => v.date <= plus(xs[0].date, 20) && off(v.date)), clocks = new Map<string, string>();
+  const isDark = async (v: GoodDay) => { const h = await clockAt(e, v.date); clocks.set(v.date, h); return day && Number(/^(\d+)/.exec(h)?.[1] ?? 9) >= 17; };
+  const first = async (vs: GoodDay[]) => { for (const v of vs) if (!await isDark(v)) return v; return undefined; };
+  const sayOf = (v: GoodDay) => `${mdOf(v.date)}（${weekOf(v.date)}）${clocks.get(v.date) && ` ${clocks.get(v.date)}`}`;
+  const x = await first(ws) ?? ws[0] ?? xs[0], late = await isDark(x), alt = late ? await first(xs.filter((v) => v !== x && off(v.date))) ?? await first(xs.filter((v) => !off(v.date)).slice(0, 12)) : undefined;
+  return { date: x.date, say: sayOf(x), ...(late ? { dark: '那天好钟点只在晚上' } : {}), ...(alt ? { alt: { date: alt.date, say: sayOf(alt) } } : {}), ...(xs[0].date > plus(from, 14) ? { skip: `${mdOf(from)}到${mdOf(plus(xs[0].date, -1))}没有合适的日子，等不及的照常办` } : {}) };
 }
 /** 下回哪天：和办完那张卡上写的同一天。首页「接下来」留一行，前一晚那条也提一句（services/remind.ts）。hid：求子这类不写名字，提醒里也不说。 */
-export interface Round { event: EventId; name: string; date: string; say: string; hid: boolean; hash: string }
+export interface Round { event: EventId; name: string; /** 自己起的叫法 */ own?: string; date: string; say: string; hid: boolean; hash: string }
 export async function nextRounds(today: string): Promise<Round[]> {
   const xs = await Promise.all(openRounds(today).map(async ({ event, name, date }): Promise<Round[]> => {
     const x = event === 'titou' ? await nextCut(date, today) : event === 'chuxing' ? await import('./nextTrip').then((m) => m.nextTrips(today)).then(([v]) => v && { date: v.date, say: `${mdOf(v.date)}（${weekOf(v.date)}）${v.h && ` ${v.h}`}` }) : await nextAgain(event, date);
     const own = name !== dayName(event, showLabel(EVENT_LIST.find((v) => v.id === event)!.label)); // 自己起了名字的，点开还叫那个名字
-    return x ? [{ event, name: event === 'chuxing' ? '出门' : shown(name), date: x.date, say: x.say, hid: isSecret(name, event), hash: `#/pick?e=${event}&m=${x.date.slice(0, 7)}&d=${x.date}${own && event !== 'chuxing' ? `&n=${encodeURIComponent(name)}` : ''}` }] : [];
+    return x ? [{ event, name: event === 'chuxing' ? '出门' : shown(name), ...(own && event !== 'chuxing' ? { own: name } : {}), date: x.date, say: x.say, hid: isSecret(name, event), hash: `#/pick?e=${event}&m=${x.date.slice(0, 7)}&d=${x.date}${own && event !== 'chuxing' ? `&n=${encodeURIComponent(name)}` : ''}` }] : [];
   }));
   return xs.flat().sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -66,7 +66,8 @@ export function farOf(p: Page) {
   const grid = p.lines.flatMap((l) => (/长途避.*([子丑寅卯辰巳午未申酉戌亥])时\d/.exec(l)?.[1] ?? (/^([子丑寅卯辰巳午未申酉戌亥])时\d.*跑长途避开/.exec(l)?.[1] ?? [])));
   const i = p.lines.findIndex((l) => l === '出远门');
   const t = i < 0 ? '' : p.lines[i + 1] ?? '';
-  const avoid = zhisIn(t.split(/避开/)[1]?.split(/[。；]/)[0] ?? '');
+  const at = [...(t.split(/避开/)[1]?.split(/[。；]/)[0] ?? '').matchAll(/(\d+)–(\d+)/g)].map((m) => [Number(m[1]) % 23, Number(m[2])]);
+  const avoid = [...'子丑寅卯辰巳午未申酉戌亥'].filter((_, i) => at.some(([a, b]) => 2 * i >= a && 2 * i < b)); // 写的是钟点「9–11、15–19 点」
   return { grid, text: t, avoid };
 }
 
@@ -276,7 +277,7 @@ export const CROSS: Cross[] = [
       const p = await todayPage(d, full ? '没填' : JW[days.indexOf(d) % 3], false);
       const l = line(p, /(非办不可就挑|平常办事挑)/);
       const told = zhisIn(p.lines.flatMap((x) => [...x.matchAll(/跑长途避开([子丑寅卯辰巳午未申酉戌亥时、]+)/g)].map((m) => m[1])).join(''));
-      const hit = zhisIn(l ?? '').filter((z) => farOf(p).grid.includes(z) && !told.includes(z));
+      const hit = zhisIn(l ?? '').filter((z) => farOf(p).grid.includes(z) && !told.includes(z) && !farOf(p).avoid.includes(z));
       if (l && hit.length && !/出远门|坐车|开车|出门/.test(l)) out.push({ at: d, a: ['首屏', cut(l)], b: ['时辰盘', `${hit.join('')}时贴着「长途避」`] });
     }
     return out;
