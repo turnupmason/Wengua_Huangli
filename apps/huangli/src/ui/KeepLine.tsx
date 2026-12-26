@@ -63,7 +63,7 @@ const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { co
 /** 该存一份的缘故：上次存过以后又添了、Safari 会清掉；没有的是空的。「我的」里常驻的一行也说这句。 */
 export const keepSay = () => (sinceSaved()?.n ? `上次存过以后，${addedWhat()}有添改，再存一份` : safariWeb() ? CLEARED : '');
 /** 前半句说缘故，只给末了能点的那几个字画线。 */
-const Line = ({ say }: { say: string }) => { const [, why, act] = /^(.*[，。])?(.+)$/.exec(say)!; return <a className="keep-line" href="#/cunfen"><span>{why && tidy(why)}<u>{act.replace(/拿回来$/, '')}{act.endsWith('拿回来') && <span className="alm-nw">拿回来</span>}</u><span className="go" aria-hidden="true"> ›</span></span></a>; };
+const Line = ({ say }: { say: string }) => { const [, why, act] = /^(.*[，。])?(.+)$/.exec(say)!, end = /(?:拿回来|怎么留住)$/.exec(act)?.[0] ?? ''; return <a className="keep-line" href="#/cunfen"><span>{why && tidy(why)}<u>{act.slice(0, act.length - end.length)}{end && <span className="alm-nw">{end}</span>}</u><span className="go" aria-hidden="true"> ›</span></span></a>; };
 export const KeepLine = () => { const say = keepSay(); return <Line say={say === CLEARED ? `${CLEARED}。怎么留住` : say || '存一份、拿回来'} />; };
 
 /** 填生日那张表最后一行、iPhone 的 Safari 里「我的日子」那几行末尾：以前填过、回来却是空的——网页多半是 Safari 清掉的（30 天验收 N11-1），App 多半是换了手机（N37-3）。什么都没存着才有；头一回来的也看得到，不说「没了」（r02-U、N29-6）。 */

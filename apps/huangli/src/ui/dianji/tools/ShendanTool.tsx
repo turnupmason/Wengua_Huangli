@@ -96,7 +96,7 @@ function extras(x: DayInfo): string[] {
 
 /** 第十一轮 r05-5：只吃初一、十五的和吃十斋的分开说。 */
 const isBig = (d: number) => d === 1 || d === 15;
-const ZHAI_SAY = '只吃初一、十五的，吃这两天就好；吃十斋的，每月有十天。都对，看自己的习惯。';
+const ZHAI_SAY = '只吃初一、十五的，吃这两天就好；吃十斋的，每月有十天。两样都行。';
 const NEXT_SAY = '「神诞」是神佛的生日；「神佛」是成道、降神这类日子；「十斋」只有吃十斋的人才吃素。';
 /** 接下来的日子：连着几天的同一条（「初八到十五」）只列一次，连着的十斋日也并成一行；从看的那天就开始的不再列。 */
 function nextRows(next: DayInfo[], x0: DayInfo) {
@@ -228,12 +228,12 @@ export default function ShendanTool() {
                     head={cai ? `${w}是正月初五，民间迎财神` : named ? `${w}：${lead ? `${lead}，` : ''}${shortNames(x)}${x.zhai ? '，也是斋日' : ''}` : x.zhai ? (lead ? `${w}是${lead}，也是斋日，宜吃素` : `${w}是十斋日`) : lead ? `${w}是${lead}，不是斋日` : `${w}没有神诞，也不是斋日`}
                     say={x.shen.length
                       ? `${dan ? '「圣诞」就是神佛的生日。' : ''}这天信众多到庙里上香、供花果，也可以在家敬香。${ten ? '逢十殿阎君的生日，旧时讲究虔诚设斋供奉。' : ''}`
-                      : x.zhai ? ZHAI_SAY : cai ? '想迎财神的，早上开门放鞭炮、敬香，或者去财神庙。' : '这天照常过就好。'}
+                      : x.zhai ? ZHAI_SAY : cai ? '想迎财神的，早上开门放鞭炮、敬香，或去财神庙。' : '这天照常过就好。'}
                     rows={rows}
                   />
                   <Todo
                     items={[
-                      x.shen.length ? '想去庙里上香的，就这天去；各地庙会的日子不全一样，照当地庙里的来。' : '想上香、吃素，最常见的是每月初一、十五。',
+                      x.shen.length ? '想去庙里上香的，就这天去；各地不全一样，照当地庙里的来。' : '想上香、吃素，最常见的是每月初一、十五。',
                     ]}
                   />
                   <div className="dj-share no-print">
@@ -289,7 +289,7 @@ export default function ShendanTool() {
                   />
                   <Todo
                     items={[
-                      ...(rows.length ? ['想去庙里上香的，挑下面神佛生日那天；各地不全一样，照当地庙里的来。'] : []),
+                      ...(rows.length ? ['想去庙里上香的，挑下面的神佛生日；各地不全一样，照当地庙里的来。'] : []),
                     ]}
                   />
                   <div className="dj-share no-print">

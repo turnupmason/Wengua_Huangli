@@ -67,7 +67,7 @@ export default function ZhanyanTool() {
               <Answer
                 tone={tone}
                 // 设计复审 g5-48：原「什么时候」一行只是重复输入，改作一句白话说这是按哪个时辰的说法
-                say={`《玉匣记》按${PERIOD[res.zhi]}说的，换个时辰就不同。听听就好。`}
+                say={`《玉匣记》按${res.zhi}时说的，换个时辰就不同。听听就好。`}
                 head={head}
               />
               <Todo
