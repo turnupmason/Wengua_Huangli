@@ -4,13 +4,13 @@
  * 这里守住改法不被改回：文字结构（改我家放段末、「›」不单独折行、读屏停顿、句号不落行首）、假日短名、分享图折行与 CSS。
  */
 import { pickSource } from './pickSource';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { handleAlmanacRequest } from '../server/almanac';
 import type { EventId } from '../src/domain/almanacShared';
 import { holidayOf, holidayShort, type HolidayRegion } from '../src/domain/holidays';
-import type { Jia } from '../src/services/jia';
+import { putStore, type Jia } from '../src/services/jia';
 import { setWhereCn } from '../src/services/api';
 import { wrapRows } from '../src/ui/dianji/toolShare';
 import { Markdown } from '../src/ui/dianji/Markdown';
@@ -82,6 +82,14 @@ describe('今日「填生日，看冲不冲你」（F-07、F-08）', () => {
     fireEvent.change(r.container.querySelector('.fm-ask input[type=date]')!, { target: { value: '2001-03-15' } });
     fireEvent.submit(r.container.querySelector('.fm-ask')!);
     await waitFor(() => expect(r.container.querySelector('.leaf-chong-top')!.textContent).toMatch(/今天不冲你（属蛇）/));
+  });
+  it('只填了大门朝向就存：不说「按出生年重算」；填了生日的照旧说', async () => {
+    const r = await today('2026-12-11', [], true);
+    act(() => void putStore({ cur: 0, sets: [{ shan: '子' } as Jia] }));
+    await waitFor(() => expect(r.container.textContent).toContain('大门朝向记下了'));
+    expect(r.container.textContent).not.toContain('出生年重算');
+    act(() => void putStore({ cur: 0, sets: [{ shan: '子', birth: '1996-06-15' } as Jia] }));
+    await waitFor(() => expect(r.container.textContent).toContain('出生年重算'));
   });
   it('带着 jia=1 进来直接停在「我家」卡上：「保存」条贴着底栏，不用再往下滚去凑它；内容一变会再停一次，慢慢滚会来回晃', () => {
     const t = src('src/ui/TodayView.tsx');

@@ -551,7 +551,8 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   useEffect(() => {
     if (jk === jk0.current) return;
     jk0.current = jk;
-    setNote(zhuFor(jiaNow) ? `已按${setWho(jiaNow)}的出生年重算：常看的等级、冲不冲、最近的好日子都换成按${setWho(jiaNow)}算的。` : '');
+    const z = zhuFor(jiaNow);
+    setNote(z && !z.gz && !z.nv ? (z.shan ? '大门朝向记下了：搬家、动土这些日子照朝向挑。' : '') /* 没填生年的，不说「按出生年重算」 */ : z ? `已按${setWho(jiaNow)}的出生年重算：常看的等级、冲不冲、最近的好日子都换成按${setWho(jiaNow)}算的。` : '');
   }, [jk]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (d: string) => {
     // 手输的日期超出范围：不跳过去（AI 用户 u5：跳过去显示「连不上」，像服务器坏了）
