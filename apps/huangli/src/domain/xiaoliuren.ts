@@ -13,6 +13,7 @@ import { GONGS, type Gong } from './gongs';
 import { askKindOf, type AskKind } from './askKind';
 import { askFrame } from './frame';
 import { patient } from './qiuzhu';
+import { TOPICS, outcome, topicOf } from './askTopic';
 export { askKindOf, everyday, type AskKind } from './askKind';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
 export const calm = (q: string): AskKind | null => (askFrame(q) || READY.includes(q) ? askKindOf(q) : null);
@@ -75,15 +76,15 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
     wait: ['还没动静，得再等等', '先忙自己的，别干等。'],
     find: ['没丢远，就在家里或附近', '先把家里和楼下找一遍，再往远处找。'],
     exam: ['平稳，照常去考就好', '照平常的样子去考，不用临时换法子。'],
-    love: ['偏稳，但不会马上有动静', '想联系就你先开口，别干等。'],
-    work: ['偏顺，稳稳当当', '手上的先做完，别大动。'],
+    love: ['偏稳，慢慢来就好', '有话好好说，别急着要一个结果。'],
+    work: ['偏顺，稳稳当当', '照定好的步子走，一样样落实。'],
     win: ['偏顺，赢面大一点', '稳着打，不抢不急。'],
     trip: ['偏稳，路上平顺', '定好的路线、车次不用改。'],
     money: ['偏顺，有得收', '稳着来；要跑动，就往西南边去。'],
   },
   留连: {
     do: ['先放一放，别急着定', '没想清楚的想清楚，没备齐的备齐，过两天再看。'],
-    ok: ['会拖，一时办不成', '别催，把缺的补齐了再办。'],
+    ok: ['会拖，一时办不成', '别催，过些时候再看。'],
     bad: ['说不准，可能会拖着', '时间留宽些，话少说两句。'],
     wait: ['还早，要多等些时候', '别一直催，过些时候再问一句。'],
     find: ['往南边、东南边找，抓紧去找', '今天就去找，别等它自己出来。'],
@@ -96,11 +97,11 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
   },
   速喜: {
     do: ['偏顺，很快见分晓', '先从小的一步试起，拿不准的先问问人。'],
-    ok: ['偏顺，来得快', '缺什么早点补上，留意着消息。'],
+    ok: ['偏顺，来得快', '留意着消息，来了就接住。'],
     bad: ['偏顺，不用太担心', '有误会的，好好说一声就过去了。'],
     wait: ['快了，很快有消息', '这几天多留意，来了就接住。'],
     find: ['往南、西南找，路上问问人', '现在就去，见人就问一声。'],
-    exam: ['偏顺，好消息来得快', '趁手熟，把常考的再过一遍。'],
+    exam: ['偏顺，手感正好', '趁手熟，把常考的再过一遍。'],
     love: ['偏顺，好消息来得快', '想说的话，挑个合适的时候好好说。'],
     work: ['偏顺，很快有回音', '想推的事，今天就主动问一句。'],
     win: ['偏顺，赢面大', '开头放松些，稳住节奏。'],
@@ -109,11 +110,11 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
   },
   赤口: {
     do: ['先缓一缓，容易起口角', '一定要做的话，话说软一点，别当场拍板。'],
-    ok: ['偏不顺，容易起争执', '少说多听，先别拍板。'],
-    bad: ['要当心，先做个准备', '说话软一点，别争输赢，时间也留宽些。'],
+    ok: ['偏不顺，留心口角', '少说多听，先别拍板。'],
+    bad: ['要当心，留心说话', '话说软一点，别争输赢，时间也留宽些。'],
     wait: ['可能有点波折', '问一声更放心，话说和气些。'],
     find: ['赶紧去找，晚了难找回', '现在就去，先问最后经过的地方。'],
-    exam: ['偏不顺，小心丢冤枉分', '题目多看一遍，说话慢一点。'],
+    exam: ['偏不顺，小心丢冤枉分', '题目多看一遍，别在一道题上较劲。'],
     love: ['偏不顺，容易说着说着吵起来', '先缓一缓，话挑软的说，别翻旧账。'],
     work: ['偏不顺，留心为话起争执', '要紧的写成文字，别急着拍板。'],
     win: ['偏不顺，输面大一点', '别上火，别和人争，稳住能扳回来。'],
@@ -122,12 +123,12 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
   },
   小吉: {
     do: ['偏顺，有人好商量', '要别人点头的，好好说一声。'],
-    ok: ['偏顺，好商量', '和和气气去谈，成的多。'],
+    ok: ['偏顺，能成', '有要人帮忙的，和气地开口。'],
     bad: ['偏顺，过得去', '有事好好说，多半有商量。'],
     wait: ['快了，就在眼前', '要说的话、要用的东西先备好。'],
     find: ['往西南边找', '也问问身边的女性亲友，可能有人见过。'],
-    exam: ['偏顺，好说话', '面试、答辩先把要说的练两遍，见人和气些。'],
-    love: ['偏顺，多半有回应', '和和气气开口，约个见面。'],
+    exam: ['偏顺，发挥得出来', '会做的先拿稳，难的留到后面。'],
+    love: ['偏顺，和和气气', '约着见个面，把话说开。'],
     work: ['偏顺，谈得成', '约对方坐下来，有话好好商量。'],
     win: ['偏顺，赢面大', '和队友多配合。'],
     trip: ['偏顺，一路和气', '同行的人多商量，走得更顺。'],
@@ -135,8 +136,8 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
   },
   空亡: {
     do: ['先等等，时机还没到', '先备着，过几天再看要不要做。'],
-    ok: ['眼下还不成', '先把材料、话都备齐，晚点再推。'],
-    bad: ['偏不顺，先做个准备', '想好不顺的时候怎么办，要紧的先备一份。'],
+    ok: ['眼下还不成', '先放一放，过些时候再试。'],
+    bad: ['说不准，先留点余地', '想好不顺的时候怎么办，要紧的先备一份。'],
     wait: ['音信少，一时没个准', '别干等，想知道就主动问一句。'],
     find: ['一时找不着，先别急', '想想最后一次见到是在哪，回那里登个记、留个电话。'],
     exam: ['眼下偏不顺，别光盼结果', '能补的再补一遍，一课不是分数。'],
@@ -147,13 +148,27 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
     money: ['这会儿难有收获', '先别往里投钱，守住手上的。'],
   },
 };
+/** 接着的一句：这一宫在书上怎么说。写了问什么的一律用这份，「女性亲友带来好消息」只在随手看看时说（301 句新测：问老公外面有没有人也这样答，像讽刺）。 */
+export const GONG_SAY: Record<string, string> = {
+  大安: '书上比作「身不动」：一切安稳，按部就班就好。', 留连: '书上比作「出门的人还没回来」：事情没着落，要多等些时候。', 速喜: '书上比作「人就要到」：来得快，不会拖很久。',
+  赤口: '书上说这一宫口舌多：说话做事，多留一分心。', 小吉: '书上说这一宫「凡事皆和合」：和和气气，多半顺当。', 空亡: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。',
+};
+/** 问的那件事怎么答：细分得出的用细分的（askTopic.ts），分不出的用这一大类的。plain：不配吉凶颜色（看不出的、身体上的）。 */
+export function sayOf(gong: string, q: string, kind: AskKind): { head: string; todo: string; say: string; plain?: boolean; topic?: string } | null {
+  const t = topicOf(q, kind) ?? (patient(q) ? TOPICS.find((x) => x.id === 'heal') : undefined), i = GONGS.findIndex((g) => g.name === gong);
+  if (t?.none) return { head: t.none[0], todo: t.none[1], say: '这一课只看事情快慢、顺不顺，别的看不出来。', plain: true, topic: t.id };
+  if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : GONG_SAY[gong], plain: t.body, topic: t.id };
+  const k = t?.id === 'exam' ? 'exam' : kind === 'do' && outcome(q) ? (/财|钱|赚/.test(toJian(q)) ? 'money' : 'ok') : kind;
+  return k === 'day' || k === 'which' || k === 'other' ? null : { head: ASK_SAY[gong][k][0], todo: ASK_SAY[gong][k][1], say: GONG_SAY[gong], topic: t?.id };
+}
+const TABLE = /麻将|打牌|扑克|斗地主/;
 const BIG = /分手|离婚|退婚|结婚|领证|绝交|断绝|辞职|裸辞|跳槽|退学|休学|[买卖]房|借钱|钱借|贷款|投资|创业|移民|要孩子|怀上|官司|起诉|仲裁/;
 /** 「可以这样用」：每一课至少一条能照做的（other 用这一宫自己那条、day 去选日子，在 XiaoliurenTool 里加）。大事不催人「今天就开个头」，只请他和人商量；靠运气的劝一句。 */
 export function askTodo(gong: string, q: string, kind: AskKind = askKindOf(q)): string[] {
-  if (patient(q)) return ['看病、用药、动手术，都听医生的。'];
-  const t = toJian(q), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
+  const t = toJian(q), a = sayOf(gong, q, kind), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
+  if (a?.topic && TOPICS.find((x) => x.id === a.topic)?.body) return [a.todo, /spay|pet/.test(a.topic) ? '吃药、动手术，都听宠物医生的。' : '看病、用药、动手术，都听医生的。'];
   return [
-    kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : kind === 'other' || kind === 'day' || (big && kind === 'do') ? '' : ASK_SAY[gong][kind][1],
-    /彩票|中奖|刮刮乐|麻将|打牌|扑克|斗地主/.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : /股票|股市|炒股|基金|大盘|币圈|炒币|比特币|期货/.test(t) ? '涨跌谁也说不准，别照这一课去买卖。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : '要紧的事，照实际情况拿主意。',
+    a ? ((big && kind === 'do' && !a.topic) || TABLE.test(t) ? '' : a.todo) : kind === 'which' ? '改成「要不要……」「能不能……」再问，答得更具体。' : '',
+    a?.topic === 'lottery' || TABLE.test(t) ? '输赢靠运气，玩个高兴就好，别多花钱。' : a?.topic === 'stock' ? '涨跌谁也说不准，别照这一课去买卖。' : big ? '这是大事，别只看这一课，和家里人或信得过的人商量过再定。' : a?.plain && a.todo ? '' : '要紧的事，照实际情况拿主意。',
   ].filter(Boolean);
 }

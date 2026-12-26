@@ -52,13 +52,15 @@ export const readRest = (): string[] => { const x = readLocal<unknown>('huangli.
 /** 两位新人的生肖。 */
 export const readCouple = () => { const x = readLocal<Record<string, unknown>>('huangli.couple'), z = (v: unknown) => (typeof v === 'string' && v.length === 1 && ZHI12.includes(v) ? v : ''); return { bride: z(x?.bride), groom: z(x?.groom), noWengGu: x?.noWengGu === true, noFumu: x?.noFumu === true }; };
 
+/** 说的是领结婚证，不是办婚礼（「领结婚证」原来进了婚嫁，301 句新测第 9 条）。 */
+export const CERT = /[领領]个?(?:结婚|結婚)?[证證]|[领領]红本|[领領]紅本|扯[证證]|打(?:结婚证|結婚證)|登记|登記|注册|註冊/;
 /**
  * 从搜索进来的那个叫法（第十一轮 r09-8、r14-8）：搜「买车」选了签约交易，页面、倒数、日历、分享图都写「买车」；搜「领证」的直接按领证看。
  * 只存这台设备；从菜单里另选的清掉。word 由 EventHit.said 给，q 是打的原话。
  */
 export function keepSaid(e: EventId | 'all', q = '', word0 = ''): { said: string; cert: boolean } {
   const word = word0 || (e !== 'kaoshi' ? '' : /面试|見工|见工|面試/.test(q) ? '面试' : q ? '' : lastExam());
-  const cert = e === 'jiaqu' && /领证|领結|領證|登记|登記|注册|註冊/.test(q);
+  const cert = e === 'jiaqu' && CERT.test(q);
   try {
     if (word) localStorage.setItem('huangli.said', JSON.stringify({ e, w: word })); else localStorage.removeItem('huangli.said');
     if (e === 'jiaqu') { if (cert) localStorage.setItem('huangli.lingzheng', 'true'); else localStorage.removeItem('huangli.lingzheng'); }

@@ -19,7 +19,7 @@ import { AskFirst, CrisisHelp, HelpLine, Other } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
-import { KID_EVENTS } from '../services/pickArgs';
+import { CERT, KID_EVENTS } from '../services/pickArgs';
 import { chongFamily, partnerLabel, familyGz, gzOfYear, jiaNames, setWho, useJia, useJiaStore, zhuFor, type Jia } from '../services/jia';
 import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
@@ -279,8 +279,13 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
     if (l < bar.scrollLeft + 24 || l + on.offsetWidth > bar.scrollLeft + bar.clientWidth - 32) bar.scrollLeft = l - 40;
   }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证') ? h.said : h.id === 'jiaqu' && /领证|領證|登记结婚|登記結婚/.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
+  const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const choose = (id: EventId) => { setAsked(false); onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
+  const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus());
+  // 还在「正在看…」就按了回车的，记下，一看好就接着走；改了字就不算（301 句新测第 22 条）
+  const [queued, setQueued] = useState('');
+  useEffect(() => { if (!queued || (queued === q && !found)) return; setQueued(''); if (queued === q) { if (asking) setStill(q); else enter(found!); } }, [queued, q, !found]); // eslint-disable-line react-hooks/exhaustive-deps
   if (collapsed) return asked ? <HelpLine /> : null;
   const ask1 = crisis || heavy || (lost && still === q); // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
@@ -297,11 +302,11 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
       {search && (
         <p className="alm-search">
           <input ref={searchBox} type="search" enterKeyHint="search" /* Feel 晚一步才到，一开页就点的也要对 */ value={q} onFocus={() => { if (!dictionary && !failed && navigator.onLine) void loadSearch().catch(() => {}); }} onChange={(e) => { setQ(e.target.value); if (!e.target.value) keepShown(''); }} onKeyDown={(e) => {
-            // 第十一轮 r29-9：回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑
-            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !found || asking) return;
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing || !q.trim()) return;
             e.preventDefault();
-            if (found.hits.length && !found.none) choose(found.hits[0].id);
-            else e.currentTarget.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, a)')?.focus();
+            if (found && !asking) enter(found);
+            else if (lost && dictionary) setStill(q); // 认不全的不等那半秒，马上问是哪一样
+            else if (!crisis && !heavy) { setQueued(q); if (failed) retrySearch(); }
           }} placeholder="搜一件事，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); keepShown(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
