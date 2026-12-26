@@ -97,7 +97,8 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
 .guonian .home-rows span:has(> a + small) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .guonian .home-rows span > a:has(+ small) { flex: none; min-width: 8.3em; }
-.guonian .home-rows a + small { flex: 1 1 9em; } /* 字调大放不下「只有 7–11 点能用」的，整句到日期底下 */
+.guonian .home-rows a + small { flex: 1 1 8em; }
+html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字调大放不下「只有 7–11 点能用」的，整句到日期底下 */
 .home-rows.is-on > li:first-child { border-top: 1px solid var(--rule); } /* 接在「廿三、廿四」那一问后面的那段 */
 .app .guonian .home-rows :is(li, small) > button { padding-right: 0; text-align: right; }
 /* 刚记下的那一行，底下一格写「记好了」 */

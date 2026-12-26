@@ -418,6 +418,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* 窄屏七列日历：日期上方给休、班和升降标记留一行。列表不限制字号。 */
 @container (max-width: 319px) {
   .app .alm-grid:not(.as-list) > .alm-cell > b { font-size: min(var(--fs-lg), 8cqi); height: 1.25em; }
+  .app .alm-grid:not(.as-list) > .alm-cell.is-today > b { width: 1.5em; height: 1.5em; margin-block: -.125em; } /* 今天那颗是正圆 */
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small:not([data-three]) { font-size: clamp(12px, 5.4cqi, 14px); }
   .app .alm-grid:not(.as-list) > .alm-cell::before { inset: 1px; border-radius: 10px; }
   html[data-fs] .app .alm-grid:not(.as-list) > .alm-cell > small[data-three] {

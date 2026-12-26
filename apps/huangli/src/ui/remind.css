@@ -13,8 +13,7 @@
 .remind-switch input:focus-visible { outline: 2px solid var(--mo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .remind-switch input, .remind-switch input::after { transition: none; } }
 .remind-time { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font: var(--fs-md) / 1.5 var(--sn); color: var(--mo-2); }
-.remind-time > :last-child { flex: 0 1 9em; min-width: 5.5em; margin-left: auto; }
-html[data-fs='3'] .remind-time > :last-child { flex-basis: 100%; } /* 大字放不下时钟点框折到下一行，还靠右 */
+.remind-time > :last-child { flex: 1 1 5.5em; } /* 放不下时框折到下一行，占满；一行排得下就把剩的占满 */
 .remind-time input, .remind-other input:not([type='checkbox']) { min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .remind-peek { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--rule); font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .remind-peek small { font-size: var(--fs-sm); color: var(--mo-3); }
