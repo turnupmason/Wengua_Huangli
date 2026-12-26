@@ -226,6 +226,7 @@
 .alm-rank-head { margin: 0; font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); letter-spacing: 0.04em; }
 .alm-rank-head i { font-style: normal; display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 4px; font: 600 var(--fs-sm)/1.8 var(--sn); color: var(--on-ji); vertical-align: 1px; }
 .is-best .alm-rank-head i { background: var(--ji); }
+html[data-fs='3'] .alm-rank-head i { display: table; margin: 0 0 4px; } /* 超大字：牌自己一行，后面的话折行也对得齐 */
 .alm-rank-row button { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
 .is-best button { background: var(--ji-bg); }
 .alm-rank-row button b { font: 600 var(--fs-lg)/1.5 var(--hd); color: var(--mo); }

@@ -446,7 +446,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 
 
 .app .pick-now-row + .pick-cal-slot { margin-top: 10px; }
-.app .pick-cal-slot.is-minor :is(.add-cal > button, .share-go, button) { border: 0; padding: 0; color: var(--mo-2); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.app .pick-cal-slot.is-minor :is(.add-cal > button, button) { color: var(--mo-2); font-weight: 400; } /* 凶日退到后面：字轻一点，框和别处一样 */
+.app .pick-cal-slot .leaf-fang .go { display: none; }
 
 /* —— 第十轮 F2 —— */
 /* 凶、大凶直接写字（第十一轮 r02-6、r40-9：浅红点、✕ 看不懂，深色里看不清）；丧事用墨色；「没吉时」＝平但白天没有能用的时辰（p16-3） */
@@ -621,7 +622,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   /* r03-5、r35-5、r35-6：超大字号，「今天」「换成列表」另起一行，字跟着放大 */
   html[data-fs='3'] .app .alm-calhead { flex-wrap: wrap; justify-content: space-between; }
   html[data-fs='3'] .app .alm-calhead :is(.alm-today-btn, .pick-layout) { display: block; margin: 0; padding: 0 16px; font-size: var(--fs-md); }
-  html[data-fs='3'] .app .alm-calhead .alm-today-btn { flex-basis: auto; }
+  html[data-fs='3'] .app .alm-calhead .alm-today-btn { flex-basis: auto; margin-left: 6px; } /* 这一排外扩 6px，掉到下一行的「今天」要让回来，和下面「看候选」同一条左边线（009-2） */
   html[data-fs='3'] .app .pick-layout-m { display: none; }
   html[data-fs='3'] .app .alm-calhead { row-gap: 8px; }
   html[data-fs='2'] .app .alm-grid:not(.as-list) > .alm-cell > .seal.is-nohr { font-size: 14px; }

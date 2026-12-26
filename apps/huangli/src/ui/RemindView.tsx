@@ -81,7 +81,7 @@ function Gods({ shen, on, when, set }: { shen: string[]; on: string[]; /** 勾�
     {shen.map((n) => { const has = on.includes(n); return <button key={n} type="button" aria-pressed={has} onClick={() => set(has ? on.filter((x) => x !== n) : [...on, n], !has)}>{n}</button>; })}
   </div>
   {on.includes('财神') && <p className="remind-note" role="status">{tidy('以后首页和每天那句都写今天财神在哪边。')}</p> /* p04h-4 */}
-  {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{tidy(`${x.what?.includes(x.name) ? x.what : x.what ? `${x.name}，${x.what}` : x.name}：农历${x.lunar}，`)}{endR(short(x.date))}</a></li>)}</ul>}
+  {days.length > 0 && <ul className="remind-lines" role="status">{days.map((x) => <li key={x.name + x.date}><a href={`#/today?d=${x.date}`}>{endR(short(x.date)) /* 只有日期是链接：整句连着折行时，下划线拖到行尾空白处（211-6） */}</a>{tidy(`：${x.what?.includes(x.name) ? x.what : x.what ? `${x.name}，${x.what}` : x.name}，农历${x.lunar}`)}</li>)}</ul>}
   <p className="remind-note"><a href="#/wode?shen=">{tidy('这里没有的神，')}<span className="alm-nw">自己记一个<span className="go" aria-hidden="true"> ›</span></span></a></p></>;
 }
 /** 十四位神收着，点开再挑；选过的、冲着它来的先摊开。 */

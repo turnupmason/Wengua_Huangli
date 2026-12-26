@@ -76,7 +76,7 @@ describe('领证（14g-B、14g-D、14g-F）', () => {
   it('婚嫁 5 月：那几行不写「逢三娘煞」，点开「为什么」才说是闽南、台湾的讲究', async () => {
     at('2027-01-21T21:16');
     const r = await see('#/pick?e=jiaqu&m=2027-05', { member: false, jia: xk, tag: 'x5' });
-    expect(rowsOf(r.lines)[0]).toMatch(/^5月最好的一天，挑 9–11 点/);
+    expect(rowsOf(r.lines)[0]).toMatch(/^5月最好的一天，还有.\d+ 天，挑 9–11 点/);
     expect(rowsOf(r.lines).join()).not.toMatch(/三娘煞|披麻|闽台/);
     expect(r.txt).toMatch(/闽南、台湾一带婚嫁讲究避「三娘煞」，只是民间讲究/);
   }, 60000);

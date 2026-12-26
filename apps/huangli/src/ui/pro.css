@@ -1,7 +1,7 @@
 /* 只有日课单用的几条，从首屏样式里挪来 */
 /* 原在 src/ui/pick.css */
 .app .pro-after .pro-later { margin-top: 0; }
-.app .pro-after .add-cal > small + button { margin-top: 10px; }
+.app .pro-page .pro-after .add-cal > small + button { margin-top: 10px; }
 /* 原在 src/almanac.css */
 .alm-kicker { margin: 0; font: var(--fs-sm) var(--sn); letter-spacing: 0.08em; color: var(--jin); }
 /* 原在 src/app.css */
@@ -100,7 +100,7 @@
 .pro-acts button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 主按钮一屏一颗：还没定日子时，最上面推荐的那张「定为此日」 */
 .app :is(.pro-cands.is-fresh > li:first-child .pro-acts button:last-child, .pro-li .pro-acts button:not([aria-pressed='true'])) { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
-.app .pro-cands > li.on .pro-acts button:not(.is-set) { background-color: var(--leaf); }
+.app .pro-cands > li.on .pro-acts button:not(.is-set, .is-text) { background-color: var(--leaf); }
 .app .pro-acts button[aria-pressed='true'] { font-weight: 600; }
 .pro-cmp { width: 100%; margin-top: 12px; border-collapse: separate; border-spacing: 8px 0; table-layout: fixed; }
 .pro-cmp caption { text-align: left; padding: 0 8px 6px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
@@ -242,7 +242,9 @@ div.pro-warn li + li { margin-top: 4px; }
   .pro-card .pro-cmp, .pro-cmp tbody { display: block; }
   .pro-card .pro-cmp caption { display: block; padding: 0 0 6px; }
   .pro-cmp tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 8px; font-size: var(--fs-sm); }
-  .pro-card .pro-cmp td { min-width: 0; padding: 10px 8px; font-size: var(--fs-sm); }
+  .pro-card .pro-cmp td { display: flex; flex-direction: column; min-width: 0; padding: 10px 8px; font-size: var(--fs-sm); }
+  .pro-cmp td > .seal-inline { align-self: flex-start; }
+  .pro-cmp td > .pro-acts { margin-top: auto; padding-top: 8px; } /* 短的那张按钮也贴底 */
 }
 
 /* 打印单：时辰栏不少于 5em（第三轮 u4、n4、u2） */
@@ -475,7 +477,9 @@ div.pro-warn li + li { margin-top: 4px; }
 .app p.pro-toast.pro-warn { background: linear-gradient(var(--jin), var(--jin)) 0 0 / 3px 100% no-repeat var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); }
 /* 收起比较、收起候选后翻回候选列表开头，不被顶栏和步骤条盖住 */
 .pro-page .pro-count { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
-.pro-cmp caption .pro-later { margin: 0; }
+.pro-cmp caption > span { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pro-cmp caption > span > span { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.pro-cmp caption .pro-later { flex: none; margin: 0 0 0 auto; }
 .app .pro-page .pro-form .pro-delask { grid-column: 1 / -1; }
 /* 预览底下的「返回」「查看整页」 */
 .pro-print-end { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 210mm; margin-top: 12px; }
@@ -632,7 +636,8 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-final.is-done { min-height: 0; padding: 0; background: none; box-shadow: none; color: var(--mo); text-align: start; letter-spacing: 0; cursor: default; }
 .app .pro-page .pro-final.is-done::before { content: '✓'; margin-inline-end: 6px; }
 .app .pro-page button.pro-later.is-quiet { border-color: var(--rule-2); color: var(--mo-2); font-weight: 400; }
-.app .pro-after .add-cal > button { border-color: var(--rule-2); background: none; color: var(--mo); }
+/* 定稿以后的几颗（到时提醒、放进日历、导出、接着排做七）：一样宽、一样高、一样的框（报告 D） */
+.app .pro-page :is(.pro-after :is(.pro-later, .home-acts button:not(.is-quiet), .add-cal > button), .pro-export) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); text-decoration: none; }
 /* v12-N5：没选时辰的几件，各给一颗回去选的按钮 */
 .pro-nohour button { min-height: 44px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* p19-2：成服照礼办 */
@@ -678,7 +683,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-find input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); }
 .app .pro-page button.keep-line { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding: 0; border: 0; background: none; color: var(--mo); font: var(--fs-md) / 1.5 var(--sn); text-align: start; text-decoration: none; cursor: pointer; } /* 字号写在这里：keep.css 晚到时，iPhone 的按钮先按 11 画一下再跳成 15 */
 .app .pro-page button.keep-line > .tw { text-decoration: underline; text-decoration-thickness: 1px; }
-.app .pro-after { display: grid; gap: 10px; justify-items: start; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.app .pro-after { display: grid; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .app .pro-after p { margin: 0; }
 /* ---------- 客户单（横排，第三十三批 4）：一张纸一个文武线框（外粗里细），抬头、各件事、落款排满一页 ----------
    一件一块（.ps-card）：事、日子、时辰一条，农历和理由各占整行、栏名在左；两件以内（.ps-big）日子和时辰另起一行放大；四件以上（.ps-many）干支接着农历、理由接成一段。
@@ -816,7 +821,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-acts button.is-set { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); box-shadow: none; }
 .app .pro-page .pro-acts button.is-set::before { content: '✓ '; }
 .app .pro-page .pro-acts button.is-text { padding-inline: 8px; border-color: transparent; background: none; box-shadow: none; color: var(--mo-2); text-decoration: underline var(--rule-2); text-underline-offset: 4px; }
-.app .pro-page .pro-acts button.is-text[aria-pressed='true'] { color: var(--mo); }
+.app .pro-page .pro-acts button.is-text[aria-pressed='true'] { color: var(--mo); font-weight: 400; } /* 「比较」「取消比较」一个样，不看卡片底色变 */
 /* 比较里每条的记号自己一格，折行不压到记号下面 */
 .pro-mark { display: flex; gap: 4px; }
 .pro-mark > i { flex: none; width: 1em; font-style: normal; text-align: center; }
@@ -830,6 +835,11 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-summary > :not(button) { grid-column: 1 / -1; }
 .pro-summary button > :is(.pro-bad, .pro-warn) { grid-column: 1 / -1; font-size: var(--fs-sm); line-height: 1.6; }
 .pro-summary button > .pro-bad { color: var(--xiong); }
+/* 超大字：事名一行，日子和等级牌一行，和定稿后的卡一样（牌不单占一行） */
+@media (max-width: 480px) {
+  html[data-fs='3'] .pro-card .pro-summary { grid-template-columns: minmax(0, 1fr); }
+  html[data-fs='3'] .pro-dh b { font-size: var(--fs-md); }
+}
 .pro-when { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
 .pro-when .seal { margin: 0; }
 .pro-when em, .pro-stages .pro-summary em { font-style: normal; }
@@ -888,3 +898,4 @@ div.pro-warn li + li { margin-top: 4px; }
   .pro-print .print-sheet.ps-check.ps-many.ps-tight, .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table td { line-height: 1.25; }
   .pro-print .print-sheet.ps-check.ps-many.ps-tight .ps-table :is(th, td) { padding-block: .6mm; }
 }
+html:is([data-fs='2'], [data-fs='3']) .app .pro-page .alm-pagehead h2.is-long { font-size: var(--fs-lg); line-height: 1.35; } /* 名字很长的占四五行，大字时降一档（159-1） */

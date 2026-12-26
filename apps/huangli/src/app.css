@@ -462,7 +462,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-35：邻月格、占位字对比度 */
 .alm-cell.is-out { opacity: 1; }
 .alm-cell.is-out b, .alm-cell.is-out small { color: var(--mo-3); font-weight: 400; }
-.alm-search input::placeholder { color: var(--mo-3); opacity: 1; }
+.app ::placeholder { color: var(--mo-3); opacity: 1; } /* 占位字全站一个深浅，和日期框里的「年 月 日」一样 */
 /* L-36：「日历标假日」胶囊 */
 .alm-hol-btns { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
 .alm-hol-btns button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
@@ -801,7 +801,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 }
 
 /* 选日子图例：五个等级一行五格，样子在上、意思在下，对齐成一排（原来五种记号挤成三行，「大凶」掉到第三行） */
-.alm-legend .alm-legend-tiers { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.alm-legend .alm-legend-tiers { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 4px 8px; } /* 按字数分宽：「可以办」「可考虑」不贴在一起 */
 .alm-legend .alm-legend-tiers > span { flex-direction: column; justify-content: flex-end; gap: 4px; text-align: center; }
 .alm-legend-tiers em { min-height: 1.5rem; display: inline-grid; place-items: center; }
 /* 日历标假日：胶囊排成一行左右滑（和典籍分类、今日「常看的」一样），不再占三行 */
