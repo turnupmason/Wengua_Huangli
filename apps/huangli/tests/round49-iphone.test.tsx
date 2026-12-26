@@ -70,7 +70,7 @@ describe('全站一句话', () => {
 });
 
 describe('定在凶日', () => {
-  it('我的、提醒说同一句，提醒里能改日子；出远门、领证不说', async () => {
+  it('我的、提醒说同一句，提醒里能换一天；出远门、领证不说', async () => {
     const list = Array.from({ length: 40 }, (_, i) => ({ event: 'banjia', name: '搬家', date: new Date(Date.UTC(2027, 0, 5 + i)).toISOString().slice(0, 10) }) as Coming);
     localStorage.setItem('huangli.picked.v1', JSON.stringify({ banjia: list.map((x) => x.date) })); // 只有记着的日子才存等级
     const m = await badLines(list), [key, line] = [...m][0], date = key.split('|')[1];
@@ -83,8 +83,8 @@ describe('定在凶日', () => {
       cleanup();
     }
     const { container: c } = render(<RemindView />);
-    await waitFor(() => expect(btn(c, /^改日子$/)).toBeTruthy());
-    fireEvent.click(btn(c, /^改日子$/)); expect(location.hash).toContain(`huan=${date}`);
+    await waitFor(() => expect(btn(c, /^换一天$/)).toBeTruthy());
+    fireEvent.click(btn(c, /^换一天$/)); expect(location.hash).toContain(`huan=${date}`);
   });
 });
 

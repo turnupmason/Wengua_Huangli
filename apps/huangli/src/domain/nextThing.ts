@@ -13,6 +13,9 @@ import { lunarMd, occurrences, plus, yearsOn } from './familyDays';
 import { nextLunar } from './lunarNext';
 import { zuoqi } from './zuoqi';
 
+/** 安床和搬进去谁先谁后，全站一个说法（D-0021、pro.ts EARLY_OK）。 */
+export const bedDay = (at = '入宅') => `${at}同一天就行，也可以前几天先安好`;
+
 /** when：隔多久；date：算得出的公历哪天；hash：去哪一页（没有 date 的是去挑）；e：要另挑的那件事；src：依据。 */
 export interface Step { name: string; when: string; date?: string; hash?: string; e?: EventId; note?: string; src?: string }
 const LAO = '老习俗';
@@ -42,17 +45,18 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
     return [
       ...(due ? [{ name: '每天的胎神', when: '怀着的时候', hash: '#/today', src: '《剋择讲义》', note: '今日页看这天家里哪儿先别动。' }] : []),
       // 生了以后正是办出生证要名字的时候，留到满月（L05-C）
-      ...(today <= man ? [{ name: '起名', when: '出生前后', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
+      ...(due ? [{ name: '起名', when: '出生前后', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
       // 过了一个月的收掉，只留还没到的（N19f-3）
       ...(today > plus(man, 30) ? [] : [{ name: '满月', when: '第 30 天', date: man, src: LAO, note: `出生当天算第一天。${est}` },
       { name: '剃胎头', when: '满月前后', ...go('titai', man, today), src: '《选择》', note: '书上说满月即剃。' },
       { name: '满月酒', when: '满月以后', ...go('manyue', man, today), src: LAO }]),
+      ...(!due && today <= man ? [{ name: '起名', when: '还没起的，办出生证以前', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
       ...(today > plus(bai, 30) ? [] : [{ name: '百日', when: '第 100 天', date: bai, src: LAO },
       { name: '百日宴', when: '百日前后', ...go('bairi', bai, today), src: LAO }]),
       { name: '周岁', when: '满一年', date: zhou, src: LAO, note: '抓周：摆上书、笔、算盘，看孩子先抓哪样。' }];
   }
   if (chain === 'move') return [
-    { name: '安床', when: '搬进去当天或之后', ...go('anchuang', date, today), src: LAO },
+    { name: '安床', when: bedDay('搬进去'), ...go('anchuang', date, today), src: LAO },
     { name: '水电、物业', when: '搬进去一周左右', date: plus(date, 7), note: '核对过户办好没有：水、电、燃气、宽带；到物业登记车位和门禁。' /* 提前一周的清单里已有「过户」，这里只核对（006-4） */ },
     { name: '暖房', when: '搬进去以后', ...go('yanke', plus(date, 1), today, '暖房'), src: LAO, note: '请亲友来新家坐坐、吃顿饭。' }, year('搬家')];
   if (chain === 'open') return [

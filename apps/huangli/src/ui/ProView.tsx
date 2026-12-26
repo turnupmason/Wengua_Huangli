@@ -644,7 +644,12 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
     // 第十轮 p17-N5：五件都定了，从定稿那节点「入宅 ›」回去选时辰，步骤条还亮着「3 定稿」——去哪一节就亮哪一步，自己滚动后再按位置认
     const hold: { top?: number } = {};
     stepHold.current = hold;
-    setTimeout(() => { hold.top = document.getElementById('pro-review')?.getBoundingClientRect().top; }, 1200); // 等滚动停下
+    setTimeout(() => { // 等滚动停下
+      const at = document.getElementById(id)?.getBoundingClientRect();
+      // 没停在要去的那一节（半路回了顶）：不按住，照位置认（App 实拍 130-1）
+      if (at && (at.bottom < 0 || at.top > innerHeight) && stepHold.current === hold) { stepHold.current = null; document.dispatchEvent(new Event('scroll')); return; }
+      hold.top = document.getElementById('pro-review')?.getBoundingClientRect().top;
+    }, 1200);
     setStepAt(/^pro-(review|versions)$/.test(id) ? 2 : /^pro-(item|note|hour)-/.test(id) ? 1 : 0);
     const item = /^pro-(?:item|note|hour)-(.+)$/.exec(id)?.[1];
     if (item && !openIds.includes(item)) setOpenIds((xs) => [...xs, item]);
@@ -783,7 +788,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
   const tierNow = (it: KeItemDef) => { const j = liChengfu(c, it.id) ? undefined : judgedNow(it); return j?.zonghe ? tierOf(j) : undefined; };
   const tierTag = (it: KeItemDef) => { const t = tierNow(it); return t && <em className={`seal${t === '上吉' ? ' is-top' : ''}`} data-lv={t}>{t}</em>; };
   /** 照规矩该在它前面办的，日子反而定在它后面。定了稿也标着：单子重开时还看得见。 */
-  const reversed = (it: KeItemDef) => { const at = (id: string) => type.items.findIndex((y) => y.id === id); return !!dateOf(it.id) && warns.some((w) => w.pair && w.ids.includes(it.id) && w.ids.some((p) => at(p) < at(it.id) && (dateOf(p) ?? '') > dateOf(it.id)!)) && <em>先后反了</em>; };
+  const reversed = (it: KeItemDef) => { const at = (id: string) => type.items.findIndex((y) => y.id === id); return !!dateOf(it.id) && warns.some((w) => w.pair && w.ids.includes(it.id) && w.ids.some((p) => at(p) < at(it.id) && (dateOf(p) ?? '') > dateOf(it.id)!)) && <em className="is-back">先后反了</em>; };
   const hourTag = (it: KeItemDef) => ((h) => <span className="pro-at">{h && !/^\S时（[^（）]*）$/.test(h) /* 自己写的一长句，照常折行 */ ? h : <NwFit>{h || (BANQUET_LABELS.includes(it.label) ? '开席不择时' : '时辰另定')}</NwFit>}</span>)(c.choices[it.id]?.hour?.trim());
   // 一项的手写意见可能提及另一项的时辰。排期变动后，所有沿用的意见都要核对。
   const retained = draft && last && !unchanged ? retainedNotes(last.items, draft.items) : [];
@@ -1433,7 +1438,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
         {c.type === 'sangshi' && c.finals.length > 0 && <p><a className="pro-later pro-export" href="#/tuisuan/zuoqi" onClick={() => { if (c.death) try { localStorage.setItem('huangli.zuoqi', JSON.stringify(c.death)); } catch { /* 存不了就到那边再填 */ } }}>接着排做七、百日 ›</a></p>}
         {/* 第四轮 G-26：只导出这一份（给同行或换机） */}
         {/* N40-3：定稿以后请人存一份；清掉的原因和「我的」同一句 */}
-        {c.finals.length > 0 && !exported && <p className="pro-why">{tidy(`定稿只存在这台设备上，请导出一份存好。${safariWeb() ? `${CLEARED}。` : ''}没了，在「日课单」页底下导入就回来。`)}</p>}
+        {c.finals.length > 0 && !exported && <p className="pro-why">{tidy(`定稿只存在这台设备上，请导出一份存好。${safariWeb() ? `${CLEARED}。` : ''}万一丢了，在「日课单」页底下导入就能找回。`)}</p>}
         <button type="button" className={`pro-later ${c.finals.length ? 'pro-export' : 'is-quiet'}`} onClick={() => {
           void saveFile(exportText([c0]), `huangli-weituo-${c.id}.json`).then((ok) => ok && setExported(true));
         }}><NwFit>导出这一份</NwFit><wbr /><NwFit>（存到本机）</NwFit></button>
@@ -1967,7 +1972,7 @@ function ItemPanel({ freeDays, it, c, hourWho, follow: fo, bound, cap, retryPick
     return (
       <li key={d.date} id={acts ? `cand-${it.id}-${d.date}` : undefined} className={`${choice.date === d.date ? 'on' : ''}${kind && ` is-${kind}`}`.trim()}>
         <span className="pro-d">
-          <span className={top ? 'sr' : 'pro-dh'}>
+          <span className={top && choice.date !== d.date ? 'sr' : 'pro-dh'}>
             <em className={`seal ${tierOf(d) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(d)}>{tierOf(d)}</em> <b>{tidy(dateLabel(d.date))}</b>
             {acts && (/* 第十轮 z9-N8、p19-N4：按远近排的，原来另给等级第一的那天盖「最好」，同一列两个章；只标最上面那张同一天 */ bestDates.has(d.date) && !((guiyueDay(d.cautions) || !!d.zonghe?.jump?.length || /正月初三|清明/.test(sujiNames(d.cautions).join())) /* 赤狗、清明也不盖「最吉」（N40-5、N40-19） */ && /^最[吉好]$/.test(bestSeal)) /* 第八轮 R8（n2、w10、x8）：鬼月的不标「最好」，卡头只用一个叫法 */ && (clash.length ? <em className="seal is-best is-flat">先后反了</em> : <em className={`seal is-best${tierOf(d) === '平' ? ' is-flat' : ''}`}>{topSeal}</em>))}
           </span>

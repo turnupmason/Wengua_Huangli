@@ -343,7 +343,7 @@ export default function XiufangTool() {
                 ]}
               />
               <ShareBar key={`s${JSON.stringify(ran)}`} tool="修房动土方位" path="xiufang" big={head} lines={((ps: string[], rest: string[]) => (ps.length + rest.length > 5 ? [ps.join('；'), ...rest] : [...ps, ...rest]) /* 最多五条（D-0047 第 53 条）：三段、屋前屋后、改到哪个月都有时，三段并成一条 */)(res.picks.map((p) => `${fangName(p.shan)}：${WORD[p.grade].tag}`), [...(extraG.length ? [`在屋${ran.where}动：${WORD[worst(extraG)].tag}`] : []), `看的是${till ? `${dayY(monthSpan(res.y, 1).a)}到${dayY(till)}` : span ? `${start}到${end}` : `${res.y}年全年（从立春算起）`}`, ...(fix ? [fix.replace(/。$/, '')] : []) /* 图上、复制的各行都不带句号 */])} />
-              <AskFang ask="别的地方要动，在哪一边？" spot={spot} />
+              <AskFang ask="别的地方要动，在哪一边？" spot={spot} now={/^正?(东南|东北|西南|西北|[东南西北])/.exec(name)?.[1]} />
               <More title="整张方位图">
                 <PlanGrid
                   caption={`${when}各方位能不能动`}

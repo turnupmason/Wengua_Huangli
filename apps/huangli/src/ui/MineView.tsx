@@ -88,8 +88,8 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
   const [fin, setFin] = useState<LineItem | null>(null);
   const shops = shopRows(today), inShop = new Set(shops.flatMap((s) => [...s.steps.flatMap((v) => v.xs), ...s.memos, ...s.follows].map((x) => x.key)));
   // 先露最近三件，其余的、「去掉」、装修进度点开再看（226～230：一页八九屏，同一个搬家出现三次）
-  const [all, setAll] = useState(() => /[?&]d=/.test(location.hash));
-  const mine = picks.filter((x) => !inShop.has(x.key)), follows = followRows(today).filter((x) => !x.reno && !inShop.has(x.key)).length, n = shops.length + mine.length + held.length, cap = all ? undefined : 3;
+  const [open1, setAll] = useState(() => /[?&]d=/.test(location.hash));
+  const mine = picks.filter((x) => !inShop.has(x.key)), follows = followRows(today).filter((x) => !x.reno && !inShop.has(x.key)).length, n = shops.length + mine.length + held.length, one = n + follows < 2 && !shops.length && !renoNow(today) /* 只有一件：「去掉」直接摆着，不用先点开再收起（App 实拍 73） */, all = open1 || one, cap = all ? undefined : 3;
   const firm = mine.slice(0, all ? undefined : Math.max(0, 3 - shops.length)), kept = held.slice(0, all ? undefined : Math.max(0, 3 - shops.length - mine.length));
   const yr = yearsIn([...picks, ...held, ...shops.flatMap((s) => s.memos), ...followRows(today).filter((x) => !x.reno)].map((x) => x.date), today);
   const rest = `${n + follows > 3 || follows ? `看全部 ${n + follows} 件` : '去掉哪一件'}`;
@@ -144,7 +144,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           ))}</ul>
         ) : fin || debts.length || renoNow(today) || followRows(today).length ? null : <p className="remind-note">{tidy('还没有。挑到合适的一天，点「就定这天」，这里替你倒数。')}<a href="#/pick">{withGo('去选日子')}</a></p>}
         {(all || !n) && <Follows today={today} not={inShop} yr={yr} />}
-        {n > 0 && <div className="home-acts"><button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : rest}</button>{!all && renoNow(today) && <button type="button" className="is-more" onClick={() => setAll(true)}>{withGo('装修到哪了')}</button>}</div>}
+        {n > 0 && !one && <div className="home-acts"><button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : rest}</button>{!all && renoNow(today) && <button type="button" className="is-more" onClick={() => setAll(true)}>{withGo('装修到哪了')}</button>}</div>}
         {!shops.length && !picks.length && !held.length && !fin && iosSafari() && !hasMine() && <LostLine />}
       </section>
 
@@ -181,7 +181,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
           <CallRow today={today} />
           {jia.shan && <Line href="#/tuisuan/wojia" name="我家九宫格" say="书桌、床头、动工各在哪一边，每个月换" />}
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
-          <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
+          <Line href="#/cunfen" name="存一份资料" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
           <Line href="#/fankui" name="哪里不好，告诉我们" say="结论不对、看不懂、想要什么，写一句就行" />
         </ul>
       </section>

@@ -191,7 +191,7 @@ describe('乙 5：顺不顺', () => {
     expect(shunSays(xs).join('')).toContain('说见面顺的 3 天，你顺了 2 天；别的日子 4 天，你一天也没顺。');
     expect(shunTitle(xs)).toBe('黄历说见面顺的那几天，你过得怎样');
     const flat = make(7, () => ({ v: 1, f: cellCode([{ word: '照常' }, { word: '照常' }, { word: '照常' }, { word: '照常' }]), j: false }));
-    expect(shunSays(flat).join('')).toMatch(/对不出准不准/); expect(shunSays(flat).join('')).not.toMatch(/再记/); expect(shunTitle(flat)).toBe('看你的规律');
+    expect(shunSays(flat).join('')).toMatch(/看不出说得准不准/); expect(shunSays(flat).join('')).not.toMatch(/再记/); expect(shunTitle(flat)).toBe('看你的规律');
     // 半路才填生日：有三天带四格就用四格
     expect(shunSays(make(8, (i) => ({ v: 1, ...(i > 4 ? { f: i > 6 ? '1210' : '1110' } : {}), j: false }))).join('')).toMatch(/说.+的 \d 天/);
   });

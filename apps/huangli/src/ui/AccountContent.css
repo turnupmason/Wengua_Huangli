@@ -48,7 +48,10 @@
 .acct-pw input { padding-right: 64px; }
 .acct-pw .acct-link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
 .acct-primary { border: 0; background: var(--zhu); color: var(--on-zhu); }
-@media (hover: hover) { .acct-primary:not(:disabled):hover { background: var(--zhu-2); } }
+@media (hover: hover) { .acct-primary:not(:disabled, .is-line):hover { background: var(--zhu-2); } }
+.app .acct-primary.is-line { border: 1px solid var(--mo-3); background: var(--card); color: var(--mo); }
+.acct-signin:has(.acct-primary:not(.is-line)) .acct-apple { border: 1px solid var(--mo); background: var(--card); color: var(--mo); } /* 轮到「登录」是实底了，Apple 换成描边的那一种 */
+.acct-signin { scroll-margin-top: 12px; }
 .acct-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .acct-alt { justify-content: center; margin-top: 12px !important; }
 .acct-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--zhu); font: var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -140,6 +143,9 @@
 /* 免费的人滚到底也看得到价钱和按钮；正在打字时收起，不和键盘抢地方 */
 .acct-bar { position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); z-index: 1; display: flex; align-items: center; gap: 12px; margin: 16px -20px calc(-1 * (env(safe-area-inset-bottom, 0px) + 20px)); padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 10px); border-top: 1px solid var(--rule-2); background: var(--card); }
 .acct-bar p { flex: 1; display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--mo); font: 600 var(--fs-sm)/1.5 var(--sn); }
+.acct-bar p small { flex-basis: 100%; color: var(--mo-2); font: var(--fs-xs)/1.5 var(--sn); }
+.acct-bar.is-away { visibility: hidden; }
+.acct-more.is-gains { margin: 0 0 18px; }
 .acct-bar .acct-primary { flex: none; width: auto; padding: 0 18px; }
 .acct-body:has(.acct-signin :is(input, select):focus) .acct-bar { display: none; }
 .acct-help .acct-perks { margin: 0 0 10px; }

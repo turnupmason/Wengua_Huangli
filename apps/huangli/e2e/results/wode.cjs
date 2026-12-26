@@ -32,7 +32,7 @@ module.exports = [
   { name: '结果-我的-发给家人', hash: '#/wode', ls: HEAVY, run: async (page, { settle }) => {
     await page.getByRole('button', { name: '发给家人' }).click(); await settle(page);
     const t = await text(page, '.home-form');
-    must(/结婚纪念日/.test(t) && /财神圣诞/.test(t) && !/结婚结婚/.test(t), '发给家人里的叫法和上面那一行不一样');
+    must(/结婚纪念日/.test(t) && /迎财神/.test(t) && /在一起的纪念日/.test(t) && !/结婚结婚/.test(t), '发给家人里的叫法和上面那一行不一样');
   } },
   { name: '结果-我的-十五个日子八件事', hash: '#/wode', ls: HEAVY, run: async (page, { settle }) => {
     await settle(page); await page.getByRole('button', { name: /^看全部 \d+ 个/ }).click(); await page.waitForTimeout(400); /* 程序一眨眼滚过去、点在屏上同一处，会被防连点（Feel.tsx）当成手快 */ await page.locator('.mine-year').getByRole('button', { name: '看这一年' }).click(); await settle(page); const t = await text(page); // 多的先列三个，这一年平常收着
@@ -43,7 +43,6 @@ module.exports = [
     must(yr && yr.cols === (yr.em <= 18 ? 1 : 2), `「我们家的一年」这一栏 ${yr && yr.em.toFixed(1)} 个字宽，却排成 ${yr && yr.cols} 栏`);
   } },
   { name: '结果-我的-每月的事不记了能撤回', hash: '#/wode', ls: { ...SEED.TWO, 'huangli.kept.v1': { next: [{ name: '交房租', date: '2026-12-31', every: true }] } }, run: async (page, { settle }) => {
-    await page.getByRole('button', { name: /^(去掉哪一件|看全部 \d+ 件)/ }).first().click(); await settle(page);
     await page.getByRole('button', { name: /^去掉：交房租/ }).click(); await settle(page);
     await page.getByRole('button', { name: '去掉每月的交房租' }).click(); await page.clock.runFor(400);
     must(!/交房租/.test(await text(page, 'main section')), '点了还在');

@@ -80,7 +80,7 @@
 .pro-cands { list-style: none; margin: 0; padding: 0; }
 .pro-cands > li { display: grid; align-content: start; gap: 2px; padding: 14px 0; border-top: 1px solid var(--rule); }
 .pro-cands > li.on { padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--zhu-soft); } /* 定好的一天不用绿（绿只给宜、吉；这天可能只是「平」） */
-.pro-cands > li.is-top { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
+.pro-cands > li.is-top:not(.on) { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
 .pro-d { display: grid; gap: 2px; min-width: 0; }
 .pro-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .pro-d b { font: 600 var(--fs-lg)/1.5 var(--bd); }
@@ -848,13 +848,14 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-when em, .pro-stages .pro-summary em { font-style: normal; }
 .pro-when em:not(.seal), .pro-stages .pro-summary em:not(.seal) { color: var(--mo-2); font-size: var(--fs-sm); }
 .pro-stages .pro-summary em:not(.seal) { color: var(--jin); }
+.app .pro-when em.is-back { flex-basis: 100%; color: var(--xiong); font-weight: 600; } /* 先后反了：单独一行，看得见 */
 .pro-at { color: var(--mo-2); }
 .pro-stages .pro-summary .pro-at { display: block; }
 /* 定过稿再打开：最上面一张「已定稿」，资料收成一行 */
 .app .pro-page .pro-ready { display: grid; gap: 14px; }
 .app .pro-page .pro-ready > * { margin: 0; }
 .app .pro-page .pro-card.is-set { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); outline: none; }
-.app .pro-page .pro-card.is-set > .pro-why { color: var(--mo-2); font-size: var(--fs-md); }
+.app .pro-page .pro-card.is-set > .pro-why { margin-bottom: 0; color: var(--mo-2); font-size: var(--fs-md); }
 /* 免费走到定稿：样单小图 */
 .app .pro-page .pro-sample { display: flex; align-items: center; gap: 14px; min-height: 44px; margin: 12px 0 4px; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); text-decoration: none; }
 .app .pro-page .pro-sample > img { flex: none; width: 116px; height: 164px; border: 1px solid var(--rule-2); border-radius: 4px; background: #fff; }

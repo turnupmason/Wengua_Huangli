@@ -36,6 +36,8 @@ import { CallNote } from './CallNote';
 import './next.css';
 
 const KINDS: [DayKind | 'love', string][] = [['birth', '生日'], ['ji', '忌日'], ['wed', '结婚'], ['cert', '领证'], ['move', '搬家'], ['open', '开业'], ['god', '拜的神'], ['love', '在一起'], ['other', '别的']];
+/** 发给家人先勾几个。 */
+const SHARE_FIRST = 5;
 const TOGETHER = /^(我们)?(在一起|恋爱)/; // 同 services/meet.ts bigDay
 const left = (d: string, today: string) => { const n = gap(d, today); return n < 0 ? '已经过了' : !n ? '就是今天' : n === 1 ? '明天' : `还有 ${n} 天`; };
 
@@ -150,15 +152,19 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
 }
 
 /** 发给家人：选哪几个、家里人怎么叫（「我家」里的「你」「妻子」别人看不懂），做成一条链接。 */
-function Share({ list, today, close }: { list: HomeEntry[]; today: string; close: () => void }) {
-  // 忌日和自己写的（车险、在一起）是私事，默认不勾，要发的自己勾上（227-5）
-  const [off, setOff] = useState(() => list.filter((x) => x.kind === 'ji' || x.kind === 'other').map((x) => x.id));
+function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; close: () => void }) {
+  // 忌日和自己写的（车险、在一起）是私事，默认不勾，要发的自己勾上（227-5）；别的只勾最近的几个，一多就要一个个去掉（App 实拍 38）
+  const [near] = useState(() => all.filter((x) => x.kind !== 'ji' && x.kind !== 'other').map((x) => [homeDays([x], today)[0].date, x.id]).sort().slice(0, SHARE_FIRST).map(([, id]) => id));
+  const list = [...near.flatMap((id) => all.filter((x) => x.id === id)), ...all.filter((x) => !near.includes(x.id))]; // 勾上的排前面
+  const [off, setOff] = useState(() => all.filter((x) => !near.includes(x.id)).map((x) => x.id));
+  const [tried, setTried] = useState(false), box0 = useRef<HTMLDivElement>(null); // 点过「发给家人」还缺称呼的，才标红
   const [names, setNames] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
   const nameOf = (x: HomeEntry) => names[x.id] ?? (x.mine && /^(你|丈夫|妻子|新郎|新娘)$/.test(x.name) ? '' : x.name);
   const on = list.filter((x) => !off.includes(x.id));
   const lack = on.some((x) => x.mine && !cleanName(nameOf(x)));
   // 属相先按原来的称呼认，改了称呼就认不出了：两边都按它避开冲寿星的周末，说的是同一天（L04-1）
+  const miss = () => { setTried(true); const id = on.find((x) => x.mine && !cleanName(nameOf(x)))?.id; box0.current?.querySelector<HTMLInputElement>(`[data-who="${id}"] input:not([type=checkbox])`)?.focus(); };
   const link = () => familyLink(on.map((x) => ({ ...x, zhi: zhiOf(x), name: nameOf(x) })));
   const send = async () => {
     // 不点开也看得懂：谁的什么日子、今年哪天（N05-7）
@@ -168,17 +174,17 @@ function Share({ list, today, close }: { list: HomeEntry[]; today: string; close
     try { await navigator.share({ text, url: link() }); } catch (e) { if (!(e instanceof Error && e.name === 'AbortError')) setMsg(await copyWords(`${text}\n${link()}`)); }
   };
   return (
-    <div className="home-form home-names">
+    <div ref={box0} className="home-form home-names">
       <h3>发哪几个</h3>
+      {(lack || !on.length) && <p role={tried ? 'alert' : undefined}><small>{tidy(lack ? '空着的先写上家里人怎么叫，不然对方看不出是谁。' : '先勾上要发的。')}</small></p>}
       <p><button type="button" className="dj-inline" onClick={() => setOff(off.length ? [] : list.map((x) => x.id))}>{off.length ? '全选' : '全不选'}</button></p>
       {list.map((x) => (
-        <Say key={x.id} person max={NAME_MAX} value={nameOf(x)} onValue={(v) => setNames({ ...names, [x.id]: v })}>{(box, help) => <><label><input type="checkbox" checked={!off.includes(x.id)} onChange={(e) => setOff(e.target.checked ? off.filter((v) => v !== x.id) : [...off, x.id])} />
-          <span>{tidyUser(occurrences({ ...x, from: undefined }, today)[0].title /* 和上面那一行同一个叫法，不带第几周年（原来「结婚」记成「结婚结婚」） */)}</span>
-          {x.mine && <input {...box} aria-label={`${x.name}，家里人怎么叫`} placeholder="家里人怎么叫" aria-invalid={(!off.includes(x.id) && !cleanName(nameOf(x))) || undefined} />}</label>{x.mine && help}</>}</Say>
+        <Say key={x.id} person max={NAME_MAX} value={nameOf(x)} onValue={(v) => setNames({ ...names, [x.id]: v })}>{(box, help) => <><label data-who={x.id}><input type="checkbox" checked={!off.includes(x.id)} onChange={(e) => setOff(e.target.checked ? off.filter((v) => v !== x.id) : [...off, x.id])} />
+          <span>{tidyUser(occurrences({ ...x, from: undefined }, today)[0].title.replace(/^在一起$/, '在一起的纪念日') /* 和上面那一行同一个叫法，不带第几周年（原来「结婚」记成「结婚结婚」） */)}</span>
+          {x.mine && <input {...box} aria-label={`${x.name}，家里人怎么叫`} placeholder="家里人怎么叫" aria-invalid={(tried && !off.includes(x.id) && !cleanName(nameOf(x))) || undefined} />}</label>{x.mine && help}</>}</Say>
       ))}
       <p><small>{tidy('链接里有称呼、日期和属相，谁拿到都能看。没有出生年份。')}</small></p>
-      {(lack || !on.length) && <p><small>{tidy(lack ? '标红的先写上家里人怎么叫，不然对方看不出是谁。' : '先勾上要发的。')}</small></p>}
-      <div className="home-acts"><button type="button" className="is-main" disabled={!on.length || lack} onClick={() => void send()}>发给家人</button><button type="button" disabled={!on.length || lack} onClick={() => void copyWords(link()).then(setMsg)}>复制链接</button><button type="button" onClick={close}>收起</button></div>
+      <div className="home-acts"><button type="button" className="is-main" disabled={!on.length} onClick={() => (lack ? miss() : void send())}>发给家人</button><button type="button" disabled={!on.length} onClick={() => (lack ? miss() : void copyWords(link()).then(setMsg))}>复制链接</button><button type="button" onClick={close}>收起</button></div>
       {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
     </div>
   );

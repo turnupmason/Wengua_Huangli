@@ -7,7 +7,7 @@
  * 任何页面要打开它：openAccount('join')（例如会员锁上的「开通会员」）。
  */
 import './AccountContent.css';
-import { Fragment, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { EVENT_LIST, PICK_COUNT, showLabel, ymd } from '../domain/almanacShared';
 import { APPROX_NOTE, HUANGLI_PRODUCTS, APPLE_SUBS, PAY_NOTE, REFUND_NOTE, approxLocal, joinLabel, localRegion, noteTrial, priceRows, priceText, trialNote, type HuangliProductId } from '../domain/products';
 import { accountsReady, LEGAL } from '../services/cloud';
@@ -86,8 +86,8 @@ export function AccountContent({ reason, user, entitlement, onClose }: Props) {
         <Account key={user.id} user={user} entitlement={entitlement} onDone={onClose} />
       ) : (
         <>
-          {/* 第十轮 p10-5、p13-6、p04-9、p30-7：先说能先试、不收钱和价钱，接着就是登录按钮；会员有什么、付款细则放下面，一句不少 */}
-          {reason === 'join' && <Pitch />}
+          {/* 第十轮 p10-5、p13-6、p04-9、p30-7：先说能先试、不收钱和价钱；App 实拍 3：再说会员有什么，然后登录；付款细则放下面。登录按钮离得远了，底下那一条一直在，点了就到 */}
+          {reason === 'join' && <><Pitch /><Gains /></>}
           <div className="acct-signin"><SignIn /></div>
           {reason === 'join' && <PitchMore />}
         </>
@@ -172,13 +172,28 @@ const Perks = ({ list }: { list: string[] }) => <>
     <ul className="acct-perks">{list.slice(3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul>
   </details>
 </>;
-/** 会员有什么、付款细则：放在登录按钮下面。底下一条一直在：价钱和「免费试 7 天」，点了回到上面登录。 */
-function PitchMore() {
+/** 会员有什么：放在登录前面。 */
+function Gains() {
   const label = askedEvent();
-  return (<>
-    <div className="acct-more">
+  return (
+    <div className="acct-more is-gains">
       <p className="acct-more-h">{tidy(label ? `为「${label}」挑\u2060日\u2060子，开通后能看` /* 「挑日子」连着：320 宽超大字折成过「挑｜日子」 */ : '会员有什么')}</p>
       <Perks list={label ? [...forEvent, ...PERKS.slice(0, 3), PERKS[5]] : PERKS} />
+    </div>
+  );
+}
+/** 付款细则。底下一条：价钱、哪天按哪一档扣、「免费试 7 天」，点了去登录；登录那一块已经在眼前就收着，一屏只有一颗实底的。 */
+function PitchMore() {
+  const [here, setHere] = useState(false), go = joinLabel(), bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const at = bar.current?.closest('.acct-body')?.querySelector('.acct-signin');
+    if (!at || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setHere(e.isIntersecting), { rootMargin: '0px 0px -25% 0px' });
+    io.observe(at);
+    return () => io.disconnect();
+  }, []);
+  return (<>
+    <div className="acct-more">
       <details className="acct-help">
         <summary>哪些免费、怎么扣款、怎么退款</summary>
         <p>{tidy(FREE_NOTE)}</p>
@@ -189,9 +204,9 @@ function PitchMore() {
         <Refund />
       </details>
     </div>
-    <div className="acct-bar">
-      <p>{[...HUANGLI_PRODUCTS].reverse().map((p) => <span key={p.id} className="alm-nw">{p.price}</span>)}</p>
-      <button type="button" className="acct-primary" onClick={(e) => { const at = e.currentTarget.closest('.acct-body')!.querySelector<HTMLElement>('.acct-signin'); at?.scrollIntoView({ block: 'start' }); at?.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true }); }}>{joinLabel()}</button>
+    <div ref={bar} className={`acct-bar${here ? ' is-away' : ''}`}>
+      <p>{[...HUANGLI_PRODUCTS].reverse().map((p) => <span key={p.id} className="alm-nw">{p.price}</span>)}<small>{tidy(/试/.test(go) ? `第 ${HUANGLI_PRODUCTS[1].trialDays + 1} 天起按你选的那一档扣，随时可取消` : '按你选的那一档续费，随时可取消')}</small></p>
+      <button type="button" className="acct-primary" onClick={(e) => { const at = e.currentTarget.closest('.acct-body')!.querySelector<HTMLElement>('.acct-signin'); at?.scrollIntoView({ block: 'start' }); at?.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true }); }}>{go}</button>
     </div>
   </>);
 }
@@ -384,7 +399,7 @@ function SignIn() {
             {note?.at === 'code' && said}
           </>
         )}
-        <button type="submit" className="acct-primary" disabled={busy}>
+        <button type="submit" className={`acct-primary${step.via === 'password' || sent ? '' : ' is-line' /* 上面 Apple 那颗是黑底：一屏只留一颗实底的（App 实拍 36） */}`} disabled={busy}>
           {busy ? '请稍候…' : step.via === 'password' || sent ? '登录' : '获取验证码'}
         </button>
         {sent && (

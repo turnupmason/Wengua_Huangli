@@ -17,7 +17,7 @@ import { meBirth, type Jia } from './jia';
 import { forMeDays } from './forMe';
 import { onDay } from '../domain/digest';
 import { meetOf } from './meet';
-import { biz } from './picked';
+import { badHour, biz } from './picked';
 import { badLines } from './pickedCheck';
 import { readRemind } from './remindStore';
 import { pickDefaults } from './pickArgs';
@@ -67,7 +67,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
   // 理发多看几天：下周有更好的一天也说（nearBest 往后看 7 天）
   const now = nowClock(), to = plus(from, 7);
   const own = openDates(from).filter((x) => x.event && x.date < to);
-  const [digest, often, hours, trips, me] = await Promise.all([myDigest(), goodDays(from, 14, items), Promise.all([badLines(own), Promise.all(own.map(hourSay))]).then(([bad, hs]) => own.map((x, i) => [bad.get(`${x.event}|${x.date}`), hs[i]].filter(Boolean).join('，')) /* 对他家算凶的先照实说，和「我的」同一句 */), tripLines(from, cars).then((xs) => xs.map((x) => ({ date: x.date, name: '出车', trip: x.say, hash: `#/pick?e=chuxing&m=${x.date.slice(0, 7)}&d=${x.date}` }))), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, today, 8, jia).then(meetOf) : undefined]);
+  const [digest, often, hours, trips, me] = await Promise.all([myDigest(), goodDays(from, 14, items), Promise.all([badLines(own), Promise.all(own.map(hourSay))]).then(([bad, hs]) => own.map((x, i) => badHour(bad.get(`${x.event}|${x.date}`), hs[i])) /* 对他家算凶的先照实说，和「我的」同一句 */), tripLines(from, cars).then((xs) => xs.map((x) => ({ date: x.date, name: '出车', trip: x.say, hash: `#/pick?e=chuxing&m=${x.date.slice(0, 7)}&d=${x.date}` }))), birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? forMeDays(birth, today, 8, jia).then(meetOf) : undefined]);
   const mineDays: (ReturnType<typeof weekOwn>[number] & { trip?: string })[] = [...weekOwn(from, jia), ...trips], talks = await myTalks(digest.slice(0, 8)); // 每天那句和首页、提醒同一份
   const rows = Array.from({ length: 7 }, (_, i): WeekRow => {
     const date = plus(from, i), d = digest.find((x) => x.d === date), k = talks.find((x) => x.d === date), mine = mineDays.filter((x) => x.date === date);

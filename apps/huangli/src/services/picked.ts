@@ -206,5 +206,7 @@ export const biz = () => comingDates('').some((x) => x.event === 'kaiye' || /^(�
 export const HELD = new Set<EventId>(['qiuyi', 'qiusi', 'kaoshi']);
 /** 自己定的那天算凶时照实说一句（日子改不了的几件不说，D-0039、D-0042）；哪一页都是这一句。 */
 export const badSay = (tier: string, alone?: boolean) => `这天对${alone ? '你' : '你家'}算${tier}`;
+/** 算凶的那天后面跟着钟点：先说能改就换，钟点是给改不了的（App 实拍 209-7）。 */
+export const badHour = (bad = '', hour = '') => (bad && hour ? `${bad}，能改就换一天；改不了的，${hour}` : bad || hour);
 /** 日子还改得了、该照实说的：出远门、丧事、看病、考试、领证不说。 */
 export const canBad = (x: Pick<Coming, 'event' | 'name'> & { sang?: boolean }) => !!x.event && x.event !== 'chuxing' && !x.sang && !HELD.has(x.event) && !x.name.includes('领证');
