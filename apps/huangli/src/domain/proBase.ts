@@ -1,4 +1,5 @@
 /** 日课单的单子本身：有哪几种、怎么存、列表上怎么写。列表页只用这些，排日子的一大套在 pro.ts */
+import { fieldHelp } from './fieldHelp';
 import { BOOKS_N, nowClock, ymd, MAX_DAY,      type AlmanacJudgedData, type Couple, type EventId,  type Zhu } from './almanacShared';
 import { shiftMonth } from './selection';
 import { normTime } from '../services/jia';
@@ -342,8 +343,10 @@ export function loadCommissions(): Commission[] {
 }
 /** 这一类日课里大家说「哪天办」指的那一件。 */
 export const MAIN_ITEM: Record<KeTypeId, string> = { marriage: 'jiaqu', ruzhai: 'banjia', zhuangxiu: 'banjia', kaidian: 'kaiye', kaiye: 'kaiye', zaozang: 'anzang', sangshi: 'anzang', baobao: 'manyue' };
+/** 客户称呼格里写的是求助的话（多半是早先存下的）：当没填，原话不进单子的名字、不印。 */
+export const clientOf = (c: Pick<Commission, 'client'>): string => (fieldHelp(c.client, true) ? '' : c.client.trim());
 /** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */
-export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || c.client.trim() || (c.home ? c.office.trim() : '');
+export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || clientOf(c) || (c.home ? c.office.trim() : '');
 /** 单子叫什么（N39-9）：写客人和哪天办；主要那件没定的说别的已定的那件，都没定就说还没定。 */
 export function orderTitle(c: Commission): string {
   const ids = c.items.filter((id) => c.choices[id]?.date);

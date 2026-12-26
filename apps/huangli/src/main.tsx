@@ -11,6 +11,7 @@ import './almanac.css';
 import './app.css';
 import './account.css';
 import { afterFirstView, backgroundDelay } from './services/startup';
+import { hushKept } from './domain/fieldHelp';
 import { firstShown, takeOver } from './services/first';
 import { ios, iosSafari, keptParts, standalone } from './services/stays';
 import './redesign.css';
@@ -42,7 +43,8 @@ if (hasNativeBridge()) {
   document.addEventListener('click', (e) => { if ((e.target as Element | null)?.closest?.('[aria-pressed], [aria-selected], [role=radio], [role=switch], .alm-cell, input[type=checkbox], input[type=radio]')) haptic('tick'); }, true);
 }
 // 打开过「存到账号」的才下载、才联网（D-0041）
-if (keptParts().length) afterFirstView(() => void import('./services/keepSync').then((m) => m.startKeep(), () => {}));
+// 先把存着的话补判一遍（多半不用联网），像求助的原话才不会跟着存上去
+afterFirstView(() => void hushKept().then((on) => { if (on) window.dispatchEvent(new Event('storage')); }).catch(() => {}).then(() => { if (keptParts().length) void import('./services/keepSync').then((m) => m.startKeep(), () => {}); }));
 
 // 第八轮 U11（x12）：日课单竖排白底单用 U+2060 连字防拆，复制出来去掉这个隐形字符
 const WJ = String.fromCharCode(0x2060); // 不断行的隐形连字符
