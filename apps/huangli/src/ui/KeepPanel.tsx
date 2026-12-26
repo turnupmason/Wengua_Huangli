@@ -14,6 +14,7 @@ import { hasClientSets, leave, leftByOther, peek, sync, turnOff, turnOn, unsaved
 import { hasNativeBridge, inChat } from '../services/platform';
 import { SettingsLink } from './NoNotify';
 import { NO_NOTIFY, readRemind, turnOn as remindOn } from '../services/remind';
+import { readLocal } from '../services/pickArgs';
 import { keptParts } from '../services/stays';
 import { saveFile } from './JiaCard';
 import { homeIcon, iosSafari } from './KeepLine';
@@ -81,7 +82,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
         </div>
       )}
       {msg && <p role="status">{tidy(msg)}{msg.endsWith(NO_NOTIFY) && <SettingsLink />}</p>}
-      <p className="remind-note">{tidy('文件里有家里人的生日和称呼，自己收好。日课单另外导出，在「日课单」页底下。')}</p>
+      <p className="remind-note">{tidy('文件里有家里人的生日和称呼，自己收好。')}{!!readLocal<unknown[]>('huangli.pro.v1')?.length /* 没有单子的，那里也没有导出（a031-1） */ && tidy('日课单另外导出，在「日课单」页底下。')}</p>
     </section>
   );
 }

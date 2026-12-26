@@ -207,7 +207,8 @@ describe('网页上打开看', () => {
     at('2026-12-24T10:05');
     const kept = { next: [{ name: '交房租', date: '2027-01-05', every: true }] };
     await see('#/wode', { jia: ME, ls: { 'huangli.kept.v1': kept }, tag: '每月', act: async (c) => {
-      // 每月都记的，先点「去掉」，再问一句
+      // 「去掉」收在「去掉哪一件」里；每月都记的，先点「去掉」，再问一句
+      fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉哪一件/.test(txt(x)))!); await settle(c);
       fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉：交房租/.test(x.getAttribute('aria-label') ?? ''))!); await settle(c);
       const b = [...c.querySelectorAll('button')].find((x) => txt(x) === '以后每月都不记了')!;
       expect(b.getAttribute('aria-label')).toBe('去掉每月的交房租');
@@ -227,6 +228,7 @@ describe('网页上打开看', () => {
     vi.stubGlobal('fetch', (u: string, i?: RequestInit) => (String(u).includes('/api/entitlement') ? (asked++, Promise.reject(new Error('没连上'))) : real(u, i)));
     try {
       await see('#/wode', { jia: { birth: '1990-05-01', nvBirth: '1992-08-08', shan: '子' }, ls: { 'huangli.family.v1': FAM }, tag: '没取到', act: async (c) => {
+        fireEvent.click([...c.querySelectorAll('.mine-year button')].find((x) => /^看这一年/.test(txt(x)))!); await settle(c); // 平常收着
         const year = c.querySelector('.mine-year')!, b = [...year.querySelectorAll('button')].find((x) => /刚才没连上/.test(txt(x)))!;
         expect(txt(b)).toBe('刚才没连上，点这里重试');
         expect(txt(year)).toMatch(/开过会员的，连上就能看全年。/);

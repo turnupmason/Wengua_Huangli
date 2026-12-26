@@ -55,7 +55,7 @@ describe('家里的日子：每年是公历哪天', () => {
   });
   it('周年按公历；2 月 29 日平年算 28 日；当天不算第零年', () => {
     expect(occurrences(day({ kind: 'cert', name: '', m: 1, d: 8, from: '2027-01-08' }), '2027-01-08', 2).map((x) => [x.date, x.title])).toEqual([['2028-01-08', '领证一周年'], ['2029-01-08', '领证两周年']]);
-    expect(occurrences(day({ kind: 'wed', name: '爸妈', m: 2, d: 29, from: '1996-02-29' }), TODAY)[0]).toMatchObject({ date: '2027-02-28', title: '爸妈结婚三十一周年', note: '那年没有 2 月 29 日，按 28 日算' });
+    expect(occurrences(day({ kind: 'wed', name: '爸妈', m: 2, d: 29, from: '1996-02-29' }), TODAY)[0]).toMatchObject({ date: '2027-02-28', title: '爸妈结婚三十一周年', note: '那年没有2月29日，按28日算' });
     expect(occurrences(day({ kind: 'wed', name: '爸妈', m: 5, d: 1 }), TODAY)[0].title).toBe('爸妈结婚纪念日');
     expect([1, 2, 10, 12, 20, 23].map(cnNum)).toEqual(['一', '两', '十', '十二', '二十', '二十三']);
   });

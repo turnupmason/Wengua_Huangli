@@ -25,7 +25,7 @@
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-acts button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 几样里选一样的用实心，能开能关的用浅底 */
 .app .home-days.is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
-.home-acts button:disabled { opacity: 0.45; cursor: default; }
+.app .home-acts button:disabled { border-color: var(--rule-2); background: none; color: var(--mo-2); cursor: default; } /* 不靠变淡：字还得看得清（a210） */
 .home-form { display: grid; gap: 12px; padding: 12px; border-radius: 10px; background: var(--rule); }
 .is-card > .home-form:first-child, .own-days > .home-form { padding: 0; background: none; } /* 整张卡就是一张表的，不再套一层灰底 */
 .app .own-days > h3 { font: 600 var(--fs-xl)/1.4 var(--hd); }
@@ -37,6 +37,7 @@
 .home-form :is(input:not([type='checkbox']), select), .home-names input:not([type='checkbox']) { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md) var(--sn); }
 .home-md { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .home-names label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; } /* 320 宽、超大字：「家里人怎么叫」那一格放不下就折到下一行，不把整页撑宽 */
+.app .home-names input[aria-invalid='true'] { border-color: var(--xiong); }
 .home-names label > span { flex: 1; min-width: 0; }
 .home-names input:not([type='checkbox']) { width: 9em; max-width: 100%; flex: none; }
 @media (max-width: 359px) { .home-names label > input:not([type='checkbox']) { width: calc(100% - 34px); margin-inline-start: 34px; } } /* 窄屏：名字一行、格子一行，名字不挤成竖条 */
@@ -51,7 +52,9 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .next-steps li:has(> a:first-child) { padding-block: 0; } /* 链接自己就 44 高，不再垫上下（39i-排1） */
 .next-few { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
 .next-steps li > span { display: grid; flex: 1 1 7.5em; min-width: 0; } /* 左边不到十来个字宽，右边的日子换到下一行：原来窄屏超大字把「搬家一周年」挤成一字一行 */
-.next-steps li > :not(:first-child):is(time, a, button) { margin-left: auto; }
+.next-steps li > :not(:first-child):is(a, button) { margin-left: auto; }
+.next-steps li:has(> time) { display: block; } /* 日期写在下面一行：推到右边，把左边的说明挤成三四行（227-8） */
+.app .mine-page .next-steps h3 { font: 600 var(--fs-lg) / 1.4 var(--hd); }
 .next-steps li > :not(:first-child):is(a, button) { white-space: nowrap; } /* 日子不锁：「1月23日（周六），更好的 1月29日」320 宽超大字一行放不下，锁着会把整张卡撑出屏幕 */ /* 折到下一行的也靠右，和上下几行对齐 */
 .next-steps li > span ~ a { padding-left: 8px; } /* 「去挑 ›」只有 39 宽；一行头一个就是链接的（往后几天、接下来有哪件）和标题左对齐 */
 .next-steps li > :is(.home-acts, .home-form, p) { flex: 1 0 100%; box-sizing: border-box; margin-block: 6px; }
@@ -82,6 +85,9 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .guonian .home-rows li:has(> button[aria-expanded]) { grid-template-columns: 1fr auto; align-items: start; } /* 人情账：「细看」「收起」留在名字右边，不单掉一行、摊开了也不滑到中间 */
 .guonian .home-rows li small:has(> button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; } /* 一笔一行：字在左，「删掉」靠右，窄屏不单掉一行 */
 .guonian .home-rows li small > button { flex: none; }
+.gift-list { display: grid; grid-column: 1 / -1; }
+.app .guonian > .is-card > .home-form > .home-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
+.guonian .home-form > label > span { font-weight: 600; }
 .guonian .home-rows li small:has(> button) > span { min-width: 0; }
 .app .guonian .home-rows li small .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 日期、什么事、多少钱各成一小段；比一行还长才在段内折 */
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
@@ -96,6 +102,8 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .home-open > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .home-turn { flex: none; color: var(--mo-3); font-size: var(--fs-lg); transition: transform .15s; }
 .home-open[aria-expanded='true'] > .home-turn { transform: rotate(90deg); }
+/* 样子和准备清单的勾错开：字和别处一样粗细，开关靠右 */
+.app .next-hush.remind-switch { align-items: center; padding: 4px 0; font-weight: 400; }
 .next-hush + div > .keep-line, .next-hush + .keep-line { margin-top: -10px; } /* 勾和「一周没来」两行各高 44，再隔 10 就空一大截（34i-9） */
 .home-more { display: grid; gap: 6px; padding: 4px 0 8px; }
 .home-more .home-acts { align-items: center; gap: 0 16px; }
@@ -148,3 +156,7 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .home-acts.is-five { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4em, 1fr)); font-size: var(--fs-md); } /* 一样宽，末了不落单一颗 */
 .home-acts.is-five > small { grid-column: 1 / -1; }
 .app .home-acts.is-five button { padding-inline: 2px; }
+
+.nian-more > small { display: block; margin-bottom: 6px; }
+.app .nian-more > summary { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-block: -6px; color: var(--mo-2); font-size: var(--fs-sm); list-style: none; cursor: pointer; }
+.nian-more > summary::-webkit-details-marker { display: none; }

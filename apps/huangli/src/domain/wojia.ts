@@ -216,7 +216,7 @@ export function changes(a: Wojia, b: Wojia): string[] {
   if (a.altar !== b.altar) out.push(`上香、挂画：从${a.altar}边换到${b.altar}边。`);
   if (b.rent) return out;
   const [no0, no, ok0, ok] = [digOf(a, 'no'), digOf(b, 'no'), digOf(a, 'ok'), digOf(b, 'ok')];
-  const dig = ([[no.filter((d) => !no0.includes(d)), '开始要避'], [ok.filter((d) => !ok0.includes(d)), '可以动了'], [no0.filter((d) => !no.includes(d) && !ok.includes(d)), '有的地方能动了']] as const).filter(([d]) => d.length).map(([d, s]) => `${d.join('、')}${s}`);
+  const dig = ([[no.filter((d) => !no0.includes(d)), '开始要避'], [ok.filter((d) => !ok0.includes(d)), '可以动了'], [no0.filter((d) => !no.includes(d) && !ok.includes(d)), '有的地方能动了']] as const).filter(([d]) => d.length).map(([d, s]) => `${d.join('、')}${s === '有的地方能动了' && d.length > 1 ? '这几边，' : ''}${s}`);
   out.push(dig.length ? `动工：${dig.join('；')}。` : '动工：要避的几边没变。');
   return out;
 }

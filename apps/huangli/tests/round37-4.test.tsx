@@ -235,9 +235,10 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     const h4 = [...r.container.querySelectorAll('h4')].find((h) => h.textContent === '往东南去')!;
     expect(h4.nextElementSibling!.textContent).toBe('鹤神、太白这天都不在这一边，《碧玉经》也没说忌；巳时往这边，书上没有另外的说法。');
   }, 30000);
-  it('好日子只有一两个时辰能用的，大字和选日子同一句「可以办，但只有…能用」', async () => {
+  it('好日子只有一两个时辰能用的，大字只说行不行，下一行写几点走最好（062、a058）', async () => {
     const r = await go('2027-02-05'); // 除夕，上吉
-    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2月5日：出行上吉，可以办，但只有 5–7 点、19–21 点能用，5–7 点最好'); // 第三十三批：选日子那句后来带了「最好」，跟着一字不差
+    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2月5日：出行上吉，适合出门');
+    expect(r.container.querySelector('.dj-ans')!.textContent!.replace(/\s/g, '')).toMatch(/最好5–7点走，19–21点也行/);
   }, 30000);
   it('白天没有能用的时辰的那天，和选日子同一句「照常走，照方便的钟点出门就行」', async () => {
     const r = await go('2027-01-05'); // 小寒 22:10 才交节

@@ -124,7 +124,7 @@ export function DayTool() {
           const jj = calc.now!.jiaojieOf(ran);
           // 第十一轮 r03-9 r05-13 r22-7 r36-6：不抄今日页的总评；D-0040：大字先说合看的（常办的大事哪几件能办），老书怎么讲放后面
           const clash = dongV >= 0 && (allBad || todayBad);
-          const headSay = heOk.length ? `${heOk.slice(0, 3).join('、')}${heOk.length > 3 ? '等' : ''}能办` : heSay ? '没有特别合适办大事的' : sum.loading ? '正在看这天的等级…' : '能不能办，看「选日子」';
+          const headSay = heOk.length ? `${heOk.slice(0, 3).join('、')}${heOk.length > 3 ? '等' : ''}能办` : heSay ? '平常事照办，大事另挑' /* 今日说「日子吉利」，这里不说反话（183） */ : sum.loading ? '正在看这天的等级…' : '能不能办，看「选日子」';
           return (
             <>
               {res.length > 0 && <Spend input={ran} />}

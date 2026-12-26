@@ -540,7 +540,25 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-verdict .leaf-wayout { margin: 4px 0 0; padding: 0; color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
 /* ===== 第十轮复测（P 组） ===== */
 /* z9-N2：丧事页不用绿牌、绿字、绿框，整页把「吉」色换成墨色 */
-.app .alm-page[data-sang] { --ji: var(--mo-2); --ji-bg: var(--zhu-soft); --on-ji: var(--card); }
+.app .alm-page[data-sang] { --ji: var(--mo-2); --ji-bg: var(--zhu-soft); --on-ji: var(--card); --xiong: var(--mo); --xiong-bg: var(--zhu-soft); }
+/* 时辰盘和月历一样：好的盖墨底，凶的只印字，不出大红格（009-2 对 009-8） */
+.app .alm-page[data-sang] .zl-clock li:is([data-lv='凶'], [data-lv='大凶']) { background: none; border-color: var(--rule); }
+.app .alm-page[data-sang] .zl-clock li:is([data-lv='凶'], [data-lv='大凶']) :is(b, span, em) { color: var(--mo-2); background: none; padding: 0; }
+.app .alm-page[data-sang] .zl-clock li[data-lv='大凶'] em { font-weight: 700; }
+/* 和今日页同一张日签：手机上大日子在左、星期干支在右，不再是另一副居中的样子（42） */
+@media (max-width: 680px) {
+  .app .alm-side .leaf-ring { display: none; }
+  .app .alm-side .leaf-body { --lb-g: 28px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--lb-g); }
+  .app .alm-side .leaf-body > * { grid-column: 1 / -1; }
+  .app .alm-side .leaf-body > .leaf-fest { justify-self: center; margin-bottom: 6px; }
+  .app .alm-side .leaf-body > .leaf-tags { justify-content: flex-start; }
+  .app .alm-side .leaf-body > .leaf-day { grid-column: 1; grid-row: span 2; align-self: center; justify-self: start; margin: 0 0 0 calc(var(--lb-g) - 19px); font-size: 3.25rem; }
+  .app .alm-side .leaf-body > :is(.leaf-week, .leaf-gz) { grid-column: 2; margin: 0; text-align: left; justify-content: flex-start; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-side .leaf-body { --lb-g: 14px; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-side .leaf-body > .leaf-day { grid-row: auto; margin-left: 0; font-size: 2.4rem; }
+  html:is([data-fs='2'], [data-fs='3']) .app .alm-side .leaf-body > .leaf-gz { grid-column: 1 / -1; margin-top: 4px; } /* 字大了干支另占一行，不竖着一个一行 */
+}
+.app .alm-side .leaf-yiji .leaf-more.leaf-more { max-width: 100%; align-self: flex-start; padding: 0 12px 0 0; border: 0; color: var(--mo-2); opacity: 1; text-align: left; }
 /* p19-N1、p19-7：成服照礼办；接着排丧事日课 */
 .app :is(.pick-li, .pick-fixed) { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 16px; background: var(--card); color: var(--mo); font: var(--fs-md)/1.6 var(--sn); }
 .app .alm-toast-inline.is-worse { background: var(--zhu-soft); color: var(--mo); } /* p16-N4：变差的不用绿底 */

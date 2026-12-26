@@ -62,12 +62,12 @@ describe('我们家的一年', () => {
 });
 
 // D-0042（L02-4、L03-5、L06-8）：原来一句、只有办成事的那个月有，改成一张卡，每个月都有
-it('这个月：办了什么、哪天、顺不顺利、问过几件准了几次、解过几个梦；没办事的月份也有', () => {
+it('最近：办了什么、哪天、顺不顺利、问过几件准了几次、解过几个梦；没办事的月份也有', () => {
   const ask = (date: string, hit?: boolean) => ({ q: '甲', date, time: '09:00', gong: '大安', hit });
-  const none = { done: [], coming: [], moons: [{ name: '十五', date: '2026-12-23' }, { name: '初一', date: '2027-01-08' }], good: [], asks: [ask('2026-11-30')], dreams: [] };
+  const none = { done: [], moons: [{ name: '十五', date: '2026-12-23' }, { name: '初一', date: '2027-01-08' }], good: [], asks: [ask('2026-11-30')], dreams: [] };
   expect(monthRows(TODAY, none)).toEqual([['初一十五', '12月23日 十五、1月8日 初一']]);
-  expect(monthRows(TODAY, { ...none, done: [{ name: '搬家', date: '2026-12-10', how: '顺利' }, { name: '理发', date: '2026-11-10' }], coming: [{ name: '请客', date: '2026-12-26' }, { name: '腊八', date: '2027-01-15' }], good: ['2026-12-20', '2026-12-28'], chong: { who: '你', days: ['2026-12-25'] }, asks: [ask('2026-12-01', true), ask('2026-12-02', false), ask('2026-12-03')], dreams: [{ q: '蛇', date: '2026-12-05', head: '' }] })).toEqual([
-    ['办过的', '12月10日 搬家（顺利）'], ['还有这些', '12月26日 请客'], ['初一十五', '12月23日 十五、1月8日 初一'], ['吉利的日子', '12月28日'], ['冲你的', '12月25日'], ['问过的', '3 件，标过的 2 次里准了 1 次'], ['解过的梦', '1 个'],
+  expect(monthRows(TODAY, { ...none, done: [{ name: '搬家', date: '2026-12-10', how: '顺利' }, { name: '理发', date: '2026-11-10' }], good: ['2026-12-20', '2026-12-28'], chong: { who: '你', days: ['2026-12-25'] }, asks: [ask('2026-12-01', true), ask('2026-12-02', false), ask('2026-12-03')], dreams: [{ q: '蛇', date: '2026-12-05', head: '' }] })).toEqual([
+    ['办过的', '12月10日 搬家（顺利）'], ['初一十五', '12月23日 十五、1月8日 初一'], ['吉利的日子', '12月28日'], ['冲你的', '12月25日'], ['问过的', '3 件，标过的 2 次里准了 1 次'], ['解过的梦', '1 个'],
   ]);
 });
 
@@ -79,9 +79,10 @@ describe('「我的」页', () => {
     expect(text()).not.toMatch(/问过的、记下的/);
     expect(screen.getByRole('link', { name: /提醒/ }).getAttribute('href')).toBe('#/tixing');
   });
-  it('免费：最近一个月全给看，后面只列名字，按钮去开通；会员展开全年、能打印', async () => {
+  it('免费：最近一个月全给看，后面只列名字，按钮去开通；会员一点就是全年、能打印', async () => {
     seed();
     const r = render(<MineView user={null} state="free" />);
+    fireEvent.click(screen.getByRole('button', { name: '看这一年' }));
     const card = screen.getByRole('heading', { name: '我们家的一年' }).closest('section')!;
     expect(within(card).getAllByRole('heading', { level: 3 }).map((h) => h.textContent!.replace(/\s/g, ''))).toEqual(['12月', '2027年1月']); // 12 月只剩冬至，连下个月一起给
     expect(card.textContent!.replace(/\s/g, '')).toMatch(/2月5日除夕、6日大年初一/);
@@ -91,8 +92,8 @@ describe('「我的」页', () => {
     expect(opened).toHaveBeenCalled();
     r.unmount();
     render(<MineView user={null} state="member" />);
+    fireEvent.click(screen.getByRole('button', { name: '看这一年' }));
     expect(text()).toMatch(/正在取每天的好时辰/);
-    fireEvent.click(screen.getByRole('button', { name: '展开全年' }));
     await waitFor(() => expect(text()).toMatch(/贴春联、拜祖先赶在团年饭以前就好；想挑时辰的挑9–11点/));
     expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(8);
     expect(screen.getByRole('button', { name: /打印/ })).toBeTruthy();
@@ -106,7 +107,7 @@ describe('「我的」页', () => {
     expect(text()).toMatch(/问过的事›1件，标过1次，准1次/);
     expect(text()).toMatch(/我的梦›1个。最近：梦见鱼/);
     expect(text()).toMatch(/周小满/);
-    expect(text()).toMatch(/这个月.*问过的1件，标过的1次里准了1次解过的梦1个/);
+    expect(text()).toMatch(/最近.*问过的1件，标过的1次里准了1次解过的梦1个/);
   });
 });
 

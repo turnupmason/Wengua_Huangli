@@ -401,7 +401,7 @@ describe('主会话补充（第七轮 x10）', () => {
     const rows = [...r.container.querySelectorAll('.today-hours .zl-sum > div')].map((d) => d.textContent ?? '');
     expect(rows.find((x) => x.startsWith('交节以后'))).toContain('亥时');
     expect(rows.find((x) => x.startsWith('交节前'))).toBeUndefined(); // 盘上说明里一句话说清（03-E）
-    expect(T(r, '.today-hours .zl-cap')).toContain('那以前的都不算；小字是按上个月排的，留着参考。'); // 十七轮 N18-G
+    expect(T(r, '.today-hours .zl-cap')).toContain('那以前的都不算；点开看按上个月怎么排。'); // 十七轮 N18-G
     r.unmount();
   }, 30000);
   it('12/30 出行（x10）：归忌降的那一等只说一次', async () => {

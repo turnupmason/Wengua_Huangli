@@ -497,7 +497,7 @@ export function App() {
     location.hash = hash;
     window.scrollTo(0, 0);
   };
-  const tab = route.page;
+  const tab = route.page, inMine = /^(tixing|cunfen|guonian|renqing|shun|zhou|yue|fankui)$/.test(tab); // 「我的」里面的几页：给一条回去的路，顶上「我的」亮着（a031、a110～118）
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {
@@ -527,7 +527,7 @@ export function App() {
           <TabLinks tab={tab} />
         </nav>
         {/* D-0040 第六节：右上角是「我的」，账号在那一页第一行；不登录也有定好的日子、家里的日子，不顶着「登录」两个字 */}
-        <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={tab === 'wode' ? 'page' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
+        <a href="#/wode" className={`app-acct${user ? ` is-in is-${ent.state}` : ''}`} aria-current={tab === 'wode' ? 'page' : inMine ? 'true' : undefined} aria-label={user ? `我的：${displayName(user)}，${{ checking: '正在确认会员', free: '免费版', member: '会员', error: '会员状态未取到' }[ent.state]}` : '我的'}>
           {user ? <>
             {user.avatar ? <img src={user.avatar} alt="" /> : <span className="app-acct-i" aria-hidden="true">{displayName(user).slice(0, 1).toUpperCase()}</span>}
             <span className="app-acct-s" aria-hidden="true">{{ checking: '…', free: '免费', member: '会员', error: '未取到' }[ent.state]}</span>
@@ -555,6 +555,7 @@ export function App() {
             <ProView query={route.query} entitlement={ent.state} onRetryEntitlement={retryAll} />
           </Suspense>
         )}
+        {inMine && <p className="app-back no-print"><a href="#/wode">‹ 我的</a></p>}
         {route.page === 'tixing' && <Suspense fallback={<Opening name="提醒" />}><RemindView /></Suspense>}
         {route.page === 'wode' && <Suspense fallback={<Opening name="「我的」" />}><MineView user={user} state={ent.state} retry={retryAll} /></Suspense>}
         {route.page === 'shun' && <Suspense fallback={<Opening name="顺不顺" />}><ShunView /></Suspense>}

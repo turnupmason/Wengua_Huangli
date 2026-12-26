@@ -1,7 +1,7 @@
 /* scripts/build-ui-fonts.py 从同款思源宋体提取常用字。未收录的字由完整字库补齐。 */
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/ui-400.woff2') format('woff2'); }
 @font-face { font-family: 'Wengua UI Serif'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/ui-600.woff2') format('woff2'); }
-@font-face { font-family: 'Wengua Date'; font-weight: 900; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+20, U+30-39, U+5B9C, U+5FCC; } /* 大日期、宜忌两个印 */
+@font-face { font-family: 'Wengua Date'; font-weight: 900; font-display: swap; src: url('./fonts/date-digits.woff2') format('woff2'); unicode-range: U+20, U+30-39, U+5B9C, U+5FCC; } /* 大日期、宜忌两个印 */
 /* 问卦•黄历 外壳、今日页、状态提示、出日课与打印。配色沿用原问卦黄历（深绿吉、朱红、米色纸）。 */
 /* WKWebView 重载时可能暂时报告 0。两种来源取大值，不能重复累加。 */
 :root { --app-safe-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px)); }

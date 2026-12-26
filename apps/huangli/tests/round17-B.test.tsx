@@ -80,7 +80,7 @@ describe('出远门第二天、交节、理发（N18-E、N18-G、N36-A、N36-D�
     const pre = cells.filter((x) => /交节前/.test(x.textContent!));
     expect(pre.length).toBeGreaterThan(8);
     for (const c of pre) { expect(c.querySelector('em')!.textContent).toMatch(/^不算/); expect(c.className).not.toMatch(/is-ji|is-xiong/); }
-    expect(p.txt).toMatch(/那以前的都不算；小字是按上个月排的/);
+    expect(p.txt).toMatch(/那以前的都不算；点开看按上个月怎么排/);
   }, 240_000);
   it('理发的好钟点过了：首页不叫人今天去，那格写明过了；理发页第一句先说今天', async () => {
     const often = { 'huangli.often': JSON.stringify(['titou', 'chuxing', 'qiyue']) };
@@ -129,7 +129,7 @@ describe('A、B 出发的钟点只有一处（r07-N1、r08-N1、r08-N2）', () =
       expect(line.replace(/\s/g, ''), d).toContain(best.replace(/\s/g, ''));
       expect(line, d).toContain(`避开 ${g.v}`);
       const day = await at('2026-12-22T09:20', `#/today?d=${d}`, { jia, tag: '三处' });
-      for (const x of g.far) expect(from(day, /哪个时辰好$/, 70), `${d}${x}`).toMatch(new RegExp(`长途避[ /]*${x}时`));
+      for (const x of g.far) expect(from(day, /哪个时辰好$/, 70), `${d}${x}`).toMatch(new RegExp(`${x}时[^/]*（跑长途避开）`)) /* 格里只留等级，要避开的读屏照念，眼睛看下面「出远门」那行（003-4） */;
     }
     const p = await tui('2027-01-02', R07);
     expect(p.txt).toMatch(/能改就改到12月29日（平）或1月15日（次吉）/); // 前几天是「平」的也给（32d-6）；1月5日白天没有能用的时辰，不推荐

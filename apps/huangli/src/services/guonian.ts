@@ -41,11 +41,16 @@ export const beforeOf = (today: string) => BEFORE.filter(([e]) => { const s = ev
 export const beforeLeft = (at: string, eve: string): string[] => beforeOf(at).filter(([e]) => { const { next, last } = eventState(e, at); return !(next && next <= eve) && !(e === 'titou' && last && gap(eve, last) < 21); }).map(([, n]) => n);
 export { justCut };
 /** 今天到除夕，三件事各有哪几天是上吉、次吉（services/goodDays.ts）；取不到就抛，页面写暂时查不到。 */
-export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>> & { /** 年前没有好日子的，年后头一个是哪天 */ after?: Partial<Record<EventId, string>>; /** 今天合适的，还剩哪几点 */ now?: Partial<Record<EventId, string>> }> => {
+export const beforeDays = async (today: string, eve: string, jia: Jia): Promise<Partial<Record<EventId, GoodDay[]>> & { /** 年前没有好日子的，年后头一个是哪天 */ after?: Partial<Record<EventId, string>>; /** 那天还在初一到初五的，初六起再给一个 */ later?: Partial<Record<EventId, string>>; /** 今天合适的，还剩哪几点 */ now?: Partial<Record<EventId, string>> }> => {
   const cut = justCut(today), all = await goodDays(today, gap(eve, today) + 1, BEFORE.map(([e]) => { const a = pickDefaults(e, jia, today); return { e, couple: a.couple, zhu: a.zhu }; }));
   // 做七的日子、手术后养着的那半个月不列（N26g-3、10g-C）；忌日照列，旁边写一声
   const left = await Promise.all(BEFORE.filter(([e]) => all[e]?.some((x) => x.date === today)).map(async ([e]) => [e, leftOf(await clockAt(e, today), nowClock().h)] as const));
   const { aheadDay } = await import('./ahead');
-  const after = await Promise.all((['banjia', 'chuxing'] as const).filter((e) => all[e] && !all[e]!.length).map(async (e) => [e, await aheadDay(today, e, jia, plus(eve, e === 'banjia' ? 6 : 1) /* 初一到初五搬家公司不上班，家里也不兴搬 */, undefined, true).catch(() => null)] as const));
-  return { after: Object.fromEntries(after.flatMap(([e, x]) => { const y = [x, x?.best].find((n) => n && /吉/.test(n.t)); /* 头一天只是平平的，给后面头一个吉的 */ return y ? [[e, y.d]] : []; })), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
+  const aheadOf = async (e: EventId, from: string) => { const x = await aheadDay(today, e, jia, from, undefined, true).catch(() => null); return [x, x?.best].find((n) => n && /吉/.test(n.t))?.d ?? ''; /* 头一天只是平平的，给后面头一个吉的 */ };
+  const after = await Promise.all((['banjia', 'chuxing'] as const).filter((e) => all[e] && !all[e]!.length).map(async (e) => {
+    const d = await aheadOf(e, plus(eve, e === 'banjia' ? 6 : 1)); // 初一到初五搬家公司不上班，家里也不兴搬
+    return [e, d, d && gap(d, eve) < 6 ? await aheadOf(e, plus(eve, 6)) : ''] as const; // 「年后最近的是 2月6日」就是大年初一，多半走不开（099-3）
+  }));
+  const of = (i: 1 | 2) => Object.fromEntries(after.flatMap((x) => (x[i] ? [[x[0], x[i]]] : [])));
+  return { after: of(1), later: of(2), now: Object.fromEntries(left.flatMap(([e, h]) => (h ? [[e, `还剩 ${h}`]] : []))), ...Object.fromEntries(BEFORE.map(([e]) => [e, all[e]?.filter((x) => !(x.sang && !/忌日$/.test(x.sang)) && !(e === 'titou' && (healing(x.date) || (cut && gap(x.date, cut) < 21))))])) };
 };

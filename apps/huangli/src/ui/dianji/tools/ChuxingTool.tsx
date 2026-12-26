@@ -88,6 +88,14 @@ function Compass({ res }: { res: Chuxing }) {
   );
 }
 
+/** 「只有 5–7 点、19–21 点能用」换成走的说法：「最好 5–7 点走，19–21 点也行」（大字只说行不行，062、a058）。 */
+export const bestGo = (only: string, best = ''): string => {
+  const xs = /^只有 ?(.+点)能用$/.exec(only)?.[1].split('、').map((x) => x.replace(/ ?点$/, '')), b = best.replace(/ ?点$/, '');
+  if (!xs) return only;
+  const rest = b ? xs.filter((x) => x !== b) : [];
+  return `最好 ${(b ? [b] : xs).join('、')} 点走${rest.length ? `，${rest.join('、')} 点也行` : ''}`;
+};
+
 export default function ChuxingTool() {
   const now = nowParts();
   // 选日子里定了哪天出门的，自动带入，也不再叫他另挑（r08-31-2）
@@ -176,7 +184,7 @@ export default function ChuxingTool() {
       <Live say={res ? (tier ? `这天出行${tier.tier}` : off ? '这天出行的结论没取到' : '') : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
         {res && ran && words.now && (() => {
-          const { flatGo, goodSay, onlyBest } = words.now;
+          const { flatGo, goodSay } = words.now;
           const { v: bookV, good, bad } = calc.now!.dayVerdict(res);
           // 选日子的等级还没取到（断网、慢网）时，先按专书说，并写明
           const v = tier ? TIER_V[tier.tier] ?? '平' : bookV;
@@ -204,8 +212,9 @@ export default function ChuxingTool() {
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
                 tone={!tier || (v === '不宜' && trips.includes(res.date)) ? 'ping' : TONE[v]}
-                head={v === '不宜' && tier && trips.includes(res.date) ? `${md(res.date)}：定了的，照常去` : !tier ? `${md(res.date)}：${off ? '出行的结论没取到' : '正在看这天出行的等级…'}` : `${md(res.date)}：出行${tier.tier}${v === '不宜' ? past ? '' : better || before ? `，能改就改到${[before, better].filter(Boolean).join('或')}` : '，还没定的另挑一天' /* 第十一轮 p04-N4、r32-6：「大凶」和「照常去也行」不塞进一句；定了的怎么办放下一行 */ : tier?.none ? `，${noHourSay('chuxing')}` /* 出行没有吉时也照常走：和选日子这天同一句 */ : v === '宜' && !tier?.only ? '，适合出门' : `，${goodSay(tier?.tier ?? '平', tier?.only ? onlyBest(tier.only, tier.best) : '', 'chuxing')}` /* 好日子只有一两个时辰能用的，也和选日子同一句 */ /* r07-4、D-0040：「平」和选日子、今日同一个词，全站一种说法 */}`}
+                head={v === '不宜' && tier && trips.includes(res.date) ? `${md(res.date)}：定了的，照常去` : !tier ? `${md(res.date)}：${off ? '出行的结论没取到' : '正在看这天出行的等级…'}` : `${md(res.date)}：出行${tier.tier}${v === '不宜' ? past ? '' : better || before ? `，能改就改到${[before, better].filter(Boolean).join('或')}` : '，还没定的另挑一天' /* 第十一轮 p04-N4、r32-6：「大凶」和「照常去也行」不塞进一句；定了的怎么办放下一行 */ : tier?.none ? `，${noHourSay('chuxing')}` /* 出行没有吉时也照常走：和选日子这天同一句 */ : v === '宜' ? '，适合出门' : `，${goodSay(tier?.tier ?? '平', '', 'chuxing')}` /* 大字只说行不行，几点放下一行（062、a058） */ /* r07-4、D-0040：「平」和选日子、今日同一个词，全站一种说法 */}`}
                 say={off ? <>{tidyWords('网络可能断了或太慢，连上网后这里显示「选日子」里「出行」这一天的结论。方向和老书的说法不用联网，下面照列，仅供参考。')}<button type="button" className="dj-inline" onClick={() => { often.retry(); setAgain((n) => n + 1); }}>重试</button></> : !tier ? undefined : [
+                  v !== '不宜' && !past && tier.only ? `${bestGo(tier.only, tier.best)}${no && `，${no}`}。` : '',
                   past ? '这一天已经过了，下面是当天的说法。' /* 过去的日子不劝人改期、挑钟点 */ : v === '宜' ? '旅行、出差、探亲这类能自己定日子的出门，这天是好日子。' : v === '平' ? (tier?.none ? '' : `${flatGo(far)}。${better ? `还没定日子的，最近的好日子是${better}。` : ''}${eve ? `赶着回家的，${eve}除夕也是好日子。` : ''}`) : `${tier && trips.includes(res.date) ? `这天出行合看是「${tier.tier}」。` : ''}日子定了、改不了的照常去${zs.length ? `，挑${(okH.length ? okH : zs).join('、')}时走` : ''}${no && `，${no}`}，路上多留心就好。在附近走动照常。${eve ? `赶着回家的，${eve}除夕是好日子。` : ''}`,
                 ].join('')}
                 rows={[

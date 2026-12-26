@@ -87,7 +87,7 @@ describe('X-1 顺手记一个', () => {
     fireEvent.change(screen.getByLabelText('农历初几'), { target: { value: '20' } });
     fireEvent.click(btn('记下'));
     expect(document.querySelectorAll('.keep-note')).toHaveLength(1);
-    expect(document.querySelector('.next-quick .keep-note')!.textContent).toMatch(/7\s*天没打开网页，这些可能会被清掉/);
+    expect(document.querySelector('.next-quick .keep-note')!.textContent).toMatch(/一周没来，Safari 会清掉这些/);
   }, 15_000);
   it('办完一件、答了顺利以后也给一次', () => {
     addPicked('banjia', '2026-12-21');
@@ -157,11 +157,11 @@ describe('「我的」', () => {
     setAnswer({ name: '搬家', date: '2026-12-10' }, 'ok');
     render(<MineView user={null} state="free" />);
     expect(text()).toMatch(/办过的事搬家▾12月10日周四，顺利去掉理发▾11月8日周日去掉/ /* 点开是那件事的单子，多了 ▾ */);
-    expect(text()).toMatch(/这个月办过的12月10日搬家（顺利）/);
+    expect(text()).toMatch(/最近办过的12月10日搬家（顺利）/);
     expect(screen.getByRole('link', { name: /^立碑/ }).closest('li')!.className).toBe('is-sang');
     cleanup(); localStorage.clear();
     render(<MineView user={null} state="free" />);
-    expect(text()).toMatch(/这个月还有这些12月22日冬至.*初一十五12月23日十五、1月8日初一/);
+    expect(text()).toMatch(/最近初一十五12月23日 ?十五、1月8日 ?初一/);
   });
   it('L06-8：问的什么、掐到什么，当场能答准不准', () => {
     localStorage.setItem('huangli.asks', JSON.stringify([{ q: '店面谈得成吗', date: '2026-12-20', time: '09:00', gong: '大安', head: '安稳，事事顺' }]));

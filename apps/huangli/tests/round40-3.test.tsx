@@ -10,7 +10,7 @@ import { XIU27, dayFor, jiaoSay, personOf, relation } from '../src/domain/suyao'
 import { CHONG, dayGz } from '../src/domain/ganzhi';
 import { aheadDay } from '../src/services/ahead';
 import { yearGz } from '../src/services/jia';
-import { onlyBest } from '../src/domain/rank';
+import { bestGo } from '../src/ui/dianji/tools/ChuxingTool';
 import { fetchOften } from '../src/services/api';
 import { loadStore } from '../src/services/jia';
 import { pickDefaults } from '../src/services/pickArgs';
@@ -156,9 +156,11 @@ describe('八字合婚：定好的婚礼按两人的生日说（r12h-4）', () =
 });
 
 describe('出行：和「选日子」同一句（除夕那天原来少说「午时最好」）', () => {
-  it('两边都用 onlyBest', () => {
-    expect(onlyBest('只有早上 7–9 点能用', '早上 7–9 点')).toMatch(/最好|能用/);
-    expect(src('src/ui/dianji/tools/ChuxingTool.tsx')).toMatch(/onlyBest\(/);
+  it('有最好的一段先说它，别的几段说「也行」；只一段的不啰嗦', () => {
+    expect(bestGo('只有 5–7 点、19–21 点能用', '5–7 点')).toBe('最好 5–7 点走，19–21 点也行');
+    expect(bestGo('只有 9–11 点能用', '9–11 点')).toBe('最好 9–11 点走');
+    expect(bestGo('只有 9–11 点能用')).toBe('最好 9–11 点走');
+    expect(bestGo('巳时（9:10–11 点）以后才能用')).toBe('巳时（9:10–11 点）以后才能用');
   });
 });
 
@@ -413,7 +415,7 @@ it('括号前的半格跟着前一块；按钮以「）」收尾、后面接逗�
   const pad = [...c.querySelectorAll('.pq-l')].find((x) => x.textContent === '（')!.previousElementSibling!;
   expect(pad.className).toBe('alm-nw'); // 单放的话半格折到下一行行首，括号顶不到左边线
   expect(pad.lastElementChild!.className).toBe('zw zh');
-  expect(c.querySelector('button')!.lastElementChild!.className).toBe('pq-r');
+  expect(c.querySelector('button')!.lastElementChild!.lastElementChild!.className).toBe('pq-r');
   expect(c.querySelector('button')!.textContent).toBe('1月1日（周五，次吉）');
 });
 

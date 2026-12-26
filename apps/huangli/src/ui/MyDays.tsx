@@ -4,7 +4,7 @@
  * WhichDay——考试、签约、出行这类日子由别人定的（p06-1、p28-6、p28-7、p35-5、p07-2）：先问哪天，再给前后几天里相对好的一天和钟点。
  * 等级、时辰都从服务器给的那一天取，这里只排先后、换说法。
  */
-import { useState, type ReactNode } from 'react';
+import { cloneElement, useState, type ReactNode } from 'react';
 import { noHourDay, nowClock, tierOf, type AlmanacBasisAnswer, type AlmanacJudgedData } from '../domain/almanacShared';
 import { dayReason, orderMine, type whichDay } from '../domain/decisive';
 import { eachWhy, fewCompare, sharedSpan } from '../domain/fewDays';
@@ -14,7 +14,7 @@ import { AddToCalendar } from './AddToCalendar';
 import { useRemote, WEEK } from './common';
 import { DateBox } from './DateBox';
 import { ShareButtons } from './ShareButtons';
-import { tidy } from './tidy';
+import { endR, tidy } from './tidy';
 import './my-days.css';
 
 export const MINE_MAX = 60;
@@ -107,14 +107,16 @@ export function WhichDay({ ask, value, min, max, go, found, picked, loadKey, loa
   const h = show && hour && q.dataKey === `near:${loadKey}:${show.date}` && q.data ? hour(q.data) : null;
   const at = !h ? '' : h.t ? `，${found?.kind === 'none' ? '' : '那天'}${act}挑${h.t}${act === '出门' ? '（按离开家门的时间算）' : ''}` /* 第十一轮 r29-1：说清是哪天的时辰；r08-7：几点出门按离家算 */ : h.say && `；${h.say}`; // 没有好时辰的，写最能用的那个
   const p3 = picked && `${cn(picked.date)}是${tierOf(picked)}，前后三天`;
-  const btn = show && <button key="b" type="button" className="dj-inline" onClick={() => go(show.date)}>{`${cn(show.date)}（${wk(show.date)}，${tierOf(show)}）`}</button>;
+  const tail = `${at}。`, btn = show && <button key="b" type="button" className="dj-inline" onClick={() => go(show.date)}>{endR(`${cn(show.date)}（${wk(show.date)}，${tierOf(show)}）`)}</button>;
+  // 日子后面的逗号、句号跟着日子走：按钮是一整块，不锁住就掉到下一行行首（003-3）
+  const end = [<span key="e" style={{ whiteSpace: 'nowrap' }}>{btn && cloneElement(btn, { style: { whiteSpace: 'normal' } })}{tail[0]}</span>, tail.slice(1)];
   return (
     <div className="pick-which">
       <label>{ask}<DateBox value={value} min={min} max={max} onChange={(e) => { const v = e.target.value; if (v >= min && v <= max) go(v); }} />{!value && <small>{tidy('点框选日期，也可以直接点月历')}</small>}</label>
-      {show && found && <p>{tidy(found.kind === 'go' ? `${cn(show.date)}（${wk(show.date)}）：${still}${at}。` /* 考试、看病：不比前后几天（D-0042） */ : !still && p3 && found.kind !== 'week' ? [found.kind === 'none' ? `${p3}${/凶/.test(tierOf(show)) ? '也没有好日子' : '没有更好的'}` : `${p3}${found.kind === 'ahead' ? '等级都不比它高，同级里排前一点的是' : '最好的是'}`, found.kind !== 'none' && btn, `${at}。`]
+      {show && found && <p>{tidy(found.kind === 'go' ? `${cn(show.date)}（${wk(show.date)}）：${still}${at}。` /* 考试、看病：不比前后几天（D-0042） */ : !still && p3 && found.kind !== 'week' ? [found.kind === 'none' ? `${p3}${/凶/.test(tierOf(show)) ? '也没有好日子' : '没有更好的'}` : `${p3}${found.kind === 'ahead' ? '等级都不比它高，同级里排前一点的是' : '最好的是'}`, ...(found.kind !== 'none' ? end : [tail])]
         : found.kind === 'none' ? `${cn(show.date)}前后三天${/凶/.test(tierOf(show)) ? '也没有好日子，不用改，照常去' /* r08-3：不指去另一个凶日 */ : '没有更好的，照常去'}${at}。`
         : [found.kind === 'week' ? (/凶/.test(tierOf(show)) ? '往后 7 天都不算好，相对轻一点的是' : '往后 7 天里相对好的是')
-          : found.kind === 'ahead' ? `${cn(picked!.date)}前后三天没有等级更高的，照常去就行；能挪的，` : `日子定了的照常去；能挪一两天的，${cn(picked!.date)}前后更好的是`, btn, found.kind === 'ahead' ? '在同级里排前一点' : '', `${at}。`])}</p>}
+          : found.kind === 'ahead' ? `${cn(picked!.date)}前后三天没有等级更高的，照常去就行；能挪的，` : `日子定了的照常去；能挪一两天的，${cn(picked!.date)}前后更好的是`, ...(found.kind === 'ahead' ? [btn, '在同级里排前一点', tail] : end)])}</p>}
       {free && value && !show && <p>{tidy(`${cn(value)}（${wk(value)}）：${free}`)}</p>}
       {extra}
     </div>

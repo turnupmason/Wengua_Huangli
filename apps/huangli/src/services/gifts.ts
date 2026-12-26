@@ -23,12 +23,19 @@ export function byWho(gs: Record<string, Gift>): { who: string; got: number; gav
   const sum = (xs: [string, Gift][], got: boolean) => Math.round(xs.reduce((n, [, g]) => n + (!!g.in === got ? g.n ?? 0 : 0), 0) * 100) / 100; // 5.2 加 13.14 是 18.34，不写成 18.340000000000003
   return [...m].map(([who, list]) => ({ who, got: sum(list, true), gave: sum(list, false), owe: !!list.find(([, g]) => g.in) && !list.some(([, g]) => !g.in && g.date >= list.find(([, v]) => v.in)![1].date), list }));
 }
+/** 「88,888 元」。 */
+export const yuan = (n: number) => `${n.toLocaleString('en-US')} 元`;
+/** 一共收了、送了多少：钱加起来，送东西的报几份（a112：送过礼的没进总数）。 */
+export const giftSum = (x: ReturnType<typeof byWho>[number]) => ([['收', true, x.got], ['送', false, x.gave]] as const).flatMap(([w, got, n]) => {
+  const things = x.list.filter(([, g]) => !!g.in === got && !g.n).length, say = [n && yuan(n), things && `${n ? ' ' : ''}${things} 份礼`].filter(Boolean).join('和');
+  return say ? [`${w} ${say}`] : [];
+}).join('，');
 /** 那天收的礼记过几位了。 */
 export const giftsOn = (date: string): number => new Set(Object.values(readGifts()).filter((g) => g.in && g.date === date).map((g) => g.who)).size;
 /** 去别人家的席、给他过生日：名字里带着送过礼、还没回的那位的，提一句「二姨上回给了 500 元（满月、周岁）」（N19 要什么）。 */
 export function giftBack(name: string): string {
   const x = byWho(readGifts()).find((v) => v.owe && v.who.length > 1 && name.includes(v.who)), g = x?.list.find(([, v]) => v.in)?.[1];
-  return x && g ? `${x.who}上回${g.n ? `给了 ${g.n} 元` : '送了礼'}（${g.what}）` : '';
+  return x && g ? `${x.who}上回${g.n ? `给了 ${yuan(g.n)}` : '送了礼'}（${g.what}）` : '';
 }
 export function useGifts() {
   const [x, set] = useState(readGifts);

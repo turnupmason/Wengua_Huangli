@@ -13,9 +13,11 @@ describe('今天顺不顺', () => {
   });
   it('满 3 天先给一句，满 7 天给对照，满 14 天说准不准（L02-B、N08-1）；有一边不满 5 天的说还差几天（N08-15）', () => {
     expect(shunSays({})).toEqual([]);
-    expect(shunSays(make(2, () => ({ v: 1, j: true })))).toEqual(['记了 2 天。再记 1 天，先给你看一眼。']);
+    expect(shunSays(make(2, () => ({ v: 1, j: true })))).toEqual(['记了 2 天。再记 5 天，和黄历说的对一对。']);
     expect(shunSays(make(3, (i) => ({ v: i ? 1 : 0, j: i === 1 })))).toEqual(['黄历说吉利的只有 12月2日，那天你过得顺。', '记了 3 天：顺 2 天，平常 1 天。', '再记 4 天，和黄历说的对一对。']);
-    expect(shunSays(make(7, (i) => ({ v: i % 2 ? 1 : 0, j: i < 3 })))).toEqual(['目前还看不出差别：黄历说吉利的 3 天，你顺了 1 天；别的日子 4 天，你顺了 2 天。', '记了 7 天：顺 3 天，平常 4 天。', '天数还少，准不准先不下结论，记到 14 天再对一次。']);
+    expect(shunSays(make(7, (i) => ({ v: i % 2 ? 1 : 0, j: i < 3 })))).toEqual(['目前还看不出差别：黄历说吉利的 3 天，你顺了 1 天；别的日子 4 天，你顺了 2 天。', '记了 7 天：顺 3 天，平常 4 天。', '天数还少，准不准先不下结论，接着记。']);
+    // 没得比的，头一句也用自己记的数说话，不是「对不出准不准」（026-1）
+    expect(shunSays(make(45, () => ({ v: 1, j: false }))).slice(0, 2)).toEqual(['记了 45 天：顺 45 天。', '这些天黄历没说哪天特别好，对不出准不准。']);
     for (const ji of [0, 1, 3, 7, 14]) for (const n of [14, 20, 70]) {
       const t = shunSays(make(n, (i) => ({ v: i % 3 ? 1 : 0, j: i < ji }))).join('');
       if (!ji) expect(t, `${ji}/${n}`).toMatch(/对不出准不准/); else if (ji >= 5 && n - ji >= 5) expect(t, `${ji}/${n}`).toMatch(/准|对得上/); else expect(t, `${ji}/${n}`).toMatch(/天数还少，再记几天：.*还差 \d 天/);

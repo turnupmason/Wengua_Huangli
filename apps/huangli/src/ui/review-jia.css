@@ -32,6 +32,9 @@
 .app .alm-share-card > .alm-share-note { margin-top: 10px; }
 .app .alm-share-card > .alm-src + .today-share { margin-top: 10px; }
 .app .alm-share-card > .today-share:first-child { margin-top: 10px; }
+/* 只有一颗「复制文字」的，不占一整张卡（免 005-5） */
+.app .alm-share-card:has(> .today-share:first-child):not(:has(button + button, input)) { padding: 0; border: 0; background: none; }
+.app .alm-share-card:has(> .today-share:first-child):not(:has(button + button, input)) .today-share > button { flex: 0 1 auto; padding-inline: 18px; }
 /* 「就定这天」：在这天的结论下面（第十一轮），主按钮实心，取消定日是小字 */
 .app .pick-this { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; text-align: left; }
 .app .pick-this > :is(button, a) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.4 var(--sn); text-decoration: none; text-wrap: balance; cursor: pointer; }

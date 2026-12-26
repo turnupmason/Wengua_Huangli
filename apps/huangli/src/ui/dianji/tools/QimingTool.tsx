@@ -762,7 +762,7 @@ export default function QimingTool() {
         <label>出生时刻（选填）<Hint>不清楚可以留空；填上，看五行更准。</Hint><DateBox type="time" value={form.time} onChange={(e) => set({ time: e.target.value })} /><TimeZh t={form.time} /></label>
         <BadTime t={form.time} />
         {/* 第十轮 p23-10：跟哥哥姐姐用同一个字、避开长辈的字 */}
-        <Bad at={at('want')}><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，名里有一个就列。</Hint><input value={form.want ?? ''} maxLength={10} placeholder="如：安" onChange={(e) => set({ want: e.target.value })} /></label></Bad>
+        <Bad at={at('want')}><label>想要的字（选填）<Hint>如跟姐姐用同一个字；填几个的，名字里用到一个就列出来。</Hint><input value={form.want ?? ''} maxLength={10} placeholder="如：安" onChange={(e) => set({ want: e.target.value })} /></label></Bad>
         <label>不要的字（选填）<Hint>如长辈名字里的字。</Hint><input value={form.avoid ?? ''} maxLength={20} placeholder="如：伟、芳" onChange={(e) => set({ avoid: e.target.value })} /></label>
       </Form>
       <Live say={live} />

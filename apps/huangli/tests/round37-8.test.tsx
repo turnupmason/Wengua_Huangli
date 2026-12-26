@@ -56,8 +56,8 @@ describe('人情账', () => {
   it('钱数写成全角、带逗号、带「元」都认；乱写的照旧拦住', () => {
     const r = render(<GiftsView />);
     const put = (who: string, n: string) => { const [a, b] = r.container.querySelectorAll<HTMLInputElement>('.home-form input:not([type="date"])'); fireEvent.change(a, { target: { value: who } }); fireEvent.change(b, { target: { value: n } }); tap(r.container, '记下'); return text(r.container.querySelector('.home-form [role="status"]')); };
-    expect(put('二姨', '１０００')).toBe('记下了：二姨，收1000元。');
-    expect(put('阿强', '1,200')).toBe('记下了：阿强，收1200元。');
+    expect(put('二姨', '１０００')).toBe('记下了：二姨，收1,000元。');
+    expect(put('阿强', '1,200')).toBe('记下了：阿强，收1,200元。');
     expect(put('表妹', '500元')).toBe('记下了：表妹，收500元。');
     expect(put('老板', 'abc')).toMatch(/多少钱只写数字/);
     expect(put('老板', '-5')).toMatch(/多少钱只写数字/);

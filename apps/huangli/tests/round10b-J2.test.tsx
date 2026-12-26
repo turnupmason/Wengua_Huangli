@@ -221,16 +221,17 @@ describe('今日页（组件）', () => {
     expect(href()).toBe('#/tuisuan/suyao?d=2026-12-22&p=nv');
   }, 30000);
 
-  it('p07-6：盘上标吉、出远门要避开的，格子里有「长途避」（D-0042 换的字）；p28-N2：交节当天只圈跨交节的那一格', async () => {
+  it('p07-6：盘上标吉、出远门要避开的，格里只留等级、读屏念得到，看得见的写在「出远门」那行（003-4）；p28-N2：交节当天只圈跨交节的那一格', async () => {
     const zhis = farAvoid(todayZiliao('2027-01-23').hours); // 第十一轮 r27-2、r30-8：盘上和文字同一份名单，夜里的、「平」的也标
     const r = await page('2027-01-23', { now: '2026-12-22' });
     await waitFor(() => expect(r.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
-    expect(r.container.querySelectorAll('.zl-now.is-far').length).toBe(zhis.length);
+    expect(r.container.querySelectorAll('.zl-now.is-far').length).toBe(0);
+    expect([...r.container.querySelectorAll('.zl-clock li .sr')].filter((x) => x.textContent === '（跑长途避开）').length).toBe(zhis.length);
     cleanup();
     const q = await page('2027-01-05', { now: '2026-12-22' });
     await waitFor(() => expect(q.container.querySelector('.zl-clock')).not.toBeNull(), { timeout: 8000 });
     expect(q.container.querySelectorAll('.zl-now.is-pre:not(.is-old)').length).toBeLessThanOrEqual(1);
-    for (const li of q.container.querySelectorAll('.zl-clock li.is-off')) if (/交节前/.test(li.textContent!)) expect(li.querySelector('em')!.textContent).toMatch(/吉|凶|平/); // 第八轮 F20（选 B）：照标按上月重判的等级，灰着、不进推荐
+    for (const li of q.container.querySelectorAll('.zl-clock li.is-off')) if (/交节前/.test(li.textContent!)) expect(li.querySelector('em')!.textContent).toBe('不算'); // 格里只写「不算」，按上月是什么等级点开看（004-2）；第八轮 F20（选 B）：灰着、不进推荐
   }, 30000);
 
   it('p14-1、p14-N1：家有孕妇、胎神在灶的日子，总评不拿安灶、安床举例，宜栏只提一句、点开看为什么', async () => {

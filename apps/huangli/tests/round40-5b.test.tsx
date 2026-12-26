@@ -28,7 +28,7 @@ describe('顺不顺：问哪句答哪句，「黄历说」照抄那天首页（L
       const all = Object.fromEntries(Array.from({ length: 3 + rnd(20) }, (_, j) => [add('2026-12-01', j), { v: ([1, 0, -1] as const)[rnd(3)], j: !rnd(4), ...(rnd(5) ? { f: Array.from({ length: 4 }, () => '11120'[rnd(5)]).join('') } : {}) }])) as Shuns;
       const title = shunTitle(all), first = shunSays(all)[0], asked = /^黄历(.+)那几天，你过得怎样$/.exec(title)?.[1];
       seen.add(asked ? '问那几天' : title);
-      expect(first, title).toMatch(asked ? new RegExp(`黄历${asked}`) : title === '看你的规律' ? /^这.天黄历没说哪天特别好/ : /^(对得上|大致对得上|两边差不多|和说的反过来)/);
+      expect(first, title).toMatch(asked ? new RegExp(`黄历${asked}`) : title === '看你的规律' ? /^记了 \d+ 天：/ : /^(对得上|大致对得上|两边差不多|和说的反过来)/);
       expect(first).not.toMatch(/ 0 天/);
     }
     expect([...seen].sort()).toEqual(['看你的规律', '看黄历说的准不准', '问那几天']);

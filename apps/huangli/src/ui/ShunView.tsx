@@ -42,9 +42,9 @@ export function ShunView() {
         <p>{tidy('漏了的，点那天补上，往前 7 天都行。')}</p>
         <div className="shun-cal" role="group" aria-label="最近五周，点一天看或补记">
           {[...WEEK].map((w) => <span key={w} aria-hidden="true">{w}</span>)}
-          {days.map((d) => {
-            const x = all[d];
-            return <button key={d} type="button" disabled={d > today} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}><b>{Number(d.slice(8))}</b><small>{x ? SHUN_WORD[x.v] : ''}</small></button>;
+          {days.map((d, i) => {
+            const x = all[d], off = d > today || (!x && d < plus(today, -7)); // 补不了的那几格压暗，不像能点
+            return <button key={d} type="button" disabled={off} aria-pressed={d === at} data-v={x?.v} aria-label={`${md(d)}，${x ? SHUN_WORD[x.v] : d > today ? '还没到' : off ? '没记，过了 7 天补不了' : '没记'}`} onClick={() => { setAt(d); setErr(''); }}><b>{i && !d.endsWith('-01') ? Number(d.slice(8)) : `${Number(d.slice(5, 7))}/${Number(d.slice(8))}` /* 头一格、每月 1 号带上月份 */}</b><small>{x ? SHUN_WORD[x.v] : ''}</small></button>;
           })}
         </div>
         <div className="shun-ask"><b>{name}{all[at] ? '' : '还没记'}</b>{can ? <ShunButtons day={at} name={name} onErr={setErr} /> : <span>{all[at] ? SHUN_WORD[all[at].v] : tidy('过了 7 天，不补了')}</span>}</div>

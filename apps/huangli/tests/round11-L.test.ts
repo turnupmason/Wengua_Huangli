@@ -145,7 +145,7 @@ describe('哪些能进账号', () => {
   it('打的勾、办完怎么答的跟着自己定的那天进账号；日课单定下的、宝宝出生没出生的不进', () => {
     fill();
     set('huangli.kept.v1', { 'pro:1': [{ name: '搬家', date: '2027-03-06' }] });
-    set('huangli.prep.v1', { ...get('huangli.prep.v1'), '搬家|2027-03-06': ['约好搬家公司，问清几点到、要不要预约电梯'] });
+    set('huangli.prep.v1', { ...get('huangli.prep.v1'), '搬家|2027-03-06': ['和搬家公司再对一遍：几点到、要不要预约电梯'] });
     const home = readLocalItems('home');
     expect(home.get(idOf('picked', 'banjia', '2027-01-03'))).toEqual({ n: '搬新家', j: '我家', a: 'ok' });
     expect(home.get(idOf('picked', 'banjia', '2027-02-05'))).toEqual({ p: ['水、电、燃气过户，网络移机'] });

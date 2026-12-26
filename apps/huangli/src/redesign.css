@@ -784,7 +784,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 @media (max-width: 680px) { .app .alm-pick > .alm-pick-done { bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); } }
 .app .alm-pick:has(.alm-groups > button:first-child[aria-pressed='true']) > .alm-pick-done { display: none; } /* 「常用」就几件，一屏看完，上面已有「收起」 */
 /* 长折叠段底部的「收起」（FoldEnd，2026-12-14）：靠右的细边按钮，不抢正文 */
-.app .fold-end { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo-3); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; width: auto; text-align: center; } /* 放在候选列表里也不被 .alm-list button 撑成整行（走查 2026-12-20） */
+.app .fold-end { display: block; margin: 12px 0 0; min-height: 44px; padding: 0 18px; border: 1px solid var(--mo-3); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; width: auto; text-align: center; } /* 放在候选列表里也不被 .alm-list button 撑成整行（走查 2026-12-20） */
 .app .today-jia > .fold-end { margin-top: 8px; }
 .app button.leaf-taisui { border: 0; background: none; padding: 0; color: var(--zhu); font-family: inherit; cursor: pointer; }
 /* 我家卡片的保存一行跟着屏幕走（2026-12-14：卡片展开后两三千像素长，保存、收起都够得着）；手机停在底部标签栏上方 */
@@ -829,7 +829,10 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 /* 2026-12-24 各家浏览器同一套：Chrome（安卓、电脑）自己也会挤（text-spacing-trim），可不折行的块打头它不收、和这里收的又会叠在一起，所以关掉它，全照下面的收 */
 html { text-spacing-trim: space-all; }
 .pq-r { margin-inline-end: -0.5em; }
-button.dj-inline > .pq-r:last-child { margin-inline-end: 0; } button.dj-inline:has(> .pq-r:last-child) { margin-inline-end: -0.5em !important; } /* Safari 的按钮按全宽留位，不认末尾的负边距：改由按钮自己收，两家一样 */
+/* 链接、按钮以「）」收尾：这个字自己占半格，下划线只画到前面的字，不拖着右半格空白出去（072、a005）；Safari 的按钮不认末尾的负边距，这样两家也一样 */
+.app :is(a, .dj-inline, .pick-early) > .pq-r:last-child,
+.app :is(a, .dj-inline, .pick-early) > .alm-nw:last-child > .pq-r:last-child,
+.app :is(a, .dj-inline) .pq-r:has(+ .go) { display: inline-block !important; width: 0.5em; margin-inline-end: 0; text-indent: 0; }
 :lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; } /* 繁体字体的句读在格子正中，收半个字会叠上后面的「」」 */
 .pq-l:not(.pq-0) { margin-inline-start: -0.5em; }
 .zh { padding-inline-start: 0.5em !important; } /* 开括号收掉的左半格补在前面；折行时留在上一行行尾，括号顶到左边线 */
@@ -1090,7 +1093,7 @@ button.dj-inline > .pq-r:last-child { margin-inline-end: 0; } button.dj-inline:h
 .app .leaf-yi-grp ~ li:not(.leaf-yi-grp) { padding-left: 1em; }
 /* 复审 g1-43：手机上「常用」后面的「更多 N 件」 */
 .app .alm-events > .alm-events-more { color: var(--mo-2); background: none; }
-@media (max-width: 359px) { .app .alm-events > .alm-events-more { grid-column: 1 / -1; } }
+.app .alm-events > .alm-events-more { grid-column: 1 / -1; } /* 整行一颗，不在末行孤零零剩一格（005-1） */
 
 /* 审图 2026-12-21：文件选择做成按钮，原生框（英文「Choose File」）藏起来但仍可聚焦 */
 .file-pick { position: relative; display: inline-flex; align-items: center; justify-self: start; cursor: pointer; }

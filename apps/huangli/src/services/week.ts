@@ -7,7 +7,8 @@ import { gap, plus, weekOf } from '../domain/familyDays';
 import { yearEnd } from '../domain/nearBest';
 import { dayGood, leftSay } from '../domain/goodHours';
 import { bigOn, busyOn, homeNow, myDigest } from './digest';
-import { goodDays, topDays } from './goodDays';
+import { clockAt, goodDays, topDays } from './goodDays';
+import { nice } from '../domain/digest';
 import { homeAll, hourSay, myFests, tripLines } from './homePlan';
 import { driveDays } from './drive';
 import { myTalks } from './talk';
@@ -36,8 +37,17 @@ export function weekEvents(): EventId[] {
 }
 const BUSY = '那天另有定好的事';
 /** 「周一先忙自己的，周四先不约」；多半的日子都要缓的，说一句就够。 */
-const slowSay = (xs: { d: string; mine: boolean }[], today: string): string => (xs.length > 4 ? '这几天不急着约' : [true, false].map((m) => [xs.filter((x) => x.mine === m).map((x) => (x.d === today ? '今天' : weekOf(x.d))).join('、'), m ? '先忙自己的' : '先不约']).filter(([d]) => d).map((v) => v.join('')).join('，'));
+const slowSay = (xs: { d: string; mine: boolean }[], today: string): string => (xs.length > 4 ? '这几天不急着约' : [true, false].map((m) => [xs.filter((x) => x.mine === m).map((x) => (x.d === today ? '今天' : weekOf(x.d))).join('、'), m ? '先忙自己的，别约人' /* 「周日先忙自己的」单看没头没脑 */ : '先不约']).filter(([d]) => d).map((v) => v.join('')).join('，'));
 const NAME: Partial<Record<EventId, string>> = { titou: '理发', yanke: '约人吃饭', chuxing: '出远门', qiyue: '签约' };
+
+/** 「宜请客吃饭、理发」：每件带上自己的钟点，和那件事自己那页同一处算；右边平常办事的那份就不出了，一天不给两套（002-4、118-1：同一天这里说 7–9 点，理发页说 13–15 点）。 */
+export async function yiClock(say: string, date: string): Promise<string> {
+  const [, names, rest = ''] = /^宜([^，；。]+)(.*)$/.exec(say) ?? [];
+  if (!names) return '';
+  const xs = await Promise.all(names.split('、').map(async (n) => { const e = EVENT_LIST.find((v) => nice([v.label])[0] === n)?.id; return { n, h: e && e !== 'yanke' /* 吃饭就是饭点，不报「7–9 点」 */ ? await clockAt(e, date) : '' }; }));
+  if (!xs.some((x) => x.h)) return '';
+  return xs.every((x) => x.h === xs[0].h) ? `宜${names}，挑 ${xs[0].h}${rest}` : `宜${xs.map((x) => `${x.n}${x.h && `（${x.h}）`}`).join('、')}${rest}`;
+}
 
 /** 自己定的、家里的、节日，要紧的在前；这一周的页面和周日晚上的提醒都从这里取。 */
 export const weekOwn = (from: string, jia: Jia): { date: string; name: string; what?: string; hash: string }[] => [
@@ -68,6 +78,7 @@ export async function weekOfDays(today: string, jia: Jia): Promise<Week> {
     const g = d && dayGood(d, date === now.day ? now.h : undefined), gone = at.length ? '' : g ? leftSay(g) : '';
     return { date, own: mine.map(({ name, what, hash, trip }) => ((say) => ({ name, hash, ...(say ? { say } : {}) }))([what, trip ?? at.find((a) => a.hash === hash)?.say].filter(Boolean).join('，'))), say: gone || (mine.some((x) => x.what) /* 过节那行已经写了做什么 */ || /^(办事挑|定好了)/.test(t) || mine.some((x) => (x.name === t || `${x.name}的日子` === t)) /* 上面已写（r22d-3、r27d-6）；「装修」底下不再跟一行「装修的日子」 */ ? '' : t), /* 钟点右边、定的事上面已写 */ ...(g?.h && !at.length ? { hour: g.h, ...(k?.hold ? { hold: true as const } : {}) } : {}) };
   });
+  await Promise.all(rows.map(async (r) => { const say = !r.own.length && await yiClock(r.say, r.date).catch(() => ''); if (say) { r.say = say; delete r.hour; delete r.hold; } }));
   if (now.h >= 21 && rows[0].date === now.day && rows.length > 1) rows.shift(); // 晚上 9 点后不列快过完的今天（N10f-2）
   const things = events.map((event): WeekThing => {
     const st = eventState(event, today);

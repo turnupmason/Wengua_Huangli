@@ -14,8 +14,8 @@ const go = (d, t, f, ...want) => async (page, { settle }) => {
   const head = await txt(page, '.dj-ans-head'), all = await txt(page, '.dj-result');
   const miss = want.filter((w) => !all.includes(w.replace(/\s/g, ''))); if (miss.length) throw new Error('结果里没有：' + miss.join('｜'));
   // 选日子那边：平、吉写「对「出行远行」来说：平，……」，凶写「这天不算好」；等级要一样，「但只有几点能用」「照常走……」那半句也要一样
-  const m = RE.exec(pick), tier = /：出行(大凶|凶|平|次吉|上吉)/.exec(head)?.[1], but = /但.+$|照常走.+$/.exec(m?.[2] ?? '')?.[0];
-  if (m && (tier !== m[1] || (but && !head.includes(but)))) throw new Error(`和选日子不一样：这里「${head}」，选日子「${m[1]}，${m[2]}」`);
+  const m = RE.exec(pick), tier = /：出行(大凶|凶|平|次吉|上吉)/.exec(head)?.[1], but = /\d+–\d+/.exec(m?.[2] ?? '')?.[0] /* 几点能走，这边写在大字下一行 */;
+  if (m && (tier !== m[1] || (but && !all.includes(but)))) throw new Error(`和选日子不一样：这里「${head}」，选日子「${m[1]}，${m[2]}」`);
   if (!m && /这天不算好/.test(pick) && !/凶/.test(tier ?? '')) throw new Error(`和选日子不一样：这里「${head}」，选日子说这天不算好`);
   if (!m && !/这天不算好/.test(pick) && /现在是会员/.test(pick)) throw new Error('选日子没读到这天出行的结论');
 };

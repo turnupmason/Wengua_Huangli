@@ -114,7 +114,7 @@ describe('进提醒页停在那一格', () => {
     const on = () => [...document.querySelectorAll<HTMLInputElement>('.remind-feeds input')].map((x) => x.checked);
     expect(on()).toEqual([false, false, false, false, true]);
     cleanup(); location.hash = '#/tixing';
-    render(<RemindView />); expect(on()).toEqual([true, true, false, true, false]);
+    render(<RemindView />); expect(on()).toEqual([true, true, false, true, false /* 节气和节日，前一晚也响 */, false]);
   });
 });
 
