@@ -21,7 +21,7 @@ import { loadStore, meBirth } from '../services/jia';
 import { readTa } from '../services/ta';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { doneDates, dropHold, giftDue, putAsk, readAsk, heldDates, holdDay, holdOn, slowHold, useOpen, RESULT, answerOf, fixDay, lineOf, openDates, renameDay, useLine } from '../services/homeLine';
-import { calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, type Coming } from '../services/picked';
+import { askedOnes, biz, calHour, calSwapped, comingDates, daysTo, dropPicked, inCal, type Coming } from '../services/picked';
 import { keepChange, sawChange, usePickChanges } from '../services/pickedCheck';
 import { tidy, tidyUser, withGo } from './tidy';
 import type { Gone } from './Dropped';
@@ -80,8 +80,10 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   const [what, setWhat] = useState(''), [writing, setWriting] = useState<'' | 'top' | 'end'>('');
   // 开业写清是哪家店，别的事定好以后能改叫法（p34h-1）：几件一样的分得出
   const plainName = dayName(event, showLabel(EVENT_LIST.find((x) => x.id === event)!.label)), asked = askedName(event, label);
+  // 开着店、在挑开业的才问哪家店：签自己的合同、装自己的房子用不上（r31j-4）；开店时没碰过开业的，底下还有「改名字」
+  const [own] = useState(() => biz() || askedOnes()('kaiye') || !!((s) => s.sets[s.cur]?.places?.some((p) => p.shop))(loadStore())), keeper = !!dian || own;
   const fu = mian && yan(nowClock().day);
-  const base = fu ? FU : mian ? '面试' : asked && !asked.endsWith(plainName) && asked.length < 6 ? asked : plainName, open1 = event === 'kaiye' && base === '开业', shop = open1 || (event === 'qiyue' && /^签/.test(base)) || (event === 'zhuangxiu' && base === '装修') /* 替几家店各挑各的：签约、装修也写得出是哪家（34i-1） */;
+  const base = fu ? FU : mian ? '面试' : asked && !asked.endsWith(plainName) && asked.length < 6 ? asked : plainName, open1 = event === 'kaiye' && base === '开业', shop = open1 || (keeper && (event === 'qiyue' && /^签/.test(base) || (event === 'zhuangxiu' && base === '装修'))) /* 替几家店各挑各的：签约、装修也写得出是哪家（34i-1） */;
   const nameIt = nameWith(event, base, isCrisis(what) ? '' : cleanName(what)), box1 = exam || shop;
   const name = (box1 && nameIt) || (fu ? FU : asked ?? (car ? '出车' : undefined));
   useEffect(() => { if (typed) typed.current = box1 && (what.trim() || fu) && name ? name : ''; return () => { if (typed) typed.current = ''; }; }, [typed, box1, what, name, fu]);

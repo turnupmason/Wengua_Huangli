@@ -391,6 +391,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (max-width: 680px) {
   .app .alm-calhead .pick-layout { display: none; }
   .app .pick-layout-m { display: block; float: right; margin: 10px -6px 0 8px; /* 右边和上面「今天」对齐（r08i-P2、r24i-P2） */ }
+  .app .pick-layout-m:has(+ .pick-which) { margin-top: 6px; } /* 和「哪天签？」那格一样高 */
+  @media (max-width: 394px) { .app .pick-layout-m:has(+ .pick-which) { margin-top: 36px; } } /* 问的那句自己占一行，钮跟着下面那格 */
   .app .pick-layout-m ~ .alm-calnote { margin-top: 19px; }
   .app .pick-layout-m .pick-layout { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: none; cursor: pointer; }
 }

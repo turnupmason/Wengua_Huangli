@@ -12,7 +12,7 @@ import { dayOf, offNewYear } from './familyDays';
 import { caiFang } from './ganzhi';
 import { bigLeft, nice, onDay, type DigestDay } from './digest';
 import { crossHours, dayGood, hourLead, nightHours, openHours } from './goodHours';
-import { bigOff, nianOf, noBig, talkOf, type Talk } from './talk';
+import { bigOff, howOff, nianOf, noBig, talkOf, type Talk } from './talk';
 import { whyAsk } from './whyAsk';
 
 /** daily：每天早上几点（HH:MM），没有就是不要。gods：要提醒的神诞（SHEN 的名字）。birth：家里的日子（生日、忌日、周年；原来只有农历生日，名字不改，旧设置照认）。fest：应景的日子。 */
@@ -24,9 +24,9 @@ import { whyAsk } from './whyAsk';
  * 说法在 talk.ts bigOff 一处轮，不说「凶」（D-0038）。say：前面那句，已经说到大事的不说两遍，只补能办的。
  */
 export const bigSay = (x: Pick<DigestDay, 'd' | 'yi' | 'bad' | 'ok'>, say: string): string => {
-  const left = bigLeft(x), can = left?.length ? `${left.slice(0, 2).join('、')}还能办。` : '';
-  if (/大事|另挑|换一天|往后放/.test(say)) return can && /大事/.test(say) && !/冲/.test(say) ? `不过${can}` : '';
-  return left ? `${bigOff(x.d, !!can)}${can ? `，${can}` : '。'}` : '';
+  const left = bigLeft(x), can = left?.length ? left.slice(0, 2).join('、') : '';
+  if (/大事|另挑|换一天|往后放/.test(say)) return can && /大事/.test(say) && !/冲/.test(say) ? `不过${can}还能办。` : '';
+  return left ? `${can ? `${can}可以，别的大事${howOff(x.d)}` : bigOff(x.d)}。` : ''; // 和首页首句一个次序：先说能办的（r31j-2）
 };
 /**
  * 通知里「大事换一天」那半句任七天最多两回（D-0047 第 155 条：17 天说了 15 天，天天泼冷水）：冲他的那天在头一句里，照说；

@@ -128,7 +128,7 @@ describe('5.11 六份资料，60 天里会响的每一条', () => {
 
 describe('N32-20 锁屏那句和点开的首页第一句，说大事的范围一致', () => {
   /** 没提、大事另挑、哪几件还能办。 */
-  const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)还能办/.exec(s.replace(/大事里|不过/g, '，'))?.[1]);
+  const scope = (s: string) => ((can) => (can ? `还能办：${can}` : /大事/.test(s) ? '大事' : ''))(/([^。；，]+)(?:还能办|可以，别的大事)/.exec(s.replace(/不过/g, '，').replace('、理发可以，别的', '可以，别的'))?.[1]);
   it('全年 365 天：前一晚那条、当天早上那条、首页第一句；没查过的事不点名（r03h-3）', () => {
     const leaf = new Map<string, AlmanacLeafData>(), leafFor = (d: string) => leaf.get(d) ?? leaf.set(d, leafAnswer(d)).get(d)!;
     const days = mineDays(digestOf(FROM, 365, undefined, leafFor), () => undefined, { days: [] });

@@ -186,6 +186,13 @@ export interface DailyCal { eve: boolean; to: string; picks: string[] }
 const DAILY_CAL = 'huangli.dailycal.v1';
 export const readDailyCal = (): DailyCal | undefined => { const x = read<unknown>(DAILY_CAL) as Partial<DailyCal>; return /^\d{4}-\d\d-\d\d$/.test(x.to ?? '') ? { eve: !!x.eve, to: x.to!, picks: Array.isArray(x.picks) ? x.picks : [] } : undefined; };
 export const putDailyCal = (x: DailyCal) => { try { localStorage.setItem(DAILY_CAL, JSON.stringify(x)); } catch { /* 记不下，只是下回不写放到哪天 */ } };
+/** 「每月一条」放到哪个月、放的时候已经定好的是哪几件（只记在这台设备）：后来又定下、记下的，那张卡上请他再放一次（r24j-2）。 */
+export interface YueCal { z: string; who: string; to: string; picks: string[] }
+const YUE_CAL = 'huangli.yuecal.v1';
+export const readYueCal = (): YueCal | undefined => { const x = read<unknown>(YUE_CAL) as Partial<YueCal>; return /^\d{4}-\d\d$/.test(x.to ?? '') && /^[子丑寅卯辰巳午未申酉戌亥]$/.test(x.z ?? '') ? { z: x.z!, who: String(x.who || '你'), to: x.to!, picks: Array.isArray(x.picks) ? x.picks.map(String) : [] } : undefined; };
+export const putYueCal = (x: YueCal) => { try { localStorage.setItem(YUE_CAL, JSON.stringify(x)); } catch { /* 记不下，只是下回不提 */ } };
+/** 这天定的事，日历里每月那条还没带上的：放过才说，1 号还没到、又在放到的那个月以内。 */
+export const yueLacks = (date: string, today: string): YueCal | undefined => { const c = readYueCal(), m = date.slice(0, 7); return c && m > today.slice(0, 7) && m <= c.to && openDates(today).some((x) => x.date === date && !c.picks.includes(dayKey(x))) ? c : undefined; };
 /** 今天以后还响几回；负数是说完了。 */
 export const dailyLeft = (x: DailyCal, today: string) => daysTo(x.to, today) - (x.eve ? 1 : 0);
 /** 办完了还没答的（往前看 7 天），刚办完的在前；点过「已经办完了」、没说顺不顺利就走开的，从点的那天起接着问三天（16-G）。 */

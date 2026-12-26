@@ -126,7 +126,7 @@ describe('每月一条带上自己定的事；节气也能前一晚响', () => {
   it('标题先写自己的事，辞职这类和勾了「日历里不写是什么事」的都遮住（r24）', async () => {
     at('2026-12-28T20:10', { 'huangli.jia.v2': { cur: 0, sets: [{ name: '我家', birth: '1998-01-15', single: true }] }, 'huangli.picked.v1': { shangren: ['2027-02-01', '2027-02-22'], qiyue: ['2027-03-05'] }, 'huangli.picked.info.v1': { 'shangren|2027-02-01': { n: '辞职' }, 'shangren|2027-02-22': { n: '入职' }, 'qiyue|2027-03-05': { n: '签租房合同' } }, 'huangli.hush.v1': ['签租房合同'] });
     const xs = await yueIcs('丑');
-    expect(xs[1].title).toMatch(/^2月：1日你记下的事、22日入职；4日立春起你冲太岁；办事挑 /);
+    expect(xs[1].title).toMatch(/^2月：1日你记下的事、22日你记下的事；4日立春起你冲太岁；办事挑 /);
     expect(xs[2].title).toMatch(/^3月：5日你记下的事；/);
     expect(xs.map((x) => `${x.title}${x.note}`).join()).not.toMatch(/辞职|租房合同/);
   }, 120_000);

@@ -5,19 +5,29 @@ import WidgetKit
 /// App 写、小组件读的数据（src/services/remind.ts widgetJson）。文字都由 App 给好，简繁已转好。
 struct Almanac: Decodable {
     /// t：当天那句；s：一行放得下的说法；o：定好的事明天、今天就办，该做什么（没有就不给）。
-    /// 「撕历」用的：g 年月日干支，e 节日或节气，y、j 小号里九个字以内的宜忌，r 喜庆的节抬头换红。q 六曜，手机在日本时区才有。
-    struct Day: Decodable { let d, w, l, n, t, h: String; let s, o, g, e, y, j, q: String?; let r: Bool?; let yi, ji: [String] }
+    /// 「撕历」用的：g 年月日干支，e 节日或节气，y、j 小号里九个字以内的宜忌，r 喜庆的节抬头换红。q 六曜，手机在日本时区才有。p 那天有节日图，点日子到那张图。
+    struct Day: Decodable { let d, w, l, n, t, h: String; let s, o, g, e, y, j, q: String?; let r, p: Bool?; let yi, ji: [String] }
     /// f：从哪天起才倒数（理发、约饭这类小事只在最后两天说）；没有就一直倒数。
     struct Pick: Decodable { let d, name: String; let f: String? }
     struct Say: Decodable { let yi, ji, hour, left, more, day, today, tomorrow, none, rest, stale: String }
     let tz: String
     let days: [Day]
     let picks: [Pick]
+    /// 往后一年每个农历月的初一和月名。
+    let moons: [Pick]?
     let say: Say
 
     /// 点「撕历」上的六曜：到讲六曜那一段（src/domain/liuyao.ts LIUYAO_HREF，自动测试对着）。别处点开都是今日页。
     static let liuyao = URL(string: "huangli://liuyao")!
-    static func page(_ url: URL?) -> String { url?.host == "liuyao" ? "#/dianji/book?b=B081&s=%E4%BA%94%E3%80%81%E5%85%AD%E6%9B%9C%E6%8B%A9%E5%90%89%E6%9C%AF" : "#/today" }
+    /// 节日那天点「撕历」上的日子：到今天的节日图，能存能发。
+    static let share = URL(string: "huangli://share")!
+    static func page(_ url: URL?) -> String {
+        switch url?.host {
+        case "liuyao": return "#/dianji/book?b=B081&s=%E4%BA%94%E3%80%81%E5%85%AD%E6%9B%9C%E6%8B%A9%E5%90%89%E6%9C%AF"
+        case "share": return "#/today?pic=1"
+        default: return "#/today"
+        }
+    }
 
     static let group = "group.com.wengualabs.huangli"
     static var file: URL? {
@@ -54,14 +64,28 @@ struct Almanac: Decodable {
     }
     /// 往后哪天的一句：那天定了事的写那件事，没定的写一行放得下的说法。
     func brief(_ day: Day) -> String { picks.first { $0.d == day.d }?.name ?? day.s ?? day.t }
-    /// 没资料也写得出今天几号、周几。
+    /// 没资料那天的农历，写法和 App 一样（「冬月十八」）：从 App 给的每月初一往后数。系统自带的农历把 2027 年春节算晚一天，不用。
+    func lunar(_ date: Date) -> String {
+        let k = key(date)
+        guard let m = moons?.last(where: { $0.d <= k }), let to = self.date(k), let from = self.date(m.d),
+              let n = calendar.dateComponents([.day], from: from, to: to).day, n < 30 else { return "" }
+        let ones = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
+        switch n + 1 {
+        case 1...10: return "\(m.name)初\(ones[n])"
+        case 11...19: return "\(m.name)十\(ones[n - 10])"
+        case 20: return "\(m.name)二十"
+        case 30: return "\(m.name)三十"
+        default: return "\(m.name)廿\(ones[n - 20])"
+        }
+    }
+    /// 没资料也写得出今天几号、周几、农历。
     static func blank(_ data: Almanac?, _ date: Date) -> Day {
         let c = (data?.calendar ?? Calendar(identifier: .gregorian)).dateComponents([.year, .month, .day, .weekday], from: date)
         let names = ["日", "一", "二", "三", "四", "五", "六"]
         let zhou = (data?.days.first?.w ?? NSLocalizedString("周", comment: "")).prefix(1) // 繁体的资料里写「週」
-        return Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: "", n: "", t: "", h: "", s: nil, o: nil, g: nil, e: nil, y: nil, j: nil, q: nil, r: nil, yi: [], ji: [])
+        return Day(d: "\(c.year!)-\(c.month!)-\(c.day!)", w: "\(zhou)\(names[c.weekday! - 1])", l: data?.lunar(date) ?? "", n: "", t: "", h: "", s: nil, o: nil, g: nil, e: nil, y: nil, j: nil, q: nil, r: nil, p: nil, yi: [], ji: [])
     }
-    /// 没有这天的资料（没打开过 App，或很久没打开）：说怎么才有。
+    /// 没有这天的资料（没打开过 App，或三个月没打开）：说怎么才有。
     static func ask(_ data: Almanac?) -> String { data?.say.stale ?? NSLocalizedString("打开问卦•黄历，这里就有今天的黄历", comment: "") }
     /// 「搬家还有 12 天」「明天：搬家」「今天：搬家」，天数和 App 今日页一样。
     func countdown(_ date: Date) -> String? {
@@ -189,13 +213,24 @@ struct AlmanacView: View {
             VStack(alignment: .leading, spacing: 0) {
                 head(Almanac.blank(data, date))
                 Spacer(minLength: 4)
+                // 宜忌没有了，定好的日子还有几天照样算得出
+                if let left = data?.countdown(date) {
+                    Text(left).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.7).padding(.bottom, 4)
+                }
                 ask
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else if family == .accessoryInline {
-            Text(Almanac.ask(data).prefix(while: { $0 != "，" })) // 只有一行：「打开问卦•黄历」
+            ViewThatFits(in: .horizontal) {
+                Text(data?.countdown(date) ?? "\(data?.lunar(date) ?? "") \(Almanac.ask(data).prefix(while: { $0 != "，" }))") // 「冬月十八 打开问卦•黄历」
+                Text(Almanac.ask(data).prefix(while: { $0 != "，" }))
+            }
         } else {
-            ask
+            VStack(alignment: .leading, spacing: 1) {
+                if let data { Text(data.countdown(date) ?? data.lunar(date)).font(.headline).lineLimit(1).minimumScaleFactor(0.65).truncationMode(.middle) }
+                ask
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
