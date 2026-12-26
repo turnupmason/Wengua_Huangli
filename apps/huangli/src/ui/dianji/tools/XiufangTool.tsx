@@ -6,6 +6,7 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { lichunYear } from '../../../domain/lichun';
+import { menXiang } from '../../../domain/almanacShared';
 import { tidy, Zw } from '../../tidy';
 import { CompassGo, canCompass } from '../../CompassGo';
 import { shanOf } from '../../../domain/compass';
@@ -58,7 +59,7 @@ const short = (xs: Item[], drop: RegExp): ReactNode => {
   const out: ReactNode[] = [];
   for (const k of ['bu', 'zhi', 'xiao', 'ji'] as const) {
     const g = xs.filter((i) => i.kind === k).map((i) => i.name.replace(drop, ''));
-    if (g.length) out.push(<span key={k} style={{ display: 'block' }}>{`${({ bu: '不宜动', zhi: '有煞', xiao: '小煞', ji: '吉' })[k]}：`}{g.map((n, i) => <span key={n} className="alm-nw">{n}{i < g.length - 1 ? '、' : ''}</span>)}</span>); // 一等一行：原来「有煞：伏兵；吉：六白」连着写，折行时标签和名字拆开
+    if (g.length) out.push(<span key={k} style={{ display: 'block' }}>{`${({ bu: '别动', zhi: '少动', xiao: '小煞', ji: '吉' })[k]}：`}{g.map((n, i) => <span key={n} className="alm-nw">{n}{i < g.length - 1 ? '、' : ''}</span>)}</span>); // 一等一行：原来「有煞：伏兵；吉：六白」连着写，折行时标签和名字拆开
   }
   return out.length ? out : '无';
 };
@@ -70,12 +71,12 @@ const WHERE: [Where, string][] = [['', '不分，或不知道'], ['后', '屋后
 
 type F = { y: string; m: string; shan: string; place: string; fang: string; where: Where };
 
-/** 四档在页面上怎么叫：绿＝能动，灰＝有煞要先化解，红＝不宜动。 */
+/** 四档在页面上怎么叫：绿＝能动，灰＝有煞，能不动就不动，红＝书上最忌，别动。两档差在哪，字面上就分得出（原来「有煞」「不宜动」看不出哪个更重）。 */
 const WORD: Record<Grade, { tone: Tone; tag: string; head: string; className?: string }> = {
   ji: { tone: 'ji', tag: '宜动', head: '是吉方，可以动' }, // 设计复审 g5：标签和「可以动、有煞、不宜动」一套说法
   kong: { tone: 'ji', tag: '可以动', head: '可以动', className: 'xf-kong' }, // 推算 B12：和「吉方」同是绿色，改描边，分得出
-  zhi: { tone: 'ping', tag: '有煞', head: '有煞，先化解再动' },
-  bu: { tone: 'xiong', tag: '不宜动', head: '不宜动' },
+  zhi: { tone: 'ping', tag: '少动', head: '能不动就不动' },
+  bu: { tone: 'xiong', tag: '别动', head: '别动' },
 };
 const ORDER: Grade[] = ['ji', 'kong', 'zhi', 'bu'];
 const worst = (gs: Grade[]) => gs.reduce<Grade>((a, b) => (ORDER.indexOf(b) > ORDER.indexOf(a) ? b : a), 'ji');
@@ -86,11 +87,8 @@ const fangName = (s: string) => {
   const d = dirOf(s);
   return i === 1 ? `正${d}` : `${d}${SIDE[d][i ? 1 : 0]}`;
 };
-const FANG_OPTIONS: [string, string][] = [
-  ...GONG.map((g, i): [string, string] => [`${g}宫`, `${GONG_DIR[i]}一整方（${gongShans(g).join('')}三山）`]),
-  ...[...SH24].map((s): [string, string] => [s, `${fangName(s)}（${s}山）`]),
-  ['中', '中宫（屋子正中）'],
-];
+/** 九宫格上八颗钮的次序（同「大门朝向」）。 */
+const EIGHT = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
 /** 几个常见神煞一句白话；其余只说是凶神、吉神。 */
 const GF = '官符一类的凶神';
 const GLOSS: Record<string, string> = {
@@ -173,6 +171,8 @@ export default function XiufangTool() {
   const fix = (n: { m: number }): F => (raw.m === NOW ? { ...raw, m: String(n.m) } : raw);
   const form = fix(now);
   const set = (p: Partial<F>) => setForm({ ...raw, ...p });
+  const atMid = form.where === '中' || form.fang === '中';
+  const pickFang = (v: string) => set({ fang: v, where: v === '中' ? '中' : form.where === '中' ? '' : form.where });
   const [ran, setRan] = useState<F | null>(null);
   const [res, setRes] = useState<Xiufang | null>(null);
   const { fail, ok, at } = useBad();
@@ -219,6 +219,7 @@ export default function XiufangTool() {
         runLabel="看方位"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && [ran.fang === '中' || ran.where === '中' ? '房子正中' : gongPicked(ran.fang) ? `${GONG_DIR[GONG.indexOf(gongPicked(ran.fang) as never)]}边` : fangName(ran.fang), ran.where && ran.where !== '中' && `在屋${ran.where}动`, `${ran.y}年${ran.m ? monSay(Number(ran.m) - 1) : '全年'}`, ran.shan && `大门朝${menXiang(ran.shan).dir}`].filter(Boolean).join('，')}
         note={`方位以房子正中为准${canCompass() ? '' : '，用手机指南针量'}。`}
       >
         <Bad at={at('y')}><label>哪一年
@@ -235,13 +236,26 @@ export default function XiufangTool() {
           </select>
           {yOk && form.m && (ready ? ((s) => <Hint>{`即 ${spanDates(s, yNum, true).join('到')}，老书叫${monSay(Number(form.m) - 1)}；月份按节气分，不从农历初一起。`}</Hint>)(monthSpan(yNum, Number(form.m))) : <Hint>{`老书叫${monSay(Number(form.m) - 1)}；月份按节气分，不从农历初一起。`}</Hint>)}
         </label>
-        <Bad at={at('fang')}><label>要动工的方位<Hint>站在房子正中，看要动工的地方在哪个方向。只知道大概方向的，选「某某一整方」。</Hint>
-          <select value={form.where === '中' ? '中' : form.fang} onChange={(e) => set({ fang: e.target.value, where: e.target.value === '中' ? '中' : form.where === '中' ? '' : form.where })}>
-            <option value="">请选择</option>
-            {FANG_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </select>
-        </label>
-        <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => set({ fang: shanOf(d), where: form.where === '中' ? '' : form.where })}>用手机量在哪一方</CompassGo></Bad>
+        {/* 和大门朝向一样在九宫格上点；知道得更细的再从 24 个方向里挑 */}
+        <Bad at={at('fang')}><div className="dj-face pro-wide">
+          <b>要动工的方位</b>
+          <Hint>站在房子正中，看要动工的地方在哪一边，点一下。</Hint>
+          <div className="alm-jia-eight" role="group" aria-label="要动工的方位">
+            {EIGHT.map((d) => <button key={d} type="button" aria-pressed={!atMid && !!form.fang && (gongPicked(form.fang) ? GONG_DIR[GONG.indexOf(gongPicked(form.fang) as never)] : dirOf(form.fang)) === d} onClick={() => pickFang(`${GONG[GONG_DIR.indexOf(d as never)]}宫`)}>{d}</button>)}
+            <button type="button" className="none" aria-pressed={atMid} onClick={() => pickFang('中')}>就在房子正中</button>
+          </div>
+          <details className="alm-jia-fine">
+            <summary>更细：24 个方向</summary>
+            <label><span className="sr">要动工的方位（24 个方向）</span>
+              <select value={!atMid && SH24.includes(form.fang) ? form.fang : ''} onChange={(e) => pickFang(e.target.value)}>
+                <option value="">请选择</option>
+                {[...SH24].map((s) => <option key={s} value={s}>{`${fangName(s)}（${s}山）`}</option>)}
+              </select>
+            </label>
+          </details>
+        </div>
+        <CompassGo title="量要动工的方位" how="站在房子正中，面朝要动工的地方。" say={(d) => `要动的地方在${fangName(shanOf(d))}`} pick="就是这一方" onPick={(d) => pickFang(shanOf(d))}>用手机量在哪一方</CompassGo></Bad>
+        <details className="dj-about pro-wide" open={!!form.where && form.where !== '中' || !!at('shan') || undefined}><summary><span className="tw">{tidy(form.shan ? `再细一点（选填）：大门朝${menXiang(form.shan).dir}，屋前还是屋后` : '再细一点（选填）：大门朝向，屋前还是屋后')}</span></summary>
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
             哪一处：
@@ -249,12 +263,13 @@ export default function XiufangTool() {
           </p>
         )}
         <ShanPick optional at={at('shan')} value={form.shan} hint="填了会多看屋前、屋后的讲究。" onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <label><span>{tidy('动工的地方在房子前半边还是后半边（选填）')}</span><Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。要看房子正中，在上面「要动工的方位」选中宫。</Hint>
+        <label><span>{tidy('动工的地方在房子前半边还是后半边（选填）')}</span><Hint>古书说在屋后动工算「修山」，在屋前算「修向」，在正中算「修中宫」，讲究不一样。要看房子正中，在上面点「就在房子正中」。</Hint>
           <select value={form.where === '中' && form.fang && form.fang !== '中' ? '' : form.where} onChange={(e) => set({ where: e.target.value as Where, fang: e.target.value === '中' ? '中' : form.fang === '中' ? '' : form.fang })}>
             {/* 第九轮 T7（z14-A3）：上面已选了某一方（如东南一整方）时不给「屋中」，免得悄悄换成房子正中；要看正中在上面方位里选 */}
             {WHERE.filter(([v]) => v !== '中' || !form.fang || form.fang === '中').map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </label>
+        </details>
       </Form>
       <Live say={res ? '方位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">
@@ -281,9 +296,11 @@ export default function XiufangTool() {
           // 三段不一样：大字直接说哪段能动、哪段先别动
           const okP = res.picks.filter((p) => /ji|kong/.test(p.grade)).map((p) => fangName(p.shan));
           const noP = res.picks.filter((p) => !/ji|kong/.test(p.grade)).map((p) => fangName(p.shan));
+          // 三段好坏、原因都一样的合成一行
+          const same = res.picks.length > 1 && new Set(res.picks.map((p) => p.grade + why(p.items, p.grade))).size === 1;
           const part = mixed && okP.length > 0 && noP.length > 0 && !isZhong && !extraG.length;
           const say = {
-            bu: '老书说这段时间这一方不宜动土、修造。',
+            bu: `老书说${headWhen}这一方最忌动土、修造。`,
             zhi: okMonth ? '这一方有老书说的「煞」，最省事是换个没有煞的月份再动。' : '这一方有老书说的「煞」，往后一年每个月都有忌；不急的先放一放，急的照下面说的办。', // 余项 9：没有干净的月份时不再叫人换月份
             // 第十轮复测 p17-N2：三段里有的有吉神照到，总句不说「没有吉神」
             kong: ((j) => (j.length ? `这一方没有凶神，${j.join('、')}还有吉神照到，挑个好日子就可以动。` : '这一方没有吉神也没有凶神，挑个好日子就可以动。'))(res.picks.filter((p) => p.grade === 'ji').map((p) => fangName(p.shan))),
@@ -297,11 +314,11 @@ export default function XiufangTool() {
               <Answer
                 tone={w.tone}
                 head={head}
-                say={part ? `站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说不宜动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`}
+                say={part ? `站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说最忌动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`}
                 rows={[
-                  ...((seen: Set<string>) => res.picks.map((p): [ReactNode, ReactNode] => [fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
-                  ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : '书上对正中另有讲究，见下面「这一方为什么这样说」')}</small></>] as [ReactNode, ReactNode]] : []),
-                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map((e) => shanDir(e.text.split('：')[0])).join('、')}；下面「这一方为什么这样说」里有细的`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...((seen: Set<string>) => (same ? res.picks.slice(0, 1) : res.picks).map((p): [ReactNode, ReactNode] => [same ? res.picks.map((x) => fangName(x.shan)).join('、') : fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
+                  ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : shanDir(res.extra.find((e) => e.grade === res.zhongGrade)?.text ?? why(res.zhong, res.zhongGrade)))}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map((e) => shanDir(e.text)).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(headWhen !== when || !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy("年份从立春（约 2月4日）算起")}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}
@@ -330,13 +347,13 @@ export default function XiufangTool() {
                 <ul className="fz-key k3">
                   <li><Tag tone="ji">宜动</Tag><span>{tidy("有吉神照到（吉方），书上说宜修")}</span></li>
                   <li><Tag tone="ji" className="xf-kong">可以动</Tag><span>{tidy("没有吉神也没有凶神，挑个好日子就行")}</span></li>
-                  <li><Tag tone="ping">有煞</Tag><span>{tidy("要先化解再动")}</span></li>
-                  <li><Tag tone="xiong">不宜动</Tag><span>{tidy("这段时间别动")}</span></li>
+                  <li><Tag tone="ping">少动</Tag><span>{tidy("有老书说的「煞」：能不动就不动，非动不可的先请师傅看怎么化解")}</span></li>
+                  <li><Tag tone="xiong">别动</Tag><span>{tidy("书上最忌的，换个月份或明年再说")}</span></li>
                 </ul>
               </More>
 
               <More title="这一方为什么这样说">
-                <p>{tidy('古书说每年、每月都有一些「神」落在房子的各个方向：凶的叫「煞」，好的叫「吉神」，每年每月换地方。按官修的《协纪辨方书》分四档：不宜动、有煞要化解、可以动（书上叫「空利方」）、吉方。一白、六白、八白、九紫（合称「紫白」）是每年每月轮到各方的吉星。')}</p>
+                <p>{tidy('古书说每年、每月都有一些「神」落在房子的各个方向：凶的叫「煞」，好的叫「吉神」，每年每月换地方。按官修的《协纪辨方书》分四档：不宜动（图上写「别动」）、有煞要化解（写「少动」）、可以动（书上叫「空利方」）、吉方（写「宜动」）。一白、六白、八白、九紫（合称「紫白」）是每年每月轮到各方的吉星。')}</p>
                 <p>{tidy(`${res.y}年是${res.gz}年（从立春算起）${span ? `；${res.m === 11 ? follow('冬月') : res.m === 12 ? follow('腊月') : MON[res.m! - 1] /* 第八轮二 share#3（T11.1）：简体冬月、腊月；「老书叫十一月」那句照旧 */}从${start}${span.jie}到${end}` : ''}。${ran.place && ran.place !== '家' ? `看的是「${ran.place}」。` : ''}`)}</p>
                 <ul className="dj-list">
                   {res.picks.map((p) => (

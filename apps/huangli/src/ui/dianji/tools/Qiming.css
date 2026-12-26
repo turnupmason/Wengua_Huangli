@@ -22,7 +22,7 @@
 .app .qm-pz .qm-go > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--zhu); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 3px; }
 .app .qm-pz .qm-pair { gap: 8px; }
 .app .qm-pz .qm-pair > div { display: grid; gap: 2px; }
-.app .qm-pz .qm-pair > div + div { padding-top: 8px; border-top: 1px solid var(--rule-2); }
+.app .qm-pz .qm-pair > div + div { margin-inline-end: 4px; padding-top: 8px; border-top: 1px solid var(--rule-2); }
 /* r23-8：男孩、女孩分两栏 */
 .app .qm-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 @media (max-width: 680px) { .app .qm-two .qm-cards > li { padding: 10px; } .app .qm-two .qm-cards dl { grid-template-columns: 1fr; gap: 2px; } .app .qm-two .qm-pz-name { flex-wrap: wrap; } }
@@ -45,4 +45,4 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-ra
 /* f30-1：320 宽「lǐ（姓）」折成两行时行距照规矩 */
 .app .qm-zis .qm-py { line-height: 1.3; }
 /* 特大、超大字时一格跟着字号变宽（320 宽三格并排，「五行属水」折成「五行属／水」）；标准、大字号仍是 88px */
-@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fill, minmax(max(88px, 4.7rem), 1fr)); } }
+@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fit, minmax(max(88px, 4.7rem), 1fr)); } }

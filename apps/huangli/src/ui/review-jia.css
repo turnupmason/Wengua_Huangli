@@ -8,9 +8,6 @@
 .app .alm-jia-save > button.alm-jia-add { text-wrap: balance; }
 .app .alm-jia-save > button.alm-jia-add:disabled { opacity: .5; cursor: not-allowed; }
 
-/* 复审 g2-60：罗盘中间不是按钮——去掉虚线圆，只留一行小字 */
-.app .alm-jia-eight::before { content: '房子正中'; border: 0; border-radius: 0; aspect-ratio: auto; font: var(--fs-xs) var(--sn); color: var(--mo-3); }
-
 /* 复审 g2-25：时辰盘标题右边「每个时辰为什么 ›」，点了在盘下面展开逐时说明 */
 .app .alm-hours > .zl-cap:has(> .alm-hwhy) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; } /* 12px 时「办「搬家入宅」挑哪个时辰」在 375 宽差 2px，开关掉到第二行 */
 .app .alm-hours > .zl-cap > small { flex-basis: 100%; }

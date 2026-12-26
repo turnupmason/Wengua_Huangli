@@ -119,7 +119,7 @@ const WHOLE: Record<string, string> = {
 };
 /** 原句里意思拿不准的几个字不硬译（D-0047 第 73 条）：白话只说拿得准的半句，这几个字照原文摆出来并写明；吉凶仍照原句。 */
 const KEPT: Record<string, string> = { '女人默息，客人求事。': '女人默息', '主得财帛、亨退之兆。': '亨退之兆' };
-export const keptNote = (s: string) => (KEPT[s] ? `书上原句「${s.replace(/。$/, '')}」，「${KEPT[s]}」这几个字照原文，没翻成白话` : '');
+export const keptNote = (s: string) => (KEPT[s] ? `「${KEPT[s]}」这几个字拿不准意思，照原文摆着，上面只说了拿得准的半句` : '');
 export function calmOf(s: string) {
   if (WHOLE[s]) return WHOLE[s];
   const t = plainOf(s);
@@ -129,7 +129,7 @@ export function calmOf(s: string) {
 
 /** 一句话偏吉、偏凶还是平常：有重话又没有吉话的算凶，有吉话没重话的算吉，其余（两样都有、都没有）算平常。 */
 /** 字面规则认错的几句，照原句的意思定（f30-5）：「官事消散、官事有理。大吉昌」是吉；「夜梦惊恐，酒食不利」是凶；「急事人来相见」说不上吉；想念都算吉。 */
-const TONE: Record<string, 'ji' | 'xiong' | 'ping'> = { '主官事消散。大吉昌。': 'ji', '主官事有理。大吉昌。': 'ji', '夜梦惊恐，酒食不利。': 'xiong', '主有急事人来相见。': 'ping', 有女思: 'ji', '主有亲人想念，信至。': 'ji' };
+const TONE: Record<string, 'ji' | 'xiong' | 'ping'> = { '主官事消散。大吉昌。': 'ji', '主官事有理。大吉昌。': 'ji', '夜梦惊恐，酒食不利。': 'xiong', '主有急事人来相见。': 'ping', '主妇人来求请问事。': 'ji' /* 和「客人求事」「客至相求」同一个颜色 */, 有女思: 'ji', '主有亲人想念，信至。': 'ji' };
 export function toneOf(s: string): 'ji' | 'xiong' | 'ping' {
   if (TONE[s]) return TONE[s];
   const bad = /凶|灾|讼|病|祸|破财|失财|官事|官非|官词|恶|惊恐|坎坷|疾|口舌|争|责|忧|烦恼|损|悲|不见|外心|不吉|不利/.test(s) && !/化凶为吉|解之则吉|反得吉利|不妨/.test(s);

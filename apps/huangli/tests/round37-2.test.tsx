@@ -149,9 +149,10 @@ describe('提示挂成这一栏的说明，不算进名字（读屏原来把整�
       for (const c of h.closest('label')!.querySelectorAll('input, select, textarea')) expect((c.getAttribute('aria-describedby') ?? '').split(' ')).toContain(h.id);
     }
   });
-  it('修房动土：下拉框的名字就是「要动工的方位」', () => {
+  it('修房动土：九宫格、下拉框的名字就是「要动工的方位」', () => {
     render(<Tools id="xiufang" />);
-    expect(screen.getByRole('combobox', { name: '要动工的方位' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: '要动工的方位' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: /^要动工的方位/ })).toBeTruthy();
   });
 });
 
@@ -220,11 +221,11 @@ describe('分享、复制的文字和页面同一句', () => {
   });
   it('修房动土方位：大字、三段各是什么、看的哪段时间、改到哪个月', async () => {
     render(<Tools id="xiufang" />);
-    fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
+    fireEvent.click(document.querySelector('[aria-label="要动工的方位"]')!.querySelectorAll('button')[0]); // 北
     click('看方位');
     const x = await copy();
     expect(x[1]).toBe(head());
-    expect(x.slice(2, 5)).toEqual(['北偏西：有煞', '正北：不宜动', '北偏东：有煞']);
+    expect(x.slice(2, 5)).toEqual(['北偏西：少动', '正北：别动', '北偏东：少动']);
     expect(x).toContain('看的是2026年12月7日到2027年1月4日');
     expect(document.body.textContent!.replace(/\s/g, '')).toContain(x.find((l) => l.startsWith('改到'))!.replace(/\s/g, '')); // 「可以这样做」第一条，同一句
     clean(x);
@@ -236,7 +237,7 @@ describe('分享、复制的文字和页面同一句', () => {
       render(<Tools id="xiufang" />);
       fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2027' } });
       fireEvent.change(screen.getByLabelText(/^哪个月（选填）/), { target: { value: m } });
-      fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
+      fireEvent.click(document.querySelector('[aria-label="要动工的方位"]')!.querySelectorAll('button')[0]); // 北
       fireEvent.change(screen.getByLabelText(/^动工的地方在房子前半边还是后半边（选填）/), { target: { value: '后' } });
       click('看方位');
       const lines = (await copy()).slice(2, -2);
@@ -354,18 +355,18 @@ describe('修房动土方位、大门与水路', () => {
     render(<Tools id="xiufang" />);
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2026' } });
     fireEvent.change(screen.getByLabelText(/^哪个月（选填）/), { target: { value: '11' } }); // 栏名过了 tidy()，测试环境算名字时会在小块之间多出空格，按栏里的字找
-    fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
+    fireEvent.click(document.querySelector('[aria-label="要动工的方位"]')!.querySelectorAll('button')[0]); // 北
     click('看方位');
     const main = document.querySelector('.dj-result')!.cloneNode(true) as HTMLElement;
     main.querySelectorAll('details').forEach((d) => d.remove());
-    expect(main.textContent).toContain('北偏东有煞这里有飞天官符等 2 个凶神'); // 丙午年冬月癸方：大祸、飞天官符
+    expect(main.textContent).toContain('北偏东少动这里有飞天官符等 2 个凶神'); // 丙午年冬月癸方：大祸、飞天官符
     expect(main.textContent).not.toMatch(/大祸|灾煞|岁刑|官司|冲小孩/);
     expect(fold('这一方为什么这样说')).toContain('大祸');
   });
   it('《永宁通书》两处和别的书对不上的：留着，旁边写明，不当正解', () => {
     render(<Tools id="xiufang" />);
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2028' } }); // 戊申年
-    fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '坎宫' } });
+    fireEvent.click(document.querySelector('[aria-label="要动工的方位"]')!.querySelectorAll('button')[0]); // 北
     click('看方位');
     const t = fold('各书说法不一样的地方');
     expect(t).toMatch(/《永宁通书》：破败五鬼在[^。]+。(这一条和你要动的方位有关。)?这一行和别的几部书都不同；别的书说的那一组，这部书列在「隐伏血刃」名下。/);
@@ -406,7 +407,7 @@ describe('正文里点了名的书都在这一样的页脚书目里；转引的�
   it('修房动土：《选择宗镜》是《协纪辨方书》引的，页面这样写；大门与水路：「黄泉之说不可全信」出《地理铅弹子》（书页 19），不是《地理正宗》', () => {
     render(<Tools id="xiufang" />);
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '2026' } });
-    fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '离宫' } }); // 丙午年太岁在南
+    fireEvent.click(document.querySelector('[aria-label="要动工的方位"]')!.querySelectorAll('button')[4]); // 南 // 丙午年太岁在南
     click('看方位');
     const t = fold('各书说法不一样的地方');
     expect(t).toContain('太岁：《协纪辨方书》引《选择宗镜》说太岁方带戊己、打头火、金神时必不可修');

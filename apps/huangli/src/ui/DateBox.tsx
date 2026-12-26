@@ -39,12 +39,13 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
   const v = value !== undefined ? String(value) : own;
   const [bare] = useState(() => lacks(type));
   const [draft, setDraft] = useState<string | null>(null); // 还没报给页面的那几个字
-  const [bad, setBad] = useState(false);
+  const [bad, setBad] = useState<string | null>(null); // 认不出时框里回到的那个日子；原来就空着的是 ''，才标红
+  const text = show(type, v);
   const inp = useRef<HTMLInputElement>(null);
   const out = useRef<HTMLSpanElement>(null);
   const tell = (x: string) => { setOwn(x); if (x !== v) onChange?.({ target: { value: x } }); };
   const typed = (raw: string) => {
-    setBad(false);
+    setBad(null);
     if (bare) {
       setDraft(raw);
       const r = readTyped(type, raw);
@@ -58,7 +59,7 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
     if (draft === null) return;
     const r = readTyped(type, draft);
     if (r) tell(r.v);
-    setBad(!r && !!draft.trim());
+    setBad(r || !draft.trim() ? null : show(type, v));
     setDraft(null);
   };
   // 盖字和框里原来的字对齐：照抄框的左右留白和字体（各页框的内边距不一样，字号随「字号」设置变）
@@ -74,15 +75,14 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
     ro?.observe(i);
     return () => ro?.disconnect();
   }, []);
-  const text = show(type, v);
   return (
     <>
       <span className={`zh-in${text ? '' : ' is-empty'}`}>
-        <input ref={inp} {...p} type={bare ? 'text' : type} {...(bare ? { placeholder: p.placeholder ?? `如 ${LIKE[type]}`, autoComplete: 'off' } : {})} aria-invalid={bad || p['aria-invalid']} value={draft ?? v}
+        <input ref={inp} {...p} type={bare ? 'text' : type} {...(bare ? { placeholder: p.placeholder ?? `如 ${LIKE[type]}`, autoComplete: 'off' } : {})} aria-invalid={(bad === '' && !text) || p['aria-invalid']} value={draft ?? v}
           onChange={(e) => typed(e.target.value)} onBlur={(e) => { settle(); p.onBlur?.(e); }} onKeyDown={(e) => { if (e.key === 'Enter') settle(); p.onKeyDown?.(e); }} />
         <span ref={out} className="zh-in-show" aria-hidden="true">{text || EMPTY[type]}</span>
       </span>
-      {bad && <small className="zh-in-bad" role="alert">{tidy(`没认出来，照 ${LIKE[type]} 这样写`)}</small>}
+      {bad === text && <small className={`zh-in-bad${bad ? ' is-back' : ''}`} role="alert">{tidy(bad ? `刚才写的没认出来，已改回${bad}` : `没认出来，照 ${LIKE[type]} 这样写`)}</small>}
     </>
   );
 }

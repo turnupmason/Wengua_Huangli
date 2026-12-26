@@ -30,7 +30,8 @@ describe('推算结果定位', () => {
       fireEvent.change(screen.getByLabelText(/名（选填）/), { target: { value: '昕' } });
     }
     const observations: string[] = [];
-    result.scrollIntoView = vi.fn(() => observations.push(screen.queryByText('免费试 7 天，继续测算') || id === 'riqi' /* 第十轮复测 p02-N3：论日当天随便换，说明不再变 */ || /今天随便改/.test(document.body.textContent!) /* D-0038 第 3 条：起名当天不锁，说明换成「今天随便改」 */ ? '已更新' : '未更新'));
+    const card = document.querySelector<HTMLElement>('.pro-card')!; // 起名出结果后填的收成一行，从那一行对起
+    result.scrollIntoView = card.scrollIntoView = vi.fn(() => observations.push(screen.queryByText('免费试 7 天，继续测算') || id === 'riqi' /* 第十轮复测 p02-N3：论日当天随便换，说明不再变 */ || /今天随便改/.test(document.body.textContent!) /* D-0038 第 3 条：起名当天不锁，说明换成「今天随便改」 */ ? '已更新' : '未更新'));
     fireEvent.click(screen.getByRole('button', { name: '测算' }));
     await waitFor(() => expect(observations.length).toBe(1), { timeout: 10000 });
     expect(observations).toEqual(['已更新']);
@@ -85,14 +86,14 @@ describe('推算结果定位', () => {
     const { container } = render(<Tools id="zuoqi" trial />);
     const submit = screen.getByRole('button', { name: '排日期' });
     fireEvent.click(submit);
-    const result = container.querySelector<HTMLElement>('.dj-result')!;
     // 错的日期：焦点在日期框上（2026-12-14 第 4 条），改对后再排，定位到结果
     await waitFor(() => expect(document.activeElement).toBe(container.querySelector('input[type=date]')));
-    result.scrollIntoView = vi.fn();
+    const card = container.querySelector<HTMLElement>('.pro-card')!; // 填的收成一行，从那一行对起
+    card.scrollIntoView = vi.fn();
     fireEvent.change(container.querySelector('input[type=date]')!, { target: { value: '2024-02-29' } });
     fireEvent.click(submit);
-    await waitFor(() => expect(result.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' }));
-    expect(result.textContent).toContain('2024年2月29日');
+    await waitFor(() => expect(card.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'instant' }));
+    expect(card.textContent).toContain('2024年2月29日');
   });
   it('做七在日期表上面说明点日期可以看什么，链接保留祭祀日期与场次', () => {
     render(<Tools id="zuoqi" />);

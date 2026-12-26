@@ -189,7 +189,7 @@ describe('免费试用页面（M-02、I-02、I-05、I-18）', () => {
     fireEvent.click(screen.getByRole('button', { name: '排日期' }));
     expect(await screen.findByRole('button', { name: '复制文字' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '分享图片' })).toBeTruthy();
-    expect(screen.getAllByText((_, el) => /过世当天（2026年12月8日，农历十月/.test(el?.textContent ?? '') && ![...(el?.children ?? [])].some((c) => /过世当天（2026年12月8日/.test(c.textContent ?? '')))[0] /* 日期被断行包成一块 */).toBeTruthy();
+    expect(document.querySelector('.dj-sum')!.textContent).toMatch(/2026年12月8日过世\s*（农历十月三十）/); // 填的收成一行
     expect(document.querySelector(`a[href="#/pick?e=jisi&m=2026-12&d=2026-12-14&zq=${encodeURIComponent('头七')}"]`)).toBeTruthy();
     const copied: string[] = [];
     Object.assign(navigator, { clipboard: { writeText: async (t: string) => void copied.push(t) } });

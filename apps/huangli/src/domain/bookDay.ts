@@ -103,14 +103,23 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
     const verdict = day.verdict === '分干支' ? '按日干支分别论断' : day.verdict;
     const level = g?.level ?? verdict;
     const general = g && day.verdict !== '分干支' && verdict !== '—' ? `总断为「${verdict}」，` : '';
-    const summary = level === '—' ? `${general}${gz}日的细判${levelSay(level)}` : `董公说这天${levelSay(level)}`;
     const yi = join(day.yi);
     const ji = join(day.ji);
+    // 宜忌说的是整个建除日，细判说的是这一天的干支；两边好坏相反时分开说，不连成「这天不好，宜起造」
+    const isBad = (v: string) => /不好|谨慎/.test(levelSay(v)), dayName = `「${day.jianchu}」日`;
+    const own = !!day.ganzhi[gz] && level !== '—', bad1 = isBad(level), say1 = levelSay(level);
+    const yiji = [yi && `${isBad(verdict) ? '只' : '本来'}宜${yi}`, ji && `忌${ji}`].filter(Boolean).join('，') || `书上总说${verdict}`;
+    // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
+    const why = g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${bad1 ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : '';
+    const head = level === '—' ? `${general}${gz}日的细判${say1}` : `董公说这天${say1}`;
+    const plain = own && bad1 && (yi || /很好|还可以/.test(levelSay(verdict))) ? `${dayName}${yiji}；但${gz}这一天书上单独说${level}${say1 === '要谨慎' ? '，要谨慎' : /用$/.test(level) ? '' : '，不用'}${why}。`
+      : own && !bad1 && isBad(verdict) ? `${dayName}书上总说${verdict}${ji ? `，忌${ji}` : ''}；但${gz}这一天书上单独说${level}，${say1}${why}。`
+        : bad1 && yi ? `${head}${why}${ji ? `，忌${ji}` : ''}，只宜${yi}。`
+          : `${head}${why}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`;
     out.push({
       book: '《董公选择日要览》',
       title: `${MON[mon - 1]}月「${day.jianchu}」日：${level === '—' ? '未标吉凶' : level}`,
-      // 第五轮 I-53：细判里「终属不利，宜慎」这类保留意见不能丢
-      plain: `${summary}${g?.why && /不利|宜慎|慎用|之疑/.test(g.why) ? `，${/不好|谨慎/.test(levelSay(level)) ? '书里还说' : '不过书里又说'}「${g.why}」，要谨慎` : ''}${yi ? `，宜${yi}` : ''}${ji ? `，忌${ji}` : ''}。`,
+      plain,
       lines: [
         { label: '月份', text: `${monName}，节气${mo.jieqi}` },
         { label: '建除', text: day.jianchu },
@@ -204,7 +213,7 @@ export function bookDay(y: number, m: number, d: number, tables: BookTables): Bo
         ...line('禽类', q.kind),
         ...line('四时旺衰', q.wangshuai),
         // 只留与吉凶、宜忌有关的句子；「聋，以鼻闻」「鸡有五德」这类禽兽习性与择日无关（第二轮 n2、第三轮 P-02）
-        ...line('喜忌', (q.xing ?? '').split('；').filter((x: string) => /[宜忌喜恶畏吉凶]/.test(x)).join('；')),
+        ...line('喜忌', (q.xing ?? '').split('；').filter((x: string) => /[宜忌喜恶畏吉凶]/.test(x)).join('；').replace(/(天寒雨雪|微风暖日)(?=[喜怕])/, '$1，')),
         ...line('暗金', anjin ? '四金宿值日为暗金，诸事忌，尤忌拜官、从军' : ''),
         ...line('伏断', fuduan ? `${zhi}日逢${xiu}宿为伏断，极凶，只宜出兵截路把隘` : ''),
       ],

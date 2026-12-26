@@ -79,7 +79,7 @@ export function Feel() {
         } });
       }, 30);
       const me = ++turn; // 又点了别的，上一下就不再看
-      if (el.closest('.feel-box')) return; // 点「回到刚才」滑回去，不再冒一颗反方向的
+      if (el.closest('.feel-box, .dj-tool .dj-run')) return; // 点「回到刚才」滑回去，不再冒一颗反方向的；推算出了结果，填的就收在上面一行，不用回
       const h = document.documentElement.scrollHeight, top = el.getBoundingClientRect().top, near = el.parentElement!, nearTop = near.getBoundingClientRect().top;
       // 宜忌的「展开全部」一直停在原处；选日子页上的按钮点了停在原处（e2e/pick-stay.cjs），只有贴着底栏、点开一点都看不见的才滚
       if (top > innerHeight * (el.matches('.leaf-more') ? 1 : at.startsWith('#/pick') ? 0.75 : 0.5)) for (const ms of [120, 500]) setTimeout(() => { // 500：按需取的那几块后到

@@ -206,7 +206,7 @@ export default function WojiaTool() {
             <section className="dj-save no-print" aria-label="把朝向存进「我家」">
               <p>{tidyUser(old ? `${other ? `「${other}」` : '「我家」里'}填的是大门朝${doorOf(old)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？下回打开就是这张图，挑搬家、安床的日子也会看它。`)}</p>
               <div className="dj-share">
-                <button type="button" onClick={keep}>{old ? '改' : '存'}</button>
+                <button type="button" onClick={keep}>{old ? '改过来' : '存下'}</button>
                 <button type="button" onClick={() => { declined = true; setKept('no'); }}>不用</button>
               </div>
             </section>

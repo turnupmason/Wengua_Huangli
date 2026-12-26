@@ -166,7 +166,7 @@ export function jielingOf(date: string): { name: string; text: string }[] {
 
   for (const dz of [table(y)['冬至'], table(y)['DONG_ZHI']]) {
     const n = diff(ymd(day0(dz)), date);
-    if (n >= 0 && n < 81) out.push({ name: '数九', text: `这天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天，现代万年历都这样列（如《宝宝起名实用宝典》所附历表）。` });
+    if (n >= 0 && n < 81) out.push({ name: '数九', text: `这天是${NUM[Math.floor(n / 9)]}九第 ${(n % 9) + 1} 天。民间从冬至当天起每九天算一个「九」，数到九九八十一天，现代万年历都这样列。` });
   }
 
   const she = sheDays(y);

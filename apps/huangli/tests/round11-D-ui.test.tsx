@@ -147,7 +147,7 @@ describe('小六壬先看问法（复走退回 r21-7）', () => {
     expect(todo).toEqual([expect.stringContaining('照你原来想的做'), expect.stringContaining('照实际情况拿主意')]);
   });
   it('分不出类的说这一宫的大意；挑哪天的带去选日子', () => {
-    expect(ask('今天运气怎么样', daan).ans).toContain('大安：安稳，事事顺');
+    expect(ask('今天运气怎么样', daan).ans).toContain('大安：平稳，照常就好');
     cleanup();
     const { ans, todo } = ask('什么时候搬家比较好', daan);
     expect(ans).toContain('一课答不了');

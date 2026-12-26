@@ -209,24 +209,24 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
   it('慢网：等的时候只说正在看，不先给专书的结论，也不给分享', async () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
     const r = await go('2027-03-12', '', '', /正在看这天出行的等级…/);
-    expect(head(r)).toBe('3月12日：正在看这天出行的等级…');
+    expect(head(r)).toBe('2027年3月12日：正在看这天出行的等级…');
     expect(r.container.querySelector('.dj-ans')!.textContent).not.toMatch(/专书说|宜出门|好日子|照常去，挑/);
-    expect([...r.container.querySelectorAll('.dj-ans-rows > div')].pop()!.textContent).toBe('几点出发好正在取…');
+    expect(r.container.querySelector('.dj-ans-rows > div')!.textContent).toBe('几点出发好正在取…');
     expect(r.container.querySelectorAll('.dj-result button')).toHaveLength(0);
   }, 30000);
   it('断网：选日子的结论取不到就说取不到，不拿出行专书的说法顶上；重试取回来', async () => {
     net = false;
     const r = await go('2027-03-10', '', '', /没取到/);
-    expect(head(r)).toBe('3月10日：出行的结论没取到');
+    expect(head(r)).toBe('2027年3月10日：出行的结论没取到');
     const card = r.container.querySelector('.dj-ans')!;
     expect(card.textContent).not.toMatch(/出行(大凶|凶|平|次吉|上吉)|专书说|宜出门|好日子|照常去，挑/);
     expect(card.querySelector('.dj-ans-say')!.textContent).toBe('网络可能断了或太慢，连上网后这里显示「选日子」里「出行」这一天的结论。方向和老书的说法不用联网，下面照列，仅供参考。重试');
-    await waitFor(() => expect([...card.querySelectorAll('.dj-ans-rows > div')].pop()!.textContent).toBe('几点出发好没取到连上网后显示'), { timeout: 8000 });
+    await waitFor(() => expect(card.querySelector('.dj-ans-rows > div')!.textContent).toBe('几点出发好没取到连上网后显示'), { timeout: 8000 });
     expect([...r.container.querySelectorAll('.dj-result button')].map((b) => b.textContent)).toEqual(['重试']); // 没有结论就不给分享
     net = true;
     fireEvent.click([...r.container.querySelectorAll('button')].find((b) => b.textContent === '重试')!);
-    await waitFor(() => expect(head(r)).toMatch(/^3月10日：出行大凶/), { timeout: 8000 });
-    await waitFor(() => expect([...card.querySelectorAll('.dj-ans-rows > div')].pop()!.textContent).toMatch(/^几点出发好.时（/), { timeout: 8000 });
+    await waitFor(() => expect(head(r)).toMatch(/^2027年3月10日：出行大凶/), { timeout: 8000 });
+    await waitFor(() => expect(card.querySelector('.dj-ans-rows > div')!.textContent).toMatch(/^几点出发好(最好 ?)?.时（/), { timeout: 8000 });
   }, 40000);
   it('出发日离今天不到 8 天，也往前找更好的一天（原来只往后找）', async () => {
     const r = await go('2026-12-27', '09:30', '东南');
@@ -235,13 +235,14 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
     const h4 = [...r.container.querySelectorAll('h4')].find((h) => h.textContent === '往东南去')!;
     expect(h4.nextElementSibling!.textContent).toBe('鹤神、太白这天都不在这一边，《碧玉经》也没说忌；巳时往这边，书上没有另外的说法。');
   }, 30000);
-  it('好日子只有一两个时辰能用的，大字和选日子同一句「可以办，但只有…能用」', async () => {
+  it('好日子只有一两个时辰能用的：钟点写在头一行「几点出发好」，大字不写「只有…能用」（12-25 清单二高 10：和「照常出门」打架）', async () => {
     const r = await go('2027-02-05'); // 除夕，上吉
-    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2月5日：出行上吉，可以办，但只有 5–7 点、19–21 点能用，5–7 点最好'); // 第三十三批：选日子那句后来带了「最好」，跟着一字不差
+    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2027年2月5日：出行上吉，适合出门');
+    await waitFor(() => expect(r.container.querySelector('.dj-ans-rows > div')!.textContent!.replace(/[\s\u200b\u2060]/g, '')).toMatch(/^几点出发好最好卯时（5–7点.*19–21点/), { timeout: 8000 });
   }, 30000);
   it('白天没有能用的时辰的那天，和选日子同一句「照常走，照方便的钟点出门就行」', async () => {
     const r = await go('2027-01-05'); // 小寒 22:10 才交节
-    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('1月5日：出行平，照常走，照方便的钟点出门就行');
+    expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('2027年1月5日：出行平，照常走，照方便的钟点出门就行');
   }, 30000);
 });
 

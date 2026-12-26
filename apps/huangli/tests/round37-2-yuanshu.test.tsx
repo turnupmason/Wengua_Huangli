@@ -156,7 +156,7 @@ describe('修房动土方位：二十四个细方位总表、各书说法不一�
     render(<Tools id="xiufang" />);
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: String(yr) } });
     fireEvent.change(screen.getByLabelText(/^哪个月/), { target: { value: String(m) } });
-    fireEvent.change(screen.getByRole('combobox', { name: '要动工的方位' }), { target: { value: '午' } });
+    fireEvent.change(screen.getByRole('combobox', { name: /^要动工的方位/ }), { target: { value: '午' } });
     fireEvent.click(screen.getByRole('button', { name: '看方位' }));
     const nian: Record<string, string[]> = {}, yue: Record<string, string[]> = {};
     for (const tr of more(`${yr}年二十四个细方位总表`)!.querySelectorAll('tbody tr')) {

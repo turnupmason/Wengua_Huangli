@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
+import { nowClock } from '../domain/almanacShared';
 import { bigAvoid, careOf, dayOf, lunarMd, mdOf, occurrences, plus, swapSay, weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
@@ -51,9 +52,9 @@ export const quitRows = (today: string, chong: (d: string) => boolean): Row[] =>
 export function KeepJi({ death, who }: { death: string; who: string }) {
   const had = useFamily().find((x) => x.kind === 'ji' && x.from === death);
   const [err, setErr] = useState(''), [asked, setAsked] = useState(0);
-  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的头七到七七、百日、每年的忌日都记下了，首页会倒数。`)}<a className="dj-inline" href="#/wode">去看<span className="go" aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
+  if (had) return <div className="next-thing is-sang"><p role="status">{tidyUser(`${had.name}的${plus(death, 100) > nowClock().day ? '头七到七七、百日、每年的忌日都' : '忌日'}记下了，快到时今日页会提醒。`)}<a className="dj-inline" href="#/wode">去看<span className="go" aria-hidden="true"> ›</span></a></p><RemindMe key={asked /* 刚记下时手机还在问，答完再看一次开没开（N26f-4） */} kind="birth" /></div>;
   const save = () => { if (addFamily([{ kind: 'ji', name: cleanName(who) || '亲人', ...lunarMd(death), from: death }])) { if (hasNativeBridge()) void turnOn({ birth: true }).then(() => setAsked((n) => n + 1)); } else setErr(NO_SAVE); };
-  return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，首页倒数'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
+  return <div className="next-thing is-sang"><div className="home-acts"><button type="button" className="is-main" onClick={save}>{hasNativeBridge() ? '记下这些日子，到时说一声' : '记下这些日子，快到时提醒'}</button></div>{err && <p role="alert">{tidy(err)}</p>}</div>;
 }
 
 /** 做七排期点进来的那天：日子是定的，不推别的天、不推会员；几点好、备什么、放日历还是那一套（N26-8）。 */

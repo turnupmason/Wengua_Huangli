@@ -5,10 +5,11 @@ import { shareBase } from '../../domain/shareBase';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { openAccount } from '../AccountFrame';
-import { tidy } from '../tidy';
+import { tidy, tidyUser } from '../tidy';
 import { onDesk } from '../../services/deviceZone';
 import { stays } from '../../services/stays';
 import { lazyRetry, retryAll, useNetOnce } from '../shell';
+import { land } from '../stay';
 import { MAX_DAY, MIN_DAY, SHAN_RING, chosenZone, cityName } from '../../domain/almanacShared';
 import { Direction, useLabelNote } from '../JiaParts';
 import { normTime, useJia, type Jia } from '../../services/jia';
@@ -170,15 +171,27 @@ export function useRun<A extends unknown[]>(need: Late[], run: (...a: A) => unkn
   return go;
 }
 
-/** 输入区 + 「测算」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。 */
-export function Form({ title, showTitle, lead, note, children, onRun, stale, busy: busy0, runLabel = '测算', busyLabel = '正在查…' }: { title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
+/**
+ * 输入区 + 「看结果」按钮（runLabel 可改名，如解梦叫「解梦」）；输入变了而未重新测算时提示。
+ * sum：出了结果后填的收成这一行（「大门朝南，2026年安灶　改」），结论提到第一屏；点「改」展开。没结果、不想收的不给。
+ */
+export function Form({ title, showTitle, lead, note, children, onRun, stale, busy: busy0, runLabel = '测算', busyLabel = '正在查…', sum }: { sum?: string | false | null; title: string; showTitle?: boolean; lead?: ReactNode; note?: ReactNode; children: ReactNode; onRun: () => void; stale: boolean; busy?: boolean; runLabel?: string; busyLabel?: string }) {
   const trial = useContext(TrialCtx);
   const used = !!trial?.spent;
   const { s: w, again } = useWait(), busy = busy0 || w === 'busy';
   /** 已经为它拦过一次的那句「没认出来」：不改、再点一次，就当这一格没填。 */
   const toldBad = useRef<Element | null>(null);
+  const [open, setOpen] = useState(false), formBox = useRef<HTMLFormElement>(null);
+  // 只藏不拆：农历公历的选择、展开的「更细」都还在；用掉的开通按钮不在页尾时（trial.tail）留着表单
+  const shut = !!sum && !stale && !busy && !w && !open && (!used || !!trial?.tail);
+  useEffect(() => {
+    if (!open) return;
+    formBox.current?.focus({ preventScroll: true });
+    formBox.current?.parentElement?.scrollIntoView?.({ block: 'start', behavior: 'instant' }); // 展开的表单从头看起（页面会按下面的结果对齐，停在按钮那里）
+  }, [open]);
   return (
-    <section className="pro-card">
+    <section className={shut ? 'pro-card is-shut' : 'pro-card'}>
+      {shut && <p className="dj-sum"><span>{tidyUser(sum)}</span>{!used && <button type="button" className="dj-inline" aria-label={`改${title}`} onClick={() => setOpen(true)}>改</button>}</p>}
       {/* 第五轮 L-41：页面 h1 下面直接是这一层，用 h2，读屏不跳级 */}
       {/* 第十轮复测 p32-5：页顶已有一句说明和「怎么用」，这层标题只给读屏，按钮进得了首屏；标题就是问题本身的（解梦、做七）照样露出来 */}
       <h2 className={showTitle ? 'dj-h' : 'sr'}>{title}</h2>
@@ -186,6 +199,8 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
       {lead && !used && <div className="dj-howto">{tidy(lead)}</div>}
       <form
         className="pro-form"
+        ref={formBox}
+        tabIndex={-1}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -193,7 +208,7 @@ export function Form({ title, showTitle, lead, note, children, onRun, stale, bus
           const hint = e.currentTarget.querySelector('.zh-in-bad');
           if (hint && hint !== toldBad.current) { toldBad.current = hint; const box = hint.previousElementSibling?.querySelector('input'); box?.focus({ preventScroll: true }); box?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return; }
           toldBad.current = hint;
-          if (!used && !busy) onRun();
+          if (!used && !busy) { setOpen(false); onRun(); }
         }}
       >
         {/* 第六轮 I-02：用过免费试用后输入框锁住（留着那次填的），免得改了日子、下面还是上次的结果 */}
@@ -255,7 +270,10 @@ export function useReveal(key: unknown) {
       el.style.scrollMarginTop = `${Math.max(72, Math.ceil(top) + 8)}px`;
       el.focus({ preventScroll: true });
       // 表单收起、软键盘退出时，避免 WebKit 的平滑滚动停在旧位置。
-      el.scrollIntoView({ block: 'start', behavior: 'instant' });
+      // 填的收成了一行的，连那一行一起放在顶上
+      const sum = el.closest('.dj-tool')?.querySelector<HTMLElement>('.is-shut') ?? el;
+      sum.style.scrollMarginTop = el.style.scrollMarginTop;
+      land(() => sum.scrollIntoView({ block: 'start', behavior: 'instant' })); // 黄历那几行晚到，屏还停在结论上，手一碰就放开
     });
     return () => cancelAnimationFrame(frame);
   }, [key, spent]);
@@ -350,7 +368,7 @@ export function SaveBirth({ me, pair, couple }: { me?: Someone; pair?: [Someone,
   const put = (j: Jia) => { save(j); setState('saved'); };
   if (state === 'saved') return <p className="dj-save no-print" role="status">{tidy([`已存进「我家」，${stays('home')}。去`, <a key="a" className="dj-inline" href="#/today">今日</a>, '看冲不冲。'])}</p>;
   if (state === 'no' || jia.birth || jia.nvBirth || !(me?.birth || pair)) return null;
-  const opts: [string, () => Jia][] = me ? [['存', () => putBirth(jia, me)]]
+  const opts: [string, () => Jia][] = me ? [['存下', () => putBirth(jia, me)]]
     : couple ? [['存两人的', () => ({ ...jia, single: undefined, engaged: couple === '准备结婚' || undefined, birth: pair![0].birth, time: pair![0].time || undefined, tz: pair![0].tz || undefined, nvBirth: pair![1].birth, nvTime: pair![1].time || undefined, nvTz: pair![1].tz || undefined })]]
     : [['我是男方', () => putBirth(jia, { ...pair![0], sex: '男' })], ['我是女方', () => putBirth(jia, { ...pair![1], sex: '女' })]];
   return (

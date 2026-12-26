@@ -13,7 +13,7 @@ import { nowParts, okTime, BadTime, split, TrialCtx, Spend, lastBirth, noteBirth
 import { Answer, More, Tag, Todo } from '../answer';
 import { tidy } from '../../tidy';
 import { keptParts, stays } from '../../../services/stays';
-import { SetPick, inRange, qmTables } from '../toolBase';
+import { SetPick, cnDate, inRange, qmTables } from '../toolBase';
 import './Qiming.css';
 import { DateBox } from '../../DateBox';
 
@@ -71,6 +71,9 @@ type Pinyin = (s: string, o: Record<string, unknown>) => string | string[];
 interface QmForm { xing: string; ming: string; gender: string; len: string; date: string; time: string; want?: string; avoid?: string }
 /** 双胞胎（D-0039）：两个孩子各按男、女取字。 */
 const TWIN: Record<string, [string, string]> = { 龙凤: ['男', '女'], 双男: ['男', '男'], 双女: ['女', '女'] };
+const TWIN_SAY: Record<string, string> = { 龙凤: '龙凤胎', 双男: '双胞胎男孩', 双女: '双胞胎女孩' };
+/** 名取几个字：名已经填了的跟着填的走。 */
+const lenOf = (f: QmForm) => (f.ming ? ([...f.ming].length === 1 ? '1' : '2') : f.len);
 const sexOf = (g: string) => (g === '都' || TWIN[g] ? '' : g);
 const LEAN = { 男: '偏男孩', 女: '偏女孩', '': '男女都行' } as const;
 /** fromList：从名单点「看这个名字」来的（名单照旧展开）；自己填的名字，名单收起（第三轮试用 y1）。 */
@@ -287,7 +290,7 @@ export default function QimingTool() {
       // 已经占了三个以上的五行，算过多（八个字分五样，平均不到两个）
       const duo = bazi ? WX5.filter((x) => bazi.count[x] >= 3) : [];
       const twin = f.ming ? undefined : TWIN[f.gender];
-      const match = (w: string) => peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), pool, f.len === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai, 120, true, { duo, want: w });
+      const match = (w: string) => peizi(f.xing, xe.map((e) => strokesOf(e!, e!.fan)), py.num.slice(0, fu), pool, lenOf(f) === '1' ? 1 : 2, d.t81, que, d.yy, d.sancai, 120, true, { duo, want: w });
       const dress = (p: Peizi): Pz => ({
         ...p,
         show: fanXing ? [...p.ming].map((c) => d.lib.get(c)?.fan ?? c).join('') : p.ming,
@@ -318,7 +321,7 @@ export default function QimingTool() {
   let live = '';
   if (data === 'net') res = <Fetching what="起名用的字表" busy={busy} net retry={() => void run()} />;
   else if (data && ran) {
-    const rf = { ...ran.form, gender: sexOf(ran.form.gender) };
+    const rf = { ...ran.form, gender: sexOf(ran.form.gender), len: lenOf(ran.form) };
     const { py, pz, que, bazi } = ran;
     const fu = [...rf.xing].length;
     const chars = [...rf.xing, ...rf.ming];
@@ -375,7 +378,7 @@ export default function QimingTool() {
       return `粤语拼音 ${yue.join(' ')}；香港证件拼法参考 ${yue.map(hkSpell).join(' ')}`;
     };
     /** 名单里的一个名字；rank 是名字前的小字，sex 收藏时记下是男孩名还是女孩名。 */
-    const nameRow = (p: Pz, rank: string, sex: '男' | '女' | '' = (rf.gender || p.sex) as '男' | '女' | '') => {
+    const nameRow = (p: Pz, rank: string | false, sex: '男' | '女' | '' = (rf.gender || p.sex) as '男' | '女' | '') => {
       const zs = [...p.show];
       const byZi = zs.flatMap((z, k) => (p.fill.includes(p.wx[k]) ? [`${z}属${p.wx[k]}`] : [])); // 第十轮复测 y3-N10：哪个字带哪样
       const byGe = p.fill.filter((q) => !p.wx.includes(q));
@@ -383,7 +386,7 @@ export default function QimingTool() {
       const lean = !rf.gender && !ran.pairs && LEAN[p.sex]; // 还不知道男女的，和五行标签放一行；挤在拼音后面拼音就要折行
       return (
         <>
-          <p className="qm-pz-name"><span className="qm-rank">{rank}</span><b>{tidy(name)}</b><span>{p.mark}</span>
+          <p className="qm-pz-name">{rank && <span className="qm-rank">{rank}</span>}<b>{tidy(name)}</b><span>{p.mark}</span>
             {/* 第十轮复测 y3-N4：两个大按钮收成一行里的小字钮，一屏看得到五六个名字 */}
             {/* 2026-12-14：免费的 1 次用过后，名单里的「看这个名字」点了去开通（原来能绕过次数看任意名字）；第十轮 p23-9：不再每张卡都写「开通会员」 */}
             <span className="qm-acts no-print">
@@ -401,12 +404,12 @@ export default function QimingTool() {
     const pzList = pz.length ? (
       <>
         <ul className="qm-pz">
-          {shown.map((p, i) => <li key={p.ming} data-ming={p.show}>{nameRow(p, `第 ${i + 1}`)}</li>)}
+          {shown.map((p, i) => <li key={p.ming} data-ming={p.show}>{nameRow(p, pz.length > 1 && `第 ${i + 1}`)}</li>)}
         </ul>
         {left > 0 ? (
           <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个<span className="alm-nw">（还有 {left} 个）</span></button></p>
         ) : (
-          <p className="dj-lead">{tidy([pz.length, " 个都列在这里了。", rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面「自己挑字的建议」。'])}</p>
+          <p className="dj-lead">{tidy([pz.length > 1 ? `${pz.length} 个都列在这里了。` : '合适的只有这一个。', rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : '也可以看下面「自己挑字的建议」。'])}</p>
         )}
         {stale && <p className="dj-lead" role="status">{tidy("填的内容改了，重新点「测算」再看名字。")}</p>}
       </>
@@ -426,7 +429,7 @@ export default function QimingTool() {
         </ul>
         {ran.pairs.length > (page + 1) * 6
           ? <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看几对<span className="alm-nw">（还有 {ran.pairs.length - (page + 1) * 6} 对）</span></button></p>
-          : <p className="dj-lead">{tidy(`${ran.pairs.length} 对都列在这里了。想多看，可以在「想要的字」里填一个字再测。`)}</p>}
+          : <p className="dj-lead">{tidy(`${ran.pairs.length > 1 ? `${ran.pairs.length} 对都列在这里了` : '成对的只有这一对'}。想多看，可以在「想要的字」里填一个字再测。`)}</p>}
         {stale && <p className="dj-lead" role="status">{tidy('填的内容改了，重新点「测算」再看名字。')}</p>}
       </>
     ) : null;
@@ -456,7 +459,6 @@ export default function QimingTool() {
     ].filter(Boolean) as string[];
     const bad = w ? [w.ren, w.di, w.zong].filter((n) => grade(n) === '凶').length : 0;
     const sancaiBad = !!sc && sc.grade.includes('凶');
-    const anyFan = chars.some((c, i) => fanOf(c, ents[i]) !== c);
     const allJi = !!w && [w.ren, w.di, w.zong].every((n) => grade(n) === '吉');
     // 笔画或三才有凶、读音用字都没毛病：大字先说好的，条也不用提醒色（不分好坏）
     const plainOk = (bad > 0 || sancaiBad) && !(putonghua && yin.length) && !yong.length;
@@ -464,10 +466,11 @@ export default function QimingTool() {
     const want0 = [...(rf.want ?? '')].filter((c) => isHan(c)).join('、');
     const head = hasMing
       ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
-      : ran.pairs?.length ? `${rf.xing}姓双胞胎：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓双胞胎：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
+      : ran.pairs?.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
     const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `字库里还没有「${missingXing.join('、')}」${theseZi(missingXing.length)}，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
     const yinRow = <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
-    const yongRow = <>{yong.length ? <span className="dj-heed">可斟酌</span> : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const at = x.indexOf('规范简化字「') + 5, [a, b] = at > 4 ? [x.slice(0, at), x.slice(at)] : [x]; const prevDalu = i > 0 && /规范简化字「/.test(yong[i - 1]); return <span key={i} className={b ? 'qm-dalu' : undefined}>{i ? (prevDalu ? <span className="qm-dalu">；</span> /* 第八轮 P9（x15-B1）：前一项在繁体界面藏起时，分号跟着藏，不以「；」开头 */ : '；') : ''}{b ? a : tidy(a)}{b && <span data-nofan>{tidy(b)}</span>}</span>; })}</small>}</>;
+    // 「；」跟在前一条末尾，不落到行首；前一条在繁体界面藏起的（规范简化字那句），分号跟着藏
+    const yongRow = <>{yong.length ? <span className="dj-heed">可斟酌</span> : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const at = x.indexOf('规范简化字「') + 5, [a, b] = at > 4 ? [x.slice(0, at), x.slice(at)] : [x], end = i < yong.length - 1 ? '；' : ''; return <span key={i} className={b ? 'qm-dalu' : undefined}>{b ? a : tidy(a + end)}{b && <span data-nofan>{tidy(b + end)}</span>}</span>; })}</small>}</>;
     const ming = hasMing && (
       <>
         <Answer
@@ -483,8 +486,8 @@ export default function QimingTool() {
             ['读音', yinRow],
             ['用字', yongRow],
             ...(wxRow ? [wxRow] : []),
-            ...(w ? [['笔画吉凶', <>{bad ? `${bad} 个数可斟酌` : allJi ? '三个数都吉' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
-            ...(sc && w ? [['三才', <>{sc.grade}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(w ? [['笔画吉凶', <>{bad ? <span className="dj-heed">{bad} 个数可斟酌</span> : allJi ? '三个数都吉' : '没有凶数'}<small>{tidy(GE.filter((g) => g.k !== 'tian' && g.k !== 'wai').map((g) => `${g.name} ${w[g.k]}（${grade(w[g.k])}）`).join('、'))}</small></>] as [ReactNode, ReactNode]] : []),
+            ...(sc && w ? [['三才', <>{sancaiBad ? <span className="dj-heed">{sc.grade}</span> : sc.grade}<small>{tidy(`另一种算法，和上面的笔画数分开看。${sancaiSmall(w)}`)}</small></>] as [ReactNode, ReactNode]] : []),
           ]}
         />
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
@@ -507,7 +510,7 @@ export default function QimingTool() {
                 <li key={i}>
                   <b>{tidy(c)}</b>
                   <span className="qm-py">{py.mark[i] ?? ''}{i < fu ? '（姓）' : ''}</span>
-                  {e && anyFan && (
+                  {e && (multiFan(c, e) || fanOf(c, e) !== c) && (
                     <span>
                       {'繁体 '}
                       {/* 第四轮 I-16：只在简体字真有两种以上繁体写法时给选；填的就是繁体（黃、詠）或只有一种的，直接写 */}
@@ -557,16 +560,16 @@ export default function QimingTool() {
         <Answer
           tone={pz.length || ran.pairs?.length ? 'ji' : 'ping'}
           head={head}
-          say={ran.pairs?.length ? '每对共用一个字，另一个字音不撞，喊起来分得清；笔画算法也都算吉利。' : ran.pairs && !missingXing.length ? (want0 ? `带「${want0}」字的没有成对的，去掉或换一个「想要的字」再测。` : '可以分别选男孩、女孩各配一份名单，自己挑两个配。') : pz.length ? `这些名字按起名书的笔画算法都算吉利，读着也顺口${que.length ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo}
-          rows={wxRow ? [wxRow, ...(sxr ? [['生肖', `属${sxr}`] as [ReactNode, ReactNode]] : [])] : undefined}
+          say={ran.pairs?.length ? '每对共用一个字，另一个字音不撞，喊起来分得清；笔画算法也都算吉利。' : ran.pairs && !missingXing.length ? (want0 ? `带「${want0}」字的没有成对的，去掉或换一个「想要的字」再测。` : '可以分别选男孩、女孩各配一份名单，自己挑两个配。') : pz.length ? `${pz.length > 1 ? '这些名字按起名书的笔画算法都算' : '这个名字按起名书的笔画算法算'}吉利，读着也顺口${que.length && pz.length > 1 ? `；字里带${que.join('、')}的排在前面` : ''}。` : sayNo}
+          rows={[
+            // 来起名的先看到名字：前三个直接写在结论卡里，全部的在下面
+            ...(ran.pairs?.length ? [['先看几对', <>{ran.pairs.slice(0, 3).map((x) => <span key={x.a.ming + x.b.ming} style={{ display: 'block' }}>{tidy(`${rf.xing}${x.a.show}、${rf.xing}${x.b.show}`)}</span>)}</>] as [ReactNode, ReactNode]] : pz.length ? [[pz.length > 3 ? '先看三个' : '名字', tidy(pz.slice(0, 3).map((p) => rf.xing + p.show).join('、'))] as [ReactNode, ReactNode]] : []),
+            ...(wxRow ? [wxRow, ...(sxr ? [['生肖', `属${sxr}`] as [ReactNode, ReactNode]] : [])] : []),
+          ]}
         />
         {!trial?.spent && <p className="alm-place-pick no-print" role="group" aria-label="换着看">{([['男', '男孩'], ['女', '女孩'], ['都', '都看'], ['龙凤', '龙凤胎']] as const).map(([g, t]) => <button key={g} type="button" aria-pressed={ran.form.gender === g} disabled={busy} onClick={() => run({ gender: g })}>{t}</button>)}</p>}
         {nw && nw.left > 0 && !trial?.spent && <p className="dj-share no-print"><button type="button" style={WIDE} disabled={busy} onClick={() => run({ want: '' })}>去掉「{nw.zi}」，看 {nw.left} 个名字</button></p>}
         {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
-        <Todo items={[
-          ...(pz.length || ran.pairs?.length ? [tidy('点「细看」，看每个字的读音、笔画和字义。'), tidy('喜欢的点「收藏」，最多留 12 个，按男孩、女孩分开比较。')] : []),
-          ...kidTodo,
-        ]} />
         {pairList && <section><h3 className="dj-h">成对的名字</h3>{pairList}</section>}
         {pz.length > 0 && (
           <section>
@@ -575,6 +578,10 @@ export default function QimingTool() {
             {pzList}
           </section>
         )}
+        <Todo items={[
+          ...(pz.length || ran.pairs?.length ? [tidy('点「细看」，看每个字的读音、笔画和字义。'), tidy('喜欢的点「收藏」，最多留 12 个，按男孩、女孩分开比较。')] : []),
+          ...kidTodo,
+        ]} />
       </>
     );
     res = (
@@ -638,7 +645,7 @@ export default function QimingTool() {
             {pz.length ? <>{pzList}{pickHow}</> : <p>{tidy(sayNo)}</p>}
           </More>
         )}
-        {!hasMing && (pz.length > 0 || !!ran.pairs?.length) && <More title="这些名字是怎么挑的">{pickHow}</More>}
+        {!hasMing && (pz.length > 0 || !!ran.pairs?.length) && <More title="名字是怎么挑的">{pickHow}</More>}
         {combos.length > 0 && (() => {
           // 自己挑字的建议（创始人 2026-12-07：建议笔画、偏旁、五行，多方考虑）：笔画组合按三才、天格外格排，每组举出可用的字
           const xs = strokes.slice(0, fu);
@@ -730,6 +737,7 @@ export default function QimingTool() {
         busy={busy}
         busyLabel={ready ? undefined : '正在取字…'}
         stale={stale}
+        sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.date && `${cnDate(ran.form.date)}生`].filter(Boolean).join('，'))}
         note={keptParts().includes('home') ? '只在这台设备上计算。收藏的名字，你的账号里也有一份。' : '只在这台设备上计算，姓名和生日都不上传。'}
       >
         <Bad at={at('xing')}><label>姓<input value={form.xing} onChange={(e) => set({ xing: e.target.value })} placeholder="如：张、欧阳" maxLength={6} /></label></Bad>
@@ -747,9 +755,10 @@ export default function QimingTool() {
           </select>
         </label></Bad>
         <label>名取几个字
-          <select value={TWIN[form.gender] ? '2' : form.len} disabled={!!TWIN[form.gender]} onChange={(e) => set({ len: e.target.value })}>
+          <select value={TWIN[form.gender] ? '2' : [...form.ming.trim()].length > 2 ? '3' : lenOf({ ...form, ming: form.ming.trim() })} disabled={!!TWIN[form.gender] || !!form.ming.trim()} onChange={(e) => set({ len: e.target.value })}>
             <option value="2">两个字</option>
             <option value="1">一个字</option>
+            {[...form.ming.trim()].length > 2 && <option value="3">三个字</option>}
           </select>
         </label>
         </div>

@@ -26,7 +26,7 @@ type F = { date: string; time: string; q?: string };
 
 /** 六宫的白话：一句结论、书上的比喻怎么理解，和常问的四件事（据《玉匣记》《鳌头通书》断语逐句归纳，不加书外的话）。 */
 const READ: Record<string, { tone: Tone; tag: string; head: string; say: string; ban: string; zhao: string; deng: string; cai: string; todo: string }> = {
-  大安: { tone: 'ji', tag: '吉', head: '安稳，事事顺', say: '书上比作「身不动」：一切安稳，按部就班就好。', ban: '能成，稳着来', zhao: '没丢远，就在家里或附近', deng: '还没出门，得再等等', cai: '有，往西南方向求', todo: '想办的事，照计划去办。' },
+  大安: { tone: 'ji', tag: '吉', head: '平稳，照常就好', say: '书上比作「身不动」：一切安稳，按部就班就好。', ban: '能成，稳着来', zhao: '没丢远，就在家里或附近', deng: '还没出门，得再等等', cai: '有，往西南方向求', todo: '想办的事，照计划去办。' },
   留连: { tone: 'ping', tag: '平', head: '事情会拖，慢慢来', say: '书上比作「出门的人还没回来」：事情没着落，要多等些时候。', ban: '一时办不成，别催', zhao: '往南边、东南边找，抓紧去找', deng: '人还没往回走，要多等些时候' /* f30-5：原文「去者未回程」，不是已经在路上 */, cai: '来得慢，要多催', todo: '不急的事放一放，等准备好了再办。' },
   速喜: { tone: 'ji', tag: '吉', head: '喜事来得快', say: '书上比作「人就要到」：好消息近在眼前。', ban: '快，很快有好消息', zhao: '往南、西南找，路上问问人', deng: '快到了，很快有消息', cai: '往南边去求，有收获', todo: '想办的事、想联系的人，可以主动一点。' },
   赤口: { tone: 'xiong', tag: '凶', head: '留心口舌是非', say: '书上说这一宫口舌多：说话做事，多留一分心。', ban: '容易起争执，少说多听', zhao: '赶紧去找，晚了难找回', deng: '路上可能有点惊扰，打个电话问问', cai: '防为钱起口角，借钱签字先缓缓', todo: '说话缓一缓，别急着拍板。' },
@@ -34,7 +34,10 @@ const READ: Record<string, { tone: Tone; tag: string; head: string; say: string;
   空亡: { tone: 'xiong', tag: '凶', head: '时机未到，先缓一缓', say: '书上比作「音信稀」：事情还没落到实处，不必急在这一时。', ban: '眼下还不成，先等等', zhao: '一时找不着，先别急', deng: '音信少，可以主动联系', cai: '这会儿难有收获', todo: '先把材料、话都备齐，晚点再推。' },
 };
 
-const MILD: Record<string, string> = { 大安: '眼下平稳，照常就好', 留连: '会拖一拖，不用催', 速喜: '动得快，有事早点说', 赤口: '容易起口角，慢点开口', 小吉: '好商量，慢慢谈', 空亡: '还没到时候，先缓一缓' };
+const MILD: Record<string, string> = { 大安: '平稳，照常就好', 留连: '会拖一拖，不用催', 速喜: '动得快，有事早点说', 赤口: '容易起口角，慢点开口', 小吉: '好商量，慢慢谈', 空亡: '还没到时候，先缓一缓' };
+
+/** 问东西丢在哪的，接着的一句也说东西：书上写了方向的说从那边找起，没写的直说没写（不接「说话做事多留一分心」）。 */
+const FOUND: Record<string, string> = { 大安: '书上说丢的东西没走远，没写往哪边。', 赤口: '书上只说要赶紧去找，没写往哪边。', 空亡: '书上说一时找不到，也没写往哪边。' };
 
 /** 问「今天运气怎么样」的是随手看看。 */
 const LUCK = /运[气势程]|顺不顺|[今这]一?[天会].{0,4}(?:怎么样|怎样|如何|好不好|顺利)/;
@@ -47,7 +50,7 @@ function answerOf(gong: string, q: string): { head: string; say: string; kind: R
   // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
   if (kind === 'other') return q && !LUCK.test(q) ? { head: MILD[gong], say: '没认出问的是哪类事，只说这一课本身。换成「要不要……」「能不能……」再问，答得更具体。', kind } : { head: r.head, say: r.say, kind };
   if (kind === 'day' || kind === 'which') return { head: MILD[gong], say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。`, kind };
-  return { head: calc.now!.ASK_SAY[gong][kind][0], say: r.say, kind };
+  return { head: calc.now!.ASK_SAY[gong][kind][0], say: kind === 'find' ? FOUND[gong] ?? '方向是书上写的，先从那边找起。' : r.say, kind };
 }
 /** 两回填的是同一课（同一天同一个时辰）；没填好的不算。 */
 const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(calc.now!.lunarOf(x.date, x.time), calc.now!.lunarOf(y.date, y.time));
@@ -162,9 +165,7 @@ export default function XiaoliurenTool() {
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', a = answerOf(g.name, q);
           const rest: [string, string, string][] = [['ok', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];
-          const fang = /往/.test(r.cai) && (!q || a.kind === 'money');
           const share = `${g.name}：${a.head}`;
-          const caiNote = <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small>;
           return (
             <>
               {!friend && <Spend key={JSON.stringify(ran)} input={ran} />}
@@ -173,13 +174,12 @@ export default function XiaoliurenTool() {
                 head={share}
                 say={`${friend ? '朋友的结果。' : q ? `你问「${q}」。` : ''}${a.say}${again ? `这个时辰你已经起过一课，也是${g.name}，所以是同一课。` : ''}`}
                 rows={[
-                  ...(q ? [] : rest.map(([k, l, t]) => [l, k === 'money' && fang ? <>{t}{caiNote}</> : t] as [string, ReactNode])),
+                  ...(q ? [] : rest.map(([, l, t]) => [l, t] as [string, ReactNode])),
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
-              <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, q), q && fang ? caiNote : '']} />
+              <Todo items={[a.kind === 'other' ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, q)]} />
               {!friend && q && !isUnsure(q) && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
-              {!friend && q && !isUnsure(q) && <KeepNote />}
               {!friend && <ShareBar tool="小六壬" path={`xiaoliuren?from=1&d=${ran.date}&t=${ran.time}`} big={share} lines={[...(q && !askPrivate(q) && !isUnsure(q) /* 私话不印在发出去的图上（r28i-2） */ ? [`问：${q}`] : []), ...(q && ['other', 'day', 'which'].includes(a.kind) && a.head === MILD[g.name] ? [] /* 「没认出」「一课答不了」「换个问法」是对问的人说的，不发出去 */ : [a.say]), whenLine(res, ran.date, phoneNow().date)]} />}
               {q && (
                 <More title={`${g.name}这一宫看别的事`}>
@@ -187,7 +187,7 @@ export default function XiaoliurenTool() {
                 </More>
               )}
               <More title="六宫一览">
-                <TagTable caption="六宫好坏" rows={calc.now!.GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: READ[x.name].head, on: x.name === g.name }))} /* 设计复审 g5：这一课那一宫加底色，不用读完六行才找到 */ />
+                <TagTable caption="六宫好坏" rows={calc.now!.GONGS.map((x) => ({ tone: READ[x.name].tone, tag: READ[x.name].tag, main: x.name === g.name ? `${x.name}（这一课）` : x.name, sub: x.name === g.name ? a.head : READ[x.name].head, on: x.name === g.name }))} /* 设计复审 g5：这一课那一宫加底色，不用读完六行才找到 */ />
               </More>
               <More title="两部古书的原话">
                 <p>{tidy(`《玉匣记》：${g.yxj}`)}</p>
@@ -221,12 +221,13 @@ export default function XiaoliurenTool() {
                   <span role="group" aria-label={`「${x.q}」准不准`}>
                     <button type="button" aria-pressed={x.hit === true} onClick={() => mark(true)}>准</button>
                     <button type="button" aria-pressed={x.hit === false} onClick={() => mark(false)}>不准</button>
-                    <button type="button" aria-label={`删掉「${x.q}」`} onClick={() => setAsks(writeAsks(readAsks().filter((y) => ![x, ...more].some((z) => sameAsk(z, y)))))}>删掉</button>
+                    <button type="button" className="xl-del" aria-label={`删掉「${x.q}」`} onClick={() => setAsks(writeAsks(readAsks().filter((y) => ![x, ...more].some((z) => sameAsk(z, y)))))}>删掉</button>
                   </span>
                 </li>
               );
             })}
           </ul>
+          <KeepNote line />
         </section>
       )}
     </div>

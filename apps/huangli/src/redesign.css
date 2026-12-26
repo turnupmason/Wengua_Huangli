@@ -214,14 +214,14 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
 .app .alm-jia-save { padding-top: 14px; border-top: 1px solid var(--rule); }
 .app .alm-jia-hint.is-must { color: var(--jin); font-weight: 600; }
 
-/* 大门朝向排成罗盘：北在上、南在下（样稿「我家」）；中间写「大门」，看得出是在选门朝哪边 */
+/* 大门朝向排成罗盘：北在上、南在下；中间是人站的地方，不是按钮，只留一行小字 */
 .app .alm-jia-eight {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 360px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 480px;
+  grid-template-rows: repeat(3, 1fr);
   grid-template-areas: 'nw n ne' 'w c e' 'sw s se' 'x x x';
 }
 .app .alm-jia-eight::before {
-  content: '大门'; grid-area: c; display: grid; place-items: center; min-height: 48px; border-radius: 50%;
-  border: 1px dashed var(--rule-2); color: var(--mo-3); font: var(--fs-sm) var(--hd); aspect-ratio: 1; justify-self: center;
+  content: '房子正中'; grid-area: c; place-self: center; color: var(--mo-3); font: var(--fs-xs) var(--sn);
 }
 .app .alm-jia-eight button { min-width: 0; padding: 0 4px; }
 .app .alm-jia-eight button:nth-child(1) { grid-area: n; }

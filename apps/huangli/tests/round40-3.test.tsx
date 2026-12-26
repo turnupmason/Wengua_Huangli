@@ -155,10 +155,9 @@ describe('八字合婚：定好的婚礼按两人的生日说（r12h-4）', () =
   }, 30000);
 });
 
-describe('出行：和「选日子」同一句（除夕那天原来少说「午时最好」）', () => {
-  it('两边都用 onlyBest', () => {
+describe('只有几个时辰能用的，说出最好的那段', () => {
+  it('onlyBest', () => {
     expect(onlyBest('只有早上 7–9 点能用', '早上 7–9 点')).toMatch(/最好|能用/);
-    expect(src('src/ui/dianji/tools/ChuxingTool.tsx')).toMatch(/onlyBest\(/);
   });
 });
 

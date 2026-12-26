@@ -50,6 +50,7 @@
 .dj-save p { margin: 0; }
 .app .dj-save > button.dj-inline { display: block; min-height: 44px; margin: 0; padding: 0; white-space: normal; text-align: left; }
 .app .dj-save > button.dj-inline .alm-nw { display: inline; } /* 不断行的小段是 inline-block，下划线断成几截 */
+.app .dj-tool .dj-save .dj-share > button:last-child { border-color: transparent; background: none; color: var(--mo-2); } /* 「存下」和「不用」不一样重 */
 .app .dj-save > .pro-form { margin: 10px 0 2px; }
 /* f30-1：「可以这样用」里的行内按钮（合婚「按准备结婚看，列出宜婚的日子」）320 宽超大字号出屏 40px：放不下就折行 */
 .app .dj-todo li > button.dj-inline { white-space: normal; text-align: start; }
