@@ -44,6 +44,8 @@ const STILL: Partial<Record<string, string>> = { kaiye: '开', banjia: '搬', zh
 export const stillGo = (ev: string, name: string): string => `照常${/收工|放假/.test(name) ? '收工' : /签/.test(name) ? '签' : /[提买].*车/.test(name) ? '去' : STILL[ev] ?? '办'}`;
 /** 出行是「平」的那天，几处同一句（decisive.ts flatGo）。 */
 export const FLAT = '没有大好，也没有大忌';
+/** 逢杨公忌、四离四绝的那天，不说「没有大忌」（App 走查：出行页这么写，签约页同一天点名杨公忌）。 */
+export const noFlat = (say: string, avoid: string): string => (/杨公忌|四[离绝]/.test(avoid) ? say.replace(`${FLAT}，`, '') : say);
 /** 日子是别人定的：等级不当面说，收进「还能挑日子的点这里」（N01-2、L01-A）。 */
 export const ELSE_FOLD = new Set<string>(['kaoshi', 'shangren', 'susong' /* 只有开庭这类会走到（goAnyway） */]);
 /** 看病、手术的人哪里都不给「凶」字（r10-4），这一句整个不说，给空。 */

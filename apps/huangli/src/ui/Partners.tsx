@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { gzOfYear, partnerLabel, type Jia } from '../services/jia';
 import { animalOf } from './common';
+import { NoteHelp } from './CrisisHelp';
 import { tidy } from './tidy';
 
 const MAX = 3;
@@ -21,6 +22,7 @@ export function Partners({ jia, save }: { jia: Jia; save: (j: Jia) => void }) {
       {list.length < MAX && (
         <form className="alm-jia-place" onSubmit={(e) => { e.preventDefault(); if (!ok) return; put([...list, { name: name.trim() || '合伙人', year: y }]); setName(''); setYear(''); }}>
           <input aria-label="合伙人的称呼（选填）" placeholder="称呼（选填），如：老王" value={name} maxLength={8} onChange={(e) => setName(e.target.value)} />
+          <NoteHelp person text={name} />
           <input aria-label="合伙人的出生年（四位数字）" inputMode="numeric" placeholder="出生年，如 1985" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))} />
           {year.length === 4 && <p className="alm-src">{tidy(ok ? `属${animalOf(gzOfYear(y))}（立春前出生的算上一年的生肖）` : '出生年要在 1901 到今年之间')}</p>}
           <button type="submit" className="pick-join" disabled={!ok}>加上</button>

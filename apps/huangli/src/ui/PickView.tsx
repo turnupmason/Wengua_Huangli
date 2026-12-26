@@ -29,7 +29,7 @@ import { fewCompare, fewDays, lightest, sharedSpan } from '../domain/fewDays';
 import { LITTLE } from '../domain/homeSay';
 import { noLu } from '../domain/hourSay';
 import { ZUOQI_LABELS, zuoqiCaution } from '../domain/zuoqiLabels';
-import { shareBase, shareYear, slowSay, elseSay, stillGo, spouseWay, ELSE_FOLD, fixedDay, fixedOf, goAnyway, folkGo, folkElse, niangName, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
+import { shareBase, shareYear, slowSay, elseSay, stillGo, spouseWay, ELSE_FOLD, fixedDay, fixedOf, goAnyway, folkGo, folkElse, niangName, noFlat, snapChongLine, byClock, chongZhi, heedFromCodes, shaOf } from '../domain/calendarShare';
 import { hourLabel, hourWindow } from '../domain/hourLabels';
 import { MONTH_OFF, mildHun, xphLine, wgFreeLine, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainXz, plainYxj, plainZonghe, taishenPlain, xzOwners, slowCure } from '../domain/plain';
 import { bookNos, bookRows, bookTally, noShousi } from '../domain/booksSay';
@@ -714,7 +714,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 开庭这类日子是法院定的：和考试同一张卡，问是哪天，不挑、不评
   const courtW = [openOf(event, cert).find((x) => x.date === selected)?.name, saidW].find((n) => byCourt(event, n)) ?? '', ting = !!courtW, exam = event === 'kaoshi' || ting;
   const fixAsk: [string, string] | undefined = ting ? [`哪天${courtW}？`, '出门'] : FIXED_ASK[event];
-  const goSay = (tier = '') => goAnyway(event, tier, goName);
+  const goSay = (tier = '') => noFlat(goAnyway(event, tier, goName), event === 'chuxing' && selected ? bigAvoid(selected) : '');
   const goName = mian ? '面试' : ting ? courtW : event === 'kaoshi' ? saidW || openOf(event, cert).find((x) => x.date === selected)?.name : event === 'chuxing' && selected ? niangName(saidW, lunarMd(selected)) || undefined : undefined;
   const [wkOnly, setWkOnly] = useState(!!initial.weekend && !cert);
   const previewMonth = marking && month >= todayStr.slice(0, 7);
@@ -1548,10 +1548,10 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const named = new Set([...cards.map((c) => c.day), ...(titouLead?.days ?? [])].filter((d) => d.date.startsWith(month) && /吉/.test(d.tier)).map((d) => d.date));
   const allMarked = !cardOn || named.size >= teaserData!.top;
   // 免费的月历上盖了章的日子：格子和图例同一份（N16-2：图例指着没有的「上面预告」）
-  // 说先给几天就圈几天（r05h-1：写「先给 2 天」圈了 3 天、图例又写 3 天）；没列全的月份只圈卡上那几天，跳过的过年几天、逢杨公忌没推的不圈
-  const offMark = (d: string) => !named.has(d) && (!!skipYear?.includes(d) || !!cardOpts.avoid?.(d));
+  // 说先给几天就圈几天（r05h-1：写「先给 2 天」圈了 3 天、图例又写 3 天）；没列全的月份只圈卡上那几天，跳过的过年几天不圈；逢杨公忌没推的，也是能办的，照圈——不然写着「能办的都标着」、更近的一天空着（2026-12-26 走查）
+  const offMark = (d: string) => !named.has(d) && !!skipYear?.includes(d);
   const stamps = member || snap || needKid || calm ? [] : cardOn && !allMarked ? [...cards.map((c) => c.day), ...(titouLead?.days ?? [])].filter((d) => named.has(d.date)) : [...cards.map((c) => c.day), teaserData?.best, teaserData?.lead, teaserData?.passed, teaserData?.near, teaserData?.weekend, teaserData?.office, teaserData?.spring?.before, teaserData?.spring?.after, ...(allMarked ? teaserData?.days ?? [] : []), ...(titouLead?.days ?? [])].filter((d): d is TeaserDay => !!d && !offMark(d.date));
-  const stamped = new Set(stamps.map((d) => d.date).filter((d) => d.startsWith(month) && d >= todayStr)).size;
+  const inM = stamps.filter((d) => d.date.startsWith(month) && d.date >= todayStr), stamped = new Set(inM.map((d) => d.date)).size, stampTiers = new Set(inM.map((d) => d.tier as string));
   // 最好的那天在点的这天前面：给后面一样好的；最好的就是今天，后面差一点的也行
   const later0 = best0 && selected && best0.date < selected ? allGood.filter((d) => !skip?.includes(d.date)) : [], late0 = later0.filter((d) => d.date > selected! && tierOf(d) === tierOf(best0!));
   const fit = (d: string) => (offWo || cert ? officeDay(d) : isWkend(d)); // 一样好的先给周末（要对方上班的先上班日），和免费卡上那行一样
@@ -1929,7 +1929,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 冲家里谁，哪张卡上都写（服务器只给最好那天带，N19-6）
   const hitOf = (d: TeaserDay) => d.chong ?? ((z) => (owners[z] ? z : ''))(CHONG(dayGz(d.date)[1]));
   // 首页那天会说「大事避开」的，挑的时候就写明（N27-1）；月忌书上另有放行的，不在这里说
-  const avoidOf = (d: string) => (event === 'all' || LITTLE.has(event) || zang || goSay() ? '' : bigAvoid(d).replace('月忌', ''));
+  const avoidOf = (d: string) => (event === 'all' || LITTLE.has(event) || zang || (goSay() && event !== 'chuxing') ? '' : bigAvoid(d).replace('月忌', ''));
   /** 这天冲到的合伙人：「合伙人小林（属猴）」（r20-30-2）。 */
   const pals = (d: string) => { const gz = dayGz(d); return partnerOf(gz).map((p) => `${partnerLabel(p.name)}（属${animalOf(p.gz[1])}）`).join('、'); };
   const warnOf = (d: TeaserDay) => warnSay(d, { ev: event, cert, up: d.up && event === 'qiuyi' && d.tier !== '平' ? `按${teaserWho}的出生年算，和${teaserWho}很合` : '', only: d.date === selected && !todayGone ? freeDayRow?.only : undefined, eve: isEve(d.date) && !d.sj && !cards.some((c) => c.day.date === d.date && c.tags.some((t) => t.includes('除夕'))) /* 不说两遍（37c-5） */, avoid: avoidOf(d.date), work: weekday(d.date) % 6 === 0 && !!hol(d.date)?.work, bed: bed?.hit[d.date], pals: snap ? '' : pals(d.date), hit: hitOf(d) && withShu(owners[hitOf(d)] ?? '家里另一位', animalOf(hitOf(d))), sj: d.sj && !cert && !localSj(d.sj) ? freeSuji(d.sj) : '' });
@@ -2045,7 +2045,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     // 第五轮 F-14：填了「我家」升、降了一等的，格子角上标 ↑↓
     const mv = lv && zhu ? jiaMove(c.judged!) : 0;
     // 免费：预告里点了名的几天都盖章（第十轮 p21-11；第十一轮：可以考虑的几天、上班日也盖）
-    const stamp = marking && !plain && !lv && !early ? stamps.find((d) => d.date === c.date) : undefined;
+    const stamp = marking && !plain && !lv && !early && c.inMonth ? stamps.find((d) => d.date === c.date) : undefined;
     const cls = [
       'alm-cell',
       c.inMonth ? '' : 'is-out',
@@ -2054,7 +2054,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
       c.date === todayStr ? 'is-today' : '',
       c.date === selected ? 'is-sel' : '',
       (marking && member && mine.includes(c.date)) || held.includes(c.date) || (marking && fixedDays.includes(c.date)) /* 定好的那天也圈着（r07f-3） */ ? 'is-mine' : '',
-      noHr ? '' : (lv ?? stamp?.tier) === '上吉' ? 'lv-top' : stamp ? 'lv-yi' : ok ? 'lv-yi' : jie ? '' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
+      noHr || !c.inMonth /* 邻月的不盖章，也不留个空框 */ ? '' : (lv ?? stamp?.tier) === '上吉' ? 'lv-top' : stamp ? 'lv-yi' : ok ? 'lv-yi' : jie ? '' : lv === '大凶' ? 'lv-ji lv-dx' : lv ? 'lv-ji' : '',
     ].join(' ');
     return (
       <button key={c.date} data-date={c.date} type="button" className={cls} disabled={c.date > MAX_DAY || c.date < MIN_DAY} tabIndex={c.date === tabDate ? 0 : -1} aria-label={`${c.day}日 周${WEEK[c.weekday]} ${subOf(c)}${ownOf(c.date) ? ` 你的日子：${ownOf(c.date)}` : ''}${early ? '' : noHr ? ' 平，白天没有能用的时辰' : jie ? ' 照习俗当天办' : lv ? ` ${lv}` : stamp ? ` ${stamp.tier}` : ''}`} aria-description={`${c.date.slice(0, 4)}年${Number(c.date.slice(5, 7))}月${c.day}日 星期${WEEK[c.weekday]}${lv ? (jie ? ` 节令，照习俗当天办（另外择日的：${lv}）` : ` ${lv}${mv ? `（${moveWhy(c.judged!)}）` : ''}`) : ''}${h ? ` ${holMod!.holidayLine(h, holRegion as HolidayRegion)}` : ''}${early ? (event === 'bairi' ? ' 还没到百日' : ' 还没满月') : past ? ' 已过' : dingDay ? ' 满月逢丁，按古书前移一日' : c.date === bairi ? ` ${kidName}百日` : ''}${c.date === todayStr ? ' 今天' : ''}${held.includes(c.date) ? ' 先放着的' : marking && member && mine.includes(c.date) ? ' 已圈，能办' : ''}`} aria-pressed={mineOn ? mine.includes(c.date) : c.date === selected} aria-current={c.date === todayStr ? 'date' : undefined} title={h ? (h.work ? '调休上班' : `${h.name}（放假）`) : undefined}>
@@ -2066,7 +2066,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {listView && <span>周{WEEK[c.weekday]}</span>}
         {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
         <small data-three={early || dingDay || (!listView && c.subKind !== 'month' && c.sub.length > 2) || (!c.subKind && !!westHol(h) && holMod!.holidayShort(h!).length) || undefined} className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : c.sub === '十五' ? 'is-wang' /* 第十轮 p20-10：初一（写月名）、十五描粗，拜神上香的一眼找得到 */ : ''}>{tidy(early ? (event === 'bairi' ? '未百日' : '未满月') : dingDay ? '逢丁移' /* 第十轮回归 g1：四个字比格子宽，和「未满月」一样三个字 */ : c.date === bairi ? '百日' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.subKind === 'month' && !listView ? '初一' : subOf(c))}</small>
-        {listView && lv ? <em className="alm-row-lv" data-lv={jie || noHr ? '平' : lv}>{jie ? '节令' : noHr ? '没吉时' : lv}</em> : marking && lv ? noHr ? <em className="seal is-nohr" data-lv="平" aria-hidden="true">没吉时</em> /* 第十轮 p16-3、p06-7：平但白天没有能用的时辰，单独记号，不空着像凶日 */ : ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">{lv}</em> /* 第十一轮 r02-6、r40-9：小红点、✕ 看不懂也看不清，直接写字 */ : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? `dot is-yi${c.soft ? ' is-soft' : ''}` : 'dot'} />}
+        {listView && lv ? <em className="alm-row-lv" data-lv={jie || noHr ? '平' : lv}>{jie ? '节令' : noHr ? '没吉时' : lv}</em> : marking && lv && c.inMonth ? noHr ? <em className="seal is-nohr" data-lv="平" aria-hidden="true">没吉时</em> /* 第十轮 p16-3、p06-7：平但白天没有能用的时辰，单独记号，不空着像凶日 */ : ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">{lv}</em> /* 第十一轮 r02-6、r40-9：小红点、✕ 看不懂也看不清，直接写字 */ : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? `dot is-yi${c.soft ? ' is-soft' : ''}` : 'dot'} />}
         {/* 设计复审 g1-A4：免费选了事，月历上一个记号都没有，预告里说的那天也找不到——给预告里的那天盖同样的印 */}
         {stamp && <em className="seal" data-lv={stamp.tier} aria-hidden="true">{stamp.tier}</em>}
       </button>
@@ -2779,7 +2779,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             ) : marking ? (
               <>
                 {/* 设计复审 g1-A4：免费选了事，月历不画黄道、百事忌的点，图例也不写 */}
-                {stamped > 0 && !plain && <span><em className="seal-key" data-lv={teaserData?.best?.tier ?? '次吉'}>{teaserData?.best?.tier ?? '次吉'}</em>{tidy(allMarked && cardOn ? (teaserData?.best?.tier === '平' ? '能办的都标着' : '好日子都标着') : stamped > 1 ? `本月先标 ${stamped} 天，别的点开看` : '本月先标 1 天，别的点开看' /* 上面列的有下个月的，不说「上面这几天」（r12j-7） */)}</span>}
+                {stamped > 0 && !plain && <span>{['上吉', '次吉', '平', '凶', '大凶'].filter((x) => stampTiers.has(x) && (x !== '平' || stampTiers.size === 1)).map((x) => <em key={x} className={`seal-key${x === '上吉' ? ' is-top' : ''}`} data-lv={x}>{x}</em>)}{tidy(allMarked && cardOn ? (teaserData?.best?.tier === '平' ? '能办的都标着' : '好日子都标着') : stamped > 1 ? `本月先标 ${stamped} 天，别的点开看` : '本月先标 1 天，别的点开看' /* 上面列的有下个月的，不说「上面这几天」（r12j-7） */)}</span>}
+                {stamped > 0 && !plain && stampTiers.size > 1 && stampTiers.has('平') && <span><em className="seal-key" data-lv="平">平</em>也能办</span>}
                 <span><i className="sq-today" />今天</span>
               </>
             ) : (

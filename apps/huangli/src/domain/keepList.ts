@@ -25,7 +25,7 @@ const obj = (v: unknown, keys: readonly string[], n = 60, sub: Record<string, re
     Object.hasOwn(sub, k) ? (Array.isArray(x) ? x.length <= 8 && x.every((y) => obj(y, sub[k], n)) : obj(x, sub[k], n))
       : keys.includes(k) && (x === null || text(x, n) || typeof x === 'boolean' || (typeof x === 'number' && Number.isFinite(x))));
 
-/** 「我家」里存到账号的单项。拿手机的是谁（self）各手机不同；家有孕妇（pregnant）属健康信息：两样只留在本机。 */
+/** 「我家」里存到账号的单项。拿手机的是谁（self）各手机不同；家有孕妇（pregnant）属健康信息；称呼格里写的求助话（said）：三样只留在本机。 */
 export const JIA_FIELDS = ['birth', 'time', 'tz', 'nvBirth', 'nvTime', 'nvTz', 'bd', 'nvBd', 'single', 'engaged', 'nanName', 'nvName', 'lead', 'sex', 'shan', 'noHouse', 'noWengGu', 'noFumu', 'where'] as const;
 export const JIA_LISTS = ['kids', 'elders', 'places', 'partners'] as const;
 

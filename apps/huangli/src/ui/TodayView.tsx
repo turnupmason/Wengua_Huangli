@@ -954,7 +954,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
     const later = g.after && !farHour(g.after) && isDayHour(g.after.zhi) ? `${jieAfterLabel(g.after)}能用` : '';
     if (everyDrive(drive)) return avoidRow(goodHours(z.hours, offZhi).v, isToday ? clock.h : undefined); // 天天说跑长途避开几点的：和首句、提醒同一句（r03h-1）
     const avoid = farRowSay(g.v);
-    if (noFar) return `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (later ? `非走不可的，${later}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐 */ : `非走不可的，${avoid}`}`;
+    if (noFar) return `${isToday ? '今天' : '这天'}不宜出远门（出差、旅行、回老家${wgSay}）；平常出门照常。${preJie.length ? (later ? `非走不可的，${later}。` : '') /* fix16 A12b（k21）：交节前的时辰不推荐 */ : `非走不可的，${avoid}${g.v ? '盘上的好坏说的是平常办事，和走远路分开看。' : ''}`}`;
     if (far?.none) return `${/凶/.test(far.tier) ? '' : `${roadSay(g.v)}。` /* 首屏说的是照常走，盘下不另说一套（r03g-4）；盘上贴着「长途避」的照样说避开（32j-1） */}${wgSay ? `${wgSay.slice(1)}。` : ''}`; // fix15 T7（n2）
     return `${pingSay}${wgSay ? `${wgSay.slice(1)}。` : ''}${avoid.replace(/。$/, '；平常出门不用避。') /* 「现在」那格写着可出门，这里也说到 */}`;
   };

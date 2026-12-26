@@ -15,7 +15,8 @@ import { isSecret } from '../domain/secret';
 import { chongFamily, partnersHit, expecting, familyGz, manyueDay, fanTaisui, jiaNames, jiaReady, meBirth, needsHouse, newHomeOf, noBabyYet, setWho, taisuiLight, useJia, zhuFor, type Jia } from '../services/jia';
 import { pregOff, taishenOff, taishenWarn, youshenPreg } from '../domain/taishen';
 import { noShousi, noZang } from '../domain/booksSay';
-import { BIZ_EV, ELSE_FOLD, elseSay, folkElse, folkGo, goAnyway, NIANG } from '../domain/calendarShare';
+import { BIZ_EV, ELSE_FOLD, elseSay, folkElse, folkGo, goAnyway, NIANG, noFlat } from '../domain/calendarShare';
+import { bigAvoid } from '../domain/familyDays';
 import { westOf } from '../domain/todayShare';
 import { roadHour } from '../domain/eventSay';
 import { tierWord, sanniangSay, zhuKey, zhuPlain } from '../domain/almanacShared';
@@ -567,7 +568,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
                       <><b className="leaf-jieling">{tidy(`${event === 'kaiye' ? '老店年后开门，' : `这天是${jl}，`}${folkGo(event, jl)}${goHour ?? ''}。`)}</b><small>{tidyUser(`${folkElse(event, tier ?? '')}。${why ? `${sayPage(why)}。` : ''}`)}</small></>
                     ) : go ? (
                       // D-0037 Q7 B、D-0039：考试、看病、已买票的出行，第一句只说照常去（会员接钟点），等级第二行灰字
-                      <><b className="leaf-jieling">{tidy(`${goAnyway(event, tier, goName)}${goHour ?? (freeNone && event === 'chuxing' && tier === '平' ? (road === undefined ? '' : `，${roadHour(road)}`) /* N18-K、32j-1 */ : '')}。`)}</b>{((t) => t && (ELSE_FOLD.has(event) ? <ElseFold say={t} event={event as EventId} /> : <small>{tidy(t)}</small>))([goWhy, elseSay(tier, event, goName), !jd && !NIANG.test(goName ?? '') && freeWhy].flatMap((x) => (x ? [`${x}。`] : [])).join(''))}</>
+                      <><b className="leaf-jieling">{tidy(`${noFlat(goAnyway(event, tier, goName), bigAvoid(date))}${goHour ?? (freeNone && event === 'chuxing' && tier === '平' ? (road === undefined ? '' : `，${roadHour(road)}`) /* N18-K、32j-1 */ : '')}。`)}</b>{((t) => t && (ELSE_FOLD.has(event) ? <ElseFold say={t} event={event as EventId} /> : <small>{tidy(t)}</small>))([goWhy, elseSay(tier, event, goName), !jd && !NIANG.test(goName ?? '') && freeWhy].flatMap((x) => (x ? [`${x}。`] : [])).join(''))}</>
                     ) : (
                       <>对「{ev}」<Nw>来说：</Nw>{tierLabel}{tailUser(([/* 走查 2026-12-20：句尾不剩「好。」两个字 */ '，', jd ? verdictOf(jd, evName ? undefined : event, road) /* 领证去登记处，不说接亲的钟点 */ : freeNone && tier === '平' ? noHourSay(evName ? '' : event, road) : goodSay(tier, evName ? '' : freeOnly ?? '', event), !good && !jd && freeWhy ? `。${freeWhy}` : '', why ? `。${sayPage(why)}` /* 第九轮 K1：称呼同页；2026-12-21：理由另成一句，不用「——」接 */ : '', good && member && famOther.length && !FOR_WHO.has(event) /* fix15 T19（n1）：考试、理发这类只看去办的人，不提冲到家里谁（冲煞一栏照列） */ ? `；${chongSayEv(famOther, f.chong, day, famOther.map((h) => h.name), event, zhuFor(jia)?.who)}` : '', '。'] as string[]).join(''))}</>
                     )}

@@ -6,7 +6,7 @@
  */
 import { toJian } from './fanti';
 import { PLACE } from './ownName';
-import { doubt, ownFuneral } from './qiuzhu';
+import { commonAsk, doubt, ownFuneral } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 
 const NUM = '[一二两三四五六七八九十]';
@@ -67,4 +67,4 @@ const chat = (text: string): boolean => {
   return t.length < 21 && CHAT.test(t) && !EITHER.test(s) && !TURN.test(t) && !doubt(s) && helpScore(t) < -0.6;
 };
 /** 小六壬：问一样东西、一件事成不成。 */
-export const askFrame = (text: string): boolean => fits(text, O | R, T | A | L | W) || chat(text);
+export const askFrame = (text: string): boolean => commonAsk(text) || fits(text, O | R, T | A | L | W) || chat(text);

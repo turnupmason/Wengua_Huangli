@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { DayKind, FamilyDay } from '../domain/familyDays';
+import { nameHelp, noteKind } from '../domain/qiuzhu';
 import { shareBase } from '../domain/shareBase';
 import { gzOfYear, loadStore, yearGz } from './jia';
 
@@ -33,7 +34,12 @@ const goodMd = (k: DayKind, m: number, d: number, solar?: boolean) => Number.isI
 /** 生日、忌日一定要写是谁的；周年可以不写。 */
 const goodName = (k: DayKind, name: string) => !!name || !(lunarKind(k) || k === 'other');
 
-export function readFamily(): FamilyDay[] {
+/** 名字像在求助的、给自己记忌日的：不倒数、不提醒、不发给家人（mang5b、mang5c）。 */
+export const hushed = (k: DayKind, name: string): boolean => !!name.trim() && (k === 'other' ? !!noteKind(name) : !!nameHelp(name) || (k === 'ji' && /^(?:我|俺|咱)?(?:自己|本人)?$/.test(name.trim())));
+/** 页面、提醒、日历都只看这份；以前存下的像求助的在 quietFamily 里，只列一行，不删。 */
+export const readFamily = (): FamilyDay[] => readAll().filter((x) => !hushed(x.kind, x.name));
+export const quietFamily = (): FamilyDay[] => readAll().filter((x) => hushed(x.kind, x.name));
+function readAll(): FamilyDay[] {
   try {
     const x: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
     return (Array.isArray(x) ? x : []).flatMap((v): FamilyDay[] => {
@@ -52,7 +58,7 @@ function save(list: FamilyDay[]): boolean {
 const same = (a: Omit<FamilyDay, 'id'>, b: Omit<FamilyDay, 'id'>) => a.kind === b.kind && a.name === b.name && a.m === b.m && a.d === b.d && !a.solar === !b.solar;
 /** 记下几个；已经有的不重复记（原来没有年份、这次有的补上年份）。存不了（无痕、满了）返回 false。 */
 export function addFamily(xs: Omit<FamilyDay, 'id'>[]): boolean {
-  const list = readFamily();
+  const list = readAll();
   xs.forEach((x, i) => {
     const old = list.find((v) => same(v, x));
     if (!old) list.push({ ...x, id: `${Date.now().toString(36)}${list.length + i}` });
@@ -67,9 +73,9 @@ export function addFamily(xs: Omit<FamilyDay, 'id'>[]): boolean {
 export const zuoqiDay = (): string | undefined => { try { const d: unknown = JSON.parse(localStorage.getItem('huangli.zuoqi') ?? 'null'); return typeof d === 'string' && ISO.test(d) ? d : undefined; } catch { return undefined; } };
 /** 那天在过世一年以内（忌日记了哪天走的，或排过做七）：过年不叫人贴春联、拜年、派红包（N26f-2、N26g-2、D-0047 第 92 条）。除夕到十五，首句、节俗、提醒、小组件、过年安排、放进日历的都只问这一处。days 给 100：一百天以内，不劝请客、理发、买新衣、聚会，不催过年要办的（D-0047 第 155 条）。 */
 export const mournYear = (d: string, days = 366): boolean => [zuoqiDay(), ...readFamily().map((x) => (x.kind === 'ji' ? x.from : undefined))].some((from) => !!from && from <= d && Date.parse(d) - Date.parse(from) < days * 864e5);
-export const dropFamily = (id: string): boolean => save(readFamily().filter((x) => x.id !== id));
+export const dropFamily = (id: string): boolean => save(readAll().filter((x) => x.id !== id));
 /** 换掉一个（生日改过公历、改过农历）。 */
-export const putFamily = (x: FamilyDay): boolean => save(readFamily().map((v) => (v.id === x.id ? x : v)));
+export const putFamily = (x: FamilyDay): boolean => save(readAll().map((v) => (v.id === x.id ? x : v)));
 export function useFamily(): FamilyDay[] {
   const [, tick] = useState(0);
   useEffect(() => {

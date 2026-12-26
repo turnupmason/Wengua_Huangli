@@ -1,6 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { doubt } from './qiuzhu';
+import { commonAsk, doubt, patient } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 
 /**
@@ -35,6 +35,7 @@ const KINDS: [AskKind, RegExp][] = [
 ];
 export function askKindOf(q: string): AskKind {
   const t = toJian(q).replace(/\s+|(?:[起下醒看]|[本原将未])来/g, '');
+  if (patient(q)) return 'bad'; // 病什么时候好、手术顺不顺：答「不用太担心、说不准」那一类，不说快慢催人（mang5c）
   if (WHERE.test(t)) return 'wait';
   if (FIND.test(t) && !/会不会丢/.test(t)) return 'find';
   if (DAY.test(t)) return 'day';
@@ -49,6 +50,7 @@ export function askKindOf(q: string): AskKind {
   // 提到几类的，按最早出现的字算
   const hit = KINDS.map(([k, re]) => ({ k, at: re.exec(t)?.index ?? -1 })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at)[0];
   if (ACT.test(t) && hit?.k !== 'trip') return 'do';
+  if (((!hit && !RESULT.test(t)) || WHICH.test(t)) && commonAsk(q)) return /倒霉|不顺|背运|点儿?背|没[财桃]|出轨|劈腿|变心|骗|有人|别人|新欢|后悔/.test(t) ? 'bad' : 'love';
   if (WHICH.test(t)) return 'which';
   return hit?.k ?? (RESULT.test(t) || /顺不顺|有戏|有没有(?:机会|可能|希望)|行得通/.test(t) ? 'ok' : 'other');
 }
