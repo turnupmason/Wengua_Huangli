@@ -8,7 +8,7 @@ import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TER
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { looksMember } from '../../services/entitlement';
 import { deviceTimeZone } from '../../services/deviceZone';
-import { fetchDianjiDoc,   searchDianji } from '../../services/knowledge';
+import { fetchDianjiDoc, fetchDianjiHead,   searchDianji } from '../../services/knowledge';
 import { AlmanacLock, useRemote } from '../shell';
 import { Markdown,  readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents } from '../../domain/eventSearch';
@@ -42,6 +42,11 @@ function Crumbs({ field, book }: { field?: string; book?: DianjiBook }) {
 
 /** 地址里只给了词、没给行的（节气节日的原话，jieQuotes.ts）：照词的先后，停在头一处写着它的那一行，篇里增减几行也不会落错。 */
 export const lineOf = (text: string, terms: string[]): number | null => { const L = text.split('\n'); return terms.map((t) => L.findIndex((s) => s.includes(t)) + 1).find(Boolean) ?? null; };
+/** 要会员的篇目：先露开头几行，越往下越淡，下面接着是开通。 */
+function Peek({ path }: { path: string }) {
+  const { data } = useRemote(`head:${path}`, () => fetchDianjiHead(path));
+  return data?.path === path && data.text ? <div className="dj-peek">{data.text.split('\n').map((t, i) => <p key={i}>{tidyBook(t.replace(/[*`]/g, ''))}</p>)}</div> : null;
+}
 function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?: ReactNode; cite: (head: string) => string; back?: string; path: string; ctx: Ctx; terms: string[]; line: number | null; section: string | null }) {
   const from = useCameFrom(ctx.from);
   const trial = isTrialDoc(ctx.index, path);
@@ -60,11 +65,13 @@ function Reader({ cite, path, ctx, terms, line, section, back, under }: { under?
       return b ? docHref(b.id, p) : null;
     },
   };
-  return (
+  const locked = !open && dianjiAccess('fulltext', ctx.ent) === 'locked';
+  return (<>
+    {locked && <Peek path={path} />}
     <Gate feature="fulltext" ctx={ctx} title="全文" trial={trial} lock={TRIAL_LOCK}>
       {error ? <Failed error={error} retry={retry} /> : !data || data.path !== path || under === 'wait' /* 要放的那句先到，免得跳到了那一节又被顶上去 */ ? <p className="alm-state dj-wait">正在取全文…</p> : <Markdown cite={cite} back={back} from={from} src={data.text.replace(/^(\s*)#{1,6} +([^\n]+)/, (m, sp: string, t: string) => (t.trim() === title ? sp : m))} path={path} links={links} terms={terms} line={line ?? (section ? inSection(data.text, section, terms) : lineOf(data.text, terms))} section={section} under={under} toc gz={bookOf(ctx.index, path)?.field === 'zeri'} />}
     </Gate>
-  );
+  </>);
 }
 
 /** 复制一段时带的出处（第十一轮 r26-10）：白话讲解说明是整理的，不当成原书字句。 */
@@ -132,7 +139,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <small>{tidy(fieldOf(b.field)?.label)}</small>
         </H1>
         {/* p26-1：有没有原文，头一眼就说 */}
-        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? whiteOnly(b))}</p>
+        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? whiteOnly(b))}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}</p>
         {/* 设计复审 g4-14：「仅作文化参考」页脚已说，书页标题下不再重复；医时类的「不作医疗建议」照留 */}
         {fieldOf(b.field)?.health && <p className="dj-prov"><span className="dj-warn">{HEALTH_LINE}</span></p>}
       </header>
@@ -147,7 +154,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           {b.edition && <><dt>版本</dt><dd>{tidy(b.edition)}</dd></>}
         </dl>
         {/* 第四轮 J-04：吉日表全是干支，告诉读者今天是什么日子、到哪里看每天的干支 */}
-        {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}{tidy(`书里的吉日多用干支写，今天是${dayGz(localDate())}日；点表里的干支，就跳到下一个这样的日子看黄历。`)}</p>}
+        {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}{tidy(`书里的吉日多用干支写，今天是${dayGz(localDate())}日；表里带框、带虚线的干支点得开，看下一个这天的黄历。`)}</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
             {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
@@ -307,6 +314,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   }
   // 每篇里先列正文句子，表格摘要排在后面
   for (const g of groups.values()) g.sort((a, b) => Number(!!a.table) - Number(!!b.table));
+  // 同一本书的几篇并成一张卡（2026-12-25 视觉总监 31）：次序照头一处，篇名写在各篇头一条上面
+  const books = new Map<string, NonNullable<ReturnType<typeof groups.get>>>();
+  for (const g of groups.values()) books.set(g[0].book, [...(books.get(g[0].book) ?? []), ...g]);
   const hints = searchHints(q);
   const own = searchNotes(q), sos = q ? helpInBook(q) : null /* 求助的话：不叫人挑日子、不指去解梦 */, notes = sos ? [] : own.length ? own : [commonAsk(q, new Date(), true)?.say].filter((x) => x !== undefined); // 外行问的（闰月、冲属相、寡年），和选日子答同一句
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
@@ -323,11 +333,11 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const pager = ready && (o > 0 || o + ready.hits.length < ready.total) && (
     <nav className="dj-pager" aria-label={`翻页，第 ${Math.floor(o / SEARCH_PAGE) + 1} 页，共 ${pages} 页`}>
       {o > 0 ? <a href={searchHref({ q, f: ff, b: fb, o: Math.max(0, o - SEARCH_PAGE) })}>‹ 上一页</a> : <span />}
+      {/* 第十轮 p26-9：「下一页 第 2 页」看着像已经在第 2 页；页码放在两颗按钮中间，一行（2026-12-25 视觉总监 31） */}
+      <p className="dj-page-no">第 {Math.floor(o / SEARCH_PAGE) + 1} 页，共 {pages} 页</p>
       {o + ready.hits.length < ready.total ? (
         <a className="is-next" href={searchHref({ q, f: ff, b: fb, o: o + SEARCH_PAGE })}>下一页 ›</a>
       ) : <span />}
-      {/* 第十轮 p26-9：「下一页 第 2 页」看着像已经在第 2 页 */}
-      <p className="dj-page-no">现在第 {Math.floor(o / SEARCH_PAGE) + 1} 页，共 {pages} 页</p>
     </nav>
   );
   return (
@@ -430,17 +440,18 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                 </label>
               </div>
             )}
-            {[...groups].map(([path, hits]) => {
-              const b = bookOf(ctx.index, path);
+            {[...books].map(([name, hits]) => {
+              const b = bookOf(ctx.index, hits[0].path);
               return (
-                <section key={path} className="pro-card dj-hits">
-                  <h3 aria-level={2}>{squeeze(hits[0].book) /* 打头的书名号顶到左边线 */}<small>{tidy(hits[0].title)}</small></h3>
+                <section key={name} className="pro-card dj-hits">
+                  <h3 aria-level={2}>{squeeze(name) /* 打头的书名号顶到左边线 */}</h3>
                   <ul>
                     {hits.map((h, k) => (
-                      <li key={h.line}>
-                        <a href={docHref(b?.id ?? '', path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
+                      <li key={h.path + h.line}>
+                        {h.path !== hits[k - 1]?.path && <p className="dj-hit-doc">{tidy(h.title)}</p>}
+                        <a href={docHref(b?.id ?? '', h.path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
-                          {h.heading && h.heading !== hits[k - 1]?.heading && h.heading !== h.text && <small>{tidyBook(headShow(h.heading))}</small>}
+                          {h.heading && !(h.heading === hits[k - 1]?.heading && h.path === hits[k - 1]?.path) && h.heading !== h.text && <small>{tidyBook(headShow(h.heading))}</small>}
                           {h.rows > 1 ? (
                             <span className="dj-hit-table">{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}</span>
                           ) : (

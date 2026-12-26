@@ -69,9 +69,7 @@
 /* ===== 推算表单：一列、框一样高、选了以后不跳（2026-12-16） ===== */
 .app .dj-tool .pro-form { grid-template-columns: minmax(0, 1fr); }
 .app .dj-tool .pro-form label { align-content: start; }
-.app .dj-tool .pro-form .zh-in-bad { color: var(--xiong); }
 .app .dj-tool .pro-form .dj-field:has(> .dj-field-err) .alm-jia-eight button { border-color: var(--xiong); } /* 没选朝向：八颗按钮和别的格一样标红 */
-.app .dj-tool .alm-jia-eight button.none[aria-pressed='true'] { background: var(--leaf); color: var(--mo); border-color: var(--zhu); } /* 默认就选着的一整条，涂满会像主按钮 */
 .dj-tool label > span:not([class]) { line-height: 1.4; } /* 栏名过 tidy() 后包的那一层：窄屏折成两行时行距写明（原来是 normal，算出来也是 1.4） */
 .app .dj-tool .pro-form :is(input:not([type='checkbox']):not([type='radio']), select) { height: 48px; min-height: 48px; box-sizing: border-box; }
 .app .dj-tool .pro-form .alm-zhdate { min-height: 1.6em; }
@@ -183,12 +181,11 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 说明卡层级倒了：折叠标题比下面的小标题还小——标题用正文大小，小标题降一级 */
 .dj-tintro-more > summary { font-size: var(--fs-md); }
 .app .dj-tintro h2.dj-tintro-h { font: 600 var(--fs-md)/1.4 var(--sn); } /* f30：收起的「怎么用」里的小标题是组标签这一档（15 黑 600），原来 14 宋不在规矩里 */
-/* 结论卡左边色条加在 14px 圆角上弯成月牙：改成卡内一道直的色条，上下离开圆角 */
-.dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); --ans-bar: var(--rule-2); /* 第十一轮 r18-9：不分好坏的结果用中性色，褐条只留给要留意的 */ }
+/* 结论卡左边色条：用底色画，两头跟着圆角裁，不弯成月牙；不分好坏的结果没有这一条 */
+.dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); background: linear-gradient(var(--ans-bar, transparent), var(--ans-bar, transparent)) 0 0 / 4px 100% no-repeat border-box var(--card); }
 .dj-ans.is-ping { --ans-bar: var(--jin); }
 .dj-ans.is-ji { border-inline-start-color: var(--rule-2); --ans-bar: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--rule-2); --ans-bar: var(--xiong); }
-.dj-ans::before { content: ''; position: absolute; inset-block: 16px; inset-inline-start: -1px; width: 4px; border-radius: 0 4px 4px 0; background: var(--ans-bar); }
 /* 结论表左栏原来按各页最长标签定宽（60–120px 不等），换个工具值列就左右跳：各页一样宽；手机上标签在上、值在下 */
 @supports (grid-template-columns: subgrid) { .dj-ans-rows { grid-template-columns: 6em minmax(0, 1fr); } }
 @media (max-width: 480px) {
@@ -217,7 +214,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-more2 > summary { min-height: 52px; padding-block: 14px; } /* 折成两行的上下也留 14px，不贴线（r26h） */
 .dj-more2 { margin-top: 18px; }
 .dj-tt:has(> li.is-on) > li { padding-inline: 14px; } /* 第十轮复测 p25-9：左边的杠压住「吉」标签 */
-.dj-tt > li.is-on { border-radius: 10px; /* 第十轮 p25-9：不往两边多出一截，和别的行同宽 */ background: var(--leaf); box-shadow: inset 3px 0 0 var(--mo); }
+.dj-tt > li.is-on { border-radius: 10px; /* 第十轮 p25-9：不往两边多出一截，和别的行同宽 */ background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--leaf); }
 /* 方位九宫格在电脑上每格 240px 宽、字只占左上角：整图限宽，格子接近方形 */
 @media (min-width: 681px) { .dj-plan9 .dj-plan9-grid { max-width: 36rem; } }
 /* 设计复审 g4：结论表里「要留意」「没有完全补上」这类提醒用琥珀色（不用凶红） */
@@ -270,7 +267,6 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .xl-asks li small { display: block; font-size: var(--fs-sm); color: var(--mo-2); }
 .app .xl-asks li > span { display: flex; gap: 6px; }
 .app .xl-asks button { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo-2); font: var(--fs-md) var(--sn); }
-.app .xl-asks button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); }
 /* 第十轮 p22-7：先问在哪一边，答一句 */
 .dj-ask-a { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; font: var(--fs-lg)/1.6 var(--sn); color: var(--mo); }
 .dj-ask-a > .dj-t2 { flex: none; }
@@ -331,5 +327,5 @@ html[data-fs='3'] .app .dj-tool .dj-save .dj-share:has(> button:nth-child(3)):no
 .app .dj-tool .sd-pick button { padding: 0 4px; white-space: nowrap; }
 html[data-fs='3'] .app .dj-tool .sd-pick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); }
 html[data-fs='3'] .app .dj-tool .sd-pick.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 「这一天／农历月／找神佛」都是三个字，超大字 320 宽也排得下：照常三格等分，不落成 2＋1 */
-html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .sd-pick button[aria-pressed='true']::before { content: none; }
+html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .sd-pick button[aria-pressed='true']::before { content: none !important; }
 @media (max-width: 360px) { .app .dj-tool .sd-pick button { padding-inline: 2px; } }

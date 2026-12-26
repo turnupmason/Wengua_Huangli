@@ -3,7 +3,7 @@
 .app .pick-mine.pick-also { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; }
 .app .pick-also-go { position: relative; display: block; width: 100%; min-height: 44px; padding: 12px 28px 12px 0; border: 0; background: none; color: var(--mo); font: var(--fs-md)/1.6 var(--sn); text-align: left; cursor: pointer; }
 .app .pick-also-go b { display: block; font: 600 var(--fs-md)/1.3 var(--sn); }
-.app .pick-also-go small { display: block; margin-top: 2px; color: var(--mo-2); font-size: var(--fs-sm); text-wrap: balance; }
+.app .pick-also-go small { display: block; margin-top: 2px; color: var(--mo-2); font-size: var(--fs-sm); }
 .app .pick-also-go::after { content: '›'; content: '›' / ''; position: absolute; right: 4px; top: 50%; translate: 0 -50%; color: var(--mo-3); transition: transform .15s; }
 .app .pick-also-go[aria-expanded='true']::after { transform: rotate(90deg); }
 .app .pick-also-go[aria-expanded='true'] ~ :last-child { margin-bottom: 14px; }

@@ -53,7 +53,7 @@
 }
 @media (hover: hover) { .alm-groups button:hover { border-color: var(--zhu); color: var(--zhu); } }
 /* 选中态全站统一：浅底、主色描边、加粗（AI 用户 n4：原有红描边、黑底白字、红底白字三种） */
-.app :is(.alm-events button.on, .alm-groups button[aria-pressed='true'], .app-tabs a[aria-current='page'], .alm-jia-cal button[aria-pressed='true'], .alm-jia-eight button[aria-pressed='true'], .alm-jia-who button[aria-pressed='true'], .alm-place-pick button[aria-pressed='true']) {
+.app :is(.alm-groups button[aria-pressed='true'], .app-tabs a[aria-current='page']) {
   background: var(--zhu-soft); border-color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); color: var(--mo); font-weight: 600;
 }
 .alm-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--rule); }
@@ -449,7 +449,6 @@
 .alm-calnote b.is-zero { color: var(--mo-2); }
 /* 全年视图：「只看周末」用胶囊按钮（F-07） */
 .alm-year-wk button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo-2); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
-.alm-year-wk button[aria-pressed='true'] { border-color: var(--ji); background: var(--ji-bg); color: var(--ji); }
 .alm-year-wk small { color: var(--mo-3); font-size: var(--fs-sm); }
 /* 杨公忌红字：比 .alm-list .t b 更具体，不被盖掉（F-22） */
 .alm-list .t small b.is-ygj { display: inline; color: var(--xiong); font: 600 var(--fs-md)/1.6 var(--sn); }

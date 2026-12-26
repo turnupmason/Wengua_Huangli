@@ -16,9 +16,9 @@
   --fs-xs: 0.8125rem; --fs-sm: 0.875rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
   /* 吉凶四色（第三轮 L-06）：吉绿、平绿描边、留意琥珀、凶红 */
   --amber: #805713; --amber-bg: rgba(122, 90, 34, 0.1);
-  --hd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
-  --bd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
-  --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --hd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', 'WG Zaozi', serif;
+  --bd: 'Wengua UI Serif', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'WG Zaozi', serif;
+  --sn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', 'WG Zaozi', sans-serif;
 }
 @media screen and (prefers-color-scheme: dark) {
   .app, .app .alm-page {
@@ -30,15 +30,15 @@
 }
 /* 弱网避免三个常用字文件与日签争抢带宽。保留原先的宋体回退顺序和繁体字形。 */
 :where(html[data-local-fonts]) .app, :where(html[data-local-fonts]) .app .alm-page {
-  --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
-  --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', serif;
+  --hd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', 'WG Zaozi', serif;
+  --bd: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'WG Zaozi', serif;
 }
 html[data-local-fonts] .app .app-brand .nm-dot { font-family: var(--hd); }
 /* 繁体用繁体字形的字体（第三轮 K-05） */
 .app:lang(zh-Hant), .app:lang(zh-Hant) .alm-page {
-  --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'WG Fan', 'Noto Serif SC', 'WG Fan Book', 'MingLiU', 'SimSun', serif; /* iPhone、安卓没有自带的繁体宋体，靠 serif-fan.css；不用 PMingLiU：它的标点只有半格宽，再收半个字就伸出边线 */
+  --hd: 'Noto Serif TC', 'Songti TC', 'Source Han Serif TC', 'WG Fan', 'Noto Serif SC', 'WG Fan Book', 'MingLiU', 'SimSun', 'WG Zaozi', serif; /* iPhone、安卓没有自带的繁体宋体，靠 serif-fan.css；不用 PMingLiU：它的标点只有半格宽，再收半个字就伸出边线 */
   --bd: var(--hd);
-  --sn: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+  --sn: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'PingFang HK', 'Noto Sans TC', 'Segoe UI', 'Microsoft JhengHei', 'WG Zaozi', sans-serif;
 }
 /* 别处（顶栏登录、撕页页眉、今日页按钮）用 var(--zhu) 作实底配白字：在这些元素里 --zhu 取实底色，深色模式白字才够清楚 */
 .app :is(.app-acct:not(.is-in), .acct-primary, .acct-plan-tag, .today-hero button:not(.more), .leaf-top, .leaf-fest:not(.is-jq)) { --zhu: var(--zhu-bg); }
@@ -460,9 +460,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
 /* L-36：「日历标假日」胶囊 */
 .alm-hol-btns { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
 .alm-hol-btns button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo-2); font: var(--fs-sm) var(--sn); cursor: pointer; }
-.app .alm-hol-btns button[aria-pressed='true'] { background: var(--zhu-soft); border-color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); color: var(--mo); font-weight: 600; }
-/* L-43：「为谁办」等选中项加「✓」，弱视也看得出 */
-.alm-place-pick button[aria-pressed='true']::before, .alm-hol-btns button[aria-pressed='true']::before { content: '✓ '; }
 /* L-23：候选列表里的等级小框字大一点 */
 .alm-list .seal { font-size: var(--fs-md); padding: 1px 8px; }
 /* H-29：选日子详情里的胎神提醒 */
@@ -753,7 +750,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 }
 @media (max-width: 359px) { html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .today-jump:not(:has(.today-back)) { display: none; } }
 /* 第六轮回归 O-02：海外选办事地 */
-.app .zl-local .zl-where { display: block; min-height: 44px; margin: 4px 0 0; padding: 0; text-align: left; text-wrap: balance; border: 0; background: none; color: var(--zhu); font: var(--fs-sm)/1.5 var(--sn); cursor: pointer; }
+.app .zl-local .zl-where { display: block; min-height: 44px; margin: 4px 0 0; padding: 0; text-align: left; border: 0; background: none; color: var(--zhu); font: var(--fs-sm)/1.5 var(--sn); cursor: pointer; }
 
 /* ---------------------------------------------------------------- 第六轮回归后（zw2） */
 /* R-07：马来西亚只在部分州放的假日，「休」画虚框（图例同）；格子里的假日短名不出格 */
@@ -858,7 +855,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 .app .app-brand .nm-dot::before { content: ''; position: absolute; left: 50%; top: 50%; width: .26em; height: .26em; margin: -.13em 0 0 -.13em; border-radius: 50%; background: currentColor; }
 /* U2（v3-U1、v4-U2、v6-U1、n4-U1）：「日历标假日」特大、超大字下一屏只露两三颗、看不出后面还有：改成折行全露出（在日历下面，不占首屏）；标准、大字仍一行横滑，右边渐隐加宽 */
 @media (max-width: 680px) {
-  .app .alm-hol-btns { -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
+  .app .alm-hol-btns { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 24px)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 24px)), transparent); }
   html:is([data-fs='2'], [data-fs='3']) body .app .alm-hol-btns { flex-wrap: wrap; overflow: visible; max-width: 100%; margin: 0; padding: 2px 0; -webkit-mask-image: none; mask-image: none; }
 }
 /* U2 根因（y1-A4、z12-U1、ios17-10、ios17pm-4、ios17pm-8、ios17 couple 2/6）：redesign.css 给按钮、折叠标题整体设了 word-break: keep-all（短词不拆），

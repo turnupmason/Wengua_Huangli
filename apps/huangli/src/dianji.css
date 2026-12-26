@@ -50,12 +50,10 @@ s a:active { background: var(--rule); }
 /* 合婚、论日等的「吉／半吉／凶」也照等级色：吉＝浅绿底，半吉＝绿框，凶＝红框，参考＝灰（半吉原来是赭） */
 /* ---------- 典籍首页 ---------- */
 /* 门类横排可以左右滑：右边淡出，看得出后面还有 */
-.app .dj-jump { scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; scroll-padding-inline: 16px; } /* 吸附位置让出左右 16px 边距：否则一加载就把第一颗吸到屏幕边上 */
+.app .dj-jump { scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 32px)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 32px)), transparent); padding-right: 32px; scroll-padding-inline: 16px; } /* 吸附位置让出左右 16px 边距：否则一加载就把第一颗吸到屏幕边上 */
 .app .dj-jump::-webkit-scrollbar { display: none; }
 .app .dj-jump button { scroll-snap-align: start; border-radius: 10px; color: var(--mo); }
-/* 选中的筛选一律墨底（和选日子的分组一样） */
 .app .dj-guide-tabs button { min-height: 44px; padding: 0 12px; background: transparent; }
-.app .dj-guide-tabs button[aria-pressed='true'] { background: var(--zhu-bg); color: var(--on-zhu); border-color: var(--zhu-bg); box-shadow: none; }
 .app .dj-intro { row-gap: 10px; }
 .app .dj-intro dt { color: var(--mo-3); font-size: var(--fs-sm); }
 @media (max-width: 520px) {
@@ -166,7 +164,6 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-guides h3 .nobr { display: inline-block; max-width: 100%; white-space: normal; } /* 整段换行，只有一段比一行还长时才在段内折（不再拆成「按要／办的事」） */
 .dj-guide-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .dj-guide-tabs button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
-.dj-guide-tabs button[aria-pressed='true'] { border-color: var(--zhu); color: var(--zhu); font-weight: 600; background: var(--leaf); }
 /* 导读一次只摊开一件事；原先 ≥760 改两栏、隐藏分页钮，但被后面的 display:flex 盖掉，按钮拉成竖椭圆（第三轮 J-07） */
 .dj-guide:not(.is-on), .dj-guide > b { display: none; }
 @media (max-width: 759px) {
@@ -195,7 +192,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 .dj-summary p { margin: 0; font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 .dj-related { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 !important; }
-.dj-related a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--zhu); color: var(--zhu); text-decoration: none; font: var(--fs-md) var(--sn); }
+.app .dj-page .dj-related a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); text-decoration: none; font: var(--fs-md) var(--sn); }
 
 /* 书的目录：篇目与第一篇的章节合在一个折叠框里 */
 .dj-files > summary { display: flex; align-items: baseline; gap: 10px; min-height: 44px; line-height: 44px; cursor: pointer; font: 600 var(--fs-lg) var(--hd); color: var(--mo); }
@@ -217,6 +214,8 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 
 /* 篇末「上一篇／下一篇」，检索结果翻页 */
 .dj-pager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 20px; }
+.dj-pager:has(> .dj-page-no) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.dj-pager:has(> .dj-page-no) a { min-height: 44px; box-sizing: border-box; align-content: center; padding-inline: 8px; text-align: center; }
 .dj-pager a { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; font: var(--fs-md)/1.5 var(--sn); overflow-wrap: anywhere; }
 @media (hover: hover) { .dj-pager a:hover { border-color: var(--mo-3); } }
 .dj-pager a.is-next { text-align: right; }
@@ -307,6 +306,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
   border: 1px solid var(--mo-3); border-radius: 10px; font: var(--fs-md) var(--sn);
 }
 .dj-find, .dj-row-read select { margin: 10px 0; width: 100%; }
+.dj-row-read select { background-color: var(--card); box-shadow: 0 0 0 10px var(--card), 0 11px 0 var(--rule-2); clip-path: inset(-10px 0 -11px); } /* 吸顶时有底、有边：正文从它底下过去，不叠在一起 */
 .dj-toc .dj-find { position: sticky; top: 0; z-index: 1; padding-bottom: 6px; background: var(--xuan); } /* 审图 2026-12-21：目录滚到搜索框底下时字透出来叠在一起 */
 .dj-toc-sheet .dj-find { position: sticky; top: 64px; }
 .dj-reader > h2 { scroll-margin-top: calc(76px + var(--app-safe-top)); }
@@ -380,7 +380,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-sec > summary .alm-nw { display: inline-block; max-width: 100%; white-space: normal; }
 
 .dj-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.dj-share button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
+.dj-share button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--rule-2); background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .dj-share > span { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); } /* 只管按钮旁的回话；按钮里防断行的 span 跟按钮的字色走 */
 .dj-exports { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 .dj-exports button:disabled { opacity: 0.6; cursor: not-allowed; }

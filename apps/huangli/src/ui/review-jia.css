@@ -2,8 +2,6 @@
 
 /* 复审 g2-8、g2-50：页头「我家」那句整句次级墨色（搬家页、婚嫁页同一颜色），只有「点这里填」是链接色 */
 
-/* 复审 g2-32：「按哪一套」是分段选择，选中的描边加浅底，不用主按钮的实底；「＋ 再加一套」在这一行是文字链接，不是虚线占位框 */
-.app .alm-jia-who.alm-jia-sets > button[aria-pressed='true'] { background: var(--rule); color: var(--mo); border-color: var(--mo); }
 .app .alm-jia-who.alm-jia-sets > button.alm-jia-add { border-color: transparent; background: none; color: var(--mo-2); text-decoration: underline; text-underline-offset: 3px; padding-inline: 6px; }
 
 /* 复审 g2-61：表单底部「再加一套」不能点时看得出不能点；窄屏折行两行一样长，不剩一个孤零零的「客户看）」 */

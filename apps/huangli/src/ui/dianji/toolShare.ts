@@ -174,6 +174,6 @@ export async function copyWords(text: string): Promise<string> {
     return '已复制，可以粘贴了';
   } catch {
     haptic('bad');
-    return '没能复制，请检查剪贴板权限后重试。';
+    return '没能复制，再点一次试试。';
   }
 }

@@ -8,7 +8,6 @@
 .luo-how { color: var(--mo-2); white-space: pre-line; }
 .luo-aims { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; }
 .luo-aims button { min-height: 44px; padding: 4px 8px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: var(--fs-md)/1.4 var(--sn); cursor: pointer; }
-.luo-aims button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 
 .luo-dial { position: relative; overflow: hidden; width: min(100%, 332px); padding-top: 16px; transition: opacity .2s; } /* 裁掉方框转过来时伸出去的四个角，不然框里能滚的长度跟着盘变 */
 .luo-dial.is-off { opacity: .45; }

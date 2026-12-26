@@ -226,7 +226,7 @@ function SignIn() {
   const [country, setCountry] = useState('+86');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [note, setNote] = useState<{ text: string; bad?: boolean; /** 哪一格填错了：话写在那一格底下 */ at?: 'email' | 'tel' | 'code' } | null>(null);
   const [phoneOn, setPhoneOn] = useState(false);
   const [wxOn, setWxOn] = useState(false);
   const [wait, setWait] = useState(0);
@@ -263,11 +263,11 @@ function SignIn() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (step.via === 'password') {
-      if (!isEmail(email)) return setNote({ text: '邮箱地址好像不对，再看一下。', bad: true });
+      if (!isEmail(email)) return setNote({ text: email.trim() ? '邮箱地址好像不对，再看一下。' : '先填邮箱。', bad: true, at: 'email' });
       return run(async () => (await signInWithPassword(email, password), null), '邮箱或密码不对，再试一次。');
     }
     if (step.via === 'email') {
-      if (!isEmail(email)) return setNote({ text: '邮箱地址好像不对，再看一下。', bad: true });
+      if (!isEmail(email)) return setNote({ text: email.trim() ? '邮箱地址好像不对，再看一下。' : '先填邮箱。', bad: true, at: 'email' });
       if (!step.sent)
         return run(async () => {
           await sendEmailCode(email);
@@ -275,10 +275,10 @@ function SignIn() {
           setWait(60);
           return '验证码已发到这个邮箱，请查收。';
         }, '验证码没发出去，请稍后再试。');
-      if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true });
+      if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true, at: 'code' });
       return run(async () => (await verifyEmailCode(email, code), null), '验证码不对或已过期，请重新获取。');
     }
-    if (!/^\+\d{7,15}$/.test(e164)) return setNote({ text: '手机号码好像不对，再看一下区号和位数。', bad: true });
+    if (!/^\+\d{7,15}$/.test(e164)) return setNote({ text: phone.trim() ? '手机号码好像不对，再看一下区号和位数。' : '先填手机号。', bad: true, at: 'tel' });
     if (!step.sent)
       return run(async () => {
         await sendPhoneCode(e164);
@@ -286,7 +286,7 @@ function SignIn() {
         setWait(60);
         return '验证码已用短信发到这个号码，请查收。';
       }, '验证码没发出去，请稍后再试。');
-    if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true });
+    if (code.length !== 6) return setNote({ text: '请填六位验证码。', bad: true, at: 'code' });
     return run(async () => (await verifyPhoneCode(e164, code), null), '验证码不对或已过期，请重新获取。');
   };
   const resend = () =>
@@ -302,6 +302,8 @@ function SignIn() {
     setNote(null);
   };
   const sent = step.via !== 'password' && step.sent;
+  const said = note && <p id="acct-said" className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>;
+  const wrong = (at: 'email' | 'tel' | 'code') => (note?.at === at ? { 'aria-invalid': true, 'aria-describedby': 'acct-said' } : {});
 
   return (
     <div className="acct-signin">
@@ -335,7 +337,7 @@ function SignIn() {
         switchTo({ via: 'email', sent: false });
         requestAnimationFrame(() => document.getElementById('acct-email')?.focus());
       }}>邮箱登录</button>}
-      <form className="acct-form" onSubmit={submit} noValidate>
+      <form className="acct-form" onSubmit={submit} onChange={() => note?.at && setNote(null)} noValidate>
         {step.via === 'phone' ? (
           <div className="acct-phone">
             <label className="sr" htmlFor="acct-country">国家或地区</label>
@@ -343,14 +345,15 @@ function SignIn() {
               {COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n} {c}</option>)}
             </select>
             <label className="sr" htmlFor="acct-tel">手机号码</label>
-            <input id="acct-tel" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="手机号码" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={sent} />
+            <input id="acct-tel" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="手机号码" value={phone} {...wrong('tel')} onChange={(e) => setPhone(e.target.value)} disabled={sent} />
           </div>
         ) : (
           <>
             <label className="sr" htmlFor="acct-email">邮箱地址</label>
-            <input id="acct-email" type="email" inputMode="email" autoComplete="email" placeholder="邮箱地址" value={email} onChange={(e) => setEmail(e.target.value)} disabled={sent} />
+            <input id="acct-email" type="email" inputMode="email" autoComplete="email" placeholder="邮箱地址" value={email} {...wrong('email')} onChange={(e) => setEmail(e.target.value)} disabled={sent} />
           </>
         )}
+        {(note?.at === 'tel' || note?.at === 'email') && said}
         {step.via === 'password' && (
           <div className="acct-pw">
             <label className="sr" htmlFor="acct-pw">密码</label>
@@ -361,11 +364,11 @@ function SignIn() {
         {sent && (
           <>
             <label className="sr" htmlFor="acct-code">六位验证码</label>
-            <input id="acct-code" className="acct-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="六位验证码" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
+            <input id="acct-code" className="acct-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="六位验证码" {...wrong('code')} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
+            {note?.at === 'code' && said}
           </>
         )}
-        {/* 设计复审 g3-31：邮箱（手机号）没填时「获取验证码」用描边，不和上面 Apple 黑底抢主次；填了再变实心 */}
-        <button type="submit" className={`acct-primary${!sent && step.via !== 'password' && !(step.via === 'phone' ? phone : email).trim() ? ' is-idle' : ''}`} disabled={busy}>
+        <button type="submit" className="acct-primary" disabled={busy}>
           {busy ? '请稍候…' : step.via === 'password' || sent ? '登录' : '获取验证码'}
         </button>
         {sent && (
@@ -374,7 +377,7 @@ function SignIn() {
             <button type="button" className="acct-link" onClick={() => switchTo({ via: step.via, sent: false })}>{step.via === 'phone' ? '换个号码' : '换个邮箱'}</button>
           </p>
         )}
-        {note && <p className={`acct-note${note.bad ? ' is-bad' : ''}`} role={note.bad ? 'alert' : 'status'}>{tidy(note.text)}</p>}
+        {!note?.at && said}
         {/* 设计复审 g3-33：tidy 把句尾「码填 000000。」粘成一块，「验证／码」被拆开；改成「验证码」起整块不拆 */}
         {DEV_ACCOUNTS && <p className="acct-dev">{tidy('开发预览（未配账号服务）：本机假账号，验证码填 000000。')}</p>}
       </form>

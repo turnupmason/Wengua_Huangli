@@ -86,6 +86,14 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 addEventListener('pointerdown', () => { document.documentElement.dataset.ptr = ''; }, true);
 addEventListener('keydown', () => { delete document.documentElement.dataset.ptr; }, true);
 
+// 横滑的一排选项：左边还有的，左边也渐隐；滑到底了，右边不再压暗（2026-12-25 视觉总监 29）
+document.addEventListener('scroll', (e) => {
+  const el = e.target;
+  if (!(el instanceof HTMLElement) || !el.matches('.alm-groups, .alm-hol-btns, .dj-jump, .dj-guide-tabs')) return;
+  el.style.setProperty('--fl', el.scrollLeft > 4 ? '24px' : '0px');
+  if (el.scrollLeft + el.clientWidth > el.scrollWidth - 4) el.style.setProperty('--fr', '0px'); else el.style.removeProperty('--fr');
+}, { capture: true, passive: true });
+
 // 主样式下载失败时保留可操作的重试页，避免显示未排版的表单和隐藏导航。
 // 分段 HTML 下模块可比样式结果先到。并行准备页面，只有主样式实际成功才接管重试界面。
 function bootStyleReady() {

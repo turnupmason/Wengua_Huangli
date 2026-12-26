@@ -11,7 +11,7 @@ import { currentLang, toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
 import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRead';
 export { headShow, readAt, readingPosition };
-import { SQ_OPEN, cutNw, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tidyUser, tuck } from '../tidy';
+import { SQ_OPEN, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tuck } from '../tidy';
 
 type Block =
   | { t: 'h'; level: number; text: string; line: number; /** 不是书里的标题：长篇没有小节，autoCut 加的 */ auto?: boolean }
@@ -186,7 +186,7 @@ function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''
   let last = 0;
   let k = 0;
   // 第 i 个字前面、后面看得见的那个字，跳过加粗、代码的记号；一行的开头（整段开头、<br> 后面）没有
-  const before = (i: number) => { while (i > 0 && '*`'.includes(text[i - 1])) i--; return i === 0 ? b0 : /<br\s*\/?>$/.test(text.slice(0, i)) ? undefined : text[i - 1]; };
+  const before = (i: number) => { if (i === tags?.length) return undefined; while (i > 0 && '*`'.includes(text[i - 1])) i--; return i === 0 ? b0 : /<br\s*\/?>$/.test(text.slice(0, i)) ? undefined : text[i - 1]; };
   const after = (i: number) => { while (i < text.length && '*`['.includes(text[i])) i++; return i === text.length ? a0 : text[i] === '<' ? '' : text[i]; };
   // 一段普通的字。<br> 后面另起的一行要是开括号打头，记成行首（pq-0，样式顶到左边线）：交给 tidy 的话它只知道前面还有东西，会照句中的办
   const run = (t: string, from: number) => {
@@ -195,6 +195,9 @@ function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''
     out.push(...numRuns(t.slice(head.length), k++, head || before(from), after(from + t.length)));
   };
   // 整块的东西（加粗、原句、代码、链接）打头是开括号、前面是字的：补的半格放在块外面、粘在前一个字上，块里就当前面已经是括号，不再补。返回块前面那个字
+  // 打头的「【病机】【时令】」是整理时分的类：放成句首小签，和正文分开（2026-12-25 视觉总监 30）
+  const tags = b0 === undefined ? /^(?:【[^【】]{1,4}】)+(?=.)/.exec(text)?.[0] : undefined;
+  if (tags) { out.push(<Fragment key="tags">{tags.slice(1, -1).split('】【').map((t) => <small key={t} className="dj-lab">{t}</small>)}</Fragment>); re.lastIndex = last = tags.length; }
   const lead = (s: string, i: number) => { const p = before(i); if (p === undefined || !SQ_OPEN.includes(s[0]) || nearSq(p)) return p; glue(out, <span key={`zh${k}`} className="zw zh" />, k); return '（'; };
   for (let m = re.exec(text); m; m = re.exec(text)) {
     if (m[5] !== undefined && /[*\w]/.test(text[m.index - 1] ?? '')) { re.lastIndex = m.index + 1; continue; } // 「3*4*5」不是斜体
@@ -208,7 +211,7 @@ function inline(text: string, base: string, links: MdLinks, b0?: string, a0 = ''
       const target = ext ? href : links.resolve(resolvePath(base, href.split('#')[0]));
       out.push(target ? <a key={k++} href={target} {...(ext ? { target: '_blank', rel: 'noreferrer noopener' } : {})}>{body()}</a> : <span key={k++} className="dj-deadlink">{body()}</span>);
     } else if (m[6] !== undefined) out.push(<br key={k++} />);
-    else if (m[7] !== undefined) out.push(<span key={k++} className="dj-yuan">{s.length < 10 ? <span className="alm-nw">{squeeze(s, p ?? false, n)}</span> : body()}</span>); // 六字以内的整块不拆，同「」
+    else if (m[7] !== undefined) out.push(<span key={k++} className={`dj-yuan${s.length > 6 && m.index > 0 && (re.lastIndex === text.length || /[。；]$/.test(s)) && /[。；：？！）]$/.test(text.slice(0, m.index).trimEnd()) ? ' is-line' : ''}`}>{s.length < 10 ? <span className="alm-nw">{squeeze(s, p ?? false, n)}</span> : body()}</span>); // 六字以内的整块不拆，同「」
     else out.push(<em key={k++}>{body()}</em>);
     last = re.lastIndex;
   }
@@ -515,6 +518,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
     };
     // 要左右滑的表各栏加宽（is-wide）、差一点的收窄（is-tight），都会改宽度：先照什么都没加的样子量，再定加哪个，前后才对得上（第四轮补件 4）
     const fit = () => {
+      if (!el.clientWidth) return; // 逐行读时原表收着，量不出宽
       const was = el.className, x = el.scrollLeft, over = () => el.scrollWidth - el.clientWidth;
       el.classList.remove('is-wide', 'is-tight');
       let t = false;
@@ -557,6 +561,9 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
     const dates = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
     // 不排成小格的也包一层（dj-gz-run）：能点的范围靠这一层分上下（dianjiPages.css「表格里的干支日」）
     if (/^\d{3,4}(、\d{3,4})+$/.test(c)) return c.match(/\d+、?/g)!.map((x) => <span key={x} className="nobr">{x}</span>); // 年份连着顿号，折行时顿号不单独占一行
+    // 吉日栏里夹着话的（「天聋日：甲子、丙寅……；地哑日：……」）：一段一行，是干支的照样排成小格（2026-12-25 视觉总监 76）
+    const bits = days && n === 1 && !dates ? c.split('；').map((x) => /^(?:([^：]{1,8}：))?(.+)$/.exec(x)!) : [];
+    if (bits.some((b) => b && GZ_CELL.test(b[2]))) return bits.map((b, k) => (b && GZ_CELL.test(b[2]) ? <span key={k} className="dj-line">{b[1] && <span className="dj-day-name">{show(il(b[1]))}</span>}<span className="dj-day-grid">{gzCell(b[2], il)}</span></span> : <span key={k} className="dj-line">{show(il(b ? b[0] : ''))}</span>));
     const lines = dates ? [c] : cellLines(c);
     if (lines.length > 1) return lines.map((x, k) => <span key={k} className="dj-line">{show(il(x))}</span>);
     const text = dates ? <span className={days && n === 1 ? 'dj-day-grid' : 'dj-gz-run'}>{dates}</span> : il(c);
@@ -579,14 +586,15 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
         </select>
         <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
-      <div ref={ref} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${tight ? ' is-tight' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
+      {/* 逐行读着，原表收起，不把同一张表列两遍（2026-12-25 视觉总监 77） */}
+      <div ref={ref} hidden={wide && row !== null} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${tight ? ' is-tight' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
         <table>
           {/* 第三十批：短字栏的表头不长（七个字以内）就整行排，不跟着栏宽一两个字一折（《星历考原》「方位（地支）」折成六行） */}
           <thead><tr>{head.map((c, j) => <th key={j} scope="col" className={shortCols.has(j) ? `is-short${[...c].length <= 7 ? ' is-fit' : ''}` : longCols.has(j) ? 'is-long' : 'is-mid'}>{show(il(c))}</th>)}</tr></thead>
           <tbody>{shown.map((r, j) => <Fragment key={j}><tr data-row={line + j + 2}>{r.map((c, n) => <td key={n} className={`${shortCols.has(n) ? 'is-short' : longCols.has(n) ? 'is-long' : mid8.has(n) ? 'is-mid is-mid8' : 'is-mid'}${days && c === '—' ? ' is-none' : ''}${dayCols.length === 2 && dayCols.includes(n) ? ' is-days' : ''}`}>{cell(c, n, r)}</td>)}</tr>{tail?.row === j && <tr className="dj-tail no-print"><td colSpan={head.length}>{tail.node}</td></tr>}</Fragment>)}</tbody>
         </table>
       </div>
-      {rows.length > shown.length && (
+      {rows.length > shown.length && !(wide && row !== null) && (
         <button type="button" className="dj-more-rows" onClick={() => {
           flushSync(onAll);
           // 按钮没了：焦点交给新出来的头一行，读屏、键盘接着往下
@@ -649,7 +657,9 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const [cur, setCur] = useState<Head>();
-  const [percent, setPercent] = useState(0);
+  const [part, setPercent] = useState(0);
+  const [end, setEnd] = useState(false); // 正文末尾露出来了：写 100%。记下来「接着读」的仍是真读到的那一行
+  const percent = end ? 100 : part;
   const btn = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
@@ -666,7 +676,8 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
       frame = 0;
       // 浏览器返回会先恢复上一页滚动位置，旧篇章此时还没卸载。
       if (location.hash !== hash || !doc.isConnected) return;
-      const edge = Math.max(125, window.innerHeight / 3);
+      // 以阅读条的下边为准：跟着眼前最上面那一段走（原来取屏高三分之一，节名比眼前超前两三行）
+      const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 8);
       const box = doc.getBoundingClientRect();
       if ((!activeTable && box.top > edge) || box.bottom < 0 || !els.length) return;
       // 二分查找读到的段落，在整篇展开时也不必每帧测量全部标题。
@@ -690,13 +701,15 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
       }
       let x = 0;
       const el = block.matches('.dj-table-block') && block.querySelector<HTMLElement>('.dj-table');
-      if (el) {
+      if (el && el.hidden && readRow !== undefined) line += readRow + 2;
+      else if (el) {
         if (el.scrollWidth > el.clientWidth) x = Math.min(1, Math.max(0, el.scrollLeft / (el.scrollWidth - el.clientWidth)));
         const top = Math.max(112, el.getBoundingClientRect().top + (el.querySelector('thead')?.offsetHeight ?? 0) + 1);
         const rows = el.querySelectorAll<HTMLElement>('[data-row]');
         const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
         if (row) line = Number(row.dataset.row);
       }
+      setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight);
       if (line === last && x === lastX && readRow === lastRow && readCol === lastCol) return;
       lastCol = readCol;
       lastRow = readRow;
@@ -777,7 +790,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
         {back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
         {!back && from && <a href={from.href} aria-label={`回${from.label}`} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ {from.label}</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
-        <span title={cur && headShow(cur.text)}>{cur ? tidyUser(headShow(cur.text), 4) : '开头'}</span>
+        <span title={cur && headShow(cur.text)}>{cur ? squeeze(headShow(cur.text)) : '开头'}</span>
         <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>
         <button type="button" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>↑</button>
       </nav>
@@ -934,7 +947,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               return <Fragment key={i}><H {...at} className={i === secAt ? 'dj-hit' : undefined}>{show(il(headShow(b.text)))}</H>{i === secAt && under}</Fragment>; // 从「出处」跳进来的那一节框出来
             }
             case 'p':
-              return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{show(il(s))}</Fragment>)}</p>;
+              return <p key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{/○[夢梦].*○[夢梦]/.test(s) /* 《梦林玄解》十几条连着写的：一条一行 */ ? s.split(/(?=○[夢梦])/).map((x, k) => <span key={k} className="dj-line">{show(il(x))}</span>) : show(il(s))}</Fragment>)}</p>;
             case 'quote':
               return <blockquote key={i} {...at}>{b.text.split('\n').map((s, j) => <Fragment key={j}>{j > 0 && <br />}{show(il(s))}</Fragment>)}</blockquote>;
             case 'list': {
@@ -977,7 +990,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           <p className="dj-fold-all no-print">
             全篇 {secs.length} 节
             {/* 第九轮 T8（v9-U3）：小节多的长篇（《协纪》第二篇展开后五万多像素，WebKit 几次崩）一次只多展开 10 节 */}
-            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? cutNw(`再展开 ${next.length} 节（还有 ${todo.length} 节）`) : '全部展开'}</button>
+            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? `再展开 ${next.length} 节` : '全部展开'}</button>
           </p>
         )}
         {fold

@@ -76,7 +76,7 @@
 .pro-count b { font: 600 var(--fs-xl)/1 var(--hd); color: var(--mo); }
 .pro-cands { list-style: none; margin: 0; padding: 0; }
 .pro-cands > li { display: grid; align-content: start; gap: 2px; padding: 14px 0; border-top: 1px solid var(--rule); }
-.pro-cands > li.on { padding: 12px; border: 0; border-radius: 12px; background: var(--zhu-soft); box-shadow: inset 3px 0 0 var(--mo); } /* 定好的一天不用绿（绿只给宜、吉；这天可能只是「平」） */
+.pro-cands > li.on { padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(var(--mo), var(--mo)) 0 0 / 3px 100% no-repeat var(--zhu-soft); } /* 定好的一天不用绿（绿只给宜、吉；这天可能只是「平」） */
 .pro-cands > li.is-top { padding-top: 0; border-top: 0; } /* 接在推荐的那张下面：日期、等级上面写了 */
 .pro-d { display: grid; gap: 2px; min-width: 0; }
 .pro-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
@@ -100,7 +100,6 @@
 .app :is(.pro-cands.is-fresh > li:first-child .pro-acts button:last-child, .pro-li .pro-acts button:not([aria-pressed='true'])) { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); font-weight: 600; }
 .app .pro-cands > li.on .pro-acts button { background-color: var(--leaf); }
 .app .pro-acts button[aria-pressed='true'] { font-weight: 600; }
-.app .pro-items .pro-acts button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); box-shadow: none; }
 .pro-cmp { width: 100%; margin-top: 12px; border-collapse: separate; border-spacing: 8px 0; table-layout: fixed; }
 .pro-cmp caption { text-align: left; padding: 0 8px 6px; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3); }
 .pro-cmp td { vertical-align: top; padding: 10px; border-radius: 12px; border: 1px solid var(--rule-2); background: var(--leaf); font: var(--fs-md)/1.6 var(--sn); }
@@ -192,7 +191,7 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background
 .app .pro-final { display: block; width: 100%; }
 .app .pro-why + .pro-final { margin-top: 12px; }
 /* 「请再核对」是提醒，不是凶：左侧赭条、墨字 */
-.app :is(div, p).pro-warn { padding: 10px 12px; border-radius: 10px; background: var(--rule); box-shadow: inset 3px 0 0 var(--jin); color: var(--mo); }
+.app :is(div, p).pro-warn { padding: 10px 12px; border-radius: 10px; background: linear-gradient(var(--jin), var(--jin)) 0 0 / 3px 100% no-repeat var(--rule); color: var(--mo); }
 .app .pro-page .pro-minnan > summary { font-weight: 400; }
 :is(.app .pro-minnan, .app .pro-more) > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); }
 :is(.app .pro-minnan, .app .pro-more) > summary::-webkit-details-marker { display: none; }
@@ -461,7 +460,7 @@ div.pro-warn li + li { margin-top: 4px; }
 
 /* 介绍语按标点换行，大字时不让最长一行撑宽整个网格。 */
 .app .pro-page { grid-template-columns: minmax(0, 1fr); }
-.app .pro-page > .alm-pagehead:not(:has(.pro-back)) .alm-kicker { word-break: normal; text-wrap: balance; line-height: 1.5; }
+.app .pro-page > .alm-pagehead:not(:has(.pro-back)) .alm-kicker { word-break: normal; line-height: 1.5; }
 .app .pro-page > .alm-pagehead .alm-kicker { line-height: 1.5; }
 .app .pro-page .pro-start button { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .app .pro-page .pro-start small { line-height: 1.5; }
@@ -470,7 +469,7 @@ div.pro-warn li + li { margin-top: 4px; }
 /* 本机存不下：提示固定在屏幕下方（底栏之上），翻到哪里都看得见 */
 .pro-toast { position: fixed; inset-inline: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 30; max-width: 36rem; margin: 0 auto; padding: 12px 14px; border: 1px solid currentColor; border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); }
 .app .pro-toast button { margin-inline-start: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mo); font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; }
-.app p.pro-toast.pro-warn { background: var(--card); box-shadow: inset 3px 0 0 var(--jin), 0 6px 24px rgb(0 0 0 / 0.18); }
+.app p.pro-toast.pro-warn { background: linear-gradient(var(--jin), var(--jin)) 0 0 / 3px 100% no-repeat var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); }
 /* 收起比较、收起候选后翻回候选列表开头，不被顶栏和步骤条盖住 */
 .pro-page .pro-count { scroll-margin-top: calc(var(--app-safe-top) + 68px + 5rem); }
 .pro-cmp caption .pro-later { margin-inline-start: 8px; }
@@ -536,7 +535,6 @@ div.pro-warn li + li { margin-top: 4px; }
   .app .pro-page .pro-steps { margin-inline: -16px; border-radius: 0; border-inline: 0; background: var(--xuan); box-shadow: 0 1px 0 var(--rule-2); }
 }
 /* 设计复审 g3：新建卡副标题在「安灶、」后折行、右边空一截：两行排匀 */
-.app .pro-start small { text-wrap: balance; }
 /* 「再列其余几天候选」和下面「不在候选里？自己定日期」只隔 8px */
 .app .pro-page button.pro-later + .pro-form { margin-top: 16px; }
 /* 设计复审 g3：竖排单堂号原是全单最小的字（固定 13pt，正文随缩字到 24pt），改和用事标题同级；盖章框里的字和落款小字一样大 */
@@ -617,8 +615,6 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-form .pro-grow > textarea { font-size: 1rem; height: 100%; padding: 11px 10px; resize: none; overflow: hidden; }
 .pro-grow::after { content: attr(data-v) ' '; visibility: hidden; padding: 11px 10px; border: 1px solid; }
 @media (pointer: coarse), (max-width: 400px) { .pro-grow::after { font-size: max(16px, min(1rem, 5.4vw)); } } /* 垫高的那层字号要和 redesign.css 给输入框的一样，不然超大字号下框短一截、字切掉 */
-/* 时辰：选中的那颗墨底 */
-.app .pro-page .pro-hours button[aria-pressed='true'] { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .pro-page .pro-hours button[aria-pressed='true'] em { color: inherit; }
 .app .pro-page .pro-hours > span:first-child { color: var(--mo); font-weight: 600; }
 .app .pro-page .pro-hours > p { flex-basis: 100%; margin: 4px 0 8px; }

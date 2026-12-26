@@ -40,6 +40,8 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
 
 export const fetchDianjiIndex = () => once('index', () => get<DianjiIndex>('/api/knowledge/index'));
 export const fetchDianjiDoc = (p: string) => once(`doc:${p}`, () => get<DianjiFile>(`/api/knowledge/doc?p=${encodeURIComponent(p)}`));
+/** 要会员的篇目，开头几行。 */
+export const fetchDianjiHead = (p: string) => once(`head:${p}`, () => get<DianjiFile>(`/api/knowledge/head?p=${encodeURIComponent(p)}`));
 export const fetchDianjiData = (p: string) => once(`data:${p}`, () => get<DianjiFile>(`/api/knowledge/data?p=${encodeURIComponent(p)}`));
 export const fetchDreams = () => once('dream', () => get<{ symbols: DreamSymbol[] }>('/api/knowledge/dream').then((x) => x.symbols));
 /** 《梦林玄解》拆小的一份（idx、soft、more、e0…、z0…，见 server/menglinPack.ts）。 */

@@ -7,6 +7,7 @@
  */
 
 import { dropDraft, dropErrata, dropTocPages, sourceCell } from './dianjiDraft';
+import { dianjiPlain } from './dianjiPlain';
 import { toJian } from './fanti';
 
 /** 含这些字样的句子整句不显示。 */
@@ -704,6 +705,7 @@ export function cleanDoc(src: string, titles: Record<string, string> = {}, path 
     if (out[i].startsWith('```')) code = !code;
     else if (!code && /；$/.test(out[i]) && !out[i].trim().startsWith('|') && !out[i + 1]?.trim()) out[i] = `${out[i].slice(0, -1)}。`;
   }
+  dianjiPlain(out); // 速记、编号、套话换成给读者看的话
   // 「**动物**｜p187：…」去掉页码以后剩一个「｜」顶在冒号前（《解梦大全》下篇四百多条）
   return out.join('\n').replace(/｜(?=\s*[：:])/g, '').replace(/[\ue001-\uefff]/g, (c) => kept[c.charCodeAt(0) - 0xe001] ?? '');
 }
