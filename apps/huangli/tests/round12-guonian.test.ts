@@ -41,7 +41,7 @@ describe('过年安排', () => {
   it('有定时候的不写钟点；发给家人的每天一行', () => {
     const g = guonian('2026-12-22');
     expect(rowSay(g.rows.find((x) => x.key === 'xiaonian')!, '9–11 点')).not.toContain('9–11');
-    expect(rowSay(g.rows.find((x) => x.key === 'chuyi')!, '9–11 点')).toBe('拜年、派红包。出门拜年多在上午；想挑时辰的挑 9–11 点。'); // 32h-4 起和首页同一句
+    expect(rowSay(g.rows.find((x) => x.key === 'chuyi')!, '9–11 点')).toBe('拜年、派红包。拜年多在上午；想挑时辰的挑 9–11 点。'); // 32h-4 起和首页同一句
     expect(guonianText(g.rows, {}).split('\n')).toHaveLength(14);
     expect(guonianText(g.rows, {})).toContain('2月5日 周五，除夕：');
   });

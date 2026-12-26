@@ -145,7 +145,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
         <ul className="mine-list">
           <Line href="#/zhou" name={weekFrom(today) === today ? '这一周怎么安排' : '下周怎么安排'} say="理发、约人、签约各挑哪天" />
           <Line href="#/renqing" name="人情账" say="红包、随礼，谁送了多少" />
-          <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，满 7 天看哪样对得上'} />
+          <Line href="#/shun" name="过得顺不顺" say={shuns ? `记了 ${shuns} 天` : '每天点一下，满 3 天就能先看一眼'} />
         </ul>
       </section>
       <Suspense fallback={null}><YearRound /></Suspense>

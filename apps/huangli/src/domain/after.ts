@@ -7,6 +7,8 @@ export type Chain = 'cert' | 'engage' | 'bed' | 'wed' | 'baby' | 'move' | 'open'
  * 「记一下」的日子：出成绩、发工资、付款、交房、合同到期，只是记着哪天，不是要去办的那件事（L01-S、N01-23）。只在这里认；提醒、首句、四格、清单都问它。
  * at：提前几天说（0 当天早上，1 前一晚）；say：到时说的一句，不带句号。选日子定下的（带 event）、丧事不算。
  */
+/** 考研 → 考研成绩，面试 → 面试结果；自己记的「高数出成绩」→ 高数成绩。 */
+export const scoreOf = (of: string) => (/成绩|结果/.test(of) ? of.replace(/出(成绩|结果)$/, '$1') : `${of}${/面试|见工/.test(of) ? '结果' : '成绩'}`);
 /** 学校里的考试：没有准考证，也没有「过了吗」「下一场面试」（N22f-1）。 */
 export const SCHOOL = /期末|期中|月考/;
 export interface Memo { at: number[]; say: string; /** 前一晚、当天另有一句：两三天里不一字不差说三遍 */ eve?: string; day?: string }
