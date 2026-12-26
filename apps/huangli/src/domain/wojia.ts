@@ -100,10 +100,10 @@ export const canDig = (g: Grade) => g === 'ji' || g === 'kong';
 
 /** 家里的一个人。kid：孩子只看书桌，不看挪床、动工。 */
 export interface Who { name: string; gz: string; kid?: boolean }
-export interface Home { /** 坐山（大门朝向的对面） */ shan: string; people?: Who[]; /** 正在办婚事的：新娘属什么（地支） */ bride?: string }
-export type Key = 'desk' | 'hun' | 'bed' | 'altar' | 'sit' | 'no' | 'ok';
-/** 一句。short 图上那几个字，say 点开的一句，why 怎么来的。 */
-export interface Say { key: Key; short: string; say: string; why?: string; src: Src[] }
+export interface Home { /** 坐山（大门朝向的对面） */ shan: string; people?: Who[]; /** 正在办婚事的：新娘属什么（地支） */ bride?: string; /** 租的、还没说是不是自己的：不动工，动工那些话一句不写（r17i-1） */ rent?: true }
+export type Key = 'desk' | 'hun' | 'bed' | 'head' | 'altar' | 'sit' | 'no' | 'ok';
+/** 一句。short 图上那几个字，say 点开的一句，why 怎么来的；no 说的是别这么做（红字）。 */
+export interface Say { key: Key; no?: true; short: string; say: string; why?: string; src: Src[] }
 export interface Part { name: string; grade: Grade; items: Item[] }
 export interface Cell {
   gong: string;
@@ -116,8 +116,6 @@ export interface Cell {
   dig: 'no' | 'part' | 'ok';
   /** 家里哪几个大人的出生年这一年飞到这一边（《造命宗镜集》《永吉通书》「年的」，和「本命与流年」页同一个算法）：也别在这边大修、动土 */
   ming: string[];
-  /** 图上不写、点开才说的一句（北边：睡觉头别朝这边） */
-  tip?: Say;
 }
 /** 这一年挪床是好年份：谁的哪颗星，到了大门对面、大门这边还是正中。 */
 export interface Move { who: string; star: '真禄' | '真马' | '真贵人'; at: 'back' | 'door' | 'mid'; dir: string }
@@ -135,6 +133,7 @@ export interface Wojia extends JieMonth {
   sit: string;
   bed: string;
   altar: string;
+  rent?: true;
 }
 
 const dirOfGong = (g: string) => (g === '中' ? '正中' : GONG_DIR[GONG.indexOf(g as never)]);
@@ -142,7 +141,7 @@ const altarOf = (y: number) => dirOfGong(gongOf(nianShen(yearGz(y)).奏书));
 const sitOf = ({ y, m }: Ym) => yueShen(yearGz(y), m).天道;
 
 export function wojia(home: Home, ym: Ym): Wojia {
-  const { shan, people = [], bride } = home, { y, m } = ym;
+  const { shan, people = [], bride, rent } = home, { y, m } = ym;
   if (!SHAN_RING.includes(shan)) throw new Error(`坐山不对：${shan}`);
   const span = jieMonth(y, m), r = xiufang(y, '中', { m, shan, where: '中' });
   const back = gongOf(shan), door = gongOf(SHAN_RING[(SHAN_RING.indexOf(shan) + 12) % 24]);
@@ -161,7 +160,7 @@ export function wojia(home: Home, ym: Ym): Wojia {
     if (mine.length) {
       const whose = people.length === 1 ? '' : `${mine.map((d) => d.name).join('、')}的`, two = mine.find((d) => d.others.length);
       says.push({
-        key: 'desk', short: whose ? `${whose}书桌` : '书桌放这边', say: `${whose}书桌放在屋里${here}这一边。`,
+        key: 'desk', short: whose ? `${whose}书桌` : '书桌放这边', say: `${whose}书桌放在屋里${here}这一边。挪桌子不动工，哪天都行。`,
         why: `老书说文昌星管读书、考试，方位按出生那年定。${two ? `《永宁通书》把甲年、乙年生的合在一起说，${whose ? `${two.name}的` : ''}放${fangOf(two.others[0].zhi)}也行。` : ''}`,
         src: two ? [SRC.desk, SRC.desk2] : [SRC.desk],
       });
@@ -170,6 +169,9 @@ export function wojia(home: Home, ym: Ym): Wojia {
       says.push({ key: 'hun', short: '婚床头靠这边', say: `婚床的床头靠${fangOf(ying.chuang.zuo)}，床尾朝${fangOf(ying.chuang.xiang)}。`, why: '婚床按新娘的属相定，只管新婚那张床。', src: [{ book: '《诹吉便览》', juan: '安床坐帐方', text: `「${ying.group}女：${ying.chuang.rooms}，坐${ying.chuang.zuo}向${ying.chuang.xiang}。」` }] });
     if (bed && dir === bed)
       says.push({ key: 'bed', short: '睡觉头朝这边', say: `${spring ? '春天、夏天' : '秋天、冬天'}睡觉，头朝${dir}。`, why: `到${spring ? '立秋' : '立春'}（${md(starts(spring ? y : y + 1)[spring ? 6 : 0])}）换成朝${spring ? '西' : '东'}。床不好挪的，不用跟着来回搬。`, src: [SRC.bed, SRC.bed2, SRC.bed3] });
+    // 婚床另有一套（有的属相床头正好靠北），办婚事的不说这句
+    if (bed && dir === '北')
+      says.push({ key: 'head', no: true, short: '头别朝这边', say: '睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡，不用硬挪。', why: '《梦林玄解》说得松一些：冬天头可以朝北。', src: [SRC.bed, SRC.bed2] });
     if (dir === altar)
       says.push({ key: 'altar', short: '上香挂画选这边', say: `过年过节拜祖先、上香，桌子摆在屋里${here}这一边；想挂画、刷墙，也先从这边来。`, why: `书上叫「奏书」，是这一年的贵神。${altarTo}年立春换到${full(altarOf(altarTo))}。家里有固定供位的，不用挪。`, src: [SRC.altar] });
     if (dir === sit)
@@ -178,20 +180,18 @@ export function wojia(home: Home, ym: Ym): Wojia {
     const parts: Part[] = row ? row.shans.map((s) => ({ name: partName(s.shan), grade: gradeOf(s.items), items: s.items })) : [{ name: here, grade: r.zhongGrade!, items: r.zhong }];
     const dig = !parts.some((p) => canDig(p.grade)) ? 'no' : parts.every((p) => canDig(p.grade)) ? 'ok' : 'part';
     const ming = grown.filter((p) => feiGong(r.gz, p.gz) === g).map((p) => p.name);
-    if (dig === 'no') says.push({ key: 'no', short: '动工避开', say: `要砸墙、挖地、大修，先避开${side}。平常住着没事，打孔、挂画、装柜子照常做。`, src: digSrc(parts.flatMap((p) => p.items)) });
-    if (dig === 'ok' && !ming.length) says.push({ key: 'ok', short: '动工可以', say: `这个月要砸墙、大修，${side}没有忌，挑个好日子就能动。`, src: [SRC.ok] });
-    // 婚床另有一套（有的属相床头正好靠北），办婚事的不说这句
-    const tip: Say | undefined = bed && dir === '北' ? { key: 'bed', short: '睡觉头别朝这边', say: '睡觉头别朝北，床也别贴着北墙。挪不开的照旧睡，不用硬挪。', why: '《梦林玄解》说得松一些：冬天头可以朝北。', src: [SRC.bed, SRC.bed2] } : undefined;
-    return { gong: g, dir, says, parts, dig, ming, ...(tip && { tip }) };
+    if (dig === 'no' && !rent) says.push({ key: 'no', no: true, short: '动工避开', say: `要砸墙、挖地、大修，先避开${side}。平常住着没事，打孔、挂画、装柜子照常做。`, src: digSrc(parts.flatMap((p) => p.items)) });
+    if (dig === 'ok' && !ming.length && !rent) says.push({ key: 'ok', short: '动工可以', say: `这个月要砸墙、大修，${side}没有忌，挑个好日子就能动。`, src: [SRC.ok] });
+    return { gong: g, dir, says, parts, dig, ming };
   };
   // 挪床的好年份：头一个对得上的人；大门对面最先说，其次大门这边、正中
   const move = grown.flatMap((p) => ([['back', back], ['door', door], ['mid', '中']] as const).flatMap(([at, g]) =>
     zhenLuMaGui(p.gz).filter(([, x]) => feiGong(r.gz, x) === g).map(([star]): Move => ({ who: p.name, star: star as Move['star'], at, dir: g === '中' ? '房子正中' : full(dirOfGong(g)) }))))[0];
-  return { ...span, gz: r.gz, yearEnd: jieMonth(y, 12).b, door, back, cells: [...GONG, '中'].map(cell), move, sit, bed, altar };
+  return { ...span, gz: r.gz, yearEnd: jieMonth(y, 12).b, door, back, cells: [...GONG, '中'].map(cell), move, sit, bed, altar, ...(rent && { rent }) };
 }
 
 /** 动工整边要避的（no）、整边能动的（ok）：「北」「东北」……正中另说，不在内。 */
-export const digOf = (w: Wojia, k: 'no' | 'ok') => w.cells.filter((c) => c.gong !== '中' && c.dig === k && !(k === 'ok' && c.ming.length)).map((c) => c.dir);
+export const digOf = (w: Wojia, k: 'no' | 'ok') => (w.rent ? [] : w.cells).filter((c) => c.gong !== '中' && c.dig === k && !(k === 'ok' && c.ming.length)).map((c) => c.dir);
 /** 一边里有的能动、有的不能：「正西南能动，西南偏南、西南偏西先别动」（和修方页大字同一句）。 */
 export const partSay = (c: Cell) => ((f: (ok: boolean) => string) => `${f(true)}能动，${f(false)}先别动`)((ok) => c.parts.filter((p) => canDig(p.grade) === ok).map((p) => p.name).join('、'));
 /** 往后一年里，这一格头一个整边能动、也没碰上家里人出生年的节气月。 */
@@ -205,7 +205,7 @@ export function nextFree(home: Home, from: Ym, gong: string): JieMonth | undefin
 /** 一句话说完一个月，提醒、日历同一句：「坐着办事朝西，睡觉头朝西；动工避开北、南、西、西北」。 */
 export function monthSay(w: Wojia): string {
   const no = digOf(w, 'no'), ok = digOf(w, 'ok');
-  return `坐着办事朝${w.sit}${w.bed ? `，睡觉头朝${w.bed}` : ''}；${no.length ? `动工避开${no.join('、')}` : '动工没有整边要避的'}${ok.length ? `，${ok.join('、')}可以动` : ''}`;
+  return `坐着办事朝${w.sit}${w.bed ? `，睡觉头朝${w.bed}` : ''}${w.rent ? '' : `；${no.length ? `动工避开${no.join('、')}` : '动工没有整边要避的'}${ok.length ? `，${ok.join('、')}可以动` : ''}`}`;
 }
 /** 从 a 那个月到 b 那个月，图上变了什么，一条一句。 */
 export function changes(a: Wojia, b: Wojia): string[] {
@@ -214,6 +214,7 @@ export function changes(a: Wojia, b: Wojia): string[] {
   if (a.bed && b.bed && a.bed !== b.bed) out.push(`睡觉头：从朝${a.bed}换成朝${b.bed}。`);
   if (b.move && !a.move) out.push('挪床、换床：从这天起是好年份。');
   if (a.altar !== b.altar) out.push(`上香、挂画：从${a.altar}边换到${b.altar}边。`);
+  if (b.rent) return out;
   const [no0, no, ok0, ok] = [digOf(a, 'no'), digOf(b, 'no'), digOf(a, 'ok'), digOf(b, 'ok')];
   const dig = ([[no.filter((d) => !no0.includes(d)), '开始要避'], [ok.filter((d) => !ok0.includes(d)), '可以动了'], [no0.filter((d) => !no.includes(d) && !ok.includes(d)), '有的地方能动了']] as const).filter(([d]) => d.length).map(([d, s]) => `${d.join('、')}${s}`);
   out.push(dig.length ? `动工：${dig.join('；')}。` : '动工：要避的几边没变。');

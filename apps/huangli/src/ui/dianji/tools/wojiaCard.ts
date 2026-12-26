@@ -44,7 +44,7 @@ export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, yea
   cells.forEach(({ name, c }, i) => {
     const x = L + (i % 3) * side, h = rows[Math.floor(i / 3)];
     if (i && i % 3 === 0) y += rows[i / 3 - 1];
-    if (c.says.some((s) => s.key !== 'no')) { ctx.fillStyle = wash; ctx.fillRect(x, y, side, h); }
+    if (c.says.some((s) => !s.no)) { ctx.fillStyle = wash; ctx.fillRect(x, y, side, h); }
     ctx.strokeStyle = line;
     ctx.lineWidth = 3;
     if (i % 3) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.stroke(); }
@@ -53,8 +53,8 @@ export function drawWojia(canvas: HTMLCanvasElement, w: Wojia, shan: string, yea
     ctx.font = `700 ${name ? 46 : 44}px ${SERIF}`;
     ctx.fillText(name || `大门朝${menXiang(shan).dir}`, x + 24, y + 66, side - 40);
     (c.says.length ? c.says : [undefined]).forEach((s, n) => {
-      ctx.font = `${s && s.key !== 'no' ? '600 ' : ''}36px ${SANS}`;
-      ctx.fillStyle = !s ? sub : s.key === 'no' ? bad : good;
+      ctx.font = `${s && !s.no ? '600 ' : ''}36px ${SANS}`;
+      ctx.fillStyle = !s ? sub : s.no ? bad : good;
       ctx.fillText(s ? me(s.short) : '照常住', x + 24, y + 126 + n * 52, side - 40);
     });
   });

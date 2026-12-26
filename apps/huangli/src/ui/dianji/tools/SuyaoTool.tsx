@@ -209,7 +209,7 @@ export default function SuyaoTool() {
             ['黄历怎么说', leaf && leafPart.now && talk?.d === d.date ? tidy(leafPart.now.huangliSay(talk, leaf, when, weekTiers.tierOn('titou', 0)?.none ? ['titou'] : [], leafPart.now.homeNow(now.date), d.date === now.date ? nowClock().h : 0 /* 晚上 8 点后不说「签约还能办」，跟首页一致（N11f-4） */)) : '办事以黄历为准。'],
           ];
           // 第十轮 p05-3 p22-6 p24-6：第一行就说这是看做朋友，不是婚配，免得和合婚打架
-          if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${calc.now!.XING[res.b.xiu]}。${calc.now!.jiaoSay(rel, kin)}这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准</span>}</small></>]);
+          if (res.b && rel) rows.unshift(['你们两人', <>{rel.jing ? '合得来' : '平常，多体谅'}<small>{tidy(`对方是${xiuSay(res.b.xiu)}，经书说这一宿的人${calc.now!.XING[res.b.xiu]}。${calc.now!.jiaoSay(rel, kin)}这里讲的是平日${kin ? '相处' : '来往'}${wed ? '；结婚合不合，' : '。'}`)}{wed && <span className="alm-nw">以<a className="dj-inline" href="#/tuisuan/hehun">八字合婚</a>为准。</span>}</small></>]);
           // 一周七天各落在哪一位、和黄历对过以后的宜忌：下面的一周表和「可以这样用」用同一份
           const wk = res.week.map((x, k) => {
             const q = { ...POS[x.pos.name], ...settle(x.pos.name, tierOf(k)) };
@@ -259,7 +259,7 @@ export default function SuyaoTool() {
               {res.b && rel && (
                 <More title="两部古书怎么说合不合">
                   <p>{tidy(`对方生于${cn(res.b.date)}，农历${res.b.text}，本命宿是${res.b.xiu}宿${res.b.leap ? `（${LEAP_SAY}）` : ''}。从本人的本命宿往后数，对方落在「${rel.bInA.name}」位；反过来，本人落在对方的「${rel.aInB.name}」位。`)}</p>
-                  {res.a.xiu === res.b.xiu && <p>{tidy('两人同一个本命宿，互为「命」位。')}</p>}
+                  {res.a.xiu === res.b.xiu && <p>{tidy('你们俩是同一宿，互为「命」位。')}</p>}
                   <ul className="dj-list">
                     <li>{tidy(`《宿曜经》：两人互相落在${GOOD(calc.now!.JIAO_JING)}这几位的，可以结交${rel.jing ? '。你们两边都在这几位。' : '；你们不是两边都在这几位。'}`)}</li>
                     <li>{tidy(`《选择》只算${GOOD(calc.now!.JIAO_XUANZE)}${rel.xuanze === rel.jing ? '，结论一样。' : rel.xuanze ? '。按它，你们两边都在这几位。' : '；按它，你们不是两边都在这几位。'}`)}</li>

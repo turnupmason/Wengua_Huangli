@@ -49,7 +49,7 @@ import { awayNian, babyOn, BabyAsk, nianOn, NianNext, TempleNext, Together, Trip
 import { atHome } from '../domain/duo';
 import { OwedRow } from './PickedDays';
 import { closeTa, putTa } from '../services/ta';
-import { deskFang } from '../services/wojia';
+import { bedSoon, deskFang } from '../services/wojia';
 import { renoNow } from '../services/reno';
 import { RenoLine } from './RenoLine';
 import { animalOf, lazyRetry, useRemote } from './common';
@@ -134,7 +134,7 @@ function leftSteps(name: string, date: string, today: string, chain: Chain, noWe
   const fits = (s: { name: string; e?: EventId }, x: { name: string; event?: EventId }) => x.event === s.e && sameShop(name, x.name) && x.name !== '领证' && (!twin(s) || s.name.startsWith(x.name)) && !(s.name === '暖房' && isSmall(x));
   const xs = stepsAhead(stepsOf(chain, date, today, { wedding, death: chain === 'sang' ? deathDay() : undefined, name, noWed, moved: did.includes('banjia') || coming.some((x) => x.event === 'banjia'), shop: chain === 'deal' && !/房|车/.test(name) && (!!dian || ((s) => !!s.sets[s.cur]?.places?.some((p) => p.shop))(loadStore())) }), today).filter((s) => !s.e || !(twin(s) || s.name === '暖房' ? gone.some((x) => fits(s, x) && (twin(s) || x.date >= date)) : did.includes(s.e))).map((s) => ({ ...s, ...(s.hash && shopStep(s.e) ? { hash: forShop(s.hash, dian) } : {}), date: s.date ?? (s.e && coming.find((x) => fits(s, x))?.date) }));
   // 知道他哪年生的，书桌放哪边直接写，不叫他自己去算（r17h-3）
-  const desk = chain === 'bed' && !wedding ? deskFang(today) : '';
+  const desk = chain === 'bed' && !wedding && ![readAsk().desk, readAsk()[`then|${name}|${date}`]].includes('x') /* 点过「放好了」就收走（r17i-7） */ ? deskFang(today) : '';
   return { wedding, xs: desk ? [{ name: `书桌放${desk}那一边`, when: '有空就能挪', hash: '#/tuisuan/wenchang?desk=1', note: '照你的出生年看的，坐着学习、办公都用得上。' } as (typeof xs)[number], ...xs] : xs };
 }
 const OWED = /^(bed|move|engage|deal|house)$/; // 只领证的不天天提婚礼，那张卡里有
@@ -151,29 +151,29 @@ export function OwedNext({ today }: { today: string }) {
   const [said, setSaid] = useState('');
   if (said) return <p role="status">{tidy(said)}</p>;
   if (!x) return null;
-  const off = (s: string) => { putAsk(x.id, 'x'); setSaid(s); set(undefined); }, desk = x.name.startsWith('书桌');
+  const off = (s: string) => { putAsk(x.id, 'x'); if (desk) putAsk('desk', 'x'); setSaid(s); set(undefined); }, desk = x.name.startsWith('书桌');
   return <OwedRow href={x.hash!} say={desk || !x.e ? x.name : `下一件：${x.name}，挑个日子`} yes={desk ? () => off('好，放好了。') : undefined} no={() => off('好，不提了。')} />;
 }
 const MATE = '记成家里人';
 /** 领完证、办完婚礼，App 里还叫「新郎」「新娘」（r15-N4）：问一句记成家里人，生日接着用，不用再填。 */
-function BeMate({ today }: { today: string }) {
+export function BeMate({ today, stay }: { today: string; /** 「我的」里的「改称呼」：一直在，点开才给选（r15i-1） */ stay?: boolean }) {
   const [jia, setJia] = useJia(), ta = closeTa(), [said, setSaid] = useState('');
   const two = !jia.single && !!(jia.birth || jia.nvBirth) && (!!jia.engaged || (!!jia.birth && !!jia.nvBirth && !jia.nanName && !jia.nvName && !jia.self));
-  const [on] = useState(() => (two || (!!ta && !atHome(ta.name))) && twice(MATE, today));
-  useEffect(() => { if (on) sawTwice(MATE, today); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
+  const [on] = useState(() => stay || (two || (!!ta && !atHome(ta.name))) && twice(MATE, today));
+  useEffect(() => { if (on && !stay) sawTwice(MATE, today); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 只在头一次出来时记
   if (said) return <p role="status">{tidyUser(said)}</p>;
   if (!on) return null;
   const be = (who: '老公' | '老婆') => {
-    const mine = who === '老公' ? '女' : '男', birth = (two ? (who === '老公' ? jia.birth : jia.nvBirth) : undefined) ?? ta?.birth;
-    if (two) setJia({ ...jia, engaged: undefined, self: mine, ...(who === '老公' ? { nanName: who } : { nvName: who }) });
-    if (birth && !putTa({ name: who, birth, mate: true })) return setSaid(NO_SAVE);
+    const mine = who === '老公' ? '女' : '男', birth = (jia.birth && jia.nvBirth ? (who === '老公' ? jia.birth : jia.nvBirth) : undefined) ?? ta?.birth;
+    if (two || (jia.birth && jia.nvBirth && !jia.single)) setJia({ ...jia, engaged: undefined, self: mine, ...(who === '老公' ? { nanName: who } : { nvName: who }) });
+    if (birth && !putTa({ ...(ta?.birth === birth ? ta : {}), name: who, birth, mate: true })) return setSaid(NO_SAVE);
     putAsk(MATE, 'x');
     setSaid(`好，往后都叫${who}。${birth ? `每周四晚上说一声周末你俩哪天都顺。` : `在「我家」填上${who}的生日，周末哪天你俩都顺就能告诉你。`}`);
   };
   return (
     <div className="next-ask" role="group" aria-label="记成家里人">
-      <p>{tidyUser(`把${two ? jiaNames(jia).find((n) => n !== '你' && n !== '我') ?? 'TA' : ta!.name}记成家里人？`)}<small>{tidy('生日不用再填，称呼在「我家」随时能改。')}</small></p>
-      <div className="home-acts">{(['老公', '老婆'] as const).filter((w) => !two || !jia.self || (w === '老公') === (jia.self === '女')).map((w) => <button key={w} type="button" onClick={() => be(w)}>{`叫${w}`}</button>)}<button type="button" className="is-quiet" onClick={() => { putAsk(MATE, 'x'); setSaid('好，照旧。'); }}>不用</button></div>
+      <p>{tidyUser(stay ? '往后叫什么？' : `把${two ? jiaNames(jia).find((n) => n !== '你' && n !== '我') ?? 'TA' : ta!.name}记成家里人？`)}<small>{tidy('生日不用再填，称呼在「我家」随时能改。')}</small></p>
+      <div className="home-acts">{(['老公', '老婆'] as const).filter((w) => (!two && !stay) || !jia.self || (w === '老公') === (jia.self === '女')).map((w) => <button key={w} type="button" onClick={() => be(w)}>{`叫${w}`}</button>)}{!stay && <button type="button" className="is-quiet" onClick={() => { putAsk(MATE, 'x'); setSaid('好，照旧。'); }}>不用</button>}</div>
     </div>
   );
 }
@@ -204,22 +204,22 @@ export function NextSteps({ name, date, today, event, chain = chainOf(name, even
   );
 }
 
-const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天、前一晚 8 点、当天早上各说一次'], birth: ['到日子提醒我', '到日子会提醒你', '提前几天、前一晚 8 点、当天早上各说一次'], fest: ['到时提醒我', '到时会提醒你', '过节前说一声'] } as const;
+const SWITCH = { picked: ['到时提醒我', '到时会提醒你', '提前 7 天、前一晚 8 点、当天早上各说一次'], birth: ['到日子提醒我', '到日子会提醒你', '提前几天、前一晚 8 点、当天早上各说一次'], call: ['到时提醒我', '到时会提醒你', '到点说一声'] } as const;
 /** App 里到时说一声：点了就开，开着的写「到时会提醒你」（30 天验收 r16-8、r19-6：原来跳到提醒页，开关还是关的）。网页发不了，旁边是放进手机日历。 */
 /** bare：只说会提醒，不带「改」「关掉」（「先放着」那里旁边已有「不用问了」）。 */
-export function RemindMe({ kind, how: own, bare }: { kind: keyof typeof SWITCH; how?: string; bare?: boolean }) {
-  const r = useRemind();
+export function RemindMe({ kind, day, how: own, bare }: { kind: keyof typeof SWITCH; /** call：只管哪天这一通 */ day?: string; how?: string; bare?: boolean }) {
+  const r = useRemind(), open = kind === 'call' ? r.fest || r.call === day /* 过节都说的，这通电话也在里面 */ : r[kind];
   // 换了手机把资料拿回来的：开关是开的，这台手机还没问过，当没开（N05-1）
   const [p, setP] = useState<'granted' | 'denied' | 'prompt'>();
-  useEffect(() => { if (hasNativeBridge() && r[kind]) void permission().then(setP, () => {}); }, [kind, r]);
+  useEffect(() => { if (hasNativeBridge() && open) void permission().then(setP, () => {}); }, [kind, r]);
   if (!hasNativeBridge()) return null;
   const [ask, on, how] = SWITCH[kind];
   // 「到日子提醒我」一样管定好的日子：交房租、看牙也要响（N38f-1）；自己关掉过的不替他开
-  const yes = async () => setP(await turnOn({ [kind]: true, ...(kind === 'birth' && asked().picked !== 'off' && openDates(nowClock().day).length ? { picked: true } : {}) }) ? 'granted' : 'denied');
-  const off = () => { setAsked(kind, 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
-  if (!r[kind] || p === 'prompt') return <div className="home-acts"><button type="button" className={anyOn(r) ? undefined /* 早开过提醒的，不再涂黑抢主按钮（r31h-排11） */ : 'is-main'} onClick={() => void yes()}>{ask}</button></div>;
+  const yes = async () => setP(await turnOn({ [kind]: day ?? true, ...(kind === 'birth' && asked().picked !== 'off' && openDates(nowClock().day).length ? { picked: true } : {}) }) ? 'granted' : 'denied');
+  const off = () => { if (kind !== 'call') setAsked(kind, 'off'); saveRemind({ ...readRemind(), [kind]: undefined }); };
+  if (!open || p === 'prompt') return <div className="home-acts"><button type="button" className={anyOn(r) ? undefined /* 早开过提醒的，不再涂黑抢主按钮（r31h-排11） */ : 'is-main'} onClick={() => void yes()}>{ask}</button></div>;
   return p === 'denied' ? <p role="alert"><NoNotify /></p>
-    : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <><a href={`#/tixing?to=${kind}`}>改<span className="go" aria-hidden="true"> ›</span></a><button type="button" className="is-quiet" onClick={off}>关掉</button></>}</p>;
+    : <p role="status" className="next-on"><b>{on}</b><small>{tidy(own ?? how)}</small>{!bare && <>{(kind !== 'call' || r.fest) && <a href={`#/tixing?to=${kind === 'call' ? 'fest' : kind}`}>改<span className="go" aria-hidden="true"> ›</span></a>}{!(kind === 'call' && r.fest) && <button type="button" className="is-quiet" onClick={off}>关掉</button>}</>}</p>;
 }
 /** 这件事还会响哪几次，照剩下的天数写（N03-9：只剩 4 天了还写「提前 7 天」）。 */
 async function whenSay(x: { name: string; date: string }): Promise<string> {
@@ -495,6 +495,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
   const now = useRemote<string>(was !== undefined ? `calhour:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => import('../services/pickedIcs').then((m) => m.pickedIcs([{ name, date, event, hash }], jia)).then((x) => x[0]?.hours ?? '')).data;
   const stale = was !== undefined && now !== undefined && now !== was;
   const car = useDrive(), { daily, picked } = useRemind();
+  const bed = useMemo(() => (chainOf(name, event) === 'bed' && date > today && !comingDates(today).some((x) => x.event === 'jiaqu') ? bedSoon(today) : undefined), [name, event, date, today]);
   const redBox = usePickChanges().some((x) => x.worse && x.event === event && x.date === date); // 红框已说冲谁、最好换，这里不再说「不用赶」（N32-6）
   const hour = useRemote<string>(event || OWN_AT[name] ? `picked:${event}|${date}|${name}|${JSON.stringify(jia)}` : null, () => hourSay({ event, name, date }));
   const [tick, setTick] = useState(0); // 勾掉了早办的几样，后面少响几次：那句跟着变
@@ -509,6 +510,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
   return (
     <div className={`next-thing${sang ? ' is-sang' : ''}`}>
       {says ? <p className="next-says">{tidyUser(`${says}。`)}</p> : hour.loading && <p className="next-says" aria-hidden="true">&nbsp;</p> /* 几点好还在取，先占一行 */}
+      {bed && date < bed.from && <p>{tidyUser(bed.say)}</p>}
       {event === 'chuxing' && date >= today && !isOver({ name, date, event }) /* 晚上早出了门，不再问几点走（r35e-2） */ && <GoClock date={date} />}
       {hasNativeBridge() ? <>{remind !== undefined ? remind : date === today && (!picked || !rings.data) /* 当天的不问要不要提醒（r21-30-5）；都响完了也收起（r35e-2） */ ? null : <RemindMe kind="picked" how={rings.data ?? '\u00a0' /* 还在问排了哪几条，先占一行 */} />}<AskCut event={event} name={name} at="pin" today={today} />{hush}</> : date === today || noCal ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button>{stale && tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p>{hush}<KeepNote /></> : quick ? <><CalendarButton {...cal} />{hush}</> : <KeepNote cal={cal} under={hush} />}
       {redo && <p>{tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 正要换的时候这句不能没了（r36e-2） */}</p>}

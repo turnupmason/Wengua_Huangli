@@ -106,6 +106,7 @@ const JIAO: Record<string, string> = {
 const JIAO_KIN: Record<string, string> = { ...JIAO, 友: '宜多聚聚', 亲: '宜亲近、多聚聚' };
 export const jiaoSay = (r: { bInA: Pos; aInB: Pos }, kin = false) => {
   const s = (p: Pos) => (kin ? JIAO_KIN : JIAO)[p.name] ?? (kin ? '书里没单说好，照平常相处就好' : '书里没列进可以结交的几位，平常来往就好');
+  if (r.bInA.name === '命' && r.aInB.name === '命') return `你们俩是同一宿：${s(r.bInA)}。`;
   return `在你这边，对方是「${r.bInA.name}」位：${s(r.bInA)}。在对方那边，你是「${r.aInB.name}」位：${r.aInB.name === r.bInA.name ? '也是一样' : s(r.aInB)}。`;
 };
 

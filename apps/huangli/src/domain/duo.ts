@@ -86,6 +86,8 @@ export function askOut(d: string, day: string, good: string[], name: string, act
   const zhi = [...(isWeekend(d) ? '酉午申未戌巳' : '酉戌午')].find((z) => good.includes(z)), n = '子丑寅卯辰巳午未申酉戌'.indexOf(zhi ?? '子') * 2, out = atHome(name) ? '出去' : '出来';
   // 上面说看电影，复制出去就写看电影（N23h-4：提醒、点进来、复制出去三个主意）；日历那条说了做什么的先照它
   const plan = act ? '' : PLANS.find(([re]) => re.test(said))?.[1];
+  // 9 点到 11 点吃大餐说不通：不在饭点的，这段钟点说的是出门（r15i-3）
+  if (plan && zhi && plan.startsWith('出去') && !'酉午'.includes(zhi)) return `${day} ${n - 1} 点到 ${n + 1} 点${out === '出去' ? '出门' : out}，${plan.slice(1)}？`;
   if (plan) return `${day}${zhi ? ` ${n - 1} 点到 ${n + 1} 点` : isWeekend(d) ? '' : '晚上'}${zhi ? '，' : '有空吗？'}${plan.replace(/^出[去来]/, out)}？`;
   const go = act && `${act.startsWith('去') ? '' : out}${act}`;
   return zhi ? `${day} ${n - 1} 点到 ${n + 1} 点，${go || `${out}${({ 酉: '吃个饭', 午: '吃个午饭', 戌: '走走' } as Record<string, string>)[zhi] ?? '喝点东西'}`}？` : go ? `${day}有空吗？${go}。` : isWeekend(d) ? `${day}有空吗？${out}坐坐。` : `${day}晚上有空吗？${out}吃个饭。`;

@@ -3,9 +3,10 @@
 .mine-acct > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .mine-acct small, .mine-page :is(.mine-list, .mine-year) small { color: var(--mo-3); font-size: var(--fs-sm); line-height: 1.6; }
 .mine-list { display: grid; margin: 0; padding: 0; list-style: none; font: var(--fs-md) / 1.6 var(--sn); }
-.app .mine-list a { position: relative; display: grid; align-content: center; min-height: 58px; padding: 8px 24px 8px 0; box-sizing: border-box; text-decoration: none; overflow-wrap: anywhere; }
+.app .mine-list :is(a, .mine-open) { position: relative; display: grid; align-content: center; min-height: 58px; padding: 8px 24px 8px 0; box-sizing: border-box; text-decoration: none; overflow-wrap: anywhere; }
 .app .mine-list .go { position: absolute; right: 3px; top: 50%; translate: 0 -50%; color: var(--mo-3); font-weight: 400; }
 .app .mine-list small { font-weight: 400; }
+.app .mine-list .mine-open { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .mine-list li + li { border-top: 1px solid var(--rule); }
 .mine-ts { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .mine-months { display: grid; gap: 14px; }
@@ -50,3 +51,4 @@
 .home-rows .mine-shop li > a:only-child { grid-column: 1 / -1; }
 .mine-shop .mine-go { margin-left: auto; font-weight: 600; }
 .mine-shop .mine-go u { text-underline-offset: 3px; }
+.app .mine-list .shun-note { margin: 0; padding-bottom: 14px; }

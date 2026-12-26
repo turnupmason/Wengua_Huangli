@@ -132,7 +132,7 @@ const gist = (n: string) => ({ dream: /梦[见到]|做梦|做了?个?梦/.test(n
 const EMPTY_WORD = /^(自己|他们|她们|我们|大家|有人|别人|东西|一直|突然|然后|后来|觉得|感觉|好像|没有|不是|起来|回来|出来|过来|时候|地方|里面|外面|在|被|把|和|跟|给|到|去|来|是|有|没|不|很|好|人|上|下|里|着|过|得|就|都|也|还|说|要|会|能|多|大|小|个|只|条)$/;
 function thingsOf(s: string): string[] {
   const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;
-  return Seg ? [...new Set([...new Seg('zh', { granularity: 'word' }).segment(s)].map((x) => x.segment))].filter((w) => /\p{L}/u.test(w) && !EMPTY_WORD.test(w)) : []; // 老手机没有分词：只认一样的、整段包着的
+  return Seg ? [...new Set([...new Seg('zh', { granularity: 'word' }).segment(s)].map((x) => x.segment.replace(/^([他她])[^们]$/, '$1') /* 分词把「他在」当一个词 */))].filter((w) => /\p{L}/u.test(w) && !EMPTY_WORD.test(w)) : []; // 老手机没有分词：只认一样的、整段包着的
 }
 /**
  * 前面写过说同一样东西的，最近一回是哪天（D-0047 第 172 条）；没有给空。只比字，不解释：去掉虚的一字不差、一句整个包在另一句里，
@@ -148,7 +148,20 @@ export function sameNote(all: Shuns, day: string): string | undefined {
   };
   return Object.keys(all).filter((d) => d < day && all[d].n && like(all[d].n!)).sort().pop();
 }
-/** 写一句那格的提示字：App 晚上问今天的，说梦也能记；网页另有「昨晚做了梦？记一句」去解梦，不两处问（D-0047 第 172 条）。 */
+/** 写过的里头说同一样东西、记过两回以上的，归到一起（r21i：想知道他来过几回、隔了多久）：头一个是最近一回写的，只数数，不解释。 */
+export function sameNotes(all: Shuns, n = 60): { say: string; days: string }[] {
+  const some = Object.fromEntries(Object.entries(all).filter(([, x]) => x.n).slice(-n)), sets: string[][] = [];
+  for (const d of Object.keys(some)) {
+    const was = sameNote(some, d), g = was && sets.find((x) => x.includes(was));
+    if (g) g.push(d); else sets.push([d]);
+  }
+  const gap = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  return sets.filter((x) => x.length > 1).sort((a, b) => b.at(-1)!.localeCompare(a.at(-1)!)).map((x) => ({
+    say: some[x.at(-1)!].n!,
+    days: `记过 ${x.length} 回：${x.length > 6 ? '最近是' : ''}${x.slice(-6).map(md).join('、')}。最近两回隔了 ${gap(x.at(-2)!, x.at(-1)!)} 天。`,
+  }));
+}
+/** 写一句那格的提示字：App 问的那天（早上是昨天、晚上是今天），说梦也能记；网页另有「昨晚做了梦？记一句」去解梦，不两处问（D-0047 第 172 条）。 */
 export const noteHint = (dream: boolean) => (dream ? '昨晚梦见什么，也能记' : '写一句，明年今天给你看');
 /** 「上回记「梦见他」是 1月5日，那天顺」：长的只引前十二个字，隔年的带上年份。 */
 export const sameSay = (all: Shuns, d: string, day: string): string => {

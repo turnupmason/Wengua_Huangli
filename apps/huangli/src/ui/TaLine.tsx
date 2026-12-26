@@ -3,6 +3,7 @@
  * 存了人的紧挨着「今天对你」四格（on 是那块卡说的哪一天，ForMe 里画，N17-5）；没存的在往下一点问一句「加一个人」（TodayView 里画）。两处同一个组件，只画一处。
  */
 import { useEffect, useState } from 'react';
+import { useAsk } from './TodayExtras';
 import { nowClock, ymd } from '../domain/almanacShared';
 import { aloneSay, askOut, atHome, doOf, duoAhead, duoDays, duoSay, duoWeekends } from '../domain/duo';
 import { parseCal } from '../domain/calLink';
@@ -52,6 +53,9 @@ export function TaLine({ on }: { on?: string }) {
   const [told, setTold] = useState(''), [cal] = useState(() => parseCal(location.hash)); // 从日历「周五约学长看电影」点回来的
   const [here, setHere] = useState(false); // 刚点了「妈妈也在这边」，能撤回
   const [just, setJust] = useState(false); // 刚在这里加好的，就在原处先答今天（r35-B：点了「看今天」没有动静）
+  // 周日晚上问一句今天出去了没有，点一下记一笔（r15i）；和别的问话排队，一回只问一句
+  const [went, setWent] = useState(false), [no, setNo] = useState(false);
+  const may = useAsk('ta', !!on && !!ta && !ta.quiet && atHome(ta.name) && !no && nowClock().h >= 17 && new Date(`${today}T00:00:00Z`).getUTCDay() === 0 && !ta.out?.includes(today) && readAsk()['出去'] !== today, ['back', 'daily', 'shun']);
   const from = day > plus(today, 6) ? day : today; // 日历点进来看远一点的那天，从那天取起
   const key = me && ISO.test(me) && ta && (on || just) ? `ta:${me}:${ta.birth}:${from}` : null;
   const r = useRemote(key, () => Promise.all([forMeDays(me!, from, 8, jia), forMeDays(ta!.birth, from, 8, {}) /* TA 不套我家的生肖、坐向 */, digest().catch(() => [])]).then(([a, b, ds]) => ({ a, b, ds, key })));
@@ -91,7 +95,7 @@ export function TaLine({ on }: { on?: string }) {
   const bigCard = async () => { const { toolCardFile } = await import('./dianji/toolShare'), since = bigSince(today); return toolCardFile({ tool: cn(today), big: fest.replace(/^(?!在一起).*(?=在一起)/, '').replace('满 100', ' 100'), sub: /的/.test(fest) ? undefined /* 自己写的「爸妈的周年」，不是我们俩 */ : `${(meSide(jia) ? jia.nvName : jia.nanName)?.trim() || '我'}和${ta!.name}${since && `，从 ${cn(since)}起`}`, lines: ['往后也好好过。'], file: '好日子', qr: { url: `${shareBase()}#/today`, caption: '扫码看今天的日子' } }); };
   const known = ask && !ta ? people(jia, today) : [];
   if (ask) return (<>
-    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); setOpen(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? NO_SAVE : '写上怎么称呼和生日。'); }}>
+    <form className="shun-card ta-form" onSubmit={(e) => { e.preventDefault(); if (ok && putTa({ ...(ta?.birth === birth ? { ...(ta.out ? { out: ta.out } : {}), ...(ta.wd === undefined ? {} : { wd: ta.wd }) } : {}), name: name.trim(), birth, ...(quiet ?? exName(name) ? { quiet: true as const } : {}) })) { setAsk(false); setErr(''); setJust(true); setLook(true); setOpen(true); requestAnimationFrame(() => document.querySelector('.ta-line')?.scrollIntoView?.({ block: 'center' })) /* 填完看得到答案（N11f-7） */; /* 点了「看今天」就把今天说出来（r35d-2） */ } else setErr(ok ? NO_SAVE : '写上怎么称呼和生日。'); }}>
       {known.length > 0 && <div className="home-acts" role="group" aria-label="存过的人">{known.map(([n, b]) => <button key={b} type="button" onClick={() => { if (putTa({ name: [...n].slice(0, 8).join(''), birth: b })) { setAsk(false); setJust(true); setOpen(true); } }}>{n}</button>)}</div>}
       <label><span>怎么称呼</span><input value={name} maxLength={8} placeholder="如：对象、妈妈、小林" onChange={(e) => setName(e.target.value)} /></label>
       <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
@@ -112,22 +116,26 @@ export function TaLine({ on }: { on?: string }) {
   if (ta.quiet && !look) return <button type="button" className="ta-add" onClick={() => setLook(true)}><b>{tidyUser(ta.name)}</b>只记着<span className="go" aria-hidden="true"> ›</span></button>;
   const off = call && !big && notCallDay(ta, day) && <><b>{tidyUser(ta.name)}</b>{withGo(`每周${'日一二三四五六'[ta.wd!]}打电话`)}</>;
   if (off && !open) return <button type="button" className="ta-add" onClick={() => setOpen(true)}>{off}</button>;
+  const pair = `${when}和${ta.name}`, month = (ta.out ?? []).filter((d) => d.startsWith(today.slice(0, 7))).length, outs = month ? `这个月一起出去 ${month} 回。` : '';
+  const change = <button type="button" className={x && !ta.quiet && (fest || words) ? 'is-quiet' : 'dj-inline'} onClick={() => { setName(ta.name); setBirth(ta.birth); setQuiet(!!ta.quiet); setAsk(true); }}>{withGo('换人')}</button>, acts = !!x && !ta.quiet && !!(fest || words);
   return (
     <section className="shun-card ta-line" aria-label={`${when}和${ta.name}`}>
-      <button type="button" className="ta-add" aria-expanded={open} aria-busy={!say} onClick={() => setOpen(!open)}>{off || <>{!mine /* 「明天和老公」接「先忙你记下的那件事」会读成两个人一起忙 */ && !say.includes(ta.name) ? <b>{tidyUser(`${when}和${ta.name}`)}</b> : say.startsWith(when) && <b>{when}</b>}{say ? tidyUser(say.replace(new RegExp(`^${when}`), '')) /* 行头说过的不说两遍 */ : tidy(r.error ? '网络断了，连上再看' : '正在算')}<span className="go" aria-hidden="true"> ›</span></>}</button>
+      <button type="button" className="ta-add" aria-expanded={open} aria-busy={!say} onClick={() => setOpen(!open)}>{off || <>{!mine /* 「明天和老公」接「先忙你记下的那件事」会读成两个人一起忙 */ && !say.includes(ta.name) ? <b>{tidyUser(`${when}和${ta.name}`)}</b> : say.startsWith(when) && <b>{tidyUser(say.startsWith(pair) ? pair : when)}</b>}{say ? tidyUser(say.startsWith(pair) ? say.slice(pair.length) : say.replace(new RegExp(`^${when}`), '')) /* 行头说过的不说两遍 */ : tidy(r.error ? '网络断了，连上再看' : '正在算')}<span className="go" aria-hidden="true"> ›</span></>}</button>
       {open && <>
       {(ta.quiet || pick || reason || call) && <p>{tidyUser(ta.quiet ? '只记着，不提醒。' : pick ? `${pick}。` : '')}{reason && <> <button type="button" className="dj-inline" aria-expanded={why} onClick={() => setWhy(!why)}>{why ? '收起' : withGo('为什么')}</button></>}{call && !ta.quiet && <> <button type="button" className="dj-inline" onClick={() => { if (putTa({ ...ta, near: true })) setHere(true); }}>{tidyUser(`${ta.name}也在这边`)}</button></>}</p>}
       {here && ta.near && <p role="status"><small>{tidy('好，以后照约出来见面说。')}</small><button type="button" className="dj-inline" onClick={() => { putTa({ ...ta, near: undefined }); setHere(false); }}>撤回</button></p>}
       {why && reason && <p><small>{tidyUser(reason)}</small></p>}
-      {x && !ta.quiet && (fest || words) && <div className="home-acts">{fest && <ShareButtons quick="发一张图" image={bigCard} text={() => ''} />}{words && <button type="button" onClick={() => void sendWords(words).then(setTold)}>{tidyUser(`跟${ta.name}说一声`)}</button>}</div>}
+      {acts && <div className="home-acts">{fest && <ShareButtons quick="发一张图" image={bigCard} text={() => ''} />}{words && <button type="button" onClick={() => void sendWords(words).then(setTold)}>{tidyUser(`跟${ta.name}说一声`)}</button>}{change}</div>}
       {told && <p role="status"><small>{tidyUser(told)}</small></p>}
       {call && !ta.quiet && <CallWeek ta={ta} today={today} />}
       {!ta.quiet && day === today && <>
         {!hasNativeBridge() && !call && (!again ? <p><small>{tidy('往后几个周末已放进手机日历。')}</small><button type="button" className="dj-inline" onClick={() => setAgain(true)}>再放一次</button></p> /* 放过了不天天占一颗大按钮，快用完再提（r04-32-4） */ : <CalendarButton label="周末哪天见，放进手机日历" name={`周末和${ta.name}`} days={weekends} done={() => putAsk(`周末|${ta.name}`, today)} />)}
       </>}
       {!ta.quiet && !big && (day === today || day === plus(today, 1)) /* 晚上来的看的是明天，也要问得到（05h-2） */ && <Together name={ta.name} today={today} once />}
-      <p><button type="button" className="dj-inline" onClick={() => { setName(ta.name); setBirth(ta.birth); setQuiet(!!ta.quiet); setAsk(true); }}>{withGo('换人')}</button></p>
+      {outs && !went && <p><small>{tidy(outs)}</small></p>}
+      {!acts && <p>{change}</p>}
       </>}
+      {(may || went) && (went ? <p role="status"><small>{tidy(`记下了。${outs}`)}</small></p> : <div className="shun-ask"><b>{tidyUser(`今天和${ta.name}出去了吗？`)}</b><div className="shun-btns"><button type="button" onClick={() => { if (putTa({ ...ta, out: [...(ta.out ?? []), today] })) setWent(true); }}>去了</button><button type="button" onClick={() => { putAsk('出去', today); setNo(true); }}>没有</button></div></div>)}
     </section>
   );
 }

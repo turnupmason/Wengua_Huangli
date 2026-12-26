@@ -73,6 +73,7 @@ const LeadChunk = lazyRetry(() => import('./LeadSay').then((m) => m.LeadSay), '�
 const TaChunk = lazyRetry(() => import('./TaLine').then((m) => m.TaLine), '今天和 TA');
 const GoChunk = lazyRetry(() => import('./WeekGo').then((m) => m.WeekGo), '这一周怎么安排');
 const NianChunk = lazyRetry(() => import('./WeekGo').then((m) => m.GuonianGo), '过年安排');
+const WroteChunk = lazyRetry(() => import('./ShunCard').then((m) => m.WroteThat), '那天写的');
 const ShunChunk = lazyRetry(() => import('./ShunCard').then((m) => m.ShunCard), '今天顺不顺');
 const CallChunk = lazyRetry(() => import('./CallGo').then((m) => m.CallGo), '家里的日子');
 const AsksChunk = lazyRetry(() => import('./CommonAsk').then((m) => m.default), '常问的');
@@ -683,7 +684,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const t = setTimeout(() => { document.title = `${date === today ? '今日' : cnDay(date, date.slice(0, 4) === today.slice(0, 4))[0]}黄历 - 问卦•黄历`; });
     return () => clearTimeout(t);
   }, [date, today]);
-  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Nian = NianChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk().Component;
+  const fm = ForMeChunk.useChunk(), Fm = fm.Component, Fa = ForMeAheadChunk.useChunk().Component, Ta = TaChunk.useChunk().Component, Shun = ShunChunk.useChunk().Component, Wrote = WroteChunk.useChunk().Component, Go = GoChunk.useChunk().Component, Nian = NianChunk.useChunk().Component, Ls = LeadChunk.useChunk().Component, Call = CallChunk.useChunk().Component;
   // 第一句要等他这 8 天的四格：和撕页同时去取，不等撕页到了才问（同一次请求，LeadSay、ForMe 接着用）
   const mine8 = meBirth(jia) ? (date === today || date === addDays(today, 1) ? today : date) : '';
   const [later, setLater] = useState(false);
@@ -769,6 +770,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
         {note && <p className="today-note" role="status">{tidy(note)}</p>}
         {wiped && !lost && !anyKept() && date === today && <p className="today-note" role="status">{tidy('以前存的，Safari 清掉了。放进过手机日历的，点那条进来还认得。')}<a href="#/cunfen">{withGo('别的怎么拿回来')}</a></p>}
+        {Wrote && date < today && <Wrote day={date} />}
         <PickedDays today={today} off={date !== today} onPick={onPick} />
         {/* 第十一轮 r39-2：昨天问的准不准。倒数那行占着时挪到宜忌下面 */}
         {/* 离得远的倒数让一让，到期要问的那句留在首屏（r22f-1：它是回来看的头一个理由）；今天、明天就有事的还挪下面 */}
@@ -1121,6 +1123,8 @@ function Ahead({ today, say, up, onDay, onPick, children }: { today: string; say
     && !comingDates('').some((x) => cert({ event: x.event!, name: x.name }) === k && (x.date >= today || daysTo(today, x.date) < 90)));
   useEffect(() => { if (on) markFollow(on, today); }, [on, today]);
   const due = (Object.keys(DUE_SAY) as EventId[]).find((e) => eventState(e, today).due);
+  // 看过「我家九宫格」的：这个月头朝哪睡、坐着朝哪（r17i），换月那天写换成什么
+  const jia9 = useRemote(go && localStorage.getItem('huangli.wojia') ? `wojia:${today}:${JSON.stringify(jia)}` : null, () => import('../services/wojia').then((m) => m.monthLine(today))).data;
   const tm = addDays(today, 1);
   // 第十一轮 r13-5、r23-2：宝宝的事从满月（百日）那天起找，不推一个不能办的日子
   const kid = on === 'manyue' || on === 'titai' || on === 'bairi' ? pickDefaults(on, jia, today).kid?.birth ?? jiaDue(jia, today) : undefined;
@@ -1145,6 +1149,7 @@ function Ahead({ today, say, up, onDay, onPick, children }: { today: string; say
       {due && d && To({ onClick: () => onPick(due, d.d), children: `上次 ${cnDay(eventState(due, today).last!)[0].slice(5)}${due === 'titou' ? cutDid(eventState(due, today).name) /* r25f-3、r01f-3 */ : DUE_SAY[due]}，${dayOf(d.d)}合适` })}
       {rounds?.filter((x) => !(x.event === 'titou' && due) && !all.some((v) => v.event === x.event)).slice(0, 2).map((x) => <Fragment key={x.event}>{To({ onClick: () => { location.hash = x.hash; }, children: `下回${x.hid ? '那件事' : x.name}：${x.date === today ? x.say.replace(/^.*?）/, '今天') : x.say}` })}</Fragment>)}
       {moon && moon.d !== tm /* 明天就是的，「明天」那行已说 */ && To({ onClick: () => onDay(moon.d), children: `下个初一十五：${moon.l}，${cnDay(moon.d, true).join('（')}）` })}
+      {jia9 && <button type="button" onClick={() => { location.hash = '#/tuisuan/wojia'; }}><b>这个月家里</b><span className="sr">：</span>{withGo(jia9.replace('头朝', '头\u2060朝') /* 大字时不拆在「头」后面 */)}</button>}
       {held.slice(0, 2).map((x) => <Fragment key={x.hash}>{To({ onClick: () => { location.hash = x.hash; }, children: `${isSecret(x.name, x.event) ? '先放着的那件' : `${x.name}先放着`}：${dayOf(x.date)}` })}</Fragment>)}
       {look && To({ onClick: () => { location.hash = `#/pick?e=${look[0] === '领证' ? 'jiaqu' : look[0]}&m=${look[1]}${look[0] === '领证' ? '&lz=1' : look[0] === 'jiaqu' ? '&lz=0' : ''}`; }, children: `接着看${look[0] === '领证' ? '领证' : look[0] === 'jiaqu' ? '婚礼' : short(look[0] as EventId)}：${yearOf(`${look[1]}-01`, today)}${Number(look[1].slice(5))}月` })}
       {on && mth ? To({ onClick: () => { location.hash = `#/pick?e=${on}&m=${mth}`; }, children: `接着看${name}：${yearOf(`${mth}-01`, today)}${Number(mth.slice(5))}月` }) : on && To({ onClick: () => onPick(on, s?.d), children: (on === 'kaoshi' && name === '面试' ? '哪天面试？记下来' : hid && WHICH_DAY[on] ? '上次看的那件，哪天去？记下来' : WHICH_DAY[on]) ?? (s ? `接着看${name}${zx && start > today ? `，按装修${workText(workDays())}算` : ''}：${s.best ? nearSay(s, dayOf) : `${nearSay(s, dayOf)}${isEve(s.d) ? '，' : ''}${s.t}`}` : `接着看${name}的日子`) })}
@@ -1160,7 +1165,7 @@ function NextGood({ date, onPick, ids, own }: { date: string; onPick: (e: EventI
   const today = ymd(new Date());
   const jq = eventState('jiaqu', today);
   const wed = jq.name === '领证' && (!!jq.next || jq.rest) && readAsk().nowed !== 'x' /* 说了不办婚礼（r15-N7） */;
-  const mine = [...new Set<EventId>([...(wed ? [] /* 这里只看七天，办婚礼来不及（p13d-4） */ : jq.next && daysTo(jq.next, today) <= 30 ? ['anchuang'] as EventId[] /* 婚礼定了、快到了才说安床（r14-F、N04-5） */ : []), ...(own ? ids.filter((id) => id !== following(today)) : [])])].filter((id) => { const x = eventState(id, today); return !KID_EVENTS.has(id) /* 宝宝的事从满月起找，只在「接着看」说（L05-B） */ && ((wed && id === 'jiaqu') || (!x.next && !x.rest && !(id === 'titou' && homeNow(today).sad?.(date)))); });
+  const mine = [...new Set<EventId>([...(wed || jq.name === '领证' ? [] /* 这里只看七天，办婚礼来不及（p13d-4） */ : jq.next && daysTo(jq.next, today) <= 30 ? ['anchuang'] as EventId[] /* 婚礼定了、快到了才说安床（r14-F、N04-5） */ : []), ...(own ? ids.filter((id) => id !== following(today)) : [])])].filter((id) => { const x = eventState(id, today); return !KID_EVENTS.has(id) /* 宝宝的事从满月起找，只在「接着看」说（L05-B） */ && ((wed && id === 'jiaqu') || (!x.next && !x.rest && !(id === 'titou' && homeNow(today).sad?.(date)))); });
   const { ok, tierOn } = useOften(date, mine), soon = useSoon(date, mine, 1, true);
   if (!ok) return null;
   // 第十轮：几件都不宜的日子，常看那一排已直接写最近的好日子，不再说第二遍

@@ -5,7 +5,7 @@
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { askFrom, askLater, askScore, LATER_DAYS, markAsk, readAsks, sameAsk, type Ask } from '../domain/asks';
-import { finWord, giftHash, giftOf, memoDone, memoOf } from '../domain/after';
+import { chainOf, finWord, giftHash, giftOf, memoDone, memoOf } from '../domain/after';
 import { joinLabel } from '../domain/products';
 import { dayOf, dropLabel, plus, yearOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
@@ -25,9 +25,10 @@ import { FOLLOW_EVT, putFollow } from '../services/follow';
 import { followRows, homeAll, myFests, shopRows } from '../services/homePlan';
 import { renoNow } from '../services/reno';
 import { homeYear, leftDays, monthName, rowDate, taisuiSay, yearEnd, yearHours, type YearMonth } from '../services/homeYear';
-import { familyGz, jiaReady, useJia, type Jia } from '../services/jia';
+import { jiaNames, familyGz, jiaReady, useJia, type Jia } from '../services/jia';
+import { putTa, useTa } from '../services/ta';
 import { hasMine } from '../services/keep';
-import { hasNativeBridge } from '../services/platform';
+import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { calIn, memoIcs } from '../services/nextAsk';
 import { daysTo, examDays, resultDays, useComing, type Coming, type KeptDate } from '../services/picked';
 import { openAccount } from './AccountFrame';
@@ -38,7 +39,7 @@ import { FamilyDays } from './FamilyDays';
 import { DoneSheet } from './DoneSheet';
 import { FromNote } from './FromNote';
 import { iosSafari, keepSay, LostLine } from './KeepLine';
-import { Anniv, DebtAsk, DoneEarly, NextAsk } from './NextThing';
+import { Anniv, BeMate, DebtAsk, DoneEarly, NextAsk } from './NextThing';
 import { GuonianGo } from './WeekGo';
 import { PickChanges } from './PickedDays';
 import { RenoLine } from './RenoLine';
@@ -46,6 +47,7 @@ import { cutAfter } from '../domain/cutAfter';
 import { Nw, tidy, tidyUser, Zw, withGo } from './tidy';
 import './remind.css';
 import './next.css';
+import './shun.css';
 import './review-jia.css'; // PickChanges 那张卡的样式在里面（38h-排1）
 import { land } from './stay';
 import './mine.css';
@@ -160,6 +162,7 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       <section className="remind-card">
         <ul className="mine-list">
           {ready && home}
+          <CallRow today={today} />
           {jia.shan && <Line href="#/tuisuan/wojia" name="我家九宫格" say="书桌、床头、动工各在哪一边，每个月换" />}
           <Line href="#/tixing" name={hasNativeBridge() ? '提醒与小组件' : '日历提醒'} say={hasNativeBridge() ? '到日子说一声，桌面上看得到倒数' : '放进手机日历，到日子说一声'} />
           <Line href="#/cunfen" name="存一份、拿回来" say={keepSay() || (hasNativeBridge() ? '换手机以前，先存一份' : '换手机、换浏览器以前，先存一份')} />
@@ -168,6 +171,25 @@ export function MineView({ user, state, retry }: { user: CloudUser | null | unde
       </section>
     </div>
   );
+}
+
+/** 领过证、办过婚礼的，称呼随时能改（r15i-1：「叫老公」只出现一眼，手快关掉就一直是「新郎」）。 */
+function CallRow({ today }: { today: string }) {
+  const [jia, setJia] = useJia(), ta = useTa(), [on, setOn] = useState(false), [n, setN] = useState(''), [said, setSaid] = useState('');
+  const now = ta?.mate ? ta.name : jiaNames(jia).find((x) => x !== '你' && x !== '我'), two = !!jia.birth && !!jia.nvBirth;
+  if (jia.single || !now || !(ta?.mate || two) || !doneDates(today).some((x) => /^(cert|wed)$/.test(chainOf(x.name, x.event) ?? ''))) return null;
+  // 知道哪一位是对方的，叫什么随他写；不知道的先问叫老公还是老婆
+  const his = jia.self ? jia.self === '女' : ta?.mate && two && ta.birth !== jia.nvBirth, birth = two ? (his ? jia.birth : jia.nvBirth) : ta?.birth, sure = !!jia.self || !!ta?.mate;
+  const save = () => {
+    const name = n.trim();
+    if (!name) return;
+    if (two) setJia({ ...jia, engaged: undefined, self: his ? '女' : '男', ...(his ? { nanName: name } : { nvName: name }) });
+    const ok = !birth || putTa({ ...(ta?.birth === birth ? ta : {}), name, birth, mate: true });
+    setSaid(ok ? `好，往后都叫${name}。` : NO_SAVE); if (ok) { setOn(false); setN(''); }
+  };
+  return <li><button type="button" className="mine-open" aria-expanded={on} onClick={() => { setOn(!on); setSaid(''); }}><b>{go('改称呼')}</b><small>{tidyUser(`现在叫「${now}」`)}</small></button>
+    {on && (sure ? <form className="shun-note" onSubmit={(e) => { e.preventDefault(); save(); }}><input aria-label="往后叫什么" placeholder="如：老公、老婆" maxLength={8} value={n} onChange={(e) => setN(e.target.value)} /><button type="submit">记下</button></form> : <BeMate today={today} stay />)}
+    {said && <p role="status"><small>{tidyUser(said)}</small></p>}</li>;
 }
 
 /** 借出去还没还的一笔（N32-21）：还了点掉，没还的改个日子。 */

@@ -52,6 +52,7 @@ function leave(eve: string, first: string, region: HolidayRegion | ''): string {
 export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
   const { spring, eve, rows } = guonian(today, o.zao), { solo, mourn, tz } = o, tonight = eveSay(eve, tz, mourn);
   const zao = rows.find((x) => x.key === (o.zao === '24' ? 'xiaonian2' : 'xiaonian')) ?? rows.find((x) => x.key.startsWith('xiaonian'))!;
+  const xn = rows.filter((x) => x.key.startsWith('xiaonian')).map((x) => mdOf(x.date)), both = xn.length > 1 ? xn.join('或') : ''; // 和搜「大扫除」说同两天（r17i-8）
   const lantern = rows.at(-1)!.date;
   // 新加坡、马来西亚的华人超市就是平常的超市
   const near = !aheadOf(eve, tz, 0);
@@ -73,7 +74,7 @@ export function abroadYear(today: string, o: AbroadOpt = {}): AbroadYear {
   const { hair: cut } = o, now = !!cut && cut === [zao.date, today].sort()[1];
   const items: (AbroadItem | false)[] = [
     ...w.map((x, i): AbroadItem => ({ ...x, on: plus(last, -7 * (w.length - 1 - i)) })),
-    { key: '小年', on: zao.date, title: now ? '小年：打扫屋子，剪个头发' : '小年：打扫屋子', short: now ? '打扫、剪头发' : cut ? `打扫屋子；头发约 ${mdOf(cut)}剪` : '打扫屋子', how: `不要的东西清掉，床单、毛巾换干净的。${now ? '头发这天剪正合适。' : cut ? `头发 ${day(cut)}剪合适。` : cut === '' ? '' : '头发赶在年前剪。'}`, ...(cut === '' ? {} : { go: hair }) },
+    { key: '小年', on: zao.date, title: now ? '小年：打扫屋子，剪个头发' : '小年：打扫屋子', short: now ? '打扫、剪头发' : cut ? `打扫屋子；头发约 ${mdOf(cut)}剪` : '打扫屋子', how: `${both ? `${both}，哪天扫都行。` : ''}不要的东西清掉，床单、毛巾换干净的。${now ? '头发这天剪正合适。' : cut ? `头发 ${day(cut)}剪合适。` : cut === '' ? '' : '头发赶在年前剪。'}`, ...(cut === '' ? {} : { go: hair }) },
     !mourn && { key: '红包', on: plus(eve, -4), title: solo ? '红包备好，零钱看看够不够' : '两头的红包，先备好', short: '备好红包', how: solo ? '家里人的用微信发，先看零钱够不够；也给自己留一个。' : '家里人的用微信发，先看零钱够不够；这边孩子的装进红包封，当面给。', go: ['#/renqing', '红包记一笔'] },
     !solo && { key: '约好', on: plus(eve, -2), title: '和家里约好，除夕几点视频', short: '约好除夕几点视频', how: tonight.plan },
     { key: '除夕', on: eve, title: solo ? '除夕：吃顿好的，和家里视频' : '除夕：吃年夜饭，和家里视频', short: '吃年夜饭，和家里视频', how: solo ? '家里开饭那会儿打过去，隔着屏幕一起吃；零点再说一声新年好。' : tonight.on },

@@ -3,14 +3,14 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Tools from '../src/ui/dianji/Tools';
 import { wojia } from '../src/domain/wojia';
-import { homeOf, homesOf, familyOf, wojiaDays, wojiaNotes } from '../src/services/wojia';
+import { bedSoon, homeOf, homesOf, familyOf, monthLine, wojiaDays, wojiaNotes } from '../src/services/wojia';
 import { wojiaText } from '../src/ui/dianji/tools/wojiaCard';
 import type { Jia } from '../src/services/jia';
 
 /** 虚构：一个人住，大门朝南（坐子），1991 年生。 */
 const R17 = { name: '我', single: true, birth: '1991-06-15', shan: '子' } as Jia;
 const Z = (s?: string | null) => (s ?? '').replace(/[​⁠]/g, '').replace(/ /g, ' ').trim();
-const put = (j?: Jia) => { localStorage.clear(); if (j) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [j] })); };
+const put = (j?: Jia) => { localStorage.clear(); localStorage.setItem('huangli.wojia', JSON.stringify({ 家: 'own' })) /* 说过是自己的房子，图上才标动工 */; if (j) localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [j] })); };
 const at = (d: string) => vi.setSystemTime(new Date(`${d}:00+08:00`));
 const cells = (c: Element) => Object.fromEntries([...c.querySelectorAll('.wj-grid > button')].map((b) => [Z(b.querySelector('b')?.textContent), [...b.querySelectorAll(':scope > span')].map((x) => Z(x.textContent))]));
 const btn = (c: Element, name: RegExp | string) => [...c.querySelectorAll('button')].find((b) => (typeof name === 'string' ? Z(b.textContent) === name : name.test(Z(b.textContent))))!;
@@ -49,7 +49,7 @@ describe('这一页', () => {
     put(R17);
     const c = await open();
     expect(cells(c)).toEqual({
-      西北: ['动工避开'], 北: ['书桌放这边', '动工避开'], 东北: ['照常住'],
+      西北: ['动工避开'], 北: ['书桌放这边', '头别朝这边', '动工避开'], 东北: ['照常住'],
       西: ['睡觉头朝这边', '坐着朝这边', '动工避开'], 大门朝南: ['动工避开'], 东: ['照常住'],
       西南: ['照常住'], 南: ['动工避开'], 东南: ['上香挂画选这边'],
     });
@@ -72,12 +72,24 @@ describe('这一页', () => {
     fireEvent.click(btn(c, /^东照常住/));
     expect(Z(c.querySelector('#wj-more')!.textContent)).toContain('书桌、床头、坐向，书上都没说到这边，照常住。');
   });
+  it('租的、还没说的不标动工；点了「自己的」才标，能改回来（r17i-1）', async () => {
+    put(R17); localStorage.removeItem('huangli.wojia');
+    const c = await open();
+    expect(Z(c.querySelector('.wj-grid')!.textContent)).not.toContain('动工');
+    expect(cells(c).北).toEqual(['书桌放这边', '头别朝这边']);
+    expect(Z(c.textContent)).not.toMatch(/动工：|先别动(?!工)/);
+    fireEvent.click(btn(c, '自己的'));
+    expect(cells(c).西北).toEqual(['动工避开']);
+    fireEvent.click(btn(c, '租的'));
+    expect(cells(c).西北).toEqual(['照常住']);
+    expect(JSON.parse(localStorage.getItem('huangli.wojia')!)).toEqual({ 家: 'zu' });
+  });
   it('下个月（2月4日换）：图跟着换；这个月、下个月变什么都写着哪天', async () => {
     put(R17);
     const c = await open();
     expect(Z(c.textContent)).toContain('下个月 2月4日起变什么');
     fireEvent.click(btn(c, /^下个月2月4日–3月5日$/));
-    expect(cells(c)).toMatchObject({ 东: ['睡觉头朝这边'], 南: ['坐着朝这边', '动工避开'], 东南: ['上香挂画选这边', '动工可以'], 北: ['书桌放这边'] });
+    expect(cells(c)).toMatchObject({ 东: ['睡觉头朝这边'], 南: ['坐着朝这边', '动工避开'], 东南: ['上香挂画选这边', '动工可以'], 北: ['书桌放这边', '头别朝这边'] });
   });
   it('免费：这个月、下个月都看得到，往后一年一句话加开通；会员：十二个月一行一个，点了换图', async () => {
     put(R17);
@@ -95,7 +107,7 @@ describe('这一页', () => {
   it('「我家」有另外的地方：两处换着看，店铺不列', async () => {
     put({ ...R17, places: [{ name: '爸妈家', shan: '卯' }, { name: '小店', shan: '午', shop: true }] } as Jia);
     const c = await open();
-    expect([...c.querySelectorAll('.alm-place-pick button')].map((b) => Z(b.textContent))).toEqual(['家', '爸妈家']);
+    expect([...c.querySelectorAll('p.alm-place-pick button')].map((b) => Z(b.textContent))).toEqual(['家', '爸妈家']);
     fireEvent.click(btn(c, '爸妈家'));
     expect(cells(c)).toHaveProperty('大门朝西');
     expect(c.querySelector('.dj-save')).toBeNull();
@@ -107,6 +119,24 @@ describe('这一页', () => {
     await waitFor(() => expect(Z(container.textContent)).toContain('刚才没连上，先按免费的算'), { timeout: 10000 });
     await act(async () => {});
   }, 15000);
+});
+
+describe('首页那一行、挪床的好年份（r17i）', () => {
+  it('看过九宫格、说过大门朝向的才有；换月那天写换成什么；租的提醒里也不提动工', () => {
+    put(R17);
+    expect(monthLine('2027-01-06')).toBe('头朝西睡、坐着朝西');
+    expect(monthLine('2027-02-04')).toBe('今天起换成头朝东睡、坐着朝南');
+    expect(monthLine('2027-03-06')).toMatch(/^今天起换成坐着朝/);
+    localStorage.setItem('huangli.wojia', '{"家":"zu"}');
+    expect(JSON.stringify(wojiaNotes('2027-01-06'))).not.toMatch(/动工/);
+    localStorage.removeItem('huangli.wojia');
+    expect(monthLine('2027-01-06')).toBe('');
+  });
+  it('快到挪床的好年份了，先说哪天起；已经是了不说', () => {
+    put(R17);
+    expect(bedSoon('2027-01-06')).toEqual({ from: '2027-02-04', say: '2月4日起是你挪床的好年份，不急的可以等到那时候。' });
+    expect(bedSoon('2027-02-10')).toBeUndefined();
+  });
 });
 
 describe('从「我家」取什么', () => {

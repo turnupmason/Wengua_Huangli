@@ -69,7 +69,7 @@ export function AbroadYear({ x, today, redo }: { x: Abroad; today: string; /** �
       </div>}
       {!solo && today < call.on && <div className="abroad-eve">
         <p><b>{tidy('除夕给家里打电话')}</b><span>{tidy(`${mdOf(call.on)}（${weekOf(call.on)}）${call.clock}`)}</span></p>
-        {hasNativeBridge() ? <RemindMe kind="fest" how="过节前说一声，除夕当天也说" />
+        {hasNativeBridge() ? <RemindMe kind="call" day={call.on} />
           : rang ? <p><small>{tidy('放进手机日历了。')}</small><button type="button" className="dj-inline" onClick={() => put('日历')}>再放一次</button></p>
             : <CalendarButton label="放进手机日历" name="除夕给家里打电话" done={() => void abroadPut(y.year, '日历', today)} days={() => [callIcs(call)]} />}
       </div>}
