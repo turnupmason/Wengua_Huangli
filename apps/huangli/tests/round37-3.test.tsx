@@ -180,7 +180,7 @@ describe('神诞与斋日', () => {
   });
   it('网页里点「提醒我」：到提醒页勾着的就是刚才要的那一样，不是「每天宜什」', async () => {
     const boxes = () => Object.fromEntries([...document.querySelectorAll<HTMLInputElement>('.remind-feeds input')].map((x) => [x.parentElement!.textContent!.slice(0, 4), x.checked]));
-    const url = () => decodeURIComponent(document.querySelector<HTMLInputElement>('input[aria-label="订阅地址"]')!.value);
+    const url = () => decodeURIComponent(document.querySelector<HTMLInputElement>('[aria-label="订阅地址"]')!.value);
     let c = await find('2026-12-24', '关公');
     fireEvent.click(btn(c, /前一晚提醒我/));
     expect(location.hash).toBe('#/tixing?to=gods'); expect(readRemind().gods).toEqual(['关圣帝君']);
