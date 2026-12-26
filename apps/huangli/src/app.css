@@ -61,8 +61,10 @@ html[data-fs='1'] { font-size: 112.5%; }
 html[data-fs='2'] { font-size: 125%; }
 html[data-fs='3'] { font-size: 150%; }
 
+/* 顶栏用 fixed，不用 sticky：iOS Safari 里填过字再由脚本滚回页顶，sticky 的那层会留在原来的位置，掉到页面中间压住字（2026-12-25 模拟器五套里三套拍到；同一屏 fixed 的底栏没事）。高由 .app 的上留白让出来 */
+.app { --head-h: 61px; padding-top: calc(var(--app-safe-top) + var(--head-h)); }
 .app-head {
-  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: calc(var(--app-safe-top) + 8px) 16px 8px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: calc(var(--app-safe-top) + 8px) 16px 8px;
   background: color-mix(in srgb, var(--xuan) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule);
 }
 .app-brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mo); text-decoration: none; font: 600 var(--fs-lg) var(--hd); letter-spacing: 0.08em; white-space: nowrap; }
@@ -270,6 +272,7 @@ ul.zl-explain li + li { margin-top: 4px; }
 @page { size: A4; margin: 12mm; }
 @media print {
   html, body, .app { background: #fff !important; }
+  .app { padding-top: 0; }
   .app-head, .app-foot, .no-print, .alm-bar { display: none !important; }
   .app-main { padding: 0; max-width: none; zoom: 1 !important; }
 }

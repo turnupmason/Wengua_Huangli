@@ -535,6 +535,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   .app .app-brand { font-size: min(18px, var(--fs-lg)); }
 }
 @media screen and (orientation: landscape) and (max-height: 480px) {
+  .app { --head-h: 51px; }
   .app .app-head { padding-block: calc(var(--app-safe-top) + 3px) 3px; } /* 留 3px：选中的底色、「设置」「我的」的框原来顶着页头上下两边（第三十三批 6.03） */
   .app .app-main { padding-top: 8px; }
   .app .today-page { gap: 8px; }
@@ -622,6 +623,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
 
 /* 矮屏把家庭编辑排在提醒旁，保留完整内容与触控高度。 */
 @media (max-width: 680px) and (max-height: 770px) {
+  .app { --head-h: 51px; }
   .app .app-head { padding-block: calc(var(--app-safe-top) + 3px) 3px; }
   .app .app-main { padding-top: 6px; }
   .app .dj-reading { top: calc(var(--app-safe-top) + 51px); }
