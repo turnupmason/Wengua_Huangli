@@ -152,6 +152,7 @@ function spanIn(q: string, today: string): Span | null {
     return !m[1] && b < today ? out(addDays(a, 7), addDays(b, 7), m[0]) : out(a, b, m[0]);
   }
   // 这几天
+  if ((m = /(今天|明天|后天)(?:或者?|还是|和|跟|、)(明天|大?后天)/.exec(q))) { const k = ['今天', '明天', '后天', '大后天']; return out(addDays(today, k.indexOf(m[1])), addDays(today, k.indexOf(m[2])), m[0]); }
   m = /大后天|今明(?:两天)?|明后(?:两)?天|今[天晚日早]|明[天晚日早]|后天|[这近]两天|[这近]几天|过几天|过两天/.exec(q);
   if (m) { const k = m[0]; if (/今明|明后/.test(k)) return out(addDays(today, /今/.test(k) ? 0 : 1), addDays(today, /今/.test(k) ? 1 : 2), k); const i = /大后天/.test(k) ? 3 : /^后天/.test(k) ? 2 : /^明/.test(k) ? 1 : 0; return /[两几]天/.test(k) ? out(addDays(today, /过/.test(k) ? 2 : 0), addDays(today, /过/.test(k) ? 7 : /两/.test(k) ? 2 : 5), k) : out(addDays(today, i), addDays(today, i), k); }
   // 年前、年后；农历整月
