@@ -244,6 +244,8 @@ const JIANGYI_IN: [string, string][] = [
   ['第八期：安葬全章', 'anzang pochou gaizang fuzang'],
   ['第九期：寿木、生坟与六壬演禽', 'shoumu shengji'],
 ];
+/** 单搜一部书的俗称、简称（董公选日、协纪、鳌头通书），是哪一部；不是书名的给空。 */
+export const bookIdOf = (q: string): string => (/^[^《》\s]{2,9}$/.test(q) && !/[吗呢？?]|怎么|什么|在哪/.test(q) && BOOK_NAMES.find(([re]) => re.test(q))?.[1]) || '';
 /** ev、monthZhi 给了就落到讲这件事（《董公》讲这个月）的那一节，没给到封面。 */
 export const bookHref = (name: string, ev?: string, monthZhi?: string): string | null => {
   const id = BOOK_NAMES.find(([re]) => re.test(name))?.[1];

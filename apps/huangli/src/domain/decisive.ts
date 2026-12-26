@@ -12,6 +12,7 @@ import { FLAT } from './calendarShare';
 import { byCourt } from './errand';
 import { afterLabel, bannedHours, bestHours, chongBan, hourLabel, hourWindow, orderHours, usableWhenNone, usableWindow, xphFallback } from './hourSay';
 import { SOON_EV } from './pickCard';
+export { qingSay } from './pickCard';
 import { shenPlain } from './shenPlain';
 import type { EventId } from './almanacShared';
 
@@ -196,7 +197,6 @@ export function hourUse<T extends Hr>(ev: EventId, j: Pick<AlmanacJudgedData, 'c
 export const flatGo = (other = false) => `${FLAT}，照常出门就好${other ? '；书上另有忌出行的说法，仅供参考' : ''}`;
 /** 喜事最近（最好）的一天正逢清明（第十轮复测 p34-N1、p34-5）：选日子、免费预告、官网同一句；alt 是下一个不逢俗忌的上吉、次吉。 */
 export const qingDay = (d?: { cautions?: string[] } | null) => isQing(d?.cautions ? { cautions: d.cautions } : undefined); // 和 altDay.ts 同一处认
-export const qingSay = (alt?: string | null, year = '') => `这天是清明，民间少办喜事${alt ? `，介意的用${alt.slice(0, 4) === year ? '' : `${alt.slice(0, 4)}年`}${Number(alt.slice(5, 7))}月${Number(alt.slice(8))}日（周${'日一二三四五六'[new Date(`${alt}T12:00:00Z`).getUTCDay()]}）` : ''}`;
 /** 清明只在卡上提醒、不排后（D-0037 Q1），算「逢不逢俗忌」时不算它。 */
 export const sujiSkip = (cautions: string[] = []) => sujiDay(cautions.filter((c) => !c.startsWith('民间习俗：清明')));
 /** 「最近的好日子」挑哪天：逢俗忌的让给不逢的；初一、赤狗、元宵、除夕（jump）连「平」也让。免费预告和会员页同一处挑。ds 按先后排好、都是平以上。 */

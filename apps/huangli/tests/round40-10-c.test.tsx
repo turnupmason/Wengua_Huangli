@@ -56,7 +56,7 @@ describe('年份只有一条规矩：跨了年、又在两个月以外才写', (
   it('别处不自己算年份（只到月份的抬头不算）', () => {
     const own = /slice\(0, 4\)(\)|) ?(===|!==)[^;\n]{0,80}\? '' : `\$\{[^`]{0,40}slice\(0, 4\)\}年`/;
     const bad = ['src/domain', 'src/services', 'src/ui'].flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => readFileSync(`${d}/${f}`, 'utf8').split('\n').filter((x) => own.test(x)).map(() => `${d}/${f}`)));
-    expect(bad.sort()).toEqual(['src/domain/decisive.ts' /* 清明那句：和正看的那天比，不是和今天比 */, 'src/domain/familyDays.ts' /* yearsIn：一张单子一起写不写，就在 yearOf 旁边 */, 'src/domain/pickCard.ts', 'src/services/homeYear.ts' /* 这两处是「2027年1月」这样的月份 */]);
+    expect(bad.sort()).toEqual(['src/domain/familyDays.ts' /* yearsIn：一张单子一起写不写，就在 yearOf 旁边 */, 'src/domain/pickCard.ts' /* 清明那句：和正看的那天比，不是和今天比 */, 'src/domain/pickCard.ts', 'src/services/homeYear.ts' /* 这两处是「2027年1月」这样的月份 */, 'src/ui/SpanSay.tsx' /* 和问的那段头一天比 */]);
   });
 });
 

@@ -6,6 +6,7 @@
  * 第三轮裁决（D-0020）：可存多套（B-11；第五轮 D-0022 第 24 点起最多 5 套）；身份加「准备结婚」；可「以妻子为主」（B-12，只换主事人，规则不变）；
  * 出生地时区选填，先换成北京时间再推生年（O-04②）。
  */
+import { SHU_HAI, SHU_PO, SHU_XING } from '../domain/ganzhi';
 import { useEffect, useMemo, useState } from 'react';
 import { validZone, offsetMin, NO_SHAN, SHAN_RING, ruleOf, ymd, type EventId, type Zhu } from '../domain/almanacShared';
 import { pregnantOn } from '../domain/taishen';
@@ -332,14 +333,11 @@ export function fanTaisui(j: Jia, yearZhi: string, today: string): { name: strin
  * 民间另说的刑、害、破太岁（第六轮 D-0023 第 8 点，H-04）：值、冲以外，生年地支与太岁相刑、相害、相破的，只作一行轻提醒。
  * 2026 午年：害丑、破卯（刑午即值太岁，不另提）；2027 未年：刑丑戌、害子、破戌。
  */
-const HAI: Record<string, string> = { 子: '未', 未: '子', 丑: '午', 午: '丑', 寅: '巳', 巳: '寅', 卯: '辰', 辰: '卯', 申: '亥', 亥: '申', 酉: '戌', 戌: '酉' };
-const PO: Record<string, string> = { 子: '酉', 酉: '子', 丑: '辰', 辰: '丑', 寅: '亥', 亥: '寅', 卯: '午', 午: '卯', 巳: '申', 申: '巳', 未: '戌', 戌: '未' };
-const XING: Record<string, string> = { 寅: '巳申', 巳: '寅申', 申: '寅巳', 丑: '戌未', 戌: '丑未', 未: '丑戌', 子: '卯', 卯: '子' };
 export function taisuiLight(j: Jia, yearZhi: string, today: string): { name: string; zhi: string; kind: string }[] {
   const heavy = new Set(fanTaisui(j, yearZhi, today).map((x) => x.name));
   return familyGz(j, today)
     .filter(([name, gz]) => !heavy.has(name) && gz[1] !== yearZhi)
-    .map(([name, gz]) => ({ name, zhi: gz[1], kind: [XING[yearZhi]?.includes(gz[1]) && '刑', HAI[yearZhi] === gz[1] && '害', PO[yearZhi] === gz[1] && '破'].filter(Boolean).join('、') }))
+    .map(([name, gz]) => ({ name, zhi: gz[1], kind: [SHU_XING[yearZhi]?.includes(gz[1]) && '刑', SHU_HAI[yearZhi] === gz[1] && '害', SHU_PO[yearZhi] === gz[1] && '破'].filter(Boolean).join('、') }))
     .filter((x) => x.kind);
 }
 /** 「我家」的预产期：还没出生的孩子里最早的那个生日（today 以后）；没填为空。 */
