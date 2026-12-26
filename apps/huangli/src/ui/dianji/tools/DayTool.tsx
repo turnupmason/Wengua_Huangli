@@ -13,7 +13,7 @@ import { useJia } from '../../../services/jia';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,    Todo } from '../answer';
 import { nowParts,   split,  Spend, useSaved, useDraft, useReplay, linkDay,  Form, Fetching, useReveal, Live, useBad, Bad, RANGE_SAY,    ShareBar, useRun } from '../toolKit';
-import { cnDate, inRange, loadBookTables, late } from '../toolBase';
+import { cnDate, dayCn, inRange, loadBookTables, late } from '../toolBase';
 import { DateBox } from '../../DateBox';
 import { BookEntries } from './BookEntries';
 
@@ -137,13 +137,13 @@ export function DayTool() {
               {res.length > 0 && <Spend input={ran} />}
               <Answer
                 tone={own ? (/凶/.test(own.tier) ? (saidOf(own.e, own.tier).startsWith('这天对') ? 'xiong' : 'ping') : /吉/.test(own.tier) ? 'ji' : 'ping') : heOk.length ? 'ji' : allNo ? 'xiong' : 'ping'}
-                head={`${Number(ran.slice(5, 7))}月${Number(ran.slice(8))}日：${headSay}`}
+                head={`${dayCn(ran)}：${headSay}`}
                 // D-0040「一处一个说法」：第一句先说合看的（和选日子同一份等级），老书各自的说法放后面
                 say={`${lao ? `这天逢${lao}。` : ''}${heSay ? `${sum.own ? '按「我家」和' : ''}几部书合起来看：${heSay}。` : '要办哪件事，以「选日子」里那件事的结论为准。'}上班、平常出门照常。${booksSay}`}
                 rows={[
                   ...mine.map((e): [string, ReactNode] => { const t = mineTier.tierOn(e)?.tier; return [`你定的${eventLabel(e)}`, <>{t ? `${saidOf(e, t) || t}${/凶/.test(t) && !saidOf(e, t).startsWith('这天对') ? '' : '，以这个为准'}` : '以选日子的结论为准'}<small><a className="dj-inline" href={`#/pick?e=${e}&m=${ran.slice(0, 7)}&d=${ran}`}>看这天的讲究和时辰</a></small></>]; }),
                   // 第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名，不再「单书判断」标董公、下一格注诹吉
-                  ...(dong ? [['《董公选择日要览》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}{dongV === 0 && /要谨慎/.test(dong.plain) && <small>{tidy('书里又说要谨慎')}</small>}</>] as [string, ReactNode]] : []),
+                  ...(dong ? [['《董公选择日要览》', <>{dong.title.slice(dong.title.indexOf('：') + 1)}{dongV === 0 && /要谨慎/.test(dong.plain) && <small>{tidy('书里又说要谨慎')}</small>}{dongV > 0 && heNo.length > 0 && <small>{tidy('只是这一部书的说法；大字是几部书合看以后的')}</small> /* 大字说别选、这行写「大吉」（iPhone 实拍 App-15） */}</>] as [string, ReactNode]] : []),
                   // 推算 C12、第九轮 T2（x12-R2、v8-B4 等）：一部书一行，行名就是书名；v9-B2、v10-B4：总评偏凶的不列宜做的事
                   ...(zj && !sum.loading && (yi.length ? score >= 0 && yiShow.length > 0 : true) ? [['《诹吉便览》', <>{yi.length ? `宜${yiShow.join('、')}${yiOk.length > yiShow.length ? '等' : ''}` : '诸事不宜'}</>] as [string, ReactNode]] : []),
                   ...(bigBad || siLi /* 第十一轮 r26-8：没逢上的不列，「不是」扫一眼像说今天不忌 */ ? [['大忌日', siLi && !bigBad ? <>{`是「${siLi.slice(0, 2)}」日`}<small>{tidy(`${liJueSay(siLi[1])}，老说法大事都避开`)}</small></> : <>{`是「${bigName}」日`}<small>{tidy("《禽星易见》另有一说，书里说诸事不宜，仅供参考") /* 第八轮 P11（x12 x14）：写明哪部书说的，不和上一行的《诹吉便览》连读 */}</small></>] as [string, ReactNode]] : []),
@@ -162,6 +162,7 @@ export function DayTool() {
               />
               <ShareBar key={ran} tool="古书论日" path="riqi" big={`${cnDate(ran)}：${headSay}`} lines={[heSay && `几部书合起来看：${heSay}`, booksSay.replace(/。$/, '') /* 图上、复制的字各条都不带句号 */, `时令：${hou.plain}`].filter((x): x is string => !!x)} />
               <More title={`各部古书怎么说`}>
+                <p>{tidy('各书各说各的；最上面的大字是几部书合看以后的，两边不一样时照大字。')}</p>
                 <BookEntries entries={res} />
               </More>
               {/* 七十二候、节令与月相、《四民月令》：各卡先一句白话，依据收起 */}

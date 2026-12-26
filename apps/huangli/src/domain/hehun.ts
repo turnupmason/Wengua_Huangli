@@ -264,6 +264,8 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     KUIGANG.includes(x.day) && `${who}日柱 ${x.day} 是「魁罡」（书中说性格刚强、婚姻多不顺、主晚婚）`,
   ].filter(Boolean) as string[];
   const shas = [...sha(M, '男方'), ...sha(F, '女方')];
+  // 说清是谁、带的是什么、怎么办（iPhone 实拍 App-25）
+  const shaShort = ([[M, '男方'], [F, '女方']] as const).flatMap(([x, who]) => ((t) => (t.length ? [`${who}${t.some((s) => s.includes('孤鸾')) ? '生日和时辰带老书说的「孤鸾」，说婚事多波折' : ''}${t.length > 1 ? '，又' : ''}${t.some((s) => s.includes('魁罡')) ? '生日带老书说的「魁罡」，说性子刚、宜晚些结婚' : ''}`] : []))(sha(x, who))).join('；');
   const ycWho = [YINCHA.includes(M.day) && `男方日柱 ${M.day}`, YINCHA.includes(F.day) && `女方日柱 ${F.day}`].filter(Boolean) as string[];
   const ycSay = ycWho.length ? `（${ycWho.map((x) => x.slice(0, 2)).join('、')}个人另有一条提示）` : '';
   const incomplete = !M.time || !F.time;
@@ -273,7 +275,7 @@ export function hehun(male: HehunPerson, female: HehunPerson, t: HehunTables, th
     '有几种日柱被认为不利婚姻：魁罡（壬辰、庚戌、庚辰、戊戌）、孤鸾（日柱和时柱都在八个特定干支里）。带了也不必紧张，只是合婚时要多留意的一项。',
     (shas.length ? `${shas.join('；')}。` : '两人都没有魁罡、孤鸾。') + missingTime,
     // 第六轮 I-26：阴差阳错另作个人提示，这里说「两人合看」，并点一句那一方另有提示
-    shas.length ? '生日里带古书说不利婚姻的日子，要多留意' : `已填资料中未见这两项忌讳${ycSay}${incomplete ? '（孤鸾补上出生时刻可再看）' : ''}`,
+    shas.length ? `${shaShort}；不用做什么，平日多体谅就好` : `已填资料中未见这两项忌讳${ycSay}${incomplete ? '（孤鸾补上出生时刻可再看）' : ''}`,
     [
       '这一项也只看各人自己的生日，不是两人合不合。',
       kg && '书中又把魁罡列为「魁罡贵人」，说这样的人耿直、聪明果断、有领导才能；婚姻上多一分体谅就好。',

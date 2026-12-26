@@ -46,7 +46,8 @@ const dayOfYear = (d: string) => `${d.slice(0, 4) === nowParts().date.slice(0, 4
 /** 这个时辰在不在「避开 3–7、15–19 点」里：下面古书说顺的钟点，碰上这天要避的注明。 */
 export const inAvoid = (v: string, z: string) => { const s = (ZHI.indexOf(z) * 2 + 23) % 24; return [...v.matchAll(/(\d+)–(\d+)/g)].some(([, a, b]) => (s - Number(a) + 24) % 24 < (Number(b) - Number(a) + 24) % 24); };
 const addDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-const TONE: Record<string, Tone> = { 宜: 'ji', 平: 'ping', 不宜: 'xiong' };
+/** 方向只是讲究：不宜的用灰，不和凶日一样红（iPhone 实拍 App-6）。 */
+const TONE: Record<string, Tone> = { 宜: 'ji', 平: 'ping', 不宜: 'ping' };
 /** 第八轮 D-0035 F32：大字照「选日子 › 出行」这一天的等级（和今日页常看的「出行」同一份），出行专书放下面作另一说。 */
 const TIER_V: Record<string, '宜' | '平' | '不宜'> = { 上吉: '宜', 次吉: '宜', 平: '平', 凶: '不宜', 大凶: '不宜' };
 /** 专书说法一行：写实数，不把「一样说好、别的没说」说成「都说好」（z13-B5）。 */
@@ -90,7 +91,7 @@ function Compass({ res }: { res: Chuxing }) {
           );
         })}
       </div>
-      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。${res.hour ? `按${shiList(res.hour)}出发算。` : ''}`)}{/* 通读 A67：八门是什么，上面「结果里的词」和下面「日家八门」已说 */}</figcaption>
+      <figcaption>{tidy(`上北下南、左西右东，从你出发的地方看。`)}{/* 通读 A67：八门是什么，上面「结果里的词」和下面「日家八门」已说 */}</figcaption>
     </figure>
   );
 }
@@ -126,7 +127,7 @@ export default function ChuxingTool() {
   const x0 = aheadR?.best?.after ? aheadR.best : aheadR, x1 = x0 && !/吉/.test(x0.t) && !/凶/.test(tier?.tier ?? '') ? aheadR?.best : x0, n1 = x1 ? (Date.parse(x1.d) - Date.parse(ran!.date)) / 864e5 : 99;
   const [after1, afterN]: [string, number] = more && x1 && (n1 <= 16 || /凶/.test(tier!.tier)) /* 「平」的照常走，太远的好日子不提 */ ? [`${md(x1.d)}（${x1.t}${yangOf(x1.d) ? '，逢杨公忌' : ''}）`, n1] : ['', 99];
   // 赶着走的，前面最近的一天也给（r22-A）
-  const back0 = ran ? [addDay(ran.date, -8), now.date].sort()[1] /* 离今天不到 8 天的，从今天找起 */ : '', canBack = more && !!ran && back0 < ran.date, back = useOften(canBack ? back0 : '', canBack ? ['chuxing'] : []);
+  const back0 = ran ? [addDay(ran.date, -8), addDay(now.date, 1)].sort()[1] /* 离今天不到 8 天的，从明天找起：叫人改到今天，来不及 */ : '', canBack = more && !!ran && back0 < ran.date, back = useOften(canBack ? back0 : '', canBack ? ['chuxing'] : []);
   const [before1, beforeN] = ((): [string, number] => { for (const re of [/吉/, ...(tier && /凶/.test(tier.tier) ? [/平/] : [])] /* 凶日前一天是「平」的也给（32d-6） */) for (const yg of [false, true]) for (let k = 7; canBack && k >= 0; k--) { const t = back.tierOn('chuxing', k); if (t && addDay(back0, k) < ran!.date && (!t.none || t.tier === '平') && re.test(t.tier) && !skip(addDay(back0, k)) && yangOf(addDay(back0, k)) === yg) return [`${md(addDay(back0, k))}（${t.tier}${yg ? '，逢杨公忌' : ''}）`, (Date.parse(ran!.date) - Date.parse(addDay(back0, k))) / 864e5]; } return ['', 99]; })();
   // 凶日大字只叫人改到一天（吉的在先，同样的挑近的那边），另一天放下一行
   const two = !!before1 && !!after1, up = (s: string) => /吉/.test(s), front = two && (up(before1) === up(after1) ? (/杨公忌/.test(before1 + after1) && !/杨公忌.*杨公忌/.test(before1 + after1) ? /杨公忌/.test(after1) : beforeN <= afterN) /* 一样好的给不逢杨公忌的，再给近的那天（32j-5） */ : up(before1));
@@ -216,19 +217,19 @@ export default function ChuxingTool() {
             <>
               <Spend key={JSON.stringify(ran)} input={ran} />
               <Answer
-                tone={!tier || (v === '不宜' && trips.includes(res.date)) ? 'ping' : TONE[v]}
+                tone={!tier || (v === '不宜' && trips.includes(res.date)) ? 'ping' : v === '不宜' ? 'xiong' : TONE[v]}
                 head={v === '不宜' && tier && trips.includes(res.date) ? `${dayOfYear(res.date)}：定了的，照常去` : !tier ? `${dayOfYear(res.date)}：${off ? '出行的结论没取到' : '正在看这天出行的等级…'}` : `${dayOfYear(res.date)}：出行${tier.tier}${v === '不宜' ? past ? '' : better || before ? `，能改就改到${[before, better].filter(Boolean).join('或')}` : '，还没定的另挑一天' /* 第十一轮 p04-N4、r32-6：「大凶」和「照常去也行」不塞进一句；定了的怎么办放下一行 */ : tier?.none ? `，${noHourSay('chuxing', hlOk ? hl.v : undefined)}` /* 出行没有吉时也照常走：和选日子这天同一句 */ : v === '宜' ? '，适合出门' : `，${noFlat(goodSay(tier?.tier ?? '平', '', 'chuxing'), yang)}` /* 好时辰少的，钟点写在下一行「几点出发好」，大字不写「只有 9–11 点能用」——和「照常出门就好」打架 */ /* r07-4、D-0040：「平」和选日子、今日同一个词，全站一种说法 */}`}
                 say={off ? <>{tidyWords('网络可能断了或太慢，连上网后这里显示「选日子」里「出行」这一天的结论。方向和老书的说法不用联网，下面照列，仅供参考。')}<button type="button" className="dj-inline" onClick={() => { often.retry(); setAgain((n) => n + 1); }}>重试</button></> : !tier ? undefined : [
                   past ? '这一天已经过了，下面是当天的说法。' /* 过去的日子不劝人改期、挑钟点 */ : v === '宜' ? `旅行、出差、探亲这类能自己定日子的出门，这天是好日子。${yang ? `只是逢${yang}，老说法大事避开，介意的换一天。` : ''}` : v === '平' ? (tier?.none ? (yang ? `这天逢${yang}，老说法忌出远门；没定的可以换一天。` : '') : `${yang ? `不好不坏，定了的照常走；这天逢${yang}，老说法忌出远门，没定的可以换一天` : flatGo(far)}。${better ? `还没定日子的，最近的好日子是${better}。` : ''}${eve ? `赶着回家的，${eve}除夕也是好日子。` : ''}`) : `${tier && trips.includes(res.date) ? `这天出行合看是「${tier.tier}」。` : ''}${yang ? `这天逢${yang}，老说法忌出远门。` : ''}日子定了、改不了的照常去${zs.length ? `，挑${zs.join('、')}时走` : ''}，路上多留心就好。在附近走动照常。${good1}${other ? `${other}也可以。` : ''}${eve ? `赶着回家的，${eve}除夕是好日子。` : ''}`,
                 ].join('')}
                 rows={[
+                  // 填了几点出发的，头一行先答这个钟点（第十轮回归 p04、iPhone 实拍 App-8；车票、机票改不了的照常走）；和今日页、定日卡同一句（drive.ts goSay）
+                  ...(runZhi && !past && hlOk && hl.v !== undefined ? [[`你填的 ${clockOf(ran.time)}`, <>{tidy(goSay(ran.time, lateBad(ran.time, hl.v, hl.nv), say).replace(/^你 .*?走，/, ''))}</>] as [string, ReactNode]] : []),
                   // 第八轮 F32：几点出门照「选日子 › 出行」挑的时辰；《玉匣记》按方向的时辰放下面「十二个时辰出门往哪边」
                   ...(past || (tier?.none && v !== '不宜' && say !== undefined && !pickLine) /* 大字已经说了这一句 */ ? [] : [['几点出发好', !hlOk ? <>正在取…</> : say === undefined /* 断网：不说「照方便的时间」，连上网可能是另一句 */ ? <>没取到<small>{tidy('连上网后显示')}</small></> : pickLine ? <>{tidy(tier?.only && !/^最好|今天/.test(pickLine) ? `最好${pickLine}` : pickLine)}{no && <small>{tidy(no)}</small>}{way?.was && <small>{tidy(`不看方向的话是${way.was}时；往${ran.fang}去，${zs[0]}时更合适`)}</small>}</> : way?.was ? <>{no ? `照常走，${no}` : '照方便的时间走'}<small>{tidy(`这天的好钟点是${way.was}时，书上说${way.was}时不宜往${ran.fang}，别的钟点也没有两样都合的`)}</small></> : <>{roadSay(hl.v)}</>]] as [string, ReactNode][]),
                   // 选了方向的，目的地是定的，只说那一边；没选的才说哪边顺，而且照荐的钟点说（2026-12-26 走查：荐巳时、又说东北最顺，表里巳时东北不宜）
                   ...(ran.fang || (past && !res.hour) ? [] : [['往哪边走', !ready ? <>正在取…</> : best ? <>{best}最顺<small>{tidy([`按${shiList(r.hour!)}出发算`, bestMen === '开' && '老书说远行往这边最好', !past && '目的地定了的照常去，不用为方向改行程'].filter(Boolean).join('；')) /* 别的方向看下面那张图，这里不再报一遍 */}</small>{!past && <CompassGo title="罗盘" aims={[{ mark: '顺', name: '最顺的一边', at: best, done: '往这边走' }]}>{`打开罗盘找${best}`}</CompassGo>}</> : r.hour && fine.length ? <>{`${fine.join('、')}可以走`}<small>{tidy([`按${shiList(r.hour)}出发算`, !past && '目的地定了的照常去，不用为方向改行程'].filter(Boolean).join('；'))}</small></> : r.hour ? <>没有特别顺的一边<small>{tidy(`按${shiList(r.hour)}出发算，书上哪边都有忌讳。${past ? '' : '目的地定了的照常去；在上面选了方向，再替你挑钟点'}`)}</small></> : <>照常去，不用为方向改行程<small>{tidy('想看往哪边、几点走更合适的，在上面选方向')}</small></>] as [string, ReactNode]]),
                   ...(mine ? [[`你要往${ran.fang}`, <>{mine.v === '不宜' /* 第十轮 p37-3 p04-5 p07-8：出差、探亲的目的地改不了，不再挂红牌 */ ? <>{past ? '不太顺' : '照常去'}<small>{tidy(`出行专书另有一说，这天不看好这一边${hourBad ? `，${runZhi}时也不宜往这边` : ''}，仅供参考；原因见下面「各方向为什么」`)}</small></> : hourBad ? <>{`${runZhi}时往这边不宜`}<small>{tidy(`这天往${ran.fang}本身${mine.v === '宜' ? '是顺的' : '可以走'}，只是书上说${runZhi}时不宜往这边。${past ? '' : `${zs.length && !zs.includes(runZhi) ? `能挪的用${zs[0]}时，` : ''}定了的照常走`}`)}</small></> : <><Tag tone={TONE[mine.v]}>{mine.v}</Tag><small>{tidy(mine.why.map(whySay).join('；'))}</small></>}{!past && <CompassGo title="罗盘" aims={[{ mark: '去', name: '要去的一边', at: ran.fang as Fang, done: '往这边走' }]}>{`打开罗盘找${ran.fang}`}</CompassGo>}</>] as [string, ReactNode]] : []),
-                  // 第十轮回归 p04：填了几点出发的，先答这个钟点好不好（车票、机票改不了的照常走）；和今日页、定日卡同一句（drive.ts goSay）
-                  ...(runZhi && !past && hlOk && hl.v !== undefined ? [[`你填的 ${clockOf(ran.time)}`, <>{tidy(goSay(ran.time, lateBad(ran.time, hl.v, hl.nv), say).replace(/^你 .*?走，/, ''))}</>] as [string, ReactNode]] : []),
                   ...(ran.time >= '23:00' && okTime(ran.time) ? [['23 点以后', <>算第二天的子时<small>{tidy(`老算法 23 点起就是第二天（${md(addDay(ran.date, 1))}）的子时，今日页的时辰盘也这么排；日子好不好照你填的${md(ran.date)}看`)}</small></>] as [string, ReactNode]] : []),
                 ]}
               />
@@ -240,9 +241,12 @@ export default function ChuxingTool() {
                 ]}
               />
               {tier && <ShareBar tool="出行看日子" path="chuxing" big={`${dayOfYear(res.date)}：出行${tier.tier}`} lines={[...(pickLine && !/^今天/.test(pickLine) /* 「今天的好时辰已经过了」只对自己说，不发出去 */ ? [`${ran.fang ? `往${ran.fang}去，` : ''}几点出发好：${pickLine}`] : []), ...(best && !ran.fang ? [`${shiList(r.hour!)}出发，往${best}最顺`] : []), ...(no ? [`出远门${no}`] : [])]} />}
-              {/* 第十轮 p37-3：八个方向全「不宜」时不摆八个红牌 */}
+              {/* 第十轮 p37-3：八个方向全「不宜」时不摆八个牌子，说一句 */}
+              {ready && !fine.length && <p className="dj-scope">{tidy(`${r.hour ? `${shiList(r.hour)}出发，` : '这天'}八个方向书上都有忌讳。方向只是讲究的人才看，照常走。`)}</p>}
               {ready && fine.length > 0 && <section>
-                <h3 className="dj-h">这天八个方向</h3>
+                {/* 钟点不同，顺的方向也不同：标题就写明按几点（App-66） */}
+                <h3 className="dj-h">{tidy(r.hour ? `${shiList(r.hour)}出发，八个方向` : '这天八个方向')}</h3>
+                <p className="dj-scope">{tidy(`方向只是讲究的人才看，照常走。${r.hour ? '换个钟点出发，顺的方向也会变。' : ''}`)}</p>
                 <Compass res={r} />
                 <p className="dj-scope">{tidy(`这里说的是走远路往哪边。${r.hour ? '' : '几点走往哪边，看下面「十二个时辰出门往哪边」。'}「今日」里说的出门先朝哪边，只管头几步，${r.hour ? '不看几点走' : '已避开这里标「不宜」的方向'}；「煞」是这天冲煞在哪边，和走哪边是两套说法。`)}</p>
               </section>}
@@ -296,13 +300,13 @@ export default function ChuxingTool() {
               </More>
               <More title="十二个时辰出门往哪边">
                 <p>{tidy(`《玉匣记》按出门的时辰说哪个方向吉、哪个方向不宜，每天都一样。${no ? '表里写「这天要避」的，是上面「几点出发好」说要避开的钟点，以上面为准。' : ''}`)}</p>
-                {go && <p>{!hours.length && zs.length ? null : hours.length ? <>{tidy(`往${go}去，白天`)}{hourList(hours)}<span className="cx-nw">{mine?.v === '不宜' ? '出发顺些' : '出发顺。'}</span>{mine?.v === '不宜' && tidy('（这天往这边本身不太顺）。')}</> : tidy(`往${go}去，白天没有${way && book.length ? '两样都合的时辰' : '这本书说顺的时辰'}。`)}{zs.length > 0 && !hours.includes(zs[0]) && tidy(`${hours.length ? '' : `往${go}去，`}${shiList(zs)}这本书没说不宜，照上面的走。`)}</p>}
+                {go && <p>{!hours.length && zs.length ? null : hours.length ? <>{tidy(`往${go}去，白天`)}{hourList(hours)}<span className="cx-nw">{mine?.v === '不宜' ? '出发顺些' : '出发顺。'}</span>{mine?.v === '不宜' && tidy('（这天往这边本身不太顺）。')}</> : tidy(`往${go}去，这本书白天没有${way && book.length ? '另外合适的' : '说顺的'}时辰，几点走照上面的。`)}{zs.length > 0 && !hours.includes(zs[0]) && tidy(`${hours.length ? '' : `往${go}去，`}${shiList(zs)}这本书没说不宜，照上面的走。`)}</p>}
                 <div className="dj-table">
                   <table>
                     <caption className="sr">十二时辰出行方向</caption>
                     <thead><tr><th>时辰</th><th>方向</th></tr></thead>
                     <tbody>
-                      {[...ZHI].map((z) => <tr key={z} aria-current={r.hour?.includes(z) ? 'true' : undefined}><td>{r.hour?.includes(z) ? <b>{tidy([z, "时"])}</b> : `${z}时`}<br /><small>{tidy(`${ZHI_HOUR[z]}，${hrs.now!.hourTag(z)}`)}{no && inAvoid(no, z) && <><br />这天要避</>}</small></td><td>{tidy(calc.now!.shiSay(z))}</td></tr>)}
+                      {[...ZHI].map((z) => <tr key={z} className={no && inAvoid(no, z) ? 'cx-off' : undefined} aria-current={r.hour?.includes(z) ? 'true' : undefined}><td>{r.hour?.includes(z) ? <b>{tidy([z, "时"])}</b> : `${z}时`}<br /><small>{tidy(`${ZHI_HOUR[z]}，${hrs.now!.hourTag(z)}`)}</small></td><td>{tidy(no && inAvoid(no, z) ? '这天要避，不看方向' : calc.now!.shiSay(z))}</td></tr>)}
                     </tbody>
                   </table>
                 </div>

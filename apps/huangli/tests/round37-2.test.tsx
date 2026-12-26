@@ -342,7 +342,7 @@ describe('房子朝向配日子', () => {
   it('填了时刻，也列出要避开的是哪几个时辰', async () => {
     const t = await run('banjia', '2027-01-15', '09:30');
     expect(t).toContain('你填的时辰');
-    expect(t).toMatch(/另有 5 个时辰要避开，哪几个、为什么写在下面/);
+    expect(t).toMatch(/另有 5 个时辰要避开，看是哪几个、为什么/);
     expect(t).toMatch(/避开：辰时（7–9 点，早上），和丈夫（属狗）的生肖相冲/);
   }, 60000);
 });
