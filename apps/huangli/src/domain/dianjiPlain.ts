@@ -10,7 +10,7 @@ const GZ = /[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]
 const STOCK = /^查法：(?:每行一条|一行一|上行是|先在左栏找|先找左栏的)[^。]*。/;
 
 /** 一小段（两头是标点）里只有一个箭头、一个等号的：「子月→福寿延」→「子月：福寿延」，「父亲＝年干」→「父亲是年干」 */
-function clause(s: string, colon: boolean, after = ''): string {
+function clause(s: string, colon: boolean, after = '', pairs = false): string {
   const ar = s.split('→');
   if (ar.length === 2) {
     const [a, b] = [ar[0].trimEnd(), ar[1].trimStart()];
@@ -19,7 +19,8 @@ function clause(s: string, colon: boolean, after = ''): string {
       return !/[）」』》〕]/.test(after) ? ar[0] + b : SHORT.test(b.slice(0, 2)) ? s : `${ar[0].trimEnd()}${colon ? '，' : '：'}${b}`;
     if (GZ.test(a.slice(-1)) && GZ.test(b[0])) return s; // 「寅→丑十二位」前后都是干支：是从哪到哪
     if (/[=＝≡]/.test(s) || !new RegExp(`[${HAN}*]$`).test(a) || (SHORT.test(b) && b.replace(/[\s*]/g, '').length < 4) || (SHORT.test(a.replace(/^\s*(?:[-*+]|\d+\.)\s+/, '')) && SHORT.test(b))) return s;
-    return `${a}${colon ? '，' : '：'}${b}`;
+    // pairs（冒号后面一连几对）留着箭头：「对照：笋尖→贪，方峰→巨」换成逗号就分不清谁对谁；「斗十五度→十三少度」是从哪到哪
+    return pairs || /[度日时時里步]$/.test(a) && a.slice(-1) === b.replace(/[（(].*/, '').trim().slice(-1) ? s : `${a}${colon ? '，' : '：'}${b}`;
   }
   const eq = s.split(/[=＝]/);
   if (eq.length === 2 && !/[\d×÷+＋−－%≡≈→k]/.test(s)) {
@@ -35,7 +36,8 @@ function plainLine(l: string): string {
   return l.split(/(`[^`]*`|[。；;，、：:（）()〔〕「」『』《》|]|<br>)/).map((x, i, all) => {
     if (i % 2) { colon = /[：:]/.test(x) || (colon && !/[。；;|]|<br>/.test(x)); return x; }
     if (/^[：:]$/.test(all[i - 1] ?? '') && x.startsWith('→')) return x.slice(1).trimStart();
-    return clause(x, colon, all[i - 1]);
+    const stop = (y: string) => /^(?:[。；;|]|<br>)$/.test(y), end = all.findIndex((y, j) => j > i && stop(y)), from = all.reduce((k, y, j) => (j < i && stop(y) ? j : k), -1);
+    return clause(x, colon, all[i - 1], colon && all.slice(from + 1, end < 0 ? undefined : end).filter((y) => y.includes('→')).length > 1);
   }).join('');
 }
 
