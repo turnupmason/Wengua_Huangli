@@ -90,7 +90,7 @@ const JI_DAY: ((x: string) => string)[] = [(x) => `宜${x}`, (x) => `${x}正合�
  * many：不知道有没有一两件还能办的，说「多数大事」。
  */
 const BIG_WHAT = [['大事', '大事最好', '要紧的大事'], ['多数大事', '大多数大事', '不少大事']], BIG_HOW = ['另挑日子', '换一天', '往后放一放', '不赶今天', '别排今天', '改天再办', '过几天再办'];
-const howOff = (d: string) => at(BIG_HOW, dayNo(d));
+export const howOff = (d: string) => at(BIG_HOW, dayNo(d));
 /** 每天那句里说大事另挑的那半句去掉；冲谁那一句（「今天冲你，大事换一天」）照留。 */
 export const noBig = (s: string): string => s.replace('；大事另挑日子', '').replace(new RegExp(`(^|。)(?:${BIG_WHAT.flat().join('|')})(?:${BIG_HOW.join('|')})。`, 'g'), '$1');
 export const bigOff = (d: string, many = false): string => `${at(BIG_WHAT[+many], dayNo(d))}${howOff(d)}`;

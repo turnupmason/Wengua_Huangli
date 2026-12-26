@@ -2,7 +2,7 @@ import Foundation
 import Capacitor
 import WidgetKit
 
-/// 把往后 35 天每天一句和定好的日子存进 App 与小组件共用的本机文件，并让小组件重画（src/services/remind.ts）。
+/// 把往后 90 天每天一句和定好的日子存进 App 与小组件共用的本机文件，并让小组件重画（src/services/remind.ts）。
 /// 不联网、不含生日。
 class WidgetDataPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "WidgetDataPlugin"

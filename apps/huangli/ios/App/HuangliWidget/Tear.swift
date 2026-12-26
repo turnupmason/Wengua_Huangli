@@ -146,16 +146,30 @@ struct TearView: View {
     }
 
     private func ask(_ sizes: [(Int, CGFloat)], _ k: CGFloat) -> some View {
-        Fit(text: Almanac.ask(data), lines: 2, tries: tries(sizes, Almanac.ask(data), k)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
+        VStack(alignment: family == .systemMedium ? .leading : .center, spacing: 4 * k) {
+            // 宜忌没有了，定好的日子还有几天照样算得出
+            if let left = data?.countdown(date) {
+                Text(left).font(.system(size: sizes[0].1 * k, weight: .semibold)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.6).truncationMode(.middle)
+            }
+            Fit(text: Almanac.ask(data), lines: 2, tries: tries(sizes, Almanac.ask(data), k)).foregroundStyle(Color.soft).multilineTextAlignment(family == .systemMedium ? .leading : .center)
+        }
     }
     private func tries(_ xs: [(Int, CGFloat)], _ s: String, _ k: CGFloat) -> [(per: Int, font: Font)] { xs.map { ($0.0, Serif.font(s, $0.1 * k)) } }
 
     /// 大号日子，左边竖排农历（过节、节气另起一列金色），右边竖排星期。日子对着抬头正中；中号靠左排。
-    private func hero(_ day: Almanac.Day, _ big: CGFloat, _ side: CGFloat, _ gap: CGFloat) -> some View {
+    /// 有节日图的那天，中号、大号点这一块到那张图；小号系统只给整张一个去处，写在 TearEntry。
+    @ViewBuilder private func hero(_ day: Almanac.Day, _ big: CGFloat, _ side: CGFloat, _ gap: CGFloat) -> some View {
+        if day.p == true, family != .systemSmall {
+            Link(destination: Almanac.share) { page(day, big, side, gap).contentShape(Rectangle()) }
+        } else {
+            page(day, big, side, gap)
+        }
+    }
+    private func page(_ day: Almanac.Day, _ big: CGFloat, _ side: CGFloat, _ gap: CGFloat) -> some View {
         let half: CGFloat? = family == .systemMedium ? nil : CGFloat.infinity
         return HStack(spacing: gap) {
             HStack(spacing: gap / 2) {
-                if let e = day.e { upright(e, side, .jin) }
+                if let e = day.e { upright(e, day.p == true ? side * 1.2 : side, .jin) } // 有节日图的，节名大一点
                 upright(day.l, side, .soft)
             }
             .frame(maxWidth: half, alignment: .trailing)

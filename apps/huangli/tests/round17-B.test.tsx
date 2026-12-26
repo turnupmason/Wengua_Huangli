@@ -152,14 +152,14 @@ describe('C～E、G、H', () => {
     expect(from(p, /^避开$/, 2)).not.toContain('亥时');
     expect((await at('2026-12-23T09:12', '#/pick?e=chuxing&d=2026-12-28&m=2026-12', { jia: R07, ls: go })).txt).not.toContain('我几点走');
   }, 240_000);
-  it('E：平常写「今天冲你，平常过日子没影响」；明天有定好的事，前一晚不放', async () => {
+  it('E：平常写「今天冲你，平常过日子没影响」；明天有定好的事，前一晚头一句不说，只留这一句', async () => {
     const day = await at('2026-12-27T20:05', '#/today', { jia: R07 });
     expect(day.txt).toContain('今天冲你，大事另挑日子，平常事照常');
     expect(day.txt.match(/今天冲你/g)).toHaveLength(1); // 不说两遍（r04-31-6、r20-30-6）
     expect(day.txt).not.toMatch(/干支都相冲/);
     const eve = await at('2026-12-27T20:05', '#/today', { jia: R07, ls: go, tag: '前一晚' });
-    expect(eve.el.querySelector('.leaf-chong-top')).toBeNull();
-    expect(eve.txt).not.toMatch(/今天冲你|都相冲/);
+    expect(eve.el.querySelector('.leaf-chong-top')!.textContent!.replace(/[\u2060\u200b\s]/g, '')).toMatch(/^今天冲你（属.），平常过日子没影响。/); // r24j-5：中午有、晚上没了
+    expect(eve.txt.match(/今天冲你/g)).toHaveLength(1); expect(eve.txt).not.toMatch(/都相冲/);
   }, 240_000);
   it('G：国外交节那天，下面那句先说这天算十二月，和顶上的「辛丑月」对得上', () => {
     const t = jieLocalDay('当地 1月6日 1:10（北京时间 1月5日 22:10）交小寒：交节以后才按节气算十二月，交节以前的时辰仍属十一月', '2027-01-05');

@@ -378,15 +378,15 @@ describe('主会话补充（第七轮 x10）', () => {
     // 1.29.0（D-0025 第 15 点）：开业这天另逢《剋择讲义》的忌（开市周堂等），不在「仍可办」里
     // 1.31.0（D-0027 第 2 条）：这天纳采周堂值杀，订婚降一等不再「仍可办」，只剩三件，不说「等」
     // 1.32.0（D-0028 Q39）：这天是天贼日，出行降一等（次吉→平），不再在「仍可办」里，只剩搬家、签约
-    expect(T(r, '.leaf-sum')).toMatch(/大事(多半不宜（逢月忌），不过|另挑（逢月忌），|里)签约、搬家还能办/); // 前面那句长的写短的 // 第十一轮 r01-9：首屏短句
-    expect(fullSum(r)).toMatch(/签约[^。]*还能办/); // D-0042（L01-5）：点「为什么」说为什么还能办
+    expect(T(r, '.leaf-sum')).toMatch(/签约、搬家(、理发)?可以，别的大事另挑/); // r31j-2：先说能办的 // 第十一轮 r01-9：首屏短句
+    expect(fullSum(r)).toMatch(/签约[^。]*(还能办|是吉的)/); // D-0042（L01-5）：点「为什么」说为什么还能办
     expect(fullSum(r)).not.toContain('大事别办');
     expect(T(r, '.leaf-ji-lead')).toContain('大事多半不宜'); // 第十轮 p31-7：忌栏第一句说大事，宜忌说明只说逢的是什么
     r.unmount();
     // 1.29.0：这天开业另逢《剋择讲义》的忌已不宜，选日子这一句改看同一天次吉的搬家
     const p = await pick('qiyue', '2027-04-29', { jia: X10 }); // 1.34.0（D-0031）：搬家这天成平，改看同一天次吉的签约
     expect(T(p, '.alm-verdict-head')).toMatch(/次吉/);
-    expect(T(p, '.leaf-sum, .leaf-gen')).toContain('还能办');
+    expect(T(p, '.leaf-sum, .leaf-gen')).toMatch(/还能办|可以，别的大事/);
     expect(T(p, '.leaf-ji-note')).not.toMatch(/古书说大事都不宜/);
     p.unmount();
   }, 60000);
@@ -517,7 +517,7 @@ describe('J1 补（第七轮 k10）：月忌日 1/21 姐姐家签约次吉——
     const r = await today('2027-01-21', { jia: JIE, local: { 'huangli.who:姐姐家:qiyue': JSON.stringify('妻子') } }); // 选日子页选过姐姐，常看跟着按姐姐
     const chip = [...r.container.querySelectorAll('.today-hero button.is-often')].find((b) => b.textContent?.startsWith('签约'))!.textContent!;
     expect(chip).toMatch(/吉$/);
-    expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*还能办/);
+    expect(T(r, '.leaf-sum')).toMatch(/签约[^。]*可以，别的大事另挑/);
     r.unmount();
   }, 60000);
 });

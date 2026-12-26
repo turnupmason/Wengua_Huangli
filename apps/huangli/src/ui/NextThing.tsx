@@ -40,6 +40,7 @@ import { comingDates, daysTo, dropPicked, calHour, keepDates, readKept, type Com
 import { usePickChanges } from '../services/pickedCheck';
 import { asked, NO_NOTIFY, permission, readRemind, ringsOf, saveRemind, setAsked, turnOn, useRemind } from '../services/remind';
 import { calSaid, CalendarButton } from './AddToCalendar';
+import { YueAgain } from './MonthlyCal';
 import { DateBox } from './DateBox';
 export { Dropped } from './Dropped';
 import { NextFew } from './NextFew';
@@ -326,7 +327,7 @@ export function NextAsk(p: AskOf) {
       {!inAll && no /* 都放好了，不再问「不用」（N16i-P1） */}
     </div>;
   }
-  const got = said.length > 0 && <><p role="status">{tidyUser(keptSay(said, today))}</p>{hasNativeBridge() ? <RemindMe kind="picked" how="到日子说一声" /> : <div className="home-acts">{cal(said[0].name, said)}</div>}</>;
+  const got = said.length > 0 && <><p role="status">{tidyUser(keptSay(said, today))}</p>{hasNativeBridge() ? <RemindMe kind="picked" how="到日子说一声" /> : <div className="home-acts">{cal(said[0].name, said)}</div>}<YueAgain key={said[0].date} date={said[0].date} today={today} /></>;
   if (!qs.length) return got ? <div className="next-ask">{got}{said[0].name === DEBT && <button type="button" className="is-quiet" onClick={() => { setOwe({}); setMore(true); }}>还借给了别人？再记一笔</button>}</div> : null;
   const save = () => {
     const xs = qs.flatMap(({ what, every }): KeptDate[] => { const d = on[what] ?? ''; return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today ? [{ name: what, date: d, hash: `#/today?d=${d}`, ...(mon[what] ?? every ? { every: true as const } : {}), ...(what === DEBT ? { ...oweOf(owe), from: date } : {}) }] : []; });
@@ -531,6 +532,7 @@ export function NextThing({ name, date, today, event, sang = false, hash = '', r
       {event === 'chuxing' && date >= today && !isOver({ name, date, event }) /* 晚上早出了门，不再问几点走（r35e-2） */ && <GoClock date={date} />}
       {hasNativeBridge() ? <>{remind !== undefined ? remind : date === today && (!picked || !rings.data) /* 当天的不问要不要提醒（r21-30-5）；都响完了也收起（r35e-2） */ ? null : <RemindMe kind="picked" how={rings.data ?? '\u00a0' /* 还在问排了哪几条，先占一行 */} />}<AskCut event={event} name={name} at="pin" today={today} />{hush}{!sang && !isCare(name, event) && <TearGo />}</> : date === today || noCal ? null : had ? <><p role={stale ? 'alert' : 'status'}>{tidy(stale ? `手机日历里那条${was ? `写的还是${was.split('（')[1]?.replace(/，.*$|）.*$/, '') ?? was}` : '没写钟点'}，${now ? '现在算的不一样了' : '那段现在不合适了'}：` : calSaid.get(`${event}|${date}`) ?? '已放进手机日历。')}<button type="button" className="dj-inline" onClick={() => setRedo(true)}>{stale ? '点这里换掉' : '再放一次'}</button>{stale && tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 有的日历不认是同一条（r36d-1） */}</p>{hush}<KeepNote /></> : quick ? <><CalendarButton {...cal} />{hush}</> : <KeepNote cal={cal} under={hush} />}
       {redo && <p>{tidy('换好看一眼日历，要是有两条，删掉旧的。') /* 正要换的时候这句不能没了（r36e-2） */}</p>}
+      {!sang && <YueAgain key={`yue${name}${date}`} date={date} today={today} />}
       {!hasNativeBridge() && <OldCal key={`old${name}${date}`} name={name} event={event} date={date} />}
       <NextAsk key={`ask${name}${date}`} name={name} event={event} date={date} at="pin" today={today} />
       <PrepList key={name + date} name={name} event={event} date={date} today={today} onTick={() => setTick((n) => n + 1)} />

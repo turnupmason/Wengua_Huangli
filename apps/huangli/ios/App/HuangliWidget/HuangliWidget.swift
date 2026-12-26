@@ -64,8 +64,10 @@ struct TearEntry: View {
     @Environment(\.widgetFamily) private var family
     let entry: Entry
     var body: some View {
-        let view = TearView(data: entry.data, date: entry.date, family: family).dynamicTypeSize(...DynamicTypeSize.xxLarge).widgetURL(URL(string: "huangli://today"))
-        let leaf = TearLeaf(red: entry.data?.day(entry.date)?.r == true, family: family)
+        let day = entry.data?.day(entry.date)
+        let url = family == .systemSmall && day?.p == true ? Almanac.share : URL(string: "huangli://today")
+        let view = TearView(data: entry.data, date: entry.date, family: family).dynamicTypeSize(...DynamicTypeSize.xxLarge).widgetURL(url)
+        let leaf = TearLeaf(red: day?.r == true, family: family)
         if #available(iOS 17.0, *) {
             view.containerBackground(for: .widget) { leaf }
         } else {

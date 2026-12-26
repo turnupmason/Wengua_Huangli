@@ -713,18 +713,20 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const offWo = WORK_FIRST.has(event) ? holRegion || 'x' : undefined;
   const teaserKey = previewMonth && (entitlement === 'free' || member) && !exam /* 考试的日子是别人定的，不推哪天（D-0042 L01-6） */ ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}:${certWd ?? ''}:${offWo ?? ''}${bed ? `:${bed.to}${Object.keys(bed.hit)}` : ''}${awayDay && `:${awayDay}`}` : null;
   const skipP = useMemo(() => (event === 'all' || snap ? skip : withPals(skip, event, `${month}-01`, jia, placeName)), [skip, event, month, jia, placeName, snap]);
-  const teaser = useRemote<Teaser>(teaserKey, async () => fetchTeaser(month, event, from0, couple, zhu, preg, pDue, 'now', certWd, offWo, skipP, bed?.to, awayDay));
+  const askTeaser = (when: 'now' | 'year', away = awayDay) => fetchTeaser(month, event as EventId, from0, couple, zhu, preg, pDue, when, certWd, offWo, skipP, bed?.to, away);
+  const teaser = useRemote<Teaser>(teaserKey, async () => askTeaser('now'));
   // 第十一轮 p35-11：这个月先说；一天都没有时再去问往后 12 个月（原来一起算，手机上要等 5 到 11 秒）
   const teaserGot = teaser.dataKey === teaserKey ? teaser.data : null;
   const teaserNow = useMemo(() => (teaserGot && start ? cutBefore(teaserGot, start) : teaserGot), [teaserGot, start]);
   // 第十一轮 p16-N7、r03-3、r30-3：只有「平」的、周末没有的、最好那天不上班的，也往后找，直接说是哪天
   const isWkend = (d?: string) => !!d && weekday(d) % 6 === 0 && !hol(d)?.work; // 调休上班的不算周末（N02-12）
   // 看病列出的几天里有周末的，不另说「周末没有好日子」
-  const wkListed = event === 'qiuyi' && !!teaserNow?.days?.some((d) => isWkend(d.date));
-  const lackWk = !!teaserNow?.best && !wkListed && !cert && !offWo && !SANG.has(event) && !teaserNow.weekend && !teaserNow.spring && !isWkend(teaserNow.best.date) && !isWkend(teaserNow.lead?.date) && !isWkend(teaserNow.near?.date);
-  const lackOff = !!offWo && !!teaserNow?.best && !officeDay((teaserNow.lead ?? teaserNow.best).date) && !teaserNow.office;
-  const yearAsk = teaserKey && teaserNow && (!teaserNow.top || lackWk || lackOff) && !teaserNow.year ? `year:${teaserKey}` : null;
-  const teaserYear = useRemote<Teaser>(yearAsk, async () => fetchTeaser(month, event, from0, couple, zhu, preg, pDue, 'year', certWd, offWo, skipP, bed?.to, awayDay));
+  const wkListed = (t: Teaser) => event === 'qiuyi' && !!t.days?.some((d) => isWkend(d.date));
+  const lackWk = (t: Teaser) => !!t.best && !wkListed(t) && !cert && !offWo && !SANG.has(event) && !t.weekend && !t.spring && !isWkend(t.best.date) && !isWkend(t.lead?.date) && !isWkend(t.near?.date);
+  const lackOff = (t: Teaser) => !!offWo && !!t.best && !officeDay((t.lead ?? t.best).date) && !t.office;
+  const needYear = (t: Teaser) => (!t.top || lackWk(t) || lackOff(t)) && !t.year;
+  const yearAsk = teaserKey && teaserNow && needYear(teaserNow) ? `year:${teaserKey}` : null;
+  const teaserYear = useRemote<Teaser>(yearAsk, async () => askTeaser('year'));
   const yearGot = yearAsk && teaserYear.dataKey === yearAsk ? teaserYear.data?.year : undefined;
   const teaserData = useMemo(() => (teaserNow && yearGot ? ((t) => (start ? cutBefore(t, start) : t))({ ...teaserNow, year: yearGot }) : teaserNow), [teaserNow, yearGot, start]);
   // 第十轮复测 p34-N2：「可以考虑的」比最近的好日子早的，那个月也给一个按钮
@@ -1820,6 +1822,9 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const swap = swap0?.tier && /凶/.test(swap0.tier) ? null : swap0; // 凶日不叫人换过去（r22b-2：今天「平」，大按钮写「换到 12月30日，凶」）
   // 自己定的那天算凶：照实说一句，给最近的好日子（原来只有「古书论日」说）；原因仍在「这天书上怎么说」
   const badFixed = calm && fixedOne && badNow && !cert ? badSay(pickedTier!, jia.single && !jia.kids?.length) : '';
+  // 说的就是点「换一天」头一张卡推的那天（r31j-3：卡上说 9 日，点进去头一个是 21 日）：同一处问、同一处挑，没取到先不说哪天
+  const swapR = useRemote<Teaser>(badFixed && swap && teaserKey && rowCard(event) ? `swap:${teaserKey}:${selected}` : null, async () => { const t = await askTeaser('now', selected!); return needYear(t) ? { ...t, year: (await askTeaser('year', selected!)).year } : t; });
+  const swapTo = swapR.data ? cardRows(swapR.data, { ...cardOpts, away: selected! })[0]?.day ?? swap : swapR.loading ? null : swap;
   // 对方只给几天、国庆这类假期里全是凶的：免费也说出先后和一句为什么（N30-2、N25-2）；会员另有逐项比较
   const seenBad = useRef<{ e: string; days: string[] }>({ e: '', days: [] });
   if (badNow && tapped.current === selected) seenBad.current = { e: event, days: [...new Set([...(seenBad.current.e === event ? seenBad.current.days : []), selected!])].slice(-8) };
@@ -1952,7 +1957,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 没有好日子时的按钮去哪个月：最近的好日子那个月；就在这个月的（只剩「平」）给下个月（第十一轮 p13-N7、r15-10：原来会给「看本月」）
   const nextTo = ((d) => (d && d.slice(0, 7) !== month ? d.slice(0, 7) : shiftMonth(month, 1)))(teaserData?.year?.near?.date ?? teaserData?.year?.firstTop ?? teaserData?.year?.first ?? teaserData?.year?.next?.date);
   // 宝宝的事只在满月、百日前后办，隔太久的周末不提
-  const nextWk = lackWk && !snap && !yearGot?.before /* 快过年的出行，年前年后两天已经够了 */ ? ((d) => (d && (!KID_EVENTS.has(event) || d.date.slice(0, 7) <= shiftMonth(month, 1)) ? d : undefined))(yearGot?.weekend) : undefined;
+  const nextWk = !!teaserNow && lackWk(teaserNow) && !snap && !yearGot?.before /* 快过年的出行，年前年后两天已经够了 */ ? ((d) => (d && (!KID_EVENTS.has(event) || d.date.slice(0, 7) <= shiftMonth(month, 1)) ? d : undefined))(yearGot?.weekend) : undefined;
   const previewKind = event !== 'all' && URGENT_SANG.has(event) && (!teaserData || teaserData.sang?.length)
     ? 'dates' : needKid && !snap ? 'child' : event !== 'all' && !exam && !rowCard(event) ? 'plain' : undefined;
   // 丧葬类在预告下方只有一行说明，按实际换行占位，确认免费后才可见、可操作。
@@ -2254,7 +2259,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {fixedHead(fixedOne!.name, selected!)}
             <i className={`pick-stamp${sealed === selected ? ' is-new' : ''}`} aria-hidden="true">定</i>
             <p>{((n) => n > 1 && <span className="pick-left">{'还有 '}<b>{n}</b>{' 天。'}</span>)(daysTo(selected!, todayStr))}{tidy([daysTo(selected!, todayStr) > 1 ? '' : leftSay('', daysTo(selected!, todayStr)), cert ? `领证是登记手续，照常去${officeDay(selected!) ? '' : `。${hol(selected!) && !hol(selected!)!.work ? '这天放假' : `周${WEEK[weekday(selected!)]}`}，民政局多半不上班，先打电话问清`}` : pickedJl ? folkGo(event, pickedJl) : goSay(/吉/.test(pickedTier ?? '') ? pickedTier! : '') /* 定的那天是吉的照实说「上吉，放心出门」，不拿「行程定了的，照常走」安慰人（N02-10）；不好的照旧不提等级（D-0039） */, !cert && NEEDS_WORK.has(event as EventId) && hol(selected!) && !hol(selected!)!.work && (AT_WINDOW.has(event as EventId) ? '这天放假，先打电话问窗口开不开' : '这天放假，先问好对方上不上班')].filter(Boolean).map((x) => `${x}。`).join(''))}</p>
-            {badFixed && <p>{tidy(`${badFixed}。`)}{swap && <>{tidy(`改得了的，${swap.tier === '平' ? '可以换' : '好日子有'} `)}<a className="dj-inline" href={`#/pick?e=${event}&d=${swap.date}`} onClick={(e) => { e.preventDefault(); setSwapping(selected!); leave(selected!); goDate(swap.date); }}>{withGo(`${swap.date.slice(0, 4) === selected!.slice(0, 4) ? '' : yearOf(swap.date, todayStr)}${md(swap.date)}`)}</a></>}</p>}
+            {badFixed && <p>{tidy(`${badFixed}。`)}{swapTo && !/凶/.test(swapTo.tier ?? '') && <>{tidy(`改得了的，${swapTo.tier === '平' ? '可以换' : '好日子有'} `)}<a className="dj-inline" href={`#/pick?e=${event}&d=${swapTo.date}`} onClick={(e) => { e.preventDefault(); setSwapping(selected!); leave(selected!); goDate(swapTo.date); }}>{withGo(`${swapTo.date.slice(0, 4) === selected!.slice(0, 4) ? '' : yearOf(swapTo.date, todayStr)}${md(swapTo.date)}`)}</a></>}</p>}
             {pinSay && <p className="pick-said" role="status">{tidy(pinSay)}</p>}
             {/* 几点、提醒、要备什么、换一天都在这里面，只说一遍（14-2） */}
             <PickThis typed={typedName} dian={dian} event={event as EventId} date={selected!} label={evL} driveUp={driveUp} swapTo={() => { setSwapping(selected!); if (exam) { setAgain(evKey); setAwayAt(`${event}|${selected}`); toTop('.pick-exam'); } else { leave(selected!); toTop('.pick-swapping', '.alm-picked'); } /* 卡片很长，「换一天」在一两屏以下；换了样以后回到说明那一句，不停在半中间 */ }} onDone={setFin} onDrop={onDrop} />

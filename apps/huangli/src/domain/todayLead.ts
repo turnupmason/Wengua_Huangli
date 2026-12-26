@@ -28,9 +28,11 @@ export function bigLine(f: Pick<AlmanacLeafData, 'date' | 'ji'>, yi: string[], t
   if (/大事|另挑|换一天|往后放/.test(say) || !left) return [/大事/.test(say) && !/冲/.test(say) && ok.length ? `不过${ok.slice(0, 2).join('、')}还能办` /* 那句叫他大事往后放，按他算又有能办的，一起说清（N11g-1） */ : '', hair].filter(Boolean).map((x) => `${x}。`).join('');
   const flat = BIG_IDS.some((id) => tiers[id] && !/凶/.test(tiers[id]!));
   const mark = wang || f.ji.find((x) => !LEAF_EVENT.has(x) && x !== '诸事不宜')?.replace(/日$|（.*?）$/g, '').replace('月破', '破日');
-  // 前面那句长的，这半句写短些：不多占一行，宜忌留在首屏；上面标签写过逢什么的，也不再说
-  const long = say.length > 22, why = bad && mark && !o.told ? `（逢${mark}）` : '', can = `${ok.slice(0, 2).join('、')}还能办`;
-  const big = ok.length ? (!long ? `大事多半不宜${why}，不过${can}` : why ? `大事另挑${why}，${can}` : `大事里${can}`) : bad && !flat ? `大事别专门挑${why}` : `大事${long ? '' : '最好'}另挑日子${why}`;
+  // 先说能办的，再说别的大事另挑（r31j-2：推给他签合同的那天，首页只看见「大事另挑」）。前面那句长的，写短些：不多占一行，宜忌留在首屏；上面标签写过逢什么的，也不再说
+  const long = say.length > 22, why = bad && mark && !o.told ? `（逢${mark}）` : '';
+  if (ok.length) return `${[...ok.slice(0, 2), ...(hair === '理发可以' ? ['理发'] : [])].join('、')}可以，别的大事另挑${why}${hair && hair !== '理发可以' ? `；${hair}` : ''}。`;
+  // 宜栏里还列着签约，只是他签过了、或今天晚了：不说成一件都不行
+  const big = bigOk(tiers).length ? `大事多半另挑日子${why}` : bad && !flat ? `大事别专门挑${why}` : `大事${long ? '' : '最好'}另挑日子${why}`;
   // 考试、看病的日子多半是定的，照常去；洗澡是每天的事：都不在这一句里说改天（D-0042 第三条）；刚剪过的不用说（N14-7），做七的不提。那句里已说了大事的，理发看忌栏（A3）
   return `${big}${hair && `；${hair}`}。`;
 }

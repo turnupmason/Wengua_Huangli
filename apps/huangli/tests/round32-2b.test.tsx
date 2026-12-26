@@ -32,12 +32,12 @@ const N12: Scene = { at: '2026-12-23T06:26', jia: ME('1997-08-14'), ls: { ...P({
 
 describe('大事别排以前先看他今天的宜', () => {
   it('签约能办的说能办；签过的不劝；钟点过了不说（N11g-1、L06g-4、16-I、N34g-3）', async () => {
-    expect(lead(await open(N11))).toMatch(/大事多半不宜，不过签约[^。]*还能办/);
+    expect(lead(await open(N11))).toMatch(/签约[^。；，]*可以，别的大事另挑/);
     const l06 = { at: '2027-01-09T14:00', jia: ME('1993-08-20') };
-    expect(lead(await open(l06))).toMatch(/不过签约/);
+    expect(lead(await open(l06))).toMatch(/签约[^。；，]*可以，别的大事另挑/);
     const done = lead(await open({ ...l06, ls: { ...P({ qiyue: ['2027-01-09'] }), 'huangli.after.v1': { '签约|2027-01-09': 'done' } } }));
     expect(done).not.toMatch(/签约/);
-    expect(lead(await open({ at: '2027-01-21T21:10', jia: ME('2003-06-20') }))).not.toMatch(/签约|还能办/);
+    expect(lead(await open({ at: '2027-01-21T21:10', jia: ME('2003-06-20') }))).not.toMatch(/签约|还能办/); // 晚了不劝今天签，也不说成一件都不行
   }, 60_000);
 });
 

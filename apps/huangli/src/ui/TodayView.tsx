@@ -198,7 +198,9 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
   // 书上是平、次吉，只是白天没有时辰的：照选日子那页的结论说，不说「不合适」（L01-C）
   const noHour = allOff ? live.filter((id) => !DATED[id] && !/凶/.test(tierOn(id)!.tier)) : [];
   const onlyHour = noHour.length > 0 && live.every((id) => !!DATED[id] || noHour.includes(id));
-  const shownT = new Set(grid.map((id) => (early(id) || settled(id) || id === 'kaoshi' ? '' : allOff && !DATED[id] ? goodDay(id)?.t : tierWord(tierOn(id)?.tier ?? '', id))));
+  // 撕页写着「这天冲你，大事另挑」的，那几格写「冲你」，不标「上吉」；底下说一声（r24i-2、r24j-3）
+  const clash = live.filter((id) => !LITTLE.has(id) && id !== 'kaoshi' && id !== 'qiuyi' && !allOff && !off(id) && !!tierOn(id) && dayGz(date)[1] === hitsZhi(id, today));
+  const shownT = new Set(grid.map((id) => (clash.includes(id) || early(id) || settled(id) || id === 'kaoshi' ? '' : allOff && !DATED[id] ? goodDay(id)?.t : tierWord(tierOn(id)?.tier ?? '', id))));
   const dropKid = () => { setNoKid(kid!.birth); try { localStorage.setItem(NOKID_KEY, kid!.birth); } catch { /* 私密窗口：只在本页生效 */ } };
   const save = (v: EventId[]) => {
     setIds(v);
@@ -243,6 +245,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
     }
     // 日子定死的考试、看病不劝改天（第十轮复测 p01-N2）
     if (allOff && DATED[id]) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}按这件事合看是${t!.tier}，日子定了的${DATED[id]}，点开看${day}`}>{short(id)}<b>{DATED[id]}</b></button>;
+    if (clash.includes(id)) return <button key={id} type="button" className="is-often" onClick={() => onPick(id, date)} aria-description={`${nameOf(id)}：${day}冲你，另挑日子，点开看哪天合适`}>{short(id)}<b>冲你</b></button>;
     const gd = allOff && !early(id) ? goodDay(id) : undefined;
     if (allOff && !early(id)) return (
       <button key={id} type="button" className="is-often" onClick={() => onPick(id, gd?.d)} aria-description={`${nameOf(id)}：${day}按这件事合看是${tierWord(t!.tier, id)}${t!.none ? '，没有能用的时辰' : ''}，${gd ? `最近${GOOD.has(gd.t) ? '的好日子' : '可考虑的'}是${cnDay(gd.d)[0].slice(5)}（${gd.t}），点开看那天` : gd === null ? '半年内没有合适的，点开看看' : '正在找最近的好日子'}`}>
@@ -277,8 +280,7 @@ function TopRow({ date, onPick, onMore, ids, setIds, member }: { member: boolean
       {noHour.length > 0 && !onlyHour && <p className="today-often-tip">{tidy(`${noHour.map(short).join('、')}${day}不算差，只是白天没有好时辰。`)}</p>}
       {/* 第十一轮 r06-10、r12-7：格子里的「平」「次吉」算好算坏，说一句 */}
       {(shownT.has('平') || shownT.has('次吉')) && <p className="today-often-tip">{tidy(`${[shownT.has('平') && '「平」是可以办、不好不坏', shownT.has('次吉') && '「次吉」是比较好'].filter(Boolean).join('，')}。`)}</p>}
-      {/* 撕页写着「这天冲你，大事另挑」，这里还标着「出远门 上吉」的，注一声（r24i-2） */}
-      {((xs) => xs.length > 0 && <p className="today-often-tip">{tidy(`${day}冲你，${xs.map(short).join('、')}另挑日子。`)}</p>)(live.filter((id) => !LITTLE.has(id) && id !== 'kaoshi' && id !== 'qiuyi' && !allOff && !off(id) && !!tierOn(id) && dayGz(date)[1] === hitsZhi(id, today)))}
+      {clash.length > 0 && <p className="today-often-tip">{tidy(`${day}冲你，${clash.map(short).join('、')}另挑日子。`)}</p>}
       {/* 第十轮 p28-10：大凶是什么意思；格子里真写着才说（L03-10） */}
       {shownT.has('大凶') && <p className="today-often-tip">{tidy('「大凶」是说几部古书都不建议挑这天办，不是会出事。')}</p>}
       {/* 第七轮 C1：海外按当地钟点的等级和北京不同的，说一句并就近给「改按北京时间」 */}
@@ -716,6 +718,13 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
   const home = ((h) => (eve ? nightHome(h, today) : h))(homeNow(today));
   // 「昨天搬家，顺利吗？」和「昨天问的那一课准不准」一天只问一句：先问事情，另一句明天再问
   const picOf = useRef<(look?: number) => Promise<File | null>>(undefined);
+  // 节日那天点桌面「撕历」上的日子（huangli://share）：打开就是那张节日图；晚上翻到明天了，停在分享那块
+  useEffect(() => {
+    if (!zr.data || !leafNow || !/[?&]pic=1/.test(location.hash)) return;
+    history.replaceState(history.state, '', '#/today');
+    const b = document.querySelector<HTMLButtonElement>('#fest-pic button');
+    if (b) b.click(); else document.getElementById('today-share')?.scrollIntoView();
+  });
   const asking = line.some((x) => x.ask);
   useAsk('picked', asking);
   const [askDay] = useState(() => { try { return localStorage.getItem(ASK_DAY); } catch { return null; } });
@@ -788,7 +797,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
             {Shun ? <Shun /> : !sad && <div style={{ minHeight: 64 }} />}
           </section>
         )}
-        <AlmanacLeaf date={date} member={member} free={free} brief home={home} onTalk={setTalk} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && !eve && !sad && festPic(leafNow) && <p className="leaf-extra"><ShareButtons quick={`今天的${festPic(leafNow)}图`} disabled={!zr.data} image={async () => picOf.current?.(2 /* 先出节日那张 */) ?? null} text={() => ''} /></p>}{date === today && <CareLine today={today} onPick={onPick} />}</>} after={<>
+        <AlmanacLeaf date={date} member={member} free={free} brief home={home} onTalk={setTalk} onAsk={born || askMe ? undefined : () => setAskMe(true)} yiTier={yiTier} hol={holidayText ?? (hol && holMod && region ? holMod.holidayLine(hol, region) : undefined)} onJia={askMe && !born ? undefined /* 填生日的表开着，上面那句先收起 */ : () => openJia()} underDate={leafNow?.date === date && <>{taishenTop && <p className="leaf-extra leaf-tai">{tidy(taishenTop)}</p> /* 怀着孩子的，头一句是胎神在哪（D-0042 第二节第 3 条） */}<ShenLine date={date} lunarLabel={leafNow.lunarLabel} eve={date === today && !eve} /><KidLine date={date} day={date === clock.day ? '今天' : '这天'} />{date === today && !eve && !sad && festPic(leafNow) && <p className="leaf-extra" id="fest-pic"><ShareButtons quick={`今天的${festPic(leafNow)}图`} disabled={!zr.data} image={async () => picOf.current?.(2 /* 先出节日那张 */) ?? null} text={() => ''} /></p>}{date === today && <CareLine today={today} onPick={onPick} />}</>} after={<>
           {/* 第十轮复测 p01-3、p08-10：一打开就想看自己的那句，放在冲不冲那行正下面 */}
           {/* 今天对你（K 组）：标准字号 104 高，没到先占着，不往下推（fix11/T-首页版面.md 第 5 块） */}
           {!born && !askMe && date === today && Fm && <Fm date={date} /> /* 没填生日、刚办完一件的：问要不要每天说一声（N03f-1） */}
