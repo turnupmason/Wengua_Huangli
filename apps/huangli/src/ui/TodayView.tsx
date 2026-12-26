@@ -777,7 +777,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         <PickedDays today={today} off={date !== today} onPick={onPick} />
         {/* 第十一轮 r39-2：昨天问的准不准。倒数那行占着时挪到宜忌下面 */}
         {/* 离得远的倒数让一让，到期要问的那句留在首屏（r22f-1：它是回来看的头一个理由）；今天、明天就有事的还挪下面 */}
-        {!lineNear && askBack && <AskBack today={today} />}
+        {!CALENDAR_ONLY && !lineNear && askBack && <AskBack today={today} />}
         {/* 总评下面就是好时辰，睡前看一眼就够（第四轮 H-04） */}
         {eve && (
           <section className="leaf today-tm" aria-label={back ? '今天' : '明天'}>
@@ -800,7 +800,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         <section className="leaf today-own" aria-label={date === today ? '我的事' : '这天的事'} /* 里面那排自己叫「常看的几件」，读屏不听两遍 */>
           {oftenRow}
           <NextGood date={date} onPick={onPick} ids={often} own={!!saved} />
-          {lineNear && askBack && <AskBack today={today} />}
+          {!CALENDAR_ONLY && lineNear && askBack && <AskBack today={today} />}
           {date === today && <>
             <Ahead today={today} say={tmSay} up={eve} onDay={goTop} onPick={onPick}>{born ? Fa && <Fa member={member} onDay={goTop} up={eve} /> : Go && <Go today={today} />}</Ahead>
             {Nian && <Nian today={today} />}
