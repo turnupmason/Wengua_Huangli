@@ -71,9 +71,10 @@ describe('填完一格接着点按钮', () => {
 describe('键盘', () => {
   it('按「完成」键盘收起；表单照常提交；拼音没选好字的回车不算', async () => {
     const sent = vi.fn((e: Event) => e.preventDefault());
-    render(<><input aria-label="称呼" /><input type="search" aria-label="搜" /><form onSubmit={(e) => sent(e.nativeEvent)}><input aria-label="姓" /><button>算</button></form><Feel /></>);
+    render(<><input aria-label="称呼" /><input type="search" aria-label="搜" /><input type="date" aria-label="生日" /><form onSubmit={(e) => sent(e.nativeEvent)}><input aria-label="姓" /><button>算</button></form><Feel /></>);
     const a = screen.getByLabelText('称呼') as HTMLInputElement, s = screen.getByLabelText('搜') as HTMLInputElement, f = screen.getByLabelText('姓') as HTMLInputElement;
     fireEvent.touchStart(f); expect(f.enterKeyHint).toBe('done'); // iPhone 等到 focusin 再写就晚了
+    const d = screen.getByLabelText('生日') as HTMLInputElement; fireEvent.touchStart(d); expect(d.enterKeyHint ?? '').toBe(''); // 日期格出的是日历，碰一下时不动它
     a.focus(); expect(a.enterKeyHint).toBe('done');
     fireEvent.keyDown(a, { key: 'Enter', isComposing: true }); fireEvent.keyDown(a, { key: 'Enter', keyCode: 229 });
     await new Promise((r) => setTimeout(r, 10)); expect(document.activeElement).toBe(a);

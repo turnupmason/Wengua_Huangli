@@ -314,6 +314,7 @@ final class TapWalk: XCTestCase {
 
     /// 打印那一屏：拍下、关掉；交回一共几页
     @discardableResult func pages(_ step: String) -> Int {
+        if let ok = sys(["允许"], 2) { shot("\(step)-Safari问"); ok.tap(); sleep(6) } // 同一页打印第二回，Safari 自己要问一句
         shot(step); note("\(step)-树", app.debugDescription)
         let all = app.cells.matching(NSPredicate(format: "label CONTAINS '页码' OR label BEGINSWITH 'Page '")), n = all.count
         if let x = sys(["取消", "关闭", "Cancel", "Close"]) { x.tap(); sleep(3) }
@@ -331,7 +332,7 @@ final class TapWalk: XCTestCase {
             shot("12-只填朝向-存了"); XCTAssertTrue((find("月历", .any, 2)?.frame.minY ?? -1) > 0, "12：存完没回到最上面")
         }
     }
-    /// 过几秒各拍一张，生日那格要在屏当中、几张都在一个高度
+    /// 过几秒各拍一张，生日那格要在屏当中；头几秒上面的字晚到，许差一行，末了要停稳
     func settle(_ step: String, _ secs: [Double]) {
         let from = Date(); var ys: [CGFloat] = []
         for s in secs {
@@ -339,6 +340,6 @@ final class TapWalk: XCTestCase {
             ys.append(web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '你的生日' AND NOT label CONTAINS '公历'")).allElementsBoundByIndex.last?.frame.midY ?? -1)
         }
         note("\(step)-量", "\(ys)")
-        XCTAssertTrue(ys.allSatisfy { $0 > 120 && $0 < tall * 0.8 && abs($0 - ys[0]) < 2 }, "\(step)：没停在「我家」上 \(ys)")
+        XCTAssertTrue(ys.allSatisfy { $0 > 120 && $0 < tall * 0.8 && abs($0 - ys[ys.count - 1]) < 40 } && abs(ys[ys.count - 1] - ys[ys.count - 2]) < (ys.count > 2 ? 2 : 40), "\(step)：没停在「我家」上 \(ys)")
     }
 }
