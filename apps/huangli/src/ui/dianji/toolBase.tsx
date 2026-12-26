@@ -2,11 +2,14 @@
 import type { BookTables } from '../../domain/bookDay';
 import { fetchDianjiData } from '../../services/knowledge';
 import { normTime, useJiaStore } from '../../services/jia';
+import { nowClock } from '../../domain/almanacShared';
 import { lazyRetry } from '../shell';
 
 /** 1901–2099 年之间（lunar-javascript 与各表都只到这个范围）。 */
 export const inRange = (d: string) => d >= '1901-01-01' && d <= '2099-12-31';
 export const cnDate = (d: string) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+/** 结果里说的那一天：不是今年的带上年份（iPhone 实拍 App-62）。 */
+export const dayCn = (d: string) => (d.slice(0, 4) === nowClock().day.slice(0, 4) ? cnDate(d).slice(5) : cnDate(d));
 /** 摘要条里的生辰：填了时刻的都带上，几个工具一个写法（「2026年3月5日 09:30生」）。 */
 export const bornSum = (date: string, time?: string) => `${cnDate(date)}${normTime(time) ? ` ${time}` : ''}生`;
 
