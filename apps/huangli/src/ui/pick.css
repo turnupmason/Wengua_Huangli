@@ -151,8 +151,8 @@ details[open] > summary .fold-hint.is-hint { display: none; }
    dates 丧葬两个月的日期，child 还没填孩子生日，plain 考试、看病。 */
 .app .alm-pick > .alm-teaser.is-waiting { align-content: center; }
 .app .alm-pick[data-preview] > .alm-teaser { min-block-size: calc(30px + 1.7em * var(--preview-lines) + 1.7 * var(--fs-sm)); }
-.app .alm-pick:not([data-preview]) > .alm-teaser:is(.is-waiting, .pick-sum) { min-block-size: calc(99px + 1.35 * var(--fs-xl) + 2.9 * var(--fs-md) + (4.4 + 1.45 * var(--sum-wrap, .1)) * var(--fs-sm)); }
-.app .alm-pick[data-preview="dates"] { --preview-lines: 8; }
+.app .alm-pick:not([data-preview]) > .alm-teaser:is(.is-waiting, .pick-sum) { min-block-size: calc(102px + 1.35 * var(--fs-xl) + 2.9 * var(--fs-md) + (4.4 + 1.45 * var(--sum-wrap, .1)) * var(--fs-sm)); }
+.app .alm-pick[data-preview="dates"] { --preview-lines: 11.45; }
 .app .alm-pick[data-preview="child"] { --preview-lines: 2.25; }
 .app .alm-pick[data-preview="plain"] { --preview-lines: 5.25; }
 .app .alm-pick:is([data-preview='plain'], [data-preview='dates']) > .alm-teaser:not(.is-waiting) { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
@@ -181,28 +181,27 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick[data-preview] > .alm-teaser { min-block-size: calc(26px + 1.55em * var(--preview-lines) + 1.55 * var(--fs-sm)); }
   .app .alm-pick { --sum-wrap: 1; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 3.25; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 12.75; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 13.7; }
   .app .alm-pick[data-preview="plain"] { --preview-lines: 9.5; }
 }
 @media (max-width: 429px) {
   .app .alm-pick { --sum-wrap: 2; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 6.25; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 14.3; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 14.6; }
   .app .alm-pick[data-preview="plain"] { --preview-lines: 10.25; }
 }
 @media (max-width: 389px) {
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 17.25; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 16.75; }
 }
 @media (max-width: 359px) {
   .app .alm-pick { --sum-wrap: 3.1; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 8.1; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 18.5; }
   .app .alm-pick[data-preview="plain"] { --preview-lines: 13.2; }
 }
 @media (max-width: 319px) {
   .app .alm-pick { --sum-wrap: 5.3; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 9.1; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 20.5; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 19.8; }
   .app .alm-pick[data-preview="plain"] { --preview-lines: 15.2; }
 }
 

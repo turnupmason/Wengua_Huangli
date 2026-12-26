@@ -38,7 +38,7 @@ async function check(browser, width, event = 'banjia') {
     await p.locator('.alm-teaser:not(.is-waiting)').waitFor();
     await p.evaluate(() => document.fonts.ready);
     positions.push(await top());
-    assert(Math.max(...positions) - Math.min(...positions) < 1, JSON.stringify({ width, positions }));
+    assert(Math.max(...positions) - Math.min(...positions) < 1, JSON.stringify({ event, width, positions }));
     assert(!files.some(f => f.includes('/AccountSheet-')));
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
     assert.deepEqual(errors, []);
