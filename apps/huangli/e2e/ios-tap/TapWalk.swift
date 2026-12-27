@@ -122,20 +122,20 @@ final class TapWalk: XCTestCase {
         if !ok() { fail(step, "没退回去") }
     }
 
-    /// 屏幕最左边一竖条上的颜色（避开字和按钮），from 到 to 是离屏顶几点
-    func strip(_ from: CGFloat, _ to: CGFloat) -> [[Int]] {
+    /// 离左边 x 点那一竖条上的颜色（避开字和按钮），from 到 to 是离屏顶几点
+    func strip(_ x: CGFloat, _ from: CGFloat, _ to: CGFloat) -> [[Int]] {
         let img = XCUIScreen.main.screenshot().image.cgImage!, k = CGFloat(img.width) / app.frame.width
         let c = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         return stride(from: from, through: to, by: 2).map { y in
-            c.draw(img.cropping(to: CGRect(x: 6 * k, y: y * k, width: 1, height: 1))!, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            c.draw(img.cropping(to: CGRect(x: x * k, y: y * k, width: 1, height: 1))!, in: CGRect(x: 0, y: 0, width: 1, height: 1))
             let p = c.data!.assumingMemoryBound(to: UInt8.self); return (0..<3).map { Int(p[$0]) }
         }
     }
     /// 弹层开着：状态栏到顶栏、单子到 Safari 底栏，一路同一个颜色，没有硬边
     func seam(_ step: String) {
         shot(step)
-        for (n, a, b) in [("上", CGFloat(4), CGFloat(70)), ("下", tall - 130, tall - 4)] {
-            let v = strip(a, b), gap = (0..<3).map { i in v.map { $0[i] }.max()! - v.map { $0[i] }.min()! }.max()!
+        for (n, x, a, b) in [("上", CGFloat(6), CGFloat(4), CGFloat(80)), ("上当中", app.frame.width / 2, 4, 80), ("下", 6, tall - 130, tall - 4)] {
+            let v = strip(x, a, b), gap = (0..<3).map { i in v.map { $0[i] }.max()! - v.map { $0[i] }.min()! }.max()!
             note("\(step)-\(n)", "差 \(gap)：\(v)")
             XCTAssertLessThanOrEqual(gap, 16, "\(step)：\(n)边有一道硬边 \(v.first!) … \(v.last!)")
         }
@@ -470,7 +470,10 @@ final class TapWalk: XCTestCase {
             open("#/today", ls)
             if tap("16-\(n)-分享", "分享图片", .button, then: 7) { seam("16-\(n)-分享"); if tap("16-\(n)-分享-关", "关闭", .button, exact: true, then: 3) { shot("16-\(n)-分享-关了") } }
             open("#/dianji/book?b=B018&d=dianji%2FB018.md", ls, rest: 8)
-            if tap("16-\(n)-目录", "目录", .button, exact: true, then: 3) { seam("16-\(n)-目录") }
+            // 页面里还有一节也叫「目录」，要阅读条上那个小的
+            let toc = web.buttons.matching(NSPredicate(format: "label == '目录'")).allElementsBoundByIndex.first { $0.frame.width < 90 }
+            if let toc { press(toc); sleep(3) }
+            if find("本篇目录", .any, 3) != nil { seam("16-\(n)-目录") } else { fail("16-\(n)-目录", "没打开") }
         }
     }
 }
