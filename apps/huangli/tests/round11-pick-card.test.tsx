@@ -85,6 +85,8 @@ const open = (route: { event: EventId; month: string; date: string | null }, mem
 
 it('搬家 2026-12：标题先说结论，第一行是一月的上吉，第二行这个月就要搬；整行能点', async () => {
   const { container: c, go } = open({ event: 'banjia', month: '2026-12', date: null });
+  await waitFor(() => expect(go.mock.calls.at(-1)?.[0]).toMatchObject({ date: '2027-01-23' }), { timeout: 30000 }); // 盲测十一：先翻到荐的那天，回 12 月再看这个月的卡
+  fireEvent.click(c.querySelector('[aria-label="上个月"]')!);
   await waitFor(() => expect(c.querySelectorAll('.pick-sum-row').length).toBeGreaterThan(1), { timeout: 30000 });
   expect(c.querySelector('.pick-sum-title')!.textContent).toBe('这个月往后没有搬家的好日子');
   const [a, b] = c.querySelectorAll('.pick-sum-row');

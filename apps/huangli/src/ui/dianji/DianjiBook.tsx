@@ -274,7 +274,7 @@ const ZOO: Record<string, string> = { '🐭': '鼠', '🐀': '鼠', '🐮': '牛
 export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): ReturnType<typeof read> {
   // 表情：生肖的换成字，别的去掉；整句只有表情的照原样
   raw0 = raw0.replace(/\p{Extended_Pictographic}/gu, (x) => ZOO[x] ?? ' ').replace(/[\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim() || raw0;
-  const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? fromPinyin(raw0) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
+  const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? (CALENDAR_ONLY ? raw0 : fromPinyin(raw0)) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
   return read(cn !== raw0 && (sosIn(cn) || unsureAway(cn) || maybeMeet(cn)) ? raw0 : cn, all, now);
 }
 function read(raw: string, all: DianjiBook[], now: Date) {

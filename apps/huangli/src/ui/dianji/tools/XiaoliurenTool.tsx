@@ -12,7 +12,7 @@ import { Bad, Form, Hint, KeepNote, Live, ShareBar, Spend, ZHI_HOUR, friendLink,
 import { DateBox } from '../../DateBox';
 import { AskKind as WhichKind, CrisisHelp, HelpLine, Missing, PhoneLine, REAL, Spent } from '../../CrisisHelp';
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
-import { aboutWork, bodyAsk, commonAsk, happened, injured, helpKind, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
+import { aboutWork, bodyAsk, commonAsk, happened, homeYet, injured, helpKind, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
 import { payoff } from '../../../domain/askPlain';
 import { heldQ, keepShown, keptShown } from '../../../domain/held';
 import { late } from '../toolBase';
@@ -134,7 +134,7 @@ export default function XiaoliurenTool() {
     if (pick) setForm(f);
     setAsked(!!pick && !f.as);
     // 第十一轮 r28-1：看病、受伤、不想活、被打这类事不起课；不记次数、不记进「我的占问」、没有分享
-    const cut = SPAY.test(by.replace(/\s+/g, '')), body = cut ? null : bodyAsk(by), sos = body ? null : sosOf(by) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
+    const cut = SPAY.test(by.replace(/\s+/g, '')) || homeYet(by), body = cut ? null : bodyAsk(by), sos = body ? null : sosOf(by) ?? (cut || payoff(by) ? null : calc.now!.surely(by)), inDream = !body && !sos && !isUnsure(by) && isDream(by), ask = !body && !sos && !cut && !inDream && !!q && (isUnsure(by) || !(calc.now!.knows(by) || (LUCK.test(by) && !calc.now!.uneasy(by)))); // 认得是哪类事的照答，口气像求助的号码在最上头（D-0047 第 267 条起）
     setHelp(sos);
     setCare(body);
     setDream(inDream ? q : '');
@@ -201,7 +201,7 @@ export default function XiaoliurenTool() {
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', by = ran.as ? calc.now!.aim(q, ran.as) : q, a = answerOf(g.name, by);
           const rest: [string, string, string][] = [['ok', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];
-          const share = `${g.name}：${a.head}`, unpicked = /^pick/.test(a.topic ?? '') /* 选哪个：这一课没答 */, up = !friend && !!q && (asked || !calc.now!.whole(q)) /* 拿不准的号码在答案上面，整句认得的一行小字跟在答案下面：自己打的字一定有一行（D-0047） */;
+          const share = `${g.name}：${a.head}`, unpicked = /^pick/.test(a.topic ?? '') /* 选哪个：这一课没答 */, up = !friend && !!q && a.topic !== 'home' && (asked || !calc.now!.mild(q)) /* 拿不准的号码在答案上面，整句认得的一行小字跟在答案下面：自己打的字一定有一行（D-0047） */;
           return (
             <>
               {!friend && <Spend key={JSON.stringify(ran)} input={ran} />}
@@ -215,7 +215,7 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
-              {(friend ? form.q?.trim() : q && !up) && <div style={{ margin: '-16px 0' }}><HelpLine /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
+              {(friend ? form.q?.trim() : q && !up) && <div style={{ margin: '-16px 0' }}><HelpLine loud={a.topic === 'home' || (!friend && !calc.now!.whole(q))} /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
               <Todo items={[a.kind === 'other' && !a.topic ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {(ran.as ?? q) === '有没有回信' && <Missing />}
               {!friend && q && !unpicked /* 没答的不问准不准 */ && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}

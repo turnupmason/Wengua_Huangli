@@ -63,14 +63,14 @@ it('最好那天正是周末那行：并成一行，两个名头', () => {
   expect(withStar(rows, [{ day: day('2027-12-02'), why: '' }], '12月最好')).toBe(rows);
 });
 // iPhone 看图 F中7：「先标 1 天，其余要会员」「点哪天都能看」「别的点开看」三句三个意思
-it('免费能看什么、会员多什么，一页只说一句；这个月就一天的不说', async () => {
+it('免费能看什么、会员多什么，一页只说一句；这个月就一天的不提会员', async () => {
   const seen = new Set<string>();
   for (const e of ['titou', 'banjia', 'kaiye', 'qiyue', 'chuxing'] as const) for (const m of ['2026-12', '2027-03']) {
     const c = open(e, m, '', false);
     await waitFor(() => { expect(c.querySelector('.pick-sum-row')).not.toBeNull(); expect(plain(c)).not.toMatch(/正在(为|找这个月|往后找)/); }, { timeout: 30000 });
     const t = plain(c), say = plain(c.querySelector('.alm-calnote'));
     expect(t, `${e} ${m}`).not.toMatch(/其余要会员|别的点开看/); expect(t.match(/点哪天都能看/g)?.length ?? 0).toBeLessThanOrEqual(1);
-    if (/还有1天好日子|有1天好日子/.test(t)) { expect(say).toBe(''); seen.add('一天'); }
+    if (/还有1天好日子|有1天好日子/.test(t)) { expect(say).toMatch(/^(?:点哪天都能看「[^」]+」行不行。)?$/) /* 签约问「哪天签」的那行占着这儿，不说 */; seen.add('一天'); }
     if (say.includes('会员')) { expect(say).toMatch(/^点哪天都能看「[^」]+」行不行；(月历(先标\d+天|上还没标)，会员一次标全，还有理由|会员还有理由和十二个时辰)。$/); seen.add('会员'); }
     cleanup(); localStorage.clear();
   }

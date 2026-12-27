@@ -40,6 +40,9 @@ afterEach(() => {
 // 2026-12 回到原来的格局（只剩周四 17、24 日，平；安床周末最好是周六 26 日），2028-06 反而多了周日 25 日的候选，换回 2026-12
 it('搬家没有周末候选时清空详情，换安床后仅推荐周六，所选、分享和地址一致', async () => {
   const { node, getByText, current } = setup('banjia', null);
+  // 盲测十一：卡上头一行荐 1月23日，月历就翻到 1 月停在那天；回 12 月再筛
+  await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT });
+  fireEvent.click(node('[aria-label="上个月"]')!);
   await waitFor(() => expect(current()).toBe('2026-12-24'), { timeout: WAIT });
   fireEvent.click(node('#candidates .alm-year-wk button')!);
   await waitFor(() => expect(current()).toBeNull());
@@ -88,6 +91,9 @@ it('用户指定的 26 日换事项后仍可查看，次吉不会被说成不合
 
 it('免费预告只剩平日时明确为可考虑，重复点同一天也能进入结论', async () => {
   const { node, current } = setup('banjia', null, false);
+  await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT }); // 盲测十一：荐 1月23日就翻到那天，12 月的「平」写在上面
+  expect(node('.alm-teaser.is-flat')?.textContent?.replace(/[\s\u200b\u2060]/g, '')).toMatch(/这个月往后没有更合适的，先看2027年1月。等不及的：12月24日（周四），平/);
+  fireEvent.click(node('[aria-label="上个月"]')!);
   // 第十一轮结论卡：第一行是往后最近的好日子，当月的「平」在第二行，标题先说这个月没有
   await waitFor(() => expect(rowOf(node, '12月24日')).toBeTruthy(), { timeout: WAIT });
   expect(node('.pick-sum-title')?.textContent).toBe('这个月往后没有搬家的好日子');
@@ -226,6 +232,10 @@ it('方向键跨过闰日后，首次回车确认自动选中的日期，再次�
 
 it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期，入口日为 %s', async (date) => {
   const { node, getByText, current } = setup('banjia', date, false);
+  if (!date) {
+    await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT });
+    fireEvent.click(node('[aria-label="上个月"]')!);
+  }
   await waitFor(() => expect(rowOf(node, '12月24日')).toBeTruthy(), { timeout: WAIT });
   await waitFor(() => expect(current()).toBe('2026-12-24'));
   fireEvent.click(getByText('更换事项'));
@@ -241,8 +251,9 @@ it.each([null, '2026-12-24'])('访客换事项时只保留主动指定的日期�
 it('平日预告和周末候选均标注实际等级，卡片不套用吉日底色', async () => {
   const { node } = setup('dinghun', null, false, '2027-03', undefined, undefined, undefined, undefined, '2027-03-12T14:00:00Z');
   await waitFor(() => expect(node('.pick-sum-row.is-first')).toBeTruthy(), { timeout: WAIT });
-  const teaser = node('.alm-teaser')!;
-  expect(teaser.classList.contains('is-flat')).toBe(true);
+  fireEvent.click(node('[aria-label="上个月"]')!); // 先翻到了 4 月荐的那天，回 3 月看
+  await waitFor(() => expect(node('.pick-sum.is-flat')?.querySelectorAll('em.seal')).toHaveLength(3), { timeout: WAIT });
+  const teaser = node('.pick-sum')!;
   const labels = Array.from(teaser.querySelectorAll('em.seal'));
   // 第十一轮结论卡：第一行往后最近的好日子、第二行当月的「平」、第三行最近的周末好日子
   expect(labels.map(x => x.textContent)).toEqual(['次吉', '平', '次吉']);
@@ -261,7 +272,7 @@ it.each(['teaser', 'month'])('直达日签时，等上方的 %s 展开后才定�
   let release!: () => void;
   const pending = new Promise<void>((resolve) => { release = resolve; });
   // 月历按月复用，两个场景分别冷开。
-  const month = panel === 'month' ? '2027-04' : '2027-01';
+  const month = panel === 'month' ? '2027-06' : '2027-01';
   const hold = vi.fn(async (path: string) => { if (path.endsWith('/' + panel)) await pending; });
   const { node } = setup('chuxing', month + '-20', false, month, /* 不挑上面卡里那天：那天停在页顶（r02-I） */ undefined, undefined, undefined, hold);
   const scroll = vi.fn();
@@ -299,7 +310,7 @@ it('落在不宜的那天：总评下面接往后最近的好日子，点了就�
   await waitFor(() => expect(node('.leaf-wayout')?.textContent).toBe('最近的好日子：1月23日（周六） ›'), { timeout: WAIT }); // 第十一轮：本月只有「平」的，会员也指到免费结论卡第一行那天
   fireEvent.click(node('.leaf-wayout button')!);
   await waitFor(() => expect(current()).toBe('2027-01-23'), { timeout: WAIT });
-  await waitFor(() => expect(node('.leaf-wayout')).toBeNull(), { timeout: WAIT }); // 能办的那天不再出这一行
+  await waitFor(() => expect(node('.leaf-wayout button')).toBeNull(), { timeout: WAIT }); // 能办的那天不再指到别的天
 });
 it('免费用户落在不宜的那天，本月没有好日子的指到预告里最近那一天（和预告同一天）', async () => {
   const { node } = setup('kaiye', '2026-12-23', false, '2026-12', { bride: '', groom: '' }, undefined, undefined, undefined, '2026-12-21T14:00:00Z');
