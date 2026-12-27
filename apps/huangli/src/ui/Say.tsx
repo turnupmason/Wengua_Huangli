@@ -47,6 +47,8 @@ const holdPress = (box: HTMLElement | null, keep: boolean, sos: () => boolean) =
   document.addEventListener('click', on, true);
   return () => document.removeEventListener('click', on, true);
 };
+/** 记事、起名的格里写成一句问话、又没认出来的（「从这边下去还是从那边下去快」）：不弹卡，照存，底下那行把电话摆出来。 */
+const ASKS = /还是|要不要|([会能行好是])不\1|多少|才[能会不来]|[吗嘛]|怎么|先.+再/;
 export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, line, children }: {
   value: string; onValue: (v: string) => void; max?: number; /** 像求助的，交给外面的是这个叫法 */ plain?: string;
   /** 打了什么都整句交给外面（长的也不截），外面自己判、自己截、自己收好 */ keep?: boolean; /** 明知是平常的不判：App 自己写好的理由、书里就有的那一条 */ skip?: (t: string) => boolean; note?: string; /** 没认出来的，底下也留一行「找人帮忙」 */ line?: boolean; children: (box: Box, help: ReactNode) => ReactNode;
@@ -57,7 +59,7 @@ export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, l
   const { k, wait, lost } = useTone(text, skip, (sos) => { if (sos) { if (box.current) put(text); /* 一开页就在的旧话不动，他动过的才改 */ window.dispatchEvent(new Event('storage')); /* 先照原样存下的，各处重读 */ } });
   useEffect(() => (wait ? holdPress(box.current, !!keep, () => !!judge(text)) : undefined)); // eslint-disable-line react-hooks/exhaustive-deps
   return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); } }, <>
-    {k ? <SayHelp k={k} text={text} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : line && text.trim().length > 3 && <HelpLine />}
+    {k ? <SayHelp k={k} text={text} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && (ASKS.test(text) ? <HelpLine loud /> : line && <HelpLine />)}
     {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
   </>)}</>;
 }
