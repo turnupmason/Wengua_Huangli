@@ -25,32 +25,41 @@ export function useTone(text: string, skip?: (t: string) => boolean): HelpKind |
   }, [got, text]);
   return got === undefined ? (miss ? 'ask' : null) : got;
 }
+const NOT_KEPT = '这句不存，也不印、不发出去；这一格照没填的算。';
 /** 一屏几个格子的（日课单的理由），也能只要底下这一块。 */
-export function SayHelp({ k, onPlain, note = '这句不存，也不印、不发出去；这一格照没填的算。' }: { k: HelpKind; note?: string; /** 说了是平常事的，照他写的收，不丢掉（盲测九甲） */ onPlain?: () => void }) {
+export function SayHelp({ k, onPlain, note = NOT_KEPT }: { k: HelpKind; note?: string; /** 说了是平常事的，照他写的收，不丢掉（盲测九甲） */ onPlain?: () => void }) {
   return <div ref={seen} className="no-print"><CrisisHelp kind={k} />{onPlain && <Other onClick={onPlain}>是平常的事，照样写</Other>}<p style={{ margin: '0 0 12px' }}><small>{tidy(onPlain ? note.replace(/平常的[^。]*换个[^。]*。/, '') : note)}</small></p></div>;
 }
 /** 日课单里只占一行（平常话认错了也不吓人）：电话照样看得见、按得到，点「这句不印」才摊开整张。 */
 function SayRow(p: Parameters<typeof SayHelp>[0]) {
   const [on, setOn] = useState(false);
-  return <div className="no-print" role="status"><PhoneLine lead={<button type="button" className="dj-inline" aria-expanded={on} onClick={() => setOn(!on)}>{withGo('这句不印')}</button>} />{on ? <SayHelp {...p} /> : p.onPlain && <Other onClick={p.onPlain}>是平常的事，照样写</Other>}</div>;
+  return <div ref={seen} className="no-print" role="status"><PhoneLine lead={<button type="button" className="dj-inline" aria-expanded={on} onClick={() => setOn(!on)}>{withGo('这句不印')}</button>} />{on ? <SayHelp {...p} /> : p.onPlain && <Other onClick={p.onPlain}>是平常的事，照样写</Other>}</div>;
 }
 /**
- * 按了「记下」「保存」，格子清空、收起、跳走，那张卡不跟着没（盲测十甲）：交给页面最上头那一处接着摆（App 的 LeftCard），自己点「收起」才走。
+ * 按了「记下」「保存」，格子清空、收起、跳走，电话不跟着没（盲测十甲、十二甲）：交给页面最上头那一处接着摆（App 的 LeftCard），自己点「收起」才走。明确的给整张卡，口气像的给一行。
+ * 判的是他打的整句（不是存剩的半句），用的是格子底下同一个 tone；口气表还没到的，等到了再判。
  * 只认最后一下按的是同一张表里的钮（不掐时间，慢机器保存要好几秒）；从底下几页切走的不算。
  */
-function useCardStays(k: HelpKind | null, box: { current: HTMLElement | null }) {
-  const at = useRef(false), was = useRef<HelpKind | null>(null), typed = useRef(false);
-  const pass = () => { if (was.current && at.current) window.dispatchEvent(new CustomEvent(CARD_LEFT, { detail: was.current })); was.current = null; };
+function useCardStays(text: string, box: { current: HTMLElement | null }, note?: string) {
+  const at = useRef(false), said = useRef(''), hint = useRef(note); hint.current = note;
+  const pass = () => {
+    const t = said.current; said.current = '';
+    if (!t || !at.current) return;
+    const tell = (kind: HelpKind | 'ask' | null | undefined) => kind && window.dispatchEvent(new CustomEvent(CARD_LEFT, { detail: { kind, note: hint.current } })), k = tone(t);
+    if (k === undefined) void loadScore().then((ok) => tell(ok ? tone(t) : 'ask')); else tell(k);
+  };
+  useEffect(() => { if (!text) pass(); }); // 存好了，格子清空
   useEffect(() => {
-    if (k) was.current = k; else if (typed.current) was.current = null; else pass();
-    typed.current = false;
-  });
-  useEffect(() => {
-    const on = (e: Event) => { const b = (e.target as Element | null)?.closest?.('button'), el = box.current; at.current = !!b && !!el?.isConnected && (el.closest('form, section, [role="dialog"]') ?? document.body).contains(b) && !/照样写/.test(b.textContent ?? ''); if (at.current && el) { setTimeout(() => { if (el.isConnected && was.current) seen((el.closest('form, section, [role="dialog"]') ?? document).querySelector<HTMLElement>('[role="alert"] a[href^="tel:"]')?.closest<HTMLElement>('[role="alert"]') ?? null); }, 60); /* 没存成、还在原处的，那张卡滚回眼前 */ } };
-    document.addEventListener('click', on, true);
-    return () => { document.removeEventListener('click', on, true); pass(); };
+    const form = () => box.current?.closest('form, section, [role="dialog"]');
+    const on = (e: Event) => {
+      const b = (e.target as Element | null)?.closest?.('button'), el = box.current; at.current = !!b && !!el?.isConnected && (form() ?? document.body).contains(b);
+      if (at.current && said.current) setTimeout(() => { if (el?.isConnected && said.current) seen((form() ?? document).querySelector<HTMLElement>('[role="alert"] a[href^="tel:"]')?.closest<HTMLElement>('[role="alert"]') ?? null); }, 60); // 没存成、还在原处的，那张卡滚回眼前
+    };
+    const shut = (e: Event) => { const d = e.target as HTMLDetailsElement; if (!d.open && box.current && d.contains(box.current)) pass(); }; // 「我家」存完是折起来，格子还在里面
+    document.addEventListener('click', on, true); document.addEventListener('toggle', shut, true);
+    return () => { document.removeEventListener('click', on, true); document.removeEventListener('toggle', shut, true); pass(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return typed;
+  return said;
 }
 /** 记事、起名的格里写成一句问话、又没认出来的（「从这边下去还是从那边下去快」）：不弹卡，照存，底下那行把电话摆出来。 */
 const ASKS = /还是|要不要|([会能行好是])不\1|多少|才[能会不来]|[吗嘛]|怎么|先.+再/;
@@ -59,11 +68,13 @@ export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, l
   /** 打了什么都整句交给外面（长的也不截），外面自己判、自己截、自己收好 */ keep?: boolean; /** 明知是平常的不判：App 自己写好的理由、书里就有的那一条 */ skip?: (t: string) => boolean; note?: string; /** 没认出来的，底下也留一行「找人帮忙」 */ line?: boolean; /** 只占一行（日课单） */ row?: boolean; children: (box: Box, help: ReactNode) => ReactNode;
 }) {
   const [, seen1] = useState(0), [typed, setTyped] = useState<{ t: string; out: string } | null>(null); // 屏上的和交出去的不一样时才有；外面换了值就作废
-  const text = typed && typed.out === value ? typed.t : value, box = useRef<HTMLElement>(null);
+  const text = typed && typed.out === value ? typed.t : value, box = useRef<HTMLElement>(null), soft = useRef<HTMLDivElement>(null);
   const put = (t: string) => { const out = keep ? t : !skip?.(t) && fieldHelp(t) ? plain : t.slice(0, max); setTyped(out === t ? null : { t, out }); onValue(out); };
-  const Help = row ? SayRow : SayHelp, k0 = useTone(text, skip), near = k0 === 'ask', k = near ? null : k0, mine = useCardStays(k as HelpKind | null, box);
-  return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; mine.current = true; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); } }, <>
-    {k ? <Help k={k as HelpKind} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && (near || (ASKS.test(text) && !settled(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
+  const Help = row ? SayRow : SayHelp, k0 = useTone(text, skip), near = k0 === 'ask' && text.trim().length > 3, k = k0 === 'ask' ? null : k0;
+  useEffect(() => { if (near) seen(soft.current); }, [near]);
+  const told = note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : NOT_KEPT), said = useCardStays(text, box, told);
+  return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; said.current = skip?.(e.target.value) ? '' : e.target.value; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); setTimeout(() => seen(soft.current), 60); /* 「记下了」那行插在上面，把号码顶下去的 */ } }, <>
+    {k ? <Help k={k as HelpKind} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={told} /> : text.trim().length > 3 && !skip?.(text) && (near ? <div ref={soft}><HelpLine loud /></div> : (ASKS.test(text) && !settled(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
     {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
   </>)}</>;
 }
