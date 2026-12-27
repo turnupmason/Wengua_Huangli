@@ -805,7 +805,7 @@ function hear(q0: string, now = new Date(`${nowClock().day}T12:00:00`)): { evs: 
   run(all);
   if (!out.length && !idle.length) run(all.replace(PLAINER, '$1'));
   // 一件都没认出来，或者只认得捎带的那样（「厂房投产」的厂房、「租个仓库」的仓库）：再看动作归哪一类
-  if (out.length > 1) for (const x of out) if (/^(?:院|店|馆|厅|中心|公司)/.test(all.slice(x.at + x.w.length))) x.late ||= 1; // 「美容院开业」：说的是开业
+  for (const x of out) if (out.length > 1 ? /^(?:院|店|馆|厅|事务所|所(?!以)|中心|公司|工作室|厂|摊|铺(?!床)|的(?!日子|时间|吉日|话|那[天个]|好日))/.test(all.slice(x.at + x.w.length)) : /^(?:事务所|工作室|中心)/.test(all.slice(x.at + x.w.length))) x.late ||= 1; // 「美容院开业」：说的是开业
   const hard = out.length;
   if (!idle.length && out.every((x) => x.late === 1)) run(all, true);
   return { evs: out.map((x, i) => ({ ...x, soft: i >= hard })).sort((x, y) => x.late - y.late || x.at - y.at).map(({ hit, w, late, soft }) => ({ hit, w, ...(late ? { faint: true as const } : {}), ...(soft ? { soft: true as const } : {}) })), idle };
@@ -856,7 +856,7 @@ export function hears(q0: string): boolean {
   if (!ws.length) { const s = read(q0, today).cut; if (s === plain || s.replace(FILL, '').length > 5 || helpScore(s) >= 1 || [TOLD, MOOD, TURN, HINT, RISK].some((r) => r.test(s))) return false; const r = search1(s, new Date(`${today}T12:00:00`)); return !!r.none && !VAGUE.test(r.none); } // 「年前最后一个周末大扫除」：答得出一句的小事
   if (!ws.length || (kind && !['doctor', 'vet', 'money'].includes(kind)) || isUnsure(plain) || maybeMeet(plain) || ownFuneral(plain) || /(?:给我|替我|帮我)[^，]{0,3}(?:烧|上坟|送终|收尸|办后事)|烧给我/.test(plain)) return false;
   const { cut, span, off } = read(q0, today), soft = !!evs[0]?.soft, said = tight(cut.toLowerCase()), rid = (s: string) => s.replace(IDIOM, '，')
-    .replace(/帮(?:我|忙)?(?:看|挑|选|算|查)(?:看|一?下|个|一个)?|(?:给|为|替)(?:我|咱|我们)?(?:亡|先|去世的?|过世的?|已故的?)?(?:父亲?|母亲?|爸爸?|妈妈?|爷爷|奶奶|外公|外婆|姥爷|姥姥|公公|婆婆|老人|祖宗|祖先|长辈)(?=做|办|烧|，)|(?:给|帮|替|陪|带)(?:我|咱|我们)?家?(?:儿子|女儿|闺女|娃|宝宝|孩子|小孩|老婆|老公|媳妇|对象|男朋友|女朋友|朋友|同事|客户|自己|家里人?|他|她|爸爸?|妈妈?)?(?=办|做|弄|过|，|$)|想(?:找|挑|选)|办|做/g, '').replace(/结束(?:之|以)?后?|真的假的|真的吗|烧(?=寒衣)|不(?:想|用|要)?(?:大办|铺张|等|拖|拍照)/g, ''), burial = /^(?:anzang|chubin|rulian|chengfu|anling|chuling|libei|shezhai)$/.test(evs[0]?.hit.id ?? ''), left = rid(ws.reduce((s, w) => s.replace(w, '，'), said)).replace(burial ? KIN_LEFT : /^$/, '') /* 「爷爷走了，想选日子下葬」 */;
+    .replace(/帮(?:我|忙)?(?:看|挑|选|算|查)(?:看|一?下|个|一个)?|(?:给|为|替)(?:我|咱|我们)?(?:亡|先|去世的?|过世的?|已故的?)?(?:父亲?|母亲?|爸爸?|妈妈?|爷爷|奶奶|外公|外婆|姥爷|姥姥|公公|婆婆|老人|祖宗|祖先|长辈)(?=做|办|烧|，)|(?:给|帮|替|陪|带)(?:我|咱|我们)?家?(?:儿子|女儿|闺女|娃|宝宝|孩子|小孩|老婆|老公|媳妇|对象|男朋友|女朋友|朋友|同事|客户|自己|家里人?|他|她|爸爸?|妈妈?)?(?=办|做|弄|过|，|$)|想(?:找|挑|选)|办|做/g, '').replace(/(^|，)(?:我们?|咱们?)?(?:想|要|打算|准备|计划)+(?=，)/g, '$1').replace(/结束(?:之|以)?后?|真的假的|真的吗|烧(?=寒衣)|不(?:想|用|要)?(?:大办|铺张|等|拖|拍照)/g, ''), burial = /^(?:anzang|chubin|rulian|chengfu|anling|chuling|libei|shezhai)$/.test(evs[0]?.hit.id ?? ''), left = rid(ws.reduce((s, w) => s.replace(w, '，'), said)).replace(burial ? KIN_LEFT : /^$/, '') /* 「爷爷走了，想选日子下葬」 */;
   // 没说哪几天、也没问哪天的，剩下的字还多，是在说一件事的来龙去脉，不是要办它：照旧先问
   const wants = ws.some((w) => said.includes(w) && /(?:想|要|打算|准备|计划)[^，]{0,3}$/.test(said.slice(0, said.indexOf(w)))); // 「还有三个月孩子出生，想现在搬家」：说了想办
   if (!span && !off && !wants && !askHour(q0) && !WHENS.test(plain) && left.replace(FILL, '').length > 5) return false;

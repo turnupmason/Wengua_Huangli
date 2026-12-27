@@ -15,6 +15,7 @@ export function askWho(q: string, today: string): Who {
   const hits: { z: string; at: number; end: number }[] = [], take = (r: RegExp, z: (m: RegExpExecArray) => string, skip = (_: RegExpExecArray) => 0) => { for (let m; (m = r.exec(q)); ) { const x = z(m); if (x) hits.push({ z: x, at: m.index + skip(m), end: m.index + m[0].length }); } };
   take(new RegExp(`(?:不要|不能|不可以?|不想|别|避开|躲开|不)(?:跟|和)?(?:日子)?(?:相?冲(?:到|了|着)?|犯冲?)(?:我|他|她|爸|妈)?(?:属)?(?:的)?(${A})(?:的?人?的?(?:日子|那天)?)`, 'g'), (m) => zhiOf(m[1]));
   take(new RegExp(`(?:(?:19|20)?\\d\\d年(?:出?生)?的?，*)?(?:都|也|是|生肖|属相)*属(?:相是?|的是)?(${A})的?|(?:生肖|属相)(?:是)?(${A})的?`, 'g'), (m) => (hits.some((h) => m.index >= h.at && m.index < h.end) ? '' : zhiOf(m[1] ?? m[2])));
+  take(new RegExp(`(${A})年(?:出?生)(?:的|人)?`, 'g'), (m) => zhiOf(m[1])); // 「我是鸡年生的」
   take(YEARS, (m) => { const y = m[2].length === 4 ? Number(m[2]) : Number(m[2]) + (Number(m[2]) > Number(today.slice(2, 4)) ? 1900 : 2000); return y > Number(today.slice(0, 4)) || y < 1901 || /^，*属/.test(q.slice(m.index + m[0].length)) ? '' : ZHI[(y - 4) % 12]; }, (m) => m[1].length);
   take(/(男方|女方|新郎|新娘|老公|老婆|男朋友|女朋友|儿子|女儿|[我他她])(?:是|，)?((?:19)?[6-9]\d|(?:20)?0\d)年(?=$|，|女|男|她|他|我|和|跟)/g, (m) => (hits.some((h) => m.index + m[0].length > h.at && m.index < h.end) ? '' : ZHI[(Number(m[2].length === 4 ? m[2] : (Number(m[2]) > 50 ? '19' : '20') + m[2]) - 4) % 12]), (m) => m[1].length); // 「男方94年 女方97年」
   if (!hits.length) return { rest: q, off: null };

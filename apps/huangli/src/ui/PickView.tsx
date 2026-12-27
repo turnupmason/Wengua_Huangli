@@ -1469,6 +1469,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     setPickerOpen(id === 'all');
     // 换事项时只更新默认推荐，保留主动指定的日期。
     if (id !== 'all') setAutoPick((a) => said || cut || !member && id !== event ? 'month' : a ?? 'event');
+    if (id === 'kaoshi' && said?.from === said?.to && said) goDate(said.from); // 「这周四面试」：哪天已经说了，不再问一遍
   };
   // 改了新人生肖后重新比较。
   const setCouple = (g: string | undefined, b: string | undefined) => {
