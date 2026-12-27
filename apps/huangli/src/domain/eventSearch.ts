@@ -11,7 +11,7 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-import { surely, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, uneasy } from './askKind';
+import { surely, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, torn, uneasy } from './askKind';
 export { ownPlot };
 export { plainAsk, surely, torn, uneasy } from './askKind';
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
@@ -1014,7 +1014,7 @@ export function hears(q0: string): boolean {
 export const whole = (q0: string, q = tame(q0)): boolean => lore(q) || !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && ((sure(q) && !uneasy(q)) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 /** 已经给了实在的答案、口气又平常的，别再说「没找到」 */
-export const answered = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && helpScore(q) < -0.8 && !uneasy(q) && !HARD.test(q);
+export const answered = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && helpScore(q) < -0.8 && !uneasy(q) && !HARD.test(q) && !torn(q) && !TELLING.test(toJian(q)) && !/要不要|再说|那天$|股|跌/.test(toJian(q));
 export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */
 const TERM = /^(?:[今明][年天日]|本周|每[天日]|我的)?(?:[犯冲值安拜]?太岁|流年|本命年|运势|运程|年运|生肖|属相|宿曜|神诞|吃斋|初一|十五|黄道吉日|黄道日|黑道日|月忌|冲煞|诸事不宜|财位|财神|喜神|胎神|罗盘|坐向|五行|八字|合婚|起名|取名|节气|立春|农历|阴历|公历|吉时|时辰|宜忌|黄历|端午节?|中秋节?|重阳节?|七夕|情人节|圣诞节?|元旦|国庆节?)$/;
