@@ -151,10 +151,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
       {!back && <BackFrom prev={ctx.from} />}
       <header className="dj-head">
-        <H1 name={b.title}>
-          {b.title}
-          <small>{tidy(fieldOf(b.field)?.label)}</small>
-        </H1>
+        <H1 name={b.title}>{b.title}</H1>{/* 门类上面那行位置里已有 */}
         {/* p26-1：有没有原文，头一眼就说 */}
         <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? WHITE_ONLY)}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}{fieldOf(b.field)?.health && !b.about.includes(HEALTH_LINE) && <span className="alm-nw">{HEALTH_LINE}。</span>}</p>
       </header>

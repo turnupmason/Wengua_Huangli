@@ -17,7 +17,7 @@ import { anyKept, ios } from '../services/stays';
 import { monthly, setLastEvent } from '../services/lastEvent';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
-import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
+import { AccountFrame, dimBar, ON_SITE, type AccountReason } from './AccountFrame';
 import { LEGAL } from '../services/cloud';
 import type { HelpKind } from '../domain/qiuzhu';
 import { popLayer, pushLayer, samePage } from './layer';
@@ -282,6 +282,7 @@ function Display() {
   };
   useEffect(() => {
     if (!open) return;
+    const lit = dimBar(true);
     const off = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
     const shut = () => setOpen(false); // 第六轮 L-09：换页也收起
     // Safari 点按钮后焦点可能留在 body，Escape 仍应收起菜单并返回触发点。
@@ -290,6 +291,7 @@ function Display() {
     document.addEventListener('pointerdown', off);
     window.addEventListener('hashchange', shut);
     return () => {
+      lit();
       document.removeEventListener('keydown', escape);
       document.removeEventListener('pointerdown', off);
       window.removeEventListener('hashchange', shut);

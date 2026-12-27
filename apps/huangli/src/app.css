@@ -51,9 +51,10 @@ html, body { margin: 0; background: #f8f5ec; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media screen and (prefers-color-scheme: dark) { html, body { background: #171f1d; } }
 /* 弹层的遮罩全站一个色；--dim 是它盖在页面底色上看到的样子，--sheet 是单子的底。弹层开着时页面背景和上下两条都换成它们，状态栏、Safari 底栏才不留一条亮的（AccountFrame.tsx 的 dimBar） */
-:root { --scrim: rgba(23, 21, 17, 0.55); --dim: #7c7a74; --sheet: #fffdf7; }
-@media screen and (prefers-color-scheme: dark) { :root { --scrim: rgba(23, 31, 29, 0.76); --dim: #171f1d; --sheet: #232e29; } }
+:root { --scrim: rgba(23, 21, 17, 0.55); --dim: #7c7a74; --dim-s: #b7b4ac; --sheet: #fffdf7; }
+@media screen and (prefers-color-scheme: dark) { :root { --scrim: rgba(23, 31, 29, 0.76); --dim: #171f1d; --dim-s: #191e1b; --sheet: #232e29; } }
 html:has(.edge-dim), html:has(.edge-dim) body { background: var(--dim); }
+html:has(.edge-dim.is-soft) { --dim: var(--dim-s); }
 .edge-dim { display: none; }
 @supports (-webkit-touch-callout: none) { /* 只有 iPhone、iPad 要。Safari 看屏当中离边 4px 那一点压着谁，要够宽、高过 10px；只画当中一小块、伸出去一半，不压着「设置」「我的」的框 */
   @media screen { .edge-dim { display: block; position: fixed; top: -8px; left: 0; right: 0; z-index: 80; height: 16px; background: var(--dim); clip-path: inset(0 calc(50% - 20px)); pointer-events: none; } }
