@@ -51,7 +51,7 @@ it('神诞找地藏：腊月里不再说「今年七月没有三十」；七月�
     fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: '地藏' } });
     fireEvent.click(btn(c, /查一查/));
     await waitFor(() => expect(c.querySelector('.dj-result')?.textContent).toContain('地藏'));
-    expect(/没有三十/.test(c.querySelector('.dj-result')!.textContent!), day).toBe(said);
+    expect(/今年七月没有三十/.test(c.querySelector('.dj-result')!.textContent!.replace(/\u2060/g, '')), day).toBe(said);
     cleanup(); vi.useRealTimers();
   }
 });
