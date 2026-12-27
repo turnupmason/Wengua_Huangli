@@ -58,8 +58,8 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-ra
 /* f30-1：320 宽「lǐ（姓）」折成两行时行距照规矩 */
 .app .qm-zis .qm-py { line-height: 1.3; }
 /* 特大、超大字时一格跟着字号变宽（320 宽三格并排，「五行属水」折成「五行属／水」）；标准、大字号仍是 88px */
+@media (max-width: 680px) { .app .qm-zis { grid-template-columns: repeat(auto-fit, minmax(max(88px, 4.7rem), 1fr)); } }
 @media (max-width: 680px) {
-  .app .qm-zis { grid-template-columns: repeat(auto-fit, minmax(max(88px, 4.7rem), 1fr)); }
   /* 超大字（和 320 宽）：带字义的一字一行横着排，三格并排时字义挤成一竖条 */
   html[data-fs='3'] .app .qm-zis:has(.qm-yi) { grid-template-columns: minmax(0, 1fr); }
   html[data-fs='3'] .app .qm-zis:has(.qm-yi) li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; text-align: left; }
