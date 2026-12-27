@@ -69,6 +69,6 @@ it('过节那句只说办事、拜年，不叫人出门挑几点', () => {
 });
 it('一样是大吉的没列进「最好」，说清为什么（A旧44：五个大吉只推巳时）', () => {
   const hs = todayZiliao('2027-01-04').hours;
-  expect(pickWhy(goodHours(hs), hs)).toBe('一样是「大吉」的，寅、卯、亥时不在白天，申、酉时跑长途要避，所以先挑这个');
+  expect(pickWhy(goodHours(hs), hs)).toBe('一样是「大吉」的，寅、卯、亥时不在白天，申、酉时见下面「出远门」，所以先挑这个');
   for (let i = 0; i < 365; i++) { const h = todayZiliao(plus('2027-01-01', i)).hours, g = goodHours(h), w = pickWhy(g, h), miss = h.filter((x) => x.verdict === g.level && !g.good.includes(x) && !x.notes?.some((n) => n.startsWith('交节注意'))); expect(g.good.length ? miss.every((x) => w.includes(x.zhi)) : w === '').toBe(true); }
 });
