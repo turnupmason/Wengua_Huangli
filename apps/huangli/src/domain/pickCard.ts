@@ -1,7 +1,7 @@
 // 选日子免费结论卡：几行能点的日子，第一行永远是等级最高里最早的一天。只排行，不碰判定；页面和测试同用。
 import { bjLocal } from './almanacShared';
 import { goAnyway, ZANG_EV } from './calendarShare';
-import { bigAvoid, weekOf, yearOf } from './familyDays';
+import { shyDay, weekOf, yearOf } from './familyDays';
 import { LITTLE } from './homeSay';
 import { isEve, yearEnd, type Near } from './nearBest';
 import { MINNAN_ONLY } from './plain';
@@ -31,7 +31,7 @@ const SOON_DAYS = 14;
 /** 出远门的「最近」：最早能走的那天，「平」也算；一个星期里就有好日子的，直接给好日子（和 nearBest 同一条，32k-1）。 */
 const MUST_GAP = 7;
 /** 那张卡怎么排，随事走的几样：首页、选日子、官网同一份。 */
-export const cardBase = (e: string, from: string): Partial<CardOpts> => ({ guest: ['yanke', 'manyue', 'bairi'].includes(e), ...(SOON_EV.has(e) ? { soon: from } : {}), ...(e === 'chuxing' ? { must: true } : {}), ...(ONLY_WORK.has(e) ? { onlyWork: true } : {}), ...(LITTLE.has(e as never) || (goAnyway(e) && e !== 'chuxing' /* 出远门正是杨公忌要避的 */) ? {} : { avoid: (d: string) => /杨公忌/.test(bigAvoid(d)) }) /* 逢杨公忌的不当头一个推：首页「接着看」和选日子同一份（N24g-4） */ });
+export const cardBase = (e: string, from: string): Partial<CardOpts> => ({ guest: ['yanke', 'manyue', 'bairi'].includes(e), ...(SOON_EV.has(e) ? { soon: from } : {}), ...(e === 'chuxing' ? { must: true } : {}), ...(ONLY_WORK.has(e) ? { onlyWork: true } : {}), ...(LITTLE.has(e as never) || (goAnyway(e) && e !== 'chuxing' /* 出远门正是杨公忌要避的 */) ? {} : { avoid: (d: string) => !!shyDay(d) }) /* 逢杨公忌、四离四绝的不当头一个推：首页「接着看」和选日子同一份（N24g-4） */ });
 /** 等不了的事，好日子还远（far）时，头一个答案给不给最近能办的那天（wait）：官网按月页用，和卡上头一行同一个条件。 */
 export const soonFirst = (e: string, from: string, far?: { date: string }, wait?: { date: string }): boolean => { const o = cardBase(e, from), n = o.soonDays ?? SOON_DAYS; return !!o.soon && !!far && !!wait && (o.must ? daysTo(far.date, wait.date) > MUST_GAP : daysTo(far.date, from) > n && daysTo(wait.date, from) <= n); };
 
@@ -51,7 +51,8 @@ export function cutBefore(t: Teaser, start: string): Teaser {
 export const swapDay = (t: Teaser, o: CardOpts, first: TeaserDay | undefined, d: string): TeaserDay | undefined => {
   if (!o.soon || !first || (good(first) ? first.date.startsWith(o.month) || daysTo(first.date, d) <= SOON_DAYS : first.date > d)) return first;
   const xs = (t.days ?? []).filter((x) => x.date > d && daysTo(x.date, d) <= SOON_DAYS && !o.skip?.includes(x.date) && (!o.onlyWork || !o.office || o.office(x.date)));
-  return xs.find((x) => o.office?.(x.date)) ?? xs[0] ?? first;
+  const ys = xs.filter((x) => !o.avoid?.(x.date)), zs = ys.length ? ys : xs;
+  return zs.find((x) => o.office?.(x.date)) ?? zs[0] ?? first;
 };
 
 /** 点的这天后面、和 top 一样好的：先给「最好的一天」，再给 top；top 在前面的（请客的不论）先周末，要对方上班的先上班日；都在前面的给最好的一天；最好的就是今天，后面差一点的也行，不叫人换到今天。免费、会员同一份。 */
@@ -157,6 +158,8 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   // 一样好的两天，上班时间有好钟点的先荐（r31h-3）
   if (o.office && rows[1] && !rows[0].day.hour && rows[1].day.hour && rows[1].day.tier === rows[0].day.tier && o.office(rows[1].day.date) && !rows[1].pre && !rows[0].pre) rows.splice(0, 2, rows[1], rows[0]);
   if (o.soonest) rows.sort((a, b) => Number(good(b.day)) - Number(good(a.day)) || byDay(a.day, b.day));
+  // 头一个荐的仍逢杨公忌这类、往后一个星期里另有一样好的（多半在下个月）：换成那天（services/ahead.ts dodged）
+  if (t.dodge && rows[0] && o.avoid?.(rows[0].day.date)) rows.splice(0, rows.length, { day: t.dodge, tags: [good(t.dodge) ? '最近的好日子' : rows[0].tags[0].replace(/^这个月/, '最近')] }, ...rows.slice(1).filter((r) => r.day.date !== t.dodge!.date));
   if (o.first) rows.sort((a, b) => Number(b.day.date === o.first) - Number(a.day.date === o.first));
   // 前面有一天因俗忌让开的，在最近那天下面照实说（r11-B1：7 月页说最近是明年 1 月，8 月页又有好日子）
   const v = o.must && isEve(yr?.over?.date ?? '2000-01-01') ? undefined : yr?.over, at = v && !o.kidMark && v.date.slice(0, 7) !== o.month ? rows.find((r) => r.day.date > v.date && good(r.day)) : undefined;

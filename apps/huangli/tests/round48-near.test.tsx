@@ -2,10 +2,11 @@
 /**
  * 出远门「最近」全站只有一天（32k-1）：首页小格、接着看、选日子那张卡、下一趟、出行看日子逐日比。
  * 原来 1月1日首页小格写 5日（那天他面试），几行下写 1月23日，点进去又说 1月15日也能走。
- * 取法：最早能走的（「平」也算，白天没有好钟点的照常走），往后一星期里有好日子的直接给好日子；跳过已经定了大事的、冲他的、过年那四天。
+ * 取法：最早能走的（「平」也算；白天走得了的在先，只有夜里走得了的在后），往后一星期里有好日子的直接给好日子；跳过已经定了大事的、冲他的、过年那四天。
  */
 process.env.TZ = 'Asia/Shanghai';
 import { oftenOf } from '../server/almanac';
+import { shyDay } from '../src/domain/familyDays';
 import { dayGz } from '../src/domain/ganzhi';
 import { isEve, yearEnd } from '../src/domain/nearBest';
 import { aheadDay } from '../src/services/ahead';
@@ -24,14 +25,21 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 function truth(today: string, jia: Jia | undefined, ls: Record<string, unknown>, from = today) {
   const a = pickDefaults('chuxing', jia ?? {}, today), hit = hitsZhi('chuxing', today), busy = Object.values((ls['huangli.picked.v1'] ?? {}) as Record<string, string>);
   // 从近到远数到头一个好日子为止
-  let g: { d: string; tier: string } | undefined, p: typeof g;
+  let g: { d: string; tier: string } | undefined, p: typeof g, night: typeof g;
   for (let i = 0; i < 12 && !g; i++) for (const x of oftenOf(add(from, i * 8), 8, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }], undefined, true).days) {
     const t = x.tiers[0], d = x.date;
     if (g || /凶/.test(t.tier) || (t.none && t.tier !== '平') || yearEnd('', d) || (hit && dayGz(d)[1] === hit) || busy.includes(d)) continue;
-    if (/吉/.test(t.tier)) g = { d, tier: t.tier }; else p ??= { d, tier: t.tier };
+    if (/吉/.test(t.tier)) g = { d, tier: t.tier }; else if (t.none) night ??= { d, tier: t.tier }; else p ??= { d, tier: t.tier };
   }
+  p ??= night;
   if (p && g && (Date.parse(g.d) - Date.parse(p.d)) / 864e5 <= 7) p = undefined;
-  return p && (!g || p.d < g.d) ? { d: p.d, up: g?.d } : { d: g!.d, up: undefined };
+  // 逢杨公忌、四离四绝的，往后一个星期里有一样好、不逢的，给那天（iPhone 看图 A中6、F中8）
+  const free = (x: { d: string; tier: string }) => {
+    if (!shyDay(x.d)) return x.d;
+    const ys = oftenOf(add(x.d, 1), 7, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }], undefined, true).days.filter(({ date: d, tiers: [t] }) => !shyDay(d) && !/凶/.test(t.tier) && !(t.none && t.tier !== '平') && !yearEnd('', d) && !(hit && dayGz(d)[1] === hit) && !busy.includes(d) && R.indexOf(t.tier) <= R.indexOf(x.tier)), y = ys.find((q) => !q.tiers[0].none) ?? ys[0];
+    return y?.date ?? x.d;
+  }, R = ['上吉', '次吉', '平'];
+  return p && (!g || p.d < g.d) ? { d: free(p), up: g?.d } : { d: free(g!), up: undefined };
 }
 beforeAll(async () => { await setup(); }, 600_000);
 
@@ -68,10 +76,10 @@ it('屏上：首页小格、接着看、选日子头两行、出行看日子叫�
   expect([cells > 3, ons > 7]).toEqual([true, true]);
 }, 600_000);
 
-it('会员那页也一样：卡上荐的那天，月历上不写「不列」，列表里排头一个（32k-5）', async () => {
+it('会员那页也一样：卡上荐的那天，月历上不写「不列」；白天走得了的在先（32k-5）', async () => {
   set('2027-01-06');
   const s = (await see('#/pick?e=chuxing&m=2027-01', { jia: BEN, ls: {}, member: true, tag: '会员' })).txt;
-  expect(s).toMatch(/1月15日[^月]*平/);
+  expect(s).toMatch(/1月23日（周六） 平\s*最近能走的，不好不坏，照常走[^月]*1月15日也可以考虑/); // 15 日白天没有合适的时辰
   expect(s).toMatch(/共 2 天/);
   expect(s).not.toMatch(/没有能用的时辰，不列|没吉时|为什么先推/);
 }, 200_000);

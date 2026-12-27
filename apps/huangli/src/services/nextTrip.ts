@@ -1,6 +1,6 @@
 /** 下一趟哪天走（D-0045，N18）：办完一趟当场就能定下一趟，钟点、去几天照上回的。等级和选日子「出行」同一个接口。 */
 import { nowClock, type EventId } from '../domain/almanacShared';
-import { plus } from '../domain/familyDays';
+import { plus, shyDay } from '../domain/familyDays';
 import { guonian } from '../domain/guonian';
 import { fetchOften } from './api';
 import { goAt } from './drive';
@@ -21,7 +21,7 @@ export async function nextTrips(today: string, stay?: number): Promise<TripDay[]
   const backOf = (d: string) => (stay ? [0, 1, -1, 2, -2].map((n) => stay + n).filter((n) => n > 0).map((n) => plus(d, n)).find((x) => bad.get(x) === false) : undefined);
   const ok = parts.flatMap((p) => p.days).flatMap(({ date, tiers: [t] }) => (t && !t.none && !/凶/.test(t.tier) && !busy.has(date) ? [{ date, tier: t.tier }] : []));
   // 头一天和首页、选日子那张卡同一处（32k-1）；它是「平」的，后面头一个好日子一起给（N18-O）
-  const x0 = await aheadDay(today, 'chuxing', s.sets[s.cur] ?? {}, from), near = x0?.best?.after ? x0.best : x0, good = ok.filter((x) => /吉/.test(x.tier) && (!near || x.date > near.d));
+  const x0 = await aheadDay(today, 'chuxing', s.sets[s.cur] ?? {}, from), near = x0?.best?.after ? x0.best : x0, good = ok.filter((x) => /吉/.test(x.tier) && !shyDay(x.date) /* 老说法忌出远门的不荐 */ && (!near || x.date > near.d));
   // 每天带上那天能走的钟点，和选日子同一处（N18-R：照上回 9 点半走，那天只有 5–7 点能用）
   return Promise.all((near && !busy.has(near.d) ? [{ date: near.d, tier: near.t }, ...good] : good).slice(0, 2).map(async (x) => ({ ...x, ...((b) => (b ? { back: b } : {}))(backOf(x.date)), h: await bestHour('chuxing', '出远门', x.date) })));
 }
@@ -59,7 +59,7 @@ export async function backDays(today: string): Promise<Back | null> {
   const all = parts.flatMap((p) => p.days).flatMap(({ date, tiers: [t] }) => (t && RANK.includes(t.tier) && !t.wg?.includes('归忌') ? [{ date, tier: t.none ? '凶' : t.tier, h: '' }] : []));
   const ok = all.filter((x) => x.tier !== '凶');
   // 一样好的：得赶回来的挑晚的，假过完再走；办完就能回的挑早的
-  return { ...hit, days: (ok.length ? ok : all).sort((x, y) => RANK.indexOf(y.tier) - RANK.indexOf(x.tier) || (hit.there ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date))).slice(0, 2).sort((x, y) => x.date.localeCompare(y.date)) };
+  return { ...hit, days: (ok.length ? ok : all).sort((x, y) => RANK.indexOf(y.tier) - RANK.indexOf(x.tier) || Number(!!shyDay(x.date)) - Number(!!shyDay(y.date)) || (hit.there ? x.date.localeCompare(y.date) : y.date.localeCompare(x.date))).slice(0, 2).sort((x, y) => x.date.localeCompare(y.date)) };
 }
 /** 上回几点走、去了几天（定过返程的才知道）。 */
 export function lastTrip(date: string): { at?: string; stay?: number } {

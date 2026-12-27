@@ -4,9 +4,9 @@ import { gap, occurrences, plus } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import type { Near } from '../domain/nearBest';
 import { ZANG_EV } from '../domain/calendarShare';
-import { cardBase, cutBefore, nearBetter, type CardOpts } from '../domain/pickCard';
-import { fetchOften, fetchTeaser, type Teaser } from './api';
-import { springSkip } from '../domain/nearBest';
+import { cardBase, cardRows, cutBefore, nearBetter, type CardOpts } from '../domain/pickCard';
+import { fetchOften, fetchTeaser, type OftenItem, type Teaser } from './api';
+import { springSkip, yearEnd } from '../domain/nearBest';
 import { readFamily } from './family';
 import { holidayDefault } from './holidayRegion';
 import { LITTLE } from '../domain/homeSay';
@@ -69,6 +69,15 @@ export async function soonFlat(today: string, e: EventId, jia: Jia): Promise<str
   const days = (await Promise.all([1, 8].map((n) => fetchOften(plus(today, n), 7, [{ e, couple, zhu }])))).flatMap((x) => x.days);
   return days.find((d) => d.tiers[0]?.tier === '平' && isOfficeDay(d.date, publishedHoliday(d.date, holidayDefault() || 'cn')))?.date ?? '';
 }
+const RANK = ['上吉', '次吉', '平'];
+/** 荐的头一天逢杨公忌、四离四绝的，往后一个星期里有一样好、不逢的就带上（月底那几天，下个月的不在预告里）；没有的照旧。ok：另有不能推的。 */
+export async function dodged(t: Teaser, o: CardOpts, item: OftenItem, ok: (d: string) => boolean = () => true): Promise<Teaser> {
+  const a = o.avoid && cardRows(t, o)[0]?.day;
+  if (!a || !o.avoid!(a.date) || !RANK.includes(a.tier)) return t;
+  const days = (await fetchOften(plus(a.date, 1), 7, [item]).catch(() => null))?.days ?? [];
+  const xs = days.filter(({ date, tiers: [d] }) => d && RANK.includes(d.tier) && RANK.indexOf(d.tier) <= RANK.indexOf(a.tier) && (!d.none || (o.must && d.tier === '平')) && !o.avoid!(date) && !o.skip?.includes(date) && !yearEnd('', date) && (!o.office || o.office(date) || !o.office(a.date)) && ok(date)), x = xs.find((d) => !d.tiers[0].none) ?? xs[0]; // 白天走得了的在先，和预告同一条
+  return x ? { ...t, dodge: { date: x.date, tier: x.tiers[0].tier, ...(x.tiers[0].only ? { late: x.tiers[0].only } : {}) } } : t;
+}
 export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = today, ask: typeof fetchTeaser = fetchTeaser, any = false): Promise<Near | null> {
   if (WHICH_DAY[e] && !any) return null;
   const { couple, zhu } = pickDefaults(e, jia, today);
@@ -91,7 +100,7 @@ export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = toda
   const o: CardOpts = { month, today, weekend, ...cardBase(e, from), ...(skip ? { skip } : {}), ...(office ? { office } : {}), ...(e === 'kaoshi' ? { onlyWork: true } : {}) /* 周日没人面试（r30c-1、r22c-2） */ }, d0 = (t.lead ?? t.best)?.date;
   // 这个月没有的、有好日子却不是上班日（周末）的，再问往后一年，和选日子页同一个条件
   if (!t.top || (office && d0 && !office(d0) && !t.office) || (o.guest && d0 && !weekend(d0) && !t.weekend)) t = { ...t, year: (await get('year')).year };
-  return nearBetter(t, o) ?? null;
+  return nearBetter(await dodged(t, o, { e, couple, zhu }, (d) => !to || d <= to), o) ?? null;
 }
 export interface ShopPlan { /** 还没定的那几步各排哪天 */ days: { e: 'qiyue' | 'zhuangxiu'; date: string; tier: string }[]; /** 排不出、赶不上的，直说 */ late?: string }
 /** 照开业那天倒着排（p34j）：装修按工期往回推，签约在装修前头的上班日；每样挑等级最好的，一样好的挑晚的。已经定了的那步不动。 */

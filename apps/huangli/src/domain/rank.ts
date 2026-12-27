@@ -3,6 +3,7 @@
  * 排法就是综合评级（规则集 1.13.0 起，docs/decisions/0008-zonghe.md；1.14.0 起六票合看，0010-zonghe-liujia.md）：
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
+import { shyDay } from './familyDays';
 import { BOOKS_N, nianSay, LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
 import { zhengOf } from './leafExplain';
 import { guijiSay, hunPlain, MINNAN_ONLY, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
@@ -352,7 +353,7 @@ export const partnerPrefer = (name: string, gz: string, zheng = true): Prefer =>
 /** 逢杨公忌这类老说法大事都避开的，同级排后（等级不变）：和顶上那张卡不先推它是同一个 avoid（pickCard.ts cardBase），一页不推两个日子。 */
 export const avoidPrefer = (first: Prefer | undefined, avoid?: (d: string) => boolean): Prefer | undefined => (!avoid ? first : {
   ...first, of: (d) => (first?.of(d) ?? 1) - (avoid(d.date) ? 0.5 : 0), ...(first?.pen ? { pen: (d: AlmanacJudgedData) => first.pen!(d) + Number(avoid(d.date)) } : {}),
-  loss: (d) => (avoid(d.date) ? '这天逢杨公忌（老说法大事都避开），同级排在后面' : first ? lossOf(first, d) : ''),
+  loss: (d) => (avoid(d.date) ? `这天逢${shyDay(d.date).slice(0, 3).replace('（', '')}（老说法大事都避开），同级排在后面` : first ? lossOf(first, d) : ''),
 });
 const lossOf = (p: Prefer, d: AlmanacJudgedData) => (typeof p.loss === 'string' ? p.loss : p.loss(d));
 /** 先比等级，同级先比 first，再逐项比较排序键。 */

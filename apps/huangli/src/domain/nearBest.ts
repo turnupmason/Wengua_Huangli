@@ -11,12 +11,13 @@ const good = (x: NearDay) => !!SCORE[x.tier ?? ''] && !x.none;
 /**
  * 头一个能办的：吉的就是它；「平」的要往后七天都没有吉的才算。只看这天自己，日子没过去就一直是它，不今天说这天、明天又说那天（D-0042 第三节）。
  * 后面不到七天可看的「平」先不定。
+ * shy：这件事要让开的（杨公忌、四离四绝）；头一个逢上的，往后七天里有一样好、不逢的给那天，和选日子那张卡同一条。
  */
-export function nearBest(xs: NearDay[]): Near | null {
+export function nearBest(xs: NearDay[], shy?: (d: string) => unknown): Near | null {
   const k = xs.findIndex((y, i) => good(y) || (y.tier === '平' && !y.none && i + 7 < xs.length && !xs.slice(i + 1, i + 8).some(good)));
   if (k < 0) return null;
-  const x = xs[k], score = (y: NearDay) => SCORE[y.tier ?? ''];
-  const up = good(x) ? xs.slice(k + 1, k + 8).filter((y) => good(y) && score(y) > score(x)).sort((a, b) => score(b) - score(a))[0] : undefined;
+  const score = (y: NearDay) => SCORE[y.tier ?? ''] ?? 0, x = (shy?.(xs[k].d) ? xs.slice(k + 1, k + 8).find((y) => !y.none && !shy(y.d) && (y.tier === '平' || good(y)) && score(y) >= score(xs[k])) : undefined) ?? xs[k];
+  const up = good(x) ? xs.slice(xs.indexOf(x) + 1, k + 8).filter((y) => good(y) && !shy?.(y.d) && score(y) > score(x)).sort((a, b) => score(b) - score(a))[0] : undefined;
   return { d: x.d, t: x.tier!, ...(up ? { best: { d: up.d, t: up.tier! } } : {}) };
 }
 /** 2026–2060 年正月初一，一月一日算 1、每月按 31 天数；首屏不带历法库，tests/round12-T2.test.ts 和历法库逐年对。shortcut: 只到 2060 年，往后的年份补进这一行。 */
