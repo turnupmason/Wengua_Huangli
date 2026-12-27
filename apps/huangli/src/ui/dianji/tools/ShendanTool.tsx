@@ -217,7 +217,7 @@ export default function ShendanTool() {
               const rows: [ReactNode, ReactNode][] = [
                 ['农历', lunarSay(x.lunar).replace('农历', '')],
                 ...(x.shen.length || x.zhai ? [
-                  [dan || !x.shen.length ? '神佛生日' : '书上记的', x.shen.length ? <>{x.shen.map((s) => <span key={s.text} style={{ display: 'block' }}>{tidy(s.range ? `${range(...s.range)}：${spanSay(s.text)}` : `${s.ten ? '十殿阎君，' : ''}${listOf(s.text)}`)}{songSay(s.text) && <small>{tidy(songSay(s.text))}</small>}</span>)}</> : '没有'],
+                  [dan || !x.shen.length ? '神佛生日' : '书上记的', x.shen.length ? <>{x.shen.map((s, i) => <span key={s.text} style={{ display: 'block', marginTop: i ? 8 : 0 }}>{tidy(s.range ? `${range(...s.range)}：${spanSay(s.text)}` : `${s.ten ? '十殿阎君，' : ''}${listOf(s.text)}`)}{songSay(s.text) && <small>{tidy(songSay(s.text))}</small>}</span>)}</> : '没有'],
                   ['斋日', x.zhai ? <>是<small>{tidy(isBig(x.lunar.d) ? '初一、十五，吃素上香的人最多' : '十斋日里的一天；只吃初一、十五的，这天不用吃')}</small></> : x.shen.some((s) => /斋/.test(s.text)) ? <>不在十斋日里<small>{tidy('上面那条说这几天吃斋功德大，信的人照着吃素')}</small></> : '不是'],
                   ...(missed.length ? [['三十那天的', <>{missed.join(' ')}<small>{tidy('这个月只有二十九天，没有三十；哪天办，照当地庙里的来')}</small></>] as [ReactNode, ReactNode]] : []),
                 ] as [ReactNode, ReactNode][] : []),
@@ -239,19 +239,19 @@ export default function ShendanTool() {
                   />
                   <Todo
                     items={[
-                      x.shen.length ? '想去庙里上香的，就这天去；各地不全一样，照当地庙里的来。' : cai ? '' : '想上香、吃素，最常见的是每月初一、十五。',
+                      x.date < now.date ? '这一天已经过了，往后的日子在下面。' : x.shen.length ? '想去庙里上香的，就这天去；各地不全一样，照当地庙里的来。' : cai ? '' : '想上香、吃素，最常见的是每月初一、十五。',
                     ]}
                   />
                   <div className="dj-share no-print">
                     {/* 头一颗跟着这一天：常拜的那几位照提醒，别的神诞、迎财神放这一天进日历；初一、十五和没有神诞的日子才是「初一、十五」 */}
                     {mine.length > 0 ? <RemindMe gods={mine} label="前一晚提醒我" /> : (named || cai) && !isBig(x.lunar.d) && x.date >= now.date ? <CalendarButton name={cai ? '迎财神' : shortNames(x)} days={() => [{ title: cai ? '迎财神' : shortNames(x), date: x.date, note: lunarSay(x.lunar) }]} /> : <RemindMe label="初一、十五前一晚提醒我" />}
-                    {res.next.some((d) => d.shen.length) && <CalendarButton label="接下来的神诞加到日历" name="神诞" days={() => [...(x.shen.length && x.date >= now.date ? [x] : []), ...res.next].filter((d) => d.shen.length).map((d) => ({ title: shortNames(d), date: d.date, note: lunarSay(d.lunar) }))} />}
+                    {res.next.some((d) => d.shen.length && d.date >= now.date) /* 都过了的不给加 */ && <CalendarButton label="接下来的神诞加到日历" name="神诞" days={() => [...(x.shen.length && x.date >= now.date ? [x] : []), ...res.next].filter((d) => d.shen.length && d.date >= now.date).map((d) => ({ title: shortNames(d), date: d.date, note: lunarSay(d.lunar) }))} />}
                   </div>
                   {/* D-0047 第 45 条：每样结果都能复制、存图。大字和页面大字同一个结论，日子写全（收的人不一定当天看，不写「今天」）；农历月那一页只是列表，不出 */}
                   <ShareBar tool="神诞与斋日" path="shendan" big={cai ? `正月初五迎财神：${on}` : named ? `${shortNames(x)}：${on}` : x.zhai ? `${lead ? `${lead}，也是斋日` : '十斋日'}：${on}` : lead ? `${lead}：${on}` : `${on}：没有神诞，也不是斋日`} lines={[`${weekSay(x.date)}，${lunarSay(x.lunar)}`, ...(named && x.zhai ? ['这天也是斋日'] : []), cai ? '民间习俗，《玉匣记》没记' : x.shen.length || x.zhai ? '出自《玉匣记》' : '查的是《玉匣记》记的神佛生日和十斋日', awaySay(x.date, now.date)].filter(Boolean)} />
                   {res.next.length > 0 && (
                     <section>
-                      <h3 className="dj-h">接下来的日子</h3>
+                      <h3 className="dj-h">{x.date < now.date ? '那天以后的日子' : '接下来的日子'}</h3>
                       <p className="alm-src">{tidy(NEXT_SAY)}</p>
                       <TagTable caption="接下来的神佛生日和斋日" rows={nextRows(res.next, x)} />
                     </section>
@@ -281,7 +281,7 @@ export default function ShendanTool() {
               const gs = res.days.filter((d) => d.gengshen).map((d) => calc.now!.dayCn(d.lunar.d));
               const solar = (d: number) => cn(shiftDay(ran.date, d - calc.now!.shendanDay(ran.date).lunar.d));
               const big = zd.filter(isBig);
-              const month = `农历${l.leap ? '闰' : ''}${monCn(l.m)}`;
+              const month = `农历${l.y}年${l.leap ? '闰' : ''}${monCn(l.m)}`;
               return (
                 <>
                   <Answer
@@ -311,7 +311,7 @@ export default function ShendanTool() {
                         tone: 'ping',
                         tag: tagOf(own),
                         main: `${own.some((s) => s.range) ? range(...own.find((s) => s.range)!.range!) : calc.now!.dayCn(d.lunar.d)}，${cn(d.date)}`,
-                        sub: own.map((s) => <span key={s.text} style={{ display: 'block' }}>{tidy(s.range ? spanSay(s.text) : `${s.ten ? '十殿阎君，' : ''}${listOf(s.text)}`)}</span>),
+                        sub: own.map((s, i) => <span key={s.text} style={{ display: 'block', marginTop: i ? 8 : 0 }}>{tidy(s.range ? spanSay(s.text) : `${s.ten ? '十殿阎君，' : ''}${listOf(s.text)}`)}</span>),
                       }))} />
                     </section>
                   )}
@@ -368,7 +368,7 @@ export default function ShendanTool() {
               ) : (
                 <Answer
                   tone="ping"
-                  head={`书里没收「${res.q}」`} // 第十一轮 r18-8：说清是书里没收，不是查错了
+                  head={`书里没有「${res.q}」`} // 第十一轮 r18-8：说清是书里没收，不是查错了
                   say={/^老爷/.test(res.q) ? '「老爷」各村拜的不是同一位，写上是哪位再查一次，比如「三山国王」「玄天上帝」。书里没有的，照当地庙里的日子自己记一个，前一晚提醒你备香烛。' : '这一页的日子出自《玉匣记》，只收了一部分神佛，各地自己拜的神多半没有。知道是农历几月几日的，自己记一个，前一晚提醒你备香烛；不知道的，问问当地庙里。'}
                   rows={[...readFamily().filter((d) => d.kind === 'god' && (d.name.includes(res.q) || res.q.includes(d.name))).map((d): [ReactNode, ReactNode] => ['你记过', <a className="dj-inline" href="#/wode">{tidyUser(`${d.name}：每年农历${monCn(d.m)}${calc.now!.dayCn(d.d)}`)}<span className="go" aria-hidden="true"> ›</span></a>]) /* 自己记过的也找得到（N15f-6） */, ['自己记', <a className="dj-inline" href={`#/wode?shen=${encodeURIComponent(res.q)}`}>{tidyUser(`记下「${res.q}」是哪天`)}<span className="go" aria-hidden="true"> ›</span></a>]]}
                 />

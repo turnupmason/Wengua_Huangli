@@ -261,7 +261,7 @@ export default function BenmingTool() {
                   <table>
                     <thead><tr><th>月份</th><th>这个月别修</th></tr></thead>
                     <tbody>
-                      {r.months.map((m) => <tr key={m.gz}><td>{m.name}　<small>{tidy([m.jie, "起"])}</small></td><td>{tidy(fangShort(m.zongjing))}</td></tr>)}
+                      {r.months.map((m) => <tr key={m.gz}><td><span className="bm-m">{m.name}</span><small>{tidy([m.jie, "起"])}</small></td><td>{tidy(fangShort(m.zongjing))}</td></tr>)}
                     </tbody>
                   </table>
                 </div>

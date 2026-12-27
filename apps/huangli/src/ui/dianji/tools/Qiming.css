@@ -70,3 +70,8 @@ html:not([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > span:not(.qm-ra
   .app .qm-zis:has(.qm-yi) li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; text-align: left; }
   .app .qm-zis:has(.qm-yi) .qm-yi { flex: 1 1 100%; }
 }
+/* 只有一个名字、前面没有「第 1」的：不给排名留空格，和下面的字义对齐 */
+@media (max-width: 480px) {
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child { grid-area: 1 / 1 / auto / span 2; }
+  html:is([data-fs='2'], [data-fs='3']) .app .qm-pz .qm-pz-name > b:first-child ~ span:not(.qm-rank, .qm-acts) { grid-column: 1 / span 2; }
+}

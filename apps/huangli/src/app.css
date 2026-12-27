@@ -430,7 +430,6 @@ html:is([data-fs='2'], [data-fs='3']) .today-page .leaf-ring { display: none; }
   html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .app-acct:not(.is-in) .app-acct-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 @media (max-width: 420px) {
-  html:is([data-fs='2'], [data-fs='3']) .app-head { padding-left: 10px; padding-right: 10px; }
   /* 第五轮 L-13：大字号时品牌名不收起，只收小 */
   html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: var(--fs-sm); letter-spacing: 0; }
   html:is([data-fs='2'], [data-fs='3']) .app-brand img { width: 24px; height: 24px; }
@@ -798,7 +797,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 }
 /* L-17：特大、超大字的 421–560 宽（17 Pro Max）顶栏也照窄屏收紧，不折两行 */
 @media (max-width: 560px) {
-  html:is([data-fs='2'], [data-fs='3']) .app-head { column-gap: 6px; padding-left: 10px; padding-right: 10px; } /* 第九轮 U6（k13-U1）：「字號·超大」「登入」不貼在一起 */
+  html:is([data-fs='2'], [data-fs='3']) .app-head { column-gap: 6px; padding-inline: clamp(10px, 10vw - 23px, 16px); /* 390 起和正文对齐 */ } /* 第九轮 U6（k13-U1）：「字號·超大」「登入」不貼在一起 */
   html:is([data-fs='2'], [data-fs='3']) .app-fs { padding: 0 6px; }
   html:is([data-fs='2'], [data-fs='3']) .app-fs-n { font-size: var(--fs-xs); }
   html:is([data-fs='2'], [data-fs='3']) .app-brand { gap: 4px; font-size: var(--fs-sm); letter-spacing: 0; }

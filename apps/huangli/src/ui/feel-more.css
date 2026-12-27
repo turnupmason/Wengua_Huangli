@@ -13,3 +13,6 @@
 .app span.feel-pill:has(button) { padding-right: 6px; }
 .app .feel-pill > button { flex: none; min-width: 52px; min-height: 44px; margin-block: -6px; padding: 0 12px; border: 0; background: none; color: inherit; font: 600 var(--fs-md) var(--sn); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 @media (max-width: 340px) { .app span.feel-pill:has(button) { padding-left: 12px; } .app .feel-pill > button { min-width: 44px; padding: 0 6px; } } /* 320 宽超大字：「撤回」不顶到边 */
+/* App 里面几页：返回固定在顶栏左边（App.tsx goUp），正文里那几处收起，不两套叠着；点还是点它们 */
+.app .app-head button.app-brand { padding: 0 12px 0 0; border: 0; background: none; font: var(--fs-lg) var(--sn); letter-spacing: 0; cursor: pointer; }
+.native .app :is(.app-back, .dj-page > .dj-crumb, .dj-book > .is-back, .dj-tool-back, .pro-back, .print-tools > button:first-child, .pro-print-end > button:first-child) { display: none; }

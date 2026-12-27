@@ -135,7 +135,7 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div > span { display: gri
 html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8px; }
 .dj-share button:only-child { grid-column: 1 / -1; }
 /* 超大字号的窄屏：结论大字小一号，两行放得下 */
-@media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: var(--fs-lg); } /* 超大字：大节那一档会折成四行 */ html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
+@media (max-width: 480px) { html[data-fs='3'] .dj-ans-head { font-size: calc(var(--fs-xl) * .96); line-height: 1.35; } /* 超大字：大节那一档会折成四行；再小就和下面的话一样大，看不出哪句是结论（App 实拍） */ html[data-fs='2'] .dj-ans-head { font-size: calc(var(--fs-xl) * 1.08); } }
 /* 电脑上：推算页一栏居中（表单、结论、平面图同宽对齐，不靠左留一大片空） */
 /* 设计复审 g4-13：外框和推算首页同宽（980px），从首页点进来 H1 左缘不再横跳；内容仍是一栏 46rem，靠左 */
 .app .dj-page.dj-toolpage { max-width: 46rem; margin-inline: auto; } /* 审图 2026-12-21：电脑上内容只占 980 宽版心的左边 46rem，右边空一大块；版心就是 46rem、居中 */
@@ -367,3 +367,10 @@ html:not([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-table.is-even table { w
 /* 一项一短句的日子单：两栏 */
 html:not([data-fs='2'], [data-fs='3']) .dj-list.is-2 { columns: 2; column-gap: 20px; }
 .dj-list.is-2 > li { break-inside: avoid; margin-block: 0; padding-block: 2px; } /* 两栏头一行对齐 */
+/* 三个字的月份（十一月、十二月）和两个字的，后面的节气对齐 */
+.bm-m { display: inline-block; min-width: 3.6em; }
+/* 上面一句话、下面一张卡或表再下面一行折叠，都留出空 */
+.dj-result .dj-lead + .pro-card, .dj-result p + .pro-card { margin-top: 12px; }
+/* 大字时两格排成一列：错话紧跟着填错的那一格，不隔着「性别」 */
+@media (max-width: 480px) { html[data-fs='3'] .app .dj-tool .dj-2col:not(:has(input[type='date'])) .dj-field-err { order: 0; } }
+@media (max-width: 430px) { html[data-fs='2'] .app .dj-tool .dj-2col:not(:has(input[type='date'])) .dj-field-err { order: 0; } } /* 特大字 430 以上还是并排 */

@@ -38,7 +38,7 @@ it('小六壬：每一句都有一行；口气像求助的不给课，号码在�
   for (const q of [...some(HELP), ...some(PLAIN)]) {
     fireEvent.change(box, { target: { value: '' } }); fireEvent.change(box, { target: { value: q } }); fireEvent.click(btn(c, '起一课')); localStorage.clear();
     const r = c.querySelector('.dj-result')!, l = line(r), ans = r.querySelector('.dj-ans');
-    if (!l || (r as HTMLElement).hidden) bad.push(`没有：${q}`);
+    if ((!l && !/问兽医/.test(flat(r)) /* 猫狗的不给人用的急救号 */) || (r as HTMLElement).hidden) bad.push(`没有：${q}`);
     else if (uneasy(q) && !/随便/.test(q) /* 啥都不问 */ && /起课时辰/.test(flat(r))) bad.push(`口气像求助还给了课：${q}`);
     if (!surely(q) && HELP.includes(q) && /起课时辰/.test(flat(r)) && (!l || !ans || !before(l, ans))) bad.push(`求助配了课、号在下：${q}`);
   }

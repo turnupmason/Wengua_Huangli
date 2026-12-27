@@ -159,7 +159,7 @@ const chargeSay = (money: string, days: number) => { const m = money.replace(/ /
 /** 未登录、为开通而来：能多得什么、多少钱、怎么试；点了「免费试」才登录。 */
 function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliProductId) => void; go: () => void }) {
   const label = joinLabel(), days = /试/.test(label) ? planOf(plan).trialDays : 0;
-  const foot = <p className="acct-foot"><button type="button" onClick={go}>已有账号，登录</button><a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a><a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a></p>;
+  const foot = <p className="acct-foot"><button type="button" onClick={go}>{isNative() ? '登录／恢复购买' /* 苹果审核要在开通这一屏看到恢复购买；会员跟着账号走，登录后那一屏有「恢复购买」 */ : '已有账号，登录'}</button><a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a><a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a></p>;
   return (
     <div className="acct-pitch">
       <Gains />

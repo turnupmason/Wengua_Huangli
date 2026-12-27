@@ -63,7 +63,7 @@ describe('出行：先答填的钟点，方向不用红牌', () => {
     await until(/12月27日：出行凶，能改就改到(?!12月24日)/);
     await waitFor(() => expect(bare(document.querySelector('.dj-ans-rows > div')?.textContent)).toMatch(/^你填的9点半/), { timeout: 15000 });
     expect(document.querySelectorAll('.cx-plan .is-xiong')).toHaveLength(0);
-    expect(result()).toContain('方向只是讲究的人才看，照常走');
+    expect(result()).toContain('讲究方向的人才看，不讲究的照常走');
     const off = [...document.querySelectorAll('tr.cx-off')];
     expect(off.length).toBeGreaterThan(0);
     for (const x of off) expect(bare(x.textContent)).not.toMatch(/都吉/);
@@ -130,7 +130,7 @@ describe('宿曜、起名、文昌', () => {
     await waitFor(() => screen.getByLabelText('姓'), { timeout: 15000 });
     fill('姓', '赵'); fill(/^名（选填）/, '龘');
     await press('看结果');
-    await until(/字库没有「龘」，连起来顺不顺口看不了/);
+    await until(/字库没有「龘」，连起来顺不顺口不好说/);
     expect(bare(document.querySelector('.dj-ans')!.textContent)).not.toContain('读音顺口');
   }, 40000);
   it('摘要带上想要的字；配得少的说为什么少、怎么多看', async () => {
@@ -139,6 +139,6 @@ describe('宿曜、起名、文昌', () => {
     fill('姓', '刘'); fill('男孩还是女孩', '女'); fill(/^想要的字/, '安');
     await press('看结果');
     await waitFor(() => expect(bare(document.body.textContent)).toContain('刘姓，女孩，想要「安」'), { timeout: 20000 });
-    expect(result()).toMatch(/带「安」字的合得上的就这么多。想多看几个，去掉「安」再看/);
+    expect(result()).toMatch(/带「安」字的名字里合得上的就这么多。想多看几个，去掉「安」再看/);
   }, 60000);
 });

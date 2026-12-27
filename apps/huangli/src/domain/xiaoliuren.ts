@@ -10,9 +10,10 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, everyday, leaning, tense, topicOf, uneasy, type AskKind } from './askKind';
-import { askFrame, easy, whole } from './frame';
-import { bodyAsk } from './qiuzhu';
+import { askKindOf, everyday, IDIOM, leaning, mandarin, RISK, tense, topicOf, uneasy, type AskKind } from './askKind';
+import { askFrame, easy, HINT, TURN, whole } from './frame';
+import { bodyAsk, commonAsk, doubt, helpKind, isUnsure, maybeMeet } from './qiuzhu';
+import { helpScore } from './qiuzhuScore';
 import { plainOne } from './askPlain';
 export { askKindOf, everyday, plainAsk, surely, tense, uneasy, type AskKind } from './askKind';
 export { whole } from './frame';
@@ -22,7 +23,21 @@ export const calm = (q: string): AskKind | null => (askFrame(q) || plainOne(q) |
 /** 什么都没问、随手起一课的。 */
 const LUCKY_DIP = /^(?:啥|什么)?[^，。\s]{0,4}(?:不|没)[^，。\s]{0,3}问?[，。\s]*(?:就)?(?:随便|随手|瞎)(?:算|起|看|测|玩)|^(?:随便|随手)(?:算|起|看|测|玩|问)[^，。]{0,4}$/;
 /** 说得出问的是哪类事：整句认得的，或者认得出事、又说得出怎么问的。没有求助口气的，只要说得出怎么问（要不要、几点回来、成不成）就算。口气像求助的一律不算：先问是哪类事，不给吉凶。 */
-export const knows = (q: string): boolean => LUCKY_DIP.test(toJian(q)) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
+/** 字像出了事、说的是办事的：撑的是异地、批的是贷款、凉的是面试。 */
+const TRITE = /面试[^。]{0,8}没(?:有)?(?:消息|回音|通知|动静)|异地恋?[^，。]{0,2}撑(?:得?下去|得?过去?|得?住|多久)|(?:房贷|车贷|贷款)(?=[^，。]{0,3}(?:批|放款|下来|利率))|裸辞|(?:是不是)?凉了|(?:是不是|是|遇到)骗子|是不是骗我|(?:吵|闹|气|忙|困|饿|贵|热|冷)(?:得要)?死了?/g;
+/** 问真假的：答案一律是「算不出来」，不配吉凶。 */
+const fake = (q: string): boolean => !/这是游戏|秘密|告诉别人/.test(toJian(q)) && /^fake/.test(sayTopic(q, 'ok')?.id ?? '');
+/** 认得问的是什么，不用先问。 */
+const known = (q: string): boolean => LUCKY_DIP.test(toJian(q)) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
+/** 认得是哪类平常事、又没有伤害、绝望、失踪、急病字眼的：答案照出，号码退成底下那行小字（盲测十一乙：九十句里十九句压在答案上头）。要先交钱的、办出国的，号码照旧在上头。 */
+export const mild = (q: string): boolean => {
+  if (whole(q)) return true;
+  const m = mandarin(q), t = m.replace(TRITE, '　').replace(IDIOM, '　');
+  if (helpKind(q) || isUnsure(q) || uneasy(q) || leaning(q) || maybeMeet(q)) return false;
+  return commonAsk(m) || ((fake(q) ? !/fake-(?:job|any)/.test(sayTopic(q, 'ok')!.id) && !/税|垫|投|法院|定金|[0-9一二两三四五六七八九十几百千]万/.test(m) : known(q))
+    && !HINT.test(m) && !TURN.test(m) && !/还有(?:没有)?必要|扒|保证金|公安|警|消灾|转(?:[账钱给]|[0-9一二两三四五六七八九十几百千]+[万千百块])|[a-z]{2}/.test(t.replace(/offer|crush|app|vip|ppt|hr/g, '')) && Math.min(helpScore(q), helpScore(m)) < 0.5 && !RISK.test(t) && !doubt(t));
+};
+export const knows = (q: string): boolean => known(q) || (!leaning(q) && !uneasy(q) && (fake(q) || commonAsk(mandarin(q))));
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
@@ -181,7 +196,7 @@ const GRAVE = /钱(?!包)|财|债|贷|欠|工资|押金|投资|理财|生意|开
 const BIG = /分手|离婚|退婚|结婚|领证|绝交|断绝|辞职|裸辞|跳槽|退学|休学|[买卖]房|借钱|钱借|贷款|投资|创业|移民|要孩子|怀上|官司|起诉|仲裁/;
 /** 「可以这样用」：每一课至少一条能照做的（other 用这一宫自己那条、day 去选日子，在 XiaoliurenTool 里加）。大事不催人「今天就开个头」，只请他和人商量；靠运气的劝一句。 */
 export function askTodo(gong: string, q: string, kind: AskKind = askKindOf(q)): string[] {
-  const t = toJian(q), a = sayOf(gong, q, kind), big = !['bad', 'wait', 'find'].includes(kind) && BIG.test(t); // 「会不会分手」没有什么要定的
+  const t = toJian(q), a = sayOf(gong, q, kind), big = !['bad', 'wait', 'find'].includes(kind) && a?.topic !== 'tell' /* 问的就是要不要跟家里人说 */ && BIG.test(t); // 「会不会分手」没有什么要定的
   if (a?.topic && TOPICS.find((x) => x.id === a.topic)?.body) return [a.todo, /spay|pet/.test(a.topic) ? '吃药、动手术，都听宠物医生的。' : '看病、用药、动手术，都听医生的。'];
   return [
     /被[^，。]{0,4}(?:告了|起诉)|传票/.test(t) ? '法院通知上写了哪天，就按那天办；拿不准的，早点找律师问。' : '',

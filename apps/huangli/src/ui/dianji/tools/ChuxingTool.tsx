@@ -245,11 +245,11 @@ export default function ChuxingTool() {
               />
               {tier && <ShareBar tool="出行看日子" path="chuxing" big={`${dayOfYear(res.date)}：出行${tier.tier}`} lines={[...(pickLine && !/^今天/.test(pickLine) /* 「今天的好时辰已经过了」只对自己说，不发出去 */ ? [`${ran.fang ? `往${ran.fang}去，` : ''}几点出发好：${pickLine}`] : []), ...(best && !ran.fang ? [`${shiList(r.hour!)}出发，往${best}最顺`] : []), ...(no ? [`出远门${no}`] : [])]} />}
               {/* 第十轮 p37-3：八个方向全「不宜」时不摆八个牌子，说一句 */}
-              {ready && !fine.length && <p className="dj-scope">{tidy(`${r.hour ? `${shiList(r.hour)}出发，` : '这天'}八个方向书上都有忌讳。方向只是讲究的人才看，照常走。`)}</p>}
+              {ready && !fine.length && <p className="dj-scope">{tidy(`${r.hour ? `${shiList(r.hour)}出发，` : '这天'}八个方向书上都有忌讳。讲究方向的人才看，不讲究的照常走。`)}</p>}
               {ready && fine.length > 0 && <section>
                 {/* 钟点不同，顺的方向也不同：标题就写明按几点（App-66） */}
                 <h3 className="dj-h">{tidy(r.hour ? `${shiList(r.hour)}出发，八个方向` : '这天八个方向')}</h3>
-                <p className="dj-scope">{tidy(`方向只是讲究的人才看，照常走。${r.hour ? '换个钟点出发，顺的方向也会变。' : ''}`)}</p>
+                <p className="dj-scope">{tidy(`讲究方向的人才看，不讲究的照常走。${r.hour ? '换个钟点出发，顺的方向也会变。' : ''}`)}</p>
                 <Compass res={r} />
                 <p className="dj-scope">{tidy(`这里说的是走远路往哪边。${r.hour ? '' : '几点走往哪边，看下面「十二个时辰出门往哪边」。'}「今日」里说的出门先朝哪边，只管头几步，${r.hour ? '不看几点走' : '已避开这里标「不宜」的方向'}；「煞」是这天冲煞在哪边，和走哪边是两套说法。`)}</p>
               </section>}
@@ -304,7 +304,7 @@ export default function ChuxingTool() {
               <More title="十二个时辰出门往哪边">
                 <p>{tidy(`《玉匣记》按出门的时辰说哪个方向吉、哪个方向不宜，每天都一样。${way && Object.keys(way.why).length ? '灰字的这天不拿来挑，缘由写在后面。' : ''}`)}</p>
                 {go && <p>{hours.length ? <>{tidy(`往${go}去，白天`)}{hourList(hours)}<span className="cx-nw">{mine?.v === '不宜' ? '出发顺些' : '出发顺。'}</span>{mine?.v === '不宜' && tidy('（这天往这边本身不太顺）。')}{lost && tidy(`书上说顺的还有${lost}，这天不拿来挑。`)}</> : tidy(`往${go}去，${lost ? `书上说顺的白天时辰是${lost}，这天都不拿来挑` : '这本书白天没有说顺的时辰'}${zs.length ? '。' : '，几点走照上面的。'}`)}{zs.length > 0 && !hours.includes(zs[0]) && tidy(`${shiList(zs)}这本书没说不宜，照上面的走。`)}</p>}
-                <div className="dj-table">
+                <div className="dj-table cx-hours">
                   <table>
                     <caption className="sr">十二时辰出行方向</caption>
                     <thead><tr><th>时辰</th><th>方向</th></tr></thead>

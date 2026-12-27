@@ -120,7 +120,7 @@ function useCameFrom(prev: string): { href: string; label: string } | null {
 }
 function BackFrom({ prev }: { prev: string }) {
   const from = useCameFrom(prev);
-  return from ? <a className="dj-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
+  return from ? <a className="dj-back is-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
 }
 
 /** 从外面点进来的给回去的路，从典籍里来的回典籍。 */
@@ -152,7 +152,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
     // has-doc：从篇目点进某一篇时，手机上把正文排到目录前面（dianji.css）
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
       <Crumbs field={b.field} book={b} />
-      {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
+      {back && <a className="dj-back is-back" href={back.h}>‹ 回到检索结果</a>}
       {!back && <BackFrom prev={ctx.from} />}
       <header className="dj-head">
         <H1 name={b.title}>{b.title}</H1>{/* 门类上面那行位置里已有 */}
@@ -274,7 +274,7 @@ const ZOO: Record<string, string> = { '🐭': '鼠', '🐀': '鼠', '🐮': '牛
 export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): ReturnType<typeof read> {
   // 表情：生肖的换成字，别的去掉；整句只有表情的照原样
   raw0 = raw0.replace(/\p{Extended_Pictographic}/gu, (x) => ZOO[x] ?? ' ').replace(/[\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim() || raw0;
-  const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? fromPinyin(raw0) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
+  const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? (CALENDAR_ONLY ? raw0 : fromPinyin(raw0)) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
   return read(cn !== raw0 && (sosIn(cn) || unsureAway(cn) || maybeMeet(cn)) ? raw0 : cn, all, now);
 }
 function read(raw: string, all: DianjiBook[], now: Date) {

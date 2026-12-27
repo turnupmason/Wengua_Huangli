@@ -31,7 +31,7 @@ export function tripWay(base: string, hours: ZiliaoHour[], off: Set<string>, fan
 }
 /** 「十二个时辰出门往哪边」：上面那句话和表里每一行同一处。那天不拿来挑的写明缘由；荐的那个照写。没连上网的（way 空）只照书列。 */
 const cut = (z: string, way?: TripWay) => (way?.zs.includes(z) ? undefined : way?.why[z]);
-export const hourRow = (z: string, way?: TripWay): { off: boolean; say: string } => { const w = cut(z, way); return { off: !!w, say: w === '要避' || w === '凶时' /* 不写「四方都吉（这天是凶时）」 */ ? `这天${w === '凶时' ? '是凶时' : w}，不看方向` : w ? `${shiSay(z)}（${w === '已经过了' ? w : `这天${w}`}）` : shiSay(z) }; };
+export const hourRow = (z: string, way?: TripWay): { off: boolean; say: string } => { const w = cut(z, way); return { off: !!w, say: w === '要避' || w === '凶时' /* 不写「四方都吉（这天是凶时）」 */ ? `这天${w === '凶时' ? '是凶时' : w}，不拿来挑` : w ? `${shiSay(z)}（${w === '已经过了' ? w : `这天${w}`}）` : shiSay(z) }; };
 /** 往 go 去：ok 书上说顺、这天也能用的白天时辰；lost 书上说顺、这天不拿来挑的，带着缘由。 */
 export const roadHours = (go: Fang, way?: TripWay): { ok: string[]; lost: string } => {
   const book = goodHours(go).filter((z) => '卯辰巳午未申酉戌'.includes(z));

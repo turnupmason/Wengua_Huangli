@@ -126,6 +126,8 @@ const ProView = lazyRetry(() => {
   return import('./ProHome').then((m) => m.ProView);
 }, '日课单');
 
+/** 页里自己的返回，从里到外：单子预览、编辑页、「我的」里面几页、从别处点进来的书、典籍和推算 */
+const UP = ['.print-tools > button:first-child', '.pro-back', '.app-back a', '.dj-book > .is-back', '.dj-page > .dj-crumb a'];
 type Route = { page: 'today'; date: string; bad?: string } | { page: 'pick'; pick: PickRoute; bad?: string; outsideMonth?: string } | { page: 'pro'; query: string } | { page: 'dianji'; hash: string } | { page: 'tuisuan'; hash: string } | { page: 'tixing' } | { page: 'renqing' } | { page: 'fankui' } | { page: 'cunfen' } | { page: 'wode' } | { page: 'guonian' } | { page: 'shun' } | { page: 'zhou' } | { page: 'yue' };
 
 const ZHI = new Set(ZODIAC.map((z) => z.zhi));
@@ -506,6 +508,9 @@ export function App() {
     window.scrollTo(0, 0);
   };
   const tab = route.page, inMine = /^(tixing|cunfen|guonian|renqing|shun|zhou|yue|fankui)$/.test(tab); // 「我的」里面的几页：给一条回去的路，顶上「我的」亮着（a031、a110～118）
+  // App 里面几页：返回固定在顶栏左边（iOS 的样子），滚到哪都点得到；正文顶上那一行由 feel-more.css 收起。点的就是页里那一处，回哪一层照它
+  const inner = hasNativeBridge() && (inMine || (route.page === 'pro' ? /(?:^|&)(?:c|sample)=/.test(route.query) : 'hash' in route && /^#?\/(?:tuisuan|dianji)\/\w/.test(route.hash)));
+  const goUp = () => { const el = UP.map((x) => document.querySelector<HTMLElement>(x)).find((x) => x); if (el) el.click(); else location.hash = inMine ? '#/wode' : `#/${tab}`; };
   // iPhone、iPad 网页上头一次存下资料时说一句怎么留住（D-0040 第三节）：首屏出完再下载，下载不到就不说
   const [Tip, setTip] = useState<ComponentType | null>(null);
   useEffect(() => {
@@ -528,11 +533,11 @@ export function App() {
       {/* 用 # 路由，所以不用 href="#main"，点了只挪焦点（第三轮 L-10：要按 36 次 Tab 才到正文） */}
       <a className="app-skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>跳到正文</a>
       <header className="app-head">
-        <a className="app-brand" href="#/today" aria-label="问卦•黄历 今日">
+        {inner ? <button type="button" className="app-brand" onClick={goUp}>‹ 返回</button> : <a className="app-brand" href="#/today" aria-label="问卦•黄历 今日">
           <img src="./icon.svg" alt="" width={28} height={28} />
           {/* 「•」放在固定宽的盒子里居中（redesign.css .nm-dot），字仍是 U+2022 */}
           <span>问卦<span className="nm-dot">•</span>黄历</span>
-        </a>
+        </a>}
         <Display />
         <nav className="app-tabs" aria-label="主要">
           <TabLinks tab={tab} />
@@ -604,13 +609,14 @@ export function App() {
       <footer className="app-foot">
         <span>传统民俗文化，仅供参考。</span>{/* 走查 2026-12-20：推算、典籍页不全是择日；「不替代专业意见」没说哪种专业 */}{/* 2026-12-16：页脚不写英文公司名（创始人「不要用英文」）；顶栏已有产品名 */}
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
-        <span className="app-site-foot">Wengua Labs LLC</span>
+        {/* App 里公司名和几个去处只放在「我的」：每页都挂一条像网站 */}
+        {(!hasNativeBridge() || tab === 'wode') && <><span className="app-site-foot">Wengua Labs LLC</span>
         <span className="app-foot-links">
         <a className="app-site-foot" href="#/fankui">联系我们</a>
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}
         <a className="app-site-foot" href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a>
         <a className="app-site-foot" href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a>
-        </span>
+        </span></>}
       </footer>
     </div>
   );

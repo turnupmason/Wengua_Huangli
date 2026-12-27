@@ -4,3 +4,5 @@
 .app .cx-plan .dj-plan9-grid > div { min-height: 4.6em; }
 /* 这天要避的时辰整行淡下去 */
 .app .dj-table .cx-off :is(td, small) { color: var(--mo-3); }
+/* 「23–1 点，半夜」不拆成两行 */
+.app .cx-hours td:first-child { white-space: nowrap; }
