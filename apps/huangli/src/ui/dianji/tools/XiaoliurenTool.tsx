@@ -12,7 +12,7 @@ import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, p
 import { DateBox } from '../../DateBox';
 import { AskKind as WhichKind, CrisisHelp, HelpLine, Missing, PhoneLine, Spent } from '../../CrisisHelp';
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
-import { aboutWork, bodyAsk, helpKind, maybeMeet, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
+import { aboutWork, bodyAsk, happened, injured, helpKind, maybeMeet, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
 import { lazyRetry } from '../../shell';
 import { payoff } from '../../../domain/askPlain';
 import { heldQ, keepShown, keptShown } from '../../../domain/held';
@@ -88,6 +88,9 @@ const Care = ({ who: who0, q = '', tel }: { who: BodyAsk; q?: string; tel?: bool
   {CARE[who].links.length > 0 && <div className="go-rows">{CARE[who].links.map(([h, l]) => <a key={l} href={h}>{withGo(l)}</a>)}</div>}
   {(tel ?? (who === 'self' || who === 'kin')) && <PhoneLine lead="忽然加重了别等" only={/急救|心理|情绪|安心/} />}
 </>)(who0 !== 'test' && who0 !== 'hope' && REPORT.test(q) ? 'report' : who0);
+
+/** 说的是受伤、出事。 */
+const hurtBy = (q: string) => injured(q) || happened(q);
 
 export default function XiaoliurenTool() {
   const now = phoneNow();
@@ -181,7 +184,7 @@ export default function XiaoliurenTool() {
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
         {help && <CrisisHelp kind={help} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') && (() => { setHelp(null); setWhich(true); })} />}
         {care && <Care who={care} q={ran?.q} tel={care === 'self' || care === 'kin' || !calc.now?.plainAsk(ran?.q ?? '') && !bodyAsk(ran?.q ?? '') /* 原话有一点求助样子的，从先问那屏点过来，电话跟着 */} />}
-        {which && <WhichKind key={ran?.q} q={calc.now?.cool(ran?.q ?? '') ? ran!.q!.trim() : undefined} own={ran?.q?.trim()} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => run(x)} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
+        {which && <WhichKind key={ran?.q} q={calc.now?.cool(ran?.q ?? '') && !hurtBy(ran!.q!) ? ran!.q!.trim() : undefined} own={ran?.q?.trim()} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => (hurtBy(ran?.q ?? '') ? (setWhich(false), setCare('kin')) /* 问的是人伤着了能不能好：点了平常的也不起课（D-0047 第 241 条） */ : run(x))} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
         {dream && <div className="go-rows">
           <p>{tidy('写的是做的梦，到解梦里查，老书一样一样有说法。')}</p>
           <a href={`#/tuisuan/jiemeng?${heldQ(dream)}`}>去解梦查<span className="go" aria-hidden="true"> ›</span></a>

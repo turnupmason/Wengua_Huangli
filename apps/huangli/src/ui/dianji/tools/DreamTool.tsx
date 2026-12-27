@@ -7,7 +7,7 @@ import { tidy,  tidyUser,  withGo, toldAs } from '../../tidy';
 import { iosSafari, stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { fetchDreams } from '../../../services/knowledge';
-import { LEFT, LOOSE, STOP, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, TONGYI, isTaiDream, matchDream, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../../domain/dream';
+import { LEFT, LOOSE, STOP, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, fromPinyin, TONGYI, isTaiDream, matchDream, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../../domain/dream';
 import { shareCard, copyWords } from '../toolShareLazy';
 import { CARD_NOTE } from '../../../domain/shareLimit';
 import { addDream, readDreams, writeDreams } from '../../../domain/myDreams';
@@ -27,7 +27,7 @@ import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { AskFirst, CrisisHelp, HelpLine, Other, PhoneLine, Phones, Spent } from '../../CrisisHelp';
 import { askFrame } from '../../../domain/frame';
-import { dreamHalf, halfAwake, wakeKind } from '../../../domain/askKind';
+import { dreamHalf, halfAwake, realKind, wakeKind } from '../../../domain/askKind';
 import { cool } from '../../../domain/askKind';
 import { helpScore } from '../../../domain/qiuzhuScore';
 import { qOf } from '../../../domain/held';
@@ -340,7 +340,7 @@ export function DreamTool() {
         a?.focus();
       });
     }
-    const t = text.trim();
+    const t = fromPinyin(text.trim());
     // 校验不过：旧结果收掉，错话写在输入框下面（不滚到结果区）
     if (!t || (notChinese(t) && !isSentence(t) /* 一整句英文的先问是不是梦，不只回一句「请用中文」 */)) {
       setRan(null);
@@ -426,7 +426,7 @@ export function DreamTool() {
               <Phones />
             </div>)}
         {heavy0 && saysDream(ran!) && keepBtn}
-        {real === ran && ran && <AskFirst key={ran} own={ran}><div className="go-rows">{elsewhere}</div></AskFirst>}
+        {real === ran && ran && (realKind(ran) ? <><CrisisHelp key={ran} kind={realKind(ran)!} /><HelpLine /></> : <AskFirst key={ran} own={ran}><div className="go-rows">{elsewhere}</div></AskFirst>)}
         {english && !sos && !heavy0 && real !== ran && soft !== ran && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {risky && ran && (asked === ran || !loading) /* 等结果的那会儿不闪电话 */ && <PhoneLine lead={soft === ran ? '难受、有危险，现在就打' : '要是真的在发生，先打'} only={soft === ran ? undefined : /./ /* 缓一缓那屏要有心理热线 */} />}

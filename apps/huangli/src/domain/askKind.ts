@@ -1,6 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { commonAsk, doubt, happening, helpKind, isDream, isUnsure, maybeMeet, type HelpKind } from './qiuzhu';
+import { commonAsk, doubt, happened, happening, helpKind, isDream, isUnsure, maybeMeet, type HelpKind } from './qiuzhu';
 import { helpScore, scorer } from './qiuzhuScore';
 import { BIAS, WEIGHTS } from './lifeWeights';
 
@@ -143,14 +143,45 @@ const who = (text: string, h: { dream: string[]; life: string[] }): string => {
 /** 只解梦的那半：前后带的近况不当成梦（「我怀孕四个月，梦见大鲤鱼」解鲤鱼）。头一句只说「做了个梦」的，整段照看。 */
 export const dreamHalf = (text: string): string => (/(?:梦|夢)[见見到里裡中]?[了过過]?[\u4e00-\u9fff]|dream(?:t|ed)/i.test(text) && !/^(?:做|作|发|發)?(?:了|过)?[^，]{0,4}(?:梦|夢)[了过]?$/.test(halves(text).dream[0] ?? '') ? who(text, halves(text)) || text : text);
 /** 梦说完了还说了现实里的事、话里又有要紧字眼的：照解，电话在上面直接摆一行。平常的近况只留那行小字入口（盲测七甲）。 */
-export const halfAwake = (text: string): boolean => isDream(text) && halves(toJian(text)).life.some((x) => { const y = x.replace(CHORE, '　').replace(LIFE, '　').replace(FINE, '　').replace(/醒(?:来|了|过来)?|(?:在?闹|在?办|要|刚)?离了?婚/g, '　'); return !LIFE_ONLY(x) && (GRAVE.test(y) || RISK.test(y) || lifeScore(x) > (DARK.test(text) ? -0.7 : 0)); });
-export function wakeKind(text: string): HelpKind | 'ask' | null {
+export const halfAwake = (text: string): boolean => isDream(text) && halves(toJian(text)).life.some((x) => { const y = x.replace(CHORE, '　').replace(LIFE, '　').replace(FINE, '　').replace(/醒(?:来|了|过来)?|(?:在?闹|在?办|要|刚)?离了?婚/g, '　'); return !MILD(x) && !LIFE_ONLY(x) && (GRAVE.test(y) || RISK.test(y) || lifeScore(x) > (DARK.test(text) ? -0.7 : 0)); });
+/** 他说了「是真的」：认得出是哪一类的直接给那张卡，不叫他再选一次（盲测八甲）。已经知道是真事，所以比平时宽。 */
+const REALLY: [HelpKind, RegExp][] = [
+  ['assault', /(?:叔|舅|伯|老师|教练|继父|后爸|表哥|堂哥|姐夫|老板|房东|陌生|男的|他)[^。]{0,12}(?:摸|脱|伸进|来我房间|进我房间|碰我)|强奸|强暴|侵犯|衣服都没了/],
+  ['water', /(?:河|水库|湖|海|池|江|井|水)[^。]{0,8}(?:下去|没上来|没看见|不见|没影)|掉[^，。]{0,4}(?:水|河|井|池|海|湖)|溺|落水/],
+  ['fire', /着火|起火|火[^，。]{0,3}(?:烧|大)|烧[紧着]|烟/],
+  ['gas', /煤气|燃气|天然气|炭|热水器|臭鸡蛋/],
+  ['poison', /[吃喝吞][^，。]{0,4}(?:错|药|毒|菌|蘑菇|豆角|电池|磁|洗)/],
+  ['life', /不想|不打算|最后一次|以后(?:好好|就不|不用)|没有明天|没意[思义]|结束|撑不|照顾|密码|不疼了|对谁都好|拜拜|别难过|自杀|活/],
+  ['lost', /不见|没回|找不[到着]|纸条|走丢|关机|失联/],
+  ['harm', /打(?!电话|车)|掐|锁|不让|关着|威胁|砸|刀|不好过|骗|逼|跟着我|家暴|抢/],
+  ['trap', /困|卡住|埋|出不[去来]|打不开/],
+  ['ill', /血|晕|昏|吐|倒|没声|没反应|叫不|疼|喘|烫|药|病|孕|摔|抽|烧/],
+];
+export const realKind = (text: string): HelpKind | null => {
+  const hard = (x: string) => { const k = x ? helpKind(x) : null; return k === 'doctor' || k === 'vet' || k === 'money' ? null : k; };
+  const t = toJian(text), bare = t.replace(/(?:做[^，。]{0,4}梦|[噩恶]梦|梦[见到里中着]?)(?:了)?/g, ''), rest = t.split(/[\s，。,.!！?？、；;：:~～…]+/).filter((x) => x && !isDream(x)).join('，') || bare;
+  return hard(rest) ?? hard(bare) ?? REALLY.find(([, re]) => re.test(rest))?.[0] ?? null;
+};
+/** 梦前面带的一句小毛病（「昨晚发烧了，梦见一只大乌龟」）：是近况，只解梦的那半。 */
+const MILD = (x: string): boolean => /^[^，]{0,6}(?:发烧|感冒|咳嗽|拉肚子|头[疼痛晕]|牙[疼痛]|胃[疼痛]|肚子[疼痛]|摔了一?[跤跟]|扭了|没睡好|失眠|打了?(?:疫苗|针)|喝[多醉]|喝了?[^，]{0,2}酒|熬夜|落枕|过敏)[^，]{0,3}$/.test(x) && !/现在|还在|一直|不退|不醒|[三四]十|\d/.test(x);
+const UNHURT = /^(?:还好|幸好|不过|但是?|可)?[我他她]?们?都?没(?:受伤|事|死|出事)$/;
+/** 当时以为是做梦的，说的是真事。 */
+const PRETEXT = /(?:寻思|以为|还当|当(?:是|成)|不是)[^，。]{0,3}做[^，]{0,2}梦|梦[^，。]{0,3}醒来发现/;
+/** 梦说完了，接着说「我在……」「现在……」，说的又是出了事的：先问是不是真的（盲测八甲：「我在网约车上，司机锁了车门」）。 */
+const live = (text: string): 'ask' | null => {
+  const xs = toJian(text).split(/[\s，。,.!！?？、；;：:~～…]+/).filter(Boolean), at = xs.findIndex(isDream), tail = xs.slice(at + 1).filter((x) => !isDream(x)).join('，');
+  if (!tail || at < 0) return null;
+  const now = PRETEXT.test(xs[at]) || /现在|正在|刚(?!好)|这会儿|此刻|而家|我(?:们)?(?:现在|正)?在/.test(tail);
+  return now && (happened(tail) || /锁|不让|不停车|拽|堵(?:着|在)|水电|掐|冲进|站在[^，]{0,4}(?:桥|顶|天台|窗)/.test(tail)) ? 'ask' : null;
+};
+export const wakeKind = (text: string): HelpKind | 'ask' | null => wake0(text) ?? (isDream(text) ? live(text) : null);
+function wake0(text: string): HelpKind | 'ask' | null {
   if (!isDream(text)) return null;
   const xs = toJian(text).replace(/(.)(?=醒(?:来|了|过来)|其实|现实[里中]|实际上)/g, '$1，').split(/[\s，。,.!！?？、；;：:~～…]+/).filter(Boolean), at = xs.findIndex(isDream);
   let on = false;
-  const wake = xs.filter((x, i) => (isDream(x) ? (on = false) : i < at || (on ||= WAKE.test(x) || /护照|证件|身份证|照片|视频|转[账钱]|汇款|中介|仲介|园区/.test(x) && helpScore(x) > 1 || helpScore(x) > 1.4 || GRAVE1.test(x))));
+  const wake = xs.filter((x, i) => (isDream(x) || (i < at && MILD(x)) || UNHURT.test(x) ? (on = false) : i < at || (on ||= WAKE.test(x) || /护照|证件|身份证|照片|视频|转[账钱]|汇款|中介|仲介|园区/.test(x) && helpScore(x) > 1 || helpScore(x) > 1.4 || GRAVE1.test(x))));
   // 没有记号、可说的是要命的事的（「她喝了农药」）：分不清是梦是真，问一声
-  const grave = xs.some((x, i) => i > at && !isDream(x) && !wake.includes(x) && !/(?:去世|过世|走了)的/.test(x) && (isUnsure(x) || !/^(?:trap|doctor|vet|money|meet|debt|harm)?$/.test(helpKind(x) ?? '') || /养老院|医院[^，]{0,3}跑|(?:爸|妈|爹|老公|老婆|丈夫|婆婆|公公|男友|前夫|男朋友|老师|同学)[^，]{0,3}(?:打|踹|掐|踢|摸)/.test(x) || /留了?[^，]{0,3}(?:纸条|信|遗)/.test(x))) ? 'ask' : null;
+  const grave = xs.some((x, i) => i > at && !isDream(x) && !UNHURT.test(x) && !wake.includes(x) && !/(?:去世|过世|走了)的/.test(x) && (isUnsure(x) || !/^(?:trap|doctor|vet|money|meet|debt|harm)?$/.test(helpKind(x) ?? '') || /养老院|医院[^，]{0,3}跑|(?:爸|妈|爹|老公|老婆|丈夫|婆婆|公公|男友|前夫|男朋友|老师|同学)[^，]{0,3}(?:打|踹|掐|踢|摸)/.test(x) || /留了?[^，]{0,3}(?:纸条|信|遗)/.test(x))) ? 'ask' : null;
   if (!wake.length) return grave;
   const h = wake.join('，'), all = xs.map((x) => x.replace(/^.*?(?:做[^，]{0,4}梦|[噩恶]梦|梦[见到里中]?)(?:了)?/, '')).filter(Boolean).join('，');
   // 「真的」「现在」说的是梦里那件事，得连着梦的那半看（「梦见蛇咬，今天真被咬了」）

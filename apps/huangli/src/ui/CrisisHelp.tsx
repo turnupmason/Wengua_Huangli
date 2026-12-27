@@ -45,7 +45,7 @@ export function PhoneLine({ lead = '急事', only = /^(?!火警)/ }: { lead?: st
     </p>
   );
 }
-const STUCK: [HelpKind, string][] = [['harm', '有人伤害我，逼我，不让我走'], ['life', '我很难受，撑不住'], ['ill', '病了、伤了'], ['scam', '被骗了钱'], ['lost', '人走丢了'], ['trap', '被困住了']];
+const STUCK: [HelpKind, string][] = [['harm', '有人伤害我，逼我，不让我走'], ['life', '我很难受，撑不住'], ['ill', '病了、伤了'], ['scam', '被骗了钱'], ['lost', '人走丢了'], ['trap', '着火、落水、被困住']];
 const SOFT: typeof STUCK = [['life', '我很难受'], ['harm', '有人伤害我'], ['ill', '病了、伤了'], ['lost', '人走丢了'], ['scam', '被骗了钱']];
 /**
  * 没认全的先问一声。q：不像求助、只是有字不认得的（askKind cool），顶上写他的原话，平常的几样在前（children），电话收成一行，求助收在后面；
@@ -53,7 +53,7 @@ const SOFT: typeof STUCK = [['life', '我很难受'], ['harm', '有人伤害我'
  */
 export function AskFirst({ q, own, said = '你问', ask = '想看哪一样？', children }: { q?: string; /** 像求助的那屏：底下也留他自己写的那句，只给他看，不分享 */ own?: string; said?: string; ask?: string; children?: ReactNode }) {
   const [is, setIs] = useState<HelpKind | null>(null);
-  if (is) return <div ref={toTop} style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={is} head={is === 'life' ? '别一个人扛着。' : undefined} /></div>;
+  if (is) return <div ref={toTop} style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={is} lead={is === 'harm' ? '被人碰了身子的，先别洗澡，72 小时内去医院检查。' : ''} head={is === 'life' ? '别一个人扛着。' : undefined} /></div>;
   return (
     <div role="status" style={{ display: 'grid', gap: 10, margin: '12px 0' }}>
       <p style={{ margin: 0 }}><b>{q ? <>{tidyUser(`${said}「${q}」。`)}{tidy(ask)}</> : tidy('先问一声，是哪一样？')}</b></p>
