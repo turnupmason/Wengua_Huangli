@@ -2,8 +2,8 @@
  * 打开一页、往后翻一天，画面跳不跳（D-0046 第三节）。Chromium 的 layout-shift，资料故意晚 0.7 秒到。
  * node e2e/load-shift.cjs <基址> [页名含]    WHO=member|free：这台设备上次是不是会员（要和基址那边的身份一致）；6 页同时量，JOBS= 改
  * 今日页另量「先滑下去再等」：每个资料请求慢 1.5 秒，一打开就往下滑一屏、两屏，等全部到齐，屏上那一行挪过 1 像素就算没过；Safari 和 Chromium、标准、320、超大字号各量。
- *   ONLY=scroll 只量这个；PAGES=all 连今日以外的页一起量；ALL=1 连脚本也慢（对着打包后的那一版跑）；RAW=1 关掉页面自己的补偿和浏览器的锚定，看原来会挪多少
- * 一页加起来超过 0.1 算没过；翻一天要在 0.2 秒内出全、之后一点不动。
+ *   ONLY=scroll 只量这个；ONLY=one 不量这个；PAGES=all 连今日以外的页一起量；ALL=1 连脚本也慢（对着打包后的那一版跑）；RAW=1 关掉页面自己的补偿和浏览器的锚定，看原来会挪多少
+ * 一页加起来超过 0.1 算没过；翻一天要在 0.2 秒内出全、之后一点不动（开发版慢三四倍，这项对着打包后的那一版量才作数）。
  */
 const { chromium, webkit } = require('playwright');
 const { STATES } = require('./screens.cjs');
@@ -101,5 +101,5 @@ const scrolled = async () => {
     await ctx.close();
   }
   console.log(`量了 ${all} 页，${bad ? `${bad} 处没过` : '全过'}`);
-  await b.close(); bad += await scrolled(); process.exit(bad ? 1 : 0);
+  await b.close(); bad += process.env.ONLY === 'one' ? 0 : await scrolled(); process.exit(bad ? 1 : 0);
 })();

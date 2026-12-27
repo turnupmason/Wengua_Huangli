@@ -42,7 +42,8 @@ function almanacApi(mode: string): Plugin {
         const leafFor = (d: string) => { const x = leaves.get(d) ?? answer1(d); leaves.set(d, x); return x; };
         const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
         const asked = url.searchParams.get('d') ?? url.searchParams.get('on')?.split(',').sort()[0]; // 试用脚本的钟停在某一天：没拨日子的按问的那天算，真日期走远了也照答
-        const now = req.headers['x-liu-now'] ? new Date(String(req.headers['x-liu-now'])) : asked ? new Date(asked) : undefined; // 30 天验收拨日子用
+        const from = /"from":"(\d{4}-\d\d-\d\d)"/.exec(Buffer.concat(chunks).toString('utf8'))?.[1] ?? url.searchParams.get('from'); // 预告同理：从已经过去的那天问起，就当今天是那天
+        const now = req.headers['x-liu-now'] ? new Date(String(req.headers['x-liu-now'])) : asked ? new Date(asked) : from && Date.parse(from) < Date.now() - 864e5 ? new Date(from) : undefined; // 30 天验收拨日子用
         const { feedAnswer } = (await server.ssrLoadModule('/server/ical.ts')) as typeof import('./server/ical');
         const feed = req.method === 'GET' ? feedAnswer(url.pathname, url.searchParams, now, leafFor) : null;
         if (feed) { res.statusCode = feed.status; res.setHeader('Content-Type', feed.type); res.end(feed.body); return; }

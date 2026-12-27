@@ -9,19 +9,19 @@ const base = process.argv[2] || 'http://127.0.0.1:5198';
       for (const width of [320, 390]) {
         const page = await browser.newPage({ viewport: { width, height: 820 }, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
         const errors = [];
-        page.on('pageerror', (err) => errors.push(err.message));
+        page.on('pageerror', (err) => { if (!/access control checks/.test(err.message)) errors.push(err.message); }); // 刷新时没取完的请求，Safari 也报一句
         await page.addInitScript(() => localStorage.setItem('huangli.fs', '超大'));
         await page.goto(base);
         await page.locator('.today-quick b[data-tier]').first().waitFor();
         const edit = await page.locator('.today-often-edit').first().boundingBox();
         const more = await page.locator('.today-hero .more').boundingBox();
         assert(Math.abs(edit.y - more.y) < 2, '编辑与「查别的事」同一行');
-        await page.getByRole('button', { name: /填生日，看冲不冲你/ }).click();
+        await page.getByRole('button', { name: /填生日，看今天对你怎样/ }).click();
         await page.getByRole('button', { name: '农历', exact: true }).first().click();
         const year = page.locator('.alm-jia-lunar input').first();
         const month = page.getByLabel('农历月', { exact: true }).first();
         const day = page.getByLabel('农历日', { exact: true }).first();
-        const save = page.locator('.alm-jia-ok:visible').first();
+        const save = page.getByRole('button', { name: '看今天对你', exact: true });
         await year.fill('2023');
         await month.selectOption('-2');
         await day.selectOption('29');

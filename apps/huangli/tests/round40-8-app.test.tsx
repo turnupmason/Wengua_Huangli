@@ -190,12 +190,12 @@ describe('8.07 手快连点两下', () => {
     tap(r.getByTestId('tick'));
     expect(box.checked).toBe(true);
   });
-  it('连点 › 翻月，按钮自己挪走了：后面几下仍算翻月，不点中底下的日子', () => {
+  it('连点 › 翻月，按钮自己挪走了：后面几下仍算翻月，不点中底下的日子；看一眼、隔一秒多再点的也算', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
     const next = vi.fn(), day = vi.fn();
     const r = render(<><Feel /><button type="button" className="alm-nav" aria-label="下个月" onClick={next}>›</button><button type="button" onClick={day}>8日</button></>);
-    tap(r.getByLabelText('下个月')); tap(r.getByText('8日')); tap(r.getByText('8日'));
-    expect([next.mock.calls.length, day.mock.calls.length]).toEqual([3, 0]);
+    tap(r.getByLabelText('下个月')); tap(r.getByText('8日')); tap(r.getByText('8日')); await new Promise((ok) => { setTimeout(ok, 1500); }); tap(r.getByText('8日'));
+    expect([next.mock.calls.length, day.mock.calls.length]).toEqual([4, 0]);
   });
   it('同一颗按钮（翻日子）连点多少下都算，哪怕它重画成新的一颗', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));

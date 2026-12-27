@@ -108,7 +108,7 @@ async function freeFlow(page, name) {
   await page.waitForSelector('select[aria-label="女方生肖"]');
   await page.selectOption('select[aria-label="女方生肖"]', '子');
   await page.selectOption('select[aria-label="男方生肖"]', '寅');
-  await page.waitForFunction(() => /已按双方的生肖算/.test(document.querySelector('.alm-teaser')?.textContent ?? ''));
+  await page.waitForFunction(() => /只按生肖粗看/.test(document.querySelector('.alm-page')?.textContent.replace(/\u200b/g, '') ?? ''));
   assert(true, `${name}: 免费：婚嫁选好双方生肖，预告按双方生肖算`);
   await noMemberOnly(page, `${name}: 免费婚嫁`);
   // 分享落地页：会员复制明天的出行链接，免费打开看分享人的结论，自己仍看不到逐日等级与依据
@@ -120,7 +120,7 @@ async function freeFlow(page, name) {
   await page.waitForFunction(() => window.__clip.some((t) => /[#&?]s=/.test(t)));
   const link = await page.evaluate(() => window.__clip.filter((t) => /[#&?]s=/.test(t)).at(-1));
   await page.goto(link.replace(/^https?:\/\/[^/#]+/, base));
-  await page.waitForSelector('.alm-snap .seal');
+  await page.waitForSelector('.alm-snap :is(.seal, .alm-snap-say)'); // 明天出行正好是凶的不盖章，写「这天不算好」
   const snap = await page.textContent('.alm-snap');
   assert(/有人分享给你的日子/.test(snap) && /出行/.test(snap), `${name}: 免费打开分享链接：先看到分享的那天和结论`);
   assert((await count(page, '.alm-lock')) === 1, `${name}: 免费落地页仍有开通卡`);
@@ -163,10 +163,10 @@ async function freeFlow(page, name) {
     await page.goto(base + '/#/pick?e=banjia&m=2027-12'); // 1.34.0（D-0031）：2026-12 叠讲究后只剩 1 天，改看 2027-12（跨年到 2028-01）
     await page.reload();
     // D-0021 第 21 点：「我家」没填也先给通用结论，顶上提示「填了更准」；填好（虚构：1985-06-12 生、大门朝西）保存后按你家重算
-    await page.waitForSelector('.alm-jia.is-need');
-    assert((await page.textContent('.alm-jia.is-need > summary')).includes('更准'), `${name}: 没填「我家」时提示填了更准`);
+    await page.waitForSelector('.alm-jia > summary .alm-jia-empty');
+    assert((await page.textContent('.alm-jia > summary')).includes('填生日和房子朝向'), `${name}: 没填「我家」时写明要填什么`);
     await page.waitForSelector('.alm-list li');
-    await page.click('.alm-jia.is-need > summary');
+    await page.click('.alm-jia > summary');
     await page.fill('.alm-jia-body input[type=date]', '1985-06-12');
     await page.click('.alm-jia-eight >> text="西"'); // 大门朝西＝卯山
     assert(!(await page.$('.alm-toast-inline')), `${name}: 没点「保存」前不重算`);
@@ -181,11 +181,10 @@ async function freeFlow(page, name) {
     // 桌面左栏不再固定高度、栏内滚动（第三轮 F-14：最吉卡、候选被切掉），两栏跟页面一起滚
     // 第三轮 F-13：详情在屏幕上时不出底部条（免得压住理由）；天数看日历上方那一行
     assert(!(await page.$('.alm-bar')), `${name}: 滚到详情时不出底部条`);
-    const barSel = '.alm-calnote';
-    await page.waitForSelector(barSel);
-    const bar = await page.textContent(barSel);
-    const bm = /宜搬家入宅(?:：|的好日子 )(\d+)\s*天(?:（另 (\d+) 天可考虑）|，另有 (\d+) 天可以考虑)?/.exec(bar);
-    assert(bm && Number(bm[1]) + Number(bm[2] ?? bm[3] ?? 0) === 4, `${name}: 候选天数：好日子加可考虑共 4 天 (${bar.trim()})`);
+    // 天数写在结论卡上（月历上方那行空着）
+    const text = () => page.evaluate(() => document.querySelector('.alm-page').textContent.replace(/[\u200b\s]/g, ''));
+    const bar = /2027年12月有(\d+)天好日子/.exec(await text());
+    assert(bar?.[1] === '4', `${name}: 结论卡写 12 月有 4 天好日子 (${bar?.[0]})`);
     const days = await page.$$eval('.alm-list .d b', (els) => els.map((e) => e.textContent));
     // D-0021 第 7、8 点：同级里说到的书都赞成的排前（8 日），逢月忌、往亡、归忌的排后（1 日）
     // 1.28.0（D-0024 第 2 条，董公细判记票）：12/12 董公说忌→凶，出候选；12/21 董公说宜→次吉，进候选
@@ -194,7 +193,7 @@ async function freeFlow(page, name) {
     // 1.40.0（D-0035 F03 B）：搬家不动土，叠讲究不再降等，19、31 日回到次吉，四天都是次吉；2 日逢月忌（十一月初五）同级排最后
     assert(days.join(',') === '16,31,19,2', `${name}: 按你家排好坏 16、31、19、2 日 (${days.join(',')})`);
     let s = await selectedState(page);
-    assert(s.leafDay === "16" && s.list === "16" && s.hash.includes("d=2027-12-16"), `${name}: 填好「我家」后自动选中第一个候选 16 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
+    assert(s.leafDay === "2" && s.list === "2" && s.hash.includes("d=2027-12-02"), `${name}: 填好「我家」后自动选中结论卡第一行那天（同是次吉里最早的）2 日（月历、列表、详情、地址一致） ${JSON.stringify(s)}`);
     assert(s.verdict && s.verdict.includes('次吉'), `${name}: 详情先说「这一天对搬家入宅：次吉」`);
     await page.$eval('#candidates', (e) => e.scrollIntoView());
     await page.click('.alm-list li:nth-child(2) button');
@@ -218,9 +217,9 @@ async function freeFlow(page, name) {
     // 回到 12 月
     await page.click('button[aria-label="上个月"]');
     await page.waitForFunction(() => location.hash.includes('m=2027-12'));
-    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '16');
+    await page.waitForFunction(() => document.querySelector('.alm-side .leaf-day')?.textContent === '2');
     s = await selectedState(page);
-    assert(s.list === '16', `${name}: 切回 12 月选中 16 日`);
+    assert(s.list === '2', `${name}: 切回 12 月选中 2 日`);
     if (name === 'desktop') await page.screenshot({ path: `${shots}/${name}-pick.png`, fullPage: true });
     if (name === 'mobile') {
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -232,13 +231,12 @@ async function freeFlow(page, name) {
     await page.waitForSelector('select[aria-label="女方生肖"]');
     await page.selectOption('select[aria-label="女方生肖"]', '子');
     await page.selectOption('select[aria-label="男方生肖"]', '寅');
-    await page.waitForFunction(() => /本月/.test(document.querySelector('.alm-calnote')?.textContent ?? ''));
-    const a = await page.textContent('.alm-calnote');
+    // 结论卡：等「正在查」过去再读
+    const card = async (prev = '') => { await page.waitForFunction((old) => { const t = document.querySelector('.alm-teaser')?.textContent ?? ''; return /2027年3月/.test(t) && t !== old; }, prev); return page.textContent('.alm-teaser'); };
+    const a = await card();
     await page.selectOption('select[aria-label="女方生肖"]', '卯');
-    await page.waitForFunction((prev) => document.querySelector('.alm-calnote')?.textContent !== prev || location.hash.includes('b=%E5%8D%AF'), a);
-    await page.waitForTimeout(500);
-    const b = await page.textContent('.alm-calnote');
-    console.log('ok -', name, ': 婚嫁 2027-03 子/寅:', a.trim(), ' → 卯/寅:', b.trim());
+    const b = await card(a);
+    console.log('ok -', name, ': 婚嫁 2027-03 子/寅:', a.replace(/\u200b/g, '').slice(0, 60), ' → 卯/寅:', b.replace(/\u200b/g, '').slice(0, 60));
     assert(errors.length === 0, `${name}: 页面无脚本错误 ${errors.join(' | ')}`);
     await ctx.close();
   }
