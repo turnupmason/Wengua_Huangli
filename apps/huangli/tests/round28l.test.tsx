@@ -8,6 +8,7 @@ import blind4 from './fixtures/crisis-blind4.json';
 import own from './fixtures/crisis-own60.json';
 import meet from './fixtures/meet-blind.json';
 import { heldQ, qOf } from '../src/domain/held';
+import { surely } from '../src/domain/askKind';
 import { crisisText, helpKind, helpRegion, isDream, isUnsure, maybeMeet, quickTel } from '../src/domain/qiuzhu';
 import { ASK_SAY, READY, everyday } from '../src/domain/xiaoliuren';
 import { SearchPage } from '../src/ui/dianji/DianjiBook';
@@ -56,7 +57,7 @@ describe('求助句三处：明确的出卡，别的照答也看得见号码', (
     expect((localStorage.getItem('huangli.asks') ?? '').length).toBeLessThan(6000);
   }, 600000);
   it('点了现成的一句：答的是那一句，原话不在页上、不在记录里', () => {
-    const q = blind4.help.find((x) => !helpKind(x))!;
+    const q = blind4.help.find((x) => !surely(x))!;
     for (const x of READY) {
       localStorage.clear();
       const { c, r } = shake(q); fireEvent.click(btn(r, x));

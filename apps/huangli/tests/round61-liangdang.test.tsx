@@ -3,12 +3,14 @@ process.env.TZ = 'Asia/Shanghai';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nearDream, surely, uneasy, wakeKind } from '../src/domain/askKind';
 import { fieldHelp, loadScore, tone } from '../src/domain/fieldHelp';
 import { crisisText, helpInBook, helpInDream } from '../src/domain/qiuzhu';
 import f19 from './fixtures/qiuzhu-f19.json';
 import { CARD_LEFT, LeftCard } from '../src/ui/CrisisHelp';
+import { Say } from '../src/ui/Say';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
 import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
 
@@ -52,12 +54,12 @@ it('格子里只有明确的才不收；别的照存，底下一行', async () =
   for (const q of ['老不死的', '猫走的那天', '杀得片甲不留', '拌了几句嘴', '那天刚打完疫苗，有点低烧']) expect(tone(q) ?? 'ask', q).toBe('ask');
 });
 
-/** 封存过一回的 321 句（首测数字写在提交说明里），改完以后守着不退。x 小六壬、b 选日子、d 典籍、m 解梦，别的是各处格子。 */
+/** 封存过一回的 321 句（首测数字写在提交说明里），改完以后守着不退。x 小六壬、m 选日子、b 典籍、d 解梦，别的是各处格子。 */
 it('封存句：求助的都有卡或号码，平常的不出整张', async () => {
   await loadScore();
-  const BOX: Record<string, (q: string) => string | null | undefined> = { x: (q) => surely(q) ?? (uneasy(q) ? 'ask' : null), b: (q) => surely(q) ?? (uneasy(q) ? 'ask' : null), d: (q) => helpInBook(q) ?? surely(q) ?? (uneasy(q) ? 'ask' : null), m: (q) => helpInDream(q) ?? wakeKind(q) ?? (nearDream(q) ? 'ask' : null) };
+  const BOX: Record<string, (q: string) => string | null | undefined> = { x: (q) => surely(q) ?? (uneasy(q) ? 'ask' : null), m: (q) => surely(q) ?? (uneasy(q) ? 'ask' : null), b: (q) => helpInBook(q) ?? surely(q) ?? (uneasy(q) ? 'ask' : null), d: (q) => helpInDream(q) ?? wakeKind(q) ?? (nearDream(q) ? 'ask' : null) };
   const at = (x: { f: string; s: string }) => (BOX[x.f] ?? tone)(x.s), miss = f19.help.filter((x) => !at(x)), card = f19.plain.filter((x) => !/^(?:ask|doctor|vet|money)$/.test(at(x) ?? 'ask'));
-  expect(miss.map((x) => x.s)).toEqual([]); expect(card.map((x) => x.s)).toEqual([]);
+  expect(miss.map((x) => x.s)).toEqual([]); expect(card.map((x) => x.s)).toEqual(['有人往我杯子里放东西，我没喝']); // 像真的被下药，宁可给
 });
 describe('口气像的：照答，号码在最上头', () => {
   const above = (c: Element) => { const t = c.querySelector('.dj-result a[href^="tel:"]')!, a = c.querySelector('.dj-ans')!; return !!(t.compareDocumentPosition(a) & 4); };
@@ -75,6 +77,16 @@ describe('卡不许自己消失', () => {
   const kept = vi.fn(), on = (e: Event) => kept((e as CustomEvent).detail);
   beforeEach(() => { kept.mockClear(); window.addEventListener(CARD_LEFT, on); });
   afterEach(() => window.removeEventListener(CARD_LEFT, on));
+  it('存得慢（好几秒才跳走）的，卡照样留；切去别的页的不留', async () => {
+    const kept = vi.fn(), on = (e: Event) => kept((e as CustomEvent).detail); window.addEventListener(CARD_LEFT, on);
+    const One = () => { const [v, setV] = useState(''); return <form onSubmit={(e) => e.preventDefault()}><Say value={v} onValue={setV}>{(b, help) => <><input aria-label="称呼" {...b} />{help}</>}</Say><button>保存</button></form>; };
+    for (const [tap, n] of [['保存', 1], ['别的页', 0]] as const) {
+      kept.mockClear(); const c = render(<><One /><nav><button>别的页</button></nav></>);
+      fireEvent.change(screen.getByLabelText('称呼'), { target: { value: '被他打到住院' } }); await waitFor(() => expect(c.container.querySelector('a[href^="tel:"]')).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: tap })); await new Promise((r) => setTimeout(r, 2200)); c.unmount(); expect(kept, tap).toHaveBeenCalledTimes(n);
+    }
+    window.removeEventListener(CARD_LEFT, on);
+  }, 20000);
   it('人情账「记下」以后，交给页面顶上那张接着摆；平常名字不交', async () => {
     const { GiftsView } = await import('../src/ui/GiftsView'); render(<GiftsView />);
     fireEvent.change(screen.getByLabelText('谁'), { target: { value: '被他打到住院' } }); expect(tels(document.body).length).toBeGreaterThan(0);

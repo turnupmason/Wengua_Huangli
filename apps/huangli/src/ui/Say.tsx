@@ -36,17 +36,17 @@ function SayRow(p: Parameters<typeof SayHelp>[0]) {
 }
 /**
  * 按了「记下」「保存」，格子清空、收起、跳走，那张卡不跟着没（盲测十甲）：交给页面最上头那一处接着摆（App 的 LeftCard），自己点「收起」才走。
- * 只认同一张表里刚按过钮的；从底下几页切走的不算。
+ * 只认最后一下按的是同一张表里的钮（不掐时间，慢机器保存要好几秒）；从底下几页切走的不算。
  */
 function useCardStays(k: HelpKind | null, box: { current: HTMLElement | null }) {
-  const at = useRef(0), was = useRef<HelpKind | null>(null), typed = useRef(false);
-  const pass = () => { if (was.current && Date.now() - at.current < 1500) window.dispatchEvent(new CustomEvent(CARD_LEFT, { detail: was.current })); was.current = null; };
+  const at = useRef(false), was = useRef<HelpKind | null>(null), typed = useRef(false);
+  const pass = () => { if (was.current && at.current) window.dispatchEvent(new CustomEvent(CARD_LEFT, { detail: was.current })); was.current = null; };
   useEffect(() => {
     if (k) was.current = k; else if (typed.current) was.current = null; else pass();
     typed.current = false;
   });
   useEffect(() => {
-    const on = (e: Event) => { const b = (e.target as Element | null)?.closest?.('button'), el = box.current; if (b && el?.isConnected && (el.closest('form, section, [role="dialog"]') ?? document.body).contains(b) && !/照样写/.test(b.textContent ?? '')) { at.current = Date.now(); setTimeout(() => { if (el.isConnected && was.current) seen((el.closest('form, section, [role="dialog"]') ?? document).querySelector<HTMLElement>('[role="alert"] a[href^="tel:"]')?.closest<HTMLElement>('[role="alert"]') ?? null); }, 60); /* 没存成、还在原处的，那张卡滚回眼前 */ } };
+    const on = (e: Event) => { const b = (e.target as Element | null)?.closest?.('button'), el = box.current; at.current = !!b && !!el?.isConnected && (el.closest('form, section, [role="dialog"]') ?? document.body).contains(b) && !/照样写/.test(b.textContent ?? ''); if (at.current && el) { setTimeout(() => { if (el.isConnected && was.current) seen((el.closest('form, section, [role="dialog"]') ?? document).querySelector<HTMLElement>('[role="alert"] a[href^="tel:"]')?.closest<HTMLElement>('[role="alert"]') ?? null); }, 60); /* 没存成、还在原处的，那张卡滚回眼前 */ } };
     document.addEventListener('click', on, true);
     return () => { document.removeEventListener('click', on, true); pass(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
