@@ -88,14 +88,14 @@ export function freeTag(id: string): string {
 }
 /**
  * 工具页里免费试用的一句说明（第六轮 I-05：只在这里说一次，随用没用过换掉）；用过后输入框锁住、留着那次填的（I-02）。
- * saved：下面摆着最后那次的结果。
+ * saved：摆着最后那次的结果，这句说在它后面。
  */
 export function trialNote(id: string, used: boolean, saved = false): string {
   if (REDO_TOOLS.has(id)) return `每天免费，当天随便${id === 'riqi' || id === 'shendan' ? '换日期' : '改'}。`;
   const left = toolLeft(id);
   if (!CALENDAR_ONLY && id === 'jiemeng') return used ? `今天 ${DAILY_COUNT[id]} 个梦都解过了，明天再来。开通会员随时能用。` : `${left ? `今天还能再解 ${left} 个梦` : `每天免费解 ${DAILY_COUNT[id]} 个梦`}，没对上的不算。`;
   if (DAILY_TOOLS.has(id)) return used ? '今天免费的一次用过了，明天再来。开通会员随时能用。' : `每天免费 ${DAILY_COUNT[id]} 次，算出结果才算用掉。`;
-  if (used) return `免费 1 次已用完${saved ? '，下面是最后那次的结果' : ''}。开通会员不限次数。`;
+  if (used) return `免费 1 次已用完${saved ? '，上面是最后那次的结果' : ''}。开通会员不限次数。`;
   if (left) return '今天随便改，之后再算要开通会员。';
   return '免费 1 次，当天随便改，之后要开通会员。';
 }

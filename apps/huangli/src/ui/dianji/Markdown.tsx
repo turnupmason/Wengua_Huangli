@@ -7,6 +7,7 @@ import { Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, use
 import { flushSync } from 'react-dom';
 import { Solar } from 'lunar-javascript';
 import { JIAZI, dayGz } from '../../domain/ganzhi';
+import { TOC_GROUPS } from '../../domain/tocGroups';
 import { currentLang, toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
 import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRead';
@@ -613,7 +614,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
 }
 
 /** 标题的可读文字（与书目里的目录同一算法，用来按章节名跳转）。 */
-const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
+export const headText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`_]/g, '').trim();
 /** 第十一轮 r26-10：一段（一个小标题到下一个小标题）的可复制文字。 */
 const plainMd = (s: string) => headText(s.replace(/\u0001/g, ''));
 export function sectionText(blocks: Block[], from: number, to: number): string {
@@ -655,8 +656,8 @@ export const JIAN_KEY = 'huangli.dj.jian';
 
 interface Head { i: number; level: number; text: string; line: number }
 
-/** 阅读条上的节名：「某某：甲、乙、丙」太长的只写冒号前头，全名在目录里。 */
-export const barName = (s: string) => { const t = headShow(s), i = t.indexOf('：'); return t.length > 14 && i > 1 ? t.slice(0, i) : t; };
+/** 阅读条上的节名：「某某：甲、乙、丙」「甲；乙；丙」太长的只写头一截，全名在目录里。 */
+export const barName = (s: string) => { const t = headShow(s), i = t.search(/[：；]/); return t.length > 14 && i > 1 ? t.slice(0, i) : t; };
 /** 正文和目录分别滚动。用源码行号定位，折叠、改字号或换设备宽度不会改变段落顺序。 */
 function Toc({ heads, jump, root, shown, path, length, back, from }: {
   heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>;
@@ -792,6 +793,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
     <ol>
       {matches.map((h) => (
         <li key={h.i} className={h.level > 2 ? 'is-sub' : undefined}>
+          {!term && TOC_GROUPS[path]?.[h.text] && <b className="dj-group">{tidy(TOC_GROUPS[path][h.text])}</b>}
           <button type="button" aria-current={h === now ? 'location' : undefined} onClick={() => { setOpen(false); setFilter(''); jump(h.i); }}>{tidy(headShow(h.text))}</button>
         </li>
       ))}
@@ -1013,8 +1015,11 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
               if (o < 0) return one(b, i);
               if (o !== i) return null;
               const on = open.has(i);
+              const group = b.t === 'h' && TOC_GROUPS[path ?? '']?.[headText(b.text)];
               return (
-                <details key={i} className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
+                <Fragment key={i}>
+                {group && <p className="dj-group">{tidy(group)}</p>}
+                <details className="dj-sec" open={on} onToggle={(e) => toggle(i, e.currentTarget.open)}>
                   {/* fix16 F-24：折起的小节标题只在标点后折行（「干／支」不拆开）；WebKit 的 keep-all 不认中文标点处可折，改用不折行的小段 */}
                   <summary className={i === secAt ? 'dj-hit' : undefined}>{secHead(b, i)}</summary>
                   {on && blocks.map((x, j) => {
@@ -1032,6 +1037,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
                   {/* 长的一节底部也能收起（2026-12-14 交互自查） */}
                   {on && fold.owner.filter((o2, j) => j > i && o2 === i).length >= 8 && <FoldEnd label="收起这一节" />}
                 </details>
+                </Fragment>
               );
             })
           : blocks.slice(0, limit).map(one)}

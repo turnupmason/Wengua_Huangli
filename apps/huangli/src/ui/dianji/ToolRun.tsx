@@ -51,8 +51,10 @@ export default function Tools({ id, trial, spent }: { id: string; trial?: boolea
   // 会员状态是开页以后才核到的：trial 那一刻由有变无，工具要还在树上原来的位置，不然整个重挂，刚打的字、刚出的求助卡都没了（mang5a）
   return (
     <TrialCtx.Provider value={trial ? ctx : null}>
-      {trial && used && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
+      {trial && used && !below && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
       <ToolOf id={id} />
+      {/* 有结果可看的，头一屏先是结果，「用过了」跟开通按钮放在结果后面 */}
+      {trial && below && <p className="alm-state" role="note">{tidy(ctx.note)}</p>}
       {trial && <div ref={setTail} />}
     </TrialCtx.Provider>
   );
