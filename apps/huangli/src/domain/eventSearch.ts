@@ -23,7 +23,7 @@ import { iso as dayIso, md, nextTerm, ymdSay } from './searchDays';
 import { termAnswer } from './searchTerms';
 import { commonAsk } from './commonAsk';
 import { askHour, askMiss, askSpan, read, splitOff } from './askSpan';
-import { looseIn, plainSay, saysIn } from './eventWays';
+import { looseIn, plainSay, saysIn, veil } from './eventWays';
 import { plainTalk } from './plainTalk';
 
 /**
@@ -669,6 +669,7 @@ function search2(said: string, now: Date): EventSearch {
   if (main !== said && core(toJian(main)).length > 1 && heard(main, now).some((h) => !h.faint)) return search2(main, now);
   const q0 = said.replace(/([\d一二两三四五六七八九十几百半]\s*天)(?=后(?![宫庙]))/g, '$1以'); // 「40天后」不是天后娘娘
   const plain = plainTalk(q0), r = search1(events().has(toJian(q0).toLowerCase()) || !/[a-z]/i.test(q0) && !events().has(plain) ? q0 : plain, now), hs = events().has(plain) ? [] : heard(q0, now), top = hs[0];
+  if (!top && !r.none && r.hits.length && veil(plain) !== plain && !events().has(plain)) return { hits: [], link: { href: '#/today', label: '看今日宜忌' }, none: `「${toJian(said.trim())}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` }; // 「买牛肉」不是买牛
   if (!top || dreamAnswer(plain, q0) || (r.none && !VAGUE.test(r.none) && ABOUT.test(plain))) return r;
   const known = hs.some((h) => h.hit.id === r.hits[0]?.id), { span, off, lost } = read(q0, dayIso(now)), set = !!span || !!off || !!lost || ASKS.test(plain);
   // 已经给对的：另一件也说了的，接在后面
@@ -768,7 +769,7 @@ function search1(said: string, now: Date): EventSearch {
 /** 一句话里认得的事。w 是话里那几个字。 */
 export interface Heard { hit: EventHit; w: string; /** 只是捎带说到的，不拿它当主的那件 */ faint?: true; /** 靠东西、动作归的类，不是整个说法都认得 */ soft?: true }
 /** 单说不当一件要挑日子的事听的，旁边还有别的事时让开：「周一要上班」「客人多」「合同到期」 */
-const FAINT = /^(?:海边|请人|请个人|请师傅|百天|挂牌|吃饭|吃个饭|天气|体检报告|上班|见客户|年终奖|开门|客人|来客|接人|医院|合同|新居|生日|周年|出门|回家|老家|宝宝|满月|新车|车位|商铺|聚会|同居|报名|注册|工作|旅馆|民宿|贷款|保险|签证|灯具|地板|防水|水电|动土|动工|开工|破土|破土动工|开始动工|车库|商铺|铺面|店面|新?(?:厂房|办公室|仓库|房子|店)|财神|楼顶|搬货|交易|纳财|置产|起房|定亲|就诊)$/;
+const FAINT = /^(?:海边|婚事|请人|请个人|请师傅|百天|挂牌|吃饭|吃个饭|天气|体检报告|上班|见客户|年终奖|开门|客人|来客|接人|医院|合同|新居|生日|周年|出门|回家|老家|宝宝|满月|新车|车位|商铺|聚会|同居|报名|注册|工作|旅馆|民宿|贷款|保险|签证|灯具|地板|防水|水电|动土|动工|开工|破土|破土动工|开始动工|车库|商铺|铺面|店面|新?(?:厂房|办公室|仓库|房子|店)|财神|楼顶|搬货|交易|纳财|置产|起房|定亲|就诊)$/;
 let vocab0: string[] | undefined;
 const memo1 = new Map<string, EventHit | null>();
 const hitOf = (w: string, now: Date): EventHit | null => { let h = memo1.get(w); if (h === undefined) { const r = search0(w, now); h = (!VAGUE.test(r.none ?? '') && r.hits[0]) || null; memo1.set(w, h); } return h; };
@@ -785,14 +786,14 @@ const PLAINER = /(领养|收养|[买卖装换开盖修搭养接])(?:的|流浪|�
 /** idle：认得、可是不用挑日子的（办护照、开户） */
 function hear(q0: string, now = new Date(`${nowClock().day}T12:00:00`)): { evs: Heard[]; idle: string[] } {
   const today = dayIso(now), { cut } = read(q0, today), hour = askHour(q0)?.say ?? '', out: (Heard & { at: number; late: number })[] = [];
-  const idle: string[] = [];
+  const idle: string[] = [], again: { id: string; at: number; w: string }[] = []; // 同一件又说了一次的
   vocab0 ??= [...new Set([...ALIAS.flatMap((a) => a.words), ...EVENT_LIST.filter((e) => !HIDDEN_EVENTS.includes(e.id)).flatMap((e) => ((l) => [showLabel(e.label), l, ...(l.length === 4 ? [l.slice(0, 2), l.slice(2)].filter((x) => !/^(?:室内|平整|地基|彩画|装饰|画像|拍照|拆旧|起工|做衣|开席)$/.test(x)) : [])])(e.label.replace(/（.*/, ''))), ...DAILY, ...PAPERS, ...TAI, ...NO_MATCH /* 这几样不挑日子，认出来占住位置，免得拆出别的（「换手机号」不是换手机） */, ...plainIndex.keys(), ...OLD_TERMS.filter((t) => t.to).flatMap((t) => t.w)].map((w) => toJian(w).toLowerCase()))].filter((w) => w.length > 1 && !HEAVY.test(w));
   const all = tight(cut.toLowerCase().replace(hour, '，'));
   const run = (all: string, soft = false) => { let at = 0;
   for (const s of all.split(/[，。、？?！!；;\s]/)) {
     const says = soft ? looseIn(s) : saysIn(s).map(([a, b, w]): [number, number, string] => [a, b, events().has(s.slice(a, b)) ? s.slice(a, b) : w]), found: [number, number, string][] = [...says];
     let from = 0;
-    for (const [a, b] of [...says, [s.length, s.length]]) { const t = s.slice(from, a), words = soft ? [] : vocab0!.filter((w) => t.includes(w)); for (const [x, y] of cutWords(t, words)) found.push([from + x, from + y, t.slice(x, y)]); from = b; }
+    for (const [a, b] of [...says, [s.length, s.length]]) { const t = s.slice(from, a), v = veil(t), words = soft ? [] : vocab0!.filter((w) => t.includes(w)); for (const [x, y] of cutWords(t, words)) if (!(v[y] === '□' && v[y - 1] === '□')) found.push([from + x, from + y, t.slice(x, y)]); from = b; }
     for (const [a, b, w] of found.sort((x, y) => x[0] - y[0])) {
       const hit = hitOf(w, now);
       // 「带孩子去拔牙」：去办的那件认得，就不是出去玩
@@ -802,6 +803,7 @@ function hear(q0: string, now = new Date(`${nowClock().day}T12:00:00`)): { evs: 
       if (/^(?:分居|解除)$/.test(w) || (w === '合伙' && s[b] === '人')) continue; // 老黄历的词，平常话里是另一回事
       if (/七$/.test(w) && /^十/.test(s.slice(b))) continue; // 「做七十大寿」不是做七
       if (!hit && !/^(?:[^，]{0,3}放假|请假|休假|休息|下雨|怕下雨|刮风|天气好?|生日)$/.test(w)) idle.push(s.slice(a, b));
+      if (hit && out.some((x) => x.hit.id === hit.id)) again.push({ id: hit.id, at: at + a, w: s.slice(a, b) });
       if (!hit || out.some((x) => x.hit.id === hit.id) || /[不没别]$/.test(s.slice(0, a))) continue;
       const due = /^，*(?:就|快|要)*到期/.test(s.slice(b) || all.slice(at + s.length, at + s.length + 5)); // 「房租1月15号到期，之前得搬完」
       const tail = s.slice(b) || all.slice(at + s.length, at + s.length + 3), when = /^，?(?:那天)?(?:之|以)?[前后](?!面|天)|^(?:的时候|结束)/.test(tail);
@@ -815,7 +817,12 @@ function hear(q0: string, now = new Date(`${nowClock().day}T12:00:00`)): { evs: 
   for (const x of out) if (out.length > 1 ? /^(?:院|店|馆|厅|事务所|所(?!以)|中心|公司|工作室|厂|摊|铺(?!床)|的(?!日子|时间|吉日|话|那[天个]|好日))/.test(all.slice(x.at + x.w.length)) : /^(?:事务所|工作室|中心)/.test(all.slice(x.at + x.w.length))) x.late ||= 1; // 「美容院开业」：说的是开业
   const hard = out.length;
   if (out.every((x) => x.late === 1)) run(all.split('，').map((c) => (idle.some((w) => c.includes(w)) ? '　'.repeat(c.length) : c)).join('，'), true); // 有不用挑日子的那半句不再归类
-  return { evs: out.map((x, i) => ({ ...x, soft: i >= hard })).sort((x, y) => x.late - y.late || x.at - y.at).map(({ hit, w, late, soft }) => ({ hit, w, ...(late ? { faint: true as const } : {}), ...(soft ? { soft: true as const } : {}) })), idle };
+  // 「刚升职，三月哪天搬家」「跟同学合伙，哪天开张」：挨着「哪天」的那件才是要挑日子的；用「顺便」「和」连着的照先后
+  const lead0 = (x: { at: number; w: string }) => (/^哪[天日]/.test(x.w) || /(?:哪[天日]|几号|什么时候)[^，\s]{0,5}$/.test(all.slice(0, x.at)) || (/^(?:的话?|这事|在)?(?:哪[天日]|几号|什么时候)/.test(all.slice(x.at + x.w.length)) && !out.some((y) => y.at > x.at && y.at - x.at - x.w.length < 9 && !/[，\s]/.test(all.slice(x.at, y.at)))) ? 2 : /(?:想|打算|准备)[^，\s]{0,3}$/.test(all.slice(0, x.at)) ? 1 : 0);
+  const lead = (x: { hit: EventHit; at: number; w: string }) => Math.max(lead0(x), ...again.filter((y) => y.id === x.hit.id).map(lead0));
+  const main = out.filter((x) => !x.late).map((x) => ({ x, n: lead(x) })).sort((a, b) => b.n - a.n || a.x.at - b.x.at)[0];
+  const aside = (x: { hit: EventHit; at: number; w: string }) => +(!!main?.n && x.at < main.x.at && lead(x) < main.n && !/顺便|顺带|然后|还有|加上|[和跟与及再又、+]/.test(all.slice(x.at + x.w.length, main.x.at)));
+  return { evs: out.map((x, i) => ({ ...x, soft: i >= hard })).sort((x, y) => x.late - y.late || aside(x) - aside(y) || x.at - y.at).map(({ hit, w, late, soft }) => ({ hit, w, ...(late ? { faint: true as const } : {}), ...(soft ? { soft: true as const } : {}) })), idle };
 }
 /** 没有对上的那几句（search0 末尾） */
 export const VAGUE = /还没有单独的一条|没有找到|可能是下面这几件/;

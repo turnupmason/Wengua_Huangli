@@ -129,3 +129,15 @@ it('前后夹着别的话，不让旁边那半句抢走', () => {
   all.forEach(([w, id], i) => { for (const q of [PRE[i % PRE.length] + w, w + POST[i % POST.length]]) { const r = searchEvents(q, now); if (r.none || !r.hits.some((h) => h.id === id)) bad.push(q); } });
   expect(bad.length / all.length / 2, bad.join(' ')).toBeLessThan(0.02);
 }, 90000);
+/** 两件事说在一起，挨着「哪天」「想」的那件排头：「刚升职，三月哪天搬家」要的是搬家（第十轮盲测照结构改，原来一半排错） */
+it('前头说的是缘由，后头那件才是要挑日子的', () => {
+  const B: [string, string][] = [['搬家', 'banjia'], ['开张', 'kaiye'], ['领证', 'jiaqu'], ['理发', 'titou'], ['扫墓', 'saomu'], ['签合同', 'qiyue'], ['装修', 'zhuangxiu'], ['体检', 'qiuyi'], ['拜佛', 'qifu'], ['请客', 'yanke'], ['打井', 'chuanjing'], ['安床', 'anchuang'], ['拆墙', 'chaiwu'], ['订婚', 'dinghun']], bad: string[] = [];
+  for (const p of '跟同学合伙 刚升职 朋友结婚 房子装修完 考完试 刚做完手术 店面签了约 刚买了新房 驾照拿到了 女儿嫁人后 家里养鸡 官司打完'.split(' ')) for (const [w, id] of B) for (const f of ['哪天~好', '三月哪天~', '~哪天好', '想~']) for (const gap of ['，', ' ', '']) { const q = p + gap + f.replace('~', w), r = searchEvents(q, now); if (r.none || r.hits[0]?.id !== id) bad.push(`${q}→${r.hits[0]?.id}`); }
+  expect(bad).toEqual([]);
+  for (const q of ['剪头发顺便提车哪天好', '剪头发和提车哪天好']) expect(searchEvents(q, now).hits.slice(0, 2).map((h) => h.id), q).toEqual(['titou', 'qiyue']);
+}, 90000);
+/** 名字里带着「牛」「房」「车」、其实是别的东西的 */
+it('买牛肉不是买牛', () => {
+  const same = (q: string, no: string) => { const r = searchEvents(q, now); if (!r.none && r.hits[0]) expect(r.hits[0].id, q).not.toBe(no); };
+  for (const [no, qs] of Object.entries({ maoniu: '买牛肉 买羊绒大衣 买牛仔裤 买牛奶', maizhu: '买猪肉', maiqin: '买鸡蛋 买鸭脖', naquan: '买狗粮', namao: '买猫砂', maifang: '买地毯 换房东', banjia: '换房东', qiyue: '换手机壳 买车厘子', chaiwu: '拆快递 拆被子 拆石膏 拆牙线', zaizhong: '种牛痘', titou: '买假发', yangzi: '领养老金', xiuzao: '搭积木' })) for (const q of qs.split(' ')) same(q, no);
+});
