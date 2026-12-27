@@ -158,7 +158,7 @@ export default function XiaoliurenTool() {
     const r = cast(f);
     setRes(r);
     if (q && !calc.now!.uneasy(q) /* 口气像求助的不留原话 */) setAsks(writeAsks(addAsk(readAsks(), { q, date: form.date, time: form.time, gong: r.gong.name, at: phoneNow().date, head: answerOf(r.gong.name, f.as ? calc.now!.aim(q, by) : q).head })));
-  }, () => !!sosOf(form.q ?? '') || isUnsure(form.q) || !!bodyAsk(form.q ?? '') /* 求助的话不等，马上给电话 */);
+  }, () => ((q) => !!sosOf(q) || (!SPAY.test(q.replace(/\s+/g, '')) && !homeYet(q) && !!bodyAsk(q)))(form.q ?? '') /* 求助的话不等，马上给电话；用得着词库的（拿不准的）要等它下好，不然按了没反应 */);
   const replay = !friend;
   useReplay(() => { if (replay) run(); });
   const g = res?.gong;
