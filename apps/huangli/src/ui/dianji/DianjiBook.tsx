@@ -406,7 +406,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       {/* 搜的是书名、书里的名目、认得的平常词的不摆这一行；有字没认出来的、先问过的，带着号码 */}
       {q && !hold && (asked || !(ask || plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud />}
       {!hold && !asked && <JieFound q={ask ? raw : q} />}
-      {!sos && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && MISS.test(q)) || named.length > 0 || (pick && !none) || abroad || gzq) && (
+      {!sos && ((hints.length > 0 && !none && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && MISS.test(q)) || named.length > 0 || (pick && !none) || abroad || gzq) && (
         <p className="dj-hint">
           {told.map((n) => <span key={n.say}>{tidyBook(n.say)}{n.go.length > 0 && <span className="dj-goes">{n.go.map((g) => <a key={g.href} href={g.href}>{g.label}<span className="go" aria-hidden="true"> ›</span></a>)}</span>}</span>)}
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
@@ -417,7 +417,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && !none && <span>{told.length === 0 && tidyBook(oldName ? `老书里把「${core}」写作「${oldName}」。` : EVENT_PLAIN[pick.id as EventId] ? `「${core}」说的是${cutAfter(EVENT_PLAIN[pick.id as EventId], '。')[0].replace(/。$/, '')}。` : '')}{tidy(['要给', pick.label, '挑日子，到「选日子」看。'])}<br /><a href={`#/pick?e=${pick.id}`}>看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
           {gzq && <span>{!lib /* 上面那句已经写了是哪天 */ && tidy(['下一个', gzq, '日是', gzDay.slice(0, 4) === localDate().slice(0, 4) ? md(gzDay) : `${Number(gzDay.slice(0, 4))}年${md(gzDay)}`, '：'])}<a href={gzGo}>{lib ? `看下一个${gzq}日的黄历` : '看那天的黄历'}<span className="go" aria-hidden="true"> ›</span></a></span>}
-          {!(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
+          {!none && !(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
             return (
               <span key={h.word}>

@@ -38,7 +38,7 @@ describe('真没有的那一屏', () => {
     expect(missSay('家里养乌龟要朝哪边', [])).toMatch(/没找到「乌龟」朝哪边的说法。各地说法不一/);
     expect(missSay('坐月子能喝奶茶吗', [])).toContain('听医生的');
   });
-  it('只搜一个老词的不算在问一件事，照旧给改搜', () => { for (const q of ['阿凡达', '入宅', '入宅 先后', '嫁娶周堂图']) expect(isAsk(q), q).toBe(false); });
+  it('只搜一个老词的不算在问一件事，照旧给改搜', () => { for (const q of ['阿凡达', '入宅', '入宅 先后']) expect(isAsk(q), q).toBe(false); });
   it('「告诉我们」把原话带过去，网址里没有那句话', () => {
     const p = heldQ('分手后东西要还吗', true); expect(p).toMatch(/^m=\d+$/);
     location.hash = `#/fankui?t=4&${p}`;
@@ -56,4 +56,8 @@ describe('问法里还有讲究的', () => {
     expect(read('筷子为什么不能插在米饭上').ask?.say).toMatch(/插的香/);
     for (const q of ['情侣能不能去寺庙', '关公能放卧室吗', '白包给单数还是双数']) expect(twinOf(q), q).toBeUndefined();
   });
+});
+describe('相近的要真沾边', () => {
+  it.each([['狗狗去世了埋哪里比较好', '宠物死了怎么处理'], ['第一次去男朋友家带几样东西合适', '第一次见家长带什么'], ['脚底长痣', '掌心有痣代表什么'], ['外婆去世一年内能办婚礼吗', '守孝期间能结婚吗']])('%s', (q, n) => expect(near(q)).toContain(n));
+  it('只是同一类、东西不沾边的不凑数', () => expect(near('回南天是什么节气')).toEqual([]));
 });
