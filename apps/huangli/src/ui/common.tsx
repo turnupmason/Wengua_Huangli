@@ -328,7 +328,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
           {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}
-          {found.meet && <Suspense fallback={null}><MeetHours name={typeof found.meet === 'string' ? found.meet : q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
+          {found.meet && <Suspense fallback={null}><MeetHours q={q} name={typeof found.meet === 'string' ? found.meet : q.trim().length <= 6 ? q.trim() : '见面'} /></Suspense> /* 第十轮复测 p05-5 */}
           {!found.none && !found.tail && goes}
           {found.taishen && <Suspense fallback={null}><TaishenDays /></Suspense>}
           <p className="alm-hit">

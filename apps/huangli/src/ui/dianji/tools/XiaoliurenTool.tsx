@@ -40,13 +40,13 @@ const MILD: Record<string, string> = { 大安: '平稳，照常就好', 留连: 
 const FOUND: Record<string, string> = { 大安: '书上说丢的东西没走远，没写往哪边。', 赤口: '书上只说要赶紧去找，没写往哪边。', 空亡: '书上说一时找不到，也没写往哪边。' };
 
 /** 问「今天运气怎么样」的是随手看看。 */
-const LUCK = /运[气势程]|顺不顺|[今这]一?[天会].{0,4}(?:怎么样|怎样|如何|好不好|顺利)/;
+const LUCK = /运[气势程]|顺不顺|[今这]一?[天会].{0,4}(?:怎么样|怎样|如何|好不好|顺利)|随便[算看问掐]/;
 
 /** 大字和接着的一句：写了问什么的先答那件事，没写的说这一宫。 */
 function answerOf(gong: string, q: string): { head: string; say: string; kind: AskKind; plain?: boolean; topic?: string } {
   const r = READ[gong], kind = !q ? 'other' : calc.now!.everyday(q) ?? calc.now!.askKindOf(q);
   const a = q ? calc.now!.sayOf(gong, q, kind) : null;
-  if (a) return { ...a, say: kind === 'find' ? FOUND[gong] ?? '方向是书上写的，先从那边找起。' : a.say, kind };
+  if (a) return { ...a, say: kind === 'find' && !a.topic ? FOUND[gong] ?? '方向是书上写的，先从那边找起。' : a.say, kind };
   // 归不到哪一类的用这一宫的总断语，不硬套（第十一轮复走）。写了字却没认出来的，只说快慢顺逆，不说「有人来报喜」「好消息近在眼前」：认不出的话里可能有人在说难受（r28h-1）
   if (kind === 'other') return q && !LUCK.test(q) ? { head: MILD[gong], say: '没认出问的是哪类事，只说这一课本身。换成「要不要……」「能不能……」再问，答得更具体。', kind } : { head: r.head, say: r.say, kind };
   if (kind === 'day' || kind === 'which') return { head: MILD[gong], say: `${kind === 'day' ? '挑哪天，' : '选哪个、为什么，'}一课答不了，只说眼下顺不顺。`, kind };

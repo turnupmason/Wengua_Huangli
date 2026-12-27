@@ -1,6 +1,7 @@
 /** 搜「表白」「约会」这类（第十轮复测 p05-5）：直接给今天和最近的周末几点合适；时辰就是今日页那一套，按「我家」去掉冲自己的。
  * 第十一轮 p05-N5、r04-5：每一天点得开、加得进日历；加了的今日页也倒数（记在 keepDates，和做七同一处）。 */
 import { nowClock } from '../domain/almanacShared';
+import { askSpan, inSpan } from '../domain/askSpan';
 import { goodHours } from '../domain/goodHours';
 import { zhiRange } from '../domain/hourSay';
 import { fetchZiliao } from '../services/api';
@@ -17,24 +18,26 @@ import { keepDates, readKept } from '../services/picked';
 
 /** 见面多在上午 9 点到晚上 9 点 */
 const MEET = '巳午未申酉戌';
+const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 export function meetDays(today: string): string[] {
-  const at = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const at = (n: number) => shift(today, n);
   const near = [0, 1, 2, 3, 4, 5, 6, 7].map(at).filter((d, i) => !i || weekday(d) % 6 === 0).slice(0, 3);
   return [...new Set([...near, ...loveDays(today).filter(([d]) => d <= at(10)).map(([d]) => d)])].sort();
 }
-export default function MeetHours({ name }: { name: string }) {
+export default function MeetHours({ name, q = '' }: { name: string; /** 搜的那句：说了哪天的（「情人节求婚」）只列那几天 */ q?: string }) {
   const [jia] = useJia();
   const { day, h } = nowClock();
+  const said = q ? askSpan(q, day) : null, asked = said ? Array.from({ length: 60 }, (_, i) => shift(said.from, i)).filter((d) => inSpan(said, d)).slice(0, 7) : [];
   // 填了生日的，和首页「往后几天」约人挑哪天同一处取；没填的列今天和周末（N14-新2）
-  const birth = meBirth(jia);
+  const birth = asked.length ? null : meBirth(jia);
   const mine = useRemote(birth ? `meetday:${day}:${JSON.stringify(jia)}` : null, async () => (await meetOf(await forMeDays(birth!, day, 8, jia))).days.filter((d) => d > day) /* 全列：周日也合适却没写，以为不合适（r04-30-1） */).data;
-  const days = mine?.length ? [day, ...mine] : meetDays(day);
+  const days = asked.length ? asked : mine?.length ? [day, ...mine] : meetDays(day);
   const r = useRemote(`meet:${days.join()}`, async () => ({ days, zl: await Promise.all(days.map((d) => fetchZiliao(d))) }));
   if (!r.data || r.data.days.join() !== days.join()) return r.error ? null : <p className="alm-why-note">正在看这几天几点合适…</p>;
-  const names = new Map(loveDays(day)), fest = mine?.length ? [] : days.flatMap((d) => names.get(d) ?? []);
+  const names = new Map(loveDays(day)), fest = mine?.length || asked.length ? [] : days.flatMap((d) => names.get(d) ?? []);
   return (
     <div className="pick-meet">
-      <p>{tidy(mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : `只列今天和最近的周末${fest.length ? `，还有${fest.join('、')}` : ''}，别的日子在今日页翻到那天看。`)}</p>
+      <p>{tidy(asked.length ? `只列你说的${said!.say}${inSpan(said!, shift(asked[asked.length - 1], 1)) ? '，先看头七天' : ''}。` : mine?.length ? `只列今天，和往后七天里适合约人的日子${meetTa() ? `，按你和${meetTa()!.name}两个人算` : ''}。${days.some((d) => weekday(d) % 6 === 0) ? '' : '这个周末不算特别合适，照常见也行。'}` : `只列今天和最近的周末${fest.length ? `，还有${fest.join('、')}` : ''}，别的日子在今日页翻到那天看。`)}</p>
       {days.map((d, i) => {
         // 和首页、时辰盘同一处挑（goodHours.ts），只留上午 9 点以后的
         const x = hoursFor(r.data!.zl[i].hours, jia), g = goodHours(x.hours, new Set(x.off.map((o) => o.zhi)), d === day ? h : undefined);
