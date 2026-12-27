@@ -184,7 +184,7 @@ export const ASK_SAY: Record<string, Record<Exclude<AskKind, 'day' | 'which' | '
 /** 身体上的事一律不起课：细类认出是身上的（手术、复查、哪里疼），宠物病了的归兽医（'vet'）。绝育是约好的平常事，照常起课。 */
 const PETS = /猫|狗|兔子|仓鼠|鹦鹉|宠物/;
 /** 哪里肿、疼、红，问正常不正常、几天好。 */
-const ACHING = /(?:牙|齿|牙龈|头发|血压|血糖|眼睛?|耳朵|鼻子|嗓子|喉咙|脖子|肩|背|腰|胃|肚子|膝盖|[手脚腿]|脸|皮肤|伤口)[^。]{0,12}(?:肿|疼|痛|酸|麻|痒|红|破|高|低|掉|干|起)[^。]{0,12}(?:要不要紧|要紧|严重|正常|没事|几天能?好|什么时候好|怎么回事|是不是[^。]{0,8}(?:问题|毛病))/;
+const ACHING = /(?:落枕|孕吐|积液|结节|淤青|发炎|崴|扭伤|拉肚子|例假|痛经)[^。]{0,14}(?:[吗么嘛不]$|会不会|几天|要不要紧|怎么办)|(?:手指|牙|齿|牙龈|头发|血压|血糖|眼睛?|耳朵|鼻子|嗓子|喉咙|脖子|肩|背|腰|胃|肚子|膝盖|[手脚腿]|脸|皮肤|伤口)[^。]{0,12}(?:肿|疼|痛|青|酸|麻|痒|红|破|高|低|掉|干|起)[^。]{0,12}(?:要不要紧|要紧|严重|正常|没事|几天能?[好消]|会不会自己|什么时候好|怎么回事|是不是[^。]{0,8}(?:问题|毛病))/;
 export const bodyOf = (q: string): BodyAsk | 'vet' | null => {
   const b = bodyAsk(q) ?? (ACHING.test(mandarin(q)) && !PETS.test(q) && !helpKind(q) && !surely(q) && !leaning(q) && !uneasy(q) && !isDream(q) ? (/[爸妈爷奶姥婆公哥姐弟妹娃他她]|孩子|宝宝|老人/.test(toJian(q)) ? 'kin' : 'self') : null), t = b ? undefined : sayTopic(q, askKindOf(q));
   return b ?? (!t?.body || t.id === 'spay' || isDream(q) || /探病|看望/.test(q) || helpKind(q) || surely(q) || leaning(q) || uneasy(q) ? null : t.id === 'pet' || PETS.test(q) ? 'vet' : t.id === 'conceive' ? 'hope' : /[爸妈爷奶姥婆公哥姐弟妹娃他她]|孩子|宝宝|儿子|女儿|朋友|老人|家人/.test(toJian(q)) ? 'kin' : 'self');
@@ -195,16 +195,16 @@ export const thingOf = (q: string): string => {
   const cs = mandarin(q).replace(/[\s，。,.!！?？、；;:：~～…]+/g, '，').split('，').filter(Boolean);
   const ask = /要不要(?!紧)|该不该|应不应该|需不需要|用不用|值不值|能不能|可不可以|会不会|([\u4e00-\u9fff])不\1|好不好|行不行|[能会该肯]|[吗么嘛]$/;
   const i = cs.findIndex((x) => ask.test(x)), c0 = cs[i] ?? '';
-  let c = c0.replace(/^(?:我?想问一?下?|请问|到底|究竟|那|所以|你说)+/, '').replace(/(?:到底|究竟)/g, '').replace(/[吗呢啊呀么嘛吧]+$/, '').replace(/([能会肯得].*)不$/, '$1');
-  const bare = c.replace(/(?:好不好|行不行|可不可以|合不合适|行得通|可以|行|好)$/, '');
+  let c = c0.replace(/打[一二两三四五六七八九0-9.]+折/, '').replace(/^(?:我?想问一?下?|请问|到底|究竟|那(?![个笔件条份套台些张辆边])|所以|你说)+/, '').replace(/(?:到底|究竟)/g, '').replace(/[吗呢啊呀么嘛吧]+$/, '').replace(/([能会肯得].*)不$/, '$1');
+  const bare = c.replace(/(?:好不好|行不行|可不可以|合不合适|行得通|合适|可以|行|好)$/, '');
   if (bare !== c) c = bare.length > 1 ? bare : cs[i - 1] ?? '';
   const whether = /^(.*?)(?:要不要(?!紧)|该不该|应不应该|需不需要|用不用|值不值得?|适不适合|应该|该)(.+)$/.exec(c), twice = !whether && /^(.*?)([买卖办换签投搬报去接养租吃剪染退扔送说见来学])不\2(.*)$/.exec(c);
   if (whether || twice) {
     const [a, v] = whether ? [whether[1], whether[2]] : [(twice as RegExpExecArray)[1], (twice as RegExpExecArray)[2] + (twice as RegExpExecArray)[3]], on = (/了/.test(a) ? '' : a).replace(/^(?:今[天晚]|明[天晚]|后天|现在|这?周末|下周|我们?|这次)+/, '') || (!a && v.length === 1 ? (cs[i - 1] ?? '') : '');
-    c = !on ? v : v.length > 1 || /^[跟和把给对向从]|客户|对方|老板|那边|[他她]/.test(on) ? on + v : v + on;
+    c = !on ? v : v.length < 2 && on.length > 6 ? '' : v.length > 1 || /^[跟和把给对向从]|客户|对方|老板|那边|[他她]/.test(on) ? on + v : v + on;
   } else c = c.replace(SMALL, (_, keep) => keep ?? '');
-  c = c.replace(/打[一二两三四五六七八九0-9.]+折/, '').replace(/我/g, '你');
-  return c.length > 1 && c.length < 13 && !/怎么|为什么|什么|多少|[几哪谁]|还是|是不是|有没有|[a-z]/.test(c) ? c : '';
+  c = c.replace(/我/g, '你');
+  return c.length > 1 && !/[拿考到]$/.test(c) && c.length < 13 && !/怎么|为什么|什么|多少|[几哪谁]|还是|是不是|有没有|[a-z]/.test(c) ? c : '';
 };
 /** 接着的一句：这一宫在书上怎么说。写了问什么的一律用这份，「女性亲友带来好消息」只在随手看看时说（301 句新测：问老公外面有没有人也这样答，像讽刺）。 */
 export const GONG_SAY: Record<string, string> = {
