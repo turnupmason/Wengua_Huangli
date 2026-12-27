@@ -30,7 +30,7 @@ export const NEAR = `
 `.trim().split(/\s+/);
 
 type Src = Parameters<typeof bookAsk>[2];
-export const ASKS = /什么|啥|来历|由来|讲究|忌讳|说法|怎么|怎样|为何|吗|呢|能不能|可不可|要不要|会不会|是不是|好不好|哪|谁|几|多少|多久|可以|[?？]/;
+export const ASKS = /什么|啥|来历|由来|讲究|忌讳|说法|怎么|怎样|为何|吗|呢|能不能|可不可|要不要|会不会|是不是|好不好|哪|谁|几|多少|多久|可以|还是|[?？]/;
 /** 够长、又不是几个拆开的词；没有问字的（ASKS），页面还要有相近的才换那一屏 */
 export const isAsk = (raw: string) => { const s = raw.trim(); return s.length > 3 && (!/\s/.test(s) || (/[\u4e00-\u9fff]{4}/.test(s) && (ASKS.test(s) || s.length > 11))); }; // 隔着空格写的一整句（「铺床找谁 可以找单身的吗」）也是在问
 const same = (a: string, b: string) => SAME.some((g) => [a, b].every((w) => g.some((x) => (x.length > 1 ? w.includes(x) : w === x))));
@@ -73,6 +73,6 @@ function wordOf(s: string, w: string): string {
 /** 没找到的是哪样东西、哪一点，照用户自己的字说 */
 export function missSay(raw: string, half: Half): string {
   const s = toJian(raw), ws = [...new Set(things(s).map((w) => wordOf(s, w)))].filter((w) => !/^[一\d]/.test(w)).slice(0, 2), pt = POINT.map(([re]) => new RegExp(`(?:${re.source})[边里儿面天个]?`).exec(s)?.[0]).find(Boolean), kind = kindOf(s);
-  const what = ws.length > 1 ? `没找到把「${ws[0]}」和「${ws[1]}」放在一起说的` : ws[0] ? `没找到「${ws[0]}」${pt && !/^为|完/.test(pt) && !pt.includes(ws[0]) ? pt : '这一问'}的说法` : '没找到这一问的说法';
+  const what = ws.length > 1 ? `没找到把「${ws[0]}」和「${ws[1]}」放在一起说的` : ws[0] ? `没找到「${ws[0]}」${pt && !/^为|完|还是/.test(pt) && !pt.includes(ws[0]) ? pt : '这一问'}的说法` : '没找到这一问的说法';
   return `收进来的书里，${what}。${/孕|怀胎|月子|产后|医院|药/.test(s) || kind === '孕妇' ? '身体上的事听医生的，别的照家里长辈的来就行。' : /手机|微信|电脑|头像|壁纸|路由|奶茶|外卖|[a-z]{3}/i.test(s) ? '这是后来才有的东西，老辈人没传下什么说法，照自己喜欢的来就行。' : /纳音|干支|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]|[年月日时]柱|藏干|值日|星宿/.test(s) ? '' : half.length || kind ? '各地说法不一，照家里长辈的来就行。' : ''}`;
 }

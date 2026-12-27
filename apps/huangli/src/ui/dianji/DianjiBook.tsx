@@ -268,6 +268,8 @@ const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) ? null : surely
  * 搜的这句答不答得出、拿哪个词去书里找（盲测九乙）：整句的问话先由 bookAsk 直接答，答不了的照旧认词。
  * 求助的整句不走这里；心里不好的、像碰上危险的（unsureAway、maybeMeet），只有整句每个字都认得才直接答。
  */
+/** 一条相近的都没有时摆的（第三份盲测：没答上又没有能点的） */
+export const OFTEN = ['搬新家第一顿吃什么', '本命年能不能结婚', '参加完葬礼要洗澡吗'];
 const ZOO: Record<string, string> = { '🐭': '鼠', '🐀': '鼠', '🐮': '牛', '🐂': '牛', '🐯': '虎', '🐅': '虎', '🐰': '兔', '🐇': '兔', '🐲': '龙', '🐉': '龙', '🐍': '蛇', '🐴': '马', '🐎': '马', '🐑': '羊', '🐐': '羊', '🐵': '猴', '🐒': '猴', '🐔': '鸡', '🐓': '鸡', '🐶': '狗', '🐕': '狗', '🐷': '猪', '🐖': '猪' };
 export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): ReturnType<typeof read> {
   // 表情：生肖的换成字，别的去掉；整句只有表情的照原样
@@ -464,9 +466,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             {none && (
               <section className="dj-none">
                 <p>{tidyUser((/^(?:书上|古书里)没有/.test(pick?.note ?? '') ? `${pick!.note}。` : missSay(q, half)) + (jie ? `讲${jie}的原话在上面那一条里。` : ''))}</p>
-                {near.length > 0 && <h2>相近的，点了就有答案</h2>}
+                <h2>{near.length > 0 ? '相近的，点了就有答案' : '大家常看的，点了就有答案'}</h2>
                 <div className="go-rows">
-                  {near.map((a) => <a key={a} href={searchHref({ q: a })}>{a}<span className="go" aria-hidden="true"> ›</span></a>)}
+                  {(near.length > 0 ? near : OFTEN).map((a) => <a key={a} href={searchHref({ q: a })}>{a}<span className="go" aria-hidden="true"> ›</span></a>)}
                   {pick && (fits || /按「/.test(pick.note ?? '')) && <a href={`#/pick?e=${pick.id}`}>看哪几天适合{pick.label}<span className="go" aria-hidden="true"> ›</span></a>}
                   <a href={`#/fankui?t=4&${heldQ(raw, true)}`}>想知道这个，告诉我们<span className="go" aria-hidden="true"> ›</span></a>
                 </div>
