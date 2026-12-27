@@ -45,7 +45,7 @@ it('13 句和换的 65 种说法：一下就有对题的答案；有没有怀上
 });
 
 describe('先问那一屏', () => {
-  it('平常话没认出是哪类的照答，写原话、记下来', () => { const q = '主管今天开会看了我一眼', c = xl(q); expect(out(c)).toContain(`你问「${q}」`); expect(out(c)).toContain('起课时辰'); expect(localStorage.getItem('huangli.asks')).toContain(q); });
+  it('平常话没认出是哪类的：直说没认出，给几个最像的点，不记', () => { const q = '主管今天开会看了我一眼', c = xl(q); expect(out(c)).toContain(`你问「${q}」`); expect(out(c)).toContain('没认出问的是哪类事'); expect(c.querySelectorAll('[aria-label="最像哪一样"] button').length).toBeGreaterThan(2); expect(localStorage.getItem('huangli.asks') ?? '').not.toContain(q); });
   const Q = '把灯关了坐着';
   it('口气像的：号码在最上头，问是哪类事；点哪项都不是死路，原话不带、不记', () => {
     for (const t of [...readyFor('随便'), '有没有怀上', '身体、看病']) {

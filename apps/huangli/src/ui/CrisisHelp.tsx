@@ -72,20 +72,21 @@ export function PhoneLine({ lead = '急事', only = /^(?!火警)/ }: { lead?: st
 const SOFT: [HelpKind, string][] = [['life', '我很难受'], ['harm', '有人伤害我'], ['ill', '病了、伤了'], ['lost', '人走丢了'], ['scam', '被骗了钱'], ['trap', '着火、落水、被困住']];
 /**
  * 没认出问的是哪类事：顶上写他的原话，平常的几样在前（children），电话收成一行，求助收在后面。near：口气像求助的，那行号码提到最上头。
- * 这一屏没有吉凶。换了一句话要重新问，用的地方给 key。
+ * near 以外的，求助那排收起来。这一屏没有吉凶。换了一句话要重新问，用的地方给 key。
  */
 export function AskFirst({ q, near, ask = '想看哪一样？', children }: { q: string; near?: boolean; ask?: string; children?: ReactNode }) {
   const [is, setIs] = useState<HelpKind | null>(null);
   if (is) return <div ref={toTop} style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={is} lead={is === 'harm' ? '被人碰了身子的，先别洗澡，72 小时内去医院检查。' : ''} head={is === 'life' ? '别一个人扛着。' : undefined} /></div>;
+  const soft = <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>
+    {SOFT.map(([k, l]) => <button key={k} type="button" style={{ ...btn(false, true), flex: '1 1 max(28%, 5.5em)', padding: '4px 6px', borderColor: 'var(--rule-2)', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.4 var(--sn)' }} onClick={() => setIs(k)}><span>{whole(l)}</span></button>)}
+  </p>;
   return (
     <div role="status" style={{ display: 'grid', gap: 10, margin: '12px 0' }}>
       {near && <PhoneLine lead={REAL} only={/./} />}
       <p style={{ margin: 0 }}><b>{tidyUser(`你问「${q}」。`)}{tidy(ask)}</b></p>
       {children}
       {!near && <PhoneLine only={/./} />}
-      <p style={{ display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>
-        {SOFT.map(([k, l]) => <button key={k} type="button" style={{ ...btn(false, true), flex: '1 1 max(28%, 5.5em)', padding: '4px 6px', borderColor: 'var(--rule-2)', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.4 var(--sn)' }} onClick={() => setIs(k)}><span>{whole(l)}</span></button>)}
-      </p>
+      {near ? soft : <details><summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: 'var(--mo-2)', font: '400 var(--fs-sm)/1.6 var(--sn)', textDecoration: 'underline', textUnderlineOffset: 4, cursor: 'pointer' }}>心里难受，或有人出事</summary>{soft}</details>}
     </div>
   );
 }

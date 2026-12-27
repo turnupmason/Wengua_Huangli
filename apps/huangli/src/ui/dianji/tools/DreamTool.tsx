@@ -27,7 +27,7 @@ import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { CrisisHelp, HelpLine, Other, PhoneLine, REAL, Spent } from '../../CrisisHelp';
 import { askFrame, wholeDream } from '../../../domain/frame';
-import { dreamHalf, halfAwake, nearDream, softDream, wakeKind } from '../../../domain/askKind';
+import { dreamHalf, halfAwake, nearDream, onlyDream, softDream, wakeKind } from '../../../domain/askKind';
 import { uneasy } from '../../../domain/askKind';
 import { qOf } from '../../../domain/held';
 import { land } from '../../stay';
@@ -283,7 +283,7 @@ export function DreamTool() {
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
   const dark0 = ran && !english && !quiet ? darkDream(ran) : null, dark = dark0 === 'life' && gone ? null /* 过世的亲人叫跟着走，另有一段说法 */ : dark0;
   /** 像险情的，电话在标题上面。 */
-  const phoneUp = !!ran && !quiet && asked !== ran && !near && look !== 'friend' && (!!dark || risky || halfAwake(ran) || (!known && !softDream(ran)));
+  const phoneUp = !!ran && !quiet && asked !== ran && !near && look !== 'friend' && (!!dark || risky || halfAwake(ran) || (!known && !softDream(ran) && !onlyDream(ran)));
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };

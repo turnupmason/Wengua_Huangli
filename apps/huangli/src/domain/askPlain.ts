@@ -5,3 +5,6 @@ const SUED = /^我?被(?:人|公司|单位|邻居|房东|客户|前同事|同事
 const say = (q: string) => toJian(q).replace(/[\s？?！!。]/g, '');
 export const payoff = (q: string): boolean => PAYOFF.test(say(q));
 export const plainOne = (q: string): boolean => payoff(q) || SUED.test(say(q));
+/** 问的是小六壬自己（准不准、怎么算）：说方法，不起课。 */
+const HOW = /准不准|准[吗么嘛]|准不$|灵不灵|灵[吗么]|可信|能信|靠谱|怎么[算掐数用]|几成|几分准|按什么|算出来|来历|原理|是什么|什么意思/;
+export const howAsk = (q: string): boolean => { const t = say(q); return t.length < 21 && /小?六壬|掐指|掐算|掐一课/.test(t) && HOW.test(t); };
