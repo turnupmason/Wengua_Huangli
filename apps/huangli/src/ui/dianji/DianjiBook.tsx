@@ -5,7 +5,7 @@ import { TOOLS } from './toolList';
 import { tidyUserWords, tidy, tidyBook, tidyUser, squeeze, withGo } from '../tidy';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { commonAsk } from '../../domain/commonAsk';
-import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess,  bookIdOf, inSection, isTrialDoc, ORIGINAL_BOOKS,  whiteOnly,    searchHints, searchNotes, suggestLead, type DianjiBook,  type DianjiSearch } from '../../domain/dianji';
+import { FIELDS, HEALTH_LINE, SEARCH_PAGE, SEARCH_HINTS, COMMON_TERMS, DREAM_TERMS, dianjiAccess,  bookIdOf, inSection, isTrialDoc, ORIGINAL_BOOKS,  WHITE_ONLY,    searchHints, searchNotes, suggestLead, type DianjiBook,  type DianjiSearch } from '../../domain/dianji';
 import { CALENDAR_ONLY } from '../../domain/flags';
 import { looksMember } from '../../services/entitlement';
 import { deviceTimeZone } from '../../services/deviceZone';
@@ -14,11 +14,11 @@ import { LockLine, useRemote } from '../shell';
 import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highlight } from './Markdown';
 import { searchEvents, sure } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
-import { libAnswer } from '../../domain/searchTerms';
+import { askedWord, libAnswer } from '../../domain/searchTerms';
 import { EVENT_PLAIN } from '../../domain/eventPlain';
-import type { EventId } from '../../domain/almanacShared';
+import { EVENT_LIST, type EventId } from '../../domain/almanacShared';
 import { cutAfter } from '../../domain/cutAfter';
-import { toJian } from '../../domain/fanti';
+import { currentLang, toJian } from '../../domain/fanti';
 import { dayGz } from '../../domain/ganzhi';
 import { md } from '../../domain/wojia';
 import { cool, term } from '../../domain/askKind';
@@ -155,7 +155,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
           <small>{tidy(fieldOf(b.field)?.label)}</small>
         </H1>
         {/* p26-1：有没有原文，头一眼就说 */}
-        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? whiteOnly(b))}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}{fieldOf(b.field)?.health && !b.about.includes(HEALTH_LINE) && <span className="alm-nw">{HEALTH_LINE}。</span>}</p>
+        <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? WHITE_ONLY)}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}{fieldOf(b.field)?.health && !b.about.includes(HEALTH_LINE) && <span className="alm-nw">{HEALTH_LINE}。</span>}</p>
       </header>
       <section className="pro-card dj-summary">
         <h2>这本书</h2>
@@ -171,7 +171,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
         {b.field === 'zeri' && <p className="dj-lead">{/* 通读 A166：只说要紧的两句 */}{tidy(`书里的吉日多用干支写，今天是${dayGz(localDate())}日；表里带框、带虚线的干支点得开，能看下一次轮到这个干支那天的黄历。`)}</p>}
         {(tool || ZUOSHAN_BOOKS.includes(b.id)) && (
           <p className="dj-related">
-            {tool && <a href={`#/tuisuan/${tool.id}`}>{tool.label}</a>}
+            {tool && <a href={`#/tuisuan/${tool.id}`}>{withGo(`去推算：${tool.label}`)}</a>}
             {ZUOSHAN_BOOKS.includes(b.id) && <a href="#/pro">坐山资料（日课单 › 建房安葬日课）</a>}
           </p>
         )}
@@ -261,7 +261,9 @@ function lastSearch(): { h: string; y: number; hit?: string; top?: number } | nu
 
 const SENDS = '点了才会拿这几个字去书里找。';
 export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
-  const q = qOf(p);
+  const raw = qOf(p);
+  // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的、心里不好的整句照旧先问（下面都看原话 raw）
+  const q = useMemo(() => (raw && !helpInBook(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw, [raw]);
   const o = Math.max(0, Number(p.get('o')) || 0);
   const fb = p.get('b') ?? '';
   const ff = p.get('f') ?? '';
@@ -271,14 +273,14 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const key = `${q}|${o}|${fb}|${ff}`;
   // 求助的、认不出又很重的整句：没说「我在查书」以前不发到服务器（mang3）
   const [book, setBook] = useState(''); // 答过「我在查书」的那句
-  const sos = q && book !== q ? helpInBook(q) : null, core = q.replace(/[《》\s]/g, '');
+  const sos = q && book !== raw ? helpInBook(raw) : null, core = q.replace(/[《》\s]/g, '');
   const all0 = (ctx.index?.fields ?? []).flatMap((f) => f.books), byName = all0.filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   const alias = byName.length ? '' : bookIdOf(core), named = alias ? all0.filter((b) => b.id === alias) : byName; // 俗称、简称（董公选日）也找得到
   /** 常见的词先一句白话、给个去处，下面才是原文（常问的话六丙，低·典籍）。 */
   const lib = useMemo(() => (q ? libAnswer(toJian(core)) : null), [q]); // eslint-disable-line react-hooks/exhaustive-deps
   // 直接去搜的只有书名、书里的名目、写到梦的，和选日子套得上句式的（同一个 sure，mang5b）；别的先问，没答以前不发出去（mang3）
-  const known = /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q), asked = book === q && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
-  const hold = !!sos || (!asked && q !== '' && (!known || (q.length > 3 && (unsureAway(q) || maybeMeet(q)))));
+  const known = /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q), asked = book === raw && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
+  const hold = !!sos || (!asked && q !== '' && (!known || (raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))));
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
@@ -324,7 +326,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const terms = q.split(/\s+/).filter(Boolean);
   const dreamy = /梦/.test(q) || ff === 'minsu'; // 选日子里搜梦的，带着「民俗」过来，词里不一定有「梦」字
   const dreamBits = dreamy && q.replace(/^.*梦[见到]?了?/, '').length <= 6 ? ready?.suggest ?? [] : []; // 整句话的不拆（「他和别人在一起」拆出「一起」）
-  const marks = [...new Set([...(ready?.forms ?? []), ...terms])];
+  const marks = [...new Set([...(ready?.forms ?? []), ...terms, ...terms.map(toJian)])];
+  /** 小节名、表名是找路用的，跟着界面用简体；书里的句子照原字 */
+  const inJian = (s: string) => (currentLang() === 'jian' ? toJian(s) : s);
   // 同一篇里连着几处文字完全一样（如协纪卷十一几页都有「开市」小标题）：只列第一处，注明还有几处（第二轮试用 u4）
   // 同一张表连着命中几行（日表整行都是神煞名）：收成一行摘要「这张表里有 N 行」，点进去看第一行（第三轮 y1、n1、u4）
   const groups = new Map<string, (DianjiSearch['hits'][number] & { more: number; rows: number })[]>();
@@ -344,7 +348,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const hints = searchHints(q);
   // 外行问的（闰月、冲属相、寡年），和选日子答同一句；书名说它是部什么书
   const own = searchNotes(q), told: { say: string; go: { href: string; label: string }[] }[] = hold || asked ? [] /* 求助的话：不叫人挑日子、不指去解梦 */
-    : own.length ? own.map((say) => ({ say, go: [] })) : lib ? [lib] : ((c) => (c ? [{ say: c.say, go: c.go ? [c.go] : [] }] : []))(commonAsk(q, new Date(), true));
+    : own.length ? own.map((say) => ({ say, go: [] })) : lib ? [gzOf(q) ? { ...lib, go: lib.go.filter((g) => g.href !== '#/today') } /* 干支：下面给的是那一天，不指去今天 */ : lib] : ((c) => (c ? [{ say: c.say, go: c.go ? [c.go] : [] }] : []))(commonAsk(q, new Date(), true));
   if (!told.length && !hold && !asked && named.length === 1) told.push({ say: `${named[0].title}：${cutAfter(named[0].about, '。')[0]}`, go: [] });
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
   const pick = ff === 'minsu' || abroad || hold || asked ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
@@ -353,6 +357,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const oldName = alsoOf(core)[0] ?? (/^(?:开业|搬家|搬屋|结婚|订婚|出门|下葬|出殡|入殓|考试)$/.test(core) ? SEARCH_HINTS[core][0] : '');
   const gzq = gzOf(q);
   const gzDay = gzq ? nextGzDay(gzq) : '';
+  const gzGo = `#/today?d=${gzDay}&gz=${encodeURIComponent(`下一个${gzq}日`)}`;
   const go = (x: { f?: string; b?: string }) => (location.hash = searchHref({ q, f: ff, b: fb, ...x }));
   const all = ready?.books.reduce((n, b) => n + b.n, 0) ?? 0;
   const fieldN = (id: string) => ready?.books.filter((b) => b.field === id).reduce((n, b) => n + b.n, 0) ?? 0;
@@ -372,11 +377,12 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       <Crumbs />
       <header className="dj-head">
         <H1 name="检索典籍">检索</H1>
-        <SearchBox initial={q} />
+        <SearchBox initial={raw} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(q)} /> : hold && <AskFirst key={q} q={cool(q) ? q.trim() : undefined}><Other onClick={() => setBook(q)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
-      <HelpLine loud={!hold && asked /* 先问过、答了「接着找」的，电话还留一行 */} />
+      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <AskFirst key={raw} q={cool(raw) ? raw.trim() : undefined}><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
+      {/* 搜的是书名、书里的名目、平常词（cool，和选日子、解梦同一把尺）的不摆这一行；认不准的、先问过的照旧 */}
+      {q && (hold || asked || !(lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || cool(q))) && <HelpLine loud={!hold && asked /* 先问过、答了「接着找」的，电话还留一行 */} />}
       {!hold && !asked && <JieFound q={q} />}
       {!hold && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
@@ -388,7 +394,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
           {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && <span>{told.length === 0 && tidyBook(oldName ? `老书里把「${core}」写作「${oldName}」。` : EVENT_PLAIN[pick.id as EventId] ? `「${core}」说的是${cutAfter(EVENT_PLAIN[pick.id as EventId], '。')[0].replace(/。$/, '')}。` : '')}{tidy(['要给', pick.label, '挑日子，到「选日子」看。'])}<br /><a href={`#/pick?e=${pick.id}`}>看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
-          {gzq && <span>{tidy(['下一个', gzq, '日是', gzDay.slice(0, 4) === localDate().slice(0, 4) ? md(gzDay) : `${Number(gzDay.slice(0, 4))}年${md(gzDay)}`, '：'])}<a href={`#/today?d=${gzDay}&gz=${encodeURIComponent(`下一个${gzq}日`)}`}>看那天的黄历<span className="go" aria-hidden="true"> ›</span></a></span>}
+          {gzq && <span>{!lib /* 上面那句已经写了是哪天 */ && tidy(['下一个', gzq, '日是', gzDay.slice(0, 4) === localDate().slice(0, 4) ? md(gzDay) : `${Number(gzDay.slice(0, 4))}年${md(gzDay)}`, '：'])}<a href={gzGo}>{lib ? `看下一个${gzq}日的黄历` : '看那天的黄历'}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {!(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);
             return (
@@ -478,11 +484,11 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                         {h.path !== hits[k - 1]?.path && <p className="dj-hit-doc">{tidy(h.title)}</p>}
                         <a href={docHref(b?.id ?? '', h.path, `&l=${h.line}&h=${encodeURIComponent(marks.join(' '))}`)} onClick={e => savePos(e.currentTarget)}>
                           {/* 同一小节连着几处只写一次小节名；命中的就是小节名本身也不重复写 */}
-                          {h.heading && !(h.heading === hits[k - 1]?.heading && h.path === hits[k - 1]?.path) && h.heading !== h.text && <small>{tidyBook(headShow(h.heading))}</small>}
+                          {h.heading && !(h.heading === hits[k - 1]?.heading && h.path === hits[k - 1]?.path) && h.heading !== h.text && <small>{tidyBook(headShow(inJian(h.heading)))}</small>}
                           {h.rows > 1 ? (
                             <span className="dj-hit-table">{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}</span>
                           ) : (
-                            <span>{highlight(tidyBook(h.text), marks)}</span>
+                            <span>{highlight(tidyBook(h.text === h.heading ? inJian(h.text) : h.text), marks)}</span>
                           )}
                           {h.more > 0 && <small>{tidy(["同样的字句接着还有 ", h.more, " 处"])}</small>}
                         </a>

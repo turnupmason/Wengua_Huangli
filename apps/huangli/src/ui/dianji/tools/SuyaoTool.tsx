@@ -74,11 +74,11 @@ const PLAIN_ID: [RegExp, EventId[]][] = [
 ];
 const PLAIN_EV = [...new Set(PLAIN_ID.flatMap(([, ids]) => ids))];
 type TierAt = (id: EventId) => string | undefined;
-export function settle(pos: string, tier: TierAt): { yi: string; bu: string } {
+export function settle(pos: string, tier: TierAt, kid = false): { yi: string; bu: string } {
   /** 黄历里这件事是不是这样的等级；选日子里没有的事给 undefined。 */
   const has = (x: string, re: RegExp) => PLAIN_ID.find(([r]) => r.test(x))?.[1].some((id) => re.test(tier(id) ?? ''));
   const p = POS[pos];
-  const keep = (t: string, ok: (x: string) => boolean, none: string) => (/^(没有|照常)/.test(t) ? t : t.split('、').filter(ok).join('、') || none);
+  const keep = (t: string, ok: (x: string) => boolean, none: string) => (/^(没有|照常)/.test(t) ? t : t.split('、').filter((x) => ok(x) && !(kid && x === '谈婚事') /* 孩子的不提婚事 */).join('、') || none);
   return { yi: keep(p.yi, (x) => has(x, /吉/) !== false, '照常过日子'), bu: keep(p.bu, (x) => has(x, /吉|平/) !== true, '没有特别要避的') };
 }
 /** 十三岁以下的孩子：谈生意、谈婚事、搬家这些大人的事不列（iPhone 实拍 App-22）。 */
@@ -198,8 +198,8 @@ export default function SuyaoTool() {
         {res && ran && (() => {
           const d = res.day;
           const tierOf = (k: number): TierAt => (id) => (k === 0 ? leaf?.tiers?.[id] : undefined) ?? weekTiers.tierOn(id, k)?.tier;
-          const kid = Number(now.date.slice(0, 4)) - Number(ran.a.slice(0, 4)) < 13;
-          const settled = (pos: string, k: number) => ((s) => (kid ? forKid(s) : s))(settle(pos, tierOf(k)));
+          const age = Number(now.date.slice(0, 4)) - Number(ran.a.slice(0, 4)), kid = age < 13;
+          const settled = (pos: string, k: number) => ((s) => (kid ? forKid(s) : s))(settle(pos, tierOf(k), age < 18));
           const p = settled(d.pos.name, 0);
           const xing = `${kid ? '长大以后' : ''}${calc.now!.XING[res.a.xiu]}`, tip = kid ? '' : calc.now!.XING_TIP[res.a.xiu] ?? ''; // 「有产业、爱到处走」说的是大人
           const todaySay = daySay(d.pos.name, (id) => (!kid || id === 'ruxue' || id === 'yanke') && /吉/.test(tierOf(0)(id) ?? ''));

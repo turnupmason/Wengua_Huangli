@@ -102,7 +102,7 @@
 .dj-result .dj-list > li { margin: 4px 0; }
 /* 房子平面九宫格（answer.tsx PlanGrid） */
 .dj-plan9 { margin: 0; }
-.app .dj-result .add-cal > button { border-color: var(--zhu); background: var(--card); color: var(--zhu); } /* 每页的主按钮只有表单上那一颗 */
+.app .dj-result .add-cal > button { border-color: var(--rule-2); background: var(--card); color: var(--mo); } /* 每页的主按钮只有表单上那一颗 */
 .app .dj-more2-body > p + :is(.dj-plan9, .dj-cards) { margin-top: 12px; }
 .app .dj-result > .alm-place-pick { margin: 0; }
 .app .dj-ask .alm-jia-eight { max-width: none; } /* 和上下的正文、按钮右边齐 */
@@ -208,8 +208,8 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 /* 说明卡层级倒了：折叠标题比下面的小标题还小——标题用正文大小，小标题降一级 */
 .dj-tintro-more > summary { font-size: var(--fs-md); }
 .app .dj-tintro h2.dj-tintro-h { font: 600 var(--fs-md)/1.4 var(--sn); } /* f30：收起的「怎么用」里的小标题是组标签这一档（15 黑 600），原来 14 宋不在规矩里 */
-/* 结论卡左边色条：用底色画，两头跟着圆角裁，不弯成月牙；不分好坏的结果没有这一条 */
-.dj-ans { position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); background: linear-gradient(var(--ans-bar, transparent), var(--ans-bar, transparent)) 0 0 / 4px 100% no-repeat border-box var(--card); }
+/* 结论卡左边色条：用底色画，两头跟着圆角裁，不弯成月牙；不分好坏的结果用中性灰，做七排期（办丧事）不带 */
+.dj-ans { --ans-bar: color-mix(in srgb, var(--mo-3) 45%, transparent); position: relative; border-inline-start-width: 1px; border-inline-start-color: var(--rule-2); background: linear-gradient(var(--ans-bar), var(--ans-bar)) 0 0 / 4px 100% no-repeat border-box var(--card); }
 .dj-ans.is-ping { --ans-bar: var(--jin); }
 .dj-ans.is-ji { border-inline-start-color: var(--rule-2); --ans-bar: var(--ji); }
 .dj-ans.is-xiong { border-inline-start-color: var(--rule-2); --ans-bar: var(--xiong); }

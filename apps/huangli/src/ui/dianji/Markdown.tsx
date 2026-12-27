@@ -560,8 +560,10 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
   const dayCols = gz ? head.map((_, j) => j).filter((j) => rows.some((r) => (r[j] ?? '').length > 7 && GZ_CELL.test(r[j]))) : [];
   const monthly = !!gz && isMonthGzTable(rows);
   const days = gz && head.join('|') === '用事|吉日|宜|忌';
+  // 一栏里多半的日子后面带着话（「甲子（善财童子）」）点不了的，只有干支的那一两格也不画线，免得同一栏有的能点有的不能（App 实拍 48）
+  const gzOff = new Set(gz ? head.map((_, j) => j).filter((j) => { const has = rows.filter((r) => /[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/.test(r[j] ?? '')); return has.filter((r) => GZ_CELL.test(r[j])).length * 2 < has.length; }) : []);
   const cell = (c: string, n: number, row: string[]) => {
-    const dates = gz && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
+    const dates = gz && !gzOff.has(n) && GZ_CELL.test(c) ? gzCell(c, il, monthly ? row[0] : undefined) : null;
     // 不排成小格的也包一层（dj-gz-run）：能点的范围靠这一层分上下（dianjiPages.css「表格里的干支日」）
     if (/^\d{3,4}(、\d{3,4})+$/.test(c)) return c.match(/\d+、?/g)!.map((x) => <span key={x} className="nobr">{x}</span>); // 年份连着顿号，折行时顿号不单独占一行
     // 吉日栏里夹着话的（「天聋日：甲子、丙寅……；地哑日：……」）：一段一行，是干支的照样排成小格（2026-12-25 视觉总监 76）
@@ -587,7 +589,7 @@ function Table({ head, rows, il, show, line, cut, onAll, gz, readRow, tail }: { 
         <select aria-label="选择表格行" value={row} onChange={e => setRow(Number(e.target.value))}>
           {rows.map((r, j) => <option key={j} value={j}>第 {j + 1} 行：{r[0]}</option>)}
         </select>
-        <dl>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
+        <dl className={rows[row].every((c) => [...c].length <= 8) ? 'is-even' /* 都是短字：两栏对半分，不挤在左边（大屏 20） */ : undefined}>{rows[row].map((c, j) => <Fragment key={j}><dt>{show(il(head[j] || `第 ${j + 1} 列`))}</dt><dd>{cell(c, j, rows[row])}</dd></Fragment>)}</dl>
       </div>}
       {/* 逐行读着，原表收起，不把同一张表列两遍（2026-12-25 视觉总监 77） */}
       <div ref={ref} hidden={wide && row !== null} tabIndex={wide ? 0 : undefined} className={`dj-table${days ? ' is-day-list' : ''}${compact ? ' is-compact' : ''}${shortFirst ? ' is-short1' : ''}${tight ? ' is-tight' : ''}${more ? ' is-more' : ''}${wide ? ' is-wide' : ''}`}>
@@ -652,6 +654,8 @@ export const JIAN_KEY = 'huangli.dj.jian';
 
 interface Head { i: number; level: number; text: string; line: number }
 
+/** 阅读条上的节名：「某某：甲、乙、丙」太长的只写冒号前头，全名在目录里。 */
+export const barName = (s: string) => { const t = headShow(s), i = t.indexOf('：'); return t.length > 14 && i > 1 ? t.slice(0, i) : t; };
 /** 正文和目录分别滚动。用源码行号定位，折叠、改字号或换设备宽度不会改变段落顺序。 */
 function Toc({ heads, jump, root, shown, path, length, back, from }: {
   heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>;
@@ -661,8 +665,8 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
   const [filter, setFilter] = useState('');
   const [cur, setCur] = useState<Head>();
   const [part, setPercent] = useState(0);
-  const [end, setEnd] = useState(false); // 正文末尾露出来了：写 100%。记下来「接着读」的仍是真读到的那一行
-  const percent = end ? 100 : part;
+  const [end, setEnd] = useState<Head | boolean>(false); // 正文末尾露出来了：写 100%，节名写最后那一节。记下来「接着读」的仍是真读到的那一行
+  const percent = end ? 100 : part, now = typeof end === 'object' ? end : cur;
   const btn = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
@@ -716,7 +720,8 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
         const row = Array.from(rows).find(r => r.getBoundingClientRect().bottom > top) ?? rows[rows.length - 1];
         if (row) line = Number(row.dataset.row);
       }
-      setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight && !doc.querySelector('details.dj-sec:not([open])')); // 还有没展开的节，不算读完
+      const tail = Number(els[els.length - 1].dataset.line);
+      setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight && (heads.filter((h) => h.line <= tail).pop() ?? true));
       if (line === last && x === lastX && readRow === lastRow && readCol === lastCol) return;
       lastCol = readCol;
       lastRow = readRow;
@@ -755,7 +760,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
     const box = open ? sheet.current : side.current;
     const el = box?.querySelector<HTMLElement>('[aria-current]');
     if (box && el && box.scrollHeight > box.clientHeight) box.scrollTop = el.offsetTop - box.clientHeight / 2;
-  }, [cur, open]);
+  }, [now, open]);
   useEffect(() => {
     if (!open) return;
     close.current?.focus({ preventScroll: true });
@@ -785,7 +790,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
     <ol>
       {matches.map((h) => (
         <li key={h.i} className={h.level > 2 ? 'is-sub' : undefined}>
-          <button type="button" aria-current={h === cur ? 'location' : undefined} onClick={() => { setOpen(false); setFilter(''); jump(h.i); }}>{tidy(headShow(h.text))}</button>
+          <button type="button" aria-current={h === now ? 'location' : undefined} onClick={() => { setOpen(false); setFilter(''); jump(h.i); }}>{tidy(headShow(h.text))}</button>
         </li>
       ))}
     </ol>
@@ -797,7 +802,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
         {back && <a href={back} aria-label="回到检索结果">‹ 结果</a>}
         {!back && from && <a href={from.href} aria-label={`回${from.label}`} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ {from.label}</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
-        <span title={cur && headShow(cur.text)}>{cur ? squeeze(headShow(cur.text)) : '开头'}</span>
+        <span title={now && headShow(now.text)}>{now ? squeeze(barName(now.text)) : '开头'}</span>
         <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>
         <button type="button" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>↑</button>
       </nav>

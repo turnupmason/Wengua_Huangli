@@ -28,3 +28,8 @@ it.each([
   expect(p.hrefs).toContain(href);
   expect(p.text).not.toMatch(/没找到|整容|犯太、|先问一声/);
 });
+it('搬家、甲子、入宅这类平常词不问「心里撑不住」；干支只说一遍是哪天', async () => {
+  for (const q of ['搬家', '入宅', '甲子', '阿凡达']) { const p = await page(q).catch(() => null) ?? { text: document.body.textContent ?? '', hrefs: [] as (string | null)[] }; expect(p.text, q).not.toMatch(/心里撑不住|找人帮忙/); cleanup(); }
+  const p = await page('甲子');
+  expect(p.text.match(/下一个(?:甲子日)?是/g)).toHaveLength(1); expect(p.hrefs).not.toContain('#/today'); expect(p.hrefs.some((h) => /^#\/today\?d=/.test(h ?? ''))).toBe(true);
+});

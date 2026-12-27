@@ -149,7 +149,7 @@ function Home({ ctx }: { ctx: Ctx }) {
               {/* 和「我的」「提醒」同一种行（feel.css .go-rows）：说明贴着自己那本书名，两本之间隔一条细线，整行都能点。原来书名到说明、说明到下一本一样远，分不出哪句说哪本 */}
               <div className="go-rows">
                 {g.picks.map((p) => (
-                    <a key={p.href} href={p.href}><span>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{tidyUser(/》$/.test(p.title) ? `${p.title.slice(0, -1)}\u2060·${headShow(p.section)}》` : `${p.title}\u2060·${headShow(p.section)}`) /* 不断行连接符：间隔号不落到下一行行首，复制时去掉（main.tsx） */ /* 篇名里的「（」折到行首时顶到左边线 */}</span><small>{tidy(p.why)}</small><span className="go" aria-hidden="true">›</span></a>
+                    <a key={p.href} href={p.href}><span>{/* 走查 2026-12-20：书名篇名照通行写法放进一对书名号里（《玉匣记·十五、婚嫁》），不写成「《玉匣记》·十五、婚嫁」 */}{tidyUser(((sec) => (/》$/.test(p.title) ? `${p.title.slice(0, -1)}\u2060·${sec}》` : `${p.title}\u2060·${sec}`))(headShow(p.section).replace(/（[^（）]*）$/, '') /* 篇名后面的括注（「三合系月神与……」）新手看不懂，下面那句说明讲的是什么 */)) /* 不断行连接符：间隔号不落到下一行行首，复制时去掉（main.tsx） */ /* 篇名里的「（」折到行首时顶到左边线 */}</span><small>{tidy(p.why)}</small><span className="go" aria-hidden="true">›</span></a>
                 ))}
               </div>
             </div>
@@ -159,9 +159,11 @@ function Home({ ctx }: { ctx: Ctx }) {
       {idx && (
         <div className="dj-head">
           <p className="dj-note">{tidy(only ? `有原文的 ${fields.reduce((n, f) => n + f.books.length, 0)} 部。` : bookCount(idx))}</p>
-          <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>
         </div>
       )}
+      {/* 「只看有原文的」和门类排一行：放不下（超大字）才各占一行（大屏 23） */}
+      <div className="dj-narrow">
+      {idx && <button type="button" className="dj-only" aria-pressed={only} onClick={() => (setOnly(!only), keepOpened('orig', !only))}>只看有原文的</button>}
       {fields.length > 1 && (
         <nav className="dj-jump" aria-label="门类">
           {[...common, ...deep].map((f) => (
@@ -180,6 +182,7 @@ function Home({ ctx }: { ctx: Ctx }) {
           ))}
         </nav>
       )}
+      </div>
       {common.map(field)}
       {deep.length > 0 && (
         <details className="pro-card dj-deep" open={deepOpen} onToggle={(e) => (setDeepOpen(e.currentTarget.open), keepOpened('deep', e.currentTarget.open))}>

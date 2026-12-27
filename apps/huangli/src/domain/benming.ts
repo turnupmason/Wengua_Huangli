@@ -58,7 +58,7 @@ export const LIFE: Record<string, [Life, Life]> = {
   金星: [{ 整年: '多些耐心', 工作: '有贵人，也防小人' }, { 整年: '多些耐心', 工作: '有贵人，也防小人' }],
 };
 /** 刻本 PDF044「婚姻嫁娶恐有肚腹之災」：只对办婚事的人说，放在「想结婚的」那行，不当「感情」的答案（r24h-6）。贴着原文说「肚腹」，不收窄成肠胃（D-0047）。 */
-export const WED_NOTE: Record<string, string> = { 金星: '书上说这年办婚事的，要留心肚腹上的毛病' };
+export const WED_NOTE: Record<string, string> = { 金星: '书上说这年有贵人、添人口，办婚事的顺带留心肚腹' };
 export const lifeOf = (star: string, sex: string): [string, string][] => Object.entries(LIFE[star]?.[sex === '女' ? 1 : 0] ?? {});
 /** 虚岁 age（11–99）的值年星；书上只列 11 到 99 岁，其余返回 null。 */
 export function starOf(age: number, sex: '男' | '女'): string | null {

@@ -461,8 +461,8 @@ describe('行首的开括号顶到左边线、时辰名不拆（line-start 三�
     expect(view).toContain("<span>{tidy('古书里多用两三个字的老说法，"); // 弹性盒里：话外面包一层
     expect(view).toContain('{squeeze(name)');
     expect(view).toContain('{tidyUser(`表格里有 ${h.rows} 行提到「${q}」，看整张表`)}');
-    expect(view).toContain('{highlight(tidyBook(h.text), marks)}'); // 先排好再标搜的词
-    expect(view).toContain('{tidyUser(/》$/.test(p.title) ?'); // 首页「按事先读」的篇名
+    expect(view).toContain('{highlight(tidyBook(h.text === h.heading ? inJian(h.text) : h.text), marks)}'); // 先排好再标搜的词
+    expect(view).toContain('{tidyUser(((sec) => (/》$/.test(p.title) ?'); // 首页「按事先读」的篇名
     expect(css).toMatch(/:is\(\.dj-books, \.dj-hits, \.dj-guide\) a > span > \.tw:first-child > :is\(\.pq-0, \.alm-nw:has\(> \.pq-0:first-child\)\):first-child/);
   });
 });

@@ -68,7 +68,7 @@ describe('bookDay', () => {
 
   it('千金方：廿八在阴、甲日在头、寅日在口、平日亥时在腰背', () => {
     const r = pick(day, '《备急千金要方》');
-    expect(r.title).toBe('人神在阴');
+    expect(r.title).toBe('人神在下身');
     expect(r.get('日干人神')).toBe('甲日在头');
     expect(r.get('日支人神')).toBe('寅日在口（另说：胸面）');
     expect(r.get('建除人神')).toBe('平日亥时在腰背');
@@ -84,7 +84,7 @@ describe('bookDay', () => {
     expect(jan.flatMap((e) => [e.title, ...e.lines.map((l) => l.text)]).join('')).not.toMatch(/一月/);
     // 人神在尻：说明是哪里
     const all = Array.from({ length: 30 }, (_, i) => bookDay(2026, 3, 1 + i, tables)).map((es) => pick(es, '《备急千金要方》').plain);
-    expect(all.find((p) => p.includes('在尻'))).toContain('尾骨、屁股一带');
+    expect(all.find((p) => p.includes('在尻'))).toContain('尾骨、臀部');
   });
 
   it('逐日两年：董公与诹吉便览的建除一致，输出无英文、无编号', () => {
