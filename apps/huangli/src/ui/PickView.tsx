@@ -65,6 +65,7 @@ import { askWho } from '../domain/askWho';
 import { pauses } from '../domain/plainTalk';
 import { askHour, askMiss, askSpan, bits, inSpan, kidFull, splitOff, type Hours, type Off, type Span } from '../domain/askSpan';
 import { SpanSay, WedSay } from './SpanSay';
+import { sayDo } from '../domain/sayDo';
 import { cardBase, cardRows, FARM, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName, leftSay } from '../domain/countdown';
 import { fieldHelp } from '../domain/fieldHelp';
@@ -729,7 +730,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const mWord = (start || restTo).startsWith(month) ? `${dayLabel(start || restTo)}起` /* 前几天还轮不到，没算在「最好」里 */ : month === todayStr.slice(0, 7) ? '本月' : `${m}月`;
   const evL = cert ? '领证' : saidW || eventLabel(event);
   /** 他的叫法接在「适合、能」后面读得通：「去迪士尼」「做核磁」 */
-  const saidDo = !saidW ? '' : event === 'chuxing' && !/^[去回出坐开自旅游飞骑搭露徒爬跑动上走到带送接搬初远]/.test(saidW) ? `去${saidW}` : event === 'qiuyi' && !/^[做打拔看去补洗割种拆装复检抽取植切开住挂体换查治就陪生接配矫戴]/.test(saidW) ? `${/疫苗|针$/.test(saidW) ? '打' : '做'}${saidW}` : saidW;
+  const saidDo = sayDo(event, saidW);
   const doL = cert ? '领证' : saidDo || doLabel(event);
   const mian = event === 'kaoshi' && /面试/.test(openOf(event, cert).find((x) => x.date === selected)?.name ?? saidW);
   const ownSay = cert ? '' : saidW || openOf(event, cert).find((x) => x.date === selected)?.name || '', carSay = event === 'qiyue' && /提.*车|买车|新车/.test(ownSay);
@@ -2223,7 +2224,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           <>
             {!teaserData && teaserKey && !teaser.error && !(needKid && !snap) && <p className="alm-teaser is-waiting" role="status">{tidy(["正在查 ", m, " 月的", evL, "日期…"])}</p>}
             {/* 第十一轮：一眼能挑的两三行。第一行是等级最高里最早的一天；「本月最好的一天」（会员页、按月页同一天）不是它的，紧跟着列 */}
-            {(off || miss || (hours && !(out && span && span.from === span.to))) && !needKid && !pickerOpen && <p className="alm-teaser is-flat" role="status">{tidy([
+            {(off || miss || (hours && (teaserData || !hrOn) /* 还没算出来，别只剩「都看」两个字 */ && !(out && span && span.from === span.to))) && !needKid && !pickerOpen && <p className="alm-teaser is-flat" role="status">{tidy([
               off ? `你说${off.say}：${needCouple ? '先选好新人的生肖，就照这个挑' : off.list}。` : '',
               hours ? (!hrOn ? exam && /点/.test(hours.say) ? `${hours.say}是约好的，照那个时间去就行。` : `「${hours.say}」没按上：${exam ? '几点由不得自己挑' : '这件事只挑日子，钟点照你方便'}。` : !teaserData ? '' : inHr ? `下面的日子，${hours.say}都有能用的钟点。` : out ? (span && span.from === span.to ? '' /* 紧跟着就答他问的那天 */ : `下面的日子没按「${hours.say}」挑。`) : `${spanOn ? `${spanOn.say}里，` : ''}${hours.say}没有能用的钟点，下面是别的钟点能办的。`) : '',
               miss ? `「${miss}」按不上，下面的日子没管这一条。` : '',

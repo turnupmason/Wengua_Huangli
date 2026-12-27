@@ -282,7 +282,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const has = !!found?.hits.length && !none; // 认得出是哪件事
   const plot = !!dictionary?.ownPlot(q); // 老人提前给自己备寿坟：照答，号码摆在上面
   const heavy = searching && !crisis && things !== q && isUnsure(q) && !plot;
-  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
+  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) && !dictionary.homely(q, found!) && !dictionary.answered(q, found!) && !dictionary.dayTask(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
   const asking = crisis || lost;
   useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 
@@ -299,7 +299,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (!dictionary || dictionary.loud(q) ? '' : dictionary.whole(q) ? null : false) : null); onPick0(...x); };
   const choose = (id: EventId) => { const said = found?.hits.find((h) => h.id === id)?.said; onPick(id, q, said, { w: found?.w && found.hits[0]?.id === id && found.w.length < 9 ? found.w : '', also: (found?.also ?? []).filter((h) => h.id !== id) }); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
-  const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus() /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
+  const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus({ preventScroll: true }) /* 答案长的，去处在第二屏：滚过去就看不到答案了 */ /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
   // 还在「正在看…」就按了回车的，记下，一看好就接着走；改了字就不算（301 句新测第 22 条）
   const [queued, setQueued] = useState('');
   useEffect(() => { if (!queued || (queued === q && !found)) return; setQueued(''); if (queued === q) { if (asking) setStill(q); else enter(found!); } }, [queued, q, !found]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -312,7 +312,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
     {none && <button type="button" onClick={() => {
       setQ('');
       requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
-    }}>查看全部事项<span className="go" aria-hidden="true"> ›</span></button>}
+    }}>{none.includes('照平常事看') ? '想挑大日子，点一件' : '查看全部事项'}<span className="go" aria-hidden="true"> ›</span></button>}
   </div>;
   return (
     <div data-asking={ask1 || undefined} style={{ display: 'contents' }}>

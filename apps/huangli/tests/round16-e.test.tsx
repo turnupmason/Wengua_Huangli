@@ -44,7 +44,7 @@ describe('E-01～E-04 搜一件事', () => {
     fireEvent.change(box, { target: { value: '搬家好日子' } });
     expect(screen.getByRole('status').textContent).toMatch(/^找到 1 件/); // 第三十三批：「好日子」是问法，去掉以后就是「搬家」，不算相近
     fireEvent.change(box, { target: { value: '种植园' } });
-    await vi.waitFor(() => expect(screen.getAllByRole('status')[0].textContent).toMatch(/^有 \d+ 件相近的/));
+    await vi.waitFor(() => expect(screen.getAllByRole('status')[0].textContent).toMatch(/^可以看「今日宜忌」/)); // 第十二次盲测：没有真凭据的不列成「相近的」
     expect(ids('搬家好日子')).toEqual(['banjia']);
     expect(searchEvents('退休').none).not.toMatch(/^没有找到/);
   });

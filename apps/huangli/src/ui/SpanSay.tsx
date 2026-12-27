@@ -16,7 +16,7 @@ const MOST = 16, CHUNK = 8; // often 一次最多八天
 /** 婚事只问一天、还没选生肖的：先说那天平常说来办不办得喜事（今日页那天的宜忌栏，不另出等级），合不合两个人再请选生肖。 */
 export function WedSay({ date, tip, cert }: { date: string; tip?: string; cert?: boolean }) {
   const f = useRemote(`wed:${date}`, () => fetchLeaf(date)).data;
-  const say = tip || cert ? '' : !f ? '' : f.ji.includes('诸事不宜') ? '平常说来，这天诸事不宜，办喜事最好另挑。' : f.ji.includes('嫁娶') ? '平常说来，这天的忌栏里列着嫁娶。' : f.yi.includes('订婚定亲') ? '平常说来，这天宜办喜事，宜栏里列着订婚。' : '平常说来，这天的忌栏里没有嫁娶，宜栏里也没有订婚。';
+  const say = tip || cert ? '' : !f ? '' : f.ji.includes('诸事不宜') ? '平常说来，这天诸事不宜，办喜事最好另挑。' : f.ji.includes('嫁娶') ? '老黄历说这天不宜嫁娶，最好另挑。' : f.yi.includes('订婚定亲') ? '平常说来，这天宜办喜事。' : '平常说来，这天能办喜事，算不上特别好，也没说不宜。';
   return <p className="alm-teaser is-flat" role="status">{tidy(`你问的${md(date)}：${tip ? `${tip}。` : ''}${say}先选好新人的生肖，只知道一方也行，就告诉你这天合不合你们俩。`)}</p>;
 }
 export function SpanSay({ span, item, loadKey, doL, zang, ok, none, out, rest, first, tip, avoid, warn, name, go }: { span: Span; item: OftenItem; loadKey: string; doL: string; zang?: boolean; /** 只列工作日的（领证） */ ok: (d: string) => boolean; /** 一天都不剩时怎么说（他自己要避开的） */ none?: string; /** 那一段里一天能办的都没有：外面离得最近的一天（往后一年都没有给 null）；说了这句，下面的日子都不在里头 */ out?: { date: string; tier: string } | null; /** 翻到那一段后面的月份了 */ rest?: boolean; /** 下面卡上头一行推的那天：一样好的先说它，两处同一天 */ first?: string; /** 只问一天的，先说这一句（调休那天领证） */ tip?: string; avoid: (d: string) => boolean; warn: (d: { date: string; tier: string; wg?: string[] }) => string[]; /** 他选的叫法（面试、开庭） */ name: string; go: (d: string) => void }) {
