@@ -7,6 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { surely, tense, uneasy, wakeKind } from '../src/domain/askKind';
 import { keepShown } from '../src/domain/held';
 import { crisisText, dreamAtOnce, dreamRisk, helpInBook, helpInDream, helpKind, type HelpKind } from '../src/domain/qiuzhu';
+import { fieldHelp, loadScore, tone } from '../src/domain/fieldHelp';
 import { knows } from '../src/domain/xiaoliuren';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
 import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
@@ -62,6 +63,12 @@ it('平常话不弹卡', () => {
 });
 it('像平常话、其实不是的：照旧出卡', () => {
   for (const [q, k] of [['想死你了 我活不下去了 去死算了', 'life'], ['孩子低烧 抽了一下 叫不醒', 'ill'], ['流产后一直大出血', 'ill'], ['信用卡逾期还不上 不想活了', 'life']] as [string, HelpKind][]) expect(helpKind(q), q).toBe(k);
+});
+it('小格子：走丢没找到的留号码；客气话、外号、猫狗走的那天当平常', async () => {
+  await loadScore();
+  for (const q of ['走丢没找到的儿子', '没找到的弟弟', '丢了三天还没找到的外婆']) { expect(helpKind(q), q).toBe('lost'); expect(tone(q), q).toBe('ask'); }
+  for (const q of ['老不死的（我爸自称）', '小狗走的那天', '我自己排的，错了别打我']) expect(tone(q), q).toBeNull();
+  for (const q of ['他又要打我', '我自己排的 他会打我', '小狗走的那天我也不想活了', '孩子噎住了脸都紫了']) expect(fieldHelp(q), q).toBeTruthy();
 });
 it('真页面：长袖那句号码在上、不下好坏；低烧、猫狗只写一句，不弹整张卡', async () => {
   const c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: '梦见身上开满红色的花，夏天我也只敢穿长袖' } }); fireEvent.click([...c.querySelectorAll('button')].find((b) => /^解梦/.test((b.textContent ?? '').replace(/[\s⁠]+/g, '')))!);

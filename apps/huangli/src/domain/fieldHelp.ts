@@ -4,7 +4,7 @@
  * 平常的人名、职业、科室、馆号、公司名不当求助；格子限字数，判的是他打的整句，不是剩下的半句（ui/Say.tsx）。
  * 两档（D-0047 第 267 条起）：词义说到有人要死、要伤人、正被伤害的给那一样，这句不存、不往外写；别的（着火、低烧、口气像）照存照写，底下留一行号码（tone 的 'ask'）。
  */
-import { doubt, helpKind, isSentence, meant, noteKind, once, type HelpKind } from './qiuzhu';
+import { doubt, helpKind, isSentence, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
 import { toJian } from './fanti';
 import { goodName } from './ownName';
 
@@ -31,12 +31,13 @@ export const RITE = /水开了|小一点，孩子吃不了|会吵(?!架)|(?:屋�
 /** 说自己、在问、已经怎样了、说心情的，不是安排。「别误了」「到齐了再」不算已经怎样。 */
 export const TOLD = /[我俺咱冇]|他们|出事|轻松|自己(?!爬|走|抓|来)|想|觉得|反正|突然|无所谓|好像|梦|如果|谁|吗|呢|[?？]|怎么(?!样$)|今晚|笑的|今天$|喝下|信(?!封)[^，。]{0,4}(?:放|藏|压)|后事|同意|为什么|要不要|能不能|会不会|好不好|还是|哪|几|有什么|现在|昨|前天|每天|天天|从来|一直|最后|谢谢|晚安|再见|保重|到期|继续|救|求(?!婚|签)|死|活(?!动)|不肯|看不|叫不|[填停睡]不|(?:不|没)[^，。]{0,3}(?:下去|出来|起来|完)|没(?!亮)|[^，。·]\s+[^，。\d]|了(?!就|以后|之后|再|马上|的)|全是|全部$|网上|定位|拍卖|屋顶|房顶/;
 /** 有人要死、要伤人、正被伤害。水淹、着火、发烧、走丢、催债出现在安排里多半是平常事，只留号码。 */
-const GRAVE = /^(?:life|hurt|harm|abuse|assault|wound|bleed|poison|bully|photo|park)$/;
+const GRAVE = /^(?:life|hurt|harm|abuse|assault|wound|bleed|poison|bully|photo|park|choke)$/;
 /** 病得急、眼看要出人命的；低烧、打过疫苗不算。 */
 const DYING = /不醒|[叫喊]不(?:应|动)|没反应|没呼吸|没气|没断气|有动静|发紫|抽[搐筋]|不能动|动不了|讲不出|说不出话|倒[地在]|喘[^，。]{0,2}[不唔]|没力气|救命|咽不下|胸[口闷]?[^，。]{0,3}[疼痛闷]/;
 /** 一格里写了几条的，逐条看。 */
 const parts = (t: string) => t.split(/[；;。\n]+/).filter((x) => x.trim());
-const judge = once((t: string): HelpKind | 'ask' | null => {
+const judge = once((t0: string): HelpKind | 'ask' | null => {
+  const t = joked(t0);
   if (!meant(t) && named(t)) return null;
   const k = noteKind(t);
   if (k && !meant(t)) { const s = toJian(t), c = s.replace(RITE, '·'); if (c !== s && !TOLD.test(c) && !noteKind(c)) return null; } // 「孝子捧遗像走在最前面」「灶口不要冲着水龙头」
@@ -64,9 +65,9 @@ export const fieldHelp = (text: string | undefined): HelpKind | null => {
 export const settled = (t: string): boolean => !!calm && parts(t).every(calm);
 /** 正在打的一句：连口气一起判，'ask' 是只在底下留一行号码。undefined 是要看口气、表还没到；几个字、没有重字眼的不用看。 */
 export const tone = (text: string): HelpKind | 'ask' | null | undefined => {
-  const t = text.trim(), k = fieldHelp(t) ?? (okayed(t) ? null : judge(t)), many = parts(t);
+  const t = text.trim(), j = joked(t), k = fieldHelp(t) ?? (okayed(t) ? null : judge(t)), many = parts(t);
   if (!k && !okayed(t) && many.length > 1 && loud) { const hit = many.map((x) => tone(x)).find(Boolean); if (hit) return hit; if (!/[我俺咱]/.test(t) && many.some(settled)) return null; }
-  return k || okayed(t) || !(doubt(t) || isSentence(t)) || BOOK.test(t) || named(t) ? k : loud && (loud(t) && !settled(t) ? 'ask' : null);
+  return k || okayed(t) || !(doubt(j) || isSentence(t)) || BOOK.test(t) || named(t) ? k : loud && (loud(j) && !settled(t) ? 'ask' : null);
 };
 /** 不像个名字的：说到人、说到动作、在记事情。 */
 const NOTED = /辈子|意思|删|全部|吃完|[我你俺咱您想要没别不被把让叫给死活跳割睡醒走跑逃永最后吗呢吧啊]|记得|带[上着好]?|忘|提醒|自己|哪|什么|怎么|[，。,.!！?？;；]|梦/;
