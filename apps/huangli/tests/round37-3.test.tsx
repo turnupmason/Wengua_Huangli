@@ -66,7 +66,7 @@ describe('神诞与斋日', () => {
     const t = text(await day('2027-01-08'));
     expect(t).toContain('书上记的念经一卷'); expect(t).not.toContain('「圣诞」就是');
     cleanup();
-    expect(text(await day('2027-03-26'))).toMatch(/「圣诞」就是神佛的生日.*神佛生日观音菩萨圣诞/);
+    const g = text(await day('2027-03-26')); expect(g).toMatch(/观音菩萨圣诞「圣诞」就是神佛的生日/); expect(g.match(/观音菩萨圣诞/g)).toHaveLength(1); // 大字说了，下面不再列一行
   });
   it('九皇斋那几天不在十斋日里，不能只说「斋日：不是」', async () => {
     expect(text(await day('2027-10-08'))).toMatch(/世人斋戒.*斋日不在十斋日里/);
@@ -85,8 +85,8 @@ describe('神诞与斋日', () => {
     await waitFor(() => expect(text(c)).toContain('按农历算'));
     return c;
   };
-  it('头一颗按钮跟着那一天：常拜的几位照提醒，别的神诞、迎财神放进日历，没有神诞的才是初一、十五', async () => {
-    for (const [d, want] of [['2027-03-26', '前一晚提醒我'], ['2027-02-10', '加到日历，前一晚提醒'], ['2027-02-18', '加到日历，前一晚提醒'], ['2026-12-24', '初一、十五前一晚提醒我'], ['2027-03-08', '初一、十五前一晚提醒我']]) {
+  it('头一颗按钮跟着那一天：常拜的几位照提醒，别的神诞、迎财神放进日历，说法都是「前一晚提醒我」；没有神诞的才是初一、十五', async () => {
+    for (const [d, want] of [['2027-03-26', '前一晚提醒我'], ['2027-02-10', '前一晚提醒我'], ['2027-02-18', '前一晚提醒我'], ['2026-12-24', '初一、十五前一晚提醒我'], ['2027-03-08', '初一、十五前一晚提醒我']]) {
       const c = await day(d); await waitFor(() => expect(c.querySelector('.dj-share button')?.textContent, d).toBe(want)); cleanup();
     }
   });
