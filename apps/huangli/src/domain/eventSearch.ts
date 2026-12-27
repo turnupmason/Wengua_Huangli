@@ -373,7 +373,7 @@ const NO_MATCH = ['分手', '复合', '纹身', '健身', '家长会',
  * 和这里同一件事的写 to（各书名目↔入口以 server/duizhao.ts 的 ALIASES 为准）；只是最接近的另写 near；这里没有单独一件的两样都不写，照实说，指到典籍。
  * 释义是通书用事名的通行解释（docs/catalog/EVENTS.md「老黄历用事名」）。
  */
-const OLD_TERMS: { w: string[]; say: string; to?: EventId[]; near?: true }[] = [
+export const OLD_TERMS: { w: string[]; say: string; to?: EventId[]; near?: true }[] = [
   // 今日宜忌栏里会印、选日子不单列的四件（almanacShared.ts HIDDEN_EVENTS）
   { w: ['教牛', '穿牛鼻'], say: '教小牛拉犁、给牛穿鼻绳' }, { w: ['教马驹'], say: '驯小马' }, { w: ['作羊栈'], say: '搭羊圈' },
   { w: ['嫁娶'], say: '男娶女嫁，办婚礼、迎亲', to: ['jiaqu'] },

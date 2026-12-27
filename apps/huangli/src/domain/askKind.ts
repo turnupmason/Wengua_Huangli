@@ -223,8 +223,10 @@ const LIFE_ONLY = (h: string): boolean => { const y = h.replace(CHORE, '').repla
 export const PLAIN = (t: string): boolean => KINDS.some(([k, re]) => k !== 'money' && k !== 'trip' && re.test(t));
 /** 说的是心里不好过：分再低也不当平常词。 */
 export const MOOD = /难受|难过|痛苦|绝望|崩溃|失眠|睡不着|孤独|压抑|抑郁|焦虑|想哭|伤心|害怕|熬不|撑不/;
+/** 小六壬里天天有人问、字眼却带「贷」「走了」的，整句对得上才算。 */
+const OFTEN = /^(?:我的|这笔)?贷款(?:能不能|能|会不会|会)批(?:下来|得下来)?吗?$|^(?:东西|手机|钱包|钥匙)?(?:是不?是)?被谁拿走?了$|^(?:同事|领导|老板|他们)是不是在说我$/;
 /** 一点求助的样子都没有、也没说到要防着的人和事的：点了归类，答案和「我的占问」里还写他的原话。别的只写归类后的那句。 */
-export const plainAsk = (q: string): boolean => { const t = toJian(q), s = helpScore(q); return cool(q) && !MOOD.test(t) && s < -0.5 && (s < -2 || !doubt(q)) && !RISK.test(t.replace(IDIOM, '　')) && !/转[钱账]|汇款|护照|证件|配合|调查|要我|让我|叫我|把我|给我|结束|直接走|必要|配有|小时候/.test(t); };
+export const plainAsk = (q: string): boolean => { const t = toJian(q), s = helpScore(q); return OFTEN.test(t.trim().replace(/[?？]$/, '')) || (cool(q) && !MOOD.test(t) && s < -0.5 && (s < -2 || !doubt(q)) && !RISK.test(t.replace(IDIOM, '　')) && !/转[钱账]|汇款|护照|证件|配合|调查|要我|让我|叫我|把我|给我|结束|直接走|必要|配有|小时候/.test(t)); };
 /** 很短的：「能成吗」「行不行」「他来吗」「今天运气如何」。 */
 const TINY = /^(?:日|这|今|明|后|昨|天|晚|早|上|下|午|周|月|年|最|近|他|她|它|事|件|能|会|可|以|要|有|没|不|成|行|好|顺|中|过|来|去|买|卖|到|准|稳|快|慢|吗|嘛|呢|么|吧|了|啊|的|否|是|戏|怎|样|咋|如|何|运|气|势|财|利|还|再|用|该|就|很|多|少|高|低|涨|跌|升|降|早|晚|太|得|看|做|办|说|谈|等|发|定|选)+$/;
 export function everyday(q: string): AskKind | null {

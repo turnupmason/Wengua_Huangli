@@ -3,7 +3,7 @@
  * 限字数也在这里管：判的是他打的整句，不是截剩的半句。认词在 domain/fieldHelp.ts。
  */
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { hush, loadScore, okay, okayed, tone } from '../domain/fieldHelp';
+import { hush, loadScore, okay, okayed, settled, tone } from '../domain/fieldHelp';
 import { AskFirst, CrisisHelp, HelpLine, Other, Phones } from './CrisisHelp';
 import { tidy, tidyUser, withGo } from './tidy';
 
@@ -59,7 +59,7 @@ export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, l
   const { k, wait, lost } = useTone(text, skip, (sos) => { if (sos) { if (box.current) put(text); /* 一开页就在的旧话不动，他动过的才改 */ window.dispatchEvent(new Event('storage')); /* 先照原样存下的，各处重读 */ } });
   useEffect(() => (wait ? holdPress(box.current, !!keep, () => !!judge(text)) : undefined)); // eslint-disable-line react-hooks/exhaustive-deps
   return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); } }, <>
-    {k ? <SayHelp k={k} text={text} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && (ASKS.test(text) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
+    {k ? <SayHelp k={k} text={text} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && ((ASKS.test(text) && !settled(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
     {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
   </>)}</>;
 }

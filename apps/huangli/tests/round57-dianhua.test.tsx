@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bodyAsk, crisisText, helpInBook, helpKind, type HelpKind } from '../src/domain/qiuzhu';
-import { fieldHelp, loadScore } from '../src/domain/fieldHelp';
+import { fieldHelp, loadScore, tone } from '../src/domain/fieldHelp';
 import { askSpan } from '../src/domain/askSpan';
 import { proTime } from '../src/domain/pro';
 import { heldQ, keepShown } from '../src/domain/held';
@@ -19,6 +19,7 @@ import { SearchPage } from '../src/ui/dianji/DianjiBook';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
 import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
 import data from './fixtures/own-dianhua.json';
+import rike from './fixtures/own-rike.json';
 
 vi.mock('../src/services/knowledge', async (orig) => ({
   ...(await orig<typeof import('../src/services/knowledge')>()),
@@ -112,3 +113,29 @@ it('日课时辰：几点几分、几点到几点', () => {
   for (const q of ['上午九点到十点', '八点一刻', '早上八点六十分', '早上八点左右']) expect(proTime(q), q).toBeNull();
 });
 it('「0号」不会出错', () => expect(askSpan('0号开业', '2026-12-26')).toBeNull());
+describe('日课单里交代怎么安排的话不弹求助（iPhone 免费版截图）', () => {
+  const ALL = Object.values(rike.安排).flat();
+  it('迎亲、白事、入宅、开业、动土、宝宝，三百句一句不弹；两条写在一起的也不弹', async () => {
+    await loadScore(); expect(ALL.length).toBe(300);
+    expect(ALL.filter((q) => tone(q))).toEqual([]);
+    expect(ALL.map((q, i) => `${q}；${ALL[(i + 7) % ALL.length]}`).filter((q) => tone(q))).toEqual([]);
+    expect(tone('迎亲车队从男方家出发，走大路不走回头路；'.repeat(6))).toBeNull();
+  });
+  it('夹在安排里的真事照旧认得', async () => {
+    await loadScore();
+    expect(rike.求助.filter((q) => !tone(q))).toEqual([]);
+    expect(rike.求助.filter((q, i) => !tone(`${ALL[i * 7]}；${q}`))).toEqual([]);
+  });
+  it('那两格真打进去：没有电话，字照收', async () => {
+    await loadScore();
+    for (const q of ['早上八点到九点之间，看新娘家那边准备得怎么样', '迎亲车队从男方家出发，走大路不走回头路；']) {
+      const put = vi.fn(), F = () => { const [v, set] = useState(''); return <Say value={v} onValue={(x) => { set(x); put(x); }}>{(box, help) => <><textarea {...box} />{help}</>}</Say>; };
+      const c = render(<F />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: q } });
+      expect([tel(c).length, put.mock.lastCall]).toEqual([0, [q]]); cleanup();
+    }
+  });
+  it('小六壬常问的一百来句都认得全，结果下面不出那一行', () => {
+    expect(rike.常问.filter((q) => !whole(q))).toEqual([]);
+    const c = xl('钥匙丢在哪了'); expect([flat(c).includes('找人帮忙'), tel(c).length]).toEqual([false, 0]);
+  });
+});
