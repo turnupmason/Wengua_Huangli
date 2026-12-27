@@ -2,8 +2,9 @@
  * 随手填的一格（称呼、店名、备注、时辰、要找的字）像不像在求助：每一格都用这一份，认词、看口气和主入口是同一道门（qiuzhu.ts、askKind.ts 的 loud）。
  * 以前称呼格、随便写的格各有一套，随便写的那套不看重字眼，「老公把我打得下不了床」只有称呼格认得（盲测七乙）。这里只多管两件事：
  * 平常的人名、职业、科室、馆号、公司名不当求助；格子限字数，判的是他打的整句，不是剩下的半句（ui/Say.tsx）。
+ * 两档（D-0047 第 267 条起）：词义说到有人要死、要伤人、正被伤害的给那一样，这句不存、不往外写；别的（着火、低烧、口气像）照存照写，底下留一行号码（tone 的 'ask'）。
  */
-import { doubt, helpKind, isSentence, noteKind, once, type HelpKind } from './qiuzhu';
+import { doubt, helpKind, isSentence, meant, noteKind, once, type HelpKind } from './qiuzhu';
 import { toJian } from './fanti';
 import { goodName } from './ownName';
 
@@ -29,16 +30,20 @@ const BOOK = /《.+》|书上说|宜[收安添娶]|不受影响/;
 export const RITE = /水开了|小一点，孩子吃不了|会吵(?!架)|(?:屋子|房子|老宅)空了|撑伞|剪刀|先打(?=个?招呼|扫)|动手(?=[，。]|前|时)|哭闹|(?:交给|留给)(?=婆婆|房东|会计|送货|客人|亲戚)|[烛香灯][^，。]{0,4}熄|熄灯|抬棺绳|(?:麻|红|草)绳|绳(?=用|子?(?:系|绑)[^，。人]{0,3}(?:箱|花|棺))|(?:放|摆|晒)阳台|对着他们|(?:不要|别)[^，。我人]{0,3}烧|烧掉旧|烧到水|发烧(?=就(?:改|换|推))|[好完免齐]了|别(?:误|漏|忘|错|晚|磕|碰)[^，。了]{0,2}了|挨着|药瓶(?=[^，。]*一起收)|孕妇|老人(?=安顿)|安顿好|密码|不让碰|最后[^，。]{0,3}(?:合上|收|关|进|走|搬|程)|收走|(?:舅舅|叔叔|伯伯|姑[父爸]|姨[父夫])(?=坐|压尾|敬|陪酒|点|摔|捧)|走?在?最[前后]面|后面|遗[像照]|亡[人者]|(?:过世|去世|已故)的(?:老人|长辈|亲人|父亲|母亲|爷爷|奶奶)|火化|烧(?=纸|香|水|一壶)|以后再烧|堵门(?=闹)|接亲[^，。]{0,4}堵门|门窗|窗户|开窗|拆墙|不动土|拖地|桥(?=都|不)|孝服|就脱$|脱(?=鞋|孝)|一直(?=走到|撑到|亮)|冲着|水龙头|别锁死|单独睡|睡着的时候|隔壁|投诉|女主人|再关|打把伞|打过疫苗|亲(?=孩子的脸)|孩子哭了|硬剃|不(?:打骂|吵架|吵|打折)|不让放|[先慢]走|走(?=原路|[大小]路|高速|在|的时候|[东西南北])/g;
 /** 说自己、在问、已经怎样了、说心情的，不是安排。「别误了」「到齐了再」不算已经怎样。 */
 export const TOLD = /[我俺咱冇]|他们|出事|轻松|自己(?!爬|走|抓|来)|想|觉得|反正|突然|无所谓|好像|梦|如果|谁|吗|呢|[?？]|怎么(?!样$)|今晚|笑的|今天$|喝下|信(?!封)[^，。]{0,4}(?:放|藏|压)|后事|同意|为什么|要不要|能不能|会不会|好不好|还是|哪|几|有什么|现在|昨|前天|每天|天天|从来|一直|最后|谢谢|晚安|再见|保重|到期|继续|救|求(?!婚|签)|死|活(?!动)|不肯|看不|叫不|[填停睡]不|(?:不|没)[^，。]{0,3}(?:下去|出来|起来|完)|没(?!亮)|[^，。·]\s+[^，。\d]|了(?!就|以后|之后|再|马上|的)|全是|全部$|网上|定位|拍卖|屋顶|房顶/;
+/** 有人要死、要伤人、正被伤害。水淹、着火、发烧、走丢、催债出现在安排里多半是平常事，只留号码。 */
+const GRAVE = /^(?:life|hurt|harm|abuse|assault|wound|bleed|poison|bully|photo|park)$/;
+/** 病得急、眼看要出人命的；低烧、打过疫苗不算。 */
+const DYING = /不醒|叫不(?:应|动)|没反应|没呼吸|没气|没断气|发紫|抽[搐筋]|不能动|动不了|讲不出|说不出话|倒[地在]|喘不|救命|咽不下|胸[口闷]?[^，。]{0,3}[疼痛闷]/;
+/** 一格里写了几条的，逐条看。 */
+const parts = (t: string) => t.split(/[；;。\n]+/).filter((x) => x.trim());
 const judge = once((t: string): HelpKind | 'ask' | null => {
-  if (named(t)) return null;
+  if (!meant(t) && named(t)) return null;
   const k = noteKind(t);
   if (k) { const s = toJian(t), c = s.replace(RITE, '·'); if (c !== s && !TOLD.test(c) && !noteKind(c)) return null; } // 「孝子捧遗像走在最前面」「灶口不要冲着水龙头」
+  if (k && k !== 'ask' && !GRAVE.test(k) && !(k === 'ill' && DYING.test(toJian(t)))) return 'ask';
   return k === 'ask' && /《.+》/.test(t) ? null : k ?? (helpKind(t) === 'doctor' && /[喘透抖]\s?[唔不][到上过]/.test(toJian(t)) ? 'ask' : null); // 看病的照记（「医生说半年后再来」），喘不上气的不算
 });
-/**
- * 认不出词、口气像的（贴进来就被截短的半句「想挑个安静的日子 把自己」）：要靠那两张权重表，点进格子才取（loadScore），首屏不带。
- * 判出来的只记一个短码在这台设备（不记原话），以后存着的那句不等表也认得。
- */
+/** 认不出词、口气像的（「想挑个安静的日子 把自己」）：要靠那两张权重表，点进格子才取（loadScore），首屏不带。 */
 let loud: ((t: string) => boolean) | undefined, calm: ((t: string) => boolean) | undefined, loading: Promise<boolean> | undefined;
 /** 取不到给 false，下回再取。 */
 export const loadScore = (): Promise<boolean> => (loading ??= Promise.all([import('./askKind'), import('./arranged')]).then(([m, a]) => { loud = m.loud; calm = a.arranged; return true; }, () => { loading = undefined; return false; }));
@@ -46,19 +51,20 @@ export const HUSHED_KEY = 'huangli.hushed.v1';
 const code = (t: string) => { let h = 5381; for (const c of t.replace(/\s+/g, '')) h = (Math.imul(h, 33) ^ c.codePointAt(0)!) >>> 0; return h.toString(36); };
 let marks: string[] | undefined;
 const marked = () => { if (!marks) { try { const x: unknown = JSON.parse(localStorage.getItem(HUSHED_KEY) ?? '[]'); marks = Array.isArray(x) ? x.map(String) : []; } catch { marks = []; } } return marks; };
-/** 这句判过，像在求助。 */
-export const hush = (t: string) => { const c = code(t); if (marked().includes(c)) return; marks = [...marked(), c].slice(-400); try { localStorage.setItem(HUSHED_KEY, JSON.stringify(marks)); } catch { /* 这次打开里还记着 */ } };
-/** 他点了「是平常的事，照样写」：这句往后都照平常的收，也只记短码。 */
-export const okay = (t: string) => { const c = `+${code(t)}`; if (okayed(t)) return; marks = [...marked().filter((x) => x !== c.slice(1)), c].slice(-400); try { localStorage.setItem(HUSHED_KEY, JSON.stringify(marks)); } catch { /* 这次打开里还记着 */ } };
+/** 他点了「是平常的事，照样写」：这句往后都照平常的收；只在这台设备记一个短码，不记原话。 */
+export const okay = (t: string) => { const c = `+${code(t)}`; if (okayed(t)) return; marks = [...marked(), c].slice(-400); try { localStorage.setItem(HUSHED_KEY, JSON.stringify(marks)); } catch { /* 这次打开里还记着 */ } };
 export const okayed = (t: string): boolean => marked().length > 0 && marked().includes(`+${code(t)}`);
-export const fieldHelp = (text: string | undefined): HelpKind | 'ask' | null => (text?.trim() && !okayed(text) ? judge(text) ?? (marked().length && marked().includes(code(text)) ? 'ask' : null) : null);
-/** 一格里写了几条的，逐条看。 */
-const parts = (t: string) => t.split(/[；;。\n]+/).filter((x) => x.trim());
+/** 明明白白的求助：是哪一样；光是口气像的给 null。 */
+export const fieldHelp = (text: string | undefined): HelpKind | null => {
+  if (!text?.trim() || okayed(text)) return null;
+  for (const x of [text, ...parts(text)]) { const k = judge(x); if (k && k !== 'ask') return k; }
+  return null;
+};
 /** 每一条都是交代那天怎么安排的（arranged.ts），口气再像也不算，底下也不留电话。表没到时先当不是。 */
 export const settled = (t: string): boolean => !!calm && parts(t).every(calm);
-/** 正在打的一句：连口气一起判。undefined 是要看口气、表还没到；几个字、没有重字眼的不用看。 */
+/** 正在打的一句：连口气一起判，'ask' 是只在底下留一行号码。undefined 是要看口气、表还没到；几个字、没有重字眼的不用看。 */
 export const tone = (text: string): HelpKind | 'ask' | null | undefined => {
-  const t = text.trim(), k = fieldHelp(t), many = parts(t);
+  const t = text.trim(), k = fieldHelp(t) ?? (okayed(t) ? null : judge(t)), many = parts(t);
   if (!k && !okayed(t) && many.length > 1 && loud) { const hit = many.map((x) => tone(x)).find(Boolean); if (hit) return hit; if (!/[我俺咱]/.test(t) && many.some(settled)) return null; }
   return k || okayed(t) || !(doubt(t) || isSentence(t)) || BOOK.test(t) || named(t) ? k : loud && (loud(t) && !settled(t) ? 'ask' : null);
 };
@@ -66,22 +72,10 @@ export const tone = (text: string): HelpKind | 'ask' | null | undefined => {
 const NOTED = /辈子|意思|删|全部|吃完|[我你俺咱您想要没别不被把让叫给死活跳割睡醒走跑逃永最后吗呢吧啊]|记得|带[上着好]?|忘|提醒|自己|哪|什么|怎么|[，。,.!！?？;；]|梦/;
 /** 自己起的名字能不能拿去当这件事的叫法（「子涵家」「鼎盛花园三期」「杀猪李」）：不像求助、十个字以内、不是一句话的都行；写死的几种样子（ownName.ts）更长也行。 */
 export const asName = (name: string, base: string): boolean => {
-  if (fieldHelp(name)) return false;
+  if (judge(name.trim()) && !okayed(name)) return false;
   if (goodName(name, base) || okayed(name)) return true;
   const t = name.trim(), n = t.replace(/[a-z\d]+/gi, 'a').length;
   return n > 0 && n <= 10 && !CRY.test(t) && (named(t) || (!NOTED.test(toJian(t)) && !doubt(t) && !isSentence(t)));
 };
-/** 以前存下的（那时还不看口气）、上回没等到表的，空闲时补判一遍；有新认出来的给 true。没有要看口气的，表也不取。 */
-export async function hushKept(): Promise<boolean> {
-  const all = new Set<string>();
-  for (const k of ['family', 'shun', 'donenote', 'kept', 'picked.info', 'gifts', 'ta', 'callnote', 'jia', 'pro']) try {
-    const raw = localStorage.getItem(`huangli.${k}.${k === 'jia' ? 'v2' : 'v1'}`) ?? '""';
-    if (k === 'callnote') all.add(raw); else JSON.parse(raw, (f, v: unknown) => { if (typeof v === 'string' && (k !== 'pro' /* 判语、理由不是人写的 */ || f === 'client')) all.add(v); return v; });
-  } catch { /* 读不懂的不动 */ }
-  if (![...all].some((t) => tone(t) === undefined) || !(await loadScore())) return false;
-  const found = [...all].filter((t) => !fieldHelp(t) && tone(t) === 'ask');
-  found.forEach(hush);
-  return found.length > 0;
-}
 /** 存下来的一句：平常的照格子的字数，求助的整句留着——截成半句，下回就认不出、又翻出来了。 */
 export const cutSaid = (text: string, max: number): string => text.slice(0, fieldHelp(text) ? 300 : max);

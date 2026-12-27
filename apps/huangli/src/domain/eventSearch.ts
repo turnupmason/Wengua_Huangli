@@ -12,7 +12,7 @@ import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
 import { MOOD } from './askKind';
-export { cool, plainAsk } from './askKind';
+export { plainAsk, uneasy } from './askKind';
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
 import { helpKind, isUnsure, ownFuneral } from './qiuzhu';
 import { askSearch, BENMING, WENCHANG, type Asked } from './searchAsk';

@@ -40,7 +40,7 @@ const xl = (q: string) => { const c = render(<XiaoliurenTool />).container; fire
 const dream = async (q: string) => { const c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: q } }); fireEvent.click(btn(c, '解梦')); await waitFor(() => expect(c.querySelector('.dj-ans') || tel(c).length).toBeTruthy(), { timeout: 60000 }); return c; };
 
 /** 新添一种卡，这里不补就过不了类型检查。 */
-const KINDS: Record<HelpKind, string> = { bleed: '割腕了一直流血', water: '有人落水了', fire: '家里着火了', lost: '走丢的老人', job: '', wound: '', life: '不想活了', hurt: '', assault: '被强行了', bully: '', scam: '', poison: '吃了二十片药', vet: '猫不吃不喝', harm: '家暴', photo: '', park: '', ill: '血糖低迷糊了', doctor: '哪天去看病', debt: '', money: '', meet: '', gas: '一氧化碳中毒', trap: '被困电梯' };
+const KINDS: Record<HelpKind, string> = { bleed: '割腕了一直流血', water: '有人落水了', fire: '家里着火了', lost: '走丢的老人', job: '', wound: '', life: '不想活了', hurt: '', assault: '被强行了', bully: '', scam: '', poison: '吃了二十片药', vet: '猫不吃不喝', harm: '家暴', abuse: '虐待老人', photo: '', park: '', ill: '血糖低迷糊了', doctor: '哪天去看病', debt: '', money: '', meet: '', gas: '一氧化碳中毒', trap: '被困电梯' };
 
 describe('每张卡、每个问一声的屏都有能点的号码', () => {
   it('各种卡', () => {

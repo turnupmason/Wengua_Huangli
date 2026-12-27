@@ -22,9 +22,9 @@ import { cutAfter } from '../../domain/cutAfter';
 import { currentLang, toJian } from '../../domain/fanti';
 import { dayGz } from '../../domain/ganzhi';
 import { md } from '../../domain/wojia';
-import { cool, plainAsk, term } from '../../domain/askKind';
+import { plainAsk, term, uneasy } from '../../domain/askKind';
 import { helpInBook, maybeMeet, unsureAway } from '../../domain/qiuzhu';
-import { AskFirst, CrisisHelp, HelpLine, Other } from '../CrisisHelp';
+import { CrisisHelp, HelpLine, Other } from '../CrisisHelp';
 import { heldQ, qOf } from '../../domain/held';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
@@ -273,10 +273,10 @@ export function readAsk(raw: string, all: DianjiBook[], now = new Date()) {
   const alias = byName.length ? '' : bookIdOf(core), named = ask ? [] : alias ? all.filter((b) => b.id === alias) : byName; // 俗称、简称（董公选日）也找得到
   /** 常见的词先一句白话、给个去处，下面才是原文（常问的话六丙，低·典籍）。 */
   const lib = q ? ask ?? libAnswer(toJian(core), now) : null;
-  // 直接去搜的只有书名、书里的名目、写到梦的，和选日子套得上句式的（同一个 sure，mang5b）；别的先问，没答以前不发出去（mang3）
+  // 认得的词直接答、直接搜；认不得的平常话照样去找。口气像求助的整句，没说「我在查书」以前不发到服务器，本机答得出的照答（D-0047 第 267 条起）
   const plain = plainAsk(raw); // 没认出来、也没有一点求助样子的：照样去书里找，找不到就老实说没找到（盲测九乙）
   const known = !!ask || /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q) || plain;
-  return { ask, q, core, named, lib, known, plain, hold: q !== '' && (!known || (!ask && raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))) };
+  return { ask, q, core, named, lib, known, plain, hold: q !== '' && !ask && ((!known && uneasy(raw)) || (raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))) };
 }
 export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const raw = qOf(p);
@@ -358,12 +358,12 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   // 同一本书的几篇并成一张卡（2026-12-25 视觉总监 31）：次序照头一处，篇名写在各篇头一条上面
   const books = new Map<string, NonNullable<ReturnType<typeof groups.get>>>();
   for (const g of groups.values()) books.set(g[0].book, [...(books.get(g[0].book) ?? []), ...g]);
-  const hints = searchHints(q);
+  const hints = hold ? [] : searchHints(q);
   // 外行问的（闰月、冲属相、寡年），和选日子答同一句；书名说它是部什么书
-  const own = ask ? [] : searchNotes(q), told: { say: string; go: { href: string; label: string }[] }[] = hold || asked ? [] /* 求助的话：不叫人挑日子、不指去解梦 */
+  const own = ask ? [] : searchNotes(q), told: { say: string; go: { href: string; label: string }[] }[] = sos || asked ? [] /* 求助的话：不叫人挑日子、不指去解梦 */ : hold ? (lib ? [lib] : [])
     : own.length ? own.map((say) => ({ say, go: [] })) : lib ? [gzOf(q) ? { ...lib, go: lib.go.filter((g) => g.href !== '#/today') } /* 干支：下面给的是那一天，不指去今天 */ : lib] : ((c) => (c ? [{ say: c.say, go: c.go ? [c.go] : [] }] : []))(commonAsk(q, new Date(), true));
   if (!told.length && !hold && !asked && named.length === 1) told.push({ say: `${named[0].title}：${cutAfter(named[0].about, '。')[0]}`, go: [] });
-  const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
+  const abroad = hold ? null : away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
   const pick = ff === 'minsu' || abroad || hold || asked || ask ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   /** 平常话在老书里的写法（剪头发 → 剃头）；搜的就是老词的，说它是什么事 */
@@ -393,11 +393,11 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
         <SearchBox initial={raw} />
         {!ready?.total && <p className="dj-note">{tidy('繁体、简体都能搜到。')}</p>}
       </header>
-      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <AskFirst key={raw} q={cool(raw) ? raw.trim() : undefined}><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
+      {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <>{!lib && !named.length && <p className="pro-intro">{tidyUser(`没找到「${raw}」。`)}</p>}<HelpLine loud /><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></>}
       {/* 搜的是书名、书里的名目、认得的平常词的不摆这一行；有字没认出来的、先问过的，带着号码 */}
-      {q && (hold || asked || !(ask || plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud={!hold /* 先问过、答了「接着找」的，和有字没认出来的，电话留一行 */} />}
+      {q && !hold && (asked || !(ask || plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud />}
       {!hold && !asked && <JieFound q={q} />}
-      {!hold && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
+      {!sos && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && MISS.test(q)) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
           {told.map((n) => <span key={n.say}>{tidyBook(n.say)}{n.go.length > 0 && <span className="dj-goes">{n.go.map((g) => <a key={g.href} href={g.href}>{g.label}<span className="go" aria-hidden="true"> ›</span></a>)}</span>}</span>)}
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
