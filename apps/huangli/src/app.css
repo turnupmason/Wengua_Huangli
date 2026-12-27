@@ -55,9 +55,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media screen and (prefers-color-scheme: dark) { :root { --scrim: rgba(23, 31, 29, 0.76); --dim: #171f1d; --sheet: #232e29; } }
 html:has(.edge-dim), html:has(.edge-dim) body { background: var(--dim); }
 .edge-dim { display: none; }
-@supports (-webkit-touch-callout: none) { /* 只有 iPhone、iPad 要 */
-  @media screen { .edge-dim { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 80; height: 8px; background: var(--dim); pointer-events: none; } }
-  .edge-dim.is-foot { top: auto; bottom: 0; }
+@supports (-webkit-touch-callout: none) { /* 只有 iPhone、iPad 要。Safari 看屏当中离边 4px 那一点压着谁，要够宽、高过 10px；只画当中一小块、伸出去一半，不压着「设置」「我的」的框 */
+  @media screen { .edge-dim { display: block; position: fixed; top: -8px; left: 0; right: 0; z-index: 80; height: 16px; background: var(--dim); clip-path: inset(0 calc(50% - 20px)); pointer-events: none; } }
+  .edge-dim.is-foot { top: auto; bottom: -8px; }
   @media (max-width: 639px) { .edge-dim.is-foot { background: var(--sheet); } } /* 手机上单子贴着底 */
 }
 * { box-sizing: border-box; }

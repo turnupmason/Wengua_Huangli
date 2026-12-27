@@ -472,7 +472,7 @@ final class TapWalk: XCTestCase {
             open("#/dianji/book?b=B018&d=dianji%2FB018.md", ls, rest: 8)
             // 页面里还有一节也叫「目录」，要阅读条上那个小的
             let toc = web.buttons.matching(NSPredicate(format: "label == '目录'")).allElementsBoundByIndex.first { $0.frame.width < 90 && $0.frame.maxY < tall }
-            if let toc { press(toc); sleep(3) }
+            if let toc { press(toc); if find("本篇目录", .any, 5) == nil { press(toc) } } // 刚打开的页偶尔吞掉头一下
             if find("本篇目录", .any, 3) != nil { seam("16-\(n)-目录") } else { fail("16-\(n)-目录", "没打开") }
         }
     }
