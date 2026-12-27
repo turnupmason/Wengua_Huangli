@@ -5,7 +5,7 @@
 import { toJian } from './fanti';
 
 /** 拼音：连着写、分开写都认；整段都拆得开才换，拆不开的多半是英文。 */
-const PY: Record<string, string> = Object.fromEntries((
+export const PY: Record<string, string> = Object.fromEntries((
   'jintian 今天 mingtian 明天 houtian 后天 dahoutian 大后天 jinnian 今年 mingnian 明年 zhege 这个 zhe 这 xia 下 ben 本 ge 个 yue 月 zhou 周 xingqi 星期 libai 礼拜 zhoumo 周末 tian 天 ri 日 hao 号 yi 一 er 二 san 三 si 四 wu 五 liu 六 qi 七 ba 八 jiu 九 shi 十 '
   + 'yuedi 月底 yuechu 月初 niandi 年底 nianqian 年前 nianhou 年后 guonian 过年 guowannian 过完年 chunjie 春节 zhengyue 正月 layue 腊月 chuyi 初一 chusi 初四 chuliu 初六 chuba 初八 qingming 清明 wuyi 五一 guoqing 国庆 yuandan 元旦 zhongqiu 中秋 duanwu 端午 dongzhi 冬至 zuijin 最近 yihou 以后 yiqian 以前 zhiqian 之前 zhihou 之后 qian 前 hou 后 li 里 dao 到 '
   + 'banjia 搬家 banxinjia 搬新家 ban 搬 jia 家 xinjia 新家 ruzhai 入宅 qiaoqian 乔迁 jiehun 结婚 hunli 婚礼 lingzheng 领证 dinghun 订婚 tiqin 提亲 lifa 理发 jianfa 剪头发 jiantou 剪头 jiantoufa 剪头发 tifa 剃发 titou 剃头 ranfa 染发 tangfa 烫发 kaiye 开业 kaizhang 开张 kaidian 开店 kaigong 开工 dongtu 动土 donggong 动工 zhuangxiu 装修 fangzi 房子 fang 房 maifang 买房 maiche 买车 tiche 提车 che 车 xinche 新车 qianyue 签约 qianhetong 签合同 hetong 合同 qian 签 '

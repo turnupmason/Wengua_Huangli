@@ -30,7 +30,7 @@ export const NEAR = `
 `.trim().split(/\s+/);
 
 type Src = Parameters<typeof bookAsk>[2];
-export const ASKS = /什么|啥|怎么|怎样|为何|吗|呢|能不能|可不可|要不要|会不会|是不是|好不好|哪|谁|几|多少|多久|可以|[?？]/;
+export const ASKS = /什么|啥|来历|由来|讲究|忌讳|说法|怎么|怎样|为何|吗|呢|能不能|可不可|要不要|会不会|是不是|好不好|哪|谁|几|多少|多久|可以|[?？]/;
 /** 够长、又不是几个拆开的词；没有问字的（ASKS），页面还要有相近的才换那一屏 */
 export const isAsk = (raw: string) => !/\s/.test(raw.trim()) && raw.trim().length > 3;
 const same = (a: string, b: string) => SAME.some((g) => [a, b].every((w) => g.some((x) => (x.length > 1 ? w.includes(x) : w === x))));
