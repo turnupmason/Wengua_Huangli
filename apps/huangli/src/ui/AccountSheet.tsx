@@ -100,12 +100,13 @@ const forEvent = [
   '当天几点办好；填了我家，再按家里人的生肖筛一遍',
 ];
 /** 第一行说他刚才想看的那件事，那件事能多得什么也排最前。 */
+const lastDay = (y: number, m: number) => ymd(new Date(y, m, 0));
 function asked(): { head: string; list: string[] } {
   const [path, q] = location.hash.split('?'), query = new URLSearchParams(q);
   if (path === '#/pick') {
     const label = showLabel(EVENT_LIST.find((x) => x.id === query.get('e'))?.label ?? '');
-    const month = /^\d{4}-(\d\d)/.exec(query.get('m') ?? query.get('d') ?? '')?.[1];
-    if (label) return { head: `看${label}${month ? `${Number(month)}月` : ''}哪几天能用`, list: [...forEvent, ...PERKS.slice(0, 3), PERKS[5]] };
+    const [y, m] = (query.get('m') ?? query.get('d') ?? '').split('-').map(Number), month = m && lastDay(y, m) >= after(6) ? m : 0; // 那个月剩不到一周、过了的，不写月份
+    if (label) return { head: `看${label}${month ? `${month}月` : ''}哪几天能用`, list: [...forEvent, ...PERKS.slice(0, 3), PERKS[5]] };
   }
   const tool = path.startsWith('#/tuisuan/') && TOOLS.find((t) => t.id === path.slice(10));
   const first = (i: number) => [PERKS[i], ...PERKS.filter((_, k) => k !== i)];
@@ -121,14 +122,16 @@ function requestedProduct() {
   return HUANGLI_PRODUCTS.find(p => p.id === (plan === 'month' ? 'huangli.member.monthly' : plan === 'year' ? 'huangli.member.yearly' : ''));
 }
 
+/** 超大字：底下那条只留扣款一句和按钮，登录、条款放回能滚的内容里；好处先摆一条，两档价钱才露得出来。 */
+const big = () => document.documentElement.dataset.fs === '3', firstN = () => (big() ? 1 : 3);
 /** 开了能多得什么：一行大字、三条。 */
 function Gains() {
   const { head, list } = asked();
-  return <><h3 className="acct-ask">{tidy(head)}</h3><ul className="acct-perks">{list.slice(0, 3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></>;
+  return <><h3 className="acct-ask">{tidy(head)}</h3><ul className="acct-perks">{list.slice(0, firstN()).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></>;
 }
 const MoreGains = () => {
   const { list } = asked();
-  return <details className="acct-help"><summary>另外 {list.length - 3} 样</summary><ul className="acct-perks">{list.slice(3).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>;
+  return <details className="acct-help"><summary>另外 {list.length - firstN()} 样</summary><ul className="acct-perks">{list.slice(firstN()).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>;
 };
 /** 两档并排：点哪档就选哪档，不扣钱；开通按底下那一颗。 */
 function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, wait = '' }: { on: HuangliProductId; pick: (id: HuangliProductId) => void; money?: (id: HuangliProductId) => string; off?: (id: HuangliProductId) => boolean; wait?: string }) {
@@ -155,6 +158,7 @@ const chargeSay = (money: string, days: number) => { const m = money.replace(/ /
 /** 未登录、为开通而来：能多得什么、多少钱、怎么试；点了「免费试」才登录。 */
 function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliProductId) => void; go: () => void }) {
   const label = joinLabel(), days = /试/.test(label) ? planOf(plan).trialDays : 0;
+  const foot = <p className="acct-foot"><button type="button" onClick={go}>已有账号，登录</button><a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a><a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a></p>;
   return (
     <div className="acct-pitch">
       <Gains />
@@ -173,9 +177,10 @@ function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliP
           <Refund />
         </details>
       </div>
+      {big() && foot}
       <Bar say={chargeSay(planOf(plan).price, days)}>
         <button type="button" className="acct-primary" onClick={go}>{label}</button>
-        <p className="acct-foot"><button type="button" onClick={go}><span>已有账号，</span>登录</button><a href={LEGAL.terms} target="_blank" rel="noreferrer">使用条款</a><a href={LEGAL.privacy} target="_blank" rel="noreferrer">隐私政策</a></p>
+        {!big() && foot}
       </Bar>
     </div>
   );

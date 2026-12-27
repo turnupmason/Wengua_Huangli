@@ -207,8 +207,8 @@ describe('网页上打开看', () => {
     at('2026-12-24T10:05');
     const kept = { next: [{ name: '交房租', date: '2027-01-05', every: true }] };
     await see('#/wode', { jia: ME, ls: { 'huangli.kept.v1': kept }, tag: '每月', act: async (c) => {
-      // 「去掉」收在「去掉哪一件」里；每月都记的，先点「去掉」，再问一句
-      fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉哪一件/.test(txt(x)))!); await settle(c);
+      // 只有一件事的直接能去掉，不先问「去掉哪一件」（看图 73）；每月都记的，先点「去掉」，再问一句
+      expect([...c.querySelectorAll('button')].some((x) => /^去掉哪一件/.test(txt(x)))).toBe(false);
       fireEvent.click([...c.querySelectorAll('button')].find((x) => /^去掉：交房租/.test(x.getAttribute('aria-label') ?? ''))!); await settle(c);
       const b = [...c.querySelectorAll('button')].find((x) => txt(x) === '以后每月都不记了')!;
       expect(b.getAttribute('aria-label')).toBe('去掉每月的交房租');

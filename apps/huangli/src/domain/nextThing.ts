@@ -50,7 +50,7 @@ export function stepsOf(chain: Chain, date: string, today: string, o: { wedding?
       ...(today > plus(man, 30) ? [] : [{ name: '满月', when: '第 30 天', date: man, src: LAO, note: `出生当天算第一天。${est}` },
       { name: '剃胎头', when: '满月前后', ...go('titai', man, today), src: '《选择》', note: '书上说满月即剃。' },
       { name: '满月酒', when: '满月以后', ...go('manyue', man, today), src: LAO }]),
-      ...(!due && today <= man ? [{ name: '起名', when: '还没起的，办出生证以前', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
+      ...(!due && today <= man ? [{ name: '起名', when: '还没起的', hash: '#/tuisuan/qiming', note: '办出生证要写名字，先想几个。' }] : []),
       ...(today > plus(bai, 30) ? [] : [{ name: '百日', when: '第 100 天', date: bai, src: LAO },
       { name: '百日宴', when: '百日前后', ...go('bairi', bai, today), src: LAO }]),
       { name: '周岁', when: '满一年', date: zhou, src: LAO, note: '抓周：摆上书、笔、算盘，看孩子先抓哪样。' }];

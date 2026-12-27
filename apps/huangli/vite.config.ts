@@ -41,7 +41,8 @@ function almanacApi(mode: string): Plugin {
         if (leafAnswer !== answer1) { leaves.clear(); leafAnswer = answer1; }
         const leafFor = (d: string) => { const x = leaves.get(d) ?? answer1(d); leaves.set(d, x); return x; };
         const url = new URL((req as { originalUrl?: string }).originalUrl ?? req.url ?? '/', 'http://localhost');
-        const now = req.headers['x-liu-now'] ? new Date(String(req.headers['x-liu-now'])) : undefined; // 30 天验收拨日子用
+        const asked = url.searchParams.get('d') ?? url.searchParams.get('on')?.split(',').sort()[0]; // 试用脚本的钟停在某一天：没拨日子的按问的那天算，真日期走远了也照答
+        const now = req.headers['x-liu-now'] ? new Date(String(req.headers['x-liu-now'])) : asked ? new Date(asked) : undefined; // 30 天验收拨日子用
         const { feedAnswer } = (await server.ssrLoadModule('/server/ical.ts')) as typeof import('./server/ical');
         const feed = req.method === 'GET' ? feedAnswer(url.pathname, url.searchParams, now, leafFor) : null;
         if (feed) { res.statusCode = feed.status; res.setHeader('Content-Type', feed.type); res.end(feed.body); return; }
