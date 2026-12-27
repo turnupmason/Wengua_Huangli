@@ -83,11 +83,10 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (o.home) add(before, '年前最好的一天');
   // 往后两周里没有好日子的：头一个答案是最近能办的那天
   const byDay = (a: TeaserDay, b: TeaserDay) => a.date.localeCompare(b.date);
-  const byUse = (a: TeaserDay, b: TeaserDay) => Number(!!a.night) - Number(!!b.night) || byDay(a, b); // 白天走得了的在前
   const g0 = [near, lead, before, ...(o.onlyWork ? [t.office, yr?.office] : [])].filter((d): d is TeaserDay => good(d) && okDay(d)).sort(byDay)[0]; // 最近的好日子，只能是最早的那个（N12-H）
   const flats = (t.days ?? []).filter((d) => d.tier === '平' && !!g0 && d.date < g0.date && okDay(d) && free(d));
   const work = o.office && flats.find((d) => o.office!(d.date)); // 平的也先给上班日：元旦、周六没人签合同（r34-C）
-  const soon0 = o.must && !o.home && g0 ? [...flats, yr?.wait].filter((d): d is TeaserDay => !!d && daysTo(g0.date, d.date) > MUST_GAP).sort(byUse)[0] : o.soon?.startsWith(o.month) && g0 && daysTo(g0.date, o.soon) > (o.soonDays ?? SOON_DAYS) ? [flats.find((d) => o.office?.(d.date)) ?? flats[0], yr?.wait].filter((d): d is TeaserDay => !!d).filter(okDay).sort((a, b) => byDay(a, b) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
+  const soon0 = o.must && !o.home && g0 ? [...flats, yr?.wait].filter((d): d is TeaserDay => !!d && daysTo(g0.date, d.date) > MUST_GAP).sort(byDay)[0] : o.soon?.startsWith(o.month) && g0 && daysTo(g0.date, o.soon) > (o.soonDays ?? SOON_DAYS) ? [flats.find((d) => o.office?.(d.date)) ?? flats[0], yr?.wait].filter((d): d is TeaserDay => !!d).filter(okDay).sort((a, b) => byDay(a, b) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
   const soon1 = soon0 && work && !o.office!(soon0.date) && daysTo(work.date, o.soon!) <= (o.soonDays ?? SOON_DAYS) ? work : soon0;
   // 同是「平」，逢杨公忌这类的，隔两三天就有不逢的，先给不逢的（r20c-5）
   const soon = soon1 && o.avoid?.(soon1.date) ? flats.find((d) => !o.avoid!(d.date) && d.date > soon1.date && daysTo(d.date, soon1.date) <= (o.must ? MUST_GAP : 3) && (!o.office || o.office(d.date) === o.office(soon1.date))) ?? soon1 : soon1;
@@ -132,11 +131,11 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     const eve = rows.find((r) => isEve(r.day.date) && good(r.day));
     rows.sort((a, b) => Number(yearEnd('', a.day.date)) - Number(yearEnd('', b.day.date)));
     if (eve && rows[0] !== eve) { rows.splice(rows.indexOf(eve), 1); rows.splice(1, 0, { day: eve.day, tags: ['除夕那天，赶着回家的选这天'] }); }
-    const least = [...(t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month)).sort(byUse), t.best, t.least].find((d) => !!d && free(d));
+    const least = [...(t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month)).sort(byDay), t.best, t.least].find((d) => !!d && free(d));
     if (now && !t.top && least?.date.startsWith(o.month) && !first2) rows.splice(0, rows.length, { day: least, tags: [least.tier === '平' && !(least as TeaserDay).hour ? '这个月能走的，不好不坏，照常走' : '这个月非走不可的，这天比别的好些'], ...(o.todayFlat && least.date > o.today ? { note: '今天是平，只是好钟点过了；定了今天走的照常走' } : {}) }, ...rows.filter((r) => r.day.date !== least.date));
   }
   // 翻到后面的月份，那个月没有好日子的：先列当月能走的，别的月份排后面（r35-C：问 1 月，头一行给 2 月）
-  const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month) && free(d)).sort((a, b) => Number(!!o.avoid?.(a.date)) - Number(!!o.avoid?.(b.date)) /* 逢杨公忌的排后面 */ || byUse(a, b)) : [];
+  const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month) && free(d)).sort((a, b) => Number(!!o.avoid?.(a.date)) - Number(!!o.avoid?.(b.date)) /* 逢杨公忌的排后面 */ || byDay(a, b)) : [];
   if (flat.length) rows.splice(0, rows.length, { day: flat[0], tags: [`${mw}能走的，不好不坏`], ...(flat[1] ? { note: `${flat.slice(1, 3).map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}也能走` } : {}) }, ...rows.filter((r) => !flat.includes(r.day) && r.day.date !== flat[0].date).map((r) => (r.pre ? { ...r, pre: undefined } : r)));
   // 头一行是「平」的，当月往后还有哪几天能走，也说一声（32i-3、32k-5）
   if (now && o.must && !o.home && rows[0]?.day.tier === '平' && !rows[0].note) { const more = (t.days ?? []).filter((d) => d.tier === '平' && d.date > rows[0].day.date && free(d) && !o.avoid?.(d.date) && !rows.some((r) => r.day.date === d.date)).sort(byDay).slice(0, 2); if (more.length) rows[0] = { ...rows[0], note: `${more.map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}也能走` }; }

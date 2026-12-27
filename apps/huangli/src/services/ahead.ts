@@ -75,7 +75,7 @@ export async function dodged(t: Teaser, o: CardOpts, item: OftenItem, ok: (d: st
   const a = o.avoid && cardRows(t, o)[0]?.day;
   if (!a || !o.avoid!(a.date) || !RANK.includes(a.tier)) return t;
   const days = (await fetchOften(plus(a.date, 1), 7, [item]).catch(() => null))?.days ?? [];
-  const xs = days.filter(({ date, tiers: [d] }) => d && RANK.includes(d.tier) && RANK.indexOf(d.tier) <= RANK.indexOf(a.tier) && (!d.none || (o.must && d.tier === '平')) && !o.avoid!(date) && !o.skip?.includes(date) && !yearEnd('', date) && (!o.office || o.office(date) || !o.office(a.date)) && ok(date)), x = xs.find((d) => !d.tiers[0].none) ?? xs[0]; // 白天走得了的在先，和预告同一条
+  const xs = days.filter(({ date, tiers: [d] }) => d && RANK.includes(d.tier) && RANK.indexOf(d.tier) <= RANK.indexOf(a.tier) && (!d.none || (o.must && d.tier === '平')) && !o.avoid!(date) && !o.skip?.includes(date) && !yearEnd('', date) && (!o.office || o.office(date) || !o.office(a.date)) && ok(date)), x = xs[0]; // 白天没有好钟点的「平」也算，先给近的（D-0047 第 197、228 条）
   return x ? { ...t, dodge: { date: x.date, tier: x.tiers[0].tier, ...(x.tiers[0].only ? { late: x.tiers[0].only } : {}) } } : t;
 }
 export async function aheadDay(today: string, e: EventId, jia: Jia, from0 = today, ask: typeof fetchTeaser = fetchTeaser, any = false): Promise<Near | null> {
