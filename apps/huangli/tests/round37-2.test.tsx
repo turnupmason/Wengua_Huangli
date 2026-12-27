@@ -348,12 +348,12 @@ describe('房子朝向配日子', () => {
 });
 
 describe('修房动土方位、大门与水路', () => {
-  it('没有白话解释的凶神也点名，不只说「这里有 1 个凶神」', () => {
+  it('只碰上一个凶神也点名、带一句白话，不只说「这里有 1 个凶神」', () => {
     render(<Tools id="xiufang" />);
     fireEvent.change(screen.getByLabelText('哪一年'), { target: { value: '1901' } });
     fireEvent.change(screen.getByRole('combobox', { name: /^要动工的方位/ }), { target: { value: '午' } });
     click('看方位');
-    expect(result()).toContain('这里有金神（凶神）'); // 辛丑年金神在寅卯午未子丑
+    expect(result()).toContain('这里有金神（老书说管刀兵）'); // 辛丑年金神在寅卯午未子丑
     expect(result()).not.toMatch(/这里有 \d+ 个凶神/);
   });
   it('名字字面吓人的（「这里有大祸」）主行不点名、不说「主官司是非」，原名在「这一方为什么这样说」里照录', () => {

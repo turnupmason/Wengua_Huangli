@@ -169,6 +169,18 @@ describe('/api/knowledge', () => {
     const found = (await call('/api/knowledge/search?q=' + encodeURIComponent('太岁'), true)).body as DianjiSearch;
     expect(found.hits.every((h) => h.text.length <= 60 && /太[岁歲]/.test(h.text))).toBe(true);
   });
+  it('全部锁着的篇目：开头几行都从本篇正文起，不是上一篇的尾巴，也不是体例、目录、记号', async () => {
+    const idx = (await call('/api/knowledge/index', null)).body as DianjiIndex, bad: string[] = [];
+    const paths = idx.fields.flatMap((f) => f.books).flatMap((b) => b.docs.slice(1).map((d) => d.path));
+    expect(paths.length).toBeGreaterThan(300);
+    for (const p of paths) {
+      const { text } = (await call(`/api/knowledge/head?p=${encodeURIComponent(p)}`, null)).body as { text: string }, first = text.split('\n')[0].replace(/\*\*/g, '');
+      if (text.length < 40 || text.length > 150 || /上一[章篇]|前一篇|上一分段/.test(first) || /^(?:上段|约定|月序约定|宫名约定|记号|体例|范围|[^：。]{0,4}(?:目录|细目)：|题[：:「]|原书文字|财团法人|「?版權|与前|本卷 ?\d+ ?条|读毕|另往前看)/.test(first)) bad.push(`${p} ${first.slice(0, 40)}`);
+    }
+    expect(bad).toEqual([]);
+    const zeji = paths.find((p) => /择吉术-2-/.test(p))!;
+    expect(((await call(`/api/knowledge/head?p=${encodeURIComponent(zeji)}`, null)).body as { text: string }).text).toMatch(/^第一小节：.*吉日选择术/);
+  });
   it('查梦的（N31-1、N31-2）：梦书排前面，搜不到的给古书的说法；会员照旧不带「另外几处」', async () => {
     const find = async (q: string, who: boolean | null) => (await call(`/api/knowledge/search?q=${encodeURIComponent(q)}`, who)).body as DianjiSearch;
     expect((await find('梦', null)).hits[0].path).toBe('dianji/B097.md');

@@ -49,6 +49,7 @@
 .dj-tt li { display: grid; grid-template-columns: var(--tagw, 5.2em) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--rule); }
 .dj-tt li:last-child { border-bottom: 1px solid var(--rule); }
 .dj-tt li .dj-t2 { justify-self: start; }
+.app :is(.dj-tt, .dj-plan9-grid) .dj-t2[data-lv='平'] { border: 1px solid var(--rule-2); } /* 和旁边的宜、不宜一样轻重，「平」不抢眼 */
 .dj-tt b { font: 600 var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .dj-tt small { display: block; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-more2 { border-top: 1px solid var(--rule); }

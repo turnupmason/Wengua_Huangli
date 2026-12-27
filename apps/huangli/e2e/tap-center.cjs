@@ -1,12 +1,12 @@
 // 点字的正中，点到的必须是它自己（2026-12-24：初一当天点「初一」打开的是十五：下面那行撑大的点按区盖住了上面的字）。
-// node e2e/tap-center.cjs <地址> [页名含,…]　RESULTS=1 连结果页一起查；W 宽（默认 402）；JOBS 同时开几页（默认 4）。有就列出来，退出码 1。
+// node e2e/tap-center.cjs <地址> [页名含,…]　RESULTS=1 连结果页一起查；W 宽（默认 402）；FS 字号（如 超大）；JOBS 同时开几页（默认 4）。有就列出来，退出码 1。
 const { webkit } = require('playwright'); const { STATES, open } = require('./screens.cjs');
 const [,, BASE, names = 'all'] = process.argv; const R = process.env.RESULTS ? require('./result-audit.cjs') : null;
 /** 不给参数：全页量一遍，可疑的记在 window.__tap；{ aim: n } 把第 n 个滑到当中，{ again: n } 再量它一次。 */
 const measure = ({ aim, again } = {}) => {
   const SEL = 'button, a[href], summary, select, input, textarea, label, [role=button], [role=switch]', out = [], keep = scrollY, say = (e) => (e.getAttribute('aria-label') || e.innerText || e.getAttribute('placeholder') || e.type || '').replace(/\s+/g, ' ').trim().slice(0, 22);
   if (aim !== undefined) return void window.__tap[aim].scrollIntoView({ block: 'center', inline: 'nearest' });
-  const top = [...document.querySelectorAll('[aria-modal=true], dialog[open]')].filter((d) => d.checkVisibility()).pop() ?? document; // 弹层开着，底下的本来就点不到
+  const top = [...document.querySelectorAll('[aria-modal=true], dialog[open], .acct-backdrop, .app-fs-menu')].filter((d) => d.checkVisibility()).pop() ?? document; // 弹层开着，底下的本来就点不到
   window.__tap ??= []; if (again === undefined) window.__tap = [];
   for (const el of again === undefined ? top.querySelectorAll(SEL) : [window.__tap[again]]) {
     if (!el.checkVisibility() || el.disabled || el.className === 'app-skip' || el.closest('[hidden], [aria-hidden=true], [inert]') || getComputedStyle(el).pointerEvents === 'none' || getComputedStyle(el).visibility === 'hidden' || +getComputedStyle(el).opacity === 0) continue;
@@ -28,6 +28,6 @@ const check = async (page) => {
 module.exports = { measure, check };
 if (require.main === module) (async () => { const b = await webkit.launch(), all = {}, W = +(process.env.W || 402);
   const queue = [...STATES, ...(R ? R.cases.map((c) => ({ ...c, ls: R.J(c.ls), at: c.at ?? '2026-12-24T10:05' })) : [])].filter((s) => names === 'all' || names.split(',').some((n) => s.name.includes(n))); const n = queue.length;
-  await Promise.all(Array.from({ length: +(process.env.JOBS || 4) }, async () => { for (let st; (st = queue.shift());) { const o = await open(b, BASE, st, { width: W }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; }
+  await Promise.all(Array.from({ length: +(process.env.JOBS || 4) }, async () => { for (let st; (st = queue.shift());) { const o = await open(b, BASE, st, { width: W, fs: process.env.FS || undefined }).catch(() => null); if (!o) { console.log(`打不开：${st.name}`); continue; }
     if (st.run) await st.run(o.page, R).then(() => R.settle(o.page)).catch(() => {}); for (const x of await check(o.page).catch((e) => [String(e.message).split('\n')[0]])) (all[x] ??= []).push(st.name); await o.ctx.close(); } }));
   await b.close(); const k = Object.entries(all); console.log(k.length ? `${n} 屏里点字的正中点错 ${k.length} 种\n${k.map(([x, p]) => `${x}　${p.slice(0, 4).join('、')}${p.length > 4 ? ` …共 ${p.length} 页` : ''}`).join('\n')}` : `${n} 屏，点字的正中点到的都是它自己`); process.exit(k.length ? 1 : 0); })();

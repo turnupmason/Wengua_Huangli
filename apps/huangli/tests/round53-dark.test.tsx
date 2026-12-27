@@ -11,6 +11,7 @@ import { dimBar } from '../src/ui/AccountFrame';
 import { Tag } from '../src/ui/dianji/answer';
 import { examDay, okDays } from '../src/ui/dianji/tools/WenchangTool';
 import { HourClock } from '../src/ui/HourViews';
+import { tidy } from '../src/ui/tidy';
 
 const css = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
@@ -55,4 +56,13 @@ it('弹层开着：上下各贴一条，状态栏跟着变色；叠两层、都�
   const a = dimBar(), b = dimBar(); expect(bar()).toBe('#7c7a74'); expect(n()).toBe(4);
   b(); expect(bar()).toBe('#7c7a74'); expect(n()).toBe(2);
   a(); expect(bar()).toBe('#f8f5ec'); expect(n()).toBe(0);
+  // 设置面板底下只压暗三成：只贴顶上一条，底栏照常
+  const c = dimBar(true); expect(bar()).toBe('#b7b4ac'); expect(document.querySelectorAll('body > .edge-dim.is-soft:not(.is-foot)').length).toBe(1); expect(n()).toBe(1);
+  c(); expect(bar()).toBe('#f8f5ec'); expect(n()).toBe(0);
+});
+
+it('这几个词各自不拆行：丈夫、前一晚、不知道、防官非口舌、甲日不宜…', () => {
+  const nw = (s: string) => [...render(<p>{tidy(s)}</p>).container.querySelectorAll('.alm-nw')].map((e) => e.textContent!.replace(/[\u200b\u2060]/g, ''));
+  for (const [s, w] of [['那天冲主祭（丈夫，属狗），这回没有列进来，换人就行', '丈夫'], ['自己先记一个日子，前一晚提醒你备香烛，照着办就好', '前一晚'], ['点开这里把它填上，不知道的可以先跳过去再说', '不知道'], ['书上叫口舌星：防官非口舌、眼疾，平日多留心些', '防官非口舌'], ['甲日不宜开仓取用钱粮，申日不宜安床', '申日不宜安床']] as const)
+    expect(nw(s).some((x) => x.includes(w)), `${s} → ${nw(s).join('｜')}`).toBe(true);
 });

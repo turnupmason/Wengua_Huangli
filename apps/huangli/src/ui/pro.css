@@ -851,7 +851,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-when em, .pro-stages .pro-summary em { font-style: normal; }
 .pro-when em:not(.seal), .pro-stages .pro-summary em:not(.seal) { color: var(--mo-2); font-size: var(--fs-sm); }
 .pro-stages .pro-summary em:not(.seal) { color: var(--jin); }
-.app .pro-when em.is-back { flex-basis: 100%; color: var(--xiong); font-weight: 600; } /* 先后反了：单独一行，看得见 */
+.app .pro-when em.is-back { flex-basis: 100%; color: var(--jin); font-weight: 600; } /* 先后反了：单独一行，看得见；和上面清单里同一个提醒色，红只给忌、凶 */
 .pro-at { color: var(--mo-2); }
 .pro-stages .pro-summary .pro-at { display: block; }
 /* 定过稿再打开：最上面一张「已定稿」，资料收成一行 */

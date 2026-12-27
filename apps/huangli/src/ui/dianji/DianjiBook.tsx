@@ -151,10 +151,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
       {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
       {!back && <BackFrom prev={ctx.from} />}
       <header className="dj-head">
-        <H1 name={b.title}>
-          {b.title}
-          <small>{tidy(fieldOf(b.field)?.label)}</small>
-        </H1>
+        <H1 name={b.title}>{b.title}</H1>{/* 门类上面那行位置里已有 */}
         {/* p26-1：有没有原文，头一眼就说 */}
         <p className="dj-kind"><small className={`dj-tag${ORIGINAL_BOOKS[b.id] ? ' is-free' : ''}`}>{ORIGINAL_BOOKS[b.id] ? '有原文' : '白话讲解'}</small>{tidy(ORIGINAL_BOOKS[b.id] ?? WHITE_ONLY)}{locked && b.docs.length > 1 && tidy('讲解免费读；别的篇目先给看开头几行，全文要会员。')}{fieldOf(b.field)?.health && !b.about.includes(HEALTH_LINE) && <span className="alm-nw">{HEALTH_LINE}。</span>}</p>
       </header>
@@ -398,7 +395,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <>{!lib && !named.length && <p className="pro-intro">{tidyUser(`没找到「${raw}」。`)}</p>}<HelpLine loud /><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></>}
       {/* 搜的是书名、书里的名目、认得的平常词的不摆这一行；有字没认出来的、先问过的，带着号码 */}
       {q && !hold && (asked || OLD_WORD.test(raw.trim()) || !(ask || plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud />}
-      {!hold && !asked && <JieFound q={q} />}
+      {!hold && !asked && <JieFound q={ask ? raw : q} />}
       {!sos && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && MISS.test(q)) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
           {told.map((n) => <span key={n.say}>{tidyBook(n.say)}{n.go.length > 0 && <span className="dj-goes">{n.go.map((g) => <a key={g.href} href={g.href}>{g.label}<span className="go" aria-hidden="true"> ›</span></a>)}</span>}</span>)}
@@ -428,7 +425,8 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           <p className="alm-state">{tidy("正在检索，第一次要几秒，之后就快了。")}</p>
         ) : (
           <>
-            <p className="pro-intro" id="dj-total" tabIndex={-1}>
+            <p className={(told.length > 0 || (pick && q.length > 4)) && !ready.total ? 'sr' : 'pro-intro'} id="dj-total" tabIndex={-1}>
+              {/* 上面答过的，底下不再说「没有这个写法」：只留给读屏和焦点（第十轮盲测 D23 D26 D48 D58） */}
               {/* 整句走 tidyUser（只管折行和标点，不改用户搜的字）：打头的「「」顶到左边线，书名号折到行首也顶格 */}
               {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && (/梦/.test(q) || !ready.total) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : told.length || oldName ? `${fb || ff || access === 'locked' ? '' : '在老书里'}没有这个写法` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
               {pages > 1 && <span className="dj-note alm-nw">第 {Math.floor(o / SEARCH_PAGE) + 1} 页，共 {pages} 页</span>}
@@ -442,7 +440,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                 {!CALENDAR_ONLY && <a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>用解梦查「{q}」</a>}
               </div>
             )}
-            {ready.total === 0 && !told.length && !oldName && (dreamy || !asked || !!ready.suggest?.length) && (
+            {ready.total === 0 && !told.length && !(pick && q.length > 4) && !oldName && (dreamy || !asked || !!ready.suggest?.length) && (
               <div className="dj-hint">
                 {dreamy ? ( // 搜梦的不给嫁娶、安葬（r01f-7），给梦里常见的
                   <>

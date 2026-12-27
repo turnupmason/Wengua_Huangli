@@ -187,7 +187,7 @@ describe('关煞：书上自带的免除条件（D-0047）', () => {
     expect([lei.hit, lei.off]).toEqual([true, false]);
     expect(lei.freeSay).toContain('「天德」「月德」');
     const yan = row('2024-03-15', '14:30', '阎王关');
-    expect([counts(yan.a), yan.a!.freeSay, yan.q!.freeSay]).toEqual([true, '书里说出生那天的天干旺就不妨；旺不旺要看整个八字，请懂行的先生看', undefined]);
+    expect([counts(yan.a), yan.a!.freeSay, yan.q!.freeSay]).toEqual([true, '书里说出生那天的天干旺就不妨；旺不旺要看整个八字，这里看不出，当个参考就好', undefined]);
   });
 });
 

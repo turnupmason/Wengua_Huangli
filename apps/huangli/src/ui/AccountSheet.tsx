@@ -154,7 +154,7 @@ function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, 
 }
 /** 底下一直在的那一条：先试几天、第几天按哪一档扣、随时可取消，和全页唯一一颗实底的。 */
 const Bar = ({ say, children }: { say: string; children: ReactNode }) => <div className="acct-bar">{say && <p>{tidy(say)}</p>}{children}</div>;
-const chargeSay = (money: string, days: number) => { const m = money.replace(/ /g, '\u00a0'); return days > 0 ? `先免费试 ${days} 天，第 ${days + 1} 天起按 ${m} 扣\u2060款，随时可取消。` : `开通当天按 ${m} 扣\u2060款，随时可取消。`; };
+const chargeSay = (money: string, days: number) => { const m = money.replace(/ /g, '\u00a0').replace('美元', '美\u2060元'); return days > 0 ? `先免费试 ${days} 天，第 ${days + 1} 天起按 ${m} 扣\u2060款，随时可取消。` : `开通当天按 ${m} 扣\u2060款，随时可取消。`; };
 
 /** 未登录、为开通而来：能多得什么、多少钱、怎么试；点了「免费试」才登录。 */
 function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliProductId) => void; go: () => void }) {

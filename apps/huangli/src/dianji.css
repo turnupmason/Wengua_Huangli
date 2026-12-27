@@ -173,7 +173,6 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-books a { display: grid; gap: 4px; height: 100%; padding: 14px 16px; /* 2026-12-17：和推算卡片同样的内边距 */ border-radius: 12px; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); text-decoration: none; }
 @media (hover: hover) { .dj-books a:hover { border-color: var(--mo-3); } }
 .dj-book > .dj-head h1 { text-indent: -0.5em; }
-.dj-book > .dj-head h1 small { text-indent: 0; } /* 书名下面的门类名（「择日通书」），不是小圈标签：不清掉就比左边线多出 12 */
 .dj-books b { font: 600 var(--fs-lg)/1.4 var(--hd); text-indent: -0.5em; }/* 书名都以「《」起头，全角书名号左半是空白：悬出半格，书名与下面作者行左缘对齐 */
 .dj-books span:not(.alm-nw, .tw, .pq-r, .pq-l) { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); overflow-wrap: anywhere; }
 /* 专门的术数与天文书：默认收起（DianjiView DEEP_FIELDS） */

@@ -945,7 +945,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
   const best = g.good.map((h) => h.zhi), cz = zhisIn(cut), other = cz.length > 0 && !best.some((x) => cz.includes(x));
   /** 盘上标「长途避」的：一整天的，过了的也标。 */
   const farZhi = new Set(farAvoid(z?.hours ?? [], offZhi));
-  const showHours = (list: string[]) => hourText(clockSay(list).join('、'));
+  const showHours = (list: string[]) => clockSay(list).map((x, i, a) => <span key={x} style={{ display: 'inline-block' }}>{hourText(x + (i < a.length - 1 ? '、' : ''))}</span>); // 一个时辰连它的钟点一起挪行，比一行还长才在里头折
   const hrs = (re: RegExp) => z?.hours.filter((h) => re.test(h.verdict) && !jieTag(h) && !offZhi.has(h.zhi)).map((h) => h.zhi) ?? [];
   const ok = hrs(/吉/).filter((x) => !best.includes(x) && !(isToday && hourGone(x, clock.h)));
   const away = (xs: string[]) => { const b = xs.filter((x) => farZhi.has(x)); const rank = ['次吉', '吉', '大吉'], lv = (x: string) => rank.indexOf(z?.hours.find((h) => h.zhi === x)?.verdict ?? ''), same = xs === ok ? b.filter((x) => lv(x) >= rank.indexOf(g.level)) : [], top = same.length ? rank[Math.max(...same.map(lv))] : ''; /* 一样是大吉却没列在最好里，说清为什么（r27b-D2、r27d-3） */ return b.length ? `；跑长途避开${b.map((x) => `${x}时`).join('、')}${same.length ? `，${same.length < b.length ? `${same.map((x) => `${x}时`).join('、')}` : ''}办别的事${top === g.level ? '也' : ''}是${top}，只是先列不用避的` : ''}` : ''; };
