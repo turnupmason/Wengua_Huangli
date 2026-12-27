@@ -74,6 +74,7 @@ describe('付费卡', () => {
   });
   it('点过去是开通卡的，按钮先说要会员', () => {
     const t = flat(open(wed())); expect(t).toContain('定稿要会员›'); expect(t).not.toContain('去定稿');
+    expect(t.split('定稿要会员›')).toHaveLength(2); // 几件都定了，只在最后一张卡说一遍
   });
 });
 
