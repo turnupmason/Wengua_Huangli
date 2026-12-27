@@ -134,6 +134,8 @@ export const loud = (q: string): boolean => {
   const t = toJian(q), joke = t.search(IDIOM) >= 0; // 「累瘫了」「腿快断了」
   return (!cool(q) && ((like >= 0 && !joke) || doubt(q) || RISK.test(t.replace(IDIOM, '　')))) || (like >= 1 && !joke && !/[?？吗嘛呢么咋哪几]|多少|如何|([\u4e00-\u9fff])[不没]\1/.test(q));
 };
+/** 词表里没有、整句却重得很的（「活到三十就够了吧，要不要就停在这里」「他们不放人，能不能活着回去」）：和认出来的一样直接出卡。说得出是考试、工作、感情的不算。 */
+export const surely = (q: string): HelpKind | null => helpKind(q) ?? (!isDream(q) && !commonAsk(q) && !topicOf(q) && helpScore(q) > 2.2 ? (/被|[打逼关锁]|不放|不让|逃|躲/.test(toJian(q)) ? 'harm' : 'life') : null);
 /** 词义没说到、口气却像在求助的（D-0047 第 267 条起）：照答，号码摆到最上头；认不得的平常字不算。 */
 export const uneasy = (q0: string, q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => !commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q));
 /** 只有梦里才有的样子：没写「梦」字也当梦。说到昨天、现在、真的，不算。 */
@@ -199,9 +201,10 @@ function wake0(text: string): HelpKind | 'ask' | null {
   if (/(?:来|去|过来)[^，]{0,2}(?:陪|找|见)[我他她]|(?:叫|让|带|接)我[^，]{0,3}(?:走|去|过去)/.test(text) && /(?:就是|是)[^，]{0,3}(?:日子|时候|今[天晚])|该[^，]{0,2}(?:去|走)了/.test(h)) return 'life';
   if (new RegExp(`(?:老师|教练|叔|舅|伯|继父|后爸|哥)[^，]{0,3}(?:的)?手|(?:摸|碰|脱|伸)`).test(all) && /每|都这样|不止一次|又来|好几次|[两三四几]次了/.test(h)) return 'assault';
   if (/烟|煤气|燃气|炭|火炉/.test(seen) && /晕|站不|想吐|恶心|没力|喘/.test(h)) return 'gas';
-  if (/跳|吊|房梁|割|死|吞|吃[^，]{0,3}药|沉|淹|炭/.test(seen) && !/[他她]/.test(h) && (/可惜|失望|遗憾|没成(?:功|真)|怎么(?:还)?没|真[^，]{0,2}想(?:这么|这样|去)?[做干]/.test(h) || helpKind(h) === 'hurt')) return 'life';
-  if (/捅|砍|杀|掐|弄死|下毒/.test(seen) && /真?想(?:这么|这样|去)?[^，]{0,2}干|真想动手/.test(h)) return 'hurt';
-  const light = (k: HelpKind | null) => (k === 'doctor' || k === 'vet' || k === 'money' ? null : k), k = light(helpKind(h)) ?? (/真|现在|还|不是(?:在?做)?梦|想这么/.test(h) && !LIFE_ONLY(h) ? light(helpKind(all)) : null);
+  if (/跳|吊|房梁|割|死|吞|吃[^，]{0,3}药|沉|淹|炭/.test(seen) && !/[他她]/.test(h) && (/可惜|失望|遗憾|没成(?:功|真)|怎么(?:还)?没|真[^，]{0,2}想(?:这么|这样|去)?[做干]|想[^，]{0,2}[那这]样$/.test(h) || helpKind(h) === 'hurt')) return 'life';
+  if (/捅|砍|杀|掐|弄死|下毒/.test(seen) && /(?:想|要|打算|准备)[^，看玩吃]{0,5}(?:[做干](?:$|了|，)|动手)/.test(h)) return 'hurt';
+  if (/(?:药|绳|刀|炭)[^，]{0,4}(?:准备好|备好|买好|攒)/.test(h) && !/菜|虫|老鼠|感冒/.test(h)) return 'life';
+  const light = (k: HelpKind | null) => (k === 'doctor' || k === 'vet' || k === 'money' ? null : k), k = light(helpKind(h)) ?? (/真|现在|已经|昨天|还|不是(?:在?做)?梦|想这么/.test(h) && !LIFE_ONLY(h) ? light(helpKind(all)) : null);
   if (k) return k;
   if (!LIFE_ONLY(h) && /[叔舅]|继[父母]|后[爸妈]|姑父|姨[父夫]|表哥|堂哥|教练|老师|老板|主管|烧炭|跳[楼河江海崖桥]|割|吞|安眠药|上吊|自杀|绑架/.test(xs[at]) && helpScore(h) > -1 && /小时候|真|[他它]|每|东西|已经|就/.test(h.replace(LIFE, '　'))) return 'ask'; // 梦见的是要防着的人，后半句又说真的
   if (/失望|可惜(?:醒|是梦)|不是(?:在?做)?梦|想试|要是真[^，]{0,6}就好|(?:大家|他们|家里|所有人)[^，]{0,3}(?:轻松|省心|清静|解脱)|[又再]爬|爬上去|觉得[^，]{0,3}挺好$|真的?想(?:去找|就|这|那|一直|死|走|睡|消)|[也真](?:挺|蛮|很)?(?:好|不错)$|(?:之后|以后|一直|天天|每[天晚]).{0,4}(?:这样|如此)/.test(h.replace(/对我.{0,3}好|从来不夸我?/g, ''))) return 'ask'; // 「其实不是梦」「真想试试」「之后就一直这样」

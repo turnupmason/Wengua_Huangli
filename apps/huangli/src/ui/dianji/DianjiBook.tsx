@@ -22,8 +22,8 @@ import { cutAfter } from '../../domain/cutAfter';
 import { currentLang, toJian } from '../../domain/fanti';
 import { dayGz } from '../../domain/ganzhi';
 import { md } from '../../domain/wojia';
-import { plainAsk, term, uneasy } from '../../domain/askKind';
-import { helpInBook, maybeMeet, unsureAway } from '../../domain/qiuzhu';
+import { plainAsk, surely, term, uneasy } from '../../domain/askKind';
+import { helpInBook, helpKind, maybeMeet, unsureAway } from '../../domain/qiuzhu';
 import { CrisisHelp, HelpLine, Other } from '../CrisisHelp';
 import { heldQ, qOf } from '../../domain/held';
 import { FoldEnd } from './FoldEnd';
@@ -261,14 +261,16 @@ function lastSearch(): { h: string; y: number; hit?: string; top?: number } | nu
 }
 
 const SENDS = '点了才会拿这几个字去书里找。';
+/** 查书的照查；认出来的、整句重得很的给求助。 */
+const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) ? null : surely(raw));
 /**
  * 搜的这句答不答得出、拿哪个词去书里找（盲测九乙）：整句的问话先由 bookAsk 直接答，答不了的照旧认词。
  * 求助的整句不走这里；心里不好的、像碰上危险的（unsureAway、maybeMeet），只有整句每个字都认得才直接答。
  */
 export function readAsk(raw: string, all: DianjiBook[], now = new Date()) {
-  const ask = raw && !helpInBook(raw) ? bookAsk(raw, now, { books: all, tools: TOOLS }) : null;
+  const ask = raw && !sosIn(raw) ? bookAsk(raw, now, { books: all, tools: TOOLS }) : null;
   // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的、心里不好的整句照旧先问（下面都看原话 raw）
-  const q = ask?.w || (raw && !helpInBook(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
+  const q = ask?.w || (raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
   const core = q.replace(/[《》\s]/g, ''), byName = all.filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   const alias = byName.length ? '' : bookIdOf(core), named = ask ? [] : alias ? all.filter((b) => b.id === alias) : byName; // 俗称、简称（董公选日）也找得到
   /** 常见的词先一句白话、给个去处，下面才是原文（常问的话六丙，低·典籍）。 */
@@ -291,7 +293,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const key = `${q}|${o}|${fb}|${ff}`;
   // 求助的、认不出又很重的整句：没说「我在查书」以前不发到服务器（mang3）
   const [book, setBook] = useState(''); // 答过「我在查书」的那句
-  const sos = q && book !== raw ? helpInBook(raw) : null;
+  const sos = q && book !== raw ? sosIn(raw) : null;
   const asked = book === raw && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
   const hold = !!sos || (!asked && unsure);
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));

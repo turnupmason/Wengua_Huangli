@@ -33,13 +33,13 @@ export const TOLD = /[我俺咱冇]|他们|出事|轻松|自己(?!爬|走|抓|�
 /** 有人要死、要伤人、正被伤害。水淹、着火、发烧、走丢、催债出现在安排里多半是平常事，只留号码。 */
 const GRAVE = /^(?:life|hurt|harm|abuse|assault|wound|bleed|poison|bully|photo|park)$/;
 /** 病得急、眼看要出人命的；低烧、打过疫苗不算。 */
-const DYING = /不醒|叫不(?:应|动)|没反应|没呼吸|没气|没断气|有动静|发紫|抽[搐筋]|不能动|动不了|讲不出|说不出话|倒[地在]|喘不|救命|咽不下|胸[口闷]?[^，。]{0,3}[疼痛闷]/;
+const DYING = /不醒|[叫喊]不(?:应|动)|没反应|没呼吸|没气|没断气|有动静|发紫|抽[搐筋]|不能动|动不了|讲不出|说不出话|倒[地在]|喘不|没力气|救命|咽不下|胸[口闷]?[^，。]{0,3}[疼痛闷]/;
 /** 一格里写了几条的，逐条看。 */
 const parts = (t: string) => t.split(/[；;。\n]+/).filter((x) => x.trim());
 const judge = once((t: string): HelpKind | 'ask' | null => {
   if (!meant(t) && named(t)) return null;
   const k = noteKind(t);
-  if (k) { const s = toJian(t), c = s.replace(RITE, '·'); if (c !== s && !TOLD.test(c) && !noteKind(c)) return null; } // 「孝子捧遗像走在最前面」「灶口不要冲着水龙头」
+  if (k && !meant(t)) { const s = toJian(t), c = s.replace(RITE, '·'); if (c !== s && !TOLD.test(c) && !noteKind(c)) return null; } // 「孝子捧遗像走在最前面」「灶口不要冲着水龙头」
   if (k && k !== 'ask' && !GRAVE.test(k) && !(k === 'ill' && DYING.test(toJian(t)))) return 'ask';
   return k === 'ask' && /《.+》/.test(t) ? null : k ?? (helpKind(t) === 'doctor' && /[喘透抖]\s?[唔不][到上过]/.test(toJian(t)) ? 'ask' : null); // 看病的照记（「医生说半年后再来」），喘不上气的不算
 });
