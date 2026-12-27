@@ -72,7 +72,7 @@ describe('神诞与斋日', () => {
     expect(text(await day('2027-10-08'))).toMatch(/世人斋戒.*斋日不在十斋日里/);
   });
   it('小月的月底说一声记在三十的那几位（2026 年七月廿九：地藏王菩萨）', async () => {
-    expect(text(await day('2026-09-10'))).toMatch(/记在三十的地藏王菩萨圣诞。这个月只有二十九天/);
+    expect(text(await day('2026-09-10'))).toMatch(/三十那天的地藏王菩萨圣诞。这个月只有二十九天/);
   });
   it('连着几天的写明是哪一条，不写「同上」', async () => {
     const t = text(await day('2027-02-10'));
@@ -85,6 +85,18 @@ describe('神诞与斋日', () => {
     await waitFor(() => expect(text(c)).toContain('按农历算'));
     return c;
   };
+  it('头一颗按钮跟着那一天：常拜的几位照提醒，别的神诞、迎财神放进日历，没有神诞的才是初一、十五', async () => {
+    for (const [d, want] of [['2027-03-26', '前一晚提醒我'], ['2027-02-10', '加到日历，前一晚提醒'], ['2027-02-18', '加到日历，前一晚提醒'], ['2026-12-24', '初一、十五前一晚提醒我'], ['2027-03-08', '初一、十五前一晚提醒我']]) {
+      const c = await day(d); await waitFor(() => expect(c.querySelector('.dj-share button')?.textContent, d).toBe(want)); cleanup();
+    }
+  });
+  it('叫「真人」的是好几位，大字写最近的那一位；观音两个日子还是一位', async () => {
+    const go = async (q: string) => { const { container: c } = render(<ShendanTool />); fireEvent.click(btn(c, /找神佛/)); fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: q } }); fireEvent.click(btn(c, /查一查/)); await waitFor(() => expect(c.querySelector('.dj-ans-head')).toBeTruthy()); return [c.querySelector('.dj-ans-head')!.textContent!, c.querySelector('.dj-ans-say')!.textContent!].map((s) => s.replace(/[\u2060\u200b]/g, '')); };
+    const [head, say] = await go('真人');
+    expect(head).toMatch(/^.+真人圣诞：2027年/); expect(say).toBe('名字里有「真人」的有 11 位，最近的排在前面。'); cleanup();
+    const [h2, s2] = await go('观音');
+    expect(h2).toBe('观音：2027年3月26日\u00a0周五'); expect(s2).toContain('一年有 2 个日子');
+  });
   it('找神佛：换成下一年的日子以后按先后排，前五个才是「最近的」', async () => {
     const c = await find('2026-06-01', '真人');
     const ds = [...c.querySelectorAll('.dj-ans-rows dd')].map((x) => /(\d{4})年(\d+)月(\d+)日/.exec(x.textContent ?? '')!.slice(1).map((n) => n.padStart(2, '0')).join('-'));
@@ -168,7 +180,7 @@ describe('神诞与斋日', () => {
   });
   it('网页里点「提醒我」：到提醒页勾着的就是刚才要的那一样，不是「每天宜什」', async () => {
     const boxes = () => Object.fromEntries([...document.querySelectorAll<HTMLInputElement>('.remind-feeds input')].map((x) => [x.parentElement!.textContent!.slice(0, 4), x.checked]));
-    const url = () => decodeURIComponent(document.querySelector<HTMLInputElement>('input[aria-label="订阅地址"]')!.value);
+    const url = () => decodeURIComponent(document.querySelector<HTMLInputElement>('[aria-label="订阅地址"]')!.value);
     let c = await find('2026-12-24', '关公');
     fireEvent.click(btn(c, /前一晚提醒我/));
     expect(location.hash).toBe('#/tixing?to=gods'); expect(readRemind().gods).toEqual(['关圣帝君']);
@@ -350,7 +362,7 @@ describe('本命与流年', () => {
     expect(WED_NOTE.金星).toContain('肚腹'); expect(WED_NOTE.金星).not.toContain('肠胃');
     expect(STARS.金星.say + STARS.金星.nv).not.toContain('肠胃');
     const t = text(await run('1997-06-01', /^男$/)); // 2027 年虚岁 31，男命值金星
-    expect(t).toMatch(/想结婚的可以办，挑好日子就行.*；书上说这年办婚事的，要留心肚腹上的毛病；避开下面几天/); expect(t).not.toContain('老书没说'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
+    expect(t).toMatch(/想结婚的可以办，挑好日子就行.*；书上说这年有贵人、添人口，办婚事的顺带留心肚腹；避开下面几天/); expect(t).not.toContain('老书没说'); expect(t).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
     cleanup();
     expect(text(await run('1998-06-01', /^男$/))).toContain('原话：「男子福禄至，女子口舌侵。名曰福禄星，大人见喜，远行有财，添人进口；女人不利，无灾难，不宜渡河」。');
     cleanup();
@@ -369,7 +381,7 @@ describe('本命与流年', () => {
   it('孩子、八十以上的老人：「这一年怎么过」不说办婚事、怀孕；折叠里引书的话照留，也不叠两个「书上」', async () => {
     const kid = text(await run('2015-09-10', /^男$/)); // 2027 年虚岁 13，男命值金星
     expect(kid).toContain('读书、和同学：有人肯帮，也少和人闹别扭'); expect(kid).not.toMatch(/工作：|感情：|钱：/);
-    expect(kid).toContain('原话：「贵人见喜，添人进口，婚姻嫁娶恐有肚腹之灾」。');
+    expect(kid).toContain('原话：「贵人见喜，添人进口」。'); expect(kid).not.toMatch(/婚姻|嫁娶|肚腹/);
     cleanup();
     const girl = text(await run('2013-06-01', /^女$/)); // 虚岁 15，女命值罗睺
     expect(girl).toContain('身体：留心眼睛'); expect(girl).not.toContain('身体：留心眼睛；有身孕'); expect(girl).not.toContain('书上说：书上');
@@ -476,6 +488,10 @@ describe('文昌位与考试', () => {
     expect(t).toContain('《永宁通书》：申位（西南偏西）。书上说修屋用这一方，或用这一支的日子、时辰。'); expect(t).toContain('《选择求真》：也按出生那年，取「申」');
     expect(t).toContain('今年（丙午年）：《协纪辨方书》排在巳位（东南偏南），《鳌头通书》《永吉通书》《选择求真》排在申位（西南偏西）。');
     expect(t).toContain('书上没说拿来挑日子'); expect(t).not.toContain('借来对照'); expect(t).toContain('就是科名山');
+  });
+  it('孩子的宿曜不提婚事，大人照旧', () => {
+    expect(settle('友', () => '吉', true).yi).toBe('交朋友、聚会请客'); expect(settle('友', () => '吉').yi).toContain('谈婚事');
+    expect(settle('坏', () => '凶', true).bu).not.toContain('婚');
   });
   it('书桌那句不写「西南偏西边」', async () => {
     const t = await run('1996-06-15');

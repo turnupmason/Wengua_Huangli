@@ -227,7 +227,8 @@ export async function search(
         if (!res[0].test(doc)) continue;
         const paid = !!opt.free && d !== b.docs[0];
         let heading = '';
-        doc.split('\n').forEach((line, i) => {
+        const flat = (l: string) => plain(l.replace(/\||<br\s*\/?>/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
+        doc.split('\n').forEach((line, i, all0) => {
           if (/^#{1,6}\s/.test(line)) heading = plain(line.replace(/^#+\s*/, ''));
           if (!res.every((r) => r.test(line))) return;
           if (!wantDark && DARK.test(line)) return;
@@ -236,7 +237,8 @@ export async function search(
           if (!shown) return;
           out.total++;
           for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
-          const text = plain(line.replace(/\||<br\s*\/?>/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
+          let text = flat(line);
+          if (/^.{1,36}[：:]$/.test(text)) { const next = all0.slice(i + 1).find((l) => l.trim()) ?? ''; if (!/^\s*[#|`]/.test(next)) text += flat(next); } // 「入宅总论：」这样只起个头的，带上下面头一条
           // 只给搜到的那句前后两三行（2026-12-25 视觉总监 31）：从这一句的开头起，句子太长的从前面十六个字起
           const word = Math.max(0, text.search(res[0])), from = Math.max(0, word - 30), stop = text.slice(from, word).search(/[。；！？][^。；！？]*$/);
           const at = stop >= 0 ? from + stop + 1 : word <= 30 ? 0 : word - 16;
