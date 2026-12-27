@@ -21,7 +21,7 @@ import { dreamAnswer } from './searchDream';
 import { iso as dayIso, md, nextTerm, ymdSay } from './searchDays';
 import { termAnswer } from './searchTerms';
 import { commonAsk } from './commonAsk';
-import { askSpan, splitOff } from './askSpan';
+import { askHour, askMiss, askSpan, splitOff } from './askSpan';
 import { plainSay } from './eventWays';
 
 /**
@@ -460,7 +460,7 @@ const HOUR_RE = /几点|几时|吉时|好时辰|什么时辰|哪个时辰/;
 /** fix16 E-03c：只说挑日子、没说哪件事的。 */
 const GENERIC = ['看日子', '挑日子', '选日子', '择日', '择吉', '好日子', '吉日', '看黄历', '查黄历', '算日子', '定日子', '哪天好', '哪天吉利', '哪天最好'];
 /** 第八轮 U12-4（w3-T2）：买喝的、点外卖这类日常小事，不按字面猜到开业。 */
-const DAILY = [/* 第九轮 T9（k11-T4、k12-T2、v8-B3） */ '办卡', '菜刀', '水果刀', '买菜刀', '办银行卡', '办信用卡', '办会员卡', '发朋友圈', '发动态', '发微博', '修车', '保养车', '车保养', '洗车', '年检', '换轮胎', '换机油', '加油', '快递', '看电影', '跑步', '放风筝', '打球', '踢球', '打篮球', '打羽毛球', '羽毛球', '遛狗', '做饭', '送礼', '送花', '买花', '收拾屋子', '收拾房间', '化妆', '卸妆', '学化妆', '买化妆品', '化妆品', '口红', '香水', '敷面膜', '面膜', '接手机', '接电话', '打电话', '交电费', '交水费', '奶茶', '咖啡', '外卖', '买菜', '逛街', '购物', '网购', '零食', '吃饭', '吃火锅', '下馆子', /* 第三十三批：再试几百句补的 */ '游泳', '瑜伽', '打羽毛球', '加班', '请假', '调休', '放假', '迟到', '早退', '值班', '值日', '通勤', '写作业', '做作业', '看书', '学英语', '打游戏', '玩游戏', '刷手机', '追剧', '看剧', '演唱会', '看演出', '看展', '漫展', 'cos', '追星', '签售', '剪视频', '复习', '背书', '买米', '囤米', '囤货', '存钱', '取钱', '转账', '汇款', '理财规划', '超市', '买包', '买鞋', '买水果', '发视频', '发抖音', '发小红书', '发微信', '睡觉', '起床', '午睡', '洗脸', '刷牙', '刮胡子', '按摩', '足疗', '泡脚', '桑拿', '汗蒸', /* 第八轮第二轮 pick#22（U12-4、y2-B1）：公司里换座位 */ '工位', '换座位', '搬座位', '调座位'];
+const DAILY = ['换手机号', '换个手机号', '换号码', '换电话号码', '办手机卡', /* 第九轮 T9（k11-T4、k12-T2、v8-B3） */ '办卡', '菜刀', '水果刀', '买菜刀', '办银行卡', '办信用卡', '办会员卡', '发朋友圈', '发动态', '发微博', '修车', '保养车', '车保养', '洗车', '年检', '换轮胎', '换机油', '加油', '快递', '看电影', '跑步', '放风筝', '打球', '踢球', '打篮球', '打羽毛球', '羽毛球', '遛狗', '做饭', '送礼', '送花', '买花', '收拾屋子', '收拾房间', '化妆', '卸妆', '学化妆', '买化妆品', '化妆品', '口红', '香水', '敷面膜', '面膜', '接手机', '接电话', '打电话', '交电费', '交水费', '奶茶', '咖啡', '外卖', '买菜', '逛街', '购物', '网购', '零食', '吃饭', '吃火锅', '下馆子', /* 第三十三批：再试几百句补的 */ '游泳', '瑜伽', '打羽毛球', '加班', '请假', '调休', '放假', '迟到', '早退', '值班', '值日', '通勤', '写作业', '做作业', '看书', '学英语', '打游戏', '玩游戏', '刷手机', '追剧', '看剧', '演唱会', '看演出', '看展', '漫展', 'cos', '追星', '签售', '剪视频', '复习', '背书', '买米', '囤米', '囤货', '存钱', '取钱', '转账', '汇款', '理财规划', '超市', '买包', '买鞋', '买水果', '发视频', '发抖音', '发小红书', '发微信', '睡觉', '起床', '午睡', '洗脸', '刷牙', '刮胡子', '按摩', '足疗', '泡脚', '桑拿', '汗蒸', /* 第八轮第二轮 pick#22（U12-4、y2-B1）：公司里换座位 */ '工位', '换座位', '搬座位', '调座位'];
 /** 一个说法都没对上的，按话里说的是哪一类给最近的一件；前面的先认。 */
 const CLOSEST: [RegExp, EventId][] = [
   [/活动|促销|上新|周年庆/, 'kaiye'], [/佛|庙|寺|香|祖|菩萨|拜/, 'jisi'], [/病|疼|痛|药|牙|眼科|医|感冒|咳|炎|痒|晕|不舒服|疹|肿/, 'qiuyi'], [/学|课|论文|考|题|培训/, 'kaoshi'], [/客|宾|朋友|同学|聚|饭|酒|餐|宴|派对|轰趴|ktv|唱k|唱歌/, 'yanke'],
@@ -662,6 +662,7 @@ function search1(said: string, now: Date): EventSearch {
   // 「避开清明祭祖」要找的是祭祖，不是清明：要让开的那半句先拿掉
   const cut = splitOff(q, dayIso(now));
   if (cut.off && cut.rest !== q && cut.rest.length > 1) return search1(cut.rest, now);
+  if (movesBy(q)) return search1('搬家', now);
   const gone = KIN_GONE.test(q);
   // 「本命年结婚」问的是结婚：给那件事，本命年另有一页
   const bm = /本命年|[犯冲值]太岁/;
@@ -748,11 +749,14 @@ const events = () => (known ??= new Set([...EVENT_LIST.flatMap((e) => [e.label, 
 const HEAVY = /走了|不在了|没了|老了|离开|出走/;
 /** 三个字以内、没有人也没有动作的短词（桃木剑、腊八粥）：当成在查一个词。 */
 const SHORT = /^[^我你他她它别不没了去走跳离割救帮打活死伤怕累想要让被吗吧呢碰摸抱亲]{1,3}$/;
+/** 「月底前搬走」「三月之前必须搬完」：说了期限、别的一个字没多的，是搬家。没说期限的、多说了别的照旧先问（可能是要离开谁）。 */
+const DUE = /(?:前|底|之内|以内|内)$|^(?:这|本|下)个?[周月]/;
+const movesBy = (q: string): boolean => { const today = nowClock().day, sp = askSpan(q, today); return !!sp && DUE.test(sp.say) && /^(?:就|都|我们?|家里|房子|全部|都|一定|必须|得|要|想|把家)*搬(?:走|完|出去|好|掉|空)(?:了|哪[天日](?:好|合适)?|几号|什么时候)*[？?]?$/.test(q.replace(sp.say, '').replace(/[\s，]/g, '')); };
 /** 说到别人、说到走和最后的（「他出差几天 我哪天搬走才来得及」）：换说法、剪掉时间会把要紧的那半句弄没，照原话判。 */
 const TOLD = /[他她它]|不在|出差|[来赶]得及|瞒|偷|悄|躲(?![开过])|逃|离|走(?!亲)|最后(?!一?[天周个])|不[到了]|结束|再也|没人|告别|一个人|安静/;
 export function sure(q0: string): boolean {
-  if (sure0(q0)) return true;
-  if (TOLD.test(toJian(q0))) return false;
+  if (sure0(q0) || movesBy(toJian(q0))) return true;
+  if (TOLD.test(toJian(q0).replace(/其[他它]/g, ''))) return false;
   const bare = bareOf(q0, nowClock().day), said = plainSay(bare), s = said?.[1] ?? bare;
   if (s === q0 || s.length < 2 || ownFuneral(q0) || !sure0(s)) return false;
   if (said) return true;
@@ -778,7 +782,8 @@ const TERM = /^(?:[今明][年天日]|本周|每[天日]|我的)?(?:[犯冲值�
 const INFO = /孕|预产|为什么|为啥|多久|讲究|注意|怎么|什么(?!时候)|准备|多少|禁忌|规矩|习俗|风俗/;
 /** 拿掉要避开的那半句和他说的那几天，剩下的才是事；拿完没剩什么的照原话 */
 const bareOf = (q: string, today: string): string => {
-  const { rest, off } = splitOff(q, today), sp = askSpan(rest, today)?.say, b = (sp && rest.includes(sp) ? rest.replace(sp, '') : off ? rest : q).replace(/^(?:的|，|、|里|在|再|去)+/, '');
+  const { rest, off } = splitOff(q, today), out = [askSpan(rest, today)?.say, askHour(rest)?.say, askMiss(q, today)].filter((x): x is string => !!x && rest.includes(x));
+  const b = (out.length ? out.reduce((s, x) => s.replace(new RegExp(`(?:等|到|趁|赶在|放)*${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:那一?[天段]|当天|那几天|期间|之间|中间|这段时间|的时候|时候|了)?`), ''), rest) : off ? rest : q).replace(/^(?:的|，|、|里|在|再|去|\s)+|(?:要|只要)?的?[\s，、]*$/g, '');
   return b.length > 1 ? b : q;
 };
 /** 去掉哪天、能不能、好不好这些问法，剩下要办的事 */
@@ -795,6 +800,23 @@ const BET = /手气|盲盒|抽卡|麻将|打牌|斗地主|彩票|刮刮乐|抽�
 const labelOf = (id: EventId) => showLabel(EVENT_LIST.find((e) => e.id === id)!.label);
 /** 「外婆没了」「爷爷走了」「外公老了」是说人过世（第十轮复测 p19-1）；「钱没了」「手机没了」不是。 */
 const KIN_GONE = /(爷|奶|外公|外婆|姥|爸|妈|父亲|母亲|公公|婆婆|叔|伯|姑|舅|姨|老伴|老人|长辈|太公|太婆|阿公|阿嬷|阿婆)[^，。]{0,2}(没了|走了|老了|不在了)$/;
+/** 一句话切成认得的词：盖住的字最多，一样多的用词少的（长词先认）。给每个词的头尾。 */
+function cutWords(q: string, words: string[]): [number, number][] {
+  const best: { n: number; k: number; segs: [number, number][] }[] = [{ n: 0, k: 0, segs: [] }];
+  for (let i = 1; i <= q.length; i++) {
+    best[i] = best[i - 1];
+    for (const w of words) if (w.length <= i && q.startsWith(w, i - w.length)) {
+      const p = best[i - w.length], x = { n: p.n + w.length, k: p.k + 1, segs: [...p.segs, [i - w.length, i] as [number, number]] };
+      if (x.n > best[i].n || (x.n === best[i].n && x.k < best[i].k)) best[i] = x;
+    }
+  }
+  return best[q.length].segs;
+}
+/** 这个词在话里每一处都是跨着别的词切出来的 */
+const crossed = (q: string, w: string, segs: [number, number][]): boolean => {
+  for (let i = q.indexOf(w); i >= 0; i = q.indexOf(w, i + 1)) if (!segs.some(([a, b]) => a < i + w.length && b > i && (a < i || b > i + w.length) && !(a <= i && b >= i + w.length))) return false;
+  return true;
+};
 function search0(q0: string, now: Date): EventSearch {
   const raw = q0.trim();
   if (!raw) return { hits: [] };
@@ -824,7 +846,9 @@ function search0(q0: string, now: Date): EventSearch {
   const hits: EventHit[] = [];
   const add = (h: EventHit) => !hits.some((x) => x.id === h.id) && hits.push(h);
   // 打的词里含整个说法（或事项名）时只认这些；只是某个说法的一段时才放宽（「订婚」不再带出「订婚纱」）
-  const whole = (x: string) => q.includes(x);
+  const vocab = [...ALIAS.flatMap((a) => a.words), ...shown.map((e) => e.label)].filter((x) => x.length > 1 && q.includes(x)), segs = cutWords(q, vocab);
+  // 压在两个词中间切出来的不算（「铺面签约」里没有「面签」）
+  const whole = (x: string) => q.includes(x) && !crossed(q, x, segs);
   // 第六轮 Q-28：只搜「周年」这类推算的词时，不按一段去配「结婚周年」
   const exact = ALIAS.some((a) => a.words.some(whole)) || shown.some((e) => e.label.includes(q) || whole(e.label)) || TOOL_WORDS.some((t) => t.words.includes(q));
   // 打的词里已含更长的说法或事项名时，短的那个不再单算（第五轮 Q-28：搜「室内装修」不说古书里没有「装修」；Q-23：「车子开光」不带出神像开光）
@@ -861,6 +885,7 @@ function search0(q0: string, now: Date): EventSearch {
   if (hits.length && HOUR_RE.test(q)) return { hits: hits.map((h, i) => ({ ...h, note: i ? undefined : `问几点的，点下面「看今天的好时辰」；要挑日子，看「${h.label}」` })), link: { href: '#/today', label: '看今天的好时辰' } };
   // fix16 E-04g：520、七夕、情人节链到那一天（今天就是的，链今天）
   const day = DAYS.find((d) => d.words.some((w) => q.includes(w)));
+  if (social && /领证|扯证|结婚|婚礼|订婚/.test(q) && !/周年|纪念/.test(q) && hits.some((h) => h.id === 'jiaqu' || h.id === 'dinghun')) return { hits }; // 「七夕领证」要办的是领证，那天行不行进去答
   if (social && day) {
     const d = day.next(now);
     return { hits, none: `「${raw}」就是那一天，不用另挑。`, link: { href: `#/today?d=${d}`, label: `${+d.slice(5, 7)}月${+d.slice(8)}日（${WEEK[new Date(`${d}T12:00:00`).getDay()]}）宜不宜出门见人（看那天吉凶和冲不冲你）` }, more: [TRIP] };
