@@ -13,12 +13,12 @@ const NOW = new Date('2026-12-27T12:00:00'), ALL = Object.entries(BOOKS).map(([i
 const read = (q: string) => readAsk(q, ALL, NOW), near = (q: string) => nearAsks(q, read(q).half, NOW, { books: ALL, tools: [] });
 
 describe('对得上才答', () => {
-  it.each(['家里养乌龟要朝哪边', '微信头像用什么好运', '面试穿什么颜色的衣服', '平安夜为什么送苹果', '路由器放床头好吗', '搬家旧扫把要不要带走', '端午能不能洗冷水澡'])('%s：只对上一半，不答', (q) => {
+  it.each(['家里养乌龟要朝哪边', '微信头像用什么好运', '面试穿什么颜色的衣服', '平安夜为什么送苹果', '路由器放床头好吗', '端午能不能洗冷水澡'])('%s：只对上一半，不答', (q) => {
     const r = read(q);
     expect(r.ask?.say ?? r.lib?.say).toBeUndefined();
     expect(r.q).toBe(q); // 也不拿里头认得的那一个词去书里找
   });
-  it.each([['养乌龟风水好吗', /龟长寿/], ['福字能倒着贴吗', /福到了/], ['养黑狗好吗', /黑狗/], ['孕妇能剪指甲吗', /孕妇/], ['探病能送菊花吗', /病人/], ['床头朝哪边好', /朝东/]])('%s：照答', (q, re) => expect(read(q).ask?.say).toMatch(re));
+  it.each([['养乌龟风水好吗', /龟长寿/], ['福字能倒着贴吗', /福到了/], ['养黑狗好吗', /黑狗/], ['孕妇能剪指甲吗', /孕妇/], ['探病能送菊花吗', /病人/], ['床头朝哪边好', /朝东/], ['搬家旧扫把要不要带走', /旧扫把留下/]])('%s：照答', (q, re) => expect(read(q).ask?.say).toMatch(re));
   it('抽得出问的东西，问的那一点答不到就算差', () => {
     expect(things('家里养乌龟要朝哪边')).toEqual(['乌龟']);
     expect(gap('鱼缸朝哪边', '鱼缸勤换水就好')).toMatch(/^点/); expect(gap('鱼缸朝哪边', '鱼缸靠墙放')).toBe('');

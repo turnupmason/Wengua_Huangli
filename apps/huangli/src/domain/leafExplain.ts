@@ -56,6 +56,8 @@ const PENGZU_ZHI: Record<string, string> = {
   子: '不宜占卜问事', 丑: '不宜戴冠、上任（不是说这天不能出门）', 寅: '不宜祭祀', 卯: '不宜打井', 辰: '不宜哭泣', 巳: '不宜远行',
   午: '不宜修盖屋顶', 未: '有服药的旧忌讳，仅作民俗参考，服药请遵医嘱', 申: '不宜安床', 酉: '不宜请客喝酒', 戌: '不宜吃狗肉', 亥: '不宜嫁娶',
 };
+/** 单一个字的那条：甲 → 甲日… */
+export const pengzuOne = (x: string) => PENGZU_GAN[x] ?? PENGZU_ZHI[x];
 export function explainPengzu(dayGz: string): string {
   const g = PENGZU_GAN[dayGz[0]];
   const z = PENGZU_ZHI[dayGz[1]];

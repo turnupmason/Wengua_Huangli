@@ -7,6 +7,7 @@ import type { EventId } from './almanacShared';
 import { EVENT_LIST } from './almanacShared';
 import { fitted, type Half } from './askFit';
 import { commonAsk } from './commonAsk';
+import { pengzuOne } from './leafExplain';
 import { cutAfter } from './cutAfter';
 import { bookIdOf, searchNotes } from './dianji';
 import { EVENT_PLAIN } from './eventPlain';
@@ -19,9 +20,10 @@ import { lichunDay, lichunYear } from './lichun';
 import { canThen, folkAsk, spec, normAsk } from './folkAsk';
 import { askSearch } from './searchAsk';
 import { commonSearch } from './searchCommon';
+import { ASKS } from './nearAsk';
 import { maybeMeet, unsureAway } from './qiuzhu';
 import { iso, lunarSay, nextLeap, ymdSay } from './searchDays';
-import { cn, doc, libAnswer, lightSui, type Go } from './searchTerms';
+import { chongSha, cn, doc, libAnswer, lightSui, type Go } from './searchTerms';
 
 /** w：拿去书里找的那个词 */
 export interface BookAns { say: string; go: Go[]; w: string }
@@ -36,7 +38,9 @@ const TOK = '当值|点钟|上午|下午|中午|傍晚|节|局|犯冲|每天|天
 const ACT = '结婚|领证|订婚|婚礼|婚事|办?喜事|丧事|办事|搬家|入宅|开业|开张|出远?门|出行|旅[游行]|动土|动工|装修|安床|安葬|下葬|出殡|祭祀|祭祖|拜神|祈福|烧香|签约|买房|买车|提车|理发|剪头发?|洗头|看病|吵架|考试|面试|上班|上学|钉钉子|打孔|开工|开市|订盟|签?合同|出门';
 const REST = new RegExp(`^(?:${TOK}|${ACT}|□)*$`);
 const only = (s: string) => REST.test(s);
-const clean = (q: string) => toJian(q).toLowerCase().replace(/[《》「」“”"'？?。！!，,、：:；;·•\s]/g, '').replace(/^(?:请问一?下?|想问一?下?|问一?下|我?想知道|我?想了解|那)+/, '').replace(/^(?:老?[黄皇]历|日历|通书|通胜|老?书|首页)(?:上|里)(?:面)?(?:写|印|说)?的?(?=.{2})/, '').replace(/到底|究竟/g, '').replace(/^我?(?:家里?)?(?:爸爸?|妈妈?|老公|老婆|孩子|儿子|女儿|宝宝|哥哥?|姐姐?|弟弟?|妹妹?|爷爷|奶奶|对象|男朋友|女朋友)的?(?=属)/, '').replace(/([鼠牛虎兔龙蛇马羊猴鸡狗猪])年(?:出生|生)的人?/, '属$1的').replace(/[啊呀哦呐哈]$/, '');
+/** 说错了又改口的（「撞衫… 不对 撞喜怎么办」），照改过的那句 */
+const mend = (q: string) => q.replace(/^[^，。,.…\s]{1,8}[，。,.…\s]+(?:不对|不是|说错了?|打错了?)[，。,.…\s]+(?=\S{2})/, '');
+const clean = (q: string) => toJian(mend(q)).toLowerCase().replace(/[《》「」“”"'？?。！!，,、：:；;·•\s]/g, '').replace(/^(?:请问一?下?|想问一?下?|问一?下|我?想知道|我?想了解|那)+/, '').replace(/^(?:老?[黄皇]历|日历|通书|通胜|老?书|首页)(?:上|里)(?:面)?(?:写|印|说)?的?(?=.{2})/, '').replace(/到底|究竟/g, '').replace(/^我?(?:家里?)?(?:爸爸?|妈妈?|老公|老婆|孩子|儿子|女儿|宝宝|哥哥?|姐姐?|弟弟?|妹妹?|爷爷|奶奶|对象|男朋友|女朋友)的?(?=属)/, '').replace(/([鼠牛虎兔龙蛇马羊猴鸡狗猪])年(?:出生|生)的人?/, '属$1的').replace(/[啊呀哦呐哈]$/, '');
 
 // ── 年份 ──
 const REL: Record<string, number> = { 前年: -2, 去年: -1, 今年: 0, 本年: 0, 这年: 0, 这一年: 0, 明年: 1, 来年: 1, 后年: 2, 大后年: 3 };
@@ -340,10 +344,25 @@ function peel(s: string, now: Date, src: Src, doubt: boolean): BookAns | null {
 
 /** raw：打进去的原话。答得出的给一句话、去处和要拿去书里找的词；拿不准的给空。求助的话由外面先挡（qiuzhu.ts）。 */
 export function bookAsk(raw: string, now: Date, src: Src, half: Half = []): BookAns | null {
+  const a = answer(raw, now, src, half); if (a || unsureAway(raw) || maybeMeet(raw)) return a;
+  // 一句里隔着写了两件事、整句答不出的（「观音生日是农历几号 有三个？」）：拆开，答得出的那几截照答
+  const bits = raw.split(/[\s，,。？?！!；;]+/).filter((x) => x.length > 3); if (!bits.length || !bits.every((x) => ASKS.test(x) && !/梦/.test(x)) /* 截截都是问话才拆：前半截在说事的（「爷爷喊不应，时辰能不能改」）不挑后半截答 */ || bits[0].length >= raw.trim().length - 1) return null;
+  const got = bits.map((x) => answer(x.replace(/^(?:顺便|另外|还有|再)?(?:问一?下|请问)?/, ''), now, src)).filter((x): x is BookAns => !!x).filter((x, i, l) => l.findIndex((y) => y.say === x.say) === i).slice(0, 2);
+  return got.length ? { say: got.map((x) => x.say).join(''), go: got.flatMap((x) => x.go.slice(0, 2)).filter((g, i, l) => l.findIndex((h) => h.href === g.href) === i), w: got[0].w } : null;
+}
+function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | null {
   const s0 = clean(raw), s = normAsk(s0, now);
   const t = !/《|书|谁|作者|朝代|年代/.test(raw) && src.tools.find((x) => s.includes(x.label) && only(s.replace(x.label, '□')));
+  // 冲×煞×：照问的那个属相、那一边讲，不拿「煞北」去答「煞西」（第十一次盲测 m12b）；问能不能办事的，下面各答各的
+  const cs = /我|你|能|可以|怎么办|化解/.test(s) ? null : chongSha(s);
+  if (cs && only(s.replace(/[正]?冲[^煞]{0,6}?[鼠牛虎兔龙蛇马羊猴鸡狗猪]|煞[东南西北][方边]?|[东南西北]煞/g, '□'))) return { say: cs, go: [TODAY, { href: '#/today?to=fang', label: '看今天的方位' }], w: '冲煞' };
   if (/^[今明后][天日].{0,2}冲/.test(s)) return null; // 今天冲什么：照原来那句，直接说冲谁
   if (t) return word(t.label, now, src);
+  // 甲辰年纳音是什么、彭祖百忌里单问一条：各答那一个，不讲总论
+  const jz = JIAZI.findIndex((x) => s.includes(x)), ny = NAYIN[jz >> 1];
+  if (jz >= 0 && /纳音|什么命/.test(s) && !NAYIN.some((x) => s.includes(x))) return { say: `${JIAZI[jz]}的纳音是「${ny}」：六十甲子两个一组，${JIAZI[jz & ~1]}、${JIAZI[jz | 1]}配这一个。这一年、这一天都这么叫，名字不分高低。`, go: [NIAN], w: ny };
+  const pz = /([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])(?:日)?(?:不|忌)[^是能]/.exec(s)?.[1];
+  if (pz && (/彭祖/.test(s) || /不(?:开仓|栽植|修灶|剃头|受田|破券|经络|合酱|决水|词讼|问卜|冠带|祭祀|穿井|哭泣|远行|苫盖|服药|安床|会客|吃犬|嫁娶)/.test(s))) return { say: `彭祖百忌里说${pz}日的那一条：${pz}日${pengzuOne(pz)}。旧时押韵的口诀，后半句说得重，当民俗看就好。`, go: [TODAY], w: '彭祖百忌' };
   const nayin = NAYIN.findIndex((x) => s.includes(x));
   if (nayin >= 0 && /命|哪.{0,2}年|出生/.test(s) && YEAR_OK.test(s.replace(NAYIN[nayin], '□').replace(/命|出生|生人?|年/g, ''))) {
     const [g1, g2] = [JIAZI[nayin * 2], JIAZI[nayin * 2 + 1]], y1 = 1924 + nayin * 2, ys = [y1, y1 + 60].filter((y) => y <= now.getFullYear()).map((y) => `${y}、${y + 1}`);
@@ -380,6 +399,7 @@ export function bookAsk(raw: string, now: Date, src: Src, half: Half = []): Book
   if (EVENT_NAMES().has(s)) return null;
   const p0 = /我|有人/.test(s) ? null : peel(s, now, src, doubt), p = p0 && fit(p0);
   // 「收日适合开业吗」：那张表里写了这件事的，补一句
+  if (p && p.w === '纳音' && nayin >= 0) return { ...word(NAYIN[nayin], now, src, s)!, w: '纳音' }; // 问的是「海中金」，那一句不说两遍
   const e = p && /^[建除满平定执破危成收开闭]日$/.test(p.w) ? YAO.find(([re]) => re.test(s)) : undefined, at = e && (e[2].includes(p!.w) ? '列在合适的里头' : e[3].includes(p!.w) ? '要避开' : '');
   if (p && /抽血|打针|看病/.test(s)) return { ...p, say: `${p.say}身体上的事听医生的，约好哪天就哪天。` };
   if (p) return at ? { ...p, say: `${p.say}《中华择吉》里，${e![1]}这件事，${p.w}${at}。` } : p;
