@@ -1,8 +1,7 @@
 /* 分享图预览窗（全站一个，第六轮 E-11）：手机从底部升起，电脑居中；先看到图再发。点了分享才取，不占首屏样式。 */
 html.preview-open { overflow: hidden; }
 html:has(.share-preview) { overflow: hidden; } /* 后面那页不跟着滚（a119） */
-@media screen and (prefers-color-scheme: dark) { .app .share-preview, .share-preview.share-preview { background: color-mix(in srgb, var(--xuan) 76%, transparent); box-shadow: none; } } /* 和状态栏同一个底色（s093） */
-.share-preview { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(23, 21, 17, 0.55); box-shadow: 0 0 0 200px rgba(23, 21, 17, 0.55); }
+.share-preview { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); box-shadow: 0 0 0 200px var(--scrim); }
 .share-preview-box {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-sizing: border-box; width: min(440px, 100%); max-height: 96vh; overflow-y: auto; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
   border: 1px solid var(--rule-2); border-radius: 16px 16px 0 0; background: var(--card); color: var(--mo); box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, 0.5);

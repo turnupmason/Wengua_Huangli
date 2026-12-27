@@ -28,7 +28,7 @@ a.app-acct { text-decoration: none; }
 html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 .acct-backdrop {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(23, 21, 17, 0.55); box-shadow: 0 0 0 200px rgba(23, 21, 17, 0.55); /* 伸到状态栏、Safari 底栏底下去，不留一条没压暗的 */ backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
+  background: var(--scrim); box-shadow: 0 0 0 200px var(--scrim); /* 伸到状态栏、Safari 底栏底下去，不留一条没压暗的 */ backdrop-filter: blur(2px); animation: acct-fade 0.18s ease-out;
 }
 .acct {
   display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 24px); border-radius: 16px 16px 0 0;
@@ -41,7 +41,6 @@ html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 @media (max-width: 639px) { .acct { box-shadow: 0 200px 0 var(--card), 0 -18px 50px -20px rgba(0, 0, 0, 0.5); } } /* 单子的底色一直铺到屏幕底 */
 @keyframes acct-fade { from { opacity: 0; } }
 @keyframes acct-up { from { transform: translateY(24px); opacity: 0; } }
-@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: color-mix(in srgb, var(--xuan) 76%, transparent); box-shadow: none; } /* 和状态栏同一个底色，中间没有色差（s127） */ }
 @media (prefers-reduced-motion: reduce) { .acct-backdrop, .acct { animation: none; } }
 /* fix15 T1：官网链接一打开就弹的开通卡不放动画（WebKit 加载中动画不走，看不见） */
 .acct-backdrop.is-still, .acct-backdrop.is-still .acct { animation: none; }

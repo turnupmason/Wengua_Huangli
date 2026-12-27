@@ -22,11 +22,13 @@ export interface AccountProps {
 }
 
 // 外框与关闭操作同步挂载。登录表单和购买逻辑尚未下载时，键盘和返回键也可用。
-/** 弹层开着时，手机顶上状态栏那一条跟遮罩一个色（深色本来就同色）；还原时调返回的那个。 */
+/** 弹层开着时，状态栏、Safari 底栏跟着变色；还原时调返回的那个。所有盖住整屏的弹层都调这一处，颜色在 app.css 的 .edge-dim。
+ * 旧 iOS 看 theme-color；iOS 26 的 Safari 不看它，只取贴着屏幕边的 fixed 元素的底色（盖满整屏的、半透明的不算），没有才取页面背景，所以上下各贴一条不透明的。 */
 export function dimBar() {
   const m = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'), was = m?.content;
   if (m) m.content = '#7c7a74'; // 遮罩（23,21,17 的 55%）盖在 #f8f5ec 上
-  return () => { if (m) m.content = was!; };
+  const edges = ['', ' is-foot'].map((x) => { const e = document.createElement('i'); e.className = `edge-dim${x}`; e.setAttribute('aria-hidden', 'true'); return document.body.appendChild(e); });
+  return () => { edges.forEach((e) => e.remove()); if (m) m.content = was!; };
 }
 
 export function AccountFrame({ reason, user, entitlement, onClose, still, children }: AccountProps & { children: ReactNode }) {
