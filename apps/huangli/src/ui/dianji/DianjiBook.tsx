@@ -15,7 +15,7 @@ import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highli
 import { searchEvents, sure, whole } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { askedWord, libAnswer } from '../../domain/searchTerms';
-import { bookAsk } from '../../domain/bookAsk';
+import { bookAsk, termIn } from '../../domain/bookAsk';
 import { fromPinyin } from '../../domain/dream';
 import { fromPY } from '../../domain/folkAsk';
 import { EVENT_PLAIN } from '../../domain/eventPlain';
@@ -279,7 +279,11 @@ export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): Retu
 }
 function read(raw: string, all: DianjiBook[], now: Date) {
   const half: Half = [], src = { books: all, tools: TOOLS }, twin = raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) ? twinOf(raw) : undefined;
-  const ask = raw && !sosIn(raw) ? bookAsk(raw, now, src, half) ?? (twin ? bookAsk(twin, now, src) : null) : null;
+  // 「今年小年是二十三还是二十四，我们南方的」：后头交代自己是哪儿人的，去掉再认一遍
+  const home = raw.replace(/[，,\s]*我们(?:南方|北方|这边|这里|那边|老家)(?:人|的|这边)*$/, '');
+  // 「同事家老人走了，白包钱数怎么给」：随礼的事只看问的那半截
+  const gift = /[，,\s]([^，,\s]*(?:白包|帛金|奠仪|随礼|份子钱)[^，,]*)$/.exec(raw)?.[1];
+  const ask = raw && !sosIn(raw) ? (gift ? bookAsk(gift, now, src) : null) ?? bookAsk(raw, now, src, half) ?? (twin ? bookAsk(twin, now, src) : null) ?? (home !== raw ? bookAsk(home, now, src) : null) ?? (raw.length > 4 && (ASKS.test(raw) || raw.length > 7) ? termIn(raw, now, half) : null) : null;
   // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的给卡，口气像的不发服务器、带号码（下面都看原话 raw）
   const word = ask?.w || (raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
   // 整句里只认得一个词的（「端午能不能洗冷水澡」认得端午）：那个词的话答不到这一问，就不拿它当答案
