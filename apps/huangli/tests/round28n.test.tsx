@@ -128,7 +128,7 @@ describe('自己起的名字', () => {
       if (i > 60) { setPicked(event, null); continue; }
       const out = [flat(render(<PickedDays today={nowClock().day} onPick={() => {}} />).container), JSON.stringify(homeNow(nowClock().day)), JSON.stringify(await pickedIcs([x], {})), (await ringsOf(x.name, day)).join()].join(); expect(out, q).not.toContain(w); cleanup();
       const mine = render(<MineView user={null} state="free" />).container, row = [...mine.querySelectorAll('li')].find((l) => flat(l).includes('你写的：'));
-      if (fieldHelp(q)) expect(row, q).toBeUndefined(); else { expect(flat(row!), q).toContain(w); expect(flat(row!).replace(w, ''), q).not.toMatch(/吉|凶|平|不宜/); }
+      if (fieldHelp(q)) expect(row, q).toBeUndefined(); else { expect(flat(row!), q).toContain(flat({ textContent: w } as Element)); expect(flat(row!).replace(flat({ textContent: w } as Element), ''), q).not.toMatch(/吉|凶|平|不宜/); }
       cleanup(); setPicked(event, null);
     }
   }, 300000);
@@ -163,7 +163,7 @@ describe('写一句的几处', () => {
     const d = c.querySelector<HTMLInputElement>('.home-form input[type=date]')!; fireEvent.change(d, { target: { value: plus(69) } }); fireEvent.click(btn(c, '记下'));
     expect(readKept().quiet).toBeUndefined(); expect(JSON.stringify([readFamily(), comingDates('')])).not.toContain('不想活');
     expect(JSON.stringify(homeNow(nowClock().day))).not.toContain('不想活'); if (btn(c, '收起')) fireEvent.click(btn(c, '收起'));
-    fireEvent.click(btn(c, '＋记一个日子')); fireEvent.click(btn(c, '别的')); for (const q of ALL) { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); expect(phones(c).length, q).toBeGreaterThan(0); }
+    if (btn(c, '＋记一个日子')) fireEvent.click(btn(c, '＋记一个日子')); fireEvent.click(btn(c, '别的')); for (const q of ALL) { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); expect(phones(c).length, q).toBeGreaterThan(0); }
     for (const q of ['车险到期', '交论文', '在一起', '信用卡还款', '续签劳动合同']) { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); expect(phones(c), q).toEqual([]); }
     fireEvent.click(btn(c, '忌日')); fireEvent.change(c.querySelector('.home-form input')!, { target: { value: '自己' } }); expect(flat(c)).toContain('先问一声');
   });
