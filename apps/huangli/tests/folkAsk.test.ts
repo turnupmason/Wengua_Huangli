@@ -5,6 +5,7 @@ import type { DianjiBook } from '../src/domain/dianji';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import { FEST_NAMES, folkAsk, GODS, normAsk, ROWS } from '../src/domain/folkAsk';
 import { SHENDAN } from '../src/domain/shendanData';
+import { libAnswer } from '../src/domain/searchTerms';
 import { jieKey } from '../src/domain/jieQuotes';
 import { readAsk } from '../src/ui/dianji/DianjiBook';
 
@@ -22,7 +23,7 @@ describe('典籍里问民间规矩', () => {
     for (const [names, , , days, folk] of GODS) if (!folk) for (const [m, d] of days) expect(SHENDAN.some((r) => r[0] === m && r[1] === d), `${names} ${m}/${d}`).toBe(true);
   });
   it('节日只打节名的照原来那张卡；初一十五拜神不挂春节的原话', () => {
-    for (const n of FEST_NAMES) expect(folkAsk(n, NOW), n).toBeNull();
+    for (const n of FEST_NAMES) if (libAnswer(n, NOW)) expect(folkAsk(n, NOW), n).toBeNull(); else expect(folkAsk(n, NOW)?.say, n).toBeTruthy(); // 老词表里没有的（寒衣节、尾牙），直接说这个节是怎么回事，不说「没找到」
     expect(jieKey('为什么初一十五要拜神')).toBeUndefined();
     expect(jieKey('大年初一')).toBe('春节');
   });
