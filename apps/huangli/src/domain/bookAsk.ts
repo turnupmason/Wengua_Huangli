@@ -157,7 +157,7 @@ function books(s: string, src: Src): BookAns | null {
     if (id && BOOK_REST.test(left)) { b = src.books.find((x) => x.id === id) ?? { id, title: `《${w}》`, author: '', era: '', about: '' }; rest = left; }
   }
   if (b) {
-    if (rest === '□' && !b.about) return null;
+    if (rest === '□') return null; // 只打了书名、俗称的：照原来的样子列出那本书
     const about = b.about ? cutAfter(b.about, '。')[0] : '有白话讲解，翻开就能看。', who = `作者：${b.author}。成书：${b.era}。`;
     const say = b.id === 'B097' && /周公(?:本人)?(?:写|编|作)|周公$/.test(s) ? '不是。周公是三千年前周朝的人，这本书是后人借他的名字编的，哪一年成书已经说不清。'
       : !b.author ? `《${core(b.title)}》在典籍里，${about}` : /谁|编|著|作者|写|朝|哪国|年代|什么时候|哪[一]?年|多少年|古书|真的/.test(rest) ? `${b.title}${who}` : `${b.title}：${about}${/准|信|靠谱|有用|道理/.test(rest) ? '老书里的说法，当个参考就好。' : ''}`;
@@ -191,7 +191,7 @@ const ask = (q: string, ...go: Go[]) => (_: string, now: Date) => { const a = C(
 const HE = '结婚|领证|婚礼|嫁|娶|成亲|喜事|办酒';
 const SAYS: Say[] = [
   // 黄历本身
-  [/(?:宜|忌|吉凶|[黄皇]历).{0,6}(?:谁|哪里?来|怎么来|怎么定|根据什么|依据什么|从哪).{0,6}(?:定|编|写|来|算|排|的|出)?$|谁(?:定|编|写|排)的?(?:老?[黄皇]历|宜忌|吉凶)/, '协纪', ask('宜忌是谁定的？')],
+  [/(?:宜|忌(?!日)|吉凶|[黄皇]历).{0,6}(?:谁|哪里?来|怎么来|怎么定|根据什么|依据什么|从哪).{0,6}(?:定|编|写|来|算|排|的|出)?$|谁(?:定|编|写|排)的?(?:老?[黄皇]历|宜忌|吉凶)/, '协纪', ask('宜忌是谁定的？')],
   [/[黄皇]历.{0,6}(?:朝|代|什么时候|哪年|多少年|多久|历史|起源|来历|由来)|(?:哪个?朝代?|什么时候).{0,4}(?:开始)?有(?:的)?[黄皇]历/, '历书', s1('《中华择吉》里说，汉代的历书上就有零星的注语；唐代、五代的已经每天写着宜忌，敦煌出土过一本公元 926 年的；到宋代成熟，明清两代家家用。', doc('B081', '历书与历注的出现', '书里讲历书怎么来的那一段'))],
   [/(?:通胜|通书|[黄皇]历|历书).{0,3}(?:跟|和|与|同).{0,4}(?:通胜|通书|[黄皇]历|历书)/, '通书', ask('黄历、通书、通胜，是一回事吗？')],
   [/宜.{0,3}忌.{0,8}(?:冲突|矛盾|打架|听|都有|同时|一起)|又宜又忌/, '宜忌', s1('看你要办的那件事：在「宜」里就能办，在「忌」里就换一天。两栏写的是不同的事，同一件事不会两边都有。几部书说得不一样的，已经合在一起数过了。', TODAY)],
@@ -209,9 +209,9 @@ const SAYS: Say[] = [
   // 搬家
   [/(?:搬家?|入宅|入伙|安床|开业|开张|结婚|接亲).{0,5}(?:几点|时辰)(?!.*[什哪]么?时)/, '时辰', (s) => ({ say: '有好时辰就挑一个，没有也不碍事：老书先看日子，再看时辰。定了哪天，那天的页面会写哪几个钟头好；多数人放在上午，亮堂、好帮手。', go: [pick(eventOf(s) ?? 'banjia'), { href: '#/today', label: '看今天的好时辰' }] })],
   [/(?:新房|装修完?|刚装好).{0,6}(?:多久|几个月|多长时间).{0,6}(?:住|搬)/, '入宅', s1('先看房子本身：开窗通风，等味道散尽，最好测一次甲醛；家里有孕妇、小孩的更要久些。能住人了，再挑日子搬。', pick('banjia'))],
-  [/(?:搬|新家|新房|入伙|入宅).{0,8}(?:第一[晚天夜]|头一?[晚天夜]|头天晚上|当[晚天])(?!.*(?:一个人|单独|婚))/, '入宅', s1('当晚就住下，开灯、烧水、煮点热的吃，屋里有人气就好。老书只说进门别空手：茶壶、米、钱，随手带一样。', RUZHAI, pick('banjia'))],
-  [/(?:搬|新家|新房|入伙|入宅).{0,8}(?:开火|烧水|煮|生火|开伙)/, '入宅', s1('图个「红红火火」：灶上有了火，家里就有了人气。烧壶水、煮碗甜的就行，不用做一桌菜。这是民间的规矩，哪天开火跟着搬家那天走。', RUZHAI, pick('banjia'))],
-  [/(?:搬|新家|新房|入伙|入宅).{0,8}(?:米|油盐|扫把|筷子)/, '入宅', s1('米是一家人的口粮，先进门，图个不愁吃穿。老书里也说，搬进新家人人别空手，茶壶、装米的东西，随手带一样。', RUZHAI, pick('banjia'))],
+  [/(?:搬家|搬进|搬新|新家|新房|入伙|入宅).{0,8}(?:第一[晚天夜]|头一?[晚天夜]|头天晚上|当[晚天])(?!.*(?:一个人|单独|婚))/, '入宅', s1('当晚就住下，开灯、烧水、煮点热的吃，屋里有人气就好。老书只说进门别空手：茶壶、米、钱，随手带一样。', RUZHAI, pick('banjia'))],
+  [/(?:搬家|搬进|搬新|新家|新房|入伙|入宅).{0,8}(?:开火|烧水|煮|生火|开伙)/, '入宅', s1('图个「红红火火」：灶上有了火，家里就有了人气。烧壶水、煮碗甜的就行，不用做一桌菜。这是民间的规矩，哪天开火跟着搬家那天走。', RUZHAI, pick('banjia'))],
+  [/(?:搬家|搬进|搬新|新家|新房|入伙|入宅).{0,8}(?:米|油盐|扫把|筷子)/, '入宅', s1('米是一家人的口粮，先进门，图个不愁吃穿。老书里也说，搬进新家人人别空手，茶壶、装米的东西，随手带一样。', RUZHAI, pick('banjia'))],
   [/(?:搬家|搬新家|乔迁|入宅|入伙|进新[家房]|住新房).{0,5}(?:讲究|规矩|忌讳|习俗|注意|仪式|流程|步骤|准备|先搬|带什么|做什么)|(?:讲究|规矩|忌讳|注意).{0,4}(?:搬家|入宅|乔迁)/, '入宅', s1('老书说，搬进新家人人不空手：茶壶、米、钱，随手带一样。民间还讲究三样：米和锅先进门，当天开火煮点热的，头一晚家里有人住。', RUZHAI, pick('banjia'))],
   // 婚事
   [/(?:丧事|白事|过世|去世|走了?).{0,6}(?:多久|隔|几个月|多长|几年).{0,8}(?:喜事|婚)/, '嫁娶', s1('老书没有定死要隔多久。有的地方讲究赶在百日里办，有的要等满一年、三年，各家不一样，先问家里长辈。', pick('jiaqu'))],
@@ -219,7 +219,7 @@ const SAYS: Say[] = [
   [/(?:红白|喜事.{0,6}(?:丧|白)事|(?:丧|白)事.{0,6}喜事|(?:婚车|迎亲|接亲|喜事).{0,8}(?:灵车|出殡|送葬|丧)).{0,4}(?:撞|碰|遇|冲|一起|同|怎么|赶|$)|(?:撞|碰|遇)[上见到]?.{0,4}(?:出殡|灵车|送葬)/, '嫁娶', s1('两家错开时辰，不走同一条路就好；路上碰见了，互相让一让，不用怕。同一家里先办了丧事的，喜事隔多久再办，各地规矩不一样，先问长辈。', pick('jiaqu'))],
   [/(?:同一天|同天|撞).{0,8}(?:喜事|结婚|婚礼|办酒)|两家.{0,6}(?:喜事|结婚|婚礼)|婚车.{0,4}(?:碰|遇|撞)|(?:碰|遇|撞)[上到见]?.{0,5}婚车/, '嫁娶', s1('不碍事。好日子就那么几天，本来就常有几家一起办。两队婚车碰上了，互相让一让、道声喜就过去了。', pick('jiaqu'))],
   [/(?:冲|属相|生肖|本命年).{0,10}(?:参加|去|到场|吃|当|做).{0,4}(?:婚礼|喜酒|婚宴|酒席|伴[娘郎]|接亲)|(?:参加|去|吃).{0,4}(?:婚礼|喜酒|婚宴).{0,10}(?:冲|属相|生肖)/, '相冲', s1('能去。老规矩只是请犯冲的人在新娘出门、进门那一小会儿避一避，吃席、道喜都不碍事。家里老人讲究的，先和新人说一声。', TODAY)],
-  [/(?:结婚|婚礼|接亲|领证|搬家|开业|订婚).{0,6}(?:下[雨雪]|刮风|打雷|变天)/, '嫁娶', (_, now) => ({ say: commonSearch('结婚下雨', now)!.say, go: [TODAY] })],
+  [/(?:结婚|婚礼|接亲|领证|搬家|开业|订婚)(?!.*(?:会下|别下|会不会|下不下)).{0,6}(?:下[雨雪]|刮风|打雷|变天)/, '嫁娶', (_, now) => ({ say: commonSearch('结婚下雨', now)!.say, go: [TODAY] })],
   [/(?:八字|属相|生肖).{0,3}(?:不合|合不上|合不来|相克|犯冲).{0,8}$/, '合婚', ask('属相不合，能结婚吗？')],
   [/闰.{0,2}月.{0,8}(?:能|可以|宜|适合|好不好|行不行|结婚|搬家|办)/, '闰月', ask('闰月能办喜事、搬家吗？', doc('B084', '闰月', '书里讲「闰月」的那一段'), pick('jiaqu'))],
   [/(?:破土.{0,3}动土|动土.{0,3}破土)/, '破土', s1('破土说的是修坟、下葬挖地；动土说的是盖房、打地基挖地。一个给过世的人，一个给住着的人，挑日子各看各的。', pick('pochou'), pick('dongtu'))],
@@ -240,7 +240,7 @@ const SAYS: Say[] = [
   [/^(?:什么是|什么叫)?太岁(?!.*(?:方|位|在哪|边|出游|化解|破解|怎么办)).*$/, '太岁', lib('太岁')],
   // 五行、干支
   [/五行.{0,3}缺|命里?.{0,2}缺|^缺[金木水火土]/, '五行', s1('出生的年、月、日、时配成八个字，再数金、木、水、火、土各有几个，一个都没有的就叫「缺」。填上生日，起名那页会替你数好。缺了不用担心，老书多半拿来起名。', tool('qiming', '起名：填生日看五行'))],
-  [/(?:我|自己|孩子|宝宝)?(?:是|属)?(?:什么|哪种|哪个)命(?:怎么|吗|$)|怎么(?:知道|看|查)(?:我|自己)?(?:是|属)?什么命/, '纳音', s1('老辈人说的「什么命」，看的是出生那一年的纳音，像 1990 年是路旁土、1996 年是涧下水。搜「1990年是什么命」这样的，就直接告诉你。名字不分高低，当个趣谈。', link60)],
+  [/(?:我|自己|孩子|宝宝)?(?:是|属)?(?:什么|哪种|哪个)命(?:怎么|吗|$)|怎么(?:知道|看|查)(?:我|自己)?(?:是|属)?什么命/, '纳音', s1('老辈人说的「什么命」，看的是出生那一年的纳音，像1990年是路旁土、1996年是涧下水。搜「1990年是什么命」这样的，就直接告诉你。名字不分高低，当个趣谈。', link60)],
   [/(?:天干地支|干支|六十甲子|十?天干|十二地支|地支).{0,8}(?:记|背|有哪|哪些|哪几|哪十|哪二|顺序|排|对应|生肖|属相|怎么念)/, '六十甲子', s1('天干十个：甲、乙、丙、丁、戊、己、庚、辛、壬、癸。地支十二个，对着属相记最快：子鼠、丑牛、寅虎、卯兔、辰龙、巳蛇、午马、未羊、申猴、酉鸡、戌狗、亥猪。两边从头一对一对往下配，六十对一轮。', link60)],
   [/(?:二十八|28)星?宿.{0,6}(?:分别|哪些|哪几|哪二|名字|有哪|都有|叫什么)/, '二十八宿', s1('东边是角、亢、氐、房、心、尾、箕，北边是斗、牛、女、虚、危、室、壁，西边是奎、娄、胃、昴、毕、觜、参，南边是井、鬼、柳、星、张、翼、轸。一天一颗轮着当值，今天是哪颗，今日页写着。', TODAY, doc('B081', '四、二十八宿择吉术', '书里讲「二十八宿」的那一段'))],
   [/黑道.{0,6}(?:神|哪几|哪六|有哪)/, '黑道', s1('黑道六神是天刑、朱雀、白虎、天牢、玄武、勾陈。轮到他们当值的日子叫黑道日，办大事差一些；上班、平常出门照常。', doc('B081', '六、黄道吉日', '书里讲黄道、黑道的那一段'))],
@@ -255,7 +255,7 @@ const SAYS: Say[] = [
   [/初一.{0,2}十五.{0,6}(?:上香|烧香|拜|吃素|为什么|讲究)|为什么.{0,4}初一/, '初一', s1('初一看不见月亮，十五前后月亮最圆，老辈人把这两天当一个月的开头和正中，上香、吃素，求个平安。记不住日子的，前一晚能提醒你。', { href: '#/tixing?to=moon', label: '初一、十五前一晚提醒' })],
   [/(?:祭|送|谢)灶|小年.{0,4}为什么/, '祭灶', s1('灶神也叫灶王爷，老话说他腊月廿三、廿四上天，向玉帝说这一家一年的好坏，所以那几天要送一送。北方多在廿三，南方多在廿四，照家里的规矩来。', pick('jizao'))],
   [/(?:踩|踏|跨).{0,3}门槛/, '嫁娶', s1('老辈人把门槛看作这户人家的脸面，踩上去算不恭敬，所以跨过去、不踩。图个规矩，不小心踩着了也没什么。', TODAY)],
-  [/(?:双数|双日|单日|单数|成双)/, '嫁娶', s1('图个「好事成双」，是民间的喜好。择日的老书看的是那天的干支，不看单双；家里在意的，在合适的日子里挑个双数就好。', pick('jiaqu'))],
+  [/(?:为什么|为啥|要不要|一定|非得|讲究).{0,8}(?:双数|双日|单日|单数|成双)|(?:双数|双日|单日|单数|成双).{0,8}(?:为什么|为啥|讲究|说法|意思|更?好吗)/, '嫁娶', s1('图个「好事成双」，是民间的喜好。择日的老书看的是那天的干支，不看单双；家里在意的，在合适的日子里挑个双数就好。', pick('jiaqu'))],
   [/(?:入伙|搬家|新家|新房|乔迁).{0,6}(?:请客|请人|吃饭|暖房|酒席)|暖房(?:是|什么)/, '入宅', s1('不是非请不可。请亲友来新家吃顿饭，叫「暖房」，图个热闹、有人气。搬进去以后，挑个大家都有空的日子就行。', pick('yanke'))],
   [/(?:鞭炮|爆竹|炮仗)/, '上梁', s1('放鞭炮是图个响亮、热闹，老话说能赶走不好的东西。当地不许放的就不放，贴张红纸、放段音乐，一样喜庆。', TODAY)],
   [/做七|烧七|七七四十九|(?:过世|去世|丧|走后).{0,4}百日|百日.{0,8}(?:算|哪天|开始|祭)/, '做七', s1('人过世以后，每七天祭一次，头七到七七，一共四十九天，叫做七；满一百天再做百日。常见的算法都从过世当天算第一天。给孩子过百日的，在「我家」填上生日，替你算好。', tool('zuoqi', '做七排期：头七、百日是哪天'))],
@@ -289,27 +289,33 @@ const eventOf = (s: string): EventId | undefined => { const w = new RegExp(ACT).
 /** 一句里的每一小截（带着问法的不算），长的在前 */
 const subs = (t: string) => { const out: string[] = []; for (let n = Math.min(t.length, 9); n > 0; n--) for (let i = 0; i + n <= t.length; i++) { const w = t.slice(i, i + n); if (!/□|什|怎|如何|哪|是|吗|呢|的|了$|^(?!会亲友)[有能会可说讲]|[有能可说讲看]$/.test(w)) out.push(w); } return out; };
 /** 一个词自己的那句话 */
-function word(w: string, now: Date, src: Src): BookAns | null {
+function word(w: string, now: Date, src: Src, q = '是什么'): BookAns | null {
   if (w.length < 2 && !'冲煞宜忌'.includes(w)) return null;
-  if (/^[宜忌]./.test(w) && EVENT_NAMES().has(w.slice(1))) return word(w.slice(1), now, src);
-  const t = src.tools.find((x) => x.label === w || (x.label.startsWith(w) && w.length > 2)), a = t ? null : libAnswer(w, now);
+  if (/^[宜忌]./.test(w) && EVENT_NAMES().has(w.slice(1))) return word(w.slice(1), now, src, q);
+  const a = libAnswer(w, now), t = src.tools.find((x) => x.label === w || (x.label.startsWith(w) && w.length > 2));
   if (a) return { ...a, w };
   if (t) return { say: `「${t.label}」是推算里的一项：${t.text}。`, go: [tool(t.id, `打开「${t.label}」`)], w };
   const note = searchNotes(w)[0];
   if (note) return { say: note, go: [], w };
+  // 事情的名字（搬家、签约），问它是什么意思才解释；问哪天、合不合适的，照原来那样带去选日子
+  if (!MEANS.test(q)) return null;
   const o = OLD_TERMS.find((x) => x.w.includes(w));
   if (o) return { say: `「${w}」说的是${o.say}。`, go: o.to?.length ? o.to.slice(0, 2).map(pick) : [TODAY], w };
   const e = EVENT_NAMES().has(w) ? searchEvents(w) : null;
   return e && !e.none && e.hits[0] ? { say: `「${w}」说的是${cutAfter(EVENT_PLAIN[e.hits[0].id], '。；')[0].replace(/（[^）]*$|[。；]$/, '')}。`, go: [pick(e.hits[0].id)], w } : null;
 }
+const MEANS = /是什么|是啥|什么是|什么叫|叫什么|意思|含义|指|说的|干什么|干嘛|讲究|注意|怎么看|有什么用|区别|一回事|一样/, DAY = /今[天日晚]|明[天日晚]|后天|周[一二三四五六日末]|星期|礼拜|这个?月|下个?月|本月|最近|哪天|几号|什么时候|什么日子/;
 let names: Set<string> | undefined;
 const EVENT_NAMES = () => (names ??= new Set([...'嫁娶 入宅 移徙 出行 开市 交易 立券 立券交易 动土 修造 安床 祭祀 祈福 求医 沐浴 裁衣 纳财 栽种 纳采 破土 安葬 入殓 启攒 安门 上梁 竖柱 安灶 理发 剃头 结婚 搬家 开业 签约 装修 开工 订婚 领证 上任 考试'.split(' '), ...EVENT_LIST.map((x) => x.label.toLowerCase())]));
 /** 「常问的」里单列的名词（双春年、纳音五行），上面几样都没有才看 */
 const common = (w: string, now: Date): BookAns | null => { const n = w.length > 1 ? commonAsk(w, now, true) : null; return n && !n.rest ? { say: n.say, go: n.go ? [n.go] : [], w } : null; };
+const doing = (s: string) => new RegExp(ACT).test(s);
+/** 问的是一件事哪天办、那天合不合适（「今天宜理发吗」「除夕能剪头发吗」「安床吉日」），只解释「宜」「除夕」「吉日」是什么就答偏了 */
+const skip = (w: string, s: string) => (DAY.test(s) && /(?:[宜忌]|[黄皇]历)$/.test(w)) || (/(?:日子|吉日|节|夕|腊月|小年|破五|腊八|[初十][一二三四五六七八九十]+|中元|中秋|元宵|端午|重阳|七月半|龙抬头|二月二|三月三)$/.test(w) && doing(s.replace(w, '')) && !MEANS.test(s));
 /** 剩下的都是问法，才算问的就是这个词；两个词的（「六合和三合」）各说各的。 */
-function peel(s: string, now: Date, src: Src): BookAns | null {
-  const seen = new Map<string, BookAns | null>(), at = (w: string) => { if (!seen.has(w)) seen.set(w, word(w, now, src)); return seen.get(w)!; };
-  for (const w of subs(s)) { const one = only(s.split(w).join('□')) ? at(w) : null; if (one) return one; }
+function peel(s: string, now: Date, src: Src, doubt: boolean): BookAns | null {
+  const seen = new Map<string, BookAns | null>(), at = (w: string) => { if (!seen.has(w)) seen.set(w, skip(w, s) ? null : word(w, now, src, s)); return seen.get(w)!; };
+  for (const w of subs(s)) { if (doubt && w.length < 2) break; /* 「我的忌日」：单认一个「忌」字不算 */ const one = only(s.split(w).join('□')) ? at(w) : null; if (one) return one; }
   // 几个词的（六合和三合、年柱月柱日柱）：长的先拿走，剩下全是问法才算；同一句的只说一遍
   const got: BookAns[] = [];
   let left = s;
@@ -318,7 +324,7 @@ function peel(s: string, now: Date, src: Src): BookAns | null {
     const [a, b] = got.sort((x, y) => s.indexOf(x.w) - s.indexOf(y.w)).filter((x, i, l) => l.findIndex((y) => y.say === x.say) === i);
     return !b ? a : { say: [...new Set([a, b].flatMap((y) => cutAfter(y.say, '。').slice(0, 2)))].join(''), go: [...a.go.slice(0, 1), ...b.go.slice(0, 1)].filter((g, i, l) => l.findIndex((h) => h.href === g.href) === i), w: a.w };
   }
-  for (const w of subs(s)) { const a = only(s.split(w).join('□')) ? common(w, now) : null; if (a) return a; }
+  if (!doubt && !(DAY.test(s) && doing(s))) for (const w of subs(s)) { const a = only(s.split(w).join('□')) ? common(w, now) : null; if (a) return a; }
   return null;
 }
 
@@ -326,6 +332,7 @@ function peel(s: string, now: Date, src: Src): BookAns | null {
 export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   const s = clean(raw);
   const t = !/《|书|谁|作者|朝代|年代/.test(raw) && src.tools.find((x) => s.includes(x.label) && only(s.replace(x.label, '□')));
+  if (/^[今明后][天日].{0,2}冲/.test(s)) return null; // 今天冲什么：照原来那句，直接说冲谁
   if (t) return word(t.label, now, src);
   const nayin = NAYIN.findIndex((x) => s.includes(x));
   if (nayin >= 0 && /命|哪.{0,2}年|出生/.test(s) && YEAR_OK.test(s.replace(NAYIN[nayin], '□').replace(/命|出生|生人?|年/g, ''))) {
@@ -335,9 +342,11 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   if (s.length < 3 || s.length > 24 || /梦(?!林)/.test(CALENDAR_ONLY ? s : s.replace(/周公解梦|解梦大全|解梦/g, '')) || /[他她]/.test(s)) return null;
   const a = years(s, now) ?? clock(s) ?? pair(s) ?? books(s, src);
   if (a) return a;
-  const x = /周堂/.test(s) ? undefined : SAYS.find(([re]) => re.test(s));
+  // 下面两张表只看对上的那几个字：别的字里有认不得的，又像在说自己、说身边人的难处，照旧先问（「室友两天没出房门，说对不起大家」）
+  const doubt = unsureAway(raw) || maybeMeet(raw), fits = (re: RegExp) => { const m = re.exec(s); return !!m && (!doubt || only(s.replace(m[0], '□'))); };
+  const x = /周堂/.test(s) ? undefined : SAYS.find(([re]) => fits(re));
   if (x) return { ...x[2](s, now), w: x[1] };
-  const r = ROOM.find(([re]) => re.test(s)), ra = r && askSearch(r[1] === '供桌' ? '供桌' : s, now);
+  const r = ROOM.find(([re]) => fits(re)), ra = r && askSearch(r[1] === '供桌' ? '供桌' : s, now);
   if (ra) return { say: ra.say, go: ra.go, w: r[1] };
   const y = /讲究|规矩|忌讳|禁忌|注意|宜什么|忌什么|怎么[挑选]|什么日子(?:好|合适)|哪种日子/.test(s) && YAO.find(([re]) => re.test(s) && only(s.replace(re, '□').replace(/禁忌/, '')));
   if (y) return { say: `《中华择吉》里说，${y[1]}宜挑${y[2]}${y[3] ? `，避开${y[3]}` : ''}。哪几天合适，几部书合起来看好了，点下面。`, go: [pick(y[4]), YAO_DOC], w: y[0].exec(s)![0] };
@@ -347,12 +356,12 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
     return w ? { ...whole, w } : null;
   }
   if (EVENT_NAMES().has(s)) return null;
-  const p = peel(s, now, src);
+  const p = /我|有人/.test(s) ? null : peel(s, now, src, doubt);
   // 「收日适合开业吗」：那张表里写了这件事的，补一句
   const e = p && /^[建除满平定执破危成收开闭]日$/.test(p.w) ? YAO.find(([re]) => re.test(s)) : undefined, at = e && (e[2].includes(p!.w) ? '列在合适的里头' : e[3].includes(p!.w) ? '要避开' : '');
   if (p && /抽血|打针|看病/.test(s)) return { ...p, say: `${p.say}身体上的事听医生的，约好哪天就哪天。` };
   if (p) return at ? { ...p, say: `${p.say}《中华择吉》里，${e![1]}这件事，${p.w}${at}。` } : p;
   // 「常问的」那一页列着的（为什么正月不能剪头发、为什么每本黄历写的不一样）；说到人、说得重的照旧先问
-  const n = only(s) || (s.length < 17 && !/[我你]|爸|妈|孩子|老[公婆]|死|哭|打/.test(s) && !unsureAway(raw) && !maybeMeet(raw)) ? commonAsk(s, now, true) : null;
+  const n = !doubt && !(DAY.test(s) && doing(s)) && (only(s) || (s.length < 17 && !/[我你]|爸|妈|孩子|老[公婆]|死|哭|打/.test(s))) ? commonAsk(s, now, true) : null;
   return n ? { say: n.say, go: n.go ? [n.go] : [], w: new RegExp(ACT).exec(s)?.[0] ?? s } : null;
 }

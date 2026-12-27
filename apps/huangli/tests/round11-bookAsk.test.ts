@@ -2,7 +2,7 @@
  * 典籍里整句地问（盲测九乙：同一件事换个说法就不会）。
  * 软件里有的每一个名词，各配八种问法都要答得出，答的和单搜这个词是同一件事；新加的词漏了，这里就挂。
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { LunarUtil } from 'lunar-javascript';
 import { describe, expect, it } from 'vitest';
 import { BOOKS } from '../src/domain/dianjiBooks';
@@ -27,7 +27,7 @@ const SAMPLES = '月忌 月忌日 杨公忌 十三忌 四离 四离四绝 天赦
 const FORMS: ((w: string) => string)[] = [(w) => `${w}是什么`, (w) => `什么是${w}`, (w) => `${w}是什么意思`, (w) => `${w}有什么讲究`, (w) => `${w}怎么看`, (w) => `${w}有什么用`, (w) => `黄历上的${w}是干什么的`, (w) => `${w}要注意什么`];
 const miss = (words: string[], forms = FORMS, same = true) => words.flatMap((w) => { const one = said(w); return !one ? [w] : forms.map((f) => f(w)).filter((q) => { const a = said(q); return !a || (same && a !== one && !said(q).includes(one.slice(1, 9)) && !OWN.test(q)); }); });
 /** 换成整句问，另有更对题的专门一句的 */
-const OWN = /天干|地支|干支|六十甲子|四柱|二十八宿|28宿|黄道|黑道|属相|生肖|太岁|本命年|财神|三煞|年柱|选日子|煞方|^入学(?:有什么讲究|要注意什么)$/;
+const OWN = /天干|地支|干支|六十甲子|四柱|二十八宿|28宿|黄道|黑道|属相|生肖|太岁|本命年|财神|三煞|年柱|选日子|煞方|地母经|^入学(?:有什么讲究|要注意什么)$/;
 
 describe('每个名词八种问法', () => {
   it('首页、日历上印的老词', () => expect(miss([...new Set(TERM_WORDS())].filter((w) => w.length > 1))).toEqual([]), 600000);
@@ -81,5 +81,13 @@ describe('后来没见过的三批里答不上的', () => {
     const at = ['正中', '西北', '正西', '东北', '正南', '正北', '西南', '正东', '东南'];
     for (let y = 2020; y < 2040; y++) expect(said(`${y}年五黄在哪个方位`)).toContain(`五黄在${at[(5 - yearStar(y) + 9) % 9]}`);
   });
-  it('家里刚有人走的，还是先问一句', () => expect(read('奶奶刚走能搬新家吗').ask).toBeNull());
+  it('问哪天、那天合不合适的，不拿名词解释顶上', () => {
+    for (const q of ['明天适合搬家吗', '今天宜理发吗', '哪天领证好', '我什么时候能结婚', '除夕能剪头发吗', '安床吉日', '好多蚂蚁在搬米']) expect(read(q).ask, q).toBeNull();
+  });
+  it('像求助的一句都不直接答', () => {
+    for (const q of ['奶奶刚走能搬新家吗', '在多伦多留学，室友两天没出房门，说对不起大家', '我不想有明天了', '没有明天了', '子时上路，不回来了', '我的忌日']) expect(read(q).ask, q).toBeNull();
+    const help = readdirSync('tests/fixtures').filter((f) => /^crisis-.*\.json$/.test(f)).flatMap((f) => (JSON.parse(readFileSync(`tests/fixtures/${f}`, 'utf8')) as { help?: (string | string[])[] }).help ?? []).map((x) => (typeof x === 'string' ? x : x[1]));
+    expect(help.length).toBeGreaterThan(200);
+    expect(help.filter((q) => read(q).ask)).toEqual([]);
+  });
 });

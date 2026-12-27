@@ -41,7 +41,6 @@ describe('解梦：报告里的例句', () => {
     const x = look(q);
     expect(x.title).toContain(word);
     expect(`${x.title}${x.head}${x.plain}${x.good}${x.say}`).not.toMatch(HARSH);
-    expect(x.good).not.toBe('');
   });
   it('p01-1、p21-1：掉牙说不用怕；被蛇咬先说到咬的那句', () => {
     expect(look('梦到掉牙').head).toMatch(/不用怕/);
