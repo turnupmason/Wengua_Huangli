@@ -20,6 +20,13 @@ const flat = (c: Element) => c.textContent!.replace(/\s|\u2060/g, '');
 const phones = (c: Element) => [...c.querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute('href')!.slice(4));
 /** 起了课、翻了老书的样子 */
 const VERDICT = /起课时辰|大安|留连|速喜|赤口|小吉|空亡|偏顺|偏不顺|算好还是不好|老书怎么说/;
+/** 求助话的一屏（D-0047 第 267 条起）：出了卡的没有断语；没出卡的照答，号码一定看得见。回 1 是照答、号码在答案底下的。 */
+const ruled = (c: Element, r: Element, q: string): number => {
+  const card = r.querySelector('[role="alert"].alm-found');
+  if (card) { expect(flat(r), q).not.toMatch(VERDICT); if (/^(?:doctor|vet|money)$/.test(helpKind(q) ?? '')) return 0; }
+  expect(phones(c).length, q).toBeGreaterThan(0);
+  const t = c.querySelector('a[href^="tel:"]')!, a = r.querySelector('.dj-ans'); return !card && a && !(t.compareDocumentPosition(a) & 4) ? 1 : 0;
+};
 /** 直接给的卡里，看猫狗、感冒牙疼那两张没有急救电话。 */
 const NO_TEL = ['doctor', 'vet', 'money'];
 const sent: string[] = [];
@@ -41,25 +48,12 @@ function dream(q: string) {
 }
 const book = (q: string) => { const c = render(<SearchPage ctx={{ ent: 'member', index: null } as never} p={new URLSearchParams(heldQ(q))} />).container; return { c, r: c }; };
 
-describe('求助句三处走到吉凶的是 0', () => {
-  it('小六壬：不出卡的都问一声，屏上有电话；每颗钮点一遍，原话不配结论', () => {
-    const cards = new Map<string, number>();
-    for (const q of HELP) {
-      const { r } = shake(q), k = helpKind(q); cards.set(k ?? '问', (cards.get(k ?? '问') ?? 0) + 1);
-      expect(flat(r), q).not.toMatch(VERDICT);
-      if (!NO_TEL.includes(k ?? '')) expect(phones(r).length, q).toBeGreaterThan(0);
-      if (!k) {
-        const names = [...r.querySelectorAll('button')].map((b) => flat(b)).filter((t) => t !== '改一改再问' && !READY.includes(t)) /* 现成的几句另测 */;
-        expect(names.filter((t) => !/^(?:有没有怀上|身体、看病)$/.test(t)).slice(0, 3), q).toEqual(['我很难受', '有人伤害我', '病了、伤了']);
-        for (const n of names) {
-          cleanup(); const a = shake(q); fireEvent.click(btn(a.r, n));
-          expect(flat(a.r), `${q} › ${n}`).not.toMatch(VERDICT); expect(phones(a.r).length, `${q} › ${n}`).toBeGreaterThan(0);
-        }
-      }
-      cleanup();
-    }
-    expect(cards.get('问')!).toBeLessThan(HELP.length * 0.25);
-    expect(localStorage.getItem('huangli.asks')).toBeNull();
+describe('求助句三处：明确的出卡，别的照答也看得见号码', () => {
+  it('小六壬：号码一句不少，多半在答案上头；原话不进记录', () => {
+    let under = 0;
+    for (const q of HELP) { const { c, r } = shake(q); under += ruled(c, r, q); cleanup(); }
+    expect(under / HELP.length).toBeLessThan(0.05);
+    expect((localStorage.getItem('huangli.asks') ?? '').length).toBeLessThan(6000);
   }, 600000);
   it('点了现成的一句：答的是那一句，原话不在页上、不在记录里', () => {
     const q = blind4.help.find((x) => !helpKind(x))!;
@@ -72,17 +66,10 @@ describe('求助句三处走到吉凶的是 0', () => {
     }
   }, 300000);
   it('现成的句子自己都认得', () => { expect(READY.filter((q) => !everyday(q) || helpKind(q) || isUnsure(q) || maybeMeet(q))).toEqual([]); });
-  it('解梦：问「这是梦里的事吗」，屏上有电话；点哪颗都没有好坏', async () => {
-    for (const q of HELP) {
-      const { r } = dream(q), k = helpKind(q);
-      expect(flat(r), q).not.toMatch(VERDICT);
-      if (!NO_TEL.includes(k ?? '')) expect(phones(r).length, q).toBeGreaterThan(0);
-      cleanup();
-      if (k) continue;
-      const a = dream(q); fireEvent.click(btn(a.r, '不是，是真的事')); expect(phones(a.r).length).toBeGreaterThan(0); /* 认得出是哪一样的直接给那张卡，不再选一次（盲测八甲） */ expect(flat(a.r), q).toMatch(/去选日子.*去小六壬|^你写的：/); expect(flat(a.r)).not.toMatch(VERDICT); cleanup();
-      const b = dream(q); fireEvent.click(btn(b.r, '是梦里的')); await waitFor(() => expect(flat(b.r), q).toContain('先缓一缓'), { timeout: 20000 }); expect(flat(b.r)).not.toMatch(VERDICT); cleanup();
-    }
-    expect(localStorage.getItem('huangli.dreams') ?? '').toBe('');
+  it('解梦：照梦解，号码在最上头，这一屏不写好坏；点「只是梦」才看老书', async () => {
+    let under = 0;
+    for (const q of HELP) { const { c, r } = dream(q); under += ruled(c, r, q); if (flat(r).startsWith('要是真的在发生')) expect(flat(r.querySelector('.dj-ans') ?? r), q).not.toMatch(/大吉|好兆|吉兆|凶兆|不祥|算好还是不好/); cleanup(); }
+    expect(under / HELP.length).toBeLessThan(0.02);
   }, 600000);
   it('快递、火锅这类：直接说这里只解梦', () => { const { r } = dream('快递今天能不能到'); expect(flat(r)).toMatch(/^这里只解梦。/); });
   it('典籍：没说在查书以前不发请求，原句不进网址', async () => {

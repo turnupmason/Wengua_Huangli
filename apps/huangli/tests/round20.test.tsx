@@ -57,7 +57,7 @@ it('搜「面试」记成面试', () => {
   expect(dreamThemes('第一天上班迟到了')[0].word).toBe('第一天上班');
 });
 describe('屏上看得到', () => {
-  it('小六壬写「撑不住了」：先问，热线在，没有起课的结论，也不记', async () => {
+  it('小六壬写「撑不住了」：直接给电话，没有起课的结论，也不记', async () => {
     at('2026-12-23');
     let kept = 0;
     const s = await face('#/tuisuan/xiaoliuren', { tag: 'r20-xlr', member: true, act: async (c) => {
@@ -65,10 +65,10 @@ describe('屏上看得到', () => {
       await vi.waitFor(() => { q = c.querySelector('.dj-tool textarea, .dj-tool input:not([type=date]):not([type=time])'); expect(q).toBeTruthy(); }, { timeout: 20_000 });
       fireEvent.change(q!, { target: { value: '撑不住了' } });
       await tap(/起一课|看结果|掐/)(c);
-      await vi.waitFor(() => expect(c.textContent).toContain('改一改再问'), { timeout: 5000 });
+      await vi.waitFor(() => expect(c.textContent).toContain('别一个人扛着'), { timeout: 5000 });
       kept = readAsks().length;
     } });
-    expect(s).toMatch(/先问一声，是哪一样/);
+    expect(s).not.toMatch(/起课时辰/);
     expect(s).toMatch(/12356/);
     expect(kept).toBe(0);
   });

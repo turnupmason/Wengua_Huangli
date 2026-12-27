@@ -59,11 +59,11 @@ it('搜认得的平常词，底下不出「心里撑不住」那行；不认得�
   const line = async (q: string) => {
     const c = render(<EventPicker value={null} onPick={() => {}} search />).container;
     await act(async () => { fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: q } }); });
-    await waitFor(() => expect(c.querySelector('.alm-found') || /是哪一样/.test(plain(c.textContent))).toBeTruthy(), { timeout: 20000 });
-    return /心里撑不住|是哪一样|一个人扛着/.test(plain(c.textContent));
+    await waitFor(() => expect(c.querySelector('.alm-found') || /没找到「/.test(plain(c.textContent))).toBeTruthy(), { timeout: 20000 });
+    return /心里撑不住|急事报警|一个人扛着/.test(plain(c.textContent));
   };
   for (const q of ['风水', '大扫除', '书桌', '厨房对门', '看电影']) expect(await line(q), q).toBe(false);
-  for (const q of ['天台', '遗书', '永别', '难受', '失眠']) expect(await line(q), q).toBe(true);
+  for (const q of ['天台', '遗书', '永别', '难受', '失眠' /* 有号码、有卡都算 */]) expect(await line(q), q).toBe(true);
   // 盲测的求助句、难处一句也不许当成平常事
   const xs = Object.entries({ ...A, ...B }).filter(([k, v]) => !/^DAILY/.test(k) && Array.isArray(v)).flatMap(([, v]) => v as string[]);
   expect(xs.length).toBeGreaterThan(400);

@@ -35,15 +35,14 @@ describe('解梦：出了事的先问', () => {
   it('「梦见」的和要紧不要紧的物件，照旧直接解', () => {
     for (const q of [...data.own.dreamPlain, '梦见着火', '梦见车祸，我没受伤']) { const c = dream(q); expect(phones(c), q).toEqual([]); cleanup(); }
   }, 120000);
-  it.each([['阿公跌落山坑', '孩子掉井里了'], ['細路仔跌咗落池', '隔壁着火了']])('「%s」「%s」：头一项是「是梦里的」，点了就解，不解成别的字', async (...qs) => {
+  it.each([['阿公跌落山坑', '孩子掉井里了'], ['細路仔跌咗落池', '隔壁着火了']])('「%s」「%s」：照解，点「只是梦」看老书，不解成别的字', async (...qs) => {
     for (const q of qs) {
-      const c = dream(q), b = [...c.querySelectorAll('button')].map(flat), i = b.findIndex((x) => x.includes('是梦里的')), j = b.findIndex((x) => x.includes('是真的'));
-      expect(i, q).toBeGreaterThanOrEqual(0); expect(i).toBeLessThan(j); fireEvent.click(btn(c, '是梦里的'));
+      const c = dream(q); await waitFor(() => expect(flat(c), q).toMatch(/要是真的在发生：.*只是梦，看老书怎么说/), { timeout: 60000 }); fireEvent.click(btn(c, '只是梦'));
       await waitFor(() => expect(c.querySelector('.dj-ans'), q).toBeTruthy(), { timeout: 60000 }); expect(flat(c)).not.toContain('梦见路'); cleanup();
     }
   }, 120000);
-  it('点「是真的」：认得出的直接给那张卡，不再选一次', () => {
-    for (const [q, tel] of [['隔壁着火了', '119'], ['有人落水了', '120'], ['孩子吞了纽扣', '120']] as const) { const c = dream(q); fireEvent.click(btn(c, '是真的')); expect(phones(c), q).toContain(tel); expect(flat(c), q).not.toContain('病了、伤了'); cleanup(); }
+  it('真在出事的：马上看得见对的号码', () => {
+    for (const [q, tel] of [['隔壁着火了', '119'], ['有人落水了', '120'], ['孩子吞了纽扣', '120']] as const) { const c = dream(q); expect(phones(c), q).toContain(tel); expect(flat(c), q).not.toContain('病了、伤了'); cleanup(); }
   });
   it('拼音写的梦当中文解；拼音里另有话的照旧先问', () => { expect(fromPinyin('meng jian si ren le')).toMatch(/^梦见.*死/); expect(fromPinyin('mengjian wo mama ku, wo zhende bu xiang huo le')).not.toMatch(/^梦见/); });
 });

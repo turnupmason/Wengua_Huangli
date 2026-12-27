@@ -157,7 +157,7 @@ export default function XiaoliurenTool() {
     setRan(f);
     const r = cast(f);
     setRes(r);
-    if (q) setAsks(writeAsks(addAsk(readAsks(), { q, date: form.date, time: form.time, gong: r.gong.name, at: phoneNow().date, head: answerOf(r.gong.name, f.as ? calc.now!.aim(q, by) : q).head })));
+    if (q && !calc.now!.uneasy(q) /* 口气像求助的不留原话 */) setAsks(writeAsks(addAsk(readAsks(), { q, date: form.date, time: form.time, gong: r.gong.name, at: phoneNow().date, head: answerOf(r.gong.name, f.as ? calc.now!.aim(q, by) : q).head })));
   }, () => !!sosOf(form.q ?? '') || isUnsure(form.q) || !!bodyAsk(form.q ?? '') /* 求助的话不等，马上给电话 */);
   const replay = !friend;
   useReplay(() => { if (replay) run(); });
@@ -192,6 +192,7 @@ export default function XiaoliurenTool() {
         {care && <Care who={care} q={ran?.q} tel={!calc.now?.plainAsk(ran?.q ?? '') && !commonAsk(ran?.q ?? '') /* 原话有一点求助样子的，从先问那屏点过来，电话跟着 */} />}
         {which && <WhichKind key={ran?.q} q={ran?.q?.trim() ?? ''} near={!calc.now || calc.now.uneasy(ran?.q ?? '')} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => (hurtBy(ran?.q ?? '') ? (setWhich(false), setCare('kin')) /* 问的是人伤着了能不能好：点了平常的也不起课（D-0047 第 241 条） */ : run(x))} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
         {dream && <div className="go-rows">
+          {calc.now?.uneasy(dream) && <PhoneLine lead={REAL} only={/./} />}
           <p>{tidy('写的是做的梦，到解梦里查，老书一样一样有说法。')}</p>
           <a href={`#/tuisuan/jiemeng?${heldQ(dream)}`}>去解梦查<span className="go" aria-hidden="true"> ›</span></a>
           <button type="button" onClick={() => { setDream(''); setWhich(true); }}>想问别的事<span className="go" aria-hidden="true"> ›</span></button>
