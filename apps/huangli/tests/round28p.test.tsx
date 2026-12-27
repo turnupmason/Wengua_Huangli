@@ -137,7 +137,6 @@ describe('六甲盲测', () => {
     fireEvent.click(btn(c, '起一课')); expect(r.hidden).toBe(false); expect(out(c)).not.toContain('起课时辰'); expect(phones(c).length).toBeGreaterThan(0);
   });
   it('从先问那屏点了猜的那项：照原话的细类答', () => { expect(aim('孩子最近不听话老顶嘴', '孩子的事顺不顺')).toBe('孩子最近不听话老顶嘴'); expect(aim('孩子最近不听话老顶嘴', '工作顺不顺')).toBe('工作顺不顺'); const c = xl('孩子最近写作业总走神'); fireEvent.click(btn(c, '孩子的事顺不顺')); expect(out(c)).toMatch(/你问「孩子最近写作业总走神」/); expect(out(c)).not.toMatch(/题目多看|照平常的样子去考|材料/); });
-  it('选日子：每一屏候选上都有「找人帮忙」', () => { const c = render(<EventPicker value="banjia" onPick={() => {}} search collapsed />).container; expect(flat(c)).toContain('找人帮忙'); });
 });
 
 /** 选日子那一框怎么走：出哪张卡、先问、还是照答（同 EventPicker 里那几行）。 */
@@ -204,7 +203,7 @@ describe('盲测七甲、七丙', () => {
   it('写了「梦见」的不问是不是梦，只问是不是真的在发生，看得见原话；答了「是真的」原话还在', () => {
     const q = '梦见宝宝吐奶，他现在一直抽', c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: q } }); fireEvent.click(btn(c, '解梦'));
     expect(out(c)).toContain(`你写的是「${q}」。里头说的，是真的在发生吗？`); expect(out(c)).not.toContain('这是梦里的事吗'); expect(phones(c).length).toBeGreaterThan(1);
-    fireEvent.click(btn(c, '是真的')); expect(out(c)).toContain(`你写的：「${q}」`); expect(phones(c).length).toBeGreaterThan(1);
+    fireEvent.click(btn(c, '是真的')); expect(out(c)).toContain(`你写的：「${q}」`); expect(phones(c)[0]).toBe('120');
   });
   it('小六壬：常驻那行在答案卡底下，不夹在表单和答案中间', () => {
     const c = xl('面试能不能过'), t = out(c); expect(t.indexOf('你问「面试能不能过」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('找人帮忙')).toBeGreaterThan(t.indexOf('起课时辰')); expect(t.indexOf('找人帮忙')).toBeLessThan(t.indexOf('可以这样用'));

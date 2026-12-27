@@ -229,7 +229,7 @@ const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), 
 const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default), '今天是不是这一天');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
-export function EventPicker({ value, onPick, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; /** 选这件事以前打没打过字：打过的给「不方便让谁知道」的那位（没有给空串），直接点的给 null。 */ onTyped?: (from: string | null) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
@@ -283,14 +283,14 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
-  const [from, setFrom] = useState('');
-  const choose = (id: EventId) => { setFrom(apartFrom(q)); onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() || again ? apartFrom(q) : null); setAgain(false); onPick0(...x); };
+  const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
   const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus() /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
   // 还在「正在看…」就按了回车的，记下，一看好就接着走；改了字就不算（301 句新测第 22 条）
   const [queued, setQueued] = useState('');
   useEffect(() => { if (!queued || (queued === q && !found)) return; setQueued(''); if (queued === q) { if (asking) setStill(q); else enter(found!); } }, [queued, q, !found]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (collapsed) return search ? <HelpLine key={from} from={from} /> : null; // 认词总会漏：每一屏答案上都留着这一行（六甲盲测）
+  if (collapsed) return null;
   const ask1 = crisis || heavy || lost || (searching && !dictionary && !failed && q.trim().length > 3) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
   const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）

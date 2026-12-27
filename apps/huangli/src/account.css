@@ -32,7 +32,7 @@ html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 }
 .acct {
   display: flex; flex-direction: column; width: 100%; max-height: calc(100dvh - 24px); border-radius: 16px 16px 0 0;
-  background: var(--card); color: var(--mo); box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, 0.5); outline: none; animation: acct-up 0.22s ease-out;
+  box-sizing: border-box; border: 1px solid var(--rule-2); background: var(--card); color: var(--mo); box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, 0.5); outline: none; animation: acct-up 0.22s ease-out;
 }
 @media (min-width: 640px) {
   .acct-backdrop { align-items: center; padding: 24px; }
@@ -41,7 +41,7 @@ html:is(.acct-open, :has(.acct-backdrop)) { overflow: hidden; }
 @media (max-width: 639px) { .acct { box-shadow: 0 200px 0 var(--card), 0 -18px 50px -20px rgba(0, 0, 0, 0.5); } } /* 单子的底色一直铺到屏幕底 */
 @keyframes acct-fade { from { opacity: 0; } }
 @keyframes acct-up { from { transform: translateY(24px); opacity: 0; } }
-@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: color-mix(in srgb, var(--xuan) 76%, transparent); box-shadow: none; } /* 和状态栏同一个底色，中间没有色差（s127） */ .acct { border: 1px solid var(--rule-2); } }
+@media screen and (prefers-color-scheme: dark) { .acct-backdrop { background: color-mix(in srgb, var(--xuan) 76%, transparent); box-shadow: none; } /* 和状态栏同一个底色，中间没有色差（s127） */ }
 @media (prefers-reduced-motion: reduce) { .acct-backdrop, .acct { animation: none; } }
 /* fix15 T1：官网链接一打开就弹的开通卡不放动画（WebKit 加载中动画不走，看不见） */
 .acct-backdrop.is-still, .acct-backdrop.is-still .acct { animation: none; }

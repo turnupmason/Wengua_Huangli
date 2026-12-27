@@ -8,17 +8,15 @@ import { ZhDate } from '../../JiaParts';
 import type { AskKind, Xlr } from '../../../domain/xiaoliuren';
 import { Answer, More, TagTable, Todo, type Tone } from '../answer';
 import { hourTag } from '../../../domain/hourSay';
-import { Bad, Form, Hint, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, TrialCtx, useRun } from '../toolKit';
+import { Bad, Form, Hint, KeepNote, Live, ShareBar, Spend, ZHI_HOUR, friendLink, okTime, phoneNow, phoneZone, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, TrialCtx, useRun } from '../toolKit';
 import { DateBox } from '../../DateBox';
 import { AskKind as WhichKind, CrisisHelp, HelpLine, Missing, PhoneLine, Spent } from '../../CrisisHelp';
 import { addAsk, askLater, askPrivate, askScore, markAsk, readAsks, sameAsk, waitsResult, writeAsks } from '../../../domain/asks';
 import { aboutWork, bodyAsk, happened, injured, helpKind, maybeMeet, isDream, isUnsure, type BodyAsk, type HelpKind } from '../../../domain/qiuzhu';
-import { lazyRetry } from '../../shell';
 import { payoff } from '../../../domain/askPlain';
 import { heldQ, keepShown, keptShown } from '../../../domain/held';
 import { late } from '../toolBase';
 
-const KeepNote = lazyRetry(() => import('../../KeepLine').then((m) => m.KeepNote), undefined, <></>);
 late(() => KeepNote.preload());
 
 // 算法、历法库这些出结果才用得上：表单先出来，它们随后下；点「测算」时没到，表单自己会等（toolKit Form）
@@ -61,7 +59,7 @@ const sosOf = (q: string) => (SPAY.test(q.replace(/\s+/g, '')) || (payoff(q) && 
 const sameHour = (x: { date: string; time: string }, y: typeof x) => x.date === y.date && x.time === y.time || [x, y].every((v) => okTime(v.time) && v.date >= '1901-01-01' && v.date <= '2099-12-31') && ((a, b) => a.zhi === b.zhi && a.day === b.day && a.month === b.month)(calc.now!.lunarOf(x.date, x.time), calc.now!.lunarOf(y.date, y.time));
 const when = (r: Xlr) => `农历${r.leap ? '闰' : ''}${calc.now!.MON_CN[r.month - 1]}月${calc.now!.dayCn(r.day)}，${r.zhi}时`;
 /** 分享图、复制文字上「哪天起的」：一律带公历，不是今年的再带年份（f30-5：跨年的只写农历月日，分不清是哪一年）。 */
-export const whenLine = (r: Xlr, date: string, today: string) => `${date.slice(0, 4) === today.slice(0, 4) ? mdOf(date).replace(/^\d+年/, '') : mdOf(date)}（${when(r).split('，')[0]}），${r.zhi}时起`;
+export const whenLine = (r: Xlr, date: string, today: string) => `${date.slice(0, 4) === today.slice(0, 4) ? mdOf(date).replace(/^\d+年/, '') : mdOf(date)}（${when(r).split('，')[0]}），${r.zhi}时起的课`; // 只写「巳时起」读成「从巳时开始」（大屏 7）
 const mdOf = (d: string) => `${Number(d.slice(0, 4))}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 /** 问的是要等结果的（考试、面试、体检报告）：选填哪天出结果，过了那天再问准不准（30 天验收 L01-1）。 */
@@ -206,7 +204,7 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
-              <div style={{ margin: '-16px 0' }}><HelpLine /></div>{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
+              {(friend ? form.q?.trim() : q) && <div style={{ margin: '-16px 0' }}><HelpLine /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
               <Todo items={[a.kind === 'other' && !a.topic ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {(ran.as ?? q) === '有没有回信' && <Missing />}
               {!friend && q && !unpicked /* 没答的不问准不准 */ && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}
@@ -237,7 +235,7 @@ export default function XiaoliurenTool() {
           );
         })()}
       </div>
-      {(stale || (!res && !which)) && <HelpLine /> /* 有结果时在结论上面，先问哪一类时在问句下面（r28j） */}
+      {!!form.q?.trim() && (stale || (!res && !which)) && <HelpLine /> /* 有结果时在结论上面，先问哪一类时在问句下面（r28j） */}
       {groups.length > 0 && (
         <section className="xl-asks no-print">
           <h3 className="dj-h">我的占问{score.marked > 0 && tidy(`（标过 ${score.marked} 次，准 ${score.hit} 次）`)}</h3>

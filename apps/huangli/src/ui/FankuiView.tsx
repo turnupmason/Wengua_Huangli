@@ -1,5 +1,5 @@
 /** 有话告诉我们（#/fankui，2026-12-23，创始人：反馈也是留人的要紧事）。不经服务器：写好了从用户自己的邮箱寄，或复制。按需加载。 */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EVENT_LIST, showLabel } from '../domain/almanacShared';
 import { mdOf } from '../domain/familyDays';
 import { hasNativeBridge } from '../services/platform';
@@ -37,6 +37,7 @@ export function FankuiView({ from }: { from: string }) {
   const [text, setText] = useState(kept), [msg, setMsg] = useState(''), [bare, setBare] = useState(false);
   const put = (v: string) => { setText(v); setMsg(''); setBare(false); try { sessionStorage.setItem(DRAFT, v); } catch { /* 存不下就只留在这一页 */ } };
   const { k: sos } = useTone(text);
+  useEffect(() => { if (sos) try { sessionStorage.removeItem(DRAFT); } catch { /* 本来就没存 */ } }, [sos, text]); // 像求助的话不留草稿
   const what = KINDS[kind]?.[0], where = whereSay(from), say = text.trim();
   const body = `${say}\n\n——\n${[what, where && `刚才在：${where}`, device().join('，')].filter(Boolean).join('\n')}`;
   /** 空着就按：话写在那一格底下，光标放进去 */

@@ -27,6 +27,8 @@
     --on-ji: #171f1d; --zhu-bg: #f1ebdd; --zhu-soft: rgba(237, 227, 200, 0.1); --on-zhu: #171f1d;
     --amber: #c9a86a; --amber-bg: rgba(201, 168, 106, 0.14);
   }
+  /* 深色下能点、能填的，框线和底色至少 3:1；卡片、分隔线照旧细淡 */
+  .app :where(button, input, select, textarea, .pro-back, .remind-acts a, .app-acct, .is-next):not(.alm-cell) { --rule-2: rgba(237, 227, 200, 0.42); }
 }
 /* 弱网避免三个常用字文件与日签争抢带宽。保留原先的宋体回退顺序和繁体字形。 */
 :where(html[data-local-fonts]) .app, :where(html[data-local-fonts]) .app .alm-page {

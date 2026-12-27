@@ -13,6 +13,7 @@ export { TOOLS, TOOL_GROUPS, TOOL_TOP };
 import { tidy,  tidyUser, squeeze,  Zw } from '../tidy';
 import { scrollBehavior } from '../motion';
 import { useEffect, useState } from 'react';
+import { qOf } from '../../domain/held';
 import { HelpLine } from '../CrisisHelp';
 import { aboutShort, guideLinks,  ORIGINAL_BOOKS,  freeTag,  TRIAL_TOOLS,  recentTools,  type DianjiBook,  type DianjiIndex } from '../../domain/dianji';
 import { looksMember,  type EntitlementState } from '../../services/entitlement';
@@ -226,7 +227,7 @@ export default function DianjiView({ hash, from = '', entitlement, onRetryEntitl
 /** 检索页那一包没取到（断网、太慢）：还没法看写的是什么，电话先摆着（mang4）。 */
 function Search({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
   const { Component, error } = DianjiBook.useChunk();
-  return Component ? <Component sub="search" ctx={ctx} q={q} /> : <>{error ?? <p className="alm-state" role="status">正在打开…</p>}<HelpLine loud={!!error} /></>;
+  return Component ? <Component sub="search" ctx={ctx} q={q} /> : <>{error ?? <p className="alm-state" role="status">正在打开…</p>}{!!qOf(q) && <HelpLine loud={!!error} />}</>;
 }
 /** 书页、节日原话那两包：测试里一画就要有。 */
 export const readyBook = () => Promise.all([DianjiBook.preload(), JieToday.preload()]);

@@ -77,6 +77,7 @@ import { trialNote, joinLabel } from '../domain/products';
 import { PickJiaCard, BirthInput, jiaReady as jiaCardReady } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzFor, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
+import { HelpLine } from './CrisisHelp';
 import { retryAll, DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
 import { MINNAN_ONLY, plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
@@ -639,6 +640,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 「看看原因」点进来的：「这天书上怎么说」直接打开，停在差在哪那一段（N19-3）
   const [yearImg] = useState(() => hashParam('year') === '1'); // 按事页「存成一张长图」点进来的
   const [why1] = useState(() => hashParam('why') === '1');
+  /** 打过字进来的，答案卡底下留一行求助（认词总会漏）；点事项进来的不出。 */
+  const [typed, setTyped] = useState<string | null>(null);
   const [saidW, setSaidW] = useState(() => {
     if (event === 'all') return '';
     if (event === 'kaoshi' && calBack?.n) return /面试/.test(calBack.n) ? '面试' : ''; // 日历里点的是考试，抬头不跟着后来记的面试叫（06j-1）
@@ -2080,7 +2083,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {listView && <span>周{WEEK[c.weekday]}</span>}
         {/* 第六轮 O-08：选了标哪里的假日，当地的节日（圣诞节等）没有中式节日、节气时也写进格子，和元旦一视同仁 */}
         <small data-three={early || dingDay || (!listView && c.subKind !== 'month' && c.sub.length > 2) || (!c.subKind && !!westHol(h) && holMod!.holidayShort(h!).length) || undefined} className={early ? 'is-early' : c.subKind ? `is-${c.subKind}` : westHol(h) ? 'is-fest' : c.sub === '十五' ? 'is-wang' /* 第十轮 p20-10：初一（写月名）、十五描粗，拜神上香的一眼找得到 */ : ''}>{tidy(early ? (event === 'bairi' ? '未百日' : '未满月') : dingDay ? '逢丁移' /* 第十轮回归 g1：四个字比格子宽，和「未满月」一样三个字 */ : c.date === bairi ? '百日' : !c.subKind && westHol(h) ? holMod!.holidayShort(h!) : c.subKind === 'month' && !listView ? '初一' : subOf(c))}</small>
-        {listView && lv ? <em className="alm-row-lv" data-lv={jie || noHr ? '平' : lv}>{jie ? '节令' : noHr ? '没吉时' : lv}</em> : marking && lv && c.inMonth ? noHr ? <em className="seal is-nohr" data-lv="平" aria-hidden="true">没吉时</em> /* 第十轮 p16-3、p06-7：平但白天没有能用的时辰，单独记号，不空着像凶日 */ : ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">{lv}</em> /* 第十一轮 r02-6、r40-9：小红点、✕ 看不懂也看不清，直接写字 */ : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? `dot is-yi${c.soft ? ' is-soft' : ''}` : 'dot'} />}
+        {listView && lv ? <em className="seal alm-row-lv" data-lv={jie || noHr ? '平' : lv}>{jie ? '节令' : noHr ? '没吉时' : lv}</em> : marking && lv && c.inMonth ? noHr ? <em className="seal is-nohr" data-lv="平" aria-hidden="true">没吉时</em> /* 第十轮 p16-3、p06-7：平但白天没有能用的时辰，单独记号，不空着像凶日 */ : ok ? <em className="seal" data-lv={lv}>{lv}</em> : jie ? <em className="seal" data-lv="平" aria-hidden="true">节令</em> : <em className="seal-x" aria-hidden="true">{lv}</em> /* 第十一轮 r02-6、r40-9：小红点、✕ 看不懂也看不清，直接写字 */ : !marking && !past && (fetchedSame || localCalendar) && <i className={c.baishi ? 'dot is-ji' : c.huangdao ? `dot is-yi${c.soft ? ' is-soft' : ''}` : 'dot'} />}
         {/* 设计复审 g1-A4：免费选了事，月历上一个记号都没有，预告里说的那天也找不到——给预告里的那天盖同样的印 */}
         {stamp && <em className="seal" data-lv={stamp.tier} aria-hidden="true">{stamp.tier}</em>}
       </button>
@@ -2474,6 +2477,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {zheng && !quiet && !pickerOpen /* 免费的也单独一行：夹在那一行里，读成 3月11日 挑 19–21 点（r02f-4） */ && <p className="alm-state">{tidy(`${md(zhengDay)}是${zheng}。`)}</p>}
         {event === 'jizao' && !snap && <JizaoLead today={todayStr} go={showDay} />}
         {answer}
+        {typed !== null && event !== 'all' && !pickerOpen && <div style={{ margin: '-10px 0 -14px' }}><HelpLine key={typed} from={typed} /></div>}
         {skipYear && !quiet && !pickerOpen && <p className="alm-state">{tidy(`除夕到初三（${dayLabel(skipYear[0])}到${dayLabel(skipYear[skipYear.length - 1])}）在过年，先不推荐。`)}</p>}
         {!li && (zang || (wangEv && !snap)) && (!snap || wantJia) && (
           <div className="alm-zang">
@@ -2616,6 +2620,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           collapsed={event !== 'all' && !pickerOpen}
           value={event}
           onPick={pick}
+          onTyped={setTyped}
           radio
           search
           locked={!member}

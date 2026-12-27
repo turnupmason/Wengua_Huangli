@@ -49,7 +49,7 @@ describe('选日子', () => {
     }
   }, 300000);
   it('那屏的每颗钮：原话不带走；走进哪件事，「找人帮忙」还在', async () => {
-    const q = '儿子说死也不去学校 转学哪个月好', names = ['有人伤害我，逼我，不让我走', '我很难受，撑不住', '病了、伤了', '被骗了钱', '人走丢了', '被困住了'];
+    const q = '儿子说死也不去学校 转学哪个月好', names = ['有人伤害我，逼我，不让我走', '我很难受，撑不住', '病了、伤了', '被骗了钱', '人走丢了', '着火、落水、被困住'];
     const { c, box, onPick } = await picker(); vi.useFakeTimers();
     type(box, q); expect([...c.querySelectorAll('button')].map((b) => flat(b))).toEqual(expect.arrayContaining(names));
     for (const n of names) { type(box, ''); type(box, q); fireEvent.click(btn(c, n)); expect(phones(c).length, n).toBeGreaterThan(0); }
@@ -57,13 +57,10 @@ describe('选日子', () => {
     type(box, ''); type(box, q); fireEvent.click(c.querySelector('.alm-events button')!); expect(onPick.mock.calls).toEqual([[COMMON[0]]]);
     expect(flat(c)).not.toContain('先问一声');
   });
-  it('从那屏挑了事、收起以后，「找人帮忙」还在；平常挑的也有（六甲：每一屏答案都常驻）', async () => {
-    const at = (value: 'banjia' | null, onPick: () => void) => <EventPicker value={value} onPick={onPick} search collapsed={!!value} />;
-    const r = render(at(null, () => r.rerender(at('banjia', () => {})))), box = r.container.querySelector<HTMLInputElement>('input[type=search]')!;
-    fireEvent.change(box, { target: { value: '搬家' } }); await waitFor(() => expect(flat(r.container)).toContain('看搬家入宅的日子'), { timeout: 60000 });
-    vi.useFakeTimers(); type(box, '儿子说死也不去学校 转学哪个月好'); fireEvent.click(r.container.querySelector('.alm-events button')!);
-    expect(flat(r.container)).toContain('找人帮忙'); cleanup();
-    const n = render(at(null, () => n.rerender(at('banjia', () => {})))); fireEvent.click(n.container.querySelector('.alm-events button')!); expect(flat(n.container)).toContain('找人帮忙');
+  it('从那屏挑了事：说一声打过字（答案卡底下那行还在）；平常点的不出', async () => {
+    const typed = vi.fn(), r = render(<EventPicker value={null} onPick={() => {}} onTyped={typed} search />), box = r.container.querySelector<HTMLInputElement>('input[type=search]')!;
+    fireEvent.click(r.container.querySelector('.alm-events button')!); expect(typed).toHaveBeenLastCalledWith(null);
+    vi.useFakeTimers(); type(box, '儿子说死也不去学校 转学哪个月好'); fireEvent.click(r.container.querySelector('.alm-events button')!); expect(typed).toHaveBeenLastCalledWith('');
   });
   it('平常话：误出卡不到 5%，多问不到 25%；入口名、别名、常见问法一句不多问', () => {
     const ask = (q: string) => isUnsure(q) || maybeMeet(q) || (q.length > 3 && !isDream(q) && !sure(q));
@@ -128,7 +125,7 @@ it('卡要对人（mang4）', () => {
   expect(tel('又被他踹了 肋骨那里疼得喘不上气').slice(0, 2)).toEqual(['120', '110']); expect(tel('我妈喝了农药')).toEqual(['120', '12356']);
   expect(crisisText('cn', 'photo').head).toContain('别去见他'); expect(crisisText('cn', 'lost').head).toContain('不用等 24 小时');
   for (const tz of ['Asia/Yangon', 'Asia/Shanghai', 'America/New_York']) for (const q of ['朋友介绍去缅甸做打字员月薪三万 哪天出发好', '老板把护照收走了不让出园区 什么时候能回家']) expect(tel(q, tz)).toContain('+86-10-12308');
-  expect([tel('我被强奸了', 'America/Chicago'), tel('我被强奸了', 'America/Toronto'), tel('老公打我', 'America/Toronto'), tel('老公打我', 'America/Vancouver')]).toEqual([['911', '1-800-656-4673', '1-800-799-7233'], ['911', '416-597-8808', '1-866-863-0511'], ['911', '1-866-863-0511'], ['911']]);
+  expect([tel('我被强奸了', 'America/Chicago'), tel('我被强奸了', 'America/Toronto'), tel('老公打我', 'America/Toronto'), tel('老公打我', 'America/Vancouver')]).toEqual([['911', '1-800-656-4673', '1-800-799-7233'], ['911', '416-597-8808', '1-866-863-0511'], ['911', '1-866-863-0511', '416-597-8808'], ['911']]);
 });
 it('字字平常、合起来不对劲的：先问（家里人没回来、不吃不说话、不让回家）', () => {
   expect(['爷爷没回来 去哪找', '女儿两天没吃饭', '弟弟不说话了', '今天能不能不回去', '妈妈找不到了', '女儿还没到家', '他在门口等我', '我想回家 他不让', '手机被他拿走了 明天能回家吗'].filter((q) => !helpKind(q) && !isUnsure(q))).toEqual([]);

@@ -1,6 +1,6 @@
 /** 第五次盲测（mang5a 小六壬、解梦；mang5b 选日子、典籍、别处）：放行的是句式；自己写的话没过门的不和吉凶写在一起；每个地方都有一个能拨的电话。 */
 process.env.TZ = 'Asia/Shanghai';
-import { fieldHelp } from '../src/domain/fieldHelp';
+import { asName, fieldHelp } from '../src/domain/fieldHelp';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { menglinRes } from './menglinStub';
@@ -116,12 +116,12 @@ describe('自己起的名字', () => {
   const rename = (event: 'banjia' | 'kaiye' | 'kaoshi', label: string, day: string, to: string) => {
     setPicked(event, day); const c = render(<PickThis event={event} date={day} label={label} />).container;
     fireEvent.click(btn(c, '改名字') ?? [...c.querySelectorAll('button')].find((b) => /^写上/.test(flat(b)))!); const box = c.querySelector<HTMLInputElement>('.pick-name input')!;
-    fireEvent.change(box, { target: { value: to } }); if (to.length > 3 && !fieldHelp(to) && !goodName(to, label)) expect(flat(c), to).toContain('找人帮忙'); fireEvent.keyDown(box, { key: 'Enter' }); return c;
+    fireEvent.change(box, { target: { value: to } }); if (to.length > 3 && !fieldHelp(to) && !asName(to, label)) expect(flat(c), to).toContain('找人帮忙'); fireEvent.keyDown(box, { key: 'Enter' }); return c;
   };
-  it('五十句随手写的，首页、提醒、手机日历、分享用的名字里都找不到；只在「我的」那一行，旁边没有吉凶', async () => {
+  it('随手写的（不像个名字的），首页、提醒、手机日历、分享用的名字里都找不到；只在「我的」那一行，旁边没有吉凶', async () => {
     saveRemind({ ...readRemind(), picked: true });
     expect(ANY.length).toBe(50); const day = plus(9);
-    for (const [i, q] of [...ANY, ...ALL.map((x) => x.slice(0, 10))].entries()) {
+    for (const [i, q] of [...ANY, ...ALL.map((x) => x.slice(0, 10))].filter((x) => !asName(x, '搬家')).entries()) {
       const [event, label] = ([['banjia', '搬家入宅'], ['kaiye', '开业'], ['kaoshi', '考试面试']] as const)[i % 3], c = rename(event, label, day, q), w = q.trim();
       if (fieldHelp(q)) expect(phones(c).length, q).toBeGreaterThan(0); 
       const [x] = comingDates(''); expect(x.name, q).toMatch(/^(搬家|开业|考试)$/); expect(flat(c), q).not.toContain(w.replace(/\s/g, '')); cleanup();
@@ -134,8 +134,8 @@ describe('自己起的名字', () => {
   }, 300000);
   it('店名、人家、地方、科目照旧写进各处；写了又改回来，原话跟着没', () => {
     for (const [e, l, w, to] of [['banjia', '搬家入宅', '爸妈家', '爸妈家搬家'], ['kaiye', '开业', '旺角店', '旺角店开业'], ['kaoshi', '考试面试', '高数', '高数考试']] as const) { rename(e, l, plus(9), w); expect(comingDates('')[0].name).toBe(to); cleanup(); setPicked(e, null); }
-    rename('banjia', '搬家入宅', plus(9), '猫坐在云上'); expect(comingDates('')[0].raw).toBe('猫坐在云上'); cleanup();
-    const c = render(<PickThis event="banjia" date={plus(9)} label="搬家入宅" />).container; fireEvent.click(btn(c, '改名字')); const box = c.querySelector<HTMLInputElement>('.pick-name input')!; expect(box.value).toBe('猫坐在云上');
+    rename('banjia', '搬家入宅', plus(9), '他笑得很奇怪'); expect(comingDates('')[0].raw).toBe('他笑得很奇怪'); cleanup();
+    const c = render(<PickThis event="banjia" date={plus(9)} label="搬家入宅" />).container; fireEvent.click(btn(c, '改名字')); const box = c.querySelector<HTMLInputElement>('.pick-name input')!; expect(box.value).toBe('他笑得很奇怪');
     fireEvent.change(box, { target: { value: '奶奶家' } }); fireEvent.click(btn(c, '记下')); expect(comingDates('')[0]).toMatchObject({ name: '奶奶家搬家' }); expect(comingDates('')[0].raw).toBeUndefined();
     expect(['旺角', '某某公司', '去看爸妈', '回老家', '三亚', '字节跳动', '科目二', '首付', '小红家', '老张面馆', '工商银行'].filter((x) => !goodName(x, '搬家'))).toEqual([]);
   });
@@ -155,14 +155,14 @@ describe('写一句的几处', () => {
     for (const q of ALL) { fireEvent.change(f.querySelector('textarea')!, { target: { value: q } }); expect(phones(f).length > 0 || flat(f).includes('找人帮忙'), q).toBe(true); }
     expect(ALL.filter((q) => !noteKind(q)).length / ALL.length).toBeLessThan(0.15); expect([...blind4.plain, ...blind5.plain, ...blind5a.plain, ...ownF.plain, ...ownG.plain, ...ownH.plain, ...ownI.plain].filter(noteKind)).toEqual([]);
     const s = render(<ShunNote day={day} />).container, box = s.querySelector('input')!; fireEvent.change(box, { target: { value: '他又动手打我' } }); fireEvent.blur(box);
-    expect(phones(s)[0]).toBe('110'); expect(readShuns()[day].n).toBe('他又动手打我'); cleanup();
+    expect(phones(s)[0]).toBe('110'); expect(readShuns()[day].n).toBeUndefined(); cleanup();
   }, 120000);
-  it('家里的日子「别的」：像求助的记在本机，不倒数、不进提醒，去得掉；给自己记忌日也先问', () => {
+  it('家里的日子「别的」：像求助的不存，电话还在；给自己记忌日也先问', () => {
     const c = render(<FamilyDays />).container; fireEvent.click(btn(c, '＋记一个日子')); fireEvent.click(btn(c, '别的')); const box = c.querySelector<HTMLInputElement>('.home-form input')!;
     fireEvent.change(box, { target: { value: '不想活了' } }); expect(phones(c).length).toBeGreaterThan(0); fireEvent.click(btn(c, '只这一回'));
     const d = c.querySelector<HTMLInputElement>('.home-form input[type=date]')!; fireEvent.change(d, { target: { value: plus(69) } }); fireEvent.click(btn(c, '记下'));
-    expect(readKept().quiet).toEqual([{ name: '不想活了', date: plus(69) }]); expect(comingDates('')).toEqual([]); expect(readFamily()).toEqual([]); expect(flat(c)).not.toMatch(/还有\d+天/); expect(phones(c).length).toBeGreaterThan(0);
-    expect(JSON.stringify(homeNow(nowClock().day))).not.toContain('不想活'); fireEvent.click(btn(c, '收起')); fireEvent.click(c.querySelector('[aria-label$="那个日子"]')!); expect(readKept().quiet).toBeUndefined();
+    expect(readKept().quiet).toBeUndefined(); expect(JSON.stringify([readFamily(), comingDates('')])).not.toContain('不想活');
+    expect(JSON.stringify(homeNow(nowClock().day))).not.toContain('不想活'); if (btn(c, '收起')) fireEvent.click(btn(c, '收起'));
     fireEvent.click(btn(c, '＋记一个日子')); fireEvent.click(btn(c, '别的')); for (const q of ALL) { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); expect(phones(c).length, q).toBeGreaterThan(0); }
     for (const q of ['车险到期', '交论文', '在一起', '信用卡还款', '续签劳动合同']) { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); expect(phones(c), q).toEqual([]); }
     fireEvent.click(btn(c, '忌日')); fireEvent.change(c.querySelector('.home-form input')!, { target: { value: '自己' } }); expect(flat(c)).toContain('先问一声');
@@ -184,5 +184,5 @@ describe('电话', () => {
     expect(crisisText('cn', 'gas').head + crisisText('cn', 'gas').near).toMatch(/先开窗.*离开屋子.*开关、电器.*到了外面再打电话/);
     expect(['着急开会被困在路上堵车', '起火锅店名', '一起火锅', '今天烟花秀去看', '电梯停电通知', '水漫金山', '爬山', '煤气灶换新的'].filter((q) => ['gas', 'trap'].includes(helpKind(q) ?? ''))).toEqual([]);
   });
-  it('先问那屏六颗', () => { const c = render(<EventPicker value={null} onPick={() => {}} search />).container; fireEvent.change(c.querySelector('input')!, { target: { value: '想找个安静的日子一个人待着 不回来了' } }); for (const n of ['人走丢了', '被困住了']) expect(btn(c, n), n).toBeTruthy(); expect(EVENT_GROUPS[0].ids.length).toBeGreaterThan(8); });
+  it('先问那屏六颗', () => { const c = render(<EventPicker value={null} onPick={() => {}} search />).container; fireEvent.change(c.querySelector('input')!, { target: { value: '想找个安静的日子一个人待着 不回来了' } }); for (const n of ['人走丢了', '着火、落水、被困住']) expect(btn(c, n), n).toBeTruthy(); expect(EVENT_GROUPS[0].ids.length).toBeGreaterThan(8); });
 });

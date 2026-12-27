@@ -24,7 +24,7 @@
 .acct-wechat { border: 0; background: #07c160; color: #111; } /* 白字在微信绿上对比度不到 3:1，用深色字 */
 .acct-google { border: 1px solid var(--rule-2); background: #fff; color: #1f1f1f; }
 .acct-phone-btn { border: 1px solid var(--zhu); background: var(--card); color: var(--zhu); }
-@media screen and (prefers-color-scheme: dark) { .acct-apple { background: #fff; color: #000; } }
+@media screen and (prefers-color-scheme: dark) { .acct-apple { border: 1px solid #8e918f; } .acct-google { border-color: #8e918f; background: #131314; color: #e3e3e3; } } /* 深色下不摆两条白块：两家自己的深色按钮样子 */
 .acct-social button:disabled, .acct-primary:disabled { opacity: 0.55; cursor: default; }
 .acct-email-link { width: 100%; min-height: 44px; margin: 10px 0; color: var(--mo); background: var(--card); border: 1px solid var(--mo-3); border-radius: 10px; font: 600 1rem var(--sn); }
 @media (orientation: landscape) and (max-height: 460px) {

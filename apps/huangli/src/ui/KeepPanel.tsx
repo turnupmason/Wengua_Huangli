@@ -184,7 +184,7 @@ function AccountCard({ user }: { user: CloudUser }) {
   return (
     <section className="remind-card" id="zhanghao">
       <label className="remind-switch">存到账号<input type="checkbox" role="switch" disabled={busy} checked={on.length > 0} onChange={() => (on.length ? setAsk({ kind: 'off', parts: on }) : start(ALL))} /></label>
-      {on.length === 0 && !ask && <p className="remind-note">{tidy(hasNativeBridge() ? '打开以后，换了手机，登录就能接着用。不收费。' : `打开以后，换手机、换浏览器，登录就能接着用${iosSafari() ? '，Safari 清掉了也能拿回来' : ''}。不收费。`)}</p>}
+      {on.length === 0 && !ask && <p className="remind-note">{tidy(hasNativeBridge() ? '打开以后，换了手机，登录就能接着用。不收费。' : `打开以后，换手机、换浏览器${iosSafari() ? '、网页存的被清掉了' : ''}，登录就能接着用。不收费。`)}</p>}
       {on.length > 0 && st && <Status st={st} on={on} busy={busy} retry={() => void act(async () => { await sync(); return ''; })} />}
       {on.length > 0 && !ask && ALL.length > 1 && (
         <div className="remind-feeds" role="group" aria-label="存哪些">

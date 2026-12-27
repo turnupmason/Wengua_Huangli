@@ -37,6 +37,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
   const chong = go && chong0?.has(go) ? new Map([...chong0].filter(([z]) => z !== go)) : chong0;
   const [on, setOn] = useState(''), hit = hours.find((h) => h.zhi === on);
   const farTag = (h: ZiliaoHour) => h.zhi !== go && !!far?.has(h.zhi); // 名单在 hourSay farAvoid，一处算
+  const hitMe = (h: ZiliaoHour) => !!chong?.has(h.zhi) && !cut?.includes(h.zhi) && !preOff(h); // 冲到自己人的：红框，等级照画，不当「不算」的灰格
   const nowAt = hours.findIndex((h) => h.zhi === now); // 过了的淡一点，还能用的才抢眼（000-3）
   return (
     <>
@@ -46,7 +47,7 @@ export function HourClock({ hours, caption, now, off, chong: chong0, far, go, ta
           const at = jieTag(h) && !preOff(h) ? jieClock(h)?.at ?? '' : '', plain = !chong?.has(h.zhi) && !off?.has(h.zhi) && !/凶/.test(h.verdict);
           const from = plain && /^\d+:\d\d$/.test(at) ? at : ''; // 跨交节、后半段能用的，钟点直接从交节写起，不另贴标签把整排撑高
           return (
-          <li key={h.zhi} data-on={h.zhi === on || undefined} onClick={tap ? () => setOn(h.zhi === on ? '' : h.zhi) : undefined} data-lv={preOff(h) ? '平' : h.verdict} className={`${verdictClass(preOff(h) || (cut?.includes(h.zhi) && chong?.has(h.zhi)) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${now && k < nowAt ? ' is-gone' : ''}${jieTag(h) && !preOff(h) && !from && h.zhi !== now && h.zhi !== go ? ' is-pre' : ''}${preOff(h) || (chong?.has(h.zhi) && !cut?.includes(h.zhi)) || (off?.has(h.zhi) && !jieTag(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
+          <li key={h.zhi} data-on={h.zhi === on || undefined} onClick={tap ? () => setOn(h.zhi === on ? '' : h.zhi) : undefined} data-lv={preOff(h) ? '平' : hitMe(h) && !/凶/.test(h.verdict) ? '凶' : h.verdict} className={`${hitMe(h) ? 'is-chong ' : ''}${verdictClass(preOff(h) || (cut?.includes(h.zhi) && chong?.has(h.zhi)) ? '平' : h.verdict)}${h.zhi === now ? ' is-now' : ''}${now && k < nowAt ? ' is-gone' : ''}${jieTag(h) && !preOff(h) && !from && h.zhi !== now && h.zhi !== go ? ' is-pre' : ''}${preOff(h) || (off?.has(h.zhi) && !jieTag(h) && !hitMe(h)) ? ' is-off' : ''}`} aria-current={h.zhi === now ? 'time' : undefined}>
             {h.zhi === go && h.zhi !== now && <><i className="zl-now is-far" style={{ color: 'var(--mo)' }} aria-hidden="true">你走时</i><span className="sr">（你走的时候）</span></>}
             {h.zhi === now && <i className="zl-now">{h.zhi === go ? '你走时' : '现在'}</i> /* 两样写在一个小标里比格子还宽，压到隔壁；另一样写在格子里（2026-12-24） */}
             {/* 第五轮 A-20：交节前的时辰标出来（按上个月，不进推荐），免得只看到「大吉」 */}

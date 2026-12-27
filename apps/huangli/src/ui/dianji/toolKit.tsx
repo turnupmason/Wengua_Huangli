@@ -388,6 +388,8 @@ export const gapName = (s: string) => s.replace(/([\u4e00-\u9fff])(?=[A-Za-z])|(
  * 把对方也存下（N17-4）：恋爱中合婚、宿曜看两人的，结论下问一次；一点就存进「今天和 TA」，自己的生日没存过的一起存。
  * me、ta：自己和对方；合婚说不出哪位是自己的给 pair，点「我是男方」「我是女方」就知道另一位是 TA。已经存过 TA、替别人算的不问。
  */
+/** 存在本机的那张单子末尾说一次「Safari 会清掉，加到主屏幕就不会」；小六壬、解梦、起名收藏共用。 */
+export const KeepNote = lazyRetry(() => import('../KeepLine').then((m) => m.KeepNote), undefined, <></>);
 export const SaveTa = lazyRetry(() => import('./SaveTa').then((m) => m.SaveTa), undefined, <></>);
 
 /** 设计复审 g4-6：古书论日、论年、坐向配日子、门水方位能做成图、复制文字；第十轮 p25-3、p38-5：小六壬、眼跳、宿曜、本命、出行也要，挪到共用。 */

@@ -17,7 +17,7 @@ import { fangOf } from '../../domain/compass';
 export type Tone = 'ji' | 'xiong' | 'ping';
 
 /** 宜／不宜、吉／凶的小标签：带底色，一眼分得出。 */
-export const Tag = ({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) => <span className={`dj-t2 is-${tone}${className ? ` ${className}` : ''}`}>{children}</span>;
+export const Tag = ({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) => <span className={`dj-t2 is-${tone}${className ? ` ${className}` : ''}`} data-lv={typeof children === 'string' && (tone === 'xiong' || !children.includes('凶')) ? children : undefined /* 是等级字的，和日历、选日子同一套画法（redesign.css）；解梦故意不标红的「凶」照旧灰 */}>{children}</span>;
 
 /** 结论卡。head：一句话结论；say：一两句白话；rows：要点 [名目, 结果]；tone：整体偏吉偏凶（左边色条）。 */
 export function Answer({ head, say, rows, tone }: { head: ReactNode; say?: ReactNode; rows?: [ReactNode, ReactNode][]; tone?: Tone }) {

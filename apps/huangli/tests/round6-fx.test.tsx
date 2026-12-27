@@ -184,7 +184,7 @@ describe('分享文字（E 区）', () => {
 
 describe('分享图（E 区）', () => {
   it('E-25 丧事素色，不盖红章「好日子」', () => {
-    expect(sealOf('上吉', false, '', { sang: true })).toEqual({ text: '可以办', color: '#4a4a46', sub: '等级：上吉' });
+    expect(sealOf('上吉', false, '', { sang: true })).toEqual({ text: '可以办', color: '#4a4a46', sub: '等级：上吉', hollow: false });
     expect(sealOf('上吉').text).toBe('好日子');
     expect(shareImageContent({ ...opts('anzang', '2026-12-12'), grave: true }).sang).toBe(true);
   });

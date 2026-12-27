@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState, type ComponentType, type React
 import { CALENDAR_ONLY } from '../../../domain/flags';
 import { Say } from '../../Say';
 import { tidy,  tidyUser,  withGo, toldAs } from '../../tidy';
-import { iosSafari, stays } from '../../../services/stays';
+import { stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { fetchDreams } from '../../../services/knowledge';
 import { LEFT, LOOSE, STOP, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, fromPinyin, TONGYI, isTaiDream, matchDream, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../../domain/dream';
@@ -21,7 +21,7 @@ import type { ZiLib } from '../../../domain/qiming';
 import { lazyRetry } from '../../shell';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,  Tag,  Todo } from '../answer';
-import { nowParts,    TrialCtx, Spend, useSaved, useDraft, useReplay,  friendLink, Form, Fetching, useReveal, Live, useBad, Bad } from '../toolKit';
+import { nowParts,    TrialCtx, Spend, useSaved, useDraft, useReplay,  friendLink, Form, Fetching, useReveal, Live, useBad, Bad, KeepNote } from '../toolKit';
 import { cnDate, loadBookTables, qmTables, late, loadLunar } from '../toolBase';
 import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
@@ -356,7 +356,7 @@ export function DreamTool() {
     if (failed) setLoadVersion((v) => v + 1); // 先前没取到，再点「解梦」就是重试
   };
   /** 说了是梦：补上「梦见」再解，记下来、回来看都不再问一遍。 */
-  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!), hot = !!k || happening(ran!) || unsureAway(ran!) || maybeMeet(ran!) || (saysDream(ran!) ? halfAwake(ran!) : !cool(ran!) && weighty(ran!)); if (hot) setAsked(t); if (k ? !/^(?:trap|gas|ill|poison|lost|vet|doctor|money)$/.test(k) : unsureAway(ran!) || maybeMeet(ran!) || (hot && !happening(ran!) && (!saysDream(ran!) || helpScore(ran!) >= 1.5))) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
+  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!), hot = !!k || happening(ran!) || unsureAway(ran!) || maybeMeet(ran!) || (saysDream(ran!) ? halfAwake(ran!) : !cool(ran!) && weighty(ran!)); if (hot) setAsked(t); if (k ? !/^(?:trap|water|fire|gas|ill|poison|lost|vet|doctor|money)$/.test(k) : unsureAway(ran!) || maybeMeet(ran!) || (hot && !happening(ran!) && (!saysDream(ran!) || helpScore(ran!) >= 1.5))) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
   /** 不是梦的，指到别处；原话不带过去。 */
   const elsewhere = <><a href="#/pick">想问哪天办，去选日子<span className="go" aria-hidden="true"> ›</span></a><a href="#/tuisuan/xiaoliuren">想问顺不顺，去小六壬<span className="go" aria-hidden="true"> ›</span></a></>;
   /** 只记着，不解（r21）：不算次数。空的、不是中文的、求助的话照「解梦」那条路说。 */
@@ -426,7 +426,7 @@ export function DreamTool() {
               <Phones />
             </div>)}
         {heavy0 && saysDream(ran!) && keepBtn}
-        {real === ran && ran && (realKind(ran) ? <><CrisisHelp key={ran} kind={realKind(ran)!} /><HelpLine /></> : <AskFirst key={ran} own={ran}><div className="go-rows">{elsewhere}</div></AskFirst>)}
+        {real === ran && ran && (realKind(ran) ? <><p style={{ margin: 0 }}><small>{tidyUser(`你写的：「${ran}」`)}</small></p><CrisisHelp key={ran} kind={realKind(ran)!} /></> : <AskFirst key={ran} own={ran}><div className="go-rows">{elsewhere}</div></AskFirst>)}
         {english && !sos && !heavy0 && real !== ran && soft !== ran && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
         {risky && ran && (asked === ran || !loading) /* 等结果的那会儿不闪电话 */ && <PhoneLine lead={soft === ran ? '难受、有危险，现在就打' : '要是真的在发生，先打'} only={soft === ran ? undefined : /./ /* 缓一缓那屏要有心理热线 */} />}
@@ -440,7 +440,7 @@ export function DreamTool() {
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
             {!quiet && !risky && (!!dark || halfAwake(ran!) || (!found && (!cool(ran!) || doubt(ran!)))) && <PhoneLine /> /* 像险情的，电话在标题上面；平常的只有卡片底下那行小字 */}
             <Answer tone={old.tone === '吉' && !gone && !oldWait && !dark ? 'ji' : undefined} head={dark ? '这样的梦不好受，先缓一缓' : head} say={dark ? '梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。' : say} rows={!found || quiet || dark ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [['算好还是不好', old.good], ...(/^老书里没有正好说到/.test(old.say) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
-            {!quiet && !risky && <div style={{ margin: '-16px 0' }}><HelpLine /></div>}
+            {!quiet && !risky && look !== 'friend' && <div style={{ margin: '-16px 0' }}><HelpLine /></div>}
             {!found && !quiet && !dark && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="点一个最像的，先看它"><span>{tidy('点一个最像的，先看它')}</span>{(NEAR.find(([re]) => re.test(ran!)) ?? NEAR[NEAR.length - 1])[1].map((w) => <button key={w} type="button" onClick={() => { setText(`梦见${w}`); setPick(''); setShared(''); show(`梦见${w}`, null); }}>{w}</button>)}</div>}
             {quiet && <CrisisHelp />}
             {dark && <Todo items={[dark === 'harm' ? '要是白天也有这样的事，找一个信得过的人说，或者报警。' : '醒来心里还难受，找一个信得过的人说说，也可以打心理热线。', '常做这样的梦、睡不好，去问问医生。']} />}
@@ -488,11 +488,11 @@ export function DreamTool() {
           </>
         )}
       </div>
-      {(!ready || quiet || staleDream || zhunStopped) && <HelpLine /> /* 有结果时在结论上面（r28j）；等的时候不摆电话 */}
+      {!!text.trim() && (!ready || quiet || staleDream || zhunStopped) && <HelpLine /> /* 有结果时在结论上面（r28j）；等的时候不摆电话 */}
       {mine.length > 0 && (
         <section className="xl-asks no-print" ref={myRef}>
           <h3 className="dj-h">我的梦</h3>
-          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{withGo(mine.length > 1 ? '放到主屏幕就不会清' : '存一份，清掉了也拿得回来')}</a> /* r08-31-3 */}</p>
+          <p className="dj-basis">{tidy(`${stays('own')}。回来看这些结果，不算次数。`)}</p>
           <ul>
             {(allMine ? mine : mine.slice(0, 5)).map((x) => (
               <li key={`${x.date}${x.q}`}>
@@ -506,6 +506,7 @@ export function DreamTool() {
             ))}
           </ul>
           {mine.length > 5 && <button type="button" className="pro-back" onClick={() => setAllMine(!allMine)}>{allMine ? '收起' : `看全部 ${mine.length} 个`}</button>}
+          <KeepNote line />
         </section>
       )}
       {all === null && <p className="dj-wait" aria-hidden="true" /> /* 给「按类别浏览」留着地方，页脚不先露出来又被顶下去 */}
