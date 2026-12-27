@@ -528,11 +528,11 @@ export const EVENT_TERMS: Partial<Record<EventId, string[]>> = {
   banjia: ['搬进新家', '入伙', '入厝'],
   maifang: ['买房买地', '买地', '交首付', '付首付', '抢楼盘', '摇号买房', '办房产证', '定房子', '买老破小', '买宅基地', '买地皮'],
   dongtu: ['新建动工', '打地基', '工地开工', '工程开工'],
-  xiuzao: ['建房', '翻建房屋', '盖车库', '搭车棚', '加盖一层', '老房翻建', '修老宅', '盖民宿', '盖庙', '建庙'],
+  xiuzao: ['建房', '翻建房屋', '搭车棚', '加盖一层', '老房翻建', '修老宅', '盖民宿', '盖庙', '建庙'],
   shangliang: ['架主梁'],
   anmen: ['换大门', '安装大门', '安装店门'],
   anzao: ['安装炉灶'],
-  xiuchu: ['装修厨房', '换橱柜', '做整体橱柜', '装橱柜', '厨房改造', '厨房翻新', '改造厨房'],
+  xiuchu: ['装修厨房', '换橱柜', '做整体橱柜', '厨房改造', '厨房翻新', '改造厨房'],
   zuoce: ['改卫生间', '建卫生间', '换马桶', '装马桶', '改厕所', '修茅厕', '装坐便器', '换坐便器'],
   chuanjing: ['打井', '修井', '修水井', '淘水井', '打机井'],
   cangku: ['建仓库', '修仓库', '盖个仓房', '盖仓房'],
@@ -662,7 +662,7 @@ export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00
  */
 function weigh(r: EventSearch, said: string, now: Date): EventSearch {
   const q = toJian(said).toLowerCase();
-  if (q.length < 4 || r.meet || (r.none && !VAGUE.test(r.none) && !/放哪边好|坏了就修/.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!picking(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
+  if (q.length < 4 || r.meet || (!r.none && r.link) || !!r.more?.some((x) => x.label.includes(q)) /* 另给了去处的（过世→做七、推算的名字）照旧 */ || (r.none && !VAGUE.test(r.none) && !/放哪边好|坏了就修/.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!picking(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
   const g = guess(said, dayIso(now)), id = g?.id as EventId;
   if (g?.id === 'none' && g.lead >= 4 && !r.none && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
   if (!g || g.id === 'none' || r.hits[0]?.id === (r.none ? '' : id) || HIDDEN_EVENTS.includes(id)) return r;
