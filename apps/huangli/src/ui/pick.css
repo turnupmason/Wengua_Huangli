@@ -588,11 +588,6 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-calnote { margin-inline: 0; }
 @media (max-width: 680px) {
   /* p06-10：问哪天、输入框并一行 */
-  /* 考试页：先问哪天考，紧跟月历；这个月有几天、看候选这些放月历下面 */
-  .app .alm-cal.is-askfirst { display: flex; flex-direction: column; }
-  .app .alm-cal.is-askfirst > * { order: 3; }
-  .app .alm-cal.is-askfirst > .alm-calhead { order: 0; }
-  .app .alm-cal.is-askfirst > .alm-grid { order: 2; }
   /* p10-10：会员多看什么和开通并一行，月历往上提 */
   .app .alm-pick.is-folded > .pick-benefits:not([open]) { grid-column: 1; margin: 0; }
   .app .alm-pick.is-folded > .pick-benefits:not([open]) + .pick-join { grid-column: 2; align-self: center; margin: 0; }
