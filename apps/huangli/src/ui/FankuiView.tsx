@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { EVENT_LIST, showLabel } from '../domain/almanacShared';
 import { mdOf } from '../domain/familyDays';
+import { qOf } from '../domain/held';
 import { hasNativeBridge } from '../services/platform';
 import { HelpLine } from './CrisisHelp';
 import { SayHelp, useTone } from './Say';
@@ -34,7 +35,7 @@ const kept = () => { try { return sessionStorage.getItem(DRAFT) ?? ''; } catch {
 
 export function FankuiView({ from }: { from: string }) {
   const [kind, setKind] = useState(() => Number(new URLSearchParams(location.hash.split('?')[1]).get('t') ?? -1));
-  const [text, setText] = useState(kept), [msg, setMsg] = useState(''), [bare, setBare] = useState(false);
+  const [text, setText] = useState(() => kept() || ((q) => q && `典籍里问「${q}」，没找到。`)(qOf(new URLSearchParams(location.hash.split('?')[1])))) /* 典籍里没找到的那句带过来，网址里只有第几句（held.ts） */, [msg, setMsg] = useState(''), [bare, setBare] = useState(false);
   const put = (v: string) => { setText(v); setMsg(''); setBare(false); try { sessionStorage.setItem(DRAFT, v); } catch { /* 存不下就只留在这一页 */ } };
   const heard = useTone(text), sos = heard === 'ask' ? null : heard;
   useEffect(() => { if (sos) try { sessionStorage.removeItem(DRAFT); } catch { /* 本来就没存 */ } }, [sos, text]); // 像求助的话不留草稿
