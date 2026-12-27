@@ -160,7 +160,7 @@ describe('神诞与斋日', () => {
     // 书里没有的、农历月那页的列表：不出
     const none = await open(/找神佛/, '2026-12-24', '三山国王'); expect(btn(none, /复制文字/)).toBeUndefined();
     cleanup();
-    const month = await open(/农历月/, '2026-08-20'); expect(text(month)).toContain('农历七月'); expect(btn(month, /复制文字/)).toBeUndefined();
+    const month = await open(/农历月/, '2026-08-20'); expect(text(month)).toContain('农历2026年七月'); expect(btn(month, /复制文字/)).toBeUndefined();
   });
   it('找神佛：那一年七月没有三十的，说清是没有三十，不说「已过」', async () => {
     const t = text(await find('2026-06-01', '地藏'));
