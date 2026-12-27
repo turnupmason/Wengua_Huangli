@@ -33,7 +33,7 @@ import { shareBase, shareYear, slowSay, elseSay, stillGo, spouseWay, ELSE_FOLD, 
 import { hourLabel, hourWindow } from '../domain/hourLabels';
 import { MONTH_OFF, mildHun, xphLine, wgFreeLine, withShu, FEN_ZUO, fenZuo, guijiSay, DALIYUE_NOTE, xingPoHai, jiaMove, downWhy, hunPlain, noDownFix, minnanJi, plainXz, plainYxj, plainZonghe, taishenPlain, xzOwners, slowCure } from '../domain/plain';
 import { bookNos, bookRows, bookTally, noShousi } from '../domain/booksSay';
-import { oneBook, KID_SPAN, bestWhy, compareWith, leadWhy, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, rankMonth, againstPrefer, avoidPrefer, booksAgainst, onlyBest, onlyHours, sujiLead, preferJump, type Prefer } from '../domain/rank';
+import { backWhy, oneBook, KID_SPAN, bestWhy, compareWith, leadWhy, dayTags, fewSay, hourAltDay, hourAltSay, kidOrder, lateHead, partnerPrefer, rankMonth, againstPrefer, avoidPrefer, booksAgainst, onlyBest, onlyHours, sujiLead, preferJump, type Prefer } from '../domain/rank';
 import { CalendarButton } from './AddToCalendar';
 import { parseCal } from '../domain/calLink';
 import { calDay } from '../domain/calTimes';
@@ -62,7 +62,7 @@ import { toldOf, toldSay } from '../domain/told';
 import { keepSent, PAIR, sentOn } from '../domain/tickLink';
 import { askHour, askMiss, askSpan, bits, inSpan, splitOff, type Hours, type Off, type Span } from '../domain/askSpan';
 import { SpanSay, WedSay } from './SpanSay';
-import { cardBase, cardRows, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
+import { cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
 import { dayName, leftSay } from '../domain/countdown';
 import { fieldHelp } from '../domain/fieldHelp';
 import { LocalSay, PickSum } from './PickSum';
@@ -1567,7 +1567,13 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const nearMd = (d: string) => `${yearOf(d, todayStr)}${md(d)}`;
   const cardOn = event !== 'all' && event !== 'jizao' && (entitlement === 'free' || member) && !!teaserData && !snap && !needKid && !SANG.has(event) && rowCard(event);
   const nearTwo = cardOn ? nearBetter(teaserData!, cardOpts) : undefined;
-  const cards = cardOn ? cardRows(teaserData!, cardOpts) : [];
+  const cards0 = cardOn ? cardRows(teaserData!, cardOpts) : [];
+  /** 名单里标「12月最好」「最吉」的那天：名单的牌子和结论卡都从这里取。 */
+  const isStar = (f: Judged) => tierBest.has(f.date) && !rank.byDate && !needKid && tierOf(f) !== '平' && !guiyueDay(f.cautions); /* 第十轮 z9-N8：按日子先后排的只标一天；第八轮 R8：鬼月的不标 */
+  const starWord = cert ? '工作日里最好' : `${mWord}最好`;
+  const stars = !cardOn || !member || awayDay || kidFrom || (filtering && !cert && (!cutOn || wkOnly || (ptAsk && ptAvoid))) /* 只照他说的时间筛的，名单已守住，照样写 */ ? [] : eventReady ? good.filter(isStar).map((f) => ({ f, day: [teaserData!.best, ...cards0.map((c) => c.day)].find((d) => d?.date === f.date) ?? { date: f.date, tier: tierOf(f), late: onlyHours(f, event) || undefined }, why: /^(?!差在)([^；]+)/.exec(rowWhy(f, { cert, single: jia.single, owners }))?.[1] ?? '' })) : teaserData!.best && /吉/.test(teaserData!.best.tier) ? [{ f: undefined, day: teaserData!.best, why: marking && !eventData.error ? '正在看这天好在哪里' /* 名单还在路上：先占着字数，到了不往下顶 */ : '' }] : [];
+  const lead0 = !stars[0] ? undefined : eventReady ? byDate.get(cards0[0]?.day.date ?? '') : teaserData!.lead?.date === cards0[0]?.day.date ? teaserData!.lead?.books?.judged as Judged | undefined : undefined;
+  const cards = withStar(cards0, stars, starWord, lead0 && cards0[0].day.tier === stars[0].day.tier ? backWhy(lead0, owners, stars[0].f).replace(/^这天/, '') : '');
   // 理发推到正月里的，写明是正月初几、讲究的改哪天（r02-N、N03-22、N16-9）
   // 推的头一天在年后：过年那四天跳过了，说一声（N32-9）
   const skipYear = event === 'all' || event === 'titou' || snap || SANG.has(event) ? undefined : ((d) => { const xs = d && d > todayStr && daysTo(d, todayStr) <= 62 ? springSkip(event, todayStr, daysTo(d, todayStr)) : []; return xs.length ? xs : undefined; })(cards[0]?.day.date ?? (member ? rank.best[0]?.date : undefined));
@@ -1989,7 +1995,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const soloRows = !soloCard || careFlat ? [] : [{ day: teaserData!.best!, tags: [URGENT_SANG.has(event as EventId) ? (teaserData!.best!.date === todayStr ? '就是今天' : '离得最近，先考虑这天') : teaserData!.best!.tier === '平' ? '相对好一点' : event === 'qiuyi' ? '这天可以去' /* 看病不写「最好」（D-0042 r10-3） */ : `${mWord}最好的一天`] }, ...(teaserData!.weekend && teaserData!.weekend.date !== teaserData!.best!.date ? [{ day: teaserData!.weekend, tags: ['最近能办的周末'] }] : [])].map(sumRow);
   const daysList = teaserData && !snap && !needKid && ((l) => l.length > (!cardOn ? 1 : teaserData.top ? 0 : 4 /* 不到五天的，第二行小字已点名 */) && <span className="alm-teaser-sang"><span className="pick-sang">{event !== 'qiuyi' && <b>能考虑的</b>}{l.map((d) => <button key={d.date} type="button" className={isWkend(d.date) ? 'is-weekend' : ''} aria-label={`${md(d.date)}，${d.tier}`} onClick={() => showDay(d.date)}>{Number(d.date.slice(8))}日<small>周{WEEK[weekday(d.date)]}{event === 'qiuyi' && !careFlat && ` ${d.tier}`}</small></button>)}</span></span>)((event === 'qiuyi' || cardOn || !teaserData.top) && !teaserData.sang?.length ? (teaserData.days ?? []).filter((d) => !bed?.hit[d.date]) : []);
   // D-0038 第 2 条：免费说几部书怎么看的那一天（第一行那天），几部说宜、几部说忌照实写；逐部在这天的依据里
-  const seen = cardOn && ((!teaserData!.top && !yearGot && yearAsk) /* 另一格在等往后的 */ || (awayDay && cards[1]?.day.tier === cards[0]?.day.tier) /* 换日子时一样好的只荐一天（r12d-2） */) ? 1 : 2;
+  const seen = cardOn && ((!teaserData!.top && !yearGot && yearAsk) /* 另一格在等往后的 */ || (awayDay && cards[1]?.day.tier === cards[0]?.day.tier) /* 换日子时一样好的只荐一天（r12d-2） */) ? 1 : cards.some((c, i) => i && c.star !== undefined && !cards0.slice(0, 2).some((x) => x.day.date === c.day.date)) ? 3 : 2;
   // 说有几天就列几天：理发顶上点了名、卡里没有的也列进「还有几天可挑」（N16-10）
   const left = cardOn && allMarked ? (titouLead?.days ?? []).filter((d) => named.has(d.date) && !cards.some((c) => c.day.date === d.date)).map((day) => ({ day, tags: ['也是好日子'] }) as CardRow) : [];
   const tNone = cert ? teaserData?.none?.replace(`${MONTH_OFF}；`, '') : teaserData?.none; // 只看领证的不说大利月（r14h-1）
@@ -2652,7 +2658,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {zang ? null : snap && needJia && !wantJia ? (
           <p className="alm-state" role="status">想按你自己家的情况再看一遍？<button type="button" onClick={() => setWantJia(true)}>填我家</button></p>
         ) : (
-          <PickJiaCard born={coupleBorn && !ownCouple} saved={!!store.sets.length} deferForm need={plain || cardOn /* 卡片底下那句点了就能填 */ ? undefined : needMode || (needKid ? 'kid' : undefined)} event={event} fold={event !== 'all' && !house} onSaved={() => { if (!member) ((was) => setFreeWas(was && event !== 'all' ? { date: was.date, tier: was.tier, event } : null))(cards[0]?.day ?? teaserData?.best /* 说第一行那天，不说这个月的「平」（r16-3） */); if (eventReady) jiaBefore.current = { month, event, days: new Map(eventData.data!.days.map((d) => [d.date, d])) }; const st = loadStore(); const now = withAlias(st, st.cur); /* fix16 D-09：宝宝的事还没填孩子，卡片和「宝宝哪天出生？」已说要填孩子生日，不再说第三遍；按哪一套算点名 */ if (needKid && now?.kids?.length) notify('已保存孩子的生日，下方按孩子的出生年挑日子。'); else if (!(KID_EVENTS.has(event) && !now?.kids?.length)) notify(`已按${now?.alias ?? (now?.name && st.sets.length > 1 ? `「${now.name}」` /* 第九轮 X11（y4-T1）：几套时点名这一套 */ : now?.single ? '我家' : famWho(now ?? {}))}重新算好：相合的日子更好，相冲、不合的差一些，往下看`); }} />
+          <PickJiaCard born={coupleBorn && !ownCouple} saved={!!store.sets.length} deferForm need={plain || cardOn /* 卡片底下那句点了就能填 */ || (!teaserData && !!teaserKey && !teaser.error && !needKid && event !== 'all' && event !== 'jizao' && !SANG.has(event) && rowCard(event)) /* 卡片还在取：先不换样子，免得上下跳一次 */ ? undefined : needMode || (needKid ? 'kid' : undefined)} event={event} fold={event !== 'all' && !house} onSaved={() => { if (!member) ((was) => setFreeWas(was && event !== 'all' ? { date: was.date, tier: was.tier, event } : null))(cards[0]?.day ?? teaserData?.best /* 说第一行那天，不说这个月的「平」（r16-3） */); if (eventReady) jiaBefore.current = { month, event, days: new Map(eventData.data!.days.map((d) => [d.date, d])) }; const st = loadStore(); const now = withAlias(st, st.cur); /* fix16 D-09：宝宝的事还没填孩子，卡片和「宝宝哪天出生？」已说要填孩子生日，不再说第三遍；按哪一套算点名 */ if (needKid && now?.kids?.length) notify('已保存孩子的生日，下方按孩子的出生年挑日子。'); else if (!(KID_EVENTS.has(event) && !now?.kids?.length)) notify(`已按${now?.alias ?? (now?.name && st.sets.length > 1 ? `「${now.name}」` /* 第九轮 X11（y4-T1）：几套时点名这一套 */ : now?.single ? '我家' : famWho(now ?? {}))}重新算好：相合的日子更好，相冲、不合的差一些，往下看`); }} />
         )}
         {!twoCol && restPart}
       </div>
@@ -2932,7 +2938,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
                     </span>
                     <span className="seals">
                       {/* 第四轮 A-31、第五轮 F-72（D-0022）：「最吉」只配上吉；次吉的最好一天写「本月最好」（第六轮 A-32 未改，维持按等级叫） */}
-                      {tierBest.has(f.date) && !rank.byDate && !needKid /* 第十轮 z9-N8：按日子先后排的只标一天 */ && tierOf(f) !== '平' && !guiyueDay(f.cautions) /* 第八轮 R8：鬼月的不标「最吉」「本月最好」 */ ? <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : cert ? '工作日里最好' : filtering ? '筛选内最好' : zang ? '优先考虑' : `${mWord}最好`}</em> : bestDates.has(f.date) && rank.byDate && <em className="seal is-best">{urgent ? urgentRank.tag : kidFrom ? `离${kidMark}最近` : '最近能用'}</em>}
+                      {isStar(f) ? <em className="seal is-best">{tierOf(f) === '上吉' ? '最吉' : cert ? starWord : filtering ? '筛选内最好' : zang ? '优先考虑' : starWord}</em> : bestDates.has(f.date) && rank.byDate && <em className="seal is-best">{urgent ? urgentRank.tag : kidFrom ? `离${kidMark}最近` : '最近能用'}</em>}
                       {/* 「★ 最吉」「★ 优先考虑」旁边都有等级牌，和别的行一样看（标准-006-3） */}
                       <em className={`seal ${tierOf(f) === '上吉' ? 'is-top' : ''}`} data-lv={tierOf(f)}>{tierOf(f)}</em>
                       {!cert && minnanJi(f.cautions) && <><span className="sr">，</span><small className="alm-minnan">闽台通书另有忌</small></>}
