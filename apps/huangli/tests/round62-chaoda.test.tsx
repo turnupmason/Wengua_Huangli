@@ -15,5 +15,10 @@ describe('超大字', () => {
     expect(css).toMatch(/@media \(max-width: 680px\) \{[^}]*\.app-fs-menu \{[^}]*position: fixed/);
     expect(css).toMatch(/html\[data-fs='3'\] \.app \.app-fs-menu \.app-fs-link \{[^}]*font-size: var\(--fs-sm\)/);
   });
-  it('九宫格正中：「正在看」单独一行', () => { expect(src('ui/dianji/answer.tsx')).toContain(`'正在看\\n房子正中'`); expect(src('redesign.css')).toMatch(/content: attr\(data-at\);[^}]*white-space: pre;/); });
+  it('九宫格正中：「正在看」单独一行', () => { expect(src('ui/dianji/answer.tsx')).toContain(`'房子正中\\n正在看'`); expect(src('redesign.css')).toMatch(/content: attr\(data-at\);[^}]*white-space: pre;/); });
 });
+/** 第三版看图（2026-12-27）：标准、免费两套各 272 屏看下来改的。 */
+it('今日「哪个时辰好」没取到：和别处一样一整条，带「重试」；日期超出范围的不给', () => {
+  expect(src('ui/TodayView.tsx')).toMatch(/className="alm-state is-error" role="alert">\{tidy\(errText\(error, '时辰'\)\)\}\{!\/超出\/[^}]*onClick=\{retryAll\}>重试</);
+});
+it('日课单还定不了稿：灰着的「定稿」和底下「导出这一份」隔开', () => { expect(src('ui/pro.css')).toMatch(/#pro-review > :is\(\.alm-lock, \.pro-final\) \+ \.pro-export \{ margin-top: 12px; \}/); });

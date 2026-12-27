@@ -57,7 +57,7 @@ type Re = RegExp | readonly [RegExp, RegExp];
 const hit = (re: Re, s: string) => (re instanceof RegExp ? re.exec(s) : re[1].test(s) ? null : re[0].exec(s))?.[0];
 type Row = [re: Re, w: string, say: string, ...go: Go[]];
 /** 照公历年推年柱；例子用 2026 年（丙午），不随年份变 */
-const GZ_HOW = '年份最好算：公历年减 3，除以 10 的余数数天干（甲、乙、丙……，余 0 是癸），除以 12 的余数数地支（子、丑、寅……，余 0 是亥）。像 2026 年，余 3 是丙、余 7 是午，就是丙午年，从立春起算。月和时辰跟着年、日往下排；日子六十天一轮，要翻黄历看。';
+const GZ_HOW = '年份最好算：公历年减 3，除以 10 的余数数天干（甲、乙、丙……，余 0 是癸），除以 12 的余数数地支（子、丑、寅……，余 0 是亥）。像2026年，余 3 是丙、余 7 是午，就是丙午年，从立春起算。月和时辰跟着年、日往下排；日子六十天一轮，要翻黄历看。';
 // ── 节日：为什么、吃什么、忌什么 ──
 type Fest = [re: RegExp, name: string, w: string, at: [number, number] | string, why: string, eat: string, ji: string];
 const NOJI = '老辈人没有传下什么要忌的，照自己家的习惯过就好。';
