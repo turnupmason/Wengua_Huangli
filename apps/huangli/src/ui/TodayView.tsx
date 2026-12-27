@@ -45,7 +45,7 @@ import { shenPlain } from '../domain/shenPlain';
 import { AskBack, KidLine, PregCheck, ShenLine, useAsk, useShen } from './TodayExtras';
 import './r10-today.css';
 import { AlmanacLeaf, Books, JieLines } from './AlmanacLeaf';
-import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useRounds, useYiTier } from './common';
+import { EventPicker, FoldEnd, folkYear, SMALL_IDS, jieDayTail, useJiaojie, spouseChong, lazyRetry, retryAll, EventZoneNote, TzDiffNote, WEEK, useLeaf, useMyLeaf, useNetOnce, oftenItems, useOften, leafIds, useRemote, useRounds, useYiTier } from './common';
 import { HourClock, HourList } from './HourViews';
 import type { Aim } from './Compass';
 import { canCompass, CompassGo } from './CompassGo';
@@ -995,7 +995,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
           <button type="button" className="zl-where" onClick={() => go(clock.day)}>看{cityName(chosenZone()!)}今天<span className="go" aria-hidden="true"> ›</span></button>
         </p>
       )}
-      {!z && <p className="zl-lead">{tidy(error ? (netShow ? errText(error, '时辰') : '连上网后自动显示。') : '正在排这一天的时辰…')}</p>}
+      {!z && (error && netShow ? <p className="alm-state is-error" role="alert">{tidy(errText(error, '时辰'))}{!/超出/.test(errText(error, '')) && <button type="button" onClick={retryAll}>重试</button>}</p> : <p className="zl-lead">{tidy(error ? '连上网后自动显示。' : '正在排这一天的时辰…')}</p>)}
       {z && calm && <p className="zl-lead">{tidy(isOver(due!) ? '这会儿不用看时辰。' /* 考完了，不再说「照定好的时间去」（r06h-5） */ : `${isSecret(due!.name, due!.event) ? '' : due!.name}照定好的时间去，不用看时辰。`)}<button type="button" className="dj-inline" onClick={() => setClockOn(true)}>看时辰盘<span className="go" aria-hidden="true"> ›</span></button></p>}
       {z && !calm && (
         <>
