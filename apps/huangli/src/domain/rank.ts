@@ -293,7 +293,7 @@ function behindOf(sorted: AlmanacJudgedData[], best: AlmanacJudgedData[], shan: 
  */
 /** top：排在最前的那天。两天能用的钟点一样时，排后只因为它交节，不拿钟点当理由（N40-4）。 */
 export const sameHours = (d: AlmanacJudgedData, top?: AlmanacJudgedData) => !!top && !!onlyHours(d) && onlyHours(d) === onlyHours(top);
-function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>, top?: AlmanacJudgedData): string {
+export function backWhy(d: AlmanacJudgedData, owners?: Record<string, string>, top?: AlmanacJudgedData): string {
   const c = d.cautions;
   const late = sameHours(d, top) ? '交节' : lateHead(c);
   const xs = [
