@@ -1287,7 +1287,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
 
   const listFrom = start || restTo;
   // 切月（或换事项）后：等这个月的结果到了再选日，保证月历、列表、详情、分享指向同一天。
-  const mayHop = useRef(!initial.date && !hashParam('m')), [hop, setHop] = useState<{ to: string; from: string; farm?: true; /** 他问的那几天都不行：离得最近的一天，翻过来了照说 */ out?: { date: string; tier: string } | null; flat?: { date: string; tier: string }; /** 翻过来以前卡上头一行：翻过来了照旧排头一行，不换成别的天 */ row?: CardRow; of?: string } | null>(null);
+  const mayHop = useRef(!initial.date && !hashParam('m') && initial.month === todayStr.slice(0, 7)), [hop, setHop] = useState<{ to: string; from: string; farm?: true; /** 他问的那几天都不行：离得最近的一天，翻过来了照说 */ out?: { date: string; tier: string } | null; flat?: { date: string; tier: string }; /** 翻过来以前卡上头一行：翻过来了照旧排头一行，不换成别的天 */ row?: CardRow; of?: string; /** 翻走是因为房子今年整年不宜：说明跟着过来 */ down?: { items: string[]; sha: string[] } } | null>(null);
   const landed = useRef(''); // 一进来就停在定好的那天：卡片已在最上面，不用再滚
   useLayoutEffect(() => {
     if (!autoPick) return;
@@ -1317,7 +1317,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if (followPreview && mayHop.current && topDay && (topDay.slice(0, 7) > month || (spanOn && !!teaserData?.out && topDay < month)) && !oneDay) {
       const flat = teaserData!.best && !/凶/.test(teaserData!.best.tier) && !skip?.includes(teaserData!.best.date) ? teaserData!.best : undefined;
       mayHop.current = false;
-      setHop({ to: topDay.slice(0, 7), from: month, row: cards[0], of: hopOf, ...(spanOn && teaserData!.out ? { out: teaserData!.out } : flat ? { flat: { date: flat.date, tier: flat.tier } } : {}) });
+      setHop({ to: topDay.slice(0, 7), from: month, row: cards[0], of: hopOf, ...(shanBlock?.length ? { down: { items: yearDown, sha: shanBlock } } : {}), ...(spanOn && teaserData!.out ? { out: teaserData!.out } : flat ? { flat: { date: flat.date, tier: flat.tier } } : {}) });
       setMonth(topDay.slice(0, 7));
       setSelected(null);
       return void setAutoPick('month');
@@ -2595,6 +2595,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {directionPeriods.map(t => <p key={t}>{tidy(t)}</p>)}
           </div>
         ) : !zang && yearDown.length > 0 && <YearDownNote items={yearDown} span={ydSpan} label={evL} single={jia.single} owners={owners} place={zang ? '' : placeLabel} shan={zang ? zhu?.fen : zhu?.shan} grave={zang} blocked={shanBlock?.length ? shanBlock : undefined} />}
+        {hopRow && hop?.down && !shanBlock?.length && <><YearDownNote items={hop.down.items} label={evL} single={jia.single} owners={owners} place={placeLabel} shan={zhu?.shan} grave={false} blocked={hop.down.sha} /><p className="alm-src">{tidy(`${hop.down.sha.map((x) => `「${x}」是${SHA_PLAIN[x] ?? '当年凶神占了这一方'}`).join('。')}。`)}</p></>}
         {/* 第五轮 F-44：还没进入那一年，下一年整年降一等的先说 */}
         {!zang && !yearDown.length && !shanBlock?.length && eventReady && eventData.data!.nextYearDown && <YearDownNote items={eventData.data!.nextYearDown.why} next={eventData.data!.nextYearDown.year} label={evL} single={jia.single} owners={owners} place={zang ? '' : placeLabel} shan={zang ? zhu?.fen : zhu?.shan} grave={zang} />}
         {/* 第四轮 B-15、F-05：只列「为谁办」选的那个孩子，和日历用同一个孩子 */}
@@ -2754,7 +2755,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
               calm && (fixedOne || fromThem) ? tidy('已定的那天圈着，点别的日子看那天怎样。') : needCouple ? tidy('选好新人的生肖（只知道一方也行），日历上就标出婚嫁吉日；现在的点是通用的黄道日和忌日。') : <><span className="alm-nw">点日期</span><span className="alm-nw">看宜忌。</span></> /* 复审 g1-41：黄道、百事忌由下面图例说 */
             ) : !asMember ? (
               onCard && askWhich ? null : <>
-                {tidy(teaser.error && !teaserData ? '没连上网，连上后自动标出。' : cardOn && teaserData!.top === 1 ? '' : `点哪天都能看「${evL}」行不行${!cardOn || !teaserData!.top ? '' : allMarked ? '；会员还有理由和十二个时辰' : `；月历${named.size ? `先标 ${named.size} 天` : '上还没标'}，会员一次标全，还有理由`}。`) /* 免费看什么、会员多什么只说这一句；这个月就一天的，已经给了，不说（F中7） */ /* D-0039 第 1 条（第十一轮 r14-2、r06-5、r07-7） */}
+                {tidy(teaser.error && !teaserData ? '没连上网，连上后自动标出。' : `点哪天都能看「${evL}」行不行${!cardOn || teaserData!.top < 2 ? '' : allMarked ? '；会员还有理由和十二个时辰' : `；月历${named.size ? `先标 ${named.size} 天` : '上还没标'}，会员一次标全，还有理由`}。`) /* 免费看什么、会员多什么只说这一句；这个月就一天的，已经给了，后半句不说（F中7）；前半句留着，结果到了月历不往上跳 */ /* D-0039 第 1 条（第十一轮 r14-2、r06-5、r07-7） */}
               </>
             ) : !eventReady ? (
               // 第五轮 M-05：日历也没取到时只在日历上说一次，不再两句、两个重试
