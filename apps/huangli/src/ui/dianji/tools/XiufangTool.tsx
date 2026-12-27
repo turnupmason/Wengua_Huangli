@@ -66,6 +66,8 @@ const short = (xs: Item[], drop: RegExp): ReactNode => {
 };
 /** 书上的话里单写的山名标上方向：「坐山子」→「坐山子（北）」，「（午）」→「（午，南）」。 */
 const shanDir = (t: string) => t.replace(new RegExp(`(坐山|向首)([${SH24}])`, 'g'), (_, a: string, c: string) => `${a}${c}（${dirOf(c)}）`).replace(new RegExp(`（([${SH24}])）`, 'g'), (_, c: string) => `（${c}，${dirOf(c)}）`);
+/** 正中、屋前屋后那一格：白话打头，书上的话跟在后面。 */
+export const plainFirst = (e: { say: string; text: string }) => `${e.say}。书上的话：${shanDir(e.text)}`;
 /** 选的是一整方时给宫名（旧草稿里的「坎」等也算）；单山给空。 */
 const gongPicked = (f: string) => (/^.宫$/.test(f) ? f[0] : !SH24.includes(f) && GONG.includes(f as never) ? f : '');
 const WHERE: [Where, string][] = [['', '不分，或不知道'], ['后', '屋后（修山）'], ['前', '屋前（修向）'], ['中', '屋中（修中宫）']];
@@ -95,6 +97,7 @@ const FROM_CHUN = '这里的一年从立春（约2月4日）算起';
 const GF = '老书说动了容易惹口舌';
 const GLOSS: Record<string, string> = {
   岁破: '正对太岁，书上最忌动土', 天官符: GF, 地官符: GF, 飞天官符: GF, 飞地官符: GF, 太岁: '今年当值的方位', 戊己煞: '书上说不能动', 大月建: '这个月的凶神', 小月建: '这个月的凶神',
+  飞大煞: '老书说怕火烛', 大煞: '老书说怕火烛', 丙丁独火: '老书说怕火烛', 金神: '老书说管刀兵', 白虎: '每年换一方的凶神', 大将军: '三年换一方的凶神',
   三煞: '一年里最凶的方向', 月三煞: '这个月最凶的方向', 月破: '正对这个月', 伏兵: '跟着三煞的凶神',
 };
 /**
@@ -324,8 +327,8 @@ export default function XiufangTool() {
                 say={part ? `站在房子正中看，${name}分三段：${noP.join('、')}这时候${all === 'bu' ? '老书说最忌动土' : '有老书说的「煞」'}，另外的没有忌。` : `${say}${mixed ? '这一方左、中、右三段不一样。' : ''}`}
                 rows={[
                   ...((seen: Set<string>) => (same ? res.picks.slice(0, 1) : res.picks).map((p): [ReactNode, ReactNode] => [same ? res.picks.map((x) => fangName(x.shan)).join('、') : fangName(p.shan), <><Tag tone={WORD[p.grade].tone}>{WORD[p.grade].tag}</Tag><small>{tidy(why(p.items, p.grade, seen))}</small></>]))(new Set()),
-                  ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : shanDir(res.extra.find((e) => e.grade === res.zhongGrade)?.text ?? why(res.zhong, res.zhongGrade)))}</small></>] as [ReactNode, ReactNode]] : []),
-                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map((e) => shanDir(e.text)).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(isZhong && res.zhongGrade ? [['房子正中', <><Tag tone={WORD[res.zhongGrade].tone}>{WORD[res.zhongGrade].tag}</Tag><small>{tidy(res.zhongGrade === 'kong' || res.zhongGrade === 'ji' ? why(res.zhong, res.zhongGrade) : ((e) => (e ? plainFirst(e) : why(res.zhong, res.zhongGrade)))(res.extra.find((e) => e.grade === res.zhongGrade)))}</small></>] as [ReactNode, ReactNode]] : []),
+                  ...(extraG.length ? [[`在屋${ran.where}动`, <><Tag tone={WORD[worst(extraG)].tone}>{WORD[worst(extraG)].tag}</Tag><small>{tidy(`${res.extra.filter((e) => e.grade === worst(extraG)).map(plainFirst).join('；')}`) /* 推算 C9：说出原因 */}</small></>] as [ReactNode, ReactNode]] : []),
                   // 大字结论里已经写了日子的，不再重复一行
                   ...(till ? [['看的时间', <><Keep>{dayY(monthSpan(res.y, 1).a)}到<Zw />{dayY(till)}</Keep><small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : !span || curM ? [['看的时间', span ? <><Keep>{start}到<Zw />{end}</Keep><small>{tidy(`老书叫${monSay(res.m! - 1)}；月份按节气分，不从农历初一起`)}</small></> : <>{`${res.y}年全年`}<small>{tidy(FROM_CHUN)}</small></>]] as [ReactNode, ReactNode][] : []),
                 ]}

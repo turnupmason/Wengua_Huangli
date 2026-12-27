@@ -162,13 +162,14 @@ export default function XiaoliurenTool() {
   return (
     <div className="dj-tool">
       {friend && res && (
-        <p className="alm-state" role="note">{tidy(`朋友起的一课：${res.gong.name}，${READ[res.gong.name].head}。细的在下面；写上你想问的，也起一课。`)}</p>
+        <p className="alm-state" role="note">{tidy(`朋友起的一课：${res.gong.name}，${READ[res.gong.name].head}。点「改」写上你想问的，也起一课。`)}</p>
       )}
       <Form
         title="掐指一算"
         runLabel="起一课"
         onRun={() => run()}
         stale={stale}
+        sum={res && ran && `${friend ? '朋友起的一课，' : ran.q?.trim() ? `问「${ran.q.trim()}」，` : ''}${mdOf(ran.date)} ${ran.time}`}
         write={<><label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input ref={box0} type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value, as: undefined })} /></label>{other && form.q && (bodyAsk(form.q) ? <Care who={bodyAsk(form.q)!} q={form.q} /> : helpKind(form.q) ? <CrisisHelp kind={helpKind(form.q)!} /> : form.q.trim().length > 3 && (isUnsure(form.q) || !calc.now?.calm(form.q)) && <Spent soft={calc.now?.cool(form.q)} />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>}
       >
         <div className="dj-2col pro-wide">

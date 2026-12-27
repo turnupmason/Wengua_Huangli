@@ -60,7 +60,7 @@ describe('典籍阅读', () => {
     const { container: c } = render(<Markdown src={text} path={path} links={links} toc />);
     await waitFor(() => expect(c.querySelector('.dj-reading small')?.textContent).toBe('100%'));
     expect(c.querySelector('.dj-reading > span')?.textContent).toBe('第三节');
-    expect([barName('奇门遁甲占事：出行、走失、生育、疾病、命运'), barName('卷一：天象')]).toEqual(['奇门遁甲占事', '卷一：天象']);
+    expect([barName('奇门遁甲占事：出行、走失、生育、疾病、命运'), barName('卷一：天象'), barName('雷霆白虎占中宫日；大杀白虎入中宫；红嘴朱雀')]).toEqual(['奇门遁甲占事', '卷一：天象', '雷霆白虎占中宫日']);
   });
   it('跳到折叠章节并把读屏焦点带过去，目录再次打开时标出所在章节', async () => {
     const text = ['一', '二', '三'].map(n => '## 第' + n + '节\n\n' + ('正文' + n + '\n\n').repeat(55)).join('');

@@ -161,11 +161,11 @@ export default function ShendanTool() {
     if (f.mode === 'day') setRes({ mode: 'day', x: calc.now!.shendanDay(f.date), next: calc.now!.nextDays(f.date, 6) });
     else if (f.mode === 'month') setRes({ mode: 'month', ...calc.now!.shendanMonth(f.date) });
     else {
-      const y = calc.now!.shendanDay(f.date).lunar.y;
+      const { y } = calc.now!.shendanDay(f.date).lunar, at = calc.now!.shendanDay(f.date > now.date ? f.date : now.date).lunar;
       // 第八轮 P7（k23 m2 z2 z4 z6）：这一年已过（早于选的日子）的，给下一年的日子
       const next = calc.now!.findShen(f.name, y + 1);
       // 第三十批：这一年那个月没有三十的（none）另说一句，不混在「已过」里；换成下一年的日子后按先后重排，前五个才是「最近的」
-      const hits = calc.now!.findShen(f.name, y).map((h, i) => (h.date && h.date >= f.date) || !next[i]?.date ? h : { ...next[i], next: true as const, ...(h.date ? {} : { none: true as const }) })
+      const hits = calc.now!.findShen(f.name, y).map((h, i) => (h.date && h.date >= f.date) || !next[i]?.date ? h : { ...next[i], next: true as const, ...(h.date || at.y > y || h.m < at.m /* 那个月已经过去的，不再说「今年七月没有三十」 */ ? {} : { none: true as const }) })
         .sort((a, b) => (a.date ?? '9').localeCompare(b.date ?? '9'));
       setRes({ mode: 'name', y, q: f.name.trim(), hits });
     }
@@ -301,7 +301,7 @@ export default function ShendanTool() {
                   />
                   <div className="dj-share no-print">
                     <RemindMe label="初一、十五前一晚提醒我" />
-                    {rows.length > 0 && <CalendarButton label="这个月的神诞加到日历" name={`${month}神诞`} days={() => rows.filter(({ d }) => d.date >= now.date).map(({ d }) => ({ title: shortNames(d), date: d.date, note: lunarSay(d.lunar) }))} />}
+                    {rows.some(({ d }) => d.date >= now.date) /* 都过了的不给加 */ && <CalendarButton label="这个月的神诞加到日历" name={`${month}神诞`} days={() => rows.filter(({ d }) => d.date >= now.date).map(({ d }) => ({ title: shortNames(d), date: d.date, note: lunarSay(d.lunar) }))} />}
                   </div>
                   {rows.length > 0 && (
                     <section>
@@ -346,7 +346,7 @@ export default function ShendanTool() {
                   <Todo items={[...(/观音/.test(res.q) ? ['民间一年拜三次观音，多的一次是农历九月十九（出家日）；《玉匣记》只记了上面这两次，所以没列。'] : []), '到时去庙里上香或在家敬香；各地不全一样，照当地庙里的来。']} />
                   <div className="dj-share no-print">
                     {godsOf(res.hits).length > 0 && <RemindMe gods={godsOf(res.hits)} label="前一晚提醒我" />}
-                    <CalendarButton label="加到日历" name={`${res.q}的日子`} days={() => [...(/财神/.test(res.q) ? [{ title: '迎财神', date: calc.now!.jieCaishen(ran.date), note: '农历正月初五' }] : []), ...res.hits.filter((h) => h.date && h.date >= now.date).map((h) => ({ title: titleOf(h.text, res.q), date: h.date!, note: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : calc.now!.dayCn(h.d)}` }))]} />
+                    {((ds) => ds.length > 0 && <CalendarButton label="加到日历" name={`${res.q}的日子`} days={() => ds} />)([...(/财神/.test(res.q) ? [{ title: '迎财神', date: calc.now!.jieCaishen(ran.date), note: '农历正月初五' }] : []), ...res.hits.filter((h) => h.date).map((h) => ({ title: titleOf(h.text, res.q), date: h.date!, note: `农历${monCn(h.m)}${h.to ? range(h.d, h.to) : calc.now!.dayCn(h.d)}` }))].filter((d) => d.date >= now.date))}
                   </div>
                   {(() => {
                     // 分享、复制：说最近的那一个日子（页面头一行）；财神头一行是民间的正月初五

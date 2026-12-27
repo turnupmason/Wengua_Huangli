@@ -353,13 +353,29 @@ async function memberOfToken(authorization: string | null, env: AccountEnv): Pro
   return (await memberOf(user.sub, env, authorization!)).member;
 }
 
-/** 要会员的篇目先给人看开头几行（2026-12-25 视觉总监 免费 5）：只截这一小段，整篇不发到没开会员的手机上。标题、表格、说明不算。 */
+/**
+ * 要会员的篇目先给人看开头几行（2026-12-25 视觉总监 免费 5）：只截这一小段，整篇不发到没开会员的手机上。标题、表格、说明不算。
+ * 从本篇正文开始（免费 25）：分篇时开头接着上一篇的那一节（BEFORE）跳到下一个标题；体例、目录、记号这些整理说明（NOTE）不摆在最前头。整篇都是表的，取表里的字。
+ */
 const HEAD_CHARS = 150;
+const BEFORE = /^(?:上一[章篇]|上段|上承|右上是前面|正文果无)|前一篇|上一分段/;
+const NOTE = /^(?:记号|(?:月序|宫名)?约定|宫度记法|说明|注意|体例|范围|读法|术语|每节|每年：|条目共|共补|目录|[卷章]节?[^：。]{0,6}(?:目次|细目|目录|篇目表?|首题|标题|首）)|[^：。]{0,4}(?:目录|目次|细目)：|题[：:「]|卷端题|卷首标题|题下小注|卷次|署「|牌记|书名页|三栏|上栏横题|原书每|原书文字|原文（|财团法人|「?版權所有|本节以上|注：|与前|两本同印|本卷 ?\d+ ?条|本卷首|小节[题序]|读毕|另往前看|「六壬大全|（?与《|书前没有|卷[^，。]{1,6}(?:止于|开头)|宫名)|抄作|^原文：$|之「.」为「|错字|刻误/;
 export function docHead(text: string): string {
-  const lines = text.split('\n').filter((l) => l.trim() && !/^\s*(?:#|\||```|---|\d+[.)]?\s*$)/.test(l)).map((l) => l.replace(/^\s*(?:[-*+>]|\d+[.)])\s+/, '').replace(/<br\s*\/?>/g, ' '));
-  let out = '';
-  for (const l of lines) { if (out.length >= HEAD_CHARS) break; out += (out && '\n') + l; }
-  return out.slice(0, HEAD_CHARS);
+  const take = (from: string[], skip: boolean) => {
+    let out = '', over = false;
+    for (const raw of from) {
+      if (/^\s*#/.test(raw)) { over = false; continue; }
+      const l = raw.replace(/^\s*(?:[-*+>]|\d+[.)])\s+/, '').replace(/<br\s*\/?>/g, ' '), t = l.replace(/\*\*/g, '').trim();
+      if (skip && !out && (over ||= BEFORE.test(t))) continue;
+      if (skip && !out && NOTE.test(t)) continue;
+      out += (out && '\n') + l;
+      if (out.length >= HEAD_CHARS) break;
+    }
+    return out.slice(0, HEAD_CHARS);
+  };
+  const all = text.split('\n').filter((l) => l.trim() && !/^\s*(?:```|---|\d+[.)]?\s*$)/.test(l)), lines = all.filter((l) => !/^\s*\|/.test(l)), at = lines.findIndex((l) => /^#+\s*正文\s*$/.test(l));
+  const rows = () => all.filter((l, i) => /^\s*\|/.test(l) && !/^\s*\|[\s|:-]+$/.test(l) && !/^\s*\|[\s|:-]+$/.test(all[i + 1] ?? '')).map((l) => l.split('|').map((c) => c.trim()).filter(Boolean).join('，'));
+  return [take(lines.slice(at + 1), true), take(lines, true), take(rows(), false), take(lines, false)].find((x) => x.length >= 60) ?? take(lines, false);
 }
 
 export async function handleKnowledgeRequest(
