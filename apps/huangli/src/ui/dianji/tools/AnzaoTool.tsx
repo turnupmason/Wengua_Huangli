@@ -59,6 +59,9 @@ export function zaoDay(today: string): string {
 export const avoidFrom = (year: string, today: string, ke: string) => [today, ke && String(zaoYear(ke)) === year ? `${ke.slice(0, 8)}01` : lichunDay(Number(year))].sort()[1];
 const addDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
+/** 填了哪一年，就写那一年从哪天算起、哪几天的要填上一年，不叫人自己去查立春。没填满的给空。 */
+const fromSay = (y: string, what: string) => (/^(19|20)\d\d$/.test(y) && y > '1900' ? `${y}年从${cn(lichunDay(Number(y)))}（立春）算起，那年1月到${cn(addDay(lichunDay(Number(y)), -1))}${what}的，填${Number(y) - 1}。` : '');
+
 export default function AnzaoTool() {
   const [jia] = useJia();
   const [sel] = usePlace(jia, 'anzao'); // 第八轮 P2（k7-B2）：和选日子安灶一样，勾了「要搬进的新家」的默认新房
@@ -106,8 +109,8 @@ export default function AnzaoTool() {
           </p>
         )}
         <ShanPick at={at('shan')} value={form.shan} onChange={(s) => set({ shan: s, place: places.find((p) => p.name === form.place)?.shan === s ? form.place : '' })} />
-        <Bad at={at('nv')}><label><span>{tidy('女主人出生年份（选填）')}</span><Hint>管做饭的那一位。老规矩到立春（2月4日左右）才换年：立春前（如1月）出生的，填上一年。</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
-        <Bad at={at('year')}><label>哪一年安灶<Hint>{ke && form.year === String(zaoYear(ke)) ? `日课单里安灶定在${cnY(ke)}，${ke.startsWith(form.year) ? '先按这一年看' : `还没到立春，按${form.year}年看`}。` : '老规矩到立春（2月4日左右）才换年：立春前（如1月）装的，填上一年。'}</Hint><input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('nv')}><label><span>{tidy('女主人出生年份（选填）')}</span><Hint>{`管做饭的那一位。${fromSay(form.nv, '出生') || '填好年份，这里写明1月、2月初出生的该填哪年。'}`}</Hint><input inputMode="numeric" maxLength={4} placeholder="如：1975" value={form.nv} onChange={(e) => set({ nv: e.target.value.replace(/\D/g, '') })} /></label></Bad>
+        <Bad at={at('year')}><label>哪一年安灶<Hint>{ke && form.year === String(zaoYear(ke)) ? `日课单里安灶定在${cnY(ke)}，${ke.startsWith(form.year) ? '先按这一年看' : `还没到立春，按${form.year}年看`}。` : fromSay(form.year, '装') || '填四位年份，如2027。'}</Hint><input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={res ? '灶位已列出' : ''} />
       <div ref={box} tabIndex={-1} className="dj-result">

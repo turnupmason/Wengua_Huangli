@@ -1,10 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Solar } from 'lunar-javascript';
+import { searchEvents } from '../src/domain/eventSearch';
+import { nextJi } from '../src/domain/zuoqi';
+import { nowParts } from '../src/ui/dianji/toolKit';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Tools from '../src/ui/dianji/Tools';
 import { whole } from './whole';
 import { byText } from './textMatch';
 import { menglinRes } from './menglinStub';
+
+const zuoqiJi = (d: string) => nextJi(d, nowParts().date).date.split('-').map(Number);
 
 describe('专项推算 · 家庭用户', () => {
   beforeEach(() => {
@@ -53,6 +59,27 @@ describe('专项推算 · 家庭用户', () => {
     // 2026-12-19 起总评先看《梦林玄解》，对不上才按《周公解梦》；两种都不报句数
     await screen.findByText(/分享会带上你写的梦/, undefined, { timeout: 8000 });
     expect(document.querySelector('.dj-ans')!.textContent).not.toMatch(/\d+\s?句/);
+  });
+  it('过世的日子只记得农历的也能填，忌日往后每年按农历算到公历', async () => {
+    render(<Tools id="zuoqi" />);
+    fireEvent.click(screen.getByRole('button', { name: '农历' }));
+    change(await screen.findByLabelText(/农历年/), '2020');
+    change(screen.getByLabelText('农历月'), '2');
+    change(screen.getByLabelText('农历日'), '12');
+    expect(document.querySelector('.alm-zhdate')!.textContent!.replace(/\s/g, '')).toContain('换成公历是2020年3月5日');
+    submit('排日期');
+    await waitFor(() => expect(document.querySelector('.dj-ans')!.textContent).toContain('下一个忌日'));
+    const [y, m, d] = zuoqiJi('2020-03-05');
+    expect(document.querySelector('.dj-ans')!.textContent!.replace(/\s/g, '')).toContain(`${m}月${d}日`);
+    expect([Solar.fromYmd(y, m, d).getLunar().getMonth(), Solar.fromYmd(y, m, d).getLunar().getDay()]).toEqual([2, 12]);
+  });
+  it('安灶填了年份，写明那一年从哪天算起，不叫人自己查立春', () => {
+    render(<Tools id="anzao" />);
+    change(screen.getByLabelText(/女主人出生年份/), '1996');
+    change(screen.getByLabelText(/哪一年安灶/), '2027');
+    const t = document.body.textContent!.replace(/[\s\u2060\u200b]/g, '');
+    expect(t).toContain('1996年从2月4日（立春）算起，那年1月到2月3日出生的，填1995。');
+    expect(t).toContain('2027年从2月4日（立春）算起，那年1月到2月3日装的，填2026。');
   });
   it('跨年做七写明起算日和周年口径', () => {
     render(<Tools id="zuoqi" />);
@@ -133,4 +160,9 @@ describe('专项推算 · 家庭用户', () => {
     fireEvent.click(entry.querySelector('summary')!);
     expect(entry.open).toBe(true);
   });
+});
+
+it('买金条这类：直接说不用挑日子，真想挑再给一处', () => {
+  for (const q of ['买金条', '买两根金条', '金条哪天买', '囤点黄金', '攒金豆', '卖金条', '买黄金']) { const r = searchEvents(q); expect([r.none?.slice(0, 12), r.hits.map((h) => h.id)], q).toEqual(['买金条、金子不用挑日子，', ['qiyue']]); }
+  for (const q of ['梦见买金条', '买黄金做嫁妆', '黄金会涨吗']) expect(searchEvents(q).none ?? '', q).not.toContain('哪天买都行');
 });
