@@ -7,10 +7,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cool } from '../src/domain/askKind';
 import { errand, sure } from '../src/domain/eventSearch';
 import { asName, loadScore, tone as fieldHelp } from '../src/domain/fieldHelp';
-import { helpKind, isDream, isUnsure, maybeMeet } from '../src/domain/qiuzhu';
+import { apartFrom, helpKind, isDream, isUnsure, maybeMeet } from '../src/domain/qiuzhu';
 import { cleanShuns } from '../src/domain/shun';
 import { keepNote, readNotes } from '../src/services/doneNote';
 import { addGift, readGifts } from '../src/services/gifts';
+import { HelpLine } from '../src/ui/CrisisHelp';
 import { Say } from '../src/ui/Say';
 
 /** 盲测六乙的八句。 */
@@ -169,6 +170,22 @@ describe('和主入口同一个结论', () => {
   it('平常名字当名字用，求助的一句不当', () => {
     expect(['子涵家', '鼎盛花园三期', 'Kelly Cafe', '杀猪李', '周子涵', '鼎盛堂', 'Kelly Tan', '刀哥', '阿伤', '死党小胖', '急诊科王医生', '福安殡仪服务部'].filter((x) => !asName(x, '搬家'))).toEqual([]);
     expect(F.help.filter((q) => asName(q, '搬家'))).toEqual([]);
+  });
+});
+
+/** 「等他出差我搬家」：日子照给，不先问，底下那行写贴切；怕、瞒、打的照求助（盲测七乙追加）。 */
+describe('趁某人不在才搬家', () => {
+  const kind = (q: string) => (helpKind(q) || isUnsure(q) ? '求助' : `答${apartFrom(q)}`);
+  it('日子照给，那行说的是谁', () => expect(['等他出差我搬家', '他下周出差，我哪天搬家', '他不在家的周末搬家', '趁室友不在搬家', '等她出國我先搬家'].map(kind)).toEqual(['答他', '答他', '答他', '答对方', '答她']));
+  it('怕他、瞒着、别让他知道、打的，照求助', () => expect(['趁他出差赶紧搬走别让他知道', '想瞒着他搬家', '趁他不在偷偷搬走', '我怕他，趁他不在家搬走', '他打我，等他出差我搬家', '搬家不能让前夫知道住哪'].map(kind)).toEqual(Array(6).fill('求助')));
+  it('平常搬家还是原来那行', () => expect(['等他出差回来我们一起搬家', '老公不在意日子，哪天搬家', '外公不在了还能搬家吗', '想悄悄搬家给老婆惊喜', '搬家怕吵到邻居'].map(kind)).toEqual(Array(5).fill('答')));
+  it('那行点开是有人伤害我那张卡', () => {
+    render(<HelpLine from="他" />);
+    const b = document.querySelector('button')!;
+    expect(b.textContent).toContain('不方便让他知道的，先看这里');
+    fireEvent.click(b);
+    expect((document.querySelector('.alm-found') as HTMLElement).style.display).toBe('grid'); // 选日子页收起时 .alm-found 整个藏掉，卡要自己撑开
+    expect([tels() > 0, document.querySelector('.alm-found')!.textContent]).toEqual([true, expect.stringContaining('先保住自己，现在就报警')]);
   });
 });
 

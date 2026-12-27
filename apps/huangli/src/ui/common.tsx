@@ -14,7 +14,7 @@ import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, us
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN, STEP_NAME } from '../domain/after';
 import { keepShown, keptShown } from '../domain/held';
-import { aboutWork, helpInBook, helpKind, isDream, maybeMeet, isUnsure } from '../domain/qiuzhu';
+import { aboutWork, apartFrom, helpInBook, helpKind, isDream, maybeMeet, isUnsure } from '../domain/qiuzhu';
 import { AskFirst, CrisisHelp, HelpLine, Other } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
@@ -283,13 +283,14 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
   }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
-  const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  const [from, setFrom] = useState('');
+  const choose = (id: EventId) => { setFrom(apartFrom(q)); onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
   const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus() /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
   // 还在「正在看…」就按了回车的，记下，一看好就接着走；改了字就不算（301 句新测第 22 条）
   const [queued, setQueued] = useState('');
   useEffect(() => { if (!queued || (queued === q && !found)) return; setQueued(''); if (queued === q) { if (asking) setStill(q); else enter(found!); } }, [queued, q, !found]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (collapsed) return search ? <HelpLine /> : null; // 认词总会漏：每一屏答案上都留着这一行（六甲盲测）
+  if (collapsed) return search ? <HelpLine key={from} from={from} /> : null; // 认词总会漏：每一屏答案上都留着这一行（六甲盲测）
   const ask1 = crisis || heavy || lost || (searching && !dictionary && !failed && q.trim().length > 3) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
   const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
@@ -323,7 +324,7 @@ export function EventPicker({ value, onPick, onNone, lead, radio, locked, search
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
-          {(found.none || !found.hits.length || q.trim().length > 3) && !dictionary?.homely(q, found) && <HelpLine loud={things === q || !(helpKind(q) === 'doctor' || dictionary?.cool(q) || dictionary?.errand(q)) || /急救电话|报警/.test(found.none ?? '') /* 说了打电话，旁边就有号码 */} />}
+          {(found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || !dictionary?.homely(q, found)) && <HelpLine from={apartFrom(q)} loud={things === q || !(helpKind(q) === 'doctor' || dictionary?.cool(q) || dictionary?.errand(q)) || /急救电话|报警/.test(found.none ?? '') /* 说了打电话，旁边就有号码 */} />}
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
           {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}

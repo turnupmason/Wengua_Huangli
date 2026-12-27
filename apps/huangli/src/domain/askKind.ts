@@ -120,7 +120,7 @@ export const loud = (q: string): boolean => {
   if (commonAsk(q)) return false;
   const like = lifeScore(q), s = helpScore(q);
   if (helpKind(q)) return s >= 1 && s + like >= 2.5; // 说的是看病、借钱，口气却撑不住的（「确诊了 晚期 我没敢告诉家里」）
-  const t = toJian(q), joke = IDIOM.test(t); // 「累瘫了」「腿快断了」
+  const t = toJian(q), joke = t.search(IDIOM) >= 0; // 「累瘫了」「腿快断了」
   return (!cool(q) && ((like >= 0 && !joke) || doubt(q) || RISK.test(t.replace(IDIOM, '　')))) || (like >= 1 && !joke && !/[?？吗嘛呢么咋哪几]|多少|如何|([\u4e00-\u9fff])[不没]\1/.test(q));
 };
 /** 近况和梦连着写、没点标点的：「怀孕五个月梦见大蟒蛇」「刚分手又梦见他」。 */
