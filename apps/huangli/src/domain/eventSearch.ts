@@ -669,7 +669,7 @@ function weigh(r: EventSearch, said: string, now: Date): EventSearch {
   const hs = heard(said, now), top = hs[0];
   // 他拿「哪天」「想」指着的那件是原名的，照他说的；别的词认得的，这张表要像得多才改
   const named = !!top && !top.soft && events().has(top.w) && [`哪天${top.w}`, `${top.w}哪天`, `想${top.w}`].some((x) => q.includes(x));
-  if (r.none ? g.lead < 4.5 || BURIAL.test(id) || (!picking(q) && /[他她]|说|告诉|不?敢|怕|晕|病|疼|死|欠/.test(q)) || (g.lead < 8 && (!g.w || (!picking(q) && bodyOf(said, dayIso(now)).length > 9))) : named || g.lead < (top?.soft || top?.faint ? 2 : 3)) return r;
+  if (r.none ? g.lead < 4.5 || BURIAL.test(id) || (!picking(q) && /[他她]|说|告诉|不?敢|怕|晕|病|疼|死|欠|借了|输|赔/.test(q)) || (g.lead < 8 && (!g.w || (!picking(q) && bodyOf(said, dayIso(now)).length > 9))) : named || g.lead < (top?.soft || top?.faint ? 2 : 3)) return r;
   const was = r.none ? undefined : r.hits[0];
   return { hits: [r.hits.find((h) => h.id === id) ?? { id, label: labelOf(id) }, ...r.hits.filter((h) => h.id !== id).slice(0, 2)], w: hs.find((h) => h.hit.id === id)?.w || bodyOf(said, dayIso(now)).split('，').find((x) => x.length > 1 && x.length < 9 && (!g.w || x.includes(g.w))) || '这句话', ...(was && top && !top.soft && !top.faint ? { also: [was] } : {}) };
 }
