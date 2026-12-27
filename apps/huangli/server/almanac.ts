@@ -957,7 +957,7 @@ const hourAt = (event: EventId, date: string, cautions: string[], zhu?: Zhu, cou
   return t ? { hour: /（(\S+ 点)/.exec(t)?.[1] ?? t } : (event === 'jiaqu' || /都和新人/.test(say) /* 订婚、过大礼也先说（r11e-2） */) && couple ? { nh: true, ...((x) => (x ? { nhAt: x[1] } : {}))(/退一步用\S时（(\S+ 点)/.exec(say)) /* 定了那张卡写的就是这一段（r12j-2） */ } /* 白天没有好钟点，定之前就说（r11-B7） */ : {};
 };
 /** 往后 12 个月有几天、最近的在哪个月。和 eventYear 同一批日子，只算等级与有没有能用的时辰，不拼判语（第十一轮 p35-11：线上要 3–4 秒，时间都在拼用不到的判语）。 */
-const YEAR_MEMO = new Map<string, (DayTier & { sj?: true; jump?: true; qm?: true; night?: true })[]>();
+const YEAR_MEMO = new Map<string, (DayTier & { sj?: true; jump?: true; qm?: true })[]>();
 /** work：只数这些天（领证只看工作日）。 */
 export function yearCount(month: string, event: EventId, couple?: Couple, from?: string | null, zhu?: Zhu, tz?: Tz, work?: (d: string) => boolean, office?: (d: string) => boolean, inOrder = URGENT_SANG.has(event), skip?: ReadonlySet<string>, to?: string, not?: string, cut?: Cut) {
   // 没填新人、我家的人人一样，算过的留着
@@ -972,7 +972,7 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
         const j = judgeAs(event, `${mm}-${pad(i)}`, couple);
         const z = zongOf(event, j, j.facts, undefined, zhu, couple, 0, tz);
         const d = { level: j.level, zonghe: z, cautions: [...j.cautions, ...(isGood({ level: j.level, zonghe: z }) ? hourCaution(event, j.date, zhu, couple, z.why.includes(NO_HOUR_WHY) ? '次吉' : z.tier, tz) : [])] };
-        if (isGood(d) && canUse(event, d)) days.push({ date: j.date, tier: z.tier, ...(noHourDay(d) ? { night: true as const } : {}), ...(sujiSkip(j.cautions) || chongWang(d) ? { sj: true as const } : {}), ...(z.jump?.length ? { jump: true as const } : {}), ...(qingDay(j) ? { qm: true as const } : {}) });
+        if (isGood(d) && canUse(event, d)) days.push({ date: j.date, tier: z.tier, ...(sujiSkip(j.cautions) || chongWang(d) ? { sj: true as const } : {}), ...(z.jump?.length ? { jump: true as const } : {}), ...(qingDay(j) ? { qm: true as const } : {}) });
       }
     }
     if (key) {
@@ -995,7 +995,7 @@ export function yearCount(month: string, event: EventId, couple?: Couple, from?:
   // 领证（work）去登记处，不说接亲的钟点（r14-5）；没有 late 的给挑几点
   const late = (d: DayTier) => { if (work) return {}; if (cut?.hour) return { hour: cut.hour(d.date) }; const cautions = [...judgeAs(event, d.date, couple).cautions, ...hourCaution(event, d.date, zhu, couple, d.tier, tz)]; const x = lateSay({ cautions, few: hourInfo(event, d.date, zhu, couple, d.tier, tz).few }, event); return x ? { late: x } : hourAt(event, d.date, cautions, zhu, couple, tz); };
   // D-0042（L06-1、r16-3）：好日子还早的，等不及的先给最近能办的「平」（不逢俗忌）
-  const waits = near && near.tier !== '平' ? ns.filter((d) => d.date < near.date && d.tier === '平' && !d.sj && !d.jump && !d.qm) : [], wait = (office && waits.find((d) => office(d.date)) /* 元旦、周日没人签合同 */) || waits.find((d) => !d.night) /* 只有夜里走得了的（22:10 才交节），先给白天走得了的 */ || waits[0];
+  const waits = near && near.tier !== '平' ? ns.filter((d) => d.date < near.date && d.tier === '平' && !d.sj && !d.jump && !d.qm) : [], wait = (office && waits.find((d) => office(d.date)) /* 元旦、周日没人签合同 */) || waits[0];
   // 翻到哪个月都说同一天（r11-B1）：因俗忌让开的那天更早，也说出来，不当它没有
   const taboo = (d: DayTier) => { if (work) return {}; const j = judgeAs(event, d.date, couple), sn = snOf(event, j.facts.lunarLabel), sj = sjName(j.cautions); return { ...(sn ? { sn } : {}), ...(sj ? { sj } : {}) }; };
   // 让开的里头有上吉、给的只是次吉的，说那天上吉（先说更早更好的那天，不说头一个）
@@ -1031,7 +1031,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const late = (d: (typeof ok)[number]) => cut?.hour ? { hour: cut.hour(d.date) } : ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz));
   const least = !ok.length && event !== 'jiaqu' ? leastDay(open) : undefined; // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
   const off = office && r.best && [r.lead, r.best].some((d) => d && !office(d.date)) ? ok.filter((d) => office(d.date) && tierOf(d) !== '平' && !sujiDay(d.cautions)).sort((a, b) => compareTier(a, b, 0, 0) || compareZonghe(a, b))[0] : undefined;
-  return { ...r, ...(r.top ? {} : { none: noneWhy(open.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, open.some((d) => ok.includes(d)) ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map((d) => ({ ...day(d), ...(noHourDay(d) ? { night: true as const } : {}) })).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
+  return { ...r, ...(r.top ? {} : { none: noneWhy(open.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, open.some((d) => ok.includes(d)) ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
 }
 
 /** 仅供构建公开专题。每个事项每月只判一次，仍须按每个北京日期重排（包括丧事的就近规则）。 */

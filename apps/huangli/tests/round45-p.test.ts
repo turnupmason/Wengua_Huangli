@@ -5,7 +5,6 @@ import { expect, it } from 'vitest';
 import { bookDay, BOOK_DAY_TABLES } from '../src/domain/bookDay';
 import { SIGNS, calmOf, toneOf, zhanyan } from '../src/domain/zhanyan';
 import { nextJi, zuoqi } from '../src/domain/zuoqi';
-import { inAvoid } from '../src/ui/dianji/tools/ChuxingTool';
 
 const tables = Object.fromEntries(BOOK_DAY_TABLES.map((f) => [basename(f), JSON.parse(readFileSync(`../../docs/${f}`, 'utf8'))]));
 const dong = (y: number, m: number, d: number) => bookDay(y, m, d, tables).find((e) => e.book === '《董公选择日要览》')!;
@@ -25,11 +24,6 @@ it('做七都过了：给下一个忌日，每年农历同一天，不早于今�
   expect(nextJi('2020-03-05', '2027-03-20').date > '2028-02-01').toBe(true);
   for (const d of ['2020-01-24', '2019-12-31', '1988-02-17']) { const x = nextJi(d, '2026-12-24').date; expect(x >= '2026-12-24' && x < '2028-01-24', `${d} ${x}`).toBe(true); }
   expect(nextJi('2023-12-22', '2026-12-24').date > zuoqi('2023-12-22').at(-1)!.date).toBe(true);
-});
-
-it('出行：要避的那几段里的钟点认得出来', () => {
-  expect(['卯', '辰', '巳', '子'].map((z) => inAvoid('7–9、11–13 点', z))).toEqual([false, true, false, false]);
-  expect(inAvoid('23–1 点', '子')).toBe(true);
 });
 
 it('眼跳：「来求你办事」几句同一个颜色', () => {

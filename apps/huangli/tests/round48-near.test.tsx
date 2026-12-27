@@ -2,10 +2,11 @@
 /**
  * 出远门「最近」全站只有一天（32k-1）：首页小格、接着看、选日子那张卡、下一趟、出行看日子逐日比。
  * 原来 1月1日首页小格写 5日（那天他面试），几行下写 1月23日，点进去又说 1月15日也能走。
- * 取法：最早能走的（「平」也算，白天没有好钟点的照常走），往后一星期里有好日子的直接给好日子；跳过已经定了大事的、冲他的、过年那四天。
+ * 取法：最早能走的（「平」也算，白天没有好钟点的照常走，D-0047 第 197、228 条），往后一星期里有好日子的直接给好日子；跳过已经定了大事的、冲他的、过年那四天。
  */
 process.env.TZ = 'Asia/Shanghai';
 import { oftenOf } from '../server/almanac';
+import { shyDay } from '../src/domain/familyDays';
 import { dayGz } from '../src/domain/ganzhi';
 import { isEve, yearEnd } from '../src/domain/nearBest';
 import { aheadDay } from '../src/services/ahead';
@@ -31,7 +32,13 @@ function truth(today: string, jia: Jia | undefined, ls: Record<string, unknown>,
     if (/吉/.test(t.tier)) g = { d, tier: t.tier }; else p ??= { d, tier: t.tier };
   }
   if (p && g && (Date.parse(g.d) - Date.parse(p.d)) / 864e5 <= 7) p = undefined;
-  return p && (!g || p.d < g.d) ? { d: p.d, up: g?.d } : { d: g!.d, up: undefined };
+  // 逢杨公忌、四离四绝的，往后一个星期里有一样好、不逢的，给那天（iPhone 看图 A中6、F中8）
+  const free = (x: { d: string; tier: string }) => {
+    if (!shyDay(x.d)) return x.d;
+    const ys = oftenOf(add(x.d, 1), 7, [{ e: 'chuxing', couple: a.couple, zhu: a.zhu }], undefined, true).days.filter(({ date: d, tiers: [t] }) => !shyDay(d) && !/凶/.test(t.tier) && !(t.none && t.tier !== '平') && !yearEnd('', d) && !(hit && dayGz(d)[1] === hit) && !busy.includes(d) && R.indexOf(t.tier) <= R.indexOf(x.tier));
+    return ys[0]?.date ?? x.d;
+  }, R = ['上吉', '次吉', '平'];
+  return p && (!g || p.d < g.d) ? { d: free(p), up: g?.d } : { d: free(g!), up: undefined };
 }
 beforeAll(async () => { await setup(); }, 600_000);
 

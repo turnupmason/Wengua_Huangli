@@ -374,7 +374,7 @@ export function ZuoxiangTool() {
                   />
                 </div>
               {/* fix16 E-19：不足三名时不说「列前三名」 */}
-              {trial && best.length >= 3 && <p className="dj-scope">{tidy("免费看前三名，会员最多可看五名。")}</p>}
+              {trial && best.length >= 3 && <p className="dj-scope">{tidy("免费列最好的三天，会员最多列五天，都按日期先后排。")}</p>}
             </section>; })()}
             <More title={`${((who) => (whyLow || !who ? `这一天为什么是「${lv}」` : `这一天和${who}合不合`))([hasBirth && '人', !ZX_NOFACE[ran.event as EventId] && '房子'].filter(Boolean).join('、')) /* 没填生日、又不看朝向的，不问「和人、房子合不合」 */}（年、月、日、时辰逐项）` /* 2026-12-22：没有要解释的原因时，下面逐项常是「一般」「好」，标题不再问「为什么是大凶」 */}>
               {whyLow && <p>{tidy(yy(noJuan(whyLow)))}</p>}

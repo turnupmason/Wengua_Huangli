@@ -2,7 +2,7 @@
 export { goodSay } from '../../common';
 export { flatGo } from '../../../domain/decisive';
 export { noFlat } from '../../../domain/calendarShare';
-export { bigAvoid } from '../../../domain/familyDays';
+export { shyDay } from '../../../domain/familyDays';
 export { noTravel } from '../../../domain/plain';
-export { tripWay } from '../../../domain/tripWay';
+export { hourRow, roadHours, tripWay } from '../../../domain/tripWay';
 export { bestHour } from '../../../services/homePlan';

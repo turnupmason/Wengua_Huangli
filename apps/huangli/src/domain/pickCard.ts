@@ -1,7 +1,7 @@
 // 选日子免费结论卡：几行能点的日子，第一行永远是等级最高里最早的一天。只排行，不碰判定；页面和测试同用。
 import { bjLocal } from './almanacShared';
 import { goAnyway, ZANG_EV } from './calendarShare';
-import { bigAvoid, weekOf, yearOf } from './familyDays';
+import { shyDay, weekOf, yearOf } from './familyDays';
 import { LITTLE } from './homeSay';
 import { isEve, yearEnd, type Near } from './nearBest';
 import { MINNAN_ONLY } from './plain';
@@ -31,7 +31,7 @@ const SOON_DAYS = 14;
 /** 出远门的「最近」：最早能走的那天，「平」也算；一个星期里就有好日子的，直接给好日子（和 nearBest 同一条，32k-1）。 */
 const MUST_GAP = 7;
 /** 那张卡怎么排，随事走的几样：首页、选日子、官网同一份。 */
-export const cardBase = (e: string, from: string): Partial<CardOpts> => ({ guest: ['yanke', 'manyue', 'bairi'].includes(e), ...(SOON_EV.has(e) ? { soon: from } : {}), ...(e === 'chuxing' ? { must: true } : {}), ...(ONLY_WORK.has(e) ? { onlyWork: true } : {}), ...(LITTLE.has(e as never) || (goAnyway(e) && e !== 'chuxing' /* 出远门正是杨公忌要避的 */) ? {} : { avoid: (d: string) => /杨公忌/.test(bigAvoid(d)) }) /* 逢杨公忌的不当头一个推：首页「接着看」和选日子同一份（N24g-4） */ });
+export const cardBase = (e: string, from: string): Partial<CardOpts> => ({ guest: ['yanke', 'manyue', 'bairi'].includes(e), ...(SOON_EV.has(e) ? { soon: from } : {}), ...(e === 'chuxing' ? { must: true } : {}), ...(ONLY_WORK.has(e) ? { onlyWork: true } : {}), ...(LITTLE.has(e as never) || (goAnyway(e) && e !== 'chuxing' /* 出远门正是杨公忌要避的 */) ? {} : { avoid: (d: string) => !!shyDay(d) }) /* 逢杨公忌、四离四绝的不当头一个推：首页「接着看」和选日子同一份（N24g-4） */ });
 /** 等不了的事，好日子还远（far）时，头一个答案给不给最近能办的那天（wait）：官网按月页用，和卡上头一行同一个条件。 */
 export const soonFirst = (e: string, from: string, far?: { date: string }, wait?: { date: string }): boolean => { const o = cardBase(e, from), n = o.soonDays ?? SOON_DAYS; return !!o.soon && !!far && !!wait && (o.must ? daysTo(far.date, wait.date) > MUST_GAP : daysTo(far.date, from) > n && daysTo(wait.date, from) <= n); };
 
@@ -51,7 +51,8 @@ export function cutBefore(t: Teaser, start: string): Teaser {
 export const swapDay = (t: Teaser, o: CardOpts, first: TeaserDay | undefined, d: string): TeaserDay | undefined => {
   if (!o.soon || !first || (good(first) ? first.date.startsWith(o.month) || daysTo(first.date, d) <= SOON_DAYS : first.date > d)) return first;
   const xs = (t.days ?? []).filter((x) => x.date > d && daysTo(x.date, d) <= SOON_DAYS && !o.skip?.includes(x.date) && (!o.onlyWork || !o.office || o.office(x.date)));
-  return xs.find((x) => o.office?.(x.date)) ?? xs[0] ?? first;
+  const ys = xs.filter((x) => !o.avoid?.(x.date)), zs = ys.length ? ys : xs;
+  return zs.find((x) => o.office?.(x.date)) ?? zs[0] ?? first;
 };
 
 /** 点的这天后面、和 top 一样好的：先给「最好的一天」，再给 top；top 在前面的（请客的不论）先周末，要对方上班的先上班日；都在前面的给最好的一天；最好的就是今天，后面差一点的也行，不叫人换到今天。免费、会员同一份。 */
@@ -82,11 +83,10 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (o.home) add(before, '年前最好的一天');
   // 往后两周里没有好日子的：头一个答案是最近能办的那天
   const byDay = (a: TeaserDay, b: TeaserDay) => a.date.localeCompare(b.date);
-  const byUse = (a: TeaserDay, b: TeaserDay) => Number(!!a.night) - Number(!!b.night) || byDay(a, b); // 白天走得了的在前
   const g0 = [near, lead, before, ...(o.onlyWork ? [t.office, yr?.office] : [])].filter((d): d is TeaserDay => good(d) && okDay(d)).sort(byDay)[0]; // 最近的好日子，只能是最早的那个（N12-H）
   const flats = (t.days ?? []).filter((d) => d.tier === '平' && !!g0 && d.date < g0.date && okDay(d) && free(d));
   const work = o.office && flats.find((d) => o.office!(d.date)); // 平的也先给上班日：元旦、周六没人签合同（r34-C）
-  const soon0 = o.must && !o.home && g0 ? [...flats, yr?.wait].filter((d): d is TeaserDay => !!d && daysTo(g0.date, d.date) > MUST_GAP).sort(byUse)[0] : o.soon?.startsWith(o.month) && g0 && daysTo(g0.date, o.soon) > (o.soonDays ?? SOON_DAYS) ? [flats.find((d) => o.office?.(d.date)) ?? flats[0], yr?.wait].filter((d): d is TeaserDay => !!d).filter(okDay).sort((a, b) => byDay(a, b) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
+  const soon0 = o.must && !o.home && g0 ? [...flats, yr?.wait].filter((d): d is TeaserDay => !!d && daysTo(g0.date, d.date) > MUST_GAP).sort(byDay)[0] : o.soon?.startsWith(o.month) && g0 && daysTo(g0.date, o.soon) > (o.soonDays ?? SOON_DAYS) ? [flats.find((d) => o.office?.(d.date)) ?? flats[0], yr?.wait].filter((d): d is TeaserDay => !!d).filter(okDay).sort((a, b) => byDay(a, b) || Number(!a.hour) - Number(!b.hour))[0] : undefined;
   const soon1 = soon0 && work && !o.office!(soon0.date) && daysTo(work.date, o.soon!) <= (o.soonDays ?? SOON_DAYS) ? work : soon0;
   // 同是「平」，逢杨公忌这类的，隔两三天就有不逢的，先给不逢的（r20c-5）
   const soon = soon1 && o.avoid?.(soon1.date) ? flats.find((d) => !o.avoid!(d.date) && d.date > soon1.date && daysTo(d.date, soon1.date) <= (o.must ? MUST_GAP : 3) && (!o.office || o.office(d.date) === o.office(soon1.date))) ?? soon1 : soon1;
@@ -131,11 +131,11 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     const eve = rows.find((r) => isEve(r.day.date) && good(r.day));
     rows.sort((a, b) => Number(yearEnd('', a.day.date)) - Number(yearEnd('', b.day.date)));
     if (eve && rows[0] !== eve) { rows.splice(rows.indexOf(eve), 1); rows.splice(1, 0, { day: eve.day, tags: ['除夕那天，赶着回家的选这天'] }); }
-    const least = [...(t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month)).sort(byUse), t.best, t.least].find((d) => !!d && free(d));
+    const least = [...(t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month)).sort(byDay), t.best, t.least].find((d) => !!d && free(d));
     if (now && !t.top && least?.date.startsWith(o.month) && !first2) rows.splice(0, rows.length, { day: least, tags: [least.tier === '平' && !(least as TeaserDay).hour ? '这个月能走的，不好不坏，照常走' : '这个月非走不可的，这天比别的好些'], ...(o.todayFlat && least.date > o.today ? { note: '今天是平，只是好钟点过了；定了今天走的照常走' } : {}) }, ...rows.filter((r) => r.day.date !== least.date));
   }
   // 翻到后面的月份，那个月没有好日子的：先列当月能走的，别的月份排后面（r35-C：问 1 月，头一行给 2 月）
-  const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month) && free(d)).sort((a, b) => Number(!!o.avoid?.(a.date)) - Number(!!o.avoid?.(b.date)) /* 逢杨公忌的排后面 */ || byUse(a, b)) : [];
+  const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month) && free(d)).sort((a, b) => Number(!!o.avoid?.(a.date)) - Number(!!o.avoid?.(b.date)) /* 逢杨公忌的排后面 */ || byDay(a, b)) : [];
   if (flat.length) rows.splice(0, rows.length, { day: flat[0], tags: [`${mw}能走的，不好不坏`], ...(flat[1] ? { note: `${flat.slice(1, 3).map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}也能走` } : {}) }, ...rows.filter((r) => !flat.includes(r.day) && r.day.date !== flat[0].date).map((r) => (r.pre ? { ...r, pre: undefined } : r)));
   // 头一行是「平」的，当月往后还有哪几天能走，也说一声（32i-3、32k-5）
   if (now && o.must && !o.home && rows[0]?.day.tier === '平' && !rows[0].note) { const more = (t.days ?? []).filter((d) => d.tier === '平' && d.date > rows[0].day.date && free(d) && !o.avoid?.(d.date) && !rows.some((r) => r.day.date === d.date)).sort(byDay).slice(0, 2); if (more.length) rows[0] = { ...rows[0], note: `${more.map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}也能走` }; }
@@ -157,6 +157,8 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   // 一样好的两天，上班时间有好钟点的先荐（r31h-3）
   if (o.office && rows[1] && !rows[0].day.hour && rows[1].day.hour && rows[1].day.tier === rows[0].day.tier && o.office(rows[1].day.date) && !rows[1].pre && !rows[0].pre) rows.splice(0, 2, rows[1], rows[0]);
   if (o.soonest) rows.sort((a, b) => Number(good(b.day)) - Number(good(a.day)) || byDay(a.day, b.day));
+  // 头一个荐的仍逢杨公忌这类、往后一个星期里另有一样好的（多半在下个月）：换成那天（services/ahead.ts dodged）
+  if (t.dodge && rows[0] && o.avoid?.(rows[0].day.date)) rows.splice(0, rows.length, { day: t.dodge, tags: [good(t.dodge) ? '最近的好日子' : rows[0].tags[0].replace(/^这个月/, '最近')] }, ...rows.slice(1).filter((r) => r.day.date !== t.dodge!.date));
   if (o.first) rows.sort((a, b) => Number(b.day.date === o.first) - Number(a.day.date === o.first));
   // 前面有一天因俗忌让开的，在最近那天下面照实说（r11-B1：7 月页说最近是明年 1 月，8 月页又有好日子）
   const v = o.must && isEve(yr?.over?.date ?? '2000-01-01') ? undefined : yr?.over, at = v && !o.kidMark && v.date.slice(0, 7) !== o.month ? rows.find((r) => r.day.date > v.date && good(r.day)) : undefined;

@@ -6,7 +6,8 @@
 process.env.TZ = 'Asia/Shanghai';
 import { oftenOf } from '../server/almanac';
 import { todayZiliao } from '../server/today-extra';
-import { goodHours } from '../src/domain/goodHours';
+import { plus } from '../src/domain/familyDays';
+import { goodHours, pickWhy } from '../src/domain/goodHours';
 import { roadHour } from '../src/domain/eventSay';
 import { seasons } from '../src/domain/season';
 import { hoursFor } from '../src/services/hours';
@@ -65,4 +66,9 @@ it('屏上：没定的、定了的，时辰盘和选日子那张卡逐天说一�
 
 it('过节那句只说办事、拜年，不叫人出门挑几点', () => {
   for (const s of seasons(TODAY, true)) expect(`${s.hour}${s.usual ?? ''}`, s.name).not.toMatch(/出门|远门/);
+});
+it('一样是大吉的没列进「最好」，说清为什么（A旧44：五个大吉只推巳时）', () => {
+  const hs = todayZiliao('2027-01-04').hours;
+  expect(pickWhy(goodHours(hs), hs)).toBe('一样是「大吉」的，寅、卯、亥时不在白天，申、酉时见下面「出远门」，所以先挑这个');
+  for (let i = 0; i < 365; i++) { const h = todayZiliao(plus('2027-01-01', i)).hours, g = goodHours(h), w = pickWhy(g, h), miss = h.filter((x) => x.verdict === g.level && !g.good.includes(x) && !x.notes?.some((n) => n.startsWith('交节注意'))); expect(g.good.length ? miss.every((x) => w.includes(x.zhi)) : w === '').toBe(true); }
 });
