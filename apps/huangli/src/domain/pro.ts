@@ -1402,6 +1402,17 @@ export const softYearNote = (note: string, raw: string[]) => {
   const hit = [raw.some((x) => /年克山家/.test(x)) && '「年克山家」', raw.some((x) => /阴府/.test(x)) && '「阴府太岁」'].filter(Boolean).join('');
   return hit ? note.replace(/^「年克山家」「阴府太岁」各书说法不一/, `${hit}各书说法不一`) : note;
 };
+/** 候选卡头上的一句提醒：[要紧：1 能用的钟点、2 冲到当事人、3 和已定的几件打架、4 其余, 那句话, 红字]。 */
+export type HeadNote = [1 | 2 | 3 | 4, string, true?];
+/** 候选卡折着时露在外面的几句、收进「看理由和留意」的几句：按要紧只露两句；不宜、凶、不办、红字的一律露，不收。 */
+export function headNotes(xs: HeadNote[], fold: boolean): [HeadNote[], HeadNote[]] {
+  const all = [...xs].sort((a, b) => a[0] - b[0]);
+  if (!fold) return [all, []];
+  const must = ([, t, red]: HeadNote) => !!red || /不宜|不办|忌嫁娶|凶|没有能用|还没满月|还没到百日|能改期的另挑/.test(t);
+  let room = 2 - all.filter(must).length;
+  const out = all.filter((x) => must(x) || room-- > 0);
+  return [out, all.filter((x) => !out.includes(x))];
+}
 /**
  * 候选卡头上「这天冲某某」那一句（第四轮 G-18）。第七轮 x9：安葬按过世的人看，冲生肖的服务器已降一等（同选日子「△ 降一等」），
  * 说「已降一等」，不说「只作提醒，不降等」；「亡者」同全站叫「过世的人」。wangDown：这天冲过世的人且已降等（almanacShared chongWang），

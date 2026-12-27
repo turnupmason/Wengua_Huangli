@@ -123,7 +123,7 @@ describe('R13（u5）：俗忌日（赤狗日）在候选卡头露出来', () =>
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     expect(pro).toContain('const folk = fold ? heed0.filter((x) => /^民间习俗：|^这天是寅日[：（]/.test(x)) : [];'); // 第九轮 J5：寅日那句改成同卡头的说法（yinDay）
     expect(pro).toContain('const heed = heed0.filter((x) => !folk.includes(x));');
-    expect(pro).toMatch(/\{!top && folk\.filter\(.+\.map\(\(x\) => <small key=\{x\} className="c">\{tidy\(x\)\}<\/small>\)\}/); // 第三十三批：推荐那张上面已说过的不再列一遍
+    expect(pro).toMatch(/\.\.\.\(top \? \[\] : folk\.filter\(.+\.map\(\(x\): HeadNote => \[4, x\]\)\),/); // 第三十三批：推荐那张上面已说过的不再列一遍
   });
 });
 
@@ -185,7 +185,7 @@ describe('R5 补（w5）：宝宝日课定在满月以前，卡上说还没满�
     const pro = readFileSync(resolve('src/ui/ProView.tsx'), 'utf8');
     // fix16 C1-13：百日早于第 100 天同样提醒（同一个 babyEarly）
     expect(pro).toContain("return b && /^(满月|百日)/.test(b.label) && date < b.date ? `${b.label.startsWith('百日') ? '还没到百日' : '还没满月'}：${/是丁日/.test(b.label) ? `${md(b.date)}（满月是丁日，提前一天）` : b.label}以前不办");
-    expect(pro).toContain('{babyEarly(c, it.id, d.date, dateOf) && <small className="c">{tidy(babyEarly(c, it.id, d.date, dateOf))}</small>}');
+    expect(pro).toContain('babyEarly(c, it.id, d.date, dateOf) && [3, babyEarly(c, it.id, d.date, dateOf)],');
     expect(pro).toContain('...(babyEarly(c, it.id, d!, dateOf) ? [`${at}：${babyEarly(c, it.id, d!, dateOf)}，最好换一天`] : []),');
   });
 });
