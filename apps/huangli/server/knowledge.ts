@@ -11,7 +11,7 @@
 import type { Answer } from './almanac';
 import { memberOf, type AccountEnv } from './almanac';
 import { verifiedUser } from './auth';
-import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
+import { FIELDS, SEARCH_HINTS, SEARCH_NOTES, SEARCH_PAGE, dianjiAllowed, isTrialDoc, withoutBooks, type DianjiBook, type DianjiFeature, type DianjiIndex, type DianjiSearch } from '../src/domain/dianji';
 import { HIDDEN_DOC, cleanDoc, cleanText, cleanTitle, cnOrdinal, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import type { DreamSymbol } from '../src/domain/dream';
@@ -426,7 +426,8 @@ export async function handleKnowledgeRequest(
         return new Map<string, string>();
       });
       const opt = { offset: Number(req.params.get('o')) || 0, book: req.params.get('b') || undefined, field: req.params.get('f') || undefined, variants: await variants, free: !member };
-      return { status: 200, body: { q, ...(await search(read, b, q, opt)) } };
+      // no：这一版 App 不列的几部（flags.ts HIDDEN_BOOKS），一处也不数
+      return { status: 200, body: { q, ...(await search(read, { ...b, index: withoutBooks(b.index, (req.params.get('no') ?? '').split(',').filter(Boolean)) }, q, opt)) } };
     }
     if (what === 'dream') {
       dreams ??= pre ? pre.dreams() : dreamIndex(env.files, b.titles);

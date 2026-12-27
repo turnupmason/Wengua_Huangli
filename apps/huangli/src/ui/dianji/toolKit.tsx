@@ -207,9 +207,9 @@ export function Form({ title, showTitle, lead, note, write, children, onRun, sta
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          // D-0047：日期、时刻框里刚打了认不出的字（如 25:99，框下已说怎么写、框里回到原样）：这一下不出结果，回到那一格；不改再点一次才按没填算
-          const hint = e.currentTarget.querySelector('.zh-in-bad');
-          if (hint && hint !== toldBad.current) { toldBad.current = hint; const box = hint.previousElementSibling?.querySelector('input'); box?.focus({ preventScroll: true }); box?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return; }
+          // D-0047：日期、时刻框里刚打了认不出的字（如 25:99，框下已说怎么写、框里回到原样）：这一下不出结果，回到那一格；不改再点一次，时刻按没填算、已改回原来那天的照那天算。日期没认出、框里空着的，改好以前一直不出（090）
+          const hint = e.currentTarget.querySelector('.zh-in-bad:not(.is-back):not(.is-soft)') ?? e.currentTarget.querySelector('.zh-in-bad');
+          if (hint && (hint !== toldBad.current || !hint.matches('.is-back, .is-soft'))) { toldBad.current = hint; const box = hint.previousElementSibling?.querySelector('input'); box?.focus({ preventScroll: true }); box?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); return; }
           toldBad.current = hint;
           if (!used && !busy) { setOpen(false); onRun(); }
         }}

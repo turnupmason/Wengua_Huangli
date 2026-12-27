@@ -85,8 +85,9 @@ describe('真页面', () => {
   it('过年安排：节日名点得开，带一句原话；头一年有白事的，除夕初一不摆', async () => {
     at('2027-01-10');
     const p = (await see('#/guonian', { ls: HOME, tag: '40-12' })).el;
-    const hrefs = [...p.querySelectorAll('.guonian-day b a')].map((x) => x.getAttribute('href'));
-    expect(hrefs).toEqual(['腊八', '尾牙', '小年', '小年', '除夕', '春节', '人日', '正月初九', '元宵'].map(jieHash));
+    const hrefs = [...p.querySelectorAll('.nian-more a')].map((x) => x.getAttribute('href'));
+    expect(hrefs).toEqual(['腊八', '尾牙', '小年', '除夕', '春节', '人日', '正月初九', '元宵'].map(jieHash)); // 整页古书的在每一行点开以后（111：节日名有的能点有的不能，长得不一样
+    expect(p.querySelector('.guonian-day a')).toBeNull();
     expect([...p.querySelectorAll('.jie-yuan')].map(words)).toEqual(['腊八', '尾牙', '小年', '除夕', '春节', '人日', '正月初九', '元宵'].map((k) => expect.stringContaining(quoted(JIE[k][0]))));
   }, 120_000);
   it('首页：过节当天和前两天那句是书里的，点开到一屏页', async () => {

@@ -1085,7 +1085,7 @@ function search0(q0: string, now: Date): EventSearch {
   if (SHIFT.some((w) => q.includes(w))) return { hits, link: { href: '#/zhou', label: '看这一周怎么安排' }, none: `「${raw}」排的是人手，黄历不管；哪天适合办什么，看这一周。只有几天能办一件事的，先选那件事；会员能在月历上圈出那几天，替你排先后。` };
   if (DAILY.some((w) => q.includes(w))) return { hits, link: today, none: `「${raw}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` };
   if (OTHER_ARTS.some((w) => q.includes(w)) || /[羊牛子蟹女秤蝎手羯瓶鱼]座/.test(q)) return { hits, link: today, none: `「${raw}」不在黄历里，这里不算；想看今天的吉凶宜忌，看今日。` };
-  if (EX.test(q)) return { hits, link: { href: `#/dianji/search?q=${encodeURIComponent('想梦')}&f=minsu`, label: '梦到了的，看书里怎么说' }, none: `「${raw}」不用挑日子。要是梦到了：白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真。` };
+  if (EX.test(q)) return { hits, link: CALENDAR_ONLY ? today /* 首版不列梦书 */ : { href: `#/dianji/search?q=${encodeURIComponent('想梦')}&f=minsu`, label: '梦到了的，看书里怎么说' }, none: `「${raw}」不用挑日子。要是梦到了：白天惦着谁，夜里就梦见谁，书里叫「想梦」，好坏都不用当真。` };
   if (NO_MATCH.some((w) => w.includes(q) || q.includes(w))) return { hits: q === '投资' || FUND.some((w) => q.includes(w)) ? [{ id: 'qiyue', label: label('qiyue'), note: '签合同那天想挑，按「签约交易」看' }] : hits, link: today, ...(/票|股|基金|理财|币|投资|融资|众筹|投钱|注资/.test(q) ? {} : { more: [LUCK] }) /* 第十一轮 r28-6：花钱碰运气的事不推占问 */, none: `「${raw}」老黄历里没有写，不用专门挑日子。想图个顺，看今天的宜忌就行。` };
   if (/^[\x20-\x7e]+$/.test(raw)) return { hits, none: `没有找到「${raw}」。目前只能用中文搜，比如结婚搜「结婚」「婚礼」，搬家搜「搬家」。` };
   // 字面最接近的：和某个事项名或说法有连着两个字相同的，取最多的前三件（第十一轮 r09-2：原来不管连不连着，「换车牌」对到「考试面试」）

@@ -166,6 +166,7 @@ html[data-fs='3'] .guonian .home-rows a + small { margin: -6px 0 6px; } /* 字�
 .app .home-two > .home-acts > button:only-child, .app .home-two > .add-cal > * { grid-column: 1 / -1; }
 .app .home-two > .home-acts ~ .home-acts > button:only-child, .app .home-two > .home-acts ~ .home-acts ~ .add-cal > button { grid-column: auto; }
 @media (max-width: 359px) { html:is([data-fs='2'], [data-fs='3']) .home-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { html[data-fs='3'] .home-two { grid-template-columns: minmax(0, 1fr); } } /* 超大字：半行放不下「放进手机日历」 */
 /* 从首页、提醒点到这一块的，标题不压在顶栏底下（r39h-排3） */
 :is(.home-days, .next-sent) { scroll-margin-top: calc(var(--app-safe-top) + 84px); }
 .app .guonian > p > .dj-inline { white-space: normal; text-align: start; }

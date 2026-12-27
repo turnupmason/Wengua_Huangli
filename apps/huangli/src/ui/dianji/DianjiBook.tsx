@@ -419,14 +419,14 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       {/* 搜的是书名、书里的名目、认得的平常词的不摆这一行；有字没认出来的、先问过的，带着号码 */}
       {q && !hold && (asked || OLD_WORD.test(raw.trim()) || !(ask || plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud />}
       {!hold && !asked && <JieFound q={ask ? raw : q} />}
-      {!sos && ((hints.length > 0 && !none && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && MISS.test(q)) || named.length > 0 || (pick && !none) || abroad || gzq) && (
+      {!sos && ((hints.length > 0 && !none && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || (!hold && (MISS.test(q) || (CALENDAR_ONLY && dreamy && ready?.total === 0))) || named.length > 0 || (pick && !none) || abroad || gzq) && (
         <p className="dj-hint">
           {told.map((n) => <span key={n.say}>{tidyBook(n.say)}{n.go.length > 0 && <span className="dj-goes">{n.go.map((g) => <a key={g.href} href={g.href}>{g.label}<span className="go" aria-hidden="true"> ›</span></a>)}</span>}</span>)}
           {/* 第十轮 p26-N2：搜的是书名，先给这本书（书里不一定写着自己的名字） */}
           {named.length > 0 && <span>打开这本书：{named.map((b) => <a key={b.id} href={`#/dianji/book?b=${b.id}`}>{b.title}</a>)}</span>}
           {!CALENDAR_ONLY && /^(做?梦|昨晚梦|梦见|梦到)/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，不用当真；梦见它不是真要出事。')}</span>}
-          {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，看个意思就好，不用怕。')}</span>}
-          {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
+          {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && ready?.total === 0 && <span>{tidy('这里没有收讲梦的书。')}</span>}
+          {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}{!CALENDAR_ONLY && <a href={searchHref({ q: '想梦' })}>看书里怎么说</a>}</span>}
           {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {pick && !none && <span>{told.length === 0 && tidyBook(oldName ? `老书里把「${core}」写作「${oldName}」。` : EVENT_PLAIN[pick.id as EventId] ? `「${/\s/.test(raw.trim()) ? pick.label : core}」说的是${cutAfter(EVENT_PLAIN[pick.id as EventId], '。')[0].replace(/。$/, '')}。` : '')}{pick.id === 'banjia' && !/般移/.test(core) && tidyBook('书里的「般移」「移徙」也是搬家。')}{tidy(['要给', pick.label, '挑日子，到「选日子」看。'])}<br /><a href={`#/pick?e=${pick.id}`}>看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
           {gzq && <span>{!lib /* 上面那句已经写了是哪天 */ && tidy(['下一个', gzq, '日是', gzDay.slice(0, 4) === localDate().slice(0, 4) ? md(gzDay) : `${Number(gzDay.slice(0, 4))}年${md(gzDay)}`, '：'])}<a href={gzGo}>{lib ? `看下一个${gzq}日的黄历` : '看那天的黄历'}<span className="go" aria-hidden="true"> ›</span></a></span>}
@@ -451,16 +451,16 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
             <p className={(none || told.length > 0 || (pick && q.length > 4)) && !ready.total ? 'sr' : 'pro-intro'} id="dj-total" tabIndex={-1}>
               {/* 上面答过的，底下不再说「没有这个写法」：只留给读屏和焦点（第十轮盲测 D23 D26 D48 D58） */}
               {/* 整句走 tidyUser（只管折行和标点，不改用户搜的字）：打头的「「」顶到左边线，书名号折到行首也顶格 */}
-              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (ff === 'minsu' && (/梦/.test(q) || !ready.total) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : jie ? `没有照这几个字写的，讲${jie}的原话在上面那一条里` : told.length || oldName ? `${fb || ff || access === 'locked' ? '' : '在老书里'}没有这个写法` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
+              {tidyUser(`「${q}」${fb || ff ? `在${ready.books.find((b) => b.id === fb)?.title ?? (!CALENDAR_ONLY && ff === 'minsu' && (/梦/.test(q) || !ready.total) ? '梦书' : fieldOf(ff)?.label) ?? ''}${access === 'locked' ? '免费的篇目' : ''}里` : access === 'locked' ? '在免费的篇目里' : ''}${ready.total ? `共 ${ready.total} 处` : jie ? `没有照这几个字写的，讲${jie}的原话在上面那一条里` : told.length || oldName ? `${fb || ff || access === 'locked' ? '' : '在老书里'}没有这个写法` : '没找到' /* 走查 2026-12-20：不再「共 0 处」又「没找到」 */}${ready.total > ready.hits.length ? `，显示 ${o + 1}–${o + ready.hits.length}` : ''}。${terms.length > 1 ? `按${terms.length > 5 ? '前五个' : '这几个'}词查找，须同在原文一行${ready.total === 0 && !ready.suggest?.length ? '，可以分别搜每个词' : ''}。` : ''}`)}
               {pages > 1 && <span className="dj-note alm-nw">第 {Math.floor(o / SEARCH_PAGE) + 1} 页，共 {pages} 页</span>}
             </p>
             {/* 第五轮 J-06（w3）：搜「蛇」前几页全是协纪的螣蛇；梦书里也有时指过去 */}
             {/* 第三十批：上面「相关词」已经给过的不再说一遍；搜的是用事、干支的，不拿「只看梦书」「用解梦查」打头 */}
             {also.length > 0 && <div className="dj-dream-links">{also.map((w) => <a key={w} href={searchHref({ q: w })}>也可搜「{w}」</a>)}</div>}
-            {!fb && !ff && !pick && !gzq && !lib && !COMMON_TERMS.includes(q.trim()) && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
+            {!CALENDAR_ONLY && !fb && !ff && !pick && !gzq && !lib && !COMMON_TERMS.includes(q.trim()) && ready.books.some((b) => b.field === 'minsu') && ready.books.some((b) => b.field !== 'minsu') && (
               <div className="dj-dream-links">
                 <a href={searchHref({ q, f: 'minsu' })}>只看梦书（{fieldN('minsu')} 处）</a>
-                {!CALENDAR_ONLY && <a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>用解梦查「{q}」</a>}
+                <a href={`#/tuisuan/jiemeng?${heldQ(q)}`}>用解梦查「{q}」</a>
               </div>
             )}
             {none && (
@@ -483,7 +483,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
                 </div>
               </section>
             )}
-            {ready.total === 0 && !none && !told.length && !(pick && q.length > 4) && !oldName && (dreamy || !asked || !!ready.suggest?.length) && (
+            {ready.total === 0 && !none && !told.length && !(pick && q.length > 4) && !oldName && (dreamy ? !CALENDAR_ONLY : !asked || !!ready.suggest?.length) && (
               <div className="dj-hint">
                 {dreamy ? ( // 搜梦的不给嫁娶、安葬（r01f-7），给梦里常见的
                   <>

@@ -5,7 +5,7 @@
  */
 import { Fragment, useState, type ReactNode } from 'react';
 import { tidy, tidyUser, withGo } from '../../tidy';
-import { stays } from '../../../services/stays';
+import { onlyHere } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import type { Benming } from '../../../domain/benming';
 import { elderName, fanTaisui, gzOfYear, isLichunDay, jiaNames, LICHUN_NOTE, taisuiLight, toBeijing, useJia, wifeLead, yearGz, type Jia } from '../../../services/jia';
@@ -155,8 +155,8 @@ export default function BenmingTool() {
         runLabel="看本命"
         onRun={() => run(form)}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
-        sum={r && ran && [ran.birth ? bornSum(ran.birth, isLichunDay(ran.birth) ? ran.time : '') : `${ran.byear}年出生`, ran.sex, `看${ran.year}年`].filter(Boolean).join('，')}
-        note={`${stays('home', '生日')}。全部在本机算。`} /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
+        sum={r && ran && [ran.who && ran.who !== '你' && ran.who /* 大字写着「丈夫」，这一行也说是谁（084） */, ran.birth ? bornSum(ran.birth, isLichunDay(ran.birth) ? ran.time : '') : `${ran.byear}年出生`, ran.sex, `看${ran.year}年`].filter(Boolean).join('，')}
+        note={onlyHere()} /* 第十轮复测 p32-5：挪到按钮下面，按钮进首屏 */
       >
         {(people.length > 1 || (people.length === 1 && form.who !== people[0].name)) && (
           // 设计复审 g5-6：「看谁：」原是行内带冒号的细字，改成和别的字段一样标签在上、粗体（写法同神诞的「查什么」）
@@ -223,7 +223,6 @@ export default function BenmingTool() {
               />
               {altSay && <p className="dj-scope">{tidyUser(altSay)}</p>}
               <SaveBirth me={ran} />
-              <div className="dj-save no-print"><MonthlyCal z={res.gz[1]} who={who} born={ran} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天${ran.birth ? `，都照${who === '你' ? '这个' : `${who}的`}生日算` : ''}。`} /></div>
               <Todo
                 items={[
                   tidy(`${big}这类大事，避开上面列的日子；哪天好，去「选日子」挑。`),
@@ -232,6 +231,7 @@ export default function BenmingTool() {
                 ]}
               />
               <ShareBar tool="本命与流年" path="benming" big={ts === '值' ? `${r.year}年是${who === '你' ? '我' : who}的本命年` : `${r.year}年：${who === '你' ? '我' : who}${ts === '冲' ? '冲太岁' : light.length ? LIGHT_SAY : '不犯太岁'}`} lines={[...life.map(([k, v]) => `${k}：${v}`), `小心的日子：${soon.map(ymd).join('、')}`]} />
+              <div className="dj-save no-print"><MonthlyCal z={res.gz[1]} who={who} born={ran} says={`往后 12 个月，每月 1 号晚上说一声：哪天冲${who}，想办事挑哪天${ran.birth ? `，都照${who === '你' ? '这个' : `${who}的`}生日算` : ''}。`} /></div>
               <More title="要动土大修的：家里哪边先别动">
                 <p>{tidy(`${r.year}年${r.nianDe === '中' ? '房子正中这一处' : `家里${noDig}这一边`}别大修、别动土${r.nianDe === '中' ? '' : '；房子朝着这一边无妨'}。别的方位动工前，先到「修房动土」看这一年能不能动（这张图只看${who}的出生年）。`)}</p>
                 <Plan8 year={r.year} who={who} spot={(g) => (g === r.nianDe ? { tone: 'xiong', tag: '别动土' } : zhenGong.has(g) ? { tone: 'ji', tag: '吉星到' } : undefined)} />
@@ -281,9 +281,9 @@ export default function BenmingTool() {
                 </div>
               </More>
               <More title="这一年全部要小心的日子">
-                <p>{tidy(`这一年里（立春到下一年立春前），干支和${who}的生年相同或相冲的几种日子，每 60 天轮一次：`)}</p>
+                <p>{tidy(`这一年里（立春到下一年立春前），干支和${who}的生年相同或相冲的几种日子，每 60 天轮一次${r.jiri.some((j) => j.dates.some((d) => d < now.date)) ? '；过了的不列' : ''}：`)}</p>
                 {/* 第三十批：原来一条里日期、名目、说明挤成一段；改成小标题＋说明＋日期，和上面「太岁、值年星」同一种写法 */}
-                {r.jiri.map((j) => <Fragment key={j.kind}><h4>{tidy(`${j.gz}日（${j.kind.replace('（反）', '')}）`)}</h4><p>{tidy(JIRI_SAY(who)[j.kind])}</p><p>{tidy(((ds) => (ds.length ? `${ds.map(ymd).join('、')}。${ds.length < j.dates.length ? '过了的不列。' : ''}` : '这一年的都过了。'))(j.dates.filter((d) => d >= now.date)))}</p></Fragment>)}
+                {r.jiri.map((j) => <Fragment key={j.kind}><h4>{tidy(`${j.gz}日（${j.kind.replace('（反）', '')}）`)}</h4><p>{tidy(JIRI_SAY(who)[j.kind])}</p><p>{tidy(((ds) => (ds.length ? `${ds.map(ymd).join('、')}。` : '这一年的都过了。'))(j.dates.filter((d) => d >= now.date)))}</p></Fragment>)}
               </More>
             </>
           );

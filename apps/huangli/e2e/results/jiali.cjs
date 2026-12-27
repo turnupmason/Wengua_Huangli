@@ -50,7 +50,7 @@ module.exports = [
     if (dl) { const j = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8')); must(j.jia && j.items, '存下的文件里没有资料'); }
   } },
   { name: '结果-留一份-选了认不出的文件', hash: '#/cunfen', ls: SEED.FULL, run: async (page, { settle }) => {
-    await page.getByLabel('拿回来：选存过的文件').setInputFiles({ name: '别的.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') }); await settle(page);
+    await page.getByLabel('从文件找回：选存过的文件').setInputFiles({ name: '别的.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') }); await settle(page);
     must(/这个文件认不出来/.test(await text(page)), '坏文件没说认不出来'); must(/定好的日子 ?3 ?个/.test(await text(page)), '坏文件把原来的弄没了');
   } },
   { name: '结果-反馈-写了一句再复制', hash: '#/fankui', ls: SEED.ME, run: async (page, { settle }) => {
@@ -96,5 +96,8 @@ module.exports = [
     // 从顶上开；头一眼就有价钱、怎么试、一颗实底；登录要点了才来（大屏 2）
     const top = await page.getByRole('dialog').evaluate((d) => { const b = d.querySelector('.acct-body').getBoundingClientRect(), y = (q) => d.querySelector(q).getBoundingClientRect(); return { at: d.querySelector('.acct-body').scrollTop, ask: y('.acct-ask').top >= b.top, go: y('.acct-primary').bottom <= innerHeight, price: y('.acct-plan-price').top < y('.acct-bar').top, solid: d.querySelectorAll('.acct-primary').length, form: !!d.querySelector('input') }; });
     must(top.at === 0 && top.ask && top.go && top.price && top.solid === 1 && !top.form, `开通卡头一眼不对：${JSON.stringify(top)}`);
+    // 滚到底再拍：价钱、试用、条款、隐私、恢复购买（没登录的在「登录／恢复购买」）一样不缺（苹果审核看的就是这一屏）
+    const all = await page.getByRole('dialog').evaluate((d) => { const b = d.querySelector('.acct-body'); b.scrollTop = b.scrollHeight; return d.textContent.replace(/[\u2060\u200b]/g, ''); });
+    for (const w of ['5.99', '29.99', '免费试 7 天', '使用条款', '隐私政策', '登录']) must(all.replace(/\u00a0/g, ' ').includes(w), `开通卡里没有「${w}」`);
   } },
 ];

@@ -8,6 +8,7 @@ import './lunarCache';
 import { sanfu } from './dayMore';
 import { lunarToSolar, mdOf, plus, weekOf } from './familyDays';
 import { toJian } from './fanti';
+import { HIDDEN_BOOKS } from './flags';
 
 /** 书 → [台账编号, 书名, 原书那一篇（会员）]；没有第三项的，原文就写在免费的讲解篇里。 */
 /** 这几部书的成书年代，和书目（dianjiBooks.ts）一字不差，测试对着；书目整份太大，也有首版 App 不带的解梦几部，不为这一行全带上。 */
@@ -52,7 +53,7 @@ export type Quote = [shu: string, at: string, yuan: string, say: string];
 const DAN = '三元五腊圣诞日期', GE = '杂占篇·十二月节候丰稔歌', LIAN = '杂占篇·附钦天监对联', GUI = '杂占篇·前朝公规';
 
 /** 每一行头一句给首页、手机日历用，挑那天做什么、为什么最有画面的。 */
-export const JIE: Record<string, Quote[]> = {
+const ALL: Record<string, Quote[]> = {
   立春: [
     ['玉匣', GUI, '次日立春時，官吏公服行禮畢，各執彩杖鞭春牛，謂十二月建丑屬牛，寒將極，為其像以送之', '官员拿彩杖打泥牛：腊月属牛，天也冷到头了，打它是送走寒气。'],
     ['梦廿二', '卷二十二·诗词类', '三陽既至，庶草將萌，爰出土牛，以戒農事', '苏轼梦见有人请他写祭春牛的文章，他写：草要发芽了，抬出泥牛，提醒大家种地。'],
@@ -218,6 +219,7 @@ export const JIE: Record<string, Quote[]> = {
     ['遵生', '饮馔服食笺·糟姜方', '揀社日前可糟，不要見水', '糟姜要赶在社日以前做，姜别沾水。'],
   ],
 };
+export const JIE = HIDDEN_BOOKS.length ? Object.fromEntries(Object.entries(ALL).map(([k, v]) => [k, v.filter(([shu]) => !HIDDEN_BOOKS.includes(SHU[shu][0]))])) : ALL;
 
 /** 出处：《四民月令·正月》。 */
 export const srcOf = ([shu, at]: Quote) => `《${SHU[shu][1]}·${at}》`;

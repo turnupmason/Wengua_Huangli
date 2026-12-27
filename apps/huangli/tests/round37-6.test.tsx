@@ -567,7 +567,7 @@ describe('第四轮：太高的节、大表（D-0047 第 108 条）', () => {
     cleanup();
     const huge = ['甲', '乙', '丙'].map((x) => `## ${x}\n\n${Array.from({ length: 60 }, () => '字'.repeat(1100)).join('\n\n')}`).join('\n\n'); // 一节六万六千字
     const b2 = render(<Markdown src={huge} path="dianji/y.md" links={links} />).container.querySelector<HTMLButtonElement>('.dj-fold-all button')!;
-    expect(b2.textContent).toBe('再展开 1 节'); // 头一节里每三四屏折一次（第四轮补件 6），没全开，也算一节
+    expect(b2.textContent).toBe('展开 1 节'); // 头一节里每三四屏折一次（第四轮补件 6），没全开，也算一节
   });
   it('节里按哪一级折：下一级够五个、每个不太大就用它；太大的往下一级；都太大用头一个够五个的', () => {
     const at = (md: string) => { const b = parseMarkdown(md), f = foldSections(b)!, s = foldSub(b, f); return new Set(s.flatMap((x) => { const h = b[x]; return h?.t === 'h' ? [h.level] : []; })); };

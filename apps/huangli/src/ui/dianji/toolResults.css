@@ -54,6 +54,7 @@
 .dj-tt small { display: block; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .dj-more2 { border-top: 1px solid var(--rule); }
 .dj-more2:last-of-type { border-bottom: 1px solid var(--rule); }
+.app .dj-tool .dj-result > :is(section, .dj-table, .dj-plan9) + .dj-more2 { margin-top: 24px; } /* 表的末行和下面第一条「展开」不像同一张表（089） */
 .dj-tool .dj-result > .dj-more2 + .dj-more2 { margin-top: -12px; } /* 抵掉结果区 grid 的 12px 行距：原来每条底下多出 12px，字不在两条线正中 */
 .dj-more2 > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .dj-more2 > summary::-webkit-details-marker { display: none; }
@@ -63,19 +64,21 @@
 .dj-more2-body { padding: 0 0 16px; max-width: none; /* 桌面走查 1：和外层分节线同宽（推算页一栏 46rem） */ font: var(--fs-md)/1.8 var(--sn); color: var(--mo-2); }
 .dj-more2-body > :first-child { margin-top: 0; }
 .dj-more2-body p { margin: 8px 0 0; }
-.app .dj-more2-body > .pro-card + .pro-card { margin-top: 12px; } /* 一本书一张卡，和结果区别的卡隔一样宽 */
+.app .dj-more2-body > :is(p, .pro-card) + .pro-card { margin-top: 12px; } /* 一本书一张卡，和结果区别的卡隔一样宽 */
 .dj-more2-body h4 { margin: 14px 0 4px; font: 600 var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .dj-basis { margin: 14px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-3, var(--mo-2)); }
 
 /* ===== 推算表单：一列、框一样高、选了以后不跳（2026-12-16） ===== */
 .app .dj-tool .pro-form { grid-template-columns: minmax(0, 1fr); }
 .app .dj-tool .pro-form label { align-content: start; }
+.app .dj-tool:has(form .zh-in-bad:not(.is-back, .is-soft)) .dj-result { display: none; } /* 日期没认出来、框里空着：上次的结果先不露，免得当成这个日子的（090） */
 .app .zh-in-bad.zh-in-bad.is-back { color: var(--mo-2); } /* 框里已回到原来填的，是知会，不是报错 */
 /* 出了结果，填的收成一行（toolKit Form 的 sum）：表单只藏不拆 */
 .app .dj-tool .pro-card.is-shut { padding-block: 4px; }
 .pro-card.is-shut > :not(.dj-sum, .alm-state) { display: none; }
 .dj-sum span:not(.alm-nw, .alm-nw *) { text-wrap: balance; } /* 不拆的词除外：text-wrap 会把它的不折行一起冲掉（「过｜世」） */ /* 折成两行的，不剩「考试」两个字单独一行（06j-P2） */
 .dj-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
+html[data-fs='3'] .dj-sum { gap: 4px; } /* 超大字：「女 1999年9月12日 23:40生，」一行放得下（105） */
 .dj-sum > span { padding-block: 10px; } /* 折成两三行的，上下留白和一行的一样 */
 .app .dj-sum > button { flex: none; min-width: 44px; min-height: 44px; padding: 0 4px; text-align: end; }
 .dj-tool .pro-card > h2:focus { outline: none; }
@@ -106,6 +109,7 @@
 .app .dj-result .add-cal > button { border-color: var(--rule-2); background: var(--card); color: var(--mo); } /* 每页的主按钮只有表单上那一颗 */
 .app .dj-more2-body > p + :is(.dj-plan9, .dj-cards) { margin-top: 12px; }
 .app .dj-result > .alm-place-pick { margin: 0; }
+.app .dj-ask .alm-jia-eight button.is-now:not([aria-pressed='true']) { border-color: var(--mo); box-shadow: inset 0 0 0 1px var(--mo); } /* 上面正在看的那一边：粗框，和「本月」同一种标法 */
 .app .dj-ask .alm-jia-eight { max-width: none; } /* 和上下的正文、按钮右边齐 */
 .app .xl-asks { margin-top: 16px; } /* 「我的梦」「我的占问」是另一段，离上面的折叠和别的段一样远（表单和结果之间已有 14px） */
 .dj-plan9-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

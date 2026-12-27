@@ -2,6 +2,7 @@
  * 推算「安灶方位」：按年份、房子坐山、女主人生年，列《剋择讲义》《造命宗镜集》说的灶向、宅内各方吉凶、女主人食神与勿用日，另列厕所、仓库、牲畜栏方位。
  * 逻辑在 domain/anzao.ts；安灶的日子到「选日子 › 安灶」评定。
  */
+import { onlyHere } from '../../../services/stays';
 import { useState } from 'react';
 import { tidy } from '../../tidy';
 import { CompassGo } from '../../CompassGo';
@@ -99,7 +100,7 @@ export default function AnzaoTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         sum={res && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.nv && `女主人${ran.nv}年出生`, `${ran.year}年安灶`].filter(Boolean).join('，')}
-        /* 设计复审 g5-20：按钮下的注不是写给填表人的（挑日子结果里有链接），删去 */
+        note={onlyHere('朝向和出生年')}
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
@@ -152,7 +153,7 @@ export default function AnzaoTool() {
                 rows={[
                   ['灶口朝哪', <>{`朝${kou}，灶背靠${res.yang ? '东' : '北'}`}<small>{tidy(["这是", <span className="alm-nw">{res.year}年</span>, "的讲究，管到", <span className="alm-nw">{cnY(addDay(lichunDay(res.year + 1), -1))}；</span>, <span className="alm-nw">{cn(lichunDay(res.year + 1))}立春起</span>, "朝", res.yang ? '南' : '西'])}</small><CompassGo title="罗盘" aims={[{ mark: '灶', name: '灶口朝的一边', at: kou, where: `正${kou}`, done: '灶口朝这边' }]}>{`打开罗盘找正${kou}`}</CompassGo></>],
                   ['灶放哪边', <>{nw(sayGood ? goodG : goodOnly.map(dirOf))}</>],
-                  ['避开的方位', <>{nw(avoidG)}<small>{tidy(`${sayGood && extra.length ? `大多不宜，只有交界处${extra.map(dirOf).join('、')}一小段可以` : '大多不宜，有的地方宜忌不一'}；在下面点一下方位看`) /* r18-7 */}</small></>],
+                  ['避开的方位', <>{nw(avoidG)}<small>{tidy(`${sayGood && extra.length ? `大多不宜，只有 ${extra.length} 小段可以` : '大多不宜，有的地方宜忌不一'}；在下面点一下方位看`) /* r18-7 */}</small></>],
                   // 2026-12-16 小白通读：「乙卯日、酉日」说清是黄历上每天标的干支
                   ['避开的日子', <>{nw(cnDays(avoid, nowParts().date))}<small>{tidy(`从${from.slice(0, 4) === nowParts().date.slice(0, 4) ? cn(from) : cnY(from)}起两个月里的${z ? '，含冲女主人的日子' : '；填上女主人出生年，还能列出冲她的日子'}`)}</small></>],
                 ]}

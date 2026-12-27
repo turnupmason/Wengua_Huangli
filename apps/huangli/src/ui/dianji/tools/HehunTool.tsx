@@ -2,7 +2,7 @@
 import { PrintButton } from '../../PrintButton';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { endR, tidy, tidyUser, toldAs } from '../../tidy';
-import { keptParts } from '../../../services/stays';
+import { onlyHere } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import type { HehunResult, HehunTables } from '../../../domain/hehun';
 import { fetchDianjiData } from '../../../services/knowledge';
@@ -307,7 +307,7 @@ export default function HehunTool() {
   }, []);
   return (
     <div className="dj-tool">
-      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${bornSum(ran.md, ran.mt)}，女 ${bornSum(ran.fd, ran.ft)}，${STAGES.find(([v]) => v === stageOf(ran))![1]}`} note={keptParts().includes('home') ? '合婚只在这台设备上算。' : '生日只在这台设备上计算，不发给服务器。'} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
+      <div className="no-print"><Form title="双方生辰" onRun={() => void run()} busy={busy} stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)} sum={!!res && typeof res === 'object' && ran && `男 ${bornSum(ran.md, ran.mt)}，女 ${bornSum(ran.fd, ran.ft)}，${STAGES.find(([v]) => v === stageOf(ran))![1]}`} note={onlyHere()} /* 设计复审 g4-35：导流句「只知道一方生肖…」挪进说明卡「怎么用」；隐私句是第十轮 P-04「照实写发了什么」，原样保留 */>
         <p className="alm-place-pick sd-pick pro-wide" role="group" aria-label="两人现在">
           <span>{tidy('两人现在（刚认识的选「恋爱中」）') /* 超大字号「恋爱中」拆在两行：引号里的短词不拆，走 tidy（D-0047 第 40 条） */}</span>
           {STAGES.map(([v, t]) => <button key={v} type="button" disabled={jiaWed} aria-pressed={stage === v && (jiaWed || form.stage !== '' || !!ran /* 没选就算的照恋爱中说，亮出来 */)} onClick={() => { set({ stage: v }); if (ran && res) void run({ ...form, stage: v }); /* 结果出来后才说准备结婚的，点了就换，不用再按一次测算 */ }}>{t}</button>)}
@@ -469,6 +469,8 @@ export default function HehunTool() {
               say={`男方属${animal(res.male.year)}，女方属${animal(res.female.year)}。${n('中') === graded.length ? '几种老合婚法看下来都是平常' : `几种老合婚法里，${[n('吉') && `${n('吉')}\u00a0项相合`, n('中') && `${n('中')}\u00a0项平常`, n('凶') && `${n('凶')}\u00a0项要留意`].filter(Boolean).join('、')}`}。${good ? '' : '老书也说单凭哪一项都不能下结论。'}`}
               rows={rows}
             />
+            {/* 立春当天没填时刻这类会改结论，先说再叫人存（108） */}
+            {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
             {love ? <SaveTa call="对象" pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} /> : <SaveBirth pair={[{ birth: ran.md, time: ran.mt, tz: ran.mz }, { birth: ran.fd, time: ran.ft, tz: ran.fz }]} couple={married ? '已婚' : '准备结婚'} />}
             {/* 第十轮 p24-4：生肖相冲相害是长辈最常问的，结论下面就回答，不藏在折叠里 */}
             {item('属相合婚') && /相冲|相害|相刑/.test(item('属相合婚')!.short) && (
@@ -477,7 +479,6 @@ export default function HehunTool() {
                 <p>{tidy(`${item('属相合婚')!.short.replace(/，但按书中补充不算忌/, '')}。这一条只看出生年，和你们同年生的人都算进去了，是合婚里最粗的一层；老书说要看两人整个八字，不能单凭生肖说不合。${/不算忌/.test(item('属相合婚')!.short) ? '《八字合婚》还说，像你们这样男方生肖的五行克女方的，冲害不算忌。' : ''}`)}</p>
               </section>
             )}
-            {notes.map((x) => <p key={x} className="dj-scope">{tidy(x)}</p>)}
             <Todo
               items={[
                 // 第十轮余项 9：有「要留意」的，先说怎么办（老书自己说单凭一项不能下结论）

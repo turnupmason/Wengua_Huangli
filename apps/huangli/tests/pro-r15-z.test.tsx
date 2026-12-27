@@ -99,11 +99,11 @@ describe('列表、馆号、提醒（N39-6、7、9，N40-3）', () => {
     expect(b.container.querySelector('.pro-list')!.textContent).toContain('客人7');
     expect(b.container.querySelector('.pro-list')!.textContent).not.toContain('客人6');
   });
-  it('空列表给「拿回来（导入）」；电脑 Safari 说会清掉，Chrome 不说', () => {
+  it('空列表给「从文件找回来」；电脑 Safari 说会清掉，Chrome 不说', () => {
     const ua = vi.spyOn(navigator, 'userAgent', 'get');
     ua.mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15');
     const a = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);
-    expect(a.container.textContent).toContain('拿回来（导入）');
+    expect(a.container.textContent).toContain('从文件找回来');
     a.unmount();
     saveCommissions([order(1)]);
     const b = render(<ProView query="" entitlement="free" onRetryEntitlement={() => {}} />);

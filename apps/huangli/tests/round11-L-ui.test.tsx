@@ -171,7 +171,7 @@ describe('iPhone 的 Safari 只说一次', () => {
   });
   it('刚从主屏幕图标打开、里面空的：说怎么拿回来', () => {
     ua(IPHONE); localStorage.clear(); Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
-    try { render(<KeepTip />); expect(document.querySelector('.keep-tip a')!.textContent).toBe('拿回来'); } finally { delete (navigator as { standalone?: boolean }).standalone; }
+    try { render(<KeepTip />); expect(document.querySelector('.keep-tip a')!.textContent).toBe('找回来'); } finally { delete (navigator as { standalone?: boolean }).standalone; }
   });
   it('常驻的一行：Safari 上说会清掉，别处说存一份', () => {
     render(<KeepLine />); expect(main()).toMatch(/存一份资料/); cleanup();
@@ -192,7 +192,7 @@ it('iPhone 的 Safari：「怎么加」那一页的网址带着资料，改了�
   expect(main()).toMatch(/就在这一页，点.*分享按钮/);
 });
 it('「我的」空着：iPhone 的 Safari 里问一句是不是以前存过；别处不问（L01-K）', () => {
-  localStorage.clear(); location.hash = '#/wode'; const say = /以前存过的，在这里拿回来/;
+  localStorage.clear(); location.hash = '#/wode'; const say = /以前存过的，在这里找回来/;
   const v = render(<MineView user={null} state="free" />); expect(v.container.textContent).not.toMatch(say); v.unmount();
   ua(IPHONE); expect(render(<MineView user={null} state="free" />).container.textContent).toMatch(say);
 });

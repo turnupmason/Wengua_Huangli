@@ -2,6 +2,7 @@
  * 推算「宿曜本命宿」：按农历生日推《宿曜经》本命宿；结论先说这一天对本人宜做、不宜做什么，填了对方再说一句两人合不合；
  * 三九秘宿表、经书两卷原话、推法收起。逻辑在 domain/suyao.ts。
  */
+import { onlyHere } from '../../../services/stays';
 import { useEffect, useState, type ReactNode } from 'react';
 import { sqMarks, sqPad, sqPiece, tidy, tuck } from '../../tidy';
 import { ZhDate } from '../../JiaParts';
@@ -178,6 +179,7 @@ export default function SuyaoTool() {
         sum={res && ran && `${cnDate(ran.a)}生${ran.b ? `，对方${cnDate(ran.b)}生` : ''}，看${cnDate(ran.day).slice(ran.day.slice(0, 4) === now.date.slice(0, 4) ? 5 : 0)}`}
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        note={onlyHere()}
       >
         {fam.length > 1 ? <div className="alm-place-pick sd-pick pro-wide bm-who" role="group" aria-labelledby="sy-who">{/* 和本命、文昌「看谁」一样放在生日上面 */}
           <span id="sy-who">看谁</span>

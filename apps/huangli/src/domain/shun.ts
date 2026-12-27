@@ -90,7 +90,7 @@ export function shunSays(all: Shuns, zhi = ''): string[] {
   const lack = SIDE - Math.min(s?.on.length ?? 0, s?.off.length ?? 0);
   const bad = xs.filter(saidNo);
   const sum = `记了 ${n} 天：${tally(xs)}。`;
-  if (!s) out.push(sum, n >= HALF ? '这些天黄历没说哪天特别好，看不出说得准不准。' : '这几天黄历没说哪天特别好。'); // 头条先用自己记的数说话（026-1：记满 45 天，头一句是「看不出准不准」）
+  if (!s) out.push(sum, n >= HALF ? bad.length ? '这些天里没有黄历特别说好的，先看它叫人留心的那几天。' : '这些天黄历没说哪天特别好，看不出说得准不准。' : '这几天黄历没说哪天特别好。'); // 头条先用自己记的数说话（026-1：记满 45 天，头一句是「看不出准不准」）
   else if (n < HALF) out.push(dayByDay(s));
   else out.push(`${n < ENOUGH && s.on.length > 1 && s.off.length > 1 ? ((d) => (d >= 0.3 ? '目前看，对得上一些：' : d > -0.3 ? '目前还看不出差别：' : '目前看，和说的不太一样：'))(gap(s)) : '' /* 先给一句话（L02f-2） */}${full(s.name)} ${s.on.length} 天，${got(s.on)}${s.off.length ? `；别的日子 ${s.off.length} 天，${got(s.off)}` : ''}。`);
   if (n >= ENOUGH && s) {

@@ -13,7 +13,7 @@ import { BirthInput } from '../../BirthInput';
 import { Answer, More, Tag, Todo } from '../answer';
 import { Say } from '../../Say';
 import { Bits, tidy, toldAs } from '../../tidy';
-import { keptParts, stays } from '../../../services/stays';
+import { onlyHere, stays } from '../../../services/stays';
 import { cnDate, bornSum, SetPick, inRange, qmTables } from '../toolBase';
 import './Qiming.css';
 import { DateBox } from '../../DateBox';
@@ -500,6 +500,14 @@ export default function QimingTool() {
           ...(mineFav ? [tidy('和家人一起把两三个名字念一念、写一写，再比较。')] : []),
           ...kidTodo,
         ]} />
+        {mineFav && (
+          <div className="dj-share no-print">
+            <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
+            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}`, qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
+            <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
+            {shared && <span role={toldAs(shared)}>{shared}</span>}
+          </div>
+        )}
         <section>
           {/* 窄屏超大字会折行：只在顿号后面折，不把「笔画」拆成两行 */}
           <h3 className="dj-h">{['每个字的读音、', '笔画、', '五行和字义'].map((x) => <span key={x} className="alm-nw">{x}</span>)}</h3>
@@ -526,7 +534,7 @@ export default function QimingTool() {
                       ) : fanOf(c, e)}
                     </span>
                   )}
-                  {e ? <span>{strokes[i]} 画</span> : <span>{tidy('字库里没有这个字的笔画')}</span>}
+                  {e ? <span>{strokes[i]} 画</span> : <span>{tidy('笔画查不到')}</span> /* 上面「读音」那行说过字库没有 */}
                   {e && wx && <span>五行属{wx}</span>}
                   {i >= fu && yi && <span className="qm-yi"><Bits>{yi}</Bits></span> /* 设计复审 g4：查不到字义不再印「字义请查字典」占位 */}
                 </li>
@@ -548,14 +556,6 @@ export default function QimingTool() {
           {/* D-0047：笔画第一次出现的地方说一句，免得和手写的笔画对不上以为算错 */}
           <p className="dj-lead">{tidy(KX_SAY)}</p>
         </section>
-        {mineFav && (
-          <div className="dj-share no-print">
-            <button type="button" aria-pressed={isFav(mineFav.name)} onClick={() => toggleFav(mineFav.name, () => mineFav, rf.gender as '男' | '女' | '')}>{isFav(mineFav.name) ? '已收藏' : '收藏'}</button>
-            <button type="button" onClick={() => shareCard({ tool: '起名', big: mineFav.name, sub: mineFav.mark, lines: [...mineFav.zis.filter((z) => z.yi).map((z) => `${z.z}：${z.yi}`), `总的看：${head.split('：')[1]}`] /* 发给家里人先看字义；怎么算的在页面上和复制的字里 */, file: `起名-${mineFav.name}`, qr: { url: friendUrl(), caption: '扫码也试一个' } })}>分享图片</button>
-            <button type="button" onClick={async () => setShared(await copyWords([`起名：${mineFav.name}（${mineFav.mark}）`, verdict, `人格 ${mineFav.ren}、地格 ${mineFav.di}、总格 ${mineFav.zong}，三才${mineFav.sancai}`, `（${CARD_NOTE}）` /* 和分享图底同一句 */, friendUrl()].join('\n')))}>复制文字</button>
-            {shared && <span role={toldAs(shared)}>{shared}</span>}
-          </div>
-        )}
       </>
     );
     const suggest = !hasMing && (
@@ -742,7 +742,7 @@ export default function QimingTool() {
         busyLabel={ready ? undefined : '正在取字…'}
         stale={stale}
         sum={ran && data !== 'net' && (ran.form.ming ? `看「${ran.form.xing}${ran.form.ming}」` : [`${ran.form.xing}姓`, { 男: '男孩', 女: '女孩', 都: '不分男女', ...TWIN_SAY }[ran.form.gender], ran.form.len === '1' && '单名', ran.form.want && `想要「${ran.form.want}」`, ran.form.date && (ran.form.date > nowParts().date ? `预产期${cnDate(ran.form.date)}` : bornSum(ran.form.date, ran.form.time))].filter(Boolean).join('，'))}
-        note={keptParts().includes('home') ? '只在这台设备上计算。收藏的名字，你的账号里也有一份。' : '只在这台设备上计算，姓名和生日都不上传。'}
+        note={onlyHere('姓名和生日', '收藏的名字')}
       >
         <Bad at={at('xing')}><Say max={6} value={form.xing} onValue={(xing) => set({ xing })}>{(box, help) => <><label>姓<input {...box} placeholder="如：张、欧阳" /></label>{help}</>}</Say></Bad>
         <Bad at={at('ming')}><Say max={6} value={form.ming} onValue={(ming) => set({ ming })}>{(box, help) => <><label>名（选填）<Hint>想要起名的，这里空着；想看现成的名字，填上。</Hint><input {...box} placeholder="如：浩然" /></label>{help}</>}</Say></Bad>

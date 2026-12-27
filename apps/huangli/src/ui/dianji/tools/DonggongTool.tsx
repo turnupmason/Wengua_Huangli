@@ -186,7 +186,7 @@ export default function DonggongTool() {
         busy={busy}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         sum={a && ran && [`大门朝${menXiang(ran.shan).dir}`, ran.jian && `门往${jianDir(ran.jian)}偏一点`, ran.birth && `当家人${ran.birth.slice(0, 4)}年出生`, `从${ran.year}年看起`].filter(Boolean).join('，')}
-        /* 设计复审 g5-20：隐私一句挪到生日框下，和别的推算同一说法 */
+        note={`${stays('home', '生日')}；推算时只把出生年的干支、朝向和年份发给服务器。`}
       >
         {places.length > 1 /* 设计复审 g5：只有一处时表单已按它填好，不再显示只有一颗的「哪一处」 */ && (
           <p className="alm-place-pick pro-wide">
@@ -202,7 +202,7 @@ export default function DonggongTool() {
             {jians.map((j) => <option key={j} value={j}>{jianSay(menXiang(form.shan).dir, jianDir(j))}（坐{form.shan}兼{j[1]}）</option>)}
           </select>
         </label>}
-        <Bad at={at('birth')}><BirthInput label="当家人的生日（选填）" note={`${stays('home', '生日')}；查询时只发出生年的干支，和朝向、年份。`} value={form.birth} onChange={(v) => set({ birth: v })} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></Bad>
+        <Bad at={at('birth')}><BirthInput label="当家人的生日（选填）" value={form.birth} onChange={(v) => set({ birth: v })} extra={gz ? `，属${ANIMALS[ZHI.indexOf(gz[1])]}` : ''} /></Bad>
         <Bad at={at('year')}><label>从哪一年看起<input inputMode="numeric" maxLength={4} value={form.year} onChange={(e) => set({ year: e.target.value.replace(/\D/g, '') })} /></label></Bad>
       </Form>
       <Live say={a ? '三年逐月已列出' : ''} />
