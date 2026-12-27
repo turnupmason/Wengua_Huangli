@@ -279,7 +279,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
   const has = !!found?.hits.length && !none; // 认得出是哪件事
   const heavy = searching && !crisis && things !== q && isUnsure(q);
-  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q)));
+  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q)) || (!!dictionary && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
   const asking = crisis || lost;
   useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 

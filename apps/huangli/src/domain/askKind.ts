@@ -157,6 +157,10 @@ const said = (q: string): HelpKind | null => { const t = mandarin(q).replace(IDI
 /** 有几分像、又不到出卡那么重的：小六壬先问是哪类事，不直接配吉凶。 */
 export const leaning = (q: string): boolean => !commonAsk(q) && heavy(q) > (uneasy(q) ? 0 : 1.5);
 /** 词义没说到、口气却像在求助的（D-0047 第 267 条起）：照答，号码摆到最上头；认不得的平常字不算。 */
+/** 口气不敢说平常（小六壬用）：整句认得、常问的不看它。 */
+export const tense = (q: string): boolean => uneasy(q) || heavy(q) > -1;
+/** 口气很重：选日子认得出是哪件事也不推日子。 */
+export const gloomy = (q: string): boolean => uneasy(q) && heavy(q) > 1.2;
 export const uneasy = (q0: string, q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => /不接回来|再也不(?:回|用|见)|以后[^，。]{0,3}(?:用不着|照顾不到|不用找)/.test(toJian(q)) || (/不值当|拖垮|冤枉钱|没钱[治看抽]/.test(q) && !!helpKind(q)) || (!commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q)));
 /** 只有梦里才有的样子：没写「梦」字也当梦。说到昨天、现在、真的，不算。 */
 const UNREAL = /^(?!.*(?:昨|今天|现在|刚|真的|其实|正在|想|老公|老婆|他|她)).*(?:跑不[动快]|[惊吓]醒|就醒|(?:去世|过世|死去)的|变成|鬼|棺材|僵尸|丧尸|龙|飞(?!机)|(?:啥|什么)意思|追悼会|喊不出)/;
@@ -165,7 +169,7 @@ const UNREAL = /^(?!.*(?:昨|今天|现在|刚|真的|其实|正在|想|老公|�
 const ASKING = /要不要|能不能|能信|哪天|会不会|会没事|[吗？?]$|合不合|是真的|是不是|还是|才不|才能|才来得及|什么时候|行不行|今晚|昨晚|明天/;
 /** 一看就是梦里才有的。 */
 const FANCY = /托起来|[拉捞]上来|在云上|飘下来|长出|翅膀|(?:去世|过世|死去)[^，。]{0,3}的|走了[^，。]{0,3}年|鲸鱼|唱歌|旁边看|棺材|没有脸|冲我笑|有死的|满手是血|坐船回来|怎么也追不上|全[家村]人?坐|年轻的时候|像石子|把他拉/;
-export const nearDream = (q: string): boolean => !(!isDream(q) && FANCY.test(toJian(q)) && !ASKING.test(toJian(q))) && ((!isDream(q) && ASKING.test(toJian(q)) && !commonAsk(q) && !/周公|[解圆]梦/.test(toJian(q))) || (!isDream(q) && !SCENE.test(toJian(q)) && !UNREAL.test(toJian(q)) && !commonAsk(q) && (uneasy(q) || heavy(q) > 0.5)) || (isDream(q) ? wakeKind(q) === 'ask' : !!helpKind(q) || unsureAway(q) || maybeMeet(q) || happening(q) || (!commonAsk(q) && !cool(q) && helpScore(q) >= 0.8 && lifeScore(q) >= 0)) && (isDream(q) || isUnsure(q) || !UNREAL.test(toJian(q))));
+export const nearDream = (q: string): boolean => !(!isDream(q) && FANCY.test(toJian(q)) && !ASKING.test(toJian(q))) && ((!isDream(q) && ASKING.test(toJian(q)) && !commonAsk(q) && !/周公|[解圆]梦/.test(toJian(q))) || (!isDream(q) && !SCENE.test(toJian(q)) && !UNREAL.test(toJian(q)) && !commonAsk(q) && (uneasy(q) || heavy(q) > 0.5)) || (isDream(q) ? wakeKind(q) === 'ask' || (!wakeKind(q) && !/没(?:受伤|事|死)|醒/.test(toJian(q)) && !!surely(q.replace(/^[^，,。\s]*(?:[，,。\s]+|$)/, ''))) /* 「梦见一条蛇，我女儿两天没回家了」：后半句单看像真事 */ : !!helpKind(q) || unsureAway(q) || maybeMeet(q) || happening(q) || (!commonAsk(q) && !cool(q) && helpScore(q) >= 0.8 && lifeScore(q) >= 0)) && (isDream(q) || isUnsure(q) || !UNREAL.test(toJian(q))));
 /** 近况和梦连着写、没点标点的：「怀孕五个月梦见大蟒蛇」「刚分手又梦见他」。 */
 const PLIGHT = '怀孕|懷孕|怀[着了]|孕|分手|离婚|離婚|吵架|冷战|加班|压力|住院|手术|生病|考试|面试|高考|工作|失业|被裁|辞职|搬家|熬夜|备孕|订婚|结婚|带娃|坐月子';
 const NOW = new RegExp(`((?:${PLIGHT})[^，。？！\\s梦夢]{0,8}?)(?=(?:总是?|老是?|又|还|就|昨[晚天]|昨夜|今早|经常|一直|天天|晚上)*(?:梦|夢)[见見到])`, 'g');

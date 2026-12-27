@@ -281,7 +281,7 @@ export function DreamTool() {
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
   const dark0 = ran && !english && !quiet ? darkDream(ran) : null, dark = dark0 === 'life' && gone ? null /* 过世的亲人叫跟着走，另有一段说法 */ : dark0;
   /** 像险情的，电话在标题上面。 */
-  const phoneUp = !!ran && !quiet && !risky && (!!dark || halfAwake(ran) || (!found && !saysDream(ran) && uneasy(ran)));
+  const phoneUp = !!ran && !quiet && asked !== ran && !near && look !== 'friend' && (!!dark || risky || halfAwake(ran) || !known);
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
@@ -421,7 +421,7 @@ export function DreamTool() {
         {look === 'friend' && ready && found && <p className="alm-state" role="note">{/* 放在结果框里：自动滚到结果时这句在最上面，不被顶栏盖住（r38h-3） */ tidy('原话写得更细，这里只按这几个字看，说法会差一点。想解自己的梦，点上面的「改」。')}</p>}
         {!english && <Fetching what="解梦资料" busy={loading} net={failed} retry={() => setLoadVersion((v) => v + 1)} />}
         {sos && <><CrisisHelp kind={sos} onGo={sos === 'life' && aboutWork(ran!) && (() => setWork(ran!))} />{sos !== 'life' && <p><button type="button" className="dj-inline" onClick={asDream}>{withGo('说的是梦里的事，接着解')}</button></p>}{saysDream(ran!) && keepBtn}<Spend free input={ran} /></>}
-        {frame && <><Spend free input={ran} /><div className="go-rows"><p>{tidy('这里只解梦。')}</p>{work !== ran && <button type="button" onClick={asDream}>是梦里的，接着解<span className="go" aria-hidden="true"> ›</span></button>}{elsewhere}</div></>}
+        {frame && <>{uneasy(ran!) && <PhoneLine lead={REAL} only={/./} />}<Spend free input={ran} /><div className="go-rows"><p>{tidy('这里只解梦。')}</p>{work !== ran && <button type="button" onClick={asDream}>是梦里的，接着解<span className="go" aria-hidden="true"> ›</span></button>}{elsewhere}</div></>}
         {near && <PhoneLine lead={REAL} only={/./} /> /* 不等取书 */}
         {english && !sos && !frame && soft !== ran && <p className="alm-state is-error" role="alert">{tidy("目前只支持中文。请用中文写下梦里的人、物和地方，比如「梦见一条蛇」。")}</p>}
         {/* 两本书都没对上的不算用过（第五轮 D-11） */}
@@ -434,10 +434,10 @@ export function DreamTool() {
         {ready && (
           <>
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
-            {phoneUp && <PhoneLine /> /* 像险情的，电话在标题上面；平常的只有卡片底下那行小字 */}
+            {phoneUp && <PhoneLine only={risky ? /./ : undefined} /> /* 拿不准的，电话在标题上面；每样都认得的只有卡片底下那行小字 */}
             <Answer tone={old.tone === '吉' && !gone && !oldWait && !dark && !near ? 'ji' : undefined} head={dark ? '这样的梦不好受，先缓一缓' : near && LUCKY.test(head) ? '这个梦：多和心里的事有关' : head} say={dark ? '梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。' : near ? cutAfter(say, '。').filter((x) => !LUCKY.test(x)).join('') : say} rows={!found || quiet || dark || near ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [...(old.good ? [['算好还是不好', old.good] as [string, string]] : []), ...(/^老书里没有正好说到/.test(old.say) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
             {near && !quiet && !dark && found && <Other onClick={asDream}>只是梦，看老书怎么说</Other>}
-            {!quiet && !near && asked !== ran && look !== 'friend' && (risky || !known) && <div style={{ margin: '-16px 0' }}><HelpLine loud={!phoneUp /* 上面已经有一行的不重复 */} /></div>}
+            {!quiet && !near && asked !== ran && look !== 'friend' && !phoneUp && <div style={{ margin: '-16px 0' }}><HelpLine /></div> /* 自己打的字，这一屏一定有一行（D-0047） */}
             {!found && !quiet && !dark && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="点一个最像的，先看它"><span>{tidy('点一个最像的，先看它')}</span>{(NEAR.find(([re]) => re.test(ran!)) ?? NEAR[NEAR.length - 1])[1].map((w) => <button key={w} type="button" onClick={() => { setText(`梦见${w}`); setPick(''); setShared(''); show(`梦见${w}`, null); }}>{w}</button>)}</div>}
             {quiet && <CrisisHelp />}
             {dark && <Todo items={[dark === 'harm' ? '要是白天也有这样的事，找一个信得过的人说，或者报警。' : '醒来心里还难受，找一个信得过的人说说，也可以打心理热线。', '常做这样的梦、睡不好，去问问医生。']} />}
