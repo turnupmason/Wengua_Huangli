@@ -1,6 +1,7 @@
 /**
  * 推算「文昌位与考试」：学生生日（可从「我家」孩子带入）、考试日子（可空）→ 各书文昌方位、文昌日时、科名山、土曲星、官国星。逻辑在 domain/wenchang.ts。
  */
+import { onlyHere } from '../../../services/stays';
 import { useRef, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { retryAll, useNetOnce } from '../../shell';
@@ -63,6 +64,7 @@ export async function examDay(days: string[]): Promise<string | undefined> {
 type F = { who: string; birth: string; time: string; exam: string };
 const dirOf = (s: string) => ((d) => (d.length === 1 ? `正${d}` : d))(menXiang(SHAN_RING[(SHAN_RING.indexOf(s) + 12) % 24]).dir); // 推算 C8：单字方向写「正南」，和其他几项一致
 const zhiSay = (zs: string) => [...zs].map((z) => `${z}位（${dirOf(z)}）`).join('、');
+const wk = (d: string) => `（周${'日一二三四五六'[new Date(`${d}T00:00:00Z`).getUTCDay()]}）`; // 孩子周几有课，家长先看这个
 const md = (d: string, year: string) => `${d.startsWith(year) ? '' : d.slice(0, 4) + '年'}${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
 
 export default function WenchangTool() {
@@ -148,7 +150,7 @@ export default function WenchangTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         sum={ran ? `${ran.who ? `${ran.who}，` : ''}${ran.birth > now.date ? `预产期${cnDate(ran.birth)}` : `${cnDate(ran.birth)}生`}${ran.exam ? `，${md(ran.exam, now.date.slice(0, 4)) /* 今年的不写年份，一行放得下（06j-P2） */}考试` : ''}` : undefined}
-        note={`${desk ? '书桌放哪边按用的人' : '文昌位按学生'}出生那年定，立春前出生的算上一年。`}
+        note={`${desk ? '书桌放哪边按用的人' : '文昌位按学生'}出生那年定，立春前出生的算上一年。${onlyHere()}`}
       >
         {pickWho && (
           // 第三十批：原是行内带冒号的细字；改成和本命「看谁」一样标签在上
@@ -177,18 +179,18 @@ export default function WenchangTool() {
           const night = '亥子丑寅'.includes(m.zhi);
           // 第八轮 P8（k16-B3 z1-T4）：不是从「我家」点的孩子、生日在 18 年前的，是考生自己，不叫「孩子」
           const adult = !kids.some((k) => k.name === ran.who && k.birth === ran.birth) && ran.birth <= `${Number(now.date.slice(0, 4)) - 18}${now.date.slice(4)}`;
-          const kidWord = adult ? '考生' : '孩子';
+          const kidWord = adult ? '学生' : '孩子' /* 和表单「学生生日」同一个叫法 */;
           const baby = small(ran.birth) && !ran.exam;
-          const examSay = exam ? `${md(exam.date, year)}${examOk ? '正是文昌日' : examAlso ? '也算文昌日' : '不是文昌日'}` : '';
+          const examSay = exam ? `${md(exam.date, year)}${wk(exam.date)}${examOk ? '正是文昌日' : examAlso ? '也算文昌日' : '不是文昌日'}` : '';
           const dir = dirOf(m.zhi), put: ReactNode[] = [`${baby ? '以后上学了，' : ''}站在家里或${adult ? '自己' : '孩子'}房间正中，`, <CompassGo key="c" or="用手机指南针" title="罗盘" aims={[{ mark: '昌', name: '文昌位', at: m.zhi, where: dir, done: '书桌放这一边' }]}>打开罗盘</CompassGo>, `找到${dir}，书桌放在那一边。`];
           // 入学拜师和考试面试各有各的宜忌，分两行写
           const study = days.filter((d) => d.use !== '考试面试').map((d) => d.date), test = [...days.filter((d) => d.use !== '入学拜师').map((d) => d.date), ...(good?.exam ? [good.exam] : [])];
-          const list = (xs: string[]) => xs.map((x, i) => md(x, (xs[i - 1] ?? year).slice(0, 4))).join('、'), dates = (xs: string[]) => tidy(list(xs)); // 跨年的只头一个带年份
+          const list = (xs: string[]) => xs.map((x, i) => md(x, (xs[i - 1] ?? year).slice(0, 4)) + wk(x)).join('、'), dates = (xs: string[]) => tidy(list(xs)); // 跨年的只头一个带年份
           const NEAR = '再近的文昌日，不是休息日，就是黄历说不宜考试、面试。';
           const pick: [string, ReactNode][] = [
             ...(baby || exam /* 几天后就考的，不推大半年后的文昌日（r06-32-6） */ ? [] : good && days.length ? [
               ['拜师、开课的日子', <>{study.length ? dates(study) : '往后三个月没有合适的'}<small>{tidy('文昌日 12 天一次，黄历说不宜的已经去掉')}</small></>],
-              ['约考试、面试', good.soon ? <>{md(good.soon, year)}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近合适的是${list(test)}。${NEAR}` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy(NEAR)}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不宜' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">到「选日子」挑</a></>],
+              ['约考试、面试', good.soon ? <>{tidy(md(good.soon, year) + wk(good.soon))}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近合适的是${list(test)}。${NEAR}` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy(NEAR)}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不宜' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">到「选日子」挑</a></>],
             ] as [string, ReactNode][] : [['拜师、开课的日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => { look(m.zhi); retryAll(); }}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{chong ? '不用挑文昌日' : '这三个月没有合适的'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，哪个月都一样；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></>] as [string, ReactNode]]),
             // 第十轮 z7-N3：夜里的时辰用不上，不占一行（收在「各部古书怎么说」）；那几天时辰盘上凶的也不列
             ...(good?.hour && !night ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),
@@ -199,7 +201,7 @@ export default function WenchangTool() {
               <Answer
                 tone="ji"
                 head={desk ? `${ran.who && ran.who !== '你' ? `${ran.who}的` : ''}书桌放${dir}那一边` : `${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`}
-                say={[...(desk ? put : []), `老书说文昌星管读书、考试，方位按${desk && adult ? '' : kidWord}出生那年定，罗盘上叫「${m.zhi}」位。${desk ? '挪桌子不动工，哪天都行。' : baby ? '孩子还小，先知道以后书桌放哪边就好，不用挑日子。' : ''}`]}
+                say={[...(desk ? put : [`${baby ? '以后上学了，' : ''}书桌放在${adult ? '房间' : '家里或孩子房间'}${dir}那一边。`]), `老书说文昌星管读书、考试，方位按${desk && adult ? '' : kidWord}出生那年定，罗盘上叫「${m.zhi}」位。${desk ? '挪桌子不动工，哪天都行。' : baby ? '孩子还小，先知道以后书桌放哪边就好，不用挑日子。' : ''}`]}
                 rows={[
                   // 填了考试那天的，先答这一天（N29-8）
                   ...(exam && exam.date < now.date ? [['考试那天', <>{md(exam.date, year)}<small>{tidy('这天已经过了，是不是填错了？')}</small></>] as [string, ReactNode]] : exam ? [['考试那天', <>{examSay}<small>{tidy(`${examOk ? `逢「${m.zhi}」的好兆头日子` : examAlso ? `按${exam.books.join('')}的说法，逢「${exam.dayGz[1]}」也是文昌日` : '文昌日 12 天才一次，不逢也不要紧'}；考试、面试的日子改不了，照常去就好。`)} <a className="dj-inline" href={`#/pick?e=kaoshi&m=${exam.date.slice(0, 7)}&d=${exam.date}` /* 不带去时辰盘：考试的钟点改不了，不给看一片「大凶」（N07e-1） */}>看那天</a>{/* 第十轮 z7-N2：改不了的日子只留「照常去」，不把「凶」摆在好兆头旁边（D-0037 Q7 B 的等级到「选日子」里看） */}</small></>] as [string, ReactNode]] : []),
@@ -217,7 +219,7 @@ export default function WenchangTool() {
                   tidy(['床头朝哪、哪边别动工，', <a key="j" className="dj-inline" href="#/tuisuan/wojia">看我家九宫格</a>, '。']),
                 ]}
               />}
-              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`} lines={[`书桌放在房间里${dir}那一边`, ...(desk ? [] : exam ? [`考试那天：${examSay}`] : days.length && !baby ? [...(study.length ? [`拜师、开课：${list(study)}`] : []), ...(good?.soon || test.length ? [`约考试、面试：${good?.soon ? md(good.soon, year) : list(test)}`] : [])] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}
+              <ShareBar tool="文昌位与考试" path="wenchang" big={`${ran.who ? `${ran.who}的` : ''}文昌位：${dir}`} lines={[`书桌放在房间里${dir}那一边`, ...(desk ? [] : exam ? [`考试那天：${examSay}`] : days.length && !baby ? [...(study.length ? [`拜师、开课：${list(study)}`] : []), ...(good?.soon || test.length ? [`约考试、面试：${good?.soon ? md(good.soon, year) + wk(good.soon) : list(test)}`] : [])] : [])]} /> {/* 第三十批二轮：图和复制的字跟页面走——填了考试那天的只答那一天，孩子还小的不列日子，只宜一样的那天带上「宜…」 */}
               {desk && !!pick.length && <More title="开学、报名、约考试的好日子">{pick.map(([k, v]) => <div key={k}><h4>{k}</h4><p>{v}</p></div>)}</More>}
               <More title={m.others.length ? '各部古书怎么说（有一处不同）' : '各部古书怎么说'}>
                 <h4>按出生那年排的</h4>

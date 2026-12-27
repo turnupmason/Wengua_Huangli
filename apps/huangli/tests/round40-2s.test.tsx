@@ -14,7 +14,6 @@ import { EVENT_TERMS, searchEvents, type EventSearch } from '../src/domain/event
 import { heldQ } from '../src/domain/held';
 import { dayIn } from '../src/domain/searchCommon';
 import { addDays, isTianshe, lunarMD, md, nextDays, nextLeap, nextLunarDay, nextTerm, TERMS } from '../src/domain/searchDays';
-import { DREAM_KEYS, dreamKey } from '../src/domain/searchDream';
 import { termAnswer } from '../src/domain/searchTerms';
 import { linesOf, see, settle, setup, tick, type Look } from './one-voice/kit';
 
@@ -71,12 +70,6 @@ describe('说到梦的先答梦（r21h-2，C1）', () => {
     for (const q of w('梦想 圆梦 追梦')) { const r = searchEvents(q, NOW); expect(r.none, q).toMatch(/今天就行，不用挑日子/); expect(ids(r), q).toEqual([]); }
     expect(searchEvents('红楼梦', NOW).none).not.toMatch(/解梦|梦书/);
   });
-  it('梦里的东西挑先说到的那一样；每个字在梦书的免费篇目里都查得到', async () => {
-    expect([dreamKey('梦见考试迟到'), dreamKey('梦见掉头发'), dreamKey('梦见牙掉了'), dreamKey('梦见坐飞机')]).toEqual(['考试', '头发', '牙', '飞机']);
-    const bad: string[] = [];
-    for (const k of DREAM_KEYS) { const a = await kb('search', { q: k, f: 'minsu' }); if (!(a.body as { hits?: unknown[] }).hits?.length) bad.push(k); }
-    expect(bad).toEqual([]);
-  }, 120000); // 头一回要把典籍的检索表建起来
   it('屏上：只有那句话和去处，没有事项按钮', async () => {
     const { t, el } = await box('梦见前男友结婚');
     expect(t).toMatch(/「梦见前男友结婚」：白天惦着谁/);
@@ -384,7 +377,7 @@ describe('App 首版一样答得上，不提没有的那三样', () => {
       expect(text(r).replace(`「${q}」`, ''), q).not.toMatch(/掐一课|可以到推算里看/);
     }
     for (const q of [...WHO, ...THING]) expect(ids(app(q, NOW)), q).toEqual([]);
-    expect(app('梦见考试迟到', NOW).link).toEqual({ href: `#/dianji/search?q=${encodeURIComponent('考试')}&f=minsu`, label: '到典籍的梦书里查「考试」' });
+    for (const q of ['梦见考试迟到', '又梦见他了', '解梦', '前任']) expect(hrefs(app(q, NOW)).filter((h) => /dianji/.test(h)), q).toEqual([]); // 首版不列梦书
     expect(app('眼皮跳', NOW).none).toBe('多半是没睡够、眼睛累了，歇一歇就好。这里没有这一样；想看这一周哪天对你顺，看宿曜。');
     expect(app('塔罗', NOW).none).toMatch(/最近的是12月28日（周一）、1月9日（周六）。塔罗牌这里没有。想看这一周哪天对你顺，看宿曜。/);
   });

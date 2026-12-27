@@ -47,6 +47,14 @@ const call = (p: string, member: boolean | null) =>
 describe('/api/knowledge', () => {
   beforeAll(() => resetKnowledgeIndex());
 
+  it('检索带 no=：那几部一处也不数（App 首版不列梦书）', async () => {
+    const by = async (no: string) => (await call(`/api/knowledge/search?q=${encodeURIComponent('梦见')}${no}`, true)).body as DianjiSearch;
+    const all = await by(''), cut = await by('&no=B097,B102,B086,B101');
+    expect(all.books.map((b) => b.id)).toContain('B097');
+    expect(cut.total).toBeLessThan(all.total);
+    expect(cut.books.filter((b) => ['B097', 'B102', 'B086', 'B101'].includes(b.id))).toEqual([]);
+  }, 60_000);
+
   it('书目免费：六壬有 B044、B045；奇门 B046 只列要义正文，不列脚本、数据、盘点', async () => {
     const a = await call('/api/knowledge/index', null);
     expect(a.status).toBe(200);

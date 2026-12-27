@@ -22,6 +22,9 @@ const CLEARS = '一周没来，Safari 会清掉';
 /** what 接在前面（「生日」「生日和称呼」），句子不带句号。会被清掉的事不在这里说：一页好几张表各说一遍（深色 15、大屏 30），只在存下东西的那一行旁边说（KeepLine.tsx 的 KeepNote，带「加到主屏幕」）。 */
 export const stays = (part: Part, what = '') => `${what}${keptParts().includes(part) ? '存在这台设备上，你的账号里也有一份' : '只存在这台设备上'}`;
 
+/** 推算页「只在这台设备上算」那一句，全站这一种说法；和坐向、动工「推算时只发干支」不同，这几样什么也不发。kept：打开了「存到账号」的，账号里存着的是什么。 */
+export const onlyHere = (what = '生日', kept = '「我家」里存的') => `${what}只在这台设备上计算${keptParts().includes('home') ? `。${kept}，你的账号里也有一份。` : '，不发给服务器。'}`;
+
 /** 填过生日、定过日子、记过家里人的：这台设备上有没有自己的东西。 */
 export const anyKept = () => ['jia.v2', 'picked.v1', 'family.v1'].some((k) => !!localStorage.getItem(`huangli.${k}`));
 /**

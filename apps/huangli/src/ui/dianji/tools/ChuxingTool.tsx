@@ -238,6 +238,7 @@ export default function ChuxingTool() {
               />
               <Todo
                 items={[
+                  ...(!past ? ['票已经买好的，照票上的时间走，早点出门、留足路上的时间。'] : []),
                   // 2026-12-17：方向、钟点上面已说，这里只说怎么做
                   ...(tier && v === '宜' && !past ? ['能自己定的行程，可以排在这天。'] : []),
                   <><a className="dj-inline" href={`#/pick?e=chuxing&m=${res.date.slice(0, 7)}`}>去挑出行的日子</a>{tidy('，看这个月哪几天出门好。')}</>,

@@ -481,6 +481,9 @@ function Records({ head, rows, il, show, line, hit, all, tail }: { head: string[
   );
 }
 
+/** 头一节不宜一打开就摊在眼前的几篇（《择吉术》那篇头一节讲小孩走失）：从头打开时各节都收着。 */
+const SHUT = ['knowledge/zeri/B083-择吉术-2-吉日与协纪.md'];
+
 /** 「全部展开」一次最多再展开几节（第九轮 T8，v9-U3）、多少字（D-0047 第 108 条）。 */
 const OPEN_BATCH = 10;
 const OPEN_CHARS = 120_000;
@@ -659,6 +662,13 @@ interface Head { i: number; level: number; text: string; line: number }
 /** 阅读条上的节名：「某某：甲、乙、丙」「甲；乙；丙」太长的只写头一截，全名在目录里。 */
 export const barName = (s: string) => { const t = headShow(s), i = t.search(/[：；]/); return t.length > 14 && i > 1 ? t.slice(0, i) : t; };
 /** 正文和目录分别滚动。用源码行号定位，折叠、改字号或换设备宽度不会改变段落顺序。 */
+/** 读到百分之几：一段里按眼前走到哪算，长段落、隔着收起的节也一点点走，不停在一个数上再一跳几格。y0、y1 是这一段和下一段的上边。 */
+export function readPct(line: number, next: number, length: number, y0: number, y1: number, edge: number): number {
+  const f = y1 > y0 ? Math.min(1, Math.max(0, (edge - y0) / (y1 - y0))) : 0;
+  const at = line + f * (Math.max(next, line) - line);
+  return Math.round(100 * at / Math.max(length, at, 1));
+}
+
 function Toc({ heads, jump, root, shown, path, length, back, from }: {
   heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>;
   shown: number; path: string; length: number; back?: string; /** 从今日、选日子、推算跳进来的：回去的那一页 */ from?: { href: string; label: string } | null;
@@ -679,7 +689,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
     let els = doc.querySelectorAll<HTMLElement>('[data-line]');
     let frame = 0;
     const hash = location.hash;
-    let last = 0, lastX = 0, lastRow: number | undefined, lastCol: number | undefined;
+    let last = 0, lastPct = 0, lastX = 0, lastRow: number | undefined, lastCol: number | undefined;
     let activeTable: HTMLElement | null = null;
     const measure = () => {
       frame = 0;
@@ -724,12 +734,14 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
       }
       const tail = Number(els[els.length - 1].dataset.line);
       setEnd(!activeTable && box.top < 0 && box.bottom <= window.innerHeight && (heads.filter((h) => h.line <= tail).pop() ?? true));
-      if (line === last && x === lastX && readRow === lastRow && readCol === lastCol) return;
+      const below = els[lo + 1];
+      const pct = el || activeTable ? readPct(line, line, length, 0, 0, 0) : readPct(line, below ? Number(below.dataset.line) : length, length, block.getBoundingClientRect().top, below ? below.getBoundingClientRect().top : box.bottom, edge);
+      if (line === last && pct === lastPct && x === lastX && readRow === lastRow && readCol === lastCol) return;
+      lastPct = pct;
       lastCol = readCol;
       lastRow = readRow;
       last = line;
       lastX = x;
-      const pct = Math.round(100 * line / Math.max(length, line));
       setCur(heads.filter(h => h.line <= line).pop());
       setPercent(pct);
       try { localStorage.setItem(POSITION, JSON.stringify({ path, line, percent: pct, x: x || undefined, readRow, readCol })); keepReadAt(path, line, pct); } catch { /* 存储被禁用仍可阅读 */ }
@@ -856,6 +868,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     const lineAt = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) : -1;
     const t = lineAt >= 0 ? lineAt : secAt;
     const first = t < 0 ? sub.find((x, i) => x >= 0 && fold.owner[i] === secs[0]) ?? -1 : -1; // 头一节整节都折成小节的：第一小节也打开，不然点进来只有一列标题
+    if (t < 0 && SHUT.includes(path)) return new Set();
     return new Set([t >= 0 ? fold.owner[t] : secs[0], ...(t >= 0 && sub[t] >= 0 ? [sub[t]] : []), ...(first === secs[0] + 1 ? [first] : [])]); // 要跳到的那一段在节里的小节里：小节也打开
   });
   useEffect(() => {
@@ -1006,7 +1019,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
           <p className="dj-fold-all no-print">
             全篇 {secs.length} 节
             {/* 第九轮 T8（v9-U3）：小节多的长篇（《协纪》第二篇展开后五万多像素，WebKit 几次崩）一次只多展开 10 节 */}
-            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? `再展开 ${next.length} 节` : '全部展开'}</button>
+            <button type="button" aria-busy={queue.length > 0} onClick={() => { if (queue.length) return; if (!todo.length) return setOpen(new Set()); setQueue([next.slice(0, 2), next.slice(2)].filter((x) => x.length).map((x) => [...x, ...inner.filter((i) => x.includes(fold.owner[i]))])); }}>{queue.length ? '正在展开…' : !todo.length ? '全部收起' : next.length < todo.length ? `展开 ${next.length} 节` : '全部展开'}</button>
           </p>
         )}
         {fold

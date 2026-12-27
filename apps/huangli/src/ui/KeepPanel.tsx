@@ -1,5 +1,5 @@
 /**
- * 「存一份资料」（#/cunfen，D-0040 第三节、D-0041）：存成一个文件、从文件拿回来；登录的人可以自己打开「存到账号」；iPhone 的 Safari 说清怎么留住。
+ * 「存一份资料」（#/cunfen，D-0040 第三节、D-0041）：存成一个文件、从文件找回来；登录的人可以自己打开「存到账号」；iPhone 的 Safari 说清怎么留住。
  * <KeepPanel /> 可以整个放进「我的」页；<LeaveAsk /> 是登出时问的那一句（ui/AccountSheet.tsx）。
  */
 import { useEffect, useReducer, useState } from 'react';
@@ -31,7 +31,7 @@ export function KeepView() {
 export function KeepPanel() {
   const user = useAccount();
   const [, tick] = useReducer((n: number) => n + 1, 0);
-  // 存着的东西变了（刚拿回来、别处合进来），上面列的跟着变
+  // 存着的东西变了（刚找回来、别处合进来），上面列的跟着变
   useEffect(() => { const on = () => tick(); const es = ['huangli:jia', 'huangli:picked', 'huangli:family', 'huangli:remind', 'storage']; es.forEach((e) => window.addEventListener(e, on)); return () => es.forEach((e) => window.removeEventListener(e, on)); }, []);
   return (
     <>
@@ -50,7 +50,7 @@ const Lines = ({ xs }: { xs: string[] }) => <ul className="remind-lines">{xs.map
 export const saveAll = async (raw = false) => { const ok = await saveFile(exportAll(raw), hasNativeBridge() ? '黄历资料.json' : `黄历资料-${ymd(new Date())}.json`); if (ok) markSaved(); return ok; };
 /** 换手机的：存完那份以后又在旧手机上记的，不能说成「没有新添的」（N37f-1：外婆的忌日没带过来，到日子不响）。 */
 const OLD_PHONE = '那天以后在旧的那台上记的不在里面；旧的那台还在，就在那边再存一份，拿新的那份来放。';
-/** 选完文件，「里面有……放进来」滚到屏里：原来在屏幕下面，以为已经拿回来了（08i-3）。 */
+/** 选完文件，「里面有……放进来」滚到屏里：原来在屏幕下面，以为已经找回来了（08i-3）。 */
 const showAsk = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
 function FileCard({ onDone }: { onDone: () => void }) {
   const [msg, setMsg] = useState('');
@@ -62,13 +62,13 @@ function FileCard({ onDone }: { onDone: () => void }) {
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{more.length > 0 && <p className="remind-note">{tidy(`${more.join('、')}，拿回来时会自动补上。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{more.length > 0 && <p className="remind-note">{tidy(`${more.join('、')}，找回来时会自动补上。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里找回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       {held > 0 && <><div className="remind-feeds"><label><input type="checkbox" checked={raw} onChange={() => setRaw(!raw)} />连原话一起存</label></div>
         <p className="remind-note">{tidy(raw ? '文件里会有原话，谁拿到这个文件都看得到，自己收好。' : `有 ${held} 句比较私人的话，默认不放进文件，只留在这台设备上。要带走，就勾上。`)}</p></>}
       <div className="remind-acts keep-acts">
-        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `${homeIcon() ? '选「存储到“文件”」' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存在下载文件夹里' /* 电脑、手机浏览器都是直接下载，没有哪一项可选（34j-5） */}。文件叫「黄历资料」，换${homeIcon() || iosSafari() ? '手机' : '电脑、换手机'}、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll(raw).then(onDone); }}>存一份</button>}
-        <label className="keep-file">拿回来
-          <input type="file" aria-label="拿回来：选存过的文件" accept=".json,application/json" onChange={async (e) => {
+        {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「从文件找回」选它就行。' : `${homeIcon() ? '选「存储到“文件”」' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存在下载文件夹里' /* 电脑、手机浏览器都是直接下载，没有哪一项可选（34j-5） */}。文件叫「黄历资料」，换${homeIcon() || iosSafari() ? '手机' : '电脑、换手机'}、换浏览器，到这里点「从文件找回」选它就行。`) /* r08-32-2 */; void saveAll(raw).then(onDone); }}>存一份</button>}
+        <label className="keep-file">从文件找回
+          <input type="file" aria-label="从文件找回：选存过的文件" accept=".json,application/json" onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = '';
             if (!f) return;
             const x = f.size > 5e6 ? null : readKeepFile(await f.text().catch(() => ''));
@@ -83,7 +83,7 @@ function FileCard({ onDone }: { onDone: () => void }) {
           <Lines xs={found.lines} />
           <p className="remind-note">{tidy(`这台设备上已经有的不动，只添没有的。${found.at && found.at < ymd(new Date()) ? OLD_PHONE : ''}`)}</p>
           <div className="remind-acts keep-acts">
-            <button type="button" className="is-main" onClick={async () => { const fresh = !hasMine(); const r = takeBack(found); if (fresh && r.ok) markSaved(found.at || undefined, true); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着拿回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
+            <button type="button" className="is-main" onClick={async () => { const fresh = !hasMine(); const r = takeBack(found); if (fresh && r.ok) markSaved(found.at || undefined, true); setFound(null); const say = `${r.ok ? '好了' : '有些没放进来'}：${r.notes.join('；')}。`; setMsg(say); onDone(); /* 换了手机：提醒跟着找回来，这台还没问过允许，不问就一条不响 */ if (hasNativeBridge() && Object.values(readRemind()).some(Boolean) && !await remindOn({})) setMsg(`${say}${NO_NOTIFY}`); }}>放进来</button>
             <button type="button" onClick={() => setFound(null)}>先不放</button>
           </div>
         </div>
@@ -117,9 +117,9 @@ function SafariCard({ user }: { user: boolean }) {
       <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前存过，现在没了？')}</h2>
       <p className="remind-note">{tidy(mine
         ? `一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。主屏幕上的不会清，${file ? '以后从图标打开就行' : '存的一起带过去'}：`
-        : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面拿回来；手机日历里放过的，点开那条里的网址就能再定一次；发给过 TA 的单子，点聊天里那条也行；都没有的再填一次，加到主屏幕就不会丢：')}</p>
+        : '一周没来，Safari 会清掉网页存的东西，这是苹果的规定，每个网站都一样。存过文件的，在下面找回来；手机日历里放过的，点开那条里的网址就能再定一次；发给过 TA 的单子，点聊天里那条也行；都没有的再填一次，加到主屏幕就不会丢：')}</p>
       <ol className="keep-steps">
-        {file && <li><span>{tidy('存的东西太多，这次要自己带：先存一份，加好以后从图标打开，再拿回来。')}</span><button type="button" onClick={() => void saveAll()}>存一份</button></li>}
+        {file && <li><span>{tidy('存的东西太多，这次要自己带：先存一份，加好以后从图标打开，再找回来。')}</span><button type="button" onClick={() => void saveAll()}>存一份</button></li>}
         <li><ShareIcon /><span>{tidy('就在这一页，点 Safari 的分享按钮；没看到，先点「⋯」。')}</span></li>
         <li><AddIcon /><span>{tidy('往下翻，点「添加到主屏幕」，再点右上角「添加」。')}</span></li>
       </ol>
@@ -275,7 +275,7 @@ export function LeaveAsk({ signOut, cancel }: { signOut: () => Promise<void>; ca
   };
   return (
     <div className="keep-ask" role="alertdialog" aria-label="退出登录">
-      <p>{tidy('退出以后，这台设备上的资料留着吗？账号里的那份都在，下次登录还能拿回来。')}</p>
+      <p>{tidy('退出以后，这台设备上的资料留着吗？账号里的那份都在，下次登录还能找回来。')}</p>
       {left === null ? <p className="remind-note" role="status">正在存最后一次…</p> : left.length > 0 && <><p>{tidy('这些没存到账号，清掉就找不回来：')}</p><Lines xs={left} /></>}
       <div className="remind-acts keep-acts">
         <button type="button" disabled={busy || left === null} onClick={() => void go(false)}>留着，下次接着用</button>

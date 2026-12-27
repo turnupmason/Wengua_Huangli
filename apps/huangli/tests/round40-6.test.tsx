@@ -88,7 +88,7 @@ describe('6.02 头一屏', () => {
     home.unmount();
     render(<AskBirth onDone={() => {}} />);
     await waitFor(() => expect(line()).not.toBeNull());
-    expect([line()!.textContent, line()!.getAttribute('href')]).toEqual(['换了手机？把以前存的拿回来 ›', '#/cunfen']);
+    expect([line()!.textContent, line()!.getAttribute('href')]).toEqual(['换了手机？把以前存的找回来 ›', '#/cunfen']);
   });
 });
 

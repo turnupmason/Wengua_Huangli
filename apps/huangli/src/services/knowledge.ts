@@ -2,7 +2,8 @@
  * 「典籍」频道取内容（server/knowledge.ts）。书目免费；全文、检索要会员（401／403 → AlmanacLocked）；工具数据表与解梦索引免费试用开放（D-0021 第 26 点）。
  * 同一请求只取一次；失败的不记。会员资格变了由调用方换 key 重取。
  */
-import type { DianjiFile, DianjiIndex, DianjiSearch } from '../domain/dianji';
+import { withoutBooks, type DianjiFile, type DianjiIndex, type DianjiSearch } from '../domain/dianji';
+import { HIDDEN_BOOKS } from '../domain/flags';
 import type { DreamSymbol } from '../domain/dream';
 import { AlmanacLocked, apiBase, currentToken, jsonOf } from './api';
 
@@ -38,7 +39,7 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   return p;
 }
 
-export const fetchDianjiIndex = () => once('index', () => get<DianjiIndex>('/api/knowledge/index'));
+export const fetchDianjiIndex = () => once('index', () => get<DianjiIndex>('/api/knowledge/index').then((x) => withoutBooks(x, HIDDEN_BOOKS)));
 export const fetchDianjiDoc = (p: string) => once(`doc:${p}`, () => get<DianjiFile>(`/api/knowledge/doc?p=${encodeURIComponent(p)}`));
 /** 要会员的篇目，开头几行。 */
 export const fetchDianjiHead = (p: string) => once(`head:${p}`, () => get<DianjiFile>(`/api/knowledge/head?p=${encodeURIComponent(p)}`));
@@ -52,6 +53,7 @@ export function searchDianji(q: string, opt: { o?: number; b?: string; f?: strin
   if (opt.o) qs.set('o', String(opt.o));
   if (opt.b) qs.set('b', opt.b);
   if (opt.f) qs.set('f', opt.f);
+  if (HIDDEN_BOOKS.length) qs.set('no', HIDDEN_BOOKS.join());
   return once(`q:${qs}`, () => get<DianjiSearch>(`/api/knowledge/search?${qs}`));
 }
 /** 会员资格变了：清掉会员内容。 */

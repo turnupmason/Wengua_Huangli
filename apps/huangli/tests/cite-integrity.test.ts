@@ -82,7 +82,7 @@ describe('典籍页链接与书目', () => {
     const books = new Map(idx.fields.flatMap((f) => f.books).map((b) => [b.id, b]));
     const src = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? src(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
     const links = src('src').flatMap((f) => [...readFileSync(f, 'utf8').replace(/\$\{encodeURIComponent\('([^']+)'\)\}/g, (_, t: string) => encodeURIComponent(t)).matchAll(/dianji\/book\?(b=B\d{3}[^"'`\s]*)/g)].map((m) => ({ at: f, q: new URLSearchParams(m[1]) })));
-    expect(links.map(({ q }) => q.get('b')).sort()).toEqual(['B007', 'B018', 'B046', 'B050', 'B081', 'B081', 'B082', 'B088', 'B097']); // 痣、断掌（玉管照神局）；典籍里问许真君、皇帝看不看黄历、用神（盲测九乙）；胎神、六曜、小年（中华择吉）、搜梦；合婚、解梦页底的书名改走 bookHref（下一条查）
+    expect(links.map(({ q }) => q.get('b')).sort()).toEqual(['B007', 'B018', 'B046', 'B050', 'B081', 'B081', 'B082', 'B088']); // 痣、断掌（玉管照神局）；典籍里问许真君、皇帝看不看黄历、用神（盲测九乙）；胎神、六曜、小年（中华择吉）；搜梦、合婚、解梦页底的书名改走 bookHref（下一条查）
     for (const { at, q } of links) {
       const b = books.get(q.get('b')!);
       expect(b, `${at} ${q}`).toBeTruthy();

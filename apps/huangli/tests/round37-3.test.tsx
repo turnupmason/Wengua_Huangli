@@ -435,7 +435,7 @@ describe('文昌位与考试', () => {
     await run('2004-06-01', '2027-01-15');
     fireEvent.click(btn(document.body, /复制文字/));
     await waitFor(() => expect(copied.length).toBe(1));
-    expect(copied[0]).toContain('考试那天：2027年1月15日也算文昌日'); expect(copied[0]).not.toContain('文昌日：');
+    expect(copied[0]).toContain('考试那天：2027年1月15日（周五）也算文昌日'); expect(copied[0]).not.toContain('文昌日：');
     cleanup(); fake.ruxue = '吉';
     await run('2004-06-01');
     await waitFor(() => expect(text(document.body)).toMatch(/拜师、开课的日子(\d+年)?\d+月\d+日/));
@@ -445,14 +445,14 @@ describe('文昌位与考试', () => {
   });
   it('考试那天逢另一说的文昌支（甲年生逢午日，《永宁通书》也算）：说「也算文昌日」', async () => {
     const t = await run('2004-06-01', '2027-01-15');
-    expect(t).toContain('2027年1月15日也算文昌日'); expect(t).toContain('按《永宁通书》的说法，逢「午」也是文昌日'); expect(t).not.toContain('不是文昌日');
+    expect(t).toContain('2027年1月15日（周五）也算文昌日'); expect(t).toContain('按《永宁通书》的说法，逢「午」也是文昌日'); expect(t).not.toContain('不是文昌日');
     cleanup();
     // D-0047 第 3 条：《协纪》丙→巳是按当年天干排的，不拿丙年生的人去套；逢巳日不说「也是文昌日」
     const t2 = await run('1996-06-15', '2027-06-07');
-    expect(t2).toContain('2027年6月7日不是文昌日'); expect(t2).not.toContain('也是文昌日');
+    expect(t2).toContain('2027年6月7日（周一）不是文昌日'); expect(t2).not.toContain('也是文昌日');
     expect(t2).toContain('考试那年（丁未年）：《协纪辨方书》排在午位（正南），《鳌头通书》《永吉通书》《选择求真》排在酉位（正西）。这几部是按当年的天干排');
     cleanup();
-    expect(await run('1996-06-15', '2027-06-10')).toContain('2027年6月10日正是文昌日'); // 丙年生逢申日
+    expect(await run('1996-06-15', '2027-06-10')).toContain('2027年6月10日（周四）正是文昌日'); // 丙年生逢申日
   });
   it('各书的表按各书自己的排法用，不借（D-0047 第 3 条）：每部一正一反，原文在库里', () => {
     expect(root('../../docs/knowledge/zeri/B012-永宁通书-天集.md')).toContain('甲乙生人修屋用巳午方向，或用巳午日时');

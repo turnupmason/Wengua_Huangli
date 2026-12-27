@@ -4,3 +4,5 @@
  */
 export const CALENDAR_ONLY = import.meta.env?.VITE_CALENDAR_ONLY === '1';
 export const HIDDEN_TOOLS: readonly string[] = CALENDAR_ONLY ? ['xiaoliuren', 'zhanyan', 'jiemeng'] : [];
+/** 首版也不列四部梦书（《周公解梦》《梦林玄解》《解梦大全》《解梦灵书》）：书目、检索、书名链接都照这一份滤，部数跟着变。 */
+export const HIDDEN_BOOKS: readonly string[] = CALENDAR_ONLY ? ['B097', 'B102', 'B086', 'B101'] : [];
