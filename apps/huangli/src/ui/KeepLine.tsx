@@ -55,7 +55,7 @@ export function KeepAgain({ what }: { what: string }) {
   const [msg, setMsg] = useState(''), [had] = useState(sinceSaved);
   if (safariWeb() || keptParts().includes('home')) return null;
   if (msg) return <p role="status">{tidyUser(msg)}</p>;
-  return <button type="button" className="next-link" onClick={() => void import('./KeepPanel').then((m) => m.saveAll()).then((ok) => { if (ok) setMsg(`存好了，${what}也在里面。${had ? '' : '换了手机，在「我的」最底下「存一份、拿回来」里选它。'}`); })}><span>{withGo(had ? '再存一份，换手机不丢' : '存一份，换手机不丢')}</span></button>;
+  return <button type="button" className="next-link" onClick={() => void import('./KeepPanel').then((m) => m.saveAll()).then((ok) => { if (ok) setMsg(`存好了，${what}也在里面。${had ? '' : '换了手机，在「我的」最底下「存一份资料」里选它。'}`); })}><span>{withGo(had ? '再存一份，换手机不丢' : '存一份，换手机不丢')}</span></button>;
 }
 
 const seen = () => [...document.querySelectorAll('.keep-note')].some((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 84; });
