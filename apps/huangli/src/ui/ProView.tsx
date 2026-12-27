@@ -1056,8 +1056,8 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
   // 第六轮 G-01、G-14（D-0023 第 21 点）：家用版不先摆馆号、署名，不问馆址、电话；「客户称呼」叫「单子写给谁」
   const officeFields = (
     <>
-      <Say person max={SHORT_MAX} value={c.office} onValue={(office) => set({ office })}>{(box, help) => <><label><span>{hint(home ? '抬头（选填）' : '馆号（必填）')}</span><input {...box} id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} placeholder={home ? '例：某家' : '例：某某堂'} /></label>{help}</>}</Say>
-      <Say person max={SHORT_MAX} value={c.master} onValue={(master) => set({ master })}>{(box, help) => <><label><span>{hint(home ? '谁排的（选填）' : '师傅署名（必填）')}</span><input {...box} id="pro-master" aria-label={home ? '谁排的' : '师傅署名'} required={!home} placeholder={home ? '只印在核对单上' : '例：某师傅'} /></label>{help}</>}</Say>
+      <Say max={SHORT_MAX} value={c.office} onValue={(office) => set({ office })}>{(box, help) => <><label><span>{hint(home ? '抬头（选填）' : '馆号（必填）')}</span><input {...box} id="pro-office" aria-label={home ? '抬头' : '馆号'} required={!home} placeholder={home ? '例：某家' : '例：某某堂'} /></label>{help}</>}</Say>
+      <Say max={SHORT_MAX} value={c.master} onValue={(master) => set({ master })}>{(box, help) => <><label><span>{hint(home ? '谁排的（选填）' : '师傅署名（必填）')}</span><input {...box} id="pro-master" aria-label={home ? '谁排的' : '师傅署名'} required={!home} placeholder={home ? '只印在核对单上' : '例：某师傅'} /></label>{help}</>}</Say>
     </>
   );
   if (printRoute && printV) return <PrintSheet c={c} v={printV} kind={printRoute.kind} onClose={() => onPrint(null)} onStyle={(red) => set({ sheet: red ? 'red' : undefined })} />;
@@ -1231,7 +1231,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
               <legend>{hint('合伙人（选填，最多三位）')}</legend>
               {(partners.length < 3 ? [...partners, null] : partners).map((p, k) => (
                 <div key={k}>
-                  <Say person max={8} value={p ? (p.name === '合伙人' ? '' : p.name) : mateName} onValue={(v) => (p ? putPartners(partners.map((x) => (x === p ? { ...x, name: v || '合伙人' } : x))) : setMateName(v))}>{(box, help) => <><input {...box} aria-label={`第 ${k + 1} 位合伙人的称呼`} placeholder="称呼，如：老王" />{help}</>}</Say>
+                  <Say max={8} value={p ? (p.name === '合伙人' ? '' : p.name) : mateName} onValue={(v) => (p ? putPartners(partners.map((x) => (x === p ? { ...x, name: v || '合伙人' } : x))) : setMateName(v))}>{(box, help) => <><input {...box} aria-label={`第 ${k + 1} 位合伙人的称呼`} placeholder="称呼，如：老王" />{help}</>}</Say>
                   <select aria-label={`第 ${k + 1} 位合伙人的出生年`} value={p ? adultYear(p.gz) : ''} onChange={(e) => { const y = Number(e.target.value); const mate = { name: mateName.trim() || '合伙人', gz: gzOfYear(y), rel: '合伙人' }; putPartners(p ? partners.flatMap((x) => (x !== p ? [x] : y ? [{ ...x, gz: gzOfYear(y) }] : [])) : [...partners, mate]); if (!p) setMateName(''); }}>
                     <option value="">{p ? '删掉这位' : '出生年'}</option>
                     {Array.from({ length: 60 }, (_, i) => thisYear - 18 - i).map((y) => <option key={y} value={y}>{y}年（属{animalOf(gzOfYear(y))}）</option>)}
@@ -1277,11 +1277,11 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
             </>
           )}
           {/* 第八轮 K5-6（x9-R12）：有安葬的写明是在世的家属；K15-2：补 aria-label */}
-          <Say person max={SHORT_MAX} value={c.client} onValue={(client) => set({ client })} note={fieldHelp(c.client, true) ? '这句是以前写下的：再定新一版就不印了，照没填的算；定过的几版不动。平常的称呼，换个说法就能写。' : undefined}>{(box, help) => <><label><span>{hint(home ? (hasWang(c) ? '写给谁（写在世的家属，不是过世的人，选填）' : '写给谁（选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input {...box} aria-label={home ? '写给谁' : '客户称呼'} placeholder={home ? '例：爸妈' : undefined} /></label>{help}</>}</Say>
+          <Say max={SHORT_MAX} value={c.client} onValue={(client) => set({ client })} note={fieldHelp(c.client) ? '这句是以前写下的：再定新一版就不印了，照没填的算；定过的几版不动。平常的称呼，换个说法就能写。' : undefined}>{(box, help) => <><label><span>{hint(home ? (hasWang(c) ? '写给谁（写在世的家属，不是过世的人，选填）' : '写给谁（选填）') : hasWang(c) ? '客户称呼（在世的家属，不是过世的人）' : '客户称呼')}</span><input {...box} aria-label={home ? '写给谁' : '客户称呼'} placeholder={home ? '例：爸妈' : undefined} /></label>{help}</>}</Say>
           <label className="pro-check"><input type="checkbox" checked={c.print.client} onChange={(e) => set({ print: { ...c.print, client: e.target.checked } })} />{home ? '印在单子上' : '打印客户称呼'}</label>
           {/* 第九轮 J9（v9-U2）：一个人那一套带入、单子却写给别人（爸妈），宅主是带入的这个人，说一声 */}
           {home && isZhai(c.type) && c.client.trim() && sets[Number(jiaPick.split(':')[0])]?.single && jiaPick && <p className="pro-why">{tidy(['单子上的', zhaiNames(c)[0], '按带入的「', sets[Number(jiaPick.split(':')[0])].name || '我', '」算；替', c.client.trim(), '排的，先在「我家」加一套', c.client.trim(), '的资料再带入，或者选「不带入」把生日留空。'])}</p>}
-          {!home && <Say person max={SHORT_MAX} value={c.addr ?? ''} onValue={(addr) => set({ addr })}>{(box, help) => <><label><span>{hint('馆址（选填，印在客户单上）')}</span><input {...box} aria-label="馆址" placeholder="如：某某路某号" /></label>{help}</>}</Say>}
+          {!home && <Say max={SHORT_MAX} value={c.addr ?? ''} onValue={(addr) => set({ addr })}>{(box, help) => <><label><span>{hint('馆址（选填，印在客户单上）')}</span><input {...box} aria-label="馆址" placeholder="如：某某路某号" /></label>{help}</>}</Say>}
           {!home && <Say max={SHORT_MAX} value={c.phone ?? ''} onValue={(phone) => set({ phone })}>{(box, help) => <><label><span>{hint('电话（选填，印在客户单上）')}</span><input {...box} type="tel" aria-label="电话" /></label>{help}</>}</Say>}
           {/* 第八轮 K3：这份单子的办事地（带入时跟那一套；海外出单的可以改） */}
           {(overseas() || !!c.where) && (

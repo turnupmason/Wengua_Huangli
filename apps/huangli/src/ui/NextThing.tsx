@@ -59,7 +59,7 @@ import { RenoLine } from './RenoLine';
 import { TearGo } from './Tear';
 import { animalOf, lazyRetry, useRemote } from './common';
 import { NoNotify, SettingsLink } from './NoNotify';
-import { Say } from './Say';
+import { Heard, Say } from './Say';
 import { endR, tidy, tidyUser, withGo } from './tidy';
 import './next.css';
 import './remind.css';
@@ -393,8 +393,8 @@ type Owe = { who?: string; n?: string };
 const oweOf = ({ who, n }: Owe): Pick<KeptDate, 'who' | 'n'> => { const w = cleanName(who ?? ''), m = Number((n ?? '').normalize('NFKC').replace(/[,\s元块]/g, '').replace(/万$/, 'e4')); return { ...(w ? { who: w } : {}), ...(m > 0 && m < 1e8 ? { n: Math.round(m) } : {}) }; };
 /** 借给谁、多少：都可以空着（N32-21）。 */
 const OweBoxes = ({ v, set, left }: { v: Owe; set: (v: Owe) => void; left?: boolean }) => <>
-  {!left && <Say person max={NAME_MAX} value={v.who ?? ''} onValue={(who) => set({ ...v, who })}>{(box, help) => <><label><span>{tidy('借给谁（可以不填）')}</span><input {...box} placeholder="如：阿强" /></label>{help}</>}</Say>}
-  <label><span>{tidy(left ? '还剩多少元（可以不填）' : '多少元（可以不填）')}</span><input value={v.n ?? ''} inputMode="numeric" maxLength={9} onChange={(e) => set({ ...v, n: e.target.value })} /></label>
+  {!left && <Say max={NAME_MAX} value={v.who ?? ''} onValue={(who) => set({ ...v, who })}>{(box, help) => <><label><span>{tidy('借给谁（可以不填）')}</span><input {...box} placeholder="如：阿强" /></label>{help}</>}</Say>}
+  <label><span>{tidy(left ? '还剩多少元（可以不填）' : '多少元（可以不填）')}</span><input value={v.n ?? ''} inputMode="numeric" maxLength={30} onChange={(e) => set({ ...v, n: e.target.value })} /></label><Heard text={v.n ?? ''} />
 </>;
 const MIAN = `#/pick?e=kaoshi&huan=1&n=${encodeURIComponent('面试')}`;
 /** 考完一场：下一场哪天（L01）。 */
@@ -524,7 +524,7 @@ export function QuickFamily({ name, date, today, event, sang, onSaved, row }: { 
     <div className={`next-quick${row && st === 'ask' ? ' is-row' : ''}`}>
       <button type="button" className="next-link" aria-expanded={st === 'form'} onClick={() => setSt(st === 'form' ? 'ask' : 'form')}>{withGo(`${event === 'chuxing' && date <= today ? '见着爸妈了？问一声农历生日' : '顺手记一个：爸妈的农历生日'}，每年是公历几号替你算好`)}</button>
       {st === 'form' && <div className="home-form">
-        <Say person max={NAME_MAX} value={who} onValue={setWho}>{(box, help) => <><label><span>谁的生日</span><input {...box} placeholder="如：妈妈" /></label>{help}</>}</Say>
+        <Say max={NAME_MAX} value={who} onValue={setWho}>{(box, help) => <><label><span>谁的生日</span><input {...box} placeholder="如：妈妈" /></label>{help}</>}</Say>
         <LunarMd m={m} d={d} set={(a, b) => setMd([a, b])} />
         {err && <p role="alert">{tidy(err)}</p>}
         <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button></div>

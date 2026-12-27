@@ -73,7 +73,7 @@ export function CalTa({ c, today }: { c: CalBack; today: string }) {
       </> : (
         <form className="home-form" onSubmit={(e) => { e.preventDefault(); put(); }}>
           {!me && <BirthInput label="你的生日" value={mine || undefined} onChange={setMine} example="1998-03-15" />}
-          <Say person max={8} value={name} onValue={setName}>{(box, help) => <><label><b>怎么称呼 TA</b><input {...box} placeholder="如：对象、妈妈、小林" /></label>{help}</>}</Say>
+          <Say max={8} value={name} onValue={setName}>{(box, help) => <><label><b>怎么称呼 TA</b><input {...box} placeholder="如：对象、妈妈、小林" /></label>{help}</>}</Say>
           <BirthInput label="TA 的生日" value={birth || undefined} onChange={setBirth} example="1998-03-15" />
           {since && <label><b>哪天在一起的</b><DateBox type="date" max={today} value={from} onChange={(e) => setFrom(e.target.value)} /></label>}
           {err && <p role="alert">{tidy(err)}</p>}

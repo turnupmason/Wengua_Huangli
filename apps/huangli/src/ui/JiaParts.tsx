@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { SHAN_RING, menXiang } from '../domain/almanacShared';
 import { degOf, fangOf, shanFromFacing } from '../domain/compass';
 import { CompassGo } from './CompassGo';
+import { Heard } from './Say';
 import { tidy } from './tidy';
 
 /** 设计复审 2026-12-20：框里已盖成中文日期（DateBox），不再「即 ……」写一遍；只留后面接的「属马」这类。传了 extra 的照旧占一行，免得填上后下面的框跳。 */
@@ -65,6 +66,7 @@ export function Direction({ value, onChange, allowNone, none, onNone }: { value?
             if (/^\d{1,3}(\.\d+)?$/.test(n) && Number(n) <= 360) { onNone?.(false); onChange(shanFromFacing(Number(n))); }
           }} onKeyDown={(e) => { if (e.key === 'Enter' && ok) { e.preventDefault(); onNone?.(false); onChange(shanFromFacing(Number(degIn))); } }} aria-label="大门朝向度数" />
           <button type="button" disabled={!ok} aria-label="按填的度数定大门朝向" onClick={() => { onNone?.(false); onChange(shanFromFacing(Number(degIn))); }}>确定</button>
+          <Heard text={input} />
           {input.trim() !== '' && !ok && <p className="alm-jia-small alm-jia-err">{tidy("请填 0 到 360 之间的度数，例如 175。")}</p>}
           <p className="alm-jia-small">{tidy("手机拿平，离开铁器、电器一米以上，读数稳定了再记。")}</p>
         </div>

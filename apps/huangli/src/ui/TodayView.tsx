@@ -64,6 +64,7 @@ import type { Talk } from '../domain/talk';
 import { nianOf } from '../domain/talk';
 import { aheadDay, busyDays, certAhead, moveFrom, WHICH_DAY, workDays, workText } from '../services/ahead';
 import { DRAFT_KEY, JiaCard, SetSwitch } from './JiaCard';
+import { Heard } from './Say';
 
 const cnDay = (date: string, noYear = false) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -561,9 +562,12 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
     const z = zhuFor(jiaNow);
     setNote(z && !z.gz && !z.nv ? (z.shan ? '大门朝向记下了：搬家、动土这些日子照朝向挑。' : '') /* 没填生年的，不说「按出生年重算」 */ : z ? `已按${setWho(jiaNow)}的出生年重算：常看的等级、冲不冲、最近的好日子都换成按${setWho(jiaNow)}算的。` : '');
   }, [jk]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [odd, setOdd] = useState(''); // 日期格里打的不是日期：像求助的，给电话
   const go = (d: string) => {
     // 手输的日期超出范围：不跳过去（AI 用户 u5：跳过去显示「连不上」，像服务器坏了）
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < MIN_DAY || d > MAX_DAY) return setNote(`「${d}」查不到。${RANGE}`);
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(d);
+    setOdd(day ? '' : d);
+    if (!day || d < MIN_DAY || d > MAX_DAY) return setNote(`${/^[\d\s年月日./-]+$/.test(d) ? `「${d}」查不到` : '没认出来是哪天'}。${RANGE}`);
     // 第五轮 M-14（w9）：WebKit 的日期框是文本框，能输 2 月 30 日；没有这一天就不跳
     const [y, m, dd] = d.split('-').map(Number);
     if (new Date(y, m - 1, dd).getDate() !== dd) return setNote('没有这一天，请重选。');
@@ -787,6 +791,7 @@ export function TodayView({ date: initial, onDate, onPick, preparePick, member =
         {/* 第六轮 H-05、H-07：缩成一行小字，不说「你说的明天」 */}
         {/* fix16 A07：半夜刚打开也说得通（x12、x15：「已过半夜 0 点」像系统出了事）；补回「明天」指哪天（k19：下夜班的人最要这半句） */}
         {date === today && new Date().getHours() < 5 && <p className="today-night">{tidy(`已过半夜：今天是${cnDay(date)[0].slice(5)}，明天是${cnDay(addDays(date, 1))[0].slice(5)}。` /* 第九轮 D8（k16-U1）：一整句交给 tidy，数字前后不夹空格 */)}</p>}
+        <Heard text={odd} />
         {note && <p className="today-note" role="status">{tidy(note)}</p>}
         {wiped && !lost && !anyKept() && date === today && <p className="today-note" role="status">{tidy('以前存的，Safari 清掉了。放进过手机日历的，点那条进来还认得。')}<a href="#/cunfen">{withGo('别的怎么拿回来')}</a></p>}
         {Wrote && date < today && <Wrote day={date} />}

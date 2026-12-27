@@ -3,8 +3,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { byCourt } from '../domain/errand';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
 import { asks, CAR, finWord, giftHash, sameErrand } from '../domain/after';
-import { fieldHelp } from '../domain/fieldHelp';
-import { goodName } from '../domain/ownName';
+import { asName, fieldHelp } from '../domain/fieldHelp';
 import { Say } from './Say';
 import { dayName, FIXED_NAME, FU, forShop, nameWith, shopOf, whatIn } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
@@ -90,7 +89,7 @@ export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, f
   const base = fu ? FU : mian ? '面试' : asked && !asked.endsWith(plainName) && asked.length < 6 ? asked : plainName, open1 = event === 'kaiye' && base === '开业', shop = open1 || (keeper && (event === 'qiyue' && /^签/.test(base) || (event === 'zhuangxiu' && base === '装修'))) /* 替几家店各挑各的：签约、装修也写得出是哪家（34i-1） */;
   const box1 = exam || shop;
   // 自己起的叫法，认得出是店名、人家、地方、科目的才拿去写；别的各处照原来的事名，原话只在这一格和「我的」那一行（mang5b）
-  const w = cleanName(what), sos = !!fieldHelp(what), good = !sos && goodName(w, base), raw = good || sos ? undefined : w, nameIt = good ? nameWith(event, base, w) : '';
+  const w = cleanName(what), sos = !!fieldHelp(what), good = !sos && asName(w, base), raw = good || sos ? undefined : w, nameIt = good ? nameWith(event, base, w) : '';
   const name = (box1 && nameIt) || (fu ? FU : asked ?? (car ? '出车' : undefined));
   useEffect(() => { if (typed) { typed.current = box1 && (what.trim() || fu) ? name ?? (raw ? plainName : '') : ''; typed.raw = box1 ? raw : undefined; } return () => { if (typed) { typed.current = ''; typed.raw = undefined; } }; }, [typed, box1, what, name, fu, raw, plainName]);
   const fix = (n?: string, out?: string[]) => { const ok = fixDay(event, date, n ?? (box1 && raw ? plainName : undefined), out); if (ok && box1) noteRaw(event, date, raw); return ok; };

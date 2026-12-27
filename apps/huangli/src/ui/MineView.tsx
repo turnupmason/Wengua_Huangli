@@ -205,7 +205,7 @@ function CallRow({ today }: { today: string }) {
     setSaid(ok ? `好，往后都叫${name}。` : NO_SAVE); if (ok) { setOn(false); setN(''); }
   };
   return <li><button type="button" className="mine-open" aria-expanded={on} onClick={() => { setOn(!on); setSaid(''); }}><b>{go('改称呼')}</b><small>{tidyUser(`现在叫「${now}」`)}</small></button>
-    {on && (sure ? <form className="shun-note" onSubmit={(e) => { e.preventDefault(); save(); }}><Say person max={8} value={n} onValue={setN} note={`还叫「${now}」，这句不存。平常的称呼，换个写法就行。`}>{(box, help) => <><input {...box} aria-label="往后叫什么" placeholder="如：老公、老婆" /><button type="submit">记下</button>{help}</>}</Say></form> : <BeMate today={today} stay />)}
+    {on && (sure ? <form className="shun-note" onSubmit={(e) => { e.preventDefault(); save(); }}><Say max={8} value={n} onValue={setN} note={`还叫「${now}」，这句不存。平常的称呼，换个写法就行。`}>{(box, help) => <><input {...box} aria-label="往后叫什么" placeholder="如：老公、老婆" /><button type="submit">记下</button>{help}</>}</Say></form> : <BeMate today={today} stay />)}
     {said && <p role="status"><small>{tidyUser(said)}</small></p>}</li>;
 }
 

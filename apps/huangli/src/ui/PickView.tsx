@@ -77,6 +77,7 @@ import { trialNote, joinLabel } from '../domain/products';
 import { PickJiaCard, BirthInput, jiaReady as jiaCardReady } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzFor, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
+import { HelpLine } from './CrisisHelp';
 import { retryAll, DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
 import { MINNAN_ONLY, plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
@@ -639,6 +640,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   // 「看看原因」点进来的：「这天书上怎么说」直接打开，停在差在哪那一段（N19-3）
   const [yearImg] = useState(() => hashParam('year') === '1'); // 按事页「存成一张长图」点进来的
   const [why1] = useState(() => hashParam('why') === '1');
+  /** 打过字进来的，答案卡底下留一行求助（认词总会漏）；点事项进来的不出。 */
+  const [typed, setTyped] = useState<string | null>(null);
   const [saidW, setSaidW] = useState(() => {
     if (event === 'all') return '';
     if (event === 'kaoshi' && calBack?.n) return /面试/.test(calBack.n) ? '面试' : ''; // 日历里点的是考试，抬头不跟着后来记的面试叫（06j-1）
@@ -2474,6 +2477,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
         {zheng && !quiet && !pickerOpen /* 免费的也单独一行：夹在那一行里，读成 3月11日 挑 19–21 点（r02f-4） */ && <p className="alm-state">{tidy(`${md(zhengDay)}是${zheng}。`)}</p>}
         {event === 'jizao' && !snap && <JizaoLead today={todayStr} go={showDay} />}
         {answer}
+        {typed !== null && event !== 'all' && !pickerOpen && <div style={{ margin: '-10px 0 -14px' }}><HelpLine key={typed} from={typed} /></div>}
         {skipYear && !quiet && !pickerOpen && <p className="alm-state">{tidy(`除夕到初三（${dayLabel(skipYear[0])}到${dayLabel(skipYear[skipYear.length - 1])}）在过年，先不推荐。`)}</p>}
         {!li && (zang || (wangEv && !snap)) && (!snap || wantJia) && (
           <div className="alm-zang">
@@ -2616,6 +2620,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
           collapsed={event !== 'all' && !pickerOpen}
           value={event}
           onPick={pick}
+          onTyped={setTyped}
           radio
           search
           locked={!member}

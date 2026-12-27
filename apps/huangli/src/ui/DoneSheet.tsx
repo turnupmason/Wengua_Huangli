@@ -9,18 +9,18 @@ import { hasNativeBridge } from '../services/platform';
 import { CalendarButton } from './AddToCalendar';
 import { DateBox } from './DateBox';
 import { isFish, keepNote, NOTE_KEY, NOTE_MAX, readNotes, sameRun } from '../services/doneNote';
-import { Say } from './Say';
+import { OLD, Say } from './Say';
 import { withGo, tidy, tidyUser } from './tidy';
 
 export { NOTE_KEY, NOTE_MAX };
-const MINE = '这句只存在这台设备，下回的单子、提醒里都不写。';
+const MINE = '这句不存，下回的单子、提醒里也不写。平常的话，换个说法就能写。';
 export function DoneSheet({ x, today }: { x: DoneItem; today: string }) {
   const [notes, setNotes] = useState(readNotes), [err, setErr] = useState(false);
   const rows = [x, ...doneDates(today).filter((y) => sameRun(x, y))].sort((a, b) => a.date.localeCompare(b.date)), next = openDates(today).find((y) => sameRun(x, y));
   const keep = (k: string, v: string) => { setErr(!keepNote(k, v)); setNotes({ ...notes, [k]: v }); };
   return (
     <div className="next-thing">{x.event === 'kaoshi' && (!!x.how || (graded(x.name) && ((k) => !!k && k.date <= today)(scoreDay(x)))) && <Grade x={x} today={today} />}<div className="home-form">
-      {rows.map((y) => <Say key={y.key} keep line note={MINE} max={NOTE_MAX} value={notes[y.key] ?? ''} onValue={(v) => keep(y.key, v)}>{(box, help) => <><label><span>{tidyUser(`${mdOf(y.date)}（${weekOf(y.date)}）${y.name}`)}</span><input {...box} placeholder="写一句，只存在这里" /></label>{help}</>}</Say>)}
+      {rows.map((y) => <Say key={y.key} line note={fieldHelp(notes[y.key]) ? OLD : MINE} max={NOTE_MAX} value={notes[y.key] ?? ''} onValue={(v) => keep(y.key, v)}>{(box, help) => <><label><span>{tidyUser(`${mdOf(y.date)}（${weekOf(y.date)}）${y.name}`)}</span><input {...box} placeholder="写一句，只存在这里" /></label>{help}</>}</Say>)}
       {err && <p role="alert">{tidy('没存上，可能存满了。')}</p>}
       <p>{next ? <a href={next.hash}>{tidyUser(`下一回：${mdOf(next.date)}（${weekOf(next.date)}）${next.name}`)}<span className="go" aria-hidden="true"> ›</span></a> : <a href={x.event ? `#/pick?e=${x.event}&m=${today.slice(0, 7)}` : `#/today?d=${x.date}`}>{withGo(x.event ? '还有下一回？记一下哪天' : '看那天')}</a>}</p>
     </div></div>
@@ -58,8 +58,8 @@ export function SeenNote({ x, today }: { x: { name: string; date: string; event?
   const [v, setV] = useState(() => readNotes()[key()] ?? ''), [ok, setOk] = useState<boolean>();
   return (
     <div className="home-form">
-      <Say keep line note={MINE} max={NOTE_MAX} value={v} onValue={(t) => { setV(t); setOk(((k) => !!k && keepNote(k, t))(key())); }}>{(box, help) => <><label><span>{tidy(isFish(x) ? '在哪钓的、钓了几斤？想记就记一句' : '查出来多少？记一句，下回对着看')}</span><input {...box} placeholder="只存在这台设备" /></label>{help}</>}</Say>
-      {ok !== undefined && !(ok && fieldHelp(v)) && <p role={ok ? 'status' : 'alert'}>{tidy(ok ? isFish(x) && hasNativeBridge() ? '记下了，下回前一晚的提醒带上这一句。' : '记下了，下回那张单子上会写。' : '没存上，可能存满了。')}</p>}
+      <Say line note={MINE} max={NOTE_MAX} value={v} onValue={(t) => { setV(t); setOk(((k) => !!k && keepNote(k, t))(key())); }}>{(box, help) => <><label><span>{tidy(isFish(x) ? '在哪钓的、钓了几斤？想记就记一句' : '查出来多少？记一句，下回对着看')}</span><input {...box} placeholder="只存在这台设备" /></label>{help}</>}</Say>
+      {ok !== undefined && !(ok && !v.trim()) && <p role={ok ? 'status' : 'alert'}>{tidy(ok ? isFish(x) && hasNativeBridge() ? '记下了，下回前一晚的提醒带上这一句。' : '记下了，下回那张单子上会写。' : '没存上，可能存满了。')}</p>}
     </div>
   );
 }

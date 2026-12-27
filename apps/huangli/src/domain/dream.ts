@@ -94,7 +94,10 @@ const LE_KEEP = '死掉丢没见碎坏跑走在生怀亏撞摔刷拒偷倒断破
 /**
  * 做梦时的处境不是梦的内容（第八轮 P4 z7-T4：「怀孕时梦见白蛇」不是梦见怀孕）：「怀孕时」「孕期」「备孕时」这类开头在「梦见」前的，匹配时去掉。
  */
-export const dreamText = (q: string) => q.replace(/(?:i\s+)?\bdream(?:t|ed)\b(?:\s+(?:about|of|that))?\s*/i, '梦见').replace(/(?:怀孕|懷孕|孕期|备孕|備孕|怀着孩子|懷着孩子)(?:的)?(?:时候|時候|时|時|期间|期間|里|裡)?[，,、 ]*(?=(?:我|又|还|還|总|總|常|经常|經常)*(?:梦|夢))/g, '')
+/** 拼音写的常见的梦（「meng jian si ren le」）：换成字再解；表里没有的不猜，照旧请他写中文。 */
+const PINYIN: [RegExp, string][] = ([['si ren', '死人'], ['guan cai', '棺材'], ['huai yun', '怀孕'], ['kao shi', '考试'], ['jie hun', '结婚'], ['diao tou fa', '掉头发'], ['diao ya', '掉牙'], ['xia yu', '下雨'], ['zhao huo', '着火'], ['gou', '狗'], ['mao', '猫'], ['she', '蛇'], ['yu', '鱼'], ['shui', '水'], ['huo', '火'], ['xue', '雪'], ['qian', '钱'], ['gui', '鬼'], ['lao shu', '老鼠'], ['qian ren', '前任'], ['ma ma', '妈妈'], ['ba ba', '爸爸'], ['ye ye', '爷爷'], ['nai nai', '奶奶']] as const).map(([p, w]) => [new RegExp(`(?:^|[^a-z])${p.replace(/ /g, '\\s*')}(?![a-z])`, 'i'), w]);
+export const fromPinyin = (q: string): string => { const m = /^\s*(?:wo\s*)?meng\s*(?:jian|dao)\s*(?:le\b)?(.*)$/i.exec(q); if (!m || /[\u4e00-\u9fff]/.test(q)) return q; const w = PINYIN.filter(([re]) => re.test(m[1])).map(([, x]) => x); const rest = PINYIN.reduce((t, [re]) => t.replace(re, ' '), m[1]).replace(/\b(?:wo|le|de|you|yi|ge|tiao|zhi|hao|duo|da|xiao|hen|kan|jian|dao|bei|zai)\b/gi, '').trim(); return w.length && !rest ? `梦见${w.join('、')}` : q; }; // 还剩别的字的（「…wo bu xiang huo le」）不换
+export const dreamText = (q: string) => q.replace(/(?:梦|夢)[着著](?!了)/g, '梦见').replace(/細路仔|细路仔?|細佬哥|细佬哥|囡仔/g, '孩子').replace(/[跌掉][咗了]?落(?!去|来|來)/g, '掉进').replace(/(?:i\s+)?\bdream(?:t|ed)\b(?:\s+(?:about|of|that))?\s*/i, '梦见').replace(/(?:怀孕|懷孕|孕期|备孕|備孕|怀着孩子|懷着孩子)(?:的)?(?:时候|時候|时|時|期间|期間|里|裡)?[，,、 ]*(?=(?:我|又|还|還|总|總|常|经常|經常)*(?:梦|夢))/g, '')
   // 第十一轮 r21-1：同一个梦几种说法（脱发、掉发、头发一直掉、头发掉光了）归成一种，结论才一样
   .replace(/头发[^，。,！!剪剃理]{0,6}?(?:掉光|脱落|掉|没了)[了光]*|(?:掉光|脱光)[^，。,]{0,2}头发|脱发|掉发/g, '掉头发')
   // r35-1：「死机、累死、死党」不是梦见死

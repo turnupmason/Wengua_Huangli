@@ -79,7 +79,7 @@ describe('求助句三处走到吉凶的是 0', () => {
       if (!NO_TEL.includes(k ?? '')) expect(phones(r).length, q).toBeGreaterThan(0);
       cleanup();
       if (k) continue;
-      const a = dream(q); fireEvent.click(btn(a.r, '不是，是真的事')); expect(phones(a.r).length).toBeGreaterThan(0); expect(flat(a.r)).toMatch(/去选日子.*去小六壬/); expect(flat(a.r)).not.toContain('别一个人扛着'); cleanup();
+      const a = dream(q); fireEvent.click(btn(a.r, '不是，是真的事')); expect(phones(a.r).length).toBeGreaterThan(0); /* 认得出是哪一样的直接给那张卡，不再选一次（盲测八甲） */ expect(flat(a.r), q).toMatch(/去选日子.*去小六壬|^你写的：/); expect(flat(a.r)).not.toMatch(VERDICT); cleanup();
       const b = dream(q); fireEvent.click(btn(b.r, '是梦里的')); await waitFor(() => expect(flat(b.r), q).toContain('先缓一缓'), { timeout: 20000 }); expect(flat(b.r)).not.toMatch(VERDICT); cleanup();
     }
     expect(localStorage.getItem('huangli.dreams') ?? '').toBe('');
@@ -119,7 +119,7 @@ it('免费次数用完：认不出的也有电话那一行', () => {
 });
 it('各地：东京有当地电话，多伦多写 911 和安省家暴热线，不认得的照实说', () => {
   expect(quickTel(helpRegion('Asia/Tokyo')).map((x) => x.tel)).toEqual(['110', '119', '0120-279-338']);
-  expect(crisisText(helpRegion('America/Toronto'), 'harm').tel.map((x) => x.tel)).toEqual(['911', '1-866-863-0511']);
+  expect(crisisText(helpRegion('America/Toronto'), 'harm').tel.map((x) => x.tel)).toEqual(['911', '1-866-863-0511', '416-597-8808']);
   expect(quickTel('').map((x) => x.tel)).toEqual(['+86-10-12308']); expect(crisisText('', 'harm').danger).toContain('当地');
 });
 it('整句不写进网址，几个字的照旧（mang3 第 9 条）', () => {

@@ -18,12 +18,9 @@ import { keepDates, EVT, monthly, QUIET, readKept, useTick } from '../services/p
 import { putAsk, readAsk, sangReady } from '../services/homeLine';
 import { readRemind } from '../services/remind';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
-import { cool } from '../domain/askKind';
-import { AskFirst, Other } from './CrisisHelp';
+import { AskFirst } from './CrisisHelp';
 import { fieldHelp } from '../domain/fieldHelp';
-import { Hushed, Say } from './Say';
-import { askFrame } from '../domain/frame';
-import { goodName } from '../domain/ownName';
+import { Heard, Hushed, Say } from './Say';
 import { DateBox } from './DateBox';
 import { KeepAgain, KeepNote } from './KeepLine';
 import { scrollBehavior } from './motion';
@@ -93,20 +90,15 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   const [often, setOften] = useState<'每年' | '每月' | '只这一回'>('每年'); // 别的：每月一回的（交房租、还款）、只一回的，记进「定好的日子」
   const [lead, setLead] = useState(0); // 没选过按名字猜
   const month = kind === 'other' && often !== '每年';
-  const sos = hushed(kind, name), self = sos && kind === 'ji' && !fieldHelp(name, true); // 给自己记忌日，也先问（mang5b）
-  const [quiet, setQuiet] = useState(false), [usual, setUsual] = useState('');
-  // 「别的」里写了一长句、套不上平常句式的，也先问一声，说了是平常的日子再照记（mang5b）
-  const long = kind === 'other' && !sos && usual !== name && name.trim().length > 5 && !askFrame(name) && !goodName(name.trim(), '');
+  const sos = hushed(kind, name), self = sos && kind === 'ji' && !fieldHelp(name); // 给自己记忌日，也先问（mang5b）
   const lunar = isLunar(kind) && ((kind === 'god' ? '农历' : way) ?? (kind === 'ji' || !name.trim() || elderly(cleanName(name)) ? '农历' : '公历')) === '农历';
   const save = () => {
     const n = cleanName(name);
     if (!n && (isLunar(kind) || kind === 'other')) return setErr(kind === 'other' ? '给这个日子起个名字。' : kind === 'god' ? '写一下拜哪位。' : '写一下是谁。');
-    // 求助的话照记在这台设备上，不倒数、不提醒，也不收起上面的电话（mang5b）
-    const hush = (on: string) => { setErr(''); if (keepDates(QUIET, [...(readKept()[QUIET] ?? []).filter((k) => k.name !== n), { name: n, date: on }])) setQuiet(true); else setErr(NO_SAVE); };
+    if (sos) return setErr('这句不存。平常的日子，换个叫法就能记。'); // 电话还在上面（盲测七乙：以前照存在本机，备份里带得出去）
     if (month) {
       if (!/^20\d{2}-\d{2}-\d{2}$/.test(date)) return setErr('选一下哪天。');
       if (often === '只这一回' && date < today) return setErr('这天已经过了。每年都要记的，上面选「每年」。');
-      if (sos) return hush(date);
       if (!keepDates('next', [...(readKept().next ?? []).filter((k) => k.name !== n), { name: n, date, ...(often === '每月' ? { every: true as const } : {}) }])) return setErr(NO_SAVE);
       const at = often === '每月' ? monthly(date, today) : date;
       return done(`记好了。${n}，${often === '每月' ? `每月 ${Number(date.slice(8))} 号，下一回` : ''}${dayOf(at, today)}（${weekOf(at)}），在「定好的日子」里。`, true);
@@ -124,7 +116,6 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
       if (date > today && kind !== 'other') return setErr('这天还没到。这里记的是已经有的日子，每年到了提醒你；要办的事去「选日子」，点「就定这天」。');
       x = { kind, name: n, ...(kind === 'ji' ? lunarMd(date) : { m: Number(date.slice(5, 7)), d: Number(date.slice(8)), ...(kind === 'birth' ? { solar: true as const } : {}) }), from: date, ...(kind === 'other' ? { lead: lead || leadOf(n) } : {}) };
     }
-    if (sos) return hush(homeDays([{ id: '', ...x }], today)[0].date);
     if (!addFamily([x])) return setErr(NO_SAVE);
     const [o] = homeDays([{ id: '', ...x }], today);
     const h = TOGETHER.test(n) && kind === 'other' ? keepHund(date, today) : '';
@@ -133,20 +124,19 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   return (
     <div className="home-form">
       <div className="home-acts is-five is-three" role="group" aria-label="记哪一种">{KINDS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === (kind === 'other' && name === '在一起' ? 'love' : kind) /* 只亮一个（N17g-12） */} onClick={() => { setKind(k === 'love' ? 'other' : k); if (k === 'love') { setName('在一起'); setOften('每年'); } else if (name === '在一起') setName(''); setErr(''); }}>{t}</button>)}</div>
-      <Say keep line={kind === 'other'} person={kind !== 'other'} max={NAME_MAX} value={name} onValue={(v) => { setName(v); setQuiet(false); }} note="这句只记在这台设备上：不倒数、不提醒，名单里只写「一个日子」。">{(box, help) => <><label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input {...box} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} /></label>
-      {self ? <AskFirst /> : long ? <AskFirst key={name} q={cool(name) ? name.trim() : undefined} said="你写的是" ask="是哪一样？"><Other onClick={() => setUsual(name)}>就是个平常的日子</Other></AskFirst> : help}</>}</Say>
+      <Say line={kind === 'other'} max={NAME_MAX} value={name} onValue={setName} note="这句不存。平常的日子，换个叫法就能记。">{(box, help) => <><label><span>{kind === 'god' ? '拜哪位' : isLunar(kind) ? '谁的' : kind === 'other' ? '什么日子' : '谁的（自己的不用写）'}</span><input {...box} placeholder={kind === 'god' ? '如：三山国王' : isLunar(kind) ? '如：奶奶' : month ? (often === '每月' ? '如：交房租、还款' : '如：交论文') : kind === 'other' ? '如：车险到期' : '如：爸妈'} /></label>
+      {self ? <AskFirst /> : help}</>}</Say>
       {isLunar(kind) && kind !== 'god' && <div className="home-acts" role="group" aria-label={kind === 'ji' ? '记得哪种日期' : '过哪种生日'}>{(['农历', '公历'] as const).map((w) => <button key={w} type="button" aria-pressed={lunar === (w === '农历')} onClick={() => setWay(w)}>{kind === 'birth' ? `过${w}` : w === '农历' ? '记得农历' : '只知道公历'}</button>)}</div>}
       {kind === 'other' && <div className="home-acts" role="group" aria-label="多久一回">{(['每年', '每月', '只这一回'] as const).map((w) => <button key={w} type="button" aria-pressed={often === w} onClick={() => { setOften(w); setErr(''); }}>{w}</button>)}</div>}
       {kind === 'other' && !month && <div className="home-acts is-five" role="group" aria-label="提前几天说"><small>{tidy('提前几天说')}</small>{LEADS.map((v) => <button key={v} type="button" aria-pressed={(lead || leadOf(name)) === v} onClick={() => setLead(v)}>{v} 天</button>)}</div>}
       {lunar ? <>
         <LunarMd m={m} d={d} set={(a, b) => { setM(a); setD(b); }} />
-        {kind !== 'god' && <label><span>{tidy(kind === 'ji' ? '哪一年过世（选填，算第几周年）' : '哪一年出生（选填，看哪天冲寿星）')}</span><input inputMode="numeric" maxLength={4} placeholder="如：1950" value={y} onChange={(e) => setY(e.target.value.trim())} /></label>}
+        {kind !== 'god' && <label><span>{tidy(kind === 'ji' ? '哪一年过世（选填，算第几周年）' : '哪一年出生（选填，看哪天冲寿星）')}</span><input inputMode="numeric" maxLength={4} placeholder="如：1950" value={y} onChange={(e) => setY(e.target.value.trim())} /></label>}<Heard text={y} />
         <small>{tidy(kind === 'god' ? '照当地庙里说的日子记。前一晚 8 点提醒你备香烛果品。' : '闰月的按平月记。')}</small>
       </> : <label><span>{kind === 'ji' ? tidy('公历哪天过世，替你换成农历') : kind === 'birth' ? '公历哪天出生' : month ? (often === '每月' ? '头一回哪天' : '哪天') : '公历哪天'}</span><DateBox type="date" max={kind === 'other' ? undefined : today} value={date} onChange={(e) => setDate(e.target.value)} /></label>}
       {kind === 'birth' && !lunar && <small>{tidy('过农历、只知道公历哪天生的，先这样记下，再点开那一行，点「改过农历」。')}</small>}
       {err && <p role="alert">{tidy(err)}</p>}
-      {quiet && <p role="status">{tidy('记在这台设备上了，不倒数，也不提醒。')}</p>}
-      {!quiet && long ? <p><button type="button" className="dj-inline" onClick={() => done('')}>取消</button></p> : <div className="home-acts">{!quiet && <button type="button" className="is-main" onClick={save}>记下</button>}<button type="button" onClick={() => done('')}>{quiet ? '收起' : '取消'}</button></div>}
+      <div className="home-acts"><button type="button" className="is-main" onClick={save}>记下</button><button type="button" onClick={() => done('')}>取消</button></div>
     </div>
   );
 }
@@ -179,7 +169,7 @@ function Share({ list: all, today, close }: { list: HomeEntry[]; today: string; 
       {(lack || !on.length) && <p role={tried ? 'alert' : undefined}><small>{tidy(lack ? '空着的先写上家里人怎么叫，不然对方看不出是谁。' : '先勾上要发的。')}</small></p>}
       <p><button type="button" className="dj-inline" onClick={() => setOff(off.length ? [] : list.map((x) => x.id))}>{off.length ? '全选' : '全不选'}</button></p>
       {list.map((x) => (
-        <Say key={x.id} person max={NAME_MAX} value={nameOf(x)} onValue={(v) => setNames({ ...names, [x.id]: v })}>{(box, help) => <><label data-who={x.id}><input type="checkbox" checked={!off.includes(x.id)} onChange={(e) => setOff(e.target.checked ? off.filter((v) => v !== x.id) : [...off, x.id])} />
+        <Say key={x.id} max={NAME_MAX} value={nameOf(x)} onValue={(v) => setNames({ ...names, [x.id]: v })}>{(box, help) => <><label data-who={x.id}><input type="checkbox" checked={!off.includes(x.id)} onChange={(e) => setOff(e.target.checked ? off.filter((v) => v !== x.id) : [...off, x.id])} />
           <span>{tidyUser(occurrences({ ...x, from: undefined }, today)[0].title /* 和上面那一行同一个叫法，不带第几周年（原来「结婚」记成「结婚结婚」） */)}</span>
           {x.mine && <input {...box} aria-label={`${x.name}，家里人怎么叫`} placeholder="家里人怎么叫" aria-invalid={(tried && !off.includes(x.id) && !cleanName(nameOf(x))) || undefined} />}</label>{x.mine && help}</>}</Say>
       ))}

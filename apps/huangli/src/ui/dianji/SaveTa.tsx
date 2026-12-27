@@ -37,7 +37,7 @@ export function SaveTa({ me, ta, pair, call }: { me?: Someone; ta?: Someone; pai
     <section className="dj-save no-print" aria-label="把对方存下">
       <p>{tidyUser(gapName(`存下${name.trim() || call}，每天告诉你们哪天适合见面。`))}</p>
       {/* f30-1：这一格原来是没样式的小框（高 30、圆 5），套上表单的类，和别的输入框一个样 */}
-      <Say person max={8} value={name} onValue={setName}>{(box, help) => <><div className="pro-form"><label>怎么称呼（选填）<input {...box} placeholder="如：小林" /></label></div>{help}</>}</Say>
+      <Say max={8} value={name} onValue={setName}>{(box, help) => <><div className="pro-form"><label>怎么称呼（选填）<input {...box} placeholder="如：小林" /></label></div>{help}</>}</Say>
       <div className="dj-share">
         {other ? <><button type="button" onClick={() => put(self!, other)}>存下</button><button type="button" onClick={() => put(self!, other, true)}>只记着，不提醒</button></> : (['男', '女'] as const).map((s, k) => <button key={s} type="button" onClick={() => put({ ...pair![k], sex: s }, pair![1 - k])}>存下，我是{s}方</button>)}
         <button type="button" onClick={() => { try { localStorage.setItem(NO_SAVE, 'ta'); } catch { /* 存不了：只是这次不问 */ } setState('no'); }}>不用</button>

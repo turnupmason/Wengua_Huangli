@@ -80,7 +80,7 @@ it('「写一句」写了想不开的话：给电话；话留在这台设备上�
   expect(flat(c)).not.toContain('不想活');
   const i = c.querySelector('input')!;
   fireEvent.change(i, { target: { value: '想把药都吃了' } }); fireEvent.blur(i);
-  expect(flat(c)).toMatch(/12356.*这句只存在这台设备上：别处不翻出来/);
+  expect(flat(c)).toMatch(/12356.*这句不存/);
   cleanup(); expect(flat(render(<ShunNote day="2026-12-20" />).container)).not.toContain('药');
 });
 it('梦里说到眼下自己的也认', () => {
@@ -104,7 +104,7 @@ it('分种类：中风、孕晚期大出血、先走一步、天台问跳不跳�
   expect(['流血', '中风', '赌博', '服药', '看病哪天好'].map(helpInBook)).toEqual([null, null, null, null, null]); // 典籍里搜一个词是在查书
 });
 it('常年留的那一行：点开四个电话都在；先问的那句底下一定有热线', async () => {
-  const c = render(<XiaoliurenTool />).container, line = [...c.querySelectorAll('button')].find((b) => /找人帮忙/.test(b.textContent!))!;
+  const c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '面试' } }); const line = [...c.querySelectorAll('button')].find((b) => /找人帮忙/.test(b.textContent!))!;
   expect(flat(line)).toBe('心里撑不住，或者正有危险：找人帮忙›');
   fireEvent.click(line);
   expect(flat(c)).toMatch(/12356.*120.*110.*12338/);

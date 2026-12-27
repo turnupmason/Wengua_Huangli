@@ -4,6 +4,7 @@ import { animalOf } from '../domain/animalOf';
 import { overseas } from '../domain/almanacShared';
 import { TZ_OPTIONS, toBeijing, yearGz, type Bd } from '../services/jia';
 import { DateBox } from './DateBox';
+import { Heard } from './Say';
 import { hint } from './hint';
 import { ZhDate } from './JiaParts';
 import { tidy } from './tidy';
@@ -105,6 +106,7 @@ export function BirthInput({ label, value, onChange, required, name, bd, note, e
             const y = /^\d{4}$/.test(raw) ? Number(raw) : 0;
             apply({ ...l, y: y >= 1901 && y <= lastYear ? y : 0 }, raw);
           }} />
+          <Heard text={year} />
           <select aria-label="农历月" aria-describedby={zid} disabled={!l.y} value={l.m} onChange={(e) => apply({ ...l, m: Number(e.target.value) })}>
             <option value={0} disabled>请选择</option>
             {months.map((x: { m: number }) => <option key={x.m} value={x.m}>{x.m < 0 ? '闰' : ''}{MONTH_CN[Math.abs(x.m)]}月</option>)}
