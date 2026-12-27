@@ -251,7 +251,7 @@ const ALSO: [RegExp, string][] = [
   [/寒食/, '清明'], [/粽|端阳|龙舟|屈原/, '端午'], [/乞巧|牛郎|织女/, '七夕'], [/盂兰|七月半/, '中元'], [/赏月|月饼|八月十五/, '中秋'], [/登高|九月九/, '重阳'], [/天公/, '正月初九'], [/初伏|头伏|三伏/, '入伏'], [/数九|头九/, '冬至'], [/春社|秋社/, '社日'],
 ];
 /** 「北方小年」「二月二，龙抬头」、搜的「祭灶」→ 表里那一行的名字。 */
-export const jieKey = (name: string): string | undefined => (/梦/.test(name) ? undefined : Object.keys(JIE).find((k) => name.includes(k)) ?? ALSO.find(([re]) => re.test(name))?.[1]);
+export const jieKey = (name: string): string | undefined => (/梦|初一.{0,2}十五/.test(name) ? undefined : Object.keys(JIE).find((k) => name.includes(k)) ?? ALSO.find(([re]) => re.test(name))?.[1]);
 
 /** 农历节日在几月几日；小年还有廿四，除夕没有三十的取月底。 */
 const NONG: Record<string, [number, number]> = {

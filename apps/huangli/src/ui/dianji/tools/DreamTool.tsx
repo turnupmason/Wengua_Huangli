@@ -283,7 +283,7 @@ export function DreamTool() {
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
-  const shareLines = (s = say) => [s, ...(oldWait || old.tone === '' ? [] /* 第十一轮 r21-3：老书没说到的，不把自己的话安到老书头上 */ : [`老书：${old.good.replace(/^老书/, '')}${/收在下面|没有说到/.test(old.say) ? '' : `。${old.say}`}`])];
+  const shareLines = (s = say) => [s, ...(oldWait || old.tone === '' ? [] /* 第十一轮 r21-3：老书没说到的，不把自己的话安到老书头上 */ : [`老书：${old.good.replace(/^老书/, '')}${/往下点开|没有说到/.test(old.say) ? '' : `。${old.say}`}`])];
   // 《梦林玄解》：说得温和、对得上的摆出来；说得重的和只沾到字的各收一折（第十轮 p01-1、p03-12、p39-3、p19-5）
   const mlOpen = hrs.now?.mlShow(oldQ, seen, mlHits) ?? [];
   const mlFold = mlHits.filter((e) => menglin.now!.mlFit(e, oldQ) && !mlOpen.includes(e));
