@@ -55,6 +55,10 @@
 .dj-search-page .dj-search { scroll-margin-top: calc(60px + var(--app-safe-top)); }
 .app .dj-hint a { margin: 0 8px 0 0; }
 .app div.dj-hint { gap: 8px; }
+/* 整句问的、没找到的那一屏：一句话、几条相近的问句，一行一条 */
+.dj-none { display: grid; gap: 8px; }
+.dj-none > p { margin: 0; font: var(--fs-md)/1.7 var(--sn); color: var(--mo); }
+.app .dj-none > h2 { margin: 8px 0 0; font: 600 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 .dj-hint .dj-goes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .app .dj-hint .dj-goes a { margin: 0; }
 .app div.dj-hint > span:has(a) > a { margin: 0; }

@@ -5,6 +5,7 @@
  */
 import type { EventId } from './almanacShared';
 import { EVENT_LIST } from './almanacShared';
+import { fitted, type Half } from './askFit';
 import { commonAsk } from './commonAsk';
 import { cutAfter } from './cutAfter';
 import { bookIdOf, searchNotes } from './dianji';
@@ -218,7 +219,7 @@ const SAYS: Say[] = [
   [/(?:新房|装修完?|刚装好).{0,6}(?:多久|几个月|多长时间).{0,6}(?:住|搬)/, '入宅', s1('先看房子本身：开窗通风，等味道散尽，最好测一次甲醛；家里有孕妇、小孩的更要久些。能住人了，再挑日子搬。', pick('banjia'))],
   [/(?:搬家|搬进|搬新|新家|新房|入伙|入宅).{0,8}(?:第一[晚天夜]|头一?[晚天夜]|头天晚上|当[晚天])(?!.*(?:一个人|单独|婚|谁))/, '入宅', s1('当晚就住下，开灯、烧水、煮点热的吃，屋里有人气就好。老书只说进门别空手：茶壶、米、钱，随手带一样。', RUZHAI, pick('banjia'))],
   [/(?:搬家|搬进|搬新|新家|新房|入伙|入宅).{0,8}(?:开火|烧水|煮|生火|开伙)/, '入宅', s1('图个「红红火火」：灶上有了火，家里就有了人气。烧壶水、煮碗甜的就行，不用做一桌菜。这是民间的规矩，哪天开火跟着搬家那天走。', RUZHAI, pick('banjia'))],
-  [/(?:搬家|搬进|搬新|新家|新房|入伙|入宅).{0,8}(?:米|油盐|扫把|筷子)/, '入宅', s1('米是一家人的口粮，先进门，图个不愁吃穿。老书里也说，搬进新家人人别空手，茶壶、装米的东西，随手带一样。', RUZHAI, pick('banjia'))],
+  [/(?:搬家|搬进|搬新|新家|新房|入伙|入宅)(?!.{0,3}旧).{0,8}(?:米|油盐|扫把|筷子)/, '入宅', s1('米是一家人的口粮，先进门，图个不愁吃穿。老书里也说，搬进新家人人别空手，茶壶、装米的东西，随手带一样。', RUZHAI, pick('banjia'))],
   [/(?:搬家|搬新家|乔迁|入宅|入伙|进新[家房]|住新房).{0,5}(?:讲究|规矩|忌讳|习俗|注意|仪式|流程|步骤|准备|先搬|带什么|做什么)|(?:讲究|规矩|忌讳|注意).{0,4}(?:搬家|入宅|乔迁)/, '入宅', s1('老书说，搬进新家人人不空手：茶壶、米、钱，随手带一样。民间还讲究三样：米和锅先进门，当天开火煮点热的，头一晚家里有人住。', RUZHAI, pick('banjia'))],
   // 婚事
   [/(?:丧事|白事|过世|去世|走了?).{0,6}(?:多久|隔|几个月|多长|几年).{0,8}(?:喜事|婚)/, '嫁娶', s1('老书没有定死要隔多久。有的地方讲究赶在百日里办，有的要等满一年、三年，各家不一样，先问家里长辈。', pick('jiaqu'))],
@@ -338,7 +339,7 @@ function peel(s: string, now: Date, src: Src, doubt: boolean): BookAns | null {
 }
 
 /** raw：打进去的原话。答得出的给一句话、去处和要拿去书里找的词；拿不准的给空。求助的话由外面先挡（qiuzhu.ts）。 */
-export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
+export function bookAsk(raw: string, now: Date, src: Src, half: Half = []): BookAns | null {
   const s0 = clean(raw), s = normAsk(s0, now);
   const t = !/《|书|谁|作者|朝代|年代/.test(raw) && src.tools.find((x) => s.includes(x.label) && only(s.replace(x.label, '□')));
   if (/^[今明后][天日].{0,2}冲/.test(s)) return null; // 今天冲什么：照原来那句，直接说冲谁
@@ -350,7 +351,7 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   }
   // 神佛的名字多是两个字（月老、妈祖），也答；拼音换出来的词照词答
   if (s.length < 3) {
-    const l = libAnswer(s, now), f = l ? null : folkAsk(s, now);
+    const l = libAnswer(s, now), f = l ? null : folkAsk(s, now, false, false, half);
     return l ? (s === s0 ? null : { ...l, w: s }) : f && { say: f.say, go: f.go, w: f.w };
   }
   if (s.length > 24 || /梦(?!林)/.test(CALENDAR_ONLY ? s : s.replace(/周公解梦|解梦大全|解梦|^(?:梦见的事|做的梦|梦)(?:会|能)?.{0,2}(?:成真|是反的|相反|应验|当真|准不准|灵不灵)|^(?:同一个|一样的)梦|^(?:老|总|常|昨晚)?(?:做|有)了?(?:噩|恶)梦(?=怎么|要不要|能不能|说出|有什么)/g, '')) || /[他她]/.test(s)) return null;
@@ -359,16 +360,16 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   // 下面两张表只看对上的那几个字：别的字里有认不得的，又像在说自己、说身边人的难处，照旧先问（「室友两天没出房门，说对不起大家」）
   const doubt = unsureAway(raw) || maybeMeet(raw), fits = (re: RegExp) => { const m = re.exec(s); return !!m && (!doubt || only(s.replace(m[0], '□'))); };
   const folk = (k: ReturnType<typeof folkAsk>) => (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你]|死|哭|走了|反正|下一个|再也|最后|算了|给谁|谁来|谁管|谁陪/.test(rest)))(s.replace(k.cover, '□')) ? { say: k.say, go: k.go, w: k.w } : null);
-  const sp = folk(spec(s)); if (sp) return sp;
-  const x = /周堂/.test(s) ? undefined : SAYS.find(([re]) => fits(re));
-  if (x) return { ...x[2](s, now), w: x[1] };
+  const sp = folk(spec(s, half)); if (sp) return sp;
+  const fit = <T extends { say: string; w: string }>(a: T, re?: RegExp) => fitted(a, s, re, half);
+  for (const [re, w, f] of /周堂/.test(s) ? [] : SAYS) { const a = fits(re) && fit({ ...f(s, now), w }, re); if (a) return a; }
   const r = /帝君/.test(s) ? undefined : ROOM.find(([re]) => fits(re)), ra = r && askSearch(r[1] === '供桌' ? '供桌' : s, now);
-  if (ra) return { say: ra.say, go: ra.go, w: r[1] };
+  const ro = ra && fit({ say: ra.say, go: ra.go, w: r[1] }, r[0]); if (ro) return ro;
   const y = /讲究|规矩|忌讳|禁忌|注意|宜什么|忌什么|怎么[挑选]|什么日子(?:好|合适)|哪种日子/.test(s) && YAO.find(([re]) => re.test(s) && only(s.replace(re, '□').replace(/禁忌/, '')));
   if (y) return { say: `《中华择吉》里说，${y[1]}宜挑${y[2]}${y[3] ? `，避开${y[3]}` : ''}。哪几天合适，几部书合起来看好了，点下面。`, go: [pick(y[4]), YAO_DOC], w: y[0].exec(s)![0] };
   // 民间规矩、节日、神佛、属相（folkAsk.ts）。只问「X 是什么、有什么讲究」、X 又是老词的，照老词答，和单搜它一样
   const core = s.replace(/^(?:什么是|什么叫|啥是|啥叫)/, '').replace(/(?:是什么意思|是什么|是啥|什么意思|有什么讲究|怎么看|有什么用|(?:是)?干什么的|要注意什么)$/, '');
-  const whole = libAnswer(s, now), k = whole || EVENT_NAMES().has(core) || word(core, now, src, s) ? null : folkAsk(s, now, doing(s), doubt);
+  const whole = libAnswer(s, now), k = whole || EVENT_NAMES().has(core) || word(core, now, src, s) ? null : folkAsk(s, now, doing(s), doubt, half);
   const fk = folk(k); if (fk) return fk;
   const can = !whole && !k && !doubt && s.length < 14 && doing(s) ? canThen(s, now) : null, ev = can ? eventOf(s) : undefined;
   if (can && ev) return { say: can, go: [pick(ev)], w: new RegExp(ACT).exec(s)![0] };
@@ -377,12 +378,12 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
     return w ? { ...whole, w } : null;
   }
   if (EVENT_NAMES().has(s)) return null;
-  const p = /我|有人/.test(s) ? null : peel(s, now, src, doubt);
+  const p0 = /我|有人/.test(s) ? null : peel(s, now, src, doubt), p = p0 && fit(p0);
   // 「收日适合开业吗」：那张表里写了这件事的，补一句
   const e = p && /^[建除满平定执破危成收开闭]日$/.test(p.w) ? YAO.find(([re]) => re.test(s)) : undefined, at = e && (e[2].includes(p!.w) ? '列在合适的里头' : e[3].includes(p!.w) ? '要避开' : '');
   if (p && /抽血|打针|看病/.test(s)) return { ...p, say: `${p.say}身体上的事听医生的，约好哪天就哪天。` };
   if (p) return at ? { ...p, say: `${p.say}《中华择吉》里，${e![1]}这件事，${p.w}${at}。` } : p;
   // 「常问的」那一页列着的（为什么正月不能剪头发、为什么每本黄历写的不一样）；说到人、说得重的照旧先问
   const n = !doubt && !(DAY.test(s) && doing(s)) && (only(s) || (s.length < 17 && !/[我你]|爸|妈|孩子|老[公婆]|死|哭|打/.test(s))) ? commonAsk(s, now, true) : null;
-  return n ? { say: n.say, go: n.go ? [n.go] : [], w: new RegExp(ACT).exec(s)?.[0] ?? s } : null;
+  return n && fit({ say: n.say, go: n.go ? [n.go] : [], w: new RegExp(ACT).exec(s)?.[0] ?? s }, n.re);
 }
