@@ -842,13 +842,13 @@ function MineLine({ tail = [], f, mine, who, detail, hit, day, skip, noChong, wh
  * 填了「我家」：冲到谁点名，不冲也说一句（H-11、H-29：会员、免费、冲到孩子都说；H-20：一个人用他的称呼）；
  * 没填：说冲哪个属相，给「填生日」入口（H-14、H-34）。免费版只这一句，不给理由（D-0021 第 24 点）。
  */
-/** 网页里什么都没存着的：头一回来，还是 7 天没来被清掉、换了标签页，这里分不出，就都给一行小字指路（r12c-2、r12k，前后四回走查都说首页当 TA 没来过）；存了东西、点过「不用了」就没有。被清掉认得出的，上面那条已经说了。 */
+/** 网页里什么都没存着的：头一回来，还是 7 天没来被清掉、换了标签页，这里分不出，就都给一行小字：先说这个软件帮人做什么，再指去拿回来（r12c-2、r12k，前后四回走查都说首页当 TA 没来过；新来的看不懂「拿回来」，2026-12-26）；存了东西、点过「不用了」就没有。被清掉认得出的，上面那条已经说了。 */
 const BACK = '拿回来';
 function BackLine() {
   const [on, setOn] = useState(() => !hasNativeBridge() && !standalone() && !anyKept() && !wasWiped() && !['kept.v1', 'hold.v1', 'ta.v1'].some((k) => localStorage.getItem(`huangli.${k}`)) && !readAsk()[BACK]);
   const [more, setMore] = useState(() => ((d) => !!d && daysTo(d, ymd(new Date())) > -7)(readAsk()[MORE]) && !readAsk()[BACK]); // 拿回来一件了，别的还没回来（r12l-3）
   if (more) return <p className="leaf-back is-more"><span>还有别的定过的，点日历里那条就回来</span><button type="button" onClick={() => { putAsk(MORE, ''); setMore(false); }}>不用了</button></p>;
-  return on ? <p className="leaf-back"><a href="#/cunfen">以前定过日子的，<span className="is-cal">点日历那条，或</span>在这里<span className="alm-nw">拿回来<span className="go" aria-hidden="true"> ›</span></span></a><button type="button" onClick={() => { putAsk(BACK, 'x'); setOn(false); }}>不用了</button></p> : null;
+  return on ? <p className="leaf-back"><span>办事挑日子<span className="is-wide">，八部古书合着看</span></span><a href="#/cunfen" aria-label="以前定过的日子，在这里拿回来">以前定过的<span className="go" aria-hidden="true"> ›</span></a><button type="button" onClick={() => { putAsk(BACK, 'x'); setOn(false); }}>不用了</button></p> : null;
 }
 /** 还没满月的孩子叫什么：冲不冲都照常带，今日页、选日子同一句（L05-10、L05-H）。 */
 const newborns = (jia: Jia, d: string) => new Set((jia.kids ?? []).filter((k) => k.birth <= d && d < manyueDay(k.birth)).map((k) => k.name || '孩子'));

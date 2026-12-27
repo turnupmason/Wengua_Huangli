@@ -32,7 +32,7 @@ export function GoClock({ date }: { date: string }) {
   );
 }
 /** 只在逗号后面折行，「15–19 点歇」不拆成两半。 */
-export const Phrases = ({ s }: { s: string }) => <>{cutAfter(s, '，').map((x) => <span key={x} className="nobr">{tidy(x)}</span>)}</>;
+export const Phrases = ({ s }: { s: string }) => <>{cutAfter(s, '，；').reduce<string[]>((out, x) => { const p = out[out.length - 1] ?? ''; if (p.lastIndexOf('（') > p.lastIndexOf('）')) out[out.length - 1] += x; /* 括号里的逗号不断：「（9–11 点，上午）」 */ else out.push(x); return out; }, []).map((x) => <span key={x} className="nobr">{tidy(x)}</span>)}</>;
 /** 首页点开「今天出车」：再往后八趟，一趟一行，好不好走、几点歇（N12 要什么）。date 那一趟上面已经说了。 */
 export function Trips({ today, date }: { today: string; date: string }) {
   const x = useDrive();

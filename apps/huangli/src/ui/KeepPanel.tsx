@@ -58,13 +58,13 @@ function FileCard({ onDone }: { onDone: () => void }) {
   const mine = mineLines(), saved = sinceSaved(), held = heldBack();
   const [raw, setRaw] = useState(false);
   // 「我的」里「看全部 19 个」比这里多：那边把照资料算出来的也数上了，写明，不叫人以为少存了（App-26）
-  const today = ymd(new Date()), more = [familyAll(today).length > readFamily().length && '「我家」填的生日', followRows(today).some((x) => !x.reno) && '跟着来的日子（回门、续保这些）'].filter(Boolean);
+  const today = ymd(new Date()), more = [familyAll(today).length > readFamily().length && '「我家」填的生日算出来的日子', followRows(today).some((x) => !x.reno) && '跟着来的日子（回门、续保这些）'].filter(Boolean);
   return (
     <section className="remind-card" id="wenjian">
       <h2>存成一个文件</h2>
-      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{more.length > 0 && <p className="remind-note">{tidy(`${more.join('、')}会自动算回来，不用另存。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
+      {mine.length ? <><p className="remind-note">这台设备上有：</p><Lines xs={mine} />{more.length > 0 && <p className="remind-note">{tidy(`${more.join('、')}，拿回来时会自动补上。`)}</p>}{saved && <p className="remind-note">{tidy(saved.got ? `这里放的是${dateLabel(saved.at)}存的那份${saved.n ? `，之后在这台上又添改了 ${saved.n} 样，再存一份才带得走` : ''}。${OLD_PHONE}` : `上次存：${dateLabel(saved.at)}${saved.n ? `，之后添改了 ${saved.n} 样，再存一份才带得走` : '，之后没有新添的'}。`)}</p>}</> : <p className="remind-note">{tidy(`这台设备上还没存过资料。以前存过文件的，在这里拿回来。${hasNativeBridge() || iosSafari() /* 下面那张卡里说 */ ? '' : '放进过手机日历的日子、发给过 TA 的单子，点那一条进来也行。'}${homeIcon() ? 'Safari 里存过的：回 Safari 打开「存一份资料」，从那一页再加一次主屏幕，就带过来了。' : ''}`)}</p>}
       {held > 0 && <><div className="remind-feeds"><label><input type="checkbox" checked={raw} onChange={() => setRaw(!raw)} />连原话一起存</label></div>
-        <p className="remind-note">{tidy(raw ? '文件里会有原话，谁拿到这个文件都看得到，自己收好。' : `你写过 ${held} 句像在说难处的话，原话只存在这台设备上，文件里写「一句话」。要带着走，就勾上。`)}</p></>}
+        <p className="remind-note">{tidy(raw ? '文件里会有原话，谁拿到这个文件都看得到，自己收好。' : `有 ${held} 句比较私人的话，默认不放进文件，只留在这台设备上。要带走，就勾上。`)}</p></>}
       <div className="remind-acts keep-acts">
         {mine.length > 0 && <button type="button" className="is-main" onClick={() => { setMsg(inChat() ? '' : hasNativeBridge() ? '在弹出的单子里选「存储到“文件”」。文件叫「黄历资料」，换了手机，到这里点「拿回来」选它就行。' : `${homeIcon() ? '选「存储到“文件”」' /* 主屏幕图标打开的走系统分享面板，照面板上的叫法 */ : '存在下载文件夹里' /* 电脑、手机浏览器都是直接下载，没有哪一项可选（34j-5） */}。文件叫「黄历资料」，换${homeIcon() || iosSafari() ? '手机' : '电脑、换手机'}、换浏览器，到这里点「拿回来」选它就行。`) /* r08-32-2 */; void saveAll(raw).then(onDone); }}>存一份</button>}
         <label className="keep-file">拿回来
@@ -111,7 +111,7 @@ function SafariCard({ user }: { user: boolean }) {
     }, () => setLeft('all'));
   });
   const file = mine && left === 'all';
-  const also = [!CALENDAR_ONLY && left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', mine && !file && heldBack() > 0 && '像在说难处的原话不带过去，要的话在下面存成文件，勾上「连原话一起存」', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
+  const also = [!CALENDAR_ONLY && left === 'some' && mine && '问过的事和我的梦太多，带不过去，要的话先存成文件', mine && !file && heldBack() > 0 && '比较私人的那几句话不带过去，要的话在下面存成文件，勾上「连原话一起存」', !!localStorage.getItem('huangli.pro.v1') && '日课单要在「日课单」页另外导出', user && '到那边要再登录一次', mine && !file && '这一页的网址里带着你存的东西，别转发给人'].filter((x) => !!x);
   return (
     <section className="remind-card" id="safari">
       <h2>{tidy(mine ? '加到主屏幕，存的就不会丢' : '以前存过，现在没了？')}</h2>

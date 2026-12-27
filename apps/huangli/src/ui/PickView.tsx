@@ -74,7 +74,7 @@ import { wasMember, type EntitlementState } from '../services/entitlement';
 import type { Holiday, HolidayRegion } from '../domain/holidays';
 import * as holidayTables from '../domain/holidayTables';
 import { isOfficeDay } from '../domain/holidayTables';
-import { trialNote, joinLabel } from '../domain/products';
+import { joinLabel, trialSay } from '../domain/products';
 import { PickJiaCard, BirthInput, jiaReady as jiaCardReady } from './PickJiaCard';
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzFor, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
@@ -2037,7 +2037,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const third = zqDeath && zqDeath <= todayStr && shiftDay(zqDeath, 9) >= todayStr ? shiftDay(zqDeath, 2) : '';
   // D-0039 第 7 条：丧事不拿「开通」当答案，会员入口只在页尾留一行小字
   const sangNotice = SANG.has(event) && entitlement === 'free' && (
-    <p className="alm-src pick-sang-foot">{tidy(['想看每天的依据和时辰，可以', <button key="j" type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>, `。${trialNote(hasNativeBridge())}`])}</p>
+    <p className="alm-src pick-sang-foot">{tidy(['想看每天的依据和时辰，可以', <button key="j" type="button" className="dj-inline" onClick={() => openAccount('join')}>开通会员</button>, `。${trialSay(hasNativeBridge())}`])}</p>
   );
 
   // 这个月没有好日子的：最近哪天、这个月就要办哪天，结论卡都说了，月历上不再说一遍；整年、整月犯忌的原因卡里没有，照说

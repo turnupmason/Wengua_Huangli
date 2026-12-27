@@ -41,10 +41,9 @@ export function noteTrial(left: boolean) {
   try { if (left) localStorage.removeItem(TRIED); else localStorage.setItem(TRIED, '1'); } catch { /* 存不了：按钮照旧写免费试，付款页会说清 */ }
 }
 /** 打开开通页的按钮（第十一轮 r32-3、D-0039：最大的卖点写在按钮上）；丧葬的事照旧写「开通会员」。 */
+const tried = () => { try { return localStorage.getItem(TRIED) === '1'; } catch { return false; /* 读不了：当没试过 */ } };
 export function joinLabel(about = ''): string {
-  let tried = false;
-  try { tried = localStorage.getItem(TRIED) === '1'; } catch { /* 读不了：当没试过 */ }
-  return tried || /葬|殡|殓|丧|坟|墓|灵|成服|做七|过世/.test(about) ? '开通会员' : `免费试 ${YEARLY.trialDays} 天`;
+  return tried() || /葬|殡|殓|丧|坟|墓|灵|成服|做七|过世/.test(about) ? '开通会员' : `免费试 ${YEARLY.trialDays} 天`;
 }
 /** 付款方式（第四轮 D-01 u1：写明能用什么付）。网页经 Stripe 收银行卡。 */
 // fix16 E-24c 原写银联；D-0024 第 27 条：先不写银联，创始人在 Stripe 后台核实后再加（与介绍页同一句）
@@ -53,6 +52,13 @@ export const PAY_NOTE = '网页版用银行卡（信用卡、借记卡）或 App
 export const REFUND_NOTE = '扣款后，已开始的这一期一般不退剩余天数；重复扣、误扣，或因我们的原因用不了的，30 天内写信到 support@wengualabs.com，核实后原路退。';
 /** 价钱底下那一句：先试、哪天扣、怎么不扣。没试过的才说；完整的条件在 trialNote（同一张卡里点开看）。 */
 export const trialLine = (native: boolean) => `先免费试 ${YEARLY.trialDays} 天，第 ${YEARLY.trialDays + 1} 天才扣款${native ? '；至少提前 24 小时取消，不收钱' : '，之前取消不收钱'}。`;
+/** 付费卡上那一句，各处都从这里取：能试的说先免费试几天（丧事的按钮不写「免费试」，这一句照说），试过的只说自动续费。 */
+export const trialSay = (native: boolean) => (tried() ? '按年或按月自动续费，随时可以取消。' : trialLine(native));
+/** 钮上没写「免费试」、其实还能试的（丧事），钮旁边补这一句；别的给空的。 */
+export const trialTail = (about: string | undefined, native: boolean) => (tried() || /试/.test(joinLabel(about)) ? '' : trialLine(native));
+/** 怎么扣款，点开看的那段。 */
+export const chargeNote = (native: boolean) => (tried() ? '按美元扣款，扣款日以付款确认页为准。' : `${trialNote(native)}试用完按年或按月自动续费，随时可以取消。按美元扣款。`);
+export const chargeHead = () => (tried() ? '怎么扣款' : '怎么试用、怎么扣款');
 /** 价格一句拆成一档一行：[钱数, 「约合」「折合每月」]。锁卡、开通卡都这样排。 */
 export const priceRows = (t: string) => t.split(/，?或 /).map((x) => /^([^（，]+)(?:（(.+)）)?/.exec(x)!.slice(1));
 /** 年付比按月付十二个月少花多少，照两个标价实算；币种写法不一样、算不出的给 null。 */

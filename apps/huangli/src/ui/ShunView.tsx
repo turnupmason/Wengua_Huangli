@@ -74,7 +74,7 @@ export function ShunView() {
       </section>}
       {rows.length > 0 && cal}
       {Object.keys(all).length >= 30 && <Year all={all} today={today} />}
-      {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2>{same.length > 0 && <><h3>差不多的，记过几回</h3><ul className="home-rows">{same.map((g) => <li key={g.days}><span><b>{tidyUser(g.say)}</b><small>{tidy(g.days)}</small></span></li>)}</ul><h3>一天一天的</h3></>}<ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${dayOf(d, today)}，${SHUN_WORD[x.v]}`)}</b>{x.n ? <small>{tidyUser(x.n)}</small> : <Hushed label="一句话" text={raw[d].n!} />}</span></li>)}</ul></section>}
+      {notes.length > 0 && <section className="home-days is-card"><h2>写过的</h2>{same.length > 0 && <><h3>差不多的，记过几回</h3><ul className="home-rows">{same.map((g) => <li key={g.days}><span><b>{tidyUser(g.say)}</b><small>{tidy(g.days)}</small></span></li>)}</ul><h3>一天一天的</h3></>}{notes.some(([, x]) => !x.n) && <p><small>{tidy('比较私人的先收起来，怕旁边的人看见；点开就是原话。')}</small></p>}<ul className="home-rows">{notes.slice(0, 60).map(([d, x]) => <li key={d}><span><b>{tidy(`${dayOf(d, today)}，${SHUN_WORD[x.v]}`)}</b>{x.n ? <small>{tidyUser(x.n)}</small> : <Hushed label="一句话" text={raw[d].n!} />}</span></li>)}</ul></section>}
       {((m) => m && <MonthImage m={m} now={today.slice(0, 7)} />)(shunMonth(all, today, zhi))}
       <p><small>{tidy('只存在这台设备上，不发给服务器。换手机')}<span className="alm-nw">先<a href="#/cunfen">存一份</a>。</span></small></p>
     </div>

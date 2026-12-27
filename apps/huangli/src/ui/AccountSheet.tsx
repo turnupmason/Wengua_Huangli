@@ -132,7 +132,7 @@ function Gains() {
 }
 const MoreGains = () => {
   const { list } = asked();
-  return <details className="acct-help"><summary>另外 {list.length - firstN()} 样</summary><ul className="acct-perks">{list.slice(firstN()).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>;
+  return <details className="acct-help"><summary>{tidy(`会员还有另外 ${list.length - firstN()} 样`)}</summary><ul className="acct-perks">{list.slice(firstN()).map((p) => <li key={p}>{tidy(p)}</li>)}</ul></details>;
 };
 /** 两档并排：点哪档就选哪档，不扣钱；开通按底下那一颗。 */
 function Plans({ on, pick, money = (id) => planOf(id).price, off = () => false, wait = '' }: { on: HuangliProductId; pick: (id: HuangliProductId) => void; money?: (id: HuangliProductId) => string; off?: (id: HuangliProductId) => boolean; wait?: string }) {
@@ -164,7 +164,7 @@ function Pitch({ plan, pick, go }: { plan: HuangliProductId; pick: (id: HuangliP
     <div className="acct-pitch">
       <Gains />
       <Plans on={plan} pick={pick} />
-      {isNative() && <p className="acct-fine">{tidy('登录后写着你当地的价钱。') /* App Store 的当地价登录后才取得到（r21h-7） */}</p>}
+      {isNative() && <p className="acct-fine">{tidy('登录后显示你当地的价格。') /* App Store 的当地价登录后才取得到（r21h-7） */}</p>}
       {days > 0 && <TrialSteps days={days} />}
       <div className="acct-folds">
         <MoreGains />
@@ -194,14 +194,19 @@ const after = (n: number) => ymd(new Date(Date.now() + n * 864e5));
 export function trialSteps(days: number, native: boolean, d = after(days)): string[] {
   const on = `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
   return [
-    `先填付款方式，当天不扣钱${native ? '（从你的苹果账户扣）' : ''}。`,
+    native ? '用苹果账户付款，当天不扣钱。' : '先填付款方式，当天不扣钱。',
     `${on}起扣款，按你选的年度或月度自动续费；在那之前免费用。`,
     `不想续，${native ? '提前至少 24 小时到 ' : `${on}以前到`}${cancelAt(native)}取消，就不收钱。`,
     refundSay(native),
   ];
 }
-/** 扣款日的前一天记一条，再往前一晚提醒：苹果要求提前 24 小时取消，当天才提醒来不及。 */
-const dueDay = (date: string, title = '问卦•黄历试用明天到期，明天起扣款'): IcsDay => ({ title, date, note: `不想续：${isNative() ? '' : '打开问卦•黄历，'}${cancelAt()}里取消。` });
+/** 日历那条放在扣款的前一天，全站都是前一晚 8 点响，正好提前两天：苹果要提前 24 小时取消，再晚就来不及。写哪天到期，不写「明天」：响的时候还有两天。due：扣款那天。 */
+export const DUE_SAY = '提前两天的晚上 8 点';
+export const dueDay = (due: string, what: '试用' | '会员' = '试用', native = isNative()): IcsDay => ({
+  title: `问卦•黄历${what}${Number(due.slice(5, 7))}月${Number(due.slice(8))}日到期，${what === '试用' ? '当天起扣款' : '自动续费的当天扣款'}`,
+  date: new Date(Date.parse(`${due}T00:00:00Z`) - 864e5).toISOString().slice(0, 10),
+  note: `不想续，今天就取消：${native ? '' : '打开问卦•黄历，'}${cancelAt(native)}里取消。`,
+});
 /** 这几步在窄屏大字下（320 宽超大字一行十来个字）只在该断的地方断，字一个不改（D-0047 追加）：
  * 「12月31日以前到」连着，后面的路径「我的」›「我的账号」›「管理订阅」就从行头起、两行排完（原来「到「我的」›」占一行，路径折三行）；
  * 「当天不扣钱」「24 小时」「苹果账户」「30 天内」「取消，」不从中间拆（App 里 402 宽标准字出过「苹果账｜户」）。字间垫不断行的零宽字（同「用密码登录」），整句仍交给 tidy 排，引号、句尾照旧。
@@ -217,8 +222,8 @@ const TrialSteps = ({ days, calendar }: { days: number; calendar?: boolean }) =>
     <p className="acct-more-h">怎么试、怎么扣</p>
     <ol>{trialSteps(days, isNative()).map((x) => <li key={x}>{stepLine(x)}</li>)}</ol>
     {calendar
-      ? <CalendarButton label="怕忘：把试用到期加到日历" name="问卦黄历-试用到期" days={() => [dueDay(after(days - 1))]} />
-      : <p>{tidy('怕忘的，开通时可以把「试用到期」加到手机日历，会提前一天提醒。')}</p>}
+      ? <CalendarButton label="怕忘：把试用到期加到日历" says={`会在${DUE_SAY}提醒，还来得及取消。`} name="问卦黄历-试用到期" days={() => [dueDay(after(days))]} />
+      : <p>{tidy(`怕忘的，开通时可以把「试用到期」加到手机日历，会在${DUE_SAY}提醒。`)}</p>}
   </div>
 );
 // ---------------------------------------------------------------- 登录
@@ -555,7 +560,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
         </p>
         {/* 刚开始试用、快到期的：到期日以账号里的为准，再给一次加日历 */}
         {member && plan !== 'permanent' && detail?.until && Date.parse(detail.until) - Date.now() < 10 * 864e5 && Date.parse(detail.until) - Date.now() > 2 * 864e5 && (
-          <CalendarButton label="到期前提醒我（加到日历）" name="问卦黄历-会员到期" days={() => [dueDay(ymd(new Date(Date.parse(detail.until!) - 864e5)), '问卦•黄历会员明天到期，自动续费的明天起扣款')]} />
+          <CalendarButton label="到期前提醒我（加到日历）" name="问卦黄历-会员到期" days={() => [dueDay(ymd(new Date(detail.until!)), '会员')]} />
         )}
         {state === 'error' && (
           <p className="acct-muted">
