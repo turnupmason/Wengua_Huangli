@@ -10,7 +10,7 @@ import { both, fewDays, FEST, LUNAR, inSpan, NUM, n, PART, spanIn, splitParts, t
 export { askHour, bits, inSpan, type Hours, type Off, type Span } from './spanParts';
 
 const C = '[一二三四五六七八九十]', WK = '(?:周|星期|礼拜)', CAL = '(?:(?:农历|阴历|旧历|公历)的?)?';
-const LD = `(?:初${C}|廿[一二三四五六七八九]?|三十|[一二]?十[一二三四五六七八九]?)`, DN = '(?:\\d{1,2}|[二三]?十?[一二三四五六七八九]|[二三]?十)[日号]';
+const LD = `(?:初${C}|廿[一二三四五六七八九]?|三十一?|[一二]?十[一二三四五六七八九]?)`, DN = '(?:\\d{1,2}|[二三]?十?[一二三四五六七八九]|[二三]?十)[日号]';
 const MON = `(?:(?:这个?|本|下下个?|下个?)月|闰?(?:\\d{1,2}|正|冬|腊|元|${C}{1,2})月)(?!子|嫂|饼|老|供|经)`;
 const YEAR = '(?:今年|明年|来年|后年|20\\d\\d(?:年|(?!\\d|年)))的?';
 const STEP = `(?:(?:之|以)?[前后]的?(?:${NUM})(?:个?(?:天|${WK})|个月))`;
@@ -239,6 +239,14 @@ function read1(q1: string, today: string): Read {
   const say = `${yr && !joined.includes(yr) ? yr : ''}${joined}${tailed && !/前$/.test(joined) ? '之前' : ''}${eve ? '之前' : ''}${wide ? `前后${wide[1]}天` : ''}`;
   return { span: w && { from: w.from, to: w.to, say, ...(w.days ? { days: w.days } : {}) }, off, cut: blank([...ps0, ...(wide ? [{ i: wide.index, j: wide.index + wide[0].length }] : [])].sort((a, b) => a.i - b.i)), rest: parts.rest, lost };
 }
+/** 话里说了孩子哪天满月、满百天的（「宝宝1月6号满百天」「满月是1月20号」）：那天，和倒推出来的生日；说的是哪天摆酒的不算。 */
+export const kidFull = (q: string, today: string): { day: string; birth: string } | null => {
+  const D = '((?:明年)?[\\d一二三四五六七八九十]{1,3}月[\\d一二三四五六七八九十廿初]{1,3}[号日]?|明天|后天|大后天|[这下]?(?:周|星期|礼拜)[一二三四五六日天])', K = '(满月|满?百[天日]|满?(?:一百|100)天)(?![酒宴席])';
+  const a = new RegExp(`${D}(?:那天|就|才|正好|刚好|是|宝宝|孩子)*${K}`).exec(q), b = a ? null : new RegExp(`${K}(?:那天|的日子|正好|刚好|是|在)+${D}`).exec(q);
+  const s = a || b ? askSpan(a ? a[1] : b![2], today) : null, d = s?.from === s?.to ? s?.from : undefined;
+  const birth = d && new Date(Date.parse(d) - (/满月/.test(a ? a[2] : b![1]) ? 29 : 99) * 864e5).toISOString().slice(0, 10);
+  return birth && birth <= today ? { day: d!, birth } : null;
+};
 export const askSpan = (q: string, today: string): Span | null => read(q, today).span;
 export const splitOff = (q: string, today: string): { rest: string; off: Off | null } => read(q, today);
 export const askOff = (q: string, today: string): Off | null => read(q, today).off;
