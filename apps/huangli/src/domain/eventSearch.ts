@@ -662,13 +662,16 @@ export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00
  */
 function weigh(r: EventSearch, said: string, now: Date): EventSearch {
   const q = toJian(said).toLowerCase();
-  if (q.length < 4 || r.meet || (r.none && !VAGUE.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!PICKING.test(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
+  if (q.length < 4 || r.meet || (r.none && !VAGUE.test(r.none) && !/放哪边好|坏了就修/.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!PICKING.test(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
   const g = guess(said, dayIso(now)), id = g?.id as EventId;
   if (g?.id === 'none' && g.lead >= 4 && !r.none && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
   if (!g || g.id === 'none' || r.hits[0]?.id === (r.none ? '' : id) || HIDDEN_EVENTS.includes(id)) return r;
   const hs = heard(said, now), top = hs[0];
-  if (r.none ? g.lead < 5 || !g.w || BURIAL.test(id) || (!PICKING.test(q) && (/[他她]/.test(q) || bodyOf(said, dayIso(now)).length > 9)) : (top && !top.soft && ((events().has(top.w) && [`哪天${top.w}`, `${top.w}哪天`, `想${top.w}`].some((x) => q.includes(x))) || hs.some((h) => h.hit.id === id))) || g.lead < (top?.soft || top?.faint ? 2 : 4)) return r;
-  return { hits: [r.hits.find((h) => h.id === id) ?? { id, label: labelOf(id) }, ...r.hits.filter((h) => h.id !== id).slice(0, 2)], w: g.w || bodyOf(said, dayIso(now)).split('，').find((x) => x.length > 1)?.slice(0, 6) };
+  // 他拿「哪天」「想」指着的那件是原名的，照他说的；别的词认得的，这张表要像得多才改
+  const named = !!top && !top.soft && events().has(top.w) && [`哪天${top.w}`, `${top.w}哪天`, `想${top.w}`].some((x) => q.includes(x));
+  if (r.none ? g.lead < 4.5 || !g.w || BURIAL.test(id) || (!PICKING.test(q) && (/[他她]/.test(q) || bodyOf(said, dayIso(now)).length > 9)) : named || g.lead < (top?.soft || top?.faint ? 2 : 3)) return r;
+  const was = r.none ? undefined : r.hits[0];
+  return { hits: [r.hits.find((h) => h.id === id) ?? { id, label: labelOf(id) }, ...r.hits.filter((h) => h.id !== id).slice(0, 2)], w: hs.find((h) => h.hit.id === id)?.w || bodyOf(said, dayIso(now)).split('，').find((x) => x.length > 1 && x.length < 9 && (!g.w || x.includes(g.w))) || '这句话', ...(was && top && !top.soft && !top.faint ? { also: [was] } : {}) };
 }
 const trifle = (said: string): EventSearch => ({ hits: [], link: { href: '#/today', label: '看今日宜忌' }, none: `「${toJian(said.trim())}」是日常小事，不用挑日子；想看今天好不好，看今日宜忌。` });
 const PICKING = /哪[天日]|日子|几号|挑|吉|适合|合适|宜|好不好|行不行/;
@@ -841,6 +844,7 @@ function hear(q0: string, now = new Date(`${nowClock().day}T12:00:00`)): { evs: 
   const trip = (x: { hit: EventHit; w: string }) => (x.hit.id === 'chuxing' ? /[去回到来飞赴]|国外/.test(x.w) : x.hit.id === 'qifu' && /^[去到]/.test(x.w) && !/[拜求香愿供]/.test(x.w)) && !/顺便|顺带|然后/.test(all);
   if (out.every((x) => x.late === 1 || trip(x))) run(all.split('，').map((c) => (idle.some((w) => c.includes(w)) ? '　'.repeat(c.length) : c)).join('，'), true); // 有不用挑日子的那半句不再归类
   for (const x of out) if (x.late === 1 && !/^(?:chuxing|dongtu)$/.test(x.hit.id) && !out.some((y) => !y.late && y.at > x.at) && lead0(x) > 1) x.late = 0; // 「诊所装修好了，哪天开门」
+  for (const x of out) if (!x.late && /^(?:了(?=[，\s])|[完好](?=[\u4e00-\u9fff]))/.test(all.slice(x.at + x.w.length)) && !/(?:要|快|该|想|准备|打算)[^，]{0,2}$/.test(all.slice(0, x.at)) && out.some((y) => !y.late && y.at > x.at)) x.late = 2; // 「买房了，想在过年前搬过去」「装修完开张」
   if (out.some((x) => !trip(x) && x.late !== 1)) for (const x of out) if (trip(x)) x.late ||= 1;
   // 「刚升职，三月哪天搬家」「跟同学合伙，哪天开张」：挨着「哪天」的那件才是要挑日子的；用「顺便」「和」连着的照先后
   const lead = (x: { hit: EventHit; at: number; w: string }) => Math.max(lead0(x), ...again.filter((y) => y.id === x.hit.id).map(lead0));

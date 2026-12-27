@@ -2651,7 +2651,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <button type="button" onClick={() => (pickerOpen ? closePicker() : setPickerOpen(true))} aria-expanded={pickerOpen}>{pickerOpen ? '收起' : '更换事项'}</button>
           </p>
         )}
-        {heard && event !== 'all' && !pickerOpen && <p className="alm-why-note">{heard.w && <>{tidyUser(`照「${heard.w}」看的，不是这件`)}<button type="button" className="dj-inline" onClick={() => setPickerOpen(true)}>点这里换</button>。</>}{heard.also.map((h) => <Fragment key={h.id}>{tidyUser(`你还说了${h.said ?? h.label}，`)}<button type="button" className="dj-inline" onClick={() => pick(h.id, heard.q, h.said, { w: '', also: [{ id: event as EventId, label: eventLabel(event), ...(saidW ? { said: saidW } : {}) }] })}>{withGo(`看${h.said ?? h.label}的日子`)}</button></Fragment>)}</p>}
+        {heard && event !== 'all' && !pickerOpen && <p className="alm-why-note">{heard.w && <>{tidyUser(`照${heard.w === '这句话' ? heard.w : `「${heard.w}」`}看的，不是这件`)}<button type="button" className="dj-inline" onClick={() => setPickerOpen(true)}>点这里换</button>。</>}{heard.also.map((h) => <Fragment key={h.id}>{tidyUser(`你还说了${h.said ?? h.label}，`)}<button type="button" className="dj-inline" onClick={() => pick(h.id, heard.q, h.said, { w: '', also: [{ id: event as EventId, label: eventLabel(event), ...(saidW ? { said: saidW } : {}) }] })}>{withGo(`看${h.said ?? h.label}的日子`)}</button></Fragment>)}</p>}
         {!twoCol && topPart}
         <p className="alm-label">
           <b>{tidy(["选一件要办的事", !asMember && <span className="alm-member-tag">会员</span>])}</b>

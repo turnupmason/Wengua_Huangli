@@ -416,7 +416,7 @@
 给孩子安小床	anchuang
 修厨房	xiuchu
 改厨房	xiuchu
-装修厨房	xiuchu
+装修厨房	zhuangxiu
 换橱柜	xiuchu
 做整体橱柜	xiuchu
 修厕所	zuoce
@@ -1688,7 +1688,7 @@ June wedding 哪天好	jiaqu
 开网店上架第一天	kaiye
 家里老人入土	anzang
 给亡父做头七	jisi,chuling
-家里供的财神想换个位置	chuhuo,jisi,qifu,anxiang
+家里供的财神想换个位置	chuhuo,jisi,qifu
 考研复试	kaoshi
 买商铺收租	maifang
 带狗去绝育	none,qiuyi
@@ -1797,7 +1797,7 @@ sign 买房 contract 在 Feb	maifang,qiyue
 腌一缸酸菜	hejiang
 打副棺材备着	shoumu
 给奶奶做周年	jisi,chuling
-除夕前把神像请回家	anxiang,jisi,qifu,chuhuo,kaiguang
+除夕前把神像请回家	jisi,qifu,chuhuo,kaiguang
 外婆的骨灰要下葬	anzang
 把爷爷和奶奶的坟合到一起	gaizang,anzang
 分家另过	fenjia
@@ -1936,7 +1936,7 @@ flight to 上海 March 5	chuxing
 给我姥姥立个碑	libei
 老坟迁到陵园	gaizang
 做法事超度	shezhai
-请佛像回家	anxiang,chuhuo,kaiguang,qifu
+请佛像回家	chuhuo,kaiguang,qifu
 换个马桶	zuoce,zhuangxiu
 院子铺水泥地	pingji,zhuangxiu,xiuqiao
 老房子漏雨翻瓦	gaiwu,xiuzao
@@ -2231,7 +2231,7 @@ mingtian lifa	titou
 面馆开张	kaiye
 美容院开业	kaiye
 开个网店卖衣服	kaiye
-店招牌挂上去	guazhaopai,kaiye
+店招牌挂上去	kaiye
 把小店盘给别人	qiyue
 朋友欠的钱要讨回来	shoucai
 借钱给弟弟买房	jiechu,maifang
@@ -3346,8 +3346,8 @@ er yue ban xin jia	banjia
 二婚简单办一下 二月或者三月	jiaqu
 四月里哪个周六能摆结婚酒	jiaqu,yanke
 去民政局扯证 避开周一	jiaqu
-双方父母坐下来谈彩礼	dinghun,huiqin
-男方家正月来提亲	dinghun,tiqin
+双方父母坐下来谈彩礼	dinghun
+男方家正月来提亲	dinghun
 婚床想提前三天铺	anchuang
 给儿子结婚的新房贴喜字	none,jiaqu
 一月十六到二十四号之间搬进新房	banjia
@@ -3358,7 +3358,7 @@ er yue ban xin jia	banjia
 新家先搬个锅进去算不算入宅	banjia,none
 大平层三月底交付 拿完钥匙就装	zhuangxiu
 老破小重新装一遍 过完年动手	zhuangxiu
-敲掉阳台那堵墙	zhuangxiu,chaixie
+敲掉阳台那堵墙	zhuangxiu
 卫生间漏水要重做	zhuangxiu
 厨房换个灶头	anzao
 换燃气灶 1月10号行不行	anzao
@@ -3368,7 +3368,7 @@ er yue ban xin jia	banjia
 家里入户门换指纹锁	none,anmen
 院门想换个朝向	anmen
 家里装中央空调	anji
-村里的老屋推倒重盖	xiuzao,dongtu,chaixie
+村里的老屋推倒重盖	xiuzao,dongtu
 三月给老房子换屋顶瓦片	gaiwu,xiuzao
 打地基定在二月二十八行吗	dongtu,xiuzao
 上大梁请客 五月初	shangliang
@@ -3385,7 +3385,7 @@ er yue ban xin jia	banjia
 年后公司开工第一天	kaiye
 工厂复工 正月初八可以不	kaiye
 商场专柜撤了换地方重开	kaiye,banjia
-门头招牌要挂上去	guazhaopai,kaiye
+门头招牌要挂上去	kaiye
 下周签个三年的店面租约	qiyue
 买二手房过户 一月下旬	qiyue,maifang
 房子终于有人要了 哪天签	qiyue,maifang
@@ -3416,18 +3416,18 @@ er yue ban xin jia	banjia
 白内障手术 三月上旬周二	qiuyi
 打算一月种植牙	qiuyi
 取环 去妇幼	qiuyi
-去做个激光脱毛	none,qiuyi,meirong
+去做个激光脱毛	none,qiuyi
 儿子割包皮 寒假做	qiuyi
 孕期产检哪天去	qiuyi
 想给二宝戒奶	duanru
 小侄子周岁酒	yanke,bairi
 宝宝头一回剪头发	titai,titou
 闺女满月请客	manyue,yanke
-下个月给孩子上户口取名	none,qiming
+下个月给孩子上户口取名	none
 烫个卷发 星期天	titou
 想剃个光头	titou
 大年初二能不能理发	titou
-修修指甲	none,zhengshou
+修修指甲	none
 去汗蒸	none,muyu
 带狗去打疫苗	qiuyi,none
 接只小狗回家	namao,naquan
@@ -3450,7 +3450,7 @@ er yue ban xin jia	banjia
 下周五有个面试	kaoshi,shangren
 三月一号新公司报到	shangren
 升职请部门吃饭	yanke
-奶奶八十大寿 正月十二	yanke,zhushou
+奶奶八十大寿 正月十二	yanke
 小年夜全家团圆饭	yanke
 公司年会 一月二十几号	yanke
 腊月里杀年猪	caishouyi,none,shoumu
@@ -3464,14 +3464,12 @@ er yue ban xin jia	banjia
 坟头塌了要培土	gaizang,saomu
 寒衣节给奶奶烧纸	jisi,saomu
 去灵隐寺烧香 一月内	qifu,jisi
-搬新家请土地公	jisi,anxiang,qifu,banjia
-请尊观音回家供着	kaiguang,anxiang,anshen
+搬新家请土地公	jisi,qifu,banjia
+请尊观音回家供着	kaiguang
 求子 拜送子观音	qiusi,qifu
 去庙里还愿 二月十九	qifu
 家里总不顺 做场法事	qifu,jisi
 除夕祭祖几点合适	jisi
-年前擦玻璃大扫除	saoshe
-除尘扫房 腊月二十四	saoshe
 买件羊绒大衣	none,caiyi
 定做一套西装 三月穿	caiyi
 买钢琴送到家 下周二	qiyue
@@ -3496,7 +3494,7 @@ kai ye yi yue 20 hao	kaiye
 我跟女朋友谈了五年 今年想把婚结了	jiaqu
 表姐三月嫁到杭州去	jiaqu
 六月份的婚礼 只能是周日	jiaqu
-两边亲家头一回见面吃饭	huiqin,dinghun,yanke
+两边亲家头一回见面吃饭	dinghun,yanke
 选一天去珠宝店挑对戒	zhuanglian,qiyue,none
 结婚前一晚压床找谁	anchuang,jiaqu,none
 伴娘服要改尺寸	caiyi,none
@@ -3524,7 +3522,7 @@ kai ye yi yue 20 hao	kaiye
 灶台换大理石的	anzao,xiuchu,zhuangxiu
 农村大锅灶重新砌	anzao
 大铁门生锈了想换掉	anmen
-后门封起来	anmen,sai,zhuqiang,none
+后门封起来	anmen,zhuqiang,none
 阳光房搭在露台上	xiuzao,gaiwu
 宅基地批下来了 春天动工	dongtu,xiuzao
 盖三层小洋楼 哪天破土	dongtu,xiuzao
@@ -3542,7 +3540,7 @@ kai ye yi yue 20 hao	kaiye
 理发店换老板重新开	kaiye
 我妹开美甲店 二月十号后	kaiye
 初六开门迎客	kaiye
-新招牌哪天挂	guazhaopai,kaiye
+新招牌哪天挂	kaiye
 跟房东签两年合约 一月五号前	qiyue
 找中介委托卖房	qiyue,maifang
 买车位 一月过户	qiyue,maifang
@@ -4714,7 +4712,7 @@ qian he tong xia zhou	qiyue
 回门宴摆在哪天	jiaqu,yanke
 未婚夫是军人 只有春节能休 哪天领证	jiaqu
 订婚戒指取回来了 哪天求婚	jiaqu,dinghun
-去见他爸妈 带点礼物	dinghun,huiqin,none
+去见他爸妈 带点礼物	dinghun,none
 学生宿舍换到校外住	banjia
 我们家下个月中旬搬 有没有好日子	banjia
 搬家公司约周六 哪个周六好	banjia
@@ -4748,7 +4746,7 @@ qian he tong xia zhou	qiyue
 祠堂翻修上梁	shangliang,xiuzao
 打一口压水井	chuanjing
 鱼塘挖深一点	kaitang
-搭鸡棚 不要逢五	xiuzao,xingfan,jishe
+搭鸡棚 不要逢五	qinshe
 院墙加高	zhuqiang
 村里铺水泥路	xiuqiao
 田埂边修条水渠	kaigou
@@ -4758,7 +4756,7 @@ qian he tong xia zhou	qiyue
 花店情人节前开起来	kaiye
 健身房预售	kaiye,none
 正月开市 初八跟初十选一个	kaiye
-把店招换成发光字	guazhaopai,kaiye
+把店招换成发光字	kaiye
 供货协议 下周二签	qiyue
 买学区房 三月前要签下来	qiyue,maifang
 付首付 选哪天刷卡	maifang,qiyue
@@ -5319,3 +5317,1901 @@ an chuang yi yue	anchuang
 小区理发	titou
 把婚事定下来	dinghun
 婚事定下来	dinghun
+把证给办了	jiaqu
+和女朋友去把红本拿了	jiaqu
+跟他把手续办了成为夫妻	jiaqu
+婚宴酒店订哪天的	jiaqu
+司仪问我们哪天办	jiaqu
+婚庆公司催我们定档期	jiaqu
+当伴娘的日子定了吗	jiaqu
+两个人商量好了要办事	jiaqu
+小姑子出门子	jiaqu
+外甥娶媳妇	jiaqu
+弟弟成家	jiaqu
+姐姐要出嫁了	jiaqu
+想跟他结婚了	jiaqu
+嫁给他挑个日子	jiaqu
+婚房都备好了就差日子	jiaqu
+婚纱租好了哪天穿	jiaqu
+想把婚事办了	jiaqu
+国外领证	jiaqu
+回老家补办婚礼	jiaqu
+小型婚礼只请家人	jiaqu
+婚宴定在酒店	jiaqu
+接新娘的时辰	jiaqu
+哪天当新郎	jiaqu
+年底把老婆娶回家	jiaqu
+双方父母都同意了就等挑个日子办酒	jiaqu
+跟相恋八年的男友完婚	jiaqu
+目的地婚礼	jiaqu
+两人登记	jiaqu
+拿结婚证	jiaqu
+二婚想低调办	jiaqu
+新人敬茶那天	jiaqu
+过门	jiaqu
+去她家提亲	dinghun
+两家谈彩礼	dinghun
+订婚摆两桌	dinghun
+给女方送礼金	dinghun
+带烟酒去女方家定下来	dinghun
+跟男友家长正式见面	dinghun
+父母要见我对象	dinghun
+求婚想挑个好日子	dinghun
+准备跟她求婚	dinghun
+戒指买好了哪天求婚	dinghun
+男方上门送聘礼	dinghun
+媒人上门	dinghun
+两亲家碰头商量	dinghun
+见公婆	dinghun
+第一次去男友家	dinghun
+带女朋友见爸妈	dinghun
+未来岳父岳母约吃饭谈婚事	dinghun
+送三金过去	dinghun
+把亲事定了	dinghun
+换庚帖	dinghun
+换个大房子住	banjia
+搬到合租的房子	banjia
+从爸妈家搬出来自己住	banjia
+租的房子到期要换地方	banjia
+把家搬到江北	banjia
+和室友一起搬新家	banjia
+从老小区搬到新小区	banjia
+住进自己买的房子	banjia
+装修味散了可以住进去了	banjia
+新房通风半年了想住进去	banjia
+房子装好了想搬进去	banjia
+搬家公司约哪天	banjia
+家具都运到新房了人哪天过去	banjia
+跟男朋友同居搬过去	banjia
+从城东搬到城西	banjia
+搬去离公司近的地方	banjia
+新家开火入住	banjia
+把行李搬到新租的房子	banjia
+一家人住进去	banjia
+搬回老家住	banjia
+办公室要搬迁	banjia
+工作室挪到新地址	banjia
+店要搬到隔壁街	banjia
+厂子搬去郊区	banjia
+老人搬来跟我们住	banjia
+陪读要搬到学校旁边	banjia
+退了现在的房子搬走去新的	banjia
+进新宅	banjia
+挪窝	banjia
+搬到二十八楼	banjia
+住新屋第一晚	banjia
+孩子搬去宿舍	banjia
+从单间换到两居室	banjia
+房子买好了哪天住进去	banjia
+租期满了搬新的地方	banjia
+去韩国玩几天	chuxing
+飞东京	chuxing
+坐动车去杭州	chuxing
+带娃去游乐园玩	chuxing
+去九寨沟看风景	chuxing
+自己开车去云南	chuxing
+去外省看朋友	chuxing
+跟同事去团建	chuxing
+带狗去露营	chuxing
+爬黄山	chuxing
+出差去成都见客户	chuxing
+去北京看升国旗	chuxing
+去草原骑马	chuxing
+去新疆自驾半个月	chuxing
+蜜月去马尔代夫	chuxing
+送我妈坐飞机	chuxing
+回外婆家过年	chuxing
+趁年假出去走走	chuxing
+去香港逛街	chuxing
+高铁票买哪天的	chuxing
+机票订哪天的好	chuxing
+几号动身合适	chuxing
+哪天启程	chuxing
+出门办事	chuxing
+出远差两个月	chuxing
+外派去国外	chuxing
+去外地上班出发	chuxing
+走亲访友	chuxing
+回娘家	chuxing
+带老人去旅行	chuxing
+跨省自驾	chuxing
+国庆去哪天走	chuxing
+暑假带孩子去看海	chuxing
+去沙漠徒步	chuxing
+去看演唱会要坐火车	chuxing
+去参加外地婚礼	chuxing
+去参观博物馆	chuxing
+去参加车展	chuxing
+去漫展	chuxing
+去外地面基	chuxing
+周末短途游	chuxing
+坐火车去拉萨	chuxing
+去日本看樱花	chuxing
+送孩子去夏令营	chuxing
+从老家返程	chuxing
+回城上班动身	chuxing
+开家火锅店	kaiye
+我的烧烤摊开张	kaiye
+花店揭幕	kaiye
+公司开门大吉	kaiye
+搞个宠物店开业	kaiye
+第一天摆摊卖煎饼	kaiye
+开个淘宝店上架	kaiye
+小酒馆开门营业	kaiye
+健身工作室营业	kaiye
+诊所拿到证了要开诊	kaiye
+美甲店开门第一天	kaiye
+装修完了要开业的店	kaiye
+分店开张	kaiye
+办个补习班开班	kaiye
+新公司成立	kaiye
+注册公司做生意	kaiye
+公司注册登记	kaiye
+去工商局办执照	kaiye
+开网约车第一天上路	kaiye
+做直播带货第一天	kaiye
+养殖场投产	kaiye
+车间开机生产	kaiye
+工地开工仪式	kaiye
+节后公司开工	kaiye
+店铺重新营业	kaiye
+停业两个月重开	kaiye
+餐车出摊	kaiye
+民宿营业	kaiye
+开个托育中心	kaiye
+给店揭牌	kaiye
+公众号开张	kaiye
+超市开门迎宾	kaiye
+开发廊	kaiye
+开律所	kaiye
+开网吧	kaiye
+早点铺子起灶开卖	kaiye
+事务所挂牌成立	kaiye
+商标注册	kaiye
+代理记账公司开起来	kaiye
+农家乐开业	kaiye
+培训班开课招生	kaiye
+去提新车	qiyue
+订的车到了哪天去取	qiyue
+新车上牌	qiyue
+把旧车置换掉	qiyue
+买辆摩托	qiyue
+买辆二手车	qiyue
+跟中介签合同	qiyue
+签房屋租赁合同	qiyue
+和供应商签长约	qiyue
+和公司签劳动合同	qiyue
+把店转出去	qiyue
+盘下一家店	qiyue
+店面转租	qiyue
+门面房租下来	qiyue
+租个小公寓签约	qiyue
+续租一年	qiyue
+签下大客户	qiyue
+谈成的单子哪天签	qiyue
+购车付款	qiyue
+提货车跑运输	qiyue
+交订金订货	qiyue
+买黄金首饰存着	qiyue
+买个钢琴	qiyue
+买套家具	qiyue
+把二手相机卖了	qiyue
+签婚前协议	qiyue
+把游戏号卖掉	qiyue
+大件家电下单	qiyue
+签合约做主播	qiyue
+跟经纪公司签约	qiyue
+投资入股签字	qiyue
+贷款签字	qiyue
+去银行办房贷面签	qiyue
+把铺子租出去	qiyue
+跟业主签房子	qiyue
+去看房子	maifang
+周末去看楼盘	maifang
+房子交定金	maifang
+首付交了哪天网签	maifang
+房本过户到我名下	maifang
+拿房产证	maifang
+买个商铺投资	maifang
+买公寓	maifang
+置业	maifang
+去售楼部签认购书	maifang
+新楼盘开盘去抢房	maifang
+房子验收	maifang
+开发商通知收房	maifang
+收房验房	maifang
+法拍房竞拍	maifang
+跟房主签买卖合同	maifang
+卖了旧房买新房	maifang
+跟老公一起选房	maifang
+凑首付买房	maifang
+房屋交易	maifang
+期房交付	maifang
+毛坯房开始装	zhuangxiu
+水电进场	zhuangxiu
+砸墙改格局	zhuangxiu
+装修队哪天来	zhuangxiu
+找设计师装新房	zhuangxiu
+家里重装一遍	zhuangxiu
+瓦工贴砖	zhuangxiu
+装吊顶	zhuangxiu
+刷墙铺地一起弄	zhuangxiu
+出租屋简单装一下	zhuangxiu
+门市装修	zhuangxiu
+公司装修办公区	zhuangxiu
+卧室改成书房	zhuangxiu
+客厅换地砖	zhuangxiu
+做隔音	zhuangxiu
+装窗户	zhuangxiu
+打通两间房	zhuangxiu
+旧房改造开工	zhuangxiu
+定制橱柜衣柜进场	zhuangxiu
+换灯具	zhuangxiu
+装踢脚线	zhuangxiu
+全屋软装	zhuangxiu
+拆旧重装	zhuangxiu
+厕所重装	zhuangxiu
+卫生间翻新	zhuangxiu
+酒店翻修	zhuangxiu
+奶茶店装修动工	zhuangxiu
+装修哪天动工吉利	zhuangxiu
+诊所装修	zhuangxiu
+老破小改造	zhuangxiu
+装修材料进场	zhuangxiu
+美缝	zhuangxiu
+地暖铺设	zhuangxiu
+去新单位报到	shangren
+升经理了哪天上任	shangren
+换工作第一天	shangren
+跳槽入职	shangren
+辞职信哪天交	shangren
+当店长第一天	shangren
+转正	shangren
+升职了哪天走马上任	shangren
+调岗到总部	shangren
+实习第一天	shangren
+去医院上班第一天	shangren
+当老师第一天	shangren
+竞选当上班长	shangren
+当选村长就职	shangren
+请月嫂上户	shangren
+聘请保姆到家	shangren
+录用员工入职	shangren
+招个司机	shangren
+退休办手续	shangren
+去考察期上岗	shangren
+公务员报到	shangren
+入伍	shangren
+参军报到	shangren
+去部队	shangren
+兼职第一天上班	shangren
+复工上班	shangren
+休完产假回公司	shangren
+轮岗到外地	shangren
+孩子第一天上学	ruxue
+小孩上幼儿园第一天	ruxue
+送儿子去大学报到	ruxue
+转学去新学校	ruxue
+研究生开学报到	ruxue
+女儿上小学报名	ruxue
+去私立学校面谈入学	ruxue
+复读班开学	ruxue
+上国际学校	ruxue
+去国外读高中	ruxue
+住校第一天	ruxue
+开学那天	ruxue
+送娃去托班	ruxue
+拜师仪式	ruxue
+拜个师傅学戏	ruxue
+收徒仪式	ruxue
+孩子开笔礼	ruxue
+入学典礼	ruxue
+开蒙	ruxue
+去新加坡读书	ruxue
+考研哪天去考场	kaoshi
+考驾照科目一	kaoshi
+科目四考试	kaoshi
+去面试新公司	kaoshi
+HR约我面试	kaoshi
+英语四级	kaoshi
+教师资格证笔试	kaoshi
+注会考试	kaoshi
+考护士证	kaoshi
+考导游证	kaoshi
+考编	kaoshi
+模拟面试	kaoshi
+答辩	kaoshi
+路考	kaoshi
+考潜水证	kaoshi
+医师资格考试	kaoshi
+签证面试	kaoshi
+参加比赛	kaoshi
+去参加选秀海选	kaoshi
+孩子升学考试	kaoshi
+唱歌比赛	kaoshi
+编程竞赛	kaoshi
+演讲比赛	kaoshi
+技能鉴定	kaoshi
+把借出去的钱讨回来	shoucai
+朋友欠我三万要去要	shoucai
+去收货款	shoucai
+发工资的日子	shoucai
+去银行取钱	shoucai
+分红到账	shoucai
+收年底的账	shoucai
+去结账收钱	shoucai
+收会费	shoucai
+客户拖欠款去催	shoucai
+收押金	shoucai
+把钱要回来	shoucai
+收债	shoucai
+领年终奖	shoucai
+兑奖	shoucai
+存钱开定期	shoucai
+收利息	shoucai
+朋友找我借钱哪天给他	jiechu
+借钱给表弟买房	jiechu
+借三万给同学	jiechu
+把积蓄借给姐姐	jiechu
+亲戚开口借五千	jiechu
+借钱出去	jiechu
+贷款给别人	jiechu
+垫钱给公司	jiechu
+借车给别人	jiechu
+帮朋友垫付	jiechu
+借给老乡一笔钱	jiechu
+婚床哪天摆	anchuang
+新房放床	anchuang
+给宝宝装小床	anchuang
+床头换个方向	anchuang
+买了张新床要装	anchuang
+把床靠窗挪一下	anchuang
+换床垫	anchuang
+高低床装起来	anchuang
+安置新人的床	anchuang
+搬动卧室的床	anchuang
+分房睡给孩子铺床	anchuang
+老人房换床	anchuang
+定制的榻榻米床装上	anchuang
+裁缝铺做衣服	caiyi
+定做西装	caiyi
+做件大衣	caiyi
+给娃做小棉袄	caiyi
+改裤脚	caiyi
+做婚服	caiyi
+做敬酒服	caiyi
+绣嫁衣	caiyi
+扯布做衣服	caiyi
+做秀禾服	caiyi
+做窗帘被罩	caiyi
+去庙里拜拜	qifu
+去雍和宫	qifu
+去还愿	qifu
+求事业顺利去拜佛	qifu
+给妈妈祈福	qifu
+找大师祈福	qifu
+去道观上香	qifu
+求个护身符	qifu
+拜财神求财	qifu
+拜拜月老	qifu
+烧高香	qifu
+去寺庙吃斋	qifu
+放生祈福	qifu
+求学业进步拜文昌帝君	qifu
+给孩子拜干佛	qifu
+点灯祈福	qifu
+化太岁	qifu
+祈求手术顺利	qifu
+去普陀山拜观音	qifu
+请平安符	qifu
+烧香许愿	qifu
+求菩萨保佑家人平安	qifu
+供灯	qifu
+去看牙医	qiuyi
+拔牙	qiuyi
+种牙	qiuyi
+点痣	qiuyi
+打瘦脸针	qiuyi
+体检	qiuyi
+去医院做检查	qiuyi
+产检	qiuyi
+复查	qiuyi
+做手术	qiuyi
+割包皮	qiuyi
+痔疮手术	qiuyi
+人流	qiuyi
+剖腹产选日子	qiuyi
+针灸	qiuyi
+拔罐	qiuyi
+中医调理	qiuyi
+推拿正骨	qiuyi
+带孩子看病	qiuyi
+带爸爸去看专家号	qiuyi
+上环	qiuyi
+戴牙套	qiuyi
+根管治疗	qiuyi
+看腰	qiuyi
+切除结节	qiuyi
+整容	qiuyi
+热玛吉	qiuyi
+配助听器	qiuyi
+白内障手术	qiuyi
+化验	qiuyi
+挂号看病	qiuyi
+戒烟门诊	qiuyi
+打狂犬针	qiuyi
+看过敏	qiuyi
+看失眠	qiuyi
+去剪头发	titou
+理发	titou
+做个离子烫	titou
+修个头	titou
+洗剪吹	titou
+剪掉长发	titou
+年前剪头	titou
+做头皮护理	titou
+去发廊	titou
+补染发根	titou
+编头发	titou
+修胡子	titou
+做指甲	titou
+纹眉	titou
+刮胡子	titou
+给儿子理发	titou
+给老爸剃头	titou
+鬓角推一推	titou
+剪齐耳短发	titou
+请客户吃饭	yanke
+请同事吃火锅	yanke
+老同学聚餐	yanke
+家宴	yanke
+给妈妈过生日摆酒	yanke
+爸爸六十大寿	yanke
+外公寿宴	yanke
+年夜饭订哪天	yanke
+请亲戚来家里吃饭	yanke
+搬新家请朋友吃饭	yanke
+升学宴	yanke
+乔迁宴	yanke
+庆祝升职请客	yanke
+朋友聚会	yanke
+生日聚会	yanke
+抓周请客	yanke
+开业请客吃饭	yanke
+感谢宴	yanke
+战友聚餐	yanke
+答谢客户宴	yanke
+部门聚餐	yanke
+送别饭	yanke
+轰趴	yanke
+烧烤聚会	yanke
+散伙饭	yanke
+欢迎新同事聚餐	yanke
+周岁酒	yanke
+生日宴	yanke
+杀猪饭	yanke
+单身派对	yanke
+给孩子办生日会	yanke
+接狗回家	naquan
+买只小狗	naquan
+抱养土狗	naquan
+去宠物店买泰迪	naquan
+养只萨摩耶	naquan
+养只看门狗	naquan
+带小狗回来	naquan
+救助的狗狗接回家	naquan
+买拉布拉多	naquan
+朋友家狗生了要一只	naquan
+接猫回家	namao
+领养一只猫	namao
+买只加菲	namao
+收编流浪猫	namao
+抱只小猫回来	namao
+朋友家小猫满月了去接	namao
+养只布偶	namao
+捡来的小猫	namao
+把猫接来同住	namao
+去救助站领猫	namao
+带只橘猫回家	namao
+迎猫入门	namao
+去给奶奶上坟	saomu
+回乡扫墓	saomu
+给爸爸烧纸	saomu
+去陵园祭拜	saomu
+去墓地看妈妈	saomu
+忌日上坟	saomu
+给太爷爷上坟	saomu
+坟前祭拜	saomu
+周年去墓前	saomu
+过年上坟	saomu
+在家祭祖	jisi
+中元节祭祀	jisi
+拜土地	jisi
+供菩萨	jisi
+拜灶神以外的神	jisi
+初一十五拜神	jisi
+除夕祭祖	jisi
+摆供	jisi
+七月半祭祖	jisi
+冬至拜祖先	jisi
+祠堂祭祖	jisi
+三周年祭	jisi
+做七七	jisi
+忌日在家供饭	jisi
+拜门口土地	jisi
+请财神回家	chuhuo
+迎财神	chuhuo
+供个观音	chuhuo
+神台换位置	chuhuo
+家里设佛堂	chuhuo
+挪香炉	chuhuo
+把神位搬到新家	chuhuo
+供关公	chuhuo
+摆财神像	chuhuo
+请菩萨进门	chuhuo
+佛龛换地方	chuhuo
+神龛入宅	chuhuo
+请神	chuhuo
+安神龛	chuhuo
+开个供桌	chuhuo
+请土地公进店	chuhuo
+给玉佩开光	kaiguang
+手链拿去开光	kaiguang
+请师父给佛珠开光	kaiguang
+开光加持	kaiguang
+新请的财神开光	kaiguang
+貔貅手链开光	kaiguang
+车挂开光	kaiguang
+给佛牌开光	kaiguang
+爸爸骨灰下葬	anzang
+老人入土	anzang
+把骨灰盒安放到陵园	anzang
+奶奶葬礼下葬	anzang
+骨灰树葬	anzang
+骨灰寄存格位安放	anzang
+棺木下葬	anzang
+安葬外公	anzang
+送爷爷入土	anzang
+骨灰迎回老家葬	anzang
+修缮祖坟	gaizang
+坟墓翻新	gaizang
+墓地要拆迁得迁走	gaizang
+坟头加固	gaizang
+祖坟搬家	gaizang
+迁葬	gaizang
+把老坟迁到公墓	gaizang
+坟塌了	gaizang
+墓换位置	gaizang
+两座坟并到一起重修	gaizang
+给奶奶立碑	libei
+换新墓碑	libei
+碑文重刻	libei
+墓碑裂了换一块	libei
+补立墓碑	libei
+竖墓碑	libei
+双人碑加名字	libei
+出殡定哪天	chubin
+火化时间	chubin
+告别仪式	chubin
+老人走了哪天送	chubin
+出灵	chubin
+追悼会	chubin
+起诉前夫	susong
+告他欠钱	susong
+劳动仲裁	susong
+去法院递材料	susong
+二审	susong
+打官司要钱	susong
+和邻居打官司	susong
+请律师起诉	susong
+起诉装修公司	susong
+提起上诉	susong
+被告上法庭哪天应诉	susong
+争抚养权	susong
+遗产诉讼	susong
+去劳动局投诉	susong
+调解开庭	susong
+签调解书	susong
+报案立案	susong
+维权打官司	susong
+学车	xueyi
+报个瑜伽班	xueyi
+学剪辑	xueyi
+报英语班	xueyi
+学开车	xueyi
+学古筝	xueyi
+学潜水	xueyi
+拜师学理发	xueyi
+练字	xueyi
+学插画	xueyi
+学冲浪	xueyi
+孩子学钢琴	xueyi
+报兴趣班	xueyi
+学织布	xueyi
+学日语	xueyi
+上私教课	xueyi
+学滑雪	xueyi
+去学厨师	xueyi
+学唱戏	xueyi
+学配音	xueyi
+拍满月照	xiezhen
+拍结婚登记照	xiezhen
+拍周岁照	xiezhen
+拍闺蜜照	xiezhen
+拍简历照	xiezhen
+拍旅拍	xiezhen
+去影楼拍照	xiezhen
+给爷爷奶奶补拍婚纱照	xiezhen
+拍宠物写真	xiezhen
+拍亲子照	xiezhen
+拍孕照	xiezhen
+宝宝百天去影楼	xiezhen
+约摄影师外拍	xiezhen
+空调装上	anji
+装冰柜	anji
+光伏上房	anji
+装洗碗机	anji
+装智能锁	anji
+热水器坏了装新的	anji
+装地暖锅炉	anji
+厂里设备安装	anji
+装净水机	anji
+装智能马桶	anji
+装抽油烟机	anji
+装网线宽带	anji
+服务器上架	anji
+打印机装机	anji
+装烘干机	anji
+装新风	anji
+机器运行调试	anji
+装电视	anji
+约钓友去水库	diaoyu
+周末去河边钓鱼	diaoyu
+跟船出海钓	diaoyu
+去鱼塘钓鱼	diaoyu
+路亚	diaoyu
+赶海抓螃蟹	diaoyu
+下地笼	diaoyu
+除螨	chuchong
+灭鼠	chuchong
+除虫公司上门	chuchong
+厨房有蚂蚁要打药	chuchong
+放老鼠夹	chuchong
+家里有虫子要消杀	chuchong
+给菜地打药杀虫	chuchong
+喷药灭蚊	chuchong
+店铺换门	anmen
+换房门	anmen
+大门改朝向	anmen
+装铁门	anmen
+换个铜门	anmen
+门歪了重装	anmen
+装庭院大门	anmen
+装店门	anmen
+安装玻璃门	anmen
+装新灶	anzao
+安灶	anzao
+换燃气灶	anzao
+砌土灶	anzao
+挪灶	anzao
+厨房灶具安装	anzao
+燃气灶坏了换新的	anzao
+灶头换位置	anzao
+煤气灶安装	anzao
+重新装修厨房	zhuangxiu
+换整体橱柜	xiuchu
+厨房吊柜重做	xiuchu
+厨房扩出去	xiuchu
+厨房漏水修一修	xiuchu
+厨房重新布局	xiuchu
+建个厕所	zuoce
+化粪池清理	zuoce
+加装卫生间	zuoce
+马桶移位	zuoce
+厕所堵了重修	zuoce
+加盖二楼	xiuzao
+翻建老屋	xiuzao
+建别墅	xiuzao
+盖个小院	xiuzao
+修缮祠堂	xiuzao
+搭个凉棚	xiuzao
+农村自建房	xiuzao
+建民宿	xiuzao
+搭狗窝	xiuzao
+盖养老房	xiuzao
+工地破土	dongtu
+房子动工打地基	dongtu
+开挖地下室	dongtu
+挖沟埋管道前动土	dongtu
+桩基进场	dongtu
+换大梁	shangliang
+新房上梁	shangliang
+立梁	shangliang
+老屋换房梁	shangliang
+上脊檩	shangliang
+屋顶补漏	gaiwu
+屋顶翻新	gaiwu
+盖顶	gaiwu
+楼顶加隔热	gaiwu
+封顶仪式	gaiwu
+房顶换彩钢瓦	gaiwu
+围墙重建	zhuqiang
+加高围墙	zhuqiang
+围栏换成砖墙	zhuqiang
+院墙倒了重砌	zhuqiang
+通水沟	kaigou
+清沟	kaigou
+田边开沟	kaigou
+下水管道重铺	kaigou
+排水渠清淤	kaigou
+院里挖水池	kaitang
+荷塘清淤	kaitang
+修锦鲤池	kaitang
+挖蓄水池	kaitang
+井水干了重打	chuanjing
+院里打井	chuanjing
+机井维修	chuanjing
+拆棚	chaiwu
+拆旧厂房	chaiwu
+拆隔墙	chaiwu
+推倒旧屋	chaiwu
+拆迁房拆除	chaiwu
+拆违章建筑	chaiwu
+拆老灶	chaiwu
+种花生	zaizhong
+阳台种菜	zaizhong
+种草莓	zaizhong
+移栽小树	zaizhong
+春耕播种	zaizhong
+种番茄	zaizhong
+种茶	zaizhong
+栽葡萄	zaizhong
+种地	zaizhong
+种玫瑰	zaihua
+给花换土	zaihua
+嫁接桃树	zaihua
+插枝	zaihua
+栽兰花	zaihua
+种牡丹	zaihua
+果树嫁接	zaihua
+盆栽移盆	zaihua
+给果树剪枝	zaihua
+割水稻	gehe
+摘橙子	gehe
+掰苞米	gehe
+采茶叶	gehe
+收土豆	gehe
+稻子熟了收割	gehe
+收辣椒	gehe
+摘葡萄	gehe
+门前大树砍掉	famu
+枯树放倒	famu
+截树枝	famu
+领养弃婴	yangzi
+认养女儿	yangzi
+领养手续	yangzi
+办收养登记	yangzi
+结拜	jiebai
+拜把子兄弟	jiebai
+认义女	jiebai
+认干闺女摆酒	jiebai
+认师兄弟	jiebai
+把家产分了	fenjia
+父母给我们分家	fenjia
+妯娌分开过	fenjia
+分遗产	fenjia
+分房产	fenjia
+老宅怎么分	fenjia
+宝宝满月酒	manyue
+满月宴请亲友	manyue
+闺女满月办酒	manyue
+侄女满月	manyue
+双胞胎满月	manyue
+满月席办几桌	manyue
+出月子办酒	manyue
+宝宝一百天办酒	bairi
+百天摆酒	bairi
+孙女百天宴	bairi
+第一次给宝宝剪头发	titai
+婴儿理胎发	titai
+做胎毛笔剪胎发	titai
+小孩头回剃头	titai
+宝宝胎发哪天剪	titai
+给孩子断母乳	duanru
+宝宝断夜奶	duanru
+戒母乳	duanru
+儿子离乳	duanru
+不喂奶了断掉	duanru
+带女儿扎耳朵	chuaner
+耳朵再打一个洞	chuaner
+去送子观音那里求子	qiusi
+想要二胎去拜拜	qiusi
+求观音送子	qiusi
+求孩子	qiusi
+备孕拜菩萨	qiusi
+乘船去岛上	xingchuan
+坐轮渡	xingchuan
+游艇出海玩	xingchuan
+坐船去台湾	xingchuan
+三峡游轮	xingchuan
+坐渡船	xingchuan
+船票订哪天	xingchuan
+乘帆船出海	xingchuan
+坐海轮	xingchuan
+修船	zaochuan
+给渔船换发动机	zaochuan
+买条船	zaochuan
+船体维修	zaochuan
+皮划艇组装	zaochuan
+买五金	zhuanglian
+买结婚首饰	zhuanglian
+定制戒指	zhuanglian
+旧金换新	zhuanglian
+准备嫁妆	zhuanglian
+金店打戒指	zhuanglian
+买金手镯	zhuanglian
+刻法人章	kezhang
+刻书法章	kezhang
+补刻公章	kezhang
+去义乌拿货	xingfan
+拜访客户	xingfan
+考察供应商	xingfan
+去外地谈合作	xingfan
+去展销会	xingfan
+去外地收购	xingfan
+摆摊卖货去外地	xingfan
+下工厂验货	xingfan
+跟客户谈项目	xingfan
+去批发市场进货	xingfan
+做酒酿	zaojiu
+自酿啤酒	zaojiu
+开坛	zaojiu
+腌肉	hejiang
+灌腊肠	hejiang
+泡菜	hejiang
+腌菜	hejiang
+腌咸蛋	hejiang
+做剁椒	hejiang
+做酸菜	hejiang
+熏腊肉	hejiang
+买小鸡	maiqin
+买鸡苗养	maiqin
+养几只鸭	maiqin
+进鸡苗	maiqin
+买鹅	maiqin
+买鹌鹑苗	maiqin
+抓几只土鸡养	maiqin
+进猪苗	maizhu
+买头小香猪	maizhu
+买小牛	maoniu
+买羊	maoniu
+进一批羊	maoniu
+盖鸡窝	qinshe
+搭鸭棚	qinshe
+建鸡舍	qinshe
+修鸽棚	qinshe
+做鸡圈	qinshe
+修猪舍	zhujuan
+搭猪栏	zhujuan
+猪圈翻新	zhujuan
+盖牛圈	niulan
+羊圈修补	niulan
+粉刷外墙	nibi
+刮大白	nibi
+刷漆	nibi
+墙面补漆	nibi
+给墙换个颜色	nibi
+旧墙翻新	nibi
+家里刷乳胶漆	nibi
+墙掉皮重刷	nibi
+墙发霉了铲掉重刷	nibi
+泡温泉洗澡	muyu
+产妇洗头	muyu
+药浴	muyu
+柚子叶沐浴	muyu
+门口铺水泥路	xiuqiao
+村里修路	xiuqiao
+院子铺石板路	xiuqiao
+修台阶	xiuqiao
+平整场地	pingji
+铺水泥地	pingji
+院子垫高	pingji
+平地	pingji
+推土平整	pingji
+压地坪	pingji
+谢土	xietu
+完工谢土地	xietu
+盖好房谢土	xietu
+接灶王爷	jizao
+谢灶神	jizao
+灶王爷上天那天	jizao
+贴灶神像	jizao
+请道士做法	shezhai
+打斋	shezhai
+超度婴灵	shezhai
+办法会	shezhai
+买寿材	shoumu
+给爷爷做棺材	shoumu
+备棺木	shoumu
+刷寿材	shoumu
+备寿衣	caishouyi
+给老人买老衣	caishouyi
+穿孝衣	chengfu
+给老人净身入殓	rulian
+跟爷爷葬在一起	fuzang
+葬入祖坟	fuzang
+父母合墓	fuzang
+给自己买墓做寿坟	shengji
+预先建墓	shengji
+拾骨重葬	shigu
+塑佛像	suxiang
+雕神像	suxiang
+雕观音	suxiang
+重塑金身	suxiang
+囤米	rucang
+收蚕茧	yangcan
+宝宝学坐	zuolan
+孩子坐学步车	zuolan
+及笄礼	guanji
+还花呗	none
+去吃火锅	none
+约朋友逛街	none
+去健身	none
+打游戏	none
+给狗洗澡	none
+给猫剪指甲	none
+给狗狗剃毛	none
+带狗去打针	none
+退货	none
+换电池	none
+修手机	none
+买菜做饭	none
+买奶粉	none
+买衣服	none
+买电脑配件	none
+写论文	none
+去唱歌	none
+收拾屋子	none
+擦窗户	none
+大扫除	none
+洗被子	none
+晾衣服	none
+喝酒	none
+去酒吧	none
+追星	none
+去按摩	none
+泡脚	none
+去KTV	none
+换轮胎	none
+买基金	none
+买股票	none
+炒股开户	none
+注销账号	none
+删好友	none
+换头像	none
+改昵称	none
+考勤打卡	none
+开会汇报	none
+交水电费	none
+查成绩	none
+续费会员	none
+买个手机	none
+买台相机	none
+买个包	none
+换手机屏	none
+扔垃圾	none
+丢旧家具	none
+离婚登记	none
+去民政局办离婚	none
+冷静期到了去拿离婚证	none
+房子装修完了，哪天签调解书好	susong
+孩子放假了 注会考试	kaoshi
+刚买完房 工地破土	dongtu
+车子坏了，哪天暑假带孩子去看海好	chuxing
+年终奖发了，哪天培训班开课招生好	kaiye
+老公出差，哪天产妇洗头好	muyu
+婆婆催，哪天房本过户到我名下好	maifang
+领完证了，想放老鼠夹	chuchong
+妈妈生病刚好 小酒馆开门营业	kaiye
+公司放假，想腌肉	hejiang
+搬完家了，哪天推拿正骨好	qiuyi
+考完试了，想去北京看升国旗	chuxing
+朋友结婚回来，哪天签婚前协议好	qiyue
+贷款下来了，想种玉米	zaizhong
+请好假了，哪天砌鱼池好	kaitang
+换工作了，哪天开网吧好	kaiye
+手术做完了，想给儿子理发	titou
+客户走了 把铺子租出去	qiyue
+合同签完了，哪天办法会好	shezhai
+孩子满月了，哪天拆老房子好	chaiwu
+头发剪完了，哪天咖啡馆试营业好	kaiye
+官司打完了，想换工作第一天	shangren
+房子装修完了，想配助听器	qiuyi
+孩子放假了，想公司注册登记	kaiye
+刚买完房 奠基	dongtu
+车子坏了，想去参观博物馆	chuxing
+年终奖发了，想整容	qiuyi
+老公出差 带老人去旅行	chuxing
+婆婆催 遗体入棺	rulian
+领完证了，哪天公务员报到好	shangren
+妈妈生病刚好，哪天挪香炉好	chuhuo
+公司放假，想荷塘清淤	kaitang
+搬完家了 孩子开笔礼	ruxue
+考完试了 平整场地	pingji
+朋友结婚回来 厕所重装	zhuangxiu
+贷款下来了，哪天给奶奶立碑好	libei
+请好假了，想安置新人的床	anchuang
+换工作了 房屋交易	maifang
+手术做完了，哪天绣嫁衣好	caiyi
+客户走了，想装店门	anmen
+合同签完了，哪天置业好	maifang
+孩子满月了，哪天灶王爷上天那天好	jizao
+头发剪完了，哪天做直播带货第一天好	kaiye
+官司打完了，想分店开张	kaiye
+房子装修完了，想打瘦脸针	qiuyi
+孩子放假了，想刻书法章	kezhang
+刚买完房，哪天旧墙翻新好	nibi
+车子坏了 拆迁房拆除	chaiwu
+年终奖发了，哪天发丧好	chubin
+老公出差，哪天侄女满月好	manyue
+婆婆催，哪天收养孩子好	yangzi
+领完证了 下地笼	diaoyu
+妈妈生病刚好，想老人入土	anzang
+公司放假，哪天升学宴好	yanke
+搬完家了，哪天换床垫好	anchuang
+考完试了，哪天请老师吃饭好	yanke
+朋友结婚回来，哪天谈成的单子哪天签好	qiyue
+贷款下来了，想奶奶葬礼下葬	anzang
+请好假了，哪天建养猪场好	zhujuan
+换工作了，想刻公司章	kezhang
+手术做完了，哪天拍宠物写真好	xiezhen
+客户走了，哪天摘葡萄好	gehe
+合同签完了，哪天请佛像回家好	chuhuo
+孩子满月了，想去提新车	qiyue
+头发剪完了，想入殓	rulian
+官司打完了 做酸菜	hejiang
+房子装修完了，想下稻种	xiayang
+孩子放假了 找老板要工资	shoucai
+刚买完房，哪天拍简历照好	xiezhen
+车子坏了，哪天高考好	kaoshi
+年终奖发了，哪天皮划艇组装好	zaochuan
+老公出差，想封井	chuanjing
+婆婆催，哪天送我妈坐飞机好	chuxing
+领完证了，哪天和公司签劳动合同好	qiyue
+妈妈生病刚好 老人走了哪天送	chubin
+公司放假，想拍满月照	xiezhen
+搬完家了，哪天装地暖锅炉好	anji
+考完试了，哪天补刻公章好	kezhang
+朋友结婚回来，哪天入赘好	yangzi
+贷款下来了，想超市开门迎宾	kaiye
+请好假了，哪天首付交了哪天网签好	maifang
+换工作了，想带只橘猫回家	namao
+手术做完了，想宝宝断夜奶	duanru
+客户走了 店铺重新营业	kaiye
+合同签完了，哪天新公司成立好	kaiye
+孩子满月了 墓碑裂了换一块	libei
+头发剪完了，想收花生	gehe
+官司打完了，想做七七	jisi
+房子装修完了，哪天加装卫生间好	zuoce
+孩子放假了，哪天装充电桩好	anji
+刚买完房 住进自己买的房子	banjia
+车子坏了，哪天妯娌分开过好	fenjia
+年终奖发了，想装壁挂炉	anji
+老公出差，哪天收押金好	shoucai
+婆婆催，哪天全屋软装好	zhuangxiu
+领完证了，想买金手镯	zhuanglian
+妈妈生病刚好 美甲店开门第一天	kaiye
+公司放假，哪天戴牙套好	qiuyi
+搬完家了 迎财神	chuhuo
+考完试了 竞选当上班长	shangren
+朋友结婚回来，想搬新家请朋友吃饭	yanke
+贷款下来了 院里挖坑	dongtu
+请好假了，想盖个小院	xiuzao
+换工作了，想雕观音	suxiang
+手术做完了 续租一年	qiyue
+客户走了，哪天收年底的账好	shoucai
+合同签完了，哪天压地坪好	pingji
+孩子满月了 新房上梁	shangliang
+头发剪完了，想拜祖先	jisi
+官司打完了 孩子第一天上学	ruxue
+房子装修完了，哪天种花生好	zaizhong
+孩子放假了，哪天拜土地好	jisi
+刚买完房，想清沟	kaigou
+车子坏了 周末去河边钓鱼	diaoyu
+年终奖发了，想厨房吊柜重做	xiuchu
+老公出差，想换个发色	titou
+婆婆催，哪天期末考试好	kaoshi
+领完证了，哪天提货车跑运输好	qiyue
+妈妈生病刚好，哪天帮朋友垫付好	jiechu
+公司放假，哪天买猪仔好	maizhu
+搬完家了，哪天剃光头好	titou
+考完试了，哪天洗剪吹好	titou
+朋友结婚回来 过门	jiaqu
+贷款下来了 乘帆船出海	xingchuan
+请好假了 老人房换床	anchuang
+换工作了，哪天养只萨摩耶好	naquan
+手术做完了，哪天七月半祭祖好	jisi
+客户走了 嫁给他挑个日子	jiaqu
+合同签完了，想去新加坡读书	ruxue
+孩子满月了，哪天夫妻合葬好	fuzang
+头发剪完了，哪天换房门好	anmen
+官司打完了 开庭	susong
+房子装修完了 当店长第一天	shangren
+孩子放假了，哪天回城上班动身好	chuxing
+刚买完房，想认干爹干妈	jiebai
+车子坏了，想盖羊圈	xiuzao
+年终奖发了 挖土方	dongtu
+老公出差，想挖沟埋管道前动土	dongtu
+婆婆催，想盖养老房	xiuzao
+领完证了，想期房交付	maifang
+妈妈生病刚好 乘船去岛上	xingchuan
+公司放假，哪天上梁好	shangliang
+搬完家了 去工商局办执照	kaiye
+考完试了，想去雍和宫	qifu
+朋友结婚回来，哪天开个托育中心好	kaiye
+贷款下来了，哪天复查好	qiuyi
+请好假了，哪天栽兰花好	zaihua
+换工作了，哪天技能鉴定好	kaoshi
+手术做完了，想门市装修	zhuangxiu
+客户走了 药浴	muyu
+合同签完了，想去日本看樱花	chuxing
+孩子满月了，想去外地面基	chuxing
+头发剪完了，想把证给办了	jiaqu
+官司打完了，想三周年祭	jisi
+房子装修完了，哪天买辆二手车好	qiyue
+孩子放假了 捡来的小猫	namao
+刚买完房，想去漫展	chuxing
+车子坏了，哪天戒母乳好	duanru
+年终奖发了，想分房睡给孩子铺床	anchuang
+老公出差，哪天把老坟迁到公墓好	gaizang
+婆婆催，哪天两家谈彩礼好	dinghun
+领完证了 跟同事去团建	chuxing
+妈妈生病刚好，想种地	zaizhong
+公司放假，想泡杨梅酒	zaojiu
+搬完家了 刻法人章	kezhang
+考完试了，哪天扯布做衣服好	caiyi
+朋友结婚回来，哪天买电动车好	qiyue
+贷款下来了，哪天劳动仲裁好	susong
+请好假了 转正	shangren
+换工作了 耳朵再打一个洞	chuaner
+手术做完了，想亲戚开口借五千	jiechu
+客户走了，哪天骨灰寄存格位安放好	anzang
+合同签完了，哪天刻印好	kezhang
+孩子满月了，哪天编头发好	titou
+头发剪完了，想注册公司做生意	kaiye
+官司打完了，哪天稻谷进仓好	rucang
+房子装修完了，哪天雕神像好	suxiang
+孩子放假了 祭灶	jizao
+刚买完房，哪天养几只鸭好	maiqin
+车子坏了，想刮胡子	titou
+年终奖发了 剪齐耳短发	titou
+老公出差 托福考试	kaoshi
+婆婆催 几号动身合适	chuxing
+领完证了 农家乐开业	kaiye
+妈妈生病刚好，想考察供应商	xingfan
+公司放假，想换燃气灶	anzao
+搬完家了，哪天存钱开定期好	shoucai
+考完试了，想装铁门	anmen
+朋友结婚回来，哪天去考察期上岗好	shangren
+贷款下来了，哪天种睫毛好	titou
+请好假了 通水沟	kaigou
+换工作了，哪天空调装上好	anji
+手术做完了，哪天建鸡舍好	qinshe
+客户走了，哪天生日宴好	yanke
+合同签完了，想女儿出阁	jiaqu
+孩子满月了，想凑首付买房	maifang
+头发剪完了，想不喂奶了断掉	duanru
+官司打完了，哪天打耳洞好	chuaner
+房子装修完了 带小狗回来	naquan
+孩子放假了，哪天披麻戴孝好	chengfu
+刚买完房 新车上牌	qiyue
+车子坏了，哪天宝宝百天去影楼好	xiezhen
+年终奖发了，想给爸爸烧纸	saomu
+老公出差，想结拜	jiebai
+婆婆催，哪天订婚摆两桌好	dinghun
+领完证了 厨房改造	xiuchu
+妈妈生病刚好，哪天穿耳洞好	chuaner
+公司放假，哪天英语四级好	kaoshi
+搬完家了，想提起上诉	susong
+考完试了，想阳台种菜	zaizhong
+朋友结婚回来，想走亲访友	chuxing
+贷款下来了，想光伏上房	anji
+请好假了，想井水干了重打	chuanjing
+换工作了 聘请保姆到家	shangren
+手术做完了 办酒	yanke
+客户走了，想婚房铺床	anchuang
+合同签完了 过继	yangzi
+孩子满月了 买黄金首饰存着	qiyue
+头发剪完了 给宝宝装小床	anchuang
+官司打完了，哪天刷漆好	nibi
+房子装修完了，想客厅换地砖	zhuangxiu
+孩子放假了 买只加菲	namao
+刚买完房，想去给奶奶上坟	saomu
+车子坏了，想盖车库	xiuzao
+年终奖发了，想周岁宴	yanke
+老公出差，想修台阶	xiuqiao
+婆婆催 去法院递材料	susong
+领完证了，想请道士做法	shezhai
+妈妈生病刚好 迁葬	gaizang
+公司放假 换瓦	gaiwu
+搬完家了，哪天做酒酿好	zaojiu
+考完试了，想断奶	duanru
+朋友结婚回来 拆隔墙	chaiwu
+贷款下来了，哪天备寿衣好	caishouyi
+请好假了 老屋换房梁	shangliang
+换工作了 装修哪天动工吉利	zhuangxiu
+手术做完了，哪天房顶换彩钢瓦好	gaiwu
+客户走了 去五台山拜佛	qifu
+合同签完了，想大门改朝向	anmen
+孩子满月了，想买奶牛	maoniu
+头发剪完了，想换窗户	zhuangxiu
+官司打完了，哪天收房验房好	maifang
+房子装修完了 过百日	bairi
+孩子放假了 公司年会	yanke
+刚买完房，想满月席办几桌	manyue
+车子坏了，哪天囤米好	rucang
+年终奖发了，哪天父母要见我对象好	dinghun
+老公出差，想给女方送礼金	dinghun
+婆婆催 房子动工打地基	dongtu
+领完证了，想插班	ruxue
+妈妈生病刚好，想去发廊	titou
+公司放假 当选村长就职	shangren
+搬完家了，哪天买车位好	maifang
+考完试了，哪天装冰柜好	anji
+朋友结婚回来，哪天送爷爷入土好	anzang
+贷款下来了，哪天借钱给表弟买房好	jiechu
+请好假了 拾骨重葬	shigu
+换工作了，想上脊檩	shangliang
+手术做完了，哪天贴灶神像好	jizao
+客户走了 贷款给别人	jiechu
+合同签完了，想熏腊肉	hejiang
+孩子满月了 趁年假出去走走	chuxing
+头发剪完了，想去外地收购	xingfan
+官司打完了，想坐船去台湾	xingchuan
+房子装修完了，哪天办收养登记好	yangzi
+孩子放假了 漂头发	titou
+刚买完房 新楼盘开盘去抢房	maifang
+车子坏了，哪天讨薪好	shoucai
+年终奖发了，想摇号买房	maifang
+老公出差，想鬓角推一推	titou
+婆婆催，想送葬	chubin
+领完证了，哪天墓地要拆迁得迁走好	gaizang
+妈妈生病刚好 挖蓄水池	kaitang
+公司放假 婚宴酒店订哪天的	jiaqu
+搬完家了，哪天备孕拜菩萨好	qiusi
+考完试了，想报个瑜伽班	xueyi
+朋友结婚回来，哪天收辣椒好	gehe
+贷款下来了，想挖游泳池	dongtu
+请好假了 做胎毛笔剪胎发	titai
+换工作了，哪天机票订哪天的好好	chuxing
+手术做完了，哪天挖鱼塘好	kaitang
+客户走了，想拜师学理发	xueyi
+合同签完了，哪天给爷爷做棺材好	shoumu
+孩子满月了，想去道观上香	qifu
+头发剪完了 修缮祠堂	xiuzao
+官司打完了，哪天装新风好	anji
+房子装修完了 砌土灶	anzao
+孩子放假了，哪天领养手续好	yangzi
+刚买完房，哪天纹眉好	titou
+车子坏了 买保险签字	qiyue
+年终奖发了，哪天取环好	qiuyi
+老公出差，想成人礼	guanji
+婆婆催，想分房产	fenjia
+领完证了，哪天搭鸭棚好	qinshe
+妈妈生病刚好 哪天启程	chuxing
+公司放假 酿葡萄酒	zaojiu
+搬完家了，想赶海抓螃蟹	diaoyu
+考完试了，想点灯祈福	qifu
+朋友结婚回来，哪天接发好	titou
+贷款下来了，想请平安符	qifu
+请好假了，哪天装庭院大门好	anmen
+换工作了，想栽葡萄	zaizhong
+手术做完了，想杀蟑螂	chuchong
+客户走了，哪天门面房租下来好	qiyue
+合同签完了，想把二手相机卖了	qiyue
+孩子满月了，哪天车间开机生产好	kaiye
+头发剪完了，哪天枯树放倒好	famu
+官司打完了，想去义乌拿货	xingfan
+房子装修完了 给玉佩开光	kaiguang
+孩子放假了，哪天修个头好	titou
+刚买完房 认义女	jiebai
+车子坏了，想学剪辑	xueyi
+年终奖发了，想平地	pingji
+老公出差，哪天祖坟搬家好	gaizang
+婆婆催，哪天挖排水沟好	kaigou
+领完证了 车挂开光	kaiguang
+妈妈生病刚好，想船体维修	zaochuan
+公司放假 学开车	xueyi
+搬完家了，想垫钱给公司	jiechu
+考完试了，哪天把店转出去好	qiyue
+朋友结婚回来，想给太爷爷上坟	saomu
+贷款下来了，想排水渠清淤	kaigou
+请好假了，想停业两个月重开	kaiye
+换工作了 二婚想低调办	jiaqu
+手术做完了，想婚宴定在酒店	jiaqu
+客户走了，哪天种多肉好	zaihua
+合同签完了，想灭白蚁	chuchong
+孩子满月了 维权打官司	susong
+头发剪完了，想周末短途游	chuxing
+官司打完了，想养只看门狗	naquan
+房子装修完了，哪天游艇出海玩好	xingchuan
+孩子放假了，哪天开律所好	kaiye
+刚买完房 种树	zaizhong
+车子坏了，哪天认干闺女摆酒好	jiebai
+年终奖发了 铺木地板	zhuangxiu
+老公出差，想淘井	chuanjing
+婆婆催，想做酱	hejiang
+领完证了，想装修队哪天来	zhuangxiu
+妈妈生病刚好，哪天考研哪天去考场好	kaoshi
+公司放假，想生日聚会	yanke
+搬完家了，想诊所装修	zhuangxiu
+考完试了 厨房漏水修一修	xiuchu
+朋友结婚回来 请神	chuhuo
+贷款下来了 催租客交房租	shoucai
+请好假了，哪天门前大树砍掉好	famu
+换工作了，想去陵园祭拜	saomu
+手术做完了，哪天割包皮好	qiuyi
+客户走了 田边开沟	kaigou
+合同签完了 从单间换到两居室	banjia
+孩子满月了，哪天粮食入仓好	rucang
+头发剪完了，哪天婚床哪天摆好	anchuang
+官司打完了，哪天烫卷发好	titou
+房子装修完了，哪天学插画好	xueyi
+孩子放假了，想请菩萨进门	chuhuo
+刚买完房，想杀猪饭	yanke
+车子坏了，想痔疮手术	qiuyi
+年终奖发了，想铺瓦	gaiwu
+老公出差，哪天墙掉皮重刷好	nibi
+婆婆催，想领养一只猫	namao
+领完证了，哪天跟中介签合同好	qiyue
+妈妈生病刚好，哪天抱养土狗好	naquan
+公司放假，想送别饭	yanke
+搬完家了 两人登记	jiaqu
+考完试了，想切除结节	qiuyi
+朋友结婚回来，哪天加盖二楼好	xiuzao
+贷款下来了，哪天买学区房好	maifang
+请好假了，哪天坟墓翻新好	gaizang
+换工作了，哪天外甥娶媳妇好	jiaqu
+手术做完了，想自建房开工	xiuzao
+客户走了，想买辆摩托	qiyue
+合同签完了 插秧	zaihe
+孩子满月了，哪天早点铺子起灶开卖好	kaiye
+头发剪完了，想补染发根	titou
+官司打完了，哪天碑文重刻好	libei
+房子装修完了 拆棚	chaiwu
+孩子放假了，哪天办个补习班开班好	kaiye
+刚买完房，想进一批羊	maoniu
+车子坏了，哪天去韩国玩几天好	chuxing
+年终奖发了，哪天父母给我们分家好	fenjia
+老公出差 拍周岁照	xiezhen
+婆婆催，哪天认养女儿好	yangzi
+领完证了，想接猫回家	namao
+妈妈生病刚好 中元节祭祀	jisi
+公司放假，哪天种牡丹好	zaihua
+搬完家了，想送孩子去夏令营	chuxing
+考完试了 初一十五拜神	jisi
+朋友结婚回来，哪天挪窝好	banjia
+贷款下来了，想跳槽入职	shangren
+请好假了，哪天买公寓好	maifang
+换工作了，想研究生开学报到	ruxue
+手术做完了，哪天搬到合租的房子好	banjia
+客户走了，想去参加外地婚礼	chuxing
+合同签完了，想战友聚餐	yanke
+孩子满月了，哪天看过敏好	qiuyi
+头发剪完了，想祭财神	jisi
+官司打完了 砌院墙	zhuqiang
+房子装修完了，想飞东京	chuxing
+孩子放假了 植发	qiuyi
+刚买完房，哪天修剪大树好	famu
+车子坏了，哪天刷墙好	nibi
+年终奖发了，哪天请帮忙的人吃饭好	yanke
+老公出差，哪天骨灰迎回老家葬好	anzang
+婆婆催 烧烤聚会	yanke
+领完证了，想移栽小树	zaizhong
+妈妈生病刚好，哪天砍树好	famu
+公司放假 装马桶	zuoce
+搬完家了 厨房扩出去	xiuchu
+考完试了 答谢客户宴	yanke
+朋友结婚回来，哪天收编流浪猫好	namao
+贷款下来了，哪天种草莓好	zaizhong
+请好假了，哪天修厨房好	xiuchu
+换工作了，想开棺捡骨	shigu
+手术做完了 热水器坏了装新的	anji
+客户走了 领养一只小狗	naquan
+合同签完了 屋顶补漏	gaiwu
+孩子满月了，想拜灶神以外的神	jisi
+头发剪完了，想卖了旧房买新房	maifang
+官司打完了，想白内障手术	qiuyi
+房子装修完了，想洗头	muyu
+孩子放假了，哪天产检好	qiuyi
+刚买完房 家里刷乳胶漆	nibi
+车子坏了，哪天烧高香好	qifu
+年终奖发了，哪天给自己买墓做寿坟好	shengji
+老公出差，哪天面签好	kaoshi
+婆婆催，哪天爬黄山好	chuxing
+领完证了，哪天去学厨师好	xueyi
+妈妈生病刚好，想盖顶	gaiwu
+公司放假，哪天中医调理好	qiuyi
+搬完家了，想家里有虫子要消杀	chuchong
+考完试了，想封顶仪式	gaiwu
+朋友结婚回来 上私教课	xueyi
+贷款下来了，哪天中考好	kaoshi
+请好假了 买条船	zaochuan
+换工作了，想修路	xiuqiao
+手术做完了 约钓友去水库	diaoyu
+客户走了，想盖牛圈	niulan
+合同签完了，哪天种葱好	zaizhong
+孩子满月了，哪天新床垫到货好	anchuang
+头发剪完了，哪天商标注册好	kaiye
+官司打完了，哪天调岗到总部好	shangren
+房子装修完了 店铺换门	anmen
+孩子放假了，想剪寸头	titou
+刚买完房 出租屋简单装一下	zhuangxiu
+车子坏了，想跨省自驾	chuxing
+年终奖发了，哪天拜太岁好	qifu
+老公出差，想老同学聚餐	yanke
+婆婆催，想签下大客户	qiyue
+领完证了，哪天学插花好	xueyi
+妈妈生病刚好，想做隔音	zhuangxiu
+公司放假 想要二胎去拜拜	qiusi
+搬完家了，想装网线宽带	anji
+考完试了，哪天带孩子看病好	qiuyi
+朋友结婚回来 周岁酒	yanke
+贷款下来了 供灯	qifu
+请好假了，哪天收债好	shoucai
+换工作了，想看妇科	qiuyi
+手术做完了，哪天去售楼部签认购书好	maifang
+客户走了，想床头换个方向	anchuang
+合同签完了，想去参加选秀海选	kaoshi
+孩子满月了，哪天回娘家好	chuxing
+头发剪完了 去鱼塘钓鱼	diaoyu
+官司打完了，想动土	dongtu
+房子装修完了，想把钱要回来	shoucai
+孩子放假了，想在家祭祖	jisi
+刚买完房，哪天去汗蒸好	muyu
+车子坏了，哪天隆鼻好	qiuyi
+年终奖发了 目的地婚礼	jiaqu
+老公出差，哪天求姻缘好	qifu
+婆婆催，想分红到账	shoucai
+领完证了，想桩基进场	dongtu
+妈妈生病刚好，想出殡定哪天	chubin
+公司放假，哪天去面试新公司好	kaoshi
+搬完家了，哪天燃气灶坏了换新的好	anzao
+考完试了 回湖南老家	chuxing
+朋友结婚回来 搞个宠物店开业	kaiye
+贷款下来了，想旧房改造开工	zhuangxiu
+请好假了 去外地谈合作	xingfan
+换工作了 拆旧厂房	chaiwu
+手术做完了 坐游轮	xingchuan
+客户走了，想休完产假回公司	shangren
+合同签完了，哪天把亲事定了好	dinghun
+孩子满月了，哪天重塑金身好	suxiang
+头发剪完了，哪天兼职第一天上班好	shangren
+官司打完了 节后公司开工	kaiye
+房子装修完了，哪天看心理医生好	qiuyi
+孩子放假了，哪天搭猪栏好	zhujuan
+刚买完房，哪天拔牙好	qiuyi
+车子坏了 打银锁	zhuanglian
+年终奖发了，哪天去广州进货好	xingfan
+老公出差，想装监控	anji
+婆婆催，哪天拜地基主好	jisi
+领完证了，想请亲戚来家里吃饭	yanke
+妈妈生病刚好，想去收货款	shoucai
+公司放假，想外派去国外	chuxing
+搬完家了，想复读班开学	ruxue
+考完试了，想建个厕所	zuoce
+朋友结婚回来，哪天种果树好	zaizhong
+贷款下来了 剖腹产选日子	qiuyi
+请好假了，想灭鼠	chuchong
+换工作了，哪天去部队好	shangren
+手术做完了，想年底把老婆娶回家	jiaqu
+客户走了，哪天定制戒指好	zhuanglian
+合同签完了，哪天出远差两个月好	chuxing
+孩子满月了，想请月嫂上户	shangren
+头发剪完了 高铁票买哪天的	chuxing
+官司打完了 修缮祖坟	gaizang
+房子装修完了，想卧室改成书房	zhuangxiu
+孩子放假了 去九寨沟看风景	chuxing
+刚买完房，想退休办手续	shangren
+车子坏了 装入户门	anmen
+年终奖发了，哪天看失眠好	qiuyi
+老公出差，想国外领证	jiaqu
+婆婆催，想装净水机	anji
+领完证了，想去看看爷爷的坟	saomu
+妈妈生病刚好，哪天跟客户谈项目好	xingfan
+公司放假，想参军报到	shangren
+搬完家了，哪天竖墓碑好	libei
+考完试了，哪天学摄影好	xueyi
+朋友结婚回来，想把家搬到江北	banjia
+贷款下来了，哪天垒墙好	zhuqiang
+请好假了，想奶茶店装修动工	zhuangxiu
+换工作了，想我的烧烤摊开张	kaiye
+手术做完了，想服务器上架	anji
+客户走了，想录用员工入职	shangren
+合同签完了 搬回老家住	banjia
+孩子满月了 学配音	xueyi
+头发剪完了，想跟房主签买卖合同	maifang
+官司打完了，想船票订哪天	xingchuan
+房子装修完了，哪天打斋好	shezhai
+孩子放假了 公务员面试	kaoshi
+刚买完房，想厕所堵了重修	zuoce
+车子坏了，哪天买五金好	zhuanglian
+年终奖发了 入学典礼	ruxue
+老公出差，哪天装假牙好	qiuyi
+婆婆催 朋友聚会	yanke
+领完证了，想婴儿理胎发	titai
+妈妈生病刚好，想复工上班	shangren
+公司放假 打金项链	zhuanglian
+搬完家了 约摄影师外拍	xiezhen
+考完试了 提离职	shangren
+朋友结婚回来 第一次去男友家	dinghun
+贷款下来了，哪天接新娘的时辰好	jiaqu
+请好假了，想补立墓碑	libei
+换工作了，想新家开火	anzao
+手术做完了，哪天周年去墓前好	saomu
+客户走了，哪天买个商铺投资好	maifang
+合同签完了，想欢迎新同事聚餐	yanke
+孩子满月了，想修胡子	titou
+头发剪完了，想去新单位报到	shangren
+官司打完了，哪天稻子熟了收割好	gehe
+房子装修完了，想厕所改造	zuoce
+孩子放假了 带爸爸去看专家号	qiuyi
+刚买完房 学织布	xueyi
+车子坏了 去墓地看妈妈	saomu
+年终奖发了，想去寺庙吃斋	qifu
+老公出差，想感谢宴	yanke
+婆婆催，哪天考编好	kaoshi
+领完证了，哪天瓦工贴砖好	zhuangxiu
+妈妈生病刚好 定制橱柜衣柜进场	zhuangxiu
+公司放假，哪天坐轮渡好	xingchuan
+搬完家了，想开发商通知收房	maifang
+考完试了 撒秧	xiayang
+朋友结婚回来，哪天去看牙医好	qiuyi
+贷款下来了，想起诉装修公司	susong
+请好假了，想厂子搬去郊区	banjia
+换工作了，想请律师起诉	susong
+手术做完了，哪天挖渠好	kaigou
+客户走了 刻章	kezhang
+合同签完了，哪天去医院上班第一天好	shangren
+孩子满月了，想装抽油烟机	anji
+头发剪完了，哪天送灶王好	jizao
+官司打完了，想老人搬来跟我们住	banjia
+房子装修完了，哪天去展销会好	xingfan
+孩子放假了 跑客户	xingfan
+刚买完房 安葬外公	anzang
+车子坏了，想去国外读高中	ruxue
+年终奖发了 装修材料进场	zhuangxiu
+老公出差 考驾照科目一	kaoshi
+婆婆催，想粉刷外墙	nibi
+领完证了 染头发	titou
+妈妈生病刚好，想周末去看楼盘	maifang
+公司放假，哪天店面转租好	qiyue
+搬完家了 学古筝	xueyi
+考完试了，哪天火化时间好	chubin
+朋友结婚回来，哪天小姑子出门子好	jiaqu
+贷款下来了，哪天招个司机好	shangren
+请好假了 门口铺水泥路	xiuqiao
+换工作了，哪天收尾款好	shoucai
+手术做完了，哪天忌日上坟好	saomu
+客户走了，想演讲比赛	kaoshi
+合同签完了，哪天地暖铺设好	zhuangxiu
+孩子满月了 两亲家碰头商量	dinghun
+头发剪完了 模拟面试	kaoshi
+官司打完了，哪天刷墙铺地一起弄好	zhuangxiu
+房子装修完了，哪天装电梯好	anji
+孩子放假了，哪天练字好	xueyi
+刚买完房，想嫁接桃树	zaihua
+车子坏了，哪天客户拖欠款去催好	shoucai
+年终奖发了 修屋顶	gaiwu
+老公出差，想学做蛋糕	xueyi
+婆婆催，哪天插枝好	zaihua
+领完证了 学冲浪	xueyi
+妈妈生病刚好，哪天宝宝满月酒好	manyue
+公司放假，想法拍房竞拍	maifang
+搬完家了，想修厕所	zuoce
+考完试了，哪天开业请客吃饭好	yanke
+朋友结婚回来，想弟弟成家	jiaqu
+贷款下来了，哪天宝宝剃满月头好	titai
+请好假了，想修锦鲤池	kaitang
+换工作了，想孩子学钢琴	xueyi
+手术做完了，哪天三峡游轮好	xingchuan
+客户走了 去普陀山拜观音	qifu
+合同签完了，哪天换个大房子住好	banjia
+孩子满月了，哪天放生祈福好	qifu
+头发剪完了，想打鼻钉	chuaner
+官司打完了，想考级	kaoshi
+房子装修完了，想村里修路	xiuqiao
+孩子放假了，想装踢脚线	zhuangxiu
+刚买完房 安神龛	chuhuo
+车子坏了，想救助的狗狗接回家	naquan
+年终奖发了 摘棉花	gehe
+老公出差，哪天求个护身符好	qifu
+婆婆催，想重新装修厨房	xiuchu
+领完证了 给爷爷迁坟	gaizang
+妈妈生病刚好 农村自建房	xiuzao
+公司放假，哪天开学那天好	ruxue
+搬完家了 宝宝学坐	zuolan
+考完试了 和邻居打官司	susong
+朋友结婚回来，想散伙饭	yanke
+贷款下来了，想栽秧	zaihe
+请好假了，哪天墓换位置好	gaizang
+换工作了，哪天砌墙好	zhuqiang
+手术做完了，想开挖地下室	dongtu
+客户走了 马桶移位	zuoce
+合同签完了，想哪天当新郎	jiaqu
+孩子满月了，想骨灰树葬	anzang
+头发剪完了，想坐渡船	xingchuan
+官司打完了，哪天准备跟她求婚好	dinghun
+房子装修完了，哪天下水管道重铺好	kaigou
+孩子放假了，想民宿营业	kaiye
+刚买完房，哪天高低床装起来好	anchuang
+车子坏了，想拍结婚登记照	xiezhen
+年终奖发了，想旧金换新	zhuanglian
+老公出差，哪天打狂犬针好	qiuyi
+婆婆催，哪天报英语班好	xueyi
+领完证了，想剃胎毛	titai
+妈妈生病刚好 忌日在家供饭	jisi
+公司放假 给妈妈过生日摆酒	yanke
+搬完家了，哪天过年上坟好	saomu
+考完试了，想推土平整	pingji
+朋友结婚回来 理发	titou
+贷款下来了 去外省看朋友	chuxing
+请好假了 抓周请客	yanke
+换工作了，想装智能锁	anji
+手术做完了 带娃去游乐园玩	chuxing
+客户走了，想院里挖水池	kaitang
+合同签完了 买结婚首饰	zhuanglian
+孩子满月了，哪天插晚稻好	zaihe
+头发剪完了 拍全家福	xiezhen
+官司打完了，想拆旧重装	zhuangxiu
+房子装修完了，哪天柚子叶沐浴好	muyu
+孩子放假了，想贴墙纸	zhuangxiu
+刚买完房 剪刘海	titou
+车子坏了，想升经理了哪天上任	shangren
+年终奖发了，想报名学驾照	xueyi
+老公出差，哪天换马桶好	zuoce
+婆婆催 送三金过去	dinghun
+领完证了，想拜把子兄弟	jiebai
+妈妈生病刚好，哪天去剪头发好	titou
+公司放假，哪天盖好房谢土好	xietu
+搬完家了，想坟前祭拜	saomu
+考完试了，想去还愿	qifu
+朋友结婚回来，想灶头换位置	anzao
+贷款下来了 棺木下葬	anzang
+请好假了，想给菜地打药杀虫	chuchong
+换工作了，想唱歌比赛	kaoshi
+手术做完了 做生基	shengji
+客户走了 修猪舍	zhujuan
+合同签完了，想教师资格证笔试	kaoshi
+孩子满月了 出差去成都见客户	chuxing
+头发剪完了，哪天抓几只土鸡养好	maiqin
+官司打完了，想机井维修	chuanjing
+房子装修完了，哪天去救助站领猫好	namao
+孩子放假了 裁布料	caiyi
+刚买完房，哪天把积蓄借给姐姐好	jiechu
+车子坏了 盖猪圈	zhujuan
+年终奖发了 路考	kaoshi
+老公出差，哪天养只布偶好	namao
+婆婆催 学车	xueyi
+领完证了，哪天姐姐要出嫁了好	jiaqu
+妈妈生病刚好，哪天厨房有蚂蚁要打药好	chuchong
+公司放假 满月宴请亲友	manyue
+搬完家了，想拆违章建筑	chaiwu
+考完试了，哪天去批发市场进货好	xingfan
+朋友结婚回来，哪天羊圈修补好	niulan
+贷款下来了 一家人住进去	banjia
+请好假了，哪天换灶台好	anzao
+换工作了，哪天开家火锅店好	kaiye
+手术做完了 盆栽移盆	zaihua
+客户走了，哪天学日语好	xueyi
+和对象商量了 三月中旬去把证办了	jiaqu
+婚车几点出发合适 日子还没定	jiaqu
+堂哥娶亲 让我给他挑个六月的周末	jiaqu
+女方要求避开七月 我们想秋天结	jiaqu
+跟男朋友回家见父母 春节哪天去	dinghun,chuxing,none
+彩礼哪天送过去	dinghun
+两家坐下来谈结婚的事 一月份约一天	dinghun,jiaqu,yanke
+买房了 想在过年前搬过去	banjia
+合同到期了 二月底以前得换地方住	banjia
+搬到女朋友那边一起住	banjia
+公司搬新办公室 三月第一周	banjia
+新家第一晚睡过去 挑周六	banjia
+钢琴要搬到新家	banjia,none
+学区房入住 八月前	banjia
+新房交钥匙 哪天去验房	maifang,none
+看上一套小两居 哪天去交定金	maifang,qiyue
+首付凑齐了 下周去签购房合同	maifang,qiyue
+公寓卖掉过户 二月十几号	maifang,qiyue
+老房翻新 开春动手	zhuangxiu,xiuzao
+厨房要砸了重装	xiuchu,zhuangxiu,chaiwu
+卫生间重新铺瓷砖做防水	zhuangxiu,zuoce
+阳台想包起来 四月	zhuangxiu,anmen
+全屋定制柜子安装 1月18到1月25	zhuangxiu,anji
+家里墙发霉了 想重新刷	nibi,zhuangxiu
+儿童房贴墙纸	zhuangxiu,nibi
+给次卧添张床	anchuang
+孕晚期了 婴儿床哪天装好	anchuang
+床垫塌了 换个新的 这周	anchuang
+燃气灶打不着火要换	anzao
+家里入户门换智能锁	anmen,anji,none
+防盗门装反了 重新装	anmen
+自建房打算五一后开工	xiuzao,dongtu
+地基浇好了 哪天立柱子	shuzhu,dingsang,xiuzao
+乡下老屋换房梁	shangliang,xiuzao
+屋面瓦被台风刮掉几片	gaiwu,xiuzao
+院墙想砌高一点	zhuqiang
+后院挖个小鱼池	kaitang
+门口那条排水渠堵死了	kaigou
+老厂房拆除 二月二十号以后	chaiwu
+自家院里打口井 三月	chuanjing
+奶茶店想在情人节那天开	kaiye
+跟朋友开剧本杀店 啥时候开门	kaiye
+公司营业执照下来了 选日子挂牌	kaiye
+年后复工 正月初八行吗	kaiye
+花店重新装修完开张 避开周一	kaiye
+直播间第一次开播	kaiye
+工作室搬完了想正式营业	kaiye
+换辆新能源 哪天去提	qiyue
+二手车看好了 周六去过户	qiyue
+想在618前买台相机	none,qiyue
+跟公司续签合同 一月十五之前	qiyue,shangren
+加盟奶茶 签协议哪天好	qiyue
+租了间铺子 约房东二号签字	qiyue
+商标注册哪天递交	none,kaiye,shangshu,qiyue
+跟甲方谈合作 下周二	xingfan,qiyue
+去深圳拿货 月初	xingfan
+基金定投从哪天开始	none,shoucai
+催客户把尾款结了	shoucai
+姐夫找我借钱 要不要这几天给	jiechu
+客户拖着货款 一月底前要到手	shoucai
+新工作 offer 说一号或者十五号报到	shangren
+裸辞 哪天跟领导开口	shangren,none
+升主管了 哪天搬到新工位	shangren,banjia
+考编面试在3月 穿什么颜色	kaoshi,none
+科目二约在这周五还是下周三	kaoshi
+雅思想报四月的场次	kaoshi
+硕士论文答辩 五月下旬	kaoshi
+女儿艺考 元旦过后	kaoshi
+孩子幼小衔接班 哪天去报名	ruxue,xueyi
+儿子开学要住校 三月一号	ruxue
+去日本留学 四月初入学	ruxue,chuxing
+报了个普拉提私教 哪天开始上	xueyi,none
+想学吉他 找老师	xueyi
+学车报名	xueyi,kaoshi
+春节带爸妈去厦门玩	chuxing
+二月请五天年假飞泰国	chuxing
+闺蜜约我周末去滑雪	chuxing
+开车回娘家 初二	chuxing
+出差上海 1/12 走行不行	chuxing
+一个人去西藏 八月	chuxing
+送女儿去外地读大学 九月初	chuxing,ruxue
+情侣旅行 不要碰上周三	chuxing
+订了三月的邮轮票 去冲绳	xingchuan,chuxing
+过年回四川 腊月二十五以后	chuxing
+智齿发炎消了 哪天去拔	qiuyi
+双眼皮手术 过完年做	qiuyi
+近视激光 寒假里	qiuyi
+剖腹产医生让选 一月二十到二十六	none,qiuyi
+带爷爷去做个全身体检	qiuyi
+痔疮手术定哪天	qiuyi
+给女儿打疫苗 周四	qiuyi
+箍牙 二月	qiuyi
+点痣 避开月经 一月中	qiuyi,titou
+头发想剪短 这个月还剩几天能剪	titou
+染个奶茶色 过年前两周	titou
+龙抬头去理发	titou
+烫个羊毛卷 周日去	titou
+宝宝胎毛什么时候剃	titai
+侄子满月办几桌	manyue,yanke
+宝宝百天去影楼拍一套	xiezhen,bairi
+奶奶过八十 办寿宴	yanke
+同学聚会定在初四还是初五	yanke
+年会吃饭 一月第三周	yanke
+请导师和室友吃散伙饭 六月底	yanke
+请帮忙搬家的朋友吃顿饭	yanke
+孩子戒母乳	duanru
+姑娘想穿个耳洞 三八节	chuaner
+拍全家照 趁大家过年都在	xiezhen
+想养只柴犬 哪天去接	naquan
+朋友送的小奶猫 周末去抱	namao
+狗狗做绝育	none,qiuyi
+去灵隐寺上香 初一	qifu
+给爸妈求个平安符	qifu
+想去还愿 二月十九观音诞	qifu,jisi
+请尊财神放店里	chuhuo,kaiguang
+买的手串去寺里开光	kaiguang
+清明回去给外公上坟	saomu
+冬至祭祖 哪天去合适	jisi,saomu
+外婆骨灰下葬 清明前后	anzang
+公墓买好了 爸爸哪天入土	anzang
+爷爷坟头裂了要修	gaizang
+奶奶的墓碑刻错字要换	libei,kezhang
+大伯走了 哪天出殡	chubin
+老家祖坟要迁 秋天	gaizang
+跟前公司打仲裁 哪天交材料	susong,shangshu
+离婚起诉 二月立案	susong
+哥俩把家分了	fenjia
+阳台种点小番茄	zaizhong
+买两盆蝴蝶兰过年摆	none,qiyue,zaihua
+果园的苹果树要剪枝	zaihua,famu
+楼下那棵枯树要锯	famu
+地里的麦子能收了吗	gehe
+早稻哪天插	zaihe
+钓友喊周日去夜钓	diaoyu
+家里有蟑螂 哪天放药	chuchong
+外婆教我做米酒	zaojiu,xueyi
+腌腊肉 冬至后	hejiang,none
+做件汉服 三月花朝节穿	caiyi
+打一对金耳环送妈	zhuanglian
+刻一枚姓名章	kezhang
+装充电桩 物业说只能工作日	anji
+家里装中央空调 五月前	anji,zhuangxiu
+光伏板上屋顶	anji
+下礼拜三晚上约了客户吃饭	yanke
+xiang ban jia er yue fen	banjia
+yue zi zhong xin ru zhu	none,banjia
+想book个日子签lease 一月	qiyue
+closing date 定在2月哪天	maifang,qiyue
+拣日子入伙 農曆新年之後	banjia
+幾時去攞車好	qiyue
+想喺四月擺酒 要禮拜六	jiaqu,yanke
+新舖開張 避開初一十五	kaiye
+搬屋 唔好揀公眾假期	banjia
+剪髮 過年前最後一個禮拜	titou
+家里佛龛换个位置	chuhuo
+认了个干女儿 哪天摆酒	jiebai,yanke
+给狗狗洗澡剃毛	none
+晚上去健身房	none
+哪天去退货	none
+周末打扫卫生	none
+买彩票哪天运气好	none,shoucai
+把厨房重新装修	zhuangxiu
+厨房重新装修	zhuangxiu
+把家搬了	banjia
+搬到电梯房	banjia
+把车提了	qiyue
+小程序上线	kaiye
+把门换了	anmen
+把床挪个位置	anchuang
+把证领了	jiaqu
+把合同签了	qiyue
+孩子上学报名	ruxue
+给宝宝第一次剃头	titai
+会亲友	yanke
+进人口	yangzi
+上官赴任	shangren
+经络	anji
+酝酿	zaojiu
+作灶	anzao
+塞穴	chuchong
+平治道涂	xiuqiao
+冠带	guanji
+求嗣	qiusi
+黄道吉日搬家	banjia
+成日搬家	banjia
+明天能搬家吗	banjia
+今天理发好吗	titou
+去美国	chuxing
+美国签证	kaoshi
+奶奶走了	chubin
+丧事	rulian
