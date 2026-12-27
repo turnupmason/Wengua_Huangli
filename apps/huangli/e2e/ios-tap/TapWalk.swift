@@ -122,6 +122,25 @@ final class TapWalk: XCTestCase {
         if !ok() { fail(step, "没退回去") }
     }
 
+    /// 离左边 x 点那一竖条上的颜色（避开字和按钮），from 到 to 是离屏顶几点
+    func strip(_ x: CGFloat, _ from: CGFloat, _ to: CGFloat) -> [[Int]] {
+        let img = XCUIScreen.main.screenshot().image.cgImage!, k = CGFloat(img.width) / app.frame.width
+        let c = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        return stride(from: from, through: to, by: 2).map { y in
+            c.draw(img.cropping(to: CGRect(x: x * k, y: y * k, width: 1, height: 1))!, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            let p = c.data!.assumingMemoryBound(to: UInt8.self); return (0..<3).map { Int(p[$0]) }
+        }
+    }
+    /// 弹层开着：状态栏到顶栏、单子到 Safari 底栏，一路同一个颜色，没有硬边
+    func seam(_ step: String) {
+        shot(step)
+        for (n, x, a, b) in [("上", CGFloat(6), CGFloat(4), CGFloat(80)), ("上当中", app.frame.width / 2, 4, 80), ("下", 6, tall - 130, tall - 4)] {
+            let v = strip(x, a, b), gap = (0..<3).map { i in v.map { $0[i] }.max()! - v.map { $0[i] }.min()! }.max()!
+            note("\(step)-\(n)", "差 \(gap)：\(v)")
+            XCTAssertLessThanOrEqual(gap, 16, "\(step)：\(n)边有一道硬边 \(v.first!) … \(v.last!)")
+        }
+    }
+
     // MARK: 1 选日子搜索框
     func test01Search() {
         open("#/pick")
@@ -438,5 +457,23 @@ final class TapWalk: XCTestCase {
         }
         note("\(step)-量", "\(ys)")
         XCTAssertTrue(ys.allSatisfy { $0 > 120 && $0 < tall * 0.8 && abs($0 - ys[ys.count - 1]) < 40 } && abs(ys[ys.count - 1] - ys[ys.count - 2]) < (ys.count > 2 ? 2 : 40), "\(step)：没停在「我家」上 \(ys)")
+    }
+
+    // MARK: 16 弹层开着时屏幕上下两头的颜色（网页版登录、分享图、典籍目录，深浅各一遍）
+    func test16Edge() throws {
+        try XCTSkipIf(Self.inApp, "App 里没有 Safari 的栏")
+        for (n, ls) in [("浅", Self.me), ("深", Self.me.merging(["wengua.web.theme": "dark"]) { a, _ in a })] {
+            open("#/wode?join=1", ls, free: true, rest: 8); seam("16-\(n)-开通")
+            if tap("16-\(n)-开通-关", "关闭", .button, exact: true, then: 3) { shot("16-\(n)-开通-关了") }
+            open("#/wode", ls, free: true)
+            if tap("16-\(n)-登录", "登录", .button, then: 4) { seam("16-\(n)-登录") }
+            open("#/today", ls)
+            if tap("16-\(n)-分享", "分享图片", .button, then: 7) { seam("16-\(n)-分享"); if tap("16-\(n)-分享-关", "关闭", .button, exact: true, then: 3) { shot("16-\(n)-分享-关了") } }
+            open("#/dianji/book?b=B018&d=dianji%2FB018.md", ls, rest: 8)
+            // 页面里还有一节也叫「目录」，要阅读条上那个小的
+            let toc = web.buttons.matching(NSPredicate(format: "label == '目录'")).allElementsBoundByIndex.first { $0.frame.width < 90 && $0.frame.maxY < tall }
+            if let toc { press(toc); if find("本篇目录", .any, 5) == nil { press(toc) } } // 刚打开的页偶尔吞掉头一下
+            if find("本篇目录", .any, 3) != nil { seam("16-\(n)-目录") } else { fail("16-\(n)-目录", "没打开") }
+        }
     }
 }

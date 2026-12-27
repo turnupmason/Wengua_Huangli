@@ -110,9 +110,9 @@ it('首页「填生日」底下一行小字指去拿回来：什么都没存的�
   vi.setSystemTime(new Date('2027-01-12T10:00'));
   vi.stubGlobal('fetch', async (u: string) => { const url = new URL(u, 'http://x'), a = await handleAlmanacRequest({ method: 'GET', path: url.pathname, params: url.searchParams, authorization: null, json: async () => null }, { supabaseUrl: '', supabaseAnonKey: '', member: async () => false }); return new Response(JSON.stringify(a.body), { status: a.status }); });
   const home = async () => { cleanup(); const c = render(<TodayView date="2027-01-12" onDate={() => {}} onPick={() => {}} free />).container; await waitFor(() => expect(flat(c.textContent)).toMatch(/填生日，看今天对你怎样/), { timeout: 15000 }); return flat(c.textContent); };
-  expect(await home()).toMatch(/填生日，看今天对你怎样›以前定过日子的，点日历那条，或在这里拿回来›不用了/); expect(document.querySelector('.leaf-back a')!.getAttribute('href')).toBe('#/cunfen');
-  fireEvent.click(btn(/^不用了$/)!); expect(document.querySelector('.leaf-back')).toBeNull(); expect(await home()).not.toContain('拿回来');
-  localStorage.clear(); fixDay('titou', '2027-01-20', '理发'); expect(await home()).not.toContain('以前定过日子的');
+  expect(await home()).toMatch(/填生日，看今天对你怎样›办事挑日子，八部古书合着看以前定过的›不用了/); expect(document.querySelector('.leaf-back a')!.getAttribute('href')).toBe('#/cunfen');
+  fireEvent.click(btn(/^不用了$/)!); expect(document.querySelector('.leaf-back')).toBeNull(); expect(await home()).not.toContain('以前定过的');
+  localStorage.clear(); fixDay('titou', '2027-01-20', '理发'); expect(await home()).not.toContain('以前定过的');
   cleanup(); await new Promise((r) => setTimeout(r, 300)); vi.unstubAllGlobals();
 }, 60_000);
 

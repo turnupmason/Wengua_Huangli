@@ -157,7 +157,6 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-field { scroll-margin-top: calc(var(--app-safe-top) + 76px); }
 .dj-guides h3 { margin: 0 0 8px; line-height: 1.4; }
 .dj-guides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.dj-guides h3 .nobr { display: inline-block; max-width: 100%; white-space: normal; } /* 整段换行，只有一段比一行还长时才在段内折（不再拆成「按要／办的事」） */
 .dj-guide-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .dj-guide-tabs button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* 导读一次只摊开一件事；原先 ≥760 改两栏、隐藏分页钮，但被后面的 display:flex 盖掉，按钮拉成竖椭圆（第三轮 J-07） */
@@ -236,8 +235,8 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-continue span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .dj-continue b { white-space: nowrap; }
 .dj-toc-sheet { overscroll-behavior: contain; }
-.dj-toc-mask { position: fixed; inset: 0; z-index: 44; background: rgba(0, 0, 0, 0.25); }
-.dj-toc-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-height: 70vh; overflow: auto; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 16px 16px 0 0; background: var(--card); }
+.dj-toc-mask { position: fixed; inset: 0; z-index: 44; background: var(--scrim); }
+.dj-toc-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 81; max-height: 70vh; overflow: auto; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 16px 16px 0 0; background: var(--card); } /* 压过底下那条 .edge-dim：它自己就贴着底，不透明 */
 .dj-toc-sheet header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; background: var(--card); font: 600 var(--fs-lg) var(--hd); }
 .dj-toc-sheet header button { width: auto; min-height: 44px; padding: 0 4px; color: var(--zhu); font-size: var(--fs-md); }
 .dj-toc-sheet li button { min-height: 44px; padding: 10px 0; font-size: var(--fs-md); border-top: 1px solid var(--rule); }

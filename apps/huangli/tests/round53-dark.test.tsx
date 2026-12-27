@@ -7,6 +7,7 @@ import { handleAlmanacRequest } from '../server/almanac';
 import type { ZiliaoHour } from '../src/domain/almanacShared';
 import { sealOf } from '../src/domain/shareImage';
 import { stays } from '../src/services/stays';
+import { dimBar } from '../src/ui/AccountFrame';
 import { Tag } from '../src/ui/dianji/answer';
 import { examDay, okDays } from '../src/ui/dianji/tools/WenchangTool';
 import { HourClock } from '../src/ui/HourViews';
@@ -46,4 +47,12 @@ it('表单底下只说存在哪；会被清掉只在存下的那一行旁边说�
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1');
   expect(stays('home', '生日')).toBe('生日只存在这台设备上');
   expect(css('ui/KeepLine.tsx').match(/加到主屏幕就不会/g)!.length).toBeGreaterThanOrEqual(3);
+});
+
+it('弹层开着：上下各贴一条，状态栏跟着变色；叠两层、都关了，原样还回去', () => {
+  document.head.insertAdjacentHTML('beforeend', '<meta name="theme-color" content="#f8f5ec">');
+  const bar = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content, n = () => document.querySelectorAll('body > .edge-dim').length;
+  const a = dimBar(), b = dimBar(); expect(bar()).toBe('#7c7a74'); expect(n()).toBe(4);
+  b(); expect(bar()).toBe('#7c7a74'); expect(n()).toBe(2);
+  a(); expect(bar()).toBe('#f8f5ec'); expect(n()).toBe(0);
 });

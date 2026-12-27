@@ -18,7 +18,8 @@ import { CARD_NOTE } from '../../domain/shareLimit';
 import { cardLine } from './cardLine';
 import type { Late } from './toolBase';
 import { noteRecent } from '../../domain/dianji';
-import { joinLabel } from '../../domain/products';
+import { joinLabel, trialTail } from '../../domain/products';
+import { hasNativeBridge } from '../../services/platform';
 import { cutAfter } from '../../domain/cutAfter';
 
 export const pad = (n: number) => String(n).padStart(2, '0');
@@ -219,7 +220,7 @@ export function Form({ title, showTitle, lead, note, write, children, onRun, sta
         {trial && !used && <p className="dj-lead pro-wide" role="note">{tidy(trial.note)}</p>}
         {/* 第六轮 I-05：「已经用过了」只在页顶说一次，这里只留开通按钮 */}
         {used ? ((btn) => (trial?.tail ? createPortal(btn, trial.tail) : btn))(
-          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>{joinLabel(title)}，继续{runLabel}</button></p>
+          <p className="dj-run pro-wide"><button type="button" onClick={() => openAccount('join')}>{joinLabel(title)}，继续{runLabel}</button>{((x) => x && <small>{tidy(x)}</small>)(trialTail(title, hasNativeBridge()))}</p>
         ) : (
           <div className="dj-run pro-wide">
             <button type="submit" disabled={busy}>{w === 'busy' ? '正在取…' : busy ? busyLabel : runLabel}</button>

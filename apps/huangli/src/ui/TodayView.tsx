@@ -10,6 +10,7 @@ import { eventState, fuDue, healing, heldDates, isOver, openDates, readAsk, TURN
 import { readRemind } from '../services/remind';
 import { openRounds } from '../services/rounds';
 import { yearOf } from '../domain/familyDays';
+import { cardBase } from '../domain/pickCard';
 import { caiFang, dayGz } from '../domain/ganzhi';
 import { onDay, type DigestDay } from '../domain/digest';
 import { HUSH, isSecret } from '../domain/secret';
@@ -53,7 +54,7 @@ import { nextOf } from '../domain/shareDelivery';
 import { afterFirstView, firstViewReady, fastEntryTransfer } from '../services/startup';
 import { holidayDefault } from '../services/holidayRegion';
 import { useNow } from '../services/now';
-import { goodHours, holdBiz, hourGone, hourLead, jieAfterSpan, leftSay, nightHours, nightMore, runs, spanSay, todayHoursPick, zhisIn, type GoodHours } from '../domain/goodHours';
+import { goodHours, holdBiz, hourGone, hourLead, jieAfterSpan, leftSay, nightHours, nightMore, pickWhy, runs, spanSay, todayHoursPick, zhisIn, type GoodHours } from '../domain/goodHours';
 import type { ZiliaoHour } from '../domain/almanacShared';
 import { taishenOnly } from '../domain/plain';
 import { taishenTop as taishenTopOf } from '../domain/taishen';
@@ -1001,7 +1002,7 @@ function TodayHours({ date, z, error, go, clock, big, late = false, cut = '' }: 
           {/* 「凶」只是说办事别挑这个时辰（第四轮 H-22：字眼吓人）；第五轮 C-15、C-28：说清是通用时辰 */}
           <HourClock key={date} cut={cz} tap go={goZhi} hours={z.hours} far={farZhi} now={now} chong={new Map(off.map((o) => [o.zhi, o.who]))} caption={<small>{tidy(keys)}<Nw>点一格看原因。</Nw>{g.jie && preJie.length ? tidy(`${g.jie.at.startsWith('次日') ? `${isToday ? '明天' : '次日'}${g.jie.at.slice(2)}` : `${isToday ? '今天' : '这天'} ${g.jie.at}`} 交${g.jie.name}，那以前的都不算；点开看按上个月怎么排。`) : ''}</small>} />
           <dl className="zl-sum">
-            {best.length > 0 ? <div className="is-ji"><dt>最好</dt><dd>{tidy([other ? '别的事挑' : word ?? '', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`])}{/* 要避开的只在「出远门」那行说一遍（32j-9） */}</dd></div>
+            {best.length > 0 ? <div className="is-ji"><dt>最好</dt><dd>{tidy([other ? '别的事挑' : word ?? '', showHours(best), g.level === '大吉' ? '' : `，${best.length > 1 ? '都是' : '是'}「${g.level}」`])}{((w) => w && <small>{tidy(`${w}。`)}</small>)(pickWhy(g, z.hours, offZhi, isToday ? clock.h : undefined))}{/* 要避开的只在「出远门」那行说一遍（32j-9） */}</dd></div>
               : !g.jh && <div><dt>平常办事</dt><dd>{gone ? tidy(`${gone}。`) : g.jie && preJie.length ? tidy('钟点不用挑，照原来的时间。') : '不用挑时辰，照常过。'}</dd></div>}
             {g.after && <div className="is-ji"><dt>交节以后</dt><dd>{tidy(jieAfterLabel(g.after).replace('，交节以后', ''), 6)}</dd></div>}
             {cz.length > 0 && <div><dt>理发</dt><dd>{tidy(['挑', showHours(cz), ...cz.flatMap((x) => ((w) => (w && w !== '你' ? [`，冲${w}，你能用`] : []))(off.find((o) => o.zhi === x)?.who))])}</dd></div>}
@@ -1059,6 +1060,7 @@ export function useSoon(date: string, ids: EventId[], from = 1, week = false): {
   const can = (id: EventId, xs: NearDay[], hit = hitsZhi(id, today) /* 冲「你」那天不推签约、出远门（N24f-2） */) => xs.filter((x) => !(hit && dayGz(x.d)[1] === hit) && !(LITTLE.has(id) && noLittle(today, x.d, id)) && !yearEnd(id === 'chuxing' ? '' : id /* 除夕到初三只有清早能走，和选日子那张卡同一天（N18-B） */, x.d) && !((id === 'titai' || id === 'manyue') && x.d < kidFrom) && !(id === 'banjia' && x.d < moveFrom(today)));
   const days = (id: EventId): NearDay[] => can(id, a.ok!.days.map((d, k) => { const t = a.tierOn(id, k); return { d: d.date, ...t, ...(d.date === now.day && (now.h >= 20 || goneToday(id, t ?? {}, now.h)) ? { none: true } : {}) /* 过了钟点不说今天，和 goodDays 同一条（N03-1） */ }; }).slice(from));
   const eveOk = (id: EventId, d: string, t?: { tier: string; none?: unknown }) => (id === 'chuxing' || id === 'titou' || id === 'qiyue') && isEve(d) && !!t && /吉/.test(t.tier) && !t.none && dayGz(d)[1] !== hitsZhi(id, today) && !(LITTLE.has(id) && noLittle(today, d, id));
+  const shyOf = (id: EventId) => cardBase(id, date).avoid; // 逢杨公忌这类的不先推，和选日子那张卡同一条
   const lack = a.ok ? ids.filter((id) => a.tierOn(id) && !nearBest(days(id))) : [];
   const key = lack.length && !week ? `soon:${date}:${JSON.stringify(oftenItems(jia, today, lack))}` : null;
   const far = useRemote<{ key: string; at: Partial<Record<EventId, Near>>; eve?: { d: string; ids: EventId[] } }>(key, async () => {
@@ -1070,7 +1072,7 @@ export function useSoon(date: string, ids: EventId[], from = 1, week = false): {
       if (!left.length) break;
       const r = await fetchOften(addDays(date, n), 8, left);
       for (const d of r.days) { const ok = left.flatMap(({ e }, i) => (eveOk(e, d.date, d.tiers[i]) ? [e] : [])); if (ok.length) eve ??= { d: d.date, ids: ok }; }
-      left.forEach(({ e }, i) => { const xs = seen.get(e)!; xs.push(...can(e, r.days.map((d) => ({ d: d.date, ...d.tiers[i] })))); const g = nearBest(xs); if (g) at[e] = g; });
+      left.forEach(({ e }, i) => { const xs = seen.get(e)!; xs.push(...can(e, r.days.map((d) => ({ d: d.date, ...d.tiers[i] })))); const g = nearBest(xs, shyOf(e)); if (g) at[e] = g; });
     }
     return { key: key!, at, eve };
   });
@@ -1088,7 +1090,7 @@ export function useSoon(date: string, ids: EventId[], from = 1, week = false): {
   const cx = date >= today && ids.includes('chuxing');
   const trip = useRemote(cx ? aheadKey(today, date, 'chuxing', jia) : null, () => aheadDay(today, 'chuxing', jia, date).then((x) => (x?.best?.after ? { d: x.best.d, t: x.best.t } /* 除夕那天下面另有一句 */ : x)));
   const cardOf = (id: EventId) => (id === 'chuxing' && cx ? trip : id === 'banjia' && mv ? card : id === 'qiyue' && qy ? deal : id === 'zhuangxiu' && zx ? reno : undefined);
-  return { at: (id) => { const c = cardOf(id); return c?.data && (id === 'banjia' || !yearEnd(id, c.data.d)) /* 这个月只剩除夕的，不推除夕签合同 */ ? c.data : c?.loading && !c.data ? undefined : !a.ok ? undefined : nearBest(days(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined); }, failed: !!far.error, eve: ((k) => { // 除夕就在这八天里的（32i-3：二月四日只说十四日，第二天就是上吉）
+  return { at: (id) => { const c = cardOf(id); return c?.data && (id === 'banjia' || !yearEnd(id, c.data.d)) /* 这个月只剩除夕的，不推除夕签合同 */ ? c.data : c?.loading && !c.data ? undefined : !a.ok ? undefined : nearBest(days(id), shyOf(id)) ?? (far.data?.key === key ? far.data!.at[id] ?? null : undefined); }, failed: !!far.error, eve: ((k) => { // 除夕就在这八天里的（32i-3：二月四日只说十四日，第二天就是上吉）
     const near = k === undefined || k < from ? [] : ids.filter((id) => eveOk(id, a.ok!.days[k].date, a.tierOn(id, k)));
     return near.length ? { d: a.ok!.days[k!].date, ids: near } : far.data?.key === key ? far.data!.eve : undefined;
   })(a.ok?.days.findIndex((d) => isEve(d.date))) };

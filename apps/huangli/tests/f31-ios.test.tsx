@@ -76,10 +76,10 @@ describe('试用那一句（D-0047 第 80 条）：App 照苹果的规矩说，�
     expect(app).not.toContain('在那之前取消不收钱');
     expect(p.priceLine(null, true)).toBe(`会员 ${p.priceText(null)}。${app}`);
     expect(await lock()).toContain(bare(app));
-    // 开通卡（付款细则那一段）、丧事页脚用的是同一个函数，不各写一句
+    // 开通卡（付款细则那一段）用同一个函数；丧事页脚用短的那句（试过的不提试用），也只从 products 取
     const src = allSrc();
     expect(src['../src/ui/AccountSheet.tsx']).toContain('tidy(trialNote(isNative()))');
-    expect(src['../src/ui/PickView.tsx']).toContain('{trialNote(hasNativeBridge())}');
+    expect(src['../src/ui/PickView.tsx']).toContain('{trialSay(hasNativeBridge())}');
     expect(Object.keys(src).filter((f) => /\bTRIAL_NOTE\b/.test(src[f].replace(/^\s*(\/\/|\/?\*).*$/gm, ''))), '别处不直接用 TRIAL_NOTE').toEqual(['../src/domain/products.ts']);
   });
 });

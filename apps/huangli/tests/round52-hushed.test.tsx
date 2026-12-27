@@ -115,9 +115,9 @@ describe('原话只留在这台设备', () => {
     render(<KeepView />);
     expect(screen.queryByLabelText(/连原话一起存/)).toBeNull();
     cleanup(); fill(); render(<KeepView />);
-    const box = screen.getByLabelText(/连原话一起存/) as HTMLInputElement, says = () => document.body.textContent!.replace(/[\u2060\u200b]/g, '');
+    const box = screen.getByLabelText(/连原话一起存/) as HTMLInputElement, says = () => document.body.textContent!.replace(/[\s\u2060\u200b]/g, '');
     expect(box.checked).toBe(false);
-    expect(says()).toMatch(/4 句像在说难处的话，原话只存在这台设备上/);
+    expect(says()).toMatch(/有4句比较私人的话，默认不放进文件，只留在这台设备上。要带走，就勾上/);
     fireEvent.click(box);
     expect(says()).toMatch(/谁拿到这个文件都看得到/);
   });

@@ -144,3 +144,8 @@ describe('宿曜页和今日页同一句', () => {
     expect(dayLead(f, { home: { days: [], done: (l) => l === '理发' } })).not.toMatch(/理发/);
   });
 });
+it('首页「最近」：头一个逢杨公忌这类的，往后七天有一样好、不逢的给那天；没有的照旧（iPhone 看图 A中6）', () => {
+  const xs = [{ d: '2027-01-26', tier: '次吉' }, { d: '2027-01-28', tier: '平' }, { d: '2027-01-30', tier: '次吉' }, { d: '2027-02-01', tier: '上吉' }], shy = (d: string) => d === '2027-01-26';
+  expect(nearBest(xs, shy)).toEqual({ d: '2027-01-30', t: '次吉', best: { d: '2027-02-01', t: '上吉' } });
+  expect(nearBest(xs.slice(0, 2), shy)?.d).toBe('2027-01-26');
+});

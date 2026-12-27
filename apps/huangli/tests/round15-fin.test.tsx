@@ -108,7 +108,7 @@ describe('N2（x4 k9）：会员选日子顶上一句也写出本月最好的一
     // 第三十三批：卡上一天一行。「最好」只给等级排第一的那天，离满月最近的那天只叫「最近的好日子」（fix14 K20）
     const rows = [...r.container.querySelectorAll('.pick-sum-row')].map((e) => e.textContent ?? '');
     expect(rows.filter((x) => x.includes('最好的一天'))).toEqual([expect.stringMatching(/^12月27日（周日） 上吉/)]);
-    expect(rows.find((x) => x.includes('满月后最近的好日子'))).not.toContain('最好');
+    expect(rows.join()).not.toMatch(/12月21日|四离/); // 离满月最近的 12/21 逢四离：荐了点进去又劝人避开，改成不荐（iPhone 第二版看图 F中8）
     r.unmount();
   }, 90_000);
 });
