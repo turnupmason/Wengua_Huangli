@@ -116,7 +116,7 @@ export function ImportPanel({ list, onDone, word }: { word: string; list: Commis
   };
   return (
     <section className="pro-io" id="pro-io">
-      <h3 aria-level={2}>{tidyWords(list.length ? `换手机：导出、导入${word}` : '以前排过单子？拿回来（导入）')}</h3>
+      <h3 aria-level={2}>{tidyWords(list.length ? `换手机：导出、导入${word}` : '以前排过单子？从文件找回来')}</h3>
       {/* 设计复审 g3-13：说明删成一句，不再讲别处（委托页底下）的操作 */}
       <p className="pro-why">{tidy(list.length ? '导出的文件含称呼、生日等资料，请妥善保管；导入前先核对，已有的同一份不会被覆盖。' : '选以前导出的那个文件，先给你核对一遍，再存进来。')}</p>
       {list.length > 0 && <button type="button" onClick={() => {

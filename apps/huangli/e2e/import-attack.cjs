@@ -30,7 +30,7 @@ const WAYS = [['拿回来', '#/cunfen', keep, ['#/cunfen', '#/today', '#/wode', 
     await p.locator('input[type=file]').first().setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(raw(body)) }); await p.waitForTimeout(1500);
     const shot = async (n) => { if (out) await p.screenshot({ path: `${out}/${name}-${n}.png`, fullPage: true }); };
     await shot('0核对');
-    const go = p.locator('main button, [role=dialog] button').filter({ hasText: /^(拿回来|放进来|都拿回来|确认导入|导入|合进来)/, visible: true }); if (await go.count()) await go.last().click(); await p.waitForTimeout(1200); await shot('1导入后');
+    const go = p.locator('main button, [role=dialog] button').filter({ hasText: /^(从文件找回|放进来|都拿回来|确认导入|导入|合进来)/, visible: true }); if (await go.count()) await go.last().click(); await p.waitForTimeout(1200); await shot('1导入后');
     const look = async (n) => {
       const r = await p.evaluate(() => ({ ran: window.__xss ?? 0, proto: 'bad' in {} || 'date' in {} || 'name' in {}, el: document.querySelectorAll('img[src="x"], body [onerror], a[href^="javascript:"], a[href*="example.invalid"]').length, wide: document.documentElement.scrollWidth - innerWidth, blank: (document.querySelector('.app main')?.innerText ?? document.body.innerText).trim().length < 20, broke: /这一页出了点问题|页面出错|重新打开/.test(document.body.innerText) }));
       const why = [r.ran && '执行了', r.proto && '原型被改', r.el && `坏元素 ${r.el}`, r.wide > 1 && `撑宽 ${r.wide}`, r.blank && '空白', r.broke && '出错页', ...errs.splice(0)].filter(Boolean); say(!why.length, `${name} ${n} ${why.join('；')}`);

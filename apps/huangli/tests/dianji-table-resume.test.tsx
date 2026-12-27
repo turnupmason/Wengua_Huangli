@@ -59,7 +59,7 @@ describe('大字典籍宽表', () => {
     fireEvent.click(screen.getByRole('button', { name: '逐行读' }));
     await waitFor(() => expect(readingPosition()?.readRow).toBe(0));
     fireEvent.scroll(window);
-    await waitFor(() => expect(readingPosition()).toEqual({ path: props.path, line: 3, percent: 38 }));
+    await waitFor(() => expect(readingPosition()).toEqual({ path: props.path, line: 3, percent: 62 /* 一段里按眼前走到哪算（readPct），不再只按这段的头一行 */ }));
   });
 
   it('旧进度行号失效时仍可正常阅读，不展开不存在的行', () => {

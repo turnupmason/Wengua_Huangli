@@ -3,7 +3,8 @@
  * 两书全表、书里的原话都收在「展开」里。逻辑在 domain/guansha.ts。
  * 只列书名、书里的旧俗禁忌与化解原话；各关「主」什么不列（多吓人、又涉疾病）。
  */
-import { Fragment, useState } from 'react';
+import { onlyHere } from '../../../services/stays';
+import { Fragment, useState, type ReactNode } from 'react';
 import { tidy } from '../../tidy';
 import { PERIOD } from '../../../domain/hourSay';
 import { ANIMALS, Bad, BadTime, Form, Live, ShareBar, Spend, lastBirth, noteBirth, nowParts, okTime, useBad, useDraft, useReplay, useReveal, useSaved, RANGE_SAY, TimeZh, LATE_ZI, useRun } from '../toolKit';
@@ -43,7 +44,7 @@ const PLAIN: Record<string, string> = {
   白虎关: '小时候多留心磕碰、摔跤。',
   雷公关: '小时候怕大响声，打雷、放鞭炮时把孩子护好、捂住耳朵。',
   天狗关: '小时候离狗远些，别让狗吓着、咬着。',
-  浴盆关: '刚出生时别用洗脚盆给孩子洗澡；满月以后就不讲究了。',
+  浴盆关: '刚出生时别用洗脚盆给孩子洗澡。',
   汤火煞: '小时候离开水、热汤、炉火远些，小心烫着。',
   四季关: '一年四季平常照看就好；老书只列了哪天哪个时辰，没说要做什么。',
   急脚关: '孩子小时候，家里尽量别大修房子、动土。',
@@ -143,7 +144,7 @@ export default function GuanshaTool() {
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
         sum={res && ran && bornSum(ran.date, ran.time)}
-        note="这些都是旧时民俗，和孩子的健康、将来无关。"
+        note={`这些都是旧时民俗，和孩子的健康、将来无关。${onlyHere()}`}
       >
         {(kids.length > 1 || (kids.length === 1 && form.date !== kids[0].birth)) && (
           <div className="alm-place-pick sd-pick pro-wide" role="group" aria-labelledby="gs-who">
@@ -167,6 +168,7 @@ export default function GuanshaTool() {
               say={say.replace(' 个', '\u00a0个')}
               // 设计复审 g5-38：卡里原唯一一行是「出生时刻 没填」，看不到是哪个关——先列关名，没填时刻的提示放最后、灰字
               rows={[
+                ...(topics.length > 1 ? [['说的是', topics.map((t) => t.tag).filter((t, i, all) => all.indexOf(t) === i).join('、')] as [ReactNode, ReactNode]] : []),
                 res.bz.tZhi ? ['出生时刻', <>{tidy(PERIOD[res.bz.tZhi])}<small>{tidy("大多数关看生在哪个时辰")}</small></>] : ['出生时刻', <small>{tidy("没填；大多数关看生在哪个时辰，填上才看得全")}</small>],
               ]}
             />

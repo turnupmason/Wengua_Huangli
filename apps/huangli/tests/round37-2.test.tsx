@@ -153,7 +153,7 @@ describe('提示挂成这一栏的说明，不算进名字（读屏原来把整�
     jia(TWO);
     render(<Tools id="donggong" />);
     const box = screen.getByLabelText('当家人的生日（选填）'), ids = box.getAttribute('aria-describedby')!.split(' ');
-    expect(ids.map((i) => document.getElementById(i)!.textContent)).toEqual([expect.stringMatching(/只发出生年的干支/), expect.stringMatching(/^属/)]);
+    expect(ids.map((i) => document.getElementById(i)!.textContent)).toEqual([expect.stringMatching(/^属/)] /* 发什么给服务器那句挪到按钮底下，各样推算一个位置 */);
   });
   it('修房动土：九宫格、下拉框的名字就是「要动工的方位」', () => {
     render(<Tools id="xiufang" />);

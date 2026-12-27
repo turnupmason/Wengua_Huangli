@@ -85,7 +85,7 @@ export function DateBox({ type = 'date', value, defaultValue, onChange, ...p }: 
         <span ref={out} className="zh-in-show" aria-hidden="true">{text || EMPTY[type]}</span>
       </span>
       <Heard text={odd} />
-      {bad === text && <small className={`zh-in-bad${bad ? ' is-back' : ''}`} role="alert">{tidy(bad ? `刚才写的没认出来，已改回${bad}` : `没认出来，照 ${p.placeholder?.replace(/^如[：\s]*/, '') || LIKE[type]} 这样写` /* 框里举的是哪个例子就说哪个：生日不举明年 */)}</small>}
+      {bad === text && <small className={`zh-in-bad${bad ? ' is-back' : type === 'time' ? ' is-soft' : ''}`} role="alert">{tidy(bad ? `刚才写的没认出来，已改回${bad}` : `没认出来，照 ${p.placeholder?.replace(/^如[：\s]*/, '') || LIKE[type]} 这样写` /* 框里举的是哪个例子就说哪个：生日不举明年 */)}</small>}
     </>
   );
 }

@@ -317,9 +317,9 @@ export function ZuoxiangTool() {
             <Answer
               tone={lvTone}
               // 第十轮 p22-4 p24-7 v10-N7：凶日只说换一天，不再列好时辰、「挑某时办最稳妥」
-              head={`${md(ran.date).replace(/（.*$/, '')}：${lv}${!good ? '，换一天办' : hBad ? `，但 ${clock} ${h!.verdict}${recH[0] ? `，改${recH[0].zhi}时` : ''}` : recH[0] ? `，${recH[0].zhi}时最好` : ''}`}
+              head={`${md(ran.date).replace(/（.*$/, '')}：${lv}${!good ? '，换一天办' : hBad ? `，但 ${clock} ${h!.verdict}${recH[0] ? `，改${recH[0].zhi}时（${ZHI_HOUR[recH[0].zhi]}）` : ''}` /* 不知道申时是几点（231） */ : recH[0] ? `，${recH[0].zhi}时最好` : ''}`}
               // 按谁的出生年算写在下面「看的是」那一行，这里不再报一遍
-              say={`这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${/差一点/.test(verdictOf(j)) ? why.replace(/，所以差一些$/, '') /* 前一句刚说「比上吉差一点」 */ : why}。` : ''}${evNote}`}
+              say={isXiong && why ? `这天不合适办「${eventLabel(ran.event as EventId)}」：${why}。${evNote}` /* 大字已说「换一天办」，不再接一句「另挑日子」 */ : `这天办「${eventLabel(ran.event as EventId)}」：${verdictOf(j).replace(/^但/, '')}。${why ? `${/差一点/.test(verdictOf(j)) ? why.replace(/，所以差一些$/, '') /* 前一句刚说「比上吉差一点」 */ : why}。` : ''}${evNote}`}
               rows={[
                 ['看的是', <>{nwList([ran.event === 'zhuangxiu' ? '室内装修不看朝向' : ran.place && ran.place !== '家' ? `${ran.place}${dir(ran.shan)}` : dir(ran.shan), ...zhuPlain({ ...rz, shan: undefined }, solo || !leadBirth(jia)).split(/[，、]/)].filter(Boolean), '，')}{hasBirth && ran.birth && ran.birth === (leadBirth(jia) ?? '') && same ? <small>{tidyUser(`生日取自「我家」${jia.name && jia.name !== '我家' ? `的「${jia.name}」` : ''}`)}</small> : !same && !(hasBirth && !places.length) && <small>{tidy(places.length ? `生日或朝向改过，按这里填的算，不按「我家」` : ran.event === 'zhuangxiu' ? '没填生日，只看这一天本身' : '没填生日，只看大门朝向')}</small>}</>],
                 // 第十一轮 r17-8、r22-4：日子本身不好时直说，不只写「相合」；没用到房子的不说「人和房子」
@@ -344,7 +344,7 @@ export function ZuoxiangTool() {
                 <>到<a className="dj-inline" href={`#/pick?e=${ran.event}&m=${ran.date.slice(0, 7)}`}>选日子</a>看{eventLabel(ran.event as EventId)}整个月的日子。</>,
               ]}
             />
-            <ShareBar key={JSON.stringify(ran)} tool="房子朝向配日子" path="zuoxiang" big={`${shareDay(ran.date)}${eventLabel(ran.event as EventId)}：${isXiong ? '不宜' : lv}` /* 发到家里群的，先说哪天办什么事；凶、大凶只说不宜 */} lines={[...(good ? [] : swapSay), `${ran.event === 'zhuangxiu' ? '室内装修不看朝向' : dir(ran.shan)}${hasBirth ? `；和${jw === '你' ? '我' : jw}：${famSay}` : ''}`, ...(hBad ? [`${clock} 是${h!.verdict}${recH[0] ? `，改${recH[0].zhi}时` : ''}`] : []), ...mind.map(sayPage) /* 和页面同一句（页面过 tidy，这里是纯文字） */, ...(hl && good ? [`好时辰：${hl}${moreH.length && recH.length + moreH.length <= 3 ? `；${moreH.map(hourLabel).join('、')}也很好` : ''}`.replace(NOON_TAG, '')] : []) /* 图上一条最多两行（D-0047 第 53 条）：钟点留着，「早上」「下午」省掉；连「也很好」的超过三个时辰，只列好时辰 */]} />
+            <ShareBar key={JSON.stringify(ran)} tool="房子朝向配日子" path="zuoxiang" big={`${shareDay(ran.date)}${eventLabel(ran.event as EventId)}：${isXiong ? '不宜' : lv}` /* 发到家里群的，先说哪天办什么事；凶、大凶只说不宜 */} lines={[...(good ? [] : swapSay), `${ran.event === 'zhuangxiu' ? '室内装修不看朝向' : dir(ran.shan)}${hasBirth ? `；和${jw === '你' ? '我' : jw}：${famSay}` : ''}`, ...(hBad ? [`${clock} 是${h!.verdict}${recH[0] ? `，改${recH[0].zhi}时（${ZHI_HOUR[recH[0].zhi]}）` : ''}`] : []), ...mind.map(sayPage) /* 和页面同一句（页面过 tidy，这里是纯文字） */, ...(hl && good ? [`好时辰：${hl}${moreH.length && recH.length + moreH.length <= 3 ? `；${moreH.map(hourLabel).join('、')}也很好` : ''}`.replace(NOON_TAG, '')] : []) /* 图上一条最多两行（D-0047 第 53 条）：钟点留着，「早上」「下午」省掉；连「也很好」的超过三个时辰，只列好时辰 */]} />
             {best.some((b) => b.date !== ran.date) && (() => {
               // 年里的几条（年克山家这类）整个月都一样：列表上面说一次，每行只写那天自己的
               const list = [...best].sort((a, b) => a.date.localeCompare(b.date)); // 按日子先后列，好坏看每行的标签（App-79）
@@ -365,7 +365,8 @@ export function ZuoxiangTool() {
                       return {
                         tone: b5 === '上吉' || b5 === '次吉' ? 'ji' : 'ping',
                         tag: b5,
-                        main: nearA(b.date, true /* 年份写在小标题里 */),
+                        main: <>{nearA(b.date, true /* 年份写在小标题里 */)}{b.date === ran.date && <span className="alm-nw">（正在看）</span>}</>,
+                        on: b.date === ran.date,
                         // 第四轮 I-47：不利的一条不当理由写，改作「留意」
                         // 第八轮 P3（z14-T3）：月忌日、俗忌也标出来（同级排后的原因）
                         sub: tidy(`${!first ? (hasBirth ? '和我家不相冲' : '' /* 没填生日的，每行都是「可以办」「不相冲」，不写（App-79） */) : first.mark === '✓' ? noJuan(first.text) : `留意：${noJuan(first.text)}`}${b.zonghe?.why?.some((w) => w.startsWith('交节当天没有能用的时辰')) || b.cautions?.some((c) => c.startsWith('这天没有能用的时辰')) ? '；交节当天没有能用的时辰' : ''}${/(初五|十四|廿三)$/.test(b.lunarLabel ?? '') ? '；逢月忌日（初五、十四、廿三）' : ''}${dayTags(b).map((t) => `；${t}`).join('')}`.replace(/^；/, '')),

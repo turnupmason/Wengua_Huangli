@@ -738,9 +738,9 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-cell small.is-fest[data-three] {
   html[data-fs='3'] .app .today-page .today-step { font-size: 30px; }
   html[data-fs='3'] .app .today-page .leaf-day { font-size: 50px; }
   html[data-fs='3'] .app .today-page :is(.leaf-week, .leaf-gz) { font-size: 18.75px; }
-  html[data-fs='3'] .app .today-page .leaf-tags span { font-size: 16.25px; }
+  html[data-fs='3'] .app .today-page .leaf-tags span { font-size: var(--fs-xs); }
   html[data-fs='3'] .app .today-page :is(.today-quick button, .today-jump button) { font-size: 18.75px; }
-  html[data-fs='3'] .app .today-page .today-night { font-size: 16.25px; }
+  html[data-fs='3'] .app .today-page .today-night { font-size: var(--fs-xs); }
   html[data-fs='3'] .app .today-page .leaf-body > .leaf-sum { margin-top: 2px; }
   html[data-fs='3'] .app .today-page .leaf-body > .leaf-chong-top { margin-top: 1px; }
 }

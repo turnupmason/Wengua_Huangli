@@ -8,7 +8,7 @@
   const SHIM = { playwright: {}, path: { join: (...a) => a[a.length - 1], resolve: (...a) => a[a.length - 1] }, fs: { readdirSync: () => FILES, readFileSync: () => TIDY, mkdirSync() {}, writeFileSync() {}, existsSync: () => false } };
   const req = (p) => { if (SHIM[p]) return SHIM[p]; const k = p.replace(/^.*\//, ''); if (!mods[k]) { mods[k] = { exports: {} }; DEFS[k](mods[k], mods[k].exports, req, process, 'e2e'); } return mods[k].exports; };
   const { STATES } = req('screens.cjs'), { cases, settle: pwSettle, J } = req('result-audit.cjs'), LINE = req('line-start.cjs'), WORD = req('word-split.cjs'), TYPO = req('typo-audit.cjs'), TAP = req('tap-center.cjs');
-  const all = [...STATES, ...cases.map((c) => ({ ...c, ls: J(c.ls), at: c.at ?? '2026-12-24T10:05' }))].filter((c) => !NATIVE || !/tuisuan\/(xiaoliuren|zhanyan|jiemeng)/.test(c.hash) && !/^结果-提醒-网页/.test(c.name) /* App 里提醒走系统通知，没有订阅地址、日历那几格 */).filter((c) => !q.get('only') || q.get('only').split(',').some((o) => c.name.includes(o))), cur = all[i];
+  const all = [...STATES, ...cases.map((c) => ({ ...c, ls: J(c.ls), at: c.at ?? '2026-12-24T10:05' }))].filter((c) => !NATIVE || !/(tuisuan\/(xiaoliuren|zhanyan|jiemeng)|[?&]b=B(086|097|101|102))/.test(c.hash) && !/^结果-提醒-网页/.test(c.name) /* App 里提醒走系统通知，没有订阅地址、日历那几格 */).filter((c) => !q.get('only') || q.get('only').split(',').some((o) => c.name.includes(o))), cur = all[i];
   const send = async (url, body) => { for (let k = 0; ; k++) try { return await fetch(HOST + '/__walk' + url, { method: 'POST', body }); } catch (e) { if (k === 4) throw e; await sleep(500); } }; // Safari 偶尔一下子连不上（Load failed），再送几次，不丢这一屏
   if (!cur) { void send(`/out?set=${encodeURIComponent(set)}`, '完'); document.title = '完'; return; }
   if (cur.hash && !location.hash) history.replaceState(null, '', location.pathname + location.search + cur.hash); // 头一屏、卡住重开的那一屏，外面给的地址不带页面
@@ -71,8 +71,11 @@
     const info = `${innerWidth}×${innerHeight} ${Intl.DateTimeFormat().resolvedOptions().timeZone} 行首括号${l.start}${l.odd ? ` 读偏${l.odd}` : ""}${stop}`;
     await send(`/out?set=${encodeURIComponent(set)}`, `${why.length ? '✗' : '✓'} ${i} ${cur.name}（${info}）${why.map((x) => '\n   ' + x).join('')}`);
     for (const [e, x, y] of slid) { e.scrollLeft = x; e.scrollTop = y; }
-    if (!shots) return; const el = document.scrollingElement, vh = innerHeight - 170, n = shots === 1 ? 1 : Math.min(9, Math.max(1, Math.ceil((el.scrollHeight - 170) / vh)));
-    for (let k = 0; k < n; k++) { scrollTo(0, k * vh); await sleep(350); await send(`/shot?f=${encodeURIComponent(`${set}-${String(i).padStart(3, '0')}-${cur.name}-${k + 1}`)}`); }
+    if (!shots) return; // 开着弹层的（开通卡），底下那页滚不动，滚的是弹层里那一块；原来四张拍的都是同一眼，条款、恢复购买看不见
+    const sheet = [...document.querySelectorAll('dialog[open], [role=dialog]')].filter((d) => d.checkVisibility()).flatMap((d) => [d, ...d.querySelectorAll('*')]).find((e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+    const el = sheet ?? document.scrollingElement, vh = sheet ? sheet.clientHeight - 40 : innerHeight - 170;
+    const n = shots === 1 ? 1 : Math.min(40, Math.max(1, Math.ceil((el.scrollHeight - (sheet ? 40 : 170)) / vh))); // 40 段以内拍到底（超大字的长页二十来段；整部书全展开的几十屏，不拍全）
+    for (let k = 0; k < n; k++) { el.scrollTop = k * vh; await sleep(350); await send(`/shot?f=${encodeURIComponent(`${set}-${String(i).padStart(3, '0')}-${cur.name}-${k + 1}`)}`); }
   };
   addEventListener('load', async () => { try { await main(); } catch (e) { await send(`/out?set=${encodeURIComponent(set)}`, `✗ ${i} ${cur.name} 量的时候出错：${e.message} ${String(e.stack).split('\n')[1] ?? ''}`); }
     q.set('walk', String(i + step)); const nx = all[i + step]; location.replace(`${location.pathname}?${q}${nx ? nx.hash : ''}`); });

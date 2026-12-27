@@ -3,7 +3,7 @@
  * 显示给用户的文字一律经 dianjiClean.ts 清理（创始人 2026-12-06：内部语句不上 App）。
  */
 import type { EntitlementState } from '../services/entitlement';
-import { CALENDAR_ONLY } from './flags';
+import { CALENDAR_ONLY, HIDDEN_BOOKS } from './flags';
 
 export type DianjiFeature = 'index' | 'summary' | 'fulltext' | 'search' | 'tools';
 /**
@@ -130,7 +130,7 @@ export const FIELDS: DianjiField[] = [
   // 《四民月令》按月安排农事家事，原归「民俗·解梦」不对（第二轮试用 n4）
   // 《地母经》是按年看年景收成的经卷，不是梦书，从「民俗·解梦」挪到这里（第三轮 n1）
   { id: 'suishi', label: '岁时、年景', blurb: '按月令安排农事家事，按年看年景收成' },
-  { id: 'minsu', label: CALENDAR_ONLY ? '民俗' : '民俗、解梦', blurb: '历代梦书，和写梦的《枕中记》' },
+  { id: 'minsu', label: CALENDAR_ONLY ? '民俗' : '民俗、解梦', blurb: CALENDAR_ONLY ? '写黄粱一梦的《枕中记》' : '历代梦书，和写梦的《枕中记》' },
   { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
   { id: 'yunqi', label: '运气、医时', blurb: '五运六气、时日宜忌', health: true },
@@ -169,6 +169,8 @@ export interface DianjiSearch {
   /** 不是会员：会员才能看的篇目里还有几处。 */
   locked?: number;
 }
+/** 书目里去掉这几部：客户端的书单、服务器的检索共用。 */
+export const withoutBooks = <T extends DianjiIndex>(index: T, no: readonly string[]): T => (no.length ? { ...index, fields: index.fields.map((f) => ({ ...f, books: f.books.filter((b) => !no.includes(b.id)) })).filter((f) => f.books.length) } : index);
 export interface DianjiFile { path: string; text: string }
 
 /** 收了原书字句的几部（第十轮 p26-1；余项逐部清点，补素问、宿曜经、四民月令、地母经、武经总要）：其余只有白话讲解和要点。值是说给读者的一句，写明在哪里看。 */
@@ -187,14 +189,14 @@ export const ORIGINAL_BOOKS: Record<string, string> = {
 export const WHITE_ONLY = '这里只收白话讲解和要点，不收全书原文。';
 
 /** 书的通称 → 典籍里那一本（第十轮 p26-6：选日子「每部书怎么说」的书名要能点进典籍）；没收的给 null。 */
-const BOOK_NAMES: [RegExp, string][] = [
+const BOOK_NAMES = ([
   [/玉匣/, 'B018'], [/协纪/, 'B007'], [/诹吉/, 'B066'], [/鳌头/, 'B013'], [/臞仙|肘后/, 'B079'], [/董公/, 'B015'],
   [/历学会通|^《?选择》?$/, 'B085'], [/造命宗镜|^《?宗镜/, 'B089'] /* 《选择宗镜》是《协纪》所录的另一本 */, [/永吉|崇正辟谬/, 'B078'], [/选择求真/, 'B014'], [/象吉/, 'B011'], [/永宁/, 'B012'],
   [/[剋克]择讲义/, 'B050'], [/星历考原/, 'B008'], [/千金歌/, 'B068'], [/宿曜/, 'B056'], [/禽星易见/, 'B043'], [/地母/, 'B064'], [/千金方|千金要方/, 'B052'],
   // 推算各项的出处行（书名点开就是那本）
   [/梦林玄解/, 'B102'], [/周公解梦/, 'B097'], [/解梦大全/, 'B086'], [/八字合婚/, 'B080'], [/铅弹子/, 'B091'], [/罗经解定/, 'B090'], [/地理正宗/, 'B049'], [/四民月令/, 'B020'], [/素问/, 'B051'], [/天文训/, 'B026'], [/开元占经/, 'B031'],
   [/道门定制/, 'B055'], [/中华择吉/, 'B081'], [/择吉通书/, 'B084'], [/五行起名详解/, 'B092'], [/姓名判断术批判/, 'B093'], [/宝宝起名实用宝典/, 'B094'], [/易经与起名/, 'B095'], [/起名指南/, 'B096'],
-];
+] as [RegExp, string][]).filter(([, id]) => !HIDDEN_BOOKS.includes(id));
 /**
  * 每部书讲这件事的那一节（白话讲解里的标题原文；tests/round10b-D.test.ts 核对都在）。第十轮 p26-6：书名点进去直接到讲它的地方。
  * 逐日的书（《协纪》《诹吉》《臞仙》《选择》）各事都在同一节；《董公》按月。
