@@ -133,7 +133,7 @@ const DIR: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '
 const LIU = '六合', ANI = `属?([${SHU}])`;
 function pair(s: string): BookAns | null {
   const m = new RegExp(`^(?:为什么|为啥|说|听说|老话)*${ANI}的?人?(?:和|跟|与|配|对|同)?${ANI}的?人?(.*)$`).exec(s);
-  if (m && /属|合|配|冲/.test(s) && new RegExp(`^(?:${TOK}|结婚|在一起|过日子|般配|配|相克|相害|婚|两个|不合)*$`).test(m[3])) {
+  if (m && /属|合|配|冲|婚|在一起|过日子/.test(s) && new RegExp(`^(?:${TOK}|结婚|在一起|过日子|般配|配|相克|相害|婚|两个|不合|合|成|谈恋爱|处对象|长久)*$`).test(m[3])) {
     const [a, b] = [m[1], m[2]], x = ZHI[SHU.indexOf(a)], y = ZHI[SHU.indexOf(b)], i = zi(x);
     const how = a === b ? '是同一个属相，不冲也不害' : CHONG(x) === y ? '正相对，老说法叫相冲' : zhiAt(13 - i) === y ? '是六合，老说法合得来' : [zhiAt(i + 4), zhiAt(i + 8)].includes(y) ? '是三合，老说法合得来' : SHU_HAI[x] === y ? '老说法叫相害，比相冲轻' : (SHU_XING[x] ?? '').includes(y) || SHU_PO[x] === y ? '老说法里有一点小不合，比相冲轻得多' : '不冲也不害，没什么讲究';
     return { say: `属${a}和属${b}${how}。属相只看出生年一个字，合不合，最要紧的是两个人处得来。`, go: [HEHUN], w: CHONG(x) === y ? '相冲' : LIU };
@@ -291,7 +291,7 @@ const SAYS: Say[] = [
   [/申子辰|亥卯未|寅午戌|巳酉丑/, '三合', lib('三合', '这是三合的一组：')],
 ];
 /** 床头、大门、灶、厕所怎么摆：和选日子搜到的同一句 */
-const ROOM: [RegExp, string][] = [[/供.{0,3}(?:神|佛|祖|菩萨|关公)|神龛|供桌/, '供桌'], [/(?:镜|鱼缸|沙发|房?梁压|横梁|楼梯|绿植|餐桌).{0,5}(?:对|冲|放|摆|朝|压|位|好)/, '风水'], [/床头|床.{0,3}(?:朝|靠|对|放|摆)|头朝|睡觉.{0,3}朝/, '安床'], [/(?:大门|入户门|家门|房门).{0,4}(?:朝|向|对|冲|开)|照壁/, '大门'], [/灶.{0,4}(?:朝|向|对|冲|放|摆|方)/, '灶'], [/(?:厕所|卫生间|马桶).{0,4}(?:对|冲|挨|朝|位|方)/, '厕'], [/书桌|文昌/, '文昌']];
+const ROOM: [RegExp, string][] = [[/供.{0,3}(?:神|佛|祖|菩萨|关公)|神龛|供桌/, '供桌'], [/(?:镜|鱼缸|沙发|房?梁压|横梁|楼梯|绿植|餐桌).{0,5}(?:对|冲|放|摆|朝|压|位|好)/, '风水'], [/床头|床.{0,3}(?:朝|靠|对|放|摆)|^(?!.*(?:貔貅|金蟾|招财猫|麒麟|狮子|龙龟|弥勒|佛|棺|死|过世)).*头朝|睡觉.{0,3}朝/, '安床'], [/(?:大门|入户门|家门|房门).{0,4}(?:朝|向|对|冲|开)|照壁/, '大门'], [/灶.{0,4}(?:朝|向|对|冲|放|摆|方)/, '灶'], [/(?:厕所|卫生间|马桶).{0,4}(?:对|冲|挨|朝|位|方)/, '厕'], [/书桌|文昌/, '文昌']];
 const eventOf = (s: string): EventId | undefined => { const w = new RegExp(ACT).exec(s.replace(/办?喜事/, '结婚'))?.[0]; const r = w ? searchEvents(w) : null; return r && !r.none ? r.hits[0]?.id : undefined; };
 
 // ── 剥问法 ──
@@ -367,7 +367,7 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   // 民间规矩、节日、神佛、属相（folkAsk.ts）。只问「X 是什么、有什么讲究」、X 又是老词的，照老词答，和单搜它一样
   const core = s.replace(/^(?:什么是|什么叫|啥是|啥叫)/, '').replace(/(?:是什么意思|是什么|是啥|什么意思|有什么讲究|怎么看|有什么用|(?:是)?干什么的|要注意什么)$/, '');
   const whole = libAnswer(s, now), k = whole || EVENT_NAMES().has(core) || word(core, now, src, s) ? null : folkAsk(s, now, doing(s));
-  if (k && ((rest) => only(rest) || (!doubt && rest.length < 10 && !/[我你谁]|死|哭|走了/.test(rest)))(s.replace(k.cover, '□'))) return { say: k.say, go: k.go, w: k.w };
+  if (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你谁]|死|哭|走了/.test(rest)))(s.replace(k.cover, '□'))) return { say: k.say, go: k.go, w: k.w };
   if (whole) { // 整句已经答得出的，只把那个词挑出来去书里找；单搜一个词的照原来的答
     const w = subs(s).find((v) => v !== s && v.length > 1 && !/[几有说能]/.test(v) && only(s.replace(v, '□')) && libAnswer(v, now)?.say === whole.say);
     return w ? { ...whole, w } : null;
