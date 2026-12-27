@@ -65,11 +65,13 @@ function WestSay({ title, lead, more, children }: { title: string; lead: string;
     </section>
   );
 }
+/** 只是一串词，不成句（「激情、愤怒、精神」）：前面要说「代表」。 */
+const WORDS = /^[^，：]{1,8}(?:、[^，：、]{1,8}){1,}$/;
 /** 露出来的那几行：成句的放前面，零碎的词合成「代表……」（《解梦大全》原是一串提要）。 */
 export function westLine(d: DreamSymbol, word: string): string {
   const xs = westKeep(d).split(/[；。]/).map((x) => x.trim()).filter(Boolean);
-  const long = xs.filter((x) => x.length > 6);
-  const short = xs.filter((x) => x.length <= 6);
+  const long = xs.filter((x) => x.length > 6 && !WORDS.test(x));
+  const short = xs.filter((x) => !long.includes(x));
   return `${word}${long.length ? '：' : ''}${[...long, ...(short.length ? [`${long.length ? '也' : ''}代表${short.join('、')}`] : [])].join('；')}。`;
 }
 /** 吓人的、反复做的梦，才说找人聊、看医生（p21-L2：十一个梦个个都有同一句）。 */
@@ -185,7 +187,7 @@ export function DreamTool() {
   const tai = !!ran && isTaiDream(q);
   /** 三样一起出：对上的条目、好坏、那两行；多几个字的（很大的鱼）照单写那样东西的（oldOf）。oldQ：拿去对书的字。 */
   const { ml: { hits: mlHits, head: top }, zg: zgHits, old, q: oldQ } = ran && !english && hrs.now ? hrs.now!.oldOf(q, seen, mlData?.entries ?? [], Array.isArray(zg) ? zg : [], baihua, tai) : { ml: { hits: [], head: undefined }, zg: [], old: { tone: '' as const, good: '', say: '', bare: undefined }, q };
-  const zhHits = ran && !english && mlData?.more ? menglin.now!.matchMenglin(mlData.more.zheng, q, 6).filter((z) => menglin.now!.mlFit(z, q)) : [];
+  const zhHits = ran && !english && mlData?.more ? menglin.now!.matchMenglin(mlData.more.zheng, q, 6).filter((z) => menglin.now!.mlFit(z, q) && !hrs.now?.against(q, { ...z, jx: '看情形' })) : [];
   const wantIds = [...mlHits, ...zhHits].map((e) => e.id).join();
   useEffect(() => { if (wantIds && mlData?.soft) want(wantIds.split(',')); }, [wantIds, mlData?.soft]); // eslint-disable-line react-hooks/exhaustive-deps
   // 甘德图按做梦那天的季节（按节气）、二分二至、日干支断
@@ -257,7 +259,7 @@ export function DreamTool() {
   const west1 = westHits.find((d) => westWord(d.name, q)) ?? westHits[0];
   const examples = DREAM_EXAMPLES.filter((w) => !q.includes(w) && !q.includes(w.replace(/^下/, ''))).slice(0, 4).join('、');
   const say = seen.length ? hrs.now!.themeSay(seen)
-    : west1 ? `《解梦大全》里说到「${westWord(west1.name, q) || west1.name}」：${westKeep(west1).split(/[；。]/)[0]}。多半反映你最近的心事，不是预告。`
+    : west1 ? `《解梦大全》里说到「${westWord(west1.name, q) || west1.name}」${((x) => (WORDS.test(x) ? `，说它代表${x}` : `：${x}`))(westKeep(west1).split(/[；。]/)[0])}。多半反映你最近的心事，不是预告。`
       : top || zgFit.length ? '梦多和白天的经历、心情有关，不是预告。'
         : `没对上你写的梦。写出梦里见到的东西，比如${examples}；也可以在下面按类别浏览。`;
   /** 对上了（常见的梦、老书、《解梦大全》任一样）：没对上的不算用掉免费次数，也不出分享（第五轮 D-11、第十轮 p13-9）。 */
