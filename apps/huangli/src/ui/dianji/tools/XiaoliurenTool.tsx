@@ -85,9 +85,9 @@ const CARE: Record<BodyAsk | 'report' | 'fever', { head: string; todo: string[];
 };
 const Care = ({ who: who0, q = '', tel }: { who: BodyAsk; q?: string; tel?: boolean }) => ((who: keyof typeof CARE) => <>
   <Answer head={CARE[who].head} say={who === 'test' ? '有没有怀上，一课说不准，所以不起课。' : '这一类不起课，结果准不准都只会添心事。'} />
+  <PhoneLine lead={who === 'test' || who === 'hope' ? '疼得厉害、出血多，别等' : '忽然加重了别等'} only={tel ? /急救|心理|情绪|安心/ : /急救/} />
   <Todo title="这几样做得到" items={CARE[who].todo} />
   {CARE[who].links.length > 0 && <div className="go-rows">{CARE[who].links.map(([h, l]) => <a key={l} href={h}>{withGo(l)}</a>)}</div>}
-  <PhoneLine lead={who === 'test' || who === 'hope' ? '疼得厉害、出血多，别等' : '忽然加重了别等'} only={tel ? /急救|心理|情绪|安心/ : /急救/} />
 </>)(who0 !== 'test' && who0 !== 'hope' && REPORT.test(q) ? 'report' : who0 !== 'test' && who0 !== 'hope' && FEVER.test(q) ? 'fever' : who0);
 
 /** 问能不能见的：先回这一句，电话放最后（盲测九乙）。 */
@@ -170,13 +170,14 @@ export default function XiaoliurenTool() {
   return (
     <div className="dj-tool">
       {friend && res && (
-        <p className="alm-state" role="note">{tidy(`朋友起的一课：${res.gong.name}，${READ[res.gong.name].head}。细的在下面；写上你想问的，也起一课。`)}</p>
+        <p className="alm-state" role="note">{tidy(`朋友起的一课：${res.gong.name}，${READ[res.gong.name].head}。点「改」写上你想问的，也起一课。`)}</p>
       )}
       <Form
         title="掐指一算"
         runLabel="起一课"
         onRun={() => run()}
         stale={stale}
+        sum={res && ran && `${friend ? '朋友起的一课，' : ran.q?.trim() ? `问「${ran.q.trim()}」，` : ''}${mdOf(ran.date)} ${ran.time}`}
         write={<><label className="pro-wide">想问什么（选填）<Hint>{`写下来会记在这台设备上${keptParts().includes('own') ? '和你的账号里' : ''}，过后回来点一下准不准。`}</Hint><input ref={box0} type="text" maxLength={40} placeholder="如：面试能不能过、钥匙丢哪了" value={form.q ?? ''} onChange={(e) => setForm({ ...form, q: e.target.value, as: undefined })} /></label>{other && form.q && (bodyAsk(form.q) ? <Care who={bodyAsk(form.q)!} q={form.q} /> : helpKind(form.q) ? <CrisisHelp kind={helpKind(form.q)!} /> : form.q.trim().length > 3 && (isUnsure(form.q) || !calc.now?.calm(form.q)) && <Spent soft={!!calc.now && !calc.now.uneasy(form.q)} />) /* 次数用完了照样接得住；认不出的也摆电话（r28j-4、mang3） */}</>}
       >
         <div className="dj-2col pro-wide">
@@ -190,9 +191,9 @@ export default function XiaoliurenTool() {
       <div ref={box} tabIndex={-1} className="dj-result" hidden={stale}>
         {help && <CrisisHelp kind={help} {...(help === 'meet' && CAN_MEET.test(ran?.q ?? '') && { head: '可以见，挑白天、人多的地方。', last: true })} lead={help === 'ill' || help === 'harm' ? '这种事别等一课。' : ''} onGo={aboutWork(ran?.q ?? '') && (() => { setHelp(null); setWhich(true); })} />}
         {care && <Care who={care} q={ran?.q} tel={!calc.now?.plainAsk(ran?.q ?? '') && !commonAsk(ran?.q ?? '') /* 原话有一点求助样子的，从先问那屏点过来，电话跟着 */} />}
-        {which && <WhichKind key={ran?.q} q={ran?.q?.trim() ?? ''} near={!calc.now || calc.now.uneasy(ran?.q ?? '')} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => (hurtBy(ran?.q ?? '') ? (setWhich(false), setCare('kin')) /* 问的是人伤着了能不能好：点了平常的也不起课（D-0047 第 241 条） */ : run(x))} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
+        {which && <WhichKind key={ran?.q} q={ran?.q?.trim() ?? ''} near={!calc.now || calc.now.tense(ran?.q ?? '')} ready={calc.now?.readyFor(ran?.q ?? '') ?? []} onPick={(x) => (hurtBy(ran?.q ?? '') ? (setWhich(false), setCare('kin')) /* 问的是人伤着了能不能好：点了平常的也不起课（D-0047 第 241 条） */ : run(x))} onBody={(x) => { setWhich(false); setCare(x); }} onEdit={() => { setWhich(false); box0.current?.focus(); }} />}
         {dream && <div className="go-rows">
-          {calc.now?.uneasy(dream) && <PhoneLine lead={REAL} only={/./} />}
+          {calc.now?.uneasy(dream) ? <PhoneLine lead={REAL} only={/./} /> : <HelpLine />}
           <p>{tidy('写的是做的梦，到解梦里查，老书一样一样有说法。')}</p>
           <a href={`#/tuisuan/jiemeng?${heldQ(dream)}`}>去解梦查<span className="go" aria-hidden="true"> ›</span></a>
           <button type="button" onClick={() => { setDream(''); setWhich(true); }}>想问别的事<span className="go" aria-hidden="true"> ›</span></button>
@@ -200,11 +201,11 @@ export default function XiaoliurenTool() {
         {res && g && ran && (() => {
           const r = READ[g.name], q = ran.q?.trim() ?? '', by = ran.as ? calc.now!.aim(q, ran.as) : q, a = answerOf(g.name, by);
           const rest: [string, string, string][] = [['ok', '办事', r.ban], ['find', '找东西', r.zhao], ['wait', '等人', r.deng], ['money', '求财', r.cai]];
-          const share = `${g.name}：${a.head}`, unpicked = /^pick/.test(a.topic ?? '') /* 选哪个：这一课没答 */, near = !friend && !!q && calc.now!.uneasy(q);
+          const share = `${g.name}：${a.head}`, unpicked = /^pick/.test(a.topic ?? '') /* 选哪个：这一课没答 */, up = !friend && !!q && (asked || !calc.now!.whole(q)) /* 拿不准的号码在答案上面，整句认得的一行小字跟在答案下面：自己打的字一定有一行（D-0047） */;
           return (
             <>
               {!friend && <Spend key={JSON.stringify(ran)} input={ran} />}
-              {near && <PhoneLine lead={REAL} only={/./} />}
+              {up && <PhoneLine lead={asked ? REAL : undefined} only={asked ? /./ : undefined} />}
               <Answer
                 tone={a.plain ? 'ping' : r.tone}
                 head={share}
@@ -214,7 +215,7 @@ export default function XiaoliurenTool() {
                   ['起课时辰', <>{when(res)}<small>{tidy(`${ZHI_HOUR[res.zhi]}，${hourTag(res.zhi)}${ran.time >= '23' ? '；23 点到 0 点仍算当天' : ''}`)}</small></>],
                 ]}
               />
-              {(friend ? form.q?.trim() : q) && (asked || !calc.now!.whole(q)) && <div style={{ margin: '-16px 0' }}><HelpLine loud={!near} /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
+              {(friend ? form.q?.trim() : q && !up) && <div style={{ margin: '-16px 0' }}><HelpLine /></div>}{/* 紧跟在答案卡下面，不夹在表单和答案中间 */}
               <Todo items={[a.kind === 'other' && !a.topic ? r.todo : a.kind === 'day' ? <>想挑哪一天，<a className="dj-inline" href="#/pick">去选日子</a></> : '', ...calc.now!.askTodo(g.name, by, a.kind), q && a.kind === 'money' && !a.topic && /往/.test(r.cai) ? <small>{tidy(['说的是往哪边去找；坐哪边、朝哪边，看', <a key="c" className="dj-inline" href="#/today">今日的财神方位</a>])}</small> : '']} />
               {(ran.as ?? q) === '有没有回信' && <Missing />}
               {!friend && q && !unpicked /* 没答的不问准不准 */ && <ResultDay key={`${q}${ran.date}${ran.time}`} q={q} today={phoneNow().date} onSet={(d) => { const x = readAsks().find((y) => y.q === q && y.date === ran.date && y.time === ran.time); if (x) setAsks(askLater(x, d)); }} />}

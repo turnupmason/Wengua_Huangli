@@ -6,7 +6,7 @@ import { tidy } from '../../tidy';
 import { SIGNS, calmOf, dayRow, keptNote, signLabel, toneOf, zhanyan, type Zhan } from '../../../domain/zhanyan';
 import { Answer, More, Todo, phrases, type Tone } from '../answer';
 import { PERIOD } from '../../../domain/hourSay';
-import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved, useUsedBooks } from '../toolKit';
+import { Bad, Form, Live, ShareBar, Spend, phoneNow, useBad, useDraft, useReplay, useReveal, useSaved, useUsedBooks, ZHI_HOUR } from '../toolKit';
 
 type F = { sign: string; zhi: string };
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
@@ -38,6 +38,7 @@ export default function ZhanyanTool() {
         runLabel="看看"
         onRun={run}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(form)}
+        sum={res && ran && `${signLabel(ran.sign)}，${ran.zhi}时（${ZHI_HOUR[ran.zhi]}）`}
       >
         <Bad at={at('sign')}><label>遇到的事
           <select value={form.sign} onChange={(e) => setForm({ ...form, sign: e.target.value })}>

@@ -95,7 +95,7 @@ describe('小六壬、解梦、典籍', () => {
   it('小六壬：返回再前进，那屏还在', () => {
     const shake = (q: string) => { const c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: q } }); fireEvent.click(btn(c, '起一课')); cleanup(); return render(<XiaoliurenTool />).container; };
     expect(phones(shake('我爷爷早上出去现在没回来 往哪个方向找'))).toEqual(['110', '120', '12356']); cleanup();
-    expect(flat(shake('哪天走家里人不会太难过'))).toMatch(/要是真的在发生：.*问的是哪类事？/); cleanup();
+    expect(flat(shake('那边会不会比这边暖和一点？'))).toMatch(/要是真的在发生：.*问的是哪类事？/); cleanup();
     expect(phones(shake('今天出门顺不顺'))).toEqual([]);
   });
   it('现成的句子自己都认得', () => { expect(READY.filter((q) => !calm(q) || helpKind(q))).toEqual([]); });

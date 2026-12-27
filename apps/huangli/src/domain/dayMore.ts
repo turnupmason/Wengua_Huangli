@@ -216,7 +216,7 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
     plain: `这天是${h.qi}${HOU_NTH[h.k]}「${h.xieji}」：${h.plain}。古人用鸟兽草木的变化记时令${h.kaiyuan && h.kaiyuan !== h.xieji ? `；《开元占经》引的易候写作「${h.kaiyuan}」` : ''}。`,
     lines: [
       { label: '《协纪辨方书》', text: `${h.qi}${HOU_NAME[h.k]}「${h.xieji}」` },
-      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，与《协纪辨方书》同' : ''}` }] : []),
+      ...(h.kaiyuan ? [{ label: '《开元占经》', text: `引易候：「${h.kaiyuan}」${h.kaiyuan === h.xieji ? '，和《协纪辨方书》一样' : ''}` }] : []),
       { label: '怎么算', text: '从这个节气那天起，每五天换一候，第三候一直到下一个节气前一天。物候以古代黄河流域为准，各地早晚不同' },
     ],
   });

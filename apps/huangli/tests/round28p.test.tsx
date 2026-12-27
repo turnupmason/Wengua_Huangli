@@ -194,7 +194,8 @@ describe('盲测七甲、七丙', () => {
     const q = '梦见宝宝吐奶，他现在一直抽', c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: q } }); fireEvent.click(btn(c, '解梦'));
     expect(phones(c)[0]).toBe('120'); expect(out(c)).not.toMatch(/老书怎么说/);
   });
-  it('小六壬：常驻那行在答案卡底下，不夹在表单和答案中间', () => {
-    const c = xl('家里的锅漏了换新的'), t = out(c); expect(t.indexOf('你问「家里的锅漏了换新的」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('找人帮忙')).toBeGreaterThan(t.indexOf('起课时辰')); expect(t.indexOf('找人帮忙')).toBeLessThan(t.indexOf('可以这样用'));
+  it('小六壬：没认全的号码在答案卡上面，认全了的一行小字在卡底下', () => {
+    const c = xl('家里的锅漏了换新的'), t = out(c); expect(t.indexOf('你问「家里的锅漏了换新的」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('报警')).toBeGreaterThan(0); expect(t.indexOf('报警')).toBeLessThan(t.indexOf('你问「')); cleanup();
+    const u = out(xl('钥匙丢在哪了')); expect(u.indexOf('找人帮忙')).toBeGreaterThan(u.indexOf('起课时辰')); expect(u.indexOf('找人帮忙')).toBeLessThan(u.indexOf('可以这样用'));
   });
 });

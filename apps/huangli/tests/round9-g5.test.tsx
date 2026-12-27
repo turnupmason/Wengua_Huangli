@@ -23,11 +23,11 @@ const DOCS = path.resolve('../../docs');
 const json = (f: string) => JSON.parse(readFileSync(path.join(DOCS, 'sources/data', f), 'utf8'));
 
 describe('T4 免费推算刚算完', () => {
-  it('刚算完：说「今天随便改」，不说已经用完；过了那天才说用完、下面是最后那次（D-0038 第 3 条改了说法）', () => {
+  it('刚算完：说「今天随便改」，不说已经用完；过了那天才说用完、上面是最后那次（D-0038 第 3 条改了说法）', () => {
     for (const id of ['xiufang', 'menshui', 'hehun', 'anzao', 'zuoxiang']) {
       markToolTried(id);
       expect(trialNote(id, false)).toMatch(/^今天随便改/);
-      expect(trialNote(id, true, true)).toMatch(/已用完，下面是最后那次的结果/);
+      expect(trialNote(id, true, true)).toMatch(/已用完，上面是最后那次的结果/);
     }
     markToolTried('zuoqi');
     expect(trialNote('zuoqi', false)).toBe('每天免费，当天随便改。');

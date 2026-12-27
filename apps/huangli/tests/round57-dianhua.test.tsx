@@ -75,10 +75,10 @@ describe('答了平常事的屏', () => {
     for (const [k, go] of [['b', pick], ['d', book], ['x', xl], ['m', dream]] as const) for (const q of data.help[k]) { const c = await go(q); if (!tel(c).length) bad.push(q); cleanup(); history.replaceState(null, '', '/'); keepShown(''); }
     expect(bad).toEqual([]);
   }, 900000);
-  it('整句认全了的：不摆求助那行', async () => {
+  it('整句认全了的：选日子不摆求助那行；小六壬、解梦底下只留一行小字，不摆号码', async () => {
     for (const q of ['下周六剪头发', '哪天提车好', '下周二交房租']) { const c = await pick(q); expect(flat(c), q).not.toContain('找人帮忙'); cleanup(); keepShown(''); }
-    for (const q of ['明天面试能过吗', '周末爬山会下雨吗', '手机修得好吗']) { expect(whole(q), q).toBe(true); const c = xl(q); expect(flat(c), q).toContain('起课时辰'); expect(flat(c), q).not.toContain('找人帮忙'); cleanup(); }
-    for (const q of ['梦见在天上飞来飞去', '梦见考试没带笔']) { const c = await dream(q); expect(flat(c), q).not.toContain('找人帮忙'); cleanup(); }
+    for (const q of ['明天面试能过吗', '周末爬山会下雨吗', '手机修得好吗']) { expect(whole(q), q).toBe(true); const c = xl(q); expect(flat(c), q).toContain('起课时辰'); expect(flat(c), q).toContain('找人帮忙'); expect(tel(c), q).toEqual([]); cleanup(); }
+    for (const q of ['梦见在天上飞来飞去', '梦见考试没带笔']) { const c = await dream(q); expect(flat(c), q).toContain('找人帮忙'); expect(tel(c), q).toEqual([]); cleanup(); }
   }, 120000);
   it('有字没认出来：答案照给，底下那行带着号码；认全了的不带', async () => {
     const a = await pick('装个空气净化器'); expect(flat(a)).toContain('安装机器'); expect(tel(a)).toEqual([]); cleanup();
@@ -135,8 +135,8 @@ describe('日课单里交代怎么安排的话不弹求助（iPhone 免费版截
       expect([tel(c).length, put.mock.lastCall]).toEqual([0, [q]]); cleanup();
     }
   });
-  it('小六壬常问的一百来句都认得全，结果下面不出那一行', () => {
+  it('小六壬常问的一百来句都认得全，结果下面只有一行小字', () => {
     expect(rike.常问.filter((q) => !whole(q))).toEqual([]);
-    const c = xl('钥匙丢在哪了'); expect([flat(c).includes('找人帮忙'), tel(c).length]).toEqual([false, 0]);
+    const c = xl('钥匙丢在哪了'); expect([flat(c).includes('找人帮忙'), tel(c).length]).toEqual([true, 0]);
   });
 });

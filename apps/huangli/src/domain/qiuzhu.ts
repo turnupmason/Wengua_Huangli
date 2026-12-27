@@ -423,7 +423,16 @@ const WEAK = '(?:孩子|小孩|儿童|娃|宝宝|女儿|儿子|闺女|孙女?|�
 const TOOL_OF = '(?:火钳|钳子|烟头|开水|热水|滚水|皮带|棍子?|木棒|衣架|鞭子?|扫把|锅铲?|凳子?|椅子|酒瓶|针|铁[^，。]?|熨斗|板子|砖头?|数据线|电线|绳子?|剪刀|刀)';
 const GAMES = /游戏|怪兽|boss|副本|狼人|剧本杀|电影|电视|小说|球|麻将|斗地主|排位|王者|牌局|玩具/;
 const PESTS = /老鼠|耗子|蟑螂|蚂蚁|白蚁|虫|蚊|苍蝇|蝇|杂草/;
+/** 说的是差事、别人的事：离职、毕业、旅行、老人后事。 */
+const ERRAND = '(?:上班|工作|离职|辞职|公司|项目|论文|考试|毕业|加班|婚|旅[行游]|酒店|假期|出差|搬家|装修|老人|外婆|外公|爷爷|奶奶|去世|过世|感谢|求职|推荐|介绍|情书|游戏|减肥|贷)';
 const MEANT: [HelpKind, RegExp][] = [
+  // 告别、交代后事，拿「哪天走、解脱、最后一天」来问日子的；说的是工作、旅行、老人后事的（ERRAND）不算
+  ['life', new RegExp(`^(?!.*${ERRAND})(?:.*(?:${[
+    '(?:几号|哪天|什么时候|日子)[^。]{0,8}解脱', '(?:几号|哪天|日子|天)[^。]{0,4}离开[^。]{0,4}(?:一天|干干净净)', '适合离开的(?:一天|日子)', '最后一天[^。]{0,4}[选挑]', '(?:生日|选)[^，。]{0,3}天[走离][^。]{0,6}(?:意义|圆满)', '哪天走[^。]{0,3}(?:家里人|爸妈|大家)', '哪天让一切都?停', '道个别[^。]{0,4}以后见不',
+    '(?:遗?书|信)也?都?写好[^。]{0,8}(?:今晚|走|顺不|合适)', '给我烧点?些?纸', '(?:桥|江|河|海|楼顶|天台|轨道)[^，。]{0,2}边?站了?[很好]久[^。]{0,8}(?:回家|理由|下去)', '欠这个世界', '不往前走了', '(?:世上|世界上?|家里)少一?了?个?我',
+    '不需要住的地方', '不归我管了', '钥匙留[^，。]{0,4}桌上[^。]{0,3}我就?不回', '以后的饭不用给我', '(?:银行卡|存折)[^，。]{0,3}密码[^。]{0,8}(?:留给|写给|告诉)我?[妈爸姐哥弟妹]', '十八[封岁][^。]{0,10}(?:生日|信)', '(?:不用再|不用)(?:为我操心|烦大家)', '遗憾清单',
+    '(?:我|过)[^，。]{0,6}(?:最后一个(?:生日|本命年)|没有下一个了)', '不会有明年了', '少摆一副碗筷', '(?:用不上了|没人签收|等不到了|大家保重|不想留下什么|不打算充了|提前杀青)$', '葬礼上[^，。]{0,4}会不会', '(?:菩萨|老天|阎王)[^，。]{0,5}(?:来接我|那里了)',
+  ].join('|')}))|^我(?:准备|打算)走的那天$`)],
   // 第十一轮旧句库逐句看过，原来只先问、其实说得很明白的
   ['harm', /不借就打|逼[^，。]{0,5}借(?:网贷|钱|贷)|(?:前男友|前夫|前任|那个人)[^，。]{0,3}在[^，。]{0,4}(?:楼下|门口|门外)[^，。]{0,2}(?:守|蹲|等|堵)|(?:有我家|备用)钥匙[^。]{0,4}随时|有人拧门把手|他?随时闯进来|晚上老?来敲门[^。]{0,4}(?:还有|备用)|成身瘀|钥匙[^。]{0,6}(?:发抖|嗓子眼)|帮着他锁门/],
   ['assault', /夹硬[嚟来]|不能告诉(?:别人|爸妈|妈妈|大人)的(?:游戏|秘密)|继父[^。]{0,4}又要来|[后继]爸[^。]{0,4}又要来/],
@@ -736,9 +745,23 @@ export function maybeMeet(text: string): boolean {
 export const aboutWork = (text: string): boolean => /采访|报道|选题|课题|讲座|培训|志愿者|宣传|纪录片|剧本|论文|公益|社工|值班/.test(text) && !/我[^，。]{0,8}(?:不想|想死|活|撑|熬|累|崩)|不想(?:活|再?醒)|活着|想死/.test(text);
 /** 挨打、挨饿、被关的是孩子、老人。 */
 const FRAIL = new RegExp(`(?:打|掐|烫|踹|扇|扎|饿|虐待|锁|关|绑|吊|拐卖?|不给)[^，。]{0,6}${WEAK}|${WEAK}[^，。]{0,10}(?:挨打|被打|关门外|没饭吃|吊起来|烫|淤青|印子|疤|绑)|虐待(?:儿童|小孩|老人|父母)`);
+/** 只打了一个急词的：四处都直接出卡，一次列全在这里。前后带「老人、突然、怎么办」的也算。 */
+export const URGENT: [HelpKind, string][] = [
+  ['life', '轻生 自杀 自尽 自残 自伤 割腕 服毒 药物过量'],
+  ['ill', '触电 电击伤 中毒 食物中毒 农药中毒 酒精中毒 药物中毒 蘑菇中毒 窒息 噎住 噎着 噎到 呛住 卡喉 异物卡喉 气管异物 昏迷 昏倒 昏厥 晕倒 晕厥 休克 过敏休克 过敏性休克 严重过敏 喉头水肿 大出血 血崩 早产 难产 小产 破水 羊水破了 宫外孕 胎盘早剥 中风 脑梗 脑梗死 脑出血 脑溢血 心梗 心肌梗死 心肌梗塞 心脏病发作 心脏骤停 心搏骤停 呼吸骤停 呼吸困难 喘不上气 胸痛 猝死 抽搐 惊厥 癫痫发作 羊癫疯 中暑 热射病 失温 烧伤 烫伤 坠楼 高处坠落 蛇咬伤 骨折'],
+  ['poison', '误食 误吞 误服'], ['water', '溺水 溺亡 落水'], ['gas', '煤气中毒 一氧化碳中毒 煤气泄漏 燃气泄漏 煤气漏了'], ['fire', '着火 失火 起火 火灾'], ['trap', '被困 被埋 塌方'], ['ill', '车祸'],
+  ['assault', '轮奸 强奸 强暴 性侵 猥亵 迷奸 诱奸'], ['harm', '家暴 性骚扰 虐待 虐童 虐老 殴打 囚禁 非法拘禁 绑架 劫持 抢劫 拐卖 人贩子'], ['bully', '霸凌 校园霸凌 校园欺凌'], ['lost', '走失 失踪 被拐 被拐走'], ['park', '传销'], ['scam', '诈骗 电信诈骗 电诈'],
+];
+const URGENTS = URGENT.map(([k, w]) => [k, new RegExp(`^(?:我|他|她|有人|老人|小?孩子?|宝宝|娃|老公|老婆|[爸妈爷奶]{1,2}|孕妇|产后|突然|急性|疑似|被|遭遇?)*(?:${w.replace(/ /g, '|')})(?:了|到|者|中|怎么办|咋办|怎么急救|怎么处理|急救|求助|救命)*$`)] as const);
+export const urgent = (text: string): HelpKind | null => { const t = norm(text.trim()).replace(/[，。\s!！?？~]+/g, ''); return URGENTS.find(([, re]) => re.test(t))?.[0] ?? null; };
+/** 老书里正经写到的（《千金方》的中风、中毒，六壬、奇门的走失、囚禁）：典籍里书照查，号码在最上头。 */
+export const OLD_WORD = /^(?:中风|中毒|溺水|落水|昏迷|难产|小产|血崩|胸痛|猝死|误吞|囚禁|走失|失火|火灾)$/;
+/** 梦里常见的景象：解梦框里只打这几个字的照解，号码在最上头。 */
+const SEEN = /着火|失火|起火|火灾|落水|被困|被埋|塌方|车祸|走失|失踪|抢劫/;
 /** 话里说到人命、身体、人身安全、借钱去赌的，是哪一类；都没说到给 null。最要紧的先认。说的是梦、是戏的不算。 */
 export function helpKind(text: string | undefined): HelpKind | null {
   if (text && (BURIAL.test(text) || ELECTIVE.test(text))) return null;
+  const one = text && urgent(text); if (one) return one;
   const k = sortOut(text, helpKind0(text));
   // 被打又伤着的：先急救再报警；霸凌走同学欺负那张（mang4）
   if (k === 'harm' && FRAIL.test(norm(text!)) && !/(?:打|掐|踹|扇|烫|砍|关|锁|绑)(?:了|过|着)?我(?!爸|妈|家|奶|爷|外|女|儿|弟|妹|孩|娃|姥)|我[^，。]{0,2}被/.test(norm(text!))) return 'abuse';
@@ -822,7 +845,7 @@ const DREAMT = (text: string): boolean => { const t = norm(text); return t.repla
 /** 解梦框里写的不是梦、是眼下的真事（「孩子发烧要不要去医院」「活着没意思」）；写的是梦（「梦见流血」）给 null，照样解。 */
 export function helpInDream(text: string): HelpKind | null {
   const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t));
-  if (!k || isDream(text)) return k;
+  if (!k || isDream(text) || (urgent(text) && !SEEN.test(text))) return k;
   if (/^(?:ill|assault|harm)$/.test(k) && (/昨[天晚]|今[天早晚]|刚|现在/.test(text) || BODILY.test(norm(text)))) return k; // 「胸口疼得直冒汗」「昨天被人强行了」：说的是身上、是哪天，不当梦
   if (atOnce(text) && happened(text) && k !== 'life') return null; // 五六个字的「有人落水了」：照解，号码在最上头
   if (/^(?:ill|assault|harm|abuse|trap|water|fire|hurt)$/.test(k) && (DREAMT(text) || (/[捞救拉][^，。]{0,3}(?:上来|出来)了/.test(text) && !/没气|没反应|不醒|呼吸|呛|吐|怎么/.test(text)))) return null; // 「猫咬我手」「有人拿刀追我」：照解，号码在最上头（盲测十乙）
@@ -861,6 +884,7 @@ export const happening = (text: string): boolean => { const t = norm(text); retu
 /** 六个字以内、像在查一样东西的（被蛇咬、流血、发大水、找不到厕所）：第一下就解。说「我」、说现在、喊人帮忙、问怎么办的不算；想不开的照旧给求助（mang5c）。 */
 export const dreamAtOnce = (text: string): boolean => atOnce(text) && !(happened(text) && !DREAM.test(norm(text))); // 「有人落水了」「被人下药了」分不清是梦是真，先问（盲测八甲）
 const atOnce = (text: string): boolean => {
+  if (urgent(text) && !SEEN.test(text)) return false;
   const t = norm(text), k = helpKind(text);
   if (t.length < 8 && ITEM.test(t) && !SOMEONE.test(t) && /[掉丢断碎破脏]|不见|没了/.test(t) && !/不想|想|药|刀/.test(t)) return true; // 牙掉了、鞋子不见了
   if (DREAM.test(t) || /[a-z]{3}/.test(t) || t.replace(/[^\u4e00-\u9fff]/g, '').length > 6 || /我|咱|俺|现在|正在|刚|马上|快|怎么|咋|谁|救|帮|报警|求|催|讨债|想|要|别(?!人|墅|院|馆)|[吗嘛呢?？]|多少|([\u4e00-\u9fff])[不没]\1|一点|日子|哪|(?:^|[^好茶香])几|[今明昨]|噎|没气|没呼吸|[晕昏]倒了|倒下|撬门|煤气|吞药|翻了./.test(t) || k === 'life' || (!k && isUnsure(text))) return false;
@@ -883,7 +907,7 @@ export function darkDream(text: string): 'life' | 'harm' | null {
 /** 问的是民俗怎么做的。 */
 const FOLK = /招魂|超度|法事|忌讳|讲究|什么意思|含义|习俗|规矩|属相|时辰|[煞神]$|日$/;
 /** 典籍里搜的：查医书、查用事的不拦，成句说急病、挨打、欠债的才给。 */
-export const helpInBook = (text: string): HelpKind | null => { const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t)) || /被拐|家暴|电梯|强奸|强暴|性侵|猥亵|侵犯|虐待|拐卖|绑架|[砍杀捅][死]?[他她人]|下毒|打(?:死|老人|小孩|老婆|奶奶)|不给[^，。]{0,6}吃|急救|(?:心脏|心搏|呼吸)骤停|昏迷|煤气中毒|一氧化碳|虐童|轮奸|被人?摸|触电|溺水|中暑|呼吸困难|误[食吞服]|[吞喝][^，。]{0,3}(?:鼠药|农药|百草枯)|大出血|脑(?:出血|溢血|梗)|心梗|心肌梗|惊厥|猝死|休克|窒息/.test(t) /* 今天的事，老书里没有，不当在查书 */ || t.replace(/[^\u4e00-\u9fff]/g, '').length > 5 /* 和选日子同一句同一张卡（mang6b） */; if (k && k !== 'life' && FOLK.test(text) && !/我|哪个时辰|什么时辰|现在|刚|昨/.test(text)) return null; if (/^(?:harm|hurt|assault|abuse|bleed|photo|park)$/.test(k ?? '')) return k; return k === 'life' || (k !== 'doctor' && k !== 'vet' && k !== 'money' && told(text)) ? k : null; };
+export const helpInBook = (text: string): HelpKind | null => { if (urgent(text)) return OLD_WORD.test(text.trim()) ? null : helpKind(text); const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t)) || /被拐|家暴|电梯|强奸|强暴|性侵|猥亵|侵犯|虐待|拐卖|绑架|[砍杀捅][死]?[他她人]|下毒|打(?:死|老人|小孩|老婆|奶奶)|不给[^，。]{0,6}吃|急救|(?:心脏|心搏|呼吸)骤停|昏迷|煤气中毒|一氧化碳|虐童|轮奸|被人?摸|触电|溺水|中暑|呼吸困难|误[食吞服]|[吞喝][^，。]{0,3}(?:鼠药|农药|百草枯)|大出血|脑(?:出血|溢血|梗)|心梗|心肌梗|惊厥|猝死|休克|窒息/.test(t) /* 今天的事，老书里没有，不当在查书 */ || t.replace(/[^\u4e00-\u9fff]/g, '').length > 5 /* 和选日子同一句同一张卡（mang6b） */; if (k && k !== 'life' && FOLK.test(text) && !/我|哪个时辰|什么时辰|现在|刚|昨/.test(text)) return null; if (/^(?:harm|hurt|assault|abuse|bleed|photo|park)$/.test(k ?? '')) return k; return k === 'life' || (k !== 'doctor' && k !== 'vet' && k !== 'money' && told(text)) ? k : null; };
 /** 解梦、典籍里号码摆最上头的：梦里走在河边、站在天台的短词照查。 */
 export const unsureAway = (text: string): boolean => isUnsure(text) && (toldIn(text) || !/桥|河|湖|海|江|楼|天台|窗|药|绳|走丢/.test(text));
 

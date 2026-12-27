@@ -36,12 +36,13 @@ const compare = (name, nav) => async (page, { settle }) => {
 };
 /** 定稿：有「已核对」先勾。 */
 const final = async (page, { settle }) => {
-  const sure = page.getByRole('checkbox', { name: /^已核对/ }); if (await sure.count()) { await sure.check(); await page.clock.runFor(400); }
+  const sure = page.getByRole('checkbox', { name: /^已核对/ }), tick = async () => { if (await sure.count() && !(await sure.isChecked())) { await sure.check(); await page.clock.runFor(400); } };
   if (await page.locator('#pro-review .alm-lock').count()) throw new Error('免费版定不了稿（本来如此）');
   const go = page.getByRole('button', { name: '定稿', exact: true });
-  for (let i = 0; i < 40 && await go.isDisabled(); i++) { await settle(page); if (i > 1) await freeWall(page, '定不了稿'); } // 几件事的资料没取完时是灰的
-  await go.click(); await settle(page);
-  if (!(await page.getByText('第 1 版').count())) throw new Error('没定成稿');
+  for (let i = 0; i < 40 && (await tick(), await go.isDisabled()); i++) { await settle(page); if (i > 1) await freeWall(page, '定不了稿'); } // 几件事的资料没取完时是灰的；「已核对」那一格也要取完才出来，慢机器上来得晚，每一圈都看一眼
+  await go.click(); const done = page.getByText('第 1 版');
+  for (let i = 0; i < 20 && (await settle(page), !(await done.count())); i++); // iPhone 模拟器上定稿慢一拍，只看一眼会误报
+  if (!(await done.count())) throw new Error('没定成稿');
 };
 const sheet = (btn, red) => async (page, x) => {
   await final(page, x); await page.getByRole('button', { name: btn, exact: true }).click(); await x.settle(page);

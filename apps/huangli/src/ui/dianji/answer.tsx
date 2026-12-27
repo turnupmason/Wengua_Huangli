@@ -169,7 +169,7 @@ export function AskFang({ ask, spot, none, now }: { /** 上面正在看的那一
     <section className="dj-ask no-print">
       <h3 className="dj-h">{tidy(ask)}</h3>
       <p className="dj-scope">{tidy(['站在房子正中，', <CompassGo key="c" or="用手机指南针看" title="量它在哪一边" how="站在房子正中，面朝它。" say={(d) => `它在${fangOf(d).replace('正', '')}边`} pick="就是这一边" onPick={(d) => setAt(fangOf(d).replace('正', ''))}>用罗盘量</CompassGo>, '它在哪个方向，点一下：'])}</p>
-      <div className="alm-jia-eight" data-at={now === '中' ? '正在看房子正中' : '房子正中'} role="group" aria-label={ask}>
+      <div className="alm-jia-eight" data-at={now === '中' ? '正在看\n房子正中' : '房子正中'} role="group" aria-label={ask}>
         {EIGHT.map((d) => <button key={d} type="button" aria-pressed={at === d} onClick={() => setAt(d)}>{d}{d === now && <small>正在看</small>}</button>)}
       </div>
       {r && <p className="dj-ask-a" role="status"><Tag tone={r.tone}>{r.tag}</Tag><span>{tidy(r.say)}</span></p>}

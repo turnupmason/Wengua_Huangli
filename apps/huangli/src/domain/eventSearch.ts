@@ -12,7 +12,7 @@ import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
 import { IDIOM, MOOD, RISK, uneasy } from './askKind';
-export { plainAsk, surely, torn, uneasy } from './askKind';
+export { gloomy, plainAsk, surely, torn, uneasy } from './askKind';
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
 import { doubt, helpKind, isUnsure, maybeMeet, ownFuneral } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';

@@ -67,6 +67,7 @@ module.exports = [
     await page.getByRole('button', { name: /^设置：/ }).click(); await settle(page);
     // 「完成」不能盖住上面哪一行，整张要在屏里
     const bad = await page.locator('.app-fs-menu').evaluate((m) => {
+      m.scrollTop = m.scrollHeight; // 超大字、矮屏一屏放不下的，滑到底再看
       const r = m.getBoundingClientRect(), done = m.querySelector('.app-fs-done').getBoundingClientRect();
       const under = [...m.querySelectorAll('button, a, select')].filter((e) => !e.matches('.app-fs-done')).filter((e) => e.getBoundingClientRect().bottom > done.top + 1).map((e) => e.innerText || e.ariaLabel);
       return [...under.map((t) => '「完成」盖住：' + t), ...(r.left < -1 || r.right > innerWidth + 1 ? ['左右出屏'] : []), ...(r.bottom > innerHeight + 1 && m.scrollHeight <= m.clientHeight + 1 ? ['底下出屏又滚不动'] : [])];
@@ -90,7 +91,8 @@ module.exports = [
     // 两张卡（先试 7 天、会员有什么）里的字都在卡片里面：320 宽超大字「本月逐日吉凶与入选理由」把那一列撑宽过，七处伸到边框外
     const out = await page.getByRole('dialog').evaluate((d) => { const bad = []; const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const card = n.parentElement.closest('.acct-steps, .acct-plan'); if (!card || !n.nodeValue.trim() || !n.parentElement.checkVisibility()) continue; const cs = getComputedStyle(card), inner = card.getBoundingClientRect().right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight); const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some((b) => b.width > 0 && b.right > inner + 0.5)) bad.push(n.nodeValue.trim().slice(0, 12)); } return bad; });
     must(out.length === 0, `开通卡里有字伸到卡片外：${out.join('、')}`);
-    must((await page.locator('.acct-pitch > .acct-perks li').count()) === 3, '开通卡头一眼没出三样好处');
+    const gains = await page.evaluate(() => (document.documentElement.dataset.fs === '3' ? 1 : 3)); // 超大字先摆一样，两档价钱才露得出来（AccountSheet 的 firstN）
+    must((await page.locator('.acct-pitch > .acct-perks li').count()) === gains, `开通卡头一眼没出 ${gains} 样好处`);
     // 从顶上开；头一眼就有价钱、怎么试、一颗实底；登录要点了才来（大屏 2）
     const top = await page.getByRole('dialog').evaluate((d) => { const b = d.querySelector('.acct-body').getBoundingClientRect(), y = (q) => d.querySelector(q).getBoundingClientRect(); return { at: d.querySelector('.acct-body').scrollTop, ask: y('.acct-ask').top >= b.top, go: y('.acct-primary').bottom <= innerHeight, price: y('.acct-plan-price').top < y('.acct-bar').top, solid: d.querySelectorAll('.acct-primary').length, form: !!d.querySelector('input') }; });
     must(top.at === 0 && top.ask && top.go && top.price && top.solid === 1 && !top.form, `开通卡头一眼不对：${JSON.stringify(top)}`);
