@@ -38,7 +38,7 @@ describe('每个名词八种问法', () => {
     const src = readFileSync('src/domain/searchTerms.ts', 'utf8'), body = src.slice(src.indexOf('export function termAnswer'), src.indexOf('const SHEN_OFF'));
     const res = [...LIB.map(([re]) => re), ...[...body.matchAll(/\/(\^(?:\\.|[^/\n])+)\/\.test\(w\)/g)].map((m) => new RegExp(m[1]))];
     expect(res.length).toBeGreaterThan(50);
-    expect(res.filter((re) => !SAMPLES.some((w) => re.test(w))).map(String)).toEqual([]);
+    expect(res.filter((re) => ![...SAMPLES, '甲', '子'].some((w) => re.test(w))).map(String)).toEqual([]);
   });
   it('每部书', () => {
     const names = Object.values(BOOKS).map((b) => b.title.replace(/^.*?《|》.*$/g, ''));
@@ -84,7 +84,8 @@ describe('后来没见过的三批里答不上的', () => {
     for (let y = 2020; y < 2040; y++) expect(said(`${y}年五黄在哪个方位`)).toContain(`五黄在${at[(5 - yearStar(y) + 9) % 9]}`);
   });
   it('问哪天、那天合不合适的，不拿名词解释顶上', () => {
-    for (const q of ['明天适合搬家吗', '今天宜理发吗', '哪天领证好', '我什么时候能结婚', '安床吉日', '好多蚂蚁在搬米']) expect(read(q).ask, q).toBeNull();
+    for (const q of ['明天适合搬家吗', '今天宜理发吗']) expect(read(q).ask, q).toMatchObject({ say: expect.stringContaining('「今日」那一页'), go: [{ href: '#/today' }, { href: expect.stringContaining('#/pick') }] }); // 第十一轮起先告诉到哪看
+    for (const q of ['哪天领证好', '我什么时候能结婚', '安床吉日', '好多蚂蚁在搬米']) expect(read(q).ask, q).toBeNull();
     expect(read('除夕能剪头发吗').ask).toMatchObject({ say: expect.stringMatching(/^能，.*宜不宜还是看那天/), go: [{ href: '#/pick?e=titou' }] }); // 先答能不能，再带去挑日子
   });
   it('像求助的一句都不直接答', () => {

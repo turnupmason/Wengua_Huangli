@@ -358,10 +358,10 @@ const SCENE = /^(?:大?门|房门|窗户?|墙|屋顶|房顶|高楼|楼[房梯]|�
 /** 隔开写的两截各算一句（「小孩掉河里 我去救」）；一个字一个字隔开的照旧连起来。 */
 const flat = (q: string) => q.replace(/(\p{Script=Han}{3,})\s+(?=\p{Script=Han}{3})/gu, '$1，').replace(/\s+/g, '');
 /** 话没说完就断在这儿的字。 */
-const DANGLE = /(?:还有|而且|并且|里面|[还和跟又就都也把被的是从向往])+$/;
+const DANGLE = /(?:可是|但是|不过|然后|可|但|还有|而且|并且|里面|[还和跟又就都也把被的是从向往])+$/;
 /** 原话里截下来的一段：不停在半个词、「还有」上（「吐出来全是血还有」）。老手机不会分词的，只去掉末尾的连接词。 */
 /** 一整小句的末尾只去掉连接词：「衣服是红色的」「咬了脚后跟」是说完了的。 */
-const TAIL = /(?:还有|而且|并且|[和又就都也把被是从])+$/;
+const TAIL = /(?:可是|但是|不过|然后|可|但|还有|而且|并且|[和又就都也把被是从])+$/;
 function snap(text: string, at: number, end: number): string {
   const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: object) => { segment(s: string): Iterable<{ segment: string; index: number }> } }).Segmenter;
   let to = end;
@@ -371,6 +371,8 @@ function snap(text: string, at: number, end: number): string {
 
 /** 动作起头的说法讲的是「我」；紧挨在前头的主角是动物，就不是我在掉、在飞、在怀孕（第十二次外人盲测乙）。 */
 const DOES = /^(?:从[^，。,]{1,8}(?:掉|摔|跌)|掉|跌|摔|坠|飞|会飞|在飞|天上飞|生|怀|流|受伤|迷路|打架|吵架|哭|结婚|洗澡|游泳|往下)/;
+/** 手脚、车、水：多半是主角待的地方、碰着的地方 */
+const LIMB = /^(?:手|脚|头|车|汽车|轿车|车子|水|下水|地铁|公交车?)$/;
 const ACTOR = /(?:^|，)(?:(?:看[见到]|有|我家的?|我养的?)*(?:[一两二三几]|好多|好几|很多|一大)?[只条头匹个群窝]*[^，。,我自被骑抱坐追抓打吃喂看和跟]{0,4})(?:小狗|狗狗|狗|小猫|猫猫|猫咪|猫|兔子|母猪|猪|老?母鸡|鸡|鸭子?|鹅|鸟|麻雀|燕子|鸽子|老鹰|乌鸦|喜鹊|鹦鹉|马|羊|牛|驴|蛇|鱼|虾|老鼠|仓鼠|乌龟|猴子?|老虎|狮子|狼|狐狸|熊猫?|大象|鹿|龙|凤凰|孔雀|青蛙|虫子?|蜘蛛|蟑螂|蚂蚁|蝴蝶|蜜蜂|蜻蜓|苍蝇|蚊子|动物)(?![肉汤蛋毛年])[^，。,我自]{0,5}$/;
 
 export type Theme = { t: DreamTheme; word: string; at: number; /** 梦里写的那几个字 */ hit: string };
@@ -400,14 +402,19 @@ export function dreamThemes(q: string, max = 2): Theme[] {
   const near = (o: Theme, x: Theme) => KIN(o) && part(o) === part(x) && !/^[狗猫]|[小狗猫][狗猫]$/.test(o.word) && !/[生怀]$/.test(full.slice(0, o.at));
   // 情形、常见的东西都没对上（或只对上一个人）：再看单样东西的那张表，只取头一样
   left = left.replace(/门口|洗手间|[挥招握拍]手/g, (x) => '，'.repeat(x.length));
-  if (out.every((o) => KIN(o) || o.t.word === HIM)) for (const t of [...ITEMS, ...MOODS]) {
+  // 「螃蟹从下水道爬出来」「戒指变大了，戴在手上」：对上的只是地方、手脚、车、水，前头还有个主角，先说主角
+  const weak = out.length > 0 && !out.some((o) => KIN(o) || o.t.word === HIM) && out.every((o) => SCENE.test(o.word) || LIMB.test(o.word)), first = weak ? Math.min(...out.map((o) => o.at)) : Infinity;
+  if (weak || out.every((o) => KIN(o) || o.t.word === HIM)) for (const t of [...ITEMS, ...MOODS]) {
     const m = t.re.exec(left);
-    if (!m || (out.length && /家/.test(m[0]))) continue; // 「家里有爸爸」说的是爸爸
+    if (!m || (out.length && /家/.test(m[0])) || (weak && (m.index + m[0].length >= first || SCENE.test(m[0]) || MOODS.includes(t)))) continue; // 「家里有爸爸」说的是爸爸
     const w = (t.word as (m: RegExpExecArray) => string)(m);
     const x = { t, word: w, at: m.index + m[0].indexOf(w), hit: w };
     if (SCENE.test(w) && out.some((o) => near(o, x))) out.push(x); else out.unshift(x);
     break;
   }
+  // 「一只孔雀站在车顶上」：主角是动物，车只是它站的地方
+  const lead = out.findIndex((o, i) => i > 0 && LIMB.test(out[0].word) && o.at < out[0].at && part(o) === part(out[0]) && ACTOR.test(full.slice(0, o.at + o.hit.length)));
+  if (lead > 0) out.unshift(...out.splice(lead, 1));
   // 和亲人一起做饭、吃饭、洗澡，先说人（p21c-1：写了外婆，却说想热闹）
   // 第十一轮外人盲测乙（jm046「爷爷坐在门口」解成门）：地方、摆设、天气也一样，人要紧
   const kin = out.findIndex((o) => (SCENE.test(out[0].word) ? near(o, out[0]) : o.t.head === '多半是心里惦记着' && /吃饭|做饭|洗澡/.test(out[0].word)));
