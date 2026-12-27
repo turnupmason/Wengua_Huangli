@@ -245,7 +245,7 @@ export function dayMore(y: number, m: number, d: number, tables: BookTables): Bo
       const when = x.tiaojian.map((c) => toJian(c.split(':')[1] ?? '')).filter((c) => c && !/\d/.test(c) && !toJian(x.yuanwen).includes(c));
       const row = rows[rows.length - 1];
       if (row && row.last === prev && prev.jie !== undefined && row.lei === x.lei) Object.assign(row, { text: `${row.text}${prev.jie}${toJian(x.yuanwen)}`, when: [...new Set([...row.when, ...when])], last: x });
-      else rows.push({ lei: x.lei, text: `${x.tuo ? '□' : ''}${toJian(x.yuanwen)}` /* 辑本注「此有脱字」的，句首补□ */, when, last: x });
+      else rows.push({ lei: x.lei, text: `${x.tuo ? '□' : ''}${toJian(x.yuanwen)}`.replace('□', '（原书缺字）') /* 辑本注「此有脱字」的，句首也注明 */, when, last: x });
     }
     const by = new Map<string, string[]>();
     for (const r of rows) by.set(r.lei, [...(by.get(r.lei) ?? []), `${r.text.replace(/。$/, '')}${r.when.length ? `（${r.when.join('、')}）` : ''}`]);

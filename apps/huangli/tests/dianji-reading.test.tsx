@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import * as knowledge from '../src/services/knowledge';
 import DianjiView from '../src/ui/dianji/DianjiView';
-import { Markdown, readingPosition } from '../src/ui/dianji/Markdown';
+import { Markdown, barName, readingPosition } from '../src/ui/dianji/Markdown';
 
 const links = { resolve: () => null };
 const path = 'dianji/example.md';
@@ -49,6 +49,18 @@ describe('典籍阅读', () => {
     expect(screen.getByRole('link', { name: '回到检索结果' }).getAttribute('href')).toBe(back);
     await waitFor(() => expect(readingPosition()).toEqual({ path, line: 11, percent: 92 }));
     expect(localStorage.getItem('dj-reading-v1')).not.toContain('阴贵');
+  });
+  it('一栏日子多半带着话、点不了的，只有干支的那一格也不画线', () => {
+    const { container: c } = render(<Markdown src={'| 吉凶 | 日子 |\n|--|--|\n| 大吉 | 甲子（善财童子）；庚午（青衣童子） |\n| 吉 | 己丑（司命差童子） |\n| 平平 | 壬子、癸丑 |'} path={path} links={links} gz />);
+    expect(c.querySelectorAll('.dj-gzday')).toHaveLength(0);
+  });
+  it('翻到底就是 100%，节名是最后那一节；太长的节名只写冒号前头', async () => {
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { return this.classList.contains('dj-md') ? new DOMRect(0, -900, 300, 1200) : new DOMRect(0, this.dataset.line ? 200 : 0, 300, 20); });
+    const text = ['一', '二', '三'].map(n => '## 第' + n + '节\n\n' + ('正文' + n + '\n\n').repeat(55)).join('');
+    const { container: c } = render(<Markdown src={text} path={path} links={links} toc />);
+    await waitFor(() => expect(c.querySelector('.dj-reading small')?.textContent).toBe('100%'));
+    expect(c.querySelector('.dj-reading > span')?.textContent).toBe('第三节');
+    expect([barName('奇门遁甲占事：出行、走失、生育、疾病、命运'), barName('卷一：天象')]).toEqual(['奇门遁甲占事', '卷一：天象']);
   });
   it('跳到折叠章节并把读屏焦点带过去，目录再次打开时标出所在章节', async () => {
     const text = ['一', '二', '三'].map(n => '## 第' + n + '节\n\n' + ('正文' + n + '\n\n').repeat(55)).join('');

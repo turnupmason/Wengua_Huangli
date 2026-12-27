@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState, type ComponentType, type React
 import { CALENDAR_ONLY } from '../../../domain/flags';
 import { Say } from '../../Say';
 import { tidy,  tidyUser,  withGo, toldAs } from '../../tidy';
-import { iosSafari, stays } from '../../../services/stays';
+import { stays } from '../../../services/stays';
 import { ZHI } from '../../../domain/ganzhi';
 import { fetchDreams } from '../../../services/knowledge';
 import { LEFT, LOOSE, STOP, ZG_JIAO, ZHOUGONG_BAIHUA, ZHOUGONG_DATA, approxOf, dreamHeadline, dreamLead, dreamText, TONGYI, isTaiDream, matchDream, notChinese, readable, westWord, zgHeavy, zgPlain, type DreamSymbol, type ZhougongEntry } from '../../../domain/dream';
@@ -21,7 +21,7 @@ import type { ZiLib } from '../../../domain/qiming';
 import { lazyRetry } from '../../shell';
 import { ZhDate } from '../../JiaParts';
 import { Answer,  More,  Tag,  Todo } from '../answer';
-import { nowParts,    TrialCtx, Spend, useSaved, useDraft, useReplay,  friendLink, Form, Fetching, useReveal, Live, useBad, Bad } from '../toolKit';
+import { nowParts,    TrialCtx, Spend, useSaved, useDraft, useReplay,  friendLink, Form, Fetching, useReveal, Live, useBad, Bad, KeepNote } from '../toolKit';
 import { cnDate, loadBookTables, qmTables, late, loadLunar } from '../toolBase';
 import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
@@ -248,7 +248,7 @@ export function DreamTool() {
   /** 头两句白话还没到，「老书怎么说」要用到它：先说正在翻，到了再写，免得说了又改。 */
   const oldWait = !mlData?.soft && mlHits.some((e) => menglin.now!.mlFit(e, oldQ) && (e.jx === '吉' || e.jx === '平'));
   /** 大字：先说常见的梦多半和什么有关（dreamPlain.ts），用用户自己的词；不在那张表里的，才看老书和《解梦大全》。 */
-  const head0 = seen.length ? `梦见${hrs.now!.dreamTitle(q, seen, ran!)}：${seen[0].t.head}`
+  const head0 = seen.length ? `${hrs.now!.dreamHead(q, seen, ran!)}：${seen[0].t.head}`
     : top && hrs.now?.mlWord(top, q) ? `梦见${hrs.now!.mlWord(top, q)}：${top.jx === '吉' ? '老书说是好兆头' : top.jx === '平' ? '平常的梦' : '不用怕，平常心看'}`
       : dreamHeadline({ lead: tai ? null : dreamLead(zgHits, q), tai, close: zgClose.length, west: westHits, qingren: borrowed.has('情人'), q, short: zgShort });
   /** 记进「我的梦」、朋友打开时说的那一句（合起来看的）。 */
@@ -459,8 +459,8 @@ export function DreamTool() {
                 items={[
                   ...seen.map((x, i) => (/验孕/.test(x.t.todo ?? '') && expecting(jia, nowParts().date) || (i > 0 && x.t.head === '多半是心里惦记着' && seen[0].t.todo) /* f30-5：前一样已有该做的事（出轨→和对方聊聊），不再添「打个电话问候」 */ ? undefined : x.t.todo)),
                   ...(seen.length || !westNames.length ? [] : [`想想梦里的${westNames.slice(0, 3).join('、')}，在你现在的生活里对应什么。`]),
-                  // f30-5：老书说好的梦也留一句能做的事；这回的梦不吓人、只是近来噩梦多的，不说「心里还不安」
-                  ...(gone || (seen.some((x) => x.t.todo) && (old.tone === '吉' || !scary)) ? [] : old.tone === '吉' ? ['把梦记下来，过几天回头看看。'] : scary ? ['心里还不安，就找人说说；睡前少看手机。常做噩梦、睡不好，去问问医生。'] : mine.filter((x) => x.date <= dreamDate && daysTo(dreamDate, x.date) <= 14 && BAD_DREAM.test(x.q)).length > 2 ? ['这阵子噩梦有点多：睡前少看手机；老是睡不好，去问问医生。'] : ['平常的梦，记下来就好，过几天回头看看。']),
+                  // 没有该做的事就不写（mang7c）；f30-5：这回的梦不吓人、只是近来噩梦多的，不说「心里还不安」
+                  ...(gone || old.tone === '吉' || (seen.some((x) => x.t.todo) && !scary) ? [] : scary ? ['心里还不安，就找人说说；睡前少看手机。常做噩梦、睡不好，去问问医生。'] : mine.filter((x) => x.date <= dreamDate && daysTo(dreamDate, x.date) <= 14 && BAD_DREAM.test(x.q)).length > 2 ? ['这阵子噩梦有点多：睡前少看手机；老是睡不好，去问问医生。'] : []),
                 ]}
               />
             )}
@@ -492,7 +492,7 @@ export function DreamTool() {
       {mine.length > 0 && (
         <section className="xl-asks no-print" ref={myRef}>
           <h3 className="dj-h">我的梦</h3>
-          <p className="dj-basis">{tidy(`${stays('own')}，回来看不算次数。`)}{iosSafari() && <a className="dj-inline" href="#/cunfen">{withGo(mine.length > 1 ? '放到主屏幕就不会清' : '存一份，清掉了也拿得回来')}</a> /* r08-31-3 */}</p>
+          <p className="dj-basis">{tidy(`${stays('own')}。回来看这些结果，不算次数。`)}</p>
           <ul>
             {(allMine ? mine : mine.slice(0, 5)).map((x) => (
               <li key={`${x.date}${x.q}`}>
@@ -506,6 +506,7 @@ export function DreamTool() {
             ))}
           </ul>
           {mine.length > 5 && <button type="button" className="pro-back" onClick={() => setAllMine(!allMine)}>{allMine ? '收起' : `看全部 ${mine.length} 个`}</button>}
+          <KeepNote line />
         </section>
       )}
       {all === null && <p className="dj-wait" aria-hidden="true" /> /* 给「按类别浏览」留着地方，页脚不先露出来又被顶下去 */}

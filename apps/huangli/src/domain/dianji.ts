@@ -130,7 +130,7 @@ export const FIELDS: DianjiField[] = [
   // 《四民月令》按月安排农事家事，原归「民俗·解梦」不对（第二轮试用 n4）
   // 《地母经》是按年看年景收成的经卷，不是梦书，从「民俗·解梦」挪到这里（第三轮 n1）
   { id: 'suishi', label: '岁时、年景', blurb: '按月令安排农事家事，按年看年景收成' },
-  { id: 'minsu', label: CALENDAR_ONLY ? '民俗' : '民俗、解梦', blurb: '梦书与人生' },
+  { id: 'minsu', label: CALENDAR_ONLY ? '民俗' : '民俗、解梦', blurb: '历代梦书，和写梦的《枕中记》' },
   { id: 'qiming', label: '起名', blurb: '五格、八十一数、起名用字与规范读音' },
   { id: 'daojiao', label: '道教科仪', blurb: '斋醮程序、章表、坛场与日时禁忌' },
   { id: 'yunqi', label: '运气、医时', blurb: '五运六气、时日宜忌', health: true },
@@ -183,9 +183,8 @@ export const ORIGINAL_BOOKS: Record<string, string> = {
   B056: '各宿宜忌的原句列在「全部表格」里（繁体）。',
   B099: '残卷正文照录在「出军择日」那一篇（繁体）。',
 };
-/** 只有白话的书，进门头一眼就说明白、说为什么（p26-1）：今人的书、今人整理的本子有版权；影印旧本是没逐字转录。 */
-export const whiteOnly = (b: { era: string; edition?: string }): string =>
-  `这本给白话讲解和要点，没有收全书原文：${/当代/.test(b.era) ? '它是今人写的书，有版权' : /出版社|书局|书社|注解本|整理本|校本/.test(b.edition ?? '') ? `所用底本是${/(?:出版社|书局).{0,4}?(1[89]\d\d|20\d\d) ?年/.exec(b.edition ?? '')?.[1]?.concat('年') ?? '近现代'}的${/影/.test(b.edition ?? '') ? '影印本' : '排印本'}，不便整本照搬` /* 第十一轮 r26-6：「近现代出版社印的本子」和版本栏「四库全书本」像自相矛盾 */ : `${b.edition ? '所用的是旧本，' : ''}只整理了要点，没有逐字转录`}。`;
+/** 只有白话的书，进门头一眼就说明白（p26-1）；用的哪个本子写在下面「版本」。 */
+export const WHITE_ONLY = '这里只收白话讲解和要点，不收全书原文。';
 
 /** 书的通称 → 典籍里那一本（第十轮 p26-6：选日子「每部书怎么说」的书名要能点进典籍）；没收的给 null。 */
 const BOOK_NAMES: [RegExp, string][] = [

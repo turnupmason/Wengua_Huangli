@@ -297,7 +297,8 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-swipe button { min-width: 44px; cursor: pointer; }
 .dj-swipe button:disabled { opacity: .45; cursor: default; }
 @media screen {
-  .dj-row-read select { position: sticky; top: calc(110px + var(--app-safe-top)); z-index: 1; }
+  .dj-row-read select[aria-label] { position: sticky; top: calc(110px + var(--app-safe-top)); z-index: 1; margin-bottom: calc(10px + 6em); }
+  .dj-row-read select + dl { margin-top: -6em; } /* 剩最后两三行就跟着表走，不压着末行露半截 */
 }
 .dj-swipe button, .dj-find, .dj-row-read select {
   min-height: 44px; padding: 4px 8px; color: var(--mo); background: var(--leaf);
@@ -309,6 +310,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-toc-sheet .dj-find { position: sticky; top: 64px; }
 .dj-reader > h2 { scroll-margin-top: calc(76px + var(--app-safe-top)); }
 .dj-row-read dl { display: grid; grid-template-columns: minmax(3em, 1fr) 2fr; gap: 8px; margin: 0; }
+.dj-row-read dl.is-even { grid-template-columns: 1fr 1fr; }
 .dj-row-read dt { color: var(--mo-2); }
 .dj-row-read dd { margin: 0; }
 .dj-tool-head details { color: var(--mo-2); font: var(--fs-sm)/1.6 var(--sn); }
@@ -623,6 +625,7 @@ body:has(.dj-tintro-more[open]) .pro-card > .dj-howto { display: none; }
 .app .dj-tool .pro-form > details.dj-about:not([open]) { margin-block: -8px; }
 /* 2026-12-23 界面逐屏：解梦的类别一颗一颗；合婚的说明占一整行；出处和正文左边对齐；「谁来看」不贴着上面的框 */
 .app .dj-tool .alm-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; overflow: visible; -webkit-mask: none; mask: none; }
+html:not([data-fs='2'], [data-fs='3']) .app .dj-tool .alm-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); }
 .app .dj-tool .alm-groups button { min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font-size: var(--fs-md); }
 .app .sd-pick > small { grid-column: 1 / -1; margin: 0; }
 .app .dj-tintro-foot { padding-inline: 0; }

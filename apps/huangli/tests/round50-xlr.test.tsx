@@ -84,7 +84,8 @@ it('「能……吗」问成不成，不答做不做；要不要的照旧答做�
 beforeAll(() => ONES.xiaoliuren.preload());
 beforeEach(() => { localStorage.clear(); Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(cleanup);
-const ask = (q: string) => { const c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: q } }); fireEvent.click(screen.getByRole('button', { name: '起一课' })); return c.querySelector('.dj-result')!.textContent!.replace(/[\u2060\u200b]/g, ''); };
+/** 折起来的古书原话不算（小吉那宫原文就有「来报喜」，测试跑在哪个时辰都要过）。 */
+const ask = (q: string) => { const c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: q } }); fireEvent.click(screen.getByRole('button', { name: '起一课' })); const r = c.querySelector('.dj-result')!.cloneNode(true) as Element; r.querySelectorAll('details').forEach((x) => x.remove()); return r.textContent!.replace(/[\u2060\u200b]/g, ''); };
 it('页面上：猫绝育照常答，猫不吃不喝照旧叫人去看；问有没有结果的不问哪天出结果', () => {
   const a = ask('猫咪绝育手术顺利吗'); expect(a).toMatch(/起课时辰/); expect(a).toMatch(/头套/); expect(a).not.toMatch(/不吃不喝/); cleanup();
   for (const q of ['猫绝育完不吃不喝', '狗绝育伤口出血了']) { expect(ask(q), q).not.toMatch(/起课时辰/); cleanup(); }

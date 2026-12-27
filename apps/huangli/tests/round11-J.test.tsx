@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clientReasons, freePlan, hunYearOf, KE_TYPES, loadCommissions, newCommission, plusDays, saveCommission, WED_GAP, yearWord, type Commission } from '../src/domain/pro';
 import { SAMPLE } from '../src/domain/sampleSheet';
 import { joinLabel, noteTrial, REFUND_NOTE } from '../src/domain/products';
-import { ORIGINAL_BOOKS, whiteOnly } from '../src/domain/dianji';
+import { ORIGINAL_BOOKS } from '../src/domain/dianji';
 import { matesOf } from '../src/services/jia';
 import { ProView, zxPlain } from '../src/ui/ProView';
 import { trialSteps } from '../src/ui/AccountSheet';
@@ -112,9 +112,6 @@ describe('典籍', () => {
     expect(signNote('没有记号')).toBe('');
     expect(isFanText('占曰天地交暢於卦為泰夢者君臣相得父母雙寧享昌之象謀無不遂求無不稱'.repeat(5))).toBe(true);
     expect(isFanText('这部书讲怎样按月份挑日子，先看建除，再看黄道。'.repeat(8))).toBe(false);
-  });
-  it('现代排印本的书说清底本年份，不再写「近现代出版社印的本子」（r26-6）', () => {
-    expect(whiteOnly({ era: '清乾隆四年（1739）', edition: '四库全书本原文附白话释意，中医古籍出版社 2012年版' })).toContain('所用底本是2012年的排印本');
   });
 });
 

@@ -245,7 +245,7 @@ export default function BenmingTool() {
                 {r.star ? (
                   <>
                     <p>{tidy(`《玉匣记》说人从 11 岁起每年由九颗星之一「值年」，男女排法不同，九年一轮。${oy ? '书上只按岁数排，没说哪天换岁；这里照平常说的虚岁，正月初一长一岁。' : ''}${r.year}年${who}虚岁 ${r.age}${ageNote}，${ran.sex}命值「${starSay(r.star.name)}」。${/书上/.test(r.star.say) ? '' : '书上说：'}${adult ? r.star.say : noWed(r.star.say)}`)}</p>
-                    {r.star.yuan && <p>{tidy(`原话：「${r.star.yuan}」。`)}</p>}
+                    {r.star.yuan && <p>{tidy(`原话：「${adult ? r.star.yuan : r.star.yuan.replace(/，婚姻嫁娶.*$/, '')}」。`) /* 孩子、八十以上的老人：说婚事的那半句不引 */}</p>}
                     <p>{tidy(`燃灯祈福的老规矩：每月农历${r.star.day}这颗星下界，用${r.star.paper}纸写牌位，点灯 ${r.star.lamps} 盏，朝${r.star.face}拜。是旧时民俗，图个心安就好。`)}</p>
                   </>
                 ) : (
@@ -271,7 +271,7 @@ export default function BenmingTool() {
                 <ul className="dj-list">
                   {r.zhen.map((z, i) => <li key={i}>{tidy(`${z.name}（${z.gz}）到${fang(z.gong)}。`)}</li>)}
                 </ul>
-                <div className="dj-table is-short1">{/* 首列不折行：超大字下原来折成「十一／月／大雪／起」 */}
+                <div className="dj-table is-short1 is-even">{/* 首列不折行：超大字下原来折成「十一／月／大雪／起」 */}
                   <table>
                     <thead><tr><th>月份</th>{r.zhen.map((z, i) => <th key={i}>{tidy(z.name)}<br /><small>{tidy(z.gz)}</small></th>)}</tr></thead>
                     <tbody>

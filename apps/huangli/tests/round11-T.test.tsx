@@ -5,8 +5,7 @@ import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { duizhaoOf } from '../server/duizhao';
-import { DAILY_TOOLS, ORIGINAL_BOOKS, TRIAL_TOOLS, markToolTried, noteRecent, recentTools, toolLeft, toolTried, whiteOnly } from '../src/domain/dianji';
-import { BOOKS } from '../src/domain/dianjiBooks';
+import { DAILY_TOOLS, ORIGINAL_BOOKS, TRIAL_TOOLS, markToolTried, noteRecent, recentTools, toolLeft, toolTried, WHITE_ONLY } from '../src/domain/dianji';
 import { cleanDoc } from '../src/domain/dianjiClean';
 import { shenPlain } from '../src/domain/shenPlain';
 import DianjiView, { TOOLS } from '../src/ui/dianji/DianjiView';
@@ -119,9 +118,8 @@ describe('解梦（p08-6、p21-4）', () => {
 });
 
 describe('典籍（p26-1、p26-11）', () => {
-  it('只有白话的书每本都说得出为什么；有原文的确实有', () => {
-    for (const [id, b] of Object.entries(BOOKS)) if (!ORIGINAL_BOOKS[id]) expect(whiteOnly(b), id).toMatch(/没有收全书原文：.+。$/);
-    expect(whiteOnly(BOOKS.B086)).toContain('版权');
+  it('只有白话的书进门就说明白，不讲底本、版权；有原文的确实有', () => {
+    expect(WHITE_ONLY).toBe('这里只收白话讲解和要点，不收全书原文。');
     const has: [string, string][] = [
       ['dianji/B064.md', '太岁甲子年，水潦损田畴'], ['knowledge/suishi/B020-四民月令.md', '躬率妻孥'], ['knowledge/yunqi/B051/05-卷九至十.md', '肝熱病者，小便先黃'],
       ['dianji/B056-表.md', '嚴飾、造衣裳'], ['knowledge/liuren/B099-武经总要-出军择日占候.md', '以順天心'],
