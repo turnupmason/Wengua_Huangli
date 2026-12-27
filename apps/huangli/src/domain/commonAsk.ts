@@ -128,13 +128,13 @@ const WORDS: [RegExp, string | ((q: string, now: Date) => string), (Go | ((q: st
 ];
 
 /** 搜的是不是这几样：答一句话；rest 是话里另带的那件事（没有就空）。lib：典籍的检索框，书名、说这里页面的几条不答。 */
-export function commonAsk(q0: string, now = new Date(), lib = false): { say: string; go?: Go; rest: string } | null {
+export function commonAsk(q0: string, now = new Date(), lib = false): { say: string; go?: Go; rest: string; re?: RegExp } | null {
   const norm = (s: string) => s.replace(/[\s？?。！!，,、「」]/g, '').toLowerCase(), q = norm(q0);
   if (!q || /太岁/.test(q)) return null;
   const asks = ASKS.filter((c) => !(lib && c.page)), x = asks.find((c) => norm(c.q) === q) ?? asks.find((c) => c.re.test(q));
-  if (x) return { say: /能|可以|吗|行不|怎么|一回事|区别|一样/.test(q) ? answerOf(x, now) : answerOf(x, now).replace(/^能[。，]|^是一回事。/, '') /* 只搜「闰月」「黄历」的，没问能不能、是不是 */, ...(x.go && x.go.href !== '#/pick' ? { go: x.go } : {}), rest: x.drop ? q.replace(x.drop, '') : '' };
+  if (x) return { say: /能|可以|吗|行不|怎么|一回事|区别|一样/.test(q) ? answerOf(x, now) : answerOf(x, now).replace(/^能[。，]|^是一回事。/, '') /* 只搜「闰月」「黄历」的，没问能不能、是不是 */, ...(x.go && x.go.href !== '#/pick' ? { go: x.go } : {}), rest: x.drop ? q.replace(x.drop, '') : '', re: x.re };
   const w = WORDS.find(([re]) => re.test(q));
-  if (w) return { say: typeof w[1] === 'function' ? w[1](q, now) : w[1], go: typeof w[2] === 'function' ? w[2](q, now) : w[2] ?? TODAY, rest: '' };
+  if (w) return { say: typeof w[1] === 'function' ? w[1](q, now) : w[1], go: typeof w[2] === 'function' ? w[2](q, now) : w[2] ?? TODAY, rest: '', re: w[0] };
   const href = !lib && !/^(?:选择$|八字合婚$|宿曜(?!经$)|地母经?$)/.test(q) /* 这几样有推算工具，或是平常话 */ && /^《?[^《》]{2,9}》?$/.test(q) && bookHref(q);
   if (href) return { say: '这部书在典籍里：有白话讲解，也有原书的表格。', go: { href, label: '打开这部书' }, rest: '' };
   const jc = /^[建除满平定执破危成收开闭]日(?:是?什么.*|好不好|能.*)?$/.test(q) && JIANCHU_SAY[q[0]];
