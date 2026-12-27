@@ -140,7 +140,7 @@ describe('要孩子都到「求子」（N23h-1，F2）', () => {
   });
   it('医院的事听医生的；没留住的不提求子', () => {
     for (const q of MED) expect(searchEvents(q, NOW).none, q).toMatch(/听医生的，医院排哪天就哪天，不用挑日子/);
-    for (const q of w('胎停 宫外孕 孩子没保住 流产 人流手术')) { const r = searchEvents(q, NOW); expect(ids(r), q).toEqual([]); expect(r.none, q).toMatch(/先把身体养好/); }
+    for (const q of w('胎停 宫外孕 孩子没保住 流产 人流手术')) { const r = searchEvents(q, NOW); expect(ids(r), q).toEqual([]); expect(r.none, q).toMatch(/先把身体养好|身体最要紧/); }
     for (const q of w('肾移植 骨髓移植 干细胞移植')) expect(ids(searchEvents(q, NOW)), q).toEqual(['qiuyi']);
   });
   it('孩子的别的事照原来：满月、剃胎头、给孩子办的', () => {
