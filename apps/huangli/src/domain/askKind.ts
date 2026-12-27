@@ -12,7 +12,7 @@ import { BIAS, WEIGHTS } from './lifeWeights';
  * day 挑哪天、which 哪个／为什么／怎么办，一课答不了，和分不出的 other 一样说这一宫的大意。
  */
 export type AskKind = 'exam' | 'love' | 'work' | 'win' | 'trip' | 'find' | 'wait' | 'money' | 'do' | 'bad' | 'ok' | 'day' | 'which' | 'other';
-const FIND = /丢(?!掉|工作|饭碗|人(?!了)|脸)|不见了|找不[到着](?!工作|对象|实习|人)|找(?:得|回)[^，。]?[到来]|能找[到着](?!(?:[一个份新好更的])*(?:工作|对象|实习|人|下家))|(?:跑|放|掉|搁)哪|哪[儿里]?去了|去哪[儿里]?了|在哪(?!.*(?:好|合适))|弄没|落在|忘在|失物|被偷|走失|(?:钥匙|钱包|手机|耳机|身份证|护照|戒指|眼镜|包|伞)[^，。]{0,4}(?:在|落(?!水)|忘)/;
+const FIND = /丢(?!掉|工作|饭碗|人(?!了)|脸)|不见了|找不[到着](?!工作|对象|实习|人)|找(?:得|回)[^，。]?[到来]|能找[到着](?!(?:[一个份新好更的])*(?:工作|对象|实习|人|下家))|(?:跑|放|掉|搁)哪|哪[儿里]?去了|去哪[儿里]?了|在哪(?!.*(?:好|合适))|弄没|落在|忘在|失物|被偷|走失|(?:钥匙|钱包|手机|耳机|身份证|护照|戒指|眼镜|包|伞|校服|书包|水杯|外套|帽子|作业)[^，。]{0,4}(?:在|落(?!水)|忘)/;
 /** 问人在哪，按等人答。 */
 const WHERE = /(?:他|她|老公|老婆|男友|女友|男朋友|女朋友|爸|妈|孩子|儿子|女儿|朋友)[^，。的]{0,4}(?:去|跑|在|到)哪|(?:他|她)们?[^，。]{0,2}要不要来/;
 const DAY = /(?:什么时候|啥时候|哪[一]?天|几号|几点|哪个月)[^，。]*(?:好|合适|适合|最顺|比较顺)/;
@@ -88,7 +88,7 @@ export const RISK = /[叔舅伯]|姑[父爸]|姨[父夫]|继[父母]|后[爸妈]
 /** 小六壬里常打的几句拼音、英文，换成中文再认是哪类事。 */
 const LATIN: [RegExp, string][] = [
   [/\byao\s?bu\s?yao\b|\bshould (?:i|we)\b/g, '要不要'], [/\bneng\s?bu\s?neng\b|\bcan (?:i|we)\b/g, '能不能'], [/\bhui\s?bu\s?hui\b|\bwill (?:i|he|she|it|they|we)\b|\bis (?:he|she) going to\b/g, '会不会'], [/\bneng\b/g, '能'],
-  [/\bhao\s?zhao\b/g, '好找'], [/\bxi\s?huan\b/g, '喜欢'], [/\bjin\s?tian\b/g, '今天'], [/\bming\s?tian\b/g, '明天'], [/\byun\s?qi\b/g, '运气'], [/\bfen\s?shou\b|\bbreak ?up\b/g, '分手'], [/\bfu\s?he\b|\bget back\b/g, '复合'], [/\bhuan\s?gong\s?zuo\b|\b(?:new|change) jobs?\b/g, '换工作'], [/\bgong\s?zuo\b|\bjob\b/g, '工作'], [/\bmian\s?shi\b|\binterview\b/g, '面试'], [/\bkao\s?shi\b|\bexam\b/g, '考试'], [/\bguo\b(?=\s?ma|$)|\bpass\b/g, '过'], [/\bma\b$/g, '吗'],
+  [/\bhao\s?zhao\b/g, '好找'], [/\bwo de\b/g, '我的'], [/\bwo\b/g, '我'], [/\bhao\s?ma\b|\bhao bu hao\b/g, '好吗'], [/\bxi\s?huan\b/g, '喜欢'], [/\bjin\s?tian\b/g, '今天'], [/\bming\s?tian\b/g, '明天'], [/\byun\s?qi\b/g, '运气'], [/\bfen\s?shou\b|\bbreak ?up\b/g, '分手'], [/\bfu\s?he\b|\bget back\b/g, '复合'], [/\bhuan\s?gong\s?zuo\b|\b(?:new|change) jobs?\b/g, '换工作'], [/\bgong\s?zuo\b|\bjob\b/g, '工作'], [/\bmian\s?shi\b|\binterview\b/g, '面试'], [/\bkao\s?shi\b|\bexam\b/g, '考试'], [/\bguo\b(?=\s?ma|$)|\bpass\b/g, '过'], [/\bma\b$/g, '吗'],
   [/\b(?:text|call|message|reply|contact)\b/g, '联系'], [/\b(?:him|he)\b/g, '他'], [/\b(?:her|she)\b/g, '她'], [/\b(?:likes?|loves?) me\b/g, '喜欢我'], [/\bbuy\b/g, '买'], [/\b(?:first|the|a|to|this|my|it|or not)\b/g, ''],
 ];
 /** 粤语、繁体问的，换成普通话再认（「聽日見家長順唔順利」）。 */
