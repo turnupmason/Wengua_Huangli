@@ -15,7 +15,7 @@ import { CALENDAR_ONLY } from './flags';
 import { CHONG, JIAZI, SHU_HAI, SHU_PO, SHU_XING, ZHI, dayGz, ke, sheng, zhiAt, zi } from './ganzhi';
 import { chunCount, nearYear } from './guaNian';
 import { lichunDay, lichunYear } from './lichun';
-import { canThen, folkAsk, normAsk } from './folkAsk';
+import { canThen, folkAsk, spec, normAsk } from './folkAsk';
 import { askSearch } from './searchAsk';
 import { commonSearch } from './searchCommon';
 import { maybeMeet, unsureAway } from './qiuzhu';
@@ -228,7 +228,7 @@ const SAYS: Say[] = [
   [/(?:冲|属相|生肖|本命年).{0,10}(?:参加|去|到场|吃|当|做).{0,4}(?:婚礼|喜酒|婚宴|酒席|伴[娘郎]|接亲)|(?:参加|去|吃).{0,4}(?:婚礼|喜酒|婚宴).{0,10}(?:冲|属相|生肖)/, '相冲', s1('能去。老规矩只是请犯冲的人在新娘出门、进门那一小会儿避一避，吃席、道喜都不碍事。家里老人讲究的，先和新人说一声。', TODAY)],
   [/(?:结婚|婚礼|接亲|领证|搬家|开业|订婚)(?!.*(?:会下|别下|会不会|下不下)).{0,6}(?:下[雨雪]|刮风|打雷|变天)/, '嫁娶', (_, now) => ({ say: commonSearch('结婚下雨', now)!.say, go: [TODAY] })],
   [/(?:八字|属相|生肖).{0,3}(?:不合|合不上|合不来|相克|犯冲).{0,8}$/, '合婚', ask('属相不合，能结婚吗？')],
-  [/闰.{0,2}月.{0,8}(?:能|可以|宜|适合|好不好|行不行|结婚|搬家|办)/, '闰月', ask('闰月能办喜事、搬家吗？', doc('B084', '闰月', '书里讲「闰月」的那一段'), pick('jiaqu'))],
+  [/闰.{0,2}月(?!.{0,3}(?:出生|生日|生的|剃光头)).{0,8}(?:能|可以|宜|适合|好不好|行不行|结婚|搬家|办)/, '闰月', ask('闰月能办喜事、搬家吗？', doc('B084', '闰月', '书里讲「闰月」的那一段'), pick('jiaqu'))],
   [/(?:破土.{0,3}动土|动土.{0,3}破土)/, '破土', s1('破土说的是修坟、下葬挖地；动土说的是盖房、打地基挖地。一个给过世的人，一个给住着的人，挑日子各看各的。', pick('pochou'), pick('dongtu'))],
   [/(?:移徙.{0,3}入宅|入宅.{0,3}移徙)/, '移徙', s1('移徙是搬动，从一处挪到另一处；入宅是搬进新房住下。如今搬新家，两样一起办，看「搬家入宅」就行。', pick('banjia'))],
   [/(?:新床|婚床|安床|新房|婚房).{0,10}(?:一个人|单独|独自|空着|压床|滚床|提前|先睡|先住|谁.{0,3}睡|睡谁)/, '安床', (s) => ({ say: `民间讲究婚前别一个人睡新床，常找个弟弟或晚辈陪着，图个热闹。这是各地的习俗，做不到也没关系。${/第一晚|头一晚|第一夜/.test(s) ? '婚礼当晚新人自己睡；要是说搬进新家，头一晚一家人住下就好。' : ''}`, go: [ANCHUANG] })],
@@ -353,11 +353,13 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
     const l = libAnswer(s, now), f = l ? null : folkAsk(s, now);
     return l ? (s === s0 ? null : { ...l, w: s }) : f && { say: f.say, go: f.go, w: f.w };
   }
-  if (s.length > 24 || /梦(?!林)/.test(CALENDAR_ONLY ? s : s.replace(/周公解梦|解梦大全|解梦|^(?:老|总|常|昨晚)?(?:做|有)了?(?:噩|恶)梦(?=怎么|要不要|能不能|说出|有什么)/g, '')) || /[他她]/.test(s)) return null;
+  if (s.length > 24 || /梦(?!林)/.test(CALENDAR_ONLY ? s : s.replace(/周公解梦|解梦大全|解梦|^(?:梦见的事|做的梦|梦)(?:会|能)?.{0,2}(?:成真|是反的|相反|应验|当真|准不准|灵不灵)|^(?:同一个|一样的)梦|^(?:老|总|常|昨晚)?(?:做|有)了?(?:噩|恶)梦(?=怎么|要不要|能不能|说出|有什么)/g, '')) || /[他她]/.test(s)) return null;
   const a = years(s, now) ?? clock(s) ?? pair(s) ?? books(s, src);
   if (a) return a;
   // 下面两张表只看对上的那几个字：别的字里有认不得的，又像在说自己、说身边人的难处，照旧先问（「室友两天没出房门，说对不起大家」）
   const doubt = unsureAway(raw) || maybeMeet(raw), fits = (re: RegExp) => { const m = re.exec(s); return !!m && (!doubt || only(s.replace(m[0], '□'))); };
+  const folk = (k: ReturnType<typeof folkAsk>) => (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你谁]|死|哭|走了/.test(rest)))(s.replace(k.cover, '□')) ? { say: k.say, go: k.go, w: k.w } : null);
+  const sp = folk(spec(s)); if (sp) return sp;
   const x = /周堂/.test(s) ? undefined : SAYS.find(([re]) => fits(re));
   if (x) return { ...x[2](s, now), w: x[1] };
   const r = /帝君/.test(s) ? undefined : ROOM.find(([re]) => fits(re)), ra = r && askSearch(r[1] === '供桌' ? '供桌' : s, now);
@@ -367,7 +369,7 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   // 民间规矩、节日、神佛、属相（folkAsk.ts）。只问「X 是什么、有什么讲究」、X 又是老词的，照老词答，和单搜它一样
   const core = s.replace(/^(?:什么是|什么叫|啥是|啥叫)/, '').replace(/(?:是什么意思|是什么|是啥|什么意思|有什么讲究|怎么看|有什么用|(?:是)?干什么的|要注意什么)$/, '');
   const whole = libAnswer(s, now), k = whole || EVENT_NAMES().has(core) || word(core, now, src, s) ? null : folkAsk(s, now, doing(s), doubt);
-  if (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你谁]|死|哭|走了/.test(rest)))(s.replace(k.cover, '□'))) return { say: k.say, go: k.go, w: k.w };
+  const fk = folk(k); if (fk) return fk;
   const can = !whole && !k && !doubt && s.length < 14 && doing(s) ? canThen(s, now) : null, ev = can ? eventOf(s) : undefined;
   if (can && ev) return { say: can, go: [pick(ev)], w: new RegExp(ACT).exec(s)![0] };
   if (whole) { // 整句已经答得出的，只把那个词挑出来去书里找；单搜一个词的照原来的答
