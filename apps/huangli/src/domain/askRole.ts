@@ -23,6 +23,11 @@ export function tidyDates(s0: string, today: string): string {
   const near = nearYear(today), old = (i: number) => /农历|阴历|旧历/.test(s.slice(0, i));
   s = s.replace(new RegExp(`(${MON})?(大?年|正月|过年)?初几(?![号日])`, 'g'), (_, m?: string, y?: string) => (m ? `${m}初一到初十` : y || near ? '正月初一到初十' : `农历${lunarMD(nextLunarDay(new Date(`${today}T12:00:00`), 0, 1))?.[0] ?? 1}月初一到初十`));
   s = s.replace(new RegExp(`(农历|阴历|旧历)?(\\d{1,2}|正|冬|腊|${C}{1,2})月(十|二十|廿)几(?![天个])[号日]?`, 'g'), (_, l: string | undefined, m: string, t: string, i: number) => { const [a, b] = t === '十' ? ['十一', '十九'] : ['二十一', '二十九']; return l || /[正冬腊]/.test(m) || t === '廿' || old(i) ? `农历${m}月${a}到${b}` : `${m}月${a}日到${b}日`; });
+  // 「腊月底」「农历二月下旬」：农历月也分三旬，不是一整个月
+  s = s.replace(new RegExp(`((?:农历|阴历|旧历)(?:正|冬|腊|${C}{1,2})月|[正冬腊]月)的?(上旬|中旬|下旬|初(?!${C})|底|末)(?!(?:之|以)?[前后]|[前后])`, 'g'), (_, m: string, x: string) => {
+    const k = '正二三四五六七八九十冬腊'.indexOf(m.replace(/.历|月/g, '').replace(/^一$/, '正').replace('十一', '冬').replace('十二', '腊')) + 1, first = nextLunarDay(new Date(`${today}T12:00:00`), k, 1);
+    return `${m}${/[上初]/.test(x) ? '初一到初十' : x === '中旬' ? '十一到二十' : `廿一到${lunarMD(addDays(first, 29))?.[0] === k ? '三十' : '廿九'}`}`;
+  });
   if (near && !/[正腊]月/.test(s) && /过年|春节|年前|年后|回老?家|年货|开工|复工|开门|开市|开张|开年|返工|拜年|财神|走亲戚|对联|福字|灶/.test(s)) s = s.replace(new RegExp(`(^|[^月年初正到至~\\d${C.slice(1, -1)}-])(初${C}|廿[一二三四五六七八九]?)(?![中次恋步始号日]|十五)`, 'g'), (_, a: string, d: string) => `${a}${d[0] === '廿' ? '腊月' : '正月'}${d}`);
   return s;
 }
@@ -45,7 +50,7 @@ export function dueRef(s: string, i: number, j: number): boolean {
 /** 已经过去的事说的日子：「12月25号走的」「上个月8号生的」 */
 export const BORN = /^(?:那天|就|才|刚|已经)*(?:出生|(?:剖|顺产?)?生)(?=，|$|的|了)/;
 export const GONE = /^(?:那天|就|才|刚|已经)*(?:(?:走|没|不在)(?:了|的)|去世|过世|离世|逝世|病逝|往生|仙逝)|^(?:那天|就|才|刚|已经)*(?:出生|(?:剖|顺产?)?生)(?:的|了)(?!日)/;
-/** 错开几天：「提前两天」「前一天」「晚三天」。k 是往前（负）往后几天，wide 是说周、说月的，左右放宽一天。 */
+/** 错开几天：「提前两天」「前一天」「晚三天」。说月的左右放宽一天。 */
 export function shiftOf(s: string): { i: number; j: number; from: number; to: number; say: string } | null {
   const m = /(提前|提早|早|往前(?:挪|推|调)?|前|推迟|延后|晚|往后(?:挪|推|调)?|延)个?(几|半|\d{1,2}|[一二两三四五六七八九十]{1,2})(天|个?(?:周|星期|礼拜)|个?月)(?!后|内|里)|头一天|后一[天日]|第二天|隔天|转天/.exec(s);
   if (!m) return null;
@@ -55,7 +60,7 @@ export function shiftOf(s: string): { i: number; j: number; from: number; to: nu
   const sign = /前|早/.test(m[1]) ? -1 : 1, CN = '零一二三四五六七八九十', k = m[2] === '半' ? 0.5 : /\d/.test(m[2]) ? Number(m[2]) : CN.indexOf(m[2].replace('两', '二'));
   if (m[2] === '几') return m[3] === '天' ? { ...at, from: sign < 0 ? -5 : 2, to: sign < 0 ? -2 : 5 } : null;
   if (k <= 0) return null;
-  if (m[3] === '天') return k % 1 ? null : { ...at, from: sign * k, to: sign * k };
-  const d = Math.round(k * (/月/.test(m[3]) ? 30 : 7)) * sign;
-  return { ...at, from: d - 1, to: d + 1 };
+  if (m[3] === '天' && k % 1) return null;
+  const mon = /月/.test(m[3]), d = Math.round(k * (mon ? 30 : m[3] === '天' ? 1 : 7)) * sign;
+  return { ...at, from: d - +mon, to: d + +mon };
 }
