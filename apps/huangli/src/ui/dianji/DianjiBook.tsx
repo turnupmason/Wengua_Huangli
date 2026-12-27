@@ -268,8 +268,11 @@ const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) ? null : surely
  * 搜的这句答不答得出、拿哪个词去书里找（盲测九乙）：整句的问话先由 bookAsk 直接答，答不了的照旧认词。
  * 求助的整句不走这里；心里不好的、像碰上危险的（unsureAway、maybeMeet），只有整句每个字都认得才直接答。
  */
+const ZOO: Record<string, string> = { '🐭': '鼠', '🐀': '鼠', '🐮': '牛', '🐂': '牛', '🐯': '虎', '🐅': '虎', '🐰': '兔', '🐇': '兔', '🐲': '龙', '🐉': '龙', '🐍': '蛇', '🐴': '马', '🐎': '马', '🐑': '羊', '🐐': '羊', '🐵': '猴', '🐒': '猴', '🐔': '鸡', '🐓': '鸡', '🐶': '狗', '🐕': '狗', '🐷': '猪', '🐖': '猪' };
 export function readAsk(raw0: string, all: DianjiBook[], now = new Date()): ReturnType<typeof read> {
-  const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? fromPinyin(raw0) : raw0; // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
+  // 表情：生肖的换成字，别的去掉；整句只有表情的照原样
+  raw0 = raw0.replace(/\p{Extended_Pictographic}/gu, (x) => ZOO[x] ?? ' ').replace(/[\uFE0F\u200D]/g, '').replace(/\s+/g, ' ').trim() || raw0;
+  const cn = /^[a-z\s'’?!.,]+$/i.test(raw0) && !sosIn(raw0) ? fromPY(raw0) ?? fromPinyin(raw0) : raw0.replace(/^[a-z]+(?:\s+[a-z]+)*(?=\s*[\u4e00-\u9fff])/i, (x) => fromPY(x) ?? x); // 整句拼音的换成汉字再认、再搜；换出来像求助的不换，照原话先问
   return read(cn !== raw0 && (sosIn(cn) || unsureAway(cn) || maybeMeet(cn)) ? raw0 : cn, all, now);
 }
 function read(raw: string, all: DianjiBook[], now: Date) {
@@ -423,7 +426,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           {CALENDAR_ONLY && /梦/.test(q) && !MISS.test(q) && <span>{tidy('老书写得重，是古人的说法，看个意思就好，不用怕。')}</span>}
           {MISS.test(q) && <span>{tidy('白天惦着谁，夜里就梦见谁，书里叫「想梦」：忽吉忽凶，好坏都不用当真。')}<a href={searchHref({ q: '想梦' })}>看书里怎么说</a></span>}
           {abroad && <span>{tidy(abroad.say)}<a href={abroad.go[0].href}>{abroad.go[0].label}<span className="go" aria-hidden="true"> ›</span></a></span>}
-          {pick && !none && <span>{told.length === 0 && tidyBook(oldName ? `老书里把「${core}」写作「${oldName}」。` : EVENT_PLAIN[pick.id as EventId] ? `「${core}」说的是${cutAfter(EVENT_PLAIN[pick.id as EventId], '。')[0].replace(/。$/, '')}。` : '')}{tidy(['要给', pick.label, '挑日子，到「选日子」看。'])}<br /><a href={`#/pick?e=${pick.id}`}>看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
+          {pick && !none && <span>{told.length === 0 && tidyBook(oldName ? `老书里把「${core}」写作「${oldName}」。` : EVENT_PLAIN[pick.id as EventId] ? `「${/\s/.test(raw.trim()) ? pick.label : core}」说的是${cutAfter(EVENT_PLAIN[pick.id as EventId], '。')[0].replace(/。$/, '')}。` : '')}{tidy(['要给', pick.label, '挑日子，到「选日子」看。'])}<br /><a href={`#/pick?e=${pick.id}`}>看哪几天合适<span className="go" aria-hidden="true"> ›</span></a></span>}
           {gzq && <span>{!lib /* 上面那句已经写了是哪天 */ && tidy(['下一个', gzq, '日是', gzDay.slice(0, 4) === localDate().slice(0, 4) ? md(gzDay) : `${Number(gzDay.slice(0, 4))}年${md(gzDay)}`, '：'])}<a href={gzGo}>{lib ? `看下一个${gzq}日的黄历` : '看那天的黄历'}<span className="go" aria-hidden="true"> ›</span></a></span>}
           {!none && !(ready?.total === 0 && ready.suggest?.length) && hints.map((h) => {
             const to = (a: string) => q.toLowerCase().replace(h.word, a);

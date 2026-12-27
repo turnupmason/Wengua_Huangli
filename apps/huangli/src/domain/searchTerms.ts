@@ -158,7 +158,7 @@ export function termAnswer(q: string, now: Date): TermAnswer | null {
   if (jc) return { say: `「${jc}日」是建除十二日里的一天：${JIANCHU_SAY[jc]}。${WHOLE}`, at: `jianchu:${jc}`, go: [link('建除', 'B081', '三、十二直择吉术'), TODAY] };
   if (/^(?:冲[鼠牛虎兔龙蛇马羊猴鸡狗猪])?(?:煞[东南西北]|[东南西北]煞)?$/.test(w)) { const r = row(INDEX.get('冲煞')!, w); return { ...r, say: chongSha(w) ?? r.say }; }
   if (NAYIN.test(w)) return { ...row(INDEX.get('纳音')!, w), say: `「${w.replace(/命$/, '')}」是纳音里的一个：六十甲子两个一组，各配一个五行名。古人拿它看年、月、日属哪一行。` };
-  if (XIU.test(w)) return { ...row(INDEX.get('二十八宿')!, w), at: `xiu:${w}` };
+  if (XIU.test(w)) return { ...row(INDEX.get('二十八宿')!, w), say: `${/[金木水火土日月]/.test(w) ? `「${w}」是二十八宿里的一颗，二十八天轮到一次。` : ''}${row(INDEX.get('二十八宿')!, w).say}`, at: `xiu:${w}` };
   if (HUANG.includes(w) || HEI.includes(w)) return { say: `「${w}」是${HUANG.includes(w) ? '黄道六神之一，当值的日子、时辰算吉' : '黑道六神之一，当值的日子、时辰办大事差一些；平常过日子不用管'}。`, at: `shen:${w === '玄武' ? '元武' : w}`, go: [link('黄道、黑道', 'B081', '六、黄道吉日'), TODAY] };
   const gz = /^([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])日?$/.exec(w)?.[1];
   if (gz && JIAZI.includes(gz)) return { say: `「${gz}」是六十甲子里的一个，六十天轮到一回。${next(now, nextDays(day, 1, (g) => g === gz)[0])}`, go: [link('六十甲子', 'B081', '六十甲子与纳音'), TODAY] };
