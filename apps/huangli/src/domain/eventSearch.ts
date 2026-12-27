@@ -662,7 +662,7 @@ export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00
  */
 function weigh(r: EventSearch, said: string, now: Date): EventSearch {
   const q = toJian(said).toLowerCase();
-  if (q.length < 4 || r.meet || (r.none && !VAGUE.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (!PICKING.test(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
+  if (q.length < 4 || r.meet || (r.none && !VAGUE.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!PICKING.test(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
   const g = guess(said, dayIso(now)), id = g?.id as EventId;
   if (g?.id === 'none' && g.lead >= 4 && !r.none && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
   if (!g || g.id === 'none' || r.hits[0]?.id === (r.none ? '' : id) || HIDDEN_EVENTS.includes(id)) return r;
@@ -695,7 +695,7 @@ function search2(said: string, now: Date): EventSearch {
   if (!r.none && known) { const first = top.faint || top.hit.id === r.hits[0].id ? r.hits[0] : top.hit, all = [first, ...r.hits.filter((x) => x.id !== first.id)]; return { ...r, hits: [...all, ...hs.map((h) => h.hit).filter((h, i) => i < 2 && !all.some((x) => x.id === h.id))], ...(top.hit.id === first.id ? { w: top.w, also: hs.slice(1, 2).filter((h) => !h.faint).map((h) => h.hit) } : {}) }; }
   if (r.none && (r.hits.some((h) => h.id === top.hit.id) && (/照习俗的日子办/.test(r.none) ? !(span && span.from === span.to) : !span && /^(?:能|可以)/.test(r.none) && !/哪[天日几]|几号|什么时候/.test(plain)) /* 问能不能的，答了一句、也给了那件事 */ || (r.link?.href === '#/guonian' && /^ji(?:si|zao)$/.test(top.hit.id)))) return r; // 年后开工、除夕拜神：日子照习俗，先答那天
   if (r.none && !VAGUE.test(r.none) && ((top.faint && !span) || (top.soft && !span) || (!set && !ACT.test(top.w)) || (NO_PICK.test(top.hit.note ?? '') && !span))) return r;
-  if (r.meet || (!r.none && r.hits.length && top.faint)) return r;
+  if (r.meet || (!r.none && r.hits.length && top.faint) || (r.none && (!span || top.soft || top.faint) && !PICKING.test(plain) && uneasy(q0))) return r; // 口气不对、又没说要挑日子的，不拿半句去猜事
   return { hits: hs.slice(0, 3).map((h) => h.hit), w: top.w, also: hs.slice(1, 2).filter((h) => !h.faint).map((h) => h.hit) };
 }
 function search1(said: string, now: Date): EventSearch {
@@ -902,7 +902,7 @@ export function hears(q0: string): boolean {
   return [left, ...(soft ? [rid(said)] : [])].every((x) => !/被|[让叫逼]我|真的|一直|肿|没[法答敢]|不敢/.test(x) && ![TOLD, MOOD, TURN, HINT, RISK].some((r) => r.test(x)) && !doubt(x) && helpScore(x) < 1);
 }
 /** 整句认没认全（frame.ts whole），连同选日子认得的事名。 */
-export const whole = (q: string): boolean => !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && (sure(q) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
+export const whole = (q: string): boolean => !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && ((sure(q) && !uneasy(q)) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */
