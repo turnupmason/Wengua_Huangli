@@ -1168,7 +1168,7 @@ export function CommissionView({ c: c0, onChange, onBack, printing: printRoute, 
           {hasFen(c) && shanSelect('坟背靠的方向（坐山，选填）', fen, (s) => set({ fen: s.shan ? s : null }), true)}
           {/* fix16 C1-19：选日子里填过坟背靠的方向的，可一键带入（同下面过世的人生日） */}
           {hasFen(c) && !fen?.shan && pickFen && <button type="button" className="pro-later" onClick={() => set({ fen: { shan: pickFen, jian: SHAN_JIAN[pickFen] ? ZHENG_XIANG : '' } })}>带入「选日子」里填的坟背靠的方向（坐{pickFen}山）</button>}
-          {needs.has('shan') && <p className="pro-why">{tidy(`候选日按坐山筛。${c.type === 'sangshi' ? '' : '竖造看房子、安葬看坟，不是同一座山的分开选。'}下面另列《永吉通书》和《剋择讲义》的坐山表，供对照。`)}</p>}
+          {needs.has('shan') && <p className="pro-why">{tidy(`${c.shan?.shan || fen?.shan ? '' : '选了坐山，'}候选日${c.shan?.shan || fen?.shan ? '' : '就'}按坐山筛。${c.type === 'sangshi' ? '' : '竖造看房子、安葬看坟，不是同一座山的分开选。'}下面另列《永吉通书》和《剋择讲义》的坐山表，供对照。`)}</p>}
           {c.type === 'baobao' && birthInputs('宝宝生日（必填）', 'zhu')}
           <div className="pro-span">{/* 从哪个月起、看几个月：一行两格 */}
           <label>

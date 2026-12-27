@@ -184,10 +184,11 @@ export default function WenchangTool() {
           // 入学拜师和考试面试各有各的宜忌，分两行写
           const study = days.filter((d) => d.use !== '考试面试').map((d) => d.date), test = [...days.filter((d) => d.use !== '入学拜师').map((d) => d.date), ...(good?.exam ? [good.exam] : [])];
           const list = (xs: string[]) => xs.map((x, i) => md(x, (xs[i - 1] ?? year).slice(0, 4))).join('、'), dates = (xs: string[]) => tidy(list(xs)); // 跨年的只头一个带年份
+          const NEAR = '再近的文昌日，不是休息日，就是黄历说不宜考试、面试。';
           const pick: [string, ReactNode][] = [
             ...(baby || exam /* 几天后就考的，不推大半年后的文昌日（r06-32-6） */ ? [] : good && days.length ? [
               ['拜师、开课的日子', <>{study.length ? dates(study) : '往后三个月没有合适的'}<small>{tidy('文昌日 12 天一次，黄历说不宜的已经去掉')}</small></>],
-              ['约考试、面试', good.soon ? <>{md(good.soon, year)}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近的是${list(test)}。` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy('再近的文昌日，不是休息日，就是黄历说不宜考试、面试。')}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不宜' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">到「选日子」挑</a></>],
+              ['约考试、面试', good.soon ? <>{md(good.soon, year)}<small>{tidy(`最近能约的上班日：不是文昌日，黄历算「平」。${test.length ? `想等文昌日，最近合适的是${list(test)}。${NEAR}` : ''}`)}</small></> : test.length ? <>{dates(test)}{good.soon !== undefined && <small>{tidy(NEAR)}</small>}</> : !('exam' in good) ? '正在对照黄历…' : <>{good.exam === '' ? '往后近一年的文昌日都不宜' : '往后三个月没有合适的'}，<a className="dj-inline" href="#/pick?e=kaoshi">到「选日子」挑</a></>],
             ] as [string, ReactNode][] : [['拜师、开课的日子', good === undefined ? <>正在对照黄历…</> : good === null ? <>没取到，网络可能断了。<button type="button" className="dj-inline" onClick={() => { look(m.zhi); retryAll(); }}>重试</button><small>{tidy('要对照黄历，去掉不宜考试、入学的日子')}</small></> : <>{chong ? '不用挑文昌日' : '这三个月没有合适的'}<small>{tidy(chong ? `逢「${m.zhi}」的日子都冲${kidWord}的属相，哪个月都一样；报到、上课照通知的时间去` : '逢文昌的日子黄历都说不宜考试、入学，不用特意挑；报到、上课照通知的时间去')}</small></>] as [string, ReactNode]]),
             // 第十轮 z7-N3：夜里的时辰用不上，不占一行（收在「各部古书怎么说」）；那几天时辰盘上凶的也不列
             ...(good?.hour && !night ? [['挑时辰', PERIOD[m.zhi]] as [string, ReactNode]] : []),

@@ -120,7 +120,7 @@ function useCameFrom(prev: string): { href: string; label: string } | null {
 }
 function BackFrom({ prev }: { prev: string }) {
   const from = useCameFrom(prev);
-  return from ? <a className="dj-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
+  return from ? <a className="dj-back is-back" href={from.href} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ 回{from.label}</a> : null;
 }
 
 /** 从外面点进来的给回去的路，从典籍里来的回典籍。 */
@@ -152,7 +152,7 @@ export function BookPage({ ctx, q }: { ctx: Ctx; q: URLSearchParams }) {
     // has-doc：从篇目点进某一篇时，手机上把正文排到目录前面（dianji.css）
     <div className={`dj-page dj-book${q.get('d') ? ' has-doc' : ''}`}>
       <Crumbs field={b.field} book={b} />
-      {back && <a className="dj-back" href={back.h}>‹ 回到检索结果</a>}
+      {back && <a className="dj-back is-back" href={back.h}>‹ 回到检索结果</a>}
       {!back && <BackFrom prev={ctx.from} />}
       <header className="dj-head">
         <H1 name={b.title}>{b.title}</H1>{/* 门类上面那行位置里已有 */}

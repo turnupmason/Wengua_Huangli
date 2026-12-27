@@ -414,7 +414,7 @@ export default function QimingTool() {
         {left > 0 ? (
           <p className="dj-share"><button type="button" onClick={() => setPage(page + 1)}>再看 {Math.min(PER, left)} 个<span className="alm-nw">（还有 {left} 个）</span></button></p>
         ) : (
-          <p className="dj-lead">{tidy([pz.length > 1 ? `${pz.length} 个都列在这里了。` : '合适的只有这一个。', pz.length <= 5 ? `书上要几个笔画数都吉、读音也顺，${rf.xing}姓${rf.len === '1' ? '单名' : want0 ? `带「${want0}」字的` : ''}合得上的就这么多。` /* 说清为什么少（iPhone 实拍 App-41） */ : '', rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : want0 ? `想多看几个，去掉「${want0}」再看。` : hasMing ? '' : '也可以看下面「自己挑字的建议」。'])}</p>
+          <p className="dj-lead">{tidy([pz.length > 1 ? `${pz.length} 个都列在这里了。` : '合适的只有这一个。', pz.length <= 5 ? `书上要笔画数都吉、读音也顺，${rf.xing}姓${rf.len === '1' ? '单名' : want0 ? `带「${want0}」字的名字` : '的名字'}里合得上的就这么多。` /* 说清为什么少（iPhone 实拍 App-41） */ : '', rf.len === '1' ? '想多看几个，可以改成两个字的名字。' : want0 ? `想多看几个，去掉「${want0}」再看。` : hasMing ? '' : '也可以看下面「自己挑字的建议」。'])}</p>
         )}
         {stale && <p className="dj-lead" role="status">{tidy("填的内容改了，再点一次「看结果」。")}</p>}
       </>
@@ -472,7 +472,7 @@ export default function QimingTool() {
       ? `${rf.xing}${rf.ming}：${!w ? `「${missing.join('、')}」宜换常用字` : bad || sancaiBad ? (plainOk ? '读着顺口、用字没问题' /* 第十轮 p08-16：没有硬伤先说好，笔画放后面 */ : '有一两处可斟酌') : (putonghua && yin.length) || yong.length ? '大体不错，有一两处可斟酌' : '整体不错'}`
       : ran.pairs?.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：配好 ${ran.pairs.length} 对名字` : ran.pairs && !missingXing.length ? `${rf.xing}姓${TWIN_SAY[ran.form.gender]}：没有配出成对的` : pz.length ? `${rf.xing}姓${rf.gender ? `${rf.gender}孩` : ''}：配好 ${pz.length} 个名字` : nw?.left ? `带「${nw.zi}」字的没有配上` : missingXing.length ? `「${missingXing.join('、')}」姓：字库还在补` : `${rf.xing}姓${rf.len === '1' ? '单名' : '两字名'}：暂时没有合适的`;
     const sayNo = nw?.left ? `不是没有名字：笔画、读音合适的名字里，没有带「${nw.zi}」字的。去掉「${nw.zi}」，能配出 ${nw.left} 个。一定要用这个字的，把想好的名字整个填在「名」里，看读音和字义。` : missingXing.length ? `字库里还没有「${missingXing.join('、')}」${theseZi(missingXing.length)}，配不了名字；可以先按读音、字义自己挑。` : `这个姓配${rf.len === '1' ? '单名' : '两个字的名字'}，找不到三才不凶、读音又顺的${rf.len === '1' ? '，可以改成两个字的名字再试' : '；可以改成单名再试，或者填上自己喜欢的名字，看读音和字义'}。`;
-    const yinRow = missing.length ? <>没看<small>{tidy(`字库没有「${missing.join('、')}」，连起来顺不顺口看不了`)}</small></> /* 字都认不得，不说「顺口」（iPhone 实拍 App-42） */ : <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
+    const yinRow = missing.length ? <>看不了<small>{tidy(`字库没有「${missing.join('、')}」，连起来顺不顺口不好说`)}</small></> /* 字都认不得，不说「顺口」（iPhone 实拍 App-42） */ : <>{yin.length ? <span className="dj-heed">可斟酌</span> /* 和合婚「要留意」同一个提醒色：说的是要留心，不用平常的字色 */ : '顺口'}{yin.length > 0 && <small>{tidy([yin.join('。'), !putonghua && '（按普通话说的；用粤语、闽南语叫名字的，不必因此改名）'])}</small>}</>;
     // 「；」跟在前一条末尾，不落到行首；前一条在繁体界面藏起的（规范简化字那句），分号跟着藏
     const yongRow = <>{yong.length ? <span className="dj-heed">可斟酌</span> : '没问题'}{yong.length > 0 && <small>{yong.map((x, i) => { const at = x.indexOf('规范简化字「') + 5, [a, b] = at > 4 ? [x.slice(0, at), x.slice(at)] : [x], end = i < yong.length - 1 ? '；' : ''; return <span key={i} className={b ? 'qm-dalu' : undefined}>{b ? a : tidy(a + end)}{b && <span data-nofan>{tidy(b + end)}</span>}</span>; })}</small>}</>;
     const ming = hasMing && (
