@@ -2170,7 +2170,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             {/* 第十一轮：一眼能挑的两三行。第一行是等级最高里最早的一天；「本月最好的一天」（会员页、按月页同一天）不是它的，紧跟着列 */}
             {(off || hours || miss) && !needKid && !pickerOpen && <p className="alm-teaser is-flat" role="status">{tidy([
               off ? `你说${off.say}：${needCouple ? '先选好新人的生肖，就照这个挑' : off.list}。` : '',
-              hours ? (!hrOn ? `「${hours.say}」没按上：${exam ? '几点由不得自己挑' : '这件事只挑日子，钟点照你方便'}。` : !teaserData ? '' : inHr ? `下面的日子，${hours.say}都有能用的钟点。` : out ? `「${hours.say}」也没按上。` : `${spanOn ? `${spanOn.say}里，` : ''}${hours.say}没有能用的钟点，下面是别的钟点能办的。`) : '',
+              hours ? (!hrOn ? `「${hours.say}」没按上：${exam ? '几点由不得自己挑' : '这件事只挑日子，钟点照你方便'}。` : !teaserData ? '' : inHr ? `下面的日子，${hours.say}都有能用的钟点。` : out ? `下面的日子没按「${hours.say}」挑。` : `${spanOn ? `${spanOn.say}里，` : ''}${hours.say}没有能用的钟点，下面是别的钟点能办的。`) : '',
               miss ? `「${miss}」按不上，下面的日子没管这一条。` : '',
             ].join(''))} {(off || hours) && !exam && <button type="button" className="dj-inline" onClick={() => { setOff(null); setHours(null); setMiss(''); setAutoPick('month'); }}>都看</button>}</p>}
             {span && needCouple && !pickerOpen && (span.from === span.to ? <WedSay date={span.from} tip={certTip(span.from)} cert={cert} /> : <p className="alm-teaser is-flat" role="status">{tidy(((d) => `你问的${span.say}${span.days ? '' : `（${d(span.from)}到${d(span.to)}）`}：先选好新人的生肖，只知道一方也行，就告诉你哪天好。`)((d: string) => md(d).replace(/（.*/, '')))}</p>)}
