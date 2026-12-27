@@ -157,6 +157,6 @@ describe('存一份资料', () => {
   it('「我的」数得多的，写明差在哪', () => {
     localStorage.setItem('huangli.jia.v2', JSON.stringify({ cur: 0, sets: [{ name: '我家', birth: '1991-05-01', single: true }] }));
     const { container: c } = render(<KeepPanel />);
-    expect(text(c)).toMatch(/「我家」填的生日会自动算回来，不用另存/);
+    expect(text(c)).toMatch(/「我家」填的生日算出来的日子，拿回来时会自动补上/);
   });
 });

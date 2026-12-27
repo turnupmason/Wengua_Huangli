@@ -28,6 +28,7 @@
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-days.is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-form > .home-acts > button:is(.is-main, :only-child) { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); }
+.app .home-form > .home-acts > .is-main ~ button:not(.is-quiet) { flex: 1 1 auto; } /* 往下排的也铺满那一行，不缩成一小颗靠左 */
 .app .home-form > .home-acts > button:disabled { opacity: .45; }
 .app .home-form > .home-acts > button:only-child:not(:disabled) { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 一张表办成的那颗：整宽实底（D-0046 第 7 条），旁边的往下排 */
 .app .home-acts button.is-more { padding-inline: 0; border: 0; background: none; } /* 展开：字加「›」，不用按钮 */
@@ -102,7 +103,6 @@ html[data-fs='3'] .home-names label > input:not([type='checkbox']) { width: calc
 .app .guonian .home-form > .home-acts:not(:has(> :nth-child(3), > .is-main)) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 人情账那张表：两样选一样一人一半，「记下」占满一行，和别的表单一样 */
 .guonian .home-form > label > span { font-weight: 600; }
 .guonian .home-rows li small:has(> button) > span { min-width: 0; }
-.app .guonian .home-rows li small .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; } /* 日期、什么事、多少钱各成一小段；比一行还长才在段内折 */
 /* 一天一行：日期一栏，几点能用另一栏，长的在自己那栏里折 */
 .guonian .home-rows span:has(> a + small) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .guonian .home-rows span > a:has(+ small) { flex: none; min-width: 8.3em; }

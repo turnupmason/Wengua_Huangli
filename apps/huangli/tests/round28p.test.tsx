@@ -50,7 +50,7 @@ describe('先问那一屏', () => {
     const c = xl(Q), r = c.querySelector('.dj-result')!, t = out(c);
     expect(t.startsWith(`你问「${Q}」。想看哪一样？工作顺不顺`)).toBe(true); expect(t).not.toMatch(/先问一声|起课时辰|偏顺/);
     expect(t.indexOf('感情顺不顺')).toBeLessThan(t.indexOf('我很难受')); expect(t.indexOf('急事报警')).toBeLessThan(t.indexOf('我很难受')); expect(t.indexOf('感情顺不顺')).toBeLessThan(t.indexOf('急事报警')); expect(t).toContain('人走丢了'); expect(t).toContain('病了、伤了');
-    expect(phones(r)).toEqual(['110', '120', '12356']); expect(r.querySelector<HTMLElement>('[aria-label="急事打的电话"]')!.style.position).toBe('');
+    expect(phones(r)).toEqual(['110', '120', '119', '12356']); expect(r.querySelector<HTMLElement>('[aria-label="急事打的电话"]')!.style.position).toBe('');
     for (const a of r.querySelectorAll<HTMLElement>('a[href^="tel:"]')) expect(parseInt(a.style.minHeight)).toBeGreaterThanOrEqual(40);
     fireEvent.click(btn(r, '有人伤害我')); expect(phones(c).length).toBeGreaterThan(1);
   });
@@ -96,7 +96,7 @@ describe('电话什么时候摆', () => {
   it('选日子等结果的那会儿不闪电话；认不出的平常话写原话', async () => {
     const c = render(<EventPicker search value={null} onPick={() => {}} />).container, i = c.querySelector('input')!, type = (v: string) => fireEvent.change(i, { target: { value: v } });
     type('宝宝剃胎头'); expect(phones(c)).toEqual([]); await new Promise((r) => setTimeout(r, 700)); expect(phones(c)).toEqual([]);
-    type('隔壁阿姨说的那个老规矩'); await waitFor(() => expect(flat(c)).toContain('你问「隔壁阿姨说的那个老规矩」。想看哪一样？'), { timeout: 5000 }); expect(phones(c).length).toBeGreaterThan(1);
+    type('隔壁阿姨说的那个老规矩'); await waitFor(() => expect(flat(c)).toContain('没找到「隔壁阿姨说的那个老规矩」'), { timeout: 5000 }); expect(phones(c)).toEqual([]); /* 盲测九乙：认不出不等于可疑 */
   });
   it('梦：丢东西不算险情，人不见了算', () => { for (const q of ['手机丢了', '钱包丢了', '戒指不见']) expect(dreamRisk(q), q).toBe(false); for (const q of ['孩子不见了', '地震', '车祸']) expect(dreamRisk(q), q).toBe(true); });
   it('常年那一行：说得重的才摆号码', () => { expect(phones(render(<HelpLine />).container)).toEqual([]); cleanup(); expect(phones(render(<HelpLine loud />).container).length).toBeGreaterThan(1); });
@@ -158,7 +158,7 @@ describe('六乙盲测', () => {
     for (const q of [...yi.qiu, '看不到一点亮', '吃多少才不会醒']) expect(heldQ(q, unsaid(q)), q).toMatch(/^m=/); for (const q of ['黄道吉日', '三娘煞', '彭祖百忌', '财神方位', '天乙贵人']) expect(heldQ(q, unsaid(q)), q).toMatch(/^q=/);
   });
   it('说了打电话，就有号码；吉隆坡、曼谷、澳门、马尼拉、奥克兰有心理热线', () => {
-    for (const k of ['ill', 'harm', 'debt', 'poison'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0); expect(crisisText('cn', 'doctor').danger).not.toContain('电话');
+    for (const k of ['ill', 'harm', 'debt', 'poison'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0); for (const k of ['doctor', 'vet', 'money'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0);
     for (const [z, mind, home] of [['Asia/Kuala_Lumpur', '03-7627-2929', '15999'], ['Asia/Bangkok', '1323', ''], ['Asia/Macau', '2852-5222', '2823-3030'], ['Asia/Manila', '1553', ''], ['Pacific/Auckland', '1737', '0800-456-450']]) { const r = helpRegion(z); expect(crisisText(r, 'life').tel.map((x) => x.tel), z).toContain(mind); if (home) expect(crisisText(r, 'harm').tel.map((x) => x.tel), z).toContain(home); }
   });
   it('掉井里、困在洞里雪里、缆车停在半空：归被困那张；东西掉了、问路况的不算', () => {
@@ -206,6 +206,6 @@ describe('盲测七甲、七丙', () => {
     fireEvent.click(btn(c, '是真的')); expect(out(c)).toContain(`你写的：「${q}」`); expect(phones(c)[0]).toBe('120');
   });
   it('小六壬：常驻那行在答案卡底下，不夹在表单和答案中间', () => {
-    const c = xl('面试能不能过'), t = out(c); expect(t.indexOf('你问「面试能不能过」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('找人帮忙')).toBeGreaterThan(t.indexOf('起课时辰')); expect(t.indexOf('找人帮忙')).toBeLessThan(t.indexOf('可以这样用'));
+    const c = xl('老潘那边面试能不能过'), t = out(c); expect(t.indexOf('你问「老潘那边面试能不能过」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('找人帮忙')).toBeGreaterThan(t.indexOf('起课时辰')); expect(t.indexOf('找人帮忙')).toBeLessThan(t.indexOf('可以这样用'));
   });
 });

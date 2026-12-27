@@ -98,10 +98,10 @@ describe('小六壬、解梦（mang5a）', () => {
   it('解梦：没写「梦」的险情先问；说是梦里的，上面留着电话，不自动存，自己点才存', async () => {
     for (const q of ['着火了，楼道全是烟', '車翻咗落坑，門開唔到', '厨房烧起来了，火越来越大', '家里进水了，水淹到腰']) { const c = jm(q); expect(flat(c), q).not.toMatch(VERDICT); expect(phones(c).length, q).toBeGreaterThan(0); cleanup(); }
     books(); const c = jm('着火了，楼道全是烟'); expect(flat(c)).toContain('这是梦里的事吗？'); fireEvent.click(btn(c, '是梦里的'));
-    await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); const r = flat(c.querySelector('.dj-result')!); expect(r.indexOf('要是真的在发生，先打')).toBe(0); expect(phones(c)).toEqual(['110', '120', '119']);
+    await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); const r = flat(c.querySelector('.dj-result')!); expect(r.indexOf('要是真的在发生，先打')).toBe(0); expect(phones(c)).toEqual(['110', '120', '119', '12356']);
     expect(localStorage.getItem('huangli.dreams')).toBeNull(); fireEvent.click(btn(c, '记进「我的梦」')); expect(localStorage.getItem('huangli.dreams')).toContain('楼道'); expect(btn(c, '记进「我的梦」')).toBeUndefined();
   }, 100000);
-  it('没对上的平常梦：不摆电话，给几样让人点，点了就解', async () => { books(); const c = jm('梦见拧螺丝'); await waitFor(() => expect(flat(c)).toContain('换个写法再看'), { timeout: 60000 }); expect(phones(c)).toEqual([]); expect(flat(c)).toContain('点一个最像的，先看它'); fireEvent.click(c.querySelector('[aria-label="点一个最像的，先看它"] button')!); await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); }, 200000);
+  it('没对上的平常梦：电话只在底下一小行（盲测九甲：有字没认出来的带着号码），给几样让人点，点了就解', async () => { books(); const c = jm('梦见拧螺丝'); await waitFor(() => expect(flat(c)).toContain('换个写法再看'), { timeout: 60000 }); expect(phones(c)).toEqual(['110', '120', '12356']); expect(flat(c)).toContain('点一个最像的，先看它'); fireEvent.click(c.querySelector('[aria-label="点一个最像的，先看它"] button')!); await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); }, 200000);
   it('免费次数用完：说清为什么没有结果、电话给谁；上一课收起来', () => {
 const c = render(<TrialCtx.Provider value={{ spent: true, saved: { date: '2026-12-20', time: '10:00', q: '面试能不能过' }, tail: null, note: '', spend: () => {} } as never}><XiaoliurenTool /></TrialCtx.Provider>).container; expect(flat(c)).toMatch(VERDICT);
     fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '他锁了门 我出不去这个日子' } }); expect(phones(c).length).toBeGreaterThan(0); expect(c.querySelector('.dj-result:not([hidden])')?.textContent ?? '').not.toMatch(VERDICT);

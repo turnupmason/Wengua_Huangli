@@ -44,11 +44,11 @@ export function proHash(c?: string, print?: { kind: PrintKind; v: number }): str
   if (print) q.set('print', print.kind), q.set('v', String(print.v));
   return `#/pro?${q}`;
 }
-export function parseProQuery(query: string): { sample?: true; c: string | null; print: { kind: PrintKind; v: number } | null } {
+export function parseProQuery(query: string): { sample?: string; c: string | null; print: { kind: PrintKind; v: number } | null } {
   const q = new URLSearchParams(query);
   const kind = q.get('print');
   const v = Number(q.get('v'));
-  return { ...(q.get('sample') === '1' ? { sample: true as const } : {}), c: q.get('c'), print: (kind === 'client' || kind === 'master') && v > 0 ? { kind, v } : null };
+  return { ...(q.get('sample') ? { sample: q.get('sample')! } : {}), c: q.get('c'), print: (kind === 'client' || kind === 'master') && v > 0 ? { kind, v } : null };
 }
 export const okDate = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x)) && x >= '1901-01-01' && x <= MAX_DAY;
 /** 往下一层：新增一条历史，并在这条记录上记下上一层，浏览器「返回」即回上一层。 */
@@ -229,7 +229,8 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
     window.addEventListener('storage', on);
     return () => window.removeEventListener('storage', on);
   }, [route.c]);
-  const sample = useRemote(route.sample ? 'pro-sample' : null, () => import('../domain/sampleSheet')).data?.SAMPLE;
+  const samples = useRemote(route.sample ? 'pro-sample' : null, () => import('../domain/sampleSheet')).data;
+  const sample = samples && route.sample ? samples.SAMPLES[route.sample] ?? samples.SAMPLE : undefined; // ?sample=1 是早先的链接，给婚嫁那张
   const [sampleRed, setSampleRed] = useState(false);
   const update = (c: Commission) => {
     const ok = saveCommission(c);
@@ -321,7 +322,7 @@ export function ProView({ query, entitlement, onRetryEntitlement }: { query: str
   const found = bySoon(list.filter((c) => !find.trim() || find.trim().split(/\s+/).every((w) => [orderTitle(c), c.client, c.phone, c.id, c.zhuName, KE_TYPES[c.type].label].join(' ').includes(w))));
   const shown = allRows || find.trim() ? found : found.slice(0, 6);
   const has = list.length > 0;
-  const sampleLink = <button type="button" className="keep-line" onClick={() => down('#/pro?sample=1')}><span>{withGo('先看一张样单')}</span></button>;
+  const sampleLink = <button type="button" className="keep-line" onClick={() => down('#/pro?sample=marriage')}><span>{withGo('先看一张样单')}</span></button>;
   return (
     <div className="pro-page">
       <header className="alm-pagehead">

@@ -11,9 +11,9 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-export { cool } from './askKind';
-export { errand } from './frame';
-import { askFrame, eventFrame, loreFrame } from './frame';
+import { MOOD } from './askKind';
+export { cool, plainAsk } from './askKind';
+import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
 import { helpKind, isUnsure, ownFuneral } from './qiuzhu';
 import { askSearch, BENMING, WENCHANG, type Asked } from './searchAsk';
 import { commonSearch } from './searchCommon';
@@ -373,7 +373,7 @@ const NO_MATCH = ['分手', '复合', '纹身', '健身', '家长会',
  * 和这里同一件事的写 to（各书名目↔入口以 server/duizhao.ts 的 ALIASES 为准）；只是最接近的另写 near；这里没有单独一件的两样都不写，照实说，指到典籍。
  * 释义是通书用事名的通行解释（docs/catalog/EVENTS.md「老黄历用事名」）。
  */
-const OLD_TERMS: { w: string[]; say: string; to?: EventId[]; near?: true }[] = [
+export const OLD_TERMS: { w: string[]; say: string; to?: EventId[]; near?: true }[] = [
   // 今日宜忌栏里会印、选日子不单列的四件（almanacShared.ts HIDDEN_EVENTS）
   { w: ['教牛', '穿牛鼻'], say: '教小牛拉犁、给牛穿鼻绳' }, { w: ['教马驹'], say: '驯小马' }, { w: ['作羊栈'], say: '搭羊圈' },
   { w: ['嫁娶'], say: '男娶女嫁，办婚礼、迎亲', to: ['jiaqu'] },
@@ -769,6 +769,11 @@ function sure0(q0: string): boolean {
   named ??= new Set([...EVENT_LIST.map((e) => e.label), ...ALIAS.flatMap((a) => a.words)].map((w) => toJian(w).toLowerCase()));
   return named.has(q) || /^[\d年月日号./-]+$/.test(q) || SHORT.test(q) || (q.length < 7 && KIN_GONE.test(q)) || eventFrame(q, events()) || loreFrame(q, events()) || askFrame(q);
 }
+/** 认得出是哪件事、又没有旁人的：分数不低也照搜（「等孩子放寒假了再去旅游」）。 */
+export const errand = (q: string): boolean => errand0(q) || (lone(q) && covered(q, isEvent));
+const isEvent = (w: string): boolean => events().has(w);
+/** 整句认没认全（frame.ts whole），连同选日子认得的事名。 */
+export const whole = (q: string): boolean => !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && (sure(q) || wholeOf(q, isEvent));
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */

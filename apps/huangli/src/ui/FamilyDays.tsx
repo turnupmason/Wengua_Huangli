@@ -95,7 +95,7 @@ function AddForm({ today, done }: { today: string; done: (said: string, picked?:
   const save = () => {
     const n = cleanName(name);
     if (!n && (isLunar(kind) || kind === 'other')) return setErr(kind === 'other' ? '给这个日子起个名字。' : kind === 'god' ? '写一下拜哪位。' : '写一下是谁。');
-    if (sos) return setErr('这句不存。平常的日子，换个叫法就能记。'); // 电话还在上面（盲测七乙：以前照存在本机，备份里带得出去）
+    if (sos) return setErr('这句不存。是平常的日子，点上面那颗「照样写」。'); // 电话还在上面（盲测七乙：以前照存在本机，备份里带得出去）
     if (month) {
       if (!/^20\d{2}-\d{2}-\d{2}$/.test(date)) return setErr('选一下哪天。');
       if (often === '只这一回' && date < today) return setErr('这天已经过了。每年都要记的，上面选「每年」。');

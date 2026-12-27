@@ -6,7 +6,7 @@
 import { chunkLoading } from '../services/startup';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { chosenZone, cityName, cityZones, overseas } from '../domain/almanacShared';
-import { joinLabel, localRegion, priceRows, priceText, trialLine, trialNote } from '../domain/products';
+import { chargeHead, chargeNote, joinLabel, localRegion, priceRows, priceText, trialSay, trialTail } from '../domain/products';
 import { setZone } from '../services/api';
 import { hasNativeBridge } from '../services/platform';
 import { openAccount } from './AccountFrame';
@@ -116,8 +116,8 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
       {children}
       <div className="alm-lock-price">
         {priceRows(priceText(native ? null : localRegion())).map(([money, note]) => <p key={money}><b>{money}</b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <span key={x} className="alm-nw">{x}</span>)}</small>}</p>)}
-        <p>{tidy(joinLabel(title) === '开通会员' ? '按年或按月自动续费，随时可以取消。' /* 试过的、丧事的，不说「免费试」 */ : trialLine(native))}</p>
-        <details className="alm-more"><summary>{joinLabel(title) === '开通会员' ? '怎么扣款' : '怎么试用、怎么扣款'}</summary><small>{tidy(joinLabel(title) === '开通会员' ? '按美元扣款，扣款日以付款确认页为准。' : `${trialNote(native)}试用完按年或按月自动续费，随时可以取消。按美元扣款。`)}</small></details>
+        <p>{cutNw(trialSay(native)) /* 只在逗号后折，不留「不收钱。」单独一行 */}</p>
+        <details className="alm-more"><summary>{chargeHead()}</summary><small>{tidy(chargeNote(native))}</small></details>
       </div>
       {action && <button type="button" onClick={action.onClick}>{cutNw(action.label) /* 「免费试 7 天，定稿打印」大字号时只在逗号后折 */}</button>}
     </div>
@@ -125,7 +125,7 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
 }
 /** 页面里锁着的一块，处处一个样：一句话（锁的是什么、免费看得到什么）＋同一颗钮；价钱、怎么扣款点进去看。整张价钱卡只留给选日子的折叠、出日课的定稿。 */
 export function LockLine({ say, about }: { say: string; /** 哪件事：丧事不说「免费试」 */ about?: string }) {
-  return <p className="alm-why-note">{tidy(say)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>{joinLabel(about)}</button></p>;
+  return <p className="alm-why-note">{tidy(`${say}${trialTail(about, hasNativeBridge())}`)}<button type="button" className="pick-join" onClick={() => openAccount('join')}>{joinLabel(about)}</button></p>;
 }
 const zones = cityZones();
 export function ZoneSelect() {

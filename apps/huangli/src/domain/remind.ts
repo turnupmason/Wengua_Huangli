@@ -152,7 +152,7 @@ function oneEach(xs: Out[], rung: Map<string, string>, names: string[]): Out[] {
     if (!rest.length && !rung.has(k)) return a;
     const at = [...g.map((x) => x.at), ...(rung.has(k) ? [rung.get(k)!] : [])].sort()[0];
     // 要紧日子当天的那条不夹一句过年安排，腊月十九那条还会说
-    const more = rest.filter((x) => !x.say && x.title !== a.title && rest1(x.title, a.title, names) && !((a.rank === 0 || a.daily) && (x.hash === '#/guonian' || (x.rank === 2 && /还有 \d+ 天/.test(x.title)) /* 今天回娘家，后面不挂一句初五还有 3 天（N22f-9） */))), daily = rest.find((x) => x.say);
+    const more = rest.filter((x) => !x.say && x.title !== a.title && !x.title.endsWith('的提醒设好了') /* 只在单独响时说；接在「在一起十周年，今晚先想好。」后面没头没脑 */ && rest1(x.title, a.title, names) && !((a.rank === 0 || a.daily) && (x.hash === '#/guonian' || (x.rank === 2 && /还有 \d+ 天/.test(x.title)) /* 今天回娘家，后面不挂一句初五还有 3 天（N22f-9） */))), daily = rest.find((x) => x.say);
     const wait = [a, ...more.slice(0, 2)].flatMap((x) => x.wait ?? []), of = [a, ...more.slice(0, 2)].flatMap((x) => x.of ?? []);
     const body = `${a.body}${more.slice(0, 2).map((x) => (x.hash === '#/zhou' ? `下周：${rest1(x.body, a.title, names, /[^，。]+[，。]?/g).replace(/，$/, '。')}` /* 只剩「下周怎么安排。」像话断了（N38f-3） */ : x.tail ?? stop(x.title))).join('')}${more.length > 2 ? `另外还有 ${more.length - 2} 件。` : ''}`;
     // 接在「外公的忌日还有 3 天」后面的大事写明哪天，不像是叫他把忌日换一天
