@@ -79,12 +79,13 @@ describe('分享', () => {
 describe('开通页、设置', () => {
   it('p10-5、p13-6、p30-7：先说能先试；条款各句仍在', () => {
     const s = src('ui/AccountSheet.tsx');
-    const pitch = s.slice(s.indexOf('function Pitch()'), s.indexOf('function PitchMore'));
-    expect(pitch.indexOf('<TrialHead')).toBeLessThan(pitch.indexOf('acct-pitch-price'));
-    const more = s.slice(s.indexOf('function PitchMore'), s.indexOf('// ---------------------------------------------------------------- 登录'));
-    for (const x of ['trialNote(', 'APPROX_NOTE', 'PAY_NOTE', 'FREE_NOTE', '<Refund />']) expect(more).toContain(x);
+    const pitch = s.slice(s.indexOf('function Pitch('), s.indexOf('</Bar>', s.indexOf('function Pitch(')));
+    // 开通页重排（D-0047 第 245 条）：试几天、第几天起扣多少，写在一直看得见的那条里
+    expect(pitch).toMatch(/<Bar say=\{chargeSay\(planOf\(plan\)\.price, days\)\}>/);
+    expect(s).toMatch(/先免费试 \$\{days\} 天，第 \$\{days \+ 1\} 天起按/);
+    for (const x of ['trialNote(', 'APPROX_NOTE', 'PAY_NOTE', 'FREE_NOTE', '<Refund />']) expect(pitch).toContain(x);
     // 已登录：商店没确认这个账号能试用时不承诺试用
-    expect(s).toMatch(/tryDays = Math\.min\(trial\('huangli\.member\.yearly'\), trial\('huangli\.member\.monthly'\)\);[\s\S]*\{tryDays > 0 && <><TrialHead/); // 两种都确认能试用才说；算法挪到一处（第十一轮 r34-1）
+    expect(s).toMatch(/const trial = [^;]*offers\?\.\[id\]\?\.trialDays \?\? 0;/); expect(s).toMatch(/const tryDays = trial\(chosen\)/); expect(s).toMatch(/chargeSay\(price\(chosen\), tryDays\)/);
   });
   it('p32-7：强制深、浅色时改样式条件，跟随系统时原样改回', () => {
     const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
