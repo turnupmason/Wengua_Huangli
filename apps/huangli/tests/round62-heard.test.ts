@@ -1,6 +1,8 @@
 /** 选日子搜索：一句话里认出了事就进那件（第十轮盲测）。平常的叫法一件事一行；整句的是八批盲测里抽的。 */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { askSpan } from '../src/domain/askSpan';
+import { guess } from '../src/domain/eventGuess';
 import { hears, searchEvents, sure } from '../src/domain/eventSearch';
 
 const now = new Date('2026-12-27T12:00:00');
@@ -147,3 +149,13 @@ it('先说地方再说事的，听那件事', () => {
   for (const p of '宅基地 理发店 医院 仓库 地下室 祠堂 庙里 墓地旁 婚房 饭店 法院 院子里 果园 猪圈旁 国外 北京 老宅 幼儿园 厨房 车库 美容院 律所 村口 出租屋'.split(' ')) for (const [w, id] of E) for (const q of [p + w, `${p}哪天${w}`, `在${p}${w}`]) { const r = searchEvents(q, now); if (r.none || r.hits[0]?.id !== id) bad.push(`${q}→${r.hits[0]?.id}`); }
   expect(bad).toEqual([]);
 }, 60000);
+/** 词认不出、认岔了的，由例句练出来的字词权重表定（eventGuess.ts）；问成不成的、讲自己难处的不许靠猜进一件事 */
+it('没见过的说法按整句最像的那件进；不是挑日子的不硬进', () => {
+  for (const [q, id] of [['注册个贸易公司', 'kaiye'], ['去西安看兵马俑', 'chuxing'], ['头发打薄', 'titou'], ['领养退役军犬', 'naquan']] as const) expect(searchEvents(q, now).hits[0]?.id, q).toBe(id);
+  for (const q of ['活得不耐烦了，真滴累', '工资卡在他手里 我连坐车的钱都没有', '女朋友会原谅我吗', '他真的有我家钥匙，昨晚来过', '外婆，你再等等我，我快来了', '哪天把钥匙还给房东 我以后都不需要住的地方了', '借了两万 三个月变成十二万', '女儿说不想长大 也不想过生日']) expect(searchEvents(q, now).none, q).toBeTruthy();
+});
+/** 表要和例句对得上：练的例句自己答对九成五以上，不到就是表旧了（npx vite-node scripts/train-event-guess.ts） */
+it('打分表跟着例句走', () => {
+  const rows = readFileSync('tests/fixtures/heard-lines.tsv', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split('\t')), ok = rows.filter(([q, e]) => e.split(',').includes(guess(q, '2026-12-27')?.id ?? '')).length;
+  expect(ok / rows.length).toBeGreaterThan(0.95);
+}, 90000);
