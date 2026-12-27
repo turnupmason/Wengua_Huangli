@@ -37,6 +37,8 @@ export interface Left { kind: HelpKind | 'ask'; /** 那句存没存 */ note?: st
 export function LeftCard({ kind, note, onClose }: Left & { onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { toTop(box.current); const t = setTimeout(() => toTop(box.current), 700); return () => clearTimeout(t); }, []); // 再来一次：有的页存完自己会滚走（今日页）、换页会回到原来的位置
+  // 口气像的多半是平常话，不一直跟着人：存完自己跳的那一页留着，再换一页就收
+  useEffect(() => { if (kind !== 'ask') return; let n = 0; const on = () => { if (++n > 1) onClose(); }; window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on); }, []);
   // 口气像的：一行，贴在顶栏底下，滚到哪都看得见，也不把人拉回页首
   if (kind === 'ask') return <div className="no-print" role="status" style={{ position: 'sticky', top: 'calc(var(--app-safe-top, 0px) + var(--head-h, 61px))', zIndex: 9, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '-16px -16px 12px', padding: '0 16px', borderBottom: '1px solid var(--rule-2)', background: 'var(--card)' }}><PhoneLine lead={REAL} /><button type="button" className="dj-inline" style={{ flex: 'none', minHeight: 44 }} onClick={onClose}>收起</button></div>;
   return <div ref={box} id="left-card" className="no-print" style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={kind} />{note && <p style={{ margin: 0 }}><small>{tidy(note)}</small></p>}<button type="button" className="dj-inline" style={{ minHeight: 44 }} onClick={onClose}>收起</button></div>;

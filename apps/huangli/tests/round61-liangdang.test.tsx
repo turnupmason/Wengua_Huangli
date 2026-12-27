@@ -1,6 +1,6 @@
 /** 求助两档（D-0047 第 267 条起）：词义明确的直接出卡、出对那张；口气像的照答，号码在最上头；卡不自己消失。 */
 process.env.TZ = 'Asia/Shanghai';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { useState } from 'react';
@@ -130,6 +130,12 @@ describe('卡不许自己消失', () => {
   it('一行的那种：号码、「收起」都在，不占一整张；整张的写明那句没存', () => {
     const c = render(<LeftCard kind="ask" onClose={() => {}} />).container; expect(tels(c).length).toBeGreaterThan(1); expect(c.querySelector('[role="alert"]')).toBeNull(); expect(flat(c)).toContain('要是真的在发生'); cleanup();
     expect(flat(render(<LeftCard kind="life" note="这句不存。" onClose={() => {}} />).container)).toContain('这句不存。');
+  });
+  it('一行的那种不一直跟着：存完跳的那页还在，再换一页就收；整张的不收', () => {
+    const go = () => act(() => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    const line = vi.fn(), card = vi.fn();
+    render(<><LeftCard kind="ask" onClose={line} /><LeftCard kind="life" onClose={card} /></>);
+    go(); expect(line).not.toHaveBeenCalled(); go(); expect(line).toHaveBeenCalledOnce(); expect(card).not.toHaveBeenCalled();
   });
   it('顶上那张：号码在，自己点「收起」才走', () => {
     const close = vi.fn(), c = render(<LeftCard kind="harm" onClose={close} />).container; expect(tels(c)[0]).toBe('110'); expect(close).not.toHaveBeenCalled(); press(c, '收起'); expect(close).toHaveBeenCalledOnce();
