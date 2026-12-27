@@ -626,6 +626,12 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   html[data-fs='3'] .app .alm-calhead .alm-today-btn { flex-basis: auto; margin-left: 6px; } /* 这一排外扩 6px，掉到下一行的「今天」要让回来，和下面「看候选」同一条左边线（009-2） */
   html[data-fs='3'] .app .pick-layout-m { display: none; }
   html[data-fs='3'] .app .alm-calhead { row-gap: 8px; }
+  /* 超大字：一排能放下的不各占一行——「今天」回到年月那排（没选事时和「换成列表」凑一排，照旧）；「看这天」「就定这天」并排；两行字的折叠条上下留白 */
+  html[data-fs='3'] .app .alm-calhead:not(:has(.pick-layout)) .alm-ym select, html[data-fs='3'] .app .alm-calhead:not(:has(.pick-layout)) .alm-ymsel::after { font-size: var(--fs-md); }
+  html[data-fs='3'] .app .alm-calhead:not(:has(.pick-layout)) .alm-today-btn { padding: 0 10px; }
+  html[data-fs='3'] .app .pick-now-row > .pick-day-details:is(:has(+ .is-fix), .is-fix) { flex-basis: 40%; padding-inline: 4px; }
+  html[data-fs='3'] .app .pick-now-row > .is-fix { min-width: fit-content; } /* 「换成…」长的，自己掉到下一行 */
+  html[data-fs='3'] .app .leaf-foot-more > summary { padding-block: 8px; }
   html[data-fs='2'] .app .alm-grid:not(.as-list) > .alm-cell > .seal.is-nohr { font-size: 14px; }
   html[data-fs='3'] .app .alm-grid:not(.as-list) > .alm-cell > .seal.is-nohr { font-size: 13px; letter-spacing: 0; padding-inline: 0; } /* 超大字三个字顶出格（r29-新8） */
   /* r03-6、r29-8：「休」「班」跟着放大；章去掉框，不顶到格子边 */
@@ -655,7 +661,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-list li button { grid-template-columns: auto minmax(0, 1fr); }
   html[data-fs] .app .alm-list li .seals { grid-row: 1; grid-column: 2; grid-auto-flow: column; justify-content: start; align-items: center; }
   .app .alm-list li .t { grid-column: 1 / span 2; } /* 写 span 2 不写 -1：超大字时只有一栏是明写的，等级章在自己撑出来的第二栏，-1 只到第一栏，章有两颗时说明只剩四个字宽 */
+  html:not([data-fs='3']) .app .alm-list li .is-up .d { grid-row: 1 / span 2; }
+  html:not([data-fs='3']) .app .alm-list li .is-up .t { grid-column: 2; }
 }
+@media (max-width: 370px) { html[data-fs='3'] .app .alm-list li:has(.is-best) .d { grid-auto-flow: row; gap: 0; } } /* 320 超大：「★ 本月最好」压在「周三」上，星期放到日子底下 */
 @media (min-width: 681px) { .app .alm-teaser .pick-next { display: inline-block; margin-right: 10px; } } /* p34-N4：两颗按钮并排 */
 @media (min-width: 1000px) {
   /* r37-11、p34-N4：结论框用满整行，「加到日历」跟在结论后面，月历往上提 */
