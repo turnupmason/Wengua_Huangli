@@ -26,6 +26,6 @@ export function askWho(q: string, today: string): Who {
   else for (const h of hits) { const pre = q.slice(from, h.at).replace(/[，。]+$/, '').replace(/(?:19|20)?\d\d年的?$/, ''); if (GIRL.test(pre)) bride ??= h.z; else if (BOY.test(pre)) groom ??= h.z; else if (/我$/.test(pre)) { if (/她属|女方|老婆|女朋友|女友|新娘/.test(q)) groom ??= h.z; else if (/他属|男方|老公|男朋友|男友|新郎/.test(q)) bride ??= h.z; } from = h.end; }
   // 办婚事的，说得出一边、另一边也说了属相：剩下那个就是
   if (hits.length === 2 && zs.length === 2 && !groom !== !bride) { const left = zs.find((z) => z !== (groom ?? bride))!; if (groom) bride = left; else groom = left; }
-  const rest = hits.reduceRight((s, h) => `${s.slice(0, h.at)}，${s.slice(h.end)}`, q).replace(/(^|，)(?:我们?|他|她|男方|女方|新郎|新娘|老公|老婆|也|都|是|，)*(?=，|$)/g, '$1').replace(/，{2,}/g, '，').replace(/^，|，$/g, ''), names = zs.map((z) => SX[ZHI.indexOf(z)]).join('、').replace(/、(?=[^、]$)/, '和');
+  const rest = hits.reduceRight((s, h) => `${s.slice(0, h.at)}，${s.slice(h.end)}`, q).replace(/(^|，)(?:我们?|他|她|男方|女方|老公|老婆|也|都|是|，)*(?=，|$)/g, '$1').replace(/，{2,}/g, '，').replace(/^，|，$/g, ''), names = zs.map((z) => SX[ZHI.indexOf(z)]).join('、').replace(/、(?=[^、]$)/, '和');
   return { rest, off: { ok: (d) => !bad.has(dayGz(d)[1]), say: `属${names}`, list: `冲${names}的日子不推` }, ...(groom ? { groom } : {}), ...(bride ? { bride } : {}) };
 }

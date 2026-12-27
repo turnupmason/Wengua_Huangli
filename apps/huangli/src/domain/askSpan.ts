@@ -14,7 +14,7 @@ const LD = `(?:初${C}|廿[一二三四五六七八九]?|三十|[一二]?十[一
 const MON = `(?:(?:这个?|本|下下个?|下个?)月|闰?(?:\\d{1,2}|正|冬|腊|元|${C}{1,2})月)(?!子|嫂|饼|老|供|经)`;
 const YEAR = '(?:今年|明年|来年|后年|20\\d\\d(?:年|(?!\\d|年)))的?';
 const STEP = `(?:(?:之|以)?[前后]的?(?:${NUM})(?:个?(?:天|${WK})|个月))`;
-const TAIL = `(?:${STEP}|前后(?!${C}|\\d|两)|左右|附近|，?那几天|，?那(?:一|个)?(?:天|日|${WK})|后面那?(?:一|个)?${WK}|当[天日]|过完|过了|(?:之|以)?前(?!面|台|后|女|男|夫|妻|任|公司|房东|老板|同事)|(?:之|以|过)?后(?!面|备|院|厨|门|妈|爸)|期间|这段时间|开始|起(?!来)|往后|里头|里面?|(?:考|结束)完)*`;
+const TAIL = `(?:${STEP}|前后(?!${C}|\\d|两)|左右|附近|，?那几天|，?那(?:一|个)?(?:天|日|${WK}末?)|后面那?(?:一|个)?${WK}|当[天日]|过完|过了|(?:之|以)?前(?!面|台|后|女|男|夫|妻|任|公司|房东|老板|同事)|(?:之|以|过)?后(?!面|备|院|厨|门|妈|爸)|期间|这段时间|开始|起(?!来)|往后|里头|里面?|(?:考|结束)完)*`;
 const re = (x: string) => new RegExp(x, 'y'), src = (xs: readonly (readonly [RegExp, ...unknown[]])[]) => xs.map(([r]) => r.source).join('|');
 /** 只有历法书上才有准日子的几段，和每年不在同一天的西历节 */
 const SPECIAL = '三伏天?|伏天|入伏|[头初中末]伏|出伏|梅雨(?:天|季节?)?|黄梅天?|入梅|出梅|数九|[一二三四五六七八九]九(?:天|寒天)|三九四九|感恩节|母亲节|父亲节|黑五|黑色星期五|复活节|万圣节|教师节|植树节|光棍节|护士节|春假|闰月';
@@ -41,7 +41,7 @@ const KINDS: [Kind, RegExp][] = [
 ];
 interface Piece { k: Kind; i: number; j: number; t: string }
 /** 认得、但不是在说日子的 */
-const NOT = /天后[宫庙]|妈祖|一?周[年岁]|满月|月子|年会|年货|年夜饭|头一?[回次遍]|第[一二三]次|日子|520(?=这[种样]|那[种样]|之类|什么的)|(?:19|20)\d\d年?(?:的?(?:出?生|属))|生日/y;
+const NOT = /三伏贴|天后[宫庙]|妈祖|一?周[年岁]|满月|月子|年会|年货|年夜饭|头一?[回次遍]|第[一二三]次|日子|520(?=这[种样]|那[种样]|之类|什么的)|(?:19|20)\d\d年?(?:的?(?:出?生|属))|生日/y;
 export function scan(s: string): Piece[] {
   const out: Piece[] = [];
   for (let i = 0; i < s.length;) {
@@ -84,7 +84,7 @@ const yearOf = (t: string, y0: number) => (/(20\d\d)/.test(t) ? Number(/20\d\d/.
 const onward = (q: string, today: string): string => q.replace(new RegExp(`(?:这个?|本)(?=${WK}([${WD}]))`, 'g'), (x, c: string) => (wkn(c) < wd(today) ? '' : x));
 const spanNow = (t: string, today: string): Span | null => { const s = spanIn(t, today), late = s && s.from > addDays(today, 200) && (/(?:之|以)后|过[完了]/.test(t) || /[^前年]后$/.test(s.say)) && !/明年|来年|20\d\d/.test(t) ? spanIn(t, addDays(today, -30)) : null; return late && late.from <= today && late.to >= today ? { ...late, from: today } : s; };
 function winOf(t0: string, today: string, year = ''): Win | null {
-  const y0 = Number(today.slice(0, 4)), t1 = t0.replace(/，/g, '').replace(/后面那?(?=.{1,3}$)/, '后那').replace(/(?:期间|里头|里面?|这段时间)+$/, ''), wkOf = new RegExp(`那(?:一|个)?${WK}$`).test(t1), begin = /(?:开始|起|往后)$/.test(t1), t = t1.replace(/(?:开始|起|往后)$/, '').replace(new RegExp(`(?:那(?:一|个)?(?:天|日|${WK})|当[天日])$`), '').replace(/过后/, '后').replace(/过完前$/, '过完');
+  const y0 = Number(today.slice(0, 4)), t1 = t0.replace(/，/g, '').replace(/后面那?(?=.{1,3}$)/, '后那').replace(/(?:期间|里头|里面?|这段时间)+$/, ''), wkOf = new RegExp(`那(?:一|个)?${WK}末?$`).test(t1), oneDay = /^(?:今年|明年|20\d\d年?)?(?:元旦|春节|过年|五一|劳动节|国庆节?|十一)(?:那(?:一|个)?[天日]|当[天日])$/.test(t1), begin = /(?:开始|起|往后)$/.test(t1), t = t1.replace(/(?:开始|起|往后)$/, '').replace(new RegExp(`(?:那(?:一|个)?(?:天|日|${WK}末?)|当[天日])$`), '').replace(/过后/, '后').replace(/过完前$/, '过完');
   const sp = new RegExp(`^(?:${SPECIAL})`).exec(t);
   // 「下个月初八」「下下个月廿三」：那个月里头农历是这一天的
   const lm = new RegExp(`^((?:这个?|本|下下个?|下个?)月)的?(${LD})$`).exec(t), lw = lm && /^[初廿]/.test(lm[2]) ? spanIn(lm[1], today) : null;
@@ -106,6 +106,8 @@ function winOf(t0: string, today: string, year = ''): Win | null {
   }
   if (w && /[之以]内$/.test(t0)) w = { from: today, to: w.to }; // 「三月以内」：从今天到三月底
   if (w && /清明(?:假期|小长假|长假|放假)/.test(t0)) w = { from: addDays(w.from, -1), to: addDays(w.to, 1) };
+  if (w && oneDay) w = { from: w.from, to: w.from }; // 「元旦那天」是头一天，不是三天假
+  if (w && wkOf && /末$/.test(t1) && !w.open) return ((a) => (addDays(a, 1) < today ? null : { from: a < today ? today : a, to: addDays(a, 1) }))(addDays(w.from, 5 - wd(w.from)));
   if (w && wkOf) w = w.open ? { from: w.from, to: addDays(w.from, 6) } : { from: addDays(w.from, -wd(w.from)), to: addDays(w.from, 6 - wd(w.from)) };
   if (!w || w.to < today) return null;
   return w.from < today ? { ...w, from: today } : w;
@@ -149,7 +151,7 @@ function read1(q1: string, today: string): Read {
   const after = solid.length ? solid[solid.length - 1] : undefined, tailed = after && /^[^，]{0,6}，?(?:之前|以前|前(?![面台后女男夫妻任天]))(?!的)/.exec(s.slice(after.j)); // 「3月2号手术，之前想去拜拜」「5月22婚礼前染发」
   const wide = /前后，?(两三|三四|[几两一二三四五])天/.exec(s), eve = !!after && after.k === 'D' && /(?:婚期|婚礼|喜事|正日子|预产期|手术|考试|开业|开庭)(?:日子|那天)?(?:是|在|定在|定了|就是|，)*$/.test(s.slice(0, after.i)) && /什么时候|哪[天日几]|几号|几时/.test(s.slice(0, after.i)); // 「婚床什么时候铺，婚期是5月22」
   const inMon = /^(?:这个?|本|下下个?|下个?)月的?[初廿]|月[之以]内$|^清明.*(?:假|放假)/;
-  if (single && !inMon.test(ps[0].t) && !tailed && !eve && !wide && !new RegExp(SPECIAL).test(s) && !new RegExp(`那(?:一|个)?${WK}`).test(s) && !(has('W') && /每|逢/.test(ps[0].t))) return simple();
+  if (single && !inMon.test(ps[0].t) && !tailed && !eve && !wide && !new RegExp(SPECIAL).test(s) && !new RegExp(`那(?:一|个)?${WK}`).test(s) && !/(?:元旦|春节|过年|五一|劳动节|国庆节?)(?:那(?:一|个)?[天日](?!假)|当[天日])/.test(s) && !(has('W') && /每|逢/.test(ps[0].t))) return simple();
 
   if (ps.length > 1 && ps.every((p) => p.k === 'D') && !tailed && !eve && !wide && (fewDays(s, today)?.days?.length ?? 0) >= ps.length) return simple(); // 「下周四面试还是下周五面试」
   // 月份和后面单说的几号、初几并成一截
