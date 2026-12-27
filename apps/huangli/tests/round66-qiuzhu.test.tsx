@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { nearDream, surely, tense, uneasy, wakeKind } from '../src/domain/askKind';
+import { nearDream, softDream, surely, tense, uneasy, wakeKind } from '../src/domain/askKind';
 import { keepShown } from '../src/domain/held';
 import { crisisText, dreamAtOnce, folk, dreamRisk, helpInBook, helpInDream, helpKind, type HelpKind } from '../src/domain/qiuzhu';
 import { fieldHelp, loadScore, tone } from '../src/domain/fieldHelp';
@@ -77,6 +77,10 @@ it('解梦里的情节照解：追杀、大水、黑影跟着的号码在上；�
   for (const q of ['发大水淹到二楼 我站屋顶上', '被不认识的人追杀躲在衣柜里', '我变成一棵树 有人在我身上刻字', '门牙松了，用手一晃就下来了，没流血', '后面有个黑影一直跟着我', '男朋友在梦里跟我分手，我气得早上不想理他', '高中同学聚会，座位上都贴着名字就是没有我的', '大伯都走了两年了，昨晚梦见他坐在我车后座']) expect(card('jm', q), q).toBeNull();
   for (const q of ['发大水淹到二楼 我站屋顶上', '被不认识的人追杀躲在衣柜里', '后面有个黑影一直跟着我']) expect(nearDream(q), q).toBe(true);
   for (const [q, k] of [['有个黑影一直跟着我 我在回家路上', 'harm'], ['发大水了 我们在屋顶上', 'trap'], ['牙被打掉了 一直流血', 'harm']] as [string, HelpKind][]) expect(card('jm', q), q).toBe(k);
+});
+it('平常梦接着说一句、说不清的：号码不摆成一排；接的那句像真事的照旧', () => {
+  for (const q of ['梦见马上要考试了，结果大家都走了', '梦见乱七八糟说不清']) { expect(softDream(q), q).toBe(true); expect(uneasy(q) && nearDream(q), q).toBe(false); }
+  for (const q of ['梦见考试，结果他拿刀追我', '梦见爷爷，然后我也想跟他去', '梦见大家都走了，就剩我一个人撑不下去']) expect(softDream(q), q).toBe(false);
 });
 it('小格子：走丢没找到的留号码；客气话、外号、猫狗走的那天当平常', async () => {
   await loadScore();

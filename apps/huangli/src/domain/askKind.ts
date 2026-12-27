@@ -198,7 +198,7 @@ export const awakeHalf = (text: string): boolean => halves(mandarin(text)).life.
 /** 写明了是梦、或几个字的一个情节，没有像真事的样子：底下不摆号码。梦见受伤、出事的照摆（盲测十乙：什么时候多一行号码看不出规律）。 */
 export const calmDream = (text: string): boolean => !helpKind(text) && !isUnsure(text) && !injured(text.replace(/做?[梦夢][见見到里]?了?/g, '')) && !happened(text) && !/怎么办|咋办/.test(text) && !awakeHalf(text) && !halfAwake(text) && text.split(/[\s，。,.!！?？、；;]+/).every((x) => helpScore(x) < 1) && helpScore(text) < 1;
 /** 梦里有没认全的字，但没有伤病、失踪、动手这类字眼：号码不压在解的上头，跟在底下（盲测十一乙：「丧尸围城」「新郎不见了」）。 */
-export const softDream = (text: string): boolean => { const t = toJian(text).trim().replace(/被[^，。]{0,3}(?:蜜蜂|马蜂|蚊子|虫子?)(?:蛰|叮|咬)了?|一直(?:在)?往下(?:掉|坠|落)/g, '虫子'); return !/[\s，。,.!！?？、；;]/.test(t) /* 只说了一样的：有后半句的照旧 */ && calmDream(t) && !uneasy(t) && helpScore(t) < -0.3 && heavy(t) < -0.3 && !RISK.test(t.replace(IDIOM, '　')); };
+export const softDream = (text: string): boolean => { const t = toJian(text).trim().replace(/被[^，。]{0,3}(?:蜜蜂|马蜂|蚊子|虫子?)(?:蛰|叮|咬)了?|一直(?:在)?往下(?:掉|坠|落)/g, '虫子').replace(/(?:大家|别人|同学们?|其他人|所有人|全班|[^，。]人)[都全]+(?:走|散|跑)(?:光|完)?了/g, '散场').replace(/[，,\s]+(?:结果|然后|后来|最后|可是|但是?|却)/g, '') /* 「结果、然后」接着说同一个梦，算一样 */; return !/[\s，。,.!！?？、；;]/.test(t) /* 只说了一样的：有后半句的照旧 */ && calmDream(t) && !uneasy(t) && helpScore(t) < -0.3 && heavy(t) < -0.3 && !RISK.test(t.replace(IDIOM, '　')); };
 /** 梦前面带的一句小毛病（「昨晚发烧了，梦见一只大乌龟」）：是近况，只解梦的那半。 */
 const MILD = (x: string): boolean => /^[^，]{0,6}(?:发烧|感冒|咳嗽|拉肚子|头[疼痛晕]|牙[疼痛]|胃[疼痛]|肚子[疼痛]|摔了一?[跤跟]|扭了|没睡好|失眠|打了?(?:疫苗|针)|喝[多醉]|喝了?[^，]{0,2}酒|熬夜|落枕|过敏)[^，]{0,3}$/.test(x) && !/现在|还在|一直|不退|不醒|[三四]十|\d/.test(x);
 /** 梦里吃自己的席。 */

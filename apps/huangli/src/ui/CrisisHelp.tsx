@@ -64,7 +64,8 @@ export function PhoneLine({ lead = '急事', only = /^(?!火警)/ }: { lead?: st
     <p className="no-print" role="group" aria-label="急事打的电话" style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '0.7em', margin: 0, font: '400 var(--fs-sm)/1.4 var(--sn)', color: 'var(--mo-2)' }}>
       {typeof lead !== 'string' && <span>{lead}</span>}
       {(typeof lead === 'string' || !here()) && <span>{tidy(here() && typeof lead === 'string' ? lead : '有危险先打当地的报警、急救电话')}</span>}
-      {t.map((x) => <a key={x.tel} href={`tel:${x.tel.replace(/-/g, '')}`} className="alm-nw" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--mo)', textUnderlineOffset: 4 }}>{`${x.label.replace(/(?:援助|危机|通)?(?:热线|专线)$/, '')} ${x.tel}`}</a>)}
+      {/* 两颗两颗一起折：一行四颗，放不下就两两排齐，不剩一颗单独在底下 */}
+      <span style={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.7em' }}>{[t.slice(0, 2), t.slice(2)].map((two, i) => <span key={i} style={{ display: 'flex', columnGap: '0.7em' }}>{two.map((x) => <a key={x.tel} href={`tel:${x.tel.replace(/-/g, '')}`} className="alm-nw" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--mo)', textUnderlineOffset: 4 }}>{`${x.label.replace(/(?:援助|危机|通)?(?:热线|专线)$/, '')} ${x.tel}`}</a>)}</span>)}</span>
     </p>
   );
 }
