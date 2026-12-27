@@ -147,6 +147,12 @@ describe('合婚', () => {
     const b = hunPick({ days: [d('2027-01-01', bad), d('2027-01-02', bad)], flat: [] });
     expect(b.same).toBe(bad);
   });
+  it('只有天亮前能用的日子排在最后；够四天就不列', () => {
+    const d = (date: string, back = '', heed = ''): HunNear => ({ date, tier: '次吉', heed, ...(back ? { hour: '相刑', back } : {}) });
+    const dark = d('2027-01-23', '5–7 点'), four = [d('2027-02-01'), d('2027-02-02', '9–11 点'), d('2027-02-03', '', '这个月对新娘不利'), d('2027-02-04')];
+    expect(hunPick({ days: [dark, ...four], flat: [] }).shown).toEqual(four);
+    expect(hunPick({ days: [dark, ...four.slice(1)], flat: [] }).shown.at(-1)).toBe(dark);
+  });
   it('p24-N2 时辰都和新人相害，认得出来', () => {
     expect(hunHour('＃9–11 点的好时辰都和新人相刑，实在要用就挑它')).toBe('相刑');
     expect(hunHour('这天好时辰只有两个')).toBeUndefined();

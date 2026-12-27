@@ -140,7 +140,7 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
     if (now && !t.top && least?.date.startsWith(o.month) && !first2) rows.splice(0, rows.length, { day: least, tags: [least.tier === '平' && !(least as TeaserDay).hour ? '这个月能走的，不好不坏，照常走' : '这个月非走不可的，这天比别的好些'], ...(o.todayFlat && least.date > o.today ? { note: '今天是平，只是好钟点过了；定了今天走的照常走' } : {}) }, ...rows.filter((r) => r.day.date !== least.date));
   }
   // 翻到后面的月份，那个月没有好日子的：先列当月能走的，别的月份排后面（r35-C：问 1 月，头一行给 2 月）
-  const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month) && free(d)).sort((a, b) => Number(dark(a)) - Number(dark(b)) /* 只有天亮前能走的排后面 */ || Number(!!o.avoid?.(a.date)) - Number(!!o.avoid?.(b.date)) /* 逢杨公忌的排后面 */ || byDay(a, b)) : [];
+  const flat = o.must && !o.home && !now && !t.top ? (t.days ?? []).filter((d) => d.tier === '平' && d.date.startsWith(o.month) && free(d)).sort((a, b) => /* 只有天亮前能走的不往后挪，卡上写明钟点：和站在当天看、下一趟同一天（D-0047 第 197、228 条） */ Number(!!o.avoid?.(a.date)) - Number(!!o.avoid?.(b.date)) /* 逢杨公忌的排后面 */ || byDay(a, b)) : [];
   if (flat.length) rows.splice(0, rows.length, { day: flat[0], tags: [`${mw}能走的，不好不坏`], ...(flat.slice(1).some((d) => !dark(d)) ? { note: `${flat.slice(1).filter((d) => !dark(d)).slice(0, 2).map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}也能走` } : {}) }, ...rows.filter((r) => !flat.includes(r.day) && r.day.date !== flat[0].date).map((r) => (r.pre ? { ...r, pre: undefined } : r)));
   // 头一行是「平」的，当月往后还有哪几天能走，也说一声（32i-3、32k-5）
   if (now && o.must && !o.home && rows[0]?.day.tier === '平' && !rows[0].note) { const more = (t.days ?? []).filter((d) => d.tier === '平' && d.date > rows[0].day.date && free(d) && !dark(d) && !o.avoid?.(d.date) && !rows.some((r) => r.day.date === d.date)).sort(byDay).slice(0, 2); if (more.length) rows[0] = { ...rows[0], note: `${more.map((d) => `${Number(d.date.slice(5, 7))}月${Number(d.date.slice(8))}日`).join('、')}也能走` }; }
@@ -214,7 +214,7 @@ function nearUp(t: Teaser, o: Pick<CardOpts, 'month' | 'today' | 'office'>): Nea
   return good(lead) && good(near) && near!.date < lead!.date && (o.month === o.today.slice(0, 7) || !t.near /* 那个月没有的，往后最近的那天 */ || near!.date.startsWith(o.month)) && (!o.office || (o.office(near!.date) && o.office(lead!.date))) ? { d: near!.date, t: near!.tier, best: { d: lead!.date, t: lead!.tier } } : undefined;
 }
 /** 白天的好钟点都和新人不太合的：退到几点直接说（r12j-2：「要退一步挑」没说挑哪段）。上面那张卡、下面那天的头一句同一句（N04f-3）。 */
-export const nhSay = (at?: string): string => (at ? `钟点挑 ${at}（跟新人不算最合）` : '白天的钟点都和新人不太合，要退一步挑');
+export const nhSay = (at?: string): string => (at ? `钟点挑${/–[1-7] 点/.test(at) ? '天亮前' : ''} ${at}（跟新人不算最合）` : '白天的钟点都和新人不太合，要退一步挑');
 /** 那天要留意的几句，接在「这是哪一天」后面。哪句说、谁先谁后只在这里定：只有几点能用只说一遍，领证不提接亲（29 批 N02g-3 等）；「三娘煞」「披麻」只在「为什么」里（14g-D）。x 是页面查好的那天的情况。 */
 export function warnSay(d: TeaserDay, x: { ev: string; cert?: boolean; /** 选中那天另查到的「只有几点能用」（L06f-4），那行自己带了钟点的不用 */ only?: string; eve?: boolean; avoid?: string; work?: boolean; bed?: string; pals?: string; hit?: string; sj?: string; /** 看病：填了生日等级变好的，说为什么（10-B） */ up?: string }): string[] {
   const late = !x.cert && d.late ? bjLocal(d.late, d.date).replace(/\S时（(\d+–\d+ 点)，[^）]*）/g, '$1') : '';

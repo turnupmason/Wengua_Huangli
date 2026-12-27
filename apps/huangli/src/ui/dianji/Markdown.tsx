@@ -669,7 +669,8 @@ export function readPct(line: number, next: number, length: number, y0: number, 
   return Math.round(100 * at / Math.max(length, at, 1));
 }
 
-function Toc({ heads, jump, root, shown, path, length, back, from }: {
+function Toc({ heads, jump, root, shown, path, length, back, from, rest }: {
+  /** 还有没展开的：到了页底写这一句，点了接着展开 */ rest: { say: string; go: () => void } | null;
   heads: Head[]; jump: (i: number) => void; root: RefObject<HTMLDivElement | null>;
   shown: number; path: string; length: number; back?: string; /** 从今日、选日子、推算跳进来的：回去的那一页 */ from?: { href: string; label: string } | null;
 }) {
@@ -677,8 +678,8 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
   const [filter, setFilter] = useState('');
   const [cur, setCur] = useState<Head>();
   const [part, setPercent] = useState(0);
-  const [end, setEnd] = useState<Head | boolean>(false); // 正文末尾露出来了：写 100%，节名写最后那一节。记下来「接着读」的仍是真读到的那一行
-  const percent = end ? 100 : part, now = typeof end === 'object' ? end : cur;
+  const [end, setEnd] = useState<Head | boolean>(false); // 正文末尾露出来了：都展开了才写 100%、节名写最后那一节；还有收着的写还剩几节，不说读完了。记下来「接着读」的仍是真读到的那一行
+  const percent = end && !rest ? 100 : part, now = typeof end === 'object' && !rest ? end : cur;
   const btn = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
@@ -696,7 +697,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
       // 浏览器返回会先恢复上一页滚动位置，旧篇章此时还没卸载。
       if (location.hash !== hash || !doc.isConnected) return;
       // 以阅读条的下边为准：跟着眼前最上面那一段走（原来取屏高三分之一，节名比眼前超前两三行）
-      const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 8);
+      const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 14); // 跳过去的标题停在阅读条下 13px，算到了
       const box = doc.getBoundingClientRect();
       if (!activeTable && box.top > edge) { // 回到篇头以上了：阅读条写回「开头 0%」，不留着刚才读到的那一节。接着读的位置照旧记着
         if (last) { last = 0; setCur(undefined); setPercent(0); setEnd(false); }
@@ -819,7 +820,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
         {!back && from && <a href={from.href} aria-label={`回${from.label}`} onClick={(e) => { e.preventDefault(); history.back(); }}>‹ {from.label}</a>}
         {heads.length > 1 && <button ref={btn} type="button" className="dj-menu" aria-expanded={open} onClick={() => setOpen(!open)}>目录</button>}
         <span title={now && headShow(now.text)}>{now ? squeeze(barName(now.text)) : '开头'}</span>
-        <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>
+        {end && rest ? <button type="button" className="dj-rest" onClick={rest.go}>{tidy(rest.say)}</button> : <small aria-label={`本篇进度 ${percent}%`}>{tidy([percent, "%"])}</small>}
         <button type="button" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>↑</button>
       </nav>
       {heads.length > 1 && <nav ref={side} className="dj-toc" aria-label="本篇目录"><b>本篇目录</b>{list}</nav>}
@@ -864,12 +865,12 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   // 打开了的节、节里的小节、看了全部的大表，都按下标记在这一处：返回时照原样，「全部展开」一起打开
   const [open, setOpen] = useState<Set<number>>(() => {
     if (again) return new Set(again.dj.open);
-    if (!fold) return new Set();
     const lineAt = line ? blocks.findIndex((b, i) => b.line <= line && (blocks[i + 1]?.line ?? Infinity) > line) : -1;
+    if (!fold) return new Set(lineAt >= 0 ? [lineAt] : []); // 要跳到的那张大表本来就整张出，记成打开了
     const t = lineAt >= 0 ? lineAt : secAt;
     const first = t < 0 ? sub.find((x, i) => x >= 0 && fold.owner[i] === secs[0]) ?? -1 : -1; // 头一节整节都折成小节的：第一小节也打开，不然点进来只有一列标题
     if (t < 0 && SHUT.includes(path)) return new Set();
-    return new Set([t >= 0 ? fold.owner[t] : secs[0], ...(t >= 0 && sub[t] >= 0 ? [sub[t]] : []), ...(first === secs[0] + 1 ? [first] : [])]); // 要跳到的那一段在节里的小节里：小节也打开
+    return new Set([t >= 0 ? fold.owner[t] : secs[0], ...(lineAt >= 0 ? [lineAt] : []), ...(t >= 0 && sub[t] >= 0 ? [sub[t]] : []), ...(first === secs[0] + 1 ? [first] : [])]); // 要跳到的那一段在节里的小节里：小节也打开
   });
   useEffect(() => {
     try { history.replaceState({ ...(history.state ?? {}), dj: { path, open: [...open], limit } }, '', location.href); } catch { /* 频率超限：这次不记 */ }
@@ -910,6 +911,13 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
     else if (i + 20 > limit) setLimit(i + PAGE_BLOCKS);
     setGoto(i);
   };
+  // 到了页底还没展开的：接着展开已读完的那一节后面的一节（整节摊开）；后面都开了，再回头补前面跳过的
+  const nextSec = todo.find((o) => o > Math.max(-1, ...secs.filter((x) => !todo.includes(x)))) ?? todo[0];
+  const shut = fold ? [] : inner.filter((i) => i < limit && !open.has(i));
+  const showMore = (i: number, all: number[]) => { setOpen((o) => new Set([...o, i, ...all])); setGoto(i); };
+  const rest = todo.length ? { say: `还有 ${todo.length} 节没展开`, go: () => { const all = inner.filter((i) => fold!.owner[i] === nextSec); showMore(open.has(nextSec) ? all.find((i) => !open.has(i))! : nextSec, all); } }
+    : !fold && blocks.length > limit ? { say: `还有 ${blocks.length - limit} 段没显示`, go: () => { setLimit(limit + PAGE_BLOCKS); setGoto(limit); } }
+      : shut.length ? { say: `还有 ${shut.length} 张表没展开`, go: () => showMore(shut[0], []) } : null;
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (goto === null || !ref.current) return;
@@ -999,7 +1007,7 @@ export function Markdown({ src, path, links, terms = [], line, section, toc, gz,
   const secHead = (b: Block, i: number) => { if (b.t !== 'h' || /[`*[]/.test(b.text)) return one(b, i); const H = `h${Math.min(6, b.level + 1)}` as 'h2'; return <H data-line={b.line}>{highlight(headLine(headShow(b.text)), terms)}</H>; };
   return (
     <div className={`dj-doc${toc && heads.length > 1 ? ' has-toc' : ''}`}>
-      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} from={from} />}
+      {toc && <Toc heads={heads} jump={jump} root={ref} shown={limit + open.size} path={path} length={length} back={back} from={from} rest={rest} />}
       <div className="dj-md" ref={ref} onCopy={cite && ((e) => {
         // 自己选中几句来复制，也带上出处（第十一轮 r26-10）；短的多半是拿去查字，不加
         const t = (window.getSelection()?.toString() ?? '').replace(/\u2060/g, '').trim();

@@ -9,6 +9,8 @@ import { explainPengzu, explainWangxiang } from '../domain/leafExplain';
 import { starPlain } from '../domain/plain';
 import { md } from '../domain/searchDays';
 import { fetchLeaf, fetchZiliao } from '../services/api';
+import { hoursFor } from '../services/hours';
+import { useJia } from '../services/jia';
 import { CalendarButton } from './AddToCalendar';
 import { useRemote } from './common';
 import { tidy } from './tidy';
@@ -29,11 +31,11 @@ const LEAF: Record<string, (f: AlmanacLeafData, w: string) => string> = {
 };
 /** 不用挑日子的事，他说了哪天、哪几天：答那天顺不顺、几点好；没说的（near）答今天，再给最近顺的几天。宜忌照那天的撕页，不另判。 */
 function DaysSay({ days, say = '', hour, cut, near, pick }: { days: string[]; say?: string; hour?: true; cut?: true; near?: true; pick?: true }) {
-  const k = `asked:${days.join()}:${say}:${[hour, cut, near, pick]}`, r = useRemote(k, async () => {
+  const [jia] = useJia(), k = `asked:${days.join()}:${say}:${[hour, cut, near, pick]}:${hour ? JSON.stringify(jia) : ''}`, r = useRemote(k, async () => {
     const { day, h } = nowClock(), one = near || days.length === 1;
-    const [leaves, hs] = await Promise.all([Promise.all(days.map((d) => fetchLeaf(d))), hour && one ? fetchZiliao(days[0]) : null]);
+    const [leaves, hs] = await Promise.all([Promise.all(days.map((d) => fetchLeaf(d))), hour && one ? fetchZiliao(days[0]).then((z) => z.hours) : null]); // 冲家里人的钟点不荐，和今日那一行同一份
     const xs = leaves.map((f, i) => ({ d: days[i], bad: bigBad(f.ji), good: /黄道|可用/.test(f.huangHei) && !bigBad(f.ji) }));
-    const g = hs ? goodHours(hs.hours, undefined, days[0] === day ? h : undefined).good.map((x) => zhiRange(x.zhi)) : [];
+    const g = hs ? goodHours(hs, new Set(hoursFor(hs, jia).off.map((o) => o.zhi)), days[0] === day ? h : undefined).good.map((x) => zhiRange(x.zhi)) : [];
     const list = (ys: typeof xs) => ys.slice(0, 4).map((x) => md(x.d)).join('、'), good = xs.filter((x) => x.good), bad = xs.filter((x) => x.bad);
     if (one) {
       const x = xs[0], d = md(x.d), next = near ? good.filter((y) => y !== x).slice(0, 3) : [];

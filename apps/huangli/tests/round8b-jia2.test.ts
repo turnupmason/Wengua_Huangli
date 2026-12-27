@@ -224,7 +224,7 @@ describe('pick#14、#15（R11-8、x20-W5、x20-RT4）：做七导出文件名、
     expect(t).not.toMatch(/'huangli\.ics'/);
     expect(t).toMatch(/deliverIcs\(calc\.now!\.zuoqiIcs\(coming, who\), `.*做七排期`\)/);
     expect(t).toMatch(/<label>称呼（选填）<input \{\.\.\.box\} type="text"/);
-    expect(t).toMatch(/\{ran !== date && <ZhDate value=\{date\} \/>/);
+    expect(t).toMatch(/<BirthInput label="哪天过世"[^>]*农历/); // 忌日能填农历：填法里自己带公历、农历两种写法，不另写「即 …」
     // 第九轮 T7（x9-RUI1）：称呼后用「：」，两行时在这里断，不从年份中间断
     expect(t).toMatch(/big: `\$\{who \? `\$\{who\}：` : ''\}过世/);
   });
