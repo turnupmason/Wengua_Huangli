@@ -63,6 +63,20 @@ module.exports = [
     await page.locator('.mine-acct').click(); await settle(page); await page.getByRole('button', { name: '获取验证码' }).click(); await settle(page);
     const t = await page.getByRole('dialog').innerText(); must(/先填邮箱/.test(t) && /换设备前先存一份/.test(t), '空着邮箱没拦，或没说资料只在这台设备上');
   } },
+  { name: '结果-设置-打开', hash: '#/today', ls: SEED.FULL, run: async (page, { settle }) => {
+    await page.getByRole('button', { name: /^设置：/ }).click(); await settle(page);
+    // 「完成」不能盖住上面哪一行，整张要在屏里
+    const bad = await page.locator('.app-fs-menu').evaluate((m) => {
+      const r = m.getBoundingClientRect(), done = m.querySelector('.app-fs-done').getBoundingClientRect();
+      const under = [...m.querySelectorAll('button, a, select')].filter((e) => !e.matches('.app-fs-done')).filter((e) => e.getBoundingClientRect().bottom > done.top + 1).map((e) => e.innerText || e.ariaLabel);
+      return [...under.map((t) => '「完成」盖住：' + t), ...(r.left < -1 || r.right > innerWidth + 1 ? ['左右出屏'] : []), ...(r.bottom > innerHeight + 1 && m.scrollHeight <= m.clientHeight + 1 ? ['底下出屏又滚不动'] : [])];
+    });
+    must(bad.length === 0, bad.join('；'));
+  } },
+  { name: '结果-账号-开通卡头一眼', hash: '#/wode?join=1', ls: SEED.FULL, run: async (page, { settle }) => {
+    await settle(page); must((await page.locator('.acct-pitch').count()) > 0, '开通卡没出来');
+    await page.getByRole('dialog').evaluate((d) => { for (const e of [d, ...d.querySelectorAll('*')]) if (e.scrollTop) e.scrollTop = 0; });
+  } },
   { name: '结果-账号-开通卡收钱那几步', hash: '#/wode?join=1', ls: SEED.FULL, run: async (page, { settle }) => {
     // 没登录、没开会员的人点「开通」：试用怎么收钱那几步，逐字量落在哪一行。路径「我的」›「我的账号」›「管理订阅」两行以内、每一段不拆；几个短词、邮箱不从中间断
     await page.route('**/api/entitlement', (r) => r.fulfill({ json: { status: 'free', signedIn: false } })); await page.reload(); await settle(page);
