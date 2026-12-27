@@ -166,6 +166,7 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .dj-sec > summary > * > .alm-nw:first-child > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 .dj-md .dj-row-label > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 .dj-md .dj-row-label > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
+.dj-hint > span > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 :is(.dj-books, .dj-hits, .dj-guide) a > span > .tw:first-child > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child,
 :is(.dj-books, .dj-hits, .dj-guide) a > span > :is(.pq-0, .alm-nw:has(> .pq-0:first-child)):first-child { margin-inline-start: -0.5em; }
 
