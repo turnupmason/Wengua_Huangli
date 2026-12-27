@@ -176,7 +176,7 @@ export const tierSay = (t: string, ev?: EventId | 'all') => ((ev === 'manyue' ||
 export const goodSay = (tier: string, only: string, ev?: EventId | 'all') => (only && !/凶/.test(tier) ? `${tier === '平' ? '可考虑' : '可以办'}${only.startsWith('钟点挑') ? '；' : '，但'}${only}` : tierSay(tier, ev));
 /** 回归 A-33：这件事的时段里没有能用的时辰的「平」，不说「可考虑」。 */
 export const verdictOf = (j: Pick<AlmanacJudgedData, 'level' | 'zonghe'> & { cautions?: string[]; few?: string; date?: string; till?: number; best?: string }, ev?: EventId | 'all', /** 出远门避开几点（homePlan roadAt） */ road?: string) =>
-  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
+  tierOf(j) === '平' && (noHourDay({ cautions: j.cautions ?? [] }) || !!j.zonghe?.why?.some((w) => w.startsWith('这件事的时段里没有能用的时辰'))) ? noHourSay(ev, road) : ev && ev !== 'all' && !/凶/.test(tierOf(j)) && onlyNow(ev, j, onlyHours(j, ev)) ? goodSay(tierOf(j), onlyBest(onlyNow(ev, j, onlyHours(j, ev)), j.best, j.date), ev) : tierOf(j) === '平' && j.zonghe && !j.zonghe.no.length ? '可考虑，有些小不利'
     // 第七轮 J2（x16 B4）：日子定死的事凶日又没有能用的时辰，不叫人「挑个好时辰」
     : ev && ev !== 'qiuyi' && FIXED_DAY.has(ev) && /凶/.test(tierOf(j)) && noHourDay({ cautions: j.cautions ?? [] }) ? `${VERDICT[tierOf(j)].replace('，另挑日子', '')}；时段里也没有能用的时辰，能改就改一天` : tierSay(tierOf(j), ev);
 /**
@@ -240,7 +240,7 @@ function Missed({ q, near, sos, onPick }: { q: string; near: EventId[]; sos: boo
 }
 /** 照话里哪几个字找到的（空：不用说），同一句里还说了哪件 */
 export interface HeardSay { w: string; also: { id: EventId; label: string; said?: string }[] }
-export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; /** 选这件事以前打没打过字：打过的给「不方便让谁知道」的那位（没有给空串），直接点的给 null。 */ onTyped?: (from: string | null) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string, heard?: HeardSay) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; /** 选这件事以前打没打过字：打过的给「不方便让谁知道」的那位（没有给空串），直接点的给 null；认得出是哪件、只是有个把字不认得的给 false，号码收在小字里。 */ onTyped?: (from: string | null | false) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string, heard?: HeardSay) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
@@ -296,7 +296,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
-  const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (dictionary?.whole(q) ? null : '') : null); onPick0(...x); };
+  const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (!dictionary || dictionary.loud(q) ? '' : dictionary.whole(q) ? null : false) : null); onPick0(...x); };
   const choose = (id: EventId) => { const said = found?.hits.find((h) => h.id === id)?.said; onPick(id, q, said, { w: found?.w && found.hits[0]?.id === id && found.w.length < 9 ? found.w : '', also: (found?.also ?? []).filter((h) => h.id !== id) }); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
   const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus() /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
@@ -349,7 +349,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           </p>
           {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part)) /* 六个字以内的引号 tidy 自己整块不拆，连着的标点也收得对（「嫁娶」：后面不多出半格）；这里只补七个字的 */}</p>)}
           {(found.none || found.tail) && goes}
-          {!plot && (found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && <HelpLine from={apartFrom(q)} loud /> /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
+          {!plot && (found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && ((loud) => <HelpLine from={apartFrom(q)} loud={loud} bare={!loud} />)(!!apartFrom(q) || things === q || /急救电话|报警|信得过的人|看看医生/.test(found.none ?? '') || !dictionary || dictionary.loud(q)) /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
         </div>
       ) : (
       <>

@@ -4,7 +4,7 @@
  * 先比等级，同级再逐项比较排序键。这里只挑出排第一和排最后的日子，并说清理由与「为什么不是其他日子」。
  */
 import { shyDay } from './familyDays';
-import { BOOKS_N, nianSay, LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
+import { nowClock, BOOKS_N, nianSay, LATE_RE, TIERS, chongWang, sujiDay, sujiNames, compareTier, compareZonghe, isGood, jumpBand, jumpDay, nearFirst, shuBackOf, sujiAltOf, noHourDay, tierOf, type AlmanacJudgedData } from './almanacShared';
 import { zhengOf } from './leafExplain';
 import { guijiSay, hunPlain, MINNAN_ONLY, MINNAN_TAIL, minnanJi, noDownFix, oneNoDown, plainCaution, plainLead, plainXz, plainYxj, plainZonghe, slotBook, tierTrace, tierWhy } from './plain';
 
@@ -142,7 +142,13 @@ export const bestIn = (only: string, hour?: string): string | undefined => {
   return a && /^只有 .+点能用$/.test(only) && only !== `只有 ${hour}能用` && [...only.matchAll(/(\d+)–(\d+)/g)].some(([, lo, hi]) => +lo <= +a && +b <= +hi) ? hour : undefined;
 };
 /** 两样都说的地方同一个写法：「只有 15–19 点能用，15–17 点最好」；只说一个钟点的地方都说最好的那段。 */
-export const onlyBest = (only: string, hour?: string): string => (bestIn(only, hour) ? `${only}，${hour}最好` : only);
+export const onlyBest = (only: string, hour?: string, date?: string): string => {
+  const h = date && date === nowClock().day ? nowClock().h : 0, end = (s: string) => Number(/–(\d+)/.exec(s)?.[1] ?? 24);
+  // 看的是今天：过了的钟点不再说（上午十一点还写「7–9 点最好」）；都过了的另有一句「好钟点过了」
+  const xs = /^((?:接亲)?)只有 (.+点)能用$/.exec(only), left = h && xs ? xs[2].split('、').filter((s) => end(s) > h) : [];
+  const say = xs && left.length && left.length < xs[2].split('、').length ? `${xs[1]}今天只剩 ${left.join('、')}能用` : only;
+  return bestIn(only, hour) && !(h && end(hour!) <= h) && (say === only || left.length > 1) ? `${say}，${hour}最好` : say;
+};
 /** 这个月能办的日子都逢俗忌时页顶那句；只有闽台通书才避的，别处的人不用被它拦住（14g-D，排的先后不动）。say：「5月3日、5月24日逢披麻日（闽台通书列为嫁娶忌）」，几样用「；」隔开。 */
 export const sujiLead = (say: string): string => (say.split('；').every((x) => /闽台/.test(x)) ? `这个月能办的日子：${say.replace(/（闽台[^）]*）/g, '').replace(/：按闽台通书，(属.的新娘)这天/g, '$1')}。${MINNAN_ONLY}。` /* 先说哪几天、逢什么，再说谁才避（原来「能办的日子，只有…讲究避开」读着像能办的日子要避开） */ : `这个月能办的日子都碰上俗忌：${say}。`);
 export const lateSay = (j: { cautions: string[]; few?: string }, ev: string) => lateHead(j.cautions) || onlyHours(j, ev);

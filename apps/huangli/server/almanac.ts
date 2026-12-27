@@ -1033,7 +1033,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   const late = (d: (typeof ok)[number]) => cut?.hour ? { hour: cut.hour(d.date) } : lateOf(event, d, zhu, couple, tz);
   const least = !ok.length && event !== 'jiaqu' ? leastDay(open) : undefined; // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
   const off = office && r.best && [r.lead, r.best].some((d) => d && !office(d.date)) ? ok.filter((d) => office(d.date) && tierOf(d) !== '平' && !sujiDay(d.cautions)).sort((a, b) => compareTier(a, b, 0, 0) || compareZonghe(a, b))[0] : undefined;
-  return { ...r, ...(r.top ? {} : { none: noneWhy(open.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, open.some((d) => ok.includes(d)) ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
+  return { ...r, ...(r.top ? {} : { none: noneWhy(open.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, open.some((d) => ok.includes(d)) ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.filter((d) => event === 'qiuyi' || tierOf(d) === '平').map((d) => ({ ...day(d), ...((x) => (x ? { late: x } : {}))(event === 'chuxing' && !cut?.hour ? (late(d) as { late?: string }).late : '') /* 只有几点能走的，卡上就写明 */ })) } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
 }
 
 /** 仅供构建公开专题。每个事项每月只判一次，仍须按每个北京日期重排（包括丧事的就近规则）。 */

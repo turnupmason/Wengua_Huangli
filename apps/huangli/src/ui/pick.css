@@ -151,10 +151,10 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-pick > .alm-teaser.is-waiting { align-content: center; }
 .app .alm-pick[data-preview] > .alm-teaser { min-block-size: calc(30px + 1.7em * var(--preview-lines) + 1.7 * var(--fs-sm)); }
 .app .alm-pick:not([data-preview]) > .alm-teaser:is(.is-waiting, .pick-sum) { min-block-size: calc(102px + 1.35 * var(--fs-xl) + 2.9 * var(--fs-md) + (4.4 + 1.45 * var(--sum-wrap, .1)) * var(--fs-sm)); }
-.app .alm-pick[data-preview="dates"] { --preview-lines: 11.45; }
+.app .alm-pick[data-preview="dates"] { --preview-lines: 11.53; }
 .app .alm-pick[data-preview="child"] { --preview-lines: 2.25; }
 .app .alm-pick[data-preview="plain"] { --preview-lines: 5.25; }
-.app .alm-pick:is([data-preview='plain'], [data-preview='dates']) > .alm-teaser:not(.is-waiting) { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
+.app .alm-pick[data-preview] > .alm-teaser:not(.is-waiting), .app .alm-pick > .alm-teaser.is-flat.is-waiting { min-block-size: 0; } /* 看病各月长短差一倍，出了结果不留空（r10-10） */
 .app .alm-pick > .alm-teaser.is-waiting {
   display: grid;
   border-color: var(--rule-2);
@@ -184,13 +184,13 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   .app .alm-pick[data-preview="plain"] { --preview-lines: 9.5; }
 }
 @media (max-width: 429px) {
-  .app .alm-pick { --sum-wrap: 2; }
+  .app .alm-pick { --sum-wrap: 2.12; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 6.25; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 14.6; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 14.66; }
   .app .alm-pick[data-preview="plain"] { --preview-lines: 10.25; }
 }
 @media (max-width: 389px) {
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 16.75; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 16.81; }
 }
 @media (max-width: 359px) {
   .app .alm-pick { --sum-wrap: 3.1; }
@@ -200,7 +200,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 @media (max-width: 319px) {
   .app .alm-pick { --sum-wrap: 5.3; }
   .app .alm-pick[data-preview="child"] { --preview-lines: 9.1; }
-  .app .alm-pick[data-preview="dates"] { --preview-lines: 19.8; }
+  .app .alm-pick[data-preview="dates"] { --preview-lines: 19.86; }
   .app .alm-pick[data-preview="plain"] { --preview-lines: 15.2; }
 }
 
@@ -676,7 +676,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 .app .alm-teaser .pick-sum-row small { margin: 1px 0 0; line-height: 1.5; }
 .app .pick-sum > :is(.pick-sum-wait, .pick-sum-say) { color: var(--mo-2); font: var(--fs-sm)/1.5 var(--sn); }
 .app .pick-sum > .pick-sum-wait { flex: 1 0 auto; display: grid; align-content: center; min-height: 44px; }
-.app .pick-sum > .pick-sum-say { flex: 1 0 auto; align-content: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.app .pick-sum > .pick-sum-say { padding: 7px 0; border-bottom: 1px solid var(--rule); }
 .app .alm-teaser .pick-sum-say b { display: block; color: var(--mo); font-size: var(--fs-md); font-weight: 600; } /* 只有一天可说的，第二格和日子那格一个样 */
 /* 电脑：右栏先说哪天好，再是那天的牌 */
 .app .pick-answer { display: grid; gap: 12px; margin-bottom: 14px; }
