@@ -116,7 +116,7 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
       {children}
       <div className="alm-lock-price">
         {priceRows(priceText(native ? null : localRegion())).map(([money, note]) => <p key={money}><b>{money}</b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <span key={x} className="alm-nw">{x}</span>)}</small>}</p>)}
-        <p>{tidy(joinLabel(title) === '开通会员' ? '按年或按月自动续费，随时可以取消。' /* 试过的、丧事的，不说「免费试」 */ : trialLine(native))}</p>
+        <p>{cutNw(joinLabel(title) === '开通会员' ? '按年或按月自动续费，随时可以取消。' /* 试过的、丧事的，不说「免费试」 */ : trialLine(native)) /* 只在逗号后折，不留「不收钱。」单独一行 */}</p>
         <details className="alm-more"><summary>{joinLabel(title) === '开通会员' ? '怎么扣款' : '怎么试用、怎么扣款'}</summary><small>{tidy(joinLabel(title) === '开通会员' ? '按美元扣款，扣款日以付款确认页为准。' : `${trialNote(native)}试用完按年或按月自动续费，随时可以取消。按美元扣款。`)}</small></details>
       </div>
       {action && <button type="button" onClick={action.onClick}>{cutNw(action.label) /* 「免费试 7 天，定稿打印」大字号时只在逗号后折 */}</button>}

@@ -345,6 +345,18 @@ export function loadCommissions(): Commission[] {
 export const MAIN_ITEM: Record<KeTypeId, string> = { marriage: 'jiaqu', ruzhai: 'banjia', zhuangxiu: 'banjia', kaidian: 'kaiye', kaiye: 'kaiye', zaozang: 'anzang', sangshi: 'anzang', baobao: 'manyue' };
 /** 客户称呼格里写的是求助的话（多半是早先存下的）：当没填，原话不进单子的名字、不印。 */
 export const clientOf = (c: Pick<Commission, 'client'>): string => (fieldHelp(c.client) ? '' : c.client.trim());
+/**
+ * 手打的字里像求助的（多半是早先存下的），一律照没填的算：清单、排期、定稿、印的单子都从这一份出，和格子底下那句「不存、不印」是一个说法。
+ * 存在本机的那份（带原话）不动。
+ */
+export function saidOf(c: Commission): Commission {
+  const said = <T extends string | undefined>(t: T) => (fieldHelp(t) ? '' : t) as T;
+  return {
+    ...c, office: said(c.office), master: said(c.master), client: clientOf(c) && c.client, ...(c.addr && { addr: said(c.addr) }), ...(c.phone && { phone: said(c.phone) }),
+    ...(c.fenjin && { fenjin: Object.fromEntries(Object.entries(c.fenjin).map(([k, v]) => [k, said(v)])) }),
+    choices: Object.fromEntries(Object.entries(c.choices).map(([k, x]) => [k, { ...x, ...(fieldHelp(x.hour) && { hour: undefined, hourFrom: undefined, hourNote: undefined }), ...(fieldHelp(x.note) && { note: undefined }), ...(x.reasons && { reasons: x.reasons.map(said) }) }])),
+  };
+}
 /** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */
 export const orderWho = (c: Commission): string => (c.home && isShop(c.type) && c.office.trim()) || clientOf(c) || (c.home ? c.office.trim() : '');
 /** 单子叫什么（N39-9）：写客人和哪天办；主要那件没定的说别的已定的那件，都没定就说还没定。 */
