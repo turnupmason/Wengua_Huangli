@@ -13,7 +13,7 @@ describe('超大字', () => {
   it('设置在 680 宽以内都贴着屏幕右边开，超大字时三个链接排一行', () => {
     const css = src('redesign.css');
     expect(css).toMatch(/@media \(max-width: 680px\) \{[^}]*\.app-fs-menu \{[^}]*position: fixed/);
-    expect(css).toMatch(/html\[data-fs='3'\] \.app \.app-fs-menu \.app-fs-link \{ font-size: var\(--fs-sm\)/);
+    expect(css).toMatch(/html\[data-fs='3'\] \.app \.app-fs-menu \.app-fs-link \{[^}]*font-size: var\(--fs-sm\)/);
   });
   it('九宫格正中：「正在看」单独一行', () => { expect(src('ui/dianji/answer.tsx')).toContain(`'正在看\\n房子正中'`); expect(src('redesign.css')).toMatch(/content: attr\(data-at\);[^}]*white-space: pre;/); });
 });
