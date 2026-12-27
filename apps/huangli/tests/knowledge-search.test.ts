@@ -1,7 +1,7 @@
 /**
  * 典籍检索的小件：繁简字表展开、白话→古书用词提示、分段笔记取篇名。
  */
-import { termPattern, variantTable } from '../server/knowledge';
+import { search, termPattern, variantTable } from '../server/knowledge';
 import { searchHints, searchNotes } from '../src/domain/dianji';
 import { cleanDoc, cleanText, h1Title, noteTitle } from '../src/domain/dianjiClean';
 import { parseMarkdown } from '../src/ui/dianji/Markdown';
@@ -89,5 +89,22 @@ describe('显示前清理（第二轮试用：草稿外露）', () => {
   it('整句去掉后不留半个「**」；粗体里的句号挪到粗体外', () => {
     expect(cleanText('**读音。** 工具按本书逐项检查：')).toBe('**读音**。');
     expect(cleanText('**选定丁亥日。**')).toBe('**选定丁亥日**。');
+  });
+});
+
+describe('检索：同一小节只列一条', () => {
+  const doc = ['# 表', '', '## 入宅吉日', '', '**这是什么**：入宅就是搬进新家。', '', '比如甲子日入宅。', '', '| 日 | 说 |', '| --- | --- |', '| 甲子 | 入宅 |', '', '## 论归火', '', '**入宅总论**：', '', '- 大杀白虎入中宫之日不宜入宅。', '', '## 逐条', '', ...Array.from({ length: 14 }, (_, i) => `- 第${i}条：入宅第${i}日。`)].join('\n');
+  const built = { index: { docCount: 1, fields: [{ id: 'zeri', books: [{ id: 'B001', title: '《试书》', field: 'zeri', docs: [{ path: 'x.md', title: '白话讲解' }] }] }] } } as never;
+  it('小节名和下面的话并成一条；起个头的带上下一句，不再单列；长的单子照旧一条条', async () => {
+    const r = await search(async () => doc, built, '入宅');
+    expect(r.hits.filter((h) => h.heading === '入宅吉日').map((h) => [h.text, !!h.table])).toEqual([['这是什么：入宅就是搬进新家。', false], ['甲子 入宅', true]]);
+    expect(r.hits.filter((h) => h.heading === '论归火').map((h) => h.text)).toEqual(['入宅总论：大杀白虎入中宫之日不宜入宅。']);
+    expect(r.hits.filter((h) => h.heading === '逐条')).toHaveLength(14);
+    expect([r.total, r.books[0].n]).toEqual([17, 17]);
+  });
+  it('只命中小节名的也列；会员的篇目按同样的数法说有几处', async () => {
+    expect((await search(async () => '## 入宅\n\n看下表。', built, '入宅')).hits.map((h) => h.text)).toEqual(['入宅']);
+    const two = { index: { docCount: 2, fields: [{ id: 'zeri', books: [{ id: 'B001', title: '《试书》', field: 'zeri', docs: [{ path: 'a.md', title: '白话讲解' }, { path: 'x.md', title: '全部表格' }] }] }] } } as never;
+    expect((await search(async (p) => (p === 'a.md' ? '## 别的' : doc), two, '入宅', { free: true })).locked).toBe(17);
   });
 });

@@ -68,15 +68,17 @@ export const hunHeed = (x: Parameters<typeof tierOf>[0] & { cautions?: string[] 
 export const hunHour = (few?: string) => /^＃.*?的好时辰都和新人(.+?)，实在/.exec(few ?? '')?.[1];
 /** 同一句里退一步能用的钟点：「9–11 点」。 */
 const hunBack = (few?: string) => /可退一步用.时（([^，；）]+)/.exec(few ?? '')?.[1];
+/** 退一步也只剩天亮前（5–7 点）的：排在最后才列，列了就写明是天亮前。 */
+const hunDark = (x: HunNear) => !!x.hour && /–[1-7] 点/.test(x.back ?? '');
 /** 婚期核对结果：days 往后三年里的上吉、次吉（按日期），flat 一天都没有时最近的几天「平」；calm 介意婚凶年的，下一个不犯的年份里没有俗忌、没有上面这些讲究的头一天。 */
 export interface HunFound { days: HunNear[]; flat: HunNear[]; calm?: string }
 const monthHeed = (x: HunNear) => /这个月对/.test(x.heed ?? '');
 /** 第十轮复测 p05-N3 p11-N3：页面、分享先列哪几天——月份、时辰对新人没有不利的先给，不够再补；几天都是同一句不利的只说一次（same、sameHour）。 */
 export function hunPick(f: HunFound): { shown: HunNear[]; rest: HunNear[]; same: string; sameHour: string; calmFirst: boolean } {
   const list = f.days.length ? f.days : f.flat;
-  const rank = (x: HunNear) => (monthHeed(x) ? 2 : x.hour ? 1 : 0);
-  const use = new Set([0, 1, 2].flatMap((k) => list.filter((x) => rank(x) === k)).slice(0, HUN_ENOUGH));
-  const shown = list.filter((x) => use.has(x));
+  const rank = (x: HunNear) => (hunDark(x) ? 3 : monthHeed(x) ? 2 : x.hour ? 1 : 0);
+  const use = new Set([0, 1, 2, 3].flatMap((k) => list.filter((x) => rank(x) === k)).slice(0, HUN_ENOUGH));
+  const shown = list.filter((x) => use.has(x)).sort((a, b) => Number(hunDark(a)) - Number(hunDark(b)));
   const says = new Set(shown.map((x) => /这个月对新[郎娘]不利/.exec(x.heed ?? '')?.[0] ?? ''));
   return { shown, rest: list.filter((x) => !use.has(x)).slice(0, 8), same: shown.length > 1 && says.size === 1 ? [...says][0] : '', sameHour: shown.length > 1 && shown.every((x) => x.hour) ? [...new Set(shown.flatMap((x) => x.hour!.split('、')))].join('、') : '', calmFirst: shown.some((x, i) => x !== list[i]) };
 }
@@ -404,7 +406,7 @@ export default function HehunTool() {
               !hunDown(p, [d.date]).every((x) => downHit.includes(x)) && `${jieYear(d.date)}年有老讲究说新人宜缓`,
               guiyueOf(d.date) && '逢农历七月（鬼月），民间多不办喜事，介意的另挑',
               ((h) => h && `${h}，是老讲究，介意的另挑`)((d.heed ?? '').split('、').filter((x) => x && x !== picked?.same).join('、')),
-              d.hour && !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : d.back ? `，要办挑 ${d.back}` : ''}`, // 第十轮复测 p24-N2
+              d.hour && (hunDark(d) ? `白天的好时辰都和新人${d.hour}，要办得挑天亮前 ${d.back}${noClash ? `，赶不及的看${cnDate(noClash.date)}` : ''}` : !picked?.sameHour && `日子好，只是白天的好时辰都和新人${d.hour}${noClash ? `，介意的看${cnDate(noClash.date)}` : d.back ? `，要办挑 ${d.back}` : ''}`), // 第十轮复测 p24-N2
             ].filter(Boolean).join('；'),
           });
           // 还没核对（免费试用、取不到）：只能列书里的月份，写明没一天天核对

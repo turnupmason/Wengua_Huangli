@@ -83,8 +83,11 @@ it('件数、书数、价钱、试用天数照程序；不写不该写的话', (
 
 it('典籍部数、有原文的部数、推算项数照程序', async () => {
   const books = (await buildIndex(docsFiles)).index.fields.flatMap((f) => f.books), orig = books.filter((b) => ORIGINAL_BOOKS[b.id]).length;
-  expect(field('简体中文')[4].text).toContain(`收了 ${books.length} 部书`);
-  expect(COPY.flatMap((c) => c.t)).toContain(`${books.length} 部书讲给你听`);
+  // iPhone 首版不列四部梦书（D-0047 第 269 条），商店文案照首版数；网页的帖子照全数
+  const hid = /\? \[([^\]]+)\]/.exec(/HIDDEN_BOOKS.*/.exec(read('apps/huangli/src/domain/flags.ts'))![0])![1].match(/B\d+/g)!, app = books.filter((b) => !hid.includes(b.id));
+  expect(hid.length).toBe(4);
+  expect(field('简体中文')[4].text).toContain(`收了 ${app.length} 部书`);
+  expect(COPY.flatMap((c) => c.t)).toContain(`${app.length} 部书讲给你听`);
   expect(posts).toContain(`${books.length} 部典籍里 ${orig} 部有原文`);
   // iPhone 首版比网页少三项（小六壬、眼跳耳鸣占、解梦），文案写「十几样」；多到二十项要改字
   expect(field('简体中文')[4].text).toContain('十几样推算');
