@@ -658,6 +658,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
   html:not([data-fs='3']) .app .alm-list li .is-up .d { grid-row: 1 / span 2; }
   html:not([data-fs='3']) .app .alm-list li .is-up .t { grid-column: 2; }
 }
+@media (max-width: 370px) { html[data-fs='3'] .app .alm-list li:has(.is-best) .d { grid-auto-flow: row; gap: 0; } } /* 320 超大：「★ 本月最好」压在「周三」上，星期放到日子底下 */
 @media (min-width: 681px) { .app .alm-teaser .pick-next { display: inline-block; margin-right: 10px; } } /* p34-N4：两颗按钮并排 */
 @media (min-width: 1000px) {
   /* r37-11、p34-N4：结论框用满整行，「加到日历」跟在结论后面，月历往上提 */
