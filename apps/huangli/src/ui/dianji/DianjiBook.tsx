@@ -269,7 +269,7 @@ const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) ? null : surely
  */
 export function readAsk(raw: string, all: DianjiBook[], now = new Date()) {
   const ask = raw && !sosIn(raw) ? bookAsk(raw, now, { books: all, tools: TOOLS }) : null;
-  // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的、心里不好的整句照旧先问（下面都看原话 raw）
+  // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的给卡，口气像的不发服务器、带号码（下面都看原话 raw）
   const q = ask?.w || (raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
   const core = q.replace(/[《》\s]/g, ''), byName = all.filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
   const alias = byName.length ? '' : bookIdOf(core), named = ask ? [] : alias ? all.filter((b) => b.id === alias) : byName; // 俗称、简称（董公选日）也找得到
