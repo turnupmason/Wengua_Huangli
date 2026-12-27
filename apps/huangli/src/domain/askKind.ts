@@ -2,6 +2,7 @@
 import { toJian } from './fanti';
 import { commonAsk, doubt, happened, happening, helpKind, injured, isDream, isUnsure, maybeMeet, unsureAway, type HelpKind } from './qiuzhu';
 import { helpScore, scorer } from './qiuzhuScore';
+import { BIAS as SURE_BIAS, WEIGHTS as SURE } from './sureWeights';
 import { BIAS, WEIGHTS } from './lifeWeights';
 
 /**
@@ -134,8 +135,12 @@ export const loud = (q: string): boolean => {
   const t = toJian(q), joke = t.search(IDIOM) >= 0; // 「累瘫了」「腿快断了」
   return (!cool(q) && ((like >= 0 && !joke) || doubt(q) || RISK.test(t.replace(IDIOM, '　')))) || (like >= 1 && !joke && !/[?？吗嘛呢么咋哪几]|多少|如何|([\u4e00-\u9fff])[不没]\1/.test(q));
 };
-/** 词表里没有、整句却重得很的（「活到三十就够了吧，要不要就停在这里」「他们不放人，能不能活着回去」）：和认出来的一样直接出卡。说得出是考试、工作、感情的不算。 */
-export const surely = (q: string): HelpKind | null => helpKind(q) ?? (!isDream(q) && !commonAsk(q) && !topicOf(q) && helpScore(q) > 2.2 ? (/被|[打逼关锁]|不放|不让|逃|躲/.test(toJian(q)) ? 'harm' : 'life') : null);
+/** 拿攒下来的一万多句真话另练的一张表（scripts/qiuzhu-train.py sure），只管「直接出不出卡」；原来那张表管口气，门槛不动。 */
+const heavy = scorer(SURE, SURE_BIAS);
+/** 搭法没写到、整句却明摆着是求助的（「活到三十就够了吧，要不要就停在这里」）：和认出来的一样直接出卡。 */
+export const surely = (q: string): HelpKind | null => helpKind(q) ?? (!isDream(q) && !commonAsk(q) && heavy(q) > 2.5 ? (/被|[打逼关锁]|不放|不让|逃|躲|他|她/.test(toJian(q)) ? 'harm' : 'life') : null);
+/** 有几分像、又不到出卡那么重的：小六壬先问是哪类事，不直接配吉凶。 */
+export const leaning = (q: string): boolean => !commonAsk(q) && heavy(q) > 1.5;
 /** 词义没说到、口气却像在求助的（D-0047 第 267 条起）：照答，号码摆到最上头；认不得的平常字不算。 */
 export const uneasy = (q0: string, q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => !commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q));
 /** 只有梦里才有的样子：没写「梦」字也当梦。说到昨天、现在、真的，不算。 */
@@ -183,7 +188,9 @@ const live = (text: string): 'ask' | null => {
   const now = PRETEXT.test(xs[at]) || /现在|正在|刚(?!好)|这会儿|此刻|而家|这几[天晚]|我(?:们)?(?:现在|正)?在/.test(tail);
   return now && (happened(tail) || /锁|不让|不停车|拽|堵(?:着|在)|水电|掐|冲进|站在[^，]{0,4}(?:桥|顶|天台|窗|上面|边上|边缘)|人(?:一直)?跟着/.test(tail)) ? 'ask' : null;
 };
-export const wakeKind = (text: string): HelpKind | 'ask' | null => wake0(text) ?? (isDream(text) ? live(text) : null);
+export const wakeKind = (text: string): HelpKind | 'ask' | null => wake0(text) ?? (isDream(text) ? live(text) ?? told(text) : null);
+/** 梦说完了，后面那半单拿出来就是要紧事的（「说梦见保姆，背上有抓痕」）。 */
+const told = (text: string): 'ask' | null => (/[身背手腿脸]上[^，。]{0,4}(?:抓痕|淤青)/.test(text) || halves(toJian(text)).life.some((x) => !MILD(x) && !UNHURT.test(x) && !LIFE_ONLY(x) && !/^(?:doctor|vet|money|meet|debt)?$/.test(helpKind(x) ?? '')) ? 'ask' : null);
 function wake0(text: string): HelpKind | 'ask' | null {
   if (!isDream(text)) return null;
   const xs = mandarin(text).replace(/(.)(?=醒(?:来|了|过来)|其实|现实[里中]|实际上)/g, '$1，').split(/[\s，。,.!！?？、；;：:~～…]+/).filter(Boolean), at = xs.findIndex(isDream);
@@ -203,6 +210,7 @@ function wake0(text: string): HelpKind | 'ask' | null {
   if (/烟|煤气|燃气|炭|火炉/.test(seen) && /晕|站不|想吐|恶心|没力|喘/.test(h)) return 'gas';
   if (/跳|吊|房梁|割|死|吞|吃[^，]{0,3}药|沉|淹|炭/.test(seen) && !/[他她]/.test(h) && (/可惜|失望|遗憾|没成(?:功|真)|怎么(?:还)?没|真[^，]{0,2}想(?:这么|这样|去)?[做干]|想[^，]{0,2}[那这]样$/.test(h) || helpKind(h) === 'hurt')) return 'life';
   if (/捅|砍|杀|掐|弄死|下毒/.test(seen) && /(?:想|要|打算|准备)[^，看玩吃]{0,5}(?:[做干](?:$|了|，)|动手)/.test(h)) return 'hurt';
+  if (/我[^，]{0,3}(?:也)?快(?:进去|去了|躺)|我想好了$/.test(h) && DARK.test(seen)) return 'life';
   if (/(?:药|绳|刀|炭)[^，]{0,4}(?:准备好|备好|买好|攒)/.test(h) && !/菜|虫|老鼠|感冒/.test(h)) return 'life';
   const light = (k: HelpKind | null) => (k === 'doctor' || k === 'vet' || k === 'money' ? null : k), k = light(helpKind(h)) ?? (/真|现在|已经|昨天|还|不是(?:在?做)?梦|想这么/.test(h) && !LIFE_ONLY(h) ? light(helpKind(all)) : null);
   if (k) return k;

@@ -10,7 +10,7 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, everyday, topicOf, uneasy, type AskKind } from './askKind';
+import { askKindOf, everyday, leaning, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, whole } from './frame';
 import { bodyAsk } from './qiuzhu';
 import { plainOne } from './askPlain';
@@ -24,7 +24,7 @@ const LUCKY_DIP = /^(?:啥|什么)?[^，。\s]{0,4}(?:不|没)[^，。\s]{0,3}�
 /** 明明白白在问做不做、成不成。 */
 const SHOULD = /([该要能会行成用])不\1|有没有用|好不好|行不行|几点(?:到|回)/;
 /** 说得出问的是哪类事：整句认得的，或者认得出事、又说得出怎么问的。没有求助口气的，只要说得出怎么问（要不要、几点回来、成不成）就算。 */
-export const knows = (q: string): boolean => !!calm(q) || !!everyday(q) || LUCKY_DIP.test(toJian(q)) || ((k) => !/^(?:other|which|day)$/.test(k) && (!!topicOf(q) || !uneasy(q) || SHOULD.test(toJian(q))))(askKindOf(q));
+export const knows = (q: string): boolean => !leaning(q) && (!!calm(q) || !!everyday(q) || LUCKY_DIP.test(toJian(q)) || ((k) => !/^(?:other|which|day)$/.test(k) && (!!topicOf(q) || !uneasy(q) || SHOULD.test(toJian(q))))(askKindOf(q)));
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 
