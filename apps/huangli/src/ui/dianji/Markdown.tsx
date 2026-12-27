@@ -11,6 +11,7 @@ import { currentLang, toJian } from '../../domain/fanti';
 import { FoldEnd } from './FoldEnd';
 import { POSITION, headShow, keepReadAt, readAt, readingPosition } from './djRead';
 export { headShow, readAt, readingPosition };
+import { dimBar } from '../AccountFrame';
 import { Say } from '../Say';
 import { SQ_OPEN, nearSq, sqMarks, sqPad, sqPiece, squeeze, tidy, tidyBook, tuck } from '../tidy';
 
@@ -775,7 +776,8 @@ function Toc({ heads, jump, root, shown, path, length, back, from }: {
       }
     };
     window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    const lit = dimBar();
+    return () => { lit(); window.removeEventListener('keydown', key); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const shut = () => {
     setOpen(false);
