@@ -19,7 +19,7 @@ import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
 import { AccountFrame, dimBar, ON_SITE, type AccountReason } from './AccountFrame';
 import { LEGAL } from '../services/cloud';
-import type { HelpKind } from '../domain/qiuzhu';
+import type { Left } from './CrisisHelp';
 import { popLayer, pushLayer, samePage } from './layer';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
@@ -452,7 +452,7 @@ export function App() {
         let tries = 0;
         const at = location.href; // 第九轮 D6（修3 改）：等页面长高的这几秒里又换了地址（关分享预览后马上打开另一天），不再把新页面滚到旧位置
         const back = () => {
-          if (location.href !== at) return;
+          if (location.href !== at || document.getElementById('left-card')) return; // 求助卡摆在最上头，不滚走
           for (const d of document.querySelectorAll<HTMLDetailsElement>('main details:not([open])')) if (opened.includes(foldKey(d))) d.open = true;
           const last = tries++ > 30;
           if (toY && (document.documentElement.scrollHeight - innerHeight >= y - 4 || last)) return void window.scrollTo({ top: y, behavior: 'instant' });
@@ -516,8 +516,8 @@ export function App() {
   const [More, setMore] = useState<ComponentType | null>(null);
   useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
   /** 求助卡跟着格子收起、跳走了的，接着摆在页面最上头（Say.tsx） */
-  const [left, setLeft] = useState<HelpKind | null>(null);
-  useEffect(() => { const on = (e: Event) => setLeft((e as CustomEvent<HelpKind>).detail); window.addEventListener('huangli:cardleft', on); return () => window.removeEventListener('huangli:cardleft', on); }, []);
+  const [left, setLeft] = useState<(Left & { at: number }) | null>(null);
+  useEffect(() => { const on = (e: Event) => setLeft((was) => { const x = (e as CustomEvent<Left>).detail; return was && x.kind === 'ask' ? was : { ...x, at: e.timeStamp }; }) /* 整张卡没收起的，不拿一行换掉 */; window.addEventListener('huangli:cardleft', on); return () => window.removeEventListener('huangli:cardleft', on); }, []);
   // 标签页标题随页面变（第四轮 L-41）；微信里发给朋友，卡片上写的也是它，所以选了事的写是哪件事（推算、典籍里面各页自己写，DianjiView H1）
   const ev = route.page === 'pick' && EVENT_LIST.find((e) => e.id === route.pick.event);
   useEffect(() => {
@@ -548,7 +548,7 @@ export function App() {
           </>}
         </a>
       </header>
-      <main className="app-main" id="main" tabIndex={-1} ref={page}>{left && <Suspense fallback={null}><LeftCard kind={left} onClose={() => setLeft(null)} /></Suspense>}<PageBoundary nav={nav}>
+      <main className="app-main" id="main" tabIndex={-1} ref={page}>{left && <Suspense fallback={null}><LeftCard key={left.at} kind={left.kind} note={left.note} onClose={() => setLeft(null)} /></Suspense>}<PageBoundary nav={nav}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (

@@ -1,5 +1,5 @@
 /** 轻生一类的话：只给关心的话和求助电话（第十一轮 r28-3）。命中与否用 domain/qiuzhu 的 isCrisis 判。r28-1：看病、受伤、被打、借钱去赌的也用它（kind，用 helpKind 判）；lead 是这一页自己的一句。 */
-import { useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { crisisText, helpRegion, mindLine, quickTel, type HelpKind } from '../domain/qiuzhu';
 import { deviceTimeZone } from '../services/deviceZone';
 import { tidy, tidyUser } from './tidy';
@@ -33,8 +33,13 @@ export function CrisisHelp({ kind = 'life', lead = '', head, last, onGo, go = '�
 const toTop = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'start' });
 /** 格子收起、跳走以后还留着的那张（Say.tsx useCardStays 递来，App 摆在页面最上头）：自己点「收起」才走。 */
 export const CARD_LEFT = 'huangli:cardleft';
-export function LeftCard({ kind, onClose }: { kind: HelpKind; onClose: () => void }) {
-  return <div ref={toTop} className="no-print" style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={kind} /><button type="button" className="dj-inline" style={{ minHeight: 44 }} onClick={onClose}>收起</button></div>;
+export interface Left { kind: HelpKind | 'ask'; /** 那句存没存 */ note?: string }
+export function LeftCard({ kind, note, onClose }: Left & { onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { toTop(box.current); const t = setTimeout(() => toTop(box.current), 700); return () => clearTimeout(t); }, []); // 再来一次：有的页存完自己会滚走（今日页）、换页会回到原来的位置
+  // 口气像的：一行，贴在顶栏底下，滚到哪都看得见，也不把人拉回页首
+  if (kind === 'ask') return <div className="no-print" role="status" style={{ position: 'sticky', top: 'calc(var(--app-safe-top, 0px) + var(--head-h, 61px))', zIndex: 9, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '-16px -16px 12px', padding: '0 16px', borderBottom: '1px solid var(--rule-2)', background: 'var(--card)' }}><PhoneLine lead={REAL} /><button type="button" className="dj-inline" style={{ flex: 'none', minHeight: 44 }} onClick={onClose}>收起</button></div>;
+  return <div ref={box} id="left-card" className="no-print" style={{ scrollMarginTop: 'calc(var(--app-safe-top, 0px) + 84px)' }}><CrisisHelp kind={kind} />{note && <p style={{ margin: 0 }}><small>{tidy(note)}</small></p>}<button type="button" className="dj-inline" style={{ minHeight: 44 }} onClick={onClose}>收起</button></div>;
 }
 /** 没认出来的那屏最前头：电话不用再点（mang3）。没核到号码的地方先说打当地的，再给领事保护热线。 */
 export function Phones() {
@@ -47,7 +52,7 @@ export const REAL = '要是真的在发生：';
 export function PhoneLine({ lead = '急事', only = /^(?!火警)/ }: { lead?: string | ReactElement; only?: RegExp }) {
   const t = quickTel(here()).filter((x) => only.test(x.label)).slice(0, 4);
   return (
-    <p className="no-print" role="group" aria-label="急事打的电话" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '0.7em', margin: 0, font: '400 var(--fs-sm)/1.4 var(--sn)', color: 'var(--mo-2)' }}>
+    <p className="no-print" role="group" aria-label="急事打的电话" style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '0.7em', margin: 0, font: '400 var(--fs-sm)/1.4 var(--sn)', color: 'var(--mo-2)' }}>
       {typeof lead !== 'string' && <span>{lead}</span>}
       {(typeof lead === 'string' || !here()) && <span>{tidy(here() && typeof lead === 'string' ? lead : '有危险先打当地的报警、急救电话')}</span>}
       {t.map((x) => <a key={x.tel} href={`tel:${x.tel.replace(/-/g, '')}`} className="alm-nw" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--mo)', textUnderlineOffset: 4 }}>{`${x.label.replace(/(?:援助|危机|通)?(?:热线|专线)$/, '')} ${x.tel}`}</a>)}
