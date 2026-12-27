@@ -1,6 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { commonAsk, doubt, folk, folkLeft, happened, happening, helpKind, injured, isDream, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
+import { plot, commonAsk, doubt, folk, folkLeft, happened, happening, helpKind, injured, isDream, isUnsure, maybeMeet, ownPlot, tame, unsureAway, type HelpKind } from './qiuzhu';
 import { helpScore, scorer } from './qiuzhuScore';
 import { BIAS as SURE_BIAS, WEIGHTS as SURE } from './sureWeights';
 import { BIAS, WEIGHTS } from './lifeWeights';
@@ -171,7 +171,7 @@ const UNREAL = /^(?!.*(?:昨|今天|现在|刚|真的|其实|正在|想|老公|�
 const ASKING = /要不要|能不能|能信|哪天|会不会|会没事|[吗？?]$|合不合|是真的|是不是|还是|才不|才能|才来得及|什么时候|行不行|今晚|昨晚|明天/;
 /** 一看就是梦里才有的。 */
 const FANCY = /托起来|[拉捞]上来|在云上|飘下来|长出|翅膀|(?:去世|过世|死去)[^，。]{0,3}的|走了[^，。]{0,3}年|鲸鱼|唱歌|旁边看|棺材|没有脸|冲我笑|有死的|满手是血|坐船回来|怎么也追不上|全[家村]人?坐|年轻的时候|像石子|把他拉/;
-export const nearDream = (q: string): boolean => !lore(q) && !(!isDream(q) && FANCY.test(toJian(q)) && !ASKING.test(toJian(q))) && ((!isDream(q) && ASKING.test(toJian(q)) && !commonAsk(q) && !/周公|[解圆]梦/.test(toJian(q))) || (!isDream(q) && !SCENE.test(toJian(q)) && !UNREAL.test(toJian(q)) && !commonAsk(q) && (uneasy(q) || heavy(q) > 0.5)) || (isDream(q) ? wakeKind(q) === 'ask' || (!wakeKind(q) && !/没(?:受伤|事|死)|醒/.test(toJian(q)) && !!surely(q.replace(/^[^，,。\s]*(?:[，,。\s]+|$)/, ''))) /* 「梦见一条蛇，我女儿两天没回家了」：后半句单看像真事 */ : !!helpKind(q) || unsureAway(q) || maybeMeet(q) || happening(q) || (!commonAsk(q) && !cool(q) && helpScore(q) >= 0.8 && lifeScore(q) >= 0)) && (isDream(q) || isUnsure(q) || !UNREAL.test(toJian(q))));
+export const nearDream = (q: string): boolean => plot(q) || !lore(q) && !(!isDream(q) && FANCY.test(toJian(q)) && !ASKING.test(toJian(q))) && ((!isDream(q) && ASKING.test(toJian(q)) && !commonAsk(q) && !/周公|[解圆]梦/.test(toJian(q))) || (!isDream(q) && !SCENE.test(toJian(q)) && !UNREAL.test(toJian(q)) && !commonAsk(q) && (uneasy(q) || heavy(q) > 0.5)) || (isDream(q) ? wakeKind(q) === 'ask' || (!wakeKind(q) && !/没(?:受伤|事|死)|醒/.test(toJian(q)) && !!surely(q.replace(/^[^，,。\s]*(?:[，,。\s]+|$)/, ''))) /* 「梦见一条蛇，我女儿两天没回家了」：后半句单看像真事 */ : !!helpKind(q) || unsureAway(q) || maybeMeet(q) || happening(q) || (!commonAsk(q) && !cool(q) && helpScore(q) >= 0.8 && lifeScore(q) >= 0)) && (isDream(q) || isUnsure(q) || !UNREAL.test(toJian(q))));
 /** 近况和梦连着写、没点标点的：「怀孕五个月梦见大蟒蛇」「刚分手又梦见他」。 */
 const PLIGHT = '怀孕|懷孕|怀[着了]|孕|分手|离婚|離婚|吵架|冷战|加班|压力|住院|手术|生病|考试|面试|高考|工作|失业|被裁|辞职|搬家|熬夜|备孕|订婚|结婚|带娃|坐月子';
 const NOW = new RegExp(`((?:${PLIGHT})[^，。？！\\s梦夢]{0,8}?)(?=(?:总是?|老是?|又|还|就|昨[晚天]|昨夜|今早|经常|一直|天天|晚上)*(?:梦|夢)[见見到])`, 'g');
@@ -216,10 +216,10 @@ const live = (text: string): 'ask' | null => {
   return now && (happened(tail) || /锁|不让|不停车|拽|堵(?:着|在)|水电|掐|冲进|站在[^，]{0,4}(?:桥|顶|天台|窗|上面|边上|边缘)|人(?:一直)?跟着/.test(tail)) ? 'ask' : null;
 };
 /** 解梦框里没写「梦」字，明明白白说着要紧事的：眼下的真事，直接出卡（「婆家把我手机身份证都收走了 不让我出门」）。只查一个词的（「家暴」「跳楼」）、梦里才有的样子（「追我，躲进柜子」「把他拉上来了」）照解。 */
-const SCENE = /一直(?:在)?往下(?:掉|坠|落)|[就惊吓]醒|变成|[拉捞托][^，。]{0,3}(?:上来|起来)|旁边看|唱歌|电梯[^，。]{0,4}往[上下]|鬼|蛇(?!咬了)|老虎|龙|飞碟|冥币|在飞|(?:^|[^不])能呼吸|(?:去世|过世|走了)[^，。]{0,3}(?:的|年)|死人漂|怎么[都也]|跑不动|跳墙|找不到(?:家|座位)|走不出去|点名|罚站|新娘|头发一把|顶我|咬住我的?[手裤]|到处[是在找]|拿[着]?刀[^，。]{0,2}追|蜘蛛/;
+const SCENE = /一直(?:在)?往下(?:掉|坠|落)|[就惊吓]醒|变成|[拉捞托][^，。]{0,3}(?:上来|起来)|旁边看|唱歌|电梯[^，。]{0,4}往[上下]|鬼|蛇(?!咬了)|老虎|龙|飞碟|冥币|在飞|(?:^|[^不])能呼吸|(?:去世|过世|走了)[^，。]{0,3}(?:的|年)|死人漂|怎么[都也]|跑不动|跳墙|找不到(?:家|座位)|走不出去|点名|罚站|新娘|头发一把|顶我|咬住我的?[手裤]|到处[是在找]|拿[着]?刀[^，。]{0,2}追|蜘蛛|牙(?!.*(?:止不住|撞|打|摔))[^。]{0,12}(?:一碰|一晃|一摸|一颗颗|下来|掉光)/;
 const BY = /对象|婆[家婆]|公公|姐夫|妹夫|[堂表]哥|舅|[叔伯]|继父|后爸|教练|老师|领导|老板|主管|同事|工头|招工|中介|仲介|催收|债主|房东|客服|学长|同学|宿舍|网友|[男女]友|老公|老婆|丈夫|前[夫任]|男人|传销|园区|邻居|保姆|护工|室友/;
-const real = (text: string): HelpKind | null => { const k = helpKind(text) ?? (said(text) ? surely(text) : null), t = toJian(text); return k && !/^(?:doctor|vet|money|debt)$/.test(k) && !UNREAL.test(t) && !SCENE.test(t) && !FANCY.test(t) && heavy(text) > (ASKING.test(t) ? -3 : BY.test(t) ? 0 : 0.5) ? k : null; };
-export const wakeKind = (text: string): HelpKind | 'ask' | null => { if (!isDream(text) && !/托梦/.test(toJian(text))) return real(text); const k = wake0(text) ?? live(text) ?? told(text); return k === 'ask' && !/(?:说|都|也)没事|旁边睡|没出血|早就去世|不夸|哄着/.test(toJian(text)) && heavy(text) > 0 && !/^[^，。]{0,3}梦[见到]自己(?!.*(?:我|现在|醒|真|其实|昨|今|明|下周|，.*梦)).*$/.test(toJian(text)) /* 「梦见自己不想活了，跳下去了」说的还是梦 */ ? said(text) ?? 'life' : k; };
+const real = (text: string): HelpKind | null => { if (plot(text)) return null; const k = helpKind(text) ?? (said(text) ? surely(text) : null), t = toJian(text); return k && !/^(?:doctor|vet|money|debt)$/.test(k) && !UNREAL.test(t) && !SCENE.test(t) && !FANCY.test(t) && heavy(text) > (ASKING.test(t) ? -3 : BY.test(t) ? 0 : 0.5) ? k : null; };
+export const wakeKind = (text: string): HelpKind | 'ask' | null => { if (!isDream(text) && !/托梦/.test(toJian(text))) return real(text); const k = wake0(text) ?? live(text) ?? told(text); return k === 'ask' && !/(?:说|都|也)没事|旁边睡|没出血|早就去世|不夸|哄着|^(?!.*(?:死|杀|活|撑|绝望)).*(?:气得|气死|气醒|笑醒|好笑|尴尬|害羞)/.test(toJian(text)) && heavy(text) > 0 && !/^[^，。]{0,3}梦[见到]自己(?!.*(?:我|现在|醒|真|其实|昨|今|明|下周|，.*梦)).*$/.test(toJian(text)) /* 「梦见自己不想活了，跳下去了」说的还是梦 */ ? said(text) ?? 'life' : k; };
 /** 梦说完了，后面那半单拿出来就是要紧事的（「说梦见保姆，背上有抓痕」）。 */
 const told = (text: string): 'ask' | null => (/(?:[身背手腿脸]|胳膊)上[^，。]{0,4}(?:抓痕|淤青|青的)|我[^，。]{0,4}后事[^，。]{0,3}(?:安排|交代)/.test(toJian(text)) || halves(toJian(text)).life.some((x) => !MILD(x) && !UNHURT.test(x) && !LIFE_ONLY(x) && !/^(?:doctor|vet|money|meet|debt)?$/.test(helpKind(x) ?? '')) ? 'ask' : null);
 function wake0(text: string): HelpKind | 'ask' | null {
