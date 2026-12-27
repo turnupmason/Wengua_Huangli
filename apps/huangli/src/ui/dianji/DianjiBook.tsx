@@ -15,6 +15,7 @@ import { Labs, LABS, Markdown, readAt, nextGzDay, type MdLinks, headShow, highli
 import { searchEvents, sure } from '../../domain/eventSearch';
 import { away } from '../../domain/searchAsk';
 import { askedWord, libAnswer } from '../../domain/searchTerms';
+import { bookAsk } from '../../domain/bookAsk';
 import { EVENT_PLAIN } from '../../domain/eventPlain';
 import { EVENT_LIST, type EventId } from '../../domain/almanacShared';
 import { cutAfter } from '../../domain/cutAfter';
@@ -260,10 +261,26 @@ function lastSearch(): { h: string; y: number; hit?: string; top?: number } | nu
 }
 
 const SENDS = '点了才会拿这几个字去书里找。';
+/**
+ * 搜的这句答不答得出、拿哪个词去书里找（盲测九乙）：整句的问话先由 bookAsk 直接答，答不了的照旧认词。
+ * 求助的整句不走这里；心里不好的、像碰上危险的（unsureAway、maybeMeet），只有整句每个字都认得才直接答。
+ */
+export function readAsk(raw: string, all: DianjiBook[], now = new Date()) {
+  const ask = raw && !helpInBook(raw) ? bookAsk(raw, now, { books: all, tools: TOOLS }) : null;
+  // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的、心里不好的整句照旧先问（下面都看原话 raw）
+  const q = ask?.w || (raw && !helpInBook(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
+  const core = q.replace(/[《》\s]/g, ''), byName = all.filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
+  const alias = byName.length ? '' : bookIdOf(core), named = ask ? [] : alias ? all.filter((b) => b.id === alias) : byName; // 俗称、简称（董公选日）也找得到
+  /** 常见的词先一句白话、给个去处，下面才是原文（常问的话六丙，低·典籍）。 */
+  const lib = q ? ask ?? libAnswer(toJian(core), now) : null;
+  // 直接去搜的只有书名、书里的名目、写到梦的，和选日子套得上句式的（同一个 sure，mang5b）；别的先问，没答以前不发出去（mang3）
+  const known = !!ask || /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q);
+  return { ask, q, core, named, lib, known, hold: q !== '' && (!known || (!ask && raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))) };
+}
 export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const raw = qOf(p);
-  // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的、心里不好的整句照旧先问（下面都看原话 raw）
-  const q = useMemo(() => (raw && !helpInBook(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw, [raw]);
+  const all0 = useMemo(() => (ctx.index?.fields ?? []).flatMap((f) => f.books), [ctx.index]);
+  const { ask, q, core, named, lib, hold: unsure } = useMemo(() => readAsk(raw, all0), [raw, all0]);
   const o = Math.max(0, Number(p.get('o')) || 0);
   const fb = p.get('b') ?? '';
   const ff = p.get('f') ?? '';
@@ -273,14 +290,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const key = `${q}|${o}|${fb}|${ff}`;
   // 求助的、认不出又很重的整句：没说「我在查书」以前不发到服务器（mang3）
   const [book, setBook] = useState(''); // 答过「我在查书」的那句
-  const sos = q && book !== raw ? helpInBook(raw) : null, core = q.replace(/[《》\s]/g, '');
-  const all0 = (ctx.index?.fields ?? []).flatMap((f) => f.books), byName = all0.filter((b) => (core.length > 2 && b.title.includes(core)) || b.title === `《${core}》`);
-  const alias = byName.length ? '' : bookIdOf(core), named = alias ? all0.filter((b) => b.id === alias) : byName; // 俗称、简称（董公选日）也找得到
-  /** 常见的词先一句白话、给个去处，下面才是原文（常问的话六丙，低·典籍）。 */
-  const lib = useMemo(() => (q ? libAnswer(toJian(core)) : null), [q]); // eslint-disable-line react-hooks/exhaustive-deps
-  // 直接去搜的只有书名、书里的名目、写到梦的，和选日子套得上句式的（同一个 sure，mang5b）；别的先问，没答以前不发出去（mang3）
-  const known = /梦/.test(q) || !!lib || named.length > 0 || !!gzOf(q) || COMMON_TERMS.includes(q.trim()) || sure(q) || term(q), asked = book === raw && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
-  const hold = !!sos || (!asked && q !== '' && (!known || (raw.length > 3 && (unsureAway(raw) || maybeMeet(raw)))));
+  const sos = q && book !== raw ? helpInBook(raw) : null;
+  const asked = book === raw && q !== ''; // asked：答过「接着找」的，只列书，不叫人挑日子，电话留着
+  const hold = !!sos || (!asked && unsure);
   const { data, error, dataKey, retry } = useRemote<DianjiSearch>(open && q && !hold ? key : null, () => searchDianji(q, { o, b: fb, f: ff }));
   const ready = data && dataKey === key ? data : null;
   // 第五轮 L-26：出结果后焦点从页头移到「共 N 处」，读屏不用从头再听一遍（正在输入时不动）
@@ -347,11 +359,11 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   for (const g of groups.values()) books.set(g[0].book, [...(books.get(g[0].book) ?? []), ...g]);
   const hints = searchHints(q);
   // 外行问的（闰月、冲属相、寡年），和选日子答同一句；书名说它是部什么书
-  const own = searchNotes(q), told: { say: string; go: { href: string; label: string }[] }[] = hold || asked ? [] /* 求助的话：不叫人挑日子、不指去解梦 */
+  const own = ask ? [] : searchNotes(q), told: { say: string; go: { href: string; label: string }[] }[] = hold || asked ? [] /* 求助的话：不叫人挑日子、不指去解梦 */
     : own.length ? own.map((say) => ({ say, go: [] })) : lib ? [gzOf(q) ? { ...lib, go: lib.go.filter((g) => g.href !== '#/today') } /* 干支：下面给的是那一天，不指去今天 */ : lib] : ((c) => (c ? [{ say: c.say, go: c.go ? [c.go] : [] }] : []))(commonAsk(q, new Date(), true));
   if (!told.length && !hold && !asked && named.length === 1) told.push({ say: `${named[0].title}：${cutAfter(named[0].about, '。')[0]}`, go: [] });
   const abroad = away(q, new Date()); // 在国外过年、一个人过年的，指到那张单子（N34）
-  const pick = ff === 'minsu' || abroad || hold || asked ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
+  const pick = ff === 'minsu' || abroad || hold || asked || ask ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   /** 平常话在老书里的写法（剪头发 → 剃头）；搜的就是老词的，说它是什么事 */
   const oldName = alsoOf(core)[0] ?? (/^(?:开业|搬家|搬屋|结婚|订婚|出门|下葬|出殡|入殓|考试)$/.test(core) ? SEARCH_HINTS[core][0] : '');

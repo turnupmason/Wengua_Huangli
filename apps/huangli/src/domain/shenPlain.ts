@@ -38,5 +38,6 @@ const T: [string, string][] = [
   ['阴阳交破 阴阳击冲 阳破阴冲 阴道冲阳 阴位 三阴', '阴阳相冲相克，老说法什么事都不做'],
 ];
 const MAP = new Map(T.flatMap(([ks, v]) => ks.split(' ').map((k) => [k, v] as const)));
+export const SHEN_NAMES = [...MAP.keys()];
 /** 名单以外的照实说书上没讲意思，不让人以为漏了（p26-11）。 */
 export const shenPlain = (n: string): string => MAP.get(n) ?? '书上只列名字，没说意思';
