@@ -194,6 +194,8 @@ export function termPattern(term: string, v: Map<string, string>): RegExp {
  */
 /** 检索结果一条的字数：手机上三行上下。 */
 const HIT_CHARS = 52;
+/** 一小节的正文不过这么多行的，算一段话：命中几句也只列一条。长的（逐条释义这类）一句一条。 */
+const SHORT_SECTION = 12;
 export async function search(
   read: DocReader,
   built0: Built,
@@ -227,26 +229,40 @@ export async function search(
         if (!res[0].test(doc)) continue;
         const paid = !!opt.free && d !== b.docs[0];
         let heading = '';
+        // 小节从哪一行起、正文有几行：标题和它下面的话是一条，不拆成两三条
+        let head = 0, took = -1;
+        const rows = doc.split('\n'), prose = new Map<number, number>();
+        rows.forEach((l, i, _, h = /^#{1,6}\s/.test(l)) => { if (h) head = i; else if (l.trim() && !/^\s*[|`]/.test(l)) prose.set(head, (prose.get(head) ?? 0) + 1); });
+        head = 0;
+        const kept = new Map<number, (typeof all)[number] & { title?: boolean }>();
         const flat = (l: string) => plain(l.replace(/\||<br\s*\/?>/g, ' ').replace(/^\s*([-*+>#]+|\d+[.)])\s*/, '').replace(/\s+/g, ' '));
-        doc.split('\n').forEach((line, i, all0) => {
-          if (/^#{1,6}\s/.test(line)) heading = plain(line.replace(/^#+\s*/, ''));
+        rows.forEach((line, i, all0) => {
+          const isHead = /^#{1,6}\s/.test(line), table = line.trim().startsWith('|');
+          if (isHead) { heading = plain(line.replace(/^#+\s*/, '')); head = i; }
           if (!res.every((r) => r.test(line))) return;
           if (!wantDark && DARK.test(line)) return;
-          if (paid) return void (out.locked = (out.locked ?? 0) + 1);
-          n++;
-          if (!shown) return;
-          out.total++;
-          for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
+          if (i === took) return; // 上面「入宅总论：」那一条已经带上了
+          const old = table ? undefined : kept.get(head);
+          if (old && !old.title && (prose.get(head) ?? 0) <= SHORT_SECTION) return;
           let text = flat(line);
-          if (/^.{1,36}[：:]$/.test(text)) { const next = all0.slice(i + 1).find((l) => l.trim()) ?? ''; if (!/^\s*[#|`]/.test(next)) text += flat(next); } // 「入宅总论：」这样只起个头的，带上下面头一条
+          if (/^.{1,36}[：:]$/.test(text)) { const at = all0.findIndex((l, k) => k > i && !!l.trim()), next = all0[at] ?? ''; if (!/^\s*[#|`]/.test(next)) { text += flat(next); took = at; } } // 「入宅总论：」这样只起个头的，带上下面头一条
+          if (!old?.title) {
+            if (paid) out.locked = (out.locked ?? 0) + 1;
+            else { n++; if (shown) out.total++; }
+          }
+          if (paid || !shown) { if (!table) kept.set(head, { title: isHead } as never); return; }
+          for (const r of res) if (forms.size < 20) forms.add(line.match(r)![0]);
           // 只给搜到的那句前后两三行（2026-12-25 视觉总监 31）：从这一句的开头起，句子太长的从前面十六个字起
           const word = Math.max(0, text.search(res[0])), from = Math.max(0, word - 30), stop = text.slice(from, word).search(/[。；！？][^。；！？]*$/);
           const at = stop >= 0 ? from + stop + 1 : word <= 30 ? 0 : word - 16;
-          const table = line.trim().startsWith('|');
-          all.push({
+          const one: (typeof all)[number] & { title?: boolean } = {
             rank: (DARK.test(line) ? 2 : table ? 1 : 0) - (res.some((r) => r.test(heading) || r.test(d.title)) ? 2 : 0) - (baby && BABY.test(line) ? 0.5 : 0) - (same ? 10 : 0) - (dream && f.id === 'minsu' ? 5 : 0),
             hit: { path: d.path, title: d.title, book: b.title, line: i + 1, heading, text: (at ? '…' + text.slice(at, at + HIT_CHARS).replace(/^[，、；：。！？）」』\s]+/, '') /* 第九轮 iOS 终版：截断处开头不留「…；」「…、」 */ : text.slice(0, HIT_CHARS)) + (text.length > at + HIT_CHARS ? '…' : ''), ...(table ? { table } : {}) },
-          });
+            title: isHead,
+          };
+          // 先命中小节名的，换成下面那句话（小节名仍在那句话上头）
+          if (old?.title) Object.assign(old, one, { rank: Math.min(old.rank, one.rank) });
+          else { all.push(one); if (!table) kept.set(head, one); }
         });
       }
       if (n) out.books.push({ id: b.id, title: b.title, field: f.id, n });
