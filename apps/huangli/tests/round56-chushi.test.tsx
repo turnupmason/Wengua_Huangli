@@ -84,10 +84,10 @@ describe('「找人帮忙」那行', () => {
     let c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '' } }); /* 草稿留着上一条测试写的 */ expect(flat(c)).not.toContain('找人帮忙'); fireEvent.click(btn(c, '起一课')); expect(flat(c)).not.toContain('找人帮忙'); cleanup();
     c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: '' } }); expect(flat(c)).not.toContain('找人帮忙'); fireEvent.change(c.querySelector('textarea')!, { target: { value: '梦见蛇' } }); expect(flat(c)).toContain('找人帮忙');
   });
-  it('选日子：点事项进来的说一声没打字，打过字的说一声打过、趁谁不在', async () => {
+  it('选日子：点事项进来的说一声没打字，有字没认出来的说一声、趁谁不在（盲测九甲：整句认全了的不摆）', async () => {
     const typed = vi.fn(), c = render(<EventPicker value={null} onPick={() => {}} onTyped={typed} search />).container;
     fireEvent.click(c.querySelector('.alm-events button')!); expect(typed).toHaveBeenLastCalledWith(null);
     const i = c.querySelector<HTMLInputElement>('input[type=search]')!;
-    for (const [q, from] of [['搬家', ''], ['等他出差我搬家', '他']]) { fireEvent.change(i, { target: { value: q } }); await waitFor(() => expect(c.querySelector('.alm-hit button'), q).toBeTruthy(), { timeout: 60000 }); fireEvent.click(c.querySelector('.alm-hit button')!); expect(typed).toHaveBeenLastCalledWith(from); }
+    for (const [q, from] of [['搬家', null], ['搬家 老潘那套', ''], ['等他出差我搬家', '他']]) { fireEvent.change(i, { target: { value: q } }); await waitFor(() => expect(c.querySelector('.alm-hit button'), q!).toBeTruthy(), { timeout: 60000 }); fireEvent.click(c.querySelector('.alm-hit button')!); expect(typed).toHaveBeenLastCalledWith(from); }
   });
 });

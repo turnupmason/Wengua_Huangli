@@ -28,6 +28,7 @@
 .app .home-acts button.is-main { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-days.is-got .add-cal button { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
 .app .home-form > .home-acts > button:is(.is-main, :only-child) { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); }
+.app .home-form > .home-acts > .is-main ~ button:not(.is-quiet) { flex: 1 1 auto; } /* 往下排的也铺满那一行，不缩成一小颗靠左 */
 .app .home-form > .home-acts > button:disabled { opacity: .45; }
 .app .home-form > .home-acts > button:only-child:not(:disabled) { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); } /* 一张表办成的那颗：整宽实底（D-0046 第 7 条），旁边的往下排 */
 .app .home-acts button.is-more { padding-inline: 0; border: 0; background: none; } /* 展开：字加「›」，不用按钮 */

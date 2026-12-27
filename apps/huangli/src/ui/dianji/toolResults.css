@@ -174,11 +174,10 @@ html:is([data-fs='2'], [data-fs='3']) .dj-plan9-grid > div { padding: 6px 5px 8p
 .dj-zhun-q label { display: flex; gap: 0.5em; align-items: flex-start; line-height: 1.5; }
 .dj-zhun-q input { margin-top: 0.3em; flex: none; }
 .dj-zhun-a { border-top: 1px solid var(--line, #ddd); padding-top: 0.6em; margin-bottom: 1em; }
-/* 推算 B10：古书各卡「标签｜内容」两列分界固定在 6 字宽（原来每张卡按自己最长的标签撑开，分界忽左忽右）；更长的标签自己折行 */
-.app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 6em minmax(0, 1fr); }
+/* 推算 B10：古书各卡「标签｜内容」两列分界固定在 6 字半宽（「这一年的气候」「《协纪辨方书》」一行放得下）（原来每张卡按自己最长的标签撑开，分界忽左忽右）；更长的标签自己折行 */
+.app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 6.6em minmax(0, 1fr); }
 .app .dj-result .dj-book-lines .dj-intro dt { min-width: 0; overflow-wrap: anywhere; }
-.app .dj-result .dj-book-lines .dj-intro dt :is(.alm-nw, .tw) { display: inline; white-space: normal; } /* 「《协纪辨方书》」折两行时第二行不往左凸 */
-@media (max-width: 520px) { .app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 5.5em minmax(0, 1fr); row-gap: 8px; } .app .dj-result .dj-book-lines .dj-intro :is(dd, dd + dt) { margin: 0; } html:is([data-fs='2'], [data-fs='3']) .app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 1fr; row-gap: 0; } html:is([data-fs='2'], [data-fs='3']) .app .dj-result .dj-book-lines .dj-intro dd + dt { margin-top: 12px; } } /* 手机也左名右值，长的自己换行；大字才上下排 */
+@media (max-width: 520px) { .app .dj-result .dj-book-lines .dj-intro { row-gap: 8px; } .app .dj-result .dj-book-lines .dj-intro :is(dd, dd + dt) { margin: 0; } html:is([data-fs='2'], [data-fs='3']) .app .dj-result .dj-book-lines .dj-intro { grid-template-columns: 1fr; row-gap: 0; } html:is([data-fs='2'], [data-fs='3']) .app .dj-result .dj-book-lines .dj-intro dd + dt { margin-top: 12px; } } /* 手机也左名右值，长的自己换行；大字才上下排 */
 /* 左名右文的单子（春牛怎么推的）：名和文同一条线，原来名低半行 */
 .app .dj-result .dj-more2-body > .dj-intro { align-items: baseline; }
 @media (min-width: 521px) { .app .dj-result .dj-more2-body > .dj-intro dd + dt { margin-top: 0; } }
