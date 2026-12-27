@@ -24,6 +24,7 @@ import { ASKS } from './nearAsk';
 import { maybeMeet, unsureAway } from './qiuzhu';
 import { fillEve, iso, lunarSay, nextLeap, ymdSay } from './searchDays';
 import { chongSha, cn, doc, libAnswer, lightSui, termAnswer, type Go } from './searchTerms';
+import { JIANCHU_SAY } from './plain';
 import { CAN, gzYear, heChong, jianCan, PLAIN } from './termCan';
 
 /** w：拿去书里找的那个词 */
@@ -201,6 +202,15 @@ const lib = (w: string, extra = '') => (_: string, now: Date) => { const a = lib
 const ask = (q: string, ...go: Go[]) => (_: string, now: Date) => { const a = C(q, now); return { say: a.say, go: go.length ? go : a.go ? [a.go] : [] }; };
 const HE = '结婚|领证|婚礼|嫁|娶|成亲|喜事|办酒';
 const SAYS: Say[] = [
+  [/[建除满平定执破危成收开闭]日.{0,2}[和跟与还]是?[建除满平定执破危成收开闭]日.{0,6}(?:哪个|好|选|区别|不一样)/, '建除', (s) => {
+    const two = [...s.matchAll(/([建除满平定执破危成收开闭])日/g)].slice(0, 2).map((m) => `「${m[0]}」${JIANCHU_SAY[m[1]]}。`);
+    return { say: `看办什么事，没有哪个样样都好。${two.join('')}照要办的事挑对得上的那天。`, go: [TODAY] };
+  }],
+  [/红[纱砂沙]日?.{0,8}(?:结婚|婚|嫁|能不能|忌)/, '红纱日', () => ({ ...libAnswer('红纱日')!, go: [pick('jiaqu')] })],
+  [/地支.{0,2}六合|六合.{0,4}(?:哪些|哪几|都有)/, '六合', s1('六对：子丑、寅亥、卯戌、辰酉、巳申、午未。换成属相是鼠和牛、虎和猪、兔和狗、龙和鸡、蛇和猴、马和羊。日子和自己的属相相合，办事顺一些；人合不合，最要紧的是处得来。', TODAY)],
+  [/白露.{0,10}(?:露|光脚|短袖|着凉|凉鞋|秋冻)/, '白露', s1('老话「白露身不露」：过了白露早晚凉，胳膊、脚、肚子别露在外头，怕着凉。中午热照样能穿凉鞋，不是哪天起就不许。', TODAY)],
+  [/(?:孩子|宝宝|小孩|娃).{0,12}(?:吓着|吓到|惊着|叫魂|喊魂|收惊)/, '小儿', s1('孩子老哭，先看是不是饿了、尿了、胀气、发烧；不退烧、哭得不对劲，赶快去医院。「叫魂」「收惊」是老辈人安慰人的法子：抱着轻轻拍，说「不怕，回来了」，开盏小灯。做了求个心安，不能当看病。', TODAY)],
+  [/(?:婚礼|结婚|婚期).{0,10}(?:还办|推迟|延期|改期|往后|照常办)|(?:白事|丧事|过世|去世|走了?).{0,12}(?:婚礼|婚期)/, '服丧', s1('没有写死的规矩。有的地方讲究百日内赶着办、或过了一年再办，有的地方照常办、只是从简：不闹、不放炮。先问两边长辈，尤其是至亲那一边；请帖没发的，往后挪一挪也不算坏兆头。', pick('jiaqu'))],
   [/宜.{1,4}(?:是说|是不是|就是|意思是).{0,4}(?:别的|其他|其它|平时|平常|不写).{0,5}(?:不能|不可以|不行|不要)|(?:没写|不写|没有写?)宜.{0,8}(?:不能|能不能|可以|就是)/, '宜', (s) => ({ say: `不是。「${/宜(?:沐浴|理发|出行|嫁娶|祭祀|打扫|扫舍|入宅|动土|[^是就意不能]{1,2})/.exec(s)?.[0] ?? '宜'}」只是说这天做这件事合适，没写的日子照常能做；要避开的写在「忌」里。洗澡、理发、打扫这类平常事，哪天都行。`, go: [TODAY] })],
   [/(?:星宿|二十八宿).{0,6}(?:西方|外国)?(?:星座|十二星座)|星座.{0,8}(?:星宿|二十八宿)/, '二十八宿', s1('不是一回事。西方星座照生日分十二个，一个管一个月；二十八宿是我们老祖宗把天上的星分成二十八组，黄历上一天轮一组当值，和生日没有关系。', TODAY)],
   [/(?:子时|十一点|11点|23点|半夜).{0,8}(?:今天还是明天|今天.{0,3}明天|算哪天|算哪一天|算第二天|怎么分|怎么算)/, '子时', s1('子时是晚上 11 点到凌晨 1 点。这里照民间通行的算法，过了 11 点就算第二天；也有几部书把 11 点到零点叫「夜子时」，仍算当天。', TODAY)],
@@ -264,7 +274,7 @@ const SAYS: Say[] = [
   // 五行、干支
   [/五行.{0,3}缺|命里?.{0,2}缺|^缺[金木水火土]/, '五行', s1('出生的年、月、日、时配成八个字，再数金、木、水、火、土各有几个，一个都没有的就叫「缺」。填上生日，起名那页会替你数好。缺了不用担心，老书多半拿来起名。', tool('qiming', '起名：填生日看五行'))],
   [/(?:我|自己|孩子|宝宝)?(?:是|属)?(?:什么|哪种|哪个)命(?:怎么|吗|$)|怎么(?:知道|看|查)(?:我|自己)?(?:是|属)?什么命/, '纳音', s1('老辈人说的「什么命」，看的是出生那一年的纳音，像1990年是路旁土、1996年是涧下水。搜「1990年是什么命」这样的，就直接告诉你。名字不分高低，当个趣谈。', link60)],
-  [/(?:天干地支|干支|六十甲子|十?天干|十二地支|地支).{0,8}(?:记|背|有哪|哪些|哪几|哪十|哪二|顺序|排|对应|生肖|属相|怎么念)/, '六十甲子', s1('天干十个：甲、乙、丙、丁、戊、己、庚、辛、壬、癸。地支十二个，对着属相记最快：子鼠、丑牛、寅虎、卯兔、辰龙、巳蛇、午马、未羊、申猴、酉鸡、戌狗、亥猪。两边从头一对一对往下配，六十对一轮。', link60)],
+  [/^(?!.*(?:六合|三合|六冲|三刑|六害)).*(?:天干地支|干支|六十甲子|十?天干|十二地支|地支).{0,8}(?:记|背|有哪|哪些|哪几|哪十|哪二|顺序|排|对应|生肖|属相|怎么念)/, '六十甲子', s1('天干十个：甲、乙、丙、丁、戊、己、庚、辛、壬、癸。地支十二个，对着属相记最快：子鼠、丑牛、寅虎、卯兔、辰龙、巳蛇、午马、未羊、申猴、酉鸡、戌狗、亥猪。两边从头一对一对往下配，六十对一轮。', link60)],
   [/(?:二十八|28)星?宿.{0,6}(?:分别|哪些|哪几|哪二|名字|有哪|都有|叫什么)/, '二十八宿', s1('东边是角、亢、氐、房、心、尾、箕，北边是斗、牛、女、虚、危、室、壁，西边是奎、娄、胃、昴、毕、觜、参，南边是井、鬼、柳、星、张、翼、轸。一天一颗轮着当值，今天是哪颗，今日页写着。', TODAY, doc('B081', '四、二十八宿择吉术', '书里讲「二十八宿」的那一段'))],
   [/黑道.{0,6}(?:神|哪几|哪六|有哪)/, '黑道', s1('黑道六神是天刑、朱雀、白虎、天牢、玄武、勾陈。轮到他们当值的日子叫黑道日，办大事差一些；上班、平常出门照常。', doc('B081', '六、黄道吉日', '书里讲黄道、黑道的那一段'))],
   [/黄道.{0,6}(?:神|哪几|哪六|有哪)/, '黄道', lib('黄道日')],
@@ -372,7 +382,7 @@ export function bookAsk(raw: string, now: Date, src: Src, half: Half = []): Book
   return got.length ? { say: got.map((x) => x.say).join(''), go: got.flatMap((x) => x.go.slice(0, 2)).filter((g, i, l) => l.findIndex((h) => h.href === g.href) === i), w: got[0].w } : null;
 }
 function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | null {
-  const s0 = clean(raw), s = normAsk(s0, now);
+  const s0 = clean(raw), s = normAsk(s0, now).replace(/([建除满平定执破危成收开闭])(?:这个)?字(?=是|什么|怎么|有|$)/, '$1日').replace(/^(?:黄历|日历|通书)上?(?:面)?(?:写|印|标)(?:着|个|的|了)*(?=.日)/, '');
   const t = !/《|书|谁|作者|朝代|年代/.test(raw) && src.tools.find((x) => s.includes(x.label) && only(s.replace(x.label, '□')));
   // 冲×煞×：照问的那个属相、那一边讲，不拿「煞北」去答「煞西」（第十一次盲测 m12b）；问能不能办事的，下面各答各的
   const cs = /我|你|能|可以|怎么办|化解/.test(s) ? null : chongSha(s);
@@ -386,16 +396,19 @@ function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | nu
   const pz = /([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])(?:日)?(?:不|忌)[^是能]/.exec(s)?.[1];
   if (pz && (/彭祖/.test(s) || /不(?:开仓|栽植|修灶|剃头|受田|破券|经络|合酱|决水|词讼|问卜|冠带|祭祀|穿井|哭泣|远行|苫盖|服药|安床|会客|吃犬|嫁娶)/.test(s))) return { say: `彭祖百忌里说${pz}日的那一条：${pz}日${pengzuOne(pz)}。旧时押韵的口诀，后半句说得重，当民俗看就好。`, go: [TODAY], w: '彭祖百忌' };
   const nayin = NAYIN.findIndex((x) => s.includes(x));
-  if (nayin >= 0 && /命|哪.{0,2}年|出生/.test(s) && YEAR_OK.test(s.replace(NAYIN[nayin], '□').replace(/命|出生|生人?|年/g, ''))) {
+  if (nayin >= 0 && /命|哪.{0,2}年|出生/.test(s) && YEAR_OK.test(s.replace(NAYIN[nayin], '□').replace(/纳音|命|出生|生人?|年/g, ''))) {
     const [g1, g2] = [JIAZI[nayin * 2], JIAZI[nayin * 2 + 1]], y1 = 1924 + nayin * 2, ys = [y1, y1 + 60].filter((y) => y <= now.getFullYear()).map((y) => `${y}、${y + 1}`);
     return { say: `${g1}、${g2}两年出生的，老辈人说是${NAYIN[nayin]}命，像${ys.join('、')}年。看的是出生那一年的纳音，名字不分高低，当个趣谈。`, go: [NIAN], w: NAYIN[nayin] };
   }
   const fd = festDay(s, now); if (fd) return fd;
   // 冲合刑害、「破日能不能拆房」：termCan.ts
   const gy = gzYear(s, now); if (gy && only(s.replace(gy.cover, '□'))) return { say: gy.say, go: [NIAN], w: '六十甲子' };
-  const hc = heChong(s); if (hc && only(s.replace(hc.cover, '□'))) return { say: `${hc.say}${canTail(s)}`, go: [doc('B008', '三合、五合、六合', '典籍里讲「合、冲」的那一段'), TODAY], w: hc.cover };
+  const hc = heChong(s); if (hc && only(s.replace(hc.cover, '□').replace(/(?:具体)?[冲合害刑]的?(?:是)?谁/, ''))) return { say: `${hc.say}${canTail(s)}`, go: [doc('B008', '三合、五合、六合', '典籍里讲「合、冲」的那一段'), TODAY], w: hc.cover };
   const jc = jianCan(s, (x) => { const y = YAO.find(([re]) => re.test(x)); return y ? [y[2], y[3]] : null; });
   if (jc && only(s.replace(/.日/, '□').replace(jc.cover, '□').replace(/去(?=□)|行不行$/g, ''))) { const id = eventOf(s); return { say: jc.say, go: [...(id ? [pick(id)] : []), TODAY], w: /.日/.exec(s)![0] }; }
+  // 「今天能不能剪头发」：结论是逐日算的，这里不猜，直接带到写着的那一页
+  const td = /^(今天|今日|明天|后天)(?:.{0,2})(?:能不能|可不可以|可以|适不适合|适合|合不合适|宜不宜|宜|能)去?(.+?)(?:吗|嘛|么|呢|不|吧)?$/.exec(s), te = td && eventOf(td[2]);
+  if (td && te && new RegExp(`^(?:${ACT})$`).test(td[2])) return { say: `${td[1]}能不能${td[2]}，看「今日」那一页${/^今/.test(td[1]) ? '' : `，翻到${td[1]}`}：写在宜里就能，写在忌里换一天。想另挑一天，点下面看这个月哪几天合适。`, go: [TODAY, pick(te)], w: td[2] };
   // 神佛的名字多是两个字（月老、妈祖），也答；拼音换出来的词照词答
   if (s.length < 3) {
     const l = libAnswer(s, now), f = l ? null : folkAsk(s, now, false, false, half);
@@ -405,7 +418,7 @@ function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | nu
   const a = years(s, now) ?? clock(s) ?? pair(s) ?? books(s, src);
   if (a) return a;
   // 下面两张表只看对上的那几个字：别的字里有认不得的，又像在说自己、说身边人的难处，照旧先问（「室友两天没出房门，说对不起大家」）
-  const doubt = !/白包|帛金|奠仪|随礼|份子钱/.test(raw) && (unsureAway(raw) || maybeMeet(raw)), fits = (re: RegExp) => { const m = re.exec(s); return !!m && (!doubt || only(s.replace(m[0], '□'))); };
+  const doubt = !/白包|帛金|奠仪|随礼|份子钱|(?:婚礼|婚期).{0,6}(?:还办|推迟|延期|改期)|[神佛]像|观音像|财神像/.test(raw) && (unsureAway(raw) || maybeMeet(raw)), fits = (re: RegExp) => { const m = re.exec(s); return !!m && (!doubt || only(s.replace(m[0], '□'))); };
   const folk = (k: ReturnType<typeof folkAsk>) => (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你]|死|哭|走了|反正|下一个|再也|最后|算了|给谁|谁来|谁管|谁陪/.test(rest)))(s.replace(k.cover, '□')) ? { say: k.say, go: k.go, w: k.w } : null);
   const sp = folk(spec(s, half)); if (sp) return sp;
   const fit = <T extends { say: string; w: string }>(a: T, re?: RegExp) => fitted(a, s, re, half);

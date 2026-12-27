@@ -19,5 +19,8 @@ describe('解梦：先看是谁在做', () => {
     expect(moodOnly(dreamThemes(dreamText('做了个很难过的梦')))).toBe(true); expect(moodOnly(dreamThemes(dreamText('梦见蛇 好害怕')))).toBe(false);
     for (const q of ['夢到自己吊在那邊，醒來覺得好可惜沒成功', '好绝望']) expect(see(q)).toBe('');
   });
+  it.each([['梦见牙刷断了', /^(?!.*掉牙)/], ['梦见跟人吵了一架', /吵/], ['梦见丢了的手机又找回来了', /找回/], ['夢見祖先牌位被風吹倒了', /家里的老人/], ['梦见屋子怎么收拾都收拾不完', /^.*收拾.*：/],
+    ['梦见包饺子，包了一桌子', /有人陪/], ['梦见自己住进了一座宫殿', /过得更好/], ['梦见我老婆跟我同学跳舞', /怕失去/], ['梦见和老婆跳舞', /轻快/], ['一直收拾行李，火车要开了还没收完', /怕误事/],
+  ])('自己请人出的题：%s', (q, want) => expect(see(q)).toMatch(want));
   it('大字不丢了主角', () => expect(dreamHead(dreamText('梦见一群鸟在头顶飞'), dreamThemes(dreamText('梦见一群鸟在头顶飞')))).toContain('鸟'));
 });
