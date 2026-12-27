@@ -31,7 +31,7 @@ async function addNative(d: IcsDay): Promise<string | null> {
     const { registerPlugin } = await import('@capacitor/core');
     const ahead = [d.ahead || []].flat();
     const { saved } = await registerPlugin<{ add(o: { title: string; date: string; notes: string; from?: number; to?: number; ahead?: number[] }): Promise<{ saved: boolean }> }>('CalendarAdd').add({ title: d.title, date: d.date, notes: icsText(d), ...(d.at && { from: d.at[0], to: d.at[1] }), ...(ahead.length ? { ahead } : {}) });
-    return saved ? isLate(d) ? '已加到日历。' : `已加到日历，${ahead.length ? `提前 ${ahead.join(' 天、')} 天和` : ''}前一天晚上 8 点会提醒。` : '';
+    return saved ? isLate(d) ? '已加到日历。' : d.ring ? `已加到日历，会在${d.ring}提醒。` : `已加到日历，${ahead.length ? `提前 ${ahead.join(' 天、')} 天和` : ''}前一天晚上 8 点会提醒。` : '';
   } catch { return null; }
 }
 
@@ -65,7 +65,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
     const name = offLock(name0) || hid.some((d, i) => d.title === HUSH && (hid.length < 2 || name0.includes(bare(days[i])))) ? HUSH : name0;
     const file = new File([icsCalendar(list.flatMap((d) => (d.then ? [d, say(d.then)] : [d])))], `${follow(name)}.ics`, { type: 'text/calendar' });
     const one = list.length === 1 ? list[0] : undefined, n = [one?.ahead || []].flat(), some = list.some((d) => d.morning), all = list.every((d) => d.morning);
-    const at = list[0]?.every && list.length > 1 && list.every((d) => d.date.endsWith('-01')) ? '每月 1 号晚上 8 点' : one?.weekly ? '每周那天到点' : one?.every ? '那天到点' /* 给家里打电话那条（32h） */ : list[0]?.every ? `每天${list[0].every} 8 点` /* L06g-1 */ : !one && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : !one && some && !all ? '前一天晚上 8 点或者当天上午 10 点' : !one && !some && list.every((d) => d.ahead) ? `每个日子提前${new Set(list.map((d) => String(d.ahead))).size === 1 ? ` ${[list[0].ahead!].flat().join(' 天、')} 天上午 10 点` : '几天'}和前一天晚上 8 点` /* r36f-6、N16i-5 */ : one?.late ? (one.at ? '当天提前 2 小时' : '当天早上 8 点') : `${one?.monthly ? '每月' : ''}${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}${all ? '当天上午 10 点' /* r06-32-5 */ : `前一天晚上 8 点${one?.dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}`}${one?.then ? '、第二天上午 10 点' : ''}`;
+    const at = one?.ring && !one.late ? one.ring : list[0]?.every && list.length > 1 && list.every((d) => d.date.endsWith('-01')) ? '每月 1 号晚上 8 点' : one?.weekly ? '每周那天到点' : one?.every ? '那天到点' /* 给家里打电话那条（32h） */ : list[0]?.every ? `每天${list[0].every} 8 点` /* L06g-1 */ : !one && list.every((d) => d.quiet && d.ahead) ? '每周四晚上 8 点' /* 周末约人那几条（05d-3） */ : !one && some && !all ? '前一天晚上 8 点或者当天上午 10 点' : !one && !some && list.every((d) => d.ahead) ? `每个日子提前${new Set(list.map((d) => String(d.ahead))).size === 1 ? ` ${[list[0].ahead!].flat().join(' 天、')} 天上午 10 点` : '几天'}和前一天晚上 8 点` /* r36f-6、N16i-5 */ : one?.late ? (one.at ? '当天提前 2 小时' : '当天早上 8 点') : `${one?.monthly ? '每月' : ''}${n.length ? `提前 ${n.join(' 天、')} 天和` : ''}${all ? '当天上午 10 点' /* r06-32-5 */ : `前一天晚上 8 点${one?.dawn ? '、当天上午 10 点' /* N29d-6 */ : ''}`}${one?.then ? '、第二天上午 10 点' : ''}`;
     const direct = opensDirect();
     if (!direct && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });

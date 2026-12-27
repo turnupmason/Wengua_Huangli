@@ -202,11 +202,15 @@ export function trialSteps(days: number, native: boolean, d = after(days)): stri
 }
 /** 日历那条放在扣款的前一天，全站都是前一晚 8 点响，正好提前两天：苹果要提前 24 小时取消，再晚就来不及。写哪天到期，不写「明天」：响的时候还有两天。due：扣款那天。 */
 export const DUE_SAY = '提前两天的晚上 8 点';
-export const dueDay = (due: string, what: '试用' | '会员' = '试用', native = isNative()): IcsDay => ({
-  title: `问卦•黄历${what}${Number(due.slice(5, 7))}月${Number(due.slice(8))}日到期，${what === '试用' ? '当天起扣款' : '自动续费的当天扣款'}`,
-  date: new Date(Date.parse(`${due}T00:00:00Z`) - 864e5).toISOString().slice(0, 10),
-  note: `不想续，今天就取消：${native ? '' : '打开问卦•黄历，'}${cancelAt(native)}里取消。`,
-});
+export const dueDay = (due: string, what: '试用' | '会员' = '试用', native = isNative()): IcsDay => {
+  const back = (n: number) => new Date(Date.parse(`${due}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10), md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日`;
+  return {
+    title: `问卦•黄历${what}${md(due)}到期，${what === '试用' ? '当天起扣款' : '自动续费的当天扣款'}`,
+    date: back(1),
+    ring: DUE_SAY,
+    note: `不想续，最晚${md(back(2))}取消：${native ? '' : '打开问卦•黄历，'}${cancelAt(native)}里取消。`,
+  };
+};
 /** 这几步在窄屏大字下（320 宽超大字一行十来个字）只在该断的地方断，字一个不改（D-0047 追加）：
  * 「12月31日以前到」连着，后面的路径「我的」›「我的账号」›「管理订阅」就从行头起、两行排完（原来「到「我的」›」占一行，路径折三行）；
  * 「当天不扣钱」「24 小时」「苹果账户」「30 天内」「取消，」不从中间拆（App 里 402 宽标准字出过「苹果账｜户」）。字间垫不断行的零宽字（同「用密码登录」），整句仍交给 tidy 排，引号、句尾照旧。
@@ -559,7 +563,7 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
           {status}
         </p>
         {/* 刚开始试用、快到期的：到期日以账号里的为准，再给一次加日历 */}
-        {member && plan !== 'permanent' && detail?.until && Date.parse(detail.until) - Date.now() < 10 * 864e5 && Date.parse(detail.until) - Date.now() > 2 * 864e5 && (
+        {member && plan !== 'permanent' && detail?.until && Date.parse(detail.until) - Date.now() < 10 * 864e5 && Date.parse(detail.until) - Date.now() > 3 * 864e5 /* 再近，前两天那晚 8 点可能已经过了 */ && (
           <CalendarButton label="到期前提醒我（加到日历）" name="问卦黄历-会员到期" days={() => [dueDay(ymd(new Date(detail.until!)), '会员')]} />
         )}
         {state === 'error' && (

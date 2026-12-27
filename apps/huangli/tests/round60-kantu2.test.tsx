@@ -32,7 +32,7 @@ describe('到期提醒', () => {
       const ring = Date.parse(`${d.date}T00:00:00Z`) - 4 * 36e5, charge = Date.parse(`${due}T00:00:00Z`); // 扣款最早在那天零点
       expect(charge - ring).toBeGreaterThan(24 * 36e5);
       expect(new Date(ring).toISOString().slice(0, 10)).toBe(new Date(charge - 2 * 864e5).toISOString().slice(0, 10));
-      expect(d.title).toContain(`${Number(due.slice(5, 7))}月${Number(due.slice(8))}日到期`); expect(d.title).not.toContain('明天');
+      expect(d.title).toContain(`${Number(due.slice(5, 7))}月${Number(due.slice(8))}日到期`); expect(ics).not.toContain('明天'); expect(d.ring).toBe(DUE_SAY);
     }
     expect(DUE_SAY).toBe('提前两天的晚上 8 点');
   });
