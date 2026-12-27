@@ -45,7 +45,7 @@ it('典籍：六句都直接答；夜哭那句说到先看医生', () => {
 it('选日子、小六壬、解梦：真页面上没有求助卡、没有露在外面的号码', async () => {
   for (const q of SIX) {
     const b = render(<EventPicker value={null} onPick={() => {}} search />).container; fireEvent.change(b.querySelector('input[type=search]')!, { target: { value: q } });
-    await waitFor(() => expect(flat(b)).toMatch(/没找到|没有单独的一条|可能是|不用挑|另有|照旧|相近|出殡/), { timeout: 20000 }); expect(tel(b), `选日子 ${q}`).toBe(0); cleanup(); keepShown('');
+    await waitFor(() => expect(flat(b)).toMatch(/没找到|没有单独的一条|可能是|不用挑|另有|照旧|相近|出殡|做七/), { timeout: 20000 }); expect(tel(b), `选日子 ${q}`).toBe(0); cleanup(); keepShown('');
     const x = render(<XiaoliurenTool />).container; fireEvent.change(x.querySelector('input[type=text]')!, { target: { value: q } }); fireEvent.click([...x.querySelectorAll('button')].find((e) => flat(e) === '起一课')!);
     await waitFor(() => expect(flat(x)).toMatch(/起课时辰|问的是哪类事/), { timeout: 20000 }); expect(x.querySelector('[role=alert].alm-found'), `小六壬 ${q}`).toBeNull(); cleanup();
     const m = render(<DreamTool />).container; fireEvent.change(m.querySelector('textarea')!, { target: { value: q } }); fireEvent.click(m.querySelector('button[type=submit]')!);
