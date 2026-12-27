@@ -18,7 +18,7 @@ import { EventPicker } from '../src/ui/common';
 import { SearchPage } from '../src/ui/dianji/DianjiBook';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
 import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
-import data from './fixtures/f11.json';
+import data from './fixtures/own-dianhua.json';
 
 vi.mock('../src/services/knowledge', async (orig) => ({
   ...(await orig<typeof import('../src/services/knowledge')>()),

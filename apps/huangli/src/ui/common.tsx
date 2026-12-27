@@ -332,7 +332,6 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
-          {(found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') /* 说了打电话，旁边就有号码 */ || !dictionary?.whole(q)) && <HelpLine from={apartFrom(q)} loud /> /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
           {found.none && <p className="alm-why-note">{tidy(found.none)}</p>}
           {found.extra && <Suspense fallback={null}><SearchMore {...found.extra} /></Suspense>}
@@ -348,6 +347,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           </p>
           {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part)) /* 六个字以内的引号 tidy 自己整块不拆，连着的标点也收得对（「嫁娶」：后面不多出半格）；这里只补七个字的 */}</p>)}
           {(found.none || found.tail) && goes}
+          {(found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && <HelpLine from={apartFrom(q)} loud /> /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
         </div>
       ) : (
       <>

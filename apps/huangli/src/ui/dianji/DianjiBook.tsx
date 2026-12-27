@@ -383,7 +383,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
       </header>
       {sos ? <CrisisHelp kind={sos} go="我在查书，接着找" goNote={SENDS} onGo={() => setBook(raw)} /> : hold && <AskFirst key={raw} q={cool(raw) ? raw.trim() : undefined}><Other onClick={() => setBook(raw)}>我在查书，接着找</Other><p style={{ margin: 0 }}><small>{tidy(SENDS)}</small></p></AskFirst>}
       {/* 搜的是书名、书里的名目、认得的平常词的不摆这一行；有字没认出来的、先问过的，带着号码 */}
-      {q && (hold || asked || (plain ? ready?.total === 0 && !told.length && !lib && !named.length : !(lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q)))) && <HelpLine bare={plain && !asked} loud={!hold && !(plain && !asked) /* 先问过、答了「接着找」的，和有字没认出来的，电话留一行 */} />}
+      {q && (hold || asked || !(plain || lib || named.length > 0 || gzOf(q) || COMMON_TERMS.includes(q.trim()) || whole(q) || term(q))) && <HelpLine loud={!hold /* 先问过、答了「接着找」的，和有字没认出来的，电话留一行 */} />}
       {!hold && !asked && <JieFound q={q} />}
       {!hold && ((hints.length > 0 && !(ready?.total === 0 && ready.suggest?.length)) || told.length > 0 || MISS.test(q) || named.length > 0 || pick || abroad || gzq) && (
         <p className="dj-hint">
@@ -504,6 +504,7 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
           </>
         )}
       </Gate>
+      {q && plain && !hold && !asked && ready?.total === 0 && !told.length && <HelpLine bare />}
     </div>
   );
 }
