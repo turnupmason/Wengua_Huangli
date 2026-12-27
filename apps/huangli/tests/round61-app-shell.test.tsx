@@ -15,7 +15,7 @@ afterEach(() => { cleanup(); app = true; localStorage.clear(); });
 const open = async (hash: string) => { cleanup(); location.hash = hash; const { container } = render(<App />); await waitFor(() => expect(container.querySelector('main h1, main h2, .dj-page')).toBeTruthy(), { timeout: 60000 }); return container; };
 
 it('App：推算、书、检索、「我的」里面几页，顶栏左边是「返回」，点了回上一层；几个栏目的首页还是品牌', async () => {
-  for (const [hash, up] of [['#/tuisuan/benming', '#/tuisuan'], ['#/dianji/book?b=B013', '#/dianji'], ['#/dianji/search?q=搬家', '#/dianji'], ['#/tixing', '#/wode'], ['#/renqing', '#/wode']]) {
+  for (const [hash, up] of [['#/dianji/book?b=B013', '#/dianji'], ['#/dianji/search?q=搬家', '#/dianji'], ['#/tixing', '#/wode'], ['#/renqing', '#/wode'], ['#/tuisuan/benming', '#/tuisuan'] /* 放最后：从推算点进书的，返回本来就回推算 */]) {
     const c = await open(hash), back = c.querySelector<HTMLElement>('.app-head button.app-brand');
     expect(back?.textContent, hash).toBe('‹ 返回');
     await act(async () => { back!.click(); });
