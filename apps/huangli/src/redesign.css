@@ -1134,7 +1134,7 @@ html:is([data-fs='2'], [data-fs='3']) .app .alm-rank li .alm-nw { display: inlin
 .app .leaf .leaf-yi-a { color: inherit; text-decoration: underline dotted var(--mo-3) 1px; text-underline-offset: 4px; padding-block: 6px; margin-block: -6px; /* 第十一轮 r29-7：点按范围 */ }
 .app .leaf .leaf-extra { margin: 4px 0 0; font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
 .app .leaf .leaf-ji-lead.is-big { margin: 4px 10px 0 0; /* 右边和卡片里别的字留一样宽（r35h） */ font-size: var(--fs-md); line-height: 1.5; color: var(--mo); }
-.app-fs-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.app-fs-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 4px; }
 .app .app-fs-menu .app-fs-link { display: flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--mo); font: var(--fs-md) var(--sn); text-decoration: none; }
 @media (max-width: 680px) { html[data-fs='3'] .app .app-fs-menu { width: min(400px, 100vw - 24px); gap: 3px 6px; } html[data-fs='3'] .app .app-fs-menu > p { margin-top: 0; } html[data-fs='3'] .app .app-fs-menu .app-fs-link { margin-top: -8px; font-size: var(--fs-sm); } } /* 超大字：三个去处照样摆一行，整张一屏放得下，「完成」不盖住哪一行 */
 /* 第十轮复测 p28-10：日期卡的标签点得开；样子照旧（里面还是 span），点按区补到 44 高。今日页、选日子都有，所以放这里 */
