@@ -39,7 +39,7 @@ import { TOOLS } from './dianji/toolList';
 import { lazyRetry } from './common';
 import { tidy } from './tidy';
 
-import { AccountFrame, type AccountProps as Props } from './AccountFrame';
+import { AccountFrame, accountPart, useAccountPart, type AccountProps as Props } from './AccountFrame';
 
 /** 推算页的项数（dianji/DianjiView.tsx TOOLS.length；那边是按需加载的，这里不引它，测试核对两边一致）。 */
 export const TOOL_COUNT = 21 - HIDDEN_TOOLS.length;
@@ -81,11 +81,12 @@ export function AccountSheet(props: Props) {
 export function AccountContent({ reason, user, entitlement, onClose }: Props) {
   // 登录前挑的那一档，登录后还是它
   const [plan, setPlan] = useState<HuangliProductId>(() => requestedProduct()?.id ?? IDS[0]);
-  const [signing, setSigning] = useState(reason !== 'join');
+  const [signing, setSigning] = useState(false), part = accountPart({ reason, user, entitlement }, signing);
+  useAccountPart(user ? undefined /* 登录了的由 Account 报，它还要看付款核对到哪 */ : part);
   const turn = (on: boolean) => { setSigning(on); const box = document.querySelector<HTMLElement>('.acct'), body = box?.querySelector('.acct-body'); box?.focus({ preventScroll: true }); if (body) body.scrollTop = 0; };
   return user === undefined ? <p className="acct-muted">正在读取账号…</p>
     : user ? <Account key={user.id} user={user} entitlement={entitlement} onDone={onClose} join={reason === 'join'} plan={plan} pick={setPlan} />
-    : !signing ? <Pitch plan={plan} pick={setPlan} go={() => turn(true)} />
+    : part === 'join' ? <Pitch plan={plan} pick={setPlan} go={() => turn(true)} />
     : <>
       {reason === 'join' && <><button type="button" className="acct-link acct-back" onClick={() => turn(false)}>‹ 会员有什么</button><p className="acct-lede">{tidy('先登录，再确认付款；只登录不扣款。')}</p></>}
       <SignIn />
@@ -442,6 +443,8 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
   const { state, detail, refresh } = entitlement;
   const member = state === 'member';
   const checkout = useCheckout(user.id, member, refresh);
+  const part = accountPart({ reason: join ? 'join' : 'account', user, entitlement }, false, !!checkout.pending);
+  useAccountPart(part);
   const [working, setBusy] = useState(false);
   const busy = working || !!checkout.busy;
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
@@ -564,8 +567,8 @@ function Account({ user, entitlement, onDone, join, plan: want, pick }: { user: 
   );
   return (
     <div className="acct-me">
-      {!(join && offer) && card}
-      {join && offer && <Gains />}
+      {part === 'me' && card}
+      {part === 'join' && <Gains />}
       {!low && said}
       {!member && checkout.pending && (
         <div className="acct-pending">

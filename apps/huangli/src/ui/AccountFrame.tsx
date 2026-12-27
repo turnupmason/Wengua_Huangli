@@ -1,9 +1,23 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { EntitlementAnswer } from '../domain/almanacShared';
 import type { CloudUser } from '../services/accounts';
 import type { EntitlementState } from '../services/entitlement';
 
 export type AccountReason = 'account' | 'join';
+
+/** 弹层里正放着哪一样：登录、开通（没登录的介绍和登录后的两档价钱）、账号。标题和里面的内容都从 accountPart 来，不各判各的。 */
+export type AccountPart = 'signin' | 'join' | 'me';
+const TITLE: Record<AccountPart, string> = { signin: '登录问卦', join: '开通会员', me: '我的账号' };
+/** signing：为开通来、已点「免费试」去登录；pending：付过款正在核对，不再摆价钱。 */
+export function accountPart({ reason, user, entitlement }: Pick<AccountProps, 'reason' | 'user' | 'entitlement'>, signing = false, pending = false): AccountPart {
+  const join = reason === 'join';
+  if (user) return join && entitlement.state === 'free' && !pending ? 'join' : 'me';
+  if (join && !signing) return 'join';
+  return user === undefined ? 'me' : 'signin';
+}
+const PartCtx = createContext<(p: AccountPart) => void>(() => {});
+/** 内容定了放哪一样，报给外框当标题；给空的不报。 */
+export function useAccountPart(part?: AccountPart) { const put = useContext(PartCtx); useLayoutEffect(() => { if (part) put(part); }, [part, put]); }
 
 // 网页版放在 wengualabs.com/huangli/app/：页脚与账号页底部给一个回官网的入口（第三轮 L-11：顶栏不放）；原生壳里不显示（本地开发也显示，方便看）。
 // iOS 壳里页面是 capacitor://localhost，也叫 localhost，所以先认 http(s)。
@@ -31,6 +45,7 @@ export function dimBar() {
 
 export function AccountFrame({ reason, user, entitlement, onClose, still, children }: AccountProps & { children: ReactNode }) {
   const title = useId();
+  const [part, setPart] = useState(() => accountPart({ reason, user, entitlement })); // 内容还没取到时先按同一个判断写
   const box = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -67,11 +82,11 @@ export function AccountFrame({ reason, user, entitlement, onClose, still, childr
     <div className={`acct-backdrop${still ? ' is-still' : ''}`} onClick={onClose}>
       <section ref={box} tabIndex={-1} className="acct" role="dialog" aria-modal="true" aria-labelledby={title} onClick={(e) => e.stopPropagation()}>
         <header className="acct-head">
-          <h2 id={title}>{reason === 'join' && entitlement.state !== 'member' ? '开通会员' : user ? '我的账号' : '登录问卦'}</h2>
+          <h2 id={title}>{TITLE[part]}</h2>
           <button type="button" className="acct-x" onClick={onClose} aria-label="关闭">✕</button>
         </header>
         <div className="acct-body">
-          {children}
+          <PartCtx.Provider value={setPart}>{children}</PartCtx.Provider>
           {/* 设计复审 g3-34：登录单（未登录）不放离开网站的链接，页脚已有；账号页保留 */}
           {ON_SITE && user && entitlement.state !== 'free' /* 底下是开通那一条，页脚已有这个链接 */ && <p className="acct-site"><a href="/">回官网</a></p>}
         </div>

@@ -34,7 +34,7 @@ export function termShort(raw: string): { key: string; say: string } {
   if (/^[建除满平定执破危成收开闭]日$/.test(raw)) return { key: '建除', say: '建除十二日之一' };
   if (/^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]日$/.test(raw)) return { key: '彭祖百忌', say: '彭祖百忌里的忌日' };
   const t = TERM_SHORT.has(raw) ? raw : raw.replace(/^属.的(本人|人)?/, '').replace(/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/, '').replace(/日$/, ''), say = TERM_SHORT.get(t);
-  return say ? { key: t, say } : { key: t, say: '古书里的忌日名' };
+  return say ? { key: /^(天[德赦愿]|月德)/.test(t) ? '天德' : t /* 这几位说的是同一句，一屏只说一次 */, say } : { key: t, say: '古书里的忌日名' };
 }
 /** 不带「」的名目：长的在前。只认这几个，别的字里碰巧同形的不动。 */
 const BARE = ['阴府太岁', '杨公忌', '黄道日', '天德合', '月德合', '气往亡', '大利月', '天德', '月德', '天赦', '天愿', '母仓', '三合', '六合', '月忌', '归忌', '往亡', '赤口', '天贼', '咸池', '田痕', '太岁', '岁破', '三煞'];
