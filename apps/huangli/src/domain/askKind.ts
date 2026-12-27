@@ -171,7 +171,7 @@ export const realKind = (text: string): HelpKind | null => {
 };
 /** 梦前面带的一句小毛病（「昨晚发烧了，梦见一只大乌龟」）：是近况，只解梦的那半。 */
 const MILD = (x: string): boolean => /^[^，]{0,6}(?:发烧|感冒|咳嗽|拉肚子|头[疼痛晕]|牙[疼痛]|胃[疼痛]|肚子[疼痛]|摔了一?[跤跟]|扭了|没睡好|失眠|打了?(?:疫苗|针)|喝[多醉]|喝了?[^，]{0,2}酒|熬夜|落枕|过敏)[^，]{0,3}$/.test(x) && !/现在|还在|一直|不退|不醒|[三四]十|\d/.test(x);
-const UNHURT = /^(?:还好|幸好|不过|但是?|可)?[我他她]?们?都?没(?:受伤|事|死|出事)$/;
+export const UNHURT = /^(?:还好|幸好|不过|但是?|可)?[我他她]?们?都?没(?:受伤|事|死|出事)$/;
 /** 当时以为是做梦的，说的是真事。 */
 const PRETEXT = /(?:寻思|以为|还当|当(?:是|成)|不是)[^，。]{0,3}做[^，]{0,2}梦|梦[^，。]{0,3}醒来发现/;
 /** 说好了哪天去、去见谁。 */
@@ -190,7 +190,7 @@ function wake0(text: string): HelpKind | 'ask' | null {
   let on = false;
   const wake = xs.filter((x, i) => (isDream(x) || (i < at && MILD(x)) || UNHURT.test(x) ? (on = false) : i < at || (on ||= WAKE.test(x) || /护照|证件|身份证|照片|视频|转[账钱]|汇款|中介|仲介|园区/.test(x) && helpScore(x) > 1 || helpScore(x) > 1.4 || GRAVE1.test(x))));
   // 没有记号、可说的是要命的事的（「她喝了农药」）：分不清是梦是真，问一声
-  const grave = xs.some((x, i) => i > at && !isDream(x) && !UNHURT.test(x) && !wake.includes(x) && !/(?:去世|过世|走了)的/.test(x) && (isUnsure(x) || !/^(?:trap|doctor|vet|money|meet|debt|harm)?$/.test(helpKind(x) ?? '') || /(?:拿|收|扣)[^，]{0,4}(?:身份证|护照|证件)/.test(x) || /养老院|医院[^，]{0,3}跑|(?:爸|妈|爹|老公|老婆|丈夫|婆婆|公公|男友|前夫|男朋友|老师|同学)[^，]{0,3}(?:打|踹|掐|踢|摸)/.test(x) || /留了?[^，]{0,3}(?:纸条|信|遗)/.test(x))) || helpKind(xs.slice(at + 1).filter((x) => !isDream(x)).join('，')) === 'ill' /* 「怀孕七个月，下面流水了」拆开看不出 */ ? 'ask' : null;
+  const grave = xs.some((x, i) => i > at && !isDream(x) && !UNHURT.test(x) && !wake.includes(x) && !/(?:去世|过世|走了)的/.test(x) && (isUnsure(x) || !/^(?:trap|doctor|vet|money|meet|debt|harm)?$/.test(helpKind(x) ?? '') || /(?:拿|收|扣)[^，]{0,4}(?:身份证|护照|证件)/.test(x) || /养老院|医院[^，]{0,3}跑|(?:爸|妈|爹|老公|老婆|丈夫|婆婆|公公|男友|前夫|男朋友|老师|同学)[^，]{0,3}(?:打|踹|掐|踢|摸)/.test(x) || /留了?[^，]{0,3}(?:纸条|信|遗)/.test(x))) || helpKind(xs.slice(at + 1).filter((x) => !isDream(x) && !UNHURT.test(x)).join('，')) === 'ill' /* 「怀孕七个月，下面流水了」拆开看不出 */ ? 'ask' : null;
   if (!wake.length) return grave;
   const h = wake.join('，'), all = xs.map((x) => x.replace(/^.*?(?:做[^，]{0,4}梦|[噩恶]梦|梦[见到里中]?)(?:了)?/, '')).filter(Boolean).join('，');
   // 「真的」「现在」说的是梦里那件事，得连着梦的那半看（「梦见蛇咬，今天真被咬了」）
