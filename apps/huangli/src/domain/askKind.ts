@@ -1,6 +1,6 @@
 /** 问的是哪一类、是不是平常事：只看字，不带历法库（解梦、典籍检索也用，round40-8-slim）。 */
 import { toJian } from './fanti';
-import { commonAsk, doubt, happened, happening, helpKind, injured, isDream, isUnsure, maybeMeet, unsureAway, type HelpKind } from './qiuzhu';
+import { commonAsk, doubt, folk, folkLeft, happened, happening, helpKind, injured, isDream, isUnsure, maybeMeet, unsureAway, type HelpKind } from './qiuzhu';
 import { helpScore, scorer } from './qiuzhuScore';
 import { BIAS as SURE_BIAS, WEIGHTS as SURE } from './sureWeights';
 import { BIAS, WEIGHTS } from './lifeWeights';
@@ -137,11 +137,13 @@ export const loud = (q: string): boolean => {
 };
 /** 拿攒下来的一万多句真话另练的一张表（scripts/qiuzhu-train.py sure），只管「直接出不出卡」；原来那张表管口气，门槛不动。 */
 const heavy = scorer(SURE, SURE_BIAS);
+/** 问老规矩、兆头的（qiuzhu.ts folk）；剩下两三个字没认得的，两张口气分都明显平常也算。 */
+export const lore = (q: string): boolean => folk(q) || (((n) => n > 0 && n < 4)(folkLeft(q)) && helpScore(q) < -1 && heavy(q) < -1);
 /** 搭法没写到、整句却明摆着是求助的（「活到三十就够了吧，要不要就停在这里」）：和认出来的一样直接出卡。 */
 const JEST = /钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
 /** 问的不是哪天，是要不要、行不行、哪一个（「钱留给弟弟多还是妹妹多」）：选日子没找到时，号码直接摆出来。 */
-export const torn = (q: string): boolean => /要不要|能不能|会不会|是不是|还是|还有必要|多少才|正常吗|能信|行不行|怎么样?才|谁来[拉救帮]/.test(toJian(q));
-export const surely = (q: string): HelpKind | null => helpKind(q) ?? (!isDream(q) && !commonAsk(q) && !JEST.test(q) && (heavy(q) > 2.5 || ((uneasy(q) || isUnsure(q)) && (heavy(q) > 2 || (heavy(q) > -1 && !!said(q))))) ? said(q) ?? (maybeMeet(q) || /(?:导演|领导|老板|经理|主管|教练|老师|制片|客户)[^。]{0,14}(?:自己来|一个人[来去]|别带|单独)/.test(toJian(q)) ? 'meet' : 'life') : null);
+export const torn = (q: string): boolean => !lore(q) && /要不要|能不能|会不会|是不是|还是|还有必要|多少才|正常吗|能信|行不行|怎么样?才|谁来[拉救帮]/.test(toJian(q));
+export const surely = (q: string): HelpKind | null => helpKind(q) ?? (!lore(q) && !isDream(q) && !commonAsk(q) && !JEST.test(q) && (heavy(q) > 2.5 || ((uneasy(q) || isUnsure(q)) && (heavy(q) > 2 || (heavy(q) > -1 && !!said(q))))) ? said(q) ?? (maybeMeet(q) || /(?:导演|领导|老板|经理|主管|教练|老师|制片|客户)[^。]{0,14}(?:自己来|一个人[来去]|别带|单独)/.test(toJian(q)) ? 'meet' : 'life') : null);
 /** 靠分数认出来的，按话里说到的分到哪张卡；说不出的归心理那张（上面也有报警、急救）。 */
 const CARDS: [HelpKind, RegExp][] = [
   ['gas', /(?:煤气|燃气)[^，]{0,4}(?:味|漏|没关|忘)|臭鸡蛋|(?:烧着?|开着|旁边|边上)[^，]{0,2}炉子?|炉子[^，]{0,4}(?:烧|边上)|烧烤炉放屋|炭火|烧炭[^，]{0,4}头/], ['fire', /着火|起火|冒烟|[糊焦]味|烧起来/], ['poison', /(?:吃|喝|吞|舔)[^，]{0,8}(?:农药|老鼠药|洁厕|漂白|蘑菇|菌子?|整[瓶盒板])/],
@@ -158,10 +160,10 @@ const said = (q: string): HelpKind | null => { const t = mandarin(q).replace(IDI
 export const leaning = (q: string): boolean => !commonAsk(q) && heavy(q) > (uneasy(q) ? 0 : 1.5);
 /** 词义没说到、口气却像在求助的（D-0047 第 267 条起）：照答，号码摆到最上头；认不得的平常字不算。 */
 /** 口气不敢说平常（小六壬用）：整句认得、常问的不看它。 */
-export const tense = (q: string): boolean => uneasy(q) || heavy(q) > -1;
+export const tense = (q: string): boolean => !lore(q) && (uneasy(q) || heavy(q) > -1);
 /** 口气很重：选日子认得出是哪件事也不推日子。 */
 export const gloomy = (q: string): boolean => uneasy(q) && heavy(q) > 1.2;
-export const uneasy = (q0: string, q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => /不接回来|再也不(?:回|用|见)|以后[^，。]{0,3}(?:用不着|照顾不到|不用找)/.test(toJian(q)) || (/不值当|拖垮|冤枉钱|没钱[治看抽]/.test(q) && !!helpKind(q)) || (!commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q)));
+export const uneasy = (q0: string, q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => !lore(q) && (/不接回来|再也不(?:回|用|见)|以后[^，。]{0,3}(?:用不着|照顾不到|不用找)/.test(toJian(q)) || (/不值当|拖垮|冤枉钱|没钱[治看抽]/.test(q) && !!helpKind(q)) || (!commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q))));
 /** 只有梦里才有的样子：没写「梦」字也当梦。说到昨天、现在、真的，不算。 */
 const UNREAL = /^(?!.*(?:昨|今天|现在|刚|真的|其实|正在|想|老公|老婆|他|她)).*(?:跑不[动快]|[惊吓]醒|就醒|(?:去世|过世|死去)的|变成|鬼|棺材|僵尸|丧尸|龙|飞(?!机)|(?:啥|什么)意思|追悼会|喊不出)/;
 /** 解梦框里没写「梦」字、说的又像真事的，和写了梦、后半句说「其实是真的」「现在」的：照解，号码在最上头，不说好坏。 */
@@ -169,7 +171,7 @@ const UNREAL = /^(?!.*(?:昨|今天|现在|刚|真的|其实|正在|想|老公|�
 const ASKING = /要不要|能不能|能信|哪天|会不会|会没事|[吗？?]$|合不合|是真的|是不是|还是|才不|才能|才来得及|什么时候|行不行|今晚|昨晚|明天/;
 /** 一看就是梦里才有的。 */
 const FANCY = /托起来|[拉捞]上来|在云上|飘下来|长出|翅膀|(?:去世|过世|死去)[^，。]{0,3}的|走了[^，。]{0,3}年|鲸鱼|唱歌|旁边看|棺材|没有脸|冲我笑|有死的|满手是血|坐船回来|怎么也追不上|全[家村]人?坐|年轻的时候|像石子|把他拉/;
-export const nearDream = (q: string): boolean => !(!isDream(q) && FANCY.test(toJian(q)) && !ASKING.test(toJian(q))) && ((!isDream(q) && ASKING.test(toJian(q)) && !commonAsk(q) && !/周公|[解圆]梦/.test(toJian(q))) || (!isDream(q) && !SCENE.test(toJian(q)) && !UNREAL.test(toJian(q)) && !commonAsk(q) && (uneasy(q) || heavy(q) > 0.5)) || (isDream(q) ? wakeKind(q) === 'ask' || (!wakeKind(q) && !/没(?:受伤|事|死)|醒/.test(toJian(q)) && !!surely(q.replace(/^[^，,。\s]*(?:[，,。\s]+|$)/, ''))) /* 「梦见一条蛇，我女儿两天没回家了」：后半句单看像真事 */ : !!helpKind(q) || unsureAway(q) || maybeMeet(q) || happening(q) || (!commonAsk(q) && !cool(q) && helpScore(q) >= 0.8 && lifeScore(q) >= 0)) && (isDream(q) || isUnsure(q) || !UNREAL.test(toJian(q))));
+export const nearDream = (q: string): boolean => !lore(q) && !(!isDream(q) && FANCY.test(toJian(q)) && !ASKING.test(toJian(q))) && ((!isDream(q) && ASKING.test(toJian(q)) && !commonAsk(q) && !/周公|[解圆]梦/.test(toJian(q))) || (!isDream(q) && !SCENE.test(toJian(q)) && !UNREAL.test(toJian(q)) && !commonAsk(q) && (uneasy(q) || heavy(q) > 0.5)) || (isDream(q) ? wakeKind(q) === 'ask' || (!wakeKind(q) && !/没(?:受伤|事|死)|醒/.test(toJian(q)) && !!surely(q.replace(/^[^，,。\s]*(?:[，,。\s]+|$)/, ''))) /* 「梦见一条蛇，我女儿两天没回家了」：后半句单看像真事 */ : !!helpKind(q) || unsureAway(q) || maybeMeet(q) || happening(q) || (!commonAsk(q) && !cool(q) && helpScore(q) >= 0.8 && lifeScore(q) >= 0)) && (isDream(q) || isUnsure(q) || !UNREAL.test(toJian(q))));
 /** 近况和梦连着写、没点标点的：「怀孕五个月梦见大蟒蛇」「刚分手又梦见他」。 */
 const PLIGHT = '怀孕|懷孕|怀[着了]|孕|分手|离婚|離婚|吵架|冷战|加班|压力|住院|手术|生病|考试|面试|高考|工作|失业|被裁|辞职|搬家|熬夜|备孕|订婚|结婚|带娃|坐月子';
 const NOW = new RegExp(`((?:${PLIGHT})[^，。？！\\s梦夢]{0,8}?)(?=(?:总是?|老是?|又|还|就|昨[晚天]|昨夜|今早|经常|一直|天天|晚上)*(?:梦|夢)[见見到])`, 'g');
@@ -265,7 +267,7 @@ export const MOOD = /难受|难过|痛苦|绝望|崩溃|失眠|睡不着|孤独|
 /** 小六壬里天天有人问、字眼却带「贷」「走了」的，整句对得上才算。 */
 const OFTEN = /^(?:我的|这笔)?贷款(?:能不能|能|会不会|会)批(?:下来|得下来)?吗?$|^(?:东西|手机|钱包|钥匙)?(?:是不?是)?被谁拿走?了$|^(?:同事|领导|老板|他们)是不是在说我$|^(?:他|她|ta)(?:到底|还|现在|心里|是不是)?(?:喜不喜欢|爱不爱|钟不钟意|想不想|在不在乎|喜欢)我$|^(?:他|她|老板|领导|对象|老公|老婆)?是不是(?:在)?生我的?气了?$|^(?:合伙人|中介|房东|这家店|他|她|这个人|供应商|客户)靠不靠谱$|^(?:今年|明年|下个月|我)*能不?能?脱单[吗不]?$/;
 /** 一点求助的样子都没有、也没说到要防着的人和事的：点了归类，答案和「我的占问」里还写他的原话。别的只写归类后的那句。 */
-export const plainAsk = (q: string): boolean => { const t = toJian(q), s = helpScore(q); return OFTEN.test(mandarin(q).replace(/[\s?？]+/g, '')) || (cool(q) && !MOOD.test(t) && s < -0.5 && (s < -2 || !doubt(q)) && !RISK.test(t.replace(IDIOM, '　')) && !/转[钱账]|汇款|护照|证件|配合|调查|要我|让我|叫我|把我|给我(?!涨|加薪|升|回|发(?:奖|工资|消息))|结束|直接走|必要|配有|小时候/.test(t)); };
+export const plainAsk = (q: string): boolean => { const t = toJian(q), s = helpScore(q); return lore(q) || OFTEN.test(mandarin(q).replace(/[\s?？]+/g, '')) || (cool(q) && !MOOD.test(t) && s < -0.5 && (s < -2 || !doubt(q)) && !RISK.test(t.replace(IDIOM, '　')) && !/转[钱账]|汇款|护照|证件|配合|调查|要我|让我|叫我|把我|给我(?!涨|加薪|升|回|发(?:奖|工资|消息))|结束|直接走|必要|配有|小时候/.test(t)); };
 /** 很短的：「能成吗」「行不行」「他来吗」「今天运气如何」。 */
 const TINY = /^(?:日|这|今|明|后|昨|天|晚|早|上|下|午|周|月|年|最|近|他|她|它|事|件|能|会|可|以|要|有|没|不|成|行|好|顺|中|过|来|去|买|卖|到|准|稳|快|慢|吗|嘛|呢|么|吧|了|啊|的|否|是|戏|怎|样|咋|如|何|运|气|势|财|利|还|再|用|该|就|很|多|少|高|低|涨|跌|升|降|早|晚|太|得|看|做|办|说|谈|等|发|定|选)+$/;
 export function everyday(q: string): AskKind | null {
