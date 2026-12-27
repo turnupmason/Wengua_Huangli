@@ -33,9 +33,16 @@ describe('典籍里问民间规矩', () => {
   it('心里撑不住、身上难受的不拿规矩去答', () => {
     for (const q of ['产后整夜睡不着，有时候会冒出很可怕的念头，怕伤到孩子', '出了月子以后整夜睡不着，脑子里全是可怕的念头', '怀孕流血了怎么办', '葬礼回来不想活了']) expect(readAsk(q, ALL, NOW).ask, q).toBeNull();
   });
+  it.each([
+    ['我儿子2019年生属什么', /2019年.*属猪/], ['77年的蛇今年多大', /属蛇.*周岁 49/], ['2012年是龙年吗', /^是。.*属龙/], ['老虎和猴子能做夫妻吗', /相冲/], ['灶王爷哪天回来', /初四/], ['端午戴五色绳到什么时候剪', /下头一场雨/], ['貔貅头朝哪', /朝门外/], ['出门看见送葬的车', /不是坏兆头/],
+    ['新车第一天要注意什么', /慢慢开/], ['chongyangjie chi shenme', /重阳糕/], ['bb出世幾耐可以出街', /满月/], ['腊月能搬家吗', /^能。/], ['端午节能不能结婚', /^能/], ['妈祖为什么叫天后', /林默/], ['卧室能不能放绿植', /一两盆/], ['为什么不能在阳台晒被子', /不编/],
+  ])('换着问也答得出：%s', (q, re) => expect(said(q)).toMatch(re));
+  it('问的是自己手上的一件事、说的是难处，不拿一类的老话去答', () => {
+    for (const q of ['房子能卖掉吗', '签证能过吗', '孩子能考上重点吗', '戒指放哪儿了', '明天搬家会下雨吗', '猫尿血了，一直躲着叫', '我要是不在了猫怎么办', '带着孩子一起走 哪天', '那个房东晚上老来敲门 还有备用钥匙', '月子里一个人熬，真的熬不动了', '宝宝整夜闹 我怕我哪天失手']) expect(readAsk(q, ALL, NOW).ask, q).toBeNull();
+  });
   it('一样一句，不重、不写规则名和书外的话；App 首版不指向没有的推算', () => {
     const says = ROWS.map((r) => r[2]); expect(new Set(says).size).toBe(says.length);
     expect(says.filter((x) => /规则集|底本|审定|undefined/.test(x) || !/[。]$/.test(x))).toEqual([]);
-    expect(readFileSync('src/domain/folkAsk.ts', 'utf8').match(/tool\('(?:zhanyan|xiaoliuren|jiemeng)'/g)).toHaveLength(4); // 都在 CALENDAR_ONLY 的分支里
+    expect(readFileSync('src/domain/folkAsk.ts', 'utf8').match(/tool\('(?:zhanyan|xiaoliuren|jiemeng)'/g)).toHaveLength(3); // 都在 CALENDAR_ONLY 的分支里
   });
 });

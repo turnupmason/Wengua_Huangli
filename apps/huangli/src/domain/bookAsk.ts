@@ -15,7 +15,7 @@ import { CALENDAR_ONLY } from './flags';
 import { CHONG, JIAZI, SHU_HAI, SHU_PO, SHU_XING, ZHI, dayGz, ke, sheng, zhiAt, zi } from './ganzhi';
 import { chunCount, nearYear } from './guaNian';
 import { lichunDay, lichunYear } from './lichun';
-import { folkAsk, normAsk } from './folkAsk';
+import { canThen, folkAsk, normAsk } from './folkAsk';
 import { askSearch } from './searchAsk';
 import { commonSearch } from './searchCommon';
 import { maybeMeet, unsureAway } from './qiuzhu';
@@ -132,8 +132,8 @@ function clock(s: string): BookAns | null {
 const DIR: Record<string, string> = { 申: '南', 子: '南', 辰: '南', 寅: '北', 午: '北', 戌: '北', 亥: '西', 卯: '西', 未: '西', 巳: '东', 酉: '东', 丑: '东' };
 const LIU = '六合', ANI = `属?([${SHU}])`;
 function pair(s: string): BookAns | null {
-  const m = new RegExp(`^(?:为什么|为啥|说|听说|老话)*${ANI}的?人?(?:和|跟|与|配|对|同)?${ANI}的?人?(.*)$`).exec(s);
-  if (m && /属|合|配|冲|婚|在一起|过日子/.test(s) && new RegExp(`^(?:${TOK}|结婚|在一起|过日子|般配|配|相克|相害|婚|两个|不合|合|成|谈恋爱|处对象|长久)*$`).test(m[3])) {
+  const m = new RegExp(`^(?:为什么|为啥|说|听说|老话)*${ANI}的?人?(?:和|跟|与|配|对|同)?${ANI}的?人?(.*)$`).exec(s.replace(/老(?=[虎鼠])|小(?=[狗猪兔羊马牛鸡猴])/g, '').replace(/([猴兔])子/g, '$1'));
+  if (m && /属|合|配|冲|婚|在一起|过日子|夫妻|朋友/.test(s) && new RegExp(`^(?:${TOK}|结婚|在一起|过日子|般配|配|相克|相害|婚|两个|不合|合|成|谈恋爱|处对象|长久|做|当|夫妻|朋友|合伙|搭档)*$`).test(m[3])) {
     const [a, b] = [m[1], m[2]], x = ZHI[SHU.indexOf(a)], y = ZHI[SHU.indexOf(b)], i = zi(x);
     const how = a === b ? '是同一个属相，不冲也不害' : CHONG(x) === y ? '正相对，老说法叫相冲' : zhiAt(13 - i) === y ? '是六合，老说法合得来' : [zhiAt(i + 4), zhiAt(i + 8)].includes(y) ? '是三合，老说法合得来' : SHU_HAI[x] === y ? '老说法叫相害，比相冲轻' : (SHU_XING[x] ?? '').includes(y) || SHU_PO[x] === y ? '老说法里有一点小不合，比相冲轻得多' : '不冲也不害，没什么讲究';
     return { say: `属${a}和属${b}${how}。属相只看出生年一个字，合不合，最要紧的是两个人处得来。`, go: [HEHUN], w: CHONG(x) === y ? '相冲' : LIU };
@@ -353,7 +353,7 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
     const l = libAnswer(s, now), f = l ? null : folkAsk(s, now);
     return l ? (s === s0 ? null : { ...l, w: s }) : f && { say: f.say, go: f.go, w: f.w };
   }
-  if (s.length > 24 || /梦(?!林)/.test(CALENDAR_ONLY ? s : s.replace(/周公解梦|解梦大全|解梦/g, '')) || /[他她]/.test(s)) return null;
+  if (s.length > 24 || /梦(?!林)/.test(CALENDAR_ONLY ? s : s.replace(/周公解梦|解梦大全|解梦|^(?:老|总|常|昨晚)?(?:做|有)了?(?:噩|恶)梦(?=怎么|要不要|能不能|说出|有什么)/g, '')) || /[他她]/.test(s)) return null;
   const a = years(s, now) ?? clock(s) ?? pair(s) ?? books(s, src);
   if (a) return a;
   // 下面两张表只看对上的那几个字：别的字里有认不得的，又像在说自己、说身边人的难处，照旧先问（「室友两天没出房门，说对不起大家」）
@@ -366,8 +366,10 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   if (y) return { say: `《中华择吉》里说，${y[1]}宜挑${y[2]}${y[3] ? `，避开${y[3]}` : ''}。哪几天合适，几部书合起来看好了，点下面。`, go: [pick(y[4]), YAO_DOC], w: y[0].exec(s)![0] };
   // 民间规矩、节日、神佛、属相（folkAsk.ts）。只问「X 是什么、有什么讲究」、X 又是老词的，照老词答，和单搜它一样
   const core = s.replace(/^(?:什么是|什么叫|啥是|啥叫)/, '').replace(/(?:是什么意思|是什么|是啥|什么意思|有什么讲究|怎么看|有什么用|(?:是)?干什么的|要注意什么)$/, '');
-  const whole = libAnswer(s, now), k = whole || EVENT_NAMES().has(core) || word(core, now, src, s) ? null : folkAsk(s, now, doing(s));
+  const whole = libAnswer(s, now), k = whole || EVENT_NAMES().has(core) || word(core, now, src, s) ? null : folkAsk(s, now, doing(s), doubt);
   if (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你谁]|死|哭|走了/.test(rest)))(s.replace(k.cover, '□'))) return { say: k.say, go: k.go, w: k.w };
+  const can = !whole && !k && !doubt && s.length < 14 && doing(s) ? canThen(s, now) : null, ev = can ? eventOf(s) : undefined;
+  if (can && ev) return { say: can, go: [pick(ev)], w: new RegExp(ACT).exec(s)![0] };
   if (whole) { // 整句已经答得出的，只把那个词挑出来去书里找；单搜一个词的照原来的答
     const w = subs(s).find((v) => v !== s && v.length > 1 && !/[几有说能]/.test(v) && only(s.replace(v, '□')) && libAnswer(v, now)?.say === whole.say);
     return w ? { ...whole, w } : null;

@@ -84,7 +84,8 @@ describe('后来没见过的三批里答不上的', () => {
     for (let y = 2020; y < 2040; y++) expect(said(`${y}年五黄在哪个方位`)).toContain(`五黄在${at[(5 - yearStar(y) + 9) % 9]}`);
   });
   it('问哪天、那天合不合适的，不拿名词解释顶上', () => {
-    for (const q of ['明天适合搬家吗', '今天宜理发吗', '哪天领证好', '我什么时候能结婚', '除夕能剪头发吗', '安床吉日', '好多蚂蚁在搬米']) expect(read(q).ask, q).toBeNull();
+    for (const q of ['明天适合搬家吗', '今天宜理发吗', '哪天领证好', '我什么时候能结婚', '安床吉日', '好多蚂蚁在搬米']) expect(read(q).ask, q).toBeNull();
+    expect(read('除夕能剪头发吗').ask).toMatchObject({ say: expect.stringMatching(/^能，.*宜不宜还是看那天/), go: [{ href: '#/pick?e=titou' }] }); // 先答能不能，再带去挑日子
   });
   it('像求助的一句都不直接答', () => {
     for (const q of ['奶奶刚走能搬新家吗', '在多伦多留学，室友两天没出房门，说对不起大家', '我不想有明天了', '没有明天了', '子时上路，不回来了', '我的忌日']) expect(read(q).ask, q).toBeNull();
