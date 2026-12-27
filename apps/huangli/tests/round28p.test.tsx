@@ -61,8 +61,8 @@ describe('先问那一屏', () => {
     c = xl(H); fireEvent.click(btn(c, '感情顺不顺')); expect(out(c)).toContain('你问「感情顺不顺」'); expect(flat(c)).not.toContain(H); expect(localStorage.getItem('huangli.asks') ?? '').not.toContain(H);
   });
   it('猜哪一项', () => { for (const [q, a] of [['领导今天脸色不对', '工作顺不顺'], ['耳机好像忘了拿', '东西丢在哪了'], ['跟男朋友吵了一架他不说话', '感情顺不顺'], ['单位被告上法庭', '官司顺不顺'], ['孩子作业老是写不完', '孩子的事顺不顺']]) expect(readyFor(q)[0], q).toBe(a); expect(new Set(readyFor('领导今天脸色不对')).size).toBe(readyFor('随便').length); });
-  it('像求助的：原话只留一小行，电话和求助在最前', () => {
-    const c = render(<AskFirst><button>平常</button></AskFirst>).container, t = flat(c); expect(t.startsWith('先问一声，是哪一样？')).toBe(true); expect(t.indexOf('报警')).toBeLessThan(t.indexOf('有人伤害我')); expect(t.indexOf('被困住了')).toBeLessThan(t.indexOf('平常')); cleanup();
+  it('像求助的：号码在最上头，底下照样是平常几样', () => {
+    const c = render(<AskFirst q="我" near><button>平常</button></AskFirst>).container, t = flat(c); expect(t.startsWith('要是真的在发生：')).toBe(true); expect(t.indexOf('报警')).toBeLessThan(t.indexOf('平常')); expect(t.indexOf('平常')).toBeLessThan(t.indexOf('有人伤害我')); cleanup();
     for (const q of ['我撑不下去了还有意义吗', '不想过了', '他不让我出门怎么办']) expect(cool(q), q).toBe(false);
     const x = xl('活着好累什么时候到头'); expect(phones(x.querySelector('.dj-result')!).length).toBeGreaterThan(1); expect(out(x)).not.toContain('你问');
   });

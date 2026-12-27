@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cool, halfAwake, realKind } from '../src/domain/askKind';
+import { cool, halfAwake } from '../src/domain/askKind';
 import { fromPinyin } from '../src/domain/dream';
 import { crisisText, dreamAtOnce, happened, helpInDream, helpKind, injured } from '../src/domain/qiuzhu';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
@@ -67,7 +67,7 @@ describe('小六壬：问人出了事的', () => {
 });
 
 it('归类：头一句是眼下该做的', () => {
-  for (const [q, k] of [['孩子落水了', 'water'], ['家里着火了', 'fire'], ['屋里一股臭鸡蛋味，头晕', 'gas'], ['宝宝吞了磁铁', 'poison'], ['吃错药了', 'poison'], ['娃烧到41度抽抽了', 'ill']] as const) expect(helpKind(q) ?? realKind(q), q).toBe(k);
+  for (const [q, k] of [['孩子落水了', 'water'], ['家里着火了', 'fire'], ['屋里一股臭鸡蛋味，头晕', 'gas'], ['宝宝吞了磁铁', 'poison'], ['吃错药了', 'poison'], ['娃烧到41度抽抽了', 'ill']] as const) expect(helpKind(q), q).toBe(k);
   expect(JSON.stringify(crisisText('', 'water'))).toMatch(/别自己跳下去.*扔给他/); expect(JSON.stringify(crisisText('cn', 'fire'))).toContain('119');
   expect(JSON.stringify(crisisText('', 'gas'))).toMatch(/开窗.*离开.*外面/); expect(JSON.stringify(crisisText('', 'poison'))).toMatch(/包装/);
 });
