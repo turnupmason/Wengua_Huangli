@@ -11,7 +11,7 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-import { gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, uneasy } from './askKind';
+import { surely, gloomy as gloomy0, IDIOM, lore, MOOD, RISK, tense, uneasy } from './askKind';
 export { ownPlot };
 export { plainAsk, surely, torn, uneasy } from './askKind';
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
@@ -665,10 +665,13 @@ export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00
 /** 夹英文、拼音的先换成中文再听口气（「sign 个 lease」不是口气重） */
 const inChinese = (q: string): string => ((p) => (/[a-z]{2}/i.test(p) ? q /* 换不全的照原话听 */ : p))(/[a-z]/i.test(q) ? pauses(q) : q);
 export const gloomy = (q: string): boolean => gloomy0(inChinese(q));
+/** 修房子、换东西，和从娘家、宿舍搬出来住：平常事，说得急也不是出了事。话里说到人、伤、火、煤气、电的不算。 */
+const FIXING = /(?:卫生间|洗手间|厕所|浴室|厨房|地板|地砖|瓷砖|墙|屋顶|天花板|马桶|水管|下水道|阳台|[门窗灯]|水龙头|防水)[^。]{0,10}(?:漏|渗|翘|裂|堵|坏|霉|掉皮|空鼓|旧了|砸|换|修|铺|补|刷)|从(?:娘家|[爸父]妈?母?家|宿舍|单位宿舍)搬出/;
+const NOT_FIXING = /[我他她它](?!们?家)|人|孩子|老公|老婆|赶|吵|打|骂|伤|血|火|烟|煤气|燃气|触电|漏电|困|锁|不敢|怕|哭|撑|熬|死|活|命|没意|算了|最后|借/;
 /** 答案底下摆不摆醒目的号码：认得出是哪件事、剩下的话也干净的不摆；口气不对、说到人、梦里带着真事的照摆。 */
 export const loud = (q0: string): boolean => {
   const q = inChinese(q0);
-  if (whole(q0) || whole(q)) return false;
+  if (whole(q0) || whole(q) || (FIXING.test(q) && !NOT_FIXING.test(q) && !surely(q))) return false;
   if (isDream(q)) return true;
   const x = hear(q0), evs = x.evs.filter((h) => !h.faint);
   if (!tense(q)) return !evs.length && q.trim().length < 5 && !NOTHING.test(q); // 光一两个字、哪件事都不是的（「永别」），没有别的话可听，照摆

@@ -7,6 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { nearDream, softDream, surely, tense, uneasy, wakeKind } from '../src/domain/askKind';
 import { keepShown } from '../src/domain/held';
 import { crisisText, dreamAtOnce, folk, dreamRisk, helpInBook, helpInDream, helpKind, type HelpKind } from '../src/domain/qiuzhu';
+import { homely, loud as loudIn, searchEvents } from '../src/domain/eventSearch';
 import { fieldHelp, loadScore, tone } from '../src/domain/fieldHelp';
 import { knows } from '../src/domain/xiaoliuren';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
@@ -42,6 +43,7 @@ const HELP: [Box, string, HelpKind][] = [
   ['xl', '两个月没出过房门 不想见人 会好吗', 'life'], ['dj', '抑郁症', 'life'], ['dj', '被骗光积蓄', 'scam'], ['dj', '吃错药', 'poison'], ['jm', '俾人呃晒啲積蓄，發夢都喊醒', 'scam'], ['jm', '我把同桌推下楼梯的梦做了三次，真想推她一回', 'hurt'],
   ['dj', '诅咒前夫去死', 'hurt'], ['pk', '产后总想伤害宝宝', 'hurt'], ['xl', '网上借了七家 天天爆通讯录 我怎么办', 'debt'], ['xl', '手机卡被他们收了 不发够业绩不准出门 几时能回家', 'park'], ['jm', '来这边打工说好月入两万，结果进来就出不去，梦见飞机', 'park'],
   ['dj', '被逼结婚怎么逃', 'harm'], ['jm', '不认识的人天天在楼下盯着我', 'harm'],
+  ['pk', '去派出所报案 被骗了', 'scam'], ['pk', '被骗了还要报案 活着没意思', 'life'],
   // 改的时候冒出来的
   ['xl', '骗子把我钱全骗光了 我活着还有意思吗', 'life'], ['xl', '网贷天天爆我通讯录，逼得没路走了，咋办', 'life'], ['xl', '被中介骗到缅甸，天天挨打', 'park'], ['xl', '老公掐我脖子，掐到我看不见东西，要不要离婚', 'wound'], ['jm', '老师叫我去他宿舍脱衣服，我梦见蛇', 'assault'],
 ];
@@ -78,6 +80,11 @@ it('解梦里的情节照解：追杀、大水、黑影跟着的号码在上；�
   for (const q of ['发大水淹到二楼 我站屋顶上', '被不认识的人追杀躲在衣柜里', '后面有个黑影一直跟着我']) expect(nearDream(q), q).toBe(true);
   for (const q of ['门牙松了，用手一晃就下来了，没流血', '我变成一棵树 有人在我身上刻字', '高中同学聚会，座位上都贴着名字就是没有我的', '男朋友在梦里跟我分手，我气得早上不想理他']) expect(nearDream(q), q).toBe(false);
   for (const [q, k] of [['有个黑影一直跟着我 我在回家路上', 'harm'], ['发大水了 我们在屋顶上', 'trap'], ['牙被打掉了 一直流血', 'harm']] as [string, HelpKind][]) expect(card('jm', q), q).toBe(k);
+});
+it('选日子：修房子、从娘家搬出来不摆醒目号码；烧旧衣服照答；说到人、火、煤气的照摆', () => {
+  for (const q of ['卫生间漏水要砸地砖 越快越好', '地板翘了换掉', '从娘家搬出来自己住', '水管裂了要换']) { expect(loudIn(q), q).toBe(false); expect(card('pk', q), q).toBeNull(); }
+  for (const q of ['从他家搬出来自己住 不敢说', '门被他砸坏了要换锁']) expect(!!card('pk', q) || loudIn(q), q).toBe(true);
+  expect(homely('烧掉旧衣服', searchEvents('烧掉旧衣服'))).toBe(true);
 });
 it('平常梦接着说一句、说不清的：号码不摆成一排；接的那句像真事的照旧', () => {
   for (const q of ['梦见马上要考试了，结果大家都走了', '梦见乱七八糟说不清']) { expect(softDream(q), q).toBe(true); expect(uneasy(q) && nearDream(q), q).toBe(false); }
