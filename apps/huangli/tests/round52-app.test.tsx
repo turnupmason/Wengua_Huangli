@@ -130,7 +130,7 @@ describe('宿曜、起名、文昌', () => {
     await waitFor(() => screen.getByLabelText('姓'), { timeout: 15000 });
     fill('姓', '赵'); fill(/^名（选填）/, '龘');
     await press('看结果');
-    await until(/字库没有「龘」，连起来顺不顺口看不了/);
+    await until(/字库没有「龘」，连起来顺不顺口不好说/);
     expect(bare(document.querySelector('.dj-ans')!.textContent)).not.toContain('读音顺口');
   }, 40000);
   it('摘要带上想要的字；配得少的说为什么少、怎么多看', async () => {
