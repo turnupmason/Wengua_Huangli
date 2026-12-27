@@ -26,7 +26,7 @@ import { cnDate, loadBookTables, qmTables, late, loadLunar } from '../toolBase';
 import { backTo } from '../FoldEnd';
 import { DateBox } from '../../DateBox';
 import { AskFirst, CrisisHelp, HelpLine, Other, PhoneLine, Phones, Spent } from '../../CrisisHelp';
-import { askFrame } from '../../../domain/frame';
+import { askFrame, wholeDream } from '../../../domain/frame';
 import { dreamHalf, halfAwake, realKind, wakeKind } from '../../../domain/askKind';
 import { cool } from '../../../domain/askKind';
 import { helpScore } from '../../../domain/qiuzhuScore';
@@ -267,7 +267,10 @@ export function DreamTool() {
   /** 记进「我的梦」、朋友打开时说的那一句（合起来看的）。 */
   const headAll = one ? `梦见${hrs.now!.dreamTitle(whole, themes0.slice(0, 2), ran!) || ran}：${themes0[0]?.t.head ?? '多和心事有关'}` : head;
   /** 写了、没单独说法的几样：说一声，免得以为没看完。 */
-  const missed = ran && found && ready ? hrs.now!.dreamMissed(whole, [...themes0.map((t) => t.hit), ...matchDream(list, whole).map((d) => westWord(d.name, whole)), ...Object.keys(TONGYI).filter((k) => whole.includes(k)), ...STOP.filter((k) => whole.includes(k)) /* f30-5：马上、结果这类整词跳过的，不报「书里没有」 */, ...menglin.now!.matchMenglin(mlData!.entries, whole, 30).flatMap((e) => menglin.now!.mlHitKeys(e, whole))]) : [];
+  const seenWords = ran && ready ? [...themes0.map((t) => t.hit), ...matchDream(list, whole).map((d) => westWord(d.name, whole)), ...Object.keys(TONGYI).filter((k) => whole.includes(k)), ...STOP.filter((k) => whole.includes(k)) /* f30-5：马上、结果这类整词跳过的，不报「书里没有」 */, ...menglin.now!.matchMenglin(mlData!.entries, whole, 30).flatMap((e) => menglin.now!.mlHitKeys(e, whole))] : [];
+  const missed = found && ready ? hrs.now!.dreamMissed(whole, seenWords) : [];
+  /** 每样都认得、没说眼下的事、也不是先问过才来的：底下不摆求助那行。别的都摆，带着号码（盲测九甲：点了「只是梦」以后一个号码都没有）。 */
+  const known = found && isDream !== ran && wholeDream(ran!, (w) => seenWords.includes(w));
   const gone = !!themes0[0]?.word.startsWith('过世的');
   /** 「老是、总是」对书时已去掉（dreamText），这里从原话里看。 */
   const scary = BAD_DREAM.test(whole) || /老是|总是|天天|连着/.test(ran ?? '');
@@ -275,6 +278,8 @@ export function DreamTool() {
   const quiet = !!themes0[0] && isCrisis(themes0[0].hit);
   /** 梦里挨打、被关、有声音叫人去死：只给中性的一句和求助那行，不算好坏、不分享、不记（r28j-3）；书里的原文照列。 */
   const dark0 = ran && !english && !quiet ? darkDream(ran) : null, dark = dark0 === 'life' && gone ? null /* 过世的亲人叫跟着走，另有一段说法 */ : dark0;
+  /** 像险情的，电话在标题上面。 */
+  const phoneUp = !!ran && !quiet && !risky && (!!dark || halfAwake(ran) || (!found && (!cool(ran) || doubt(ran))));
   // 第十轮 p21-10：图上最大的字是结论，梦本身放小字；说得重的旧说不带
   /** 复制文字里的链接：带上「掉牙」这样几个字，朋友打开先看到这一条，再写自己的（r38-2）；不带原话。 */
   const shareUrl = () => { const w = hrs.now!.themeTitle(seen); return `${shareBase()}#/tuisuan/jiemeng${w && hrs.now!.dreamThemes(`梦见${w}`)[0]?.t === seen[0].t ? `?from=1&q=${encodeURIComponent(w)}` : ''}`; };
@@ -356,7 +361,7 @@ export function DreamTool() {
     if (failed) setLoadVersion((v) => v + 1); // 先前没取到，再点「解梦」就是重试
   };
   /** 说了是梦：补上「梦见」再解，记下来、回来看都不再问一遍。 */
-  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!), hot = !!k || happening(ran!) || unsureAway(ran!) || maybeMeet(ran!) || (saysDream(ran!) ? halfAwake(ran!) : !cool(ran!) && weighty(ran!)); if (hot) setAsked(t); if (k ? !/^(?:trap|water|fire|gas|ill|poison|lost|vet|doctor|money)$/.test(k) : realKind(ran!) === 'harm' || unsureAway(ran!) || maybeMeet(ran!) || (hot && !happening(ran!) && (!saysDream(ran!) || helpScore(ran!) >= 1.5))) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
+  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!), hot = !!k || happening(ran!) || unsureAway(ran!) || maybeMeet(ran!) || (saysDream(ran!) ? halfAwake(ran!) : !cool(ran!) && weighty(ran!)); if (hot) setAsked(t); if (k ? !/^(?:trap|water|fire|gas|ill|bleed|poison|lost|vet|doctor|money)$/.test(k) : realKind(ran!) === 'harm' || unsureAway(ran!) || maybeMeet(ran!) || (hot && !happening(ran!) && (!saysDream(ran!) || helpScore(ran!) >= 1.5))) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
   /** 不是梦的，指到别处；原话不带过去。 */
   const elsewhere = <><a href="#/pick">想问哪天办，去选日子<span className="go" aria-hidden="true"> ›</span></a><a href="#/tuisuan/xiaoliuren">想问顺不顺，去小六壬<span className="go" aria-hidden="true"> ›</span></a></>;
   /** 只记着，不解（r21）：不算次数。空的、不是中文的、求助的话照「解梦」那条路说。 */
@@ -393,7 +398,7 @@ export function DreamTool() {
     requestAnimationFrame(() => backTo(browse.current));
     browse.current?.focus({ preventScroll: true });
   };
-  const staleDream = !!ran && !look && ran !== text.trim();
+  const staleDream = !!ran && !look && ran !== text.trim() && ran !== fromPinyin(text.trim()) /* 打拼音的，框里还是拼音 */;
   const inTheme = theme ? list.filter((d) => d.theme === theme) : [];
   /** 按类别浏览里找一样东西（r21-11：一类七八十条，没处搜）。 */
   const found1 = find.trim() ? ((q, as) => [...list.filter((d) => as.includes(d.name)), ...list.filter((d) => !as.includes(d.name) && (d.name.includes(q) || q.includes(d.name)))])(find.trim(), (TONGYI[find.trim()] ?? '').split(' ') /* 「掉牙」书里叫「牙齿脱落」（r22-G） */).slice(0, 20) : [];
@@ -438,9 +443,9 @@ export function DreamTool() {
         {ready && (
           <>
             {/* 第十轮 F3：先白话、再说老书算好算不好；凶的不标红，过世的亲人不说「彩头」 */}
-            {!quiet && !risky && (!!dark || halfAwake(ran!) || (!found && (!cool(ran!) || doubt(ran!)))) && <PhoneLine /> /* 像险情的，电话在标题上面；平常的只有卡片底下那行小字 */}
+            {phoneUp && <PhoneLine /> /* 像险情的，电话在标题上面；平常的只有卡片底下那行小字 */}
             <Answer tone={old.tone === '吉' && !gone && !oldWait && !dark ? 'ji' : undefined} head={dark ? '这样的梦不好受，先缓一缓' : head} say={dark ? '梦多和白天的经历、心情有关，不是预告，也不是你做错了什么。' : say} rows={!found || quiet || dark ? [] : oldWait ? [['算好还是不好', late.net ? '没取到' : '正在翻老书…'], ['老书怎么说', late.net ? '没取到，点下面的「重试」。' : '马上就好…']] : [...(old.good ? [['算好还是不好', old.good] as [string, string]] : []), ...(/^老书里没有正好说到/.test(old.say) ? [] /* 书里没有的不用告诉他（p21c-4） */ : [['老书怎么说', old.say] as [string, string]])]} />
-            {!quiet && !risky && look !== 'friend' && <div style={{ margin: '-16px 0' }}><HelpLine /></div>}
+            {!quiet && !risky && look !== 'friend' && !known && <div style={{ margin: '-16px 0' }}><HelpLine loud={!phoneUp /* 上面已经有一行的不重复 */} /></div>}
             {!found && !quiet && !dark && <div className="dj-chips no-print" style={{ marginTop: 0 }} role="group" aria-label="点一个最像的，先看它"><span>{tidy('点一个最像的，先看它')}</span>{(NEAR.find(([re]) => re.test(ran!)) ?? NEAR[NEAR.length - 1])[1].map((w) => <button key={w} type="button" onClick={() => { setText(`梦见${w}`); setPick(''); setShared(''); show(`梦见${w}`, null); }}>{w}</button>)}</div>}
             {quiet && <CrisisHelp />}
             {dark && <Todo items={[dark === 'harm' ? '要是白天也有这样的事，找一个信得过的人说，或者报警。' : '醒来心里还难受，找一个信得过的人说说，也可以打心理热线。', '常做这样的梦、睡不好，去问问医生。']} />}

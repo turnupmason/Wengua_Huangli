@@ -116,7 +116,7 @@ export function AlmanacLock({ title, text, action = { label: joinLabel(title), o
       {children}
       <div className="alm-lock-price">
         {priceRows(priceText(native ? null : localRegion())).map(([money, note]) => <p key={money}><b>{money}</b>{note && <small>{note.match(/[^，]+，?/g)!.map((x) => <span key={x} className="alm-nw">{x}</span>)}</small>}</p>)}
-        <p>{tidy(trialSay(native))}</p>
+        <p>{cutNw(trialSay(native)) /* 只在逗号后折，不留「不收钱。」单独一行 */}</p>
         <details className="alm-more"><summary>{chargeHead()}</summary><small>{tidy(chargeNote(native))}</small></details>
       </div>
       {action && <button type="button" onClick={action.onClick}>{cutNw(action.label) /* 「免费试 7 天，定稿打印」大字号时只在逗号后折 */}</button>}

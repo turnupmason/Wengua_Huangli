@@ -2,6 +2,7 @@
 .remind-card > p:not(.remind-note), .keep-ask p:not(.remind-note), div.remind-warn p, .keep-more p { margin: 0; font: var(--fs-md) / 1.6 var(--sn); color: var(--mo); }
 .app .keep-acts button, .app .keep-file, .app .keep-steps button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--leaf); color: var(--mo); font: 600 var(--fs-md) var(--sn); cursor: pointer; }
 .app .keep-acts .is-main { flex: 1 0 100%; min-height: 52px; font-size: var(--fs-lg); border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }
+.app .keep-acts > .is-main ~ * { flex: 1 1 auto; box-sizing: border-box; } /* 主按钮占一整行，旁边的也铺满自己那一行，不缩成一小颗靠左 */
 .app .keep-acts button:disabled { opacity: 0.6; cursor: default; }
 .keep-file { position: relative; }
 .keep-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }

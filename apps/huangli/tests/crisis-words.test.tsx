@@ -104,14 +104,14 @@ it('分种类：中风、孕晚期大出血、先走一步、天台问跳不跳�
   expect(['流血', '中风', '赌博', '服药', '看病哪天好'].map(helpInBook)).toEqual([null, null, null, null, null]); // 典籍里搜一个词是在查书
 });
 it('常年留的那一行：点开四个电话都在；先问的那句底下一定有热线', async () => {
-  const c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '面试' } }); const line = [...c.querySelectorAll('button')].find((b) => /找人帮忙/.test(b.textContent!))!;
+  const c = render(<XiaoliurenTool />).container; fireEvent.change(c.querySelector('input[type=text]')!, { target: { value: '面试那边的老潘' } }); const line = [...c.querySelectorAll('button')].find((b) => /找人帮忙/.test(b.textContent!))!;
   expect(flat(line)).toBe('心里撑不住，或者正有危险：找人帮忙›');
   fireEvent.click(line);
   expect(flat(c)).toMatch(/12356.*120.*110.*12338/);
   expect(crisisText('us', 'all').tel.map((x) => x.tel)).toEqual(['988', '911', '1-800-799-7233']);
   expect(crisisText('', 'all').danger).toMatch(/当地/);
   const v = await search('隔壁阿姨说的那个老规矩');
-  await waitFor(() => expect(flat(v)).toMatch(/你问「隔壁阿姨说的那个老规矩」。想看哪一样？.*心理12356/), { timeout: 20000 });
+  await waitFor(() => expect(flat(v)).toMatch(/没找到「隔壁阿姨说的那个老规矩」.*找人帮忙/), { timeout: 20000 });
   const a = await search('不想再坚持了');
   expect(flat(a)).toMatch(/心理援助热线12356/);
 });

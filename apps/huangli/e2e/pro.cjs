@@ -141,7 +141,7 @@ async function freePro(page, ctx) {
   const cmp = await anchuang.locator('.pro-cmp').textContent();
   assert(cmp.includes('同日对「嫁娶（迎亲）」'), '比较表列出同日对嫁娶的结论');
   const [c1, c2] = await Promise.all([0, 1].map((i) => anchuang.locator('.pro-cmp td').nth(i).boundingBox()));
-  assert(Math.abs(c2.y - c1.y) < 2 && c2.x > c1.x && (await noHScroll(page)), '390 宽：两日比较左右两栏');
+  assert(c2.y >= c1.y + c1.height && Math.abs(c2.x - c1.x) < 2 && (await noHScroll(page)), '390 宽：两日比较上下排');
   await page.screenshot({ path: `${out}/pro-compare-390.png`, fullPage: false });
   await anchuang.locator('.pro-cands li').nth(1).getByRole('button', { name: '定为此日' }).click();
   assert((await anchuang.locator('.pro-cands li').count()) === 1 && (await anchuang.getByRole('button', { name: '换一天' }).count()) === 1, '定了日子只留那一天，另有「换一天」');
@@ -377,7 +377,9 @@ async function freePro(page, ctx) {
   const redSheet = (await page.textContent('.print-sheet')).replace(/⁠/g, '');
   assert(redSheet.includes('二〇二七年六月十五日') && (await page.locator('.print-sheet [aria-label="盖章处"]').count()) === 1 && redSheet.includes('择日师：某师傅') && !INTERNAL.test(redSheet), '竖排红单：日期写汉字，有盖章处与署名，不出内部用语');
   assert(await page.locator('.ps-red-body').evaluate((el) => getComputedStyle(el).writingMode === 'vertical-rl'), '红单竖排');
-  assert(await noHScroll(page), '手机上竖排先放大给看，左右划的只是单子，页面不横滑');
+  assert((await noHScroll(page)) && (await sheetFits(page)), '手机上竖排先给整张');
+  await page.click('.print-sheet');
+  assert((await noHScroll(page)) && !(await sheetFits(page)), '点一下放大看字，左右划的只是单子，页面不横滑');
   await page.click('.print-sheet');
   assert((await noHScroll(page)) && (await sheetFits(page)), '手机上红单不横向滚动，整张（含最左一列、盖章框）在屏内');
   // 第四轮 G-01：竖排内容整张在红纸里（不往外撑），标题在最右第一栏
@@ -436,7 +438,6 @@ async function freePro(page, ctx) {
   await page.check('label:has-text("竖排白底单") input');
   await page.waitForSelector('.print-sheet.ps-red.is-mourn');
   assert((await page.locator('.print-sheet').evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgb(255, 255, 255)' && !(await page.locator('label:has-text("不印红底")').count()), '安葬的竖排单白底，没有「不印红底」（本来就不印红）');
-  await page.click('.print-sheet'); // 点一下看整页
   assert(!INTERNAL.test(await page.textContent('.print-sheet')) && (await noHScroll(page)) && (await sheetFits(page)), '白底竖排单不出内部用语，手机上不横向滚动、整张在屏内');
   await page.screenshot({ path: `${out}/pro-zang-white-mobile.png`, fullPage: true });
   await page.click('text=‹ 返回');
