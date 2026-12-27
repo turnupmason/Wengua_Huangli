@@ -90,8 +90,46 @@ describe('卡不许自己消失', () => {
   it('人情账「记下」以后，交给页面顶上那张接着摆；平常名字不交', async () => {
     const { GiftsView } = await import('../src/ui/GiftsView'); render(<GiftsView />);
     fireEvent.change(screen.getByLabelText('谁'), { target: { value: '被他打到住院' } }); expect(tels(document.body).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: '记下' })); await waitFor(() => expect(kept).toHaveBeenCalledWith('harm')); expect(JSON.stringify({ ...localStorage })).not.toContain('打到住院');
+    fireEvent.click(screen.getByRole('button', { name: '记下' })); await waitFor(() => expect(kept).toHaveBeenCalledWith({ kind: 'harm', note: expect.stringContaining('那里写「亲友」') })); expect(JSON.stringify({ ...localStorage })).not.toContain('打到住院');
     kept.mockClear(); fireEvent.change(screen.getByLabelText('谁'), { target: { value: '小林' } }); fireEvent.click(screen.getByRole('button', { name: '记下' })); await new Promise((r) => setTimeout(r, 100)); expect(kept).not.toHaveBeenCalled();
+  });
+  const form = (props: Partial<Parameters<typeof Say>[0]> = {}) => {
+    const One = () => { const [v, setV] = useState(''), [shut, setShut] = useState(false); return shut ? <p>记好了</p> : <section><Say value={v} onValue={setV} max={12} {...props}>{(b, help) => <><input aria-label="名字" {...b} />{help}</>}</Say><button onClick={() => setShut(true)}>记下</button></section>; };
+    return render(<One />);
+  };
+  const say = (t: string) => fireEvent.change(screen.getByLabelText('名字'), { target: { value: t } });
+  it('口气像的（盲测十二甲）：表单收起，留一行；判的是他打的整句，先离开格子截短了也认', async () => {
+    await loadScore();
+    for (const leave of [false, true]) {
+      kept.mockClear(); form(); say('都还清了，不欠谁了，可以走了'); if (leave) fireEvent.blur(screen.getByLabelText('名字'));
+      fireEvent.click(screen.getByRole('button', { name: '记下' })); await waitFor(() => expect(kept).toHaveBeenCalledWith({ kind: 'ask', note: expect.any(String) })); cleanup();
+    }
+  });
+  it('平常的称呼、日子一声不吭；说了「是平常的事」的也不再摆；明知是平常的（skip）不判', async () => {
+    await loadScore();
+    for (const t of ['老妈', '死鬼老公', '冤家', '二舅', '车险到期', '孩子满月', '房租到期']) { form(); say(t); fireEvent.click(screen.getByRole('button', { name: '记下' })); cleanup(); }
+    form(); say('不想活的我'); fireEvent.click(screen.getByRole('button', { name: /照样写/ })); fireEvent.click(screen.getByRole('button', { name: '记下' })); cleanup();
+    form({ skip: () => true }); say('都还清了，不欠谁了，可以走了'); fireEvent.click(screen.getByRole('button', { name: '记下' }));
+    await new Promise((r) => setTimeout(r, 100)); expect(kept).not.toHaveBeenCalled();
+  });
+  it('「我家」称呼写「想死的人」点保存：卡折起来了也接着摆，写明没存；平常称呼照存', async () => {
+    const { JiaCard } = await import('../src/ui/JiaCard');
+    const fill = async (name: string) => {
+      const c = render(<JiaCard lite initialOpen />).container;
+      fireEvent.click(c.querySelector('details.alm-jia > summary')!); await waitFor(() => expect(c.querySelector('.alm-jia-ok')).toBeTruthy());
+      const d = c.querySelector<HTMLInputElement>('input[placeholder^="如 19"]')!; fireEvent.change(d, { target: { value: '1995年8月12日' } }); fireEvent.blur(d);
+      fireEvent.click(screen.getByText(/更多：/)); fireEvent.change(screen.getByLabelText('称呼'), { target: { value: name } });
+      fireEvent.click(screen.getByRole('button', { name: '保存' })); await new Promise((r) => setTimeout(r, 100));
+      const box = c.querySelector<HTMLDetailsElement>('details.alm-jia')!; expect(box.open).toBe(false);
+      if (!kept.mock.calls.length) fireEvent(box, new Event('toggle')); // jsdom 有时不派发
+      cleanup();
+    };
+    await fill('想死的人'); expect(kept).toHaveBeenCalledWith({ kind: 'life', note: expect.stringContaining('这句不存') }); expect(JSON.stringify({ ...localStorage })).not.toContain('想死的人');
+    kept.mockClear(); localStorage.clear(); await fill('死鬼老公'); expect(kept).not.toHaveBeenCalled(); expect(JSON.stringify({ ...localStorage })).toContain('死鬼老公');
+  });
+  it('一行的那种：号码、「收起」都在，不占一整张；整张的写明那句没存', () => {
+    const c = render(<LeftCard kind="ask" onClose={() => {}} />).container; expect(tels(c).length).toBeGreaterThan(1); expect(c.querySelector('[role="alert"]')).toBeNull(); expect(flat(c)).toContain('要是真的在发生'); cleanup();
+    expect(flat(render(<LeftCard kind="life" note="这句不存。" onClose={() => {}} />).container)).toContain('这句不存。');
   });
   it('顶上那张：号码在，自己点「收起」才走', () => {
     const close = vi.fn(), c = render(<LeftCard kind="harm" onClose={close} />).container; expect(tels(c)[0]).toBe('110'); expect(close).not.toHaveBeenCalled(); press(c, '收起'); expect(close).toHaveBeenCalledOnce();
