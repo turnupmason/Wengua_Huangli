@@ -73,7 +73,7 @@ export function splitOff(q0: string, today: string): { rest: string; off: Off | 
   return { rest: rest || q, off: { ok: (d) => r.hit(d) !== no, say, list: left ? (left.size > 4 && !/01234$/.test([...left].sort().join('')) ? `${wkSay(r.wk!)}不推` : `下面只列${no || left.size !== 2 ? wkSay(left) : wkSay(left).replace('周末', '周六、周日')}`) : r.at ? `${r.at.from === r.at.to ? short(r.at.from) : `${short(r.at.from)}到${short(r.at.to)}`}${r.wk ? `和${wkSay(r.wk)}` : ''}不推` : '这几天不推', wk: !!left && !r.more && [...left].join('') === '01234' } };
 }
 export const askOff = (q: string, today: string): Off | null => splitOff(q, today).off;
-export const askSpan = (q: string, today: string): Span | null => spanIn(splitOff(q, today).rest, today);
+export const askSpan = (q: string, today: string): Span | null => (/(?:^|\D)0+[日号]/.test(q) ? null /* 「0号」没有这一天，往下算会出错 */ : spanIn(splitOff(q, today).rest, today));
 
 function spanIn(q: string, today: string): Span | null {
   const y0 = Number(today.slice(0, 4)), noon = (d: string) => new Date(`${d}T12:00:00`);

@@ -7,7 +7,7 @@
 import { toJian } from './fanti';
 import { PLACE } from './ownName';
 import { commonAsk, doubt, helpKind, isUnsure, maybeMeet, ownFuneral } from './qiuzhu';
-import { IDIOM, mandarin, PLAIN, RISK, topicOf } from './askKind';
+import { awakeHalf, dreamHalf, IDIOM, mandarin, PLAIN, plainAsk, RISK, TOPIC, topicOf } from './askKind';
 import { helpScore } from './qiuzhuScore';
 
 const NUM = '[一二两三四五六七八九十]';
@@ -69,6 +69,28 @@ const chat = (text: string): boolean => {
   if (t.includes('，') && t.split('，').some((x) => x.length > 1 && !CHAT.test(x) && !topicOf(x) && !fits(x, 0, T | A | L | W | O | R))) return false;
   return t.length < 21 && CHAT.test(t) && !EITHER.test(s) && !TURN.test(t) && !doubt(s) && helpScore(t) < -0.6;
 };
+/** 这句话拆得干干净净、一个生字都不剩吗：时间、人称、虚字、问法、认得的事和东西。more：这一处另外认得的词（事名、梦见的东西）。 */
+let full: RegExp[] | undefined;
+export const covered = (q: string, more?: (w: string) => boolean): boolean => {
+  full ??= [...TOPIC.map(([, re]) => re), IDIOM, DAILY, BITS].map((re) => new RegExp(`^(?:${re.source})$`, 'i'));
+  const t = mandarin(q).replace(/[^\u4e00-\u9fffa-z0-9]+/g, ''), at = [true];
+  for (let i = 0; i < t.length; i++) {
+    if (!at[i]) continue;
+    TIME.lastIndex = i; const m = TIME.exec(t); if (m) at[i + m[0].length] = true;
+    for (let n = 1; n <= 10 && i + n <= t.length; n++) { const w = t.slice(i, i + n); if (!at[i + n] && (kinds.has(w) || USUAL.has(w) || more?.(w) || full.some((re) => re.test(w)))) at[i + n] = true; }
+  }
+  return !!at[t.length];
+};
+/** 没说到旁人、没有重字眼、分也不高。 */
+export const lone = (q: string): boolean => { const t = toJian(q); return !/[我不没]/.test(t) && !EITHER.test(t.replace(/等?孩子(?:放|考|上|开)/g, '')) && !TURN.test(t) && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !doubt(q) && !RISK.test(t) && helpScore(q) < 0.5; };
+/** 没有求助的样子，又整句认全了：底下不用再摆「心里撑不住」那行。剩了没认出来的字的，照摆。 */
+export const whole = (q: string, more?: (w: string) => boolean): boolean => !TURN.test(toJian(q)) && !/[去来][陪找见]我?(?:爸|妈|爷|奶|姥|外公|外婆|他|她)/.test(toJian(q)) /* 「去陪我妈」：那个人在不在世，看不出来 */ && !/没[寄发]出|[寄发]不出/.test(toJian(q)) && plainAsk(q) && covered(q, more);
+/** 解梦：梦的那半每样都认得，后面没说眼下的事。 */
+export const wholeDream = (text: string, more: (w: string) => boolean): boolean => !TURN.test(toJian(text)) && !awakeHalf(text) && covered(dreamHalf(text).replace(/[噩恶]?[梦夢][见見到]?/g, ''), more);
+/** 平常话里常出现、又不带难处的词：只拿来数「认没认全」，不拿来放行。走、跑、跳、掉、火、水、海、楼、药这类两头用的不收，写到了那行就在。 */
+const USUAL = new Set('转学 手续 记得 净化器 终于 休息 供暖 泰山 适应 欠费 城市 服务器 封信 体验 返程 调休 电梯卡 云海 保底 夜市 收费站 牌子 末班车 主播 保佑 期待 递进 关于 餐厅 官宣 方便 习惯 采蘑菇 水库 杀青 入围 短片 录制 节食 吊牌 男生 女生 男方 女方 哄睡 漂亮 变色 金色 黑色 白色 红色 绿色 蓝色 手指 美甲 渊海子平 阳宅 见工 饮茶 食饭 揀日 拣日 行车记录仪 返工 联系 高反 镜头 单反 烤肠 显示器 截止 跑路费 巡演 割草 煤气费 撞色 撞衫 密码 质量 紫砂壶 凑合 展览 注销 清空 口味 凑齐 暴富 躺平 胶囊 纪念 卫生 辅导 阳历 阴历 农历 公历 封顶 立冬 冲鸡 清楚 账单 背单词 单词 杯子 校园 主动 附体 起课 供品 教室 初级 踩雷 预售 海淘 合身 登山 酸奶机 糖醋 角色 爱豆 特产 体重 校招 值班 艾草 体育 字节 淘汰 恢复 楼道 记者 专业 揭晓 天公作美 淘宝 干净 工牌 正品 拼图 医保 移民局 研究生 概率 科技 科技馆 编辑 竞赛 运营商 普拉提 训练班 协议 薪资 福利 期权 乳胶漆 工期 山顶 美术馆 英超 省心 卷子 场馆 水温 锡纸 叶子 冰糖 记笔记 邮箱 合理 梯子 泰国 龙舟赛 扰民 架子鼓 集合 社区 申论 军训 汇演 自习室 辅导员 积分 概念 购物 心仪 静候佳音 彩头 超预算 一路平安 平安 千万 华山 奇迹 单抽 连胜 支持 流程 婆媳 和睦 心平气和 副本 美梦 提拉米苏 数据 硬盘 清灰 审核 快乐 牌局 接力 效率 占座 差事 指引 业务 参赛 作品 实验 细胞 祈祷 代码 编译 反馈 确认单 初体验 品相 补款 应援物 筹备 晾衣架 团购 倒数 诸事 功夫 红绿灯 普通话 冲刺 主观题 公布 学士服 燃气缴费 闲置 揽收 翻箱倒柜 讲故事 宝贝 孔雀鱼 馄饨 喊错 解放 保安 企鹅 相片 照片 百米 芭比q 勿扰 逛街 卸载 季度 答复 掉线 述职 排班 搭档 产假 脸色 柜员 兼职 休闲 朝南 住校 春游 补课费 机构 愿意 缺席 排练 楼盘 辩论赛 舍友 扳回 罐头 闹脾气 橘子 t恤 动静 手忙脚乱 预产期 反映 灭蟑螂 灭老鼠 除螨 除蚂蚁 杀菌 处理 废品 清理 储物间 越野跑 环湖 恋情 马尔代夫 蜜月 冰岛 兵马俑 邮轮 粉晶 欢乐谷 万圣节 滑翔 古建 普陀山 帐篷 锦旗 分期 世界杯 班级 撤资 合伙 回答 蜥蜴 手工 味道 耐用 环岛 参军 歌手 航空 笔记 懒觉 保洁 红叶 酵母 答案 入席 婚宴 腊肉 课表 系统 阳光 正常 手工皂 高峰 君子兰 椅子 烘焙 枇杷 姑娘 班长 金婚 骨灰盒 毕设 雅思口语 口语 磨脚 理财产品 产品 意见 入驻 迁新居 牌匾 健身 点赞 地方 必须 左右 之内 期间 双数 单数 尾数 旬 宴 膜 头 迁坟 提亲 鱼塘 挪 通 安 避 避开 除了 除 别 心 封 学跳舞 分手 劈腿 准点 出自 讲什么'.split(' '));
+/** 句子里搭着用的零碎字。 */
+const BITS = /[一二两三四五六七八九十几多少第每个次场件条张只位的地得了着过吗呢吧啊呀嘛么哦是在有没不会能可要想该就也都还又再才很太最更挺好点些这那哪什谁怎样如何和跟与同把给被让对向往从到去来上下前后里外中间边天日月年周时分半早晚新旧大小回说快住进见班排听起子加事放久愿单啥块生信长摊动电期气餐名女屋昨抽当赶洗测够申高购管录戒包百合剩工清供轮补收椅肯顾品错画码局盒座商趟软课卦运熟采白辣胖嫌酸岁托递货留金输演山爬绿理教备喜饼版聊烤色避主现粉线凑戴直左稿池智盘限利遇舞播齐话表腌法结路夜整纸仔候镜街寺箱星字背鸡盖麻配客骂红右应界税梅道返王特联缘帅罗卯寅古茶母千概汤型副抖院帖观战程招宅祝谱挤炸肺比底所校缺滑籍蜜晒坛店叫认插猪问方位我你他她它们自己人家]|时候|一下|一点|一些|应该|需要|如果|因为|所以|但是|不过|然后|已经/;
 /** 吃穿用度、家务、爱好、养花养宠的平常东西：没有旁人掺和，说到它们就算平常事（RISK 里的先挡掉）。 */
 const DAILY = /优惠券|会员卡|积分|满减|发货|退货|换货|尺码|颜色|款式|面膜|防晒|洗面奶|香水|耳钉|围巾|毛衣|羽绒服|大衣|牛仔|西装|旗袍|汉服|高跟|球鞋|书包|背包|沙发|窗帘|地毯|地板|瓷砖|灯泡|吊灯|书桌|衣柜|鞋柜|餐桌|锅|碗|筷|烤箱|微波炉|电饭煲|豆浆|洗碗机|扫地机|吸尘器|加湿器|风扇|暖气|地暖|水费|电费|物业|停车位|车位|充电桩|加油|洗车|保养|轮胎|剐蹭|腌菜|泡菜|饺子|包子|馒头|面包|月饼|粽子|汤圆|米饭|面条|炒菜|炖汤|鸡汤|排骨|牛肉|羊肉|虾|螃蟹|豆腐|西瓜|草莓|榴莲|苹果|橙子|葡萄|冰淇淋|巧克力|零食|外卖|减脂|食谱|绿萝|多肉|兰花|月季|盆栽|发财树|阳台种|鱼缸|猫粮|狗粮|猫砂|鹦鹉|乌龟|吉他|钢琴|小提琴|古筝|尤克里里|画画|书法|毛笔字|摄影|相机|跳舞|舞蹈|唱歌|合唱|羽毛球|乒乓|篮球|足球|网球|高尔夫|滑雪|滑冰|轮滑|骑行|马拉松|夜跑|私教|瑜伽|广场舞|象棋|围棋|桌游|拼图|乐高|手办|手账|十字绣|织毛|小说|漫画|动漫|综艺|剧透|影评|播客|公众号|粉丝|点赞|涨粉|up主|剪辑|剪视频|抖音|小红书|群聊|头像|壁纸|闹钟|拖堂|明信片|卧铺|候补|排队|座位|选座|靠窗|行程|攻略|景点|导游|自助餐|烧烤|露营|野餐|采摘|赶海|泡温泉|温泉|动物园|植物园|博物馆|图书馆|游乐园|相册|族谱|对联|红包封面|年货|压岁钱|上线|上架|大促|消毒|除虫|店名|北海道|海岛|极光|灯笼|口红|美瞳|眉毛|睫毛|刘海|卷发|尴尬|忘词|演讲|主持|年会|抽奖|彩排|班费|家长会|运动会|社团|选修|宿舍|食堂|插班|调座位|外教|网课|打印|快闪店/;
 export const daily = (t: string): boolean => DAILY.test(t) || THINGS.some((w) => t.includes(w));
@@ -80,6 +102,7 @@ const PEOPLE = /他|她|人家|有人|男|女|爸|妈|爷|奶|公|婆|孩|娃|�
 export const errand = (q: string): boolean => {
   const t = toJian(q).toLowerCase().replace(IDIOM, '　').replace(/dating|date|vlog|crush|party|vip|app|offer|spa/g, '　'), s = Math.min(helpScore(t), helpScore(q));
   if (/(?:安葬|下葬|出殡|立碑|迁坟|上坟)[^，]{0,2}(?:日子|吉日|时间)$/.test(toJian(q)) && s < 0 && !helpKind(q) && !isUnsure(q)) return true; // 「最近三个月安葬的好日子」
+  if (helpKind(q) === 'doctor' && /[约挂]|手术|检查|看牙/.test(toJian(q)) && s < 0.5 && !/死|疼|痛|脑|心梗|出血|抢救|能拖/.test(t)) return true; // 「下个月别是周一，想约个医生做手术」
   return !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !/[a-z]{2}/.test(t) && !RISK.test(t) && !doubt(t) && (s < -2 || (s < -1.3 && (daily(t) || !!topicOf(q) || commonAsk(q))));
 };
 const ASKING = /[？?吗嘛呢么咋哪谁几啥]|什么|多少|多久|如何|怎|是否|还是|[不没]$|怎样|([\u4e00-\u9fff])[不没]\1|靠谱|什么时候/;

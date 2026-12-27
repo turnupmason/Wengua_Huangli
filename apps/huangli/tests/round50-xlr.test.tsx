@@ -44,6 +44,7 @@ const ASKED: Record<string, [string[], RegExp?]> = {
   'again-exam': [['考编还要不要继续', '要不要二战考研']], eat: [['晚上吃什么']], gift: [['给老板送什么礼物好']], 'pick-job': [['两个offer选哪个', '副业搞什么好']], pick: [['这两套房选哪个']], report: [['化验单几天出来']],
   laid: [['被裁了接下来怎么办', '被公司辞退了怎么办'], /照常做好/], offer: [['offer什么时候来', 'offer还会来吗'], /争|得罪/], loan: [['网贷什么时候能还完', '花呗什么时候能还清'], /问一句|催/], roommate: [['合租室友好不好相处'], /点头/], along: [['新领导好相处吗']], goout: [['今天适合出门吗'], /别急着定|备齐/],
   apart: [['异地恋能坚持下去吗'], /来得快/], quarrel: [['跟男朋友吵架了怎么办']],
+  queue: [['今天去医院排队久吗', '银行今天人多吗']], fix: [['手机修得好吗', '电脑还能修好吗']],
   silent: [['他为什么不回我消息', '他怎么不理我']], parcel: [['快递什么时候到', '我的快递到哪了']], grab: [['演唱会门票能抢到吗', '能摇上号吗']], smooth: [['今天顺不顺', '这次搬家顺不顺利']],
 };
 const all = (q: string, k = everyday(q) ?? askKindOf(q)) => GONGS.map((g) => { const a = sayOf(g.name, q, k)!; return { g: g.name, ...a, todo: askTodo(g.name, q, k).join(''), own: a.todo }; });

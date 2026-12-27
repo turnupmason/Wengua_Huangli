@@ -11,13 +11,14 @@ import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
 import { askKindOf, topicOf, type AskKind } from './askKind';
-import { askFrame, easy } from './frame';
+import { askFrame, easy, whole } from './frame';
 import { bodyAsk } from './qiuzhu';
 import { plainOne } from './askPlain';
 export { askKindOf, cool, everyday, plainAsk, type AskKind } from './askKind';
+export { whole } from './frame';
 import { TOPICS, outcome, topicOf as sayTopic } from './askTopic';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
-export const calm = (q: string): AskKind | null => (askFrame(q) || plainOne(q) || READY.includes(q) || easy(q) ? askKindOf(q) : null);
+export const calm = (q: string): AskKind | null => (askFrame(q) || plainOne(q) || READY.includes(q) || easy(q) || whole(q) ? askKindOf(q) : null);
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 

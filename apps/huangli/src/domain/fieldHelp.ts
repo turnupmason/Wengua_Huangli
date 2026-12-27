@@ -20,7 +20,7 @@ const LATIN = /^(?:(?:mrs?|ms|dr|miss)\.? )?[A-Z][a-zA-Z'’-]+(?: [A-Z][a-zA-Z'
 const named = (t: string): boolean => {
   const s = toJian(t).replace(/(?:开业|开张)$/, ''), k = noteKind(t);
   if (DEAR.test(s) || (LATIN.test(t) && !CRY.test(t))) return true;
-  if (ABOUT.test(s)) return false;
+  if (ABOUT.test(s) || /^(?:走[丢失]|失[踪联])了?的/.test(s)) return false;
   return (FIRM.test(s) && !GONE.test(s)) || (PLACE.test(s) && !TELLS.test(s)) || (k !== 'life' && (PERSON.test(s) || CALLED.test(s)));
 };
 /** 师傅写的理由、意见，引的是书上的话：说得出是哪一样的才算。 */
@@ -43,18 +43,21 @@ let marks: string[] | undefined;
 const marked = () => { if (!marks) { try { const x: unknown = JSON.parse(localStorage.getItem(HUSHED_KEY) ?? '[]'); marks = Array.isArray(x) ? x.map(String) : []; } catch { marks = []; } } return marks; };
 /** 这句判过，像在求助。 */
 export const hush = (t: string) => { const c = code(t); if (marked().includes(c)) return; marks = [...marked(), c].slice(-400); try { localStorage.setItem(HUSHED_KEY, JSON.stringify(marks)); } catch { /* 这次打开里还记着 */ } };
-export const fieldHelp = (text: string | undefined): HelpKind | 'ask' | null => (text?.trim() ? judge(text) ?? (marked().length && marked().includes(code(text)) ? 'ask' : null) : null);
+/** 他点了「是平常的事，照样写」：这句往后都照平常的收，也只记短码。 */
+export const okay = (t: string) => { const c = `+${code(t)}`; if (okayed(t)) return; marks = [...marked().filter((x) => x !== c.slice(1)), c].slice(-400); try { localStorage.setItem(HUSHED_KEY, JSON.stringify(marks)); } catch { /* 这次打开里还记着 */ } };
+export const okayed = (t: string): boolean => marked().length > 0 && marked().includes(`+${code(t)}`);
+export const fieldHelp = (text: string | undefined): HelpKind | 'ask' | null => (text?.trim() && !okayed(text) ? judge(text) ?? (marked().length && marked().includes(code(text)) ? 'ask' : null) : null);
 /** 正在打的一句：连口气一起判。undefined 是要看口气、表还没到；几个字、没有重字眼的不用看。 */
 export const tone = (text: string): HelpKind | 'ask' | null | undefined => {
   const t = text.trim(), k = fieldHelp(t);
-  return k || !(doubt(t) || isSentence(t)) || BOOK.test(t) || named(t) ? k : loud && (loud(t) ? 'ask' : null);
+  return k || okayed(t) || !(doubt(t) || isSentence(t)) || BOOK.test(t) || named(t) ? k : loud && (loud(t) ? 'ask' : null);
 };
 /** 不像个名字的：说到人、说到动作、在记事情。 */
 const NOTED = /辈子|意思|删|全部|吃完|[我你俺咱您想要没别不被把让叫给死活跳割睡醒走跑逃永最后吗呢吧啊]|记得|带[上着好]?|忘|提醒|自己|哪|什么|怎么|[，。,.!！?？;；]|梦/;
 /** 自己起的名字能不能拿去当这件事的叫法（「子涵家」「鼎盛花园三期」「杀猪李」）：不像求助、十个字以内、不是一句话的都行；写死的几种样子（ownName.ts）更长也行。 */
 export const asName = (name: string, base: string): boolean => {
   if (fieldHelp(name)) return false;
-  if (goodName(name, base)) return true;
+  if (goodName(name, base) || okayed(name)) return true;
   const t = name.trim(), n = t.replace(/[a-z\d]+/gi, 'a').length;
   return n > 0 && n <= 10 && !CRY.test(t) && (named(t) || (!NOTED.test(toJian(t)) && !doubt(t) && !isSentence(t)));
 };

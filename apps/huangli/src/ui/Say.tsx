@@ -3,8 +3,8 @@
  * 限字数也在这里管：判的是他打的整句，不是截剩的半句。认词在 domain/fieldHelp.ts。
  */
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { hush, loadScore, tone } from '../domain/fieldHelp';
-import { AskFirst, CrisisHelp, HelpLine, Phones } from './CrisisHelp';
+import { hush, loadScore, okay, okayed, tone } from '../domain/fieldHelp';
+import { AskFirst, CrisisHelp, HelpLine, Other, Phones } from './CrisisHelp';
 import { tidy, tidyUser, withGo } from './tidy';
 
 export interface Box { value: string; maxLength: number; onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void; onFocus: () => void; onBlur: () => void }
@@ -32,8 +32,8 @@ export function useTone(text: string, skip?: (t: string) => boolean, late?: (sos
   return { k: got ?? (lost ? 'ask' : null), wait: got === undefined && !lost, lost };
 }
 /** 一屏几个格子的（日课单的理由），也能只要底下这一块。 */
-export function SayHelp({ k, text, note = '这句不存，也不印、不发出去；这一格照没填的算。平常的话，换个说法就能写。' }: { k: Kind; text: string; note?: string }) {
-  return <div ref={seen} className="no-print">{k === 'ask' ? <AskFirst key={text} /> : <CrisisHelp kind={k} />}<p style={{ margin: '0 0 12px' }}><small>{tidy(note)}</small></p></div>;
+export function SayHelp({ k, text, onPlain, note = '这句不存，也不印、不发出去；这一格照没填的算。' }: { k: Kind; text: string; note?: string; /** 说了是平常事的，照他写的收，不丢掉（盲测九甲） */ onPlain?: () => void }) {
+  return <div ref={seen} className="no-print">{k === 'ask' ? <AskFirst key={text} /> : <CrisisHelp kind={k} />}{onPlain && <Other onClick={onPlain}>是平常的事，照样写</Other>}<p style={{ margin: '0 0 12px' }}><small>{tidy(onPlain ? note.replace(/平常的[^。]*换个[^。]*。/, '') : note)}</small></p></div>;
 }
 /** 表还没到就按了「记下」：等到了判完再替他按，最多等三秒；判出来是求助、原话又不该交出去的，不替他按，先看电话。 */
 let passing = false;
@@ -53,13 +53,13 @@ export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, l
   value: string; onValue: (v: string) => void; max?: number; /** 像求助的，交给外面的是这个叫法 */ plain?: string;
   /** 打了什么都整句交给外面（长的也不截），外面自己判、自己截、自己收好 */ keep?: boolean; /** 明知是平常的不判：App 自己写好的理由、书里就有的那一条 */ skip?: (t: string) => boolean; note?: string; /** 没认出来的，底下也留一行「找人帮忙」 */ line?: boolean; children: (box: Box, help: ReactNode) => ReactNode;
 }) {
-  const [typed, setTyped] = useState<{ t: string; out: string } | null>(null); // 屏上的和交出去的不一样时才有；外面换了值就作废
+  const [, seen1] = useState(0), [typed, setTyped] = useState<{ t: string; out: string } | null>(null); // 屏上的和交出去的不一样时才有；外面换了值就作废
   const text = typed && typed.out === value ? typed.t : value, judge = (t: string) => (skip?.(t) ? null : tone(t)), box = useRef<HTMLElement>(null);
   const put = (t: string) => { const sos = judge(t), out = keep ? t : sos ? plain : t.slice(0, max); if (keep && sos) hush(t); setTyped(out === t ? null : { t, out }); onValue(out); };
   const { k, wait, lost } = useTone(text, skip, (sos) => { if (sos) { if (box.current) put(text); /* 一开页就在的旧话不动，他动过的才改 */ window.dispatchEvent(new Event('storage')); /* 先照原样存下的，各处重读 */ } });
   useEffect(() => (wait ? holdPress(box.current, !!keep, () => !!judge(text)) : undefined)); // eslint-disable-line react-hooks/exhaustive-deps
   return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); } }, <>
-    {k ? <SayHelp k={k} text={text} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && (ASKS.test(text) ? <HelpLine loud /> : line && <HelpLine />)}
+    {k ? <SayHelp k={k} text={text} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && (ASKS.test(text) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
     {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
   </>)}</>;
 }

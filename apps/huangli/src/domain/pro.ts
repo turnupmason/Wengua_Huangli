@@ -380,8 +380,10 @@ export const yearGzOf = (date: string): string => solarOf(date).getLunar().getYe
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 /** 日课手填钟点按当地时间解读。23 点涉及子时跨日，须由用户明确选子时。 */
-export function proTime(value: string) {
-  const h = value.trim().replace(/時/g, '时').replace(/點/g, '点');
+export function proTime(value: string): { zhi: string; hm: [number, number] | null } | null {
+  // 「八点十八分」「八点零五」；只写了「八点二」的多半没写完，不猜
+  const n = (c: string, none: number) => (c ? '零一二三四五六七八九'.indexOf(c) : none), cn = (x: string) => { const [a, b] = x.includes('十') ? x.split('十') : ['零', x.replace('零', '')]; return n(a, 1) * 10 + n(b, 0); };
+  const h = value.trim().replace(/時/g, '时').replace(/點/g, '点').replace(/\s*(?:吉时)$/, '').replace(/点([零一二三四五六七八九]?十?[一二三四五六七八九]?)(分)?$/, (m, x: string) => (x.length > 1 || x === '十' || (x && /分$/.test(m)) ? `点${String(cn(x)).padStart(2, '0')}` : m)).replace(/点(一|三)刻$/, (_, x) => `点${x === '一' ? 15 : 45}`);
   const named = /^([子丑寅卯辰巳午未申酉戌亥])时/.exec(h)?.[1];
   if (named) {
     if (/[子丑寅卯辰巳午未申酉戌亥]时/.test(h.slice(2))) return null;
@@ -391,6 +393,12 @@ export function proTime(value: string) {
     const hm = clockIn(h, named);
     if (!hm && /\d\s*[:：点]\s*\d/.test(h)) return null;
     return { zhi: named, hm };
+  }
+  // 「上午九点到十一点」正好是一个时辰的，算那个时辰
+  const span = /^(\D{0,2}?)([\d零一二两兩三四五六七八九十]+点)(?:到|至|-|–|—|~)(\D{0,2}?)([\d零一二两兩三四五六七八九十]+点)$/.exec(h);
+  if (span) {
+    const a = proTime(span[1] + span[2])?.hm, b = proTime(span[3] + span[4])?.hm ?? proTime((span[3] || span[1]) + span[4])?.hm ?? proTime(`中午${span[4]}`)?.hm;
+    return a && b && a[0] % 2 === 1 && b[0] - a[0] === 2 ? { zhi: ZHI[(a[0] + 1) / 2], hm: null } : null;
   }
   const clock = /^(凌晨|清晨|早上|上午|中午|下午|傍晚|晚上)?\s*(\d{1,2}|十[一二]?|[零一二两兩三四五六七八九])(?:[:：]([0-5]\d)|点(半|[0-5]?\d分?|整)?)$/.exec(h);
   if (!clock) return null;
