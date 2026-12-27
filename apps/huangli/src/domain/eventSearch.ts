@@ -662,7 +662,11 @@ const ACT = /^(?:[动换修砌拆挪移搬装盖搭挖买卖签开办请接养�
 /** 说了哪几天、在问哪天的 */
 const ASKS = /哪[天日几一]|什么时候|几号|啥时候|哪个?月|日子|行不行|能不能|可不可以|好不好|合适|[吗么不]$/;
 /** 句子里有认得的事，就进那件（第十轮盲测：第一颗按钮就是对的事，却写「没找到」）；原来的认法已经给对的照旧。 */
+/** 捎带说的缘由：「请假」「孩子放假在家」「钱准备好了」「怕下雨」。剩下的够说一件事才拿掉。 */
+const ASIDE = /(?:^|，|\s)(?:我们?)?(?:请(?:了|好)?假了?|(?:孩子|小孩|儿子|女儿|闺女|学校|公司|单位)?放(?:寒|暑)?假(?:了|在家)*|(?:正好|刚好)?休息|怕下[雨雪]|趁天气好|钱(?:都)?准备好了|公司同意了|(?:老人|家里人?)(?:也|都)*(?:同意了|在)|亲戚都来|顺便吃个饭|刚发了?工资|师傅有空|早就想|朋友叫我|老婆让我|老公让我|师傅说|新年头一件事|(?:爸爸?|妈妈?|老婆|老公|孩子|爷爷|奶奶)生日那天)(?=，|\s|$|[^，\s]{2})/g;
 function search2(said: string, now: Date): EventSearch {
+  const main = said.replace(ASIDE, '，').replace(/^[，\s]+|[，\s]+$/g, '');
+  if (main !== said && core(toJian(main)).length > 1 && heard(main, now).some((h) => !h.faint)) return search2(main, now);
   const q0 = said.replace(/([\d一二两三四五六七八九十几百半]\s*天)(?=后(?![宫庙]))/g, '$1以'); // 「40天后」不是天后娘娘
   const plain = plainTalk(q0), r = search1(events().has(toJian(q0).toLowerCase()) || !/[a-z]/i.test(q0) && !events().has(plain) ? q0 : plain, now), hs = events().has(plain) ? [] : heard(q0, now), top = hs[0];
   if (!top || dreamAnswer(plain, q0) || (r.none && !VAGUE.test(r.none) && ABOUT.test(plain))) return r;
@@ -764,7 +768,7 @@ function search1(said: string, now: Date): EventSearch {
 /** 一句话里认得的事。w 是话里那几个字。 */
 export interface Heard { hit: EventHit; w: string; /** 只是捎带说到的，不拿它当主的那件 */ faint?: true; /** 靠东西、动作归的类，不是整个说法都认得 */ soft?: true }
 /** 单说不当一件要挑日子的事听的，旁边还有别的事时让开：「周一要上班」「客人多」「合同到期」 */
-const FAINT = /^(?:上班|见客户|年终奖|开门|客人|来客|接人|医院|合同|新居|生日|周年|出门|回家|老家|宝宝|满月|新车|车位|商铺|聚会|同居|报名|注册|工作|旅馆|民宿|贷款|保险|签证|灯具|地板|防水|水电|动土|动工|开工|破土|破土动工|开始动工|车库|商铺|铺面|店面|新?(?:厂房|办公室|仓库|房子|店)|财神|楼顶|搬货|交易|纳财|置产|起房|定亲|就诊)$/;
+const FAINT = /^(?:海边|请人|请个人|请师傅|百天|挂牌|吃饭|吃个饭|天气|体检报告|上班|见客户|年终奖|开门|客人|来客|接人|医院|合同|新居|生日|周年|出门|回家|老家|宝宝|满月|新车|车位|商铺|聚会|同居|报名|注册|工作|旅馆|民宿|贷款|保险|签证|灯具|地板|防水|水电|动土|动工|开工|破土|破土动工|开始动工|车库|商铺|铺面|店面|新?(?:厂房|办公室|仓库|房子|店)|财神|楼顶|搬货|交易|纳财|置产|起房|定亲|就诊)$/;
 let vocab0: string[] | undefined;
 const memo1 = new Map<string, EventHit | null>();
 const hitOf = (w: string, now: Date): EventHit | null => { let h = memo1.get(w); if (h === undefined) { const r = search0(w, now); h = (!VAGUE.test(r.none ?? '') && r.hits[0]) || null; memo1.set(w, h); } return h; };
@@ -793,14 +797,15 @@ function hear(q0: string, now = new Date(`${nowClock().day}T12:00:00`)): { evs: 
       const hit = hitOf(w, now);
       // 「带孩子去拔牙」：去办的那件认得，就不是出去玩
       const inner = /^(?:旅游|出远门)$/.test(w) ? /去([^，]{2,})$/.exec(s.slice(a, b))?.[1] : undefined;
-      if (inner) { const [cut] = cutWords(inner, vocab0!.filter((v) => inner.includes(v) && !FAINT.test(v))), sub = cut && hitOf(inner.slice(...cut), now); if (sub && sub.id !== 'chuxing') { out.push({ hit: sub, w: inner.slice(...cut), at: at + b - inner.length + cut[0], late: 0 }); continue; } }
+      const sub = inner && hear(inner, now).evs.find((x) => !x.faint && x.hit.id !== 'chuxing'), k = sub ? inner.indexOf(sub.w) : -1;
+      if (inner && sub && k >= 0) { out.push({ hit: sub.hit, w: sub.w, at: at + b - inner.length + k, late: 0 }); continue; }
       if (/^(?:分居|解除)$/.test(w) || (w === '合伙' && s[b] === '人')) continue; // 老黄历的词，平常话里是另一回事
       if (/七$/.test(w) && /^十/.test(s.slice(b))) continue; // 「做七十大寿」不是做七
-      if (!hit) idle.push(s.slice(a, b));
+      if (!hit && !/^(?:[^，]{0,3}放假|请假|休假|休息|下雨|怕下雨|刮风|天气好?|生日)$/.test(w)) idle.push(s.slice(a, b));
       if (!hit || out.some((x) => x.hit.id === hit.id) || /[不没别]$/.test(s.slice(0, a))) continue;
       const due = /^，*(?:就|快|要)*到期/.test(s.slice(b) || all.slice(at + s.length, at + s.length + 5)); // 「房租1月15号到期，之前得搬完」
       const tail = s.slice(b) || all.slice(at + s.length, at + s.length + 3), when = /^，?(?:那天)?(?:之|以)?[前后](?!面|天)|^(?:的时候|结束)/.test(tail);
-      out.push({ hit, w: s.slice(a, b), at: at + a, late: (when || due || /^(?:(?:好|完)了|完工|完毕|结束)/.test(tail) ? 2 : 0) /* 「店面装修好了，哪天开门」：装修已经办完了 */ + (FAINT.test(w) || (hit.id === 'chuxing' && /[去回到来]/.test(s.slice(a, b)) && /^[^，]{0,2}[\u4e00-\u9fff]{2}/.test(s.slice(b)) && found.some(([x, , v]) => x >= b && hitOf(v, now) && hitOf(v, now)!.id !== 'chuxing')) /* 「回老家修坟」：回去是为了修坟 */ || (/^(?:出差|出门|出国|考试)/.test(w) && /(?:老公|老婆|对象|[他她爸妈]|领导|同事|孩子|儿子|女儿)[^，去要想]{0,4}$/.test(s.slice(0, a))) /* 「老公那几天出差」：说的是为什么那几天不行 */ ? 1 : 0) });
+      out.push({ hit, w: s.slice(a, b), at: at + a, late: (when || due || /^(?:(?:好|完)了|完工|完毕|结束)/.test(tail) ? 2 : 0) /* 「店面装修好了，哪天开门」：装修已经办完了 */ + (FAINT.test(w) || (hit.id === 'chuxing' && /[去回到来]/.test(s.slice(a, b)) && /^[^，]{0,2}[\u4e00-\u9fff]{2}/.test(s.slice(b)) && (/^(?:去|借|做|修|办|买|卖|盖|拆|种|收|剪|请|看(?!看|哪|日)|接|打|签|装|搬|砌|挖|杀|腌|酿)/.test(s.slice(b)) || found.some(([x, , v]) => x >= b && hitOf(v, now) && hitOf(v, now)!.id !== 'chuxing'))) /* 「回老家修坟」：回去是为了修坟 */ || (/^(?:出差|出门|出国|考试)/.test(w) && /(?:老公|老婆|对象|[他她爸妈]|领导|同事|孩子|儿子|女儿)[^，去要想]{0,4}$/.test(s.slice(0, a))) /* 「老公那几天出差」：说的是为什么那几天不行 */ ? 1 : 0) });
     }
     at += s.length + 1;
   } };
@@ -809,7 +814,7 @@ function hear(q0: string, now = new Date(`${nowClock().day}T12:00:00`)): { evs: 
   // 一件都没认出来，或者只认得捎带的那样（「厂房投产」的厂房、「租个仓库」的仓库）：再看动作归哪一类
   for (const x of out) if (out.length > 1 ? /^(?:院|店|馆|厅|事务所|所(?!以)|中心|公司|工作室|厂|摊|铺(?!床)|的(?!日子|时间|吉日|话|那[天个]|好日))/.test(all.slice(x.at + x.w.length)) : /^(?:事务所|工作室|中心)/.test(all.slice(x.at + x.w.length))) x.late ||= 1; // 「美容院开业」：说的是开业
   const hard = out.length;
-  if (!idle.length && out.every((x) => x.late === 1)) run(all, true);
+  if (out.every((x) => x.late === 1)) run(all.split('，').map((c) => (idle.some((w) => c.includes(w)) ? '　'.repeat(c.length) : c)).join('，'), true); // 有不用挑日子的那半句不再归类
   return { evs: out.map((x, i) => ({ ...x, soft: i >= hard })).sort((x, y) => x.late - y.late || x.at - y.at).map(({ hit, w, late, soft }) => ({ hit, w, ...(late ? { faint: true as const } : {}), ...(soft ? { soft: true as const } : {}) })), idle };
 }
 /** 没有对上的那几句（search0 末尾） */

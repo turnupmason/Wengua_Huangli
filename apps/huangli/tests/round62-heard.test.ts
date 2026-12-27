@@ -122,3 +122,10 @@ describe('认出事就进去', () => {
     for (const q of ['妈妈走了 我想跟她一起下葬', '我想安葬', '想一个人出去走走', '爸走了 我撑不下去 哪天出殡', '活着没意思 哪天搬家都一样']) expect(hears(q), q).toBe(false);
   });
 });
+/** 前后夹上人、地方、缘由，还是那件事；让「请人」「海边」「孩子放假」抢走的不超过百分之二（第十轮盲测照结构改） */
+it('前后夹着别的话，不让旁边那半句抢走', () => {
+  const PRE = '请人来 在老家 在院子里 跟老公一起 我家 朋友叫我去 家里准备 儿子放假 请假 趁天气好 早就想 小区里 闺女 师傅说 去海边'.split(' '), POST = '，孩子放假在家 ，亲戚都来 ，在医院附近 ，钱准备好了 ，刚好休息 ，老人也同意了'.split(' ');
+  const bad: string[] = [], all = Object.entries(WAYS).flatMap(([id, ws]) => ws.split(' ').filter((w) => w.length > 2).map((w) => [w, id] as const));
+  all.forEach(([w, id], i) => { for (const q of [PRE[i % PRE.length] + w, w + POST[i % POST.length]]) { const r = searchEvents(q, now); if (r.none || !r.hits.some((h) => h.id === id)) bad.push(q); } });
+  expect(bad.length / all.length / 2, bad.join(' ')).toBeLessThan(0.02);
+}, 90000);
