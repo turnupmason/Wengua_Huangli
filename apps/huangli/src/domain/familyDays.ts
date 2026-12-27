@@ -57,6 +57,8 @@ export function bigAvoid(date: string): string {
   if (/^立[春夏秋冬]$/.test(next)) return `四绝（明日${next}）`;
   return YANG[m] === d || (m === 7 && d === 29) ? '杨公忌' : [5, 14, 23].includes(d) ? '月忌' : '';
 }
+/** 荐日子时要让开的：杨公忌、四离四绝（月忌只提一句）。荐哪天、点进去怎么说都看它。 */
+export const shyDay = (date: string): string => bigAvoid(date).replace('月忌', '');
 /** 公历那天是农历几月初几（闰月按平月）。 */
 export function lunarMd(date: string): { m: number; d: number } {
   const l = lunarOf(date);

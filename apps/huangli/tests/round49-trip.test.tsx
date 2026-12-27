@@ -9,11 +9,12 @@ import { answerFree, handleAlmanacRequest, oftenOf } from '../server/almanac';
 import type { ZiliaoHour } from '../src/domain/almanacShared';
 import { FANG8, bestFang, chuxing, fangTag, shiFang } from '../src/domain/chuxing';
 import { farAvoid } from '../src/domain/hourSay';
-import { tripWay } from '../src/domain/tripWay';
+import { hourRow, roadHours, tripWay } from '../src/domain/tripWay';
 import { zhisIn } from '../src/domain/goodHours';
 import { goSay, lateBad } from '../src/domain/drive';
 import { cardBase, cardRows } from '../src/domain/pickCard';
-import { plus } from '../src/domain/familyDays';
+import { plus, shyDay } from '../src/domain/familyDays';
+import { aheadDay } from '../src/services/ahead';
 import { KeepJi } from '../src/ui/OwnDays';
 import ChuxingTool from '../src/ui/dianji/tools/ChuxingTool';
 
@@ -33,6 +34,8 @@ describe('荐的时辰 × 方向，在表里都能用', () => {
         if (w.was) { moved++; if (!off.has(w.was) && shiFang(w.was, f as never) !== '凶') say('没必要换'); if (!w.zs.length) none++; }
         if (w.was || off.size === 0) for (const z of w.zs) if (far.includes(z) || /凶/.test(v(z)) || (w.was && off.has(z))) say(`${z}时这天要避、是凶`);
         if (only && w.was && !w.calm) for (const z of w.zs) if (!only.includes(z)) say(`${tier.only}，却荐${z}时`);
+        // 「十二个时辰出门往哪边」：话里说顺的，表里写着吉；表里写着这边吉的白天时辰，话里都列了；用不上的，话和表同一个缘由
+        for (const x of f ? [f] : []) { const { ok, lost } = roadHours(x, w); for (const z of '卯辰巳午未申酉戌') { const row = hourRow(z, w), ji = shiFang(z, x) === '吉'; if (ok.includes(z) !== (ji && !row.off)) say(`${z}时话和表对不上`); if (ji && row.off !== lost.includes(`${z}时（`)) say(`${z}时用不上没说`); } }
         for (const z of w.able) if (far.includes(z) || off.has(z) || /凶/.test(v(z))) say(`能用的里有${z}时`);
         if (!f && w.zs.length) { const r = { ...chuxing(d), hour: w.zs.join('') }, b = bestFang(r); if (b && w.zs.some((z) => shiFang(z, b) === '凶')) say(`${b}最顺，可这个钟点不宜`); for (const x of FANG8) if (fangTag(r, x).v !== '不宜' && w.zs.some((z) => shiFang(z, x) === '凶')) say(`图上${x}`); }
       }
@@ -69,6 +72,8 @@ describe('页面上每一处同一份', () => {
     fireEvent.click([...c.querySelectorAll('button')].find((b) => b.textContent === '看出行')!);
     await waitFor(() => { expect(c.querySelector('.dj-ans-head')?.textContent).toMatch(/：出行(大凶|凶|平|次吉|上吉)/); expect(c.textContent).not.toContain('正在取'); }, { timeout: 8000 });
     const say = (x?: Element | null) => (x?.textContent ?? '').replace(/[\u200b\u2060\ufeff\s]/g, '');
+    // 换到哪天是随后查到的：等它说完
+    await waitFor(() => { const t = c.querySelector('.dj-ans')!.textContent!; if (/老说法忌出远门|老说法大事避开/.test(t) && !/：出行(大凶|凶)/.test(t)) expect(t).toMatch(/换到|近处没有更合适/); if (/：出行(大凶|凶)/.test(t)) expect(t).toMatch(/改到|另挑|照常去/); }, { timeout: 8000 });
     return { c, ans: say(c.querySelector('.dj-ans')), all: say(c.querySelector('.dj-result')) };
   };
   it.each([['2026-12-24', ''], ['2026-12-29', ''], ['2026-12-31', ''], ['2026-12-31', '正东'], ['2026-12-30', '东北'], ['2027-03-05', '西南']])('%s %s：大字下荐的钟点，表里往那边不是不宜', async (d, f) => {
@@ -91,6 +96,35 @@ describe('页面上每一处同一份', () => {
     const y = (await go('2026-12-29')).ans; expect(y).toContain('逢杨公忌'); expect(y).not.toContain('没有大忌'); cleanup(); sessionStorage.clear();
     const c = (await go('2026-12-27')).c.querySelector('.dj-ans-head')!.textContent!; expect(c).not.toContain('12月29日');
   });
+  // 荐的那天点进去，不许又劝人换（iPhone 看图 A中6、F中8）
+  it('凶日叫人改到的那天，点进去不再劝换；大字只写日期和等级；近处只有逢忌的，直说', async () => {
+    const bad: string[] = []; let moved = 0;
+    for (const d of [...days.filter((x) => shyDay(x) && x > '2026-12-26').map((x) => plus(x, -2)), '2026-12-27']) {
+      const { c, ans } = await go(d), head = c.querySelector('.dj-ans-head')!.textContent!.replace(/[\u200b\u2060]/g, ''), m = /改到(\d+)月(\d+)日（(..?)）$/.exec(head);
+      cleanup(); sessionStorage.clear();
+      if (/改到/.test(head) && !m) bad.push(`${d} ${head}`);
+      if (!m) continue;
+      moved++;
+      const y = [2026, 2027, 2028].map((n) => `${n}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`).sort((a, b) => Math.abs(Date.parse(a) - Date.parse(d)) - Math.abs(Date.parse(b) - Date.parse(d)))[0];
+      if (shyDay(y)) { if (!ans.includes('近处只有')) bad.push(`${d} → ${y} 逢忌没说：${ans}`); }
+      const p = (await go(y)).ans; cleanup(); sessionStorage.clear();
+      if (/换到|换一天|改到|另挑/.test(p)) bad.push(`${d} → ${y}：${p.slice(0, 160)}`);
+    }
+    expect(bad).toEqual([]); expect(moved).toBeGreaterThan(5);
+    // 逢忌的那天本身：要么说换到哪天，要么说近处没有更合适的，不空口劝人换
+    for (const d of days.filter((x) => shyDay(x) && x > '2026-12-26')) { const { ans } = await go(d); cleanup(); sessionStorage.clear(); if (/老说法/.test(ans) && !/出行(大凶|凶)/.test(ans)) expect(ans).toMatch(/可以换到\d+月\d+日（(平|次吉|上吉)）|近处没有更合适的/); }
+  }, 600_000);
+  it('几件事 × 一年：荐的头一天逢杨公忌、四离四绝的，往后一个星期里没有一样好又不逢的', async () => {
+    const bad: string[] = [], R = ['上吉', '次吉', '平']; let n = 0;
+    for (const e of ['chuxing', 'banjia', 'qiyue', 'kaiye', 'dongtu', 'anmen', 'zhuangxiu', 'dinghun'] as const) for (const s of days.filter((x) => shyDay(x) && x > '2026-12-26')) {
+      const t = plus(s, -2); vi.setSystemTime(new Date(`${t}T10:05:00`));
+      const r = await aheadDay(t, e, { birth: '1996-06-15', single: true } as never); if (!r) continue; n++;
+      if (!shyDay(r.d)) continue;
+      const x = oftenOf(plus(r.d, 1), 7, [{ e }]).days.find((y) => R.includes(y.tiers[0].tier) && R.indexOf(y.tiers[0].tier) <= R.indexOf(r.t) && !y.tiers[0].none && !shyDay(y.date));
+      if (x) bad.push(`${e} ${t}：荐 ${r.d}（${r.t}），可 ${x.date}（${x.tiers[0].tier}）不逢忌`);
+    }
+    expect(bad).toEqual([]); expect(n).toBeGreaterThan(100);
+  }, 900_000);
   it('做七、百日都过了的，写「记下每年忌日」', () => {
     expect(render(<KeepJi death="2015-05-01" who="" />).container.textContent!.replace(/[\u200b\u2060]/g, '')).toContain('记下每年忌日');
     cleanup(); expect(render(<KeepJi death="2026-12-20" who="" />).container.textContent!.replace(/[\u200b\u2060]/g, '')).toContain('记下这些日子');

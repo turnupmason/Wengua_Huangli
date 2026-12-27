@@ -78,7 +78,7 @@ describe('P1 免费版', () => {
     const box = document.querySelector('.dj-result') as HTMLElement;
     await vi.waitFor(() => expect(box.textContent).toMatch(/2月21日：出行凶/));
     await vi.waitFor(() => expect(box.textContent).toMatch(/几点出发好照常走/)); // 定日卡那句取不到，不另挑一个
-    expect(box.textContent).toMatch(/还没定的另挑一天.*日子定了、改不了的照常去/) // 第十轮复测 p07-N3：和选日子同口气;
+    await vi.waitFor(() => expect(box.textContent).toMatch(/还没定的另挑一天.*日子定了、改不了的照常去/), { timeout: 8000 }) /* 前后都查过才这么说 */ // 第十轮复测 p07-N3：和选日子同口气;
     vi.doUnmock('../src/services/api');
   });
 });

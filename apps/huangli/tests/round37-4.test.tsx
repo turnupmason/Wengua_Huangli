@@ -238,7 +238,7 @@ describe('出行看日子：和选日子同一句，往前也找，空标题补�
   }, 40000);
   it('出发日离今天不到 8 天，前后都找，先给近的；不推当天（12月24日就是今天，iPhone 实拍 App-8）', async () => {
     const r = await go('2026-12-27', '09:30', '东南');
-    await waitFor(() => { expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到12月29日（平，逢杨公忌）'); }, { timeout: 8000 }); // 大字只写一天
+    await waitFor(() => { expect(r.container.querySelector('.dj-ans-head')!.textContent).toBe('12月27日：出行凶，能改就改到1月5日（平）' /* 12月29日逢杨公忌，不荐 */); }, { timeout: 8000 }); // 大字只写一天
     // 巳时往东南：鹤神、太白、《碧玉经》都没有另说，小标题下面不留空
     const h4 = [...r.container.querySelectorAll('h4')].find((h) => h.textContent === '往东南去')!;
     expect(h4.nextElementSibling!.textContent).toBe('鹤神、太白这天都不在这一边，《碧玉经》也没说忌；巳时往这边，书上没有另外的说法。');
