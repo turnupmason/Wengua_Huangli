@@ -372,4 +372,5 @@ html:not([data-fs='2'], [data-fs='3']) .dj-list.is-2 { columns: 2; column-gap: 2
 /* 上面一句话、下面一张卡或表再下面一行折叠，都留出空 */
 .dj-result .dj-lead + .pro-card, .dj-result p + .pro-card { margin-top: 12px; }
 /* 大字时两格排成一列：错话紧跟着填错的那一格，不隔着「性别」 */
-@media (max-width: 480px) { html:is([data-fs='2'], [data-fs='3']) .app .dj-tool .dj-2col:has(.bm-sex) .dj-field-err { order: 0; } }
+@media (max-width: 480px) { html[data-fs='3'] .app .dj-tool .dj-2col:not(:has(input[type='date'])) .dj-field-err { order: 0; } }
+@media (max-width: 430px) { html[data-fs='2'] .app .dj-tool .dj-2col:not(:has(input[type='date'])) .dj-field-err { order: 0; } } /* 特大字 430 以上还是并排 */
