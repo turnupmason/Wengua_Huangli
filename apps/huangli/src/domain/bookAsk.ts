@@ -358,7 +358,7 @@ export function bookAsk(raw: string, now: Date, src: Src): BookAns | null {
   if (a) return a;
   // 下面两张表只看对上的那几个字：别的字里有认不得的，又像在说自己、说身边人的难处，照旧先问（「室友两天没出房门，说对不起大家」）
   const doubt = unsureAway(raw) || maybeMeet(raw), fits = (re: RegExp) => { const m = re.exec(s); return !!m && (!doubt || only(s.replace(m[0], '□'))); };
-  const folk = (k: ReturnType<typeof folkAsk>) => (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你谁]|死|哭|走了/.test(rest)))(s.replace(k.cover, '□')) ? { say: k.say, go: k.go, w: k.w } : null);
+  const folk = (k: ReturnType<typeof folkAsk>) => (k && ((rest) => only(rest) || (!doubt && rest.length < 13 && !/[我你]|死|哭|走了|反正|下一个|再也|最后|算了|给谁|谁来|谁管|谁陪/.test(rest)))(s.replace(k.cover, '□')) ? { say: k.say, go: k.go, w: k.w } : null);
   const sp = folk(spec(s)); if (sp) return sp;
   const x = /周堂/.test(s) ? undefined : SAYS.find(([re]) => fits(re));
   if (x) return { ...x[2](s, now), w: x[1] };
