@@ -356,7 +356,7 @@ export function DreamTool() {
     if (failed) setLoadVersion((v) => v + 1); // 先前没取到，再点「解梦」就是重试
   };
   /** 说了是梦：补上「梦见」再解，记下来、回来看都不再问一遍。 */
-  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!), hot = !!k || happening(ran!) || unsureAway(ran!) || maybeMeet(ran!) || (saysDream(ran!) ? halfAwake(ran!) : !cool(ran!) && weighty(ran!)); if (hot) setAsked(t); if (k ? !/^(?:trap|water|fire|gas|ill|poison|lost|vet|doctor|money)$/.test(k) : unsureAway(ran!) || maybeMeet(ran!) || (hot && !happening(ran!) && (!saysDream(ran!) || helpScore(ran!) >= 1.5))) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
+  const asDream = () => { const t = saysDream(ran!) ? ran! : `梦见${ran}`, k = helpAt(ran!), hot = !!k || happening(ran!) || unsureAway(ran!) || maybeMeet(ran!) || (saysDream(ran!) ? halfAwake(ran!) : !cool(ran!) && weighty(ran!)); if (hot) setAsked(t); if (k ? !/^(?:trap|water|fire|gas|ill|poison|lost|vet|doctor|money)$/.test(k) : realKind(ran!) === 'harm' || unsureAway(ran!) || maybeMeet(ran!) || (hot && !happening(ran!) && (!saysDream(ran!) || helpScore(ran!) >= 1.5))) setSoft(t); setIsDream(t); setLinked(undefined); setText(t); show(t, look); };
   /** 不是梦的，指到别处；原话不带过去。 */
   const elsewhere = <><a href="#/pick">想问哪天办，去选日子<span className="go" aria-hidden="true"> ›</span></a><a href="#/tuisuan/xiaoliuren">想问顺不顺，去小六壬<span className="go" aria-hidden="true"> ›</span></a></>;
   /** 只记着，不解（r21）：不算次数。空的、不是中文的、求助的话照「解梦」那条路说。 */
