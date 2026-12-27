@@ -579,7 +579,7 @@ details[open] > summary .fold-hint.is-hint { display: none; }
 /* p08-5：月历左右箭头和别的按钮同一种圆角；「加到日历」「分享这天」同一种样子 */
 .app .alm-nav { border-radius: 10px; }
 @media (max-width: 360px) { .app .alm-calhead { column-gap: 0; } .app .alm-calhead > .alm-nav { width: 40px; } } /* 320 宽「今天」掉到下一行 */
-.app .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); justify-content: center; text-align: center; font: 600 var(--fs-md)/1.3 var(--sn); text-decoration: none; }
+.app .pick-cal-slot :is(.add-cal > button, .pick-share-go, .leaf-fang) { justify-content: center; text-align: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.3 var(--sn); text-decoration: none; }
 /* p23-6：没填宝宝生日，先问 */
 .app .pick-kidask { margin: 4px 0 10px; font: var(--fs-md)/1.6 var(--sn); color: var(--mo); }
 .app .pick-kidask b { font-size: var(--fs-lg); display: block; }

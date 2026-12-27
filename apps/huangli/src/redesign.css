@@ -191,7 +191,8 @@ html:is([data-fs='2'], [data-fs='3']) .app .zl-clock li .zl-now.is-pre { white-s
   .app:has(.alm-bar) .app-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); } /* 给浮着的操作栏让位放在页尾底下：放在正文底下，它一来一去页尾就上下跳 110 */
 }
 .app .app-foot { align-items: center; padding-top: 18px; border-top: 1px solid var(--rule); }
-.app .app-foot > span:first-child { flex: 1 1 100%; }
+.app .app-foot > span:first-child { flex: 1 1 auto; }
+.app .app-foot-links { display: flex; flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; } /* 几个去处总在同一行；公司名和上面那句一行。原来公司名挤在里面，iPhone 上「隐私政策」单独掉一行 */
 .app .app-site-foot { color: var(--mo-2); text-underline-offset: 3px; }
 
 /* ---------- 「我家」表单（样稿「我家」）：问题墨色、说明小字；每一问之间留白分组；选项方角 ---------- */
@@ -410,7 +411,9 @@ html[data-fs='3'] .app .alm-list .seals { justify-items: start; grid-auto-flow: 
 .app .alm-basis .alm-duizhao > details > summary small { grid-column: 1; grid-row: 2; display: block; font-weight: 400; color: var(--mo-3); }
 .app .alm-basis .alm-duizhao > details > summary::after { grid-column: 2; grid-row: 1 / span 2; }
 /* 链接和后面的「」。」连在一起，行首不出现收尾标点 */
-.app .nobr { white-space: nowrap; }
+/* 一小段整块换行，比一行还长才在段内折。不能只写 nowrap：真 iPhone 上几个 nowrap 的 span 挨着，中间没有断点，整句冲出屏幕（「这一周」那句凶日；本机的 WebKit 会断，看不出来） */
+.app .nobr { display: inline-block; max-width: 100%; white-space: normal; vertical-align: top; }
+.app .zl-clock .nobr { display: inline; white-space: nowrap; } /* 格上的小标比格子宽，不折 */
 /* 标题折行时两行均匀，不剩一个字（只用在标题；正文不用，见上） */
 /* 两行等长（balance）只给标题、标签、居中的按钮；成句的话不用：提前折行，右边空一大截，词也跟着拆开（D-0046，2026-12-25） */
 .app :is(h1, h2, h3) { text-wrap: balance; }

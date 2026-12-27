@@ -26,6 +26,7 @@ const measure = () => {
   // 本来就能横着滑的一排、只给读屏听的字，不算切掉
   const slides = (el) => { for (let e = el; e && e !== root; e = e.parentElement) { const c = getComputedStyle(e); if (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 2 || c.clipPath !== 'none' || e.classList.contains('sr')) return true; } return false; };
   const out = { fs: {}, fw: {}, lh: {}, color: {}, ls: {}, left: {}, radius: {}, pad: {}, gap: {}, link: {}, btn: {}, head: {}, clip: [], big: parseFloat(getComputedStyle(document.documentElement).fontSize) > 16.5 };
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.clip.push(`整页能横滑，宽 ${document.documentElement.scrollWidth}/${innerWidth}`);
   const add = (bag, key, el, text) => { const at = `${path(el)} «${(text ?? el.textContent).trim().replace(/\s+/g, ' ').slice(0, 18)}»`, x = (bag[key] ??= { n: 0, at, ats: {} }); x.n++; const p = path(el); if (Object.keys(x.ats).length < 30) x.ats[p] ??= at.split(' «')[1]; };
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), firstOf = new Set(), lhSeen = new Set();
   for (let n; (n = w.nextNode());) {
@@ -47,6 +48,8 @@ const measure = () => {
     if (box && r.width > innerWidth * 0.7 && parseFloat(c.borderTopLeftRadius) >= 10) add(out.pad, `左${R(parseFloat(c.paddingLeft))} 上${R(parseFloat(c.paddingTop))}`, el);
     if (!slides(el) && el.scrollWidth > el.clientWidth + 2 && /hidden|clip/.test(c.overflowX) && el.textContent.trim()) { /* 伸出去的要是看得见的字、块；把点按区撑大的 ::after 不算（今日卡超大字报过「多出 3」，图上什么也没少） */ const g = document.createRange(), edge = r.right - parseFloat(c.borderRightWidth) + 1, who = [...el.querySelectorAll('*')].find((x) => { if (!x.checkVisibility() || x.closest('.sr') || !x.textContent.trim()) return false; if (x.getBoundingClientRect().right > edge) return true; g.selectNodeContents(x); return [...g.getClientRects()].some((q) => q.width > 0 && q.right > edge); }); g.selectNodeContents(el); if (who || [...g.getClientRects()].some((q) => q.width > 0 && q.right > edge)) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 多出 ${el.scrollWidth - el.clientWidth}${who ? `（${path(who)}）` : ''}`); }
     if (!slides(el) && r.right > innerWidth + 1 && r.width < innerWidth && el.textContent.trim() && !el.children.length) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 出屏 ${Math.round(r.right - innerWidth)}`);
+    // 挨着的几小段都 nowrap：真 iPhone 上中间断不开，整句冲出屏；本机 WebKit 会断，量不出来，所以看样式（2026-12-26「这一周」凶日那句）
+    if (el.classList.contains('nobr') && c.display === 'inline' && c.whiteSpace === 'nowrap' && el.nextSibling?.classList?.contains('nobr')) out.clip.push(`${path(el)} «${el.textContent.trim().slice(0, 24)}» 和下一小段连着断不开`);
     // 小标签、按钮里的字压在框边上（缩进会从外面那层传进来，2026-12-24 书单「有原文」）
     if (box && parseFloat(c.borderTopLeftRadius) > 0 && r.height < 60 && !slides(el)) for (const t of el.childNodes) { if (t.nodeType !== 3 || !t.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = [...g.getClientRects()].filter((x) => x.width > 2), L = Math.min(...q.map((x) => x.left)) - r.left, E = r.right - Math.max(...q.map((x) => x.right)); if (q.length && (L < 1 || E < 1)) { out.clip.push(`${path(el)} «${t.data.trim().slice(0, 24)}» 字压到框边（左 ${R(L)} 右 ${R(E)}）`); break; } }
     // 有框、有底的按钮长什么样；标题长什么样
