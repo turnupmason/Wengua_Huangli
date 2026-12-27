@@ -663,15 +663,15 @@ export function dropTools(r: EventSearch, hidden: readonly string[]): EventSearc
  */
 export const searchEvents = (q0: string, now = new Date(`${nowClock().day}T12:00:00`) /* 选了办事地的，和首页同一个「今天」 */, hidden = HIDDEN_TOOLS): EventSearch => { const q = q0.trim().slice(0, 60).replace(/[執执]仔(?:擇日|择日)?/g, '剖腹产择日'); /* 贴进来一大段的，只看开头 */ return dayAsked(NOTHING.test(plainTalk(q)) ? trifle(q) : dropTools(weigh(search2(q, now), q, now), hidden), q0.trim().slice(0, 60), now); };
 /** 夹英文、拼音的先换成中文再听口气（「sign 个 lease」不是口气重） */
-const inChinese = (q: string): string => (/[a-z]/i.test(q) ? pauses(q) : q);
+const inChinese = (q: string): string => ((p) => (/[a-z]{2}/i.test(p) ? q /* 换不全的照原话听 */ : p))(/[a-z]/i.test(q) ? pauses(q) : q);
 export const gloomy = (q: string): boolean => gloomy0(inChinese(q));
 /** 答案底下摆不摆醒目的号码：认得出是哪件事、剩下的话也干净的不摆；口气不对、说到人、梦里带着真事的照摆。 */
 export const loud = (q0: string): boolean => {
   const q = inChinese(q0);
   if (whole(q0) || whole(q)) return false;
   if (isDream(q)) return true;
-  if (!tense(q)) return false;
   const x = hear(q0), evs = x.evs.filter((h) => !h.faint);
+  if (!tense(q)) return !evs.length && q.trim().length < 5 && !NOTHING.test(q); // 光一两个字、哪件事都不是的（「永别」），没有别的话可听，照摆
   if (hears(q0) && (x.idle.length || evs.some((h) => !h.soft))) return false;
   // 说得出事、又说了哪天的（「给爷爷下葬 腊月不想等到年后」）：说到活不活、谁伤谁的照摆
   return !(evs.length && (askSpan(q0, nowClock().day) || /哪[天日]|越快越好|的时候/.test(q)) && !MOOD.test(q.replace(/不想(?:再)?(?=等|拖|错过|赶)/g, '')) && !HINT.test(q) && !/[他她它]|不用(?:再)?[上去]|断了|在不在|死|活|命|打我|怕|哭|撑|熬|没意|算了|最后/.test(q));
