@@ -17,8 +17,9 @@ import { anyKept, ios } from '../services/stays';
 import { monthly, setLastEvent } from '../services/lastEvent';
 import { fetchLeaf, fetchMonth, RANGE_TEXT } from '../services/api';
 import { looksMember, useEntitlement } from '../services/entitlement';
-import { AccountFrame, ON_SITE, type AccountReason } from './AccountFrame';
+import { AccountFrame, dimBar, ON_SITE, type AccountReason } from './AccountFrame';
 import { LEGAL } from '../services/cloud';
+import type { HelpKind } from '../domain/qiuzhu';
 import { popLayer, pushLayer, samePage } from './layer';
 import { SharePreview } from './ShareButtons';
 import { lazyRetry, Opening, retryAll, ZoneSelect } from './shell';
@@ -112,6 +113,7 @@ const ToolRoute = lazyRetry(() => import('./dianji/ToolPage').then((m) => m.defa
 // 「出日课」只有职业择日师用，也按需加载（第三轮 M-08：主包太大）。
 const RemindView = lazyRetry(() => import('./RemindView').then((m) => m.RemindView), '提醒');
 const MineView = lazyRetry(() => import('./MineView').then((m) => m.MineView), '我的');
+const LeftCard = lazyRetry(() => import('./CrisisHelp').then((m) => m.LeftCard), '电话');
 const KeepView = lazyRetry(() => import('./KeepPanel').then((m) => m.KeepView), '存一份资料');
 const ShunView = lazyRetry(() => import('./ShunView').then((m) => m.ShunView), '顺不顺');
 const WeekView = lazyRetry(() => import('./WeekView').then((m) => m.WeekView), '这一周');
@@ -280,6 +282,7 @@ function Display() {
   };
   useEffect(() => {
     if (!open) return;
+    const lit = dimBar(true);
     const off = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
     const shut = () => setOpen(false); // 第六轮 L-09：换页也收起
     // Safari 点按钮后焦点可能留在 body，Escape 仍应收起菜单并返回触发点。
@@ -288,6 +291,7 @@ function Display() {
     document.addEventListener('pointerdown', off);
     window.addEventListener('hashchange', shut);
     return () => {
+      lit();
       document.removeEventListener('keydown', escape);
       document.removeEventListener('pointerdown', off);
       window.removeEventListener('hashchange', shut);
@@ -511,6 +515,9 @@ export function App() {
   // 点了以后的回应：撤回、回到刚才、再点一下回顶（Feel.tsx）
   const [More, setMore] = useState<ComponentType | null>(null);
   useEffect(() => afterFirstView(() => void import('./Feel').then((m) => setMore(() => m.Feel), () => {})), []);
+  /** 求助卡跟着格子收起、跳走了的，接着摆在页面最上头（Say.tsx） */
+  const [left, setLeft] = useState<HelpKind | null>(null);
+  useEffect(() => { const on = (e: Event) => setLeft((e as CustomEvent<HelpKind>).detail); window.addEventListener('huangli:cardleft', on); return () => window.removeEventListener('huangli:cardleft', on); }, []);
   // 标签页标题随页面变（第四轮 L-41）；微信里发给朋友，卡片上写的也是它，所以选了事的写是哪件事（推算、典籍里面各页自己写，DianjiView H1）
   const ev = route.page === 'pick' && EVENT_LIST.find((e) => e.id === route.pick.event);
   useEffect(() => {
@@ -541,7 +548,7 @@ export function App() {
           </>}
         </a>
       </header>
-      <main className="app-main" id="main" tabIndex={-1} ref={page}><PageBoundary nav={nav}>
+      <main className="app-main" id="main" tabIndex={-1} ref={page}>{left && <Suspense fallback={null}><LeftCard kind={left} onClose={() => setLeft(null)} /></Suspense>}<PageBoundary nav={nav}>
         {route.page === 'pick' && route.bad && <p className="today-note" role="status">{tidy(["「", route.bad.slice(0, 32), "」查不到，当前显示 ", route.pick.month, "。", RANGE_TEXT])}</p>}
         {route.page === 'pick' && route.outsideMonth && <p className="today-note" role="status">{tidy(["日期 ", route.outsideMonth, " 不在指定月份内，当前显示 ", route.pick.month, "。"])}</p>}
         {route.page === 'today' && (

@@ -14,8 +14,8 @@ import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, us
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN, STEP_NAME } from '../domain/after';
 import { keepShown, keptShown } from '../domain/held';
-import { aboutWork, apartFrom, helpInBook, helpKind, isDream, maybeMeet, isUnsure } from '../domain/qiuzhu';
-import { AskFirst, CrisisHelp, HelpLine, Other } from './CrisisHelp';
+import { aboutWork, apartFrom, helpInBook, helpKind, isDream, isUnsure } from '../domain/qiuzhu';
+import { CrisisHelp, HelpLine } from './CrisisHelp';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
@@ -229,12 +229,13 @@ const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), 
 const SearchMore = lazyRetry(() => import('./SearchMore').then((m) => m.default), '今天是不是这一天');
 
 /** marked：多选时已选上的几件（今日「常看 → 编辑」），标成选中、读屏报「已选」。 */
-/** 没认出来、也没有一点求助样子的（「2027年是寡妇年吗」）：老实说没找到，给几件近的。 */
-function Missed({ q, near, onPick }: { q: string; near: EventId[]; onPick: (id: EventId) => void }) {
+/** 没认出是哪件事的（「2027年是寡妇年吗」）：老实说没找到，给几件近的。sos：口气像求助的，不从原话里猜，号码直接摆出来（D-0047 第 267 条起）。 */
+function Missed({ q, near, sos, onPick }: { q: string; near: EventId[]; sos: boolean; onPick: (id: EventId) => void }) {
   return <div role="status">
     <p className="alm-why-note">{tidyUser(`没找到「${q.trim()}」。`)}{tidy('要挑日子的，点一件，或者换个说法再搜：')}</p>
-    <div className="alm-events">{[...new Set([...near.slice(0, 4), ...EVENT_GROUPS[0].ids])].slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => onPick(id)}>{showLabel(EVENT_LIST.find((e) => e.id === id)!.label)}</button>)}</div>
-    <HelpLine bare />
+    {sos && <HelpLine loud />}
+    <div className="alm-events">{[...new Set([...(sos ? [] : near.slice(0, 4)), ...EVENT_GROUPS[0].ids])].slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => onPick(id)}>{showLabel(EVENT_LIST.find((e) => e.id === id)!.label)}</button>)}</div>
+    {!sos && <HelpLine bare />}
   </div>;
 }
 /** 照话里哪几个字找到的（空：不用说），同一句里还说了哪件 */
@@ -270,17 +271,18 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   useEffect(() => { if (!search || collapsed || !navigator.onLine) return; const t = setTimeout(() => void loadSearch().then(setDictionary, () => {}), 1500); return () => clearTimeout(t); }, [search, collapsed]);
   // 收起时保留搜索词和当前分组，不创建隐藏的按钮，也不把迟到的加载状态读给用户。
   // 第十一轮 r28-3：轻生一类的话只给求助办法，不等词典、不给任何事项和占问
-  const kind0 = searching ? helpKind(q) : null, kind = kind0 === 'debt' ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
-  const [again, setAgain] = useState(false); // 从先问那屏「换个说法再搜」回来的：框空了，那一行还在（mang6b）
+  const kind0 = searching ? dictionary?.surely(q) ?? helpKind(q) : null, kind = kind0 === 'debt' ? helpInBook(q) /* 只写一个词的照常搜 */ : kind0;
   const [things, setThings] = useState(''), [still, setStill] = useState('');
   const crisis = things !== q && !!kind && !['doctor', 'vet', 'money'].includes(kind); // 急症先叫去医院，和小六壬同一段（r28i-3）；约好的检查、借钱照常搜得到对应的事
   const found = searching && dictionary ? dictionary.searchEvents(q) : null;
   const none = found?.none ?? '';
-  // 说得很重的，和整句里有一块认不出的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」；mang4）。后一种等手停下来再问，打到一半不闪；没问之前写「正在看」，不给日子，回车也不走
+  // 认得出是哪件事的直接给，底下一行号码；认不出的老实说没找到，等手停下来再说，打到一半不闪（D-0047 第 267 条起，以前先问一声是哪一样）。
+  // 话里有轻生的意思、只是还不到出卡那条线的：认得几个字也不推日子（「想把药都吃了」推「看看病的日子」）
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
-  const heavy = searching && !crisis && things !== q && (isUnsure(q) || maybeMeet(q));
-  const lost = searching && !crisis && !heavy && things !== q && q.trim().length > 3 && (dictionary ? !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) : failed);
-  const asking = crisis || heavy || lost;
+  const has = !!found?.hits.length && !none; // 认得出是哪件事
+  const heavy = searching && !crisis && things !== q && isUnsure(q);
+  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q)));
+  const asking = crisis || lost;
   useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 
   // 选着的那一类排在后面的（婚嫁、出行），进来就滚到眼前
@@ -293,7 +295,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   }, [group]);
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
-  const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (dictionary?.whole(q) ? null : '') : again ? '' : null); setAgain(false); onPick0(...x); };
+  const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (dictionary?.whole(q) ? null : '') : null); onPick0(...x); };
   const choose = (id: EventId) => { const said = found?.hits.find((h) => h.id === id)?.said; onPick(id, q, said, { w: found?.w && found.hits[0]?.id === id && found.w.length < 9 ? found.w : '', also: (found?.also ?? []).filter((h) => h.id !== id) }); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
   const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus() /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
@@ -301,7 +303,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const [queued, setQueued] = useState('');
   useEffect(() => { if (!queued || (queued === q && !found)) return; setQueued(''); if (queued === q) { if (asking) setStill(q); else enter(found!); } }, [queued, q, !found]); // eslint-disable-line react-hooks/exhaustive-deps
   if (collapsed) return null;
-  const ask1 = crisis || heavy || lost || (searching && !dictionary && !failed && q.trim().length > 3) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
+  const ask1 = crisis || lost || (searching && !dictionary && !failed && q.trim().length > 3) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
   const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
   const goes = (links.length > 0 || none) && <div className="go-rows">
@@ -320,17 +322,13 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
             e.preventDefault();
             if (found && !asking) enter(found);
             else if (lost && dictionary) setStill(q); // 认不全的不等那半秒，马上问是哪一样
-            else if (!crisis && !heavy) { setQueued(q); if (failed) retrySearch(); }
+            else if (!crisis && !lost) { setQueued(q); if (failed) retrySearch(); }
           }} placeholder="搜一件事，如领证、提车" aria-label="搜一件事（可以用现在的说法）" />
           {q && <button type="button" className="dj-inline" onClick={() => { setQ(''); keepShown(''); searchBox.current?.focus(); }}>清空</button>}
         </p>
       )}
-      {searching && !crisis && !heavy && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : lost && still === q && dictionary?.plainAsk(q) ? <Missed key={q} q={q} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} /> : heavy || (lost && still === q) ? <AskFirst key={q} q={lost && dictionary?.cool(q) ? q.trim() : undefined}>
-        <p style={{ margin: 0 }}><small>{tidy('想挑日子的，点一件：')}</small></p>
-        <div className="alm-events">{EVENT_GROUPS[0].ids.slice(0, 8).map((id) => <button key={id} type="button" title={EVENT_PLAIN[id]} onClick={() => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }}>{labelOf(id)}</button>)}</div>{/* 只给现成的事名，不从原话里猜 */}
-        <Other onClick={() => { setQ(''); setAgain(true); keepShown(''); searchBox.current?.focus(); }}>想挑别的，换个说法再搜</Other>
-      </AskFirst> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{still === q && q.trim().length > 3 && <HelpLine />}</> : found ? (
+      {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
+      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={heavy || !dictionary || dictionary.uneasy(q) || dictionary.torn(q)} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{still === q && q.trim().length > 3 && <HelpLine />}</> : searching && !dictionary && q.trim().length > 3 ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
@@ -353,7 +351,6 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
         </div>
       ) : (
       <>
-      {again && <HelpLine loud />}
       <div className="alm-groups" aria-label="事项分组" ref={groupsBar}>
         {EVENT_GROUPS.map((g, i) => (
           <button key={g.label} type="button" aria-pressed={i === group} onClick={() => setGroup(i)}>

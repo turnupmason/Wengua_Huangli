@@ -10,15 +10,21 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, topicOf, type AskKind } from './askKind';
+import { askKindOf, everyday, leaning, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, whole } from './frame';
 import { bodyAsk } from './qiuzhu';
 import { plainOne } from './askPlain';
-export { askKindOf, cool, everyday, plainAsk, type AskKind } from './askKind';
+export { askKindOf, everyday, plainAsk, surely, uneasy, type AskKind } from './askKind';
 export { whole } from './frame';
 import { TOPICS, outcome, topicOf as sayTopic } from './askTopic';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
 export const calm = (q: string): AskKind | null => (askFrame(q) || plainOne(q) || READY.includes(q) || easy(q) || whole(q) ? askKindOf(q) : null);
+/** 什么都没问、随手起一课的。 */
+const LUCKY_DIP = /^(?:啥|什么)?[^，。\s]{0,4}(?:不|没)[^，。\s]{0,3}问?[，。\s]*(?:就)?(?:随便|随手|瞎)(?:算|起|看|测|玩)|^(?:随便|随手)(?:算|起|看|测|玩|问)[^，。]{0,4}$/;
+/** 明明白白在问做不做、成不成。 */
+const SHOULD = /([该要能会行成用])不\1|有没有用|好不好|行不行|几点(?:到|回)/;
+/** 说得出问的是哪类事：整句认得的，或者认得出事、又说得出怎么问的。没有求助口气的，只要说得出怎么问（要不要、几点回来、成不成）就算。 */
+export const knows = (q: string): boolean => !leaning(q) && (!!calm(q) || !!everyday(q) || LUCKY_DIP.test(toJian(q)) || ((k) => !/^(?:other|which|day)$/.test(k) && (!!topicOf(q) || !uneasy(q) || SHOULD.test(toJian(q))))(askKindOf(q)));
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 

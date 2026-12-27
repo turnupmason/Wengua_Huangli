@@ -11,8 +11,8 @@ import { caiFang } from './ganzhi';
 import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
-import { IDIOM, MOOD, RISK } from './askKind';
-export { cool, plainAsk } from './askKind';
+import { IDIOM, MOOD, RISK, uneasy } from './askKind';
+export { plainAsk, surely, torn, uneasy } from './askKind';
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
 import { doubt, helpKind, isUnsure, maybeMeet, ownFuneral } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
@@ -902,7 +902,7 @@ export function hears(q0: string): boolean {
   return [left, ...(soft ? [rid(said)] : [])].every((x) => !/被|[让叫逼]我|真的|一直|肿|没[法答敢]|不敢/.test(x) && ![TOLD, MOOD, TURN, HINT, RISK].some((r) => r.test(x)) && !doubt(x) && helpScore(x) < 1);
 }
 /** 整句认没认全（frame.ts whole），连同选日子认得的事名。 */
-export const whole = (q: string): boolean => !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && (sure(q) || wholeOf(q, isEvent));
+export const whole = (q: string): boolean => !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && (sure(q) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */

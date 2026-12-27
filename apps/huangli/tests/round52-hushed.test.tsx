@@ -24,44 +24,26 @@ describe('权重表', () => {
     fireEvent.focus(box);
     return { open, saved, box, type: (t: string) => fireEvent.change(box, { target: { value: t } }), press: () => fireEvent.click(screen.getByRole('button', { name: '记下' })) };
   }
-  it('没取到就按「记下」：等取到判完再存；留在本机的照存，电话出来', async () => {
-    const f = await field(true);
-    f.type(HALF); f.press();
-    expect(f.saved).toEqual([]);
-    await act(async () => { f.open(true); });
-    await waitFor(() => expect(f.saved).toEqual([HALF]));
-    expect(tels()).toBeGreaterThan(0);
-    const { fieldHelp } = await import('../src/domain/fieldHelp');
-    expect(fieldHelp(HALF)).toBe('ask'); // 判过的，以后不等表也认得
-    expect(JSON.stringify({ ...localStorage })).not.toContain('安静');
-  });
-  it('不该交出去的那种格子：不替他按，先看电话；字还在', async () => {
+  it('口气像的照存，表取到了底下留一行号码（D-0047 第 267 条起）', async () => {
     const f = await field(false);
     f.type(HALF); f.press();
+    expect(f.saved).toEqual([HALF]);
     await act(async () => { f.open(true); });
     await waitFor(() => expect(tels()).toBeGreaterThan(0));
-    await new Promise((r) => setTimeout(r, 80));
-    expect([f.saved, f.box.value]).toEqual([[], HALF]);
-    f.press(); expect(f.saved).toEqual(['']);
+    expect(document.querySelector('[role=alert]')).toBeNull();
+    expect(JSON.stringify({ ...localStorage })).not.toContain('安静');
   });
-  it('取不到：字不丢，照样给电话，能存', async () => {
+  it('取不到：字不丢，照存，号码也在', async () => {
     const f = await field(true);
     f.type(HALF); f.press();
+    expect(f.saved).toEqual([HALF]);
     await act(async () => { f.open(false); });
-    await waitFor(() => expect(f.saved).toEqual([HALF]));
-    expect([f.box.value, tels() > 0]).toEqual([HALF, true]);
+    await waitFor(() => expect(tels()).toBeGreaterThan(0));
+    expect(f.box.value).toBe(HALF);
   });
   it('平常的话不等表', async () => { const f = await field(false); f.type('给爷爷送饭'); f.press(); expect(f.saved).toEqual(['给爷爷送饭']); });
   it('首屏的东西都不直接带着表：只许推算、解梦那几块引', () => {
     expect(readFileSync('src/domain/fieldHelp.ts', 'utf8')).not.toMatch(/^import .*qiuzhuScore/m);
-  });
-  it('早先存下的，空闲时补判一遍', async () => {
-    localStorage.setItem('huangli.shun.v1', JSON.stringify({ '2026-12-20': { v: -1, n: HALF } }));
-    const { fieldHelp, hushKept } = await import('../src/domain/fieldHelp');
-    expect(fieldHelp(HALF)).toBeNull();
-    expect(await hushKept()).toBe(true);
-    expect(fieldHelp(HALF)).toBe('ask');
-    expect(await hushKept()).toBe(false);
   });
 });
 

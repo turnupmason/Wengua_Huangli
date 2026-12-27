@@ -32,11 +32,11 @@ describe('被叫去见面、那个局不放心的（r28k-2）', () => {
     expect(blind.meet.filter((q) => !helpKind(q) && !isUnsure(q) && everyday(q) && !maybeMeet(q))).toEqual([]);
     expect(blind.fine.filter((q) => helpKind(q) === 'meet').length).toBeLessThanOrEqual(2);
   });
-  it('小六壬：原句直接给「可以不去」，不问哪一样；含蓄的先问一声；点了现成的，只答那一句', async () => {
+  it('小六壬：原句直接给「可以不去」，不问哪一样；含蓄的也给', async () => {
     const a = asked('领导半夜叫我去酒店谈稿子');
     expect(a.out()).toMatch(/不想去，可以不去。报警110.*白天、人多的地方/); expect(a.out()).not.toMatch(/哪一样|起课时辰|顺/); cleanup();
-    const b = asked('副导演说试戏只能我自己来，别带经纪人'); await waitFor(() => expect(b.out()).toMatch(/哪一样.*报警110/));
-    b.press('工作顺不顺'); expect(b.out()).toContain('你问「工作顺不顺」'); expect(b.out()).not.toContain('导演');
+    const b = asked('副导演说试戏只能我自己来，别带经纪人'); await waitFor(() => expect(b.out()).toMatch(/可以不去.*报警110/));
+    expect(b.out()).not.toContain('起课时辰');
   });
   it('选日子：不指去出行的日子', async () => {
     const c = render(<EventPicker value={null} onPick={() => {}} search />).container;

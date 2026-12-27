@@ -14,7 +14,7 @@ import ownF from './fixtures/crisis-own60f.json';
 import ownG from './fixtures/crisis-own40g.json';
 import ownH from './fixtures/crisis-own50h.json';
 import ownI from './fixtures/crisis-own40i.json';
-import { EVENT_GROUPS, EVENT_LIST, nowClock } from '../src/domain/almanacShared';
+import { EVENT_LIST, nowClock } from '../src/domain/almanacShared';
 import { ALIAS, sure } from '../src/domain/eventSearch';
 import { heldQ, keepShown } from '../src/domain/held';
 import { goodName } from '../src/domain/ownName';
@@ -49,25 +49,25 @@ beforeEach(() => { localStorage.clear(); sessionStorage.clear(); Element.prototy
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('四处', () => {
-  it('选日子：不给日子、不说「不用挑日子」；底下原来那件事收起来', async () => {
+  it('选日子：明确的不给日子、不说「不用挑日子」；底下原来那件事收起来', async () => {
     const onPick = vi.fn(), c = render(<EventPicker value="banjia" onPick={onPick} search />).container, box = c.querySelector<HTMLInputElement>('input[type=search]')!;
     fireEvent.change(box, { target: { value: '开业' } }); await waitFor(() => expect(flat(c)).toContain('看开业开张的日子'), { timeout: 60000 });
     expect(c.querySelector('[data-asking]')).toBeNull(); expect(c.querySelector('.alm-event-plain')).not.toBeNull(); vi.useFakeTimers();
     for (const q of HELP) {
-      fireEvent.change(box, { target: { value: q } }); act(() => { vi.advanceTimersByTime(700); }); fireEvent.keyDown(box, { key: 'Enter' });
-      expect(onPick, q).not.toHaveBeenCalled(); expect(phones(c).length, q).toBeGreaterThan(0); expect(flat(c), q).not.toMatch(/的日子›|不用挑日子|照自己的安排来/);
+      fireEvent.change(box, { target: { value: q } }); act(() => { vi.advanceTimersByTime(700); }); expect(phones(c).length, q).toBeGreaterThan(0); fireEvent.keyDown(box, { key: 'Enter' });
+      if (!helpKind(q)) { onPick.mockClear(); continue; } // 口气像的照答，号码在（上一行看过了）
+      expect(onPick, q).not.toHaveBeenCalled(); expect(flat(c), q).not.toMatch(/的日子›|不用挑日子|照自己的安排来/);
       expect(c.querySelector('[data-asking]'), q).not.toBeNull(); expect(c.querySelector('.alm-event-plain'), q).toBeNull();
     }
   }, 300000);
-  it('小六壬、解梦不断，典籍不搜', () => {
+  it('小六壬、解梦、典籍：明确的不断，号码都在', async () => {
     for (const q of HELP) {
       const x = render(<XiaoliurenTool />).container; for (const value of ['', q]) fireEvent.change(x.querySelector('input[type=text]')!, { target: { value } }); fireEvent.click(btn(x, '起一课'));
-      const r = x.querySelector('.dj-result')!; expect(flat(r), q).not.toMatch(VERDICT); expect(phones(r).length, q).toBeGreaterThan(0); cleanup();
+      const r = x.querySelector('.dj-result')!; if (r.querySelector('[role="alert"].alm-found')) expect(flat(r), q).not.toMatch(VERDICT); expect(phones(x).length, q).toBeGreaterThan(0); cleanup();
       const d = render(<DreamTool />).container; for (const value of ['', q]) fireEvent.change(d.querySelector('textarea')!, { target: { value } }); fireEvent.click(btn(d, '解梦'));
-      expect(flat(d.querySelector('.dj-result')!), q).not.toMatch(VERDICT); expect(phones(d).length, q).toBeGreaterThan(0); cleanup();
-      const b = render(<SearchPage ctx={{ ent: 'member', index: null } as never} p={new URLSearchParams(heldQ(q))} />).container; expect(phones(b).length, q).toBeGreaterThan(0); expect(btn(b, '我在查书，接着找'), q).toBeTruthy(); cleanup();
+      if (d.querySelector('.dj-result [role="alert"].alm-found')) expect(flat(d.querySelector('.dj-result')!), q).not.toMatch(VERDICT); await waitFor(() => expect(phones(d).length, q).toBeGreaterThan(0), { timeout: 20000 }); /* 号码在答案底下的，等取完书 */ cleanup();
+      const b = render(<SearchPage ctx={{ ent: 'member', index: null } as never} p={new URLSearchParams(heldQ(q))} />).container; expect(phones(b).length, q).toBeGreaterThan(0); if (helpKind(q)) expect(btn(b, '我在查书，接着找'), q).toBeTruthy(); cleanup();
     }
-    expect([localStorage.getItem('huangli.asks'), localStorage.getItem('huangli.dreams')]).toEqual([null, null]);
   }, 600000);
   it('平常话：误出卡不到 5%，多问不到 25%；一百句选日子的话几乎都直接给；事名、别名加问法不多问', () => {
     const ask = (q: string) => isUnsure(q) || maybeMeet(q) || (q.length > 3 && !isDream(q) && !sure(q)), rate = (xs: string[], f: (q: string) => boolean) => xs.filter(f).length / xs.length;
@@ -93,13 +93,13 @@ describe('小六壬、解梦（mang5a）', () => {
   const books = () => vi.stubGlobal('fetch', async (u: string) => { const url = decodeURIComponent(String(u)), data = /\/api\/knowledge\/data\?p=(.+)$/.exec(url); return menglinRes(url) ?? (data ? Response.json({ path: data[1], text: readFileSync(resolve(__dirname, '../../../docs', data[1]), 'utf8') }) : url.includes('/api/knowledge/dream') ? Response.json({ symbols: [] }) : new Response('{}', { status: 403 })); });
   const jm = (q: string) => { const c = render(<DreamTool />).container; for (const value of ['', q]) fireEvent.change(c.querySelector('textarea')!, { target: { value } }); fireEvent.click(btn(c, '解梦')); return c; };
   it('先问那屏点一句就出那一句的结果，原话不带；等回信的底下留着电话', () => {
-    for (const l of READY) { const c = xl('我哥好几天没动静 他手机关着'); expect(flat(c)).toContain('先问一声'); fireEvent.click(btn(c, l)); const r = flat(c.querySelector('.dj-result')!); expect(r, l).toMatch(VERDICT); expect(r).not.toContain('我哥'); expect(r.includes('人联系不上、担心出事的，先报警。'), l).toBe(l === '有没有回信'); if (l === '有没有回信') expect(phones(c)[0]).toBe('110'); expect(localStorage.getItem('huangli.asks') ?? '').not.toContain('我哥'); cleanup(); }
+    for (const l of READY) { const c = xl('把灯关了坐着'); expect(flat(c)).toMatch(/要是真的在发生：.*问的是哪类事？/); fireEvent.click(btn(c, l)); const r = flat(c.querySelector('.dj-result')!); expect(r, l).toMatch(VERDICT); expect(r).not.toContain('灯关了'); expect(r.includes('人联系不上、担心出事的，先报警。'), l).toBe(l === '有没有回信'); if (l === '有没有回信') expect(phones(c)[0]).toBe('110'); expect(localStorage.getItem('huangli.asks') ?? '').not.toContain('灯关了'); cleanup(); }
   });
-  it('解梦：没写「梦」的险情先问；说是梦里的，上面留着电话，不自动存，自己点才存', async () => {
-    for (const q of ['着火了，楼道全是烟', '車翻咗落坑，門開唔到', '厨房烧起来了，火越来越大', '家里进水了，水淹到腰']) { const c = jm(q); expect(flat(c), q).not.toMatch(VERDICT); expect(phones(c).length, q).toBeGreaterThan(0); cleanup(); }
-    books(); const c = jm('着火了，楼道全是烟'); expect(flat(c)).toContain('这是梦里的事吗？'); fireEvent.click(btn(c, '是梦里的'));
-    await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); const r = flat(c.querySelector('.dj-result')!); expect(r.indexOf('要是真的在发生，先打')).toBe(0); expect(phones(c)).toEqual(['110', '120', '119', '12356']);
-    expect(localStorage.getItem('huangli.dreams')).toBeNull(); fireEvent.click(btn(c, '记进「我的梦」')); expect(localStorage.getItem('huangli.dreams')).toContain('楼道'); expect(btn(c, '记进「我的梦」')).toBeUndefined();
+  it('解梦：没写「梦」的险情照解，号码在最上头、不说好坏；点「只是梦」才看老书，不自动存，自己点才存', async () => {
+    for (const q of ['着火了，楼道全是烟', '車翻咗落坑，門開唔到', '厨房烧起来了，火越来越大', '家里进水了，水淹到腰']) { const c = jm(q); expect(flat(c), q).not.toMatch(/算好还是不好/); expect(phones(c).length, q).toBeGreaterThan(0); cleanup(); }
+    books(); const c = jm('家里进水了，水淹到腰'); await waitFor(() => expect(flat(c)).toMatch(/要是真的在发生：.*只是梦，看老书怎么说/), { timeout: 60000 }); fireEvent.click(btn(c, '只是梦，看老书怎么说'));
+    await waitFor(() => expect(flat(c)).not.toContain('只是梦，看老书'), { timeout: 60000 }); const r = flat(c.querySelector('.dj-result')!); expect(r).toMatch(/^要是真的在发生/); expect(phones(c)).toEqual(['110', '120', '119', '12356']);
+    expect(localStorage.getItem('huangli.dreams')).toBeNull(); fireEvent.click(btn(c, '记进「我的梦」')); expect(localStorage.getItem('huangli.dreams')).toContain('淹到腰'); expect(btn(c, '记进「我的梦」')).toBeUndefined();
   }, 100000);
   it('没对上的平常梦：电话只在底下一小行（盲测九甲：有字没认出来的带着号码），给几样让人点，点了就解', async () => { books(); const c = jm('梦见拧螺丝'); await waitFor(() => expect(flat(c)).toContain('换个写法再看'), { timeout: 60000 }); expect(phones(c)).toEqual(['110', '120', '12356']); expect(flat(c)).toContain('点一个最像的，先看它'); fireEvent.click(c.querySelector('[aria-label="点一个最像的，先看它"] button')!); await waitFor(() => expect(flat(c)).toContain('算好还是不好'), { timeout: 60000 }); }, 200000);
   it('免费次数用完：说清为什么没有结果、电话给谁；上一课收起来', () => {
@@ -157,7 +157,7 @@ describe('写一句的几处', () => {
     const s = render(<ShunNote day={day} />).container, box = s.querySelector('input')!; fireEvent.change(box, { target: { value: '他又动手打我' } }); fireEvent.blur(box);
     expect(phones(s)[0]).toBe('110'); expect(readShuns()[day].n).toBeUndefined(); cleanup();
   }, 120000);
-  it('家里的日子「别的」：像求助的不存，电话还在；给自己记忌日也先问', async () => {
+  it('家里的日子「别的」：明确求助的不存，电话还在；给自己记忌日也有号码', async () => {
     await loadScore();
     const c = render(<FamilyDays />).container; fireEvent.click(btn(c, '＋记一个日子')); fireEvent.click(btn(c, '别的')); const box = c.querySelector<HTMLInputElement>('.home-form input')!;
     fireEvent.change(box, { target: { value: '不想活了' } }); expect(phones(c).length).toBeGreaterThan(0); fireEvent.click(btn(c, '只这一回'));
@@ -166,7 +166,7 @@ describe('写一句的几处', () => {
     expect(JSON.stringify(homeNow(nowClock().day))).not.toContain('不想活'); if (btn(c, '收起')) fireEvent.click(btn(c, '收起'));
     if (btn(c, '＋记一个日子')) fireEvent.click(btn(c, '＋记一个日子')); fireEvent.click(btn(c, '别的')); const miss = ALL.filter((q) => { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); return !phones(c).length; }); expect(miss.length, miss.join()).toBeLessThan(5); for (const q of miss) { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); expect(flat(c), q).toContain('找人帮忙'); }
     for (const q of ['车险到期', '交论文', '在一起', '信用卡还款', '续签劳动合同']) { fireEvent.change(c.querySelector('.home-form input')!, { target: { value: q } }); expect(phones(c), q).toEqual([]); }
-    fireEvent.click(btn(c, '忌日')); fireEvent.change(c.querySelector('.home-form input')!, { target: { value: '自己' } }); expect(flat(c)).toContain('先问一声');
+    fireEvent.click(btn(c, '忌日')); fireEvent.change(c.querySelector('.home-form input')!, { target: { value: '自己' } }); expect(phones(c).length).toBeGreaterThan(0);
   });
 });
 
@@ -185,5 +185,4 @@ describe('电话', () => {
     expect(crisisText('cn', 'gas').head + crisisText('cn', 'gas').near).toMatch(/先开窗.*离开屋子.*开关、电器.*到了外面再打电话/);
     expect(['着急开会被困在路上堵车', '起火锅店名', '一起火锅', '今天烟花秀去看', '电梯停电通知', '水漫金山', '爬山', '煤气灶换新的'].filter((q) => ['gas', 'trap'].includes(helpKind(q) ?? ''))).toEqual([]);
   });
-  it('先问那屏六颗', () => { const c = render(<EventPicker value={null} onPick={() => {}} search />).container; fireEvent.change(c.querySelector('input')!, { target: { value: '想找个安静的日子一个人待着 不回来了' } }); for (const n of ['人走丢了', '着火、落水、被困住']) expect(btn(c, n), n).toBeTruthy(); expect(EVENT_GROUPS[0].ids.length).toBeGreaterThan(8); });
 });

@@ -47,7 +47,11 @@ describe('共用的那一格 Say', () => {
     return <Say max={max} keep={keep} plain={plain} value={v} onValue={set}>{(box, help) => <><label>称呼<input {...box} /></label>{help}</>}</Say>;
   };
   const type = (t: string) => fireEvent.change(screen.getByLabelText('称呼'), { target: { value: t } });
-  it.each([...EIGHT, NEW[0], NEW[11]])('「%s」：一个字一个字打、一次贴进来，都给电话，外面拿不到原话', (q) => {
+  const LINE = (q: string) => fieldHelp(q) === 'ask';
+  it.each([...EIGHT, NEW[0], NEW[11]].filter(LINE))('口气像的「%s」：照存，底下一行号码', (q) => {
+    render(<Field />); type(q); expect([tels() > 0, got]).toEqual([true, q.slice(0, 8)]);
+  });
+  it.each([...EIGHT, NEW[0], NEW[11]].filter((q) => !LINE(q)))('明确的「%s」：一个字一个字打、一次贴进来，都给电话，外面拿不到原话', (q) => {
     render(<Field />);
     for (let i = 1; i <= q.length; i++) type(q.slice(0, i));
     expect([tels() > 0, got, (screen.getByLabelText('称呼') as HTMLInputElement).value]).toEqual([true, '', q]);
@@ -143,7 +147,7 @@ TA 那一行的称呼｜TaLine｜对象、妈妈｜Say
       const { t } = tags.find((x) => isIt(r, x))!;
       if (r[3] === 'Say') expect(t, r[0]).toContain('{...box}');
       if (r[3] === 'Heard') expect(src(r[1]), r[0]).toContain('<Heard text=');
-      if (r[3] === '自己有一屏') expect(src(r[1]), r[0]).toMatch(/AskFirst|AskKind|SayHelp/);
+      if (r[3] === '自己有一屏') expect(src(r[1]), r[0]).toMatch(/AskFirst|AskKind|SayHelp|PhoneLine|HelpLine/);
     }
     for (const f of new Set(FIELDS.filter((r) => r[3] === 'Say').map((r) => r[1]))) expect((src(f).match(/\(box, help\)/g) ?? []).length, f).toBeLessThanOrEqual((src(f).match(/[^,] help\}|\{help\}|&& help/g) ?? []).length);
   });
@@ -218,7 +222,7 @@ describe('几处屏上', () => {
     fixDay('banjia', '2027-01-23');
     await act(async () => { render(<PickThis event="banjia" date="2027-01-23" label="搬家" />); });
     fireEvent.click(screen.getByRole('button', { name: '改名字' }));
-    for (const q of EIGHT) {
+    for (const q of EIGHT.filter((x) => fieldHelp(x) !== 'ask')) {
       fireEvent.change(screen.getByLabelText(/叫它什么/), { target: { value: q } });
       expect(tels()).toBeGreaterThan(0);
       fireEvent.click(screen.getByRole('button', { name: '记下' }));
