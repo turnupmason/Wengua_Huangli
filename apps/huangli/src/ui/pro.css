@@ -1,3 +1,14 @@
+/* 只有日课单用的，从首屏样式挪来（2026-12-27）：放在最前，盖过谁和原来一样 */
+/* iPhone、iPad 打印不认 @page 的页边，纸上只留 174×248mm，字还大一成（写着一张 A4 的单子印成两张）。
+   页面排得比纸宽，它会整页等比缩小，就靠这个缩到放得下；不用 zoom，字和 max() 不跟着缩（12-26 印出来看过）。
+   美国信纸矮 18mm，再多缩一点。iPhone 打印时的媒体条件看的是屏幕、认不出纸，所以照手机所在的时区猜（ProView 的 is-letter）；猜错了也还是一张 */
+@supports (-webkit-touch-callout: none) {
+  @media print { html:has(.print-sheet) { min-width: 196mm; } html:has(.ps-red) { min-width: 225mm; } .print-sheet.ps-red { margin-inline: auto; } }
+  @media print { html:has(.is-letter .print-sheet) { min-width: 217mm; } html:has(.is-letter .ps-red) { min-width: 237mm; } }
+}
+/* 竖排（日课单红帖）照旧用负边距：Safari 竖排遇到负字距，括号会压到前一个字 */
+.ps-red-body .pq-r { letter-spacing: normal; margin-inline-end: -0.5em; }
+.ps-red-body:lang(zh-Hant) .pq-m { margin-inline-end: -0.25em; }
 /* 只有日课单用的几条，从首屏样式里挪来 */
 /* 原在 src/ui/pick.css */
 .app .pro-after .pro-later { margin-top: 0; }
@@ -37,8 +48,9 @@
 .ps-li i { display: inline-block; width: 1.1em; margin-right: -0.25em; font-style: normal; text-indent: 0; }
 .app .pro-hours button { border-color: var(--rule-2); border-radius: 10px; }
 /* 定稿缺项：每条可点，跳到要填的栏 */
-.app .pro-problems button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 4px; cursor: pointer; }
-@media (hover: hover) { .app .pro-problems button:hover { text-decoration-color: currentColor; } }
+.app .pro-problems button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; } /* 一项一行、右头一个「›」：点了去那一项（和别处的行一样） */
+.app .pro-problems button::after { content: '›'; color: var(--mo-3); font-size: var(--fs-lg); font-weight: 400; }
+.app .pro-problems li + li { border-top: 1px solid var(--rule-2); }
 /* 核对单的 A4 表格栏宽（客户单一件一块，不用表格）：用事至少四字一行、农历「腊月初七（癸巳日）」一行不折（曾挤成「壬寅／日）」）；其余自动，长的依据拿走余下宽度。
    不用 table-layout: fixed：核对单的「依据与所忌」一挤，整单高出四成、多印一页 */
 .ps-table .ps-c-ev { width: 5em; }
@@ -85,7 +97,7 @@
 .pro-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .pro-d b { font: 600 var(--fs-lg)/1.5 var(--bd); }
 .pro-d small { font: var(--fs-sm)/1.6 var(--sn); color: var(--mo-2); }
-.pro-d small.c { color: var(--jin); }
+.pro-d small.c, .pro-d small > .c { color: var(--jin); }
 /* 「看理由和留意」和两颗按钮一行；放不下（窄屏、大字）或点开了，按钮自己折到下一行 */
 .pro-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
 .pro-foot > details { flex: 1 1 auto; min-width: 0; }
@@ -191,7 +203,7 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background
   .app .pro-start button:active { background: var(--rule); }
 }
 /* 定稿前还缺的：待办清单（赭色提醒、空心圈），不是红色「凶」 */
-.app .pro-problems { list-style: none; padding: 10px 12px; border-radius: 10px; background: var(--rule); color: var(--mo); line-height: 1.6; }
+.app .pro-problems { list-style: none; padding: 2px 14px; border-radius: 10px; background: var(--rule); color: var(--mo); line-height: 1.6; }
 .app .pro-final { display: block; width: 100%; }
 .app .pro-why + .pro-final { margin-top: 12px; }
 /* 「请再核对」是提醒，不是凶：左侧赭条、墨字 */
@@ -228,9 +240,9 @@ p.pro-warn { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background
 div.pro-warn { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--rule); color: var(--xiong); font: var(--fs-sm)/1.6 var(--sn); }
 div.pro-warn p { margin: 0; }
 div.pro-warn ul { margin: 4px 0; padding: 0; list-style: none; }
-:is(div.pro-warn, .pro-problems) li { position: relative; padding-left: 14px; }
+div.pro-warn li { position: relative; padding-left: 14px; }
 div.pro-warn li + li { margin-top: 4px; }
-:is(div.pro-warn, .pro-problems) li::before { content: ''; position: absolute; left: 3px; top: .8em; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: currentColor; }
+div.pro-warn li::before { content: ''; position: absolute; left: 3px; top: .8em; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: currentColor; }
 .pro-delask { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--xiong); font: var(--fs-sm)/1.6 var(--sn); color: var(--mo); }
 .pro-delask p { margin: 0 0 8px; }
 .pro-delask button, .pro-undo button { min-height: 44px; margin-right: 8px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--rule-2); background: none; color: var(--mo); font: var(--fs-sm) var(--sn); cursor: pointer; }
@@ -439,7 +451,6 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-summary button > span { font-weight: 400; overflow-wrap: anywhere; }
 .pro-summary b { color: var(--mo); text-decoration: underline var(--rule-2); text-underline-offset: 4px; }
 .app .pro-page .pro-problems button { min-height: 44px; }
-.app .pro-page .pro-problems li::before { top: 22px; }
 #pro-versions { margin: 20px 0 8px; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); }
 .pro-page .pro-versions li:first-child { border-color: var(--rule-2); }
 .pro-page .pro-versions li:first-child button:first-child { border-color: var(--zhu-bg); background: var(--zhu-bg); color: var(--on-zhu); }

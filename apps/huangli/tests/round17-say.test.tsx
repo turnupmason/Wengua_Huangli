@@ -73,7 +73,7 @@ describe('第 17 条：三娘煞只在纳采、嫁娶提醒一句，不改等级
   });
   it('选日子详情、日课单候选卡各提醒一句', () => {
     expect(pickSource).toContain('{sanniangSay(j.lunarLabel, ev) && <p className="alm-why-note alm-sanniang">');
-    expect(src('src/ui/ProView.tsx')).toContain('{sanniangSay(d.lunarLabel, it.ruleEvent) && <small className="c">');
+    expect(src('src/ui/ProView.tsx')).toContain('sanniangSay(d.lunarLabel, it.ruleEvent) && [4, sanniangSay(d.lunarLabel, it.ruleEvent)],');
   });
 });
 
