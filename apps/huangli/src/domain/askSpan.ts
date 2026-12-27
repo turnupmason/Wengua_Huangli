@@ -82,7 +82,18 @@ const yearOf = (t: string, y0: number) => (/(20\d\d)/.test(t) ? Number(/20\d\d/.
 /** 「圣诞节之后」：圣诞刚过，说的就是现在，不是明年那个 */
 /** 周日说「这周三」：说的是往后那个 */
 const onward = (q: string, today: string): string => q.replace(new RegExp(`(?:这个?|本)(?=${WK}([${WD}]))`, 'g'), (x, c: string) => (wkn(c) < wd(today) ? '' : x));
-const spanNow = (t: string, today: string): Span | null => { const s = spanIn(t, today), late = s && s.from > addDays(today, 200) && (/(?:之|以)后|过[完了]/.test(t) || /[^前年]后$/.test(s.say)) && !/明年|来年|20\d\d/.test(t) ? spanIn(t, addDays(today, -30)) : null; return late && late.from <= today && late.to >= today ? { ...late, from: today } : s; };
+/** 「二月上半月」是初一到十五号，不是整个月 */
+const half = (t: string, today: string): Span | null => {
+  const h = /的?([上下])半月/.exec(t);
+  if (!h) return null;
+  const w = t.replace(h[0], ''), s = spanIn(w, today) ?? (/月/.test(w) ? null : spanIn('这个月', today)), up = h[1] === '上';
+  if (!s || s.days || /[旬初底末前后日号]/.test(s.say)) return null;
+  const lunar = s.from.slice(0, 7) !== s.to.slice(0, 7), mid = lunar ? addDays(s.to, -15) : `${s.to.slice(0, 7)}-15`; // 农历跨两个公历月
+  if (up ? mid < s.from : lunar && s.from <= today) return null;
+  const from = up || s.from > mid ? s.from : addDays(mid, 1);
+  return { from, to: up ? mid : s.to, say: `${s.say}${h[1]}半月` };
+};
+const spanNow = (t: string, today: string): Span | null => { const hf = half(t, today); if (hf) return hf; const s = spanIn(t, today), late = s && s.from > addDays(today, 200) && (/(?:之|以)后|过[完了]/.test(t) || /[^前年]后$/.test(s.say)) && !/明年|来年|20\d\d/.test(t) ? spanIn(t, addDays(today, -30)) : null; return late && late.from <= today && late.to >= today ? { ...late, from: today } : s; };
 function winOf(t0: string, today: string, year = ''): Win | null {
   const y0 = Number(today.slice(0, 4)), t1 = t0.replace(/，/g, '').replace(/后面那?(?=.{1,3}$)/, '后那').replace(/(?:期间|里头|里面?|这段时间)+$/, ''), wkOf = new RegExp(`那(?:一|个)?${WK}末?$`).test(t1), oneDay = /^(?:今年|明年|20\d\d年?)?(?:元旦|春节|过年|五一|劳动节|国庆节?|十一)(?:那(?:一|个)?[天日]|当[天日])$/.test(t1), begin = /(?:开始|起|往后)$/.test(t1), t = t1.replace(/(?:开始|起|往后)$/, '').replace(new RegExp(`(?:那(?:一|个)?(?:天|日|${WK}末?)|当[天日])$`), '').replace(/过后/, '后').replace(/过完前$/, '过完');
   const sp = new RegExp(`^(?:${SPECIAL})`).exec(t);
