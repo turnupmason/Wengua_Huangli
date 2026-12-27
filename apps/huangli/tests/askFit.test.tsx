@@ -5,7 +5,7 @@ import { gap, things } from '../src/domain/askFit';
 import type { DianjiBook } from '../src/domain/dianji';
 import { BOOKS } from '../src/domain/dianjiBooks';
 import { heldQ } from '../src/domain/held';
-import { isAsk, missSay, NEAR, nearAsks } from '../src/domain/nearAsk';
+import { isAsk, missSay, NEAR, nearAsks, twinOf } from '../src/domain/nearAsk';
 import { readAsk } from '../src/ui/dianji/DianjiBook';
 import { FankuiView } from '../src/ui/FankuiView';
 
@@ -38,10 +38,22 @@ describe('真没有的那一屏', () => {
     expect(missSay('家里养乌龟要朝哪边', [])).toMatch(/没找到「乌龟」朝哪边的说法。各地说法不一/);
     expect(missSay('坐月子能喝奶茶吗', [])).toContain('听医生的');
   });
-  it('只搜一个老词的不算在问一件事，照旧给改搜', () => { for (const q of ['阿凡达', '入宅', '入宅 先后']) expect(isAsk(q), q).toBe(false); });
+  it('只搜一个老词的不算在问一件事，照旧给改搜', () => { for (const q of ['阿凡达', '入宅', '入宅 先后', '嫁娶周堂图']) expect(isAsk(q), q).toBe(false); });
   it('「告诉我们」把原话带过去，网址里没有那句话', () => {
     const p = heldQ('分手后东西要还吗', true); expect(p).toMatch(/^m=\d+$/);
     location.hash = `#/fankui?t=4&${p}`;
     expect(renderToStaticMarkup(<FankuiView from="" />)).toContain('典籍里问「分手后东西要还吗」');
+  });
+});
+describe('问法里还有讲究的', () => {
+  it('问为什么、怎么戴、办完以后的，答案得说到', () => {
+    expect(gap('彩礼为什么要带个8', '彩礼没有定数，两家商量')).toMatch(/^点/);
+    expect(gap('观音怎么戴', '观音是女的吗')).toMatch(/^点/);
+    expect(read('参加完葬礼回家要做什么').ask?.say).toMatch(/跨火/);
+  });
+  it('换了个说法的同一问照样答；差在人、差在哪尊神的不算', () => {
+    expect(twinOf('筷子为什么不能插在米饭上')).toBe('筷子为什么不能插饭里');
+    expect(read('筷子为什么不能插在米饭上').ask?.say).toMatch(/插的香/);
+    for (const q of ['情侣能不能去寺庙', '关公能放卧室吗', '白包给单数还是双数']) expect(twinOf(q), q).toBeUndefined();
   });
 });

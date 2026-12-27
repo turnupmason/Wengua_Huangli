@@ -27,7 +27,7 @@ import { helpInBook, helpKind, maybeMeet, unsureAway } from '../../domain/qiuzhu
 import { CrisisHelp, HelpLine, Other } from '../CrisisHelp';
 import { heldQ, qOf } from '../../domain/held';
 import { alike, gap, things, type Half } from '../../domain/askFit';
-import { isAsk, missSay, nearAsks } from '../../domain/nearAsk';
+import { ASKS, isAsk, missSay, nearAsks, twinOf } from '../../domain/nearAsk';
 import { FoldEnd } from './FoldEnd';
 import { JieFound, JieView } from './JieView';
 
@@ -267,7 +267,8 @@ const sosIn = (raw: string) => helpInBook(raw) ?? (helpKind(raw) ? null : surely
  * 求助的整句不走这里；心里不好的、像碰上危险的（unsureAway、maybeMeet），只有整句每个字都认得才直接答。
  */
 export function readAsk(raw: string, all: DianjiBook[], now = new Date()) {
-  const half: Half = [], ask = raw && !sosIn(raw) ? bookAsk(raw, now, { books: all, tools: TOOLS }, half) : null;
+  const half: Half = [], src = { books: all, tools: TOOLS }, twin = raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) ? twinOf(raw) : undefined;
+  const ask = raw && !sosIn(raw) ? bookAsk(raw, now, src, half) ?? (twin ? bookAsk(twin, now, src) : null) : null;
   // 「本命年要注意什么」「安床忌什么」：认得的词拿出来答、拿去搜；求助的给卡，口气像的不发服务器、带号码（下面都看原话 raw）
   const word = ask?.w || (raw && !sosIn(raw) && !unsureAway(raw) && !maybeMeet(raw) && !libAnswer(toJian(raw.replace(/[《》\s]/g, ''))) && askedWord(toJian(raw), (w) => !!libAnswer(w) || alsoOf(w).length > 0 || !!SEARCH_HINTS[w] || COMMON_TERMS.includes(w) || EVENT_LIST.some((e) => e.label.includes(w)))) || raw;
   // 整句里只认得一个词的（「端午能不能洗冷水澡」认得端午）：那个词的话答不到这一问，就不拿它当答案
@@ -370,8 +371,9 @@ export function SearchPage({ ctx, p }: { ctx: Ctx; p: URLSearchParams }) {
   const pick = ff === 'minsu' || abroad || hold || asked || ask ? null : pickOf(q); // 梦见考试的，不叫人挑考试的日子
   const fits = pick && things(toJian(q)).some((w) => alike(w, pick.label + EVENT_PLAIN[pick.id as EventId])); // 问的那样东西和那件事对得上，才指去挑日子
   /** 整句问的、真没有的那一屏：老实说一句，给最多三条相近的问句。问哪天好的不算，挑日子就是答案 */
-  const none = ready?.total === 0 && isAsk(q) && !hold && !asked && !told.length && !named.length && !abroad && !gzOf(q) && !dreamy && !(fits && /哪[一几]?[天日]|日子|几号|什么时候/.test(q));
-  const near = useMemo(() => (none ? nearAsks(q, half, new Date(), { books: all0, tools: TOOLS }) : []), [none, q, half, all0]);
+  const lost = ready?.total === 0 && isAsk(q) && !hold && !asked && !told.length && !named.length && !abroad && !gzOf(q) && !dreamy && !(fits && /哪[一几]?[天日]|日子|几号|什么时候/.test(q));
+  const near = useMemo(() => (lost ? nearAsks(q, half, new Date(), { books: all0, tools: TOOLS }) : []), [lost, q, half, all0]);
+  const none = lost && (near.length > 0 || ASKS.test(q)); // 不像在问、又没有相近的（长一点的老词）：照旧给改搜
   const also = alsoOf(q).filter((w) => !hints.some((h) => h.alts.includes(w)));
   /** 平常话在老书里的写法（剪头发 → 剃头）；搜的就是老词的，说它是什么事 */
   const oldName = alsoOf(core)[0] ?? (/^(?:开业|搬家|搬屋|结婚|订婚|出门|下葬|出殡|入殓|考试)$/.test(core) ? SEARCH_HINTS[core][0] : '');
