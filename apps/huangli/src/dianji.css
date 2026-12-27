@@ -241,6 +241,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-reading span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mo-2); }
 .dj-reading button, .dj-reading a { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--mo); text-decoration: none; cursor: pointer; }
 .dj-reading .dj-rest { padding: 0 4px; color: var(--jin); }
+.dj-reading .dj-menu { white-space: nowrap; }
 .dj-reading small, .dj-continue small { color: var(--jin); font: var(--fs-sm) var(--sn); white-space: nowrap; }
 .dj-continue { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; border-block: 1px solid var(--rule-2); padding: 8px 0; text-decoration: none; color: var(--mo); font: var(--fs-sm)/1.5 var(--sn); }
 .dj-continue span { flex: 1; min-width: 0; overflow-wrap: anywhere; }

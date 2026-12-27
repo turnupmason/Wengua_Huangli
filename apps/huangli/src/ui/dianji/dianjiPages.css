@@ -99,8 +99,9 @@ mark.is-to { padding-right: 0 !important; margin-right: 0 !important; border-sta
 .app .dj-group { display: block; margin: 20px 0 4px; font: 600 var(--fs-sm)/1.5 var(--sn); color: var(--mo-2); }
 /* 阅读条上的当前小节：只占一行，放不下收成「…」，全名在目录里（2026-12-27：折两行把条撑高、贴边）；里头不拆的词放开，不整块收掉 */
 .dj-reading > span .alm-nw { display: inline; }
+@media (max-width: 359px) { html[data-fs='3'] .dj-md .alm-nw { white-space: normal; } } /* 320 超大字：九个字不许拆就顶出屏幕（《素问》音释） */
 /* 320 宽超大字、左边又有「‹ 今日」时只剩两个字宽，写不下小节名：不写 */
-@media (max-width: 374px) { html[data-fs='3'] .dj-reading:has(> a) > span { display: none; } html[data-fs='3'] .dj-reading:has(> a) > small { margin-inline-start: auto; } }
+@media (max-width: 374px) { html[data-fs='3'] .dj-reading:has(> a, > .dj-rest) > span { display: none; } html[data-fs='3'] .dj-reading > :is(small, .dj-rest) { margin-inline-start: auto; } }
 /* 检索结果里的出处一行折了行，行距照列表 1.5 */
 .dj-hits a > small { line-height: 1.5; }
 .dj-hits a { position: relative; padding-inline-end: 24px; }

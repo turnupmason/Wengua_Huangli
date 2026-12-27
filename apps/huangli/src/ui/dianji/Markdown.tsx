@@ -697,7 +697,7 @@ function Toc({ heads, jump, root, shown, path, length, back, from, rest }: {
       // 浏览器返回会先恢复上一页滚动位置，旧篇章此时还没卸载。
       if (location.hash !== hash || !doc.isConnected) return;
       // 以阅读条的下边为准：跟着眼前最上面那一段走（原来取屏高三分之一，节名比眼前超前两三行）
-      const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 8);
+      const edge = Math.max(125, (doc.parentElement?.querySelector('.dj-reading')?.getBoundingClientRect().bottom ?? 0) + 14); // 跳过去的标题停在阅读条下 13px，算到了
       const box = doc.getBoundingClientRect();
       if (!activeTable && box.top > edge) { // 回到篇头以上了：阅读条写回「开头 0%」，不留着刚才读到的那一节。接着读的位置照旧记着
         if (last) { last = 0; setCur(undefined); setPercent(0); setEnd(false); }
