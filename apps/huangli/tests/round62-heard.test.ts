@@ -1,7 +1,7 @@
 /** 选日子搜索：一句话里认出了事就进那件（第十轮盲测）。平常的叫法一件事一行；整句的是八批盲测里抽的。 */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { askSpan } from '../src/domain/askSpan';
+import { askSpan, read } from '../src/domain/askSpan';
 import { guess } from '../src/domain/eventGuess';
 import { hears, searchEvents, sure } from '../src/domain/eventSearch';
 
@@ -153,6 +153,13 @@ it('先说地方再说事的，听那件事', () => {
 it('没见过的说法按整句最像的那件进；不是挑日子的不硬进', () => {
   for (const [q, id] of [['注册个贸易公司', 'kaiye'], ['去西安看兵马俑', 'chuxing'], ['头发打薄', 'titou'], ['领养退役军犬', 'naquan']] as const) expect(searchEvents(q, now).hits[0]?.id, q).toBe(id);
   for (const q of ['活得不耐烦了，真滴累', '工资卡在他手里 我连坐车的钱都没有', '女朋友会原谅我吗', '他真的有我家钥匙，昨晚来过', '外婆，你再等等我，我快来了', '哪天把钥匙还给房东 我以后都不需要住的地方了', '借了两万 三个月变成十二万', '女儿说不想长大 也不想过生日']) expect(searchEvents(q, now).none, q).toBeTruthy();
+});
+it('前半句是缘由的，进后半句那件；两件并列的进头一件', () => {
+  for (const [q, id] of [['跟装修队扯皮 要去法院立案', 'susong'], ['被公司辞退 去仲裁', 'susong'], ['出差赶不上清明 三月底先去上坟', 'saomu'], ['去云南收茶叶做生意', 'xingfan'], ['剪头发 去提车', 'titou'], ['开个生日趴 二月二十七', 'yanke']] as const) expect(searchEvents(q, now).hits[0]?.id, q).toBe(id);
+});
+it('月份和日子隔开说、换着法子说的也接成那几天', () => {
+  for (const [q, from, to] of [['三月换新东家 一号入职', '2027-03-01', '2027-03-01'], ['一月十九二十都有空 提车', '2027-01-19', '2027-01-20'], ['二月頭剪頭髮', '2027-02-01', '2027-02-10'], ['今年清明去不了 提前半个月扫墓', '2027-03-21', '2027-04-04'], ['出差赶不上清明 三月底先去上坟', '2027-03-21', '2027-03-31'], ['补牙约下周一还是周二', '2026-12-28', '2026-12-29'], ['闺女明年秋后出阁', '2027-09-01', '2027-11-30']] as const) expect(askSpan(q, '2026-12-27'), q).toMatchObject({ from, to });
+  expect(read('三月装修 不要碰到我生日三月九号', '2026-12-27')).toMatchObject({ span: { from: '2027-03-01', to: '2027-03-31' }, off: { say: '避开三月九号' } });
 });
 /** 表要和例句对得上：练的例句自己答对九成五以上，不到就是表旧了（npx vite-node scripts/train-event-guess.ts） */
 it('打分表跟着例句走', () => {
