@@ -471,7 +471,7 @@ final class TapWalk: XCTestCase {
             if tap("16-\(n)-分享", "分享图片", .button, then: 7) { seam("16-\(n)-分享"); if tap("16-\(n)-分享-关", "关闭", .button, exact: true, then: 3) { shot("16-\(n)-分享-关了") } }
             open("#/dianji/book?b=B018&d=dianji%2FB018.md", ls, rest: 8)
             // 页面里还有一节也叫「目录」，要阅读条上那个小的
-            let toc = web.buttons.matching(NSPredicate(format: "label == '目录'")).allElementsBoundByIndex.first { $0.frame.width < 90 }
+            let toc = web.buttons.matching(NSPredicate(format: "label == '目录'")).allElementsBoundByIndex.first { $0.frame.width < 90 && $0.frame.maxY < tall }
             if let toc { press(toc); sleep(3) }
             if find("本篇目录", .any, 3) != nil { seam("16-\(n)-目录") } else { fail("16-\(n)-目录", "没打开") }
         }
