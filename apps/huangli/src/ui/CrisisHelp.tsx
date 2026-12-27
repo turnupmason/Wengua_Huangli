@@ -1,5 +1,5 @@
 /** 轻生一类的话：只给关心的话和求助电话（第十一轮 r28-3）。命中与否用 domain/qiuzhu 的 isCrisis 判。r28-1：看病、受伤、被打、借钱去赌的也用它（kind，用 helpKind 判）；lead 是这一页自己的一句。 */
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { crisisText, helpRegion, mindLine, quickTel, type HelpKind } from '../domain/qiuzhu';
 import { deviceTimeZone } from '../services/deviceZone';
 import { tidy, tidyUser } from './tidy';
@@ -36,11 +36,12 @@ export function Phones() {
   return <>{!here() && <p style={{ margin: 0 }}>{tidy('有危险、有急病，先打当地的报警、急救电话。拿中国护照的，也可以打：')}</p>}<p style={{ scrollMargin: ROOM, display: 'flex', flexWrap: 'wrap', gap: 10, margin: 0 }}>{t.map((x) => <Call key={x.tel} x={x} main={false} three />)}</p>{!mindLine(here()) && <p style={{ margin: 0 }}><small>{tidy('想找人说说话，可以打当地的心理援助热线。')}</small></p>}</>;
 }
 /** 电话收成一行小字（当地两三个）：看得见、按得到，又不像在疑心人出事。only：只摆哪几样（病着的不摆报警；梦见着火、地震的要摆火警）。 */
-export function PhoneLine({ lead = '急事', only = /^(?!火警)/ }: { lead?: string; only?: RegExp }) {
+export function PhoneLine({ lead = '急事', only = /^(?!火警)/ }: { lead?: string | ReactElement; only?: RegExp }) {
   const t = quickTel(here()).filter((x) => only.test(x.label)).slice(0, 3);
   return (
     <p className="no-print" role="group" aria-label="急事打的电话" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '0.7em', margin: 0, font: '400 var(--fs-sm)/1.4 var(--sn)', color: 'var(--mo-2)' }}>
-      <span>{tidy(here() ? lead : '有危险先打当地的报警、急救电话')}</span>
+      {typeof lead !== 'string' && <span>{lead}</span>}
+      {(typeof lead === 'string' || !here()) && <span>{tidy(here() && typeof lead === 'string' ? lead : '有危险先打当地的报警、急救电话')}</span>}
       {t.map((x) => <a key={x.tel} href={`tel:${x.tel.replace(/-/g, '')}`} className="alm-nw" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: 'var(--mo)', textUnderlineOffset: 4 }}>{`${x.label.replace(/(?:援助|危机|通)?(?:热线|专线)$/, '')} ${x.tel}`}</a>)}
     </p>
   );

@@ -170,7 +170,7 @@ const tasks = {
       await page.waitForSelector('.print-sheet');
       await page.locator('.ps-style', { hasText: '竖排' }).locator('input').check();
       await page.waitForSelector('.ps-red');
-      await wait(500); await page.click('.print-sheet'); await wait(300); // 手机上先放大，点一下看整页
+      await wait(500); // 手机上先给整张
       r.push({ name, fit: await page.evaluate(() => [...document.querySelectorAll('.ps-red, .ps-red .ps-seal, .ps-red footer')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })), sw: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), back: await page.evaluate(() => Math.round(document.querySelector('.print-tools button').getBoundingClientRect().left)) });
       await shot(page, `red2-${name}`);
       await ctx.close();
