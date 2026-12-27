@@ -141,3 +141,9 @@ it('买牛肉不是买牛', () => {
   const same = (q: string, no: string) => { const r = searchEvents(q, now); if (!r.none && r.hits[0]) expect(r.hits[0].id, q).not.toBe(no); };
   for (const [no, qs] of Object.entries({ maoniu: '买牛肉 买羊绒大衣 买牛仔裤 买牛奶', maizhu: '买猪肉', maiqin: '买鸡蛋 买鸭脖', naquan: '买狗粮', namao: '买猫砂', maifang: '买地毯 换房东', banjia: '换房东', qiyue: '换手机壳 买车厘子', chaiwu: '拆快递 拆被子 拆石膏 拆牙线', zaizhong: '种牛痘', titou: '买假发', yangzi: '领养老金', xiuzao: '搭积木' })) for (const q of qs.split(' ')) same(q, no);
 });
+/** 地方、东西打头的，听后头那个动作：「理发店装修」是装修，「仓库修屋顶」是修屋顶 */
+it('先说地方再说事的，听那件事', () => {
+  const E: [string, string][] = [['装修', 'zhuangxiu'], ['开业', 'kaiye'], ['请客', 'yanke'], ['签合同', 'qiyue'], ['灭老鼠', 'chuchong'], ['换大门', 'anmen'], ['装空调', 'anji'], ['修屋顶', 'gaiwu'], ['结婚', 'jiaqu'], ['拆墙', 'chaiwu']], bad: string[] = [];
+  for (const p of '宅基地 理发店 医院 仓库 地下室 祠堂 庙里 墓地旁 婚房 饭店 法院 院子里 果园 猪圈旁 国外 北京 老宅 幼儿园 厨房 车库 美容院 律所 村口 出租屋'.split(' ')) for (const [w, id] of E) for (const q of [p + w, `${p}哪天${w}`, `在${p}${w}`]) { const r = searchEvents(q, now); if (r.none || r.hits[0]?.id !== id) bad.push(`${q}→${r.hits[0]?.id}`); }
+  expect(bad).toEqual([]);
+}, 60000);
