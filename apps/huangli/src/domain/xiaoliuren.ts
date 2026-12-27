@@ -165,7 +165,9 @@ export function sayOf(gong: string, q: string, kind: AskKind): { head: string; t
   const said = (kind === 'bad' || /^(?:apart|last|laid)$/.test(t?.id ?? '')) && gong === '速喜' ? '书上比作「人就要到」：很快就有准信。' : GONG_SAY[gong]; // 问「会不会被裁」的，「来得快」听着像坏事来得快；问走不走得下去的也不对题
   if (t?.none) return { head: t.none[0], todo: t.none[1], say: '这一课只看事情快慢、顺不顺，别的看不出来。', plain: true, topic: t.id };
   if (t?.rows?.[i]) return { head: t.rows[i][0], todo: t.rows[i][1], say: t.body ? '掐一课只当宽宽心，身体上的事不靠它断。' : said, plain: t.body, topic: t.id };
-  const k = t?.id === 'exam' ? 'exam' : kind === 'do' && outcome(q) ? (/财|钱|赚/.test(toJian(q)) ? 'money' : 'ok') : kind;
+  // 只沾到「考、出国」几个字、问的却是别的（答不答应、写没写完）：用成不成那句，不劝人备考、看路线
+  const off = (kind === 'exam' && !/考|试|级|科目|驾照|雅思|托福|成绩|录取|及格|上岸/.test(toJian(q))) || (kind === 'trip' && /答应|同意|批|退|赔|报销|结果|丢/.test(toJian(q)));
+  const k = t?.id === 'exam' ? 'exam' : off ? 'ok' : kind === 'do' && outcome(q) ? (/财|钱|赚/.test(toJian(q)) ? 'money' : 'ok') : kind;
   return k === 'day' || k === 'which' || k === 'other' ? null : { head: ASK_SAY[gong][k][0], todo: ASK_SAY[gong][k][1], say: said, topic: t?.id };
 }
 const TABLE = /麻将|打牌|扑克|斗地主/;
