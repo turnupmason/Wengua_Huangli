@@ -280,8 +280,9 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   // 话里有轻生的意思、只是还不到出卡那条线的：认得几个字也不推日子（「想把药都吃了」推「看看病的日子」）
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
   const has = !!found?.hits.length && !none; // 认得出是哪件事
-  const heavy = searching && !crisis && things !== q && isUnsure(q);
-  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q)) || (!!dictionary && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
+  const plot = !!dictionary?.ownPlot(q); // 老人提前给自己备寿坟：照答，号码摆在上面
+  const heavy = searching && !crisis && things !== q && isUnsure(q) && !plot;
+  const lost = searching && !crisis && things !== q && (heavy || (q.trim().length > 3 && !!dictionary && !has && !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q)) || (!!dictionary && !plot && !isDream(q) && dictionary.gloomy(q)) /* 口气很重的，认得出是哪件事也不荐日子 */);
   const asking = crisis || lost;
   useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 
@@ -330,6 +331,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
       {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
       {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={heavy || !dictionary || dictionary.uneasy(q) || dictionary.torn(q)} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{still === q && q.trim().length > 3 && <HelpLine />}</> : searching && !dictionary && q.trim().length > 3 ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
+          {plot && <HelpLine loud />}
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}
           <p className="sr" role="status">{tidy(!found.hits.length ? (found.link ? `可以看「${found.link.label.replace(/^看/, '')}」` : found.none ?? '没有找到') : `${found.none ? `有 ${found.hits.length} 件相近的` : `找到 ${found.hits.length} 件`}${found.link ? `，另有「${found.link.label}」` : ''}`)}</p>
           {/* 没找到时先说一句，下面再给字面最接近的几件（第四轮 Q-14） */}
@@ -347,7 +349,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
           </p>
           {[...new Set(found.hits.map((h) => h.note).filter(Boolean))].map((n) => n!.includes('点到那天会告诉你') ? <Suspense key={n} fallback={<p className="alm-why-note">{tidy(n!)}</p>}><GuiNote text={n!} /></Suspense> : <p key={n} className="alm-why-note">{tidy(n?.split(/(「[^「」]{7}」)/g).map((part, i) => i % 2 ? <span key={i} className="alm-nw">{part}</span> : part)) /* 六个字以内的引号 tidy 自己整块不拆，连着的标点也收得对（「嫁娶」：后面不多出半格）；这里只补七个字的 */}</p>)}
           {(found.none || found.tail) && goes}
-          {(found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && <HelpLine from={apartFrom(q)} loud /> /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
+          {!plot && (found.none || !found.hits.length || q.trim().length > 3) && (!!apartFrom(q) || things === q || /急救电话|报警/.test(found.none ?? '') || !dictionary?.whole(q)) && <HelpLine from={apartFrom(q)} loud /> /* 有一个字没认出来，就带着号码：漏了也看得见（盲测九甲） */}
         </div>
       ) : (
       <>

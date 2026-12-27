@@ -12,9 +12,10 @@ import { nextSpring } from './nearBest';
 import { searchNotes } from './dianji';
 import { isSang } from './plain';
 import { IDIOM, lore, MOOD, RISK, uneasy } from './askKind';
+export { ownPlot };
 export { gloomy, plainAsk, surely, torn, uneasy } from './askKind';
 import { askFrame, covered, eventFrame, errand as errand0, HINT, lone, loreFrame, TURN, whole as wholeOf } from './frame';
-import { doubt, helpKind, isUnsure, maybeMeet, ownFuneral } from './qiuzhu';
+import { doubt, helpKind, isUnsure, maybeMeet, ownFuneral, ownPlot, tame, WELL } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 import { askSearch, BENMING, WENCHANG, type Asked } from './searchAsk';
 import { commonSearch } from './searchCommon';
@@ -684,11 +685,14 @@ const ACT = /^(?:[动换修砌拆挪移搬装盖搭挖买卖签开办请接养�
 const ASKS = /哪[天日几一]|什么时候|几号|啥时候|哪个?月|日子|行不行|能不能|可不可以|好不好|合适|[吗么不]$/;
 /** 捎带说的缘由：「请假」「孩子放假在家」「钱准备好了」「怕下雨」。剩下的够说一件事才拿掉。 */
 const ASIDE = /(?:^|，|\s)(?:我们?)?(?:请(?:了|好)?假了?|(?:孩子|小孩|儿子|女儿|闺女|学校|公司|单位)?放(?:寒|暑)?假(?:了|在家)*|(?:正好|刚好)?休息|怕下[雨雪]|趁天气好|钱(?:都)?准备好了|公司同意了|(?:老人|家里人?)(?:也|都)*(?:同意了|在)|亲戚都来|顺便吃个饭|刚发了?工资|师傅有空|早就想|朋友叫我|老婆让我|老公让我|师傅说|新年头一件事|(?:爸爸?|妈妈?|老婆|老公|孩子|爷爷|奶奶)生日那天)(?=，|\s|$|[^，\s]{2})/g;
+/** 问流产手术哪天做的：不挑日子，听医生的。 */
+const ending = (q: string): boolean => /^(?!.*梦).*(?:流产|人流(?!量)|堕胎|打胎|引产)/.test(toJian(q)) && /手术|哪[天日]|几号|什么时候/.test(toJian(q));
 /** 句子里有认得的事，就进那件（第十轮盲测：第一颗按钮就是对的事，却写「没找到」）；原来的认法已经给对的照旧。 */
 function search2(said: string, now: Date): EventSearch {
   const main = said.replace(ASIDE, '，').replace(/^[，\s]+|[，\s]+$/g, '');
   if (main !== said && core(toJian(main)).length > 1 && heard(main, now).some((h) => !h.faint)) return search2(main, now);
-  const q0 = said.replace(/([\d一二两三四五六七八九十几百半]\s*天)(?=后(?![宫庙]))/g, '$1以'); // 「40天后」不是天后娘娘
+  const over = ending(said) ? askSearch(toJian(said), now) : null; if (over) return { hits: [], none: over.say }; // 不当「看病」去挑日子
+  const q0 = said.replace(WELL, '淘水井').replace(/([\d一二两三四五六七八九十几百半]\s*天)(?=后(?![宫庙]))/g, '$1以'); // 「40天后」不是天后娘娘
   const plain = plainTalk(q0), r = search1(events().has(toJian(q0).toLowerCase()) || !/[a-z]/i.test(q0) && !events().has(plain) ? q0 : plain, now), hs = events().has(plain) ? [] : heard(q0, now), top = hs[0];
   if (!top && !r.none && r.hits.length && veil(plain) !== plain && !events().has(plain)) return trifle(said); // 「买牛肉」不是买牛
   if (!top || dreamAnswer(plain, q0) || (r.none && !VAGUE.test(r.none) && ABOUT.test(plain))) return r;
@@ -899,6 +903,7 @@ const WHENS = /哪[天日几]|什么时候|几号|啥时候|日子|适合|合适
 const FILL = /[，。、？?！!\s的了吗呢吧啊呀我想要去来个一下把给在和跟到就也还]|好不好|行不行|可以|能不能|宝宝|孩子|小孩|女儿|儿子|老人|爸|妈|爷爷|奶奶|家里|公司/g;
 export function hears(q0: string): boolean {
   const plain = plainTalk(q0), today = nowClock().day, { evs, idle } = hear(q0), ws = [...evs.map((h) => h.w), ...idle, ...(/(?:办理?|领)离婚(?:手续|登记|证)?/.exec(plain) ?? [])], kind = helpKind(plain);
+  if (kind === 'doctor' && ending(q0)) return true;
   if (!ws.length) { const s = read(q0, today).cut; if (s === plain || s.replace(FILL, '').length > 5 || helpScore(s) >= 1 || [TOLD, MOOD, TURN, HINT, RISK].some((r) => r.test(s))) return false; const r = search1(s, new Date(`${today}T12:00:00`)); return !!r.none && !VAGUE.test(r.none); } // 「年前最后一个周末大扫除」：答得出一句的小事
   if (!ws.length || (kind && !['doctor', 'vet', 'money'].includes(kind)) || isUnsure(plain) || maybeMeet(plain) || ownFuneral(plain) || /(?:给我|替我|帮我)[^，]{0,3}(?:烧|上坟|送终|收尸|办后事)|烧给我/.test(plain)) return false;
   const { cut, span, off } = read(q0, today), soft = !!evs[0]?.soft, said = tight(cut.toLowerCase()), rid = (s: string) => s.replace(IDIOM, '，')
@@ -910,7 +915,7 @@ export function hears(q0: string): boolean {
   return [left, ...(soft ? [rid(said)] : [])].every((x) => !/被|[让叫逼]我|真的|一直|肿|没[法答敢]|不敢/.test(x) && ![TOLD, MOOD, TURN, HINT, RISK].some((r) => r.test(x)) && !doubt(x) && helpScore(x) < 1);
 }
 /** 整句认没认全（frame.ts whole），连同选日子认得的事名。 */
-export const whole = (q: string): boolean => lore(q) || !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && ((sure(q) && !uneasy(q)) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
+export const whole = (q0: string, q = tame(q0)): boolean => lore(q) || !MOOD.test(toJian(q)) && !TURN.test(toJian(q)) && !HINT.test(toJian(q)) && ((sure(q) && !uneasy(q)) || wholeOf(q, isEvent) || /* 说了是哪件事、别的字也都认得的（「女儿满月酒想放在一月下旬的礼拜六」） */ (!uneasy(q) && !RISK.test(toJian(q).replace(IDIOM, '　')) && covered(q, isEvent) && [...events()].some((w) => w.length > 1 && toJian(q).includes(w))));
 /** 认得的平常事（家里摆放、打扫过年、日常小事）：底下不出「心里撑不住」那行（r17j-4）。拿不准的、带着难处的都算不认得，那行照出。 */
 export const homely = (q: string, r: EventSearch) => !!r.none && !VAGUE.test(r.none) && q.trim().length <= 7 /* 写成一句长话的，拿不准，留着 */ && (/tuisuan\/(wojia|wenchang)|#\/guonian/.test(r.link?.href ?? '') || /日常小事/.test(r.none) || TERM.test(q.trim()));
 /** 整个词就是查黄历、查命理的（r24k-3）：多一个字（流年不利、本命年难熬、转运）都不算，那行照出。 */
