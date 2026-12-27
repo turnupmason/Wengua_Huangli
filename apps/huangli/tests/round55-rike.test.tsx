@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { eventMonth } from '../server/almanac';
 import { KE_TYPES, defaultReasons, finalize, loadCommissions, newCommission, saidOf, saveCommission, type Commission } from '../src/domain/pro';
-import { fieldHelp } from '../src/domain/fieldHelp';
+import { fieldHelp, loadScore, tone } from '../src/domain/fieldHelp';
 import { SAMPLES } from '../src/domain/sampleSheet';
 import { sampleKey } from '../src/ui/samplePics';
 import { Feel } from '../src/ui/Feel';
@@ -43,6 +43,19 @@ describe('格子底下说「不印」的那句，别处一处也不列', () => {
     for (const [type, id, ev] of [['ruzhai', 'banjia', 'banjia'], ['marriage', 'jiaqu', 'jiaqu'], ['sangshi', 'anzang', 'anzang'], ['kaidian', 'kaiye', 'kaiye']] as const)
       for (const d of eventMonth('2027-01', ev, ev === 'jiaqu' ? { bride: '子', groom: '戌' } : undefined).days) for (const r of defaultReasons(newCommission(type, '2027-01'), id, { date: d.date }, d)) expect(fieldHelp(r), r).toBeNull();
   });
+});
+
+it('光是口气像、没说出事的（认错了的平常话）：照存照印，底下留电话；明确出事的才不印（第 258 条）', async () => {
+  await loadScore();
+  const T = '迎亲车队不要走回头路，走大路，你看着他过去'; expect(tone(T)).toBe('ask'); // 口气表看走眼的一句；哪天不误认了，换一句口气像的
+  const c = wed(); c.choices.jiaqu = { date: '2027-01-23', hour: '巳时', note: T };
+  expect(saidOf(c).choices.jiaqu.note).toBe(T);
+  const el = open(wed()).querySelector<HTMLElement>('#pro-item-jiaqu')!, box = [...el.querySelectorAll('textarea')].at(-1)!;
+  fireEvent.change(box, { target: { value: T } });
+  expect(loadCommissions()[0].choices.jiaqu.note).toBe(T);
+  expect(flat(el)).not.toContain('这句不印'); expect(el.querySelector('a[href^="tel:"]')).toBeTruthy();
+  fireEvent.change(box, { target: { value: HELP } });
+  expect(JSON.stringify(saidOf(loadCommissions()[0]))).not.toContain(HELP); expect(flat(el)).toContain('这句不印');
 });
 
 describe('付费卡', () => {

@@ -343,18 +343,20 @@ export function loadCommissions(): Commission[] {
 }
 /** 这一类日课里大家说「哪天办」指的那一件。 */
 export const MAIN_ITEM: Record<KeTypeId, string> = { marriage: 'jiaqu', ruzhai: 'banjia', zhuangxiu: 'banjia', kaidian: 'kaiye', kaiye: 'kaiye', zaozang: 'anzang', sangshi: 'anzang', baobao: 'manyue' };
+/** 明确是出事的话才不进单子；光是口气像的（ask）照印——认错了，客户单上会少一句（D-0047 第 258 条）。 */
+const stop = (t: string | undefined): boolean => { const k = fieldHelp(t); return !!k && k !== 'ask'; };
 /** 客户称呼格里写的是求助的话（多半是早先存下的）：当没填，原话不进单子的名字、不印。 */
-export const clientOf = (c: Pick<Commission, 'client'>): string => (fieldHelp(c.client) ? '' : c.client.trim());
+export const clientOf = (c: Pick<Commission, 'client'>): string => (stop(c.client) ? '' : c.client.trim());
 /**
  * 手打的字里像求助的（多半是早先存下的），一律照没填的算：清单、排期、定稿、印的单子都从这一份出，和格子底下那句「不存、不印」是一个说法。
  * 存在本机的那份（带原话）不动。
  */
 export function saidOf(c: Commission): Commission {
-  const said = <T extends string | undefined>(t: T) => (fieldHelp(t) ? '' : t) as T;
+  const said = <T extends string | undefined>(t: T) => (stop(t) ? '' : t) as T;
   return {
     ...c, office: said(c.office), master: said(c.master), client: clientOf(c) && c.client, ...(c.addr && { addr: said(c.addr) }), ...(c.phone && { phone: said(c.phone) }),
     ...(c.fenjin && { fenjin: Object.fromEntries(Object.entries(c.fenjin).map(([k, v]) => [k, said(v)])) }),
-    choices: Object.fromEntries(Object.entries(c.choices).map(([k, x]) => [k, { ...x, ...(fieldHelp(x.hour) && { hour: undefined, hourFrom: undefined, hourNote: undefined }), ...(fieldHelp(x.note) && { note: undefined }), ...(x.reasons && { reasons: x.reasons.map(said) }) }])),
+    choices: Object.fromEntries(Object.entries(c.choices).map(([k, x]) => [k, { ...x, ...(stop(x.hour) && { hour: undefined, hourFrom: undefined, hourNote: undefined }), ...(stop(x.note) && { note: undefined }), ...(x.reasons && { reasons: x.reasons.map(said) }) }])),
   };
 }
 /** 几张单子靠它分得开：自家开店的写抬头（店名），别的写给谁，没写给谁的写抬头。 */

@@ -59,13 +59,14 @@ export function Say({ value, onValue, max = 300, plain = '', keep, skip, note, l
   /** 打了什么都整句交给外面（长的也不截），外面自己判、自己截、自己收好 */ keep?: boolean; /** 明知是平常的不判：App 自己写好的理由、书里就有的那一条 */ skip?: (t: string) => boolean; note?: string; /** 没认出来的，底下也留一行「找人帮忙」 */ line?: boolean; /** 只占一行（日课单） */ row?: boolean; children: (box: Box, help: ReactNode) => ReactNode;
 }) {
   const [, seen1] = useState(0), [typed, setTyped] = useState<{ t: string; out: string } | null>(null); // 屏上的和交出去的不一样时才有；外面换了值就作废
-  const text = typed && typed.out === value ? typed.t : value, judge = (t: string) => (skip?.(t) ? null : tone(t)), box = useRef<HTMLElement>(null);
+  const text = typed && typed.out === value ? typed.t : value, only = (x: ReturnType<typeof tone>) => (row && x === 'ask' ? null : x) /* 日课单：光是口气像的照存照印，底下留电话；认错了客户单上不能少一句（D-0047 第 258 条） */, judge = (t: string) => (skip?.(t) ? null : only(tone(t))), box = useRef<HTMLElement>(null);
   const put = (t: string) => { const sos = judge(t), out = keep ? t : sos ? plain : t.slice(0, max); if (keep && sos) hush(t); setTyped(out === t ? null : { t, out }); onValue(out); };
   const Help = row ? SayRow : SayHelp;
-  const { k, wait, lost } = useTone(text, skip, (sos) => { if (sos) { if (box.current) put(text); /* 一开页就在的旧话不动，他动过的才改 */ window.dispatchEvent(new Event('storage')); /* 先照原样存下的，各处重读 */ } });
-  useEffect(() => (wait ? holdPress(box.current, !!keep, () => !!judge(text)) : undefined)); // eslint-disable-line react-hooks/exhaustive-deps
+  const { k: k0, wait, lost } = useTone(text, skip, (sos) => { if (sos && !row) { if (box.current) put(text); /* 一开页就在的旧话不动，他动过的才改 */ window.dispatchEvent(new Event('storage')); /* 先照原样存下的，各处重读 */ } });
+  const k = only(k0) ?? null, near = k0 === 'ask' && !k;
+  useEffect(() => (wait && !row ? holdPress(box.current, !!keep, () => !!judge(text)) : undefined)); // eslint-disable-line react-hooks/exhaustive-deps
   return <>{children({ value: text, maxLength: 300, onChange: (e) => { box.current = e.target; put(e.target.value); }, onFocus: () => { void loadScore(); }, onBlur: () => { if (!k) setTyped(null); } }, <>
-    {k ? <Help k={k} text={text} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && ((ASKS.test(text) && !settled(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
+    {k ? <Help k={k} text={text} onPlain={() => { okay(text); okay(text.slice(0, max)); put(text); seen1((n) => n + 1); }} note={lost ? '没连上网，这句没法细看，先照你写的记。' : note ?? (plain ? `这句不存，也不发出去，那里写「${plain}」。平常的话，换个说法就能写。` : undefined)} /> : text.trim().length > 3 && !skip?.(text) && (near || (ASKS.test(text) && !settled(text)) || okayed(text) /* 点错了也看得见号码 */ ? <HelpLine loud /> : line && <HelpLine />)}
     {!k && max < 300 && text.length >= max && <small className="alm-jia-small" role="note">{tidy(`最多 ${max} 个字${text.length > max ? '，后面的不记' : ''}`)}</small>}
   </>)}</>;
 }
