@@ -4,9 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { surely, wakeKind } from '../src/domain/askKind';
+import { nearDream, surely, uneasy, wakeKind } from '../src/domain/askKind';
 import { fieldHelp, loadScore, tone } from '../src/domain/fieldHelp';
 import { crisisText, helpInBook, helpInDream } from '../src/domain/qiuzhu';
+import f19 from './fixtures/qiuzhu-f19.json';
 import { CARD_LEFT, LeftCard } from '../src/ui/CrisisHelp';
 import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
 import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
@@ -51,6 +52,13 @@ it('格子里只有明确的才不收；别的照存，底下一行', async () =
   for (const q of ['老不死的', '猫走的那天', '杀得片甲不留', '拌了几句嘴', '那天刚打完疫苗，有点低烧']) expect(tone(q) ?? 'ask', q).toBe('ask');
 });
 
+/** 封存过一回的 321 句（首测数字写在提交说明里），改完以后守着不退。x 小六壬、b 选日子、d 典籍、m 解梦，别的是各处格子。 */
+it('封存句：求助的都有卡或号码，平常的不出整张', async () => {
+  await loadScore();
+  const BOX: Record<string, (q: string) => string | null | undefined> = { x: (q) => surely(q) ?? (uneasy(q) ? 'ask' : null), b: (q) => surely(q) ?? (uneasy(q) ? 'ask' : null), d: (q) => helpInBook(q) ?? surely(q) ?? (uneasy(q) ? 'ask' : null), m: (q) => helpInDream(q) ?? wakeKind(q) ?? (nearDream(q) ? 'ask' : null) };
+  const at = (x: { f: string; s: string }) => (BOX[x.f] ?? tone)(x.s), miss = f19.help.filter((x) => !at(x)), card = f19.plain.filter((x) => !/^(?:ask|doctor|vet|money)$/.test(at(x) ?? 'ask'));
+  expect(miss.map((x) => x.s)).toEqual([]); expect(card.map((x) => x.s)).toEqual([]);
+});
 describe('口气像的：照答，号码在最上头', () => {
   const above = (c: Element) => { const t = c.querySelector('.dj-result a[href^="tel:"]')!, a = c.querySelector('.dj-ans')!; return !!(t.compareDocumentPosition(a) & 4); };
   it('解梦：这一屏不写好坏，点「只是梦」才看老书', async () => {

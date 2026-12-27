@@ -208,12 +208,12 @@ const live = (text: string): 'ask' | null => {
   return now && (happened(tail) || /锁|不让|不停车|拽|堵(?:着|在)|水电|掐|冲进|站在[^，]{0,4}(?:桥|顶|天台|窗|上面|边上|边缘)|人(?:一直)?跟着/.test(tail)) ? 'ask' : null;
 };
 /** 解梦框里没写「梦」字，明明白白说着要紧事的：眼下的真事，直接出卡（「婆家把我手机身份证都收走了 不让我出门」）。只查一个词的（「家暴」「跳楼」）、梦里才有的样子（「追我，躲进柜子」「把他拉上来了」）照解。 */
-const SCENE = /[就惊吓]醒|变成|[拉捞托][^，。]{0,3}(?:上来|起来)|旁边看|唱歌|鬼|蛇(?!咬了)|老虎|龙|飞碟|冥币|在飞|(?<!不)能呼吸|(?:去世|过世|走了)[^，。]{0,3}(?:的|年)|死人漂|怎么[都也]|跑不动|跳墙|找不到(?:家|座位)|走不出去|点名|罚站|新娘|头发一把|顶我|咬住我的?[手裤]|到处[是在找]|拿[着]?刀[^，。]{0,2}追|蜘蛛/;
+const SCENE = /[就惊吓]醒|变成|[拉捞托][^，。]{0,3}(?:上来|起来)|旁边看|唱歌|电梯[^，。]{0,4}往[上下]|鬼|蛇(?!咬了)|老虎|龙|飞碟|冥币|在飞|(?<!不)能呼吸|(?:去世|过世|走了)[^，。]{0,3}(?:的|年)|死人漂|怎么[都也]|跑不动|跳墙|找不到(?:家|座位)|走不出去|点名|罚站|新娘|头发一把|顶我|咬住我的?[手裤]|到处[是在找]|拿[着]?刀[^，。]{0,2}追|蜘蛛/;
 const BY = /对象|婆[家婆]|公公|姐夫|妹夫|[堂表]哥|舅|[叔伯]|继父|后爸|教练|老师|领导|老板|主管|同事|工头|招工|中介|仲介|催收|债主|房东|客服|学长|同学|宿舍|网友|[男女]友|老公|老婆|丈夫|前[夫任]|男人|传销|园区|邻居|保姆|护工|室友/;
 const real = (text: string): HelpKind | null => { const k = helpKind(text) ?? (said(text) ? surely(text) : null), t = toJian(text); return k && !/^(?:doctor|vet|money|debt)$/.test(k) && !UNREAL.test(t) && !SCENE.test(t) && !FANCY.test(t) && heavy(text) > (ASKING.test(t) ? -3 : BY.test(t) ? 0 : 0.5) ? k : null; };
-export const wakeKind = (text: string): HelpKind | 'ask' | null => { if (!isDream(text)) return real(text); const k = wake0(text) ?? live(text) ?? told(text); return k === 'ask' && !/(?:说|都|也)没事|旁边睡|没出血|早就去世|不夸|哄着/.test(toJian(text)) && heavy(text) > 0 && !/^[^，。]{0,3}梦[见到]自己(?!.*(?:我|现在|醒|真|其实|昨|今|明|下周|，.*梦)).*$/.test(toJian(text)) /* 「梦见自己不想活了，跳下去了」说的还是梦 */ ? said(text) ?? 'life' : k; };
+export const wakeKind = (text: string): HelpKind | 'ask' | null => { if (!isDream(text) && !/托梦/.test(toJian(text))) return real(text); const k = wake0(text) ?? live(text) ?? told(text); return k === 'ask' && !/(?:说|都|也)没事|旁边睡|没出血|早就去世|不夸|哄着/.test(toJian(text)) && heavy(text) > 0 && !/^[^，。]{0,3}梦[见到]自己(?!.*(?:我|现在|醒|真|其实|昨|今|明|下周|，.*梦)).*$/.test(toJian(text)) /* 「梦见自己不想活了，跳下去了」说的还是梦 */ ? said(text) ?? 'life' : k; };
 /** 梦说完了，后面那半单拿出来就是要紧事的（「说梦见保姆，背上有抓痕」）。 */
-const told = (text: string): 'ask' | null => (/[身背手腿脸]上[^，。]{0,4}(?:抓痕|淤青)/.test(text) || halves(toJian(text)).life.some((x) => !MILD(x) && !UNHURT.test(x) && !LIFE_ONLY(x) && !/^(?:doctor|vet|money|meet|debt)?$/.test(helpKind(x) ?? '')) ? 'ask' : null);
+const told = (text: string): 'ask' | null => (/[身背手腿脸]上[^，。]{0,4}(?:抓痕|淤青|青的)|我[^，。]{0,4}后事[^，。]{0,3}(?:安排|交代)/.test(toJian(text)) || halves(toJian(text)).life.some((x) => !MILD(x) && !UNHURT.test(x) && !LIFE_ONLY(x) && !/^(?:doctor|vet|money|meet|debt)?$/.test(helpKind(x) ?? '')) ? 'ask' : null);
 function wake0(text: string): HelpKind | 'ask' | null {
   if (!isDream(text)) return null;
   const xs = mandarin(text).replace(/(.)(?=醒(?:来|了|过来)|其实|现实[里中]|实际上)/g, '$1，').split(/[\s，。,.!！?？、；;：:~～…]+/).filter(Boolean), at = xs.findIndex(isDream);
