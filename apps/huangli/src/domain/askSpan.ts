@@ -108,7 +108,7 @@ export function splitOff(q0: string, today: string): { rest: string; off: Off | 
   return { rest: q.includes('，') ? rest : rest.replace(/，/g, '') || q, off };
 }
 export const askOff = (q: string, today: string): Off | null => splitOff(q, today).off;
-export const askSpan = (q: string, today: string): Span | null => ((t) => fewDays(t, today) ?? spanIn(t, today))(splitOff(q, today).rest);
+export const askSpan = (q: string, today: string): Span | null => (/(?:^|\D)0+[日号]/.test(q) ? null /* 「0号」没有这一天，往下算会出错 */ : ((t) => fewDays(t, today) ?? spanIn(t, today))(splitOff(q, today).rest));
 
 /** 从 month 一号起 n 天，算不算各占一位，写成十六进制（末尾的 0 去掉）：服务器照这一份筛，不各算各的。 */
 export const bits = (month: string, n: number, ok: (d: string) => boolean): string => Array.from({ length: Math.ceil(n / 4) }, (_, i) => [0, 1, 2, 3].reduce((x, k) => x * 2 + Number(ok(addDays(`${month}-01`, i * 4 + k))), 0).toString(16)).join('').replace(/0+$/, '') || '0';

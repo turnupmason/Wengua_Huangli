@@ -238,14 +238,12 @@ div.pro-warn li + li { margin-top: 4px; }
 .pro-undo { position: sticky; top: calc(var(--app-safe-top) + 69px); z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; /* 从单子底下删的，回到列表可能还停在下面：撤销跟着走，看得见 */ padding: 8px 12px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / 0.12); font: var(--fs-md)/1.5 var(--sn); color: var(--mo); }
 .app .pro-undo button { flex: none; margin: 0; font: 600 var(--fs-md) var(--sn); }
 
-/* 两日比较：手机上也左右两栏，对着看；每栏只剩不同的三条，字小一号。一栏不到 9.5 个字宽的（320 宽、超大字）才上下排 */
+/* 两日比较：手机上上下排，每天只剩不同的三条；左右两栏太窄，书名、日期一直断行（iPhone 第二版看图） */
 @media (max-width: 560px) {
   .pro-card .pro-cmp, .pro-cmp tbody { display: block; }
   .pro-card .pro-cmp caption { display: block; padding: 0 0 6px; }
-  .pro-cmp tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 8px; font-size: var(--fs-sm); }
-  .pro-card .pro-cmp td { display: flex; flex-direction: column; min-width: 0; padding: 10px 8px; font-size: var(--fs-sm); }
-  .pro-cmp td > .seal-inline { align-self: flex-start; }
-  .pro-cmp td > .pro-acts { margin-top: auto; padding-top: 8px; } /* 短的那张按钮也贴底 */
+  .pro-cmp tr { display: grid; gap: 8px; }
+  .pro-card .pro-cmp td { display: flex; flex-direction: column; min-width: 0; padding: 12px; }
 }
 
 /* 打印单：时辰栏不少于 5em（第三轮 u4、n4、u2） */
@@ -643,6 +641,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page button.pro-later.is-quiet { border-color: var(--rule-2); color: var(--mo-2); font-weight: 400; }
 /* 定稿以后的几颗（到时提醒、放进日历、导出、接着排做七）：一样宽、一样高、一样的框（报告 D） */
 .app .pro-page :is(.pro-after :is(.pro-later, .home-acts button:not(.is-quiet), .add-cal > button), .pro-export) { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: none; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); text-decoration: none; }
+#pro-review > .alm-lock + .pro-export { margin-top: 12px; }
 /* v12-N5：没选时辰的几件，各给一颗回去选的按钮 */
 .pro-nohour button { min-height: 44px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--card); color: var(--mo); font: var(--fs-md) var(--sn); cursor: pointer; }
 /* p19-2：成服照礼办 */
@@ -659,6 +658,7 @@ div.pro-warn li + li { margin-top: 4px; }
 .app .pro-page .pro-free p { margin: 0; }
 .app .pro-page .pro-free p > small { display: block; }
 .app .pro-page .pro-free b { font: 600 var(--fs-lg)/1.6 var(--hd); color: var(--mo); }
+.app .pro-page .pro-free small > span { display: inline-block; } /* 一句放不下就整句换行，不留「这件事。」单独一行 */
 .app .pro-page .pro-free small { font: var(--fs-md)/1.6 var(--sn); color: var(--mo-2); }
 /* v10-N2：两行字的按钮上下留够 */
 .app .pro-page .pro-later { padding-block: 10px; line-height: 1.5; text-align: center; }
@@ -790,7 +790,6 @@ div.pro-warn li + li { margin-top: 4px; }
 /* 7-9：窄屏上折成两行的卡片标题（「房子的坐山资料（竖造）：坐卯山」） */
 .app .pro-page .pro-card > h3 { line-height: 1.4; }
 /* 7-9：两日比较里的等级章用宋体那一套里的 15；坐山表的表头不用 700 */
-.pro-cmp .seal-inline { font-size: var(--fs-md); }
 .pro-shantable th { font-weight: 600; }
 /* 7-9：装修工序里正在看的那一行，底色的角同别的按钮 */
 .pro-stages .pro-summary button[aria-current] { border-radius: 10px; border-bottom-color: transparent; }
@@ -863,6 +862,7 @@ div.pro-warn li + li { margin-top: 4px; }
 /* 免费走到定稿：样单小图 */
 .app .pro-page .pro-sample { display: flex; align-items: center; gap: 14px; min-height: 44px; margin: 12px 0 4px; color: var(--mo); font: 600 var(--fs-md)/1.5 var(--sn); text-decoration: none; }
 .app .pro-page .pro-sample > img { flex: none; width: 116px; height: 164px; border: 1px solid var(--rule-2); border-radius: 4px; background: #fff; }
+@media (max-width: 360px) { .app .pro-page .pro-sample > img { width: 88px; height: 124px; } } /* 右边那句放得下一行 */
 .app .pro-page .pro-sample > span { text-decoration: underline var(--rule-2); text-underline-offset: 4px; }
 .ps-paper.is-zoomed { cursor: zoom-out; }
 /* 客户单新排法（layout 2）：四柱、冲、回避各标一行，名目和「农历」「理由」排在同一栏 */

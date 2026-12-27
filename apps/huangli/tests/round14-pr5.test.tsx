@@ -187,7 +187,7 @@ describe('P7、P8', () => {
     // 第八轮 K7-7（k9-B2）：这天另有月破、正冲的先说当天的，整年的讲究放后面
     const i = pv.indexOf('是自己定的日子，几部古书合看是「${tierOf(j)}」${dayBad.length');
     expect(i).toBeGreaterThan(0);
-    expect(pv.slice(i, i + 400)).toContain('确定要用这一天');
+    expect(pv.slice(i, i + 400)).toContain('最好换一天');
   });
   it('k9：竖排红单不印「凶」「大凶」；x7、x9：宝宝日课不默认家用版（六种一致）', () => {
     expect(src('ui/ProView.tsx')).toContain("it.judged && ['凶', '大凶'].includes(tierOf(it.judged)) ? '' : tierLine(it)");
