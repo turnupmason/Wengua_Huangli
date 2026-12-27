@@ -81,7 +81,7 @@ describe('答了平常事的屏', () => {
     for (const q of ['梦见在天上飞来飞去', '梦见考试没带笔']) { const c = await dream(q); expect(flat(c), q).not.toContain('找人帮忙'); cleanup(); }
   }, 120000);
   it('有字没认出来：答案照给，底下那行带着号码', async () => {
-    const c = await pick('装个空气净化器'); expect(flat(c)).toContain('室内装修'); expect(tel(c)).toEqual(expect.arrayContaining(['110', '120', '12356']));
+    const c = await pick('装个空气净化器'); expect(flat(c)).toContain('安装机器'); expect(tel(c)).toEqual(expect.arrayContaining(['110', '120', '12356']));
   });
 });
 

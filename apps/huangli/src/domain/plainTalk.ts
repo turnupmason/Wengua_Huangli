@@ -1,0 +1,68 @@
+/**
+ * 拼音、夹英文、粤语、老叫法，先换成普通话的写法，再去认时间、认事（第十轮盲测：「xia ge yue banjia」「next week 想 move」「搬屋得唔得」）。
+ * 只换认得的词，认不得的原样留着。求助的话不靠这里认：那边看的是原话。
+ */
+import { toJian } from './fanti';
+
+/** 拼音：连着写、分开写都认；整段都拆得开才换，拆不开的多半是英文。 */
+const PY: Record<string, string> = Object.fromEntries((
+  'jintian 今天 mingtian 明天 houtian 后天 dahoutian 大后天 jinnian 今年 mingnian 明年 zhege 这个 zhe 这 xia 下 ben 本 ge 个 yue 月 zhou 周 xingqi 星期 libai 礼拜 zhoumo 周末 tian 天 ri 日 hao 号 yi 一 er 二 san 三 si 四 wu 五 liu 六 qi 七 ba 八 jiu 九 shi 十 '
+  + 'yuedi 月底 yuechu 月初 niandi 年底 nianqian 年前 nianhou 年后 guonian 过年 guowannian 过完年 chunjie 春节 zhengyue 正月 layue 腊月 chuyi 初一 chusi 初四 chuliu 初六 chuba 初八 qingming 清明 wuyi 五一 guoqing 国庆 yuandan 元旦 zhongqiu 中秋 duanwu 端午 dongzhi 冬至 zuijin 最近 yihou 以后 yiqian 以前 zhiqian 之前 zhihou 之后 qian 前 hou 后 li 里 dao 到 '
+  + 'banjia 搬家 banxinjia 搬新家 ban 搬 jia 家 xinjia 新家 ruzhai 入宅 qiaoqian 乔迁 jiehun 结婚 hunli 婚礼 lingzheng 领证 dinghun 订婚 tiqin 提亲 lifa 理发 jianfa 剪头发 jiantou 剪头 jiantoufa 剪头发 tifa 剃发 titou 剃头 ranfa 染发 tangfa 烫发 kaiye 开业 kaizhang 开张 kaidian 开店 kaigong 开工 dongtu 动土 donggong 动工 zhuangxiu 装修 fangzi 房子 fang 房 maifang 买房 maiche 买车 tiche 提车 che 车 xinche 新车 qianyue 签约 qianhetong 签合同 hetong 合同 qian 签 '
+  + 'chumen 出门 chuyuanmen 出远门 chuxing 出行 lvyou 旅游 lvxing 旅行 luyou 旅游 chuguo 出国 huiguo 回国 huijia 回家 mianshi 面试 kaoshi 考试 ruzhi 入职 shangban 上班 ruxue 入学 kaixue 开学 anchuang 安床 anmen 安门 shangxiang 上香 baishen 拜神 baifo 拜佛 jizu 祭祖 saomu 扫墓 anzang 安葬 xiazang 下葬 manyuejiu 满月酒 manyue 满月 qingke 请客 yanke 宴客 bayan 拔牙 baya 拔牙 kanbing 看病 kanya 看牙 zhongshu 种树 zhongcai 种菜 maimao 买猫 yangmao 养猫 yanggou 养狗 '
+  + 'wo 我 women 我们 xiang 想 yao 要 qu 去 de 的 ma 吗 ne 呢 le 了 he 和 gen 跟 zai 在 neng 能 keyi 可以 heshi 合适 natian 哪天 na 哪 najitian 哪几天 shenmeshihou 什么时候 haobuhao 好不好 xingbuxing 行不行 rizi 日子 haorizi 好日子 xuan 选 tiao 挑 kan 看 gei 给 dai 带 mama 妈妈 baba 爸爸 baobao 宝宝 haizi 孩子 bu 不 bimian 避免 bikai 避开 '
+  + 'xing 行 buxing 不行 zhongxun 中旬 shangxun 上旬 xiaxun 下旬 chuxi 除夕 yuanxiao 元宵 qixi 七夕 chongyang 重阳 shangwu 上午 xiawu 下午 wanshang 晚上 zaoshang 早上 shoushu 手术 tijian 体检 chuchai 出差 xiaohai 小孩 laopo 老婆 laogong 老公 nver 女儿 erzi 儿子 gongsi 公司 dian 店 kai 开 zhuang 装 chufang 厨房 hunshazhao 婚纱照 paizhao 拍照 xinfang 新房 tiaocao 跳槽 cizhi 辞职 qifu 祈福 huanyuan 还愿 kaiguang 开光 dingqin 定亲 jieqin 接亲 jiehunzheng 结婚证 ling 领 zuo 做 qing 请 man 满 banshi 办事 bangongshi 办公室 daren 大人 jiamen 家门 huan 换 xiaxingqi 下星期 yiding 一定 xiangwen 想问'
+).split(' ').reduce<[string, string][]>((a, w, i, xs) => (i % 2 ? [...a, [xs[i - 1], w]] : a), []));
+const PY_MAX = Math.max(...Object.keys(PY).map((x) => x.length));
+/** 一段字母拆成拼音词，用词最少的；拆不开给空 */
+function pinyin(run: string): string {
+  const s = run.toLowerCase().replace(/[^a-z]/g, ''), at: ({ k: number; t: string } | undefined)[] = [{ k: 0, t: '' }];
+  for (let i = 0; i < s.length; i++) for (let n = 1; at[i] && n <= PY_MAX && i + n <= s.length; n++) {
+    const w = PY[s.slice(i, i + n)];
+    if (w && (!at[i + n] || at[i + n]!.k > at[i]!.k + 1)) at[i + n] = { k: at[i]!.k + 1, t: at[i]!.t + w };
+  }
+  const got = at[s.length]?.t ?? '';
+  return got.length > 1 ? got : '';
+}
+
+const MON = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec'.split('|'), DAYS = 'mon|tue|wed|thu|fri|sat|sun'.split('|');
+const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?', DAY = '(mon|tues?|wed|thur?s?|fri|sat|sun)(?:day|nesday|urday)?s?';
+const mo = (w: string) => MON.indexOf(w.slice(0, 3).toLowerCase()) + 1, wk = (w: string) => '一二三四五六日'[DAYS.indexOf(w.slice(0, 3).toLowerCase())];
+/** 夹在中文里的英文：[说法, 换成]。长的在前。 */
+const EN: [RegExp, string | ((...m: string[]) => string)][] = [
+  [new RegExp(`\\b${MONTH}\\s*(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:-|–|~|to|到|至)\\s*(\\d{1,2})(?:st|nd|rd|th)?\\b`, 'gi'), (_, m, a, b) => `${mo(m)}月${a}日到${b}日`],
+  [new RegExp(`\\b${MONTH}\\s*(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)`, 'gi'), (_, m, a) => `${mo(m)}月${a}日`],
+  [new RegExp(`\\b(next|this)\\s+${DAY}\\b`, 'gi'), (_, a, b) => `${/next/i.test(a) ? '下' : '这'}周${wk(b)}`],
+  [new RegExp(`\\b(?:every\\s+)${DAY}\\b`, 'gi'), (_, b) => `每周${wk(b)}`],
+  [/\bnext\s+weekend\b/gi, '下周末'], [/\bweekends?\s+only\b/gi, '只要周末'], [/\bweekdays?\s+only\b/gi, '只要工作日'], [new RegExp(`\\b${DAY}\\s+only\\b`, 'gi'), (_, b) => `只要周${wk(b)}`], [/\b(?:this\s+)?weekends?\b/gi, '周末'], [/\bweekdays?\b/gi, '工作日'], [/\bnext\s+week\b/gi, '下周'], [/\bthis\s+week\b/gi, '这周'], [/\bnext\s+month\b/gi, '下个月'], [/\bthis\s+month\b/gi, '这个月'], [/\bnext\s+year\b/gi, '明年'],
+  [/\b(?:the\s+)?day after tomorrow\b/gi, '后天'], [/\btomorrow\b/gi, '明天'], [/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/gi, (_, a) => `周${wk(a)}`], [/\btoday\b/gi, '今天'], [/\bthanksgiving\b/gi, '感恩节'], [/\b(?:christmas|xmas)\b/gi, '圣诞节'], [/\bnew\s+year'?s?(?:\s+day)?\b/gi, '元旦'], [/\bvalentine'?s?(?:\s+day)?\b/gi, '情人节'], [/\blabor\s+day\b/gi, '9月第一个周一'], [/\bspring\s+break\b/gi, '春假'],
+  [new RegExp(`\\b(?:in\\s+)?(january|february|march|april|june|july|august|september|october|november|december|jan|feb|apr|jun|jul|aug|sept?|oct|nov|dec)\\b`, 'gi'), (_, m) => `${mo(m)}月`],
+  [/\bopen(?:ing)?\s*(?:一?个|an?)?\s*(?:new\s+)?(?:bank\s*)?(?:account|户口|账户)\b/gi, '开户'], [/\bgrand\s+opening\b/gi, '开业'], [/\bclosing\b/gi, '过户'], [/\bopen\s+house\b/gi, '看房'], [/\bmove[\s-]*in(?:to)?\b/gi, '搬进'], [/\bmove[\s-]*out\b/gi, '搬家'], [/\b(?:move|moving)\b/gi, '搬家'], [/\b(?:sign(?:ing)?)\s*(?:the\s+|a\s+)?lease\b|\blease\b/gi, '签租约'],
+  [/\b(?:marriage\s+registry|registry\s+marriage|(?:get\s+)?marriage\s+licen[sc]e|city\s+hall\s+wedding|civil\s+ceremony)\b/gi, '领证'], [/\b(?:get\s+married|marriage)\b/gi, '结婚'], [/\bwedding\b/gi, '婚礼'], [/\bengage(?:ment|d)\b/gi, '订婚'], [/\bpropose\b/gi, '求婚'], [/\bbaby\s+shower\b/gi, '宴客'], [/\b(?:grand\s+)?open(?:ing)?\b(?!\s*house)/gi, '开'], [/\b(?:\w+\s+)?(?:shop|store|restaurant|cafe|salon|studio|gym|bar)\b/gi, '店'], [/(?:签|接|拿到?|sign|accept)\s*(?:个|the\s+|my\s+)?offer\b/gi, '签offer'], [/\bhouse\s*warming(?:\s+party)?\b/gi, '请客'], [/\b(?:road|driving|behind[\s-]the[\s-]wheel)\s+test\b/gi, '考驾照'], [/\bdmv\b/gi, '车管所'], [/\bhair\s*(?:dye|color(?:ing)?)\b/gi, '染发'], [/\bbuy(?:ing)?\s+(?:a\s+)?car\b/gi, '买车'], [/\b(?:birthday\s+)?party\b/gi, '聚会'],
+  [/\bhair\s*cut\b/gi, '剪头发'], [/\broad\s*trip\b/gi, '自驾'], [/\b(?:travel(?:l?ing)?|trip|flight|fly|vacation)\b/gi, '出远门'], [/\b(?:job\s+)?interview\b/gi, '面试'], [/\bon\s*board(?:ing)?\b/gi, '入职'], [/\b(?:surgery|operation)\b/gi, '手术'], [/\bdentist\b/gi, '看牙'], [/\b(?:pick\s*up|get)\s*(?:the\s+|my\s+)?(?:new\s+)?(?:car|tesla)\b/gi, '提车'], [/\b(?:renovat(?:e|ion|ing)|remodel(?:ing)?)\b/gi, '装修'], [/\bfuneral\b/gi, '出殡'], [/\b(?:final\s+)?exam\b/gi, '考试'],
+  [/\b(?:apartment|apt|condo|house|townhouse)\b/gi, '新家'], [/\b(?:llc|company|corp)\b/gi, '公司'],
+  [/(\d{1,2}月(?:\d{1,2}日)?)\s*，?\s*(20\d\d)(?!\d|年)/g, '$2年$1'],
+  [/\b(?:before|by|until)\s*((?:\d{1,2}月(?:\d{1,2}日)?|[这下]?周[一二三四五六日末]|圣诞节|感恩节|元旦|情人节|明年))/gi, '$1之前'], [/\bafter\s*((?:\d{1,2}月(?:\d{1,2}日)?|[这下]?周[一二三四五六日末]|圣诞节|感恩节|元旦|情人节))/gi, '$1之后'], [/(\S+)\s+or\s+(\S+)/gi, '$1或者$2'],
+];
+/** 换个地方、换个辈分的叫法 */
+const LOCAL: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/听日/g, '明天'], [/后日/g, '后天'], [/今日/g, '今天'], [/边日|边一日/g, '哪天'], [/几时/g, '什么时候'], [/得唔得|得不得(?!已|了)|啱唔啱/g, '行不行'], [/好唔好/g, '好不好'], [/可唔可以/g, '可不可以'], [/系咪/g, '是不是'], [/嘅/g, '的'], [/喺/g, '在'], [/唔想/g, '不想'], [/唔要/g, '不要'], [/搬屋/g, '搬家'], [/洗邋遢|扫尘/g, '大扫除'], [/睇牙/g, '看牙'], [/睇医生/g, '看医生'], [/睇(?=戏|楼|屋|房)/g, '看'], [/仲/g, '还'], [/呢(?=[个几]|日)/g, '这'], [/冇/g, '没'], [/同埋/g, '和'], [/阿妈/g, '妈妈'], [/阿爸/g, '爸爸'], [/初几|初几日/g, '初几'], [/取(?=(?:新|二手)?车)/g, '提'], [/飞发/g, '剪头发'], [/返工/g, '上班'], [/行街/g, '逛街'], [/揾日|睇日(?!子)|睇日子|拣日(?!子)|拣日子/g, '挑日子'],
+  [/考?科目?[一二三四](?![年班级])/g, '考驾照'], [/二十几[号日]/g, '20号到月底'], [/十几[号日]/g, '10号到19号'], [/结束(?:(?:之|以)?后|了?再)/g, '之后'], [/(找|挑|选|哪|约)(?:个|一个)\s*(?=(?:周|星期|礼拜)[一二三四五六日天末])/g, '$1每个'], [/(?:每个?月)?逢(十)(?:的?日子|[号日])/g, '尾数是0的日子'], [/逢([一二三四五六七八九])或?者?逢([一二三四五六七八九十])(?:的?日子|[号日])?/g, (_: string, a: string, b: string) => `尾数是${a}或${b === '十' ? 0 : b}的日子`], [/过[完了]((?:元宵|正月|春节|清明|五一|端午|中秋|国庆|元旦|圣诞|感恩|暑假|寒假|腊八|小年|除夕|重阳|七夕|情人|劳动|儿童)(?:节|假期?)?)(?!前)(?:(?:之|以)?后(?!面|天))?/g, '$1之后'], [/那阵子?|那段(?:时间|日子)/g, '那几天'], [/元月/g, '1月'], [/五月节/g, '端午节'], [/八月节/g, '中秋节'], [/冬节/g, '冬至'], [/鬼节/g, '中元节'], [/正月半/g, '元宵节'], [/阳历|新历|国历/g, '公历'], [/周天/g, '周日'], [/(下|上|这|本)(?:个)?拜([一二三四五六日天])/g, '$1周$2'], [/(\d{1,2})月(\d{1,2})(?=[\s，。？?\u4e00-\u9fff]|$)(?!\s*(?:[日号月到至个天]))/g, '$1月$2日'],
+  [/周([一二三四五六日])周(?=[一二三四五六日])/g, '周$1、周'], [/(提|买|接|开)(?:一?[台辆]|个|了|新的?)*(?:特斯拉|比亚迪|宝马|奔驰|奥迪|丰田|本田|大众|别克|理想|蔚来|小鹏|问界|小米(?:su7|yu7)|suv|tesla|model ?[3ysx])/gi, '$1车'], [/\bmodel ?[3ysx]\b/gi, '新车'],
+];
+let last = ['', ''];
+function talk(q0: string): string {
+  if (last[0] === q0) return last[1];
+  let q = toJian(q0).replace(/[,;；。!！]+(?!\d{3})/g, '，').replace(/[０-９ａ-ｚＡ-Ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[－–—]/g, '-').replace(/[～〜]/g, '~');
+  if (/[a-z]/i.test(q)) {
+    q = q.replace(/[a-z]+(?:[\s']+[a-z]+)*/gi, (run) => pinyin(run) || run);
+    if (/[a-z]/i.test(q)) for (const [re, w] of EN) q = q.replace(re, w as string);
+  }
+  for (const [re, w] of LOCAL) q = q.replace(re, w as string);
+  last = [q0, q];
+  return q;
+}
+/** 半角、简体、去空格 */
+export const plainTalk = (q: string): string => talk(q).replace(/\s+/g, '');
+/** 同上，空格当停顿留成「，」 */
+export const pauses = (q: string): string => talk(q).trim().replace(/[\s，]+/g, '，');

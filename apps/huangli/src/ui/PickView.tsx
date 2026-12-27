@@ -61,6 +61,8 @@ import { badSay, comingDates, daysTo, inCal, markCal, markTold, noteRaw, setLast
 import { whyOf } from '../services/pickedCheck';
 import { toldOf, toldSay } from '../domain/told';
 import { keepSent, PAIR, sentOn } from '../domain/tickLink';
+import { askWho } from '../domain/askWho';
+import { pauses } from '../domain/plainTalk';
 import { askHour, askMiss, askSpan, bits, inSpan, splitOff, type Hours, type Off, type Span } from '../domain/askSpan';
 import { SpanSay, WedSay } from './SpanSay';
 import { cardBase, cardRows, withStar, cardTitle, cutBefore, laterDay, nearBetter, nhSay, offGhost, rowCard, rowSay, swapDay, warnSay, type CardOpts, type CardRow } from '../domain/pickCard';
@@ -79,7 +81,7 @@ import { PickJiaCard, BirthInput, jiaReady as jiaCardReady } from './PickJiaCard
 import { jiaReady } from '../services/jia';
 import { chongFamily, PARTNER_EV, partnersHit, elderName, famWho, withAlias, partnerLabel, expecting, jiaDue, isSelfSet, familyGz, gzFor, gzOfYear, jiaNames, leadBirth, loadStore, manyueDay, needsHouse, newHomeOf, pickSet, placeAsks, shareFam, shopHour, tkdc, useJia, useJiaStore, usePlace, wifeLead, yearGz, zhuFor, zhuOf, type Jia } from '../services/jia';
 import { HelpLine } from './CrisisHelp';
-import { retryAll, DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
+import { retryAll, DaySource, useLeaf, Opening, lazyRetry, AlmanacLock, FoldEnd, chongSayEv, minorOf, leadOfJia, CHUXING_LEAD, EventPicker, type HeardSay, chongSay, partnerSay, spouseChong, FIXED_DAY, RankCard, urgentRank, WEEK, eventLabel, jielingOf, levelText, useJiaojie, useNetOnce, useRemote, useLeafTiers, verdictOf, weekday } from './common';
 import { MINNAN_ONLY, plainCaution, suDup, YEAR_TAIL_RE } from '../domain/plain';
 import { calendarDates } from '../domain/calendarDates';
 import { openAccount } from './AccountFrame';
@@ -714,6 +716,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const [span, setSpan] = useState<Span | null>(null);
   /** 几点那段才行（「下午能搬家的」）；按不上的那半句（「不下雨」），直说没按 */
   const [hours, setHours] = useState<Hours | null>(null), [miss, setMiss] = useState('');
+  /** 照话里哪几个字进来的，还说了哪件（「剪头发跟提车想同一天办」） */
+  const [heard, setHeard] = useState<(HeardSay & { q: string }) | null>(null);
   const noChun = event === 'jiaqu' && chunCount(lunarYearOf(`${month}-15`)) === 0;
   // 第十轮复测 p13-N1、p24-N1：免费预告、往后最近、全年天数都由服务器按同一条只数工作日
   const certWd = cert ? holRegion || 'x' : undefined;
@@ -735,7 +739,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
   const offWo = WORK_FIRST.has(event) ? holRegion || 'x' : undefined;
   // 他说的时间，这几样合成一份交给服务器，那边一处筛；翻到那一段以外的月份就不按那一段
   const spanOn = span && !exam && month >= span.from.slice(0, 7) && month <= span.to.slice(0, 7) ? span : null, hrOn = hours && !exam && !NO_HOUR.has(event as EventId) ? hours : null;
-  const cutW = useMemo(() => ({ ...(off ? { off: bits(month, 1096, off.ok) } : {}), ...(spanOn ? { sp: bits(month, Math.min(1096, daysTo(spanOn.to, `${month}-01`) + 1), (d) => inSpan(spanOn, d)) } : {}), ...(hrOn ? { hr: `${hrOn.a}-${hrOn.b}` } : {}) }), [month, off, spanOn, hrOn]);
+  const cutW = useMemo(() => ({ ...(off ? { off: bits(month, 1096, off.ok) } : {}), ...(spanOn ? { sp: bits(month, Math.min(1096, daysTo(spanOn.to, `${month}-01`) + 1), (d) => inSpan(spanOn, d)), ...(/(?:后|起|开始)$/.test(spanOn.say) ? { sa: '1' } : {}) } : {}), ...(hrOn ? { hr: `${hrOn.a}-${hrOn.b}` } : {}) }), [month, off, spanOn, hrOn]);
   const cutKey = off || spanOn || hrOn ? `:${off?.say ?? ''}:${spanOn ? spanOn.days ?? `${spanOn.from}${spanOn.to}` : ''}:${cutW.hr ?? ''}` : '';
   const teaserKey = previewMonth && (entitlement === 'free' || member) && !exam /* 考试的日子是别人定的，不推哪天（D-0042 L01-6） */ ? `${month}:${event}:${coupleKey(couple)}:${zhuKey(zhu)}:${from}:${preg ? `p${pDue ?? ''}` : ''}:${certWd ?? ''}:${offWo ?? ''}${bed ? `:${bed.to}${Object.keys(bed.hit)}` : ''}${awayDay && `:${awayDay}`}${onlyDays.length ? `:${onlyDays}` : ''}${cutKey}` : null;
   const skipP = useMemo(() => {
@@ -1292,7 +1296,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     if ((off || spanOn || hrOn) && teaserKey && teaser.loading) return; // 他说的那段里有没有能办的，等这一份
     // 要对方上班的，默认选中的就是上面大字推的那天（34d-1：大字写周一，月历、「就定这天」却是周六）
     const lead = awayDay ? cards[0]?.day.date : (teaserData?.lead ?? teaserData?.best)?.date, skipIt = !!lead && !!skip?.includes(lead); // 冲他的、放假的上面没推，这里也不默认停在那天、给「就定这天」（N24f-2）
-    const previewDate = followPreview ? (awayDay ? lead /* 换一天的，圈的就是卡上推的那天（31i-1：卡上 21 日、月历圈 9 日） */ : (cardOpts.office || skipIt || event === 'chuxing' /* 圈的是卡上头一天（32k-1） */) && nearTwo?.d.startsWith(month) ? nearTwo.d : skipIt ? null : lead) : null;
+    const previewDate = followPreview ? (teaserData?.out?.date.startsWith(month) ? teaserData.out.date /* 他说的那几天里没有的，停在卡上头一行那天 */ : awayDay ? lead /* 换一天的，圈的就是卡上推的那天（31i-1：卡上 21 日、月历圈 9 日） */ : (cardOpts.office || skipIt || event === 'chuxing' /* 圈的是卡上头一天（32k-1） */) && nearTwo?.d.startsWith(month) ? nearTwo.d : skipIt ? null : lead) : null;
     const free = exam ? [] : [...rank.best, ...good].filter((d) => !skip?.includes(d.date) && d.date !== awayDay /* 正要换掉的那天不再停回去 */);
     const candidates = (offWo ? [...free.filter((d) => tierOf(d) === tierOf(free[0]) && officeDay(d.date)) /* 同一等级里先停在上班日，和免费那张卡同一天 */, ...free] : free).map((d) => d.date);
     const why = jumpWhy.current;
@@ -1432,7 +1436,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     pending.current = null;
   }, [tick, eventReady, eventKey, marking, member, waitingMember]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pick = (id: EventId | 'all', q?: string, word?: string) => {
+  const pick = (id: EventId | 'all', q?: string, word?: string, from: HeardSay | null = null) => {
+    setHeard(q && from && (from.also.length || (from.w && q.trim() !== from.w)) ? { ...from, q } : null);
     const said = id !== 'all' && q ? askSpan(q, todayStr) ?? (id === 'kaoshi' && /面试|面谈/.test(q) && /约[^，。]{0,3}[哪几]|哪[天日][^，。]{0,4}(?:好|合适)|[选挑]/.test(q) ? { from: shiftDay(todayStr, 1), to: shiftDay(todayStr, 14), say: '往后两周' } : null) : null, cut = id !== 'all' && q ? splitOff(q, todayStr).off : null;
     setSpan(said);
     setOff(cut);
@@ -1442,6 +1447,8 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
     const s = keepSaid(id, q, word);
     setSaidW(s.said);
     if (id === 'jiaqu') setLz(s.cert); // 从搜「领证」进来的，按领证看
+    const two = q && COUPLE_EVENTS.has(id as EventId) ? askWho(pauses(q), todayStr) : null;
+    if (two?.groom || two?.bride) { setFromJia(false); setGroom(two.groom ?? ''); setBride(two.bride ?? ''); } // 话里说了新人属什么的，不用再选
     pending.current = null;
     setToast('');
     // 2026-12-14（交互自查）：换事项和翻月、点日一样压一条历史，返回回到上一件事（原来只改写地址，一按返回就离开了选日子）
@@ -2643,6 +2650,7 @@ export function PickView({ entitlement, onRetryEntitlement, initial, onRoute }: 
             <button type="button" onClick={() => (pickerOpen ? closePicker() : setPickerOpen(true))} aria-expanded={pickerOpen}>{pickerOpen ? '收起' : '更换事项'}</button>
           </p>
         )}
+        {heard && event !== 'all' && !pickerOpen && <p className="alm-why-note">{heard.w && <>{tidyUser(`照「${heard.w}」看的，不是这件`)}<button type="button" className="dj-inline" onClick={() => setPickerOpen(true)}>点这里换</button>。</>}{heard.also.map((h) => <Fragment key={h.id}>{tidyUser(`你还说了${h.said ?? h.label}，`)}<button type="button" className="dj-inline" onClick={() => pick(h.id, heard.q, h.said, { w: '', also: [{ id: event as EventId, label: eventLabel(event), ...(saidW ? { said: saidW } : {}) }] })}>{withGo(`看${h.said ?? h.label}的日子`)}</button></Fragment>)}</p>}
         {!twoCol && topPart}
         <p className="alm-label">
           <b>{tidy(["选一件要办的事", !asMember && <span className="alm-member-tag">会员</span>])}</b>

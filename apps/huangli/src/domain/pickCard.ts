@@ -169,6 +169,8 @@ export function cardRows(t: Teaser, o: CardOpts): CardRow[] {
   if (pr) pr.note = `${p!.date < pr.day.date ? '更早的' : ''}${yearOf(p!.date, o.today)}${Number(p!.date.slice(5, 7))}月${Number(p!.date.slice(8))}日（${weekOf(p!.date)}）${p!.tier === pr.day.tier ? '也' : ''}是${p!.tier}，${o.skipWhy!(p!.date)}`;
   // 排到头一行了还叫「更好的一天」，上面没有可比的（16g-C）
   if (rows[0]?.tags[0] === '更好的一天' && rows[0].tags.length > 1) rows[0] = { ...rows[0], tags: rows[0].tags.slice(1) };
+  // 他说的那几天里没有能办的：离得最近的那天排头一行，和上面那句说的是同一天（第十轮盲测：上面说 1月5日，下面荐 1月23日）
+  if (t.out) { const w = rows.find((r) => r.day.date === t.out!.date); return [{ day: w?.day ?? t.out, tags: [`离你说的最近${good(t.out) ? '的好日子' : `，不好不坏，能${o.verb ?? '办'}`}`], ...(w?.note ? { note: w.note } : {}) }, ...rows.filter((r) => r !== w && (!r.pre || /更好/.test(r.pre)))]; }
   // 翻到后面的月份：更早的月份也许就有，只说「2月以后最近的」（N35-4）
   return now ? rows : rows.map((r) => ({ ...r, tags: r.tags.map((x) => x.replace(/^最近/, `${mw}起最近`)) }));
 }

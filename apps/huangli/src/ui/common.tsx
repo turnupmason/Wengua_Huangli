@@ -237,7 +237,9 @@ function Missed({ q, near, onPick }: { q: string; near: EventId[]; onPick: (id: 
     <HelpLine bare />
   </div>;
 }
-export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; /** 选这件事以前打没打过字：打过的给「不方便让谁知道」的那位（没有给空串），直接点的给 null。 */ onTyped?: (from: string | null) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
+/** 照话里哪几个字找到的（空：不用说），同一句里还说了哪件 */
+export interface HeardSay { w: string; also: { id: EventId; label: string; said?: string }[] }
+export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, radio, locked, search, marked, collapsed }: { /** 搜到「不挑日子」的（生产、剖腹产……）给那一句，没有给空串（r13-3）。 */ onNone?: (say: string) => void; /** 选这件事以前打没打过字：打过的给「不方便让谁知道」的那位（没有给空串），直接点的给 null。 */ onTyped?: (from: string | null) => void; collapsed?: boolean; value: EventId | 'all' | null; onPick: (id: EventId, q?: string, word?: string, heard?: HeardSay) => void; lead?: ReactNode; radio?: boolean; locked?: boolean; search?: boolean; marked?: EventId[] }) {
   const isOn = (id: EventId) => id === value || !!marked?.includes(id);
   const initial = value && value !== 'all' ? Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(value))) : 0;
   const [group, setGroup] = useState(initial);
@@ -277,7 +279,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   // 说得很重的，和整句里有一块认不出的：先问一声，不推相近的日子（r28i-1：「想把药都吃了」推「看看病的日子」；mang4）。后一种等手停下来再问，打到一半不闪；没问之前写「正在看」，不给日子，回车也不走
   useEffect(() => { if (!searching) return; const t = setTimeout(() => setStill(q), 600); return () => clearTimeout(t); }, [q, searching]);
   const heavy = searching && !crisis && things !== q && (isUnsure(q) || maybeMeet(q));
-  const lost = searching && !crisis && !heavy && things !== q && q.trim().length > 3 && (dictionary ? !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) : failed);
+  const lost = searching && !crisis && !heavy && things !== q && q.trim().length > 3 && (dictionary ? !isDream(q) && !dictionary.sure(q) && !dictionary.errand(q) && !dictionary.hears(q) : failed);
   const asking = crisis || heavy || lost;
   useEffect(() => { if (!searching) return; keepShown(asking ? q : ''); }, [searching, asking, q]);
 
@@ -292,7 +294,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   useEffect(() => onNone?.(none), [none]); // eslint-disable-line react-hooks/exhaustive-deps
   const hitName = (h: { id?: string; label: string; said?: string }) => (h.said && (OWN[h.said] || STEP_NAME[h.said] || h.said === '领证' || h.said === '借给别人') ? h.said : h.id === 'jiaqu' && CERT.test(q) ? '领证' /* p13c-4 */ : h.label); // 辞职不叫「上任入职」（N20-1）
   const onPick: typeof onPick0 = (...x) => { onTyped?.(q.trim() ? apartFrom(q) || (dictionary?.whole(q) ? null : '') : again ? '' : null); setAgain(false); onPick0(...x); };
-  const choose = (id: EventId) => { onPick(id, q, found?.hits.find((h) => h.id === id)?.said); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
+  const choose = (id: EventId) => { const said = found?.hits.find((h) => h.id === id)?.said; onPick(id, q, said, { w: found?.w && found.hits[0]?.id === id && found.w.length < 9 ? found.w : '', also: (found?.also ?? []).filter((h) => h.id !== id) }); setQ(''); setGroup(Math.max(0, EVENT_GROUPS.findIndex((g) => g.ids.includes(id)))); };
   // 回车就是选第一件；只是相近的、另有去处的，停到结果上让人自己挑（第十一轮 r29-9）
   const enter = (r: NonNullable<typeof found>) => (r.hits.length && !r.none ? choose(r.hits[0].id) : searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLElement>('.alm-found :is(.alm-hit button, .go-rows a, .go-rows button)')?.focus() /* 电话那行不算去处：回车落在 110 上，再按一下就拨出去了 */);
   // 还在「正在看…」就按了回车的，记下，一看好就接着走；改了字就不算（301 句新测第 22 条）

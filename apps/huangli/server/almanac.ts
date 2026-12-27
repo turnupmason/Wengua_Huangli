@@ -906,8 +906,8 @@ export function answerTeaser(get: (k: string) => string | null, now = new Date()
   const inSp = (d: string) => (!sp || sp.has(d)) && (!hard || hard(d)), inHr = (d: string) => inSp(d) && !!hour!(d);
   const level = hour && any(inHr) ? 2 : sp || hour ? (!sp || any(inSp) ? 1 : 0) : 1;
   const cut: Cut | undefined = level === 2 ? { ok: inHr, hour } : level === 1 && (sp || hard) ? { ok: inSp } : hard ? { ok: hard } : undefined;
-  const out = level === 0 ? nearOf(sp!.days, from1, (d) => (!hard || hard(d)) && ((x) => (can(x) ? x : undefined))(judgedOf(judgeAs(ev, d, couple), ev, zhu, couple, tz))) : undefined;
-  return { status: 200, body: { ...teaserOf(m, ev, couple, from1, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd, ((x) => (x === 'month' || x === 'now' || x === 'year' ? x : 'full'))(get('scope')), work, office, skip, to, not, cut), ...(level === 0 ? { out: out ? { date: out.date, tier: tierOf(out) } : null } : {}), ...(hour && level < 2 ? { hrOut: true as const } : {}), ...(level === 2 ? { inHr: judgedMonth(m, ev, couple, zhu, tz).filter((x) => can(x) && inHr(x.date)).map((x) => x.date) } : {}) } }; // scope=month：介绍页只要当月，不必算往后 12 个月；now、year：选日子页先要这个月、再补往后 12 个月（第十一轮 p35-11）
+  const out = level === 0 ? nearOf(sp!.days, from1, get('sa') === '1' /* 说的是「立春之后」：不往前找 */, (d) => (!hard || hard(d)) && ((x) => (can(x) ? x : undefined))(judgedOf(judgeAs(ev, d, couple), ev, zhu, couple, tz))) : undefined;
+  return { status: 200, body: { ...teaserOf(m, ev, couple, from1, zhu, tz, get('p') === '1', isoDay(now.getTime()), pd, ((x) => (x === 'month' || x === 'now' || x === 'year' ? x : 'full'))(get('scope')), work, office, skip, to, not, cut), ...(level === 0 ? { out: out ? { date: out.date, tier: tierOf(out), ...lateOf(ev, out, zhu, couple, tz) } : null } : {}), ...(hour && level < 2 ? { hrOut: true as const } : {}), ...(level === 2 ? { inHr: judgedMonth(m, ev, couple, zhu, tz).filter((x) => can(x) && inHr(x.date)).map((x) => x.date) } : {}) } }; // scope=month：介绍页只要当月，不必算往后 12 个月；now、year：选日子页先要这个月、再补往后 12 个月（第十一轮 p35-11）
 }
 /** 他说的时间：ok＝这天算不算；hour＝只要几点那段的，这天那段里挑哪个钟点。 */
 interface Cut { ok: (d: string) => boolean; hour?: (d: string) => string }
@@ -917,10 +917,12 @@ const bitsOf = (s: string | null, month: string): { has: (d: string) => boolean;
   const days = new Set([...s].flatMap((c, i) => [0, 1, 2, 3].filter((k) => (parseInt(c, 16) >> (3 - k)) & 1).map((k) => addDays(`${month}-01`, i * 4 + k))));
   return { has: (d) => days.has(d), days: [...days] };
 };
+/** 那天几点能办、挑几点 */
+const lateOf = (event: EventId, d: AlmanacJudgedData, zhu?: Zhu, couple?: Couple, tz?: Tz) => ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz));
 /** 那几天外面离得最近的一天：一天天往两头找，一样远的给后面那天。 */
-const nearOf = (days: string[], from: string, ok: (d: string) => AlmanacJudgedData | undefined | false): AlmanacJudgedData | undefined => {
+const nearOf = (days: string[], from: string, after: boolean, ok: (d: string) => AlmanacJudgedData | undefined | false): AlmanacJudgedData | undefined => {
   const [a, b] = [days[0], days[days.length - 1]];
-  for (let k = 1; k <= 366; k++) for (const d of [addDays(b, k), addDays(a, -k)]) { const x = d >= from && d <= MAX_DAY && ok(d); if (x) return x; }
+  for (let k = 1; k <= 366; k++) for (const d of after ? [addDays(b, k)] : [addDays(b, k), addDays(a, -k)]) { const x = d >= from && d <= MAX_DAY && ok(d); if (x) return x; }
   return undefined;
 };
 /** 几点到几点里头，这天能用的最好那个时辰（不凶、不是这件事专门忌的、不在交节以前，和 hourInfo 同一个认法）；没有给空。 */
@@ -1028,7 +1030,7 @@ export function teaserOf(month: string, event: EventId, couple?: Couple, from?: 
   // 说了只看周末、避开哪几天的：为什么没有、等不及的那天，也只在剩下的日子里说
   const open = ((x) => (x.length ? x : ahead))(ahead.filter((d) => !skip?.has(d.date)));
   const day = (d: AlmanacJudgedData): DayTier => ({ date: d.date, tier: tierOf(d) });
-  const late = (d: (typeof ok)[number]) => cut?.hour ? { hour: cut.hour(d.date) } : ((x, h) => (x ? { late: x, ...(bestIn(x, h.hour) ? { hour: h.hour } : {}) /* 整段里哪段最好一起给（N09f-5） */ } : h))(lateSay(d, event), hourAt(event, d.date, d.cautions, zhu, couple, tz));
+  const late = (d: (typeof ok)[number]) => cut?.hour ? { hour: cut.hour(d.date) } : lateOf(event, d, zhu, couple, tz);
   const least = !ok.length && event !== 'jiaqu' ? leastDay(open) : undefined; // 婚嫁不给「不宜里挑一天」（第三轮 F-12）
   const off = office && r.best && [r.lead, r.best].some((d) => d && !office(d.date)) ? ok.filter((d) => office(d.date) && tierOf(d) !== '平' && !sujiDay(d.cautions)).sort((a, b) => compareTier(a, b, 0, 0) || compareZonghe(a, b))[0] : undefined;
   return { ...r, ...(r.top ? {} : { none: noneWhy(open.filter((d) => !ok.includes(d))).replace(/^(?=\d)/, open.some((d) => ok.includes(d)) ? '其余 ' : '') }), ...(least ? { least: { ...day(least), ...(event === 'chuxing' ? late(least) : {}) } } : {}) /* 出远门的日子常由不得自己，凶的那天也给钟点（N18-B） */, ...(event === 'qiuyi' || r.flat ? { days: ok.map(day).filter((d) => event === 'qiuyi' || d.tier === '平') } : {}), ...(off ? { office: { ...day(off), ...late(off) } } : {}) };
