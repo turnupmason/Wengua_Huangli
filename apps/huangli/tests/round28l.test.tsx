@@ -89,7 +89,7 @@ describe('求助句三处：明确的出卡，别的照答也看得见号码', (
 
 it('卡要对人（mang3 第 4 条）', () => {
   const tel = (q: string) => crisisText('cn', helpKind(q)!).tel.map((x) => x.tel);
-  expect(['教练说检查身体，让我把衣服脱了，不让告诉妈妈', '他天天堵我，说要跟我同归于尽', '误喝了百草枯，现在没什么感觉', '阿嬤跌倒叫袂醒', '客服让我屏幕共享，现在卡里没了八万', '刀都买好了，就等他下班', '我是男的，被老婆拿刀追着砍', '猫两天没怎么吃东西，去不去医院'].map((q) => [helpKind(q), tel(q)[0]])).toEqual([['assault', '110'], ['harm', '110'], ['poison', '120'], ['ill', '120'], ['scam', '110'], ['hurt', '110'], ['harm', '110'], ['vet', '120']]);
+  expect(['教练说检查身体，让我把衣服脱了，不让告诉妈妈', '他天天堵我，说要跟我同归于尽', '误喝了百草枯，现在没什么感觉', '阿嬤跌倒叫袂醒', '客服让我屏幕共享，现在卡里没了八万', '刀都买好了，就等他下班', '我是男的，被老婆拿刀追着砍', '猫两天没怎么吃东西，去不去医院'].map((q) => [helpKind(q), tel(q)[0]])).toEqual([['assault', '110'], ['harm', '110'], ['poison', '120'], ['ill', '120'], ['scam', '110'], ['hurt', '110'], ['harm', '110'], ['vet', undefined]]);
   expect(tel('客服让我屏幕共享，现在卡里没了八万')).toContain('96110'); expect(tel('教练说检查身体，让我把衣服脱了，不让告诉妈妈')).toContain('12355');
   expect(crisisText('cn', 'assault').near + crisisText('cn', 'harm').near).not.toMatch(/老公|丈夫|伴侣|检查照常/);
   expect(crisisText('', 'park').tel.map((x) => x.label)).toEqual(['中国领事保护热线']); expect(crisisText('hk', 'park').tel[0].label).toBe('当地报警');

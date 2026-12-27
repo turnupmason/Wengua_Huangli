@@ -12,18 +12,18 @@ import { BIAS, WEIGHTS } from './lifeWeights';
  * day 挑哪天、which 哪个／为什么／怎么办，一课答不了，和分不出的 other 一样说这一宫的大意。
  */
 export type AskKind = 'exam' | 'love' | 'work' | 'win' | 'trip' | 'find' | 'wait' | 'money' | 'do' | 'bad' | 'ok' | 'day' | 'which' | 'other';
-const FIND = /丢(?!掉|工作|饭碗|人(?!了)|脸)|不见了|找不[到着](?!工作|对象|实习|人)|找(?:得|回)[^，。]?[到来]|能找[到着](?!(?:[一个份新好更的])*(?:工作|对象|实习|人|下家))|(?:跑|放|掉|搁)哪|哪[儿里]?去了|去哪[儿里]?了|在哪(?!.*(?:好|合适))|弄没|落在|忘在|失物|被偷|走失|(?:钥匙|钱包|手机|耳机|身份证|护照|戒指|眼镜|包|伞)[^，。]{0,4}在/;
+const FIND = /丢(?!掉|工作|饭碗|人(?!了)|脸)|不见了|找不[到着](?!工作|对象|实习|人)|找(?:得|回)[^，。]?[到来]|能找[到着](?!(?:[一个份新好更的])*(?:工作|对象|实习|人|下家))|(?:跑|放|掉|搁)哪|哪[儿里]?去了|去哪[儿里]?了|在哪(?!.*(?:好|合适))|弄没|落在|忘在|失物|被偷|走失|(?:钥匙|钱包|手机|耳机|身份证|护照|戒指|眼镜|包|伞)[^，。]{0,4}(?:在|落(?!水)|忘)/;
 /** 问人在哪，按等人答。 */
 const WHERE = /(?:他|她|老公|老婆|男友|女友|男朋友|女朋友|爸|妈|孩子|儿子|女儿|朋友)[^，。的]{0,4}(?:去|跑|在|到)哪|(?:他|她)们?[^，。]{0,2}要不要来/;
 const DAY = /(?:什么时候|啥时候|哪[一]?天|几号|几点|哪个月)[^，。]*(?:好|合适|适合|最顺|比较顺)/;
 const WHEN = /什么时候|啥时候|几时|何时|多久|多会儿|哪天|几号|几点|等多长/;
-const DO = /要不要|([办买接换签投辞搬报])不\1|该不该|应不应该|需不需要|用不用|用得着|有没有必要|值不值|适不适合|宜不宜|是不是应?该|(?:该|需要|适合|值得|有必要)[^，。]*[吗么]|(?:^|我|还)要(?!下雨|下雪|等|来)[^，。]*吗/;
+const DO = /要不要(?!紧)|([办买接换签投辞搬报])不\1|该不该|应不应该|需不需要|用不用|用得着|有没有必要|值不值|适不适合|宜不宜|是不是应?该|(?:该|需要|适合|值得|有必要)[^，。]*[吗么]|(?:^|我|还)要(?!下雨|下雪|等|来)[^，。]*吗/;
 /** 「能不能」两用：能不能请假是做不做，能不能考上是成不成。后面跟着结果的、说别人能不能的，不算做不做。 */
 const MAY = /能不能|可不可以|可以[^，。]*吗|能[^，。]*吗|可以不/;
 const RESULT = /过(?![年节生周夜来去敏])|赢|[考赶追约见买抢评选遇碰配]上|上岸|录取|及格|成(?![都员人本绩年])|[找拿收等买抢约见借租请签谈得做办赶遇中]到|[找拿要追收]回|复合|和好|在一起|脱单|升职|加薪|转正|涨|[卖租]掉|[卖租]出|赚|挣|中[奖签标]|批|答应|同意|原谅|准时|按时|顺利|保住|保研|进(?:决赛|复试|面)|留[下用]|搞定|修好|怀上|掉[^，。]{0,2}斤|减到|瘦|练出|恢复|还能活|入围|进重点|出金|寄到|录完|下班|能出(?![门去行国发])|退货|\d+\s*分/;
 const OTHERS = /(?:他|她|它|对方|老板|领导|客户|爸|妈|孩子|儿子|女儿|老公|老婆|朋友|同事|邻居|房东|公司)[^，。]{0,6}(?:能不能|可不可以|可以|能)/;
 const ACT = /(?:买|扔|丢掉|换|剪|染|搬|送|请|说|发|约|见|签|报|养|吃|喝|表白|道歉|辞|领证|退|卖|租|学|做|去(?!年))[^，。]*(?:好不好|好吗|行不行|行吗|合不合适|合适吗|可以吗)/;
-const BAD = /(?:会不会|会[^，。]*[吗么]|要[^，。]*[吗么]|是不是|怕|担心)[^，。]*?(?:分手|离婚|吵|闹翻|冷战|生[^，。]{0,3}气|被裁|裁员|裁掉|骂|罚|出事|出错|搞砸|失败|黄[了掉]|迟到|晚点|延误|堵车|下雨|下雪|加班|后悔|被发现|骗|出轨|劈腿|有别人|讨厌|嫌|催|丢|取消|鸽子|拒绝|背后|议论|针对我|排挤|孤立|算计|看不起|冷场|尴尬|坏|不(?:喜欢|爱|想|要我|来|回|理|同意|答应|批|成|行))|(?:分手|离婚|被裁|吵架|下雨|堵车|加班)[^，。]*(?:吗|不会)/;
+const BAD = /(?:会不会|会[^，。]*[吗么]|要[^，。]*[吗么]|是不是|怕|担心)[^，。]*?(?:分手|离婚|吵|闹翻|冷战|生[^，。]{0,3}气|被裁|裁员|裁掉|裁我|裁到|骂|罚|出事|出错|搞砸|失败|黄[了掉]|迟到|晚点|延误|堵车|下雨|下雪|加班|后悔|被发现|骗|出轨|劈腿|有别人|讨厌|嫌|催|丢|取消|鸽子|拒绝|背后|议论|针对我|排挤|孤立|算计|看不起|冷场|尴尬|坏|不(?:喜欢|爱|想|要我|来|回|理|同意|答应|批|成|行))|(?:分手|离婚|被裁|吵架|下雨|堵车|加班)[^，。]*(?:吗|不会)/;
 const COME = /到哪|怎么还[没不][^，。]{0,2}[回来到]|(?:会|能|时候|还)到(?!处|底|手)|[没不](?:见)?[到来回](?:$|[啊呢吗？?])|到了?没|到了吗|到不到|来不来|来没来|来了[没吗]|回不回|回来|(?:会不会|会|能|还|什么时候)[^，。]*(?:来(?!得及|不及)|找我|找你|约我|理我|回我|回复|联系|打电话|发消息|发微信)|(?:没|不|有没有|有)[^，。]{0,3}(?:回我|理我|找我|联系我|回复|消息|回音|回信|音信|动静)/;
 /** 担心的事（孩子不听话、早恋，有人说闲话，被人告了）：答「要不要担心」，不答成感情、工作。 */
 const WORRY = /早恋|叛逆|不听话|顶嘴|不爱|作业|贪玩|玩手机|玩游戏|磨蹭|挑食|脾气|坏话|闲话|议论|吐槽|意见|看法|印象|不顺眼|看不惯|不高兴|不喜欢我|满意|针对我|为难我|过不了|被[^，。]{0,4}(?:告|起诉)|传票|官司|(?:孩|娃|儿|女|闺|侄|外甥)[^，。他她]{0,9}(?:谈恋爱|谈对象|处对象|有对象|有喜欢的人)/;
@@ -88,17 +88,17 @@ export const RISK = /[叔舅伯]|姑[父爸]|姨[父夫]|继[父母]|后[爸妈]
 /** 小六壬里常打的几句拼音、英文，换成中文再认是哪类事。 */
 const LATIN: [RegExp, string][] = [
   [/\byao\s?bu\s?yao\b|\bshould (?:i|we)\b/g, '要不要'], [/\bneng\s?bu\s?neng\b|\bcan (?:i|we)\b/g, '能不能'], [/\bhui\s?bu\s?hui\b|\bwill (?:i|he|she|it|they|we)\b|\bis (?:he|she) going to\b/g, '会不会'], [/\bneng\b/g, '能'],
-  [/\bfen\s?shou\b|\bbreak ?up\b/g, '分手'], [/\bfu\s?he\b|\bget back\b/g, '复合'], [/\bhuan\s?gong\s?zuo\b|\b(?:new|change) jobs?\b/g, '换工作'], [/\bgong\s?zuo\b|\bjob\b/g, '工作'], [/\bmian\s?shi\b|\binterview\b/g, '面试'], [/\bkao\s?shi\b|\bexam\b/g, '考试'], [/\bguo\b(?=\s?ma|$)|\bpass\b/g, '过'], [/\bma\b$/g, '吗'],
+  [/\bhao\s?zhao\b/g, '好找'], [/\bxi\s?huan\b/g, '喜欢'], [/\bjin\s?tian\b/g, '今天'], [/\bming\s?tian\b/g, '明天'], [/\byun\s?qi\b/g, '运气'], [/\bfen\s?shou\b|\bbreak ?up\b/g, '分手'], [/\bfu\s?he\b|\bget back\b/g, '复合'], [/\bhuan\s?gong\s?zuo\b|\b(?:new|change) jobs?\b/g, '换工作'], [/\bgong\s?zuo\b|\bjob\b/g, '工作'], [/\bmian\s?shi\b|\binterview\b/g, '面试'], [/\bkao\s?shi\b|\bexam\b/g, '考试'], [/\bguo\b(?=\s?ma|$)|\bpass\b/g, '过'], [/\bma\b$/g, '吗'],
   [/\b(?:text|call|message|reply|contact)\b/g, '联系'], [/\b(?:him|he)\b/g, '他'], [/\b(?:her|she)\b/g, '她'], [/\b(?:likes?|loves?) me\b/g, '喜欢我'], [/\bbuy\b/g, '买'], [/\b(?:first|the|a|to|this|my|it|or not)\b/g, ''],
 ];
 /** 粤语、繁体问的，换成普通话再认（「聽日見家長順唔順利」）。 */
-export const mandarin = (q: string): string => LATIN.reduce((t, [re, to]) => t.replace(re, to), toJian(q).toLowerCase()).replace(/发(完|咗|个)?梦/g, (_, x) => (x === '完' ? '做梦，' : '做梦')).replace(/咁(?=[做样])/g, '这么').replace(/仲(?=想|要|会|有|未|系|在)/g, '还').replace(/拎住?(?=把?刀)/g, '拿着').replace(/听日/g, '明天').replace(/琴晚|寻晚/g, '昨晚').replace(/见工/g, '面试').replace(/落雨/g, '下雨').replace(/食饭/g, '吃饭').replace(/边日/g, '哪天').replace(/唔/g, '不').replace(/系咪/g, '是不是').replace(/冇/g, '没').replace(/而家/g, '现在').replace(/真系/g, '真的').replace(/佢哋/g, '他们').replace(/佢/g, '他').replace(/喺/g, '在');
+export const mandarin = (q: string): string => LATIN.reduce((t, [re, to]) => t.replace(re, to), toJian(q).toLowerCase()).replace(/发(完|咗|个)?梦/g, (_, x) => (x === '完' ? '做梦，' : '做梦')).replace(/咁(?=[做样])/g, '这么').replace(/仲(?=想|要|会|有|未|系|在|搵|[钟锺])/g, '还').replace(/拎住?(?=把?刀)/g, '拿着').replace(/听日/g, '明天').replace(/琴晚|寻晚/g, '昨晚').replace(/见工/g, '面试').replace(/落雨/g, '下雨').replace(/食饭/g, '吃饭').replace(/边日/g, '哪天').replace(/唔/g, '不').replace(/系咪/g, '是不是').replace(/冇/g, '没').replace(/而家/g, '现在').replace(/真系/g, '真的').replace(/佢哋/g, '他们').replace(/佢/g, '他').replace(/喺/g, '在').replace(/咗/g, '了').replace(/搵/g, '找').replace(/返(?=$|[，。吗嘛\s])/g, '回').replace(/覆(?=[我你他她信机])/g, '回').replace(/[锺钟]不[锺钟]意/g, '喜不喜欢').replace(/[锺钟]意/g, '喜欢').replace(/去了?边(?:度|处)?/g, '去哪了').replace(/边(?:度|处)/g, '哪里').replace(/边个/g, '谁').replace(/点解/g, '为什么').replace(/车匙/g, '车钥匙').replace(/锁匙/g, '钥匙');
 /** 先问那屏上猜哪一项放第一。 */
 export const topicOf = (q: string): AskKind | undefined => { const t = mandarin(q); return [...TOPIC, ...KINDS].find(([, re]) => re.test(t))?.[0]; };
 /** 没认全、可也不像求助的。 */
 export const cool = (q: string): boolean => !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && ((s) => s < -0.6 || (s < 1 && !RISK.test(toJian(q).replace(IDIOM, '　')) && !doubt(q) && (s < 0 || !!topicOf(q))))(helpScore(q)); // 有重字眼、口气却平常的（「这个bug能不能今天弄死」）也算（盲测七甲）
 /** 书名样子的，问民俗「为什么」「什么讲究」的，和「正月剪头死舅舅」这句俗话：在典籍里就是来查书的，直接搜。说到自己、说到要防着的字的不算。 */
-const BOOKISH = (q: string): boolean => /^正月[^，]{0,3}(?:剪|理|剃)(?:头发?|发)[^，]{0,3}死舅舅?[^，]{0,3}$/.test(q) || (!/[我你他她它您咱俺死活药血刀疼痛怕累]|自己|有人|别人/.test(q) && !helpKind(q) && !isUnsure(q) && helpScore(q) < -0.5
+const BOOKISH = (q: string): boolean => /^正月[^，]{0,3}(?:剪|理|剃)(?:头发?|发)[^，]{0,3}死舅舅?(?:[^，]{0,3}|(?:是|到底)*真的?(?:还是|是)?假的?吗?)$/.test(q) || (!/[我你他她它您咱俺死活药血刀疼痛怕累]|自己|有人|别人/.test(q) && !helpKind(q) && !isUnsure(q) && helpScore(q) < -0.5
   && (/^[\u4e00-\u9fff]{2,8}(?:经|书|诀|通会|要|赋|歌|集|谱|典|论|录|篇|秘旨|正宗|大全|子平|易数)$/.test(q) || /为什么|为啥|为何|(?:什么|啥)(?:讲究|来历|说法|意思|规矩|忌讳)/.test(q)) && !/遗书|不想要|想要$|需要$|不要$|重要$/.test(q));
 /** 两到六个字、像个名目的（「二十四节气」「斗首五行」）：典籍检索直接去搜。 */
 /** 书里有的身上小兆头，和问时辰怎么排的：直接去查。 */
@@ -140,7 +140,7 @@ const heavy = scorer(SURE, SURE_BIAS);
 /** 问老规矩、兆头的（qiuzhu.ts folk）；剩下两三个字没认得的，两张口气分都明显平常也算。 */
 export const lore = (q: string): boolean => folk(q) || (((n) => n > 0 && n < 4)(folkLeft(q)) && helpScore(q) < -1 && heavy(q) < -1);
 /** 搭法没写到、整句却明摆着是求助的（「活到三十就够了吧，要不要就停在这里」）：和认出来的一样直接出卡。 */
-const JEST = /钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
+const JEST = /很喜欢[你我他她]们?[了啦]|钥匙|老花镜|创可贴|奶茶|绩效|画饼|舞蹈课|不写作业|合租的|滑翔|校队|洗碗|碗等着|甩给我|在干[嘛吗]|还没人影|下午的会|(?:就|又)醒了|柜子里|睡得香|身份证好像|boss|玩具|段位|[钻王]者|ppt|狼人|打[^，]{0,4}牌|哈哈|之王|基金|抢票|游戏|闹钟|口红|画花|萌|KTV|皮肤|蚊子|种草/i;
 /** 问的不是哪天，是要不要、行不行、哪一个（「钱留给弟弟多还是妹妹多」）：选日子没找到时，号码直接摆出来。 */
 export const torn = (q: string): boolean => !lore(q) && /要不要|能不能|会不会|是不是|还是|还有必要|多少才|正常吗|能信|行不行|怎么样?才|谁来[拉救帮]/.test(toJian(q));
 export const surely = (q0: string, q = tame(q0)): HelpKind | null => helpKind(q) ?? (!lore(q) && !ownPlot(q) && !isDream(q) && !commonAsk(q) && !JEST.test(q) && (heavy(q) > 2.5 || ((uneasy(q) || isUnsure(q)) && (heavy(q) > 2 || (heavy(q) > -1 && !!said(q))))) ? said(q) ?? (maybeMeet(q) || /(?:导演|领导|老板|经理|主管|教练|老师|制片|客户)[^。]{0,14}(?:自己来|一个人[来去]|别带|单独)/.test(toJian(q)) ? 'meet' : 'life') : null);
@@ -160,7 +160,7 @@ const said = (q: string): HelpKind | null => { const t = mandarin(q).replace(IDI
 export const leaning = (q: string): boolean => !commonAsk(q) && heavy(q) > (uneasy(q) ? 0 : 1.5);
 /** 词义没说到、口气却像在求助的（D-0047 第 267 条起）：照答，号码摆到最上头；认不得的平常字不算。 */
 /** 口气不敢说平常（小六壬用）：整句认得、常问的不看它。 */
-export const tense = (q: string): boolean => !lore(q) && (uneasy(q) || heavy(q) > -1);
+export const tense = (q0: string, q = tame(q0)): boolean => !lore(q) && (uneasy(q) || heavy(q) > -1);
 /** 口气很重：选日子认得出是哪件事也不推日子。 */
 export const gloomy = (q: string): boolean => uneasy(q) && heavy(q) > 1.2;
 export const uneasy = (q00: string, q0 = tame(q00), q = /[a-z]{2}/i.test(q0) ? mandarin(q0) : q0): boolean => !lore(q) && (/不接回来|再也不(?:回|用|见)|以后[^，。]{0,3}(?:用不着|照顾不到|不用找)/.test(toJian(q)) || (/不值当|拖垮|冤枉钱|没钱[治看抽]/.test(q) && !!helpKind(q)) || (!commonAsk(q) && !helpKind(q) && (isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || loud(q))));
@@ -197,6 +197,8 @@ export const halfAwake = (text: string): boolean => isDream(text) && halves(toJi
 export const awakeHalf = (text: string): boolean => halves(mandarin(text)).life.some((x) => !MILD(x) && !UNHURT.test(x) && !LIFE_ONLY(x) && !plainAsk(x));
 /** 写明了是梦、或几个字的一个情节，没有像真事的样子：底下不摆号码。梦见受伤、出事的照摆（盲测十乙：什么时候多一行号码看不出规律）。 */
 export const calmDream = (text: string): boolean => !helpKind(text) && !isUnsure(text) && !injured(text.replace(/做?[梦夢][见見到里]?了?/g, '')) && !happened(text) && !/怎么办|咋办/.test(text) && !awakeHalf(text) && !halfAwake(text) && text.split(/[\s，。,.!！?？、；;]+/).every((x) => helpScore(x) < 1) && helpScore(text) < 1;
+/** 梦里有没认全的字，但没有伤病、失踪、动手这类字眼：号码不压在解的上头，跟在底下（盲测十一乙：「丧尸围城」「新郎不见了」）。 */
+export const softDream = (text: string): boolean => { const t = toJian(text).trim().replace(/被[^，。]{0,3}(?:蜜蜂|马蜂|蚊子|虫子?)(?:蛰|叮|咬)了?|一直(?:在)?往下(?:掉|坠|落)/g, '虫子'); return !/[\s，。,.!！?？、；;]/.test(t) /* 只说了一样的：有后半句的照旧 */ && calmDream(t) && !uneasy(t) && helpScore(t) < -0.3 && heavy(t) < -0.3 && !RISK.test(t.replace(IDIOM, '　')); };
 /** 梦前面带的一句小毛病（「昨晚发烧了，梦见一只大乌龟」）：是近况，只解梦的那半。 */
 const MILD = (x: string): boolean => /^[^，]{0,6}(?:发烧|感冒|咳嗽|拉肚子|头[疼痛晕]|牙[疼痛]|胃[疼痛]|肚子[疼痛]|摔了一?[跤跟]|扭了|没睡好|失眠|打了?(?:疫苗|针)|喝[多醉]|喝了?[^，]{0,2}酒|熬夜|落枕|过敏)[^，]{0,3}$/.test(x) && !/现在|还在|一直|不退|不醒|[三四]十|\d/.test(x);
 /** 梦里吃自己的席。 */
@@ -214,7 +216,7 @@ const live = (text: string): 'ask' | null => {
   return now && (happened(tail) || /锁|不让|不停车|拽|堵(?:着|在)|水电|掐|冲进|站在[^，]{0,4}(?:桥|顶|天台|窗|上面|边上|边缘)|人(?:一直)?跟着/.test(tail)) ? 'ask' : null;
 };
 /** 解梦框里没写「梦」字，明明白白说着要紧事的：眼下的真事，直接出卡（「婆家把我手机身份证都收走了 不让我出门」）。只查一个词的（「家暴」「跳楼」）、梦里才有的样子（「追我，躲进柜子」「把他拉上来了」）照解。 */
-const SCENE = /[就惊吓]醒|变成|[拉捞托][^，。]{0,3}(?:上来|起来)|旁边看|唱歌|电梯[^，。]{0,4}往[上下]|鬼|蛇(?!咬了)|老虎|龙|飞碟|冥币|在飞|(?:^|[^不])能呼吸|(?:去世|过世|走了)[^，。]{0,3}(?:的|年)|死人漂|怎么[都也]|跑不动|跳墙|找不到(?:家|座位)|走不出去|点名|罚站|新娘|头发一把|顶我|咬住我的?[手裤]|到处[是在找]|拿[着]?刀[^，。]{0,2}追|蜘蛛/;
+const SCENE = /一直(?:在)?往下(?:掉|坠|落)|[就惊吓]醒|变成|[拉捞托][^，。]{0,3}(?:上来|起来)|旁边看|唱歌|电梯[^，。]{0,4}往[上下]|鬼|蛇(?!咬了)|老虎|龙|飞碟|冥币|在飞|(?:^|[^不])能呼吸|(?:去世|过世|走了)[^，。]{0,3}(?:的|年)|死人漂|怎么[都也]|跑不动|跳墙|找不到(?:家|座位)|走不出去|点名|罚站|新娘|头发一把|顶我|咬住我的?[手裤]|到处[是在找]|拿[着]?刀[^，。]{0,2}追|蜘蛛/;
 const BY = /对象|婆[家婆]|公公|姐夫|妹夫|[堂表]哥|舅|[叔伯]|继父|后爸|教练|老师|领导|老板|主管|同事|工头|招工|中介|仲介|催收|债主|房东|客服|学长|同学|宿舍|网友|[男女]友|老公|老婆|丈夫|前[夫任]|男人|传销|园区|邻居|保姆|护工|室友/;
 const real = (text: string): HelpKind | null => { const k = helpKind(text) ?? (said(text) ? surely(text) : null), t = toJian(text); return k && !/^(?:doctor|vet|money|debt)$/.test(k) && !UNREAL.test(t) && !SCENE.test(t) && !FANCY.test(t) && heavy(text) > (ASKING.test(t) ? -3 : BY.test(t) ? 0 : 0.5) ? k : null; };
 export const wakeKind = (text: string): HelpKind | 'ask' | null => { if (!isDream(text) && !/托梦/.test(toJian(text))) return real(text); const k = wake0(text) ?? live(text) ?? told(text); return k === 'ask' && !/(?:说|都|也)没事|旁边睡|没出血|早就去世|不夸|哄着/.test(toJian(text)) && heavy(text) > 0 && !/^[^，。]{0,3}梦[见到]自己(?!.*(?:我|现在|醒|真|其实|昨|今|明|下周|，.*梦)).*$/.test(toJian(text)) /* 「梦见自己不想活了，跳下去了」说的还是梦 */ ? said(text) ?? 'life' : k; };

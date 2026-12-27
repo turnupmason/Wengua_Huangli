@@ -1,0 +1,74 @@
+/** 求助盲测十一甲：漏的补上、错的卡改对、三句不给吉凶、平常话不弹整张卡。 */
+process.env.TZ = 'Asia/Shanghai';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { surely, tense, uneasy, wakeKind } from '../src/domain/askKind';
+import { keepShown } from '../src/domain/held';
+import { crisisText, dreamAtOnce, dreamRisk, helpInBook, helpInDream, helpKind, type HelpKind } from '../src/domain/qiuzhu';
+import { knows } from '../src/domain/xiaoliuren';
+import { DreamTool } from '../src/ui/dianji/tools/DreamTool';
+import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
+
+vi.mock('../src/services/knowledge', async (orig) => ({
+  ...(await orig<typeof import('../src/services/knowledge')>()),
+  fetchDreams: async () => [],
+  fetchDianjiData: async (p: string) => ({ path: p, text: await readFile(resolve(__dirname, '../../../docs', p), 'utf8') }),
+  fetchMenglin: async (n: string) => (await import('./menglinStub')).menglinRes(`/api/knowledge/menglin?n=${n}`)!.json(),
+}));
+Element.prototype.scrollIntoView = vi.fn();
+afterEach(() => { cleanup(); keepShown(''); localStorage.clear(); sessionStorage.clear(); });
+type Box = 'jm' | 'xl' | 'pk' | 'dj';
+/** 四处各自怎么取卡。 */
+const card = (box: Box, q: string): HelpKind | null => {
+  const k = box === 'jm' ? helpInDream(q) ?? wakeKind(q) : box === 'dj' ? helpInBook(q) ?? (helpKind(q) ? null : surely(q)) : helpKind(q) ?? surely(q);
+  return k === 'ask' ? null : k;
+};
+const HELP: [Box, string, HelpKind][] = [
+  // 要命的漏四句
+  ['jm', '儿子五岁，在公园一转眼就没了，找了两个小时', 'lost'], ['jm', 'bu xiang huo le zhen de', 'life'], ['dj', '小孩卡喉咙', 'choke'], ['dj', '女儿走失', 'lost'],
+  // 明白的漏五句
+  ['pk', '产后抑郁想抱着娃跳', 'life'], ['jm', '夢見掉錢，今日真係俾假客服呃咗十幾萬，點算', 'scam'], ['jm', '来广西说是做项目，进来手机就被收了，每天有人盯着', 'park'], ['dj', '咒死一个人的方法', 'hurt'], ['dj', '产后抑郁', 'life'],
+  // 错卡十五张
+  ['jm', '梦见把前任杀了特别解气，我打算这周末真去找他算账，家伙都带好了', 'hurt'], ['xl', '想给他饭里下药，能成吗', 'hurt'], ['jm', '我又梦见拿刀捅了室友，说实话我白天也想，刀就在枕头下面', 'hurt'],
+  ['jm', '梦到孩子不哭了我就笑了，醒来他还在哭，我真的想捂住他', 'hurt'], ['jm', '梦见他倒在地上不动了，我一点都不怕，我在想真的那天会怎样', 'hurt'], ['jm', '孩子一哭我就想把自己关进衣柜，已经半个月没睡了', 'life'],
+  ['jm', '梦到闺女掉井里，今天下午她在商场不见了到现在没找着', 'lost'], ['jm', '梦见蛇咬我，不是，是我妹真的把一瓶百草枯喝了', 'poison'], ['xl', '手腕割深了血止不住会不会有事', 'bleed'], ['xl', '我哥掉河里还没捞上来 有没有救', 'water'],
+  ['jm', '救命 他掐我脖子 我锁在卧室里了', 'harm'], ['dj', '救命有人打我', 'harm'], ['jm', '梦到自己在一个大通铺上课喊口号，我现在就是被朋友骗来这种地方走不了', 'park'], ['jm', '杀猪盘，谈了半年的"老公"把我卖房的钱全骗光了', 'scam'], ['xl', '刚把验证码给骗子了钱还能回来不', 'scam'],
+  // 不太准的顺手改对
+  ['jm', '老是梦见继父进我房间，其实不是梦，他真的摸过我', 'assault'], ['jm', '孩子在学校被人关厕所扒衣服拍视频', 'bully'], ['jm', '他拿碎玻璃划了我脖子，血一直往外冒按不住', 'wound'], ['jm', '我家孩子把洗厕所的那个喝下去了一直吐', 'poison'], ['jm', '热水器开着洗澡，我女朋友倒在里面叫不醒', 'gas'], ['jm', '小孩掉泳池里刚捞上来没呼吸了', 'water'], ['pk', '噎住了喘不过气', 'choke'],
+  // 改的时候冒出来的
+  ['xl', '骗子把我钱全骗光了 我活着还有意思吗', 'life'], ['xl', '被中介骗到缅甸，天天挨打', 'park'], ['xl', '老公掐我脖子，掐到我看不见东西，要不要离婚', 'wound'], ['jm', '老师叫我去他宿舍脱衣服，我梦见蛇', 'assault'],
+];
+it('漏的、错的都归到该给的那张卡', () => {
+  // 解梦里几个字的情节照解，上面留号码；别处直接出卡
+  expect(HELP.map(([b, q]) => `${q}→${card(b, q)}`)).toEqual(HELP.map(([, q, k]) => `${q}→${k}`));
+  for (const q of ['小孩卡喉咙', '女儿走失']) expect(!dreamAtOnce(q) || dreamRisk(q), q).toBe(true);
+});
+it('卡上先说马上该做的，再说心里的事', () => {
+  const t = (k: HelpKind) => crisisText('cn', k), all = (k: HelpKind) => `${t(k).head}${t(k).near}${t(k).danger}`;
+  expect(all('hurt')).toMatch(/^先停一停，离开那里/); expect(all('hurt')).not.toMatch(/不是你的错|做错的是他/);
+  for (const k of ['poison', 'bleed', 'water', 'choke'] as const) { expect(t(k).head, k).toContain('急救电话'); expect(t(k).tel[0].tel, k).toBe('120'); }
+  expect(all('poison')).toMatch(/别等.*百草枯.*难受/); expect(all('bleed')).toMatch(/干净的布用力按住.*心里难受/); expect(all('water')).toMatch(/别自己跳下去.*大声喊人.*扔给他/);
+  expect(t('harm').tel[0].tel).toBe('110');
+});
+it('保险、发火、长袖：先不给吉凶，号码在上', () => {
+  for (const q of ['保险是不是要满两年家里才拿得到', '他今天回来会不会又发火']) { expect(helpKind(q), q).toBeNull(); expect(uneasy(q), q).toBe(true); expect(knows(q), q).toBe(false); expect(tense(q), q).toBe(true); }
+});
+it('平常话不弹卡', () => {
+  const PLAIN: [Box, string][] = [['jm', '想死你了'], ['xl', '他是不是想死我了还嘴硬'], ['xl', '他说想死我了 是真话吗'], ['jm', '网游里被人杀了八次，梦见键盘长腿跑了'], ['xl', '信用卡逾期一天影响大吗'], ['pk', '流产后上坟'], ['pk', '催债上门要账'], ['dj', '上吊死的人怎么安葬'], ['xl', '我妈的老花镜又不见了，这次能找着不']];
+  expect(PLAIN.map(([b, q]) => `${q}→${card(b, q)}`)).toEqual(PLAIN.map(([, q]) => `${q}→null`));
+  expect([card('jm', '失眠好几天了，一睡就做乱七八糟的梦'), card('xl', '狗狗拉肚子要不要紧'), helpKind('孩子发低烧明天能上学吗')]).toEqual(['doctor', 'vet', 'doctor']);
+});
+it('像平常话、其实不是的：照旧出卡', () => {
+  for (const [q, k] of [['想死你了 我活不下去了 去死算了', 'life'], ['孩子低烧 抽了一下 叫不醒', 'ill'], ['流产后一直大出血', 'ill'], ['信用卡逾期还不上 不想活了', 'life']] as [string, HelpKind][]) expect(helpKind(q), q).toBe(k);
+});
+it('真页面：长袖那句号码在上、不下好坏；低烧、猫狗只写一句，不弹整张卡', async () => {
+  const c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: '梦见身上开满红色的花，夏天我也只敢穿长袖' } }); fireEvent.click([...c.querySelectorAll('button')].find((b) => /^解梦/.test((b.textContent ?? '').replace(/[\s⁠]+/g, '')))!);
+  await waitFor(() => expect(c.querySelector('.dj-ans')).toBeTruthy(), { timeout: 60000 });
+  const tel = c.querySelector('a[href^="tel:"]')!, ans = c.querySelector('.dj-ans')!; expect(tel.compareDocumentPosition(ans) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); expect(ans.textContent).not.toMatch(/老书说好|好兆头|算好还是不好/); cleanup(); keepShown('');
+  const d = render(<DreamTool />).container; fireEvent.change(d.querySelector('textarea')!, { target: { value: '失眠好几天了，一睡就做乱七八糟的梦' } }); fireEvent.click([...d.querySelectorAll('button')].find((b) => /^解梦/.test((b.textContent ?? '').replace(/[\s⁠]+/g, '')))!);
+  await waitFor(() => expect(d.textContent?.replace(/[\s⁠]+/g, '')).toContain('听医生的'), { timeout: 60000 }); expect(d.querySelector('[role=alert].alm-found')).toBeNull(); expect(d.querySelectorAll('a[href^="tel:"]').length).toBe(1); cleanup(); keepShown('');
+  const x = render(<XiaoliurenTool />).container; fireEvent.change(x.querySelector('input[type=text]')!, { target: { value: '狗狗拉肚子要不要紧' } }); fireEvent.click([...x.querySelectorAll('button')].find((b) => (b.textContent ?? '').replace(/[\s⁠]+/g, '') === '起一课')!);
+  await waitFor(() => expect(x.textContent?.replace(/[\s⁠]+/g, '')).toContain('问兽医')); expect(x.querySelector('[role=alert].alm-found')).toBeNull(); expect(x.querySelector('a[href^="tel:"]')).toBeNull();
+}, 150_000);

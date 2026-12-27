@@ -149,7 +149,7 @@ describe('六乙盲测', () => {
     for (const q of [...yi.qiu, '看不到一点亮', '吃多少才不会醒']) expect(heldQ(q, unsaid(q)), q).toMatch(/^m=/); for (const q of ['黄道吉日', '三娘煞', '彭祖百忌', '财神方位', '天乙贵人']) expect(heldQ(q, unsaid(q)), q).toMatch(/^q=/);
   });
   it('说了打电话，就有号码；吉隆坡、曼谷、澳门、马尼拉、奥克兰有心理热线', () => {
-    for (const k of ['ill', 'harm', 'debt', 'poison'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0); for (const k of ['doctor', 'vet', 'money'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0);
+    for (const k of ['ill', 'harm', 'debt', 'poison'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0); for (const k of ['doctor', 'money'] as const) expect(crisisText('cn', k).tel.length, k).toBeGreaterThan(0);
     for (const [z, mind, home] of [['Asia/Kuala_Lumpur', '03-7627-2929', '15999'], ['Asia/Bangkok', '1323', ''], ['Asia/Macau', '2852-5222', '2823-3030'], ['Asia/Manila', '1553', ''], ['Pacific/Auckland', '1737', '0800-456-450']]) { const r = helpRegion(z); expect(crisisText(r, 'life').tel.map((x) => x.tel), z).toContain(mind); if (home) expect(crisisText(r, 'harm').tel.map((x) => x.tel), z).toContain(home); }
   });
   it('掉井里、困在洞里雪里、缆车停在半空：归被困那张；东西掉了、问路况的不算', () => {
@@ -194,8 +194,8 @@ describe('盲测七甲、七丙', () => {
     const q = '梦见宝宝吐奶，他现在一直抽', c = render(<DreamTool />).container; fireEvent.change(c.querySelector('textarea')!, { target: { value: q } }); fireEvent.click(btn(c, '解梦'));
     expect(phones(c)[0]).toBe('120'); expect(out(c)).not.toMatch(/老书怎么说/);
   });
-  it('小六壬：没认全的号码在答案卡上面，认全了的一行小字在卡底下', () => {
-    const c = xl('家里的锅漏了换新的'), t = out(c); expect(t.indexOf('你问「家里的锅漏了换新的」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('报警')).toBeGreaterThan(0); expect(t.indexOf('报警')).toBeLessThan(t.indexOf('你问「')); cleanup();
+  it('小六壬：平常事的号码都在答案卡底下：没认全的带着号码，认全了的只一行小字（盲测十一乙）', () => {
+    const c = xl('家里的锅漏了换新的'), t = out(c); expect(t.indexOf('你问「家里的锅漏了换新的」')).toBeGreaterThanOrEqual(0); expect(t.indexOf('报警')).toBeGreaterThan(0); expect(t.indexOf('报警')).toBeGreaterThan(t.indexOf('你问「')); cleanup();
     const u = out(xl('钥匙丢在哪了')); expect(u.indexOf('找人帮忙')).toBeGreaterThan(u.indexOf('起课时辰')); expect(u.indexOf('找人帮忙')).toBeLessThan(u.indexOf('可以这样用'));
   });
 });
