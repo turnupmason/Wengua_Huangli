@@ -80,7 +80,9 @@ function special(w: string, y: number): [string, string] | null {
 const yearOf = (t: string, y0: number) => (/(20\d\d)/.test(t) ? Number(/20\d\d/.exec(t)![0]) : /明年|来年/.test(t) ? y0 + 1 : /后年/.test(t) ? y0 + 2 : y0);
 /** 一截算成哪几天。year 是话里另说的年份（「感恩节后入手新车，明年」）。 */
 /** 「圣诞节之后」：圣诞刚过，说的就是现在，不是明年那个 */
-const spanNow = (t: string, today: string): Span | null => { const s = spanIn(t, today), late = s && s.from > addDays(today, 200) && /(?:之|以)后|过[完了]/.test(t) && !/明年|来年|20\d\d/.test(t) ? spanIn(t, addDays(today, -30)) : null; return late && late.from <= today && late.to >= today ? { ...late, from: today } : s; };
+/** 周日说「这周三」：说的是往后那个 */
+const onward = (q: string, today: string): string => q.replace(new RegExp(`(?:这个?|本)(?=${WK}([${WD}]))`, 'g'), (x, c: string) => (wkn(c) < wd(today) ? '' : x));
+const spanNow = (t: string, today: string): Span | null => { const s = spanIn(t, today), late = s && s.from > addDays(today, 200) && (/(?:之|以)后|过[完了]/.test(t) || /[^前年]后$/.test(s.say)) && !/明年|来年|20\d\d/.test(t) ? spanIn(t, addDays(today, -30)) : null; return late && late.from <= today && late.to >= today ? { ...late, from: today } : s; };
 function winOf(t0: string, today: string, year = ''): Win | null {
   const y0 = Number(today.slice(0, 4)), t1 = t0.replace(/，/g, '').replace(/后面那?(?=.{1,3}$)/, '后那').replace(/(?:期间|里头|里面?|这段时间)+$/, ''), wkOf = new RegExp(`那(?:一|个)?${WK}$`).test(t1), begin = /(?:开始|起|往后)$/.test(t1), t = t1.replace(/(?:开始|起|往后)$/, '').replace(new RegExp(`(?:那(?:一|个)?(?:天|日|${WK})|当[天日])$`), '').replace(/过后/, '后').replace(/过完前$/, '过完');
   const sp = new RegExp(`^(?:${SPECIAL})`).exec(t);
@@ -126,7 +128,8 @@ export function read(q0: string, today: string): Read {
   memo = { q: q0, today, r };
   return r;
 }
-function read1(q0: string, today: string): Read {
+function read1(q1: string, today: string): Read {
+  const p1 = pauses(q1), on = onward(p1, today), q0 = on === p1 ? q1 : on;
   const parts = splitParts(q0, today), comma = pauses(q0), s = parts.off ? parts.rest : comma;
   const ps0 = scan(s), blank = (xs: { i: number; j: number }[]) => [...xs].reverse().reduce((t, p) => `${t.slice(0, p.i)}，${t.slice(p.j)}`, s).replace(/(?:等|到|趁|赶在|放在|就在|定在|安排在|之间|之内|中间|的时候|时候)*，(?:之间|中间|之内|的?时候|的?日子里?|的|里|这[几两]?天|都行|都可以|也行|左右)*/g, '，').replace(/，{2,}/g, '，').replace(/^，|，$/g, '');
   const simple = (): Read => {
