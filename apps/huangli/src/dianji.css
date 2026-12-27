@@ -236,7 +236,7 @@ html[data-fs='3'] .app .dj-verse { letter-spacing: 0; }
 .dj-continue b { white-space: nowrap; }
 .dj-toc-sheet { overscroll-behavior: contain; }
 .dj-toc-mask { position: fixed; inset: 0; z-index: 44; background: var(--scrim); }
-.dj-toc-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-height: 70vh; overflow: auto; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 16px 16px 0 0; background: var(--card); }
+.dj-toc-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 81; max-height: 70vh; overflow: auto; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 16px); border-radius: 16px 16px 0 0; background: var(--card); } /* 压过底下那条 .edge-dim：它自己就贴着底，不透明 */
 .dj-toc-sheet header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 0 8px; background: var(--card); font: 600 var(--fs-lg) var(--hd); }
 .dj-toc-sheet header button { width: auto; min-height: 44px; padding: 0 4px; color: var(--zhu); font-size: var(--fs-md); }
 .dj-toc-sheet li button { min-height: 44px; padding: 10px 0; font-size: var(--fs-md); border-top: 1px solid var(--rule); }
