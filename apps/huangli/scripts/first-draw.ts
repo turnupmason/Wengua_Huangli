@@ -22,26 +22,36 @@ put('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} 
 Object.defineProperty(w.navigator, 'language', { value: FIRST_ZONES[zone] });
 w.HTMLElement.prototype.scrollIntoView = () => {};
 
+// 晚到的几块隔一下才画（startup.ts inTurn、chunkLoading）：短的等不用真等，也记着还有没有没到点的，免得少半句就收了
+const due = new Set<unknown>(), later = setTimeout, drop = clearTimeout;
+put('setTimeout', (f: (...a: unknown[]) => void, ms = 0, ...a: unknown[]) => { const id = later(() => { due.delete(id); f(...a); }, ms > 500 ? ms : 0); if (ms <= 500) due.add(id); return id; });
+put('clearTimeout', (id: NodeJS.Timeout) => { due.delete(id); drop(id); });
 console.warn = () => {}; // 每画一遍都新开一个登录客户端，它每次都要提醒
 const Real = Date;
 let clock = Real.now();
 class Fixed extends Real { constructor(...a: unknown[]) { super(...((a.length ? a : [clock]) as [number])); } static now() { return clock; } }
 g.Date = Fixed;
 
-const { handleAlmanacRequest } = await import('../server/almanac');
+const { handleAlmanacRequest, leafAnswer } = await import('../server/almanac');
+const { feedAnswer } = await import('../server/ical');
 const BASE = import.meta.env.VITE_API_BASE ?? '';
 // 接口只看今天是哪天（isoDay），不看几点：同一天同一问只算一次，画一遍快一半
+const leaves = new Map<string, ReturnType<typeof leafAnswer>>();
+const leafFor = (d: string) => { if (!leaves.has(d)) leaves.set(d, leafAnswer(d)); return leaves.get(d)!; };
 const said = new Map<string, { status: number; body: string }>();
-put('fetch', async (input: string, init?: RequestInit) => {
+let asking = 0;
+put('fetch', async (input: string, init?: RequestInit) => { asking++; try { return await answer(input, init); } finally { asking--; } });
+const answer = async (input: string, init?: RequestInit) => {
   const u = new URL(input, location.href), key = [new Fixed().toISOString().slice(0, 10), init?.method, u.href, init?.body].join(' ');
   if (!said.has(key)) {
-    const a = await handleAlmanacRequest({ method: init?.method ?? 'GET', path: u.pathname.replace(BASE, ''), params: u.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body)), now: new Fixed() }, { supabaseUrl: '', supabaseAnonKey: '' });
+    const path = u.pathname.replace(BASE, ''), feed = feedAnswer(path, u.searchParams, new Fixed(), leafFor); // 出门几点走问的是 digest，和 worker 一样先过它
+    const a = feed ? { status: feed.status, body: JSON.parse(feed.body) as unknown } : await handleAlmanacRequest({ method: init?.method ?? 'GET', path, params: u.searchParams, authorization: null, json: async () => JSON.parse(String(init?.body)), now: new Fixed() }, { supabaseUrl: '', supabaseAnonKey: '' });
     if (said.size > 300) said.clear();
     said.set(key, { status: a.status, body: JSON.stringify(a.body) });
   }
   const a = said.get(key)!;
   return new Response(a.body, { status: a.status, headers: { 'content-type': 'application/json' } });
-});
+};
 const root = /'__PUBLIC_DAYS__'|var range ?= ?'([^']+)'/.exec(readFileSync('dist/index.html', 'utf8'))?.[1]?.split(',');
 if (!root || root.length < 3) throw Error('先跑 build-daily.ts');
 const { apiBase } = await import('../src/services/api');
@@ -51,10 +61,12 @@ const { createRoot } = await import('react-dom/client');
 // 晚到的分包先一个个装齐：互相引用的两份同时在装时，vite-node 会把装了一半的交出去，画到一半报错（2026-12-28 出门那页）。浏览器里没有这回事
 for (const load of Object.values(import.meta.glob('../src/ui/*.{ts,tsx}'))) await load();
 const { App } = await import('../src/ui/App');
-/** 只留第一屏要的：今日页到日卡为止，选日子到月历下面那行为止；页脚不要。选好的年月写进标签里，存成字才留得住。 */
+/** 只留第一屏要的：今日页到日卡为止，选日子到月历下面那行为止；页脚一般不要。选好的年月写进标签里，存成字才留得住。 */
 function cut(page: HTMLElement) {
   const app = page.cloneNode(true) as HTMLElement, main = app.querySelector('main')!, picked = page.querySelectorAll('select');
   app.querySelectorAll('select').forEach((x, i) => x.options[picked[i].selectedIndex]?.setAttribute('selected', ''));
+  app.querySelector('.feel-box')?.remove(); // 轻提示的空盒子：它的样式晚到，先摆着会占一行
+  if (main.querySelector('.pick-exam')) return app; // 考试那页只有问哪天考的一小张，页脚就在第一屏里：整页照画
   for (let last: Element | null = main.querySelector('article.leaf') ?? main.querySelector('.pick-hol'); last && last !== main; last = last.parentElement) while (last.nextSibling) last.nextSibling.remove();
   app.querySelector('.app-foot')?.remove();
   return app;
@@ -76,7 +88,7 @@ async function draw(hash: string, date: string, h: number) {
     await wait(5);
     const text = box.textContent!;
     same = text === last ? same + 1 : 0; last = text;
-    if (same < 3 || same % 3 || !box.querySelector('.app')) continue;
+    if (due.size || asking || same < 3 || same % 3 || !box.querySelector('.app')) continue;
     const first = cut(box.querySelector<HTMLElement>('.app')!);
     if (first.querySelector('article.leaf, .pick-hol') && !/正在.{1,14}…/.test(first.querySelector('main')!.textContent!)) out = first.outerHTML;
   }

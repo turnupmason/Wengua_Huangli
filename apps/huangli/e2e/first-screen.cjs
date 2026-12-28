@@ -8,12 +8,13 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const TIMES = [`${day(0)}T10:05:30`, `${day(1)}T01:20:00`, `${day(2)}T16:40:00`, `${day(5)}T19:30:00`, `${day(9)}T22:10:00`];
 const SIZES = [[402, 874], [320, 568], [440, 956], [375, 667]];
 (async () => {
+  if (dir) fs.mkdirSync(dir, { recursive: true });
   let bad = 0; const say = (ok, t) => { bad += !ok; console.log(`${ok ? '✓' : '✗'} ${t}`); };
   const cb = await chromium.launch(), eye = await cb.newPage(); // 比图用
   for (const type of [chromium, webkit]) {
     const b = await type.launch();
     const open = async (hash, at, [width, height], ls = {}, late = 1500) => {
-      const ctx = await b.newContext({ viewport: { width, height }, hasTouch: true, ...(type === chromium ? { isMobile: true } : {}), timezoneId: TZ, locale: LANG, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage(); p.errs = [];
+      const ctx = await b.newContext({ viewport: { width, height }, hasTouch: true, ...(type === chromium ? { isMobile: true } : {}), timezoneId: TZ, locale: LANG, serviceWorkers: 'block', reducedMotion: 'reduce', extraHTTPHeaders: { 'x-liu-now': new Date(`${at}${OFF}`).toISOString() } /* 免费预告只答今天前后两天：接口（开发服务器）的钟也拨过去 */ }), p = await ctx.newPage(); p.errs = [];
       p.on('pageerror', (e) => p.errs.push(e.message));
       await p.clock.install({ time: new Date(`${at}${OFF}`) });
       await p.addInitScript((o) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }, ls);
@@ -28,7 +29,7 @@ const SIZES = [[402, 874], [320, 568], [440, 956], [375, 667]];
       try {
         await p.locator('#first main').waitFor({ timeout: 5000 }); await p.waitForTimeout(150);
         const a = await p.screenshot(), t0 = Date.now(), box = await p.evaluate(() => document.querySelector('#first .app').getBoundingClientRect().bottom);
-        await p.waitForFunction(() => window.__swap = document.querySelector('#first') ? 0 : 1, null, { timeout: 15000 });
+        while (await p.evaluate(() => !!document.querySelector('#first')) && Date.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 30)); // 自己隔 30 毫秒问一回。WebKit 里前面那张截图会把页面拖住两三秒（不截图是 0.3–1.1 秒），这个数只用来看有没有拖到 8 秒兜底才换
         const ms = Date.now() - t0, c = await p.screenshot();
         const diff = await eye.evaluate(async ([x, y]) => {
           const px = async (s) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob()), v = new OffscreenCanvas(i.width, i.height).getContext('2d'); v.drawImage(i, 0, 0); return v.getImageData(0, 0, i.width, i.height); };

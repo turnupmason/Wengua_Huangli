@@ -164,3 +164,11 @@ html:is([data-fs='1'], [data-fs='2'], [data-fs='3']) .leaf-back .is-wide { displ
 @keyframes hold { from { visibility: hidden; } }
 /* 页面还在打开：页脚先不露，内容到了再一起出来 */
 .app:has(:is(.app-main, .dj-toolpage) > .alm-state[role='status']:not(.is-error), .dj-wait) :is(.app-foot, .dj-tintro-foot, .dj-tool-back) { visibility: hidden; }
+/* 今日最上面「除夕还有 39 天」那行：第一屏就在，样式不能等当天详情那一份（2026-12-28）；放最后，盖得过上面窄屏那条 */
+.app .today-page .today-picked { display: grid; gap: 0; padding: 0 16px; line-height: 1.6; }
+.app .today-page .today-picked button { color: var(--mo); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; margin: 0; padding: 8px 0; min-height: 44px; text-align: start; line-height: 1.5; text-decoration: none; }
+.app .today-page .today-picked button + button { border-top: 1px solid var(--rule); }
+.app .today-page .today-picked .is-sang { color: var(--mo-2); }
+.app .today-page .today-picked small { color: var(--mo-2); font-weight: 400; }
+.today-picked b i { padding: 0 1px; font: 600 var(--fs-xl)/1 var(--hd); font-variant-numeric: lining-nums; vertical-align: -1px; }
+.today-page .today-picked:has(.is-quiet) { display: flex; justify-content: space-between; padding-left: 12px; }

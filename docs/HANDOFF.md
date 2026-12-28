@@ -15,6 +15,7 @@
   - 会过零点的地方用 `services/now.ts` 的 `useNow`；劝人热闹的话先问 `services/family.ts` 的 `mournYear`。
   - 罗盘、繁体宋体、分享图的样子都是用到才下载，别引进首屏。入口样式上限 204,800 字节，开工时量到 195,621。
   - 首屏脚本（分支 claude/f33-28）：各入口上限在 `tests/first-load.test.ts`，红了先看它写的「谁引进来的」。第一眼用不到的走 `late()`／`afterFirstView`；选日子要用的规则函数经 `ui/pickRules.ts` 晚到，新加的要在那里登记；第一眼要农历的用 `domain/lunarLite.ts`，不引 lunar-javascript。画完在后台取的走 `services/startup.ts` 的 `inTurn`（一块一块排队，点了别的页先让它），别直接 `import()`。
+  - 先摆的第一屏（`scripts/first-draw.ts` 画，`services/first.ts` 换）：页面第一眼要问的接口，画的时候也要答得出，不然画的少一块、换的时候要等 8 秒兜底；第一眼看得见的样式放 `feel.css` 这类第一屏就取的文件。改完用 `e2e/first-screen.cjs` 逐页比，另抽查 `AT='America/New_York -05:00'`。
   - 小组件里用自带宋体的字一律走 `Serif.say(…)`（`ios/App/HuangliWidget/Almanac.swift`），不然中文手机上会截成「…」。
 - **检查脚本怎么跑**：都在 `apps/huangli/e2e/`，先在 `apps/huangli` 起会员开发服务器（`HUANGLI_DEV_ENTITLEMENT=member npx vite --host 127.0.0.1 --port 5180`），再 `node e2e/<脚本> http://127.0.0.1:5180`。有问题的列出来，多数同时退出码 1。脚本自己会几页一起开（`JOBS=` 改），**两个脚本不要同时跑**。2026-12-24 夜里起新加的：
 

@@ -3,7 +3,7 @@
  * 别在这里引 lunar-javascript、择日的大段说明（domain/plain、rank）和带它们的模块（2026-12-25：原来都在 common.tsx，头一回打开要多下两百多 KB，慢网十几秒才出字）。
  * tests/round40-8-slim.test.ts 看着。别处照旧从 ./common 取。
  */
-import { afterFirstView, chunkLoading, hurry, inTurn, ownStuff, whenOwn } from '../services/startup';
+import { afterFirstView, chunkLoading, eager, hurry, inTurn, ownStuff, whenOwn } from '../services/startup';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { chosenZone, cityName, cityZones, overseas } from '../domain/almanacShared';
 import { chargeHead, chargeNote, joinLabel, localRegion, priceRows, priceText, trialSay, trialTail } from '../domain/products';
@@ -200,7 +200,7 @@ const reload = () => location.reload();
 export function late<P extends object>(load: () => Promise<ComponentType<P>>, wait: ReactNode = null /* 谁都有的那几块先占着高，到了不推别的 */) {
   const R = lazyRetry(load);
   function Late(props: P) {
-    const [go, setGo] = useState(ownStuff), [soft] = useState(!go);
+    const [go, setGo] = useState(eager), [soft] = useState(!go);
     useEffect(() => (go ? undefined : afterFirstView(() => setGo(true))), [go]);
     const { Component: C, error } = R.useChunk(go, soft);
     return C ? <C {...props} /> : (wait || ownStuff()) && error || wait;

@@ -6,6 +6,7 @@
 import type { EventId } from './almanacShared';
 import { EVENT_LIST } from './almanacShared';
 import { closest, fitted, type Half } from './askFit';
+import { askedOf, hasIt, strange, whichHas } from './bookHas';
 import { commonAsk } from './commonAsk';
 import { pengzuOne } from './leafExplain';
 import { cutAfter } from './cutAfter';
@@ -29,7 +30,7 @@ import { CAN, gzYear, heChong, jianCan, PLAIN } from './termCan';
 
 /** w：拿去书里找的那个词 */
 export interface BookAns { say: string; go: Go[]; w: string }
-export interface Src { books: { id: string; title: string; author: string; era: string; about: string }[]; tools: readonly { id: string; label: string; text: string }[] }
+export interface Src { books: { id: string; title: string; author: string; era: string; about: string; toc?: string[] }[]; tools: readonly { id: string; label: string; text: string }[] }
 
 const SHU = '鼠牛虎兔龙蛇马羊猴鸡狗猪', tool = (id: string, label: string): Go => ({ href: `#/tuisuan/${id}`, label });
 const NIAN = tool('nianjing', '古书论年：属相、年景、年俗'), BENMING = tool('benming', '填出生年，看哪一年犯不犯太岁'), HEHUN = tool('hehun', '八字合婚：看两人合不合'), TODAY: Go = { href: '#/today', label: '看今日宜忌' }, FANG: Go = { href: '#/today?to=fang', label: '看今天的方位' };
@@ -164,8 +165,10 @@ const TOPIC: [RegExp, string[]][] = [
 function books(s: string, src: Src): BookAns | null {
   let b: Src['books'][number] | undefined, rest = '';
   for (let n = Math.min(s.length, 14); n > 1 && !b; n--) for (let i = 0; i + n <= s.length && !b; i++) {
-    const w = s.slice(i, i + n), id = src.books.find((x) => core(x.title) === w)?.id ?? (n < 10 && !/[谁讲写编准信]|作者|什么|靠谱|怎|哪|是/.test(w) && /^(?:玉匣|协纪|诹吉|鳌头|臞仙肘后|肘后|董公|历学会通|造命宗镜|宗镜|永吉|崇正辟谬|选择求真|象吉|永宁|[剋克]择讲义|星历考原|千金歌|宿曜经|禽星易见|千金要?方|梦林玄解|周公解梦|解梦大全|铅弹子|罗经解定|地理正宗|四民月令|素问|开元占经|道门定制|中华择吉|择吉通书|起名指南)/.test(w) ? bookIdOf(w) : '');
+    const w = s.slice(i, i + n), id = src.books.find((x) => core(x.title) === w)?.id ?? (n < 10 && !/[谁讲写编准信]|作者|什么|靠谱|怎|哪|是|有没有|有无/.test(w) && /^(?:玉匣|协纪|诹吉|鳌头|臞仙肘后|肘后|董公|历学会通|造命宗镜|宗镜|永吉|崇正辟谬|选择求真|象吉|永宁|[剋克]择讲义|星历考原|千金歌|宿曜经|禽星易见|千金要?方|梦林玄解|周公解梦|解梦大全|铅弹子|罗经解定|地理正宗|四民月令|素问|开元占经|道门定制|中华择吉|择吉通书|起名指南)/.test(w) ? bookIdOf(w) : '');
     const left = id ? s.replace(w, '□') : '';
+    const what = askedOf(left), it = what && src.books.find((x) => x.id === id);
+    if (it) return { ...hasIt(it, what), w: what };
     if (id && BOOK_REST.test(left)) { b = src.books.find((x) => x.id === id) ?? { id, title: `《${w}》`, author: '', era: '', about: '' }; rest = left; }
   }
   if (b) {
@@ -175,13 +178,15 @@ function books(s: string, src: Src): BookAns | null {
       : !b.author ? `《${core(b.title)}》在典籍里，${about}` : /谁|编|著|作者|写|朝|哪国|年代|什么时候|哪[一]?年|多少年|古书|真的/.test(rest) ? `${b.title}${who}` : `${b.title}：${about}${/准|信|靠谱|有用|道理/.test(rest) ? '老书里的说法，当个参考就好。' : ''}`;
     return { say, go: [openBook(b)], w: core(b.title) };
   }
+  const no = strange(s), un = no && whichHas(src.books, no.what, no.name); if (un) return { ...un, w: no.what };
   // 有没有讲搬家的书
   const t = /书|哪[本部]/.test(s) && /哪[本部]|(?:哪|什么|有没有|有)[^书]*书|书(?:有|推荐|吗|看)|(?:讲|看|关于|说).+书/.test(s) && !/书桌|书房|书包|读书|证书/.test(s) && (/权威|官方|正宗/.test(s) ? [/[黄皇]历|择日|书/, ['B007']] as const : TOPIC.find(([re]) => re.test(s)));
   if (t && new RegExp(`^(?:${TOK}|${TAIL}|关于|宝宝|孩子|房子|推荐|□)*$`).test(s.replace(t[0], '□'))) {
     const xs = t[1].map((id) => src.books.find((x) => x.id === id)).filter((x) => !!x);
     if (xs.length) return { say: `先看${xs.map((x) => x.title).join('、')}。${xs[0].title}：${cutAfter(xs[0].about, '。')[0]}`, go: xs.map(openBook), w: t[0].exec(s)![0] };
   }
-  return null;
+  const what = askedOf(s.replace(/^(?:哪一?[本部]|什么|有没有|有哪些|哪些)(?:老|古)?书(?:里)?|^(?:老?[黄皇]历|通书|古书|老书)书?(?=里|上|有没有|讲不讲)/, '□')), some = what && what !== s ? whichHas(src.books, what) : null;
+  return some && { ...some, w: what };
 }
 
 // ── 办事的讲究：《中华择吉》「以事为纲，以神为目」那张表，只取十二直和听得懂的几样 ──

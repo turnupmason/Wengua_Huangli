@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { beforeEach, expect, it } from 'vitest';
 import { skipPlain } from '../src/domain/nearBest';
 import { skipDays } from '../src/services/ahead';
-import { ownStuff } from '../src/services/startup';
+import { eager, ownStuff } from '../src/services/startup';
 import * as rules from '../src/ui/pickRules';
 
 beforeEach(() => localStorage.clear());
@@ -53,4 +53,12 @@ it('画完再取的排着队一块一块来；有人点开别的，先让它；�
   void Soft.preload();
   expect(log.at(-1)).toBe('软');
   v.unmount();
+});
+
+it('先摆着第一屏的，晚到的几块不排队：排队要多等几秒才换得上', () => {
+  const g = globalThis as { __first?: { on?: boolean } };
+  expect(eager()).toBe(false);
+  g.__first = { on: true };
+  expect(eager()).toBe(true);
+  delete g.__first;
 });
