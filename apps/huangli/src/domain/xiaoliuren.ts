@@ -12,12 +12,12 @@ export { MON_CN, dayCn };
 import { Solar } from 'lunar-javascript';
 import { toJian } from './fanti';
 import { GONGS, type Gong } from './gongs';
-import { askKindOf, everyday, IDIOM, leaning, mandarin, RISK, humdrum, surely, tense, topicOf, uneasy, type AskKind } from './askKind';
+import { askKindOf, everyday, IDIOM, leaning, mandarin, RISK, humdrum, surely, tense as tense0, topicOf, uneasy, type AskKind } from './askKind';
 import { askFrame, easy, HINT, TURN, whole } from './frame';
 import { bodyAsk, commonAsk, doubt, happened, helpKind, injured, isDream, isUnsure, maybeMeet, type BodyAsk } from './qiuzhu';
 import { helpScore } from './qiuzhuScore';
 import { plainOne } from './askPlain';
-export { askKindOf, everyday, leaning, plainAsk, surely, tense, uneasy, type AskKind } from './askKind';
+export { askKindOf, everyday, leaning, plainAsk, surely, uneasy, type AskKind } from './askKind';
 export { whole } from './frame';
 import { TOPICS, outcome, topicOf as sayTopic } from './askTopic';
 /** 套得上「谁 + 什么事 + 成不成」这种句式，才拿原话去配这一课（frame.ts，mang5b）；现成的那几句是我们自己写的。 */
@@ -37,7 +37,7 @@ const settled = (q: string): boolean => {
   return !RISK.test(t) && !doubt(t) && !HINT.test(t) && !(helpKind(q) || isUnsure(q) || maybeMeet(q) || happened(q) || injured(q) || surely(q));
 };
 /** 认得问的是什么，不用先问。 */
-const known = (q: string): boolean => LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
+const known = (q: string): boolean => LUCKY_DIP.test(toJian(q)) || settled(q) || (!leaning(q) && !uneasy(q) && (!!calm(q) || (!tense0(q) && (!!everyday(q) || !/^(?:other|which|day)$/.test(askKindOf(q))))));
 /** 认得是哪类平常事、又没有伤害、绝望、失踪、急病字眼的：答案照出，号码退成底下那行小字（盲测十一乙：九十句里十九句压在答案上头）。要先交钱的、办出国的，号码照旧在上头。 */
 export const mild = (q: string): boolean => {
   if (whole(q) || (settled(q) && !fake(q))) return true;
@@ -48,6 +48,8 @@ export const mild = (q: string): boolean => {
 };
 /** 平常字眼里压着难处的：先问，不给吉凶。 */
 const WEARY = /还有(?:没有)?必要|熬到|去陪(?:我|他|她)|又挨|借新/;
+/** 先问是哪类事时，号码摆不摆在上头：熬不下去的几句也摆。 */
+export const tense = (q: string): boolean => WEARY.test(toJian(q)) || tense0(q);
 export const knows = (q: string): boolean => !WEARY.test(toJian(q)) && (known(q) || (fake(q) && !surely(q) && !isUnsure(q)) || (!leaning(q) && !uneasy(q) && commonAsk(mandarin(q))));
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';

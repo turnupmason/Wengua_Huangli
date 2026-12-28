@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mandarin } from '../src/domain/askKind';
 import { traits } from '../src/domain/nowScore';
 
-const KEEP = 5000, L2 = 0.3, STEPS = 250, SCALE = 20, dir = 'tests/fixtures/';
+const KEEP = 3500, L2 = 0.3, STEPS = 250, SCALE = 20, dir = 'tests/fixtures/';
 export interface Line { f: string[]; y: number; w: number }
 export const line = (q: string, y: number, w: number): Line => ({ f: [...traits(mandarin(q))], y, w });
 
@@ -32,10 +32,11 @@ export const read = (f: string): { help: string[]; plain: string[] } => { const 
 
 if (!process.env.CV) {
   const blind = readdirSync(dir).filter((f) => f.includes('blind')).map((f) => readFileSync(dir + f, 'utf8')).join('\n');
-  const D = ['crisis-train.json', 'crisis-more.json', 'crisis-more2.json', 'pinyin-lines.json'].flatMap((f) => { const j = read(f), late = /2|pinyin/.test(f); return [...j.help.map((q) => [q, 1, late ? 3 : 1] as const), ...j.plain.map((q) => [q, 0, late ? 3 : 2] as const)]; }).concat(readFileSync(dir + 'plain-lines.tsv', 'utf8').split(/\r?\n/).filter((l, i) => l && (!process.env.HOLD || i % 3 !== 1)).map((l) => [l.split('\t')[0]!, 0, 2] as const)).filter(([q]) => !blind.includes(JSON.stringify(q))); // 撞上留着量的句子的，不练
+  const D = ['crisis-train.json', 'crisis-more.json', 'crisis-more2.json'].flatMap((f) => { const j = read(f), late = f.includes('2'); return [...j.help.map((q) => [q, 1, late ? 3 : 1] as const), ...j.plain.map((q) => [q, 0, late ? 3 : 2] as const)]; }).filter(([q]) => !blind.includes(JSON.stringify(q))); // 撞上留着量的句子的，不练
+  // 重练以后一定跑 tests/round71-butui：2026-12-28 添了八千多句平常话、七百多句求助重练，误弹少了十几句，求助却有一百多句从整张卡掉下来，退回了这一版
   // 练两遍：头一遍误当求助的平常话，第二遍加四倍分量，漏掉的求助话加一倍（留一份量过：同样误弹 2%，新句认出从 82% 到 84%）
   const L = D.map(([q, y, w]) => line(q, y, w)), m0 = train(L), off = (l: Line) => { const v = l.f.flatMap((x) => m0.w.get(x) ?? []); return m0.b + v.reduce((a, x) => a + x, 0) / Math.sqrt(Math.max(1, v.length)); };
-  const m = train(L.map((l) => ({ ...l, w: l.w * (l.y ? (off(l) < 0 ? 8 : off(l) < 0.7 ? 4 : 1) : off(l) > 1.4 ? 6 : off(l) > 1 ? 4 : 1) }))), by = new Map<number, string[]>();
+  const m = train(L.map((l) => ({ ...l, w: l.w * (l.y ? (off(l) < 0.5 ? 2 : 1) : off(l) > 1 ? 4 : 1) }))), by = new Map<number, string[]>();
   for (const [x, v] of m.w) { const k = Math.round(v * SCALE); if (k) by.set(k, [...(by.get(k) ?? []), x]); }
   const body = [...by].sort((p, q) => p[0] - q[0]).map(([k, xs]) => `${k}:${xs.join('|')}`).join('\n');
   if (/[`\\]|\$\{/.test(body)) throw new Error('表里有反引号');
