@@ -424,7 +424,7 @@ function mulu(raw: string, s: string, now: Date): { rest: number; ans: BookAns }
 /** 别的都答不出的整句，才用总目录里还多着几个字的那条；半截话（longIn 拆出来的）不走这里 */
 export const loose = (raw: string, now: Date): BookAns | null => mulu(raw, oneDay(normAsk(clean(raw), now)), now)?.ans ?? null;
 function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | null {
-  const s0 = clean(raw), s = oneDay(normAsk(s0, now));
+  const s0 = clean(raw).replace(/是神马|神马(?=意思)/g, (m) => m.replace('神马', '什么')) /* 「冲是神马意思」不是冲马 */, s = oneDay(normAsk(s0, now));
   const t = !/《|书|谁|作者|朝代|年代/.test(raw) && src.tools.find((x) => s.includes(x.label) && only(s.replace(x.label, '□')));
   // 冲×煞×：照问的那个属相、那一边讲，不拿「煞北」去答「煞西」（第十一次盲测 m12b）；问能不能办事的，下面各答各的
   const own = /冲[^煞属]{0,4}?([鼠牛虎兔龙蛇马羊猴鸡狗猪])/.exec(s)?.[1], me = /(我(?!们|家|女|儿|老|[爸妈爷奶]|孩|宝|对象|朋友)|老公|老婆|[爸妈爷奶]|孩子|宝宝|儿子|女儿|对象|朋友)[^属冲煞]{0,5}(?:属|是)(?:的是|的)?([鼠牛虎兔龙蛇马羊猴鸡狗猪])/.exec(s) ?? /()属([鼠牛虎兔龙蛇马羊猴鸡狗猪])的?(?:人|能|可|会|怎|要|咋|有)/.exec(s);

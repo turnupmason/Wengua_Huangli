@@ -68,7 +68,7 @@ describe('有把握才直接答', () => {
   });
   it('每条题面点进去就是那条答话', () => {
     const miss: string[] = [];
-    rows.forEach(({ qs, a }, i) => { if (!every && i % 60) return; const x = ask(qs[0]).ans, got = x?.say; if ((x?.sure === 9 && !/不用挑日子/.test(x.say)) || (got && muluFind(qs[0], 1)[0].row.as)) return; // 算出来的（称呼、黄历上的词）自己有一句
+    rows.forEach(({ qs, a }, i) => { if (!every && i % 60) return; const x = ask(qs[0]).ans, got = x?.say; if ((x?.sure === 9 && !/不用挑日子/.test(x.say)) || (got && muluFind(qs[0]).some((m) => m.n > 1.5 && m.row.as)) /* 总目录里也有这一问的，照那边答 */) return; // 算出来的（称呼、黄历上的词）自己有一句
       if (!got || (a[0] !== '=' && !a.startsWith('`') && !/\{/.test(a) && got.slice(0, 12) !== a.slice(0, 12))) miss.push(`${qs[0]} → ${got?.slice(0, 30) ?? '没答'}`); });
     expect(miss).toEqual([]);
   }, 900_000);

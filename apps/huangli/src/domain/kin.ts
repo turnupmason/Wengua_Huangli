@@ -107,7 +107,7 @@ export function kinAsk(s: string): { say: string; w: string } | null {
   if (back && /^(?:老[公婆]|公公|婆婆|岳[父母]|[大小][伯叔姑舅姨]子|大嫂|儿媳妇|女婿)$/.test(head)) return null; // 隔着婚姻的，他叫我什么要看我是谁的那一半，总目录里单写着
   const go = (a: string, from: number) => steps.slice(from).reduce<string | null>((x, r) => x && walk(x, REL[r]), a);
   let me = go(head, 0), with_ = '';
-  if (steps.length === 1 && !back && /^(?:伯伯|叔叔|嫂子|弟妹)/.test(me ?? '')) return null; // 总目录里单写着的
+  if (steps.length === 1 && !back && /^(?:伯伯|叔叔|嫂子|弟妹|外甥|侄子|侄女)/.test(me ?? '')) return null; // 总目录里单写着的
   // 「老公的爷爷」没有自己的叫法：跟着他叫；「老公的弟弟的老婆」有，照表推
   if (!me && /^(?:老公|老婆|公公|婆婆|岳父|岳母)$/.test(head)) {
     const own = { 公公: '爸爸', 婆婆: '妈妈', 岳父: '爸爸', 岳母: '妈妈' }[head], first = own ?? NAME[steps[0]] ?? { 儿子: '', 女儿: '' }[steps[0]];
