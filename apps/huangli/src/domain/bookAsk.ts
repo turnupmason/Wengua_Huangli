@@ -415,7 +415,7 @@ function answer(raw: string, now: Date, src: Src, half: Half = []): BookAns | nu
   }
   const fd = festDay(s, now); if (fd) return fd;
   // 冲合刑害、「破日能不能拆房」：termCan.ts
-  const hc = heChong(s); if (hc && only(s.replace(hc.cover, '□').replace(/(?:具体)?[冲合害刑]的?(?:是)?谁|凑在?一(?:块儿?|起)|犯/g, ''))) return { say: `${hc.say}${canTail(s)}`, go: [doc('B008', '三合、五合、六合', '典籍里讲「合、冲」的那一段'), TODAY], w: hc.cover };
+  const hc = heChong(s); if (hc && only(s.replace(hc.cover, '□').replace(/(?:具体)?[冲合害刑]的?(?:是)?谁|凑在?一(?:块儿?|起)|犯|怎么个|刑?法/g, ''))) return { say: `${hc.say}${canTail(s)}`, go: [doc('B008', '三合、五合、六合', '典籍里讲「合、冲」的那一段'), TODAY], w: hc.cover };
   const jc = jianCan(s, (x) => { const y = YAO.find(([re]) => re.test(x)); return y ? [y[2], y[3]] : null; });
   if (jc && only(s.replace(/.日/, '□').replace(jc.cover, '□').replace(/去(?=□)|行不行$/g, ''))) { const id = eventOf(s); return { say: jc.say, go: [...(id ? [pick(id)] : []), TODAY], w: /.日/.exec(s)![0] }; }
   // 「今天能不能剪头发」：结论是逐日算的，这里不猜，直接带到写着的那一页
