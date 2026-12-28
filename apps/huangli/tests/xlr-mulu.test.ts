@@ -8,18 +8,25 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, expect, it } from 'vitest';
 import { shapeOf } from '../src/domain/askShape';
 import { helpKind, isUnsure } from '../src/domain/qiuzhu';
-import { bodyOf, GONGS, knows, surely, thing } from '../src/domain/xiaoliuren';
+import { bodyOf, GONGS, knows, surely, thing, type Want } from '../src/domain/xiaoliuren';
 import { readyLate } from '../src/ui/dianji/toolBase';
 import { answerOf } from '../src/ui/dianji/tools/XiaoliurenTool';
 
 beforeAll(async () => { await readyLate(); });
 const GOOD = ['大安', '速喜', '小吉'], NAMES = GONGS.map((g) => g.name);
 const UP = /偏顺|偏稳|平稳|能成|快了|多半(?!不|没)|赢面大/, DOWN = /偏不顺|不成$|多半不(?!耽误|太晚|错)|多半没(?!人拿|什么|丢)|输面|要当心|抓紧|别太指望/;
+/** 目录里盼的是哪样，就点哪颗。 */
+const TAP: Record<string, Want> = { 好: 'yes', 怕: 'no', 快慢: 'when', 做: 'which' };
 const asked = (q: string) => !!(thing(q) || helpKind(q) || bodyOf(q) || surely(q));
 /** 这一句答得不对的地方；对的给空。 */
 const wrong = (q: string, want: string): string => {
   if (isUnsure(q) || !knows(q)) return '反问';
-  const a = NAMES.map((n) => ({ n, ...answerOf(n, q) }));
+  const first = NAMES.map((n) => ({ n, ...answerOf(n, q) })), pan = !!first[0]!.ask;
+  if (pan) { // 拿不准的：头一屏只说大意，六宫各不同、不带好坏；点了按钮的再照盼怕看
+    if (want === '看不出') return '该直说看不出的，去问盼什么了';
+    if (!first.every((x) => x.ask && x.plain) || new Set(first.map((x) => x.head)).size < 6 || first.some((x) => UP.test(x.head) || DOWN.test(x.head))) return `大意说了好坏：${first.map((x) => x.head).join('；')}`;
+  }
+  const a = pan ? NAMES.map((n) => ({ n, ...answerOf(n, q, TAP[want]) })) : first;
   if (a.some((x) => x.loose)) return '没答';
   if (want === '看不出') return a.every((x) => x.plain) ? '' : `没说看不出：${a[0]!.head}`;
   if (new Set(a.map((x) => x.head)).size < 6) return `六宫说法重了：${a.map((x) => x.head).join('；')}`;
@@ -36,6 +43,7 @@ const wrong = (q: string, want: string): string => {
 it('总目录：不反问，方向不反，六宫说法不重', () => {
   const rows = readFileSync('tests/fixtures/xlr-mulu.tsv', 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split('\t') as [string, string, string]);
   expect(rows.length).toBeGreaterThan(1400); expect(new Set(rows.map((r) => r[2])).size).toBe(rows.length);
+  const asks = rows.filter(([, , q]) => knows(q) && answerOf('大安', q).ask).length; console.log(`总目录 ${rows.length} 句：出「你盼的是？」${asks}，整页反问 ${rows.filter(([, , q]) => isUnsure(q) || !knows(q)).length}`); expect(asks / rows.length).toBeLessThan(0.3); // 太爱问也不行
   const back = rows.filter((r) => r[1] === '反问').length; expect(back / rows.length).toBeLessThan(0.02);
   expect(rows.filter(([, w]) => !/卡|反问/.test(w)).map(([, w, q]) => [q, wrong(q, w)]).filter(([, w]) => w).map((x) => x.join(' → '))).toEqual([]);
 }, 600_000);

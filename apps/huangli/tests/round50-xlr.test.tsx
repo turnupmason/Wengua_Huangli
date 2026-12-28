@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { ASK_SAY, GONGS, askKindOf, askTodo, everyday, sayOf } from '../src/domain/xiaoliuren';
-import { TOPICS } from '../src/domain/askTopic';
+import { TOPICS, topicOf } from '../src/domain/askTopic';
 import { ONES } from '../src/ui/dianji/ToolRun';
 import XiaoliurenTool from '../src/ui/dianji/tools/XiaoliurenTool';
 import { ASKED } from './fixtures/xlr-asked';
@@ -11,7 +11,7 @@ const all = (q: string, k = everyday(q) ?? askKindOf(q)) => GONGS.map((g) => { c
 
 it('每一类问法都归得对，没有漏测的类', () => {
   expect(TOPICS.map((x) => x.id).filter((id) => !ASKED[id] && id !== 'birth')).toEqual([]);
-  for (const [id, [qs]] of Object.entries(ASKED)) for (const q of qs) expect(all(q)[0].topic, q).toBe(id);
+  for (const [id, [qs]] of Object.entries(ASKED)) for (const q of qs) { const a = all(q)[0]; expect(a.ask ? topicOf(q, everyday(q) ?? askKindOf(q))?.id : a.topic, q).toBe(id); if (a.ask) expect(id, q).toMatch(/^(?:will|fear)$/); } // 只听得出「会不会」、听不出盼不盼的（「老师会不会点名」），类照旧认得，先说大意再问盼的是什么
 });
 it('类 × 宫：不吓人、不讽刺、不串题，标题和下面不打架', () => {
   const said = [...Object.entries(ASKED).flatMap(([id, [qs, ban]]) => qs.flatMap((q) => all(q).map((a) => ({ ...a, id, q, ban })))),

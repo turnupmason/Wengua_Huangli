@@ -8,7 +8,7 @@ import { GONGS } from './gongs';
 import type { AskKind } from './xiaoliuren';
 
 /** at：哪天问的（早先的记录没有，按起课那天算）；head：当时的一句话结论（早先的没有）；hit：准不准，null 是「不用再问」；next：哪天再来问（「还不知道」、出结果那天的第二天）。 */
-export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string; /** 首页哪天问过；没答也不再念第二天，答「还不知道」的重新算 */ s?: string[] };
+export type Ask = { q: string; date: string; time: string; gong: string; at?: string; head?: string; hit?: boolean | null; next?: string; /** 点的「你盼的是？」哪一样 */ want?: 'yes' | 'no' | 'when' | 'which'; /** 首页哪天问过；没答也不再念第二天，答「还不知道」的重新算 */ s?: string[] };
 const KEY = 'huangli.asks';
 export function readAsks(): Ask[] {
   try {
@@ -26,6 +26,9 @@ export const sameAsk = (a: Ask, b: Ask) => a.q === b.q && a.date === b.date && a
 export const addAsk = (l: Ask[], x: Ask) => (l.some((y) => sameAsk(x, y)) ? l : [x, ...l].slice(0, 50));
 /** 标准不准，存好，返回新的一份。 */
 export const markAsk = (a: Ask, hit: boolean | null | undefined) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, hit } : y)));
+
+/** 点了「你盼的是？」：答的话跟着换。 */
+export const askWant = (a: Ask, want: Ask['want'], head: string) => writeAsks(readAsks().map((y) => (sameAsk(a, y) ? { ...y, want, head } : y)));
 
 const plus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 /** 还不知道：过几天再问。 */
