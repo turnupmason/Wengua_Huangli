@@ -488,7 +488,7 @@ export function DreamTool() {
           </>
         )}
       </div>
-      {!!text.trim() && (!ready || quiet || staleDream || zhunStopped) && <HelpLine /> /* 有结果时在结论上面（r28j）；等的时候不摆电话 */}
+      {!!text.trim() && (!ready || quiet || staleDream || zhunStopped) && <HelpLine loud={mid} /> /* 有结果时在结论上面（r28j）；等的时候不摆电话 */}
       {mine.length > 0 && (
         <section className="xl-asks no-print" ref={myRef}>
           <h3 className="dj-h">我的梦</h3>

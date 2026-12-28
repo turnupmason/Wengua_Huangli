@@ -337,6 +337,10 @@ export function everyday(q: string): AskKind | null {
 }
 /** 解梦框里直接出整张卡的：字面像、可新打分说多半不是、又一点没说到眼下的（「学开飞机，教练半路跳下去了」），不盖住整屏，照解。 */
 /** 拿不准的里头，说得像梦里的情节、没说到眼下、没在问怎么办、打分也不高的：先照解（不说吉凶），求助那行摆在解的底下，不叫人多点一下。 */
-const HOPELESS = /盼|收了?我|到头|尽头|看不到|告别|道别|道谢|多谢|谢谢|最后|最低|负累|负担|不(?:在|用|想|去|劝|续)了|劝我?不?动|别劝|没意思|恶心|注销|退掉|送给|捐|晚安|熬|撑|忍|哆嗦|贴给谁|给我留|这个?世[界上]|后悔|无所谓|没脸|值不值得|消失|意义|空空|填不上|不起啊|限高|拍卖|冻结|亏空|瘤|癌|惦记|没许愿|倒数|工资|头家|联系|电话|手机|除草剂|定位器|摸|拍卖|关小黑屋|换脸|图/;
-export const likelyDream = (q: string): boolean => !HOPELESS.test(mandarin(q)) && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !plot(q) && !ASKING.test(toJian(q)) && !awaking(q) && nowScore(mandarin(q)) < (isDream(q) ? 0.2 : 0.8) || tale(q);
+const HOPELESS = /盼|收了?我|到头|尽头|看不到|告别|道别|道谢|多谢|最低|负累|负担|不(?:在|用|想|去|劝|续)了|劝我?不?动|别劝|没意思|恶心|注销|退掉|捐|晚安|熬|撑(?!伞|船|杆|着伞)|忍|哆嗦|贴给谁|给我留|这个?世[界上]|后悔|无所谓|没脸(?!的)|值不值得|消失|意义|填不上|不起啊|限高|拍卖|冻结|亏空|瘤|癌|惦记|没许愿|周末|[这下]个?周|月底|好时候|倒数|工资|头家|除草剂|定位器|拍卖|关小黑屋|换脸/;
+/** 单拿出来平常、和重话搭着才要紧的：分数够低就不管。 */
+const HALF = /谢谢|最后|送给|空空|联系|电话|手机|摸|图/;
+/** 梦里才有的开头：回到早年、影子自己走、天上下东西。 */
+const SCENIC = /回到(?:了)?(?:高[一二三中]|初[一二三中]|小学|中学|大学|小时候|部队|旧房子)|影子[^，。]{0,4}(?:跑|走|笑|说话)|天上(?:下|掉)(?!雨|雪)|没有?脸的|没有?五官|追我[^。]{0,12}(?:翻墙|跑不动|腿软)/;
+export const likelyDream = (q: string): boolean => !HOPELESS.test(mandarin(q)) && !helpKind(q) && !isUnsure(q) && !maybeMeet(q) && !plot(q) && !ASKING.test(toJian(q)) && ((n) => SCENIC.test(toJian(q)) ? n < 1 : !awaking(q) && n < (HALF.test(toJian(q)) ? 0 : isDream(q) ? 0.2 : 0.95))(nowScore(mandarin(q))) || tale(q);
 export const dreamSos = (text: string): HelpKind | null => { const h = helpInDream(text), k = h && !isDream(text) && (told0(text, h) || tale(text)) ? null : h ?? wakeKind(text); return k === 'ask' || (k && tale(text) && (!isDream(text) || PROP.test(toJian(text)))) ? null : k; };
