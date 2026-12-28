@@ -67,6 +67,8 @@ export function fastEntryTransfer() {
 
 /** 这台设备上存过东西没有（取回来的黄历、上回看的哪件事、字号、字形、哪一页打开不算）：存过的，画之前要先把后到的几块备齐。 */
 export const ownStuff = () => { try { return Object.keys(localStorage).some((k) => /^huangli\.(?!(?:days|ziliao|month|event|often|leafz|digest|hour|soon|talk|last)\.v|(?:zt|fs|start|ent\.last|shun\.from)$)|^wengua\.auth/.test(k)); } catch { return false; } };
+/** 先摆着第一屏的（first-hint.js），底下这一页越快画齐越快换上：晚到的几块不排队，一起取。 */
+export const eager = () => ownStuff() || !!(globalThis as { __first?: { on?: boolean } }).__first?.on;
 const lates = new Set<() => Promise<unknown>>();
 /** 存过东西的，画第一眼以前要备齐的一块；没存过的画完再取。 */
 export const whenOwn = (load: () => Promise<unknown>) => { lates.add(load); };
