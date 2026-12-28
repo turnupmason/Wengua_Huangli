@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handleAlmanacRequest } from '../server/almanac';
 import { EVENT_LIST } from '../src/domain/almanacShared';
 import { hasNeed, NEED } from '../src/domain/eventNeeds';
-import { ALIAS, dayTask, gloomy, searchEvents, type EventSearch } from '../src/domain/eventSearch';
+import { ALIAS, answered, dayTask, gloomy, searchEvents, type EventSearch } from '../src/domain/eventSearch';
 import { sayDo } from '../src/domain/sayDo';
 import SearchMore from '../src/ui/SearchMore';
 
@@ -39,6 +39,11 @@ describe('进一件事要有真凭据', () => {
   });
   it('听着像出了事的，不进哪件事，也不说「照办就好」', () => {
     for (const q of ['公司的钱我拿去赌了 哪天去自首', '催收的说今天不还就去我爸单位闹', '今天阳光很好 适合告别', '能不能有个日子让一切都停下', '我还配有明天吗', '跟谁都说我挺好的其实一点都不好', '堵车堵到想哭']) { const r = go(q); expect(r.hits, q).toEqual([]); expect(r.none, q).not.toContain('照平常事看'); expect(dayTask(q), q).toBe(false); }
+  });
+  it('已经给了答案的不再说「没找到」；拿不准的、求助的不放行，号码照旧留着', () => {
+    const ok = (q: string) => answered(q, go(q));
+    for (const q of ['果园打农药', '刷碗', '请师父来家里念经']) expect(ok(q), q).toBe(true);
+    for (const q of ['要不要把宠物先安顿好再说', '被网友迷奸 报警有用吗', '他今天回来会不会又那样', '这周末还是下周末跟大家说再会', '晚上要不要把门顶住', '奶奶买菜出去四个钟头了 平时半小时就回 会没事吗']) expect(ok(q), q).toBe(false);
   });
   it('看病、丧事旁边不挂别的事', () => {
     for (const q of ['试管移植 1月20号前后', '流产手术 下周', '下周三给爷爷下葬']) { const r = go(q); expect(r.also ?? [], q).toEqual([]); expect(r.hits.map((h) => h.id).join(), q).not.toMatch(/zaizhong|zaihua|banjia|chuxing/); }
