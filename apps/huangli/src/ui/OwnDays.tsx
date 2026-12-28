@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { doneOnce, OWN } from '../domain/after';
 import { nowClock } from '../domain/almanacShared';
+import { inSpan, type Off, type Span } from '../domain/spanBits';
 import { bigAvoid, careOf, dayOf, lunarMd, mdOf, occurrences, plus, swapSay, weekOf } from '../domain/familyDays';
 import { CHONG, dayGz } from '../domain/ganzhi';
 import { isOfficeDay, publishedHoliday } from '../domain/holidayTables';
@@ -44,8 +45,8 @@ export function kaigongRows(days: { date: string; tier: string }[], spring: stri
 export const shouRows = (today: string, eve: string, chong: (d: string) => boolean): Row[] => Array.from({ length: 15 }, (_, i) => plus(eve, i - 14)).map((d) => ({ d, l: lunarMd(d).d }))
   .filter(({ d, l }) => [16, 20, 23, 24, 26, 28].includes(l) && d >= today && d < eve && !chong(d))
   .map(({ d, l }) => ({ d, name: { 16: '尾牙', 23: '北方小年', 24: '南方小年' }[l] ?? `腊月${l === 20 ? '二十' : `廿${'六七八'[l - 26]}`}`, more: [l === 16 ? '收工饭多在这天请' : '', `离除夕 ${daysTo(eve, d)} 天`].filter(Boolean).join('，') }));
-/** 两周里的上班日，去掉冲家里人的，和当天首页会说「大事避开」的（N20-C）。 */
-export const quitRows = (today: string, chong: (d: string) => boolean): Row[] => Array.from({ length: 14 }, (_, i) => plus(today, i + 1))
+/** 两周里（他说了哪几天的，就那几天里）的上班日，去掉冲家里人的，和当天首页会说「大事避开」的（N20-C）。 */
+export const quitRows = (today: string, chong: (d: string) => boolean, days = Array.from({ length: 14 }, (_, i) => plus(today, i + 1))): Row[] => days
   .filter((d) => isOfficeDay(d, publishedHoliday(d, holidayDefault() || 'cn')) && !chong(d) && !bigAvoid(d)).map((d) => ({ d, name: '', more: '' }));
 
 /** 排完一下就记进「家里的日子」（N26-6：排好了首页还是「今天宜买房」，要去「我的」再填一遍）；记过的一直写在这儿，提醒没开的随时能开。 */
@@ -83,7 +84,7 @@ export function QiDay({ label, date, today }: { label: string; date: string; tod
   );
 }
 
-export function OwnDays({ name, today, calDay = '' }: { name: string; today: string; /** 从手机日历点回来的那天：地址在这块载入前就换掉了，由选日子页给（r18c-5） */ calDay?: string }) {
+export function OwnDays({ name, today, calDay = '', span = null, off = null, miss = '' }: { name: string; today: string; /** 他说的那几天、要避开的、按不上的（「2027年3月辞职」） */ span?: Span | null; off?: Off | null; miss?: string; /** 从手机日历点回来的那天：地址在这块载入前就换掉了，由选日子页给（r18c-5） */ calDay?: string }) {
   const [jia] = useJia();
   const quit = name === '辞职', shut = name === '放假收工', eve = shut ? ((e) => (e > today ? e : guonian(plus(today, 16)).eve /* 过着年的，看下一个年 */))(guonian(today).eve) : '', born = !!zhuOf(jia)?.gz;
   const spring = quit || shut ? '' : nextSpring(today);
@@ -107,9 +108,12 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
     const { couple, zhu } = pickDefaults('kaiye', jia, today);
     return (await fetchOften(four, 5, [{ e: 'kaiye', couple, zhu }])).days.map((x) => ({ date: x.date, tier: x.tiers[0]?.tier ?? '' }));
   }).data;
+  // 他说了哪几天的，在那几天里挑；一段太长的看头两个月
+  const asked = quit && span && span.to > today ? Array.from({ length: 62 }, (_, i) => plus(span.from > today ? span.from : plus(today, 1), i)).filter((d) => inSpan(span, d) && (!off || off.ok(d))) : [];
   // 首页写「大事都不宜」的那几天和这里同一份月历（r24h-1：这里说都去掉了，头一个推的就是）
-  const month = useRemote(quit ? `quit:${today}` : null, async () => (await Promise.all([...new Set([today, plus(today, 14)].map((d) => d.slice(0, 7)))].map((m) => fetchMonth(m)))).flat().filter((c) => c.baishi).map((c) => c.date)), bad = month.data;
-  const rows = quit ? (!bad && !month.error ? [] /* 还没取到，先不列：列了又抽走一行 */ : quitRows(today, (d) => chong(d) || !!bad?.includes(d))).slice(0, 6) : shut ? shouRows(today, eve, chong) : four ? kaigongRows((tiers ?? Array.from({ length: 5 }, (_, i) => ({ date: plus(four, i), tier: '' }))).filter((x) => x.date >= today), spring, chong) : [];
+  const month = useRemote(quit ? `quit:${today}:${asked[0] ?? ''}:${asked.at(-1) ?? ''}` : null, async () => (await Promise.all([...new Set([today, plus(today, 14), ...asked].map((d) => d.slice(0, 7)))].map((m) => fetchMonth(m)))).flat().filter((c) => c.baishi).map((c) => c.date)), bad = month.data;
+  const skip = (d: string) => chong(d) || !!bad?.includes(d), inAsk = quit && (bad || month.error) ? quitRows(today, skip, asked) : [];
+  const rows = quit ? (!bad && !month.error ? [] /* 还没取到，先不列：列了又抽走一行 */ : inAsk.length ? inAsk : quitRows(today, skip)).slice(0, 6) : shut ? shouRows(today, eve, chong) : four ? kaigongRows((tiers ?? Array.from({ length: 5 }, (_, i) => ({ date: plus(four, i), tier: '' }))).filter((x) => x.date >= today), spring, chong) : [];
   const good = anyOpen(tiers ?? []) || !tiers;
   const hit = !!four && Array.from({ length: 5 }, (_, i) => plus(four, i)).some((d) => d >= today && chong(d)); // 一天都没去掉的，不说「去掉了」（N21f-7）
   // 每天几点开门，和过年安排同一处取（N21f-3、N02f-5）
@@ -144,7 +148,7 @@ export function OwnDays({ name, today, calDay = '' }: { name: string; today: str
     <section className="next-thing own-days is-card" aria-label={`${name}挑哪天`}>
       {it && <p className="alm-state" role="status">{tidyUser(`${name}还定在${dayOf(it.date, today)}（${weekOf(it.date)}）。在下面另挑一天，点了「换成」才换。`)}<button type="button" className="dj-inline" onClick={() => { setSel(''); setSwap(false); }}>不换了</button></p> /* 和别的事换日子同一句（34h-1） */}
       {cal && !it && !past && <><p role="status">{tidyUser(`手机日历里定的是${dayOf(cal, today)}（${weekOf(cal)}），这台设备上没有存着。`)}</p><div className="home-acts"><button type="button" className="is-main" onClick={() => save(cal)}>再定一次</button></div></>}
-      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。想图个顺，挑个领导不忙的上班日。${[born && '冲你的', bad && '大事都不宜的'].filter(Boolean).join('、').replace(/.$/, '$&去掉了，')}${rows.length ? '这两周有：' : '正在看这两周…' /* 还没取到时不留一句「有：」下面空着 */}` : shut ? `书上没有放假收工这一条，不分吉凶，看大家哪天走得了。厂里、店里多排在尾牙到小年前后${born ? '，冲你的那天去掉了' : ''}；除夕是${mdOf(eve)}（${weekOf(eve)}）。${rows.length ? '' : '离除夕没几天了，哪天放都行。'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>
+      <p>{tidy(quit ? `书上没有辞职这一条，哪天提都行。想图个顺，挑个领导不忙的上班日。${[born && '冲你的', bad && '大事都不宜的'].filter(Boolean).join('、').replace(/.$/, '$&去掉了，')}${miss ? `「${miss}」按不上，没管这一条。` : ''}${rows.length ? (inAsk.length ? `${span!.say}有：` : asked.length ? `${span!.say}没有合适的上班日，这两周有：` : '这两周有：') : '正在看这两周…' /* 还没取到时不留一句「有：」下面空着 */}` : shut ? `书上没有放假收工这一条，不分吉凶，看大家哪天走得了。厂里、店里多排在尾牙到小年前后${born ? '，冲你的那天去掉了' : ''}；除夕是${mdOf(eve)}（${weekOf(eve)}）。${rows.length ? '' : '离除夕没几天了，哪天放都行。'}` : good ? `年后开工多在初四到初八，照老习俗开就好。${born ? (hit ? '冲你的那天去掉了，' : '这几天都不冲你，') : ''}先后是这样排的：黄历开市好的在前，同样好的初六、初八在前。` : `年后开工多在初四到初八。黄历上这几天开市都不算好，老店老厂照习俗开就好，初六、初八开的人最多。${born ? (hit ? '冲你的那天去掉了。' : '这几天都不冲你。') : ''}`)}</p>
       <ul className="home-rows">{rows.map((r, i) => <li key={r.d}>
         <button type="button" className="home-open" aria-pressed={sel === r.d} onClick={() => setSel(r.d)}><span><b>{tidy([r.name, `${dayOf(r.d, today)}（${weekOf(r.d)}）`].filter(Boolean).join('，'))}</b>{(r.more || hrs?.[r.d] || (!quit && !shut && !i) || chongSay(r.d, today)) && <small>{tidy([!quit && !shut && !i && good && '头一个看这天', r.more, hrs?.[r.d], chongSay(r.d, today)].filter(Boolean).join('，'))}</small>}</span><small>看这天</small></button> {/* 整行都点得开（r24i-7） */}
         {sel === r.d && pick}
