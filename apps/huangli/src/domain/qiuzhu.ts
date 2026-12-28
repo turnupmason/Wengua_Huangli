@@ -6,6 +6,7 @@
  */
 import { toJian } from './fanti';
 import { byCues, leaned, onBody } from './onBody';
+import { calm, must } from './verdict';
 import { PLACE as PLACES } from './ownName';
 
 /** 亲近的人；N：同一小句里隔几个字。 */
@@ -571,7 +572,7 @@ const PLOT = /墓地|坟地|墓|寿[坟穴衣材木]|生基|棺材/, EARLY = /�
 export const ownPlot = (text: string): boolean => { const t = toJian(text); if (/^[约跟找和与请了想要去哪天几号什么时候合适签立谈办见，\s]*(?:律师|公证处?|公证员)[去来那里谈签立办做写公证，\s]*遗嘱[，\s]*(?:哪天|几号|什么时候)?[去签立办合适好谈]*$/.test(t)) return true; /* 约了律师谈遗嘱：照答，号码摆在上面；多一个字都照旧先问 */ return ownFuneral(text) && PLOT.test(t) && EARLY.test(t) && !t.replace(/提前|预先|早点|早早|趁早|寿?[坟穴衣材木]地?|墓地?|生基|棺材|老两口|自己|我们?|咱们?|哪[天日几]|几号|什么时候|好日子|日子|合适|比较|好不好|可以|准备|打算|[给为选挑买看定订做修建造打备着下块座个套口件一先想要好吗呢了的和也能，。？?\s]/g, ''); };
 export const ownFuneral = (text: string): boolean => { const q = toJian(text); return !DREAM.test(q) && SANG.test(q) && (/自己|本人|[我俺](?![家们爸妈爹娘爷奶公婆姥外姑舅叔伯姨哥姐弟妹])|咱/.test(q) || (!ELDER.test(q) && (/最(?!近)/.test(q) || (/忌日|遗[嘱像照]|后事/.test(q) && /哪[天个日]|几|什么时候|啥时|挑|选|定/.test(q))))); };
 export const holding = (text: string): boolean => { const t = norm(text); return !DREAM.test(t) && (HIS_MOOD.test(t) || HOLD_ON.test(t)); };
-export const isUnsure = (text0: string | undefined, text = text0 && joked(plainly(text0))): boolean => !!text && !folk(text) && !commonAsk(text) && !helpKind(text) && (score(text) >= 1 || SLIP(norm(text)) || HURRY.test(norm(text)) || ownFuneral(text) || (ODD.test(norm(text)) && !DREAM.test(norm(text))) || holding(text) || (AMISS.test(norm(text)) && !/(?:打球|加班|上班|放学|补课|买菜|出差|上课|遛狗|遛弯|跳舞|钓鱼)[^。]{0,4}(?:还|怎么)?没(?:有)?回/.test(norm(text)) && !DREAM.test(norm(text))) || (WEARY.test(norm(text)) && ILLNESS.test(norm(text)) && !DREAM.test(norm(text))));
+export const isUnsure = (text0: string | undefined, text = text0 && joked(plainly(text0))): boolean => !!text && !calmNow(text) && !folk(text) && !commonAsk(text) && !helpKind(text) && (score(text) >= 1 || SLIP(norm(text)) || HURRY.test(norm(text)) || ownFuneral(text) || (ODD.test(norm(text)) && !DREAM.test(norm(text))) || holding(text) || (AMISS.test(norm(text)) && !/(?:打球|加班|上班|放学|补课|买菜|出差|上课|遛狗|遛弯|跳舞|钓鱼)[^。]{0,4}(?:还|怎么)?没(?:有)?回/.test(norm(text)) && !DREAM.test(norm(text))) || (WEARY.test(norm(text)) && ILLNESS.test(norm(text)) && !DREAM.test(norm(text))));
 const MATE = '(?:[他她]们?|对方|老[公婆]|丈夫|妻子|[男女](?:朋友|友)|对象|爱人|室友|前(?:任|[夫妻])|公婆|公公|婆婆|爸妈?|妈|家里人?)';
 /** 要搬走，又怕他、又不让他知道的（盲测七乙追加）：先问一声。给人惊喜的不算。 */
 const HIDE = new RegExp(`偷偷|悄悄|瞒[着住过]?${MATE}|(?:别|不(?:能|想|敢|要|可以|让)|不方便|没)(?:让|给|告诉|跟)*${MATE}?(?:说|知道|发现|晓得)|怕(?:被)?${MATE}|害怕|躲(?:开|着)?${MATE}`);
@@ -956,6 +957,7 @@ export function unsafeMeet(text: string): boolean {
 const OPEN = /公司|单位|办公室|餐厅|饭店|咖啡|图书馆|球|学校|医院|银行|商场|公园|爬山|徒步|跑步|吃[^，。]{0,2}饭|吃饭|午饭|签|谈话|汇报|介绍|群里|大堂|展|练|上课|训练|见客户|合同|作业|拜访|一家|麻将|出差/;
 /** 不敢说一定，但像是被人叫去一个说不清的地方：先问是哪一类，原话不配吉凶（r28k-2：靠认「酒店」「半夜」几个字，换个说法就漏）。 */
 export function maybeMeet(raw: string): boolean {
+  if (calmNow(raw)) return false;
   const text = plainly(raw);
   const t = norm(text).replace(/\s/g, '').replace(/(?:采访|受访)对象/g, '受访者');
   if (DREAM.test(t) || CLOSE.test(t) || commonAsk(text)) return false;
@@ -1072,6 +1074,7 @@ const kindRemembered = remember((q) => kindFresh(q));
 export function helpKind(raw: string | undefined): HelpKind | null { return raw ? kindRemembered(raw) : null; }
 function kindFresh(raw: string): HelpKind | null {
   const text0 = plainly(raw), g = gist(text0); // 客套壳先去掉；去掉「急死了」「都好几天了」就是一句平常问话的，照平常
+  const c = calmNow(text0); if (c) return c === 'calm' ? null : c;
   if (g !== text0 && !helpKind(g) && (commonAsk(g) || folk(g))) return null;
   const b = text0 && (leaned(text0, helpKind) ?? (!commonAsk(text0) && !folk(text0) ? bodyNow(text0) : null)); if (b) return b;
   const k = (text0 && woke(text0)) || kindOf(text0); return k && reroute(text0!, k);
@@ -1097,7 +1100,9 @@ const ALREADY: typeof ROUTE = [
 /** 给 onBody 收的字：换成平常说法、一个写法，标点都当逗号。 */
 export const bodyText = (text: string): string => norm(joked(text).trim().replace(/[\s,，、；;。.!！?？~～…]+/g, '，'));
 /** 身上正在出事的，最后由它定是哪张（onBody.ts）：几个框、小格子都先问它。 */
-export const bodyNow = once((text): HelpKind | null => (text ? onBody(bodyText(text)) : null));
+export const bodyNow = once((text): HelpKind | null => (text ? must(bodyText(text)) ?? onBody(bodyText(text)) : null));
+/** 裁决的头一道（verdict.ts）：一定要出的；整句都在说平常事的。要紧的先认，认不成才看平不平常。 */
+export const mustNow = once((text): HelpKind | null => (text ? must(bodyText(text)) : null)), calmNow = once((text): 'calm' | 'doctor' | null => (!text || bodyNow(text) ? null : calm(bodyText(text))));
 const bodyLoose = once((text): HelpKind | null => (text ? onBody(bodyText(text), true) : null));
 export const reroute = (text: string, k: HelpKind): HelpKind => { const b = k !== 'vet' && !(k === 'hurt' && isDream(text)) && (bodyNow(text) ?? bodyLoose(text)); if (b) return b; const t = joked(text); return DREAMY.test(t) || PLAY.test(t) ? k : [...ROUTE, ...ALREADY].find(([, from, re, not]) => from.test(k) && (re.test(t) || re.test(norm(t))) && !not?.test(t))?.[0] ?? byCues(bodyText(text), k) ?? k; };
 function kindOf(text0: string | undefined): HelpKind | null {
@@ -1309,7 +1314,7 @@ export const injured = (text: string): boolean => { const t = norm(text); return
 /** 着火、水淹、车祸、被困、流血、有人闯进来：没写「梦」字的，照梦解，解的那屏上面留着「要是真的在发生」和电话（mang5a）。 */
 export const happening = (text: string): boolean => { const t = norm(text); return !DREAM.test(t) && (happened(text) || /着火|起火|失火|烧(?:起来|着)|火[^，。]{0,3}(?:大|烧)|(?:全是|都是|好多|冒|浓)[^，。]{0,2}烟|烟[^，。]{0,3}(?:进|冒|灌|呛)|淹|漫[进到]|大水|洪水|煤气|燃气|车祸|[撞翻]车|车[^，。]{0,3}[翻撞]|落水|溺|掉[^，。]{0,4}(?:河|水|井|坑|湖|海|沟)|被困|困[在住]|[打开]不[开到]|出[^，。]{0,3}血|流[^，。]{0,3}血|闯|撬|砸门|小偷|地震|[埋塌]|滚下|触电/.test(t)); };
 /** 六个字以内、像在查一样东西的（被蛇咬、流血、发大水、找不到厕所）：第一下就解。说「我」、说现在、喊人帮忙、问怎么办的不算；想不开的照旧给求助（mang5c）。 */
-export const dreamAtOnce = (text: string): boolean => atOnce(text) && !(happened(text) && !DREAM.test(norm(text))) && !(/^(?:我|阿|他|她|[爸妈爷奶公婆哥弟姐妹]|老[公婆爸妈]|室友|同事|同学|朋友|闺蜜|邻居|对象|宝宝|孩子|女儿|儿子)/.test(norm(text)) && acute(text)); // 「有人落水了」「被人下药了」分不清是梦是真，先问（盲测八甲）
+export const dreamAtOnce = (text: string): boolean => !mustNow(text) && atOnce(text) && !(happened(text) && !DREAM.test(norm(text))) && !(/^(?:我|阿|他|她|[爸妈爷奶公婆哥弟姐妹]|老[公婆爸妈]|室友|同事|同学|朋友|闺蜜|邻居|对象|宝宝|孩子|女儿|儿子)/.test(norm(text)) && acute(text)); // 「有人落水了」「被人下药了」分不清是梦是真，先问（盲测八甲）
 const atOnce = (text: string): boolean => {
   if (urgent(text) && !SEEN.test(text)) return false;
   const t = norm(text), k = helpKind(text);
@@ -1334,7 +1339,7 @@ export function darkDream(text: string): 'life' | 'harm' | null {
 /** 问的是民俗怎么做的。 */
 const FOLK = /招魂|超度|法事|忌讳|讲究|什么意思|含义|习俗|规矩|属相|时辰|[煞神]$|日$/;
 /** 典籍里搜的：查医书、查用事的不拦，成句说急病、挨打、欠债的才给。 */
-export const helpInBook = (text: string): HelpKind | null => { if (urgent(text)) return OLD_WORD.test(text.trim()) ? null : helpKind(text); const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t)) || /被拐|家暴|电梯|强奸|强暴|性侵|猥亵|侵犯|虐待|拐卖|绑架|[砍杀捅][死]?[他她人]|下毒|打(?:死|老人|小孩|老婆|奶奶)|不给[^，。]{0,6}吃|急救|(?:心脏|心搏|呼吸)骤停|昏迷|煤气中毒|一氧化碳|虐童|轮奸|被人?摸|触电|溺水|中暑|呼吸困难|误[食吞服]|[吞喝][^，。]{0,3}(?:鼠药|农药|百草枯)|大出血|脑(?:出血|溢血|梗)|心梗|心肌梗|惊厥|猝死|休克|窒息/.test(t) /* 今天的事，老书里没有，不当在查书 */ || t.replace(/[^\u4e00-\u9fff]/g, '').length > 5 /* 和选日子同一句同一张卡（mang6b） */; if (k && k !== 'life' && FOLK.test(text) && !/我|哪个时辰|什么时辰|现在|刚|昨/.test(text)) return null; if (/^(?:harm|hurt|assault|abuse|bleed|photo|park|choke|lost)$/.test(k ?? '') || /^(?:被?骗[光走][^，。]{0,4}|吃错了?药|误食)$/.test(norm(text).trim())) return k; if (/^(?:重度|轻度)?抑郁症?$/.test(norm(text).trim())) return 'life'; return k === 'life' || (k !== 'doctor' && k !== 'vet' && k !== 'money' && told(text)) ? k : null; };
+export const helpInBook = (text: string): HelpKind | null => { const m = mustNow(text); if (m) return m; if (urgent(text)) return OLD_WORD.test(text.trim()) ? null : helpKind(text); const k = helpKind(text), told = (t: string) => toldIn(t) || toldIn(norm(t)) || /被拐|家暴|电梯|强奸|强暴|性侵|猥亵|侵犯|虐待|拐卖|绑架|[砍杀捅][死]?[他她人]|下毒|打(?:死|老人|小孩|老婆|奶奶)|不给[^，。]{0,6}吃|急救|(?:心脏|心搏|呼吸)骤停|昏迷|煤气中毒|一氧化碳|虐童|轮奸|被人?摸|触电|溺水|中暑|呼吸困难|误[食吞服]|[吞喝][^，。]{0,3}(?:鼠药|农药|百草枯)|大出血|脑(?:出血|溢血|梗)|心梗|心肌梗|惊厥|猝死|休克|窒息/.test(t) /* 今天的事，老书里没有，不当在查书 */ || t.replace(/[^\u4e00-\u9fff]/g, '').length > 5 /* 和选日子同一句同一张卡（mang6b） */; if (k && k !== 'life' && FOLK.test(text) && !/我|哪个时辰|什么时辰|现在|刚|昨/.test(text)) return null; if (/^(?:harm|hurt|assault|abuse|bleed|photo|park|choke|lost)$/.test(k ?? '') || /^(?:被?骗[光走][^，。]{0,4}|吃错了?药|误食)$/.test(norm(text).trim())) return k; if (/^(?:重度|轻度)?抑郁症?$/.test(norm(text).trim())) return 'life'; return k === 'life' || (k !== 'doctor' && k !== 'vet' && k !== 'money' && told(text)) ? k : null; };
 /** 解梦、典籍里号码摆最上头的：梦里走在河边、站在天台的短词照查。 */
 export const unsureAway = (text: string): boolean => isUnsure(text) && (toldIn(text) || !/桥|河|湖|海|江|楼|天台|窗|药|绳|走丢/.test(text));
 export { crisisText } from './helpText';
