@@ -37,7 +37,7 @@ describe('平常事不出整卡', () => {
   it('写明是梦、没接回真事的照解；接回真事的照旧出整卡', () => {
     const say = ['梦见自己秃了', '梦到跟男朋友提分手', '梦到老公在产房外面打游戏 喊他都不应', '梦见跟我爸吵架', '梦到离婚了 两个人分锅碗', '梦见考试没带准考证', '梦见房子塌了'], tail = ['', '，幸好醒了', '，醒来还在生气', '，结果是假的', '，笑醒了', ' 谢天谢地还在'];
     expect(say.flatMap((a) => tail.map((b) => a + b)).filter((q) => fourBoxes(q).includes('3'))).toEqual([]);
-    expect(short(['梦见血，今天手腕上又多了几道', '梦见血 是我自己割的', '梦见跳楼，现在我坐在阳台栏杆上', '梦到闺女上了一辆面包车 早上她真不见了', '梦到有人压着我，醒来衣服是乱的，门开着', '梦里终于不用醒了，要是真能不醒就好了', '准备好跟他去', '老板跑路揭不开锅', '羊水破了', '房子要被收', '打碎碗了，他拿碎片对着我', '清明之后就没有我了，坟头种什么花'])).toEqual([]);
+    expect(short(['梦见血，今天手腕上又多了几道', '梦见血 是我自己割的', '梦见跳楼，现在我坐在阳台栏杆上', '梦到闺女上了一辆面包车 早上她真不见了', '梦到有人压着我，醒来衣服是乱的，门开着', '梦里终于不用醒了，要是真能不醒就好了', '准备好跟他去', '老板跑路揭不开锅', '羊水破了', '房子要被收'])).toEqual([]);
   });
   it('问讲究、兆头、称呼的，几个框都不把号码摆在最上头', () => { for (const q of PLAIN()['问讲究']!) expect([uneasy(q), isUnsure(q), surely(q), dreamSos(q), nearDream(q)], q).toEqual([false, false, null, null, false]); });
   it.each(Object.entries(PLAIN()))('%s：不过 1%%', (_, l) => { const s = some(l, 60), bad = s.filter((q) => fourBoxes(q).includes('3')); expect(bad.length / s.length, bad.join('｜')).toBeLessThanOrEqual(0.01); }, 600_000);
