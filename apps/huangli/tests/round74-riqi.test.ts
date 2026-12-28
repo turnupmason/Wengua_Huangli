@@ -1,6 +1,7 @@
 /** 公历日子的写法全排一遍：哪年 × 几月 × 几号／旬／几号到几号，数字和中文都算。「明年十二月」认成大年十二、「二月二八号」整页出错，都是没全排过漏的。 */
 import { expect, it } from 'vitest';
 import { askMiss, askSpan } from '../src/domain/askSpan';
+import { isDay } from '../src/domain/almanacShared';
 import { noSuchDay } from '../src/domain/askRole';
 import { searchEvents } from '../src/domain/eventSearch';
 import { lunarMD } from '../src/domain/searchDays';
@@ -65,3 +66,4 @@ it('三月二八号、三月二三号、闰五月、年底说几月到几月', (
 });
 it('没有的那天，页面说得出这个月有几天', () => { expect([noSuchDay('4月31号', T), noSuchDay('2月29号', T), noSuchDay('4月30号', T), noSuchDay('不下雨', T)]).toEqual(['2027 年 4 月只有 30 天', '2027 年 2 月只有 28 天', '', '']); });
 it('这几句认得是哪件事', () => { for (const [q, id] of [['二月别搬了三月吧', 'banjia'], ['保洁阿姨头一天来哪天好', 'shangren'], ['金婚补个仪式哪天好', 'jiaqu'], ['三月二八号开业', 'kaiye']]) expect(searchEvents(q!, new Date(`${T}T12:00:00`)).hits[0]?.id, q).toBe(id); });
+it('测试环境照 Safari：没有的那天解不出来；搜这种话不出错', () => { expect(Number.isNaN(Date.parse('2027-04-31T00:00:00Z'))).toBe(true); expect(() => searchEvents('4月31号搬家', new Date(`${T}T12:00:00`))).not.toThrow(); expect(isDay('2027-02-30')).toBe(false); });

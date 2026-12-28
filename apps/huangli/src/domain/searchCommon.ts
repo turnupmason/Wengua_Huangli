@@ -21,7 +21,7 @@ const CN = '一二三四五六七八九十';
 const lunarNo = (s: string) => (s === '三十' ? 30 : s === '二十' ? 20 : (/^初/.test(s) ? 0 : /^十/.test(s) ? 10 : 20) + CN.indexOf(s[s.length - 1]) + 1);
 /** 说的就是某一天（今天、下周三、2月14日、20号、八月十五）；后面另有要办的事的给空 */
 export function dayIn(q: string, now: Date): string {
-  const today = iso(now), real = (d: string) => addDays(d, 0) === d && d; // 2月30日这类不认
+  const today = iso(now), real = (d: string) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8))).toISOString().slice(0, 10) === d && d; // 2月30日这类不认。不用 Date.parse：iPhone 上解不出来，一算就报错
   let m: RegExpExecArray | null, d: string | false = false;
   if ((m = /^(今[天日儿]|明[天日儿]|大?后天|昨[天日]|前天)(.*)$/.exec(q))) d = addDays(today, OFF[m[1]]);
   else if ((m = /^(?:这|本|(下下|下|上))?个?(?:周|星期|礼拜)([一二三四五六日天])(.*)$/.exec(q))) {
