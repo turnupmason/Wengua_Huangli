@@ -783,7 +783,7 @@ function weigh(r: EventSearch, said: string, now: Date): EventSearch {
   const q = toJian(said).toLowerCase();
   if (q.length < 4 || r.meet || (!r.none && r.link) || !!r.more?.some((x) => x.label.includes(q)) /* 另给了去处的（过世→做七、推算的名字）照旧 */ || (r.none && !VAGUE.test(r.none) && !/放哪边好|坏了就修/.test(r.none)) || events().has(q) || /[a-z]{3}/.test(plainTalk(q)) || /了[吗吧]?$/.test(q) || (r.none && uneasy(q)) || (!picking(q) && /[吗嘛么呢没不]$|会不会|能不能|是不是|肯不肯|怎么|咋|多少|多久|几天能|有没有|还是|就是|到底/.test(q))) return r; // 问成不成、说已经怎样了的，不是在挑日子
   const g = guess(said, dayIso(now)), id = g?.id as EventId;
-  if (g?.id === 'none' && g.lead >= 4 && !r.none && !tensed(q) && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
+  if (g?.id === 'none' && g.lead >= 4 && !r.none && !MOOD.test(q) && !heard(said, now).some((h) => !h.soft)) return trifle(said); // 「去理财」「刷信用卡」
   if (!g || g.id === 'none' || r.hits[0]?.id === (r.none ? '' : id) || (id === 'yanke' && /^(?:manyue|bairi)$/.test(r.hits[0]?.id ?? '')) /* 满月、百日请客，是满月酒、百日宴 */ || HIDDEN_EVENTS.includes(id) || !solid(id, plainTalk(q))) return r;
   if (!r.none && g.w && (/^办?手续$/.test(g.w) || ['前', '之前', '以前'].some((x) => `${q.replace(/，/g, ' ')} `.includes(`${g.w}${x} `)))) return r; // 「第一次开火 入住前」：入住说的是时候
   const hs = heard(said, now), top = hs[0];
