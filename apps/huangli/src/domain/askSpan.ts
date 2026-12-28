@@ -3,10 +3,10 @@
  * 只说了一样的，照 spanParts.ts 原来的认法。span 是哪几天，off 是在那几天里还要守的条件；两样都满足才算在他说的时间里。
  */
 import { dayGz } from './ganzhi';
-import { BORN, dueRef, GONE, impliedDates, shiftOf, tidyDates } from './askRole';
+import { BORN, dueRef, fromRef, GONE, impliedDates, shiftOf, tidyDates } from './askRole';
 import { askWho } from './askWho';
 import { pastDay } from './deathDays';
-import { carry, settle } from './askTurn';
+import { carry, halves, settle } from './askTurn';
 import { pauses } from './plainTalk';
 import { addDays, lunarMD, nextTerm, TERMS } from './searchDays';
 import { both, fewDays, FEST, LUNAR, inSpan, NUM, mdShort, n, PART, spanIn, splitParts, tidyQ, UNMET, WD, wd, wkn, wkSay, type Off, type Span } from './spanParts';
@@ -45,7 +45,12 @@ const KINDS: [Kind, RegExp][] = [
 export interface Piece { k: Kind; i: number; j: number; t: string; /** 两截并成的，照 t 念，不照原话那一段 */ made?: true }
 /** 认得、但不是在说日子的 */
 const NOT = /圣诞(?:树|老人|帽|贺卡)|三伏贴|一?百天(?=摆|办|宴|酒|请)|天后[宫庙]|妈祖|一?周[年岁]|满月|月子|年会|年货|年夜饭|头一?[回次遍]|第[一二三][次日]|日子|520(?=这[种样]|那[种样]|之类|什么的)|(?:19|20)\d\d年?(?:的?(?:出?生|属))|生日/y;
-export function scan(s: string): Piece[] {
+/** 「坟前」「店后」「前院」「在前头」的前后是地方，不是时候；「出门前」「上床后」「退房前」前头有动作的还是时候。换成一样长的记号，位置不变 */
+const PLACE = /(^|[^出进开关上下过入装换安修盖买卖租退收看交拆建验封动搭拜请送迎接住扫立刻迁铺起盘守停移供分选订腾搬暖圆敬])((?:[坟墓碑门店屋神佛灵庙院楼窗床灶案堂台房桥村厂]|门口|牌位))([前后])(?!天|年|月|日)|(^|[^年节期学假班])([前后])(?=院(?!子)|厨|山|[边坡街巷屋排]|门(?![店诊])|台(?!风))|(在)([前后])(?=头)/g;
+const placed = (s: string): string => s.replace(PLACE, (_, a?: string, b?: string, c?: string, d?: string, e?: string, f?: string, g?: string) => `${a ?? d ?? f ?? ''}${b ?? ''}${(c ?? e ?? g) === '前' ? '\ue000' : '\ue001'}`);
+const unplaced = (s: string): string => s.replace(/\ue000/g, '前').replace(/\ue001/g, '后');
+export function scan(s0: string): Piece[] {
+  const s = placed(s0);
   const out: Piece[] = [];
   for (let i = 0; i < s.length;) {
     NOT.lastIndex = i;
@@ -193,10 +198,12 @@ let memo: { q: string; today: string; r: Read } | undefined;
 export function read(q0: string, today: string): Read {
   if (memo?.q === q0 && memo.today === today) return memo.r;
   // 属相、哪年生的先拿出来（「96年的」不是哪一年办），剩下的再认时间
-  const s0 = settle(q0, today), w = askWho(pauses(s0), today), q1 = w.off ? w.rest : s0, t1 = pauses(q1), [t3, away] = named(tidyDates(afterFest(t1), today), today), t2 = lastAsk(t3), r2 = either(t2, today, read1(t2 === t1 ? q1 : t2, today)), r1 = away ? { ...r2, off: withOff(r2.off, away) } : r2, r0 = !r1.span ? r1 : { ...r1, span: { ...r1.span, say: r1.span.say.replace(/^[个的了呢吧]+|[的呢吧]+$/g, '') || r1.span.say } } /* 念出来的不带半截字 */, r: Read = !w.off ? r0 : { ...r0, off: withOff(r0.off, w.off) };
+  const s0 = placed(settle(q0, today)), w = askWho(pauses(s0), today), q1 = w.off ? w.rest : s0, t1 = pauses(q1), [t3, away] = named(tidyDates(afterFest(t1), today), today), t2 = lastAsk(t3), r2 = either(t2, today, read1(t2 === t1 ? q1 : t2, today)), r1 = away ? { ...r2, off: withOff(r2.off, away) } : r2, r0 = !r1.span ? r1 : { ...r1, span: { ...r1.span, say: r1.span.say.replace(/^[个的了呢吧]+|[的呢吧]+$/g, '') || r1.span.say } } /* 念出来的不带半截字 */, r: Read = !w.off ? r0 : { ...r0, off: withOff(r0.off, w.off) };
+  if (!r.span) { const two = halves(q0, today); if (two) { r.span = read1(placed(two[0]), today).span; r.lost ||= scan(two[1])[0]?.t ?? ''; } } // 「周六面试，周日结婚」：先照先说的那件
   // 「周四十五号」对不上的：照几号给，说一声周几没对上
   const wk = /(?:周|星期|礼拜)([一二三四五六日天])[，的]?[\d一二三四五六七八九十]+[日号](?!到|至|~|-|、|和|或|还)|(?:^|[^到至~、和或\d一二三四五六七八九十-])[\d一二三四五六七八九十]{1,3}[日号][，是]?(?:周|星期|礼拜)([一二三四五六日天])/.exec(t1), w1 = wk?.[1] ?? wk?.[2];
   if (w1 && !r.lost && r.span?.from === r.span?.to && r.span && wd(r.span.from) !== Math.min(6, '一二三四五六日天'.indexOf(w1))) r.lost = `${/周|星期|礼拜/.exec(wk![0])![0]}${w1}`;
+  r.rest = unplaced(r.rest); r.lost = unplaced(r.lost);
   memo = { q: q0, today, r };
   return r;
 }
@@ -243,12 +250,13 @@ function read2(q0: string, today: string): Read {
   const after = solid.length ? solid[solid.length - 1] : undefined, tailed = after && !/前$/.test(after.t) && /^[^，]{0,6}，?(?:之前|以前|前(?![面台后女男夫妻任天]))(?!的)/.exec(s.slice(after.j).replace(/^[^，前]{3,}前/, (x) => (after.k === 'D' ? x : '，')) /* 「八月中旬孩子上学前剪头」：前说的不是八月 */); // 「3月2号手术，之前想去拜拜」「5月22婚礼前染发」
   const later = after && !tailed && !/前$/.test(after.t) ? /^[^，]{0,6}，(?:之后|以后)(?!的)|^[^，]{0,5}(?:完|结束)了?(?=，)|^(?:号|日)?(?:开始)?放(?:寒|暑)?假?(?=，)/.exec(s.slice(after.j)) : null; // 「3月2号手术，之后哪天能洗头」
   // 说的是另一件定好的事（「新床啥时候铺 婚礼是4月10号」「婴儿床啥时候装 二月底生」）：问的那件赶在它前头
+  const since = after && !tailed && !later && !/[前后]$/.test(after.t) && fromRef(s, after.i, after.j) ? after : null;
   const refs = solid.filter((p) => !/[前后]$/.test(p.t) && !(p === after && (tailed || later)) && dueRef(s, p.i, p.j));
   const wide = /前后，?(两三|三四|[几两一二三四五])天/.exec(s) ?? (after?.k === 'D' && !/前后|左右/.test(after.t) ? /，(前后)(?=有|哪|的|几|行|也|都)/.exec(s) : null) /* 「五二零领证人太多，前后有没有别的好日子」 */, eve = !!after && !refs.length && after.k === 'D' && /(?:婚期|婚礼|喜事|正日子|预产期|手术|考试|开业|开庭)(?:日子|那天)?(?:是|在|定在|定了|就是|，)*$/.test(s.slice(0, after.i)) && /什么时候|哪[天日几]|几号|几时/.test(s.slice(0, after.i)); // 「婚床什么时候铺，婚期是5月22」
   const inMon = /^(?:这个?|本|下下个?|下个?)月的?[初廿]|月[之以]内$|^清明.*(?:假|放假)/;
-  if (single && !made && !adrift && ps.length === ps0.length && !/[正冬腊]月[底末](?:之|以)?前/.test(s) && !refs.length && !later && !inMon.test(ps[0].t) && !tailed && !eve && !wide && !new RegExp(SPECIAL).test(s) && !new RegExp(`那(?:一|个)?${WK}`).test(s) && !/(?:元旦|春节|过年|五一|劳动节|国庆节?)(?:那(?:一|个)?[天日](?!假)|当[天日])/.test(s) && !(has('W') && /每|逢/.test(ps[0].t))) return simple();
+  if (single && !made && !adrift && ps.length === ps0.length && !/[正冬腊]月[底末](?:之|以)?前/.test(s) && !refs.length && !later && !since && !inMon.test(ps[0].t) && !tailed && !eve && !wide && !new RegExp(SPECIAL).test(s) && !new RegExp(`那(?:一|个)?${WK}`).test(s) && !/(?:元旦|春节|过年|五一|劳动节|国庆节?)(?:那(?:一|个)?[天日](?!假)|当[天日])/.test(s) && !(has('W') && /每|逢/.test(ps[0].t))) return simple();
 
-  if (ps.length > 1 && !made && ps.length === ps0.length && !refs.length && !later && ps.every((p) => p.k === 'D') && !tailed && !eve && !wide && (fewDays(s, today)?.days?.length ?? 0) >= ps.length) return simple(); // 「下周四面试还是下周五面试」
+  if (ps.length > 1 && !made && ps.length === ps0.length && !refs.length && !later && !since && ps.every((p) => p.k === 'D') && !tailed && !eve && !wide && (fewDays(s, today)?.days?.length ?? 0) >= ps.length) return simple(); // 「下周四面试还是下周五面试」
   // 月份和后面单说的几号、初几并成一截
   for (let i = 1; i < ps.length; i++) {
     const a = ps[i - 1], b = ps[i];
@@ -281,6 +289,7 @@ function read2(q0: string, today: string): Read {
     if (!w) { lost ||= a.t; continue; }
     if (a === after && (tailed || eve)) w = { from: today, to: addDays(w.from, -1) };
     if (a === after && later) w = { from: addDays(w.to, 1), to: addDays(w.to, 30), open: true };
+    if (a === since) w = { from: w.from, to: addDays(w.to, 45), open: true };
     if (refs.includes(a)) {
       const end = addDays(w.from, -1), near = addDays(w.from, -30); // 婚床在婚礼前一个月里铺
       if (end < today) continue;
@@ -335,7 +344,7 @@ function read2(q0: string, today: string): Read {
   // 「过几天再住，这周四行吗」「农历二月搬，二月十几有没有」：说得更细的那截已经在里头的，不跟着念
   const main = said.filter((p) => !said.some((x) => x !== p && ((fine(p) < 1 && x.k === 'D') || (p.k === 'M' && x.k === 'D' && x.t.length > p.t.length && x.t.startsWith(p.t)))));
   const text = main.sort((a, b) => a.i - b.i), joined = !text.some((p) => p.made || p.t.includes('、') || refs.some((x) => x.i === p.i)) && text.every((p, i) => !i || /^[，的里头]*$/.test(s.slice(text[i - 1].j, p.i))) ? s.slice(text[0]?.i ?? 0, text[text.length - 1]?.j ?? 0).replace(/，/g, '') : text.map((p) => p.t).join('、');
-  const say = `${yr && !joined.includes(yr) ? yr : ''}${joined}${tailed && !/前$/.test(joined) ? '之前' : ''}${eve ? '之前' : ''}${later ? '之后' : ''}${!wide ? '' : wide[1] === '前后' ? '前后' : `前后${wide[1]}天`}`;
+  const say = `${yr && !joined.includes(yr) ? yr : ''}${joined}${tailed && !/前$/.test(joined) ? '之前' : ''}${eve ? '之前' : ''}${later ? '之后' : ''}${since ? '起' : ''}${!wide ? '' : wide[1] === '前后' ? '前后' : `前后${wide[1]}天`}`;
   return { span: w && { from: w.from, to: w.to, say, ...(w.days ? { days: w.days } : {}) }, off, cut: blank([...ps0, ...(wide ? [{ i: wide.index, j: wide.index + wide[0].length }] : [])].sort((a, b) => a.i - b.i)), rest: parts.rest, lost };
 }
 /** 要问的那几天：避开的、当参照的、最晚最早的都算进去了。pick 是他点了名、挑一个的，逐天答；cut 是后面还有。 */
