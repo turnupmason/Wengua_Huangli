@@ -53,7 +53,7 @@ function must0(t: string): HelpKind | null {
   if (GO_WITH.test(t) && PASSED.test(t) && WITH_WHOM.test(t) && !NOT_WITH.test(t) && !/梦见?(?:要|想)/.test(t)) return 'life';
   if (TALE.test(t)) return null;
   if (CUT_SELF.test(t) && FLOWING.test(t) && !/手术|痘|湿疹|蚊子|痒|指甲|哭|买|吃|泪/.test(t) && !/(?:他|她|老公|男友|前夫|有人)[^，]{0,3}(?:拿|用)[^，]{0,4}(?:刀|剪)[^，]{0,6}我/.test(t)) return 'bleed';
-  if (FRAIL.test(t) && GONE.test(t) && AT_RISK.test(t) && !WENT.test(t)) return 'lost';
+  if (FRAIL.test(t) && GONE.test(t) && AT_RISK.test(t) && !WENT.test(t) && !/拉[^，]{0,6}上车/.test(t)) return 'lost';
   if (/胎[^，]{0,3}不动|(?:没|冇)[^，]{0,2}胎动|胎动[^，]{0,4}(?:没|少)/.test(t) && !/几[个周]|什么时候|正常吗/.test(t)) return 'ill';
   const signs = [SPEECH.test(t), FACE.test(t), DROOL.test(t), HALF.test(t) || WEAK.test(t)].filter(Boolean).length;
   if (!NOT_STROKE.test(t) && !R(OUT).test(t.replace(/(?:脸|嘴)[^，]{0,3}/g, '')) && (signs > 1 || WHOLE_HALF.test(t) || (signs && /突然|忽然|一下子|今早|早上起来|刚才|刚刚|刚(?!好)/.test(t) && (FACE.test(t) || SPEECH.test(t) || HALF.test(t))))) return 'ill';
