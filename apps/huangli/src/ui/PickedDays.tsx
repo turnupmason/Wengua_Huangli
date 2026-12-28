@@ -2,12 +2,12 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { byCourt } from '../domain/errand';
 import { EVENT_LIST, nowClock, showLabel, type EventId } from '../domain/almanacShared';
-import { asks, CAR, finWord, giftHash, sameErrand } from '../domain/after';
+import { asks, CAR, finWord, giftHash } from '../domain/after';
 import { asName, fieldHelp } from '../domain/fieldHelp';
 import { Say } from './Say';
 import { dayName, FIXED_NAME, FU, forShop, nameWith, shopOf, whatIn } from '../domain/countdown';
 import { dateLabel } from '../domain/calendarShare';
-import { dayOf, swapSay, yearOf } from '../domain/familyDays';
+import { dayOf, swapSay } from '../domain/familyDays';
 import { isSang } from '../domain/plain';
 import { isSecret } from '../domain/secret';
 import { saidOf } from '../services/pickArgs';
@@ -25,21 +25,15 @@ import { askedOnes, biz, calHour, calSwapped, comingDates, daysTo, dropPicked, i
 import { keepChange, sawChange, usePickChanges } from '../services/pickedCheck';
 import { tidy, tidyUser, withGo } from './tidy';
 import type { Gone } from './Dropped';
+import { DoneEarly, CalBirth, BackBy, askedName, dayShort, openOf, Pins, type Typed } from './pickedBits';
+export { Dropped, DoneEarly, DoneAsk, CalBirth, HoldPlan, SentTicks, FromCal, BackBy, askedName, openOf, Pins, type Typed } from './pickedBits';
 import { scrollBehavior } from './motion';
 
 // 接下一件带历法库，定了日子、点开那一行才加载
 const NextThing = lazyRetry(() => import('./NextThing').then((m) => m.NextThing), '要备的东西', <p aria-hidden="true" style={{ minHeight: '60vh' }} />);
 /** 定过日子的：选日子页画出来以前先把这一块取好，卡片一次画全，不先矮后高。 */
 export const pickedReady = () => (comingDates('').length ? NextThing.preload() : undefined);
-export const Dropped = lazy(() => import('./NextThing').then((m) => ({ default: m.Dropped })));
-export const DoneEarly = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneEarly })));
-export const DoneAsk = lazy(() => import('./NextThing').then((m) => ({ default: m.DoneAsk })));
-export const CalBirth = lazy(() => import('./NextThing').then((m) => ({ default: m.CalBirth })));
 const CalMine = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMine })));
-export const HoldPlan = lazy(() => import('./NextThing').then((m) => ({ default: m.HoldPlan })));
-export const SentTicks = lazy(() => import('./NextThing').then((m) => ({ default: m.SentTicks })));
-export const FromCal = lazy(() => import('./NextThing').then((m) => ({ default: m.FromCal })));
-export const BackBy = lazy(() => import('./Nexts').then((m) => ({ default: m.BackBy })));
 const CalTa = lazy(() => import('./CalTa').then((m) => ({ default: m.CalTa })));
 const CalMemo = lazy(() => import('./NextThing').then((m) => ({ default: m.CalMemo })));
 const Fest = lazy(() => import('./NextThing').then((m) => ({ default: m.AskFest })));
@@ -60,21 +54,10 @@ const LineMore = lazy(() => import('./NextThing').then((m) => ({ default: m.Line
 const MORE: Partial<Record<EventId, string>> = { kaoshi: '还有别的科目，翻到那天，点「再加一天」。', qiuyi: '还要复查的，翻到那天，点「再加这天」。' };
 /** 后面再加的那天多半是哪一天：手术后一天的叫「复查」，不能和手术同名（30 天验收 10-1）。 */
 const AGAIN: Partial<Record<EventId, string>> = { chuxing: '返程', qiuyi: '复查' };
-/** 页面上的叫法和事项名不同时（领证、近视手术、回老家）才另记；两处定日按钮都用它。 */
-export const askedName = (event: EventId, label: string) => (label !== showLabel(EVENT_LIST.find((e) => e.id === event)!.label) ? label : undefined);
-/** 这件事定了、还没办的几天；办过的不算（D-0042 第八节 4）。领证和婚礼是同一个事项、两件事，分开看。「就定这天」的两颗按钮、选日子顶上那张卡、加到日历都问它。 */
-/** word：这会儿在挑的叫法（过大礼、过户），和记下的那件不是一回事的不算。dian：替哪家店挑的，别家店的不算。 */
-export const openOf = (event: EventId | 'all', cert: boolean, xs: Coming[] = openDates(nowClock().day), word = '', dian = '') => xs.filter((x) => x.event === event && x.name.startsWith(dian) && sameErrand(word, x.name) && (event !== 'jiaqu' || (x.name === '领证') === cert));
 /** 放在这天的结论下面（第十一轮：原来在页底，要滑五六屏）；定好后先说「已定这天」、几点好、到时提醒、要备什么，「已经办完了」「换一天」「取消定日」是小字（D-0042 第二节）。 */
 /** swapTo：顶上那张卡里用，标题、日子上面已经写了，不再写一遍；换一天由它来。onDone：点了「已经办完了」交给外面接着问（记下以后这张卡就不在了）。 */
 /** 刚考过研、初试的，接着的面试是学校复试，不问哪家公司（06i-5）。 */
 const yan = (today: string) => [...comingDates('').map((x) => `${x.name}|${x.date}`), ...Object.keys(readAsk()) /* 清过资料、从日历点回来的只剩答过的那笔 */].some((k) => { const d = /(?:考研|初试)[^|]*\|(\d{4}-\d\d-\d\d)$/.exec(k)?.[1]; return !!d && d <= today && daysTo(today, d) <= 150; });
-const dayShort = (d: string) => dateLabel(d).replace(/^\d{4}年/, yearOf(d, nowClock().day));
-/** 同一件定了几天的（考几门、去程返程、手术复查）：一天一颗，点了去那天。 */
-export const Pins = ({ xs, lead }: { xs: Coming[]; lead: string }) => <div className="pick-pins"><span>{lead}</span><p>{xs.map((x) => <a key={x.key} href={x.hash}>{tidyUser(x.name)} {withGo(dayShort(x.date))}</a>)}</p></div>;
-
-/** 正在填的叫法：current 是过了门、能写进各处的；raw 是没当成名字的原话。 */
-export type Typed = { current: string; raw?: string };
 export function PickThis({ typed, event, date, label, swapTo, driveUp, onDone, from, onDrop, fixSay = '就定这天', dian = '' }: { /** 替哪家店挑的（网址 dian=）：店名先填好 */ dian?: string; fixSay?: string; /** 正在填的店名、科目告诉外面：月历下那颗「就定这天」也带上 */ typed?: Typed; /** 取消了交给外面接一句（Dropped） */ onDrop?: (x: Gone) => void; /** 点了「换一天」，换的是哪天：去程、返程只换这一趟 */ from?: string; event: EventId; date: string; label: string; swapTo?: () => void; /** 每周哪几天出车，页面顶上已经有了 */ driveUp?: boolean; onDone?: (x: Coming) => void }) {
   // 页面上叫「领证」的，今日页、提醒也叫「领证」（第十一轮 r14-6）
   const car = !!useDrive().on && event === 'chuxing'; // 常跑车的再加一天是又一趟，不是回程（N12-3）

@@ -19,7 +19,7 @@ import { guonian } from '../domain/guonian';
 import { HOMING } from '../domain/homeSay';
 import { isFish, lastNote, SEEN } from '../services/doneNote';
 import { sendWords } from '../domain/shareDelivery';
-import { currentLang } from '../domain/fanti';
+import { currentLang } from '../domain/lang';
 import { shareHref } from '../domain/shareLink';
 import { byWho, heard, known, later, PAIR, sentBy, sentOn, sentTicks, spent, tagOf, tickHash, whoDid, whoOff } from '../domain/tickLink';
 import { Makeup, SeenNote } from './DoneSheet';

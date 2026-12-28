@@ -13,7 +13,7 @@ import { pregnantOn } from '../domain/taishen';
 import { birthGz } from '../domain/lichun';
 import { saidNoSave } from './platform';
 import { parseCal } from '../domain/calLink';
-import { fieldHelp } from '../domain/fieldHelp';
+import { fieldHelp } from '../domain/helpGate';
 
 /** 生日过公历还是农历（D-0042）。 */
 export type Bd = '公历' | '农历';
@@ -754,3 +754,5 @@ export function defaultKid(kids: { birth: string }[], today: string): number {
 
 /** 填过朝向、住人的地方：家、另外的地方。店铺没有床和书桌，不列。 */
 export const homesOf = (j: Jia): { name: string; shan: string }[] => [{ name: '家', shan: j.shan ?? '' }, ...(j.places ?? []).filter((p) => !p.shop).map(({ name, shan }) => ({ name, shan }))].filter((p) => p.shan);
+/** 填到一半的「我家」，只留在这个标签页。 */
+export const DRAFT_KEY = 'huangli.jia.draft';

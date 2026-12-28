@@ -4,7 +4,7 @@ import { cutEarly, goneToday } from '../domain/decisive';
 import { southern } from './deviceZone';
 import { EVENT_LIST, nowClock, RULESET_TAG, showLabel, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { BIG4, mineDays, type DigestDay } from '../domain/digest';
-import { eveningAt } from '../domain/remind';
+import { eveningAt } from '../domain/hourLabels';
 import { leafDay } from '../domain/leafDay';
 import { BIG_NAME } from '../domain/plain';
 import { goodHours, openHours, type PackedHours } from '../domain/goodHours';

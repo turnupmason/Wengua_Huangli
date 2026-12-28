@@ -6,7 +6,7 @@ import { leftSay } from '../domain/countdown';
 import { leftOf } from '../domain/drive';
 import { shareBase } from '../domain/calendarShare';
 import { gap, mdOf, weekOf } from '../domain/familyDays';
-import { follow } from '../domain/fanti';
+import { follow } from '../domain/lang';
 import { HOW, guonian, guonianText, rowSay } from '../domain/guonian';
 import { jieHash, jieKey, jieNote } from '../domain/jieQuotes';
 import { eveFar, inMourning } from '../domain/season';

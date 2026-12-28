@@ -1,6 +1,6 @@
 /** 人情账（D-0045，N32）：谁送了多少、我回了多少。纯记事，不讲吉凶；只存这台设备，不发给服务器。 */
 import { useEffect, useState } from 'react';
-import { fieldHelp } from '../domain/fieldHelp';
+import { fieldHelp } from '../domain/helpGate';
 
 export const GIFT_KEY = 'huangli.gifts.v1';
 const EVT = 'huangli:gifts';

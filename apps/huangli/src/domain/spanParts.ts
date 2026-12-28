@@ -3,11 +3,10 @@
  * 只认时间，不管是什么事；认不出、说的那段已经过去，给 null。周从星期一算。
  */
 import { pauses, plainTalk } from './plainTalk';
+import { bits, inSpan, type Hours, type Off, type Span } from './spanBits';
+export { bits, inSpan, type Hours, type Off, type Span };
 import { addDays, lunarMD, nextLunarDay, nextTerm, TERMS } from './searchDays';
 
-export interface Span { from: string; to: string; /** 他说的那几个字 */ say: string; /** 说的是分开的几天（9 号或者 19 号）；没有就是 from 到 to 连着的 */ days?: string[] }
-/** 这天在不在他说的时间里：推哪天、默认停在哪天、范围怎么写，都只认这一处。 */
-export const inSpan = (s: Span, d: string): boolean => (s.days ? s.days.includes(d) : d >= s.from && d <= s.to);
 export const NUM = '[一二两三四五六七八九十]{1,3}|\\d{1,3}';
 export const n = (s: string): number => { if (/^\d+$/.test(s)) return Number(s); const t = s.replace('两', '二'), [a, b] = t.includes('十') ? t.split('十') : ['', t]; return (t.includes('十') ? (a ? CN.indexOf(a) : 1) * 10 : 0) + (b ? CN.indexOf(b) : 0); };
 const CN = '零一二三四五六七八九';
@@ -28,7 +27,6 @@ export const PART: [RegExp, number, number, number, number][] = [
 export const tidyQ = (q: string) => plainTalk(q).replace(/\s+/g, '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
 
 /** 要让开的那几天：「避开周末」「除了星期天」「别在七月」「正月里不行」「周末没空」；或者只有那几天行：「只能周末」「工作日搬家」 */
-export interface Off { ok: (d: string) => boolean; /** 照他的话说一遍 */ say: string; /** 后半句：下面怎么列 */ list: string }
 const W1 = `(?:(?:农历|阴历|今年|明年|这个?|下个?|每个?)*(?:(?:正|冬|腊|[一二三四五六七八九十]{1,2})月(?:初[一二三四五六七八九十]|廿[一二三四五六七八九]?)|(?:周|星期|礼拜)[一二三四五六日天](?:[到至](?:周|星期|礼拜)?[一二三四五六日天]|[六日天]+)?|(?:周|星期|礼拜)末|双休日?|工作日|上班日|上班时间|平日|平时|法定(?:节)?假日|节假日|假期|长假|春节|过年|大年初[一二三四五六七]|初[一二三四五六七八九十](?!十五|中|次|始)(?:[到至-]初?[一二三四五六七八九十])?|除夕|清明|端午|中秋|国庆|五一|劳动节|元旦|元宵|七夕|中元|鬼月|圣诞|年底|年前|年初|寒暑假|暑假|寒假|今天|明天|后天|(?:这|本|下)个?(?:周|星期|礼拜)|春天|夏天|秋天|冬天|月初|月底|月中|初一十五|(?:正|冬|腊|\\d{1,2}|[一二三四五六七八九十]{1,2})月(?:份|初|底|(?:\\d{1,2}|[一二三四五六七八九十]{1,3})[日号]?(?:[到至-]\\d{1,2}[日号]?)?)?|(?:\\d{1,2}|[二三]?十[一二三四五六七八九]?|[一二三四五六七八九])[日号](?:[到至-](?:\\d{1,2}|[二三]?十[一二三四五六七八九]?|[一二三四五六七八九])[日号])?)(?:节|假期?|期间|前后|当天|这天|那天|那几天|这几天|里头?|的时候|时候)*)`;
 const WS = `${W1}(?:(?:和|跟|与|及|或者?|、|，(?!(?:今年|明年|后年|20\\d\\d年?|农历|阴历|正月|冬月|腊月|这个?月|本月|下个?月|年[前后底初]|月[初中底]|[春夏秋冬]天|(?:这|本|下)个?(?:周|星期|礼拜)|今天|明天|后天|[\\d一二三四五六七八九十]{1,2}月)))?${W1})*`;
 /** 「避开我生理期 1月10到15号」：说的是后面那几天 */
@@ -126,10 +124,7 @@ export function splitParts(q0: string, today: string): { rest: string; off: Off 
   rest = rest.replace(/^(?:，|别的|其他|其它|另外)(?:的?(?:日子|时间|时候|几?天))(?:都行|都可以)?/, '') || rest;
   return { rest: q.includes('，') ? rest : rest.replace(/，/g, '') || q, off };
 }
-/** 从 month 一号起 n 天，算不算各占一位，写成十六进制（末尾的 0 去掉）：服务器照这一份筛，不各算各的。 */
-export const bits = (month: string, n: number, ok: (d: string) => boolean): string => Array.from({ length: Math.ceil(n / 4) }, (_, i) => [0, 1, 2, 3].reduce((x, k) => x * 2 + Number(ok(addDays(`${month}-01`, i * 4 + k))), 0).toString(16)).join('').replace(/0+$/, '') || '0';
 /** 几点那段才行：「下午」「晚上」「三点以后」「下班后」。a、b 是钟点；时辰整个落在里头才算。半夜、凌晨不认（多半不是在挑钟点）。 */
-export interface Hours { a: number; b: number; say: string }
 const PARTS: [RegExp, number, number][] = [[/(?:清早|一早|早上|早晨)(?!班|餐|饭)/, 5, 11], [/上午/, 7, 11], [/中午/, 11, 13], [/傍晚/, 17, 21], [/下午(?!茶)/, 13, 19], [/晚上(?!线|班)|[今明]晚|下了?班(?:之|以)?后/, 17, 23]];
 export function askHour(q0: string): Hours | null {
   const q = tidyQ(q0), hn = '(\\d{1,2}|[一二两三四五六七八九十]{1,3})', pm = '(早上|上午|中午|下午|傍晚|晚上|今晚|明晚)?';

@@ -1,12 +1,11 @@
 /**
  * 家里的日子（D-0040 第二节第 4 条、第六节）：生日（过公历还是农历自己定，D-0042）、忌日、结婚领证搬家开业的周年、别的纪念日。填一次，每年算出是公历哪天。
  * 农历的闰月、没有三十的，和 lunarNext.ts、做七排期（zuoqi.ts）同一规则：闰月按平月，没有三十取月底；页面写明那年按哪天。
- * 带历法库，只在用到时按需加载。存取、发给家人在 services/family.ts。
+ * 农历按表算（lunarLite.ts），不带历法库。存取、发给家人在 services/family.ts。
  */
 import { weekOf } from './selection';
 import { callHome, lateCall } from './callHome';
-import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
-import './lunarCache';
+import { lunarOf, lunarToSolar, termOn } from './lunarLite';
 import { CHONG, dayGz } from './ganzhi';
 import { nextLunar } from './lunarNext';
 import { zuoqi } from './zuoqi';
@@ -41,7 +40,6 @@ export const swapSay = (d: string, today: string) => `换成${dayOf(d, today)}`;
 export const dropLabel = (name: string, d: string, today: string) => `去掉：${name} ${dayOf(d, today)}`;
 const pad = (n: number) => String(n).padStart(2, '0');
 const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-const lunarOf = (d: string) => Solar.fromYmd(...(d.split('-').map(Number) as [number, number, number])).getLunar();
 /** 一、两、三……十二（周年用）。 */
 export const cnNum = (n: number): string => (n > 99 ? ` ${n} ` : n === 2 ? '两' : n <= 10 ? ' 一二三四五六七八九十'[n] : n < 20 ? `十${' 一二三四五六七八九'[n - 10]}` : `${' 一二三四五六七八九'[Math.floor(n / 10)]}十${n % 10 ? ' 一二三四五六七八九'[n % 10] : ''}`);
 /** 公历满 n 年的那天；2 月 29 日的平年取 28 日（同宝宝周岁）。 */
@@ -52,7 +50,7 @@ export const yearsOn = (date: string, n: number) => {
 /** 老说法大事都避开的日子：四离四绝（明日交哪个节气）、杨公忌、月忌；同 server/yuxiaji.ts dayFacts、YANGGONG（tests/round15-P5.test.tsx 逐日核对）。不是给空。 */
 const YANG = [0, 13, 11, 9, 7, 5, 3, 1, 27, 25, 23, 21, 19];
 export function bigAvoid(date: string): string {
-  const { m, d } = lunarMd(date), next = lunarOf(plus(date, 1)).getJieQi();
+  const { m, d } = lunarMd(date), next = termOn(plus(date, 1));
   if (/^[春秋]分$|^[夏冬]至$/.test(next)) return `四离（明日${next}）`;
   if (/^立[春夏秋冬]$/.test(next)) return `四绝（明日${next}）`;
   return YANG[m] === d || (m === 7 && d === 29) ? '杨公忌' : [5, 14, 23].includes(d) ? '月忌' : '';
@@ -62,12 +60,9 @@ export const shyDay = (date: string): string => bigAvoid(date).replace('月忌',
 /** 公历那天是农历几月初几（闰月按平月）。 */
 export function lunarMd(date: string): { m: number; d: number } {
   const l = lunarOf(date);
-  return { m: Math.abs(l.getMonth()), d: l.getDay() };
+  return { m: Math.abs(l.m), d: l.d };
 }
-/** 知道农历年月日的，换成公历。 */
-export function lunarToSolar(y: number, m: number, d: number): string {
-  return Lunar.fromYmd(y, m, Math.min(d, LunarMonth.fromYm(y, m).getDayCount())).getSolar().toYmd();
-}
+export { lunarToSolar };
 
 /** 某一年的那一次。title 整句叫法；lunar 那年农历几月初几；note 为什么是这天、第几周年；n 第几年。 */
 export interface Occ { date: string; title: string; lunar?: string; note?: string; n?: number }
@@ -86,9 +81,9 @@ export function occurrences(x: FamilyDay, today: string, count = 1): Occ[] {
   while (out.length < count) {
     if (byLunar(x)) {
       const { date, lunar } = nextLunar(x.m, x.d, from);
-      const n = x.from ? lunarOf(date).getYear() - lunarOf(x.from).getYear() : 0;
+      const n = x.from ? lunarOf(date).y - lunarOf(x.from).y : 0;
       const short = x.d === 30 && !lunar.endsWith('三十');
-      const leap = x.from && lunarOf(x.from).getMonth() < 0;
+      const leap = x.from && lunarOf(x.from).m < 0;
       const note = [x.kind === 'ji' && n > 0 && `${cnNum(n)}周年`, short && `那年${MON[x.m]}月没有三十，按${lunar.slice(-2)}过`, leap && `闰${MON[x.m]}月的，按${MON[x.m]}月过`].filter(Boolean).join('，');
       out.push({ date, title: x.kind === 'god' ? godTitle(x.name, x) : of(WORD[x.kind]), lunar, ...(note ? { note } : {}), ...(n > 0 ? { n } : {}) });
       from = plus(date, 1);

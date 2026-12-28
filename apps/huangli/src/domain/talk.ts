@@ -9,6 +9,8 @@
  * 6. 钟点不在这里挑：goodHours.ts 一处算，响的时候已经过了的由它去掉。
  * 7. 除夕到初三只说过年的事，不叫人动身、不列宜忌。
  */
+import { NIAN, nianOf } from './nian';
+export { nianOf } from './nian';
 import { dayNo } from './dayTip';
 import { bigLeft, nice, type DigestDay } from './digest';
 import { forMe, shortSay, type ForMe, type Kind, type Word } from './forMe';
@@ -136,14 +138,6 @@ const WHO: ((w: string) => string)[] = [(w) => `今天冲${w}，${w === '你' ? 
 /** 胎神在哪天天说；怎么避，二十一天说一遍。 */
 const WARN = (d: string) => dayNo(d) % 21 === 0;
 const WHO_YUE: ((w: string) => string)[] = [(w) => `今天冲${w}，家里的大事先不拿主意，安心带宝宝`, (w) => `今天冲${w}，大事换一天，和宝宝照常过`];
-/** 除夕到初三：[小组件大字, 那句话, 坐月子的大字, 坐月子的那句]。 */
-const NIAN: Record<string, [string, string, string, string]> = {
-  除夕: ['吃团年饭、守岁', '除夕：吃团年饭、守岁，红包先包好', '年夜饭趁热吃', '除夕：年夜饭让家里人张罗，你坐着趁热吃'],
-  正月初一: ['拜年、派红包', '大年初一：拜年、派红包，见面说句吉利话', '拜年消息慢慢回', '大年初一：拜年的电话、消息慢慢回，别累着'],
-  正月初二: ['走亲戚、回娘家', '正月初二：走亲戚、回娘家的日子，见面多聊几句', '来客坐坐就好', '正月初二：来看宝宝的，让他们坐坐就好'],
-  正月初三: ['陪家里人说说话', '正月初三：不用赶着拜年，陪家里人说说话', '陪陪宝宝', '正月初三：不用招呼客人，陪宝宝就好'],
-};
-
 /** 家里有白事的头一年：各地讲究不同，不叫人拜年、派红包（N26g-2）。 */
 const NIAN_MOURN: typeof NIAN = {
   除夕: ['一家人吃顿团年饭', '除夕：一家人坐下来，吃顿团年饭', '年夜饭趁热吃', '除夕：年夜饭让家里人张罗，你坐着趁热吃'],
@@ -151,8 +145,6 @@ const NIAN_MOURN: typeof NIAN = {
   正月初二: ['陪陪家里人', '正月初二：走不走亲戚，照家里长辈说的办', '来客坐坐就好', '正月初二：来看宝宝的，让他们坐坐就好'],
   正月初三: ['陪家里人说说话', '正月初三：陪家里人说说话', '陪陪宝宝', '正月初三：不用招呼客人，陪宝宝就好'],
 };
-/** 除夕到初三，过年那几句；别的日子没有。 */
-export const nianOf = (x: Pick<DigestDay, 'n' | 'l'>) => NIAN[x.n === '除夕' ? '除夕' : x.l];
 const stop = (s: string) => (/[。？！]$/.test(s) ? s : `${s}。`);
 /** 宜哪几件：首句、提醒、分享同一个说法。plain：他自己三件以上要缓的，只去掉「日子吉利」那半句，后面一字不差。 */
 const goodSay = (d: string, names: string, ji?: boolean, small?: boolean, plain?: boolean) => (ji ? `${plain ? '今天' : at(small && names.split('、').every((v) => SMALL.test(v)) ? JI_SMALL : JI_HEAD, dayNo(d))}${at(JI_DAY, dayNo(d))(names)}` : at(YI, dayNo(d))(names));

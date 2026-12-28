@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { docsFiles } from './scripts/docsFiles';
 import { slimLunar } from './scripts/slimLunar';
+import { splitDecls } from './scripts/splitDecls';
 import { MAX_DAY, MIN_DAY, RULESET_TAG, WHERE_KEY } from './src/domain/almanacShared';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -177,8 +178,10 @@ function dayHint(mode: string): Plugin {
             var files = path === '#/pick' ? '__PICK_MODULES__' : !path || path === '#/today' ? '__TODAY_MODULES__' : [];
             if (path === '#/pick') {
               var params = new URLSearchParams(location.hash.split('?')[1]);
-              // 未选日期的专题先展示候选日。普通月历和日期深链仍与主程序并行取日签。
-              if (!params.get('e') || params.get('e') === 'all' || params.get('d')) files = files.concat('__LEAF_MODULES__');
+              // 未选日期的专题先展示候选日。日期深链与主程序并行取日签；普通月历在手机上日签在月历底下，格子画出来再取（App.tsx 同一句）
+              if (params.get('d') || (innerWidth > 680 && (!params.get('e') || params.get('e') === 'all'))) files = files.concat('__LEAF_MODULES__');
+              if (innerWidth > 680 || (params.get('e') && params.get('e') !== 'all')) files = files.concat('__RULE_MODULES__');
+              if (/[?&](?!(?:e|m|d)=)/.test(location.hash)) files = files.concat('__OWN_MODULES__'); // 同 pickRules.ts needOwn
               if (params.get('d')) files = files.concat('__DETAIL_MODULES__');
             }
             function preload(file) {
@@ -474,6 +477,7 @@ const swAssets: Plugin = {
       return html.includes(f) || (item.type === 'chunk' && item.moduleIds.some((m) => m.includes('@supabase/')));
     });
     // 两条入口分别追踪静态依赖。动态导入的节假日、分享图等留到实际使用时。
+    const holds = (f: string, view: string) => { const x = bundle[f]; return x.type === 'chunk' && x.moduleIds.some(id => new RegExp(`/${view}\\.tsx?(?:\\?|$)`).test(id)); };
     function modulesFor(view: string) {
       const initial = new Set<string>();
       function visit(file: string) {
@@ -482,7 +486,8 @@ const swAssets: Plugin = {
         initial.add(file);
         item.imports.forEach(visit);
       }
-      const file = files.find(f => f.startsWith('assets/' + view + '-') && f.endsWith('.js'));
+      // 小包可能并进了别的包、改了名字，照里头有没有这个文件找
+      const file = files.find(f => f.startsWith('assets/' + view + '-') && f.endsWith('.js') && holds(f, view)) ?? files.find(f => holds(f, view));
       if (file) visit(file);
       return [...initial];
     }
@@ -502,15 +507,26 @@ const swAssets: Plugin = {
     // 第九轮 U4（w5-B3 等 7 行）：选日子分包随安装一起存（PICK，原来在 REST 页面空闲后才存），只开过今日就断网，点「选日子」仍打得开；
     // 首次安装时 PICK 逐个独立存（sw.js），不拖住今日外壳，升级时与 CORE 整批校验。
     for (const file of withStyles(today)) if (!core.includes(file)) core.push(file);
+    // 选了事项才用的那一块，网址带着事项就并行预取
+    const rules = modulesFor('pickRulesReal').filter(file => !pick.includes(file));
+    const own = modulesFor('pickOwnReal').filter(file => !pick.includes(file) && !rules.includes(file));
     // 明确指定日期时并行预取。普通月历访客无需专项详情，离线安装仍包含详情。
     const detail = modulesFor('DayDetail').filter(file => !pick.includes(file));
     // 今日页首屏后面才加载的几块（今天对你、顺不顺、和 TA、这一周）也随安装存，刚装好就断网也不缺
-    const later = ['ForMe', 'ShunCard', 'TaLine', 'WeekGo'].flatMap(modulesFor);
-    const pickOnly = withStyles([...new Set([...pick, ...detail, ...later])]).filter(file => !core.includes(file));
+    // 画完才取的（shell.tsx late、todayLate）和求助认词、繁体字表也一样，2026-12-27
+    const lates = ['App', 'TodayView', 'PickView', 'AlmanacLeaf', 'DateBox', 'JiaCard', 'PickedDays'].flatMap(f => [...readFileSync(join(here, `src/ui/${f}.tsx`), 'utf8').matchAll(/late\(\(\) => import\('\.\/(\w+)'\)/g)].map(m => m[1]));
+    const later = [...new Set(['ForMe', 'ShunCard', 'TaLine', 'WeekGo', 'todayLate', 'JiaCard', 'fieldHelp', 'CrisisHelp', 'fanti', ...lates])].flatMap(name => {
+      const list = modulesFor(name);
+      if (!list.length) throw new Error(`vite.config.ts 离线清单：找不到 ${name} 那一包`);
+      return list;
+    });
+    const pickOnly = withStyles([...new Set([...pick, ...rules, ...own, ...detail, ...later])]).filter(file => !core.includes(file));
     const paths = (list: string[]) => JSON.stringify(list.map(f => f.replace(/^assets\//, '')));
     const entry = pageGo(html, (v) => withStyles(modulesFor(v)), paths).replace("'__PICK_MODULES__'", paths(withStyles(pick)))
       .replace("'__FIRST_CSS__'", JSON.stringify(Object.fromEntries(Object.entries({ today: [...today, ...modulesFor('ShunCard')] /* 晚上先问今天顺不顺 */, pick: [...pick, ...modulesFor('ShunCard')] /* 年底那行「过年安排」的间距在它带的 shun.css 里 */ }).map(([k, l]) => [k, withStyles(l).filter((f) => f.endsWith('.css')).map((f) => f.slice(7))]))))
       .replace("'__LEAF_MODULES__'", paths(modulesFor('AlmanacLeaf').filter(file => !pick.includes(file))))
+      .replace("'__RULE_MODULES__'", paths(rules))
+      .replace("'__OWN_MODULES__'", paths(own))
       .replace("'__DETAIL_MODULES__'", paths(detail))
       .replace("'__JIA_MODULES__'", paths(modulesFor('JiaCard').filter(file => !pick.includes(file) && !detail.includes(file))))
       .replace("'__NEXT_MODULES__'", paths(modulesFor('NextThing').filter(file => !pick.includes(file))))
@@ -519,7 +535,7 @@ const swAssets: Plugin = {
     // 分享落地页（server/sharePage.ts）让人看着答案，边下 App 带日期的那两页要的
     if (html.includes('window.__huangliBootUI')) {
       const main = files.filter((f) => html.includes(f)), all = (l: string[]) => withStyles([...new Set(l)]).map((f) => f.slice(7));
-      writeFileSync(join(dir, 'go.js'), `window.__go(${JSON.stringify({ today: all([...main, ...today]), pick: all([...main, ...pick, ...modulesFor('AlmanacLeaf'), ...detail]) })})`);
+      writeFileSync(join(dir, 'go.js'), `window.__go(${JSON.stringify({ today: all([...main, ...today]), pick: all([...main, ...pick, ...rules, ...modulesFor('AlmanacLeaf'), ...detail]) })})`);
     }
     const sw = join(dir, 'sw.js');
     const build = createHash('sha256').update(entry).update(JSON.stringify([core.slice().sort(), pickOnly.slice().sort(), files.sort()])).digest('hex').slice(0, 10);
@@ -531,9 +547,46 @@ const swAssets: Plugin = {
   },
 };
 
+/**
+ * 首屏的脚本按「哪几个入口要」并成几大块，不散成几十个小文件（慢网上每批都要排队，2026-12-27）。
+ * 外壳自己要的归入口；几个入口都要的各并一块；只一处要的跟着那一页。没列到的照 Rollup 自己分。
+ */
+const ROOTS: [string, string][] = [['m', '/index.html'], ['t', '/src/ui/todayPage.ts'], ['p', '/src/ui/pickPage.ts'], ['l', '/src/ui/leafPage.tsx'], ['r', '/src/ui/pickRulesReal.ts'], ['d', '/src/ui/DayDetail.tsx'], ['s', '/src/ui/LeadSay.tsx'], ['g', '/src/ui/dianji/DianjiView.tsx'], ['j', '/src/ui/dianji/ToolPage.tsx'], ['j', '/src/ui/dianji/tools/DreamTool.tsx']];
+/** 求助的认词和那张卡（一百多 KB）单独一块：和它凑在一起的小函数，别的小块要用时不必拖上它。 */
+const HELP = /\/(?:domain\/(?:qiuzhu|fieldHelp|ownName|helpText)\.ts|ui\/(?:CrisisHelp|Say)\.tsx)/;
+let where: Map<string, string> | undefined, others: Set<string>;
+function chunksOf(id: string, { getModuleInfo, getModuleIds }: { getModuleInfo: (id: string) => { importedIds: readonly string[]; dynamicImporters: readonly string[] } | null; getModuleIds: () => IterableIterator<string> }): string | undefined {
+  if (/\/node_modules\/(?:react|react-dom|scheduler)\//.test(id)) return 'react';
+  if (!where) {
+    where = new Map();
+    const ids = [...getModuleIds()];
+    const reach = (from: string[]) => { const seen = new Set<string>(), todo = [...from]; while (todo.length) { const x = todo.pop()!; if (!seen.has(x)) { seen.add(x); todo.push(...(getModuleInfo(x)?.importedIds ?? [])); } } return seen; };
+    others = reach(ids.filter((x) => getModuleInfo(x)?.dynamicImporters.length && !ROOTS.some(([, end]) => x.endsWith(end))));
+    for (const [k, end] of ROOTS) {
+      const root = ids.filter((x) => x.endsWith(end));
+      if (!root.length) throw new Error(`vite.config.ts chunksOf：找不到 ${end}`);
+      const seen = reach(root);
+      for (const x of seen) if (!where.get(x)?.includes(k)) where.set(x, (where.get(x) ?? '') + k);
+    }
+  }
+  const k = where.get(id);
+  if (!k || k.length < 2 && !'ms'.includes(k) && !(others.has(id) && 'tprd'.includes(k))) return undefined;
+  if (k === 'tl' && !others.has(id)) return 'AlmanacLeaf'; // 只有日签自己用的跟着日签走，别人要的那几样不把整张日签拖下来
+  if (k.startsWith('m')) return 'index';
+  const to = `first-${fold(k)}`;
+  if (to === 'first-dgj' && HELP.test(id)) return 'help';
+  return to === 'first-gj' && /\/domain\/(?:dianji|bookIds)\.ts/.test(id) ? 'first-gj-data' /* 日签上一个书名链接只要这几样，不拖典籍的页面和样式 */ : to;
+}
+/** 差不多总是一起要的并成一块，少排几次队。只往大里并（谁引谁的先后不会绕圈）：今日、选日子都要的，日签、详情一起算；典籍和推算一起算；选日子要的，选了事项的那块不另分。 */
+function fold(k: string): string {
+  if (/s/.test(k) && !/[tpr]/.test(k)) return 's'; // 今日那句话要的单独一块：头一屏就要说，不能拖着求助认词一起来
+  const has = (x: string) => k.includes(x), t = has('t'), p = has('p'), r = has('r') && !p, more = t && [...'pld'].some(has), gj = has('g') || has('j');
+  return [t && 't', p && 'p', !(r && t) && (more || has('l')) && 'l', r && 'r', !(r && t) && (more || p || r || has('d')) && 'd', gj && 'gj'].filter(Boolean).join('');
+}
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [lunarSlim, react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
+  plugins: [splitDecls(here), lunarSlim, react(), checkStyles, almanacApi(mode), jsonlText, dayHint(mode), bootStyles, swAssets, ...(process.env.HUANGLI_WALK_OUT ? [createRequire(import.meta.url)('./e2e/safari/walk.cjs').plugin(process.env.HUANGLI_WALK_OUT) as Plugin] : [])],
   server: { port: 5180 },
   preview: { port: 5181 },
   // react、react-dom 首屏就要用，不能按需加载；单独成块只为发新版时不必重下（第三轮 M-08）
@@ -546,11 +599,11 @@ export default defineConfig(({ mode }) => ({
       },
     },
     rollupOptions: { output: {
-    manualChunks: { react: ['react', 'react-dom', 'react-dom/client', 'scheduler'] },
+    manualChunks: chunksOf,
     // 合并小型共用标签和家庭提示，避免只打开月历也要额外请求一个依赖。时辰解释仍只随今日和详情加载。
     ...(mode === 'site' ? { experimentalMinChunkSize: 1000 /* 3000 时小包并得太狠，今日多下约 32 KB 用不到的 */ } : {}),
     // 并进小模块以后，Rollup 可能拿小模块的名字叫它（选日页变成 shangma-…），入口清单和重试都照文件名认页面，名字钉住
-    chunkFileNames: (c) => `assets/${['PickView', 'AlmanacLeaf', 'TodayView'].find((n) => c.moduleIds.some((id) => id.endsWith(`/ui/${n}.tsx`))) ?? '[name]'}-[hash].js`,
+    chunkFileNames: (c) => `assets/${['PickView', 'AlmanacLeaf', 'TodayView'].find((n) => c.moduleIds.some((id) => id.endsWith(`/ui/${n}.tsx`) || id.endsWith(`/ui/${n}.tsx?decl=${n}`))) ?? '[name]'}-[hash].js`,
   } } },
   test: {
     globals: true,

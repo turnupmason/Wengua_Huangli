@@ -6,7 +6,7 @@ import { EVT, asked, readRemind, saveRemind, setAsked, taOn, useRemind } from '.
 import { registerPlugin } from '@capacitor/core';
 import { YANKE_FEST, chosenZone, nowClock, ymd } from '../domain/almanacShared';
 import type { DigestDay } from '../domain/digest';
-import { follow } from '../domain/fanti';
+import { follow } from '../domain/lang';
 import { anyOn, MAX_NOTICES, notices, yaName, type RemindSet } from '../domain/remind';
 import { isYa } from '../domain/ya';
 import type { Talk } from '../domain/talk';

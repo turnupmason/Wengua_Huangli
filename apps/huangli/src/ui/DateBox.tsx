@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type InputHTMLAttributes } from 'react';
-import { Heard } from './Say';
+import { late } from './shell';
 import { tidy } from './tidy';
+const Heard = late(() => import('./Say').then((m) => m.Heard));
 
 /**
  * 设计复审（g2、g3、g4，2026-12-20）：原生日期、月份、时刻框按系统语言显示（英文系统是「mm/dd/yyyy」「December 2026」「--:-- --」），

@@ -1,32 +1,26 @@
-/** 往后一年里的农历生日、神诞落在公历哪天（D-0038 第四节；第十轮 p36-6、p20-3）。带历法库，只在提醒页与排提醒时按需加载。 */
-import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
-import './lunarCache';
+/** 往后一年里的农历生日、神诞落在公历哪天（D-0038 第四节；第十轮 p36-6、p20-3）。农历按表算（lunarLite.ts）。 */
+import { dayCn, lunarOf, lunarToSolar, MON_CN, monthDays } from './lunarLite';
 import type { LunarDay } from './remind';
 
-const iso = (s: { toYmd(): string }) => s.toYmd();
 /** 今天起农历 m 月 d 日的下一次；闰月生的按平月，那个月没有三十的取月底（同做七排期）。 */
 export function nextLunar(m: number, d: number, today: string): { date: string; lunar: string } {
-  const [y, mo, day] = today.split('-').map(Number);
-  const y0 = Solar.fromYmd(y, mo, day).getLunar().getYear();
-  for (const ly of [y0, y0 + 1]) {
-    const l = Lunar.fromYmd(ly, m, Math.min(d, LunarMonth.fromYm(ly, m).getDayCount()));
-    const date = iso(l.getSolar());
-    if (date >= today) return { date, lunar: `${l.getMonthInChinese()}月${l.getDayInChinese()}` };
+  const { y } = lunarOf(today);
+  for (const ly of [y, y + 1]) {
+    const date = lunarToSolar(ly, m, d);
+    if (date >= today) return { date, lunar: `${MON_CN[m - 1]}月${dayCn(Math.min(d, monthDays(ly, m)))}` };
   }
   throw new Error('农历日期错误');
 }
 /** 往后一年的初一、十五（L04-6：原来跟着每天一句只排到一个月后）；pick 给 isYa（ya.ts）是做牙的日子。 */
 export function moonDays(today: string, pick: (month: number, day: number) => boolean = (_month, day) => day === 1 || day === 15): LunarDay[] {
-  const [y, m, d] = today.split('-').map(Number);
-  return Array.from({ length: 366 }, (_, i) => Solar.fromYmd(y, m, d).next(i)).flatMap((s): LunarDay[] => {
-    const l = s.getLunar();
-    return pick(l.getMonth(), l.getDay()) ? [{ name: '', date: iso(s), lunar: `${l.getMonthInChinese()}月${l.getDayInChinese()}` }] : [];
+  return Array.from({ length: 366 }, (_, i) => new Date(Date.parse(today) + i * 864e5).toISOString().slice(0, 10)).flatMap((date): LunarDay[] => {
+    const l = lunarOf(date);
+    return pick(l.m, l.d) ? [{ name: '', date, lunar: `${l.m < 0 ? '闰' : ''}${MON_CN[Math.abs(l.m) - 1]}月${dayCn(l.d)}` }] : [];
   });
 }
 /** births：[称呼, 公历生日或「农历5-20」]。years：往后存几年（加到日历的一次存好几年，第十一轮 r37-7）。 */
 export const lunarBirthdays = (births: [string, string][], today: string, years = 1): LunarDay[] => births.filter(([, b]) => /^农历\d+-\d+$/.test(b) || (/^\d{4}-\d{2}-\d{2}$/.test(b) && b <= today)).flatMap(([name, b]) => {
-  const [y, m, d] = b.split('-').map(Number);
-  const l = b.startsWith('农') ? b.slice(2).split('-').map(Number) : ((x) => [Math.abs(x.getMonth()), x.getDay()])(Solar.fromYmd(y, m, d).getLunar());
+  const l = b.startsWith('农') ? b.slice(2).split('-').map(Number) : ((x) => [Math.abs(x.m), x.d])(lunarOf(b));
   const out: LunarDay[] = [];
   for (let from = today; out.length < years;) {
     const n = nextLunar(l[0], l[1], from);
@@ -42,7 +36,4 @@ export const SHEN: [string, [number, number, string?][]][] = [
   ['文昌帝君', [[2, 3]]], ['灶君', [[8, 3]]], ['药王', [[4, 28]]], ['释迦佛', [[4, 8]]], ['弥勒佛', [[1, 1]]], ['阿弥陀佛', [[11, 17]]], ['地藏王菩萨', [[7, 30]]], ['孔子', [[11, 4]]],
 ];
 export const shenDays = (names: string[], today: string): LunarDay[] => SHEN.filter(([n]) => names.includes(n)).flatMap(([name, ds]): LunarDay[] => [...ds.map(([m, d, what]) => ({ name, ...nextLunar(m, d, today), ...(what ? { what } : {}) })), ...(name === '财神' ? [{ name, ...nextLunar(1, 5, today), what: '迎财神' }] /* 各地最常见的习俗，不出《玉匣记》（shendan.ts jieCaishen；r33-4） */ : [])]);
-/** 农历月、日的叫法。放这里不放小六壬那份：神诞页要用，而 iPhone 首版不带小六壬。 */
-// 第八轮 P13／F39：简体农历月名和全站同一叫法「冬月」「腊月」（繁体由 fanti.ts 换回十一月、十二月）
-export const MON_CN = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-export const dayCn = (d: number) => (d <= 10 ? `初${'一二三四五六七八九十'[d - 1]}` : d < 20 ? `十${'一二三四五六七八九'[d - 11]}` : d === 20 ? '二十' : d < 30 ? `廿${'一二三四五六七八九'[d - 21]}` : '三十');
+export { MON_CN, dayCn } from './lunarLite';

@@ -6,7 +6,7 @@ import type { IcsDay } from '../domain/ics';
 import { shareBase } from '../domain/shareBase';
 import { putAsk, readAsk } from '../services/homeLine';
 import { farElder, homeWeeks, nextWd } from '../services/meet';
-import { readRemind } from '../services/remind';
+import { readRemind } from '../services/remindStore';
 import { hasNativeBridge, NO_SAVE } from '../services/platform';
 import { putTa, useTa, type Ta } from '../services/ta';
 import { CalendarButton } from './AddToCalendar';

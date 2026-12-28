@@ -35,6 +35,15 @@ export function afterFirstView(task: () => void) {
   return () => { live = false; };
 }
 
+const now = new Set<Promise<unknown>>();
+let line: Promise<unknown> = Promise.resolve();
+/** 这一块正等着看：排队的先让它。 */
+export function hurry(p: Promise<unknown>) { now.add(p); const end = () => { now.delete(p); }; p.then(end, end); }
+/** 画完再取的几块排队，一块取完再取下一块。原来一起要，二十多块在 3G 上占十几秒，这时点「选日子」得排在它们后头（2026-12-28）。 */
+export function inTurn(load: () => Promise<unknown>) {
+  line = line.then(async () => { await new Promise((r) => setTimeout(r, 60)); /* 刚点了别的页的，等它先开口 */ while (now.size) await Promise.allSettled([...now]); await load(); }).catch(() => {});
+}
+
 /** 只调度非当前页的后台预取。节省流量时不下载，慢网把带宽先留给正在看的页面和切页。 */
 export function backgroundDelay(normal: number): number | null {
   if (typeof navigator === 'undefined') return normal;
@@ -52,6 +61,13 @@ export function fastEntryTransfer() {
   const url = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src;
   if (!url || typeof performance.getEntriesByName !== 'function') return false;
   const entry = performance.getEntriesByName(url, 'resource')[0] as PerformanceResourceTiming | undefined;
-  return !!entry && entry.transferSize >= 65536 && entry.duration > 0 && entry.duration < 1000 &&
+  return !!entry && entry.transferSize >= 40960 && entry.duration > 0 && entry.duration < 640 /* 入口从 131 KB 瘦到不到 60 KB（2026-12-27），要的网速没变：每秒 64 KB */ &&
     performance.now() - entry.responseEnd < 5000;
 }
+
+/** 这台设备上存过东西没有（取回来的黄历、上回看的哪件事、字号、字形、哪一页打开不算）：存过的，画之前要先把后到的几块备齐。 */
+export const ownStuff = () => { try { return Object.keys(localStorage).some((k) => /^huangli\.(?!(?:days|ziliao|month|event|often|leafz|digest|hour|soon|talk|last)\.v|(?:zt|fs|start|ent\.last|shun\.from)$)|^wengua\.auth/.test(k)); } catch { return false; } };
+const lates = new Set<() => Promise<unknown>>();
+/** 存过东西的，画第一眼以前要备齐的一块；没存过的画完再取。 */
+export const whenOwn = (load: () => Promise<unknown>) => { lates.add(load); };
+export const readyOwn = () => Promise.all([...lates].map((f) => f().catch(() => {})));

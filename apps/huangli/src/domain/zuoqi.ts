@@ -3,7 +3,7 @@
  * 百日＝第 100 天。只排日期，不择日、不判吉凶。各地算法不同（有的从第二天算起，现代也有缩成二十四天的），页面另写明。
  * D-0022 第 39 点（I-20）：加周年、三周年，按农历过世那天（闰月按同号的平月；那个月没有这一天取月底）。
  */
-import { Lunar, LunarMonth, Solar } from 'lunar-javascript';
+import { lunarOf, lunarToSolar, monthDays } from './lunarLite';
 
 import { icsCalendar, type IcsDay } from './ics';
 import { NAMES, ZUOQI_LABELS } from './zuoqiLabels';
@@ -15,13 +15,10 @@ export interface ZuoqiDay { label: string; day: number; date: string; note?: str
 const MON = ['', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 /** 农历满 n 年的那一天（公历 YYYY-MM-DD）与说明。 */
 function lunarYears(death: string, n: number): { date: string; note: string } {
-  const [y, m, d] = death.split('-').map(Number);
-  const l = Solar.fromYmd(y, m, d).getLunar();
-  const mo = LunarMonth.fromYm(l.getYear() + n, Math.abs(l.getMonth()));
-  const short = l.getDay() > mo.getDayCount();
+  const l = lunarOf(death), y = l.y + n, m = Math.abs(l.m), len = monthDays(y, m), short = l.d > len;
   return {
-    date: Lunar.fromYmd(mo.getYear(), mo.getMonth(), Math.min(l.getDay(), mo.getDayCount())).getSolar().toYmd(),
-    note: `按农历过世那天算${short ? `；那年农历${MON[Math.abs(l.getMonth())]}月只有 ${mo.getDayCount()} 天，取月底` : ''}`,
+    date: lunarToSolar(y, m, l.d),
+    note: `按农历过世那天算${short ? `；那年农历${MON[m]}月只有 ${len} 天，取月底` : ''}`,
   };
 }
 
@@ -47,7 +44,7 @@ export function zuoqiAhead(days: ZuoqiDay[], death: string, today: string): Zuoq
 
 /** 「撞七」：七次做七里，落在农历初七、十七、廿七的那几次（民间说法，各地讲究不一；只点出来，不论好坏）。 */
 export const zhuangQi = (days: ZuoqiDay[]): ZuoqiDay[] =>
-  days.slice(0, 7).filter((x) => Solar.fromYmd(...(x.date.split('-').map(Number) as [number, number, number])).getLunar().getDay() % 10 === 7);
+  days.slice(0, 7).filter((x) => lunarOf(x.date).d % 10 === 7);
 
 /** 不带时区的全天日历。以现有排期为准，农历周年不能用公历按年重复。第十轮 p19-13：每个日子前一天晚上提醒（写法共用 ics.ts）。 */
 /** who：称呼（选填，第八轮二 pick#15），日历条目写「奶奶头七」；去掉 iCalendar 的分隔符。 */

@@ -6,7 +6,7 @@ import { CARD_NOTE, SANS, SERIF, W, drawBrand, drawQr, halves, hang, leadRows, n
 import { nextOf } from './shareDelivery';
 import { nowClock } from './almanacShared';
 import { MONTHS, SCENES, lunarNo, moonArt, type Scene } from './shareScenes';
-import { follow } from './fanti';
+import { follow } from './lang';
 import { BRAND_URL } from './share';
 import { SHUN_WORD, type ShunMonth } from './shun';
 

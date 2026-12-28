@@ -30,7 +30,7 @@ import { AlmanacLock, RankCard, urgentRank, hint, levelText, useRemote } from '.
 import { bareHours, hourKinds, usableSay, wedHit } from '../domain/proHours';
 import { fewTag, onlyHours, sameHours, compareWith, jumpWith, lateHead, rankMonth } from '../domain/rank';
 import { NOON_NOTE, noonNote, xphFallback, xphSay, afterLabel, bannedHours, bestHours, evFlawed, nightGood, hourBads, hourWhy, hourWindow, jieTag, usableWhenNone, usableWindow, windowText } from '../domain/hourSay';
-import { follow } from '../domain/fanti';
+import { follow } from '../domain/lang';
 import { shareSheetImage } from '../domain/shareImage';
 import { copySay } from '../domain/shareDelivery';
 import { sheetWords } from '../domain/sheetWords';

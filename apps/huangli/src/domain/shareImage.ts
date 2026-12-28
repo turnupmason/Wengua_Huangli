@@ -4,7 +4,7 @@
 import { CARD_NOTE, NOTE_MAX } from './shareLimit';
 export { NOTE_MAX } from './shareLimit';
 import { EVENT_LIST, YANKE_FEST, tierOf, tierWord, type AlmanacJudgedData, type AlmanacLeafData, type ZiliaoHour } from './almanacShared';
-import { follow } from './fanti';
+import { follow } from './lang';
 import { sayLite, whoSay } from './say';
 import { PLAIN_DAY } from './plain';
 import { HOURS_LINE, tierPlain, BRAND_URL, shareClock, dateLabel, dayShareLines, goShare, noMore, fixedOf, noHourSay, todayShare, type DayShareOpts, type TodayShare } from './share';

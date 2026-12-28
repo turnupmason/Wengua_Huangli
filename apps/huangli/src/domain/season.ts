@@ -1,10 +1,9 @@
 /**
  * 应景的日子（D-0040 第二节第 4 条）：小年到腊八，提前 3 天给一句「这天照老规矩做什么、几点好」。
  * 节俗与今日页节俗栏（server/today-extra.ts JIESU）同一说法，都是民间老习俗，不判吉凶；日子由习俗定，不叫人另挑（D-0039）。
- * 几点用每天一句的「平常办事好时辰」（DigestDay.h），这里不另算。带历法库，按需加载。
+ * 几点用每天一句的「平常办事好时辰」（DigestDay.h），这里不另算。
  */
-import { Solar } from 'lunar-javascript';
-import './lunarCache';
+import { lunarOf, termDay } from './lunarLite';
 import { leftSay } from './countdown';
 import { gap, lunarToSolar } from './familyDays';
 
@@ -41,11 +40,10 @@ export const inMourning = (s: Season): Season => (MOURN[s.key] ? { ...s, what: M
 const QUIET = new Set(['chuer', 'chusan', 'chuqi']);
 /** 从 today 起一年里的应景日子，近的在前。all：连初二、初三、初七也要（过年安排、我们家的一年）。zao：家里廿三还是廿四送灶（RemindSet.zao，由调用的地方读了传进来），给了只留那一天，叫「小年，送灶」；没给两天都在（N15-5）。 */
 export function seasons(today: string, all = false, zao?: '23' | '24'): Season[] {
-  const [y, m, d] = today.split('-').map(Number);
-  const ly = Solar.fromYmd(y, m, d).getLunar().getYear();
+  const y = Number(today.slice(0, 4)), ly = lunarOf(today).y;
   const on = (at: Row[2], k: number) => {
     if (typeof at !== 'string') return lunarToSolar(ly + k, at[0], at[1]);
-    return Solar.fromYmd(y + k, 6, 1).getLunar().getJieQiTable()[at === '冬至' ? 'DONG_ZHI' : at].toYmd() as string;
+    return termDay(y + k, at);
   };
   return ROWS.filter(([key]) => (all || !QUIET.has(key)) && !(zao && key === (zao === '24' ? 'xiaonian' : 'xiaonian2')))
     .map((x): Row => (zao && x[0].startsWith('xiaonian') ? ['xiaonian', '小年，送灶', x[2], ROWS.find(([k]) => k === 'xiaonian')![3].replace(zao === '23' ? /，广东叫「谢灶」|北方多在[^。]*。/g : /北方多在[^。]*。/, ''), x[4]] : x))

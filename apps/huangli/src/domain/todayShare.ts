@@ -1,7 +1,7 @@
 /** 今日页特有的时辰、提醒与分享。仅在打开今日或生成分享图时加载。 */
-import { nianOf } from './talk';
+import { nianOf } from './nian';
 import { showLabel, type AlmanacLeafData, type EventId, type ZiliaoHour } from './almanacShared';
-import { follow } from './fanti';
+import { follow } from './lang';
 import { type SmallOpt, isQuiet, isSang, bigMost, bigOkLabels, LEAF_EVENT, goodYi, laoJi, BIG_LABELS, leafSummary, yiTop, exampleOf, festLead, folkLead, festNoTravelDup, smallOff, PLAIN_DAY, jiLead, taishenPlain, jiShown } from './plain';
 import { sayLite } from './say';
 import { goodHours, jieAfterSpan, spanSay } from './goodHours';

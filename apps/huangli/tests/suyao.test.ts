@@ -3,6 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { Solar } from 'lunar-javascript';
 import { describe, expect, it } from 'vitest';
 import { NAMES, WANG, XIU27, dayFor, lunarOf, posOf, relation, sanjiu, specialOf, xiuJian, xiuOf } from '../src/domain/suyao';
 
@@ -89,4 +90,12 @@ describe('宿曜本命宿', () => {
     const d = lunarOf('2023-03-22');
     expect([d.leap, d.m, d.d, d.xiu]).toEqual([true, 2, 1, xiuOf(2, 1)]);
   });
+});
+
+it('照表算的农历、宿、星期，1901–2099 年逐日和历法库一致', () => {
+  for (let n = Date.parse('1901-01-01T00:00:00Z'); n < Date.parse('2100-01-01T00:00:00Z'); n += 864e5) {
+    const date = new Date(n).toISOString().slice(0, 10), [y, mo, d] = date.split('-').map(Number), s = Solar.fromYmd(y, mo, d), l = s.getLunar(), x = lunarOf(date);
+    const jie = l.getJieQi() as string;
+    if (JSON.stringify([x.leap ? -x.m : x.m, x.d, x.text, x.week, x.xiu28, x.jie]) !== JSON.stringify([l.getMonth(), l.getDay(), `${l.getMonthInChinese()}月${l.getDayInChinese()}`, s.getWeek(), l.getXiu(), /^(?:立.|.分|清明|.至)$/.test(jie) ? jie : ''])) expect([date, x]).toBe('和历法库一致');
+  }
 });

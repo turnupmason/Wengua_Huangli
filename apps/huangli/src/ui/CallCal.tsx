@@ -5,7 +5,7 @@ import { readAsk } from '../services/homeLine';
 import { mdOf, weekOf } from '../domain/familyDays';
 import { callAgain, callIcs } from '../services/homePlan';
 import { hasNativeBridge } from '../services/platform';
-import { readRemind } from '../services/remind';
+import { readRemind } from '../services/remindStore';
 import { CalendarButton } from './AddToCalendar';
 import { tidy } from './tidy';
 

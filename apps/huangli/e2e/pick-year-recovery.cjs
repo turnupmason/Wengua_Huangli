@@ -19,7 +19,7 @@ async function run(engine) {
       const body = r.request().postDataJSON();
       if (body?.kind !== 'year') return r.continue();
       years.push(body.month);
-      if (years.length !== 1) return r.continue();
+      if (years.length > 2) return r.continue(); // 网关一类的错，页面自己先补试一次：连断两次才出「重试」
       await wait;
       return r.fulfill({ status: 503, body: '' });
     });
@@ -39,8 +39,8 @@ async function run(engine) {
     // 12 个月内无候选仍会继续向后查。提示中的「那时」必须有可点的最早日期。
     await main.getByRole('button', { name: /最早要到20(27|28|29)年/ }).first().waitFor();
     assert.match(await advice.innerText(), /到那时前后再下葬/);
-    const [start, retryMonth, following] = years;
-    assert.equal(years.length, 3);
+    const [start, , retryMonth, following] = years;
+    assert.equal(years.length, 4);
     assert.equal(retryMonth, start);
     assert.equal(following, String(Number(start.slice(0, 4)) + 1) + start.slice(4));
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);

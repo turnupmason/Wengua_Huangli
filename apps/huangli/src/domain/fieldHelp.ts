@@ -4,7 +4,8 @@
  * 平常的人名、职业、科室、馆号、公司名不当求助；格子限字数，判的是他打的整句，不是剩下的半句（ui/Say.tsx）。
  * 两档（D-0047 第 267 条起）：词义说到有人要死、要伤人、正被伤害的给那一样，这句不存、不往外写；别的（着火、低烧、口气像）照存照写，底下留一行号码（tone 的 'ask'）。
  */
-import { doubt, helpKind, isSentence, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
+import { plugHelp } from './helpGate';
+import { aboutWork, apartFrom, doubt, helpInBook, helpKind, isDream, isSentence, isUnsure, joked, meant, noteKind, once, type HelpKind } from './qiuzhu';
 import { toJian } from './fanti';
 import { goodName } from './ownName';
 
@@ -87,3 +88,4 @@ export const asName = (name: string, base: string): boolean => {
 };
 /** 存下来的一句：平常的照格子的字数，求助的整句留着——截成半句，下回就认不出、又翻出来了。 */
 export const cutSaid = (text: string, max: number): string => text.slice(0, fieldHelp(text) ? 300 : max);
+plugHelp({ fieldHelp, asName, helpKind, helpInBook, isUnsure, isDream, aboutWork, apartFrom });

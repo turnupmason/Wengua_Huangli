@@ -24,7 +24,7 @@ import { explainChongSha, explainPengzu, explainWangxiang, explainZibai, gzYearO
 import { say } from '../domain/say';
 import { GLOSS, isSang, isQuiet, coldOnly, bigBad, tagSay, smallOwn, bigOkLabels, goodYi, upOff, BIG_IDS, wgFreeLine, LEAF_EVENT, jiLead, PLAIN_DAY, smallMissing, yiNone, festLead, festNoTravelDup, folkLead, OLD_NAME, downWhy, exampleOf, laoJi, leafSummary, leafTags, meLead, plainXz, starPlain, xzOwners, yiOrder, YEAR_TAIL_RE, jiGoSay, jiHush, jiShown, smallOff } from '../domain/plain';
 import { noHourDay, overseas, ruleOf, ymd } from '../domain/almanacShared';
-import { dayReason, noInlaw, softMonth } from '../domain/decisive';
+import { noInlaw, softMonth } from '../domain/decisive';
 import { lichunDay } from '../domain/lichun';
 import { bigLine, leadLine } from '../domain/todayLead';
 import type { Talk } from '../domain/talk';
@@ -36,7 +36,9 @@ import { festQuiet } from '../domain/digest';
 import { dueOn, folkLow, isMemo, homeSay, homeTip, homeYi, noJob, notMyZao, shopDay, type Home } from '../domain/homeSay';
 import { laoSay, whyDay } from '../domain/whyDay';
 import { whyAsk } from '../domain/whyAsk';
-import { noHourSay, lazyRetry, oftenItems, useNarrow, ldayOf, jieDayTail, useJiaojie, useRemote, useLeaf, SMALL_IDS, TIER_LABELS, jumpToLeaf, WEEK, weekday, eventLabel, levelText, jieDay, ZANG_LEAF, goodSay, verdictOf, jielingOf, animalOf, isOffline, useNetOnce, LIVING_LABELS, KID_LABELS, XI_SHI, mineDiff, SHOP_LABELS, mineWhys, mineWhysFor, yearSay, FARM, CHONG_LIGHT, chongSay, chongSayEv, minorOf, coupleWay, oneSay, leadOfJia, jjShort, localJie, partnerSay, noChongWho, noKao } from './common';
+import { noHourSay, late, lazyRetry, oftenItems, useNarrow, ldayOf, jieDayTail, useJiaojie, useRemote, useLeaf, SMALL_IDS, TIER_LABELS, jumpToLeaf, WEEK, weekday, eventLabel, levelText, jieDay, ZANG_LEAF, goodSay, verdictOf, jielingOf, animalOf, isOffline, useNetOnce, LIVING_LABELS, KID_LABELS, XI_SHI, mineDiff, SHOP_LABELS, mineWhys, mineWhysFor, yearSay, FARM, CHONG_LIGHT, chongSay, chongSayEv, minorOf, coupleWay, oneSay, leadOfJia, jjShort, localJie, partnerSay, noChongWho, noKao } from './common';
+// 填过「我家」的才有：画完再取
+const MineLine = late(() => import('./mineChunk').then((m) => m.MineBody));
 
 /** 第一句出来多半是两行：等的时候也占两行，出来了下面不往下跳。 */
 const WAIT2 = <><br />&nbsp;</>;
@@ -344,7 +346,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
   // 「理发改天」后面那天和首句一起问，不等首句挑好了再多跑一趟
   const hairSoon = !!brief && !!f && day === '今天' && bigLine(f, yiList, tiers, '', { night: [], home }).includes('理发改天');
   useEffect(() => { if (hairSoon) void import('../services/goodDays').then((m) => m.hairNext(date)).catch(() => {}); }, [hairSoon, date]);
-  const hairR = useRemote(hairIt ? `hairwhy:${date}:${JSON.stringify(hairIt)}` : null, () => fetchWhy(date, hairIt!).then((j) => (j ? sayPage(dayReason(j, { single: jia.single, owners: xzOwners(hairIt!.zhu, jia.single) })) : '')));
+  const hairR = useRemote(hairIt ? `hairwhy:${date}:${JSON.stringify(hairIt)}` : null, () => fetchWhy(date, hairIt!).then(async (j) => (j ? sayPage((await import('./todayLate')).dayReason(j, { single: jia.single, owners: xzOwners(hairIt!.zhu, jia.single) })) : '')));
   const jiSmall = jiSmall0, hairNight = noHair && !jiSmall0.includes('理发剃头') && !f.ji.includes('理发剃头');
   const expect = !!f && expecting(jia, f.date);
   // 今天胎神正在那儿的、刚剪过头发或刚做完手术的理发洗头，宜里不举（L05-A、r10-A）
@@ -730,7 +732,7 @@ export function AlmanacLeaf({ onTalk, needCouple, date, eventLookup, judged, eve
 
 /** 点名「对我家不太合适」时不提的：在世的人的后事；已婚的家里不提订婚、婚嫁（第十轮复测 v5-N9：六十多岁的老两口，顶上写着订婚不合适）。 */
 const offTopicOf = (jia: Jia, x: string) => LIVING_LABELS.has(x) || (!jia.single && !jia.engaged && !!zhuFor(jia)?.gz && !!zhuFor(jia)?.nv && (x === '订婚定亲' || x === '婚嫁'));
-function MineLine({ tail = [], f, mine, who, detail, hit, day, skip, noChong, whys: whys0 = [], whyOf, fest, poor, fine, flat, lead, dropped = [], house, shop = false }: { /** 牌底那句，接在「已按……挑过」后面，合成一段 */ tail?: ReactNode[]; flat: (label: string) => boolean; whyOf?: false | ((labels: string[]) => string[]); shop?: boolean; dropped?: string[]; lead?: string; poor?: (label: string) => boolean; fine?: (label: string) => boolean; f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean; gz?: string }[]; day: string; skip?: string; noChong?: boolean; whys?: string[]; fest?: boolean; house: string }) {
+export function MineBody({ tail = [], f, mine, who, detail, hit, day, skip, noChong, whys: whys0 = [], whyOf, fest, poor, fine, flat, lead, dropped = [], house, shop = false }: { /** 牌底那句，接在「已按……挑过」后面，合成一段 */ tail?: ReactNode[]; flat: (label: string) => boolean; whyOf?: false | ((labels: string[]) => string[]); shop?: boolean; dropped?: string[]; lead?: string; poor?: (label: string) => boolean; fine?: (label: string) => boolean; f: AlmanacLeafData; mine: AlmanacLeafData; who: string; detail: string; hit: { name: string; zheng: boolean; gz?: string }[]; day: string; skip?: string; noChong?: boolean; whys?: string[]; fest?: boolean; house: string }) {
   const [jia] = useJia();
   const many = familyGz(jia, ymd(new Date())).length > 1;
   const d0 = mineDiff(f, mine);

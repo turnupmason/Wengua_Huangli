@@ -18,6 +18,7 @@ import type { RemindSet } from '../domain/remind';
 import { jiaDue, kidMarks, useJia } from '../services/jia';
 import { nowClock } from '../domain/almanacShared';
 import { hasNativeBridge, NO_NOTIFY } from '../services/platform';
+import { ownStuff } from '../services/startup';
 import { SettingsLink } from './NoNotify';
 import { examDays, lastEvent, resultDays } from '../services/picked';
 
@@ -181,7 +182,7 @@ const NextOn = lazyRetry(() => import('./NextThing').then((m) => m.NextOn), '下
 export function AskBack({ today }: { today: string }) {
   const [x, setX] = useState<{ back: ReturnType<typeof askToReview>; name: string; mark: (a: Ask, hit: boolean | null) => unknown; later: (a: Ask) => unknown } | null>(null);
   const [done, setDone] = useState<'' | '记下了。' | '好，不再问。' | '好，过几天再问你。'>('');
-  useEffect(() => { let on = true; import('../domain/asks').then(async (m) => { const back = m.askToReview(today, undefined, examDays(), resultDays()); if (back) m.seenAsk(back.ask, today); const name = back ? await import('../domain/xiaoliuren').then((k) => m.askNameOf(back.ask.q, k.askKindOf(back.ask.q)), () => m.ASK_NAME) : ''; if (on) setX({ back, name, mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
+  useEffect(() => { if (!ownStuff()) return; /* 没占过的不用下那一百多 KB */ let on = true; import('../domain/asks').then(async (m) => { const back = m.askToReview(today, undefined, examDays(), resultDays()); if (back) m.seenAsk(back.ask, today); const name = back ? await import('../domain/xiaoliuren').then((k) => m.askNameOf(back.ask.q, k.askKindOf(back.ask.q)), () => m.ASK_NAME) : ''; if (on) setX({ back, name, mark: m.markAsk, later: (a) => m.askLater(a, new Date(Date.parse(today) + m.LATER_DAYS * DAY).toISOString().slice(0, 10)) }); }).catch(() => { /* 断网：下次再问 */ }); return () => { on = false; }; }, [today]);
   useAsk('back', !!x?.back && !done);
   if (!x?.back) return null;
   const { ask, when } = x.back;

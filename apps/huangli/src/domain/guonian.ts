@@ -1,10 +1,9 @@
 /**
  * 过年安排（D-0042 第六节第 2 条）：腊八到元宵，每天是公历几号、照老习俗做什么。不判吉凶，日子由习俗定。
  * 说法都取 season.ts，和提醒、我们家的一年同一份；初三、初七、初九与今日页节俗栏（server/today-extra.ts JIESU）同一说法，测试核对。
- * 带历法库，按需加载。
+ * 农历按表算（lunarLite.ts）。
  */
-import { Solar } from 'lunar-javascript';
-import './lunarCache';
+import { lunarOf } from './lunarLite';
 import { gap, lunarToSolar, mdOf, plus, weekOf } from './familyDays';
 import { seasonHour, seasons, type Season } from './season';
 
@@ -15,9 +14,8 @@ const memo = new Map<string, Guonian>(); // 今日页每翻一天要问好几遍
 export function guonian(today: string, zao?: '23' | '24'): Guonian {
   const key = `${today}${zao ?? ''}`, hit = memo.get(key);
   if (hit) return hit;
-  const [y, m, d] = today.split('-').map(Number);
-  const l = Solar.fromYmd(y, m, d).getLunar();
-  const ly = l.getYear() + (l.getMonth() === 1 && l.getDay() <= 15 ? 0 : 1);
+  const l = lunarOf(today);
+  const ly = l.y + (l.m === 1 && l.d <= 15 ? 0 : 1);
   const spring = lunarToSolar(ly, 1, 1);
   const from = lunarToSolar(ly - 1, 12, 1);
   const end = lunarToSolar(ly, 1, 15);

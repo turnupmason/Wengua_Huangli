@@ -3,7 +3,7 @@
  * A4 比例，从右往左一栏一栏竖排；字号取放得下的最大一档。只画已有的文字，不另加判断。
  * 第六轮 G-15：换栏避头尾（句号、右括号不落栏首，左括号不留栏尾，连着的汉字数字不拆开）；每一项之间画分栏线，有盖章框。
  */
-import { follow } from './fanti';
+import { follow } from './lang';
 import { sharePng } from './shareImage';
 
 export interface RedBlock {

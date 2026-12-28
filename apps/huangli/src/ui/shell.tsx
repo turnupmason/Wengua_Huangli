@@ -3,7 +3,7 @@
  * 别在这里引 lunar-javascript、择日的大段说明（domain/plain、rank）和带它们的模块（2026-12-25：原来都在 common.tsx，头一回打开要多下两百多 KB，慢网十几秒才出字）。
  * tests/round40-8-slim.test.ts 看着。别处照旧从 ./common 取。
  */
-import { chunkLoading } from '../services/startup';
+import { afterFirstView, chunkLoading, hurry, inTurn, ownStuff, whenOwn } from '../services/startup';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { chosenZone, cityName, cityZones, overseas } from '../domain/almanacShared';
 import { chargeHead, chargeNote, joinLabel, localRegion, priceRows, priceText, trialSay, trialTail } from '../domain/products';
@@ -193,15 +193,38 @@ export function ChunkFailed({ retry, auto }: { retry: () => void; auto?: boolean
 const reload = () => location.reload();
 /** preload：先在空闲时取好；取好以后直接画，不再经过 Suspense（第六轮 J-06：React 收起 Suspense 占位至少要 300ms，点进去仍先停在「正在打开…」）。 */
 /** wait：这一块到之前先占着的位置，和它本身一样高（不给就写「正在打开…」），免得到了以后把下面顶开。 */
+/**
+ * 第一眼用不到的一块：没存过东西的人这时本来就没有它，画完再取，到了才出来；存过东西的在开页前取好（App.tsx prepareFirstPage），一次画全。
+ * 取不到时：有自己东西的才说一声、给重试，别的人不提。
+ */
+export function late<P extends object>(load: () => Promise<ComponentType<P>>, wait: ReactNode = null /* 谁都有的那几块先占着高，到了不推别的 */) {
+  const R = lazyRetry(load);
+  function Late(props: P) {
+    const [go, setGo] = useState(ownStuff), [soft] = useState(!go);
+    useEffect(() => (go ? undefined : afterFirstView(() => setGo(true))), [go]);
+    const { Component: C, error } = R.useChunk(go, soft);
+    return C ? <C {...props} /> : (wait || ownStuff()) && error || wait;
+  }
+  whenOwn(R.preload);
+  return Late;
+}
 export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>>, name?: string, wait?: ReactNode) {
   // 预取、实际挂载和多个实例共享同一次请求。失败不缓存，重试只重取这个模块。
   let ready: ComponentType<P> | null = null;
   let pending: Promise<void> | undefined;
-  const request = () => {
-    if (!pending) chunkLoading(pending = load().then((c) => { ready = c; }).finally(() => { pending = undefined; }));
+  let begin = () => {};
+  /** soft：第一眼用不到的，排队取；排着队时有人正要用，马上取。 */
+  const request = (soft = false) => {
+    if (!pending) {
+      let going = false;
+      const p = new Promise<void>((ok, no) => { begin = () => { if (!going) { going = true; load().then((c) => { ready = c; ok(); }).catch(no); } }; });
+      chunkLoading(pending = p.finally(() => { pending = undefined; }));
+      if (soft) inTurn(() => { begin(); return p; });
+    }
+    if (!soft) { begin(); hurry(pending); }
     return pending;
   };
-  function useChunk(active = true) {
+  function useChunk(active = true, soft = false) {
     const [attempt, again] = useReducer((n: number) => n + 1, 0);
     const [failed, setFailed] = useState<{ attempt: number; offline: boolean } | null>(null);
     const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -212,7 +235,7 @@ export function lazyRetry<P extends object>(load: () => Promise<ComponentType<P>
       let live = true;
       if (ready) refresh();
       // 点「加到日历」「用邮箱寄出」这一下，iPhone 会把正在取的一起掐断：不到一秒自己再取一回，还不行才说
-      else void request().catch((e) => {
+      else void request(soft && !attempt).catch((e) => {
         if (!live || !navigator.onLine) throw e;
         return new Promise((r) => setTimeout(r, 600)).then(() => { if (live) return request(); });
       }).then(() => { if (live) refresh(); }, () => {

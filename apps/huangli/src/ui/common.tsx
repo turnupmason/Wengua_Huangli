@@ -13,9 +13,10 @@ import { fullMoonDays } from '../domain/fullMoonDays';
 import { Suspense, createContext, useContext, useEffect,  useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { cityName, overseas, chosenZone, eventWhere, pageEvent, setEventWhere, workOffset, EVENT_GROUPS, EVENT_LIST, HIDDEN_EVENTS, showLabel, tierOf, type AlmanacJudgedData, type AlmanacLeafData, type EventId } from '../domain/almanacShared';
 import { OWN, STEP_NAME } from '../domain/after';
-import { keepShown, keptShown } from '../domain/held';
-import { aboutWork, apartFrom, helpInBook, helpKind, isDream, isUnsure } from '../domain/qiuzhu';
-import { CrisisHelp, HelpLine } from './CrisisHelp';
+import { keepShown, keptShown } from '../domain/shownQ';
+import { aboutWork, apartFrom, helpInBook, helpKind, isDream, isUnsure, loadHelp, useHelp } from '../domain/helpGate';
+import { loadAsk } from '../domain/askLate';
+import { HelpCard, HelpLine, preloadCard } from './HelpLine';
 import { endR, NwFit, sayPage, squeeze, tidy, tidyUser, withGo } from './tidy';
 import { backIntoView, scrollBehavior } from './motion';
 import { fetchLeaf,   peekTerms, peekLeaf,  setWhereCn, whereCn } from '../services/api';
@@ -25,8 +26,8 @@ import { minorWay, spouseWay } from '../domain/calendarShare';
 import { cutEarly, goneToday, onlyNow } from '../domain/decisive';
 import { YANKE_FEST, folkFixedOf, tierWord } from '../domain/almanacShared';
 import { RANK_RULE, bestCaution, bestWhy, jumpName, onlyBest, onlyHours, worstWhy, type rankMonth } from '../domain/rank';
-import { AlmanacLock, LockLine, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline } from './shell';
-export { AlmanacLock, LockLine, ChunkFailed, Opening, lazyRetry, retryAll, useNetOnce, useRemote, isOffline };
+import { AlmanacLock, LockLine, ChunkFailed, Opening, late, lazyRetry, retryAll, useNetOnce, useRemote, isOffline } from './shell';
+export { AlmanacLock, LockLine, ChunkFailed, Opening, late, lazyRetry, retryAll, useNetOnce, useRemote, isOffline };
 export { ZoneSelect } from './shell';
 import { EVENT_PLAIN } from '../domain/eventPlain';
 import { BIG_IDS, yiOrder } from '../domain/plain';
@@ -222,7 +223,8 @@ const onWidth = (update: () => void) => {
 };
 const isNarrow = () => !!narrow?.matches;
 export const useNarrow = () => useSyncExternalStore(onWidth, isNarrow, () => false);
-const loadSearch = () => import('../domain/eventSearch');
+/** 词典和求助的认词一起取：两样都到了才算看得懂他写的。 */
+const loadSearch = () => Promise.all([import('../domain/eventSearch'), loadHelp(), loadAsk(), preloadCard()]).then(([m]) => m);
 const GuiNote = lazyRetry(() => import('./GuiNote').then((m) => m.default), '回家的忌日');
 const TaishenDays = lazyRetry(() => import('./TaishenDays').then((m) => m.default), '胎神表');
 const MeetHours = lazyRetry(() => import('./MeetHours').then((m) => m.default), '见面的时辰');
@@ -259,6 +261,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const [failed, setFailed] = useState(false);
   const [attempt, retrySearch] = useReducer((n: number) => n + 1, 0);
   const searching = !collapsed && !!search && !!q.trim();
+  const known = useHelp(), wordy = q.trim().length > 3 || !known; // 求助的认词还没到：两三个字的也先摆号码
   useEffect(() => {
     if (!searching || dictionary) return;
     let live = true;
@@ -310,7 +313,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
   const [queued, setQueued] = useState('');
   useEffect(() => { if (!queued || (queued === q && !found)) return; setQueued(''); if (queued === q) { if (asking) setStill(q); else enter(found!); } }, [queued, q, !found]); // eslint-disable-line react-hooks/exhaustive-deps
   if (collapsed) return null;
-  const ask1 = crisis || lost || (searching && !dictionary && !failed && q.trim().length > 3) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
+  const ask1 = crisis || lost || (searching && !dictionary && !failed && wordy) /* 还在看的也先收着：求助的话认出来以前，不和当天宜忌同屏（盲测七乙） */; // 正在问、在给电话：底下原来那件事的吉凶、月历先收着（pick.css data-asking，mang5b）
   // 别的去处，一行一个；没有那一条的，最近的那件排在它们前头，末一行是全部事项
   const links = [found?.link, ...(found?.more ?? [])].filter((l, i, a) => l && a.findIndex((v) => v?.href === l.href) === i); // 同一个去处只留一行，换个词也不留下上一回的（N21f-6）
   const goes = (links.length > 0 || none) && <div className="go-rows">
@@ -335,7 +338,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
         </p>
       )}
       {searching && !crisis && !dictionary && failed && <p className="alm-why-note" role="alert">搜索暂时不可用，联网后会自动重试。也可以从下面的分组选择。 <button type="button" className="dj-inline" onClick={() => { searchBox.current?.focus(); retrySearch(); }}>重试搜索</button></p>}
-      {crisis ? <CrisisHelp kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={sos} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} onSay={(x) => { setQ(x); keepShown(''); searchBox.current?.focus({ preventScroll: true }); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{still === q && q.trim().length > 3 && <HelpLine />}</> : searching && !dictionary && q.trim().length > 3 ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
+      {crisis ? <HelpCard kind={kind!} lead={kind === 'ill' ? '这种事不用看日子。' : ''} onGo={aboutWork(q) && (() => setThings(q))} /> : lost && (heavy || still === q) ? <Missed key={q} q={q} sos={sos} near={found?.hits.map((h) => h.id as EventId) ?? []} onPick={(id) => { setQ(''); keepShown(''); onPick(id); land(() => document.querySelector('.alm-picked')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })); }} onSay={(x) => { setQ(x); keepShown(''); searchBox.current?.focus({ preventScroll: true }); }} /> : lost ? <p className="alm-why-note" role="status">正在看…</p> : searching && !dictionary && !failed ? <><p className="alm-why-note" role="status">正在看…</p>{(still === q || (!known && q.trim().length > 2)) /* 认词还没到，三个字起不等手停，号码先摆上 */ && wordy && <HelpLine loud={!known} />}</> : searching && !dictionary && wordy ? <HelpLine loud /> /* 没连上网，认不出是哪件：号码先摆着 */ : found ? (
         <div className="alm-found" role={radio ? 'radiogroup' : undefined} aria-label={`搜「${q.trim()}」找到的事`}>
           {(plot || (plain && sos)) && <HelpLine loud />}
           {/* fix16 E-02、E-03k：下面另列的链接也算进去；给了相近几件的不说「没有找到」 */}

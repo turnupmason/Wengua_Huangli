@@ -10,7 +10,7 @@ import { stays } from '../../../services/stays';
 import { SHAN_RING, menXiang } from '../../../domain/almanacShared';
 import { JIAZI, ZHI } from '../../../domain/ganzhi';
 import { lichunYear } from '../../../domain/lichun';
-import { follow } from '../../../domain/fanti';
+import { follow } from '../../../domain/lang';
 import { gzFor, leadBirth, useJia, usePlace } from '../../../services/jia';
 import { AlmanacLocked, fetchDonggong } from '../../../services/api';
 import type { DgMonth, DgPart, DgYear, DonggongAnswer } from '../../../../server/donggong';
