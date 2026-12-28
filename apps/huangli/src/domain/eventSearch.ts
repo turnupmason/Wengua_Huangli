@@ -725,7 +725,7 @@ const chore = (said: string): boolean => {
 /** 最后一道：没有真凭据的不进，也不列成「可能是」；一件都不剩的照平常事答（第十二次盲测：13 句进错，都是「像」出来的）。 */
 function proved(r: EventSearch, said: string, now: Date): EventSearch {
   const q = plainTalk(said).toLowerCase(), raw = toJian(said).toLowerCase();
-  if (r.meet || (r.none && !VAGUE.test(r.none)) || events().has(raw) || events().has(q) || (raw.length < 4 && [...events()].some((w) => w.startsWith(raw))) || !!r.more?.some((x) => x.label.includes(raw)) /* 推算里那一样的名字 */) return r; // 打到一半的（「搬」「装修厨」）照旧提示
+  if (r.meet || (r.none && (!VAGUE.test(r.none) || r.none.includes('只能用中文'))) || events().has(raw) || events().has(q) || (raw.length < 4 && [...events()].some((w) => w.startsWith(raw))) || !!r.more?.some((x) => x.label.includes(raw)) /* 推算里那一样的名字 */) return r; // 打到一半的（「搬」「装修厨」）照旧提示
   const own = r.hits.filter((h) => solid(h.id, q) || solid(h.id, raw));
   if (r.none || own[0]?.id !== r.hits[0]?.id) { // 没对上的、头一件就没凭据的：打分表说像、又真有凭据的才进，别的一律照平常事答
     const g = guess(said, dayIso(now)), id = g?.id as EventId, sure = !!g && g.lead > 8, plot = !!ownPlot(q);
