@@ -191,9 +191,11 @@ export function spanIn(q: string, today: string): Span | null {
   const out = (from: string, to: string, say: string): Span | null => (!from || !to || to < today || to < from ? null : { from: from < today ? today : from, to, say: say.startsWith(pre) ? say : pre + say });
   /** 公历这一段，没说哪年的取往后头一回 */
   const at = (m1: number, d1: number, m2: number, d2: number, say: string) => {
-    if (m1 < 1 || m1 > 12 || d1 > 31) return null;
+    if (!(m1 >= 1 && m1 <= 12 && d1 >= 1 && d1 <= 31 && m2 >= 1 && m2 <= 12 && d2 >= 0)) return null; // 「三五号」这种换不成数的，当没说
+    if (m1 === m2 && d1 === d2 && d1 > lastDay(y ?? (m1 === 2 ? y0 + 1 : y0), m1)) return null; // 「4月31号」「2027 年 2月29号」没有这一天，不悄悄换成月底
     const mk = (yy: number): [string, string] => { const y2 = m2 < m1 ? yy + 1 : yy; return [`${yy}-${p2(m1)}-${p2(Math.min(d1, lastDay(yy, m1)))}`, `${y2}-${p2(m2)}-${p2(d2 ? Math.min(d2, lastDay(y2, m2)) : lastDay(y2, m2))}`]; };
-    const [a, b] = y !== undefined ? mk(y) : mk(y0)[1] >= today ? mk(y0) : mk(y0 + 1);
+    const [a0, b0] = mk(y0), gone = b0 < today || (m2 > m1 && a0 < addDays(today, -25) && b0 < addDays(today, 10)); // 年底说「9月到12月」，说的是明年
+    const [a, b] = y !== undefined ? mk(y) : gone ? mk(y0 + 1) : [a0, b0];
     return out(a, b, say);
   };
   /** 一个日子（或节）带的「前后、之前、以后」 */
@@ -209,6 +211,8 @@ export function spanIn(q: string, today: string): Span | null {
   // 春节前一周、中秋前一天、国庆后三天
   if ((m = new RegExp(`(.{2,8}?)(?:之|以)?(前|后)的?(${NUM})个?(天|周|星期|礼拜)`).exec(q)) && !/^\\d+[个]?$|最$/.test(m[1])) {
     const s = spanIn(m[1], today), at = s && m[1].endsWith(s.say) ? s.say : m.index ? '' : m[1] /* 「从广州回湖南 除夕前两天」只取除夕 */, w = `${at}${m[0].slice(m[1].length)}`, k = n(m[3]) * (m[4] === '天' ? 1 : 7);
+    const was = m[2] === '后' && at ? spanIn(m[1], addDays(today, -k)) : null, still = was && out(addDays(was.to, 1), addDays(was.to, k), w); // 今天就在「圣诞后一周」里
+    if (still) return still;
     if (s && at) return m[2] === '前' ? out(addDays(s.from, -k), addDays(s.from, -1), w) : out(addDays(s.to, 1), addDays(s.to, k), w);
   }
   // 过完年、过了中秋：从那以后找
@@ -219,7 +223,7 @@ export function spanIn(q: string, today: string): Span | null {
   m = new RegExp(`(?:农历|阴历|旧历)的?闰?(正|冬|腊|元|${NUM})月(初[一二三四五六七八九十]|廿[一二三四五六七八九]?|三十|[一二]?十[一二三四五六七八九]?|\\d{1,2})?[日号]?${TAIL}`).exec(q) ?? /([二三五六七九])月(?=\1)([二三五六七九])(?![日号月十])()/.exec(q) /* 三月三、六月六说的是农历 */
     ?? new RegExp(`(正|冬|腊)月(初[一二三四五六七八九十]|廿[一二三四五六七八九]?|三十|[一二]?十[一二三四五六七八九]?|\\d{1,2})[日号]?${TAIL}`).exec(q)
     ?? new RegExp(`([一二三四五六七八九十]{1,2})月(初[一二三四五六七八九十]|廿[一二三四五六七八九]?)${TAIL}`).exec(q)
-    ?? (/(?:大|过)?年(?:廿|二十)[三四五六七八九]/.test(q) ? /(腊?)(?:大|过)?年((?:廿|二十)[三四五六七八九])()/.exec(q.replace(/(大|过)?年(?=廿|二十)/, '腊年')) : null) ?? new RegExp(`(八)月(十五)(?![日号])${TAIL}`).exec(q) ?? new RegExp(`()(?:大?年|正月|过年)(初[一二三四五六七八九十]|十[一二三四五六])${TAIL}`).exec(q)
+    ?? (/(?:大|过)?年(?:廿|二十)[三四五六七八九]/.test(q) ? /(腊?)(?:大|过)?年((?:廿|二十)[三四五六七八九])()/.exec(q.replace(/(大|过)?年(?=廿|二十)/, '腊年')) : null) ?? new RegExp(`(八)月(十五)(?![日号])${TAIL}`).exec(q) ?? new RegExp(`()(?:大?年|正月|过年)(初[一二三四五六七八九十]|十[一二三四五六](?!月))${TAIL}`).exec(q)
     ?? (/月初|年初/.test(q) ? null : new RegExp(`()(?:^|[^月年])(初[一二三四五六七八九十])(?!中|次|恋|步|始)${TAIL}`).exec(q));
   if (m) {
     const near = !m[1] && !/年|正/.test(m[0]) && addDays(today, 75) < nextLunarDay(noon(today), 1, 1) ? undefined : 1; // 只说「初八」：年前这两个月说的是正月，别的时候是下一个初八
@@ -239,7 +243,7 @@ export function spanIn(q: string, today: string): Span | null {
   if ((m = new RegExp(`(20\\d\\d)[./-](\\d{1,2})[./-](\\d{1,2})[日号]?${TAIL}`).exec(q))) { const d = `${m[1]}-${p2(n(m[2]))}-${p2(n(m[3]))}`; return Number.isNaN(Date.parse(d)) ? null : round(d, 1, m[4], m[0]); }
   // 下个月三号、本月30号；10号到15号、1号和3号
   if ((m = new RegExp(`(这个?|本|下下个?|下个?)月(\\d{1,2}|[二三]?十?[一二三四五六七八九]|[二三]?十)[日号]?(?:(?:到|至|-|~)(\\d{1,2}|[二三]?十?[一二三四五六七八九]|[二三]?十))?[日号]${TAIL}`).exec(q))) { const k = /下下/.test(m[1]) ? 2 : /下/.test(m[1]) ? 1 : 0, mo = Number(today.slice(5, 7)) - 1 + k, a = `${y0 + Math.floor(mo / 12)}-${p2((mo % 12) + 1)}-01`, last = lastDay(Number(a.slice(0, 4)), (mo % 12) + 1); if (m[3] && n(m[3]) > n(m[2]) && n(m[2]) <= last) return out(addDays(a, n(m[2]) - 1), addDays(a, Math.min(n(m[3]), last) - 1), m[0]); /* 「下个月8号-12号」 */ return n(m[2]) > lastDay(Number(a.slice(0, 4)), (mo % 12) + 1) ? null : round(addDays(a, n(m[2]) - 1), 1, m[4], m[0]); }
-  if ((m = new RegExp(`(?:^|[^\\d月./-])(${NUM})[日号](?:到|至|-|~)(${NUM})[日号]`).exec(q)) && n(m[2]) > n(m[1])) { const mo = Number(today.slice(5, 7)) + (n(m[2]) < Number(today.slice(8)) ? 1 : 0), a = `${mo > 12 ? y0 + 1 : y0}-${p2(mo > 12 ? 1 : mo)}-`; return n(m[2]) < 32 ? out(a + p2(n(m[1])), a + p2(n(m[2])), m[0].replace(/^[^\d一二三四五六七八九十]/, '')) : null; }
+  if ((m = new RegExp(`(?:^|[^\\d月./一二两三四五六七八九十-])(${NUM})[日号](?:到|至|-|~)(${NUM})[日号]`).exec(q)) && n(m[2]) > n(m[1])) { const mo = Number(today.slice(5, 7)) + (n(m[2]) < Number(today.slice(8)) ? 1 : 0), a = `${mo > 12 ? y0 + 1 : y0}-${p2(mo > 12 ? 1 : mo)}-`; return n(m[2]) < 32 ? out(a + p2(n(m[1])), a + p2(n(m[2])), m[0].replace(/^[^\d一二三四五六七八九十]/, '')) : null; }
   if ((m = /(?:^|[^\d.])(\d{1,2})[./](\d{1,2})[日号]?(?:到|至|-|—|~)(\d{1,2})[./](\d{1,2})(?![\d.])/.exec(q))) return at(n(m[1]), n(m[2]), n(m[3]), n(m[4]), m[0].replace(/^[^\d]/, ''));
   if ((m = /(今年|这个?月|本月|月)最后[几两三]天/.exec(q))) { const e = m[1] === '今年' ? `${y0}-12-31` : `${today.slice(0, 8)}${lastDay(y0, Number(today.slice(5, 7)))}`; return out(addDays(e, -6), e, m[0]); }
   if ((m = /第?([一二三四1-4])季度/.exec(q))) { const k = n(m[1]) * 3; return at(k - 2, 1, k, 0, m[0]); }
@@ -277,7 +281,7 @@ export function spanIn(q: string, today: string): Span | null {
   if ((m = /(?:过|春节|新)?年前(?!后)|(?:过|新)?年后|(?:春|过)?节前(?!后)|(?:春|过)?节后/.exec(q)) && !/国庆|五一|劳动|中秋|端午|元旦|元宵|情人|妇女|儿童|圣诞|重阳|七夕|清明|小年|明年后|后年/.test(q)) { const s = spring(y); return /后/.test(m[0]) ? out(addDays(s, 5), addDays(s, 34), m[0]) : out(before(s), addDays(s, -1), m[0]); }
   // 大写的双十一先认，免得当成十一
   for (const [re, mo, d, len] of [...FEST].sort((a, b) => Number(/双/.test(b[0].source)) - Number(/双/.test(a[0].source)))) if ((m = new RegExp(`(?:${re.source})(?:节|假期|放假)?${TAIL}`).exec(q)) && !/[二三]十一/.test(q)) { const one = at(mo, d, addDays(`2027-${p2(mo)}-${p2(d)}`, len - 1).slice(5, 7) === p2(mo) ? mo : mo + 1, d + len - 1, m[0]); return one && round(one.from <= today && one.to > one.from && one.from === today ? addDays(one.to, 1 - len) : one.from, len, m[1], m[0]); }
-  for (const [re, mo, d, len] of LUNAR) if ((m = new RegExp(`(?:${re.source})(?:节|假期)?${TAIL}`).exec(q))) return round(nextLunarDay(noon(y !== undefined && y > y0 ? (mo === 12 ? `${y}-01-01` : `${y}-01-10`) : today), mo, d), len, m[1], m[0]);
+  for (const [re, mo, d, len] of LUNAR) if ((m = new RegExp(`(?:${re.source})(?:节|假期|放假)?${TAIL}`).exec(q))) return round(nextLunarDay(noon(y !== undefined && y > y0 ? (mo === 12 ? `${y}-01-01` : `${y}-01-10`) : today), mo, d), len, /放假那几天/.test(m[0]) ? '' : m[1], m[0]);
   m = new RegExp(`(?:农历|阴历)?(正|冬|腊)月${'(初|底)?'}`).exec(q);
   if (m) { const mo = { 正: 1, 冬: 11, 腊: 12 }[m[1] as '正']!, a = nextLunarDay(noon(y !== undefined && y > y0 ? `${y}-${mo > 10 ? '03' : '01'}-01` /* 明年腊月，是明年末尾那个 */ : today), mo, 1), b = nextLunarDay(noon(y !== undefined && y > y0 ? `${y}-${mo > 10 ? '03' : '01'}-01` : today), mo, 30); return a > b ? out(today, b, m[0]) : out(a, b, m[0]); }
   m = new RegExp(`(${TERMS.join('|')})节?${TAIL}`).exec(q);
