@@ -320,9 +320,9 @@ function Display() {
             <button type="button" aria-pressed={l === 'fan'} onClick={() => { setSaved(true); setL('fan'); }}>繁體</button>
           </span>
           {!hasNativeBridge() && <>
-            <p>深浅色</p>
+            <p className="is-two">深浅色</p>
             <span role="group" aria-label="深浅色" className="app-seg-row">
-              {([['', '跟随系统'], ['light', '浅色'], ['dark', '深色']] as const).map(([k, t]) => (
+              {([['', '自动'], ['light', '浅色'], ['dark', '深色']] as const).map(([k, t]) => (
                 <button key={t} type="button" aria-pressed={theme === k} onClick={() => pickTheme(k)}>{t}</button>
               ))}
             </span>
@@ -610,7 +610,7 @@ export function App() {
         <span>传统民俗文化，仅供参考。</span>{/* 走查 2026-12-20：推算、典籍页不全是择日；「不替代专业意见」没说哪种专业 */}{/* 2026-12-16：页脚不写英文公司名（创始人「不要用英文」）；顶栏已有产品名 */}
         {/* 第三轮 L-11（D-0020）：「官网」从顶栏拿掉，放在页脚和账号页底部 */}
         {/* App 里公司名和几个去处只放在「我的」：每页都挂一条像网站 */}
-        {(!hasNativeBridge() || tab === 'wode') && <><span className="app-site-foot">Wengua Labs LLC</span>
+        {(!hasNativeBridge() || tab === 'wode') && <><span className="app-site-foot">© Wengua Labs LLC</span>
         <span className="app-foot-links">
         <a className="app-site-foot" href="#/fankui">联系我们</a>
         {ON_SITE && <a className="app-site-foot" href="/">回官网</a>}

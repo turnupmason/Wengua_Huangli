@@ -87,8 +87,7 @@ const tasks = {
     await page.goto(M + '/#/pick?e=banjia&m=2027-01');
     await page.locator('.alm-calnote-go button.dj-inline').waitFor({ timeout: 20000 });
     await wait(4000); await page.click('.alm-calnote-go button.dj-inline');
-    await wait(1200);
-    const inView = await page.evaluate(() => { const r = document.getElementById('candidates')?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; });
+    const inView = await page.waitForFunction(() => { const r = (document.getElementById('candidates') ?? document.querySelector('.alm-rank')) /* 填了我家，候选并进这一张 */?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; }, null, { timeout: 8000 }).then(() => true, () => false);
     check('L-01(看候选入口)', inView, `点日历上方「看候选 ↓」后候选列表${inView ? '在屏上' : '不在屏上'}`);
     await ctx.close();
   },
@@ -162,7 +161,7 @@ const tasks = {
         await card(t).locator('.pro-cands li').first().waitFor({ timeout: 20000 });
         await card(t).locator('.pro-cands li').first().getByRole('button', { name: '定为此日' }).click();
       }
-      await wait(1500); const sure = page.locator('label.pro-sure input, label:has-text("已核对，仍按现在的日子定稿") input').first();
+      await page.waitForFunction(() => document.querySelector('label.pro-sure input') || document.querySelector('#pro-review .pro-final')?.disabled === false); const sure = page.locator('label.pro-sure input').first();
       if (await sure.count()) await sure.check();
       await page.click('#pro-review .pro-final');
       await page.waitForSelector('.pro-versions li');
@@ -204,7 +203,7 @@ const tasks = {
   async words() {
     const { ctx, page } = await open('chromium', { viewport: { width: 390, height: 844 } }, { 'huangli.jia.v2': JIA_FAM });
     await page.goto(M + '/#/pick?e=chuxing&m=2027-01');
-    await wait(3000);
+    await page.waitForFunction(() => document.body.textContent.includes('同一等级的：'), null, { timeout: 20000 }).catch(() => {});
     const t = await page.evaluate(() => document.body.textContent);
     check('L-11', !/搬家逢忌回家|出行逢往亡、归忌，搬家逢往亡/.test(t) && /出行碰上往亡、气往亡、归忌的日子算差一些/.test(t), (t.match(/同一等级的：[^。]*。[^；]*；/) ?? ['（没找到图例句）'])[0].slice(0, 120));
     await page.goto(M + '/#/tuisuan/hehun');
@@ -243,6 +242,7 @@ const tasks = {
     const { ctx, page } = await open('webkit', I17, { 'huangli.jia.v2': JIA_ONE });
     await page.goto(F + '/#/pick?e=titou');
     await page.locator('.alm-teaser .pick-sum-row').first().waitFor({ timeout: 20000 });
+    await page.locator('.alm-teaser', { hasText: '周末' }).waitFor({ timeout: 10000 }).catch(() => {}); // 周末那一行后到
     const t = await txt(page, '.alm-teaser');
     check('D-12', !/你家大人/.test(t) && /已按你的出生年算/.test(t), t.match(/已按[^，。]*算/)?.[0] ?? '（没有「已按…算」）');
     check('D-09', /周末/.test(t), (t.match(/[^。]*周末[^。]*。/) ?? ['（没提周末）'])[0]);
@@ -372,9 +372,9 @@ const tasks = {
     await shot(page, 'print-390-tools');
     const url = page.url();
     // L-18：存成图片的分辨率
-    // 分享组第二轮：存图先出预览，在预览里点「保存图片」才下载
+    // 分享组第二轮：存图先出预览，在预览里点「存成图片」才下载
     await page.click('text=存成图片');
-    const save = page.getByRole('button', { name: /^(保存图片|分享)$/ });
+    const save = page.locator('.share-preview').getByRole('button', { name: /^(存成图片|分享)$/ });
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), save.waitFor({ timeout: 8000 }).then(() => save.click(), () => null)]);
     let png = null;
     if (dl) { const p = await dl.path(); const b = fs.readFileSync(p); png = { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; }

@@ -101,7 +101,7 @@ export const PAGE: (Root & { on?: Kind[]; test: (p: Page, s: Scene) => Hit[] })[
     test: (p) => both(p, /洗澡.{0,8}不宜/, /^宜.*沐浴/) },
   { id: '忌5件×凶43件', say: '忌栏只列几件，「其余」里却有几十件凶，没说为什么不列', group: 'T', samples: ['r27-8'], on: ['today'],
     test: (p) => {
-      const all = /展开全部 (\d+) 项/.exec(p.txt.slice(p.txt.search(/\n忌\n/)))?.[1];
+      const all = /看全部 (\d+) 项/.exec(p.txt.slice(p.txt.search(/\n忌\n/)))?.[1];
       const n = /凶\s*(\d+)\s件/.exec(p.txt)?.[1];
       return all && n && Number(all) <= 10 && Number(n) >= 20 && !/忌栏只列|只列最/.test(p.txt) ? [{ at: p.where, a: ['忌栏', `共 ${all} 项`], b: ['其余的事', `凶 ${n} 件`] }] : [];
     } },

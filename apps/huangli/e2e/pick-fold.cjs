@@ -29,7 +29,7 @@ async function check(browser, width) {
   await page.locator('.alm-cell[data-date="2027-01-15"]').waitFor();
   await collapsed();
   await trigger.click();
-  await input.fill('约会');
+  await input.fill('旅游');
   await page.getByText('正在看…').waitFor();
   await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true });
   assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
@@ -41,20 +41,20 @@ async function check(browser, width) {
   await settled;
   await collapsed();
   await trigger.press('Enter');
-  assert.equal(await input.inputValue(), '约会');
+  assert.equal(await input.inputValue(), '旅游');
   if (fail) {
     await page.getByText(/搜索暂时不可用/).waitFor();
-    await page.locator('.alm-pick-done').click();
+    await input.press('Escape');
     await collapsed();
     assert(await trigger.evaluate(el => el === document.activeElement));
     await trigger.click();
     await page.locator('.alm-search button').first().click();
     await page.locator('.alm-groups button').last().click();
-    await page.locator('.alm-pick-done').click();
+    await input.press('Escape');
     await trigger.click();
     assert.equal(await page.locator('.alm-groups button').last().getAttribute('aria-pressed'), 'true');
   } else {
-    await page.locator('.alm-found a[href="#/today"]').waitFor();
+    await page.locator('.alm-hit button').first().waitFor();
     await page.locator('.alm-hit button').first().press('Enter');
     await page.waitForFunction(() => location.hash.includes('e=chuxing') && document.activeElement.matches('.alm-picked button'));
     await collapsed();

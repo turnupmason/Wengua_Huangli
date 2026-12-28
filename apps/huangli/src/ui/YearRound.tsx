@@ -1,4 +1,4 @@
-/** 「我的」里「一年到头」：先问一句家里用还是开店开厂，一行一件，一次放进手机日历（services/yearRound.ts）。按需加载。 */
+/** 「我的」里「一年到头」：先问一句家里用还是开店开厂，一行一件，一次加到日历（services/yearRound.ts）。按需加载。 */
 import { useEffect, useRef, useState } from 'react';
 import { nowClock } from '../domain/almanacShared';
 import { shareBase } from '../domain/shareBase';
@@ -37,7 +37,7 @@ export function YearRound() {
   return (
     <section ref={box} className="remind-card" aria-label="一年到头">
       <h2>一年到头</h2>
-      <p className="remind-note">{tidy(kind ? '一年就这几件要提前备。放进手机日历，到时候自己响，平常不用记着来看。' : '清明、端午、中秋这些，提前几天说一声该备什么。家里用，还是开店开厂用？')}</p>
+      <p className="remind-note">{tidy(kind ? '一年就这几件要提前备。加到日历，到时候自己响，平常不用记着来看。' : '清明、端午、中秋这些，提前几天说一声该备什么。家里用，还是开店开厂用？')}</p>
       <div className="home-acts" role="group" aria-label="给谁用">{NAMES.map(([k, t]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => pick(k)}>{t}</button>)}</div>
       {kind && <>
         <ul className="home-rows">{rows.slice(0, all ? undefined : 3).map((r) => (
@@ -46,8 +46,8 @@ export function YearRound() {
         {rows.length > 3 && <div className="home-acts"><button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? '收起' : `看全部 ${rows.length} 件`}</button></div>}
         {deal && <div className="home-form"><label><span>{tidyUser(deal.ask)}</span><DateBox type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} /></label>
           {due >= today && <div className="home-acts"><button type="button" onClick={saveDeal}>记下，提前 30 天说一声</button></div>}{err && <p role="alert">{tidy(err)}</p>}</div>}
-        <CalendarButton key={kind} label={rows.every((r) => r.put) ? '已放进手机日历，再放一次' : '这一年的都放进手机日历'} name={kind === 'shop' ? '店里厂里一年到头' : '一年到头'} done={() => setPut((n) => n + 1)} days={() => { if (due >= today) saveDeal(); /* 填了没点「记下」的，一起记上（34i-2） */ return roundIcs(kind); }} />
-        <p><button type="button" className="dj-inline" onClick={() => void send()}>{withGo(kind === 'shop' ? '发给一起管店、管厂的人' : '发给家里人')}</button></p>
+        <CalendarButton key={kind} label={rows.every((r) => r.put) ? '已加到日历，再加一次' : '这一年的都加到日历'} name={kind === 'shop' ? '店里厂里一年到头' : '一年到头'} done={() => setPut((n) => n + 1)} days={() => { if (due >= today) saveDeal(); /* 填了没点「记下」的，一起记上（34i-2） */ return roundIcs(kind); }} />
+        <p><button type="button" className="dj-inline" onClick={() => void send()}>{withGo(kind === 'shop' ? '发给一起管店、管厂的人' : '发给家人')}</button></p>
         {msg && <p role={toldAs(msg)}>{tidy(msg)}</p>}
       </>}
     </section>

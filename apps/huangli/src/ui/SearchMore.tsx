@@ -1,4 +1,4 @@
-/** 搜索答的那句下面另接的一小块，按需加载：今天是不是这一天（和首页同一份当天的黄历，r25h-5）；把这几天放进手机日历。 */
+/** 搜索答的那句下面另接的一小块，按需加载：今天是不是这一天（和首页同一份当天的黄历，r25h-5）；把这几天加到日历。 */
 import { nowClock, type AlmanacLeafData } from '../domain/almanacShared';
 import { shareBase } from '../domain/calendarShare';
 import type { EventSearch } from '../domain/eventSearch';

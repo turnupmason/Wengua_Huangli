@@ -144,10 +144,10 @@ describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
   let links: string[] = [];
   const then = (...f: RegExp[]) => async (c: HTMLElement) => { await tap(/^取消定日$/)(c); await waitFor(() => expect(c.textContent).toMatch(/取消了/)); for (const x of f) await tap(x)(c); await waitFor(() => expect(c.textContent).toMatch(/取消了|还定在|天好日子|最好/)); links = [...c.querySelectorAll('.pick-fixed a')].map((a) => `${a.textContent!.replace(/\u00a0/g, ' ')}|${a.getAttribute('href')}`); };
   const T = () => at('Asia/Shanghai', '2027-01-05T19:20:00+08:00');
-  it('停在这件事最上面：取消了、日历那条要自己删、不借了还是换个日子；不摆价钱，不往外推日子', async () => {
+  it('停在这件事最上面：取消了、日历那条要自己删、不借了还是换一天；不摆价钱，不往外推日子', async () => {
     T();
     const p = await see(H, { ...o, tag: '取消', act: then() }), k = p.face.indexOf('借出钱款 2月20日取消了');
-    expect(p.face.slice(k, k + 5)).toEqual(['借出钱款 2月20日取消了', '手机日历里那条还会响，记得删掉。', '不借了，还是换个日子？', '换个日子', '不借了']);
+    expect(p.face.slice(k, k + 5)).toEqual(['借出钱款 2月20日取消了', '手机日历里那条还会响，记得删掉。', '不借了，还是换一天？', '换一天', '不借了']);
     expect(p.txt).not.toMatch(/会员多看什么|免费试 7 天|天好日子|去看 ›/);
   }, 90000);
   it('「不借了」给一样对得上的：年前红包、随礼', async () => {
@@ -156,18 +156,18 @@ describe('3、4 取消定日以后接一句（N32、N32-22）', () => {
     expect(p.txt).toContain('好，收起来了。');
     expect(links).toEqual(['年前红包、随礼要不要记一笔 ›|#/renqing']);
   }, 90000);
-  it('「换个日子」给别的日子，不再推刚取消的那天；免费、会员同一天', async () => {
+  it('「换一天」给别的日子，不再推刚取消的那天；免费、会员同一天', async () => {
     T();
     for (const member of [false, true]) {
-      const p = await see(H, { ...o, member, tag: `换个日子${member}`, act: then(/^换个日子$/) });
+      const p = await see(H, { ...o, member, tag: `换一天${member}`, act: then(/^换一天$/) });
       expect(p.face.join('\n'), String(member)).toContain('2月8日（周一）');
       expect(p.face.join('\n'), String(member)).not.toMatch(/2月20日/);
     }
   }, 90000);
-  it('丧事只说「另挑一天」，不问「不办了」；没有对得上的下一步，收个尾就好', async () => {
+  it('丧事只说「换一天」，不问「不办了」；没有对得上的下一步，收个尾就好', async () => {
     T();
     const p = await see('#/pick?e=anzang&m=2027-02&d=2027-02-20', { jia: one({ birth: '1994-05-20' }), ls: picked('anzang', '2027-02-20', { s: '1' }), tag: '丧事', act: then() });
-    expect(p.txt).toMatch(/另挑一天/);
+    expect(p.txt).toMatch(/换一天/);
     expect(p.txt).not.toMatch(/不办了/);
     const q = await see('#/pick?e=banjia&m=2027-02&d=2027-02-20', { jia: one({ birth: '1994-05-20' }), ls: picked('banjia', '2027-02-20'), tag: '不搬了', act: then(/^不办了$/) });
     expect(q.txt).toContain('好，收起来了。');

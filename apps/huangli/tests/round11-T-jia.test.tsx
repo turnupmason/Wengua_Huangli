@@ -42,7 +42,7 @@ it('替朋友填的：问刚才填的是哪一方，不把朋友记成「我」'
   expect(saved()).toMatchObject({ nvBirth: '1993-05-05', engaged: true });
   expect(saved().self).toBeUndefined();
 });
-it('长辈只记得农历月日也能存，进提醒；加进日历一次存五年，三十没有的月份取月底', () => {
+it('长辈只记得农历月日也能存，进提醒；加到日历一次存五年，三十没有的月份取月底', () => {
   render(<JiaCard />);
   birth('1992-03-15');
   fireEvent.click(btn('＋ 加一位长辈'));

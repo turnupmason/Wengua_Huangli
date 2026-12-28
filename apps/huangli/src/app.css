@@ -507,7 +507,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar-what { display: none; }
   .today-hero { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
   .today-hero p { flex: none; margin: 0; font-size: var(--fs-sm); line-height: 1.3; }
   .today-quick { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; align-items: center; gap: 6px; }
-  .today-quick > div { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  .today-quick > div { flex: 1 1 0; min-width: 0; gap: 6px; scrollbar-width: none; }
   .today-quick > div::-webkit-scrollbar { display: none; }
   .today-hero button { padding: 0 12px; }
   .today-hero button.more { padding: 0 8px; border-color: transparent; }
@@ -738,7 +738,6 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 /* L-27：标题里的「•」单独用无衬线字体，不在衬线字里显得像「 · 」 */
 /* 第六轮 L-02：快捷一排横滑按整颗对齐（scroll-snap），右边渐隐收窄，看得出能滑、不像排坏了 */
 @media (max-width: 680px) {
-  .today-quick > div { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
   .today-quick > div > button { scroll-snap-align: start; }
 }
 /* 第六轮 L-22、L-05：最窄（320）大字时「看周六」不单独占第二行；360–420 宽不再藏（J-02：藏了就没有一下翻到周末的办法，日期折两行同一行放得下） */
@@ -783,7 +782,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 @media (max-width: 680px), (max-height: 480px) { .alm-calnote-go { display: inline; } }
 /* L-02（第五轮 L-05）：手机快捷一排不横滑、不渐隐：放不下的整颗收起（TodayView 量过），一颗都不切半 */
 @media (max-width: 680px) {
-  .today-quick > div { flex-wrap: wrap; overflow: hidden; scroll-snap-type: none; -webkit-mask-image: none; mask-image: none; }
+  .today-quick > div { flex-wrap: wrap; overflow: hidden; }
 }
 /* L-17：特大、超大字的 421–560 宽（17 Pro Max）顶栏也照窄屏收紧，不折两行 */
 @media (max-width: 560px) {
@@ -812,7 +811,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   .app .alm-hol-pick { display: block; }
 }
 /* WebKit 的原生下拉框在大字模式会强制收回到 33px，保留原生选择器和键盘操作。 */
-.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) {
+.app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .fm-ask, .ta-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
   min-height: max(48px, 2.2em);
@@ -826,7 +825,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
   background-repeat: no-repeat;
 }
 @media (forced-colors: active) {
-  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) { appearance: auto; background: none; }
+  .app :is(.work-zone, .dj-tool, .dj-filter, .dj-row-read, .pro-form, .home-form, .fm-ask, .ta-form, .alm-jia, .alm-couple, .alm-zang) select:not([multiple]) { appearance: auto; background: none; }
 }
 /* ---------- 第九轮 修7 U1（F41 B，D-0035）：大、特大、超大字号的手机今日首屏收紧，宜第一行回到底栏以上 ---------- */
 @media (max-width: 680px) {
@@ -863,6 +862,7 @@ html:is([data-fs='2'], [data-fs='3']) .alm-bar.is-away { transform: translateY(1
 @media (max-width: 680px) {
   .app .alm-hol-btns { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 24px)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 24px)), transparent); }
   html:is([data-fs='2'], [data-fs='3']) body .app .alm-hol-btns { flex-wrap: wrap; overflow: visible; max-width: 100%; margin: 0; padding: 2px 0; -webkit-mask-image: none; mask-image: none; }
+  html:is([data-fs='2'], [data-fs='3']) body .app .alm-cal .alm-hol-btns > * { flex-shrink: 1; }
 }
 /* U2 根因（y1-A4、z12-U1、ios17-10、ios17pm-4、ios17pm-8、ios17 couple 2/6）：redesign.css 给按钮、折叠标题整体设了 word-break: keep-all（短词不拆），
    放在里面的长句子（我家摘要、「点开填（不知道可以跳过）」、冲不冲那一行、日课单首页卡片小字）中文之间不许断，只能靠 overflow-wrap: anywhere 硬拆，

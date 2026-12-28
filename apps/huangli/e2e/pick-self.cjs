@@ -28,15 +28,15 @@ async function check(browser, width, engaged) {
     await group.waitFor({ timeout: 6000 });
   };
   await open();
-  const inputs = group.getByRole('checkbox');
+  const inputs = group.getByRole('button');
+  const on = async (b) => (await b.getAttribute('aria-pressed')) === 'true';
   assert.equal(await inputs.count(), 2);
-  const labels = group.locator('label');
-  for (const label of await labels.all()) {
+  for (const label of await inputs.all()) {
     const box = await label.boundingBox();
     assert(box.height >= 44 && box.x >= 0 && box.x + box.width <= width);
   }
-  await labels.first().click();
-  assert(await inputs.first().isChecked());
+  await inputs.first().click();
+  assert(await on(inputs.first()));
   // 保存或刷新后「放弃修改」会消失，须在修改中检查三颗按钮及提示。
   const bar = panel.locator('.alm-jia-bar').first();
   await bar.getByRole('button', { name: '放弃修改' }).waitFor();
@@ -52,7 +52,7 @@ async function check(browser, width, engaged) {
   }
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
   await inputs.last().press('Space');
-  assert(!(await inputs.first().isChecked()) && await inputs.last().isChecked());
+  assert(!(await on(inputs.first())) && await on(inputs.last()));
   if (process.env.HL_SELF_SHOT) await group.screenshot({ path: process.env.HL_SELF_SHOT + width + '.png' });
   const save = async expected => {
     await panel.locator('.alm-jia-save .alm-jia-ok').first().press('Enter', { timeout: 6000 });
@@ -61,7 +61,7 @@ async function check(browser, width, engaged) {
     await open();
   };
   await save('女');
-  assert(await inputs.last().isChecked());
+  assert(await on(inputs.last()));
   await inputs.last().press('Space');
   await save('');
   assert.equal(await group.locator('input:checked').count(), 0);

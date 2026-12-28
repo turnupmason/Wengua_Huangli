@@ -30,7 +30,7 @@ it('搜「约会」列出的，和「往后 7 天」里约人合适的是同一�
   const t = await face('#/pick', { jia, tag: 'r17c-meet', act: async (c) => { fireEvent.change(c.querySelector('input[type=search]')!, { target: { value: '约会' } }); for (let i = 0; i < 40 && !/适合约人的日子/.test(c.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 200)); } });
   for (const d of want) expect(t).toContain(md(d));
 });
-it('考两天：放进日历说清两天都放（r06-N1）', () => {
+it('考两天：加到日历说清两天都放（r06-N1）', () => {
   const s = calSays([{ name: '考试', date: '2026-12-26', event: 'kaoshi' }, { name: '考试', date: '2026-12-27', event: 'kaoshi' }]);
   expect(s).toMatch(/12月26日/); expect(s).toMatch(/12月27日/);
   expect(Number(/会放进去 (\d+) 天/.exec(s)![1])).toBeGreaterThanOrEqual(2);

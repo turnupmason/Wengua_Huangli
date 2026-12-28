@@ -291,7 +291,7 @@ describe('分享图预览（E-11）', () => {
     render(<><ShareButtons image={async () => file} text={() => 'x'} /><SharePreview /></>);
     fireEvent.click(screen.getByRole('button', { name: '分享图片' }));
     expect(await screen.findByRole('dialog', { name: '分享图片预览' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '保存图片' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '存成图片' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '关闭' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

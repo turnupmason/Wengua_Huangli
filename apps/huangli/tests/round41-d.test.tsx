@@ -25,7 +25,7 @@ it('首页问占问准不准：一件只问一天，没答也不再念（r06h-4�
   expect(readAsks()).toHaveLength(1);
 });
 
-it('放进日历前说有几条：三天以内一条条写，不让人对着「上面列的」去数（06i-4）', () => {
+it('加到日历前说有几条：三天以内一条条写，不让人对着「上面列的」去数（06i-4）', () => {
   vi.setSystemTime(new Date('2026-12-23T22:30'));
   const pick = (ds: string[]) => { localStorage.clear(); localStorage.setItem('huangli.picked.v1', JSON.stringify({ kaoshi: ds })); localStorage.setItem('huangli.picked.info.v1', JSON.stringify(Object.fromEntries(ds.map((d) => [`kaoshi|${d}`, { n: '考研' }])))); };
   pick(['2026-12-26', '2026-12-27']);
@@ -36,9 +36,9 @@ it('放进日历前说有几条：三天以内一条条写，不让人对着「�
 });
 
 describe('从日历点「考研」那条进来', () => {
-  it('还没出：说哪天再问，跟着一颗放进手机日历（06i-2）', async () => {
+  it('还没出：说哪天再问，跟着一颗加到日历（06i-2）', async () => {
     const p = await open('2027-02-22T10:05', EXAM, {}, tap(/^还没出$/));
-    expect(plain(p.txt)).toMatch(/好，2月25日（周四）再问一声。现在出了放进手机日历，到时提醒/);
+    expect(plain(p.txt)).toMatch(/好，2月25日（周四）再问一声。现在出了加到日历，到时提醒/);
   });
   it('出了、后面还有面试：问哪所学校，不问哪家公司（06i-5）', async () => {
     const p = await open('2027-02-22T10:05', `#/pick?e=kaoshi&m=2027-03&d=2027-03-20&n=${encodeURIComponent('面试')}`, { 'huangli.nextask.v1': { '考研|2026-12-27': 'x' } }, (c) => { ask = c.innerHTML; });

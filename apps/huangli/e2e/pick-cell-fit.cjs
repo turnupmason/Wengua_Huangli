@@ -8,7 +8,7 @@ const [BASE, OUT] = process.argv.slice(2);
   for (const [w, fs] of [[320, ''], [393, ''], [402, ''], [440, ''], [402, '超大']]) {
     const page = await (await browser.newContext({ viewport: { width: w, height: 700 }, isMobile: true, hasTouch: true, locale: 'zh-CN' })).newPage();
     if (fs) await page.addInitScript((v) => localStorage.setItem('huangli.fs', v), fs);
-    for (const hash of ['#/pick', '#/pick?e=kaoshi&m=2026-12', '#/pick?e=chuxing&m=2027-02']) {
+    for (const hash of ['#/pick', '#/pick?e=banjia&m=2027-01', '#/pick?e=chuxing&m=2027-02']) {
       await page.goto(`${BASE}/${hash}`);
       await page.waitForSelector(hash.includes('e=') ? '.alm-grid.is-marking:not(.is-loading) :is(.seal, .seal-x)' : '.alm-grid:not(.is-loading)', { state: 'attached', timeout: 30000 });
       await page.waitForTimeout(800);
@@ -21,7 +21,7 @@ const [BASE, OUT] = process.argv.slice(2);
         return { gap: Math.round(cal.width - grid.width), over };
       });
       if (r.gap > 60 || r.over.length) bad.push(`${w}${fs && ' 字号' + fs} ${hash}：空 ${r.gap}px；压字 ${r.over.join('、')}`);
-      if (OUT) { await page.locator('.alm-grid').scrollIntoViewIfNeeded(); await page.screenshot({ path: `${OUT}/cell-${w}${fs}-${hash.replace(/\W/g, '')}.png`, fullPage: false }); }
+      if (OUT) { await page.locator('.alm-grid').first().scrollIntoViewIfNeeded(); await page.screenshot({ path: `${OUT}/cell-${w}${fs}-${hash.replace(/\W/g, '')}.png`, fullPage: false }); }
     }
     await page.context().close();
   }

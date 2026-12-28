@@ -94,11 +94,12 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     await b.page.waitForSelector('text=正在读取这天的宜忌');
     assert(await copy.isDisabled(), `${tag}: 通用宜忌尚未就绪时禁止复制`);
     release();
-    const retry = b.page.locator('.alm-share-card').getByRole('button', { name: '重试' }) /* 复审 g1-45 */;
+    const retry = b.page.getByRole('button', { name: '重试' }).first(); // 一页只给一处重试，不在分享卡里（D-0046）
     await retry.waitFor();
     assert(await copy.isDisabled(), `${tag}: 日签错误时可重试，不复制空正文`);
     await b.page.unroute(dayURL);
     await retry.click();
+    await b.page.waitForSelector('.alm-side .leaf-yiji', { state: 'attached' }); await settle(b.page);
     await copy.click();
     await b.page.waitForFunction(() => window.__clip.some(t => typeof t === 'string' && t.includes('这天通用的宜忌')));
     assert(await b.page.evaluate(() => window.__clip.some(t => typeof t === 'string' && t.includes('12月24日') && t.includes('这天通用的宜忌'))), `${tag}: 重试后日期与宜忌一并复制`);
@@ -144,11 +145,11 @@ const settle = (page) => page.waitForFunction(() => new Promise((r) => { let y =
     await e.page.addInitScript((j) => localStorage.setItem('huangli.jia.v2', j), JSON.stringify({ cur: 0, sets: [{ name: '我们家', engaged: true, birth: '1994-08-12', nvBirth: '1996-03-15' }] }));
     await e.page.goto(M + '/#/tuisuan/hehun');
     await e.page.locator('button[type=submit]').first().click(); // 「我家」填过两人生日的，打开就已经填好
-    // 第六轮回归 E-11：合婚页也先出预览，点「保存图片」才下载；u2：下载后不说「已保存」
+    // 第六轮回归 E-11：合婚页也先出预览，点「存成图片」才下载；u2：下载后不说「已保存」
     await btn(e.page, '分享图片').click();
     await e.page.waitForSelector('.share-preview img');
     assert(true, '合婚页分享图片先出预览（E-11）');
-    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '保存图片').click()]);
+    const [dl] = await Promise.all([e.page.waitForEvent('download'), btn(e.page, '存成图片').click()]);
     await e.page.waitForSelector('text=图片已存到「下载」里');
     assert(!(await e.page.isVisible('text=图片已保存')), '下载后不说「已保存」（u2）');
     const png = require('fs').readFileSync(await dl.path());

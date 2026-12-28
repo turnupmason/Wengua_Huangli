@@ -31,5 +31,5 @@ export function YearImage({ event, name, today, zhu, auto = false }: { event: Ev
       setSay('');
     } catch { setSay(navigator.onLine === false ? '网络断了，连上再点一次。' : '没能排出来，过一会儿再点一次。'); }
   };
-  return <section className="pick-mine" ref={box} aria-label="全年一览"><button type="button" className="pick-mine-go" onClick={() => void go()}>{tidy(`${y}年全年一览，存成一张图`)}</button><small role="status">{tidy(say || `每个月最好的一天${zhu ? `，按我家算` : ''}，排在一张图上。`)}</small></section>;
+  return <section className="pick-mine" ref={box} aria-label="全年一览"><button type="button" className="pick-mine-go" onClick={() => void go()}>{tidy(`${y}年全年一览，存成图片`)}</button><small role="status">{tidy(say || `每个月最好的一天${zhu ? `，按我家算` : ''}，排在一张图上。`)}</small></section>;
 }

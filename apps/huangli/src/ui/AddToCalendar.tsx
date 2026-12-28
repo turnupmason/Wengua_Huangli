@@ -37,7 +37,7 @@ async function addNative(d: IcsDay): Promise<string | null> {
 
 /** 没给日历权限时的一句；后面跟「打开手机设置」（D-0047 交主线 B3）。 */
 export const NO_CALENDAR = '手机没允许加日历，现在加不进去。到手机「设置」里找到「问卦•黄历」，打开「日历」再点一次。';
-/** 回来的那句是没放成的：没允许的也是，不记成放过了（模拟器 2026-12-25：点了不允许，还写「都放进手机日历了」）。 */
+/** 回来的那句是没放成的：没允许的也是，不记成放过了（模拟器 2026-12-25：点了不允许，还写「都加到日历了」）。 */
 const calBad = (said: string) => said === NO_CALENDAR || /^没/.test(said);
 /** 黄历 App 一次加好几天（做七排期）：苹果分享面板里没有「日历」，直接写进系统日历（CalendarPlugin.addMany，只要写入权限）。不是 App 回 null。 */
 async function addMany(days: IcsDay[]): Promise<string | null> {
@@ -47,7 +47,7 @@ async function addMany(days: IcsDay[]): Promise<string | null> {
     await registerPlugin<{ addMany(o: { days: { title: string; date: string; notes: string }[] }): Promise<void> }>('CalendarAdd').addMany({ days: days.map((d) => ({ title: d.title, date: d.date, notes: icsText(d) })) });
     return `${days.length} 个日子都加到日历了，每个都在前一天晚上 8 点提醒。`;
   } catch (e) {
-    return (e as { code?: string } | null)?.code === 'denied' ? NO_CALENDAR : '没能加进日历，请再试一次。';
+    return (e as { code?: string } | null)?.code === 'denied' ? NO_CALENDAR : '没能加到日历，请再试一次。';
   }
 }
 
@@ -71,7 +71,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
       await navigator.share({ files: [file] });
       return '在弹出的单子里选「日历」；没有的话先「存储到“文件”」，再到「文件」里点开它、点「添加」。会在' + at + '提醒你。';
     }
-    if (inChat()) return `没能放进日历：这里打开的网页存不了文件。${TO_BROWSER}，再点一次就好。`; // 原来说「已下载」、还记成放过了，其实什么也没有
+    if (inChat()) return `没能加到日历：这里打开的网页存不了文件。${TO_BROWSER}，再点一次就好。`; // 原来说「已下载」、还记成放过了，其实什么也没有
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
     a.download = file.name;
@@ -80,7 +80,7 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
     if (/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) return `在弹出的页面点「添加到日历」就好，${at}会提醒。`;
-    return `已下载「${name}.ics」：点开它就能加进日历，${at}会提醒。`;
+    return `已下载「${name}.ics」：点开它就能加到日历，${at}会提醒。`;
   } catch (e) {
     return e instanceof Error && e.name === 'AbortError' ? '' : '没能生成日历文件，请先复制文字记下来。';
   }
@@ -90,11 +90,11 @@ export async function deliverIcs(days: IcsDay[], name0: string): Promise<string>
 const back = (d: IcsDay) => safariWeb() && /[?&]from=cal/.test(d.url ?? '');
 const backBy = (d: IcsDay): IcsDay => (back(d) ? { ...d, note: [d.note?.replace(/。$/, ''), follow('网页里要是没了，点下面这条进来还看得到。')].filter(Boolean).join('。') } : d);
 const bare = (d: IcsDay) => d.title.replace(/（.*$/, '');
-/** 刚放进日历时说的那句，键「事|日期」：月历下面那颗一放就定下、按钮收起，话接到顶上那张卡里说（H4）。 */
+/** 刚加到日历时说的那句，键「事|日期」：月历下面那颗一放就定下、按钮收起，话接到顶上那张卡里说（H4）。 */
 export const calSaid = new Map<string, string>();
 /** 一次加几天的按钮；days 可以现算（点了才算）。 */
 /** warn：这天不好时，存的时候说一句（第十一轮 r14-4）。says：放进去不止一条的，按之前先写明几条、各是哪天（nextAsk.ts calSays）。 */
-export function CalendarButton({ label = '加到日历，前一晚提醒', wait = '正在准备…', name, days, warn = '', says = '', auto = false, once, done }: { /** 放好就收掉这颗，只留那句话（r24k-4） */ once?: boolean; /** 放进去以后 */ done?: () => void;  /** 点「换掉」「再放一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; /** 现算要等的，按钮上写着在做什么（r24i-3） */ wait?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
+export function CalendarButton({ label = '加到日历，前一晚提醒', wait = '正在准备…', name, days, warn = '', says = '', auto = false, once, done }: { /** 放好就收掉这颗，只留那句话（r24k-4） */ once?: boolean; /** 放进去以后 */ done?: () => void;  /** 点「换掉」「再加一次」来的：一出来就放，不用再点一下（r36c-2） */ auto?: boolean; says?: string; label?: string; /** 现算要等的，按钮上写着在做什么（r24i-3） */ wait?: string; name: string; warn?: string; days: () => IcsDay[] | Promise<IcsDay[]> }) {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false), [put, setPut] = useState(false), [slow, setSlow] = useState(false);
   const did = useRef(0);

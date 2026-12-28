@@ -20,7 +20,7 @@ import { pickDefaults } from './pickArgs';
 export const ROUND_AHEAD: Record<string, number> = { chuxi: 21, weiya: 14 };
 export const nianPut = (g: Pick<Guonian, 'spring'>) => readAsk()['历年'] === g.spring.slice(0, 4);
 /**
- * 过年安排放进手机日历的几条。点回来停在那一件上（k）。除夕前 35 天先说一声，头一声不用等到腊八（N34）。
+ * 过年安排加到日历的几条。点回来停在那一件上（k）。除夕前 35 天先说一声，头一声不用等到腊八（N34）。
  * 每天一句（前一晚那种）已经放到那天的，那晚它会说过节，这条只列着、不再响（N34h-3）；反过来的在 pickedIcs.ts dailyIcs。
  */
 export function guonianIcs(g: Pick<Guonian, 'eve'>, rows: Season[], hours: Record<string, string | undefined>, today: string, /** 在国外、一个人过的，一周做一件那几条（services/abroad.ts）；没有这张单子的给 undefined */ weekly?: { date: string; title: string; note: string }[], book: (s: Season) => string | undefined = () => undefined /* 书里那一句 */): IcsDay[] {

@@ -112,11 +112,11 @@ function CellMore({ c, w, home, year, onClose }: { c: Cell; w: Wojia; home: Home
   );
 }
 
-/** 每个月换的那天说一声：App 排进手机，网页放进手机日历。 */
+/** 每个月换的那天说一声：App 排进手机，网页加到日历。 */
 function EachMonth({ home, today, full, next }: { home: Home; today: string; full: boolean; next: JieMonth }) {
   const r = useRemind();
   const [say, setSay] = useState('');
-  if (!hasNativeBridge()) return <CalendarButton label="每月换的那天说一声" name="我家九宫格" says={`放进手机日历：往后一年 12 条，换的那天上午 10 点响，头一条是${calc.now!.md(next.a)}。`} days={() => calc.now!.wojiaDays(home, today, full)} />;
+  if (!hasNativeBridge()) return <CalendarButton label="每月换的那天说一声" name="我家九宫格" says={`加到日历：往后一年 12 条，换的那天上午 10 点响，头一条是${calc.now!.md(next.a)}。`} days={() => calc.now!.wojiaDays(home, today, full)} />;
   return (
     <span className="add-cal">
       {!r.fang && <button type="button" onClick={async () => setSay(await turnOn({ fang: true }) ? `好，${calc.now!.md(next.a)}上午 10 点告诉你换到哪边。` : NO_NOTIFY)}>每月换的那天说一声</button>}
@@ -212,7 +212,7 @@ export default function WojiaTool() {
             <section className="dj-save no-print" aria-label="把朝向存进「我家」">
               <p>{tidyUser(old ? `${other ? `「${other}」` : '「我家」里'}填的是大门朝${doorOf(old)}，改成朝${doorOf(shan)}？` : `把「大门朝${doorOf(shan)}」存进「我家」？下回打开就是这张图，挑搬家、安床的日子也会看它。`)}</p>
               <div className="dj-share">
-                <button type="button" onClick={keep}>{old ? '改过来' : '存下'}</button>
+                <button type="button" onClick={keep}>保存</button>
                 <button type="button" onClick={() => { declined = true; setKept('no'); }}>不用</button>
               </div>
             </section>

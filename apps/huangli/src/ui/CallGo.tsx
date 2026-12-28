@@ -1,4 +1,4 @@
-/** 首页「家里的日子」那一行（r32）：人在国外、记过家里人的，写下次给谁打电话、这边几点，点进去看国内几点、说什么、放进手机日历。别人照旧是 children 那一行。 */
+/** 首页「家里的日子」那一行（r32）：人在国外、记过家里人的，写下次给谁打电话、这边几点，点进去看国内几点、说什么、加到日历。别人照旧是 children 那一行。 */
 import type { ReactNode } from 'react';
 import { callHead, callWhen } from '../services/homePlan';
 import { useFamily } from '../services/family';

@@ -43,7 +43,7 @@ async function run(browser, mode) {
   const leaf = range?.length === 3 && day >= range[0] && day <= range[1];
   assert.deepEqual(daily, leaf ? [new URL('daily/' + range[2] + '/leaf-' + day + '.json', base).pathname] : []);
   if (mode === 'normal') {
-    assert.equal(calls.filter(x=>x.includes('/PickView-')).length,1);
+    assert.equal(calls.filter(x=>/\/PickView-[\w-]+\.js/.test(x)).length,1);
     assert(calls.findIndex(x=>x.includes('/month-')) < calls.findIndex(x=>x.endsWith('/api/entitlement')));
     const old = calls.length;
     await p.reload();

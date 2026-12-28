@@ -715,7 +715,7 @@ export default function QimingTool() {
                     <dt>五行</dt><dd>{tidy(`${f.zis.map((z) => `${z.z}${z.wx}`).join('、')}${f.bu ? `；${f.bu}` : ''}`)}</dd>
                     <dt>笔画</dt><dd>{tidy(`${f.zis.map((z) => z.n).join('、')} 画；${[f.ren, f.di, f.zong].every((n) => favGrade(n) === '吉') ? '三个数都吉' : `人格${favGrade(f.ren)}、地格${favGrade(f.di)}、总格${favGrade(f.zong)}`}，三才${f.sancai}`)}</dd>
                   </dl>
-                  <button type="button" className="qm-cmp-del no-print" aria-label={`移除 ${f.name}`} onClick={() => saveFav(fav.filter((x) => x.name !== f.name))}>移除</button>
+                  <button type="button" className="qm-cmp-del no-print" aria-label={`去掉 ${f.name}`} onClick={() => saveFav(fav.filter((x) => x.name !== f.name))}>去掉</button>
                 </li>
               ))}
             </ul>

@@ -20,7 +20,7 @@ const told = () => { try { return localStorage.getItem(TOLD); } catch { return '
 
 /**
  * 刚存下的那一行旁边说清（D-0042 第二节末、30 天验收 r02-2、L01-2：底下那句没人看见）：只在 iPhone 网页、没放到主屏幕时有，点「知道了」才不再说。
- * cal：这样东西能放进手机日历的，给日子，按钮排在这句前面，under 紧跟着按钮；不用说清掉的地方，就只剩这两样。App 里不用它，有提醒。
+ * cal：这样东西能加到日历的，给日子，按钮排在这句前面，under 紧跟着按钮；不用说清掉的地方，就只剩这两样。App 里不用它，有提醒。
  * 打开过两次、都见着了的，收成「我的」里那一行；当天有定好的事不出，让他先看那件事（N01-18）。
  */
 const TIMES = 'huangli.keep.n';
@@ -37,13 +37,13 @@ export function KeepNote({ cal, under, line = false }: { /** 只要一句话的�
   // 同一屏上面已经说过的，这里不再说一遍（r22f-6、r04f-9）
   const box = useRef<HTMLDivElement>(null), [dup, setDup] = useState(false);
   useLayoutEffect(() => { setDup([...document.querySelectorAll('.keep-note, .keep-line')].findIndex((x) => !!box.current?.contains(x)) > 0); }, [on, brief]);
-  const put = cal ? <><CalendarButton label="放进手机日历" {...cal} />{under}</> : null;
+  const put = cal ? <><CalendarButton label="加到日历" {...cal} />{under}</> : null;
   if (on && brief && !dup) return !cal && !more && times() > 5 ? null /* 天天一字不差（r06-N7、r08-N8）；「我的」里一直有 */ : <div ref={box} style={{ display: 'contents' }}>{put}<KeepLine /></div>;
   if (!on || dup) return put;
   return (<>
     {put}
     <div ref={box} className="keep-note no-print" role="note">
-      <p>{tidy(`${CLEARED}。${!ios() ? '存一份在电脑里，随时找回来。' : cal ? '放进手机日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。'}`) /* 两句一起排，头一句句尾不先折行（N16i-P2） */}</p>
+      <p>{tidy(`${CLEARED}。${!ios() ? '存一份在电脑里，随时找回来。' : cal ? '加到日历，日子还在；加到主屏幕，存的全都在。' : '加到主屏幕就不会，存的一起带过去。'}`) /* 两句一起排，头一句句尾不先折行（N16i-P2） */}</p>
       <div><a href="#/cunfen"><span>{ios() ? '怎么加到主屏幕' : '存一份'}<span className="go" aria-hidden="true"> ›</span></span></a>
         <button type="button" onClick={() => { try { localStorage.setItem(TOLD, 'ok'); } catch { /* 下次再说 */ } setOn(false); }}>知道了</button></div>
     </div>

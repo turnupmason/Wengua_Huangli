@@ -312,7 +312,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
     {none && <button type="button" onClick={() => {
       setQ('');
       requestAnimationFrame(() => searchBox.current?.closest('.alm-search')?.parentElement?.querySelector<HTMLButtonElement>('.alm-groups button[aria-pressed=true]')?.focus());
-    }}>{none.includes('照平常事看') ? '想挑大日子，点一件' : '查看全部事项'}<span className="go" aria-hidden="true"> ›</span></button>}
+    }}>{none.includes('照平常事看') ? '想挑大日子，点一件' : '看全部事项'}<span className="go" aria-hidden="true"> ›</span></button>}
   </div>;
   return (
     <div data-asking={ask1 || undefined} style={{ display: 'contents' }}>
@@ -372,7 +372,7 @@ export function EventPicker({ value, onPick: onPick0, onTyped, onNone, lead, rad
             {labelOf(id)}
           </button>
         ))}
-        {compact && <button type="button" className="alm-events-more" onClick={e => { focusMore.current = e.detail === 0; setAllOn(true); }}>更多 {EVENT_GROUPS[0].ids.length - 8} 件</button>}
+        {compact && <button type="button" className="alm-events-more" onClick={e => { focusMore.current = e.detail === 0; setAllOn(true); }}>看全部 {EVENT_GROUPS[0].ids.length} 件</button>}
       </div>
       </>
       )}

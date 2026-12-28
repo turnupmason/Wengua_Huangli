@@ -170,7 +170,7 @@ export async function nextRounds(today: string): Promise<Round[]> {
   }));
   return xs.flat().sort((a, b) => a.date.localeCompare(b.date));
 }
-/** 放进手机日历那条的备注（N16 上次的建议）：「宜理发。要改日子的话，1月23日（周六）11–13 点也可以」（自己办的婚礼、搬家说「去不了」不通，r12l-5）。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
+/** 加到日历那条的备注（N16 上次的建议）：「宜理发。要改日子的话，1月23日（周六）11–13 点也可以」（自己办的婚礼、搬家说「去不了」不通，r12l-5）。这天不是好日子的，只写后半句；往后十五天里没有的不写。 */
 export async function calNote(e: EventId, name: string, date: string): Promise<string> {
   if (e === 'jiaqu' && !itemOf(e).couple) return '';
   const xs = (await goodDays(date, 16, [itemOf(e)]).catch(() => ({} as Awaited<ReturnType<typeof goodDays>>)))[e] ?? [];
